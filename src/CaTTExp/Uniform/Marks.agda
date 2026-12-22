@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Invertibility marks over the uniform core V + S
--- (notes/uniform-marks.md §3, §5; spec/03-invertibility-markings.md §3.6).
+-- (notes/archive/uniform-marks.md §3, §5; spec/03-invertibility-markings.md §3.6).
 --
 -- No checker for the uniform side condition exists yet (ledger S3), so
 -- this module takes the output of the side-condition procedure for one

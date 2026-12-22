@@ -101,10 +101,11 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 **Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum, and for a declared scheme. It is checked structurally.
 ```
 inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | clock(…) | rel(p; e)
+       | dinv(e) | dλ(e) | dρ(e)
 ps:    ! | conj(θ; e_θ, e′)
 mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above. `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `conj` transports a mark along an invertible cell. The same form exists for every declared scheme: (S-conj), below. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
+`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above. `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv`, `dλ` and `dρ` are (DES-inv) and (DES) at evidence: if t is `inv` by e, then its inverses and the cells λ and ρ, as e supplies them, are `inv` too. `conj` transports a mark along an invertible cell. The same form exists for every declared scheme: (S-conj), below. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
 
 **Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and (S-conj), and a closure or entailment rule only with a checked certificate. (S-conj) says that if t has a scheme P by evidence, and c : t ⇝ t′ is a cylinder, i.e. a cell of the lax cotensor [⟦Dⁿ⟧, C], all of whose cells (the sides and the top cell) are `inv` by evidence, then t′ has P.
 
@@ -115,7 +116,7 @@ An operation symbol h has an arity context Γ_h, a type A_h and a decidable vali
 | From | Operation symbols |
 |---|---|
 | ch. 3 | t⁻ˡ, t⁻ʳ, λ_t, ρ_t (DES) |
-| ch. 9 §9.1 | `trinit_Δ`, `trpd_Γ`, the fillers of (T-init) and (O-pd) |
+| ch. 9 §9.1 | `trinit_Δ`, `trhom_C`, the fillers of (T-init) and (T-hom-pt) |
 | ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib) |
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
@@ -167,14 +168,14 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 ```
 (BREP-form)   ∀Δ.Φ : ⋆
 (BREP-leg)    σ : Δ[A/X]                                   ⟹  π_σ : Φ(∀Δ.Φ)[A/X, σ]
-(BREP-cone)   h : σ → τ a model morphism                   ⟹  cone_h : Φ(h)·π_σ ≅ π_τ
+(BREP-cone)   h : σ → τ a model morphism,  Φ = X_i         ⟹  cone_h : h ∘ π_σ ≅ π_τ,  a cell of model morphisms
+              Φ not an X_i                                 ⟹  u : Φ(rec_X)·π_G ≅ π_{X,Δ}  over Γ, Δ,   w : u[G] ≅ Φ(κ)·π_G
 (BREP-intro)  Γ, Δ ⊢ c : Φ(W),  W over Γ alone             ⟹  Λ_Δ c : W → ∀Δ.Φ
 (BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with prescribed boundary maps and cells into ∀Δ.Φ
-(C2)–(C4)     cone cells are cells of model morphisms; cone cells compose and are unital; each of these in every dimension
 (BREP-mark)   at Φ = X_i: each operation of the generic model carries its mark in Δ, and ∀Δ.X_i → B_i carries the relative `grpd_k` of a sort X_i over B_i
 ```
-Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W, clause (C1), is derived in the same way.
+Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W is derived in the same way, and so are the laws of the cone cells for composites and identities. In (BREP-cone), G is the generic model on the carriers ∀Δ.X_i, rec_X : G → X is the leg over Γ, Δ, and κ : rec_G ≅ 1 is derived from the case X_i. For Φ not an X_i, cone_h : Φ(h)·π_σ ≅ π_τ is notation for the composite of Φ(h)·u_σ⁻ˡ, Φ at the cell cone_h of the case X_i, and u_τ.
 
 The apex may be a list of objects, and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
 
@@ -220,7 +221,7 @@ The groupoid core is L^≃ := Sub(L; ; inv).
 
 **Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. For p : E → X, the context Fib(X) consists of E, p and:
 - **(CF-1)** a left adjoint ℓ^♮ to the restriction r^♮ : [⟦D¹⟧, E]^♮ → (p ↓ X)^♮, with an `inv` unit, a counit ε^♮ whose naturality cells are `inv`, and an `inv` triangle cell τ_ℓ : ε^♮ℓ^♮ ∘ ℓ^♮η ≅ 1. The counit itself is not `inv`.
-- **(CF-hom)** at every level, the dual structure, triangle cell included, on the maps of fibred homs Hom_E(x, y) → Hom_X(px, py).
+- **(CF-hom)** at every level, the dual structure, triangle cell included, on the map of fibred homs Hom_E(x, y) → Hom_X(px, py) at the generic pair x, y : E × E → E. At other pairs it is pulled back.
 - **(CF-wh)** whiskering by cells of E preserves the distinguished cells, which are the cells that the lift structure produces.
 
 **Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
@@ -255,7 +256,11 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
 ```
 (SLOT-coh)   coh over a planar pasting context, with the side condition of §2 decided in the free planar multicategory on the context
 ```
-A planar pasting context has objects, single-output multimaps, and cells of one of three kinds: `inv` cells in any slot; directed cells in last slots of the last tree, in a linear context; or `inv` 2-cells between composites that form an oriented rewriting system without critical pairs. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
+A planar pasting context has objects, single-output multimaps, and cells of one of three kinds: `inv` cells in any slot; directed cells in last slots of the last tree, in a linear context; or `inv` 2-cells between composites that form an oriented rewriting system without critical pairs. The last kind is the rewriting form, whose soundness rests on Claim D (open). Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
+```
+(SLOT-coh⊗)   coh over Π ⊗ J, for Π a planar pasting context and J a shape with a derivation in 𝒮, which the rule checks
+```
+𝒮 is generated from pt and [1] by gluing along one object, filling a path with a new arrow and an `inv` 2-cell, and Leibniz (Gray) products, which have a generator for every pair of generators. Every J in 𝒮 realizes to a poset. Π ⊗ J is built entry by entry. Its generators (c, j) are `inv` once j is not an object and c is not one, directed when c is directed and j is an object, and the legs are unmarked. The side condition: J's derivation in 𝒮 is checked; Π alone passes a base test (bare, directed spine, `inv` cells, rewriting, or `inv` node cells with directed spine cells); the type's heads are allowed, (SLOT-coh⊗) heads over sub-tensors included; the two top faces of the type's projection to Π have equal images in Π's strict device; and Π is the least subcontext containing the variables of that projection. Over a Π that passes only the rewriting test, soundness rests on Claim D.
 
 **Marks on canonical comparisons.**
 ```
@@ -283,16 +288,16 @@ P_m(C) := lim_{(∂Dᵐ)°}(const C) carries the universal parallel pair u₀, v
 n ≥ −1:   (C : ⋆)^{grpd_{max(n+1,1)}},   fill_C : u₀ → v₀ over P_{n+2}(C)
 n = −2:   (C : ⋆)^{grpd_1},   fill_C : π₁ → π₂ over C × C,   ctr_C : ⊤ → C
 ```
-Two rules about it are primitive. Each gives a filler u₀ → v₀, and makes the cells of level ≥ max(n+1, 1) into the object `inv`:
+(T-hom-pt) is the one primitive rule about it, and (T-init) is a lemma listed because the checkers read it as a rule. Each gives a filler u₀ → v₀, and makes the cells of level ≥ max(n+1, 1) into the object `inv`:
 ```
-(T-init)   n ≥ 0;  every operation of Δ has target X and a source built from coproducts, finite products, parameters with trunc n, and nested μΔ′
-           under the same condition;  no cell variables except those of bi-invertibility data and of X's own marks;
-           if n ≥ 1, at most one operation is marked inv, or all those marked inv have source X;
-           the source of an operation marked inv is a finite product of copies of X;
-           if X carries grpd_k with k ≤ n, or linv_p, so does every parameter, nested ones included   ⟹  trinit_Δ,  μΔ trunc n
-(O-pd)     Γ a pasting context of dimension n                                                                       ⟹  trpd_Γ,   ⟦Γ⟧ trunc n
+(T-init)   n ≥ 0;  each sort of Δ, nested sorts included, is unbased, and is capped or free.  capped: carries ⋆^{≤m} with m ≤ n, and
+           an operation into it marked inv or grpd_k has no free sort in its source.  free: operations into it have sources
+           built from sorts, parameters with trunc n, coproducts, finite products and nested μΔ′, or are X_i → X_i marked inv
+           (bi-invertibility data);  no other marked operations or cell variables;  if a free sort carries grpd_k with k ≤ n, or linv_p, so does every
+           parameter and capped sort it depends on  (a lemma, notes/truncation-of-initial-models.md)              ⟹  trinit_Δ,  μΔ trunc n
+(T-hom-pt) n ≥ 1;  Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1)                                                        ⟹  trhom_C,  C trunc n
 ```
-(T-fill), (T-inv), (T-ctr), (TRUNC-intro), the truncation ‖A‖_n := μ(X : ⋆^{≤n}, A → X), and closure under limits, homs, residuals and coproducts (n ≥ 0) are derived.
+(T-fill), (T-inv), (T-ctr), (TRUNC-intro), the truncation ‖A‖_n := μ(X : ⋆^{≤n}, A → X), and closure under limits, homs, residuals and coproducts (n ≥ 0) are derived. So is ⟦Γ⟧ trunc n for a pasting context Γ of dimension n (O-pd).
 
 ## 10. What is defined rather than primitive
 

@@ -65,7 +65,7 @@ So a proof of non-derivability for the whole kernel cannot be a countermodel amo
 
 **Literature [paper, abstract or relevant section].** Directed type theories that need the core add it as a primitive type former or modality, not a definable type. Gratzer–Weinberger–Buchholtz, *Directed univalence in simplicial homotopy type theory* (arXiv:2407.09146), use a ♭ modality. *A judgmental construction of directed type theory* (arXiv:2510.17494) has A^♭ as a primitive type former with its own rules, interpreted as the fibrewise core. Neither proves non-definability. This is consistent with Conjecture C below.
 
-**Conjecture C [refuted 2026-12-22, §1.4].** ~~The core is not derivable from the kernel's formers without SUB.~~ Posed in general form (standard 11) in `conjectures/answered/groupoid-core-definability-prompt-2026-12-22.md`: a directed-parametricity invariant of all definable operations that survives mixed variance, or a definition of the core.
+**Conjecture C [refuted 2026-12-22, §1.4].** ~~The core is not derivable from the kernel's formers without SUB.~~ Posed in general form (standard 11) in `archive/conjectures/answered/groupoid-core-definability-prompt-2026-12-22.md`: a directed-parametricity invariant of all definable operations that survives mixed variance, or a definition of the core.
 
 The verdict does not wait on C. SUB is sound and is needed now (§3). If C fails, SUB becomes a derived rule, as (T-hom) etc. did under (GRPD-intro).
 
@@ -201,7 +201,7 @@ The exact extra rule is detection of monos by the internal family. A mono into W
 ### 1.9 Narrowing or replacing SUB [design comparison, 2026-12-22; independently checked, CORRECT WITH FIXES, fixes applied]
 
 The facts this rests on, with their status:
-- (D) is independent of the six formers; the decorated model refutes it (§1.8; [verified](reviews/globe-density-response-2026-12-22.md), at argument level). Whether DESC and DESC-tr hold in that model is open (S64(c⁗)(ix)(a)). Everything below that says "strengthening" depends on the decorated model being a model of the whole kernel. If it is not, (D) may be derivable from the kernel, and the strengthening disappears.
+- (D) is independent of the six formers; the decorated model refutes it (§1.8; [verified](archive/reviews/globe-density-response-2026-12-22.md), at argument level). Whether DESC and DESC-tr hold in that model is open (S64(c⁗)(ix)(a)). Everything below that says "strengthening" depends on the decorated model being a model of the whole kernel. If it is not, (D) may be derivable from the kernel, and the strengthening disappears.
 - (C) is derivable (verified).
 - The decorated model satisfies SUB's inv instances, at argument level and for the six formers with SUB: there Sub(L; π) is the underlying wide sub-object with the restricted class of arrows (review §5.1). So SUB does not prove (D).
 - The core gets SUB's rules from Theorem P's term without (D), because j is mono (§1.4, §1.6). The derivation needs (MIX-refl) and (MIX-iso).
@@ -279,7 +279,17 @@ Proof. Take h = 1_W. The lift s : W → c_{k−1}W has ι s ≅ 1_W. From ι s �
 - it loses only generality nothing uses (no SUB instance with another mark was found);
 - it can be undone.
 
-S_inv was chosen over S_used because it stays general over invertibility profiles (standard 4). The Agda already encoded exactly this: `Binder/Sub.closedMs` accepts only sublists of [inv], and the comments say so. **S_inv⁻** (the core as Theorem P's term) stays open until the gap-mark rules (MIX-refl) and (MIX-iso) are settled in the gap-mark encoding.
+S_inv was chosen over S_used because it stays general over invertibility profiles (standard 4). The Agda already encoded exactly this: `Binder/Sub.closedMs` accepts only sublists of [inv], and the comments say so. **S_inv⁻** (the core as Theorem P's term) was left open until the core's SUB rules were derived (§1.6); it is decided below.
+
+**Decision (2026-12-22): S_inv⁻ not adopted.** The core stays an instance of SUB, Sub(L; ; inv). Theorem P stays a derived fact: the core is definable. The reasons, from the derivation in §1.6:
+- *It removes no former.* SUB stays, because the k-cores (k ≥ 2) and the p-low cores are SUB instances that are not known to be definable as kernel terms (§1.9, Consequence; the cores line, S64(c⁗)(ix), is with external researchers). S_inv⁻ removes one instance of a schema that is uniform in the profile.
+- *It adds rules.*
+  - It adds two mark clauses, (MIX-refl) and (MIX-iso).
+  - It adds an exception to SUB's side condition (every inv profile except (; inv)), which breaks the uniform profile.
+  - The rules of the most used instance (the core, through which `grpd_1` is defined) would become a three-step derivation through chapter 8's (×-out), κ and \ᵐ, whose pasting side conditions are checked on paper only (§1.6, SUB-uni step 1). That moves `grpd_1` onto chapter 8, the one judgment form outside the published rule classes (ledger S84(a)(1)).
+- *It gains no models.* Core(L) is the core exactly where (×-out) is sound, and the kernel already reads × that way, so the model class is unchanged.
+
+*What would reopen it.* If every inv profile becomes a kernel term with its rules derived (candidate DENS, or a positive answer on the cores line), SUB as a former can go. The core's term is then the base case of that removal, and (MIX-refl) and (MIX-iso) come with it (§1.8). Until then, (MIX-refl) and (MIX-iso) have no consumer outside DENS. They stay open with DENS, owned by this thread (ledger S35).
 
 **Proposed order.**
 1. Settle (ix)(a), DESC in the decorated model, and (ix)(d), a kernel-level sequent that fails there.
@@ -371,11 +381,11 @@ That thread is adding the slot-action coherence and Λ/β/η on cells for the re
 4. (MIX-intro).
 5. (×-out) and C1′ as inv former marks.
 6. (MIX-refl).
-7. The derivation of the core's SUB rules, which decides S_inv⁻.
+7. The derivation of the core's SUB rules, which decides S_inv⁻ (decided 2026-12-22 in §1.9: not adopted).
 
 ### 1.12 The partial answer on cores definability [2026-12-22, S64(c⁗)(ix)]
 
-The partial response is filed as `conjectures/answered/invertibility-cores-definability-{prompt,analysis,descent}-2026-12-22.md`. It was independently checked in `reviews/invertibility-cores-partial-response-2026-12-22.md`: all main claims are correct, the descent parts at sketch level. I re-derived the two claims below that change the design.
+The partial response is filed as `conjectures/answered/invertibility-cores-definability-{prompt,analysis,descent}-2026-12-22.md`. It was independently checked in `archive/reviews/invertibility-cores-partial-response-2026-12-22.md`: all main claims are correct, the descent parts at sketch level. I re-derived the two claims below that change the design.
 
 **The suspension-hom term Q_S.** Put H(A) := {(s, t)} ×_{ΣA×ΣA} [I, ΣA], the fixed-endpoint lax hom of the suspension. In the ambient, η_A : A ≃ H(A).
 - In a fixed-degree decorated model, the residual's class is forced by the pure tensor marking: an r-cell of [I, Z] is distinguished iff its two vertex components are. In the pole fibre those components are identities, so H(A) = (VA)^♯.
@@ -407,11 +417,11 @@ Then:
 
 **Where this leaves SUB.** Whether any term has a provable lifting rule is open. In the ambient, Q_S = P_S. M_{≥r} is a candidate structure in which Q_S fails. So the evidence does not make SUB definable with its rule, and S_inv stays (§1.9).
 - If Q_S's rule were provable, the k-cores and p-low cores would be terms, and S_inv could shrink to the core. That would take nesting cost like DENS's (S78(a3)), plus the image's (DES) inverses.
-- The question goes out as one general prompt, `conjectures/outbox/invertibility-cores-definability-r2.md`. It leads with definability for all k and p, and asks about Q_S, M_{≥r}, strengthened descent and the minimal addition.
+- The question goes out as one general prompt, `archive/conjectures/answered/invertibility-cores-definability-r2-prompt-2026-12-22.md`. It leads with definability for all k and p, and asks about Q_S, M_{≥r}, strengthened descent and the minimal addition.
 
 ### 1.13 Round 2 of the cores question, and the detection rule as a primitive [2026-12-22, S64(c⁗)(ix)]
 
-The partial response is filed as `conjectures/answered/invertibility-cores-definability-r2-{prompt,analysis,descent,factorisations,check}-2026-12-22.*`. It was independently checked in `reviews/invertibility-cores-r2-response-2026-12-22.md`: PASS at sketch level, and the script runs. I re-checked the points that bear on the design.
+The partial response is filed as `conjectures/answered/invertibility-cores-definability-r2-{prompt,analysis,descent,factorisations,check}-2026-12-22.*`. It was independently checked in `archive/reviews/invertibility-cores-r2-response-2026-12-22.md`: PASS at sketch level, and the script runs. I re-checked the points that bear on the design.
 
 **What is settled.**
 - *Q2, negative.* M_{≥1} interprets items 1–7 (sketch), descent included under the recursive comma reading. In it H(A) ≃ A, so Q_S and its iterates are P_S = C^♭, and they fail at (BʳN)^♯. I checked the test: every cell at a level in S is an identity, and a lift of 1 through C^♭ would have to mark 1 ∈ N.
@@ -428,7 +438,7 @@ The partial response is filed as `conjectures/answered/invertibility-cores-defin
 
 So S_inv stays. (DET_d) would be preferable only if it, or some term's lifting rule, were *derivable* from items 1–7. Then SUB would be redundant for the cut profiles and could be dropped, which counts as an improvement on its own (Anthony, 2026-12-22).
 
-**Round 3.** That derivability question is the one answer that would change the kernel. It is general: it covers all cuts and both families, and it is the same main question with the route now fixed by the new results. So it went out as `conjectures/outbox/invertibility-cores-definability-r3.md` (checked, PR 1465; answered and filed, §1.14). It leads with the general question: is there a term with a provable lifting rule, or a structure in which none has one? Its second question asks whether (DET_d), with (A1) and (A2), is provable. The check also corrected one claim: density and *suspended* density imply (DET_d), but (R_S) does not, since (R_S) fails in M_{≥1}.
+**Round 3.** That derivability question is the one answer that would change the kernel. It is general: it covers all cuts and both families, and it is the same main question with the route now fixed by the new results. So it went out as `archive/conjectures/answered/invertibility-cores-definability-r3-prompt-2026-12-22.md` (checked, PR 1465; answered and filed, §1.14). It leads with the general question: is there a term with a provable lifting rule, or a structure in which none has one? Its second question asks whether (DET_d), with (A1) and (A2), is provable. The check also corrected one claim: density and *suspended* density imply (DET_d), but (R_S) does not, since (R_S) fails in M_{≥1}.
 - A negative answer leaves the kernel unchanged.
 - A positive answer makes SUB derivable for the profiles in use.
 
@@ -436,7 +446,7 @@ So S_inv stays. (DET_d) would be preferable only if it, or some term's lifting r
 
 ### 1.14 Round 3: which reading of descent the kernel states, and round 4 [2026-12-22, S64(c⁗)(ix)]
 
-The response is filed as `conjectures/answered/invertibility-cores-definability-r3-{prompt,analysis,detection,gluing,invertibility,weights,check}-2026-12-22.*`. It was independently checked in `reviews/invertibility-cores-r3-response-2026-12-22.md` (PASS WITH FIXES, argument level). The review's table says which claims depend on which reading of item 7. Fixes F1–F4 are carried here and in the round-4 prompt.
+The response is filed as `conjectures/answered/invertibility-cores-definability-r3-{prompt,analysis,detection,gluing,invertibility,weights,check}-2026-12-22.*`. It was independently checked in `archive/reviews/invertibility-cores-r3-response-2026-12-22.md` (PASS WITH FIXES, argument level). The review's table says which claims depend on which reading of item 7. Fixes F1–F4 are carried here and in the round-4 prompt.
 
 **What is settled (argument level).**
 - *(A1) and (A2) are derivable* from items 1–6, so item 7 is not used. Both take absolute collapse as an input: the localisation of X ⊗ Dᵐ at its top cells is X ⊗ σ_m (F1). Both read item 4 at groupoid-parametrised generic points (F2). (A1)'s J_f needs no disjunction for invertible f (F2). In the kernel, collapse is §1.8's derivable collapse up to invertible comparison, and item 4 is FULL, whose premises are generic in context. So §1.13's objection that (DET_d) "also needs (A2), a new mark clause" is withdrawn. (A2) is now a theorem of the language, not a clause to be adopted with the gap marks.
@@ -482,7 +492,7 @@ The single missing step under the bare reading is therefore *uniform boundary li
 - round 2 gave M_{≥1} and the detection route;
 - round 3 gave class-level theorems, a general lemma, and the separation of the two readings.
 
-The one question whose answer changes the kernel is now sharper. Under the bare comma criterion, which is the kernel's DESC, do both families have terms with provable lifting rules? A positive answer makes SUB redundant for the cut profiles. A negative answer needs a countermodel outside the lattice class. Q2 and Q3 of round 3 are folded in: (DET_d) is named as a route, and the relative necessity criterion is listed as known. The fallback is the low-cut soundness step. The prompt states the bare criterion in full (CF-1, CF-hom over arbitrary T, CF-wh), collapse inside item 6, and the groupoid-point reading of item 4 (F1, F2). It is `conjectures/answered/invertibility-cores-definability-r4-prompt-2026-12-22.md` (sent; answered degenerately, §1.15). A second reader ran the collapse test (`reviews/invertibility-cores-r4-prompt-2026-12-22.md`). It found four collapses in the wording, all inherited from round 3, so round 3's text had them too:
+The one question whose answer changes the kernel is now sharper. Under the bare comma criterion, which is the kernel's DESC, do both families have terms with provable lifting rules? A positive answer makes SUB redundant for the cut profiles. A negative answer needs a countermodel outside the lattice class. Q2 and Q3 of round 3 are folded in: (DET_d) is named as a route, and the relative necessity criterion is listed as known. The fallback is the low-cut soundness step. The prompt states the bare criterion in full (CF-1, CF-hom over arbitrary T, CF-wh), collapse inside item 6, and the groupoid-point reading of item 4 (F1, F2). It is `archive/conjectures/answered/invertibility-cores-definability-r4-prompt-2026-12-22.md` (sent; answered degenerately, §1.15). A second reader ran the collapse test (`archive/reviews/invertibility-cores-r4-prompt-2026-12-22.md`). It found four collapses in the wording, all inherited from round 3, so round 3's text had them too:
 - item 5 had no target condition;
 - item 6 asserted collapse for non-groupoidal X;
 - map gluing at lax colimits lacked the cocartesian restriction;
@@ -492,7 +502,7 @@ It also found that CF-1's counit was misstated. The round-3 answer uses none of 
 
 ### 1.15 Round 4: the request had a defect [2026-12-22, S64(c⁗)(ix)]
 
-The response is filed as `conjectures/answered/invertibility-cores-definability-r4-{prompt,analysis,check}-2026-12-22.*`. It was independently checked in `reviews/invertibility-cores-r4-response-2026-12-22.md` (PASS WITH FIXES). The finding agrees with `reviews/desc-lax-index-cell-check-2026-12-22.md`.
+The response is filed as `conjectures/answered/invertibility-cores-definability-r4-{prompt,analysis,check}-2026-12-22.*`. It was independently checked in `archive/reviews/invertibility-cores-r4-response-2026-12-22.md` (PASS WITH FIXES). The finding agrees with `archive/reviews/desc-lax-index-cell-check-2026-12-22.md`.
 
 **The defect.** Item 7 said, following the spec's descent data: "When v is lax, E_v is any cell over γ(v)." Over the point, at a lax index 2-cell v : f ⇒ g, that is any lax cell a ⇒ b between the fibre maps, a map A ⊗ I → Z. The fibrations over D² with fixed pole fibres A, Z can be computed from two presentations of D²:
 - as the all-lax colimit of the point over the walking 2-cell, which gives [A ⊗ I, Z]₀;
@@ -515,6 +525,99 @@ The spec states both.
 - Round 3's results do not use the clause. Its item 7 had no data at index 2-cells. So §1.14 stands, and so does the in-house reduction of the low cut to uniform boundary lifting.
 - The main question is still open.
 - A corrected round 5 waits on the checked repair. It states item 7 in the repaired form. Its collapse test adds this one: compute one colimit from two presentations, here D² as the walking 2-cell and as ΣJ, and compare the descent data. It also checks that the one-object structure is not the only model of the stated rules.
+
+**Round 5 (2026-12-22).** The correction note to r4 went through three test rounds. The last, by "Verify the repaired inner interchange proof", found two more errors:
+- (H1) "invertible" was explained at points and arrows only, which makes every 3-cell invertible;
+- (H2) the parity of the lift at odd d was wrong. The spec had the same error, fixed in PR 1708.
+
+At the coordinator's request the note was retired unsent and replaced by one clean prompt, `conjectures/answered/invertibility-cores-definability-r5-prompt-2026-12-22.md` (sent; partly answered, §1.16). It states descent only over graphs (objects and arrows, each lax or pseudo). Every partially lax colimit is an iterated colimit of these: Dᵈ is the suspension of Dᵈ⁻¹, and Dᵈ⁻¹ ⊗ I is the lax colimit of the identity over one arrow. So no data over index cells of dimension ≥ 2 have to be stated, which is where every descent defect so far sat. Invertibility of cells between maps is defined once, by factoring through W ⊗ σ_k. The main question is unchanged.
+
+### 1.16 Round 5: partial answer and follow-up, and the two comparisons [2026-12-22, S64(c⁗)(ix)]
+
+**Filing.** The prompt and the response are filed as `conjectures/answered/invertibility-cores-definability-r5-*-2026-12-22.*`:
+- the prompt, `-prompt`;
+- the first batch: `-analysis`, `-low-cuts`, `-two-core`;
+- the follow-up: `-followup`, `-squares`, `-comma`, `-boundary`, `-internal`, `-grid`, `-telescope`;
+- the script, `-check.py`.
+
+The script runs clean with `python3 -I` and reproduces its stated counts: 72 split-pair cases, 24 of them moving the section; 203 universal arrows, 336 other arrows and 1,715 hom lifts; and 64 × 64 for the grid.
+
+The first batch was checked independently in `reviews/invertibility-cores-r5-response-2026-12-22.md`. Its verdicts, at argument level:
+- detection holds, given two readings of item 7, R1 and R2;
+- the conditional low-cut theorem holds;
+- the 2-core witness test holds;
+- the main question stays open.
+
+The follow-up is being checked by "Check the DJ over L derivation".
+
+**Which of (T), (B), (D), (F) the kernel or its semantics gives.**
+
+| Hypothesis | Intended semantics | Kernel | After the follow-up |
+|---|---|---|---|
+| (T) transport tests | holds, with Env(a) from the arrow object whose codomain is GH-cocartesian (review §2) | its ingredients are there: DJ_L (spec §9.4) gives the outgoing lax slice as a cocartesian fibration, and FULL gives a replete full restriction; the test implications are not rules | replaced by the hom-at-a-time comma argument (`-comma`), so it is not needed |
+| (B) boundary test | holds | not a rule | the tensor-generation clause is removed (`-boundary`): B_j follows from the lifting rule at the cut below. What it uses is fullness on homs with parameters, and the kernel's FULL has that: (FULL-lift) lifts every cell W ⊗ D^{k+1} for arbitrary W, with no premise. So the follow-up's caveat about "full sub-object" is met by the kernel as stated. |
+| (D) small dense presentations | holds (presentability) | no: the kernel has no size, and density fails in M_{≥1} (§1.14) | removed (`-internal`, `-telescope`): the stages are built inside the language from one finite signature over N × Y |
+| (F) closure under filtered colimits | holds; it is what fails in a countermodel (review) | no | removed in favour of the two comparisons below |
+
+The finite term uses inputs the kernel has:
+- ℕ as an initial model;
+- a sort graded over N × Y, with its zero-and-successor signature (INIT);
+- pseudo coequalisers (finite colimits) and FULL.
+
+It also uses decidable equality on N, built by recursion into 2^N, and disjointness of coproducts (spec §9.2, derived from DESC).
+
+**The detection principle replaces nothing that the kernel now assumes.** It is a theorem from items 1–7. It strengthens §1.14's gluing lemma by dropping the monic hypothesis, and `-boundary` §1 uses it. It needs R1 and R2:
+- R2 (pulling back along a projection gives the family (K, K, 1)) is the spec's reading (R-a) at the projection;
+- R1 (restriction to families is natural along maps of presentations) is not stated explicitly in spec §9.2.
+
+Both hold in the ambient, and a round 6 states them in item 7.
+
+**The two comparisons (`-followup`, "The two maps").** At cut d, T = Q(X, i) is the pseudo coequaliser of 1 and the shift on the graded stages X → N × Y. The two comparisons are:
+- (C-ker) Q_k(X ×_{N×Y} X) → T ×_Y T. It is an equivalence exactly when t : T → Y is monic.
+- (C-bd) the boundary comparison. It only has to detect one mono.
+
+By `-grid` §4:
+- (C-ker) follows at every cut from the base changes c_Z : Q(X ×_Y Z) → T ×_Y Z at Z = X and Z = T;
+- at cut one, (C-bd) follows from c_Z at two more objects Z over Y, namely V ×_{Y₁} X and T ×_{Y₀} V;
+- at d ≥ 2, (C-bd) needs c_Z along V → [S, Y], and also Q([S, X], [S, i]) → [S, T] an equivalence, where S = ∂Dᵈ.
+
+The response says that item 7 gives c_Z only when the relevant map is a cocartesian fibration, and that passing gives no such data.
+
+**Lemma (base change along any map) [in-house, sketch, 2026-12-22; checked 2026-12-22: the proof fails at step 2, `reviews/base-change-any-map-check-2026-12-22.md`].** Let Q = Q(X, i) be a pseudo coequaliser in the slice over Y, with t : T → Y. Suppose t sends every 1-cell of T to an invertible cell. Then for every x : Z → Y, the comparison c_Z is an equivalence.
+
+*Proof.*
+1. Let E := x ↓ t, the comma of x and t. It is (x ↓ Y) ×_Y T. Its projection to T is a cocartesian fibration: x ↓ Y → Y is the free cocartesian fibration on x (DJ_L, spec §9.4, read at the generalised element x : Z → Y in place of a point), and cocartesian fibrations are stable under pullback (DESC-pb).
+2. Let U ⊆ E be the full restriction on points (z, τ, f : x z → t τ) with f invertible (FULL with the mark inv; it is replete). Then U ≃ Z ×_Y T, the pseudo pullback.
+3. The cocartesian transport of E along a 1-cell g of T is postcomposition with t g. Since t g is invertible, transport preserves U. A full restriction of a cocartesian fibration that is closed under transport is a cocartesian fibration, because its lifts and fibred homs are those of E. So U → T is a cocartesian fibration.
+4. DESC-univ along U → T (with μ marking everything, since the coequaliser's arrows are pseudo) gives U ≃ Q(U ×_T X). Here U ×_T X ≃ Z ×_Y X. This is c_Z. ∎
+
+The hypothesis holds at every cut d ≥ 1. Passing L_d includes degree 1, and the response shows that t passes (`-internal` §4–5).
+
+The same lemma applies to Q([S, X], [S, i]) → [S, Y], whose 1-cells map to cells of [S, Y] that come from [S, T]. A 1-cell of [S, T] is a map S ⊗ I → T. Its composite with t inverts every cell of degree ≤ d, and S ⊗ I has dimension d. So it factors through S × I, and is invertible in [S, Y]. That gives the base change along V → [S, Y].
+
+**Consequences, if the lemma checks.**
+- (C-ker) holds at every cut. So the finite term t is monic, in every interpretation of items 1–7.
+- At cut one, (C-bd) holds too. So the 1-low core (cells of degree 1 invertible) has a finite term with its lifting rule, given the follow-up's other steps.
+- At d ≥ 2, exactly one step remains: Q([∂Dᵈ, X], [∂Dᵈ, i]) → [∂Dᵈ, T] must be an equivalence, or at least detect the one mono that (C-bd) needs.
+  - This is commutation of the internal sequential colimit with a finite cotensor, not a base change.
+  - ∂Dᵈ is a finite colimit of globes. So it would follow from two facts: that Q commutes with [Dʲ, –], j < d, and that Q commutes with pullbacks of such cotensors.
+  - Both hold in the ambient, because globes are compact and filtered colimits are exact there.
+- The high cuts (the 2-core and above) are unchanged. There is a sufficient witness, and (E) is removed (`-squares`), but there is no term.
+
+The inputs to check in the lemma are three:
+- DJ_L at a generalised element, which is Gepner–Heine's Env for families;
+- closure of cocartesian fibrations under transport-stable full restrictions, under the bare criterion CF-L (CF-1, CF-hom, CF-wh);
+- that U is the pseudo pullback.
+
+**Round 6, only for what is left.** It waits for the two checks, of the follow-up and of the lemma.
+- If both pass, the lead question is commutation of internal sequential colimits with globe cotensors, Q([Dʲ, X], [Dʲ, i]) ≃ [Dʲ, Q(X, i)], in every interpretation of items 1–7 (with R1 and R2). The alternative is an interpretation where it fails. The high cuts follow it as the second question.
+- If the lemma fails, the coordinator's form applies instead: the two comparisons at every cut.
+
+**In-house, after the lemma failed (2026-12-22).**
+- *What was tried.* Reducing c_Z to groupoidal points with item 4 needs base change along G → T, which is again not a fibration. Factoring Z → T through its free cocartesian fibration Z ↓ T needs base change along the unit Z → Z ↓ T, which is the same problem. Both routes are circular.
+- *Decorated structures satisfy (a) and (b)* (sketch). In M_{≥1}-type structures the class on a sequential colimit is the union of the stage classes, and pullbacks and finite cotensors are componentwise. So a countermodel has to make sequential colimits more than unions of their stages. Round 6 records this.
+
+Whether the same commutation also bears on DESC-tr is not yet checked. Its first researcher round reduced it to van Kampen sequential colimits (spec §9.2, Status).
 
 ## 2. The former SUB
 

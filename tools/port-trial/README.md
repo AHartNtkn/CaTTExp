@@ -1,6 +1,6 @@
 # Port trial: one slice in Rocq and Lean 4
 
-*2026-12-22, for `notes/port-comparison.md` (ledger S80). This is evidence for a comparison, not the start of the port, and nothing depends on it.*
+*2026-12-22, for `notes/archive/port-comparison.md` (ledger S80). This is evidence for a comparison, not the start of the port, and nothing depends on it.*
 
 The slice is plain CaTT: syntax, pasting contexts, typing over any side condition, scoping, substitution, weakening, the certified checker (sound and complete), the shared-term checker of `Dag/` with its soundness theorem, and the coinductive towers of `Schemes/Tower`. Suspension, uniqueness of types, marks and the kernel's side condition are not in it.
 

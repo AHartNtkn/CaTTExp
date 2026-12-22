@@ -4,7 +4,7 @@
 
 Markers: **[checked]** (read off the spec or the Agda source, file named), **[sketch]** (argument given here, not independently checked), **[conj]**.
 
-Earlier audits asked different questions: `design-preference-audit.md` (2026-12-14) checked the design against Anthony's stated preferences, and `primitive-audit.md` (S78) asked which primitives standard definitions replace. This note asks what CaTT's aesthetic *is*, as a short list of structural invariants that the published variants keep, and checks each kernel construct against that list.
+Earlier audits asked different questions: `archive/design-preference-audit.md` (2026-12-14) checked the design against Anthony's stated preferences, and `primitive-audit.md` (S78) asked which primitives standard definitions replace. This note asks what CaTT's aesthetic *is*, as a short list of structural invariants that the published variants keep, and checks each kernel construct against that list.
 
 ## 0. Answer
 

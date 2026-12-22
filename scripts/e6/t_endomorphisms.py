@@ -3,7 +3,7 @@
 4-endomorphisms of F_T(Gamma) (and of F_T(Gamma)/(C)) for
 Gamma = Sigma[m] v Sigma[n], through global dimension 4.
 
-Source: notes/conjectures/answered/lax-interchange-every-dimension-r2-2026-11-19.md
+Source: notes/archive/conjectures/answered/lax-interchange-every-dimension-r2-2026-11-19.md
 (the r2 response, sections 2-5, and its verification). Under T's raw support
 equations every 4-endomorphism is idempotent, so any two non-identity
 4-endomorphisms X : u => u, Y : v => v with u, v composable along a 2-cell

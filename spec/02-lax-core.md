@@ -11,7 +11,7 @@ The lax core keeps all of chapter 1: the same syntax, the same judgments, the sa
 - **Plain CaTT, written P** (chapter 1). The side condition is Finster–Mimram's *variable check*: a coherence of type t → u is accepted if t and u each use every variable of Δ, or if t uses exactly the variables of Δ's source boundary and u those of its target boundary (chapter 1, §1.4). Interchange is an equation here, so the two composites are the same cell, and coherences between them are accepted in both directions and are invertible. In 𝒦 this means α and β commute up to an invertible cell: transformations are pseudo. The device is the free strict ω-category ν(λΔ).
 - **L (two-tier), the kernel.** The side condition is the *crossing-aware check*. When a cell in the hom 𝒦(x, y) and a cell in 𝒦(y, z) are composed across the object y, swapping their order is a **directed** step, the interchanger χ_{α,β} : (f◁β);(α▷g′) → (α▷g);(f′◁β). So the coherence from "β first" to "α first" is accepted and the reverse is rejected: transformations are lax, and χ is their naturality cell. Inside one hom, where cells compose within a single object's hom, interchange stays an equation, as in P. Hence "two tiers": directed across objects, an equation within a hom. Its device is the free Gray-enriched category 𝔉(Δ), whose homs are Gray tensors (§2.5).
 
-**Why two tiers.** This is exactly the shape of the reference model. 𝒦 = ∞-Cat_lax is enriched in ∞-categories for the lax Gray tensor (Gepner–Heine's oriented categories), and each hom Fun^lax(B, C) is an ordinary ω-category. So the composition of 𝒦 is Gray only at the outermost level, and inside an object C the cells form an ω-category, where CaTT reasoning is plain CaTT (`notes/pseudo-vs-gray.md` §3). A theory with directed interchange inside objects too ("uniform L") is a studied alternative, not the kernel. It is not forced by 𝒦: its extra models have objects that are not ω-categories, and it derives nothing true in 𝒦 that L does not. It is recorded in `notes/uniform-l-alternative.md` and compared in `notes/kernel-uniform-vs-two-tier.md`. Two-tier L is uniform L with every object marked `ord` (Proposition 1 there).
+**Why two tiers.** This is exactly the shape of the reference model. 𝒦 = ∞-Cat_lax is enriched in ∞-categories for the lax Gray tensor (Gepner–Heine's oriented categories), and each hom Fun^lax(B, C) is an ordinary ω-category. So the composition of 𝒦 is Gray only at the outermost level, and inside an object C the cells form an ω-category, where CaTT reasoning is plain CaTT (`notes/pseudo-vs-gray.md` §3). A theory with directed interchange inside objects too ("uniform L") is a studied alternative, not the kernel. It is not forced by 𝒦: its extra models have objects that are not ω-categories, and it derives nothing true in 𝒦 that L does not. It is recorded in `notes/archive/uniform-l-alternative.md` and compared in `notes/archive/kernel-uniform-vs-two-tier.md`. Two-tier L is uniform L with every object marked `ord` (Proposition 1 there).
 
 | Version | Side condition | Decided in | Role |
 |---|---|---|---|
@@ -115,7 +115,7 @@ Generators are tuples θᵢ₊₁ ⊗ … ⊗ θⱼ with dimension the sum and b
 **Status.**
 - Every model of P is a model of L (change of base along X ⊗ Y → X × Y): **proved** (`notes/pseudo-vs-gray.md` §2.4).
 - The converse direction (P = L + "every mixed cell invertible") is the subject of chapter 3, §3.5. The relative coherence lemma for 𝔉 → ν holds, and the syntactic half (Theorem 3.5.2: CaTT ≃ L⁺ through a translation) holds given SSC, verified and independently reviewed line by line (ledger E5; `notes/conjectures/answered/gray-catt-invertible-mixed-cells-r5-2026-12-15.md`). So P = L + markings holds in both halves, given SSC.
-- The studied refinement with directed interchange inside objects (uniform L) sits below L in the same ordering: every uniform derivation translates into an L derivation (`notes/lax-sc-completeness.md` Theorem 6.4), and L is uniform L with every object `ord` (`notes/kernel-uniform-vs-two-tier.md` Proposition 1). It is not the kernel (`notes/uniform-l-alternative.md`).
+- The studied refinement with directed interchange inside objects (uniform L) sits below L in the same ordering: every uniform derivation translates into an L derivation (`notes/lax-sc-completeness.md` Theorem 6.4), and L is uniform L with every object `ord` (`notes/archive/kernel-uniform-vs-two-tier.md` Proposition 1). It is not the kernel (`notes/archive/uniform-l-alternative.md`).
 
 ## 2.7 Dualities
 
@@ -136,7 +136,7 @@ Restricted to dimension ≤ 3, reversing 1-cells alone swaps lax and oplax, whil
 **Status.**
 - The sign arithmetic and classification: **Agda-checked** (`symmetry-classification`, `to-oplax-classification`, `J₃-not-symmetry`; `notes/closed-structure.md` §D.2). The reduction from D_J to (K, order reversal) is the argument there.
 
-**Source.** `notes/closed-structure.md` §D.2, §D.4; ledger D8.
+**Source.** `notes/closed-structure.md` §D.2; for uniform L, `notes/archive/closed-structure.md` §D.4; ledger D8.
 
 ## 2.8 Open surface questions
 

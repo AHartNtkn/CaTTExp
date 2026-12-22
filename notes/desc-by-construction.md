@@ -6,7 +6,7 @@
 
 - **The hole is real and it is in spec §9.2 as it stood after PR 1605.** At an unmarked index variable v of dimension d ≥ 2, Desc^μ let E_v be any cell over γ(v) in the kernel's directed hom. Over a point that is any lax cell A ⊗ Dᵈ⁻¹ → Z. Restrictions give only A × Dᵈ⁻¹ → Z.
   - The researchers' r4 answer derives ∅ ≃ ⊤ from this.
-  - "Verify the repaired inner interchange proof" checked their derivation and gave the direct counterexample (`reviews/desc-lax-index-cell-check-2026-12-22.md`).
+  - "Verify the repaired inner interchange proof" checked their derivation and gave the direct counterexample (`archive/reviews/desc-lax-index-cell-check-2026-12-22.md`).
   - This thread machine-checked that counterexample (`Descent/DescLaxIndexCell`).
 - **The repair is a definition, not another side condition.** Each block of Desc^μ is the restriction of a fibration over S to one piece of S, computed by the one-arrow clause over the base B_v := γ(x) ⊗ Dᵈ⁻¹:
 
@@ -54,7 +54,7 @@ At an unmarked v of dimension ≥ 2:
 - The counterexample in §3 below, with base J, shows that the mixed cells must be allowed.
 
 κ_v:
-- At each e, E_v(top cell, e) is a (d−1)-cell of E_y over γ(v). It factors through the distinguished lift of γ(v) at E_w(e), followed (even d) or preceded (odd d) by a cell over an identity. That vertical cell is κ_v. At d = 2 it is κ_α : γ(α)_! ∘ Ē_f ⇒ Ē_g, as in PR 1605.
+- At each e, E_v(top cell, e) is a (d−1)-cell of E_y over γ(v). It factors through the distinguished lift of γ(v) with source E_w(e), followed by a cell over an identity (even d), or through the one with target E_{w′}(e), preceded by such a cell (odd d). That vertical cell is κ_v. At d = 2 it is κ_α : γ(α)_! ∘ Ē_f ⇒ Ē_g, as in PR 1605.
 - The orientation at d ≥ 3 is PR 1605's parity rule. In the construction it is the orientation of the top cell of Dᵈ⁻¹ ⊗ D¹. *The independent check should confirm that the two agree in every dimension.*
 - κ_v is the transport, along the transversal cell over v, of the fibration that E_v glues over C_v. So in step 2 the marked case inverts exactly κ_v.
 

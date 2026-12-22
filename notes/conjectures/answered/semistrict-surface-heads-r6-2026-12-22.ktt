@@ -1,0 +1,20 @@
+-- The common-witness premises of sections 1 and 5.
+-- This checks only the pure types and candidate terms in the native raw kernel.
+coh id (s : *) : s -> s
+coh comp (s t : *) (x : s -> t) (u : *) (y : t -> u) : s -> u
+coh id2 (s t : *) (x : s -> t) : x -> x
+coh ru (s t : *) (x : s -> t) : comp(x, id(t)) -> x
+
+section MapLift (W B : *) (h : W -> B)
+check "map lift first premise" : h -> h := id2(h)
+check "map lift second premise alone" : comp(h, id(B)) -> h := ru(h)
+fail "map lift common term needs U" : comp(h, id(B)) -> h := id2(h)
+end MapLift
+
+section CellLift (W X Y : *) (p q : W -> X) (R : X -> Y)
+  (theta : comp(p, R) -> comp(q, R))
+check "cell lift first premise" : comp(p,R) -> comp(p,R) := id2(comp(p,R))
+check "cell lift second premise alone" : comp(comp(p,R), id(Y)) -> comp(p,R) := ru(comp(p,R))
+fail "cell lift common term needs U" : comp(comp(p,R), id(Y)) -> comp(p,R) := id2(comp(p,R))
+fail "theta has no declared inverse" : comp(q,R) -> comp(p,R) := inv_l(theta)
+end CellLift

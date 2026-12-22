@@ -547,6 +547,7 @@ brepMarks (brep kCone  _)      y Δ = minv ∷ []
 brepMarks (brep kConeI _)      y Δ = minv ∷ []
 brepMarks (brep kBetaC  _)     y Δ = minv ∷ []
 brepMarks (brep kBetaCI _)     y Δ = minv ∷ []
+brepMarks (brep kBetaU  _)     y Δ = minv ∷ []
 brepMarks (brep kAll Θ)        y Δ = if isPt Θ then allMarks Δ else []
 brepMarks (brep kLam Θ)        y Δ = if isPt Θ then lamMarks Δ else []
 brepMarks _                    y Δ = []
@@ -748,7 +749,7 @@ termMarks _ t = FC.fullMarksOf t ++ SC.subMarksOf t
 -- (LAM-inv) (S77(a), seam K-I4): Λ at pt with a cell body (its last
 -- tag t →_A t with A a cell type) has one body cell, and is inv when
 -- that cell is (CaTTExp.Gray.MarksBGL judges it in the body's context).
--- That is every Λ on cells BREP has (on cells at pt only, K-I11).
+-- (Λ on cells: kLamC over limits and kLamU at pt are listed below.)
 
 -- The entry s from the end has dimension ≥ 3 (on a well-typed
 -- occurrence that entry is a tag, so this says it tags a cell).
@@ -763,6 +764,9 @@ lamBodies (kb (brep kLam Θ)) y (Tel ▸[ _ ] arr (arr (arr _ _ _) _ _) _ _) = i
 -- the components m_j, one per cell of Θ; inv when they all are, as in
 -- native's (LAM-inv) over limits.
 lamBodies (kb (brep kLamC Θ)) y Tel = P.len Θ
+-- Λ on cells at pt for arbitrary parallel maps (kLamU): its one body α,
+-- the last tag; inv when α is.
+lamBodies (kb (brep kLamU Θ)) y Tel = 1
 -- (LIFT-inv) (spec §3.3; notes/marks-soundness.md §11): FULL's ⟨α⟩
 -- (kIntro, 9 entries for a cell body, α the entry 3 from the end) and
 -- SUB's ⟨β⟩ (sIntroC: 3 + y base entries, W, s, t, β, then β's premise
@@ -876,6 +880,8 @@ fstabB (brep kConeI _) y Δ σ l = refl
 fstabB (brep kLamC  _) y Δ σ l = refl
 fstabB (brep kBetaC  _) y Δ σ l = refl
 fstabB (brep kBetaCI _) y Δ σ l = refl
+fstabB (brep kLamU  _) y Δ σ l = refl
+fstabB (brep kBetaU  _) y Δ σ l = refl
 fstabB (brep kLeg   _) y Δ σ l = refl
 fstabB (brep kAll   Θ) y Δ σ l with isPt Θ
 ... | true  = allMarks-[] Δ σ l
@@ -1082,6 +1088,8 @@ private
   tMarks-[] (kb (brep kLamC  _)) y Δ σ l = same
   tMarks-[] (kb (brep kBetaC  _)) y Δ σ l = same
   tMarks-[] (kb (brep kBetaCI _)) y Δ σ l = same
+  tMarks-[] (kb (brep kLamU  _)) y Δ σ l = same
+  tMarks-[] (kb (brep kBetaU  _)) y Δ σ l = same
   tMarks-[] (kp _ (brep kAll Θ)) y Δ σ l with isPt Θ
   ... | true  = tinitM-[] Δ σ l
   ... | false rewrite len-tel[] Δ σ with len Δ ==ℕ P.len Θ
@@ -1098,6 +1106,8 @@ private
   tMarks-[] (kp _ (brep kLamC  _)) y Δ σ l = same
   tMarks-[] (kp _ (brep kBetaC  _)) y Δ σ l = same
   tMarks-[] (kp _ (brep kBetaCI _)) y Δ σ l = same
+  tMarks-[] (kp _ (brep kLamU  _)) y Δ σ l = same
+  tMarks-[] (kp _ (brep kBetaU  _)) y Δ σ l = same
   tMarks-[] (kl _)       y Δ σ l = same
   tMarks-[] kh           y Δ σ l = same
   tMarks-[] (ka _ _ _)   y Δ σ l = same
@@ -1262,6 +1272,8 @@ lamStable₀ (kb (brep kConeI _)) y Θ σ l = refl
 lamStable₀ (kb (brep kLamC  _)) y Θ σ l = refl
 lamStable₀ (kb (brep kBetaC  _)) y Θ σ l = refl
 lamStable₀ (kb (brep kBetaCI _)) y Θ σ l = refl
+lamStable₀ (kb (brep kLamU  _)) y Θ σ l = refl
+lamStable₀ (kb (brep kBetaU  _)) y Θ σ l = refl
 lamStable₀ (kp _ _)     y Θ σ l = refl
 lamStable₀ (kl _)       y Θ σ l = refl
 lamStable₀ kh           y Θ σ l = refl

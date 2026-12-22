@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- Hom-wise strict interchange: a formal statement, and its derivation
 -- from trivialized elementary squares in every algebra and every degree
--- (free-model-invertibility-r4-2026-12-14.md, Part A §1.2;
+-- (notes/archive/conjectures/answered/free-model-invertibility-r4-2026-12-14.md, Part A §1.2;
 -- open-issues E15).
 --
 -- Part A §1 proves that an algebra in which every internal operation is

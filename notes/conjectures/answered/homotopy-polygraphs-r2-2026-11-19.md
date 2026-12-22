@@ -35,7 +35,7 @@ Homotopy polygraphs are exactly the computads whose free (∞,ω)-category can b
 12. **Positivity in the top dimension alone is not enough.** One vertex, b : 1 ⇒ 1, Ω : b ⇛ b: Ω has non-identity boundaries, but b is a bubble.
 13. **Strict versus "stricter".** Chanavat (*Homotopy theory of stricter n-categories*, arXiv 2509.26563, Comment 2.67) gives a 4-dimensional regular directed complex whose molecules do not form a polygraph under strict composition. This is **not** a counterexample to the positive case: the extra equations appear in the passage from the free strict category to molecules, not in the free strict category itself.
 
-14. **Higher bubbles obstruct in every dimension.** If a nonidentity n-cell is an endomorphism of an iterated identity on any k-cell, k ≤ n − 2, then the strict n-skeleton has nonzero mod-p cohomology in arbitrarily high degrees for some prime p. The free cellular n-skeleton has cohomological dimension at most n, and homotopicality passes to skeleta. This covers composite bubbles and positive-dimensional bases. [Proof of the higher-bubble obstruction](../answered/higher-bubble-obstruction-2026-11-19.md)
+14. **Higher bubbles obstruct in every dimension.** If a nonidentity n-cell is an endomorphism of an iterated identity on any k-cell, k ≤ n − 2, then the strict n-skeleton has nonzero mod-p cohomology in arbitrarily high degrees for some prime p. The free cellular n-skeleton has cohomological dimension at most n, and homotopicality passes to skeleta. This covers composite bubbles and positive-dimensional bases. [Proof of the higher-bubble obstruction](../../archive/conjectures/answered/higher-bubble-obstruction-2026-11-19.md)
 
 ## 4. Questions
 
@@ -499,7 +499,7 @@ $$
 |i|^*a_j=(m\bmod p)\,\sigma^d(x^{p^j})\ne0
 \qquad\text{in degree }n-2+2p^j .
 $$
-Nonvanishing follows from $H^*(\mathbb{CP}^{\infty};\mathbb F_p)=\mathbb F_p[x]$. Already $j=1$ distinguishes $|C|$ from the groupoidification of the free cellular n-skeleton, which has a CW model of dimension n. The skeletal comparison therefore fails. Since homotopicality passes to skeleta, Γ cannot be homotopical. ∎ [Detailed proof and references](../answered/higher-bubble-obstruction-2026-11-19.md)
+Nonvanishing follows from $H^*(\mathbb{CP}^{\infty};\mathbb F_p)=\mathbb F_p[x]$. Already $j=1$ distinguishes $|C|$ from the groupoidification of the free cellular n-skeleton, which has a CW model of dimension n. The skeletal comparison therefore fails. Since homotopicality passes to skeleta, Γ cannot be homotopical. ∎ [Detailed proof and references](../../archive/conjectures/answered/higher-bubble-obstruction-2026-11-19.md)
 
 For a composite example, let f be a path of two arrows, take a 2-generator $\alpha:f\Rightarrow f$, and adjoin 3-generators $1_f\to\alpha$ and $\alpha\to1_f$. Their composite is a bubble of count two. With $p=3$, the first reduced power detects $2\sigma(x^3)$ in degree seven, above the dimension of the free cellular realization.
 

@@ -1,0 +1,26 @@
+-- (I3) measurement, before the congruence step: holes a user meets in proofs about a
+-- monad (t, mu, eta) and a comonad-like delta : s -> t;t, each written as a bare `?`
+-- (notes/conservativity-reduction.md §7.3). `check` = filled now, `fail` = refused now.
+-- Filled now: 1–5, 8, 9. Refused now: 6 and 10 (a congruence step would fill them) and 7 (needs the
+-- generaliser to treat the composite boundary comp(t, t) of mu as one opaque 1-cell). None is a scalar choice.
+import "prelude.ktt"
+check "1 rebracket 1-cells before (mu|>t);mu" (x : *) (t : x -> x) (mu : comp(t, t) -> t)
+  : comp(t, comp(t, t)) -> t := vcomp(?, vcomp(whiskR(mu, t), mu))
+check "2 unitor before (eta|>t);mu" (x : *) (t : x -> x) (mu : comp(t, t) -> t) (eta : id(x) -> t)
+  : t -> t := vcomp(?, vcomp(whiskR(eta, t), mu))
+check "3 associativity of 2-cells ending in mu" (x : *) (t : x -> x) (mu : comp(t, t) -> t) (a b : comp(t, t) -> comp(t, t))
+  : vcomp(vcomp(a, b), mu) -> vcomp(a, vcomp(b, mu)) := ?
+check "4 associativity of 2-cells starting at eta" (x : *) (t : x -> x) (eta : id(x) -> t) (a b : t -> t)
+  : vcomp(vcomp(eta, a), b) -> vcomp(eta, vcomp(a, b)) := ?
+check "5 associativity of 2-cells starting at delta" (x : *) (s t : x -> x) (d : s -> comp(t, t)) (a b : comp(t, t) -> comp(t, t))
+  : vcomp(vcomp(d, a), b) -> vcomp(d, vcomp(a, b)) := ?
+fail "6 distribution before mu" (x : *) (t : x -> x) (mu : comp(t, t) -> t) (a b : t -> t)
+  : vcomp(whiskR(vcomp(a, b), t), mu) -> vcomp(vcomp(whiskR(a, t), whiskR(b, t)), mu) := ?
+fail "7 unit of vcomp next to mu" (x : *) (t : x -> x) (mu : comp(t, t) -> t)
+  : vcomp(id2(comp(t, t)), mu) -> mu := ?
+check "8 unit of vcomp, no generator" (x : *) (t : x -> x) (a : t -> t)
+  : vcomp(id2(t), a) -> a := ?
+check "9 associativity of 2-cells, endo a b c" (x : *) (t : x -> x) (a b c : t -> t)
+  : vcomp(vcomp(a, b), c) -> vcomp(a, vcomp(b, c)) := ?
+fail "10 whiskered associativity of mu-chains" (x : *) (t : x -> x) (mu : comp(t, t) -> t) (a b c : t -> t)
+  : vcomp(whiskR(vcomp(vcomp(a, b), c), t), mu) -> vcomp(whiskR(vcomp(a, vcomp(b, c)), t), mu) := ?

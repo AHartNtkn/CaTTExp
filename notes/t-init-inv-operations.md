@@ -1,6 +1,6 @@
 # (T-init) with several `inv` operations: false above sets
 
-*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82. Answers the gap found in `reviews/t-init-several-inputs-check-2026-12-22.md`. By hand, argument level. Independently checked 2026-12-22, CORRECT WITH FIXES (`reviews/t-init-inv-operations-check-2026-12-22.md`); fixes applied.*
+*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82. Answers the gap found in `archive/reviews/t-init-several-inputs-check-2026-12-22.md`. By hand, argument level. Independently checked 2026-12-22, CORRECT WITH FIXES (`archive/reviews/t-init-inv-operations-check-2026-12-22.md`); fixes applied.*
 
 ## 0. Result
 
@@ -13,7 +13,7 @@
   2. at most one `inv` operation, any arity, any n ≥ 0;
   3. every `inv` operation has source X, any number, any n ≥ 0.
 
-The rule is now restricted to these cases. In the old form it gave a filler that does not exist in spaces, so it was unsound. I found no use of the excluded case in the spec, the notes or the vignettes.
+**Later the same day** (`truncation-of-initial-models.md`): (T-init) is derived when every `inv` operation has source X, and the rule is limited to that. Cases 1 and 2 with several inputs stay true but are no longer part of it. The rule was first restricted to these cases. In the old form it gave a filler that does not exist in spaces, so it was unsound. I found no use of the excluded case in the spec, the notes or the vignettes.
 
 ## 1. The counterexample
 

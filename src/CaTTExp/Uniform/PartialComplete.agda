@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Completeness of (PART-ord) against two-tier L + `ord`, through the
--- canonical translation (ledger S11 (j′); notes/uniform-marks.md §9.3).
+-- canonical translation (ledger S11 (j′); notes/archive/uniform-marks.md §9.3).
 --
 -- With every object `ord`, a partial head H with forced value c is sent
 -- by the translation T of lax-sc-completeness.md Theorem 6.4 to any

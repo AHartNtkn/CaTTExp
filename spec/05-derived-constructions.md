@@ -26,7 +26,7 @@ The algorithms build plain CaTT terms: their correctness proofs use the referenc
 | Cones over arbitrary Γ (5.4.2) | hd-0 boundaries: none; higher: as RC across objects |
 | Canonical Gray terms (5.5) | none |
 
-**Status.** The "none" entries are **proved** (H1 and H2 coherences, or contexts only). The others are proved given SSC (Theorem 3.5.2). The corresponding table for the studied uniform core, where (H2) and (H3) also need `ord` and fibre connectivity, is in `notes/uniform-l-alternative.md`. **Source:** `notes/uniform-marks.md` §6.
+**Status.** The "none" entries are **proved** (H1 and H2 coherences, or contexts only). The others are proved given SSC (Theorem 3.5.2). The corresponding table for the studied uniform core, where (H2) and (H3) also need `ord` and fibre connectivity, is in `notes/archive/uniform-l-alternative.md`. **Source:** `notes/uniform-marks.md` §6.
 
 ## 5.1 Relative coherence (RC)
 
@@ -188,7 +188,7 @@ Under L, reading Gray-shaped components off a native lax cell needs no construct
 - *Option A: named operations* (`nat c Y`, `cone Γ`, `cyl Γ`), elaborated to the algorithms' output. Readable; the user must know which construction exists for which context class.
 - *Option B: invisible.* The elaborator fills a missing naturality cell or comparison whenever the user writes a hole whose type it can solve with RC. Least writing; error messages must explain a failed RC call (for example, a context with a loop).
 - *Option C: both.*
-- **Decision (evidence: `notes/surface-decisions.md`):** Option C (both). Names already exist as user abbreviations (Q1.2), and Q0.3 already chose automatic insertion for the coherence fragment. Under S62 a hole-filler is an untrusted producer whose output is re-checked. Built in `checker/` (`notes/surface-producers.md`): a hole `?` is filled by one coherence, by a named one, or by β on paths, and every derivable cell of the checker's vignettes that can have a type fills as a hole.
+- **Decision (evidence: `notes/surface-decisions.md`):** Option C (both). Names already exist as user abbreviations (Q1.2), and the filler implements automatic insertion for the coherence fragment, one of Q0.3's two open options. Under S62 a hole-filler is an untrusted producer whose output is re-checked. Built in `checker/` (`notes/surface-producers.md`): a hole `?` is filled by one coherence, by a named one, or by β on paths, and every derivable cell of the checker's vignettes that can have a type fills as a hole.
 
 **Q5.2. How much of the generated term the user sees.** RC terms have no elementary size bound and raw canonical Gray terms are superpolynomial.
 - *Option A: show the term.* Honest, but unreadable beyond dimension 3.

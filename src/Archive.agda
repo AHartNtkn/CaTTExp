@@ -143,6 +143,8 @@ import CaTTExp.Naturality.WhiskerRC
 import CaTTExp.Naturality.WhiskerRCL
 import CaTTExp.Naturality.ColumnRC
 import CaTTExp.Naturality.CohRC
+import CaTTExp.Naturality.ChainCyl
+import CaTTExp.Naturality.ChainTop
 import CaTTExp.RCProc.StrictTop
 import CaTTExp.RCProc.StrictTopExamples
 import CaTTExp.RCProc.FullE
@@ -164,6 +166,8 @@ import CaTTExp.RCProc.StrictFree
 import CaTTExp.RCProc.StrictGen
 import CaTTExp.RCProc.ThmA
 import CaTTExp.RCProc.Key2Dec
+import CaTTExp.RCProc.Key2Complete
+import CaTTExp.RCProc.StrictTopSub
 import CaTTExp.RCProc.RcThmA
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
@@ -353,6 +357,7 @@ import CaTTExp.Coinductive.CartMachine
 import CaTTExp.Descent.TruncHomInv
 import CaTTExp.Descent.TInit
 import CaTTExp.Descent.TInitInv
+import CaTTExp.Descent.TInitDerived
 import CaTTExp.Descent.EncodeDecode
 import CaTTExp.Descent.EncodeDecodeDJ
 import CaTTExp.Descent.EffectiveGroupoidQuotient
@@ -430,6 +435,7 @@ import CaTTExp.Binder.BrepInitTPEta
 import CaTTExp.Binder.BrepInitTPLamCell
 import CaTTExp.Binder.BrepInitTPGen
 import CaTTExp.Binder.BrepInitTPEtaGen
+import CaTTExp.Binder.BrepInitTPEtaD
 import CaTTExp.Binder.BrepInitTPConeAt
 import CaTTExp.Binder.BrepInitTPConeArgs
 import CaTTExp.Binder.BrepInitTPLamCone
@@ -595,5 +601,12 @@ import CaTTExp.Binder.LiftPExamples
 import CaTTExp.Binder.LiftPD
 import CaTTExp.Binder.LiftPDChecks
 import CaTTExp.Binder.LiftPDExamples
+import CaTTExp.Binder.LiftPRExamples
+import CaTTExp.Binder.LiftPRNestedExamples
+import CaTTExp.Binder.LiftPRFullExamples
+import CaTTExp.Binder.LiftPRSubExamples
+import CaTTExp.Binder.LiftPRCompositeExamples
+import CaTTExp.Binder.LiftPRForallCmpExamples
+import CaTTExp.Binder.LiftPRCmpTmExamples
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel

@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Decidable reachability under a length bound
--- (notes/design-decisions.md §1, Lemma J-dec).
+-- (notes/archive/design-decisions.md §1, Lemma J-dec).
 --
 -- The lax-interchange kernel decides its side condition by asking
 -- whether a directed path of cells exists in the free object F_T(Γ)

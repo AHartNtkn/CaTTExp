@@ -403,9 +403,36 @@ Then:
   - The lax cotensor [K, Z] is no longer the underlying one. It keeps only the lax transformations that send x ⊗ k to a distinguished cell for distinguished k. Its universal property then holds by the generated-class argument, but I have not checked the other formers.
   - Descent is open there too.
 
+*Update (§1.13): M_{≥1} interprets items 1–7 and refutes Q_S, but terms T_p, B_k and Im(D_S ⊔ Q_S) have their rules there, so it does not refute definability.*
+
 **Where this leaves SUB.** Whether any term has a provable lifting rule is open. In the ambient, Q_S = P_S. M_{≥r} is a candidate structure in which Q_S fails. So the evidence does not make SUB definable with its rule, and S_inv stays (§1.9).
 - If Q_S's rule were provable, the k-cores and p-low cores would be terms, and S_inv could shrink to the core. That would take nesting cost like DENS's (S78(a3)), plus the image's (DES) inverses.
 - The question goes out as one general prompt, `conjectures/outbox/invertibility-cores-definability-r2.md`. It leads with definability for all k and p, and asks about Q_S, M_{≥r}, strengthened descent and the minimal addition.
+
+### 1.13 Round 2 of the cores question, and the detection rule as a primitive [2026-12-22, S64(c⁗)(ix)]
+
+The partial response is filed as `conjectures/answered/invertibility-cores-definability-r2-{prompt,analysis,descent,factorisations,check}-2026-12-22.*`. It was independently checked in `reviews/invertibility-cores-r2-response-2026-12-22.md`: PASS at sketch level, and the script runs. I re-checked the points that bear on the design.
+
+**What is settled.**
+- *Q2, negative.* M_{≥1} interprets items 1–7 (sketch), descent included under the recursive comma reading. In it H(A) ≃ A, so Q_S and its iterates are P_S = C^♭, and they fail at (BʳN)^♯. I checked the test: every cell at a level in S is an identity, and a lift of 1 through C^♭ would have to mark 1 ∈ N.
+- *But no proposed structure refutes definability.* T_p and B_k have their lifting rules throughout M_{≥1}. Im(D_S ⊔ Q_S) works there and in every single-degree structure. So §1.12's candidate countermodel is closed: it refutes formulas, not definability.
+- *Q3.* Descent holds in M_{≥1}. In a fixed degree r ≥ 2 the strengthened single-degree definition fails, and the fibre-part convention works.
+- *Q4, partly.* (R_S) is not necessary. A sufficient addition is the detection rule (DET_d) of analysis §4, together with (A1) and (A2).
+
+**Is (DET_d) a better primitive than SUB with S_inv? No.** Here is the comparison.
+- *Size.* SUB is one comprehension binder with six rules, uniform in the profile. (DET_d) is one inv-clause schema per cut, whose premise is the factorisation of a mono through four test maps. It also needs (A2), a new mark clause (a converse of the whiskering lemma, close to (MIX-refl)'s converse of Lemma L), and (A1), possibly derivable but not shown. And it needs soundness (assumption 3) for each image term used. So it replaces one primitive by one primitive plus at least one new clause. That is not a reduction.
+- *Infrastructure.* SUB needs nothing else. (DET_d) and the derived cores need the internal globe family U → N with its evaluation, images over a base (INIT with (DES) inverses, §1.9's (vii)(3)–(4), not encoded), the suspension hom H fibrewise over N, the factorisation objects J_n (cartesian exponentials and full sub-objects over spaces of arrows), and A_d. The core terms are images of four-summand coproducts. Deriving SUB-mark, -tail and the higher clause from them would be long kernel derivations, all through mark clauses.
+- *What becomes derivable.* The k-cores and p-low cores as terms, which are the profiles the kernel uses (grpd_k and linv_p). Other S_inv profiles would still need their own detection schemes.
+- *What it excludes.* (DET_d) is an extensionality principle of density type. It holds in every model considered, but if it is not derivable it cuts down the models of items 1–7 in an unknown way. SUB asserts only that cores exist, which holds in every model considered, and is local to each object.
+- *Rule class (standard 5).* SUB is a comprehension binder like FULL. (DET_d) is an inv rule whose premise is a list of factorisations through a mono. That is a new rule shape with no published CaTT analogue.
+
+So S_inv stays. (DET_d) would be preferable only if it, or some term's lifting rule, were *derivable* from items 1–7. Then SUB would be redundant for the cut profiles and could be dropped, which counts as an improvement on its own (Anthony, 2026-12-22).
+
+**Round 3.** That derivability question is the one answer that would change the kernel. It is general: it covers all cuts and both families, and it is the same main question with the route now fixed by the new results. So it goes out as `conjectures/outbox/invertibility-cores-definability-r3.md`, pending an independent check. It leads with "is (DET_d), with (A1) and (A2), provable from items 1–7, or is there a structure in which no term has the rule?"
+- A negative answer leaves the kernel unchanged.
+- A positive answer makes SUB derivable for the profiles in use.
+
+(A2) is not a separate open item. It is of the same kind as (MIX-refl), whose soundness is proved (`marks-soundness.md` §4.6), so it would be adopted with the gap-mark clauses if needed.
 
 ## 2. The former SUB
 

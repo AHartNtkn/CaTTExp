@@ -526,3 +526,23 @@ The old §3.3 sketch (`universe-free-principles.md`) computes the homs of the co
 - So M is the initial algebra of X ↦ ⊤ ⊔ B × X, which is ∐ₙ Bⁿ with cartesian powers (R-A⁺ and INIT). This holds for every B, directed or not. It replaces the G⁺ route, which needed B to be a groupoid.
 
 *Status:* sketch, with the same dependencies as above. Owner: this thread (F10g).
+
+## 16. S59 in house: all-map descent in mixed form, derived from DESC-univ (sketch, 2026-12-22)
+
+**Theorem (DESC-mix).** Let μ be any marking of a finite Γ, γ a diagram, S = colim^μ_Γ γ, and E, E′ → S cocartesian fibrations. Maps E → E′ over S, at every level of cells, correspond to the following data:
+- for each vertex x, a map θ_x : E_x → E′_x over γ(x);
+- for each unmarked positive-dimensional variable h : x → y of dimension k, a map θ_h : E|_{C_h} → E′ over S that restricts to the θ's on the boundary. Here C_h := γ(x) ⊗ ⟦Dᵏ⟧ → S is h's Gray cylinder, and E|_{C_h} := C_h ×_S E;
+- for each marked variable, the same with the pseudo cylinder, γ(x) × ⟦Dᵏ⟧ localised at the marked cell.
+For an edge, E|_{C_h} → C_h is the cocartesian fibration glued from E_x and E_y, so θ_h is the checker's "arrow of L(γ(x), U)": a map (γ(x) ⊗ D¹) ×_{γ(x)} E_x → h*E′_y, read through the collage.
+
+*Proof.*
+1. (Cylinder presentation.) S is the pseudo colimit (μ = all) of the vertices γ(x) and the cylinders C_h, glued along their boundary inclusions. This is how Desc^μ is computed (from the Gray cylinder Γ ⊗ D¹, §9.2). Its pieces are exactly these cylinders.
+2. (DESC-univ.) Base change along the cocartesian E → S preserves that pseudo colimit. So E ≃ colim(E_x, E|_{C_h}), glued along the restrictions to the boundaries.
+3. (Universal property.) Maps E → E′ over S out of this pseudo colimit are compatible families of maps out of the pieces, over S: the θ_x and the θ_h. The same holds for higher cells, since cells out of a pseudo colimit are compatible families of cells (the colimit's representing property at every level). ∎ (sketch)
+
+*Consistency with the counterexamples.*
+- The Gray square (1_I over D¹): θ_h is a map out of E|_{C_h} = I ⊗ I-shaped data. The universal Gray cocone is *not* such a map, because it is a map of descent data whose comparison is a cell, not a map out of the cylinder pullback. So it is excluded, as the checker says.
+- The triangle (Q1(b)): the checker counts 8 = 8 maps on both sides.
+- When θ is cocartesian, θ_h is determined by θ_x and θ_y together with an invertible comparison (DJ_L over the cylinder, as in §15 step 2). That recovers DESC_{k+1} for cocartesian θ, so this is the general form (standard 4) and the restriction clause is a special case.
+
+*Owed.* (i) Step 1 for Γ with cells of dimension ≥ 2: the cylinders are γ(x) ⊗ ⟦Dᵏ⟧ glued along γ(x) ⊗ ∂⟦Dᵏ⟧, by induction on the skeleton. (ii) A finite check that the kernel's representing property of colim^μ γ is the pseudo pushout of step 1, rather than only equivalent to it in models. (iii) Agda (standard 9): the triangle with mixed comparisons (8 = 8) is a finite, locally posetal instance that could be encoded next to `Descent/TriangleDescent`. *Status: sketch; owner this thread (S59).*

@@ -725,3 +725,14 @@ module _ (sp : SidePure) {Γ : Ctx} where
       (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx q1))) (O2OK.dx q1) tt) (O2OK.dy q1) tt) (O2OK.ds q1) tt) (O2OK.dt q1) tt) (O2OK.dα q1) tt) (O2OK.dt q2) tt) (O2OK.dα q2) tt) (O2OK.dt q3) tt) (O2OK.dα q3) tt) (O2OK.dt q4) tt) (O2OK.dα q4) tt) (O2OK.dt q5) tt) (O2OK.dα q5) tt) (O2OK.dt q6) tt) (O2OK.dα q6) tt) (O1OK.dy ok) tt) (O1OK.df ok) tt)
       (▹-ok sp (∙-ok sp (∙-ok sp (∙-ok sp (∙-ok sp (∙-ok sp q1 q2 refl refl refl) q3 refl refl refl) q4 refl refl refl) q5 refl refl refl) q6 refl refl refl) ok refl)
       (O2OK.dα (∙-ok sp (∙-ok sp (∙-ok sp (∙-ok sp (∙-ok sp (▹-ok sp q1 ok refl) (▹-ok sp q2 ok refl) refl refl refl) (▹-ok sp q3 ok refl) refl refl refl) (▹-ok sp q4 ok refl) refl refl refl) (▹-ok sp q5 ok refl) refl refl refl) (▹-ok sp q6 ok refl) refl refl refl))
+
+-- Whiskering a forward/backward pair, both sides.
+open GG using (rw3B; lw3y)
+
+module _ (sp : SidePure) {Γ : Ctx} where
+
+  rw3B-ok : ∀ {xx b g} → Γ ⊢tm xx ∶ ⋆ → BiOK sp xx (x g) b → O1OK Γ g → BiOK sp xx (y g) (rw3B xx b g)
+  rw3B-ok dxx ob og = record { fw = rw3-ok sp dxx (BiOK.fw ob) og ; bw = rw3-ok sp dxx (BiOK.bw ob) og }
+
+  lw3y-ok : ∀ {f yy b} → O1OK Γ f → Γ ⊢tm yy ∶ ⋆ → BiOK sp (y f) yy b → BiOK sp (x f) yy (lw3y f yy b)
+  lw3y-ok of dyy ob = record { fw = lw3-ok sp of dyy (BiOK.fw ob) ; bw = lw3-ok sp of dyy (BiOK.bw ob) }

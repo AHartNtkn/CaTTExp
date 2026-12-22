@@ -1507,10 +1507,13 @@ impl Elab {
             self.match_lvl(es[v as usize].ty, ta, &mut sig).map_err(at)?;
             done[k] = true;
         }
+        let mut want_clash = false;
         if let Some(w) = want {
             let mut trial = sig.clone();
             if self.match_pat_ty(hd.ty, w, &mut trial) {
                 sig = trial;
+            } else {
+                want_clash = true;
             }
         }
         let mut last_err: Option<String> = None;
@@ -1567,6 +1570,17 @@ impl Elab {
         if let Some(k) = done.iter().position(|d| !d) {
             // an argument tried with a partial expected type that failed
             // inside (e.g. a hole the filler cannot close) says why
+            if want_clash {
+                // e.g. the last step of a chain ends at a differently
+                // bracketed composite than the chain's target
+                return Err(at(format!(
+                    "cannot determine the type of argument {} of {}: the expected type does not have the shape of {}'s type given the arguments already fixed (a differently bracketed end?){}",
+                    k + 1,
+                    n,
+                    n,
+                    last_err.map(|x| format!("; inside: {}", x)).unwrap_or_default()
+                )));
+            }
             if let Some(x) = last_err {
                 return Err(at(x));
             }

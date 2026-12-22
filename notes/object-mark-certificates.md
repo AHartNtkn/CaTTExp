@@ -1,11 +1,11 @@
 # Property certificates for grpd_k, linv_p, Trunc_n and mix
 
-Status: in-house, argument level, 2026-12-22. **Not yet independently checked.** Owner: "Check the strict inner interchange proof". Ledger S91. Format: `property-certificates.md` §2 and spec §3.9, *Certificates: one format*.
+Status: argument level, 2026-12-22. Checked in `reviews/object-mark-certificates-check-2026-12-22.md` (CORRECT WITH FIXES; O1–O4 are applied). Owner: "Check the strict inner interchange proof". Ledger S91. Format: `property-certificates.md` §2 and spec §3.9, *Certificates: one format*.
 
 **Result.** All four have a certificate in the single format, with no extension of it.
 - `grpd_k`, `linv_p` and `Trunc_n` are data of one kind: a section of a map r, with an `inv` cell. If r is an equivalence, or monic, any two sections are joined by a uniform `inv` cylinder. One lemma gives all three recipes.
 - `Trunc_n` needs neither (T-hom-pt) nor (T-init), and no member of the form "the evidence applied to a pair of its own values". The finite datum of spec §9.1 is enough. The failure recorded in `reviews/property-certificates-check-2026-12-22.md` §4 is that of the ∀-form.
-- `mix` is one parameter-free mark clause, `inv` on one universal cell. Its recipe is empty.
+- `mix` is one ∀-clause with an empty binder, `inv` on one universal cell. Its recipe is empty.
 - *Repair.* The certificate recorded for `grpd_k` used the lift of SUB, which the kernel no longer has. §2 gives one for the cotensor datum.
 - *By-product.* The higher fillers of `trunc n` follow for every n without the naturality cell of fill_C (§4, Corollary). That is the general case left open in S74(a″).
 
@@ -95,22 +95,29 @@ So `mix` is the scheme
 
     Mix(t)  :=  □_t [Inv]
 
-with no ∃-clause and one parameter-free mark clause.
+with no ∃-clause and one ∀-clause with an empty binder, "□_t carries Inv", where □_t is a term in the base.
 
 **The certificate.**
 - **Θ:** A, W, Z : ⋆, t : (A, W ▸ Z), and two pieces of `inv` evidence for □_t.
 - **Recipe:** empty, since there is no ∃-clause.
-- **(PC-mark):** the clause mark is `inv`, a certified property.
+- **(PC-∀)** with Π′ empty: Inv is a certified property.
+
+**Evidence at a `mix` entry.** The evidence forms of spec §8.1 translate into `inv` evidence for □_t:
+- intro(e): e at X := P, a := ev_A, Y := Q, b := ev_W, a substitution;
+- conj(θ; e_θ; m): (S-conj) along the square of θ;
+- cut(m; s): a cut of □_t when s goes into L or R. A multi-input cut into P or Q enlarges the block, and goes through Lemma M (⇒);
+- !: Lemma M (⇒).
 
 The mark on a k-cell at a shape input is the same, with sq read on the cell.
 
 **What it does not change.** The clauses of the bare judgment stay as they are. The target clause at higher (p, q) concludes the mark without evidence, and Lemma M (⇒) turns that into evidence for □_t.
 
-**What it may simplify [argued, not checked].** Spec §3.9 forbids the type A of (CYL-ind) to depend on the parameters through a gap mark, because a gap mark had no datum to move. With Mix(t) := □_t [Inv] it has one. □_t is a term in A, W, Z and t, so its `inv` evidence moves along a cylinder like any other. The side condition could then read "a gap mark without its evidence", as it does for object marks, and conj at `mix` would become an instance of ind. That is a change to the rule, and it needs the action of A/⟦D¹⟧ and ⟦D¹⟧\W on `inv` cylinders, (E-act).
+**What it may simplify [argued, not checked].** The telescope form of (CYL-ind) at gap-marked entries needs only Lemma M (`cylinder-induction.md` §1.1, "Gap marks"). A further change is possible. Spec §3.9 forbids the type A of (CYL-ind) to depend on the parameters through a gap mark, because a gap mark had no datum to move. With Mix(t) := □_t [Inv] it has one. □_t is a term in A, W, Z and t, so its `inv` evidence moves along a cylinder like any other. The side condition could then read "a gap mark without its evidence", as it does for object marks, and conj at `mix` would become an instance of ind. That is a change to the rule, and it needs the action of A/⟦D¹⟧ and ⟦D¹⟧\W on `inv` cylinders, (E-act).
 
 ## 6. Scope and what this leaves
 
 - *Tower-free.* The cells of §§2–4 are finite terms in the generic data, and their `inv` members come from (INV-fac), (OP-inv), (DES-inv), (LIFT-inv) and lid transport. None is tower-sourced. So these certificates also hold in C (X1 of `reviews/prop-exemption-check-2026-12-22.md`). The certificate for `mix` has the scope of the one for `inv`.
-- *Inputs that are argued, not machine-checked:* the upward step for `grpd_k` (checked relative to Lemma F at every m), and lid transport in §4. `linv_p` and `mix` use neither. `grpd_k` uses neither.
-- *Spec.* Until this note is checked, the three marks stay *compared* in §3.9. After the check they move to the certified list, and no compared mark is left among the built-in ones.
-- *Open:* an independent check, which the coordinator assigns. Encoding the templates in `Kernel/Templates.v`, by the thread that asked for them. The (CYL-ind) side condition for gap marks (§5), by the owner of §3.9, after the check.
+- *Inputs that are argued, not machine-checked:* the upward step for `grpd_k` (checked relative to Lemma F at every m), and lid transport in §4. `linv_p`, `mix` and `grpd_k` use neither. The Proposition at n ≥ 0 already uses the upward step (K2′), for d_{m+1}, and so does the Corollary; it is relative to Lemma F. Only n = −1 and n = −2 use the mark's own level alone. The relative mark over B uses the upward step in the slice, with the same status.
+- *Lemma M* has the status of (MIX-intro), with its owed citation (the inductive half of the completeness of the two Campion models), and of C1′, through (×-out).
+- *Spec.* The four marks are on the certified list of §3.9, and no built-in mark is compared.
+- *Open:* encoding the templates in `Kernel/Templates.v`, by the thread that asked for them. The (CYL-ind) side condition for gap marks (§5), by the owner of §3.9, after the check.

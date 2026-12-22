@@ -31,7 +31,7 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 6 | trunc n as a datum (§9) | the filler of the universal parallel pair over P_{n+2}(C) | follows from rows 5 and 8 (finite limit) and INIT for ‖A‖_n (row 11) | this thread (to write out) |
 | 7 | Heads: Inv projections, trinit_Δ, trpd_{Γ′} (§5) | as DES; T-init and O-pd witnesses | DES under row 4. (T-init) and (O-pd) are **[paper]** spec §9.1 (F10d) | this thread (check T-init's soundness reference) |
 | 8 | BREP: form, leg, cone, intro, β, η, higher (C1)–(C4), mark (§6) | ∀Δ.Φ := Φ evaluated at the initial model μΔ, i.e. the limit over Mod(Δ) of Φ; for Φ = X it is μΔ | Φ = X: **[cited]** Adámek–Rosický, spec §9.3 Semantics. *(Corrected by the check: this covers existence of μΔ only.)* **β for an open body: [open over L]** (review §§1, 3). General Φ and the higher clauses (C1)–(C4): **[open, to check]** | semantics: this thread. Syntax (S52(b…)): "Encode BREP at general diagrams" |
-| 9 | Instances of BREP: lim, colim, ⟦Γ⟧, ⊗, residuals (§6, §8) | lax limits, oriented colimits, free objects, Campion's Gray tensor and its closures | lim: Loubaton's lax completeness + B17 **[paper]**; colim: Theorem A′ **[paper]**; ⟦Γ⟧: free-objects-proofs §4.2; ⊗/\: Campion 2311.00205 **[paper]**. That BREP's reading of each *is* that object is spec §§6–8 at argument level | — |
+| 9 | Instances of BREP: lim, colim, ⟦Γ⟧, ⊗, residuals (§6, §8) | lax limits, oriented colimits, free objects, Campion's Gray tensor and its closures | lim: Loubaton's lax completeness + B17 **[paper]**; colim: Theorem A′ **[paper]**; ⟦Γ⟧: free-objects-proofs §4.2; ⊗/\: Campion 2311.00205 **[paper]**. That BREP's reading of each *is* that object is spec §§6–8 at argument level | relative to row 14 for ⊗, I and the residuals (review §4); `couni` and the colimit heads: `limits-free-soundness.md` §12.2 |
 | 10 | FULL, SUB (§6, §6.9) | full sub-object on a property of points; wide sub-object by invertibility profile | **[argument]** Theorem M §10, in ∞Cat^coind | — |
 | 11 | INIT (derived from BREP, B.1) | initial models for limit-preserving accessible targets | **[cited]** Adámek–Rosický; Kerodon 9.4.9, 9.5.1–2; spec §9.3 | this thread (row DESC/INIT) |
 | 12 | DESC₀, DESC_{k+1} (cocartesian θ), DESC-univ, DESC-tr (on all maps); heads glue, gp, DESC_k fillers (§7) | gluing of GH cocartesian fibrations over oriented colimits | see §2 below | this thread |
@@ -39,6 +39,12 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 14 | Multimap judgment, planar substitution, GB-cut/dcut (§8) | lax multimaps (Gray tensor of inputs) | **[argument, S1′ only]**: interpretation clauses in `chapter8-brep.md` §3.6 (⟨S⟩ as the left-bracketed Gray tensor, multimaps as cells of 𝒱(⊗S, T), GB-cut/dcut derived by Lemma R); ccoh's C′ (a)(b) in `residuals-unary.md` §10 except multi-slot (P2) outputs. Under S1, a strict rectification is needed | "Settle chapter 8's multimap judgment" (S40) |
 | 15 | Chapter 8's inv clauses A1, C1′, (a′); gap marks (§8) | I → ⊤, A ⊗ W → A × W localisation, κ_n | A1, (a′): **[argument]** Theorem M §4; C1′: **[paper]** (Campion cube density, spec §8 Semantics); gap marks wait on S40 | S40 |
 | 16 | Sealed definitions (§5) | interpretation of the body | eliminable by unfolding (S76, Agda given mark stability) | S76: "Build one integrated Agda kernel" |
+| 17 | (LAM-inv), (BREP-mark) (added after review §4) | marks of Λ-terms and of the generic model | `marks-soundness.md` §§4.1, 4.4, relative to row 8 | this thread |
+| 18 | BREP's carrier `grpd_k` mark (still primitive, S78(a3)) | μΔ lies in Cat_{k−1} | spec §9.1's per-former fact, relative to row 11 | this thread; S78 |
+| 19 | Several sorts, sorts over bases (row 8/11 extension) | initial models in a presentable category of carriers | verified INIT answer (any presentable carriers) | this thread |
+| 20 | List apices and multimap entries (E1, E2) | ⊗ of a list | `chapter8-brep.md` §§3.4, 3.6 | S40 |
+| 21 | h-level clauses T-unit, T-lim, T-hom, T-hom⁻, O-colim, O-init-g | closure of Cat_{k−1} | spec §9.1 Semantics; `marks-soundness.md` §4.3 **[cited/paper]** | — |
+| 22 | (MIX-intro) | the mixed comparison | `marks-soundness.md` §4.6; coinductive half cited | "Get the groupoid core by comprehension" |
 
 **Differences from the old table (`limits-free-soundness.md` §3.3):**
 - The old "⟦Γ⟧, lim, colim, ⊗" rows are now *instances* of BREP. Their soundness splits into the soundness of BREP's rules (row 8) and the identification of each instance with the intended universal object (row 9).
@@ -80,7 +86,7 @@ Proposition C′ (`limits-free-soundness.md` §10.1, §12.3) interprets *heads* 
 - *One cycle to rule out.* ⊗ is defined by BREP over a multimap context, and the Gray cylinder used by DESC's Desc^μ and by BREP's higher clauses (C1)–(C4) ("Λ on cells via W ⊗ Dᵏ") uses ⊗. So (C1)–(C4) at a term of rank r use ⊗ applied to W and Dᵏ, where W has rank ≤ r and Dᵏ = ⟦Dᵏ⟧ has rank 1. ⊗ itself is a BREP instance of fixed small rank (its Δ is (X, m)). There is no cycle, provided (C1)–(C4) use ⊗ only at already-interpreted arguments. They do, by their statement.
 - Marks: Theorem M is proved by a simultaneous induction with C′ (marks-soundness §7), so the order includes marks at the same rank.
 
-## 4. C5⁺ (spec §8.5): ownership and next step
+## 4. C5⁺ (spec §8.5): ownership and next step *(superseded: §10 is withdrawn, see §15)*
 
 C5⁺: for every pasting context Θ, every cell of ⟦Θ⟧ in the whole kernel is the image of an L-term over Θ, up to invertible cells. Its non-collapse half is proved under L in the strict Gray model 𝔖. Its weak half is C5a's argument (`limits-free-soundness.md` §3.4, Proposition C5w), which needs Theorem K (an interpretation in S_L(∞Cat) with ⟦Θ⟧ := Free_∞(Θ)) plus (U) (verified). The ledger row C5 is closed, and C5a has no open row. So **C5⁺ is unowned, and this thread takes it.** Plan: once §3's fix is in place, re-run Proposition C5w for the whole kernel. Its one extra point is the review check "⟦t[η]⟧ is literally e(t)". Under C″ this holds, because the coherence fragment is interpreted by S_L's own structure at the generic point.
 
@@ -210,3 +216,120 @@ Since S74 and S78, `⋆^{≤n}` is notation for the telescope (C, s_C, ε_C, fil
 The derivability of those two clauses from other rules (S74(b), lemma W) is a separate question, about redundancy rather than soundness, and is not needed here.
 
 **Row 6 status:** sound at argument level, relative to rows 4, 9, 10 and 11.
+
+## 14. The relational interpretation (after the review, 2026-12-22)
+
+This replaces C″ (§§3.1, 6) as the route to BREP-β, following review §3. What survives from §6: contractible packages give sections (one section per package), and marks hold pointwise. Choices are keyed to **semantic data** (review §1). A binder's interpretation at γ is a function of its parameters' values at γ and of the family δ ↦ ⟦c⟧(γ, δ). Strict substitution is then immediate by structural recursion, and no rank on instances is needed.
+
+### 14.1 Shapes and models
+
+Let 𝒥 be the category whose objects are finite products J = K₁ × … × K_m of **spines** K_n = (0 ← r₁ → 1 ← r₂ → … → n), n ≥ 1. Its maps are generated by the end inclusions J → J × K at an end of K. 𝒱^J is Fun(J, 𝒱) with strong (pseudo) naturality, and its homs are limits of homs of 𝒱, so they are coinductively complete. The ends E(J) are the objects with no non-identity arrow out of them.
+
+Three facts, each a short computation **[proved here, sketch]**:
+1. **Evaluation at an end** e preserves every former pointwise: limits, colimits, ⊗, the internal homs (no arrow leaves e, so the end over J(e, –) is the value at e), and initial models. The last holds because ev_e has a right adjoint on models, Ran_e, and Ran_e(M) is a model because positive targets preserve ⊤ and limits (`parametricity.md` §6.2).
+2. **Identity extension.** The constant functor c : 𝒱 → 𝒱^J preserves limits, colimits and internal homs. For the homs, [cA, cB](j) is the limit of [A, B] over j/J, and j/J has the initial object id_j, so it is connected and the limit is [A, B]. This holds for every J ∈ 𝒥, spines included. c also preserves initial models, since lim : 𝒱^J → 𝒱 is right adjoint to c and sends models to models (targets preserve limits; sources have the comparison S(lim M) → lim S(M)).
+3. **Reynolds' arrow.** At a non-end j, the internal hom of non-constant diagrams is the limit of [A_j, B_j] → ∏_{j→j'} [A_j, B_{j'}] ← ∏ [A_{j'}, B_{j'}], which is a finite limit of kernel formers.
+
+**Presentations.** Choose algebraically fibrant presentations Y_J with maps ∂_J : Y_J → lim_{J' ⊂ ∂J} Y_{J'} that are fibrations and preserve the chosen fillers strictly. Here ∂J is the diagram of proper end faces of J. Proceed by Reedy induction on the number of spine factors. A filler package at J over given choices on ∂J exists, because the space of packages over fixed boundary choices is the fibre of a map between contractible spaces, hence contractible. Theorem L then interprets the coherence fragment in each S_L(Y_J), with strict restriction to faces. **[sketch; to write out: the Reedy structure on 𝒥 and the matching maps, item (v) below]**
+
+### 14.2 The statement
+
+**Theorem R (target).** By structural recursion on terms, every term t over Γ has an interpretation ⟦t⟧_J at every J-point of Γ, for every J ∈ 𝒥, such that:
+- **(E) strict at the ends:** restricting ⟦t⟧_J to an end face gives ⟦t⟧_{J'} on the nose;
+- **(I) identity extension:** at a point constant along a spine factor K, ⟦t⟧_{J×K} ≃ c_K ⟦t⟧_J, over the ends;
+- **(B) BREP-β at J:** for every binder instance whose body c lies over Γ, Δ, and every J-model σ, Φ(rec_σ) ∘ ⟦c⟧_J(μΔ_J) ≅ ⟦c⟧_J(σ).
+
+*Proof of (B) from (E) and (I) at J × Λ.* Here Λ = K₁ is the span. The graph Gr(rec_σ) = (μΔ_J ←1– μΔ_J –rec_σ→ σ) is a (J × Λ)-point of Δ, because rec_σ is strong and the sources act pointwise on spans with constant parameters (the positivity lemma, item (iv)). Γ's point is constant along Λ, and W lies over Γ alone, so by (I) ⟦W⟧_{J×Λ} ≃ c_Λ ⟦W⟧_J. So ⟦c⟧_{J×Λ}(Gr) is a cone from the constant diagram on W to Φ_{J×Λ}(Gr), whose legs are Φ(1) and Φ(rec_σ). Its apex component c_r : W → Φ(μΔ_J) comes with leg cells c_r ≅ ⟦c⟧_J(μΔ_J) and Φ(rec_σ) ∘ c_r ≅ ⟦c⟧_J(σ), by (E). Composing gives (B). The body c is a proper subterm of the binder, so the recursion is on terms and well founded. The shape grows from J to J × Λ, but no induction on shapes is used, which is why every J is handled at once. ∎
+
+### 14.3 Former by former, for (E) and (I)
+
+| Former | ⟦–⟧_J | (E) | (I) |
+|---|---|---|---|
+| coh | S_L(Y_J)'s structure | strict by the presentations of §14.1 | c is a map of CaTT models |
+| lim, colim (any marking) | pointwise | fact 1 | fact 2 |
+| ⟦Γ⟧, η, ⟨–⟩ | c(Free_∞(Γ)) | trivial | trivial |
+| DES, inverses | pointwise | fact 1 | fact 2 |
+| ⊗ (and the multimap judgment, row 14) | pointwise | fact 1 | fact 2 |
+| \, / | the internal hom of 𝒱^J (Reynolds' arrow at non-ends) | fact 1 | fact 2 |
+| INIT, μΔ (several sorts, over bases) | the initial model in 𝒱^J; over a non-constant parameter point the apex is INIT over a base (`parametricity.md` §6.4) | fact 1 | fact 2 |
+| BREP: ∀Δ.Φ, π, Λ, β, η, cone, (C1)–(C4) | lim Φ_J(μΔ_J), legs Φ(rec), Λ by factorisation, β by (B) | facts 1 and limits | facts 2 and limits |
+| FULL, SUB | **over the ends** (review §3): Full's apex is the full sub-object of L_j on the points x with c_j(x) marked, and SUB likewise with the profile at j | evaluation preserves marks | at a constant point the apex is Full itself |
+| DESC₀, DESC_{k+1}, DESC-univ, DESC-tr | pointwise. A fibration in 𝒱^J is a J-diagram of GH cocartesian fibrations with cocartesian transition functors; gluing is pointwise DESC₀, and gluing the transition functors is DESC₁ at cocartesian θ | fact 1 | the constant diagram of a glued fibration glues the constant data |
+| sealed definitions | their bodies | — | — |
+
+**Not covered by this table:** the head-local reification lemma (HR) of `parametricity.md` §6.2 is *not* needed. That lemma is for the syntactic R-translation. Here coherences are interpreted at every j by S_L(Y_J), and the legs are strict restrictions (E), so no track type is needed.
+
+### 14.4 To do (owned here)
+
+- (i) Identity extension, former by former: the table above at sketch level; FULL, SUB and DESC need writing out.
+- (ii) DESC in 𝒱^J: that pointwise gluing with cocartesian transitions is DESC in 𝒱^J, at every level.
+- (iii) Spines: the coherence of β with composition, as in (C1) and (C3). This is (B) over K₂ for a composable pair rec_τ ∘ h, compared with the graph of the composite.
+- (iv) **Positivity lemma.** Every admitted source and target (the spec's grammar, which includes colimits and ⊗ with X, as well as §7's encoded forms) is a functor on strong J-model morphisms. It is accessible, targets also preserve limits, and its values are the chosen interpretations. Only the grammars matter, not arbitrary terms (X\∅ is not a source).
+- (v) The Reedy presentations of §14.1.
+
+**Status of row 8:** BREP-β over L is **open**, reduced to Theorem R, with the proof of (B) written above. Everything else in row 8 needs only μΔ and limits.
+
+## 15. C5⁺ after the review: withdrawn as a corollary; gluing plan
+
+§10 is withdrawn (review §7). What Theorem K gives is **C5-full**: a derivable closed cell between CaTT terms t[η], u[η] yields a CaTT term t → u. This holds for the whole kernel, including its non-collapse half, since soundness in X with ⟦Θ⟧ = Free_∞(Θ) is enough. The review's counterexample to the inference rules out anything more from soundness alone. Adding a bare constant k : ⊤ → ⟦D¹⟧ keeps every input but makes "k is derivably connected to an endpoint" false.
+
+**Wording.** C5⁺ says *CaTT terms over Θ*, equivalently L-terms in the single hom 𝒦(⊤, ⟦Θ⟧). "L-terms over Θ" is false at Θ = D² ∨₀ D², because the reverse interchanger is a cell of ⟦Θ⟧. Spec §8.5 and S40.1 are corrected in this PR. Whether S40.1's conclusion ("an L substitution Θ ⊢ σ") still follows from the corrected C5⁺ is for the S40 thread to confirm.
+
+**Gluing plan (homotopy canonicity for ⟦Θ⟧).**
+1. 𝓕 := the oriented category presented by the closed kernel, with derivable cells. N := 𝓕(⊤, –), valued in CaTT models.
+2. Gl := triples (S, X, s : S → N X) with S an object of 𝒱 (more precisely a CaTT model in the image of the nerve) and X an object of 𝓕. Interpret ⟦Θ⟧ as (Free_∞(Θ), ⟦Θ⟧, η).
+3. Show that Gl interprets every former over 𝓕. Limits, FULL and SUB are direct, because N preserves limits. INIT needs an initial model over N(μΔ). DESC needs descent in Gl at the cocartesian class. BREP-β needs Theorem R again, over 𝓕.
+4. Then a closed cell e of ⟦Θ⟧ is glued: ⟦e⟧ comes with s(⟦e⟧) ≃ e in N⟦Θ⟧, and C5-full's term w has ẽ(w) ≃ ⟦e⟧, so e ≃ w[η] *in 𝓕*. That is a derivable invertible cell.
+
+The repository has this argument for chapter 8 alone (Theorem S40(a)′ part 3). **Status: open, owned here.** If step 3 stalls on INIT or DESC, the general question (homotopy canonicity for free objects in a CaTT-style theory with limits, initial algebras and descent) goes to the outbox under standard 12.
+
+## 16. Corrections to §§2, 8, 9 from the review
+
+- **DESC citations.** Drop GH Col Thm 3.4.6 (it is the cartesian-weighted colimit). The oriented statement is GH Def. 3.3.6 with Thms 1.8.1–1.8.2 and Cor. 1.8.4, plus round 2 Q3 at cocartesian θ. DESC-univ: Loubaton Thm 3.2.3.15 and Cor. 3.2.3.16 (verified, 2026-11-21 answer Q1(a)), with GH Col Thm 4.7.3 as a second source.
+- **Transfer to the coinductive theory.** This is to write out, following review §5's sketch: DESC-tr and groupoid bases restrict to complete objects; the classifier of fibrations with complete fibres is complete; and DESC-univ reduces to completion preserving products, then induction on homs. **Owned here.**
+- **§8 (i).** C″ is not needed, because points are iterated fibres (`marks-soundness.md` §10.5). The pullback is an inverse limit over CF-hom's tower. B17 was reviewed for unmarked generators only, so a **marked B17** is needed for Desc^μ's marked transversals. **Owned here.**
+- **INIT.** Presentability of ∞Cat^coind: complete Θ-spaces with coinductive completeness are presheaves on Θ local for a set of maps (Campion Def. 1.33; ORW Def. 5.25). This settles §9's citation. "INIT-J2 is initiality in the lax hom" is wrong: J2 is uniqueness among strong morphisms, and Theorem L is a derived rule. §9 (i)'s coinduction holds only for Δ whose model structure lifts to the lax cotensor. That fails for sources X ⊗ F, X ⊗ X and cells out of X (review §5). A second check of that claim has been requested, and the side condition for spec §9.3's derived lax clause and Theorem L waits on it. **Owned here, with "Encode BREP β on cells and telescopes".**
+- **§9 (ii).** "Every open term is a functor" is false (X\∅) and not needed. Only the source and target grammars matter (§14.4 (iv)). Cotensors by an X-free A are κ_A-accessible.
+
+## 17. Theorem K: hypotheses, revised (replaces §11)
+
+1. Theorem R (§14), with its to-do list (i)–(v). This includes BREP-β over L, also at Φ = X.
+2. DESC: transfer to the coinductive theory, and a marked B17 (§16).
+3. INIT's derived lax clause: the side condition, waiting on the second check (§16).
+4. Rows 5 (S78), 14, 15, 20 (S40), 22 and gap marks, \ᵐ ("Get the groupoid core by comprehension"), and 16 (S76).
+5. Rows 17–19 and 21 (this thread; sources exist).
+6. (T-init)'s soundness reference (row 7).
+7. For C5⁺ only: (U) (verified), and the gluing argument (§15).
+
+## 18. Theorem R: items (i), (ii), (iv) written out (sketch, 2026-12-22)
+
+### 18.1 (iv) The positivity lemma
+
+**Lemma P.** Let S be an admitted source or target of a positive Δ in sorts X⃗: a formula in X⃗, X-free parameters and the covariant formers of the grammar (finite limits, colimits, ⊗, lists, cotensors [A, –] and lax cotensors by X-free A, Hom_X(x, y)). Interpret S_J on 𝒱^J by the same formula, using 𝒱^J's formers. Then:
+1. S_J is a functor on all maps of 𝒱^J, and in particular on strong model morphisms. Each former is a functor in its covariant arguments, and S has no contravariant occurrence.
+2. ev_e S_J = S ev_e for every end e (fact 1), and S_J(c M) ≃ c S(M) for constant M with constant parameters (fact 2).
+3. **Pointwise along a spine with constant parameters.** If the parameters of S are constant along a spine factor K, then S_{J×K}(M)(j, k) = S_J(M(–, k))(j). The only non-pointwise former is the cotensor, and [cA, M](k) is the limit of [A, M(k′)] over k/K. k/K has the initial object id_k, so this is [A, M(k)].
+4. S_J is accessible, because 𝒱^J is presentable (𝒱 is, by Campion Def. 1.33 and ORW Def. 5.25, and functor categories of presentable categories are presentable) and every former is accessible. If S is a target, S_J preserves limits.
+5. S_J(⟦X⃗⟧_J) = ⟦S⟧_J, by structural recursion on S, using the table of §14.3.
+
+*Consequence: graphs are models.* For a strong model morphism h : σ → τ in 𝒱^J, the graph Gr(h) = (σ ←1– σ –h→ τ) is a (J × Λ)-model of Δ. By item 3, the operations act pointwise along Λ, so they are σ's at r and e⁻ and τ's at e⁺. The transition squares are filled by 1 and by h's structure cells, which are invertible because h is strong. The same argument gives Φ_{J×Λ}(Gr(h)) = (Φ(σ) ← Φ(σ) → Φ(τ)) with legs Φ(1) and Φ(h), as §14.2 uses. **[argument]**
+
+*Not needed:* that arbitrary open terms are functors. X\∅ is a term but not a source.
+
+### 18.2 (i) FULL, SUB and DESC: (E) and (I)
+
+- **FULL.** Given L_J and a body c over Γ, x : ⊤ → L, put Full_J(j) := the full sub-object of L_J(j) on those points x for which c_j(x) carries the marks. Transitions restrict. A transition t : L(j) → L(j′) sends x to t(x), and c_{j′}(t x) ≃ t_*(c_j(x)) by the leg cell of (E) at j → j′. That cell is invertible, and marks are replete (R1), so the restriction is well defined. (E) holds by definition, because ends are among the j. (I): at a constant point, L and c are constant, so Full_J is constant on Full. FULL-uni is read over the ends, as in review §3.
+- **SUB.** The same, with the invertibility profile at each j. Wide sub-objects restrict along transitions because strong maps preserve invertibility.
+- **DESC.** See (ii). (I) holds because gluing is a functor and c is pointwise, so the constant diagram of a glued fibration is the glued fibration of constant data.
+
+### 18.3 (ii) DESC in 𝒱^J
+
+A fibration in 𝒱^J over S is a J-diagram E with each E(j) → S(j) a GH cocartesian fibration and each transition, for s : S(j) → S(j′), a cocartesian functor E(j) → E(j′) over s. Equivalently, it is a cocartesian map of fibrations E(j) → s*E(j′) over S(j) (base change preserves cocartesian fibrations). Products of spines have commuting squares, which give invertible 2-cells between composite transitions, and nothing of higher dimension.
+- **DESC₀ in 𝒱^J.** colim^μ γ_J is pointwise (fact 1 and colimits in functor categories). So a fibration over it is, at each j, a descent datum (DESC₀ in 𝒱), with transitions that are cocartesian maps over the pieces (DESC₁ at cocartesian θ, applied to E(j) → s*E(j′)) and invertible square cells (DESC₂ at cocartesian θ). Conversely, descent data with cocartesian transitions glue at each j, their transitions glue by DESC₁, and their squares glue by DESC₂. The two constructions are inverse by the uniqueness halves. So DESC₀ holds in 𝒱^J, and DESC_{k+1} at cocartesian θ follows the same way one level up, using DESC_{k+2}. Since round 2 Q3 gives DESC at cocartesian θ at every k, the induction closes.
+- **DESC-univ, DESC-tr.** Pointwise: base change and colimits in 𝒱^J are computed pointwise, and a J-diagram of groupoids is pointwise groupoidal.
+- **(E)** is fact 1, since evaluation at an end preserves colimits and base change.
+**[argument, relative to row 12]**
+
+### 18.4 What remains of Theorem R
+
+(iii) spines, the coherence of β with composition, and (v) the Reedy presentations. Then an independent check of §§14 and 18.

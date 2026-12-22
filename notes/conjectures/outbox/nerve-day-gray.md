@@ -26,7 +26,7 @@ Presheaves on Gray tensors of globes, with Day convolution, give an elementary, 
 
 ## Questions
 
-**Q1 (main).** Is N strong monoidal, i.e. is μ_{A,B} : N(A) ⊛ N(B) → N(A ⊗ B) an isomorphism of presheaves on 𝒢, for all strict ω-categories A and B? If not, give a counterexample and determine the set of objects C ∈ 𝒢 at which μ_{A,B}(C) is bijective for all A, B. In particular: is μ(Dⁿ) bijective for every globe Dⁿ? When a component fails, say whether it fails to be surjective or to be injective.
+**Q1 (main).** Is N strong monoidal, i.e. is μ_{A,B} : N(A) ⊛ N(B) → N(A ⊗ B) an isomorphism of presheaves on 𝒢, for all strict ω-categories A and B? If not, give a counterexample, and say whether μ_{A,B}(Dⁿ) is still bijective for every globe Dⁿ and all A, B. When a component fails, say whether it fails to be surjective or to be injective.
 
 **Q2.** For every k and all strict ω-categories A₁, …, A_k, is μ_{A₁,…,A_k}(Dⁿ) : (N(A₁) ⊛ … ⊛ N(A_k))(Dⁿ) → ωCat(Dⁿ, A₁ ⊗ … ⊗ A_k) a bijection for every n? This does not follow from the case k = 2 by induction if N(A₁) ⊛ N(A₂) is not a nerve. If yes, then for every presheaf of the form N(A₁) ⊛ … ⊛ N(A_k), the globular set of its values at globes carries the strict ω-category structure of A₁ ⊗ … ⊗ A_k, and every natural map between two such presheaves acts on it by a strict ω-functor. Is that last statement true?
 

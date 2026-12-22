@@ -1009,6 +1009,8 @@ The checks of §1.24 shrink to the line-by-line pass of the low-core write-ups. 
 
 What remains before spec text is the line-by-line pass of `low-cores-higher-cuts.md` and §1.18 for uses of SUB beyond Core (§1.24). Owner: this thread.
 
+> **Checked 2026-12-22 (`reviews/sub-narrowing-plan-check-2026-12-22.md`, PR 2232): §§1.24–1.27 do not pass as a spec plan.** No circle was found, (T-hom-pt) and (DESC-tr) included. (OBJ-low) and (LINV-intro-rel) are sound, the latter with its hypothesis written as a telescope. But: (1) Core_def needs (MIX-refl) and (MIX-iso) (§1.6), which the spec lacks and the plan did not count; (2) Core_def breaks `grpd_1` on INIT sorts, since s_X's target Core_def(X) contains X ⊗ I, which `lim` excludes; (3) the kernel grows (one rule out; four rules, a `rel` case and a primitive relative mark in). **The check proposes a smaller change instead (§4 there, unchecked):** define `linv_p` through FULL, with V_d(C) := Full([⟦Dᵈ⟧, C]; θ. θ inv) and a section of V_d(C) → [⟦Dᵈ⟧, C] for each 1 ≤ d < p (relative to the base); intro FULL-uni, reader (FULL-mark) with (S-conj), one `lim` clause for V_d. Then SUB is cut to the k-cores with k ≥ 1, keeping the core, and SUB-mark goes; no low cores, staging or DESC^v. The intermediate step of §§1.24–1.27 is superseded by that proposal if its reading passes; the spec change is then this thread's. §5 there: the marks do not need the k-cores (cotensor datum, `grpd-datum.md` §7.1.4); only (O-colim) and (O-init-g) at k ≥ 2 still use them.
+
 ### 1.27 Line-by-line pass: SUB in the low-core proofs [2026-12-22]
 
 I went through §1.18 and `low-cores-higher-cuts.md` for every use of SUB, of a mark defined through SUB, and of a rule whose premise reads such a mark.

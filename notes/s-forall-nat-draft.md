@@ -119,7 +119,7 @@ These are definitions of terms, as at (S-coh′) evidence, not equalities. comp 
 
 *Owed.* The soundness check of (≈-coh), including the ∀-clause argument above.
 
-**(≈-coh) can be derived instead [argued, unchecked; `cylinder-induction.md` §5, 2026-12-22].** As a rule it would also need laws at every level, and a law that ties its clause cells to the coherences between them. Neither is needed if (S-coh′) is stated only at the generic identity 1_u, where its check is made anyway, and the evidence of a coherence κ : p ⇒ q is defined as conj along κ of the evidence of 1_p. Then a₀ and a₁ carry transports of one piece of evidence, and refl and (CYL-ind) compare them, with all higher levels. The judgment ≈ itself is needed at every level (§1 there).
+**(≈-coh) can be derived instead [argued, checked 2026-12-22; `cylinder-induction.md` §5].** As a rule it would also need laws at every level, and a law that ties its clause cells to the coherences between them. Neither is needed if (S-coh′) is stated only at the generic identity 1_u, where its check is made anyway, and the evidence of a coherence κ : p ⇒ q is defined as conj along κ of the evidence of 1_p. Then a₀ and a₁ carry transports of one piece of evidence, and refl and (CYL-ind) compare them, with all higher levels. The judgment ≈ itself is needed at every level (§1 there).
 
 ### 5.2 The rule
 
@@ -194,8 +194,8 @@ ind at o's name gives o's action along every `inv` cylinder without reading b. F
 
 - The gluing case for ind, which is overturn condition (i), building on §1 of the soundness check.
 - (Core) for the two weakest formers: BREP with an open body, and ∀-clauses and certificates.
-- A check of the derivation of (≈-coh) from (S-coh′) at 1_u (`cylinder-induction.md` §5). If it fails, the soundness check of (≈-coh) as a rule, with its laws.
-- Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on. *Proposed repair (`reviews/cyl-ind-attack-2026-12-22.md` §1, not yet applied):* ask for the comparison at every user scheme, and exempt only the built-in marks.
+- ~~A check of the derivation of (≈-coh) from (S-coh′) at 1_u~~ Done: `reviews/cylinder-induction-s89f-check-2026-12-22.md`. The derivation holds, given that Inv is exempt from comparisons (§5.1). "Review the conservativity reduction proof" still compares the two versions.
+- Uniqueness of (DES) inverses for user property schemes, which "property schemes need no comparison" rests on. *Repair (`reviews/cyl-ind-attack-2026-12-22.md` §1, applied in §5.1):* ask for the comparison at every user scheme, and exempt only the built-in marks.
 - What πᵢ is at ind evidence, and that no corecursive instance occurs in the evidence of an ind's cylinder (same review, §2).
 - Whether C2 can be dropped from the side condition, since the soundness check's (Core) table lists gap marks as argued natural on cores.
 - *Not taken:* a mark `uinv` for cells that are `inv` without towers. It is not sound in C as proposed, and fails transport along D (`reviews/cyl-ind-uinv-check-2026-12-22.md`).

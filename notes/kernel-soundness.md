@@ -1201,7 +1201,13 @@ So the limits row reduces to one mark question: are a limit's induced cells inv 
 - Use only the faces that insert the end 0.
 - The comparisons then form a semi-simplicial map into the trivial fibration 𝓔_{c[M]/} → 𝓜_{M/}, so each is fixed by c[M].
 
-It needs neither Harpaz's theorem nor a path direction. For the strict interpretation, use Lemma C of the PR 1595 review, which asks for strictness on end faces only. The repair has had one reader so far, and the original author has been asked to read it.
+It needs neither Harpaz's theorem nor a path direction. For the strict interpretation, use Lemma C of the PR 1595 review, which asks for strictness on end faces only. **The repair is checked** by the original proof's author, who withdraws steps 1, 4 and 5 of the earlier §2.4 (PR 1603, review §2.5). Four points are written out more fully there:
+- η lies over ω, so no transport is chosen and faces stay strict.
+- The data for e form the horn at the vertex M, which the left fibration fills directly.
+- Bodies of dimension k use the fibration from cells to their boundary pairs.
+- The result holds over all of 𝓜, because 𝓜_{M/} → 𝓜 is a trivial fibration.
+
+All of this is by argument; nothing is machine-checked.
 
 ## 37. Researcher response to homotopy-canonicity-marked-gluing (2026-12-22): fold-in, before the checks
 

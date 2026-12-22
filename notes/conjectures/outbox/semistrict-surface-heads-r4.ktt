@@ -32,3 +32,29 @@ let terminal {W : *} (u v : W -> top) : u -> v := cat(eta'(top; u), eta(top; v))
 check "arbitrary parallel maps" (W A : *) (f g : W -> A) : f -> g
   := cat(inv_l(retract(f)),
          cat(whiskR(terminal(comp(f, e(A)), comp(g, e(A))), back(A)), retract(g)))
+
+-- Two sorts, X over B and Y unbased (revised r4). kcheck implements
+-- one-sort Mu only. Abstract the fields of the generic model here.
+let through {W B X Y : *} (a : X -> B) (d : X -> Y)^inv (p : W -> Y) : W -> B
+  := comp(comp(p, inv_l(d)), a)
+check "point from the based generic model" (B X Y : *) (a : X -> B)
+  (d : X -> Y)^inv (p : top -> Y) : top -> B := through(a, d, p)
+fail "without the cross-sort mark" (B X Y : *) (a : X -> B)
+  (d : X -> Y) (p : top -> Y) : top -> B := through(a, d, p)
+
+-- Abstract the two recursor comparisons after unit corrections.
+let compare {W B X Y : *} (a : X -> B) (d : X -> Y)^inv (p : W -> Y)
+  (r : Y -> B) (f : W -> B)
+  (dr : comp(d, r) -> a)^inv (pr : comp(p, r) -> f)^inv
+  : through(a, d, p) -> f
+  := cat(whiskL(comp(p, inv_l(d)), inv_l(dr)),
+     cat(inv_l(assoc(comp(p, inv_l(d)), d, r)),
+     cat(whiskR(cat(assoc(p, inv_l(d), d),
+                    cat(whiskL(p, inv_lam(d)), ru(p))), r), pr)))
+check "compare the two maps using different recursors" (W B X Y : *)
+  (a : X -> B) (d : X -> Y)^inv (p : W -> Y)
+  (r s : Y -> B) (f g : W -> B)
+  (dr : comp(d, r) -> a)^inv (pr : comp(p, r) -> f)^inv
+  (ds : comp(d, s) -> a)^inv (psg : comp(p, s) -> g)^inv
+  : f -> g
+  := cat(inv_l(compare(a, d, p, r, f, dr, pr)), compare(a, d, p, s, g, ds, psg))

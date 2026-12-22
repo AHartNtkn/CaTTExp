@@ -2,41 +2,49 @@
 
 **Yes, the conversion is conservative for the signature in Q1 as stated.** In every finite raw context **every well-formed raw type already has a raw inhabitant**. In positive dimension one can even get an `inv` inhabitant. There is no least failing dimension. The same answer holds with the mark rules closed under ≈.
 
-This is a defect in the underlying theory. The decisive rule is **BREP-mark for a map operation with an arbitrary fixed source**. The proof below takes the raw goal alone as input. It never reads the converted derivation. Consequently this answer gives no justification for deploying the conversion rules after restricting BREP.
+This is a defect in the underlying theory. **The added source test still allows a marked map from a sort over an arbitrary base into an unbased sort.** The proof below takes the raw goal alone as input. It never reads the converted derivation.
 
-The statement here is for `semistrict-surface-heads-r4.md` at `ff00160b35002f407acd6e42262b1b5868b9970a`. It also covers the earlier version with the narrower FULL and SUB patterns. The [independent warning in §34.5](https://github.com/AHartNtkn/CaTTExp/blob/ff00160b35002f407acd6e42262b1b5868b9970a/notes/kernel-soundness.md#345-early-warning-from-the-4-check-init-with-marked-operations) identifies the marked-operation issue and a consequence for points. The argument here passes to arbitrary domains and all higher spheres, including literal boundary corrections.
+This answers the [revised round 4 at 0ae49b04](https://github.com/AHartNtkn/CaTTExp/blob/0ae49b04243943f57f0c6729ae97624bc01f8ad0/notes/conjectures/outbox/semistrict-surface-heads-r4.md), including the restriction added in #1477. It also covers the original question and either written convention for FULL and SUB. Section 1 gives the new example. Section 5 separates the syntactic condition in the question from preservation of limits **in the actual slices**.
 
-## 1. A point of any object
+## 1. A point of any object, with the revised source test
 
-Fix any raw context $\Gamma$ and any $\Gamma\vdash B:\star$. Take the one-sort context
-
-$$
-\Delta_B=(X:\star,\ (d:B\to X)^{\mathrm{inv}},\ p:\top\to X).
-$$
-
-Both sources are independent of the sort. Both targets are the sort itself. There are no bases, contravariant occurrences or higher declarations. The positivity test in §2 of the question allows `inv` marks and imposes no additional source test on a marked map. In particular it does not require the constant functor at $B$ to preserve the terminal object.
-
-Put $M_B=\forall\Delta_B.X$. For the one-vertex target the cone body is just a map into $X$. The two generic operations are
+Fix any raw context $\Gamma$ and any $\Gamma\vdash B:\star$. More generally let $W$ be any object over $\Gamma$. Take two distinguished sorts in the following finite context.
 
 $$
-d_M=\Lambda_{\Delta_B}d:B\to M_B,\qquad
-p_M=\Lambda_{\Delta_B}p:\top\to M_B .
+\Delta_{B,W}=\big(
+X:\star,\ a:X\to B,\ Y:\star,
+(d:X\to Y)^{\mathrm{inv}},\ p:W\to Y
+\big).
 $$
 
-Indeed both source objects are over $\Gamma$ alone, so intro applies directly to the two variables. **BREP-mark** gives $d_M\ \mathrm{inv}$. This uses the generic-model clause, independently of the clause for Λ on higher cells. No substitution realizing a model in $\Gamma$ is required to form $M_B$ or these terms. DES now gives
+Here $a$ is the **structure map** of the sort $X$ over $B$. The sort $Y$ is unbased. Check positivity before using any rule.
+
+* The question allows a fixed base separately for each sort. There are no operations into $X$, so no operation needs a companion over $B$. In particular $p$ requires no pre-existing map $W\to B$.
+* Both operations target $Y$ itself. The only marked operation is $d$. Its source is **the sort $X$ itself**, the first allowed case of the target condition. It contains no arbitrary constant. The source of the unmarked $p$ is independent of both sorts. All occurrences are covariant.
+* In the ordinary source grammar a sort is the identity expression. Equivalently, if one wants an explicit finite limit around every source occurrence, replace $X$ in the source of $d$ by the limit of the one-vertex diagram $X$. It meets both tests. Insert its projection to $X$ after the inverse of $d$ below. The main argument uses only the resulting point.
+
+Write $M_X=\forall\Delta_{B,W}.X$ and $M_Y=\forall\Delta_{B,W}.Y$. Use the instance “$\Phi=X_i$ gives initial models” of §2. Its generic model has fields
 
 $$
-b_B=p_M\,;\,d_M^{-r}:\top\to B .
+a_M:M_X\to B,\qquad d_M:M_X\to M_Y,\qquad p_M:W\to M_Y.
 $$
 
-In particular, take $B$ to be the empty colimit. In the intended semantics even existence of a model of this $\Delta_B$ would force a point of the empty object.
+In detail, $a_M$ is the structure map of the based carrier. This is where the **model** part of the stated instance matters. A model substitutes for the entire context, including the base map. Merely postulating two objects with legs and dropping the assertion that they carry the generic model would give a different rule. The operations into $Y$ are $d_M=\Lambda_{\Delta_{B,W}}(\pi^X_{\rm gen}\,;d)$ and $p_M=\Lambda_{\Delta_{B,W}}p$, with apexes $M_X,W$ over $\Gamma$. The one-vertex cone bodies are maps into $Y$. **BREP-mark** gives $d_M\ \mathrm{inv}$. No substitution realizing a model in $\Gamma$ is a premise of forming the initial model.
+
+By DES we have the raw term
+
+$$
+b_{B,W}=(p_M\,;\,d_M^{-l})\,;\,a_M:W\to B .
+$$
+
+In particular $b_B=b_{B,\top}$ is a point of any $B$. Take $B$ to be the empty colimit. In the intended semantics even the existence of a model of $\Delta_{B,\top}$ would force a point of the empty object.
+
+**Earlier version.** Before #1477, one could simply use $(Y, (d:B\to Y)^{\mathrm{inv}}, p:\top\to Y)$, obtaining $p_M\,;\,d_M^{-r}$ by intro, mark and DES. See also the [independent warning in §34.5](https://github.com/AHartNtkn/CaTTExp/blob/ff00160b35002f407acd6e42262b1b5868b9970a/notes/kernel-soundness.md#345-early-warning-from-the-4-check-init-with-marked-operations). The revised argument uses the based sort in place of that constant source.
 
 There are two useful consequences.
 
 1. **Every positive-dimensional term has a mark derivation in the stated rules.** Given $t$ in $\Gamma$, form $F=\mathrm{Full}(\top\,;x.t)$ with the constant body obtained by weakening. Take the actual point $b_F\,;\,\iota_F$ of $\top$. FULL-mark applies with the inclusion literally last. Substitution in a weakened term gives back $t$ literally. This is a finite derivation, since forming $F$ requires only typing of $t$ and the construction of $b_F$ uses no FULL-mark premise. This argument uses the inference rule as stated, irrespective of whether a particular pattern matcher can recover a discarded argument.
-2. **There is a marked map $e_B:B\to\top$ even without FULL.** In a second instance mark both $d$ and $p$, and write $N$ for the carrier. Take $e_B=d_N\,;\,p_N^{-r}$. Both factors are marked and the composite is marked by the coherence mark test. This supplies the specific map used below.
-
-The first consequence makes all the reversals below immediate. Section 5 gives a way to dispense with FULL entirely.
+2. **There is a marked map $e_B:B\to\top$.** Take the empty-cone map and apply the preceding consequence. In fact we only need this map to admit a retraction up to a marked comparison, as shown in §5.
 
 ## 2. Filling after postcomposition
 
@@ -172,25 +180,46 @@ $$
 
 For left cancellation use $r=v^{-l}$ and $q=\lambda_v:r *_i v\to 1$, starting with $r *_i(v *_i z)$. All comparisons are marked by §1. This finishes the descending induction. The arrows in this display record implications between existence statements, with no conversion of types.
 
-Apply the lemma at $i=0$ to §2. This fills every sphere of parallel positive-dimensional terms. For the remaining cases, a map from any object $W$ to $B$ is the composite of the empty-cone map $W\to\top$ with $b_B$, and $\star$ is inhabited by $\top$. The map is marked by §1, or one can use $e_W\,;\,e_B^{-r}$. These cases exhaust the type grammar, proving Q1. Every construction is finite. In particular, invoking §1 to mark an already constructed term never invokes cancellation or the theorem being proved.
+Apply the lemma at $i=0$ to §2. This fills every sphere of parallel positive-dimensional terms. For the remaining cases, a map from any object $W$ to $B$ is the composite of the empty-cone map $W\to\top$ with $b_B$, and $\star$ is inhabited by $\top$. The map is marked by §1. These cases exhaust the type grammar, proving Q1. Every construction is finite. In particular, invoking §1 to mark an already constructed term never invokes cancellation or the theorem being proved.
 
 ## 5. Scope and the role of marks (Q2)
 
 The proof uses just the following fragment.
 
 * The empty diagram gives $\top$, maps into it and fillers with fixed boundary in all dimensions. The one-vertex diagram gives ordinary map bodies. No computed component at a coherence occurs. Hence every admissible choice of Π, transfor templates and descent templates works.
-* The generic-model mark rule permits the fixed-source example in §1. DES provides actual reverse terms and directed cancellation witnesses. The rule that marks any composite of marked maps follows from the stated free-image test. Neither detection of a semantic equivalence by the mark judgment nor an equality of inverse terms is assumed.
+* The generic-model instance provides the carrier over the base, and its mark rule permits the two-sort example in §1. DES provides actual reverse terms and directed cancellation witnesses. The rule that marks any composite of marked maps follows from the stated free-image test. Neither detection of a semantic equivalence by the mark judgment nor an equality of inverse terms is assumed.
 * FULL for a weakened cell and the single binary point ending in its inclusion suffice for the elementary marking argument. No stability of pattern matching under any relation is needed. SUB, DESC and cylinder actions have no role.
 
-**Smaller fragment.** Even FULL can be omitted using the usual tensor fact [Ara–Lucas, Proposition 6.4](https://arxiv.org/abs/1909.13564), that a tensor of cells with an invertible positive-dimensional factor is invertible. Use the two-mark construction of $e_B$. The coherence-case comparisons of §3 have identity image. The bottom Q comparison is a whiskering of the marked DES law. The higher outer Q operations have that law as the positive-dimensional second hom factor. After adjoining the argument inverse in the mark test, enriched composition sends the invertible tensor to an invertible cell. This marks every needed $K_j$ without first marking arbitrary terms. The witnesses in §2 are marked by Λ on the empty family. All further whiskerings of marked witnesses and their vertical composites are marked by the same image test. Thus the cancellation proof with marked witnesses still goes through.
+### Optional variant without the constant FULL argument
+
+For **ordinary inhabitation**, FULL can also be avoided using the initial-model recursor as a strong model morphism. This variant explains why restricting FULL to point-dependent predicates would leave the problem.
+
+Given any $f:W\to B$, take the model $X=Y=B$, $a=d=1_B$, $p=f$. The two recursor components $r_X,r_Y$ give marked comparisons
+
+$$
+r_X\,;1_B\sim a_M,\qquad
+d_M\,;r_Y\sim r_X\,;1_B,\qquad p_M\,;r_Y\sim f .
+$$
+
+These are the over-base condition and the two operation comparisons (with unitors as necessary). It follows that $b_{B,W}\sim f$. Replace $a_M$ in its definition by $d_M\,;r_Y$, reassociate, cancel $d_M^{-l}\,;d_M$ by $\lambda_{d_M}$ and use the last comparison. Thus **any two parallel maps** are joined by a marked cell, via the same $b_{B,W}$. With $W=B$ take the maps $e_B\,;b_B$ and $1_B$, where $e_B$ is the empty-cone map. This yields a marked $q:e_B\,;b_B\to 1_B$.
+
+In the outermost right cancellation in §4 use $r=b_B$ and this $q$ in place of the DES data for $e_B$. Whiskering a higher marked witness by an arbitrary map preserves the mark. No mark on $e_B$ or $b_B$ is used. Recursive cancellations are only at inner cuts and still use DES. To check the comparison marks directly, the coherence cases have identity image and the bottom Q comparison is a whiskering of a marked law. For higher outer Q use [Ara–Lucas, Proposition 6.4](https://arxiv.org/abs/1909.13564), that a tensor of cells with an invertible positive-dimensional factor is invertible. The second hom factor is the marked $q$. After adjoining its inverse in the mark test, enriched composition sends the invertible tensor to an invertible cell. This marks every needed $K_j$. The witnesses in §2 are marked by Λ on the empty family. The variant gives all requested inhabitants, without asserting that every map itself is marked.
+
+### Scope
 
 **Class covered.** Any extension with the same globular type grammar retaining this fragment in arbitrary ambient contexts has the same conclusion, with arbitrary additional heads, binders, side conditions on the new rules and computed shapes. More abstractly one needs a raw object $T_0$ with maps into it, marked fillers between parallel positive-dimensional cells into it, and a marked map from each object to $T_0$, together with the Gray whiskering, comparison marks and DES used in §§3–4. The marked maps give maps back by DES. This suffices for conservativity of inhabitation under *any* extra conversion rule on the original goals. It says nothing about obtaining a raw representative of a given surface term with a prescribed label.
 
-**Design consequence.** Requiring the source of an `inv`-marked map operation to obey the limit-preserving target grammar, in particular excluding arbitrary constant $B$ there, blocks this argument. A constant at a nonterminal $B$ fails already on the empty limit. This change addresses a defect in raw BREP. It is a different question whether the conversion is conservative after that change. Closing the written FULL or SUB patterns under ≈ leaves the present proof intact.
+**Design consequence.** The new syntactic test misses a change of base. For an operation into the unbased $Y$, the source $X$ denotes the functor
+$$
+(\mathcal C/B)\times\mathcal C\longrightarrow\mathcal C,\qquad ((X\to B),Y)\longmapsto X .
+$$
+It sends the terminal pair $(1_B,\top)$ to $B$, which need not be terminal. In its own slice the identity on the $X$ coordinate would preserve limits. Forgetting to the ambient category loses even the empty limit. This explains why checking only the syntax around each sort misses the example.
+
+To block this use of BREP, check limit preservation of a marked operation’s source **as a functor into the destination base category**, including all base changes. In particular one cannot use an arbitrary underlying based sort directly as a marked source into an unbased sort. The same distinction matters for the target grammar. The question states the syntactic test and imposes the over-base condition on operations **into** a based sort. A stronger rule requiring actual limit preservation across bases would be a different question. No sufficiency of that change for the conversion theorem is claimed. Closing the written FULL or SUB patterns under ≈ leaves the present proof intact.
 
 ## 6. Reproducible finite checks
 
-Use the native checker at the revision above. Build from the repository root and run the following commands in a shell with Python 3 and Cargo. The generated file can go in any fresh scratch directory.
+Use the native checker at 0ae49b04. Build from the repository root and run the following commands in a shell with Python 3 and Cargo. The generated file can go in any fresh scratch directory.
 
 ```sh
 cargo build --locked --manifest-path checker/Cargo.toml
@@ -202,7 +231,7 @@ python3 "$out/$base-check.py" 8 > "$scratch/pads.ktt"
 checker/target/debug/kcheck --quiet "$scratch/pads.ktt"
 ```
 
-* The handwritten file gives **20 items, 0 failed**. It checks a point of an arbitrary object, a point of the empty colimit and a filler between arbitrary parallel maps. Removing the mark from $d$ rejects the inverse at the expected DES premise. A checker implementing the source restriction should reject the marked example itself.
+* The handwritten file gives **25 items, 0 failed**. Its historical one-sort part checks a point of an arbitrary object, a point of the empty colimit and a filler between arbitrary parallel maps. Removing the mark from $d$ rejects the inverse at the expected DES premise. A checker implementing the source restriction should reject that historical example itself. The native checker covers only one-sort initial models. For the two-sort proof the file checks the point and recursor pastes with the generic fields and comparisons abstracted as parameters, including a negative control without the mark. Admission of the based context and the generic model instance are checked on paper in §1.
 * The generator gives **289 items, 0 failed**. It tests all three comparison families through $m=8$ at every cut and side used, including seven negative controls reversing the outer Q direction. It also builds the **16** full recursive cancellation terms for $1\le n\le4$ with a marked whiskering factor and even an unmarked input witness. The native DES law builder has built-in compositions only through cut 3, so above $n=4$ the tests cover the heads alone.
 
 These are finite checks with the native implementation. The empty-transfor argument at arbitrary height and the unbounded induction are paper proofs.

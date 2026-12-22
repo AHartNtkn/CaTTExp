@@ -404,3 +404,60 @@ Gepner–Heine's own proofs of the analogous facts use straightening or filtered
 A correction to §9 from that check: on the *pseudo* arrow object, cod is only 1-cocartesian above dimension 1. §9's argument uses the kernel's lax cotensor [⟦D¹⟧, C], where cod is DJ-cocart_L, i.e. Gepner–Heine's Env(1_C), so it stands. Whether dom on that object is GH-cartesian at full height is part of the prompt's question 1.
 
 The in-house attempt continues (owner: this thread). The fallback, as for DESC^∘, is a sound clause: (H) holds in Cat_ω by straightening.
+
+## 12. Fallback clauses for (H) and DESC^∘, compared (2026-12-22)
+
+These are written so that a rule is ready if neither the in-house attempt (§11.1) nor the outbox prompt yields a derivation. Nothing here is adopted. Both clauses have the shape of DESC-univ, a mark/structure clause on existing heads, so they stay within the rule classes of spec chapter 9.
+
+### 12.1 Clause (LOC-fib): fibrewise localisation stays in Fib(C)
+
+```
+(LOC-fib)   (G, q, …) : Fib(C)        w : W → [⟦D¹⟧, G]^♮
+            ν : q ∘ w ≅ the constant-arrow map        (w is vertical)
+            τ : transport stability: for the cocartesian lift ℓ^♮ along an arrow of C,
+                ℓ^♮-transport of w factors through w up to an invertible cell
+            ⟹  Fib(C)-data on q_L : L := Loc_w(G) → C   (ℓ^♮, unit, ε^♮ inv, the CF-hom tower, CF-wh),
+                and the unit G → L is a map of Fib(C) (preserves distinguished cells at every level)
+```
+L is §9.7's product-presented pushout G ⊔_{W × ⟦D¹⟧} W × ⟦J⟧. The fibre clause L_c ≅ G_c[W_c⁻¹] is then a theorem: pull back along c : ⊤ → C, which is fine because q_L is now CF-L and DESC-univ applies to the localising pushout over C.
+
+*Soundness [sketch].* In Cat_ω, unstraighten F′ := L_W ∘ F, where F : C → ∞Cat straightens q and L_W localises each fibre at W_c (functorial in c by transport stability). By Gepner–Heine straightening (2607.18418, Cor. 4.3.15) this is a cocartesian fibration L′ → C, and G → L′ inverts W. To see that G → L′ is the localisation, use the cartesian-enrichment lax colimit. Every unstraightening is the lax colimit of its functor for the cartesian enrichment (spec §9.7, citing the 2026-12-22 lax-straightening answer, round 2, Q2, and Loubaton Ex. 4.2.3.12). A lax cocone on F′ is a lax cocone on F whose components invert W_c. On cells this needs (–) × Dᵏ to preserve the localisations, which holds because ∞Cat is cartesian closed. So maps L′ → Z are maps G → Z inverting W, and L′ ≃ L. Hinich's (∞,1) proof (1311.4128, Prop. 2.1.4) is this argument at n = 1. No reference states the (∞,∞) case, so this is a sketch.
+
+*What it closes.* (H) and (d′) for every C at once, including CF-hom and CF-wh. (H1), (H3) and DESC^∘ are then not needed for (d′).
+
+### 12.2 Clause (DESC^∘-univ): base change along cartesian fibrations
+
+```
+(DESC^∘-univ)   p : E → S a cartesian fibration (the D_{2,3,…}-dual of CF-L),
+                S = colim_Γ[γ] with μ marking every positive-dimensional variable
+                ⟹  the comparison  colim_Γ[E|γ] → E  is inv
+```
+It is DESC-univ with "cocartesian" replaced by "cartesian". Narrow form: only for p the domain projection of [⟦D¹⟧, C], the one use (§9).
+
+*Soundness [paper].* Cartesian fibrations are exponentiable. That is Gepner–Heine 2608.02592 Thm. 1.8.11 (cocartesian = exponentiable + locally cocartesian) transported along (–)^{coop}, an automorphism of ∞Cat that preserves colimits and exchanges the two notions (φ cartesian ⟺ φ^{coop} cocartesian, 2607.18418 Def. 3.2.9). So base change along p is a left adjoint and preserves colimits. *Caveat from the prompt check (§11.1):* on the pseudo arrow object the domain projection is only 1-cartesian above dimension 1. The clause is sound for genuine cartesian fibrations, and whether the kernel's dom projection is one at full height has to be checked before the narrow form is used.
+
+*What it closes.* Only (H3), i.e. CF-1 for L. CF-hom and CF-wh for L stay open, so on its own **it does not close (d′)**.
+
+### 12.3 Comparison
+
+| | (LOC-fib) | (DESC^∘-univ) |
+|---|---|---|
+| Closes (d′) for general C | yes, all clauses | no: only CF-1 (with (H1)); CF-hom still open |
+| Soundness | sketch (straightening; Hinich at n = 1; no (∞,∞) reference) | published (GH Thm 1.8.11 dualised by coop) |
+| Shape | structure clause on Fib(C) under §9.7's localisation | mark clause, exact dual of DESC-univ |
+| Other consumers | none besides (d′) | none (§9); cartesian descent is unused |
+| Makes the other redundant for (d′) | yes | no |
+| Interaction with the duality | its dual is the same clause for cartesian fibrations | restores the D_{2,3,…}-symmetry of DESC-univ |
+
+*Worked example.* Take C = ⟦D¹⟧ and the diagram of two fibrations E₀ → E₁ over it, glued at the vertex. The colimit in Fib(C) is L = Loc_W(T ↓ C), where W consists of the cells (ι f̃, 1). With (LOC-fib), L is CF-L by the clause, and Theorem D′ (§2.3) gives its universal property from DJ_L alone. With (DESC^∘-univ) only, L is known to satisfy CF-1, so maps out of L are understood on objects and arrows. But the hom maps L(x, y) → C(qx, qy) are not known to be cartesian fibrations, so DJ_L's universal property against fibrations with non-1-categorical fibres cannot be applied.
+
+**Verdict by the evidence.** If a rule is needed, (LOC-fib) is the one: it alone closes (d′), and with it DESC^∘ has no consumer left. Its soundness argument should first be written in full. The prompt's question 2 asks for exactly the weakest such addition, and (LOC-fib) is the candidate to compare the answer against. (DESC^∘-univ) is worth adding only if a future construction glues cartesian fibrations, and none does now.
+
+### 12.4 In-house attempt, continued: the pushout is one of fibrations
+
+Under (H)'s hypotheses, every piece of the localising pushout L = G ⊔_{W × ⟦D¹⟧} W × ⟦J⟧ is CF-L over C:
+- W → C is CF-L, as a sub-fibration of the vertical arrows of G, by transport stability (τ);
+- W × ⟦D¹⟧ → W and W × ⟦J⟧ → W are product projections, which are cocartesian;
+- the maps of the span preserve cocartesian cells: the evaluation sends (cocartesian arrow of W, 1) to a transported arrow, by τ.
+
+So (H) is the statement that this particular pushout of CF-L fibrations along cocartesian maps, computed on total spaces, is again CF-L. That reduces (H) to a closure property of Fib(C) → ⋆/C under one class of pushouts: those whose second leg is fibrewise a localisation W_c × ⟦D¹⟧ → W_c × ⟦J⟧. In general the inclusion Fib(C) → ⋆/C does not preserve pushouts: total-space colimits must be localised, which is (d′) itself. So the reduction is only useful if that class is special. A route to check next: the fibrewise localisation inclusion is a pushout of ⊤ × ⟦D¹⟧ → ⊤ × ⟦J⟧ along W → ⊤, and pushouts along maps that become invertible after groupoidification might be computed fibrewise by DESC-univ applied to the groupoid core. Not attempted yet.

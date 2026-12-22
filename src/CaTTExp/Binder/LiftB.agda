@@ -6,8 +6,8 @@
 -- are lifted with a dictionary
 -- of the closed occurrences stored in its index (`stored`; every bnd
 -- and coh met at depth 0 of the entries after P and the targets).
--- When lifting meets, at depth 0 of the output or of a generated
--- telescope, an occurrence whose open form is one of them, it writes
+-- When lifting meets, at depth 0 of the output, of the argument
+-- telescope (where declarations never apply) or of a generated telescope, an occurrence whose open form is one of them, it writes
 -- the stored closed term (entries renamed to the current scope,
 -- `rnTm`) instead of closing it again. A declared target still takes
 -- priority, and reuse happens only if the occurrence's arguments

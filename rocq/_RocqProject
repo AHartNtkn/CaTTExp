@@ -103,6 +103,7 @@ Kernel/SubNatural.v
 Kernel/SubResults.v
 Kernel/SubFuel.v
 Kernel/SubExamples.v
+Kernel/DualIndex.v
 Kernel/GAbs.v
 Kernel/GAbsNatural.v
 Kernel/GAbsResults.v

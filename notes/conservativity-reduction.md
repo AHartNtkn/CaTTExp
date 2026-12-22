@@ -615,7 +615,7 @@ So the only places are opaque definitions and neutral eliminations of user schem
     - Every unifier factors through the most general unifier π. So loops and formers sit in the remainder and cannot cause a collapse.
     - π sends each disagreement variable to an identity. A and D₀ never collapse, because their sides have distinct coh heads at the disagreement. Pure U fails the occurs check.
     - P/π is again a pasting context, and there a variable-form coherence joins coh_P[π] to the identity.
-    - Step 2 is argued; an enumeration over words would test it.
+    - Step 2 is tested (same review §3, PR 2188). 643 convertible pairs in dimensions 1–2 were enumerated, and 104 of them unify. The wording is corrected: moved cells go to unit words (empty normal form), not to identities, because f ↦ 1;1 occurs. With that wording and identification of faces, no pair falls outside. Proposition U1 proves dimension 1 and is ready for Rocq. Dimension ≥ 2 is argued, and repeated whisker words are still open.
   - **Not covered, added to what is left:**
     - (a) a conversion under a former, where the elaborated comparison is the former's action along κ, and collapsing it needs (C2′) compatible with the join, which is (B′);
     - (b) conversions in the subjects of proof-relevant evidence, which need conj(κ[σ]; e) ≅ e when κ[σ] ≅ 1. That is reflexivity of (S-conj)'s transport, which spec §3.9 does not state. Property schemes and `inv` are fine.

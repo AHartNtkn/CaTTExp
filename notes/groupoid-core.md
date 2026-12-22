@@ -213,10 +213,10 @@ Proof. Take h = 1_W. The lift s : W → c_{k−1}W has ι s ≅ 1_W. From ι s �
 
 *Scope.*
 - **Semantic only.** Under S78, `(W : ⋆)^{grpd_k}` is the datum s_W : W → W^{≃k}. If the k-core is the image term, that datum already is the section, so the kernel-level instance at h = 1_W is trivial, and I^♯ carries no such datum. A kernel-level strengthening needs a derivable sequent that fails in the decorated model, for instance the tail premise derived at I^♯ without a datum. Whether one exists is open (S64(c⁗)(ix)(d)). Short of that, the Lemma may only show that the datum and Cat_{k−1} come apart in that model (the adequacy claim of `grpd-datum.md` §5).
-- **Only for profiles that allow non-invertible 1-cells (1 ∉ S).** If 1 ∈ S (the core and every p-low core, the profiles behind `linv_p`), the image is (V Y_S)^♭. All its arrows are invertible, so it carries the full class, which is SUB's reading there, and lifts preserve the class trivially. The decorated model does not obstruct the image definition of the p-low cores. Whether they get SUB's rules without (D) is open: there is no proof and no countermodel (S64(c⁗)(ix)(e)).
-- **Only for the image formula.** Another term might give the k-core with SUB's rule (review §5.2; S64(c⁗)(ix)(b)).
+- **Only for profiles that allow non-invertible 1-cells (1 ∉ S).** If 1 ∈ S (the core and every p-low core, the profiles behind `linv_p`), the image is (V Y_S)^♭. All its arrows are invertible, so it carries the full class, which is SUB's reading there, and lifts preserve the class trivially. The decorated model does not obstruct the image definition of the p-low cores. **Update 2026-12-22:** decorating p-cells instead of arrows does obstruct it. At W = Dᵖ ⊔_{∂Dᵖ} ⊤ with its p-cell distinguished, 1_W does not lift to the image (`reviews/invertibility-cores-prompt-2026-12-22.md` §2, argument level). So the image formula does not give the p-low cores SUB's rules without (D) either (S64(c⁗)(ix)(e)). Other terms are open.
+- **Only for the image formula.** Another term might give the k-core with SUB's rule (review §5.2; S64(c⁗)(ix)(b)). For k = 2 it cannot be built from equalisers, [I, –]^♮ → [I, –] and full sub-objects by base change, composition and limits (`reviews/invertibility-cores-prompt-2026-12-22.md` §3).
 
-**Consequence.** A narrowing that keeps every model of SUB must not define the k-cores (k ≥ 2), or any profile with 1 ∉ S, as image terms. Other terms for them are open. The core can become a defined term (Theorem P). The p-low cores may be able to (open, (ix)(e)).
+**Consequence.** A narrowing that keeps every model of SUB must not define the k-cores (k ≥ 2), or any profile with 1 ∉ S, as image terms. Other terms for them are open. The core can become a defined term (Theorem P). The p-low cores cannot as globe images either (update above); other terms are open ((ix)(e)).
 
 **The candidates.**
 
@@ -262,7 +262,7 @@ Proof. Take h = 1_W. The lift s : W → c_{k−1}W has ι s ≅ 1_W. From ι s �
 4. *`linv_1`, the p-low core at p = 1.*
    - S, S_inv and S_used: one instance.
    - DENS: Y_{{1}} by the point test over σ_1^*, with (IMG-mark) in the relative form.
-   - Not obstructed by the decorated model (1 ∈ S). If (ix)(e) succeeds, this instance can be a defined term with no strengthening, like the core.
+   - Its image term is obstructed once p-cells are decorated (§1.9 scope, update 2026-12-22). A defined term with no strengthening would have to be another term.
 
 **Where the evidence points.**
 - **S → S_inv, or S_used,** is strictly smaller and keeps every model. The only cost is generality that nothing uses; standard 4 has to be weighed against that.
@@ -285,7 +285,7 @@ S_inv was chosen over S_used because it stays general over invertibility profile
 1. Settle (ix)(a), DESC in the decorated model, and (ix)(d), a kernel-level sequent that fails there.
 2. If the decorated model is not a model of the kernel, or no kernel sequent separates it, DENS costs nothing in models. Then try to derive (D) from DESC.
 3. Otherwise choose between S_inv/S_used (plus S_inv⁻) and DENS on whether non-globular arrow structure should be modelled. The comparison above is the record.
-4. Meanwhile, attempt (ix)(e), the p-low cores as image terms without (D), and (ix)(b).
+4. Meanwhile, attempt (ix)(b) and its analogue for the p-low cores: a term other than the globe image, which fails for both families (`reviews/invertibility-cores-prompt-2026-12-22.md`).
 
 ### 1.10 Descent in the decorated model [sketch, 2026-12-22, S64(c⁗)(ix)(a); independently checked, CORRECT WITH FIXES, fixes applied]
 

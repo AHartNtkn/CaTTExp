@@ -633,7 +633,12 @@ module CylA (v : Nat → Tm) where
           ▸[ minv ∷ [] ] arr (arr ⋆ x₀ y₁) ge eg
           ▸[ minv ∷ [] ] arr (arr ⋆ x₀ y₁) he eh
 
-  full noσ twoσ : Ctx
+  σRev : Ty                       -- the filler written the other way
+  σRev = arr H₀₁ (vc x₀ y₁ ge he eh (wl x₀ x₁ y₁ eₓ g₁ h₁ α₁) s_h)
+                 (vc x₀ y₁ ge eg eh s_g (wh x₀ y₀ y₁ g₀ h₀ α₀ e_y))
+
+  full noσ twoσ revσ : Ctx
+  revσ = pre ▸[ minv ∷ [] ] σRev
   full = pre ▸[ minv ∷ [] ] σTy
   noσ  = pre
   twoσ = pre ▸[ minv ∷ [] ] σTy ▸[ minv ∷ [] ] σTy
@@ -667,5 +672,6 @@ cyl-cells :
   ok (tyOf AV.full (slotCohT AB.full RB.hrA (vS′ 15))) ∷  -- at a context
   pside (AB.noσ ▸ AB.H₀₁) ∷                                -- no σ_α: two squares, one rule
   pside (AB.twoσ ▸ AB.H₀₁) ∷                               -- two parallel fillers
-  [] ≡ true ∷ true ∷ true ∷ true ∷ false ∷ false ∷ []
+  pside (AB.revσ ▸ AB.H₀₁) ∷                               -- the filler reversed
+  [] ≡ true ∷ true ∷ true ∷ true ∷ false ∷ false ∷ true ∷ []
 cyl-cells = refl

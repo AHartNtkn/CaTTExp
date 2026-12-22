@@ -121,16 +121,25 @@ nthL []       _       = nothing
 nthL (x ∷ xs) zero    = just x
 nthL (x ∷ xs) (suc i) = nthL xs i
 
--- (A 2-cell is classed only if it is between two nodes; one with a
--- composite face is a square, §2.5.)
+-- The two maps at the lowest level of a cell type, with their hom.
+lowest : Ty → Tm → Tm → Maybe (Tm × (Tm × (Tm × Tm)))
+lowest ⋆             s u = nothing
+lowest (arr ⋆ X Y)   s u = just (X , (Y , (s , u)))
+lowest (arr B s′ u′) s u = lowest B s′ u′
+
+-- (A cell is classed only if its lowest maps are two nodes; a 2-cell
+-- with a composite face is a square, and a cell over one is not
+-- classed, §2.5.)
 classOf : List Kd → List Ty → Nat → Maybe Nat
 classOf ks As j with lookupK ks j
 ... | just (nd _ _ r) = just r
 ... | just cl         = nthL As j >>= λ A → if nodeFaced A then lowMap ks A else nothing
   where
   nodeFaced : Ty → Bool
-  nodeFaced (arr (arr ⋆ _ _) s t) = is-just (nodeAt ks s) ∧ is-just (nodeAt ks t)
-  nodeFaced _                     = true
+  nodeFaced (arr B s t) with lowest B s t
+  ... | just (_ , (_ , (p , q))) = is-just (nodeAt ks p) ∧ is-just (nodeAt ks q)
+  ... | nothing                  = true
+  nodeFaced ⋆ = true
 ... | _               = nothing
 
 -- Each class, read in its hom (desuspended once), is a pasting context.
@@ -302,12 +311,6 @@ mutual
 okTy : Ty → Bool
 okTy ⋆           = true
 okTy (arr B s u) = okTy B ∧ okTm s ∧ okTm u
-
--- The two maps at the lowest level of a cell type, with their hom.
-lowest : Ty → Tm → Tm → Maybe (Tm × (Tm × (Tm × Tm)))
-lowest ⋆             s u = nothing
-lowest (arr ⋆ X Y)   s u = just (X , (Y , (s , u)))
-lowest (arr B s′ u′) s u = lowest B s′ u′
 
 sameImg : List Kd → Tm → Tm → Maybe (List Tr) → Maybe (List Tr) → Bool
 sameImg ks X Y (just F) (just G) = (F ==Trs G) ∧ full ks F X Y ∧ full ks G X Y
@@ -578,9 +581,9 @@ rwMode ks As = not (all (λ j → not (isCl ks j) ∨ okCell (nthL As j)) (upto 
 -- are collapsed first, as in §2.4. A 2-cell with a composite boundary
 -- is a *square*; it gives a rule on the collapsed trees. Squares with
 -- the same rule form a group, and the 3-cells between them are its
--- *fillers*: a 3-cell whose two faces each mention exactly one square.
--- The squares and fillers of each group, desuspended twice, must form a
--- pasting context; the group is then one rule.
+-- *fillers*: a 3-cell whose two faces each mention exactly one square
+-- (their other cells collapsed node cells). The squares and fillers of
+-- each group must form a tree; the group is then one rule.
 
 is3 : Ty → Bool
 is3 (arr (arr (arr ⋆ _ _) _ _) _ _) = true
@@ -614,7 +617,14 @@ single _        = nothing
 -- A filler's two faces: the squares it joins.
 faces : List Kd → List Ty → Ty → Maybe (Nat × Nat)
 faces ks As (arr (arr (arr ⋆ _ _) _ _) γ δ) =
-  single (sqsIn ks As γ) >>= λ a → single (sqsIn ks As δ) >>= λ b → just (a , b)
+  if clean γ ∧ clean δ then
+    (single (sqsIn ks As γ) >>= λ a → single (sqsIn ks As δ) >>= λ b → just (a , b))
+  else nothing
+  where
+  -- A face is built from allowed heads, and its other cells are
+  -- classed (collapsed node cells): no other filler, no unclassed cell.
+  clean : Tm → Bool
+  clean t = okTm t ∧ all (λ v → not (isCl ks v) ∨ hasClass ks As v ∨ isSq ks As v) (varsTm t)
 faces ks As _ = nothing
 
 ruleAt : List Kd → List Ty → Nat → Maybe (Tr × Tr)
@@ -634,30 +644,56 @@ inGroup ks As a j =
   facesIn (just (b , c)) = sameRule (ruleAt ks As a) (ruleAt ks As b)
   facesIn nothing        = false
 
-buildG : List Kd → List Ty → List Nat → List Nat → P.Ctx → Maybe P.Ctx
-buildG ks As ms []       acc = just acc
-buildG ks As ms (j ∷ js) acc =
-  if isSq ks As j then buildG ks As ms js (acc P.▸ P.⋆)
-  else (nthL As j >>= faces ks As >>= λ bc → posIn ms (fst bc) >>= λ i → posIn ms (snd bc) >>= λ k →
-        buildG ks As ms js (acc P.▸ P.arr P.⋆ (P.var i) (P.var k)))
+-- Connected components by relabelling: each vertex carries a label.
+relabel : Nat → Nat → List (Nat × Nat) → List (Nat × Nat)
+relabel a b []             = []
+relabel a b ((v , l) ∷ vs) = (v , (if l ==ℕ b then a else l)) ∷ relabel a b vs
+
+labelOf : Nat → List (Nat × Nat) → Nat
+labelOf v []              = v
+labelOf v ((w , l) ∷ ws)  = if v ==ℕ w then l else labelOf v ws
+
+joinE : List (Nat × Nat) → List (Nat × Nat) → List (Nat × Nat)
+joinE ls []             = ls
+joinE ls ((a , b) ∷ es) = joinE (relabel (labelOf a ls) (labelOf b ls) ls) es
+
+pairUp : List Nat → List (Nat × Nat)
+pairUp []       = []
+pairUp (v ∷ vs) = (v , v) ∷ pairUp vs
 
 -- The first square of its group (a representative).
 firstSq : List Kd → List Ty → Nat → Bool
 firstSq ks As a = isSq ks As a ∧ all (λ j → not (j <ℕ a) ∨ not (isSq ks As j) ∨ not (sameRule (ruleAt ks As a) (ruleAt ks As j)))
                                      (upto (lenL ks))
 
-groupPs : List Kd → List Ty → Nat → Bool
-groupPs ks As a = let ms = filter (inGroup ks As a) (upto (lenL ks)) in psOK (buildG ks As ms ms P.ε)
+-- A group is a tree: its fillers, as undirected edges between its
+-- squares, connect them, and there is one fewer filler than squares.
+-- (Inverted, a tree of invertible cells is contractible; the order of
+-- the entries and the direction of each filler do not matter.)
+groupTree : List Kd → List Ty → Nat → Bool
+groupTree ks As a =
+  let ms = filter (inGroup ks As a) (upto (lenL ks))
+      vs = filter (isSq ks As) ms
+      es = edgesOf (filter (isFill ks As) ms)
+      ls = joinE (pairUp vs) es
+      r  = labelOf a ls
+  in (suc (lenL es) ==ℕ lenL vs) ∧ all (λ v → labelOf v ls ==ℕ r) vs
+  where
+  edgesOf : List Nat → List (Nat × Nat)
+  edgesOf []       = []
+  edgesOf (j ∷ js) with nthL As j >>= faces ks As
+  ... | just bc = bc ∷ edgesOf js
+  ... | nothing = edgesOf js
 
 -- Every cell is classed (§2.4), a square with a rule, or a filler whose
--- faces are squares of one group; each node class and each group is a
--- pasting context.
+-- faces are squares of one group; each node class is a pasting context
+-- and each group is a tree.
 cellsRW : List Kd → List Ty → Bool
 cellsRW ks As =
   all (λ j → not (isCl ks j) ∨ hasClass ks As j ∨ (isSq ks As j ∧ is-just (ruleAt ks As j)) ∨
              (isFill ks As j ∧ goodFill (nthL As j >>= faces ks As))) (upto (lenL ks)) ∧
   all (λ j → not (isRep ks j) ∨ classPs ks As j) (upto (lenL ks)) ∧
-  all (λ a → not (firstSq ks As a) ∨ groupPs ks As a) (upto (lenL ks))
+  all (λ a → not (firstSq ks As a) ∨ groupTree ks As a) (upto (lenL ks))
   where
   goodFill : Maybe (Nat × Nat) → Bool
   goodFill (just (b , c)) = sameRule (ruleAt ks As b) (ruleAt ks As c)

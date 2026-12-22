@@ -128,11 +128,12 @@ In a discrete device fullness plays no part in soundness, in this form as in §2
 When every cell is between two nodes, §2.4 applies unchanged. The rewriting form is used as soon as some inv 2-cell has a composite face (a *square*). Then:
 - Cells between nodes, and their higher cells, are first **collapsed** exactly as in §2.4. Each node class must be a pasting context.
 - Squares are read as rules on the collapsed trees. Squares with the same rule form a **group**.
-- A **filler** is an inv 3-cell whose two faces each mention exactly one square of one group. Its faces may also mention collapsed node cells and `coh` composites.
-- The squares and fillers of each group, desuspended twice, must form a **pasting context**: vertices are squares and edges are fillers. The group is then one rule.
+- A **filler** is an inv 3-cell whose two faces each mention exactly one square of one group. Apart from that square, its faces use only allowed heads, objects, nodes and classed (collapsed) node cells.
+- The squares and fillers of each group must form a **tree**: the fillers, read as undirected edges, connect the squares, and there is one fewer filler than squares. The group is then one rule. Neither the order of the entries nor the direction of the fillers matters.
+- A cell is classed (§2.4) only if its lowest maps are two nodes.
 - Cells of dimension ≥ 4 over squares are refused for now.
 
-This is §2.4's collapse, one dimension up. Two parallel squares with no filler give two vertices and no edge, which is not a pasting context. Two parallel fillers are not one either.
+This is §2.4's collapse, one dimension up, with a tree of invertible cells in place of a pasting context. Inverted, a tree is contractible, and a directed pasting context of dimension 1 is a special case. Two parallel squares with no filler leave the tree disconnected. Two parallel fillers make a cycle.
 
 **The instance (HR) needs: the cylinder.** For a bare Π, let Cyl(Π) be:
 - two copies x₀, x₁ of each object and f₀, f₁ of each node;
@@ -172,9 +173,11 @@ This is (HR) for every bare head, by this argument. Agda checks it at one head, 
 
 The α's collapse g with h in each copy. Then s_g and s_h have one rule and form one group, with σ_α as its edge. Without σ_α, the inverted device would have the loop s_g, e α₀, s_h⁻¹, α₁⁻¹ e. In the collapsed reading, that loop is the two parallel vertices, and σ_α fills it.
 
-Soundness is the §2.4 step, one dimension up. A globular pasting context of invertible cells is contractible, so the group's inverted cells form a contractible space of 2-cells between its two collapsed faces. The rewriting argument then applies to the group's single rule.
+*Soundness, as a sketch at argument level.* An inverted tree is contractible, so each group's cells form a contractible space of 2-cells between its collapsed faces. The rewriting argument then applies to the group's single rule.
+- The squares are parallel only after the node collapse, and the fillers' faces carry whiskered node cells. So this needs the group collapse to be compatible with the node collapse, a fibred form of §2.4's step.
+- That compatibility, together with §2.4's own step, is what remains to check.
 
-(HR) for a head over a Π with one-dimensional cells (cells between nodes) is then an instance by the same argument as for bare heads. Agda checks it at H : g ⇒ h over Πα (`BrepMMSlotCohExamples` §6c, `cyl-cells`), both in the telescope and at a context. It also checks that the context without σ_α, and the one with two parallel fillers, are refused.
+(HR) for a head over a Π with inv 2-cells between nodes is then an instance, by the same argument as for bare heads. Agda checks it at H : g ⇒ h over Πα (`BrepMMSlotCohExamples` §6c, `cyl-cells`), both in the telescope and at a context. It also checks that the filler written the other way is accepted, and that the context without σ_α and the one with two parallel fillers are refused.
 
 **Not reached yet.**
 - Π with cells of dimension ≥ 3 between nodes. Their cylinder needs fillers of dimension ≥ 4 over squares, which are refused for now. The general form is a group's cells forming a pasting context desuspended twice, at every dimension. Open, owner this thread (S40(e1)).
@@ -250,7 +253,7 @@ The side condition is `Binder/SlotCohSide`, generic in the former set. `CaTTExp.
    - the (HR) comparison f₁ ∘ (c₁, c₁) ⇒ e_y ∘ f₀ ∘ (c₀, c₀), and its reverse;
    - its inverse law one level up, which also type-checks at a context and is refused over the context without s_c (`law-at`);
    - s_c written the other way round;
-   - (§6c) the cylinder of Πα = (x, y, g, h, α inv): the square of g through α, and (HR) for H : g ⇒ h, in the telescope and at a context. It is refused without σ_α and with two parallel fillers (`cyl-cells`).
+   - (§6c) the cylinder of Πα = (x, y, g, h, α inv): the square of g through α, and (HR) for H : g ⇒ h, in the telescope and at a context. The filler reversed is accepted. The cylinder is refused without σ_α and with two parallel fillers (`cyl-cells`).
    - (§6b) (HR) for a head: the 3-cell H₁ ; S_{m2} ⇛ S_{m1} ; (H₀ ▹ e_y) for associativity across a list object. It is accepted in the telescope and type-checks at a context, and it is refused at the context without s_c (`hr-head`).
 
    These are refused:

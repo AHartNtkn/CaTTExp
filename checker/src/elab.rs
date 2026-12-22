@@ -1567,7 +1567,7 @@ impl Elab {
         if let Some(k) = done.iter().position(|d| !d) {
             // an argument tried with a partial expected type that failed
             // inside (e.g. a hole the filler cannot close) says why
-            if let Some(x) = last_err.filter(|x| x.contains("cannot fill")) {
+            if let Some(x) = last_err {
                 return Err(at(x));
             }
             return Err(at(format!(

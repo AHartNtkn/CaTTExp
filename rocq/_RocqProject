@@ -92,6 +92,8 @@ Naturality/GlueTest.v
 Naturality/Lid.v
 Naturality/Triangle.v
 Naturality/LidTwo.v
+Naturality/TopFiller.v
+Naturality/TopFillerTest.v
 Naturality/DimOneTest.v
 Kernel/BrepExamples.v
 Kernel/HookExamples.v

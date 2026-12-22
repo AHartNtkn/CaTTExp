@@ -1,6 +1,6 @@
 # Truncation from homs at points: what the partial response adds, and what remains
 
-2026-12-22, thread "Verify coherence for homwise Steiner diagrams". Ledger S82. By hand, in presentable models. **Not checked.**
+2026-12-22, thread "Verify coherence for homwise Steiner diagrams". Ledger S82. By hand, in presentable models. **Checked 2026-12-22** (`reviews/truncation-from-homs-note-check-2026-12-22.md`): holds at argument level, with repairs N1 and N2 still to apply.
 
 Question: let n ≥ 1 and let Hom_C(x, y) be `trunc (n − 1)` at all points x, y. Is C `trunc n`? This is (T-hom-pt), the one truncation rule that is still primitive (spec §9.1).
 

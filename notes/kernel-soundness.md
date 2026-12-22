@@ -45,6 +45,7 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 20 | List apices and multimap entries (E1, E2) | ⊗ of a list | `chapter8-brep.md` §§3.4, 3.6 | S40 |
 | 21 | h-level clauses T-unit, T-lim, T-hom, T-hom⁻, O-colim, O-init-g | closure of Cat_{k−1} | spec §9.1 Semantics; `marks-soundness.md` §4.3 **[cited/paper]** | — |
 | 22 | (MIX-intro) | the mixed comparison | `marks-soundness.md` §4.6; coinductive half cited | "Get the groupoid core by comprehension" |
+| 23 | (LOC-fib), spec §9.2 (added 2026-12-22, PR 1446) | fibrewise localisation of a cocartesian fibration at a vertical transport-stable 1-cell marking: q_L : Loc_w(G) → C in Fib(C), with the unit a map of Fib(C), and base change along **every** a : X → C commuting with localisation (comparison inv) | **[argument, two checked proofs]**: Theorem LOC (`universe-classifiers-higher.md` §13, via straightening) and the answered Θ-space proof (without straightening). The base-change line along all maps is the strongest clause: in Theorem K it is the cited statement; the coinductive transfer (§22, (P)) applies because localisation is a colimit and base change along any map in 𝒱 preserves the units' ∞-surjectivity | "Extend classifiers and fibration colimits" (rule); this thread (Theorem K, C5⁺) |
 
 **Differences from the old table (`limits-free-soundness.md` §3.3):**
 - The old "⟦Γ⟧, lim, colim, ⊗" rows are now *instances* of BREP. Their soundness splits into the soundness of BREP's rules (row 8) and the identification of each instance with the intended universal object (row 9).
@@ -407,6 +408,8 @@ The review asked for a marked version of B17 (§16). It already exists: **B17-m,
 
 ### 22.2 Transfer from the inductive to the coinductive theory [argument, sketch]
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-desc-gluing-2026-12-22.md` §1): the results hold.** Q1's object step and the DESC-univ argument below have gaps. The review gives short complete proofs, from ORW's ∞-surjective units and their stability under base change; use those.
+
 Write C for Loubaton's (inductive, univalent) (∞,ω)-categories, where the verified DESC sources live, and D ⊂ C for the coinductively complete ones, with reflection Q : C → D (`reviews/kernel-soundness-2026-12-22.md` §5; Cores and localizations of (∞,∞)-categories, arXiv:2603.11005, Cor. 5.31: D is the localization of C at the ∞-surjective maps). Theorem K lives in D, and colim in D is Q(colim in C).
 
 **Lemma Q0 (completion preserves finite products).** The ∞-surjective maps are stable under products with an object, and they are the maps Q inverts. So Q(A × B) ≃ QA × QB. *[cited: arXiv:2603.11005, to confirm the product statement there; otherwise it follows from stability of ∞-surjections under base change, which is their characterisation as a right class]*
@@ -423,6 +426,8 @@ which is the partially lax limit of the Fib_D(γ(x)). The last step is the orien
 **Status of row 12:** argument level (sketch), relative to the verified sources and to Q0 and Q1. Owned here. Q0's citation is to confirm.
 
 ## 23. C5⁺ by gluing: in-house attempt (2026-12-22)
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-desc-gluing-2026-12-22.md` §§2–3).** "Where it stalls" is out of date: the derived comparison *is* an equivalence (unit-condition r5). 𝓛N below is not defined on maps, because post-composition is not a strict CaTT map. Replace it by G = 𝓕̂(⊤, –), with 𝓕̂ the oriented category presented by 𝓕. §23.1 is true after a correction; only its L-model form is needed, for strictness. In §23.2 the cells of NΓ, and the action of context maps on them, are not defined; see the review for a route through the strict unit 𝓕 → S_L(Y). Still open: ⊗, \, / and multimaps in Gl; strictness of the glued interpretation; DESC and BREP-β over Gl.
 
 **Set-up.** 𝓣 := the initial model of the whole kernel (syntax, strict substitution). 𝓕 := its closed part, an oriented category with derivable cells. N X := 𝓕(⊤, X), the CaTT model of closed derivable cells of X. X_sem := S_L(Y), the model of Theorem K.
 
@@ -470,3 +475,222 @@ Only invertible cells need lifting, so directedness does not obstruct this. **[s
 Each needs checking against its universal property *in the glued model*. In Shulman's homotopy canonicity this step is routine for Π, Σ and Id, and the new cases here are INIT over a base and DESC.
 
 **Summary of C5⁺'s status.** It reduces to §23.1's proviso (L's single-hom heads are t's image), lexness of 𝓛N up to equivalence (sketched above), and the former-by-former glued clauses. All are [sketch]. The outbox prompt stays as drafted, pending its check, as a backstop under standard 12.
+
+## 24. Fold-in: check of §§22–23 (`reviews/kernel-soundness-desc-gluing-2026-12-22.md`, 2026-12-22)
+
+**§22 (DESC transfer): results hold, and the proofs are replaced by the review's §1.** Its key facts are from ORW. Completion units A → QA are ∞-surjective (Prop. 5.29). An ∞-surjective map between complete objects is an equivalence (Lemma 5.28). ∞-surjective maps are stable under every base change and under passing to homs. This gives **principle (P)**: an ∞-surjective f : A → B with B complete is the unit, B ≃ QA.
+- *Q0:* A × B → QA × QB is a composite of base changes of units, so (P) applies.
+- *Q1:* the object step of §22's sketch had a gap, because the inverse data live only in E. Replaced by the following: E → QE is fibrewise a base change of the unit, so it is an equivalence on fibres, and on homs it is a unit again by (P). Induction on n finishes.
+- *DESC-univ:* E ×_S S′ → E is a base change of the unit S′ → S = QS′, so E ≃ Q(E ×_S S′) ≃ colim_D(E ×_S γ(x)) by universality in C. Exponentiability is not used.
+- *DESC₀:* passes. The lax form also needs ⊗ to descend to D, which is Campion's Gray tensor on the coinductive version, already assumed by Theorem K.
+- Q inverts the maps that are ∞-surjective *up to coinductive isomorphism* (Cor. 5.31, Rem. 5.32).
+**Row 12: argument level (sketch), checked.**
+
+**§23.1: N X is free, with corrections.** The CaTT structure on a hom comes from *suspension*, not from t (`Gray/SingleHom`, `single-hom-conservativity.md`). Hom-coherences are the heads **in the image of Σ**. "Context a suspension" is too wide: the unary composite and the unitor over D¹ are not suspensions. The bijection proviso is false and not needed, since freeness needs only that Σ is injective on heads. In the gluing route below §23.1 is in fact not needed, but its L-model form is kept for strictness: **𝓕 is free as an L-model** on its cells whose head is not an L-coherence, so it is computad-cofibrant.
+
+**§23: the stall was not real.** Unit-condition r5 (verified) gives Mod(CaTT)[W⁻¹] ≃ ∞Cat^coind and Mod(𝕋_L)[W_L⁻¹] ≃ 𝒪, with model structures in which every object is fibrant. So the derived unit is an equivalence at every model. (E11's (S1) text was stale and is corrected in this PR.) **The real gap is that 𝓛N is not defined on maps**, because post-composition is not a strict CaTT map. **Repair, adopted:** let 𝓕̂ be the oriented category that the L-model 𝓕 presents, and glue along **G := 𝓕̂(⊤, –)**. It is representable, so it preserves limits, and no lexness of 𝓛 is needed. Equivalences between closed cells in 𝓕̂ are derivable invertible cells, by the derived unit. §23.2's context-gluing is withdrawn: the cells of NΓ and the action of context maps on them are not strictly defined.
+
+**Glued formers (review §3 table):**
+- ⟦Θ⟧, limits, colimits, FULL, SUB and INIT hold. INIT holds given the ⊗ row.
+- DESC is componentwise and needs only that G preserves pullbacks (sketch, to write out).
+- BREP-β is Theorem R over Gl (sketch).
+- **⊗, \, / and multimaps are open:** 𝓕̂ as a monoidal oriented category and G as lax monoidal. Theorem S40(a)′ part 3 does this for chapter 8 alone.
+
+**Strictness (open).** The syntax must be interpreted in Gl with strict substitution, over the tautological interpretation of 𝓕. Route: 𝓕 is computad-cofibrant as an L-model, so the actual unit 𝓕 → S_L(Y) is a strict map in W_L, with Y presenting 𝓕̂. Present Gl → 𝓕̂ by a fibration over Y and choose Theorem K's fillers over those already chosen for the base, as §21 item 3 does for faces of cubes. The formers' structure on S_L(Y) must be chosen as the image of the syntactic one.
+
+**C5⁺ restated** (spec §8.5, this PR): **F(Θ) → N⟦Θ⟧ is an ω-weak equivalence.** The old wording is ill-typed for higher cells whose ends are not of the form t[η].
+
+**Status of C5⁺: open, reduced to three things:** the ⊗ row, strictness of the glued interpretation, and writing out DESC and BREP-β over Gl. **Owned here.** The outbox prompt was rewritten by the checker and is **ready to send**: `notes/conjectures/outbox/homotopy-canonicity-free-objects.md`. It calls Theorem K a sketch, which is still accurate.
+
+§§23 and 23.2 above are superseded where they conflict with this section.
+
+## 25. C5⁺: the monoidal row in Gl (sketch, 2026-12-22)
+
+**Input 1: 𝓕̂ is a Gray-monoidal biclosed oriented category.** The kernel's ⊗ on maps is a functor of the Gray kind. Its action on cells has the mixed interchange cells of chapter 8's multimap judgment, interpreted as cells of 𝒱(⊗S, T) with the left-bracketed Gray tensor of inputs (`chapter8-brep.md` §3.6, checked, `reviews/multimap-interpretation-2026-12-22.md`). Planar substitution is a term former whose laws are cells (spec §8.0, §8.1). So 𝓕̂, the oriented category presented by the L-model 𝓕, carries ⊗ as an oriented functor 𝓕̂ ⊠ 𝓕̂ → 𝓕̂, with associativity and unit equivalences, and with residuals \ and / as its right adjoints. On homs this gives
+  𝓕̂(A, X) ⊗ 𝓕̂(B, Y) → 𝓕̂(A ⊗ B, X ⊗ Y).
+**[argument, from the chapter 8 interpretation; the step "a strict L-model with these formers presents a monoidal oriented category" is Theorem K's ⊗ row applied to the syntactic model]**
+
+**Input 2: G is lax monoidal.** The unit is terminal (S40 amendment A1), so ⊤ ⊗ ⊤ ≃ ⊤. G(X) ⊗ G(Y) = 𝓕̂(⊤, X) ⊗ 𝓕̂(⊤, Y) → 𝓕̂(⊤ ⊗ ⊤, X ⊗ Y) ≃ G(X ⊗ Y) by input 1, and 1 → G(I) = G(⊤) is an equivalence. The coherence of these maps is inherited from input 1.
+
+**Glued tensor and residuals (sconing).** This is the classical gluing of a closed monoidal category along a lax monoidal functor, used for logical relations of linear and ordered type theories (Hasegawa, *Logical predicates for intuitionistic linear type theories*, TLCA 1999; Mitchell–Scedrov sconing). Put
+- (S, X, s) ⊗ (T, Y, t) := (S ⊗ T, X ⊗ Y, μ ∘ (s ⊗ t));
+- (S, X, s) \ (T, Y, t) := ((S\T) ×_{S\GY} G(X\Y), X\Y), where G(X\Y) → GX\GY → S\GY is the mate of μ followed by precomposition with s.
+The universal properties hold in Gl componentwise. A multimap ((S, X), (T, Y)) → (R, Z) is a syntactic multimap m together with S ⊗ T → R over G(m) ∘ μ, and ⊗ in 𝒱 represents these. The residual is the pullback of the two internal homs, as for Reynolds' arrow (§14.1 fact 3). Multimap entries with longer input lists use the left-bracketed tensor and the same pullback. **[sketch]** This was done for chapter 8 alone over the nerve on grids (Theorem S40(a)′ part 3). Here the base is 𝓕̂ itself, so no probe base is needed.
+
+**INIT's dependency (review §3).** Sources built with ⊗ now give the comparison S(GX) → G(SX) from μ, and targets give G(TX) ≃ T(GX) from limit preservation. So the INIT row of the glued model holds as the review stated it.
+
+**C5⁺ status:** reduced to strictness of the glued interpretation, plus DESC and BREP-β over Gl written out. All sketch-level. Owned here.
+
+## 26. C5⁺: DESC, BREP-β and strictness in Gl (sketch, 2026-12-22)
+
+### 26.1 DESC over Gl
+
+- **G preserves fibrations.** CF-L is stated by kernel rules at every apex W, in particular at W = ⊤. So for a cocartesian p : E → X in 𝓕̂, G(p) : 𝓕̂(⊤, E) → 𝓕̂(⊤, X) has cocartesian lifts (CF-1 at ⊤), and its fibred homs are the global points of CF-hom's tower. So G(p) is a GH cocartesian fibration in 𝒱, and G sends cocartesian maps to cocartesian maps.
+- **Fibrations in Gl.** A fibration over (S, X, s) is a triple. It has a cocartesian E_𝓕 → X in 𝓕̂, a cocartesian E_𝒱 → S in 𝒱, and a cocartesian map e : E_𝒱 → S ×_{GX} G E_𝓕 over S. The target is a fibration by base change.
+- **DESC₀.** The colimit in Gl of (S_i, X_i, s_i) is (colim S_i, colim X_i), with the comparison colim G X_i → G colim X_i. A fibration over it splits into three parts.
+  - E_𝓕 is a descent datum in 𝓕̂, by DESC₀ in the syntax, since 𝓕̂ presents 𝓕.
+  - E_𝒱 is a descent datum in 𝒱, by DESC₀ in 𝒱.
+  - e restricts over S_i to S_i ×_{G X_i} G(E_𝓕|X_i). This uses that G preserves pullbacks and that base changes compose.
+  Since e is cocartesian, DESC₁ at cocartesian θ in 𝒱 identifies it with a compatible family of the e_i. So fibrations over the glued colimit are glued descent data. DESC_{k+1} at cocartesian θ follows one level up in the same way.
+- **DESC-univ, DESC-tr.** Base change in Gl is componentwise, because G preserves pullbacks. Universality holds on each side, in 𝒱 and in the syntax. Groupoid bases are componentwise groupoids.
+**[sketch]**
+
+### 26.2 BREP-β over Gl
+
+Theorem R's proof (§14.2) uses only two things: facts 1–2 for the diagram categories, and the rows of the table at J. Gl^J is the gluing of 𝒱^J along G^J. Evaluation at ends and constant diagrams act componentwise, and they commute with G^J, because G^J is G applied pointwise. So facts 1–2 hold for Gl^J. The rows in Gl^J are the Gl rows (§§24–26.1) in their diagram form. So (B) holds in Gl. **[sketch]**
+
+### 26.3 Strictness of the glued interpretation
+
+1. **The tautological interpretation is strict.** 𝓕 is computad-cofibrant as an L-model (§24). Take its algebraically fibrant replacement u : 𝓕 → S_L(Y_𝓕) to be a trivial cofibration, which for these model structures is a monomorphism. So u is strict and injective on cells, and Y_𝓕 presents 𝓕̂.
+2. **Former structure on S_L(Y_𝓕) chosen as the image.** For a former instance whose inputs lie in u's image, choose its interpretation to be u of the syntactic instance. This is well defined because u is injective: the same inputs come from the same syntactic arguments, and a former applied to given arguments is one term. Off the image, choose by §21's induction. Then u is a strict map of *kernel* models.
+3. **Gl over 𝓕.** Present Gl by Y_Gl, the comma of Y_𝒱 and Y_𝓕 along a strict model of G, with the projection π : Y_Gl → Y_𝓕 a fibration. Choose Gl's former structure over the structure chosen in 2, by lifting along π (contractible packages lift along fibrations, as in §21 item 3). Then π is a strict map of kernel models S_L(Y_Gl) → S_L(Y_𝓕).
+4. **Conclusion.** The syntax 𝓣 is the initial strict kernel model. π ∘ ⟦–⟧_Gl and u ∘ (𝓣 → 𝓕) are two strict kernel-model maps out of 𝓣, so they are equal. So the second component of ⟦e⟧_Gl is (the image of) e itself, which is what the last step of the review's §3 needs.
+**[sketch; the step to check is 1, that the replacement can be taken injective on cells]**
+
+### 26.4 C5⁺, assembled
+
+Glue ⟦Θ⟧ as (Free_∞(Θ), ⟦Θ⟧, e_Θ). A closed derivable cell e of ⟦Θ⟧ is interpreted in Gl, so it has a 𝒱-component x ∈ Free_∞(Θ) with s(x) ≃ e in G⟦Θ⟧ = 𝓕̂(⊤, ⟦Θ⟧). Here e appears on the nose, by 26.3. Free_∞(Θ) ≃ 𝓛F(Θ) by (U), so x ≃ w for a CaTT term w, and e ≃ w[η] in 𝓕̂. That is a derivable invertible cell, by the derived unit (r5). Doing this at every level with fixed ends gives that **F(Θ) → N⟦Θ⟧ is an ω-weak equivalence**: it is essentially surjective on cells at prescribed ends, and it is injective up to equivalence by C5-full.
+
+**Status: C5⁺ [sketch], with every piece written.** The rows are §§24–26, and the open point to check is 26.3 step 1. An independent check is next. The outbox prompt stays ready as a backstop.
+
+## 27. Fold-in: check of §§24–26 (`reviews/c5plus-gluing-check-2026-12-22.md`, 2026-12-22)
+
+The method is right, and the argument refuses the one-constant extension, as it must. But **C5⁺ is not yet complete at sketch level: one input is open.** No counterexample is known.
+
+- **§25 input 1 is false as stated.** As an oriented statement it already fails in 𝒱: the map on homs would give a swap D¹ ⊗ D¹ → D¹ ⊗ D¹. A weaker input suffices: 𝓕̂ is a biclosed monoidal ∞-category with a strong monoidal functor from the shapes. G is then lax monoidal by the nerve argument of Theorem S40(a)′. **Open input:** the kernel has no rules making nest, unit and swap coherent, so even the weaker input is not established. The checker has asked the S40 thread ("Settle chapter 8's multimap judgment") to add that coherence as rules, or to derive what the gluing uses. **Owner of the open input: S40 thread; consumer: this thread.**
+- **§26.1 passes.** The precise reason: G preserves limits, disk residuals and internal adjunctions.
+- **§26.3 step 1 is withdrawn.** The unit need not be injective. Replacement: take the strict pullback M := 𝓕 ×_{S_L(Y_𝓕)} S_L(Y_Gl). Its syntactic inputs are part of the data, and the projection to the syntax is strict (review §3). Steps 2–4 run with M in place of S_L(Y_Gl), and no injectivity is needed.
+- **BREP-β (§26.2).** Theorem R gives a *relational* β, which has to be matched with the syntactic β. The review's §4 does this with a lemma that uses β on cells and the triangle law. Adopted.
+- **INIT (§24 table).** (μ_𝒱 → G μ_𝓕) is wrong for sources such as A\X. Use the **initial displayed algebra over G μ_𝓕** (review §5). ⟦Θ⟧ is unaffected.
+- **Coverage (review §6).** Every other former is covered, A1 and (a′) included. C1′, \ᵐ and the gap marks depend on the open input.
+
+**Status of C5⁺:** sketch, modulo the monoidal coherence input (S40 thread) *and*, after the second reading, invertibility at the apex (§28). A second reader of the review's §§3–5 has been requested by the checker. The outbox prompt stays ready.
+
+## 28. Fold-in: second reading of the gluing check (`reviews/c5plus-gluing-second-reading-2026-12-22.md`, 2026-12-22)
+
+**New gap, owned here: invertibility at the apex.** Theorem R over the syntax needs FULL, marked limits, SUB and marked models to have their universal properties in 𝓕̂^J, also at the apex of a span. At the apex, "invertible in 𝓕̂" means an infinite tower of derivable cells, while the kernel's rules read the finite `inv` judgment. `inv` is deliberately not saturated (spec §3.2: not closed under inv-intro, which keeps it decidable). Two routes:
+- (A) **Saturated kernel as a proof device.** Add the infinitary rule that saturates `inv`. It is sound in 𝒱, and with it everything goes through. But that proves C5⁺ only up to cells of the larger kernel. Getting back needs conservativity of the saturated kernel for closed cells of ⟦Θ⟧.
+- (B) **Carry evidence.** Run the relational interpretation with invertibility as *data*, i.e. the evidence layer of spec §3.7 (inverse and witness terms, with DES and DES-inv giving the tower from a finite mark). Then the apex universal properties quantify over cells *with evidence*, which the kernel's rules can read.
+Route (B) matches the kernel's design, so it is the one to try first. **[open; owned here]** BREP-β over 𝒱, Theorem K and C5-full are unaffected.
+
+**Precisions, adopted.**
+1. The strict pullback M (§27) passes, done in two stages: first the syntax in cubes with prescribed ends, then the glued values over it.
+2. The BREP-β matching lemma holds with transport along **η ∘ (Λκ)⁻¹**, not Λκ. For Φ ≠ X there is an additional transport along Φ(μΔ) ≃ ∀Δ.Φ. η, natW and the cone cells need the same matching, which follows from (C1)–(C4).
+3. The INIT row (initial displayed algebra) passes for the full source grammar, without (PW).
+
+**Status of C5⁺: sketch, with two open inputs:**
+- (i) the monoidal coherence of nest, unit and swap (S40 thread);
+- (ii) invertibility at the apex, i.e. evidence through the relational interpretation, route (B) (this thread).
+The outbox prompt stays ready to send.
+
+## 29. Input (ii), invertibility at the apex: where it stands (2026-12-22)
+
+Answers from "Settle the kernel mark judgment" (relayed 2026-12-22):
+- **Evidence.** Invertibility can be carried as Inv-tower data. Theorem 9.5 (`mark-schemes.md` §9.5) holds in every model of the unmarked kernel, with towers of that model's cells, and a tower of derivable cells in 𝓕̂ is a Tow_Inv element (`Schemes/Tower.agda`, `Schemes/EvidenceCert.agda`). In X, a tower exists iff the cell is invertible (`marks-soundness.md` §6 Lemma T).
+- **No conservativity result is known** for the saturated judgment. Invertibility in free L-models is not even r.e. For cells produced by destructors, conservativity up to equivalence is plausible, because inverse packages are contractible as wholes (R1). For formers that quantify over admissible maps (FULL, SUB, marked limits), there is no argument.
+- **What §10 reads.** FULL reads the set S of points satisfying the readings (with R1 for repleteness). SUB reads invertibility at the levels in J plus the tail. Premises use only soundness. But the representing objects (E_FULL)/(E_SUB) of §10.6 must classify *every semantically admissible* map. In 𝓕̂ that includes maps that are invertible without being derivably inv, which is exactly the gap.
+
+**Analysis.** There are three ways to close (ii), and each meets a known obstruction.
+1. *Run Theorem R over 𝓕̂ with semantic marks.* Then the syntactic FULL, SUB and marked limits would have to classify all semantically invertible maps of 𝓕̂. They do not, since inv is not saturated and invertibility is not r.e.
+2. *Run Theorem R over the syntax with syntactic marks*, i.e. the syntactic span translation, so that every apex cell is a term and every leg cell is derivably inv. Over L this is blocked. The span translation is P-only as proved (spec §9.0 table, row 9.3), because relative coherence across objects fails in L (S37(e′)). (HR) itself is proved in every dimension (diagram-parametricity r6).
+3. *Saturate inv as a proof device* (route A of §28), then prove the marked kernel conservative over the saturated one for closed cells of ⟦Θ⟧. This is the open conjecture. The outbox prompt's question (1b) now asks it (PR 1442).
+
+**Restricting to graph points.** Theorem R uses only J-points built from graphs of *strong* model morphisms, and for rec_σ the structure cells are inv (INIT's conclusions). So route 2 needs only the span translation at **graph points**, not at arbitrary spans. The S37(e′) obstruction concerns general cylinders across objects. Whether it survives at tight graph cylinders (one leg an identity, the other a strong map) is the in-house question. **Next step here:** test the S37(e′) counterexample against a graph cylinder. If it does not apply, route 2 closes (ii) at graph points, with FULL's R-translation taking the conjunction of the marks at r and both ends (§21 item 1).
+
+**Status of input (ii): open, owned here.** In-house route 2 is restricted to graph points; route 3 is with the researchers via (1b).
+
+## 30. Fold-in: third reading (`reviews/c5plus-gluing-third-reading-2026-12-22.md`, 2026-12-22)
+
+**The gap is real, already at J = pt.** From the non-r.e. result (invertibility-certificates r3) there is a closed object Z = μΔ with closed points p, q. They are joined by an invertible cell with an infinite tower, and by no derivably inv cell. So the syntactic pullback of p and q, and FULL at that cell, are not those of 𝓕̂. This holds for every checkable evidence language, and it assumes soundness. It does not refute C5⁺. §26.1 (base change along cocartesian fibrations) stands.
+
+**Route (A) is closed.** The saturated kernel is not conservative for closed objects, and at ⟦Θ⟧ its conservativity amounts to C5⁺ itself. Outbox question (1b) still asks it, but the in-house plan no longer depends on it.
+
+**Route (B), adopted: evidence as data via the span translation on cubes.**
+- For a cube J = Λᵐ, Γ^J is the finite context of J-diagrams of Γ-models with `inv` transition cylinders.
+- An *evidenced J-point* is a substitution into Γ^J.
+- Each term t is translated to t^J over Γ^J, restricting strictly to faces, so that every vertex, the apex included, carries a **term with a derivable mark**. No universal property of 𝓕̂^J at arbitrary points is used.
+- D, the class of derivably inv cells, is closed under pasting, whiskering, Gray tiles with a factor in D, recorded inverses and conjugation. Translation preserves D, and every rule reads and returns D.
+- FULL at r is the iterated Full of L_r at the three cells c_r, c₀, c₁. FULL-uni's premise at the ends follows by conjugation. SUB is analogous.
+**The corrected β lemma and the two-stage pullback pass.**
+
+**Route (B) obligations, owned here** (review §2):
+- (B0) **Reconcile with spec §9.0.** Spec §9.0's table (row 9.3) says the span translation is *P-only as proved*, because it assumes SSC and relative coherence across objects fails in L (S37(e′)). The review cites (HR) from diagram-parametricity r6 for coherence heads. So check that r6's (HR), together with the cube form, gives t^J for L's coherence heads *without* SSC. Possibly this works because the cylinders here are the strong transition cylinders of Γ^J, which are marked inv, and not general cross-object cylinders. If it does not, (B) stalls at coherence heads over L.
+- (B1) t^J on cubes for every former, chosen relative to faces. DESC, FULL and SUB are missing from `parametricity.md` §6.2's table.
+- (B2) Translation preserves D: a complete induction over the mark rules, object marks included.
+- (B3) Constant data. (B) uses that W and Γ's point are strictly constant along Λ, but t^J gives this only up to a cell in D. Either translate relative to the bound variables, or carry the comparison through (B).
+- (B4) The value over t^J[γ] is a point of the contractible package in Y_𝓕 at the apex, checked row by row.
+- (B5) (P) carried as data (review §3).
+
+**Status of C5⁺: sketch, open on (B0)–(B5) and on input (i), the slot-law coherence (S40 thread).** The review's §§1–2 have been sent to a further reader by its author.
+
+## 31. (LOC-fib) in Theorem K and in C5⁺ (2026-12-22)
+
+- **Theorem K.** This is row 23. Soundness is cited from the two checked proofs. The coinductive transfer goes as in §22 by principle (P). Loc_w(G) is a pushout, so Q of the C-localisation is the D-localisation. The base-change comparison is a base change of units, hence ∞-surjective between complete objects, hence an equivalence. So the clause along *every* map transfers. **[argument]**
+- **C5⁺, gluing.** Loc in Gl is componentwise, on the syntactic side by the rule and on the 𝒱 side by Theorem LOC, with the comparison map into G(Loc). Base change along every glued map is componentwise too, because G preserves pullbacks and both sides satisfy the clause. *The point to check:* the glued comparison map must be inv on the syntactic side, i.e. *derivably*. That is (LOC-fib)'s own mark clause, so it holds.
+- **C5⁺, route (B).** (LOC-fib) joins (B1)'s list of formers needing t^J on cubes. Its mark clause joins (B2).
+
+## 32. Fold-in: fourth reading (`reviews/c5plus-gluing-fourth-reading-2026-12-22.md`), and (B1) for the remaining formers (2026-12-22)
+
+**(B0) settled.** S37(e′) is about fullness of L across objects. The span translation needs only (HR), one marked cell per coherence head, and diagram-parametricity r6 proves (HR) for L's own heads. It uses SSC only as a theorem about CaTT terms in single homs. Spec §9.0 and §9.3's "P-only" label was wrong and is corrected (PR 1450). The graph-cylinder test of §29 is dropped: at a coherence head a graph needs the same cell as a general strong cylinder, and bodies containing [X, X] leave graphs anyway.
+
+**Further points adopted.**
+- (B2) also proves that every *transition cell* of t^J is derivably inv.
+- `ps` is not derivably closed under conjugation by inv cells, so FULL at ms = [ps] does not translate yet. This is with "Settle the kernel mark judgment". **(B6), consumer here.**
+- SUB needs no test at the ends.
+- §26.1 needs one more step. G need not preserve the marked cotensor, but CF-hom replaces a tower filler by a marked one (review §1).
+
+**(B1) covered elsewhere.** Round 2 and r6 cover the coherence heads, DES, marked limits, ⊗, residuals and INIT over bases. BREP's heads are Prop. B.4 (sketch). Chapter 8's slot laws are input (i) (S40 thread).
+
+**(B1) for the remaining formers** [sketch]. Here γ is an evidenced J-point, the transitions of L^J are derivably inv by (B2), and r denotes a vertex with r/J its cosieve.
+- **FULL(L; c; ms)**, for ms without `ps` (see (B6)). At a vertex r, take Full_r := the iterated FULL of L_r at the cells c_r(x) and c_{r′}(τ_{r→r′} x) for r′ ∈ r/J, where τ are L's transitions. Transitions Full_r → Full_{r′} restrict τ. FULL-uni at r′ is applied to the composite, and its premise holds because r′/J ⊂ r/J. The transition cells are L's, hence in D. At an end, r/J = {r}, so the clause is the plain FULL. (E) holds.
+- **SUB(L; π).** At r, Sub_r := Sub(L_r; π). The transition Sub_r → Sub_{r′} comes from SUB-uni at r′ applied to Sub_r → L_r → L_{r′}. Its premise asks that the fresh cells of the profile go to inv cells, and they do: the image of an inv cell under a map is inv (OP-inv, by whiskering). No test at the ends is needed. The transition cells are SUB-uni's comparison cells, which are inv by the head-mark clause.
+- **DESC (glue, gp and the DESC_k fillers).** An evidenced J-point of Desc^μ(Γ; γ) is a J-diagram of descent data whose transitions are cocartesian, with inv comparisons. At r, glue_r := glue of the r-component. The transition glue_r → τ*glue_{r′} is DESC₁ (at cocartesian θ) applied to the transition of descent data. Its comparison cells are DESC's restriction cells, which are inv. gp and the DESC_k fillers translate the same way, one level up.
+- **(LOC-fib).** At r, Loc_r := Loc_{w_r}(G_r). The transition Loc_r → τ*Loc_{r′} is the composite of two pieces:
+  - Loc of the transition G_r → τ*G_{r′}, whose cells are inv, so it is congruence of the Loc head on inv cells;
+  - the base-change comparison Loc(τ*G_{r′}) → τ*Loc(G_{r′}), which is inv by (LOC-fib)'s clause along *every* map.
+  Both are in D.
+
+**Remaining for route (B).** These are (B2) (complete induction, transition cells included), (B3) constant data, (B4) the value over t^J at the apex, (B5) (P) as data, and (B6) `ps`. All are owned here, except that (B6)'s rule question is with the mark-judgment thread.
+
+### 32.1 (B3) constant data [sketch]
+
+There are two options (review §2 item 3). **Adopted: carry the comparison.** The other option, translating relative to the bound variables, breaks strict stability of t^J under substitution: substituting a Δ-variable by a Γ-only term changes which clause applies, and the glued model needs (t[σ])^J = t^J[σ^J] on the nose.
+- **Uniform translation.** Every variable x of Γ goes to the constant diagram c(x), with identity transition cylinders, and t^J is defined uniformly. It is strictly stable under substitution, because each clause is.
+- **Lemma (identity extension up to D).** For t over Γ alone, at a constant point, there is a cell κ_t : t^J ≅ c(t) at every vertex, and κ_t ∈ D. *Induction on t.* For a coherence head, (HR)'s cell at identity cylinders is a coherence with inv arguments, hence inv. For the other formers, κ is the comparison between the former applied to constant data and the constant of the former. It is the universal property's comparison cell, which is inv by the head-mark clause. Composites stay in D.
+- **(B) with the comparison.** In §14.2's proof, replace "⟦W⟧_{J×Λ} ≃ c_Λ⟦W⟧_J" by κ_W, and the constant Γ-point by κ_γ. The apex component c_r then has leg cells to ⟦c⟧(μΔ) and ⟦c⟧(σ) that are conjugated by κ_W and κ_γ. All of these are in D, and D is closed under conjugation (third reading §2). So β holds up to a cell in D. The β matching lemma (second reading, transport along η ∘ (Λκ)⁻¹) already transports along such cells, so it absorbs them.
+
+### 32.2 (B6) `ps` under conjugation: settled (2026-12-22)
+
+"Settle the kernel mark judgment" added the evidence form `t ps by conj(θ; e_θ, e′)` to spec §3.7 (PR 1453). Here θ : t ⇛ t′ goes in either direction, θ is inv by e_θ, and t′ is ps by e′. The form is checked structurally and adds no term. It is accepted at the `ps` premises of (PS-fac) and (OP-ps), through `can`, and at FULL's mark premises. It is sound by repleteness of the ps reading (`marks-soundness.md` §5). So the conjugation case of the D-induction (§30, (B2)) holds for `ps` too, as evidence, and **FULL translates at every mark list, ps included.** (B6) is closed.
+
+**Remaining for route (B):** (B2), the complete induction, transition cells included; (B4), the apex values; and (B5), (P) as data. Input (i), the slot-law coherence, is with the S40 thread.
+
+### 32.3 (B2), (B4), (B5) [sketch, 2026-12-22]
+
+**(B2) Translation preserves D, transition cells included.** By induction on mark derivations. At each vertex, t^J is the same head applied to the translated arguments, so:
+- *Declared marks:* Γ^J declares each `inv` variable at every vertex, and declares its transition cylinders `inv`.
+- *(COH) and its decidable clauses* ((COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg)): these are syntax-directed on the head and its arguments' marks, so they re-apply at each vertex by induction.
+- *Head marks of comparison cells:* the same rule applies at the vertex.
+- *(LAM-inv), (FULL-mark), chapter 8's A1, C1′ and (a′):* each reads marks of sub-terms, which are preserved by induction.
+- *Object marks as data* (grpd_k, linv_p, trunc n datum telescopes): the datum's terms translate, and its ε is inv by induction.
+- *Evidence forms* (spec §3.7, including `conj`): evidence translates componentwise. Conjugation by D-cells stays in D (third reading §2), and so does `ps` (§32.2).
+- *Transition cells:*
+  - for a coherence head, the (HR) cell, inv by r6;
+  - for a former, the comparison cell of its universal property at the transition (§32's (B1) clauses), inv by the head-mark clause;
+  - for composite terms, pastings of these, in D by closure.
+
+**(B5) (P) carried as data.** Lemma P (graphs of strong morphisms are models, along the telescope) must produce *evidenced* points.
+- Gr(rec_σ) has transition cells 1 and rec_σ's structure cells. These are `rec_y inv` by INIT's derived conclusions (spec §9.3).
+- Along the telescope, each entry's transition is built from earlier transitions and the operation's structure cell, so it is in D by (B2)'s closure.
+- Nested binders use the iterated graphs, which are evidenced by the same argument.
+
+**(B4) The apex value is a package point.** M's criterion asks that the syntactic output at the apex lie over a point of the contractible package in Y_𝓕 at J. Row by row:
+- *Limits and colimits* are pointwise in J-diagrams, so the apex limit is the limit of the apex diagram, a syntactic instance.
+- *Residuals:* the apex is the Reynolds-arrow pullback, which is the J-internal hom (§14.1, fact 3).
+- *INIT:* the apex is μ_B(Δ_r), the initial J-model's apex (`parametricity.md` §6.4).
+- *FULL:* the apex is the iterated Full over r/J (§32).
+- *SUB:* the apex is Sub at the apex.
+- *DESC and (LOC-fib):* the apex is the glue of the apex datum, resp. Loc of the apex.
+In each case the apex value is a syntactic instance of the former whose universal property among **evidenced** J-points is the J-diagram universal property. That is the only one M uses. By §26.3's choice, the former structure on S_L(Y_𝓕) is the image of the syntactic one, so these are package points.
+
+**Status of route (B):** (B0)–(B6) all have sketch-level entries. **C5⁺ is now at sketch level modulo input (i) only**, the slot-law coherence (S40 thread). The next step is an independent check of §§32–32.3.

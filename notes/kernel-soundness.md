@@ -1106,3 +1106,12 @@ This replaces §32's DESC item and §32.1's κ_v.
 **(2) Coherence conjugators at higher faces (j ≥ 2).** At a j-face of the cube, the conjugators are cells between two pastings of the level-(j−1) conjugators. Each is the DESC_{k+1+j} filler of an identity relative to those boundaries: the comparison between two lifts of the same cell. So it is inv by (LIFT-inv) at R_μ, because its image under R_μ is a coherence over inv cells, inv by (COH-inv). By induction on j, every conjugator is in D. This is also the "one level up" step for glue and gp.
 
 **(3) Adopted.** §32's DESC item and §32.1's κ_v now read as above. *Status:* sketch. Items (1) and (2) are new and unchecked.
+
+**§34.9 update (S40, PRs 1524 and 1552; `slot-coherence.md` §§2.3–2.4, 4).**
+- *Item 1 done.* The heads are inv (Agda: `kh`, KernelSlotCohExamples).
+- *Item 2 done.* Slot laws inside a slot come from the inv-cell form, and ⟪L, α, R⟫ for inv α is an instance.
+- *Item 3 done for D.* Naturality holds in every slot for derivably inv cells. Tower-only cells are §35.3's item, the marked gluing.
+
+**Item 4 (mine) is unblocked.** Its two inputs are now available along D. Nest is a (SLOT-coh) instance. The slot action on the inv cell p ∘ (η ⊗ η) ≅ η is an instance of the inv-cell form, because that cell is a comparison of the free-object and tensor universal properties, hence inv. So "both composites restrict to the same diagram" holds by cells in D, and §34.9 item 4's contractibility argument (already checked, PR 1503) completes it. *Status:* sketch, at the level of its inputs.
+
+**Still open for route (B):** the (HR) span-translation clause for the (SLOT-coh) heads (S40, in progress).

@@ -11,7 +11,7 @@
 -- (X, x); its reverse (Binder/CylRev) takes g↓ := θI, π↓ := β_φ. With
 -- the edge laws
 --
---   ι_g := (dcomp(θI, θ) ⇛ θI ∗ θ, a coherence) then LAWθI : θI ∗ θ ⇛ id
+--   ι_g := LAWθI : θI ∗ θ ⇛ id (θI ∗ θ is already Des's dcomp(θI, θ))
 --   ι_π := β's law β_φ ; β⁻_φ ⇛ id at (X, x)
 --
 -- CylInv's lawCyl gives c↓ ; c↑ ⇛ id. This connects CylInv to the
@@ -111,7 +111,7 @@ DR = Cy.datum vals vals sel thR
 
 -- The edge laws, in Des's form (dcomp(e↓, e↑) ⇛ id).
 ιg : C3
-ιg = vc3 A U (d2r (leaf θI g hc) (leaf θ hc g) A U) LAWθI
+ιg = LAWθI
 
 la : Nat → Tm
 la 2 = ct ιg
@@ -139,7 +139,7 @@ okE Γ x′ y′ k = eqM (CE.tyE Γ (ct k)) (ty3 x′ y′ k)
 
 -- c↑ : c ⇒ c and c↓ : c ⇒ c (A, X untouched), ι_g has the Des form, and
 -- the law c↓ ; c↑ ⇛ id_c; then the law with ι_g replaced by θ's other
--- law (expected false).
+-- law, and with ι_π replaced by β's other law (both expected false).
 checks : List Bool
 checks =
     eqM (CE.tyE Γ0 c↑) (arr AX c c)
@@ -148,6 +148,7 @@ checks =
   ∷ ((cs ιg ==Tm dcomp 1 (⟨⟩ ,ₛ A ,ₛ U) g hc θI g θ) ∧ (cu ιg ==Tm didc 1 (⟨⟩ ,ₛ A ,ₛ U) g))
   ∷ eqM (CE.tyE Γ0 lawC) (arr (arr AX c c) (dcomp 1 (⟨⟩ ,ₛ A ,ₛ X) c c c↓ c c↑) (didc 1 (⟨⟩ ,ₛ A ,ₛ X) c))
   ∷ isJustB (CE.tyE Γ0 (CI.lawCyl D DR la′ c₀))
+  ∷ isJustB (CE.tyE Γ0 (CI.lawCyl D DR la″ c₀))
   ∷ []
   where
   isJustB : {B : Set} → Maybe B → Bool
@@ -156,3 +157,6 @@ checks =
   la′ : Nat → Tm
   la′ 2 = ct Θ.LAWθ
   la′ n = la n
+  la″ : Nat → Tm
+  la″ 4 = bnd (law lawL pBeta pt) 0 (TθU ▸ tg ⋆ U ▸ tg NX′ πv) σx
+  la″ n = la n

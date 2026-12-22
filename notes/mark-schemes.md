@@ -369,7 +369,7 @@ Not checked:
 - uniqueness of the coalgebra map;
 - the other half of Lambek.
 
-### 9.6 Projections at conjugation evidence [argued 2026-12-22, "Verify the repaired inner interchange proof"; checked 2026-12-22, CORRECT WITH FIXES G1–G4, `reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`; fixes applied 2026-12-22]
+### 9.6 Projections at conjugation evidence [argued 2026-12-22, "Verify the repaired inner interchange proof"; checked 2026-12-22, CORRECT WITH FIXES G1–G4, `archive/reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`; fixes applied 2026-12-22]
 
 (S-conj) (spec §3.9) concludes Γ ⊢ t′ P by conj(c; e_c, e) from Γ ⊢ t P by e and a cylinder c : t ⇝ t′ all of whose cells are `inv`. (S-proj) then needs clause cells at t′. They cannot be new unrelated heads: the gluing has no value for those when P is proof-relevant (`reviews/kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md` §2). This section builds them as terms.
 
@@ -415,4 +415,4 @@ where e.i is the evidence for the mark of πᵢ(t; e). A ∀-clause (Π, s, Q) a
 
 **Relies on:** the action of terms on `inv` cylinders in every dimension (spec §5.2, §5.3.1), as (S-conj) itself does.
 
-**Agda** (`Schemes/ConjLid`): the bicategorical shadow, where "an `inv` 3-cell exists" is the equality of 2-cells. In any bicategory, from bare bi-invertibility data: the corrected λ′ and τ̂ (`adjust`); the action of τ̂ on B, with the bicategory axioms in the place of G2's comparisons (`zig`); step 3 by acting with ρ⁻ (`ψ`); Lemma F at m = 1 and 2 with fillers, the lid of an `inv` cell is `inv`, and the converse through the opposite bicategory. The bicategory laws are a hypothesis there. Honesty review PASS WITH FIXES, applied (`reviews/conjlid-agda-honesty-review-2026-12-22.md`). **Not encoded:** m ≥ 3, where step 3's claim about every face of B at once first matters, and the RC cells on generic cylinder contexts. Those need N beyond dimension 1 (ledger C1d) and wait for the Rocq evidence layer (ledger S35).
+**Agda** (`Schemes/ConjLid`): the bicategorical shadow, where "an `inv` 3-cell exists" is the equality of 2-cells. In any bicategory, from bare bi-invertibility data: the corrected λ′ and τ̂ (`adjust`); the action of τ̂ on B, with the bicategory axioms in the place of G2's comparisons (`zig`); step 3 by acting with ρ⁻ (`ψ`); Lemma F at m = 1 and 2 with fillers, the lid of an `inv` cell is `inv`, and the converse through the opposite bicategory. The bicategory laws are a hypothesis there. Honesty review PASS WITH FIXES, applied (`archive/reviews/conjlid-agda-honesty-review-2026-12-22.md`). **Not encoded:** m ≥ 3, where step 3's claim about every face of B at once first matters, and the RC cells on generic cylinder contexts. Those need N beyond dimension 1 (ledger C1d) and wait for the Rocq evidence layer (ledger S35).

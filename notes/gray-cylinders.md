@@ -152,7 +152,7 @@ Anything else, such as a square as an argument of an associator, returns an erro
 
 **Status.**
 - Vertical composition in dimension 3 is constructed, and the certified checker accepts it in a compiled run.
-- Every dimension is conjectured. The engine closes under iteration because squares occur only inside whiskerings and vertical chains. See `conjectures/vertical-composition-by-lifts.md`, which also gives the proof route: a typing theorem for the three cases of the engine.
+- Every dimension is conjectured. The engine closes under iteration because squares occur only inside whiskerings and vertical chains. See `archive/conjectures/vertical-composition-by-lifts.md`, which also gives the proof route: a typing theorem for the three cases of the engine.
 - Associativity and unit laws (the rest of D15) are not started.
 
 ## 4. The Gray cube and G4

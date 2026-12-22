@@ -1,4 +1,4 @@
-"""Finite confluence test for the reductions of reviews/whisker-distribution-check-2026-12-22.md §3.
+"""Finite confluence test for the reductions of notes/archive/reviews/whisker-distribution-check-2026-12-22.md §3.
 
 Generators: leaves (cells with a source and target boundary at one cut i), actions h (words in
 arrow pairs, acting on everything below), lists at cut i, constants 1_a.  Reductions:

@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- BREP under a change of the bound context: the comparison is
 -- invertible (ledger S66(c); notes/r222-full-kernel.md §3.6, Lemma 2 of
--- notes/reviews/brep-bound-context-2026-12-22.md and its conclusion).
+-- notes/archive/reviews/brep-bound-context-2026-12-22.md and its conclusion).
 --
 -- Setting, 1-truncated. ∀Δ₁.Φ₁ = L₁ and ∀Δ₂.Φ₂ = L₂. A conjugation-type
 -- substitution s (a model of Δ₁ over Γ, Δ₂) has a section r (a model of

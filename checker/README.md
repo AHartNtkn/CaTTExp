@@ -38,7 +38,7 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   supports' closures are the boundaries of the total cell). This is the side
   condition `sideG` of `Gray/SupportG ∅ ccV` (`Gray/CohCaseVarSound.agda`),
   not `graySideV`, whose support function reads nested cohs with the
-  full-support clause (review `notes/reviews/kernel-checker-2026-12-16.md`,
+  full-support clause (review `notes/archive/reviews/kernel-checker-2026-12-16.md`,
   K-R1). `src/gray.rs` follows `Gray/Support.agda` otherwise.
 - **Marks** (spec §3.2–3.3). Cell marks `inv`, `ps`; object marks
   `grpd k`, `trunc n`, `linv p` with their entailments. `trunc n` is

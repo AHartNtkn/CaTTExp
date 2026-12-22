@@ -125,7 +125,7 @@ Its decision cost is that of the existing closure comparison; on a single hom it
 
 *Proof.* By Proposition 3.1 it suffices to prove EL. Let u, u′ : A be parallel L^V terms over Δ with ⟦u⟧ = ⟦u′⟧. By Lemma 4.2, Var(u : A) = Var(u′ : A) =: Δ′ is a pasting sub-context, since both are the projected support of the same cell. Strengthening (variables outside Δ′ do not occur, and side conditions are checked on heads' own contexts) gives ũ, ũ′ over Δ′ with u = ũ[ι], u′ = ũ′[ι]. The inclusion ι induces 𝔉(Δ′) → 𝔉(Δ), injective on cells because K(Δ′) is a sub-complex spanned by a boundary-closed set of basis elements and cells are tables of chains. So ⟦ũ⟧ = ⟦ũ′⟧, and Var(ũ : A) = Var(Δ′). Hence coh_{Δ′, ũ → ũ′} and its reverse pass cohCaseV; their images are identities, and substituting ι gives e and e′. ∎
 
-**Independent check (2026-12-16, `reviews/lax-sc-theorem1-2026-12-16.md`):** holds at argument level; the cited Agda modules type-check with `--safe`. For L^V, Theorem B (KC) is applied on paper: the Agda instance `Surface/ImageGray` is for graySide typing.
+**Independent check (2026-12-16, `archive/reviews/lax-sc-theorem1-2026-12-16.md`):** holds at argument level; the cited Agda modules type-check with `--safe`. For L^V, Theorem B (KC) is applied on paper: the Agda instance `Surface/ImageGray` is for graySide typing.
 
 **What Theorem 1 rests on.** Steiner's generation by atoms and the closure of strong Steiner complexes under ⊗ (literature); (B) and (C) (literature, (B) also Agda); strengthening (standard for CaTT-style systems, not formalized here); Lemma 1.3 of `surface-conservativity.md` for image equality (argued); Theorem B (paper, and Agda over the whiskering interface).
 

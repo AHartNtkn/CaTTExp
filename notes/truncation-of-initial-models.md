@@ -1,6 +1,6 @@
 # Truncation of initial models, derived
 
-*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). Independently checked twice: CORRECT WITH ONE FIX (marked operations into capped sorts, §1), applied (`reviews/truncation-of-initial-models-check-2026-12-22.md`, `reviews/truncation-of-initial-models-steps-2-3-and-3-4-check-2026-12-22.md`).*
+*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). Independently checked twice: CORRECT WITH ONE FIX (marked operations into capped sorts, §1), applied (`archive/reviews/truncation-of-initial-models-check-2026-12-22.md`, `archive/reviews/truncation-of-initial-models-steps-2-3-and-3-4-check-2026-12-22.md`).*
 
 ## 0. Result
 
@@ -110,7 +110,7 @@ This proves Theorem T.
 
 **Theorem P.** With (T-hom-pt), ⟦Γ′⟧ is `trunc n` for every pasting context Γ′ of dimension n.
 
-*Proof [argued; checked, `reviews/theorem-p-truncation-check-2026-12-22.md`, fixes J1–J4 applied].* Induction on n. At n = 0, ⟦Γ′⟧ ≃ ⊤. For n ≥ 1, S := ⟦Γ′⟧ is the free object on points x₀, …, x_k and maps e_l : C_l → Hom_S(x_{l−1}, x_l), with C_l = ⟦Γ_l⟧ a pasting object of dimension ≤ n − 1 (`trunc-definable.md` §7.1, step 1). By induction and (T-cum), C_l is `trunc (n − 1)`.
+*Proof [argued; checked, `archive/reviews/theorem-p-truncation-check-2026-12-22.md`, fixes J1–J4 applied].* Induction on n. At n = 0, ⟦Γ′⟧ ≃ ⊤. For n ≥ 1, S := ⟦Γ′⟧ is the free object on points x₀, …, x_k and maps e_l : C_l → Hom_S(x_{l−1}, x_l), with C_l = ⟦Γ_l⟧ a pasting object of dimension ≤ n − 1 (`trunc-definable.md` §7.1, step 1). By induction and (T-cum), C_l is `trunc (n − 1)`.
 
 0. *Two presentations of S.* S is the initial model of the context (x_l, e_l). Let S′ := colim^μ γ, where the index has objects x_l with value ⊤ and c_l with value C_l, a marked arrow a_l : c_l → x_{l−1} and an unmarked arrow b_l : c_l → x_l. A cocone (q, with an `inv` cell at a_l and a lax cell at b_l) gives a model by e_l := the inverse of the a_l-cell followed by the b_l-cell. A model gives a cocone with q_{c_l} := x_{l−1} ∘ !, an identity at a_l and e_l at b_l. These give maps both ways between S and S′, and INIT-J2 on each side gives S ≃ S′. Descent and DJ_L are applied to S′, INIT in steps 4 and 5 to S.
 1. *Orientation.* The cell at b_l is a map C_l ⊗ ⟦D¹⟧ → S, as for every cell of 𝒦 (spec §9.0), and Hom is taken in the same convention, so e_l is that cell. If ⟦Γ′⟧ is presented with the other order of ⊗, C_l is replaced by a dual, which is again a pasting object, and the induction covers it.

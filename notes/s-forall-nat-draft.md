@@ -143,3 +143,11 @@ The principle is sound, and each instance of the rule in §5.2 is sound once com
 - **Add the mark clause to §5.2:** ind(d) carries the marks of d.
 - **Remove (E-act) from the side condition.** The rule implies it. Soundness rests instead on each former being natural on the core of its parameters, at the status of the former's own row. That is a sketch for BREP with an open body.
 - **State the scan for C2 forms** only for the subterms of A that mention δ′ or c.
+
+### 5.9 The mark `uinv` (`reviews/cyl-ind-uinv-check-2026-12-22.md`)
+
+The mark makes the derivations well formed, and the rule with it is sound in the coinductive model, where `uinv` and `inv` mean the same. **In C it is not sound as stated:**
+- the marks of (BREP-mark), (FULL-mark), `ps`, object marks and user schemes can rest on a tower, so they must not give `uinv`;
+- an entry of Π marked by plain `inv` gives a false `uinv` cell, since two towers on one cell need not be joined by an equivalence in C.
+
+The mark also fails transport along D in the gluing. The check recommends plain `inv` instead.

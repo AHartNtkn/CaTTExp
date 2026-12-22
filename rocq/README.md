@@ -46,6 +46,8 @@ TypingWith.v has typing rules for variables, coherences and constants only. So `
 
 Still a premise: `side_dual` for the Gray side condition (Theorem D2). `Print Assumptions` reports no axioms.
 
+`Descent/TelescopeFibre.v` proves the main step of Lemma T in `notes/truncation-descent-derivation.md`: the fibre of a telescope is the telescope of the fibres. Unlike the rest of the project it uses axioms, all listed in its header: function extensionality, and the coequaliser of an endomap as a higher inductive type with descent. It is synthetic and does not refer to the kernel.
+
 ## Parity export
 
 `checker/cross-check-rocq.sh` runs everything in this section on the current

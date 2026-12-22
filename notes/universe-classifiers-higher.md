@@ -417,9 +417,10 @@ These are written so that a rule is ready if neither the in-house attempt (§11.
             τ : transport stability: for the cocartesian lift ℓ^♮ along an arrow of C,
                 ℓ^♮-transport of w factors through w up to an invertible cell
             ⟹  Fib(C)-data on q_L : L := Loc_w(G) → C   (ℓ^♮, unit, ε^♮ inv, the CF-hom tower, CF-wh),
-                and the unit G → L is a map of Fib(C) (preserves distinguished cells at every level)
+                the unit G → L is a map of Fib(C) (preserves distinguished cells at every level),
+                and the fibre clause  L ×_C c ≅ G_c[W_c⁻¹]  for every point c : ⊤ → C
 ```
-L is §9.7's product-presented pushout G ⊔_{W × ⟦D¹⟧} W × ⟦J⟧. The fibre clause L_c ≅ G_c[W_c⁻¹] is then a theorem: pull back along c : ⊤ → C, which is fine because q_L is now CF-L and DESC-univ applies to the localising pushout over C.
+L is §9.7's product-presented pushout G ⊔_{W × ⟦D¹⟧} W × ⟦J⟧. The fibre clause is part of the conclusion. It cannot be derived by pulling back along c : ⊤ → C with DESC-univ, because a point is not a fibration (§12.4). Theorem LOC item 2 (§13) makes it sound. (Corrected 2026-12-22 after the check of §13, F3.)
 
 *Soundness [sketch].* In Cat_ω, unstraighten F′ := L_W ∘ F, where F : C → ∞Cat straightens q and L_W localises each fibre at W_c (functorial in c by transport stability). By Gepner–Heine straightening (2607.18418, Cor. 4.3.15) this is a cocartesian fibration L′ → C, and G → L′ inverts W. To see that G → L′ is the localisation, use the cartesian-enrichment lax colimit. Every unstraightening is the lax colimit of its functor for the cartesian enrichment (spec §9.7, citing the 2026-12-22 lax-straightening answer, round 2, Q2, and Loubaton Ex. 4.2.3.12). A lax cocone on F′ is a lax cocone on F whose components invert W_c. On cells this needs (–) × Dᵏ to preserve the localisations, which holds because ∞Cat is cartesian closed. So maps L′ → Z are maps G → Z inverting W, and L′ ≃ L. Hinich's (∞,1) proof (1311.4128, Prop. 2.1.4) is this argument at n = 1. No reference states the (∞,∞) case, so this is a sketch.
 
@@ -477,8 +478,8 @@ In the kernel's form (§12.1), W is the essential image of w : W → [⟦D¹⟧,
 
 ### Inputs (all published or verified)
 
-- **(S) Straightening.** Unstraightening ∫ : Fun(C, ∞Cat) → Cocart(C) is an equivalence onto cocartesian fibrations and cocartesian functors (Gepner–Heine 2607.18418, Cor. 4.3.15 and §1.6; Loubaton 2406.05425, Thm. 4.1.4.2). Natural transformations F ⇒ F′ go to cocartesian functors ∫F → ∫F′ over C.
-- **(Lax) The total space is the cartesian lax colimit.** For F : C → ∞Cat and every Z, Fun(∫F, Z) ≃ Nat^{lax,×}(F, ΔZ), naturally in F (along natural transformations) and in Z. Here Nat^{lax,×}(F, ΔZ) is the lax limit, for the cartesian enrichment, of c ↦ Fun(F(c), Z) over C^{op}. References: Loubaton, Ex. 4.2.3.12; Gepner–Heine 2608.02592, Thm. 3.4.6 with empty marking (verified answer `conjectures/answered/lax-straightening-all-functors-2026-12-22.md`, round 2, "The absolute statement holds"). Being a weighted limit for the cartesian enrichment, Nat^{lax,×} is an iterated limit of cotensors Fun(θ, –) by cells θ of C.
+- **(S) Straightening.** Unstraightening ∫ : Fun(C, ∞Cat) → Cocart(C) is an equivalence onto cocartesian fibrations and cocartesian functors (Gepner–Heine 2608.02592, Thm. 1.8.2, proved as Thms. 4.3.2 and 4.4.2). Loubaton 2406.05425, Thm. 4.1.4.2, is the lax variant, whose maps need not preserve lifts, so it does not give that ∫η is cocartesian. Natural transformations F ⇒ F′ go to cocartesian functors ∫F → ∫F′ over C.
+- **(Lax) The total space is the cartesian lax colimit.** For F : C → ∞Cat and every Z, Fun(∫F, Z) ≃ Nat^{lax,×}(F, ΔZ), naturally in F (along natural transformations) and in Z. Here Nat^{lax,×}(F, ΔZ) is the lax limit, for the cartesian enrichment, of c ↦ Fun(F(c), Z) over C^{op}. References: Loubaton, Ex. 4.2.3.12; Gepner–Heine 2608.02592, Thm. 3.4.6 with empty marking, which assumes that the Grothendieck construction is an equivalence, supplied by their Thm. 4.3.2 (verified answer `conjectures/answered/lax-straightening-all-functors-2026-12-22.md`, round 2, "The absolute statement holds"). Naturality in F, which Step 3 uses, holds because both sides are functorial in F along natural transformations and the comparison is induced by the equivalence of (S). Being a weighted limit for the cartesian enrichment, Nat^{lax,×} is an iterated limit of cotensors Fun(θ, –) by cells θ of C.
 - **(Loc) Localisation at Fun level.** For A and a set V of 1-morphisms, Fun(A[V⁻¹], Z) → Fun(A, Z) is fully faithful, with essential image the functors inverting V. This is the pushout's universal property after Fun(–, Z), which sends colimits to limits by cartesian closure. It uses that Fun(D⁰, Z) → Fun(D¹, Z) is fully faithful with image the invertible arrows, i.e. D¹ → J ≃ D⁰ is a localisation.
 - **(FF) Fully faithful maps.**
   - Fully faithful functors (equivalences on all hom objects) are stable under limits, and under cotensors Fun(θ, –). They are the right class of the factorisation system whose left class is the essentially surjective maps, and θ × – preserves essential surjectivity.
@@ -487,9 +488,9 @@ In the kernel's form (§12.1), W is the essential image of w : W → [⟦D¹⟧,
 ### Proof
 
 *Step 1 (the fibrewise localisation as a functor).*
-- Let F := St(q) : C → ∞Cat. Let Mrk be the (∞,∞)-category of marked (∞,∞)-categories (A, M), with M a set of equivalence classes of 1-morphisms containing the equivalences. Its morphism objects Fun^♮((A, M), (B, N)) ⊆ Fun(A, B) are the full sub-objects on functors sending M into N.
+- Let F := St(q) : C → ∞Cat. Let Mrk be the (∞,∞)-category of marked (∞,∞)-categories (A, M), with M a set of equivalence classes of 1-morphisms containing the equivalences: the objects are such pairs, and the morphism objects are the full sub-objects described next. A morphism w with q(w) ≅ id is equivalent to one lying in the fibre, so "vertical" may be read either way. Its morphism objects Fun^♮((A, M), (B, N)) ⊆ Fun(A, B) are the full sub-objects on functors sending M into N.
 - The forgetful functor Mrk → ∞Cat is locally fully faithful. So F lifts to F^♮ : C → Mrk, F^♮(c) = (G_c, W_c ∪ equivalences), as soon as every F(f) sends W_c into W_{c′}. That is transport stability: F(f) = f_! on fibres. Higher cells of C need no check, because the morphism objects are full.
-- Localisation ℒ : Mrk → ∞Cat, (A, M) ↦ A[M⁻¹], is left adjoint to the maximal marking (–)^♯ as an *enriched* adjunction: Fun(A[M⁻¹], Z) ≃ Fun^♮((A, M), Z^♯) is (Loc). So it is an (∞,∞)-functor.
+- Localisation ℒ : Mrk → ∞Cat, (A, M) ↦ A[M⁻¹], is left adjoint to the maximal marking (–)^♯ as an *enriched* adjunction: Fun(A[M⁻¹], Z) ≃ Fun^♮((A, M), Z^♯) is (Loc). So it is an (∞,∞)-functor. Since Fun^♮ ⊆ Fun is a mono, the lift F^♮ is decided on objects and 1-morphisms.
 - Put F′ := ℒ ∘ F^♮ : C → ∞Cat. The unit gives η : F ⇒ F′ with η_c : G_c → G_c[W_c⁻¹] the localisation.
 
 *Step 2 (the candidate).* Let L′ := ∫F′ → C and u′ := ∫η : G → L′. By (S):
@@ -518,13 +519,13 @@ So u′^* : Fun(L′, Z) → Fun(G, Z) is fully faithful with image the W-invert
 - *Relation to Loubaton.* Loubaton's left cartesian replacement of a marked object over the base (Construction 3.2.5.19, eq. 3.2.5.20) computes fibres of replacements by localising marked pullbacks. Theorem LOC says that, for (G, W ∪ cocart) with W vertical and stable, the replacement is G[W⁻¹] itself. This gives a second route through his marked theory, not written here.
 - *Higher-cell W.* For W containing n-cells over identity cells, stable under whiskering and the hom transports, the same proof runs with Mrk replaced by n-marked objects (Loubaton's markings) and (Loc) by the corresponding localisation. This is not written out, and (LOC-fib) as stated in §12.1 uses 1-cells only, which is all (d′) needs.
 
-**Status: (LOC-fib) is sound in Cat_ω [proof written; independent check requested].**
+**Status: (LOC-fib) is sound in Cat_ω.** Independently checked 2026-12-22 (`reviews/theorem-loc-2026-12-22.md`): passes with fixes F1–F4, applied. Steps 1–4 hold, and the conclusion meets the current CF-L definition (CF-1, CF-hom, CF-wh, through GH Prop. 3.2.12).
 
 ### Would (LOC-fib) let another descent clause be narrowed or dropped?
 
 Each candidate was checked against what (LOC-fib) proves.
-- **DESC-univ: no.** (LOC-fib) is a statement at a fixed base. DESC-univ (pullback along a cocartesian fibration preserves pseudo colimits) is used where no localisation occurs: (U-⊔), (U-∅), DESC_{≥1} at μ = all, and the groupoid-indexed descent of §9.2. Neither clause implies the other. Theorem D′ with (LOC-fib) still uses DESC-univ, to compute fibres of L (§12.1).
-- **DESC₀ / DESC_{≥1}: no.** One can try to build glue(e) over S = colim γ as a colimit in Fib(S) of the left Kan extensions (ι_x)_!E_x, which (LOC-fib) makes fibrations by the §9.7 formula. Showing that its restriction along ι_x is E_x is effectivity. Effectivity needs base change along ι_x to commute with the localisation, and ι_x is not a fibration, so DESC-univ does not give it. So DESC₀ stays a rule.
+- **DESC-univ: no.** (LOC-fib) is a statement at a fixed base. DESC-univ (pullback along a cocartesian fibration preserves pseudo colimits) is used where no localisation occurs: (U-⊔), (U-∅), DESC_{≥1} at μ = all, and the groupoid-indexed descent of §9.2. Neither clause implies the other.
+- **DESC₀ / DESC_{≥1}: no.** One can try to build glue(e) over S = colim γ as a colimit in Fib(S) of the left Kan extensions (ι_x)_!E_x, which (LOC-fib) makes fibrations by the §9.7 formula. Showing that its restriction along ι_x is E_x is effectivity. Effectivity needs base change along ι_x to commute with the localisation, and ι_x is not a fibration, so DESC-univ does not give it. This shows the route fails, not that DESC₀ is underivable, and DESC₀ stays a rule.
 - **DESC^∘-univ: not needed at all.** Its only consumer was (H3) (§9), which (LOC-fib) replaces. Cartesian descent has no other use.
 - **What (LOC-fib) adds.** Colimits in Fib(C) over every C (Theorem D′). Also left Kan extensions as fibrations, wherever the marking M_b of the §9.7 formula is vertical and stable for the global free fibration Env(X → B). That should be checked against the formula's product marking before it is claimed; it is relevant to §9.7's open item on Kan extensions over non-groupoid homs.
 

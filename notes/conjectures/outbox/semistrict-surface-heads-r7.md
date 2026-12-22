@@ -1,5 +1,7 @@
 # Conservativity of semistrict conversion over a Gray-enriched type theory with binders
 
+> *Changed since the previous version of this text:* one mark rule, (INV-pt), is added to the rules of §1.2, with a sentence in §3 on how ≈ treats it. Nothing else changed.
+
 The question is whether one type theory T for weak ω-categories, given in full in §§1–2, stays conservative when it gains a conversion rule along associativity, unit and whisker-distribution laws (§3). §4 lists what is known, and §5 describes a reduction and the steps it leaves. §6 has the questions, and §7 says what counts as an answer.
 
 *Terminology.* A **former** is any term former of §2 other than variables and coherences. A term is **former-free** if no former occurs in it. The **level** of a cell into an object C is its dimension as a cell of maps into C: a map is level 0, a cell between maps level 1, and so on. Its **hom-dimension** is its dimension minus one.
@@ -58,7 +60,10 @@ A declared variable may carry marks, and a substitution must preserve them: x[σ
 (INV⇒PS)    t inv,  hd(t) ≥ 1                                                ⟹  t ps
 (OBJ-k)     t has 0-target C,  C grpd_k,  hd(t) ≥ k                          ⟹  t inv
 (OBJ-seg)   some p < m with Σ_{p<h≤m} dₕ ≥ k and the 0-target of xₘ[γ] grpd_k  ⟹  g[γ] inv
+(INV-pt)    α : f ⇒ g a k-cell between maps W → Z, k ≥ 1, with W, Z, α not mentioning w;
+            α ps;   Γ, w : ⊤ → W ⊢ (w ; α) inv                             ⟹  α inv
 ```
+- (INV-pt) adds no term: a pseudo cell between maps is `inv` when it is `inv` at a generic point. The decision procedure does not apply it at W = ⊤, and does not meet its `ps` premise through (INV⇒PS) on the same α.
 - Every comparison cell of a former in §2 is `inv`.
 
 **Evidence.** `t inv` is not closed under giving explicit inverse data, since then it would not be decidable. *Evidence* covers that case. It is a finite tree, checked structurally:
@@ -298,6 +303,8 @@ Write **T** for CaTT_G with the marks of §1.2 and the formers of §2.
 - (ii) coh_{Δ, w → w′}[σ] ≈ 1_{w[σ]} for every such pair whose coherence is accepted, and every σ typed in T_≈.
 
 Congruence includes binder bodies (if c ≈ c′ over Γ, Δ, then Λ_Δ c ≈ Λ_Δ c′) and the context parameters of a binder (Δ, Θ, Γ), compared entry by entry with the same variables and marks and ≈-related types. Interchange is not in ≈: two words that differ by an interchange are not related, even though their images in 𝔉 agree.
+
+No clause of ≈ reads a mark. (i) compares words, and (ii) holds for every accepted coherence whose type is a pair of words, whatever the marks of σ. A mark rule such as (INV-pt) therefore adds no ≈-generator. It only adds derivations of marks, which enlarges the set of substitutions typed in T_≈, and ≈ already quantifies over all of these. Evidence for `inv` is evidence for a property scheme, so it converts by congruence.
 
 **Rigid formers.** Two kinds of former have no coherent action in their arguments, and are called *rigid*. Two applications of a rigid former are ≈ only if their arguments, evidence included, are identical. The rigid formers are:
 - opaque definitions: o[σ] ≈ o[σ′] only if σ and σ′ are identical;

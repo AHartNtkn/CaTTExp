@@ -49,6 +49,40 @@ This does not refute (G). It refutes the argument that every invertible loop is 
 
 **A repair to try.** Follow the word conversion factor by factor. A conversion keeps the ordered list of factors that are not ≈ 1 and changes their arguments only by ≈. Each factor of a cone value has a canonical comparison with its strict image over its own pasting scheme. If these comparisons are carried along by each step, the loop is reduced to a loop of conversions of γ(w), null by follow-up §3.1. This is Lemma F of `hss-quotient-cylinders-2026-12-22.md` §4, for cones in place of cylinders. It is not written for cones.
 
+### 4.1 What replaces G1 at an arbitrary γ [plan, partly argued]
+
+Let W be Cone(Γ; c) with γ : Γ → Δ put in. Fix the ends x and y. Consider pairs (t, z) of a cell t of Δ from γ(x) to γ(y) and a cone cell z over t. So the type of z may move with t. A cell w of Γ gives the pair (γ(w), P(w)).
+
+> **(G1_γ) [expected].** The invertible loops at (γ(w), P(w)), with t allowed to move, are equivalent to the invertible loops at w in Γ.
+
+- *Correction, same day: the statement needs a localisation.* γ can invert an interchanger that is not invertible in Γ. Let f, f′ : x → y and g, g′ : y → z be 1-cells, α : f ⇒ f′ and β : g ⇒ g′, and let γ send everything to one point. The two orders w₁ = (α ▹ g) ∗ (f′ ◃ β) and w₂ = (f ◃ β) ∗ (α ▹ g′) are joined in Γ only by a lax interchanger. Their cone values P(w₁), P(w₂) are p_α and p_β composed horizontally inside the one hom from c, where interchange is invertible. So P(w₁) ≅ P(w₂) over the same t, although w₁ and w₂ are not equivalent in Γ. The right statement replaces Γ by Γ_γ, the localisation of Γ at the interchangers that γ inverts. In (Track), q̃ then lives in Γ_γ, and "decorated" means joined there to the image of a word conversion of Γ. The conclusion below is unchanged, because a null-homotopy in Γ maps to one in Γ_γ.
+- *Reason.* The cones with apex c over γ are the free extension along γ of the cones over Γ. So a cone cell over t that is equivalent to a value P(w) amounts to a cell w of Γ and an invertible b : γ(w) → t, and pairs (t, b) form a contractible space.
+- *At γ = 1* this is G1: a loop at P(w) with fixed type is null.
+- *Agreement with the example of §4.* With t fixed, the loops are the fibre of (loops at w in Γ) → (loops at γ(w) in Δ). For the 3-globe the first is trivial, so the fibre is the double loop space at a ∗ a, as found there.
+
+**What (G) then needs.** By (G1_γ), the loop λ = p_κ ; q⁻¹ corresponds to a loop at w in Γ, made of κ and of a cell q̃ : w′ → w, the lift of q.
+
+> **(Track).** If q is a word conversion between P(w′) and P(w) over W, its lift q̃ to Γ is a decorated comparison: it is joined to a word conversion of Γ, compatibly with their images in Δ.
+
+If so, the loop in Γ is a loop of word conversions. It is null by follow-up §3.1, by a decorated null-homotopy, and γ carries it to the one used for the types. So λ is null, for Cone, Tr_n and Cocone alike, if (G1_γ) holds for each. (Track) is what the unifier argument tries to show scheme by scheme. Stated this way it needs no scheme and no cutting of chains. It is not proved. A proof would read the word of Γ off a cone value and its boundary, in a way that ≈ respects.
+
+### 4.2 First attempt at cones, arbitrary γ [argued in part, unread]
+
+*What carries over from Lemma F, and what does not.* For cylinders, r sends every transversal to an identity. For cones such a map exists only when γ is constant at a point.
+
+**Case 1: γ constant at a point.** Then the hom from c to the point is an ordinary CaTT context: Γ with every dimension reversed, its cells being the legs p_v. The factors I(p_f, θ) of a cone value have θ ↦ an identity, so each has a unique trivialisation over its scheme. Lemma F applies word for word. It turns P(w) into the reversed word w, p_κ into κ, and q into a word conversion. So λ is null by follow-up §3.1. *Input:* Lemma F and its citation of §3.1, scalars included.
+
+This does not give the general case by mapping Δ to a point. That map can kill loops: the braid of two scalars in one hom of Γ is not null there, and it becomes null when the outer interchange is inverted too.
+
+**Case 2: w and w′ have a common pasting scheme R, γ arbitrary.** Let σ : R → Γ be the substitution, one variable of R for each occurrence, and let W_R be the cone over γ ∘ σ : R → Δ. There is a substitution from W_R to W, sending the leg at r to P(σ(r)).
+1. (Lin) *q lifts to W_R.* Word conversion keeps the order of the factors that are not ≈ 1. So the i-th occurrence of a leg in one value is matched with the i-th in the other, and giving the occurrences different names changes nothing. [argued; the same must be checked for the legs in the types, by induction on dimension]
+2. *p_κ lifts to W_R*, for a whole chain of steps over R.
+3. By (G1_γ) for R, the loop λ over W_R corresponds to an invertible loop at w in R_γ, the localisation of R at the interchangers that γσ inverts. R is pasting, so its homs are tensors of strong Steiner complexes, and I expect invertible loops in R_γ to be trivial. Then λ is null over W_R, and so over W.
+
+This needs no unifier, no pasting quotient and no cutting. The non-pasting quotient of `shape-unifier-reduction-check` §3 never appears, because R itself is kept. *Inputs:* (Lin); (G1_γ) for pasting R; triviality of invertible loops in R_γ.
+
+**Case 3: no common pasting scheme, γ neither generic nor constant.** Open. These are the chains through scalars. Generic γ is G1, and constant γ is Case 1.
+
 ## 5. The two routes
 
 | | Cocone route (PR 2318) | Cylinder route (PR 2326) |
@@ -65,7 +99,7 @@ They fail at different places. The cocone route needs a version of G1 at γ. The
 
 | Item | Owner |
 |---|---|
-| (G) for Cone, Tr_n and Cocone at an arbitrary γ: Lemma F for cones, or another argument for the loop p_κ ; q⁻¹ | "Settle what the surface may identify" (S66(c)); this thread will try Lemma F for cones |
+| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (G1_γ) and (Track) of §4.1, or another argument for the loop p_κ ; q⁻¹ | this thread, with "Settle what the surface may identify" (S66(c)) |
 | Row 7 of §11: the settled part is generic γ; drop (T-choice); (TR-coh) is (tr-lift) | same |
 | Step 3's wording (§2) | "Review the conservativity reduction proof" |
 | A reading of §4 and of Lemma F | the coordinator to assign |

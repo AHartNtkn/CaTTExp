@@ -8,13 +8,15 @@ Sources: the [partial response](conjectures/answered/truncation-from-homs-at-poi
 
 ## 0. Result
 
-This assumes the test (GLT) of §2, and for item 3 its form in both orders of ⊗. **If C is `grpd_m` for some finite m, (GLT) can be replaced by the weaker point test (P) of §2.1, which is not a kernel rule either. Item 1 then needs only (P), and items 2 and 3 also need (Cyl) of §2.1.** The proofs also use §5.3 of `truncation-of-initial-models.md`: built parameters, Propositions Q and E and Lemma C, and through them (D2).
+This assumes the test (GLT) of §2. **If C is `grpd_m` for some finite m, (GLT) can be replaced by the weaker point test (P) of §2.1, which is not a kernel rule either. Item 1 then needs only (P), and items 2 and 3 also need (Cyl) of §2.1.** The proofs also use §5.3 of `truncation-of-initial-models.md`: built parameters, Propositions Q and E and Lemma C, and through them (D2).
 
 1. **C is `grpd_{n+1}`.** That is the first half of `trunc n`, for every C.
 2. **Hom_C(x, y) is `trunc (n − 1)` for x : U → C with U a groupoid and y : W → C arbitrary.** Before, both had to come from groupoids.
-3. **If descent also holds for cartesian fibrations (its op mirror), then C is `trunc n`.** So (T-hom-pt) follows from the op mirror of descent and (GLT).
+3. **If descent also holds for cartesian fibrations (its coop mirror), then C is `trunc n`.** So (T-hom-pt) follows from the coop mirror of descent and (GLT).
 
-**Later on 2026-12-22 (§2.2, checked, `reviews/truncation-from-homs-points-only-check-2026-12-22.md`: correct with two fixes, F1 and F2, not yet applied; the mirror has to be coop, not op): (P) alone replaces both (GLT) and (Cyl), for every C.** So (T-hom-pt) follows from the op mirror of descent and (P).
+*The mirror [corrected 2026-12-22].* It is coop, which reverses the cells of every positive dimension and keeps the order of ⊗. So cartesian fibrations are meant in Gepner–Heine's sense: cartesian lifts of 1-cells, and homs that are cocartesian fibrations. Earlier versions said op, which reverses odd cells and swaps the factors of ⊗. That gives statements about maps D¹ ⊗ V → C, which do not feed into Corollary 5.
+
+**Later on 2026-12-22 (§2.2, checked, `reviews/truncation-from-homs-points-only-check-2026-12-22.md`; its fixes are applied): (P) alone replaces both (GLT) and (Cyl), for every C.** So (T-hom-pt) follows from the coop mirror of descent and (P).
 
 From descent as stated, the case that is left has a generic source x : W → C and a groupoidal target y.
 
@@ -110,9 +112,9 @@ A rule with that bound as an extra premise would be:
 
     (T-hom-pt^b)   C `grpd_m` for some m,   Hom_C(x, y) `trunc (n − 1)` at generic points   ⟹   C `trunc n`
 
-By Theorem 6 it follows from the op mirror of descent, (P) and (Cyl), in both orders of ⊗.
+By Theorem 6 it follows from the coop mirror of descent, (P) and (Cyl).
 
-### 2.2 Cocartesian maps are detected at points, given only (P) [argued; checked 2026-12-22, `reviews/truncation-from-homs-points-only-check-2026-12-22.md`: correct with fixes F1 and F2, not yet applied]
+### 2.2 Cocartesian maps are detected at points, given only (P) [argued; checked 2026-12-22, `reviews/truncation-from-homs-points-only-check-2026-12-22.md`; its fixes F1 and F2 are applied]
 
 Proposition 2 used (GLT), and the bounded version used (P) and (Cyl). Neither (GLT) nor (Cyl) nor a bound is needed. The point is to glue a cocartesian map over W × D¹ and not over W ⊗ D¹. Then only the arrows at points of W have to be inverted, and that is (P).
 
@@ -120,8 +122,14 @@ Proposition 2 used (GLT), and the bounded version used (P) and (Cyl). Neither (G
 
 *Proof.*
 1. *Existence.* {0} → D¹ is the slice D¹ ↓ 0. By the first step of Proposition D (`truncation-of-initial-models.md` §5.3), X ↦ X₀ preserves colimits. So the right adjoint exists. In the notation there, cof(E) = D_E(D¹ ↓ 0) ×_{D_W(D¹ ↓ 0)} (W × D¹). Base change and the two ends are read off from the universal property, since {0} ×_{D¹} {1} = ∅.
-2. *(CF-1).* Let a : X ⊗ D¹ → W × D¹ be a cell with a lift of its source. The part of X ⊗ D¹ over 0 is glued from X₀₀ ⊗ D¹, where both ends lie over 0, and from X₀, where the source does. A lift is a map to E that is given on X₀ and has to be extended over X₀₀ ⊗ D¹. Take the cocartesian lift in E.
-3. *(CF-hom), (CF-wh).* These are relative to the parameter T of the two objects x, y. The fibred hom over T is the extension by ⊤, from the part of T where y lies over 0, of the fibred hom of E → W. For a cell T′ ⊗ D¹ that is vertical over T, the part over 0 is T′₀ ⊗ D¹. So the lifts are those of E → W over T′₀, and there is nothing to lift elsewhere. ∎
+2. *The part over 0 of a cylinder.* Let V ⊙ D¹ → D¹ be given, with ⊙ either × or ⊗. Let V₀ ⊆ V be the part where the end 0 of the cylinder lies over 0, and V₀₀ ⊆ V₀ the part where both ends do. Then
+
+       (V ⊙ D¹)₀  ≃  V₀ ⊔_{V₀₀} (V₀₀ ⊙ D¹),   glued at the end 0.        (Dec)
+
+   Since V is generic this cannot be read off from cells. The proof is in the check, §2. In outline: maps from either side to Z are maps V₀ → A and V₀ → A′ over D¹, for two cocartesian fibrations over D¹. A is a pullback of the cotensor of cof(Z) by D¹, and A′ = (Z × D¹) ×_{cof(Z)} cof(B), where B is the cotensor of Z by D¹ for ⊙. The comparison A → A′ preserves cocartesian cells and is an equivalence at both vertices, so it is an equivalence by DESC₁. Only cof(Z) over D¹ is used, which is a DESC₀ gluing, so there is no circle.
+
+   *(CF-1).* Let a : X × D¹ → W × D¹ be a family of arrows with a lift of its source. By (Dec) for ×, a lift is a map to E that is given on X₀ and has to be extended over X₀₀ × D¹. Take the cocartesian lift in E. The counit is that of E on X₀₀ and constant on X₀.
+3. *(CF-hom), (CF-wh).* These are relative to the parameter T of the two objects x, y. The fibred hom over T is the extension by ⊤, from the part of T where y lies over 0, of the fibred hom of E → W. This uses (Dec) for ⊗. For a cell T′ ⊗ D¹ that is vertical over T, the part over 0 is T′₀ ⊗ D¹. So the lifts are those of E → W over T′₀, and there is nothing to lift elsewhere. ∎
 
 **Lemma F (cylinder over the product).** Let a : E → F be a map over W that preserves cocartesian cells. Put
 
@@ -143,7 +151,7 @@ For a map a that does not preserve cocartesian cells, cof(E) → cof(F) does not
 
 *Proof.* Let x : U → C with U a groupoid.
 1. The comma U ↓ C → U × C is a cocartesian fibration, and so are its fibrewise cotensors. The collapse maps between them, and the restriction r that expresses the filler, preserve cocartesian cells. Over every groupoid mapping to U × C they are equivalences in the degrees that `trunc (n − 1)` asks for, by the corollary to Proposition Q. By Proposition 2′ they are equivalences over U × C. This is Proposition 4 with (P) in place of (GLT), and it includes the groupoid half.
-2. (P) does not mention ⊗, so it is its own mirror image. By 1 in the mirrored structure, the same maps are equivalences over C × U for every groupoid U → C.
+2. Mirror under coop. (P) is its own mirror image, and so are the hypothesis on homs and the globes. By 1 in the mirrored structure, the same maps are equivalences over C × U for every groupoid U → C.
 3. The maps [Dʲ, C] → [Dʲ⁺¹, C] for j ≥ n, and r : [∂Dⁿ⁺², C] → [Dⁿ, C], are maps of cocartesian fibrations over C by the target pole that preserve the cells (§5). By 2 they are equivalences over every groupoid U → C. By Proposition 2′ they are equivalences. ∎
 
 So (GLT), (Cyl) and Lemma B are no longer needed for truncation. For the gluing lemma of the cores line, the mono V → W is itself a cocartesian map of fibrations over W, so Proposition 2′ covers it with (P) alone and with no bound. (GLT) is still what Proposition 1 uses, for maps that do not preserve cocartesian cells.
@@ -162,7 +170,7 @@ So case 1 of the response's §6, a proper cap U → C, does not occur under (GLT
 
 *Proof.* Let E_K and B_K be the pullbacks of E and B to K × C. They are the fibrewise cotensors, by ∂Dⁿ⁺¹ and Dⁿ⁻¹, of the outgoing comma K ↓ C → K × C. This is a cocartesian fibration, since K is a groupoid, and so are its fibrewise cotensors (§5.3, proof of Proposition E, step 3). Restriction to a face, r_K, is a cocartesian map. By §1 it is an equivalence over every point of K × C. Proposition 2 applies. ∎
 
-## 5. The other variable, and the op mirror
+## 5. The other variable, and the coop mirror
 
 The target projections E → C and B → C are cocartesian fibrations as well, and r is a cocartesian map between them. For this, write F := [D¹, C] → C for the target projection, the free fibration on 1_C, and A for ∂Dⁿ⁺¹ or Dⁿ⁻¹. The fibrewise cotensor of F by A over C is cocartesian. E and B are its pullbacks along Δ : C → [A, C] in the source, that is, the part where the source is constant along A. The cocartesian cells have an identity as their source component, so they restrict to this part. By Proposition 2:
 
@@ -170,13 +178,13 @@ The target projections E → C and B → C are cocartesian fibrations as well, a
 
 E_y → C and B_y → C are *cartesian* fibrations in the source, and r_y is an equivalence over every point of C.
 
-**Theorem 6.** Suppose descent holds also for cartesian fibrations, that is, 𝒦 with ⊗ and globes reversed by op satisfies descent too. Then, with (GLT) in both orders of ⊗, (T-hom-pt) holds.
+**Theorem 6.** Suppose descent holds also for cartesian fibrations, that is, the coop mirror of 𝒦 satisfies descent too. Then, with (GLT), (T-hom-pt) holds.
 
 *Proof.* Apply Proposition 4 in the reversed structure. The hypothesis on homs is symmetric in x and y. So r is an equivalence over C × K, which is the condition of Corollary 5. ∎
 
 So a countermodel must violate (GLT) in one of its two orders, or treat the two variances differently. Cat_ω and Cat_ω(𝒳) do neither.
 
-*Why the dual trick does not replace the op mirror.* Proposition D turns a cartesian fibration X → S into the cocartesian D_Z(X). It needs – ×_S X to preserve colimits. For S = C generic and X = C ↓ y this is not known: – ×_C (C ↓ y) sends q to q ↓ y, and that colimits of free fibrations are computed on underlying objects was shown only over pasting objects and images of ι. It also fails to cover the cotensors E_y for n ≥ 1, as in §5.3 ("What is missing for n ≥ 3").
+*Why the dual trick does not replace the coop mirror.* Proposition D turns a cartesian fibration X → S into the cocartesian D_Z(X). It needs – ×_S X to preserve colimits. For S = C generic and X = C ↓ y this is not known: – ×_C (C ↓ y) sends q to q ↓ y, and that colimits of free fibrations are computed on underlying objects was shown only over pasting objects and images of ι. It also fails to cover the cotensors E_y for n ≥ 1, as in §5.3 ("What is missing for n ≥ 3").
 
 ## 6. The loop test
 
@@ -191,14 +199,14 @@ The check states the open step as (Canc): does σ e_H ≃ e_H imply σ ≃ 1? Th
 
 *By §2.2 (checked), only 1 and (P) matter for truncation.*
 
-1. **Is the op mirror of descent derivable, or is descent for the source variable alone (Corollary 5) derivable?** A weaker form is enough: a map of cartesian fibrations over C that preserves cartesian cells, and is an equivalence at points, is an equivalence.
+1. **Is the coop mirror of descent derivable, or is descent for the source variable alone (Corollary 5) derivable?** A weaker form is enough: a map of cartesian fibrations over C that preserves cartesian cells, and is an equivalence at points, is an equivalence.
 2. **(GLT) in the kernel**, that is, the test of mixed cells on groupoid-parametrised globes. By §2.1 it matters only for an object C with no known bound on the dimension of its non-invertible cells.
    For a bounded C, **(P)** and **(Cyl)** of §2.1 are open instead.
-3. *Design.* The op mirror is sound in Cat_ω. If it is adopted as a rule (DESC^op), and (GLT) is available, (T-hom-pt) becomes a lemma at the level of models. It would exchange one truncation clause for a rule family that restores the op symmetry of chapter 9. The proof uses an infinite family of globes, so it gives no kernel term as it stands.
+3. *Design.* The coop mirror is sound in Cat_ω. If it is adopted as a rule (descent for cartesian fibrations), and (P) is available, (T-hom-pt) becomes a lemma at the level of models. It would exchange one truncation clause for a rule family that restores the coop symmetry of chapter 9. The proof uses an infinite family of globes, so it gives no kernel term as it stands.
 4. *The second response* ([file](conjectures/answered/truncation-from-homs-at-points-followup-analysis-2026-12-22.md), under check by "Check the DJ over L derivation") does not close 1 or (Cyl).
    - Its §5 reduces the source variable to representing L ↦ Map(L ×_S A, A) for one cartesian fibration A → S. That is base change along a cartesian fibration again.
    - Its suspension argument (§3) computes one hom of ΣY with the arbitrary-map clause of descent. (Cyl) concerns cells A ⊗ D¹ over a generic base, and I found no form of it as a suspension.
    - Its §3 gives a case of cell detection that needs neither (P) nor (GLT): a 2-cell over W is `inv` if it is at every point, when the ordinary cells of W are invertible and the target is bounded.
 5. *Design.* (P) says that a pseudo transformation is `inv` if its components at points are. As a rule its premise would have the same form as FULL-uni's, one point variable. It is sound in Cat_ω. With it, item 2 is needed only for unbounded C.
 
-Owner of 1–5: this thread. The revised request (`conjectures/outbox/truncation-from-homs-at-points.md`) asks about 1, (P), and (GLT) from (P) or (Cyl).
+Owner of 1–5: this thread. The revised request (`conjectures/outbox/truncation-from-homs-at-points.md`) asks about 1, given (P), and about (P).

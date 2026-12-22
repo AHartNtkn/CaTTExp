@@ -140,7 +140,19 @@ The response ([analysis](answered/closed-binder-stored-outputs-analysis-2026-12-
 
 1. Variables declared `inv`. The response assumes unmarked variables, and its demanded-mark cut stops commuting with substitution otherwise. The review sketches a repair.
 2. FULL, SUB and BREP at general diagrams are outside the response's signature.
-3. Declarations under `LiftP`: encode §4's local equations in place of the erasure test, and add §3's middle-object example as a check.
+3. Declarations: done in `Binder/LiftPD` (below).
 4. The general translation. Encode the factorization lemma and the operations of the translation's §3 over `LiftP`. Its parameter contexts are general (P, ρ), which closed syntax already allows. Only generated heads use prefixes.
 5. Whether closed binders replace the open formers. See the S79 row.
+
+**Declarations [Agda, `Binder/LiftPD`, `Binder/LiftPDChecks`, `Binder/LiftPDExamples`, refl] (2026-12-22, CCB).**
+
+- **§3's counterexample.** Take map β on (Y, y : A → Y) with weight A and body y, at (X, x). Declare only the middle object of the composite to be U₄. The declaration is well typed and has the same erasure. `LiftP` accepts this β at an ill-formed type.
+- **The fix.** `LiftPD` adds §4's condition to `LiftP`'s side condition. By the analysis's exactness argument (on paper, not in Agda), §4's record equations hold exactly when two things type-check: the generic argument telescope as a context, and the generic output over it. Every head is typed from its own label. The guard decides this with the kernel's checker (`CheckErased`). The recursion through the output's heads is cut by a tower: level n's guard checks with level n − 1's checker, and level 0's rejects. The kernel signature is one fixed level, N = 16, for every occurrence.
+  - *Soundness* needs the levels to be monotone. Level n implies level n + 1 by induction, since the checker uses the side condition only as a Boolean premise. This is argued, not proved here. Given that, an interface that checks at level N − 1 checks in the kernel's own signature.
+  - *The cost of the cut:* a term whose heads must nest more than N levels deep is rejected, never accepted wrongly.
+  - A first version used a level that grew with each index. Its review showed that this checked nested heads at a level other than their own, so it was replaced.
+  - Formers are still heads, by `head-laws`. That is the substitution laws only; the guard's soundness rests on the argument above and the tests.
+- **Checks.** Under `LiftPD` the middle-object β is rejected, also at levels 17 and 24, so the rejection is not a cut-off. Its declaration U₄ is typed and has the default head's erasure. The same index with the declaration on an unused later target is accepted with a well-formed type. Every `LiftPChecks` list holds unchanged: the response's §1, K5, `LiftBArgs`, the regression against `Lift`, and the 15-term corpus.
+- **Guard only with declarations.** The guard now runs only on formers with declarations (m > 0). Without declarations, the analysis's §2 ("Default instances") proves presupposition from the endpoint tests and index typing, on paper. §2 needs the endpoint tests to compare closed terms. `LiftP` codes only own entries, but that is enough. The open side condition `S.bside b y Δ` receives only the reopened own telescope (`Signature.bside : B → Nat → Ctx → Bool`), where P's entries are the variables var 0 … var (p − 1) and their types are not passed. So the tests never read P's types. Evidence for the m = 0 case: the previous `LiftPDChecks`, which guarded every former, kept every verdict, so the guards of the m = 0 formers met there passed. `LiftPChecks` itself checks only that the top-level types of the 15-term corpus are well-formed. The 2-cell β/η example (`Binder/LiftPDExamples`) has no declarations, so its 35 verdicts are `LiftP`'s; the guard does not fire on it. Guarding every former made that example exhaust a 13 GB heap, through re-checking the heads generated inside heads.
+- **Cost.** One run each: about 11 minutes for `LiftPDChecks` (8 in an earlier run, under a different machine load) and 3 for `LiftPDExamples`.
 

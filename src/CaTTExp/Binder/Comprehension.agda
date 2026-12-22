@@ -162,12 +162,27 @@ module Comprehension (K B : Set)
   orElse (just x) _ = just x
   orElse nothing  m = m
 
-  endsIn : ∀ {X : Set} → (Tm → Maybe X) → Tm → Maybe X
-  endsIn head (coh Δ A (σ ,ₛ z ,ₛ v)) =
-    if (Δ ≈Ctx peCtx (Dv.BK 0 0)) ∧ (A ≈Ty peTy (Dv.wK 0 0))
-    then orElse (head v) (endsIn head v)
-    else nothing
-  endsIn head _ = nothing
+  -- An identity 1-cell 1_L as a last factor is skipped: u ; 1_L ends
+  -- where u does. This closes the pattern under the unit law, which the
+  -- surface relation uses (r222-full-kernel.md §4.4, condition 2′).
+  isIdTm : Tm → Bool
+  isIdTm (coh Δ A _) =
+    (Δ ≈Ctx peCtx (Dv.Dsk 0)) ∧ (A ≈Ty peTy (P.arr (aL 0) (P.var (dbl 0)) (P.var (dbl 0))))
+  isIdTm _           = false
+
+  mutual
+    endsIn : ∀ {X : Set} → (Tm → Maybe X) → Tm → Maybe X
+    endsIn head (coh Δ A (σ ,ₛ z ,ₛ v)) =
+      if (Δ ≈Ctx peCtx (Dv.BK 0 0)) ∧ (A ≈Ty peTy (Dv.wK 0 0))
+      then (if isIdTm v then lastIn head σ else orElse (head v) (endsIn head v))
+      else nothing
+    endsIn head _ = nothing
+
+    -- the first factor u of a composite, read off the end of the
+    -- composite's substitution (sph C ,ₛ u)
+    lastIn : ∀ {X : Set} → (Tm → Maybe X) → Sub → Maybe X
+    lastIn head ⟨⟩       = nothing
+    lastIn head (σ ,ₛ u) = orElse (head u) (endsIn head u)
 
   mutual
     subTms : Tm → List Tm

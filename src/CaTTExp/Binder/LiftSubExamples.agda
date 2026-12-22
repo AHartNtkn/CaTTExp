@@ -20,8 +20,9 @@
 -- Loc(L) with ⟨g⟩ accepted, ⟨h⟩ rejected; ⟨f ; ι⟩; the level count
 -- as selector; the inverse laws; the (higher) clause on cells
 -- (⟨β⟩ into Core(L) with β inv accepted and with β unmarked rejected,
--- into Loc(L), into Sub(L; ; ∅), εC, ηC); level-2 components; the
--- side condition's rejection of an inv tail at k = 1.
+-- into Loc(L), into Sub(L; ; ∅), εC, ηC); level-2 components;
+-- (SUB-cons) for an inv tail at k = 1 and at k = 2 (accepted iff β
+-- inv; before 2026-12-22 the side condition rejected these).
 --
 -- What the side condition and the mark judgment are: SubOnly's, applied
 -- to the unclosed syntax. So this checks that SUB's closed interface
@@ -72,7 +73,7 @@ rej Γ t = agrees Γ t ∧ not (is-just (closedTy Γ t))
 
 open SE using (Γ; L; G; W; g; h; one; TbC; CoreL; ιC; introAt; epsAt; epsIAt; introBad; Γf; f; etaTel;
                Γθ; θι; TbL; LocL; ιL; TbE; EmpL; ιE; ΓfL; introWeak; TbP; TbT; lawAt; introCAt; cellsCtx;
-               Γθc; etaCTel; Γθl; etaCTelL; θιL; SubI; ιI; TbI; SubR; ιR; TbR; cells2Ctx; intro2; ΓθR; etaCTelR)
+               Γθc; etaCTel; Γθl; etaCTelL; θιL; SubI; ιI; TbI; SubR; ιR; TbR; cells2Ctx; intro2; ΓθR; etaCTelR; TbX; SubX; ιX)
 
 _ : uTel (closeCtx Γ) ∷ uTel (closeCtx Γθ) ∷ uTel (closeCtx Γθc) ∷ [] ≡ Γ ∷ Γθ ∷ Γθc ∷ []
 _ = refl
@@ -126,11 +127,20 @@ _ = refl
 
 -- Components at 1-cells, and the side condition's rejections.
 _ : acc Γ SubI ∷ acc Γ SubR
-  ∷ rej (cellsCtx SubI ιI (O.minv ∷ [])) (introCAt sIntroC 1 TbI W (O.arr O.⋆ W SubI) (O.var 5) (O.var 6) (O.var 7))
+  -- (SUB-cons): at Sub(L; [inv]; inv), k = 1, ⟨β⟩ with premise β inv
+  -- is accepted (it was rejected before 2026-12-22, PR 1338)
+  ∷ acc (cellsCtx SubI ιI (O.minv ∷ [])) (introCAt sIntroC 1 TbI W (O.arr O.⋆ W SubI) (O.var 5) (O.var 6) (O.var 7))
+  ∷ rej (cellsCtx SubI ιI []) (introCAt sIntroC 1 TbI W (O.arr O.⋆ W SubI) (O.var 5) (O.var 6) (O.var 7))
   ∷ acc (cells2Ctx SubR ιR (O.minv ∷ [])) (intro2 2 TbR SubR)
   ∷ rej (cells2Ctx SubR ιR []) (intro2 2 TbR SubR)
   ∷ acc (cells2Ctx LocL ιL []) (intro2 1 TbL LocL)
   ∷ acc (cells2Ctx LocL ιL []) (introCAt sEpsC 1 TbL W (O.arr (O.arr O.⋆ W LocL) (O.var 5) (O.var 6)) (O.var 7) (O.var 8) (O.var 9))
   ∷ rej ΓθR (O.bnd sEtaC 2 etaCTelR O.⟨⟩) ∷ []
-    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- (SUB-cons) at k = 2: Sub(L; [], [inv]; inv), accepted iff β inv
+_ : acc (cells2Ctx SubX ιX (O.minv ∷ [])) (intro2 2 TbX SubX)
+  ∷ rej (cells2Ctx SubX ιX []) (intro2 2 TbX SubX) ∷ []
+    ≡ true ∷ true ∷ []
 _ = refl

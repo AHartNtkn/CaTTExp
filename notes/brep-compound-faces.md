@@ -110,4 +110,4 @@ So (Nᴸ_inv) holds at sketch level for every finite Θ, with no restriction on 
 |---|---|
 | T_C ~ T_{C′} for an `inv` modification of cylinders on diagrams of dimension ≥ 2, and the higher forms | "Settle what the surface may identify" (the review §5) |
 | Changes of the bound context Δ | same thread |
-| Agda: `BrepCoh`'s cone comparisons at Θ of dimension ≥ 2. This needs P on composite faces, `ConeT` beyond its current boundaries (B19), and ν as a term. Start with the square of §3 (f, g and their cylinder), the smallest case where ν is not trivial | this thread (S52(b2′) formal side) |
+| Agda: `BrepCoh`'s cone comparisons at Θ of dimension ≥ 2. This needs P on composite faces, `ConeT` beyond its current boundaries (B19), and ν as a term. The core of the smallest ν is done: `Binder/BrepNuSquare` checks the interchanger of p_f with g̃ in J(Q), with Q = (f, g), using the certified Gray checker. It shows the cell is `inv` once g̃ is. The full L₀ ⇒ R₀ with whiskers and associators is still open | this thread (S52(b2′) formal side) |

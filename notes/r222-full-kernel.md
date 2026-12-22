@@ -352,6 +352,8 @@ These are what the round-4 prompt asks for in a different form. If they hold, co
 
 ### 4.6 No plain labelling works; the route left (2026-12-22, after the check) [argued]
 
+> **Check (`reviews/semistrict-surface-heads-r5-prompt-2026-12-22.md` §3).** The two obstructions exclude the image labels and ≈, not every labelling between them. A candidate is given there, so the label route is not closed.
+
 *Thread "Settle what the surface may identify", after `reviews/r222-further-steps-check-2026-12-22.md` (PR 1526).*
 
 **The braiding loop is not a counterexample.** ℓ lives in the context (X, C : ⋆, f : X → C, α : 1_f ⇒ 1_f) and uses no heads. (H0) holds for head-free terms in every finite context (R222 for {A, U}, the AU construction for D₀). So T_≈ inhabits no head-free type over that context that T does not, and in particular no type that only a contraction of ℓ would inhabit. Directly: ≈ does not contain interchange inside a hom, so ℓ ≈ coh_I[σ] at most, where coh_I is the interchange coherence, and coh_I[σ] ≉ 1. A counterexample in 𝒦 would have to use a congruence step inside a head or a binder body. None is known.

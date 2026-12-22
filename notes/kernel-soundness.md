@@ -1452,15 +1452,15 @@ Two pending rule changes are allowed for throughout:
 
 **Checks.**
 1. *Accessibility.* This is (PAR)'s left-adjoint argument run in the slice, as the PR 1550 check corrected §34.11 item 1: initial algebras as a left adjoint to the forgetful functor from algebras with parameter, which is accessible. It does not rely on filtered colimits commuting with initial algebras.
-2. *Functoriality on strong maps.* A strong map U → U′ of the earlier telescope makes the displayed initial Δ′-algebra at U′ an algebra at U, by restriction. The space of strong maps out of the initial one is contractible (A §3, last bullet), which gives the map and its coherences.
-3. *Change of base* along f : M₀ → M is displayed recursion over μΔ′(f), and it is cartesian. The pullback of the displayed initial Δ′-algebra along G(μΔ′(f)) is initial among displayed Δ′-algebras over μΔ′(M₀), by A §3's change-of-algebra argument applied to Δ′.
+2. *Functoriality on strong maps.* The parameters are the whole displayed earlier telescope, not only its carriers, since cell boundaries and diagrams in Δ′ may use outer operations (PR 1675). A strong map U → U′ of the earlier telescope makes the displayed initial Δ′-algebra at U′ an algebra at U, by restriction. The space of strong maps out of the initial one is contractible (A §3, last bullet), which gives the map and its coherences.
+3. *Change of base* along f : M₀ → M is displayed recursion over μΔ′(f), which gives the forward comparison. **It is not cartesian** (PR 1675, counterexample in posets: the pseudo join ⊤ ⋆ X ⋆ ⊤, M = ⟦D¹⟧, U = {0}, M₀ = {1}). A §3 needs only the forward comparison for sources, so this is enough.
 4. *Marks.*
    - A marked **operation** with a nested source would need its source to preserve limits (A §3, the correction to former 4). μΔ′(–) does not in general, and spec §9.3's target condition does not let a (PAR) source carry an operation-level `inv`.
    - Marked **higher cells** with a nested source are allowed: precomposition preserves equivalences (A §3). So are `ps` and `mix` on them, under §39.4.
 5. *Transport (A §4).* An equivalence of parameters in D gives inverse changes of the Δ′-telescope. Both transported initial Δ′-algebras are initial in the same category, as in A §4's algebra bullet, so the transport is an equivalence in D, built from INIT's comparison cells.
 6. *Spans (A §5, route (B)).* Lemma P's nested case is §34.11 item 2, checked: (h, μΔ′(h)) is a strong morphism of the joint signature, and its graph is a span model by induction on depth. A §5.2's diagram signature on spans takes the nested source to μΔ′ on the span of parameters, which is again a (PAR) source of the span signature. So A §5.3 applies unchanged.
 
-**Status:** written. It uses only A §3 at depth n − 1 and §34.11's checked items. Reader wanted.
+**Status:** checked 2026-12-22 (`reviews/kernel-soundness-39-1-39-4-check-2026-12-22.md` §1, PR 1675). The conclusion holds. Check 3 is corrected above. Marks inside Δ′ use the induction hypothesis with §39.4.
 
 ### 39.2 Sorts over fixed bases (signatures by construction, PR 1532)
 
@@ -1484,10 +1484,14 @@ where (S_{B_r}, B_r, s_{B_r}) is the glued interpretation of the fixed object B_
 
 **Fixes from the check (PR 1669).**
 - *F1, companions.* d° and r° are marked cell entries, glued by A §3. The glued t_Δ is a model because s[t] ≅ d♭ is inv. d_U's second component lies over the glued s, which may be any s, not only S(!); d♭.
-- *F2, ⋆^{≤n} on a sort over B.* This is the §9.1 telescope in the slice, with a relative n-truncation test: U_r → G(M_r) ×_{G(B_r)} S_{B_r} right orthogonal to ∂Dᵐ → Dᵐ for m > n + 1. The class is replete, contains identities, and is closed under limits and base change in the slice. So it is an object mark in the sense of §39.4's lemma, and A §3's existence step goes through with it. Condition (d) is the `trunc` row's datum transport.
-- *F3, `grpd_k` on a unary operation* (S lim, p♭ relatively `grpd_k`). The displayed test is S′(U) → G(SM) ×_{G(TM)} T′(U), k-conservative. k-conservative maps are replete, contain identities, and are closed under limits and base change, since they are the maps right orthogonal to the k-level boundary-to-disk inclusions on invertibles. So this too is a mark in the sense of §39.4's lemma, with (d) from the `grpd_k` row's map-level datum.
+- *F2, ⋆^{≤n} on a sort over B.* This is the §9.1 telescope in the slice, with a relative test on U_r → G(M_r) ×_{G(B_r)} S_{B_r} made of two conditions (corrected, PR 1677):
+  - k-conservative, with k = max(n+1, 1);
+  - right orthogonal to ∂Dᵐ → Dᵐ for m ≥ n + 2.
 
-F2 and F3 are new and unchecked.
+  Orthogonality alone is n-truncation for ∞-groupoids but not in (∞,ω): over ⊤, the walking arrow D¹ passes it at n = 0 and is not trunc 0. The intersection is replete and closed under slice limits and base change, so it is a mark in the sense of §39.4's lemma, and A §3's existence step goes through with it. Condition (d) is the `trunc` row's datum transport.
+- *F3, `grpd_k` on a unary operation* (S lim, p♭ relatively `grpd_k`). The displayed test is that S′(U) → G(SM) ×_{G(TM)} T′(U) is right orthogonal to σ_m : Dᵐ → D^{m−1} for every m ≥ k. That is exactly "u is inv as soon as u ▹ p is", and joint detection makes this comparison the right test. The class is replete, contains identities, and is closed under limits and base change, so this is a mark in the sense of §39.4's lemma, with (d) from the `grpd_k` row's map-level datum.
+
+**Read 2026-12-22** (PR 1677): F2 is corrected as above and F3 is correct. Both take (d) from the `grpd_k` and `trunc` rows of §39.4, which PR 1675 proved from the datum.
 
 **Status:** checked 2026-12-22, correct with fixes (PR 1669); F2 and F3 are new.
 
@@ -1521,13 +1525,16 @@ Here core_π is the wide sub-object of cells invertible at the levels π names, 
 **Lemma (mark transfer).** Let m be a mark of the kernel, read semantically as a class P_m of cells (or maps, or objects) of C. Suppose:
 - (a) P_m is replete: invariant under equivalence, in the arrow category for maps.
 - (b) P_m contains identities, is closed under the limits and base changes of A §3, and is detected on the relative pullbacks: the test on S′(U) → G(SM) ×_{G(TM)} T′(U), or on the base slice for based sorts.
-- (c) Every kernel clause concluding m is sound for P_m in C. This is marks-soundness §12's restatement without F1.
-- (d) The kernel is closed under transport of m along D: a derivation or evidence form concludes m at a conjugate by `inv` cells. Evidence suffices. The lemma transports evidence, as A §4 does for `inv` and `ps`, and every cell of D carries finite evidence.
+- (c′) Every kernel clause concluding m is sound **in the gluing**: from premises that hold on triples, it gives P_m on the displayed part over the syntactic conclusion. Soundness in C is not enough, because the displayed part of μΔ or of a colimit is a displayed initial algebra or a right reflection, not that former in C (PR 1675 §2).
+- (d) The kernel is closed under transport of m along D, including moving the boundary: a derivation or evidence form concludes m at a conjugate by `inv` cells, and at the image under a D-change of faces. For `mix` this uses cut, (×-out) and conj together. Evidence suffices. The lemma transports evidence, as A §4 does for `inv` and `ps`, and every cell of D carries finite evidence.
+
+- (e) G respects m: a syntactic m-derivation puts the image under G in P_m. It holds for every mark in the table, because each has a use rule giving `inv` on closed cells: (PS-fac); (OBJ-k) and the relative rule with `rel`; `linv_p`'s datum use rule; `grpd` and the filler for `trunc`; (×-out) with (LAM-inv) for `mix`. It fails in the unmarked gluing, which is why PR 1550 needed the relative test.
 
 Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation, and the displayed component in P_m relative to the specified output", meets A §1's criterion for every former whose premises or conclusions use m.
 
 *Proof.*
-- A §1 item 2 reads a mark as the syntactic mark plus a displayed property, and (c) supplies the displayed property at each concluding clause.
+- A §1 item 2 reads a mark as the syntactic mark plus a displayed property, and (c′) supplies the displayed property at each concluding clause. (e) passes between the relative and absolute readings and gives (b)'s base change of a marked cell.
+- Rules that *read* m: (PS-fac), (OBJ-k) and (OBJ-seg) are cellwise. (×-out) and marked evaluation need C1′ in C (`gray-cartesian-locality-classes`, Theorem 1.1). A displayed `mix` map factors through S_A × S_W over the syntactic factor, because the localisation is an epimorphism (PR 1675).
 - A §3's existence step needs (b).
 - A §4's transport assertion for terms that mention m needs (d) on the syntax and (a) on the displayed side. With both, the m-test in a Full body is a union of components, as for `inv`.
 - Spans: (d) makes the span translation of an m-derivation a derivation at each vertex (route (B)'s (B2) lines).
@@ -1538,13 +1545,12 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 
 | Mark | (a) replete | (b) limits | (c) clauses in C | (d) transport along D | State |
 |---|---|---|---|---|---|
-| `ps` | yes, pseudo-ness | yes, factors through an epi natural in S (PR 1550) | §12 | **yes**, `ps by conj(θ; e_θ, e′)` (spec §3.7) | covered |
+| `ps` | yes, pseudo-ness | yes, factors through an epi natural in S (PR 1550) | cellwise | **yes**, `ps by conj(θ; e_θ, e′)` (spec §3.7) | covered, relative to the open clause check of `marks-soundness.md` §3 in C |
 | gap `mix(A\|W)` | yes | yes, as `ps` | §12 (owner "Get the groupoid core by comprehension" for the gap clauses) | **yes, by evidence**: `conj(θ; e_θ; m)`, spec §8.1, at any gap and one level up under the cells clause (checked, `reviews/mix-evidence-2026-12-22.md`). θ ∈ D always carries finite evidence e_θ | covered |
-| `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | §12 | **yes, in datum form** (argued by "Derive groupoid marks from the core"; lemma requested in grpd-datum §4). Objects: s′ := Sub(f) ∘ s ∘ g, ε′ inv by (INV-fac), atom via (S-sub). Maps: the k-core datum transports the same way. Evidenced cells give evidenced ε′, so the use rule must accept the evidenced forms | covered, modulo the lemma; the map-level use rule above level k waits on grpd-datum §7.1.4 3′ (K2) |
-| `trunc n` | yes | yes | §12 | **yes, in datum form**: the `grpd_k` datum plus fill_X, transported by whiskering and conjugation (Lemma C) | covered, modulo the same lemma |
-| `linv_p` | yes | carriers have no mark clause in §9.3 (S82 D4) | — | — | waits on D4 |
-| user schemes with replete readings | yes | per scheme: closure under limits is part of Theorem 9.5's hypotheses | Theorem 9.5 (§12 says it is unaffected) | the scheme's clauses must be closed under conjugation; Theorem 9.5's derived transport | covered when the scheme's semantic class is replete |
-| user schemes without a replete reading | no | — | — | — | **excluded**: A §4 needs invariance, and §35.1 shows no such test is invariant |
+| `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | (c′): datum terms; (O-init-g) with ⊗ at k = 1 by the core coreflection; (T-init) §39.7 | **yes**, from the datum (PR 1675). FULL-uni accepts a datum as evidence (spec §6.8) | covered except (T-init) |
+| `trunc n` | yes | yes | (c′) by datum terms for the per-former lemmas; **open for (T-init) and (O-pd)**, §39.7 | yes, from the datum | open at (T-init), (O-pd) |
+| `linv_p` | yes | yes | (c′) via its datum terms | **yes**, from the datum (PR 1675) | covered (the carrier clause of S82 D4 is with its owner) |
+| user schemes | automatic in C | per scheme, Theorem 9.5's hypotheses | (c′) per clause | **what can fail**: closure of the scheme's clauses under transport along D | covered exactly when (d) holds for the scheme (PR 1675) |
 | `inv` from towers (entailment certificates into Inv, cyclic fixE projections, (INV-clock)) | — | — | fail in C (§12, Lemma T ⇒) | — | item (h), §38.7: read as Inv-tower marks relative to the syntactic certificate, as A II does for the clock |
 
 **Status:** the lemma and table are written. Two inputs are asked of owners: the lemma for transport of `grpd_k` / `trunc` data along D (requested in grpd-datum §4), and (K2) for the map-level use rule. `mix` is covered by spec §8.1's conj evidence. `linv_p` waits on S82 D4. Item (h) is attempted in §39.6.
@@ -1569,3 +1575,29 @@ A II §§2–3 makes the clock hold in the glued category over its syntactic ins
 **What it needs:** the certificate's diagram is finite and syntactic, and the conclusion is precomposition-stable. I have checked the first for both forms (EvidenceCert, spec §3.9). The second holds for entailment certificates, which are closed under substitution. For fixE it needs the scheme's projections to be natural in the scheme's parameters, which is spec §3.9's substitution clause.
 
 **Status:** attempt, by analogy with A II §2. It needs to be written out against A II's proof. I'll do that next.
+
+
+**§39.4 checked 2026-12-22** (`reviews/kernel-soundness-39-1-39-4-check-2026-12-22.md` §2, PR 1675). The approach is right, and the lemma is repaired above: (c) becomes (c′), (d) includes moving boundaries, (e) is added, and the rules that read m are treated. With the repairs, `ps`, `mix`, `grpd_k` and `linv_p` go through. The one real open step is (c′) for (T-init) and (O-pd), §39.7.
+
+### 39.7 (c′) for (O-pd) and (T-init) [in-house attempt, 2026-12-22]
+
+**(O-pd): reduces to soundness in C.** The glued ⟦Γ′⟧ is the free-shape triple (P, ⟦P⟧, e_P) of A §1 item 1, so its displayed part is the pasting shape itself. A cell of level ≥ n + 1 of H((S, X), (P, ⟦Γ′⟧)) = [S, P] ×_{[S, G⟦Γ′⟧]} E(X, ⟦Γ′⟧) is an equivalence when its components are (joint detection, A §1).
+- The E-component is in D by the syntactic (O-pd), so it is an equivalence by Part I.
+- The [S, P]-component is a cell of a lax mapping object into the n-dimensional shape in C, which is (O-pd)'s soundness in C.
+
+So (c′) for (O-pd) is exactly the open semantic input of `object-marks.md` §8.1: n-truncation of the lax mapping objects, now inside T-hom⁻'s soundness. There is no new gluing obligation.
+
+**(T-init), the `grpd` half: the coreflection works.** The inclusion of `grpd_m` objects (cells of level ≥ m invertible) into C has a right adjoint, the (m−1)-core κ, and a left adjoint, so it preserves all limits and colimits. Under (T-init)'s side condition the sources are built from coproducts, finite products and `grpd` parameters, so they send `grpd_m` objects to `grpd_m` objects. Let U₀ be the displayed initial algebra over the syntactic μΔ.
+- κU₀ → U₀ is right, as a replete wide inclusion followed by s.
+- The constructors restrict to κU₀, because a map from a `grpd_m` object into U₀ factors through κU₀.
+- So κU₀ is a displayed algebra, initiality gives U₀ → κU₀ → U₀ ≃ 1, and U₀ is `grpd_m`.
+
+This is the reviewer's item-3 argument for (O-init-g), which the check said does not adapt to *truncation*. It does adapt to the `grpd` half of (T-init), because κ is a coreflection.
+
+**(T-init), the filler half (n-truncation): open, reduced to two lemmas.** The reflection τ_n gives U₀ → τ_n U₀ but no map back, so another route is needed.
+- **(L1)** U₀ is the right factor of the comparison μ_C → G(μΔ), where μ_C is the initial algebra in C of the displayed signature (parameters at their displayed values). Expected from A §3: the forgetful functor from displayed algebras over G(μΔ) to all algebras in C preserves the initial object up to the right reflection, since right reflection is a left adjoint on the slice.
+- **(L2)** In the factorization (L, R) of Part II, the middle object of a map between n-truncated objects is n-truncated.
+
+Given both, μ_C is n-truncated by (T-init)'s soundness in C, G(μΔ) is n-truncated by the syntactic (T-init), Part I and (e), and U₀ is n-truncated by (L2). (L1) is a formal adjunction argument, which I'll write next. (L2) is the real question. Part II's L is generated by the relative localization at syntactic instances (clock words, D-cells), and inverting maps can raise homotopy level in general. Here, though, the inverted maps lie over equivalences of n-truncated targets. If (L2) fails, the fallback is to read (T-init)'s filler in the gluing as a relative mark over the syntactic filler head, the way the clock is read relative to its syntactic instance (Part II).
+
+**Status:** (O-pd) is reduced to its C-soundness input, and the `grpd` half of (T-init) is argued. The filler half is open at (L2). Reader wanted for the first two; (L1) and (L2) are next for me.

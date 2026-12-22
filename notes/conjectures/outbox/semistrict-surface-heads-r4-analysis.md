@@ -6,6 +6,8 @@ This is a defect in the underlying theory. **The added source test still allows 
 
 This answers the [revised round 4 at 0ae49b04](https://github.com/AHartNtkn/CaTTExp/blob/0ae49b04243943f57f0c6729ae97624bc01f8ad0/notes/conjectures/outbox/semistrict-surface-heads-r4.md), including the restriction added in #1477. It also covers the original question and either written convention for FULL and SUB. Section 1 gives the new example. Section 5 separates the syntactic condition in the question from preservation of limits **in the actual slices**.
 
+**Scope after #1481.** [The separate kernel note, §34.5, “Exact condition”](https://github.com/AHartNtkn/CaTTExp/blob/a97aed1f/notes/kernel-soundness.md#345-early-warning-from-the-4-check-init-with-marked-operations) expressly bans a sort over a different base as a marked source. That sentence is absent from the outbox question even after #1477. It excludes the $d$ below, including the variant using a singleton limit. Thus the result answers the written question. Conservativity with the additional slice restriction is unresolved by this proof.
+
 ## 1. A point of any object, with the revised source test
 
 Fix any raw context $\Gamma$ and any $\Gamma\vdash B:\star$. More generally let $W$ be any object over $\Gamma$. Take two distinguished sorts in the following finite context.

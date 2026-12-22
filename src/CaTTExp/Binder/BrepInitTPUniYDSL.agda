@@ -13,8 +13,13 @@
 -- embedded; only its substitution is typed in Γ.
 --
 -- `lc-ok` types a local coherence (`lc`) whose statement the pure
--- checker accepts (BrepInitTPAuto.autoB, tt at a concrete statement);
--- ten of BrepUniYGenG's local coherences are typed through it here.
+-- checker accepts (BrepInitTPAuto.autoB, tt at a concrete statement).
+-- Every fixed-shape local coherence of BrepUniYGenG is typed through it
+-- here, each with its certificate tt; `lcB-ok` types the forward and
+-- reverse pair (`BiOK`). The n-ary distributivity cell `rwDistNB` has a
+-- statement depending on the list length, so it is typed at the lengths
+-- BrepUniYGenG uses (2, 3, 4, 6; `rwDistN2-ok` .. `rwDistN6-ok`), not
+-- for every length.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -306,3 +311,417 @@ module _ (sp : SidePure) {Γ : Ctx} where
     where aQ = o2 (v′ 4) (v′ 0) (v′ 1) (v′ 2) (v′ 3)
           bQ = o2 (v′ 6) (v′ 0) (v′ 1) (v′ 3) (v′ 5)
           gQ = o1 (v′ 8) (v′ 1) (v′ 7)
+
+------------------------------------------------------------------------
+-- The reverse of a local coherence (the second half of `lcB`), and the
+-- invertible local coherences of BrepUniYGenG.
+
+open GG using (lcB; unitInsRB; unitDelLB; unitInsB; unitDelB; idRwB; idLwB; rwDistIB; lwDistB)
+
+module _ (sp : SidePure) {Γ : Ctx} where
+
+  rev-lc-ok : ∀ {τ} (Q′ : Ctx) (l r : O2) → Γ ⊢sub τ ∶ Q′ → ty2 r ≡ ty2 l →
+              T (autoB Q′ (arr (ty2 r) (tm r) (tm l))) →
+              C3OK Γ (x l [ τ ]tm) (y l [ τ ]tm) (GG.lc Q′ τ l r) → C3OK Γ (x l [ τ ]tm) (y l [ τ ]tm) (GG.lc Q′ τ r l)
+  rev-lc-ok Q′ (o2 _ _ _ _ _) (o2 _ _ _ _ _) dτ refl c o = record
+    { d0 = C3OK.d0 o ; d1 = C3OK.d1 o ; dcs = C3OK.dcu o ; dcu = C3OK.dcs o
+    ; dct = coh-auto sp Q′ _ c dτ }
+
+  -- Both halves of an invertible local coherence.
+  record BiOK (X Y : Tm) (b : C3 × C3) : Set where
+    field
+      fw : C3OK Γ X Y (fst b)
+      bw : C3OK Γ X Y (snd b)
+
+  lcB-ok : ∀ {τ} (Q′ : Ctx) (l r : O2) → T (autoB Q′ (arr (ty2 l) (tm l) (tm r))) → T (autoB Q′ (arr (ty2 r) (tm r) (tm l))) →
+           ty2 r ≡ ty2 l → Γ ⊢sub τ ∶ Q′ → O2OK Γ (sub2 l τ) → Γ ⊢tm tm r [ τ ]tm ∶ ty2 (sub2 l τ) →
+           BiOK (x l [ τ ]tm) (y l [ τ ]tm) (lcB Q′ τ l r)
+  lcB-ok Q′ l r c₁ c₂ e dτ ol dr = record { fw = f ; bw = rev-lc-ok Q′ l r dτ e c₂ f }
+    where f = lc-ok sp Q′ l r c₁ dτ ol dr
+
+  private
+    τ2′ : ∀ {α} → O2OK Γ α → Γ ⊢sub GG.σ2 α ∶ GG.Q2c
+    τ2′ oα = ,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx oα))) (O2OK.dx oα) tt) (O2OK.dy oα) tt)
+                  (O2OK.ds oα) tt) (O2OK.dt oα) tt) (O2OK.dα oα) tt
+    τ5′ : ∀ {f g} → O1OK Γ f → O1OK Γ g → y f ≡ x g → Γ ⊢sub GG.σ5 f g ∶ GG.Q5
+    τ5′ {o1 _ _ _} {o1 _ _ _} of og refl =
+      ,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O1OK.dx of))) (O1OK.dx of) tt) (O1OK.dy of) tt) (O1OK.df of) tt)
+                 (O1OK.dy og) tt) (O1OK.df og) tt
+    w : Nat → Tm
+    w = var
+    f5 g5 : O1
+    f5 = o1 (w 2) (w 0) (w 1)
+    g5 = o1 (w 4) (w 1) (w 3)
+
+  unitInsB-ok : ∀ {α} → O2OK Γ α → BiOK (x α) (y α) (unitInsB α)
+  unitInsB-ok {o2 _ _ _ _ _} oα = record
+    { fw = unitIns-ok sp oα
+    ; bw = rev-lc-ok GG.Q2c GG.αQ2 (id2 (o1 (w 2) (w 0) (w 1)) ∙ GG.αQ2) (τ2′ oα) refl tt (unitIns-ok sp oα) }
+
+  unitDelB-ok : ∀ {α} → O2OK Γ α → BiOK (x α) (y α) (unitDelB α)
+  unitDelB-ok {o2 _ _ _ _ _} oα = record
+    { fw = unitDel-ok sp oα
+    ; bw = rev-lc-ok GG.Q2c (GG.αQ2 ∙ id2 (o1 (w 3) (w 0) (w 1))) GG.αQ2 (τ2′ oα) refl tt (unitDel-ok sp oα) }
+
+  -- α ⇛ α ∙ id and id ∙ α ⇛ α, with reverses.
+  unitInsRB-ok : ∀ {α} → O2OK Γ α → BiOK (x α) (y α) (unitInsRB α)
+  unitInsRB-ok {o2 _ _ _ _ _} oα =
+    lcB-ok GG.Q2c GG.αQ2 (GG.αQ2 ∙ id2 (o1 (w 3) (w 0) (w 1))) tt tt refl (τ2′ oα) oα
+      (O2OK.dα (∙-ok sp oα (id2-ok sp (record { dx = O2OK.dx oα ; dy = O2OK.dy oα ; df = O2OK.dt oα })) refl refl refl))
+
+  unitDelLB-ok : ∀ {α} → O2OK Γ α → BiOK (x α) (y α) (unitDelLB α)
+  unitDelLB-ok {o2 _ _ _ _ _} oα =
+    lcB-ok GG.Q2c (id2 (o1 (w 2) (w 0) (w 1)) ∙ GG.αQ2) GG.αQ2 tt tt refl (τ2′ oα)
+      (∙-ok sp (id2-ok sp (record { dx = O2OK.dx oα ; dy = O2OK.dy oα ; df = O2OK.ds oα })) oα refl refl refl) (O2OK.dα oα)
+
+  idRwB-ok : ∀ {f g} → O1OK Γ f → O1OK Γ g → (e : y f ≡ x g) → BiOK (x f) (y g) (idRwB f g)
+  idRwB-ok {o1 _ _ _} {o1 _ _ _} of og refl = record
+    { fw = idRw-ok sp of og refl
+    ; bw = rev-lc-ok GG.Q5 (id2 f5 ▹ g5) (id2 (f5 ⨾ g5)) (τ5′ of og refl) refl tt (idRw-ok sp of og refl) }
+
+  idLwB-ok : ∀ {f g} → O1OK Γ f → O1OK Γ g → (e : y f ≡ x g) → BiOK (x f) (y g) (idLwB f g)
+  idLwB-ok {o1 _ _ _} {o1 _ _ _} of og refl = record
+    { fw = idLw-ok sp of og refl
+    ; bw = rev-lc-ok GG.Q5 (id2 (f5 ⨾ g5)) (f5 ◃ id2 g5) (τ5′ of og refl) refl tt (idLw-ok sp of og refl) }
+
+  rwDistIB-ok : ∀ {α β g} → O2OK Γ α → O2OK Γ β → O1OK Γ g →
+                x β ≡ x α → y β ≡ y α → s β ≡ t α → x g ≡ y α → BiOK (x α) (y g) (rwDistIB α β g)
+  rwDistIB-ok {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o1 _ _ _} oα oβ og refl refl refl refl = record
+    { fw = f
+    ; bw = rev-lc-ok GG.Qrv ((aQ ▹ gQ) ∙ (bQ ▹ gQ)) ((aQ ∙ bQ) ▹ gQ)
+        (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx oα))) (O2OK.dx oα) tt) (O2OK.dy oα) tt)
+          (O2OK.ds oα) tt) (O2OK.dt oα) tt) (O2OK.dα oα) tt) (O2OK.dt oβ) tt) (O2OK.dα oβ) tt) (O1OK.dy og) tt) (O1OK.df og) tt)
+        refl tt f }
+    where f = rwDistI-ok sp oα oβ og refl refl refl refl
+          aQ = o2 (w 4) (w 0) (w 1) (w 2) (w 3)
+          bQ = o2 (w 6) (w 0) (w 1) (w 3) (w 5)
+          gQ = o1 (w 8) (w 1) (w 7)
+
+  lwDistB-ok : ∀ {f α β} → O1OK Γ f → O2OK Γ α → O2OK Γ β → y f ≡ x α →
+               x β ≡ x α → y β ≡ y α → s β ≡ t α → BiOK (x f) (y α) (lwDistB f α β)
+  lwDistB-ok {o1 _ _ _} {o2 _ _ _ _ _} {o2 _ _ _ _ _} of oα oβ refl refl refl refl = record
+    { fw = c
+    ; bw = rev-lc-ok GG.Qlv (fQ ◃ (aQ ∙ bQ)) ((fQ ◃ aQ) ∙ (fQ ◃ bQ))
+        (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O1OK.dx of))) (O1OK.dx of) tt) (O1OK.dy of) tt)
+          (O1OK.df of) tt) (O2OK.dy oα) tt) (O2OK.ds oα) tt) (O2OK.dt oα) tt) (O2OK.dα oα) tt) (O2OK.dt oβ) tt) (O2OK.dα oβ) tt)
+        refl tt c }
+    where c = lwDist-ok sp of oα oβ refl refl refl refl
+          fQ = o1 (w 2) (w 0) (w 1)
+          aQ = o2 (w 6) (w 1) (w 3) (w 4) (w 5)
+          bQ = o2 (w 8) (w 1) (w 3) (w 5) (w 7)
+
+------------------------------------------------------------------------
+-- Φ's local coherences.
+
+open GG using (U2; rwAssocB; asRLB; idAsB; interB; idLαB; A8B; A9B; lrB; rwAssoc2B)
+
+module _ (sp : SidePure) {Γ : Ctx} where
+
+  private
+    w : Nat → Tm
+    w = var
+    f5 g5 : O1
+    f5 = o1 (w 2) (w 0) (w 1)
+    g5 = o1 (w 4) (w 1) (w 3)
+    -- the 1-cells of a 2-cell
+    s1′ : ∀ {α} → O2OK Γ α → O1OK Γ (o1 (s α) (x α) (y α))
+    s1′ oα = record { dx = O2OK.dx oα ; dy = O2OK.dy oα ; df = O2OK.ds oα }
+    t1′ : ∀ {α} → O2OK Γ α → O1OK Γ (o1 (t α) (x α) (y α))
+    t1′ oα = record { dx = O2OK.dx oα ; dy = O2OK.dy oα ; df = O2OK.dt oα }
+    τ5″ : ∀ {f g} → O1OK Γ f → O1OK Γ g → y f ≡ x g → Γ ⊢sub GG.σ5 f g ∶ GG.Q5
+    τ5″ {o1 _ _ _} {o1 _ _ _} of og refl =
+      ,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O1OK.dx of))) (O1OK.dx of) tt) (O1OK.dy of) tt) (O1OK.df of) tt)
+                 (O1OK.dy og) tt) (O1OK.df og) tt
+    τ2″ : ∀ {α} → O2OK Γ α → Γ ⊢sub GG.σ2 α ∶ GG.Q2c
+    τ2″ oα = ,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx oα))) (O2OK.dx oα) tt) (O2OK.dy oα) tt)
+                  (O2OK.ds oα) tt) (O2OK.dt oα) tt) (O2OK.dα oα) tt
+
+  -- U(f) : f ; id ⇒ id ; f.
+  U2-ok : ∀ {f} → O1OK Γ f → O2OK Γ (U2 f)
+  U2-ok {o1 _ _ _} of = record
+    { dx = O1OK.dx of ; dy = O1OK.dy of
+    ; ds = O1OK.df (⨾-ok sp of (idO-ok sp (O1OK.dy of)) refl)
+    ; dt = O1OK.df (⨾-ok sp (idO-ok sp (O1OK.dx of)) of refl)
+    ; dα = coh-auto sp _ _ tt (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O1OK.dx of))) (O1OK.dx of) tt) (O1OK.dy of) tt) (O1OK.df of) tt) }
+
+  rwAssocB-ok : ∀ {e f k} → O2OK Γ e → O1OK Γ f → O1OK Γ k → x f ≡ y e → x k ≡ y f → BiOK sp (x e) (y k) (rwAssocB e f k)
+  rwAssocB-ok {o2 _ _ _ _ _} {o1 _ _ _} {o1 _ _ _} oe of ok refl refl =
+    lcB-ok sp GG.Qe3 ((eQ ▹ fQ) ▹ kQ) ((asL iQ fQ kQ ∙ (eQ ▹ (fQ ⨾ kQ))) ∙ asR gQ fQ kQ) tt tt refl
+      (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx oe))) (O2OK.dx oe) tt) (O2OK.dy oe) tt)
+        (O2OK.ds oe) tt) (O2OK.dt oe) tt) (O2OK.dα oe) tt) (O1OK.dy of) tt) (O1OK.df of) tt) (O1OK.dy ok) tt) (O1OK.df ok) tt)
+      (▹-ok sp (▹-ok sp oe of refl) ok refl)
+      (O2OK.dα (∙-ok sp (∙-ok sp (asL-ok sp (s1′ oe) of ok refl refl) (▹-ok sp oe (⨾-ok sp of ok refl) refl) refl refl refl)
+                        (asR-ok sp (t1′ oe) of ok refl refl) refl refl refl))
+    where eQ = o2 (w 4) (w 0) (w 1) (w 2) (w 3)
+          iQ = o1 (w 2) (w 0) (w 1)
+          gQ = o1 (w 3) (w 0) (w 1)
+          fQ = o1 (w 6) (w 1) (w 5)
+          kQ = o1 (w 8) (w 5) (w 7)
+
+  rwAssoc2B-ok : ∀ {e f k} → O2OK Γ e → O1OK Γ f → O1OK Γ k → x f ≡ y e → x k ≡ y f → BiOK sp (x e) (y k) (rwAssoc2B e f k)
+  rwAssoc2B-ok {o2 _ _ _ _ _} {o1 _ _ _} {o1 _ _ _} oe of ok refl refl =
+    lcB-ok sp GG.Qe3 (eQ ▹ (fQ ⨾ kQ)) ((asR iQ fQ kQ ∙ ((eQ ▹ fQ) ▹ kQ)) ∙ asL gQ fQ kQ) tt tt refl
+      (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx oe))) (O2OK.dx oe) tt) (O2OK.dy oe) tt)
+        (O2OK.ds oe) tt) (O2OK.dt oe) tt) (O2OK.dα oe) tt) (O1OK.dy of) tt) (O1OK.df of) tt) (O1OK.dy ok) tt) (O1OK.df ok) tt)
+      (▹-ok sp oe (⨾-ok sp of ok refl) refl)
+      (O2OK.dα (∙-ok sp (∙-ok sp (asR-ok sp (s1′ oe) of ok refl refl) (▹-ok sp (▹-ok sp oe of refl) ok refl) refl refl refl)
+                        (asL-ok sp (t1′ oe) of ok refl refl) refl refl refl))
+    where eQ = o2 (w 4) (w 0) (w 1) (w 2) (w 3)
+          iQ = o1 (w 2) (w 0) (w 1)
+          gQ = o1 (w 3) (w 0) (w 1)
+          fQ = o1 (w 6) (w 1) (w 5)
+          kQ = o1 (w 8) (w 5) (w 7)
+
+  private
+    τch : ∀ {g f k} → O1OK Γ g → O1OK Γ f → O1OK Γ k → x f ≡ y g → x k ≡ y f → Γ ⊢sub GG.σch g f k ∶ GG.Qch
+    τch {o1 _ _ _} {o1 _ _ _} {o1 _ _ _} og of ok refl refl =
+      ,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O1OK.dx og))) (O1OK.dx og) tt) (O1OK.dy og) tt) (O1OK.df og) tt)
+        (O1OK.dy of) tt) (O1OK.df of) tt) (O1OK.dy ok) tt) (O1OK.df ok) tt
+
+  asRLB-ok : ∀ {g f k} → O1OK Γ g → O1OK Γ f → O1OK Γ k → x f ≡ y g → x k ≡ y f → BiOK sp (x g) (y k) (asRLB g f k)
+  asRLB-ok {o1 _ _ _} {o1 _ _ _} {o1 _ _ _} og of ok refl refl =
+    lcB-ok sp GG.Qch (asR GG.gC GG.fC GG.kC ∙ asL GG.gC GG.fC GG.kC) (id2 (GG.gC ⨾ (GG.fC ⨾ GG.kC))) tt tt refl (τch og of ok refl refl)
+      (∙-ok sp (asR-ok sp og of ok refl refl) (asL-ok sp og of ok refl refl) refl refl refl)
+      (O2OK.dα (id2-ok sp (⨾-ok sp og (⨾-ok sp of ok refl) refl)))
+
+  idAsB-ok : ∀ {g f k} → O1OK Γ g → O1OK Γ f → O1OK Γ k → x f ≡ y g → x k ≡ y f → BiOK sp (x g) (y k) (idAsB g f k)
+  idAsB-ok {o1 _ _ _} {o1 _ _ _} {o1 _ _ _} og of ok refl refl =
+    lcB-ok sp GG.Qch (id2 (GG.gC ⨾ (GG.fC ⨾ GG.kC))) ((asR GG.gC GG.fC GG.kC ∙ id2 ((GG.gC ⨾ GG.fC) ⨾ GG.kC)) ∙ asL GG.gC GG.fC GG.kC)
+      tt tt refl (τch og of ok refl refl)
+      (id2-ok sp (⨾-ok sp og (⨾-ok sp of ok refl) refl))
+      (O2OK.dα (∙-ok sp (∙-ok sp (asR-ok sp og of ok refl refl) (id2-ok sp (⨾-ok sp (⨾-ok sp og of refl) ok refl)) refl refl refl)
+                        (asL-ok sp og of ok refl refl) refl refl refl))
+
+  -- (e ▹ c) ∙ (g ◃ α) ⇛ (i ◃ α) ∙ (e ▹ d), for e : i ⇒ g, α : c ⇒ d.
+  interB-ok : ∀ {e α} → O2OK Γ e → O2OK Γ α → x α ≡ y e → BiOK sp (x e) (y α) (interB e α)
+  interB-ok {o2 _ _ _ _ _} {o2 _ _ _ _ _} oe oα refl =
+    lcB-ok sp GG.Qint ((eQ ▹ cQ) ∙ (gQ ◃ aQ)) ((iQ ◃ aQ) ∙ (eQ ▹ dQ)) tt tt refl
+      (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx oe))) (O2OK.dx oe) tt) (O2OK.dy oe) tt)
+        (O2OK.ds oe) tt) (O2OK.dt oe) tt) (O2OK.dα oe) tt) (O2OK.dy oα) tt) (O2OK.ds oα) tt) (O2OK.dt oα) tt) (O2OK.dα oα) tt)
+      (∙-ok sp (▹-ok sp oe (s1′ oα) refl) (◃-ok sp (t1′ oe) oα refl) refl refl refl)
+      (O2OK.dα (∙-ok sp (◃-ok sp (s1′ oe) oα refl) (▹-ok sp oe (t1′ oα) refl) refl refl refl))
+    where eQ = o2 (w 4) (w 0) (w 1) (w 2) (w 3)
+          iQ = o1 (w 2) (w 0) (w 1)
+          gQ = o1 (w 3) (w 0) (w 1)
+          cQ = o1 (w 6) (w 1) (w 5)
+          dQ = o1 (w 7) (w 1) (w 5)
+          aQ = o2 (w 8) (w 1) (w 5) (w 6) (w 7)
+
+  idLαB-ok : ∀ {α} → O2OK Γ α → BiOK sp (x α) (y α) (idLαB α)
+  idLαB-ok {o2 _ _ _ _ _} oα =
+    lcB-ok sp GG.Q2c (idO (w 0) ◃ GG.αQ2) ((ruO cQ ∙ GG.αQ2) ∙ luO dQ) tt tt refl (τ2″ oα)
+      (◃-ok sp (idO-ok sp (O2OK.dx oα)) oα refl)
+      (O2OK.dα (∙-ok sp (∙-ok sp (ruO-ok sp (s1′ oα)) oα refl refl refl) (luO-ok sp (t1′ oα)) refl refl refl))
+    where cQ = o1 (w 2) (w 0) (w 1)
+          dQ = o1 (w 3) (w 0) (w 1)
+
+  A8B-ok : ∀ {f k} → O1OK Γ f → O1OK Γ k → y f ≡ x k → BiOK sp (x f) (y k) (A8B f k)
+  A8B-ok {o1 _ _ _} {o1 _ _ _} of ok refl =
+    lcB-ok sp GG.Q5 ((((U2 f5) ▹ g5) ∙ asL (idO (w 0)) f5 g5) ∙ ruO (f5 ⨾ g5)) (asL f5 (idO (w 1)) g5 ∙ (f5 ◃ ruO g5))
+      tt tt refl (τ5″ of ok refl)
+      (∙-ok sp (∙-ok sp (▹-ok sp (U2-ok of) ok refl) (asL-ok sp (idO-ok sp (O1OK.dx of)) of ok refl refl) refl refl refl)
+               (ruO-ok sp (⨾-ok sp of ok refl)) refl refl refl)
+      (O2OK.dα (∙-ok sp (asL-ok sp of (idO-ok sp (O1OK.dy of)) ok refl refl) (◃-ok sp of (ruO-ok sp ok) refl) refl refl refl))
+
+  A9B-ok : ∀ {f k} → O1OK Γ f → O1OK Γ k → y f ≡ x k → BiOK sp (x f) (y k) (A9B f k)
+  A9B-ok {o1 _ _ _} {o1 _ _ _} of ok refl =
+    lcB-ok sp GG.Q5 ((luO (f5 ⨾ g5) ∙ asR (idO (w 0)) f5 g5) ∙ (ruO f5 ▹ g5)) (id2 (f5 ⨾ g5))
+      tt tt refl (τ5″ of ok refl)
+      (∙-ok sp (∙-ok sp (luO-ok sp (⨾-ok sp of ok refl)) (asR-ok sp (idO-ok sp (O1OK.dx of)) of ok refl refl) refl refl refl)
+               (▹-ok sp (ruO-ok sp of) ok refl) refl refl refl)
+      (O2OK.dα (id2-ok sp (⨾-ok sp of ok refl)))
+
+  -- (f ◃ e) ▹ k ⇛ asL(f,i,k) ∙ (f ◃ (e ▹ k)) ∙ asR(f,g,k), e : i ⇒ g.
+  lrB-ok : ∀ {f e k} → O1OK Γ f → O2OK Γ e → O1OK Γ k → x e ≡ y f → x k ≡ y e → BiOK sp (x f) (y k) (lrB f e k)
+  lrB-ok {o1 _ _ _} {o2 _ _ _ _ _} {o1 _ _ _} of oe ok refl refl =
+    lcB-ok sp GG.Qlr ((fQ ◃ eQ) ▹ kQ) ((asL fQ iQ kQ ∙ (fQ ◃ (eQ ▹ kQ))) ∙ asR fQ gQ kQ) tt tt refl
+      (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O1OK.dx of))) (O1OK.dx of) tt) (O1OK.dy of) tt)
+        (O1OK.df of) tt) (O2OK.dy oe) tt) (O2OK.ds oe) tt) (O2OK.dt oe) tt) (O2OK.dα oe) tt) (O1OK.dy ok) tt) (O1OK.df ok) tt)
+      (▹-ok sp (◃-ok sp of oe refl) ok refl)
+      (O2OK.dα (∙-ok sp (∙-ok sp (asL-ok sp of (s1′ oe) ok refl refl) (◃-ok sp of (▹-ok sp oe ok refl) refl) refl refl refl)
+                        (asR-ok sp of (t1′ oe) ok refl refl) refl refl refl))
+    where fQ = o1 (w 2) (w 0) (w 1)
+          iQ = o1 (w 4) (w 1) (w 3)
+          gQ = o1 (w 5) (w 1) (w 3)
+          eQ = o2 (w 6) (w 1) (w 3) (w 4) (w 5)
+          kQ = o1 (w 8) (w 3) (w 7)
+
+open GG using (idAs2B; LuAsB; natLuB; E5B; lr2B; asLRB; CB9; LuAs2B; lr3B; cohAB; cohBB; luruLB)
+
+module _ (sp : SidePure) {Γ : Ctx} where
+
+  private
+    w : Nat → Tm
+    w = var
+    f5 g5 : O1
+    f5 = o1 (w 2) (w 0) (w 1)
+    g5 = o1 (w 4) (w 1) (w 3)
+    s1′ : ∀ {α} → O2OK Γ α → O1OK Γ (o1 (s α) (x α) (y α))
+    s1′ oα = record { dx = O2OK.dx oα ; dy = O2OK.dy oα ; df = O2OK.ds oα }
+    t1′ : ∀ {α} → O2OK Γ α → O1OK Γ (o1 (t α) (x α) (y α))
+    t1′ oα = record { dx = O2OK.dx oα ; dy = O2OK.dy oα ; df = O2OK.dt oα }
+    τ5 : ∀ {f g} → O1OK Γ f → O1OK Γ g → y f ≡ x g → Γ ⊢sub GG.σ5 f g ∶ GG.Q5
+    τ5 {o1 _ _ _} {o1 _ _ _} of og refl =
+      ,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O1OK.dx of))) (O1OK.dx of) tt) (O1OK.dy of) tt) (O1OK.df of) tt)
+                 (O1OK.dy og) tt) (O1OK.df og) tt
+    τ2 : ∀ {α} → O2OK Γ α → Γ ⊢sub GG.σ2 α ∶ GG.Q2c
+    τ2 oα = ,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx oα))) (O2OK.dx oα) tt) (O2OK.dy oα) tt)
+                  (O2OK.ds oα) tt) (O2OK.dt oα) tt) (O2OK.dα oα) tt
+    τch : ∀ {g f k} → O1OK Γ g → O1OK Γ f → O1OK Γ k → x f ≡ y g → x k ≡ y f → Γ ⊢sub GG.σch g f k ∶ GG.Qch
+    τch {o1 _ _ _} {o1 _ _ _} {o1 _ _ _} og of ok refl refl =
+      ,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O1OK.dx og))) (O1OK.dx og) tt) (O1OK.dy og) tt) (O1OK.df og) tt)
+        (O1OK.dy of) tt) (O1OK.df of) tt) (O1OK.dy ok) tt) (O1OK.df ok) tt
+    τlr : ∀ {f e k} → O1OK Γ f → O2OK Γ e → O1OK Γ k → x e ≡ y f → x k ≡ y e →
+          Γ ⊢sub (⟨⟩ ,ₛ x f ,ₛ y f ,ₛ tm f ,ₛ y e ,ₛ s e ,ₛ t e ,ₛ tm e ,ₛ y k ,ₛ tm k) ∶ GG.Qlr
+    τlr {o1 _ _ _} {o2 _ _ _ _ _} {o1 _ _ _} of oe ok refl refl =
+      ,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O1OK.dx of))) (O1OK.dx of) tt) (O1OK.dy of) tt)
+        (O1OK.df of) tt) (O2OK.dy oe) tt) (O2OK.ds oe) tt) (O2OK.dt oe) tt) (O2OK.dα oe) tt) (O1OK.dy ok) tt) (O1OK.df ok) tt
+
+  idAs2B-ok : ∀ {g f k} → O1OK Γ g → O1OK Γ f → O1OK Γ k → x f ≡ y g → x k ≡ y f → BiOK sp (x g) (y k) (idAs2B g f k)
+  idAs2B-ok {o1 _ _ _} {o1 _ _ _} {o1 _ _ _} og of ok refl refl =
+    lcB-ok sp GG.Qch (id2 ((GG.gC ⨾ GG.fC) ⨾ GG.kC)) ((asL GG.gC GG.fC GG.kC ∙ id2 (GG.gC ⨾ (GG.fC ⨾ GG.kC))) ∙ asR GG.gC GG.fC GG.kC)
+      tt tt refl (τch og of ok refl refl)
+      (id2-ok sp (⨾-ok sp (⨾-ok sp og of refl) ok refl))
+      (O2OK.dα (∙-ok sp (∙-ok sp (asL-ok sp og of ok refl refl) (id2-ok sp (⨾-ok sp og (⨾-ok sp of ok refl) refl)) refl refl refl)
+                        (asR-ok sp og of ok refl refl) refl refl refl))
+
+  asLRB-ok : ∀ {g f k} → O1OK Γ g → O1OK Γ f → O1OK Γ k → x f ≡ y g → x k ≡ y f → BiOK sp (x g) (y k) (asLRB g f k)
+  asLRB-ok {o1 _ _ _} {o1 _ _ _} {o1 _ _ _} og of ok refl refl =
+    lcB-ok sp GG.Qch (asL GG.gC GG.fC GG.kC ∙ asR GG.gC GG.fC GG.kC) (id2 ((GG.gC ⨾ GG.fC) ⨾ GG.kC)) tt tt refl (τch og of ok refl refl)
+      (∙-ok sp (asL-ok sp og of ok refl refl) (asR-ok sp og of ok refl refl) refl refl refl)
+      (O2OK.dα (id2-ok sp (⨾-ok sp (⨾-ok sp og of refl) ok refl)))
+
+  LuAsB-ok : ∀ {f k} → O1OK Γ f → O1OK Γ k → y f ≡ x k → BiOK sp (x f) (y k) (LuAsB f k)
+  LuAsB-ok {o1 _ _ _} {o1 _ _ _} of ok refl =
+    lcB-ok sp GG.Q5 ((luO f5 ▹ g5) ∙ asL (idO (w 0)) f5 g5) (luO (f5 ⨾ g5)) tt tt refl (τ5 of ok refl)
+      (∙-ok sp (▹-ok sp (luO-ok sp of) ok refl) (asL-ok sp (idO-ok sp (O1OK.dx of)) of ok refl refl) refl refl refl)
+      (O2OK.dα (luO-ok sp (⨾-ok sp of ok refl)))
+
+  LuAs2B-ok : ∀ {f k} → O1OK Γ f → O1OK Γ k → y f ≡ x k → BiOK sp (x f) (y k) (LuAs2B f k)
+  LuAs2B-ok {o1 _ _ _} {o1 _ _ _} of ok refl =
+    lcB-ok sp GG.Q5 (luO (f5 ⨾ g5) ∙ asR (idO (w 0)) f5 g5) (luO f5 ▹ g5) tt tt refl (τ5 of ok refl)
+      (∙-ok sp (luO-ok sp (⨾-ok sp of ok refl)) (asR-ok sp (idO-ok sp (O1OK.dx of)) of ok refl refl) refl refl refl)
+      (O2OK.dα (▹-ok sp (luO-ok sp of) ok refl))
+
+  natLuB-ok : ∀ {α} → O2OK Γ α → BiOK sp (x α) (y α) (natLuB α)
+  natLuB-ok {o2 _ _ _ _ _} oα =
+    lcB-ok sp GG.Q2c (GG.αQ2 ∙ luO dQ) (luO cQ ∙ (idO (w 0) ◃ GG.αQ2)) tt tt refl (τ2 oα)
+      (∙-ok sp oα (luO-ok sp (t1′ oα)) refl refl refl)
+      (O2OK.dα (∙-ok sp (luO-ok sp (s1′ oα)) (◃-ok sp (idO-ok sp (O2OK.dx oα)) oα refl) refl refl refl))
+    where cQ = o1 (w 2) (w 0) (w 1)
+          dQ = o1 (w 3) (w 0) (w 1)
+
+  E5B-ok : ∀ {f k} → O1OK Γ f → O1OK Γ k → y f ≡ x k → BiOK sp (x f) (y k) (E5B f k)
+  E5B-ok {o1 _ _ _} {o1 _ _ _} of ok refl =
+    lcB-ok sp GG.Q5 (((f5 ◃ ruO g5) ∙ luO (f5 ⨾ g5)) ∙ asR (idO (w 0)) f5 g5) (asR f5 (idO (w 1)) g5 ∙ (U2 f5 ▹ g5))
+      tt tt refl (τ5 of ok refl)
+      (∙-ok sp (∙-ok sp (◃-ok sp of (ruO-ok sp ok) refl) (luO-ok sp (⨾-ok sp of ok refl)) refl refl refl)
+               (asR-ok sp (idO-ok sp (O1OK.dx of)) of ok refl refl) refl refl refl)
+      (O2OK.dα (∙-ok sp (asR-ok sp of (idO-ok sp (O1OK.dy of)) ok refl refl) (▹-ok sp (U2-ok sp of) ok refl) refl refl refl))
+
+  CB9-ok : ∀ {f k} → O1OK Γ f → O1OK Γ k → y f ≡ x k → BiOK sp (x f) (y k) (CB9 f k)
+  CB9-ok {o1 _ _ _} {o1 _ _ _} of ok refl =
+    lcB-ok sp GG.Q5 (((((f5 ◃ luO g5) ∙ asR f5 (idO (w 1)) g5) ∙ (U2 f5 ▹ g5)) ∙ asL (idO (w 0)) f5 g5) ∙ ruO (f5 ⨾ g5))
+      (id2 (f5 ⨾ g5)) tt tt refl (τ5 of ok refl)
+      (∙-ok sp (∙-ok sp (∙-ok sp (∙-ok sp (◃-ok sp of (luO-ok sp ok) refl) (asR-ok sp of (idO-ok sp (O1OK.dy of)) ok refl refl) refl refl refl)
+                                 (▹-ok sp (U2-ok sp of) ok refl) refl refl refl)
+                        (asL-ok sp (idO-ok sp (O1OK.dx of)) of ok refl refl) refl refl refl)
+               (ruO-ok sp (⨾-ok sp of ok refl)) refl refl refl)
+      (O2OK.dα (id2-ok sp (⨾-ok sp of ok refl)))
+
+  cohAB-ok : ∀ {f k} → O1OK Γ f → O1OK Γ k → y f ≡ x k → BiOK sp (x f) (y k) (cohAB f k)
+  cohAB-ok {o1 _ _ _} {o1 _ _ _} of ok refl =
+    lcB-ok sp GG.Q5 ((U2 f5 ▹ g5) ∙ (ruO f5 ▹ g5)) (asL f5 (idO (w 1)) g5 ∙ (f5 ◃ ruO g5)) tt tt refl (τ5 of ok refl)
+      (∙-ok sp (▹-ok sp (U2-ok sp of) ok refl) (▹-ok sp (ruO-ok sp of) ok refl) refl refl refl)
+      (O2OK.dα (∙-ok sp (asL-ok sp of (idO-ok sp (O1OK.dy of)) ok refl refl) (◃-ok sp of (ruO-ok sp ok) refl) refl refl refl))
+
+  cohBB-ok : ∀ {f k} → O1OK Γ f → O1OK Γ k → y f ≡ x k → BiOK sp (x f) (y k) (cohBB f k)
+  cohBB-ok {o1 _ _ _} {o1 _ _ _} of ok refl =
+    lcB-ok sp GG.Q5 ((asR f5 (idO (w 1)) g5 ∙ (U2 f5 ▹ g5)) ∙ (ruO f5 ▹ g5)) (f5 ◃ ruO g5) tt tt refl (τ5 of ok refl)
+      (∙-ok sp (∙-ok sp (asR-ok sp of (idO-ok sp (O1OK.dy of)) ok refl refl) (▹-ok sp (U2-ok sp of) ok refl) refl refl refl)
+               (▹-ok sp (ruO-ok sp of) ok refl) refl refl refl)
+      (O2OK.dα (◃-ok sp of (ruO-ok sp ok) refl))
+
+  luruLB-ok : ∀ {f g} → O1OK Γ f → O1OK Γ g → y f ≡ x g → BiOK sp (x f) (y g) (luruLB f g)
+  luruLB-ok {o1 _ _ _} {o1 _ _ _} of og refl =
+    lcB-ok sp GG.Q5 (id2 (f5 ⨾ g5)) ((f5 ◃ luO g5) ∙ (f5 ◃ ruO g5)) tt tt refl (τ5 of og refl)
+      (id2-ok sp (⨾-ok sp of og refl))
+      (O2OK.dα (∙-ok sp (◃-ok sp of (luO-ok sp og) refl) (◃-ok sp of (ruO-ok sp og) refl) refl refl refl))
+
+  lr2B-ok : ∀ {f e k} → O1OK Γ f → O2OK Γ e → O1OK Γ k → x e ≡ y f → x k ≡ y e → BiOK sp (x f) (y k) (lr2B f e k)
+  lr2B-ok {o1 _ _ _} {o2 _ _ _ _ _} {o1 _ _ _} of oe ok refl refl =
+    lcB-ok sp GG.Qlr (asR fQ iQ kQ ∙ ((fQ ◃ eQ) ▹ kQ)) ((fQ ◃ (eQ ▹ kQ)) ∙ asR fQ gQ kQ) tt tt refl (τlr of oe ok refl refl)
+      (∙-ok sp (asR-ok sp of (s1′ oe) ok refl refl) (▹-ok sp (◃-ok sp of oe refl) ok refl) refl refl refl)
+      (O2OK.dα (∙-ok sp (◃-ok sp of (▹-ok sp oe ok refl) refl) (asR-ok sp of (t1′ oe) ok refl refl) refl refl refl))
+    where fQ = o1 (w 2) (w 0) (w 1)
+          iQ = o1 (w 4) (w 1) (w 3)
+          gQ = o1 (w 5) (w 1) (w 3)
+          eQ = o2 (w 6) (w 1) (w 3) (w 4) (w 5)
+          kQ = o1 (w 8) (w 3) (w 7)
+
+  lr3B-ok : ∀ {f e k} → O1OK Γ f → O2OK Γ e → O1OK Γ k → x e ≡ y f → x k ≡ y e → BiOK sp (x f) (y k) (lr3B f e k)
+  lr3B-ok {o1 _ _ _} {o2 _ _ _ _ _} {o1 _ _ _} of oe ok refl refl =
+    lcB-ok sp GG.Qlr ((asR fQ iQ kQ ∙ ((fQ ◃ eQ) ▹ kQ)) ∙ asL fQ gQ kQ) (fQ ◃ (eQ ▹ kQ)) tt tt refl (τlr of oe ok refl refl)
+      (∙-ok sp (∙-ok sp (asR-ok sp of (s1′ oe) ok refl refl) (▹-ok sp (◃-ok sp of oe refl) ok refl) refl refl refl)
+               (asL-ok sp of (t1′ oe) ok refl refl) refl refl refl)
+      (O2OK.dα (◃-ok sp of (▹-ok sp oe ok refl) refl))
+    where fQ = o1 (w 2) (w 0) (w 1)
+          iQ = o1 (w 4) (w 1) (w 3)
+          gQ = o1 (w 5) (w 1) (w 3)
+          eQ = o2 (w 6) (w 1) (w 3) (w 4) (w 5)
+          kQ = o1 (w 8) (w 3) (w 7)
+
+------------------------------------------------------------------------
+-- The n-ary distributivity cell (lnest of n 2-cells) ▹ k ⇛ lnest of
+-- the whiskered 2-cells, at the lengths BrepUniYGenG uses (2, 3, 4, 6).
+
+open GG using (rwDistN; rwDistNB; lnO; varO; mapL; upToL)
+
+module _ (sp : SidePure) {Γ : Ctx} where
+
+  private
+    w : Nat → Tm
+    w = var
+    kQn : Nat → O1
+    kQn n = o1 (w (suc (suc (suc (P3.gIx n))))) (w 1) (w (suc (suc (P3.gIx n))))
+    lN rN : Nat → O2
+    lN n = lnO (mapL varO (upToL n)) ▹ kQn n
+    rN n = lnO (mapL (λ a → a ▹ kQn n) (mapL varO (upToL n)))
+    Qd : Nat → Ctx
+    Qd n = P3.Qn n ▸ ⋆ ▸ arr ⋆ (w 1) (w (suc (suc (P3.gIx n))))
+
+  rwDistN2-ok : ∀ {a b k} → O2OK Γ a → O2OK Γ b → O1OK Γ k →
+                x b ≡ x a → y b ≡ y a → s b ≡ t a → x k ≡ y a → BiOK sp (x a) (y k) (rwDistNB (a ∷ b ∷ []) k)
+  rwDistN2-ok {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o1 _ _ _} oa ob ok refl refl refl refl =
+    lcB-ok sp (Qd 2) (lN 2) (rN 2) tt tt refl
+      (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx oa))) (O2OK.dx oa) tt) (O2OK.dy oa) tt)
+        (O2OK.ds oa) tt) (O2OK.dt oa) tt) (O2OK.dα oa) tt) (O2OK.dt ob) tt) (O2OK.dα ob) tt) (O1OK.dy ok) tt) (O1OK.df ok) tt)
+      (▹-ok sp (∙-ok sp oa ob refl refl refl) ok refl)
+      (O2OK.dα (∙-ok sp (▹-ok sp oa ok refl) (▹-ok sp ob ok refl) refl refl refl))
+
+  rwDistN3-ok : ∀ {a1} {a2} {a3} {k} → O2OK Γ a1 → O2OK Γ a2 → O2OK Γ a3 → O1OK Γ k →
+                x a2 ≡ x a1 → y a2 ≡ y a1 → s a2 ≡ t a1 → x a3 ≡ x a1 → y a3 ≡ y a1 → s a3 ≡ t a2 → x k ≡ y a1 →
+                BiOK sp (x a1) (y k) (rwDistNB (a1 ∷ a2 ∷ a3 ∷ []) k)
+  rwDistN3-ok {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o1 _ _ _} q1 q2 q3 ok refl refl refl refl refl refl refl =
+    lcB-ok sp (Qd 3) (lN 3) (rN 3) tt tt refl
+      (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx q1))) (O2OK.dx q1) tt) (O2OK.dy q1) tt) (O2OK.ds q1) tt) (O2OK.dt q1) tt) (O2OK.dα q1) tt) (O2OK.dt q2) tt) (O2OK.dα q2) tt) (O2OK.dt q3) tt) (O2OK.dα q3) tt) (O1OK.dy ok) tt) (O1OK.df ok) tt)
+      (▹-ok sp (∙-ok sp (∙-ok sp q1 q2 refl refl refl) q3 refl refl refl) ok refl)
+      (O2OK.dα (∙-ok sp (∙-ok sp (▹-ok sp q1 ok refl) (▹-ok sp q2 ok refl) refl refl refl) (▹-ok sp q3 ok refl) refl refl refl))
+
+  rwDistN4-ok : ∀ {a1} {a2} {a3} {a4} {k} → O2OK Γ a1 → O2OK Γ a2 → O2OK Γ a3 → O2OK Γ a4 → O1OK Γ k →
+                x a2 ≡ x a1 → y a2 ≡ y a1 → s a2 ≡ t a1 → x a3 ≡ x a1 → y a3 ≡ y a1 → s a3 ≡ t a2 → x a4 ≡ x a1 → y a4 ≡ y a1 → s a4 ≡ t a3 → x k ≡ y a1 →
+                BiOK sp (x a1) (y k) (rwDistNB (a1 ∷ a2 ∷ a3 ∷ a4 ∷ []) k)
+  rwDistN4-ok {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o1 _ _ _} q1 q2 q3 q4 ok refl refl refl refl refl refl refl refl refl refl =
+    lcB-ok sp (Qd 4) (lN 4) (rN 4) tt tt refl
+      (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx q1))) (O2OK.dx q1) tt) (O2OK.dy q1) tt) (O2OK.ds q1) tt) (O2OK.dt q1) tt) (O2OK.dα q1) tt) (O2OK.dt q2) tt) (O2OK.dα q2) tt) (O2OK.dt q3) tt) (O2OK.dα q3) tt) (O2OK.dt q4) tt) (O2OK.dα q4) tt) (O1OK.dy ok) tt) (O1OK.df ok) tt)
+      (▹-ok sp (∙-ok sp (∙-ok sp (∙-ok sp q1 q2 refl refl refl) q3 refl refl refl) q4 refl refl refl) ok refl)
+      (O2OK.dα (∙-ok sp (∙-ok sp (∙-ok sp (▹-ok sp q1 ok refl) (▹-ok sp q2 ok refl) refl refl refl) (▹-ok sp q3 ok refl) refl refl refl) (▹-ok sp q4 ok refl) refl refl refl))
+
+  rwDistN6-ok : ∀ {a1} {a2} {a3} {a4} {a5} {a6} {k} → O2OK Γ a1 → O2OK Γ a2 → O2OK Γ a3 → O2OK Γ a4 → O2OK Γ a5 → O2OK Γ a6 → O1OK Γ k →
+                x a2 ≡ x a1 → y a2 ≡ y a1 → s a2 ≡ t a1 → x a3 ≡ x a1 → y a3 ≡ y a1 → s a3 ≡ t a2 → x a4 ≡ x a1 → y a4 ≡ y a1 → s a4 ≡ t a3 → x a5 ≡ x a1 → y a5 ≡ y a1 → s a5 ≡ t a4 → x a6 ≡ x a1 → y a6 ≡ y a1 → s a6 ≡ t a5 → x k ≡ y a1 →
+                BiOK sp (x a1) (y k) (rwDistNB (a1 ∷ a2 ∷ a3 ∷ a4 ∷ a5 ∷ a6 ∷ []) k)
+  rwDistN6-ok {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o2 _ _ _ _ _} {o1 _ _ _} q1 q2 q3 q4 q5 q6 ok refl refl refl refl refl refl refl refl refl refl refl refl refl refl refl refl =
+    lcB-ok sp (Qd 6) (lN 6) (rN 6) tt tt refl
+      (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (,-wf (⟨⟩-wf (tm-ctx (O2OK.dx q1))) (O2OK.dx q1) tt) (O2OK.dy q1) tt) (O2OK.ds q1) tt) (O2OK.dt q1) tt) (O2OK.dα q1) tt) (O2OK.dt q2) tt) (O2OK.dα q2) tt) (O2OK.dt q3) tt) (O2OK.dα q3) tt) (O2OK.dt q4) tt) (O2OK.dα q4) tt) (O2OK.dt q5) tt) (O2OK.dα q5) tt) (O2OK.dt q6) tt) (O2OK.dα q6) tt) (O1OK.dy ok) tt) (O1OK.df ok) tt)
+      (▹-ok sp (∙-ok sp (∙-ok sp (∙-ok sp (∙-ok sp (∙-ok sp q1 q2 refl refl refl) q3 refl refl refl) q4 refl refl refl) q5 refl refl refl) q6 refl refl refl) ok refl)
+      (O2OK.dα (∙-ok sp (∙-ok sp (∙-ok sp (∙-ok sp (∙-ok sp (▹-ok sp q1 ok refl) (▹-ok sp q2 ok refl) refl refl refl) (▹-ok sp q3 ok refl) refl refl refl) (▹-ok sp q4 ok refl) refl refl refl) (▹-ok sp q5 ok refl) refl refl refl) (▹-ok sp q6 ok refl) refl refl refl))

@@ -294,7 +294,7 @@ The repository has this argument for chapter 8 alone (Theorem S40(a)′ part 3).
 ## 17. Theorem K: hypotheses, revised (replaces §11)
 
 1. Theorem R (§14, §18, §20, §21): sketch, checked twice; presentations by Reedy induction over the cube category (§21 item 3). This includes BREP-β over L, also at Φ = X.
-2. DESC: transfer to the coinductive theory, and a marked B17 (§16).
+2. DESC: marked B17 exists (B17-m, closed); transfer to the coinductive theory sketched (§22), relative to Lemmas Q0 (citation to confirm) and Q1.
 3. INIT's derived lax clause: the side condition (PW), now stated (§19).
 4. Rows 5 (S78), 14, 15, 20 (S40), 22 and gap marks, \ᵐ ("Get the groupoid core by comprehension"), and 16 (S76).
 5. Rows 17–19 and 21 (this thread; sources exist).
@@ -398,3 +398,26 @@ The second reading passes §§2, 3 and 6 of the first review (Lemma P included) 
 5. **Lemma P without (PW).** Lemma P holds for the full source grammar without (PW). In Lemma P the span only *indexes* a diagram, whereas (PW)'s failure needs a directed interval in a Gray slot. So the two do not conflict.
 
 **Status of Theorem R:** sketch, checked twice. **BREP-β over L: argument level (sketch)**, given the presentations of item 3. Row 8 moves from open to sketch.
+
+## 22. DESC: marked B17 and the coinductive transfer (2026-12-22)
+
+### 22.1 Marked B17 already exists
+
+The review asked for a marked version of B17 (§16). It already exists: **B17-m, closed 2026-12-14** (`limits-free-soundness.md` §10.8, application checked by a non-author in §12.1). Under coherent marking, the generators over a marked k-generator are the atoms e ⊗ τ_k. Inverting them is the localization Dⁿ ⊗ (Dᵏ → ℰᵏ), by the verified criterion (`conjectures/answered/lax-functor-invertibility-2026-12-14.md`). So the marked stage is the pullback with ⟦ℰᵏ, H⟧ʳ. Desc^μ's `inv` marks are exactly marked diagram generators of this kind: transversal cells over positive-dimensional variables, and comparisons over marked arrows. So §8 (i) holds with B17-m in place of B17. **Closed** (with the review's precision that the pullback is an inverse limit over CF-hom's tower).
+
+### 22.2 Transfer from the inductive to the coinductive theory [argument, sketch]
+
+Write C for Loubaton's (inductive, univalent) (∞,ω)-categories, where the verified DESC sources live, and D ⊂ C for the coinductively complete ones, with reflection Q : C → D (`reviews/kernel-soundness-2026-12-22.md` §5; Cores and localizations of (∞,∞)-categories, arXiv:2603.11005, Cor. 5.31: D is the localization of C at the ∞-surjective maps). Theorem K lives in D, and colim in D is Q(colim in C).
+
+**Lemma Q0 (completion preserves finite products).** The ∞-surjective maps are stable under products with an object, and they are the maps Q inverts. So Q(A × B) ≃ QA × QB. *[cited: arXiv:2603.11005, to confirm the product statement there; otherwise it follows from stability of ∞-surjections under base change, which is their characterisation as a right class]*
+
+**Lemma Q1 (complete fibres over a complete base).** Let p : E → S be a GH cocartesian fibration with S and every fibre complete. Then E is complete.
+*Sketch.* By coinduction on homs. Hom_E(e, e′) fibres over Hom_S(pe, pe′), and its fibre over f is Hom_{E_{pe′}}(f_!e, e′) (CF-hom). It is complete, since fibres are complete and homs of complete objects are complete. The base Hom_S is complete. Cocartesian fibrations of homs are again of this shape one level down, so the coinductive hypothesis applies. An ∞-category is complete iff it is (∞,0)-complete on objects and all its homs are complete, which closes the coinduction. The object level holds because an equivalence in E maps to one in S, and it is then a cocartesian lift of an equivalence followed by an equivalence in a complete fibre. **[sketch]**
+
+**DESC₀ in D.** Fibrations in D over S are fibrations in C over S with complete fibres (Lemma Q1). They are classified by functors S → Cat_D, and Cat_D is complete, because its homs Fun(A, B) with B complete are complete. Since Cat_D is complete, Fun(S, Cat_D) ≃ Fun(QS, Cat_D). So, with S = colim_C γ:
+  Fib_D(colim_D γ) = Fib_D(Q colim_C γ) ≃ Fun(colim_C γ, Cat_D) ≃ Desc^μ_C(γ; complete fibres),
+which is the partially lax limit of the Fib_D(γ(x)). The last step is the oriented straightening of the verified sources (GH Def. 3.3.6, Thms 1.8.1–1.8.2, Cor. 1.8.4; round 2 Q3). The same chain at level k gives DESC_{k+1} at cocartesian θ.
+**DESC-univ in D.** Base change along a cocartesian fibration p : E → S commutes with Q. A completion map S′ → QS′ pulls back to E ×_S S′ → E ×_S QS′, and this is again a completion map, because Q preserves products (Q0) and cocartesian fibrations are exponentiable (GH Col Thm 4.7.3). Locally, p is a "twisted product" over each cell of S, and at the level of homs the statement reduces to Q0, by induction on homs. Then universality in C (Loubaton Thm 3.2.3.15, Cor. 3.2.3.16) transfers.
+**DESC-tr and groupoid bases.** If Y is a groupoid and E → Y has complete fibres, E is complete by Lemma Q1. So the statement restricts from C to D verbatim.
+
+**Status of row 12:** argument level (sketch), relative to the verified sources and to Q0 and Q1. Owned here. Q0's citation is to confirm.

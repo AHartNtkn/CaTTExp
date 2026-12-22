@@ -45,3 +45,7 @@ In particular even the diagonal $T\to T\times_Y T$ is already an equivalence whe
 The calculation of the source of $c_X$ in §6 of the absorption note works at every cut. The argument that $1_T$ passes at cut $d$ works given the earlier lifting rules. The inverse of $H_X$ above uses a constructor on a **single arrow** with two given endpoints. The higher constructor instead asks for an entire $d$-boundary. I do not get the higher comparisons or a general term for the high cores by that argument.
 
 The accompanying Python script checks independent grade changes, path discrepancies in one-object groupoids and variance in finite monoids. The results are 2,304 grade cases, 5,832 pairs of end-path choices including 5,184 needing correction, and 8,771 instances of the two dual factorisation tests. These are finite checks of auxiliary calculations. The universal arguments are by hand.
+
+## 4. Connection with the new source-variable argument
+
+*A finite use of the source-variable result* gives an alternative reduction by retracting (4) from one comparison of outgoing commas. In the stronger setting of *The source variable by fibrewise localisation*, §§1 and 3, that comparison holds. This settles all four rows **under those additional hypotheses**. The note specifies the two inputs used and the difference between the two sets of assumptions.

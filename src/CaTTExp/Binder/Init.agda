@@ -77,6 +77,8 @@ open import CaTTExp.Prelude
 import CaTTExp.Binder.Syntax as Syntax
 open import CaTTExp.Binder.Signature
 open import CaTTExp.Naturality.DimOne using (K₁)
+import CaTTExp.Derived as Dv
+import CaTTExp.Pure as P
 
 module CaTTExp.Binder.Init where
 
@@ -280,15 +282,26 @@ module ConstructionT (K B : Set) (inj : Former → B) (top? : K → Bool) (topB?
   --     X_k is then a sort over the base B_k;
   --   * in the body, an X-free target must be ⊤, unless the entry is
   --     the companion cell of an operation (below);
-  --   * an operation a : S → X_k into a based sort must be a map (not a
-  --     cell), followed by its companion c : a ; p_k ⇒ s marked inv,
+  --   * an operation a : S → X_k into a based sort, if a map, must be
+  --     followed by its companion c : a ; p_k ⇒ s marked inv,
   --     where s : S → B_k is a term (not a new variable: a definition,
   --     so that a is a map S → s*X_k into a pullback of X_k).
   --
   -- The companion's source is recognised as the binary composite of
   -- a and p_k (a coherence over PC2 with arguments S, X_k, a, B_k, p_k);
-  -- that its types fit is the telescope's typing premise. Cells of
-  -- dimension ≥ 2 into a based sort are not accepted yet (ledger S26c).
+  -- that its types fit is the telescope's typing premise.
+  --
+  -- Cells into a based sort (spec §9.3, "a cell operation into X_i
+  -- carries a companion one level up"; ledger S26c): an n-cell r into
+  -- X_k (n ≥ 2, its underlying arrow S → X_k) must be followed by its
+  -- companion, an (n+1)-cell c : (r ▹ p_k) ⇒ t marked inv, with t a
+  -- term: the cell over B_k that r's boundary already has. r ▹ p_k is
+  -- the right whisker of CaTTExp.Derived (coh (BK 0 (n−1)) (wK 0 (n−1))
+  -- with arguments sphere of r, r, B_k, p_k), recognised by its pasting
+  -- context and type, with X_k read as the sphere's first target. For
+  -- n = 1 the whisker is the composite above, so this is the map case
+  -- one level up. The companion's dimension must be one more than r's;
+  -- that the whisker's arguments are r's sphere is the typing premise.
 
   baseOf : Maybe Ty → Maybe (Tm × Tm)
   baseOf nothing  = nothing
@@ -324,10 +337,53 @@ module ConstructionT (K B : Set) (inj : Former → B) (top? : K → Bool) (topB?
   cmpTm (coh Γ A τ) = if isPC2 Γ ∧ isCmpTy A then cmpSub τ else nothing
   cmpTm _           = nothing
 
-  -- A companion cell (a ; p) ⇒ s between maps: (k, a, p).
+  -- The second entry of a substitution (the first target of a
+  -- sphere), as a bound variable of the telescope.
+  sndBv : Sub → Maybe Nat
+  sndBv (⟨⟩ ,ₛ _ ,ₛ x)       = bv0? x
+  sndBv ((τ ,ₛ a ,ₛ b) ,ₛ _) = sndBv (τ ,ₛ a ,ₛ b)
+  sndBv _                    = nothing
+
+  -- The arguments X_k, r, p of a right whisker r ▹ p (sphere, r, B, p).
+  whSub : Sub → Maybe (Nat × Nat × Nat)
+  whSub (τ ,ₛ r ,ₛ _ ,ₛ q) = tri (sndBv τ) (bv0? r) (bv0? q)
+  whSub _                  = nothing
+
+  -- Binder syntax equal to a pure term: no constants, binders, bound
+  -- variables or marks.
+  mutual
+    eqPTy : Ty → P.Ty → Bool
+    eqPTy ⋆           P.⋆             = true
+    eqPTy (arr A t u) (P.arr B t′ u′) = eqPTy A B ∧ (eqPTm t t′ ∧ eqPTm u u′)
+    eqPTy _           _               = false
+
+    eqPTm : Tm → P.Tm → Bool
+    eqPTm (var i)     (P.var j)     = i ==ℕ j
+    eqPTm (coh Γ A τ) (P.coh Θ B ρ) = eqPCtx Γ Θ ∧ (eqPTy A B ∧ eqPSub τ ρ)
+    eqPTm _           _             = false
+
+    eqPCtx : Ctx → P.Ctx → Bool
+    eqPCtx ε              P.ε         = true
+    eqPCtx (Γ ▸[ [] ] A)  (Θ P.▸ B)   = eqPCtx Γ Θ ∧ eqPTy A B
+    eqPCtx _              _           = false
+
+    eqPSub : Sub → P.Sub → Bool
+    eqPSub ⟨⟩       P.⟨⟩       = true
+    eqPSub (τ ,ₛ t) (ρ P.,ₛ u) = eqPSub τ ρ ∧ eqPTm t u
+    eqPSub _        _          = false
+
+  -- The right whisker of an (m+1)-cell by a map.
+  whTm : Nat → Tm → Maybe (Nat × Nat × Nat)
+  whTm m (coh Γ A τ) =
+    if eqPCtx Γ (Dv.BK 0 m) ∧ eqPTy A (Dv.wK 0 m) then whSub τ else nothing
+  whTm m _           = nothing
+
+  -- A companion cell (a ; p) ⇒ s between maps, or (r ▹ p) ⇒ t over an
+  -- n-cell r, n ≥ 2: (k, a or r, p).
   cmpShape : Ty → Maybe (Nat × Nat × Nat)
-  cmpShape (arr (arr ⋆ _ _) u _) = cmpTm u
-  cmpShape _                     = nothing
+  cmpShape (arr (arr ⋆ _ _) u _)           = cmpTm u
+  cmpShape (arr (arr (arr A a b) _ _) u _) = whTm (dim (arr A a b)) u
+  cmpShape _                               = nothing
 
   -- Per-entry data, as functions of the index.
   mapMT : ∀ {X : Set} → (Ty → X) → X → Maybe Ty → X
@@ -387,7 +443,7 @@ module ConstructionT (K B : Set) (inj : Former → B) (top? : K → Bool) (topB?
   okBased : Info → Nat → Nat → Nat → Maybe Nat → Bool
   okBased I j k h nothing  = true
   okBased I j k h (just p) =
-    (Info.dm I j ==ℕ 1) ∧ cmpIs (Info.cm I (suc j)) k j p ∧ Info.iv I (suc j)
+    ((0 <ℕ Info.dm I j) ∧ (Info.dm I (suc j) ==ℕ suc (Info.dm I j))) ∧ cmpIs (Info.cm I (suc j)) k j p ∧ Info.iv I (suc j)
 
   okComp : Info → Nat → Nat → Nat → Maybe (Nat × Nat × Nat) → Bool
   okComp I n h j nothing              = false

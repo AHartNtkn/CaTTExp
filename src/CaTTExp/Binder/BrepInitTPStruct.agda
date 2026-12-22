@@ -222,7 +222,7 @@ module _ (I₁ : BC.Info) (I₂ : IC.Info)
 
   okBased-ext : ∀ j k h mp → BC.okBased I₁ j k h mp ≡ IC.okBased I₂ j k h mp
   okBased-ext j k h nothing  = refl
-  okBased-ext j k h (just p) rewrite dm≡ j | cm≡ (suc j) | iv≡ (suc j) with IC.Info.cm I₂ (suc j)
+  okBased-ext j k h (just p) rewrite dm≡ j | dm≡ (suc j) | cm≡ (suc j) | iv≡ (suc j) with IC.Info.cm I₂ (suc j)
   ... | nothing = refl
   ... | just _  = refl
 

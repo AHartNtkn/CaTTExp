@@ -96,4 +96,4 @@ So a statement of the theorem should say: *w and w′ are words that are well ty
 |---|---|
 | Remove Q1 from the r2 prompt, add the theorem to its §2 with the wording of §6, and release Q2 and Q3 | "Settle what the surface may identify" (S65) |
 | Mark `raw-inner-interchange-gray.md` §0 and §4 as checked twice | same thread |
-| Agda: the new equation and the equations of D̃^G at their raw types | same thread (already owned) |
+| Agda: the missing equation | done, `CaTTExp.Surface.IdWhiskerDist` (PR 1233) |

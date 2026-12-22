@@ -1,6 +1,6 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import TypingWith CheckWith Weakening Subst GraySupport GrayMarks GrayMarksSubst
-  Kernel.Rules Kernel.Marks Kernel.Typing Kernel.Substitution.
+From CaTTExp Require Import TypingWith CheckWith Weakening Subst GraySupport GrayMarks GrayMarksSubst DerivedWithBase
+  Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution.
 Import ListNotations.
 
 (* Opaque definitions (spec 1.6). An application shows its arity, type and marks,
@@ -9,7 +9,7 @@ Import ListNotations.
 Section Definitions.
 Context (sig : Signature).
 Local Notation K := (constants sig).
-Context (base : K -> Data K -> option (rule K)).
+Context (base : formers K).
 
 Record definition := {
   def_arity : Ctx K;
@@ -27,8 +27,10 @@ Definition def_rule (d : definition) : rule K :=
 Definition rule_with (defs : definitions) k ix : option (rule K) :=
   match defs k with
   | Some d => match ix with d_nil => Some (def_rule d) | _ => None end
-  | None => base k ix
+  | None => rule_of base k ix
   end.
+Definition with_definitions (defs : definitions) : formers K :=
+  {| rule_of := rule_with defs; hook := hook base |}.
 
 Section Unfold.
 Context (defs : definitions).
@@ -83,30 +85,57 @@ Definition unfold_rule (r : rule K) : rule K :=
   {| parameters := parameters r; premises := map unfold_premise (premises r);
      arity := unfold_ctx (arity r); arity_marks := arity_marks r; result := unfold_ty (result r);
      declared := declared r; is_lift := is_lift r; shape := shape r |}.
+
+Lemma unfold_id_sub n : unfold_sub (id_sub_n K n) = id_sub_n K n.
+Proof. induction n as [|n IH]; [reflexivity|]. cbn [id_sub_n unfold_sub unfold_tm]. now rewrite IH. Qed.
+
+Definition unfold_world (w : world sig) : world sig :=
+  {| given := given sig w; ambient := ambient sig w; size := size sig w; values := unfold_sub (values sig w) |}.
+Lemma unfold_top ms n : unfold_world (top sig ms n) = top sig ms n.
+Proof. unfold unfold_world, top. cbn [given ambient size values]. now rewrite unfold_id_sub. Qed.
 End Unfold.
 
-(* The one obligation of the other formers: a rule computed from unfolded data is
-   the unfolded rule. It says that no rule looks for a definition in its index. *)
-Definition plain (defs : definitions) := forall k ix r, base k ix = Some r -> defs k = None.
-Definition natural := forall defs k ix r, plain defs -> base k ix = Some r ->
-  base k (unfold_data defs ix) = Some (unfold_rule defs r).
+(* The obligations of the other formers. A rule computed from unfolded data is
+   the unfolded rule: no rule looks for a definition in its index. A hook gives
+   at least its marks after unfolding. *)
+Definition plain (defs : definitions) := forall k ix r, rule_of base k ix = Some r -> defs k = None.
+Definition natural := forall defs k ix r, plain defs -> rule_of base k ix = Some r ->
+  rule_of base k (unfold_data defs ix) = Some (unfold_rule defs r).
+Record hook_natural : Prop := {
+  cells_natural : forall defs t A, plain defs ->
+    verdict_le (cell_marks (hook base) t A) (cell_marks (hook base) (unfold_tm defs t) (unfold_ty defs A));
+  objects_natural : forall defs ms t, plain defs ->
+    grades_le (object_grades (hook base) ms t) (object_grades (hook base) ms (unfold_tm defs t))
+}.
+Lemma no_hook_natural : hook base = None -> hook_natural.
+Proof.
+  intros none. split; rewrite none; intros defs; [intros t A _; split; intros yes; exact yes|].
+  intros ms t _ g here. exists g. split; [reflexivity|]. unfold object_grades in *. rewrite app_nil_r in *.
+  apply declared_at in here as (x & -> & here). apply declared_at. now exists x.
+Qed.
 
+(* Bodies are checked at the top, with the marks that the definition asks for. *)
+Definition body_world d : world sig := top sig (def_marks d) (len (def_arity d)).
 Record entry_ok (defs : definitions) (d : definition) : Type := {
-  entry_body : ok_tm sig base (def_marks d) (unfold_ctx defs (def_arity d)) (def_body d)
+  entry_body : ok_tm sig base (body_world d) (unfold_ctx defs (def_arity d)) (def_body d)
     (unfold_ty defs (def_result d));
   entry_marks : verdict_le (def_declared d)
-    (kernel_judge sig base (def_marks d) (unfold_ctx defs (def_arity d)) (def_body d))
+    (kernel_judge sig base (body_world d) (unfold_ctx defs (def_arity d)) (def_body d))
 }.
 
 Section Conservative.
-Context (naturality : natural) (defs : definitions) (separate : plain defs).
+Context (naturality : natural) (stable : hook_stable (hook base)) (hooks_natural : hook_natural).
+Context (defs : definitions) (separate : plain defs).
 Context (entries : forall k d, defs k = Some d -> entry_ok defs d).
 Local Notation uty := (unfold_ty defs).
 Local Notation utm := (unfold_tm defs).
 Local Notation uctx := (unfold_ctx defs).
 Local Notation usub := (unfold_sub defs).
 Local Notation udata := (unfold_data defs).
-Local Notation full := (rule_with defs).
+Local Notation full := (with_definitions defs).
+Local Notation uworld := (unfold_world defs).
+Local Notation good w := (scoped_sub (size sig w) (values sig w)).
+Local Notation fits w G := (fitting sig w G).
 
 Lemma unfold_len G : len (uctx G) = len G.
 Proof. induction G; cbn [unfold_ctx len]; congruence. Qed.
@@ -169,11 +198,11 @@ Proof.
   intros [= <-]. apply (unfold_scope i). exact (closed i B found).
 Qed.
 
-Lemma unfold_head k ix r : defs k = None -> head full k ix = Some r ->
-  head base k (udata ix) = Some (unfold_rule defs r).
+Lemma unfold_head k ix r : defs k = None -> head (rule_with defs) k ix = Some r ->
+  head (rule_of base) k (udata ix) = Some (unfold_rule defs r).
 Proof.
-  intros other found. pose proof (head_scope full k ix r found) as [bound [closed scope]].
-  apply head_rule in found. unfold rule_with in found. rewrite other in found.
+  intros other found. pose proof (head_scope (rule_with defs) k ix r found) as [bound [closed scope]].
+  apply head_rule in found. cbn [with_definitions rule_of] in found. unfold rule_with in found. rewrite other in found.
   unfold head. rewrite (naturality defs k ix r separate found).
   assert (ok : rule_scoped (unfold_rule defs r) = true).
   { unfold rule_scoped, unfold_rule. cbn [parameters arity result].
@@ -200,40 +229,63 @@ Qed.
 
 (* A coherence's data that passes the side condition mentions no definition. *)
 Lemma unfold_shape :
-  (forall A B, shape_ty full A = Some B -> shape_ty base (uty A) = Some B) /\
-  (forall t u, shape_tm full t = Some u -> shape_tm base (utm t) = Some u) /\
-  (forall G D, shape_ctx full G = Some D -> shape_ctx base (uctx G) = Some D) /\
-  (forall s r, shape_sub full s = Some r -> shape_sub base (usub s) = Some r).
+  (forall A B, shape_ty (rule_with defs) A = Some B -> shape_ty (rule_of base) (uty A) = Some B) /\
+  (forall t u, shape_tm (rule_with defs) t = Some u -> shape_tm (rule_of base) (utm t) = Some u) /\
+  (forall G D, shape_ctx (rule_with defs) G = Some D -> shape_ctx (rule_of base) (uctx G) = Some D) /\
+  (forall s r, shape_sub (rule_with defs) s = Some r -> shape_sub (rule_of base) (usub s) = Some r).
 Proof.
   apply syntax_ind; simpl; intros; try assumption.
-  - destruct (shape_ty full A), (shape_tm full t), (shape_tm full u); try discriminate.
+  - destruct (shape_ty (rule_with defs) A), (shape_tm (rule_with defs) t), (shape_tm (rule_with defs) u); try discriminate.
     now rewrite (H _ eq_refl), (H0 _ eq_refl), (H1 _ eq_refl).
-  - destruct (shape_ctx full G), (shape_ty full A), (shape_sub full s); try discriminate.
+  - destruct (shape_ctx (rule_with defs) G), (shape_ty (rule_with defs) A), (shape_sub (rule_with defs) s); try discriminate.
     now rewrite (H _ eq_refl), (H0 _ eq_refl), (H1 _ eq_refl).
-  - destruct (head full k ix) as [r|] eqn:found; [|discriminate].
+  - destruct (head (rule_with defs) k ix) as [r|] eqn:found; [|discriminate].
     destruct (defs k) as [d|] eqn:defined.
-    + apply head_rule in found. unfold rule_with in found. rewrite defined in found.
+    + apply head_rule in found. cbn [with_definitions rule_of] in found. unfold rule_with in found. rewrite defined in found.
       destruct ix; try discriminate. now injection found as <-.
     + simpl. rewrite (unfold_head k ix r defined found). simpl.
-      destruct (shape r); [|discriminate]. destruct (shape_sub full s); [|discriminate].
+      destruct (shape r); [|discriminate]. destruct (shape_sub (rule_with defs) s); [|discriminate].
       now rewrite (H _ eq_refl).
-  - destruct (shape_ctx full G), (shape_ty full A); try discriminate.
+  - destruct (shape_ctx (rule_with defs) G), (shape_ty (rule_with defs) A); try discriminate.
     now rewrite (H _ eq_refl), (H0 _ eq_refl).
-  - destruct (shape_sub full s), (shape_tm full t); try discriminate.
+  - destruct (shape_sub (rule_with defs) s), (shape_tm (rule_with defs) t); try discriminate.
     now rewrite (H _ eq_refl), (H0 _ eq_refl).
 Qed.
 
-Lemma unfold_side case D A t u : shape_side full case D A t u = true ->
-  shape_side base case (uctx D) (uty A) (utm t) (utm u) = true.
+Lemma unfold_side case D A t u : shape_side (rule_with defs) case D A t u = true ->
+  shape_side (rule_of base) case (uctx D) (uty A) (utm t) (utm u) = true.
 Proof.
   unfold shape_side. destruct unfold_shape as [tys [tms [ctxs _]]].
-  destruct (shape_ctx full D) eqn:one; [|discriminate]. destruct (shape_ty full A) eqn:two; [|discriminate].
-  destruct (shape_tm full t) eqn:three; [|discriminate]. destruct (shape_tm full u) eqn:four; [|discriminate].
+  destruct (shape_ctx (rule_with defs) D) eqn:one; [|discriminate]. destruct (shape_ty (rule_with defs) A) eqn:two; [|discriminate].
+  destruct (shape_tm (rule_with defs) t) eqn:three; [|discriminate]. destruct (shape_tm (rule_with defs) u) eqn:four; [|discriminate].
   now rewrite (ctxs _ _ one), (tys _ _ two), (tms _ _ three), (tms _ _ four).
 Qed.
 
-Lemma unfold_objects ms : obj_le sig ms ms utm.
-Proof. intros h t yes. apply object_grade in yes as (x & -> & yes). exact yes. Qed.
+Lemma unfold_room w : room sig (uworld w) = room sig w.
+Proof. apply unfold_sub_len. Qed.
+
+Lemma unfold_objects w : objects_le sig full base w (uworld w) utm.
+Proof.
+  intros t. unfold grades. rewrite unfold_room.
+  destruct (tm_scoped (room sig w) t) eqn:scope; [|intros g []].
+  apply (scope_test (room sig w)) in scope.
+  rewrite (proj2 (proj1 (proj2 (scope_test (room sig w))) _) (proj1 (proj2 (unfold_scope _)) t scope)).
+  cbn [with_definitions hook unfold_world ambient values]. rewrite <- (proj1 (proj2 unfold_subst)).
+  now apply (objects_natural hooks_natural).
+Qed.
+
+Lemma unfold_hooked w t A : verdict_le (hooked sig full w t A) (hooked sig base (uworld w) (utm t) (uty A)).
+Proof.
+  pose proof (cells_natural hooks_natural defs (subst_tm K t (values sig w)) (subst_ty A (values sig w)) separate) as le.
+  unfold hooked, cell_marks in *. cbn [with_definitions hook] in *. destruct (hook base); [|apply verdict_no_marks].
+  rewrite unfold_room.
+  destruct (tm_scoped (room sig w) t && ty_scoped (room sig w) A) eqn:scope; [|apply verdict_no_marks].
+  apply andb_true_iff in scope as [one two].
+  apply (scope_test (room sig w)) in one. apply (scope_test (room sig w)) in two.
+  rewrite (proj2 (proj1 (proj2 (scope_test (room sig w))) _) (proj1 (proj2 (unfold_scope _)) t one)),
+    (proj2 (proj1 (scope_test (room sig w)) _) (proj1 (unfold_scope _) A two)). cbn [andb unfold_world values].
+  now rewrite <- (proj1 (proj2 unfold_subst)), <- (proj1 unfold_subst).
+Qed.
 
 Lemma unfold_endpoints A t u : endpoints A = Some (t, u) -> endpoints (uty A) = Some (utm t, utm u).
 Proof.
@@ -241,49 +293,85 @@ Proof.
   destruct A as [|B p q]; [now inversion ends|exact (IH t u ends)].
 Qed.
 
-Lemma unfold_object_rule ms A :
-  bool_implies (obj_rule sig ms (Some A)) (obj_rule sig ms (Some (uty A))).
+Lemma unfold_object_rule w A :
+  bool_implies (object_rule sig full w A) (object_rule sig base (uworld w) (uty A)).
 Proof.
-  cbn [obj_rule]. destruct (endpoints A) as [[t u]|] eqn:ends; [|discriminate].
-  rewrite (unfold_endpoints A t u ends), unfold_dim. apply and_le; [apply unfold_objects|apply le_same].
+  apply (object_rule_le sig full base w (uworld w) utm); [apply unfold_objects|now rewrite unfold_dim|].
+  intros a b ends. eexists. exact (unfold_endpoints A a b ends).
+Qed.
+
+(* The unfolded world of a premise is the world of the unfolded premise. *)
+Lemma unfold_view n r p m : snd (view sig n (usub r) p m) = usub (snd (view sig n r p m)).
+Proof.
+  assert (same : view sig n (usub r) p m = (fst (view sig n r p m), usub (snd (view sig n r p m)))).
+  { induction m as [|m IH]; [reflexivity|]. cbn [view]. rewrite IH. destruct (view sig n r p m) as [n' r'].
+    cbn [fst snd]. destruct (Nat.ltb m p); cbn [fst snd unfold_sub unfold_tm]; [|reflexivity].
+    now rewrite unfold_sub_lookup. }
+  now rewrite same.
+Qed.
+
+Lemma unfold_premise_world p env ns D :
+  uworld (premise_world sig p env ns D) = premise_world sig p (uworld env) ns (uctx D).
+Proof.
+  unfold unfold_world at 1. unfold premise_world, viewed. cbn [given ambient size values unfold_world].
+  now rewrite !view_size, unfold_len, unfold_view.
+Qed.
+
+Lemma unfold_good w : good w -> good (uworld w).
+Proof. apply (unfold_scope (size sig w)). Qed.
+
+Lemma unfold_arguments w s vs vs' r : good w -> scoped_sub (room sig w) s -> Forall2 verdict_le vs vs' ->
+  world_le sig base (uworld (argument_world sig w vs s r)) (argument_world sig (uworld w) vs' (usub s) (unfold_rule defs r)).
+Proof.
+  intros fit scope related. split; [exact (parameter_marks_le sig vs vs' r related)|].
+  unfold argument_world, unfold_world. cbn [given ambient size values].
+  rewrite <- (proj2 (proj2 (proj2 unfold_subst))).
+  apply (stays_marked sig base _ {| given := parameter_marks sig vs' (unfold_rule defs r); ambient := ambient sig w;
+    size := size sig w; values := usub (compose K s (values sig w)) |}).
+  apply (unfold_scope (size sig w)). now apply (subst_scoped (size sig w) (values sig w)).
 Qed.
 
 Lemma unfold_sub_terms s : sub_terms sig (usub s) = map utm (sub_terms sig s).
 Proof. induction s; [reflexivity|]. cbn [unfold_sub sub_terms]. now rewrite map_app, IHs. Qed.
 
-Lemma verdict_with_object ms G t A v : candidate sig base G t = Some A ->
-  verdict_le v (kernel_judge sig base ms G t) ->
-  verdict_le (object_verdict sig ms A v) (kernel_judge sig base ms G t).
+(* The parts of a mark that come from the type and from the hook *)
+Lemma unfold_whole w G t A : candidate sig full G t = Some A ->
+  candidate sig base (uctx G) (utm t) = Some (uty A) ->
+  verdict_le (own_marks sig full w G t) (kernel_judge sig base (uworld w) (uctx G) (utm t)) ->
+  verdict_le (kernel_judge sig full w G t) (kernel_judge sig base (uworld w) (uctx G) (utm t)).
 Proof.
-  intros typed [invertible pseudo].
-  assert (kept : bool_implies (jinv v || obj_rule sig ms (Some A)) (jinv (kernel_judge sig base ms G t))).
-  { intros yes. apply orb_true_iff in yes as [yes|yes]; [exact (invertible yes)|].
-    exact (object_rule_judge sig base ms G t A typed yes). }
-  split; [exact kept|]. cbn [object_verdict jps]. intros yes.
-  apply orb_true_iff in yes as [yes|yes]; [exact (pseudo yes)|].
-  apply andb_true_iff in yes as [yes dims]. apply (pseudo_of_inv sig base ms G t A typed).
-  apply andb_true_iff. split; [exact (kept yes)|exact dims].
+  intros here there own. rewrite judge_unfolds, here.
+  apply (verdict_trans _ _ _) with (2 := absorb_object sig base (uworld w) (uctx G) _ _ _ there (verdict_le_refl _)).
+  apply object_verdict_le; [now rewrite unfold_dim|apply unfold_object_rule|].
+  apply join_least; [exact own|]. eapply verdict_trans; [apply unfold_hooked|now apply absorb_hook].
 Qed.
 
-Lemma unfold_satisfies ms G s ns :
-  Forall2 verdict_le (kernel_judges sig full ms G s) (kernel_judges sig base ms (uctx G) (usub s)) ->
-  satisfies_marks sig full ms G s ns = true ->
-  satisfies_marks sig base ms (uctx G) (usub s) ns = true.
+Lemma unfold_requirement w G t tag :
+  verdict_le (kernel_judge sig full w G t) (kernel_judge sig base (uworld w) (uctx G) (utm t)) ->
+  satisfies_mark sig full w G t tag = true -> satisfies_mark sig base (uworld w) (uctx G) (utm t) tag = true.
+Proof.
+  intros [invertible pseudo]. destruct tag; [exact invertible|exact pseudo|].
+  exact (object_ok_le sig full base w (uworld w) utm grade t (unfold_objects w)).
+Qed.
+
+Lemma unfold_satisfies w G s ns :
+  Forall2 verdict_le (kernel_judges sig full w G s) (kernel_judges sig base (uworld w) (uctx G) (usub s)) ->
+  satisfies_marks sig full w G s ns = true ->
+  satisfies_marks sig base (uworld w) (uctx G) (usub s) ns = true.
 Proof.
   intros related. unfold satisfies_marks. rewrite !forallb_forall. intros all [i tag] present.
   specialize (all (i, tag) present). cbn beta iota in *. rewrite unfold_sub_len.
   apply andb_true_iff in all as [bound marked]. rewrite bound. apply Nat.ltb_lt in bound.
-  destruct (nth_verdict _ _ i related) as [invertible pseudo].
-  rewrite !judges_nth in invertible, pseudo by (rewrite ?unfold_sub_len; exact bound).
-  rewrite unfold_sub_lookup in *. destruct tag; [exact (invertible marked)|exact (pseudo marked)|].
-  exact (unfold_objects ms grade _ marked).
+  pose proof (nth_verdict _ _ i related) as one.
+  rewrite !judges_nth in one by (rewrite ?unfold_sub_len; exact bound).
+  rewrite unfold_sub_lookup in *. exact (unfold_requirement w G _ tag one marked).
 Qed.
 
 (* The lifted premises keep their marks. *)
 Definition lifted_le env env' p ix (hs : list (premise K)) : Prop :=
   forall D ns n A tags, In (has_item D ns n A tags true) hs ->
-  bool_implies (jinv (judge_item sig full (premise_marks p env ns) D ix n))
-    (jinv (judge_item sig base (premise_marks p env' ns) (uctx D) (udata ix) n)).
+  bool_implies (jinv (judge_item sig full (premise_world sig p env ns D) D ix n))
+    (jinv (judge_item sig base (premise_world sig p env' ns (uctx D)) (uctx D) (udata ix) n)).
 
 Lemma lifted_skip env env' p ix h hs :
   (forall D ns n A tags, h <> has_item D ns n A tags true) ->
@@ -298,128 +386,143 @@ Local Notation bty := (ok_ty sig base).
 Local Notation btm := (ok_tm sig base).
 Local Notation bsub := (ok_sub sig base).
 
-Fixpoint unfold_ok_ctx ms G (d : ok_ctx sig full ms G) {struct d} : bctx ms (uctx G)
-with unfold_ok_ty ms G A (d : ok_ty sig full ms G A) {struct d} : bty ms (uctx G) (uty A)
-with unfold_ok_tm ms G t A (d : ok_tm sig full ms G t A) {struct d} :
-  btm ms (uctx G) (utm t) (uty A) *
-  verdict_le (kernel_judge sig full ms G t) (kernel_judge sig base ms (uctx G) (utm t))
-with unfold_ok_sub ms G s D ns (d : ok_sub sig full ms G s D ns) {struct d} :
-  bsub ms (uctx G) (usub s) (uctx D) ns *
-  Forall2 verdict_le (kernel_judges sig full ms G s) (kernel_judges sig base ms (uctx G) (usub s))
-with unfold_ok_premises ms p ix hs (d : ok_premises sig full ms p ix hs) {struct d} :
-  forall ns, marks_le ms ns ->
-  ok_premises sig base ns p (udata ix) (map (unfold_premise defs) hs) * lifted_le ms ns p ix hs.
+Lemma unfold_fits w G : fits w G -> fits (uworld w) (uctx G).
+Proof. intros [wide fit]. split; [now rewrite unfold_len, unfold_room|now apply unfold_good]. Qed.
+
+Fixpoint unfold_ok_ctx w G (d : ok_ctx sig full w G) {struct d} : fits w G -> bctx (uworld w) (uctx G)
+with unfold_ok_ty w G A (d : ok_ty sig full w G A) {struct d} : fits w G -> bty (uworld w) (uctx G) (uty A)
+with unfold_ok_tm w G t A (d : ok_tm sig full w G t A) {struct d} : fits w G ->
+  btm (uworld w) (uctx G) (utm t) (uty A) *
+  verdict_le (kernel_judge sig full w G t) (kernel_judge sig base (uworld w) (uctx G) (utm t))
+with unfold_ok_sub w G s D ns (d : ok_sub sig full w G s D ns) {struct d} : fits w G ->
+  bsub (uworld w) (uctx G) (usub s) (uctx D) ns *
+  Forall2 verdict_le (kernel_judges sig full w G s) (kernel_judges sig base (uworld w) (uctx G) (usub s))
+with unfold_ok_premises w p ix hs (d : ok_premises sig full w p ix hs) {struct d} : good w -> p <= room sig w ->
+  forall w', world_le sig base (uworld w) w' ->
+  ok_premises sig base w' p (udata ix) (map (unfold_premise defs) hs) * lifted_le w w' p ix hs.
 Proof.
-  - destruct d as [|G A w a]; [constructor|].
-    exact (ok_extend sig base ms _ _ (unfold_ok_ctx ms G w) (unfold_ok_ty ms G A a)).
-  - destruct d as [G w|G A t u dt du]; [exact (ok_star sig base ms _ (unfold_ok_ctx ms G w))|].
-    exact (ok_arr sig base ms _ _ _ _ (fst (unfold_ok_tm ms G t A dt)) (fst (unfold_ok_tm ms G u A du))).
-  - destruct d as [G i A w found|G D A t u s p w a allowed ds|G k ix r s found ds hs].
-    + split.
-      * apply ok_var; [exact (unfold_ok_ctx ms G w)|]. now rewrite unfold_lookup, found.
-      * cbn [unfold_tm kernel_judge judge]. rewrite unfold_lookup, found. cbn [option_map].
-        assert (yes : bool_implies (has_mark is_inv ms i || obj_rule sig ms (Some A))
-          (has_mark is_inv ms i || obj_rule sig ms (Some (uty A))))
-          by (apply or_le; [apply le_same|apply unfold_object_rule]).
-        split; [exact yes|]. cbn [jps dim_at_least_two]. rewrite unfold_dim.
-        apply or_le; [apply le_same|]. apply and_le; [exact yes|apply le_same].
-    + destruct (unfold_ok_sub ms G s D [] ds) as [args related].
-      pose proof (unfold_ok_ctx [] D w) as w'. pose proof (unfold_ok_ty [] D _ a) as a'.
-      assert (cases : bool_implies (coherence_case full D A t u)
-          (coherence_case base (uctx D) (uty A) (utm t) (utm u)) /\
-        bool_implies (operation_case full D A t u)
-          (operation_case base (uctx D) (uty A) (utm t) (utm u)))
+  - destruct d as [|G A wf a]; intros [wide fit]; [constructor|]. cbn [len] in wide.
+    assert (small : fits w G) by (split; [lia|exact fit]).
+    exact (ok_extend sig base _ _ _ (unfold_ok_ctx w G wf small) (unfold_ok_ty w G A a small)).
+  - destruct d as [G wf|G A t u dt du]; intros fit; [exact (ok_star sig base _ _ (unfold_ok_ctx w G wf fit))|].
+    exact (ok_arr sig base _ _ _ _ _ (fst (unfold_ok_tm w G t A dt fit)) (fst (unfold_ok_tm w G u A du fit))).
+  - intros fit. pose proof (ok_candidate sig full w G t A d) as here.
+    destruct d as [G i A wf found|G D A t u s p wf a allowed ds|G k ix r s found ds hs].
+    + assert (typed : btm (uworld w) (uctx G) (utm (var i)) (uty A)).
+      { apply ok_var; [exact (unfold_ok_ctx w G wf fit)|]. now rewrite unfold_lookup, found. }
+      split; [exact typed|]. apply (unfold_whole w G _ A here (ok_candidate sig base _ _ _ _ typed)).
+      exact (absorb_own sig base (uworld w) (uctx G) _ _ (ok_candidate sig base _ _ _ _ typed)).
+    + destruct (unfold_ok_sub w G s D [] ds fit) as [args related].
+      pose proof (unfold_ok_ctx _ D wf (fitting_top sig [] D)) as wf'.
+      pose proof (unfold_ok_ty _ D _ a (fitting_top sig [] D)) as a'.
+      assert (cases : bool_implies (coherence_case (rule_with defs) D A t u)
+          (coherence_case (rule_of base) (uctx D) (uty A) (utm t) (utm u)) /\
+        bool_implies (operation_case (rule_with defs) D A t u)
+          (operation_case (rule_of base) (uctx D) (uty A) (utm t) (utm u)))
         by (split; intros yes; now apply unfold_side).
       destruct cases as [coh_le op_le].
-      assert (allowed' : kernel_side base (uctx D) (uty A) (utm t) (utm u) = true)
+      assert (allowed' : kernel_side (rule_of base) (uctx D) (uty A) (utm t) (utm u) = true)
         by exact (or_le _ _ _ _ coh_le op_le allowed).
-      cbn [unfold_tm]. rewrite (unfold_pasting D p) in *. split.
-      * rewrite (proj1 unfold_subst). cbn [unfold_ty] in *.
-        exact (ok_coh sig base ms _ D _ _ _ _ p w' a' allowed' args).
-      * cbn [unfold_ty kernel_judge kernel_coherence].
-        apply (coherence_marks_le sig ms ms utm); try assumption.
-        -- now rewrite unfold_dim.
-        -- apply unfold_sub_terms.
-        -- apply unfold_objects.
-        -- pose proof (unfold_object_rule ms (subst_ty (arr A t u) s)) as object.
-           now rewrite (proj1 unfold_subst) in object.
-    + destruct (unfold_ok_sub ms G s _ _ ds) as [args related].
-      rewrite (proj1 unfold_subst). rewrite judge_former, found.
-      cbn [unfold_tm]. destruct (defs k) as [d|] eqn:defined.
-      * apply head_rule in found as same. unfold rule_with in same. rewrite defined in same.
+      rewrite unfold_top in wf', a'.
+      assert (typed : btm (uworld w) (uctx G) (utm (coh D (arr A t u) s)) (uty (subst_ty (arr A t u) s))).
+      { cbn [unfold_tm]. rewrite (unfold_pasting D p) in *. rewrite (proj1 unfold_subst). cbn [unfold_ty] in *.
+        exact (ok_coh sig base _ _ D _ _ _ _ p wf' a' allowed' args). }
+      split; [exact typed|]. pose proof (ok_candidate sig base _ _ _ _ typed) as there.
+      apply (unfold_whole w G _ _ here there).
+      eapply verdict_trans; [|exact (absorb_own sig base _ _ _ _ there)].
+      cbn [unfold_tm unfold_ty own_marks kernel_coherence]. rewrite (unfold_pasting D p) in *.
+      apply (coherence_marks_le sig full base w (uworld w) utm); try assumption.
+      * now rewrite unfold_dim.
+      * apply unfold_sub_terms.
+      * apply unfold_objects.
+    + destruct (unfold_ok_sub w G s _ _ ds fit) as [args related].
+      destruct (defs k) as [d|] eqn:defined.
+      * apply head_rule in found as same. cbn [with_definitions rule_of] in same.
+        unfold rule_with in same. rewrite defined in same.
         destruct ix; try discriminate. injection same as <-. cbn [def_rule arity arity_marks result] in *.
         assert (size : sub_len K s = len (def_arity d)) by exact (proj2 (ok_sub_scope sig full _ _ _ _ _ ds)).
-        rewrite size, Nat.eqb_refl. destruct (entries k d defined) as [body body_marks].
-        pose proof (ok_tm_subst sig base _ _ _ _ body ms (uctx G) (usub s) args) as typed.
-        split; [exact typed|]. unfold former_verdict. cbn [def_rule result declared].
-        eapply verdict_trans.
-        -- apply (object_verdict_le sig ms ms _ (uty (subst_ty (def_result d) s))).
-           ++ now rewrite unfold_dim.
-           ++ apply unfold_object_rule.
-           ++ apply verdict_le_refl.
-        -- apply verdict_with_object.
-           ++ rewrite (proj1 unfold_subst). exact (ok_candidate sig base _ _ _ _ typed).
-           ++ unfold lifts_inv. cbn [def_rule is_lift andb]. rewrite orb_false_r.
-              eapply verdict_trans; [|exact (judge_subst sig base _ _ _ _ _ args _ _ body)].
-              now destruct (def_declared d).
+        destruct (entries k d defined) as [body body_marks].
+        unfold body_world in *. rewrite <- (unfold_len (def_arity d)) in body, body_marks.
+        pose proof (ok_tm_subst sig base stable _ _ _ _ body (uworld w) (uctx G) (usub s) (unfold_fits w G fit) args) as typed.
+        rewrite <- (proj1 unfold_subst) in typed.
+        assert (unfolds : utm (former k d_nil s) = subst_tm K (def_body d) (usub s))
+          by (cbn [unfold_tm]; now rewrite defined, size, Nat.eqb_refl).
+        rewrite <- unfolds in typed. split; [exact typed|].
+        apply (unfold_whole w G _ _ here (ok_candidate sig base _ _ _ _ typed)).
+        cbn [own_marks]. rewrite found. rewrite unfolds.
+        eapply verdict_trans; [|exact (judge_subst sig base stable _ _ _ _ _
+          (substitution_carries sig base _ _ _ _ _ (unfold_fits w G fit) args) args _ _ body)].
+        unfold lifts_inv. cbn [def_rule is_lift andb declared]. rewrite orb_false_r.
+        now destruct (def_declared d).
       * pose proof (unfold_head k ix r defined found) as found'.
-        assert (more : marks_le (argument_marks sig full ms G s r)
-            (argument_marks sig base ms (uctx G) (usub s) (unfold_rule defs r))).
-        { exact (parameter_marks_le sig ms ms utm _ _ s (usub s) r related
-            (fun i _ => unfold_sub_lookup s i) (unfold_objects ms)). }
-        destruct (unfold_ok_premises _ _ _ _ hs _ more) as [premises' lifted].
-        split; [exact (ok_former sig base ms _ k _ _ _ found' args premises')|].
-        rewrite judge_former, found'. unfold former_verdict. cbn [unfold_rule result declared].
-        apply object_verdict_le.
-        -- now rewrite !(subst_dim sig), unfold_dim.
-        -- rewrite <- (proj1 unfold_subst). apply unfold_object_rule.
-        -- split; cbn [jinv jps]; [|apply le_same]. apply or_le; [apply le_same|].
-           unfold lifts_inv. cbn [unfold_rule is_lift premises parameters]. apply and_le; [apply le_same|].
-           unfold bool_implies. rewrite !forallb_forall. intros all h present.
+        pose proof (premises_at_room sig full w G s k ix r found ds) as wide.
+        pose proof (scoped_room sig w G s (proj1 fit) (proj1 (ok_sub_scope sig full w G s _ _ ds))) as scope.
+        pose proof (unfold_arguments w s _ _ r (proj2 fit) scope related) as more.
+        assert (within : good (argument_world sig w (kernel_judges sig full w G s) s r))
+          by (now apply (subst_scoped (size sig w) (values sig w)); [exact (proj2 fit)|]).
+        destruct (unfold_ok_premises _ _ _ _ hs within wide _ more) as [premises' lifted].
+        assert (typed : btm (uworld w) (uctx G) (utm (former k ix s)) (uty (subst_ty (result r) s))).
+        { cbn [unfold_tm]. rewrite defined, (proj1 unfold_subst).
+          exact (ok_former sig base _ _ k _ _ _ found' args premises'). }
+        split; [exact typed|]. pose proof (ok_candidate sig base _ _ _ _ typed) as there.
+        apply (unfold_whole w G _ _ here there).
+        eapply verdict_trans; [|exact (absorb_own sig base _ _ _ _ there)].
+        cbn [unfold_tm own_marks]. rewrite defined. cbn [own_marks]. rewrite found, found'.
+        split; cbn [jinv jps unfold_rule declared]; [|apply le_same]. apply or_le; [apply le_same|].
+        unfold lifts_inv. cbn [unfold_rule is_lift premises parameters].
+        unfold bool_implies. rewrite !andb_true_iff, unfold_sub_len, unfold_room.
+        intros [[lift [bound scope']] all]. split; [split; [exact lift|split; [exact bound|]]|].
+        -- apply (scope_test (room sig w)). now apply (unfold_scope (room sig w)).
+        -- rewrite !forallb_forall in *. intros h present.
            apply in_map_iff in present as (h' & <- & present). specialize (all h' present).
            destruct h' as [| | | |D ns n A tags []]; try reflexivity.
            exact (lifted D ns n A tags present all).
-  - destruct d as [G ns w marked|G s D t A ns ds dt marked].
-    + split; [|constructor]. apply ok_nil; [exact (unfold_ok_ctx ms G w)|].
-      exact (unfold_satisfies ms G sub_empty ns (Forall2_nil _) marked).
-    + destruct (unfold_ok_sub ms G s D [] ds) as [args related].
-      destruct (unfold_ok_tm ms G t _ dt) as [term verdicts].
-      assert (all : Forall2 verdict_le (kernel_judges sig full ms G (sub_extend s t))
-        (kernel_judges sig base ms (uctx G) (usub (sub_extend s t)))).
+  - destruct d as [G ns wf marked|G s D t A ns ds dt marked]; intros fit.
+    + split; [|constructor]. apply ok_nil; [exact (unfold_ok_ctx w G wf fit)|].
+      exact (unfold_satisfies w G sub_empty ns (Forall2_nil _) marked).
+    + destruct (unfold_ok_sub w G s D [] ds fit) as [args related].
+      destruct (unfold_ok_tm w G t _ dt fit) as [term verdicts].
+      assert (all : Forall2 verdict_le (kernel_judges sig full w G (sub_extend s t))
+        (kernel_judges sig base (uworld w) (uctx G) (usub (sub_extend s t)))).
       { cbn [kernel_judges unfold_sub]. apply Forall2_app; [exact related|]. now constructor. }
       split; [|exact all]. rewrite (proj1 unfold_subst) in term.
-      exact (ok_snoc sig base ms _ _ _ _ _ ns args term (unfold_satisfies ms G _ ns all marked)).
+      exact (ok_snoc sig base _ _ _ _ _ _ ns args term (unfold_satisfies w G _ ns all marked)).
   - destruct d as [p ix|p ix D ks rest a hs|p ix D ks A rest a hs|p ix D ks t A tags rest a marked hs|
-        p ix D ks s E js rest a hs|p ix D ks n t A tags lifted rest found a marked hs]; intros ns le;
+        p ix D ks s E js rest a hs|p ix D ks n t A tags lifted rest found a marked hs]; intros within wide w' le;
       [split; [constructor|intros ? ? ? ? ? []]|..];
-      destruct (unfold_ok_premises _ _ _ _ hs ns le) as [rest' lifts'];
-      pose proof (premise_marks_le p ms ns ks le) as le'; cbn [map unfold_premise].
-    + split; [|now apply lifted_skip].
-      apply premise_ctx; [exact (ok_ctx_mono _ _ _ _ (unfold_ok_ctx _ _ a) _ le')|exact rest'].
-    + split; [|now apply lifted_skip].
-      apply premise_ty; [exact (ok_ty_mono _ _ _ _ _ (unfold_ok_ty _ _ _ a) _ le')|exact rest'].
-    + split; [|now apply lifted_skip]. destruct (unfold_ok_tm _ _ _ _ a) as [term verdicts].
-      apply premise_tm; [exact (ok_tm_mono _ _ _ _ _ _ term _ le')| |exact rest'].
-      rewrite forallb_forall in *. intros tag present.
-      apply (requirement_mono _ _ _ _ _ _ tag le'). specialize (marked tag present).
-      destruct verdicts as [invertible pseudo].
-      destruct tag; [exact (invertible marked)|exact (pseudo marked)|exact (unfold_objects _ grade _ marked)].
-    + split; [|now apply lifted_skip].
-      apply premise_sub; [exact (ok_sub_mono _ _ _ _ _ _ _ (fst (unfold_ok_sub _ _ _ _ _ a)) _ le')|exact rest'].
-    + destruct (unfold_ok_tm _ _ _ _ a) as [term verdicts]. split.
-      * apply (premise_item sig base ns p _ _ ks n (utm t)).
+      destruct (unfold_ok_premises _ _ _ _ hs within wide w' le) as [rest' lifts'];
+      assert (fit : fits (premise_world sig p w ks D) D) by (split; [apply premise_room|now apply viewed_scoped]);
+      pose proof (proj1 (unfold_fits _ _ fit)) as fit'; rewrite unfold_premise_world in fit';
+      assert (wide' : p <= room sig (uworld w)) by (now rewrite unfold_room);
+      pose proof (premise_world_le sig base stable p (uworld w) w' ks (uctx D) wide' le) as le';
+      cbn [map unfold_premise].
+    + split; [|now apply lifted_skip]. pose proof (unfold_ok_ctx _ _ a fit) as here. rewrite unfold_premise_world in here.
+      apply premise_ctx; [exact (ok_ctx_mono sig base stable _ _ here _ fit' le')|exact rest'].
+    + split; [|now apply lifted_skip]. pose proof (unfold_ok_ty _ _ _ a fit) as here. rewrite unfold_premise_world in here.
+      apply premise_ty; [exact (ok_ty_mono sig base stable _ _ _ here _ fit' le')|exact rest'].
+    + split; [|now apply lifted_skip]. destruct (unfold_ok_tm _ _ _ _ a fit) as [term verdicts].
+      assert (tagged : forallb (satisfies_mark sig base (uworld (premise_world sig p w ks D)) (uctx D) (utm t)) tags = true)
+        by (rewrite forallb_forall in *; intros tag present; exact (unfold_requirement _ _ _ tag verdicts (marked tag present))).
+      rewrite unfold_premise_world in term, tagged.
+      apply premise_tm; [exact (ok_tm_mono sig base stable _ _ _ _ term _ fit' le')|
+        exact (requirements_mono sig base stable _ _ _ _ _ le' tagged)|exact rest'].
+    + split; [|now apply lifted_skip]. pose proof (fst (unfold_ok_sub _ _ _ _ _ a fit)) as here.
+      rewrite unfold_premise_world in here.
+      apply premise_sub; [exact (ok_sub_mono sig base stable _ _ _ _ _ here _ fit' le')|exact rest'].
+    + destruct (unfold_ok_tm _ _ _ _ a fit) as [term verdicts].
+      assert (tagged : forallb (satisfies_mark sig base (uworld (premise_world sig p w ks D)) (uctx D) (utm t)) tags = true)
+        by (rewrite forallb_forall in *; intros tag present; exact (unfold_requirement _ _ _ tag verdicts (marked tag present))).
+      rewrite unfold_premise_world in term, tagged, verdicts. split.
+      * apply (premise_item sig base w' p _ _ ks n (utm t)).
         -- now rewrite unfold_item, found.
-        -- exact (ok_tm_mono _ _ _ _ _ _ term _ le').
-        -- rewrite forallb_forall in *. intros tag present.
-           apply (requirement_mono _ _ _ _ _ _ tag le'). specialize (marked tag present).
-           destruct verdicts as [invertible pseudo].
-           destruct tag; [exact (invertible marked)|exact (pseudo marked)|exact (unfold_objects _ grade _ marked)].
+        -- exact (ok_tm_mono sig base stable _ _ _ _ term _ fit' le').
+        -- exact (requirements_mono sig base stable _ _ _ _ _ le' tagged).
         -- exact rest'.
       * intros D' ns' n' A' tags' [same|present]; [|exact (lifts' D' ns' n' A' tags' present)].
         injection same as -> -> -> -> -> ->.
         rewrite (judge_item_term sig full _ _ _ _ t found).
         rewrite (judge_item_term sig base _ _ _ _ (utm t)) by now rewrite unfold_item, found.
-        intros yes. apply (proj1 (proj1 (proj2 (judge_mono sig base)) (utm t) _ _ (uctx D') le')).
+        intros yes. apply (proj1 (proj1 (proj2 (judge_mono sig base stable)) (utm t) _ _ (uctx D') le')).
         exact (proj1 verdicts yes).
 Qed.
 

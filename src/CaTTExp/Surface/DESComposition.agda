@@ -33,6 +33,10 @@
 --   2406.13240 v3, Lemma 3.2.7 / Theorem 3.2.14), not proved here.
 -- * 1-cells are bare indices: no 1-cell laws are used, because only
 --   whiskering by single 1-cells occurs.
+-- * Only (tˡ, λ) is treated; the mirror case (tʳ, ρ) is not encoded.
+-- * The comparisons c₁, c₂, c₁₂ are assumed to exist (implicit arguments
+--   with their defining equations); existence is the surjective half of
+--   Lemma G, not proved here.
 -- * Only the first level: the higher coherence of the comparisons
 --   (a coherent functor) and changes that move u and v are not encoded.
 ------------------------------------------------------------------------

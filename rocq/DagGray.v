@@ -1,4 +1,4 @@
-From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List PArith.BinPos FSets.FMapPositive.
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List PArith.BinPos NArith FSets.FMapPositive.
 From CaTTExp Require Import Syntax DagTable DagIndexed DagSchedule DagQueryEq
   Pure GraySupport GraySupportFacts GraySymbolicRule.
 Import ListNotations.
@@ -79,6 +79,15 @@ Proof.
 Qed.
 
 Definition support_cache := PositiveMap.t support.
+
+(* The symbolic mode can use the direct cache on small supports without
+   having to expand the products it was designed to keep factored. *)
+Definition cached_image_small (tops : list support) (shape : support) :=
+  let limit := 4097%N in
+  let row_size := fold_right
+    (fun level size => N.min limit (N.of_nat (length (nth level tops [])) * size)) 1%N in
+  let total := fold_left (fun count row => N.min limit (count + row_size row)) shape 0%N in
+  N.ltb total limit.
 
 Section Cache.
 Context {K : Type} (index : @indexed K).
@@ -213,7 +222,7 @@ Proof.
       (same_support_union _ _ _ _ (valid _ _ _ target ys_found) types)).
 Qed.
 
-Definition compute_support cache id :=
+Definition compute_support bounded cache id :=
   match PositiveMap.find id raw with
   | Some (item_var i) => Some [[i]]
   | Some (item_coh h args) =>
@@ -221,7 +230,13 @@ Definition compute_support cache id :=
       | Some (item_head c A) =>
           match ctx_at entries c, cached_arg_supports cache args with
           | Some D, Some tops =>
-              option_map (fun shape => dedup (image_support tops shape)) (cached_head_top cache D A)
+              if bounded && Nat.ltb 24 (len D) then None else
+              match cached_head_top cache D A with
+              | Some shape =>
+                  if bounded && negb (cached_image_small tops shape) then None
+                  else Some (dedup (image_support tops shape))
+              | None => None
+              end
           | _, _ => None
           end
       | _ => None
@@ -231,8 +246,8 @@ Definition compute_support cache id :=
 
 Hypothesis consistent : indexed_sound index.
 
-Lemma compute_support_valid cache id t X :
-  supports_valid cache -> term_at entries id = Some t -> compute_support cache id = Some X ->
+Lemma compute_support_valid bounded cache id t X :
+  supports_valid cache -> term_at entries id = Some t -> compute_support bounded cache id = Some X ->
   same_support X (top_support t).
 Proof.
   intros valid tm. unfold compute_support.
@@ -244,7 +259,9 @@ Proof.
   - destruct (PositiveMap.find h raw) as [[i|h' args'| |c A|c A]|] eqn:head; try discriminate.
     destruct (ctx_at entries c) as [D|] eqn:ctx; try discriminate.
     destruct (cached_arg_supports cache args) as [tops|] eqn:cached_args; try discriminate.
+    destruct (bounded && Nat.ltb 24 (len D)); try discriminate.
     destruct (cached_head_top cache D A) as [shape|] eqn:cached_top; try discriminate.
+    destruct (bounded && negb (cached_image_small tops shape)); try discriminate.
     intros result. injection result as <-.
     destruct (consistent h (item_head c A) head) as (hv & lookup_h & computed_head).
     cbn [eval_item] in computed_head. rewrite ctx in computed_head.
@@ -263,32 +280,32 @@ Proof.
     + now destruct B.
 Qed.
 
-Fixpoint build_support_cache cache id count :=
+Fixpoint build_support_cache bounded cache id count :=
   match count with
   | O => cache
   | S rest =>
-      let next := match compute_support cache id with
+      let next := match compute_support bounded cache id with
                   | Some X => PositiveMap.add id X cache
                   | None => cache
                   end in
-      build_support_cache next (Pos.succ id) rest
+      build_support_cache bounded next (Pos.succ id) rest
   end.
 
-Lemma build_support_cache_valid count id cache :
-  supports_valid cache -> supports_valid (build_support_cache cache id count).
+Lemma build_support_cache_valid bounded count id cache :
+  supports_valid cache -> supports_valid (build_support_cache bounded cache id count).
 Proof.
   revert id cache. induction count as [|rest IH]; intros id cache valid; [exact valid|].
   cbn [build_support_cache].
-  destruct (compute_support cache id) as [xs|] eqn:computed; [|now apply IH].
+  destruct (compute_support bounded cache id) as [xs|] eqn:computed; [|now apply IH].
   apply IH. intros n t ys term found. destruct (Pos.eq_dec n id) as [<-|different].
   - rewrite PositiveMap.gss in found. injection found as <-.
-    exact (compute_support_valid cache n t xs valid term computed).
+    exact (compute_support_valid bounded cache n t xs valid term computed).
   - rewrite PositiveMap.gso in found by congruence. exact (valid n t ys term found).
 Qed.
 
-Definition support_index count := build_support_cache (PositiveMap.empty _) 1%positive count.
+Definition support_index bounded count := build_support_cache bounded (PositiveMap.empty _) 1%positive count.
 
-Lemma support_index_valid count : supports_valid (support_index count).
+Lemma support_index_valid bounded count : supports_valid (support_index bounded count).
 Proof.
   apply build_support_cache_valid. intros id t X _ absent.
   rewrite PositiveMap.gempty in absent. discriminate.
@@ -306,9 +323,9 @@ Definition cached_gray_side cache c A :=
   | _, _ => false
   end.
 
-Lemma cached_gray_side_sound count c A D B t u :
+Lemma cached_gray_side_sound bounded count c A D B t u :
   ctx_at entries c = Some D -> eval_rty entries A = Some (arr B t u) ->
-  cached_gray_side (support_index count) c A = true -> gray_side D B t u = true.
+  cached_gray_side (support_index bounded count) c A = true -> gray_side D B t u = true.
 Proof.
   intros ctx ty. unfold cached_gray_side. rewrite ctx.
   destruct A as [|A x y]; try discriminate. cbn [eval_rty] in ty.
@@ -316,10 +333,10 @@ Proof.
   destruct (term_at entries x) as [p|] eqn:source; try discriminate.
   destruct (term_at entries y) as [q|] eqn:target; try discriminate.
   injection ty as <- <- <-.
-  destruct (cached_type_support (support_index count) A) as [bs|] eqn:base_cache; try discriminate.
-  destruct (PositiveMap.find x (support_index count)) as [xs|] eqn:src_cache; try discriminate.
-  destruct (PositiveMap.find y (support_index count)) as [ys|] eqn:tgt_cache; try discriminate.
-  pose proof (support_index_valid count) as valid.
+  destruct (cached_type_support (support_index bounded count) A) as [bs|] eqn:base_cache; try discriminate.
+  destruct (PositiveMap.find x (support_index bounded count)) as [xs|] eqn:src_cache; try discriminate.
+  destruct (PositiveMap.find y (support_index bounded count)) as [ys|] eqn:tgt_cache; try discriminate.
+  pose proof (support_index_valid bounded count) as valid.
   pose proof (cached_type_support_valid _ valid _ _ _ base base_cache) as ty_support.
   rewrite gray_from_support_correct; [trivial| |];
     apply same_support_union; try assumption;
@@ -328,11 +345,11 @@ Qed.
 End Cache.
 
 Definition gray_hint count (index : @indexed Empty_set) :=
-  let cache := support_index index count in
+  let cache := support_index index false count in
   cached_gray_side index cache.
 
 Definition gray_hint_sound count (index : @indexed Empty_set) c A D B t u ok :=
-  cached_gray_side_sound index ok count c A D B t u.
+  cached_gray_side_sound index ok false count c A D B t u.
 
 Definition check_scheduled_gray := check_scheduled_with pure gray_side gray_hint.
 Definition check_scheduled_gray_sound :=
@@ -341,11 +358,18 @@ Definition check_external_gray := check_external_with pure gray_side gray_hint.
 Definition check_external_gray_sound :=
   check_external_with_sound pure gray_side gray_hint gray_hint_sound.
 
+Definition symbolic_hint count (index : @indexed Empty_set) :=
+  let cache := support_index index true count in
+  cached_gray_side index cache.
+
 Lemma symbolic_hint_sound count index c A D B t u :
   indexed_sound index -> ctx_at (decoded index) c = Some D ->
   eval_rty (decoded index) A = Some (arr B t u) ->
-  gray_hint count index c A = true -> symbolic_side D B t u = true.
-Proof. rewrite symbolic_side_correct. apply gray_hint_sound. Qed.
+  symbolic_hint count index c A = true -> symbolic_side D B t u = true.
+Proof.
+  intros indexed. rewrite symbolic_side_correct.
+  exact (cached_gray_side_sound index indexed true count c A D B t u).
+Qed.
 
-Definition check_scheduled_symbolic := check_scheduled_with pure symbolic_side gray_hint.
-Definition check_external_symbolic := check_external_with pure symbolic_side gray_hint.
+Definition check_scheduled_symbolic := check_scheduled_with pure symbolic_side symbolic_hint.
+Definition check_external_symbolic := check_external_with pure symbolic_side symbolic_hint.

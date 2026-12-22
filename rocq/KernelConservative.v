@@ -1,6 +1,6 @@
 From Stdlib Require Import Arith.PeanoNat Lists.List Lia FSets.FMapPositive.
 From CaTTExp Require Import TypingWith Weakening GrayMarks GrayMarksSubst Subst
-  CoreOperations CoreOperationScope CoreOperationSubstitution KernelOperations.
+  CoreOperations CoreOperationScope CoreOperationSubstitution KernelOperations KernelShapeUnfold.
 Import ListNotations.
 
 Section Unfold.
@@ -112,6 +112,22 @@ Proof.
   now rewrite (IH base), (unfold_tm_subst t s source), (unfold_tm_subst u s target).
 Qed.
 
+Lemma unfold_sealed_application_typed ms G s key entry :
+  PositiveMap.find key seals = Some entry ->
+  let head := seal_interface entry in
+  dst_tm (operation_parameters head) (uc (operation_arity head))
+    (seal_expansion entry) (ut (operation_result head)) ->
+  dst_sub ms (uc G) (us s) (uc (operation_arity head)) (operation_parameters head) ->
+  dst_tm ms (uc G) (um (apply_kernel (sealed_name key) head s))
+    (subst_ty (ut (operation_result head)) (us s)).
+Proof.
+  intros found head body args.
+  cbn [apply_kernel unfold_kernel_tm]. rewrite found.
+  exact (marked_substitute_tm kernel_symbols (kernel_heads no_seals) (kernel_coherence no_seals)
+    (kernel_operation no_seals) (fun _ => I) (operation_parameters head) (uc (operation_arity head))
+    (seal_expansion entry) (ut (operation_result head)) body ms (uc G) (us s) args).
+Qed.
+
 (* These premises are the interpretation laws for the closed interfaces.
    They concern occurrences in typed derivations, including those under
    coherence heads. The theorem does not assume an ambient context is pure. *)
@@ -119,11 +135,7 @@ Record unfolding_laws := {
   unfold_under_sub : forall ms G s D ns A,
     src_sub ms G s D ns -> scoped_ty (len D) A ->
     ut (subst_ty A s) = subst_ty (ut A) (us s);
-  unfold_coherence_side : forall D A t u,
-    src_ty [] D (arr A t u) ->
-    marked_side kernel_symbols (kernel_coherence seals) (kernel_operation seals) D A t u = true ->
-    marked_side kernel_symbols (kernel_coherence no_seals) (kernel_operation no_seals)
-      (uc D) (ut A) (um t) (um u) = true;
+  unfold_shapes_valid : seal_shapes_agree seals;
   unfold_sub_marks : forall ms G s D ns,
     src_sub ms G s D ns ->
     satisfies_parameters kernel_symbols (kernel_heads no_seals)
@@ -166,7 +178,8 @@ Proof.
       rewrite (unfold_under_sub laws ms G s D [] (arr A t u) args scoped).
       exact (marked_coh kernel_symbols (kernel_heads no_seals) (kernel_coherence no_seals) (kernel_operation no_seals) ms (uc G) (uc D) (ut A) (um t) (um u) (us s) (unfold_pasting D p)
         (unfold_kernel_context_typed [] D ctx)
-        (unfold_kernel_type_typed [] D _ ty) (unfold_coherence_side laws D A t u ty side)
+        (unfold_kernel_type_typed [] D _ ty)
+        (unfolding_preserves_gray_side seals (unfold_shapes_valid laws) D A t u side)
         (unfold_kernel_arguments_typed ms G s D [] args
           (marked_context_closed kernel_symbols (kernel_heads seals) (kernel_coherence seals)
             (kernel_operation seals) (fun _ => I) [] D ctx))).

@@ -82,8 +82,9 @@ python3 dag_query.py --scheduled \
 Use `--catt` for Finster–Mimram CaTT certificates, including DagSmall, DagMid
 and Horiz3 query 2. This mode caches head free-variable sets. The default
 uses the direct directed Gray rule and caches term supports by table ID.
-`--symbolic` uses the same verified cache and the factored Gray rule. All
-three modes memoize reference pairs during substitution comparisons.
+`--symbolic` uses the verified cache for small supports and keeps larger
+products factored. All three modes use a short reference comparison before
+starting the memoized comparison for a larger instantiation.
 Convert native mark claims with `dag_query.py --marks` and pass the result
 with `cattexp-reference --marks MARKS FILE`.
 
@@ -100,8 +101,9 @@ rocq compile -Q . CaTTExp DagReferenceCheck.v
 ```
 
 `--theory gray` selects the two-tier rule for an Agda export. Include
-`--with-marks` when its data includes mark claims. `--native` selects
-`native_compute` on Rocq installations built with native evaluation.
+`--with-marks` when its data includes mark claims. `--native` selects Rocq's
+native evaluator on installations built with native evaluation. In an
+opam switch, install `coq-native` to enable that evaluator.
 
 `kcheck --dagjson` exports can go directly to the Rocq checker. JSON
 defaults to Gray and includes any exported mark claims. `--problem`
@@ -159,13 +161,15 @@ prove weakening, substitution, and preservation of marks under typed
 substitution.
 
 `KernelOperations.v` supplies the DES and sealed interfaces. Registration
-checks the body with the earlier signatures and computes its unfolded body
-and its Gray support view. Applications use the closed interface.
+checks the body with the earlier signatures and checks its expanded body
+over the unfolded interface. It records the Gray support view at admission.
+Applications use the closed interface.
 `KernelOperationExamples.v` checks and unfolds a nested seal whose body
 inverts the application of another seal. Rocq verifies the unfolded type
-and the same mark verdict. `KernelConservative.v` states whole-derivation
-conservativity under the substitution, side-condition, mark and registered
-operation interpretation laws.
+and the same mark verdict. `KernelConservative.v` proves whole-derivation
+conservativity given the substitution, mark and registered-operation
+interpretation laws. `KernelShapeUnfold.v` proves that the shapes verified
+at registration preserve the Gray side condition under unfolding.
 
 `DesInterfaces.v` verifies the result types of all four DES operations
 over marked disk arities using the all-dimensional identity and composition
@@ -209,20 +213,31 @@ described above.
 
 ## Horiz3 query 2
 
-The compiled CaTT checker accepted the existing 779,079-entry certificate
-against its independent query table in the downstream readiness review. The
-review reported 51 seconds and 5.7 GB of memory.
-
-Run from `rocq/` after building the checker:
+The compiled CaTT checker accepts the 779,079-entry certificate against its
+independent query table. The original files are on the
+[`data/horiz3-certificate` branch](https://github.com/AHartNtkn/CaTTExp/tree/data/horiz3-certificate).
+From `rocq/`, fetch and check the existing certificate:
 
 ```sh
-python3 -u regenerate_horiz3.py .verification/horiz3
+git fetch origin refs/heads/data/horiz3-certificate
+mkdir -p .verification/horiz3
+for table in DagHoriz3Q2Data DagHoriz3Q2QTable; do
+  git show "FETCH_HEAD:$table.agda.xz" | xz -d > ".verification/horiz3/$table.agda"
+done
 python3 dag_query.py --scheduled \
   --query-table .verification/horiz3/DagHoriz3Q2QTable.agda \
   .verification/horiz3/DagHoriz3Q2Data.agda > .verification/horiz3.txt
 ./cattexp-reference --catt .verification/horiz3.txt
 ```
 
-The producer starts from the committed query and saves its descent cache
-locally. It reuses a completed answer on subsequent runs. The documented
-cold generation took about 79 minutes.
+To build the packed Rocq theorem from the same two files, use:
+
+```sh
+python3 dag_query.py --rocq --packed --native --scheduled \
+  --query-table .verification/horiz3/DagHoriz3Q2QTable.agda \
+  .verification/horiz3/DagHoriz3Q2Data.agda > .verification/Horiz3.v
+rocq compile -Q . CaTTExp .verification/Horiz3.v
+```
+
+The original producer is available through `regenerate_horiz3.py` for
+regenerating the answer from the committed query.

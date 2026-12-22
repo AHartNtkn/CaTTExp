@@ -2,15 +2,35 @@ open Reference_checker
 
 exception Input_error of string
 
-(* IDs are zero based in the stream and positive in the extracted checker. *)
-let rec positive_of_int n =
-  if n = 1 then XH
-  else if n land 1 = 0 then XO (positive_of_int (n lsr 1))
-  else XI (positive_of_int (n lsr 1))
-
-let reference n =
-  if n = max_int then raise (Input_error "reference exceeds supported file range");
-  positive_of_int (n + 1)
+(* IDs are zero based in the stream. Intern their positive representations
+   and share their binary prefixes. Sparse IDs still take the ordinary path. *)
+let reference =
+  let cache = ref (Array.make 1024 XH) in
+  let rec intern n =
+    if n = 1 then XH
+    else
+      let table = !cache in
+      let length = Array.length table in
+      if n < length then
+        match table.(n) with
+        | XH ->
+            let id = construct n in
+            table.(n) <- id;
+            id
+        | id -> id
+      else if n < 2 * length && length < (1 lsl 24) then
+        let extended = Array.make (2 * length) XH in
+        Array.blit table 0 extended 0 length;
+        cache := extended;
+        intern n
+      else construct n
+  and construct n =
+    let prefix = intern (n lsr 1) in
+    if n land 1 = 0 then XO prefix else XI prefix
+  in
+  fun n ->
+    if n = max_int then raise (Input_error "reference exceeds supported file range");
+    intern (n + 1)
 
 let natural n =
   let rec loop remaining acc =
@@ -18,18 +38,24 @@ let natural n =
   in
   loop n O
 
-let words line =
-  line |> String.split_on_char ' ' |> List.filter (fun word -> word <> "")
-
 let numbers line =
-  let convert word =
-    if word = "" || not (String.for_all (function '0' .. '9' -> true | _ -> false) word)
-    then raise (Input_error ("invalid natural number: " ^ word));
-    match int_of_string_opt word with
-    | Some n when n >= 0 -> n
-    | _ -> raise (Input_error ("natural number outside file range: " ^ word))
+  let size = String.length line in
+  let max_prefix = max_int / 10 and max_digit = max_int mod 10 in
+  let rec scan i acc =
+    if i = size then List.rev acc
+    else if line.[i] = ' ' then scan (i + 1) acc
+    else scan_number i 0 acc
+  and scan_number i value acc =
+    if i = size || line.[i] = ' ' then scan i (value :: acc)
+    else
+      let digit = Char.code line.[i] - Char.code '0' in
+      if digit < 0 || digit > 9 then
+        raise (Input_error "invalid natural number in certificate");
+      if value > max_prefix || (value = max_prefix && digit > max_digit) then
+        raise (Input_error "natural number outside file range");
+      scan_number (i + 1) (10 * value + digit) acc
   in
-  List.map convert (words line)
+  scan 0 []
 
 let rty levels =
   let rec loop ty = function

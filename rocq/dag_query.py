@@ -276,7 +276,7 @@ def emit_rocq(query, items, actions=None, external=None, *, theory="catt", packe
                     "symbolic": ("GraySymbolicRule", "symbolic_side")}[theory]
     scheduled = f"check_scheduled_{theory}"
     against = f"check_external_{theory}"
-    hint = "catt_hint" if theory == "catt" else "gray_hint"
+    hint = f"{theory}_hint"
     print("From Stdlib Require Import PArith.BinPos Lists.List.")
     print(f"From CaTTExp Require Import DagTable DagSchedule DagQueryEq DagCatt DagGray Pure {module}.")
     if packed:
@@ -344,7 +344,13 @@ def emit_rocq(query, items, actions=None, external=None, *, theory="catt", packe
         print(f"Definition verify q := {check}.")
     compute = "native_compute" if native else "vm_compute"
     print("Example accepted : verify root = true.")
-    print(f"Proof. {compute}. reflexivity. Qed.")
+    if packed:
+        # Qed checks the conversion through the selected evaluator. Avoid
+        # evaluating the large certificate once in a tactic and again at Qed.
+        cast = "native_cast_no_check" if native else "vm_cast_no_check"
+        print(f"Proof. {cast} (eq_refl true). Qed.")
+    else:
+        print(f"Proof. {compute}. reflexivity. Qed.")
     if packed and external is not None:
         sound = f"{theory}_hint_sound"
         proof = "accepted" if mark_data is None else (

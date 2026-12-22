@@ -262,30 +262,50 @@ Proof.
   intros [invertible pseudo]. split; intros flag; now rewrite flag in *.
 Qed.
 
+Definition seal_body_ok seals G ns body A expected :=
+  type_matches kernel_symbols (infer_kernel seals ns G body) A &&
+  includes_verdict (judge_kernel seals ns G body) expected.
+
 Definition register_seal (seals : kernel_seals) key interface body : option kernel_seals :=
   let D := operation_arity interface in
   let ns := operation_parameters interface in
   let A := operation_result interface in
-  match PositiveMap.find key seals, kernel_shape_tm seals body with
-  | None, Some shape =>
-      if type_matches kernel_symbols (infer_kernel seals ns D body) A &&
-         includes_verdict (judge_kernel seals ns D body) (operation_verdict interface)
+  let expanded := unfold_kernel_tm seals body in
+  let expected := operation_verdict interface in
+  match PositiveMap.find key seals, kernel_shape_tm seals body, kernel_shape_tm no_seals expanded with
+  | None, Some shape, Some expanded_shape =>
+      if seal_body_ok seals D ns body A expected &&
+         seal_body_ok no_seals (unfold_kernel_ctx seals D) ns expanded (unfold_kernel_ty seals A) expected &&
+         eqb_tm kernel_name kernel_name_eqb shape expanded_shape
       then Some (PositiveMap.add key
-        {| seal_interface := interface; seal_expansion := unfold_kernel_tm seals body; seal_shape := shape |} seals)
+        {| seal_interface := interface; seal_expansion := expanded; seal_shape := shape |} seals)
       else None
-  | _, _ => None
+  | _, _, _ => None
   end.
+
+Theorem register_seal_checks seals key interface body next :
+  register_seal seals key interface body = Some next ->
+  (seal_body_ok seals (operation_arity interface) (operation_parameters interface)
+     body (operation_result interface) (operation_verdict interface) = true /\
+   seal_body_ok no_seals (unfold_kernel_ctx seals (operation_arity interface))
+     (operation_parameters interface) (unfold_kernel_tm seals body)
+     (unfold_kernel_ty seals (operation_result interface)) (operation_verdict interface) = true).
+Proof.
+  unfold register_seal.
+  destruct (PositiveMap.find key seals), (kernel_shape_tm seals body),
+    (kernel_shape_tm no_seals (unfold_kernel_tm seals body)); try discriminate.
+  destruct (seal_body_ok _ _ _ _ _ _ && seal_body_ok _ _ _ _ _ _ &&
+            eqb_tm kernel_name kernel_name_eqb t t0) eqn:accepted; [|discriminate].
+  intros _. rewrite !andb_true_iff in accepted. exact (proj1 accepted).
+Qed.
 
 Theorem register_seal_typed seals key interface body next :
   register_seal seals key interface body = Some next ->
   kernel_typed seals (operation_parameters interface) (operation_arity interface) body
     (operation_result interface).
 Proof.
-  unfold register_seal.
-  destruct (PositiveMap.find key seals); [discriminate|].
-  destruct (kernel_shape_tm seals body); [|discriminate].
-  destruct (type_matches kernel_symbols _ _ && includes_verdict _ _) eqn:accepted; [|discriminate].
-  intros _. apply andb_true_iff in accepted as [typed _].
+  intros accepted. apply register_seal_checks in accepted as [accepted _].
+  apply andb_true_iff in accepted as [typed _].
   apply type_matches_sound in typed. now apply infer_kernel_sound.
 Qed.
 
@@ -294,11 +314,22 @@ Theorem register_seal_marks seals key interface body next :
   verdict_le (operation_verdict interface)
     (judge_kernel seals (operation_parameters interface) (operation_arity interface) body).
 Proof.
-  unfold register_seal.
-  destruct (PositiveMap.find key seals); [discriminate|].
-  destruct (kernel_shape_tm seals body); [|discriminate].
-  destruct (type_matches kernel_symbols _ _ && includes_verdict _ _) eqn:accepted; [|discriminate].
-  intros _. apply andb_true_iff in accepted as [_ marked]. now apply includes_verdict_sound.
+  intros accepted. apply register_seal_checks in accepted as [accepted _].
+  apply andb_true_iff in accepted as [_ marked]. now apply includes_verdict_sound.
+Qed.
+
+Theorem register_seal_expansion_typed seals key interface body next :
+  register_seal seals key interface body = Some next ->
+  (kernel_typed no_seals (operation_parameters interface) (unfold_kernel_ctx seals (operation_arity interface))
+    (unfold_kernel_tm seals body) (unfold_kernel_ty seals (operation_result interface)) *
+   verdict_le (operation_verdict interface)
+     (judge_kernel no_seals (operation_parameters interface) (unfold_kernel_ctx seals (operation_arity interface))
+       (unfold_kernel_tm seals body)))%type.
+Proof.
+  intros accepted. apply register_seal_checks in accepted as [_ expanded].
+  apply andb_true_iff in expanded as [typed marked]. split.
+  - apply type_matches_sound in typed. now apply infer_kernel_sound.
+  - now apply includes_verdict_sound.
 Qed.
 
 Definition check_kernel_expansion seals ms G t A :=

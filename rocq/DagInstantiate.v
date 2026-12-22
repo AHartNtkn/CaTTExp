@@ -217,23 +217,135 @@ Proof.
       split; [now apply inst_remember_valid|exact pair].
 Qed.
 
+(* Small comparisons do not allocate a memo. A single counter limits
+   the whole pending list, including branches of wide shared terms. *)
+Fixpoint pair_references (xs ys : list reference) : option (list (reference * reference)) :=
+  match xs, ys with
+  | [], [] => Some []
+  | x :: xs', y :: ys' => option_map (cons (x, y)) (pair_references xs' ys')
+  | _, _ => None
+  end.
+
+Lemma pair_references_sound s xs ys pairs a b :
+  pair_references xs ys = Some pairs ->
+  eval_args entries xs = Some a -> eval_args entries ys = Some b ->
+  (forall x y t u, In (x, y) pairs ->
+    term_at entries x = Some t -> term_at entries y = Some u -> subst_tm K t s = u) ->
+  compose K a s = b.
+Proof.
+  revert ys pairs a b. induction xs as [|x xs IH];
+    intros [|y ys] pairs a b paired left right related;
+    cbn [pair_references eval_args] in *; try discriminate.
+  - injection left as <-. now injection right as <-.
+  - destruct (pair_references xs ys) as [rest|] eqn:tail; [|discriminate].
+    injection paired as <-. cbn [In] in related.
+    destruct (term_at entries x) as [t|] eqn:term_x; [|discriminate].
+    destruct (term_at entries y) as [u|] eqn:term_y; [|discriminate].
+    destruct (eval_args entries xs) as [r|] eqn:args_x; [|discriminate].
+    destruct (eval_args entries ys) as [r'|] eqn:args_y; [|discriminate].
+    injection left as <-. injection right as <-. cbn [compose].
+    f_equal.
+    + exact (IH ys rest r r' tail eq_refl args_y
+        (fun p q a' b' present => related p q a' b' (or_intror present))).
+    + exact (related x y t u (or_introl eq_refl) term_x term_y).
+Qed.
+
+Fixpoint inst_quick fuel levels pending : option bool :=
+  match pending with
+  | [] => Some true
+  | (x, y) :: rest =>
+      match fuel with
+      | O => None
+      | S budget =>
+          match PositiveMap.find x raw with
+          | Some (item_var i) =>
+              if inst_var levels i y then inst_quick budget levels rest else Some false
+          | Some (item_coh h xs) =>
+              match PositiveMap.find y raw with
+              | Some (item_coh h' ys) =>
+                  if Pos.eqb h h' then
+                    match pair_references xs ys with
+                    | Some pairs => inst_quick budget levels (pairs ++ rest)
+                    | None => Some false
+                    end
+                  else Some false
+              | _ => Some false
+              end
+          | _ => Some false
+          end
+      end
+  end.
+
+Lemma inst_quick_sound fuel args s :
+  eval_args entries args = Some s ->
+  forall pending, inst_quick fuel (rev args) pending = Some true ->
+  forall x y t u, In (x, y) pending ->
+  term_at entries x = Some t -> term_at entries y = Some u -> subst_tm K t s = u.
+Proof.
+  intros sub. induction fuel as [|fuel IH]; intros [|[a b] rest] checked x y t u present left right;
+    try contradiction; try discriminate.
+  cbn [inst_quick] in checked.
+  destruct (PositiveMap.find a raw) as [[i|h xs| |d A|d A]|] eqn:raw_a; try discriminate.
+  - destruct (inst_var (rev args) i b) eqn:mapped; try discriminate.
+    destruct present as [first|later]; [|exact (IH rest checked x y t u later left right)].
+    injection first as <- <-. apply inst_var_sound in mapped.
+    destruct (indexed_ok a (item_var i) raw_a) as (v & found & seen).
+    cbn [eval_item] in seen. injection seen as <-.
+    unfold term_at in left. rewrite found in left. injection left as <-. cbn [subst_tm].
+    pose proof (eval_args_lookup index args s i b sub mapped). congruence.
+  - destruct (PositiveMap.find b raw) as [[i|h' ys| |d A|d A]|] eqn:raw_b; try discriminate.
+    destruct (Pos.eqb h h') eqn:same; try discriminate.
+    destruct (pair_references xs ys) as [pairs|] eqn:paired; try discriminate.
+    destruct present as [first|later].
+    + injection first as <- <-. apply Pos.eqb_eq in same. subst h'.
+      destruct (indexed_ok a (item_coh h xs) raw_a) as (vx & ex & evx).
+      destruct (indexed_ok b (item_coh h ys) raw_b) as (vy & ey & evy).
+      cbn [eval_item] in evx, evy.
+      destruct (PositiveMap.find h entries) as [[]|]; try discriminate.
+      destruct (eval_args entries xs) as [r|] eqn:src; try discriminate.
+      destruct (eval_args entries ys) as [r'|] eqn:tgt; try discriminate.
+      injection evx as <-. injection evy as <-.
+      unfold term_at in left, right. rewrite ex in left. rewrite ey in right.
+      injection left as <-. injection right as <-. cbn [subst_tm]. f_equal.
+      eapply pair_references_sound; [exact paired|exact src|exact tgt|].
+      intros p q l r'' in_pairs. apply (IH (pairs ++ rest) checked p q l r'').
+      apply in_or_app. now left.
+    + apply (IH (pairs ++ rest) checked x y t u); try assumption.
+      apply in_or_app. now right.
+Qed.
+
 Definition inst_shared fuel levels x y :=
-  match inst_memo fuel levels (PositiveMap.empty _) x y with
-  | Some _ => true
-  | None => false
+  match inst_quick 48 levels [(x, y)] with
+  | Some verdict => verdict
+  | None =>
+      match inst_memo fuel levels (PositiveMap.empty _) x y with
+      | Some _ => true
+      | None => false
+      end
   end.
 
 Lemma inst_shared_sound fuel args s x y t u :
   eval_args entries args = Some s -> term_at entries x = Some t -> term_at entries y = Some u ->
   inst_shared fuel (rev args) x y = true -> subst_tm K t s = u.
 Proof.
-  intros sub left right. unfold inst_shared.
-  destruct (inst_memo fuel (rev args) (PositiveMap.empty _) x y) as [next|] eqn:ran;
-    try discriminate.
-  assert (empty_valid : inst_cache_valid s (PositiveMap.empty _)).
-  { unfold inst_cache_valid, inst_known. intros. rewrite PositiveMap.gempty in H. discriminate. }
-  intros _. destruct (inst_memo_valid fuel args s sub _ _ _ next empty_valid ran) as [_ sound].
-  exact (sound t u left right).
+  intros sub left right. unfold inst_shared. intros accepted.
+  assert (finish : forall verdict, inst_quick 48 (rev args) [(x, y)] = verdict ->
+    (match verdict with
+     | Some result => result
+     | None => match inst_memo fuel (rev args) (PositiveMap.empty _) x y with
+               | Some _ => true | None => false end
+     end) = true -> subst_tm K t s = u).
+  { intros [[|]|] quick checked.
+    - exact (inst_quick_sound 48 args s sub [(x, y)] quick x y t u
+        (or_introl eq_refl) left right).
+    - discriminate.
+    - destruct (inst_memo fuel (rev args) (PositiveMap.empty _) x y) as [next|] eqn:ran;
+        try discriminate.
+      assert (empty_valid : inst_cache_valid s (PositiveMap.empty _)).
+      { unfold inst_cache_valid, inst_known. intros. rewrite PositiveMap.gempty in H. discriminate. }
+      destruct (inst_memo_valid fuel args s sub _ _ _ next empty_valid ran) as [_ sound].
+      exact (sound t u left right). }
+  exact (finish _ eq_refl accepted).
 Qed.
 
 Fixpoint inst_type fuel levels A B : bool :=

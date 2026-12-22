@@ -882,6 +882,8 @@ Asked by the coordinator: try the k-core comparisons at k = 2 with closure in ha
 
 ### 1.24 Plan: how close we are to removing SUB [2026-12-22, S64(c⁗)(ix); asked by Anthony through the coordinator]
 
+> **Checked 2026-12-22 (`reviews/sub-narrowing-plan-check-2026-12-22.md`): does not pass as written.** No circle, and (OBJ-low) and (LINV-intro-rel) are sound. But Core_def needs (MIX-refl) and (MIX-iso), its use for `grpd_1` on INIT sorts violates the target condition, and the rule count goes up. A smaller change is proposed there, unchecked: `linv_p` over FULL, and SUB cut to the k-cores with k ≥ 1.
+
 **Where it stands.** On paper, at sketch level, the groupoid core and every low core are derived terms with their lifting rules (§1.21, `low-cores-higher-cuts.md`). The k-cores (k ≥ 2) are open, and they are now one question with density (`k-core-by-homs.md`, r6). Closure of the k-test is reduced one level down (`k-test-closure.md`). The size of the replacement terms is not counted as a cost: they become opaque definitions (spec §1.1, S76), checked once and used by name. What is checked below is whether everything SUB gives can be *exported* that way.
 
 **1. Dependency check: what uses SUB, and is there a circle?**

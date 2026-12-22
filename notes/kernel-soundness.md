@@ -1551,13 +1551,13 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 | `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | (c′): datum terms; (O-init-g) with ⊗ at k = 1 by the core coreflection; (T-init) §39.7 | **yes**, from the datum (PR 1675). FULL-uni accepts a datum as evidence (spec §6.8) | covered, (T-init) by §39.7 and §40 row 17 |
 | `trunc n` | yes | yes | (c′) by datum terms for the per-former lemmas; **open for (T-init) and (O-pd)**, §39.7 | yes, from the datum (Lemma Tr) | covered: (T-init) and (O-pd) by §39.7, and (T-init) is also derived (§40, rows 17–18) |
 | `linv_p` | yes | yes | (c′) via its datum terms | **yes**, from the datum (PR 1675) | covered (the carrier clause of S82 D4 is with its owner) |
-| user schemes | automatic in C | per scheme, Theorem 9.5′'s hypotheses (`mark-schemes.md`, the natural reading: the ∀-factor is a space of natural sections over the core of the parameter object, closed under the limits and base changes of A §3) | (c′) per clause and per evidence form, below the table | **what can fail**: closure of the scheme's clauses under transport along D; with (CYL-ind), conj also carries ind, as the pasting of ind(d) with the interchange of the two conjugations; (S-∀-nat) is the instance | covered exactly when (d) holds for the scheme (PR 1675). In C, cylinders of parameters are restricted to D (R1) |
+| user schemes | automatic in C | per scheme, Theorem 9.5′'s hypotheses (`mark-schemes.md`, the natural reading: the ∀-factor is a space of natural sections over the core of the parameter object, closed under the limits and base changes of A §3) | (c′) per clause and per evidence form, below the table | **what can fail**: closure of the scheme's clauses under transport along D; with (CYL-ind), conj also carries ind, as the pasting of ind(d) with the interchange of the two conjugations; (S-∀-nat) is the instance | covered exactly when (d) holds for the scheme (PR 1675). |
 | `inv` from towers (entailment certificates into Inv, cyclic fixE projections, (INV-clock)) | — | — | fail in C (§12, Lemma T ⇒) | — | item (h), §38.7: read as Inv-tower marks relative to the syntactic certificate, as A II does for the clock |
 
 **User schemes with (CYL-ind), and its instance (S-∀-nat): (c′) at every evidence form.** For a general invariant A, the displayed part of ind(d) is the transport of d's displayed part along the contraction of the glued E_δ (Theorem 9.5′ item 8, *Gluing*), and the forms below are the case A := the cylinders of inst(e, −) (drafted against R1–R4 of `reviews/s-forall-nat-check-2026-12-22.md`; in house). For each form, how inst(e, −) and nat(e; d) are given in the gluing:
 - *Neutral:* `!`, hyp(x) of (S-mark), (S-sub), and their (S-proj) and (S-∀) instances. nat is primitive. Its displayed part is the action of the displayed natural section on the glued path.
 - *(opq-mark):* neutral in the syntax. The C5⁺ corollary is stated for unfolded terms, and a model interprets o as its body. No cell joins o[σ] to its body.
-- *Computed, each with an `inv` computation cell (R2):*
+- *Computed* (evidence at a ∀-clause is defined as the recipe's natural section, `mark-schemes.md` Theorem 9.5′ item 9):
   - (S-coh′) and coherence cases: nat is a coherence comparison.
   - Closure and entailment certificates: nat is the certificate's recipe applied to d (Theorem 9.5′ item 6′).
   - conj(c; e_c, e): the pasting described in the table row.
@@ -1566,7 +1566,7 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
   - (S-intro) witnesses, (GRPD-intro) and (TRUNC-intro) with their (GLB) restrictions, and (GRPD-intro-rel): the witness term's action on d.
 - *Property-valued R:* can, rel(p; e), cut(m; s), intro(e) and the other gap-mark forms. nat is a mark, so nothing is computed.
 - *Tower-sourced:* clock (INV-clock), cyclic fixE, entailments into Inv. These are allowed as the evidence e, read as in item (h) of §38.7. They are allowed in the cells of a parameter cylinder d too (no R1, PR 2195). There the gluing displays them as equivalences (§46.3 step 1). In C's own interpretation they are not paths (§46.1).
-- *Q-comparisons on d (R4)* are by recursion on all of Q's clauses, ∀-clauses included (second check, A). They are checked `inv` cells, so they are glued as `inv` cells (A §1 item 2). R3 is their finite bound.
+- *Q-comparisons on d* are the primitive judgment e ≈_c e′, at every user scheme, glued as paths over c (§46.3 step 2).
 
 
 **Status:** the lemma and table are written. Two inputs are asked of owners: the lemma for transport of `grpd_k` / `trunc` data along D (requested in grpd-datum §4), and (K2) for the map-level use rule. `mix` is covered by spec §8.1's conj evidence. `linv_p` waits on S82 D4. Item (h) is attempted in §39.6.

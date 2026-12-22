@@ -81,15 +81,15 @@ Thread "Settle chapter 8's multimap judgment" (S40 owner again), with S26j's bin
   - **Λ and β on cells for the left residual** (2026-12-22, part of (e4)). These are the formers `rl n` and `rb n d` of `BrepMMSlot`, over residual BREP's Λ telescope for A\C with an apex of n objects and a cell body. `rl` gives Λα : Λ∂⁻α → Λ∂⁺α at every level. `rb` gives β at 2-cell bodies, (⟪A, Λα⟫ ▹ e^ℓ) ∗₁ β_v ⇛ β_u ∗₁ α, and its reverse. The examples check:
     - the exact types of Λ at a 2-cell and a 3-cell;
     - β's type, against a hand-built composite whose two sides are both well typed;
-    - three negatives.
+    - four negatives, including a nonempty Δ.
 
-    These give the level-1 goals c and ε of the left evaluation row. **Only \ is encoded.** A lax cell of maps ⟪Φ⟫ → C/A is a multimap (Φ, D¹, A ▸ C), with the time slot before A. So it is not a kernel cell of ⟪Φ, A⟫ → C, and / needs the time slot in its gap (spec §8.3). That needs multimaps with a time slot inside the list. **Still open in (e4):** η on cells, β at bodies of dimension ≥ 3, the inverse laws, the cone rule on cells, and Δ nonempty;
+    These are the left evaluation row's level-1 goals c and ε, in the case where the faces are Λu and Λv and the collars are β_u and β_v. Arbitrary collars, and the invertibility of ε, are not encoded. **Only \ is encoded.** A lax cell of maps ⟪Φ⟫ → C/A is a multimap (Φ, D¹, A ▸ C), with the time slot before A. So it is not a kernel cell of ⟪Φ, A⟫ → C, and / needs the time slot in its gap (spec §8.3). That needs multimaps with a time slot inside the list. **Still open in (e4):** η on cells, β at bodies of dimension ≥ 3, the inverse laws, the cone rule on cells, and Δ nonempty;
   - the (×-out) row types (types only; inhabitants need C1′ and the gap mark, which belong to thread "Get the groupoid core by comprehension").
 - **Open:**
   - the inverse laws of each pair and the higher coherences between the laws;
   - ⟪L, α, R⟫'s compatibility with composition of cells;
   - the laws in `CaTTExp.Kernel`'s combined signature;
   - A1 in the kernel's main mark judgment;
-  - the goals at levels ≥ 1 of every inner-slot row. They need the slot laws' action on cells (e1). Λ and β on cells for the left residual are now encoded (below);
+  - the goals at levels ≥ 1 of every inner-slot row. They need the slot laws' action on cells (e1). Λ and β on cells for the left residual are now encoded (above);
   - the pair row's ε at R nonempty. It needs ⟪–, β_⊗, W⟫, which is a cell in a slot with inputs to its right, so β_⊗ must carry an `inv` mark. No mark function here gives it one;
   - (e2)–(e6) as in §5.

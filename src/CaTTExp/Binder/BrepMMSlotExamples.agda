@@ -50,10 +50,13 @@
 --     type), Λ on a 3-cell (exact type), and β_α in both directions,
 --     whose type is checked against a hand-built
 --     (⟪A, Λα⟫ ▹ e^ℓ) ∗₁ β_v ⇛ β_u ∗₁ α with well-typed sides.
---     Negatives: rl at a map body, rb at a 3-cell body, and a body over
---     ⟪U, A⟫ → C in a well-formed context. These are the level-1 goals
---     c and ε of the left evaluation row; the inner-slot rows' level-1
---     goals also need the slot laws' action on cells (S40(e1)).
+--     Negatives: rl at a map body, rb at a 3-cell body, a body over
+--     ⟪U, A⟫ → C in a well-formed context, and a nonempty Δ. These are
+--     the left evaluation row's level-1 goals c and ε in the case where
+--     the faces are Λu, Λv and the collars β_u, β_v (A\C, Δ empty);
+--     arbitrary collars and ε's invertibility are not encoded. The
+--     inner-slot rows' level-1 goals also need the slot laws' action on
+--     cells (S40(e1)).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -632,6 +635,11 @@ cell-negs :
   tyOf Γc′ (ΛC (arr (arr ⋆ (lstT (var 2 ∷ var 0 ∷ [])) (var 1)) (var 3) (var 4)) (var 5)) ∷ [] ≡
   nothing ∷ nothing ∷ nothing ∷ []
 cell-negs = refl
+
+-- Negative: a telescope with a nonempty bound part Δ (one object before
+-- the tags) is rejected (rl is stated for Δ empty).
+cell-neg-Δ : tyOf Γc (bnd (rl 1) 0 (ε ▸ ⋆ ▸ tag ⋆ (var 0) ▸ tag ⋆ (var 1) ▸ tag ⋆ (var 2) ▸ tag Bc₂ (var 5)) ⟨⟩) ≡ nothing
+cell-neg-Δ = refl
 
 -- The context of the last negative is well formed, so it is rejected by
 -- the former's check of the body against the entry.

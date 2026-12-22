@@ -23,7 +23,7 @@ import CaTTExp.Pure as P
 import CaTTExp.Signature as Old
 import CaTTExp.Syntax as OSyn
 open import CaTTExp.Binder.Brep using (BF; pt)
-open import CaTTExp.Binder.Full using (FB; bB; fB; kFull; kIota; kIntro; kEps; kEpsI; kEta; kEtaI; kMk)
+open import CaTTExp.Binder.Full using (FB; bB; fB; kFull; kIota; kIntro; kEps; kMk; kLift; kLiftE)
 import CaTTExp.Binder.Full as Fu
 open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
 
@@ -167,22 +167,20 @@ baseI = baseOf TbI
 introTel : Tm → Ty → Tm → Ctx
 introTel W B h = introTelOf TbI baseI W B h
 
-intro eps epsI : Tm → Ty → Tm → Tm
+intro eps : Tm → Ty → Tm → Tm
 intro W B h = bnd (fB kIntro) 0 (introTel W B h) ⟨⟩
 eps   W B h = bnd (fB kEps)   0 (introTel W B h) ⟨⟩
-epsI  W B h = bnd (fB kEpsI)  0 (introTel W B h) ⟨⟩
 
 -- ⟨ι⟩ : Inv(Y) → Inv(Y). Its premise c(w ; ι) inv holds by (FULL-mark).
 _ : tyOf ΓY (intro InvY (arr ⋆ InvY LY) ιI) ≡ just (arr ⋆ InvY InvY)
 _ = refl
 
--- ε : ι ∘ ⟨ι⟩ ⇒ ι, and ε⁻; both with well-formed types.
+-- ε : ι ∘ ⟨ι⟩ ⇒ ι, with a well-formed type (no primitive ε⁻).
 _ : tyOf ΓY (eps InvY (arr ⋆ InvY LY) ιI)
     ≡ just (arr (arr ⋆ InvY LY) (comp (intro InvY (arr ⋆ InvY LY) ιI) (arr ⋆ InvY InvY) LY ιI) ιI)
 _ = refl
 
-_ : wfTy ΓY (eps InvY (arr ⋆ InvY LY) ιI) ∷ wfTy ΓY (epsI InvY (arr ⋆ InvY LY) ιI) ∷ []
-    ≡ true ∷ true ∷ []
+_ : wfTy ΓY (eps InvY (arr ⋆ InvY LY) ιI) ≡ true
 _ = refl
 
 -- Through a further map: W := ⊤ with a point p : ⊤ → Inv(Y) in Γ, and
@@ -196,16 +194,16 @@ hp = comp (var 1) (arr ⋆ one InvY) LY ιI
 _ : tyOf Γp (intro one (arr ⋆ one LY) hp) ≡ just (arr ⋆ one InvY)
 _ = refl
 
--- η : ⟨ι ∘ f⟩ ⇒ f for f := p : ⊤ → Inv(Y), and η⁻.
-etaTel : Ctx
-etaTel = TbI ▸ tag ⋆ one ▸ tag (arr ⋆ one InvY) (var 1)
+-- η, derived: η_f := the lift of ε_{ι∘f} (premise variant y = 1),
+-- with its triangle E (Binder.Full's etaOf, etaTriOf).
+ηp Eηp : Tm
+ηp  = FC.etaOf    TbI baseI one (var 1)
+Eηp = FC.etaTriOf TbI baseI one (var 1)
 
-_ : tyOf Γp (bnd (fB kEta) 0 etaTel ⟨⟩)
-    ≡ just (arr (arr ⋆ one InvY) (intro one (arr ⋆ one LY) hp) (var 1))
+_ : tyOf Γp ηp ≡ just (arr (arr ⋆ one InvY) (intro one (arr ⋆ one LY) hp) (var 1))
 _ = refl
 
-_ : wfTy Γp (bnd (fB kEta) 0 etaTel ⟨⟩) ∷ wfTy Γp (bnd (fB kEtaI) 0 etaTel ⟨⟩) ∷ []
-    ≡ true ∷ true ∷ []
+_ : wfTy Γp ηp ∷ wfTy Γp Eηp ∷ [] ≡ true ∷ true ∷ []
 _ = refl
 
 -- ι is full on cells: a 2-cell α : hp ⇒ hp′ between two maps through ι
@@ -281,10 +279,11 @@ _ = refl
 _ : ok (tyOf ΓY (fullOf (ε ▸ tag ⋆ one ▸ tag ⋆ LY ▸ arr ⋆ one LY ▸[ minv ∷ [] ] tag (arr ⋆ one LY) (bvar 0 2)))) ≡ true
 _ = refl
 
--- ε, ε⁻, η, η⁻ are inv (MarksBG's formerMarks, as Binder.Full's head-mark clause).
-_ : mark ΓY minv (eps InvY (arr ⋆ InvY LY) ιI) ∷ mark Γp minv (bnd (fB kEta) 0 etaTel ⟨⟩)
+-- ε, the derived η and its triangle are inv (MarksBG's formerMarks, as
+-- Binder.Full's head-mark clause).
+_ : mark ΓY minv (eps InvY (arr ⋆ InvY LY) ιI) ∷ mark Γp minv ηp ∷ mark Γp minv Eηp
     ∷ mark ΓY minv (intro InvY (arr ⋆ InvY LY) ιI) ∷ []
-    ≡ true ∷ true ∷ false ∷ []
+    ≡ true ∷ true ∷ true ∷ false ∷ []
 _ = refl
 
 ------------------------------------------------------------------------

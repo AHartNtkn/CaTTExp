@@ -13,8 +13,9 @@
 --     open term is typed: the closed one is accepted), or both are
 --     rejected.
 -- Covered: Inv(Y) and ι; ⟨ι⟩ (premise by FULL-mark at the generic
--- point); ε, ε⁻; ⟨p ; ι⟩ over a context whose types contain binder
--- occurrences; η, η⁻; ⟨α⟩ for a 2-cell α (ι full on cells); premises
+-- point); ε; ⟨p ; ι⟩ over a context whose types contain binder
+-- occurrences; the derived η and its triangle; the lift of a 2-cell
+-- β and its comparison; ⟨α⟩ for a 2-cell α (ι full on cells); premises
 -- that read Γ's marks (accepted with θ inv, rejected without), an
 -- object mark (grpd_1); the negatives of FullExamples (h := id, a cell
 -- between maps not through ι). FULL's mk premise entries are nested
@@ -77,25 +78,30 @@ _ = refl
 _ : agrees FE.ΓY FE.InvY ∷ agrees FE.ΓY FE.ιI
   ∷ agrees FE.ΓY (FE.intro FE.InvY (O.arr O.⋆ FE.InvY FE.LY) FE.ιI)
   ∷ agrees FE.ΓY (FE.eps FE.InvY (O.arr O.⋆ FE.InvY FE.LY) FE.ιI)
-  ∷ agrees FE.ΓY (FE.epsI FE.InvY (O.arr O.⋆ FE.InvY FE.LY) FE.ιI)
   ∷ []
-    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
 -- ... and accepted (not both rejected).
 _ : is-just (closedTy FE.ΓY (FE.eps FE.InvY (O.arr O.⋆ FE.InvY FE.LY) FE.ιI))
-  ∷ is-just (closedTy FE.ΓY (FE.epsI FE.InvY (O.arr O.⋆ FE.InvY FE.LY) FE.ιI))
   ∷ is-just (closedTy FE.Γp (FE.intro FE.one (O.arr O.⋆ FE.one FE.LY) FE.hp))
-  ∷ is-just (closedTy FE.Γp (O.bnd (fB kEtaI) 0 FE.etaTel O.⟨⟩)) ∷ []
-    ≡ true ∷ true ∷ true ∷ true ∷ []
+  ∷ is-just (closedTy FE.Γp FE.Eηp) ∷ []
+    ≡ true ∷ true ∷ true ∷ []
 _ = refl
 
 -- Over Γp = (Y, p : ⊤ → Inv(Y)): its type contains binder occurrences.
 _ : agrees FE.Γp (FE.intro FE.one (O.arr O.⋆ FE.one FE.LY) FE.hp)
-  ∷ agrees FE.Γp (O.bnd (fB kEta) 0 FE.etaTel O.⟨⟩)
-  ∷ agrees FE.Γp (O.bnd (fB kEtaI) 0 FE.etaTel O.⟨⟩)
-  ∷ is-just (closedTy FE.Γp (O.bnd (fB kEta) 0 FE.etaTel O.⟨⟩)) ∷ []
+  ∷ agrees FE.Γp FE.ηp
+  ∷ agrees FE.Γp FE.Eηp
+  ∷ is-just (closedTy FE.Γp FE.ηp) ∷ []
     ≡ true ∷ true ∷ true ∷ true ∷ []
+_ = refl
+
+-- (FULL-lift) of a 2-cell β between maps into Inv(Y), and E_β.
+_ : agrees FE.Γc (FE.lift 0 (O.var 3)) ∷ agrees FE.Γc (FE.E 0 (O.var 3))
+  ∷ is-just (closedTy FE.Γc (FE.lift 0 (O.var 3))) ∷ is-just (closedTy FE.Γc (FE.E 0 (O.var 3)))
+  ∷ agrees FE.Γc (FE.lift 1 (O.var 3)) ∷ is-just (closedTy FE.Γc (FE.lift 1 (O.var 3))) ∷ []
+    ≡ true ∷ true ∷ true ∷ true ∷ true ∷ false ∷ []
 _ = refl
 
 -- ι full on cells, and ε on a cell.

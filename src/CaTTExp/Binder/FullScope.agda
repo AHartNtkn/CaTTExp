@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- FULL's result types are scoped where the telescope is
 -- (BinderLaws.res-sc): every free variable of a result comes from an
--- entry of the telescope, read off by base4/ext7/ext6, and the
+-- entry of the telescope, read off by base4/ext7/extL, and the
 -- constructions (composites, intro, the ε/η cylinders, identities and
 -- vertical composites of the inverse laws) only combine such terms
 -- with bound variables and closed coherences.
@@ -151,40 +151,6 @@ module FullScopeGen (K B : Set)
     ... | nothing with e
     ...   | ()
 
-    ext6U-sc : ∀ b Tb mW mf tW tf {e} → untag tW ≡ mW → untag tf ≡ mf →
-               T (scB? b) → T (scTel? n Tb) → T (scTy? n tW) → T (scTy? n tf) →
-               ext6U b Tb mW mf ≡ just e → T (scX? e)
-    ext6U-sc b Tb (just (⋆ , W′)) (just (B′ , f′)) tW tf eW ef pb pTb pW pf e
-      with ifj (overΓ W′ ∧ overΓTy B′ ∧ overΓ f′ ∧ (base1 B′ ==Ty arr ⋆ W′ (fullOf Tb))) e
-    ... | _ , refl =
-      mkX pb pTb (snd (untag-sc tW pW eW)) (fst (untag-sc tf pf ef)) (snd (untag-sc tf pf ef))
-    ext6U-sc b Tb nothing                _ _ _ _ _ _ _ _ _ ()
-    ext6U-sc b Tb (just (arr _ _ _ , _)) _ _ _ _ _ _ _ _ _ ()
-    ext6U-sc b Tb (just (⋆ , _)) nothing   _ _ _ _ _ _ _ _ ()
-
-    ext6M-sc : ∀ b Tb es {e} → T (scB? b) → T (scTel? n Tb) → T (scEs es) →
-               ext6M (just b) Tb es ≡ just e → T (scX? e)
-    ext6M-sc b Tb ((_ , a1) ∷ (_ , a2) ∷ (_ , a3) ∷ (_ , a4) ∷ ([] , tW) ∷ ([] , tf) ∷ []) pb pTb p e =
-      ext6U-sc b Tb (untag tW) (untag tf) tW tf refl refl pb pTb
-        (∧-l {scTy? n tW} p5) (∧-l {scTy? n tf} (∧-r {scTy? n tW} p5)) e
-      where
-      p5 = ∧-r {scTy? n a4} (∧-r {scTy? n a3} (∧-r {scTy? n a2} (∧-r {scTy? n a1} p)))
-    ext6M-sc b Tb [] _ _ _ ()
-    ext6M-sc b Tb ((_ , _) ∷ []) _ _ _ ()
-    ext6M-sc b Tb ((_ , _) ∷ (_ , _) ∷ []) _ _ _ ()
-    ext6M-sc b Tb ((_ , _) ∷ (_ , _) ∷ (_ , _) ∷ []) _ _ _ ()
-    ext6M-sc b Tb ((_ , _) ∷ (_ , _) ∷ (_ , _) ∷ (_ , _) ∷ []) _ _ _ ()
-    ext6M-sc b Tb ((_ , _) ∷ (_ , _) ∷ (_ , _) ∷ (_ , _) ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
-    ext6M-sc b Tb ((_ , _) ∷ (_ , _) ∷ (_ , _) ∷ (_ , _) ∷ ([] , _) ∷ []) _ _ _ ()
-    ext6M-sc b Tb ((_ , _) ∷ (_ , _) ∷ (_ , _) ∷ (_ , _) ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
-    ext6M-sc b Tb ((_ , _) ∷ (_ , _) ∷ (_ , _) ∷ (_ , _) ∷ ([] , _) ∷ ([] , _) ∷ _ ∷ _) _ _ _ ()
-
-    ext6-sc : ∀ Tel {e} → T (scTel? n Tel) → ext6 Tel ≡ just e → T (scX? e)
-    ext6-sc Tel p e with base4 Tel in eb
-    ... | just b = ext6M-sc b (takeC 4 Tel) (entries Tel) (base4-sc Tel p eb) (takeC-sc 4 Tel p) (entries-sc Tel p) e
-    ... | nothing with e
-    ...   | ()
-
     ------------------------------------------------------------------
     -- The constructions.
 
@@ -238,10 +204,6 @@ module FullScopeGen (K B : Set)
       mkArr (liftF-sc Tb b W (arr A a₁ a₂) pTb pb pW (arrA (arr A a₁ a₂) p))
             (introOf-sc Tb b W (arr A a₁ a₂) s pTb pb pW (arrA (arr A a₁ a₂) p) (arrS (arr A a₁ a₂) s p))
             (introOf-sc Tb b W (arr A a₁ a₂) t pTb pb pW (arrA (arr A a₁ a₂) p) (arrT (arr A a₁ a₂) s p))
-
-    etaAt-sc : ∀ Tb W B f → T (scTel? n Tb) → T (scTm? n W) → T (scTy? n B) → T (scTm? n f) →
-               T (scTm? n (etaAt Tb W B f))
-    etaAt-sc Tb W B f pTb pW pB pf = bndS (ext▸ (ext▸ pTb (mkArr tt pW pW)) (mkArr pB pf pf))
 
     whTm-sc : ∀ Tb b g A → T (scTel? n Tb) → T (scB? b) → T (scTm? n g) → T (scTy? n A) →
               T (scTm? n (whTm Tb b g A))
@@ -324,65 +286,57 @@ module FullScopeGen (K B : Set)
       epsTy-sc h A ph pA =
         mkArr (ScAtR.tpsc (scAt (dim A)) A pA) (ScAtR.psc (scAt (dim A)) h A ph pA) (ScAtR.lsc (scAt (dim A)) h A ph pA)
 
-      epsITy-sc : ∀ h A → T (scTm? n h) → T (scTy? n A) → T (scTy? n (E.epsITy h A))
-      epsITy-sc h A ph pA =
-        mkArr (ScAtR.tpsc (scAt (dim A)) A pA) (ScAtR.lsc (scAt (dim A)) h A ph pA) (ScAtR.psc (scAt (dim A)) h A ph pA)
+    ------------------------------------------------------------------
+    -- extL (the lift's telescope).
 
-    module EtaSc (Tb : Ctx) (b : Base4) (W : Tm) (pTb : T (scTel? n Tb)) (pb : T (scB? b)) (pW : T (scTm? n W)) where
-      module E = EtaCyl Tb b W
+    extLU-sc : ∀ y b Tb mW mu mu′ mα πs tW tu tu′ tα {e} →
+               untag tW ≡ mW → untag tu ≡ mu → untag tu′ ≡ mu′ → untag tα ≡ mα →
+               T (scB? b) → T (scTel? n Tb) → T (scTy? n tW) → T (scTy? n tu) → T (scTy? n tu′) → T (scTy? n tα) →
+               extLU y b Tb mW mu mu′ mα πs ≡ just e → T (scX? e)
+    extLU-sc y b Tb (just (⋆ , W′)) (just (Bu , u)) (just (Bu′ , u′)) (just (Bα , α)) πs tW tu tu′ tα
+             eW eu eu′ eα pb pTb pW pu pu′ pα e
+      with ifj (overΓ W′ ∧ overΓTy Bu ∧ overΓ u ∧ overΓ u′ ∧ overΓ α ∧ (Bu ==Ty Bu′) ∧
+                (base1 Bu ==Ty arr ⋆ W′ (fullOf Tb)) ∧ (Bα ==Ty whTy Tb b (arr Bu u u′)) ∧
+                (πs ≈Es liftPrem y Bα α)) e
+    ... | _ , refl =
+      mkX pb pTb (snd (untag-sc tW pW eW))
+          (mkArr (fst (untag-sc tu pu eu)) (snd (untag-sc tu pu eu)) (snd (untag-sc tu′ pu′ eu′)))
+          (snd (untag-sc tα pα eα))
+    extLU-sc y b Tb nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extLU-sc y b Tb (just (arr _ _ _ , _)) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extLU-sc y b Tb (just (⋆ , _)) nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extLU-sc y b Tb (just (⋆ , _)) (just _) nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
+    extLU-sc y b Tb (just (⋆ , _)) (just _) (just _) nothing _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ()
 
-      cylOf-sc : ∀ t A → T (scTm? n t) → T (scTy? n A) → T (scTm? n (E.cylOf t A))
-      cylOf-sc t ⋆           pt _  = pt
-      cylOf-sc t (arr B a c) pt pA = etaAt-sc Tb W (arr B a c) t pTb pW pA pt
+    extLM-sc : ∀ y b Tb es {e} → T (scB? b) → T (scTel? n Tb) → T (scEs es) →
+               extLM y (just b) Tb es ≡ just e → T (scX? e)
+    extLM-sc y b Tb ((_ , a1) ∷ (_ , a2) ∷ (_ , a3) ∷ (_ , a4) ∷ ([] , tW) ∷ ([] , tu) ∷ ([] , tu′) ∷ ([] , tα) ∷ πs)
+             pb pTb p e =
+      extLU-sc y b Tb (untag tW) (untag tu) (untag tu′) (untag tα) πs tW tu tu′ tα refl refl refl refl pb pTb
+        (∧-l {scTy? n tW} p5) (∧-l {scTy? n tu} p6) (∧-l {scTy? n tu′} p7) (∧-l {scTy? n tα} p8) e
+      where
+      p5 = ∧-r {scTy? n a4} (∧-r {scTy? n a3} (∧-r {scTy? n a2} (∧-r {scTy? n a1} p)))
+      p6 = ∧-r {scTy? n tW} p5
+      p7 = ∧-r {scTy? n tu} p6
+      p8 = ∧-r {scTy? n tu′} p7
+    extLM-sc y b Tb [] _ _ _ ()
+    extLM-sc y b Tb (_ ∷ []) _ _ _ ()
+    extLM-sc y b Tb (_ ∷ _ ∷ []) _ _ _ ()
+    extLM-sc y b Tb (_ ∷ _ ∷ _ ∷ []) _ _ _ ()
+    extLM-sc y b Tb (_ ∷ _ ∷ _ ∷ _ ∷ []) _ _ _ ()
+    extLM-sc y b Tb (_ ∷ _ ∷ _ ∷ _ ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
+    extLM-sc y b Tb (_ ∷ _ ∷ _ ∷ _ ∷ ([] , _) ∷ []) _ _ _ ()
+    extLM-sc y b Tb (_ ∷ _ ∷ _ ∷ _ ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
+    extLM-sc y b Tb (_ ∷ _ ∷ _ ∷ _ ∷ ([] , _) ∷ ([] , _) ∷ []) _ _ _ ()
+    extLM-sc y b Tb (_ ∷ _ ∷ _ ∷ _ ∷ ([] , _) ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
+    extLM-sc y b Tb (_ ∷ _ ∷ _ ∷ _ ∷ ([] , _) ∷ ([] , _) ∷ ([] , _) ∷ []) _ _ _ ()
+    extLM-sc y b Tb (_ ∷ _ ∷ _ ∷ _ ∷ ([] , _) ∷ ([] , _) ∷ ([] , _) ∷ (_ ∷ _ , _) ∷ _) _ _ _ ()
 
-      mmT-sc : ∀ t A → T (scTm? n t) → T (scTy? n A) → T (scTm? n (E.mmT t A))
-      mmT-sc t ⋆             pt _  = pt
-      mmT-sc t A@(arr _ _ _) pt pA =
-        introOf-sc Tb b W (whTy Tb b A) (whTm Tb b t A) pTb pb pW (whTy-sc Tb b A pTb pb pA) (whTm-sc Tb b t A pTb pb pt pA)
-
-      At = ScAtR E.Pη E.Lη E.TPη E.TLη
-
-      scAt : ∀ k → At k
-      scAt zero = record
-        { psc  = mmT-sc
-        ; tpsc = λ A pA → liftF-sc Tb b W (whTy Tb b A) pTb pb pW (whTy-sc Tb b A pTb pb pA)
-        ; lsc  = λ t A pt _ → pt
-        ; tlsc = λ A pA → pA
-        }
-      scAt (suc k) = record { psc = pS ; tpsc = tpS ; lsc = lS ; tlsc = tlS }
-        where
-        open ScAtR (scAt k)
-
-        pS : ∀ t A → T (scTm? n t) → T (scTy? n A) → T (scTm? n (E.Pη (suc k) t A))
-        pS t A pt pA =
-          CS.rwI-sc k (dim A) (E.Pη k t A) (E.TPη k A) (E.Lη k (Cy.tgtAt k A) (Cy.baseAt k A))
-            (E.cylOf (Cy.tgtAt k A) (Cy.baseAt k A)) (not (k ==ℕ 0)) (psc t A pt pA) (tpsc A pA)
-            (lsc (Cy.tgtAt k A) (Cy.baseAt k A) (CS.tgtAt-sc k A pA) (CS.baseAt-sc k A pA))
-            (λ _ → cylOf-sc (Cy.tgtAt k A) (Cy.baseAt k A) (CS.tgtAt-sc k A pA) (CS.baseAt-sc k A pA))
-
-        lS : ∀ t A → T (scTm? n t) → T (scTy? n A) → T (scTm? n (E.Lη (suc k) t A))
-        lS t A pt pA =
-          CS.lwI-sc k (dim A) (E.cylOf (Cy.srcAt k A) (Cy.baseAt k A)) (E.Pη k (Cy.srcAt k A) (Cy.baseAt k A))
-            (E.Lη k t A) (E.TLη k A) (not (k ==ℕ 0))
-            (λ _ → cylOf-sc (Cy.srcAt k A) (Cy.baseAt k A) (CS.srcAt-sc′ k A pA) (CS.baseAt-sc k A pA))
-            (psc (Cy.srcAt k A) (Cy.baseAt k A) (CS.srcAt-sc′ k A pA) (CS.baseAt-sc k A pA))
-            (lsc t A pt pA) (tlsc A pA)
-
-        tpS : ∀ A → T (scTy? n A) → T (scTy? n (E.TPη (suc k) A))
-        tpS ⋆           _ = tt
-        tpS (arr A s u) p with k ==ℕ dim A
-        ... | true  = mkArr (tpsc A (arrA A p)) (psc s A (arrS A s p) (arrA A p)) (lsc u A (arrT A s p) (arrA A p))
-        ... | false = mkArr (tpS A (arrA A p)) (pS s A (arrS A s p) (arrA A p)) (pS u A (arrT A s p) (arrA A p))
-
-        tlS : ∀ A → T (scTy? n A) → T (scTy? n (E.TLη (suc k) A))
-        tlS ⋆           _ = tt
-        tlS (arr A s u) p with k ==ℕ dim A
-        ... | true  = mkArr (tpsc A (arrA A p)) (psc s A (arrS A s p) (arrA A p)) (lsc u A (arrT A s p) (arrA A p))
-        ... | false = mkArr (tlS A (arrA A p)) (lS s A (arrS A s p) (arrA A p)) (lS u A (arrT A s p) (arrA A p))
-
-      etaTy-sc : ∀ f A → T (scTm? n f) → T (scTy? n A) → T (scTy? n (E.etaTy f A))
-      etaTy-sc f A pf pA =
-        mkArr (ScAtR.tpsc (scAt (dim A)) A pA) (ScAtR.psc (scAt (dim A)) f A pf pA) (ScAtR.lsc (scAt (dim A)) f A pf pA)
+    extL-sc : ∀ y Tel {e} → T (scTel? n Tel) → extL y Tel ≡ just e → T (scX? e)
+    extL-sc y Tel p e with base4 Tel in eb
+    ... | just b = extLM-sc y b (takeC 4 Tel) (entries Tel) (base4-sc Tel p eb) (takeC-sc 4 Tel p) (entries-sc Tel p) e
+    ... | nothing with e
+    ...   | ()
 
     ------------------------------------------------------------------
     -- The cells and the results.
@@ -400,27 +354,6 @@ module FullScopeGen (K B : Set)
                      (introOf-sc Tb b W B h pTb pb pW pB ph) (mkArr tt pW (bndS pTb)) (bL-sc b pb) (bndS pTb))
             ph
 
-    epsICell-sc : CellSc epsICell
-    epsICell-sc Tb b W B h pTb pb pW pB ph with epsCell Tb b W B h | epsCell-sc Tb b W B h pTb pb pW pB ph
-    ... | arr A s t | p = mkArr (arrA A p) (arrT A s p) (arrS A s p)
-    ... | ⋆         | _ = tt
-
-    etaCell-sc : CellSc etaCell
-    etaCell-sc Tb b W B f pTb pb pW pB pf with 1 <ℕ dim B
-    ... | true  = EtaSc.etaTy-sc Tb b W pTb pb pW f B pf pB
-    ... | false =
-      mkArr (mkArr tt pW (bndS pTb))
-            (introOf-sc Tb b W (arr ⋆ W (Base4.Lob b)) (comp f (arr ⋆ W (fullOf Tb)) (Base4.Lob b) (iotaOf Tb))
-                        pTb pb pW (mkArr tt pW (bL-sc b pb))
-                        (comp-sc f (arr ⋆ W (fullOf Tb)) (Base4.Lob b) (iotaOf Tb) pf (mkArr tt pW (bndS pTb))
-                                 (bL-sc b pb) (bndS pTb)))
-            pf
-
-    etaICell-sc : CellSc etaICell
-    etaICell-sc Tb b W B f pTb pb pW pB pf with etaCell Tb b W B f | etaCell-sc Tb b W B f pTb pb pW pB pf
-    ... | arr A s t | p = mkArr (arrA A p) (arrT A s p) (arrS A s p)
-    ... | ⋆         | _ = tt
-
     onExt-sc : ∀ F → CellSc F → ∀ me → (∀ {e} → me ≡ just e → T (scX? e)) → T (scTy? n (onExt F me))
     onExt-sc F c nothing                  _ = tt
     onExt-sc F c (just e@(ext b Tb W B h)) q =
@@ -434,11 +367,11 @@ module FullScopeGen (K B : Set)
     res-sc kIntro y Δ p =
       onExt-sc liftF′ (λ Tb b W B h pTb pb pW pB _ → liftF-sc Tb b W B pTb pb pW pB) (ext7 Δ) (ext7-sc Δ p)
     res-sc kEps   y Δ p = onExt-sc epsCell  epsCell-sc  (ext7 Δ) (ext7-sc Δ p)
-    res-sc kEpsI  y Δ p = onExt-sc epsICell epsICell-sc (ext7 Δ) (ext7-sc Δ p)
-    res-sc kEpsL  y Δ p = lawL-sc (res kEps y Δ) _ _ (res-sc kEps y Δ p) (bndS p) (bndS p)
-    res-sc kEpsR  y Δ p = lawR-sc (res kEps y Δ) _ _ (res-sc kEps y Δ p) (bndS p) (bndS p)
-    res-sc kEta   y Δ p = onExt-sc etaCell  etaCell-sc  (ext6 Δ) (ext6-sc Δ p)
-    res-sc kEtaI  y Δ p = onExt-sc etaICell etaICell-sc (ext6 Δ) (ext6-sc Δ p)
-    res-sc kEtaL  y Δ p = lawL-sc (res kEta y Δ) _ _ (res-sc kEta y Δ p) (bndS p) (bndS p)
-    res-sc kEtaR  y Δ p = lawR-sc (res kEta y Δ) _ _ (res-sc kEta y Δ p) (bndS p) (bndS p)
+    res-sc kLift  y Δ p =
+      onExt-sc liftTy (λ Tb b W B h pTb pb pW pB _ → pB) (extL y Δ) (extL-sc y Δ p)
+    res-sc kLiftE y Δ p =
+      onExt-sc (cmpTy (bnd (inj kLift) y Δ ⟨⟩))
+               (λ Tb b W B h pTb pb pW pB ph →
+                  mkArr (whTy-sc Tb b B pTb pb pB) (whTm-sc Tb b (bnd (inj kLift) y Δ ⟨⟩) B pTb pb (bndS p) pB) ph)
+               (extL y Δ) (extL-sc y Δ p)
     res-sc kMk    y Δ p = dtyB-sc y

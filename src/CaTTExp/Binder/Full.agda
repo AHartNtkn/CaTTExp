@@ -107,22 +107,17 @@ module CaTTExp.Binder.Full where
 -- Formers.
 
 data FKind : Set where
-  kFull kIota kIntro kEps kEpsI kEta kEtaI kMk : FKind
-  kEpsL kEpsR kEtaL kEtaR : FKind   -- the inverse laws
+  kFull kIota kIntro kEps kMk : FKind
+  kLift kLiftE : FKind   -- (FULL-lift): the lift ᾱ and its comparison E_α
 
 fcode : FKind → Nat
 fcode kFull  = 0
 fcode kIota  = 1
 fcode kIntro = 2
 fcode kEps   = 3
-fcode kEpsI  = 4
-fcode kEta   = 5
-fcode kEtaI  = 6
-fcode kMk    = 7
-fcode kEpsL  = 8
-fcode kEpsR  = 9
-fcode kEtaL  = 10
-fcode kEtaR  = 11
+fcode kMk    = 4
+fcode kLift  = 5
+fcode kLiftE = 6
 
 _==F_ : FKind → FKind → Bool
 a ==F b = fcode a ==ℕ fcode b
@@ -132,14 +127,9 @@ a ==F b = fcode a ==ℕ fcode b
 ==F-sound kIota  kIota  _ = refl
 ==F-sound kIntro kIntro _ = refl
 ==F-sound kEps   kEps   _ = refl
-==F-sound kEpsI  kEpsI  _ = refl
-==F-sound kEta   kEta   _ = refl
-==F-sound kEtaI  kEtaI  _ = refl
 ==F-sound kMk    kMk    _ = refl
-==F-sound kEpsL  kEpsL  _ = refl
-==F-sound kEpsR  kEpsR  _ = refl
-==F-sound kEtaL  kEtaL  _ = refl
-==F-sound kEtaR  kEtaR  _ = refl
+==F-sound kLift  kLift  _ = refl
+==F-sound kLiftE kLiftE _ = refl
 
 ------------------------------------------------------------------------
 -- The construction, over constants K and any former set B into which
@@ -302,20 +292,45 @@ module FullConstruction (K B : Set)
   ext7 : Ctx → Maybe Ext
   ext7 Tel = ext7M (base4 Tel) (takeC 4 Tel) (entries Tel)
 
-  -- T, L, x, c, W, f      (η, η⁻): f a map W → Full, or a k-cell
-  -- between such maps (η on cells)
-  ext6U : Base4 → Ctx → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe Ext
-  ext6U b Tb (just (⋆ , W′)) (just (B′ , f′)) =
-    if overΓ W′ ∧ overΓTy B′ ∧ overΓ f′ ∧ (base1 B′ ≈Ty arr ⋆ W′ (fullOf Tb))
-    then just (ext b Tb W′ B′ f′) else nothing
-  ext6U _ _ _ _ = nothing
+  -- g ▹ ι for g : A a map or cell over W → Full, and its type.
+  whTm : Ctx → Base4 → Tm → Ty → Tm
+  whTm Tb b g ⋆           = g
+  whTm Tb b g (arr ⋆ s t) = comp g (arr ⋆ s t) (Base4.Lob b) (iotaOf Tb)
+  whTm Tb b g A@(arr (arr _ _ _) _ _) = Cy.rwT 0 (dim A ∸ 1) g A (Base4.Lob b) (iotaOf Tb)
 
-  ext6M : Maybe Base4 → Ctx → List (List Mark × Ty) → Maybe Ext
-  ext6M (just b) Tb (_ ∷ _ ∷ _ ∷ _ ∷ ([] , tW) ∷ ([] , tf) ∷ []) = ext6U b Tb (untag tW) (untag tf)
-  ext6M _ _ _ = nothing
+  whTy : Ctx → Base4 → Ty → Ty
+  whTy Tb b ⋆           = ⋆
+  whTy Tb b (arr ⋆ s _) = arr ⋆ s (Base4.Lob b)
+  whTy Tb b (arr A@(arr _ _ _) s t) = arr (whTy Tb b A) (whTm Tb b s A) (whTm Tb b t A)
 
-  ext6 : Ctx → Maybe Ext
-  ext6 Tel = ext6M (base4 Tel) (takeC 4 Tel) (entries Tel)
+  -- T, L, x, c, W, u, u′, α [, π_α]     (FULL-lift: ᾱ and E_α).
+  -- u, u′ are parallel k-cells into Full (maps W → Full at k = 0) and
+  -- α : ι·u ⇒ ι·u′ (α's type is checked to be whTy of u ⇒ u′). At
+  -- y = 0 there is no further entry: the rule has no premise. At y ≥ 1
+  -- the last entry is π_α := mk^[inv](α), the premise "α inv", judged
+  -- by the kernel's mark judgment like FULL-uni's π entries; this
+  -- variant is marked inv (LIFT-inv). The Ext read off has body type
+  -- u ⇒ u′ (the lift's type) and body α.
+  liftPrem : Nat → Ty → Tm → List (List Mark × Ty)
+  liftPrem zero    Bα α = []
+  liftPrem (suc _) Bα α = ([] , tag Bα (mkOf (BM.minv ∷ []) Bα α)) ∷ []
+
+  extLU : Nat → Base4 → Ctx → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) → Maybe (Ty × Tm) →
+          List (List Mark × Ty) → Maybe Ext
+  extLU y b Tb (just (⋆ , W′)) (just (Bu , u)) (just (Bu′ , u′)) (just (Bα , α)) πs =
+    if overΓ W′ ∧ overΓTy Bu ∧ overΓ u ∧ overΓ u′ ∧ overΓ α ∧ (Bu ≈Ty Bu′) ∧
+       (base1 Bu ≈Ty arr ⋆ W′ (fullOf Tb)) ∧ (Bα ≈Ty whTy Tb b (arr Bu u u′)) ∧
+       (πs ≈Es liftPrem y Bα α)
+    then just (ext b Tb W′ (arr Bu u u′) α) else nothing
+  extLU _ _ _ _ _ _ _ _ = nothing
+
+  extLM : Nat → Maybe Base4 → Ctx → List (List Mark × Ty) → Maybe Ext
+  extLM y (just b) Tb (_ ∷ _ ∷ _ ∷ _ ∷ ([] , tW) ∷ ([] , tu) ∷ ([] , tu′) ∷ ([] , tα) ∷ πs) =
+    extLU y b Tb (untag tW) (untag tu) (untag tu′) (untag tα) πs
+  extLM _ _ _ _ = nothing
+
+  extL : Nat → Ctx → Maybe Ext
+  extL y Tel = extLM y (base4 Tel) (takeC 4 Tel) (entries Tel)
 
   ----------------------------------------------------------------------
   -- The side condition. FULL-uni's premise is not decided here: it is
@@ -326,13 +341,8 @@ module FullConstruction (K B : Set)
   side kIota  y Tel = side kFull y Tel
   side kIntro y Tel = (y ==ℕ 0) ∧ is-just (ext7 Tel)
   side kEps   y Tel = side kIntro y Tel
-  side kEpsI  y Tel = side kIntro y Tel
-  side kEpsL  y Tel = side kIntro y Tel
-  side kEpsR  y Tel = side kIntro y Tel
-  side kEta   y Tel = (y ==ℕ 0) ∧ is-just (ext6 Tel)
-  side kEtaI  y Tel = side kEta y Tel
-  side kEtaL  y Tel = side kEta y Tel
-  side kEtaR  y Tel = side kEta y Tel
+  side kLift  y Tel = is-just (extL y Tel)
+  side kLiftE y Tel = side kLift y Tel
   side kMk    y Tel = is-just (marksOf Tel)
 
   args : FKind → Nat → Ctx → Ctx
@@ -421,113 +431,38 @@ module FullConstruction (K B : Set)
         then arr (TPε k A) (Pε k s A) (Lε k u A)
         else arr (TLε (suc k) A) (Lε (suc k) s A) (Lε (suc k) u A)
 
-    epsTy epsITy : Tm → Ty → Ty
-    epsTy  h A = arr (TPε (dim A) A) (Pε (dim A) h A) (Lε (dim A) h A)
-    epsITy h A = arr (TPε (dim A) A) (Lε (dim A) h A) (Pε (dim A) h A)
+    epsTy : Tm → Ty → Ty
+    epsTy h A = arr (TPε (dim A) A) (Pε (dim A) h A) (Lε (dim A) h A)
 
   -- ε at a body h : B (a map or a cell over W → L), and ε⁻.
-  epsCell epsICell : Ctx → Base4 → Tm → Ty → Tm → Ty
+  epsCell : Ctx → Base4 → Tm → Ty → Tm → Ty
   epsCell Tb b W B h =
     if 1 <ℕ dim B then EpsCyl.epsTy Tb b W h B
     else arr (arr ⋆ W (Base4.Lob b)) (comp (introOf Tb b W B h) (arr ⋆ W (fullOf Tb)) (Base4.Lob b) (iotaOf Tb)) h
-  epsICell Tb b W B h with epsCell Tb b W B h
-  ... | arr A s t = arr A t s
-  ... | ⋆         = ⋆
 
   ----------------------------------------------------------------------
-  -- η on cells: the naturality cylinder of a cell γ between maps
-  -- W → Full along η. The datum is
-  --
-  --   minus copy  ⟨ι ∘ –⟩: at a cell (or map) g, ⟨g ▹ ι⟩,
-  --   plus copy   the cell itself,
-  --   cylinders   each iterated boundary g of γ (a map or cell into
-  --               Full) ↦ η_g; W and Full untouched.
-  --
-  -- At a 2-cell γ : f₀ ⇒ f₁ this is BREP's η on a 2-cell,
-  --
-  --   η_γ : ⟨γ ▹ ι⟩ ∗₁ η_{f₁}  ⇛  η_{f₀} ∗₁ γ,
-  --
-  -- and the recursion gives every dimension.
+  -- η, derived (spec §6.8; ledger S83). η is not a former: η_f is the
+  -- lift of ε_{ι∘f} : ι·⟨ι ∘ f⟩ ⇒ ι·f, at the premise variant y = 1
+  -- (ε is inv), so it is a cell ⟨ι ∘ f⟩ ⇒ f, inv by (LIFT-inv), and its
+  -- triangle ι·η_f ⇛ ε_{ι∘f} is the comparison E. (Chosen
+  -- independently of ε, η could be twisted by a central automorphism
+  -- with no triangle: CaTTExp.FullTwist.) Here at maps f : W → Full;
+  -- on cells it is the lift of a conjugate (not encoded). There are no
+  -- primitive inverses ε⁻, η⁻: they are (DES)'s.
 
-  etaAt : Ctx → Tm → Ty → Tm → Tm
-  etaAt Tb W B f = bnd (inj kEta) 0 (Tb ▸ tag ⋆ W ▸ tag B f) ⟨⟩
+  etaTel : Ctx → Base4 → Tm → Tm → Ctx
+  etaTel Tb b W f =
+    Tb ▸ tag ⋆ W ▸ tag BuF u ▸ tag BuF f ▸ tag Bα e ▸ tag Bα (mkOf (BM.minv ∷ []) Bα e)
+    where
+    BuF = arr ⋆ W (fullOf Tb)
+    h   = whTm Tb b f BuF
+    u   = introOf Tb b W (arr ⋆ W (Base4.Lob b)) h
+    Bα  = whTy Tb b (arr BuF u f)
+    e   = epsAt Tb b W (arr ⋆ W (Base4.Lob b)) h
 
-  -- g ▹ ι for g : A a map or cell over W → Full, and its type.
-  whTm : Ctx → Base4 → Tm → Ty → Tm
-  whTm Tb b g ⋆           = g
-  whTm Tb b g (arr ⋆ s t) = comp g (arr ⋆ s t) (Base4.Lob b) (iotaOf Tb)
-  whTm Tb b g A@(arr (arr _ _ _) _ _) = Cy.rwT 0 (dim A ∸ 1) g A (Base4.Lob b) (iotaOf Tb)
-
-  whTy : Ctx → Base4 → Ty → Ty
-  whTy Tb b ⋆           = ⋆
-  whTy Tb b (arr ⋆ s _) = arr ⋆ s (Base4.Lob b)
-  whTy Tb b (arr A@(arr _ _ _) s t) = arr (whTy Tb b A) (whTm Tb b s A) (whTm Tb b t A)
-
-  module EtaCyl (Tb : Ctx) (b : Base4) (W : Tm) where
-
-    cylOf : Tm → Ty → Tm
-    cylOf t ⋆           = t
-    cylOf t (arr B a c) = etaAt Tb W (arr B a c) t
-
-    mmT : Tm → Ty → Tm
-    mmT t ⋆ = t
-    mmT t A@(arr _ _ _) = introOf Tb b W (whTy Tb b A) (whTm Tb b t A)
-
-    mutual
-      Pη : Nat → Tm → Ty → Tm
-      Pη zero    t A = mmT t A
-      Pη (suc k) t A =
-        Cy.rwI k (dim A) (Pη k t A) (TPη k A) (Lη k (Cy.tgtAt k A) (Cy.baseAt k A))
-               (cylOf (Cy.tgtAt k A) (Cy.baseAt k A)) (not (k ==ℕ 0))
-
-      TPη : Nat → Ty → Ty
-      TPη zero    A           = liftF Tb b W (whTy Tb b A)
-      TPη (suc k) ⋆           = ⋆
-      TPη (suc k) (arr A s u) =
-        if k ==ℕ dim A
-        then arr (TPη k A) (Pη k s A) (Lη k u A)
-        else arr (TPη (suc k) A) (Pη (suc k) s A) (Pη (suc k) u A)
-
-      Lη : Nat → Tm → Ty → Tm
-      Lη zero    t A = t
-      Lη (suc k) t A =
-        Cy.lwI k (dim A) (cylOf (Cy.srcAt k A) (Cy.baseAt k A)) (Pη k (Cy.srcAt k A) (Cy.baseAt k A))
-               (Lη k t A) (TLη k A) (not (k ==ℕ 0))
-
-      TLη : Nat → Ty → Ty
-      TLη zero    A           = A
-      TLη (suc k) ⋆           = ⋆
-      TLη (suc k) (arr A s u) =
-        if k ==ℕ dim A
-        then arr (TPη k A) (Pη k s A) (Lη k u A)
-        else arr (TLη (suc k) A) (Lη (suc k) s A) (Lη (suc k) u A)
-
-    etaTy etaITy : Tm → Ty → Ty
-    etaTy  f A = arr (TPη (dim A) A) (Pη (dim A) f A) (Lη (dim A) f A)
-    etaITy f A = arr (TPη (dim A) A) (Lη (dim A) f A) (Pη (dim A) f A)
-
-  -- η at f : B (a map W → Full, or a cell between such maps), and η⁻.
-  etaCell etaICell : Ctx → Base4 → Tm → Ty → Tm → Ty
-  etaCell Tb b W B f =
-    if 1 <ℕ dim B then EtaCyl.etaTy Tb b W f B
-    else arr (arr ⋆ W (fullOf Tb))
-             (introOf Tb b W (arr ⋆ W (Base4.Lob b)) (comp f (arr ⋆ W (fullOf Tb)) (Base4.Lob b) (iotaOf Tb))) f
-  etaICell Tb b W B f with etaCell Tb b W B f
-  ... | arr A s t = arr A t s
-  ... | ⋆         = ⋆
-
-  ----------------------------------------------------------------------
-  -- The inverse laws. For a pair e : X ⇒ Y, e⁻ : Y ⇒ X of n-cells
-  -- (ε, ε⁻ or η, η⁻ at the same telescope), the (n+1)-cells
-  --
-  --   L : e ∗ e⁻ ⇛ 1_X        R : e⁻ ∗ e ⇛ 1_Y
-  --
-  -- (∗ the composite along the (n−1)-boundary, 1 the identity
-  -- coherence on the disk). Both are inv (head marks), so (ε, ε⁻) and
-  -- (η, η⁻) are inverse pairs witnessed by cells, with no definitional
-  -- equality.
-
-  -- lawL, lawR: CaTTExp.Binder.Comprehension (shared with SUB).
+  etaOf etaTriOf : Ctx → Base4 → Tm → Tm → Tm
+  etaOf    Tb b W f = bnd (inj kLift)  1 (etaTel Tb b W f) ⟨⟩
+  etaTriOf Tb b W f = bnd (inj kLiftE) 1 (etaTel Tb b W f) ⟨⟩
 
   ----------------------------------------------------------------------
   -- The result types of the formers.
@@ -544,18 +479,20 @@ module FullConstruction (K B : Set)
   liftF′ : Ctx → Base4 → Tm → Ty → Tm → Ty
   liftF′ Tb b W B h = liftF Tb b W B
 
+  -- the lift ᾱ : u ⇒ u′ (B = u ⇒ u′), and E_α : ι·l ⇛ α for the lift l
+  liftTy : Ctx → Base4 → Tm → Ty → Tm → Ty
+  liftTy Tb b W B α = B
+
+  cmpTy : Tm → Ctx → Base4 → Tm → Ty → Tm → Ty
+  cmpTy l Tb b W B α = arr (whTy Tb b B) (whTm Tb b l B) α
+
   res : FKind → Nat → Ctx → Ty
   res kFull  y Tel = ⋆
   res kIota  y Tel = resIota Tel (base4 Tel)
   res kIntro y Tel = onExt liftF′ (ext7 Tel)
   res kEps   y Tel = onExt epsCell (ext7 Tel)
-  res kEpsI  y Tel = onExt epsICell (ext7 Tel)
-  res kEpsL  y Tel = lawL (res kEps y Tel) (bnd (inj kEps) 0 Tel ⟨⟩) (bnd (inj kEpsI) 0 Tel ⟨⟩)
-  res kEpsR  y Tel = lawR (res kEps y Tel) (bnd (inj kEps) 0 Tel ⟨⟩) (bnd (inj kEpsI) 0 Tel ⟨⟩)
-  res kEta   y Tel = onExt etaCell (ext6 Tel)
-  res kEtaI  y Tel = onExt etaICell (ext6 Tel)
-  res kEtaL  y Tel = lawL (res kEta y Tel) (bnd (inj kEta) 0 Tel ⟨⟩) (bnd (inj kEtaI) 0 Tel ⟨⟩)
-  res kEtaR  y Tel = lawR (res kEta y Tel) (bnd (inj kEta) 0 Tel ⟨⟩) (bnd (inj kEtaI) 0 Tel ⟨⟩)
+  res kLift  y Tel = onExt liftTy (extL y Tel)
+  res kLiftE y Tel = onExt (cmpTy (bnd (inj kLift) y Tel ⟨⟩)) (extL y Tel)
   res kMk    y Tel = dtyB y
 
 ------------------------------------------------------------------------
@@ -578,16 +515,13 @@ module Sig (base : Base) (shape : P.Ctx → Maybe P.Ctx) where
   open Base base using (K; _==K_; ==K-sound; top?)
 
   module BC = BrepConstruction K FB _==K_ ==K-sound _==FB_ ==FB-sound bB top? shape (noSrcO bB)
-  -- ε, ε⁻, η, η⁻ are inv (FULL-uni, FULL-η): a head-mark clause.
+  -- ε and E are inv (FULL-uni, FULL-lift), and so is the lift at its
+  -- premise variant y ≥ 1, whose premise is α inv (LIFT-inv): a
+  -- head-mark clause.
   epsEta : FB → Nat → Bool
-  epsEta (fB kEps)  _ = true
-  epsEta (fB kEpsI) _ = true
-  epsEta (fB kEta)  _ = true
-  epsEta (fB kEtaI) _ = true
-  epsEta (fB kEpsL) _ = true
-  epsEta (fB kEpsR) _ = true
-  epsEta (fB kEtaL) _ = true
-  epsEta (fB kEtaR) _ = true
+  epsEta (fB kEps)   _ = true
+  epsEta (fB kLift)  y = not (y ==ℕ 0)
+  epsEta (fB kLiftE) _ = true
   epsEta _          _ = false
 
   module FC = FullConstruction K FB _==K_ ==K-sound _==FB_ ==FB-sound fB top? (λ _ → false) epsEta
@@ -647,7 +581,7 @@ module Sig (base : Base) (shape : P.Ctx → Maybe P.Ctx) where
   open Signature 𝕊 using (Ctx; Tm; varMark)
 
   -- The mark judgment: (MARK) for variables, (FULL-mark) for points
-  -- through ι, and the head-mark clause for ε, ε⁻, η, η⁻.
+  -- through ι, and the head-mark clause for ε, E and the inv lift.
   fullMark : Ctx → BM.Mark → Tm → Bool
   fullMark Γ m t = varMark Γ m t ∨ FC.fullInst m t ∨ (isInv m ∧ FC.headInv t)
     where

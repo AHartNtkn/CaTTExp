@@ -4,12 +4,12 @@ Generated checks of the constructions in three verified researcher answers:
   cone-over-coherences r4 (answered/cone-over-coherences-r4-2026-11-18.md):
     S_i^j (2) with its target associator, and the 4-cell (14) over D^3 *1 D^3
     in Cone(Q_2; c);
-  gray-contexts r6 (answered/gray-contexts-r6-2026-11-18.md):
+  gray-contexts r6 (notes/archive/conjectures/answered/gray-contexts-r6-2026-11-18.md):
     Omega_P (3) on two 3-dimensional arities, the point-support 4-term (6)
     over D^3, the interchange 4-coherence (11) over D^2 v1 D^3 v1 D^3 (formal,
     and substituted with a 3-generator of the D^2 *0 D^2 cylinder), and the
     local exchange law (24) over D^3 v0 D^3;
-  naturality r6 (answered/naturality-arbitrary-depth-r6-2026-11-18.md):
+  naturality r6 (notes/archive/conjectures/answered/naturality-arbitrary-depth-r6-2026-11-18.md):
     the block multiplication M (11) for both orders, zeta (14), the
     horizontal fold psi (18), the first step (20) of the horizontal-vertical
     4-cell over C_6 *0 C_6, and the two routes of (19), checked parallel.

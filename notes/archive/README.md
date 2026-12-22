@@ -9,8 +9,10 @@ The text of an archived note is not maintained: it describes the design at the t
 - [dcoh-non-ord.md](dcoh-non-ord.md): Lax functors into non-`ord` targets of uniform L. In the two-tier kernel every object is `ord`, and spec §9.8's support criterion is exact.
 - [design-ambiguity-map.md](design-ambiguity-map.md): Snapshot of open design questions on 2026-12-14. Replaced by `open-issues.md`.
 - [design-preference-audit.md](design-preference-audit.md): Audit of the 2026-12-14 spec against Anthony's stated preferences; its rows S38–S45 are done. The preferences themselves are in `stated-preferences.md`.
-- [port-comparison.md](port-comparison.md): Agda, Rocq and Lean compared on one slice. Rocq was chosen; the port's scope is in `port-scope.md`.
+- [port-comparison.md](port-comparison.md): Agda, Rocq and Lean compared on one slice. Rocq was chosen; the plan for the move is in `port-scope.md`.
+- [port-requirements.md](port-requirements.md): What the Rocq port had to contain, written for its original developers. The port meets it; the live plan is `port-scope.md`.
 - [simplification-blockers.md](simplification-blockers.md): Snapshot of 2026-12-15. The blockers were settled or have ledger rows; §3 is corrected by `no-go-reexamined.md`.
+- [kernel-uniform-vs-two-tier.md](kernel-uniform-vs-two-tier.md): the comparison of uniform L and two-tier L as the kernel. The outcome is in `design-decisions.md` §17.
 - [uniform-l-alternative.md](uniform-l-alternative.md): The spec text of uniform L, the studied alternative kernel, as it stood on 2026-12-16. Why it is not the kernel: `kernel-uniform-vs-two-tier.md`.
 - [uniform-l-ord-closure.md](uniform-l-ord-closure.md): `ord` under object formers, about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
 - [uniform-checker.md](uniform-checker.md): The Agda checker for uniform L (`src/CaTTExp/Uniform/`), about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
@@ -30,8 +32,10 @@ Each file here has the same name as a live note, and holds the sections of it th
 - [closed-structure.md](closed-structure.md): coherence for biclosed monoidal categories and units (Parts A, B), Mimram's criteria (C), dualities of uniform L (D.4), and the steps towards a pasting-type criterion (F.1 to F.6). Chapter 8 uses the rules of F.7.4.
 - [design-decisions.md](design-decisions.md): the decisions that only concern uniform L: its side-condition theory (§1), its coherence values (§5), how it decides `inv` (§6), and its split marks (§11, §12).
 - [invertibility-markings.md](invertibility-markings.md): two attempts at uniform L (§1.5, §7).
+- [marking-alternatives.md](marking-alternatives.md): the marking systems we did not choose, compared (§4, §5), old open items (§7) and a pointer (§11). The outcome is in `design-decisions.md` §18.
 - [object-marks.md](object-marks.md): the marks `iord`, `ord` and `split` of uniform L (§8.2 to §8.4, §9, §10).
-- [pseudo-vs-gray.md](pseudo-vs-gray.md): how early disagreements between notes were settled (R1 to R10), the old work plan (§7.1), and answered questions (§8).
+- [pseudo-vs-gray.md](pseudo-vs-gray.md): how early disagreements between notes were settled (R1 to R10), the comparison of P with L (practical gains, §5, §6, §7; outcome in `design-decisions.md` §17), the old work plan (§7.1), and answered questions (§8).
+- [trust-policy.md](trust-policy.md): the replaced trust policy, the objections to it and the options (§1, §2, §3), and the old status list (§5). The outcome is in `design-decisions.md` §15.
 - [uniform-marks.md](uniform-marks.md): the mark system for uniform L (§0 to §5, §7, §8, §9.1 to §9.4).
 - [vestigial-review.md](vestigial-review.md): the inventory of the uniform kernel (§2), candidates that are now closed or in the ledger (§4, §6), and the parts about uniform L (§7.3 to §7.5, §8.3, §8.4).
 
@@ -161,6 +165,68 @@ What each question asked and what the answer showed is in `conjectures/README.md
 - `conjectures/planar-pasting-types.md`: Problem statement for pasting types PL1 and PL-ω. Chapter 8 uses the Gray biclosed rules instead (`closed-structure.md` F.7.4).
 - `conjectures/support-pasting-prompt-withdrawn.md`: Prompt withdrawn before sending; the lemma was proved in house (`support-pasting.md`).
 
+**Second pass (2026-12-22)**
+
+- Earlier rounds, or answers that only a status line mentions. The results we use are in the later answers of the same line, or in the live note that cites them.
+  - `conjectures/answered/canonical-gray-terms-2026-11-19.md`
+  - `conjectures/answered/canonical-gray-terms-r3-2026-11-19.md`
+  - `conjectures/answered/canonical-gray-terms-r4-2026-11-19.md`
+  - `conjectures/answered/canonical-gray-terms-r9-2026-11-20.md`
+  - `conjectures/answered/diagram-parametricity-2026-12-14.md`
+  - `conjectures/answered/diagram-parametricity-r3-2026-12-14.md`
+  - `conjectures/answered/diagram-parametricity-r4-2026-12-14.md`
+  - `conjectures/answered/diagram-parametricity-r5-2026-12-14.md`
+  - `conjectures/answered/fibration-presentations-characterization-r3-2026-11-19.md`
+  - `conjectures/answered/gray-biclosed-coherence-2026-11-19.md`
+  - `conjectures/answered/gray-contexts-2026-11-18.md`
+  - `conjectures/answered/gray-contexts-r6-2026-11-18.md`
+  - `conjectures/answered/gray-side-condition-shared-cost-2026-12-14.md`
+  - `conjectures/answered/gray-side-condition-shared-cost-r2-2026-12-14.md`
+  - `conjectures/answered/gray-side-condition-shared-cost-r3-2026-12-14.md`
+  - `conjectures/answered/invertibility-cores-definability-analysis-2026-12-22.md`
+  - `conjectures/answered/invertibility-cores-definability-descent-2026-12-22.md`
+  - `conjectures/answered/invertibility-cores-definability-r2-analysis-2026-12-22.md`
+  - `conjectures/answered/invertibility-cores-definability-r2-descent-2026-12-22.md`
+  - `conjectures/answered/invertibility-cores-definability-r2-factorisations-2026-12-22.md`
+  - `conjectures/answered/naturality-arbitrary-depth-r2-2026-11-18.md`
+  - `conjectures/answered/naturality-arbitrary-depth-r5-2026-11-18.md`
+  - `conjectures/answered/naturality-arbitrary-depth-r6-2026-11-18.md`
+  - `conjectures/answered/relative-coherence-all-dimensions-2026-11-19.md`
+  - `conjectures/answered/semistrict-surface-heads-2026-12-22.md`
+  - `conjectures/answered/semistrict-surface-heads-r4-2026-12-22.md`
+
+- Prompts that were sent and answered. The answer, where a proof uses it, is in `notes/conjectures/answered/`.
+  - `conjectures/answered/closed-binder-comparison-prompt-2026-12-22.md`
+  - `conjectures/answered/closed-binder-stored-outputs-prompt-2026-12-22.md`
+  - `conjectures/answered/closed-binder-translation-full-prompt-2026-12-22.md`
+  - `conjectures/answered/fibrewise-localisation-without-straightening-2026-12-22/prompt.md`
+  - `conjectures/answered/globe-density-derivability-prompt-2026-12-22.md`
+  - `conjectures/answered/gray-catt-base-fixing-decorations-prompt-2026-12-22.md`
+  - `conjectures/answered/groupoid-core-definability-prompt-2026-12-22.md`
+  - `conjectures/answered/homotopy-canonicity-free-objects-prompt-2026-12-22.md`
+  - `conjectures/answered/homotopy-canonicity-marked-gluing-prompt-2026-12-22.md`
+  - `conjectures/answered/invertibility-cores-definability-prompt-2026-12-22.md`
+  - `conjectures/answered/invertibility-cores-definability-r2-prompt-2026-12-22.md`
+  - `conjectures/answered/invertibility-cores-definability-r3-prompt-2026-12-22.md`
+  - `conjectures/answered/oriented-descent-without-straightening-2026-12-22/prompt.md`
+  - `conjectures/answered/relative-groupoid-datum-prompt-2026-12-22.md`
+  - `conjectures/answered/universe-free-deloopings-prompt-2026-12-22.md`
+  - `conjectures/answered/wide-invertible-subobjects-prompt-2026-12-22.md`
+
+- Corrections, check records and summaries of answers.
+  - `conjectures/answered/homotopy-canonicity-free-objects-corrections-2026-12-22.md`
+  - `conjectures/answered/homotopy-canonicity-marked-gluing-correction-2026-12-22.md`
+  - `conjectures/answered/homotopy-canonicity-marked-gluing-corrections-2026-12-22.md`
+  - `conjectures/answered/oriented-descent-without-straightening-2026-12-22/verification.md`
+  - `conjectures/answered/semistrict-surface-conservativity-partial-2026-11-24.md`
+  - `conjectures/answered/semistrict-surface-conservativity-r2-summary-2026-11-25.md`
+
+- Problem statements that are solved; the proofs are in Agda or in the live notes.
+  - `conjectures/free-infinity-gray-of-pasting-diagrams.md`
+  - `conjectures/single-hom-conservativity.md`
+  - `conjectures/support-pasting.md`
+  - `conjectures/vertical-composition-by-lifts.md`
+
 ## Prompts never sent
 
 - `conjectures/retired/README.md`: The reason each prompt was retired.
@@ -201,3 +267,102 @@ What each question asked and what the answer showed is in `conjectures/README.md
 - `reviews/marked-gluing-prompt-collapse-test-2026-12-22.md`: Test of a prompt that has been answered; its fixes are recorded with the answer.
 - `reviews/relative-groupoid-datum-prompt-check-2026-12-22.md`: Test of a prompt that has been answered; the answer is checked in `relative-groupoid-datum-response-2026-12-22.md`.
 - `reviews/semistrict-surface-heads-r5-second-collapse-test-2026-12-22.md`: Test of the round-5 heads prompt, which has been answered.
+
+**Second pass (2026-12-22)**
+
+- Finished checks. Their fixes are applied, and the note they checked holds the result.
+  - `reviews/base-fixing-cylinder-lifting-2026-12-22.md`
+  - `reviews/base-fixing-response-2026-12-22.md`
+  - `reviews/brep-bound-context-general-phi-check-2026-12-22.md`
+  - `reviews/brep-bound-context-2026-12-22.md`
+  - `reviews/brep-change-of-theta-check-2026-12-22.md`
+  - `reviews/brep-compound-faces-second-reading-2026-12-22.md`
+  - `reviews/brep-higher-forms-2026-12-22.md`
+  - `reviews/brep-higher-forms-recheck-2026-12-22.md`
+  - `reviews/brep-transport-2026-12-22.md`
+  - `reviews/brep-transport-lemma-second-reading-2026-12-22.md`
+  - `reviews/c5plus-brep-reduction-check-2026-12-22.md`
+  - `reviews/c5plus-gluing-check-2026-12-22.md`
+  - `reviews/c5plus-gluing-second-reading-2026-12-22.md`
+  - `reviews/chapter8-brep-2026-12-16.md`
+  - `reviews/closed-binder-marked-variables-2026-12-22.md`
+  - `reviews/closed-binder-stored-outputs-2026-12-22.md`
+  - `reviews/companion-and-loc-evidence-check-2026-12-22.md`
+  - `reviews/conjlid-agda-honesty-review-2026-12-22.md`
+  - `reviews/core-marked-gluing-check-2026-12-22.md`
+  - `reviews/desc-change-of-gamma-check-2026-12-22.md`
+  - `reviews/desc-lax-index-cell-check-2026-12-22.md`
+  - `reviews/desc-marked-higher-cells-check-2026-12-22.md`
+  - `reviews/desc-partial-marking-check-2026-12-22.md`
+  - `reviews/dj-arrow-test-2026-12-22.md`
+  - `reviews/dj-c2-globes-2026-12-22.md`
+  - `reviews/dj-coinduction-collage-2026-12-22.md`
+  - `reviews/dj-cone-collage-2026-12-22.md`
+  - `reviews/dj-full-height-2026-12-22.md`
+  - `reviews/dj-lemma-L-2026-12-22.md`
+  - `reviews/dj-lemma-c-2026-12-22.md`
+  - `reviews/dj-mixed-descent-2026-12-22.md`
+  - `reviews/dj-over-l-2026-12-16.md`
+  - `reviews/dj-pcart-cone-2026-12-22.md`
+  - `reviews/dj-sec-general-and-fib-cells-2026-12-16.md`
+  - `reviews/dj-sec-strong-cocart-2026-12-16.md`
+  - `reviews/fibrewise-localisation-response-2026-12-22.md`
+  - `reviews/globe-density-response-2026-12-22.md`
+  - `reviews/homotopy-canonicity-descent-check-2026-12-22.md`
+  - `reviews/homotopy-canonicity-init-check-2026-12-22.md`
+  - `reviews/homotopy-canonicity-response-sections-1-3-6-2026-12-22.md`
+  - `reviews/init-base-rule-check-2026-12-22.md`
+  - `reviews/invertibility-cores-partial-response-2026-12-22.md`
+  - `reviews/invertibility-cores-r2-response-2026-12-22.md`
+  - `reviews/invertibility-cores-r3-response-2026-12-22.md`
+  - `reviews/invertibility-cores-r4-response-2026-12-22.md`
+  - `reviews/invertibility-cores-r5-prompt-reading-2026-12-22.md`
+  - `reviews/kernel-checker-2026-12-16.md`
+  - `reviews/kernel-soundness-36-2-32-4-35-6-check-2026-12-22.md`
+  - `reviews/kernel-soundness-39-2-3-5-check-2026-12-22.md`
+  - `reviews/lax-adj-swallowtail-2026-12-16.md`
+  - `reviews/lax-cotensor-pushouts-prompt-test-2026-12-22.md`
+  - `reviews/lax-interchange-answer-verification-2026-12-22.md`
+  - `reviews/lax-sc-theorem1-2026-12-16.md`
+  - `reviews/lax-straightening-answer-verification-2026-12-22.md`
+  - `reviews/lemma-tr-relative-filler-check-2026-12-22.md`
+  - `reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`
+  - `reviews/marked-gluing-rectification-and-nu-coherence-2026-12-22.md`
+  - `reviews/marked-gluing-response-analysis-check-2026-12-22.md`
+  - `reviews/marks-soundness-12-4-check-2026-12-22.md`
+  - `reviews/nested-signatures-repairs-check-2026-12-22.md`
+  - `reviews/oriented-descent-response-2026-12-22.md`
+  - `reviews/r222-4-9-desc-change-of-diagram-check-2026-12-22.md`
+  - `reviews/r222-fibre-uniqueness-2026-12-22.md`
+  - `reviews/r222-inputs-2026-12-16.md`
+  - `reviews/r222-labels-strong-h0-2026-12-22.md`
+  - `reviews/r222-omitted-rules-check-2026-12-22.md`
+  - `reviews/r6-chosen-cells-second-reading-2026-12-22.md`
+  - `reviews/raw-homotopy-variable-form-2026-12-16.md`
+  - `reviews/raw-inner-interchange-gray-2026-12-22.md`
+  - `reviews/raw-inner-interchange-gray-second-reading-2026-12-22.md`
+  - `reviews/relative-groupoid-datum-response-2026-12-22.md`
+  - `reviews/residuals-unary-2026-12-16.md`
+  - `reviews/reversible-cylinder-extension-second-reading-2026-12-22.md`
+  - `reviews/semistrict-conservativity-older-proofs-2026-12-22.md`
+  - `reviews/semistrict-conservativity-second-reading-2026-12-22.md`
+  - `reviews/semistrict-surface-answers-2026-12-22.md`
+  - `reviews/semistrict-surface-gray-kernel-r2-partial-2026-12-22.md`
+  - `reviews/semistrict-surface-heads-r2-2026-12-22.md`
+  - `reviews/semistrict-surface-heads-r3-2026-12-22.md`
+  - `reviews/semistrict-surface-heads-r5-prompt-2026-12-22.md`
+  - `reviews/semistrict-surface-heads-r5-response-check-2026-12-22.md`
+  - `reviews/semistrict-surface-heads-r6-collapse-test-2026-12-22.md`
+  - `reviews/signatures-by-construction-check-2026-12-22.md`
+  - `reviews/slot-coherence-check-2026-12-22.md`
+  - `reviews/t-init-inv-operations-check-2026-12-22.md`
+  - `reviews/t-init-several-inputs-check-2026-12-22.md`
+  - `reviews/t-init-several-inputs-check-nf.py`
+  - `reviews/theorem-loc-2026-12-22.md`
+  - `reviews/theorem-p-truncation-check-2026-12-22.md`
+  - `reviews/theorem-r-second-reading-2026-12-22.md`
+  - `reviews/truncation-of-initial-models-check-2026-12-22.md`
+  - `reviews/truncation-of-initial-models-steps-2-3-and-3-4-check-2026-12-22.md`
+  - `reviews/universe-classifiers-transfer-second-reading-2026-12-22.md`
+  - `reviews/universe-free-deloopings-2026-12-22.md`
+  - `reviews/whisker-distribution-check-2026-12-22.md`

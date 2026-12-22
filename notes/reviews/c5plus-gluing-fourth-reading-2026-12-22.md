@@ -99,7 +99,7 @@ Until one is adopted, route (B) covers FULL at `inv` and at object marks.
 
 ### 3.3 SUB
 
-The third reading says that SUB at r needs the same iterated test as FULL. It does not. A cell of L_r that is `inv` has `inv` images in L₀ and L₁, because whiskering by the leg preserves the mark. So Sub_r := Sub(L_r; π), and its legs come from SUB-uni. The iterated test is needed for FULL only because c may be a map or an object (`theorem-r-second-reading-2026-12-22.md` §3).
+The third reading says that SUB at r needs the same iterated test as FULL. It does not. A cell of L_r that is `inv` has `inv` images in L₀ and L₁, because whiskering by the leg preserves the mark. So Sub_r := Sub(L_r; π), and its legs come from SUB-uni. The iterated test is needed for FULL only because c may be a map or an object (`archive/reviews/theorem-r-second-reading-2026-12-22.md` §3).
 
 ## 4. What is left on route (B)
 

@@ -5,7 +5,7 @@
 --              v is not an object → (v) ∈ ↓supp(t : A)
 --
 -- This is the ⇐ half of the term-level conservativity conjecture
--- (notes/conjectures/single-hom-conservativity.md); the ⇒ half is
+-- (notes/archive/conjectures/single-hom-conservativity.md); the ⇒ half is
 -- Gray.SuppVars. Together: on ΣΘ the singletons of ↓supp(t : A) are
 -- exactly the non-object variables of t : A.
 --

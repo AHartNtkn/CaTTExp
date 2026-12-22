@@ -1,6 +1,6 @@
 # Truncation of initial models, derived
 
-*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). Independently checked twice: CORRECT WITH ONE FIX (marked operations into capped sorts, §1), applied (`reviews/truncation-of-initial-models-check-2026-12-22.md`, `reviews/truncation-of-initial-models-steps-2-3-and-3-4-check-2026-12-22.md`).*
+*Thread "Verify coherence for homwise Steiner diagrams", 2026-12-22. Ledger S82, S74(b). By hand, argument level, except Lemma F and its use for groupoids, which are machine-checked (`src/CaTTExp/Descent/TInitDerived.agda`, `--safe --without-K`). Independently checked twice: CORRECT WITH ONE FIX (marked operations into capped sorts, §1), applied (`archive/reviews/truncation-of-initial-models-check-2026-12-22.md`, `archive/reviews/truncation-of-initial-models-steps-2-3-and-3-4-check-2026-12-22.md`).*
 
 ## 0. Result
 
@@ -110,7 +110,7 @@ This proves Theorem T.
 
 **Theorem P.** With (T-hom-pt), ⟦Γ′⟧ is `trunc n` for every pasting context Γ′ of dimension n.
 
-*Proof [argued; checked, `reviews/theorem-p-truncation-check-2026-12-22.md`, fixes J1–J4 applied].* Induction on n. At n = 0, ⟦Γ′⟧ ≃ ⊤. For n ≥ 1, S := ⟦Γ′⟧ is the free object on points x₀, …, x_k and maps e_l : C_l → Hom_S(x_{l−1}, x_l), with C_l = ⟦Γ_l⟧ a pasting object of dimension ≤ n − 1 (`trunc-definable.md` §7.1, step 1). By induction and (T-cum), C_l is `trunc (n − 1)`.
+*Proof [argued; checked, `archive/reviews/theorem-p-truncation-check-2026-12-22.md`, fixes J1–J4 applied].* Induction on n. At n = 0, ⟦Γ′⟧ ≃ ⊤. For n ≥ 1, S := ⟦Γ′⟧ is the free object on points x₀, …, x_k and maps e_l : C_l → Hom_S(x_{l−1}, x_l), with C_l = ⟦Γ_l⟧ a pasting object of dimension ≤ n − 1 (`trunc-definable.md` §7.1, step 1). By induction and (T-cum), C_l is `trunc (n − 1)`.
 
 0. *Two presentations of S.* S is the initial model of the context (x_l, e_l). Let S′ := colim^μ γ, where the index has objects x_l with value ⊤ and c_l with value C_l, a marked arrow a_l : c_l → x_{l−1} and an unmarked arrow b_l : c_l → x_l. A cocone (q, with an `inv` cell at a_l and a lax cell at b_l) gives a model by e_l := the inverse of the a_l-cell followed by the b_l-cell. A model gives a cocone with q_{c_l} := x_{l−1} ∘ !, an identity at a_l and e_l at b_l. These give maps both ways between S and S′, and INIT-J2 on each side gives S ≃ S′. Descent and DJ_L are applied to S′, INIT in steps 4 and 5 to S.
 1. *Orientation.* The cell at b_l is a map C_l ⊗ ⟦D¹⟧ → S, as for every cell of 𝒦 (spec §9.0), and Hom is taken in the same convention, so e_l is that cell. If ⟦Γ′⟧ is presented with the other order of ⊗, C_l is replaced by a dual, which is again a pasting object, and the induction covers it.
@@ -130,7 +130,7 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 
 *Consequences.* The same steps give T-graph and T-loc without homs over generalised points, which was their remaining gap (`universe-free-principles.md` §6a). For these, F_j is the path set, an initial model.
 
-*Is (T-hom-pt) derivable?* **Open** (§5.3; the first countermodel failed its check).
+*Is (T-hom-pt) derivable?* It is for groupoids C; in general one step is open (§5.3).
 
 ### 5.2 Dimension 1 without DJ or FULL [sketch]
 
@@ -141,29 +141,44 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 4. So ⟦D¹⟧ has fillers from level 1 on. Every 2-cell is then `inv` by evidence: fill its reverse, and fill the two composites against the identities. Hence ⟦D¹⟧ `trunc 1`.
 5. ⟦[k]⟧ is a retract of ⟦D¹⟧ᵏ (send (s₁, …, s_k) to the number of leading 1s), and `trunc 1` passes to powers and retracts.
 
-### 5.3 Is (T-hom-pt) independent of the other rules? [OPEN]
+### 5.3 Is (T-hom-pt) derivable? Reduced to one step; that step is open
 
-**The model 𝒫 below does not show it.** The check ("Prove the whole kernel sound", 2026-12-22) found that DESC₀ fails in 𝒫 at a partial marking: over (D¹ → ⊤), the fibres (∅ → ∅) and (∅ → ⊤) with the unique, unmarked transport cannot be glued, because B is a space and so transport on B-parts is invertible. "The other rules hold", "(T-hom-pt) fails, so it cannot be derived", and the comparison with (O-pd) below are therefore withdrawn. The text is kept as the record of the attempt.
+*Status.* Everything here is argued by hand, with a check requested. "Model" means a presentable model of the kernel, in which contexts are read as spaces of tuples of points.
 
-**The model.** Let 𝒫 be the category of triples (A, B, p), where A is an (∞,ω)-category, B is a space and p : A → B is a functor (equivalently |A| → B). It is the comma of Cat_ω over the inclusion of spaces, so it is presentable. Contexts are read as spaces of tuples of points, as in Cat_ω. Write (A → B) for a triple.
-- ⊤ = (⊤ → ⊤), so a point of (A → B) is an object of A. An object (∅ → B) has no points, but it has maps into it from other such objects.
-- Limits and colimits are taken in each component. On B, colimits are those of spaces, and an oriented colimit becomes an ordinary one.
-- ⊗ is (A ⊗ A′ → B × B′). It preserves colimits in each variable, since |A ⊗ A′| ≃ |A| × |A′|. So both residuals exist. ⟦Dᵏ⟧ = (Dᵏ → ⊤).
-- A cell is `inv` iff its A-component is. The B-component always is.
+**Two models that do not separate it.**
+- 𝒫, the triples (A, B, A → B) with B a space, was the first attempt at independence. It fails DESC₀ at a partial marking: over D¹, the fibres (∅ → ∅) and (∅ → ⊤) with the unmarked transport cannot be glued, because transport on B is invertible (check by "Prove the whole kernel sound", 2026-12-22).
+- 𝒫′ is the same with B any (∞,ω)-category, and Sub acting on B only through its tail. It fails the target clause of the gap mark. P := (∅ → D¹) has no cells at ⊤, so SUB-uni makes it `linv_2`. With Q := ⟦D¹⟧ and any Z that is `grpd_3`, the clause (p = 2, q = 1) inverts the mixed cell of P ⊗ Q → Z. On B-parts that is the generating cell of D¹ ⊗ D¹, which need not be inverted.
 
-**The other rules hold.**
-- *BREP and INIT:* the category is presentable, and models are taken componentwise over p.
-- *DESC, DESC-univ, DESC-tr, (LOC-fib):* a cocartesian fibration over (A → B) is a cocartesian fibration on A, a map of spaces on B, and a map over p. Descent holds in Cat_ω and in spaces, and p is compatible with it.
-- *SUB:* Sub(A → B; π) = (Sub(A; π) → B).
-- *FULL:* every mark at a point x depends only on the object of A that x picks. This includes the object atoms: the fibre of (E_A → E_B) at x is (E_{A,x} → E_{B,p(x)}). So Full(A → B; φ) = (Full(A; φ) → B). A map from (A′ → B′) lifts to it iff the objects of A′ go to objects with the property, which is (FULL-uni)'s premise.
+So SUB's premises at ⊤, together with the target clause, forbid some hidden data. This can be made exact.
 
-**(T-hom-pt) fails.** Take C := (∅ → S²). It has no points, so the premise holds for every n ≥ 1. At n = 1, P₃(C) is ∅ → Map(S², S²), and a filler u₀ → v₀ would make every such map constant. So C is not `trunc 1`.
+**Lemma M (points detect monos).** Let T be `grpd_1` and S → T a mono through which every point of T factors. Then S ≃ T.
 
-**What this says.**
-- (T-hom-pt) cannot be derived from descent, the core or the other formers. It states that an object has no hidden part that points do not see. Cat_ω has this property and 𝒫 does not.
-- *Defining `trunc n` through homs does not remove the assumption.* Define "n-truncated" by recursion as "the homs at generic points are (n − 1)-truncated". Then every introduction rule becomes easy, but the use rule (T-fill), for cells of 𝒦(W, C) with any W, is (T-hom-pt) again, and it fails in 𝒫 for the same C. It would also not be a context entry, since it quantifies over points. The present definition is the right one: its use rules are derived, and the assumption sits in one introduction rule.
-- *(O-pd) holds in 𝒫*, since ⟦Γ′⟧ = (Γ′ → ⊤). So (T-hom-pt) is strictly stronger than (O-pd), and the model does not decide whether (O-pd) alone is derivable. Theorem P uses (T-hom-pt) only for the source variable. The target variable follows from descent: by DESC₁ and (LIFT-inv), a map of cocartesian fibrations over S is `inv` when it is on the fibres at the x_j. The same statement for cartesian fibrations, the op-dual of DESC, would do the source, and it is sound in 𝒫.
-- So there are two sound ways to have (O-pd) without assuming it: (T-hom-pt), or descent for cartesian fibrations as well. (T-hom-pt) is the smaller addition: one premise and one filler, with no new gluing operations. It is kept.
+*Proof.* Let P be T × ⟦D¹⟧ with the arrow inverted over S. Since T is a groupoid, base change along its points is universal (DESC-univ), so over t the fibre of P is ⟦D¹⟧ with its arrow inverted when S_t is inhabited. Its homs are ⊤ and S_t, so P is `grpd_2`. A 1-cell of P at ⊤ lies over a point t of T. As S_t is inhabited there, it is `inv`. So P is `linv_2`, by SUB-uni. The suspension ΣP is `grpd_3`, with Hom(0, 1) ≃ P. The target clause at (p, q) = (2, 1) inverts the mixed cells of P ⊗ ⟦D¹⟧ → ΣP. The one at the generic arrow a : T × ⟦D¹⟧ → P is a itself, read as a 2-cell of ΣP. So a is `inv` over all of T, which gives a map T → S over T. ∎
+
+At S = ∅ this says that a groupoid without points is ∅. The model 𝒫′ violates it.
+
+**Proposition Q (groupoid parameters).** Let B be `grpd_1` and g : X → Y a map over B whose fibre at every point of B is an equivalence. Then g is an equivalence.
+
+*Proof.* Pullback along a map into a groupoid preserves colimits (DESC-univ), so mapping objects over B exist. Let M → B be the object of bi-inverse data for g over B, a finite limit of mapping objects over B and their cores. Being an equivalence is a property, so M → B is a mono. Every point of B factors through it. By Lemma M, M ≃ B, and a section of M is an inverse of g. ∎
+
+**Corollary.**
+1. (T-hom-pt) holds for every C that is `grpd_1`. Apply Proposition Q over B = C × C to the unit from C^{⟦D¹⟧} to its fibrewise (n − 1)-truncation. The diagonal of C is then (n − 1)-truncated, so C is `trunc n`.
+2. For every C, the premise of (T-hom-pt) gives the relative statement for all maps x, y : U → C with U a groupoid: Hom_C(x, y) is (n − 1)-truncated over U. Apply Proposition Q over C^≃ × C^≃.
+
+**The step that is missing.** The datum of `trunc n` speaks of cells of 𝒦(W, C) for every W, not only for groupoids W. Going from groupoids to every W is a density statement on cells:
+
+    (GD)   if Hom_C(x, y) is (n − 1)-truncated over U for all groupoids U and x, y : U → C,  then C is `trunc n`
+
+- (GD) holds in Cat_ω, and in ω-categories internal to any ∞-topos, because such objects are determined by their maps out of U ⊗ Dᵏ.
+- Hence **(T-hom-pt) holds in every model of the form Cat_ω(𝒳), 𝒳 an ∞-topos, that satisfies SUB, DESC and the target clause.** A countermodel must contain objects that are not determined by their cells over groupoids. This explains why the repairs above fail.
+- Such models exist for the formers without SUB's rules and the target clause: ω-categories with a distinguished class of arrows (`conjectures/answered/globe-density-derivability-analysis-2026-12-22.md`). They do *not* refute (T-hom-pt). There the class restricts maps but not the cells between them, so fillers are those of the underlying ω-category.
+- FULL does not close the gap. It lifts a map W → L by a property of points, but it does not assemble fillers chosen at points into a cell over W.
+
+**Defining `trunc n` through homs.** Suppose "n-truncated" were defined by recursion as "the homs at generic points are (n − 1)-truncated". Every introduction rule becomes easy. The use rule (T-fill), for cells of 𝒦(W, C) with any W, is then exactly (T-hom-pt), so the question moves and does not disappear. Such a definition is also not a context entry, since it quantifies over points. The present definition is kept: its use rules are derived, and what is assumed sits in one introduction rule.
+
+**Other ways to (O-pd).** Theorem P needs (T-hom-pt) only for the source variable. The target variable follows from DESC₁ and (LIFT-inv). Descent for cartesian fibrations, the op-dual of DESC, would do the source as well. Whether the present DESC implies it is not known.
+
+The question is written up as `conjectures/outbox/truncation-from-homs-at-points.md`.
 
 ## 6. What changes
 
@@ -176,5 +191,5 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 ## 7. Open
 
 1. The term `trinit_Δ` built by the native checker for ℕ, lists and trees, so that the shortcut can be compared with it. Owner: this thread; "Build one integrated Agda kernel" for Agda. **Needs Prop. U in the checker.** Lemma F uses ordinary recursion, recursion into residuals (both exist: `05-nat`, K14) and splittings of a generic W over ⊤ ⊔ ⊤. The checker's descent is DESC₀ over groupoid pieces (K15), so even P(ℕ) ≃ ⊤ ⊔ P(ℕ) is out of reach today. *Plan.* One mark clause is enough: for f : W → A ⊔ B, the canonical comparison (W ×_{A⊔B} A) ⊔ (W ×_{A⊔B} B) → W is `inv`, spec §9.2's (U-⊔), recognised as a term in the way K15 recognises `gcmp`. The pieces need not be groupoids, and no cocartesian structure is written, because the clause is a consequence of DESC-univ along a map to ⊤ ⊔ ⊤. Uniqueness of maps out of W then comes from BREP's uniqueness for the coproduct. Disjointness comes from gluing ⊤ and ∅ over ⊤ ⊔ ⊤, whose pieces are groupoids, and the same clause. This thread builds it on main once the checker thread's pending PR (S83 in the native checker) has landed, since both change `check.rs`.
-2. Independent check of §5.3 (requested from "Prove the whole kernel sound"). Not decided there: does descent for cocartesian fibrations imply it for cartesian ones? If so, (O-pd) needs no assumption. Owner: this thread.
+2. (GD) of §5.3, the one step left to derive (T-hom-pt), or a countermodel. Also: does descent for cocartesian fibrations give it for cartesian ones? And an independent check of Lemma M and Proposition Q (requested from "Prove the whole kernel sound"). Owner: this thread.
 3. (T-hom-pt) in the checkers. Neither has it, nor (O-pd); `Uniform/ObjectMarks.agda` has (O-pd) as a clause of its mark model. Owner: this thread for the native checker, "Build one integrated Agda kernel" for Agda.

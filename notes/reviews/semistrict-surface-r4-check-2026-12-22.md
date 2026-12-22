@@ -1,8 +1,8 @@
 # Check of the semistrict-surface r4 response, and the exact condition for INIT with bases and marks
 
-*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11. Subject: `conjectures/answered/semistrict-surface-heads-r4-2026-12-22.md`; spec §9.3. Argument level. An independent check of §2 is requested.*
+*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11. Subject: `archive/conjectures/answered/semistrict-surface-heads-r4-2026-12-22.md`; spec §9.3. Argument level. An independent check of §2 is requested.*
 
-> **Correction (2026-12-22).** Theorem 2.2 is false as stated: it asks too little of bases that depend on earlier sorts, and tests only `inv` marks (`init-base-rule-check-2026-12-22.md`). §4's claim that (PW) is unchanged is right for fixed bases only. The rule and the theorem are replaced by `signatures-by-construction-2026-12-22.md`.
+> **Correction (2026-12-22).** Theorem 2.2 is false as stated: it asks too little of bases that depend on earlier sorts, and tests only `inv` marks (`archive/reviews/init-base-rule-check-2026-12-22.md`). §4's claim that (PW) is unchanged is right for fixed bases only. The rule and the theorem are replaced by `signatures-by-construction-2026-12-22.md`.
 
 ## 0. Verdict
 
@@ -40,7 +40,7 @@ B is any object, X a sort over B with p : X → B.
 
 *Proof of (c).* The limit in the category of pairs (M, X → B(M)) has as its X the pullback in the definition. Limits commute with pullbacks. If B is good, B(lim M_a) → lim_{D^▷} B(M_a) is invertible, hence so is its pullback. ∎
 
-*Correction (`init-base-rule-check-2026-12-22.md`): the statement below is false when a base depends on earlier sorts, and it covers `inv` marks only. It holds if every sort in the target of a marked entry, and in the source of a marked operation, is tame (spec §9.3), and t_Δ satisfies every mark on entries.*
+*Correction (`archive/reviews/init-base-rule-check-2026-12-22.md`): the statement below is false when a base depends on earlier sorts, and it covers `inv` marks only. It holds if every sort in the target of a marked entry, and in the source of a marked operation, is tame (spec §9.3), and t_Δ satisfies every mark on entries.*
 
 **Theorem 2.2.** Let Δ satisfy: sources accessible; targets in the target grammar; every operation or cell into T over a term into T♭; the source of a marked operation built by Lemma 2.1 (a) and (b) from sorts; bases of sorts that receive a marked entry good; t_Δ satisfies the `inv` marks; object marks relative to the bases. Then Mod(Δ) is accessible and has all limits, with t_Δ terminal. So it is presentable and has an initial object.
 

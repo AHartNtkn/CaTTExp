@@ -39,7 +39,7 @@ This gives DESC₁ and DESC₂ for all maps over S, at μ = all, for S and the f
 
 **AGH Thm A** (= 3.5.4): for an (∞,2)-category B, FUN(B, CAT_(∞,2))^{lax} ≃ FIB^{lax}_{(0,1)}(B). The right-hand side is the locally full sub-(∞,2)-category of CAT_(∞,2)/B on (0,1)-fibrations (cocartesian morphisms, cartesian 2-morphisms) whose morphisms **preserve cartesian 2-morphisms** ("but do not necessarily preserve cocartesian morphisms"). So at the (∞,2) level, lax transformations correspond to maps preserving cartesian 2-morphisms, not to all maps.
 
-**A map outside that class.** In the first review (`dj-over-l-2026-12-16.md` §3), E → D² and 0 ↓ D² → D² are (0,1)-fibrations of posetal 2-categories:
+**A map outside that class.** In the first review (`archive/reviews/dj-over-l-2026-12-16.md` §3), E → D² and 0 ↓ D² → D² are (0,1)-fibrations of posetal 2-categories:
 - In E(s, t_g) → D²(0, 1), the cartesian lift of α at q is a₁ ≤ q.
 - In 0 ↓ D², the 2-cell (f, α) ⇒ (g, 1) is the cartesian lift of α at (g, 1).
 

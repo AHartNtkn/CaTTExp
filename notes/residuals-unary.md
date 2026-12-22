@@ -1,6 +1,6 @@
 # The residuals as unary primitives: option S2′ (ledger S40(i))
 
-*Update 2026-12-16 after the independent check (`reviews/residuals-unary-2026-12-16.md`): §9 gives the repairs. Main correction: §6 does not derive (a′). It relocates (a′) into ccoh's checker as the probe-pair templates (GB-probe), so S78(e) is not moot (§9.1). Prop. T covers the one-slot fragment (§9.2). Items 1, 4 and the §7 table are restated accordingly.*
+*Update 2026-12-16 after the independent check (`archive/reviews/residuals-unary-2026-12-16.md`): §9 gives the repairs. Main correction: §6 does not derive (a′). It relocates (a′) into ccoh's checker as the probe-pair templates (GB-probe), so S78(e) is not moot (§9.1). Prop. T covers the one-slot fragment (§9.2). Items 1, 4 and the §7 table are restated accordingly.*
 
 *Thread "Absorb the multimap judgment into single-input rules", 2026-12-16. Anthony asked: "'the separate multimap judgment': what avenues have been explored for absorbing this?" Task from the coordinator: attempt S2′ of `chapter8-brep.md` §5. Remove chapter 8's multimap judgment by making A\C and C/A unary constructions, each with an evaluation map and its full tower of compatibility cells. Decide whether this can work. Also develop S2″ if it helps. Inputs: `chapter8-brep.md` §2, §5, §7.1.3, §7.8–7.9; `primitive-audit.md` §4.1; `one-sort-closed-structure.md` §3; spec ch. 8; `src/CaTTExp/Binder/Multimap*.agda`.*
 
@@ -174,7 +174,7 @@ The step that was missing in S1 is step 3 with x := π: a cell entry that is an 
 
 ## 9. Repairs after the independent check (2026-12-16)
 
-The check (`reviews/residuals-unary-2026-12-16.md`, thread "Check the multimap-free residuals") failed §6, restricted Prop. T, and asked for nine repairs (R1–R9). All are accepted. Owner: this thread.
+The check (`archive/reviews/residuals-unary-2026-12-16.md`, thread "Check the multimap-free residuals") failed §6, restricted Prop. T, and asked for nine repairs (R1–R9). All are accepted. Owner: this thread.
 
 ### 9.1 R1: §6 relocates (a′), it does not derive it
 

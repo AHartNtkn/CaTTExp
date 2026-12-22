@@ -1,6 +1,6 @@
 # Independent check of `strict-surface-two-tier.md` and of Lemma 1.3 of `surface-conservativity.md` (two-tier L)
 
-*Thread "Check strict surface conservativity", 2026-12-16. I did not write either note. Sources read: `strict-surface-two-tier.md` (PR 1016); `surface-conservativity.md` §1.2, Lemma 1.3, §2, §3 (Theorems A, B, C, Corollary 3.4); `lax-sc-completeness.md` Lemma 4.2 and Theorem 1 with `reviews/lax-sc-theorem1-2026-12-16.md`; the Gray relative-coherence answers r1 (Parts IV, VII §6) and r2 (Parts II, III, IV, VI, XV) with their verification notes; `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`; `src/CaTTExp/Surface/{Conservativity,Generated,ImageCatt}.agda`.*
+*Thread "Check strict surface conservativity", 2026-12-16. I did not write either note. Sources read: `strict-surface-two-tier.md` (PR 1016); `surface-conservativity.md` §1.2, Lemma 1.3, §2, §3 (Theorems A, B, C, Corollary 3.4); `lax-sc-completeness.md` Lemma 4.2 and Theorem 1 with `archive/reviews/lax-sc-theorem1-2026-12-16.md`; the Gray relative-coherence answers r1 (Parts IV, VII §6) and r2 (Parts II, III, IV, VI, XV) with their verification notes; `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`; `src/CaTTExp/Surface/{Conservativity,Generated,ImageCatt}.agda`.*
 
 ## 0. Verdict
 

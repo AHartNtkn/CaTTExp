@@ -2,7 +2,7 @@
 -- The N/β/η rewriting on 1-cells of the Gray-monoidal biclosed
 -- 2-category 𝒢 (reading I), as an inductive one-step relation (D18).
 --
--- Source: notes/conjectures/answered/gray-biclosed-coherence-2026-11-19.md,
+-- Source: notes/archive/conjectures/answered/gray-biclosed-coherence-2026-11-19.md,
 -- Followup 2 §1.1–1.2.  An arrow word is a list of context-decorated
 -- triples (L, q, R), with q a generator, an evaluation e_{a,Z} or a
 -- curry κ_a(f) whose body f is again a word.  A tag a is a direction

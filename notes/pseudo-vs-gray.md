@@ -427,7 +427,7 @@ where λ is the Steiner complex of a pasting diagram, and the isomorphism is Ara
 - Not yet formalized: the term-level half of conservativity (3), supp = Var for derivable terms. Its ⊇ step needs the invariant "a cell with empty top support has boundaries with equal closed supports", which soundness now makes available.
 - Checked by evaluation: the rule-level half of (3), for all 196 pasting diagrams with ≤ 6 edges (`Gray/Bounded.agda`).
 
-**Theorem 2 (two-tier L, (∞,ω) models), conditional.** Assume (A)–(C) and the following three statements, posed in `notes/conjectures/free-infinity-gray-of-pasting-diagrams.md`. *Literature update (2026-11-18): (D) and (E) are known (Campion, arXiv 2311.00205, Example 3.2 and Cor. 3.5; Chanavat, arXiv 2603.22242, Thm 3.29), and (F) follows. So the hypotheses (D)–(F) of Theorem 2 are discharged; see that file's "Literature status".*
+**Theorem 2 (two-tier L, (∞,ω) models), conditional.** Assume (A)–(C) and the following three statements, posed in `notes/archive/conjectures/free-infinity-gray-of-pasting-diagrams.md`. *Literature update (2026-11-18): (D) and (E) are known (Campion, arXiv 2311.00205, Example 3.2 and Cor. 3.5; Chanavat, arXiv 2603.22242, Thm 3.29), and (F) follows. So the hypotheses (D)–(F) of Theorem 2 are discharged; see that file's "Literature status".*
 
 - **(D)** For K = λΘ₁ ⊗ … ⊗ λΘₙ, the free (∞,n)-category on K's generators is equivalent to ν(K). This is Campion's pasting theorem, if K is torsion-free; Campion's theorem covers lax Gray cubes, and the question is whether it covers Gray tensors of pasting diagrams.
 - **(E)** Campion's Gray tensor of the free (∞,n)-categories on λΘᵢ is the free one on their Steiner tensor.

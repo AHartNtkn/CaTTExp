@@ -1,10 +1,10 @@
 # BREP cone transport at generators with compound faces (ledger S52(b2′))
 
-*Thread "Encode BREP at general diagrams and its inverse laws", 2026-12-22. Builds on `r222-full-kernel.md` §3.5 and its independent check `reviews/brep-transport-2026-12-22.md` (cited below as "the review"). Orientations follow `specified-cones.md` §2: p_f : p_y ⇒ p_x ; f and f̃ : f⁰ ; ỹ ⇒ x̃ ; f¹.*
+*Thread "Encode BREP at general diagrams and its inverse laws", 2026-12-22. Builds on `r222-full-kernel.md` §3.5 and its independent check `archive/reviews/brep-transport-2026-12-22.md` (cited below as "the review"). Orientations follow `specified-cones.md` §2: p_f : p_y ⇒ p_x ; f and f̃ : f⁰ ; ỹ ⇒ x̃ ; f¹.*
 
 **Level.** This note is a sketch. The steps are named and checked for consistency, but not written out. Nothing here is formalized.
 
-**Checked 2026-12-22 (`reviews/brep-compound-faces-2026-12-22.md`, second reading `reviews/brep-compound-faces-second-reading-2026-12-22.md`), repaired here.** The conclusions hold. Lemma J holds, and so does its hom version, which is what the Gray kernel needs (Theorem HSS, not RC). Step (a) of the first proof of Lemma N was **false**. It claimed that L₀ and R₀ have the same image, and over the Gray kernel they differ by interchangers of cone cells with cylinder cells. §3 now gives the repaired proof, through the contraction of the `inv` cylinder (review §4). The second reading confirms the review's §§4–5 at sketch level, for every finite Θ and every depth, and its precisions R1–R4 are included in §3. Relative coherence is used only over the pasting contexts of the heads of compound faces.
+**Checked 2026-12-22 (`reviews/brep-compound-faces-2026-12-22.md`, second reading `archive/reviews/brep-compound-faces-second-reading-2026-12-22.md`), repaired here.** The conclusions hold. Lemma J holds, and so does its hom version, which is what the Gray kernel needs (Theorem HSS, not RC). Step (a) of the first proof of Lemma N was **false**. It claimed that L₀ and R₀ have the same image, and over the Gray kernel they differ by interchangers of cone cells with cylinder cells. §3 now gives the repaired proof, through the contraction of the `inv` cylinder (review §4). The second reading confirms the review's §§4–5 at sketch level, for every finite Θ and every depth, and its precisions R1–R4 are included in §3. Relative coherence is used only over the pasting contexts of the heads of compound faces.
 
 ## 0. Summary
 
@@ -85,7 +85,7 @@ They differ by the two sides of the Gray square of p_f with g̃. In general L �
 
    r is a weak equivalence, so it is essentially injective. So an `inv` cell ν_s joins T̂(s) and P_{Tq}(s), compatibly with the ν's of the faces of s. At a variable, ν_x = id. ∎
 
-*Model-structure inputs.* Step 4 of §4 and the composites of cylinders use the following facts in place of ELid on J (second reading R4, `reviews/brep-compound-faces-second-reading-2026-12-22.md`). They come from the transferred model structure of `unified-engine.md` §5, in which all algebras are fibrant because fibrations are created by α_C*.
+*Model-structure inputs.* Step 4 of §4 and the composites of cylinders use the following facts in place of ELid on J (second reading R4, `archive/reviews/brep-compound-faces-second-reading-2026-12-22.md`). They come from the transferred model structure of `unified-engine.md` §5, in which all algebras are fibrant because fibrations are created by α_C*.
 - Free algebras are cofibrant.
 - A weak equivalence between cofibrant algebras under A(Cyl) induces an equivalence of relative mapping spaces into a fibrant X.
 - Postcomposition with a weak equivalence of fibrant algebras is an equivalence of mapping spaces from a cofibrant source.

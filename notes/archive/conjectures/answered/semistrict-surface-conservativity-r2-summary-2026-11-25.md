@@ -1,9 +1,9 @@
 # Semistrict surface conservativity, round 2: researcher responses, filed and checked (2026-11-25)
 
 The prompt and the 258 responses (about 2.8 MB) are in
-[`semistrict-surface-conservativity-r2-2026-11-25.md`](semistrict-surface-conservativity-r2-2026-11-25.md).
+[`semistrict-surface-conservativity-r2-2026-11-25.md`](../../../conjectures/answered/semistrict-surface-conservativity-r2-2026-11-25.md).
 Round 1 is filed in [`semistrict-surface-conservativity-partial-2026-11-24.md`](semistrict-surface-conservativity-partial-2026-11-24.md).
-The follow-up prompt is [`../answered/semistrict-surface-conservativity-r3-2026-11-27.md`](../answered/semistrict-surface-conservativity-r3-2026-11-27.md).
+The follow-up prompt is [`../answered/semistrict-surface-conservativity-r3-2026-11-27.md`](../../../conjectures/answered/semistrict-surface-conservativity-r3-2026-11-27.md).
 
 **Verdict: partial.** None of (a), (b) or (c) is settled in every finite context and every dimension.
 

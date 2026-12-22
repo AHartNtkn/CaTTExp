@@ -66,3 +66,34 @@ Either restrict (T-init) to an unbased X, or add these two remarks to §2.
 ## 3. Owners
 
 F1 and F2 are text fixes or proofs to write. The owner is "Verify coherence for homwise Steiner diagrams". The Agda repair (§3 of the note) is owned by "Build one integrated Agda kernel".
+
+## Addendum: §5, marks on X (PR 1680)
+
+**Verdict: CORRECT, WITH ONE FIX (F3) and one remark (F4).**
+
+**The counterexample.** Take Δ = (X : ⋆^{grpd_1}, i : A → X), with A the poset of proper non-empty subsets of a 4-element set.
+- In this kernel `trunc 1` is `grpd_2` plus fill. So a 1-category is `trunc 1`, and A is an admissible parameter.
+- The initial model with a groupoid carrier is the groupoidification |A|.
+- The nerve of A is the barycentric subdivision of ∂Δ³, so |A| ≃ S², and π₂ ≠ 0. **Confirmed.**
+- The `linv_p` case is the same localisation. **Confirmed.**
+
+**A correction to my §1 and §2 above.** For n ≥ 1, `trunc n` parameters need not be groupoids, so "by (O-init-g) work in spaces" holds only at n = 0. Cases 2 and 3 still hold in Cat_ω. Their constructions are coproducts, finite products and sequential colimits, which commute as needed in Cat_ω, and `trunc n` is closed under them. The note's Case 2 already says this ("no groupoid hypothesis"). The §1 counterexample lives in spaces and is unaffected.
+
+**The repair is sufficient for direct parameters.**
+- If every parameter carries the mark m (`grpd_k` with k ≤ n, or `linv_p`), the unmarked initial model is built from m-objects by coproducts, finite products and filtered colimits. `grpd_k` is a locality class, and `linv_p` is checked componentwise. So the unmarked initial model carries m.
+- Models with the mark form a full subcategory, because the datum is a property. So the two initial models agree.
+- For k ≥ n + 1 the mark is implied by `trunc n`.
+
+I checked the places a parameter can occur:
+- **Cell boundaries.** (T-init) admits no cell variables besides bi-invertibility data, whose boundaries contain only operations, and the exempt carrier entries, whose boundaries contain Sub(X; …). No parameter can appear there.
+- **Fixed objects inside sources.** Sources are built from coproducts, finite products and parameters, so every fixed object is a parameter, and the rule checks it.
+- **A sort over a base B.** The relative mark is implied by the absolute mark on the parameters, so the requirement is sufficient there too. B is not a source.
+
+**F3 (nested sources leak).** The (PAR) extension admits a source μΔ′ "when Δ′ meets this same side condition with the sorts of Δ counted as parameters". Δ′'s *own* parameters are then checked only against Δ′'s carrier marks, not against X's.
+- Counterexample: Δ = (X : ⋆^{grpd_1}, x : ⊤ → X, e : List(A × X) → X), with List(A × X) = μ(L, n : ⊤ → L, c : A × X × L → L) and A as above.
+- Δ′ is unmarked and meets the side condition. Δ has no direct parameter.
+- With a groupoid carrier, e factors through List(|A| × X). So the initial model contains |A| × {x} ≃ S² as a retract, via e on singleton lists and the projection back. It is not `trunc 1`.
+
+Fix: require Δ′'s parameters to carry X's mark too. Equivalently, require μΔ′ to carry it, which then follows by the same closure argument.
+
+**F4 (over-restriction, harmless).** If X : ⋆^{≤m} with m < n is read as carrying `grpd_{m+1}`, the rule demands `grpd_{m+1}` parameters. But (O-init) already gives `trunc m`, which implies `trunc n`. So that case needs no condition. Optionally exempt it.

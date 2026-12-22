@@ -1285,3 +1285,17 @@ The clause is (SLOT-coh) over the cylinder context Π^I. It has:
 S40's soundness sketch, not yet checked: orient the relations toward the leaves. With Π linear there are no critical pairs, so the device stays discrete. The argument uses only the squares' invertibility. Directed spine cells are not covered, and §5.3 does not need them.
 
 S40 will write it as slot-coherence §2.5, encode it in Agda, and send it for an independent check. **Status of item 4: pending S40's (HR) clause.**
+
+### 38.2 Second check of §35.7 (`reviews/core-marked-gluing-check-2026-12-22.md`)
+
+It agrees with PR 1568's review §4 that §35.7 is withdrawn, for two reasons:
+1. P_D is not a functor on the 𝒱-enriched syntax. Asking only that a σ-filler exist does not help, because full subobjects in 𝒱 are replete.
+2. σ on cores does not determine σ on cotensors. A tower-only γ : a ⇒ b gives §35.6 one dimension up.
+
+**What stands:**
+- P_D(lim) ≃ Cone_D, for limits with no unmarked comparison;
+- P_D(Full) as a replete full part, also for point-dependent bodies such as D(y).
+
+**Full row, two fixes if the row is reused:** (i) S′_A needs the base test too; (ii) the displayed test must be invariant along Φ(e), which needs a displayed form of §35.2.
+
+**Repair, owned here.** The reviewer's candidate glues along S → G_D X, the Segal Θ-space of closed θ-diagrams with D-paths. It fixes 1 and 2, but G_D X is not complete, and neither are the upstairs parts of residuals. So it is §35.3 (b) in concrete form, with descent, (LOC-fib) and (INV-clock) open. **The primary route is the researcher response's gluing in C (§37), which is under two checks.** G_D is kept as the fallback that might avoid §35.3 (a). It gets worked out only if Parts I–II fail. The reusable pieces above are what I'll carry into the C route's limits and Full rows.

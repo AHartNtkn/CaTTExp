@@ -31,18 +31,27 @@ def tdim(A):
 def id_memo(f):
     """Memoize f on the identities of its arguments (checked on a hit):
     hashing a term walks its shared subterms as a tree, which is exponential
-    for the deeply shared terms the oracle builds. Bounded by clearing."""
+    for the deeply shared terms the oracle builds. Clear the cache only
+    between outer calls so a large DAG is traversed with sharing intact."""
     memo = {}
+    depth = 0
+
     def g(*args):
+        nonlocal depth
         key = tuple(map(id, args))
         hit = memo.get(key)
         if hit is not None and all(a is b for a, b in zip(hit[0], args)):
             return hit[1]
-        r = f(*args)
-        if len(memo) > 100000:
+        if depth == 0 and len(memo) > 100000:
             memo.clear()
-        memo[key] = (args, r)
-        return r
+        depth += 1
+        try:
+            r = f(*args)
+            memo[key] = (args, r)
+            return r
+        finally:
+            depth -= 1
+
     g.cache_clear = memo.clear
     g.__wrapped__ = f
     return g
@@ -122,14 +131,40 @@ def subst_ty(A, s, _m=None):
         _m = {}
     return ('->', subst_ty(A[1], s, _m), subst_tm(A[2], s, _m), subst_tm(A[3], s, _m))
 
-@id_memo
+_FV = {}  # id(t) -> (t, free variables); retain each term while its id is cached
+
+
 def fv_tm(t):
-    if t[0] == 'v':
-        return frozenset([t[1]])
-    r = frozenset()
-    for u in t[3]:
-        r |= fv_tm(u)
-    return r
+    """Compute free levels in child-first order, without using the Python stack."""
+    root = id(t)
+    if root in _FV:
+        return _FV[root][1]
+    if len(_FV) > 100000:
+        _FV.clear()
+
+    pending = [t]
+    while pending:
+        current = pending[-1]
+        key = id(current)
+        if key in _FV:
+            pending.pop()
+        elif current[0] == 'v':
+            _FV[key] = (current, frozenset([current[1]]))
+            pending.pop()
+        else:
+            children = current[3]
+            missing = [u for u in children if id(u) not in _FV]
+            if missing:
+                pending.extend(missing)
+            else:
+                levels = frozenset().union(*(_FV[id(u)][1] for u in children))
+                _FV[key] = (current, levels)
+                pending.pop()
+    return _FV[root][1]
+
+
+fv_tm.cache_clear = _FV.clear
+
 
 @id_memo
 def fv_ty(A):

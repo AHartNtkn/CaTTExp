@@ -193,7 +193,7 @@ The guard's coherence side condition is now a parameter (`LiftPD.TowerWith`), so
 - So a strict translation must give them one label (P, D*). P can mark neither variable, so D* is not marked over any P with `inv` entries. The same happens for (INV-fac) against (PS-fac), (OBJ-k) and (OBJ-seg), and for (OP-ps).
 - I agree with the review's proof. Choosing the first premise that holds reads the witness, and a substitution can change which premise holds first.
 
-**The review's repair.** Type the stored data D* over P *up to marks*, with no mark entries in P. At each occurrence, check the marks of the instantiated data D*[ρ⁺], or equivalently a monotone formula in the marks of the arguments, stored with the label. The factorization lemma then cuts every maximal ambient subtree and ignores demands.
+**The review's repair.** Type the stored data D* over P *up to marks*, with no mark entries in P. At each occurrence, check the marks of the instantiated data D*[ρ⁺]. (An earlier version of this note added "or equivalently a monotone formula in the marks of the arguments". That is false for the mark hooks (FULL-mark) and (SUB-mark), which read whether an argument is a composite ending in ι, not its marks; see `../reviews/rocq-kernel-design-closed-binders-2026-12-22.md` §4.) The factorization lemma then cuts every maximal ambient subtree and ignores demands.
 
 **Attempts to break it.** None succeeded.
 

@@ -56,7 +56,7 @@ Rule classes are those of the published CaTT variants, each with its precedent:
 
 One kernel construct is not yet in one of these classes, and it is an open finding rather than an accepted class: chapter 8's multimap judgment, with the clauses A1, C1′ and (a′) (its universal multimaps, rows and cut rules are BREP read in it, and the shape-pair row is derived from (a′), chapter 8 §8.0; ledger S40). DESC is a family of operation symbols over a computed shape, like the limit rules (S41(b)), and lax functors are substitutions into a computed context with dcoh_S derived (S43). §1.6 lists every operation symbol.
 
-*Source:* project standard 5; `notes/design-decisions.md` §1.1 (laws of T are never definitional); ledger S6, S19 (surface conveniences).
+*Source:* project standard 5; `notes/archive/design-decisions.md` §1.1 (laws of T are never definitional); ledger S6, S19 (surface conveniences).
 
 ## 0.4 Lax by default, the most general version first
 
@@ -112,7 +112,7 @@ Every kernel judgment is decidable. Where a property of interest is undecidable 
 
 Decidability is not the same as efficiency. Several side conditions are decidable but expensive (chapter 2, §2.6). Efficiency is an implementation question and never changes the rules.
 
-*Source:* `notes/design-decisions.md` §0, §1.5, §1.7, §2.7.
+*Source:* `notes/design-decisions.md` §0, §2.7; for uniform L, `notes/archive/design-decisions.md` §1.5, §1.7.
 
 ## 0.7 Open surface questions
 

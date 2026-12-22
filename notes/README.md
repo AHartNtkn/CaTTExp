@@ -32,7 +32,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [mark-schemes.md](mark-schemes.md): marks as coinductive schemes, and what is special about invertibility.
 - [marking-alternatives.md](marking-alternatives.md): the other marking systems considered, and why invertibility has no finite certificates.
 - [object-marks.md](object-marks.md): marks on objects (`grpd_k`, `trunc n`) and their closure rules.
-- [uniform-marks.md](uniform-marks.md): which derived constructions need marks (§6), and marks on Gray cells (§9).
+- [uniform-marks.md](uniform-marks.md): which derived constructions need marks (§6), and the rule (OBJ-seg) (§9.5).
 - [full-subobjects.md](full-subobjects.md): FULL-inv is not a marked limit; what (REC-core) needs.
 - [full-any-mark.md](full-any-mark.md): FULL generalised to any mark.
 - [groupoid-core.md](groupoid-core.md): the groupoid core by comprehension on cells (SUB).

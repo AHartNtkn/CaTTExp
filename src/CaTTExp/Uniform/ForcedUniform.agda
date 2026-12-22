@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- One side condition for every row: "a unique simple full-support
--- filler" (notes/vestigial-review.md §7.4; ledger S49(h)).
+-- filler" (notes/archive/vestigial-review.md §7.4; ledger S49(h)).
 --
 -- spec §2.2 states the side condition of `coh` as SC (a full-support
 -- witness exists) and, for the V row only, adds the forced-lift

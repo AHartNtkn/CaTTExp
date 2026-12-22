@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The cospan completion is parametric in the law switches
--- (notes/design-decisions.md §1.7, ledger E12). The side condition
+-- (notes/archive/design-decisions.md §1.7, ledger E12). The side condition
 -- computes in V + S, where S ranges over the laws visible on pasting
 -- diagrams (the inner composite-crossing law and R); the default is
 -- V, no switch on. The settings offered, vS and allS, are in

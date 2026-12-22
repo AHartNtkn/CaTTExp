@@ -135,7 +135,7 @@ Anthony asked (2026-12-14) for every part of the design that might be defined ou
 | 6 | Per-former h-level clauses | (T-hom), (T-hom⁻), (T-exp) and (T-lim) via item 2; (O-*) and (T-init) are facts about particular objects | partly closed by item 2 | this thread (item 2); the rest are kept with reasons (§5.4) |
 | 7 | Mixed-`ord` device V + S(Δ) | exact once F_m is decidable (E15(a)) | open; r4 with researchers | ORPH ("Take over orphaned invertibility and colimit items") |
 | 8 | Fixed `iord`/`split`/`ord` menu | "any admissible quotient" | resists: admissibility is undecidable (r8) and not closed under unions (r9) | T1M ("Settle the uniform-L mark judgment", S39) |
-| 9 | `split`'s separate limit argument | ParObsSplit is local but not entry-stable (vestigial-review.md §8.3–8.4) | adopted; non-vacuity in limit-complete algebras open | "Decide whether split marks belong in the kernel" (S48(c)) |
+| 9 | `split`'s separate limit argument | ParObsSplit is local but not entry-stable (archive/vestigial-review.md §8.3–8.4) | adopted; non-vacuity in limit-complete algebras open | "Decide whether split marks belong in the kernel" (S48(c)) |
 | 10 | Chapter 8 one-sort leftovers (GB-pt, unit row at ⟦D⁰⟧, GB-probe, inv mode at time slots) | collapse under one sort | open | "Remove vestigial design elements" (S49(f)); S40(b) remainder with ORPH |
 | 11 | Colimit heads | INIT instances, pending U4.6-L | open | ORPH (S37(e′)); U46R for the U4.6 review |
 | 12 | Admissibility requirements 1–2, T₁₂ signature | is V least without them? | open | "Remove vestigial design elements" (S49(g)) |

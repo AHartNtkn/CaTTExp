@@ -26,14 +26,14 @@
 -- Part 2 (the transfer, over an abstract strict interface).  An object
 -- is `ord` when every contextual inner letter landing in it is an
 -- identity.  Post-composition with a map sends a contextual letter to a
--- contextual letter (the contextual reading, object-marks.md §9.2) and
+-- contextual letter (the contextual reading, archive/object-marks.md §9.2) and
 -- identities to identities, and is functorial.  Then
 --   * a retract of an `ord` object is `ord`                 (retract-ord)
 --   * if the free object on Θ is `ord`, every elementary inner
 --     interchanger ι(α′, β′) in every object is an identity, given that
 --     a map out of the free object sends the generic interchanger to the
 --     interchanger of the images (the transport law (PW) for ι, which
---     holds in the base B, object-marks.md §9.1) and strict LIFT₀
+--     holds in the base B, archive/object-marks.md §9.1) and strict LIFT₀
 --                                                          (free-ord⇒ι)
 --   * so a clause "A, B ord ⇒ A ⊗ B ord", with [2] ord (O-pd at n = 1)
 --     and the retraction of Part 1, makes ι an identity everywhere

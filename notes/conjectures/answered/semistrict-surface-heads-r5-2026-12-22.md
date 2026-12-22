@@ -257,6 +257,15 @@ This is what iterated colimits over index contexts of dimension 1 give, because 
 
 All other parts of the question are unchanged.
 
+### Further corrections (found after sending; not sent)
+
+The researchers already had the prompt and the correction above, and both stay as sent. These are the differences from the kernel as repaired later (PR 1639, spec §9.2, `../../desc-by-construction.md`). Any follow-up round must state them.
+1. *The restated datum over v.* The checked restated wording is: for each index variable v of dimension d ≥ 1 with 0-source x and 0-target y, put B_v := γ(x) ⊗ Dᵈ⁻¹ and read γ(v) as a map B_v → γ(y). The datum over v is any map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), whose restrictions to the two faces are E_w and E_{w′}. At d = 1 this is any map E_x → γ(f)*E_y. If v is marked, its comparison is invertible. At d = 1 that is the pullback comparison, and at d ≥ 2 it is the naturality cell κ_v of E_v at the top cell of Dᵈ⁻¹. Over a point, E_v is a map Dᵈ⁻¹ × E_x → E_y. This is the same in substance as part (b) of the correction ("over γ(y)" there means the composite through γ(v)). It also fixes the face conditions and the marked case.
+2. *Fib(S) includes the triangle cells* τ_ℓ, τ_r of ℓ^♮ ⊣ r^♮, marked `inv`, at every level. The prompt's DESC paragraph lists only the left adjoint, its unit and its counit. Without the triangles, those are free data of the kind the response exploits in FULL (`../../comparison-triangles.md` §5 (b), which also notes that the two triangles need a swallowtail or a derived τ_r).
+3. *The marked cotensor* [D¹, E]^♮ is defined by its maps W × D¹ → E, and the marked comma is (p ↓ X)^♮ := E ×_X [D¹, X]^♮. The prompt says "pseudo cotensor" and "pseudo comma" without defining them.
+
+None of these bears on the response. Its counterexample uses FULL alone, and its fragment of §7 has no DESC.
+
 ## Researcher response (filed 2026-12-22)
 
 ## R5 · Two independent comparisons for FULL

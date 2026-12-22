@@ -57,7 +57,16 @@ Only `coh` requires Δ ⊢ps. A diagram over any other well-formed Γ is a subst
 
 ## 4. Marks (ch. 3)
 
+<<<<<<< Updated upstream
 **Cell marks.** `t inv` says that t is invertible. `t ps` says that t is pseudo: the Gray cell y ⊗ t is invertible for every y of positive hom-dimension composed before t. hd(t) := dim t − 1 is the hom-dimension of t.
+=======
+- **Cell marks** `inv`, `ps`, declared on variables, read by (mark). `ps*` is a definition over `ps`.
+- **Object atoms** `grpd_k`, `linv_p` (and `trunc n`): since S74 and S78 all three are notation for telescopes. `(C : ⋆)^{grpd_k}` is `C, s_C : C → C^{≃k}, (ε_C : ι ∘ s_C ⇒ 1_C)^{inv}` over SUB's k-core (`linv_p` over the p-low core), and the atom is a decidable shortcut whose rules compute the datum (`notes/grpd-datum.md`). BREP's `grpd_k` carriers unfold to the datum too (S78(a3), adopted 2026-12-22); so do `linv_p` carriers, over a base too (S82). The only primitive use left is `grpd_k` on a sort or unary operation over a base, read relative to the base. (O-init), μΔ carries the marks of X, holds for an unbased sort or one whose base carries the mark. The shortcut is one syntax-directed judgment on object terms, one clause per object former, closed under `trunc n ⇒ trunc n′ (n ≤ n′), grpd_{n+1}`; `grpd_k ⇒ grpd_{k′} (k ≤ k′)`; `grpd_1 ⇒ linv_p`; `linv_p ⇒ linv_{p′} (p′ ≤ p)`. Objects are ordinary ω-categories already (two-tier), so there are no equational object marks, and no mark enters SC.
+- **(DES)** for `t inv`: t⁻ˡ, t⁻ʳ, λ_t, ρ_t with λ_t, ρ_t `inv`; **(DES-inv)**: t⁻ˡ, t⁻ʳ `inv`.
+- **(COH)**, one rule: a coherence has mark m iff its value has m in F(Δ, μ_γ), which is 𝔉(Δ) with inverses adjoined for `inv` arguments and cells into `grpd_k` objects inverted. Its decidable clauses: (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), exact for L by the top-row test. Clauses for formers: (LAM-inv) for Λ on cells, (FULL-mark) for FULL, the head marks of BREP's comparison cells, and chapter 8's comparisons A1, C1′, (a′) (§8).
+- **Evidence layer (§3.7).** `Γ ⊢ t inv by e`, with e built from `!`, inv-intro, `can` and (INV-clock); checked structurally. It exists because `inv` is not saturated.
+- **Schemes (§3.9).** Inv and Ps are built-in schemes (finite marked extensions over a generic cell, read coinductively), with generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′). Grpd_k is defined from SUB (S78): (GRPD-intro) is SUB-uni at 1_C and (OBJ-k) is admissible from the datum. Trunc_n is defined (§9 below), and (TRUNC-intro) is a substitution into its definition. A user scheme gets closure or entailment only from a checked certificate.
+>>>>>>> Stashed changes
 
 **Object marks** are notation for data over the sub-objects of §6:
 
@@ -120,7 +129,14 @@ A head h has an arity context Γ_h, a type A_h and a decidable validity test. It
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is a head o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
 ```
+<<<<<<< Updated upstream
 (opq-mark)   Γ ⊢ σ : Δ_o   ⟹   o[σ] m     (m ∈ M_o)
+=======
+(BREP-form)  ∀Δ.Φ : ⋆         (BREP-leg)  σ : Δ[A/X] ⟹ π_σ : Φ(∀Δ.Φ)[A/X, σ]
+(BREP-cone)  h : σ → τ strong ⟹ Φ(h)·π_σ ≅ π_τ        (BREP-intro)  Γ, Δ ⊢ c : Φ(W), W over Γ ⟹ Λ_Δ c : W → ∀Δ.Φ
+(BREP-β)     π_σ ∘ Λ_Δ c ≅ c[A/X, σ]                   (BREP-η)      Λ_Δ(π_{X,Δ} ∘ f) ≅ f
+(higher)     Λ on cells via W ⊗ Dᵏ; clauses (C1)–(C4)   (BREP-mark)   at Φ = X_i, the generic model carries Δ's operation marks, and ∀Δ.X_i → B_i the relative `grpd_k` of a sort over B_i
+>>>>>>> Stashed changes
 ```
 
 ## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8–6.9)

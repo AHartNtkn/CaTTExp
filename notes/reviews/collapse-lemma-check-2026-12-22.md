@@ -52,3 +52,61 @@ This step is argued, not machine-checked. A finite enumeration over words of sma
 - replace the sketch in §9 by Steps 1–4;
 - add the two non-covered cases to the list of remaining steps ((B′) at specialisations, reflexivity of conj);
 - optionally, run the enumeration test of Step 2.
+
+## 3. The unifier step: enumeration and proof (added the same day)
+
+### 3.1 Enumeration, and what it changed
+
+`tools/researcher-checks/collapse-unifier-2026-12-22/unifenum.py`, run with `python3 -I`, takes under a minute.
+
+**What the script does.**
+- It enumerates every well-typed word up to a size bound over seven pasting contexts. Words are built from variables, identities and composites, and in dimension 2 also from left and right whiskers and vertical composites. Every node carries its displayed boundaries.
+- It groups the words by strict normal form.
+- For each pair with the same normal form it computes the most general unifier (Robinson, with occurs check) and classifies every variable the unifier moves.
+
+**Contexts.**
+- Dimension 1: a chain of 3 arrows (words of size ≤ 14), a chain of 2 (≤ 17), two parallel arrows (≤ 17).
+- Dimension 2: a 2-disk with a right or a left whisker (≤ 21), a vertical chain α ; β (≤ 20), whiskers on both sides (≤ 20).
+
+In all, 643 ≈-pairs, of which 104 unify.
+
+**First run: §1 Step 2's literal wording fails.** I first allowed only literal identities and identified objects, and 12 pairs fell outside.
+- Some send a 1-cell to a unit word that is not literally an identity: (1 ; 1) ; f against f ; (1 ; 1) gives f ↦ 1 ; 1.
+- Others identify a 1-cell with another, f ↦ f′, when a 2-cell α : f ⇒ f′ collapses to 1_f, as in 1_f ; α against α ; 1_{f′}. §1 Step 2 already allows this ("identifies its two faces"); my first check did not.
+
+**Second run.** The allowed outcomes were corrected to (a) object identifications, (b) a unit word (a term whose normal form is empty), and (c) a face of a collapsed cell identified with its other face. With these, no pair falls outside. The script prints the count of each kind.
+
+**What this changes in §1.**
+- Step 2 must say "to a **unit word**", not "to an identity".
+- Step 4 still works, because a unit word has identity image in 𝔉, so coh_P[π] and 1 are still full and parallel.
+- Step 3 still works, because collapsing a leaf to a unit word gives the same quotient.
+- In dimension 2, only 1_f ; α against α ; 1_{f′} and its whiskered and padded variants unify. No A- or D₀-difference unified.
+
+### 3.2 Proof in dimension 1 (short; formalizable)
+
+**Setting.**
+- Terms: T ::= var x | id(o) | comp(o₁, o₂, o₃, T, T).
+- Normal form: nf(var x) = [x], nf(id o) = [], nf(comp(…, a, b)) = nf a ++ nf b.
+- For a substitution π, write ℓ(x) := |nf(π x)|.
+- **(L0) nf_subst:** nf(u[π]) is the concatenation of nf(π leaf) over the leaves of u, from left to right. Induction on u.
+
+**Proposition U1.** Let nf w = nf w′ =: L, with L duplicate-free, and let π be any unifier, w[π] = w′[π]. Suppose that at a position p, w has var x and w′ has a subterm t ≠ var x. Then ℓ(x) = 0, and ℓ(g) = 0 for every g in nf t.
+
+*Proof.*
+1. Let α, α′ be the normal forms of the parts of w, w′ strictly left of p, and β, β′ those strictly right. So L = α · [x] · β = α′ · nf t · β′.
+2. The trees w[π] and w′[π] are equal, so (L0) gives Σ_α ℓ = Σ_{α′} ℓ, ℓ(x) = Σ_{nf t} ℓ, and Σ_β ℓ = Σ_{β′} ℓ.
+3. x ∉ nf t, otherwise π x = t[π] fails the occurs check. So x ∈ α′ or x ∈ β′.
+4. If x ∈ β′, then α = α′ · nf t · γ, so Σ_{nf t} ℓ + Σ_γ ℓ = 0.
+5. If x ∈ α′, then β = δ · nf t · β′, so Σ_{nf t} ℓ = 0.
+6. In both cases ℓ(x) = Σ_{nf t} ℓ = 0. ∎
+
+**Corollary.** The mgu moves 1-cell variables only at disagreement positions, and sends each to a unit word. A variable facing a variable is included (then ℓ(y) = 0 too).
+
+**For Rocq.** Two lemmas: nf_subst (nf(u[π]) = flat_map (nf ∘ π) (leaves u)), and U1 with positions as tree paths. Only list arithmetic is needed: prefixes, NoDup, sums.
+
+### 3.3 Dimension ≥ 2 [argued; tested in dimension 2 only]
+
+Apply U1 to the list of top-dimensional factors of the normal form, with ℓ counting top-dimensional factors.
+- D₀ duplicates whiskers, never top cells, so the list is duplicate-free. A top-dimensional variable at a disagreement goes to a unit word.
+- A lower-dimensional variable is moved either as a face of a collapsed top cell, or as a whiskering variable facing an identity (U1 inside one factor's whisker word).
+- **Open:** the whisker word can repeat because of D₀. This case needs "each occurrence is matched within its own factor" in place of NoDup, and that is argued, not proved.

@@ -165,6 +165,16 @@ Both readings rest on the model structure on marked algebras used in `reviews/br
 
 **What it depends on.** Lemma G, §3.5 with apex naturality, (C1) for the heads in the types of Δ and in θ, and BREP's own rules. It does not depend on (N_Δ) or on (F2).
 
+**(F1) and (F2) for changes of Δ (2026-12-22) [sketch, unchecked].**
+- *(F1).* Take changes (s, R) : Δ₂ → Δ₁ and (s′, R′) : Δ₃ → Δ₂. Their composite is (s ∘ s′, R′ ∘ R[s′]). It is again of conjugation type, and R′ ∘ R[s′] is natural in W, stable under substitution and essentially bijective. For a model t of Δ₃, this chain joins π_t ∘ c_{s′,R′} ∘ c_{s,R} to π_t ∘ c_{s∘s′, R′∘R[s′]}:
+
+  π_t ∘ c_{s′,R′} ∘ c_{s,R} ~ R′[t](π_{s′∘t}) ∘ c_{s,R} ~ R′[t](π_{s′∘t} ∘ c_{s,R}) ~ R′[t](R[s′∘t](π_{s∘s′∘t})) ~ π_t ∘ c_{s∘s′, R′∘R[s′]}.
+
+  The steps use BREP-β for c′, naturality of R′ in the apex, BREP-β for c, and BREP-β for the composite. At the generic model, BREP-η and Λ on cells then give an `inv` cell between the two maps.
+- *(F2).* A cell between changes (s, R) ⇒ (s₁, R₁) consists of an `inv` strong model morphism m : s ⇒ s₁ and an `inv` modification R ⇒ R₁ over the cone action of m. Together with BREP-cone along m, it gives an `inv` cell R π_s ⇒ R₁ π_{s₁}. Λ on cells (W ⊗ D¹ for W) turns this into c_{s,R} ⇒ c_{s₁,R₁}. Higher cells are the same with W ⊗ Dᵏ.
+- *Coherence.* In mapping-space form, BREP's universal property says that maps W → ∀Δ.Φ are equivalent to cones at the generic model, by Λ with β and η, at every level. All comparisons above are chosen in such mapping spaces, between maps whose cones are joined by `inv` cells. So the space of choices is contractible, and the associativity, unit and higher coherences of (C3)–(C5) follow as in §4.3.
+- *Uses.* BREP's rules, §3.5's T (for R), Lemma 1 (sections), and stability of the R's under substitution. It does not use (N_Δ).
+
 **(N_Δ), for the record (review §4).** It is proved from BREP-β and BREP-cone for cones out of an object over Γ. It is also proved for κ : S → S′ when S and S′ satisfy the target condition, via the bound context Δ, w : Y → S(X). For other sources (coproducts, X ⊗ X), it would need a span translation of every head. Nothing in S66 needs it.
 
 **Agda.** `CaTTExp.Surface.BREPBoundContext` (`--safe`, no postulates) checks Lemma 2's chain from BREP's rules taken as an interface, 1-truncated: c′ ∘ c ~ 1. It also checks the conclusion, that two left inverses in a row give an inverse. Lemma 1, the essential bijectivity of R, and the fact that c′ is again of the form c_{s,R} are hypotheses. Independent honesty review passed (PR 1284).

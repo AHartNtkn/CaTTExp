@@ -10,7 +10,7 @@ Let Π be a finite marked telescope over Γ, and δ a point of Π over Γ.
 
 **Comparison of evidence.** For a user scheme Q, an `inv` cylinder c : a ⇝ a′ and Q-evidence e for a and e′ for a′, there is a judgment q : e ≈_c e′. It can be declared in a telescope. Its only introduction rule is refl_e : e ≈₁ e (see §5). It is read as a path over c in the space of Q-towers.
 
-*Which schemes.* At an entry marked by a scheme with a property certificate, and at Inv, Ps and Grpd_k, the comparison is not free: it is the certificate's instance (spec §3.9, "Certified entries"; `reviews/prop-exemption-check-2026-12-22.md`). At every other scheme it is a variable q. Theorem 9 depends on q not being free at Inv. Object marks are telescopes of entries, and the gap marks are compared; §1.1 says how each fares. Below, "proof-relevant" means "with a free q".
+*Which schemes.* At an entry marked by a scheme with a property certificate, and at every built-in mark, the comparison is not free: it is the certificate's instance (spec §3.9, "Certified entries"; `reviews/prop-exemption-check-2026-12-22.md`). At every other scheme it is a variable q. Theorem 9 depends on q not being free at Inv. The certificates of the object marks and of `mix` are in `object-mark-certificates.md`; §1.1 says how those entries fare. Below, "proof-relevant" means "with a free q".
 
 *It is needed at every level.* For a cell Θ : c ⇒ c′ of cylinders, and comparisons q over c and q′ over c′, there is a judgment q ≈_Θ q′ with refl, and so on upwards. Each use has a finite level. (C4) relates N[c, q] and N[c′, q′], and is false if q and q′ are not compared: with Q := ∃ Z : ⋆ and Θ := 1, q and q′ can be the identity and the swap of ⊤ ⊔ ⊤. Taking q′ to be the transport of q does not avoid this. From the 3-simplex on, q₀₃ is a composite in two ways, and the two have to be compared.
 
@@ -66,7 +66,7 @@ All composites below are *defined by the rule*: c ∗ u by the rule on u, with b
 
 The inverses σ⁻, κ⁻ with their cancellations are (DES), which the rule gives by itself (§6), with comparisons reversed and cancelled in the same way. The cancellation σ ∗ σ⁻ ~ 1 is meant for the composite ∗ defined by the rule. §6 applies to it unchanged, or one compares ∗ with the kernel's composite by the rule on the second argument.
 
-**Proposition 0 [argued, checked].** The rule for one entry, with its mark clause, gives the rule and κ for every Π without gap marks. With Lemma M of `object-mark-certificates.md` §5 it does so for every Π (see "Gap marks" below).
+**Proposition 0 [argued, checked].** The rule for one entry, with its mark clause, gives the rule and κ for every Π. At entries with a gap mark this uses Lemma M of `object-mark-certificates.md` §5 (see "Gap marks" below).
 
 *Proof.* Induct on the number n of entries, for all telescopes at once. Let Π = (Π₀, x : B), δ = (δ₀, a), and work over Γ′ := Γ, E_δ, with generic point z = (δ′₀, c₀; X), where X = (x′, c_x), with e′ and q if x is marked. The rule holds for Π₀ and for one entry, so Lemma 0 holds for both. The idea is to carry X back to the fibre over δ₀, instead of a forward. There X is a base value, so q never has to be taken apart.
 1. *Carrying X.* Let (δ″, p) be the generic point of the telescope of Π₀ based at **δ′₀**, over Γ′. By the rule for Π₀ over Γ′ there is X^p, a value of the last entry over c₀ ∗ p, with its comparison to a. Its base value, over c₀ ∗ 1, is X moved along c₀ ⇛ c₀ ∗ 1. Put Z(p) := (δ″, c₀ ∗ p; X^p), a point of E_δ over Γ′.

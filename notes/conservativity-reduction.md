@@ -307,6 +307,8 @@ So the counterexamples bound the general Q1 and do not touch 𝒦. §4B's class,
 - *The ≈ᵣ route* is superseded by §7, so these parts are confirmation, not new obligations.
 - *Q2 (T_≈ for 𝒦)* stays open, and it is **the main question of this line** (corrected 2026-12-22). It decides whether strictness that is always on is sound in the elaboration sense, and that is a live option (§9). The earlier "research question only" is withdrawn.
 
+> **Checked 2026-12-22 (`reviews/semistrict-surface-heads-r6-response-check-2026-12-22.md`).** The weak equivalence HD → UV_∞D holds relative to its inputs, which are paper results. The least-checked one is the D₀ resolution. The use of follow-up §5.3 below does not go through as cited, because its closing case needs HG → 𝔉(G) to be a weak equivalence, which is not known with μ or η among the generators. For insertions that are A, U or D₀ steps, §3.1 alone is enough: both cells are identities in V_∞G (check, §4). Interchange and RC insertions are not covered.
+
 **Does the pure result help Way E? Yes, for (I2).** Follow-up §1 claims that e : HD → UV_∞D is a weak equivalence for **every** finite pure computad D. It is conditional on the AU inputs, and on WD for D₀.
 - §3.1 then makes decorated comparisons contractible and stable under substitution.
 - §5.3's "case that closes" says how to use this: two paths from **one** generic computad G with the same constant image are joined, and the joins push along any substitution, even into contexts with loops or identity boundaries.

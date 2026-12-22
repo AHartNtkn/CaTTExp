@@ -1213,6 +1213,8 @@ These are the bodies of the opaque definitions that spec ch. 6 §6.9 ("k-cores f
 
 If the proof needs a different term, the proof's term replaces this one here, and the change is recorded.
 
+**2026-12-22: proved on paper for this term, unchanged** (`k-core-theorem.md`, all four claims, by induction on k; argument level, not yet independently checked).
+
 ## 2. The former SUB
 
 ### 2.1 Rules

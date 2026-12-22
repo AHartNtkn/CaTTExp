@@ -54,7 +54,7 @@ Definition primitive_rule (k : K) (ix : Data K) : option (rule K) :=
   | primitive p, d_nil => Some (des_rule primitive p)
   | multimap p, d_nil => Some (mm_rule multimap p)
   | slot_coh, ix => slot_rule mm_view ix
-  | brep b, ix => brep_rule brep b ix
+  | brep b, ix => brep_rule brep kernel_name_eqb b ix
   | brep_phi b, ix => phi_rule brep_phi kernel_name_eqb b ix
   | _, _ => None
   end.
@@ -116,8 +116,8 @@ Lemma primitive_natural : natural kernel_names primitive_kit.
 Proof.
   intros defs k ix r separate bodies. destruct k as [p|p| |b|b|]; [| | | | |discriminate].
   5:{ exact (phi_natural kernel_names brep_phi defs (fun b' ix' r' found => separate (brep_phi b') ix' r' found)
-        bodies b ix r). }
-  4:{ exact (brep_natural kernel_names brep defs (fun b' ix' r' found => separate (brep b') ix' r' found)
+        bodies kernel_name_eqb_refl b ix r). }
+  4:{ exact (brep_natural kernel_names brep kernel_name_eqb defs kernel_name_eqb_sound kernel_name_eqb_refl (fun b' ix' r' found => separate (brep b') ix' r' found)
         bodies b ix r). }
   3:{ cbn [primitive_kit rule_of primitive_rule]. apply slot_natural.
       intros k q seen. destruct k; try discriminate. injection seen as ->.
@@ -176,7 +176,7 @@ Lemma primitive_results_typed (larger : formers K) :
 Proof.
   intros more stable good k ix r found _. destruct k as [p|p| |b|b|]; [| | | | |discriminate].
   5:{ exact (phi_results_typed kernel_names brep_phi larger b ix r found). }
-  4:{ exact (brep_results_typed kernel_names larger brep b ix r found). }
+  4:{ exact (brep_results_typed kernel_names larger brep kernel_name_eqb b ix r found). }
   3:{ exact (slot_result_typed kernel_names larger mm_view ix r found). }
   all: destruct ix; try discriminate; injection found as <-.
   2:{ assert (present : forall q, head (rule_of larger) (multimap q) d_nil = Some (mm_rule multimap q)).
@@ -240,7 +240,7 @@ Proof.
     change (kernel_rank slot_coh + data_bound kernel_names kernel_rank (d_ctx G [] (d_ty A d_nil))) with
       (0 + Nat.max (ctx_bound kernel_names kernel_rank G) (Nat.max (ty_bound kernel_names kernel_rank A) 0)).
     destruct here as [<-|[<-|[]]]; cbn [premise_bound]; lia.
-  - exact (brep_ranked kernel_names brep kernel_rank (fun _ => eq_refl) b ix r found h here).
+  - exact (brep_ranked kernel_names brep kernel_name_eqb kernel_rank (fun _ => eq_refl) b ix r found h here).
 Qed.
 
 Definition kernel_fuel (G : Ctx K) (t : Tm K) := fuel_for kernel_names kernel_rank G t.

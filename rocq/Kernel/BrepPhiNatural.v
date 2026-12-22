@@ -13,6 +13,7 @@ Local Notation K := (constants sig).
 Context (phi : phi_name -> K) (defs : definitions sig).
 Hypothesis separate : forall b ix r, phi_rule phi (eqb_const sig) b ix = Some r -> defs (phi b) = None.
 Hypothesis bodies : scoped_bodies sig defs.
+Hypothesis eqb_refl_k : forall k, eqb_const sig k k = true.
 Local Notation eqbK := (eqb_const sig).
 
 Local Notation uty := (unfold_ty sig defs).
@@ -82,7 +83,7 @@ Lemma u_phi_decl q E ms Θ θ fs : phi_decl eqbK q E ms Θ θ fs = true ->
 Proof.
   unfold phi_decl. rewrite !andb_true_iff, u_sub_len.
   intros [[[[[pos len] tgt] pt] pf] pc].
-  repeat split; auto using u_target_ok. now apply u_positive.
+  repeat split; auto using u_target_ok. exact (u_positive sig eqbK defs (eqb_const_sound sig) eqb_refl_k bodies _ _ _ pos).
 Qed.
 
 (* Unfolding commutes with the constructions of BrepPhi.v *)

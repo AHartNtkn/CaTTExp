@@ -835,6 +835,49 @@ The higher cuts are proved at sketch level by "Check the strict inner interchang
 - *The k-cores.* Their consumer is S64 itself. Spec §6.9 uses three kinds of inv profile: the core, the low cores and the k-cores. With the k-cores, every profile the spec uses would have a finite term with its lifting rule. That is the question of whether SUB is a primitive in the no-universes measure. Their route is §1.20, which "Build one integrated Agda kernel" is checking.
 - So, **if §1.20 passes, r6 has nothing left that the project uses, and it should be closed rather than sent.** If §1.20 fails, the request's one question is the k-cores, with the pseudo constructor and the closure step stated. (a) would go in only as a secondary question.
 
+### 1.22 The k-cores go to the researchers; r6 rewritten in place [2026-12-22, S64(c⁗)(ix)]
+
+**Why.** The first closure attempt (§1.20) and its repair (`k-core-closure.md`) both failed their checks (PRs 2113, 2136). By standard 12 the k-cores go out. The low cores are settled (§1.21), and (a) for general sequences has no consumer, so the request is now one question.
+
+**The request** (`conjectures/outbox/invertibility-cores-exactness-r6.md`, rewritten in place at the coordinator's request, PR 2138; retitled "Does a finite term give the k-core, with its lifting rule?").
+- *Lead.* For every k ≥ 2, is the candidate term over 𝔻 → ℕ the k-core, in every structure interpreting items 1–8? Or is there a structure where it fails, and then does any finite term work there? Fallback: k = 2.
+- *Two sufficient steps.* Closure of the k-test under pseudo pushouts (and pseudo coequalisers and ℕ-coproducts) whose legs pass, and the comparisons uniformly in n, with a gluing step that does not use L₁(t).
+- *Known.* Every low core, as an outline. The candidate term with the pseudo constructor and why it must be pseudo. The parts that transfer: relative reflection, the base change at the poles, (K1), (K3) for totals relative to a map of fibrations, and k = 1. The parts that do not transfer. Why merging arrows by one localisation fails, with the A = B = C = ⊤ counterexample and the loop count. The walking triangle, limit-type terms, and the remark that a k-core primitive makes closure immediate.
+- *Item 8* also holds for cartesian fibrations (coop).
+- *Dropped.* (a) and (b) for general sequences, the countable structure, and the cut-by-cut history.
+- The k = 2 sketch of PR 2136 §3 is **not** listed as known. "Check the strict inner interchange proof" is reading it.
+
+**Attack round (in-house, before calling it final).** I looked for a counterexample at k = 2. None found.
+- *The ambient.* Here T is the 2-core.
+  - A₀ supplies every arrow. Two stage arrows with the same image are joined, one shift later, by the naturality cells of the kernel-pair comparison, which are invertible.
+  - Two arrows whose images differ by an invertible 2-cell θ are joined by the pseudo 2-cell constructor over θ.
+  - The same holds one level up at every n ≥ 2. So Hom_T(q x, q y) is the groupoid core of the hom of Y, as the 2-core's is.
+  - The candidate is sound in the ambient, so a counterexample needs a non-ambient structure.
+- *Decorated structures* fail item 7 (the walking triangle), so they are excluded, as for the low cores.
+- *The weak point* is the gluing step. The pullback M → W of t along a passing map must lift pseudo families K × I → W with K arbitrary and non-invertible image arrows. That is the lifting rule for K × I itself, which is circular. The request names this as the step that must not use L₁(t). I found no structure of items 1–8 where it fails.
+- *The lax constructor* would fail, by the example in the request. That is why the term uses the pseudo one.
+
+**Status.** Rewritten, attacked once, **not ready to send**. A cold read by a thread that has not seen r6 is requested through the coordinator. After it, the file stays unchanged until the researchers answer.
+
+### 1.23 Where the comparisons stop at k = 2, and density [2026-12-22, S64(c⁗)(ix); in-house, unchecked]
+
+Asked by the coordinator: try the k-core comparisons at k = 2 with closure in hand (closure: `reviews/tuple-quotient-check-2026-12-22.md`, PR 2145, sketch, given the (k − 1)-core). Compare with `k-core-by-homs.md` (PR 2146), which argues that the k-cores and density are one question.
+
+**The low-core proof at k = 2, step by step** (`low-cores-higher-cuts.md` §5).
+- *§5.1, relative reflection.* Transfers. It uses only the kernel-pair constructor and Theorem A.
+- *§5.2, homs.* Transfers. At k = 2 the hom sequences H_n → Hom_Y(a x, a y) are sequences for the 1-test, i.e. for Core. Over a groupoid base every map is a fibration, so monicity of Q_n H_n → Core Hom_Y follows from pseudo descent. Hence h : [D¹, T] → D(t, t) is monic, and Δ : T → T ×_Y T is fully faithful, with arbitrary parameters.
+- *§5.2, points.* Every groupoid point of T ×_Y T lifts through Δ, by the kernel-pair constructor and the R1 test over T × T. That test uses only invertible arrows, which the 2-test also inverts.
+- *§5.2, (CF-1) for Δ.* **This is where it stops.** A pseudo family K × D¹ → T ×_Y T that starts in T must end in T. At cut one, t k was invertible at points by L₁(t), so by (INV-pt) it was an invertible cell, and its end was equivalent to its start. At k = 2, t k is an arbitrary arrow family, so nothing moves its end into T.
+- So at k = 2 the comparisons reduce exactly to: **Δ, a fully faithful mono through which every groupoid point lifts, is an equivalence.** That is (EF) of `k-core-by-homs.md` §3 at the mono Δ. (C-bd) is not needed: given (C-ker), Proposition 2 of `k-core-by-homs.md` uses density in place of the boundary comparison.
+
+**Agreement with `k-core-by-homs.md`.** Its §1 shows that a yes for the k-core term at objects with invertible cells at levels ≥ k gives density there. Its §2 shows that density, with t monic and passing, gives the lifting rule. The stop point above is (EF) at Δ, so the comparisons are density in another form, as it says. Its test for the low cores is consistent with §1.21: the low-core proof gives density for every W with invertible cells at levels 1 to d. There, the stop point is passed by L₁(t).
+
+**(EF) and the decorated interval.** I → I⁺, the interval with its edge undistinguished and then distinguished, is fully faithful at groupoid points (both homs between its points are points), bijective on points, and monic. It is not an equivalence. So it refutes (EF) and density in decorated structures. Those fail item 7 (the walking triangle), so it is no countermodel to items 1–8. It is the same example as for density, which fits (EF) and density being one question. A proof of (EF) must use item 7's lax clause: the min family I⁺ × D¹ → I⁺ is the (CF-1) failure.
+
+**The candidate's constructor is not legal in our kernel either** (cold read, `reviews/invertibility-cores-exactness-r6-k-core-cold-read-2026-12-22.md` S1(b)). Spec §9.3's target condition allows cotensors and lax cotensors by fixed objects only. A cotensor by 𝔻_n, of varying dimension, is neither. The finite-limit trick [𝔻, S ⊔ ⊤] ×_{[𝔻, ⊤ ⊔ ⊤]} ℕ puts a colimit of the sort into the target, which `lim` forbids. A₀ is also undefined as a term (S1(a)): a finite coproduct over n < k would do. So the request cannot lead with that term as it stands. If density is the lead, the term is needed only as a consequence. The term with points Core(Y) and one arrow constructor over the (k − 1)-cores of the homs uses only the fixed cotensor [D¹, –]. It is legal, and `k-core-by-homs.md` §1 covers it too.
+
+**For the final revision (held until the check of `k-core-by-homs.md`).** Lead with density from items 1–8 in general, (EF) as its equivalent form, and the k-cores as the consequence. Their remaining steps are monicity of t, i.e. (EF) at Δ, and closure, which is reduced one level down. Drop the all-n candidate, or state it with the legal homs-based term.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

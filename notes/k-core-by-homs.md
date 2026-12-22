@@ -1,0 +1,111 @@
+# The k-cores (k ≥ 2) and density are one question
+
+Status: 2026-12-22, S64(c⁗)(ix). In-house, **not yet checked by a second reader**. §1 is a short proof. §2 is a proof from stated hypotheses. §3 is a sketch with one named gap. Items 1–8, the candidate term T and the k-test H_k are those of `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6).
+
+> **§4 is new (after the check): a proof of density for (∞,1)-objects, not yet checked.** The corrections the check asked for are applied below.
+>
+> **Checked 2026-12-22 (`reviews/k-core-density-check-2026-12-22.md`).** Props. 1 and 2 are correct. To match them, collapse the high cells of W first (§2 there). **Wrong:** "The same for the low cores" in §1. Their constructor is lax, so the argument does not apply. The Remark's last term is covered only at k = 2, or when the (k − 1)-core is itself globe-generated. The pullback formula in §3 Step 2 is wrong, and a repair is given. The reduction to (SEG) holds.
+
+**Density at W**, (D)_W: a mono v : J → W through which every groupoid-parametrised globe of W lifts, points included, is an equivalence. This is the detection form of (D) in `groupoid-core.md` §1.8. r6 lists it as open from items 1–8.
+
+## 0. Outcome
+
+1. If r6's candidate term T has the k-core's lifting rule at a W whose cells at every level ≥ k are invertible, then (D)_W holds (§1). So a yes to r6's main question at k = 2 already proves density for every (∞,1)-category, and a yes for all k proves it for every (∞,n)-category, n finite.
+2. Conversely, if t : T → Y is monic and passes H_k, density gives the lifting rule in one step (§2). The boundary comparisons and the gluing step are not needed.
+3. No new term escapes 1 by being generated from globes. This includes the term I set out to try: points Core(Y), arrows from the (k−1)-core of the homs, and kernel pairs contracted (§1, Remark).
+4. Density for (∞,n)-categories reduces to one statement about a single arrow, (SEG) (§3, sketch).
+5. **(SEG) holds when W is an (∞,1)-category, so density holds there (§4, sketch, unchecked).** With closure this makes T the 2-core.
+
+So r6 should lead with density, or name it as the obstruction. It is not a side remark there.
+
+## 1. The lifting rule for T implies density
+
+**Proposition 1.** Let k ≥ 2, let every cell of W at a level ≥ k be invertible, and suppose 1_W factors through t : T(W) → W. Then (D)_W holds.
+
+*Proof.* Let v : J → W be a mono through which every groupoid-parametrised globe lifts. N × J → N × W is an algebra for T's signature at Y = W:
+- *Evaluation.* A₀ consists of groupoid-parametrised globes of W, so A₀ → W lifts to J.
+- *Shift.* The successor on N, times 1_J.
+- *Cell constructors, n ≥ k.* An element of B^♮_n(N × J) is a pseudo family of n-spheres in J with an invertible filler in W. An invertible filler collapses, so it is an equivalence between the images in W of the two (n−1)-dimensional halves, relative to their common boundary. (The filler is given invertible at the points of the parameter object; the point tests of items 3 and 6 make it invertible over all of it.) [Dⁿ⁻¹, J] → [Dⁿ⁻¹, W] is monic, and so is its version for the boundary. So the equivalence lifts, and with it the filler.
+- *Kernel pair.* v is monic, so the two projections of J ×_W J are identified.
+
+By initiality there is a map X → N × J over N × W that respects the shifts. It induces u : T → J with v u ≃ t. If t σ ≃ 1_W, then v (u σ) ≃ 1_W. A mono with a section is an equivalence. ∎
+
+The identity 1_W passes H_k, by the assumption on W. So the lifting rule for T at Y = W supplies σ.
+
+**Remark (which terms this covers).** The proof uses only that T maps to every such J over W. That holds for each term generated from groupoid-parametrised globes by constructors that a mono J ⊂ W inherits: invertible fillers and kernel pairs. It covers the image term, r6's T, and the term with points Core(Y) and one arrow constructor over the (k−1)-cores of the homs. It does not cover terms that use Y itself, or its cotensors, as a parameter object of an INIT signature. Such a term is not excluded here.
+
+**Not the low cores.** Their constructor is lax, so its mixed cells are arbitrary cells of W, and N × J is not an algebra. An earlier version claimed the opposite.
+
+**For k ≥ 3** the homs-based term is covered only when the (k − 1)-core is itself globe-generated: its parameter object is then not a groupoid.
+
+## 2. Density gives the lifting rule
+
+**Proposition 2.** Suppose t : T → Y is monic and passes H_k, and (D)_W holds. Then every h : W → Y that passes H_k factors through t, essentially uniquely.
+
+*Proof.* Let M := T ×_Y W → W, a mono. Let g be a groupoid-parametrised globe of W. Then h g passes H_k, so it is a point of A₀ and factors through T. So g lifts to M. By (D)_W, M → W is an equivalence, which gives the factorisation. It is unique because t is monic. ∎
+
+**Only W with invertible cells at levels ≥ k are needed.** For general W, first collapse its globes at levels ≥ k by a pseudo pushout W → W′. Then h factors through W′, and closure at k, applied to 1 : W′ → W′, makes the cells of W′ at levels ≥ k invertible (check, §2).
+
+What stays separate is "t passes H_k" (the closure step, `reviews/k-core-closure-check-2026-12-22.md` §3 and its k = 2 check) and "t is monic". For the second, at every k, I expect Hom_T(q x, q y) ≃ K(x, y), with K the (k−1)-core of the hom of Y, by interleaving Hom_{X_n} → K → Hom_{X_{n+1}} as in `truncation-descent-derivation.md`. That is not written out. For k ≥ 3, K is not a groupoid, so the map K → Hom_{X_{n+1}} has to come from the rule at k − 1, and monicity belongs in the induction on k.
+
+## 3. Towards density [sketch]
+
+**Step 1: to full faithfulness.** For W an (∞,n)-category, use induction on n. For groupoid points x, y of J, Hom_J(x, y) → Hom_W(v x, v y) is a mono through which all globes lift, so it is an equivalence by the case n − 1. Then [I, J] → J² ×_{W²} [I, W] is an equivalence: it is a map of fibrations in each variable, and Lemmas D⁺ and D⁻ (`rule-replacements.md` B.2) reduce it to groupoid points. So what remains is:
+
+> **(EF)** If v : J → W is fully faithful and every groupoid point of W lifts, then v is an equivalence.
+
+This induction does not reach objects with non-invertible cells at every level.
+
+**Step 2: a fibration that would force a map W → J.** This turns r6's walking triangle into an argument. Let E_W := s ↓ ΣW, the free cocartesian fibration on s : ⊤ → ΣW. Its fibres are ⊤ and W.
+- For an object X let X^◁ → I be X × I with the end at 0 collapsed. Then maps A → X^◁ correspond to a map A → I together with a map A₁ → X, where A₁ is the fibre over 1. *Existence:* the pullback of cod : [I, I] → I along A → I is A ⊔_{A₁} (A₁ × I), glued along A₁ × {0}. (At A = I this is the chain 00 → 10 → 11, as it should be. The check read the gluing at the other end. Its own route, X^◁ as a cartesian fibration with transition X → ⊤, gives existence and uniqueness together and can be used instead.) This holds because pushouts of cocartesian fibrations over I, built as a fibration over I × (the span shape) and then localised (item 8), are stable under every base change. Now compose with the diagonal section. *Uniqueness:* use the connection min on X^◁.
+- Put E := E_W ×_{W^◁} J^◁. It is fully faithful over E_W, with fibres ⊤ and J.
+- *(CF-hom), (CF-wh)* for E → ΣW are pulled back from E_W, since E → E_W is fully faithful.
+- *If (CF-1) also holds*, E is a cocartesian fibration. Its restriction along W ⊗ I → ΣW has a transition W → J. The map E → E_W preserves cocartesian arrows, so W → J → W is the transition of E_W, which is the identity. So v has a section and is an equivalence.
+
+**Step 3: the gap.** (CF-1) asks that the target of the cocartesian lift in E_W, taken at a pseudo arrow of ΣW starting in E, lies in E. For pseudo arrows from s to t it does: these form Core(W), whose map to W lifts to J. For the identities at t it does trivially. What is missing is the mixed case, where the source moves from s to t:
+
+> **(SEG)** Let A → I be a map and k : A → W. If k lifts to J on the fibres A₀ and A₁, then it lifts to J. Here v : J → W is fully faithful, and A₀ may be assumed groupoidal.
+
+In the ambient this holds, because A is glued from A₀, A₁ and the arrows between them. I do not have that gluing from items 1–8 for an arbitrary A → I. The base changes that are known to preserve colimits decompose A into pieces that contain A again.
+
+(SEG) is the case of (EF) where W has a map to one arrow and J is all of it over both ends. So (EF) and (SEG) are equivalent, given Step 2.
+
+## 4. (SEG) and density when W is an (∞,1)-category [sketch, unchecked]
+
+Let W have invertible cells at levels ≥ 2, and let v : J → W be fully faithful with all groupoid points lifting. Put X := Core(W) = Core(J). By Step 3 it is enough to prove (SEG) for the universal case of the mixed lifts. There A is a finite limit of (∞,1)-objects, so A is one too, and A₀ = X. Let k : A → W be the given map, and M := A ×_W J, a mono into A that contains A₀ and A₁. We show M ≃ A.
+
+**1. The coslice is a cone.** Let C := X ↓ A, the comma of A₀ = X → A, with q : C → A the target. By r6's known list ("outgoing lax commas") q is a cocartesian fibration, since X is a groupoid. Let C → I be q followed by A → I.
+- C₀ ≃ X, since A₀ is the groupoid X. Put P := C₁. Its target map goes P → A₁.
+- Claim: C ≃ X ⊔_{P × {0}} (P × I) =: P^◁, the cone relative to X.
+- *Maps.* κ : P^◁ → C uses the contraction K : C × I → C from the initial objects (x, 1_x) to the identity. K is a map on the product because A is an (∞,1)-object. For 2-cells θ that are not invertible it is only lax. λ : C → P^◁ is given by the universal property of the cone (Step 2, relative to X).
+- *λκ ≃ 1*, since a map into P^◁ over I and X is determined by its part over 1.
+- *κλ ≃ 1.* Write λ through the diagonal of C ⊔_{C₁} (C₁ × I) ⊂ C × I. Then κλ(c) = K(c, a(c)), where a : C → I. The arrows K(c, a(c) → 1) form a cell κλ ⇒ 1. Over 1 it is an identity. Over 0 it is an arrow of the groupoid X. So it is invertible at points, hence invertible.
+
+**2. k q : C → W lifts to J.** On P × I it is a family of arrows of W whose ends lie in J: one end is in X, the other in A₁. Since v is fully faithful with arbitrary parameters, the family lifts. On X it lifts, and the lifts agree on P × {0}. So C ≃ P^◁ maps to J over W. Equivalently, q factors through M.
+
+**3. A cocartesian cover of A inside M.** A₁ → A is the pullback of {1} → I, so it is a cocartesian fibration. It also factors through M. Let G := C ⊔ A₁ → A. It is a cocartesian fibration, and it factors through M.
+- G has a section over Core(A). A map from a groupoid to I splits the groupoid into the part over 0 and the part over 1. Over 0 use (x, 1_x), and over 1 use A₁.
+
+**4. Descent along G.** Let G_{n+1} be the join of G_n and G over A: the pushout of G_n ← G_n ×_A G → G. Let G_∞ be the union over N.
+- Each G_n → A is a cocartesian fibration, and so is G_∞. They are localisations of fibrations over A × (the span shape) and over A × (the telescope), by item 8.
+- Each maps to M over A, uniquely, because M → A is monic.
+- Over Core(A), G has a section, so each G_n → G_{n+1} is fibrewise constant, and the fibres of G_∞ are contractible.
+- By Lemma D⁺, G_∞ → A is an equivalence. So M → A has a section, and since it is monic it is an equivalence. ∎
+
+**Consequence.** With Step 2, E → ΣW is a cocartesian fibration, its transition splits v, and (EF) holds at every (∞,1)-object. By Step 1, so does density. Then at k = 2:
+- *the lifting rule* follows from Proposition 2, given closure and monicity;
+- *monicity of t.* `groupoid-core.md` §1.23 reduces it to (EF) at Δ : T → T ×_Y T. T is an (∞,1)-object, because t passes H₂ and reflects invertibility. Hence so is T ×_Y T. So (EF) applies.
+
+So T is the 2-core, given closure at k = 2 (checked sketch) and §1.23 (unchecked).
+
+**Where the lax clause is used.** In Step 2: the transition W → J of E is the restriction of E along W ⊗ I → ΣW, a lax colimit. So the argument does not contradict the countable structure, which has only pseudo descent and where density fails for the marked interval. In that structure Step 2 has to break at the transition. In decorated structures the lax clause itself fails.
+
+**Look hardest at:** the equivalence C ≃ P^◁ in families over X; whether the join G_n ×_A G stays a fibration with total space the pushout (item 8's "stable under transport"); and whether Step 3 of §3 needs (SEG) only for this A.
+
+**What is missing for k ≥ 3.** The contraction K is lax when W has non-invertible 2-cells, so C is not the cone P^◁ but a lax version, for which I have no universal property. The rest of the argument does not use dimension 1. So (SEG) for the coslices X ↓ A is what is left.
+
+## 5. Owners
+
+- An independent check of §4 and of the check's own two repairs: requested through the coordinator.
+- r6's lead question: "Get the groupoid core by comprehension" (S64(c⁗)(ix)).
+- (SEG) for k ≥ 3, and monicity of t in the induction on k: this note's thread, "Verify coherence for homwise Steiner diagrams".

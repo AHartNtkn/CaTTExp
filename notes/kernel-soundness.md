@@ -1194,6 +1194,15 @@ So the limits row reduces to one mark question: are a limit's induced cells inv 
 
 *Status:* sketch. With the limits row, this covers limits and Full in the core-marked gluing. The tensor row, which needs P_D lax monoidal along (SLOT-coh)'s D-naturality, comes next. Sub is the same as Full, using its wide test.
 
+### 36.3 Coherence of ν along composites (2026-12-22)
+
+§36.2 gives ν_σ(c) for one composite. For composites of any length, the argument is `reviews/marked-gluing-nu-coherence-second-reading-2026-12-22.md` §2 (PR 1600), which repairs the section argument of PR 1595.
+- Put the initial model M in front of every simplex.
+- Use only the faces that insert the end 0.
+- The comparisons then form a semi-simplicial map into the trivial fibration 𝓔_{c[M]/} → 𝓜_{M/}, so each is fixed by c[M].
+
+It needs neither Harpaz's theorem nor a path direction. For the strict interpretation, use Lemma C of the PR 1595 review, which asks for strictness on end faces only. The repair has had one reader so far, and the original author has been asked to read it.
+
 ## 37. Researcher response to homotopy-canonicity-marked-gluing (2026-12-22): fold-in, before the checks
 
 The response is `conjectures/answered/homotopy-canonicity-marked-gluing-analysis-2026-12-22.md` (filed, §38.5), with three parts: `-presentation` (I, presenting the marked core), `-relative.md` (II, relative completion and the clock) and `-descent.md` (III, strong descent). Checks are split two ways: Parts I and II with "Check the strict inner interchange proof", and Part III and the analysis with "Verify the repaired inner interchange proof". *(At the time of writing nothing below was checked; both checks have since passed, §§38.4–38.5.)*

@@ -584,3 +584,88 @@ law-at :
   ok (tyOf CV6.ctx (slotCohT Cyl.ΠC CylHi.law (HV.vS 12))) ∷
   ok (tyOf CV6.ctxNoC (slotCohT Cyl.ΠC-noC CylHi.law (HVn.vS 11))) ∷ [] ≡ true ∷ false ∷ []
 law-at = refl
+
+------------------------------------------------------------------------
+-- 6c. The cylinder of a context with a cell (notes/slot-coherence.md
+-- §2.5): Πα = (x y : ⋆, g h : x → y, α : g ⇒ h inv). Cyl(Πα) =
+--   0 x₀  1 x₁  2 y₀  3 y₁  4 eₓ  5 e_y  6 g₀  7 h₀  8 α₀ (inv)
+--   9 g₁  10 h₁  11 α₁ (inv)  12 s_g : g₁ ∘ eₓ ⇒ e_y ∘ g₀ (inv)
+--  13 s_h : h₁ ∘ eₓ ⇒ e_y ∘ h₀ (inv)
+--  14 σ_α : s_g ; (α₀ ▹ e_y) ⇛ (eₓ ◃ α₁) ; s_h (inv), the cylinder's
+--     component on α.
+-- The α's collapse g and h; s_g and s_h then have one rule, and with
+-- σ_α they form a pasting context. Without σ_α (or with a second,
+-- parallel filler) the group is not one, and the context is refused.
+
+-- Whiskering on the left: k : P → Q, then α : p ⇒ q (Q → R).
+wl : Tm → Tm → Tm → Tm → Tm → Tm → Tm → Tm
+wl P Q R k p q α =
+  coh (ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (var 0) (var 1) ▸ ⋆ ▸ arr ⋆ (var 1) (var 3) ▸ arr ⋆ (var 1) (var 3)
+         ▸ arr (arr ⋆ (var 1) (var 3)) (var 4) (var 5))
+      (arr (arr ⋆ (var 0) (var 3)) (cmp (var 0) (var 1) (var 3) (var 2) (var 4)) (cmp (var 0) (var 1) (var 3) (var 2) (var 5)))
+      (⟨⟩ ,ₛ P ,ₛ Q ,ₛ k ,ₛ R ,ₛ p ,ₛ q ,ₛ α)
+
+Πα : Ctx
+Πα = ε ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (bvar 0 0) (bvar 0 1) ▸ arr ⋆ (bvar 0 0) (bvar 0 1)
+       ▸[ minv ∷ [] ] arr (arr ⋆ (bvar 0 0) (bvar 0 1)) (bvar 0 2) (bvar 0 3)
+
+module CylA (v : Nat → Tm) where
+  x₀ x₁ y₀ y₁ eₓ e_y g₀ h₀ α₀ g₁ h₁ α₁ s_g s_h : Tm
+  x₀ = v 0 ; x₁ = v 1 ; y₀ = v 2 ; y₁ = v 3 ; eₓ = v 4 ; e_y = v 5
+  g₀ = v 6 ; h₀ = v 7 ; α₀ = v 8 ; g₁ = v 9 ; h₁ = v 10 ; α₁ = v 11
+  s_g = v 12 ; s_h = v 13
+
+  ge he eg eh : Tm               -- g₁ ∘ eₓ, h₁ ∘ eₓ, e_y ∘ g₀, e_y ∘ h₀
+  ge = cmp x₀ x₁ y₁ eₓ g₁ ; he = cmp x₀ x₁ y₁ eₓ h₁
+  eg = cmp x₀ y₀ y₁ g₀ e_y ; eh = cmp x₀ y₀ y₁ h₀ e_y
+
+  H₀₁ : Ty
+  H₀₁ = arr (arr ⋆ x₀ y₁) ge eh
+
+  σTy : Ty
+  σTy = arr H₀₁ (vc x₀ y₁ ge eg eh s_g (wh x₀ y₀ y₁ g₀ h₀ α₀ e_y))
+                (vc x₀ y₁ ge he eh (wl x₀ x₁ y₁ eₓ g₁ h₁ α₁) s_h)
+
+  pre : Ctx
+  pre = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ x₀ x₁ ▸ arr ⋆ y₀ y₁
+          ▸ arr ⋆ x₀ y₀ ▸ arr ⋆ x₀ y₀ ▸[ minv ∷ [] ] arr (arr ⋆ x₀ y₀) g₀ h₀
+          ▸ arr ⋆ x₁ y₁ ▸ arr ⋆ x₁ y₁ ▸[ minv ∷ [] ] arr (arr ⋆ x₁ y₁) g₁ h₁
+          ▸[ minv ∷ [] ] arr (arr ⋆ x₀ y₁) ge eg
+          ▸[ minv ∷ [] ] arr (arr ⋆ x₀ y₁) he eh
+
+  full noσ twoσ : Ctx
+  full = pre ▸[ minv ∷ [] ] σTy
+  noσ  = pre
+  twoσ = pre ▸[ minv ∷ [] ] σTy ▸[ minv ∷ [] ] σTy
+
+module AB = CylA (bvar 0)
+module AV = CylA var
+
+-- The head H : g ⇒ h over Πα (an instance of §2.4), with copy-i
+-- arguments, and (HR) for it: (eₓ ◃ H₁) ; s_h ⇛ s_g ; (H₀ ▹ e_y).
+module HRA (v : Nat → Tm) (tel : Ctx) where
+  open CylA v
+  Hg : Ty
+  Hg = arr (arr ⋆ (bvar 0 0) (bvar 0 1)) (bvar 0 2) (bvar 0 3)
+  H₀ H₁ : Tm
+  H₀ = slotCohT Πα Hg (⟨⟩ ,ₛ x₀ ,ₛ y₀ ,ₛ g₀ ,ₛ h₀ ,ₛ α₀)
+  H₁ = slotCohT Πα Hg (⟨⟩ ,ₛ x₁ ,ₛ y₁ ,ₛ g₁ ,ₛ h₁ ,ₛ α₁)
+  hrA : Ty
+  hrA = arr H₀₁ (vc x₀ y₁ ge he eh (wl x₀ x₁ y₁ eₓ g₁ h₁ H₁) s_h)
+                (vc x₀ y₁ ge eg eh s_g (wh x₀ y₀ y₁ g₀ h₀ H₀ e_y))
+
+module RB = HRA (bvar 0) AB.full
+
+vS′ : Nat → Sub
+vS′ zero    = ⟨⟩
+vS′ (suc n) = vS′ n ,ₛ var n
+
+cyl-cells :
+  pside (Πα ▸ RB.Hg) ∷                                     -- H is a head
+  pside (AB.full ▸ AB.H₀₁) ∷                               -- the square of g, through α
+  pside (AB.full ▸ RB.hrA) ∷                               -- (HR) for H
+  ok (tyOf AV.full (slotCohT AB.full RB.hrA (vS′ 15))) ∷  -- at a context
+  pside (AB.noσ ▸ AB.H₀₁) ∷                                -- no σ_α: two squares, one rule
+  pside (AB.twoσ ▸ AB.H₀₁) ∷                               -- two parallel fillers
+  [] ≡ true ∷ true ∷ true ∷ true ∷ false ∷ false ∷ []
+cyl-cells = refl

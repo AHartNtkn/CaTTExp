@@ -125,9 +125,14 @@ Fullness is read on the whole type, not on each lowest map. The comparisons belo
 
 In a discrete device fullness plays no part in soundness, in this form as in §2.2 and §2.4. It only keeps a head from being vacuous in a variable.
 
-When every cell is between two nodes, §2.4 applies unchanged. The rewriting form is used as soon as some inv 2-cell has a composite boundary. In this form, cells of dimension ≥ 3 are refused for now (see below).
+When every cell is between two nodes, §2.4 applies unchanged. The rewriting form is used as soon as some inv 2-cell has a composite face (a *square*). Then:
+- Cells between nodes, and their higher cells, are first **collapsed** exactly as in §2.4. Each node class must be a pasting context.
+- Squares are read as rules on the collapsed trees. Squares with the same rule form a **group**.
+- A **filler** is an inv 3-cell whose two faces each mention exactly one square of one group. Its faces may also mention collapsed node cells and `coh` composites.
+- The squares and fillers of each group, desuspended twice, must form a **pasting context**: vertices are squares and edges are fillers. The group is then one rule.
+- Cells of dimension ≥ 4 over squares are refused for now.
 
-Acceptance is not monotone in Π. Once one composite cell is present, inv cells between nodes are also read as rules. So some configurations that §2.4 refuses are accepted, for example α : f ⇒ g and β : f ⇒ h, which orient to two rules into f. This is sound, because the device is still discrete.
+This is §2.4's collapse, one dimension up. Two parallel squares with no filler give two vertices and no edge, which is not a pasting context. Two parallel fillers are not one either.
 
 **The instance (HR) needs: the cylinder.** For a bare Π, let Cyl(Π) be:
 - two copies x₀, x₁ of each object and f₀, f₁ of each node;
@@ -160,12 +165,19 @@ This is (HR) for every bare head, by this argument. Agda checks it at one head, 
   - The step from polygraphic acyclicity to discreteness of the ∞-operad's operation spaces is the same step §2.4 takes for inverted pasting contexts. It is the part to check.
 - *The orthogonality condition is essential.* Two squares with one source (ΠC-2 in Agda) give a critical pair with no filler. The two squares are then two parallel invertible 2-cells, which make a loop in the hom-space, and the rule would identify them.
 
-**What it does not reach yet.**
-- *Cylinders of Π with cells.* For α : g ⇒ h inv in Π, Cyl(Π) has α₀ and α₁ and the squares s_g and s_h. The rules α₁ and s_g overlap at g₁. The critical pair (e ∘ α₀) ∘ s_g ⇛ s_h ∘ ⟪α₁, e⟫ needs a 3-cell entry σ_α, the cylinder's component on α. Without σ_α the device has a loop. The general statement is:
-  - a convergent system;
-  - the (k+1)-cell entries are exactly one filler for each critical k-branching (Squier completion).
+**Cylinders of Π with cells.** For α : g ⇒ h inv in Π, Cyl(Π) has:
+- α₀ and α₁;
+- the squares s_g and s_h;
+- a filler σ_α : s_g ; (α₀ ▹ e) ⇛ (e ◃ α₁) ; s_h, the cylinder's component on α.
 
-  That is the next step for (HR) at heads over a Π with cells. **Open, owner this thread (S40(e1)).**
+The α's collapse g with h in each copy. Then s_g and s_h have one rule and form one group, with σ_α as its edge. Without σ_α, the inverted device would have the loop s_g, e α₀, s_h⁻¹, α₁⁻¹ e. In the collapsed reading, that loop is the two parallel vertices, and σ_α fills it.
+
+Soundness is the §2.4 step, one dimension up. A globular pasting context of invertible cells is contractible, so the group's inverted cells form a contractible space of 2-cells between its two collapsed faces. The rewriting argument then applies to the group's single rule.
+
+(HR) for a head over a Π with one-dimensional cells (cells between nodes) is then an instance by the same argument as for bare heads. Agda checks it at H : g ⇒ h over Πα (`BrepMMSlotCohExamples` §6c, `cyl-cells`), both in the telescope and at a context. It also checks that the context without σ_α, and the one with two parallel fillers, are refused.
+
+**Not reached yet.**
+- Π with cells of dimension ≥ 3 between nodes. Their cylinder needs fillers of dimension ≥ 4 over squares, which are refused for now. The general form is a group's cells forming a pasting context desuspended twice, at every dimension. Open, owner this thread (S40(e1)).
 - *Lax squares* (directed cylinders) belong to §2.3's form. §5.3 does not ask for them.
 
 ## 3. What becomes redundant
@@ -196,7 +208,7 @@ So spec §8.1 lists one former in place of the four laws and their reverses. The
 - In M, a (SLOT-coh) head is interpreted as a `coh` head is: the syntactic head together with the 𝒱-filler over it. The solution space is contractible because the 𝒱 side is. So "the syntactic output is a point of the contractible package" holds for the slot laws.
 - With the representing objects ⟪L⟫ and the rows at every slot (spec §8.0, Lemma R), the syntax's underlying ∞-category 𝓕₀ is a representable planar ∞-multicategory, i.e. monoidal. The tensor is ⟪–⟫, and the associator ⟪L, ⟪M⟫, R⟫ ≃ ⟪L, M, R⟫ is the invertible row comparison. Biclosure comes from \ and /.
 - **Naturality in invertible cells.** A monoidal structure on 𝓕₀ needs the structure cells to be natural in the paths of its mapping spaces, i.e. in invertible cells in every slot. §2.4 gives this, coherently, for the class D of *derivably* `inv` cells. It does not give it for cells invertible only by a tower, which carry no mark. So "𝓕₀ is monoidal" along arbitrary paths does not follow from any rule that reads marks. This is `kernel-soundness.md` §35.1's obstruction at a new place: the tensor joins the rows that need gluing along marked paths (consumer's item, §35.3 there).
-- **(HR) for the heads, for route (B)** (`kernel-soundness.md` §§30–36): the span translation needs, for each (SLOT-coh) head, one marked cell relating the head at the two ends of an `inv` transition cylinder. §2.5 gives this for every head over a bare Π: it is an instance over Cyl(Π), with arbitrary object legs e_x and invertible squares. This matches the use in the marked-gluing translation (§5.3 there). **Still open (owner this thread, with "Prove the whole kernel sound"):** heads over a Π with inv cells, whose cylinder needs the 3-cell fillers σ_α of §2.5's critical pairs.
+- **(HR) for the heads, for route (B)** (`kernel-soundness.md` §§30–36): the span translation needs, for each (SLOT-coh) head, one marked cell relating the head at the two ends of an `inv` transition cylinder. §2.5 gives this for every head over a bare Π: it is an instance over Cyl(Π), with arbitrary object legs e_x and invertible squares. This matches the use in the marked-gluing translation (§5.3 there). For a Π with inv cells between nodes, it holds too: the cylinder adds fillers σ_α, and squares and fillers are grouped and collapsed (§2.5). **Still open (owner this thread):** a Π with cells of dimension ≥ 3, whose cylinder needs fillers of dimension ≥ 4.
 - **What stays with the consumer:** the gluing argument itself (`kernel-soundness.md` §§24–27, "Prove the whole kernel sound").
 
 ## 5. Agda
@@ -238,6 +250,7 @@ The side condition is `Binder/SlotCohSide`, generic in the former set. `CaTTExp.
    - the (HR) comparison f₁ ∘ (c₁, c₁) ⇒ e_y ∘ f₀ ∘ (c₀, c₀), and its reverse;
    - its inverse law one level up, which also type-checks at a context and is refused over the context without s_c (`law-at`);
    - s_c written the other way round;
+   - (§6c) the cylinder of Πα = (x, y, g, h, α inv): the square of g through α, and (HR) for H : g ⇒ h, in the telescope and at a context. It is refused without σ_α and with two parallel fillers (`cyl-cells`).
    - (§6b) (HR) for a head: the 3-cell H₁ ; S_{m2} ⇛ S_{m1} ; (H₀ ▹ e_y) for associativity across a list object. It is accepted in the telescope and type-checks at a context, and it is refused at the context without s_c (`hr-head`).
 
    These are refused:
@@ -252,7 +265,7 @@ The side condition is `Binder/SlotCohSide`, generic in the former set. `CaTTExp.
    `KernelSlotCohExamples.cyl-kernel` and `cyl-type` check the (HR) comparison g₁ ∘ c₁ ⇒ e_y ∘ g₀ ∘ c₀ in the integrated kernel (former `kh`), with its type read at a context.
 
 **Not in Agda (open, owner this thread, ledger S40(e1)):**
-- (HR) at heads over a Π with cells: the 3-cell fillers of critical pairs (§2.5);
+- (HR) at heads over a Π with cells of dimension ≥ 3 (fillers of dimension ≥ 4, §2.5);
 - the cell form §2.3 and its device 𝔉_mm;
 - the stability laws (`BinderLaws`) for `pc`. They are immediate in substance, since the side condition sees only a closed telescope, but they are not proved;
 - removing `sn`, `su` and `si` from the kernel's list. They are kept in `BrepMMSlot` only for the comparison in item 1.

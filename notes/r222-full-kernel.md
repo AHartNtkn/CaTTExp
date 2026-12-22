@@ -372,6 +372,32 @@ These are what the round-4 prompt asks for in a different form. If they hold, co
 
 **Decision.** This is not clearly progressing in house. The step left on both routes is the general-context contractibility, which is open in the literature already for plain Catt_sua. Under rule 12 it goes to the outbox as round 5 (`conjectures/outbox/semistrict-surface-heads-r5.md`, checked and corrected in PR 1537). In house the items of the PR 1526 check's §6 continue: removing action cells with (C3) and (C4); DES's composite action; the three additions to §3.6 and the change of Θ; the FULL and SUB reasons; DESC for changes of γ.
 
+### 4.7 What round 5's 𝒦 leaves out, and whether a yes to Q1 extends (2026-12-22) [argued, unchecked]
+
+*Thread "Settle what the surface may identify", at the coordinator's request after the second collapse test (PR 1555).* `conjectures/outbox/semistrict-surface-heads-r5.md` asks Q1 for a signature 𝒦 smaller than the kernel. Below is what it leaves out, and whether a proof of Q1 would carry over. The tests are the ones a proof of Q1 has to pass anyway:
+- the former needs an action (C1)–(C5) on its arguments;
+- its side conditions must be invariant under ≈, or met by evidence along the comparison cells that the proof produces (condition 2′ in the prompt's item 5);
+- any computed result type needs condition 2.
+
+Two facts are used throughout.
+- *(O) The object skeleton is ≈-invariant.* The generators of ≈ (A, U, D₀, clause (ii)) relate cells. An object position (an object argument of a former, or an object variable at such a position) is changed only by congruence, which keeps the tree of object formers and object variables. A unit law such as 1_x ; f ≈ f removes an object from an *arrow* term, never from an object position. So side conditions that read only object positions are ≈-invariant: positivity, `acc`, purity, "groupoid" read off `grpd_k`.
+- *(E) Mark premises that accept evidence transfer.* If a premise "t `inv`" may be met by evidence, and the proof of Q1 gives an `inv` comparison between t and its replacement t′, then conjugation gives evidence for t′. Mark premises that only accept the bare judgment do not transfer in general, because the judgment is read off syntax. FULL-mark before its repair is the example.
+
+| Left out of 𝒦 | Extends from a yes to Q1? | Why |
+|---|---|---|
+| (DESC-tr): base change along Y → ‖Y‖_{n+1} is an equivalence, for Y a groupoid | **easily** | Its result type is a template. Its premise "Y groupoid" is the object mark `grpd_1`, read at object positions, so by (O) it is invariant. Its action is the action of the truncation and of DESC, both in 𝒦 or BREP instances. |
+| (LOC-fib), the fibrewise localisation mark | **easily** | The localisation is a finite pushout, a BREP instance (spec §9.7). The clause adds a mark. Its premises w, ν, τ are typed data, which the actions transport. The conclusion is an `inv` mark, which transfers by (E) if the clause accepts evidence. **To check:** that it does, as (LIFT-inv) does. |
+| Entry marks `grpd_k` on sorts | **easily** | Object marks, read at object positions (O). The generic model carries them by (mark). |
+| Entry marks `ps` and gap marks | **own argument** | Both are syntactic judgments on cells. `ps` is not closed under conjugation by `inv` cells, so it transfers only in the evidence form `t ps by conj(θ; …)` (spec §3.7). One must check that every premise of 𝒦 that reads `ps` or a gap mark accepts that form. Then (E) applies. |
+| Nested signatures (PAR): μΔ in the sources of Δ′ | **easily** | The source is a BREP object, so it is a source-type object of 𝒦 with one more former. The side condition `acc` reads object positions (O). |
+| Sorts over bases, with (BASE) | **own argument** | (BASE) asks that t_Δ satisfy the marks of Δ, by the judgment *or with evidence*, so (E) covers the premise. What is new is the companion data. Every operation into a based target carries a companion cell over T♭, and leg and cone types are taken over the base. These are **computed** result types, from T and the p_i, so condition 2 is needed for them, as for Cone. The candidate: T♭ and T(p) are built from object positions (O), so they depend only on the skeleton, and the companion's type is a template in T(p). This looks routine, but it has not been written. |
+| Multimap entries (E2), list apices (E1), ⊗ of objects | **own argument** | A second judgment, with planar substitution as a term former and slot laws as cells. The proof needs actions for the slot action ⟪L, g, R⟫, for ⊗ and for the residuals, and those actions use the slot laws' coherence. That coherence is open (ledger S40). ≈ also has to be extended to multimaps, and the prompt's ≈ does not say how. |
+
+**Working order while round 5 is out.**
+1. Sorts over bases (condition 2 for the companion types).
+2. `ps` and gap marks in evidence form at every premise.
+3. Multimaps once S40's slot-law coherence is settled.
+
 ## 5. Agda and its review
 
 `src/CaTTExp/Surface/HeadCongruence.agda`, in `Everything.agda`. It type-checks with Agda 2.7.0.1 under the library's `--safe`, about 2 s. An independent reviewer (2026-12-16) found it **honest**: no postulates or pragmas; `no-inhabitant` quantifies over all derivations with the side condition and marks as real parameters; (HF) is the only hypothesis and is satisfied by `hfSide`; the Checks run in the same kernel and certify derivations through the certified checker; the signature is exactly one generic head (`HeadSpec` with `Pure.∅`). Non-blocking points, all fixed: a check that was labelled as B's well-formedness was really the identity's (renamed `id-wf`, B's is `B-ty`); the header now says the conclusion uses the paper step; the instance with fixed `varMark` is no longer described as "every mark judgment"; and the header records that (HF) is a design choice, not forced by soundness.

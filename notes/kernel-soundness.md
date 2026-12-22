@@ -1444,6 +1444,8 @@ Two pending rule changes are allowed for throughout:
 
 ### 39.1 Nested sources (PAR)
 
+> **Checked 2026-12-22 (`reviews/kernel-soundness-39-1-39-4-check-2026-12-22.md` §1): the conclusion holds, check 3 does not.** S′ is not cartesian along change of algebra (counterexample there, with the pseudo join ⊤ ⋆ X ⋆ ⊤). A §3 needs only the forward comparison for sources, which displayed recursion gives. The parameters are the whole displayed earlier telescope, not only its carriers.
+
 **Statement.** In A §3's recursion, a source μΔ′(X) (outer sorts occurring only in the sources of Δ′, spec §9.3) has a displayed value S′(μΔ′(X))(U) over G(μΔ′(M)) satisfying A §3's three requirements: accessible, functorial on strong maps of the earlier telescope, and cartesian along change of algebra.
 
 **Construction.** Let S′(μΔ′(X))(U) be the displayed initial Δ′-algebra over the syntactic μΔ′(M), with the displayed outer carriers U as fixed parameters. It is built by A §3 applied to Δ′, by induction on nesting depth. Δ′'s own sources are accessible by the induction hypothesis, and its targets satisfy the target condition. So A §3's adjoint-functor argument gives the initial object in the slice over G(μΔ′(M)).
@@ -1478,13 +1480,24 @@ where (S_{B_r}, B_r, s_{B_r}) is the glued interpretation of the fixed object B_
 - *Spans:* the base model is constant at every vertex. Lemma P for based sorts holds because a strong h's base component is the identity. The graph of h is then a span model over the constant base.
 - (PW) is used for cells only, as narrowed by PR 1532's check.
 
-**What the gluing proves about (O-init) (S82 D3).** The relative test is what the gluing interprets. The absolute mark on a based sort's carrier is not glued: S_{B_r} need not satisfy it. So the gluing supports exactly the relative conclusion that D3's repair should give, and I'll tell the D3 owner.
+**What the gluing proves about (O-init) (S82 D3), corrected by `reviews/kernel-soundness-39-2-3-5-check-2026-12-22.md` (F4).** The relative test is always glued. When B carries `grpd_k`, the absolute mark is glued too, by composition through the pullback of S_B → GB. So the gluing matches the repaired rule exactly.
 
-**Status:** written. Reader wanted.
+**Fixes from the check (PR 1669).**
+- *F1, companions.* d° and r° are marked cell entries, glued by A §3. The glued t_Δ is a model because s[t] ≅ d♭ is inv. d_U's second component lies over the glued s, which may be any s, not only S(!); d♭.
+- *F2, ⋆^{≤n} on a sort over B.* This is the §9.1 telescope in the slice, with a relative n-truncation test: U_r → G(M_r) ×_{G(B_r)} S_{B_r} right orthogonal to ∂Dᵐ → Dᵐ for m > n + 1. The class is replete, contains identities, and is closed under limits and base change in the slice. So it is an object mark in the sense of §39.4's lemma, and A §3's existence step goes through with it. Condition (d) is the `trunc` row's datum transport.
+- *F3, `grpd_k` on a unary operation* (S lim, p♭ relatively `grpd_k`). The displayed test is S′(U) → G(SM) ×_{G(TM)} T′(U), k-conservative. k-conservative maps are replete, contain identities, and are closed under limits and base change, since they are the maps right orthogonal to the k-level boundary-to-disk inclusions on invertibles. So this too is a mark in the sense of §39.4's lemma, with (d) from the `grpd_k` row's map-level datum.
+
+F2 and F3 are new and unchecked.
+
+**Status:** checked 2026-12-22, correct with fixes (PR 1669); F2 and F3 are new.
 
 ### 39.3 Sub(T; π) as a target
 
 Spec §9.3 (via `grpd-datum.md` (i)) lets X occur in a target under Sub(T; π), for T satisfying the target condition and π an inv profile.
+
+**Two facts used (from the PR 1669 check).**
+- G = E(⊤, –) commutes with Sub, since [⊤, Y] = Y. With a general weight, G(Sub) would have non-invertible lax cells and empty fibres.
+- ι is mono, since replete wide inclusions are (−1)-truncated.
 
 **Displayed target.** Write T′(U) for T's displayed target over G(TM). Set
 Sub(T; π)′(U) := core_π(T′(U)) ×_{G(TM)} G(Sub(TM; π)).
@@ -1492,16 +1505,18 @@ Here core_π is the wide sub-object of cells invertible at the levels π names, 
 
 **Checks.**
 1. *Right over G(Sub(TM; π)).* By A §4's tower test for the wide case: an equivalence with retained boundary is never missing.
-2. *Limits.* core_π preserves limits, since a cell of a limit is invertible exactly when its components are (joint detection, A §1). Pullback preserves limits. So the target preserves limits in the slice, as A §3's second bullet requires, and it is accessible.
+2. *Limits.* core_π preserves the conical limits in U, since a cell of such a limit is invertible exactly when its components are (joint detection, A §1). This fails for T's own lax cotensors (core[D¹, Y] ≠ [D¹, Y^≃]), which are not among the limits A §3 takes in the slice. Pullback preserves limits. So the target preserves limits in the slice, as A §3's second bullet requires, and it is accessible.
 3. *Covariance on strong maps* is Sub(F) := ⟨F ∘ ι⟩ (`grpd-datum.md` (i)). Displayed, it is core_π applied to the displayed F, which keeps π-invertible cells.
 4. *Change of algebra.* core_π commutes with pullback, because it is a right adjoint on the relevant slices. So the new displayed target is the pullback of the old one, as A §3's change of algebra needs.
 5. *Marked entries with a Sub target.* A displayed cell into core_π T′(U) is an equivalence exactly when it is one in T′(U): the wide sub-object contains all equivalences and is replete. This is marks-soundness §12 case (b′). So a marked operation into Sub(T; π) is handled as into T.
 6. *Transport (A §4).* This is the wide case of A §4's Full bullet, on retained disks.
 7. *Spans.* Route (B)'s SUB needs no test at the ends (§28, (B0)). At the apex, core_π of the span target is the span of cores, because core_π preserves limits.
 
-**Status:** written. Reader wanted.
+**Status:** checked 2026-12-22, correct with fixes, which are applied (PR 1669). The check also covers non-full profiles.
 
 ### 39.4 Marks other than `inv`
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-39-1-39-4-check-2026-12-22.md` §§2–3): right approach, repairs needed.** (c) must be soundness *in the gluing*, not in C; that is open for (T-init) and (O-pd). A condition (e) is missing, that G sends m-derivations into P_m; it holds for every mark. (d) must include moving the boundary; it then holds for `ps`, `mix` (by `cut`, (×-out) and `conj`), `grpd_k`, `linv_p` and `trunc`, given that FULL-uni accepts a datum as evidence (spec §6.8, added). The user-scheme row is wrong: repleteness is automatic in C, and (d) needs a certificate or a general conjugation form.
 
 **Lemma (mark transfer).** Let m be a mark of the kernel, read semantically as a class P_m of cells (or maps, or objects) of C. Suppose:
 - (a) P_m is replete: invariant under equivalence, in the arrow category for maps.
@@ -1539,12 +1554,13 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 - **η derived (FULL, SUB, BREP), `comparison-triangles.md` §4.**
   - FULL's and SUB's (higher) clauses become fully faithful in the general form: lifts of α : u ; ι ⇒ u′ ; ι for arbitrary u, u′.
   - In the gluing, the displayed Full is a full sub-object on passing points (A §4), so its inclusion is fully faithful and the general lifts exist displayed, with identity comparisons.
-  - For SUB the lifted cells are the lifts of ε, which are inv and so lie in core_π. So derived η is glued with no new argument, and the triangle is the lift's comparison, in D.
+  - For SUB the general lift carries its premise on u ; ι, since SUB's ι is not fully faithful (F5). Only FULL's lift is premise-free. The argument uses only lifts of inv ε, which meet the premise and lie in core_π. So derived η is glued with no new argument, and the triangle is the lift's comparison, in D.
   - For BREP, η := Λ(β_{π∘f}) is Λ on cells, glued by A §6 with (LAM-inv).
   - §36.2's θ_c = η ∘ (Λκ)⁻¹ stays a term in D, with η now that composite.
   - None of §§39.1–39.4 uses η as a primitive.
 - **(PW), S82 D2.** None of §§39.1–39.4 uses (PW) beyond its narrowing to cells (PR 1532). §39.1 item 6 uses INIT at the strong level only.
-- **(O-init), S82 D3.** §39.2 glues the relative mark only. A repair to the relative conclusion fits the gluing as written, and the absolute form would not glue.
+- **(O-init), S82 D3.** The relative mark is always glued. The absolute mark is glued when B carries `grpd_k`, through S_B → GB (F4 of the PR 1669 check). So the gluing matches the repaired rule.
+- **DES inverses (PR 1647).** The primitive ε⁻, η⁻, β⁻ and cone⁻ are replaced by DES inverses. This has no effect on the gluing, since DES is glued.
 
 ### 39.6 Item (h): `inv` from towers, relative to the syntactic certificate [attempt]
 

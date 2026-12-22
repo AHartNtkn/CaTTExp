@@ -136,7 +136,7 @@ module SubMarkStableGen (K B : Set)
   formerMarks-[] sEtaI  y Tel σ = refl
   formerMarks-[] sEtaL  y Tel σ = refl
   formerMarks-[] sEtaR  y Tel σ = refl
-  formerMarks-[] sIntroC y Tel σ = refl
+  formerMarks-[] sIntroC y Tel σ rewrite telMarks-[] Tel σ = refl
   formerMarks-[] sEpsC y Tel σ = refl
   formerMarks-[] sEpsCI y Tel σ = refl
   formerMarks-[] sEpsCL y Tel σ = refl

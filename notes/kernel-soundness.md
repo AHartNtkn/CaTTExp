@@ -90,8 +90,8 @@ C5⁺: for every pasting context Θ, every cell of ⟦Θ⟧ in the whole kernel 
 |---|---|
 | §3.1: C″, generic-point interpretation for binders (written out §6; needs check) | this thread |
 | §2.1 (i)–(ii), §2.2 (i)–(ii): DESC and INIT routine transfers (written out §8–§9; need check) | this thread |
-| Row 8: BREP for general Φ and (C1)–(C4), semantically | this thread (semantics); "Encode BREP at general diagrams" (syntax) |
-| Row 6: trunc n as a datum, written out | this thread |
+| Row 8: BREP for general Φ and (C1)–(C4), semantically (§12; Lemma S to write out) | this thread (semantics); "Encode BREP at general diagrams" (syntax) |
+| Row 6: trunc n as a datum (§13, argument level) | this thread (check pending) |
 | Row 14/15: the multimap judgment under C′ (S1′ done at argument level; multi-slot (P2) outputs and S1 rectification open), gap marks | "Settle chapter 8's multimap judgment" (S40) |
 | Row 5: grpd/linv data | "Derive groupoid marks from the core" (S78) |
 | Row 16: sealed definitions | "Build one integrated Agda kernel" (S76) |
@@ -171,9 +171,42 @@ Cells declared *in* Δ may be non-invertible. They live in the models, not in Mo
 
 Every row now has an argument-level entry or a named owner. The hypotheses of Theorem K, all owned:
 1. C″ (§6), including step 5: S_L(Y) gives X(Γ) as an (∞,ω)-category, not only a set of points (this thread; check requested).
-2. FULL and SUB as sections: `marks-soundness.md` §10 ((M3) in families, admissibility is replete; FULL's set S uses R1). Row 5, grpd/linv data (S78 thread). Row 6, trunc n as a datum (this thread; trunc n is a T-init witness, contractible fillers by §6's head list).
-3. Row 8, BREP for general Φ semantically (this thread). Syntax: "Encode BREP at general diagrams" (confirmed dependency order, §7).
+2. FULL and SUB as sections: `marks-soundness.md` §10 ((M3) in families, admissibility is replete; FULL's set S uses R1). Row 5, grpd/linv data (S78 thread). Row 6, trunc n as a datum: argument level (§13).
+3. Row 8, BREP for general Φ: argument level (§12), modulo Lemma S written out (this thread). Syntax: "Encode BREP at general diagrams" (confirmed dependency order, §7).
 4. Row 14, multimap judgment: S1′ at argument level; multi-slot (P2) outputs and the S1 rectification are open (S40 thread).
 5. Row 16, sealed definitions (S76 thread).
 6. The presentability citation for ∞Cat^coind (§9).
 7. Independent checks of §§1–3 (in progress), §6, §8–§10.
+
+## 12. BREP for general Φ, semantically (row 8, 2026-12-22)
+
+**Interpretation.** Fix Γ, a positive Δ and a cone target Φ = (Θ, θ). By §9, Mod(Δ) has an initial model (μΔ, η_μ), as a section over X(Γ) by C″. Put
+  ⟦∀Δ.Φ⟧ := lim_Θ θ[μΔ, η_μ],
+the limit of Φ evaluated at the initial model. It exists by row 9 (B17), since θ[μΔ, η_μ] is a finite Θ-diagram in 𝒱.
+
+**Lemma (S, strong naturality of terms).** Let c be a term over Γ, Δ and h : σ → τ a strong model morphism. Then C″ gives a cell c(h) : Φ(h)·c[σ] → c[τ], and it is invertible.
+*Proof sketch.* By induction on c. Under C″, c is an (∞,ω)-functor out of X(Γ, Δ), and h is a cell of X(Γ, Δ) whose components at the operations of Δ are invertible ("strong"). Sorts enter c only through Φ(h), which is taken out on the left. Each remaining piece of c(h) is a coherence pasted with h's operation components, hence invertible. The induction uses that every former's action on cells preserves invertibility, which is marks-soundness's Theorem M read in families (the marks thread's §10, (M3) in families). **[sketch]**
+
+**The rules.**
+- *BREP-leg.* For a model σ : Δ[A/X], rec_σ : μΔ → A is the unique model map (INIT-J1). Put π_σ := Φ(rec_σ)·ucone. The leg is natural in substitutions of σ, because rec is a section over X(Γ′) by C″.
+- *BREP-cone.* For h : σ → τ strong, h ∘ rec_σ and rec_τ are model maps out of μΔ, so they are joined by an invertible cell, unique up to contractible choice (§9 (i)). Applying Φ gives Φ(h)·π_σ ≅ π_τ.
+- *BREP-intro.* Given c : Φ(W) over Γ, Δ with W over Γ alone, evaluate at the initial model: c[μΔ, η_μ] is a cone from W over θ[μΔ, η_μ]. Λ_Δ c is its factorisation through the limit.
+- *BREP-β.* π_σ ∘ Λc = Φ(rec_σ)·c[μΔ, η_μ] ≅ c[A, σ], by Lemma S at h := rec_σ, which is strong.
+- *BREP-η.* Λ(π_{X,Δ} ∘ f) is the factorisation of π_{η_μ} ∘ f. And π_{η_μ} = Φ(rec_{η_μ})·ucone ≅ ucone, because rec_{η_μ} ≅ id (initiality). So the factorisation is f, by uniqueness of factorisations.
+- *(C1)–(C4).* Each says the universal property is natural and coherent in W, in the model, and in cells W ⊗ Dᵏ. In 𝒱 the limit represents cones in the lax hom at every level, so 𝒦(W, lim) ≃ Cone(Θ; W) naturally in W (B17 with Loubaton's lax completeness, row 9). The cone cells are J2's cells, which are coherent because Mod(Δ)'s homs out of μΔ are contractible at every level (§9 (i)). The clauses are the components of these two equivalences. As §7 confirms, none of them recurses through BREP at a higher rank.
+- *BREP-mark.* At Φ = X_i, the generic model's operations are η_μ's, which carry Δ's marks because η_μ is a model. The object marks of X_i hold of μΔ by (T-init)/(O-init) (row 7).
+- *Contractible package (C″ step 1).* The whole datum (limit object, ucone, Λ, β, η, cone cells and (C1)–(C4)) is determined up to contractible choice by (μΔ, η_μ) and the limit. One section is chosen for the package.
+
+**Δ empty** is REP, i.e. row 9 itself. **Θ = D⁰, θ = X_i** is ⟦∀Δ.X_i⟧ = μΔ, i.e. row 11. The schema adds Lemma S and nothing else.
+
+**Row 8 status:** sound at argument level, given C″, §9 and Lemma S. Remaining: write out Lemma S (this thread), and the independent check. Syntax-side coverage stays with "Encode BREP at general diagrams" (BinderLaws, (C4) encoding). Soundness does not need that coverage, because the semantic clauses hold for every Θ.
+
+## 13. trunc n as a datum (row 6, 2026-12-22)
+
+Since S74 and S78, `⋆^{≤n}` is notation for the telescope (C, s_C, ε_C, fill_C), with the `grpd_{max(n+1,1)}` datum and a filler head (`grpd-datum.md`; `trunc-definable.md` §5). Its soundness splits into three parts.
+- *The datum (C, s_C, ε_C^{inv}).* A SUB instance over the k-core plus an `inv` mark, so it is row 10 (Theorem M §10) and row 4.
+- *fill_C.* A filler of a parallel pair u₀, v₀ over P_{n+2}(C). For an n-truncated C the space of such fillers is contractible, so it is a contractible package (§6).
+- *(T-init) and (O-pd)*, now cell clauses. They are sound when μΔ and ⟦Γ′⟧ are the initial algebra and the free object, by chapter 9 §9.1's per-former facts (`marks-soundness.md`, relative to INIT's and ⟦Γ⟧'s rows). INIT's row is now at argument level (§9), and ⟦Γ⟧'s is [paper] (row 3).
+The derivability of those two clauses from other rules (S74(b), lemma W) is a separate question, about redundancy rather than soundness, and is not needed here.
+
+**Row 6 status:** sound at argument level, relative to rows 4, 9, 10 and 11.

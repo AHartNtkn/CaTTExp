@@ -98,9 +98,13 @@ Let q : Λ → [1] send 0 and r to 0, and 1 to 1. Let q_n : Λⁿ → [1]ⁿ →
 1. *q_n is a localization.* q is one, at r → 0, and products of localizations are localizations. The second map is an iterated cone: [n] is [n−1] × [1] with [n−1] × {1} collapsed, and collapsing a category with contractible nerve is the localization at its arrows.
 2. *Simplicial faces are end faces.* The coface δⁱ for i ≥ 1 is covered by inserting x_i = 0, and δ⁰ by inserting x₁ = 1: inserting 1 in the first place gives 1 + max. So δⁱ ∘ q_{n−1} = q_n ∘ (insertion), strictly.
 
+*(These insertions do not themselves satisfy the simplicial identities: d₀d₁ and d₀d₀ are different faces. See the note in §2.4.)*
+
 (A codegeneracy that merges i and i + 1 for i ≥ 1 would need the connection x_i ∨ x_{i+1}, which 𝕁 does not have. So only the semi-simplicial structure is used.)
 
 ### 2.4 Proof of the proposition
+
+> **Corrected by the second reading (2026-12-22, `marked-gluing-nu-coherence-second-reading-2026-12-22.md`).** The proposition holds, but steps 1 and 4 below are not valid as written. The faces of §2.3 (2) do not satisfy d₀d₁ = d₀d₀, so N is not a semi-simplicial set. Use that review's §2 instead: put M in front of every simplex and use only the faces x_i = 0. The k-direction and Harpaz's theorem are then not needed.
 
 Let N_n be the set of triples (x, Q, ω): x an n-simplex of 𝓜, Q an actual Λⁿ-model over the constant parameters, and ω a path from Q to q_n^* x. By 2.3 (2) N is a semi-simplicial set.
 

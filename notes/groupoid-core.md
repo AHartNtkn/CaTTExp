@@ -882,6 +882,8 @@ Asked by the coordinator: try the k-core comparisons at k = 2 with closure in ha
 
 ### 1.24 Plan: how close we are to removing SUB [2026-12-22, S64(c⁗)(ix); asked by Anthony through the coordinator]
 
+> **Checked 2026-12-22 (`reviews/sub-narrowing-plan-check-2026-12-22.md`): does not pass as written.** No circle, and (OBJ-low) and (LINV-intro-rel) are sound. But Core_def needs (MIX-refl) and (MIX-iso), its use for `grpd_1` on INIT sorts violates the target condition, and the rule count goes up. A smaller change is proposed there, unchecked: `linv_p` over FULL, and SUB cut to the k-cores with k ≥ 1.
+
 **Where it stands.** On paper, at sketch level, the groupoid core and every low core are derived terms with their lifting rules (§1.21, `low-cores-higher-cuts.md`). The k-cores (k ≥ 2) are open, and they are now one question with density (`k-core-by-homs.md`, r6). Closure of the k-test is reduced one level down (`k-test-closure.md`). The size of the replacement terms is not counted as a cost: they become opaque definitions (spec §1.1, S76), checked once and used by name. What is checked below is whether everything SUB gives can be *exported* that way.
 
 **1. Dependency check: what uses SUB, and is there a circle?**
@@ -1006,6 +1008,26 @@ The checks of §1.24 shrink to the line-by-line pass of the low-core write-ups. 
 - SUB narrowed to the k-cores.
 
 What remains before spec text is the line-by-line pass of `low-cores-higher-cuts.md` and §1.18 for uses of SUB beyond Core (§1.24). Owner: this thread.
+
+> **Checked 2026-12-22 (`reviews/sub-narrowing-plan-check-2026-12-22.md`, PR 2232): §§1.24–1.27 do not pass as a spec plan.** No circle was found, (T-hom-pt) and (DESC-tr) included. (OBJ-low) and (LINV-intro-rel) are sound, the latter with its hypothesis written as a telescope. But: (1) Core_def needs (MIX-refl) and (MIX-iso) (§1.6), which the spec lacks and the plan did not count; (2) Core_def breaks `grpd_1` on INIT sorts, since s_X's target Core_def(X) contains X ⊗ I, which `lim` excludes; (3) the kernel grows (one rule out; four rules, a `rel` case and a primitive relative mark in). **The check proposes a smaller change instead (§4 there, unchecked):** define `linv_p` through FULL, with V_d(C) := Full([⟦Dᵈ⟧, C]; θ. θ inv) and a section of V_d(C) → [⟦Dᵈ⟧, C] for each 1 ≤ d < p (relative to the base); intro FULL-uni, reader (FULL-mark) with (S-conj), one `lim` clause for V_d. Then SUB is cut to the k-cores with k ≥ 1, keeping the core, and SUB-mark goes; no low cores, staging or DESC^v. The intermediate step of §§1.24–1.27 is superseded by that proposal if its reading passes; the spec change is then this thread's. §5 there: the marks do not need the k-cores (cotensor datum, `grpd-datum.md` §7.1.4); only (O-colim) and (O-init-g) at k ≥ 2 still use them.
+
+### 1.27 Line-by-line pass: SUB in the low-core proofs [2026-12-22]
+
+I went through §1.18 and `low-cores-higher-cuts.md` for every use of SUB, of a mark defined through SUB, and of a rule whose premise reads such a mark.
+
+| Place | Use | After the intermediate step |
+|---|---|---|
+| §1.18 (E), second repair | SUB-uni into Core(Y) | Core_def's lifting rule |
+| §1.18 case 2 of the relative mark | "U grpd_1, so SUB-uni puts t f_s through Core(Y)" | grpd_1 over Core_def, then Core_def's lifting rule |
+| (GLB), (GLB-Σ) | premise U grpd_1 | grpd_1 over Core_def |
+| (G-abs) (spec §6) | premise G grpd_1 | grpd_1 over Core_def |
+| (GRPD-intro-rel) | concludes a relative mark read through rel(p; e) | unchanged: no SUB in its statement or use |
+| (LIFT-inv) at SUB's β̄, ē | not used by the low-core proofs | n/a |
+| `low-cores-higher-cuts.md` | no direct use; it builds on §1.18, (G-abs), (INV-pt), DJ_L, FULL and INIT; line 140 only names the SUB profiles it replaces | unchanged |
+
+No proof uses `grpd_k` for k ≥ 2, `linv_p`, or a SUB profile other than the groupoid core. **So the intermediate step of §§1.24–1.26 is complete at sketch level.** What Core_def has to supply is SUB-uni's interface at the profile `; inv`: the factorisation ⟨h⟩ with ε_h, and the cell clauses (SUB-lift), (SUB-cons) and (SUB-η). §1 gives these from the limit-term definition. Their export as opaque definitions follows §1.24 item 2, with the lifting premise made first-order by FULL at V_1.
+
+*Next.* A spec proposal for the intermediate step (chapters 3, 6 and 9 and the kernel summary), and the matching Agda/Rocq work under standard 9. That work goes to "Move the formalization to Rocq". Owner of the proposal: this thread.
 
 ## 2. The former SUB
 

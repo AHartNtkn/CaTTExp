@@ -8,6 +8,11 @@
 - The cells u and w are new heads, and §4.3 gives no action for them. They have one, by R3.
 - §4.8 cites §4.3 "run at the shape Θ" for (C4) and (C5). That needs T to be natural in Θ, which nobody had stated. It holds, by R4.
 
+> **R1, R3 and R4 read by a second reader, 2026-12-22 (`conservativity-reduction-check-2026-12-22.md` §6): they hold, with three changes.**
+> - R1: for directed k-transfors, use A(Θ) → A(Tr_k(Θ; c)) in place of the cone.
+> - R3, step 1: the cited proof of (N_Δ) adds an operation w : Y → S(X) that the current rule for positive contexts does not admit. Along rec_X no such context is needed: ν comes from L := Λ_Δ(t[X] ∘ S(rec_X)) with apex S(G), β at X and at G, and u at Φ = S′. Step 2 then follows from w at Φ = S′ and interchange.
+> - R4, last bullet: at diagram cells of dimension ≥ 2 the commutation of Cone(σ) with Φ(h) is not literal. It holds up to the naturality of the lids' coherences along h.
+
 *Two lists share names.* The spec's (C1)–(C4) are coherence clauses of the BREP **rule**. The (C1)–(C5) of the r6 prompt and of §4.8 are conditions on **actions** on cylinders. Below, "(C4)" means the second list.
 
 ## R1. The cone part, in a shorter form

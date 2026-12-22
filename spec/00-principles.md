@@ -88,7 +88,7 @@ The **surface** is the language a person writes.
   - It **reports an error** where no kernel cell exists: the reverse of an interchanger, or a context like the round-4 counterexample. It can also fail on non-local conversions over L or P, where a kernel cell exists but no algorithm for finding it is known (open).
   - Each insertion is decidable: one side-condition check per inserted coherence. The output grows linearly in the number of conversion steps.
   - Because its output is kernel syntax, the kernel checker checks it like any other term. Insertion needs no conservativity theorem; a proof that it always returns well-typed terms of the requested type says that it never fails where it should succeed, and is a confidence tool (below).
-- Why not definitional strictness: whether a definitional equality is safe is a theorem, not a choice.
+- Definitional strictness (Q0.3, option A): whether a definitional equality is safe is a theorem, not a choice.
   - *Interchange* can never be strictified over L: already on ΣD¹ ∨ ΣD¹ in dimension 3 (`notes/surface-conservativity.md` Proposition 4.6, Agda).
   - *Associators and unitors* (the binary ≈_{A,U}) are conservative over L in every finite context and degree (R1.222 of `notes/conjectures/answered/semistrict-surface-conservativity-r4-2026-12-14.md`, resting on a researcher proof checked at construction level). They fail only over the studied uniform cores (V and V + R in degree 5, every split setting and partial Gray quotient in degree 6; Agda `Surface/SemistrictCounterexampleA.agda`), which are not the kernel.
   - Insertion has none of these restrictions. It inserts the cell rather than declaring it an identity.

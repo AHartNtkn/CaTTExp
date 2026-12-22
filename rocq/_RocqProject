@@ -1,6 +1,7 @@
 -Q . CaTTExp
 Syntax.v
 Pasting.v
+PasteTree.v
 TypingWith.v
 Duality.v
 PastingCheck.v
@@ -8,6 +9,7 @@ CheckWith.v
 Weakening.v
 Subst.v
 DerivedWithBase.v
+PasteDual.v
 Suspension.v
 GraySupport.v
 GrayMarks.v
@@ -96,8 +98,11 @@ Kernel/SubNatural.v
 Kernel/SubResults.v
 Kernel/SubFuel.v
 Kernel/SubExamples.v
+Kernel/Embed.v
 Kernel/Names.v
 DagOperations.v
+Kernel/Shared.v
+Kernel/SharedExamples.v
 Kernel/Examples.v
 Naturality/Glue.v
 Naturality/Cylinder.v
@@ -119,6 +124,8 @@ Kernel/BrepPhiExamples.v
 Kernel/HookExamples.v
 Kernel/ObjectGrades.v
 Kernel/ObjectGradesExamples.v
+Kernel/ObjectHook.v
+Kernel/ObjectHookExamples.v
 DagPacked.v
 DagGray.v
 Design/HeadKernel.v

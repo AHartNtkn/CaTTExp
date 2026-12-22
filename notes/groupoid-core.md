@@ -779,7 +779,7 @@ Before the final revision of the r6 request, I tried its two remaining questions
 
 ### 1.20 The k-core block: closure of the k-test under the stage pushouts [2026-12-22, S64(c⁗)(ix); in-house sketch, unchecked]
 
-> **Checked 2026-12-22 (`reviews/k-core-block-check-2026-12-22.md`, PR 2113): (K2) fails as stated** (the zig-zag stages are not free fibrations and have no maps between them; the family is not one INIT object). The pseudo constructor and (K1) are right. (K3) needs the map to preserve cocartesian cells, and k = 1 needs (SUB-cons). **Repaired in `k-core-closure.md`**: one free word object by INIT, free fibrations on it, and one localisation, which is a pseudo pushout, so the induction closes at k − 1. Both examples of the check are worked there. Waiting for an independent check. If SUB's tail is available the closure is immediate; it matters only for getting the k-cores without SUB's tail.
+> **Checked 2026-12-22 (`reviews/k-core-block-check-2026-12-22.md`, PR 2113): (K2) fails as stated** (the zig-zag stages are not free fibrations and have no maps between them; the family is not one INIT object). The pseudo constructor and (K1) are right. (K3) needs the map to preserve cocartesian cells, and k = 1 needs (SUB-cons). **Repaired in `k-core-closure.md`**: one free word object by INIT, free fibrations on it, and one localisation, which is a pseudo pushout, so the induction closes at k − 1. **That repair fails too (`reviews/k-core-closure-check-2026-12-22.md`)**: the localisation does not merge words, already for S = ⊤. The check proves k = 2 by gluing marked commas (sketch, unchecked), and reduces k ≥ 3 to a lemma (REL). If SUB's tail is available the closure is immediate; it matters only for getting the k-cores without SUB's tail.
 
 Write H_k(h) for "h : W → Y sends every cell of W at a level ≥ k to an invertible cell". This is the test of the k-core. §1.19 left the k-core with a candidate term and one block: closure of H_k under the pseudo pushouts that build each stage. New inputs since then: (G-abs), DESC^∘ (drafted, PR 2095), (GLB) and (GLB-Σ), and the encode–decode and globe results of `reviews/groupoid-core-relative-mark-and-higher-cuts-check-2026-12-22.md` §§4–5 (second reading pending).
 
@@ -834,6 +834,30 @@ The higher cuts are proved at sketch level by "Check the strict inner interchang
 - *(a) for a general sequence and a general Z → Y.* No consumer. The low cores need only the comparisons for T, which §§5.2–5.3 of the write-up give using L₁(t). My reduction in §1.19 runs from density to (a), not the other way. So (a) would not settle DENS.
 - *The k-cores.* Their consumer is S64 itself. Spec §6.9 uses three kinds of inv profile: the core, the low cores and the k-cores. With the k-cores, every profile the spec uses would have a finite term with its lifting rule. That is the question of whether SUB is a primitive in the no-universes measure. Their route is §1.20, which "Build one integrated Agda kernel" is checking.
 - So, **if §1.20 passes, r6 has nothing left that the project uses, and it should be closed rather than sent.** If §1.20 fails, the request's one question is the k-cores, with the pseudo constructor and the closure step stated. (a) would go in only as a secondary question.
+
+### 1.22 The k-cores go to the researchers; r6 rewritten in place [2026-12-22, S64(c⁗)(ix)]
+
+**Why.** The first closure attempt (§1.20) and its repair (`k-core-closure.md`) both failed their checks (PRs 2113, 2136). By standard 12 the k-cores go out. The low cores are settled (§1.21), and (a) for general sequences has no consumer, so the request is now one question.
+
+**The request** (`conjectures/outbox/invertibility-cores-exactness-r6.md`, rewritten in place at the coordinator's request, PR 2138; retitled "Does a finite term give the k-core, with its lifting rule?").
+- *Lead.* For every k ≥ 2, is the candidate term over 𝔻 → ℕ the k-core, in every structure interpreting items 1–8? Or is there a structure where it fails, and then does any finite term work there? Fallback: k = 2.
+- *Two sufficient steps.* Closure of the k-test under pseudo pushouts (and pseudo coequalisers and ℕ-coproducts) whose legs pass, and the comparisons uniformly in n, with a gluing step that does not use L₁(t).
+- *Known.* Every low core, as an outline. The candidate term with the pseudo constructor and why it must be pseudo. The parts that transfer: relative reflection, the base change at the poles, (K1), (K3) for totals relative to a map of fibrations, and k = 1. The parts that do not transfer. Why merging arrows by one localisation fails, with the A = B = C = ⊤ counterexample and the loop count. The walking triangle, limit-type terms, and the remark that a k-core primitive makes closure immediate.
+- *Item 8* also holds for cartesian fibrations (coop).
+- *Dropped.* (a) and (b) for general sequences, the countable structure, and the cut-by-cut history.
+- The k = 2 sketch of PR 2136 §3 is **not** listed as known. "Check the strict inner interchange proof" is reading it.
+
+**Attack round (in-house, before calling it final).** I looked for a counterexample at k = 2. None found.
+- *The ambient.* Here T is the 2-core.
+  - A₀ supplies every arrow. Two stage arrows with the same image are joined, one shift later, by the naturality cells of the kernel-pair comparison, which are invertible.
+  - Two arrows whose images differ by an invertible 2-cell θ are joined by the pseudo 2-cell constructor over θ.
+  - The same holds one level up at every n ≥ 2. So Hom_T(q x, q y) is the groupoid core of the hom of Y, as the 2-core's is.
+  - The candidate is sound in the ambient, so a counterexample needs a non-ambient structure.
+- *Decorated structures* fail item 7 (the walking triangle), so they are excluded, as for the low cores.
+- *The weak point* is the gluing step. The pullback M → W of t along a passing map must lift pseudo families K × I → W with K arbitrary and non-invertible image arrows. That is the lifting rule for K × I itself, which is circular. The request names this as the step that must not use L₁(t). I found no structure of items 1–8 where it fails.
+- *The lax constructor* would fail, by the example in the request. That is why the term uses the pseudo one.
+
+**Status.** Rewritten, attacked once, **not ready to send**. A cold read by a thread that has not seen r6 is requested through the coordinator. After it, the file stays unchanged until the researchers answer.
 
 ## 2. The former SUB
 

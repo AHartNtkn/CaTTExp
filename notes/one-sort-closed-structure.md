@@ -5,7 +5,7 @@
 ## 0. Summary
 
 - **Where K3 fails.** Option K3 of `design-decisions.md` §4.3 (one sort) was rejected because "conservativity over L is lost". The precise failure is **step 4 of Lemma GB-ext**, the point-extension argument that no data rule enters a derivation of a pure judgment. Under one sort, two kinds of entries give a profile with a data input and a pure output: the evaluation e^ℓ_{A,⟦Θ⟧} : (A, A\⟦Θ⟧ ▸ ⟦Θ⟧), and context entries y : (A ▸ ⟦Θ⟧). The step is a **proof technique**. No counterexample to conservativity under one sort is known.
-- **What the sort split protects.** It protects only the probe copy of the pasting shapes. Chapter 7's free objects ⟦Θ⟧♭ are data objects already, reached by every rule of chapters 6–9, and "the cells of ⟦Θ⟧♭ between L-terms are L-terms" is ledger C5, open in its weak half (C5a, blocked on E11) whatever chapter 8 does. Under one sort, §8.5's conservativity statement becomes C5 for the whole kernel (written C5⁺ below), with no further obligation. It also becomes the *stronger* form that K2 does not claim: pure judgments exactly L's, up to equivalence (§2).
+- **What the sort split protects.** It protects only the probe copy of the pasting shapes. Chapter 7's free objects ⟦Θ⟧♭ are data objects already, reached by every rule of chapters 6–9, and "the cells of ⟦Θ⟧♭ between L-terms are L-terms" is ledger C5, open in its weak half (C5a, blocked on E11) whatever chapter 8 does. Under one sort, §8.5's conservativity statement becomes C5 for the whole kernel (written C5⁺ below), with no further obligation. It also becomes the *stronger* form that K2 does not claim: pure judgments exactly CaTT's in the single hom 𝒦(⊤, ⟦Θ⟧), up to equivalence (§2; corrected 2026-12-22 from "exactly L's").
 - **Two one-sort presentations.**
   - **S1:** one sort, and keep the multimap judgment. Probes are chapter 7's free objects. GB-shape becomes vacuous (ι_Θ = 1), the sort discipline disappears, and there is one ⊤ (S26m).
   - **S2:** no multimap judgment. This needs a primitive that turns elements of an internal hom into ambient cells functorially in every dimension. That is the lax-functor question S43, so S2 cannot be decided before S43.
@@ -24,17 +24,17 @@ Neither item is a derivation of a pure judgment in a pure context that is not al
 
 ## 2. Conservativity under one sort reduces to C5⁺
 
-Write **C5⁺** for ledger C5 stated for the whole kernel (chapters 1–9): for every pasting context Θ, every cell of ⟦Θ⟧ (an element ⊤ → ⟦Θ⟧ or a cell between elements) is connected by an invertible cell to the image under η_Θ of an L-term over Θ, and no two distinct L-cells are identified.
+Write **C5⁺** for ledger C5 stated for the whole kernel (chapters 1–9): for every pasting context Θ, every cell of ⟦Θ⟧ (an element ⊤ → ⟦Θ⟧ or a cell between elements) is connected by an invertible cell to the image under η_Θ of a CaTT term over Θ, equivalently an L-term in the single hom 𝒦(⊤, ⟦Θ⟧), and no two distinct such cells are identified. *(Corrected 2026-12-22, following spec §8.5 and `reviews/kernel-soundness-2026-12-22.md` §7: the earlier "L-term over Θ" is false at Θ = D² ∨₀ D², where the reverse interchanger is a cell of ⟦Θ⟧.)*
 
-**Proposition S40.1 [argument level].** Under S1, assume C5⁺. Then every pure judgment (⟦Δ₁⟧, …, ⟦Δₖ⟧ ▸ ⟦Θ⟧) derivable in a pure context is connected by an invertible cell to the image of an L substitution Θ ⊢ σ : Δ₁ ⊗ … ⊗ Δₖ. The same holds for cells between such judgments.
+**Proposition S40.1 [argument level].** Under S1, assume C5⁺. Then every pure judgment (⟦Δ₁⟧, …, ⟦Δₖ⟧ ▸ ⟦Θ⟧) derivable in a pure context is connected by an invertible cell to the image of a substitution σ of the suspended contexts in the single hom, Σ_oΘ ⊢ σ : Σ_o(Δ₁ ⊗ … ⊗ Δₖ), fixing o and the carrier. Such a σ is a CaTT substitution, since all its entries lie in one hom. The same holds for cells between such judgments. *(Corrected 2026-12-22 with C5⁺. The earlier conclusion, an L substitution Θ ⊢ σ : Δ₁ ⊗ … ⊗ Δₖ, is false: for k = 1 and Δ₁ = D², the reverse interchanger of D² ∨₀ D² is a map ⟦D²⟧ → ⟦D² ∨₀ D²⟧ and is not an L substitution Θ ⊢ σ : D². The proof below never used more than the corrected hypothesis gives.)*
 
 *Argument.*
 1. By the probe-pair and unit rows, (⟦Δ₁⟧, …, ⟦Δₖ⟧ ▸ ⟦Θ⟧) ≃ (⟦Δ₁ ⊗ … ⊗ Δₖ⟧ ▸ ⟦Θ⟧), an ordinary map between free objects (the empty tensor is ⟦D⁰⟧ = ⊤).
 2. By LIFT₀ (= INIT-J1 for μ(Δ_Γ), spec §7.2), a map ⟦Γ⟧ → ⟦Θ⟧ is a Γ-shaped diagram of elements of ⟦Θ⟧ up to an invertible comparison. Here Γ = Δ₁ ⊗ … ⊗ Δₖ, a Gray context of pasting shapes (spec §5.3).
-3. By C5⁺, each cell of that diagram is an L-term over Θ up to an invertible cell. The diagram is then an L substitution Θ ⊢ σ : Γ, with an invertible comparison assembled entry by entry (the comparisons compose because Γ's entries are ordered and each entry's type mentions only earlier ones).
+3. By C5⁺, each cell of that diagram is, up to an invertible cell, a CaTT term over Θ, that is, a term of Σ_oΘ in the hom from o to the carrier. Γ's entries sit in 𝒦(⊤, ⟦Θ⟧) by Δ_Γ's construction (Σ_o(Γ) with o := ⊤). Their declared boundaries are chapter 5's templates, read in that hom. So the diagram is a substitution Σ_oΘ ⊢ σ : Σ_oΓ fixing o and the carrier, with an invertible comparison assembled entry by entry. The comparisons compose because Γ's entries are ordered and each entry's type mentions only earlier ones. It is an L substitution Θ ⊢ σ : Γ only when its cells happen to be L-terms over Θ.
 4. For cells, the same argument applies one level up through LIFT_n (Lemma U4.5 with B = ⊤). ∎
 
-**Comparison with K2.** K2 proves syntactically that the pure judgments are those of L + p + pt, **with no equations**, and explicitly does not claim "exactly L's" (`closed-structure.md` F.7.4 §4 step 4). S1 with C5⁺ gives "exactly L's, up to equivalence". K2 still needs C5⁺ for chapter 7's ⟦Θ⟧♭, because maps into ⟦Θ⟧♭ are unrestricted data maps in K2 too. So S1 adds no open obligation, and it turns a duplicate syntactic guarantee into the one semantic statement both options already depend on.
+**Comparison with K2.** K2 proves syntactically that the pure judgments are those of L + p + pt, **with no equations**, and explicitly does not claim "exactly L's" (`closed-structure.md` F.7.4 §4 step 4). S1 with C5⁺ gives "exactly CaTT's in the single hom, up to equivalence" (corrected 2026-12-22; formerly "exactly L's"). K2 still needs C5⁺ for chapter 7's ⟦Θ⟧♭, because maps into ⟦Θ⟧♭ are unrestricted data maps in K2 too. So S1 adds no open obligation, and it turns a duplicate syntactic guarantee into the one semantic statement both options already depend on.
 
 **Evidence for C5⁺.** The non-collapse half is proved under L in the strict Gray model 𝔖 (ledger C5, Prop. 5L, independently checked), and 𝔖 also interprets the biclosed kernel (Theorem S). The weak half reduces to a sound weak interpretation of L (C5a, blocked on E11).
 
@@ -74,7 +74,7 @@ Write **C5⁺** for ledger C5 stated for the whole kernel (chapters 1–9): for 
    - S1, S2: f is an ordinary map and composes with everything.
 4. **Pure judgments.** (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹ ⊗ D¹⟧).
    - S0: p_{D¹,D¹}, plus terms such as p ∘ (σ, τ) with no equations relating them to (σ ⊗ τ) ∘ p.
-   - S1: the same terms, now connected by invertible cells (both are maps ⟦D¹ ⊗ D¹⟧ → ⟦D¹ ⊗ D¹⟧ after the probe-pair row, and by Proposition S40.1 both are L substitutions up to equivalence).
+   - S1: the same terms, now connected by invertible cells (both are maps ⟦D¹ ⊗ D¹⟧ → ⟦D¹ ⊗ D¹⟧ after the probe-pair row, and by Proposition S40.1 both are substitutions of the suspended contexts, in the single hom, up to equivalence).
 
 ## 5. Comparison
 
@@ -84,7 +84,7 @@ Write **C5⁺** for ledger C5 stated for the whole kernel (chapters 1–9): for 
 | Multimap judgment | yes | yes | no |
 | Bridge rule (GB-shape) | yes, one per Θ | none | none |
 | ⊤ heads | two (S26m) | one | one |
-| Conservativity over L | syntactic, L + p + pt with no equations | exactly L up to equivalence, from C5⁺ | as S1, if S43 gives the functor primitive |
+| Conservativity over L | syntactic, L + p + pt with no equations | exactly CaTT's in the single hom 𝒦(⊤, ⟦Θ⟧) up to equivalence, from C5⁺ (corrected 2026-12-22) | as S1, if S43 gives the functor primitive |
 | Exactness over the lax-grid model | proved (Response 2 + GB-ext) | open: re-run without the split, S40(a) | open |
 | Decidable | yes | yes | depends on S43 |
 | Sound in Cat_ω | yes | yes | yes |

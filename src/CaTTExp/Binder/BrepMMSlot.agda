@@ -44,7 +44,7 @@
 -- the arity: an invertible lax cell inverts all its atoms, so it is
 -- also an oplax cell (by the invertibility criterion of
 -- notes/conjectures/answered/lax-functor-invertibility-2026-12-14.md,
--- Q1), and – ⊗ R applies [argued, not checked independently]. `nest`,
+-- Q1), and – ⊗ R applies; collapsing every level of the tower is needed and sufficient (independently checked: notes/reviews/multimap-interpretation-2026-12-22.md, A2). `nest`,
 -- `unit` and `swap` are laws on 1-cells and hold on the nose in this
 -- model, since ⊗ is a functor; their cells are identities there.
 --

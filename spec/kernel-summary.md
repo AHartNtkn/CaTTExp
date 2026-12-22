@@ -74,7 +74,7 @@ A cocartesian fibration (CF-L, Gepner–Heine's notion) is a map whose restricti
 
 ## 8. Closed structure (ch. 8)
 
-- The multimap judgment (X₁, …, Xₙ ▸ Z), with planar substitution; a time slot is an input ⟦Dᵏ⟧; one sort of objects, unit ⊤.
+- The multimap judgment (X₁, …, Xₙ ▸ Z), with planar substitution as a term former whose laws are cells (spec §8.1); a time slot is an input ⟦Dᵏ⟧; one sort of objects, unit ⊤.
 - ⊗, I, \, /, \ᵐ, the corollas m, tt, e^ℓ, e^r, e^m, and every row except the probe pair (derived from (a′), below), with its (GB-cut) and (GB-dcut) goals, are BREP read in the multimap judgment (§8.0).
 - What chapter 8 adds beyond BREP: the multimap judgment itself; the `inv` clauses **A1** (I → ⊤) and **C1′** (the gap-marked tensor → A × W); a third `inv` clause **(a′)**, κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) (the right residual by a disk is chapter 6's lax cotensor), from which the probe corolla p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) and the probe-pair row (the mixed cells, where two time slots meet) are derived at every pair of shapes (`notes/chapter8-brep.md` §7.9, argument level, independently checked). Chapter 8 adds no heads; and the gap marks `t mix(P|Q)`, with clauses *declared*, *target (graded)*, *source*, *closure*, *cells* and (MIX-intro).
 - (GB-cut_{ρ,n}) and (GB-dcut_{ρ,k}): the goals are admissible iff a template up to renaming (Lemma GB-dec); the only directed goal is oriented as its hypothesis.

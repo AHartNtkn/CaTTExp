@@ -2,6 +2,8 @@
 
 *Checked: `notes/s-forall-nat-draft.md` §5 (PRs 2183, 2184), and what it uses of `notes/cylinder-induction.md` (statement only; its proofs were not checked). Method: by hand, plus kcheck for §4. Same reviewer as `s-forall-nat-second-check-2026-12-22.md`.*
 
+> **Superseded in part (2026-12-22).** The mark `inv°` proposed in §1 is withdrawn: R1 should be dropped instead, and (S-conj) needs no restriction (§5). See `cyl-ind-check-2026-12-22.md` §11. The findings of §§1–4 stand.
+
 ## Verdict
 
 **Not yet, but one change repairs the main points.** The rule itself, applied once, is sound as far as I can see. The problem is that "unconditional" as defined in §5.1 is too strict: it forbids variables, and every use after the first needs the rule at a variable cylinder. That restriction is the option I recommended in the second check (B, option 1), and the recommendation was wrong for the inductive rule. The repair is to track "invertible with no tower" as a mark of its own, which variables can carry.

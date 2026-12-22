@@ -211,3 +211,55 @@ With 1–4 and 6 repaired as above, item 8 holds in the coinductive model, relat
 | Theorem 9.5′ with (Core) stated and proved per former, and points 1–4 and 6 of §9; the corrections of §9.1; the gluing step (point 5) with towers read by §39.6 | "Prove the whole kernel sound" (PR 2167) |
 | (C1)–(C5) in every dimension: written in `cylinder-induction.md`, under a separate check; to be reread with §2 (iii) and without R1 | its author, "Find unbiased rules for the kernel" |
 | A second reading of this check, §§0–3 and 5 first | the coordinator to assign |
+
+## 11. Second reading (2026-12-22, by the author of `s-forall-nat-second-check` and `cyl-ind-recheck`)
+
+*Read: §§0–3 and 5 in full, §§4, 6–9 for consistency with them. By hand. I did not check the derivations in `cylinder-induction.md` or the per-former statuses in §5's table.*
+
+**Verdict: the check is right, and R1 should be dropped. My proposal of a separate mark `inv°` is withdrawn.** §§0–3 and 5 hold, with the three additions below.
+
+### 11.1 Which argument is right about C
+
+Both sides agree on the facts. A tower-sourced cell need not be an equivalence in C, so ind along such a cell is not sound there. The disagreement was about what follows, and this check is right.
+
+- *My argument* was: keep the restriction, so that the rule stays sound in C. That would matter if the rest of the kernel were sound in C with towers present. It isn't. If `inv` is read as "equivalence", the tower clauses themselves fail in C (`marks-soundness.md` §12 (3)). If it is read as "has a tower", (S-conj) already fails at a tower-sourced cylinder, for the same reason as ind. So no reading of the full kernel in C is saved by restricting this one rule.
+- *In the fragment without tower sources*, every `inv` cell is an equivalence in C, so R1 and `inv°` exclude nothing there.
+- *For the full kernel*, soundness comes from the coinductive model, where tower-sourced cells are equivalences.
+
+So `inv°` would buy a model only if (S-conj), and every other rule that uses an `inv` premise as an equivalence, were restricted in the same way. Nobody has asked for that.
+
+### 11.2 What each costs
+
+| | No R1 | A second mark `inv°` |
+|---|---|---|
+| Kernel | nothing added | a mark, its closure rules, and a condition on substitutions and exports |
+| User | one notion of invertible | must know which of two marks a cell has; conversion never needs the difference |
+| Sound in the coinductive model | yes | yes |
+| Sound in C | without tower sources only | without tower sources; with them, only if (S-conj) and others are restricted too |
+| Proof still owed | the gluing step for ind at tower-sourced c, through §39.6 | the same gluing step at the other cells |
+
+The last row is the real cost of dropping R1, and it is small: the step is owed in either case, and §39.6 already covers the tower-sourced cells once it is done.
+
+**(S-conj).** My recheck asked whether (S-conj) needs R1. By the same argument it doesn't. What needs correcting is the scope stated in spec §3.9: "holds in C" should read "holds in C without tower sources". Owner: "Prove the whole kernel sound".
+
+### 11.3 Points confirmed
+
+- **§0, points 1–4.** I found 1 and 3 independently, and I agree with 2 and 4. On 2, the alternative in my second check (conj target evidence at every entry) is wrong for (CYL-ind): at c = 1 the evidence is conj(1; e_a), so (δ, 1) is not a point of E_δ.
+- **§1.** Contractibility holds. The step to diagrams is safe because 𝒱^J has strong naturality (`kernel-soundness.md` §14.1). With lax naturality, a cell that is an equivalence at each vertex need not be one.
+- **§5.** (E-act) is implied by the rule, so a condition "every former in A has an established action" doesn't belong in it. My second check and recheck both kept that condition; drop it. (Core) is the right semantic statement. Condition 2 relative to E_δ agrees with my recheck, §3.
+
+### 11.4 Three additions
+
+1. **§2 (iii) needs one more introduction rule, for conversion.** §2 leaves this open. Three cases:
+   - *Evidence transported along c:* e ≈_c conj(c; e) follows from refl by (CYL-ind), since both ends agree at c = 1.
+   - *The same evidence term with converted arguments:* also from refl, by (CYL-ind) on the arguments.
+   - *Two different coherences a₀ and a₁, each with its own (S-coh′) evidence:* **not from refl.** Conversion relates a₀ and a₁ by clause (ii), and `conservativity-reduction.md` §9 uses exactly this case. (CYL-ind) gives conj(c; cohS(a₀)) as evidence for a₁, but it doesn't compare that with cohS(a₁), because neither is an instance of the other. So add: for a coherence c : a₀ ⇝ a₁, cohS(a₀) ≈_c cohS(a₁). It is sound because the clause cells on both sides are coherences, chosen from contractible spaces. Whether it needs a condition at ∀-clauses is not checked.
+2. **The gluing step (point 5 of §9) reduces to (E-act) for A.** Suppose the transport of A along c is given by a term over Γ, E_δ, built from the formers' actions. It agrees with d at (δ, 1), so the uniqueness lemma of §4 joins it to ind(d), and substituting the given (δ′, c) gives the identification. So the step holds wherever A's formers have action terms, and what is left is A with neutral ∀-instances or with formers whose action is not written. This is a sketch.
+3. **Conversion without exports survives.** With R1 gone, the four inductions of `cyl-ind-recheck-2026-12-22.md` §4 are well formed as they stand, so the `Paths` client needs no exports. The flags for unconditional evidence go too. The only flag left is the one for C2 forms, relative to the parameters.
+
+### 11.5 Open items from this reading
+
+| Item | Owner |
+|---|---|
+| The introduction rule of 11.4 (1), with its condition at ∀-clauses | "Settle what the surface may identify" (S66) |
+| The gluing step where A has no action term (11.4 (2)); the scope of (S-conj) in spec §3.9 (11.2) | "Prove the whole kernel sound" |

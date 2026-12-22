@@ -870,3 +870,61 @@ This is exactly what Gl's own formers give for the displayed source and target, 
 - It also covers marked operations, where the §4 check found that K M is not a marked algebra.
 
 **Status:** in-house sketch, unchecked. It does not cover INIT's lax-level clause (§34.4 item 3).
+
+## 35. FULL with finite marks (§34.4 item 6): two routes [in-house, 2026-12-22]
+
+The defect (`reviews/homotopy-canonicity-response-sections-1-3-6-2026-12-22.md` §3):
+- The glued object over a syntactic Full needs the displayed test to be invariant along paths in GA.
+- GA's paths include tower-only equivalences.
+- The syntactic mark on a body c(x) whose *objects* depend on x (for example D(x) = Full(⊤; _. θ(x) inv)) is not invariant along those paths.
+
+### 35.1 No decidable FULL can be invariant along all equivalences of 𝓕̂
+
+**Proposition [new, proof].** No rule set with a decidable `inv` makes every Full former invariant along all equivalences of 𝓕̂. Precisely: suppose that for every body, Full(A; x. c(x) inv) at equivalent closed points gives equivalent objects. Then every tower-invertible closed cell g is derivably inv up to a derivable 2-cell.
+
+*Proof.*
+1. Let g : p → q be tower-invertible. Then ⌜g⌝ ≃ ⌜1_p⌝ in G[D¹, Z].
+2. By invariance, D(⌜g⌝) ≃ D(⌜1_p⌝) ≃ ⊤, so D(⌜g⌝) has a closed point.
+3. FULL-mark on that point marks θ(⌜g⌝), which is g up to the β cell, as inv.
+4. So invertibility of closed cells would be r.e. That contradicts the non-r.e. result (third reading §1). ∎
+
+**Consequence.** A change to the FULL rule alone cannot repair the gluing along G = 𝓔(⊤, –). The coordinator's route 2, a rule whose test is stable "along any equivalence with derivable witnesses", is possible only for equivalences with **finite** evidence: class D, cells derivably inv or with evidence (spec §3.7). Stability along tower-only equivalences is excluded by the proposition. Any repair therefore combines a rule (stability along D) with a different gluing (paths only in D).
+
+### 35.2 Route 2: stability along D is derivable, given (UP-inv)
+
+**Claim [sketch].** For every object former Φ(y) and every e : y ≅ y′ in D, there is a transport Φ(e) : Φ(y) → Φ(y′) with an inverse and laws in D. Every mark is preserved along Φ(e) by conjugation.
+
+*Proof sketch, by induction on the former.*
+- Coherence, limit and residual parameters transport by functoriality, with comparisons in D (§33.1's per-former clauses, read at a single invertible edge instead of a span).
+- **Full(B(y); z. c(y, z) inv).**
+  - A point z of Full at y has c(y, z) inv.
+  - Transport z along B(e). Then c(y′, B(e)z) is conjugate to c(y, z) by cells in D, since c is a term and inv is closed under composition with D-cells. So the lift ⟨B(e)z⟩ exists.
+  - The inverse is the lift along e⁻¹.
+  - The laws are lifts ⟨α⟩ of D-cells, and these are inv by **(UP-inv)**.
+  - Without (UP-inv) the laws exist but are only tower-invertible. That is the F1 regress of §33 item 1.
+- **Sub, Loc and DESC**: the same argument, through their Φ (the mark thread's schema).
+- **Other mark lists** (`ps`, `grpd_k`, `linv_p`, `trunc n`): `ps` by conj (§32.2). The data marks by transporting the datum along D (§33.1).
+
+So (UP-inv) is back on C5⁺'s critical path, for this route. I withdraw §34.2's "off the critical path" for FULL; it stands for the other rows.
+
+### 35.3 Route 1: glue along paths in D only
+
+Replace G by the *marked* global sections G_m X: the closed syntax of X as a **non-saturated marked** ω-category, with derivable-inv cells (bare or by evidence) as the marking. Glue over marked (∞,ω)-categories where only marked cells are equivalences. Verity's weak complicial sets are the natural model: their model structure does not force saturation (Verity, *Weak complicial sets I/II*). The saturated ones are a localisation (Ozornova–Rovelli–Verity, arXiv:2007.01235, whose Gray tensor exists on the non-saturated level too).
+
+- **Paths in (1) and (12) become marked paths.** By 35.2, the FULL test is invariant along them, so §3's "changing representatives transports the displayed test" holds verbatim, and the checker's counterexample is excluded. Its path ⌜g⌝ ≃ ⌜1_p⌝ is not marked.
+- **The conclusion is stronger.** Each closed cell of ⟦Θ⟧ is joined to a substituted CaTT term by a **derivably inv** cell. The weak equivalence then follows by soundness.
+- **What it needs:**
+  - (a) a presentation result for marked models: the analogue of r5, Mod(CaTT⁺marks)[W_m⁻¹] ≃ non-saturated complicial sets, with a strict unit on cofibrant models;
+  - (b) soundness of the kernel in non-saturated complicial sets, with inv read as thin: limits, Gray tensor, residuals, INIT, DESC, FULL and SUB tested on thin cells;
+  - (c) the relative constructions of the response, §§2–6, redone there. §§2–4 use only the hom pullbacks, which carry over. §5's companion is already stated with D-comparisons only.
+
+Of these, (a) and (b) are the big steps. Neither is in the literature for the full list of formers.
+
+### 35.4 Route 0: is C5⁺ for FULL false?
+
+The checker's example breaks the proof, not the statement. A closed counterexample would need a closed term ⊤ → ⟦Θ⟧ that uses the non-invariance. It would have to use D(⌜g⌝) or similar to select a point of ⟦Θ⟧ not joined to a generator. But FULL is eliminated only by ι, so the points of D(x) map out to A's points, and A here is [D¹, Z], not ⟦Θ⟧. To reach ⟦Θ⟧ one needs a map out of D(⌜g⌝) or D(⌜1_p⌝) into ⟦Θ⟧ that differs on the two. D(⌜g⌝) has no closed point, so no global section is created. **No counterexample is known, and I expect none.** A proof by route 1 would settle it.
+
+### 35.5 Status and next steps
+
+- **Route 2** (stability along D): sketch, given (UP-inv). Owned with "Settle the kernel mark judgment".
+- **Route 1** (gluing over non-saturated marked objects): this is the step that closes FULL. It is the same kind of step that BREP needs: naturality of syntax-dependent families along the paths that the gluing allows. As §34.6 notes, strict substitution gives the paths but not naturality. The step is speculative and large, so per standards 2, 11 and 12 it goes to the outbox together with the other open rows: `conjectures/outbox/homotopy-canonicity-marked-gluing.md`. In-house work continues on (b) and (c).

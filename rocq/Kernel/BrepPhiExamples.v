@@ -187,3 +187,36 @@ Definition AXa := ctx [star; star; obs 0 1].
 Definition allx := all_ AXa arrowΘ (subs [var 0; var 1; var 2]) 1 (subs [var 0]).
 Example sort_limit_formed : checks [] (ctx [star]) allx star = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(* β at a general Φ: the cell of cones π ∘ Λc ⇛ c. *)
+Definition beta_ P E Θ θ q v W c j :=
+  former (n_phi (mk_phi g_beta (len P) q j))
+    (d_ctx P [] (d_ctx E [] (d_ctx Θ [] (d_sub θ (d_sub v (d_tm W (d_sub c d_nil)))))))
+    (id_sub_n name (len P)).
+Definition typed G t := match infer [] G t with Some _ => true | None => false end.
+Definition tyof G t := match infer [] G t with Some A => A | None => star end.
+(* at the product: β_0 : L ∗₀ π_A ⇒ f and β_1 : L ∗₀ π_B ⇒ g *)
+Definition pβ j := beta_ PW AB two (subs [var 0; var 1]) 2 (subs [var 0; var 1]) (var 2) (subs [var 3; var 4]) j.
+Example product_beta_typed : (typed PW (pβ 0), typed PW (pβ 1)) = (true, true).
+Proof. vm_compute. reflexivity. Qed.
+Example product_beta_0 : match tyof PW (pβ 0) with arr _ _ (var 3) => true | _ => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+(* control: no β past the last entry *)
+Example product_no_beta_2 : typed PW (pβ 2) = false.
+Proof. vm_compute. reflexivity. Qed.
+(* at the arrow limit: P = (A, B, h, W, f : W → A, g : W → B, α : g ⇒ f ∗₀ h) *)
+Definition Pα := ctx [star; star; obs 0 1; star; obs 3 0; obs 3 1;
+  arr (obs 3 1) (var 5) (@whisker name 0 0 (obs 3 0) (var 4) (obs 0 1) (var 2))].
+Definition aβ j := beta_ Pα Ah arrowΘ idθ 3 (subs [var 0; var 1; var 2]) (var 3) (subs [var 4; var 5; var 6]) j.
+Definition aL := lam_ Pα Ah arrowΘ idθ 3 (subs [var 0; var 1; var 2]) (var 3) (subs [var 4; var 5; var 6]) (id_sub_n name 7).
+Example arrow_lam_typed : typed Pα aL = true.
+Proof. vm_compute. reflexivity. Qed.
+Example arrow_beta_typed : (typed Pα (aβ 0), typed Pα (aβ 1), typed Pα (aβ 2)) = (true, true, true).
+Proof. vm_compute. reflexivity. Qed.
+(* control: at a cone that is not one (components swapped), no β *)
+Example swapped_no_beta :
+  typed PW (beta_ PW AB two (subs [var 0; var 1]) 2 (subs [var 0; var 1]) (var 2) (subs [var 4; var 3]) 0) = false.
+Proof. vm_compute. reflexivity. Qed.
+(* β is stated for Θ of dimension at most 1 only *)
+Example cell_not_low : low_dim cellΘ = false.
+Proof. reflexivity. Qed.

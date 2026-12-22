@@ -1,5 +1,6 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax Kernel.Rules DesHeads GrayMarks Kernel.Brep Kernel.Cones.
+From CaTTExp Require Import Syntax Kernel.Rules DesHeads GrayMarks Kernel.Brep Kernel.Cones
+  Naturality.Cylinder Naturality.DimOne.
 Import ListNotations.
 
 (* BREP at a general cone target Φ = (Θ, θ) (spec 09 §9.3, BREP-form,
@@ -30,12 +31,12 @@ Import ListNotations.
    transfor Tr_1 and precomposition of a cone with a map), Λ on cells, the
    cone rule's cells u and w. ⊤ = ∀ at E = Θ = [] is `top_tm` below, with `to_top_tm`. *)
 
-Inductive phi_kind := g_all | g_leg | g_lam | g_lam_cell.
+Inductive phi_kind := g_all | g_leg | g_lam | g_lam_cell | g_beta.
 
 Record phi_name := mk_phi { g_kind : phi_kind; g_p : nat; g_q : nat; g_j : nat }.
 
 Definition phi_kind_number k :=
-  match k with g_all => 0 | g_leg => 1 | g_lam => 2 | g_lam_cell => 3 end.
+  match k with g_all => 0 | g_leg => 1 | g_lam => 2 | g_lam_cell => 3 | g_beta => 4 end.
 
 Definition phi_eqb a b :=
   Nat.eqb (phi_kind_number (g_kind a)) (phi_kind_number (g_kind b)) &&
@@ -125,6 +126,88 @@ Definition phi_decl q (E : Ctx K) ms (Θ : Ctx K) (θ : Sub K) (fs : fillers) :=
   positive q E ms && Nat.eqb (sub_len K θ) (len Θ) && target_ok q E Θ θ && pure_ctx Θ && pure_fillers fs
   && pure_ctx (cone_ctx eqbK fs Θ).
 
+(* β at a general Φ (BREP-β): the cell of cones π ∘ Λc ⇛ c, one component
+   per entry of Θ, as the cylinder of Cone(Θ; c) with the components selected
+   and Θ and the apex fixed (Naturality/Cylinder.v). The minus end is the
+   precomposite of the universal cone with Λc, whose arrow components are
+   (Λc ∗₀ π_t) ∗₁ assoc. This needs the cylinders of the cone's whiskers
+   (Naturality/DimOne.v's k1, dimension 1) and the rebracketing coherences, so
+   it is stated for Θ of dimension at most 1 (objects and arrows, so no
+   composite boundaries); higher Θ is open (ledger S86). *)
+Definition low_dim (Θ : Ctx K) : bool :=
+  forallb (fun A => match A with star => true | arr star (var _) (var _) => true | _ => false end)
+    (ctx_list Θ).
+
+Definition sel_cone (n : nat) : Sel := repeat false (S n) ++ repeat true n.
+Definition beta_cyl (fs : fillers) (Θ : Ctx K) : Ctx K :=
+  cyl_ctx k1 (cone_ctx eqbK fs Θ) (sel_cone (len Θ)).
+Definition cyl_entry fs Θ k : Ty K := match lookup (beta_cyl fs Θ) k with Some T => T | None => star end.
+
+(* (g1 ∗ g2) ∗ g3 ⇐ g1 ∗ (g2 ∗ g3), over (0, 1, g1, 3, g2, 5, g3) *)
+Definition assoc_ctx : Ctx K :=
+  extend (extend (extend (extend (extend (extend (extend empty star) star) (arr star (var 0) (var 1)))
+    star) (arr star (var 1) (var 3))) star) (arr star (var 3) (var 5)).
+Definition assoc_ty : Ty K :=
+  let c01 := whisker 0 0 (arr star (var 0) (var 1)) (var 2) (arr star (var 1) (var 3)) (var 4) in
+  let c12 := whisker 0 0 (arr star (var 1) (var 3)) (var 4) (arr star (var 3) (var 5)) (var 6) in
+  arr (arr star (var 0) (var 5))
+    (whisker 0 0 (arr star (var 0) (var 1)) (var 2) (arr star (var 1) (var 5)) c12)
+    (whisker 0 0 (arr star (var 0) (var 3)) c01 (arr star (var 3) (var 5)) (var 6)).
+
+Definition subs_of (ts : list (Tm K)) : Sub K := sub_of_list ts sub_empty.
+
+(* β is computed as a template over variables, then substituted: levels
+   0..n−1 are θ', n is W, n+1 is U, n+2 is L : W → U, n+3+t the leg π_t,
+   2n+3+t the component c_t of the given cone, 3n+3+t the cell of
+   component t. The template has no former (a computed check), so that
+   unfolding acts on the substitution only. *)
+Section Template.
+Context (fs : fillers (K:=K)) (Θ : Ctx K).
+Local Notation n := (len Θ).
+
+Definition t_legty (t : nat) : Ty K :=
+  subst_ty (cone_entry fs Θ t)
+    (sub_of_list (map (fun t' => var (n + 3 + t')) (seq 0 n)) (sub_extend (id_sub_n K n) (var (n + 1)))).
+
+(* component t of π ∘ L: L ∗₀ π_t at an object, (L ∗₀ π_t) ∗₁ assoc at an arrow *)
+Definition t_minus (t : nat) : Tm K :=
+  let TL := arr star (var n) (var (n + 1)) in
+  let L := var (n + 2) in
+  let leg t' := var (n + 3 + t') in
+  match lookup Θ t with
+  | Some (arr star (var x) (var y)) =>
+      let a1 := whisker 0 1 TL L (t_legty t) (leg t) in
+      let a2 := coh assoc_ctx assoc_ty (subs_of [var n; var (n + 1); L; var x; leg x; var y; var t]) in
+      whisker 1 0 (ty_of empty a1) a1 (ty_of empty a2) a2
+  | _ => whisker 0 0 TL L (t_legty t) (leg t)
+  end.
+
+(* the arguments of the cylinder: θ', W, then per component its minus end,
+   its plus end and its cell *)
+Definition t_cyl_sub : Sub K :=
+  subs_of (map var (seq 0 (S n)) ++
+    flat_map (fun t => [t_minus t; var (2 * n + 3 + t); var (3 * n + 3 + t)]) (seq 0 n)).
+
+(* the type of the cell of component t *)
+Definition t_cell (t : nat) : Ty K := subst_ty (cyl_entry fs Θ (n + 3 + 3 * t)) t_cyl_sub.
+
+Definition t_pure : bool := forallb (fun t => pure_ty (t_cell t)) (seq 0 n).
+End Template.
+
+(* The actual arguments: θs, W, U, L, the legs, the cone, the cells. *)
+Definition beta_args (θs : list (Tm K)) (W U L : Tm K) (legs cs ups : list (Tm K)) : Sub K :=
+  subs_of (θs ++ [W; U; L] ++ legs ++ cs ++ ups).
+
+(* D followed by the cells, the ends fixed *)
+Fixpoint beta_ext_from fs Θ (args : list (Tm K) -> Sub K) (D : Ctx K) (t fuel : nat) : Ctx K :=
+  match fuel with
+  | 0 => D
+  | S fuel' =>
+      let ups := map (fun t' => var (len D - t + t')) (seq 0 (len Θ)) in
+      beta_ext_from fs Θ args (extend D (subst_ty (t_cell fs Θ t) (args ups))) (S t) fuel'
+  end.
+Definition beta_ext fs Θ args D := beta_ext_from fs Θ args D 0 (len Θ).
+
 Definition all_phi E ms Θ θ fsd q (s : Sub K) : Tm K :=
   former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) s.
 Definition leg_phi E ms Θ θ fsd q j (s : Sub K) : Tm K :=
@@ -169,6 +252,26 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
                     [has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;
                      has_ctx F ds; has_sub D ds (sub_of_list (sub_terms c) (id_sub_n K (len D))) F []]
                     no_verdict false)
+          else None
+      | None => None
+      end
+  | g_beta, d_ctx P ns (d_ctx E ms (d_ctx Θ _ (d_sub θ (d_sub v (d_tm W (d_sub c fsd)))))) =>
+      match read_fillers fsd with
+      | Some fs =>
+          let n := len Θ in
+          let D := instantiate P q v E in
+          let ds := ns ++ shift_marks p q ms in
+          let md := model P q v E in
+          let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) v in
+          let L := former (phi (mk_phi g_lam p q 0)) ix (id_sub_n K p) in
+          let legs := map (fun t => leg_phi E ms Θ θ fsd q t md) (seq 0 n) in
+          let args := beta_args (sub_terms (compose K θ md)) W U L legs (sub_terms c) in
+          let βs := map (fun t => former (phi (mk_phi g_beta p q t)) ix (id_sub_n K (len D))) (seq 0 n) in
+          if phi_decl q E ms Θ θ fs && low_dim Θ && t_pure fs Θ && Nat.ltb j n && Nat.eqb p (len P)
+             && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K c) n then
+            Some (plain_rule p D ds (subst_ty (t_cell fs Θ j) (args βs))
+                    [has_ctx P ns; has_tm P ns L (arr star W U) [];
+                     has_ctx (beta_ext fs Θ args D) ds] inv_verdict false)
           else None
       | None => None
       end

@@ -112,6 +112,6 @@ With this, BREP has a coherent action on cylinders for **every finite diagram**,
 | Item | Owner |
 |---|---|
 | Replace §2's test by the proofs of §2 here; replace RC by Theorem HSS; replace Lemma N step (a) by §4 | "Encode BREP at general diagrams and its inverse laws" (S52(b2′)) |
-| Second reading of §§4–5 | requested from the coordinator |
-| Carry "every finite diagram" into `r222-full-kernel.md` §§3.5, 4.3 | "Settle what the surface may identify", proposed |
+| Second reading of §§4–5 | done 2026-12-22 by "Settle what the surface may identify": passes at sketch level (`r222-full-kernel.md` §3.5, last paragraph) |
+| Carry "every finite diagram" into `r222-full-kernel.md` §§3.5, 4.3 | done 2026-12-22 ("Settle what the surface may identify") |
 | Agda: the square of §3 (f, g and their cylinder) is the smallest case where ν is not trivial | "Encode BREP at general diagrams and its inverse laws", proposed |

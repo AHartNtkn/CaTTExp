@@ -238,3 +238,59 @@ The pushout-level statement T_{k+1} ≃ T_k * G and the join estimate need group
 | (K1) | DESC-tr stable under base change (descent along every (n+1)-connected map) | open |
 | (J1)-general | iso-objects over arbitrary groupoid bases; Theorem A′ over general test bases | open |
 | Agda-join | 1-truncated join estimate and T_{k+1} ≃ T_k * G against a descent interface | open, next |
+
+## 6. Repairs and strengthening after the transfer review (2026-12-22)
+
+*Review: `reviews/universe-classifiers-transfer-2026-12-22.md` (PR 1320). I agree with each point. The arguments are summarised here and cited, not repeated. A second reading of the review's new §§3–5 (`reviews/universe-classifiers-transfer-second-reading-2026-12-22.md`, PR 1324) passes them at sketch level. It supplies four points used without being said, recorded in §6.1′.*
+
+### 6.1 What changes in §5
+
+- **DESC-tr is read with maps.** Base change along Y → ‖Y‖_{n+1} is an equivalence of n-families, with all maps between them. The verified answer proves this (`conjectures/answered/universe-free-descent-and-initial-models-2026-11-21.md`, Q1(c)). Spec §9.2 and `spec/kernel-summary.md` now say so. Every argument below uses the map clause.
+- **(T3).** The induction on m is stated relative to a base. For a t-family Z → V, the map Z → Hom_V(Y × V, Z) has m-truncated fibres. These homs have constant domain, so they exist (review §2).
+- **(T4), (T5): a defect, now repaired.** The answer's truncation inductions use motives Π_{v : D(b)}(…), which are products over a non-constant family, and the kernel has no such object. §5.2 described them as "truncation induction into a family of n-types", which hid this.
+  - Repair (review §3): S and b₀ : ⊤ → B are both n-families over B. Over A, a homotopy from T → S to a constant gives maps T ⇄ ⊤|_A whose composite T → T is the identity.
+  - DESC-tr for maps lifts these to S ⇄ b₀ over B, so the total space of S is a retract of ⊤, hence S ≅ ⊤ as an object and S ≅ b₀ over B. No product is used.
+  - (T4) is no longer needed.
+- **(K1) is derivable.** This was open in §5.4. By the review's base-change Lemma (§4), restriction along W ×_{‖X‖} X → W is an equivalence of n-families for every W → ‖X‖_{n+1}. The proof uses DESC-tr along W × η, truncation preserving products, and the fact that the graph W → W × ‖X‖ is an n-family.
+  - So a descended iso-object has the iso-object universal property against every groupoid W.
+  - Hence **κ : [J, B] → Iso_{B×B}(El, El) is invertible**: univalence in the form of §1.1, not only in frame form (review §5).
+- **Two-sided iso-objects by one induction** (review §2). Suppose an n-family H over a groupoid I has a frame object P = Iso_I(H, F). Then Iso_{I×A_j}(H, E_j) is glued from the object at j − 1 and P, along I × T_{j−1}. This works over every I that has P.
+
+### 6.1′ Points supplied by the second reading
+
+- **All levels.** The base-change Lemma covers families and maps. Cells between maps need nothing new: a cell between maps N → M over Y is a map from N into the relative cotensor [J, M]_Y (or [⟦D¹⟧, M]_Y), and that is again an n-family over Y.
+- **Iso-objects are n-families.** DESC-tr applies to Iso_{I×A}(H, E) only because its fibres are n-truncated. For m ≥ n + 1, an isomorphism over W × S^m extends over the filled sphere, since F is an n-type. It stays invertible, since it is invertible at one point of the sphere. The glued stages inherit this fibrewise.
+- **Pullback-stability of (−1)-connected maps** along arbitrary maps of groupoids. This is Part II of `conjectures/answered/truncation-descent-2026-12-14.md`, now read through in full by the second reader. Its image is the kernel's fibrewise (−1)-truncation: both are the least monomorphism into I through which P → I factors, and a monomorphism into a groupoid comes from a groupoid.
+- **A × A → B × B is the truncation unit of A × A**, because truncation preserves products. So the two-sided object over B × B is covered by the Lemma.
+
+The second reading found no way to derive the map clause of DESC-tr from its statement for families alone. So the change to the rule text (§6.1) is needed, not cosmetic.
+
+### 6.2 Theorem A′, restated
+
+**Theorem A′ (frame object as data; sketch, review §5).** Let (B, El) be the family of §1.2 at k = n + 2. Let I be any groupoid, and H an n-family over I that has a frame object P := Iso_I(H, F) with P → I (−1)-connected.
+- Then there is, up to invertible cells at every level, exactly one pair (f : I → B, φ : H ≅ f^*El).
+- Conversely, for every f : I → B, the family f^*El has the frame object f^*S, and it is (−1)-connected.
+
+So maps I → B correspond to n-families over I that have a (−1)-connected frame object.
+
+The proof is the review's §5: Cl := Iso_{I×B}(H, El), descended as in §6.1; it becomes P over P; Cl → I is invertible by induction on truncation level against the pullback-stable cover P → I. It holds over **every** groupoid I. This replaces the restriction to test bases "built as in (T1)" in §5.2 (T6) and in §3.3's correction. It also covers Theorem A of `universe-classifiers.md` at n = 0.
+
+**What remains of (J1).** §1.1 defines "merely fibrewise F" through Fr(E) being (−1)-connected, so that definition already assumes the frame object. The only open question is whether a family that is locally F in some other sense always has a frame object. That is the general fibrewise iso-object over an arbitrary groupoid base, i.e. dependent products along groupoid fibrations. **No result depends on it.**
+
+### 6.3 Agda
+
+`src/CaTTExp/Descent/DescTrInterface.agda` (`--safe`) checks the category-theoretic skeleton of the review's §3 and §4 against DESC-tr taken as an interface. That interface is a restriction functor that is an equivalence, i.e. fully faithful and essentially surjective, so maps are included.
+- From the review's §3: the retract lifts along a fully faithful restriction. Since the total space of b₀ is terminal, the total spaces of S and b₀ are then isomorphic, and so are S and b₀ over B if taking total spaces reflects isomorphisms (`contractible-by-descent`, `contractible-by-descent-over`). b₀ is not terminal among n-families over B; the hypothesis is on its total space, as in the review.
+- From its §4: two out of three for equivalences, composition of equivalences, slices of an equivalence, and their assembly (`base-change`). DESC-tr along W × X is assumed there for the composite restriction, so that restrictions compose is a hypothesis.
+
+The geometric inputs are not stated in the module: truncation preserving products and the graph being an n-family are absorbed into the supplied functors. That the assembled composite is restriction along W′ → W is not encoded either. The module's header lists what it checks and what it does not.
+
+### 6.4 Open items (owned by this thread)
+
+| Item | Status |
+|---|---|
+| S64(a′) | **derived (sketch, two readers):** a univalent F-family for every n-type F, univalent over B × B; Theorem A′ over every groupoid base, for families with a (−1)-connected frame object. Rests on DESC-tr with maps (now the rule text) |
+| (K1) | **closed** (review §4) |
+| (J1)-general | whether every "locally F" family has a frame object; nothing depends on it |
+| Agda-join | 1-truncated join estimate and T_{k+1} ≃ T_k * G against a descent interface: open |
+| S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |

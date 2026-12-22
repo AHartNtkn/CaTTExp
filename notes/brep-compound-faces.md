@@ -2,14 +2,16 @@
 
 *Thread "Encode BREP at general diagrams and its inverse laws", 2026-12-22. Builds on `r222-full-kernel.md` §3.5 and its independent check `reviews/brep-transport-2026-12-22.md` (cited below as "the review"). Orientations follow `specified-cones.md` §2: p_f : p_y ⇒ p_x ; f and f̃ : f⁰ ; ỹ ⇒ x̃ ; f¹.*
 
-**Level.** This note is a sketch. The steps are named and checked for consistency, but not written out. The new coherence input, Lemma J, has a paper proof for every n and a finite test for n ≤ 4. Nothing here is formalized. An independent check is requested.
+**Level.** This note is a sketch. The steps are named and checked for consistency, but not written out. Nothing here is formalized.
+
+**Checked 2026-12-22 (`reviews/brep-compound-faces-2026-12-22.md`, second reading `reviews/brep-compound-faces-second-reading-2026-12-22.md`), repaired here.** The conclusions hold. Lemma J holds, and so does its hom version, which is what the Gray kernel needs (Theorem HSS, not RC). Step (a) of the first proof of Lemma N was **false**. It claimed that L₀ and R₀ have the same image, and over the Gray kernel they differ by interchangers of cone cells with cylinder cells. §3 now gives the repaired proof, through the contraction of the `inv` cylinder (review §4). The second reading confirms the review's §§4–5 at sketch level, for every finite Θ and every depth, and its precisions R1–R4 are included in §3. Relative coherence is used only over the pasting contexts of the heads of compound faces.
 
 ## 0. Summary
 
 | Claim | Status |
 |---|---|
-| Lemma J: J_n(Q), the n-transfor cone shape on a pasting context Q glued to the forward cylinder on Q, is strong Steiner for every Q and n | proved for every n, as a subcomplex of a collapsed join (§2). Tested on all Q with ≤ 7 edges and n ≤ 4 (`tools/researcher-checks/brep-compound-faces-2026-12-22/jq_steiner.py`) |
-| Lemma N: transport commutes with the cone operations P(coh) up to an `inv` comparison ν_s, at every term s of Θ | sketch (§3), from Lemma J and RC |
+| Lemma J: J_n(Q), the n-transfor cone shape on a pasting context Q glued to the forward cylinder on Q, is strong Steiner for every Q and n, and so is every hom of it | proved for every n (§2, and review §2 for the homs). Tested on all Q with ≤ 7 edges and n ≤ 4 (`tools/researcher-checks/brep-compound-faces-2026-12-22/jq_steiner.py`; homs: `tools/researcher-checks/brep-compound-faces-check-2026-12-22/gray_homs.py`) |
+| Lemma N: transport commutes with the cone operations P(coh) up to an `inv` comparison ν_s, at every term s of Θ | sketch (§3), through the retraction of the `inv` cylinder (review §4). The first proof, by equal images, was wrong |
 | (Nᴸ_inv), i.e. transport along an `inv` cylinder is essentially bijective, for **every finite context Θ**, compound faces included | sketch (§4): the review's steps 2–4, with ν as extra `inv` whiskers |
 | Proposition 3.5 (c := Λ(T π_θ) is `inv`) for every finite Θ | follows as in the review §4 |
 
@@ -58,49 +60,46 @@ J_0(Q) is the part spanned by c, D¹ ⊗ Q and the c ⋆ (0 ⊗ x). That span is
 
 `jq_steiner.py` checks this identification of the transfor part with the collapsed join, and checks Lemma J directly, on every Batanin tree with at most 7 edges and every n ≤ 4, which is 3130 complexes. The direct check covers dd = 0, strong loop-freeness and unitality, and a control complex containing a loop is rejected. Q = D^k is among the trees, so J_n(k) of the review is strong Steiner as a whole, and not only homwise.
 
-**Consequence.** J_n(Q) is a finite strong-Steiner context. So RC (spec §5.1) applies: two parallel terms over J_n(Q) with the same strict image are joined by an invertible coherence K(T, T′) (Benjamin–Markakis–Sarti).
+**Consequence, corrected.** Over the Gray kernel, a strong Steiner strict complex is not enough for coherence. What Theorem HSS needs is that every hom of J_n(Q) is strong Steiner. The review §2 proves this for every n: every word out of c contains exactly one p letter, so those homs are Dⁿ ⊗ (the hom at n = 0), and the hom at n = 0 has an explicit total order. So FULL and ELid hold on J_n(Q). The first version of this paragraph applied RC here instead, which is the wrong tool.
 
 ## 3. Lemma N: transport is natural in P(coh)
 
 **Lemma N.** For every term s of Θ there is an `inv` cell ν_s from T̂(s) to P_{Tq}(s). Its faces are those of a 1-transfor component, built from the ν's of the faces of s. At a variable, ν_x = id.
 
-*Proof sketch*, by induction on s: first on its dimension, then on its size.
+**Why equal images fail.** The first version of this proof compared, over J_n(Q), the transport formula L₀ = T̂_Q(c₀) at the generic coherence c₀ = coh_{Q,B}[id] with R₀ = Π(Q, B)[T_Q(p)], and joined them by coherence, claiming they have the same image. Over the Gray kernel they do not. Take Q = (f : x → y, g : y → z) and c₀ = f ∗ g. In the hom c → z¹ the two sides are:
+- L₀ = p_g z̃ + p_f g z̃ + p_x f g̃ + p_x f̃ g¹;
+- R₀ = p_g z̃ + p_y g̃ + p_f ỹ g¹ + p_x f̃ g¹.
 
-**(a) The generic comparison, over J_n(Q).** Take s = coh_{Q,B}[γ], and let c₀ = coh_{Q,B}[id] be the generic coherence over Q. The generators of Q have variable faces, so the transport T_Q of the review is defined over Q, at every generator, as χ̂ of the disk formula. Two terms of J_n(Q) need comparing:
-- L₀ = T̂_Q(c₀), the transport formula at c₀;
-- R₀ = Π(Q, B)[T_Q(p)], the cone operation applied to the transported generic cone.
+They differ by the two sides of the Gray square of p_f with g̃. In general L − R = dN − Nd, where every term of N contains a cylinder cell (review §3). So ν_s is a composite of interchangers of cone cells with cylinder cells. Each of these is `inv`, because the cylinder is, but in higher dimensions ν_s is not one directed coherence, and it needs inverses. The square above is the smallest case where ν is not trivial.
 
-The faces of c₀ are lower terms over Q. By induction they carry generic comparisons ν⁰. Whiskering L₀ by ν⁰ at its faces makes it parallel to R₀.
+*Proof sketch (review §4).* Let J = J(Θ) be the cone on Θ glued at end 0 to the **`inv`** cylinder.
+1. *The cylinder contracts.* Add the pairs (h¹, h̃) in order of dimension. In the face of h̃ that contains h¹, the other factors are `inv`. At a compound face e that factor is Cyl(e), a composite of whiskered cylinder cells and of interchangers of cylinder cells with directed cells of Θ. It is `inv` by two kernel facts: whiskering preserves `inv`, and an interchanger with an `inv` factor is `inv` (the kernel rule recorded in `LemmaGLevel1`'s Scope). So each pair is added by a deformation retract (`brep-modification-2026-12-22.md` §3), and the inclusion of the cone context into J is a weak equivalence of free algebras, with a retraction r.
+   - r sends h¹ to h and the cylinder to reflexivities.
+   - At a compound face s = head[σ], r(Cyl(s)) is a decorated head on reflexivities. ELid over the pasting context Q_s of that head gives an `inv` cell κ_s from it to the identity.
+   - r(h̃) itself is not a coherence, because {Q_s, Q_t, h} is in general not a pasting context. It is the composite of κ_s and κ_t, whiskered with h, and unitors.
 
-*Same strict image.* In F(J_n(Q)) every operation involved is strictly functorial in the strict image π(c₀): the join c ⋆ −, the cylinder, and the transport, which is the strict functor of the cylinder glued to the cone. At chain level, both sides have top chain p(π c₀) + π(c₀)~. The disk formula has top chain p_h + h̃, and Π is linear in its arguments' top chains. Their lower rows agree by induction on the faces. Strong Steiner cells are determined by their tableaux, so the two strict images are equal.
+   No coherence over Θ, over Cone(Θ; c), over a stack of cylinders, or over any context containing h is used.
+2. *The comparison.* Two comparisons are needed.
+   - P_{Tq}(s) goes to P_q(s) under r, up to `inv` cells. This is the transfor ω of review §4 step 2.
+   - r T̂(s) is joined to P_q(s). This is the comparison that the first proof got wrong, so it has to be made in the right place. T̂(s) is the head's transport formula substituted along σ : Q_s → Θ. After r the cylinder cells are reflexivities, so the discrepancy N above consists of interchangers with identities, which have identity Gray image. So r T̂(s) and P(s) have equal image over Cone(Q_s; c). That shape is homwise strong Steiner by Lemma J, so ELid there gives an `inv` comparison, which is then substituted along σ.
 
-So RC gives an invertible coherence ν⁰_{Q,B} between them.
+   r is a weak equivalence, so it is essentially injective. So an `inv` cell ν_s joins T̂(s) and P_{Tq}(s), compatibly with the ν's of the faces of s. At a variable, ν_x = id. ∎
 
-**(b) Substitution along γ.** Extend γ to γ̂ : J_n(Q) → J_n(Θ) in the same way as χ̂_h in §1:
-- q ↦ γ(q);
-- p_q ↦ P_q(γ q);
-- q̃ ↦ Cyl(γ q);
-- q¹ ↦ θ′(γ q).
+*Model-structure inputs.* Step 4 of §4 and the composites of cylinders use the following facts in place of ELid on J (second reading R4, `reviews/brep-compound-faces-second-reading-2026-12-22.md`). They come from the transferred model structure of `unified-engine.md` §5, in which all algebras are fibrant because fibrations are created by α_C*.
+- Free algebras are cofibrant.
+- A weak equivalence between cofibrant algebras under A(Cyl) induces an equivalence of relative mapping spaces into a fibrant X.
+- Postcomposition with a weak equivalence of fibrant algebras is an equivalence of mapping spaces from a cofibrant source.
 
-γ̂ is well typed because P and Cyl commute with substitution.
-- γ̂(L₀) = T̂(s), since T̂ is given by terms.
-- γ̂(R₀) = Π(Q, B)[x ↦ T̂(γ x)].
-- P_{Tq}(s) = Π(Q, B)[x ↦ P_{Tq}(γ x)].
+The second reading (R5) also checks that the argument covers every depth, that is, modifications and all their higher forms, for every finite Θ.
 
-The last two are Π applied to two cones over Q, and the cells ν_{γ(x)} join those cones. The γ(x) are proper subterms of s, so the induction hypothesis supplies the ν_{γ(x)}. Their faces are transfor-shaped and Q has variable faces, so together they form a 1-transfor ν∘γ between the two cones over Q. The transfor version of the cone operation, Π⁽¹⁾(Q, B) over Tr_1(Q; c) (spec §5.4.3), gives a cell Π⁽¹⁾(Q, B)[ν∘γ] from γ̂(R₀) to P_{Tq}(s).
-
-*It is `inv`.* Its strict image in the free model of Tr_1(Q; c) is a composite of whiskered top generators. Every top generator of that degree is a transfor component ν_{γ(x)} with x of top dimension in Q: dim Q ≤ dim B, and no other element of Tr_1(Q; c) reaches that degree. Each ν_{γ(x)} is `inv`, so the composite is invertible. This is U1 (`unified-engine.md`), and in rule form (COH-inv) with (INV-fac).
-
-**(c) Composite.** Put ν_s := γ̂(ν⁰_{Q,B}) followed by Π⁽¹⁾(Q, B)[ν∘γ]. This is a vertical composite of two `inv` transfor components. The composite exists, and matches the faces, by coherence on two stacked transfor shapes, as in the review §5 item 1 with [0,3] for [0,2]. ∎
-
-**Independence of choices.** ν⁰_{Q,B} is chosen once for each head (Q, B), and every ν_s is a substitution instance of these choices. So ν is stable under substitution in Θ, in the same way as the decorated heads. Different choices are joined by `inv` cells, by RC on J_n(Q) one level up.
+The cell ν_s exists for every term s, and it is `inv`. So the definition of T in §4, the disk formula whiskered by ν, is correct. The review §4 also builds T directly through r, with its faces right from the start. That construction may use the inverse data of the cylinder. The form used here keeps the disk formula, which uses the cylinder forward only, and puts all the inverses into ν. That is the form to formalize.
 
 ## 4. Transport for every finite Θ
 
 Define T(q)_h for a generator h : s ⇒ t as χ̂_h(T_k), whiskered at its faces by ν_s and ν_t. Its faces are then P_{Tq}(s) and P_{Tq}(t), so T(q) is a cone over θ′. The review's steps 2–4 now go through with one change each.
 
 - **Step 2, one component.** The whiskers around p_h ◁ h̃ are those of the review, which are `inv` by (INV-fac), together with the ν's, which are `inv` by Lemma N. So T on the hom of possible q_h is still − ◁ ỹ followed by whiskering with `inv` cells. It is essentially bijective by Lemma G and FHM 3.2.7, 3.2.14.
-- **Step 3, changing faces.** Let e be an `inv` (n+1)-transfor between cones. In its component e_h, the unknown component is whiskered by the values of e at the faces of h. When those faces are compound, these values are the extensions P⁽ⁿ⁺¹⁾_e(s) = Π⁽ⁿ⁺¹⁾(Q, B)[e∘γ]. By the same top-generator argument as in §3(b), they are `inv` whenever the components of e are. So FHM 3.2.14 still solves for the unknown component.
+- **Step 3, changing faces.** Let e be an `inv` (n+1)-transfor between cones. In its component e_h, the unknown component is whiskered by the values of e at the faces of h. When those faces are compound, these values are the extensions P⁽ⁿ⁺¹⁾_e(s) = Π⁽ⁿ⁺¹⁾(Q, B)[e∘γ]. They are `inv` whenever the components of e are. In the free model of Tr_{n+1}(Q; c), the image of Π⁽ⁿ⁺¹⁾(Q, B) is a composite of whiskered top generators, and every generator of that degree is a component of e at a top cell of Q, since dim Q ≤ dim B. This is U1 (`unified-engine.md`), and in rule form (COH-inv) with (INV-fac). So FHM 3.2.14 still solves for the unknown component.
 - **Step 4, induction.** The induction is over the cells of Θ in order of dimension, with T a map of towers of isofibrations, and needs no further change. Injectivity follows from the same argument at level n + 1, which uses Lemma J at n + 1.
 
 So (Nᴸ_inv) holds at sketch level for every finite Θ, with no restriction on faces. Proposition 3.5 follows by the review §4. Put c := Λ(T π_θ). Then β gives P_{θ′}(c ∘ −) ~ T ∘ P_θ. T and both P are essentially bijective on every hom, so c is `inv`. With a nonempty bound context Δ, the same argument runs in Γ, Δ.
@@ -109,7 +108,6 @@ So (Nᴸ_inv) holds at sketch level for every finite Θ, with no restriction on 
 
 | Item | Owner |
 |---|---|
-| Independent check of §§2–4 | requested via the coordinator |
 | T_C ~ T_{C′} for an `inv` modification of cylinders on diagrams of dimension ≥ 2, and the higher forms | "Settle what the surface may identify" (the review §5) |
 | Changes of the bound context Δ | same thread |
-| Agda: `BrepCoh`'s cone comparisons at Θ of dimension ≥ 2. This needs P on composite faces, `ConeT` beyond its current boundaries (B19), and ν as a term | this thread (S52(b2′) formal side) |
+| Agda: `BrepCoh`'s cone comparisons at Θ of dimension ≥ 2. This needs P on composite faces, `ConeT` beyond its current boundaries (B19), and ν as a term. Start with the square of §3 (f, g and their cylinder), the smallest case where ν is not trivial | this thread (S52(b2′) formal side) |

@@ -29,7 +29,10 @@ Import ListNotations.
    Brep.plain_rule, whose last premise is that the result is well formed.
 
    β (BREP-β) is here for every Θ of dimension at most 1, and for higher Θ
-   that is a pasting context; its index is d_sub qs (Λ's index), where qs are
+   that is a pasting context whose cylinder needs no filler that
+   TopFillerCore.v builds from an opposite (checked: the 2-cell, and two
+   2-cells composable either way; not D³, whose top cylinder entry is junk,
+   so β is refused there, BrepPhiHigher.v); its index is d_sub qs (Λ's index), where qs are
    the boundary corrections of the precomposite at the entries of dimension
    ≥ 2 (empty for dimension ≤ 1). Λ on cells is here for Θ of dimension at
    most 1, with index d_sub qs (its index) and qs empty; above that the rule
@@ -194,11 +197,15 @@ Definition pc_list fs Θ qs : list (Tm K) :=
 
 (* A datum q_t must be a correction of f ∗₀ p_t: the only variable of its
    dimension in it is p_t. Then, Θ being a pasting context, its strict image
-   in the free category on PC(Θ) is fixed by its type (PC(Θ) is the join of
-   D¹ with Θ, a strong Steiner context, where a cell is fixed by its chains
-   and its boundary), and any two such data are joined by relative coherence
-   (spec §5.1). Without this, a component could be a composite of other
-   components with the same type (q_f ∗₁ (q_x ∗₀ α) has the type of q_g). *)
+   in the free category on PC(Θ) is fixed by its type: PC(Θ) is Cone(Θ; c),
+   the join of a point with Θ, with D¹ (c′ → c) glued at c; that is a closed
+   subcomplex of the join D¹ ⋆ Θ, so strong Steiner, where a cell is fixed by
+   its chains and its boundary. The top chain of a pure datum is k·p_t, and
+   its boundary forces k = 1. So any two such data are joined by relative
+   coherence (spec §5.1). Without the condition, a component could be a
+   composite of other components with the same type: one dimension down,
+   q_f ∗₁ (q_x ∗₀ α) has the type of q_g; for Θ = D³ with γ : α ⇛ α′, a
+   composite of q_α with q_x ∗₀ γ would stand in for q_α′. *)
 Definition corrects (fs : fillers) (Θ : Ctx K) (q : Tm K) (t : nat) : bool :=
   let n := len Θ in
   let C := precomp_ctx eqbK fs Θ in

@@ -106,3 +106,24 @@ Example identity_not_correction :
   corrects kernel_name_eqb [] cellΘ (fst (cc 1 (cc 0 L pα) Ag)) 4 = true /\
   corrects kernel_name_eqb [] cellΘ (coh (ctx [star; star; obs 0 1]) (arr (obs 0 1) (var 2) (var 2)) (subs [c'; y; fst qg])) 4 = false.
 Proof. split; vm_compute; reflexivity. Qed.
+
+(* Where β stops: at D³ = (x, y, f, g, α, α′, γ : α ⇛ α′) the cylinder of the
+   cone needs a filler that TopFillerCore.v builds from an opposite, which
+   BrepPhi passes as junk, so the context of β's cells contains junk and β is
+   refused there (open, ledger S86). *)
+Definition D3 := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3); arr (obs 0 1) (var 2) (var 3);
+  arr (arr (obs 0 1) (var 2) (var 3)) (var 4) (var 5)].
+Definition C2 := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3); obs 0 1; arr (obs 0 1) (var 3) (var 5)].
+Fixpoint has_junk_tm (t : Tm K) : bool :=
+  match t with
+  | coh empty star sub_empty => true
+  | coh G A s => has_junk_ctx G || has_junk_ty A || has_junk_sub s
+  | _ => false
+  end
+with has_junk_ty (A : Ty K) : bool := match A with star => false | arr B a b => has_junk_ty B || has_junk_tm a || has_junk_tm b end
+with has_junk_ctx (G : Ctx K) : bool := match G with empty => false | extend G A => has_junk_ctx G || has_junk_ty A end
+with has_junk_sub (s : Sub K) : bool := match s with sub_empty => false | sub_extend s t => has_junk_sub s || has_junk_tm t end.
+Example cylinders_covered :
+  (has_junk_ctx (beta_cyl kernel_name_eqb [] cellΘ), has_junk_ctx (beta_cyl kernel_name_eqb [] C2),
+   has_junk_ctx (beta_cyl kernel_name_eqb [] D3)) = (false, false, true).
+Proof. vm_compute. reflexivity. Qed.

@@ -337,6 +337,6 @@ Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits
 
 ### 11.2 DESC at partial markings [open, owner T1M]
 
-When μ leaves a positive-dimensional variable unmarked, two questions are open. Neither is needed on C5⁺'s path (`kernel-soundness.md` §35).
+When μ leaves a positive-dimensional variable unmarked, two questions are open. Neither is needed for FULL on C5⁺'s path (`kernel-soundness.md` §35). **Both are needed for BREP-β there**, when a binder body contains DESC at a partial μ (`reviews/c5plus-brep-reduction-check-2026-12-22.md` §2).
 - (i) Is the DESC_{k+1} filler of an invertible cocartesian θ inv? That holds if the inverse of θ and the witness cells of case (a) are again cocartesian.
 - (ii) Are the mates of v inv when θ is only cocartesian?

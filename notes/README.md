@@ -6,7 +6,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 - [open-issues.md](open-issues.md): the ledger of open items, each with its owner. Closed rows move to [closed-issues.md](closed-issues.md).
 - [conventions.md](conventions.md): composition order, Gray tensor, lax and oplax. This file wins over any other note.
-- [stated-preferences.md](stated-preferences.md): Anthony's preferences P1–P14, which design choices are tested against.
+- [stated-preferences.md](stated-preferences.md): Anthony's exact words on the design, with dates, conditions and the design in place; which decisions stand, which lapsed, and what rests on them (P1–P14 are in its §3).
 - [design-decisions.md](design-decisions.md): the main design choices and the evidence for each.
 - [walkthrough-progress.md](walkthrough-progress.md): how far the spec walkthrough has got, with the questions raised.
 
@@ -131,6 +131,17 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`conjectures/`](conjectures/README.md): problem statements, researcher answers that we rely on, and the outbox of prompts ready to send.
 - `reviews/`: the checks that contain a proof or a counterexample that a live note cites and does not contain. All other finished checks are in `archive/reviews/`.
 - [`archive/`](archive/README.md): what we don't use, in the same folder layout.
+
+## Recording a decision
+
+Anthony, 2026-12-22: "The actual context of what systems were in place when acclaimed past decisions were made needs to be noted, because when those context changes, the decision is meaningless."
+
+1. A recorded decision carries its source: the exact quote or the evidence, the date, any condition, and the design in place (the kernel, and the results that shaped the options). Attribute a decision to a person only with a quote. A question, a remark or agreement to a proposal is recorded as what it was.
+2. A decision **lapses** when the design in place changes in a way that shaped its options, or when its condition is not met. The thread that makes the change looks for such decisions in the same PR, marks them open in `open-issues.md` with an owner, and lists what rests on them.
+3. Evidence settles a lapsed decision. The person is not asked to choose again.
+4. A decision that cites another decision as its ground lapses with it, unless it has grounds of its own.
+
+The record is [stated-preferences.md](stated-preferences.md).
 
 ## When a note is archived
 

@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
--- The repaired uniform marks (ledger E14(a); notes/uniform-marks.md §8.2,
--- notes/ord-recovers-two-tier.md §1, §6; spec §3.6).
+-- The repaired uniform marks (ledger E14(a); notes/archive/uniform-marks.md §8.2,
+-- notes/archive/ord-recovers-two-tier.md §1, §6; spec §3.6).
 --
 -- CaTTExp.Uniform.Marks encodes the first version, (OP-inv_S), whose
 -- premise reads the Gray generator g[γ]. The E13 answer shows that rule
@@ -10,7 +10,7 @@
 --     designated lift, which must be operand-pure and of kind
 --     (i) Gray cell, (ii) cylinder, (iii) binary join h(A, B);
 --   * the factor rules for a Gray cell of kind (i) after the r2 answer
---     (E14(b), uniform-marks.md §8.6): (INV-fac) carries criterion (1)
+--     (E14(b), archive/uniform-marks.md §8.6): (INV-fac) carries criterion (1)
 --     on the bracketing tree, (PS-fac) is kept only for a binary pair
 --     with the ps factor last (top-only ps since 2026-12-14, ledger S47;
 --     it was ps* before), and the ps* branch of (OP-ps_S′) is
@@ -36,7 +36,7 @@
 --     argument marks only for the positive restatement invU⁺
 --     (MarksRepairedClauses.invU⁺-mono): invU itself branches on allOrd
 --   * sound′ reduces soundness to the paper theorems given as fields of
---     Sem′ (uniform-marks.md 4.3, 4.4, 8.1; ord-recovers-two-tier.md
+--     Sem′ (uniform-marks.md 4.3, 4.4, 8.1; notes/archive/ord-recovers-two-tier.md
 --     2.2/2.3; and `compose` = decomposition of the coherence image into
 --     the letters of its lift plus Lemma 4.1). Inv, LetInv and InnInv
 --     are abstract, so sound′ is a case dispatch over those fields.
@@ -101,11 +101,11 @@ facs : List Comp → List (Nat × Nat) → List (Nat × IP)
 facs cs g = map (λ x → fst x , jdg (nthC (snd x) cs)) g
 
 ------------------------------------------------------------------------
--- The factor rules over V + S (E14(b), uniform-marks.md §8.6).
+-- The factor rules over V + S (E14(b), archive/uniform-marks.md §8.6).
 --
 -- A Gray cell G(x₁, …, xₙ) is lifted by a planar binary bracketing of its
 -- consecutive factors, the one the head's forced value uses
--- (design-decisions.md §5). A leaf is (hom-dimension dᵢ, component
+-- (archive/design-decisions.md §5). A leaf is (hom-dimension dᵢ, component
 -- index of xᵢ); a node has the sum of the dimensions below it.
 
 data BTree : Set where
@@ -332,7 +332,7 @@ new-rejects : invU (setting true true) ezb ezb-cs ≡ false
 new-rejects = refl
 
 ------------------------------------------------------------------------
--- The r2 shapes (uniform-marks.md §8.6). One pure Gray top letter on
+-- The r2 shapes (archive/uniform-marks.md §8.6). One pure Gray top letter on
 -- three unmarked objects (components 0, 1, 2) and factors from
 -- component 3 on. `iv` is an inv factor, `ps` a ps* one, `pt` a ps
 -- factor that is not ps* (a pseudo modification with lax boundaries).

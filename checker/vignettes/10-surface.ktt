@@ -1,4 +1,4 @@
--- Vignette 10. Surface questions tested on the kernel (spec/walkthrough-progress.md,
+-- Vignette 10. Surface questions tested on the kernel (notes/walkthrough-progress.md,
 -- notes/surface-decisions.md). Each block names the question it bears on.
 import "prelude.ktt"
 

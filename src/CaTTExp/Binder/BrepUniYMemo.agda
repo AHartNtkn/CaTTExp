@@ -7,18 +7,10 @@
 -- checked as a whole (CaTTExp.Binder.BrepUniYExamples).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
-open import CaTTExp.Binder.BrepInitCohExamples using (𝕊)
-open import CaTTExp.Binder.Signature
+open import CaTTExp.Binder.BrepInitCohExamples using (base)
+open import CaTTExp.Binder.LimHeadsExamples using (coneShape)
 
+-- The example-base instance of CaTTExp.Binder.BrepUniYMemoG.
 module CaTTExp.Binder.BrepUniYMemo where
 
-open Signature 𝕊
-import CaTTExp.Binder.Paste3 𝕊 as P3
-
-record Memo : Set where
-  field
-    mS3 mS4    : Maybe (Tm × Tm × Tm × Tm)
-    mdL mLawR  : P3.C3
-    mcYX mcYh′ : P3.C3
-    mRL mQL    : List P3.Leaf
-    mcb mca    : P3.C3
+open import CaTTExp.Binder.BrepUniYMemoG base coneShape public

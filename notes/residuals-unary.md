@@ -1,6 +1,6 @@
 # The residuals as unary primitives: option S2′ (ledger S40(i))
 
-*Update 2026-12-16 after the independent check (`reviews/residuals-unary-2026-12-16.md`): §9 gives the repairs. Main correction: §6 does not derive (a′). It relocates (a′) into ccoh's checker as the probe-pair templates (GB-probe), so S78(e) is not moot (§9.1). Prop. T covers the one-slot fragment (§9.2). Items 1, 4 and the §7 table are restated accordingly.*
+*Update 2026-12-16 after the independent check (`archive/reviews/residuals-unary-2026-12-16.md`): §9 gives the repairs. Main correction: §6 does not derive (a′). It relocates (a′) into ccoh's checker as the probe-pair templates (GB-probe), so S78(e) is not moot (§9.1). Prop. T covers the one-slot fragment (§9.2). Items 1, 4 and the §7 table are restated accordingly.*
 
 *Thread "Absorb the multimap judgment into single-input rules", 2026-12-16. Anthony asked: "'the separate multimap judgment': what avenues have been explored for absorbing this?" Task from the coordinator: attempt S2′ of `chapter8-brep.md` §5. Remove chapter 8's multimap judgment by making A\C and C/A unary constructions, each with an evaluation map and its full tower of compatibility cells. Decide whether this can work. Also develop S2″ if it helps. Inputs: `chapter8-brep.md` §2, §5, §7.1.3, §7.8–7.9; `primitive-audit.md` §4.1; `one-sort-closed-structure.md` §3; spec ch. 8; `src/CaTTExp/Binder/Multimap*.agda`.*
 
@@ -165,7 +165,7 @@ The step that was missing in S1 is step 3 with x := π: a cell entry that is an 
 
 - **S40(i)** Independent check of §2 (Props 2.1, 2.2), §3 (ccoh and readback), §4 (Prop. T) and §6 ((a′) from ccoh). Requested through the coordinator.
 - **S40(j)** Agda (rule 9): extend `Binder/Multimap` and `Binder/MultimapCells` to ccoh. That means entries of every level (kernel k-cells as time-slot entries), arbitrary arity via currying (this closes S26j's remaining part: "n ≥ 2 multimaps are reachable only inside biclosed terms"), and readback in the side condition. Then check examples 3, 4 and the §6 derivation as instances with a probe template in the checker (§9.1). Owner: this thread. Coordinate with KERN, which owns S26j. *Progress 2026-12-16:* step 0, `Binder/ClosedExamples` (L and A\g as mm instances); step 1, `Binder/MultimapReadback` with `MultimapReadbackExamples` (readback of entry and result boundaries through heads and kernel composites of 1-cells; a 2-cell with source curry(q ∘ p), q ∘ p the kernel composite). Open: composites of higher cells inside one hom, mmr's presupposition law, §6 as instances.
-- **S78(e)** (a′) underivability stays open in S1 and, in the form "does ccoh without probe templates derive them?", in S2^cl (§9.1). Not moot. Owner unchanged (the audit thread).
+- **S78(e)** (a′) underivability stays open in S1 and, in the form "does ccoh without probe templates derive them?", in S2^cl (§9.1). Not moot. Owner: "Derive groupoid marks from the core" (since 2026-12-22).
 - **S43(b)** is not a dependency of S2′ (§0 item 1, agreed with UFREE 2026-12-16). It stays a side question owned by UFREE.
 - **No outbox prompt.** S2^cl does not hinge on an open conjecture: Prop. T is a syntactic translation, and soundness is S1's. The ω-version of Manzyuk's theorem (closed ω-categories without tensor ≃ closed ω-multicategories with unit) would be a general statement of the same fact, but S2^cl does not need it. If Prop. T's check fails at step 3, that statement is the general question to pose (rules 2, 11).
 
@@ -174,7 +174,7 @@ The step that was missing in S1 is step 3 with x := π: a cell entry that is an 
 
 ## 9. Repairs after the independent check (2026-12-16)
 
-The check (`reviews/residuals-unary-2026-12-16.md`, thread "Check the multimap-free residuals") failed §6, restricted Prop. T, and asked for nine repairs (R1–R9). All are accepted. Owner: this thread.
+The check (`archive/reviews/residuals-unary-2026-12-16.md`, thread "Check the multimap-free residuals") failed §6, restricted Prop. T, and asked for nine repairs (R1–R9). All are accepted. Owner: this thread.
 
 ### 9.1 R1: §6 relocates (a′), it does not derive it
 

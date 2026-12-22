@@ -1,6 +1,6 @@
 # ICaTT's recursor is admissible
 
-*Proof note, 2026-12-14. Ledger item E4 (the "Remaining" clause: whether ICaTT's rec is admissible). Thread "Prove ICaTT rec admissible". Answers in-house the question of the former outbox prompt `conjectures/outbox/icatt-rec-admissibility.md` (now retired, see `conjectures/retired/icatt-rec-admissibility.md`). Notation follows `icatt-and-rice-rules.md` §3: `∗` is composition in diagrammatic order, `[γ]` is substitution, Eⁿ⁺¹ = Dⁿ⁺¹ ⊲ (e : Inv(d)) is the walking equivalence.*
+*Proof note, 2026-12-14. Ledger item E4 (the "Remaining" clause: whether ICaTT's rec is admissible). Thread "Prove ICaTT rec admissible". Answers in-house the question of the retired prompt `archive/conjectures/retired/icatt-rec-admissibility.md`. Notation follows `icatt-and-rice-rules.md` §3: `∗` is composition in diagrammatic order, `[γ]` is substitution, Eⁿ⁺¹ = Dⁿ⁺¹ ⊲ (e : Inv(d)) is the walking equivalence.*
 
 **Status.** Proof written here; independent check recorded in §7. Not machine-checked: the catt artefact of arXiv 2602.16602 could not be run in this environment (§5 gives the term in its syntax).
 

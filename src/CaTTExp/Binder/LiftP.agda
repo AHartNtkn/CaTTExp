@@ -2,7 +2,7 @@
 -- LiftP: closed binders with positional outputs (ledger S79; the
 -- stored-outputs response, notes/conjectures/answered/
 -- closed-binder-stored-outputs-analysis-2026-12-22.md §2, and its
--- check in notes/reviews/closed-binder-stored-outputs-2026-12-22.md).
+-- check in notes/archive/reviews/closed-binder-stored-outputs-2026-12-22.md).
 --
 -- `Binder/Lift` reads a former's interface on its reopened index, in
 -- which every stored closed occurrence is unclosed, and closes the

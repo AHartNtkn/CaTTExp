@@ -1,6 +1,6 @@
 # Verification of the full closed-binder translation response (S79 (b′), 2026-12-22, CCB)
 
-Response files: [prompt](answered/closed-binder-translation-full-prompt-2026-12-22.md), [analysis](answered/closed-binder-translation-full-analysis-2026-12-22.md), [comparisons](answered/closed-binder-translation-full-comparisons-2026-12-22.md), [scope script](answered/closed-binder-translation-full-check-2026-12-22.py). Agda: `src/CaTTExp/Binder/LiftBetaCellObs.agda` (all statements by `refl`).
+Response files: [prompt](../archive/conjectures/answered/closed-binder-translation-full-prompt-2026-12-22.md), [analysis](answered/closed-binder-translation-full-analysis-2026-12-22.md), [comparisons](answered/closed-binder-translation-full-comparisons-2026-12-22.md), [scope script](answered/closed-binder-translation-full-check-2026-12-22.py). Agda: `src/CaTTExp/Binder/LiftBetaCellObs.agda` (all statements by `refl`).
 
 ## 1. The β obstruction occurs in our kernel
 
@@ -76,7 +76,7 @@ Still open:
 - **Fix 2.** At the model (U₄, 1_{U₄}) the β was still accepted at an ill-formed type: the generated projection was closed over the minimal prefix (A), where U₄ cannot be reused. So `LiftB` closes a generated occurrence over at least the parameters its reused subterms need (`needRU`, from the largest parameter reference in the stored term). Now it is accepted with a well-formed type. `Lift` rejects it.
 - `LiftBExamples` and `LiftBRegress` still pass by refl after both fixes.
 
-Presupposition in general was the stored-outputs prompt, now answered (§9; [prompt](answered/closed-binder-stored-outputs-prompt-2026-12-22.md)). In-house proof attempt: CCB, continuing.
+Presupposition in general was the stored-outputs prompt, now answered (§9; [prompt](../archive/conjectures/answered/closed-binder-stored-outputs-prompt-2026-12-22.md)). In-house proof attempt: CCB, continuing.
 
 ## 7. Presupposition for (Stored): reduction to one commutation property (proof attempt, 2026-12-22, CCB)
 
@@ -122,7 +122,7 @@ At a coherence node coh_{Γ,A}[o₁…o_n], the open check gives type(o_i) = Γ_
 
 ## 9. The stored-outputs response: Stored is dropped, Position is encoded (2026-12-22, CCB)
 
-The response ([analysis](answered/closed-binder-stored-outputs-analysis-2026-12-22.md), [translation](answered/closed-binder-stored-outputs-translation-2026-12-22.md), [checks](answered/closed-binder-stored-outputs-check-2026-12-22.py)) passed an independent check at argument level (`../reviews/closed-binder-stored-outputs-2026-12-22.md`). Its finite checks pass here too.
+The response ([analysis](answered/closed-binder-stored-outputs-analysis-2026-12-22.md), [translation](answered/closed-binder-stored-outputs-translation-2026-12-22.md), [checks](answered/closed-binder-stored-outputs-check-2026-12-22.py)) passed an independent check at argument level (`../archive/reviews/closed-binder-stored-outputs-2026-12-22.md`). Its finite checks pass here too.
 
 - **Stored with (U) fails [Agda, `Binder/LiftBUnique`, by refl].** This is the response's §1, over (A, X, x, Z, f : U₄ → A). Map β on (Y, y : A → Y) has weight U₄ and body f ; y, and is taken at (A, 1_A). The index is typed. It is the minimal closure with U₀ replaced by U₄, so U₄ is its only closure of U and every lookup is unique (the check covers U₀ and U₄). `LiftB` accepts the β at an ill-formed type, because the generated projection comes out of U₀. So no dictionary condition repairs `LiftB`: §7's (I) fails at a unique lookup. The clash rule tried before the response (reject on two closures of one open form) also rejected §1's motivating 2-cell example, whose index holds two closures each of ∀ and of a leg. That rule was dropped.
 - **Position [Agda, `Binder/LiftP`].** This is `Lift` with one change. When the index is reopened, a stored closed occurrence that is not the default closure of its open form becomes a *code*, coh (⋆, …, ⋆) ⋆ args, which stands for its head. Default means that lifting it again in its own scope gives it back. Equal heads share one code. A code is never typable, and substitution acts on its arguments only. So BREP's open template copies each index position literally. Its syntactic tests, the body's type against W → X_j and the η input's against W → ∀Δ, compare closed terms. These are the response's two endpoint tests. Closing again decodes codes, and generated heads are closed over the shortest prefix their data, codes included, refer to. Formers are still heads, so `liftSigP-laws` is `head-laws`.
@@ -174,7 +174,7 @@ The witness justifies each step. The value of t is marked, and its root is t's r
 
 **What this changes.** The parameter contexts P may now contain `inv` entries. Closed syntax allows this already, since an index entry carries its marks (`▸[ ms ]`) and the arguments ρ are checked against them by typing. In particular, the response's remark that "the construction does not need marked free variables in P" is replaced: the construction uses them exactly at demanded ambient positions. Status: argued, not checked. The Agda translation, still open, should encode this version of the lemma.
 
-**Check (2026-12-22, `../reviews/closed-binder-marked-variables-2026-12-22.md`).** Right for the response's signature. It does not extend to the kernel's mark rules: (INV-fac) and others have alternative premises, and then no strict translation exists with marked data over parameters declared `inv` (Proposition, §2 there). Proposed instead: type the stored data up to marks and check the marks at each occurrence. The lemma then ignores demands altogether.
+**Check (2026-12-22, `../archive/reviews/closed-binder-marked-variables-2026-12-22.md`).** Right for the response's signature. It does not extend to the kernel's mark rules: (INV-fac) and others have alternative premises, and then no strict translation exists with marked data over parameters declared `inv` (Proposition, §2 there). Proposed instead: type the stored data up to marks and check the marks at each occurrence. The lemma then ignores demands altogether.
 
 ## 10a. Every earlier closed suite under the full positional rule (2026-12-22, CCB)
 
@@ -187,7 +187,7 @@ The guard's coherence side condition is now a parameter (`LiftPD.TowerWith`), so
 
 ## 11. Marks: §10 fails for the kernel's rules; marks checked at the occurrence (2026-12-22, CCB)
 
-**§10 is right only for the response's signature.** The independent check (`../reviews/closed-binder-marked-variables-2026-12-22.md`) confirms §10 when every mark rule passes a demand down as a fixed conjunction. It also shows that §10 fails for the kernel.
+**§10 is right only for the response's signature.** The independent check (`../archive/reviews/closed-binder-marked-variables-2026-12-22.md`) confirms §10 when every mark rule passes a demand down as a fixed conjunction. It also shows that §10 fails for the kernel.
 
 - **Counterexample.** (INV-fac) has alternative premises. The body (a ⊗ (b ▹ h))⁻ˡ, with h bound, is well formed when a is `inv` or when b is `inv`. Over Γ₁ (only a marked) and Γ₂ (only b marked), the two abstractions become equal after the renamings from the context marking both.
 - So a strict translation must give them one label (P, D*). P can mark neither variable, so D* is not marked over any P with `inv` entries. The same happens for (INV-fac) against (PS-fac), (OBJ-k) and (OBJ-seg), and for (OP-ps).

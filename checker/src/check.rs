@@ -191,7 +191,7 @@ impl Checker {
             self.canon.insert(["comp3_0", "comp3_1", "comp3_2", "comp3_3"][k as usize], h);
         }
         let s = self.st.star;
-        let l: Vec<TmId> = (0..7).map(|i| self.st.lvl(i)).collect();
+        let l: Vec<TmId> = (0..9).map(|i| self.st.lvl(i)).collect();
         let c0 = self.canon["comp0"];
         // whiskL: (x, y, f : x→y, z, g h : y→z, α : g→h) : f;g → f;h
         {
@@ -218,6 +218,26 @@ impl Checker {
             let ty = self.st.arr(xz, fh, gh);
             let h = self.mk_head(es, ty, "whiskR");
             self.canon.insert("whiskR", h);
+        }
+        // whiskR2: (x, y, f g : x→y, a b : f→g, m : a→b, z, h : y→z) :
+        // whiskR(a, h) → whiskR(b, h), the whisker of a level-2 cell by a map
+        // (Agda's Cy.rwT 0 2; read by the tail's use rule, S78(a1′))
+        {
+            let wr = self.canon["whiskR"];
+            let fty = self.st.arr(s, l[0], l[1]);
+            let aty = self.st.arr(fty, l[2], l[3]);
+            let mty = self.st.arr(aty, l[4], l[5]);
+            let hty = self.st.arr(s, l[1], l[7]);
+            let es = vec![s, s, fty, fty, aty, aty, mty, s, hty].into_iter().map(|ty| Entry { ty, marks: Marks::default() }).collect();
+            let ah = self.st.tm(Tm::Coh(wr, vec![l[0], l[1], l[2], l[3], l[4], l[7], l[8]]));
+            let bh = self.st.tm(Tm::Coh(wr, vec![l[0], l[1], l[2], l[3], l[5], l[7], l[8]]));
+            let fh = self.st.tm(Tm::Coh(c0, vec![l[0], l[1], l[2], l[7], l[8]]));
+            let gh = self.st.tm(Tm::Coh(c0, vec![l[0], l[1], l[3], l[7], l[8]]));
+            let xz = self.st.arr(s, l[0], l[7]);
+            let fhgh = self.st.arr(xz, fh, gh);
+            let ty = self.st.arr(fhgh, ah, bh);
+            let h = self.mk_head(es, ty, "whiskR2");
+            self.canon.insert("whiskR2", h);
         }
         // assoc': (x,y,f,z,g,w,h) : f;(g;h) → (f;g);h
         {
@@ -1470,8 +1490,22 @@ impl Checker {
                 let es = self.st.ctxs.get(ctx).clone();
                 let n = es.len();
                 let e = es.get(g as usize).ok_or("β component out of range")?;
-                if !matches!(self.st.tyd(e.ty), Ty::Star) {
-                    return Err("β on cells over a limit is at object entries only in this slice".into());
+                if c.len() != 3 * n {
+                    return Err("betaC over a limit takes the cones c, c' and one cell per diagram entry".into());
+                }
+                if let Ty::Arr(a0, x, y) = self.st.tyd(e.ty).clone() {
+                    // S74(a′): at an arrow entry, the 4-cell of betacl.rs
+                    if a0 != self.st.star {
+                        return Err("β on cells over a limit at a cell entry of the diagram is not in this slice".into());
+                    }
+                    let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
+                    let th = match self.st.breps.get(b).clone() {
+                        Brep::Lim(_, th) => th,
+                        _ => unreachable!(),
+                    };
+                    let (pb, pa) = self.betacl_arrow(b, w, &c, g, xi, yi, th[g as usize])?;
+                    let t = self.infer(pb)?;
+                    return Ok(if inv { self.st.arr(t, pa, pb) } else { self.st.arr(t, pb, pa) });
                 }
                 let (c1, c2) = (c[..n].to_vec(), c[n..2 * n].to_vec());
                 let pg = self.st.tm(Tm::Pi(b, vec![], g));
@@ -2700,14 +2734,15 @@ impl Checker {
                 if n > 1 {
                     return Err("Sub: profiles with more than one level are not in this slice".into());
                 }
-                // closed profile: inv is closed by (COH); other marks need a
-                // closure certificate (§3.9), not in this slice
-                if n == 1 && (ms.ps || !ms.obj_part().is_empty() || !ms.inv) {
+                // closed profile (S_inv): ms₁ ⊆ [inv]; [] is the unconstrained level
+                // (Sub{ L ; ^{} ; tail } is the 2-core). inv is closed by (COH); other
+                // marks need a closure certificate (§3.9), not in this slice
+                if n == 1 && (ms.ps || !ms.obj_part().is_empty()) {
                     return Err("Sub: a level mark other than inv needs a closure certificate (spec §6.9)".into());
                 }
-                if n == 1 && tl {
-                    return Err("SUB: a tail above level 1 needs whiskering of 3-cells (not in this slice)".into());
-                }
+                // n = 1 with a tail is formed (S78(a1′)): ι and (SUB-tail), read as
+                // the grpd_2 atom, need nothing more; ⟨–⟩ into it is still rejected
+                // in sub_premise (its tail premise whiskers 3-cells).
                 Ok(self.st.star)
             }
             Cmp::Iota => {
@@ -2878,6 +2913,15 @@ impl Checker {
                 if let Some(s) = self.ends_in_sub_iota(g[6]) {
                     return Ok(self.sub_level1(g[0], s));
                 }
+            } else if h == self.canon["whiskR2"] {
+                // [x, y, f, g, a, b, m, z, h]: a level-2 cell m ▹ v, inv when
+                // 2 ≥ n + 1 and τ = inv, over any domain (Agda's subAt at j = 2)
+                if let Some((n, _, tail)) = self.ends_in_sub_iota(g[8]) {
+                    if tail && n <= 1 {
+                        return Ok(Some(Marks { inv: true, ..Marks::default() }));
+                    }
+                    return Ok(None);
+                }
             } else if h == self.canon["whiskL"] {
                 // [x, y, f, z, g, h, a] with a = θ ▹ v
                 if let Tm::Coh(h2, g2) = self.st.tmd(g[6]).clone() {
@@ -2926,10 +2970,17 @@ impl Checker {
                         }
                         let mut n: i32 = 0;
                         let mut ok = true;
+                        // whether every operation marked inv is X -> X
+                        let mut unary = true;
+                        // the marks every parameter has: greatest grpd level, least linv
+                        let (mut pgrpd, mut plinv) = (0u32, u32::MAX);
                         let gens = self.brep_gens[&b].clone();
                         for e in es.iter().skip(1) {
                             match self.st.tyv(e.ty) {
                                 Ty::Arr(a, s, _) if a == self.st.star => {
+                                    if e.marks.inv {
+                                        unary &= matches!(self.st.tmd(s), Tm::BVar(0, 0));
+                                    }
                                     if let Tm::BVar(0, 0) = self.st.tmd(s) {
                                         continue;
                                     }
@@ -2943,10 +2994,13 @@ impl Checker {
                                             continue;
                                         }
                                         if !self.st.mentions_var(p, &gens) {
-                                            match self.obj_marks(p)?.trunc {
+                                            let pm = self.obj_marks(p)?.close_obj();
+                                            match pm.trunc {
                                                 Some(k) => n = n.max(k),
                                                 None => ok = false,
                                             }
+                                            pgrpd = pgrpd.max(pm.grpd.unwrap_or(u32::MAX));
+                                            plinv = plinv.min(pm.linv.unwrap_or(0));
                                             continue;
                                         }
                                         match self.st.tmd(p).clone() {
@@ -2967,7 +3021,15 @@ impl Checker {
                                 _ => ok = false,
                             }
                         }
-                        if ok {
+                        // (T-init) is derived when the inv operations are X -> X
+                        // (notes/truncation-of-initial-models.md); with several inputs it is
+                        // false in general (notes/t-init-inv-operations.md)
+                        // A mark on X that the parameters lack makes μ a localisation, which
+                        // need not be trunc n (ibid. §5): the classifying space of a category
+                        let xm = es[0].marks.obj_part().close_obj();
+                        let free = xm.grpd.map_or(true, |k| k as i64 > n as i64 || pgrpd <= k)
+                            && xm.linv.map_or(true, |p| n == 0 || plinv >= p);
+                        if ok && unary && free {
                             let tm = Marks { trunc: Some(n), ..Marks::default() };
                             m = join_obj(m, tm);
                         }

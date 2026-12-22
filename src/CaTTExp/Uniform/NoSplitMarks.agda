@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The uniform mark rules for heads without split marks (2026-12-14;
--- notes/split-marks-review.md; spec §2.3, §3.6).
+-- notes/archive/split-marks-review.md; spec §2.3, §3.6).
 --
 -- (Later the same day one mark `split` was added back,
 -- CaTTExp.Uniform.SplitMark; this module is its unmarked case.)

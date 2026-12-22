@@ -4,7 +4,7 @@
 
 Markers: **[checked]** (read off the spec or the Agda source, file named), **[sketch]** (argument given here, not independently checked), **[conj]**.
 
-Earlier audits asked different questions: `design-preference-audit.md` (2026-12-14) checked the design against Anthony's stated preferences, and `primitive-audit.md` (S78) asked which primitives standard definitions replace. This note asks what CaTT's aesthetic *is*, as a short list of structural invariants that the published variants keep, and checks each kernel construct against that list.
+Earlier audits asked different questions: `archive/design-preference-audit.md` (2026-12-14) checked the design against Anthony's stated preferences, and `primitive-audit.md` (S78) asked which primitives standard definitions replace. This note asks what CaTT's aesthetic *is*, as a short list of structural invariants that the published variants keep, and checks each kernel construct against that list.
 
 ## 0. Answer
 
@@ -31,7 +31,7 @@ A sixth property, **pure coherence** (every type over a pasting context is eithe
 | Construct | I1 | I2 | I3 | I4 | I5 | Verdict |
 |---|---|---|---|---|---|---|
 | coh with L's side condition (ch. 1–2) | ✓ | ✓ (§2.1) | ✓ | ✓ | ✓ | CaTT-shaped |
-| Operation heads, sealed definitions (§1.6) | ✓ | ✓ | ✓ | ✓ | – | CaTT_lim-shaped |
+| Operation heads, opaque definitions (§1.6) | ✓ | ✓ | ✓ | ✓ | – | CaTT_lim-shaped |
 | DES destructors (ch. 3 §3.3) | ✓ (closed heads, `Binder/Des`) | ✓ | ✓ | ✓ | – | ICaTT-shaped |
 | Cell marks `inv`, `ps` with (mark) and one (COH) rule | ✓ | ✓ | ✓ (like `⊢ps`: a proof-irrelevant judgment) | ✓ | ✗ (clause list) | close |
 | Evidence layer `t inv by e` (§3.7) | ✓ | ✓ | ✗ (a second, proof-carrying judgment) | ✓ | ✗ | misfit, kernel summary §11.3 |

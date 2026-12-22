@@ -1,4 +1,4 @@
-"""D11: the coupon length invariant L(D) (answered/gray-biclosed-coherence-2026-11-19.md, Followup 3 section 2).
+"""D11: the coupon length invariant L(D) (notes/archive/conjectures/answered/gray-biclosed-coherence-2026-11-19.md, Followup 3 section 2).
 Diagrams are layer sequences on a row of wires: ('X',i) is a positive crossing of positions i,i+1;
 ('C',i,name,a,b) is a coupon reading a>=1 wires at positions i..i+a-1 and writing b>=1 wires.
 Random walks apply the defining equations (disjoint interchange, Yang-Baxter, both coupon naturalities)

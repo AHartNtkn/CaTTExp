@@ -41,6 +41,8 @@ Operations with X-free sources are always fine. Their pointwise versions are the
 
 The derived lax-level clause is well posed, and then true by INIT-J1/J2 at the pointwise model, exactly when the pointwise model exists. A syntactic sufficient condition, decidable by the positivity walk:
 
+> **Correction (2026-12-22, ledger S82 D2, `spec-collapse-audit-2026-12-22.md` §2).** The `inv` escape below is false as stated. An `inv` cell r : u ⇒ v : S → T passes only when S and T are right-strong and u, v go through right-strong objects; the argument "the mismatched cells are invertible" fails because r is natural only along squares that are arrows of S(A), and with S = X/K (K = BN) the needed square has the other orientation. The `grpd` escape covers `grpd_1` carriers only; ‖A‖_n for n ≥ 1 passes because the entries an object mark unfolds to are exempt (the datum is a property, A/⟦Dᵏ⟧ has it by (T-exp)). "Finite limits" means pseudo limits. The current statement is spec §9.3.
+
 > **(PW)** Every operation of Δ whose source mentions X either is `inv`-marked, or has a carrier marked `grpd` (more generally, a carrier mark forcing the relevant mixed cells to be invertible), or has its source in the right-strong grammar (X, X-free objects, ×, F ⊗ X, finite limits, colimits) and its target in X, ⊤ and finite limits of these.
 
 The `inv` and `grpd` escapes work because the mismatched cells are then invertible, so the opposite filler is the inverse. An `inv` cell variable is invertible in the lax functor hom, so its naturality cells are invertible too. (PW) is also necessary in the sense of §1: each excluded shape has a model in ∞Cat with no pointwise model.
@@ -60,8 +62,8 @@ So neither orientation covers every positive Δ. Keep the spec's orientation and
 | Colimits and free objects as initial models (cocone contexts, Δ_Γ, R-A⁺: X-free sources) | yes |
 | Non-recursive HITs and cell complexes, directed circle, Gray suspension (X-free sources) | yes |
 | Chapter 8's U ⊗ V, unit, residuals (X-free sources) | yes |
-| ‖A‖_n (hub-and-spoke sq out of P_{n+2}(X)) and ‖A‖₋₁ via sq : π₁ ⇒ π₂ | yes, by the `grpd` carrier mark |
-| Image Im_B(v) (r : π₁ ⇒ π₂ over X ×_B X, `inv`) | yes, by `inv` |
+| ‖A‖_n (hub-and-spoke sq out of P_{n+2}(X)) and ‖A‖₋₁ via sq : π₁ ⇒ π₂ | yes: by the `grpd_1` carrier for n ≤ 0, by the object-mark exemption for n ≥ 1 (corrected 2026-12-22) |
+| Image Im_B(v) (r : π₁ ⇒ π₂ over X ×_B X, `inv`) | yes, by `inv` (X ×_B X and X right-strong) |
 | The lax walking-idempotent context (X, x, sq : π₁ ⇒ π₂ lax, no `grpd`) | **no**. Its lax initial model is already open (F11e(c)) |
 | Any (X, X ▸ X) entry (Gray monoids), or a non-invertible cell out of X | **no** |
 

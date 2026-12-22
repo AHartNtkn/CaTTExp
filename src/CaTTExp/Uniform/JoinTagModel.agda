@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- A finite model of FreeP that reads a tag off each 4-cell
 -- (open-issues S36(a), the (PW) question; researcher finding
--- free-model-invertibility-r3-2026-12-14.md §C.1).
+-- notes/archive/conjectures/answered/free-model-invertibility-r3-2026-12-14.md §C.1).
 --
 -- A term is read as a value (n , g):
 --

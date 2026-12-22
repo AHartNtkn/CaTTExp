@@ -978,3 +978,15 @@ Status of input (i): **open** until the naturality form lands. Gap marks (§33.1
    is an equivalence of hom-objects at every level. Both composites restrict to the same diagram, the generators' labels. So they are joined by a cell, unique up to a contractible choice. The higher coherences (pentagon and the rest) are cells between maps out of tensors of free objects with equal restrictions, so they come from the same contractible spaces. In the finite theory these cells are the lifts of the free objects' universal property. They are inv by the free-object comparison marks, and their composites by (LIFT-inv) through Λ.
 
    This uses input (i)'s residuals only through their universal property, not the slot laws. So item 4 does not wait on items 1–3. Status: sketch, unchecked.
+
+## 36. BREP-β in the gluing, after the response [in-house, 2026-12-22]
+
+**Why BREP needs more than the response.** A body t(m) over a Δ-model variable m is interpreted in Gl as a family over glued models. Λm.t needs it as a map out of the representing object, which INIT in Gl provides (§34.8). That needs the family to be natural along glued model maps, with its β cells. Strict substitution gives commuting substitution but not naturality (§1–3 check). In 𝒱, naturality is Theorem R: the relational interpretation in 𝒱^J at graph points. In Gl it is the same statement in Gl^J.
+
+**Where the tower problem enters.** Theorem R in Gl^J needs the formers in a body to have their universal properties at the apex of a cube. With G-paths at the apex, this is exactly the gap of §28. Route (B), the span translation with derivable marks (§§30–33.1), was the answer there. It now has every rule input it needs: (LIFT-inv) and evidence at premises (PR 1488), and Loc functoriality (PR 1460).
+
+**What the response changes.** Inside a body, the formers are glued as in the response, relative to the specified syntax. Route (B) supplies the syntactic component at each vertex with derivable marks, and the relative constructions supply the upstairs component. Full inside a body inherits §35's defect: its test must be invariant along the apex paths. With G-paths it is not, and with D-paths it is, by §35.2. So:
+- **BREP-β for bodies without Full over point-dependent bodies:** route (B) together with relative gluing, at sketch level. The (B4) defect at FULL (§33.1) is confined to those bodies.
+- **BREP-β in general:** route (B) inside the marked gluing of §35.3. In other words, Theorem R for the marked Gl^J, which is the outbox prompt's question 2(d).
+
+**Consolidated open step for C5⁺** (besides input (i)): the marked gluing of §35.3, i.e. (a) a marked presentation theorem, (b) soundness in the non-saturated ambient, and (c) the relative constructions with D-paths. It closes Full with point-dependent bodies, and together with route (B) it closes BREP-β. These are the outbox prompt's questions. Both use the same step, invariance along D-paths. That step is in hand: §35.2 for formers, route (B) for spans.

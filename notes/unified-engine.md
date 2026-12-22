@@ -899,6 +899,37 @@ The cases:
   - the answer's §§2–4 then give Tr_n(Γ; c) ≃ 𝒞_III(Γ) relative to Γ and c, **for every finite Γ and every n**. Its §5 caveat (no syntactic projection for an independently chosen tensor presentation) is met by defining 𝒞_III through generic heads.
 - **If T23 fails:** the mismatch is an orientation of mixed words, the Gray analogue of B23's original reorientation. The statement would then need a different parameter, (Dⁿ)° in place of Dⁿ or the reverse, and the computation tells which.
 
+**T23 for n = 1 over every single-suspension base (2026-12-22, thread "Take over orphaned invertibility and colimit items") [computation, argument level; independent check requested].** This works in cocone form, which is equivalent to the cone form by the odd dual. Fix Q = ΣT with vertices x < y, and a parameter D whose edge is e, with de = t₀ − s₀. The answer's §3 takes D = (λD¹)°, which only renames s₀ ↔ t₀ throughout. Hom degrees are used throughout, and ε is the augmentation.
+
+- **Tr side** (`base-fixing analysis` §3). The hom (x, X) is H_x ⊗ D, where H_x = C(T) ⊔_T (T ⊗ ℤq_y), with dq = 0 and dq_t = q_{dt} + (−1)^{|t|} t·q_y − ε(t)q. So
+  - d(q ⊗ e) = q ⊗ t₀ − q ⊗ s₀;
+  - d(q_t ⊗ v) = (q_{dt} + (−1)^{|t|} t·q_y − ε(t)q) ⊗ v for a vertex v;
+  - d(q_t ⊗ e) = (q_{dt} + (−1)^{|t|} t·q_y − ε(t)q) ⊗ e + (−1)^{|t|+1}(q_t ⊗ t₀ − q_t ⊗ s₀).
+- **Cone side.** Take the cocone over K = Q ⊗ D (Gray tensor, D on the right) and pull it back along π, which sends x_v ↦ x, y_v ↦ y, x_e, y_e ↦ identities, and t ⊗ e ↦ a unit.
+  - The hom differential of K at the generator t ⊗ e of hom(x_{s₀}, y_{t₀}) is the AM tensor formula read in hom words: d(t ⊗ e) = dt ⊗ e + (−1)^{|t|+1}(x_e·t_{t₀} − t_{s₀}·y_e).
+  - The cocone generator differential is dq_k = q_{dk} + (−1)^{|k|} k·q_{tgt k} − ε(k) q_{src k}, with q extended to words by the answer's formula (1), which gives q_{u·w} = u·q_w + ε(w) q_u.
+  - After π, a degree-0 unit drops out of a word, and a positive-degree unit is 0. This gives
+    - d p_{x⊗e} = p_{x⊗t₀} − p_{x⊗s₀};
+    - d p_{t⊗v} = p_{dt⊗v} + (−1)^{|t|} t·p_{y⊗v} − ε(t) p_{x⊗v};
+    - d p_{t⊗e} = p_{dt⊗e} + (−1)^{|t|+1}(p_{t⊗t₀} + ε(t) p_{x⊗e} − t·p_{y⊗e} − p_{t⊗s₀}).
+
+    In the last line, x_e·q_{t⊗t₀} ↦ p_{t⊗t₀}, ε(t⊗t₀)q_{x_e} ↦ ε(t)p_{x⊗e}, (t⊗s₀)·q_{y_e} ↦ t·p_{y⊗e}, ε(y_e)q_{t⊗s₀} = q_{t⊗s₀}, and k·q_{y_{t₀}} ↦ 0.
+- **Comparison.** The assignment p_{x⊗v} ↦ q ⊗ v, p_{t⊗v} ↦ q_t ⊗ v, t·p_{y⊗v} ↦ (t·q_y) ⊗ v, with all signs +1, matches the three formulas term by term. The ε term matches because (−1)^{|t|+1}ε(t) = −ε(t). So it is a **based isomorphism of the hom complexes**, and hence it sends atoms to atoms. The homs (y, X) and (x, y) are the same computation with T empty, or unchanged. **So T23 holds for n = 1 and every Q = ΣT,** with no condition on T.
+- **Orientation.** With D on the left, K = D ⊗ Q, the AM formula gives d(e ⊗ t) = (t₀ − s₀) ⊗ t − e ⊗ dt. No choice of signs λ_t on the generators then matches: the q_t ⊗ t₀ coefficient comes out −1 against +1. So the parameter must sit on the same side as in the Tr presentation. This is the Gray-level form of B23's reorientation.
+  - In cocone form the right statement is Cocone(Q ⊗ (λDⁿ)°)[π].
+  - Whether its odd dual is literally spec's Cone((Dⁿ)° ⊗ Γ; c)[π] is a bookkeeping check on duals, not yet done. The odd dual reverses tensor order, and it composes with ° to give a different dual of Dⁿ.
+- **Still open for T23:** n ≥ 2, where hom(x_{s₀}, y_{t₀}) of Q ⊗ D has mixed words such as t ⊗ (y ⊗ e₂); and bases with two or more suspensions, which have crossing words. The computation above uses only formula (1) and the tensor differential, so the same term matching is expected. It has to be done, by script, over the R1 Part III hom formulas.
+
+**T23 for every n over single-suspension bases (2026-12-22, same thread) [computation; independent check requested].** `tools/t23_hom_identity.py` compares the two hom complexes (x, X) generator by generator, for every n. It covers 45 cases: T ∈ {D⁰, …, D⁴}, a composable pair, a vertical 2-pasting, a whiskered 2-cell and a vertical 3-pasting, each with n = 1, …, 5. In every case the assignment p_{x⊗y} ↦ q ⊗ y, p_{t⊗y} ↦ q_t ⊗ y, t·p_{y⊗y} ↦ (t·q_y) ⊗ y, with all signs +1, is a **based isomorphism**, so it sends atoms to atoms. Both differentials square to zero.
+- *The input that needed care.* For n ≥ 2 the Gray hom (x_{s₀}, y_{t₀}) of K = Q ⊗ D contains the mixed words (x⊗y)·t and t·(y⊗y) with both factors positive, which the strict quotient does not see. The global AM formula does not determine their coefficients. Requiring d² = 0 on the hom complex does determine them, up to the normalisation fixed by the n = 1 orientation, and gives
+  d(t⊗y) = dt⊗y + (−1)^{|t|+1} t⊗d_h y − (−1)^{|t||y|} (x⊗y)·t + (−1)^{|t|} t·(y⊗y).
+  - The derivation sets d(t⊗y) = g_{dt,y} + a_t g_{t,d_h y} + b_{t,y} L + c_{t,y} R, and solves the four cancellation conditions on L(d_h y, t), L(y, dt), R(dt, y) and R(t, d_h y).
+  - The obvious guesses fail d², which the script confirms.
+  - This is the hom differential of the L-presentation of Q ⊗ D only if that presentation's boundary terms have these 𝔉-images. Any presentation whose 𝔉-images form a hom complex of this shape must have them, but it should be checked against spec §5.3.2's templates read in 𝔉.
+- *Status of T23.* It holds for single-suspension bases and every n [computation]. Still open:
+  - bases with two or more suspensions, which have crossing words through the middle vertices;
+  - the bookkeeping identifying the odd dual of Cocone(Q ⊗ (λDⁿ)°)[π] with spec's Cone((Dⁿ)° ⊗ Γ; c)[π].
+
 **Lemma U4.5 also settles S23's higher levels.** With Δ = Δ_Γ (B = ⊤), the n-cells of Diag(Γ, C) are Γ ⊗ Dⁿ relative to Γ ⊗ ∂Dⁿ, entry index first, which is chapter 7's description of LIFT_n's premises (spec §7.2, cylinders Γ ⊗ Dᵏ). So LIFT_n is INIT's derived level n for μ(Δ_Γ), for every n, at argument level.
 
 **Finding: chapter 6's lax cotensor is indexed by Θ°.** A cone over the constant diagram at c on Θ with apex W has p_f : p_y ⇒ p_x ∗₀ 1_c ≅ p_x for f : x → y, and p_α : p_g ⇛ p_f for α : f ⇒ g (spec §5.4.1 with the diagram constant). So every direction is reversed: lim_Θ(const c) represents W ↦ Hom(W ⊗ Θ°, c), where ° is the total dual. Hence lim_Θ(const c) ≃ c/⟦Θ°⟧, not c/⟦Θ⟧, and its elements are Θ°-diagrams. For globes, (Dⁿ)° ≅ Dⁿ with source and target swapped at every level, so INIT's levels are unaffected once the ends are named. For a general pasting shape the two differ (D¹ ∨ D² against D² ∨ D¹). Fix (spec §6.5, §6.6): define [⟦Θ⟧, C] := lim_{Θ°}(const C). Θ° is again a pasting context.

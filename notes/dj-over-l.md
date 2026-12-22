@@ -718,3 +718,62 @@ Over Dᵏ = colim^lax_{D^{k−1}}(point → point) seen as a cone 1 ⋆ D^{k−1
 - Homs: read off. The cone's homs from the apex are D^{k−1}, which gives Hom((e, apex), x₁) = D^{k−1} × X₁(te, x₁) on the cell part.
 
 Lemma L's analogue, descent along the Gray cone to the cartesian cone, uses (P-cart) with K = 1 ⋆ D^{k−1}. *Status:* plan. Owner: this thread (S59).
+
+**After the check of §16.6–16.7 (`reviews/dj-pcart-cone-2026-12-22.md`).**
+- **(H1) Step 4 holds once everything is reduced to globes.** Both sides of (P-cart) are separately cocontinuous: × by cartesian closedness, ⊗ as a left adjoint, and localisation as a pushout. So it suffices to take A, K and W to be globes, as Loubaton does. On Steiner atoms, the positive atoms of K ⊗ W are κ ⊗ ω with either κ positive (giving I₁) or κ an object and ω positive (giving I₂). So I₁ ∪ I₂ is exactly the mixed generators. The two localisations compose, since a pushout of pushouts is a pushout.
+- **(H2) (L-inv) is true, and the in-house route is different from the one I proposed.** Transpose through the lax cotensor. (L-inv) then says: an n-cell of [W, Z] is invertible iff its values at the objects of W and all its mixed cells with positive cells of W are invertible. That is round 2's arrow test. The in-house proof goes by induction on n via Lemma A and the hom pullback (Gepner–Heine Fib Cor. 2.3.24). Equivalences are detected on the factors, and the connecting factor carries the mixed cell. "C1′ applied to D^n_inv" is withdrawn, since that is a different comparison. Sanity check: n = 1 gives D¹ ⊗ W[e ⊗ ω⁻¹] ≃ W.
+- **(H3) §16.7's hom formula is corrected.** Hom((e, apex), x₁) is a comma, not a product: over δ its objects are arrows t(e, δ) → x₁, so it is D^{k−1} ×_{X₁} X₁/x₁ along δ ↦ t(e, δ). It is a product only when t(e, –) is constant. Example at k = 2: X₀ = 1, X₁ = {0 → 1}, t_f = 0, t_g = 1. The shape (X₀ × (1 ⋆ D^{k−1})) ⊔ X₁ is right, with the orientation of the join taken from Loubaton's 1 ⋆^co b.
+- **(H4)** The Lemma L analogue, A ⊗ cone → A × cone, is C1′ with W the cone (C1′ holds for every W) plus §15.2's gluing. P-cart is not needed there. It is used only in C2's pr*X over Dᵏ (§16.5, G3).
+
+*Status of C2:* in house, modulo (L-inv), whose route is now the arrow-test induction, and the cone-collage G-tot (§16.7, with H3's hom formula). Owner: this thread (S59).
+
+### 16.8 (L-inv) in house: the arrow test by induction (sketch, 2026-12-22)
+
+**Claim (arrow test).** An n-cell c : F ⇒ G of the lax functor object [W, Z] is invertible iff (i) each component c_w (w an object of W) is invertible in Z, and (ii) each mixed cell c ⊗ ω (ω a positive-dimensional generator of W) is invertible in Z. Transposed through ⊗ ⊣ [–, –], this is (L-inv) (§16.6, H2).
+
+*Proof, by induction on n.*
+1. (Hom pullback.) Hom_{[W, Z]}(F, G) is a limit of (a) the components Π_w Z(Fw, Gw) and (b) for each positive generator ω, a connecting factor whose objects are the lax naturality cells along ω, glued along boundaries. This is the hom formula for lax functor objects (Gepner–Heine Fib Cor. 2.3.24). In house it is the transpose of Lemma A (§12.1), since cells of [W, Z] are maps out of W ⊗ Dⁿ, and W ⊗ Dⁿ is built from W ⊗ D^{n−1} by the Steiner sign rule.
+2. (Invertibility in a limit.) A cell of a limit of ω-categories is invertible iff its images in the factors are. Invertibility is coinductive, and a limit of coinductive witnesses is a witness.
+3. c is invertible iff it is invertible as an (n−1)-cell of Hom_{[W, Z]}(F, G). By steps 1–2 that holds iff its images in (a) and (b) are invertible. The image in (a) is (c_w)_w. The image in the factor for ω is a cell of a hom of the same form, one dimension down, whose own components are the mixed cells c ⊗ ω. So the induction hypothesis applies. ∎ (sketch)
+
+*Uses:* Lemma A (in house), and limits detecting invertibility (standard). *Owed:* writing out step 1's identification of the connecting factor in kernel terms. With this, (P-cart) and C2 are in house modulo the cone-collage G-tot (§16.7, H3). *Status:* sketch. Owner: this thread (S59).
+
+**After the check of §16.8 (`reviews/dj-arrow-test-2026-12-22.md`).** Correct at sketch level, with four fixes.
+- **(J1)** The n-cells of [W, Z] are maps Dⁿ ⊗ W → Z, parameter first, since [W, –] is right adjoint to – ⊗ W. That is the transpose (L-inv) uses. Step 1's "W ⊗ Dⁿ" was the other cotensor.
+- **(J2)** Step 1 is Lemma A itself, not its transpose. First reduce W to globes: [W, Z] ≃ lim [Dʲ, Z], homs of a limit are limits, and step 2 detects invertibility. Then Hom_{[Dʲ, Z]}(F, G) is the boundary data pulled back along the connecting factor [Dʲ, Hom_Z(Fs, Gt)]. For j = 1 this is Lemma A (Gepner–Heine Cor. 2.3.24's oplax line). For j ≥ 2, Lemma A's proof goes through unchanged, since ∂^α(σx ⊗ ω) ∋ σx ⊗ ∂^{(−1)^{|x|+1}α} ω flips the ω-boundaries for atoms of any dimension.
+- **(J3)** Step 3 also needs this: the image c̃ in the ω-factor has top mixed cell c ⊗ ω, but the induction hypothesis also asks for its vertex components and its mixed cells with the generators of ∂ω to be invertible. These are whiskerings of c's components and of the c ⊗ ω′, so (i) and (ii) make them invertible.
+- **(J4)** "c invertible iff invertible as an (n−1)-cell of Hom(F, G)" needs n ≥ 2, since a 1-cell is an object of the hom. The base case n = 1 is the square argument. With invertible sides, reduce to a filler with identity sides; the inverse equations are then those for the filler. It is computed directly on Lemma A's pullback.
+
+*Status:* (L-inv) is in house modulo Lemma A for Dʲ, which has the same proof. C2 is in house modulo the cone-collage G-tot (§16.7, H3). Owner: this thread (S59).
+
+### 16.9 Cone-collage G-tot over Dᵏ (in-house sketch, 2026-12-22)
+
+Write Dᵏ ≃ (1 ⋆ D^{k−1}) ⊔_{D^{k−1}} 1, with the join oriented as Loubaton's 1 ⋆^co b. A cocartesian X → Dᵏ is given by X₀ over the source, X₁ over the target, and a family t : X₀ × D^{k−1} → X₁: the transports along the (k−1)-cells δ of the boundary, with the cells between them.
+
+**Claim.** The total space of X is Cone(t) := (X₀ × (1 ⋆ D^{k−1})) ⊔_{X₀ × D^{k−1}} X₁, glued along t.
+
+*Proof (as in §15, with the cone in place of ⟦D¹⟧).*
+1. *Representables.* For e : X₀, glue P_e over Dᵏ by DESC₀ at μ = all over the pushout. Over 1 ⋆ D^{k−1} take (e ↓ X₀) × (1 ⋆ D^{k−1}). Over the target take the comma D^{k−1} ×_{X₁} X₁ ↓ –, along δ ↦ t(e, δ) (H3). Glue along t.
+2. *Descent along the Gray cone.* The cartesian piece X₀ × (1 ⋆ D^{k−1}) is the localisation of X₀ ⊗ (1 ⋆ D^{k−1}) at mixed cells, by C1′ with W the cone (H4). Lemma L's argument (§15.2) then descends the piece, using the all-degree cocartesian hypothesis on t (L2).
+3. *Freeness.* Maps P_e → Q into a cocartesian Q are points of Q over the apex. This uses DJ_L, (D-all) and (D-cc), with (D-cc) applied to the free map only (B1, L3).
+4. *Homs.* Read off from P_e's fibres:
+   - Hom((e, a), (e′, a′)) = X₀(e, e′) × (1 ⋆ D^{k−1})(a, a′);
+   - Hom((e, apex), x₁) = D^{k−1} ×_{X₁} X₁/x₁, along δ ↦ t(e, δ) (H3);
+   - Hom(x₁, (e, a)) = ∅.
+
+   These are Cone(t)'s homs, computed by the pushout along the full cosieve X₀ × D^{k−1} ↪ X₀ × (1 ⋆ D^{k−1}).
+5. *Conclusion.* As in §15 step 4 (with B3 and B4): Cone(t) → Dᵏ satisfies CF-1, and CF-hom holds by Lemma A over the cone's homs. Uniqueness of gluing gives X ≃ Cone(t). ∎ (sketch)
+
+*Note.* Step 4's last sentence is the cosieve-pushout hom lemma (§16.2, route (i)), in the special case where the cosieve is a product X₀ × D^{k−1} and the pushout is along t. Here step 1 *defines* P_e by gluing, and step 3 makes it free, so the homs of Cone(t) are those of the free fibration. The identification "pushout = glued" goes through uniqueness of gluing, applied to the fibration whose homs step 4 lists, and not through a general hom formula for pushouts. The remaining question is whether the pushout Cone(t) *is* that fibration, which is DESC-univ at μ = all over the base pushout Dᵏ = (1 ⋆ D^{k−1}) ⊔ 1. DESC-univ gives the total space of the glued fibration as the pushout of its restrictions, and those restrictions are X₀ × (1 ⋆ D^{k−1}) (step 2) and X₁. So the cosieve lemma is **not needed** here. The same argument should give the cosieve lemma whenever Z → ⟦D¹⟧ is cocartesian, which suggests the general cosieve lemma is needed only for non-cocartesian Z.
+
+*Self-check (same day): the note is probably circular.* The restriction of X to the piece 1 ⋆ D^{k−1} is *not* X₀ × (1 ⋆ D^{k−1}). Its fibre over the base D^{k−1} is X₁, not X₀, so it is itself a collage over the cone. DESC-univ then only moves the problem to that collage. It does not remove it. The same thing happened over B ⊗ ⟦D¹⟧ in §16.2. So step 4 still rests on the cosieve-pushout hom lemma, or on a separate G-tot over the cone (fibre X₀ at the apex, X₁ over the base, transport t). Treat the note as unproved.
+
+*Status:* sketch, with step 4 depending on the cosieve lemma. Check requested. Owner: this thread (S59).
+
+**After the check of §16.9 (`reviews/dj-cone-collage-2026-12-22.md`).**
+- *The self-check is confirmed.* By DESC-univ, X ≃ X|_{cone} ⊔_{D^{k−1} × X₁} X₁, and X|_{cone} is again a collage. The "cosieve lemma only for non-cocartesian Z" remark is withdrawn too: here Z = (B ⊗ ⟦D¹⟧) ×_B X₀, and B ⊗ ⟦D¹⟧ → ⟦D¹⟧ is not cocartesian. Lemma P fails at (b, 0) → (b, 1), since that hom contains both paths and the Gray cell.
+- **(K1) Steps 1 and 4 are corrected.** P_e lives over Cone(t), with pieces X₀ × cone and X₁, not over Dᵏ. Its cone piece is not (e ↓ X₀) × cone: over (e′, a′) with a′ in the base, the fibre is H3's comma Hom((e, apex), t(e′, a′)). So glue the piece over X₀ ⊗ cone from e ↓ X₀ and the pulled-back comma along t_*, then descend by step 2. This is the same slip as §16.2's first step 1. Step 4's first bullet holds only off the base. The comma bullet and step 3 stand.
+- **(K2) The cone G-tot is a special case of §16.2.** By the join formula 1 ⋆ b ≃ (b ⊗ ⟦D¹⟧) ⊔_{b × {0}} 1 (oriented as Loubaton's 1 ⋆^co b) and DESC-univ, it reduces to the relative Gray G₁-tot over B = D^{k−1}, with E₀ = B × X₀, E₁ = B × X₁ and transport (δ, e) ↦ (δ, t(e, δ)). That transport is not cocartesian, but S1 covers any t, so it holds at citation level.
+- **(K3) One lemma closes everything.** With trivial ends, co-Yoneda collapses X₀, and the cosieve hom is the finite coend ∫^{δ′} (B ⊗ ⟦D¹⟧)((δ₀, 0), (δ′, 1)) × B(δ′, δ) × X₁(t(e₀, δ′), x₁) over a globe (Steiner). That makes a k = 2 script or Agda check possible, but it is still the cosieve lemma.
+
+**Consolidated status of S59 (in house).** Everything now reduces to one statement, the **cosieve-pushout hom lemma for Z = (B ⊗ ⟦D¹⟧) ×_B E₀**, which gives both §16.2 (mixed descent) and §16.9 (the cone collage, hence C2 for k ≥ 2). That is sub-step 1 of the sent prompt. Everything else in the chain is checked at sketch level, modulo Lemma A for Dʲ (same proof). Owner: this thread.

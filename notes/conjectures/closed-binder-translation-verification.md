@@ -77,3 +77,39 @@ Still open:
 - `LiftBExamples` and `LiftBRegress` still pass by refl after both fixes.
 
 Presupposition in general is the [outbox prompt](outbox/closed-binder-stored-outputs.md) (with the translation under R-b). In-house proof attempt: CCB, continuing.
+
+## 7. Presupposition for (Stored): reduction to one commutation property (proof attempt, 2026-12-22, CCB)
+
+The argument below is not checked in Agda.
+
+**Notation.** Fix a closed former occurrence with a type-checked stored index I, and let D be its dictionary. Write L_D for lifting with D: open syntax over (P, own variables) to closed syntax over the same scope. The argument telescope is L_D(bargs ‖I‖) and the output is L_D(bres ‖I‖). L_D is homomorphic on ⋆, arrows and coherence terms. Coherence data are binder-free and are copied. At a binder or coherence node, L_D either reuses an element of D or recloses the node.
+
+**Reduction.** Suppose:
+
+- **(P_open)** The open system satisfies presupposition. So every node o of bres ‖I‖ is openly typed at its expected type: for a coherence, the context entry substituted by its arguments; for a binder, its argument telescope instantiated.
+- **(★)** For every node o occurring at depth 0 in bres ‖I‖ or bargs ‖I‖, the closed type of L_D(o) is L_D(open type of o).
+
+Then the closed output is well-formed.
+
+At a coherence node coh_{Γ,A}[o₁…o_n], the open check gives type(o_i) = Γ_i[o⃗]. Apply L_D: it commutes with substitution into binder-free coherence data. So L_D(Γ_i[o⃗]) = Γ_i[L_D o⃗], and by (★) that is the closed type of L_D(o_i). Binder nodes are the same with the argument telescope in place of Γ, and that telescope is itself an L_D-image by (★) applied one level down. Induction on the open derivation of well-formedness finishes it.
+
+**When (★) holds.** There are two cases.
+
+- **o is reused, L_D(o) = s ∈ D (renamed).** The closed type of s was computed when the index was checked. It is built from closed terms of the index's type entries, all of which lie in D. L_D(open type of o) reuses those same terms if every lookup on the way finds them. That requires **(U)**: whenever two elements of D have the same open form and L_D actually looks one of them up, they are equal. Lookups are top-down, a node before its arguments, so a stored term inside a larger reused term is never looked up on its own. §1's repair contains two closures of U_X's open form, both inside larger reused terms, which is why it works.
+- **o is reclosed.** Its closed type is computed by its own head, from its own index I′. I′ is L_D applied to o's open index, with dictionary D′ (the stored pieces of I′). (★) at o needs **(I) inheritance**: L_{D′} and L_D agree on o's open output and argument telescope.
+
+  Every stored piece of I′ is an L_D-image, so the two liftings make the same reuse decisions on terms built from them. Terms that neither dictionary contains are reclosed by the same minimal rule. One point needs care: the parameter prefix of a generated occurrence (`needRU`) depends on the dictionary. It is computed from the reused terms inside the occurrence's own telescope, and those lie in D′ as well, so it agrees. Hence (I) holds whenever (U) holds for D and D′. This is argued, not checked.
+
+**Conclusion of the attempt.** Presupposition for (Stored) follows from three conditions:
+
+- (P_open);
+- the dictionary condition (U), at every former occurrence;
+- (★) for templates whose nodes are copies of stored terms or generated from them. BREP's templates are of this form: body copies, faces, and β, Λ, π, ∀ built from them.
+
+(U) is decidable and local to the index, so it can be imposed as part of the side condition, as coh's side condition is. The (U)-violations in K3 and in §6 are what the two fixes removed. Without fix 1, the argument telescope was not an L_D-image. Without fix 2, a reused term could not be renamed into a too-short prefix, so a node that should have been reused was reclosed.
+
+**Next steps (CCB):**
+
+- encode (U) as a conjunct of `bsideᶜ` in `LiftB`, and re-run the corpus;
+- test (I) on a generated occurrence whose telescope reuses a term with a large parameter need;
+- open presupposition (P_open) for BREP is not proved in Agda either, so a full proof needs it first.

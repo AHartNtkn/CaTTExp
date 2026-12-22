@@ -174,6 +174,8 @@ So "D extends to DESC" says exactly that DESC^∘ := D(§9.2 block) is derivable
   This uses only cocartesian rules.
 - **Maps at μ = all.** At μ = all, DESC_{≥1}^∘ follows from DESC-univ^∘ and the universal property of the colimit, as spec §9.2 notes for DESC itself ("at μ = all, DESC_{≥1} for all maps follows from DESC-univ").
 
+**Free fibrations.** The free cartesian fibration on u : U → S is the incoming comma S ↓ u with its source projection. D sends the outgoing comma u ↓ S to it (§2.3), so it is a limit, and its fibration structure is the D-image of the outgoing comma's. That structure is derived from the comma criterion, by rules that dualize (§§1–2). So free cartesian fibrations are available without DESC^∘. LOC-fib^∘, fibrewise localisation of a cartesian fibration, is not: see 4.3.
+
 4.3 **What breaks.** The following have no derivation from the kernel's rules:
 - **DESC₀^∘, effectivity:** a compatible family of cartesian fibrations over the pieces comes from a cartesian fibration over S;
 - **(FIB-tr)^∘** with its clauses;

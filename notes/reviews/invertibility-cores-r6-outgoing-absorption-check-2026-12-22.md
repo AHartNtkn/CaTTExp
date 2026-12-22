@@ -91,3 +91,21 @@ Correct.
 - **c_{V ×_{Y₁} X}, and with it c_T.** These are the source-variable comparison of `-revised` and `-remaining`, which the other thread is reading. Owner: "Get the groupoid core by comprehension".
 - **Cuts d ≥ 2.** Not touched by these notes: the higher constructor needs a whole d-boundary. Same owner.
 - **Agda.** None for these arguments. They are at argument level, like the question's own facts.
+
+## 7. Addendum: the point step (2026-12-22, later)
+
+A gap was found today in a cut-one outline. That H_X is an equivalence does not by itself make every arrow of T invertible. It does so only if every point of T is joined to some qx by an invertible arrow. Counterexample: T = D¹, Y = X = ⊤, q = 0.
+
+The absorption note, and this review, do not use that inference. The chain is:
+1. **L₁(1_T) comes first, from §1 of the absorption note, not from (1).**
+   - The stages pass L₁.
+   - q inverts stage cells whose image is invertible, by the kernel constructor and collapse.
+   - So q passes L₁.
+   - Closure of L₁ under finite pseudo colimits over T is a fact of the question, proved by induction on the cut with any base. Applied to the pseudo presentation of T = Q(X, i), it gives L₁(1_T).
+   - The counterexample is not of this form: D¹ is not the pseudo coequaliser of ⊤ along q.
+2. **The proof of (1) does not use points of T at all.** §2 uses L₁(t) for the stability of B, and §1 for preservation. §3 glues over T's pseudo presentation. §4 uses the radial lemma.
+3. **The point statement is derived after (1), in §5.**
+   - Every groupoid point z of T is equivalent to some qx: take x from A₀ at tz, and lift the identity crossing by (1).
+   - The lifted arrow is invertible by L₁(1_T), from step 1.
+
+So the verdict of §§3–5 stands. A cut-one outline that tries to get invertibility of T's arrows from H_X, or from h_{XT}, needs step 1 instead: the closure argument applied to the cocone. That is the missing link, and it is available.

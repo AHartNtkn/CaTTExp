@@ -8,6 +8,8 @@ This folder holds problem statements written to be **self-contained**: a reader 
 
 **Only questions the project needs (Anthony, 2026-12-22).** Nothing literally irrelevant to the project goes in an outbox prompt. Before a prompt is written, and for every question inside it, name the current rule, open ledger item or design decision whose outcome depends on the answer. A question that settles only a reading, variant or case the project does not use is left out, even if it is the last open case of a classification. If nothing depends on a prompt any more, withdraw it to `../archive/conjectures/retired/` and close or move its ledger row.
 
+**Never ask Anthony to have researchers reread something (Anthony, 2026-12-22).** "You are overcomplicating this. Just never, ever send me a reminder to tell them to reread something." The context: Anthony had been asked several times to have the researchers reread a request that hadn't changed since they answered it.
+
 **Collapse test before a prompt is called ready (adopted 2026-12-22).** A prompt that states a theory or a list of rules can be answered trivially if the rules as written are inconsistent, even when the spec's rules are fine. So someone other than the prompt's author does three things first:
 1. *Try to break the stated rules.* From the prompt's text alone, try to derive a point of the empty object, a filler between arbitrary parallel cells, and an `inv` mark on an arbitrary cell.
 2. *Compare each stated rule with the spec.* Look for side conditions that were dropped in the shortening.

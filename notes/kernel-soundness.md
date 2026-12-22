@@ -333,3 +333,15 @@ A fibration in 𝒱^J over S is a J-diagram E with each E(j) → S(j) a GH cocar
 ### 18.4 What remains of Theorem R
 
 (iii) spines, the coherence of β with composition, and (v) the Reedy presentations. Then an independent check of §§14 and 18.
+
+### 18.5 (iii) Spines: β coherent with composition [sketch, with one new requirement]
+
+(C1) and (C3) need the β cell at τ to agree with the paste of the β cells at σ and at h : σ → τ, up to a coherent invertible cell. Take the K₂-point μ ←1– μ –rec_σ→ σ ←1– σ –h→ τ. Its two apex components give β at σ and the naturality of c along h, and pasting them gives Φ(h)Φ(rec_σ) c(μ) ≅ c(τ). The β cell at τ comes instead from the Λ-point of the composite h ∘ rec_σ ≅ rec_τ. **Comparing the two needs restriction along a non-end map**, from the composite span 0 ← r₁₂ → 2 into a shape that contains K₂ together with an apex r₁₂ over r₁ and r₂. So 𝒥 must contain these *Segal shapes* (spines with their composite apices, i.e. the nerve of the span bicategory truncated at finite stages), and Theorem R needs a property beyond (E):
+- **(F)** restriction along every face map of 𝒥 commutes with ⟦–⟧ up to a coherent equivalence (strictly at ends).
+(F) holds former by former, by the same facts 1–2 applied to restriction functors with a left or right adjoint on models. Restriction along a face whose complement has no arrow out of it is evaluation-like (fact 1). For the composite apex, the comparison is the pullback of r₁ and r₂ over 1, and positive targets preserve it. **To write out, owned here.**
+
+### 18.6 (v) Presentations [sketch]
+
+𝒥 with face maps is a direct category, since faces have fewer cells. Take a combinatorial model category 𝐌 presenting 𝒱 (complete Segal Θ-spaces with the coinductive localisation, §16), and a Reedy-fibrant 𝒥^op-diagram J ↦ Y_J presenting J ↦ 𝒱^J, with matching maps Y_J → lim_{∂J} Y_{J′} fibrations. Theorem L's algebraically fibrant replacement comes from an algebraic weak factorisation system. Apply it relatively, at each stage over the matching object, by Garner's small object argument in the slice. Then each Y_J is an algebraically fibrant S_L-model, the matching maps are algebra maps (they preserve chosen fillers strictly) and fibrations, and filler packages at J lift those at ∂J. This is what §14.1 asked for. **[sketch; relies on Theorem L's construction being an AWFS, which is how `models-comparison` builds it — to confirm]**
+
+**Theorem R status.** Sketch, with (B) proved from (E) and (I), items (i), (ii), (iv) argued (§18.1–18.3), (iii) reduced to (F), and (v) sketched. Next: an independent check of §§14 and 18, and writing out (F).

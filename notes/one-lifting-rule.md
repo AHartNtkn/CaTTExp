@@ -9,7 +9,7 @@ Tags: [Rocq] checked in `rocq/Kernel/Lift.v`; [argued] a hand argument; [known] 
 1. Mimram's rule, "a type that passes a shape test is inhabited, and any two inhabitants are equal", is unsound as a rule for lax limits, and no shape test can handle initial models (§2). [argued]
 2. The version that survives replaces the type by an *extension*: an object or cell v together with an invertible comparison of its restriction with a given θ. This is the schema (LIFT) of spec ch. 7, §7.1.
 3. With it, about twelve rules become one schema in two clauses and a table with one row per former (§3). At BREP (Φ = X), FULL and SUB this has been checked in Rocq (§4).
-4. The change is in the presentation. The same instances are derivable, so expressive power, decidability, soundness and canonicity do not move.
+4. The change is in the presentation. The same instances are derivable, so expressive power, decidability, soundness and canonicity do not move. [argued]
 
 ## 2. Why the rule on types fails
 
@@ -58,7 +58,7 @@ A row is a restriction R : X → Y with a condition saying which θ it admits. F
 
 ## 4. The Rocq check
 
-`rocq/Kernel/Lift.v` defines a row and four rule records from it: the lift of a map, its comparison, the lift of a cell at any level k ≥ 1, and its comparison. Twelve theorems say that the records in `Brep.v` (at Φ = X_i), `Full.v` and `Sub.v` equal these four at three rows, whenever the former's own test on its name and index passes. All are closed under the global context. The file is awaiting its independent review (S88).
+`rocq/Kernel/Lift.v` defines a row and four rule records from it: the lift of a map, its comparison, the lift of a cell at any level k ≥ 1, and its comparison. Twelve theorems say that the records in `Brep.v` (at Φ = X_i), `Full.v` and `Sub.v` equal these four at three rows, whenever the former's own test on its name and index passes. Twelve more are the converse: if one of these names has a rule at an index, the index has that shape, the test passes, and the rule is the generic record. So the formers hide no other case. All are closed under the global context, and the file passed its independent review (PR 2174). The generic comparison takes the lift as an argument, and each former supplies its own; the generic record does not say that the two belong together.
 
 Not covered: BREP at general Φ (`BrepPhi.v`), whose bodies are tuples; (SUB-lift) at a non-inv cell, which `Sub.v` does not have; G-abs, tr and DESC, which are not in the Rocq kernel yet.
 
@@ -70,6 +70,6 @@ Not covered: BREP at general Φ (`BrepPhi.v`), whose bodies are tuples; (SUB-lif
 | Adding a former | new intro, β, higher and mark rules, with rows in `chosen-cells.md` | one row |
 | A user's view | ⟨h⟩, ε, ᾱ, E, abs, β_t | the same names can stay as notation |
 | Proofs about the kernel | one case per rule | one case, with a hypothesis per row |
-| Expressive power, decidability, soundness, canonicity | | the same instances, so the same |
+| Expressive power, decidability, soundness, canonicity | | the same instances, so the same [argued] |
 
 **Verdict.** Adopt the schema as the way the sheet states these rules, and let the Rocq kernel build the records from rows. The gain is in size and in proofs by cases. It proves nothing new.

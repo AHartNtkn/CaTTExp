@@ -119,6 +119,10 @@ The two forms therefore prove the same marks, up to evidence.
 8. **Other notes that call the rule primitive.** `truncation-of-initial-models.md` (the table before §5.1, §§5.1, 5.3), `truncation-from-homs.md` (§8.4, §9.2) and `kernel-soundness.md` (assumptions that are not gaps in C5⁺).
 9. **The witness.** The term depends on the filler and the datum of Hom_C(x, y), and `trhom_C` shows only C. Say in spec §1.6 that the symbol displays that witness once the elaborator builds the term (review W5).
 
+## Part C. (DESC-tr)
+
+(DESC-tr) is a lemma: see `truncation-descent-derivation.md`. An earlier attempt here used (G-abs), (FULL) and relative truncation, which add nothing on groupoids. The input it lacked was the family of stages as one object over ℕ, which INIT gives.
+
 ## Open
 
 | Item | Owner |

@@ -270,9 +270,9 @@ A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) 
               θ cocartesian if μ is partial                ⟹  v : u → u′ over S,   R_μ v ≅ θ
 (DESC-cc)     θ cocartesian                                ⟹  the components of v on ℓ^♮, the unit, ε^♮ and the CF-hom data are inv
 (DESC-univ)   μ marks every variable of dimension ≥ 1      ⟹  the comparison colim_Γ[E] → glue(e) is inv
-(DESC-tr)     Y a groupoid                                 ⟹  base change along Y → ‖Y‖_{n+1} is an equivalence between families with n-truncated fibres,
-                                                              with all maps between them
 ```
+*(DESC-tr), a lemma.* For a groupoid Y, base change along Y → ‖Y‖_{n+1} is an equivalence between families with n-truncated fibres, with all maps between them. It follows from the rules above at μ = all and INIT (ch. 9 §9.2). The checkers may read it as a rule.
+
 θ is *cocartesian* if its components are cocartesian functors and its comparison cells along the unmarked variables are `inv`.
 ```
 (LOC-fib)     (G, q) : Fib(C),  w : W → [⟦D¹⟧, G]^♮ vertical and stable under transport, up to inv cells

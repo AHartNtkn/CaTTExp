@@ -2,7 +2,7 @@
 
 2026-12-22, thread "Check kernel derivations and research answers". By hand, at sketch level, against the fourth revision of the request (items 1–8), the source-variable answer (checked, PR 2051), and spec §§3.3, 6.10.
 
-Notes: `conjectures/outbox/truncation-from-homs-at-points-finite.md` and `…-cylinders.md` (09bb1160).
+Notes: `conjectures/answered/truncation-from-homs-at-points-finite-2026-12-22.md` and `…-cylinders.md` (09bb1160).
 
 ## Verdict
 

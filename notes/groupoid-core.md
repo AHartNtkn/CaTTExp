@@ -463,7 +463,7 @@ The response is filed as `conjectures/answered/invertibility-cores-definability-
 
 DESC₀, DESC_{k+1} and DESC-univ quantify over every object of Fib. No clause asks that a marked cell of a total space have a marked base part and a marked fibre part. Marks enter CF-L only through the ♮ cotensor and comma, and through the counit being `inv`. So the fibre-part convention is a strengthening that the kernel does not state. These consequences follow:
 - The one-sided-tensor examples do not bind our kernel. Under the bare reading they show independence of (DET_d) from items 1–6 only. They are not models of the kernel's DESC, because their item 7 holds only for a designated class.
-- The weights theorem and the gluing lemma apply to our kernel as stated. The low-cut reduction does too, given the indexed-edge reading of item 6. That reading is LOC with its object-indexed product pushout, spec §9.7.
+- The weights theorem and the gluing lemma apply to our kernel as stated. The low-cut reduction does too, given the indexed-edge reading of item 6. That reading is LOC with its object-indexed product pushout, spec §9.7. [**Corrected 2026-12-22** (PRs 2000, 2007): LOC gives the pushout but not the pointwise clause. The pointwise clause is the point test (P), which the kernel did not then supply (see §1.16, dependency on (GLT) and (P)). **Since 2026-12-22 it does: (P) is (INV-pt) at k = 1 (spec §3.3; PR 2065), with the premise at a point variable; §1.18.**]
 - No structure yet refutes derivability of the cores under the kernel's own DESC. No structure refutes (DET_d) there either.
 
 **2. In-house attempt at a general bare-reading derivation [argument level, not checked].**
@@ -473,7 +473,7 @@ DESC₀, DESC_{k+1} and DESC-univ quantify over every object of Fib. No clause a
 *Where the general argument stops (low cut d).*
 1. Take a passing h : W → Y and a candidate mono C → Y receiving the low-admissible evaluation. Pull back to P = W ×_Y C. Then P → W receives the globe evaluation of W.
 2. By the gluing lemma it is enough to show that P → W satisfies CF-L.
-3. CF-1, and the hom levels j < d, go through for every candidate. A pseudo family of arrows (T × I → W, T arbitrary) has pointwise-invertible image in Y. LOC's product pushout makes the family constant up to equivalence, so it lifts.
+3. CF-1, and the hom levels j < d, go through for every candidate. A pseudo family of arrows (T × I → W, T arbitrary) has pointwise-invertible image in Y. LOC's product pushout makes the family constant up to equivalence, so it lifts. [Corrected 2026-12-22: this uses the point test (P), since the family is invertible only pointwise. The kernel did not then supply (P); see §1.16. **Since 2026-12-22 it does, as (INV-pt) at k = 1 (PR 2065): the premise is derived at a point variable, and ps comes from the product, not from (INV⇒PS) on the same cell; §1.18.**]
 4. Everything therefore rests on level d. There, P_d → W_d must be an equivalence for lax families T ⊗ D^d over arbitrary T.
 5. Take C = P_S(Y) and a groupoidal parameter K. In that case level d holds:
    - the family is K × D^d;
@@ -613,7 +613,7 @@ The inputs to check in the lemma are three:
 - If both pass, the lead question is commutation of internal sequential colimits with globe cotensors, Q([Dʲ, X], [Dʲ, i]) ≃ [Dʲ, Q(X, i)], in every interpretation of items 1–7 (with R1 and R2). The alternative is an interpretation where it fails. The high cuts follow it as the second question.
 - If the lemma fails, the coordinator's form applies instead: the two comparisons at every cut.
 
-**Dependency on (GLT) (2026-12-22, from "Verify coherence for homwise Steiner diagrams", `truncation-from-homs.md` §2; by hand, under check).** The detection proposition, and through the boundary test the whole low-cut reduction, uses (GLT): a map W ⊗ D¹ → Z factors through the collapse as soon as its restrictions along every U ⊗ Dᵏ → W (U a groupoid) do. The cores prompts assume it, because there a cell has a groupoidal parameter by definition. The kernel's (MIX-intro), spec §8.1, quantifies over every parameter X instead. So carrying the reduction into the kernel needs (GLT) as an input, or a derivation of it. That derivation is owned by "Verify coherence for homwise Steiner diagrams"; its sketch works for grpd_m targets. Round 6 states (GLT) openly in item 3. **Later the same day (not checked):** `truncation-from-homs.md` §2.1 derives detection from the kernel's form of the test when the fibres are bounded. The gluing lemma concerns a mono, so it is covered, and the boundary test uses naturality of transitions and not detection. So the detection steps of the low-cut reduction do not need (GLT) (checked, `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md`). **Correction, same day:** they do need the point test (P) of that note: a map X × D¹ → Z whose arrows at groupoidal points are `inv` factors through X. The check and the note took it for a consequence of FULL, and it is not (FULL-mark is at points only). The pointwise reading of item 6 of the cores prompts assumes it. In the kernel the localisation of spec §9.7 asks for inverse data over the generic X, so (P) is an input there. Whether it is derivable is asked in `conjectures/outbox/truncation-from-homs-at-points.md`.
+**Dependency on (GLT) (2026-12-22, from "Verify coherence for homwise Steiner diagrams", `truncation-from-homs.md` §2; by hand, under check).** The detection proposition, and through the boundary test the whole low-cut reduction, uses (GLT): a map W ⊗ D¹ → Z factors through the collapse as soon as its restrictions along every U ⊗ Dᵏ → W (U a groupoid) do. The cores prompts assume it, because there a cell has a groupoidal parameter by definition. The kernel's (MIX-intro), spec §8.1, quantifies over every parameter X instead. So carrying the reduction into the kernel needs (GLT) as an input, or a derivation of it. That derivation is owned by "Verify coherence for homwise Steiner diagrams"; its sketch works for grpd_m targets. Round 6 states (GLT) openly in item 3. **Later the same day (not checked):** `truncation-from-homs.md` §2.1 derives detection from the kernel's form of the test when the fibres are bounded. The gluing lemma concerns a mono, so it is covered, and the boundary test uses naturality of transitions and not detection. So the detection steps of the low-cut reduction do not need (GLT) (checked, `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md`). **Correction, same day:** they do need the point test (P) of that note: a map X × D¹ → Z whose arrows at groupoidal points are `inv` factors through X. The check and the note took it for a consequence of FULL, and it is not (FULL-mark is at points only). The pointwise reading of item 6 of the cores prompts assumes it. In the kernel the localisation of spec §9.7 asks for inverse data over the generic X, so (P) is an input there. Whether it is derivable is asked in `conjectures/answered/truncation-from-homs-at-points-request.md`.
 
 *Scope, corrected after the check in `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md` §3.* The **detection steps** of the low-cut reduction do not need (GLT). The gluing lemma is the monic case of the detection proposition, which follows from Lemma A and the monic case of Lemma B (`truncation-from-homs.md` §2.1). The boundary steps use FULL at groupoidal points and the lax detection lemma one cell at a time. (GLT) still enters in two places:
 - through the cores' definition of a cell, which has a groupoidal parameter. The lifting rule transfers in the right direction, but (SUB-tail) for a k-core (its cells at levels ≥ k are `inv` at every W) is a (GLT) instance for the core itself. That belongs to the high cuts.
@@ -662,6 +662,116 @@ Whether the same commutation also bears on DESC-tr is not yet checked. Its first
 - *What is still missing.* Mono-detection for e is mono-detection for [∂Dᵈ, q] pulled back to V. It would follow if mono-detecting maps were stable under the finite limits that build [∂Dᵈ, –] and B(–). Stability of covers under pullback is itself an exactness property, the same kind as (a′). So absorption replaces "equivalence" by "cover" in (b′), but it does not remove the need for exactness.
 - (C-ker) has the same shape. The kernel-pair constructor contracts every stage-n pair one stage later. To conclude that t is monic, one needs q ×_Y q to be effectively surjective onto T ×_Y T, which is again a pullback-stability property.
 - The request already states the weaker form ("it is enough that e detects m"), so it needs no change for this.
+
+**Gluing lemma from points only (2026-12-22; `reviews/truncation-from-homs-points-only-check-2026-12-22.md` §5, PR 2024, by hand, argument level).** If M → W is monic and a cocartesian fibration, and every groupoid-parametrised point of W factors through M, then M ≃ W. The proof uses descent and the point test (P) of item 6. It does not use item 3's mixed-cell test.
+
+*Consequence, examined the same hour: A_0 cannot be cut down to points.* The positive globes of A_0 do more than feed the gluing lemma.
+- At hom levels below d, the passing cells are invertible. A mono contains every invertible cell whose source lies in it, because maps out of I^inv ≃ ⊤ factor as their source does. So no globes are needed there.
+- At level d, the boundary constructor supplies the cells.
+- At levels above d, P := W ×_Y C → W must still lift non-invertible cells of W of degree > d, in CF-hom. C contains those only because A_0 evaluates *every* passing globe, of every dimension.
+
+So with A_0 := Core(Y), C would miss the high cells, and P → W would fail CF-hom above level d. The points-only gluing lemma simplifies the last step of the reduction, but A_0 and the assumed globe family stay. The request is unchanged.
+
+### 1.18 Revised round 6: cut one settled, and the request revised again [2026-12-22, S64(c⁗)(ix)]
+
+**Filing.** The changed request as sent is snapshotted as `conjectures/answered/invertibility-cores-exactness-r6-revised-prompt-2026-12-22.md`. The answer is filed as `-revised-{summary,outgoing,absorption,remaining,localisation}-2026-12-22.md` and `-revised-check-2026-12-22.py`. The script runs clean with `python3 -I` and reproduces its counts: 2,304 grade cases, 5,832 end-path pairs of which 5,184 need correction, and 8,771 factorisation checks.
+
+**Checks.** Both passed, by hand, at argument level.
+- `-outgoing`, `-absorption`: hold, with three wording points W1–W3 (`reviews/invertibility-cores-r6-outgoing-absorption-check-2026-12-22.md`, PR 2063, by "Extend classifiers and fibration colimits").
+- `-summary`, `-remaining`, `-localisation`: CORRECT given the companions (`reviews/invertibility-cores-r6-cut-one-check-2026-12-22.md`, PR 2061, by "Verify the repaired inner interchange proof").
+
+**What it gives.** At cut one, all four comparisons hold, given the free property of outgoing commas for a general map and fibrewise localisation. The researchers state these as outside round six's items. Both are in our kernel. So **cut one holds in the kernel**, at sketch level: Sub(Y; {1}) has the finite term T with its lifting rule.
+
+**Kernel rules the cut-one argument uses.**
+
+| Step | Kernel rule | Status |
+|---|---|---|
+| X, N, iⁿ | INIT (one finite signature over N × Y), ℕ-recursion | in the spec |
+| L₁(t) | the cores line's induction, no hypothesis at d = 1 | §1.16 |
+| c_{T ×_{Y₀} V}, the exchanges in `-remaining` §1 | DESC: pseudo base change along a cocartesian fibration | in the spec |
+| lh ≃ 1, and (6) of `-localisation` | DJ_L, DJ-cocart_L read for a general map q : X → T (free outgoing comma) | derived, sketch (`universe-classifiers-higher.md` §2.3) |
+| (6) | (LOC-fib), its base-change clause for p : P → T | in the spec |
+| collapse, pseudo families | LOC; (INV-pt), which is the point test (P) at k = 1 | (INV-pt) in the spec, independently checked (PR 2065) |
+| `-absorption` §5, third paragraph | (GRPD-intro-rel) with (GLB) or (GLB-Σ): t grpd_1 relatively, then the relative (OBJ-k). No (GLT) | E27, checked (PR 2068), going into the spec; term below |
+| last step | the points-only gluing lemma | argument level (PR 2024) |
+
+The term and the proof are finite. One graph colimit and one localisation are used; the bar resolution of the source-variable response is not. No kernel term for the lifting rule is written yet. SUB is still needed for the other profiles, so this removes no rule.
+
+**(INV-pt) replaces "the kernel does not supply (P)".** The two conditions of PR 2065 apply to every use here: the premise is derived at a point variable, and the ps-ness of the family comes from the product or the marked residual, not from (INV⇒PS) on the same cell. The remarks in §1.14 are updated.
+
+**Second reading: points suffice at cut one (PR 2061 §4). Passes.** Take A₀ := Core(Y). Let h₀ : W → Y pass L₁ and put M := T ×_Y W, a mono into W.
+- *Homs.* h is an equivalence, so arrows of T between two given points are exactly the arrows of Y between their images that are invertible at points, at every parameter. As W passes L₁, the homs of M are those of W, and so are its higher cells, by iterating on [I, –].
+- *Ends.* A pseudo family K × I → W (K arbitrary) that starts in M has image in Y invertible at points. By (INV-pt) it is invertible as a cell between maps K → Y. So its end is equivalent in Y to a map through T, and lies in M, because M is a mono. With the homs, the family lifts.
+- So M → W is a cocartesian fibration (CF-1 by the ends, CF-hom trivially). Every groupoid-parametrised point of W factors through Core(Y) → X → T. The gluing lemma gives M ≃ W.
+
+This is consistent with §1.17's "A₀ cannot be cut down to points". That remark is about cuts d ≥ 2, where cells of degree above d have to come from A₀. At d = 1, the equivalence h supplies them.
+
+**Can `-absorption` §5 avoid the globe test? Not by a route I found.** The step is: a lift g : qx ⇒ z over generic W, whose image in Y is collapsed, is invertible.
+- A mono reflects invertibility at every parameter. If T → Y is mono, then Map(W ⊗ I, T) → Map(W ⊗ I, Y) is injective on components. An invertible cell is equivalent there to a degenerate one, so g is too.
+- So the step follows once X ×_Y T → X is monic. But that is part of (2) of `-absorption`, which §5 proves. The argument is circular.
+- E27's relative mark gives the step directly.
+
+> **Checked 2026-12-22 (`reviews/groupoid-core-relative-mark-and-higher-cuts-check-2026-12-22.md` §§2–3).** Typing, coverage and case 2 hold. Case 1 below has a gap: the inverse crossing starts at g, which is not a stage point, so h_{XT}⁻¹ does not apply (T = D¹, X = Y = ⊤, q = 0 meets the listed inputs). The repair is there: every point z of T is joined to some q x by an `inv` arrow, by FULL and (INV-pt).
+
+**Kernel term for t grpd_1 (relatively), uniform in n (E27, case 1 corrected the same day; after `reviews/globe-tests-check-2026-12-22.md` §6; paper derivation, argument level, unchecked).** Use (GRPD-intro-rel) at k = 1 with the (GLB-Σ) parameters. The premise is in telescope form (W2): α a generic 1-cell of 𝒦(X, T) from f to g, β : t f ⇒ t g with β inv, and γ : α ▹ t ⇛ β with γ inv. It asks for inverse data for α. There are two cases, and no ℕ-induction.
+1. *X := U, with U grpd_1.* α is a U-family of arrows of T, a level-1 cell at a groupoid parameter. **It is inv by L₁(1_T)**, which `-absorption` §1 proves before (1): q passes L₁, since the kernel-pair constructor makes q send every stage cell with invertible image to an invertible cell; and L₁ is closed under finite pseudo colimits over T (§1.16's closure fact, over T in place of Y), applied to the pseudo presentation of Q(X, i). No premise of α is used.
+   *[Corrected 2026-12-22, after the cold read by "Check the strict inner interchange proof".* The first version got α's inverse from h_{XT} alone. That does not suffice: for T = D¹, X = Y = ⊤ and q = 0, h_{XT} is an equivalence but 0 → 1 is not invertible. What is needed is that every point of T is joined to some qx by an invertible arrow. The cut-one construction supplies it through L₁(1_T), as above, and not through h_{XT}. The check of PR 2063 did not rely on the flawed step (its addendum §7, PR 2086).*]*
+2. *X := U ⊗ ΣA, with A : ⋆ generic.* By case 1, α is inv at the two poles. Transport along those two cells turns α into a 1-cell α̃ between maps U ⊗ A → Hom_T(f_s, g_t), over U. Change the first pole to some q x: since U is grpd_1, SUB-uni puts t f_s through Core(Y), the grade-0 evaluation gives x : U → X with t q x ≅ t f_s, h_{XT}⁻¹ lifts that crossing to an arrow e : q x → f_s, and e is inv by L₁(1_T). By h_{XT}, Hom_T(q x, –) is the full sub-object of Hom_Y(t q x, t –) on the arrows invertible at points. FULL lifts every cell whose boundary lies in it, with its inverse data. So the inverse data of α̃ ▹ t, which γ gives, lift to inverse data for α̃. (LIFT-inv) on the presentation of ΣA by two poles and one cell gives inverse data for α.
+
+The instance A := 𝔻_m is (GLB) at n = m + 1, and case 1 is n = 0. So the same two cases give the (GLB) form, by one case split on N ≃ ⊤ ⊔ N. Inputs: L₁(1_T) (closure of L₁ under finite pseudo colimits), SUB-uni into Core(Y), INIT's grade-0 evaluation, h_{XT}⁻¹, conjugation along inv cells, FULL's cell clause, and (LIFT-inv). The conclusion feeds the relative (OBJ-k). That replaces the third paragraph of `-absorption` §5. (INV-pt) is still used elsewhere: in the second reading above, in the points-only gluing lemma, and inside DJ-cocart_L (the check's §6).
+
+**Answers for E27 (`globe-tests.md`), given before its check; the check (PR 2068) agrees.**
+- *(a) Is §5 the only use at cut one?* Of the mixed half, yes. Its only use is `-absorption` §5, third paragraph. Reflection on globes, the first two paragraphs of §5, is used twice more: in `-remaining` §2 (lh ≃ 1), and in the monicity step. Both times it is combined with the point test only. With the relative mark t grpd_1, all three are the relative (OBJ-k). (INV-pt) is used separately, in the second reading above and in the points-only gluing lemma.
+- *(b) Is the reflection proof uniform in n?* Yes. It is not a recursion: one step reduces every j. A j-globe of T over a groupoid parameter is a pair of poles and a (j − 1)-globe in the hom. Change the first pole to qx, by §5's first paragraph. The fixed hom of T is the restriction of Y's hom to equivalence arrows, by h_{XT}. That restriction is full on cells, so it reflects collapse. Over 𝔻 → ℕ this is one case split on N ≃ ⊤ ⊔ N, with 𝔻_{s n} ≃ Σ𝔻_n at the successor. At zero there is nothing to prove.
+- *(c) Do the other cores uses need the mixed half for maps W ⊗ D¹ → Z themselves?* One does. The detection lemma for arbitrary maps between fibrations (the request's "Known") uses that (W ⊗ I) ⊔_{V ⊗ I} V → W is an equivalence. That is the mixed half for maps into a pushout, with no t to mark relatively. The globe-restricted (GLB) is enough there, since V receives the globes. `-outgoing` §2 uses it too, but in the kernel DJ_L replaces that proof. The points-only gluing lemma does not use the mixed half.
+
+> **Checked 2026-12-22 (`reviews/groupoid-core-relative-mark-and-higher-cuts-check-2026-12-22.md` §§4–6).** F_n below compares homs at different grades. The corrected form, with offsets, is in `conjectures/outbox/invertibility-cores-exactness-r6.md`, and it holds. (iii) is proved there for every graded sequence, and (b) and all comparisons for T at every cut are sketched, given descent and (LOC-fib) for cartesian fibrations too. That part needs a second reading.
+
+**[Withdrawn 2026-12-22: the sketch below is wrong as written** (`reviews/invertibility-cores-r6-cold-reading-2026-12-22.md` item 1). X lies over N, so homs of X between different grades are empty. For y at the grade of x the colimit at iy is empty, so the shift is not an equivalence and the family does not descend to T. The repair indexes by Hom_X(i^{s+n}x, i^{r+n}y), with r, s the grades of x and y. A full sketch along these lines, that the homs of T and every [∂Dᵈ, T] are the colimits over the stages for every graded sequence, is by "Check the strict inner interchange proof" and is being checked independently. It needs items 7 and 8 for cartesian fibrations as well. In the kernel those are: free cartesian fibrations, the incoming commas, which are D-images of outgoing commas and need no new rule; and cartesian fibrewise localisation, which needs DESC^∘ (`kernel-duality.md`, PRs 2084, 2086) and rests on S64(b′), owned by "Extend classifiers and fibration colimits". Nothing at cuts d ≥ 2 is claimed until that check passes.]**
+
+**Higher cuts with (LOC-fib) in hand (in-house, sketch, unchecked).**
+- *Homs of T by encode–decode.* For stage points x, y at a common grade, Hom_T(qx, qy) ≃ colim_n Hom_X(iⁿx, iⁿy), with parameters.
+  - F_n := (iⁿ)* L_X(iⁿx) is a fibration over X. The maps F_n → F_{n+1} induced by i preserve cocartesian cells.
+  - Their colimit C_X is taken in Fib(X) by (LOC-fib)'s colimit lemma. Its fibres are the colimits of the fibres, since localisation commutes with base change to a point.
+  - The shift is an equivalence C_X ≃ i*C_X, so DESC glues C over T, with the point id over qx.
+  - DJ_L gives L_T(qx) → C. The map clause of DESC gives C → L_T(qx), from the preserving maps F_n → q*L_T(qx). The composite on L_T(qx) is 1 by DJ_L. The composite on C is 1 on each F_n, because transport of id along g is g.
+- *What it reduces.* A d-boundary of T, for d ≥ 2, is two points and a (d − 1)-sphere in a hom. Points lift to grade 0 through A₀. So Q([∂Dᵈ, X]) ≃ [∂Dᵈ, T] needs three things:
+  - (i) the encode–decode lemma;
+  - (ii) colim_n [∂D^{d−1}, H_n] ≃ [∂D^{d−1}, colim_n H_n] for the hom sequences H_n. At d = 2 this is the diagonal of a double sequence, which is the grid lemma, already known. At d ≥ 3 it is the same question one level down;
+  - (iii) base change of Q([∂Dᵈ, X]) along pairs of stage points. This is the shape of c_X, which cut one gets only from the single-arrow constructor.
+- So the higher cuts are not reached. The route is promising enough to offer in the request.
+- *What this cannot do.* An induction "cut d − 1 for every object, hence cut d" through homs would need Hom_T(qx, qy) to be a model of the cut-(d − 1) signature over Hom_Y(ax, ay)^eq. Its cell constructor is (C-bd) at cut d, so the induction is circular as it stands.
+
+**The request, revised in place again** (`conjectures/outbox/invertibility-cores-exactness-r6.md`, at Anthony's and the coordinator's request).
+- *New item 8:* fibrewise localisation, in the truncation request's wording, and free fibrations for a general map, in that request's item 3 form. "Items 1–7" becomes "items 1–8" wherever a structure is quantified.
+- *Known:* cut one is settled, with the argument in outline. Points suffice at d = 1. The three obstacles at d ≥ 2. The encode–decode sketch.
+- *Lead:* the comparisons for T at every cut d ≥ 2. Routes, in order: the cut-one argument one dimension up via encode–decode, one-step absorption, and (a′)/(b′). The general form is now with item 8. Then the k-cores. The fallback is now d = 2, the 3-low core.
+- *Item 3:* the two globe tests, absolute and relative, which are (GLB) and (GRPD-intro-rel) read in the ambient. The cut-one outline uses the relative one, not the mixed-cell test.
+- A cold reread is being arranged by the coordinator. Not yet ready to send.
+- *On hold (2026-12-22, coordinator, after Anthony's message about rereads).* The cold read (PR 2076) edited the file. It is now **held unchanged** until three things are done: the review by "Check the strict inner interchange proof", the independent check of its higher-cut sketch, and the repair of cut one above. The outline's "at U it is the arrow case of h_{XT}" has the gap repaired in case 1 above; the final revision will say L₁(1_T). The final revision will lead with what stays open, (a) for general sequences and the k-cores, after trying them in-house with the new method. It will be read once, and then not changed until the researchers answer.
+
+### 1.19 In-house tries at the next lead questions, with the new method [2026-12-22, S64(c⁗)(ix); sketch, unchecked]
+
+Before the final revision of the r6 request, I tried its two remaining questions in-house, with the method that settled cut one: free fibrations, (LOC-fib), and the higher-cut sketch by "Check the strict inner interchange proof" (being checked). That sketch says that the homs of Q(X, i) and every [∂Dᵈ, Q(X, i)] are the colimits over the stages, for every graded sequence. Neither question is answered.
+
+**(a) for a general graded sequence: c_Z for every Z → Y.**
+- *A reduction.* For groupoids, pullback preserves the sequential colimit: every map between groupoidal objects is a cocartesian fibration, so item 7's pseudo base change applies. So it would be enough to know three things:
+  1. the globe objects of Q(X, i) are the colimits of those of the stages: the higher-cut sketch, extended from ∂Dᵈ to Dᵈ the same way;
+  2. Core commutes with the sequential colimit, Core Q(A) ≃ Q(Core A). This is needed to pass to groupoids, where descent applies;
+  3. a map that is an equivalence on the cores of all globe objects is an equivalence.
+- *Where it stops.* (2) is not available. Core is a right adjoint, and the absorption argument that gives it for T used the stage constructors. (3) is density, which is open again (§1.17, ledger S35, DENS). Without the passage to cores, (1) alone returns the same base-change question for the sequence [Dᵈ, X] along [Dᵈ, Z] → [Dᵈ, Y], which is circular.
+- *Fibration replacement does not help.* Z → Y factors through its free fibrations, but Z is not a retract of z ↓ Y or of Y ↓ z over Y: the retraction is the other endpoint.
+- So (a) in general stays open, and the request's general form stays a real question. A positive answer would also settle the density half.
+
+**The k-cores (k ≥ 2).**
+- *A candidate term of the low-core shape.* The k-core test (every cell at a level ≥ k is invertible) has no finite cut. But 𝔻 → ℕ is now a legal INIT signature (`reviews/globe-tests-check-2026-12-22.md` §4). So the stage signature can carry one cell constructor indexed by n : ℕ, at every dimension n ≥ k at once. Over a point of B_N(X) at dimension n, it fills the boundary with a cell over a given invertible n-cell of Y. A₀ evaluates every globe whose cells at levels ≥ k are invertible. This is a finite signature. Its comparisons have the same form as the low cores' at every d, uniformly in n. If the higher-cut sketch holds uniformly over 𝔻, it would give them.
+- *Where it stops: passing.* t must send every cell of T at a level ≥ k to an invertible cell. For the low cores, this used closure of L_d under finite pseudo colimits, proved one cut at a time with the lifting rule at the cut below. For the k-core, the test has no bottom cut to start from.
+  - Through homs, the k-test of a map is the (k − 1)-test on its homs, down to the 1-test, which is factoring through Core and is closed under colimits.
+  - So closure of the k-test would follow from homs of pseudo pushouts being colimits of homs of the pieces. The higher-cut sketch covers sequential colimits, not the pushouts that build each stage. Homs of pushouts are zig-zag colimits.
+  - This is the passing witness the request already lists as known for the 2-core (pseudo triangles and groupoidal fibres), without a general proof.
+- So the k-cores stay open. The request's second question stands, and the ℕ-indexed constructor is worth offering in it as a route.
+
+**For the final revision.** Lead with (a) for general sequences, with this reduction to (2) and (3) stated as known. Then the k-cores, with the ℕ-indexed term and the passing obstacle. The final revision waits on the review, the check of the higher-cut sketch, and the cut-one repair (§1.18).
 
 ## 2. The former SUB
 

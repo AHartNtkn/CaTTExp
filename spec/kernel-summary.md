@@ -9,7 +9,7 @@ The whole kernel on one page: its syntax, its judgments and its rules, with the 
 A, B ::= ⋆ | t →_A u
 t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), operation (§5)
        | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | cone_h              BREP (§6)
-       | Full(L; x. c ms) | ι | ⟨h⟩ | ε_h | ᾱ | E_α                            FULL (§6)
+       | Full(L; x. c : A ms) | ι | ⟨h⟩ | ε_h | ᾱ | E_α                        FULL (§6)
        | Sub(L; π) | ι | ⟨h⟩ | ε_h | β̄ | E_β | ē                               SUB (§6)
        | f ∘ ⟪L, g, R⟫ | coh_{Π,A}[σ]                                          planar composite and its coherences (§8)
 σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
@@ -17,6 +17,8 @@ t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), opera
 Φ    ::= (Θ, θ)                              cone target: a finite diagram
 ```
 The comparison cells β_σ, cone_h, ε_h, E_α and E_β are `inv`, and their inverses are the ones (DES) gives (§4). A constant is an operation symbol of empty arity.
+
+**Displayed boundaries.** In raw syntax every term argument of a former is written with its type, unless the arguments beside it fix that type. In coh_{Δ,A}[σ] and h[σ], σ passes every face as an entry. FULL's body carries its type A, ⟨h⟩ carries W, the lifts ᾱ, β̄ and ē carry the faces of their arguments, and the cells in evidence carry their types. This sheet omits the types that the context gives. The choice concerns the syntax only: types are unique, so terms with and without displayed types correspond one to one (ch. 1, §1.1).
 
 | Judgment | Reading |
 |---|---|
@@ -95,6 +97,18 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 (OBJ-k)     t has 0-target C,  C grpd_k,  hd(t) ≥ k                          ⟹  t inv
 (OBJ-seg)   some p < m with Σ_{p<h≤m} dₕ ≥ k and the 0-target of xₘ[γ] grpd_k  ⟹  g[γ] inv
 ```
+- One mark rule binds a point variable, as FULL-uni's premise does. It adds no term:
+```
+(INV-pt)    α a k-cell between maps W → Z, k ≥ 1,  α ps,  Γ, w : ⊤ → W ⊢ (w ; α) inv   ⟹  α inv
+```
+  Here W, Z and α do not mention w. The decision procedure does not apply it at W = ⊤, and it does not meet its ps premise by (INV⇒PS) on the same α.
+- Generic parameters may be restricted to globes, and the relative groupoid mark has an intro:
+```
+(GLB)            in (MIX-intro) and in (SUB-uni)'s tail premise (so in (GRPD-intro)), a generic X : ⋆ may be
+                 U ⊗ 𝔻_n with U grpd_1, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes); instance (GLB-Σ): X := U, U ⊗ ΣA
+(GRPD-intro-rel) Γ, X : ⋆, α a generic level-k cell of 𝒦(X, S), β : (fp ⇒ gp)^{inv}, γ : (α ▹ p ⇛ β)^{inv} ⊢ inverse data for α
+                 ⟹  p : S → T grpd_k (relatively)
+```
 - (LIFT-inv) covers four kinds of lift: BREP's Λ on cells (where it is called (LAM-inv)), FULL's ᾱ (where it is called (FULL-inv)), SUB's β̄ and ē, and the fillers of (DESC_{k+1}). If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
 
@@ -117,14 +131,14 @@ An operation symbol h has an arity context Γ_h, a type A_h and a decidable vali
 |---|---|
 | ch. 3 | t⁻ˡ, t⁻ʳ, λ_t, ρ_t (DES) |
 | ch. 9 §9.1 | `trinit_Δ`, `trhom_C`, the fillers of (T-init) and (T-hom-pt) |
-| ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib), `tr_c` with the cells of (tr-ps), (tr-nat), (tr-comp) and (tr-map) |
+| ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib), `tr_c`, its lax lift λ_c, and the fillers of (tr-lift) |
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
 ```
 (opq-mark)   Γ ⊢ σ : Δ_o   ⟹   o[σ] m     (m ∈ M_o)
 ```
 
-## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8–6.9)
+## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8–6.10)
 
 ### Positive contexts
 
@@ -188,9 +202,9 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 
 ### FULL: the full sub-object on points with given marks
 
-Γ ⊢ L : ⋆, c(x) is a term over Γ, x : ⊤ → L, and ms is a list of marks, each a cell mark, an object mark or a property scheme (§4).
+Γ ⊢ L : ⋆, c(x) is a term of type A over Γ, x : ⊤ → L, and ms is a list of marks, each a cell mark, an object mark or a property scheme (§4).
 ```
-(FULL-form)   Full(L; x. c ms) : ⋆,   ι : Full(L; x. c ms) → L
+(FULL-form)   Full(L; x. c : A ms) : ⋆,   ι : Full(L; x. c : A ms) → L
 (FULL-mark)   p : ⊤ → L a composite ending in ι            ⟹  c(p) ms
 (FULL-uni)    h : W → L,   Γ, w : ⊤ → W ⊢ c(w ; h) ms      ⟹  ⟨h⟩ : W → Full(L; x. c ms),   ε_h : ι ∘ ⟨h⟩ ≅ h
 (FULL-lift)   u, u′ parallel k-cells of 𝒦(W, Full(L; x. c ms)),  k ≥ 0,
@@ -217,6 +231,14 @@ The groupoid core is L^≃ := Sub(L; ; inv).
 
 (FULL-mark), (SUB-mark) and (SUB-tail) recognise a composite ending in ι in any bracketing, and with identities after it.
 
+### G-abs: abstraction over the points of a groupoid (ch. 6 §6.10)
+
+```
+(G-abs)   G grpd_1,  q : Y → G,  r : P → Y  (none mentioning g);
+          R : Sect(P → Y) → Sect_{g : ⊤ → G}(P_g → Y_g), restriction     ⟹  LIFT for R
+```
+LIFT₀ gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t. Standing constraint: no rule may give a term in a context with a point variable g whose soundness rests on reading g pointwise, such as a path b → g at a generic point of a connected G.
+
 ## 7. Descent (DESC) (ch. 9 §9.2)
 
 **Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. For p : E → X, the context Fib(X) consists of E, p and:
@@ -229,19 +251,20 @@ The groupoid core is L^≃ := Sub(L; ; inv).
 - for each variable v of dimension d ≥ 1 with 0-source x and 0-target y, a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), where B_v := γ(x) ⊗ Dᵈ⁻¹, with one `inv` cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from the faces of v and the lower cells (a composite face is read as the pasting of its data);
 - for each marked v, the mark `inv` on κ_v. For d = 1, κ_v is the comparison of E_x with the pullback γ(v)*E_y. For d ≥ 2 it is the comparison of E_v with the transport along the top cell of Dᵈ⁻¹.
 
-**Transport along lax cells.** One primitive operation. It is not derivable from (CF-1), (CF-hom) and (CF-wh), which lift only families that factor through B × ⟦D¹⟧.
+**Transport along lax cells.** One primitive operation with one lax lift and its universal property. It is not derivable from (CF-1), (CF-hom) and (CF-wh), which lift only families that factor through B × ⟦D¹⟧.
 ```
 (FIB-tr)   (E, p, …) : Fib(X),   c : c₀ ⇒ c₁ a 2-cell between maps B → X (a lax cell, any B)
-           ⟹  tr_c : c₀*E → c₁*E,  a map over B
-(tr-ps)    c pseudo: c = ĉ read through B × ⟦D¹⟧ for some ĉ : B → [⟦D¹⟧, X]^♮
-           ⟹  tr_c ≅ target ∘ ℓ^♮(–, ĉ),  inv         (at B = ⊤: tr_c(e) ≅ the target of the chosen lift of c at e)
-(tr-nat)   h : B′ → B   ⟹  tr_{c ▹ h} ≅ h*tr_c,  inv;        φ : X → X′, E′ : Fib(X′)   ⟹  tr_{φ ∘ c}(E′) ≅ tr_c(φ*E′),  inv
-(tr-comp)  tr_{1_{c₀}} ≅ 1,  and  tr_{c ; c′} ≅ tr_{c′} ∘ tr_c  for composable c, c′,  inv
-(tr-map)   u a k-cell of Fib(X) between (E, p) and (E′, p′), k ≥ 1
-           ⟹  tr_c(u) : tr′_c ∘ c₀*u ⇒ c₁*u ∘ tr_c,  a lax square one level up (for k ≥ 2, its higher form),
-               inv when u is cocartesian
+           ⟹  tr_c : c₀*E → c₁*E,  a map over B,  and
+               λ_c : pr₀ ⇒ pr₁ ∘ tr_c,  a 2-cell between maps c₀*E → E over c ▹ π
+(tr-mark)  λ_c is distinguished: its components at points are cocartesian, and its naturality cells at the cells of c₀*E
+           are distinguished in E's CF-hom tower, at the variance of their level
+(tr-lift)  for all s : W → c₀*E and T : W → c₁*E over B:  LIFT (ch. 7 §7.1) for
+               R_{s,T} := (pr₁ ▹ –) ∘ (λ_c ▹ s) :  cells tr_c ∘ s ⇒ T over B  →  2-cells pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s)
+(tr-cc)    the LIFT₀ filler of (tr-lift) at a distinguished 2-cell (in the sense of (tr-mark)) is inv
 ```
-A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs: E_x := ι_x*E, E_v := tr_{ι_v}(E) along the cocone cell ι_v : ι_x ∘ π_v ⇒ ι_y ∘ γ(v) between maps B_v → S, the boundary cell by (tr-nat) and (tr-comp), and κ_v `inv` by (tr-ps). On cells it uses (tr-map).
+No comparison cell is chosen separately: (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are LIFT₀ fillers at candidate lifts, inv by (tr-cc), and joined by LIFT₁ (spec §9.2).
+
+A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs: E_x := ι_x*E, E_v := tr_{ι_v}(E) along the cocone cell ι_v : ι_x ∘ π_v ⇒ ι_y ∘ γ(v) between maps B_v → S, the boundary cell by the derived (tr-nat) and (tr-comp), and κ_v `inv` by the derived (tr-ps). On cells it uses the derived (tr-map).
 ```
 (DESC₀)       e : Desc^μ(Γ; γ)                             ⟹  glue(e) : ⋆,   gp(e) : glue(e) → S with all the data of Fib(S),   R_μ(glue(e), gp(e)) ≅ e
 (DESC_{k+1})  u, u′ parallel k-cells of Fib(S),  θ : R_μ u → R_μ u′,

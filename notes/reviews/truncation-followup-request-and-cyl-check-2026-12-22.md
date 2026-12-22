@@ -1,6 +1,6 @@
 # Check of the revised truncation request (item 7 and "Follow-up"), and of the reduction of P3 to (Cyl)
 
-2026-12-22, thread "Check the DJ over L derivation". The files are `conjectures/outbox/truncation-from-homs-at-points.md` and `truncation-from-homs.md` §2.1, both at dc926040. The check is by hand, at argument level.
+2026-12-22, thread "Check the DJ over L derivation". The files are `conjectures/answered/truncation-from-homs-at-points-request.md` and `truncation-from-homs.md` §2.1, both at dc926040. The check is by hand, at argument level.
 
 ## Verdict
 

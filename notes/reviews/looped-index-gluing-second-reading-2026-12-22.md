@@ -2,6 +2,8 @@
 
 *Thread "Extend classifiers and fibration colimits", 2026-12-22, ledger S66. Subject: `reviews/looped-index-gluing-check-2026-12-22.md` §4 (by "Check the strict inner interchange proof"), with `conservativity-reduction.md` §9, spec §5.4 (P, Π, Cone), Theorem HSS and the r6 follow-up §§1, 3.1, 5.1. Argument level, by hand.*
 
+> **Update 2026-12-22 (`reviews/looped-index-gluing-k-mark-2026-12-22.md`).** The gap of §2 is repaired. The first half of (K-mark) is proved. The second half is false for free k_r, and is replaced by an induction on the index that uses G1 for the smaller index.
+
 **Verdict.**
 - The idea is right, and step 3 is correct: contract the cone onto its apex by a cone over the cone, then cancel the invertible legs.
 - G1 holds for every admissible choice of the Π's, because only their 𝔉-images are used.
@@ -88,3 +90,33 @@ I could not settle (K-mark) here. Lax-naturality cells at invertible 1-cells are
 **Verdict on PR 1988's Tr_n.** It holds, on the same terms as G1, once two things are in place:
 - (K-mark) of §2;
 - the two conventions: Tr_n's boundary terms equal the P′-images, or comparisons are added; and the choices are local.
+
+## 7. Reading of the repair (`reviews/looped-index-gluing-k-mark-2026-12-22.md`, PR 2014), §§2–5
+
+**Verdict: the repair holds.** It closes the gap of §2 above. (G) holds for Cone and for every Tr_n over every finite unmarked index, for every admissible choice of the cone terms. Its inputs are Theorem HSS over Cone(R; c) and Tr_n(R; c) for pasting R, the r6 follow-up §1, and convention (T2). §2 above was right that step 1 needed joins. It was wrong that those joins fall outside G1: they reduce to G1 for the smaller index (§4 there). The minor points below need no change of substance.
+
+**§2, Proposition 1 and Corollary 2 (invertibility).**
+- *Correct.* The key step is replacing Π by a layered L with the same image and moving the invertible J : Π → L, which lives over Cone(R; c) before the second cone is taken. Then (Φ2) and (Φ3) reduce everything to top words.
+- (Φ2) needs the whiskered part Φ(σΠ) ∗ … ∗ J of Φ(J)'s type to be invertible. It is, because J is invertible and whiskering preserves invertibility. One sentence would make this explicit.
+- *The top-word claim is right.* Every top word of P(v) begins with p_s, s of hom-dimension ≥ 0, that is, a cell of Γ of dimension ≥ 1. The only word that would begin with an object leg is the cone over the empty word, and it is not top-dimensional.
+  - Wording: "object" means hom-dimension 0 in the definition of ε, and an object of R in "the one bad case p_x ⊗ ρ". I misread this at first, and a reader may too. Say "a cell of hom-dimension 0 (a 1-cell of R)" in the first place.
+  - The phrase "or another invertible factor of positive dimension" in step 3 is not used. Drop it.
+- *Corollary 2.* ρ = m ∘ Cone(Cone γ) is a well-typed substitution, and Proposition 1 applies to it as it stands. No pasting-level comparison is needed. This is the step §2 above thought was missing, and it is not needed.
+
+**§3 (the second half fails for free k's).** The model is right. The obstruction k_f − k_g is real, and it does not matter, since §4 replaces that half.
+
+**§4, Proposition 3 (existence of m).**
+- *Correct.*
+- At a face s, y₀ = K_{χ(s)} and y₁ = u_s[Cone χ] are both values at p′_{p_s} of two well-typed substitutions that agree below. After transport along the lower comparisons (the cylinder action of the raw type term) they are parallel, y₀, y₁ : X → Z.
+- y₀⁻ ; y₁ is an invertible loop at Z. Z is P(χ(s)) whiskered by the lower K's, which are invertible, so whiskering is an equivalence of homs and the loop corresponds to a loop at P(χ(s)) with fixed type. Everything lives in H Cone(Γ₀; c), and m is defined there already, so G1 for Γ₀ applies. There is no circularity.
+- *Loops in Γ.* The comparisons are indexed by the faces s of Dⁿ, not by their images χ(s). When two faces have the same image (α : 1_f → 1_f), their comparisons are chosen independently, and nothing has to agree. The note says "loops do no harm"; it should say that this is the reason.
+
+**§5, Tr_n.**
+- *Invertibility: correct.* The top chain of the value over (l, v) is l ⊗ (top chain of P(v)), so every top word begins with (l, s) for the same l. At minus cells and the top, Φ((l, s)) has identity image and is invertible, and the argument of Proposition 1 applies over Tr_n(R; c).
+- *Existence of m without (T1): correct, with one step to state.* At a face where p_{l′} is a generator, the join between Φ(N_{l′}(a)) and N_{p_{l′}}(a) is built by acting with P′(Π_{l′}(R, B)) on a cylinder of comparisons at the arguments, followed by the pasting-level join. That cylinder must also contain comparisons at the variables p′_{(l, r)} with p_l = 1. Those are joins of invertible cells, obtained by G1 for the earlier index as in Proposition 3. The text covers them only by "two candidates differ by an invertible loop". Say explicitly that the cylinder has both kinds of entries.
+- *(T2) is needed and suffices for the k⁺ step.* The value over (k⁺, u) uses only variables over closure(k⁺) when the choices are local. The support lemma keeps an invertible loop there. That subcontext is literally Tr_k, where k⁺ is the top, so G1 for Tr_k applies, by induction on n.
+- *(T1) is not needed*, since the comparisons replace it. I agree.
+
+**Input to state.** HSS over Tr_n(R; c) for every pasting R and every n is taken from `unified-engine.md` §5.3 ("Consequences"), at the status of Theorem HSS. Proposition 1 for Tr_n and the pasting-level joins in §5 use it. Record that status next to the result.
+
+**Still open.** Desc^μ and indices with marked generators, as the note says.

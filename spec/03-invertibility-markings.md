@@ -110,6 +110,13 @@ Below, `coh_{Γ,A}[γ]` is an L-coherence and g ranges over the generators of U(
 
 (OP-ps) concludes only at hd ≥ 1, like (INV⇒PS). At hd(t) = 0 the Gray cell y ⊗ t of an earlier y is a whiskering of y, so "t ps" would say that every earlier positive cell is invertible. That is false in general, for example for a composite of two `inv` arrows, and it holds only when every such whiskering is invertible anyway, e.g. when the 0-target of t is `grpd_1`. No rule reads `ps` at hom-dimension 0 ((PS-fac) and (OP-ps) read it on factors with dⱼ ≥ 1), so the premise matters only for which arguments meet a declared `ps` mark on an arrow variable.
 
+**Pointwise detection.** One mark rule binds a point variable, as FULL-uni's premise does:
+```
+(INV-pt)    α : f ⇒ g a k-cell of 𝒦(W, Z), k ≥ 1, as a cell between maps, with W, Z, α not mentioning w;
+            α ps;   Γ, w : ⊤ → W ⊢ (w ; α) inv                               ⇒  α inv
+```
+It adds no term. A pseudo cell between maps is `inv` when it is `inv` at a generic point. With (INV⇒PS) and whiskering, α inv holds exactly when α ps holds and α is `inv` at a generic point. *Soundness:* in ωCat_lax a cell of Fun^lax(W, Z) is invertible iff its adjunct inverts x ⊗ τ for every cell x of W, objects included (Theorem 2.2′ of `notes/invertibility-markings.md`, full form). `ps` gives this at cells of dimension ≥ 1, and the premise gives it at objects. The ps premise is necessary: without it, a lax cell with identity components would be `inv` (`Descent/FibTrPointwiseCC`). *Decision:* the search does not apply (INV-pt) at W = ⊤, where the conclusion follows by transport along ⊤'s unit cells, and it does not meet the ps premise by (INV⇒PS) on the same α. (INV-pt) is admissible when W is presented by points and cells (μΔ, INIT), by (LIFT) and (LIFT-inv). Its content is at abstract W. Checked in house (`notes/reviews/inv-pt-check-2026-12-22.md`; ledger E26). Proposed in `notes/truncation-from-homs.md` §8.2, where it gives (T-hom-pt)'s mark in presentable models. (T-hom-pt) stays primitive, because it also supplies the filler as a term.
+
 Pseudo is **one-sided**: (PS-fac) needs the *later* factor to be pseudo. (INV-fac) and (INV-obj) are symmetric. The premises of (PS-fac) and (OP-ps) are top-only `ps`, not `ps*` (ledger S47): a pseudo modification with lax boundaries already propagates. For example, with m : β ⇛ β′ marked ps and β, β′ unmarked, the whiskering f ◁ m is ps, and the Gray cell α ⊗ m is inv for any earlier α of hom-dimension ≥ 1.
 
 **Example (a): naturality of a pseudo transformation.** α : F ⇒ G : B → C and an element arrow f : x → y of B, f before α. The naturality cell is the Gray cell of f ⊗ α, from α_x ; Gf to Ff ; α_y.
@@ -232,7 +239,7 @@ The marks are proof-irrelevant judgments. This form was compared against an equa
 - **Its cost.** `inv` is not *saturated*: it is not closed under ICaTT's inv-intro. In Γ₁ = (x : a → b)(y : b → a)(l : y;x ⇛ 1)^inv(r : x;y ⇛ 1)^inv, x is invertible in every model, but x is not derivably inv (**Agda-checked**, `Gray/MarksSaturation.agda`). In fact no 1-cell a → b is derivably inv (**proved** on paper). One dimension up, the naturality cell of a lax transformation at such an x is invertible in every model and not derivably so (**Agda-checked**).
 - **Theorem (saturation vs decidability).** No sound judgment on raw terms is decidable, uniformly in Γ, if it contains the marked variables and the coherence-case cohs and is closed under inv-intro, (OP-inv), (INV-fac), (DES) and (DES-inv). This holds already for one object, 1-cells and inv-marked 2-cells. **Proved** (`notes/marking-alternatives.md` Theorem 3.3), by reduction of the unit problem of finitely presented monoids (Narendran–Ó'Dúnlaing–Otto 1991).
 
-**The evidence layer.** *Evidence* for a mark is a finite term, a witness that the cell is invertible (or pseudo), which the checker verifies. `t m by e` says that t has the mark m by evidence e. This is the (S-intro) and (S-sub) part of the scheme rules (§3.9), written out for Inv.
+**The evidence layer.** *Evidence* for a mark is a finite term, a witness that the cell is invertible (or pseudo), which the checker verifies. `t m by e` says that t has the mark m by evidence e. This is the (S-intro) and (S-sub) part of the scheme rules (§3.9), written out for Inv. In evidence that is an argument of a term, every cell is written with its type (chapter 1, §1.1, "Displayed boundaries"). The grammar omits these types.
 ```
 e ::= !                                   the judgment itself (ICaTT's evidence erased)
     | inv(t; s, s′, l, r; e_l, e_r)        inv-intro: l : s ; t → 1, r : t ; s′ → 1
@@ -344,6 +351,24 @@ Trunc_n(C : ⋆)  :=  ∀ u, v parallel cells into C of level ≥ n + 1.  ∃ f 
 **Trunc_n is defined, not built in** (ledger S74, `notes/trunc-definable.md`). Its ∀ over every level ≥ n + 1 reduces to one cell. By Yoneda, (TRUNC-intro)'s generic witness is a single filler fill_C : u₀ → v₀ of the universal parallel pair of level n + 1 over the finite limit P_{n+2}(C) (chapter 9, §9.1). The fillers at higher levels are derived from it with the Gray naturality of fill_C in place of path induction, once the `grpd_{n+1}` mark makes everything above level n + 1 invertible. So `C : ⋆^{≤n}` is notation for the telescope `(C : ⋆)^{grpd_{max(n+1,1)}}, fill_C` (plus a point at n = −2), its projections `fill`, `ctr` are definitions, and (TRUNC-intro) is a substitution. The same reduction does not apply to Grpd_k: invertibility at hom-dimension k does not give k + 1.
 
 **Grpd_k is defined, not built in** (ledger S78, `notes/grpd-datum.md`), by a map into a sub-object: `(C : ⋆)^{grpd_k}` is the retract datum s_C : C → C^{≃k}, ε_C : ι ∘ s_C ⇒ 1_C (ε_C `inv`) over SUB's k-core (§3.2). (GRPD-intro) is SUB-uni at h := 1_C, whose tail premise is (GRPD-intro)'s premise met by evidence. It is a substitution, as (TRUNC-intro) is. (OBJ-k), its (S-∀) instance, is admissible from the datum (§3.3). The entailments `grpd_k ⇒ grpd_{k′}`, `grpd_1 ⇒ linv_p`, `linv_p ⇒ linv_{p′}` are SUB-uni at ι or 1_C.
+
+**Globe restriction of generic parameters (GLB) and the relative intro (GRPD-intro-rel)** (ledger E27; `notes/globe-tests.md`, checked in `notes/reviews/globe-tests-check-2026-12-22.md`).
+```
+(GLB)    In the premise of (MIX-intro) (chapter 8, §8.1) and in the tail premise of (SUB-uni) (chapter 6, §6.9),
+         and so in (GRPD-intro), a generic parameter X : ⋆ may be replaced by U ⊗ 𝔻_n,
+         with U : ⋆ grpd_1 and n : ⊤ → ℕ generic.  (MIX-intro) takes separate parameters
+         U ⊗ 𝔻_n for X and U′ ⊗ 𝔻_{n′} for Y.
+(GRPD-intro-rel)   p : S → T,  S, T not mentioning X, α;
+         Γ, X : ⋆, α : a generic level-k cell of 𝒦(X, S),  β : (fp ⇒ gp)^{inv},  γ : (α ▹ p ⇛ β)^{inv}
+           ⊢ inverse data for α
+         ⟹  p grpd_k (relatively)                 (X may be restricted by (GLB))
+```
+- *The globes.* 𝔻 → ℕ is the INIT signature with one sort over the base ℕ: 𝔻 over ℕ (p), z : ⊤ → 𝔻 over 0, s, t : ℕ → 𝔻 over suc, and c : s ∘ p ⇒ t ∘ p : 𝔻 → 𝔻 over suc ∘ p, an unmarked (CELL). Its fibres are 𝔻₀ ≃ ⊤ and 𝔻_{suc n} ≃ Σ𝔻_n, so 𝔻_n ≃ ⟦Dⁿ⟧ at closed n. The family n ↦ (maps 𝔻_n → S) is the finite limit [𝔻, S ⊔ ⊤] ×_{[𝔻, ⊤ ⊔ ⊤]} ℕ, so ℕ-induction (§9.4) can build the inverse data uniformly in n. In (MIX-intro), X := 𝔻_n tests the (n+1)-globes of W, because the factor ⟦D¹⟧ is separate. So a lax cell fails already at n = 0.
+- *Simple instance (GLB-Σ).* The two parameters X := U and X := U ⊗ ΣA, with A : ⋆ generic and unrestricted, are an instance of the schema: a stronger premise, since A := 𝔻_m gives 𝔻_{m+1}. They contain every globe, since D⁰ = ⊤ and Dʲ⁺¹ = ΣDʲ. This is a finite list of premises with no ℕ and no recursion. It is enough for the cores line's cut one.
+- *Soundness.* Both soundness proofs, (MIX-intro)'s (`notes/no-go-reexamined.md` §1.6) and (GRPD-intro)'s (`notes/grpd-locality.md` §9.3′), instantiate X only at globes with U = ⊤. (GRPD-intro-rel) is a substitution into the relative reading of §9.3 ("a cell u of S of level ≥ k is `inv` as soon as u ▹ p is"). It uses the collapse q′ : Dʲ ⊗ Dᵏ → Dʲ⁺ᵏ, which sends e_i ⊗ e₀ ↦ e_i, e_i ⊗ e_b ↦ 0 for i < j and b ≥ 1, and e_j ⊗ e_b ↦ e_{j+b}. So α := u ∘ q′ has degenerate components at the lower cells and u at the top, and (α ▹ p) is `inv` exactly when u ▹ p is, by Theorem 2.2′ of `notes/invertibility-markings.md`. The other collapse q, with the faces of u among α's components, would give only the weaker core-relative mark. The hypothesis is the marked telescope β, γ, because the kernel marks variables, not composites. Marks are judged at each instantiation of Γ.
+- *Collapse.* A non-inverted mixed cell e_i ⊗ e_j is seen at X := Dⁱ⁻¹, Y := Dʲ⁻¹. p := D² → D¹ collapsing the 2-cell is rejected at k = 1. The absolute mark still follows from the relative one only when the base carries it, so ledger S82 D3 does not return.
+- *Why the groupoid parameter.* For cut one of the cores line, the inverse data at U ⊗ ΣA chooses a lift z ≃ q x from t z : U → Core(Y), and that choice needs U to be a groupoid. With an unrestricted X the premise cannot be met there.
+
 
 **Gain.** Towers the `inv` marks cannot express become declarable, for example right inverses at every level and adjoints at every level. Every judgment of §3.3–§3.7 is unchanged.
 

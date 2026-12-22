@@ -87,6 +87,8 @@ DagOperations.v
 Kernel/Examples.v
 Kernel/BrepExamples.v
 Kernel/HookExamples.v
+Kernel/ObjectGrades.v
+Kernel/ObjectGradesExamples.v
 DagPacked.v
 DagGray.v
 Design/HeadKernel.v

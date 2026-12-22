@@ -1,6 +1,6 @@
 # (DESC-tr) from finite descent and initial models
 
-*2026-12-22, "Verify coherence for homwise Steiner diagrams". Argued by hand. **Independently checked: correct with three fixes** (`reviews/truncation-descent-derivation-check-2026-12-22.md`), F1 in §2, F2 in (U) and F3 in Lemma E, all applied here. No term was run in a checker.*
+*2026-12-22, "Verify coherence for homwise Steiner diagrams". Argued by hand. **Independently checked: correct with three fixes** (`reviews/truncation-descent-derivation-check-2026-12-22.md`), F1 in §2, F2 in (U) and F3 in Lemma E, all applied here. No term was run in a checker. The spec states (DESC-tr) as a lemma (§9.2).*
 
 **Claim.** (DESC-tr) (spec §9.2) follows from finite descent (DESC at μ = all) and INIT, for every n ≥ −2, over every groupoid Y in every context. The two researcher rounds (`conjectures/answered/truncation-descent-2026-12-14.md`, `-r2-`) left essential surjectivity open. They allowed at most initial algebras of *polynomial* functors. The kernel's INIT is stronger: the source of an entry may contain finite limits and colimits of the sorts, and a sort may lie over ℕ. That is what the proof uses.
 

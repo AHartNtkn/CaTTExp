@@ -88,7 +88,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (DESC₀) | glue, gp with its Fib data, R_μ(gp e) ≅ e | two gluings of one e | (F) with the next row. The Fib data are determined by gp, by (H) |
 | (DESC_{k+1}) | v, R_μ v ≅ θ | | (F). An `inv` θ meets the cocartesian condition, so the join of two lifts exists at a partial μ too |
 | (DESC-cc), (DESC-univ) | marks | | (P) |
-| (DESC-tr) | glued families and maps, with comparisons | the gluing by (DESC₀) when Y is a colimit | (F), **once stated as a lifting rule.** Wording repaired: §3.4 |
+| (DESC-tr) | glued families and maps, with comparisons | the gluing by (DESC₀) when Y is a colimit | (F), **once stated as a lifting rule.** Wording repaired: §3.4. A lemma since 2026-12-22 (`truncation-descent-derivation.md`) |
 | (LOC-fib) | Fib data on q_L; marks; that G → L and Loc(f) are maps of Fib | the pushout's universal property | (H) for the data. The rest are properties of maps that the pushout already gives: (P) |
 | (FIB-tr), (tr-mark), (tr-lift), (tr-cc) | tr_c with one lax lift λ_c over c; for each candidate lift, a filler tr_c ∘ s ⇒ T with its comparison | a second filler over the same candidate; the cell from ℓ^♮ at a pseudo c; composites of base changes and of transports | (F): (tr-lift) is LIFT, so two fillers over one candidate are joined by LIFT₁. The comparisons (tr-ps), (tr-nat), (tr-comp) and (tr-map) are derived fillers. (tr-mark) and (tr-cc) are marks: (P). Soundness of (tr-lift) for families is ledger E25 |
 

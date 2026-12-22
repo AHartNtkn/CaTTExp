@@ -1,6 +1,6 @@
 # Check of Lemma Cyl′ and the directed closed formula (`kernel-soundness.md` §41.1, PR 1792)
 
-*Thread "Check the strict inner interchange proof", 2026-12-22, at the coordinator's request. By hand, argument level. Nothing was run. §41.1 works out a sketch by the author of this check (`lemma-cyl-check-2026-12-22.md` §4), and §2 below replaces one of its proofs. So §2 needs a reader who is neither of us.*
+*Thread "Check the strict inner interchange proof", 2026-12-22, at the coordinator's request. By hand, argument level. Nothing was run. §41.1 works out a sketch by the author of this check (`lemma-cyl-check-2026-12-22.md` §4), and §2 below replaces one of its proofs. §2 was read independently (`lemma-cyl-directed-closed-formula-check-2026-12-22.md`), and its corrections F1–F3 are applied.*
 
 ## 0. Verdict
 
@@ -41,22 +41,25 @@ The case that would fail is a transition that is itself directed: then σ_β ⊗
 - The planar analogue is cited from a theorem on space-valued operads. In that theorem nothing is said about hom-objects in a monoidal category that is not symmetric.
 
 **Repair: directed cells as inputs.** Let □ be the monoidal category of Gray cubes, as a full subcategory of (Cat_ω, ⊗). Encode a pair P = (𝓜, 𝓔) as a planar ∞-operad P̂ with *spaces* of operations:
-- its colours are the objects of P and one colour ⟦K⟧ for each cube K;
-- P̂(x⃗, ⟦K⟧; y) = Map(K, 𝓔(x⃗; y)), and the cube colours among themselves form □.
+- its colours are x♭ and x♯ for each object x of P, one more colour I♯ for the empty word, and ⟦K⟧ for each cube K;
+- P̂(x⃗♭; y♭) = 𝓜(x⃗; y);
+- P̂(x⃗♭, z♯, ⟦K₁⟧, …, ⟦K_m⟧; y♯) = Map(K₁ ⊗ … ⊗ K_m, 𝓔(x⃗, z; y)) for m ≥ 0, and the same with I♯ in place of z♯ and 𝓔(x⃗; y), which covers constants and relates x♭ to x♯;
+- the cube colours among themselves form □, and there are no other profiles.
 
-A cube input is a time slot, as in chapter 8's shape inputs. Composition along the spine puts K_β before K_α, and restriction along K → K_β ⊗ K_α gives the Gray composition. A node off the spine has an input to the right of its time slot, and P̂ has no operation that moves it. So P̂ builds in the restriction of §2.3. Cubes are dense in (∞,ω)-categories (Campion, arXiv:2209.09376), so the functor K ↦ P̂(x⃗, ⟦K⟧; y) determines 𝓔(x⃗; y).
+A cube input is a time slot, as in chapter 8's shape inputs. A ♯ output can only be plugged into the last object slot. So cube inputs stay together at the end, in the order leaf first, and composition along the spine is the Gray composition. The typing builds in the restriction of §2.3. It makes P̂ an ∞-operad over BM: a left 𝓜-module with a right action of □. Cubes are dense in (∞,ω)-categories (Campion, arXiv:2209.09376, in the inductive sense), so the operations with one cube input determine 𝓔(x⃗; y).
+
+*(Corrected after `lemma-cyl-directed-closed-formula-check-2026-12-22.md` F1–F3. The first version had untyped colours, and then composition into a slot that is not the last has no value. That check also lists P̂(x⃗♭; y♯). It is left out here, because an operation into ♯ over BM has exactly one ♯ input. I♯ takes its place.)*
 
 A map of pairs P → Q is a map P̂ → Q̂ that is the identity on □. An arrow of such maps with squares invertible in every dimension is an arrow in Alg_{P̂}(Q̂) that is constant on □.
 
-**Proof of the formula.** All steps are about space-valued planar operads.
-1. By the planar form of Higher Algebra 2.4.3.18 (`lemma-cyl-check-2026-12-22.md` §2), arrows of algebras of P̂ in Q̂ are algebras of P̂ × [1]^⊔. Its colours over a cube are (K, 0) and (K, 1), joined by a unary operation e_K.
-2. Being constant on □ means that every e_K is sent to an identity. So the operad wanted is the localisation of P̂ × [1]^⊔ at the e_K, with (K, 0) and (K, 1) identified.
-3. Let R be the full suboperad on the colours (x, i) and (K, 0). Precomposition with e_K gives a map ρ : P̂ × [1]^⊔ → R that is the identity on R and sends (K, 1) to (K, 0). The e_K form a transformation from ρ, followed by the inclusion, to the identity. After inverting them it is an equivalence. So ρ is the localisation.
-4. The operations of R are
-   R((x⃗, i⃗), (K, 0); (y, j)) = P̂(x⃗, ⟦K⟧; y) if every iₖ ≤ j, and empty otherwise.
+**Proof of the formula.** All steps are about space-valued ∞-operads over BM.
+1. By Higher Algebra 2.4.3.18, which holds for every ∞-operad, with the fibre taken over BM as `lemma-cyl-check-2026-12-22.md` §2 takes it over Assoc, arrows of algebras of P̂ in Q̂ are algebras of P̂ × [1]^⊔. Its colours over a cube K are (K, 0) and (K, 1), joined by a unary operation e_K.
+2. Being constant on □ means that the restriction to □ × [1]^⊔ factors through the projection to □. So the operad wanted is the pushout of P̂ × [1]^⊔ along that projection. The argument of step 3, applied to □ × [1]^⊔ alone, shows that the projection is the localisation at the e_K. So the pushout is the localisation of P̂ × [1]^⊔ at the e_K.
+3. Let R be the full suboperad on the colours over objects, with any level, and the (K, 0). Precomposition with e_K gives a map ρ : P̂ × [1]^⊔ → R that is the identity on R and sends (K, 1) to (K, 0). The e_K form a transformation from ρ, followed by the inclusion, to the identity. After inverting them it is an equivalence. So ρ is the localisation.
+4. The operations of R are those of P̂ if every level iₖ of an object input is ≤ j, and there are none otherwise.
    A cube puts no condition on j, because its level is 0. By the density of cubes, this is the hom-object 𝓔(x⃗; y) or the empty one. ∎
 
-This uses the theorem within its hypotheses. It does not need V-bimodules, ends, or a symmetric tensor. It also covers directed cells in any gap, not only on the spine, because P̂ has such operations where they exist.
+This uses the theorem within its hypotheses. It does not need V-bimodules, ends, or a symmetric tensor.
 
 *What is still cited.* That maps of pairs are maps of P̂ over □ is the equivalence between enrichment and weak action. For categories it is Heine's theorem (arXiv:2009.02428). For the pairs here it can be taken as the definition of the structure, since the ambient has all these operations.
 
@@ -84,5 +87,5 @@ This uses the soundness of the collapse for the combined form over **Π** (`inv`
 ## 5. Owners
 
 - The replaced arguments: noted at the top of §41.1. "Prove the whole kernel sound" may fold them in.
-- §2 needs an independent reader. Ledger E20.
+- §2 was read independently, and the corrections are applied. The semantic half of E20 is complete at argument level.
 - The syntactic form (`inv` squares together with directed spine cells, and acceptance of the (HR) cells): "Settle chapter 8's multimap judgment", unchanged.

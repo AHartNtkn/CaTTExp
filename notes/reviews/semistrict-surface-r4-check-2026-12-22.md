@@ -38,6 +38,8 @@ B is any object, X a sort over B with p : X → B.
 
 *Proof of (c).* The limit in the category of pairs (M, X → B(M)) has as its X the pullback in the definition. Limits commute with pullbacks. If B is good, B(lim M_a) → lim_{D^▷} B(M_a) is invertible, hence so is its pullback. ∎
 
+*Correction (`init-base-rule-check-2026-12-22.md`): the statement below is false when a base depends on earlier sorts, and it covers `inv` marks only. It holds if every sort in the target of a marked entry, and in the source of a marked operation, is tame (spec §9.3), and t_Δ satisfies every mark on entries.*
+
 **Theorem 2.2.** Let Δ satisfy: sources accessible; targets in the target grammar; every operation or cell into T over a term into T♭; the source of a marked operation built by Lemma 2.1 (a) and (b) from sorts; bases of sorts that receive a marked entry good; t_Δ satisfies the `inv` marks; object marks relative to the bases. Then Mod(Δ) is accessible and has all limits, with t_Δ terminal. So it is presentable and has an initial object.
 
 *Proof.* By induction on the entries. Each restriction Mod_{j+1} → Mod_j preserves limits, and t extends.

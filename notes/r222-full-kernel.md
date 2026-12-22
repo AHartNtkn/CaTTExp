@@ -141,15 +141,6 @@ Both readings rest on the model structure on marked algebras used in `reviews/br
 
 *Check: `reviews/brep-bound-context-2026-12-22.md`. The first draft used (N_Δ), the action of terms over Δ on strong model morphisms, in its step 2. Steps 3 and 4 never used it. Step 4 also gave the wrong reason: T changes θ, but does not compare p[e⁻e] with p. The argument below is the review's. It uses only BREP's own rules and one explicit strong morphism.*
 
-*Third reading (`reviews/brep-transport-lemma-second-reading-2026-12-22.md`): holds at sketch level at every depth.* Its precisions are folded in here:
-- At depth ≥ 2 the σ's chosen for N_h may involve lower components N_e of the same layer. So the copy must be ∂N′_h := ∂N_h[N′_e/N_e], σ's included. Only then is r(∂N′_h) = r(∂N_h) literal.
-- The copy-side inclusion is also a weak equivalence, so the towers are path objects. That is what "towers model the mapping cells" needs.
-- Only σ and N need to be `inv`; M may be directed. With directed modifications the mapping object is a hom ω-category, not a space, and precomposition still acts on it.
-- The direction is right: precomposition by φ sends a map out of A(J(Θ)) (a cone at end 0 with a cylinder) to a map out of A(Cone(Θ)) (the transported cone).
-- "Lying over" means up to ~, and "up to unitors" means up to whiskering by coherences.
-- Whiskering along a general cut j uses FHM. `CaTTExp.Surface.LemmaGLevel1` covers only whiskering by a 1-cell, at the first level.
-- Independence of the choices follows from r being essentially injective on homs; ELid is not needed for it.
-
 *Second reading (this thread, 2026-12-22, as an independent reader of the review's §§2–3).* The argument holds at sketch level. I re-derived each step of Lemma 2's chain: β at the identity model, naturality of Q in the apex, β at r with π_s[r] = π_{s∘r}, Q R[r] ~ id, and BREP-cone along m, followed by η and Λ on cells. The left-inverse trick then makes c `inv`. Two points the review leaves implicit, neither of which blocks the argument:
 - In Lemma 1, a declared **cell** of Δ needs a component of m that is a cell one level up, compatible with the components already chosen. It comes from the surjective half of Lemma G one dimension up, as for operations.
 - Q must be stable under substitution, so that the trick can be applied a second time to c_{r,Q}. It is: R[r] is stable, and the action Φ₁(m) is stable because BREP-cone is a rule in every context.
@@ -172,22 +163,22 @@ Both readings rest on the model structure on marked algebras used in `reviews/br
 
   The steps use BREP-β for c′, naturality of R′ in the apex, BREP-β for c, and BREP-β for the composite. At the generic model, BREP-η and Λ on cells then give an `inv` cell between the two maps.
 - *(F2).* A cell between changes (s, R) ⇒ (s₁, R₁) consists of an `inv` strong model morphism m : s ⇒ s₁ and an `inv` modification R ⇒ R₁ over the cone action of m. Together with BREP-cone along m, it gives an `inv` cell R π_s ⇒ R₁ π_{s₁}. Λ on cells (W ⊗ D¹ for W) turns this into c_{s,R} ⇒ c_{s₁,R₁}. Higher cells are the same with W ⊗ Dᵏ.
-- *Coherence.* In mapping-space form, BREP's universal property says that maps W → ∀Δ.Φ are equivalent to cones at the generic model, by Λ with β and η, at every level. All comparisons above are chosen in such mapping spaces, between maps whose cones are joined by `inv` cells. So the space of choices is contractible, and the associativity, unit and higher coherences of (C3)–(C5) follow as in §4.3.
+- *Coherence.* In mapping-space form, BREP's universal property says that maps W → ∀Δ.Φ are equivalent to cones at the generic model, by Λ with β and η, at every level. So each comparison above is determined, up to a contractible choice, by the cone-level cell that it lifts. The associativity, unit and higher coherences of (C3)–(C5) then come from those of β, of R and of the cone cells.
+- *From cylinders to pairs (s, R).* The pair of a composite cylinder is joined to the composite of the pairs, declaration by declaration. This uses the coherent action of the heads in Δ and θ, by induction on formation order.
+- *(C2′).* At the reflexivity cylinder there is a cell (s, R) ⇒ (id, id), by (C2′) for those heads and §3.5's. (F2) and η then join c_{s,R} to the identity.
 - *Uses.* BREP's rules, §3.5's T (for R), Lemma 1 (sections), and stability of the R's under substitution. It does not use (N_Δ).
 
-**(N_Δ), for the record (review §4).** It is proved from BREP-β and BREP-cone for cones out of an object over Γ. It is also proved for κ : S → S′ when S and S′ satisfy the target condition, via the bound context Δ, w : Y → S(X). For other sources (coproducts, X ⊗ X), it would need a span translation of every head. Nothing in S66 needs it.
+**(N_Δ), for the record (review §4).** It is proved from BREP-β and BREP-cone for cones out of an object over Γ. It is also proved for κ : S → S′ when S and S′ satisfy the target condition, via the bound context Δ, w : Y → S(X). For other sources (coproducts, X ⊗ X), it would need a span translation of every head. S66 needs it only for `lim` objects, in the actions on u and w.
 
 **Agda.** `CaTTExp.Surface.BREPBoundContext` (`--safe`, no postulates) checks Lemma 2's chain from BREP's rules taken as an interface, 1-truncated: c′ ∘ c ~ 1. It also checks the conclusion, that two left inverses in a row give an inverse. Lemma 1, the essential bijectivity of R, and the fact that c′ is again of the form c_{s,R} are hypotheses. Independent honesty review passed (PR 1284).
 
-**Reread at a general Φ under the current cone rule (2026-12-22, after `reviews/brep-higher-forms-recheck-2026-12-22.md`) [argued, unchecked].** Since PR 1731, (cone) is a rule only for Φ = X_i. For other Φ, (cone_Φ) gives the pair (u, w), and cone_m is notation for a composite: Φ(m) applied to u⁻ at σ, then Φ of the X_i case at m, then u at τ. The η used in Lemma 2 is derived (Λ on cells of β). The argument above survives as follows.
-- *Lemma 2's chain.* The step Φ₁(m)(π_{s∘r}) ~ π uses only an `inv` cell of the type of BREP-cone along m. The composite has that type, and it is `inv` because u, w and the X_i case are. BREP-η is now Λ on cells of β, which has the same type and is `inv` by (LAM-inv). So the chain and the two-left-inverses trick are unchanged.
+**Reread at a general Φ under the current cone rule (2026-12-22, after `reviews/brep-higher-forms-recheck-2026-12-22.md`) [sketch, checked: CORRECT WITH FIXES, applied, `reviews/brep-bound-context-general-phi-check-2026-12-22.md`].** Since PR 1731, (cone) is a rule only for Φ = X_i. For other Φ, (cone_Φ) gives the pair (u, w), and cone_m is notation for a composite: Φ(m) applied to u⁻ at σ, then Φ of the X_i case at m, then u at τ. The η used in Lemma 2 is derived (Λ on cells of β). The argument above survives as follows.
+- *Lemma 2's chain.* The step Φ₁(m)(π_{s∘r}) ~ π uses only an `inv` cell of the type of BREP-cone along m. The composite has that type, and it is `inv` because u and the X_i case are. BREP-η is now Λ on cells of β, which has the same type and is `inv` by (LAM-inv). So the chain and the two-left-inverses trick are unchanged.
 - *(F2).* It needs (cone) along an `inv` cell between model morphisms. Since PR 1731 that is a consequence: Φ applied to the X_i case on cells, conjugated by u and w. It is not a given cell, so no new choice enters.
-- *u and w at a change of Δ.* They are heads over Γ, Δ, so a change of Δ must act on them too, as R3 of the recheck does for a change of θ. The pair (u, w) is unique up to `inv` cells, because π_G has the two-sided inverse Λ_Δ(Φ(rec_X)·−). So the pair transported along (s, R) is joined to the pair of Δ₂, and the action on (u, w) is that join. Its coherence comes from the same uniqueness one dimension up.
-- *Coherence.* The contractibility argument above is unaffected. Every comparison is still chosen in a mapping space of maps into ∀Δ.Φ, between maps whose cones are joined, and the cone cells are composites of cells that are each unique.
+- *u and w at a change of Δ.* They are heads over Γ, Δ, so a change of Δ must act on them too, as R3 of the recheck does for a change of θ. The pair (u, w) is unique up to `inv` cells, because π_G has the two-sided inverse Λ_Δ(Φ(rec_X)·−). The transport along (s, R) has the right type by L1 of the check: factor through θ₁[s], and use the morphism rec₁[s] ∘ k⁻ over Δ₁, with (N_Δ) for `lim` objects. So the transported pair is joined to the pair of Δ₂, and the action on (u, w) is that join. Its coherence comes from the same uniqueness one dimension up.
+- *Coherence.* The contractibility argument above is unaffected. Every comparison is still determined by the cone-level cell it lifts, and the cone cells are composites of cells that are each unique.
 
 So §3.6, with (F1) and (F2), holds at a general Φ under the current rule. The Agda module `CaTTExp.Surface.BREPBoundContext` takes BREP-cone as an interface rule and is unaffected at its 1-truncated level.
-
-**Open.** (F1) and (F2) for changes of Δ (this thread).
 
 ## 4. The open statement
 

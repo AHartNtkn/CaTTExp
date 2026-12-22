@@ -4,7 +4,9 @@
 -- (`inj`); they are the fields of CaTTExp.Binder.Laws.BinderLaws for
 -- BREP's formers (ledger S52 (b1′)): side and result stability for any
 -- source oracle, argument stability given `ActComm` (outright for a
--- source oracle that proposes nothing, `NoSrc`).
+-- source oracle that proposes nothing, `NoSrc`). ActComm holds for
+-- every source oracle (CaTTExp.Binder.BrepActLaws, `Act.actComm`,
+-- `Act.args-stable`).
 --
 -- Under a substitution σ of the parameters by locally closed terms,
 -- when the side condition holds:
@@ -28,7 +30,8 @@
 --    action, and goodTy excludes a source action before and after σ
 --    (`good-noAct`). At an entry with a source action the cylinder
 --    carries S(h); that it commutes with σ is the hypothesis `ActComm`
---    of `args-stableH`, open, ledger S52 (b1′). With a source oracle
+--    of `args-stableH`, proved for every source oracle in
+--    CaTTExp.Binder.BrepActLaws. With a source oracle
 --    that proposes nothing (`NoSrc`, CaTTExp.Binder.BrepCoh's
 --    `noSrcO`) no entry has a source action, and `NoSrc.args-stable`
 --    needs no hypothesis;
@@ -557,7 +560,7 @@ module Stab (σ : Sub) (l : LC σ) where
   limOcc-st : ∀ b Tel → T (is-just (limOcc (bnd b zero Tel ⟨⟩))) → T (is-just (limOcc (bnd b zero (Tel [ σ ]tel) ⟨⟩)))
   limOcc-st b Tel p with lim? b
   ... | nothing = p
-  ... | just Θ′ rewrite len-tel[] Tel σ with (b ==B inj (brep kAll Θ′)) ∧ (len Tel ==ℕ P.len Θ′)
+  ... | just Θ′ rewrite len-tel[] Tel σ with ((b ==B inj (brep kAll Θ′)) ∧ (len Tel ==ℕ P.len Θ′)) ∧ shapeOK Θ′
   ...   | true  = tt
   ...   | false = p
 
@@ -1367,8 +1370,10 @@ module Stab (σ : Sub) (l : LC σ) where
   -- entry with INIT's cylinder (goodTy) it does for every source oracle
   -- (CaTTExp.Binder.CylLaws). At an operation whose source has an
   -- action (actEntry, the S(h) cylinder) this module takes it as the
-  -- hypothesis `ActComm` (the action S(h) commutes with σ), which is
-  -- open for lim, colimit, list and cotensor sources, ledger S52 (b1′).
+  -- hypothesis `ActComm` (the action S(h) commutes with σ), proved
+  -- for lim, colimit, list and cotensor sources in
+  -- CaTTExp.Binder.BrepActLaws (it needs BrepActLaws' alignment
+  -- relation between S and its copies).
   -- With a source oracle that proposes nothing there is no such entry
   -- (module NoSrc below).
   CommAt : Ctx → Nat → Set

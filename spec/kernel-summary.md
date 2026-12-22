@@ -290,7 +290,7 @@ Core(Y) := lim(Y →η (Y ⊗ I)/I ←j I\ᵐ(Y ⊗ I)), the all-marked limit, w
 - (CORE-tail): every cell of level ≥ 1 into Core(Y), at any gap, is `inv` by evidence.
 - (CORE-grpd): Core(Y) carries the `grpd_1` datum. It comes from (CORE-tail) at the universal arrow. From then on, (OBJ-1) reads its cells.
 
-**k-cores, k ≥ 2, from (EQ-pt) (ch. 6 §6.9).** With (EQ-pt), T_k(Y) for k ≥ 2, with the lifting rule for maps sending cells of level ≥ k to `inv` cells, has its body written (`notes/groupoid-core.md` §1.31). It is to be exported as an opaque definition once its rule is proved (`notes/k-core-theorem.md`, under check). No rule uses it. It rests on the closure, monicity and lifting sketches and on (D)^k from (EQ-pt).
+**k-cores, k ≥ 2, from (EQ-pt) (ch. 6 §6.9).** With (EQ-pt), T_k(Y) for k ≥ 2, with the lifting rule for maps sending cells of level ≥ k to `inv` cells, has its body written (`notes/groupoid-core.md` §1.31). It is exported as an opaque definition. Its rule is proved in `notes/k-core-theorem.md`, which is not yet independently checked. No primitive rule uses T_k. The lemmas (O-init-g), and (O-colim) over an object I, use its lifting rule at k ≥ 2.
 
 (FULL-mark) recognises a composite ending in ι in any bracketing, and with identities after it.
 

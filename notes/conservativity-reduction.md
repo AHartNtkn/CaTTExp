@@ -167,9 +167,13 @@ So every comparison that C needs is step-generated, made of (P)- and (S)-compari
 
 **Open point (R): (S) under refinement.** §5″ item 3 refines presentations along a path. An (S) step carries a cylinder c_v : τ(v) ⇝ τ′(v) at a leaf v. If a later step refines v into a word over Δ_v, item 3 needs c_v expressed as cylinders on Δ_v's variables. That holds when c_v is itself node-wise, as above, by the Corollary. It may fail when c_v is an action cylinder h̃[C] at a head atom. A head atom is a leaf of every presentation, since the prefix never enters a head, so a head atom is never refined. The remaining case is a non-head word leaf whose cylinder came from a deeper (S) step. Proposal, unproved: normalise every (S)-comparison to node-wise form, pushing cylinders down to atoms by the Corollary, before refining. Then the refinement only ever meets cylinders at atoms.
 
+*First attempt at the proposal (2026-12-22).* It fails as stated. A refinement of v at the end of an (S) step presents τ′(v) = w̄_v[τ′_v], but τ(v) need not have the shape w̄_v. The step then has no presentation over the refined context, so in general no single Δ carries the path.
+*What does hold: (R₁), one cylinder with a free end.* Abstract the step's cylinders as `inv` variables, so they form one Cyl(Δ) as in §5″. Then glue the next step's refined presentation at end 1. The variables at end 0 are free, so adding the pairs (x, c_x) in order of dimension, contracted toward end 1, is the §3.5 contraction run the other way. So the glued context contracts onto the refined pasting context, and coherence there gives the joins.
+*Still open: (R₂), zigzags.* Along a longer path, a cylinder can have both ends glued to refined words, when an earlier step refined its start and a later one refines its end. Neither end is then free. What is needed is contractibility of a zigzag of pasting contexts joined by `inv` cylinders at words. A plausible route is a positional version of Cyl, a cylinder on the occurrence tree of w and not on any one presentation. This is the one remaining gap in the ≈ᵣ route.
+
 ## 6. What is left
 
-- An independent check of §5″ and §5‴. Open point (R) in §5‴: (S) comparisons under refinement, with the proposed reduction to node-wise form.
+- An independent check of §5″ and §5‴. Open point (R₂) in §5‴: contractibility of zigzags of pasting contexts joined by `inv` cylinders. (R₁), a cylinder with a free end, holds.
 - (GC\*) in general: condition 3 for L* on pure terms. This is Rice's open question for a Gray kernel with D₀, and r6 asks it.
 - Step (A) with `inv` action variables (§3).
 - C: closure of 𝒮 under P, Tr_n and the Desc^μ terms.

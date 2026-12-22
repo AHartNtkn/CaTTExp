@@ -445,26 +445,26 @@ So multimaps extend once (a) is written and multimap cylinders are defined (F7).
 
 *Owner:* this thread (SID). An independent check is wanted.
 
-### 4.9 DESC's action at changes of γ and of Γ (2026-12-22) [sketch, unchecked]
+### 4.9 DESC's action at changes of γ and of Γ (2026-12-22) [argued; independently checked 2026-12-22, CORRECT WITH FIXES, applied: `reviews/r222-4-9-desc-change-of-diagram-check-2026-12-22.md`]
 
 *The other gap of item 6: "any action for changes of … γ", and by the same token of the index context Γ. The rules are spec §9.2 as of PRs 1639, 1644 and 1671.*
 
 **Change of γ (fixed Γ, μ).** Take γ ≈ γ′, with an `inv` cylinder C : γ ⇒ γ′ supplied by the induction hypothesis.
 1. *Bases.* S := colim^μ_Γ[γ] is BREP at the cocone target, so C gives an equivalence s_C : S → S′ by §3.5.
-2. *Fibrations.* Base change along s_C⁻ˡ sends Fib(S) to Fib(S′). The total space is a pullback, and ℓ^♮, η, ε^♮, τ_ℓ and the CF-hom data of the pullback are lifts through pullback's universal property, with their comparisons. *Assumed, to be checked:* this base change is derivable for the half-adjoint data at every CF-hom level. A cocartesian fibration pulled back along any map is cocartesian semantically, and the data are lifts, so I expect it to be.
-3. *Descent data.* Desc^μ(Γ; γ) and Desc^μ(Γ; γ′) differ by substitution at the end Γ × {1} (step 2 of the construction). So C acts on descent data by transport along C at that end, and keeps every mark, since marks are `inv` and transport preserves `inv`. Write e_C for the transport of e.
-4. *The action.* glue(e_C) and the base change of glue(e) are two objects of Fib(S′) whose restrictions R_μ are joined to e_C by `inv` cells. DESC_{k+1} at k = 0, applied to the composite `inv` θ, gives an `inv` cell v between them. This is legitimate at every μ: θ is `inv`, so it is cocartesian. So the action is a lift with its comparison, and (C1) and (C2′) hold.
+2. *Fibrations.* Base change along s_C⁻ˡ sends Fib(S) to Fib(S′). The total space is a pullback, and ℓ^♮, η, ε^♮, τ_ℓ and the CF-hom data of the pullback are lifts through pullback's universal property, with their comparisons. This base change is derivable for the half-adjoint data at every CF-hom level (Proposition BC of the review). ε^♮ lifts by the derived triangle τ_r. τ_ℓ lifts after correcting the identification of ε^♮'s image in the base.
+3. *Descent data.* The transport e_C of e has the same total spaces, with p′_x := c_x ∘ p_x. Its maps are E′_v := E_v ∘ k_v⁻, where k_v is induced by c_x ⊗ Dᵈ⁻¹, and they lie over γ′(v) by the one cell C_v. Its boundary cells are b′_v := b_v ▹ k_{∂v}⁻, one cell on all of ∂B′_v as spec §9.2 asks (checked at d = 2, 3 and in general, §2 of the review). Marks are kept, because κ′_v is a conjugate of κ_v.
+4. *The action.* glue(e_C) and the base change of glue(e) are two objects of Fib(S′) whose restrictions R_μ are joined to e_C by `inv` cells of Desc^μ (for the second, by the β heads of s_C, one for each generator, and the cells C_v). DESC_{k+1} at k = 0, applied to the composite `inv` θ, gives an `inv` cell v between them. This is legitimate at every μ: θ is `inv`, so it is cocartesian. So the action is a lift with its comparison, and (C1) and (C2′) hold.
 5. *(C3)–(C5).* Two lifts of one θ are joined by the lift one dimension up (r6 (b)). So composites, cells between cylinders and all higher forms come from DESC_{k+1} at higher k, with §4.2 and §4.3 for the base part. These are the same arguments as for gp(e) itself.
 
-**Change of Γ.** Take Γ ≈ Γ′, with the marks equal. As in §4.8, choose a weak identity σ : Γ ⇝ Γ′ (lids and fillers by Lemma F, with coherence inverses). The Gray cylinder Γ ⊗ D¹ and steps 1–5 of Desc^μ commute literally with substitution (step 1). So σ induces a substitution Desc(σ) from Desc^μ(Γ′; γ′) to Desc^μ(Γ; σ[γ′]). Over a lid σ(v), the datum is read from E_{v′} along the filler, whose cells are coherences with data chosen on Q ⊗ D¹ by step 1. The induction hypothesis for γ ≈ γ′ must supply a cylinder, not a cell (as in §4.8, H5). Over d ≥ 2, the single boundary identification of PR 1671 is carried along, because Desc(σ) is a substitution. The colimits change by BREP's action at a change of Θ (§4.8), since the cocone context is computed from Γ. What remains is a change of γ, as above. The choice of σ is the same open point as in §4.8.
+**Change of Γ.** Take Γ ≈ Γ′, with the marks equal. As in §4.8, choose a weak identity σ : Γ ⇝ Γ′ (lids and fillers by Lemma F, with coherence inverses). The Gray cylinder Γ ⊗ D¹ and steps 1–5 of Desc^μ commute literally with substitution (step 1). So σ induces a substitution Desc(σ) from Desc^μ(Γ′; γ′) to Desc^μ(Γ; σ[γ′]). Over a lid σ(v), the datum is read from E_{v′} along the filler, whose cells are coherences with data chosen on Q ⊗ D¹ by step 1. The induction hypothesis for γ ≈ γ′ must supply a cylinder, not a cell (as in §4.8, H5). Over d ≥ 2, the single boundary identification of PR 1671 is carried along, because the one-cell clause is closed under composition (§2 of the review). The colimits change by BREP's action at a change of Θ (§4.8), since the cocone context is computed from Γ. What remains is a change of γ, as above. The choice of σ is the same open point as in §4.8.
 
 **Conclusion.** With §4.8, every item that item 6 lists as "not established" reduces to the following:
 - §3.5's transport (checked);
 - lifts with their comparisons, which give the coherence by r6 (b);
-- the base-change assumption of step 2;
+- base change of Fib data (Proposition BC of the review, argument level);
 - and, for well-definedness across choices of weak identity, the general-context contractibility of §4.6.
 
-The last of these is the one obstruction every route has met, and r6 asks it as Q1/Q2. No free choice appears, so the r5 mechanism has nothing to act on. *Owner:* SID. An independent check is wanted, together with §4.8.
+The last of these is the one obstruction every route has met, and r6 asks it as Q1/Q2. No free choice appears, so the r5 mechanism has nothing to act on. *Owner:* SID.
 
 ## 5. Agda and its review
 

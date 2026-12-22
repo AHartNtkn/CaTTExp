@@ -199,7 +199,7 @@ a composite of whiskerings of `inv` cells and coherences, `inv` by (OP-inv)/(INV
 
 **Lemma (lid).** Let m ≥ 1. Let A⁻, A⁺ and B⁻, B⁺ be parallel pairs of (m−1)-cells in a hom H, joined by a cylinder over ∂Dᵐ all of whose cells are `inv` (bare or by evidence). Then every m-cell F : A⁻ → A⁺ gives an m-cell F′ : B⁻ → B⁺.
 *Proof.* Induction on m. Write e_a, e_b for the components at the 0-dimensional faces.
-- *m = 1.* F′ := e_a⁻ ; F ; e_b.
+- *m = 1.* F′ := e_a⁻ ; F ; e_b. (Throughout, e_a⁻ is e_a⁻ˡ, the inverse that λ cancels.)
 - *m > 1.* The rest of the cylinder is a cylinder over ∂Dᵐ⁻¹ in the hom from the source of A to the target of B, from A^± ; e_b to e_a ; B^±. By induction F ; e_b gives G : e_a ; B⁻ → e_a ; B⁺. Whisker it to e_a⁻ ; G. The cell λ : e_a⁻ ; e_a ⇛ 1, with associators and unitors, gives a cylinder over ∂Dᵐ⁻¹ from e_a⁻ ; e_a ; B^± to B^±, `inv` by (INV-fac) and (COH-inv). By induction e_a⁻ ; G gives F′. ∎
 
 *The filler.* Take m = n + 2 and F₀ := f ◃ (fill_X ▹ P(g)), and apply the lemma to three cylinders over ∂Dⁿ⁺² in turn:

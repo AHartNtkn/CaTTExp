@@ -482,13 +482,39 @@ The single missing step under the bare reading is therefore *uniform boundary li
 - round 2 gave M_{≥1} and the detection route;
 - round 3 gave class-level theorems, a general lemma, and the separation of the two readings.
 
-The one question whose answer changes the kernel is now sharper. Under the bare comma criterion, which is the kernel's DESC, do both families have terms with provable lifting rules? A positive answer makes SUB redundant for the cut profiles. A negative answer needs a countermodel outside the lattice class. Q2 and Q3 of round 3 are folded in: (DET_d) is named as a route, and the relative necessity criterion is listed as known. The fallback is the low-cut soundness step. The prompt states the bare criterion in full (CF-1, CF-hom over arbitrary T, CF-wh), collapse inside item 6, and the groupoid-point reading of item 4 (F1, F2). It is `conjectures/outbox/invertibility-cores-definability-r4.md`. A second reader ran the collapse test (`reviews/invertibility-cores-r4-prompt-2026-12-22.md`). It found four collapses in the wording, all inherited from round 3, so round 3's text had them too:
+The one question whose answer changes the kernel is now sharper. Under the bare comma criterion, which is the kernel's DESC, do both families have terms with provable lifting rules? A positive answer makes SUB redundant for the cut profiles. A negative answer needs a countermodel outside the lattice class. Q2 and Q3 of round 3 are folded in: (DET_d) is named as a route, and the relative necessity criterion is listed as known. The fallback is the low-cut soundness step. The prompt states the bare criterion in full (CF-1, CF-hom over arbitrary T, CF-wh), collapse inside item 6, and the groupoid-point reading of item 4 (F1, F2). It is `conjectures/answered/invertibility-cores-definability-r4-prompt-2026-12-22.md` (sent; answered degenerately, §1.15). A second reader ran the collapse test (`reviews/invertibility-cores-r4-prompt-2026-12-22.md`). It found four collapses in the wording, all inherited from round 3, so round 3's text had them too:
 - item 5 had no target condition;
 - item 6 asserted collapse for non-groupoidal X;
 - map gluing at lax colimits lacked the cocartesian restriction;
 - "compatible family" was undefined.
 
 It also found that CF-1's counit was misstated. The round-3 answer uses none of these. All fourteen fixes are applied, and the prompt is ready to send.
+
+### 1.15 Round 4: the request had a defect [2026-12-22, S64(c⁗)(ix)]
+
+The response is filed as `conjectures/answered/invertibility-cores-definability-r4-{prompt,analysis,check}-2026-12-22.*`. It was independently checked in `reviews/invertibility-cores-r4-response-2026-12-22.md` (PASS WITH FIXES). The finding agrees with `reviews/desc-lax-index-cell-check-2026-12-22.md`.
+
+**The defect.** Item 7 said, following the spec's descent data: "When v is lax, E_v is any cell over γ(v)." Over the point, at a lax index 2-cell v : f ⇒ g, that is any lax cell a ⇒ b between the fibre maps, a map A ⊗ I → Z. The fibrations over D² with fixed pole fibres A, Z can be computed from two presentations of D²:
+- as the all-lax colimit of the point over the walking 2-cell, which gives [A ⊗ I, Z]₀;
+- as the suspension pushout of J ⊗ I, a lax colimit of J →1 J, which gives [A × J, Z]₀. This one agrees with the ambient.
+
+Naturality in A and Z turns the bijection into an equivalence u_A : A × I → A ⊗ I. So the product localisation is invertible, and from that:
+- all collapses σ_n are invertible;
+- I ≃ ⊤, by the same base with v pseudo;
+- ∅ ≃ ⊤, by gluing ∅ → ⊤ over I.
+
+The theory degenerates: the one-object structure satisfies items 1–7, so the collapse is a degeneracy, not an inconsistency. The response's "yes, by 1_Y" therefore says nothing about the intended theory. The check notes two readings that the argument uses:
+- (R-a): restricting a fibration gives a compatible family;
+- (R-b): the map clause applies to any two fibrations over S.
+
+The spec states both.
+
+**The kernel's rule had it too.** DESC₀'s Desc^μ is the Gray cylinder, and spec §9.2 left E_v unrestricted at unmarked variables. So DESC₀ is unsound in Cat_ω at unmarked index cells of dimension ≥ 2 whenever the fibres have non-invertible arrows. PR 1605 repaired only the marked cells. The correct constraint is on E_v's vertical part: its naturality cells at vertical cells of E_x must be invertible, and those at cocartesian lifts are unconstrained. In the constant-point case this reduces to A × I → Z, a cell of the cartesian Fun(A, Z) as in Gepner–Heine's straightening. The same fix is needed in the sufficiency paragraph of §9.2 and in `desc-marked-higher-cells.md` §§3 and 5. The repair belongs to "Settle the kernel mark judgment", and "Verify the repaired inner interchange proof" checks the derivation.
+
+**For this line.**
+- Round 3's results do not use the clause. Its item 7 had no data at index 2-cells. So §1.14 stands, and so does the in-house reduction of the low cut to uniform boundary lifting.
+- The main question is still open.
+- A corrected round 5 waits on the checked repair. It states item 7 in the repaired form. Its collapse test adds this one: compute one colimit from two presentations, here D² as the walking 2-cell and as ΣJ, and compare the descent data. It also checks that the one-object structure is not the only model of the stated rules.
 
 ## 2. The former SUB
 

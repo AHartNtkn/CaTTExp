@@ -655,6 +655,9 @@ impl KExport {
             Tm::Lvl(i) => Ok(format!("(var {})", i)),
             Tm::BVar(e, j) => Ok(format!("(bvar {} {})", if e >= loc { e + sh } else { e }, j)),
             Tm::Coh(h, args) => {
+                if ck.slot_heads.contains(&h) {
+                    return Err("a (SLOT-coh) head (Agda's pc is not in CaTTExp.Kernel's signature yet)".into());
+                }
                 let n = self.head(ck, &cx.prefix, h)?;
                 let s = self.sub(ck, cx, &args, sh, loc)?;
                 Ok(format!("(coh {n}-Θ {n}-A {s})"))

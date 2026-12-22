@@ -1698,7 +1698,14 @@ impl Elab {
         match (self.ck.st.tyd(p).clone(), self.ck.st.tyd(a).clone()) {
             (Ty::Star, Ty::Star) => Ok(()),
             (Ty::Arr(pa, ps, pt), Ty::Arr(aa, as_, at)) => {
-                for (pp, x) in [(ps, as_), (pt, at)] {
+                // a multimap's input list: match its entries (SLOT-coh heads)
+                let mut pairs = vec![(ps, as_), (pt, at)];
+                if let (Tm::MM(Mm::Lst, pl), Tm::MM(Mm::Lst, al)) = (self.ck.st.tmd(ps).clone(), self.ck.st.tmd(as_).clone()) {
+                    if pl.len() == al.len() {
+                        pairs.extend(pl.into_iter().zip(al));
+                    }
+                }
+                for (pp, x) in pairs {
                     if let Tm::Lvl(i) = self.ck.st.tmd(pp).clone() {
                         match sig[i as usize] {
                             None => sig[i as usize] = Some(x),
@@ -2367,7 +2374,7 @@ impl Elab {
                 let h = self.ck.st.heads.intern(Head { ctx: c, ty: lty });
                 self.ck.st.head_names.insert(h, name.clone());
                 if let Err(e) = self.ck.check_head(h) {
-                    if !e.starts_with("side condition fails") || self.ck.raw_print {
+                    if !e.starts_with("side condition fails") || e.contains("(SLOT-coh)") || self.ck.raw_print {
                         return Err(e);
                     }
                     // K6 + Q2.3: the type as written (definitions folded),
@@ -2379,6 +2386,15 @@ impl Elab {
                 // locally maximal variables are the explicit arguments
                 let mut used = vec![false; es.len()];
                 for e in &es {
+                    // a multimap node uses its inputs and output
+                    if let Ty::Multi(ins, out) = self.ck.st.tyv(e.ty) {
+                        for x in ins.into_iter().chain(std::iter::once(out)) {
+                            if let Tm::Lvl(i) = self.ck.st.tmd(x) {
+                                used[*i as usize] = true;
+                            }
+                        }
+                        continue;
+                    }
                     let mut a = e.ty;
                     while let Ty::Arr(b, s, t) = self.ck.st.tyv(a) {
                         for x in [s, t] {

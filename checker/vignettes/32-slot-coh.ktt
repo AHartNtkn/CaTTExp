@@ -1,0 +1,47 @@
+-- Vignette 32. (SLOT-coh), the coherence former for planar substitution
+-- (notes/slot-coherence.md §2.1–2.2, bare form; notes/kernel-checker.md K26).
+-- A head over a bare planar pasting context (objects, and nodes
+-- (x₁, …, xₙ ▸ y) between earlier objects) whose type is built from the
+-- context's variables, planar substitution, list objects, CaTT coherences
+-- and (SLOT-coh) heads is accepted when the two lowest maps have the same
+-- image in the free strict monoidal category on the nodes (a planar forest)
+-- and each uses every variable. nest, unit and swap are instances, and so
+-- are their inverse laws. The cell form (§2.3) is not here.
+import "prelude.ktt"
+-- nest: substitution into a substituted input
+coh nest (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
+  : mcomp(mcomp(f; g, id(B)); k, id(E), id(B)) -> mcomp(f; mcomp(g; k, id(E)), id(B))
+coh nest' (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
+  : mcomp(f; mcomp(g; k, id(E)), id(B)) -> mcomp(mcomp(f; g, id(B)); k, id(E), id(B))
+-- unit, both sides
+coh unitr (A B C : *) (f : (A, B |> C)) : mcomp(f; id(A), id(B)) -> f
+coh unitl (A B C : *) (f : (A, B |> C)) : f -> mcomp(id(C); f)
+-- swap: substitutions into different inputs commute
+coh swap (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (h : (P, Q |> B))
+  : mcomp(mcomp(f; g, id(B)); id(D), id(E), h) -> mcomp(mcomp(f; id(A), h); g, id(P), id(Q))
+-- substitution against composition of maps
+coh postc (A B C D E : *) (f : (A, B |> C)) (u : C -> D) (v : D -> E)
+  : mcomp(comp(u, v); f) -> mcomp(v; mcomp(u; f))
+-- a nullary node removes an input
+coh pt (A B C D : *) (f : (A, B |> C)) (a : ( |> A)) (k : (D, D |> B))
+  : mcomp(mcomp(f; a, id(B)); k) -> mcomp(f; a, k)
+-- the inverse laws: (SLOT-coh) heads in a (SLOT-coh) type, and a filler
+-- between distinct parallel composites
+coh nestinv (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
+  : vcomp(nest(f, g, k), nest'(f, g, k)) -> id2(mcomp(mcomp(f; g, id(B)); k, id(E), id(B)))
+coh nestfill (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
+  : nest(f, g, k) -> vcomp(nest(f, g, k), vcomp(nest'(f, g, k), nest(f, g, k)))
+-- instances at a context, and the (COH)-style mark
+check "nest at a context" (X Y Z U V : *) (f : (X, X |> Y)) (g : (U, V |> X)) (k : (Z, Z |> U))
+  : mcomp(mcomp(f; g, id(X)); k, id(V), id(X)) -> mcomp(f; mcomp(g; k, id(V)), id(X)) := nest(f, g, k)
+check "a (SLOT-coh) head is invertible" (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
+  : mcomp(f; mcomp(g; k, id(E)), id(B)) -> mcomp(mcomp(f; g, id(B)); k, id(E), id(B)) := inv_l(nest(f, g, k))
+-- refused by the side condition
+fail coh reorder (A C : *) (f : (A, A |> C)) (a b : ( |> A)) : mcomp(f; a, b) -> mcomp(f; b, a)
+fail coh unused (A B C D : *) (f : (A, B |> C)) (k : (D, D |> B)) : mcomp(f; id(A), id(B)) -> f
+fail coh twoNodes (A B C : *) (f g : (A, B |> C)) : f -> g
+-- refused by the shape and head checks
+fail coh marked (A B C : *) (f : (A, B |> C))^inv : mcomp(f; id(A), id(B)) -> f
+fail coh withCell (A B C : *) (f g : (A, B |> C)) (a : f -> g) : mcomp(f; id(A), id(B)) -> f
+fail coh foreignHead (A C : *) : mcomp(evl(A, C); id(A), id(lres(A, C))) -> evl(A, C)
+fail coh dimOne (A B C : *) (f : (A, B |> C)) : (A, B |> C)

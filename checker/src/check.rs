@@ -7,6 +7,14 @@ use crate::pasting;
 use crate::syntax::*;
 use std::collections::HashMap;
 
+/// A planar tree of the free planar multicategory on a bare context: a
+/// node variable over its children, or an input object.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum STree {
+    Leaf(TmId),
+    Node(TmId, Vec<STree>),
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct HeadInfo {
     pub coh_case: bool,
@@ -79,6 +87,9 @@ pub struct Checker {
     /// level d ↦ (C, fill at d, body : fill at d + 1), a checked let whose
     /// only parameters are C (marked at most grpd_{max(d+1,1)}) and fill_C
     pub trunc_cum: HashMap<i32, (VarId, VarId, TmId)>,
+    /// (SLOT-coh) heads accepted so far (`notes/slot-coherence.md`): they may
+    /// occur in the types of further (SLOT-coh) heads
+    pub slot_heads: std::collections::HashSet<HeadId>,
     /// the converse: fill_C or ctr_C ↦ (C, n, is ctr)
     pub fill_of: HashMap<VarId, (VarId, i32, bool)>,
     /// the truncation witnesses in the last checked item's term, by
@@ -114,6 +125,7 @@ impl Checker {
             fill_stats: Default::default(),
             trunc_fill: HashMap::new(),
             trunc_cum: HashMap::new(),
+            slot_heads: std::collections::HashSet::new(),
             fill_of: HashMap::new(),
             last_trw: [0; 6],
         };
@@ -1083,6 +1095,9 @@ impl Checker {
             return Ok(*i);
         }
         let hd = self.st.heads.get(h).clone();
+        if self.slot_shaped(h) {
+            return self.check_slot_head(h);
+        }
         pasting::is_pasting(&self.st, hd.ctx).map_err(|e| format!("not a pasting context: {}", e))?;
         let es = self.st.ctxs.get(hd.ctx).clone();
         for e in &es {
@@ -1134,6 +1149,237 @@ impl Checker {
                 ))
             }
         }
+    }
+
+    // ---------------------------------------------------------------
+    // (SLOT-coh): coherence of planar substitution (notes/slot-coherence.md
+    // §2.1–2.2, the bare form; the cell form §2.3 is not here).
+
+    /// A head goes to (SLOT-coh) when its context has a multimap node or its
+    /// type mentions planar substitution or a list object.
+    fn slot_shaped(&mut self, h: HeadId) -> bool {
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        if es.iter().any(|e| matches!(self.op_parts(e.ty), Some((ins, _)) if ins.len() != 1)) {
+            return true;
+        }
+        let mut seen = std::collections::HashSet::new();
+        self.ty_mentions_mm(hd.ty, &mut seen)
+    }
+
+    fn ty_mentions_mm(&self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+        match self.st.tyd(a).clone() {
+            Ty::Star => false,
+            Ty::Multi(..) => true,
+            Ty::Arr(b, s, t) => self.ty_mentions_mm(b, seen) || self.tm_mentions_mm(s, seen) || self.tm_mentions_mm(t, seen),
+        }
+    }
+
+    fn tm_mentions_mm(&self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+        if !seen.insert(t) {
+            return false;
+        }
+        match self.st.tmd(t).clone() {
+            Tm::MM(Mm::Comp, _) | Tm::MM(Mm::Lst, _) => true,
+            Tm::MM(_, a) | Tm::Coh(_, a) => a.iter().any(|x| self.tm_mentions_mm(*x, seen)),
+            _ => false,
+        }
+    }
+
+    /// The bare (SLOT-coh) side condition: Π is a bare planar pasting
+    /// context (objects, and nodes (x₁, …, xₙ ▸ y) between earlier objects),
+    /// unmarked; the type is a cell type of dimension ≥ 2 built from Π's
+    /// variables, list objects, planar substitution, CaTT coherences and
+    /// accepted (SLOT-coh) heads; and the two lowest maps have the same
+    /// image in the free strict monoidal category on Π (a planar forest)
+    /// and each uses every variable of Π.
+    fn check_slot_head(&mut self, h: HeadId) -> R<HeadInfo> {
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        for (i, e) in es.iter().enumerate() {
+            if !e.marks.is_empty() {
+                return Err("(SLOT-coh): a marked entry (a bare planar context has no marks)".into());
+            }
+            if self.st.tyv(e.ty) == Ty::Star {
+                continue;
+            }
+            let Some((ins, out)) = self.op_parts(e.ty) else {
+                return Err(format!("(SLOT-coh): entry {} is a cell; a bare planar pasting context has objects and nodes only (the cell form, §2.3, is not in this slice)", i + 1));
+            };
+            for x in ins.iter().chain(std::iter::once(&out)) {
+                match self.st.tmd(*x) {
+                    Tm::Lvl(j) if (*j as usize) < i && self.st.tyv(es[*j as usize].ty) == Ty::Star => {}
+                    _ => return Err(format!("(SLOT-coh): node {} must go between earlier object entries", i + 1)),
+                }
+            }
+        }
+        let gens = self.head_gens(h);
+        let ty = self.st.inst_ty(hd.ty, &gens);
+        self.check_ty(ty)?;
+        // allowed heads only
+        let mut seen = std::collections::HashSet::new();
+        self.slot_allowed_ty(ty, &mut seen)?;
+        // the lowest maps
+        let mut a = ty;
+        let (s0, u0) = loop {
+            match self.st.tyv(a) {
+                Ty::Arr(b, s, u) => {
+                    if self.op_parts(b).is_some() && self.st.tyv(b) != Ty::Star {
+                        break (s, u);
+                    }
+                    if self.st.tyv(b) == Ty::Star {
+                        return Err("(SLOT-coh): the type must be a cell type of dimension ≥ 2".into());
+                    }
+                    a = b;
+                }
+                _ => return Err("(SLOT-coh): the type must be a cell type of dimension ≥ 2".into()),
+            }
+        };
+        let fs = self.slot_img(s0)?;
+        let fu = self.slot_img(u0)?;
+        if fs != fu {
+            return Err(format!(
+                "side condition fails for (SLOT-coh): {} and {} have different images in the free planar multicategory on the context",
+                self.pp(s0),
+                self.pp(u0)
+            ));
+        }
+        for (t, f) in [(s0, &fs), (u0, &fu)] {
+            let mut used = std::collections::HashSet::new();
+            Self::forest_vars(f, &mut used);
+            let tt = self.infer(t)?;
+            if let Some((ins, out)) = self.op_parts(tt) {
+                used.extend(ins);
+                used.insert(out);
+            }
+            // a node uses the objects of its type
+            for &g in &gens {
+                if used.contains(&g) {
+                    let tg = self.infer(g)?;
+                    if tg != self.st.star {
+                        if let Some((ins, out)) = self.op_parts(tg) {
+                            used.extend(ins);
+                            used.insert(out);
+                        }
+                    }
+                }
+            }
+            for &g in &gens {
+                if !used.contains(&g) {
+                    return Err(format!("side condition fails for (SLOT-coh): {} does not use the variable {}", self.pp(t), self.pp(g)));
+                }
+            }
+        }
+        self.cnt.heads_checked += 1;
+        let info = HeadInfo { coh_case: true };
+        self.heads.insert(h, info);
+        self.slot_heads.insert(h);
+        Ok(info)
+    }
+
+    fn slot_allowed_ty(&mut self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
+        match self.st.tyd(a).clone() {
+            Ty::Star | Ty::Multi(..) => Ok(()),
+            Ty::Arr(b, s, t) => {
+                self.slot_allowed_ty(b, seen)?;
+                self.slot_allowed_tm(s, seen)?;
+                self.slot_allowed_tm(t, seen)
+            }
+        }
+    }
+
+    fn slot_allowed_tm(&mut self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
+        if !seen.insert(t) {
+            return Ok(());
+        }
+        match self.st.tmd(t).clone() {
+            Tm::Var(_) | Tm::Lvl(_) => Ok(()),
+            Tm::MM(Mm::Comp, a) | Tm::MM(Mm::Lst, a) => a.iter().try_for_each(|x| self.slot_allowed_tm(*x, seen)),
+            Tm::Coh(h2, a) => {
+                if !(self.slot_heads.contains(&h2) || self.pure_head(h2)) {
+                    return Err(format!("(SLOT-coh): the head of {} is not one the former knows (only CaTT coherences, planar substitution, list objects and (SLOT-coh) heads)", self.pp(t)));
+                }
+                a.iter().try_for_each(|x| self.slot_allowed_tm(*x, seen))
+            }
+            _ => Err(format!("(SLOT-coh): {} is not one of the former's terms (only CaTT coherences, planar substitution, list objects and (SLOT-coh) heads)", self.pp(t))),
+        }
+    }
+
+    fn forest_vars(f: &[STree], out: &mut std::collections::HashSet<TmId>) {
+        for t in f {
+            match t {
+                STree::Leaf(x) => {
+                    out.insert(*x);
+                }
+                STree::Node(v, ch) => {
+                    out.insert(*v);
+                    Self::forest_vars(ch, out);
+                }
+            }
+        }
+    }
+
+    /// The image of a map term over a bare planar context in the free
+    /// strict monoidal category on its nodes: a planar forest, one tree
+    /// per output, leaves the inputs in order.
+    fn slot_img(&mut self, t: TmId) -> R<Vec<STree>> {
+        let ty = self.infer(t)?;
+        match self.st.tmd(t).clone() {
+            Tm::Var(_) => {
+                let (ins, _) = self.op_parts(ty).ok_or("(SLOT-coh): a cell where a map is expected")?;
+                Ok(vec![STree::Node(t, ins.into_iter().map(STree::Leaf).collect())])
+            }
+            Tm::MM(Mm::Comp, a) => {
+                let f = self.slot_img(a[0])?;
+                let mut gs = vec![];
+                for &g in &a[1..] {
+                    gs.extend(self.slot_img(g)?);
+                }
+                Self::forest_subst(f, gs)
+            }
+            Tm::Coh(h, args) => {
+                let hd = self.st.heads.get(h).clone();
+                if !matches!(self.st.tyv(hd.ty), Ty::Arr(b, _, _) if b == self.st.star) {
+                    return Err("(SLOT-coh): a cell where a map is expected".into());
+                }
+                let es = self.st.ctxs.get(hd.ctx).clone();
+                if es.iter().all(|e| self.st.tyv(e.ty) == Ty::Star) {
+                    // the identity on an object
+                    return Ok(vec![STree::Leaf(*args.last().ok_or("(SLOT-coh): an empty coherence")?)]);
+                }
+                // a one-dimensional coherence is over a chain: the composite
+                // of its arrows in order
+                let mut acc: Option<Vec<STree>> = None;
+                for (i, e) in es.iter().enumerate() {
+                    if self.st.tyv(e.ty) == Ty::Star {
+                        continue;
+                    }
+                    let fi = self.slot_img(args[i])?;
+                    acc = Some(match acc {
+                        None => fi,
+                        Some(prev) => Self::forest_subst(fi, prev)?,
+                    });
+                }
+                acc.ok_or_else(|| "(SLOT-coh): an empty composite".into())
+            }
+            _ => Err(format!("(SLOT-coh): {} has no image in the free planar multicategory", self.pp(t))),
+        }
+    }
+
+    /// f's leaves, in order, replaced by the trees of gs.
+    fn forest_subst(f: Vec<STree>, gs: Vec<STree>) -> R<Vec<STree>> {
+        fn go(t: STree, gs: &mut std::vec::IntoIter<STree>) -> R<STree> {
+            match t {
+                STree::Leaf(_) => gs.next().ok_or_else(|| "(SLOT-coh): arity mismatch in a composite".to_string()),
+                STree::Node(v, ch) => Ok(STree::Node(v, ch.into_iter().map(|c| go(c, gs)).collect::<R<_>>()?)),
+            }
+        }
+        let mut it = gs.into_iter();
+        let out = f.into_iter().map(|t| go(t, &mut it)).collect::<R<Vec<_>>>()?;
+        if it.next().is_some() {
+            return Err("(SLOT-coh): arity mismatch in a composite".into());
+        }
+        Ok(out)
     }
 
     fn pure_tm(&self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> bool {

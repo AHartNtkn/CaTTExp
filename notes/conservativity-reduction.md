@@ -75,6 +75,12 @@ Then a loop in Γ that mixes coherences and action cells becomes a loop of pure 
 
 ## 5′. Restricting the relation instead of the contexts (2026-12-22) [argued, unchecked]
 
+> **Checked 2026-12-22 (`reviews/conservativity-restricted-relation-check-2026-12-22.md`): the route of §§5′–5‴ does not avoid (GC\*). Conservativity of ≈ᵣ is open, not refuted.**
+> - *V1.* With (S), α ; β ≈ᵣ (α ▹ 1_f) ; (1_f ◃ β): both substitutions are well typed and agree pointwise, with z ↦ 1_f and z ↦ 1_f ; 1_f. On words, ≈ᵣ = ≈. So the case that §5′ calls excluded is included.
+> - *V2.* The two sides move z by ρ and by λ. The loop at z is not contracted by the context J of §5‴ Step 3.
+> - *V3, V4.* Lifted steps have no common pasting context in general (δ ; (δ ▹ T)), and (ii-P) creates and deletes coherence atoms.
+> - *Floor:* contexts in which no cell of dimension ≥ 2 has an identity in its boundary, with 1-dimensional loops allowed (§4 of the check, a plan).
+
 *At the coordinator's suggestion: keep every context, but let ≈ rewrite only whole words, by instances of rewrites typed over a pasting context, with no congruence through the arguments of a coherence.*
 
 **Definition (≈ᵣ).** ≈ᵣ is the least equivalence relation, closed under congruence for arrow types, heads and binders (bodies and parameters included), but **not** for the arguments of a coherence, that contains:

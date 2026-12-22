@@ -18,6 +18,8 @@ import CaTTExp.Gray.MarksGSatExamples
 -- laws (about 20 min) (ledger S64 (c⁗)).
 import CaTTExp.Binder.FullBGExamples
 import CaTTExp.Binder.SubOnlyExamples
+-- Limits over marked diagrams, the pseudo pullback (ledger S64 (c⁗)(vii) step 1).
+import CaTTExp.Binder.LimHeadsMExamples
 import CaTTExp.Binder.SubTailExamples
 import CaTTExp.Binder.SubSideUnstable
 import CaTTExp.Binder.FullCellsExamples

@@ -1,6 +1,21 @@
 # Raw-parallel inner interchange over two-tier L: in-house attempt (ledger S65, r2 Q1)
 
-*Thread "Settle what the surface may identify" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbQpdxb1pAjK3B63fgAfH4sN`), 2026-12-22. External route: `conjectures/outbox/semistrict-surface-gray-kernel-r2.md` Q1, ready to send. Method: round 3's rank induction (R3.2–R3.5, independently checked 2026-12-22, `reviews/semistrict-conservativity-older-proofs-2026-12-22.md`), with the steps of item 9 of the prompt redone for CaTT_G. Status: step (a) argued (§2); (c) sketched (§3.1); (b) sketched with one located gap (§3.2).*
+*Thread "Settle what the surface may identify" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbQpdxb1pAjK3B63fgAfH4sN`), 2026-12-22. External route: `conjectures/outbox/semistrict-surface-gray-kernel-r2.md` Q1, ready to send. Method: round 3's rank induction (R3.2–R3.5, independently checked 2026-12-22, `reviews/semistrict-conservativity-older-proofs-2026-12-22.md`), with the steps of item 9 of the prompt redone for CaTT_G. Status (2026-12-22, after the independent check `reviews/raw-inner-interchange-gray-2026-12-22.md`): see §0.*
+
+## 0. Status after the independent checks
+
+**Checked twice (2026-12-22).** The repairs below passed a second reading by a different thread (`reviews/raw-inner-interchange-gray-second-reading-2026-12-22.md`): Proposition 2.2′ holds at argument level with no further missing equation, and the changed rank-step templates hold at construction level. One condition is made explicit: in clause (i) both words must be well typed in CaTT_G itself. Admitting words typed only by conversion would give the wide unit law c ∗₁ 1_v ≈ c, and conservativity would fail (second reading §6). **So ≈ʳ_{A,U,I⁺} is conservative over CaTT_G in every finite context and dimension (variable form), and r2 Q1 is settled.**
+
+The independent check found one missing equation in step (a) and one false claim in the rank step. It repaired both, and found step (b) unnecessary. With the repairs:
+
+- **≈ʳ_{A,U,I⁺} is conservative over CaTT_G in every finite context and dimension, variable form** [argument level for the parts that were checked; the repairs (review §§2–3) are the reviewer's own and second reader: passed, see above]. Conservativity passes to subsets, so this would be the whole classification asked for in r2 Q1.
+- *Step (a).* The theory needs one more equation, distribution under an **identity** whisker, 1ₓ ▷ (a ; b) = (1ₓ ▷ a) ; (1ₓ ▷ b) and its mirror. Its two sides are raw-parallel and both equal a ; b by U, so it is a clause (i) instance. §2.1's claim that the cut-0 unit law never applies at rank ≥ 2 is false: clause (i) compares raw-parallel end points, and the chain of laws between them may pass through words of other types. The theory D̃^G (§2.3, item 4) is D^G plus this equation, and Proposition 2.2′ (review §2) proves D̃^G sufficient. A finite test (`tools/researcher-checks/raw-inner-interchange-2026-12-22/words_check.py`, 398,229 words) finds D^G missing equalities in seven of nine contexts, from 5 nodes, and D̃^G missing none.
+- *Rank step.* "Whiskers are opaque heads, so R3.4–R3.5 carry over verbatim" is false. f ▷ 1ₓ must be an identity edge, and a substitution can make f an identity. Review §3 gives the changed templates: L₁, R₁ (whiskering by identity arrows) are simplicial functors through a lift δ of the identity on U^•, and W_f for other arrows has its own replacement K̂^•. [construction level]
+- *Step (b)* (§3.2) is correct but **not used**. R3.5 lifts only on pasting arities, two-row trees inside one hom, and finite globular sets. So the result does not depend on the homwise strong Steiner theorem. For r ≥ 2 a rank-r head has all its rank-r slots in one hom, so the Alexander–Whitney tag acts only at rank 1.
+- *Step (c)* (§3.1) holds, argument level (review §5).
+- *The 25-variable context* (§3.4): the two 6-terms are **not** ≈ʳ-related, by direct computation (`middle_wire_check.py`, review §6). The exchange tiles collapse; the perimeter squares do not.
+
+The text below is the pre-review draft, with corrections marked.
 
 ## 1. The question
 
@@ -21,7 +36,7 @@ Words over a pasting context Δ = ΣΘ₁ ∨ … ∨ ΣΘₙ have no product of
 
 **Distribution, f ▷ (a ; b) = (f ▷ a) ; (f ▷ b), is not among them.** It is the cut-0 Godement law with a unit, an instance of I₀ (verification of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`; agreed with the thread "Check the older semistrict conservativity proofs").
 
-At rank ≥ 2, the two sides of every cut-0 associativity law and of 1ₓ ▷ c = c have different literal types: (f ; g) ; s versus f ; (g ; s), and 1ₓ ; s versus s. So in the raw-parallel relation these laws never apply at rank ≥ 2. The one cut-0 law that does is f ▷ 1_u = 1_{f;u}, whose two sides both have type f ; u → f ; u. At rank 1 the cut-0 laws are the temporal laws of 1-cells.
+At rank ≥ 2, the two sides of every cut-0 associativity law and of 1ₓ ▷ c = c have different literal types: (f ; g) ; s versus f ; (g ; s), and 1ₓ ; s versus s. So in the raw-parallel relation these laws never apply at rank ≥ 2. The one cut-0 law that does is f ▷ 1_u = 1_{f;u}, whose two sides both have type f ; u → f ; u. **[Corrected 2026-12-22: false.** Clause (i) asks for equality in the free algebra between raw-parallel end points, and the chain of laws may pass through words of other types. 1ₓ ▷ (a ; b) and (1ₓ ▷ a) ; (1ₓ ▷ b) are raw-parallel and both equal a ; b by U. See §0 and item 4 of §2.3.**]** At rank 1 the cut-0 laws are the temporal laws of 1-cells.
 
 ### 2.2 The free algebra, hom by hom
 
@@ -38,11 +53,12 @@ Inside the hom, all of A, U and I⁺ hold at every cut ≥ 1, which is every cut
 Let D^G_N be the theory with the following equations at each rank 1 ≤ r ≤ N:
 1. temporal associativity and the two temporal units;
 2. for each cut j with 1 ≤ j < r − 1, the grid equation (a ; b) ∗ⱼ (c ; d) = (a ∗ⱼ c) ; (b ∗ⱼ d) and the product identity law 1ₓ ∗ⱼ 1_y = 1_{x ∗ⱼ y};
-3. the whisker identity law f ▷ 1_u = 1_{f ; u} and its mirror.
+3. the whisker identity law f ▷ 1_u = 1_{f ; u} and its mirror;
+4. **(added 2026-12-22, review §2)** distribution under an identity whisker, 1ₓ ▷ (a ; b) = (1ₓ ▷ a) ; (1ₓ ▷ b), and its mirror, for composable r-cells a, b. D^G with item 4 is written D̃^G.
 
 There is no grid equation at cut 0, since CaTT_G has no cut-0 product of two positive-dimensional cells, and no distribution law. All of these equations are raw-parallel instances of (i).
 
-**Proposition 2.2 [argued].** Let B^G_N be the raw-parallel {A, U, I⁺} presentation restricted to generating equations through rank N. Then D^G_N and B^G_N inhabit the same old types, in every degree.
+**Proposition 2.2 [false as stated for D^G; holds for D̃^G as Proposition 2.2′, review §2, argument level].** Let B^G_N be the raw-parallel {A, U, I⁺} presentation restricted to generating equations through rank N. Then D^G_N and B^G_N inhabit the same old types, in every degree.
 
 *Argument.* The proof is R2.230's (`conjectures/answered/semistrict-surface-conservativity-r2-2026-11-25.md`, Response 230), hom by hom, with these changes:
 - *Padding.* Unequal ranks at a cut j ≥ 1 are padded by iterated identities, as in R2.230. All such products lie in one hom, which is a strict ω-category in 𝔉, so the strict value is preserved. A cut-0 whisker is never padded. It is the unary operation W_{f,g} at the rank of its argument.
@@ -59,7 +75,7 @@ There is no grid equation at cut 0, since CaTT_G has no cut-0 product of two pos
 - each product F_j with 1 ≤ j < r − 1 is a functor on the product of two temporal categories;
 - each whisker W_{f,g} is an operation that preserves identities and is not required to preserve composition.
 
-That is R3.4's setting with fewer functors, plus free unary operations of the kind R3.4 already treats as opaque heads. So R3.4 and R3.5 should carry over once step (b) supplies the face realizations.
+That is R3.4's setting with fewer functors, plus free unary operations of the kind R3.4 already treats as opaque heads. So R3.4 and R3.5 should carry over once step (b) supplies the face realizations. **[Corrected 2026-12-22:** with item 4, whiskers by identity arrows are functors, and the others preserve identities. They are not opaque heads, since f ▷ 1ₓ must be an identity edge and substitution can make f an identity. The changed templates are in review §3. Step (b) is not needed.**]**
 
 ## 3. Steps (c) and (b) [sketch]
 
@@ -77,7 +93,7 @@ The wide A,U answer (`conjectures/answered/semistrict-surface-gray-kernel-2026-1
 
 So the argument applies verbatim and gives step (c). [sketch: the A,U proof was read at construction level and independently checked; its transfer to D^G was not checked]
 
-### 3.2 Step (b): face realizations
+### 3.2 Step (b): face realizations [correct but not used, review §4]
 
 R3.3 needs prescribed-boundary lifting in three kinds of target:
 - *Temporal rows:* the suspended orientals glued at vertex globes of dimension d ≥ 1.
@@ -105,18 +121,20 @@ Let Γ be the refuting context of the Gray relative-coherence r3 answer. ELid₆
 
 - *The plain analogue.* The failure at Γ is transferred, with its degree raised twice, from the ordinary middle-wire presentation M of that answer's (4). M has ELid₄ failing over plain CaTT, yet raw ≈ʳ_{A,U,I} is conservative over plain CaTT at every finite context (r2 prompt item 7, the round-3 rank theorem). So the two middle-wire 4-terms are not ≈ʳ-related over CaTT. ELid failure of the ambient context is exactly what the rank method avoids: it lifts only on the local targets (rows, boxes, the G of §3.2), never on the context.
 - *The Gray version.* The same holds for this note's adaptation. Steps (a)–(c) lift only on rows and boxes (one hom), and on wedges G of suspended strong Steiner computads (§3.2). Γ enters only through substitution. If the adaptation is right, ≈ʳ_{A,U,I⁺} is conservative at Γ, and t, u are not ≈ʳ-related.
+- **[Settled 2026-12-22 by direct computation, review §6: t and u are not ≈ʳ-related.** The third bullet below is wrong in one respect: both exchange tiles, which move cells past J, do collapse. What survives is the comparison along the perimeter squares.**]**
 - *What would make Γ a counterexample.* A raw ≈ʳ derivation from t to u would have to identify the two diagonal exchanges. These differ by a winding of the middle wire J = (ξ ∗₁ I) ∗₁ ζ. I is a directed interchanger, an I₀ instance that ≈ʳ_{A,U,I⁺} never inverts or contracts (J ≠ 1 in 𝔉, and ≈ʳ ⊆ ≡_𝔉). Laws A, U and I⁺ may rebracket J or move whiskers through it at cuts ≥ 1, but they keep its 𝔉-image. A direct check would enumerate the ≈ʳ class of t through degree 6. That is a finite but large computation, which is not done.
 
 ### 3.3 Where this leaves Q1
 
-If steps (b) and (c) hold, R3.4 and R3.5 carry over with the whiskers as opaque heads. The result would be: ≈ʳ_{A,U,I⁺} is conservative over two-tier L in every finite context and degree. The gap the earlier draft located in §3.2 is closed modulo the homwise strong Steiner theorem: every target G is a wedge of suspended strong Steiner computads. The new ingredient over CaTT is the Alexander–Whitney strict tag for flags that move slots in different homs.
+**[Superseded by §0.]** If steps (b) and (c) hold, R3.4 and R3.5 carry over with the whiskers as opaque heads. The result would be: ≈ʳ_{A,U,I⁺} is conservative over two-tier L in every finite context and degree. The gap the earlier draft located in §3.2 is closed modulo the homwise strong Steiner theorem: every target G is a wedge of suspended strong Steiner computads. The new ingredient over CaTT is the Alexander–Whitney strict tag for flags that move slots in different homs.
 
 ## 4. Remaining steps
 
-| Step | Status | Note |
+| Step | Status | Owner |
 |---|---|---|
-| (a) equal-rank reduction | argued (§2), modulo (c) | wants an independent check, and a checker run in the style of `tools/surface/semistrict_surface_equal_rank.py` with whiskers as opaque nodes |
-| (b) face realizations of temporal flags (R3.3) | argued (§3.2), modulo the homwise strong Steiner theorem (argument level) | rows and boxes lie in one hom; every G is a wedge ΣK₁ ∨ … ∨ ΣKₙ of suspended strong Steiner computads, hence homwise strong Steiner; flags moving slots in two homs take an Alexander–Whitney strict tag. Lifting on contexts that are only strict-quotient strong Steiner is refuted (25-variable context), and is not used |
-| the 25-variable context | not a counterexample to raw conservativity, on the evidence of §3.4 (argued, no direct check) | its failure is the transferred middle-wire, where plain raw ≈ʳ is conservative |
-| (c) tree lifting at converted faces | sketch (§3.1) | transfer of the A,U answer's §2 |
-| R3.4–R3.5 with whiskers as opaque heads | open | expected verbatim once (b) holds |
+| (a) equal-rank reduction, D̃^G | Proposition 2.2′ argued and finitely tested (review §2) | checked twice (review; second reading) |
+| rank step R3.4–R3.5 with the changed templates | construction level (review §3) | checked twice (review; second reading) |
+| (b) face realizations | correct, not used | — |
+| (c) tree lifting at converted faces | holds, argument level (review §5) | done |
+| 25-variable context | not a counterexample, by computation (review §6) | done |
+| Agda: the identity-whisker equation (standard 9) | **done 2026-12-22** for the defect and repair on the counterexample row: `CaTTExp.Surface.IdWhiskerDist` (`--safe`, no postulates; raw-parallel, equal in a sound {A, U} model with an explicit derivation, not derivable in D^G, derivable in D̃^G, D̃^G does not impose distribution under a non-identity whisker). Kernel side: `tools/researcher-checks/raw-inner-interchange-2026-12-22/idwhisker.ktt` (both sides typed at the same literal type; the coherence-case cells between them are accepted). Prop. 2.2′ in general and the mirror case are not formalized. Independent honesty review passed 2026-12-22 (PR 1233) | this thread |

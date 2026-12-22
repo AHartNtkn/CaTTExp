@@ -153,19 +153,54 @@ Files: `conjectures/answered/wide-invertible-subobjects-{prompt,analysis,reflect
 
 So, in the (∞,ω) reading, **every SUB profile with `inv` marks is definable from the kernel's other formers**: the core, every k-core, every p-low core, and Y_S for every definable S. Profiles with other marks (ps, user schemes) are not covered.
 
-### 1.8 Should SUB be dropped? [comparison]
+### 1.8 Should SUB be dropped? [comparison; density analysed]
 
-Semantically SUB adds no new objects: each of its inv instances is equivalent to a term without it. As rules, dropping it would cost the following, for the image terms Y_S := Im_Y(G_S(Y) ×_N U → Y) and the k-core of (2):
+Semantically SUB adds no new objects: each of its inv instances is equivalent to a term without it (§1.4, §1.7). As **rules**, the image terms Y_S := Im_Y(G_S(Y) ×_N U → Y) and the k-core of (2) give:
 - *SUB-form:* the term. Derived.
 - *SUB-η and (higher):* from monicity. r supplies the invertible cell between two lifts, and INIT's higher clauses carry it up. Derivable.
-- *SUB-uni:* h : W → Y with SUB's generic-cell premises must give ⟨h⟩ : W → Y_S. The response's argument pulls Y_S back along h, maps Im_W(all globes of W) into it by the recursor, and inverts W ≃ Im_W(all globes of W). That inverse is a **density principle** (an object is the image of its globes). The kernel has no rule for it: Θ-density is declared structure, F5b/F5c drafted. The generic-cell premises must also be translated into the point test (4) on G_S, which is FULL with an object mark on a fibre. That translation is not syntax-directed.
-- *SUB-tail / SUB-mark:* no clause concludes that cells into Y_S are inv at the levels in S. For the k-core, BREP-mark's carrier mark would give it (declare X : ⋆^{grpd_k}; the image is unchanged, since (∞, k−1)-categories are reflective and closed under limits and filtered colimits). But that is the primitive `grpd_k` carrier atom that S78(a3) plans to replace with SUB data, so it is circular once SUB is gone. For p-low cores and general S there is no clause at all.
-- *The base case:* every Y_S uses K, so (MIX-refl) and (MIX-iso) of §1.6 come too.
+- *SUB-uni:* blocked by two principles, (D) and (C) below.
+- *SUB-tail / SUB-mark:* no clause concludes that cells into Y_S are inv at the levels in S. For the k-core, BREP-mark's carrier mark would give it: declare X : ⋆^{grpd_k} in the image signature. The image is unchanged, because (∞, k−1)-categories are reflective and closed under limits and filtered colimits. But that is the primitive `grpd_k` carrier atom that S78(a3) plans to replace with SUB data, so it is circular once SUB is gone. Otherwise one needs a T-init-style clause for images: "cells of level in S into Im_Y(v) are inv when v's source has that property". For p-low cores and general S no clause exists.
+- *The base case:* every Y_S uses K (through M), so (MIX-refl) and (MIX-iso) of §1.6 come too.
 
-Keeping SUB costs one binder former whose rules are decided by generic-cell premises (Agda-checked syntax, `Binder/Sub`), sound in the strict and locally posetal models (Proposition W). Dropping it costs a density rule, a mark clause per kind of profile (or a primitive `grpd_k` carrier atom), two gap-mark clauses, and soundness only in the (∞,ω) reading. **The evidence favours keeping SUB**, with its inv instances recorded as definable: semantically a definitional extension. Spec changes, therefore:
-1. §6.9: state that every inv profile is definable (Theorem P, §1.7) and that SUB stays primitive for its rules, with this comparison.
-2. §9.3: make explicit that a cell operation into a based sort carries its companion cell. The image signature then reads as an instance, with no new rule.
-(MIX-refl) and (MIX-iso) are not proposed for adoption. They are what dropping SUB's core instance would need.
+**Why SUB-uni needs (D) and (C).** Given h : W → Y with SUB's premises, the response's argument runs in three steps:
+1. W → Im_W(ev_W), where ev_W : ∐ₙ M(Dⁿ, W) × Dⁿ → W is the internal family of all globes of W (indexed over N by the globe family U). This step is (D).
+2. Im_W(ev_W) → h*Y_S, by the recursor. Its constructor s needs every globe of W, pushed forward by h, to land in G_S(Y). Pushing a globe forward is M(Dⁿ, h). That the result passes the test (4) is the invertibility of h on cells of dimension in S, which is SUB's premise. But (4) tests invertibility as "the fibre of σ_j^* is inhabited", and for the k-core of (2) a globe of dimension ≥ k must factor through D^{k−1}. Converting an inv judgment into a factorisation through the collapse is (C).
+3. Composition with the projection h*Y_S → Y_S.
+
+The two principles:
+```
+(D)  density     for every W, the structure map Im_W(ev_W) → W is inv
+(C)  collapse    an inv n-cell a : Dⁿ → W (n ≥ 1) factors through σ_n : Dⁿ → Dⁿ⁻¹,
+                 with an invertible comparison cell, uniquely up to cells
+```
+
+**(D) analysed.**
+- *Soundness.* In coinductive (∞,ω)-categories, yes: this is statement (1) of the response with C = W, since every globe of W lifts to ev_W. In strict Cat_ω, yes. There K(Z) is the set of objects of Z, so M(Dⁿ, W) is the set of n-cells, and the strict image of all cells of W is W. In diagram models Fun(E, 𝒞), yes, pointwise: K, the exponential by a constant globe, the coproduct over N and the image HIT are all computed pointwise. (An earlier attempt at a countermodel, Cat_ω × Cat_ω with W = (D⁰, ∅), fails for exactly this reason. W has no *global* globes, but the internal family M(Dⁿ, W) is computed componentwise and covers it.) In locally posetal 2-categories, yes, by the same strict argument. No model the project uses violates (D).
+- *Derivability.* Not found. Every rule of the kernel produces maps **into** a limit or representable, or **out of** a colimit or initial model. (D) asks for a map out of an arbitrary object W into an initial model built from W. The only way to build one is to decompose W, and no rule decomposes a variable object. In the free syntax a candidate term d : W → Im_W(ev_W) would need W → ∐ₙ M(Dⁿ, W) × Dⁿ composed with s, or some other map out of W. Already W → M(D⁰, W) = K(W) is the coreflection, which exists only for groupoids. So (D) looks independent, but no countermodel is known: every model tried satisfies it. Completeness does not help, because (C) is about cells, not about maps out of W. **Open; outbox `conjectures/outbox/globe-density-derivability.md`.**
+- *Cost as a rule.* One inv clause on a canonical comparison, the mono Im_W(ev_W) → W. This is the form of A1, C1′ and (a′). Its term is fixed by W, so the clause is syntax-directed and decidable.
+- *No universes, CaTT style.* It uses no universe: N, U and M are INIT instances and K, all object terms. It is a comparison clause, which published CaTT variants do not have, but the kernel's chapter 8 already has three. It states an extensionality principle: an object is generated by its cells. That is the internal form of Θ-density (spec §9.7, F5b), which the project treats as declared structure, not as a rule.
+
+**(C) analysed.** Sound in coinductive (∞,ω)-categories: it is completeness, which (GRPD-intro) and (MIX-intro) already cite semantically. **Unsound in strict Cat_ω**, where an invertible cell need not be an identity. It is also needed for Theorem P step 2. So adopting (C) removes the strict models from the kernel's soundness, which Proposition W, the strict Gray model 𝔖 (C5) and the Theorem S checks use.
+
+**Comparison with worked examples.**
+
+*Example 1: the coreflection into `grpd_2` objects, c_1Y, at h : G → Y with G `grpd_2`.*
+- With SUB: c_1Y := Sub(Y; []; inv). ⟨h⟩ by SUB-uni. The tail premise "h ∘ α inv for a generic level-2 cell α of 𝒦(X, G)" is discharged by (OBJ-2) and whiskering. One rule application, Agda-checked syntax (`Binder/Sub`).
+- Without SUB: c_1Y := Im_Y(M(D¹, Y) × D¹ → Y), with M(D¹, Y) := K(Y^{D¹}) and K the pullback of §1.4. The steps are:
+  - d : G → Im_G(ev_G) by (D);
+  - for each n, a map M(Dⁿ, G) × Dⁿ → h*c_1Y over G. For n ≤ 1 this is M(Dⁿ, h). For n ≥ 2 the globe is inv (G `grpd_2`), so it factors through D¹ by (C), and then M(D¹, h);
+  - the r constructor of h*c_1Y by pullback of c_1Y's r;
+  - the recursor, composition with d, and projection;
+  - SUB-tail for c_1Y by the carrier mark or a new image clause, and K's own SUB-tail by (MIX-refl) and (MIX-iso).
+  That is (D), (C), (MIX-refl), (MIX-iso) and an image mark clause, against one SUB instance.
+
+*Example 2: `linv_p`, the p-low core, at p = 1: Sub(Y; [inv]; ∅).*
+- With SUB: one instance, premise a generic 1-cell at a point.
+- Without SUB: Y_S with S = {1} needs the full §3–§4 machinery: N, U, the variable mapping space (3), the point test (4) as nested FULL instances over the fibres of σ_1^*, and the image. SUB-uni needs (D), and (C) to turn the premise into the point test. SUB-mark has no clause at all. In Agda it would need the marked limit heads and based cell operations of (vii) before anything else.
+
+*Example 3: models.* Keeping SUB, the kernel stays sound in strict Cat_ω, in the locally posetal models and in coinductive (∞,ω)-categories (Proposition W). Dropping SUB requires (C), so it is sound only in complete models, because K is the core only there and (C) fails in strict ones.
+
+**Verdict, by evidence: keep SUB.** Its inv instances are recorded as definable, which makes them a definitional extension in the coinductive semantics. Dropping SUB would trade one binder former for five rules ((D), (C), (MIX-refl), (MIX-iso), and an image mark clause), and would lose the strict models. Spec changes: §6.9's status, and §9.3's companion reading. Both are done.
 
 ## 2. The former SUB
 

@@ -36,7 +36,7 @@ Context {K : Type} (eqbK : K -> K -> bool).
 
 Inductive shape :=
 | one (target restrict : Tm K)
-| many (fs : fillers (K:=K)) (Θ : Ctx K) (qs : list (Tm K)) (θ : Sub K) (legs : nat -> Tm K).
+| many (fs : fillers (K:=K)) (Θ : Ctx K) (qs : list (Tm K)) (θ : Sub K) (legs : nat -> Tm K) (tm : marks).
 
 Record grow := {
   g_over : Ctx K; g_over_marks : marks;
@@ -57,13 +57,14 @@ Definition of_row (r : row (K:=K)) : grow := {|
   g_admits := fun W b => admits r W (the_body b); g_inv_only := inv_only r |}.
 
 (* The body as a substitution into a context C over above *)
-Definition into (D : Ctx K) ds (C : Ctx K) (b : Sub K) : list (premise K) :=
-  [has_ctx C ds; has_sub D ds (sub_of_list (sub_terms b) (id_sub_n K (len D))) C []].
+Definition into (D : Ctx K) ds (C : Ctx K) (b : Sub K) (ks : marks) : list (premise K) :=
+  [has_ctx C (marks_then ds ks); has_sub D ds (sub_of_list (sub_terms b) (id_sub_n K (len D))) C ks].
 
 Definition body_premises (r : grow) (W : Tm K) (b : Sub K) : list (premise K) :=
   match g_shape r with
   | one X _ => [has_item (g_above r) (g_above_marks r) (S (g_first r)) (arr star W X) [] false]
-  | many fs Θ _ θ _ => into (g_above r) (g_above_marks r) (phi_ext eqbK fs Θ θ W (g_above r)) b
+  | many fs Θ _ θ _ tm => into (g_above r) (g_above_marks r) (phi_ext eqbK fs Θ θ W (g_above r)) b
+      (cone_marks (len (g_above r)) tm)
   end.
 
 Definition glift_map (r : grow) (W : Tm K) (b : Sub K) : rule K :=
@@ -85,7 +86,7 @@ Definition gcompare_map (r : grow) (N : Tm K) (prev : nat -> Tm K) (W : Tm K) (b
         (arr (arr star W X) (comp W (g_apex r) N X R) (the_body b))
         [has_ctx (g_over r) (g_over_marks r); has_tm (g_over r) (g_over_marks r) N (arr star W (g_apex r)) []]
         inv_verdict false
-  | many fs Θ qs θ legs =>
+  | many fs Θ qs θ legs _ =>
       let args := cmp_args r Θ θ legs N W b j in
       plain_rule (len (g_over r)) (g_above r) (g_above_marks r)
         (subst_ty (t_cell eqbK fs Θ qs j) (args (upto j prev (len Θ))))
@@ -113,47 +114,47 @@ End Cone.
 Section Phi_row.
 Context {K : Type} (phi : phi_name -> K) (eqbK : K -> K -> bool).
 
-Definition phi_U E ms Θ θ fsd q (v : Sub K) : Tm K :=
-  former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) v.
+Definition phi_U E ms Θ tms θ fsd q (v : Sub K) : Tm K :=
+  former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ tms (d_sub θ fsd))) v.
 Definition phi_lam_ix P ns E ms Θ tms θ v W c fsd : Data K :=
   d_ctx P ns (d_ctx E ms (d_ctx Θ tms (d_sub θ (d_sub v (d_tm W (d_sub c fsd)))))).
 
 (* The row data: Θ, its fillers, θ' = θ ∘ model : Θ → P ▸ E[v], and the legs *)
-Definition phi_grow (fs : fillers (K:=K)) (qs : list (Tm K)) P ns q E ms Θ θ fsd (v : Sub K) : grow := {|
+Definition phi_grow (fs : fillers (K:=K)) (qs : list (Tm K)) P ns q E ms Θ tms θ fsd (v : Sub K) : grow := {|
   g_over := P; g_over_marks := ns;
   g_above := instantiate P q v E; g_above_marks := ns ++ shift_marks (len P) q ms;
-  g_apex := phi_U E ms Θ θ fsd q v;
+  g_apex := phi_U E ms Θ tms θ fsd q v;
   g_first := 0;
-  g_shape := many fs Θ qs (compose K θ (model P q v E)) (fun t => leg_phi phi E ms Θ θ fsd q t (model P q v E));
+  g_shape := many fs Θ qs (compose K θ (model P q v E)) (fun t => leg_phi phi E ms Θ tms θ fsd q t (model P q v E)) tms;
   g_admits := fun _ _ => [];
   g_inv_only := false |}.
 
-Definition phi_ok fs q E ms Θ θ (v c : Sub K) :=
-  phi_decl eqbK q E ms Θ θ fs && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K c) (len Θ).
+Definition phi_ok fs q E ms Θ tms θ (v c : Sub K) :=
+  phi_decl eqbK q E ms Θ θ fs && theta_ok Θ tms && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K c) (len Θ).
 
 Theorem phi_lift_map P ns q E ms Θ tms θ fsd fs v W c j : read_fillers fsd = Some fs ->
-  phi_ok fs q E ms Θ θ v c = true ->
+  phi_ok fs q E ms Θ tms θ v c = true ->
   phi_rule phi eqbK (mk_phi g_lam (len P) q j) (phi_lam_ix P ns E ms Θ tms θ v W c fsd) =
-  Some (glift_map eqbK (phi_grow fs [] P ns q E ms Θ θ fsd v) W c).
+  Some (glift_map eqbK (phi_grow fs [] P ns q E ms Θ tms θ fsd v) W c).
 Proof.
-  intros rf ok. unfold phi_ok in ok. rewrite !andb_true_iff in ok. destruct ok as [[d l] n].
-  cbn [phi_rule phi_lam_ix g_kind g_q g_p g_j]. rewrite rf, d, l, n, Nat.eqb_refl. reflexivity.
+  intros rf ok. unfold phi_ok in ok. rewrite !andb_true_iff in ok. destruct ok as [[[d th] l] n].
+  cbn [phi_rule phi_lam_ix g_kind g_q g_p g_j]. rewrite rf, d, th, l, n, Nat.eqb_refl. reflexivity.
 Qed.
 
 (* The earlier comparisons are β's own heads at the same index. *)
 Theorem phi_compare_map P ns q E ms Θ tms θ fsd fs qsd v W c j : read_fillers fsd = Some fs ->
-  phi_ok fs q E ms Θ θ v c = true -> hi_ok eqbK fs Θ (sub_terms qsd) = true -> pure_sub qsd = true ->
+  phi_ok fs q E ms Θ tms θ v c = true -> hi_ok eqbK fs Θ (sub_terms qsd) = true -> pure_sub qsd = true ->
   t_pure eqbK fs Θ (sub_terms qsd) = true -> j < len Θ ->
   let ixL := phi_lam_ix P ns E ms Θ tms θ v W c fsd in
   let ix := d_sub qsd ixL in
   phi_rule phi eqbK (mk_phi g_beta (len P) q j) ix =
-  Some (gcompare_map eqbK (phi_grow fs (sub_terms qsd) P ns q E ms Θ θ fsd v)
+  Some (gcompare_map eqbK (phi_grow fs (sub_terms qsd) P ns q E ms Θ tms θ fsd v)
           (former (phi (mk_phi g_lam (len P) q 0)) ixL (id_sub_n K (len P)))
           (fun t => former (phi (mk_phi g_beta (len P) q t)) ix (id_sub_n K (len (instantiate P q v E))))
           W c j).
 Proof.
-  intros rf ok hi ps tp lt ixL ix. unfold phi_ok in ok. rewrite !andb_true_iff in ok. destruct ok as [[d l] n].
-  cbn [phi_rule phi_lam_ix ix ixL g_kind g_q g_p g_j]. rewrite rf, d, hi, ps, tp, l, n, Nat.eqb_refl.
+  intros rf ok hi ps tp lt ixL ix. unfold phi_ok in ok. rewrite !andb_true_iff in ok. destruct ok as [[[d th] l] n].
+  cbn [phi_rule phi_lam_ix ix ixL g_kind g_q g_p g_j]. rewrite rf, d, th, hi, ps, tp, l, n, Nat.eqb_refl.
   apply Nat.ltb_lt in lt. rewrite lt. reflexivity.
 Qed.
 End Phi_row.
@@ -182,7 +183,7 @@ Local Abbreviation inside := (premise_world sig).
 Definition entry_row (fs : fillers (K:=K)) (r : row (K:=K)) : grow :=
   let g := of_row r in {| g_over := g_over g; g_over_marks := g_over_marks g; g_above := g_above g;
     g_above_marks := g_above_marks g; g_apex := g_apex g; g_first := g_first g;
-    g_shape := many fs (extend empty star) [] (single (target r)) (fun _ => restrict r);
+    g_shape := many fs (extend empty star) [] (single (target r)) (fun _ => restrict r) [];
     g_admits := g_admits g; g_inv_only := g_inv_only g |}.
 
 Lemma okp_app w p ix (hs ks : list (premise K)) : okp w p ix (hs ++ ks) -> okp w p ix hs * okp w p ix ks.

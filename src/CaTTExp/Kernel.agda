@@ -30,8 +30,9 @@
 --   kg  DESC₀ over a discrete colimit with grpd₁ pieces
 --       (CaTTExp.Binder.Desc0): glue, gp, gin_j, gsq_j, and the grpd₁
 --       ascription device.
---   kf  FULL (CaTTExp.Binder.Full, spec §6.8): Full, ι, intro, ε, ε⁻,
---       η, η⁻, the inverse laws and mk, with ⊤ = lim_ε (topB).
+--   kf  FULL (CaTTExp.Binder.Full, spec §6.8): Full, ι, intro, ε, the
+--       lift and its comparison E (η derived as the lift of ε), and mk,
+--       with ⊤ = lim_ε (topB).
 --   ks  SUB (CaTTExp.Binder.Sub, spec §6.9): Sub, ι, intro, ε, η, their
 --       inverses and laws, and mk, with the same ⊤.
 --
@@ -67,8 +68,7 @@
 --   formerInv    kb Λ at pt whose body is the generic operation
 --                π_{X,Δ} ; o with o marked inv (BREP-mark at an
 --                operation with source X, K-I2).
---                kf ε, ε⁻, η, η⁻ and the   inv   FULL's head marks
---                   four inverse laws
+--                kf ε, E, the lift at y ≥ 1 inv  FULL's head marks
 --                ks (SUB-grpd), SUB's ε, η, … inv   SUB's (SC.subFormerMarks)
 --   termMarks    (FULL-mark) and (SUB-mark) with the tail's use rule
 --                (FC.fullMarksOf, SC.subMarksOf).
@@ -326,16 +326,12 @@ topB : KF → Bool
 topB (kb (brep kAll Θ)) = isPε Θ
 topB _                  = false
 
--- ε, ε⁻, η, η⁻ and the four inverse laws are inv (head-mark clause).
+-- FULL: ε, E and the lift at its premise variant y ≥ 1 (α inv; LIFT-inv)
+-- are inv (head-mark clause). η is the derived lift of ε (Binder.Full).
 invF : Fu.FKind → Nat → Bool
-invF Fu.kEps  _ = true
-invF Fu.kEpsI _ = true
-invF Fu.kEta  _ = true
-invF Fu.kEtaI _ = true
-invF Fu.kEpsL _ = true
-invF Fu.kEpsR _ = true
-invF Fu.kEtaL _ = true
-invF Fu.kEtaR _ = true
+invF Fu.kEps   _ = true
+invF Fu.kLift  y = not (y ==ℕ 0)
+invF Fu.kLiftE _ = true
 invF _        _ = false
 
 invHK : KF → Nat → Bool
@@ -347,19 +343,38 @@ module FC  = Fu.FullConstruction K KF eqK eqK-sound _==KF_ ==KF-sound kf noTop t
 -- SUB (CaTTExp.Binder.Sub, spec §6.9), with the same ⊤.
 module SC  = Su.SubConstruction K KF eqK eqK-sound _==KF_ ==KF-sound ks noTop topB
 
--- The occurrences of FULL's and SUB's intro, ε, ε⁻ (telescope T, L, π,
--- W, h, and the premise entries the construction prescribes for h) and
--- η, η⁻ (T, L, π, W, f), built from the base telescope Tb and the parts
--- W, B (h's or f's type), h. Pure syntax: the translation of the native
--- checker's ⟨h⟩, ε_h, η_f (checker/src/kexport.rs). When Tb is not a
+-- The occurrences of FULL's intro, ε and SUB's intro, ε, ε⁻ (telescope
+-- T, L, π, W, h, and the premise entries the construction prescribes
+-- for h), SUB's η, η⁻ (T, L, π, W, f), and FULL's derived η (below),
+-- built from the base telescope Tb and the parts W, B (h's or f's
+-- type), h. Pure syntax: the translation of the native checker's ⟨h⟩,
+-- ε_h, η_f (checker/src/kexport.rs, which skips FULL's ε⁻, η⁻: they
+-- are (DES)'s, ledger S83). When Tb is not a
 -- base telescope the occurrence keeps Tb alone, which no rule types.
 fullIntroK : Fu.FKind → Ctx → Tm → Ty → Tm → Tm
 fullIntroK k Tb W B h with FC.base4 Tb
 ... | just b  = bnd (kf k) 0 (FC.introTelOf Tb b W B h) ⟨⟩
 ... | nothing = bnd (kf k) 0 Tb ⟨⟩
 
-fullEtaK : Fu.FKind → Ctx → Tm → Ty → Tm → Tm
-fullEtaK k Tb W B f = bnd (kf k) 0 (Tb ▸ FC.tag ⋆ W ▸ FC.tag B f) ⟨⟩
+-- FULL's η is derived (spec §6.8, ledger S83): η_f is the lift of
+-- ε_{ι∘f} (FC.etaOf, at maps f : W → Full), and its triangle is the
+-- lift's comparison E (FC.etaTriOf). The lift itself, at the premise
+-- variant y (0: none; ≥ 1: α inv), between parallel u, u′ : Bu with
+-- α : ι·u ⇒ ι·u′, is fullLiftK (kLift for ᾱ, kLiftE for E_α).
+fullEtaK fullEtaTriK : Ctx → Tm → Tm → Tm
+fullEtaK Tb W f with FC.base4 Tb
+... | just b  = FC.etaOf Tb b W f
+... | nothing = bnd (kf Fu.kLift) 1 Tb ⟨⟩
+fullEtaTriK Tb W f with FC.base4 Tb
+... | just b  = FC.etaTriOf Tb b W f
+... | nothing = bnd (kf Fu.kLiftE) 1 Tb ⟨⟩
+
+fullLiftK : Fu.FKind → Nat → Ctx → Tm → Ty → Tm → Tm → Tm → Tm
+fullLiftK k y Tb W Bu u u′ α with FC.base4 Tb
+... | nothing = bnd (kf k) y Tb ⟨⟩
+... | just b  = bnd (kf k) y (FC.addAll (Tb ▸ FC.tag ⋆ W ▸ FC.tag Bu u ▸ FC.tag Bu u′ ▸ FC.tag Bα α)
+                                        (FC.liftPrem y Bα α)) ⟨⟩
+  where Bα = FC.whTy Tb b (arr Bu u u′)
 
 subIntroK : Su.SKind → Nat → Ctx → Tm → Tm → Tm
 subIntroK k n Tb W h with SC.baseOf n Tb
@@ -1285,14 +1300,9 @@ lamStable₀ (kf Fu.kIntro) y Θ σ l rewrite len-tel[] Θ σ | cellAtK-sub 3 Θ
 lamStable₀ (kf Fu.kFull) y Θ σ l = refl
 lamStable₀ (kf Fu.kIota) y Θ σ l = refl
 lamStable₀ (kf Fu.kEps) y Θ σ l = refl
-lamStable₀ (kf Fu.kEpsI) y Θ σ l = refl
-lamStable₀ (kf Fu.kEta) y Θ σ l = refl
-lamStable₀ (kf Fu.kEtaI) y Θ σ l = refl
 lamStable₀ (kf Fu.kMk) y Θ σ l = refl
-lamStable₀ (kf Fu.kEpsL) y Θ σ l = refl
-lamStable₀ (kf Fu.kEpsR) y Θ σ l = refl
-lamStable₀ (kf Fu.kEtaL) y Θ σ l = refl
-lamStable₀ (kf Fu.kEtaR) y Θ σ l = refl
+lamStable₀ (kf Fu.kLift) y Θ σ l = refl
+lamStable₀ (kf Fu.kLiftE) y Θ σ l = refl
 lamStable₀ (ks Su.sIntroC) y Θ σ l
   rewrite len-tel[] Θ σ | cellAtK-sub (len Θ ∸ (y + 7)) Θ σ = refl
 lamStable₀ (ks Su.sSub) y Θ σ l = refl
@@ -1331,14 +1341,9 @@ skipStable (kg _)          y Θ σ l = refl
 skipStable (kf Fu.kFull) y Θ σ l = refl
 skipStable (kf Fu.kIota) y Θ σ l = refl
 skipStable (kf Fu.kEps) y Θ σ l = refl
-skipStable (kf Fu.kEpsI) y Θ σ l = refl
-skipStable (kf Fu.kEta) y Θ σ l = refl
-skipStable (kf Fu.kEtaI) y Θ σ l = refl
 skipStable (kf Fu.kMk) y Θ σ l = refl
-skipStable (kf Fu.kEpsL) y Θ σ l = refl
-skipStable (kf Fu.kEpsR) y Θ σ l = refl
-skipStable (kf Fu.kEtaL) y Θ σ l = refl
-skipStable (kf Fu.kEtaR) y Θ σ l = refl
+skipStable (kf Fu.kLift) y Θ σ l = refl
+skipStable (kf Fu.kLiftE) y Θ σ l = refl
 skipStable (ks Su.sSub) y Θ σ l = refl
 skipStable (ks Su.sIota) y Θ σ l = refl
 skipStable (ks Su.sIntro) y Θ σ l = refl

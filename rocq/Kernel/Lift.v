@@ -10,11 +10,34 @@ Import ListNotations.
    [row] is that data, and nothing about lifting. The four records below are
    the lift and its comparison, at maps and at cells of every level k ≥ 1.
    The theorems say that the records that Brep.v (at Φ = X_i), Full.v and
-   Sub.v write out are these four at three rows, for every name and index on
-   which the former's rule is defined.
+   Sub.v write out are these four at three rows. The first twelve start from an
+   index of the right shape that passes the former's test. The twelve named
+   _only are the converse: if one of these names has a rule at an index, then
+   the index has that shape, the test passes and the rule is the generic record.
+   So no other case is hidden in the formers.
+
+   The generic comparison records take the lift N as an argument, and do not say
+   that it is the lift. Each former's theorem supplies its own lift there.
 
    Not covered: BREP at a general Φ (Kernel/BrepPhi.v), whose bodies are
    tuples, and (SUB-lift) at a cell that is not inv, which Sub.v omits. *)
+
+(* From a rule at an index, the shape of the index and the tests that passed *)
+Ltac shape H :=
+  repeat match type of H with
+  | match ?x with _ => _ end = Some _ => is_var x; destruct x; try discriminate H
+  end.
+Ltac tests H :=
+  repeat match type of H with
+  | (if ?b then _ else _) = Some _ => let e := fresh "e" in destruct b eqn:e; [|discriminate H]
+  end;
+  repeat match goal with
+  | e : _ && _ = true |- _ => apply andb_true_iff in e as [? ?]
+  end.
+
+Ltac same_rule H :=
+  match goal with |- _ = ?g => apply (f_equal (fun o => match o with Some x => x | None => g end) (x := Some _) (y := Some g)) end;
+  rewrite <- H.
 
 Section Lift.
 Context {K : Type}.
@@ -36,7 +59,7 @@ Definition lift_map (r : row) (W h : Tm K) : rule K :=
       has_item (above r) (above_marks r) (S (first r)) (arr star W (target r)) [] false] ++ admits r W h)
     no_verdict false.
 
-(* N is the lift itself, applied to the identity of P *)
+(* N is supplied by the former: its lift, applied to the identity of P *)
 Definition compare_map (r : row) (N W h : Tm K) : rule K :=
   plain_rule (len (over r)) (above r) (above_marks r)
     (arr (arr star W (target r)) (comp W (apex r) N (target r) (restrict r)) h)
@@ -120,6 +143,63 @@ Proof.
   apply andb_true_iff in lv as [e z].
   cbn [brep_rule brep_ix b_kind b_q b_i b_p]. now rewrite d, l, Nat.eqb_refl, e, z.
 Qed.
+Theorem brep_lift_map_only p q i ix r : brep_rule brep eqk (mk_brep b_lam p q i) ix = Some r ->
+  exists P ns E ms v W c, p = len P /\ ix = brep_ix P ns E ms v (d_tm W (d_tm c d_nil)) /\ brep_ok q i v E ms = true /\
+    r = lift_map (brep_row P ns q i v E ms) W c.
+Proof.
+  intros H. pose proof H as H0. cbn [brep_rule b_kind b_q b_i b_p] in H. shape H. tests H. clear H.
+  repeat match goal with e : Nat.eqb p _ = true |- _ => apply Nat.eqb_eq in e; subst p end.
+  do 7 eexists. split; [reflexivity|]. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold brep_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  same_rule H0. apply brep_lift_map; assumption.
+Qed.
+
+Theorem brep_compare_map_only p q i ix r : brep_rule brep eqk (mk_brep b_beta p q i) ix = Some r ->
+  exists P ns E ms v W c, p = len P /\ ix = brep_ix P ns E ms v (d_tm W (d_tm c d_nil)) /\ brep_ok q i v E ms = true /\
+    r = compare_map (brep_row P ns q i v E ms) (brep_self b_lam P q i ix) W c.
+Proof.
+  intros H. pose proof H as H0. cbn [brep_rule b_kind b_q b_i b_p] in H. shape H. tests H. clear H.
+  repeat match goal with e : Nat.eqb p _ = true |- _ => apply Nat.eqb_eq in e; subst p end.
+  do 7 eexists. split; [reflexivity|]. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold brep_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  same_rule H0. apply brep_compare_map; assumption.
+Qed.
+
+Theorem brep_lift_cell_only p q i ix r : brep_rule brep eqk (mk_brep b_lam_hi p q i) ix = Some r ->
+  exists P ns E ms v W bnds al, p = len P /\ ix = brep_ix P ns E ms v (d_tm W (d_sub bnds (d_tm al d_nil))) /\ brep_ok q i v E ms = true /\ level_ok bnds = true /\
+    r = lift_cell (brep_row P ns q i v E ms) W bnds.
+Proof.
+  intros H. pose proof H as H0. cbn [brep_rule b_kind b_q b_i b_p] in H. shape H. tests H. clear H.
+  repeat match goal with e : Nat.eqb p _ = true |- _ => apply Nat.eqb_eq in e; subst p end.
+  do 8 eexists. split; [reflexivity|]. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold brep_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  match goal with |- ?a = true /\ _ => assert (L : a = true) end.
+  { unfold level_ok, level. now rewrite ?andb_true_iff. }
+  split; [exact L|].
+  same_rule H0. apply brep_lift_cell; assumption.
+Qed.
+
+Theorem brep_compare_cell_only p q i ix r : brep_rule brep eqk (mk_brep b_beta_hi p q i) ix = Some r ->
+  exists P ns E ms v W bnds al, p = len P /\ ix = brep_ix P ns E ms v (d_tm W (d_sub bnds (d_tm al d_nil))) /\ brep_ok q i v E ms = true /\ level_ok bnds = true /\
+    r = compare_cell (brep_row P ns q i v E ms) (brep_self b_lam_hi P q i ix) W bnds al.
+Proof.
+  intros H. pose proof H as H0. cbn [brep_rule b_kind b_q b_i b_p] in H. shape H. tests H. clear H.
+  repeat match goal with e : Nat.eqb p _ = true |- _ => apply Nat.eqb_eq in e; subst p end.
+  do 8 eexists. split; [reflexivity|]. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold brep_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  match goal with |- ?a = true /\ _ => assert (L : a = true) end.
+  { unfold level_ok, level. now rewrite ?andb_true_iff. }
+  split; [exact L|].
+  same_rule H0. apply brep_compare_cell; assumption.
+Qed.
 End Brep_row.
 
 Section Full_row.
@@ -156,6 +236,59 @@ Theorem full_compare_cell ms P ns Q qs v T L A c W bnds al : full_ok T Q v = tru
   full_rule full is_top (mk_full f_lift_cmp ms) ix =
   Some (compare_cell (full_row ms P ns Q qs v T L A c) (at_head full f_lift ms ix (len P)) W bnds al).
 Proof. unfold full_ok, level_ok, level. intros ok lv. cbn [full_rule over_ix f_kind f_marks]. now rewrite ok, lv. Qed.
+Theorem full_lift_map_only ms ix r : full_rule full is_top (mk_full f_intro ms) ix = Some r ->
+  exists P ns Q qs v T L A c W h, ix = over_ix P ns Q qs v T L A c (d_tm W (d_tm h d_nil)) /\ full_ok T Q v = true /\
+    r = lift_map (full_row ms P ns Q qs v T L A c) W h.
+Proof.
+  intros H. pose proof H as H0. unfold full_rule in H. cbn beta iota zeta delta [f_kind f_marks] in H. shape H; tests H; try discriminate H; shape H; tests H. clear H.
+  do 11 eexists. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold full_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  same_rule H0. apply full_lift_map; assumption.
+Qed.
+
+Theorem full_compare_map_only ms ix r : full_rule full is_top (mk_full f_eps ms) ix = Some r ->
+  exists P ns Q qs v T L A c W h, ix = over_ix P ns Q qs v T L A c (d_tm W (d_tm h d_nil)) /\ full_ok T Q v = true /\
+    r = compare_map (full_row ms P ns Q qs v T L A c) (at_head full f_intro ms ix (len P)) W h.
+Proof.
+  intros H. pose proof H as H0. unfold full_rule in H. cbn beta iota zeta delta [f_kind f_marks] in H. shape H; tests H; try discriminate H; shape H; tests H. clear H.
+  do 11 eexists. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold full_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  same_rule H0. apply full_compare_map; assumption.
+Qed.
+
+Theorem full_lift_cell_only ms ix r : full_rule full is_top (mk_full f_lift ms) ix = Some r ->
+  exists P ns Q qs v T L A c W bnds al, ix = over_ix P ns Q qs v T L A c (d_tm W (d_sub bnds (d_tm al d_nil))) /\ full_ok T Q v = true /\ level_ok bnds = true /\
+    r = lift_cell (full_row ms P ns Q qs v T L A c) W bnds.
+Proof.
+  intros H. pose proof H as H0. unfold full_rule in H. cbn beta iota zeta delta [f_kind f_marks] in H. shape H; tests H; try discriminate H; shape H; tests H. clear H.
+  do 12 eexists. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold full_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  match goal with |- ?a = true /\ _ => assert (L : a = true) end.
+  { unfold level_ok, level. now rewrite ?andb_true_iff. }
+  split; [exact L|].
+  same_rule H0. apply full_lift_cell; assumption.
+Qed.
+
+Theorem full_compare_cell_only ms ix r : full_rule full is_top (mk_full f_lift_cmp ms) ix = Some r ->
+  exists P ns Q qs v T L A c W bnds al, ix = over_ix P ns Q qs v T L A c (d_tm W (d_sub bnds (d_tm al d_nil))) /\ full_ok T Q v = true /\ level_ok bnds = true /\
+    r = compare_cell (full_row ms P ns Q qs v T L A c) (at_head full f_lift ms ix (len P)) W bnds al.
+Proof.
+  intros H. pose proof H as H0. unfold full_rule in H. cbn beta iota zeta delta [f_kind f_marks] in H. shape H; tests H; try discriminate H; shape H; tests H. clear H.
+  do 12 eexists. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold full_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  match goal with |- ?a = true /\ _ => assert (L : a = true) end.
+  { unfold level_ok, level. now rewrite ?andb_true_iff. }
+  split; [exact L|].
+  same_rule H0. apply full_compare_cell; assumption.
+Qed.
 End Full_row.
 
 Section Sub_row.
@@ -206,6 +339,63 @@ Theorem sub_compare_cell ls tl P ns Q qs v T L W bnds e : sub_ok ls tl T Q v = t
 Proof.
   unfold sub_ok, level_ok, level. intros ok lv. apply andb_true_iff in ok as [pr ok]. unfold sub_rule.
   rewrite profile_kind, pr. cbn [negb sub_over s_kind s_levels s_tail]. now rewrite ok, lv.
+Qed.
+Theorem sub_lift_map_only ls tl ix r : sub_rule sub is_top (mk_sub s_intro ls tl) ix = Some r ->
+  exists P ns Q qs v T L W h, ix = sub_over P ns Q qs v T L (d_tm W (d_tm h d_nil)) /\ sub_ok ls tl T Q v = true /\
+    r = lift_map (sub_row ls tl P ns Q qs v T L) W h.
+Proof.
+  intros H. pose proof H as H0. unfold sub_rule in H. rewrite profile_kind in H.
+  destruct (profile_ok (mk_sub s_form ls tl)) eqn:pr; [|discriminate H]. cbn beta iota zeta delta [negb s_kind s_levels s_tail] in H. shape H; tests H; try discriminate H; shape H; tests H. clear H.
+  do 9 eexists. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold sub_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  same_rule H0. apply sub_lift_map; assumption.
+Qed.
+
+Theorem sub_compare_map_only ls tl ix r : sub_rule sub is_top (mk_sub s_eps ls tl) ix = Some r ->
+  exists P ns Q qs v T L W h, ix = sub_over P ns Q qs v T L (d_tm W (d_tm h d_nil)) /\ sub_ok ls tl T Q v = true /\
+    r = compare_map (sub_row ls tl P ns Q qs v T L) (sub_head sub s_intro ls tl ix (id_sub_n K (len P))) W h.
+Proof.
+  intros H. pose proof H as H0. unfold sub_rule in H. rewrite profile_kind in H.
+  destruct (profile_ok (mk_sub s_form ls tl)) eqn:pr; [|discriminate H]. cbn beta iota zeta delta [negb s_kind s_levels s_tail] in H. shape H; tests H; try discriminate H; shape H; tests H. clear H.
+  do 9 eexists. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold sub_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  same_rule H0. apply sub_compare_map; assumption.
+Qed.
+
+Theorem sub_lift_cell_only ls tl ix r : sub_rule sub is_top (mk_sub s_cons ls tl) ix = Some r ->
+  exists P ns Q qs v T L W bnds e, ix = sub_over P ns Q qs v T L (d_tm W (d_sub bnds (d_tm e d_nil))) /\ sub_ok ls tl T Q v = true /\ level_ok bnds = true /\
+    r = lift_cell (sub_row ls tl P ns Q qs v T L) W bnds.
+Proof.
+  intros H. pose proof H as H0. unfold sub_rule in H. rewrite profile_kind in H.
+  destruct (profile_ok (mk_sub s_form ls tl)) eqn:pr; [|discriminate H]. cbn beta iota zeta delta [negb s_kind s_levels s_tail] in H. shape H; tests H; try discriminate H; shape H; tests H. clear H.
+  do 10 eexists. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold sub_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  match goal with |- ?a = true /\ _ => assert (L : a = true) end.
+  { unfold level_ok, level. now rewrite ?andb_true_iff. }
+  split; [exact L|].
+  same_rule H0. apply sub_lift_cell; assumption.
+Qed.
+
+Theorem sub_compare_cell_only ls tl ix r : sub_rule sub is_top (mk_sub s_cons_cmp ls tl) ix = Some r ->
+  exists P ns Q qs v T L W bnds e, ix = sub_over P ns Q qs v T L (d_tm W (d_sub bnds (d_tm e d_nil))) /\ sub_ok ls tl T Q v = true /\ level_ok bnds = true /\
+    r = compare_cell (sub_row ls tl P ns Q qs v T L) (sub_head sub s_cons ls tl ix (id_sub_n K (len P))) W bnds e.
+Proof.
+  intros H. pose proof H as H0. unfold sub_rule in H. rewrite profile_kind in H.
+  destruct (profile_ok (mk_sub s_form ls tl)) eqn:pr; [|discriminate H]. cbn beta iota zeta delta [negb s_kind s_levels s_tail] in H. shape H; tests H; try discriminate H; shape H; tests H. clear H.
+  do 10 eexists. split; [reflexivity|].
+  match goal with |- ?a = true /\ _ => assert (O : a = true) end.
+  { unfold sub_ok. now rewrite ?andb_true_iff. }
+  split; [exact O|].
+  match goal with |- ?a = true /\ _ => assert (L : a = true) end.
+  { unfold level_ok, level. now rewrite ?andb_true_iff. }
+  split; [exact L|].
+  same_rule H0. apply sub_compare_cell; assumption.
 Qed.
 End Sub_row.
 

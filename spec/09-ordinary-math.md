@@ -125,7 +125,7 @@ Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/v
 (O-init-g) Δ as in T-init, X unmarked, fixed objects of the sources grpd_k, ⊗ only at k = 1
            ⟹  μΔ grpd_k                                    (S36, object-marks.md §7)
            (since S78, (O-colim) and (O-init-g) are lemmas computing the datum by SUB-uni and
-           couni / INIT-J2, grpd-datum.md §4, sketch; colimit sources in (O-init-g) open, S78(a4))
+           couni / INIT-J2, grpd-datum.md §4, sketch; colimit sources in (O-init-g): the datum on S(core) by induction on the source, S78(a4))
 (T-hom)    C trunc n,  a, b : ⊤ → C  ⟹  Hom_C(a, b) trunc (n − 1)          (n ≥ −1)
 (T-hom⁻)   (s, t) : [⟦D¹⟧, C] → C × C  relatively trunc (n − 1)
            ⟹  C trunc n                       (n = −1 or n ≥ 1; at n = 0 also C grpd_1)

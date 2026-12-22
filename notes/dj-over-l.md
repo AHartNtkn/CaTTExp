@@ -174,7 +174,7 @@ CF-L⁻ is CF-L without the clause "ε restricts to ε^♮" (spec §9.2), with �
 6. **A retract.** With z₂ := ε̄χ, the lax squares S := (1, 1, Σ_ε) : z₂ → z and S′ := (1, 1, s) : z → z₂ satisfy S S′ = 1 and S′ S = (1, 1, δ). Terminality of ε_z and ε_{z₂} among squares over 1_y gives unique m : S ε_{z₂} → ε_z and n : S′ ε_z → ε_{z₂}, with m n = 1 by terminality of ε_z, and δ = Σ₂ ∘ nχ, where ε_{z₂} = (1, ε̄₂, Σ₂). So δ = 1 iff n is an isomorphism onto ε_{z₂}, i.e. iff CF-L holds at z₂. This is the case w = ε̄χ of item 5.
 7. **Monoid search (negative so far).** Small one-fibre candidates, where E(x, T) = {χ}, the endo-cells of χ form a monoid M and those of 1_T a monoid N, reduce CF-L⁻-without-CF-L at χ to a non-invertible σ ∈ M for which n ↦ σ·(nχ) is a bijection N → M and nχ = 1 only for n = 1. In a finite monoid, left multiplication by σ is bijective only if σ is invertible. For the bicyclic monoid ⟨σ, a | σa = 1⟩, the image of N would have to contain a and avoid aσ, and no submonoid does both. Larger shapes (several objects in the fibre) are not yet searched.
 
-Status: open. CF-L (with the clause) is the definition in use. The question is Question 1 of `conjectures/outbox/fibrations-with-lax-interchange.md`.
+**Answered 2026-12-22 (§11): CF-L⁻ ⇒ CF-L in strict 2-Cat_lax.** Item 3's claim that the marked clause gives (FF) only on invertible cells was wrong: ℓ^♮ acts on all 2-cells of the marked comma, which lifts every m (§11.1). Earlier status: open. CF-L (with the clause) is the definition in use. The question is Question 1 of `conjectures/outbox/fibrations-with-lax-interchange.md`.
 
 **What is not derived.** Riehl–Verity's statement that Fun^cc_C(a ↓ C, E) → E_a is an equivalence on the full lax hom is false (§4.1); the right statement is DJ-uni_L's, with pseudo squares. Whether the lax hom has the pseudo extension as a terminal object in general (as in §4.1) is not claimed.
 
@@ -193,7 +193,7 @@ So encode–decode holds over L given CF-L (sketch), and with it Hom_{⟦Γ⟧}(
 
 ## 7. The outbox prompt
 
-`conjectures/outbox/fibrations-with-lax-interchange.md` asked whether DJ-cocart, DJ-sec and DJ-uni as stated hold in every lax Gray-enriched 𝒢 and in 𝒦. §2–§4 answer this negatively in 𝒢 = 2-Cat, which embeds in 𝒦. The prompt is rewritten (standard 11): its main question is now the general theorem, that under CF-L the formal theory (DJ_L at every level, the Grothendieck construction for lax colimits) holds in every lax Gray-enriched category with the marked limits, together with whether CF-L agrees with Loubaton's and Gepner–Heine's cocartesian fibrations in 𝒦, or the exact hypothesis that is missing.
+`conjectures/answered/fibrations-with-lax-interchange-2026-12-22.md` (formerly in the outbox; answered 2026-12-22, §11) asked whether DJ-cocart, DJ-sec and DJ-uni as stated hold in every lax Gray-enriched 𝒢 and in 𝒦. §2–§4 answer this negatively in 𝒢 = 2-Cat, which embeds in 𝒦. The prompt is rewritten (standard 11): its main question is now the general theorem, that under CF-L the formal theory (DJ_L at every level, the Grothendieck construction for lax colimits) holds in every lax Gray-enriched category with the marked limits, together with whether CF-L agrees with Loubaton's and Gepner–Heine's cocartesian fibrations in 𝒦, or the exact hypothesis that is missing.
 
 ## 8. Open items left by this note
 
@@ -309,3 +309,45 @@ The kernel is now two-tier L (spec chapter 2; uniform L is archived in `notes/un
 - nothing here mentions `ord`, `iord` or a non-`ord` object.
 
 So every statement above holds over two-tier L as written, with "L" read as the kernel. S59(b) (soundness of chapter 9 in the wider model class of uniform L, which had non-`ord` objects) is moot: Cat_ω is a model of two-tier L directly (spec §2.2), and every soundness claim of chapter 9 is a claim about Cat_ω. S59(a) (§9.3) is unaffected. The outbox prompt never mentioned the inner-interchange question and is correct as framed.
+
+## 11. After the researcher response of 2026-12-22
+
+The response and its verification are in `conjectures/answered/fibrations-with-lax-interchange-2026-12-22.md`. This section records what changes here and in the spec.
+
+### 11.1 Settled at the strict height (2-Cat_lax)
+
+- **CF-L⁻ ⇒ CF-L.** The (FF) lemma follows from the marked clause alone. For v, w : T → Y over 1 and m : vχ ⇒ wχ over 1, the marked comma 1-cells D_v = (vχ, 1, 1) and D_w : y → i_Y carry the comma 2-cell (m, 1). ℓ^♮ sends it to a 2-cell of pseudo squares, whose upper component, conjugated by the marked comparisons j_v, j_w : H_– ≅ d_Y(–), satisfies (j_w t j_v⁻¹)χ = d_Y m. Cancelling the equivalence d_Y = ℓ(i_Y) gives the lift. Faithfulness follows by factoring D_v through i_T. Then §5.2 item 3 gives δ = 1. §5.2's item 3 remark and item 7's search are superseded.
+- **Theorem 5.1 in general (strict 2-Cat_lax).** A square out of a cocartesian arrow is local for the hom-wise adjunction iff its filler is cartesian for the hom functor. For a ↓ C every 2-cell is cartesian (its hom projection is a discrete fibration), and c_l (h(b) χ_x) = c_k with c_k cartesian, so h(b)χ_x is cartesian, and h(b) is cartesian by FF with prescribed image. So h is strongly cocartesian with no local posetality. This replaces the general sketch of §5.1 (reductions 1–4 and the second pass), which is kept only as history. The CF-L clause "ε restricts to ε^♮" becomes a theorem at this height. It stays in the spec, harmlessly, until §11.3's redefinition.
+- **DJ-cocart_L for families (repair).** The clause "a cell τ into a ↓ C is cocartesian iff Θ_τ is invertible" is true at points and false in a non-empty context (the restriction of the contraction to (1, α) in 0 ↓ D² has identity fillers and non-invertible naturality). Repaired statement: τ is cocartesian iff τ is pseudo (factors through the marked cotensor) and Θ_τ is pointwise invertible. The lax image is all families with pointwise invertible Θ_τ.
+
+### 11.2 Refuted at full height: the hom-wise reading of CF-L
+
+At height ≥ 3 the hom-wise adjunction forces every cell of dimension ≥ 3 to be distinguished. So CF-L excludes D³ → 1, and π_a for C = D⁴. Read at full height, then, the spec's CF-L defines the cocartesian fibrations with (∞,2)-categorical fibres, and DJ-cocart_L is false. Nothing proved in-house is affected: every in-house proof is at the strict height, where the two readings agree.
+
+### 11.3 Decision: the definition of cocartesian fibration
+
+Adopt Gepner–Heine's cocartesian fibrations (2607.18418, Defs. 3.2.3–3.2.9, Thm 1.7.1, Cor. 4.3.15), stated in kernel form:
+- **(CF-1)** the marked clause as now: ℓ^♮ ⊣ r^♮ with invertible unit, counit marked `inv` with pseudo-square components (1-cocartesian lifts);
+- **(CF-hom)** for all x, y : E, the hom map E(x, y) → X(px, py) is a cartesian fibration in the dual sense, i.e. a cocartesian fibration of the co-dual, recursively in every hom, with distinguished cells stable under whiskering.
+
+(CF-hom) is a tower, like the Inv scheme's (chapter 3). The kernel already admits towers of that shape for mark schemes. We considered "r restricted to the distinguished arrow object is an equivalence" (Cor. 4.3.15) as an alternative. It needs the distinguished cells first, so it is not simpler. The old lax ℓ ⊣ r with hom-wise adjunction becomes a theorem at the strict height (§11.1). Above it, it holds only for (∞,2) fibres, so it is dropped as an axiom. Reasons: this is the most general class for which straightening holds (standard 4), it is the class the semantics cites (Loubaton, Gepner–Heine), and it fixes DJ-cocart_L.
+
+Consequences for DJ_L. DJ-cocart_L (π_a is cocartesian) is Gepner–Heine's Env(a) (2607.18418 §4.5). DJ-sec_L and DJ-uni_L at every height follow from their Thm 4.5.6, Fun^cocart_C(a ↓ C, E) ≃ E_a. Here "strongly cocartesian" becomes "preserves distinguished cells at every height", which agrees with the old notion at the strict height (response 1 §4). For the lax orientation of cells, being pseudo on the radial arrows already implies being strong (response 2 §6). The in-house Agda (`DJSecStrong`, `DJUniL`) proves the strict-height, locally posetal case of these statements and stays valid.
+
+### 11.4 Refuted: DESC_{≥1} at lax markings with Gray comparison cells, and Theorem G as stated
+
+In Cat_ω, the cocartesian fibration with fibres I and identity transport over D¹ is I × D¹. The kernel's lax colimit of that edge diagram is the Gray collage I ⊗ I (Gepner–Heine 2608.02592, Thm 4.3.7). Maps out of I × D¹ restrict to descent maps with *pseudo* comparison. Spec §9.2's Desc^μ instead reads the comparison along an unmarked arrow as a Gray (lax) 2-cell. So:
+- **DESC₁ at the lax marking of D¹, for all maps of fibrations, is false in Cat_ω.** The universal Gray cocone (Z = I ⊗ I) is a 1-cell of Desc between glue(I, I, 1) and glue(Z, Z, 1) that is not the restriction of any map over D¹.
+- **Theorem G** ("a diagram over ⟦Γ⟧ has a lax colimit, which is the total space of the glued cocartesian fibration") is false for the same diagram. So is G₁-tot ("the total space is the collage").
+- **Both hold when every fibre is a groupoid**, since then A ⊗ D¹ ≃ A × D¹ (x ⊗ y is invertible when either factor is). This covers every downstream use in chapter 9 that has set or groupoid fibres: encode–decode for graphs, T-graph, T-loc, ℤ ≃ Hom(x, x), coequalisers of sets.
+- **For cocartesian maps** (comparisons invertible along unmarked arrows), DESC₁ is sound at citation level: Gepner–Heine Cor. 1.8.4 together with the Gray mapping object of an oriented colimit. The orientation of the higher cells is the (B′) question.
+
+Uses of G with general fibres (object-indexed colimits for a general index, §9.7; G⁺; G_k in `higher-inductive.md` §6) need one of two repairs: either "lax colimit" must be the cartesian-cylinder colimit (descent maps with pseudo comparison, the HHLN form), or the statement must be restricted to groupoid fibres. Choosing between these is §11.5's work item (b).
+
+### 11.5 Work items (owner: this thread unless stated)
+
+- (a) Spec §9.2 and §9.4: the CF-L definition per §11.3; DJ-cocart_L's family clause per §11.1; the status rows of §9.0. *Started.*
+- (b) Spec §9.2 and §9.4: DESC_{≥1} at partially lax μ restricted to cocartesian maps (with Cor. 1.8.4 as the source), or with comparisons pseudo in the fibre direction. Theorem G restated, either for groupoid fibres or with the cartesian-cylinder colimit. Each use of G gets checked against the restated version. The Desc^μ cylinder reading is shared with `higher-inductive.md` §6, whose owner is to be told.
+- (c) Agda (standard 9): the Gray-square defect (no functor I × D¹ → I ⊗ I over the pieces restricts to the universal Gray cocone), and the families defect for DJ-cocart_L. The D³ hom computation needs 3-cells, which the 2-categorical Agda does not have, so it stays paper and script.
+- (d) `conjectures/outbox/lax-straightening-all-functors.md`: its descent question (Q1) is refuted as posed when Cocart^lax's cells are Gray (the Gray square is a counterexample on one edge). Its conventions for Fun^lax(S, Cat_ω) mix the cartesian and the Gray enrichment. It is withdrawn from "ready to send" and gets rewritten, around which enrichment makes straightening and descent hold together.
+

@@ -277,6 +277,7 @@ import CaTTExp.Descent.DJSecStrong
 import CaTTExp.Descent.LaxAdjSwallowtail
 import CaTTExp.Descent.GraySquare
 import CaTTExp.Descent.DJCocartFamilies
+import CaTTExp.Descent.FibTrPointwiseCC
 import CaTTExp.Descent.MixedTestAllDegrees
 import CaTTExp.Descent.TriangleDescent
 import CaTTExp.Descent.TriangleMixed

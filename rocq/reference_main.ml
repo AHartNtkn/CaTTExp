@@ -209,6 +209,42 @@ let read_kernel input =
   let rows = read_rows [] in
   check_kernel_table rows query marks expected
 
+(* The same certificate with a schedule after the rows (Kernel/Shared.v) *)
+let parse_shared_action = function
+  | [0; b; n; c] -> Kcheck_context (flag b, natural n, reference c)
+  | [1; h] -> Kcheck_head (reference h)
+  | [2; kind; value] -> Kcheck_premises (parse_kernel_name kind value)
+  | 3 :: b :: n :: c :: t :: ty -> Kcheck_claim (flag b, natural n, reference c, reference t, rty ty)
+  | _ -> raise (Input_error "invalid shared schedule action")
+
+let read_shared input =
+  let query = read_query input in
+  let expected =
+    match numbers (input_line input) with
+    | [] -> None
+    | [i; p] -> Some (verdict i p)
+    | _ -> raise (Input_error "invalid kernel root mark verdict")
+  in
+  let marks = read_annotations input in
+  let rec read_actions acc =
+    match input_line input with
+    | line -> read_actions (parse_shared_action (numbers line) :: acc)
+    | exception End_of_file -> List.rev acc
+  in
+  let rec read_rows acc =
+    match input_line input with
+    | "schedule" -> (List.rev acc, read_actions [])
+    | line -> read_rows (parse_kernel_row (numbers line) :: acc)
+    | exception End_of_file -> raise (Input_error "missing schedule")
+  in
+  let rows, actions = read_rows [] in
+  (if Sys.getenv_opt "SHARED_TRACE" <> None then
+     let rec int_of = function O -> 0 | S n -> 1 + int_of n in
+     match shared_progress rows actions marks with
+     | Some n -> Printf.eprintf "accepted %d of %d actions\n" (int_of n) (List.length actions)
+     | None -> prerr_endline "rows not read");
+  check_shared rows actions query marks expected
+
 let report accepted =
   print_endline (if accepted then "accepted" else "rejected");
   exit (if accepted then 0 else 1)
@@ -226,7 +262,7 @@ let run_regular args =
     | [path] -> path, None
     | ["--marks"; marks; path] -> path, Some marks
     | _ ->
-        prerr_endline "usage: cattexp-reference [--catt | --symbolic | --operations] [--marks MARKS] FILE";
+        prerr_endline "usage: cattexp-reference [--catt | --symbolic | --operations | --shared] [--marks MARKS] FILE";
         exit 2
   in
   try
@@ -256,4 +292,8 @@ let () =
       (try report (In_channel.with_open_text path read_kernel) with
        | Input_error message | Sys_error message -> prerr_endline message; exit 2
        | End_of_file -> prerr_endline "incomplete operation certificate header"; exit 2)
+  | ["--shared"; path] ->
+      (try report (In_channel.with_open_text path read_shared) with
+       | Input_error message | Sys_error message -> prerr_endline message; exit 2
+       | End_of_file -> prerr_endline "incomplete shared certificate header"; exit 2)
   | args -> run_regular args

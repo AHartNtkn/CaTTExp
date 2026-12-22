@@ -705,3 +705,19 @@ Proof.
   - exact (claims_sound st annotations cache sound true (len G) _ _ G t A typed ctx term).
   - destruct expected_mark; [now apply includes_verdict_sound|exact I].
 Qed.
+
+(* For diagnosis only: how many actions of a schedule are accepted. *)
+Fixpoint krun_count st ms fuel cache actions n :=
+  match actions with
+  | [] => n
+  | a :: rest => match kstep st ms fuel cache a with
+                 | Some next => krun_count st ms fuel next rest (S n)
+                 | None => n
+                 end
+  end.
+
+Definition shared_progress rows actions annotations :=
+  match read_shared rows with
+  | Some st => Some (krun_count st annotations (table_fuel rows) kinitial actions 0)
+  | None => None
+  end.

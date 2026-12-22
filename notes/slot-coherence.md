@@ -173,15 +173,65 @@ This is (HR) for every bare head, by this argument. Agda checks it at one head, 
 
 The α's collapse g with h in each copy. Then s_g and s_h have one rule and form one group, with σ_α as its edge. Without σ_α, the inverted device would have the loop s_g, e α₀, s_h⁻¹, α₁⁻¹ e. In the collapsed reading, that loop is the two parallel vertices, and σ_α fills it.
 
-*Soundness, as a sketch at argument level.* An inverted tree is contractible, so each group's cells form a contractible space of 2-cells between its collapsed faces. The rewriting argument then applies to the group's single rule.
-- The squares are parallel only after the node collapse, and the fillers' faces carry whiskered node cells. So this needs the group collapse to be compatible with the node collapse, a fibred form of §2.4's step.
-- That compatibility, together with §2.4's own step, is what remains to check.
+*Soundness:* see §2.6 (T2). The node collapse (T1) and the compatibility of the group collapse with it are proved there. What remains is Claim D, for rule systems beyond the bare cylinder.
 
 (HR) for a head over a Π with inv 2-cells between nodes is then an instance, by the same argument as for bare heads. Agda checks it at H : g ⇒ h over Πα (`BrepMMSlotCohExamples` §6c, `cyl-cells`), both in the telescope and at a context. It also checks that the filler written the other way is accepted, and that the context without σ_α and the one with two parallel fillers are refused.
 
 **Not reached yet.**
 - Π with cells of dimension ≥ 3 between nodes. Their cylinder needs fillers of dimension ≥ 4 over squares, which are refused for now. The general form is a group's cells forming a pasting context desuspended twice, at every dimension. Open, owner this thread (S40(e1)).
 - *Lax squares* (directed cylinders) belong to §2.3's form. §5.3 does not ask for them.
+
+### 2.6 One formulation for every invertible context
+
+§§2.2, 2.4 and 2.5 are three decidable tests for a single condition. This section states that condition, proves soundness once for it, and says how each test implies it. The directed form §2.3 is lax and is not covered here (see the end of this section).
+
+**Contexts.** A *planar inv-computad* Π consists of:
+- objects;
+- unmarked nodes (x₁ … xₙ ▸ y);
+- cell entries of any dimension k ≥ 2, each marked `inv`, between parallel (k−1)-dimensional terms over the earlier entries. Those terms are built from the allowed heads (§2.2).
+
+Let O⟨Π⟩ be the planar ∞-operad that Π presents. It is generated freely by the nodes, and each cell entry is attached as an invertible cell.
+
+**Lemma I (identification).** Attaching an invertible k-cell along a parallel pair (a, b) of (k−1)-cells is the homotopy pushout that adjoins a path from a to b in the relevant space of operations. The reason is that the walking invertible k-cell has a contractible space of cells, so it is the walking path.
+
+So O⟨Π⟩ is the free planar ∞-operad on the nodes, with one path adjoined for each cell entry, in order.
+
+**Definition.** Π is **aspherical** when every space of operations of O⟨Π⟩ is discrete, that is, homotopy equivalent to a set.
+
+**The rule.** For A over Π with allowed heads and lowest maps s₀, u₀ : X → Y:
+
+  SC_gen(Π, A) :⟺ Π is aspherical, ⟦s₀⟧ and ⟦u₀⟧ lie in one component of O⟨Π⟩(X; Y), and every object and every class occurs in A.
+
+Here X and Y may be list objects, read in the monoidal envelope. A class is a component of the generating nodes under the cells. As in §2.5, fullness only keeps a head from being vacuous.
+
+**Theorem A (soundness, once).** With the interpretation package of §4, (SLOT-coh) under SC_gen is sound in 𝒱, and parallel heads are joined at every level.
+
+*Proof.*
+- An argument σ : Π in 𝒱 is the same as a map of planar ∞-operads φ : O⟨Π⟩ → 𝒱^⊗. This is the universal property of the presentation: nodes go to multimaps, and inv cells go to invertible cells, which by Lemma I are paths.
+- Each map term t comes with t ≃ φ⟦t⟧ (§4).
+- Since O⟨Π⟩(X; Y) is discrete, the space of paths from ⟦s₀⟧ to ⟦u₀⟧ is contractible when they share a component. φ carries it to a contractible space of paths in 𝒱, and the head is interpreted by a point of it.
+- At higher levels the head is interpreted by fillers in those contractible spaces, as in §4. ∎
+
+*Why asphericity, and not only one component.* Without it, two paths in one component may differ, and the rule would identify them. Examples are two parallel squares (§2.5) and two parallel cells between nodes (§2.4).
+
+**The decidable tests.**
+- **(T0) Bare (§2.2): aspherical. Proved.** O⟨Π⟩ is the free planar ∞-operad on a set of operations. Planar trees have trivial automorphism groups, so the free formula has no homotopy quotients, and its operations are the discrete set of planar trees.
+- **(T1) Cells between nodes (§2.4): aspherical, and O⟨Π⟩ ≃ O⟨Π/∼⟩, the free operad on the classes. Proved.**
+  - Cells between generating nodes, and cells between those cells, lie in the *generating signature*. For each arity, the generating space is the realization of the inverted cells over the nodes of that arity.
+  - The free planar ∞-operad on a signature of spaces is again given by the tree formula (planar, so no quotients): ∐ over planar trees of products of generating spaces.
+  - A globular pasting context, with all its cells inverted, has contractible realization. So each class contributes a contractible generating space, which is equivalent to a point. Hence O⟨Π⟩ ≃ O⟨Π/∼⟩, which is discrete by (T0).
+  - The pasting condition is what makes each class contractible. Parallel cells or a loop give a circle.
+  - This replaces the earlier "the §2.4 step" by a proof.
+- **(T2) Squares as rules (§2.5): reduced to one statement, Claim D.**
+  - (T1) applies first, to the cells between nodes.
+  - A group of squares with its fillers is a tree of invertible cells between operations of O⟨Π/∼⟩. By Lemma I it adjoins a contractible tree of paths between two operations, which is equivalent to adjoining one path.
+  - The fillers' faces carry whiskered node cells. They are equivalent, through (T1)'s equivalence, to faces between the squares themselves. Homotopy pushouts are invariant under equivalence of diagrams, so this does not matter. This is the "fibred compatibility" that the review of PR 1719 asked for.
+  - What remains is the free planar ∞-operad on the classes, with one path adjoined per rule l ~ r between trees, for an orthogonal LPO-terminating system.
+  - **Claim D:** that ∞-operad is discrete, with components the normal forms.
+  - Claim D is a homotopical Squier theorem for planar operads, in the case with no critical branchings. For the cylinder of a bare Π, Claim D holds by the direct argument of §2.5 (the operad P). In general it is open, and it is posed in its general form, any presentation with fillers, in `conjectures/outbox/planar-operad-squier.md`.
+  - **Attempted directly here:** for an orthogonal system, each component's cubical complex has words as vertices and sets of independent redexes as cubes. It looks contractible by collapsing along the innermost-leftmost normalization strategy. That is Guiraud–Malbos's argument in the strict (ω,1) setting. Comparing it with the homotopy pushout is the open step.
+
+**Not covered.** The directed form §2.3 is lax: its cells are not inverted, so O⟨Π⟩ is a planar (∞,2)-operad and asphericity is the wrong notion. Its condition is L's (contractibility in 𝔉 in the directed sense). A single formulation that also covers §2.3 would replace "discrete" by "the hom (∞,1)-categories are posets with contractible intervals". Not attempted. **Owner: this thread (S40(e1)).**
 
 ## 3. What becomes redundant
 

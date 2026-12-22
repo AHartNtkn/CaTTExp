@@ -174,6 +174,7 @@ Gaps in the encoding: the inverse laws are stated as cells (formers), not derive
 (SUB-form)  Γ ⊢ Sub(L; π) : ⋆            Γ ⊢ ι : Sub(L; π) → L
 (SUB-mark)  θ a j-cell of 𝒦(⊤, Sub(L; π)), 1 ≤ j ≤ n   ⟹   (ι ∘ θ) ms_j
 (SUB-tail)  τ = inv,  θ a cell of 𝒦(W, Sub(L; π)) of level > n   ⟹   θ inv
+            (also read at a time slot in any gap of a multimap cell with output Sub(L; π), chapter 8 §8.1; S78(a2))
 (SUB-uni)   Γ ⊢ h : W → L,
             Γ, α : a generic j-cell of W ⊢ (h ∘ α) ms_j                       (1 ≤ j ≤ n)
             Γ, X : ⋆, α : a generic level-(n+1) cell of 𝒦(X, W) ⊢ (h ∘ α) inv   (if τ = inv)

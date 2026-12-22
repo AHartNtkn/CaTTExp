@@ -44,6 +44,8 @@ So **(G) at γ reduces to: P(w)[γ] ≈ P(w′)[γ] implies that some ≈-chain 
 
 **The shape of a value.** Fix the usual choices of Π (spec §5.4.2). The normal form of P(w) modulo A, U and D₀ is a list of blocks separated by interchanger heads I(p_a, θ). These heads are coherences whose ends are not ≈ at their own scheme. So clause (ii) never removes them, and substitution neither adds nor removes them (PR 2315 §2; `r222-full-kernel.md`, the ℓ paragraph). Each block is a word in legs, index variables and coherences.
 
+> **Corrected 2026-12-22 (`g-loops-lemma-o-2026-12-22.md`):** Lemma O as stated is false, since (D₀) changes the separator count (PR 2315 §2). The corrected form is Lemma T there (substitution preserves top atom count, leg pattern and heads). Lemma S then reduces to an alignment property (AA). (AA) holds for convention-consistent Π and may fail otherwise (Example X there).
+
 **Lemma O (order).** If w ≈ w′, then P(w) and P(w′) have the same sequence of separators, up to the arguments of the separators, and in each block the same sequence of occurrences of index variables and legs.
 
 *Proof sketch.*

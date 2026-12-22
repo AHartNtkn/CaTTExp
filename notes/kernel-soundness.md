@@ -1770,3 +1770,48 @@ Two assumptions are already on the ledger and are not gaps in C5⁺. (G-d) is S3
 **Status.** C5⁺ holds at argument level for the kernel as it stands, without opaque definitions, and with them after unfolding. It is relative to E20, and to (G-a)–(G-d) and the cited inputs named in the table.
 
 **Second reading** (`reviews/kernel-soundness-40-second-reading-2026-12-22.md`, PR 1775): the arguments for rows 41, 42 and 46 are correct, the corrected theorem survived seven attempts to break it, and the four citation fixes are applied above. E19 is closed. Only E20 remains.
+
+## 41. E20: the cylinder of a planar presentation (Lemma Cyl) [in-house, 2026-12-22, argument level, unchecked]
+
+E20 is (SLOT-coh)'s (HR) clause over planar contexts Π with `inv` cells of any dimension between composites. The work is split with "Settle chapter 8's multimap judgment" (S40).
+- *S40's part:* one formulation of (SLOT-coh) for a class of planar contexts closed under Cyl, read as presentations of planar ∞-operads O_Π, and one proof that its side condition decides contractibility of the operation spaces of O_Π.
+- *This section:* the statement the gluing uses, that the algebras of O_{Cyl(Π)} are the arrows of O_Π-algebras, for every Π and in every dimension.
+
+(HR) for a head is then (SLOT-coh) over Cyl(Π). It is sound by S40's proof applied to Cyl(Π), and it glues by Lemma Cyl.
+
+**Setting.** Op is the ∞-category of planar ∞-operads. A planar context Π is read as a cell presentation of O_Π:
+- a colour for each object;
+- a free operation for each node;
+- for each `inv` cell c of dimension d ≥ 2 between composites of profile T = (x₁, …, x_n; y), a pushout along Free(S^{d−2}·T) → Free(D^{d−1}·T), attaching a (d − 1)-disk to the operation space at T along the sphere given by c's boundary.
+
+Kernel dimension d corresponds to disk dimension d − 1, because nodes are points of operation spaces and the cells between composites are paths and higher paths. For a planar ∞-operad or monoidal ∞-category Q, Alg_O(Q) is the ∞-category of algebras. Its morphisms are maps of colours with coherently invertible squares, because operation spaces are spaces.
+
+**The cylinder.** Cyl(Π) is the presentation with:
+- colours x₀, x₁ and a unary e_x : x₀ → x₁ for each object x;
+- nodes f₀, f₁ and a square s_f : e_y ∘ f₀ ≅ f₁ ∘ ⟪e_{x₁}, …, e_{x_n}⟫ for each node f;
+- for each cell c of dimension d: its two copies c₀ and c₁, and a filler σ_c of dimension d + 1. Its boundary is the cylinder of c's boundary: the σ's of the faces of c, with c₀ whiskered by e at one end and c₁ whiskered by e at the other.
+
+At d = 2 this is §2.5's σ_α : s_g ; (α₀ ▹ e) ⇛ (e ◃ α₁) ; s_h.
+
+**Lemma Cyl.** For every planar context Π and every Q, naturally in Q,
+
+  Alg_{O_{Cyl(Π)}}(Q) ≃ Fun(Δ¹, Alg_{O_Π}(Q)).
+
+*Proof.*
+1. *The tensor with [1].* Q ↦ Q^{[1]} := Fun(Δ¹, Q), with the pointwise structure, is an accessible endofunctor of Op that preserves limits. So it has a left adjoint, written O ↦ O ⊗ [1], and Alg_{O⊗[1]}(Q) ≃ Alg_O(Q^{[1]}) ≃ Fun(Δ¹, Alg_O(Q)). The last step holds because algebras are computed pointwise in a cotensor. As a left adjoint, – ⊗ [1] preserves colimits, and in particular cell attachments.
+2. *It suffices to compute the cells.* O_Π is an iterated pushout of free pieces, and so O_Π ⊗ [1] is the same iterated pushout of the pieces tensored with [1]. It remains to show that each piece tensored with [1] is presented by the part of Cyl(Π) that the piece adds, relative to what earlier pieces add. That is a statement about algebras, so it is checked by Yoneda.
+3. *A colour.* The algebras of one colour are the underlying ∞-category of Q. Its arrows are presented by x₀, x₁ and e_x.
+4. *A free family of operations.* Let K be a space. An algebra of Free(K·T) is a choice of colours together with a map K → Q(a_{x₁}, …, a_{x_n}; a_y). An arrow of such algebras is two of them, maps e on colours, and a map from K to the space of squares, Q(a; a_y) ×_{Q(a; a′_y)} Q(a′; a′_y) with the path from e_y ∘ f₀ to f₁ ∘ ⟪e⟫. So Free(K·T) ⊗ [1] is presented by two K-families f₀, f₁ and a K-family of squares.
+   - At K = ⊤ these are f₀, f₁ and s_f.
+   - Relative to S^{d−2} → D^{d−1}, the extension consists of two (d − 1)-disks, c₀ and c₁, and an extension of the family of squares from S^{d−2} to D^{d−1}. The family is already fixed on S^{d−2} and at the two ends. So the extension is a d-disk D^{d−1} × I attached along ∂(D^{d−1} × I) = S^{d−2} × I ∪ D^{d−1} × ∂I. In kernel dimension that is a cell of dimension d + 1 with the stated boundary, namely σ_c.
+5. Steps 2–4 identify O_Π ⊗ [1] with O_{Cyl(Π)}, as cell complexes, piece by piece. Step 1 then gives the lemma. ∎
+
+**What it gives the gluing.** Marked-gluing analysis §5.3 uses exactly Alg_{O_{Cyl(Π)}} ≃ Fun(Δ¹, Alg_{O_Π}), with arbitrary object legs e_x and invertible squares. The lemma gives this in every dimension. A slot head over Π is an operation of O_Π. Its (HR) cell is the operation of O_{Cyl(Π)} that relates the head at the two ends. It exists and is unique up to contractible choice exactly when S40's side condition holds over Cyl(Π), which is S40's soundness proof applied to Cyl(Π). So the gluing needs from S40 only two things: the formulation, and its closure under Cyl.
+
+**What it does not use.** It does not use the rewriting form of §2.5 or the compatibility of the group collapse with the node collapse. It does not use Squier's theorem, and dimension ≥ 3 is not a separate case. The planar cube-complex proof of the §40 check (§4) is the case of a Π without cells: there O_Π is free, so O_Π ⊗ [1] is the free operad on the cylinder.
+
+**Scope.**
+- Directed cells on the spine (§2.3) are not covered. The squares are invertible because operation spaces are spaces. §5.3 does not ask for lax squares.
+- Q is the underlying ∞-category of the Gray-monoidal ambient, which is the setting of slot-coherence §4.
+
+**Status:** argued here, unchecked, under E20. Agreement on the formulation is pending with S40.

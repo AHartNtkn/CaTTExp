@@ -15,6 +15,8 @@
   κ_v is the naturality cell of E_v at the top cell of Dᵈ⁻¹, and it is `inv` exactly at marked v.
 - At d = 1 this is the old clause. At marked v it is PR 1605's clause. At unmarked v of dimension ≥ 2 it is new.
 
+> **Checked 2026-12-22, PASS WITH FIXES** (`reviews/desc-by-construction-check-2026-12-22.md`). The construction, the parity of κ_v and presentation invariance hold in every dimension. Two fixes to the wording below: the faces of E_v need **one** identification over ∂Dᵈ⁻¹, not two independent ones (unsound at d ≥ 3), and E_w has to be read for composite w. The spec has both.
+
 ## 1. The construction
 
 Notation:

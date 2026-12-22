@@ -340,6 +340,46 @@ DESC₀ is gluing; DESC₁ says that maps over S between glued fibrations are gl
 
 Localisations and sequential colimits are finite pushouts (§9.7), so DESC for finite diagrams already covers colimits indexed by objects.
 
+*Both variances (DESC^v) (ledger S64(b′); `notes/kernel-duality.md`).* Every rule of this section is stated for a variance v ∈ {+, −}. This covers (FIB-tr) with (tr-mark), (tr-lift) and (tr-cc), Desc^μ and R_μ, DESC₀, DESC_{k+1}, (DESC-cc), DESC-univ, (DESC-tr), (LOC-fib) and the derived rules.
+- **v = +** is the text above.
+- **v = −** is its image under the total duality D = D_{2,3,…}, which reverses every cell of 𝒦 of dimension ≥ 2 and keeps objects, maps and the factor order of ⊗ (chapter 2, §2.7; Proposition D1). Read entry by entry:
+  - *Fib^−(X):*
+    - (CF-1) is a right adjoint ρ^♮ to r′ : [⟦D¹⟧, E]^♮ → (X ↓ p)^♮, with an `inv` counit, a unit whose naturality cells are `inv`, and an `inv` triangle cell.
+    - (CF-hom) is the tower with every variance exchanged: the hom maps are cocartesian at the first level.
+    - (CF-wh) is as before.
+
+    These are Gepner–Heine's cartesian fibrations.
+  - *The base S:* colim^{μ,−}_Γ[γ] := μ(D Cocone(Γ; X)[γ]). It is the colimit whose cocone cells are reversed, which is again an initial model of a positive context (§9.3). At a marked variable the reversed cell is `inv`, so at μ = all, colim^{μ,−}_Γ[γ] ≃ colim^μ_Γ[γ].
+  - *Desc^{μ,−}(Γ; γ):*
+    - E_x is in Fib^−(γ(x)).
+    - E_v : B_v ×_{γ(x)} E_x → E_y lies over the reversed γ(v), with one `inv` boundary cell.
+    - κ_v is reversed, with the parity rule exchanged: the transport sits at the target at even d and at the source at odd d.
+    - κ_v is `inv` at marked v.
+  - *(FIB-tr)^−:* for c : c₀ ⇒ c₁, tr^−_c : c₁*E → c₀*E over B, and λ^−_c : pr₁ ∘ tr^−_c ⇒ pr₀ over c ▹ π, with (tr-mark), (tr-lift) and (tr-cc) as the D-images.
+  - *The rest:* DESC_{k+1}^− is restricted to cartesian θ at a partial μ, and (DESC-cc)^−, DESC-univ^− (base change along a cartesian fibration) and (LOC-fib)^− are the D-images, with ℓ^♮-transport read as ρ^♮-transport.
+  - *Operation symbols:* glue^{μ,−}_Γ, gp^{μ,−}_Γ, tr^−_c, λ^−_c and the fillers.
+
+*Primitive and derived (review `notes/reviews/kernel-duality-check-2026-12-22.md` F3).* At v = − four entries are primitive: DESC₀^−, (FIB-tr)^− with its clauses, (LOC-fib)^−, and DESC_{k+1}^− at a partial μ. The rest are derived from the v = + rules: DESC-univ^− (by the retract argument of `notes/truncation-from-homs.md` §8.4 item 2, argued); DESC_{≥1}^− at μ = all (from DESC-univ^−, as for v = +); (DESC-tr)^− (over a groupoid, Fib^− = Fib); free cartesian fibrations (the incoming commas, which are limits). The block is adopted whole, since it is sound, and these parts are recorded as derivable.
+
+*Why one statement.* D is a symmetry of every other rule of the kernel (`notes/kernel-duality.md` §§1–3, argued; limits dualize as pseudo limits of lax cotensors, Lemma R there). So the kernel with both variances is closed under D, and every derivation dualizes. Without v = −, D stops at this section: DESC₀ (effectivity), (FIB-tr), (LOC-fib) and DESC_{k+1} at a partial μ have no derivable D-image, because they are operation symbols on Fib(–) and the kernel has no internal object duality (§4.3 there). At v = −, these still derive from the v = + rules:
+- (DESC-tr), since over a groupoid Fib^− = Fib;
+- DESC-univ^− and DESC_{≥1}^− at μ = all;
+- free cartesian fibrations, the incoming commas.
+
+*Decision procedure for v = −.* Dualize the input by D, which is syntax-directed, check it at v = +, and dualize back. No new procedure is needed.
+
+*Semantics for v = −.* X ↦ X^∘, which reverses every positive cell, is an automorphism of Cat_ω with (A ⊗ B)^∘ ≅ A^∘ ⊗ B^∘. It sends colim^μ to colim^{μ,−}.
+
+*It gives Gepner–Heine's cartesian variance.* By straightening, a cocartesian E → S is classified by F : S → Cat_ω. Its ∘-image, read over S, is classified by x ↦ F(x)^∘, that is, F on S^∘ followed by ∘. Now ∘ is an isomorphism Cat_ω ≅ Cat_ω^{(≥2)}, the reversal of every cell of dimension ≥ 2. So the composite is a functor S^op → Cat_ω, contravariant in base 1-cells only. That is Gepner–Heine's cartesian variance (φ^op anticocartesian, arXiv:2608.02592). For example, D(u ↓ S) is classified by x ↦ Hom_{S^∘}(u, x)^∘ = Hom_S(x, u), which is S ↓ u.
+
+*Internal models.* In Cat_ω(𝒳), complete Segal Θ-objects in an ∞-topos 𝒳, the same total dual is induced by the automorphism of Θ that reverses every cell, so the argument carries over relative to DESC's status there.
+
+*Glued model (C5⁺ row 52).* One glued model interprets both variances, because a derivation may mix them. Since the gluing is a pseudo comma 𝒱 ↓ 𝓛N with N(DX) ≅ (NX)^∘, Φ(S, X, s) := (S^∘, DX, s^∘) is an equivalence Gl → Gl^D. It preserves the marked gluing. DESC^−'s heads get their universal displayed solutions by transporting DESC's along Φ (`notes/kernel-soundness.md` §40.3, row 52). So each instance at v = − is the image of an instance at v = +, and it is sound because v = + is. The counterexamples above (the Gray square, the oriented triangle, the pointwise (tr-cc)) are excluded at v = − in their dual forms. Gepner–Heine state both variances (arXiv:2607.18418 Def. 3.2.3; arXiv:2608.02592 Thms 1.8.1–1.8.2).
+
+*What v = − does not give.* Cartesian descent over the same lax colimit, with the transition along the original cocone cell, would be the image of DESC under a duality with 1 ∈ J, which is not a symmetry (§2.7). No rule asks for it.
+
+*Uses.* The finite derivation of truncation from homs at points uses DESC₀^− at the fully marked pushout (S × D¹) ⊔_{V × D¹} V, and the coop mirror of cof(E) uses DESC^− over ⟦D¹⟧ (`notes/truncation-from-homs.md` §8.4). The higher cuts of the invertibility cores use (LOC-fib)^− and free cartesian fibrations. The contravariant Yoneda lemma (DJ's D-image) uses its descent.
+
 **Side condition and decision procedure.** The diagram and its marking are finite syntax, and Desc^μ(Γ; γ) is computed from Γ by the cylinder construction, so checking a gluing datum e is ordinary type checking against a generated context, as for chapter 6's cone shapes. "Groupoid" (for DESC-tr and Lemma G0) is read off marks (`grpd_1`, chapter 3).
 
 **Example.** *Why DESC is restricted to cocartesian fibrations.* Pull the pushout `[2] = {a0<a1} ⊔_{a1} {a1<a2}` back along f : [1] → [2], b0 ↦ a0, b1 ↦ a2. The pieces pull back to {b0}, {b1} and ∅, whose pushout is the discrete {b0, b1}, while the pullback of [2] is [1]. So "every colimit is universal" is false in Cat_ω, and f is not a cocartesian fibration.
@@ -360,6 +400,7 @@ Localisations and sequential colimits are finite pushouts (§9.7), so DESC for f
 - The counterexample to unrestricted descent: **Agda-checked** (`CaTTExp.Descent.PushoutNotUniversal`; that [2] is that pushout is cited, Ayala–Francis Ex. 1.6).
 - Agda for the derivations from DESC (T-coprod, EX, encode–decode): not pursued (F10f: these would be truncated versions of derivations, not kernel rules).
 - Over L: DESC₀, DESC-univ, DESC-tr and the groupoid-base results as stated. DESC_{≥1} reads the k-cells of Fib(S) as Gray cylinders. Between cocartesian maps, their 1-cells match Gepner–Heine's morphisms of classified families (Cor. 1.8.4; `notes/dj-over-l.md` §9.3, sketch). The match on higher cells is open (cocartesian condition on higher cells, and orientation; review `notes/reviews/fib-cells-lax-straightening-2026-12-16.md`). At μ = all, all maps are covered for every kind of data, as a consequence of DESC-univ (sketch, `notes/dj-over-l.md` §9.6). At a partially lax μ, DESC_{≥1} for all maps with Gray comparison cells is false (Gray square), hence the restriction to cocartesian θ above. HHLN's lax straightening covers (∞,1) data for all maps, but with pseudo (cartesian) comparison cells, not the Gray cells of Desc^μ, so it does not support an unrestricted rule (ledger S59).
+- Variance v = −: **sound** as the coop image of v = + (above). That D is a symmetry of the rest of the kernel: argued, `notes/kernel-duality.md`, independent check requested. Derivability of DESC₀^− from the other rules: open, and redundant-at-most (ledger S64(b′)).
 - **Not derivable** from INIT and the other non-DESC rules: **proved** (sketch, `notes/descent-vs-init.md` §3, F12). INIT holds in every locally presentable cartesian closed category with discrete homs. In Set, gluing along a non-identity automorphism fails (ΩS¹ ≄ ℤ there); in the lattice 2, disjointness of coproducts fails; in Pos, universality and EX fail. Agda, 0-truncated version: `CaTTExp.Descent.InitNotDesc` (F12a).
 
 **Source.** `notes/universe-free-principles.md` §3; ledger F10, F10a, F10f.

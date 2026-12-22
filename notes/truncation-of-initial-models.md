@@ -323,6 +323,21 @@ So the fibred (K2′) route reduces the filler half to one statement: *ι preser
 
 A retract argument through the coslice does not close it either. E_b is a retract of E ×_B (b ↓ B) by pulling back to the initial object 1_b, and the coslice side is preserved. Identifying the 𝒦-fibre with ι(E_b) then needs the unit of that retraction to be `inv` at a generic W over 1_b, which is the mark-reflection question again. **Status:** along this route, the filler half for m ≥ 3 follows from (OG) for the fibrations [A, s], and needs nothing else. The converse is not shown. Two inputs are argued, not checked: that [A, t] is cocartesian in Cat_ω, with pointwise cocartesian lifts, and that base change commutes with ι. (OG) stays the single open step of §5.3, and its outbox prompt is `truncation-from-homs-at-points.md`.
 
+*An equivalent form of (OG₀): extension by an initial object [argued, not checked].* Write M^c := ⊤ ⊔_M (M × ⟦D¹⟧), with M × {0} collapsed to the point 0, so that (OG₀) says M^c ≃ Π₁(M). For φ : W → ⟦D¹⟧ let W₀, W₁ be its fibres. Consider:
+
+    (EXT)   for every φ : W → ⟦D¹⟧ and every P with an initial object 0, restriction to W₁ is an equivalence
+            {g : W → P with g|W₀ constant at 0}  ≃  𝒦(W₁, P), for core cells.
+
+*(EXT) implies (OG₀).*
+1. 0 is initial in M^c. The meet ⟦D¹⟧ × ⟦D¹⟧ → ⟦D¹⟧ induces a map M^c × ⟦D¹⟧ → M^c from the constant map 0 to the identity, and its component at 0 is an identity. This uses only that – × ⟦D¹⟧ preserves the pushout.
+2. Apply (EXT) to Π₁(M) → ⟦D¹⟧, whose fibre over 1 is M, and to the inclusion M → M^c. This gives r : Π₁(M) → M^c. Let j : M^c → Π₁(M) be the comparison.
+3. j ∘ r is the identity, because a map into Π₁(M) over ⟦D¹⟧ is determined on the fibre over 1. (r is over ⟦D¹⟧, by uniqueness in (EXT) for P = ⟦D¹⟧.)
+4. r ∘ j is the identity, because M^c is a pushout. At the point both maps are 0. On M × ⟦D¹⟧ both restrict to the inclusion over 1 and to 0 over 0, so they agree by uniqueness in (EXT) for W = M × ⟦D¹⟧. The fibre of M^c over 0, which is not known, is not used.
+
+*(OG₀) implies the existence part of (EXT).* W maps to Π₁(W₁) ≃ (W₁)^c by the identity of W₁. The arrows 0 → f(w) of the initial object give (W₁)^c → P. Uniqueness is not shown.
+
+So what is missing is left Kan extension along the inclusion of a cosieve, where the value outside the cosieve is an initial object. The obvious construction is circular. The module Hom(f, –) extends from W₁ to W by Π along W₁ → W, but a representing section of the extension is the map W → P that is wanted. The form (EXT) mentions no collage and no cartesian fibration, so it may be the easier one to look for a countermodel to.
+
 The question is written up as `conjectures/outbox/truncation-from-homs-at-points.md`.
 
 ## 6. What changes

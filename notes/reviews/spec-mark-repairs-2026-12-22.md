@@ -51,3 +51,13 @@ The test is Δ = (X, p : X → B, i : B → X, c : i ; p ⇒ 1_B `inv`) with X m
 ### 3.2 Native checker
 
 It has no based sorts (audit §2, D3), so it cannot state the bad case. It accepts `linv p` on a variable, and `obj_marks` removes `linv` from a μ (`checker/src/check.rs`, `without_linv`), so it concludes less than the spec. Neither defect is present. By reading, not by a run.
+
+## 4. Re-read by the auditor (2026-12-22, "Verify coherence for homwise Steiner diagrams")
+
+**D3: correct. D4: correct with two fixes, applied. By argument.**
+
+- *D3.* The condition is stated in §3.2, (O-init) and **Marks**, and it covers X inside Δ. The example over ⟦D¹⟧ no longer gives an absolute mark.
+- *D4, §2's lemma.* Steps 1, 2, 4 and 5 hold. The generic cell α lives in Γ, so Λ_Δ may be applied under it. The premise of SUB-uni at π_d has only level d, so nothing else has to be shown.
+- *Fix to step 3.* At d ≥ 2 the faces of u′ ▹ p_X must first be lifted to Sub(B; π_d), and these are not `inv`, so (SUB-cons) does not lift them. Use SUB-uni at W = ⊤ for the points and (higher) for the cells of level k < d. Their premise asks that generic d-cells of ⊤ ⊗ Dᵏ become `inv`. They are `inv` already by (O-pd), since d ≥ k + 1. The lifted faces agree with the given ones up to ε, which conjugates the top cell. After this, step 3 goes through.
+- *Fix elsewhere.* The case (PW-mark) of §9.3 exempted "an entry that an object mark unfolds to". Now that `linv_p` also unfolds to entries, that wording would have covered them, and it is false for p ≥ 2, as §2's last item says. The spec, the kernel summary and Theorem L now name `grpd_k` and `trunc n`.
+- *Found on the way.* (T-init) has the same kind of exemption, and it is false when a parameter lacks the mark: `../t-init-inv-operations.md` §5.

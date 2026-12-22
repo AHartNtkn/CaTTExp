@@ -20,3 +20,14 @@ fail "trunc 1, two binary operations" (A W : *)^{trunc 1}
   (u : W -> Mu{ (X : *) (d : prod(X, X) -> X)^inv (e : prod(X, X) -> X)^inv (i : A -> X) }) : u -> u := gpdid(u)
 fail "trunc 1, one binary and one unary operation" (A W : *)^{trunc 1}
   (u : W -> Mu{ (X : *) (d : prod(X, X) -> X)^inv (e : X -> X)^inv (i : A -> X) }) : u -> u := gpdid(u)
+
+-- A mark on X that a parameter lacks makes the initial model a localisation
+-- (notes/t-init-inv-operations.md §5).
+fail "the classifying space of a category is not trunc 1" (A W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *)^{grpd 1} (i : A -> X) }) : u -> u := gpdid(u)
+check "groupoid parameter" (A : *)^{trunc 1, grpd 1} (W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *)^{grpd 1} (i : A -> X) }) : u -> u := gpdid(u)
+check "a mark that is no restriction" (A W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *)^{grpd 2} (i : A -> X) }) : u -> u := gpdid(u)
+fail "low cells" (A W : *)^{trunc 1}
+  (u : W -> Mu{ (X : *)^{linv 2} (i : A -> X) }) : u -> u := gpdid(u)

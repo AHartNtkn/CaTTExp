@@ -136,11 +136,12 @@ Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/v
 (T-init)   Δ positive in X (§9.3); every operation has target X and a source built from
            coproducts, finite products and parameters with trunc n (n ≥ 0); no cell
            variables except inv marks given by bi-invertibility data;
+           an operation marked inv has as source a finite product of copies of X;
            if n ≥ 1, then at most one operation is marked inv, or every operation marked
            inv has source X (false otherwise, notes/t-init-inv-operations.md)
            (the constructors an object mark on X unfolds to (s_X, ε_X, and fill_X for `⋆^{≤n}`) are exempt from the condition on operations: the datum is a property, so μΔ is the initial model of the marked context, §9.3 "The carrier datum", S78(a3).
-           But if X carries grpd_k with k ≤ n, or linv_p, then every parameter must carry the same
-           mark: otherwise μΔ is a localisation, e.g. the classifying space of a category,
+           But if X carries grpd_k with k ≤ n, or linv_p, then every parameter, those of nested
+           sources included, must carry the same mark: otherwise μΔ is a localisation, e.g. the classifying space of a category,
            notes/t-init-inv-operations.md §5)
            ⟹  μΔ trunc n
            Nested sources: a source may also contain μΔ′ under (PAR) of §9.3, when Δ′

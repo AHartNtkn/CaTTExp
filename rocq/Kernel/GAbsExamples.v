@@ -104,10 +104,20 @@ Proof. split; vm_compute; reflexivity. Qed.
 Example abs_needs_grpd : rejected [] P1 abs1 YZ.
 Proof. vm_compute. reflexivity. Qed.
 (* G, Y, q and Z are judged over P, so none of them can mention g *)
-Definition abs_g := at_head n_gabs a_abs
-  (gabs_ix P1 gr (var 0) (var 1) (var 2) (var 5) (d_tm u1 d_nil)) 5.
-Example abs_refuses_g : rejected gr P1 abs_g (arr star (var 1) (var 5)).
-Proof. vm_compute. reflexivity. Qed.
+(* in P_g, where var 5 is g: a Z or a Y mentioning g is refused *)
+Definition abs_gZ := at_head n_gabs a_abs
+  (gabs_ix (Pg P1) gr (var 0) (var 1) (var 2) (var 5) (d_tm u1 d_nil)) 6.
+Definition abs_gY := at_head n_gabs a_abs
+  (gabs_ix (Pg P1) gr (var 0) (var 5) (var 2) (var 3) (d_tm u1 d_nil)) 6.
+Example abs_refuses_g : rejected gr (Pg P1) abs_gZ (arr star (var 1) (var 5)) /\
+  rejected gr (Pg P1) abs_gY (arr star (var 5) (var 3)).
+Proof. split; vm_compute; reflexivity. Qed.
+(* The [grpd 1] premise itself, with index and world agreeing: no marks, or
+   only grpd 2, is refused; grpd 0 is stronger and accepted *)
+Definition abs_nm ms := at_head n_gabs a_abs (gabs_ix P1 ms (var 0) (var 1) (var 2) (var 3) (d_tm u1 d_nil)) 5.
+Example abs_needs_grpd_premise : rejected [] P1 (abs_nm []) YZ /\
+  rejected [(0, grpd 2)] P1 (abs_nm [(0, grpd 2)]) YZ /\ infer [(0, grpd 0)] P1 (abs_nm [(0, grpd 0)]) = Some YZ.
+Proof. repeat split; vm_compute; reflexivity. Qed.
 (* abs of the leg itself, at Z := Y *)
 Definition abs_leg := abs_of n_gabs (ctx base) gr (var 0) (var 1) (var 2) (var 1) (Ig 4).
 Example abs_leg_typed : infer gr (ctx base) abs_leg = Some (arr star (var 1) (var 1)).
@@ -153,6 +163,21 @@ Proof. repeat split; vm_compute; reflexivity. Qed.
 Example lift_cmp_level2 : infer gr (Pg P3) cmp3 =
   Some (arr (lwhisk_ty 3 (Fg 9) (Ig 9) (var 1) (var 3) b3 (var 8)) (lwhisk 3 (Fg 9) (Ig 9) (var 1) (var 3) b3 lift3) al3).
 Proof. vm_compute. reflexivity. Qed.
+
+(* LIFT₃: Ξ : Θ ⇛ Θ′ between 3-cells θ ⇛ θ′, α := I ◃ Ξ *)
+Definition ctt : Ty name := arr cff (var 6) (var 7).
+Definition P7 := ctx (base ++ [YZ; YZ; cff; cff; ctt; ctt; arr ctt (var 8) (var 9)]).
+Definition b7 := subs [var 4; var 5; var 6; var 7; var 8; var 9].
+Definition al7 := lwhisk 4 (Fg 11) (Ig 11) (var 1) (var 3) b7 (var 10).
+Definition lift_ix7 := gabs_ix P7 gr (var 0) (var 1) (var 2) (var 3) (d_sub b7 (d_tm al7 d_nil)).
+Definition lift7 := at_head n_gabs a_lift lift_ix7 11.
+Definition cmp7 := at_head n_gabs a_lift_cmp lift_ix7 12.
+Example lift_level3 : infer gr P7 lift7 = Some (arr ctt (var 8) (var 9)) /\
+  jinv (judge ((10, inv) :: gr) P7 lift7) = true /\ jinv (judge gr P7 lift7) = false /\
+  jinv (judge gr (Pg P7) cmp7) = true /\
+  infer gr (Pg P7) cmp7 =
+    Some (arr (lwhisk_ty 4 (Fg 11) (Ig 11) (var 1) (var 3) b7 (var 10)) (lwhisk 4 (Fg 11) (Ig 11) (var 1) (var 3) b7 lift7) al7).
+Proof. repeat split; vm_compute; reflexivity. Qed.
 
 (* The derived η_f : abs(I ; f) ⇒ f, inv, and its triangle *)
 Definition eta1 := eta_of n_gabs Fb Lg P1 gr (var 0) (var 1) (var 2) (var 3) (var 4).

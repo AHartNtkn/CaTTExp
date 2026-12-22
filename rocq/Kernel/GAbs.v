@@ -35,7 +35,9 @@ Import ListNotations.
    pullback of q along g and its leg to Y. The kernel has no pullback head
    at a parameter-dependent cospan yet; the obligations need only that the
    three commute with unfolding and are bounded (GAbsNatural.v,
-   GAbsFuel.v). The premise G grpd_1 is a required mark on item 0. *)
+   GAbsFuel.v). The heads are sound only when [top] is terminal and
+   (fibre, leg) is the pullback of q along g, which no obligation here checks.
+   The premise G grpd_1 is a required mark on item 0. *)
 
 Inductive gabs_kind := a_abs | a_beta | a_lift | a_lift_cmp.
 

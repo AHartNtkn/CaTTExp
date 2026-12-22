@@ -18,7 +18,7 @@ Over parameters P with marks ns, the index is `d_ctx P ns (d_tm G (d_tm Y (d_tm 
 - η is not a primitive. η_f : abs(I ; f) ⇒ f is the lift of β_{I ; f}, and its triangle is that lift's E (`eta_of` and `eta_triangle_of`; `eta_typed` and `eta_triangle_exact`).
 - `I ◃ –` is a new coherence, left whiskering, over the pasting context c, a, h : c → a, b, s₁, t₁, …, x (`ldisk`, `lwty`). At level 1 it is comp.
 
-**Substitution and weakening.** The heads are closed: the index is data over the generic P, and an instance is the argument substitution. So substitution and weakening are the kernel's generic ones (`Kernel/Substitution.v`), and g is never substituted.
+**Substitution and weakening.** The heads are closed: the index is data over the generic P, and an instance is the argument substitution. So substitution and weakening are the kernel's generic ones (`Kernel/Substitution.v`). The g bound in the premises of abs and the lift is never substituted; β and E have g as a parameter (their arity is P_g), so they hold at any point.
 
 **Obligations.** All are proved, with no axioms (`Print Assumptions`, closed). Natural (rules commute with unfolding) assumes that ⊤, the fibre and its leg commute with unfolding. Results are typed through plain_rule's last premise. Ranked assumes that ⊤, the fibre and the leg cost at most a fixed `extra` above their arguments. The example kit discharges all of these and gets `registered_conservative` and `registered_type`.
 
@@ -34,10 +34,10 @@ with Z not mentioning g. A map Y → Z is a section of the projection Y × Z →
 - At Z := P, abs u : Y → P and β_u : ι_g ; abs u ⇒ u.
 - The composite ι_g ; (abs u ; r) ⇒ (ι_g ; abs u) ; r ⇒ u ; r ⇒ ι_g ⇐ ι_g ; 1_Y is made from β_u ▹ r, σ_u and coherences. It is inv.
 - At Z := Y, LIFT₁ applied to that composite gives an inv cell abs u ; r ⇒ 1_Y, so abs u is a section.
-- The comparison of β_u with σ_u, which makes β_u a cell of sections, is LIFT₂'s E at Z := Y.
+- The comparison of β_u with σ_u, which makes β_u a cell of sections, is the E of that LIFT₁ lift θ : abs u ; r ⇒ 1_Y (`a_lift_cmp` at k = 1), with coherences. LIFT₂ and higher enter only for the higher cells, below.
 - Higher cells of the section ω-category are handled the same way, at Z := P and Z := Y. Restriction commutes with – ; r, and Sect is the fibre of 𝒦(Y, P) → 𝒦(Y, Y) over 1_Y. An equivalence of two cospans gives an equivalence of their fibres.
 
-So the section form is derivable from the map form at every level. This derivation is at argument level, in house. It is listed in E28 for the independent check.
+So the section form is derivable from the map form at every level, in the sense that the restriction on sections is an equivalence; no kernel terms abs(G, q, r; g. t : A) of the section form are built. Passing from a section t of P_g → Y_g to the pair (u, σ_u) uses the pullback property of P_g = Y_g ×_Y P, which the kernel does not have yet. This derivation is at argument level, in house. It is listed in E28 for the independent check.
 
 **Why the map form.** A cell between sections is a pair (a cell and a 2-cell comparing the σ's) at every level. The map form keeps LIFT the same shape as FULL's and BREP's lifts, with cell_ty and one whiskering coherence, and needs no pairs.
 
@@ -48,7 +48,7 @@ So the section form is derivable from the map form at every level. This derivati
   - its leg;
   - commutation with unfolding;
   - a rank bound.
-  This is an open item for "Encode BREP at general diagrams and its inverse laws" (R3). The (G-abs) join itself stays with this thread.
+  The heads are sound only when ⊤ is terminal and (F, I) is the pullback of q along g; no obligation checks this, and the placeholders establish nothing. So the join also needs the pullback square and its universal property. This is an open item for "Encode BREP at general diagrams and its inverse laws" (R3). The (G-abs) join itself stays with this thread.
 
 ## 4. Not here
 

@@ -3,7 +3,7 @@
     Port of [src/CaTTExp/Descent/DescLaxIndexCell.agda] (spec §9.2,
     ledger S59 (E); [notes/desc-by-construction.md];
     [notes/archive/reviews/desc-lax-index-cell-check-2026-12-22.md];
-    found in the r4 answer, [notes/conjectures/outbox/invertibility-cores-definability-r4-analysis.md]).
+    found in the r4 answer, [notes/archive/conjectures/answered/invertibility-cores-definability-r4-analysis-2026-12-22.md]).
 
     The index is the walking 2-cell [v : f ⇒ g : x → y], nothing marked,
     γ constant at ⊤, so [S = D²]. Take [E_x = I] (the walking arrow) and

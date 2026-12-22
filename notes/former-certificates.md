@@ -38,7 +38,7 @@ So `grpd_k` is closed under every limit term. The comma p ↓ X := E ×_X [⟦D�
 **Recipe.**
 - ℓ^♮ for f*p: the pullback of ℓ^♮_p along f, conjugated along the comparison [⟦D¹⟧, f*E]^♮ ≅ f*[⟦D¹⟧, E]^♮ and (f*p ↓ Y)^♮ ≅ f*(p ↓ X)^♮.
 - The unit, ε^♮, its naturality cells and τ_ℓ: pullbacks of p's, so `inv` where p's are, by the limit's action on `inv` cells.
-- dist and dist-pres: property schemes. A cell of f*E is distinguished iff its image in E is, because the comparison with the lift is a pullback of p's comparison, and the pullback of a cell is `inv` iff ... it is `inv` at both legs, and the Y-leg is an identity. dist-pres for f*p is the pullback of dist-pres for p.
+- dist and dist-pres: property schemes. A cell of f*E is distinguished iff its image in E is, because the comparison with the lift is a pullback of p's comparison, and a cell of a pullback is `inv` iff both of its legs are; here the Y-leg is an identity. dist-pres for f*p is the pullback of dist-pres for p.
 - *Hom maps.* The hom map of f*p at (x, y) is, up to the comparison Hom_{f*E}(x, y) ≅ Hom_Y(px, py) ×_{Hom_X} Hom_E(x, y), the base change of p's hom map, which is cart, along Hom_Y(px, py) → Hom_X(fpx, fpy). So it is an instance of the cart template of 𝒮_bc.
 
 The cart template is dual. So 𝒮_bc is postfixed, and base change of cocart (cart) along any map is cocart (cart).

@@ -34,7 +34,7 @@ The parts are in dependency order. The trial has plain-CaTT versions of most of 
 | 2. Side condition and marks | The directed side condition in its *variable form*, a fast algorithm proved equal to it, the mark judgment on terms without formers, and its stability under substitution. | `Gray/SupportG`, `Gray/CcV`, `Gray/Fast`, `Gray/MarksG`, `Gray/MarksGSubst` | 2,700 |
 | 3. Shared-term checker | A checker that reads terms as tables with sharing, for any side condition and with marks. Proof that everything it accepts is derivable. The time must depend on the size of the table, not of the expanded terms. | `Dag/SoundWith`, `Dag/MarksCert`, `Dag/QEq` | 3,200 |
 | 4. Runnable program | The checker from part 3 compiled to an executable that reads certificates from files. | `checker/dag_export.py` for the file contents | new |
-| 5. Operation heads | Named operations with closed arity and type, including inverses of invertible cells. Sealed definitions, with the proof that unfolding them is conservative. They belong to the same syntax and judgments as part 1, so they nest and combine. | `Binder/Heads`, `Binder/Des`, `Opaque/Conservative` | 4,500 |
+| 5. Operation heads | Named operations with closed arity and type, including inverses of invertible cells. Opaque definitions (constants whose type and marks are checked once and whose body no rule can see), with the proof that unfolding them is conservative. They belong to the same syntax and judgments as part 1, so they nest and combine. | `Binder/Heads`, `Binder/Des`, `Opaque/Conservative` | 4,500 |
 | 6. Strict-model soundness | Every derivable term denotes a cell of the strict model, for the variable form of the side condition. This is the main evidence that the rule is right. | `Gray/CohCaseVarSound`, `Strict/G/Soundness` | 15,800 |
 
 Part 6 is the largest and the least urgent. The checker’s correctness does not depend on it, and the Agda proof stays valid as long as the ported rule is the same rule.
@@ -67,13 +67,13 @@ Items 3, 4 and 5 are independent of the rest and can start now. Do items 1 and 2
 
 ### 1. Put operation heads into the core syntax and typing judgment
 
-**Now.** `Tm` has variables, coherences and closed constants. DES operations are encoded as a coherence over the empty context (`apply_des`), with their own typing (`des_tm`) and mark judgment (`judge_des`). Sealed definitions are a third checker, `SealedHead`, which types one sealed head applied to head-free arguments.
+**Now.** `Tm` has variables, coherences and closed constants. DES operations are encoded as a coherence over the empty context (`apply_des`), with their own typing (`des_tm`) and mark judgment (`judge_des`). Opaque definitions are a third checker, `SealedHead`, which types one opaque head applied to head-free arguments.
 
-**Why it matters.** The three do not combine. A sealed head cannot appear inside another term, cannot use an earlier sealed head, and cannot be mixed with an inverse, although spec §1.6 allows sealed bodies to use DES and earlier sealed heads. Every later former (BREP, FULL, SUB) would need yet another copy of the checker.
+**Why it matters.** The three do not combine. An opaque head cannot appear inside another term, cannot use an earlier opaque head, and cannot be mixed with an inverse, although spec §1.6 allows opaque bodies to use DES and earlier opaque heads. Every later former (BREP, FULL, SUB) would need yet another copy of the checker.
 
-**Asked for.** Add one term constructor for an operation: a name, a closed arity context (with marks), a result type, and a substitution. Use one typing judgment and one mark judgment, parametrised by a signature of operations. DES and sealed definitions become two instances. `Opaque/Conservative` in the Agda development shows the target for sealed heads, including unfolding a whole derivation rather than only its root.
+**Asked for.** Add one term constructor for an operation: a name, a closed arity context (with marks), a result type, and a substitution. Use one typing judgment and one mark judgment, parametrised by a signature of operations. DES and opaque definitions become two instances. `Opaque/Conservative` in the Agda development shows the target for opaque heads, including unfolding a whole derivation rather than only its root.
 
-**Done when:** a sealed definition whose body uses an inverse and an earlier sealed definition checks when nested inside a larger term, and unfolds to a core derivation with the same type and marks.
+**Done when:** an opaque definition whose body uses an inverse and an earlier opaque definition checks when nested inside a larger term, and unfolds to a core derivation with the same type and marks.
 
 ### 2. Carry marks in the typing judgment
 
@@ -118,7 +118,7 @@ The native `kcheck` takes 0.2 ms at 20 levels.
 
 ### 6. Let the shared-term table hold operations
 
-The table has entries for variables, coherences, and empty, extended and head substitutions, and none for operations. So no certificate can contain an inverse or a sealed definition. Once item 1 is settled, add one operation entry and extend the extracted checker to match. It is cheaper to do this before the format gains more users.
+The table has entries for variables, coherences, and empty, extended and head substitutions, and none for operations. So no certificate can contain an inverse or an opaque definition. Once item 1 is settled, add one operation entry and extend the extracted checker to match. It is cheaper to do this before the format gains more users.
 
 ### 7. Smaller points
 
@@ -177,7 +177,7 @@ The port is done when it passes these tests:
 - [ ] It agrees with Agda on the coherence heads and marks exported by `checker/cross-check.sh`, including the rejected ones.
 - [ ] It accepts the large certificate Horiz3 query 2 (779,079 table entries), which takes Agda 73.5 minutes. The trial’s Rocq version takes under 2 minutes. This must be a theorem inside Rocq, with the independent query comparison. The port’s compiled checker already accepts it.
 - [ ] It rejects the deliberately wrong certificates in the repository.
-- [ ] A sealed definition whose body uses an inverse and an earlier sealed definition checks when nested inside a larger term, and unfolds to a core derivation with the same type and marks.
+- [ ] An opaque definition whose body uses an inverse and an earlier opaque definition checks when nested inside a larger term, and unfolds to a core derivation with the same type and marks.
 - [ ] The 40-level sharing test (item 4) checks in well under a second, with either side condition.
 - [ ] The compiled checker gives the same verdicts as the version run inside the proof assistant.
 

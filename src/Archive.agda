@@ -8,6 +8,7 @@ import CaTTExp.GroupModel
 import CaTTExp.Sketch.Representables
 import CaTTExp.Sketch.NonDerivable
 import CaTTExp.Free.Reflect
+import CaTTExp.FullTwist
 import CaTTExp.Free.LeftUnitorDepth2
 import CaTTExp.Gray.BiclosedNF
 import CaTTExp.Gray.BiclosedNFData
@@ -154,6 +155,8 @@ import CaTTExp.RCProc.PsChain
 import CaTTExp.RCProc.PsChainSt
 import CaTTExp.RCProc.OpSeq
 import CaTTExp.RCProc.Seq
+import CaTTExp.RCProc.StrictFree
+import CaTTExp.RCProc.StrictGen
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle

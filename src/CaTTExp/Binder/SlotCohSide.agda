@@ -615,12 +615,22 @@ single (a ∷ []) = just a
 single _        = nothing
 
 -- A filler's two faces: the squares it joins.
+sameRule : Maybe (Tr × Tr) → Maybe (Tr × Tr) → Bool
+sameRule (just (l , r)) (just (l′ , r′)) = (l ==Tr l′) ∧ (r ==Tr r′)
+sameRule _              _                = false
+
 faces : List Kd → List Ty → Ty → Maybe (Nat × Nat)
-faces ks As (arr (arr (arr ⋆ _ _) _ _) γ δ) =
+faces ks As (arr (arr (arr ⋆ X Y) p q) γ δ) =
   if clean γ ∧ clean δ then
-    (single (sqsIn ks As γ) >>= λ a → single (sqsIn ks As δ) >>= λ b → just (a , b))
+    (single (sqsIn ks As γ) >>= λ a → single (sqsIn ks As δ) >>= λ b →
+     if atArity a ∧ atArity b then just (a , b) else nothing)
   else nothing
   where
+  -- The filler sits at its squares' own arity, unwhiskered: its lowest
+  -- maps, as a rule, are the squares' rule (a filler on f ∘ s_a would
+  -- not join s_a itself).
+  atArity : Nat → Bool
+  atArity a = sameRule (ruleOf ks (arr (arr ⋆ X Y) p q)) (nthL As a >>= ruleOf ks)
   -- A face is built from allowed heads, and its other cells are
   -- classed (collapsed node cells): no other filler, no unclassed cell.
   clean : Tm → Bool
@@ -630,9 +640,6 @@ faces ks As _ = nothing
 ruleAt : List Kd → List Ty → Nat → Maybe (Tr × Tr)
 ruleAt ks As j = nthL As j >>= ruleOf ks
 
-sameRule : Maybe (Tr × Tr) → Maybe (Tr × Tr) → Bool
-sameRule (just (l , r)) (just (l′ , r′)) = (l ==Tr l′) ∧ (r ==Tr r′)
-sameRule _              _                = false
 
 -- The group of square a: its squares, and the fillers between them.
 inGroup : List Kd → List Ty → Nat → Nat → Bool

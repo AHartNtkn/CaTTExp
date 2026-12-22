@@ -1,4 +1,4 @@
-"""Exhaustive sanity checks for the PL1 proof (notes/closed-structure.md, Part A).
+"""Exhaustive sanity checks for the PL1 proof (notes/archive/closed-structure.md, Part A).
 
 Unit-free Lambek calculus with product, nonempty antecedents.
 Formulas: atom 'X' | ('*',A,B) | ('\\',B,A)  (= B\\A) | ('/',A,B)  (= A/B).

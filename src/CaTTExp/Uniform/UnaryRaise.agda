@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The unary recursion of the all-degree presentation (S50 (b), step 3,
--- first part; notes/uniform-checker.md §1.10).
+-- first part; notes/archive/uniform-checker.md §1.10).
 --
 -- answered/directed-interchange-all-degree-presentation-2026-11-22.md
 -- §1, second bullet: for a principal E(x) : L(x) → T(x) whose moving

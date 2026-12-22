@@ -151,8 +151,8 @@ fail "N at m = 1 is directed without the grpd mark" (W : *) (C : *) (fl : pi(P2(
   := inv_l(ich2(wp(a, p), fl))
 
 -- negative controls for β on cells over a limit
-fail "betaC over a limit at an arrow entry is not in this slice" (C : *) (W : *) (f0 g0 : W -> C) (a b b' : f0 -> g0) (p : b -> b')
-  : f0 -> f0
+-- β on cells at an arrow entry (S74(a′), vignette 27, K21): now a 4-cell
+let betaC_f (C : *) (W : *) (f0 g0 : W -> C) (a b b' : f0 -> g0) (p : b -> b')
   := betaC(P2(C); W; g0, f0, vcomp(a, ru'(g0)), vcomp(b, ru'(g0)); g0, f0, vcomp(a, ru'(g0)), vcomp(b', ru'(g0));
           id2(g0), id2(f0), kappa1d(a), kappa1(p); f)
 fail "betaC over a limit has the component's own boundary" (C W : *) (u v v2 : W -> C) (p : v -> v2)

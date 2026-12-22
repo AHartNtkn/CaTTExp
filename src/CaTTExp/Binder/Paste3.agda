@@ -78,20 +78,20 @@ Qn : Nat → Ctx
 Qn zero    = ε ▸ ⋆ ▸ ⋆ ▸ H
 Qn (suc n) = Qn n ▸ H ▸ arr H (v (gIx n)) (v (gIx (suc n)))
 
+vlGo : Nat → Nat → List Leaf
+vlGo i zero    = []
+vlGo i (suc k) = leaf (v (suc (gIx (suc i)))) (v (gIx i)) (v (gIx (suc i))) ∷ vlGo (suc i) k
+
 varLeaves : Nat → List Leaf
-varLeaves n = go 0 n
-  where
-  go : Nat → Nat → List Leaf
-  go i zero    = []
-  go i (suc k) = leaf (v (suc (gIx (suc i)))) (v (gIx i)) (v (gIx (suc i))) ∷ go (suc i) k
+varLeaves n = vlGo 0 n
+
+actGo : Sub → List Leaf → Sub
+actGo σ []       = σ
+actGo σ (l ∷ ls) = actGo (σ ,ₛ lu l ,ₛ lt l) ls
 
 actSub : Tm → Tm → List Leaf → Sub
 actSub x y []       = ⟨⟩
-actSub x y (l ∷ ls) = go (⟨⟩ ,ₛ x ,ₛ y ,ₛ Leaf.ls l) (l ∷ ls)
-  where
-  go : Sub → List Leaf → Sub
-  go σ []       = σ
-  go σ (l ∷ ls) = go (σ ,ₛ lu l ,ₛ lt l) ls
+actSub x y (l ∷ ls) = actGo (⟨⟩ ,ₛ x ,ₛ y ,ₛ Leaf.ls l) (l ∷ ls)
 
 -- A 3-cell with its boundary: term, source and target 2-cells, and their
 -- common source and target 1-cells.

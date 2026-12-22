@@ -111,3 +111,32 @@ cellA = arr (arr ⋆ (lstT (b 5 ∷ b 0 ∷ [])) (lstT (b 5 ∷ b 1 ∷ [])))
 cell-kernel : is-just (tyOf Γc (bnd kh 0 (Πc ▸ cellA) σc)) ∷ is-just (tyOf Γcu (bnd kh 0 (Πc ▸ cellA) σc)) ∷ []
             ≡ true ∷ false ∷ []
 cell-kernel = refl
+
+-- The rewriting form (notes/slot-coherence.md §2.5), at the cylinder of
+-- (x y : ⋆, c : ⟪⟫ → x, g : x → y). Entries: 0 x₀, 1 x₁, 2 y₀, 3 y₁,
+-- 4 eₓ, 5 e_y, 6 c₀, 7 g₀, 8 c₁, 9 g₁, 10 s_c : c₁ ⇒ eₓ ∘ c₀ (inv),
+-- 11 s_g : g₁ ∘ eₓ ⇒ e_y ∘ g₀ (inv). The head is the (HR) comparison
+-- g₁ ∘ c₁ ⇒ e_y ∘ g₀ ∘ c₀; read at the context of the same shape.
+module CylK (v : Nat → Tm) where
+  cylT : Ctx
+  cylT = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (v 0) (v 1) ▸ arr ⋆ (v 2) (v 3)
+           ▸ arr ⋆ e₀ (v 0) ▸ arr ⋆ (v 0) (v 2) ▸ arr ⋆ e₀ (v 1) ▸ arr ⋆ (v 1) (v 3)
+           ▸[ minv ∷ [] ] arr (arr ⋆ e₀ (v 1)) (v 8) (cmp e₀ (v 0) (v 1) (v 6) (v 4))
+           ▸[ minv ∷ [] ] arr (arr ⋆ (v 0) (v 3)) (cmp (v 0) (v 1) (v 3) (v 4) (v 9)) (cmp (v 0) (v 2) (v 3) (v 7) (v 5))
+
+  hrK : Ty
+  hrK = arr (arr ⋆ e₀ (v 3)) (cmp e₀ (v 1) (v 3) (v 8) (v 9))
+            (cmp e₀ (v 2) (v 3) (cmp e₀ (v 0) (v 2) (v 6) (v 7)) (v 5))
+
+module CB = CylK b
+module CV = CylK var
+
+σcyl : Sub
+σcyl = ⟨⟩ ,ₛ var 0 ,ₛ var 1 ,ₛ var 2 ,ₛ var 3 ,ₛ var 4 ,ₛ var 5 ,ₛ var 6 ,ₛ var 7 ,ₛ var 8 ,ₛ var 9 ,ₛ var 10 ,ₛ var 11
+
+cyl-kernel : kside kh 0 (CB.cylT ▸ CB.hrK) ∷ is-just (tyOf CV.cylT (bnd kh 0 (CB.cylT ▸ CB.hrK) σcyl)) ∷ []
+           ≡ true ∷ true ∷ []
+cyl-kernel = refl
+
+cyl-type : tyOf CV.cylT (bnd kh 0 (CB.cylT ▸ CB.hrK) σcyl) ≡ just CV.hrK
+cyl-type = refl

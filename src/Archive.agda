@@ -8,6 +8,7 @@ import CaTTExp.GroupModel
 import CaTTExp.Sketch.Representables
 import CaTTExp.Sketch.NonDerivable
 import CaTTExp.Free.Reflect
+import CaTTExp.FullTwist
 import CaTTExp.Free.LeftUnitorDepth2
 import CaTTExp.Gray.BiclosedNF
 import CaTTExp.Gray.BiclosedNFData
@@ -137,6 +138,11 @@ import CaTTExp.Naturality.Column
 import CaTTExp.Naturality.Whisker
 import CaTTExp.Naturality.LaxSideExamples
 import CaTTExp.Naturality.GapProbe
+import CaTTExp.Naturality.GapProbeA
+import CaTTExp.Naturality.WhiskerRC
+import CaTTExp.Naturality.WhiskerRCL
+import CaTTExp.Naturality.ColumnRC
+import CaTTExp.Naturality.CohRC
 import CaTTExp.RCProc.StrictTop
 import CaTTExp.RCProc.StrictTopExamples
 import CaTTExp.RCProc.FullE
@@ -154,6 +160,11 @@ import CaTTExp.RCProc.PsChain
 import CaTTExp.RCProc.PsChainSt
 import CaTTExp.RCProc.OpSeq
 import CaTTExp.RCProc.Seq
+import CaTTExp.RCProc.StrictFree
+import CaTTExp.RCProc.StrictGen
+import CaTTExp.RCProc.ThmA
+import CaTTExp.RCProc.Key2Dec
+import CaTTExp.RCProc.RcThmA
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle
@@ -342,6 +353,7 @@ import CaTTExp.Coinductive.CartMachine
 import CaTTExp.Descent.TruncHomInv
 import CaTTExp.Descent.TInit
 import CaTTExp.Descent.TInitInv
+import CaTTExp.Descent.TInitDerived
 import CaTTExp.Descent.EncodeDecode
 import CaTTExp.Descent.EncodeDecodeDJ
 import CaTTExp.Descent.EffectiveGroupoidQuotient
@@ -419,6 +431,7 @@ import CaTTExp.Binder.BrepInitTPEta
 import CaTTExp.Binder.BrepInitTPLamCell
 import CaTTExp.Binder.BrepInitTPGen
 import CaTTExp.Binder.BrepInitTPEtaGen
+import CaTTExp.Binder.BrepInitTPEtaD
 import CaTTExp.Binder.BrepInitTPConeAt
 import CaTTExp.Binder.BrepInitTPConeArgs
 import CaTTExp.Binder.BrepInitTPLamCone
@@ -440,6 +453,10 @@ import CaTTExp.Binder.SubstOpen
 import CaTTExp.Binder.BrepUniYOp
 import CaTTExp.Binder.TyRead
 import CaTTExp.Binder.BrepInitTPPaste3
+import CaTTExp.Binder.BrepInitTPPaste3C
+import CaTTExp.Binder.BrepInitTPAuto
+import CaTTExp.Binder.BrepInitTPUniYDSL
+import CaTTExp.Binder.BrepInitTPRwr
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM
@@ -582,6 +599,13 @@ import CaTTExp.Binder.LiftPExamples
 import CaTTExp.Binder.LiftPD
 import CaTTExp.Binder.LiftPDChecks
 import CaTTExp.Binder.LiftPDExamples
+import CaTTExp.Binder.LiftPRExamples
+import CaTTExp.Binder.LiftPRNestedExamples
+import CaTTExp.Binder.LiftPRFullExamples
+import CaTTExp.Binder.LiftPRSubExamples
+import CaTTExp.Binder.LiftPRCompositeExamples
+import CaTTExp.Binder.LiftPRForallCmpExamples
+import CaTTExp.Binder.LiftPRCmpTmExamples
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel
 import CaTTExp.Density.CounitUnique

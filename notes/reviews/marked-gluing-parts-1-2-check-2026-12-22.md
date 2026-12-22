@@ -18,7 +18,7 @@
 
 One correction on our side: spec §3.7 says that the clock is "sound in every model". That needs coinductive completeness. Corrected.
 
-**Not checked independently:** the statement numbers in Ozornova–Rovelli–Walde, §5 (the copies I could open stop before §5) and in Campion. The first were checked against the source in the verification of certificates round 3. The facts taken from §5 for the factorization are reproved in §2.1, except Prop. 5.29 (the completion map is ∞-surjective).
+**Citation of Ozornova–Rovelli–Walde, §5: read in the source on 2026-12-22** (arXiv:2603.11005v2). See §2.3. Campion's monoidality of the completion was not reopened here.
 
 ## 1. Part I
 
@@ -82,6 +82,16 @@ The remaining points hold. The packaged 2-cell has identities at the proper face
 *The relative clock.* For a projection that is right on homs, one must see that the whole tower of w₀f upstairs lands in equivalences. The entries are w_i f, w_i A and w_i B for split pairs (A, B), and their laws. Downstairs, w(B ; A) is an equivalence by the strengthened clock at the defect d = B ; A, which is based one degree higher and has t·d invertible. w(A ; B) is one since A ; B ≃ 1. So w A and w B are equivalences, and the children are of the same form. The strengthening is really needed: the kernel's rule gives only the root.
 
 *A small dependency.* The strengthening uses former 2 (lax limits over disks) in the base. So the clock can be glued only in a theory that has them. The kernel does.
+
+### 2.3 The statements used from arXiv:2603.11005v2
+
+Their "∞-category" is an object of C ("right ∞-category", Def. 4.20). Their "∞-surjective" (Defs. 3.2, 4.22) is the class L here: by Remark 5.1, lifts against ∂G_n → G_n for all n.
+
+- **Prop. 5.29.** *Statement:* let A be any ∞-category and ℓ : A → A′ its localization at the coinductive isomorphisms of all dimensions. Then (1) ℓ is ∞-surjective, and (2) ℓ is the coinductive completion of A. There is no further hypothesis. *Use in §2.1, step 5:* a Q-equivalence F : X → Y with Y complete is the completion map of X followed by an equivalence, so it is in L. **This is what the argument needs.** Completeness of Y cannot be dropped: {0} → E is a Q-equivalence and is not ∞-surjective (Remark 5.32).
+- *Its proof,* read as well: A′ is a pushout of a coproduct of the maps ΣᵈE → Σᵈ∗ along A, and ∞-surjective maps are closed under suspension, colimits and cobase change. The step that needs care is that E can replace the walking arrow in this pushout. The paper does it by induction on d, with locality of finite-dimensional ∞-categories (Lemma 5.22). I found no problem.
+- **Cor. 5.5** gives the closure of L under composition, colimits, cobase change and suspension, for n = ∞ too. §2.1 uses exactly these.
+- **Lemma 5.22:** a d-category is local for all ΣⁿE → Σⁿ∗. So objects of finite height are complete, as used for Dᵏ ⊗ Dⁿ.
+- **Orientation.** Construction 5.35 has cancellation cells in both directions, and the response's tower directs them to identities. This does not matter. A walking coinductive isomorphism is any L-trivial cell complex with a free tautological arrow (Def. 5.14), and the notion does not depend on the choice (Lemma 5.20). The proof of L-triviality (Lemma 5.38, Cor. 5.39) starts by inverting the 2-cells, so it does not see their direction.
 
 ## 3. Consequences
 

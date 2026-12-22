@@ -53,6 +53,7 @@ module CaTTExp.Gray.MarksBGLSubst
                List (CaTTExp.Gray.MarksG.IP 𝕊₀ cc) → Bool)
   (termMarks : NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → NSyn.Tm (Old.Signature.K 𝕊₀) (Binders.B bi) → List NSyn.Mark)
   (lamBodies : Binders.B bi → Nat → NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → Nat)
+  (lamSkip : Binders.B bi → Nat → NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → Nat)
   where
 
 private
@@ -64,8 +65,8 @@ open CaTTExp.Gray.MarksG 𝕊₀ cc using (IP; ip; jinv; jps; grayInv; grayPs; t
 open CaTTExp.Gray.MarksGSubst 𝕊₀ cc (λ _ _ _ _ → true) using (_⇒B_; IP≤; Pw; []; _∷_; grayInv-mono; grayPs-mono)
   renaming (FR to FRel)
 open CaTTExp.Gray.SupportG 𝕊₀ cc using (cohG; opCaseC; cells; homs; topT; objs)
-open import CaTTExp.Gray.MarksBGL 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
-open import CaTTExp.Gray.MarksBGLFuel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
+open import CaTTExp.Gray.MarksBGL 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies lamSkip
+open import CaTTExp.Gray.MarksBGLFuel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies lamSkip
 open import CaTTExp.Gray.DesSideWith 𝕊₀ (CaTTExp.Gray.SupportG.sideG 𝕊₀ cc) bi cellArg using (sideD; dCtx; dTy; dTm)
 open CaTTExp.Binder.SyntaxLemmas K B
   using (assoc-ty; closed-ty; op-[]ty; LC; lc-++; lc-fresh; len-⧺; len-openTel; fresh-∘; ext-ty-++; len-tel[];
@@ -143,8 +144,10 @@ TermLC = ∀ Γ σ → LC σ → ∀ t m → T (m ∈M termMarks Γ t) → T (m 
 TermCtx : Set
 TermCtx = ∀ Γ Δ t → termMarks Γ t ≡ termMarks Δ t
 
+-- Both selectors do not see a substitution of the telescope.
 LamStable : Set
-LamStable = ∀ b y Θ σ → LC σ → lamBodies b y (Θ [ σ ]tel) ≡ lamBodies b y Θ
+LamStable = (∀ b y Θ σ → LC σ → lamBodies b y (Θ [ σ ]tel) ≡ lamBodies b y Θ)
+          × (∀ b y Θ σ → LC σ → lamSkip b y (Θ [ σ ]tel) ≡ lamSkip b y Θ)
 
 ------------------------------------------------------------------------
 -- Respect of marks, for this judgment.
@@ -290,6 +293,17 @@ bodiesOf-[] (suc k) (Θ ▸[ ms ] arr A t u)   σ =
   trans (cong (_++ ((Θ [ σ ]tel , t [ σ ]tm) ∷ [])) (bodiesOf-[] k Θ σ))
         (sym (mapB-++ σ (bodiesOf k Θ) ((Θ , t) ∷ [])))
 
+dropT-[] : ∀ s Θ σ → dropT s (Θ [ σ ]tel) ≡ (dropT s Θ) [ σ ]tel
+dropT-[] zero    Θ              σ = refl
+dropT-[] (suc s) ε              σ = refl
+dropT-[] (suc s) (Θ ▸[ ms ] A)  σ = dropT-[] s Θ σ
+
+-- The selected bodies under substitution.
+selBodies-[] : LamStable → ∀ b y Θ σ → LC σ → selBodies b y (Θ [ σ ]tel) ≡ mapB σ (selBodies b y Θ)
+selBodies-[] ls b y Θ σ l
+  rewrite fst ls b y Θ σ l | snd ls b y Θ σ l | dropT-[] (lamSkip b y Θ) Θ σ =
+  bodiesOf-[] (lamBodies b y Θ) (dropT (lamSkip b y Θ) Θ) σ
+
 -- What the kernel's typing gives a body cell: its context, scoping,
 -- the tag it came from, and its typing.
 record BodyOK (Γ : Ctx) (Tel : Ctx) (t : Tm) : Set where
@@ -321,6 +335,13 @@ bodies-typed {Γ} (suc k) (Θ ▸[ ms ] arr A t u) (F.▸-wf w (F.arr-wf d _)) p
   where
   pΘ = fst (T∧ {scTel? (len Γ) Θ} p)
   pA = snd (T∧ {scTel? (len Γ) Θ} p)
+
+-- A prefix of a well-formed opened telescope is well formed.
+dropT-typed : ∀ {Γ} s Θ → (Γ ⧺ openTel (len Γ) Θ) F.⊢ctx → T (scTel? (len Γ) Θ) →
+              ((Γ ⧺ openTel (len Γ) (dropT s Θ)) F.⊢ctx) × T (scTel? (len Γ) (dropT s Θ))
+dropT-typed zero    Θ w p = w , p
+dropT-typed (suc s) ε w p = w , p
+dropT-typed {Γ} (suc s) (Θ ▸[ ms ] A) (F.▸-wf w _) p = dropT-typed s Θ w (fst (T∧ {scTel? (len Γ) Θ} p))
 
 -- Opening commutes with a substitution lifted under the telescope.
 body-comm : ∀ {Γ Δ σ} Tel A t u → lenₛ σ ≡ len Γ → LC σ → T (scTy? (len Γ) (arr A t u)) →
@@ -484,20 +505,22 @@ module Theorem (closed : Closed) (laws : BinderLaws) (fstab : FormerStable)
       fi : formerInv Γ b y Θ ts (judgeSubN n Γ ts) ⇒B formerInv Δ b y (Θ [ σ ]tel) (ts ∘ σ) (judgeSubN M Δ (ts ∘ σ))
       fi = fistab pw
       k  = lamBodies b y Θ
-      bs = bodiesOf k Θ
-      eqB : bodiesOf (lamBodies b y (Θ [ σ ]tel)) (Θ [ σ ]tel) ≡ mapB σ bs
-      eqB = trans (cong (λ k′ → bodiesOf k′ (Θ [ σ ]tel)) (lstab b y Θ σ lσ)) (bodiesOf-[] k Θ σ)
+      bs = selBodies b y Θ
+      eqB : selBodies b y (Θ [ σ ]tel) ≡ mapB σ bs
+      eqB = selBodies-[] lstab b y Θ σ lσ
       eqL : lamInvN M Δ b y (Θ [ σ ]tel) ≡ ((0 <ℕ k) ∧ bodiesInvN M Δ (mapB σ bs))
-      eqL rewrite lstab b y Θ σ lσ | bodiesOf-[] k Θ σ = refl
+      eqL = trans (cong (λ k′ → (0 <ℕ k′) ∧ bodiesInvN M Δ (selBodies b y (Θ [ σ ]tel))) (fst lstab b y Θ σ lσ))
+                  (cong (λ X → (0 <ℕ k) ∧ bodiesInvN M Δ X) eqB)
       smS : Small n bs
-      smS = small-≤ (<⇒≤ (<-≤ (tel-in-bnd b y Θ ts) sz)) (bodies-small k Θ)
+      smS = small-≤ (<⇒≤ (<-≤ (tel-in-bnd b y Θ ts) sz)) (sel-small b y Θ)
       smT : Small M (mapB σ bs)
       smT = subst (Small M) eqB
-              (small-≤ (<⇒≤ (tel-in-bnd b y (Θ [ σ ]tel) (ts ∘ σ))) (bodies-small (lamBodies b y (Θ [ σ ]tel)) (Θ [ σ ]tel)))
+              (small-≤ (<⇒≤ (tel-in-bnd b y (Θ [ σ ]tel) (ts ∘ σ))) (sel-small b y (Θ [ σ ]tel)))
+      dt = dropT-typed (lamSkip b y Θ) Θ w sc
       lamP : lamInvN n Γ b y Θ ⇒B lamInvN M Δ b y (Θ [ σ ]tel)
       lamP q = subst T (sym eqL)
                  (∧-mono {0 <ℕ k} {_} {0 <ℕ k} (λ z → z)
-                   (bodiesN-[] n M bs smS smT (bodies-typed k Θ w sc) rr) q)
+                   (bodiesN-[] n M bs smS smT (bodies-typed k (dropT (lamSkip b y Θ) Θ) (fst dt) (snd dt)) rr) q)
       obj : objRule Γ (just A′) ⇒B objRule Δ (just A″)
       obj q = subst (λ X → T (objRule Δ (just X))) e (objRule-[] fstab tlc tctx r A′ q)
       old : ((minv ∈M ms) ∨ formerInv Γ b y Θ ts (judgeSubN n Γ ts) ∨ objRule Γ (just A′)) ⇒B

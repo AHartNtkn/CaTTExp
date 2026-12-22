@@ -8,7 +8,7 @@
 -- a 0-cell of its hom). Each hom of a pasting context contains such a
 -- variable (PsFacts.nonE), and g lies in the hom its type ends in
 -- (PsFacts.cellP). This is the tuple τ_g of the ⇐ half of
--- notes/conjectures/single-hom-conservativity.md.
+-- notes/archive/conjectures/single-hom-conservativity.md.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 open import CaTTExp.Signature

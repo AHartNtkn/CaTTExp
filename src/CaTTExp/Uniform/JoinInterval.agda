@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- The binary join h(A, B) on ΣD² ∨ ΣD²: the operation clause with
 -- basis support loses its type, generator support names it
--- (notes/design-decisions.md §5.9–§5.10; ledger S11 (g)–(h)).
+-- (notes/archive/design-decisions.md §5.9–§5.10; ledger S11 (g)–(h)).
 --
 -- The degree-4 interval on L = ΣD² ∨ ΣD² between BCA and ACB has six
 -- schedules: S = BCA, V₀ = CBA, V₁ = CAB, T = ACB, U₀ = ABC, U₁ = BAC.

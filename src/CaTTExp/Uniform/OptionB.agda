@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- Option B for `inv` over the uniform core (ledger S49(b); spec §3.6;
--- notes/design-decisions.md §6.7): the clauses whose value is invertible
+-- notes/archive/design-decisions.md §6.7): the clauses whose value is invertible
 -- in the presented quotient are admissible from (COH-cert).
 --
 -- Over the abstract presentation of CohCert.Checker (raw words, a

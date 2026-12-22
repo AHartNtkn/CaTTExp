@@ -1,6 +1,6 @@
 # Independent check: does transport of cones close BREP's square law?
 
-*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), 2026-12-22, ledger S66(c). Subject: `r222-full-kernel.md` §3.5 and Proposition 4.3 as of dd0b765a, and `brep-transport-2026-12-22.md` (cited BT). The conditions tested are those of `r222-square-law-2026-12-22.md` §4. x ~ y means "joined by an `inv` term". "Sketch" means the steps are named and checked for consistency, not written out. Nothing here is formalized.*
+*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), 2026-12-22, ledger S66(c). Subject: `r222-full-kernel.md` §3.5 and Proposition 4.3 as of dd0b765a, and `archive/reviews/brep-transport-2026-12-22.md` (cited BT). The conditions tested are those of `r222-square-law-2026-12-22.md` §4. x ~ y means "joined by an `inv` term". "Sketch" means the steps are named and checked for consistency, not written out. Nothing here is formalized.*
 
 ## 1. Verdict
 

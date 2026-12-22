@@ -1,6 +1,6 @@
 # Whisker distribution in the wide surface: check of the prompt, and an argument for {A, U, D₀}
 
-*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), 2026-12-22, ledger S65. Subject: `conjectures/outbox/semistrict-surface-whisker-distribution.md` (PR 1277). "AU" is the part "Wide associativity and units by separate composition cuts" of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`. Everything in §§2–4 is a sketch on paper: the changes to AU are named and checked for consistency, not written out. Nothing is formalized or run by machine.*
+*Thread "Check the strict inner interchange proof" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbMFuk4urVUc8BpvVVM7aRoV`), 2026-12-22, ledger S65. Subject: `archive/conjectures/retired/semistrict-surface-whisker-distribution.md` (PR 1277). "AU" is the part "Wide associativity and units by separate composition cuts" of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`. Everything in §§2–4 is a sketch on paper: the changes to AU are named and checked for consistency, not written out. Nothing is formalized or run by machine.*
 
 ## 1. Verdict
 

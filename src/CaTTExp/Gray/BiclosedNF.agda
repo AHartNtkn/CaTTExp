@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- D11: the N / β / η rewriting system for 1-cells of the free
 -- Gray-monoidal biclosed 2-category 𝒢 (reading I), after
--- notes/conjectures/answered/gray-biclosed-coherence-2026-11-19.md,
+-- notes/archive/conjectures/answered/gray-biclosed-coherence-2026-11-19.md,
 -- Followup 2 §1.  Executable encoding: syntax, the one-step reducts
 -- of a word (all three rules, at every position and inside curry
 -- bodies), and a bounded exhaustive search for normal forms.

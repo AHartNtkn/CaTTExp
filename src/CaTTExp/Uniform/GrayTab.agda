@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- Gray tables: the reading of P's terms in the free Gray-enriched
 -- category on a pasting diagram, at the level of supports (ledger S3a,
--- notes/uniform-checker.md §1.8 Route step 1).
+-- notes/archive/uniform-checker.md §1.8 Route step 1).
 --
 -- An n-cell is read as a table: its 0-source and 0-target (`lo`, `hi`),
 -- the supports of its i-source and i-target for 1 ≤ i < n (`s i`,

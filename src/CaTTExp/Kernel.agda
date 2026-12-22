@@ -75,6 +75,11 @@
 --   lamBodies    kb Λ at pt with a cell body: one body cell, so
 --                (LAM-inv) makes the Λ-cell inv when its body cell,
 --                judged in the body's context, is inv.
+--   lamBodies,   (LIFT-inv) (spec §3.3): FULL's ⟨α⟩ (kf kIntro) and
+--   lamSkip      SUB's ⟨β⟩ (ks sIntroC) on cells: one selected body,
+--                the entry followed by lamSkip entries, so
+--                ⟨α⟩, ⟨β⟩ are inv when α, β are
+--                (CaTTExp.KernelLiftExamples).
 --
 -- Truncation is defined (spec §9, S74): `C : ⋆^{≤n}` is the telescope
 -- (C : ⋆)^{grpd}, fill_C : u₀ → v₀ over a finite limit; the kernel has
@@ -542,6 +547,7 @@ brepMarks (brep kCone  _)      y Δ = minv ∷ []
 brepMarks (brep kConeI _)      y Δ = minv ∷ []
 brepMarks (brep kBetaC  _)     y Δ = minv ∷ []
 brepMarks (brep kBetaCI _)     y Δ = minv ∷ []
+brepMarks (brep kBetaU  _)     y Δ = minv ∷ []
 brepMarks (brep kAll Θ)        y Δ = if isPt Θ then allMarks Δ else []
 brepMarks (brep kLam Θ)        y Δ = if isPt Θ then lamMarks Δ else []
 brepMarks _                    y Δ = []
@@ -744,20 +750,46 @@ termMarks _ t = FC.fullMarksOf t ++ SC.subMarksOf t
 -- (LAM-inv) (S77(a), seam K-I4): Λ at pt with a cell body (its last
 -- tag t →_A t with A a cell type) has one body cell, and is inv when
 -- that cell is (CaTTExp.Gray.MarksBGL judges it in the body's context).
--- That is every Λ on cells BREP has (on cells at pt only, K-I11).
+-- (Λ on cells: kLamC over limits and kLamU at pt are listed below.)
+
+-- The entry s from the end has dimension ≥ 3 (on a well-typed
+-- occurrence that entry is a tag, so this says it tags a cell).
+cellAtK : Nat → Ctx → Bool
+cellAtK _       ε            = false
+cellAtK zero    (_ ▸[ _ ] A) = 2 <ℕ dim A
+cellAtK (suc s) (Δ ▸[ _ ] _) = cellAtK s Δ
+
 lamBodies : KF → Nat → Ctx → Nat
 lamBodies (kb (brep kLam Θ)) y (Tel ▸[ _ ] arr (arr (arr _ _ _) _ _) _ _) = if isPt Θ then 1 else 0
 -- Λ on cells over a limit (kLamC, S77(e)): its last P.len Θ tags are
 -- the components m_j, one per cell of Θ; inv when they all are, as in
 -- native's (LAM-inv) over limits.
 lamBodies (kb (brep kLamC Θ)) y Tel = P.len Θ
+-- Λ on cells at pt for arbitrary parallel maps (kLamU): its one body α,
+-- the last tag; inv when α is.
+lamBodies (kb (brep kLamU Θ)) y Tel = 1
+-- (LIFT-inv) (spec §3.3; notes/marks-soundness.md §11): FULL's ⟨α⟩
+-- (kIntro, 9 entries for a cell body, α the entry 3 from the end) and
+-- SUB's ⟨β⟩ (sIntroC: 3 + y base entries, W, s, t, β, then β's premise
+-- entries), each with one body cell, the lifted cell, which must be a
+-- cell (a tag of dimension ≥ 3), not a map. With lamSkip below.
+lamBodies (kf Fu.kIntro) y Tel =
+  if (y ==ℕ 0) ∧ (len Tel ==ℕ 9) ∧ cellAtK 3 Tel then 1 else 0
+lamBodies (ks Su.sIntroC) y Tel =
+  if ((y + 6) <ℕ len Tel) ∧ cellAtK (len Tel ∸ (y + 7)) Tel then 1 else 0
 lamBodies _ _ _ = 0
 
-open CaTTExp.Gray.MarksBGL 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies public using (mark; judge; anyM)
+-- How many entries after the body cells (0 for Λ).
+lamSkip : KF → Nat → Ctx → Nat
+lamSkip (kf Fu.kIntro)  y Tel = 3
+lamSkip (ks Su.sIntroC) y Tel = len Tel ∸ (y + 7)
+lamSkip _ _ _ = 0
+
+open CaTTExp.Gray.MarksBGL 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies lamSkip public using (mark; judge; anyM)
 open import CaTTExp.Gray.DesSideWith 𝕊₀ (CaTTExp.Gray.SupportG.sideG 𝕊₀ cc) bi cellArg public using (sideD)
 
 -- The typing judgment of the integrated kernel.
-module Kernel = CaTTExp.Gray.MarksBGL.Kernel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
+module Kernel = CaTTExp.Gray.MarksBGL.Kernel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies lamSkip
 
 -- Its certified checker.
 module Check = CaTTExp.Binder.CheckWith 𝕊 sideD mark
@@ -785,8 +817,8 @@ open CaTTExp.Binder.Laws 𝕊 using (Closed; BinderLaws)
 
 private
   module MS = CaTTExp.Gray.MarksBGSubst 𝕊₀ cc bi cellArg formerMarks formerInv termMarks
-  module MLS = CaTTExp.Gray.MarksBGLSubst 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
-  module MK = CaTTExp.Gray.MarksBGLKernel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies
+  module MLS = CaTTExp.Gray.MarksBGLSubst 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies lamSkip
+  module MK = CaTTExp.Gray.MarksBGLKernel 𝕊₀ cc bi cellArg formerMarks formerInv termMarks lamBodies lamSkip
   module RS = CaTTExp.Binder.Subst 𝕊 sideD mark
   module RR = CaTTExp.Binder.Rename 𝕊 sideD mark
 
@@ -849,6 +881,8 @@ fstabB (brep kConeI _) y Δ σ l = refl
 fstabB (brep kLamC  _) y Δ σ l = refl
 fstabB (brep kBetaC  _) y Δ σ l = refl
 fstabB (brep kBetaCI _) y Δ σ l = refl
+fstabB (brep kLamU  _) y Δ σ l = refl
+fstabB (brep kBetaU  _) y Δ σ l = refl
 fstabB (brep kLeg   _) y Δ σ l = refl
 fstabB (brep kAll   Θ) y Δ σ l with isPt Θ
 ... | true  = allMarks-[] Δ σ l
@@ -1055,6 +1089,8 @@ private
   tMarks-[] (kb (brep kLamC  _)) y Δ σ l = same
   tMarks-[] (kb (brep kBetaC  _)) y Δ σ l = same
   tMarks-[] (kb (brep kBetaCI _)) y Δ σ l = same
+  tMarks-[] (kb (brep kLamU  _)) y Δ σ l = same
+  tMarks-[] (kb (brep kBetaU  _)) y Δ σ l = same
   tMarks-[] (kp _ (brep kAll Θ)) y Δ σ l with isPt Θ
   ... | true  = tinitM-[] Δ σ l
   ... | false rewrite len-tel[] Δ σ with len Δ ==ℕ P.len Θ
@@ -1071,6 +1107,8 @@ private
   tMarks-[] (kp _ (brep kLamC  _)) y Δ σ l = same
   tMarks-[] (kp _ (brep kBetaC  _)) y Δ σ l = same
   tMarks-[] (kp _ (brep kBetaCI _)) y Δ σ l = same
+  tMarks-[] (kp _ (brep kLamU  _)) y Δ σ l = same
+  tMarks-[] (kp _ (brep kBetaU  _)) y Δ σ l = same
   tMarks-[] (kl _)       y Δ σ l = same
   tMarks-[] kh           y Δ σ l = same
   tMarks-[] (ka _ _ _)   y Δ σ l = same
@@ -1206,35 +1244,126 @@ termLC Γ σ l t m p
 termCtx : MLS.TermCtx
 termCtx Γ Δ t = refl
 
--- lamBodies reads only the shape of the telescope's last type, which a
--- substitution keeps.
+-- lamBodies reads the shape of the telescope's last type, its length and
+-- the dimension of one entry; lamSkip reads the length. A substitution
+-- keeps all of these (len-tel[], cellAtK-sub).
+cellAtK-sub : ∀ s Tel σ → cellAtK s (Tel [ σ ]tel) ≡ cellAtK s Tel
+cellAtK-sub _       ε            σ = refl
+cellAtK-sub zero    (_ ▸[ _ ] A) σ = cong (2 <ℕ_) (dimK-sub′ A σ)
+  where
+  dimK-sub′ : ∀ A σ → dim (A [ σ ]ty) ≡ dim A
+  dimK-sub′ ⋆           σ = refl
+  dimK-sub′ (arr A _ _) σ = cong suc (dimK-sub′ A σ)
+cellAtK-sub (suc s) (Δ ▸[ _ ] _) σ = cellAtK-sub s Δ σ
+
+lamStable₀ : ∀ b y Θ σ → LC σ → lamBodies b y (Θ [ σ ]tel) ≡ lamBodies b y Θ
+lamStable₀ (kb (brep kLam D)) y ε σ l = refl
+lamStable₀ (kb (brep kLam D)) y (Tel ▸[ ms ] ⋆) σ l = refl
+lamStable₀ (kb (brep kLam D)) y (Tel ▸[ ms ] arr ⋆ _ _) σ l = refl
+lamStable₀ (kb (brep kLam D)) y (Tel ▸[ ms ] arr (arr ⋆ _ _) _ _) σ l = refl
+lamStable₀ (kb (brep kLam D)) y (Tel ▸[ ms ] arr (arr (arr _ _ _) _ _) _ _) σ l = refl
+lamStable₀ (kb (brep kAll   _)) y Θ σ l = refl
+lamStable₀ (kb (brep kLeg   _)) y Θ σ l = refl
+lamStable₀ (kb (brep kBeta  _)) y Θ σ l = refl
+lamStable₀ (kb (brep kBetaI _)) y Θ σ l = refl
+lamStable₀ (kb (brep kEta   _)) y Θ σ l = refl
+lamStable₀ (kb (brep kEtaI  _)) y Θ σ l = refl
+lamStable₀ (kb (brep kCone  _)) y Θ σ l = refl
+lamStable₀ (kb (brep kConeI _)) y Θ σ l = refl
+lamStable₀ (kb (brep kLamC  _)) y Θ σ l = refl
+lamStable₀ (kb (brep kBetaC  _)) y Θ σ l = refl
+lamStable₀ (kb (brep kBetaCI _)) y Θ σ l = refl
+lamStable₀ (kb (brep kLamU  _)) y Θ σ l = refl
+lamStable₀ (kb (brep kBetaU  _)) y Θ σ l = refl
+lamStable₀ (kp _ _)     y Θ σ l = refl
+lamStable₀ (kl _)       y Θ σ l = refl
+lamStable₀ kh           y Θ σ l = refl
+lamStable₀ (ka _ _ _)   y Θ σ l = refl
+lamStable₀ (kr _ _ _)   y Θ σ l = refl
+lamStable₀ (kd _)       y Θ σ l = refl
+lamStable₀ (kg _)       y Θ σ l = refl
+lamStable₀ (kf Fu.kIntro) y Θ σ l rewrite len-tel[] Θ σ | cellAtK-sub 3 Θ σ = refl
+lamStable₀ (kf Fu.kFull) y Θ σ l = refl
+lamStable₀ (kf Fu.kIota) y Θ σ l = refl
+lamStable₀ (kf Fu.kEps) y Θ σ l = refl
+lamStable₀ (kf Fu.kEpsI) y Θ σ l = refl
+lamStable₀ (kf Fu.kEta) y Θ σ l = refl
+lamStable₀ (kf Fu.kEtaI) y Θ σ l = refl
+lamStable₀ (kf Fu.kMk) y Θ σ l = refl
+lamStable₀ (kf Fu.kEpsL) y Θ σ l = refl
+lamStable₀ (kf Fu.kEpsR) y Θ σ l = refl
+lamStable₀ (kf Fu.kEtaL) y Θ σ l = refl
+lamStable₀ (kf Fu.kEtaR) y Θ σ l = refl
+lamStable₀ (ks Su.sIntroC) y Θ σ l
+  rewrite len-tel[] Θ σ | cellAtK-sub (len Θ ∸ (y + 7)) Θ σ = refl
+lamStable₀ (ks Su.sSub) y Θ σ l = refl
+lamStable₀ (ks Su.sIota) y Θ σ l = refl
+lamStable₀ (ks Su.sIntro) y Θ σ l = refl
+lamStable₀ (ks Su.sEps) y Θ σ l = refl
+lamStable₀ (ks Su.sEpsI) y Θ σ l = refl
+lamStable₀ (ks Su.sEta) y Θ σ l = refl
+lamStable₀ (ks Su.sEtaI) y Θ σ l = refl
+lamStable₀ (ks Su.sMk) y Θ σ l = refl
+lamStable₀ (ks Su.sEpsL) y Θ σ l = refl
+lamStable₀ (ks Su.sEpsR) y Θ σ l = refl
+lamStable₀ (ks Su.sEtaL) y Θ σ l = refl
+lamStable₀ (ks Su.sEtaR) y Θ σ l = refl
+lamStable₀ (ks Su.sEpsC) y Θ σ l = refl
+lamStable₀ (ks Su.sEpsCI) y Θ σ l = refl
+lamStable₀ (ks Su.sEtaC) y Θ σ l = refl
+lamStable₀ (ks Su.sEtaCI) y Θ σ l = refl
+lamStable₀ (ks Su.sEpsCL) y Θ σ l = refl
+lamStable₀ (ks Su.sEpsCR) y Θ σ l = refl
+lamStable₀ (ks Su.sEtaCL) y Θ σ l = refl
+lamStable₀ (ks Su.sEtaCR) y Θ σ l = refl
+lamStable₀ (kc _ _ _)   y Θ σ l = refl
+
+skipStable : ∀ b y Θ σ → LC σ → lamSkip b y (Θ [ σ ]tel) ≡ lamSkip b y Θ
+skipStable (kf Fu.kIntro)  y Θ σ l = refl
+skipStable (ks Su.sIntroC) y Θ σ l rewrite len-tel[] Θ σ = refl
+skipStable (kb _)          y Θ σ l = refl
+skipStable (kp _ _)        y Θ σ l = refl
+skipStable (kl _)          y Θ σ l = refl
+skipStable kh              y Θ σ l = refl
+skipStable (ka _ _ _)      y Θ σ l = refl
+skipStable (kr _ _ _)      y Θ σ l = refl
+skipStable (kd _)          y Θ σ l = refl
+skipStable (kg _)          y Θ σ l = refl
+skipStable (kf Fu.kFull) y Θ σ l = refl
+skipStable (kf Fu.kIota) y Θ σ l = refl
+skipStable (kf Fu.kEps) y Θ σ l = refl
+skipStable (kf Fu.kEpsI) y Θ σ l = refl
+skipStable (kf Fu.kEta) y Θ σ l = refl
+skipStable (kf Fu.kEtaI) y Θ σ l = refl
+skipStable (kf Fu.kMk) y Θ σ l = refl
+skipStable (kf Fu.kEpsL) y Θ σ l = refl
+skipStable (kf Fu.kEpsR) y Θ σ l = refl
+skipStable (kf Fu.kEtaL) y Θ σ l = refl
+skipStable (kf Fu.kEtaR) y Θ σ l = refl
+skipStable (ks Su.sSub) y Θ σ l = refl
+skipStable (ks Su.sIota) y Θ σ l = refl
+skipStable (ks Su.sIntro) y Θ σ l = refl
+skipStable (ks Su.sEps) y Θ σ l = refl
+skipStable (ks Su.sEpsI) y Θ σ l = refl
+skipStable (ks Su.sEta) y Θ σ l = refl
+skipStable (ks Su.sEtaI) y Θ σ l = refl
+skipStable (ks Su.sMk) y Θ σ l = refl
+skipStable (ks Su.sEpsL) y Θ σ l = refl
+skipStable (ks Su.sEpsR) y Θ σ l = refl
+skipStable (ks Su.sEtaL) y Θ σ l = refl
+skipStable (ks Su.sEtaR) y Θ σ l = refl
+skipStable (ks Su.sEpsC) y Θ σ l = refl
+skipStable (ks Su.sEpsCI) y Θ σ l = refl
+skipStable (ks Su.sEtaC) y Θ σ l = refl
+skipStable (ks Su.sEtaCI) y Θ σ l = refl
+skipStable (ks Su.sEpsCL) y Θ σ l = refl
+skipStable (ks Su.sEpsCR) y Θ σ l = refl
+skipStable (ks Su.sEtaCL) y Θ σ l = refl
+skipStable (ks Su.sEtaCR) y Θ σ l = refl
+skipStable (kc _ _ _)      y Θ σ l = refl
+
 lamStable : MLS.LamStable
-lamStable (kb (brep kLam D)) y ε σ l = refl
-lamStable (kb (brep kLam D)) y (Tel ▸[ ms ] ⋆) σ l = refl
-lamStable (kb (brep kLam D)) y (Tel ▸[ ms ] arr ⋆ _ _) σ l = refl
-lamStable (kb (brep kLam D)) y (Tel ▸[ ms ] arr (arr ⋆ _ _) _ _) σ l = refl
-lamStable (kb (brep kLam D)) y (Tel ▸[ ms ] arr (arr (arr _ _ _) _ _) _ _) σ l = refl
-lamStable (kb (brep kAll   _)) y Θ σ l = refl
-lamStable (kb (brep kLeg   _)) y Θ σ l = refl
-lamStable (kb (brep kBeta  _)) y Θ σ l = refl
-lamStable (kb (brep kBetaI _)) y Θ σ l = refl
-lamStable (kb (brep kEta   _)) y Θ σ l = refl
-lamStable (kb (brep kEtaI  _)) y Θ σ l = refl
-lamStable (kb (brep kCone  _)) y Θ σ l = refl
-lamStable (kb (brep kConeI _)) y Θ σ l = refl
-lamStable (kb (brep kLamC  _)) y Θ σ l = refl
-lamStable (kb (brep kBetaC  _)) y Θ σ l = refl
-lamStable (kb (brep kBetaCI _)) y Θ σ l = refl
-lamStable (kp _ _)     y Θ σ l = refl
-lamStable (kl _)       y Θ σ l = refl
-lamStable kh           y Θ σ l = refl
-lamStable (ka _ _ _)   y Θ σ l = refl
-lamStable (kr _ _ _)   y Θ σ l = refl
-lamStable (kd _)       y Θ σ l = refl
-lamStable (kg _)       y Θ σ l = refl
-lamStable (kf _)       y Θ σ l = refl
-lamStable (ks _)       y Θ σ l = refl
-lamStable (kc _ _ _)   y Θ σ l = refl
+lamStable = lamStable₀ , skipStable
 
 -- Given the binder laws of this interface (open for BREP: S52(b1);
 -- for BrepMM, DESC₀: not proved either), substitution and renaming

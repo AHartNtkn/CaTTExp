@@ -1,6 +1,6 @@
 # C5⁺ by gluing: check of the second reading's new arguments
 
-*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11 and C5. Asked: §§2, 3.2–3.4 and 4 of `c5plus-gluing-second-reading-2026-12-22.md`, above all whether the gap in §4 is real and whether it can be avoided. Everything is at sketch level unless marked. §§2 and 3 below are new and have had no second reader. "Tower" means derivable inverses and witnesses at every level. "Derivably inv" means `inv` read bare or with finite evidence.*
+*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11 and C5. Asked: §§2, 3.2–3.4 and 4 of `archive/reviews/c5plus-gluing-second-reading-2026-12-22.md`, above all whether the gap in §4 is real and whether it can be avoided. Everything is at sketch level unless marked. §§2 and 3 below are new and have had no second reader. "Tower" means derivable inverses and witnesses at every level. "Derivably inv" means `inv` read bare or with finite evidence.*
 
 ## 0. Verdict
 
@@ -82,7 +82,7 @@ At every vertex the syntactic side is now a given term with a derivable mark, ex
 
 **The formers at the apex.**
 - *Limits, residuals, INIT.* Reynolds' arrow and INIT over the ends (`parametricity.md` §§6.1, 6.4) are kernel terms. Their universal properties are used only at evidenced models.
-- *FULL.* At r the mark must be tested on the whole of r/J (`theorem-r-second-reading-2026-12-22.md` §3). For x : ⊤ → L_r put its images at the ends, with identity transition cells. Then Full_r is the iterated Full of L_r at the three cells c_r, c₀, c₁. For FULL-uni at h, the ends of the premise are conjugate to these by h's transition cells, which lie in D, so closure under conjugation gives the premise.
+- *FULL.* At r the mark must be tested on the whole of r/J (`archive/reviews/theorem-r-second-reading-2026-12-22.md` §3). For x : ⊤ → L_r put its images at the ends, with identity transition cells. Then Full_r is the iterated Full of L_r at the three cells c_r, c₀, c₁. For FULL-uni at h, the ends of the premise are conjugate to these by h's transition cells, which lie in D, so closure under conjugation gives the premise.
 - *SUB.* The same, at the generic cell.
 
 **What has to be written out.** These are obligations, not known obstacles.

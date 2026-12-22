@@ -10,7 +10,9 @@
 -- Which occurrences are Λ on cells, and how many body cells they have,
 -- is a parameter `lamBodies b y Tel` (0: not Λ on cells), as in
 -- CaTTExp.Binder.LamInvMark. The body cells are the terms of the last
--- `lamBodies b y Tel` tag entries t →_A t of Tel. Body cell j (the
+-- `lamBodies b y Tel` tag entries t →_A t of Tel, after dropping its
+-- last `lamSkip b y Tel` entries (0 for Λ; (LIFT-inv) for FULL's ⟨α⟩ and
+-- SUB's ⟨β⟩, whose lifted cell is followed by other entries). Body cell j (the
 -- entry at index i of Tel) is judged by this whole judgment, in the
 -- context the kernel's typing gives it: Γ ⧺ openTel (len Γ) Tel↾i (the
 -- entries before it, opened at fresh variables, with their marks), the
@@ -51,6 +53,7 @@ module CaTTExp.Gray.MarksBGL
                List (CaTTExp.Gray.MarksG.IP 𝕊₀ cc) → Bool)
   (termMarks : NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → NSyn.Tm (Old.Signature.K 𝕊₀) (Binders.B bi) → List NSyn.Mark)
   (lamBodies : Binders.B bi → Nat → NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → Nat)
+  (lamSkip : Binders.B bi → Nat → NSyn.Ctx (Old.Signature.K 𝕊₀) (Binders.B bi) → Nat)
   where
 
 private
@@ -81,6 +84,17 @@ bodiesOf (suc k) ε             = []
 bodiesOf (suc k) (Tel ▸[ _ ] A) with untagT A
 ... | just t  = bodiesOf k Tel ++ ((Tel , t) ∷ [])
 ... | nothing = bodiesOf k Tel
+
+-- Drop the last s entries of a telescope.
+dropT : Nat → Ctx → Ctx
+dropT zero    Tel            = Tel
+dropT (suc s) ε              = ε
+dropT (suc s) (Tel ▸[ _ ] _) = dropT s Tel
+
+-- The selected body cells of an occurrence: skip its last
+-- lamSkip b y Δ entries, then the last lamBodies b y Δ of the rest.
+selBodies : B → Nat → Ctx → List (Ctx × Tm)
+selBodies b y Δ = bodiesOf (lamBodies b y Δ) (dropT (lamSkip b y Δ) Δ)
 
 -- A body cell's context and term, opened at fresh variables after Γ.
 bodyCtx : Ctx → Ctx → Ctx
@@ -127,7 +141,7 @@ mutual
 
   -- (LAM-inv): k ≥ 1 body cells, each inv.
   lamInvN : Nat → Ctx → B → Nat → Ctx → Bool
-  lamInvN n Γ b y Δ = (0 <ℕ lamBodies b y Δ) ∧ bodiesInvN n Γ (bodiesOf (lamBodies b y Δ) Δ)
+  lamInvN n Γ b y Δ = (0 <ℕ lamBodies b y Δ) ∧ bodiesInvN n Γ (selBodies b y Δ)
 
   bodiesInvN : Nat → Ctx → List (Ctx × Tm) → Bool
   bodiesInvN n Γ []               = true

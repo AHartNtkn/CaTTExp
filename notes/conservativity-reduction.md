@@ -560,6 +560,36 @@ So the only places are opaque definitions and neutral eliminations of user schem
 
 *Decision: (N2),* stated as one rule with (O-i): **≈ is a congruence only in arguments where the former has a coherent action, and the arguments of a former without one are compared literally, evidence included.** The reasons: it covers both failures; it is the most general restriction (standard 4); and it needs nothing beyond the question already asked. (N1) is a special case of the effect of (N2) on schemes. (N3), like (O-ii), stays an open extension. r7 is revised in place to state the fact, this rule, and the general question for the restricted relation.
 
+**Erased boundaries (2026-12-22, from the answer to the revised r7) [counterexample checked by its own scripts on filing; independent check with "Review the Rocq port"].**
+
+*The fact.* The researchers' answer is filed as `conjectures/answered/semistrict-surface-heads-r7-revised-analysis-2026-12-22.md`. It refutes Q1 again in dimension 1, for ≈ and for ≈_{AU}, using only the right unit law at one arrow. No two distinct rigid applications are identified. The construction:
+- A rigid application O[⊤, F_a, j, j, 1_j; b] depends on a 2-cell a only through the body of F_a = Full(⊤; y. a H).
+- A FULL body's type is inferred, not written, so the a in that body carries no record of its faces.
+- A universal clause with telescope Π = (i, k, u : i → k, a : (u ⇒ u)^H) is instantiated at a₀ : f ; 1_y ⇒ f, which has type u ⇒ u only by conversion.
+- Its result Z(a₀, e₀) no longer mentions u. So the result is a T-type, and its rigid arguments match literally, although the substitution that produced it is illegal in T.
+- A raw interpretation reads the evidence constructors and separates the two sides.
+
+*What it needs.*
+- (a) A rigid former, either an opaque definition or a neutral elimination, applied to arguments that depend on a parameter. If the former had an action, the transported instance would give the result.
+- (b) A term argument whose boundary is not displayed, here FULL's body. This is what lets the result of an illegal substitution be a T-expression.
+- (c) An instance computed by substitution into a template, at a substitution typed only by conversion. A universal clause is one source, and it is not essential. The check (`reviews/semistrict-surface-heads-r7-revised-analysis-check-2026-12-22.md`, PR 2081) replaces it by an opaque map q : ⊤ → Z(a, hyp_a) over the same telescope, with body 1_⊤, in one block with O. That variant also refutes O2 of `kernel-soundness.md` §42.1. A BREP leg π_σ has the same form.
+- (S-coh′) is not needed (the answer's §4.1).
+
+*The candidate conditions, compared.*
+- **(D) Displayed boundaries.** Every term argument of a former is written together with its boundary, as the arguments of a coherence already are. FULL's body is written x. c : A ms; a destructor of t : u → v displays u and v; and so on. Rigid applications compare these boundaries literally.
+  - *Cost to the user:* none. The surface elaborates the boundaries, and T has unique typing, so in T the displayed boundary is determined, and terms with and without display correspond bijectively.
+  - *Why it covers the class:* in T_≈, a term typed by conversion now carries the boundary at which it was used. In the example, the type becomes Full(⊤; y. a₀ : (f ⇒ f) H) inside O. That is ≈ to the T-type's Full(⊤; y. a₀ : (f;1 ⇒ f) H), by congruence of FULL. But O is rigid, so the two Z's are not ≈, and the surface no longer reaches a T-type.
+  - *The display lemma (argued):* under (D), if s[δ′] is a T-expression, then s[δ′] = s[δ‴] for a substitution δ‴ typed in T. Each component of δ′ that s mentions appears with its boundary, so the downward-closed part of δ′ that s mentions is T-typed. The rest can be replaced, relative to that part, by its transport along item 2's comparison.
+  - This is the standard situation for conservativity translations. Winterhalter–Sozeau–Tabareau, "Eliminating reflection from type theory" (CPP 2019), need annotated syntax for the same reason.
+- **(S) Universal clauses stable on their telescopes,** i.e. the clause term depends on Π only through formers with actions.
+  - *Cost:* opaque definitions and neutral eliminations cannot be applied to Π-variables in clause terms.
+  - *Coverage:* it does not cover (c)'s other sources. The check's opaque-map variant refutes Q1 with no universal clause at all. Requiring substitutions into rigid formers to be typed in T does not help either: it blocks that variant, but not the clause instance, which is not rigid.
+- **(E) Elaboration with transports at each instance.** This is the shape of a conservativity proof rather than a restriction. It fails exactly at a rigid former that depends on the parameter, so it needs (D) or (S) anyway.
+
+*Decision: (D)*, together with the rigidity rule. The check independently proposes the same repair: compare rigid arguments together with the types they are used at, with every subterm's type displayed, under binders and in evidence. Its limit is that the separation reads O's evidence argument, so it uses r7's convention that evidence is part of the term. It is the only one of the three that is uniform over every source in (c). It costs the user nothing, and it changes T only up to a bijection of terms.
+
+*Should the kernel write the boundaries?* Yes. It is CaTT's own style, where coh_{Δ,A}[σ] passes every face through σ, and T loses nothing by it. The spec should state (D) as the raw syntax of FULL's body and of the destructors and lifts. That is a spec edit for the thread that owns the kernel's syntax. r7 is revised in place to state (D), to give this failure as a known fact, and to ask Q1 with (D).
+
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 
 **10.1 S62 under strictness that is always on: re-check the elaborated term, or trust a proved theorem?**

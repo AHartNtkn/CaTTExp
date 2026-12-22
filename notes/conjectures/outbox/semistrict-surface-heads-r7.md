@@ -1,6 +1,6 @@
 # Conservativity of semistrict conversion over a Gray-enriched type theory with binders
 
-> *Changed since the previous version of this text:* one mark rule, (INV-pt), is added to the rules of §1.2. §3 now says that ≈ reads no mark, and Q1 now covers T extended by any further *pure* mark rule (defined in §3). Nothing else changed.
+> *Changed since the previous version of this text:* raw terms now display the boundary of every term argument of a former (§3, "Displayed boundaries"), and rigid formers compare those boundaries literally. Item 5 gives the failure that this prevents, and Q1 is asked with this convention. Nothing else changed.
 
 The question is whether one type theory T for weak ω-categories, given in full in §§1–2, stays conservative when it gains a conversion rule along associativity, unit and whisker-distribution laws (§3). §4 lists what is known, and §5 describes a reduction and the steps it leaves. §6 has the questions, and §7 says what counts as an answer.
 
@@ -125,7 +125,7 @@ An operation symbol h has an arity context Γ_h and a type A_h:
 ```
 The operation symbols are (DES)'s destructors, the witnesses of (T-hom-pt) and (T-init) (§2.6), and the symbols of (DESC) and (LOC-fib) (§2.5).
 
-An **opaque definition** o is an operation symbol with an arity Δ_o, a type B_o and marks M_o, admitted once from a body b_o with Δ_o ⊢ b_o : B_o and the marks M_o. No rule reads the body, so o[σ] is not identical to b_o[σ], and no cell joins them. Its rules are (op) and (opq-mark): o[σ] m for every m ∈ M_o. Unfolding every o[σ] to b_o[σ] maps each derivation to one without o.
+An **opaque definition** o is an operation symbol with an arity Δ_o, a type B_o and marks M_o, admitted once from a body b_o with |Δ_o| ⊢ b_o : |B_o| and the marks M_o, where |−| unfolds the earlier opaque definitions. No rule reads the body, so o[σ] is not identical to b_o[σ], and no cell joins them. Its rules are (op) and (opq-mark): o[σ] m for every m ∈ M_o. Unfolding every o[σ] to b_o[σ] maps each derivation to one without o.
 
 ### 2.2 Positive contexts
 
@@ -304,7 +304,16 @@ Write **T** for CaTT_G with the marks of §1.2 and the formers of §2.
 
 Congruence includes binder bodies (if c ≈ c′ over Γ, Δ, then Λ_Δ c ≈ Λ_Δ c′) and the context parameters of a binder (Δ, Θ, Γ), compared entry by entry with the same variables and marks and ≈-related types. Interchange is not in ≈: two words that differ by an interchange are not related, even though their images in 𝔉 agree.
 
-No clause of ≈ reads a mark. (i) compares words, and (ii) holds for every accepted coherence whose type is a pair of words, whatever the marks of σ. A mark rule such as (INV-pt) therefore adds no ≈-generator. The same holds for any **pure mark rule**: a rule whose conclusion is a mark for a property scheme, and which adds no term. Its premises must not compare how terms are written, and it must be sound in the interpretation of item 10. Such a rule adds no ≈-generator either. It only adds derivations of marks, which enlarges the set of substitutions typed in T_≈, and ≈ already quantifies over all of these. Evidence for `inv` is evidence for a property scheme, so it converts by congruence.
+**Displayed boundaries.** In raw syntax, every term argument of a former is written together with its boundary, that is, its iterated sources and targets. The arguments of a coherence and of an opaque definition already do this, since their arities pass the faces as separate arguments. For the other formers it is a convention of the raw syntax. FULL's body is written x. c : A ms, with A the type of c. The destructors of t : u → v carry u and v. Likewise for projections, lifts and every other term argument whose type a rule would otherwise infer. In T, typing is unique, so a displayed boundary is determined by the term, and terms with and without display correspond one to one. In T_≈, a term used at a boundary that it has only by conversion carries that boundary. Two applications of a rigid former then have identical arguments only if their displayed boundaries are identical too.
+
+No clause of ≈ reads a mark. (i) compares words, and (ii) holds for every accepted coherence whose type is a pair of words, whatever the marks of σ. A mark rule such as (INV-pt) therefore adds no ≈-generator. The same holds for any **pure mark rule**: a rule whose conclusion is a mark for a property scheme, and which adds no term. Its premises must not compare how terms are written, and it must be sound in the interpretation of item 10. Such a rule adds no ≈-generator either.
+
+**Further rules.** Q1 is asked for T extended by any finite set of further rules of three kinds, each sound in the interpretation of item 10:
+- pure mark rules;
+- formers stated in universal-property form: an introduction, together with lifting rules in the pattern of (FULL-lift) and (tr-lift) that make a restriction an equivalence, with every comparison cell obtained as a lift. Such a former is congruent for ≈, with the action that its lifts give;
+- formers without such lifts, which are rigid.
+
+Every new term argument displays its boundary. It only adds derivations of marks, which enlarges the set of substitutions typed in T_≈, and ≈ already quantifies over all of these. Evidence for `inv` is evidence for a property scheme, so it converts by congruence.
 
 **Rigid formers.** Two kinds of former have no coherent action in their arguments, and are called *rigid*. Two applications of a rigid former are ≈ only if their arguments, evidence included, are identical. The rigid formers are:
 - opaque definitions: o[σ] ≈ o[σ′] only if σ and σ′ are identical;
@@ -335,10 +344,24 @@ All results here are unpublished unless cited.
 
 4. **A self-braiding that is not an identity.** Over X, C : ⋆, f : X → C, α : 1_f → 1_f (a 3-cell), put A = α ▹ 1_f and B = 1_f ◃ α. The interchange coherence A ; B → B ; A inside the hom, followed by unit coherences back, is an `inv` 4-cell ℓ : A ; B → A ; B. ℓ has the same image in 𝔉 as 1_{A;B}, but no cell joins them: in the model with hom(X, C) = S², f the base point and α a generator of π₂(S²), ℓ is the Hopf element of π₃(S²). ℓ is former-free, so by item 1 it is no counterexample to conservativity. It shows that "comparisons with equal 𝔉-image are joined" is false over contexts with identity-boundary cells.
 
-5. **Why rigid formers are rigid.** Conversion is not conservative if ≈ is a congruence in the arguments of either kind of rigid former.
+5. **Why rigid formers are rigid, and why boundaries are displayed.** Conversion is not conservative if ≈ is a congruence in the arguments of either kind of rigid former, or if a term argument's boundary may go undisplayed.
    - *Opaque definitions.* For o with arity (x, y : ⋆, f : x → y) and type ⋆, the type o[a, d, (f;g);k] → o[a, d, f;(g;k)] would be inhabited in T_≈ by an identity. It is not inhabited in a fragment of T with binders (proved and machine-checked), and is expected not to be in all of T (not proved).
    - *Neutral eliminations (dimension 1, for ≈ and for ≈_{AU}; argued).* Declare schemes Q(a : p ⇒ q) := ∃ b, c : p ⇒ q, R(f : x → y) := ∃ Z : ⋆, and P(f : x → y) := (∃ Z_* : ⋆) and (∀ δ : Π, f carries R), with Π = (i, j : ⋆, p, q : i → j, a : (p ⇒ q)^Q). Over (x, y : ⋆, f : (x → y)^P) put d = f ; 1_y. Take a₀ = coh_{D, w→w}[x, y, f] with D = (i, j, h : i → j) and w = h ; 1_j, and a₁ = 1_d. Both have type d ⇒ d, each with (S-coh′) evidence for Q. Let δᵢ := (x, y, d, d, aᵢ; (S-coh′)), and Zᵢ := π_Z(f; inst(e, δᵢ)) for the variable evidence e of f. Clause (ii) gives a₀ ≈ a₁, so congruence would give Z₀ ≈ Z₁, and 1_{Z₀} would inhabit Z₀ → Z₁. In T this type is not inhabited. To see this, give (S-coh′) evidence for Q at coh_{J, u→v}[γ] the bit 1 if u is a variable of J, and 0 otherwise. A conjugation keeps the bit, a variable takes the bit of the evidence put in its place, and other evidence has bit 0. Substitution does not change J, u or v, so the bits are stable under it. The bit is 0 for δ₀ and 1 for δ₁, since a₁ = coh_{D, h→h}[x, y, d]. Replace P by the scheme with three existential fields Z_*, Z⁰, Z¹ : ⋆, and interpret the Z-field of an instance at δ as the field that the bit of δ selects. No binder of §2 binds a Q-marked variable, so this commutes with substitution and interprets T. It sends Z₀ → Z₁ to a type Z⁰ → Z¹ between independent fields. At x = y = ⊤, f = 1_⊤, Z⁰ = ⊤ and Z¹ = μ(X), an inhabitant would be a map ⊤ → μ(X), against item 10. The same happens with (opq-mark) in place of the variable: for o with arity (x, y : ⋆, f : (x → y)^P), body f and mark P, unfolding o turns the type into Z₀ → Z₁. The example uses none of the formers of §§2.2–2.7.
-   - These are the only sources of neutral output that is proof-relevant and depends on a convertible argument. The legs and diagram marks of BREP, the entries of positive contexts, the premises of FULL and SUB, and the gap and object marks carry only property marks, and the operation symbols of §2 come with lifting rules.
+   - *Undisplayed boundaries (dimension 1, for ≈ and for ≈_{AU}; argued, and machine-checked for its syntactic steps).* Suppose FULL's body were written without its boundary. Let H be the property scheme on 2-cells with no clauses. Let O be an opaque definition with arity (U, V : ⋆, r, s : U → V, t : (r ⇒ s)^H), type ⋆ and body ⊤. For a 2-cell a with H-evidence e, put
+     - F_a := Full(⊤; y. a H),
+     - G_a := Full(⊤; x. 1_{⟨x⟩_{F_a}} H),
+     - p := ⟨1_⊤⟩_{G_a} ; ι,
+     - j := ⟨p⟩_{F_a}, and b := (FULL-mark) at p,
+     - Z(a, e) := O[⊤, F_a, j, j, 1_j; b].
+     
+     Let P(g) := ∀ δ : (i, k : ⋆, u : i → k, a : (u ⇒ u)^H), the map !_{Z(a, e_a)} : Z(a, e_a) → ⊤ carries `inv`, where e_a is the evidence of the marked entry a. Over (x, y : ⋆, f : (x → y)^P), take a₀ := coh_{D, (h;1_k) → h}[x, y, f], with D = (i, k : ⋆, h : i → k), with (S-coh′) evidence e₀.
+     - In T_≈, the parameter (x, y, f, a₀) is typed by f ; 1_y ≈ f. Its instance gives `inv` evidence for !_{Z(a₀, e₀)}, so (DES) inhabits ⊤ → Z(a₀, e₀).
+     - That type is a T-type, because Z(a, e) does not mention u. The substitution that produced it is illegal in T.
+     - In T the type is not inhabited. An interpretation sends O[…; e] to the empty model μ(X) when e is (FULL-mark) at a body of the form 1_{⟨x⟩} whose inner evidence is (S-coh′) at the head (h;1_k) → h, and to a terminal object otherwise. Every raw instance of the clause has a parameter of type u ⇒ u, where that head cannot occur. So the interpretation is a map ⊤ → μ(X), against item 10.
+     
+     With displayed boundaries, the body inside Z(a₀, e₀) carries f ⇒ f, while the T-type's body carries f ; 1_y ⇒ f. O is rigid, so the two are not ≈. An opaque definition with evidence can replace (S-coh′) here.
+   - *Display lemma (argued).* With displayed boundaries, let s be a term over a telescope Π and δ′ a substitution into Π typed in T_≈. If s[δ′] is a T-expression, then s[δ′] = s[δ‴] for a substitution δ‴ typed in T. Every component of δ′ that s mentions appears in s[δ′] with its boundary. So the downward-closed part of δ′ that s mentions is typed in T, and the rest can be replaced, relative to that part, by its transport along item 2's comparison.
+   - The first two are the only sources of neutral output that is proof-relevant and depends on a convertible argument. The legs and diagram marks of BREP, the entries of positive contexts, the premises of FULL and SUB, and the gap and object marks carry only property marks, and the operation symbols of §2 come with lifting rules.
 
 6. **Actions of the formers at supplied changes (argued).** Every former of §2 except planar substitution has a coherent invertible cylinder action, (C1)–(C5), along *supplied* changes: changes given with a comparison of each boundary over the preceding changes and the transport of each variable. The actions are built from the lifting rules by relative filling of the pair (lift, comparison). For DES, BREP at a change of θ, FULL, SUB and DESC this is written out. For BREP at a change of Δ, (C1), (C2′) and the comparison for composites are written out, and (C3)–(C5) in all dimensions are not. For planar substitution and its coherences, cylinders of multimaps have not been defined.
 
@@ -360,7 +383,7 @@ A proof of conservativity can carry decorated comparisons (item 2) through a T_�
 
 ## 6. Questions
 
-**Q1 (main).** Is T_≈ conservative over T, in every finite context and degree, with every rule of every former of §2 at every dimension, user-declared schemes included, and with ≈ as in §3, rigid formers included, and with any further pure mark rules (§3)? Prove it, or give a T-type over a T-context that is inhabited in T_≈ and not in T, with its least dimension.
+**Q1 (main).** Is T_≈ conservative over T, in every finite context and degree, with every rule of every former of §2 at every dimension, user-declared schemes included, and with ≈ as in §3, rigid formers included, with displayed boundaries (§3), and with any further rules of the kinds listed in §3? Prove it, or give a T-type over a T-context that is inhabited in T_≈ and not in T, with its least dimension.
 
 If you prove Q1, identify a natural class of rules for which your proof works. In particular, say whether it still works when a rigid former is given a coherent action and made congruent: an opaque definition with a rule exporting its body's action, or a scheme declaration that supplies naturality data for its neutral instances.
 

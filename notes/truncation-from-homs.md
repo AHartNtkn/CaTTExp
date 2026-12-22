@@ -47,7 +47,7 @@ The copies of G are groupoid-parametrised points of W. ∎
 
 For maps that are not cocartesian the last step fails, and Proposition 1 has to be used with all globes.
 
-### 2.1 Detection without (GLT), for bounded fibres [argued, not checked]
+### 2.1 Detection without (GLT), for bounded fibres [argued; checked 2026-12-22, `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md`: holds for monos; for k ≥ 1 conditional on P3 there]
 
 Here the kernel's own tests are used: (MIX-intro) at every parameter X, and the point test for pseudo cells. The arguments are in presentable models.
 

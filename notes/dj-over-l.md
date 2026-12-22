@@ -499,7 +499,7 @@ The response, which answers the rewritten prompt, and its verification are in `c
 - **§9.7 Kan extensions:** the pointwise formula with the product marking holds for every index.
 - **Straightening with all functors (Q1(a)):** holds with Loubaton's enhanced Gray product, and fails with the plain one (14 versus 10). The kernel has no enhanced product. Nothing in the spec states all-map straightening, so nothing breaks.
 - **DJ lift F1 (§12.3).** Response 2's arrow test and product test (§2) are exactly the detection lemmas that §12.3's coherence step needs: invertibility of cells of L(A, Z) and factorisation through ×, both detected on vertices and mixed cells. The lift itself is again cited to Gepner–Heine Cor. 4.3.15 there, so the in-house F1 remains open. §12.3 can now use the two tests as lemmas (at citation level).
-- **Agda (standard 9):** the triangle defect for cartesian descent comparisons (Q1(b)) is finite and locally posetal. It is encoded in `Descent/TriangleDescent` (pending honesty review).
+- **Agda (standard 9):** the triangle defect for cartesian descent comparisons (Q1(b)) is finite and locally posetal. It is encoded in `Descent/TriangleDescent` (pending honesty review, PR below).
 
 ## 15. F10g in house: the cartesian collage, and lists over a directed base (sketch, 2026-12-22)
 

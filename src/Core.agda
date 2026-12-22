@@ -271,6 +271,7 @@ import CaTTExp.Descent.LaxAdjSwallowtail
 import CaTTExp.Descent.GraySquare
 import CaTTExp.Descent.DJCocartFamilies
 import CaTTExp.Descent.MixedTestAllDegrees
+import CaTTExp.Descent.TriangleDescent
 import CaTTExp.HIT.LaxRec
 import CaTTExp.HIT.LimFormInit
 -- F12b: coinductive objects from INIT (notes/coinductive.md)

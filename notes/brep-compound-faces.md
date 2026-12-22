@@ -4,7 +4,7 @@
 
 **Level.** This note is a sketch. The steps are named and checked for consistency, but not written out. Nothing here is formalized.
 
-**Checked 2026-12-22 (`reviews/brep-compound-faces-2026-12-22.md`), repaired here.** The conclusions hold. Lemma J holds, and so does its hom version, which is what the Gray kernel needs (Theorem HSS, not RC). Step (a) of the first proof of Lemma N was **false**. It claimed that L₀ and R₀ have the same image, and over the Gray kernel they differ by interchangers of cone cells with cylinder cells. §3 now gives the repaired proof, through the contraction of the `inv` cylinder (review §4). The review's §§4–5 are new arguments, and a second reading of them has been requested.
+**Checked 2026-12-22 (`reviews/brep-compound-faces-2026-12-22.md`, second reading `reviews/brep-compound-faces-second-reading-2026-12-22.md`), repaired here.** The conclusions hold. Lemma J holds, and so does its hom version, which is what the Gray kernel needs (Theorem HSS, not RC). Step (a) of the first proof of Lemma N was **false**. It claimed that L₀ and R₀ have the same image, and over the Gray kernel they differ by interchangers of cone cells with cylinder cells. §3 now gives the repaired proof, through the contraction of the `inv` cylinder (review §4). The second reading confirms the review's §§4–5 at sketch level, for every finite Θ and every depth, and its precisions R1–R4 are included in §3. Relative coherence is used only over the pasting contexts of the heads of compound faces.
 
 ## 0. Summary
 
@@ -73,8 +73,24 @@ J_0(Q) is the part spanned by c, D¹ ⊗ Q and the c ⋆ (0 ⊗ x). That span is
 They differ by the two sides of the Gray square of p_f with g̃. In general L − R = dN − Nd, where every term of N contains a cylinder cell (review §3). So ν_s is a composite of interchangers of cone cells with cylinder cells. Each of these is `inv`, because the cylinder is, but in higher dimensions ν_s is not one directed coherence, and it needs inverses. The square above is the smallest case where ν is not trivial.
 
 *Proof sketch (review §4).* Let J = J(Θ) be the cone on Θ glued at end 0 to the **`inv`** cylinder.
-1. *The cylinder contracts.* Add the pairs (h¹, h̃) in order of dimension. In the face of h̃ that contains h¹, the other factors are cylinder cells, which are `inv`; at a compound face e the cell is Cyl(e). So each pair is added by a deformation retract (`brep-modification-2026-12-22.md` §3). The inclusion of the cone context into J is therefore a weak equivalence of free algebras, with a retraction r. r sends h¹ to h and the cylinder to reflexivities. At a compound face, r(Cyl(s)) is a decorated head on reflexivities. ELid over the pasting context of that head identifies it with a coherence. No coherence on Θ, or on Cone(Θ; c), is used.
-2. *The comparison.* T̂(s) and P_{Tq}(s) both go to P_q(s) under r, up to `inv` cells. A weak equivalence is essentially injective, so an `inv` cell ν_s joins them, compatibly with the ν's of the faces of s. At a variable, ν_x = id. ∎
+1. *The cylinder contracts.* Add the pairs (h¹, h̃) in order of dimension. In the face of h̃ that contains h¹, the other factors are `inv`. At a compound face e that factor is Cyl(e), a composite of whiskered cylinder cells and of interchangers of cylinder cells with directed cells of Θ. It is `inv` by two kernel facts: whiskering preserves `inv`, and an interchanger with an `inv` factor is `inv` (the kernel rule recorded in `LemmaGLevel1`'s Scope). So each pair is added by a deformation retract (`brep-modification-2026-12-22.md` §3), and the inclusion of the cone context into J is a weak equivalence of free algebras, with a retraction r.
+   - r sends h¹ to h and the cylinder to reflexivities.
+   - At a compound face s = head[σ], r(Cyl(s)) is a decorated head on reflexivities. ELid over the pasting context Q_s of that head gives an `inv` cell κ_s from it to the identity.
+   - r(h̃) itself is not a coherence, because {Q_s, Q_t, h} is in general not a pasting context. It is the composite of κ_s and κ_t, whiskered with h, and unitors.
+
+   No coherence over Θ, over Cone(Θ; c), over a stack of cylinders, or over any context containing h is used.
+2. *The comparison.* Two comparisons are needed.
+   - P_{Tq}(s) goes to P_q(s) under r, up to `inv` cells. This is the transfor ω of review §4 step 2.
+   - r T̂(s) is joined to P_q(s). This is the comparison that the first proof got wrong, so it has to be made in the right place. T̂(s) is the head's transport formula substituted along σ : Q_s → Θ. After r the cylinder cells are reflexivities, so the discrepancy N above consists of interchangers with identities, which have identity Gray image. So r T̂(s) and P(s) have equal image over Cone(Q_s; c). That shape is homwise strong Steiner by Lemma J, so ELid there gives an `inv` comparison, which is then substituted along σ.
+
+   r is a weak equivalence, so it is essentially injective. So an `inv` cell ν_s joins T̂(s) and P_{Tq}(s), compatibly with the ν's of the faces of s. At a variable, ν_x = id. ∎
+
+*Model-structure inputs.* Step 4 of §4 and the composites of cylinders use the following facts in place of ELid on J (second reading R4, `reviews/brep-compound-faces-second-reading-2026-12-22.md`). They come from the transferred model structure of `unified-engine.md` §5, in which all algebras are fibrant because fibrations are created by α_C*.
+- Free algebras are cofibrant.
+- A weak equivalence between cofibrant algebras under A(Cyl) induces an equivalence of relative mapping spaces into a fibrant X.
+- Postcomposition with a weak equivalence of fibrant algebras is an equivalence of mapping spaces from a cofibrant source.
+
+The second reading (R5) also checks that the argument covers every depth, that is, modifications and all their higher forms, for every finite Θ.
 
 The cell ν_s exists for every term s, and it is `inv`. So the definition of T in §4, the disk formula whiskered by ν, is correct. The review §4 also builds T directly through r, with its faces right from the start. That construction may use the inverse data of the cylinder. The form used here keeps the disk formula, which uses the cylinder forward only, and puts all the inverses into ν. That is the form to formalize.
 
@@ -92,7 +108,6 @@ So (Nᴸ_inv) holds at sketch level for every finite Θ, with no restriction on 
 
 | Item | Owner |
 |---|---|
-| Second reading of the review's §§4–5 (the contraction argument, and its extension to modifications and higher forms) | requested by the reviewer from the coordinator |
 | T_C ~ T_{C′} for an `inv` modification of cylinders on diagrams of dimension ≥ 2, and the higher forms | "Settle what the surface may identify" (the review §5) |
 | Changes of the bound context Δ | same thread |
 | Agda: `BrepCoh`'s cone comparisons at Θ of dimension ≥ 2. This needs P on composite faces, `ConeT` beyond its current boundaries (B19), and ν as a term. Start with the square of §3 (f, g and their cylinder), the smallest case where ν is not trivial | this thread (S52(b2′) formal side) |

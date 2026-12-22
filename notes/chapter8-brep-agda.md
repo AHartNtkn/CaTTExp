@@ -77,11 +77,13 @@ Thread "Settle chapter 8's multimap judgment" (S40 owner again), with S26j's bin
   - c of the row at R = [W];
   - A1 as a standalone mark clause, so that (DES) gives (!_I)⁻ˡ : ⊤ → I;
   - weakening, and κ_{A,W} := Λ_{A×W}(c_A, c_W) : ⟪A, W⟫ → A × W;
+  - **the pair row at an inner slot** (2026-12-22). At L = [A], from b : ⟪A, U, V⟫ → Z, the example builds c := ⟪A, π_{(A\Z, Λb)}⟫ ; e^ℓ : ⟪A, U ⊗ V⟫ → Z and its level-0 cut goal ε : ⟪A, m_{U,V}⟫ ; c ⇒ b, with the exact type checked, the same way as the unit row. At R = [W] it builds c only. The left evaluation row at apex [U, V] is residual BREP's Λ and β with n = 2. The example checks their exact types, plus one negative (a body whose apex is not after A). The other evaluation rows at a nonempty apex are the same former (`rsd rLam/rBeta`) at other n and at shape [(0,1)]; they are not checked here;
   - the (×-out) row types (types only; inhabitants need C1′ and the gap mark, which belong to thread "Get the groupoid core by comprehension").
 - **Open:**
   - the inverse laws of each pair and the higher coherences between the laws;
   - ⟪L, α, R⟫'s compatibility with composition of cells;
   - the laws in `CaTTExp.Kernel`'s combined signature;
   - A1 in the kernel's main mark judgment;
-  - the other inner-slot rows (pair, evaluation at inner slots) and their goals at levels ≥ 1;
+  - the goals at levels ≥ 1 of every inner-slot row. They need Λ and β on cells for residual BREP, which is (e4);
+  - the pair row's ε at R nonempty. It needs ⟪–, β_⊗, W⟫, which is a cell in a slot with inputs to its right, so β_⊗ must carry an `inv` mark. No mark function here gives it one;
   - (e2)–(e6) as in §5.

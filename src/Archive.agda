@@ -329,6 +329,7 @@ import CaTTExp.Descent.EncodeDecodeDJ
 import CaTTExp.Descent.EffectiveGroupoidQuotient
 import CaTTExp.Descent.FrameUnivalence
 import CaTTExp.Descent.DescTrInterface
+import CaTTExp.Descent.JoinContractible
 import CaTTExp.Binder.MarkExamples
 import CaTTExp.Binder.DesExamples
 import CaTTExp.Binder.CylExamples
@@ -411,6 +412,9 @@ import CaTTExp.Binder.BrepInitTPUniYInstF
 import CaTTExp.Binder.BrepInitTPAtomsC
 import CaTTExp.Binder.BrepInitTPGdCyl
 import CaTTExp.Binder.BrepInitTPAtomsME
+import CaTTExp.Binder.BrepInitTPJ2Op
+import CaTTExp.Binder.BrepInitTPAtomsU
+import CaTTExp.Binder.BrepInitTPUniYRes
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM

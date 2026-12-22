@@ -325,7 +325,7 @@ So the plan for (I2) is:
 
 ## 9. Q0.3 over two-tier L: strictness always on, or insertion (2026-12-22)
 
-**The record.** Q0.3 is open. Quotes and context are in `spec/00-principles.md` Q0.3.
+**The record.** Q0.3 is open. Quotes and context are in `stated-preferences.md`. They include, from 2026-11-18, before any kernel was chosen: "'Strict by default?' at the end, but not from the beginning. I agree on the ergonomics, but that means this is not an immediate concern."
 - Anthony's 2026-12-14 remark on insertion was conditional ("if that can be done everywhere"). It was made over uniform L, where proper semistrictness had been disproved, "which is why this question even came up".
 - On opt-in (2026-12-22): "Yes, if it is opt-in, that is bad. That completely undermines the point." Opt-in existed only because of uniform L.
 

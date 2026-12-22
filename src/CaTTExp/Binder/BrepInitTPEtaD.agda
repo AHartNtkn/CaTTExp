@@ -42,7 +42,7 @@ import CaTTExp.Binder.BrepInitTPRen (cohSig b shape) side mark as R
 open import CaTTExp.Binder.PureEmbed (cohSig b shape) side mark using (SidePure)
 import CaTTExp.Binder.BrepInitTPCoh b shape side mark as TC
 open import CaTTExp.Binder.BrepInitTPEtaGen b shape side mark triBF lawEtaLF triFF lawBetaLF
-  using (L; πX; fπ; lamTelF; lamF; lamF-side′; lamF-args; lamF-res; tm-sc′)
+  using (L; πX; fπ; lamTelF; lamF; lamF-side′; lamF-args; lamF-res; tm-sc′; lamF-wf)
 
 ------------------------------------------------------------------------
 -- The terms.
@@ -415,13 +415,13 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
   -- η⁻ as (DES)'s left inverse of the derived η: f ⇒ Λ(f ; π_X), the
   -- primitive η⁻'s type (BrepInitTPEtaGen.etaIF-wf). It needs f typed
   -- in Γ itself and the mark judgment to accept the derived η as inv
-  -- (under the integrated kernel's marks: kLamU is inv when its body
-  -- β is, and β is inv).
+  -- (expected under the integrated kernel's marks, where kLamU is inv
+  -- when its body β is and β is inv; not checked here).
 
   etaIDOn : Tm
   etaIDOn = bnd (dz (Des.des Des.linvK 2)) 0 ε (⟨⟩ ,ₛ Lt ,ₛ Lt ,ₛ lamF Δ k f ,ₛ f ,ₛ etaDOn Δ k f)
 
-  module _ (fΓ : Γ ⊢tm f ∶ arr ⋆ Lt Lt) (lamΓ : Γ ⊢tm lamF Δ k f ∶ arr ⋆ Lt Lt)
+  module _ (fΓ : Γ ⊢tm f ∶ arr ⋆ Lt Lt)
            (invη : T (mark Γ BM.minv (etaDOn Δ k f))) where
 
     etaID-wf : Γ ⊢tm etaIDOn ∶ arr (arr ⋆ Lt Lt) f (lamF Δ k f)
@@ -433,3 +433,5 @@ module _ (closed : Closed) (sp : SidePure) (mren : R.MarkRenB closed) (selfm : R
       w = prefix-wf Γ O₀ wf
       LΓ : Γ ⊢tm Lt ∶ ⋆
       LΓ = allX-wf {Γ} {Δ} {k} sc lc wf sh pos km ks lk
+      lamΓ : Γ ⊢tm lamF Δ k f ∶ arr ⋆ Lt Lt
+      lamΓ = lamF-wf closed sp mren selfm cell0 nΓ nΔ e ef sc lc wf sh nc pos km ks lk scf fat

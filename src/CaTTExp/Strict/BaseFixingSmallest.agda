@@ -12,8 +12,8 @@
 --
 -- What is checked here:
 --   (1) `no-forward`: with κ directed, there is no path N₁x → f;N₁y.
---       So σ(N₁ f) cannot be chosen in the directed comparison context.
---       This is why the generic construction of Proposition U4.6-rel
+--       So (informally) σ(N₁ f) cannot be chosen in the directed comparison context.
+--       This is (informally) why the generic construction of Proposition U4.6-rel
 --       failed at its top entries.
 --   (2) `reverse-transport`: after adjoining a formal inverse of f;κy
 --       (marking κ invertible), there is the path κx ; N₂f ; (f;κy)⁻¹.

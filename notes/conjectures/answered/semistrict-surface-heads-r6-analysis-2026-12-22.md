@@ -258,8 +258,8 @@ The unrestricted **conservativity part of Q2 remains open in this analysis**. Th
 The companion KTT file checks the two individual premises, the expected raw type mismatches for a common identity witness, and the absence of a declared inverse for the test cell. The native checker does not implement these new guarded lifts. The companion Python program checks the two finite separating categories, the seam calculation, the closure computation for the first rule and the admission and reflection checks for all postcomposition maps in the second. From the repository root run
 
 ```sh
-python3 notes/conjectures/outbox/semistrict-surface-heads-r6-check.py
-kcheck notes/conjectures/outbox/semistrict-surface-heads-r6.ktt
+python3 notes/conjectures/answered/semistrict-surface-heads-r6-check-2026-12-22.py
+kcheck notes/conjectures/answered/semistrict-surface-heads-r6-2026-12-22.ktt
 kcheck tools/researcher-checks/semistrict-surface-2026-12-22/semistrict-surface-gray-kernel-braid.ktt
 python3 tools/researcher-checks/semistrict-surface-2026-12-22/diagonal-braid-model.py
 ```

@@ -547,7 +547,7 @@ Theorem R's proof (§14.2) uses only two things: facts 1–2 for the diagram cat
 2. **Former structure on S_L(Y_𝓕) chosen as the image.** For a former instance whose inputs lie in u's image, choose its interpretation to be u of the syntactic instance. This is well defined because u is injective: the same inputs come from the same syntactic arguments, and a former applied to given arguments is one term. Off the image, choose by §21's induction. Then u is a strict map of *kernel* models.
 3. **Gl over 𝓕.** Present Gl by Y_Gl, the comma of Y_𝒱 and Y_𝓕 along a strict model of G, with the projection π : Y_Gl → Y_𝓕 a fibration. Choose Gl's former structure over the structure chosen in 2, by lifting along π (contractible packages lift along fibrations, as in §21 item 3). Then π is a strict map of kernel models S_L(Y_Gl) → S_L(Y_𝓕).
 4. **Conclusion.** The syntax 𝓣 is the initial strict kernel model. π ∘ ⟦–⟧_Gl and u ∘ (𝓣 → 𝓕) are two strict kernel-model maps out of 𝓣, so they are equal. So the second component of ⟦e⟧_Gl is (the image of) e itself, which is what the last step of the review's §3 needs.
-**[sketch; step 1, that the replacement can be taken injective on cells, is proved in §49.1 by a fresh-filler small object argument]**
+**[sketch; step 1 (injectivity) is not needed: §27's strict pullback M is used instead (§49.1)]**
 
 ### 26.4 C5⁺, assembled
 
@@ -2414,41 +2414,46 @@ With it, H1 holds for Gl. H2(b) holds for every (∞,ω)-category, Gl included. 
    - It also makes π a map of algebraically fibrant objects, so S_L(π) is a strict L-model map (Theorem L's functoriality, H1). ∎
 
 **What it replaces, and what it does not.**
-- §47's open input (G-pres) is replaced by (G-pres′), proved here. The size input is the small-set form of §49.2, so H7′ is not needed.
+- §47's open input (G-pres) is replaced by (G-pres′), proved here with the repairs of §48.1. One universe suffices (§48.1 item 4).
 - "Simplicial model category *on* Y_Gl" is not needed anywhere. The simplicial structure used is 𝓜_or's (H2(a), SM7 in Lemma 2.3).
-- §26.3 item 1 (u : 𝓕 → S_L(Y_𝓕) can be taken injective on cells) is proved in §49.1.
+- §26.3 item 1 (u : 𝓕 → S_L(Y_𝓕) injective on cells) is not needed. §27's strict pullback M replaces it (§49.1).
 
-**Status.** Argued, using only H1, H2(a), H2(b) (in the form of Lemma 2.1) and H7′. It needs an independent check.
+**Status.** Argued, using only H1, H2(a), H2(b) (in the form of Lemma 2.1) and H7′. Checked, with the repairs below (`reviews/kernel-soundness-48-check-2026-12-22.md`, PR 2307).
+
+### 48.1 Repairs after the check [applied 2026-12-22; Lemmas A and B second-read here]
+
+1. **Step 3: the evaluation is a fibration, by Lemma A, not by Lemma 2.1.**
+   - Δ¹ means N[1], the walking arrow y(S(∗)). It is not the simplicial interval of 𝓜_or, whose power is the path object, and with which the comma would become the space of equivalences.
+   - *Lemma A (check §1).* For an ordinary category J, L(X × NJ) ≃ LX × J, naturally in X. So − × NJ preserves local equivalences, and for a finite union K of face nerves, Y^{NJ} → Y^K ×_{Z^K} Z^{NJ} is a fibration whenever Y → Z is one. At J = [1], with K the two endpoints, this is step 3.
+   - *My second reading of Lemma A.*
+     - Both sides preserve homotopy colimits in X. The left side because L does and products of presheaves preserve colimits. The right side because 𝒱 is cartesian closed. So reduce to X = yθ.
+     - There yθ × N[n] = N(θ × [n]) by the nerve preserving products. θ × [n] is a gaunt strict oriented category, and its nerve is local (as for representables, B.3 (H1)). The ∞-categorical product θ × [n] is the strict one, because the inclusion of gaunt strict categories preserves limits.
+     - For general J, NJ = p*(N_Δ J) is the homotopy colimit of the N[n] over its simplices. p* preserves colimits. In 𝒱, J is the colimit of its simplices, because (∞,1)-Cat → (∞,ω)-Cat has a right adjoint (the maximal (∞,1)-sub-object) and so preserves colimits.
+     - The pushout-product step is two-out-of-three with left properness.
+     - **I agree with the lemma.** Its input is cartesian closedness of 𝒱, at the level of H2(b).
+2. **Present the marked gluing** (check §2). C5⁺ and (CYL-ind) use the gluing in C over the marked presentation E_D, restricted to triples with s right (Part I–II; §§40.1, 46.3), not §23's. So in steps 1–5, read C for 𝒱, E_D for 𝓕̂, and E_D(⊤, –) for G. Then let Y_Gl^r ⊂ Y_Gl be the simplices all of whose vertices are right triples. The inclusion is a fibration: "right" is invariant under equivalence, and every object of B is equivalent, after localisation, to one of A, for a trivial cofibration A → B. So Y_Gl^r is fibrant, it presents the right triples, and Y_Gl^r → Y_{E_D} is a fibration. §47 is to be read over this gluing, with the marked rows of §40.3 and closure of right maps from Part II. "Review the Rocq port" is checking §47 in that form.
+3. **Cube diagrams strictly over the syntax: Lemma B, in place of Lemma 2.1** (check §3). Put Y_J := Y^{NJ}. This is a strict functor □^op → 𝓜_or. It is Reedy fibrant, it presents J ↦ 𝒱^{(J)}, and for a fibration π the map π_• is a Reedy fibration.
+   - *My second reading of Lemma B.*
+     - The matching object at J is the limit over proper end faces. Faces of a power of spans meet in a face or not at all, so this limit is Y^{∂J}, with ∂J the union of the face nerves.
+     - The relative matching map is a fibration by Lemma A's consequence at K = ∂J.
+     - Y^{NJ} presents 𝒱^{(J)} by Lemma A and adjunction.
+     - Powers preserve pullbacks, so (Y_Gl)_J is literally the comma of the diagram objects, which is §47's Gl^J ≃ 𝒱^J ↓ G^J, and the same holds for right triples.
+     - **I agree.** One addition: for the 𝔼 factors of `theorem-r-proof.md` rev. 3, the faces of 𝔼 are its two objects, and N𝔼 is locally a point, so the same matching computation applies. Fillers and packages are then chosen over the syntax by the relative form of Lemma S, along the Reedy fibration π_•, with Lemma 2.3 as stated for a fibration.
+4. **Size: one universe** (check §4). The full 𝒱 of U-small objects, with H7 only. §49.2 becomes a remark.
+5. **Strict lifts.** Lifting along Y_Gl → Y_𝒱 × Y_𝓕 makes both projections strict at once. The structure on Y_𝓕 is fixed first, so the unit is not disturbed.
 
 ## 49. §26.3 step 1: an injective strict unit, and the small-set form of §48 [in-house, 2026-12-22, argument level, unchecked]
 
 > **Checked 2026-12-22 (`reviews/kernel-soundness-48-check-2026-12-22.md` §§4, 6): §49.1 fails as written; §49.2 holds after corrections.** In §49.1 the proviso is false: B.3 interprets a head by a chosen cell, which need not be a lift of its own. Also, the maps i_h are not anodyne (for the unary composite, i_h goes from one arrow to two parallel arrows), so Y does not present 𝓕̂. A repair is given there, but injectivity is not needed: use §27's strict pullback M. In §49.2 the closure is small and initial models stay initial. The stages must also range over the maps and cells that the formers take, include the values at every cube shape, and leave out the slices 𝒱/GM. One universe also suffices with the full 𝒱.
 
-### 49.1 u : 𝓕 → S_L(Y_𝓕) injective on cells
+### 49.1 u : 𝓕 → S_L(Y_𝓕) injective on cells — withdrawn
 
-§26.3 item 2 chooses Gl's former structure on the image of u as u of the syntactic instance. That is well defined only if u is injective on cells, or at least a congruence for every former. §26.3 item 1 obtains injectivity from "trivial cofibrations are monos". But u is a map of L-models, not of presheaves, so that does not apply directly. Here is a direct construction.
+*Withdrawn after the check (`reviews/kernel-soundness-48-check-2026-12-22.md` §§5–6).* The argument failed in three places:
+- its proviso is false: B.3 interprets a head by evaluating a chosen cell R_L(h) of the free algebra, not by a lift against an i_h;
+- the maps i_h are not anodyne: for the unary composite, i_h adds a second arrow parallel to f, which changes the homotopy type;
+- ℜC is not defined in presheaves when a neutral cell's boundary is a composite.
 
-*Data.*
-- 𝓕 = Free_L(C) is free on the computad C of its neutral cells (§23.1 with the §24 correction: freeness needs only that Σ is injective on heads).
-- S_L(Y) := 𝒜_or(R_L(–), Y) (`models-comparison-extensions.md` §B.3). Its operations are the chosen lifts, for an algebraically fibrant Y, against the maps i_h : R_L(∂h) → R_L(h), one for each head h of the raw coherator 𝕋_L. 𝕋_L adjoins each admissible head once, so distinct heads give distinct generating maps.
-- Λ is a set of anodyne maps that detects fibrant objects of 𝓜_or. 𝓜_or is a Cisinski model structure: it is a left Bousfield localisation of an injective structure on a presheaf category, with cofibrations the monos (H2(a)). Every i_h is anodyne, since its target is a filled coherence, contractible relative to the boundary (B.3 (H1)–(H2)). So Λ⁺ := Λ ∪ {i_h} detects the same fibrant objects.
-
-*Construction (fresh fillers).*
-1. Y₀ := ℜC, the realisation of the computad, a colimit of globes along boundary monos.
-2. At an ordinal stage α, take every lifting problem P = (i, x : dom i → Y_α) with i ∈ Λ⁺, and attach a new cell for each by pushout. This is the plain, not Garner's, small object argument: a problem already solved gets a new filler anyway. Colimits are taken at limit ordinals, up to a regular κ above the sizes of the domains. Each stage is a pushout of monos, so Y₀ → Y := Y_κ is a mono and a Λ⁺-cell complex, hence anodyne. Y is fibrant.
-3. *Chosen lifts.* For a problem P, let α(P) be the first stage at which x factors through Y_α. Choose as P's lift the cell attached for P at stage α(P) + 1. Distinct problems get distinct fresh cells. This makes Y algebraically fibrant for Λ⁺, and so S_L(Y) is an L-model (Theorem L, H1).
-4. *u.* By freeness, u : Free_L(C) → S_L(Y) is the unique L-map extending C → ℜC = Y₀ ⊂ Y. Explicitly, u(h[γ]) is the chosen lift of the problem (i_h, u(γ)).
-
-*Injectivity, by induction on terms.* Suppose u(t) = u(t′).
-- Two generators: C → Y₀ is injective on cells, and Y₀ → Y is a mono.
-- A generator and h[γ]: u(h[γ]) is a fresh cell attached at a positive stage, so it is not in Y₀.
-- h[γ] and h′[γ′]: equal fresh cells come from the same problem. So i_h = i_{h′}, which gives h = h′ since heads are adjoined once, and u(γ) = u(γ′), which gives γ = γ′ by induction. ∎
-
-*That Y presents 𝓕̂.* Y₀ → Y is anodyne, so Y ≃ ℜC. ℜC presents the free (∞,ω)-category on C, which is 𝓕̂, because 𝓕 is computad-cofibrant and the derived unit is an equivalence at every model (unit-condition r4–r5, §24). So u is the derived unit at 𝓕, an ω-weak equivalence.
-
-*Proviso to confirm against B.3.* Theorem L's S_L must interpret each head h by the lift against i_h itself, and not by a composite of lifts against other maps. That is how B.3 states 𝕋_L ("adjoining each admissible head once"). If some heads were instead interpreted as composites, the induction would need the composite's outermost lift to be fresh, which holds for the same reason.
-
-So §26.3 item 1 is proved in this form, and items 2–4 go through as written.
+**Not needed.** §27 already replaced the injective unit by the strict pullback M := 𝓕 ×_{S_L(Y_𝓕)} S_L(Y_Gl), which carries the syntactic inputs as data and needs only that the unit and S_L(π) are strict. M was read twice (§28 item 1), and it works for any strict unit, E_D's included. The main line uses M. A repaired injective unit (cylinder generators j_h recording Sp Γ, built up by dimension) is in the check's §6.2. It is a remark, unchecked, and nothing uses it.
 
 ### 49.2 The small-set form of §48 (no second universe)
 
@@ -2466,4 +2471,53 @@ So §26.3 item 1 is proved in this form, and items 2–4 go through as written.
 - *What changes in §48.* Step 1 uses 𝒱_𝒪, and H7′ is not needed. Steps 2–5 are unchanged. G lands in 𝒪₀ ⊂ 𝒪.
 - *What it costs.* The model is no longer "all of 𝒱". It is the closure of the syntax's image. For soundness, canonicity and conservativity, this is enough: every statement concerns interpretations of syntax, or objects reached from them by formers.
 
-**Status.** Argued, with the proviso of §49.1 to confirm against B.3. Ledger E11.
+*Corrections after the check (§4), if this form is kept.* Each stage adds an output for each finite tuple of *parameters* (maps, cell parameters, bodies), not only of objects. The closure is still U-small, because homs are U-small and Full/Sub objects are choices of components or cells. "The slices 𝒱/GM" are struck: a slice is not an object of 𝒱. What is added is the initial algebras found in them. The closure must also contain the vertex values of the formers at every cube shape J, the middle objects of the (left, right) factorisation, and the test shapes: globes, their Gray products, and U ⊗ 𝔻_n.
+
+**Main line: one universe, the full 𝒱** (check §4). 𝒱 (or C) is the category of U-small objects. Y_𝒱 is a presheaf in the ordinary sense, and 𝓜_or is a model category with a proper class of objects, as usual. Nothing forms a set of all its objects. So H7 suffices, and neither H7′ nor this small-set form is needed. The form is kept as a remark.
+
+**Status.** §49.1 withdrawn (M is used). §49.2 is a remark, corrected. Checked: `reviews/kernel-soundness-48-check-2026-12-22.md`. Ledger E11.
+
+## 50. The target kernel K_A (no SUB): soundness, canonicity and conservativity, addition by addition [in-house, 2026-12-22, argument level, unchecked]
+
+K_A is `groupoid-core.md` §1.30, with its spec text in draft PR 2294. Relative to the kernel of §40.3 it removes SUB and (FULL-mark) at maps, and it adds or changes the items below. For each, the table says what interprets it:
+- *Sound:* in C (the kernel without tower sources, §46.2) and in the coinductive model D;
+- *Canonicity:* in the marked gluing over C, restricted to right triples (§§40, 46.3, 48.1);
+- *Theorem R:* whether the item affects bodies of BREP, and through (Core_J), (CYL-ind).
+
+Conservativity uses canonicity in Gl and the unfolding of opaque definitions (`conservativity-reduction.md` §9, C3). So an item that adds no term head beyond opaque definitions and derived terms adds nothing there. The last column says which kind each item is.
+
+| Addition | Sound (C, D) | Canonicity (Gl) | Theorem R / (Core_J) | Conservativity |
+|---|---|---|---|---|
+| **(EQ-pt)** | §53's row, check §1: globes detect equivalences. In C only for tower-free evidence (§46.2 row (II)) | row 53: totals fully faithful through the lax cotensor; points hit through the glued point variable; premises are equivalences in Gl | concludes a mark and adds the evidence head eqpt. v⁻ comes by (DES) and is unique up to contractible choice, so (Core_J) clause (b). It is not a binder, so it adds no package | evidence head only; no term head |
+| **(INV-pt) from (EQ-pt)** (replaces row 48) | derived | derived, so it has (EQ-pt)'s row | — | none |
+| **V_d(C) := Full([⟦Dᵈ⟧, C]; θ. (λ ∘ θ) inv)** and `linv_p` as the datum s_d, ε_d | FULL at the replete mark `inv` on a constructed body: row 33 (A §4) | row 33. The test (λ ∘ θ) inv is a mark of a term at the point variable, so its displayed reading is the displayed `inv`, replete. Transfer (d) for `linv_p` is transport of the data terms, since V_d is functorial and FULL is invariant | FULL bodies: row 10's status ((E_FULL) in 𝒱^J), as `theorem-r-proof.md` §8 says | data terms and FULL. Lemma V's derivation uses no SUB |
+| **`grpd_k` as the cotensor datum** s_C : C_kC → C_{k−1}C, ε_C : d_C s_C ⇒ 1 inv | the datum exists iff C ∈ Cat_{k−1}, and its space is contractible (spec §3.9). The terms are limits (lax cotensors) | the data are terms, so they are glued as terms. The glued ε_C is `inv` in Gl, so the displayed C is in Cat_{k−1}. Transfer (d): transport of a section along the induced equivalence of cotensors, which is functorial in C on equivalences. This replaces Lemma Tr's SUB-form | data terms; contractible, so (Core_J) clause (b) | data terms only |
+| **(OBJ-k)**, k ≤ 2, and (OBJ-gap) at the cases where it is admissible | admissible from the datum: θ ≅ u_C ∘ (θ̂ ⊗ 1) and u_C `inv` (Lemma U), then (INV-fac) and (S-conj) | derived | — | none |
+| **(OBJ-gap)**, k ≥ 3, primitive | Cat_{k−1} is an exponential ideal for both Gray homs (F4_C, `marks-soundness.md` §12.4; Campion Cor. 3.15). In C, if ε_C is `inv` by a tower, C need not be in Cat_{k−1}, so this is row (II) of §46.2 | the glued C has a displayed datum whose ε_C is an equivalence in Gl. So the displayed C is in Cat_{k−1}, and the displayed cell is `inv` by F4_C. The syntactic side is the rule, and the glued cell is `inv` | a mark clause | none |
+| **(GRPD-intro)** at full parameter | a substitution X := C_kC, α := u_C, then Lemma U: derived | derived | — | none |
+| **(GRPD-intro) in (GLB) form**, at every k (primitive) | `grpd-locality.md` §9.3′: invertibility at globes U ⊗ 𝔻_n detects Cat_{k−1} | as row 49 for (MIX-intro): the glued premise at glued globes gives the displayed C invertibility at globes, so the displayed C is in Cat_{k−1} by locality, and the displayed κ_C is an equivalence. The datum s_C := r_C is a term | the conclusion is a datum, unique up to contractible choice: (b) | data terms |
+| **Core(Y) := Core_def**, an opaque limit term, with the derived (CORE-uni), (CORE-cons), (CORE-η), (CORE-tail), (CORE-grpd) | derivations, sound with the rules they use: limits, (×-out), marked evaluation, `conj`, the target clause, DESC₀, DESC₁, (FIB-tr). In C for tower-free evidence (spec §6.9), because `conj` and (MIX-intro) are in row (II) | derivations, so they are glued by the rows of the rules they use. Core_def is opaque, interpreted as its body, and C5⁺ is stated for unfolded terms | Core is not lax-functorial, but Theorem R needs only strong maps and cores. Its body is a limit term, so its package is P2 (limits) | an opaque definition, unfolded (C3) |
+| **T_k, k ≥ 2** (when exported) | from (EQ-pt) once each lifting rule is proved for its body (spec §6.9) | as for its body | INIT and coequalisers, packages P2 and P4 | opaque definitions |
+| **INIT sorts marked `grpd_1`**, the signature using the cotensor datum with target `lim` | INIT row 11 with the corrected hypotheses: the datum is a limit-target operation | §34.7 slice formulation, with the limit target relatively good (§34.10) | P4 | none new |
+| **(O-colim), (O-init-g)** at every k without SUB-uni | at k = 1 by (CORE-uni); at k ≥ 2 through T_k or directly from the datum, open (precondition 3 of `groupoid-core.md` §1.30) | as derived | — | — |
+
+**The SUB cases are dropped.** These rows and cases concern a former that K_A does not have:
+- row 34;
+- row 6's "SUB's β̄ and ē";
+- row 23 (X under Sub(F; π) in a target), whose limit clause is now V_d;
+- the SUB routes in rows 17, 18, 25, 26 and 46, which are now via the datum, V_d and Core_def;
+- row 49's SUB-uni tail premise (only (MIX-intro) and (GRPD-intro) keep (GLB));
+- row 48 (FULL-mark at maps), replaced by (INV-pt) from (EQ-pt);
+- in §46.2, the (SUB-uni), (SUB-cons) and SUB cases of (LIFT-inv) and (LAM-inv);
+- in Theorem R, the (E_SUB) half of input (c) and the SUB package of P8.
+
+They stay in the text for the old kernel and are marked "not in K_A" there.
+
+**Verdict.** Every addition is interpreted by an existing row, a derivation, or a new row written here, which are row 53 and the (OBJ-gap) and (GLB)-(GRPD-intro) rows above. So soundness (C without tower sources; D), canonicity (Gl) and conservativity hold for K_A at the status of their parts:
+- row 33 and (E_FULL) for FULL bodies;
+- Theorem R rev. 3 with T5 by §§47–48;
+- the open precondition 3 for (O-colim) and (O-init-g) at k ≥ 2.
+
+Nothing in K_A needs a row that the old kernel lacked, except the ones above.
+
+**Open.** An independent check of this section. Precondition 3 at k ≥ 2 (owner "Derive groupoid marks from the core").

@@ -209,13 +209,13 @@ The check states the open step as (Canc): does σ e_H ≃ e_H imply σ ≃ 1? Th
 
 ## 7. What is open
 
-*By §2.2 (checked), only 1 and (P) matter for truncation. By the third response (§8, under check), only (P) does.*
+*By §2.2 (checked), only 1 and (P) matter for truncation. By the third response (§8, checked), only (P) does.*
 
 1. **Is the coop mirror of descent derivable, or is descent for the source variable alone (Corollary 5) derivable?** A weaker form is enough: a map of cartesian fibrations over C that preserves cartesian cells, and is an equivalence at points, is an equivalence.
 2. **(GLT) in the kernel**, that is, the test of mixed cells on groupoid-parametrised globes. By §2.1 it matters only for an object C with no known bound on the dimension of its non-invertible cells.
    For a bounded C, **(P)** and **(Cyl)** of §2.1 are open instead.
 3. *Design.* The coop mirror is sound in Cat_ω. If it is adopted as a rule (descent for cartesian fibrations), and (P) is available, (T-hom-pt) becomes a lemma at the level of models. It would exchange one truncation clause for a rule family that restores the coop symmetry of chapter 9. The proof uses an infinite family of globes, so it gives no kernel term as it stands.
-4. *The second response* ([file](conjectures/answered/truncation-from-homs-at-points-followup-analysis-2026-12-22.md), under check by "Check the DJ over L derivation") does not close 1 or (Cyl).
+4. *The second response* ([file](conjectures/answered/truncation-from-homs-at-points-followup-analysis-2026-12-22.md), checked) does not close 1 or (Cyl).
    - Its §5 reduces the source variable to representing L ↦ Map(L ×_S A, A) for one cartesian fibration A → S. That is base change along a cartesian fibration again.
    - Its suspension argument (§3) computes one hom of ΣY with the arbitrary-map clause of descent. (Cyl) concerns cells A ⊗ D¹ over a generic base, and I found no form of it as a suspension.
    - Its §3 gives a case of cell detection that needs neither (P) nor (GLT): a 2-cell over W is `inv` if it is at every point, when the ordinary cells of W are invertible and the target is bounded.
@@ -223,9 +223,9 @@ The check states the open step as (Canc): does σ e_H ≃ e_H imply σ ≃ 1? Th
 
 Owner of 1–5: this thread. The revised request (`conjectures/outbox/truncation-from-homs-at-points.md`) asks about 1, given (P), and about (P).
 
-## 8. The third response: only (P) is left [2026-12-22; the response is under check]
+## 8. The third response: only (P) is left [2026-12-22; the response is checked, §§8.1–8.2 are not]
 
-Source: [the response](conjectures/answered/truncation-from-homs-at-points-source-variable-2026-12-22.md). §6 is checked and correct (`reviews/truncation-source-variable-section6-check-2026-12-22.md`). §§1–5 are being checked by "Check kernel derivations and research answers". What follows assumes that they hold.
+Source: [the response](conjectures/answered/truncation-from-homs-at-points-source-variable-2026-12-22.md). Both parts are checked independently and hold at sketch level: §§1–5 in `reviews/truncation-source-variable-check-2026-12-22.md`, and §6 in `reviews/truncation-source-variable-section6-check-2026-12-22.md`.
 
 **What it says.**
 1. *Source variable.* Pullback along any map Q → S, followed by the total space, preserves colimits of cocartesian fibrations and preserving maps. This uses (LOC-fib) with base change along every map. Hence a cartesian fibration X → S has a dual D_Z(X) → S for every Z, which is cocartesian and functorial for preserving maps. With Proposition 2′, cartesian-preserving maps are then detected at points too, given (P). So descent for cartesian fibrations is not needed as an assumption.

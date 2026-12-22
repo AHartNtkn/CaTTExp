@@ -123,9 +123,9 @@ Proof.
   destruct (Nat.ltb t j) eqn:lt; [apply same, Nat.ltb_lt, lt|reflexivity].
 Qed.
 
-Lemma u_leg_phi E ms Θ θ fsd q j' s :
-  (exists r, phi_rule phi eqbK (mk_phi g_leg 0 q j') (d_ctx E ms (d_ctx Θ [] (d_sub θ fsd))) = Some r) ->
-  utm (leg_phi phi E ms Θ θ fsd q j' s) = leg_phi phi (uctx E) ms (uctx Θ) (usub θ) (udata fsd) q j' (usub s).
+Lemma u_leg_phi E ms Θ tm θ fsd q j' s :
+  (exists r, phi_rule phi eqbK (mk_phi g_leg 0 q j') (d_ctx E ms (d_ctx Θ tm (d_sub θ fsd))) = Some r) ->
+  utm (leg_phi phi E ms Θ tm θ fsd q j' s) = leg_phi phi (uctx E) ms (uctx Θ) tm (usub θ) (udata fsd) q j' (usub s).
 Proof. intros ex. unfold leg_phi. now rewrite u_phi. Qed.
 
 Lemma u_former_id b ix m : (exists r, phi_rule phi eqbK b ix = Some r) -> utm (former (phi b) ix (id_sub_n K m)) = former (phi b) (udata ix) (id_sub_n K m).
@@ -231,10 +231,11 @@ Proof.
     all: try (intros no; discriminate no).
     rewrite !u_data_ctx, u_data_sub, read_fillers_u.
     destruct (read_fillers fsd) as [fs|] eqn:read; [|discriminate]. cbn [option_map].
-    destruct (phi_decl eqbK q E ms Θ θ fs) eqn:ok; [|discriminate]. intros [= <-].
+    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns) eqn:ok; [|discriminate]. intros [= <-].
+    apply andb_true_iff in ok as [ok th].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok).
+    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th.
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite (u_take sig defs), u_phi_ext by exact pc. cbn [unfold_ctx unfold_tm unfold_ty]. now rewrite u_len.
   - (* the legs *)
@@ -242,11 +243,11 @@ Proof.
     all: try (intros no; discriminate no).
     rewrite !u_data_ctx, u_data_sub, read_fillers_u.
     destruct (read_fillers fsd) as [fs|] eqn:read; [|discriminate]. cbn [option_map].
-    destruct (phi_decl eqbK q E ms Θ θ fs && Nat.ltb j (len Θ)) eqn:ok; [|discriminate]. intros [= <-].
-    apply andb_true_iff in ok as [ok lt].
+    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns && Nat.ltb j (len Θ)) eqn:ok; [|discriminate]. intros [= <-].
+    apply andb_true_iff in ok as [ok lt]. apply andb_true_iff in ok as [ok th].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), lt.
+    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, lt.
     cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite (u_subst_ty sig defs bodies), (pure_ty_fixed _ (cone_entry_pure _ _ _ pc)), u_phi_sub.
@@ -259,12 +260,12 @@ Proof.
     all: try (intros no; discriminate no).
     rewrite !u_data_ctx, !u_data_sub, u_data_tm, u_data_sub, read_fillers_u.
     destruct (read_fillers fsd) as [fs|] eqn:read; [|discriminate]. cbn [option_map].
-    destruct (phi_decl eqbK q E ms Θ θ fs && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q
+    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns' && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q
               && Nat.eqb (sub_len K c) (len Θ)) eqn:ok; [|discriminate]. intros [= <-].
-    rewrite !andb_true_iff in ok. destruct ok as [[[ok lp] lv] lc].
+    rewrite !andb_true_iff in ok. destruct ok as [[[[ok th] lp] lv] lc].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok),
+    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th,
       u_len, !u_sub_len, lp, lv, lc. cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite u_phi_ext by exact pc. rewrite u_compose, (u_model sig defs), (u_instantiate sig defs bodies).
@@ -276,14 +277,14 @@ Proof.
     all: try (intros no; discriminate no).
     rewrite !u_data_sub, !u_data_ctx, !u_data_sub, !u_data_tm, u_data_sub, read_fillers_u.
     destruct (read_fillers fsd) as [fs|] eqn:read; [|discriminate]. cbn [option_map].
-    destruct (phi_decl eqbK q E ms Θ θ fs && low_dim Θ && hi_ok eqbK fs Θ (sub_terms qsd) && pure_sub qsd
+    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns' && low_dim Θ && hi_ok eqbK fs Θ (sub_terms qsd) && pure_sub qsd
               && t_pure2 eqbK fs Θ (sub_terms qsd) && Nat.eqb p (len P)
               && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K a) (len Θ) && Nat.eqb j (len Θ)) eqn:ok;
       [|discriminate]. intros [= <-].
-    rewrite !andb_true_iff in ok. destruct ok as [[[[[[[[ok low] hi] pq] tp] lp] lv] la] lj].
+    rewrite !andb_true_iff in ok. destruct ok as [[[[[[[[[ok th] low] hi] pq] tp] lp] lv] la] lj].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_sub_fixed _ pq), (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), low, hi, pq, tp,
+    rewrite (pure_sub_fixed _ pq), (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, low, hi, pq, tp,
       u_len, !u_sub_len, lp, lv, la, lj. cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape].
     cbn [app map unfold_premise]. rewrite !map_app, (u_pc_premise _ _ _ hi pc). cbn [app map unfold_premise].
@@ -300,14 +301,14 @@ Proof.
     all: try (intros no; discriminate no).
     rewrite !u_data_sub, !u_data_ctx, !u_data_sub, u_data_tm, u_data_sub, read_fillers_u.
     destruct (read_fillers fsd) as [fs|] eqn:read; [|discriminate]. cbn [option_map].
-    destruct (phi_decl eqbK q E ms Θ θ fs && hi_ok eqbK fs Θ (sub_terms qsd) && pure_sub qsd
+    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns' && hi_ok eqbK fs Θ (sub_terms qsd) && pure_sub qsd
               && t_pure eqbK fs Θ (sub_terms qsd) && Nat.ltb j (len Θ)
               && Nat.eqb p (len P) && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K c) (len Θ)) eqn:ok;
       [|discriminate]. intros [= <-].
-    rewrite !andb_true_iff in ok. destruct ok as [[[[[[[ok hi] pq] tp] lj] lp] lv] lc].
+    rewrite !andb_true_iff in ok. destruct ok as [[[[[[[[ok th] hi] pq] tp] lj] lp] lv] lc].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_sub_fixed _ pq), (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), hi, pq, tp, lj,
+    rewrite (pure_sub_fixed _ pq), (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, hi, pq, tp, lj,
       u_len, !u_sub_len, lp, lv, lc. cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape].
     cbn [app map unfold_premise]. rewrite !map_app, (u_pc_premise _ _ _ hi pc). cbn [app map unfold_premise].

@@ -186,7 +186,8 @@ Proof.
   - (* ∀ *)
     destruct ix as [|E ms [|Θ ns' [| | | |θ fsd]| | | ]| | | ]; try discriminate.
     destruct (read_fillers fsd) as [fs|]; [|discriminate].
-    destruct (phi_decl _ _ _ _ _ _ _) eqn:ok; [|discriminate]. intros [= <-] h inside.
+    destruct (_ && _) eqn:ok; [|discriminate]. intros [= <-] h inside.
+    apply andb_true_iff in ok as [ok _].
     unfold phi_decl in ok. rewrite !andb_true_iff in ok. destruct ok as [[[[[_ _] _] _] _] pc].
     cbn [plain_rule premises app In] in inside. rewrite ?db_ctx, ?db_sub, ?db_tm.
     destruct inside as [<-|[<-|[<-|[]]]]; unfold premise_bound; try lia.
@@ -196,7 +197,7 @@ Proof.
     destruct ix as [|E ms [|Θ ns' [| | | |θ fsd]| | | ]| | | ]; try discriminate.
     destruct (read_fillers fsd) as [fs|]; [|discriminate].
     destruct (_ && _) eqn:ok; [|discriminate]. intros [= <-] h inside.
-    apply andb_true_iff in ok as [ok _].
+    apply andb_true_iff in ok as [ok _]. apply andb_true_iff in ok as [ok _].
     unfold phi_decl in ok. rewrite !andb_true_iff in ok. destruct ok as [[[[[_ _] _] _] _] pc].
     cbn [plain_rule premises app In] in inside. rewrite ?db_ctx, ?db_sub, ?db_tm.
     destruct inside as [<-|[<-|[<-|[]]]]; unfold premise_bound; try lia.

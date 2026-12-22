@@ -198,6 +198,9 @@ import CaTTExp.Gray.MarkSchemes
 import CaTTExp.Schemes.Tower
 import CaTTExp.Schemes.CertSyntax
 import CaTTExp.Schemes.Evidence
+import CaTTExp.Schemes.EvidenceProj
+import CaTTExp.Schemes.EvidenceMutual
+import CaTTExp.Schemes.EvidenceCert
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
 import CaTTExp.Surface.SemistrictCounterexampleA
@@ -275,6 +278,8 @@ import CaTTExp.Descent.MixedTestAllDegrees
 import CaTTExp.Descent.TriangleDescent
 import CaTTExp.Descent.TriangleMixed
 import CaTTExp.HIT.LaxRec
+import CaTTExp.HIT.LaxCotensorPW
+import CaTTExp.Binder.BrepNuSquare
 import CaTTExp.HIT.LimFormInit
 -- F12b: coinductive objects from INIT (notes/coinductive.md)
 import CaTTExp.Coinductive.Streams

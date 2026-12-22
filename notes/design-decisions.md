@@ -838,7 +838,7 @@ U2's object marks are exactly those that impose equations on inner letters. On p
 | decidability | Lemma GB-dec | Lemma GB-dec (⟦Θ⟧ is a recognisable head) |
 | soundness in Cat_ω | proved | proved (probes and free objects are both Θ) |
 | exactness | Response 2 | re-proved, §7.2, checked §7.3, with A1 |
-| conservativity over L | pure part by sort discipline; ⟦Θ⟧♭ part needs C5⁺ | "exactly L up to equivalence", relative to C5⁺ (Prop. S40.1) |
+| conservativity over L | pure part by sort discipline; ⟦Θ⟧♭ part needs C5⁺ | "exactly CaTT's in the single hom, up to equivalence" (corrected 2026-12-22, `one-sort-closed-structure.md` §2), relative to C5⁺ (Prop. S40.1) |
 | Agda | two ⊤, `SortDisc` | one ⊤ (`Binder/OneTop`), `SortDisc` to be removed |
 
 C5⁺ is needed by both, so it does not separate them.

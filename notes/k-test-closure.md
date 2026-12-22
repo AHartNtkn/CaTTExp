@@ -8,6 +8,8 @@
 
 *Argument level, sketch. It supersedes `k-core-closure.md`, whose (K2′) failed.*
 
+> **2026-12-22: `k-core-theorem.md` is the one complete proof** (closure, monicity, lifting rule and `grpd_k` for every k ≥ 2, with (EQ-pt), without SUB; not yet independently checked). Its §2 repeats the proof below with J1–J4 applied and two steps shortened.
+
 > **Assembled check 2026-12-22 (`reviews/k-test-closure-assembled-check-2026-12-22.md`, PR 2163): sound in outline**, with one repair and three precisions, applied here.
 > - **J1 (step 3), repaired.** DESC₀ glues along the lax arrow over A ⊗ ⟦D¹⟧, not A × ⟦D¹⟧, so it does not give Cyl ∈ Fib(A × ⟦D¹⟧), which steps 6–7 use. Build Cyl instead as the mapping cylinder (G × ⟦D¹⟧) ⊔_{G × {1}} Λ in Fib(A), by (LOC-fib) at a finite graph. Its ends are still G and Λ, and everything after step 3 reads it unchanged.
 > - **J2 (step 8).** The least-element choice U → ℕ is a term because U → ℕ\⟦D¹⟧ factors through ℕ\Core(⟦D¹⟧) and Core(⟦D¹⟧) ≅ ⊤ ⊔ ⊤. No map ⟦D¹⟧ → ℕ splits cases.

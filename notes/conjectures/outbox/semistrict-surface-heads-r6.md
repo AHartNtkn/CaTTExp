@@ -1,4 +1,4 @@
-# Conservativity of semistrict associativity over a Gray kernel whose formers choose no independent comparisons
+# Conservativity of semistrict associativity over lifting-presented signatures on a Gray kernel
 
 ## 1. Setting
 
@@ -220,21 +220,23 @@ Desc^μ is a **computed** shape.
 
 ## 4. Questions
 
-**Q1 (main).** Let T be CaTT_G with marks and the signature 𝒦 of §2, with all rules of every former at every dimension. Is T_≈ conservative over T, for ≈ with A, U and D₀, closed under all formers including binder bodies, in every finite context and degree? Prove it, or give a counterexample inside 𝒦 with its least failing dimension. More generally: is conservativity implied by the following properties of a signature?
-- (a) Each former is given by formation, introductions, mark rules and *lifting rules*. A lifting rule produces a cell together with an `inv` comparison, and every comparison is of that kind.
-- (b) No two comparisons with the same boundary are chosen independently (item 9).
+**Q1 (main).** Call a signature of heads and binders over CaTT_G **lifting-presented** if it has the following properties.
+- (a) Each former is given by formation, introductions, mark rules and *lifting rules*. A lifting rule produces a cell together with an `inv` comparison. Every comparison cell of the signature is the comparison of a lifting rule.
+- (b) Each lifting rule lifts along a map that, in the intended semantics, is fully faithful at every level, so that a lift with its comparison is unique up to contractible choice. In particular, no two comparisons with the same boundary are chosen independently (item 9). An inverse is a destructor of (DES).
 - (c) Each result type is a template, or a shape computed from a diagram context whose boundary terms are pure (built from variables and coherences). A computed shape commutes with substitution, and it depends on a pure term only through its image in 𝔉, up to `inv` coherences. No result type is computed from a body or from any other term that contains heads.
 - (d) Every coherence comes in a tower that is given in every dimension.
-- (e) Every former has a coherent invertible cylinder action (§1), in all its parameters, including bodies and the context parameters Δ, Θ and Γ.
+- (e) Every former has a coherent invertible cylinder action (§1), in all its parameters, including bodies and the context parameters Δ, Θ and Γ, built from the rules of the signature.
 
-𝒦 has (a)–(d). Its actions are known only as far as item 6 says, so (e) for 𝒦 is part of the question. Property (e) cannot be dropped, because the generic head of item 3 satisfies (a)–(d). The last sentence of (c) cannot be dropped either, because of item 4.
+Is T_≈ conservative over T, in every finite context and degree, for every lifting-presented signature, with ≈ as in §1 (A, U and D₀, closed under all formers, including binder bodies and context parameters)? Prove it, or give a lifting-presented signature for which it fails, with its least failing dimension.
 
-By item 5, a proof by labels cannot use either of the two obvious labellings. It would need one in between, or a proof that carries comparison cells along, as the lifting proof of item 1 does. Item 9 shows what the twist of a free choice does, and a proof should explain why no such twist survives (a)–(e).
+Each property is needed. Without (e), the generic head of item 3 is a counterexample. Without the last sentence of (c), item 4 is one. Without (b), item 9 is one. A proof by labels cannot use either of the two obvious labellings (item 5). It would need one in between, or a proof that carries comparison cells along, as the lifting proof of item 1 does. A proof should also say why the twist of item 9 cannot survive (a)–(e).
 
-**Q2.** If Q1 holds, which properties of a computed shape (Cone, Tr_n, Desc^μ), of an action and of a mark rule does the proof use? State the class of formers it covers. If Q1 fails, which former of 𝒦 does the counterexample use, and which change to that former's rules restores conservativity? If the failure comes only from the written form that a mark rule matches, say so, and decide Q1 with that rule closed under ≈.
+**Q2 (the instance).** The signature 𝒦 of §2 has (a)–(d). Does it have (e)? Item 6 lists what is known about its actions. Is T_≈ conservative over T for 𝒦, with all rules of every former at every dimension? If 𝒦 fails (e), say which former and which change of its rules gives (e).
 
-**Q3 (fallback, only if Q1 is out of reach).** Decide Q1 for the sub-signature of DES, BREP (all Δ) and FULL, in every finite context and degree.
+**Q3.** If Q1 holds, which properties of a computed shape (Cone, Tr_n, Desc^μ), of an action and of a mark rule does the proof use? If Q1 fails, does the counterexample violate a property that (a)–(e) leave implicit, and which sharpening of (a)–(e) restores the theorem? If a failure comes only from the written form that a mark rule matches, say so, and decide the question with that rule closed under ≈.
+
+**Q4 (fallback, only if Q1 and Q2 are out of reach).** Decide Q2 for the sub-signature of DES, BREP (all Δ) and FULL, in every finite context and degree.
 
 ## 5. What counts as an answer
 
-A proof or counterexample covering every finite context and degree for the signature 𝒦 as stated. A counterexample must use only the formers of §2 with their stated rules, and must work for every admissible choice of the terms Π and of the other chosen terms. A binder that inspects the syntax of its body, as in item 4, is not allowed. An argument that derives any of the statements of item 8 has misread a rule.
+For Q1, a proof for every lifting-presented signature, or one lifting-presented signature with a failure, covering every finite context and degree. A counterexample to Q1 must satisfy (a)–(e) as stated. Breaking one of them answers nothing new, by the remarks under Q1. For Q2, a proof or counterexample for the signature 𝒦 as stated. A counterexample to Q2 must use only the formers of §2 with their stated rules. Any counterexample must work for every admissible choice of the terms Π and of the other chosen terms. A binder that inspects the syntax of its body, as in item 4, is not allowed. An argument that derives any of the statements of item 8 has misread a rule.

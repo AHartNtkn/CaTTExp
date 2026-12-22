@@ -51,6 +51,11 @@ Terms   t, u ::= … | Sub(L; π) | ι | ⟨h : W → L⟩ | ε_h | β̄ | E_β 
 Terms   t, u ::= … | abs(G, q, r; g. t : A) | β_t        and their (LIFT) analogues at higher levels
 ```
 
+**Binders (CYL-ind).** The fifth binding former, cylinder induction (chapter 3, §3.9), moves a term or a piece of evidence along an `inv` cylinder of parameters δ : Π. Its premise A lives over the telescope E_δ = (δ′ : Π, c : δ ⇝ δ′, q⃗), whose variables it binds.
+```
+Terms   t, u ::= … | ind(Π, δ, A; d; δ′, c, q⃗) | comp(Π, δ, A; d)        and, with the same forms, evidence and comparisons e ≈_c e′
+```
+
 **Displayed boundaries.** Every term argument of a former is written with its type, and so with its iterated sources and targets. An argument t of type u →_B v is written t : u →_B v. No rule has to infer the type of an argument. The general condition is that an expression names the rule that builds it and records every premise of that rule as a complete judgment. A part is left out only if it is computed from the parts that are written, by an operation on raw syntax that uses no typing and commutes with substitution. This is CaTT's own convention: in coh_{Δ, A}[σ], σ passes every face of an argument as a separate entry. For each former:
 
 | Former | Raw arguments | What displays the boundaries |
@@ -63,6 +68,7 @@ Terms   t, u ::= … | abs(G, q, r; g. t : A) | β_t        and their (LIFT) ana
 | ι, ⟨h : W → L⟩, ε_h of FULL and SUB | the data of the sub-object; W and h | L is part of the data, and W is written |
 | ᾱ, E_α of (FULL-lift); β̄, E_β of (SUB-lift); ē of (SUB-cons) | the data of the sub-object, W, the parallel cells u, u′ with their iterated faces, and the cell lifted | u and u′ fix the type of the cell lifted |
 | abs, β_t of (G-abs), and their (LIFT) analogues | G, q : Y → G, r : P → Y; the section t over Γ, g and, at higher levels, the two sections of P → Y that are joined | the type of t over Γ, g, and the two sections with their types |
+| ind, comp of (CYL-ind) | Π, δ, A over E_δ, d, and the substitution (δ′, c, q⃗) | Π and δ fix E_δ. The type of d is A[δ, 1, refl⃗], and (δ′, c, q⃗) is a substitution into E_δ. `ind(A; d; δ′, c, q⃗)` abbreviates the full form |
 | f ∘ ⟪L, g, R⟫ | L, R, f : (L, Y, R ▸ Z), g : (P ▸ Y) | the blocks L, P, R and the objects Y, Z are written. For cells, so are their faces (chapter 8, §8.1) |
 | a projection π(t; e) of a scheme, or an instance of one of its ∀-clauses (chapter 3, §3.9) | the scheme and the clause; t with its type, the evidence e, and for an instance the arguments δ of the clause | the scheme and the clause fix the context that δ is a substitution into |
 | evidence (chapter 3, §§3.7, 3.9), as an argument | the cell or object that it is about, with its type; the scheme it is evidence for; the terms in it; for a certificate, its rule and the substitution into that rule's context; for (FULL-mark), the point p | every cell named in it is written with its type: s, s′, l, r in `inv(t; s, s′, l, r; …)`, the map p : S → T in `rel(p; e)`, the ends of the cell in `conj` |
@@ -185,7 +191,7 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 
 A signature 𝕊 is a set of operation symbols with decidable equality, an arity context Γ_h and a type A_h over it for each, and a decidable validity predicate `Valid(h)`. Constants are the operation symbols with empty arity. Pure CaTT is the empty signature.
 
-Later chapters extend the kernel by adding operation symbols, families of them indexed by syntax, inductive judgments in the style of `⊢ps`, and three binding formers: BREP (§9.3), FULL (§6.8, full sub-objects on a mark property of points) and SUB (§6.9, wide sub-objects on mark properties of cells). They add no new definitional equalities. The operation symbols they add:
+Later chapters extend the kernel by adding operation symbols, families of them indexed by syntax, inductive judgments in the style of `⊢ps`, and five binding formers: BREP (§9.3), FULL (§6.8, full sub-objects on a mark property of points), SUB (§6.9, wide sub-objects on mark properties of cells), (G-abs) (§6.10, sections over a groupoid) and (CYL-ind) (§3.9, cylinder induction). They add no new definitional equalities. The operation symbols they add:
 
 | Chapter | Symbol | Arity context Γ_h | Type A_h |
 |---|---|---|---|
@@ -201,7 +207,7 @@ DESC (chapter 9, §9.2) is in this form: its premises are the computed context D
 
 A use such as Θ ⊢ uni^w_{Γ,n}[σ] with σ : Horn_n(Γ, γ; c) in chapter 6 is h[σ′] with σ′ = (γ, c, σ) : H_n(Γ), the diagram and the horn data packed into one substitution.
 
-The last kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds an object variable in a premise and forms an object or a cell from it, with its universal property witnessed by cells. The kernel has four: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ, FULL (chapter 6, §6.8), which binds one point variable, SUB (chapter 6, §6.9), which binds generic cells, and (G-abs) (chapter 6, §6.10), which binds a point variable of a `grpd_1` object in a term premise (binder syntax `CaTTExp.Binder.Sub`; its laws are open, ledger S64(c⁗)(ii″)). Their syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
+The last kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds variables in a premise and forms an object, a cell or evidence from it, with its universal property witnessed by cells. The kernel has five: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ, FULL (chapter 6, §6.8), which binds one point variable, SUB (chapter 6, §6.9), which binds generic cells (binder syntax `CaTTExp.Binder.Sub`; its laws are open, ledger S64(c⁗)(ii″)), (G-abs) (chapter 6, §6.10), which binds a point variable of a `grpd_1` object in a term premise, and (CYL-ind) (chapter 3, §3.9), which binds the telescope E_δ in the type A. Their syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
 
 The signature is closed to users' assumptions. Every operation symbol is either a kernel former, which comes with its rules and an interpretation in the reference model 𝒦, or an opaque definition (below), which comes with a checked body. So a user cannot assert that something exists. A development's assumptions are context variables: a derivation in Γ is a hypothetical statement, valid for every instance of Γ, and asserts nothing (ledger S28).
 

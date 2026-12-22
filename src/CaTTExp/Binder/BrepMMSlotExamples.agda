@@ -42,7 +42,8 @@
 --     and its level-0 cut goal ε : ⟪A, m_{U,V}⟫ ; c ⇒ b, built like the
 --     unit row's; at R = [W], c only. The left evaluation row at apex
 --     [U, V] (residual BREP's Λ and β with n = 2), exact types, and a
---     negative (a body whose apex is not after A). Goals at levels ≥ 1
+--     negative (a body whose apex is not after A); the other evaluation
+--     rows at a nonempty apex are not checked. Goals at levels ≥ 1
 --     need Λ/β on cells for residual BREP (S40(e4)): not here.
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
@@ -520,11 +521,20 @@ pairRow-ε-wf : wfTy Γp PL.ε′ ≡ true
 pairRow-ε-wf = refl
 
 -- Negative: the evaluation row's Λ with a body of the wrong source
--- (⟪U, A, V⟫ → Z, the apex not after A) is rejected.
+-- (⟪U, A, V⟫ → Z, the apex not after A) is rejected. The body tag is
+-- given b's actual type, so the context is well formed (checked) and
+-- only residual BREP's check of the body against the entry rejects it.
 Γpbad : Ctx
 Γpbad = ε ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ ⋆ ▸ arr ⋆ (lstT (var 1 ∷ var 0 ∷ var 2 ∷ [])) (var 3)
 
-evalRow-bad : tyOf Γpbad (resLam₂ shL (var 0) (var 3) (var 1) (var 2) (var 4)) ≡ nothing
+badTel : Ctx
+badTel = TθH (var 0) (var 3) ▸ tag ⋆ (var 1) ▸ tag ⋆ (var 2)
+           ▸ tag (arr ⋆ (lstT (var 1 ∷ var 0 ∷ var 2 ∷ [])) (var 3)) (var 4)
+
+evalRow-bad-ctx : is-just (V.ctx? (Γpbad ⧺ badTel)) ≡ true
+evalRow-bad-ctx = refl
+
+evalRow-bad : tyOf Γpbad (bnd (mm (rsd rLam shL 2)) 0 badTel ⟨⟩) ≡ nothing
 evalRow-bad = refl
 
 -- The pair row at slot 0 with R = [W] (c only): from b : ⟪U, V, W⟫ → Z,

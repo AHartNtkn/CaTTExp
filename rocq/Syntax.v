@@ -1,13 +1,13 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 Import ListNotations.
 
-Inductive mark := inv | ps_mark | grpd (grade : nat) | trunc (offset : nat).
+Inductive mark := inv | ps_mark | grpd (grade : nat).
 Definition marks := list (nat * mark).
 
 Definition mark_eqb a b :=
   match a, b with
   | inv, inv | ps_mark, ps_mark => true
-  | grpd i, grpd j | trunc i, trunc j => Nat.eqb i j
+  | grpd i, grpd j => Nat.eqb i j
   | _, _ => false
   end.
 
@@ -34,7 +34,10 @@ Proof.
     now apply Nat.eqb_eq in tag; subst.
 Qed.
 
-(* CaTTExp.Syntax. Indices are de Bruijn levels, counted from the left. *)
+(* Indices are de Bruijn levels, counted from the left. A former k⟨I⟩[σ] is a
+   closed head applied to a substitution. K names the kind of former and the
+   index I is a list of closed data (notes/rocq-kernel-design.md). Substitution
+   stops at an index, as it stops at the context and type of a coherence. *)
 Section Syntax.
 Context (K : Type).
 
@@ -45,19 +48,41 @@ with Tm : Type :=
 | var : nat -> Tm
 | coh : Ctx -> Ty -> Sub -> Tm
 | cst : K -> Tm
-| operation : K -> Ctx -> marks -> Ty -> Sub -> Tm
+| former : K -> Data -> Sub -> Tm
 with Ctx : Type :=
 | empty : Ctx
 | extend : Ctx -> Ty -> Ctx
 with Sub : Type :=
 | sub_empty : Sub
-| sub_extend : Sub -> Tm -> Sub.
+| sub_extend : Sub -> Tm -> Sub
+with Data : Type :=
+| d_nil : Data
+| d_ctx : Ctx -> marks -> Data -> Data
+| d_ty : Ty -> Data -> Data
+| d_tm : Tm -> Data -> Data
+| d_sub : Sub -> Data -> Data.
 
 Scheme Ty_ind_mut := Induction for Ty Sort Prop
 with Tm_ind_mut := Induction for Tm Sort Prop
 with Ctx_ind_mut := Induction for Ctx Sort Prop
-with Sub_ind_mut := Induction for Sub Sort Prop.
-Combined Scheme syntax_ind from Ty_ind_mut, Tm_ind_mut, Ctx_ind_mut, Sub_ind_mut.
+with Sub_ind_mut := Induction for Sub Sort Prop
+with Data_ind_mut := Induction for Data Sort Prop.
+Combined Scheme syntax_data_ind from Ty_ind_mut, Tm_ind_mut, Ctx_ind_mut, Sub_ind_mut, Data_ind_mut.
+
+(* For statements that say nothing about the data of a former. *)
+Lemma syntax_ind (P : Ty -> Prop) (Q : Tm -> Prop) (R : Ctx -> Prop) (S : Sub -> Prop) :
+  P star -> (forall A, P A -> forall t, Q t -> forall u, Q u -> P (arr A t u)) ->
+  (forall i, Q (var i)) ->
+  (forall G, R G -> forall A, P A -> forall s, S s -> Q (coh G A s)) ->
+  (forall k, Q (cst k)) ->
+  (forall k ix s, S s -> Q (former k ix s)) ->
+  R empty -> (forall G, R G -> forall A, P A -> R (extend G A)) ->
+  S sub_empty -> (forall s, S s -> forall t, Q t -> S (sub_extend s t)) ->
+  (forall A, P A) /\ (forall t, Q t) /\ (forall G, R G) /\ (forall s, S s).
+Proof.
+  intros. pose proof (syntax_data_ind P Q R S (fun _ => True)) as all.
+  repeat split; apply all; auto.
+Qed.
 
 Fixpoint len (G : Ctx) : nat :=
   match G with empty => 0 | extend G' _ => S (len G') end.
@@ -83,7 +108,7 @@ Fixpoint subst_tm (t : Tm) (s : Sub) : Tm :=
   | var i => sub_lookup s i
   | coh G A r => coh G A (compose r s)
   | cst k => cst k
-  | operation k G ms A r => operation k G ms A (compose r s)
+  | former k ix r => former k ix (compose r s)
   end
 with compose (r s : Sub) {struct r} : Sub :=
   match r with
@@ -113,10 +138,11 @@ Fixpoint fv_tm (t : Tm) : list nat :=
   | var i => [i]
   | coh _ _ s => fv_sub s
   | cst _ => []
-  | operation _ _ _ _ s => fv_sub s
+  | former _ _ s => fv_sub s
   end
 with fv_sub (s : Sub) : list nat :=
-  match s with sub_empty => [] | sub_extend s' t => fv_sub s' ++ fv_tm t end.
+  match s with sub_empty => [] | sub_extend s' t => fv_sub s' ++ fv_tm t end
+.
 
 Fixpoint fv_ty (A : Ty) : list nat :=
   match A with
@@ -173,8 +199,7 @@ with eqb_tm (t u : Tm) {struct t} : bool :=
   | var i, var j => Nat.eqb i j
   | coh G A s, coh D B r => eqb_ctx G D && (eqb_ty A B && eqb_sub s r)
   | cst k, cst l => eqb_const k l
-  | operation k G ms A s, operation l D ns B r =>
-      eqb_const k l && (eqb_ctx G D && (marks_eqb ms ns && (eqb_ty A B && eqb_sub s r)))
+  | former k ix s, former l iy r => eqb_const k l && (eqb_data ix iy && eqb_sub s r)
   | _, _ => false
   end
 with eqb_ctx (G D : Ctx) {struct G} : bool :=
@@ -188,17 +213,27 @@ with eqb_sub (s r : Sub) {struct s} : bool :=
   | sub_empty, sub_empty => true
   | sub_extend s t, sub_extend r u => eqb_sub s r && eqb_tm t u
   | _, _ => false
+  end
+with eqb_data (d e : Data) {struct d} : bool :=
+  match d, e with
+  | d_nil, d_nil => true
+  | d_ctx G ms d, d_ctx D ns e => eqb_ctx G D && (marks_eqb ms ns && eqb_data d e)
+  | d_ty A d, d_ty B e => eqb_ty A B && eqb_data d e
+  | d_tm t d, d_tm u e => eqb_tm t u && eqb_data d e
+  | d_sub s d, d_sub r e => eqb_sub s r && eqb_data d e
+  | _, _ => false
   end.
 
 Hypothesis eqb_const_sound : forall k l, eqb_const k l = true -> k = l.
 
-Lemma syntax_eqb_sound :
+Lemma syntax_data_eqb_sound :
   (forall A B, eqb_ty A B = true -> A = B) /\
   (forall t u, eqb_tm t u = true -> t = u) /\
   (forall G D, eqb_ctx G D = true -> G = D) /\
-  (forall s r, eqb_sub s r = true -> s = r).
+  (forall s r, eqb_sub s r = true -> s = r) /\
+  (forall d e, eqb_data d e = true -> d = e).
 Proof.
-  apply syntax_ind; intros; subst;
+  apply syntax_data_ind; intros; subst;
     match goal with
     | H : _ = true |- _ => revert H
     end;
@@ -207,6 +242,7 @@ Proof.
     | |- context [eqb_tm _ ?x] => destruct x
     | |- context [eqb_ctx _ ?x] => destruct x
     | |- context [eqb_sub _ ?x] => destruct x
+    | |- context [eqb_data _ ?x] => destruct x
     end;
     simpl; try discriminate; intro test_eq;
     repeat match goal with
@@ -216,6 +252,13 @@ Proof.
     f_equal; eauto using marks_eqb_sound.
 Qed.
 
+Lemma syntax_eqb_sound :
+  (forall A B, eqb_ty A B = true -> A = B) /\
+  (forall t u, eqb_tm t u = true -> t = u) /\
+  (forall G D, eqb_ctx G D = true -> G = D) /\
+  (forall s r, eqb_sub s r = true -> s = r).
+Proof. pose proof syntax_data_eqb_sound. tauto. Qed.
+
 End Syntax.
 
 Arguments star {K}.
@@ -223,7 +266,12 @@ Arguments arr {K} _ _ _.
 Arguments var {K} _.
 Arguments coh {K} _ _ _.
 Arguments cst {K} _.
-Arguments operation {K} _ _ _ _ _.
+Arguments former {K} _ _ _.
+Arguments d_nil {K}.
+Arguments d_ctx {K} _ _ _.
+Arguments d_ty {K} _ _.
+Arguments d_tm {K} _ _.
+Arguments d_sub {K} _ _.
 Arguments empty {K}.
 Arguments extend {K} _ _.
 Arguments sub_empty {K}.

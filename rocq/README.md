@@ -43,16 +43,12 @@ python3 rocq/cross_check.py checker/agda/KcheckCross.agda > rocq/KcheckCross.v
 (cd rocq && rocq compile -Q . CaTTExp KcheckCross.v)
 ```
 
-The verification run checked 834 side conditions, 834 typing verdicts, and
-554 cell mark verdicts. Both Agda and Rocq accepted the pure export,
-which includes 815 accepted and 19 rejected heads. The direct and symbolic
-implementations both agree with that export. Their compiled OCaml versions
-also agreed with all 2,222 comparisons.
+The run of 2026-12-22 checked 1,303 side conditions, 1,303 typing verdicts and
+996 cell mark verdicts.
 
 `cross_des.py` reads the integrated `KernelCross.agda` export and replays
-claims whose complete dependencies are in CaTT and DES. Rocq and the
-compiled OCaml checker both agreed on 64 accepted terms, 614
-invertibility verdicts, and 17 rejections.
+claims whose complete dependencies are in CaTT and DES. The same run agreed on
+82 accepted terms, 1,080 invertibility verdicts and 20 rejections.
 
 ```sh
 python3 rocq/cross_des.py checker/agda/KernelCross.agda > rocq/DesCross.v
@@ -164,33 +160,38 @@ checker. Factored supports avoid materializing products of tuple sets.
 Use `cross_check.py --symbolic` to evaluate this checker on the parity
 export. The direct implementation ran faster on that export.
 
-`Syntax.v` has a named operation constructor with a closed arity, its
-annotations, a result type, and a substitution. `CoreOperations.v` checks
-coherences, DES and sealed heads in one marked typing judgment. The
-substitution judgment checks the required marks on the arguments.
-`CoreOperationBase.v` identifies the empty-signature, unmarked case with
-the original core. `CoreOperationMarks.v` and `CoreOperationSubstitution.v`
-prove weakening, substitution, and preservation of marks under typed
-substitution.
+### The kernel with formers
 
-`KernelOperations.v` supplies the DES and sealed interfaces. Registration
-checks the body with the earlier signatures and checks its expanded body
-over the unfolded interface. It records the Gray support view at admission.
-Applications use the closed interface.
-`KernelOperationExamples.v` checks and unfolds a nested seal whose body
-inverts the application of another seal. Rocq verifies the unfolded type
-and the same mark verdict. `KernelConservative.v` proves whole-derivation
-conservativity given the substitution, mark and registered-operation
-interpretation laws. `KernelShapeUnfold.v` proves that the shapes verified
-at registration preserve the Gray side condition under unfolding.
+Every former is a closed head `former k I σ`: a name, a closed index, and a
+substitution for its arity. `Kernel/` has one typing judgment and one checker
+for all of them. A former is a value of `rule_of k I`, a record with its
+premises, arity, required marks, result type and declared marks (`Rules.v`).
 
-`DesInterfaces.v` verifies the result types of all four DES operations
-over marked disk arities using the all-dimensional identity and composition
-proofs. The integrated parity replay uses the unified checker for the
-stable fragment.
+| File | Content |
+|---|---|
+| `Rules.v` | the record, scoping, and what a coherence may mention |
+| `Marks.v` | the mark judgment, read at the occurrence, and its monotonicity |
+| `Typing.v` | the judgment `ok_tm`, and the checker with soundness, completeness and refutation |
+| `Substitution.v` | weakening, substitution, composition |
+| `Presupposition.v` | a typed term has a well-formed type |
+| `Definitions.v`, `Registry.v` | opaque definitions. Unfolding them keeps types and at least the marks, for every table that `define` builds |
+| `Names.v` | the names the kernel has now, (DES) and opaque definitions, and the theorems above for them |
+| `Base.v` | with no formers the kernel is the pure theory of `Pure.v` |
+| `Examples.v` | nested definitions, inverses, and rejections |
 
-The extracted checker accepts operation applications and checked seal
-declarations in its operation certificate mode:
+To add a former, add its name and its record, and prove two things about it:
+that its rule commutes with unfolding definitions (`natural`), and that its
+result is a well-formed type when its premises hold, in every kernel that
+contains it (`result_typed`). `Names.v` does both for (DES), using
+`DesInterfaces.v`. Nothing else has to be proved again.
+
+The checker takes fuel, which bounds how deeply premises are nested. No former
+has premises yet, and `kernel_typed_decided` proves that one unit decides
+typing. The first former with premises has to replace that proof by a bound
+computed from the term.
+
+The extracted checker accepts formers and opaque definitions in its operation
+certificate mode:
 
 ```sh
 ./cattexp-reference --operations fixtures/nested-operations.txt
@@ -202,8 +203,8 @@ by their rows. An empty line in place of the mark flags asks for typing
 alone. Item rows start at ID zero. `5 KIND NAME ARGS...` applies a head.
 Kinds 0 through 3 are left inverse, right inverse, left cancellation, and
 right cancellation. `NAME` is one less than the dimension of their input cell.
-Kind 4 names a sealed definition by ID. A row `6 NAME HEAD BODY INV PS
-ANNOTATIONS...` registers a seal from an earlier interface and body. Each
+Kind 4 names an opaque definition by ID. A row `6 NAME HEAD BODY INV PS
+ANNOTATIONS...` makes a definition from an earlier interface and body. Each
 annotation is a triple of level, mark kind and grade. Application arguments
 are listed by decreasing level, as for coherence rows.
 
@@ -217,9 +218,23 @@ combining them with the tensor boundary law.
 a pasting context denotes a cell of the strict model for the variable-form
 Gray side condition.
 
+What these theorems do not say:
+
+- `strict_soundness` covers the pure theory only, in a context that is itself a
+  pasting context. It says nothing about formers.
+- That the side condition is the one of the Agda development is checked by
+  replaying verdicts, not proved.
+- `trunc n` is not a mark of the kernel, because the spec defines it by its
+  filler. In the replays an ambient `trunc n` is written as the groupoid mark it
+  entails. The mark `linv_p` of the spec has no clause.
+- `Base.v` identifies the pure theory with the kernel without formers. That a
+  pure derivation is also one of the kernel in `Names.v` is not stated, because
+  the two use different types of names.
+
 `Print Assumptions` reports no global axioms for the core and symbolic
 checkers, mark substitution, the CaTT certificate and typed mark
-checkers, marked sealed expansion, DES checking and interface well-formedness,
+checkers, the kernel with formers (soundness, completeness, substitution,
+presupposition, unfolding of definitions),
 closed-support reconstruction, total-cell construction, and
 strict-model soundness. The executable trust is
 described above.

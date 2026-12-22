@@ -137,7 +137,6 @@ let annotation level kind grade =
     | 0, 0 -> Inv
     | 1, 0 -> Ps_mark
     | 2, n -> Grpd (natural n)
-    | 3, n -> Trunc (natural n)
     | _ -> raise (Input_error "invalid mark annotation")
   in
   (natural level, atom)
@@ -178,19 +177,19 @@ let parse_kernel_name kind value =
   | 1 -> primitive Right_inverse
   | 2 -> primitive Left_cancel
   | 3 -> primitive Right_cancel
-  | 4 -> Sealed_name (reference value)
+  | 4 -> Opaque (reference value)
   | _ -> raise (Input_error "invalid operation name")
 
 let parse_kernel_row = function
   | 5 :: kind :: value :: arguments ->
-      Application_row (parse_kernel_name kind value, List.map reference arguments)
+      Former_row (parse_kernel_name kind value, List.map reference arguments)
   | 6 :: key :: head :: body :: inv :: ps :: params ->
       let rec read_params = function
         | [] -> []
         | i :: kind :: grade :: rest -> annotation i kind grade :: read_params rest
-        | _ -> raise (Input_error "invalid sealed parameter annotations")
+        | _ -> raise (Input_error "invalid definition parameter annotations")
       in
-      Seal_row (reference key, reference head, reference body, read_params params, verdict inv ps)
+      Definition_row (reference key, reference head, reference body, read_params params, verdict inv ps)
   | words -> Ordinary_row (parse_item words)
 
 let read_kernel input =

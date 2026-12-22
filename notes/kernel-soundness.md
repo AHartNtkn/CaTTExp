@@ -551,3 +551,16 @@ Theorem R's proof (§14.2) uses only two things: facts 1–2 for the diagram cat
 Glue ⟦Θ⟧ as (Free_∞(Θ), ⟦Θ⟧, e_Θ). A closed derivable cell e of ⟦Θ⟧ is interpreted in Gl, so it has a 𝒱-component x ∈ Free_∞(Θ) with s(x) ≃ e in G⟦Θ⟧ = 𝓕̂(⊤, ⟦Θ⟧). Here e appears on the nose, by 26.3. Free_∞(Θ) ≃ 𝓛F(Θ) by (U), so x ≃ w for a CaTT term w, and e ≃ w[η] in 𝓕̂. That is a derivable invertible cell, by the derived unit (r5). Doing this at every level with fixed ends gives that **F(Θ) → N⟦Θ⟧ is an ω-weak equivalence**: it is essentially surjective on cells at prescribed ends, and it is injective up to equivalence by C5-full.
 
 **Status: C5⁺ [sketch], with every piece written.** The rows are §§24–26, and the open point to check is 26.3 step 1. An independent check is next. The outbox prompt stays ready as a backstop.
+
+## 27. Fold-in: check of §§24–26 (`reviews/c5plus-gluing-check-2026-12-22.md`, 2026-12-22)
+
+The method is right, and the argument refuses the one-constant extension, as it must. But **C5⁺ is not yet complete at sketch level: one input is open.** No counterexample is known.
+
+- **§25 input 1 is false as stated.** As an oriented statement it already fails in 𝒱: the map on homs would give a swap D¹ ⊗ D¹ → D¹ ⊗ D¹. A weaker input suffices: 𝓕̂ is a biclosed monoidal ∞-category with a strong monoidal functor from the shapes. G is then lax monoidal by the nerve argument of Theorem S40(a)′. **Open input:** the kernel has no rules making nest, unit and swap coherent, so even the weaker input is not established. The checker has asked the S40 thread ("Settle chapter 8's multimap judgment") to add that coherence as rules, or to derive what the gluing uses. **Owner of the open input: S40 thread; consumer: this thread.**
+- **§26.1 passes.** The precise reason: G preserves limits, disk residuals and internal adjunctions.
+- **§26.3 step 1 is withdrawn.** The unit need not be injective. Replacement: take the strict pullback M := 𝓕 ×_{S_L(Y_𝓕)} S_L(Y_Gl). Its syntactic inputs are part of the data, and the projection to the syntax is strict (review §3). Steps 2–4 run with M in place of S_L(Y_Gl), and no injectivity is needed.
+- **BREP-β (§26.2).** Theorem R gives a *relational* β, which has to be matched with the syntactic β. The review's §4 does this with a lemma that uses β on cells and the triangle law. Adopted.
+- **INIT (§24 table).** (μ_𝒱 → G μ_𝓕) is wrong for sources such as A\X. Use the **initial displayed algebra over G μ_𝓕** (review §5). ⟦Θ⟧ is unaffected.
+- **Coverage (review §6).** Every other former is covered, A1 and (a′) included. C1′, \ᵐ and the gap marks depend on the open input.
+
+**Status of C5⁺:** sketch, modulo the monoidal coherence input (S40 thread). A second reader of the review's §§3–5 has been requested by the checker. The outbox prompt stays ready.

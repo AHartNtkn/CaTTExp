@@ -173,15 +173,14 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | File | Content |
 |---|---|
 | `Rules.v` | the record, scoping, and what a coherence may mention |
-| `Worlds.v` | the instance at which marks are read, moving between instances, and hooks |
-| `Marks.v` | the mark judgment, read in a world, and its monotonicity |
+| `Worlds.v` | the instance at which marks are read, moving between instances, and the record of a kernel: rules, hook and evidence |
+| `Marks.v` | the mark judgment, read in a world, and its growth with the world and the kernel |
 | `Typing.v` | the judgment `ok_tm`, and the checker with soundness, completeness and refutation |
-| `Substitution.v` | weakening, substitution, composition |
+| `Substitution.v` | derivations in a larger kernel or a stronger world, substitution, weakening |
 | `Presupposition.v` | a typed term has a well-formed type |
 | `Definitions.v`, `Registry.v` | opaque definitions. Unfolding them keeps types and at least the marks, for every table that `define` builds |
 | `Names.v` | the names the kernel has now, (DES) and opaque definitions, and the theorems above for them |
 | `Base.v` | with no formers the kernel is the pure theory of `Pure.v` |
-| `Extension.v` | a larger kernel keeps every derivation and every mark |
 | `Examples.v` | nested definitions, inverses, and rejections |
 | `HookExamples.v` | a small test kernel with a hook, a former with a premise, and both theorems for it |
 
@@ -192,12 +191,17 @@ contains it (`result_typed`). `Names.v` does both for (DES), using
 `DesInterfaces.v`. Nothing else has to be proved again. If the result is well
 formed under the arity's own marks, `result_typed_top` gives the second proof.
 
-A kernel is a value of `formers`: the rules, and an optional hook that gives
-marks to terms because of a former inside them. The hook reads the instance of a
-term at the occurrence, so in a premise it sees the arguments in place of the
-parameters. It owes `hook_stable` and `hook_natural`: its marks survive
-substitution and unfolding. `HookExamples.v` does this for a small kernel. The
-present kernel has no hook.
+A kernel is a value of `formers`: the rules, an optional hook that gives marks
+to terms because of a former inside them, and evidence, a function that gives
+inv and ps marks which a derivation supplies for terms of a context. With
+`no_evidence` the kernel uses only the marks it finds itself. The hook reads
+the instance of a term at the occurrence, so in a premise it sees the arguments
+in place of the parameters. It owes `hook_stable` and `hook_natural`: its marks
+survive substitution and unfolding. Evidence may change under these operations:
+the theorems go from one kernel to a larger one, and ask that a mark given by
+the first one's evidence holds for the resulting term in the second.
+`HookExamples.v` does this for a small kernel. The present kernel has no hook
+and no evidence.
 
 The general theorems are about a world w. `top ms (len G)` is the world of a
 context G whose variables have the marks ms, and the definitions in `Names.v`

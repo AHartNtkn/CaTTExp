@@ -1,7 +1,7 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import TypingWith CheckWith Weakening Subst GrayMarks GrayMarksSubst
   Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Presupposition
-  Kernel.Definitions Kernel.Extension.
+  Kernel.Definitions.
 Import ListNotations.
 
 Definition includes_verdict actual expected :=
@@ -25,15 +25,17 @@ Hypothesis naturality : natural sig base.
 Hypothesis stable : hook_stable (hook base).
 Hypothesis hooks_natural : hook_natural sig base.
 (* The typing obligation of the other formers, in any kernel that contains them *)
+Local Notation core := (without_evidence base).
 Hypothesis results_typed : forall larger : formers K,
-  (forall k ix r, rule_of base k ix = Some r -> rule_of larger k ix = Some r) ->
-  hook_le (hook base) (hook larger) -> hook_stable (hook larger) ->
+  kernel_le sig core larger -> hook_stable (hook larger) -> evidence_good sig larger ->
   forall k ix r, rule_of base k ix = Some r -> head (rule_of larger) k ix = Some r -> result_typed sig larger r ix.
 Hypothesis name_refl : forall k, eqb_const sig k k = true.
 Hypothesis base_plain : forall k ix r, rule_of base k ix = Some r -> reserved k = false.
 Local Notation definitions := (definitions sig).
 Local Notation definition := (definition sig).
 Local Notation full := (with_definitions sig base).
+(* Definitions are checked without evidence. *)
+Local Notation full_good defs := (plain_good sig (full defs) eq_refl).
 
 Definition is_some {A : Type} (x : option A) := match x with Some _ => true | None => false end.
 Definition known (defs : definitions) k := negb (reserved k) || is_some (defs k).
@@ -108,7 +110,7 @@ Record request := {
   asked_body : Tm K
 }.
 
-Definition asked_world (q : request) : world sig := top sig (asked_marks q) (len (asked_arity q)).
+Definition asked_world (q : request) : world K := top sig (asked_marks q) (len (asked_arity q)).
 
 Definition accepts fuel defs (q : request) : bool :=
   covered_ctx defs (asked_arity q) && (covered_ty defs (asked_result q) &&
@@ -134,7 +136,7 @@ Record entry_good (defs : definitions) k d : Type := {
   good_name : reserved k = true;
   good_arity : covered_ctx defs (def_arity sig d) = true;
   good_result : covered_ty defs (def_result sig d) = true;
-  good_entry : entry_ok sig base defs d;
+  good_entry : entry_ok sig core defs d;
   good_interface : ok_ty sig (full defs) (body_world sig d) (def_arity sig d) (def_result sig d)
 }.
 
@@ -147,6 +149,15 @@ Proof.
     pose proof (base_plain k ix r found). now rewrite (ok k d there) in *.
 Qed.
 
+Lemma interface_grows ms D A defs next : grows defs next -> proper next ->
+  ok_ty sig (full defs) (top sig ms (len D)) D A -> ok_ty sig (full next) (top sig ms (len D)) D A.
+Proof.
+  intros more ok d. destruct (fitting_top sig ms D) as [wide good].
+  apply (ok_ty_mono sig (full defs) (full next)
+    (plain_grows sig (full defs) eq_refl _ (full_extends defs next more ok) (hook_le_refl _)) stable _ _ _ d); [exact wide|].
+  now apply world_le_refl.
+Qed.
+
 Lemma table_results defs : proper defs ->
   (forall k d, defs k = Some d -> ok_ty sig (full defs) (body_world sig d) (def_arity sig d) (def_result sig d)) ->
   forall k ix r, head (rule_of (full defs)) k ix = Some r -> result_typed sig (full defs) r ix.
@@ -155,11 +166,26 @@ Proof.
   cbn [with_definitions rule_of] in rule_found. unfold rule_with in rule_found.
   destruct (defs k) as [d|] eqn:here.
   - destruct ix; try discriminate. injection rule_found as <-.
-    apply (result_typed_top sig (full defs) stable). exact (interfaces k d here).
-  - refine (results_typed (full defs) _ (hook_le_refl _) stable k ix r rule_found found).
+    apply (result_typed_top sig (full defs) stable (full_good defs)). exact (interfaces k d here).
+  - refine (results_typed (full defs) _ stable (full_good defs) k ix r rule_found found).
+    apply (plain_grows sig core eq_refl); [|apply hook_le_refl].
     intros k' ix' r' plain. cbn [with_definitions rule_of]. unfold rule_with.
     destruct (defs k') as [d|] eqn:there; [|exact plain].
     pose proof (base_plain k' ix' r' plain). now rewrite (ok k' d there) in *.
+Qed.
+
+(* Unfolding, when neither kernel has evidence *)
+Lemma unfold_plain defs : plain sig base defs -> (forall k d, defs k = Some d -> entry_ok sig core defs d) ->
+  forall w G t A, fitting sig w G -> ok_tm sig (full defs) w G t A ->
+  ok_tm sig core (unfold_world sig defs w) (unfold_ctx sig defs G) (unfold_tm sig defs t) (unfold_ty sig defs A) *
+  verdict_le (kernel_judge sig (full defs) w G t)
+    (kernel_judge sig core (unfold_world sig defs w) (unfold_ctx sig defs G) (unfold_tm sig defs t)).
+Proof.
+  intros separate entries w G t A fits typed.
+  assert (natural_core : hook_natural sig core) by (destruct hooks_natural; now split).
+  apply (unfold_ok_tm sig core naturality stable natural_core (good_grows _ _ (plain_good sig core eq_refl))
+    defs separate entries no_evidence); [|exact typed|exact fits].
+  intros. apply verdict_no_marks.
 Qed.
 
 Theorem registered_good defs : registered defs -> forall k d, defs k = Some d -> entry_good defs k d.
@@ -180,7 +206,7 @@ Proof.
     - apply eqb_const_sound in same. now subst k.
     - intros found. exact (good_name _ _ _ (IH k d found)). }
   destruct (covered_same defs _ more ok) as [tys [_ [ctxs _]]].
-  assert (entries : forall k d, defs k = Some d -> entry_ok sig base defs d)
+  assert (entries : forall k d, defs k = Some d -> entry_ok sig core defs d)
     by (intros k d found; exact (good_entry _ _ _ (IH k d found))).
   assert (before : proper defs) by (intros k d found; exact (good_name _ _ _ (IH k d found))).
   assert (interfaces : forall k d, defs k = Some d ->
@@ -190,39 +216,37 @@ Proof.
   - apply eqb_const_sound in same. subst k. injection found as <-.
     destruct (ctxs _ ctx_ok) as [ctx_next ctx_same]. destruct (tys _ ty_ok) as [ty_next ty_same].
     pose proof (fitting_top sig (asked_marks q) (asked_arity q)) as fits.
-    destruct (unfold_ok_tm sig base naturality stable hooks_natural defs (proper_plain defs before) entries _ _ _ _ typed fits)
+    destruct (unfold_plain defs (proper_plain defs before) entries _ _ _ _ fits typed)
       as [body verdicts]. unfold asked_world in body, verdicts, marked. rewrite unfold_top in body, verdicts.
     constructor; cbn [def_arity def_result def_marks]; try assumption.
     + constructor; unfold body_world; cbn [def_arity def_result def_marks def_body def_declared]; rewrite ?ctx_same, ?ty_same;
         [exact body|exact (verdict_trans _ _ _ marked verdicts)].
-    + apply (extend_ty sig (full defs) (full (added defs key q)) (full_extends defs _ more ok) (hook_le_refl _) stable);
-        [|exact fits].
-      exact (ok_type sig (full defs) stable (table_results defs before interfaces) _ _ _ _ fits typed).
+    + apply (interface_grows _ _ _ _ _ more ok).
+      exact (ok_type sig (full defs) stable (full_good defs) (table_results defs before interfaces) _ _ _ _ fits typed).
   - destruct (IH k d found) as [name' arity' result' entry' interface'].
     destruct (ctxs _ arity') as [ctx_next ctx_same]. destruct (tys _ result') as [ty_next ty_same].
     constructor; try assumption.
     + destruct entry' as [body verdicts]. constructor; now rewrite ?ctx_same, ?ty_same.
-    + exact (extend_ty sig (full defs) (full (added defs key q)) (full_extends defs _ more ok)
-        (hook_le_refl _) stable _ _ _ interface' (fitting_top sig _ _)).
+    + exact (interface_grows _ _ _ _ _ more ok interface').
 Qed.
 
 (* The two theorems that a kernel with registered definitions satisfies *)
 Theorem registered_type defs : registered defs -> forall w G t A, fitting sig w G ->
   ok_tm sig (full defs) w G t A -> ok_ty sig (full defs) w G A.
 Proof.
-  intros made. apply ok_type; [exact stable|]. apply table_results.
+  intros made. apply ok_type; [exact stable|exact (full_good defs)|]. apply table_results.
   - intros k d found. exact (good_name _ _ _ (registered_good defs made k d found)).
   - intros k d found. exact (good_interface _ _ _ (registered_good defs made k d found)).
 Qed.
 
 Theorem registered_conservative defs : registered defs -> forall w G t A, fitting sig w G ->
   ok_tm sig (full defs) w G t A ->
-  ok_tm sig base (unfold_world sig defs w) (unfold_ctx sig defs G) (unfold_tm sig defs t) (unfold_ty sig defs A) *
+  ok_tm sig core (unfold_world sig defs w) (unfold_ctx sig defs G) (unfold_tm sig defs t) (unfold_ty sig defs A) *
   verdict_le (kernel_judge sig (full defs) w G t)
-    (kernel_judge sig base (unfold_world sig defs w) (unfold_ctx sig defs G) (unfold_tm sig defs t)).
+    (kernel_judge sig core (unfold_world sig defs w) (unfold_ctx sig defs G) (unfold_tm sig defs t)).
 Proof.
   intros made w G t A fits typed.
-  apply (unfold_ok_tm sig base naturality stable hooks_natural defs); [| |exact typed|exact fits].
+  apply unfold_plain; [| |exact fits|exact typed].
   - apply proper_plain. intros k d found. exact (good_name _ _ _ (registered_good defs made k d found)).
   - intros k d found. exact (good_entry _ _ _ (registered_good defs made k d found)).
 Qed.

@@ -39,7 +39,7 @@ Definition primitive_rule (k : K) (ix : Data K) : option (rule K) :=
   | _, _ => None
   end.
 (* No former marks the terms that contain it yet. *)
-Definition primitive_kit : formers K := {| rule_of := primitive_rule; hook := None |}.
+Definition primitive_kit : formers K := {| rule_of := primitive_rule; hook := None; evidence := no_evidence |}.
 Definition reserved_name (k : K) := match k with opaque _ => true | _ => false end.
 
 Lemma primitive_unreserved k ix r : primitive_rule k ix = Some r -> reserved_name k = false.
@@ -138,16 +138,18 @@ Lemma primitive_hooks_natural : hook_natural kernel_names primitive_kit.
 Proof. now apply no_hook_natural. Qed.
 
 Lemma primitive_results_typed (larger : formers K) :
-  (forall k ix r, primitive_rule k ix = Some r -> rule_of larger k ix = Some r) ->
-  hook_le (hook primitive_kit) (hook larger) -> hook_stable (hook larger) ->
+  kernel_le kernel_names (without_evidence primitive_kit) larger -> hook_stable (hook larger) ->
+  evidence_good kernel_names larger ->
   forall k ix r, primitive_rule k ix = Some r -> head (rule_of larger) k ix = Some r ->
   result_typed kernel_names larger r ix.
 Proof.
-  intros contains _ stable k ix r found _. destruct k as [p|]; [|discriminate]. destruct ix; try discriminate.
+  intros more stable good k ix r found _. destruct k as [p|]; [|discriminate]. destruct ix; try discriminate.
   injection found as <-.
   assert (present : forall q, head (rule_of larger) (primitive q) d_nil = Some (des_rule primitive q)).
-  { intros q. unfold head. rewrite (contains (primitive q) d_nil _ eq_refl). now rewrite des_scoped. }
-  apply (result_typed_top kernel_names larger stable).
+  { intros q. unfold head.
+    pose proof (rules_grow more (primitive q) d_nil _ eq_refl : rule_of larger (primitive q) d_nil = _) as same.
+    rewrite same. now rewrite des_scoped. }
+  apply (result_typed_top kernel_names larger stable good).
   exact (des_interfaces_wf kernel_names larger primitive present p).
 Qed.
 
@@ -156,7 +158,7 @@ Qed.
 Definition kernel_definitions := definitions kernel_names.
 Definition no_definitions : kernel_definitions := fun _ => None.
 Definition kernel_formers (defs : kernel_definitions) := with_definitions kernel_names primitive_kit defs.
-Definition kernel_world ms (G : Ctx K) : world kernel_names := top kernel_names ms (len G).
+Definition kernel_world ms (G : Ctx K) : world kernel_name := top kernel_names ms (len G).
 Definition kernel_typed defs ms G := ok_tm kernel_names (kernel_formers defs) (kernel_world ms G) G.
 Definition infer_term fuel defs ms G := infer_kernel kernel_names (kernel_formers defs) fuel (kernel_world ms G) G.
 Definition refuted_term fuel defs ms G := refuted kernel_names (kernel_formers defs) fuel (kernel_world ms G) G.
@@ -193,12 +195,17 @@ Theorem refuted_term_sound fuel defs ms G t A :
   refuted_term fuel defs ms G t A = true -> kernel_typed defs ms G t A -> False.
 Proof. apply refuted_sound, kernel_name_eqb_refl. Qed.
 
+Lemma kernel_good defs : evidence_good kernel_names (kernel_formers defs).
+Proof. now apply plain_good. Qed.
+
 (* Substituting a typed context for a context with marked variables *)
 Theorem kernel_substitution defs ms ns D G t A s : kernel_typed defs ms D t A ->
   ok_sub kernel_names (kernel_formers defs) (kernel_world ns G) G s D ms ->
   kernel_typed defs ns G (subst_tm K t s) (subst_ty A s).
 Proof.
-  intros typed args. exact (ok_tm_subst kernel_names (kernel_formers defs) primitive_stable ms D t A typed _ G s (fitting_top kernel_names ns G) args).
+  intros typed args. exact (ok_tm_subst kernel_names (kernel_formers defs) (kernel_formers defs)
+    (good_grows _ _ (kernel_good defs)) primitive_stable ms D t A typed _ G s (fitting_top kernel_names ns G)
+    (plain_moves kernel_names (kernel_formers defs) eq_refl _ _ _ _ _ _) args).
 Qed.
 
 Theorem kernel_type defs : kernel_registered defs -> forall ms G t A,

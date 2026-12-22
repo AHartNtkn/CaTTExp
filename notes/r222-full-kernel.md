@@ -236,6 +236,37 @@ Paper steps: that this syntax contains every closed 2-term of the answer's T, an
 - (b) ~~check that the chapter 5 cone contexts are strong-Steiner~~ done for strongly loop-free diagrams (§3.2); open for other diagrams;
 - (c) try the WST-style translation of §2.3, with heterogeneous cylinder witnesses in place of ≈, using R222 only at pasting-context level.
 
+### 4.4 The label criterion for the kernel's formers (2026-12-22) [sketch, unchecked]
+
+Round 3's §6 (`conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md`) proves conservativity from three conditions on a relation of labels. The independent check (`reviews/semistrict-surface-heads-r3-2026-12-22.md` §4) adds 2′: side conditions of rules depend only on labels. Here is where each condition stands for the kernel's formers: DES, BREP and its instances INIT and the limit rules, DESC, FULL and SUB.
+
+**Which labels.** Condition 1 forces the labels to identify pure expressions on a tree with equal 𝔉-image. Condition 3 forbids them from identifying anything that has no marked comparison. In the Gray kernel, the interchanger of cells in adjacent homs is a non-invertible generator, and an `inv` cell in the free strict ω-category on a Steiner complex is an identity. So labels taken from strict ω-images (as in RC, spec §5.1) are too coarse. The labels must be read off Gray images. The candidate is L_G, the least congruence stable under substitution that contains:
+- ≈;
+- pure expressions on strong-Steiner contexts with equal Gray image;
+- the action cell of each former at a cylinder of identity label, identified with the identity (the reviewer's §5 relation);
+- the heads H_{Q,B,l} of coTr_n chosen for coherences with equal Gray image (below).
+
+**Condition 2 for templates: holds.** FULL, SUB and BREP for a fixed bound context use the body only by substitution, and DES has no binder (verification section of the filed round-3 answer).
+
+**Condition 2 for Cone(Γ; c): reduced to one lemma.** P (spec §5.4.2) commutes with substitution literally: P(s[σ]) = P(s)[Cone(σ)], by induction on s, since Cone(γ ∘ σ) = Cone(γ) ∘ Cone(σ) on each generator. So a congruence step of L_G is carried by congruence. A generic step s[σ] ~ s′[σ], with s, s′ pure on a strong-Steiner Σ and equal Gray image, reduces to P(s) ~ P(s′) on Cone(Σ; c). This is a strong-Steiner context, as a join of strong-Steiner complexes (Ara–Maltsiniotis). P(s) and P(s′) are pure. Their types have equal labels by induction on dimension. So what is needed is that their Gray images agree.
+- *Strict ω version: holds.* π(P(t)) = c ⋆ π(t), the join cell, by induction on t. For a variable this is the definition. Π(Q, B) is a cell of c ⋆ Q of dimension dim B + 1. If dim B = dim Q, this is the top dimension, where the chain complex of the join of two contractible complexes has no cycles, so a cell is fixed by its boundary, and c ⋆ π(c₀) has that boundary. If dim B > dim Q, both are identities. Then substitution: the strict functor induced by Cone(γ) agrees with c ⋆ π(γ) on generators.
+- *Gray version: open (lemma J_G).* The Gray image of P(t) is the component at ⟦t⟧ of the generic lax cone in 𝔉_G(Cone(Σ; c)). The same steps go through once the Gray image of Π(Q, B) is shown to be determined by its boundary, that is, once Hom(c, y) in 𝔉_G(Cone(Q; c)) has no two parallel distinct cells in the dimension of Π.
+
+**Tr_n and Desc^μ.** Both are computed from Γ by the same pattern. Tr_n iterates the cylinder of the cone. Desc^μ starts from the Gray cylinder Γ ⊗ D¹ (spec §5.3, literally functorial in substitutions), then substitutes γ and adds marks and the cocartesian structure. So condition 2 reduces to J_G and its analogue for templates on Q ⊗ D¹. The image of a cylinder component is π(t) ⊗ e, and the same top-dimension argument applies. The cocartesian structure is given by heads applied to variables of the shape, so it is a template. In two-tier L, coTr_n is a decoration by heads H_{Q,B,l} chosen once by prescribed-boundary FULL. Two coherences with equal Gray image get distinct heads. So L_G identifies them, and condition 3 at that point is a comparison between two FULL choices with the same boundary. FULL's uniqueness cells supply it.
+
+**Condition 2′, rule by rule [sketch].**
+- *Positivity and the cone-target condition (BREP).* These are conditions on which object formers surround X. Object terms on a tree are variables, so L_G identifies objects only by congruence through the same formers. The conditions are therefore label-invariant.
+- *Marks.* Coherence marks are read off 𝔉-images. Declared marks are fixed. Actions of `inv` cylinders are `inv` by (C1). So the `inv` premises of DES, DESC (θ cocartesian), FULL and SUB, and BREP-mark, are label-invariant.
+- *DESC-univ.* A condition on μ alone.
+- *Admissible diagram shapes.* The spec admits every finite Γ for cones. The checkers accept narrower classes that are syntactic (S77(r)). That is a checker restriction, not a rule, and it does not enter 2′.
+
+**Condition 3: open, and it is the remaining content.** Stated for the kernel, it is a **cylinder lemma**: two raw substitutions σ, σ′ into any raw context whose components have equal labels are joined by a raw `inv` cylinder of identity label. Componentwise comparisons are not enough, since a cylinder needs its cells to fit the squares over the comparisons of their boundaries. The natural proof is by induction on the context and on terms:
+- pure parts by (H0);
+- heads by their actions on the cylinder of their arguments;
+- binders by their body actions;
+- the fit of squares by (F1), (F2) and their higher forms (§§4.2–4.3).
+The steps not yet available are (F1) and (F2) for changes of Δ (§3.6), the higher forms over Desc^μ, and the induction itself. The round-4 prompt asks for this lemma, or for conservativity directly, over exactly the kernel's signature or the largest class of formers that contains it.
+
 ## 5. Agda and its review
 
 `src/CaTTExp/Surface/HeadCongruence.agda`, in `Everything.agda`. It type-checks with Agda 2.7.0.1 under the library's `--safe`, about 2 s. An independent reviewer (2026-12-16) found it **honest**: no postulates or pragmas; `no-inhabitant` quantifies over all derivations with the side condition and marks as real parameters; (HF) is the only hypothesis and is satisfied by `hfSide`; the Checks run in the same kernel and certify derivations through the certified checker; the signature is exactly one generic head (`HeadSpec` with `Pure.∅`). Non-blocking points, all fixed: a check that was labelled as B's well-formedness was really the identity's (renamed `id-wf`, B's is `B-ty`); the header now says the conclusion uses the paper step; the instance with fixed `varMark` is no longer described as "every mark judgment"; and the header records that (HF) is a design choice, not forced by soundness.

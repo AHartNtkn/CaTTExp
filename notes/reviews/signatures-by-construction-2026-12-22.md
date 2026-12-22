@@ -1,6 +1,6 @@
 # Signatures by construction: one soundness theorem for INIT and BREP
 
-*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11. Replaces rule (BASE) and its repairs in spec §9.3. Also reads `init-base-rule-check-2026-12-22.md` (PR 1527) and settles its two open items. Argument level; independently checked (`signatures-by-construction-check-2026-12-22.md`, PR 1535), with the corrections folded in below. §7 is checked too (`nested-signatures-check-2026-12-22.md`, PR 1540). §8 is new and not yet checked.*
+*Thread "Check the strict inner interchange proof", 2026-12-22, ledger E11. Replaces rule (BASE) and its repairs in spec §9.3. Also reads `init-base-rule-check-2026-12-22.md` (PR 1527) and settles its two open items. Argument level; independently checked (`signatures-by-construction-check-2026-12-22.md`, PR 1535), with the corrections folded in below. §7 is checked too (`nested-signatures-check-2026-12-22.md`, PR 1540). §8 is checked (`nested-signatures-repairs-check-2026-12-22.md`), with one clarification in step 1.*
 
 ## 0. Result
 
@@ -120,7 +120,7 @@ Found by a text search of spec and notes for sorts over a base:
 **(T-init) and (O-init-g) with nested sources.** *Claim.* Let Δ be as in (T-init), except that sources of unmarked operations may contain μΔ′ under (PAR), where Δ′ satisfies the same condition with the sorts of Δ counted as parameters. Then μΔ is `trunc n` for n ≥ 0, when the fixed parameters are.
 
 *Proof,* relative to (T-init) for fixed parameters and to the closure facts it already uses: `trunc n` objects are closed under coproducts (n ≥ 0), finite products and filtered colimits, and these formers commute with filtered colimits. By induction on the nesting depth.
-1. *S_nested preserves trunc n and filtered colimits.* If M has `trunc n` carriers, then μΔ′(M) is `trunc n` by the induction hypothesis with M as fixed parameters. By §7, M ↦ (M, μΔ′(M)) is a left adjoint, so it preserves filtered colimits of models. The carriers of Mod(Δ, Δ′) preserve them, since all its sources and targets do.
+1. *S_nested preserves trunc n and filtered colimits.* If M has `trunc n` carriers, then μΔ′(M) is `trunc n` by the induction hypothesis with M as fixed parameters. By §7, M ↦ (M, μΔ′(M)) is a left adjoint, so it preserves filtered colimits of models. The carriers of Mod(Δ, Δ′) preserve them, since all its sources and targets do. *(Here take Δ to be its sorts only. Δ′ has no cells, so it does not use Δ's operations, and the sources of Δ, which include μΔ′ itself, do not enter.)*
 2. *Split Δ.* Let I be the part of Δ made of its sorts and its operations marked `inv`. No nested source occurs there, by (PAR) and because μΔ′ is not `lim`. Let F be the free I-model on a family of objects A, one for each sort. Then F(A) is μ of I with entries A_i → X_i, so it is `trunc n` for `trunc n` A, by (T-init) for fixed parameters.
 3. *The tower.* Let S(Y) be the family of coproducts of the sources of the unmarked operations into each sort. A model of Δ is an I-model Y with a map S(Y) → Y of carriers, that is, a map F(S(Y)) → Y of I-models. So μΔ is the colimit of ∅_I → F S(∅_I) → (F S)²(∅_I) → …, taken in Mod(I). Its filtered colimits are computed on carriers, and F S preserves them. Each stage is `trunc n`, by steps 1 and 2, and so is the colimit. ∎
 

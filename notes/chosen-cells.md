@@ -41,7 +41,7 @@ The last two are the ones that are easy to write by accident, since they read as
 |---|---|---|---|
 | (op), (coh) | coh[σ], coherence case | any other coherence with the same ends | (K) |
 | (op), (coh) | coh[σ], operation case | another term with image τ_Δ | (K): equal image, so joined by a coherence |
-| (mark), (COH), (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), (OBJ-gap), (LIFT-inv) | none | | (P) |
+| (mark), (COH), (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), (LIFT-inv) | none | | (P) |
 | (GRPD-intro) | the datum (r_C, κ_C), by a substitution | another datum for the same C | (F): the datum's space is contractible (`notes/grpd-k-cotensor.md` §1), and Lemma R joins any s_C to r_C |
 | (LIFT) | the lift and its comparison, at each row of its table (kernel summary §6) | a second lift of the same θ | (F), at every row; the rows are listed below by former |
 | (G-abs) | abs(t), β_t, and the lifts one level up | a second section over G with the same restriction | (F): joined by (LIFT) at the next level |

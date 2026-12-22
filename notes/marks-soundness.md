@@ -281,3 +281,62 @@ Under (E_SUB), the k-cells of 𝒱(W, L_J) are the maps W ⊗ Dᵏ → L_J, i.e.
 In ∞Cat^coind, (E_FULL) and (E_SUB) hold, with L_S and L_J from §10.2–10.3. At level 0 the tail condition at n + 1 is equivalent to "every level > n": one direction is §10.3's SUB-uni induction, the other is its SUB-tail. Whether another oriented category has these objects is a property of that model, not of the rules. It is the existence part of FULL's and SUB's row in `kernel-soundness.md` (row 10).
 
 *Check (2026-12-22, fourth independent reviewer agent): CORRECT WITH FIXES, applied: presheaves of spaces with representability in place of an asserted sub-category, enriched disk tensors, SUB-tail by induction via q_{1,ℓ−1} and Lemma L in the hom, reflection by F1 and monicity only, §1.1's description of 𝒪 completed, kernel-soundness row 10 updated.*
+
+## 11. Lifts of invertible cells (LIFT-inv) [proved here, argument level; independently checked, fixes applied]
+
+*Added 2026-12-22 for spec §3.3 (LIFT-inv). The C5⁺ span-translation check asked for (FULL-inv) and (DESC-inv) (`kernel-soundness.md` §§33–35). They are stated here once, for every primitive lifting head.*
+
+Some primitive formers state their universal property as lifts against a comparison functor R : X → Y between (∞,ω)-categories. This is the shape of the LIFT schema of spec §7.1. A *lift* of θ : R u → R u′ is a head v : u → u′ together with invertible cells that exhibit R v as θ, up to conjugation by invertible comparison cells on the boundary. Those cells are β for BREP and ε for FULL and SUB. The primitive lifting heads are fixed and syntactic:
+
+| Former | R | head v |
+|---|---|---|
+| BREP, Λ on cells (spec §9.3) | E : 𝒦(W, ∀Δ.Φ) → Cone(W) | Λc |
+| FULL (higher) (§6.8) | ι ∘ − onto Full_S(W), fully faithful | ⟨α⟩ |
+| SUB (higher) and (SUB-cons) (§6.9) | ι ∘ − onto Adm_J(W), mono | ⟨β⟩, ē |
+| DESC_{k+1} (§9.2), μ marking every positive-dimensional variable | R_μ | v |
+
+Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits (initial models, §6.3), and the localisation of §9.7, which is a pushout. Their lifting cells are Λ-terms, so (LAM-inv) covers them, with body-cell premises. They need no clause of their own. The clause is:
+
+    (LIFT-inv)   v a lifting head of θ,   θ inv   ⟹   v inv.
+
+**Proposition 11.1.** Let R : X → Y be a functor of (∞,ω)-categories. Let v be a cell of X such that R v is θ up to conjugation by invertible cells, with θ invertible. Then v is invertible in either of two cases:
+- (a) R satisfies LIFT_{k+1} at invertible θ at every level k;
+- (b) R is a monomorphism, that is, (−1)-truncated on every Map(D^ℓ, −).
+
+*Proof.* R v is invertible. Conjugation by invertible cells preserves invertibility (F2), and invertibility transfers along an invertible higher cell R v ≅ θ′, because the invertible cells form a union of components (F1).
+- **(a)** Let P be the class of cells w of X with R w invertible. Take v ∈ P, with v : u → u′. Let ψ be an inverse of R v in Y, with invertible witnesses λ : R v ; ψ ⇒ 1 and ρ : ψ ; R v ⇒ 1.
+  - ψ is invertible, so LIFT gives w : u′ → u with R w ≅ ψ.
+  - R preserves composites and identities up to invertible cells. Composing with λ therefore gives an invertible cell R(v ; w) ⇒ R(1_u) between images of the parallel cells v ; w, 1_u : u → u.
+  - LIFT at the next level, at this invertible cell, gives l : v ; w ⇒ 1_u with R l isomorphic to it. So R l is invertible, and l ∈ P.
+  - Symmetrically, r ∈ P, using a second lift w′ of ψ.
+  - So every v ∈ P has a left and a right inverse up to witnesses in P. That is, P ⊆ Φ(P) for ORW's coinductive-invertibility functor Φ (ORW §5). By the coinduction principle every cell of P is coinductively invertible, hence invertible by F1.
+  - Only lifts of invertible cells are used. This is the coinductive form of "an equivalence reflects invertible cells" (F2's line).
+- **(b)** This is the reflection argument of §10.6. By F1, R v ≃ (R v) s q_ℓ = R(v s q_ℓ). R is mono, so v ≃ v s q_ℓ, which is degenerate and hence invertible. ∎
+
+**Which case applies.**
+- BREP and FULL satisfy (a): their rules give lifts at every cell, so in particular at invertible ones.
+- SUB satisfies (b) by (E_SUB) (§10.6).
+- DESC_{k+1} satisfies (a) when μ marks every positive-dimensional variable, because then there is no side condition on θ.
+- For partial μ, DESC lifts only cocartesian θ. Case (a) then also needs ψ and the later witness cells to meet that side condition. That is open (§11.2).
+
+**Reading the premise θ inv.**
+- **Y a hom of the kernel.** θ inv is the mark judgment, or evidence for it (§3.7).
+- **Y = Cone(W), or Diag(Γ, C).** θ is a tuple of components, and θ inv means every component is inv, comparison and naturality components included. This is step 2 of (LAM-inv)'s semantics (spec §3.3): Y is a lax limit of homs (for Diag, also Diag(Γ, C) ≃ 𝒦(⟦Γ⟧, C)), so a cell is invertible iff each of its images is, and in each lax cotensor iff its adjunct inverts every atom (Lemma L).
+- **Y = Desc^μ(Γ; γ), the full-μ case of DESC.** Y is a sub-(∞,ω)-category of such a lax limit, cut out by inv marks and the cocartesian structure. Its inclusion is mono, so it reflects invertibility by (b). The inverse of an invertible cell stays in it, because equivalences preserve cocartesian structure and inverses of inv cells are inv. So the componentwise reading holds there too.
+
+**Evidence at premises.** The inv premises of FULL-uni (at ms ∋ inv), of (LAM-inv) and of (LIFT-inv) may be met by evidence, as SUB-uni's already are. This is sound because evidence is sound (§5), and these clauses are proved from the semantic reading of their premises only.
+
+*Check (2026-12-22, independent reviewer agent): CORRECT WITH FIXES, applied.*
+- (a) is weakened to lifts at invertible θ, with the F1 transfer step and the coinduction principle named.
+- Mono is made precise in (b), and (a)'s remark about SUB is dropped.
+- A sentence on boundary conjugation is added for BREP and FULL.
+- The derived formers (FREE, INIT, colimits, localisation) are moved under (LAM-inv).
+- DESC is restricted to full μ, with partial μ left open.
+- The componentwise reading is justified for Desc.
+- The Agda claims for (SUB-cons) are qualified.
+
+### 11.2 DESC at partial markings [open, owner T1M]
+
+When μ leaves a positive-dimensional variable unmarked, two questions are open. Neither is needed on C5⁺'s path (`kernel-soundness.md` §35).
+- (i) Is the DESC_{k+1} filler of an invertible cocartesian θ inv? That holds if the inverse of θ and the witness cells of case (a) are again cocartesian.
+- (ii) Are the mates of v inv when θ is only cocartesian?

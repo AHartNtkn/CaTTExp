@@ -22,14 +22,14 @@
 - a declared variable may be marked `inv`;
 - a coherence is `inv` when its value in 𝔉(Δ), with an inverse adjoined for each `inv` argument, has a two-sided inverse.
 
-For `t : u → v` with `t inv` there are destructor terms t⁻ˡ, t⁻ʳ : v → u, λ_t : t⁻ˡ ; t → 1_v and ρ_t : t ; t⁻ʳ → 1_u. All four are `inv`. There are no equations.
+For `t : u → v` with `t inv` there are destructor terms t⁻ˡ, t⁻ʳ : v → u, λ_t : t⁻ˡ ; t → 1_v and ρ_t : t ; t⁻ʳ → 1_u. All four are `inv`. There are no equations. The judgment `inv` is read off the syntax. A cell that has an inverse up to invertible cells need not be `inv`.
 
 **Operation heads.** A signature is a set of heads h, each with an arity context Γ_h and a type A_h over it. The rule is: from Δ ⊢ σ : Γ_h, conclude Δ ⊢ h[σ] : A_h[σ]. Substitution acts on arguments: h[σ][τ] = h[σ ∘ τ]. A head may declare marks on its value. Write T for CaTT_G with marks, destructors and a signature.
 
 **Words and the relation ≈.**
 - *Words* over a pasting context are terms built from variables, identities, vertical composition and whiskering.
 - Let **≈** be the smallest equivalence on raw terms and types that is stable under well-typed substitution (Γ ⊢ σ : Δ), is a congruence for **every** term former (arrow types, coh, destructors, and every head: h[σ] ≈ h[σ′] whenever σ ≈ σ′ componentwise), and contains:
-  - (i) w ≈ w′ for words, each well typed in T itself (not only by conversion), equal in the free algebra satisfying associativity, unit and whisker-distribution laws (A: (x ∗ₖ y) ∗ₖ z = x ∗ₖ (y ∗ₖ z); U: 1 ∗ₖ x = x = x ∗ₖ 1 and 1_{a ∗ⱼ b} = 1_a ∗ⱼ 1_b; D₀: f ∗₀ (a ∗ₖ b) = (f ∗₀ a) ∗ₖ (f ∗₀ b) for k ≥ 1, and its mirror image);
+  - (i) w ≈ w′ for words, each well typed in T itself (not only by conversion), equal in the free algebra satisfying associativity, unit and whisker-distribution laws (A: (x ∗ₖ y) ∗ₖ z = x ∗ₖ (y ∗ₖ z); U: 1 ∗ₖ x = x = x ∗ₖ 1 and 1_{a ∗ⱼ b} = 1_a ∗ⱼ 1_b; D₀: f ∗₀ (a ∗ₖ b) = (f ∗₀ a) ∗ₖ (f ∗₀ b) for a 1-cell f and k ≥ 1, and its mirror image);
   - (ii) coh_{Δ, w → w′}[σ] ≈ 1_{w[σ]} for every such pair whose coherence is accepted and every well-typed σ.
 
 **Conversion and conservativity.** T_≈ is T plus the rule: from Γ ⊢ t : A and A ≈ B with Γ ⊢ B, conclude Γ ⊢ t : B. T_≈ is *conservative over T* if every T-type over a T-context that is inhabited in T_≈ is inhabited in T.
@@ -68,99 +68,130 @@ The requirement is uniform: it is one law stated for every head of every signatu
 
 ## 2. The signature
 
-The signature 𝒦 below is the one whose conservativity is asked about. The kernel's object-level judgments are read in CaTT_G as follows:
-- objects are 0-cells of an ambient context;
-- maps are 1-cells;
-- the cells of an object's hom are higher cells;
-- ⊤ is a fixed object.
-
-Every former below comes with all of its rules on cells of every dimension. In each case the universal property is stated by cells and holds up to a contractible space of choices. Every comparison cell is `inv`.
+The signature 𝒦 below is the one whose conservativity is asked about. It is read in CaTT_G as follows:
+- objects are 0-cells, and object variables are variables of type ⋆;
+- maps are 1-cells, and a k-cell between maps is a (k+1)-cell;
+- ⊤ is the limit of the empty diagram, by (BREP) below;
+- there is no tensor product of objects in 𝒦.
 
 **(DES) Destructors** of §1: t⁻ˡ, t⁻ʳ, λ_t, ρ_t for `inv` cells t. Their types are templates.
 
 **(Cone) Specified cones.** For a finite context Θ and a fresh object c, Cone(Θ; c) consists of Θ, then c, then for each variable t of Θ, in order, a variable p_t:
 - p_x : c → x for an object x;
-- p_t : p_{τt} → p_{σt} ∗_{m−1} (p_{σ²t} ∗_{m−2} ( … (p_{σᵐt} ∗₀ t))) for t of dimension m ≥ 1.
+- p_t : p_{τt} → p_{σt} ∗_{m−1} (p_{σ²t} ∗_{m−2} ( … (p_{σᵐt} ∗₀ t))) for t of dimension m ≥ 1, where σ and τ are source and target.
 
-Boundary terms of Θ may be coherences. p extends to terms by the recursion
+Variables of Θ may be marked `inv`, and then p_t is marked too. The boundary terms of Θ are built from variables and coherences only. (A substitution θ into Θ may use every former.) p extends to terms by the recursion
 - P(x) := p_x;
 - P(coh_{Q,B}[γ]) := Π(Q, B)[Cone(γ)].
 
-Here Cone(γ) sends q ↦ γ(q), c ↦ c and p_q ↦ P(γ(q)). The term Π(Q, B) is a **chosen** cell of Cone(Q; c) from P(τc₀) to the corresponding whiskered composite, for c₀ = coh_{Q,B}[id]. It is built from coherences by relative coherence on the join context Cone(Q; c): any two parallel terms with equal image in the free strict ω-category on a finite strong-Steiner context are joined by an invertible term built from coherences.
-- For Steiner Θ the free strict ω-category on Cone(Θ; c) is the Ara–Maltsiniotis join c ⋆ Θ (*Joins of ω-categories*, Ara–Maltsiniotis, arXiv:1607.00668).
-- The **transfor shapes** Tr_n(Θ; c) iterate the cylinder of the cone in the projection direction, with fillers chosen in the same way.
+Here Cone(γ) sends q ↦ γ(q), c ↦ c and p_q ↦ P(γ(q)). The term Π(Q, B) is **chosen once** for each accepted (Q, B). It is a term of Cone(Q; c) built from coherences, with source P(τc₀) and target the whiskered composite above at c₀ = coh_{Q,B}[id].
+- Let 𝔉(Cone(Q; c)) be the free category enriched in strict ω-categories with the Gray tensor on Cone(Q; c). The image of Π(Q, B) there is prescribed: it is the component at ⟦c₀⟧ of the generic lax cone.
+- Such a term exists, because on Cone(Q; c), for Q a pasting context, every cell of 𝔉 between images of terms is the image of a term with that boundary (unpublished).
+- Two terms with the same boundary and the same image in 𝔉 are joined by an `inv` coherence. Equality of images in the free *strict* ω-category does not suffice, because the interchanger is not invertible.
 
-This is a **computed** shape: the cones over (f ; g) ; k and over f ; (g ; k) use different chosen fillers Π.
+The **transfor shapes** Tr_n(Θ; c), for n ≥ 0, are the contexts of n-dimensional transfors between cones. Tr₀ is Cone. Tr_n has Θ, c, and for each variable t of Θ and each cell l of Dⁿ a variable over the pair (l, t). Its type is the boundary of the corresponding generator of Dⁿ ⊗ (c ⋆ Θ), relative to Θ and c. Its values at coherences are again chosen terms with prescribed image in 𝔉.
 
-**(BREP) Representability with a bound context.** The parameters are:
-- a context Γ;
-- a **positive** context Δ over Γ, with a distinguished object variable X, in which X occurs in the target of each operation only under X, ⊤, homs Hom_X(x, y), cotensors by objects not mentioning X, and finite limits of these; in sources it occurs under finite limits, colimits and tensors by fixed objects, and nowhere contravariantly;
-- a **cone target** Φ = (Θ, θ), a finite diagram context Θ with a substitution θ into Θ over Γ, Δ satisfying the same target condition.
+Cone and Tr_n are **computed** shapes: the cones over (f ; g) ; k and over f ; (g ; k) use different chosen terms Π.
+
+**(BREP) Representability with a bound context.** The parameters are as follows.
+- A context Γ.
+- A **positive** context Δ over Γ, with finitely many distinguished object variables X₁, …, X_m. Each X_i may have a fixed base, that is a map X_i → B_i with B_i over Γ, and then operations into X_i are taken over B_i.
+  - In the target of each operation, X_i occurs only as X_i itself, or inside homs Hom_{X_i}(x, y), cotensors and lax cotensors [K, X_i] by objects K not mentioning the X's, and finite limits of these.
+  - In the source of each operation, X_i occurs only inside finite limits, colimits, and cotensors by fixed objects.
+  - Nothing is contravariant in X_i.
+  - Δ may also contain cell variables between composites of earlier operations, and `inv` marks.
+  - Homs, cotensors and colimits here are the instances of (BREP) itself listed below.
+- A **cone target** Φ = (Θ, θ): a finite diagram context Θ with a substitution θ into Θ over Γ, Δ, whose objects satisfy the target condition.
 
 Write Φ(W) := Cone(Θ; W)[θ]. The rules are:
 ```
 (form)   ∀Δ.Φ : ⋆                                      (Δ bound)
 (leg)    σ : Δ[A/X]               ⟹  π_σ : Φ(∀Δ.Φ)[A/X, σ]
 (cone)   h : σ → τ strong model morphism  ⟹  inv  Φ(h)·π_σ ≅ π_τ
-(intro)  Γ, Δ ⊢ c : Φ(W),  W not mentioning Δ   ⟹  Λ_Δ c : W → ∀Δ.Φ   (Δ bound)
+(intro)  Γ, Δ ⊢ c : Φ(W),  W an object over Γ alone   ⟹   Λ_Δ c : W → ∀Δ.Φ   (Δ bound)
 (β)      inv  π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
-(η)      inv  Λ_Δ(π_{X,Δ} ∘ f) ≅ f
-(higher) Λ on cells, with W ⊗ Dᵏ for W, and coherence of all of these at every level
+(η)      f : W → ∀Δ.Φ             ⟹  inv  Λ_Δ(π_gen ∘ f) ≅ f       (gen the generic model)
+(mark)   for Φ = X_i, each operation of the generic model on ∀Δ.X_i carries its mark in Δ
 ```
-The result type of the leg and the premise of intro are **computed** from Θ through Cone. Instances:
-- empty Δ gives finite (lax, weighted) limits lim_Θ[θ] with their universal cone;
-- Φ = X gives initial models μΔ (INIT), with recursor rec_σ := π_σ, and the uniqueness of model morphisms out of μΔ derived from (cone), (β) and (η).
+A *strong model morphism* is a map of carriers with an `inv` cell for each variable of Δ.
 
-**(FULL) Full sub-objects.** The parameters are an object L, a body c(x) over a point variable x : ⊤ → L, and a list of marks ms. The result is Full(L; x. c ms) : ⋆ with ι : Full → L. The rules are:
-- a factorization ⟨h⟩ of any h : W → L whose points satisfy the marks, with `inv` cells ι ∘ ⟨h⟩ ⇒ h and ⟨ι ∘ f⟩ ⇒ f;
-- full on cells at every level;
-- FULL-mark: c(p) ms for a point p written as a composite ending in ι, in any bracketing.
+The rules hold at every dimension k ≥ 1 as follows.
+- *Λ on cells.* Let u, u′ be parallel (k−1)-cells between maps W → ∀Δ.Φ, and let c be a k-transfor over Γ, Δ from the cone of u to the cone of u′, given in the shape Tr_k(Θ; W)[θ]. Then Λc : u → u′ is a k-cell, with an `inv` comparison between its composite with π_gen and c. If every top component of c is `inv`, then Λc is `inv`.
+- *β and η on cells.* These are the `inv` cylinders over β and η on the boundary.
+- *Coherence.* Λ is natural in W. The (cone) cells are given for cells between model morphisms as well. They respect composites and identities of model morphisms. Each of these statements is witnessed by `inv` cells in every dimension.
+
+The result type of (leg) and the premise of (intro) are **computed** from Θ through Cone. Instances:
+- empty Δ gives finite lax, partially lax and weighted limits lim_Θ[θ] with their universal cone, and so ⊤, products, homs and cotensors;
+- Φ = X_i gives initial models μΔ, with recursor rec_σ := π_σ, and so finite lax and partially lax colimits, as initial cocones.
+
+**(FULL) Full sub-objects.** The parameters are an object L and a cell c(x) over Γ and one point variable x : ⊤ → L. The rules are:
+- Full(L; x. c) : ⋆ with ι : Full(L; x. c) → L;
+- if p : ⊤ → L is written as a composite whose last factor is ι, in some bracketing, then c(p) is `inv`;
+- if h : W → L and c(w ; h) is `inv` over Γ, w : ⊤ → W, then there is ⟨h⟩ : W → Full(L; x. c) with an `inv` cell ι ∘ ⟨h⟩ ⇒ h;
+- for f : W → Full(L; x. c), an `inv` cell ⟨ι ∘ f⟩ ⇒ f;
+- every k-cell between maps W → L whose boundary maps satisfy the premise lifts to a k-cell between the maps ⟨–⟩, with `inv` comparisons, for every k ≥ 1.
 
 Its result types are **templates**.
 
-**(SUB) Wide sub-objects.** For an object L and a set S of levels, Sub(L; S) keeps the cells invertible at the levels in S. Its rules are a factorization, ι, `inv` cells, and a mark rule read on whiskers α ▹ ι. Its result types are **templates**. The case S = all levels is the groupoid core.
+**(SUB) Wide sub-objects.** The parameters are an object L and a finite or cofinite set S of levels ≥ 1. The rules are:
+- Sub(L; S) : ⋆ with ι : Sub(L; S) → L;
+- if α is a cell at a level in S into Sub(L; S), then α ▹ ι is `inv`, and so is α ▹ v for any composite v whose last factor is ι. For levels below the cofinite part of S, α must have domain ⊤. In the cofinite part α itself is `inv`;
+- if h : W → L and h ∘ α is `inv` for the generic cell α of W at each level in S (with domain ⊤ below the cofinite part; in the cofinite part only its first level is asked for, with an arbitrary domain), then there is ⟨h⟩ : W → Sub(L; S) with an `inv` cell ι ∘ ⟨h⟩ ⇒ h;
+- for f : W → Sub(L; S), an `inv` cell ⟨ι ∘ f⟩ ⇒ f;
+- the same for k-cells between maps W → L that satisfy the premise as k-cells.
 
-**(DESC) Descent.** The parameters are a finite context Γ with a marking μ of some positive-dimensional variables, and a diagram γ over Γ. The context **Desc^μ(Γ; γ)** is computed from Γ in four steps:
-1. Take the Gray cylinder Γ ⊗ D¹. Its cells over a coherence of Γ are chosen templates on Q ⊗ D¹ for the coherence's pasting context Q. The construction is literally functorial in substitutions.
+Its result types are **templates**. The case of all levels is the groupoid core. An object C is *k-groupoidal* when it is given with a map s : C → Sub(C; {k, k+1, …}) and an `inv` cell ι ∘ s ⇒ 1_C. If C is k-groupoidal, every cell into C of level ≥ k is `inv`.
+
+**(DESC) Descent.** A *cocartesian fibration* p : E → S is meant in the sense of Gepner–Heine (*Fibrations*, arXiv:2607.18418, Definitions 3.2.3–3.2.9). It is given by cells over the limits above:
+- a left adjoint, with `inv` unit and counit, to the comparison from the pseudo cotensor [D¹, E] to the pseudo comma of p;
+- the dual data on the hom maps Hom_E(x, y) → Hom_S(px, py), and so on at every level;
+- whiskering preserves these lifts.
+
+Write Fib(S) for these data, with their k-cells read componentwise.
+
+The parameters of descent are a finite context Γ, with boundary terms built from variables and coherences, a marking μ of some positive-dimensional variables, and a diagram γ over Γ. Let S be the partially lax colimit of γ, lax along the unmarked variables. The context **Desc^μ(Γ; γ)** is computed from Γ in four steps:
+1. Take the Gray cylinder Γ ⊗ D¹. Its cells over a coherence of Γ are chosen terms on Q ⊗ D¹, for the coherence's pasting context Q, with prescribed image in 𝔉. The construction commutes literally with substitution.
 2. Substitute γ at the end Γ × {1}.
 3. Mark `inv` every transversal cell over a positive-dimensional variable.
 4. Add, for each object x, the cocartesian structure of the transversal map p_x : E_x → γ(x). For each marked arrow f : x → y, mark `inv` the comparison E_x → γ(x) ×_{γ(y)} E_y.
 
-The heads lift along restriction R_μ from fibrations over the partially lax colimit S of γ:
-- glue(e) : ⋆ with gp(e) : glue(e) → S and an `inv` cell R_μ(glue(e)) ≅ e;
-- for each lift θ : R_μ u → R_μ u′, which must be cocartesian when μ leaves a variable unmarked, a cell v : u → u′ over S with an `inv` cell R_μ v ≅ θ.
+Restriction along the colimit's legs is a substitution R_μ from Fib(S) to Desc^μ(Γ; γ). The rules are:
+- for e : Desc^μ(Γ; γ), an object glue(e) with gp(e) : glue(e) → S in Fib(S), and an `inv` cell R_μ(gp(e)) ≅ e;
+- for parallel k-cells u, u′ of Fib(S), k ≥ 0, and θ : R_μ u → R_μ u′, a cell v : u → u′ over S with an `inv` cell R_μ v ≅ θ. If μ leaves a variable unmarked, θ must be cocartesian: its components preserve cocartesian lifts, and its comparison cells along unmarked variables are `inv`;
+- if μ marks every positive-dimensional variable, the comparison colim_Γ[E] → glue(e) is `inv`.
 
 Desc^μ is a **computed** shape.
-
-All of these formers have coherent invertible cylinder actions. The actions are given by their universal properties, so they are unique up to contractible choice. For BREP the action on a change of parameters is Λ of the transported cone.
 
 ## 3. What is known
 
 1. **Head-free case (H0).** For CaTT_G without marks, destructors or heads, T_≈ is conservative over T in every finite context and degree, for the relation ≈ above (unpublished).
 2. **Opaque heads.** If no step of a T_≈ derivation is a congruence step inside a head's arguments or a binder's body, (H0) gives conservativity by abstracting head subterms as variables.
 3. **Generic heads fail.** A head h with arity (x, y : ⋆, f : x → y), type ⋆ and no other rules gives an inhabited T_≈ type h[a, d, (f;g);k] → h[a, d, f;(g;k)] with no T inhabitant.
-4. **Coherent actions do not suffice for binders that compute their result type from the syntax of the body.** Text: <https://github.com/AHartNtkn/CaTTExp/blob/acf04828e4d8d4fff888467b7680272d6df75fd8/notes/conjectures/answered/semistrict-surface-heads-r3-2026-12-22.md#researcher-response-filed-2026-12-22>.
-   - There is a dimension-0 counterexample, for both relations, with contractible, substitution-stable actions.
-   - The binder's result type distinguishes the bodies u_i ; P_{i,j} ; u_j⁻ˡ and u_i ; u_j⁻ˡ, where P_{i,j} is an action comparison.
-5. **A sufficient criterion (same text, §6).** Use labels, a congruence on raw expressions preserved by substitution. Conservativity holds under the following conditions:
-   - (1) the labels contain ≈ and identify pure expressions on a pasting context with equal 𝔉-image;
+4. **Coherent actions do not suffice for arbitrary computed result types** (unpublished).
+   - Take an object-valued binder B(a; t) with body a loop t on a bound point, and marked heads u_t : a → B(a; t). Let i = 1_y and j = 1_y ; 1_y, so B(x; i) ≈ B(x; j).
+   - A second binder H takes a loop s on a bound point x and two parallel arrows r₀, r₁. Its result type is r₀ ⇒ r₀ or r₀ ⇒ r₁, according to whether u_i(x) and its inverses occur an even or odd number of times as arrow factors of s.
+   - All heads can be given contractible coherent actions that commute with substitution. In T every loop s has even parity. In T_≈ the loop u_i ; u_j⁻ˡ is typed and has odd parity, so r₀ ⇒ r₁ is inhabited.
+   - Let P_{i,j} : B(x; i) → B(x; j) be the action at i ≈ j. Then H gives different result types to u_i ; P_{i,j} ; u_j⁻ˡ and u_i ; u_j⁻ˡ.
+5. **A sufficient criterion** (unpublished; by induction on typing). Use labels: an equivalence relation on raw expressions, preserved by all formers and by substitution. Arrow types have equal labels only if their bases, sources and targets do. T_≈ is conservative over T under the following conditions:
+   - (1) labels identify ≈-related expressions, and pure expressions on a pasting context with equal 𝔉-image;
    - (2) equally labelled parameters and bodies give equally labelled bound telescopes and result types, with the same marks;
-   - (2′) side conditions of the rules depend only on labels, or are preserved by the translation;
-   - (3) any two literally parallel raw terms of equal label are joined by a marked raw comparison of identity label.
+   - (2′) the premises of the rules other than typing, such as `inv` premises and positivity, depend only on labels, or are preserved by the translation of T_≈-derivations into T;
+   - (3) any two literally parallel raw terms p, q of equal label are joined by an `inv` raw cell p → q with the label of 1_p.
 
-   Conversely, (3) follows from conservativity given (1), (2) and (2′).
+   A partial converse: if T_≈ is conservative over T and p ≈ q are raw and literally parallel, then p → q is inhabited in T, since it is ≈ p → p. The cell need not be `inv` or have the label of 1_p.
 6. **For 𝒦 (unpublished sketches).**
-   - Conditions (1), (2) and (2′) hold for DES, FULL, SUB and BREP at a fixed bound context.
-   - For Cone the labels must identify Π(Q, B)-instances of equal Gray image. Read in strict ω-categories, the image of P(t) is the join cell c ⋆ ⟦t⟧, so it is determined by ⟦t⟧.
-   - In the Gray kernel, (3) forbids labels coarser than Gray images, because the interchanger is not invertible. Whether the Gray image of Π(Q, B) is fixed by its boundary is not known.
-   - Transport of cones along invertible cylinders is coherently functorial, and so are the BREP actions, for every finite diagram.
+   - *Condition (2)* holds for DES, FULL, SUB, and BREP at a fixed Δ and Θ.
+   - *Cone.* P commutes with substitution. For pure t on a pasting context, the image of P(t) in 𝔉 is the component of the generic lax cone at ⟦t⟧, so it depends only on ⟦t⟧. So (2) holds for Cone on such expressions if labels also identify pure expressions on Cone(Q; c) with equal 𝔉-image. The same applies to Tr_n.
+   - *Labels cannot come from strict ω-categories.* The two composites of a pair of 2-cells in adjacent homs have the same strict image, and no `inv` cell joins them.
+   - *Condition (2′) is not automatic.* The mark rules of FULL and SUB match the written form of a composite. If p = u ; ι then c(p) is `inv`, but the equally labelled p ; 1_L does not match the pattern.
+   - *Actions.* DES has a coherent action. For BREP at a fixed Δ, a change of parameters acts by Λ of the transported cone. Coherence for changes of Δ, and for DESC, is not established.
 
 ## 4. Questions
 
-**Q1 (main).** Let T be CaTT_G with marks and the signature 𝒦 of §2, with all rules of every former at every dimension. Is T_≈ conservative over T, for the wide relation with A, U and D₀, closed under all formers including binder bodies, in every finite context and degree? Equivalently, is there a labelling satisfying (1), (2), (2′) and (3) of item 5? Prove it, or give a counterexample inside 𝒦 with its least failing dimension.
+**Q1 (main).** Let T be CaTT_G with marks and the signature 𝒦 of §2, with all rules of every former at every dimension. Is T_≈ conservative over T, for ≈ with A, U and D₀, closed under all formers including binder bodies, in every finite context and degree? Prove it, for instance by a labelling as in item 5, or give a counterexample inside 𝒦 with its least failing dimension.
 
-**Q2.** If Q1 holds, does the proof extend to the largest class of formers it uses? State that class explicitly: which property of a computed shape (as for Cone, Tr_n and Desc^μ) and of an action (as given by a universal property) the proof needs. If Q1 fails, which former of 𝒦 does the counterexample use, and which restriction of that former restores conservativity?
+**Q2.** If Q1 holds, which properties of a computed shape (Cone, Tr_n, Desc^μ), of an action and of a mark rule does the proof use? State the class of formers it covers. If Q1 fails, which former of 𝒦 does the counterexample use, and which change to that former's rules restores conservativity? If the failure comes only from the written form that a mark rule matches, say so, and decide Q1 with that rule closed under ≈.
 
 ## 5. What counts as an answer
 
-A proof or counterexample covering every finite context and degree for the signature 𝒦 as stated. A counterexample must use only the formers of §2 with their stated rules. A binder that inspects the syntax of its body, as in item 4, is not allowed.
+A proof or counterexample covering every finite context and degree for the signature 𝒦 as stated. A counterexample must use only the formers of §2 with their stated rules, and must work for every admissible choice of the terms Π and of the other chosen terms. A binder that inspects the syntax of its body, as in item 4, is not allowed.

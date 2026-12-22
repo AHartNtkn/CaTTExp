@@ -19,8 +19,11 @@
 --   * `lift-L`, `cocart-L`: the lifts of G are cocartesian for q_L, so
 --     q_L is a (thin) cocartesian fibration and the unit G → L preserves
 --     the chosen lifts (it is the identity on objects);
---   * `fibre`: for q x ≡ c ≡ q y, x ≤_L y iff x ≤ y in the localisation
---     of the fibre G_c at W_c (`Fz c`), the fibre clause;
+--   * `fibre-⇒`, `fibre-⇐`: for q x ≡ c ≡ q y, x ≤_L y iff x ≤ y in the
+--     localisation of the fibre G_c at W_c (`Fz c`), the fibre clause.
+--     It is proved directly; it is also the instance of `bc-⇒`/`bc-⇐`
+--     at X = ⊤, a = c, up to the evident identification of the pullback
+--     with the fibre;
 --   * `bc-⇒`, `bc-⇐`: for every preorder X and every function a into
 --     C, the localisation of the pullback X ×_C G at the pulled-back
 --     marks (x ≡ x′, W g g′) has the same order as X ×_C L: the
@@ -37,8 +40,11 @@
 -- Negative (`module Unstable`): the same G with W = {h′ → h} only, which
 -- is not transport stable (`unstable`).  Then base change fails
 -- (`bc-fails`: g ≤_L k′ but (0, g) ≰ (2, k′) in the localised pullback)
--- and q_L is not cocartesian (`not-cocart`: g ≤_L k′ but lift g 2 = k ≰_L
--- k′).  So the hypothesis τ is needed, also in the thin shadow.
+-- and the unit G → L does not preserve cocartesian lifts (`unit-not-cocart`:
+-- g ≤_L k′ but the G-lift g → k = lift g 2 has k ≰_L k′, so its image is not
+-- q_L-cocartesian).  q_L itself is still a thin cocartesian fibration here
+-- (g → k′ is a cocartesian lift in L); what fails is preservation of lifts
+-- and base change.  So the hypothesis τ is needed, also in the thin shadow.
 --
 -- Not checked here:
 --   * anything above the thin level: CF-hom, CF-wh and the higher cells
@@ -50,7 +56,13 @@
 --   * that `Clo` is the kernel's localising pushout G ⊔_{W×D¹} W × J:
 --     it is the preorder localisation, by `L-unit`/`L-univ` only;
 --   * the kernel syntax of the clause (it is a mark clause in spec §9.2,
---     not encoded in Kernel.agda).
+--     not encoded in Kernel.agda);
+--   * `W-stable` asks W (lift a c) (lift b c) on the nose, slightly
+--     stronger than τ's "up to an invertible cell" (W is not assumed
+--     replete); lifts are a chosen function, not mere existence;
+--   * the negative module states its pullback by hand (`PU`, `WPU`, the
+--     same definitions as `BaseChange`), since `mkData` requires
+--     stability and so cannot be used for it.
 ------------------------------------------------------------------------
 
 module CaTTExp.Descent.LocFib where
@@ -511,7 +523,7 @@ module Unstable where
   bc-fails : (eg ≤U ek′) × ¬ Clo _≤PU_ WPU (x0 , eg , refl) (x2 , ek′ , refl)
   bc-fails = g≤Uk′ , inv-le
 
-  -- q_L is not cocartesian: lift g 2 = k, g ≤_L k′, but k ≰_L k′.
+  -- The unit does not preserve the lift g → k: g ≤_L k′, but k ≰_L k′.
   -- Separating invariant: the indicator of k, monotone and inverting wU.
   isK : E → Bool
   isK ek = true
@@ -548,5 +560,5 @@ module Unstable where
       chain false _ _ _ _ = tt
       chain true true c _ t = t
 
-  not-cocart : (eg ≤U ek′) × (liftE eg c2 ≡ ek) × ¬ (ek ≤U ek′)
-  not-cocart = g≤Uk′ , refl , sep
+  unit-not-cocart : (eg ≤U ek′) × (liftE eg c2 ≡ ek) × ¬ (ek ≤U ek′)
+  unit-not-cocart = g≤Uk′ , refl , sep

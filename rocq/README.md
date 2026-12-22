@@ -256,7 +256,9 @@ evaluated checks (`vm_compute`), which the build reruns.
 | `DimOne.v` | the filler family `k1` for coherences of dimension 1: the ladder over a chain, with `fill` between 1-cells of equal path. Its typing is checked by evaluation on the lengths below, not proved |
 | `GlueTest.v` | composites under the CaTT and Gray side conditions; Q↑Y well formed on discs |
 | `DimOneTest.v` | by evaluation only: `k1` accepted with type exactly `cyl_ty` on chains of length ≤ 3 (CaTT) and ≤ 2 (Gray) for every up-closed selection, and t↑ typed for composites in a chain |
-| `Lid.v` | in the kernel with (DES): the lid of a cell along an inv cylinder (`mark-schemes.md` §9.6, Lemma F), with typing and mark theorems over generic contexts. 1-cells with their fillers in both directions, and 2-cells without the filler (port part R10) |
+| `Lid.v` | in the kernel with (DES): the lid of a 1-cell along an inv cylinder with its filler, in both directions (`mark-schemes.md` §9.6, Lemma F at m = 1; port part R10) |
+| `Triangle.v` | a tool that builds 3-cells by rewriting vertical composites, and with it the triangle cell τ : u ; λ′ ≅ ρ ; u |
+| `LidTwo.v` | Lemma F at m = 2: the lid of a 2-cell and its inv filler, with typing and mark theorems over the generic context. Checking it takes about a minute |
 
 
 `StrictCell.v` defines cells and transport along chain maps.

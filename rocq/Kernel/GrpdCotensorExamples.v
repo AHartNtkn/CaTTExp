@@ -13,10 +13,12 @@ Import ListNotations.
           (id_C, id_C, λ : id ⇒ id ∗₀ id);
      ζ := β₀ : d ∗₀ r ⇒ id_C, inv.
    The datum is a telescope over C: s : C₁C → C and ε : s ∗₀ d ⇒ id_{C₁C}
-   with ε marked inv. Lemma R (s ≅ r) is the span
-     (s ∗₀ d) ∗₀ r ⇒ id ∗₀ r      (ε whiskered by r, inv)
-     s ∗₀ (d ∗₀ r) ⇒ s ∗₀ id      (s whiskered by ζ, inv),
-   up to the associator and unitors.
+   with ε marked inv. Lemma R (s ≅ r) rests on two cells, checked here
+   to be typed at their stated types and inv:
+     (s ∗₀ d) ∗₀ r ⇒ id ∗₀ r      (ε whiskered by r)
+     s ∗₀ (d ∗₀ r) ⇒ s ∗₀ id      (s whiskered by ζ).
+   They are NOT composed here into a cell s ≅ r; that composite also needs
+   the associator, the two unitors and an inverse of the first leg.
 
    What is NOT here: the mark clause itself. The kernel's [grpd 1] is still
    a primitive mark (Kernel/Marks.v); concluding it from the datum, and the
@@ -66,7 +68,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example datum_mark_read : (jinv (judge datum D (var 2)), jinv (judge [] D (var 2))) = (true, false).
 Proof. vm_compute. reflexivity. Qed.
 
-(* Lemma R's span *)
+(* the two cells behind Lemma R, at their stated types *)
 Definition rwh_ctx := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3); star; obs 1 5].
 Definition rwh_ty : Ty name :=
   arr (obs 0 5) (wh 0 0 (obs 0 1) (var 2) (obs 1 5) (var 6)) (wh 0 0 (obs 0 1) (var 3) (obs 1 5) (var 6)).
@@ -75,7 +77,10 @@ Definition sζ : Tm name := wh 0 1 (arr star C1 (var 0)) (var 1) (tyof Cx ζ1) �
 Example lemma_R_span :
   (checks datum D εr (arr (arr star C1 (var 0)) (wh 0 0 (arr star C1 C1) sd (arr star C1 (var 0)) r1)
                                                (wh 0 0 (arr star C1 C1) idC1 (arr star C1 (var 0)) r1)),
-   ty datum D sζ, jinv (judge datum D εr), jinv (judge datum D sζ)) = (true, true, true, true).
+   checks datum D sζ (arr (arr star C1 (var 0))
+     (wh 0 0 (arr star C1 (var 0)) (var 1) (obs 0 0) (wh 0 0 (arr star (var 0) C1) d1 (arr star C1 (var 0)) r1))
+     (wh 0 0 (arr star C1 (var 0)) (var 1) (obs 0 0) idx)),
+   jinv (judge datum D εr), jinv (judge datum D sζ)) = (true, true, true, true).
 Proof. vm_compute. reflexivity. Qed.
 (* control: without the mark on ε, its whisker by r is not inv *)
 Example lemma_R_needs_mark : jinv (judge [] D εr) = false.

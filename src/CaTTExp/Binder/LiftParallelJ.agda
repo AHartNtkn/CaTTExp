@@ -11,8 +11,9 @@
 --   J(R, N) := ρ⁻¹_R ∗ β⁻ ∗ β ∗ ρ_N
 --
 -- over H := ∀(Y, y : B → Y).Y at the model (B, 1_B): β is at the body
--- N ; y (plain closure), β⁻ at the same index with the binder
--- occurrence of R in its instantiated face declared (Binder/Lift's
+-- N ; y (plain closure), β⁻ at the same body and model, closed over
+-- all of Γ (a target must be closed over P, and R's head mentions Z),
+-- with the binder occurrence of R in its instantiated face declared (Binder/Lift's
 -- declared targets), so both share the composite face Λ_H(N ; y) ; π.
 --
 -- Instance: over Γ := (A, X, x : A → X, Z), U := ∀(Y, y : A → Y).Y,
@@ -21,7 +22,8 @@
 -- same type and erasure and differ as closed terms. B := X. Checked by
 -- refl: the pieces are typed and match end to end, J has exactly the
 -- type R ⇒ N, and (negative) the same chain with the undeclared β⁻ is
--- rejected. One instance; the ∀-target branch (η, η⁻) and the
+-- rejected: that β⁻ types, but its source N ; 1 misses ρ⁻¹_R's target
+-- R ; 1 (the chain J(N, N) built with it is accepted, `JNN`). One instance; the ∀-target branch (η, η⁻) and the
 -- cancellation J(R, N) ∗ J(N, R) ⇛ id are not built.
 ------------------------------------------------------------------------
 module CaTTExp.Binder.LiftParallelJ where
@@ -80,15 +82,6 @@ codesI = mapL code (occTy (bres (old (brep kBetaI pt)) 0 TelH))
   mapL f [] = []
   mapL f (x ∷ xs) = f x ∷ mapL f xs
 
-codeTel : List Nat
-codeTel = mapL tel (occTy (bres (old (brep kBetaI pt)) 0 TelH))
-  where
-  mapL : {A B : Set} → (A → B) → List A → List B
-  mapL f [] = []
-  mapL f (x ∷ xs) = f x ∷ mapL f xs
-  tel : Tm → Nat
-  tel (bnd _ _ Δ _) = len Δ
-  tel _ = 0
 
 ------------------------------------------------------------------------
 -- Closed side.
@@ -117,8 +110,8 @@ argsH = vars 4 CS.++ₛ closeSubH
   closeSubH : Subᶜ
   closeSubH = CS.⟨⟩ CS.,ₛ CS.var 1 CS.,ₛ closeIn Γ idX
 
--- β at the body uN ; y (plain closure), and β⁻ at the same index but
--- with the occurrence of g in its instantiated face declared g₄.
+-- β at the body uN ; y (plain closure), and β⁻ at the same body and
+-- model, closed over all of Γ, with the occurrence of g in its instantiated face declared g₄.
 βc βIc : Tmᶜ
 βc  = closeIn Γ βH
 βIc = CS.bnd (old (brep kBetaI pt) , 4 , 2) 0 (Pᶜ CS.⧺ (stars 1 CS.ε CS.▸ entry g₄) CS.⧺ upTel 2 TelLH) argsH
@@ -206,5 +199,18 @@ _ = refl
 _ : probeJ2 ≡ true ∷ true ∷ true ∷ true ∷ true ∷ []
 _ = refl
 
-_ : isJ (tyc JBad) ≡ false
+JNN : Tmᶜ
+JNN = closeIn (P3.Qn 4) J₀ CS.[ σNN ]tm
+  where
+  βIu ρIN : Tmᶜ
+  βIu = closeIn Γ βIH
+  ρIN = at₁ uN ρI
+  σNN : Subᶜ
+  σNN = CS.⟨⟩ CS.,ₛ CS.var 0 CS.,ₛ CS.var 1 CS.,ₛ uN
+         CS.,ₛ tgtT (tyc ρIN) CS.,ₛ ρIN
+         CS.,ₛ tgtT (tyc βIu) CS.,ₛ βIu
+         CS.,ₛ tgtT (tyc βc) CS.,ₛ βc
+         CS.,ₛ uN CS.,ₛ ρc
+
+_ : isJ (tyc JBad) ∷ isJ (tyc JNN) ∷ [] ≡ false ∷ true ∷ []
 _ = refl

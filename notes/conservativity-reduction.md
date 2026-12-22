@@ -253,6 +253,12 @@ So the elaborator already reports exactly in the scalar case, and it applies Way
   - **(b) insertion at argument mismatches:** two parallel coherences over one pasting presentation are joined by one coherence (the coherence rule, over the common refinement given by Lemma CR), and the elaborator inserts that join where the mismatch occurs. This is the "automatic insertion" of Q0.3 applied at argument positions, as Q8.3 already does for currying.
 
   (a) is cheap and fixes the corpus. (b) is what (I2) needs in general.
+- **(I2) for repair (b), sketch (2026-12-22) [argued, unchecked].**
+  - *Setting.* Let c₁ = coh_{Δ₁}[τ₁] and c₂ = coh_{Δ₂}[τ₂] be two inserted cells u ⇝ v, for example the author's `assoc` and the filler's `ins[…]`. Each Δᵢ presents the **pair** (u, v): a prefix of u and a prefix of v that expose the same boundary, with each occurrence its own variable (T₁'s generalisation).
+  - *Lemma U for pairs.* Treat (u, v) as one tree under a virtual node whose two children must agree on their whole boundary. Then the locality argument of PR 1836 §1 applies verbatim, since producers of exposed nodes are still unique. So Δ₁ ∪ Δ₂ is typable, and Lemma CR gives Δ₃ with positional ρᵢ.
+  - *The join.* cᵢ[ρᵢ] are cells over Δ₃ with identity 𝔉-image, so they are coherence instances over a pasting context. Hence they are joined by coh_{Δ₃}. The join's own boundary is the pair (c₁[ρ₁], c₂[ρ₂]), which again has a pasting presentation, namely Δ₃. So joins of joins work the same way, in every dimension.
+  - *Why ℓ stays out.* T₁ gives every occurrence its own variable, so ρᵢ respect positions. A loop of insertions therefore returns each occurrence to its position (§5″ item 5).
+  - *To check.* First, Lemma U for pairs by brute force: extend `prefixes.py` with the virtual node. Second, that T₁'s retry, which keeps maximal common subterms whole, still yields a typable pair-prefix. It yields a coarser one, so Lemma U applies.
 
 **Surface features of the spec under Way E.** All of them survive, because none needs global conversion:
 - holes and the filler tactics (Q5.1 C, Q9.4 B);

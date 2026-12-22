@@ -1,6 +1,6 @@
 # Check of (K2′), generator-wise lid transport (`grpd-datum.md` §7.1.4, item 3′, PR 1841)
 
-*Thread "Check the DJ over L derivation", 2026-12-22, at the coordinator's request. Argument level, by hand. I checked Lemma F (`mark-schemes.md` §9.6) earlier, in `reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`.*
+*Thread "Check the DJ over L derivation", 2026-12-22, at the coordinator's request. Argument level, by hand. I checked Lemma F (`mark-schemes.md` §9.6) earlier, in `archive/reviews/mark-schemes-9-6-lemma-f-and-lid-check-2026-12-22.md`.*
 
 ## 0. Verdict
 

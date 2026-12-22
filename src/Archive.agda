@@ -143,6 +143,7 @@ import CaTTExp.Naturality.WhiskerRCL
 import CaTTExp.Naturality.ColumnRC
 import CaTTExp.Naturality.CohRC
 import CaTTExp.Naturality.ChainCyl
+import CaTTExp.Naturality.ChainTop
 import CaTTExp.RCProc.StrictTop
 import CaTTExp.RCProc.StrictTopExamples
 import CaTTExp.RCProc.FullE
@@ -165,6 +166,7 @@ import CaTTExp.RCProc.StrictGen
 import CaTTExp.RCProc.ThmA
 import CaTTExp.RCProc.Key2Dec
 import CaTTExp.RCProc.Key2Complete
+import CaTTExp.RCProc.StrictTopSub
 import CaTTExp.RCProc.RcThmA
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity

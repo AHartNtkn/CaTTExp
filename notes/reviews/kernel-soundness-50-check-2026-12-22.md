@@ -4,7 +4,7 @@
 
 ## Verdict
 
-**The additions are sound and glue as §50 says, once two missing pieces are put back (F1, F2).** I found no rule that fails. (EQ-pt) holds in the marked gluing, including its syntactic part. **The conservativity column argues the wrong way (F3).** Canonicity gives the conclusion instead. Several lines are behind the spec on main (F5).
+**The additions are sound and glue as §50 says, once two missing pieces are put back (F1, F2) and the SUB steps inside two older proofs are replaced (F6).** I found no rule that fails. (EQ-pt) holds in the marked gluing, including its syntactic part. **The conservativity column argues the wrong way (F3).** Canonicity gives the conclusion instead. Several lines are behind the spec on main (F5).
 
 | Addition | Sound | Canonicity | Note |
 |---|---|---|---|
@@ -23,6 +23,8 @@
 The question was whether a map of the gluing that hits every groupoid point is an equivalence, *including its syntactic part*. A map of triples (S, X, s) is an equivalence when both parts are.
 
 **The syntactic part does not come from points at all.** From premises that hold in the gluing one gets a syntactic derivation of both premises. So the rule itself applies in the syntax and gives v `inv`. So v is in the class D, and E_D makes D-cells equivalences. No statement "points detect equivalences in the syntax" is used, and none is available: E_D is not known to satisfy it for maps that are not already `inv`. So the rule must be in the kernel for this step, and a glued map that only happens to hit every point need not be an equivalence. That is no gap, since the gluing is only asked to follow derivations.
+
+*In other contexts.* The premise at w is about a term in an extended context, which closed points of E_D do not detect. So the syntactic side of the premise has to be the term itself, translated to the shape in question, and not a choice made at closed points (`reviews/theorem-r-rev3-and-gluing-47-check-2026-12-22.md` §2.4). The argument above has this form: it applies the rule to the translated derivation.
 
 *Does putting v into D add something?* D changes nothing beyond what every evidenced `inv` does. v's inverse and cancellation cells are terms by (DES), and they are again in D.
 
@@ -54,7 +56,7 @@ The question was whether a map of the gluing that hits every groupoid point is a
 3. *Covariance.* V_d(f) := ⟨[⟦Dᵈ⟧, f] ∘ ι⟩ exists, because maps preserve invertible cells.
 4. *Change of algebra.* Pullback along G(TM) → G(TM′) commutes with the construction, by item 2.
 5. *Marked entries into V_d(T).* ι is full, so a cell of dimension ≥ 1 is invertible in V_d(T)′ exactly when it is in [Dᵈ, T′(U)]. This is (FULL-inv).
-6. *Spans.* Limits and the test are computed at the vertices.
+6. *Diagrams.* In a J-diagram, FULL's test at a vertex j ranges over all of j/J (§2.1 of the review just cited). Here the test is `inv`, and every transition is a map, so it preserves invertible cells. So the test at j alone implies the others, and V_d is computed at the vertices. This would fail for tests such as `ps`.
 7. *The relative source* [⟦Dᵈ⟧, X] ×_{[⟦Dᵈ⟧, B]} V_d(B) is a limit whose last factor is fixed.
 
 So row 23 should be replaced and not dropped, and row 26 should cite the replacement.
@@ -92,6 +94,12 @@ If GT′ and the proposition in `reviews/globe-test-gt-check-2026-12-22.md` §3 
 - *The citation is wrong.* `conservativity-reduction.md` §9, C3 is about lemma names used as rigid heads. The unfolding of opaque definitions is the second corollary of §40.1.
 - *The third sense* is conservativity of the surface T_≈ (`conservativity-reduction.md` §11). It is a separate theorem with its own open steps, and §50 should say that it does not claim it.
 
+**F6: SUB inside the proofs of rows 17 and 18** (raised by "Review the Rocq port"). §50 says that these now go through the datum, V_d and Core_def, without saying where. The replacements exist, and each should be cited:
+- *Row 18,* `rule-replacements.md` Part B. In B.2 step 1, a point of W factors through Core(W) by (CORE-uni), since ⊤ is `grpd_1`, so every cell 𝒦(X, ⊤) is `inv`. In B.3 step 5, SUB-uni at 1_C with a tail is (GRPD-intro) at k = n + 1, whose premise is the cell clause just proved, for every X. Steps B.2 and B.3 use (INV-pt), which now comes from (EQ-pt).
+- *Row 17,* `truncation-of-initial-models.md` §2(d). `linv_p` is Lemma V, checked for unbased sorts. `grpd_k` is (O-init-g), by its new route. That file's introduction (line 9) and its table of rules still name SUB.
+
+(CYL-ind) had no line in §50 when I started. It has one on main now (from the same reading), which I have not checked.
+
 **F5: lines behind main.**
 - The introduction still says "spec text in draft PR 2294". That PR is merged.
 - *T_k.* "Once each lifting rule is proved for its body": `k-core-theorem.md` now proves it, and it is checked with fixes K1–K3.
@@ -104,7 +112,7 @@ If GT′ and the proposition in `reviews/globe-test-gt-check-2026-12-22.md` §3 
 
 | Item | Owner |
 |---|---|
-| Apply F1–F5; put §2's target clause in as the new row 23 | "Prove the whole kernel sound" |
+| Apply F1–F6; put §2's target clause in as the new row 23 | "Prove the whole kernel sound" |
 | The phrase about tower-free evidence in the spec | "Get the groupoid core by comprehension" |
 | A second reading of §2's target clause, which is new | the coordinator to assign |
 | Second reading of the derivations of (OBJ-gap) and the (GLB) form | "Derive groupoid marks from the core", as arranged |

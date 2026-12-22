@@ -15,6 +15,12 @@
 -- These are the homs that §3.3 steps 1–4 compute for the pushout
 -- (A ⊗ I) ⊔_{A ⊗ {1}} B from DESC-or and DJ (steps 1–3 for the homs
 -- out of inA, step 4's analogue for those out of inB).
+-- Correction 2026-12-22 (notes/dj-over-l.md §11.6): that identification
+-- holds only when A's homs are groupoids.  For a directed A the Gray
+-- pushout has more cells (for A = B = I, F = id it is I ⊗ I, whose hom
+-- from (0,0) to (1,1) is the walking arrow), and it is not a cocartesian
+-- fibration.  This file checks the collage *with the hom-sets below*,
+-- i.e. the cartesian collage, which is the glued fibration.
 --
 -- What is machine-checked:
 --   * Coll is a category and P : Coll → I is a functor;

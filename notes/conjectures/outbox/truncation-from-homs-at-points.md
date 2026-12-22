@@ -8,7 +8,7 @@ A **model** is a presentable (∞,1)-category 𝒦 with the structure below. �
 
 1. **Gray structure.** A biclosed monoidal structure ⊗ on 𝒦 with unit ⊤, and a colimit-preserving monoidal functor 𝒞 → 𝒦 that preserves ⊤. The images of the globes are again written Dᵏ. For objects W, C, a *k-cell of 𝒦(W, C)* is a map W ⊗ Dᵏ → C. For k ≥ 1 it is *invertible* if it factors through W ⊗ Dᵏ → W ⊗ Dᵏ⁻¹, the collapse of the top cell. A *point* of C is a map ⊤ → C, and a *cell of C* is a cell of 𝒦(⊤, C). For points x, y of C, Hom_C(x, y) is the fibre over (x, y) of the lax cotensor [D¹, C] → C × C, where maps W → [D¹, C] are maps W ⊗ D¹ → C.
 2. **Groupoids.** C is *k-groupoidal* if every cell of 𝒦(W, C) of dimension ≥ k is invertible, for every W. A *groupoid* is a 1-groupoidal object.
-3. **Descent.** p : E → S is a *cocartesian fibration* if 1-cells of S lift to cocartesian 1-cells of E, also for families W × D¹ → S with a parameter W, and the maps on homs are fibrations with the dual lifting property, at every level. Pullback along a cocartesian fibration preserves colimits. Cocartesian fibrations over a colimit S = colim Sᵢ are the same as compatible families of cocartesian fibrations over the Sᵢ, with equivalences as transition maps. Cocartesian fibrations over a lax colimit of a graph of objects are the same as families with arbitrary maps as transitions along the arrows. The same holds for those maps between fibrations over S that preserve cocartesian cells at every level and are compatible with the transitions up to invertible cells, and likewise for the higher cells between such maps.
+3. **Descent.** p : E → S is a *cocartesian fibration* if 1-cells of S lift to cocartesian 1-cells of E, also for families W × D¹ → S with a parameter W (the pseudo reading; no lifts are assumed for lax families W ⊗ D¹ → S), and the maps on homs are fibrations with the dual lifting property, at every level. Pullback along a cocartesian fibration preserves colimits. Cocartesian fibrations over a colimit S = colim Sᵢ are the same as compatible families of cocartesian fibrations over the Sᵢ, with equivalences as transition maps. Cocartesian fibrations over a lax colimit of a graph of objects are the same as families with arbitrary maps as transitions along the arrows. The same holds for those maps between fibrations over S that preserve cocartesian cells at every level and are compatible with the transitions up to invertible cells, and likewise for the higher cells between such maps.
 
    *Free fibrations.* For a point a of C, the lax slice a ↓ C → C is the free cocartesian fibration on a, and C ↓ a → C is the free one of the dual variance. Their fibres over y are Hom_C(a, y) and Hom_C(y, a). This follows from the definition and the lax cotensor, and so does the version for a map q : W → C in place of a. With descent it computes homs out of a, or into a, in a glued object.
 4. **Full sub-objects.** For a property φ of points of C that is invariant under equivalence and is one of "a given cell c(x) is invertible", "a given object D(x) is k-groupoidal" or "a given object D(x) is n-truncated" (defined below), with c or D a construction in x, there is a mono Full(C; φ) → C. A map h : W → C factors through it as soon as h ∘ w has φ for every point w of W. Every cell between maps into Full(C; φ), taken in C, lifts. Conversely, every *point* of C that factors through Full(C; φ) has φ. (Nothing is asserted about φ over other objects W → Full(C; φ).) Points are maps out of ⊤ here, without a parameter. This restricts the models: it forces every object without points to be empty (see the follow-up). So ω-categories internal to an ∞-topos 𝒳 form a model only if every non-initial object of 𝒳 has a global point. For 𝒳 = 𝒮 × 𝒮, pairs of spaces, this item fails already at C = ⊤.
@@ -21,6 +21,9 @@ A **model** is a presentable (∞,1)-category 𝒦 with the structure below. �
    - Let p, q ≥ 1. Suppose every cell of P of dimension j with 1 ≤ j < p is invertible, every cell of Q of dimension j with 1 ≤ j < q is invertible, and Z is (p + q)-groupoidal. Then every map P ⊗ Q → Z inverts all mixed cells.
    - If P or Q is a groupoid, every map P ⊗ Q → Z inverts all mixed cells, for every Z.
 7. **Fibrewise localisation.** Let q : G → S be a cocartesian fibration and w : W × D¹ → G a family of arrows, with W arbitrary, whose arrows lie in the fibres of q and are carried to arrows of the family by cocartesian transport. Let L := G ⊔_{W × D¹} W be the localisation of G at w. Then L → S is a cocartesian fibration, G → L preserves cocartesian cells at every level, and the formation of L commutes with base change along every X → S. A map of fibrations that preserves cocartesian cells and carries one such family into another induces a map of the localisations that preserves cocartesian cells.
+8. **Points and cores.**
+   - *(P), the point test.* A map W × D¹ → Z factors through the projection W × D¹ → W as soon as its restriction along every U → W, U a groupoid, does.
+   - Every W has a *groupoid core*: a groupoid Core(W) → W through which every map from a groupoid to W factors uniquely.
 
 **Truncation.** Let P_m(C) be the object of parallel pairs of (m − 1)-cells of C, the lax cotensor of C by ∂Dᵐ. For n ≥ 0, C is *n-truncated* if it is (n + 1)-groupoidal and the universal pair over P_{n+2}(C) has a filler. Equivalently, for every W, cells of 𝒦(W, C) above dimension n are invertible and any two parallel (n + 1)-cells of 𝒦(W, C) are joined by a cell. In 𝒞 these are the (n, n)-categories.
 
@@ -28,7 +31,7 @@ A **model** is a presentable (∞,1)-category 𝒦 with the structure below. �
 
 *A partial answer has been received. The section "Follow-up" at the end says what is now known and asks what is left.*
 
-Let n ≥ 1, and suppose Hom_C(x, y) is (n − 1)-truncated for all points x, y of C. Is C n-truncated, in every model? Give a proof from 1–7, or a model and an object C where it fails. If it fails, give the weakest additional principle that implies it.
+Let n ≥ 1, and suppose Hom_C(x, y) is (n − 1)-truncated for all points x, y of C. Is C n-truncated, in every model? Give a proof from 1–8, or a model and an object C where it fails. If it fails, give the weakest additional principle that implies it.
 
 A proof should be finitary if possible: it should use the universal properties for finitely many diagrams, and not a colimit indexed by the points of C.
 
@@ -56,7 +59,7 @@ In a formal language for (∞,ω)-categories whose constructions are given by un
 
 ## What would count as a solution
 
-A proof from the listed structure, a countermodel with the verification that 1–7 hold in it, or a reference.
+A proof from the listed structure, a countermodel with the verification that 1–8 hold in it, or a reference.
 
 ## Literature
 
@@ -67,17 +70,34 @@ A proof from the listed structure, a countermodel with the verification that 1�
 
 ## Follow-up
 
-*Third revision. This section replaces all earlier versions. In the setting, item 3 now says that lifts are for families W × D¹ → S, and item 4 says explicitly that points are maps out of ⊤ and what this excludes. The question about the source variable is answered and is dropped. What is left is the point test (P), now with a smaller smallest case, and a finite form of your argument.*
+*Fourth revision. This section replaces all earlier versions. In the setting, item 8 is new: the point test (P) is now one of the listed rules, so you may use it. Item 3 says which reading of the fibration axiom is meant. The lead question is now the finite form of your argument. Whether (P) follows from the other items is the second question.*
 
-Thank you for the three answers. The last one shows that, given (P) below, a map of cartesian fibrations that preserves cartesian cells is an equivalence as soon as it is one over every groupoid. The same was known for cocartesian fibrations. So **given (P), the answer to the question at the top is yes, for every C.** Everything in this section is at the level of a sketch.
+Thank you for the three answers. The last one shows that, given (P), a map of cartesian fibrations that preserves cartesian cells is an equivalence as soon as it is one over every groupoid. The same was known for cocartesian fibrations. So **with item 8 the answer to the question at the top is yes, for every C.** Everything in this section is at the level of a sketch.
 
-**The point test.**
+**What is missing.** The proof shows that a filler exists. It does not construct it by finitely many uses of the items. In a formal language n-truncation is a structure, and only a finite construction gives the filler as a term.
 
-(P) A map W × D¹ → Z factors through the projection W × D¹ → W as soon as its restriction along every U → W, U a groupoid, does.
+By *finite* we mean: finitely many uses of items 1–8, for a generic object C, with finite limits, finite colimits, free fibrations, gluing by descent, localisation at one family, and cores. (P) may be used for finitely many W and Z, with its premise checked for a generic groupoid U → W. The adjoint functor theorem, infinite resolutions, and coproducts over all points or all small groupoids are not allowed.
 
-(P) holds in 𝒞, and it is not among items 1–7. Item 4 does not give it: the full sub-object of W on the points where the arrow is invertible is all of W, but item 4 asserts nothing about the arrow over W itself. Item 7 does not give it either, because it inverts a family as a cell over W.
+**Notation.** B = [Dⁿ, C], E = [∂Dⁿ⁺², C], and r : E → B is the restriction to one n-face. C is n-truncated exactly when r is an equivalence, and the filler is read off from an inverse of r. For y : U → C, write r_y : E_y → B_y for the restriction to the target pole y. It is a map over S = C × U that preserves cartesian cells.
 
-**What is known about (P), without assuming it.**
+**The steps, and which are finite.**
+1. *Over groupoids in both poles.* r is an equivalence over U × U′ → C × C. The proof takes the object of inverse data of a map over a groupoid base, and shows that it is all of the base because it contains all points. That object is built from the mapping object Map_G(Y, X) over the groupoid base G. We have no finite construction of it when G is not a set.
+2. *Cocartesian detection.* This is finite. For a : F → F′ over W, preserving cocartesian cells, there is a cocartesian fibration M(a) → W × D¹ with ends F and F′ and transition a, by gluing over D¹ and pullbacks. Put V := Core(W). By (P), (W × D¹) ⊔_{V × D¹} V is W. If a is an equivalence over V, then M(a) descends to W, so it is constant along D¹.
+3. *Cartesian detection.* Your proof represents L ↦ Map(L ×_S X, Z) by a cocartesian fibration D_Z(X) → S. It uses the adjoint functor theorem and a resolution of X by free cartesian fibrations.
+
+**What we can do finitely towards step 3.**
+- *Colimits.* Let X → S be a cartesian fibration and let S be the colimit of a finite diagram u_j : U_j → S. Then X is the colimit of the U_j ×_S X. Indeed U_j ×_S X is a retract of (u_j ↓ S) ×_S X, naturally in j, by x ↦ g*x for g : u_j(w) → s and x over s. The colimit of the (u_j ↓ S) ×_S X is given by your lemma on total spaces, for this one diagram. This does not give detection: it presents X, but it does not show that a family of cartesian fibrations over the U_j comes from S.
+- *Sieves.* Let K → S be a mono and a cartesian fibration, and let every map from a groupoid to S factor through K. Then K = S. Indeed K ↓ S → S ↓ S is a map of cocartesian fibrations over the target, and it preserves cocartesian cells. Over a groupoid u : U → S it is an equivalence, because an arrow s → u with u in K has s in K. By step 2 it is an equivalence, and at the identity arrows this says that every s lies in K.
+- *Reduction to a terminal point.* The argument for sieves applied to a general a : X → Y gives X ↓ S → Y ↓ S. It is enough that this is an equivalence over groupoids u : U → S. So S may be replaced by S ↓ u. That does not lead further, because the fibres of X over S ↓ u are not determined by those over u.
+
+### Follow-up questions
+
+1. **A finite form.** Is there a finite construction, in the sense above, of an inverse of r from the hypothesis on homs? The parts that are missing are step 1, for a groupoid base that is not a set, and step 3, for the one map r_y. For step 3, for example: can D_Z(X), with X = E_y and Z = X, be built finitely? Or can a cartesian fibration over S × D¹ that is constant over Core(S) × D¹ be shown finitely to be constant along D¹? If there is no finite construction, which single principle about fibrations, sound in 𝒞 and as weak as possible, supplies one?
+2. **The point test.** Does (P) follow from items 1–7, for all W and Z? Give a proof, or a model of items 1–7 in which it fails. The smallest case is whether an object T as described below must be ⊤. For a positive answer in that case, (Cyl) below, for the pullbacks of s ↓ ΣT to arbitrary A → ΣT, is enough. A model with such a T ≠ ⊤ would answer both (P) and the question at the top, without item 8, negatively.
+
+### Background to question 2: the point test without assuming it
+
+In this part only items 1–7 are assumed. Item 4 does not give (P): the full sub-object of W on the points where the arrow is invertible is all of W, but item 4 asserts nothing about the arrow over W itself. Item 7 does not give it either, because it inverts a family as a cell over W.
 - *Cells.* It holds when W is a colimit of objects U ⊗ Dᵏ with U a groupoid. So it holds in every model in which such colimits give all objects. A countermodel must contain objects that are not of this form.
 - *Fibrations as tests.* Let S be 2-groupoidal with all arrows ⊤ ⊗ D¹ → S invertible, and let A → S be a cocartesian fibration such that every point of S lifts to A. Then a map S × D¹ → Z collapses as soon as its restriction to A × D¹ does. This is your last answer, by item 7.
 - *Objects without points.* In every model, an object W with no map ⊤ → W is empty. This uses item 4 with points out of ⊤. Let F be the full sub-object of ⊤ on the points where the arrow of D¹ is invertible. If that arrow is not invertible, F has no points. F → ⊤ is a mono, so F is a groupoid, and the first bullet of "It holds when C is a groupoid" gives F = ∅. By item 4, W → ⊤ factors through F. (If the arrow is invertible, every object is a groupoid, and the same bullet applies to W.)
@@ -99,8 +119,3 @@ Moreover, every map U ⊗ Dᵏ → T with U a groupoid is constant at 0, but the
 Let Y be 2-groupoidal with all arrows ⊤ ⊗ D¹ → Y invertible, and let s be the source pole of ΣY. The free fibration s ↓ ΣY has fibres ⊤ and Y, and its transition along Y ⊗ D¹ → ΣY is the identity of Y. If (Cyl) holds for the pullbacks of s ↓ ΣY along all maps A → ΣY, then s ↓ ΣY is pulled back from the localisation Z of ΣY at the 3-groupoidal objects. By item 6 with (p, q) = (2, 1), the map Y ⊗ D¹ → Z inverts all mixed cells. So the transition along the 2-cell of Z given by any arrow X ⊗ D¹ → Y is invertible. That transition is the arrow itself, so Y is a groupoid. The same use of item 6, without (Cyl), shows that T is not Hom_Z(z, z′) for any 3-groupoidal Z.
 
 (Cyl) holds when A = ⊤, when E = A and when E = A × B. It is local in A by item 3, that is, it holds for a colimit of objects A when it holds for the pieces. For free fibrations q ↓ A it is local in q as well, by your lemma on total spaces.
-
-### Follow-up questions
-
-1. **The point test.** Does (P) follow from items 1–7, for all W and Z? Give a proof, or a model of items 1–7 in which it fails. The smallest case is whether an object T as above must be ⊤. For a positive answer in that case, (Cyl) for the pullbacks of s ↓ ΣT to arbitrary A → ΣT is enough. A model with such a T ≠ ⊤ would answer both (P) and the question at the top negatively. If (P) fails only in other cases, does the question at the top fail in that model?
-2. **A finite form.** Assume (P). Your proof for the source variable uses the adjoint functor theorem for D_Z(X), and an infinite resolution of X by free cartesian fibrations. The detection step also uses a coproduct over all points of the base. Is there a proof that uses finitely many of the constructions in items 1–7, for a generic object C? (P) may be used as a rule, for finitely many W and Z, with its premise checked for a generic groupoid U → W. You may also assume that every W has a groupoid core, that is, a groupoid K → W through which every map from a groupoid to W factors uniquely. It replaces the coproduct of points. It is enough to treat the restriction r over C × U, for U → C a groupoid in the target variable. For example, can the representing object D_Z(X), with X = [∂Dⁿ⁺², C] restricted to C × U and Z = X, be built by finite limits, colimits and descent? In a formal language, only such a proof gives a derivation of the filler that n-truncation asks for.

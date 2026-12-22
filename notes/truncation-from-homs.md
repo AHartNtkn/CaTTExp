@@ -255,7 +255,7 @@ Source: [the response](conjectures/answered/truncation-from-homs-at-points-sourc
                ⟹   α inv
 
 - *Form.* The premise binds one point variable, as FULL-uni's does. The conclusion is a mark. It adds no term, no definitional equality and no universe, and the mark judgment decides it.
-- *Soundness* [argument level, not checked]. In Cat_ω, α ps says that the adjunct W ⊗ Dᵏ → Z inverts c ⊗ τ_k for every cell c of W of dimension ≥ 1 (Theorem 2.2′ of `invertibility-markings.md`). The premise says the same for the objects c. Together they say that it factors through W ⊗ σ_k.
+- *Soundness* [argument level; checked twice, `reviews/inv-pt-check-2026-12-22.md` and `reviews/inv-pt-independent-check-2026-12-22.md`]. In Cat_ω, α ps says that the adjunct W ⊗ Dᵏ → Z inverts c ⊗ τ_k for every cell c of W of dimension ≥ 1 (Theorem 2.2′ of `invertibility-markings.md`). The premise says the same for the objects c. Together they say that it factors through W ⊗ σ_k.
 - *Strength.* The case k = 1 is (P). Whether the higher cases follow from it is not shown here.
 - *The converse* is already available: (INV⇒PS), and stability of `inv` under composition with w. So a cell between maps would be `inv` exactly when it is `ps` and `inv` at a generic point.
 
@@ -270,7 +270,7 @@ Source: [the response](conjectures/answered/truncation-from-homs-at-points-sourc
 | Used by the cores line (gluing lemma, restriction of testing fibrations) | no | yes |
 | Used by (Inv-ff), `universe-classifiers-higher.md` §8 | no | yes, with (Ps×) |
 
-So (INV-pt) is the better primitive in content. It is smaller, it serves both lines, and it explains (T-hom-pt). But it cannot replace (T-hom-pt) in the kernel yet. `trunc n` is a structure, so the kernel needs the filler as a term, and the proof in presentable models gives none. **Recommendation:** add (INV-pt) for the cores line once its soundness is checked, and keep (T-hom-pt) until there is a finite derivation. If (P) turns out to be derivable, only the finite derivation is missing.
+So (INV-pt) is the better primitive in content. It is smaller, it serves both lines, and it explains (T-hom-pt). But it cannot replace (T-hom-pt) in the kernel yet. `trunc n` is a structure, so the kernel needs the filler as a term, and the proof in presentable models gives none. **Status:** (INV-pt) is in the kernel (spec §3.3), so the kernel has (P). (T-hom-pt) stays until there is a finite derivation (§8.4). If (P) turns out to be derivable, only the finite derivation is missing.
 
 **What a finite derivation needs.** The filler is the inverse of r. These are the steps of the proof that are infinite or give no term, or look so:
 1. *Generators.* Proposition 2′ takes a coproduct of small groupoids as V. With (INV-pt), Core(W) from SUB can be used instead, since every point factors through it.
@@ -282,8 +282,30 @@ So the question for the kernel is whether D_Z(X) can be built by finitely many r
 
 ### 8.3 What is open
 
-1. (P), in general, and for T, where (Cyl) for the pullbacks of s ↓ ΣT is enough. It goes to the researchers in the next revision of the request.
-2. The finite form of the source-variable step (8.2, items 3 and 4). The same.
+1. (P) from the other rules, in general, and for T. The kernel has (P) as a rule now, so this only decides whether the rule is primitive. For T, (Cyl) for the pullbacks of s ↓ ΣT is enough. It is the second question of the request.
+2. The finite form (§8.4). It is the lead question of the request.
 3. ~~An independent reading of the soundness of (INV-pt)~~ Done: `reviews/inv-pt-check-2026-12-22.md`. It is sound, and it is in spec §3.3 with a side condition and a decision restriction (ledger E26).
 
 Owner of all three: this thread.
+
+### 8.4 Towards a finite derivation of (T-hom-pt) [argued 2026-12-22, not checked]
+
+The kernel now has (P) as (INV-pt). The question is whether the filler, that is an inverse of r, can be built by finitely many rules.
+
+**What is finite.**
+1. *Cocartesian detection* (Proposition 2′), with V := Core(W): DESC₀ over D¹, pullbacks, one pushout and (INV-pt).
+2. *Colimits along a cartesian fibration, one diagram at a time.* This is the method of the cut-one note (`conjectures/outbox/invertibility-cores-exactness-r6-localisation.md` §1). Let S be the colimit of a finite diagram u_j : U_j → S, and X → S a cartesian fibration. Then U_j ×_S X is a retract of (u_j ↓ S) ×_S X, naturally in j: insert the identity, and return (w, g : u_j w → s, x) to (w, g*x). The free fibrations u_j ↓ S have colimit S ↓ S among cocartesian fibrations, and – ×_S X preserves this one colimit, by (LOC-fib) as in the third response, §3. So X is the colimit of the U_j ×_S X. No bar construction and no change of variance is used.
+3. *Sieves are detected at points.* Let K → S be a mono and a cartesian fibration through which all points factor. Then K = S. The map K ↓ S → S ↓ S is a cocartesian map over the target. Over a groupoid point u it is an equivalence, since u ∈ K and s → u give s ∈ K. By item 1 it is an equivalence, and its fibre at the identities is K = S.
+
+**Does the cut-one method work for r_y? No, not by itself.** There, the comparison to be inverted is between two colimits, and item 2 computes both sides. Here r_y is a map X → Y of cartesian fibrations that is an equivalence over Core(S). To invert it one has to extend a map from the part over Core(S) to all of Y. Item 2 applied to S = (S × D¹) ⊔_{V × D¹} V only says X = (X × D¹) ⊔_{X_V × D¹} X_V, which is (P) for X. It gives no map Y → X. What is needed is effectivity: a cartesian fibration over S × D¹ that is constant over V × D¹ comes from S. For cocartesian fibrations DESC₀ gives this. For cartesian ones it is descent in the coop mirror, for this one pushout.
+
+The trick of item 3 does not extend to other maps either. It reduces a : X → Y over S to its pullbacks over S ↓ u for groupoid points u. For a sieve these are full because u ∈ K. For a general X the part over S ↓ u is not determined by the fibre over u.
+
+**A second gap, before that.** The proof starts from: r is an equivalence over groupoids in both poles (Proposition Q). The rule's premise gives the filler at two point variables x, y. To get an inverse of r over Core(C) × Core(C), Proposition Q uses the object of inverse data over a groupoid base. That needs mapping objects over a groupoid base. `universe-classifiers-higher.md` (J1) has these over a set base only, and over a general groupoid base they are open there. (INV-pt) does not help. It marks a given cell, and here the inverse map has to be constructed.
+
+**What would close it.** Each of these is sound in Cat_ω:
+- *Two principles:* mapping objects over groupoid bases, and coop descent for the pushout (S × D¹) ⊔_{V × D¹} V. With both, Theorem 7 becomes a finite derivation, at argument level. The descent principle also needs the coop mirror of cof(E), which needs coop descent over D¹.
+- *One principle* that takes a map between fibrations over S, preserving cells, that is an equivalence at a point variable, and returns an inverse. (T-hom-pt) is an instance of this, for r. It is stronger than (T-hom-pt), and it adds a term former as (T-hom-pt) does.
+
+So at present (T-hom-pt) is the smallest rule known to give the filler. This is not a proof that no finite derivation exists.
+

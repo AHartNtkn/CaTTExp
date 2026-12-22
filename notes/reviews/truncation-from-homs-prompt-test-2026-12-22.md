@@ -2,7 +2,7 @@
 
 *Thread "Verify the repaired inner interchange proof", at the coordinator's request, taken over from "Prove the whole kernel sound". By hand, argument level. Scope: `conjectures/outbox/truncation-from-homs-at-points.md` as of PR 1782, and `truncation-of-initial-models.md` §5.3 as of PR 1795.*
 
-**Verdict on the prompt: READY TO SEND after the re-read (§6).** The first test found it not ready. Four of the stated rules differ from the spec. With one of them the intended model 𝒞 is not a model, and another is vacuous (F1–F4). The groupoid case that the prompt states as known has a gap (F5). The main question itself survives: I found no cheap answer in either direction.
+**Verdict on the prompt: correct after the re-read (§6), on hold until Question 2 is updated with Proposition E (§7).** The first test found it not ready. Four of the stated rules differ from the spec. With one of them the intended model 𝒞 is not a model, and another is vacuous (F1–F4). The groupoid case that the prompt states as known has a gap (F5). The main question itself survives: I found no cheap answer in either direction.
 
 **Verdict on §5.3.** Lemma M's proof infers `grpd_3` for ΣP from homs at points, which is the inference under question. With another target the proof needs only that ⟦D²⟧ is `grpd_3` (§2). Proposition Q is correct relative to Lemma M. Proposition D is correct with one hypothesis added, and CF-hom for D_Z(X) is still owed (§4).
 
@@ -96,3 +96,25 @@ Statement: a map φ : X → Y over a pasting object S, with X and Y finite fibre
 - *The groupoid case.* It is the argument of §2, with its condition stated.
 - *Literature.* I confirmed the arXiv numbers, the authors and the subjects from the abstract pages, and not from the papers. (For 1112.0040, arXiv has the title "On the Unicity of the Homotopy Theory of Higher Categories".) One more search found no statement of the question.
 - *§5.3 of the note.* Lemma M and Proposition D have the corrections. One sentence there still said that the class-of-arrows model leaves out SUB's rules and the target clause; corrected as in F6. The new paragraph "Descent along the cells of the index" is outside this check.
+
+## 7. Propositions D′ and E (PR 1809)
+
+**Verdict.** Both arguments are correct at argument level, given (CF-hom) and (CF-wh) for D_Z(X), which are still owed for fibre products of slices. So (D2) has a derivation that does not use (T-hom-pt), up to that debt. I found no other gap. Four points should be added to the text (E-1 to E-4).
+
+**D′, naturality in Z: correct.** Do not glue for each Z separately. The coherent statement is about the space of natural transformations D_–(Y) → D_–(X), which is an end over Z of spaces of cocartesian maps. DESC₁ identifies each of these spaces with a finite limit of spaces of maps on the pieces. Restriction to the pieces is natural in Z, and an end commutes with limits. So a natural transformation is the same as natural families Z^{Y_i} → Z^{X_i} with natural comparisons. By Yoneda these are the φ_i with their comparison cells. (**E-1**: say this. If size matters, let Z range over the κ-compact objects for a large κ.)
+- *Over S.* The section of D_S(Y) given by the structure map is not cocartesian, so DESC₁ does not apply to it. A section is a map out of S, so it is compared on the pieces of S directly. There it is constant at the vertices and the generating cell on C_l ⊗ ⟦D¹⟧, and the glued map sends it to the section for X. (**E-2**)
+- *Cartesian arrows are preserved.* The comparison φ₀ ∘ a* against a* ∘ φ₁ becomes invertible after mapping into every Z, so it is invertible.
+
+**E, step 1: correct.** The action along C_i gives ((c, f), (c, f′)) ↦ (c ∧ c, f ∧ f′), and δ_c compares this with (c, f ∧ f′). δ is pseudo-natural in c, as the descent datum over C_i needs. The compatibility of π_i is δ ; π_i ≅ 1. The maps out of X ×_S X × ⟦D¹⟧ are covered by D_Z(X × K) ≃ D_{Z^K}(X).
+- The *cells* δ ; π_i ≅ 1 must be glued too, because step 2 uses them (§5.2 step 2). Their compatibility along C_i is an equality of parallel 2-cells in F_{i−1,j}. That holds because F_{i−1,j} is a finite product of objects ⟦[k]⟧, which are `trunc 1` by §5.2. (**E-3**)
+
+**E, step 2: correct.** A cell over S at a parameter W is a map W ⊗ Dᵏ → X that lies over W → S. A pair of parallel ones is a map to X ×_S X, so ∧ and π_i apply. The boundary W ⊗ ∂Dᵏ goes to the diagonal, where π₁ and π₂ are both inverse to δ, as maps on the whole boundary. So conjugation by the two agrees, and u ≅ v.
+
+**E, step 3: correct.** For x : W → S, the free fibration x ↓ S is cocartesian over S and maps to W. Its fibrewise cotensor by K = Dᵏ or ∂Dᵏ is again cocartesian: a lift along h : W′ × ⟦D¹⟧ → S starting at W′ ⊗ K is a map (W′ ⊗ K) × ⟦D¹⟧ → x ↓ S, and one precomposes with (W′ × ⟦D¹⟧) ⊗ K → (W′ ⊗ K) × ⟦D¹⟧. The same map gives the higher levels. The restriction from Dᵏ to ∂Dᵏ preserves cocartesian cells, so DESC₁ reduces the claim to the vertices x_j. (**E-4**: add this lemma.)
+
+**E, step 4: correct, and not circular.** The spec derives (T-hom⁻) from (T-hom-pt), but it has a direct proof, because its premise is relative. A k-cell W ⊗ Dᵏ → C with k ≥ 1 is a (k − 1)-cell of [⟦D¹⟧, C] over the pair of its 0-dimensional ends W → C × C. So for n ≥ 1 fillers and inverses for cells of C are those of the relative datum. The note should cite this proof.
+
+**The owed lemma, partly discharged.** For a *single* slice X = S ↓ x_j no verification of CF is needed. Let G_Z be the fibration that DESC₀ glues from the fibres Z^{F_{ij}} with the actions along the C_i. For q : Z′ → S, maps Z′ → G_Z over S are cocartesian maps from the free fibration q ↓ S to G_Z. By DESC₁ these are compatible families (q ↓ x_i) × F_{ij} → Z. Since F_{i−1,j} = C_i × F_{ij}, with the action the identity, the member at i − 1 is determined by the one at i. So a family is its member at i = j, a map (q ↓ x_j) = Z′ ×_S X → Z. Hence D_Z(X) ≃ G_Z, and it is cocartesian by construction. For X ×_S X the action along C_i is a diagonal and not an identity, so this does not apply as it stands. That is the case where (CF-hom) and (CF-wh) remain owed. Proposition E needs it.
+
+**For the prompt.** Its statements are still correct, but Question 2 should no longer offer D² as the first case. State dimensions 1 and 2 as argued, with the first open case at dimension 3. State the groupoid case with (D2) as a consequence, and say that the argument is a sketch.
+

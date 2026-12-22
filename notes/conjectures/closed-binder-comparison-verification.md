@@ -7,7 +7,7 @@ Ledger S79 (b′)/(c′)/(c″). This verifies the external response to the prom
 
 This note says what holds for the signature the prompt displayed, and what carries over to the kernel's signature, closed BrepCoh over `Binder/Lift`'s `liftSig`. Thread CCB, 2026-12-22.
 
-**Status.** The response was read and checked step by step at argument level by CCB. No independent review has been done yet. The kernel counterexample to the transfer, §2, is checked in Agda.
+**Status.** The response was read and checked step by step at argument level by CCB, and §1 was independently reviewed on 2026-12-22 (sound; wording fixes applied). The kernel counterexample to the transfer, §2, is checked in Agda.
 
 ## 1. The response, for the displayed signature
 
@@ -125,7 +125,7 @@ Q1 for the kernel stays open. §2 removes the β obstruction, but no proof is gi
 
 ## 5. Follow-ups (owned by CCB unless noted)
 
-- **Agda for Q2's insertion in the kernel.** J₁ and the response's repair chain for the prompt's example, in closed BrepCoh. Then J₂ by η on 2-cells.
+- **Agda for Q2's insertion in the kernel.** *J₁, variable branch: done 2026-12-22* (`Binder/LiftParallelJ`, refl): over (A, X, x, Z), u := Λ_U(y) ; π_{(X,x)} closed minimally (N) and with Λ_U closed over the whole context (R); J(R, N) := ρ⁻¹ ∗ β⁻ ∗ β ∗ ρ over H := ∀(Y, y : X → Y).Y at (X, 1_X), with β⁻'s instantiated face declared to contain R's Λ head, has exactly the type R ⇒ N in closed BrepCoh; the chain with the undeclared β⁻ is rejected. Still to do: the ∀ branch, the shared-head loop cancellation J(R, N) ∗ J(N, R) ⇛ id of §4.2, the response's repair chain for the prompt's example, then J₂.
 - **A general prompt for Q2 at the kernel signature.** It covers β on cells of every dimension, η on maps and 2-cells, laws with (DES) inverses and declared targets on law outputs. It is in the outbox as [`outbox/closed-binder-translation-full.md`](outbox/closed-binder-translation-full.md).
 - **Step B.** It is not needed for (b′) if Q2 extends, so it is kept as the second route. It is lowered in priority, not dropped. It is still the route to Q1 for the kernel.
-- **An independent review of this note's §1.**
+- *Independent review of §1: done 2026-12-22.*

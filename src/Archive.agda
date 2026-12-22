@@ -519,3 +519,4 @@ import CaTTExp.Binder.LiftLamLawPar
 import CaTTExp.Binder.LiftLamLawParExamples
 import CaTTExp.Binder.LiftCohLawPar
 import CaTTExp.Binder.LiftMixedLaw
+import CaTTExp.Binder.LiftParallelJ

@@ -1091,6 +1091,28 @@ Opaque definitions need no rows of their own: C5⁺ is stated for the unfolded t
 
 Owner of the spec side: this thread, once the checks pass. The matching formalization goes to "Move the formalization to Rocq" (standard 9).
 
+### 1.29 After the checks: the FULL-based shrink's gap, K_A's MIX rules derived, and the K_B spec draft [2026-12-22]
+
+*The FULL-based shrink* (`reviews/sub-narrowing-section4-check-2026-12-22.md`, PR 2260). The rules are right. Do not cut SUB's finite profiles yet.
+- **G1.** (T-init) for a free sort marked `linv_p` (`truncation-of-initial-models.md` §2(d)) uses the p-low core as a model in a retract argument, and V_d has no such object. Repair candidate: §3's explicit μΔ° with `linv_p` closure lemmas for ×, ∐ and nested μ. Until then the π_d profiles stay. Owner: this thread.
+- **P1.** "Sub(–; π) preserves limits" holds only for pseudo limits; lax cotensors are a counterexample. Not a regression. Fixed in spec §9.3's wording by the K_B draft.
+- `Binder/Sub` encodes every profile, so after a narrowing it encodes a superset. Noted in spec §6.9's status.
+
+So K_C, as planned in §1.28, waits on G1 too: both K_C and K_B move `linv_p` to V_d.
+
+*K_A's MIX rules* (`collage-rule.md` §8, PR 2264, argued by hand, **unchecked**). (MIX-refl) and (MIX-iso) are derivable, at evidence, from (×-out), DESC₀ and DJ_L, using none of (EQ-pt), (INV-pt), FULL, SUB and `grpd_1`. A gap mark is eliminated by (×-out): a marked map factors through W × I, where the mixed cell of θ and e is degenerate in both projections. SUB-η comes from (SUB-cons) (§8.3 there). The tail is exported by applying it once to the universal arrow of Core(Y), which gives Core(Y) the cotensor datum for `grpd_1`. This answers the question of §1.28: K_A needs no new mark rule besides (EQ-pt). Its remaining costs are the change of `grpd_1` on INIT sorts and Lemma F (`grpd-datum.md` §7.1.4) for the levels above 1; the case of a shape input in another gap is only indicated. §1.28's row "New primitive rules" for K_A becomes "(EQ-pt)", pending the check of §8. Its §5 also confirms that SUB's k-cores are not known to give density.
+
+**Revised order.** K_B and K_A now differ only in the core: K_B keeps SUB's core with its 5 rules; K_A replaces it by Core_def with derived rules, at the cost of the INIT signature change. All three kernels wait on G1 for `linv_p`. The K_B spec text is drafted (below), because it is the one whose every step is checked or a checked sketch; the K_A text follows once §8 is checked.
+
+*The K_B spec draft.* Spec ch. 3 §3.3 gains (EQ-pt) with the four additions of `reviews/eq-pt-check-2026-12-22.md` (tower scope, lax cotensor, canonicity row, no corecursive certificate in the evidence) and a statement that it may make the kernel stronger; (INV-pt) is re-derived from it; "(FULL-mark) at maps" is removed and stated as derived; ch. 6 §6.9 gains the derived k-cores T_k with their status stated plainly, and the planned narrowing of SUB to the core with its three preconditions and owners; ch. 9 says pseudo limits; the kernel sheet follows. SUB's profiles are unchanged until G1 and the cotensor datum land.
+
+*The planned narrowing of SUB to the core*, kept out of the spec until it is in force: Once the derived k-cores carry every use of SUB's k-core profiles, SUB keeps only the profile `; inv`. Preconditions, each with its owner:
+1. `grpd_k` for k ≥ 2 moves from the retract datum over Sub(C; [], …, []; inv) to the cotensor datum s : [Dᵏ, X] → [Dᵏ⁻¹, X], d ∘ s ≅ 1 (`notes/grpd-datum.md` §7.1.4). Owner: "Derive groupoid marks from the core".
+2. `linv_p` moves to the FULL datum over V_d(C) := Full([⟦Dᵈ⟧, C]; θ. θ inv) (`notes/reviews/sub-narrowing-plan-check-2026-12-22.md` §4, checked in `notes/reviews/sub-narrowing-section4-check-2026-12-22.md`). Its gap G1, (T-init) for a free `linv_p` sort, which uses the p-low core as a model, must be closed first; and chapter 9's "preserves limits" for Sub(–; π) and V_d must say *pseudo* limits (P1). Owner: this thread.
+3. (O-colim) and (O-init-g) at k ≥ 2 are restated through T_k.
+
+Until all three hold, SUB's rules above stand unchanged.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

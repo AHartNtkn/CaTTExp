@@ -111,12 +111,22 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 
 **Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum, and for a declared scheme. It is checked structurally.
 ```
-inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | clock(…) | rel(p; e)
+inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | clock(…) | rel(p; e) | eqpt(v; e₁; w. (j, e₂))
        | dinv(e) | dλ(e) | dρ(e)
 ps:    ! | conj(θ; e_θ, e′) | inv(e)
 mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above, and evidence for α ps to (FULL-mark) at maps (§6). `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv`, `dλ` and `dρ` are (DES-inv) and (DES) at evidence: if t is `inv` by e, then its inverses and the cells λ and ρ, as e supplies them, are `inv` too. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` transports a mark along an invertible cell. For `ps` and declared schemes it is derived ((S-conj), below), and for gap marks it is a rule. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
+`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above, and evidence for α ps to (INV-pt) (below). `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv`, `dλ` and `dρ` are (DES-inv) and (DES) at evidence: if t is `inv` by e, then its inverses and the cells λ and ρ, as e supplies them, are `inv` too. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` transports a mark along an invertible cell. For `ps` and declared schemes it is derived ((S-conj), below), and for gap marks it is a rule. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8). `eqpt` is (EQ-pt), below; no corecursive instance of a cyclic certificate may occur inside e₁ or e₂.
+
+(EQ-pt), ch. 3 §3.3 (ledger S90):
+```
+(EQ-pt)   v : J → W,   J, W, v not mentioning w,
+          the comparison [⟦D¹⟧, J] → (J × J) ×_{W × W} [⟦D¹⟧, W]  inv   (LAX cotensor; false with the pseudo one, at ∂D² → D²)
+          Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w  inv                ⟹  v inv  by eqpt(v; e₁; w. (j, e₂))
+```
+Sound in the coinductive model for all evidence, and in C for tower-free evidence: row (II) of the soundness table, with the formers that have an `inv` entry. Its canonicity row is mark transfer for `inv`. It is not known to follow from SUB's k-cores, so it may make the kernel stronger.
+
+(INV-pt), derived from (EQ-pt) without FULL: if α is a k-cell between maps W → Z, k ≥ 1, α is ps, and Γ, w : ⊤ → W ⊢ (w ; α) inv, then α is `inv` by evidence. Apply (EQ-pt) to the pullback J → W of the degenerate cells [Dᵏ⁻¹, Z] → [Dᵏ, Z] along the transpose of α; ps is used only at the interchanger a ⊗ α.
 
 **Schemes.** A scheme P is a finite list of clauses about one generic cell t and its faces. It is written inline in the mark and read coinductively. A clause has one of two forms:
 - an *∃-clause* asks for a cell, whose type may mention t and the earlier clause cells, and which may itself carry a scheme;
@@ -259,14 +269,12 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 ```
 (FULL-form)   Full(L; x. c : A ms) : ⋆,   ι : Full(L; x. c : A ms) → L
 (FULL-mark)   p : ⊤ → L a composite ending in ι            ⟹  c(p) ms
-              c = (x ; α), α a k-cell between maps L → Z, k ≥ 1, not mentioning x,  inv ∈ ms,  α ps,
-              h : V → L a composite ending in ι            ⟹  (h ; α) inv
 (FULL-uni)    h : W → L,   Γ, w : ⊤ → W ⊢ c(w ; h) ms      ⟹  ⟨h⟩ : W → Full(L; x. c ms),   ε_h : ι ∘ ⟨h⟩ ≅ h
 (FULL-lift)   u, u′ parallel k-cells of 𝒦(W, Full(L; x. c ms)),  k ≥ 0,
               α : ι·u ⇒ ι·u′                               ⟹  ᾱ : u ⇒ u′,   E_α : ι·ᾱ ≅ α
 ```
 
-The second clause of (FULL-mark) gives pointwise detection, (INV-pt): if α is a k-cell between maps W → Z, α is ps, and Γ, w : ⊤ → W ⊢ (w ; α) inv, then α is `inv` by evidence, through (FULL-uni) at 1_W and conjugation by ε.
+Invertibility at maps is derived, by evidence: for c = x ; α, inv ∈ ms, α ps and h ending in ι, (h ; α) is `inv`, because ι ; α is `inv` at a generic point of Full by the clause at points, so (INV-pt) gives (ι ; α) inv, and whiskering finishes.
 
 ### SUB: the wide sub-object on invertible cells
 
@@ -287,6 +295,8 @@ An invertibility profile π = (ms₁, …, msₙ; τ) has each entry in {∅, in
 A 0-cell of 𝒦(W, L) is a map, so k = 0 lifts cells between maps. For both FULL and SUB, η_f : ⟨ι ∘ f⟩ ≅ f is derived as the lift of ε_{ι∘f}, by (FULL-lift) and by (SUB-cons), and a cell α : h ⇒ h′ between maps into L (for SUB, one that satisfies the premises) gives ⟨α⟩ : ⟨h⟩ ⇒ ⟨h′⟩, the lift of its conjugate by ε.
 
 The groupoid core is L^≃ := Sub(L; ; inv).
+
+**Derived k-cores (ch. 6 §6.9).** With (EQ-pt), T_k(Y) for k ≥ 2 is a derived term, exported as an opaque definition with the lifting rule for maps sending cells of level ≥ k to `inv` cells. This rests on the closure and monicity sketches and on (D)^k from (EQ-pt), none written as kernel terms.
 
 (FULL-mark), (SUB-mark) and (SUB-tail) recognise a composite ending in ι in any bracketing, and with identities after it.
 

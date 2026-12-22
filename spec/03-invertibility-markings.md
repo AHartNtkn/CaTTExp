@@ -115,10 +115,30 @@ Below, `coh_{Γ,A}[γ]` is an L-coherence and g ranges over the generators of U(
 (INV-pt)    α : f ⇒ g a k-cell of 𝒦(W, Z), k ≥ 1, as a cell between maps, with W, Z, α not mentioning w;
             α ps;   Γ, w : ⊤ → W ⊢ (w ; α) inv                               ⇒  α inv by evidence
 ```
-It comes from FULL (chapter 6, §6.8). Put F := Full(W; w. (w ; α) inv).
-- (FULL-uni) at 1_W gives i := ⟨1_W⟩ and ε : ι ∘ i ≅ 1_W, `inv`. Its premise is the premise above, conjugated by a unit coherence.
-- (i ; ι) ; α is `inv`, by the clause of (FULL-mark) at maps.
-- α is `inv` by (S-conj) (§3.9), along the interchanger ε ⊗ α, which is `inv` by (INV-fac), and the unitor.
+It comes from (EQ-pt) below, without FULL (`notes/collage-rule.md` §5, Proposition 3; checked in `notes/reviews/collage-rule-check-2026-12-22.md` §6). Write α̂ : W → [Dᵏ, Z] for the transpose and σ* : [Dᵏ⁻¹, Z] → [Dᵏ, Z] for the degenerate cells, and put v : J := W ×_{[Dᵏ, Z]} [Dᵏ⁻¹, Z] → W.
+- A map h : V → W lifts to J exactly when h ; α is `inv` (by (S-conj) one way, by (LIFT-inv) the other).
+- v is monic, since σ* is.
+- v is fully faithful: at the generic arrow a of (J × J) ×_{W × W} [⟦D¹⟧, W], the cell ã ; α is `inv` by (LIFT-inv), because its restrictions are a₀ ; α and a₁ ; α, `inv` since the ends lie in J, and the interchanger a ⊗ α, `inv` by (PS-fac) since α is ps. This is the only use of α ps.
+- A generic point lifts, by the hypothesis.
+- (EQ-pt) makes v `inv`, so 1_W lifts to J and α is `inv`.
+The faces of α may be lax. The derivation uses limits, cotensors, (LIFT-inv), (S-conj), (PS-fac) and (EQ-pt), and neither FULL nor Lemmas D^±.
+
+**Equivalences tested at points (EQ-pt)** (ledger S90; `notes/collage-rule.md` §§0, 5; checked in `notes/reviews/eq-pt-check-2026-12-22.md`, PR 2259, whose four additions F1–F4 are part of the rule below).
+```
+(EQ-pt)   Γ ⊢ v : J → W,     J, W, v not mentioning w
+          Γ ⊢ the comparison [⟦D¹⟧, J] → (J × J) ×_{W × W} [⟦D¹⟧, W]  inv     (v fully faithful; LAX cotensor)
+          Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w  inv                     (a generic point lifts)
+          ⟹  v inv,  by evidence  eqpt(v; e₁; w. (j, e₂))
+```
+A fully faithful functor through which a generic point lifts is an equivalence.
+- *The cotensor is the lax one (F2).* With the pseudo cotensor [⟦D¹⟧, –]^♮ in the first premise the rule is false: ∂D² → D² is pseudo fully faithful, and every point lifts. In the lax cotensor the 2-cell of D² is an arrow with constant ends that does not lift.
+- *Soundness (F1).* In the coinductive model it holds for all evidence: fibrewise the first premise gives Hom_J(x, y) ≃ Hom_W(vx, vy) for all points, hence on every globe of dimension ≥ 1; on points J₀ → W₀ is an inclusion of components that the second premise makes surjective; and globes detect equivalences. In C it holds for **tower-free** evidence. At tower evidence it fails in C (the walking coinductive isomorphism, Ozornova–Rovelli–Walde arXiv:2603.11005, Def. 5.14, at {0} → ℰ). So it is in row (II) of `notes/kernel-soundness.md` §46.2, with every former that has an `inv` entry.
+- *Canonicity row (F3).* Mark transfer for `inv`. The total of v is fully faithful, because totals and G preserve the lax cotensor [⟦D¹⟧, –] and pullbacks (G need not preserve the pseudo one). It hits every point, by the displayed premise at the glued point variable, since every point of GW is joined to a closed term. Then soundness in C applies at genuine equivalences. Diagrams are checked vertexwise, by restricting the premises to k/J. Transport along D and substitution are those of `inv`. (`notes/reviews/eq-pt-check-2026-12-22.md` §3.)
+- *Evidence and decision (F4).* The head is eqpt(v; e₁; w. (j, e₂)). J, W and the comparison are read off v. Checking types j and e₂, checks e₁ and e₂, and checks that w does not occur in v. All of this is decidable and stable under substitution, with w renamed. **No corecursive instance of a cyclic certificate may occur inside e₁ or e₂** (the condition already imposed on ind, `notes/kernel-soundness.md` §39.6). Without it, iterating the rule on the comparisons would assert ∞-surjectivity ⟹ invertible, which fails in C.
+- *What the inverse computes to.* v⁻ is the (DES) head at the evidence. At a closed point, w ; v⁻ ≅ j[w] by e[w]⁻ and v's cancellation cell. The lift is unique up to contractible choice, since v is fully faithful. This is a cell, not a reduction rule.
+- *One point variable suffices.* A groupoid-parametrised lift is obtained by substituting the moving point for w and (G-abs).
+- *What it gives.* (INV-pt) above, and with it invertibility at maps on a full sub-object (chapter 6 §6.8), by evidence. It also gives density (D)^k for every finite k, hence the k-cores as derived terms (chapter 6, §6.9, "Derived k-cores").
+- **It may make the kernel stronger.** (EQ-pt) is not known to follow from SUB's k-cores. Those give (D)^k at each finite k, which (EQ-pt) also gives, but (EQ-pt) applies to objects with non-invertible cells at every level, which no form of SUB is known to reach. Whether (EQ-pt) is derivable from the other rules is open (the cores request, `notes/conjectures/outbox/invertibility-cores-exactness-r6.md`).
 
 The ps premise is necessary: without it, a lax cell with identity components would be `inv` (`Descent/FibTrPointwiseCC`). With (INV⇒PS) and whiskering, α is `inv` exactly when it is ps and `inv` at a generic point. When W is presented by points and cells (μΔ, INIT), the conclusion already follows by (LIFT) and (LIFT-inv). (`notes/rule-replacements.md` Part A; checked in `notes/reviews/inv-pt-full-mark-merge-check-2026-12-22.md`; ledger E26.)
 
@@ -250,7 +270,7 @@ The marks are proof-irrelevant judgments. This form was compared against an equa
 ```
 e ::= !                                   the judgment itself (ICaTT's evidence erased)
     | inv(t; s, s′, l, r; e_l, e_r)        inv-intro: l : s ; t → 1, r : t ; s′ → 1
-    | can(coh[γ]; {i ↦ e_i})               arguments upgraded by evidence, fed to §3.3 and to (FULL-mark) at maps
+    | can(coh[γ]; {i ↦ e_i})               arguments upgraded by evidence, fed to §3.3 and, for α ps, to (INV-pt)
     | clock(u, v, f; e_1..e_4; W, σ, {e_w})  (INV-clock), for the cell w_0·f
     | rel(p; e)                            t : W-cell into S of level ≥ k, p : S → T with p grpd_k (relatively, §9.3), e evidence for t ▹ p
     | dinv(e)                              (DES-inv) at evidence: for linv(e), rinv(e), where e is evidence for an inverted cell

@@ -36,3 +36,22 @@ So p is k-conservative exactly when A_{k−1}(p) is 1-conservative. The obstruct
 - **Would an answer change the kernel?** Yes, either way.
   - A yes replaces the last primitive object-mark read, `grpd_k` on based sorts and operations (spec §9.3; ledger S78(a3″)), with a datum, as was done for the absolute mark.
   - A no justifies keeping (R) primitive, or picks out the one former to add (Q2).
+
+## 5. Check of §3 (thread "Verify the repaired inner interchange proof", 2026-12-22)
+
+**§3 holds, with a shorter proof that does not need (A2). The equivalence with k = 1 stated in §4 also holds, but §3 proves only one direction of it. The other is item 3 below.** By argument; nothing was run.
+
+Let d = k − 1, Core(L) = Sub(L; inv) (all cells of level ≥ 1 invertible), and A_d(Y) = [Dᵈ, Y] ×_{[∂Dᵈ, Y]} Core([∂Dᵈ, Y]), with lax cotensors and a pseudo pullback. For d = 0 this is Y.
+
+1. **Cells of A_d(Y).** Map(Dᵐ, A_d(Y)) ≃ Map(Dᵐ⁺ᵈ, Y) for all m ≥ 0, naturally in Y and in the globe maps Dᵐ → Dᵐ′, up to the usual duality of the Gray slots, which fixes each globe.
+   - Maps Dᵐ → Core(Z) are maps Dᵐ → Z that invert all cells. The localisation of Dᵐ at all its cells is a point. So these are the maps that factor through Dᵐ → ⊤, uniquely.
+   - Hence Map(Dᵐ, A_d(Y)) = Map(Q_d(Dᵐ), Y), with Q_d(M) := (M ⊗ Dᵈ) ⊔_{M ⊗ ∂Dᵈ} ∂Dᵈ.
+   - Q_d(M) ≃ ΣᵈM, by induction on d. For d = 1 it is the standard formula for the suspension. For the step write S(P) := (P ⊗ D¹) ⊔_{P ⊗ ∂D¹} ∂D¹, so that Dᵈ = S(Dᵈ⁻¹) and ∂Dᵈ = S(∂Dᵈ⁻¹). Then S(M ⊗ P) is M ⊗ S(P) with M ⊗ ∂D¹ collapsed to ∂D¹. That collapse is already part of Q_d(M). Since S preserves pushouts, Q_d(M) ≃ S(Q_{d−1}(M)).
+2. **Reduction to k = 1.** Under item 1, precomposition with σ_m : Dᵐ → Dᵐ⁻¹ on A_d(Y) becomes precomposition with Σᵈσ_m = σ_{m+d} on Y. So A_d(p) is right orthogonal to σ_m exactly when p is right orthogonal to σ_{m+d}. Taking all m ≥ 1: **A_{k−1}(p) is 1-conservative iff p is k-conservative.** A_d uses only lax cotensors, a pseudo limit and Sub, so a finite datum on A_d(p) is a finite datum on p, with the same space of solutions. A datum for k = 1 therefore gives one for every k.
+3. **The converse, which §3 does not give.** p is 1-conservative iff it is right orthogonal to σ_1, …, σ_{k−1} and is k-conservative. Each of the first k − 1 conditions has a finite datum with contractible solutions (s_j, ε_j in the prompt's Known). So a finite datum for some k gives one for k = 1. **Hence a finite datum exists for one k iff it exists for every k.** A "no" for k = 1 is a "no" for every k.
+
+*Correction to §3's wording.* An m-cell of A_d(Y) has a boundary that is constant up to equivalence, not literally. Item 1 takes this into account.
+
+**Text for the prompt's Known:**
+
+> The answer does not depend on k. Let A(Y) := [D^{k−1}, Y] ×_{[∂D^{k−1}, Y]} Sub([∂D^{k−1}, Y]; inv), with lax cotensors. Naturally in the globe, Map(Dᵐ, A(Y)) ≃ Map(D^{m+k−1}, Y), because collapsing Dᵐ ⊗ ∂D^{k−1} to ∂D^{k−1} in Dᵐ ⊗ D^{k−1} gives D^{m+k−1}. So p is k-conservative iff A(p) is 1-conservative, and a finite datum for k = 1 gives one for every k. Conversely, 1-conservativity is k-conservativity together with orthogonality to σ_1, …, σ_{k−1}, each of which has a finite datum. So a finite datum for some k gives one for k = 1.

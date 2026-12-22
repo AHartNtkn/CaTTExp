@@ -1007,6 +1007,24 @@ The checks of §1.24 shrink to the line-by-line pass of the low-core write-ups. 
 
 What remains before spec text is the line-by-line pass of `low-cores-higher-cuts.md` and §1.18 for uses of SUB beyond Core (§1.24). Owner: this thread.
 
+### 1.27 Line-by-line pass: SUB in the low-core proofs [2026-12-22]
+
+I went through §1.18 and `low-cores-higher-cuts.md` for every use of SUB, of a mark defined through SUB, and of a rule whose premise reads such a mark.
+
+| Place | Use | After the intermediate step |
+|---|---|---|
+| §1.18 (E), second repair | SUB-uni into Core(Y) | Core_def's lifting rule |
+| §1.18 case 2 of the relative mark | "U grpd_1, so SUB-uni puts t f_s through Core(Y)" | grpd_1 over Core_def, then Core_def's lifting rule |
+| (GLB), (GLB-Σ) | premise U grpd_1 | grpd_1 over Core_def |
+| (G-abs) (spec §6) | premise G grpd_1 | grpd_1 over Core_def |
+| (GRPD-intro-rel) | concludes a relative mark read through rel(p; e) | unchanged: no SUB in its statement or use |
+| (LIFT-inv) at SUB's β̄, ē | not used by the low-core proofs | n/a |
+| `low-cores-higher-cuts.md` | no direct use; it builds on §1.18, (G-abs), (INV-pt), DJ_L, FULL and INIT; line 140 only names the SUB profiles it replaces | unchanged |
+
+No proof uses `grpd_k` for k ≥ 2, `linv_p`, or a SUB profile other than the groupoid core. **So the intermediate step of §§1.24–1.26 is complete at sketch level.** What Core_def has to supply is SUB-uni's interface at the profile `; inv`: the factorisation ⟨h⟩ with ε_h, and the cell clauses (SUB-lift), (SUB-cons) and (SUB-η). §1 gives these from the limit-term definition. Their export as opaque definitions follows §1.24 item 2, with the lifting premise made first-order by FULL at V_1.
+
+*Next.* A spec proposal for the intermediate step (chapters 3, 6 and 9 and the kernel summary), and the matching Agda/Rocq work under standard 9. That work goes to "Move the formalization to Rocq". Owner of the proposal: this thread.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

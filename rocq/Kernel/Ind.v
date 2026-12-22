@@ -4,7 +4,7 @@ From CaTTExp Require Import TypingWith Subst GrayMarks DesArity DesHeads
   Kernel.Brep Kernel.BrepNatural Kernel.BrepResults Kernel.BrepFuel.
 Import ListNotations.
 
-(* (CYL-ind), induction on invertible cylinders (notes/s-forall-nat-draft.md §5,
+(* (CYL-ind), induction on invertible cylinders (spec 03 §3.9;
    notes/cylinder-induction.md), at one entry of the parameter telescope:
 
      P ⊢ a : B,   P, b : B, c : a → b inv ⊢ A,   P ⊢ d : A[a, 1_a]
@@ -22,13 +22,16 @@ Import ListNotations.
 
    Marks. ind(A; d) is inv when d is, by the rules' lift clause: this is the
    mark clause of the rule at inv. The variant with [ps] asks that d is ps, and
-   then every instance is ps. The kernel's marks are inv, ps and grpd; there are
-   no user schemes, so no entry needs a comparison of evidence, and A is a type
-   of cells and never a mark judgment or a comparison.
+   then every instance is ps. A is a type of cells, and never a mark judgment or
+   a comparison of evidence: the kernel has no evidence terms, so those two
+   ranges of the rule, and with them (S-conj), belong to its certificates
+   (Kernel/Certificates.v), not to this file. For the same reason b may not
+   carry a mark [scheme n] here: the rule then asks for a comparison between the
+   evidence of a and that of b. For inv and ps it asks for none.
 
    The rule's side condition says that A mentions b and c in no gap mark and in
    no bare object atom. There are no gap marks in this syntax, and b may not be
-   marked grpd here ([cell_marks_only]), so no head in A can ask for it.
+   marked grpd here either ([cell_marks_only]), so no head in A can ask for it.
 
    c is inv by any evidence: at an application the kernel judges the argument
    for c with its evidence parameter. *)
@@ -55,7 +58,7 @@ Definition refl_at (B : Ty K) (a : Tm K) : Tm K := identity (dim K B) (boundary 
 Definition entry_marks p (mb : marks) : marks := filter (fun '(i, _) => Nat.eqb i p) mb.
 Definition entry_tags p (mb : marks) : list mark := map snd (entry_marks p mb).
 Definition cell_marks_only p (mb : marks) : bool :=
-  forallb (fun m => match m with grpd _ => false | _ => true end) (entry_tags p mb).
+  forallb (fun m => match m with inv | ps_mark => true | grpd _ | scheme _ => false end) (entry_tags p mb).
 
 Definition cyl_ctx1 (Pb : Ctx K) p (B : Ty K) a : Ctx K := extend Pb (arr B a (var p)).
 Definition cyl_marks1 p (ns mb : marks) : marks := ns ++ entry_marks p mb ++ [(S p, inv)].

@@ -133,6 +133,13 @@ Example grpd_entry_refused :
     (ind_at false Px [(0, grpd 1)] star [(1, grpd 1)] (var 0) back_ty (fst (one 0)) [var 0] (var 1) (var 2)) = true.
 Proof. split; vm_compute; reflexivity. Qed.
 
+(* Nor may b carry a user scheme, since nothing compares the evidence. *)
+Example scheme_entry_refused :
+  infer [(2, scheme BinNums.xH); (4, inv)] Eg (ind_at false Pf [(2, scheme BinNums.xH)] hom [] (var 2) hom (var 2) [var 0; var 1; var 2] (var 3) (var 4)) = Some hom /\
+  no_type [(2, scheme BinNums.xH); (3, scheme BinNums.xH); (4, inv)] Eg
+    (ind_at false Pf [(2, scheme BinNums.xH)] hom [(3, scheme BinNums.xH)] (var 2) hom (var 2) [var 0; var 1; var 2] (var 3) (var 4)) = true.
+Proof. split; vm_compute; reflexivity. Qed.
+
 Print Assumptions lam_typed.
 Print Assumptions ind_natural.
 Print Assumptions ind_results_typed.

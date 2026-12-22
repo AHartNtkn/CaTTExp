@@ -198,6 +198,8 @@ import CaTTExp.Gray.MarkSchemes
 import CaTTExp.Schemes.Tower
 import CaTTExp.Schemes.CertSyntax
 import CaTTExp.Schemes.Evidence
+import CaTTExp.Schemes.EvidenceProj
+import CaTTExp.Schemes.EvidenceMutual
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
 import CaTTExp.Surface.SemistrictCounterexampleA
@@ -384,6 +386,7 @@ import CaTTExp.Binder.FullOnlyExamples
 import CaTTExp.Binder.Sub
 import CaTTExp.Binder.SubOnly
 -- (SUB-tail) in place of (SUB-grpd), and (OBJ-k) from the grpd datum (ledger S78)
+import CaTTExp.Binder.TypingMono
 import CaTTExp.Binder.SubTail
 import CaTTExp.Locality.GrpdDatum
 import CaTTExp.Binder.SubLaws

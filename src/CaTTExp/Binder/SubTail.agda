@@ -20,22 +20,24 @@
 --       this is the atom (SUB-grpd).
 -- This module keeps (a) and removes (b): `markT` is SubOnly's mark with
 -- the grpd atom withheld from sub occurrences.  The cell judgment
--- `judge` is SubOnly's, unchanged (cellT-same, by refl), so every cell
--- of 𝒦(W, Sub) above level n is inv by (SUB-tail) as before, while Sub
+-- `judge` is SubOnly's, unchanged (cellT-same, by refl), so (SUB-tail)
+-- is SubOnly's objRule at a Sub 0-target, not re-proved here (checked
+-- on examples in SubTailExamples), while Sub
 -- is no longer accepted where a grpd atom is required.  The datum
 -- ⟨1⟩, ε_1 that replaces the atom is typable by SubOnly's SUB-uni
 -- (note §2; not checked here).
 --
 -- PROVED: cellT-same (the cell marks are SubOnly's), markT-⊆ (every
--- markT judgment is a SubOnly judgment; since marks occur only
--- positively in TypingWith's marksOK, this kernel is informally a
--- restriction of SubOnly's, not proved as a statement on derivations), no-atom (no sub occurrence carries a grpd atom).
+-- markT judgment is a SubOnly judgment), Emb (every KernelT derivation
+-- is a SubOnly derivation: CaTTExp.Binder.TypingMono, so this kernel is
+-- a restriction of SubOnly's), no-atom (no sub occurrence carries a
+-- grpd atom), and markVarT / markSubT / markRenT with the substitution
+-- theorem tm[]T for KernelT (ledger S78(b′)), given closed constants.
 -- Examples (SubTailExamples): SUB-tail on a 2-cell into Core(L) with
 -- the atom absent; negative controls.
--- NOT PROVED here: MarkRen / MarkSub for the kernel built from markT
--- (they need SubOnly's typing derivations to embed into it in the
--- other direction, or a direct proof; ledger S78(b), open).  Soundness
--- of (SUB-tail) is on paper (note §2).
+-- NOT PROVED here: soundness of (SUB-tail), which is on paper (note
+-- §2); that the datum ⟨1⟩, ε_1 types in KernelT (it is SubOnly's
+-- SUB-uni at 1, which uses no grpd atom).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Signature as Old
@@ -98,3 +100,133 @@ private
 -- no sub occurrence carries the grpd atom
 no-atom : ∀ Γ k t → T (isSubOcc t) → T (markT Γ (mgrpd k) t) → ⊥
 no-atom Γ k t s p = not-true s (∧-r {SO.mark Γ (mgrpd k) t} p)
+
+------------------------------------------------------------------------
+-- MarkVar, MarkSub and MarkRen for KernelT (ledger S78(b′)).
+--
+-- KernelT's derivations are SubOnly's (TypingMono, by markT-⊆), so
+-- SubOnly's MarkSub / MarkRen give every mark of t[σ] in SubOnly's
+-- judgment. markT differs from SubOnly's mark only at grpd on a sub
+-- occurrence, so what remains is: if t is not a sub occurrence and t
+-- has a grpd mark, t[σ] is not a sub occurrence. For t = var i the
+-- grpd mark comes from an entry mark grpd_j or trunc_j of Γ at i, and
+-- σ's premise there is a markT judgment: grpd_j excludes a sub
+-- occurrence by definition of markT, and no sub occurrence has a trunc
+-- mark (subFormerMarks gives Sub at most grpd_{n+1}, and the term hook
+-- gives a binder occurrence nothing). For other heads t[σ] has t's
+-- head.
+
+import CaTTExp.Binder.TypingMono
+import CaTTExp.Binder.Subst
+import CaTTExp.Binder.Rename
+import CaTTExp.Binder.Laws
+open import CaTTExp.Binder.Sub using (==S-sound)
+
+module Emb = CaTTExp.Binder.TypingMono 𝕊 sideD markT SO.mark markT-⊆
+module RST = CaTTExp.Binder.Subst 𝕊 sideD markT
+module RRT = CaTTExp.Binder.Rename 𝕊 sideD markT
+open CaTTExp.Binder.Laws 𝕊 using (Closed)
+import CaTTExp.Gray.MarksBG
+module MB = CaTTExp.Gray.MarksBG 𝕊₀ cc SO.bi SO.cellArg SO.SC.subFormerMarks SO.formerInv SO.termMarks
+open MB using (anyM; truncAt; grpdLe)
+
+private
+  ∧-I : ∀ {a b} → T a → T b → T (a ∧ b)
+  ∧-I {true} {true} _ _ = tt
+
+  ∨-case : ∀ {a b} {C : Set} → T (a ∨ b) → (T a → C) → (T b → C) → C
+  ∨-case {true}  p f g = f tt
+  ∨-case {false} p f g = g p
+
+  not-false : ∀ {a} → (T a → ⊥) → T (not a)
+  not-false {true}  f = ⊥-elim (f tt)
+  not-false {false} f = tt
+
+  T∧ : ∀ {a b} → T (a ∧ b) → T a × T b
+  T∧ {true} p = tt , p
+
+  -- no sub occurrence has a trunc mark
+  if-nt : ∀ j c y → T (anyM (truncAt j) (if c then mgrpd y ∷ [] else [])) → ⊥
+  if-nt j true  y ()
+  if-nt j false y ()
+
+  sub-no-trunc : ∀ Δ j t → T (isSubOcc t) → T (SO.mark Δ (mtrunc j) t) → ⊥
+  sub-no-trunc Δ j (bnd b y Tel ts) s p with ==S-sound b sSub s
+  ... | refl = if-nt j (SO.SC.isInvTail (SO.SC.nthMs (suc (suc y)) (SO.SC.telMarks Tel))) (suc y) (∨f p)
+    where
+      ∨f : ∀ {a} → T (a ∨ false) → T a
+      ∨f {true} _ = tt
+
+  -- an entry list with a grpd-entailing mark, all met by markT at u:
+  -- u is not a sub occurrence
+  entry-ok : ∀ Δ k u ms → T (all (λ m → markT Δ m u) ms) → T (anyM (grpdLe k) ms) →
+             T (not (isSubOcc u))
+  entry-ok Δ k u (minv ∷ ms) o a = entry-ok Δ k u ms (snd (T∧ {markT Δ minv u} o)) a
+  entry-ok Δ k u (mps ∷ ms) o a = entry-ok Δ k u ms (snd (T∧ {markT Δ mps u} o)) a
+  entry-ok Δ k u (mgrpd j ∷ ms) o a =
+    ∧-r {SO.mark Δ (mgrpd j) u} (fst (T∧ {markT Δ (mgrpd j) u} o))
+  entry-ok Δ k u (mtrunc j ∷ ms) o a =
+    ∨-case {grpdLe k (mtrunc j)} a
+      (λ _ → not-false (λ s → sub-no-trunc Δ j u s (fst (T∧ {markT Δ (mtrunc j) u} o))))
+      (λ r → entry-ok Δ k u ms (snd (T∧ {markT Δ (mtrunc j) u} o)) r)
+
+  sub-lenT : ∀ {Δ σ Γ} → Δ KernelT.⊢sub σ ∶ Γ → lenₛ σ ≡ len Γ
+  sub-lenT (KernelT.⟨⟩-wf _)    = refl
+  sub-lenT (KernelT.,-wf s _ _) = cong suc (sub-lenT s)
+
+  var-ok : ∀ {Δ σ Γ} k i → Δ KernelT.⊢sub σ ∶ Γ → T (anyM (grpdLe k) (marksAt Γ i)) →
+           T (not (isSubOcc (lookupₛ σ i)))
+  var-ok {Γ = Γ ▸[ ms ] B} k i (KernelT.,-wf {σ} {t = t} s _ o) a with i ==ℕ len Γ in e
+  ... | true  rewrite trans (RRT.==-transport i (sub-lenT s)) e = entry-ok _ k t ms o a
+  ... | false rewrite trans (RRT.==-transport i (sub-lenT s)) e = var-ok k i s a
+
+markVarT : RST.MarkVar
+markVarT {Γ} {i} w eq = go (marksAt Γ i) (SO.markVar (Emb.ctx w) eq)
+  where
+    go : ∀ ms → T (all (λ m → SO.mark Γ m (var i)) ms) → T (all (λ m → markT Γ m (var i)) ms)
+    go []             p = tt
+    go (minv ∷ ms)    p = ∧-I (fst (T∧ {SO.mark Γ minv (var i)} p)) (go ms (snd (T∧ {SO.mark Γ minv (var i)} p)))
+    go (mps ∷ ms)     p = ∧-I (fst (T∧ {SO.mark Γ mps (var i)} p)) (go ms (snd (T∧ {SO.mark Γ mps (var i)} p)))
+    go (mgrpd k ∷ ms) p = ∧-I (∧-I {SO.mark Γ (mgrpd k) (var i)} (fst (T∧ {SO.mark Γ (mgrpd k) (var i)} p)) tt)
+                              (go ms (snd (T∧ {SO.mark Γ (mgrpd k) (var i)} p)))
+    go (mtrunc k ∷ ms) p = ∧-I (fst (T∧ {SO.mark Γ (mtrunc k) (var i)} p)) (go ms (snd (T∧ {SO.mark Γ (mtrunc k) (var i)} p)))
+
+module _ (closed : Closed) where
+  markSubT : RST.MarkSub
+  markSubT {m = minv}     sd d p = SO.markSub closed {m = minv} (Emb.sub sd) (Emb.tm d) p
+  markSubT {m = mps}      sd d p = SO.markSub closed {m = mps} (Emb.sub sd) (Emb.tm d) p
+  markSubT {m = mtrunc k} sd d p = SO.markSub closed {m = mtrunc k} (Emb.sub sd) (Emb.tm d) p
+  markSubT {Γ} {Δ} {σ} {t} {m = mgrpd k} sd d p =
+    ∧-I (SO.markSub closed {m = mgrpd k} (Emb.sub sd) (Emb.tm d) (∧-l {SO.mark Γ (mgrpd k) t} p))
+        (head t (∧-l {SO.mark Γ (mgrpd k) t} p) (∧-r {SO.mark Γ (mgrpd k) t} p))
+    where
+      head : ∀ t → T (SO.mark Γ (mgrpd k) t) → T (not (isSubOcc t)) → T (not (isSubOcc (t [ σ ]tm)))
+      head (var i)        g _ = var-ok k i sd (∨-case {anyM (grpdLe k) (marksAt Γ i)} g (λ x → x) (λ ()))
+      head (bvar _ _)     _ n = tt
+      head (coh _ _ _)    _ n = tt
+      head (cst _)        _ n = tt
+      head (bnd b y Tel ts) _ n = n
+
+  markRenT : RRT.MarkRen
+  markRenT {m = minv}     r d p = SO.markRen closed {m = minv} (Emb.ren r) (Emb.tm d) p
+  markRenT {m = mps}      r d p = SO.markRen closed {m = mps} (Emb.ren r) (Emb.tm d) p
+  markRenT {m = mtrunc k} r d p = SO.markRen closed {m = mtrunc k} (Emb.ren r) (Emb.tm d) p
+  markRenT {Γ} {Γ′} {ρ} {t} {m = mgrpd k} r d p =
+    ∧-I (SO.markRen closed {m = mgrpd k} (Emb.ren r) (Emb.tm d) (∧-l {SO.mark Γ (mgrpd k) t} p))
+        (head t (∧-r {SO.mark Γ (mgrpd k) t} p) d)
+    where
+      head : ∀ t {A} → T (not (isSubOcc t)) → Γ KernelT.⊢tm t ∶ A → T (not (isSubOcc (t [ ρ ]tm)))
+      head (var i) _ (KernelT.var-wf _ eq) with RRT._⊢ren_∶_.look r i eq
+      ... | j , e , _ rewrite e = tt
+      head (bvar _ _)       n _ = tt
+      head (coh _ _ _)      n _ = tt
+      head (cst _)          n _ = tt
+      head (bnd b y Tel ts) n _ = n
+
+  -- substitution for KernelT (CaTTExp.Binder.Subst): Γ ⊢ t ∶ A and
+  -- Δ ⊢ σ ∶ Γ give Δ ⊢ t[σ] ∶ A[σ]
+  tm[]T : ∀ {Γ Δ t A σ} → Γ KernelT.⊢tm t ∶ A → Δ KernelT.⊢sub σ ∶ Γ →
+          Δ KernelT.⊢tm t [ σ ]tm ∶ A [ σ ]ty
+  tm[]T = RST.tm[] closed SO.subLaws
+            (λ {Γ} {Γ′} {ρ} {t} {A} {m} → markRenT {Γ} {Γ′} {ρ} {t} {A} {m})
+            (λ {Γ} {Δ} {σ} {t} {A} {m} → markSubT {Γ} {Δ} {σ} {t} {A} {m}) markVarT

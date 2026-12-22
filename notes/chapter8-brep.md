@@ -119,6 +119,55 @@ Each is an `inv` clause on one derived map, a syntax-directed axiom of chapter 3
 
 Under S1′, spec §1.6's chapter 8 rows go: ⊗, \, /, \ᵐ are BREP formers, and the corollas and cut goals are BREP's generic models, legs, Λ, β and η. The multimap judgment stays as the one judgment form beyond §1.2's four, with A1 and C1′ as two mark-judgment clauses, and the gap marks as before.
 
+### 3.6 Interpretation of the multimap judgment in the reference model (for whole-kernel soundness, E11 row 14) [argument level, 2026-12-22; independent check passed with amendments A1–A5, folded in (`reviews/multimap-interpretation-2026-12-22.md`)]
+
+*Thread "Settle chapter 8's multimap judgment", for `kernel-soundness.md` row 14.* The model is the reference model X = S_L(Y) with 𝒱 = ∞Cat^coind, as in `marks-soundness.md` §1.1. It is closed for Campion's Gray tensor (Campion Cor. 3.15). The clauses are for the kernel in which planar substitution is a term former whose laws are cells (form (F) of the review; spec §8.1 states it since 2026-12-22). This holds under S1′ (`Binder/BrepMM`, `Binder/BrepMMSlot`) and under the encoded S1 (`Gray/Biclosed`'s `comp`).
+
+*Independent check 2026-12-22 (`reviews/multimap-interpretation-2026-12-22.md`): **pass with amendments** A1–A5 there, for planar substitution read as a term former. The paragraph "Under S1 this would not be enough" is true of judgmental planar substitution, not of S1 as such, and the cuts are sound directly (§2 there). To be folded in by the author thread.*
+
+**Interpretation clauses.**
+
+| Syntax | In X |
+|---|---|
+| ⟪S₁ … S_k⟫ (`lst`) | ⟦S₁⟧ ⊗ … ⊗ ⟦S_k⟧, bracketed to the left once and for all, with ⟪⟫ := D⁰ and ⟪S⟫ := ⟦S⟧ |
+| a multimap (S₁, …, S_k ▸ T), and its cells | a map ⟦⟪S⟫⟧ → ⟦T⟧, and the cells of 𝒱(⟦⟪S⟫⟧, ⟦T⟧). A time slot ⟦Dᵏ⟧ is the Gray factor Dᵏ (the free object on Dᵏ, INIT's row) |
+| ⟪L, f, R⟫ (`act`), planar substitution x ∘ᵢ y | ⟪L, f, R⟫ is 1_L ⊗ f ⊗ 1_R composed with the associativity equivalences of the chosen bracketing, and with the unit equivalences D⁰ ⊗ A ≃ A ≃ A ⊗ D⁰ where a block is empty (review A1). Planar substitution is composition with it |
+| ⟪L, α, R⟫ on k-cells (`sc`) | L ⊗ α ⊗ R. For R = [] this is 2-functoriality of L ⊗ – on lax cells. For R nonempty every tower level ≥ 1 is `inv`. Collapse every level (F1, k times), so that α is a k-ball in the space Map(Φ, S), with its boundary. – ⊗ R acts on mapping spaces, so α ⊗ R exists with the right boundary. One collapse at the top would not be enough (review A2, which also checks `BrepMMSlot`'s side condition) |
+| `nest`, `unit`, `swap` | the monoidal ∞-category's own structure cells for functoriality, associativity and units of ⊗. Fillers of these types are not unique, because invertible cells between two given maps form a torsor, so the structure cells themselves are chosen. They are natural, hence sections in the sense of `kernel-soundness.md` §6 (review A5) |
+| a time slot in a gap that is not last | a map out of ⟦L⟧ ⊗ Dᵏ ⊗ ⟦R⟧ whose faces are `act` at ⟦s⟧, ⟦t⟧. Its `inv` mark says it factors through the collapse in that slot, independent of the order of currying (review A3) |
+| cells of maps ⟪Φ⟫ → C/A | there are no `rl`/`rb` for /. They are reached by residual BREP at apex ⟪Φ, Dᵏ⟫, the right row, and then (a′) with lim's horn form. All four are Map(Φ ⊗ Dᵏ ⊗ A, C) in X (review A4) |
+| A\C, C/A (`rsd`), with π, Λ, β, η | the right adjoints of A ⊗ – and – ⊗ A. Λ is transposition, π is the counit, and β, η are the triangle cells, which are invertible |
+| `rl`, `rb` (Λ, β on cells for \) | transposition of a cell (A, Φ, Dᵏ ▸ C) to (Φ, Dᵏ ▸ A\C). The time slot is last on both sides, so this is the same adjunction applied to Φ ⊗ Dᵏ |
+| U ⊗ V and I (`brep` at pt over (X, m : ⟪U, V⟫ → X), resp. (X, x : ⟪⟫ → X)) | ⟦U⟧ ⊗ ⟦V⟧ and D⁰. INIT's universal object represents Map(⟦U⟧ ⊗ ⟦V⟧, –), so it is the tensor itself, with m the identity. The entry's source ⟪U, V⟫ is X-free, so INIT's positivity holds (INIT's row) |
+
+**No coherence of choices is needed.** The laws of planar substitution are cells (the slot laws), not equations, so ⟦–⟧ need not satisfy them strictly. This is C′'s principle: no syntactic equation relates two terms. The bracketing is one choice, made once. The only strict compatibility needed is with substitution of kernel variables, which X has.
+
+**Judgmental planar substitution would not be enough.** If planar substitution were a meta-operation on terms (form (J)), the two bracketings of a triple composite would be one term, and a compositional interpretation would need a strictly associative, unital and interchanging composition compatible with S_L(Y). That is not available (review §1). The distinction is (J) against (F), not S1 against S1′. Spec §8.1 now states (F), so no rectification is owed: **that item is closed as not needed.**
+
+**GB-cut and GB-dcut.** These are proved sound directly, for every row, level, gap and mode, by `reviews/multimap-interpretation-2026-12-22.md` §2. The criterion is: if precomposition with L ⊗ v ⊗ R is an equivalence of mapping spaces for all L, R and Z, then every cut and directed-cut goal has a solution, and the space of solutions is contractible. That review checks the criterion for each row. Lemma R's derivation (§3.3) is not used for this. At levels ≥ 1 it rests on S52(b) and on the slot laws' action on cells (S40(e1)), and both are still open.
+
+**Marks.**
+- A1, C1′ and (a′): `marks-soundness.md` §4.5.
+- Gap marks: `marks-soundness.md` §4.6, for this semantic reading.
+- Marks through slots: ⟪L, α, R⟫ preserves `inv` (F2).
+
+**Dependency order.** These are the formers the clauses use, for C′'s head order. No later item is needed by an earlier one.
+1. Objects and maps of L.
+2. `lst`.
+3. `act`, `rsd`'s ∀ and π, and INIT's ⊗ and I.
+4. `rsd`'s Λ, β and η; `sc`; the slot laws, which use L's composite coherence.
+5. `rl` and `rb`, which use `rsd`'s Λ and β, `sc`, and L's whiskers.
+6. A1's inverse (DES); lim for ×, ⊤ and the lax cotensor; then (a′), which is the bridge between kernel k-cells and multimaps with a last slot ⟦Dᵏ⟧, and which cells of maps into C/A use (review A4).
+7. κ_{A,W} = Λ_{lim}(c_A, c_W), which uses the unit row and A1.
+8. (×-out), the gap marks and \ᵐ, which use `act`, ⊗ and κ. They are encoded by thread "Get the groupoid core by comprehension".
+
+The multimap judgment's ⊗ is the BREP instance at a multimap context, so it comes after `lst`, as `kernel-soundness.md` expects.
+
+**Still open.**
+- Gap marks under C′ need their encoding, as in `residuals-unary.md` §10.6.
+- ccoh's multi-slot outputs need the same (S2^cl only).
+- The slot laws' action on cells (S40(e1)) adds more fillers of the same kind as `nest`, `unit` and `swap`. They are covered by the same clause once they are encoded.
+
 ---
 
 ## 4. S49(f): the one-sort leftovers
@@ -351,3 +400,11 @@ Both are **sink extensions** of the one-vertex graph B = {o} at X (R1 Part VII �
 - **Kernel change (made 2026-12-16, after the check):** replace GB-probe and the probe-pair row by (a′), an `inv` clause of chapter 3's mark judgment on the canonical comparison κ_n, listed with A1 and C1′. Chapter 8 then contributes **no heads** to spec §1.6 and kernel-summary §5. What chapter 8 adds beyond BREP becomes: the multimap judgment, three `inv` clauses (A1, C1′, (a′)), and the gap marks. (MIX-intro)'s sq(t; a, b) reads the derived probe-pair row at D¹ ⊗ D¹.
 - §4.3's Prop. P is kept as the reduction from general shapes to disk pairs (passed); its step 3 is replaced by §7.4 with (a′) and step 1 above.
 - Independent check: **passed with the repair above** (`reviews/chapter8-brep-2026-12-16.md` Addendum 3, PR 1017); the replacement is made in the spec. **Agda:** (a′) as a mark clause and the probe row's removal from the corolla list belong to the S40(e) translation (owner: thread "Encode BREP at general diagrams and its inverse laws"); `Gray/Biclosed` keeps p as a primitive corolla until then, equivalent by this section.
+
+**4. Third route for step 1: Theorem HSS (2026-12-22, thread "Settle chapter 8's multimap judgment", on the S37 handover).** The S37 thread handed over "ELid/FULL on Dᵐ ⊗ Dⁿ for m, n ≥ 2" as the step that would let (a′) replace GB-probe. That step was already met by step 1 above, and the replacement is in the spec (spec/08 §8.0 item 3, (GB-probe) marked derived). Step 1 used R1's one-cut Theorem 6.6, and R2 Part X as a second route. Theorem HSS (`unified-engine.md` §5.3, independently checked 2026-12-22) gives a third route that uses neither:
+- Σ_o(Dᵐ ⊗ Dⁿ) and Σ_o A_{m,n} have endpoint graph o → X, which is acyclic.
+- Their only hom with positive-dimensional generators is 𝔉(o, X). Its word basis is λDᵐ ⊗ λDⁿ shifted up one degree. That basis is finite strong Steiner, because disks are strong Steiner and ⊗ preserves strong Steiner (AM 1607.00668 Prop. A.3). The homs 𝔉(o, o) and 𝔉(X, X) are trivial.
+- Each declared generator's face table is its Steiner atom table ⟨a⟩ ⊗ ⟨b⟩. For Σ_o(Dᵐ ⊗ Dⁿ), this holds because the variables are chapter 5's tensor templates, read in 𝔉. For Σ_o A_{m,n}, it holds after the unitor correction of step 1. This is the same proviso step 1 already carries (the template boundaries evaluate to the atom faces).
+- So both contexts pass r2 Part V's homwise strong Steiner test, and Theorem HSS gives **ELid and FULL in every dimension**, for every m and n.
+
+The unsuspended context, with Dᵐ ⊗ Dⁿ's 0-cells as objects (§7.7), is not used by any step of §7.4–7.9. Its coherence is therefore not an open item for chapter 8. This closes the S37 handover item, with nothing left over.

@@ -136,6 +136,12 @@ import CaTTExp.Naturality.Ladder
 import CaTTExp.Naturality.Column
 import CaTTExp.Naturality.Whisker
 import CaTTExp.Naturality.LaxSideExamples
+import CaTTExp.Naturality.GapProbe
+import CaTTExp.RCProc.StrictTop
+import CaTTExp.RCProc.StrictTopExamples
+import CaTTExp.RCProc.FullE
+import CaTTExp.RCProc.SeqVar
+import CaTTExp.RCProc.Spine
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle
@@ -328,6 +334,8 @@ import CaTTExp.Descent.EncodeDecode
 import CaTTExp.Descent.EncodeDecodeDJ
 import CaTTExp.Descent.EffectiveGroupoidQuotient
 import CaTTExp.Descent.FrameUnivalence
+import CaTTExp.Descent.DescTrInterface
+import CaTTExp.Descent.JoinContractible
 import CaTTExp.Binder.MarkExamples
 import CaTTExp.Binder.DesExamples
 import CaTTExp.Binder.CylExamples
@@ -407,12 +415,20 @@ import CaTTExp.Binder.BrepInitTPUniYTel
 import CaTTExp.Binder.BrepInitTPUniYTelX
 import CaTTExp.Binder.BrepInitTPTrCylG
 import CaTTExp.Binder.BrepInitTPUniYInstF
+import CaTTExp.Binder.BrepInitTPAtomsC
+import CaTTExp.Binder.BrepInitTPGdCyl
+import CaTTExp.Binder.BrepInitTPAtomsME
+import CaTTExp.Binder.BrepInitTPJ2Op
+import CaTTExp.Binder.BrepInitTPAtomsU
+import CaTTExp.Binder.BrepInitTPUniYRes
 -- BREP with list apices, the slot action and residuals; chapter 8's
 -- connectives and level-0 goals translated (ledger S40(e)).
 import CaTTExp.Binder.BrepMM
 import CaTTExp.Binder.BrepGB
 import CaTTExp.Binder.BrepGBExamples
 import CaTTExp.Binder.BrepGBMark
+import CaTTExp.Binder.BrepMMSlot
+import CaTTExp.Binder.BrepMMSlotExamples
 import CaTTExp.Uniform.MarksRepaired
 import CaTTExp.Uniform.Exact1
 import CaTTExp.Uniform.Exact1Gray
@@ -538,5 +554,9 @@ import CaTTExp.Binder.LiftBRegress
 import CaTTExp.Binder.LiftBPresup
 import CaTTExp.Binder.LiftBArgs
 import CaTTExp.Binder.LiftBAmbig
+import CaTTExp.Binder.LiftBUnique
+import CaTTExp.Binder.LiftP
+import CaTTExp.Binder.LiftPChecks
+import CaTTExp.Binder.LiftPExamples
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel

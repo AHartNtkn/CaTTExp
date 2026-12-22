@@ -140,6 +140,7 @@ import CaTTExp.Naturality.GapProbe
 import CaTTExp.Naturality.GapProbeA
 import CaTTExp.Naturality.WhiskerRC
 import CaTTExp.Naturality.WhiskerRCL
+import CaTTExp.Naturality.ColumnRC
 import CaTTExp.RCProc.StrictTop
 import CaTTExp.RCProc.StrictTopExamples
 import CaTTExp.RCProc.FullE

@@ -53,6 +53,8 @@ So T = Q(X) in the slice gives L(1_T) = colim in Fib(T), and (6) follows. The re
 3. (LOC-fib), DESC and DJ_L, as above.
 4. The construction of X by INIT, and L₁(t), as the cores line already has them.
 
+*Later the same day:* item 2 can be replaced by the relative mark on t (`globe-tests-check-2026-12-22.md` §6), so (GLT) is not needed.
+
 So the answer to "given (P)?" is: **not from (P) alone, by this proof. From (GLT), yes**, at sketch level. The step to look at for removing item 2 is only this one: a lift g : q x ⇒ z over a generic W whose image in Y is constant is invertible.
 
 **Is it finite?** Yes for the term, and yes for the proof as far as I can see.

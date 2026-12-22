@@ -1,4 +1,4 @@
-# Two rules replaced: (INV-pt) and (T-hom-pt); and an attempt at (DESC-tr)
+# Two rules replaced: (INV-pt) and (T-hom-pt)
 
 2026-12-22, thread "Verify coherence for homwise Steiner diagrams". [Part A checked and in the spec; Part B checked and in the spec]
 
@@ -119,26 +119,9 @@ The two forms therefore prove the same marks, up to evidence.
 8. **Other notes that call the rule primitive.** `truncation-of-initial-models.md` (the table before §5.1, §§5.1, 5.3), `truncation-from-homs.md` (§8.4, §9.2) and `kernel-soundness.md` (assumptions that are not gaps in C5⁺).
 9. **The witness.** The term depends on the filler and the datum of Hom_C(x, y), and `trhom_C` shows only C. Say in spec §1.6 that the symbol displays that witness once the elaborator builds the term (review W5).
 
-## Part C. (DESC-tr): the new rules do not help [attempt, 2026-12-22; argued, not checked]
+## Part C. (DESC-tr)
 
-(DESC-tr) is the last primitive clause that mentions truncation. It says that families with n-truncated fibres over a groupoid Y descend along Y → ‖Y‖_{n+1}. Two researcher rounds left open whether it follows from finite descent (`conjectures/answered/truncation-descent-2026-12-14.md`, `-r2-2026-12-14.md`). The idea was to try again with (G-abs), (FULL) and relative truncation.
-
-**The attempt.** For E → Y with n-truncated fibres, let F → ‖Y‖_{n+1} be the fibrewise n-truncation of E. By (G-abs), E ≃ Y ×_{‖Y‖_{n+1}} F can be tested at a generic point. It then reduces to:
-
-    (C_n)   if ‖Y‖_{n+1} ≃ ⊤ and y is a point of Y, then ‖y = y′‖_n ≃ ⊤ at a generic point y′.
-
-The usual proof of (C_n) is encode–decode over ‖Y‖_{n+1}, with the family ‖y = y′‖_n. That uses (DESC-tr) to extend the family.
-
-**Why the new rules cannot give (C_n).** Let 𝒢 be a locally cartesian closed ∞-category with finite descent, truncations and initial algebras, as in round 2. Read contexts as objects of 𝒢, so that a point variable of G is a generic element of G.
-- (G-abs) then holds automatically, because a section over the generic element is a section.
-- On groupoids, (FULL) at `inv` is the sub-object of elements at which a map is an equivalence. It exists by local cartesian closure.
-- So on groupoids these rules say nothing that round 2 did not already assume. Round 2 proved that (DESC-tr) is fully faithful there and left essential surjectivity open. The question is the same as before.
-
-This does not show that (DESC-tr) is underivable.
-
-**What a derivation would need, at n = −1.** Let R(g, g′) := ‖g = g′‖_{−1}, an equivalence relation on Y. If Y/R is effective and 0-truncated, then ‖Y‖_0 ≃ ⊤ gives Y/R ≃ ⊤, so R is everything, which is (C_{−1}). An effective Y/R is the colimit of a sequence X₀ := Y, X_{k+1} := X_k ⊔_{F_k} Y, where F_k ⊆ X_k × Y is the part that lies over the same class. Each step is a finite colimit, and F_{k+1} is glued by descent. But the family (X_k)_k over ℕ is a recursion with values in objects, and the kernel has none (ledger S64, large elimination). Presenting the F_k as one initial model needs the action of R on them as part of the signature. I did not find such a presentation.
-
-**Status.** (DESC-tr) stays primitive. It is sound, and in presentable models it holds automatically, because the groupoids there form an ∞-topos. A derivation would only make the kernel smaller, and nothing waits for it. So this is not written up as a request.
+(DESC-tr) is a lemma: see `truncation-descent-derivation.md`. An earlier attempt here used (G-abs), (FULL) and relative truncation, which add nothing on groupoids. The input it lacked was the family of stages as one object over ℕ, which INIT gives.
 
 ## Open
 
@@ -146,5 +129,4 @@ This does not show that (DESC-tr) is underivable.
 |---|---|
 | The two clauses in the native checker (A.5 item 8, B.4 item 7), after PR 1772 | this thread |
 | The Rocq side of A.5, item 7 | "Settle the kernel mark judgment" |
-| Deriving (DESC-tr) (Part C); nothing waits for it | this thread |
 | Reading rows 18 and 48 as rewritten | "Prove the whole kernel sound" |

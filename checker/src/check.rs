@@ -2178,6 +2178,29 @@ impl Checker {
         }
     }
 
+    /// The extra condition on the source of an operation marked `inv` (spec
+    /// §9.3): it must preserve limits in X, i.e. obey the target condition: X,
+    /// ⊤, finite limits of such objects, and cotensors by fixed objects. A
+    /// fixed source A is not allowed: (X, d : A → X inv, p : ⊤ → X) has no
+    /// initial model, and joins any two points of A.
+    fn limit_src(&mut self, gens: &[VarId], x: TmId, s: TmId) -> bool {
+        if s == x {
+            return true;
+        }
+        match self.st.tmd(s).clone() {
+            Tm::MM(Mm::LRes, a) => !self.st.mentions_var(a[0], gens) && self.limit_src(gens, x, a[1]),
+            Tm::MM(Mm::RRes, a) => !self.st.mentions_var(a[1], gens) && self.limit_src(gens, x, a[0]),
+            Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
+                Brep::Lim(c, th) => {
+                    let es = self.st.ctxs.get(c).clone();
+                    es.iter().enumerate().all(|(j, e)| e.ty != self.st.star || self.limit_src(gens, x, th[j]))
+                }
+                Brep::Mu(_) => false,
+            },
+            _ => false,
+        }
+    }
+
     /// The positivity check for this slice: an operation S → X with S the sort
     /// or an object not mentioning Δ, or a 2-cell between two such operations
     /// with a Δ-free source.
@@ -2190,6 +2213,9 @@ impl Checker {
             // S77(p), spec §9.3 E2: a multimap operation (S₁, …, S_k ▸ X)
             // with every S_i a source
             Ty::Multi(ins, out) => {
+                if e.marks.inv {
+                    return Err("a multimap operation of Δ may not be marked inv (spec §9.3)".into());
+                }
                 if out != x {
                     return Err("a multimap operation of Δ has target X in this slice (spec §9.3 E2)".into());
                 }
@@ -2203,6 +2229,9 @@ impl Checker {
             Ty::Arr(a, s, t) if a == self.st.star => {
                 if t != x {
                     return Err("this checker's positive contexts have operations with target X (operations into homs and cotensors: ledger S77(q))".into());
+                }
+                if e.marks.inv && !self.limit_src(gens, x, s) {
+                    return Err("the source of an operation marked inv must preserve limits in X: X, ⊤, finite limits of these and cotensors by fixed objects (spec §9.3)".into());
                 }
                 if !self.positive_src(gens, x, s) {
                     return Err("an operation's source must be built from X and objects not mentioning Δ by finite limits (fixed arrows), colimits (initial models in a fresh sort with X a parameter), ⊗, and cotensors P\\S, S/P by fixed P (spec §9.3)".into());

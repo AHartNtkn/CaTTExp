@@ -40,7 +40,7 @@ open import CaTTExp.Naturality.DimOne using (K₁)
 module Cy = Cyl K₁
 
 open BC using (allTm; legTm)
-open FC using (tag; comp; fullOf; iotaOf; fullInst; introTelOf; base4; mkOf)
+open FC using (tag; comp; idCell; fullOf; iotaOf; fullInst; introTelOf; base4; mkOf)
 
 ok : ∀ {a} {A : Set a} → Maybe A → Bool
 ok = is-just
@@ -203,6 +203,11 @@ _ = refl
 
 -- c(p ; ι) is inv for a point p of Inv(Y) …
 _ : fullMark Γp minv (arrowAt hp) ≡ true
+_ = refl
+
+-- … and c((p ; ι) ; 1_L) too: an identity last factor is skipped, so the
+-- pattern is closed under the unit law (r222-full-kernel.md §4.4, 2′).
+_ : fullMark Γp minv (arrowAt (comp hp (arr ⋆ one LY) LY (idCell LY ⋆))) ≡ true
 _ = refl
 
 -- … but not c(x) for a point x of [D¹, Y] in general.

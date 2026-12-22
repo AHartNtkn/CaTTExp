@@ -200,6 +200,7 @@ import CaTTExp.Schemes.CertSyntax
 import CaTTExp.Schemes.Evidence
 import CaTTExp.Schemes.EvidenceProj
 import CaTTExp.Schemes.EvidenceMutual
+import CaTTExp.Schemes.EvidenceCert
 import CaTTExp.Gray.MarksSubst
 import CaTTExp.GrayDuality
 import CaTTExp.Surface.SemistrictCounterexampleA
@@ -277,6 +278,8 @@ import CaTTExp.Descent.MixedTestAllDegrees
 import CaTTExp.Descent.TriangleDescent
 import CaTTExp.Descent.TriangleMixed
 import CaTTExp.HIT.LaxRec
+import CaTTExp.HIT.LaxCotensorPW
+import CaTTExp.Binder.BrepNuSquare
 import CaTTExp.HIT.LimFormInit
 -- F12b: coinductive objects from INIT (notes/coinductive.md)
 import CaTTExp.Coinductive.Streams
@@ -347,6 +350,8 @@ import CaTTExp.Lim.ConeCells
 import CaTTExp.Binder.HeadMark
 import CaTTExp.Binder.LamInvMark
 import CaTTExp.Binder.LamInvMarkExamples
+import CaTTExp.Binder.LiftInvMark
+import CaTTExp.Binder.LiftInvMarkExamples
 import CaTTExp.Binder.LamInvSound
 import CaTTExp.Binder.FreeModelMark
 import CaTTExp.Binder.UniMark
@@ -423,6 +428,8 @@ import CaTTExp.Binder.InitDesG
 import CaTTExp.Binder.InitDesGExamples
 import CaTTExp.Gray.MarksBGExamples
 import CaTTExp.Gray.MarksGSaturation
+import CaTTExp.Gray.MarksGPsEvidence
+import CaTTExp.Gray.MarksGPsEvExamples
 import CaTTExp.Opaque.Conservative
 import CaTTExp.Opaque.Example
 import CaTTExp.Opaque.ExampleRec

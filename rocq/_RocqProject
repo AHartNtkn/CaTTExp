@@ -83,6 +83,8 @@ Kernel/Brep.v
 Kernel/BrepNatural.v
 Kernel/BrepExamples.v
 Kernel/HookExamples.v
+Kernel/ObjectGrades.v
+Kernel/ObjectGradesExamples.v
 DagPacked.v
 DagGray.v
 Design/HeadKernel.v

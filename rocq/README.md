@@ -185,6 +185,7 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `Multimap.v`, `MultimapExamples.v` | chapter 8 (R8): the list former ⟪S₁ … Sₙ⟫ for n ≥ 2, so a singleton is never formed, and planar substitution, as heads with no premises. A multimap (L ▸ Z) is a term of type ⟪L⟫ → Z. The substituted list Φ is nonempty until ⊤ exists. Marks of multimaps are not encoded yet |
 | `SlotCoh.v`, `SlotCohExamples.v` | chapter 8's (SLOT-coh), bare form: a head over a planar context Π (objects and nodes ⟪L⟫ → Z) at a cell type s ⇒ t between multimaps built from nodes, planar substitution and L's composites of chains. The side condition compares the faces' planar trees (preorder token lists) and asks that every node occur in both faces and every object in a type. Premises check Π and the type, so typing is decided with two units of fuel (`kernel_typed_decided`). Each substituted tree must have as many leaves as its typed list has entries. Examples: interchange of disjoint slots, and planar substitution against L's composite, accepted; distinct nodes, a list object read as several leaves, a type of maps between objects (the X₁ → X₀ reversal), and an unused node refused. Not yet: cells in Π, higher dimensions, other heads inside faces, (SLOT-coh⊗) |
 | `HookExamples.v` | a small test kernel with a hook, a former with a premise, and both theorems for it |
+| `ObjectGrades.v`, `ObjectGradesExamples.v` | the kernel's object hook for `grpd_k` (R7): one recursion over object terms, whose BREP case gives initial algebras the grades of their source parameters (at least 1, as in (O-init-g)/(T-init) in Brep.v's positive fragment); stability under substitution and unfolding, given the same for the extra (FULL) cases; examples (ℕ over A, nested, ℤ-like with an `inv` successor, and an `inv` zero that is refused). No axioms |
 
 To add a former, add its name and its record, and prove two things about it:
 that its rule commutes with unfolding definitions (`natural`), and that its
@@ -202,8 +203,11 @@ in place of the parameters. It owes `hook_stable` and `hook_natural`: its marks
 survive substitution and unfolding. Evidence may change under these operations:
 the theorems go from one kernel to a larger one, and ask that a mark given by
 the first one's evidence holds for the resulting term in the second.
-`HookExamples.v` does this for a small kernel. The present kernel has no hook
-and no evidence.
+`HookExamples.v` proves the obligations of the hook for a small kernel, which
+has no evidence. Its example with evidence only runs the checker. The
+obligations about evidence are proved only for kernels without evidence
+(`plain_good`); no kernel with evidence has been shown to satisfy
+`evidence_good` yet. The present kernel has no hook and no evidence.
 
 The general theorems are about a world w. `top ms (len G)` is the world of a
 context G whose variables have the marks ms, and the definitions in `Names.v`

@@ -595,7 +595,7 @@ module LetterHeads (L : Layer) (C : Cells L) (Native : Layer.Letter L → Set) w
 
 ------------------------------------------------------------------------
 -- Example 4: the raising bridge B = b₄¹ on ΣD⁴ ∨ ΣD⁴
--- (conjectures/answered/forced-lift-generation-2026-11-25.md, verified).
+-- (notes/archive/conjectures/answered/forced-lift-generation-2026-11-25.md, verified).
 -- Vertices: s = D⁰⁰Y_v⁰X_v¹, m = D⁰⁰X_v⁰Y_v¹, t = X_u⁰D¹⁰Y_v¹.  Letters:
 -- the bridge B : s → t (path (1)), the exchange ex : s → m and the
 -- smaller bridge whiskered by Y_v¹, bY : m → t (path (2)).  The value of

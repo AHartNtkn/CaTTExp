@@ -106,7 +106,7 @@ Recomputed. With f = q c[M] and κ′ = κ ∘ (ρ_var c[M]) : π_var f ⇒ c:
 
 ### 5.1 It does not use the hole of spec §9.2
 
-The hole: the rule as written puts no condition on the component E_α over a marked index variable α of dimension ≥ 2. With fibres BN and E_α the generating loop, the glued fibration would force that loop to be invertible (`marked-gluing-prompt-collapse-test-2026-12-22.md` §4).
+The hole: the rule as written puts no condition on the component E_α over a marked index variable α of dimension ≥ 2. With fibres BN and E_α the generating loop, the glued fibration would force that loop to be invertible (`archive/reviews/marked-gluing-prompt-collapse-test-2026-12-22.md` §4).
 
 - *Semantic side (III §2).* After the downstairs solution is fixed, the remaining data are a strong arrow, over the partially lax colimit S₀, into the restriction of P. They are read off by straightening. A map out of S₀ has an invertible component at α. So III §2 proves the rule **with** the condition, and is false without it: the BN family is not classified by any arrow out of S₀. The condition is a mark, so in the gluing it means "in D, and an equivalence upstairs", which is what the classification needs.
 - *Syntactic side (III §1).* The apex family has to satisfy the same premise. The comparison at α is a marked cell of the family, so its translation is marked by the general clause for marks. If the kernel states the condition as an `inv` cell, as proposed, nothing more is needed.

@@ -16,7 +16,7 @@
 6. **Metatheory of the marked version (B4).** Substitution admissibility is proved. Composition of transfors over arrows is given explicitly; over higher generators it reduces to the specified-shape problem B5 / naturality C1. Soundness reduces to Loubaton's lax limits in ω (Prop. 4.2.3.8, Cor. 4.2.3.18) plus B5 and E11 (§6).
 7. **Hom_⊖ under P is identified at the generator level (B13).** Loubaton's marked enhanced Gray product `I ⊖ a♯` is Gray in the first transfor direction and *cartesian* in all higher ones (Construction 3.1.2.15, Prop. 3.1.2.17). That is exactly the repaired table: arbitrary vertex components and invertible comparisons over positive-dimensional generators. Under L the cone categories are the full Gray homs of Theorem A (§7).
 8. **One schema, and where the alternating variance lives (B12).** The alternating variance of the weighted-limit theorem is a condition on the *index* (π, μ), so it belongs to B14, not to the cone schema, which keeps one variance. Under L, **colimit transfors have the opposite Gray factor order** (diagram index first) and need no second interchange direction. **Full duality is not a symmetry of L**: it reverses the interchanger. So colimit rules must come from their own specified shapes, not from dualising derivations (§8).
-9. **Finite fibration test (B14).** Proved for set-valued weights over graphs: the test is "π is a discrete opfibration of graphs". The general case, with a candidate generator-level criterion and the localisation lemma it needs, is posed in `conjectures/finite-fibration-test.md` (§9).
+9. **Finite fibration test (B14).** Proved for set-valued weights over graphs: the test is "π is a discrete opfibration of graphs". The general case, with a candidate generator-level criterion and the localisation lemma it needs, is posed in `archive/conjectures/finite-fibration-test.md` (§9).
 
 ---
 
@@ -426,13 +426,13 @@ See `conjectures/answered/finite-fibration-test-higher-base-2026-11-18.md` (PR #
 - **2-category-valued weights over the walking 2-cell: a 4-generator (α ⊗ fibre 2-cell) is necessary.** Sufficiency is open.
 - **Regularity is not necessary.** A non-regular 3-computad (x, y, z; p, q : x → y; r : y → z; α, β : p ⇒ q; ζ : α▷r ⇛ β▷r) still has Free ≃ F₃.
 - **Pattern for the kernel.** Every case so far is "the Gray-tensor generators of the fibre against the base generator, with the over-identity ones marked and localised". This matches the Gray shapes the limit rules already use (§1, §5), so the weight test should be stated through the same shape construction (B5) rather than as a separate rule.
-- **Round 2 (researcher, verified; PR #112):** `conjectures/answered/finite-fibration-test-higher-base-r2-2026-11-18.md`.
+- **Round 2 (researcher, verified; PR #112):** `archive/conjectures/answered/finite-fibration-test-higher-base-r2-2026-11-18.md`.
   - **2-category-valued weights over the walking 2-cell: solved.** The presentation is a double Gray cylinder: generators u_x, v_x, η^w_f, λ_x, κ^w_ρ, Ξ_f and one 4-generator Ω_ρ per fibre 2-cell, localised at η, κ, Ξ, Ω. Every boundary and the Euler characteristics are checked.
   - **Lemma.** X[S⁻¹] ⊗ I ≃ (X ⊗ I)[s⊗0, s⊗1, s⊗i]⁻¹. "Gray localised at the mixed generators ≃ product" holds for 2-category fibres when all mixed dimensions are included.
   - **Positivity is not necessary.** Q = (∗; t; η : 1 ⇒ t) is non-positive with Free(Q) ≃ F₂ = BΔ_+^inj, and its suspension is a non-positive homotopical 3-computad. The hypothesis is "homotopical" (§9.3).
   - **Open.** General FT_n: gluing totals gives attaching maps only into the localised category, and lifting them to Free(Ψ) is the missing step. Also open: a decidable homotopicality criterion for 2- and 3-computads.
-- Round 3 (verified, `conjectures/answered/finite-fibration-test-higher-base-r3-2026-11-18.md`): attaching maps lift along δ_r : I → [r], so FT holds over every homotopical base of dimension ≤ 2 with fibres of any finite dimension; an operadic criterion and an obstruction for homotopical 2-computads; a 3-dimensional attachment rule.
-- Round 4: `conjectures/answered/finite-fibration-test-higher-base-r4-2026-11-18.md` (unsent).
+- Round 3 (verified, `archive/conjectures/answered/finite-fibration-test-higher-base-r3-2026-11-18.md`): attaching maps lift along δ_r : I → [r], so FT holds over every homotopical base of dimension ≤ 2 with fibres of any finite dimension; an operadic criterion and an obstruction for homotopical 2-computads; a 3-dimensional attachment rule.
+- Round 4: `archive/conjectures/answered/finite-fibration-test-higher-base-r4-2026-11-18.md` (unsent).
 
 ### 9.5 Bases of dimension ≥ 4: which auxiliary generators the checker accepts (FTX, 2026-11-19)
 
@@ -455,7 +455,7 @@ See `conjectures/answered/finite-fibration-test-higher-base-2026-11-18.md` (PR #
 - (c) it sends marked generators to marked cells and inverted ones to cells built from S;
 - (d) it is the identity on the two end fibres.
 
-**Soundness** is the fibrewise-equivalence argument of `conjectures/fibration-test-nonsuspension.md` §3 step 5. After localisation, Φ_k is a map of left cartesian fibrations over ∂D_k that is the identity on fibres, hence an equivalence. The pushout then presents ∫T by Loubaton Cor. 3.2.3.16.
+**Soundness** is the fibrewise-equivalence argument of `archive/conjectures/fibration-test-nonsuspension.md` §3 step 5. After localisation, Φ_k is a map of left cartesian fibrations over ∂D_k that is the identity on fibres, hence an equivalence. The pushout then presents ∫T by Loubaton Cor. 3.2.3.16.
 
 **Existence** of certificates (completeness of the rule):
 
@@ -515,4 +515,4 @@ This supersedes the "existence" paragraph above, i.e. the compactness sketch, th
 | 4 | (∞,ω) version of Theorem A for general Γ, matched to the specified shapes. The arrow case is done (researcher, verified). | ledger B17, LMETA |
 | 5 | Composition of transfors over higher generators (B4.2). | C1 / B5 |
 | 6 | Dualities under L: the parity table of §8.3, extended to higher Gray cells. | D8 |
-| 7 | Finite fibration test over higher bases (FT_n). FT₃ is solved for positive bases, and 2-category-valued weights over the walking 2-cell are solved (§9.4). The rule's hypothesis is "homotopical base" (Free ≃ F_n), not positivity; some non-positive bases admit no finite presentation (§9.3). Open: general FT_n lifting step, and a homotopicality criterion. | ledger B14, LMETA; prompt `conjectures/answered/finite-fibration-test-higher-base-r4-2026-11-18.md` ready to send (rounds 1–3 answered; round 3 settles FT over homotopical bases of dimension ≤ 2) |
+| 7 | Finite fibration test over higher bases (FT_n). FT₃ is solved for positive bases, and 2-category-valued weights over the walking 2-cell are solved (§9.4). The rule's hypothesis is "homotopical base" (Free ≃ F_n), not positivity; some non-positive bases admit no finite presentation (§9.3). Open: general FT_n lifting step, and a homotopicality criterion. | ledger B14, LMETA; prompt `archive/conjectures/answered/finite-fibration-test-higher-base-r4-2026-11-18.md` ready to send (rounds 1–3 answered; round 3 settles FT over homotopical bases of dimension ≤ 2) |

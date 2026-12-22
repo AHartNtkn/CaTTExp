@@ -2,7 +2,7 @@
 -- Trivializing a family of operations, in every degree: first step of
 -- "universally internal-trivial (inner-trivial) V-algebras are
 -- Gray-enriched"
--- (free-model-invertibility-r4-2026-12-14.md, Part A §1.1–§1.2;
+-- (notes/archive/conjectures/answered/free-model-invertibility-r4-2026-12-14.md, Part A §1.1–§1.2;
 -- open-issues E15, owner thread "Machine-check the (PW) counterexample
 -- in Agda").
 --

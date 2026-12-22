@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
 -- Exterior 1-whiskering does not commute with the join h in FreeP
 -- (open-issues S36(a), (PW); researcher finding
--- free-model-invertibility-r3-2026-12-14.md §C.1).
+-- notes/archive/conjectures/answered/free-model-invertibility-r3-2026-12-14.md §C.1).
 --
 -- On the pasting diagram Γ = [1] ∨ ΣD² ∨ ΣD²
 --

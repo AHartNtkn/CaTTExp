@@ -318,7 +318,7 @@ the two short homs and applying the same label rule gives the
 right-input example with the left split on. This exchanges the
 tables without reversing the prescribed direction of a square.
 
-These are the cyclic tables of [round 7, Responses 2–3](../answered/lax-interchange-every-dimension-r7-2026-11-20.md#researcher-response-2).
+These are the cyclic tables of [round 7, Responses 2–3](../../archive/conjectures/answered/lax-interchange-every-dimension-r7-2026-11-20.md#researcher-response-2).
 To check the specific presentation \(V\), in the suspension every
 outer pair has a terminal partner, so all outer unary laws, the
 factorization and the restricted splits against a literal outer
@@ -501,7 +501,7 @@ retains the specified lower operation on both faces. In particular
 \(K=W\) at a unit left variation, and \(J\) reduces to \(K\) or
 to the contextual \(W\) followed by the unit right join variation.
 This is the disk and unit check for the two strip evaluations in
-[round 7, “The strip and its two evaluations”](../answered/lax-interchange-every-dimension-r7-2026-11-20.md#the-strip-and-its-two-evaluations).
+[round 7, “The strip and its two evaluations”](../../archive/conjectures/answered/lax-interchange-every-dimension-r7-2026-11-20.md#the-strip-and-its-two-evaluations).
 It works with addition since only the chosen single top occurrence
 is labelled. A long span has only terminal adjacent outer spans.
 
@@ -521,7 +521,7 @@ join variations have zero label. For \(J\) the mixed-paste test
 uses the two 3-source histories, as above. A three-positive-span
 test has no instance, and exterior or intervening terminal spans
 preserve the value. These are the degree-five guard families of
-[round 8, Response 1](../answered/lax-interchange-every-dimension-r8-2026-11-20.md#researcher-response-1).
+[round 8, Response 1](../../archive/conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md#researcher-response-1).
 In greater degree parallel cells are unique. Thus the constructed
 table satisfies \(V\) and both switches.
 

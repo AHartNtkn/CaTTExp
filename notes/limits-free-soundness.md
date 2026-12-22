@@ -54,7 +54,7 @@ So Theorem H gives RC in every dimension on every finite context in classes 1–
 
 `relative-coherence.md` §3.3: existence in G(n) follows from RC(n−1) in the molecule's context, uniqueness from RC(n), and G-alg needs RC_id(∞) there. By Theorem H all three hold whenever the molecule's context is homotopical: every frame-acyclic molecule (class 2, which needs every molecule over it to be frame-acyclic; true for dimension ≤ 3 and for acyclic ones) and every molecule presented by a loop-free Steiner complex (class 1). Since RC_id(∞) ⟺ homotopical is an equivalence, **G-alg for a molecule U holds exactly when U's context is homotopical.** The remaining question, whether every molecule (regular directed complex) is a homotopy polygraph, is Henry's conjecture restricted to molecules. It is open in the literature (Campion describes his theorem as partial progress on it).
 
-No kernel rule uses molecular coherences: the kernel's coh ranges over pasting contexts. So by the criterion of `conjectures/retired/README.md` ("a follow-up stays only if its answer would change a rule"), the remainder is recorded under B24 and not pursued as a prompt. D2 closes.
+No kernel rule uses molecular coherences: the kernel's coh ranges over pasting contexts. So by the criterion of `archive/conjectures/retired/README.md` ("a follow-up stays only if its answer would change a rule"), the remainder is recorded under B24 and not pursued as a prompt. D2 closes.
 
 ### 1.4 D3: Gray tensors of contexts beyond strong Steiner
 

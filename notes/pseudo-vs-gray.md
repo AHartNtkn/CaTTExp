@@ -108,7 +108,7 @@ A monoidal category M as a one-object 2-category BM: f ⊗ g is the horizontal c
 
 ### What none of the three gives
 
-**Lax functors**, meaning maps preserving composition only up to a directed cell. In all three options functors preserve composition up to invertible cells. Lax functors would need yet another rule (e.g. Gray-shaped "lax functor" contexts) in any of them. *Update 2026-11-18:* `ordinary-math.md` §7 proposes maps out of glued orientals for finite loop-free shapes (no new rule) and a directed refinement-coherence rule for lax-functor variables (`conjectures/lax-functor-refinement.md`).
+**Lax functors**, meaning maps preserving composition only up to a directed cell. In all three options functors preserve composition up to invertible cells. Lax functors would need yet another rule (e.g. Gray-shaped "lax functor" contexts) in any of them. *Update 2026-11-18:* `ordinary-math.md` §7 proposes maps out of glued orientals for finite loop-free shapes (no new rule) and a directed refinement-coherence rule for lax-functor variables (`archive/conjectures/lax-functor-refinement.md`).
 
 ### Gains and losses, side by side
 
@@ -295,7 +295,7 @@ PR #3 I.5 considers a double structure with both pseudo and lax 2-cells. Agreed:
 7. **Is there an unambiguous path?**
    - **P:** unambiguous to build, but it is the least general option.
    - **Two-tier L:** a target in the literature (oriented categories; the strict model of Ara–Maltsiniotis), a pinned-down rule change, and a finite list of lemmas.
-   - **Uniform L:** the side condition needs the free strict structure with directed interchange at every level, which has not been constructed. Iterated Gray enrichment does not give it (Crans; Bourke–Lobbia). This is a construction problem, now posed in `notes/conjectures/strict-lax-interchange-at-every-level.md`. It is not a reason to drop uniform L.
+   - **Uniform L:** the side condition needs the free strict structure with directed interchange at every level, which has not been constructed. Iterated Gray enrichment does not give it (Crans; Bourke–Lobbia). This is a construction problem, now posed in `notes/archive/conjectures/strict-lax-interchange-at-every-level.md`. It is not a reason to drop uniform L.
 
 **Recommendation (revised): uniform L as the kernel**, with "ordinary ω-category" (interchange invertible inside an object) and "pseudo" as markings (§2.5, §7). Both two-tier L and P remain reachable by marking. The open problems behind each version are worked on in parallel, not used as gates.
 
@@ -364,7 +364,7 @@ Consequences:
 
 **Correction (2026-11-18).** An earlier version of this section defined uniform L by the recursion U(ΣΘ₁ ∨ … ∨ ΣΘₙ) := U(Θₙ) ⊗ … ⊗ U(Θ₁). That formula is wrong. U(Θ) is the shape of a *single hom* of Θ's free structure, so the recursion throws away all of Θ's lower-dimensional structure. For example, it sends a vertical composable pair of 2-cells to a point.
 
-The right object is not a Steiner complex at all, because ν always produces strict ω-categories. Constructing it is a problem in its own right. Iterated Gray enrichment does not give it (Crans; Bourke–Lobbia), and Forest–Mimram's Gray presentations do it in dimension 3 only. The problem, with the properties the rule needs, is posed in `notes/conjectures/strict-lax-interchange-at-every-level.md`.
+The right object is not a Steiner complex at all, because ν always produces strict ω-categories. Constructing it is a problem in its own right. Iterated Gray enrichment does not give it (Crans; Bourke–Lobbia), and Forest–Mimram's Gray presentations do it in dimension 3 only. The problem, with the properties the rule needs, is posed in `notes/archive/conjectures/strict-lax-interchange-at-every-level.md`.
 
 **What it does.**
 - Example: inside a single object C, take two 2-cells composable along a 1-cell, i.e. Γ = Σ(D¹ ∨ D¹) in C's own cells. This now gets a directed interchanger one dimension up, just as transformations do in two-tier L.
@@ -383,8 +383,8 @@ Finer supports map onto coarser ones under the collapse X ⊗ Y → X × Y, so e
 
 **What has to be done, and what it costs.**
 1. **No construction yet of the free structure the side condition needs** (above). This is open, not a reason against: the problem is posed and being worked on. If it is solved, the two-tier proof of §3.6 should transfer with Steiner chains replaced by the new generator sets.
-   - **Constraints now known** (researcher response, verified 2026-11-18; see the end of `notes/conjectures/strict-lax-interchange-at-every-level.md`):
-     - *Higher interchangers must be boundary-adjusted.* A raw cell `(a ∗ₗ b) ∗ₖ (c ∗ₗ d) → (a ∗ₖ c) ∗ₗ (b ∗ₖ d)` for cells of dimension above l+1 forces strict interchange two dimensions down, so it kills directedness. The higher instances must be naturality comparisons. Not of the joint form `L_A ∗₂ χ_{a′} ⇛ χ_a ∗₂ R_A`: a second verified response (2026-11-18, `conjectures/answered/directed-interchange-every-level-2026-11-18.md`) shows that this has no image in the Gray quotient. Instead they are tensor-shaped: one Leibniz-signed naturality cell per variable, and higher cells between routes. Uniform L's side condition must compute supports in a structure built that way. Under that corrected reading the problem is open, not refuted.
+   - **Constraints now known** (researcher response, verified 2026-11-18; see the end of `notes/archive/conjectures/strict-lax-interchange-at-every-level.md`):
+     - *Higher interchangers must be boundary-adjusted.* A raw cell `(a ∗ₗ b) ∗ₖ (c ∗ₗ d) → (a ∗ₖ c) ∗ₗ (b ∗ₖ d)` for cells of dimension above l+1 forces strict interchange two dimensions down, so it kills directedness. The higher instances must be naturality comparisons. Not of the joint form `L_A ∗₂ χ_{a′} ⇛ χ_a ∗₂ R_A`: a second verified response (2026-11-18, `archive/conjectures/answered/directed-interchange-every-level-2026-11-18.md`) shows that this has no image in the Gray quotient. Instead they are tensor-shaped: one Leibniz-signed naturality cell per variable, and higher cells between routes. Uniform L's side condition must compute supports in a structure built that way. Under that corrected reading the problem is open, not refuted.
      - *Supports live in the expanded basis.* If support of a composite were the union of supports, every interchange would be forced strict. This is already how §3.2 computes supports for k = 0.
      - *Finiteness.* If F(Γ) has one finite generator set with injective support, it has only finitely many non-identity cells, so the tower of higher comparisons must stop in each F(Γ).
      - *Dimension 4.* Bourke–Lobbia's lax 4-categories (arXiv 2610.31448 §4.2.6) direct the outer interchanger but keep Gray-category homs, so they are two-tier, not uniform, in dimension 4.
@@ -551,7 +551,7 @@ Then every oriented (∞,ω)-category (Gepner–Heine), in particular ∞Cat wit
 
 *Caveat shared with CaTT.* Interpreting a dependent type theory in an (∞,ω)-category needs a strictification or coherent-choice argument. That gap is not specific to L: it is open for CaTT in (∞,ω)-categories too.
 
-**Uniform L.** The theorem above cannot even be stated yet, because the strict structure 𝔉ᵤ(Γ) (lax interchange at every level) in which supports would be computed has not been constructed. That is the problem in `notes/conjectures/strict-lax-interchange-at-every-level.md`. Its requirements (support determines cells; reverse interchange uninhabited; substitution) are exactly what the proof of Theorem 1 uses. So a solution should give Theorem 1 for uniform L by the same argument.
+**Uniform L.** The theorem above cannot even be stated yet, because the strict structure 𝔉ᵤ(Γ) (lax interchange at every level) in which supports would be computed has not been constructed. That is the problem in `notes/archive/conjectures/strict-lax-interchange-at-every-level.md`. Its requirements (support determines cells; reverse interchange uninhabited; substitution) are exactly what the proof of Theorem 1 uses. So a solution should give Theorem 1 for uniform L by the same argument.
 
 **Every model of two-tier L is a model of uniform L [conj].** The uniform side condition is meant to be stricter: a uniform-admissible pair should stay admissible after collapsing the inner interchanges. Once 𝔉ᵤ is defined, this becomes a checkable statement about its collapse map to 𝔉. If it holds, Theorem 2 already shows that ∞Cat with lax transformations models uniform L.
 
@@ -585,7 +585,7 @@ Then every oriented (∞,ω)-category (Gepner–Heine), in particular ∞Cat wit
 
 This is the largest concrete simplification L offers. It is also the place where the earlier threads underestimated L.
 
-*Correction (2026-11-18, `invertibility-markings.md` §4.3).* "G1 disappears" holds for *using* lax cells (their Gray-shaped components are derivable L-terms), not for *introducing* a lax cell from component data, which still needs a Gray-shaped context with syntactically matching boundaries. That residue is Conjecture CT, `conjectures/canonical-gray-terms.md`.
+*Correction (2026-11-18, `invertibility-markings.md` §4.3).* "G1 disappears" holds for *using* lax cells (their Gray-shaped components are derivable L-terms), not for *introducing* a lax cell from component data, which still needs a Gray-shaped context with syntactically matching boundaries. That residue is Conjecture CT, `archive/conjectures/canonical-gray-terms.md`.
 
 ### 4.3 Internal homs
 

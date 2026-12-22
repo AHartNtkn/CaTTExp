@@ -2,7 +2,7 @@
 
 > **Current state (2026-12-16):** marks are decided by one judgment U1 with (COH-cert), cell marks are schemes, and the split marks became one `split` mark. Current statement: `spec/03-invertibility-markings.md`; decisions in `design-decisions.md` §6, §9, §12. The text below is the research record and may describe superseded designs.
 
-*2026-11-21, thread MKL. Ledger items S4, E7, S8. Builds on `invertibility-markings.md` §1–3 (two-tier marks), `spec/02-lax-core.md` §2.2–2.3 (the side condition read through the Gray projection π), `design-decisions.md` §1.7 (V and the switches), and the verified r8 answer on the forced base B (`conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md`, Response 1). Agda: `src/CaTTExp/Uniform/InnerInv.agda`, `src/CaTTExp/Uniform/Marks.agda`.*
+*2026-11-21, thread MKL. Ledger items S4, E7, S8. Builds on `invertibility-markings.md` §1–3 (two-tier marks), `spec/02-lax-core.md` §2.2–2.3 (the side condition read through the Gray projection π), `design-decisions.md` §1.7 (V and the switches), and the verified r8 answer on the forced base B (`archive/conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md`, Response 1). Agda: `src/CaTTExp/Uniform/InnerInv.agda`, `src/CaTTExp/Uniform/Marks.agda`.*
 
 *Markers: **[proved]** proved here; **[Agda]** machine-checked; **[cited]** a verified answer, not re-proved; **[finding]**; **[conj]**; **[hyp]** a hypothesis on models, stated so that it can be checked or refuted.*
 
@@ -292,13 +292,13 @@ This settles the rules for unmarked terms in the term model of a pasting diagram
 - take 5-labels in (ℕ, +) instead of ℤ;
 - label W(A, B) by 1 and every other disk pair by 0, including (A⁻¹, B) and (1, B).
 
-Then A is invertible and W(A, B) has no inverse. What is unchecked is whether this table still satisfies V + S. Round 1's check used two facts that change here: the short homs were chains, and advance counts were positive. That check, together with the general line (which operand configurations and which outer letters propagate invertibility in every algebra, absorbing E14(c)), is posed in `conjectures/answered/invertibility-in-directed-interchange-r2-2026-11-25.md`.
+Then A is invertible and W(A, B) has no inverse. What is unchecked is whether this table still satisfies V + S. Round 1's check used two facts that change here: the short homs were chains, and advance counts were positive. That check, together with the general line (which operand configurations and which outer letters propagate invertibility in every algebra, absorbing E14(c)), is posed in `archive/conjectures/answered/invertibility-in-directed-interchange-r2-2026-11-25.md`.
 
 **Consequence if the conjecture holds.** Two rules are then sound only in restricted settings or in strict-enough models (strict Gray-enriched categories, strict ω-categories): (INV-fac)/(PS-fac) for two or more positive factors, and the ps\* branch. The uniform rule set would keep them only for operand-pure letters of kinds (i)–(iii), with the premise read on the letter itself, i.e. a premise `G(x)[γ] inv` that is declared rather than derived.
 
 ### 8.6 E14(b), (c) answered in every algebra (2026-11-25)
 
-`conjectures/answered/invertibility-in-directed-interchange-r2-2026-11-25.md`, Response 1, verified there. The conjecture of §8.5 holds, and the exact dividing line is known for principal disk trees.
+`archive/conjectures/answered/invertibility-in-directed-interchange-r2-2026-11-25.md`, Response 1, verified there. The conjecture of §8.5 holds, and the exact dividing line is known for principal disk trees.
 
 **The factor rule [proved by the researcher, checked].** Let a Gray cell be lifted by a planar binary bracketing of its consecutive factors (pure action at vertex factors, principal disk at two positive factors), with each node labelled by the sum of the hom-dimensions below it. Invertibility of factor i propagates to the cell in **every** algebra of V + S, in all four settings, iff
 

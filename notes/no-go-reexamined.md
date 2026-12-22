@@ -150,7 +150,7 @@ The inner-split-family answer (verified 2026-12-14, S48(a)), §10: *"The proof w
 
 ## 4. Independent check (2026-12-15, thread "Check the (×-out) replacement for L-×")
 
-*Checked against the sources, not against this note's summary of them: `conjectures/gray-vs-cartesian.md` (C1′ and the corrected C1″, researcher response and verification), `answered/gray-cartesian-locality-classes-2026-12-15.md` (Theorems 1.1–1.5), `vestigial-review.md` Proposition 9.3 and §10, spec §8.1, §8.3, §9.6, `answered/local-marks-lax-limits-2026-12-14.md` Part C, `answered/inner-split-family-2026-12-14.md` §§5–10.*
+*Checked against the sources, not against this note's summary of them: `conjectures/gray-vs-cartesian.md` (C1′ and the corrected C1″, researcher response and verification), `answered/gray-cartesian-locality-classes-2026-12-15.md` (Theorems 1.1–1.5), `vestigial-review.md` Proposition 9.3 and §10, spec §8.1, §8.3, §9.6, `archive/conjectures/answered/local-marks-lax-limits-2026-12-14.md` Part C, `archive/conjectures/answered/inner-split-family-2026-12-14.md` §§5–10.*
 
 ### 4.1 S53: (×-out) and the gap mark. Verdict: holds, with four fixes
 

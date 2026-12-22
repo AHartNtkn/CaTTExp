@@ -48,7 +48,8 @@ The last two are the ones that are easy to write by accident, since they read as
 | (DES), (DES-inv) | t⁻ˡ, λ_t, t⁻ʳ, ρ_t | t⁻ˡ and t⁻ʳ; the coherence inverse of a coherence; the lift of an inverse | (B). No cell t⁻ˡ ⇒ t⁻ʳ is given, and none may be: it is derived |
 | Evidence `inv`, `can`, `clock`, `rel`, `conj`, `dinv`, `dλ`, `dρ` | none beyond (DES) heads | the components s, s′ of `inv(t; …)` and the heads t⁻ˡ, t⁻ʳ | (B): two pieces of inverse data for one t |
 | `grpd_k`, `linv_p` data | s_C with ε_C; s_d with ε_d | two data for one object, for example from two clauses | (F), as maps into Sub |
-| Schemes: (S-proj), (S-coh′), (S-conj), certificates | clause cells of a declared scheme | projections at two pieces of evidence for one t | property scheme: (P). Proof-relevant scheme: **not related, and not meant to be**, since the evidence is an argument of the projection. See §3.5 |
+| Schemes: (S-mark), (S-intro), (S-proj), (S-∀), (S-coh₁), (S-conj), certificates | clause cells of a declared scheme | projections at two pieces of evidence for one t | property scheme: (P). Proof-relevant scheme: **not related, and not meant to be**, since the evidence is an argument of the projection. See §3.5 |
+| (CYL-ind) | ind(A; d; δ′, c, q⃗), and comp(A; d) at (δ, 1, refl⃗) | another term over E_δ with an `inv` cell to d at (δ, 1, refl⃗), for example ind at another base joined to d | (F): joined by ind at the type of cells between the two, with the comparison at the base as d (`cylinder-induction.md` §2) |
 | (opq-mark) | none; an opaque constant has no cell to its body | | nothing to relate |
 
 ### Chapters 6 and 9 §9.3: representability
@@ -91,6 +92,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (DESC-cc), (DESC-univ) | marks | | (P) |
 | (DESC-tr) | glued families and maps, with comparisons | the gluing by (DESC₀) when Y is a colimit | (F), **once stated as a lifting rule.** Wording repaired: §3.4. A lemma since 2026-12-22 (`truncation-descent-derivation.md`) |
 | (LOC-fib) | Fib data on q_L; marks; that G → L and Loc(f) are maps of Fib | the pushout's universal property | (H) for the data. The rest are properties of maps that the pushout already gives: (P) |
+| (DJ-cocart_L) | the lift structure of π_a : a ↓ C → C | another lift structure on π_a, for example one built from limits | (F): the data of a cocartesian fibration are unique up to contractible choice, as half-adjoint data at every level |
 | (FIB-tr), (tr-mark), (tr-lift), (tr-cc) | tr_c with one lax lift λ_c over c; for each candidate lift, a filler tr_c ∘ s ⇒ T with its comparison | a second filler over the same candidate; the cell from ℓ^♮ at a pseudo c; composites of base changes and of transports | (F): (tr-lift) is LIFT, so two fillers over one candidate are joined by LIFT₁. The comparisons (tr-ps), (tr-nat), (tr-comp) and (tr-map) are derived fillers. (tr-mark) and (tr-cc) are marks: (P). Soundness of (tr-lift) for families is ledger E25 |
 
 ### Chapter 8: multimaps

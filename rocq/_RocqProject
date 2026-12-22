@@ -75,6 +75,8 @@ Kernel/Worlds.v
 Kernel/Marks.v
 Kernel/Typing.v
 Kernel/Substitution.v
+Kernel/Dual.v
+Kernel/DualCoh.v
 Kernel/Presupposition.v
 Kernel/Definitions.v
 Kernel/Registry.v
@@ -96,11 +98,13 @@ Kernel/FullFuel.v
 Kernel/FullExamples.v
 Kernel/Sub.v
 Kernel/Lift.v
+Kernel/LiftCone.v
 Kernel/SubMark.v
 Kernel/SubNatural.v
 Kernel/SubResults.v
 Kernel/SubFuel.v
 Kernel/SubExamples.v
+Kernel/DualIndex.v
 Kernel/GAbs.v
 Kernel/GAbsNatural.v
 Kernel/GAbsResults.v
@@ -159,6 +163,7 @@ Kernel/Evidence.v
 Kernel/Certificates.v
 Kernel/CertificateExamples.v
 Kernel/FibBlock.v
+Kernel/SchemeMarkExamples.v
 Kernel/MultimapExamples.v
 Kernel/SlotCohExamples.v
 Kernel/GlobeTensorExamples.v

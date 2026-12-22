@@ -2,6 +2,8 @@
 
 *2026-12-22, ledger S64(c⁗)(ix). By "Verify the repaired inner interchange proof". Checks `shape-marks-against-density-2026-12-22.md` §§2–6 (PRs 2196, 2199, 2205). By hand, sketch level, nothing machine-checked. Notation as there and in r6: (D)² is density for (∞,1)-objects, D⁺ is detection for preserving maps of fibrations, F := A ↓ A with source a and target b.*
 
+> **§3 read a second time 2026-12-22 (`density-susp-posets-second-reading-2026-12-22.md`): the theorem holds.** Two steps are written out there, and two phrases of §5's line for r6 should change.
+
 ## Verdict
 
 1. **§§2, 3 and 5 are right:** the three kinds of mark are excluded, under the conventions of §1.

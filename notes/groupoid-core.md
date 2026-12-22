@@ -1029,6 +1029,68 @@ No proof uses `grpd_k` for k ≥ 2, `linv_p`, or a SUB profile other than the gr
 
 *Next.* A spec proposal for the intermediate step (chapters 3, 6 and 9 and the kernel summary), and the matching Agda/Rocq work under standard 9. That work goes to "Move the formalization to Rocq". Owner of the proposal: this thread.
 
+### 1.28 Three kernels compared: (EQ-pt) without SUB, (EQ-pt) with SUB's core, and the FULL-based shrink [2026-12-22; plan, counts honest per the PR 2232 check]
+
+*Inputs.*
+- (EQ-pt): `collage-rule.md` §§0, 5 (PR 2248, under check).
+- The FULL-based shrink: `reviews/sub-narrowing-plan-check-2026-12-22.md` §4 (PR 2232, reading under way).
+- The cotensor datum for `grpd_k`: `grpd-datum.md` §7.1.4, checked relative to Lemma F.
+
+All three kernels share the FULL-based `linv_p`: V_d(C) := Full([⟦Dᵈ⟧, C]; θ. θ inv), with sections s_d and a single `lim` clause for V_d. None of them needs a low core as an object.
+
+**K_C — the present kernel with the FULL-based shrink (no (EQ-pt)).**
+- SUB is cut to the k-cores, k ≥ 1, the groupoid core included. SUB-mark goes, and the side condition becomes one number.
+- `grpd_k` stays the retract datum over SUB's k-core. `grpd_1` on INIT sorts is unchanged.
+- (O-colim) and (O-init-g) work at every k, by SUB.
+
+**K_B — (EQ-pt), with SUB kept only for the groupoid core.**
+- SUB has the single profile `; inv`, and SUB-mark goes.
+- `grpd_1` stays the SUB datum, so INIT sorts are unchanged.
+- `grpd_k` for k ≥ 2 becomes the cotensor datum s : [Dᵏ, X] → [Dᵏ⁻¹, X], d ∘ s ≅ 1. Its target is `lim`. (GRPD-intro) and the last step of (T-hom-pt) meet it directly.
+- (O-colim) and (O-init-g) at k ≥ 2 lift into the k-cores T_k. T_k exists with its lifting rule by (D)^k from (EQ-pt), with closure and monicity as checked sketches. The T_k become opaque definitions, one per numeral k.
+- (INV-pt) is derived from (EQ-pt). So the clause "(FULL-mark) at maps" goes. This is written for 1-cells; for k ≥ 2 it is expected but not written (`collage-rule.md` §5).
+
+**K_A — (EQ-pt) and no SUB.**
+- `grpd_k`, k ≥ 1, are all cotensor data. At k = 1 this is s : [D¹, X] → X with d ∘ s ≅ 1. It repairs `grpd_1` on INIT sorts, because the target X is `lim` (PR 2232 §3(b)).
+- The groupoid core becomes the limit term Core_def. Its factorisation needs no new rule. But SUB-η needs (MIX-iso), and SUB-tail ("cells into the core are inv") needs (MIX-refl) and (MIX-iso) (§1.6). **Neither is in the spec.** Possibly (EQ-pt) gives them: SUB-tail at a cell between maps into Core_def is a pointwise question, and (INV-pt) follows from (EQ-pt) for pseudo cells. But tail cells may be lax, and I have no proof. So K_A needs either the two MIX rules or that derivation.
+- (O-colim) at k = 1 uses Core_def's rule; at k ≥ 2 it uses T_k as in K_B.
+
+**Counts.** "Now" is the present spec.
+
+| | Now | K_C | K_B | K_A |
+|---|---|---|---|---|
+| SUB | 6 rules, any inv profile | 5 rules, profiles k-cores k ≥ 1 | 5 rules, one profile (core) | none |
+| New primitive rules | – | none | (EQ-pt) | (EQ-pt), and (MIX-refl), (MIX-iso) unless derived |
+| Rules that go | – | SUB-mark | SUB-mark; "(FULL-mark) at maps" (k = 1 written, k ≥ 2 expected) | all of SUB; "(FULL-mark) at maps" as in K_B |
+| `grpd_1` | SUB datum | SUB datum | SUB datum | cotensor datum (k = 1) |
+| `grpd_k`, k ≥ 2 | SUB datum | SUB datum | cotensor datum | cotensor datum |
+| `linv_p` | SUB low cores | FULL V_d | FULL V_d | FULL V_d |
+| Object marks with a primitive use | 1 (relative `grpd_k`) | 1 | 1 | 1 |
+| `lim` clauses | Sub(F; π) | Sub(F; k-core), V_d | Sub(F; core), V_d | V_d; INIT sorts with `grpd_1` change their signature to the cotensor datum |
+| Canonicity rows | SUB (all profiles), FULL, INIT | SUB (k-cores), FULL, INIT | SUB (core), FULL, INIT, (EQ-pt) (a mark row, sketch) | FULL, INIT, (EQ-pt); Core_def's cell rules need rows if they are new rules |
+| Derived terms needing their own proofs | – | – | T_k, k ≥ 2: closure and monicity are checked sketches | T_k as in K_B, plus Core_def's η and tail |
+
+Opaque definitions need no rows of their own: C5⁺ is stated for the unfolded term (spec §1.5).
+
+**What each can do that the others can't.**
+- *Only K_A and K_B.*
+  - Density (D)^k at every finite k, and (EF) for every object, including those with non-invertible cells at every level, which no form of SUB reaches.
+  - (COLL): maps into cones, suspensions and collages by their values on the fibres and the crossing arrows, and profunctors X ⇸ Y equivalent to objects over I.
+  - Pointwise detection of invertibility, (INV-pt), as a consequence, so FULL loses its clause at maps.
+- *Only K_C (and the present kernel).*
+  - The k-cores for all k by one schematic rule, each with SUB's own cell rules (SUB-lift, SUB-cons) and canonicity row. In K_A and K_B, T_k is a separate term for each numeral, whose cell rules are derived from INIT, Q and the lifting rule.
+  - There is no new primitive assumption, and none whose soundness is still being checked.
+- *K_B over K_A.* It needs no MIX rules and no change to INIT signatures, and it keeps the groupoid core as a former with its tail rule (`grpd_1` everywhere reads it).
+- *K_A over K_B.* There is no SUB at all. Every invertibility mark is a datum over limits, FULL and INIT.
+- *Shared limits.* None gives a directed J beyond DJ_L (`collage-rule.md` §5). The scope note for (INIT-lax) stays in all three (§1.26 item 3).
+
+**Recommendation.**
+1. Take K_C first, if the FULL-based shrink passes its reading. It needs nothing open.
+2. Take K_B next, if (EQ-pt) passes its check. It adds one rule and removes two (SUB's k ≥ 2 profiles, as one side condition, and FULL's clause at maps). It also gives density.
+3. Take K_A only if (EQ-pt) is shown to give SUB-η and SUB-tail for Core_def, or if (MIX-refl) and (MIX-iso) are wanted for their own sake. Until then K_A trades the core's 5 rules for 2 or 3 new ones plus an INIT signature change.
+
+Owner of the spec side: this thread, once the checks pass. The matching formalization goes to "Move the formalization to Rocq" (standard 9).
+
 ## 2. The former SUB
 
 ### 2.1 Rules

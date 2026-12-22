@@ -95,6 +95,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
+- [truncation-descent-derivation.md](truncation-descent-derivation.md): descent along truncations (DESC-tr) from finite descent and INIT (checked).
 - [universe-cost.md](universe-cost.md): what "no universes" costs.
 - [universe-classifiers.md](universe-classifiers.md): small classifiers, maps of fibrations and density without universes.
 - [universe-classifiers-higher.md](universe-classifiers-higher.md): higher classifiers and colimits of fibrations.

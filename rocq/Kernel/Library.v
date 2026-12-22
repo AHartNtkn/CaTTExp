@@ -46,9 +46,10 @@ Definition same_interface (one two : kernel_definitions) := forall k,
 Lemma interfaces_same es : same_interface (interfaces es) (library es).
 Proof.
   induction es as [|[key q] rest IH]; intros k; [now destruct k|].
-  cbn [library]. unfold added. destruct k as [p|p| |b|other]; [exact (IH (primitive p))|exact (IH (multimap p))|exact (IH slot_coh)|exact (IH (brep b))|].
+  pose proof (IH k) as below. cbn [library]. unfold added.
+  destruct k; try exact below. rename name into other.
   cbn [eqb_const kernel_names kernel_name_eqb]. unfold interfaces. cbn [find_entry].
-  destruct (Pos.eqb other key); [reflexivity|]. exact (IH (opaque other)).
+  destruct (Pos.eqb other key); [reflexivity|exact below].
 Qed.
 
 Section Same.
@@ -142,7 +143,7 @@ Lemma newer_kernel newer es : check_library (newer ++ es) = true ->
 Proof.
   intros checked. apply plain_grows; [reflexivity| |apply hook_le_refl]. intros k ix r.
   cbn [kernel_formers with_definitions rule_of]. unfold rule_with, interfaces.
-  destruct k as [p|p| |b|key]; try exact (fun found => found).
+  destruct k; try exact (fun found => found). rename name into key.
   destruct (find_entry es key) as [q|] eqn:found; [|now destruct ix].
   now rewrite (find_newer newer es key q checked found).
 Qed.

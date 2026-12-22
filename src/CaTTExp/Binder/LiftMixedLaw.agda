@@ -12,8 +12,10 @@
 -- closed terms. A count of β heads by parameter length (the external
 -- response's §1–2) is invariant in the displayed map-level signature,
 -- which rules out a 3-cell t₁ ⇛ t₂ there. In closed BrepCoh it is not
--- invariant, because a law former's output occurrences can be
--- declared (Binder/Lift's declared targets) with different heads:
+-- invariant. Two features combine: a law former's output occurrences
+-- can be declared (Binder/Lift's declared targets) with different
+-- heads (mixing alone only lowers the count), and (DES) gives the
+-- inverses of the laws (which raise it):
 --
 --   mixR := lawR with its β occurrence declared t₁ and its β⁻
 --           occurrence declared t₂ :  t₁ ∗ t₂⁻ ⇛ id_{g;π}
@@ -290,4 +292,15 @@ _ = refl
 -- mixR's type is not lawR₁'s (the declaration matters), and the chain
 -- built with lawR₁ in mixR's place is rejected.
 _ : eqM (CE.tyE Γᶜ mixR) (CE.tyE Γᶜ lawR₁) ∷ isJ (CE.tyE Γᶜ chainBad) ∷ [] ≡ false ∷ false ∷ []
+_ = refl
+
+-- The exact types of mixR and lawL₂: t₁ ∗ t₂⁻ ⇛ id_u and t₂⁻ ∗ t₂ ⇛ id_x
+-- (Ξ's entries M and, through linv, N, substituted).
+_ : eqM (CE.tyE Γᶜ mixR)
+        (just (CS.arr (CS.arr (CS.arr CS.⋆ (CS.var 0) (CS.var 1)) uᶜ uᶜ)
+                      (closeIn Ξ (dcomp 1 abS u w T₁ u T₂⁻) CS.[ σᶜ ]tm) (closeIn Ξ (didc 1 abS u) CS.[ σᶜ ]tm)))
+  ∷ eqM (CE.tyE Γᶜ lawL₂)
+        (just (CS.arr (CS.arr (CS.arr CS.⋆ (CS.var 0) (CS.var 1)) (CS.var 2) (CS.var 2))
+                      (closeIn Ξ (dcomp 1 abS w u T₂⁻ w T₂) CS.[ σᶜ ]tm) (closeIn Ξ (didc 1 abS w) CS.[ σᶜ ]tm)))
+  ∷ [] ≡ true ∷ true ∷ []
 _ = refl

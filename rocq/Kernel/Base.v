@@ -1,16 +1,16 @@
 From Stdlib Require Import Bool.Bool Lists.List.
-From CaTTExp Require Import TypingWith Pure GraySupport GrayMarks Kernel.Rules Kernel.Marks Kernel.Typing.
+From CaTTExp Require Import TypingWith Pure GraySupport GrayMarks Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing.
 Import ListNotations.
 
 (* Without constants there are no formers, and the kernel is CaTT with the Gray
    side condition. Marks only record facts about its terms. *)
 Section Base.
-Context (rule_of : Empty_set -> Data Empty_set -> option (rule Empty_set)).
-Local Notation side := (kernel_side rule_of).
+Context (kit : formers Empty_set).
+Local Notation side := (kernel_side (rule_of kit)).
 
 Lemma shape_same :
-  (forall A, shape_ty rule_of A = Some A) /\ (forall t, shape_tm rule_of t = Some t) /\
-  (forall G, shape_ctx rule_of G = Some G) /\ (forall s, shape_sub rule_of s = Some s).
+  (forall A, shape_ty (rule_of kit) A = Some A) /\ (forall t, shape_tm (rule_of kit) t = Some t) /\
+  (forall G, shape_ctx (rule_of kit) G = Some G) /\ (forall s, shape_sub (rule_of kit) s = Some s).
 Proof.
   apply syntax_ind; intros; try contradiction; simpl;
     repeat match goal with H : _ = Some _ |- _ => try rewrite H; clear H end; reflexivity.
@@ -22,10 +22,10 @@ Proof.
   destruct shape_same as (tys & tms & ctxs & _). now rewrite tys, !tms, ctxs.
 Qed.
 
-Local Notation ok_ctx := (ok_ctx pure rule_of).
-Local Notation ok_ty := (ok_ty pure rule_of).
-Local Notation ok_tm := (ok_tm pure rule_of).
-Local Notation ok_sub := (ok_sub pure rule_of).
+Local Notation ok_ctx := (ok_ctx pure kit).
+Local Notation ok_ty := (ok_ty pure kit).
+Local Notation ok_tm := (ok_tm pure kit).
+Local Notation ok_sub := (ok_sub pure kit).
 
 Fixpoint kernel_of_ctx ms G (d : wf_ctx pure gray_side G) : ok_ctx ms G
 with kernel_of_ty ms G A (d : wf_ty pure gray_side G A) : ok_ty ms G A

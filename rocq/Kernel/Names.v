@@ -1,6 +1,6 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List PArith.BinPos Lia.
 From CaTTExp Require Import TypingWith CheckWith Subst GraySupport GrayMarks GrayMarksSubst
-  DesArity DesHeads DesInterfaces Kernel.Rules Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Presupposition
+  DesArity DesHeads DesInterfaces Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Presupposition
   Kernel.Definitions Kernel.Registry.
 Import ListNotations.
 
@@ -38,6 +38,8 @@ Definition primitive_rule (k : K) (ix : Data K) : option (rule K) :=
   | primitive p, d_nil => Some (des_rule primitive p)
   | _, _ => None
   end.
+(* No former marks the terms that contain it yet. *)
+Definition primitive_kit : formers K := {| rule_of := primitive_rule; hook := None |}.
 Definition reserved_name (k : K) := match k with opaque _ => true | _ => false end.
 
 Lemma primitive_unreserved k ix r : primitive_rule k ix = Some r -> reserved_name k = false.
@@ -45,14 +47,12 @@ Proof. destruct k; [reflexivity|discriminate]. Qed.
 
 (* Obligation 1: rules commute with unfolding. *)
 Section Natural.
-Context (defs : definitions kernel_names) (separate : plain kernel_names primitive_rule defs).
+Context (defs : definitions kernel_names) (separate : plain kernel_names primitive_kit defs).
 
 Lemma unfold_disk_ty n : unfold_ty kernel_names defs (disk_ty n) = disk_ty n.
 Proof. induction n; [reflexivity|]. cbn [disk_ty unfold_ty unfold_tm]. now rewrite IHn. Qed.
 Lemma unfold_disk n : unfold_ctx kernel_names defs (disk n) = disk n.
 Proof. induction n; [reflexivity|]. cbn [disk unfold_ctx]. now rewrite IHn, !unfold_disk_ty. Qed.
-Lemma unfold_id_sub n : unfold_sub kernel_names defs (id_sub_n K n) = id_sub_n K n.
-Proof. induction n; [reflexivity|]. cbn [id_sub_n unfold_sub unfold_tm]. now rewrite IHn. Qed.
 
 Lemma unfold_des p args : unfold_tm kernel_names defs (apply_des primitive p args) =
   apply_des primitive p (unfold_sub kernel_names defs args).
@@ -92,10 +92,10 @@ Proof.
 Qed.
 End Natural.
 
-Lemma primitive_natural : natural kernel_names primitive_rule.
+Lemma primitive_natural : natural kernel_names primitive_kit.
 Proof.
   intros defs k ix r separate _. destruct k as [p|]; [|discriminate]. destruct ix; try discriminate.
-  intros [= <-]. cbn [unfold_data primitive_rule]. now rewrite unfold_des_rule.
+  intros [= <-]. cbn [unfold_data primitive_kit rule_of primitive_rule]. now rewrite unfold_des_rule.
 Qed.
 
 (* Obligation 2: results are well-formed types, in every larger kernel. *)
@@ -132,30 +132,37 @@ Proof.
   all: cbn [scoped_tm]; lia.
 Qed.
 
-Lemma primitive_results_typed rules :
-  (forall k ix r, primitive_rule k ix = Some r -> rules k ix = Some r) ->
-  forall k ix r, primitive_rule k ix = Some r -> head rules k ix = Some r ->
-  result_typed kernel_names rules r ix.
+Lemma primitive_stable : hook_stable (hook primitive_kit).
+Proof. apply no_hook_stable. Qed.
+Lemma primitive_hooks_natural : hook_natural kernel_names primitive_kit.
+Proof. now apply no_hook_natural. Qed.
+
+Lemma primitive_results_typed (larger : formers K) :
+  (forall k ix r, primitive_rule k ix = Some r -> rule_of larger k ix = Some r) ->
+  hook_le (hook primitive_kit) (hook larger) -> hook_stable (hook larger) ->
+  forall k ix r, primitive_rule k ix = Some r -> head (rule_of larger) k ix = Some r ->
+  result_typed kernel_names larger r ix.
 Proof.
-  intros contains k ix r found _. destruct k as [p|]; [|discriminate]. destruct ix; try discriminate.
-  injection found as <-. intros env _ _.
-  assert (present : forall q, head rules (primitive q) d_nil = Some (des_rule primitive q)).
+  intros contains _ stable k ix r found _. destruct k as [p|]; [|discriminate]. destruct ix; try discriminate.
+  injection found as <-.
+  assert (present : forall q, head (rule_of larger) (primitive q) d_nil = Some (des_rule primitive q)).
   { intros q. unfold head. rewrite (contains (primitive q) d_nil _ eq_refl). now rewrite des_scoped. }
-  apply (ok_ty_mono _ _ _ _ _ (des_interfaces_wf kernel_names rules primitive present p)).
-  intros i tag [[= <- <-]|[]]. cbn [des_rule parameters arity_marks]. unfold granted, premise_marks, has_mark.
-  rewrite existsb_app. apply orb_true_iff. right. unfold des_parameters. cbn. now rewrite Nat.eqb_refl.
+  apply (result_typed_top kernel_names larger stable).
+  exact (des_interfaces_wf kernel_names larger primitive present p).
 Qed.
 
-(* The kernel, with a table of opaque definitions *)
+(* The kernel, with a table of opaque definitions. Typing and marks are stated
+   for a context whose variables have the marks ms. *)
 Definition kernel_definitions := definitions kernel_names.
 Definition no_definitions : kernel_definitions := fun _ => None.
-Definition kernel_rules (defs : kernel_definitions) := rule_with kernel_names primitive_rule defs.
-Definition kernel_typed defs := ok_tm kernel_names (kernel_rules defs).
-Definition infer_term fuel defs := infer_kernel kernel_names (kernel_rules defs) fuel.
-Definition refuted_term fuel defs := refuted kernel_names (kernel_rules defs) fuel.
-Definition judge_term defs := kernel_judge kernel_names (kernel_rules defs).
-Definition define_opaque fuel defs key := define kernel_names primitive_rule reserved_name fuel defs (opaque key).
-Definition kernel_registered := registered kernel_names primitive_rule reserved_name.
+Definition kernel_formers (defs : kernel_definitions) := with_definitions kernel_names primitive_kit defs.
+Definition kernel_world ms (G : Ctx K) : world kernel_names := top kernel_names ms (len G).
+Definition kernel_typed defs ms G := ok_tm kernel_names (kernel_formers defs) (kernel_world ms G) G.
+Definition infer_term fuel defs ms G := infer_kernel kernel_names (kernel_formers defs) fuel (kernel_world ms G) G.
+Definition refuted_term fuel defs ms G := refuted kernel_names (kernel_formers defs) fuel (kernel_world ms G) G.
+Definition judge_term defs ms G := kernel_judge kernel_names (kernel_formers defs) (kernel_world ms G) G.
+Definition define_opaque fuel defs key := define kernel_names primitive_kit reserved_name fuel defs (opaque key).
+Definition kernel_registered := registered kernel_names primitive_kit reserved_name.
 
 Theorem infer_term_sound fuel defs ms G t A :
   infer_term fuel defs ms G t = Some A -> kernel_typed defs ms G t A.
@@ -164,7 +171,7 @@ Proof. apply infer_kernel_sound. Qed.
 Theorem infer_term_complete defs ms G t A : kernel_typed defs ms G t A ->
   exists enough, forall fuel, enough <= fuel -> infer_term fuel defs ms G t = Some A.
 Proof.
-  intros d. exists (tm_depth kernel_names (kernel_rules defs) ms G t A d).
+  intros d. exists (tm_depth kernel_names (kernel_formers defs) _ G t A d).
   apply infer_kernel_complete, kernel_name_eqb_refl.
 Qed.
 
@@ -174,9 +181,10 @@ Theorem kernel_typed_decided defs ms G t A :
   (kernel_typed defs ms G t A -> infer_term 1 defs ms G t = Some A) *
   (infer_term 1 defs ms G t = Some A -> kernel_typed defs ms G t A).
 Proof.
-  split; [|apply infer_term_sound]. intros d. apply (infer_kernel_complete kernel_names (kernel_rules defs)
-    kernel_name_eqb_refl ms G t A d 1). apply tm_flat.
-  intros k ix r found. apply head_rule in found. unfold kernel_rules, rule_with in found.
+  split; [|apply infer_term_sound]. intros d. apply (infer_kernel_complete kernel_names (kernel_formers defs)
+    kernel_name_eqb_refl (kernel_world ms G) G t A d 1). apply tm_flat.
+  intros k ix r found. apply head_rule in found.
+  cbn [kernel_formers with_definitions rule_of] in found. unfold rule_with in found.
   destruct (defs k); [destruct ix; [now injection found as <-|discriminate..]|].
   destruct k; [|discriminate]. destruct ix; [now injection found as <-|discriminate..].
 Qed.
@@ -185,11 +193,20 @@ Theorem refuted_term_sound fuel defs ms G t A :
   refuted_term fuel defs ms G t A = true -> kernel_typed defs ms G t A -> False.
 Proof. apply refuted_sound, kernel_name_eqb_refl. Qed.
 
-Theorem kernel_type defs : kernel_registered defs -> forall ms G t A,
-  kernel_typed defs ms G t A -> ok_ty kernel_names (kernel_rules defs) ms G A.
+(* Substituting a typed context for a context with marked variables *)
+Theorem kernel_substitution defs ms ns D G t A s : kernel_typed defs ms D t A ->
+  ok_sub kernel_names (kernel_formers defs) (kernel_world ns G) G s D ms ->
+  kernel_typed defs ns G (subst_tm K t s) (subst_ty A s).
 Proof.
-  apply (registered_type kernel_names primitive_rule reserved_name primitive_natural
-    primitive_results_typed primitive_unreserved).
+  intros typed args. exact (ok_tm_subst kernel_names (kernel_formers defs) primitive_stable ms D t A typed _ G s (fitting_top kernel_names ns G) args).
+Qed.
+
+Theorem kernel_type defs : kernel_registered defs -> forall ms G t A,
+  kernel_typed defs ms G t A -> ok_ty kernel_names (kernel_formers defs) (kernel_world ms G) G A.
+Proof.
+  intros made ms G t A. apply (registered_type kernel_names primitive_kit reserved_name primitive_natural
+    primitive_stable primitive_hooks_natural primitive_results_typed primitive_unreserved _ made).
+  apply fitting_top.
 Qed.
 
 (* Unfolding every opaque definition gives a term of the kernel without
@@ -201,6 +218,11 @@ Theorem kernel_conservative defs : kernel_registered defs -> forall ms G t A,
   verdict_le (judge_term defs ms G t)
     (judge_term no_definitions ms (unfold_ctx kernel_names defs G) (unfold_tm kernel_names defs t)).
 Proof.
-  apply (registered_conservative kernel_names primitive_rule reserved_name primitive_natural
-    primitive_results_typed primitive_unreserved).
+  intros made ms G t A typed. unfold kernel_typed, judge_term, kernel_world in *.
+  assert (size : len (K:=K) (unfold_ctx kernel_names defs G) = len G) by exact (unfold_len kernel_names defs G).
+  rewrite size.
+  pose proof (registered_conservative kernel_names primitive_kit reserved_name primitive_natural
+    primitive_stable primitive_hooks_natural primitive_results_typed primitive_unreserved _ made _ G t A
+    (fitting_top kernel_names ms G) typed) as result.
+  rewrite unfold_top in result. exact result.
 Qed.

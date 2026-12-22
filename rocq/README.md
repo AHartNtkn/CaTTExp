@@ -173,20 +173,35 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | File | Content |
 |---|---|
 | `Rules.v` | the record, scoping, and what a coherence may mention |
-| `Marks.v` | the mark judgment, read at the occurrence, and its monotonicity |
+| `Worlds.v` | the instance at which marks are read, moving between instances, and hooks |
+| `Marks.v` | the mark judgment, read in a world, and its monotonicity |
 | `Typing.v` | the judgment `ok_tm`, and the checker with soundness, completeness and refutation |
 | `Substitution.v` | weakening, substitution, composition |
 | `Presupposition.v` | a typed term has a well-formed type |
 | `Definitions.v`, `Registry.v` | opaque definitions. Unfolding them keeps types and at least the marks, for every table that `define` builds |
 | `Names.v` | the names the kernel has now, (DES) and opaque definitions, and the theorems above for them |
 | `Base.v` | with no formers the kernel is the pure theory of `Pure.v` |
+| `Extension.v` | a larger kernel keeps every derivation and every mark |
 | `Examples.v` | nested definitions, inverses, and rejections |
+| `HookExamples.v` | a small test kernel with a hook, a former with a premise, and both theorems for it |
 
 To add a former, add its name and its record, and prove two things about it:
 that its rule commutes with unfolding definitions (`natural`), and that its
 result is a well-formed type when its premises hold, in every kernel that
 contains it (`result_typed`). `Names.v` does both for (DES), using
-`DesInterfaces.v`. Nothing else has to be proved again.
+`DesInterfaces.v`. Nothing else has to be proved again. If the result is well
+formed under the arity's own marks, `result_typed_top` gives the second proof.
+
+A kernel is a value of `formers`: the rules, and an optional hook that gives
+marks to terms because of a former inside them. The hook reads the instance of a
+term at the occurrence, so in a premise it sees the arguments in place of the
+parameters. It owes `hook_stable` and `hook_natural`: its marks survive
+substitution and unfolding. `HookExamples.v` does this for a small kernel. The
+present kernel has no hook.
+
+The general theorems are about a world w. `top ms (len G)` is the world of a
+context G whose variables have the marks ms, and the definitions in `Names.v`
+use it.
 
 The checker takes fuel, which bounds how deeply premises are nested. No former
 has premises yet, and `kernel_typed_decided` proves that one unit decides

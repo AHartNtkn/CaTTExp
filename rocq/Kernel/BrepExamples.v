@@ -1,6 +1,6 @@
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Syntax TypingWith GrayMarks DesHeads DesInterfaces
-  Kernel.Rules Kernel.Marks Kernel.Typing Kernel.Brep.
+  Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Brep.
 Import ListNotations.
 
 (* BREP at a sort beside (DES), in a kernel of their names alone. These are
@@ -32,13 +32,16 @@ Definition rules (k : name) (ix : Data name) : option (rule name) :=
   | _, _ => None
   end.
 
-Definition infer ms G t := infer_kernel names rules 40 ms G t.
+Definition kit : formers name := {| rule_of := rules; hook := None |}.
+Definition here ms (G : Ctx name) := top names ms (len G).
+
+Definition infer ms G t := infer_kernel names kit 40 (here ms G) G t.
 Definition checks ms (G : Ctx name) t A :=
   match infer ms G t with Some B => eqb_ty name name_eqb A B | None => false end.
-Definition judge ms G t := kernel_judge names rules ms G t.
+Definition judge ms G t := kernel_judge names kit (here ms G) G t.
 (* A rejection is stated with the sound refutation: a proof that no derivation exists. *)
-Definition rejected ms (G : Ctx name) t A := refuted names rules 40 ms G t A = true.
-Lemma rejected_sound ms G t A : rejected ms G t A -> ok_tm names rules ms G t A -> False.
+Definition rejected ms (G : Ctx name) t A := refuted names kit 40 (here ms G) G t A = true.
+Lemma rejected_sound ms G t A : rejected ms G t A -> ok_tm names kit (here ms G) G t A -> False.
 Proof. apply refuted_sound. intros [p|b]; [apply des_eqb_refl|apply brep_eqb_refl]. Qed.
 
 Definition ctx (As : list (Ty name)) := fold_left (@extend name) As empty.

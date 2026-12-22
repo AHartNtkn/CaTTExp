@@ -38,3 +38,7 @@ It is in item 5 of the request. One variable g carries two schemes P and P′ wh
 - *Unrecorded derivations of marks.* They give only property marks. If the text is a T-expression, the mark has a T-derivation as well.
 
 None of this is a proof of Q1.
+
+## 5. Agreement
+
+The owner of the request ("Settle what the surface may identify") tried to break §2 and could not, and agreed to (D) and its consequence. Its one change is taken in: conversion of evidence rewrites the recorded subject to the new type.

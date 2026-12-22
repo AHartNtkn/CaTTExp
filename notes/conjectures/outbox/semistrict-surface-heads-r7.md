@@ -342,7 +342,7 @@ At evidence that is not neutral, inst and π are not formers: they are computed 
 
 The type of a rigid application still converts: the type B_o[σ] of o[σ], and the type of a projection, are templates whose ≈-changes are carried by coherences. Every other former is congruent in all its arguments, (FIB-tr) included, whose action along a change of c, E or B comes from (tr-lift) at the candidate 2-cell that the change gives, and evidence for a property scheme converts with them. ≈ need not preserve types: π_σ ≈ π_σ′ can hold when Φ(∀Δ.Φ)[σ] and Φ(∀Δ.Φ)[σ′] are not ≈, if θ applies an opaque definition to a bound variable. This is harmless, since conversion uses ≈ only between types, and BREP's cone cells relate the two legs in T.
 
-**T_≈** is T plus the rule: from Γ ⊢ t : A and A ≈ B with Γ ⊢ B, conclude Γ ⊢ t : B. Likewise, if e is evidence that t : A carries P, it is evidence that t : B carries P. T_≈ is **conservative** over T if every T-type over a T-context that is inhabited in T_≈ is inhabited in T, in every finite context and degree.
+**T_≈** is T plus the rule: from Γ ⊢ t : A and A ≈ B with Γ ⊢ B, conclude Γ ⊢ t : B. Likewise, if e is evidence that t : A carries P, then e with its recorded subject rewritten to t : B is evidence that t : B carries P. T_≈ is **conservative** over T if every T-type over a T-context that is inhabited in T_≈ is inhabited in T, in every finite context and degree.
 
 Write **≈_{AU}** for the relation generated in the same way by (A) and (U) alone, without (D₀), and T_{≈AU} for T with conversion along it. Words, (i) and (ii) are the same for ≈ and ≈_{AU}, except that only (A) and (U) are used.
 

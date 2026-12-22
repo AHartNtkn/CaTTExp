@@ -738,6 +738,39 @@ If this case split is complete, **(G) is not a separate step**. It reduces to st
 >
 > The open residue is **(G-U)**, at unit-collapse diagrams. My normalization attempt now aims at Lemma O: a proof for every admissible Π and every dimension, plus an enumeration up to dimension 3.
 
+**(NF), the normal form of V_∞'s cells (2026-12-22) [in-house; asked by `reviews/g-loops-lemma-o-2026-12-22.md`; argued, unchecked].**
+
+*Setting.* Words are built from variables, identities, vertical composition and whiskering (r7 §3). Vertical composition ∗ₖ joins two (k+1)-cells. Whiskering u ∗ⱼ a or a ∗ⱼ u has one argument u of dimension j + 1, below the other's. V_∞ is the free algebra modulo (A), (U), (D₀) and clause (ii) at schemes. (D₀) distributes whiskering by a **1-cell** over ∗ₖ for k ≥ 1, on both sides.
+
+**(NF) as stated in PR 2384 holds in dimension ≤ 2 and fails in dimension 3.**
+- *Dimension ≤ 2.* Every whisker of a 2-cell is by a 1-cell, so (D₀) pushes all whiskers onto atoms. A top cell is then a ∗₁-sequence of whiskered atoms u ∗₀ a ∗₀ v. This is the free sesquicategory's normal form.
+- *Counterexample in dimension 3.* Take a 2-cell θ and 3-cells α, β, composable along their 2-cell boundaries, with θ whiskered along a 1-cell: θ ∗₁ (α ∗₂ β) against (θ ∗₁ α) ∗₂ (θ ∗₁ β). They are equal in every strict ω-category, since whiskering is functorial. But (D₀) covers only 1-cell whiskers, and (A), (U) and (ii) do not relate them. So in V_∞, θ ∗₁ (α ∗₂ β) is **not** a sequence of whiskered atoms.
+
+**(NF′), the form that does hold, in every dimension.** A normal top n-cell is a finite ∗_{n−1}-sequence of **blocks**. A block is u ∗₀ B ∗₀ v, where u and v are normal 1-cell words and B is one of:
+- an atom: an n-dimensional variable, or a coherence instance coh_{Q,B}[σ] that is not trivial by (ii);
+- a **j-whisker** θ ∗ⱼ N or N ∗ⱼ θ, for 1 ≤ j ≤ n − 2, where θ is a normal (j+1)-cell, not an identity, and N is a normal n-cell that is itself a sequence of length ≥ 2, or a block that is not a whisker on the same side at the same j. Same-side, same-j whiskers merge by (A).
+
+Two normal forms are equal exactly when they are equal as trees, with ≈-equal atoms and ≈-equal whiskers.
+
+*Proof sketch.*
+- Orient (A) to the right, (U) to delete units, (D₀) left to right (push 1-cell whiskers inward), and (ii) to replace trivial coherences by identities.
+- *Termination.* Use the lexicographic measure (number of units and trivial coherences; then, for each 1-cell whisker, the size of the term under it, summed; then the left-depth of compositions). (D₀) duplicates f, which is of lower dimension, and strictly lowers the second component.
+- *Local confluence.* The critical pairs are:
+  - (D₀) with (A): f ∗₀ ((a ∗ₖ b) ∗ₖ c);
+  - (D₀) with (U): f ∗₀ 1;
+  - (D₀) with itself through (A) on whiskers: (f ∗₀ g) ∗₀ (a ∗ₖ b) against f ∗₀ (g ∗₀ (a ∗ₖ b));
+  - (D₀) on the left and on the right: f ∗₀ (a ∗ₖ b) ∗₀ g.
+
+  Each joins in at most two steps, because whiskering by 1-cells and ∗ₖ are both associative and unital and (D₀) is their functoriality.
+- *Higher whiskers.* These have no rule, so they are inert, and normal forms keep them as tree nodes. Newman's lemma gives unique normal forms. They agree with the size-7 check (PR 1836 D1).
+- *What is left to check:* the termination measure, written out, and the critical pair list in every dimension. A mechanical check up to dimension 4 would settle the pattern.
+
+**Consequences for Lemma T and Lemma S.**
+- Lemma T's counts (top atom count, leg pattern, heads) are to be read on the trees of (NF′). Substitution preserves the tree shape except at a unit collapse, where a whisker θ ↦ 1 deletes its node by (U). So Lemma T should hold with "atom" read as "leaf of the tree". This is to be rechecked.
+- *Two options for the surface.*
+  - Keep ≈ as it is, with (NF′) and inert higher whiskers. The cost: θ ∗₁ (α ∗₂ β) and (θ ∗₁ α) ∗₂ (θ ∗₁ β) are not identified, and a user must write the comparison cell.
+  - Or add **(D_j)** for every j ≥ 1: whiskering by a j-cell distributes over ∗ₖ, k > j. Then (NF) holds as stated, in every dimension, and the surface is stricter. This needs pure conservativity for (D_j), which WD (D₀ only) does not give. (D_j) holds in strict ω-categories and is functoriality of whiskering, not interchange, so a WD-style argument should extend. That extension is the next thing to attempt.
+
 **Step 7, third attempt: no common diagram, by canonical normalization [in-house, 2026-12-22, argued, unchecked].** This answers the check's chains and the coordinator's suggestion to compare whole conversion classes rather than single steps.
 
 - *Canonical comparisons.* ≈ has to be decidable for the surface to be checkable at all, so every term t of a shape has a normal form nf(t). By induction on t, define a canonical pure normalization cell n(t) : t → nf(t), built from the A, U and D₀ rewrites in a fixed strategy (innermost, leftmost). n is a function of the term alone.

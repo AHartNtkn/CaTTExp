@@ -3,7 +3,7 @@
 -- telescopes (ledger S52 (b4), uni_y item (ii), hypothesis (2)):
 -- uni_y's generic cell G is locally closed and shallow (no context
 -- variable inside a binder telescope), so uniYB′ (= BrepUniYTr's uniYB by unfolding) commutes with opening
--- (BrepUniYOp.uniYB-op). Operation indices only.
+-- (BrepUniYOp.uniYB-op), at the operation indices and at some non-operation ones.
 -- A `refl` proof cannot afford computing G. The postulates are only
 -- the GHC bindings for printing; the program proves nothing in Agda.
 --

@@ -14,6 +14,7 @@ These prompts were written as the next incremental round of a researcher line an
 
 | Retired prompt | Reason |
 |---|---|
+| `semistrict-surface-whisker-distribution.md` (2026-12-22) | Answered in house before sending: wide {A, U, D₀}, the only set the project uses, is conservative (`../../reviews/whisker-distribution-check-2026-12-22.md`) |
 | `semistrict-surface-gray-kernel-r3.md` (2026-12-22, Anthony: nothing literally irrelevant to the project in the outbox) | It asks only about the all-cuts reading of unequal-height exchange. The project uses the immediate reading, where the classification is complete, so no rule depends on the answer |
 | `gray-cylinder-naturality.md` (2026-12-22, same rule) | Higher coherences of cylinders on weak CaTT computads (C3a-ng). C3 has had no soundness consumer since decision C2, and the kernel is two-tier L |
 | `homotopy-polygraphs-r9.md` | No rule checks homotopicality any more (C4, design-decisions §2); the optional ⊢hpol judgement already has decidable base classes, and further complexity or fibre refinements change no rule. |

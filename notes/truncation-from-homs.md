@@ -33,6 +33,13 @@ Put B = [Dⁿ, C] and E = [∂Dⁿ⁺², C], with r : E → B the restriction to
 
 **Status of (GLT).** The cores prompts assume both tests: there a "cell" has a groupoidal parameter by definition, and item 6 has the point test. The truncation prompt and the kernel do *not* state the first one. In the prompt's item 6, and in (MIX-intro) of spec §8.1, the mixed cells to be tested are those of u : X ⊗ D¹ → W for **every** X. For X built from groupoids and globes this follows from the globes. For a generic X it is a density statement, for the one mono Map(W × D¹, Z) → Map(W ⊗ D¹, Z). It holds in Cat_ω, in Cat_ω(𝒳), and in the decorated structures, where invertibility is that of the underlying ω-category. So (GLT) is an input here, and whether it follows from the kernel's rules is open. The cores line depends on it as well.
 
+*An attempt to derive (GLT) from the kernel's rules [sketch].* It works when Z is `grpd_m` for some finite m, and otherwise it does not end.
+- *Claim(j):* a j-cell W ⊗ Dʲ → Z that is `inv` along every U ⊗ Dᵏ → W is `inv`. For j ≥ m it holds since Z is `grpd_m`.
+- *Step from j + 1 to j.* Read the cell as h′ : W ⊗ D¹ → [Dʲ⁻¹, Z]. By (MIX-intro) it extends to W × D¹ if its mixed cell is `inv` for a generic a : X ⊗ D¹ → W. That mixed cell is a (j + 1)-cell over X, relative to `inv` faces. Its restriction along U ⊗ Dᵏ → X is a restriction of h along U ⊗ (Dᵏ ⊗ D¹) → W, which is built, so it is `inv`. Claim(j + 1) applies. The extension to W × D¹ is `inv` at points, so it extends to W by the point test.
+- For a general Z the level rises at each step and there is no last one. A proof would need a coinductive form of (MIX-intro).
+
+So a countermodel to (GLT) needs an object Z with cells in infinitely many dimensions. This does not give Proposition 1 for finite levels, because its proof tests P ≃ W against every Z. It does give Proposition 3 below, without (GLT), for every C that is `grpd_m` for some m.
+
 **Proposition 1 (detection, r5).** Let V → W receive every groupoid-parametrised globe of W. A map a : E → F over W between cocartesian fibrations is an equivalence if a|_V is.
 
 **Proposition 2 (points suffice for cocartesian maps).** Let a : E → F be a *cocartesian* map between cocartesian fibrations over W. If a is an equivalence over every point U → W, U a groupoid, then a is an equivalence.

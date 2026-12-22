@@ -25,7 +25,11 @@
 --     telescope, opened, is a well-formed context, and the closed
 --     output, opened over it, is a well-formed type,
 --
--- decided by the kernel's checker (`CheckErased`). The recursion
+-- decided by the kernel's checker (`CheckErased`), for formers with
+-- declarations (m > 0). Formers without declarations are `LiftP`'s:
+-- for them the analysis (§2, "Default instances") proves presupposition
+-- from the endpoint tests and index typing alone (paper; machine-tested
+-- on the corpus in `Binder/LiftPChecks`). The recursion
 -- through the heads of the output is cut by a tower: sigAt n has side
 -- condition sideAt n, whose guard checks with sigAt (n - 1)'s checker,
 -- and sideAt 0's guard rejects. The kernel signature is sigAt N for
@@ -113,8 +117,11 @@ module Tower (mark : L.Ctx → BM.Mark → L.Tm → Bool) where
 
   mutual
     -- level n's side condition
+    -- Without declarations (m = 0) the analysis's §2 proves that
+    -- `LiftP`'s endpoint tests and index typing suffice (paper), so the
+    -- guard is run only on formers with declarations.
     sideAt : Nat → BL → Nat → L.Ctx → Bool
-    sideAt n x y Δᶜ = LP.bsideᶜ x y Δᶜ ∧ guardAt n x y Δᶜ
+    sideAt n x@(b , p , m) y Δᶜ = LP.bsideᶜ x y Δᶜ ∧ (if m ==ℕ 0 then true else guardAt n x y Δᶜ)
 
     -- the generic interface type-checks with level n - 1's checker
     guardAt : Nat → BL → Nat → L.Ctx → Bool

@@ -42,7 +42,7 @@ FULL-mark concludes c(p) `inv` when p is written as a composite whose last facto
 
 This matters for the criterion's proof. Boundary correction replaces a point p by a ; p ; b with b a comparison arrow, and that destroys the pattern. The translated term then lacks the mark that the rule for ⟨h⟩, or a destructor, asks for. I did not find a failure of conservativity from this: the missing cell can be replaced by a conjugate of the marked one, at the cost of a different term. That replacement has to be part of the proof. The question now asks for the case to be reported separately if it is the only obstruction.
 
-**For the kernel.** It is worth deciding whether FULL-mark and the SUB hook should be closed under the unit and associativity laws. The hook already accepts any bracketing, so the unit is the only gap.
+**For the kernel.** It is worth deciding whether FULL-mark and the SUB hook should be closed under the unit and associativity laws. FULL-mark accepts any bracketing (spec §6.8), so units are its only gap. SUB's hook is described for right-nested composites (spec §6.9), so there bracketing needs checking too.
 
 ## 4. Labels must be Gray (question (e))
 

@@ -525,6 +525,7 @@ If (a)–(c) hold, **(G) holds for Tr_n at every n**, over every finite unmarked
 | opaque definition o[σ] | yes | σ | the same failure; rigid under (O-i) |
 | (S-∀) instance inst(e, δ) at neutral e | yes, if the result scheme is not a property | δ, evidence included | **the r7 counterexample** |
 | (S-proj) π(t; e) at neutral e | yes, for a proof-relevant scheme | t, e | e neutral: t is a variable, or e is an instance (row above) |
+| inst and π at the evidence that (opq-mark) gives for o[σ] | yes, if M_o contains a proof-relevant user scheme | δ, evidence included | **the r7 counterexample again** (o with arity (x, y, f : (x → y)^P), body f, mark P; unfolding o gives the variable case). So (opq-mark) evidence counts as neutral |
 | (DES) t⁻ˡ, t⁻ʳ, λ_t, ρ_t | no: `inv` is a property scheme with contractible inverse data | t, e | safe: (FU) holds for DES |
 | diagram marks in Cone/Tr_n, and leg marks of BREP | no: diagram variables may be marked `inv` only (spec §6.1) | θ, σ | safe. r7's "marked variables of Θ give marked p_t" is corrected to say `inv` |
 | entries of positive contexts | no: the mark table allows inv, ps, mix, grpd_k, ⋆^{≤n}, linv_p only | the model | safe |
@@ -538,7 +539,7 @@ So the only places are opaque definitions and neutral eliminations of user schem
 - **(N1) Universal clauses only with property-scheme results.**
   - *Cost:* a user cannot declare a structure such as "every cell of this shape has a chosen adjoint" as a ∀-clause. It must be a property, or be stated as data in a context.
   - *Coverage:* it blocks this example. But it leaves the opaque case to a separate rule, and existential projections at neutral evidence still need to depend on a variable only.
-- **(N2) Arguments of a former without an action are rigid for ≈, evidence included.** This means opaque definitions, and neutral eliminations of proof-relevant schemes (inst(e, δ) and π(t; e) with e neutral and the scheme not a property).
+- **(N2) Arguments of a former without an action are rigid for ≈, evidence included.** This means opaque definitions, and neutral eliminations of proof-relevant schemes (inst(e, δ) and π(t; e) with e neutral and the scheme not a property). Neutral evidence is that of a marked variable, of (opq-mark) or of (FULL-mark) (property schemes only), and instances and projections of neutral evidence. At a conjugation or a certificate, inst and π are computed (`mark-schemes.md` §9.6), not primitive.
   - *Cost:* the surface refuses a conversion inside such an argument. The user writes the transport, which for a declared scheme is (S-conj) along the comparison, followed by the scheme's own universal clause at the new parameter. Proofs that only use the *types* of these terms are unaffected, as for opaque definitions.
   - *Coverage:* one rule covers both known failures. It is the most general of the three, since it keeps all user schemes. Like (O-i), it reduces conservativity to Q1 with rigid formers allowed inside bodies, which is what r7 asks.
 - **(N3) A coherent action on neutral eliminations,** supplied with the scheme declaration as naturality data, as (O-ii) supplies one for opaque definitions.

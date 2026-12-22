@@ -1,6 +1,6 @@
 # What a port of the CaTT formalization should include
 
-*Thread "Compare Agda, Rocq and Lean ports" (PORT), 2026-12-22. Ledger row S80. The same text is a [Claude Doc](https://claude.ai/artifact/3ExCd5ASz9KGLphAfHvGoD). Whether to port, and to which assistant, is still being tested; this note covers only the contents of a port.*
+*Thread "Compare Agda, Rocq and Lean ports" (PORT), 2026-12-22. Ledger row S80. The same text is a [Claude Doc](https://claude.ai/artifact/3ExCd5ASz9KGLphAfHvGoD). The trial in [port-comparison.md](port-comparison.md) recommends Rocq; this note covers the contents of a port.*
 
 Port the stable part of the kernel and its verified checker: about 28,000 of the roughly 380,000 lines of Agda. Another 21,000 lines, the binding formers and the closed structure, should wait because their rules are still changing. The rest stays in Agda as the research record.
 
@@ -10,7 +10,7 @@ Port the stable part of the kernel and its verified checker: about 28,000 of the
 | Port when the rules settle | Limits and initial models (BREP), full and wide sub-objects (FULL, SUB), descent, chapter 8 | about 21,000 in the integrated kernel, plus separate developments |
 | Leave in Agda | Superseded designs, counterexamples, generators and their output, semantic studies | about 330,000 |
 
-This applies whichever proof assistant is chosen. Line counts come from following the imports of the modules named below. A port may well be shorter.
+The recommended target is Rocq, after a trial in Rocq and Lean ([comparison](port-comparison.md)). The contents would be the same for any assistant. Line counts come from following the imports of the modules named below. In the trial, the ported text was less than half as long.
 
 ## Background
 
@@ -26,7 +26,7 @@ The formalization proves facts about these rules, and it contains a checker that
 
 ## Port now
 
-The parts are in dependency order. Parts 1 to 4 give a usable verified checker for terms without formers. Parts 5 and 6 can proceed alongside part 4. Module names are relative to [src/CaTTExp](../src/CaTTExp), and each line count excludes modules already counted above it.
+The parts are in dependency order. The trial has plain-CaTT versions of most of parts 1, 3 and 4 in [tools/port-trial](../tools/port-trial), to use or rewrite. Parts 1 to 4 give a usable verified checker for terms without formers. Parts 5 and 6 can proceed alongside part 4. Module names are relative to [src/CaTTExp](../src/CaTTExp), and each line count excludes modules already counted above it.
 
 | Part | What must be defined and proved | Start from | Lines |
 | --- | --- | --- | --- |
@@ -87,7 +87,7 @@ The port is done when it passes these tests:
 
 - [ ] Someone who did not write the port has compared every definition and theorem statement with the specification.
 - [ ] It agrees with Agda on the coherence heads and marks exported by `checker/cross-check.sh`, including the rejected ones.
-- [ ] It accepts the large certificate Horiz3 query 2 (779,079 table entries), which takes Agda 73.5 minutes.
+- [ ] It accepts the large certificate Horiz3 query 2 (779,079 table entries), which takes Agda 73.5 minutes. The trial’s Rocq version takes under 2 minutes.
 - [ ] It rejects the deliberately wrong certificates in the repository.
 - [ ] The compiled checker gives the same verdicts as the version run inside the proof assistant.
 

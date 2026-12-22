@@ -651,3 +651,10 @@ Answers from "Settle the kernel mark judgment" (relayed 2026-12-22):
   Both are in D.
 
 **Remaining for route (B).** These are (B2) (complete induction, transition cells included), (B3) constant data, (B4) the value over t^J at the apex, (B5) (P) as data, and (B6) `ps`. All are owned here, except that (B6)'s rule question is with the mark-judgment thread.
+
+### 32.1 (B3) constant data [sketch]
+
+There are two options (review §2 item 3). **Adopted: carry the comparison.** The other option, translating relative to the bound variables, breaks strict stability of t^J under substitution: substituting a Δ-variable by a Γ-only term changes which clause applies, and the glued model needs (t[σ])^J = t^J[σ^J] on the nose.
+- **Uniform translation.** Every variable x of Γ goes to the constant diagram c(x), with identity transition cylinders, and t^J is defined uniformly. It is strictly stable under substitution, because each clause is.
+- **Lemma (identity extension up to D).** For t over Γ alone, at a constant point, there is a cell κ_t : t^J ≅ c(t) at every vertex, and κ_t ∈ D. *Induction on t.* For a coherence head, (HR)'s cell at identity cylinders is a coherence with inv arguments, hence inv. For the other formers, κ is the comparison between the former applied to constant data and the constant of the former. It is the universal property's comparison cell, which is inv by the head-mark clause. Composites stay in D.
+- **(B) with the comparison.** In §14.2's proof, replace "⟦W⟧_{J×Λ} ≃ c_Λ⟦W⟧_J" by κ_W, and the constant Γ-point by κ_γ. The apex component c_r then has leg cells to ⟦c⟧(μΔ) and ⟦c⟧(σ) that are conjugated by κ_W and κ_γ. All of these are in D, and D is closed under conjugation (third reading §2). So β holds up to a cell in D. The β matching lemma (second reading, transport along η ∘ (Λκ)⁻¹) already transports along such cells, so it absorbs them.

@@ -4,14 +4,14 @@
 
 ## 0. Result
 
-1. **Derivable now: almost nothing beyond the reviewer's partial reductions.** No current rule produces a cell between two composites of slot laws at a generic target (§1). I have not proved that the coherence is underivable, and the proposal makes that question moot, because it retires the formers whose coherence was in doubt.
+1. **Derivable now: almost nothing beyond the reviewer's partial reductions.** No current rule relates composites of slot laws that differ as composites, such as `nest ; nest⁻¹ ⇒ 1`, at a generic target (§1). CaTT's `coh` only reassociates and whiskers such composites. No derivation is known, and non-derivability is not proved. I have not proved that the coherence is underivable, and the proposal makes that question moot, because it retires the formers whose coherence was in doubt.
 2. **The rule: (SLOT-coh), a `coh` former for planar substitution.** Its contexts are planar pasting contexts. Its side condition is chapter 2's coherence clause, decided in the free planar multicategory on the context instead of 𝔉(Γ) (§2). It is the analogue of CaTT's `coh` for the multimap judgment: the slot action stays a primitive term former, as composition of 1-cells is in a computad, and all its laws, at every level, are instances of one rule.
 3. **Redundant clauses** (§3):
    - `nest`, `unit` and `swap`, in both directions, are instances, with the same telescope and the same type. This is checked in Agda at every parameter in {0, 1, 2}⁵.
    - Their inverse laws, the pentagon, the agreement of `nest` with `swap`, and every higher coherence between composites of them are also instances.
    - ⟪L, α, R⟫ with R empty is an instance of the cell form (§2.3), which is stated here but not yet in Agda.
    - ⟪L, α, R⟫ with R nonempty and its `inv` tower stays a clause.
-4. **What C5⁺ gets.** With (SLOT-coh), the syntax presents a coherent planar ∞-multicategory, and its heads are interpreted like `coh` heads, as fillers in one contractible package (§4). That is the input the gluing check asked for in §1.2.
+4. **What C5⁺ gets, and what it still needs.** (SLOT-coh)'s heads are interpreted like `coh` heads, as fillers in one package (§4). This gives the coherence of the slot laws *on maps*: inverse laws, pentagon, `nest` against `swap`. That the syntax then presents a coherent planar ∞-multicategory is the analogue of "CaTT's syntax is a weak ω-category" (argument level, conjectural in full). **Still open for C5⁺:** naturality of the slot laws in invertible cells in *every* slot, which a monoidal structure on 𝓕₀ needs. The bare form has no cell entries, and §2.3 allows cells only on the right spine (§4).
 
 ## 1. What the current rules give
 
@@ -22,7 +22,7 @@
 - The slot formers themselves.
 
 **What follows.**
-- *Inverse laws.* If `nest` were marked `inv` (sound, since its interpretation in 𝒱 is an identity), (DES) would give an inverse with its inverse laws. But that inverse is (DES)'s `linv`, not the reverse former `nest⁻¹`, and nothing relates the two. The loop `nest ; nest⁻¹` stays a free 2-cell.
+- *Inverse laws.* If `nest` were marked `inv` (sound, since its interpretation in 𝒱 is an invertible cell), (DES) would give an inverse with its inverse laws. But that inverse is (DES)'s `linv`, not the reverse former `nest⁻¹`, and nothing relates the two. The loop `nest ; nest⁻¹` stays a free 2-cell.
 - *Reduction to generic data* (the gluing check §1.2). By β on cells, the loop λ(f, g) at given f and g is the image of the loop at the generic g, and then at the generic f. So λ is determined by automorphisms a_A of identities, natural in A and trivial at A = ⊤. This gives λ ≃ 1 at every point ⊤ → A. For a general object A there is no filler, because the kernel has no density rule. The same holds for the pentagon and for `nest` against `swap`: each reduces to a loop at identities, and none closes.
 - *Why it cannot close by packages.* The target Z of a slot-law cell is a generic object with no universal property. The only universal objects involved are the inputs' residuals, and currying a slot law into a residual (Λ on cells) gives a cell that still contains the slot law (`nest` is used to state β itself: β is ⟪A, Λt⟫ ; e^ℓ ⇒ t). So no package removes the slot former.
 
@@ -103,15 +103,15 @@ So spec §8.1 lists one former in place of the four laws and their reverses. The
 **Strict models.** In a strict Gray-monoidal model the planar substitution is strictly associative, unital and interchanging. Two terms with equal images in F_mm(Π) are then equal, and a coherence-case head is an identity.
 
 **The reference model 𝒱** (∞Cat with the Gray tensor, the setting of spec §8.1).
-- *The device is discrete.* A node assignment Π → 𝒱 extends, uniquely up to contractible choice, to a monoidal functor φ : F_mm(Π) → 𝒱 that strictly preserves the tensor, because F_mm(Π) is the monoidal envelope of the free planar operad on Π's nodes. The spaces of operations of a free planar ∞-operad on a set of operations are the discrete sets of planar trees, so the envelope is a 1-category with discrete homs.
-- *Interpreting terms.* Each term t over Π is interpreted together with a specified equivalence t ≃ φ(⟦t⟧). For the slot action this is the monoidal structure's own cell, and for `coh` it is L's interpretation. The pairs (t, path) form a contractible space for each image.
+- *The device is discrete.* A node assignment Π → 𝒱 extends, uniquely up to contractible choice, to a strong monoidal functor (a map of ∞-operads) φ : F_mm(Π) → 𝒱, because F_mm(Π) is the monoidal envelope of the free planar operad on Π's nodes. The spaces of operations of a free planar ∞-operad on a set of operations are the discrete sets of planar trees, so the envelope is a 1-category with discrete homs.
+- *Interpreting terms,* by induction on terms. Each map term t comes with a specified equivalence t ≃ φ(⟦t⟧): for the slot action it is the monoidal structure's own cell, and for a one-dimensional `coh` it is L's interpretation. Each cell term (every one is a CaTT `coh` or a (SLOT-coh) head, both invertible) comes with a homotopy to the canonical composite of those equivalences. This needs CaTT's `coh` and (SLOT-coh) to be interpreted by one coherent choice, which is the open end (S2′) named below.
 - *Interpreting the heads.* A (SLOT-coh) head is interpreted by the composite path s₀ ≃ φ(⟦s₀⟧) = φ(⟦u₀⟧) ≃ u₀, and at higher levels by the unique-up-to-contractible-choice filler in that space. So parallel heads agree up to invertible cells at every level.
 - *Status.* This is L's argument (spec §2.2, oriented (∞,ω)-categories) with F_mm in place of 𝔉. It shares L's open end, the coherent choice needed for strict substitution ((S2′), `semantics-gaps.md` §2). It is consistent with review A5 (`kernel-soundness.md` §19): the heads are not stand-alone contractible fillers, and they are interpreted by the monoidal structure's coherence as one package. **Argument level.** The cell form §2.3 adds L's directed Gray tensor on the spine, as in L's own soundness proof.
 
 **For C5⁺** (`reviews/c5plus-gluing-check-2026-12-22.md` §1.2, §3):
 - In M, a (SLOT-coh) head is interpreted as a `coh` head is: the syntactic head together with the 𝒱-filler over it. The solution space is contractible because the 𝒱 side is. So "the syntactic output is a point of the contractible package" holds for the slot laws.
 - With the representing objects ⟪L⟫ and the rows at every slot (spec §8.0, Lemma R), the syntax's underlying ∞-category 𝓕₀ is a representable planar ∞-multicategory, i.e. monoidal. The tensor is ⟪–⟫, and the associator ⟪L, ⟪M⟫, R⟫ ≃ ⟪L, M, R⟫ is the invertible row comparison. Biclosure comes from \ and /.
-- The bare form (§2.1–2.2) suffices for that statement, because the check's §1.1 recovers the homs from 𝓕₀ by Map(Θ, 𝓕̂(A, X)) ≃ Map(A ⊗ ⟦Θ⟧, X), with no cell variables. The cell form §2.3 is needed for S40(e1)'s action on cells. It is not needed for the gluing.
+- **This is not yet enough for that statement.** A monoidal structure on the ∞-category 𝓕₀ needs the structure cells to be natural in the paths of its mapping spaces, i.e. in invertible cells in *every* slot, and compatible with their composition (the check's §1.2 lists this). The bare form has no cell entries, and substitution cannot supply them. §2.3 has cells on the right spine only. **Open (owner this thread):** a form with `inv`-marked cells in every slot (the pseudo tier ν for those factors, §2.3's last paragraph), or a transfer through the probes that recovers naturality from the map-level coherence.
 - **What stays with the consumer:** the gluing argument itself (`kernel-soundness.md` §§24–27, "Prove the whole kernel sound").
 
 ## 5. Agda
@@ -125,13 +125,18 @@ So spec §8.1 lists one former in place of the four laws and their reverses. The
 - The arguments are Π, and the type is A.
 
 `Binder/BrepMMSlotCohExamples` (all `refl`):
-1. `nest`, `swap` and `unit` are instances on the grids of §3.
-2. At a context, the instance and the old former have the same type.
+1. `nest`, `swap` and `unit` are accepted by the side condition on the grids of §3. Their telescopes and types are those of the old formers by definition (`Nest.arity`, `Nest.resTy`, and so on).
+2. At a context, the instance and the old former have the same type: at two `nest` points, one `unit` point and one `swap` point. The grids check only the side condition.
 3. Both inverse laws and a filler between distinct parallel composites are accepted, and they type-check at a context.
 4. Associativity across list objects, b ; (⟪a, x⟫ ; f) ≅ (b ; ⟪a, x⟫) ; f, is accepted. So are the two ways of filling both slots.
-5. The planar reordering f ∘ (a, b) ⇒ f ∘ (b, a) is refused. It is well typed, so the refusal comes from the side condition. Also refused: a coherence that leaves a node unused, a telescope with a free variable, a marked entry, and a head the former does not know.
+5. The planar reordering f ∘ (a, b) ⇒ f ∘ (b, a) is refused. It is well typed, so the refusal comes from the side condition. Also refused:
+   - a coherence that leaves a node unused;
+   - a telescope with a free variable;
+   - a marked entry;
+   - a head the former does not know. The old `nest` former above the lowest level and a marked last entry are refused by the allowed-heads check and by the marks check alone.
 
 **Not in Agda (open, owner this thread, ledger S40(e1)):**
+- cells in every slot (`inv`-marked off-spine cells), needed for C5⁺ (§4);
 - the cell form §2.3 and its device 𝔉_mm;
 - the stability laws (`BinderLaws`) for `pc`. They are immediate in substance, since the side condition sees only a closed telescope, but they are not proved;
 - `pc` in `CaTTExp.Kernel`'s signature, with an `inv` mark clause for its heads (the (COH) analogue);

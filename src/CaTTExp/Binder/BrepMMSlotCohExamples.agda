@@ -135,6 +135,20 @@ nest-same :
   tyOf Γ₃ (nestT false (var 0 ∷ []) (var 4 ∷ []) (var 1 ∷ []) (var 2) [] (var 3) [] (var 5) (var 7)) ∷ []
 nest-same = refl
 
+unit-swap-same :
+  tyOf Γ₃ (slotCohT (Unit.arity 1 0) (Unit.resTy 1 0 true) (⟨⟩ ,ₛ var 0 ,ₛ var 1)) ∷
+  tyOf Γ₃ (slotCohT (Swap.arity 0 1 0 1 0) (Swap.resTy 0 1 0 1 0 false)
+             (⟨⟩ ,ₛ var 1 ,ₛ var 2 ,ₛ var 2 ,ₛ var 3 ,ₛ var 5 ,ₛ var 6)) ∷ [] ≡
+  tyOf Γ₃ (unitLawT true (var 0 ∷ []) (var 1) []) ∷
+  tyOf Γ₃ (swapT false [] (var 1 ∷ []) (var 2) [] (var 2 ∷ []) (var 3) [] (var 5) (var 6)) ∷ []
+unit-swap-same = refl
+
+unit-swap-ok :
+  ok (tyOf Γ₃ (slotCohT (Unit.arity 1 0) (Unit.resTy 1 0 true) (⟨⟩ ,ₛ var 0 ,ₛ var 1))) ∷
+  ok (tyOf Γ₃ (slotCohT (Swap.arity 0 1 0 1 0) (Swap.resTy 0 1 0 1 0 false)
+             (⟨⟩ ,ₛ var 1 ,ₛ var 2 ,ₛ var 2 ,ₛ var 3 ,ₛ var 5 ,ₛ var 6))) ∷ [] ≡ true ∷ true ∷ []
+unit-swap-ok = refl
+
 nest-ok : ok (tyOf Γ₃ (slotCohT NF.arity (NF.resTy true) σF)) ≡ true
 nest-ok = refl
 
@@ -247,4 +261,18 @@ refusals :
   pside (ε ▸ ⋆ ▸ arr (arr ⋆ (cst ⊤c) (cst ⊤c)) (idv (cst ⊤c)) (idv (cst ⊤c))) ∷
   [] ≡ true ∷ false ∷ false ∷ false ∷ []
 refusals = refl
+
+-- Refusals that only the allowed-heads check and the marks check
+-- catch: a head the former does not know above the lowest level (the
+-- old `nest` former, whose lowest maps are fine), and a marked last
+-- entry.
+oldN : Tm
+oldN = bnd (sn 1 0 1 0 0 true) 0 ε (bvS 6)
+
+refusals-hi :
+  pside (NF.arity ▸ arr (arr (arr ⋆ src tgt) lhs rhs) nT nT) ∷
+  pside (NF.arity ▸ arr (arr (arr ⋆ src tgt) lhs rhs) nT oldN) ∷
+  pside (Π₄′ ▸ hom fab₁ fab₂) ∷
+  pside (Π₄′ ▸[ minv ∷ [] ] hom fab₁ fab₂) ∷ [] ≡ true ∷ false ∷ true ∷ false ∷ []
+refusals-hi = refl
 images = refl

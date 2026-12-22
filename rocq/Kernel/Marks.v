@@ -34,6 +34,10 @@ Definition grades (w : world) t : list nat :=
   if tm_scoped (room w) t then object_grades (hook kit) (ambient w) (subst_tm K t (values w)) else [].
 Definition object_ok w h t := existsb (fun g => Nat.leb g h) (grades w t).
 
+(* A scheme mark: from the context's marks only, for now. *)
+Definition scheme_ok (w : world) (t : Tm K) n : bool :=
+  match t with var x => has_mark (is_scheme n) (given w) x | _ => false end.
+
 (* (OBJ-k): a cell of dimension at least k over an object that is grpd_k *)
 Definition object_rule w (A : Ty K) : bool :=
   match endpoints A with
@@ -170,6 +174,7 @@ Definition satisfies_mark w G t tag : bool :=
   | inv => jinv (kernel_judge w G t)
   | ps_mark => jps (kernel_judge w G t)
   | grpd h => object_ok w h t
+  | scheme n => scheme_ok w t n
   end.
 
 Definition satisfies_marks w G (s : Sub K) (ns : marks) : bool :=
@@ -460,6 +465,12 @@ Record world_le (w w' : world) : Prop := {
   given_le : marks_le (given w) (given w');
   instance_le : stays sig kit w w'
 }.
+
+Lemma scheme_ok_le w w' t n : world_le w w' -> scheme_ok sig w t n = true -> scheme_ok sig w' t n = true.
+Proof.
+  intros le. destruct t; cbn [scheme_ok]; try discriminate.
+  exact (granted_mono _ _ _ (scheme n) (given_le _ _ le)).
+Qed.
 
 Context (stable : hook_stable (hook kit)).
 

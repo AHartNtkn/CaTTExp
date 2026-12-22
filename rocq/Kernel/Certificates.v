@@ -105,7 +105,7 @@ Definition verdict_of (m : mark) : verdict :=
   match m with
   | inv => {| jinv := true; jps := false |}
   | ps_mark => {| jinv := false; jps := true |}
-  | grpd _ => no_marks
+  | grpd _ | scheme _ => no_marks
   end.
 End Rows.
 
@@ -572,7 +572,7 @@ Proof.
   specialize (all (i, tag) present). cbn beta iota in *. apply andb_true_iff in all as [bound marked].
   rewrite bound. cbn [andb]. apply Nat.ltb_lt in bound.
   pose proof (proj1 (judge_extend w G B fits) _ (scoped_lookup _ s i bound scope)) as here.
-  unfold satisfies_mark in *. destruct tag; [exact (proj1 here marked)|exact (proj2 here marked)|exact marked].
+  unfold satisfies_mark in *. destruct tag; [exact (proj1 here marked)|exact (proj2 here marked)|exact marked|exact marked].
 Qed.
 
 Fixpoint infer_extend w G B t {struct t} : fitting sig w G -> scoped_tm (room sig w) t ->

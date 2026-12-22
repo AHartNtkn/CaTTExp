@@ -321,7 +321,7 @@ So (T-hom-pt) follows from (G-abs) and DESC^−: Proposition Q by abstraction, t
 
 ## 9. The last two answers: a split-map rule, and the smallest case of (P) [2026-12-22]
 
-Filed as [finite](conjectures/answered/truncation-from-homs-at-points-finite-2026-12-22.md) and [cylinders](conjectures/answered/truncation-from-homs-at-points-cylinders-2026-12-22.md). Both are independently checked and correct (`reviews/truncation-finite-and-cylinders-check-2026-12-22.md`), and the check reaches the same choice of route. The merge of (INV-pt) with (FULL-mark) in §9.3 is argued here and not checked. The spec edits are drafted in `rule-replacements.md`.
+Filed as [finite](conjectures/answered/truncation-from-homs-at-points-finite-2026-12-22.md) and [cylinders](conjectures/answered/truncation-from-homs-at-points-cylinders-2026-12-22.md). Both are independently checked and correct (`reviews/truncation-finite-and-cylinders-check-2026-12-22.md`), and the check reaches the same choice of route. The merge of (INV-pt) with (FULL-mark) in §9.3 is checked too (`reviews/inv-pt-full-mark-merge-check-2026-12-22.md`) and is in spec §6.8. Its conclusion is at evidence. The spec edits are written out in `rule-replacements.md`.
 
 ### 9.1 The split-map rule (SPL)
 

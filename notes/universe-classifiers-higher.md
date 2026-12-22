@@ -600,3 +600,52 @@ The response's §6 is correct (check, §2). Take G = I × D² → I and mark the
 None is written. Question 1 as posed (derivability from the listed tools) and Question 2 (impossibility, or the weakest finitary addition) are still open. Their only use would be to replace a sound clause by a derivation, and nothing in the project depends on that. The response also locates the obstruction exactly: the passage from test shapes to an arbitrary base. If derivability is wanted later, the lead question should be Question 2. Standards 2 and 11 say only needed questions go out, so the prompt is retired.
 
 **Status.** (H) and (d′) are **closed for every C by adopting (LOC-fib)** (spec §9.2). Its soundness has two proofs: §13 via straightening, and this response without straightening, both independently checked. DESC^∘ is closed with no consumer. The finite-base derivation is recorded as Proposition LOC-fin, modulo the suspension formula, which is S59's open lemma.
+
+### 14.6 The suspension formula in the kernel: in-house attempt (2026-12-22)
+
+*Taken over from "Prove the whole kernel sound" (S59), at the coordinator's request.* The goal is to derive, from the kernel's rules, that a cocartesian E → ΣK with ends A, B and transport t : K × A → B has total space (J₊(K) × A) ⊔_{K×A} B, and the dual for cartesian E. Pasting §2 of the answer is the guide.
+
+**What goes through.**
+- *J₊(K) × A is the free fibration.* J₊(K) = 0 ↓ ΣK, so J₊(K) × A = Env(A → ΣK at 0). DJ_L, with A as a parameter, gives a cocartesian map φ : J₊(K) × A → E over ΣK extending A ≅ E₀. Its restriction over 1 is t. With E₁ = B ↪ E, this gives a comparison κ : (J₊(K) × A) ⊔_{K×A} B → E over ΣK. So the map exists in the kernel, and the question is only whether it is invertible.
+- *The reduction to the relative collage.* Present ΣK as ∂D¹ ⊔_{K⊗∂D¹} (K ⊗ D¹), the right Gray cylinder with its ends collapsed (`grpd-locality.md` §5). DESC-univ along E → ΣK, (Ps×), and the join formula 1 ⋆ K ≃ (K ⊗ D¹) ⊔_{K×{0}} 1 = J₊(K) then reduce invertibility of κ to the relative collage over K ⊗ D¹, with ends K × A and K × B and transport (k, a) ↦ (k, t(k, a)). This is `dj-over-l.md` §16.9 (K2) again, so it is not new.
+- *Lemma R (representability) is in house.* In the answer it turns the cartesian mixed hom M(x, y) → K, whose fibres are B(t_k x, y), into K ×_B In_B(y). In the kernel this is the D_{2,3,…}-dual of DJ_L, Yoneda for cartesian fibrations, together with a FULL sub-object on the universal elements to produce t(–, x) : K → B. That step uses only rules that exist.
+
+**Where it stops.** Every route meets the same missing statement: the hom objects of a pushout along an endpoint. Two examples show it.
+- *DESC-univ alone is circular.* Any pseudo-colimit presentation of ΣK has a piece whose restriction is again a collage with non-constant transport, at the same dimension. For K = D^{k−1}, the top atom of K ⊗ D¹ is a k-cell, and the restriction there is a fibration over Dᵏ = ΣD^{k−1}, which is the original problem. So no induction on dimension or on pieces terminates. This is the self-check of `dj-over-l.md` §16.9.
+- *The answer's own induction uses one non-kernel step.* Its pasting (6) is the endpoint-replacement pushout. Replacing the upper end of J₊(K) × A along t is a pushout exactly when a certain pairing is a universal balanced pairing. Universality is checked at each k by co-Yoneda, and then on the totals by lemma B. Lemma B and co-Yoneda are statements about the mixed homs of a pushout of two-colour categories. That is a finite coend, ∫^{(k′,x′)} (In_K(k′) × A(x, x′)) × B(t(k′, x′), y). The kernel has the universal property of the pushout, i.e. maps out of it. It has no rule computing its hom objects.
+
+So the derivation reduces exactly to S59's **cosieve-pushout hom lemma**, in the special form of endpoint replacement along v : B → B′ over D¹: the mixed hom of Z ⊔_B B′ is the coend M ⊗_B B′(v–, –). The answer proves this form in the model with no straightening. The oriented-descent answer proves it for every Z → D¹. With that lemma, the rest of pasting §2 transfers step by step: R as above, B by pushout pasting, and the string formula by DESC-univ. That would give the suspension formula, and then Proposition LOC-fin.
+
+**Assessment.** The derivation is **not available from the current rules**. The missing piece is one finite statement, the cosieve-pushout hom lemma. It is sound by two straightening-free proofs.
+- *Would adopting the lemma narrow anything?* It would make the suspension formula, C2 for k ≥ 2 (`dj-over-l.md` §16.5) and (LOC-fib) over finite bases derivable. But (LOC-fib) stays a rule for a general C, and C2 and mixed descent have no consumer (S59, closed with no follow-up).
+- *Decision.* Under standard 4's evidence test, adopting the lemma removes no rule, so it is **not adopted**.
+- *Outbox.* No outbox prompt is written. The derivability question was already sent once, as sub-step 1 of the oriented-descent prompt. It was answered in the model, and the line was retired because nothing uses it. Nothing has changed that.
+- *Status.* The suspension formula is closed as **reduced to the cosieve-pushout hom lemma, with no consumer**. Owner: this thread, if a consumer appears.
+
+### 14.7 Agda (standard 9)
+
+`src/CaTTExp/Descent/LocFib.agda` (`--safe`, type-checked locally with Agda 2.6.3) encodes (LOC-fib) in its thin (0-truncated) shadow. The setting is preorders: q monotone, with chosen lifts cocartesian in the thin sense, and W vertical and transport stable. The module proves the whole clause for every such datum:
+- q_L exists, and the lifts of G are q_L-cocartesian, so the unit preserves them;
+- the fibre clause holds;
+- base change holds along **every** function a : X → C. The key step is a normal form for zigzags, a G-arrow followed by a zigzag in the last fibre. Transport stability is used exactly there.
+
+The stable instance (`Example`) has C = 0 < 1 < 2 and X = {0 < 2}. The theorem derives an arrow of the localised pullback that comes from a zigzag through the fibre over 1, which X misses.
+
+The negative instance (`Unstable`) drops stability. There, base change fails and the unit does not preserve cocartesian lifts, so τ is needed. q_L itself stays a thin fibration in that example.
+
+Not covered: anything above the thin level (CF-hom, CF-wh), the §6 counterexample (which needs 2-cells), and the kernel syntax.
+
+*Honesty review (independent, 2026-12-22): PASS WITH FIXES, all applied.* The fixes:
+1. The negative module first claimed "q_L is not cocartesian". That was false: g → k′ is a lift. It now claims that the unit does not preserve lifts.
+2. The header now names `fibre-⇒`/`fibre-⇐`.
+3. The header records that `W-stable` is on the nose, which is slightly stronger than τ up to invertible cells, and that lifts are chosen.
+4. The header records that the negative module states its pullback by hand.
+
+### 14.8 Functoriality of Loc in Fib(C) (2026-12-22, asked by "Prove the whole kernel sound" for C5⁺)
+
+C5⁺'s span translation of Loc (`reviews/c5plus-span-translation-check-2026-12-22.md` §3) needs the following. Let f : G → G′ be a map of Fib(C) that preserves the marking, f ∘ w ≅ w′ ∘ g. Then the induced map Loc(f) : L → L′ must be a map of Fib(C) at every level.
+
+- *Level 1 is derivable.* The localising pushout adds no objects, so every object of L is u(x) for some x in G. The unit u preserves cocartesian lifts, which is in (LOC-fib)'s conclusion, and lifts are unique up to an invertible cell. So the lifts of L are the images u(ℓ) of lifts ℓ of G. Then Loc(f)(u ℓ) ≅ u′(f ℓ), which is a lift because f and u′ preserve lifts.
+- *Levels ≥ 2 are not derivable by this argument.* The objects of the hom fibrations L(ux, uy) → C(qx, qy) include zigzags, which are not images of arrows of G. So their distinguished lifts are not images of distinguished cells of G, and the level-1 argument has nothing to push forward. No other derivation is known.
+- *Decision.* (LOC-fib)'s conclusion gains a **functoriality line** (spec §9.2): Loc(f) is a map of Fib(C). *Soundness:* Theorem LOC is natural in F along natural transformations, by its (Lax) input and Step 3. A marking-preserving cocartesian f straightens to F ⇒ F′ and lifts to F^♮ ⇒ F′^♮ in Mrk. Then ℒ gives F_L ⇒ F′_L, and (S) unstraightens it to a cocartesian functor L′ → L′′ that agrees with Loc(f) under κ, κ′. Under CF-L (Gepner–Heine 2607.18418, Prop. 3.2.12) a cocartesian functor preserves distinguished cells at every level, the same step Theorem LOC uses for the unit. The thin Agda shadow (§14.7) has no higher levels, so it does not test this line.
+

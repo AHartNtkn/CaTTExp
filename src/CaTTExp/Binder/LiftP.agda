@@ -29,7 +29,8 @@
 -- occurrence (∀, π, Λ of a face, a lower β) is closed over the shortest
 -- prefix of its scope its telescope, codes included, refers to.
 --
--- Scope of the encoding: Position WITHOUT declarations. A declared
+-- Scope of the encoding: Position WITHOUT declarations (with them:
+-- `Binder/LiftPD`). A declared
 -- head (targets, as in `Lift`) is accepted when its erasure equals the
 -- erasure of the occurrence, codes erased to their heads. The analysis
 -- (§3) shows that an erasure test alone is unsound for presupposition

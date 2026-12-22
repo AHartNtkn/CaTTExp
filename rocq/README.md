@@ -223,7 +223,7 @@ described above.
 Rocq 9.3.1 built the packed typing theorem for all 779,079 certificate
 entries against the independent query in 3 minutes 49 seconds at 2.7 GiB
 peak resident memory. The extracted CaTT checker accepted the same
-certificate in 90 seconds at 1.7 GiB. The verification used the data
+certificate in 77 seconds at 1.7 GiB. The verification used the data
 at commit `20a8f4e564891df897d131c721c165a2c179eb1a`.
 [`data/horiz3-certificate`](https://github.com/AHartNtkn/CaTTExp/tree/data/horiz3-certificate)
 

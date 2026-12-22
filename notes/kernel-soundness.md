@@ -1196,7 +1196,7 @@ So the limits row reduces to one mark question: are a limit's induced cells inv 
 
 ## 37. Researcher response to homotopy-canonicity-marked-gluing (2026-12-22): fold-in, before the checks
 
-The response is `conjectures/outbox/homotopy-canonicity-marked-gluing-analysis.md`, with three parts: `-presentation.md` (I, presenting the marked core), `-relative.md` (II, relative completion and the clock) and `-descent.md` (III, strong descent). Checks are split two ways: Parts I and II with "Check the strict inner interchange proof", and Part III and the analysis with "Verify the repaired inner interchange proof". **Nothing below is checked.** E11 stays open, and the prompt stays in the outbox.
+The response is `conjectures/answered/homotopy-canonicity-marked-gluing-analysis-2026-12-22.md` (filed, §38.5), with three parts: `-presentation` (I, presenting the marked core), `-relative.md` (II, relative completion and the clock) and `-descent.md` (III, strong descent). Checks are split two ways: Parts I and II with "Check the strict inner interchange proof", and Part III and the analysis with "Verify the repaired inner interchange proof". *(At the time of writing nothing below was checked; both checks have since passed, §§38.4–38.5.)*
 
 **Claim.** For formers 1–8 together, with arbitrary bodies, every closed cell a : e_Θ w → e_Θ w′ between literal ends is joined **by a cell in D** to e_Θ v for a CaTT term v. This is the marked form of C5⁺, which implies the ω-weak form.
 

@@ -328,6 +328,8 @@ import CaTTExp.Binder.HonestHeads
 import CaTTExp.Binder.HeadSpec
 import CaTTExp.Binder.LimHeads
 import CaTTExp.Binder.LimHeadsExamples
+import CaTTExp.Binder.LimHeadsM
+import CaTTExp.Binder.LimMOnly
 import CaTTExp.Binder.CohHeadFree
 import CaTTExp.Binder.CohHeadFreeOpen
 import CaTTExp.Binder.CohConstFree

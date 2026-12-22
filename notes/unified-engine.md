@@ -880,6 +880,25 @@ The cases:
 
 *Why this does not contradict the round-3 counterexample.* Strict images play no role in Step 2: σ(N₁(v, l)) is lifted against N₂(v, l) itself, through cylinders whose lower faces come from the same terms of Γ. This is prompt item 4's requirement, that both decorations decorate the same terms. The earlier failure of Proposition U4.6-rel at steps 3–4 came from building σ on top entries generically in G(Q), where κ is directed. Here the top entries are never chosen generically.
 
+**B23 in two-tier L: reduction to one hom-level table identity over pasting arities (2026-12-22, thread "Take over orphaned invertibility and colimit items") [reduction, argument level; the identity itself is not yet computed].** The check of Theorem HSS (`reviews/theorem-hss-2026-12-22.md` §5) found that B23's L reading, Tr_n(Γ; c) ≃ Cone((Dⁿ)° ⊗ Γ; c)[π], is not closed even for pasting Γ. Two pieces were missing: the right-hand side and π as L-data, and S23 for 𝔉-images. The verified base-fixing answer (`conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`) reduces the first piece, and the case of every Γ, to the second piece at pasting arities.
+
+- **The right-hand side is a decoration.** The context Cone((Dⁿ)° ⊗ Γ; c)[π] has variables Γ, c, and one p_{x⊗y} for each variable x of Γ and each cell y of (Dⁿ)°. This is the same variable set as Tr_n(Γ; c), and the types come from disk data, so it has the shape of a decoration with parameter (Dⁿ)°.
+  - In L, define it as the decoration 𝒞_III whose generic heads over a pasting Q are chosen by prescribed-boundary FULL, in the generic context over Q. Their prescribed 𝔉-images are the canonical cells of the cone over the tensor, pulled back along the collapse π_Q.
+  - This defines (Dⁿ)° ⊗ Γ and π in L only through the composite, which is all B23 states.
+  - The literal composite Cone(T(Γ); c)[π_Γ] in CaTT (spec §5.3.2 and §5.4.2) is related to 𝒞_III(Γ) by the same argument wherever both exist. That is a P statement.
+- **What remains: the table identity (T23).** For every pasting Q and every n, the generic context of 𝒞_III over Q must have, in 𝔉, the same complete atomic tables as Tr_n(Q; c). Hom by hom, this means:
+  - its hom complexes are those of R1 Part III for the cone over the collapsed tensor, C(T ⊗ D)/π in the notation of the answer's §3;
+  - they must be based-isomorphic to the odd dual of C(T) ⊗ D relative to the fixed part, by the explicit relabelling φ of `specified-cones.md` §4.4, with atoms sent to atoms.
+
+  The strict quotient version is S23. The 𝔉 version is a statement about the hom word complexes, which contain the mixed words such as m_x ⊗ α, and S23 does not see those.
+  - A first chain-level look shows the identification cannot be the naive q_{t⊗e} ↔ q_t ⊗ e. At an edge e of Dⁿ the cone side has −ε(t)ε(e)q, which is 0, where the tensor side has −ε(t) q ⊗ e. So φ must move the leg terms, as the unit coherences of S23 do.
+  - T23 is a finite computation for each (Q, n) and is the next step here.
+- **If T23 holds:**
+  - the generic context of 𝒞_III over pasting Q is Tr_n(Q; c), up to the choice of boundary terms with equal 𝔉-images;
+  - so it is homwise strong Steiner (R1 Part III via the odd dual), its heads exist by FULL (Theorem HSS), and 𝒞_III has the same atomic tables as Tr_n;
+  - the answer's §§2–4 then give Tr_n(Γ; c) ≃ 𝒞_III(Γ) relative to Γ and c, **for every finite Γ and every n**. Its §5 caveat (no syntactic projection for an independently chosen tensor presentation) is met by defining 𝒞_III through generic heads.
+- **If T23 fails:** the mismatch is an orientation of mixed words, the Gray analogue of B23's original reorientation. The statement would then need a different parameter, (Dⁿ)° in place of Dⁿ or the reverse, and the computation tells which.
+
 **Lemma U4.5 also settles S23's higher levels.** With Δ = Δ_Γ (B = ⊤), the n-cells of Diag(Γ, C) are Γ ⊗ Dⁿ relative to Γ ⊗ ∂Dⁿ, entry index first, which is chapter 7's description of LIFT_n's premises (spec §7.2, cylinders Γ ⊗ Dᵏ). So LIFT_n is INIT's derived level n for μ(Δ_Γ), for every n, at argument level.
 
 **Finding: chapter 6's lax cotensor is indexed by Θ°.** A cone over the constant diagram at c on Θ with apex W has p_f : p_y ⇒ p_x ∗₀ 1_c ≅ p_x for f : x → y, and p_α : p_g ⇛ p_f for α : f ⇒ g (spec §5.4.1 with the diagram constant). So every direction is reversed: lim_Θ(const c) represents W ↦ Hom(W ⊗ Θ°, c), where ° is the total dual. Hence lim_Θ(const c) ≃ c/⟦Θ°⟧, not c/⟦Θ⟧, and its elements are Θ°-diagrams. For globes, (Dⁿ)° ≅ Dⁿ with source and target swapped at every level, so INIT's levels are unaffected once the ends are named. For a general pasting shape the two differ (D¹ ∨ D² against D² ∨ D¹). Fix (spec §6.5, §6.6): define [⟦Θ⟧, C] := lim_{Θ°}(const C). Θ° is again a pasting context.

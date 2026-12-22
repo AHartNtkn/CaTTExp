@@ -46,6 +46,11 @@ Terms   t, u ::= … | Full(L; x. c : A ms) | ι | ⟨h : W → L⟩ | ε_h | �
 Terms   t, u ::= … | Sub(L; π) | ι | ⟨h : W → L⟩ | ε_h | β̄ | E_β | ē
 ```
 
+**Binders (G-abs).** The fourth binding former, (G-abs) (chapter 6, §6.10), extends a section over a generic point g of a groupoid G to a section over G. Its term premises bind g.
+```
+Terms   t, u ::= … | abs(G, q, r; g. t : A) | β_t        and their (LIFT) analogues at higher levels
+```
+
 **Displayed boundaries.** Every term argument of a former is written with its type, and so with its iterated sources and targets. An argument t of type u →_B v is written t : u →_B v. No rule has to infer the type of an argument. An argument whose type is fixed by the arguments written beside it is not annotated again. This is CaTT's own convention: in coh_{Δ, A}[σ], σ passes every face of an argument as a separate entry. For each former:
 
 | Former | Raw arguments | What displays the boundaries |
@@ -57,6 +62,7 @@ Terms   t, u ::= … | Sub(L; π) | ι | ⟨h : W → L⟩ | ε_h | β̄ | E_β 
 | Full(L; x. c : A ms) | L, A, c, ms | the type A of the body, over Γ, x : ⊤ → L |
 | ι, ⟨h : W → L⟩, ε_h of FULL and SUB | the data of the sub-object; W and h | L is part of the data, and W is written |
 | ᾱ, E_α of (FULL-lift); β̄, E_β of (SUB-lift); ē of (SUB-cons) | the data of the sub-object, W, the parallel cells u, u′ with their iterated faces, and the cell lifted | u and u′ fix the type of the cell lifted |
+| abs, β_t of (G-abs), and their (LIFT) analogues | G, q : Y → G, r : P → Y; the section t over Γ, g and, at higher levels, the two sections of P → Y that are joined | the type of t over Γ, g, and the two sections with their types |
 | f ∘ ⟪L, g, R⟫ | L, R, f : (L, Y, R ▸ Z), g : (P ▸ Y) | the blocks L, P, R and the objects Y, Z are written. For cells, so are their faces (chapter 8, §8.1) |
 | a projection π(t; e) of a scheme, or an instance of one of its ∀-clauses (chapter 3, §3.9) | t with its type, the evidence e, and for an instance the arguments δ of the clause | δ is a substitution into the context that the clause binds |
 | evidence (chapter 3, §§3.7, 3.9), as an argument | the cell or object that it is about, with its type, and the terms in it | every cell named in it is written with its type: s, s′, l, r in `inv(t; s, s′, l, r; …)`, the map p : S → T in `rel(p; e)`, the ends of the cell in `conj` |

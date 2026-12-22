@@ -210,15 +210,14 @@ the limit of Φ evaluated at the initial model. It exists by row 9 (B17), since 
 
 **Row 8 status:** sound at argument level, given C″, §9 and Lemma S. Remaining: write out Lemma S (this thread), and the independent check. Syntax-side coverage stays with "Encode BREP at general diagrams" (BinderLaws, (C4) encoding). Soundness does not need that coverage, because the semantic clauses hold for every Θ.
 
-## 13. trunc n as a datum (row 6, 2026-12-22)
+## 13. trunc n as a datum (row 6, 2026-12-22) [read 2026-12-22, `reviews/kernel-soundness-13-check-2026-12-22.md`: correct with fixes, applied]
 
-Since S74 and S78, `⋆^{≤n}` is notation for the telescope (C, s_C, ε_C, fill_C), with the `grpd_{max(n+1,1)}` datum and a filler head (`grpd-datum.md`; `trunc-definable.md` §5). Its soundness splits into three parts.
-- *The datum (C, s_C, ε_C^{inv}).* The `grpd_{max(n+1,1)}` cotensor datum: data terms over the lax cotensor, with ε_C marked `inv` (§50, `grpd_k` row; rows 4 and 23). *(Updated 2026-12-22: it was a SUB instance over the k-core in the old kernel.)*
-- *fill_C.* A filler of a parallel pair u₀, v₀ over P_{n+2}(C). For an n-truncated C the space of such fillers is contractible, so it is a contractible package (P1 of `theorem-r-proof.md`). Its higher levels are (T-fill), read in `reviews/g11-small-steps-reading-2026-12-22.md` §3.
+Since S74 and S78, `⋆^{≤n}` is notation for the telescope (C, s_C, ε_C, fill_C), with the `grpd_{max(n+1,1)}` datum and a filler, and at n = −2 also a point ctr_C : ⊤ → C (`grpd-datum.md`; `trunc-definable.md` §5). Its soundness splits into three parts.
+- *The datum (C, s_C, ε_C^{inv}).* The `grpd_{max(n+1,1)}` cotensor datum: data terms over the lax cotensor, with ε_C marked `inv` (§50, `grpd_k` row). *(Updated 2026-12-22: it was a SUB instance over the k-core in the old kernel.)*
+- *fill_C.* A filler of a parallel pair u₀, v₀ over P_{n+2}(C). It is an entry of the telescope, so for a variable C it is given and nothing has to be constructed. The fillers are the sections of r : [⟦D^{n+2}⟧, C] → P_{n+2}(C). If C is n-truncated, r is an equivalence, so their space is contractible, and it stays so over every parameter and every diagram shape. That makes it a contractible package (P1 of `theorem-r-proof.md`). If C is not n-truncated, there is no telescope, by the soundness of (TRUNC-intro) (spec §9.1). So the telescope denotes the property. At n = −2 the same holds for ctr_C, since C ≃ ⊤. Its higher levels are (T-fill), read in `reviews/g11-small-steps-reading-2026-12-22.md` §3.
 - *(T-init) and (O-pd)* are lemmas (rows 17 and 18 of §40.3: `truncation-of-initial-models.md`, `rule-replacements.md` Part B, with the SUB steps replaced as in §50).
-The derivability of those two clauses from other rules (S74(b), lemma W) is a separate question, about redundancy rather than soundness, and is not needed here.
 
-**Row 6 status:** sound at argument level, relative to rows 4, 9, 10 and 11.
+**Row 6 status:** sound at argument level, relative to rows 4 (marks) and 9 (the limits P_{n+2}(C) and the cotensors) of §1 and the `grpd_k` row of §50. (T-init) uses in addition row 11 and the rows of its own derivation.
 
 ## 14. The relational interpretation (after the review, 2026-12-22)
 

@@ -1,4 +1,4 @@
-# Conservativity of semistrict associativity for representability, descent and sub-object formers over a Gray kernel
+# Conservativity of semistrict associativity over a Gray kernel whose formers choose no independent comparisons
 
 ## 1. Setting
 
@@ -121,15 +121,15 @@ Write Φ(W) := Cone(Θ; W)[θ]. The rules are:
 (cone)   h : σ → τ strong model morphism  ⟹  inv  Φ(h)·π_σ ≅ π_τ
 (intro)  Γ, Δ ⊢ c : Φ(W),  W an object over Γ alone   ⟹   Λ_Δ c : W → ∀Δ.Φ   (Δ bound)
 (β)      inv  π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
-(η)      f : W → ∀Δ.Φ             ⟹  inv  Λ_Δ(π_gen ∘ f) ≅ f       (gen the generic model)
 (mark)   each operation and cell of the generic model on the objects ∀Δ.X_i carries its mark in Δ
 ```
 A *strong model morphism* is a map of carriers with an `inv` cell for each variable of Δ.
 
 The rules hold at every dimension k ≥ 1 as follows.
 - *Λ on cells.* Let u, u′ be parallel (k−1)-cells between maps W → ∀Δ.Φ, and let c be a k-transfor over Γ, Δ from the cone of u to the cone of u′, given in the shape Tr_k(Θ; W)[θ]. Then Λc : u → u′ is a k-cell, with an `inv` comparison between its composite with π_gen and c. If every top component of c is `inv`, then Λc is `inv`.
-- *β and η on cells.* These are the `inv` cylinders over β and η on the boundary.
-- *Coherence.* Λ is natural in W. The (cone) cells are given for cells between model morphisms as well. They respect composites and identities of model morphisms. Each of these statements is witnessed by `inv` cells in every dimension.
+- *β on cells* is the comparison of Λ on cells.
+- *η is not a separate rule.* For f : W → ∀Δ.Φ (gen the generic model), β at the cone c := π_gen ∘ f gives an `inv` transfor from the cone of Λ_Δ(π_gen ∘ f) to the cone of f. Λ on cells applied to it gives η_f : Λ_Δ(π_gen ∘ f) → f, `inv`, and its composite with π_gen is joined to that β cell by Λ's comparison. Higher η's are obtained in the same way from Λ on cells of the next dimension.
+- *Coherence.* Λ is natural in W. The (cone) cells are given for cells between model morphisms as well. They respect composites and identities of model morphisms, and they are coherent with β: for h : σ → τ, the composite of (cone)_h with Λc followed by β_τ is joined to Φ(h) applied to β_σ followed by the action of h on c. Each of these statements is witnessed by `inv` cells in every dimension.
 
 The result type of (leg) and the premise of (intro) are **computed** from Θ through Cone. Instances:
 - empty Δ gives finite lax, partially lax and weighted limits lim_Θ[θ] with their universal cone, and so ⊤, products, homs and cotensors;
@@ -139,8 +139,9 @@ The result type of (leg) and the premise of (intro) are **computed** from Θ thr
 - Full(L; x. c) : ⋆ with ι : Full(L; x. c) → L;
 - if p : ⊤ → L is written as a composite whose last factor is ι, in some bracketing, then c(p) is `inv`. Here an identity last factor is skipped: if u ends in ι, so does u ; 1_L;
 - if h : W → L and c(w ; h) is `inv` over Γ, w : ⊤ → W, then there is ⟨h⟩ : W → Full(L; x. c) with an `inv` cell ι ∘ ⟨h⟩ ⇒ h;
-- for f : W → Full(L; x. c), an `inv` cell ⟨ι ∘ f⟩ ⇒ f;
-- for every k ≥ 1, every k-cell α between maps W → L whose boundary maps satisfy the premise lifts to a k-cell ⟨α⟩ between the maps ⟨–⟩, with `inv` comparisons. If α is `inv`, then ⟨α⟩ is `inv`.
+- *full faithfulness:* for k ≥ 1, parallel (k−1)-cells u, u′ between maps W → Full(L; x. c) (for k = 1, two maps u, u′ : W → Full(L; x. c)), and a k-cell α : u ▹ ι ⇒ u′ ▹ ι, there is a k-cell ⌈α⌉ : u ⇒ u′ with an `inv` (k+1)-cell ⌈α⌉ ▹ ι ⇒ α. If α is `inv`, then ⌈α⌉ is `inv`.
+
+There is no separately chosen comparison back to Full. For f : W → Full(L; x. c), the comparison ⟨ι ∘ f⟩ ⇒ f is ⌈ε⌉, where ε : ι ∘ ⟨ι ∘ f⟩ ⇒ ι ∘ f is the cell of the third rule. Its triangle ⌈ε⌉ ▹ ι ≅ ε is the comparison of the fourth rule. A cell α between maps h, h′ : W → L that satisfy the premise lifts to ⌈α′⌉ : ⟨h⟩ ⇒ ⟨h′⟩, where α′ is α conjugated by the cells of the third rule.
 
 Its result types are **templates**.
 
@@ -148,29 +149,31 @@ Its result types are **templates**.
 - Sub(L; S) : ⋆ with ι : Sub(L; S) → L;
 - if α is a cell at a level in S into Sub(L; S), then α ▹ ι is `inv`. More generally, if α is a cell at a level in S into any object Y, then α ▹ v is `inv` for any composite v : Y → L whose last factor is ι, in any bracketing and with identity last factors skipped as for FULL. For levels below the cofinite part of S, α must have domain ⊤. In the cofinite part α itself is `inv`;
 - if h : W → L and h ∘ α is `inv` for the generic cell α of W at each level in S (with domain ⊤ below the cofinite part; in the cofinite part only its first level is asked for, with an arbitrary domain), then there is ⟨h⟩ : W → Sub(L; S) with an `inv` cell ι ∘ ⟨h⟩ ⇒ h;
-- for f : W → Sub(L; S), an `inv` cell ⟨ι ∘ f⟩ ⇒ f;
-- for k ≥ 1, a k-cell β between maps W → L lifts to a k-cell ⟨β⟩ between the maps ⟨–⟩, with `inv` comparisons, if its boundary maps satisfy the premise and either
+- *full faithfulness on admissible cells:* for k ≥ 1, parallel (k−1)-cells u, u′ between maps W → Sub(L; S) (for k = 1, two maps), and a k-cell β : u ▹ ι ⇒ u′ ▹ ι, there is a k-cell ⌈β⌉ : u ⇒ u′ with an `inv` (k+1)-cell ⌈β⌉ ▹ ι ⇒ β, provided either
   - β satisfies the premise at W ⊗ Dᵏ in place of W. That is, for the generic j-cell a of W with j ≥ 0 (a = w : ⊤ → W at j = 0), the component of β at a, a cell of level j + k, is `inv` whenever j + k ∈ S, and the same holds for the faces of β; or
-  - β is `inv`. In that case ⟨β⟩ is `inv`.
+  - β is `inv`. In that case ⌈β⌉ is `inv`.
+
+As for FULL, the comparison ⟨ι ∘ f⟩ ⇒ f is ⌈ε⌉ for the `inv` cell ε of the third rule, and lifts of cells between maps into L are obtained by conjugation.
 
 Its result types are **templates**. The case of all levels is the groupoid core. An object C is *k-groupoidal* when it is given with a map s : C → Sub(C; {k, k+1, …}) and an `inv` cell ι ∘ s ⇒ 1_C. If C is k-groupoidal, every cell into C of level ≥ k is `inv`.
 
 **(DESC) Descent.** A *cocartesian fibration* p : E → S is meant in the sense of Gepner–Heine (*Fibrations*, arXiv:2607.18418, Definitions 3.2.3–3.2.9). It is given by cells over the limits above:
-- a left adjoint to the comparison from the pseudo cotensor [D¹, E] to the pseudo comma of p. Its unit is `inv`. Its counit is a pseudo transformation (its naturality cells are `inv`) with pseudo squares as components. The counit itself need not be `inv`;
-- the dual data (a cartesian fibration) on the hom maps Hom_E(x, y) → Hom_S(px, py) over T, for all generalised elements x, y : T → E, where Hom_E(x, y) := T ×_{E × E} [D¹, E] is the fibred hom; and so on at every level;
+- a left adjoint ℓ^♮ to the comparison r^♮ from the pseudo cotensor [D¹, E]^♮ to the pseudo comma (p ↓ S)^♮. Here [D¹, E]^♮ is defined by its maps, W × D¹ → E, and (p ↓ S)^♮ := E ×_S [D¹, S]^♮. The unit η is `inv`. The counit ε^♮ is a pseudo transformation (its naturality cells are `inv`) with pseudo squares as components. The counit itself need not be `inv`. The data are **half-adjoint**: one triangle cell τ : ε^♮ℓ^♮ ∘ ℓ^♮η ≅ 1, marked `inv`, is given, and the other triangle is derived from it;
+- the dual data (a cartesian fibration, again half-adjoint) on the hom maps Hom_E(x, y) → Hom_S(px, py) over T, for all generalised elements x, y : T → E, where Hom_E(x, y) := T ×_{E × E} [D¹, E] is the fibred hom; and so on at every level;
 - whiskering preserves these lifts.
 
 Write Fib(S) for these data, with their k-cells read componentwise.
 
-The parameters of descent are a finite context Γ, with boundary terms built from variables and coherences, a marking μ of some positive-dimensional variables, and a diagram γ over Γ. Let S be the partially lax colimit of γ, lax along the unmarked variables. The context **Desc^μ(Γ; γ)** is computed from Γ in four steps:
+The parameters of descent are a finite context Γ, with boundary terms built from variables and coherences, a marking μ of some positive-dimensional variables, and a diagram γ over Γ. Let S be the partially lax colimit of γ, lax along the unmarked variables. The context **Desc^μ(Γ; γ)** is computed from Γ in five steps:
 1. Take the Gray cylinder Γ ⊗ D¹. Its cells over a coherence of Γ are chosen terms on Q ⊗ D¹, for the coherence's pasting context Q, with prescribed image in 𝔉. The construction commutes literally with substitution.
 2. Substitute γ at the end Γ × {1}.
 3. Mark `inv` every transversal cell over a positive-dimensional variable.
 4. Add, for each object x, the cocartesian structure of the transversal map p_x : E_x → γ(x). For each marked arrow f : x → y, mark `inv` the comparison E_x → γ(x) ×_{γ(y)} E_y.
+5. For each variable v of Γ of dimension d ≥ 1, with 0-source x and 0-target y, put B_v := γ(x) ⊗ Dᵈ⁻¹ and read γ(v) as a map B_v → γ(y). The datum over v is a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), whose restriction to γ(x) ⊗ ∂Dᵈ⁻¹ is given by E_w and E_{w′}, through a single identification over the whole boundary that agrees with the identifications already given at lower dimensions (at d = 1, E_v is any map E_x → γ(f)*E_y). Two separately chosen face identifications would be unsound at d = 3. Over a point, E_v is a map Dᵈ⁻¹ × E_x → E_y. If v is marked, its comparison is `inv`: at d = 1 the pullback comparison of step 4, and at d ≥ 2 the naturality cell κ_v of E_v at the top cell of Dᵈ⁻¹. Over unmarked variables E_v is arbitrary. In particular, the maps over unmarked 1-cells need not preserve cocartesian edges. A morphism of descent data (a higher cell, as used for gluing maps) has `inv` components at every marked variable, at the 1-cell comparisons and at every κ_v.
 
 Restriction along the colimit's legs is a substitution R_μ from Fib(S) to Desc^μ(Γ; γ). The rules are:
 - for e : Desc^μ(Γ; γ), an object glue(e) with gp(e) : glue(e) → S in Fib(S), and an `inv` cell R_μ(gp(e)) ≅ e;
-- for parallel k-cells u, u′ of Fib(S), k ≥ 0, and θ : R_μ u → R_μ u′, a cell v : u → u′ over S with an `inv` cell R_μ v ≅ θ. If μ leaves a variable unmarked, θ must be cocartesian: its components preserve cocartesian lifts, and its comparison cells along unmarked variables are `inv`;
+- for parallel k-cells u, u′ of Fib(S), k ≥ 0, and θ : R_μ u → R_μ u′, a cell v : u → u′ over S with an `inv` cell R_μ v ≅ θ. Here θ is a morphism of descent data in the sense above: at every μ, θ's comparison cells along the marked variables are `inv`, in every dimension, including its components at the κ_v. If μ leaves a variable unmarked, θ must also be cocartesian, at every level. As a map, it preserves the lifts of arrows and of the hom maps at every level. As a higher cell, it has an `inv` mixed cell at each of these lifts. Its comparison cells along unmarked variables are `inv`;
 - if θ is `inv`, then v is `inv`, at every μ;
 - if θ is cocartesian, the components of v on the cocartesian structure (its mates) are `inv`;
 - if μ marks every positive-dimensional variable, the comparison colim_Γ[E] → glue(e) is `inv`.
@@ -196,7 +199,7 @@ Desc^μ is a **computed** shape.
    - *Labels cannot come from strict ω-categories.* The two composites of a pair of 2-cells in adjacent homs have the same strict image, and no `inv` cell joins them.
    - *Cone.* P commutes with substitution. For pure t on a pasting context, the image of P(t) in 𝔉 is the component of the generic lax cone at ⟦t⟧, so it depends only on ⟦t⟧. The same applies to Tr_n.
    - *The mark rules of FULL and SUB match written forms.* They accept every bracketing and skip identity last factors, so they are closed under A and U. A point that is only joined by an `inv` cell to a composite ending in ι does not match. The property then holds by evidence, obtained by conjugation.
-   - *Actions.* DES has a coherent action. So does BREP when Δ and Θ are fixed: a change of θ or of the body acts by Λ of the transported cone. For a change of Δ, the action is defined and has (C1), (C2′) and the comparison for composites. FULL and SUB act by ⟨–⟩ of the transported map, whose premise is met by evidence. DESC acts, for a fixed diagram γ, by the lift of the transported descent datum, which is `inv` at every μ. FULL, SUB and DESC have (C1) and (C2′) in these cases. Not established: (C3)–(C5) in all dimensions for BREP at changes of Δ, and any action for changes of the diagram context Θ or of γ.
+   - *Actions.* DES has a coherent action. So does BREP when Δ and Θ are fixed: a change of θ or of the body acts by Λ of the transported cone. For a change of Δ, the action is defined and has (C1), (C2′) and the comparison for composites. FULL and SUB act by ⟨–⟩ of the transported map, whose premise is met by evidence. DESC acts, for a fixed diagram γ, by the lift of the transported descent datum, which is `inv` at every μ. The transported datum keeps its marks, including those on the κ_v, because they are `inv` and the actions preserve `inv`. FULL, SUB and DESC have (C1) and (C2′) in these cases. Not established: (C3)–(C5) in all dimensions for BREP at changes of Δ, and any action for changes of the diagram context Θ or of γ.
 7. **Cancellation of whiskering** (unpublished). Let x, y be parallel n-cells, 0 ≤ i < n, and v an `inv` (i+1)-cell. If x ∗ᵢ v and y ∗ᵢ v are joined by an `inv` cell, then so are x and y. The same holds for v ∗ᵢ x and v ∗ᵢ y. The proof uses only CaTT_G and DES, in every dimension.
 8. **Non-degeneracy** (unpublished soundness sketch: T is interpreted in (∞,ω)-categories, each former read as the stated universal construction). In T:
    - there is no closed term ⊤ → 0, where 0 is ∀Δ.X for Δ = (X), the initial object;
@@ -205,15 +208,22 @@ Desc^μ is a **computed** shape.
 
    The conditions on operations, cells and marks of Δ in (BREP) are needed for this.
 
+9. **Independently chosen comparisons fail** (unpublished). Suppose a former has an introduction ⟨–⟩ with a comparison ε : ι ∘ ⟨h⟩ ⇒ h, and *also* a separately chosen comparison η_f : ⟨ι ∘ f⟩ ⇒ f, with no triangle relating η_f ▹ ι to ε. This was the earlier form of FULL, SUB and BREP at nonempty Δ. Then conservativity fails at dimension 1, already over the empty context. Take c₀ ≈ c₁ in different substitution components. Read η on the component of c₀ composed with a central automorphism of the identity, here the generator of ℤ/2 in a model with B(ℤ/2) as a hom. All rules still hold under this reading. The two loops built from η and ε at c₀ and at c₁ are ≈-equal but have different values, and a lax limit turns that difference into a type that is inhabited in T_≈ but not in T. The same twist applies to adjunction data with two independently chosen triangle cells, one dimension higher. It also applies to an inverse chosen with no law, or with two unrelated laws. In 𝒦 every inverse is a destructor of (DES). This is why §2 derives every such comparison from a full faithfulness rule and gives half-adjoint data for cocartesian fibrations. **In 𝒦 as stated in §2, no comparison of a former is chosen independently of another comparison with the same boundary.** Every remaining choice is either a lift with its comparison or a coherence in a tower whose higher cells are all given.
+
 ## 4. Questions
 
-**Q1 (main).** Let T be CaTT_G with marks and the signature 𝒦 of §2, with all rules of every former at every dimension. Is T_≈ conservative over T, for ≈ with A, U and D₀, closed under all formers including binder bodies, in every finite context and degree? Prove it, or give a counterexample inside 𝒦 with its least failing dimension. By item 5, a proof by labels cannot use either of the two obvious labellings. It would need one in between, or a proof that carries comparison cells along, as the lifting proof of item 1 does.
+**Q1 (main).** Let T be CaTT_G with marks and the signature 𝒦 of §2, with all rules of every former at every dimension. Is T_≈ conservative over T, for ≈ with A, U and D₀, closed under all formers including binder bodies, in every finite context and degree? Prove it, or give a counterexample inside 𝒦 with its least failing dimension. More generally: is conservativity implied by the following properties of a signature, all of which 𝒦 has?
+- (a) Each former is given by formation, introductions, mark rules and *lifting rules*. A lifting rule produces a cell together with an `inv` comparison, and every comparison is of that kind.
+- (b) No two comparisons with the same boundary are chosen independently (item 9).
+- (c) Result types are templates or computed shapes that commute with substitution.
+- (d) Every coherence comes in a tower that is given in every dimension.
+
+By item 5, a proof by labels cannot use either of the two obvious labellings. It would need one in between, or a proof that carries comparison cells along, as the lifting proof of item 1 does. Item 9 shows what the twist of a free choice does, and a proof should explain why no such twist survives (a)–(d).
 
 **Q2.** If Q1 holds, which properties of a computed shape (Cone, Tr_n, Desc^μ), of an action and of a mark rule does the proof use? State the class of formers it covers. If Q1 fails, which former of 𝒦 does the counterexample use, and which change to that former's rules restores conservativity? If the failure comes only from the written form that a mark rule matches, say so, and decide Q1 with that rule closed under ≈.
 
-**Q3 (fallback, only if Q1 is out of reach).** Decide Q1 for the sub-signature of DES, BREP with empty Δ (finite limits) and FULL, in every finite context and degree.
+**Q3 (fallback, only if Q1 is out of reach).** Decide Q1 for the sub-signature of DES, BREP (all Δ) and FULL, in every finite context and degree.
 
 ## 5. What counts as an answer
 
 A proof or counterexample covering every finite context and degree for the signature 𝒦 as stated. A counterexample must use only the formers of §2 with their stated rules, and must work for every admissible choice of the terms Π and of the other chosen terms. A binder that inspects the syntax of its body, as in item 4, is not allowed. An argument that derives any of the statements of item 8 has misread a rule.
-

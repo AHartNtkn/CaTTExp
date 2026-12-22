@@ -1148,7 +1148,7 @@ Until all three hold, SUB's rules above stand unchanged.
 **Preconditions for the K_A spec change, each with its owner.**
 1. The repairs of PR 2275 §§2–4 written into `collage-rule.md` §8. Owner: "Verify the repaired inner interchange proof".
 2. `grpd_1` as the cotensor datum, with the short proof of PR 2275 §5 recorded in `grpd-datum.md`; `grpd_k`, k ≥ 2, as the cotensor datum; the gap clause kept, and its derivation attempted. Owner: "Derive groupoid marks from the core".
-3. (O-colim) and (O-init-g) at every k without SUB-uni. At k = 1 they use Core_def's rule. At k ≥ 2 they go through T_k, whose bodies are not yet written as kernel terms, or directly from the cotensor datum if a route is found. T_k's bodies: this thread. A direct route: "Derive groupoid marks from the core", with the clauses of item 2.
+3. (O-colim) and (O-init-g) at every k without SUB-uni. *Update 2026-12-22:* the k = 1 row is in `grpd-k-cotensor.md` §9 (PR 2297): the datum is s_C : [I, C] → C, Option A's Sub entries go, and the gap clause (OBJ-gap) is needed only at k ≥ 3. (O-colim) needs no T_k at any k (§1.31). Item G, the (GLB) form of the premise, now covers every k; its owner is "Derive groupoid marks from the core". At k = 1 they use Core_def's rule. At k ≥ 2 they go through T_k, whose bodies are not yet written as kernel terms, or directly from the cotensor datum if a route is found. T_k's bodies: this thread. A direct route: "Derive groupoid marks from the core", with the clauses of item 2.
 4. `linv_p` through V_d, with G1 closed: Lemma V below, by this thread, then an independent check.
 5. The spec text: Core(Y) as the opaque definition Core_def with its derived rules in ch. 6 §6.9 (replacing SUB), the datum change in ch. 3 §3.2 and ch. 9 §9.3, the gap clause in ch. 3, and the kernel sheet. Owner: this thread, written once items 1, 2 and 4 are in.
 6. Formalization: the Rocq kernel gets no SUB former. Owner: "Move the formalization to Rocq", with "Prove SUB's binder laws", which is told.
@@ -1206,6 +1206,10 @@ These are the bodies of the opaque definitions that spec ch. 6 §6.9 ("k-cores f
 - K enters through the multimap e, and not through an object K ⊗ I, because ⊗ is not an object former.
 - The comparison κ is a (CELL) on the kernel pair over ℕ × Y, with base part the pullback's cell. No cell constructor at higher levels is added: the monicity review says none is needed.
 - Grades: j and e at 0, and i adds 1. T_k's homs are computed by Q(H_n) ≃ K_{xy} (monicity review, Step 1).
+
+- (iv) *T_k(Y) is `grpd_k`* (raised by "Derive groupoid marks from the core", 2026-12-22), for the route of (O-init-g) through T_k. As a property this is (ii) read at T_k's own cells. The datum is then (GRPD-intro) at T_k(Y), whose premise is that property at a generic cell.
+
+*(O-colim) needs no T_k.* The closure theorem of `k-test-closure.md`, applied to h := 1_L, is exactly the premise of (GRPD-intro), so (O-colim) holds at every k without T_k (`grpd-k-cotensor.md` §9). Only (O-init-g) at k ≥ 2 may still use T_k.
 
 If the proof needs a different term, the proof's term replaces this one here, and the change is recorded.
 

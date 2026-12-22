@@ -107,8 +107,12 @@ Let N_n be the set of triples (x, Q, ω): x an n-simplex of 𝓜, Q an actual Λ
 1. *N → 𝓜 is a trivial fibration of semi-simplicial sets.* Given x and lifts over ∂Δⁿ, the lifts give Q and ω on the faces x_i = 0 and x₁ = 1 of Λⁿ, and they agree on intersections. Extend over the other faces x_j = 1, j ≥ 2, in order of dimension, and then over Λⁿ. Each step extends a point of a contractible space of pairs (Q, ω) relative to faces, so it is possible.
 2. *The value of c.* ⟦c⟧_{Λⁿ}(s(…s(γ)), Q) is a Λⁿ-diagram of maps from W to F(Q), after identifying W's translation with the constant diagram by Lemma C. This is a lift of Q to 𝓔_W. Transport it along ω. The result is a lift of q_n^* x.
 3. *It descends to [n].* An arrow of 𝓔_W over an equivalence of 𝓜 is an equivalence, since 𝓔_W → 𝓜 is a left fibration. So lifts of q_n^* x invert all the arrows that q_n inverts. By 2.3 (1) the space of lifts of q_n^* x to Λⁿ is the space of lifts of x to [n].
-4. *Naturality.* ⟦c⟧ and the choices of Lemma C restrict strictly to end faces. So steps 2 and 3 define a map from N to the semi-simplicial nerve of 𝓔_W over 𝓜. *(To have it strictly, replace N by the set of quadruples that contain also an n-simplex of 𝓔_W over x with a path to the lift of step 2. This is again a trivial fibration over 𝓜, by step 3.)*
-5. *A functor.* A trivial fibration of semi-simplicial sets over 𝓜 and a map over 𝓜 give a map of the complete semi-Segal spaces of 𝓜 and 𝓔_W. It preserves equivalences, because 𝓔_W → 𝓜 is a left fibration. Such maps are the same as functors, since units exist and are unique (Harpaz, *Quasi-unital ∞-categories*, recalled, not reopened). This is c̃.
+4. *Naturality, as a map of spaces.* ⟦c⟧ and the choices of Lemma C are functions on actual tuples, and they restrict strictly to end faces. To get a map of semi-simplicial **spaces** (step 5 needs one), add a direction for paths.
+   - Let 𝓜_{n,k} be the set of functors [n] × [k] → 𝓜 that invert the arrows of [k]. For fixed n this is the space of n-simplices of the complete Segal space of 𝓜. Define 𝓔_{n,k} in the same way, with 𝓔_W → 𝓜 a fibration.
+   - Let N_{n,k} be the set of (x, Q, ω, e, η): x ∈ 𝓜_{n,k}; Q an actual Λ^{n+k}-model with a path ω to (q_n × q_k)^* x; e ∈ 𝓔_{n,k} strictly over x; and η a path from the lift of step 2 to e. The map q_n × q_k is a localization, so step 3 applies. All faces in n and in k are strict, by 2.3 (2).
+   - For fixed n, N_{n,•} → 𝓜_{n,•} lifts against ∂Δᵏ → Δᵏ, by the argument of step 1. So it is an equivalence on realizations. Indeed a section p s = 1 is built simplex by simplex. A homotopy s p ≃ 1 relative to p is built on the triangulated prisms. Its projection to 𝓜_{n,•} uses the degeneracies of 𝓜_{n,•}, which exist, since 𝓜_{n,•} is simplicial.
+   - So |N_{n,•}| is levelwise equivalent to the semi-simplicial space underlying 𝓜, and (x, Q, ω, e, η) ↦ e is a map from it to the one of 𝓔_W, over 𝓜.
+5. *A functor.* Mark the equivalences on both sides. The semi-simplicial spaces of 𝓜 and 𝓔_W are then complete marked semiSegal spaces, up to Reedy fibrant replacement. The map of step 4 preserves marked edges, because an edge of 𝓔_W over an equivalence is an equivalence. By Harpaz's theorem (§2.7) such maps are the same as functors, also over 𝓜. This is c̃.
 6. *Uniqueness.* The space of sections of a left fibration is the limit of the corresponding functor. As M is initial in 𝓜, this limit is the value at M. So c̃ is the section h_σ ↦ F(h_σ) c[M], up to a contractible choice.
 7. *It is ν.* For n = 1 and x = h_σ the diagram is the value of c on the graph of h_σ. Descent along q inverts the leg r → 0 and keeps the leg r → 1. This is A's definition of ν_σ(c). ∎
 
@@ -127,6 +131,15 @@ Let N_n be the set of triples (x, Q, ω): x an n-simplex of 𝓜, Q an actual Λ
 - *Composition of spans.* The proof never composes two relations. A residual need not preserve such composites. Composites of maps enter as faces of one diagram on Λⁿ.
 - *Bodies with objects like [X, X].* Their value on a graph is not a graph. Only the output of c, a map into F, is required to lie in 𝓔_W, and F is a limit of carriers.
 - *A loop at M.* A family of automorphisms of c[σ] that is natural in σ is an automorphism of the section, so it is one of c[M]. It is absorbed in θ_c, as in the check of §36.2.
+
+### 2.7 The citation used in step 5
+
+*Read in the source on 2026-12-22:* Y. Harpaz, *Quasi-unital ∞-categories*, arXiv:1210.0212v2. (The journal version, Algebr. Geom. Topol. 15 (2015), was not opened. Numbers below are those of v2.)
+
+- *Statement.* Theorem 3.3.1: the adjunction F⁺ ⊣ RK⁺, with F⁺ forgetting the degeneracies and marking the degenerate edges, is a Quillen equivalence between complete Segal spaces and complete marked semi-Segal spaces. Theorem 0.0.1 (2) states it for the topological categories of fibrant objects, so mapping spaces agree.
+- *Hypotheses.* A marked semiSegal space is Reedy fibrant and satisfies the Segal condition, its marking is a union of components of invertible edges, and it is closed under 2-out-of-3 (Def. 2.0.4). It is complete if the marked edges are all the invertible ones and d₀, d₁ from marked edges to objects are equivalences (Def. 3.0.15). A map must send marked edges to marked edges. By Prop. 1.4.6 this is the same as preserving quasi-units.
+- *They hold here.* The semi-simplicial space of a complete Segal space with its equivalences marked is complete in this sense (used in the proof of Cor. 3.3.4). Preservation of marks is step 5's remark on left fibrations.
+- *What had to change.* The theorem is about semi-simplicial **spaces**. The first version of step 4 gave a map of semi-simplicial sets only, and passed to spaces without an argument. The k-direction above supplies it.
 
 ## 3. Result
 

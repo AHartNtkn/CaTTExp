@@ -1750,7 +1750,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 38 | (DESC-tr) as a lift schema (§7) | §40.2 (b) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | DESC-tr in C (cited, verified); §39.7 |
 | 39 | (LOC-fib) with its functoriality line (§7) | §31 (componentwise, with the comparison into G(Loc) `inv` by the rule's own clause); A §5.3 for the transitions | yes: PR 1583 | — |
 | 40 | Multimaps, shape inputs, planar substitution (§8) | A §2, along D | yes: PR 1583 | row 41 |
-| 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | contexts with cells of dimension ≥ 3: **open** |
+| 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | Lemma Cyl (§41) holds in every dimension for `inv` cells (`reviews/lemma-cyl-check-2026-12-22.md`); the rule's acceptance of the (HR) cell over Cyl(Π): **open**; directed cells on the spine: **open** |
 | 42 | (A1), (C1′), (a′) (§8) | A §2; C1′ in C (`gray-cartesian-locality-classes` Thm 1.1), with §39.4's factorisation of displayed `mix` maps; (A1) and (a′): the check, §4 | yes: PRs 1583, 1675; `reviews/kernel-soundness-40-check-2026-12-22.md` §4 | Campion's cube density (cited) |
 | 43 | Gap marks: (declared), (target), (source), (closure), (cells), (MIX-intro) (§8) | §39.4 `mix` row; `marks-soundness.md` §§4.6, 12 | yes: PR 1675 and the mix-evidence review | — |
 | 44 | ⋆^{≤n} as a telescope; the derived (T-fill), (T-inv), (T-ctr), (TRUNC-intro), ‖A‖_n and closure (§9) | derived: glued as their derivations; (d) for `trunc` by Lemma Tr | Lemma Tr: yes (checks in PRs 1725, 1738, 1741) | — |
@@ -1771,7 +1771,13 @@ Two assumptions are already on the ledger and are not gaps in C5⁺. (G-d) is S3
 
 **Second reading** (`reviews/kernel-soundness-40-second-reading-2026-12-22.md`, PR 1775): the arguments for rows 41, 42 and 46 are correct, the corrected theorem survived seven attempts to break it, and the four citation fixes are applied above. E19 is closed. Only E20 remains.
 
-## 41. E20: the cylinder of a planar presentation (Lemma Cyl) [in-house, 2026-12-22, argument level, unchecked]
+## 41. E20: the cylinder of a planar presentation (Lemma Cyl) [in-house, 2026-12-22, argument level]
+
+> **Checked 2026-12-22 (`reviews/lemma-cyl-check-2026-12-22.md`): the lemma holds, in every dimension, when all cells are `inv`. It does not close E20.**
+> - *Stronger statement.* O ⊗ [1] ≃ O × [1]^⊔, so O_{Cyl(Π)} at (x⃗₀; y₁) is O_Π(x⃗; y). The (HR) cell of a head therefore always has a filler, unique by the side condition over **Π**. S40 has to show only that the rule accepts the cell over Cyl(Π).
+> - *The boundary of σ_c* is defined by recursion on the terms in c's boundary, by substitution into one fixed type for the disk (§3 of the check). It is not free to choose when c lies on identities.
+> - *A head with a list object as output* is an operation of the monoidal envelope of O_Π, and a head is a path in an operation space.
+> - *Open:* (HR) for heads over a Π with **directed** cells on the spine. §5.3 excludes directed squares and not these. The semantic half has a sketch (§4 of the check), the syntactic form is missing.
 
 E20 is (SLOT-coh)'s (HR) clause over planar contexts Π with `inv` cells of any dimension between composites. The work is split with "Settle chapter 8's multimap judgment" (S40).
 - *S40's part:* one formulation of (SLOT-coh) for a class of planar contexts closed under Cyl, read as presentations of planar ∞-operads O_Π, and one proof that its side condition decides contractibility of the operation spaces of O_Π.
@@ -1814,4 +1820,4 @@ At d = 2 this is §2.5's σ_α : s_g ; (α₀ ▹ e) ⇛ (e ◃ α₁) ; s_h.
 - Directed cells on the spine (§2.3) are not covered. The squares are invertible because operation spaces are spaces. §5.3 does not ask for lax squares.
 - Q is the underlying ∞-category of the Gray-monoidal ambient, which is the setting of slot-coherence §4.
 
-**Status:** argued here, unchecked, under E20. Agreement on the formulation is pending with S40.
+**Status:** argued here, checked (see the note at the top of this section), under E20. Agreement on the formulation is pending with S40.

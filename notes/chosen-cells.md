@@ -130,7 +130,7 @@ One cell with one triangle is enough. Write G for the generic model on the carri
 
 *The pair (u, w) is unique* (added after the second reading, F2). The kernel has no equations, so w is itself a chosen cell. Two choices w, w′ over one u differ by an automorphism α of the cell u[G]. Whiskering with π_G is an equivalence on cells of every dimension, by L. So α is joined to ζ[G] for an automorphism ζ : u ⇒ u over Γ, Δ, unique in the same sense. Then ζ joins (u, w) to (u, w′). The same argument one dimension up gives the uniqueness of the join.
 
-*It gives the rest.* For h : σ → τ, cone_h is joined to the composite of Φ(h)(u_σ⁻ˡ), Φ at the cell cone_h of the case X_i, and u_τ. So for Φ ≠ X_i the rule gives only u and w, and cone_h for a general h is **notation** for that composite. If the rule also gave a cell cone_h for each h, it would be a derived cell that is also given, since at a variable h it is not an instance of u. Their laws for composites follow from §3.1, and their compatibility with β from (F).
+*It gives the rest.* For h : σ → τ, cone_h is joined to the composite of Φ(h)(u_σ⁻ˡ), Φ at the cell cone_h of the case X_i, and u_τ. So for Φ ≠ X_i the rule gives only u and w, and cone_h for a general h is **notation** for that composite. Φ(h) acts here on a cone that factors through a leg, where the naturality of θ's arrows along h is derived (`reviews/lemma-cyl-check-2026-12-22.md` §6). If the rule also gave a cell cone_h for each h, it would be a derived cell that is also given, since at a variable h it is not an instance of u. Their laws for composites follow from §3.1, and their compatibility with β from (F).
 
 This also shows what BREP adds to limits and initial models: ∀Δ.Φ is the limit of Φ at G, and u is the comparison of its legs.
 

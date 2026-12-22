@@ -125,7 +125,7 @@ mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
 `!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above, and evidence for α ps to (PS-fac). `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv`, `dλ` and `dρ` are (DES-inv) and (DES) at evidence: if t is `inv` by e, then its inverses and the cells λ and ρ, as e supplies them, are `inv` too. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` transports a mark along an invertible cell. For `ps` and declared schemes it is derived ((S-conj), below), and for gap marks it is a rule of its own, at fixed inputs and output. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8). `eqpt` is (EQ-pt), below.
 
-**Equivalences tested at points** (ch. 3 §3.3). A fully faithful map through which a generic point lifts is invertible:
+**Equivalences tested at points** (ch. 3 §3.3). A fully faithful map through which a generic point lifts is invertible. This is a lemma of the other rules (ch. 3 §3.3, derivation `notes/conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md`); `eqpt` names its term, which the checkers read as a clause until the elaborator builds it:
 ```
 (EQ-pt)   v : J → W,   J, W, v not mentioning w,
           the comparison [⟦D¹⟧, J] → (J × J) ×_{W × W} [⟦D¹⟧, W]  inv by e₁,
@@ -194,6 +194,7 @@ An operation symbol h has an arity context Γ_h, a type A_h and a decidable vali
 | From | Operation symbols |
 |---|---|
 | ch. 3 | t⁻ˡ, t⁻ʳ, λ_t, ρ_t (DES) |
+| ch. 3 §3.3 | `eqpt`, the term of the lemma (EQ-pt); the checkers read the clause until the elaborator builds it |
 | ch. 9 §9.1 | `trinit_Δ`, `trhom_C`, the fillers of (T-init) and (T-hom-pt). Both are lemmas: each symbol names a term, and the checkers read the clause until the elaborator builds it |
 | ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib), `tr_c`, its lax lift λ_c, and the fillers of (tr-lift), each at both variances v ∈ {+, −} |
 

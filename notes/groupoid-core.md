@@ -1339,3 +1339,40 @@ Independent honesty review (2026-12-16): PASS WITH FIXES, applied (closure field
 Not encoded here: the ω-dimensional statement and the tail via Lemma L (paper, §2.2); the per-former comparison maps of N1 (paper).
 
 SUB's binder syntax is `Binder/Sub` on the shared `Binder/Comprehension`, with kernel instance `Binder/SubOnly` and examples `Binder/SubOnlyExamples` (§0). Its BinderLaws (`Binder/SubLaws`, `SubScope`), mark stability (`Binder/SubMarkStable`) and MarkSub/MarkRen cover every former, including the (higher) clause's introC, εC, εC⁻, ηC, ηC⁻ and their inverse laws (2026-12-16). Examples: ⟨β⟩ into Core(L) typed iff β is inv, into Loc(L) via the left-whisker premise, into Sub(L; ; ∅) unconditionally, at k = 2 into Sub(L; [], [inv]; ∅) iff β inv; (SUB-cons) at Sub(L; [inv]; inv), k = 1: ⟨β⟩ typed iff β inv, and then marked inv; εC, ηC and their laws typed and inv; ηC and ⟨θ ▹ ι⟩ typed at Core(L) and Loc(L) (the latter through the hook's reassociation clause, whose stability under substitution is part of `SubMarkStable`). At k = 1 the level-2 component premise (`Binder.CylTop`) is encoded, with its laws (the component kept opaque in the proofs) and examples into Sub(L; [], [inv]; ∅). At every k the other cases are (SUB-cons) with the single premise β inv (`consCase`; tested at k = 1 into Sub(L; [inv]; inv) and at k = 2 into Sub(L; [], [inv]; inv)). ⟨β⟩ is marked inv whenever its only premise is β inv ((SUB-cons), and k > n with tail inv), as a former mark read from the telescope's length. Not encoded: premises weaker than β inv outside the component form (ledger S64(c⁗)(ii⁗)(1c)).
+
+### 1.33 (EQ-pt) derived: the spec change and its dependency audit (2026-12-22, prepared, not merged)
+
+The researchers' response `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md` derives (EQ-pt) for every W from the other rules of K_A. Two independent checks are running ("Check the strict inner interchange proof", "Verify the repaired inner interchange proof"). The spec change is on a branch and is merged only when both checks pass.
+
+**Dependency audit: nothing the proof uses is derived from (EQ-pt).** For each input, its status in the spec:
+
+| Input (response §) | Status | Through (EQ-pt)? |
+|---|---|---|
+| (tr-lift), (tr-cc), (tr-map), (FIB-tr) (§§1.1, 4) | primitive, ch. 9 §9.2 | no |
+| DESC₀, DESC₁ at both variances; pseudo pushouts (§§1.3, 2, 4, 5) | primitive, or derived from DESC (ch. 9) | no |
+| (MIX-intro) with (GLB-Σ) (§§1.2, 2) | primitive, ch. 8 §8.1; (GLB) is primitive only there | no |
+| (G-abs) (§§1.2, 4) | primitive, ch. 6 | no |
+| FULL, (FULL-uni), (FULL-lift), (FULL-mark) **at points** (§§1.3, 5) | primitive | no. FULL's invertibility *at maps* is derived from (EQ-pt), and the proof says it does not use it (§5, after (4)); the checks should confirm this at the ρ_c f step |
+| lax and marked (pseudo) cotensors, ×, marked residuals (throughout) | limit formers, primitive | no |
+| monicity of a fully faithful map (§1.2) | `collage-rule.md` §4, "no use of (EF)" | no |
+| marked-residual endpoint test (§4) | `collage-rule.md` §8 Lemma 3; §8 lists "no SUB, FULL, (INV-pt) or (EQ-pt)" | no |
+| groupoidal fixed-end pseudo arrow object (§4, §6) | the square test, or Core of the lax hom; Core is derived without (EQ-pt) (§6.9, `collage-rule.md` §8) | no |
+| `grpd_1` marks it reads | the cotensor datum; (GRPD-intro) at k = 1 and (OBJ-1) at the last gap from the datum | no. (OBJ-k) in an inner gap at k ≥ 2 goes through GT′, which uses (EQ-pt); the proof says it does not use it (§6), and the checks should confirm |
+| point detection (§1.1) | proved there by (tr-cc), not (INV-pt) | no |
+| detection direction of `eq-pt-derivability.md` Theorem 1 | reproved in §2 | no |
+| free families I↓c (§5; r6's item 8) | directed Yoneda, DJ_L from the limit rules and CF-L (ch. 9 §9.4) | no |
+| inv-intro, (DES) (§4 end) | primitive | no |
+
+Two points for the checkers. The proof works at paper level and is not yet a raw kernel term, as with `trhom_C`. F4 (no corecursive certificate inside e₁, e₂) was a condition on the primitive rule. As a lemma, (EQ-pt) takes whatever the rules it uses take, so whether F4 stays is decided by the checks.
+
+**What cites (EQ-pt) as primitive**, and what changes on merge:
+- spec ch. 3 §3.3: the (EQ-pt) block and its F1–F4 bullets. F1 and F3 become consequences, and the "may make the kernel stronger" bullet is replaced by the derivation. The evidence head `eqpt` becomes the name of the derived term, with the status of `trhom_C`.
+- spec kernel sheet: the (EQ-pt) block, and the table of named lemma terms.
+- spec ch. 6 §6.8 (invertibility at maps) and §6.9 (k-cores "from (EQ-pt)"), and ch. 3 (INV-pt): unchanged in substance. They now derive from a lemma.
+- `notes/kernel-soundness.md` row 53, `notes/kernel-coverage.md` row (EQ-pt), `notes/theorem-r-proof.md` P12: row 53 and its package are no longer an independent obligation.
+- `notes/chosen-cells.md` row: unchanged (marks only).
+- `notes/port-scope.md` D1 (Rocq): the evidence form may stay as a clause until the term is built, as with `trhom_C`.
+- This note's §1.28/§1.30 counts: K_A's one new primitive was (EQ-pt), so K_A adds no primitive rule; §1.32 "(EQ-pt) is still needed" is superseded.
+- `eq-pt-derivability.md`, `eq-pt-independence.md`, README: the question is answered.
+- r6 (`conjectures/outbox/invertibility-cores-exactness-r6.md`): settled for every finite k by this response together with the k-core theorem. The file stays unchanged; the outbox status is for the coordinator.
+

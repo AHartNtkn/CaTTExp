@@ -1674,7 +1674,7 @@ This section puts the argument in one place. It is checked against `spec/kernel-
 **Global assumptions.** These are used by every row.
 - (G-a) Unit condition r4/r5: Mod(CaTT)[W⁻¹] ≃ ∞Cat^coind, with natural chart comparisons and right frames in the inductive presentation. Verified (§38.4).
 - (G-b) Parts I and II of A: E_D presents the marked core in C, and C has the factorisation (L, R). Checked (§38.4, PR 1579).
-- (G-c) The strictification of §34.3 and Lemma C (§38.6), with strictness on end faces only. Checked (PR 1595).
+- (G-c) The strictification of §34.3 and Lemma C (§38.6), with strictness on end faces only. Checked: PR 1595 is an independent reading of the external answer's steps.
 - (G-d) FULL's ms is a property: Inv, Ps, an object mark, or a scheme with a certificate of being a property (spec §6, `chosen-cells.md` §3.5). This is how the spec restricts FULL. The criterion for recognising other property schemes is ledger S35.
 
 ### 40.2 Arguments for rows whose current form had no cover [in-house, 2026-12-22, argument level; independently checked, correct with fixes, applied: `reviews/kernel-soundness-40-check-2026-12-22.md`]
@@ -1724,7 +1724,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 12 | Evidence for `ps`: conj(θ; e_θ, e′) (§4) | §39.4 `ps` row | yes: PRs 1675, 1712 | — |
 | 13 | Evidence for gap marks: intro(e), conj(θ; e_θ; m), cut(m; s) (§4, §8) | §39.4 `mix` row | yes: `reviews/mix-evidence-2026-12-22.md` | C1′ in C (row 33) |
 | 14 | Schemes: (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′); certificates (§4) | §39.4 user-scheme row; tower-sourced `inv` §39.6 | yes: PRs 1675, 1725 | (d) for the scheme, which (S-conj) supplies (row 15) |
-| 15 | (S-conj) (§4) | `mark-schemes.md` §9.6, projections at conj evidence as terms; then §39.6 | yes, with fixes G1–G4 being applied (PR 1741) | — |
+| 15 | (S-conj) (§4) | `mark-schemes.md` §9.6, projections at conj evidence as terms; then §39.6 | yes: PR 1741, with fixes G1–G4 applied in PR 1755; Agda shadow PR 1761 | — |
 | 16 | Operation symbols of (DES) (§5) | A §1, Part I | yes: PR 1583 | — |
 | 17 | trinit_Δ and the (T-init) filler (§5, §9) | a derived rule: Theorem T (`truncation-of-initial-models.md`) builds it from INIT, DESC, SUB and chapter 8, so its gluing is theirs. Second route: §39.7's Proposition | Theorem T: yes, twice; §39.7: yes, PR 1698 | the current rule (capped and free sorts, `inv` operations X_i → X_i only, nested sorts as sorts of Δ) |
 | 18 | trhom_C, the filler of (T-hom-pt); (O-pd) is derived from it (`truncation-of-initial-models.md` §5.1) | `reviews/t-hom-pt-soundness-and-gluing-check-2026-12-22.md` §2 | yes: the gluing in `reviews/kernel-soundness-40-check-2026-12-22.md` §4; the derivation of (O-pd) in `archive/reviews/theorem-p-truncation-check-2026-12-22.md` | the pasting theorem for Dʲ ⊗ Dᵐ |
@@ -1748,12 +1748,12 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 36 | Desc^μ: E_v with its boundary identification, κ_v at even and odd d, read with all components (§7) | A Part III with (R1), (R4′); §38.10; §40.2 (c) for odd d and the reading of the mark | E_v and even d: yes (PR 1646); odd d and the reading: yes (`reviews/kernel-soundness-40-check-2026-12-22.md` §3) | — |
 | 37 | (DESC₀), (DESC_{k+1}), (DESC-cc), (DESC-univ) (§7) | A Part III; §38.10 | yes: PRs 1583, 1646 | (R1), (R4′) |
 | 38 | (DESC-tr) as a lift schema (§7) | §40.2 (b) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | DESC-tr in C (cited, verified); §39.7 |
-| 39 | (LOC-fib) with its functoriality line (§7) | A §5.3, Part III §3; §33.1 | yes: PR 1583 | — |
+| 39 | (LOC-fib) with its functoriality line (§7) | §31 (componentwise, with the comparison into G(Loc) `inv` by the rule's own clause); A §5.3 for the transitions | yes: PR 1583 | — |
 | 40 | Multimaps, shape inputs, planar substitution (§8) | A §2, along D | yes: PR 1583 | row 41 |
-| 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (PR 1599; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4); Π with `inv` 2-cells: **no, sketch** (PR 1719) | contexts with cells of dimension ≥ 3: **open** |
+| 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | contexts with cells of dimension ≥ 3: **open** |
 | 42 | (A1), (C1′), (a′) (§8) | A §2; C1′ in C (`gray-cartesian-locality-classes` Thm 1.1), with §39.4's factorisation of displayed `mix` maps; (A1) and (a′): the check, §4 | yes: PRs 1583, 1675; `reviews/kernel-soundness-40-check-2026-12-22.md` §4 | Campion's cube density (cited) |
 | 43 | Gap marks: (declared), (target), (source), (closure), (cells), (MIX-intro) (§8) | §39.4 `mix` row; `marks-soundness.md` §§4.6, 12 | yes: PR 1675 and the mix-evidence review | — |
-| 44 | ⋆^{≤n} as a telescope; the derived (T-fill), (T-inv), (T-ctr), (TRUNC-intro), ‖A‖_n and closure (§9) | derived: glued as their derivations; (d) for `trunc` by Lemma Tr | Lemma Tr: yes (PRs 1683, 1725, 1738, 1741) | — |
+| 44 | ⋆^{≤n} as a telescope; the derived (T-fill), (T-inv), (T-ctr), (TRUNC-intro), ‖A‖_n and closure (§9) | derived: glued as their derivations; (d) for `trunc` by Lemma Tr | Lemma Tr: yes (checks in PRs 1725, 1738, 1741) | — |
 | 45 | Derived rules: the instances of BREP in §6; ⊗, residuals, pairing, evaluation, (GB-cut), (GB-dcut) (§8); INIT-lax under (PW), Gray tensors of contexts, tactics (§10) | derived, so glued as their derivations | — | (PW) in its repaired form (ledger S82 D2) |
 | 46 | Object marks: the clause of Γ ⊢ D m for each object former, the entailments, the mark on μΔ, and the relative `grpd_k` of a map (§4, §6) | clauses that compute a datum are terms; (O-init-g) with ⊗ by the core coreflection; μΔ: §39.2 F4; maps: §39.2 F2, F3, and k-conservative maps compose | yes: PRs 1669, 1675, 1677; `reviews/kernel-soundness-40-check-2026-12-22.md` §4 | — |
 
@@ -1761,10 +1761,12 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 
 Every row marked **no** is a ledger row:
 - **E17** (rows 30, 35, 36, 38) and **E18** (rows 11, 20). **Closed:** checked, correct with fixes, applied (`reviews/kernel-soundness-40-check-2026-12-22.md`).
-- **E19**: row 15, projections at (S-conj) evidence (`mark-schemes.md` §9.6). Checked with fixes G1–G4 (PR 1741); it closes when they are applied. Owner: "Verify the repaired inner interchange proof".
+- **E19**: row 15, projections at (S-conj) evidence (`mark-schemes.md` §9.6). **Closed:** checked (PR 1741), fixes G1–G4 applied (PR 1755), Agda shadow merged (PR 1761).
 - **E20**: row 41, (HR) over Π with `inv` 2-cells (sketch, PR 1719: compatibility of the group collapse with the node collapse) and with cells of dimension ≥ 3 (open). Owner: S40, "Settle chapter 8's multimap judgment".
 - **E21**: rows 25 and 44, the lid lemma over B. **Closed:** the version over B is the lid lemma in the fibre object H_{B′}, and both the lid lemma (PR 1741) and the reduction (PR 1738) are checked.
 
 Two assumptions are already on the ledger and are not gaps in C5⁺. (G-d) is S35, the property criterion. (T-hom-pt) is a primitive rule whose soundness in C is proved relative to the pasting theorem (row 18), and (O-pd) is derived from it.
 
-**Status.** C5⁺ holds at argument level for the kernel as it stands, without opaque definitions, and with them after unfolding. It is relative to E19 and E20, and to (G-a)–(G-d) and the cited inputs named in the table.
+**Status.** C5⁺ holds at argument level for the kernel as it stands, without opaque definitions, and with them after unfolding. It is relative to E20, and to (G-a)–(G-d) and the cited inputs named in the table.
+
+**Second reading** (`reviews/kernel-soundness-40-second-reading-2026-12-22.md`, PR 1775): the arguments for rows 41, 42 and 46 are correct, the corrected theorem survived seven attempts to break it, and the four citation fixes are applied above. E19 is closed. Only E20 remains.

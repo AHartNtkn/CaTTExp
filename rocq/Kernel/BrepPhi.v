@@ -133,7 +133,7 @@ Definition phi_decl q (E : Ctx K) ms (Θ : Ctx K) (θ : Sub K) (fs : fillers) :=
    (Λc ∗₀ π_t) ∗₁ assoc. This needs the cylinders of the cone's whiskers
    (Naturality/DimOne.v's k1, dimension 1) and the rebracketing coherences, so
    it is stated for Θ of dimension at most 1 (objects and arrows, so no
-   composite boundaries); higher Θ is open (ledger S86). *)
+   composite boundaries); higher Θ is open (ledger S86, R3 part). *)
 Definition low_dim (Θ : Ctx K) : bool :=
   forallb (fun A => match A with star => true | arr star (var _) (var _) => true | _ => false end)
     (ctx_list Θ).

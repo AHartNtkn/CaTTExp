@@ -1299,3 +1299,15 @@ It agrees with PR 1568's review §4 that §35.7 is withdrawn, for two reasons:
 **Full row, two fixes if the row is reused:** (i) S′_A needs the base test too; (ii) the displayed test must be invariant along Φ(e), which needs a displayed form of §35.2.
 
 **Repair, owned here (corrected 2026-12-22 by the reviewer, PR 1572).** The reviewer's candidate glues along S → G_D X, the Segal Θ-space of closed θ-diagrams with D-paths. D contains every cell with finite inverse data, so G_D X is Rezk-complete at each level and fails only coinductive completeness. It lies in C. **So the repair is the gluing in C that the researcher response uses (§37), which is under two checks; no separate fallback is needed.** The §37 §4 check must confirm two things: that it transports the displayed objects along D-paths, not only the test, and that its Full object requires the base test as well as the upstairs one. The reusable pieces above are what I'll carry into the C route's limits and Full rows.
+
+### 38.3 §32.4 and the Desc^μ repair at marked index 2-cells (review `kernel-soundness-36-2-32-4-35-6-check-2026-12-22.md` §6)
+
+Spec §9.2 puts no invertibility condition on the family's cell over a marked index 2-cell α, and without one the rule is unsound. The repair proposed in the collapse-test review marks K_α : α_! ∘ Ē_f ⇒ Ē_g inv at a marked α. Its owner is "Settle the kernel mark judgment". With that repair, §32.4 (1) and (2) hold, with one more component:
+- **(1)** β gets a component at K_α.
+  - Its pullback part is covered by the (LAM-inv) argument.
+  - Its transport part compares ℓ^♮ at two points of (p ↓ X)^♮ joined by an inv cell, so it is inv by (OP-inv), even when γ(α) is not inv.
+  - **New (B2) line:** the mark on K_α^J.
+- **(2)** The new conjugators are of the same two kinds. ϑ_τ is inv, so it meets the new condition.
+- (LIFT-inv) at R_μ also needs the repaired Desc^μ.
+
+If the rule's final form differs from K_α, only the β component needs rewording. This is unchecked (by hand). It goes into the same independent check as §32.4 once the rule is settled.

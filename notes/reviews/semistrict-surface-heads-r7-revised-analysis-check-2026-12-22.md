@@ -1,6 +1,6 @@
 # Check of the answer to the revised r7
 
-2026-12-22. Reviewed: `conjectures/outbox/semistrict-surface-heads-r7-revised-analysis.md`, with its `.ktt` and `.py` files, against the request `semistrict-surface-heads-r7.md`. The reviewer did not write either.
+2026-12-22. Reviewed: `conjectures/answered/semistrict-surface-heads-r7-revised-analysis-2026-12-22.md`, with its `.ktt` and `.py` files, against the request `semistrict-surface-heads-r7.md`. The reviewer did not write either.
 
 **Verdict: correct, at argument level.** Q1 is false in dimension 1 for the relation ≈ of the revised request. The defect is in the surface relation. Nothing here suggests an inconsistency in the kernel.
 

@@ -129,9 +129,10 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 
 No limit of this chapter is a full sub-object on a property of points. The full sub-object of the lax arrow object [⟦D¹⟧, Y] on the invertible arrows is not a marked cotensor of Y for any shape (`notes/full-subobjects.md` §1, Theorem 1; **Agda-checked**, `Descent/InvNotMarkedCotensor`). FULL adds such sub-objects directly, as a comprehension of an object by a mark judgment at its points. It is the kernel's second binding former, beside BREP (§1.6). **FULL-inv** is its case ms = [inv]. (`notes/full-subobjects.md`, `notes/full-any-mark.md`; ledger S64(c″), (c‴).)
 
-**Rule.** Let Γ ⊢ L : ⋆, let Γ, x : ⊤ → L ⊢ c(x) be a term whose only variable besides Γ is the point x (a cell, a map or an object term), and let ms be a finite list of marks of the mark judgment (chapter 3: cell marks, object atoms, property schemes). Write `c(p) ms` for "c(p) m for every m ∈ ms".
+**Rule.** Let Γ ⊢ L : ⋆, let Γ, x : ⊤ → L ⊢ c(x) : A be a term whose only variable besides Γ is the point x (a cell, a map or an object term, with A = ⋆ in the last case), and let ms be a finite list of marks of the mark judgment (chapter 3: cell marks, object atoms, property schemes). Write `c(p) ms` for "c(p) m for every m ∈ ms". The type A is part of the raw term, `Full(L; x. c : A ms)`, and so are W in ⟨h⟩ and the faces of u, u′ and α in ᾱ (chapter 1, §1.1, "Displayed boundaries"). After (FULL-form), `Full(L; x. c ms)` abbreviates it.
 ```
-(FULL-form)   Γ ⊢ Full(L; x. c ms) : ⋆            Γ ⊢ ι : Full(L; x. c ms) → L
+(FULL-form)   Γ, x : ⊤ → L ⊢ c : A
+              ⟹  Full(L; x. c : A ms) : ⋆,   ι : Full(L; x. c : A ms) → L
 
 (FULL-mark)   p : ⊤ → L a point that factors through ι (p = u ; v with v = ι, or v itself such a composite, or v an identity and u such a composite)
               ⟹  c(p) ms
@@ -179,7 +180,7 @@ Gaps in the encoding: ε⁻ and η⁻ are (DES)'s and are not present in the FUL
 
 FULL restricts the points of an object. SUB restricts its cells: it is comprehension on cells by a mark at each level, and its `inv` case at every level is the groupoid core L^≃. It is the kernel's third binding former (§1.6; `notes/groupoid-core.md`; ledger S64(c⁗)). The core is not derivable from the lax-functorial formers (limits, colimits, A ⊗ –, A\–, FULL with a map-stable property), because it does not act on non-invertible transformations (`notes/groupoid-core.md` Proposition N1; test case **Agda-checked**, `Descent/WideSemantic`). In the (∞,ω) reading, however, the object of every level profile (a choice, for each dimension, of whether the cells must be `inv`; defined below) is definable without SUB. The core is L^≃ ≃ L ×_{[I, L⊗I]} I\ᵐ(L⊗I), the all-marked pullback of the marked cotensor of the Gray cylinder along the unit (`notes/groupoid-core.md` §1.4, Theorem P; independently checked). It uses the oplax-functorial – ⊗ I and –/I and the marked cotensor, which is not lax-functorial. The k-cores, the p-low cores and every Y_S for a definable level set S are images of families of globes, an INIT instance over L (§1.7, verified researcher answer). SUB stays primitive for its **rules**. Deriving them would need a density rule for SUB-uni, a mark clause per kind of profile for SUB-tail, and two gap-mark clauses for the core (§1.6, §1.8). So SUB is a definitional extension in the semantics, but not in the rules.
 
-**Rule.** A *level profile* π = (ms₁, …, ms_n; τ) consists of an entry ms_j ∈ {∅, inv} for each level 1..n and a tail τ ∈ {∅, inv} for the levels above n. Equivalently it is a set S of levels at which cells are invertible: {j ≤ n : ms_j = inv}, plus every level above n when τ = inv. Only `inv` is allowed as a mark (ledger S64(c⁗)(ix); `notes/groupoid-core.md` §1.9). It is closed under identities, composites and whiskering by (COH), so no closure certificate is needed. A profile with another mark would need one, and its object is not known to be definable. Let Γ ⊢ L : ⋆.
+**Rule.** A *level profile* π = (ms₁, …, ms_n; τ) consists of an entry ms_j ∈ {∅, inv} for each level 1..n and a tail τ ∈ {∅, inv} for the levels above n. Equivalently it is a set S of levels at which cells are invertible: {j ≤ n : ms_j = inv}, plus every level above n when τ = inv. Only `inv` is allowed as a mark (ledger S64(c⁗)(ix); `notes/groupoid-core.md` §1.9). It is closed under identities, composites and whiskering by (COH), so no closure certificate is needed. A profile with another mark would need one, and its object is not known to be definable. Let Γ ⊢ L : ⋆. As for FULL, the raw terms ⟨h⟩, β̄ and ē display W or V and the faces of their arguments (chapter 1, §1.1).
 ```
 (SUB-form)  Γ ⊢ Sub(L; π) : ⋆            Γ ⊢ ι : Sub(L; π) → L
 (SUB-mark)  θ a j-cell of 𝒦(⊤, Sub(L; π)), 1 ≤ j ≤ n   ⟹   (ι ∘ θ) ms_j
@@ -222,6 +223,8 @@ The fourth binding former. A construction at a generic point of a groupoid exten
           R : Sect_Γ(P → Y) → Sect_{Γ, g : ⊤ → G}(P_g → Y_g),   s ↦ s|_{Y_g}
           ⟹  LIFT (chapter 7, §7.1) for R, its codomain judged in Γ, g
 ```
+The raw terms display the type of the section, abs(G, q, r; g. t : A) (chapter 1, §1.1).
+
 LIFT₀ gives, for a section t of P_g → Y_g in Γ, g, a section abs(t) of P → Y in Γ and an `inv` cell β_t : abs(t)|_{Y_g} ⇒ t. LIFT_{k+1} joins any two sections with a common restriction, one level up. A form with only abs and β would have no η-law, which breaks surface conservativity (§6.8, "Why η is not a primitive").
 
 - *Sound in Cat_ω.* G is a space, so it is the colimit of its points. Y = colim_g Y_g, because pullback along Y → G preserves colimits over a groupoid. So the sections of P → Y are the limit over g ∈ G of the sections of the fibres. A term in Γ, g is a family over G, functorial along its paths, and so it is an element of that limit.

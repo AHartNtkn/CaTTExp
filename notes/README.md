@@ -15,6 +15,10 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [two-tier-redecisions.md](two-tier-redecisions.md): the decisions that changed when two-tier L became the kernel.
 - [pseudo-vs-gray.md](pseudo-vs-gray.md): the Gray-style coherence rule, its soundness theorems, and how it handles the main constructions.
 - [lax-sc-completeness.md](lax-sc-completeness.md): the lax side condition accepts everything the weak model has.
+- [one-lifting-rule.md](one-lifting-rule.md): one lifting schema with a row per former, in place of about twelve universal-property rules; why Mimram's contractible types do not transfer.
+- [parametricity-axiom.md](parametricity-axiom.md): Lord's parametricity axiom compared with the kernel, and a candidate induction rule for scheme instances.
+- [s-forall-nat-draft.md](s-forall-nat-draft.md): draft of the naturality rule for scheme instances, and the decision to state it as (CYL-ind).
+- [cylinder-induction.md](cylinder-induction.md): (CYL-ind), its coherences (C1)–(C5) in every dimension, and the rules it makes derivable.
 - [chosen-cells.md](chosen-cells.md): every cell a rule chooses, and what relates it to other cells with the same boundary. Adding a rule adds a row.
 - [comparison-triangles.md](comparison-triangles.md): why two chosen comparisons need a triangle, and the repair.
 - [conservativity-reduction.md](conservativity-reduction.md): surface conservativity for the kernel reduced to one coherence statement (GC). The check found (GC) and the word case false as stated; the repaired form (GC\*) is open. Restricting the relation to ≈ᵣ does not avoid it (check of 2026-12-22).
@@ -97,6 +101,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
 - [truncation-descent-derivation.md](truncation-descent-derivation.md): descent along truncations (DESC-tr) from finite descent and INIT (checked).
 - `k-core-closure.md`: closure of the k-test under pseudo pushouts without SUB's tail (S64(c⁗)(ix)); proved for k = 1 only, its word quotient fails (`reviews/k-core-closure-check-2026-12-22.md`); k = 2 is proved by gluing marked commas, and closure at k is reduced to the (k − 1)-core (`reviews/k-core-closure-k2-check-and-rel-2026-12-22.md`)
+- `k-core-by-homs.md`: the k-core term's lifting rule and density of globes, one question given closure and monicity (S64(c⁗)(ix); checked, with corrections, in `reviews/k-core-density-check-2026-12-22.md` and `reviews/density-infinity-one-check-2026-12-22.md`)
 - `low-cores-higher-cuts.md`: every p-low core has a finite term with its lifting rule (sketch, S64(c⁗)(ix))
 - [universe-cost.md](universe-cost.md): what "no universes" costs.
 - [universe-classifiers.md](universe-classifiers.md): small classifiers, maps of fibrations and density without universes.

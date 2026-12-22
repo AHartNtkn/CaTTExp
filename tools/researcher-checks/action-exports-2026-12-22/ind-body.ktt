@@ -1,0 +1,14 @@
+-- The base points of the inductions that replace the exports, read with
+-- Paths_D1(e) for ind(Paths(f) -> Paths(f2); id; f2, e) and Paths_unit for its
+-- computation cell. Everything else is by name. kcheck has no ind, so only the
+-- base points d : A[δ, 1] are checked, not the inductions.
+coh vruI (x y : *) (f g : x -> y) (a : f -> g) : a -> vcomp(a, id2(g))
+check "base point for src" (x y : *) (f : x -> y) : comp(Paths_D1(id2(f)), src(f)) -> src(f)
+  := vcomp(whiskR(Paths_unit(f), src(f)), lu(src(f)))
+check "base point for tgt" (x y : *) (f : x -> y) : comp(Paths_D1(id2(f)), tgt(f)) -> tgt(f)
+  := vcomp(whiskR(Paths_unit(f), tgt(f)), lu(tgt(f)))
+check "base point for D2" (x y : *) (f f2 : x -> y) (e : f -> f2)^inv : Paths_D1(e) -> Paths_D1(e)
+  := id2(Paths_D1(e))
+check "base point for functoriality, from the unit and D2" (x y : *) (f f2 : x -> y) (e : f -> f2)^inv
+  : comp(Paths_D1(e), Paths_D1(id2(f2))) -> Paths_D1(vcomp(e, id2(f2)))
+  := vcomp3(whiskL(Paths_D1(e), Paths_unit(f2)), ru(Paths_D1(e)), Paths_D2(vruI(e)))

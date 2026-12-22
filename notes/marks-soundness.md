@@ -335,7 +335,7 @@ Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits
 - The componentwise reading is justified for Desc.
 - The Agda claims for (SUB-cons) are qualified.
 
-### 11.2 DESC at partial markings [(i) proved here relative to the oriented-straightening citations of DESC's soundness and the cell-match assumption; independently checked, fixes applied. (ii) open, owner T1M, not needed]
+### 11.2 DESC at partial markings [(i) proved here relative to the oriented-straightening citations of DESC's soundness and the cell-match assumption; independently checked, fixes applied. (ii) settled, positive, same assumptions; adopted as (DESC-cc); not needed on C5⁺'s path]
 
 *Revised 2026-12-22. BREP-β in the gluing needs DESC's marks at a partial marking inside a binder body (`kernel-soundness.md` §36.1; `reviews/c5plus-brep-reduction-check-2026-12-22.md` item 1). An earlier prompt overclaimed an invertibility rule for descent over partially lax colimits. This section separates what holds from what does not follow.*
 
@@ -353,6 +353,37 @@ Case (b) needs neither θ⁻¹ nor any witness cell to be cocartesian. So the cl
 - the vertex components of an inv t are in D;
 - the transition cells of every t^J are in D, including fillers v of a θ that is cocartesian but not invertible.
 
-For the second, the transition cell of v^J at an arrow of J is a DESC lift, by pointwise DESC (`kernel-soundness.md` §18.3), of the transition cell of θ^J. That cell is in D by the induction hypothesis, so (i) applies to it. (ii) is not used. *Assumed:* the translation of the DESC filler heads realises their transitions as such lifts. This is to be checked against the heads' encoding, like the separate-component-head clause above.
+For the second, the transition cell of v^J at an arrow of J is a DESC lift, by pointwise DESC (`kernel-soundness.md` §18.3), of the transition cell of θ^J. That cell is in D by the induction hypothesis, so (i) applies to it. (ii) is not used. *Assumed earlier:* the translation of the DESC filler heads realises their transitions as such lifts. §11.3 shows that t^J can be defined so (sketch, same ingredients as glue's transitions).
 
-**(ii) Mates at a θ that is cocartesian but not invertible [open, owner T1M; not needed on C5⁺'s path].** Is v then cocartesian, meaning its naturality cells at ℓ^♮ are inv? The rule's side condition makes θ's comparison cells along the unmarked variables inv. Whether this forces the same for v at the cocartesian lifts over the lax cells of S is not known here. No rule asserts it. The overclaim was either this statement or the claim that a lift of a non-invertible cocartesian θ is inv. The second claim never holds when θ is not invertible: R_μ preserves invertibility, so v inv would give R_μ v inv, and hence θ inv.
+**(ii) Mates at a θ that is cocartesian but not invertible [settled 2026-12-22, positive, relative to the same citations and cell match; independently checked, `reviews/desc-partial-marking-check-2026-12-22.md` §3; adopted as (DESC-cc), spec §9.2].** Is v then cocartesian, meaning its naturality cells at ℓ^♮ are inv? Yes, with the filler interpreted as follows.
+- **The interpretation.** DESC_{k+1}'s side condition (at a partial μ) puts θ in Desc^μ_cc. Interpret the filler as v := E⁻¹(θ), with E : Fib(S) ≃ Desc^μ_cc the equivalence of (i). Then R_μ v ≅ θ, as the rule requires. The filler is a named head, so this choice is ours.
+- **The mates.** v is a cell of Fib(S), read componentwise. Its component on ℓ^♮ is typed into the marked cotensor (spec §9.2), so its 1-cell components there are pseudo squares and its naturality cells at ℓ^♮ are inv. The same holds at every level of the CF-hom tower, by the all-degree reading of spec §9.2. Equivalently: a map of cocartesian fibrations over S preserves cocartesian lifts.
+- **Scope.** At the full μ, DESC_{k+1} has no cocartesian side condition, and θ, v may be any maps over S. There the clause needs "θ cocartesian" as an extra premise, and without it the clause is false. v itself is not inv unless θ is (the reflection argument above).
+- **Why the earlier worry did not apply.** The review checks the unmarked-arrow case directly. Conjugating θ's comparison c gives the inverse's comparison in the wrong direction, so c itself must be inv. It is, both as a component of θ and by the side condition. So "θ inv" in (i) must be read as including its comparison cells, as above.
+
+Uses: not on C5⁺'s path. It does serve the surface conservativity argument (`reviews/r222-further-steps-check-2026-12-22.md` §4), which needs DESC's action on an inv cylinder of descent data. That case is (i), not (ii).
+
+### 11.3 The DESC fillers' transitions in route (B) [sketch, 2026-12-22, T1M; not yet independently checked]
+
+Route (B) assumed that, in the span translation t^J (`kernel-soundness.md` §32, DESC item), the transition cells of a filler v^J are DESC lifts of θ^J's transition cells (§11.2, "Assumed"). That assumption is not about an existing encoding. t^J is defined in `kernel-soundness.md`, and no Agda encodes it. So the question is whether t^J *can* be defined so that it holds. It can, using only ingredients the DESC item of §32 already uses for glue's transitions.
+
+**Setting.** The base S_r := colim^μ γ_r at each vertex r, and a transition σ : S_r → S_{r′}. u^J and u′^J are k-cells of Fib(S^J), translated already. Their transitions are cells ψ_u : u_r → σ*u_{r′} and ψ_{u′} : u′_r → σ*u′_{r′}, which are DESC lifts by the induction. θ^J is an evidenced J-point of the cell type R_μ u → R_μ u′ in Desc^μ, with transition cells θ_τ in D.
+
+**Definition.** At r, v_r := the DESC_{k+1} filler of θ_r. The transition cell v_τ is the DESC_{k+2} filler, over S_r, of the cell
+
+  ϑ_τ : R_μ(ψ_u ; σ*v_{r′}) → R_μ(v_r ; ψ_{u′}),
+
+which is θ_τ conjugated by the following cells:
+- the restriction cells R_μ v_r ≅ θ_r and R_μ v_{r′} ≅ θ_{r′} of DESC_{k+1}, which are inv;
+- R_μ ψ ≅ (the transition of R_μ u^J), which holds by the induction;
+- the base-change comparison R_μ σ* ≅ σ* R_μ. It is inv, by pullback pasting: restriction along a leg of S_r followed by σ agrees with the leg of S_{r′} up to γ's transition cells, which are inv by (B2). This is the same comparison the DESC item of §32 uses for glue_r → σ*glue_{r′} ("DESC's restriction cells, which are inv").
+
+The two sides are parallel (k+1)-cells of Fib(S_r), so DESC_{k+2} applies.
+
+**Its side condition at a partial μ.** ϑ_τ must be cocartesian. θ_τ is in D, and an inv cell is cocartesian (§11.2 (ii), review §1: its components are equivalences and its comparisons inv). The conjugating cells are inv. So ϑ_τ is inv, and hence cocartesian. If θ_τ were only cocartesian, it would still be cocartesian after conjugation by inv cells, because Desc^μ_cc is replete.
+
+**In D.** ϑ_τ is inv, since D is closed under conjugation (`reviews/c5plus-gluing-third-reading-2026-12-22.md` §2). So v_τ is inv by (i), and v_τ ∈ D. This is the step §11.2 "Route (B)" needs. The same scheme, one level up, gives the higher transition data (squares at composites in J): each is a DESC_{k+j} lift of the corresponding cell of θ^J, conjugated by inv cells.
+
+**Strict stability.** t^J must commute strictly with substitution (`kernel-soundness.md` §32.1). The definition uses only the named filler heads applied to translated arguments, and the conjugating cells are fixed composites of named heads. So substituting into θ commutes with the clause, as for glue. The definition does not choose any filler up to equivalence.
+
+**What this leaves.** The base-change comparison is used here just as in the glue item, so this adds no new input. The sketch is owed an independent check. The owner of t^J ("Prove the whole kernel sound") is to adopt this clause in §32's DESC item.

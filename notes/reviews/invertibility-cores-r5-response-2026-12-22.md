@@ -1,6 +1,6 @@
 # Check of the partial response to `invertibility-cores-definability-r5`
 
-2026-12-22, thread "Extend classifiers and fibration colimits", at the coordinator's request. It is independent of the filing thread, "Get the groupoid core by comprehension". I checked the three response files (`-analysis.md`, `-low-cuts.md`, `-two-core.md`, now in `conjectures/outbox/`) against the prompt `outbox/invertibility-cores-definability-r5.md`, reading item 7 as the prompt states it.
+2026-12-22, thread "Extend classifiers and fibration colimits", at the coordinator's request. It is independent of the filing thread, "Get the groupoid core by comprehension". I checked the three response files (`-analysis.md`, `-low-cuts.md`, `-two-core.md`, now in `conjectures/outbox/`) against the prompt `conjectures/answered/invertibility-cores-definability-r5-prompt-2026-12-22.md`, reading item 7 as the prompt states it.
 
 **Verdict.**
 - The detection proposition (analysis §2) holds at argument level. It needs two readings of item 7 that the prompt leaves implicit, R1 and R2 below.

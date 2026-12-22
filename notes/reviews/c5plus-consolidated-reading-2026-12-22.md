@@ -12,7 +12,7 @@
 - It is relative to the global assumptions (G-a)–(G-c) and to the cited external theorems of §2.
 - Every row is checked by a reader other than its author.
 
-**With the rewriting form, C5⁺ is conditional on Claim D, which is open.** Claim D is the homotopical Squier statement for planar operads (`slot-coherence.md` §2.6, T2; `conjectures/outbox/planar-operad-squier.md`).
+**With the rewriting form, C5⁺ is conditional on Claim D, which is open.** Claim D is the homotopical Squier statement for planar operads (`slot-coherence.md` §2.6, T2; `conjectures/answered/planar-operad-squier-prompt-2026-12-22.md`).
 - Spec ch. 8 itself calls the rewriting form "Conditional: its soundness depends on Claim D".
 - §40 does not list this dependence, and its status line ("relative to E20") is out of date now that E20 is closed. That is defect K1.
 

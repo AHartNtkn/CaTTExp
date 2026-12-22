@@ -65,8 +65,8 @@ at f t = t [ ⟨⟩ ,ₛ a ,ₛ b ,ₛ f ]tm
 
 -- a law in Des form turned into the form lawOf takes: c ; c′ (rwT)
 -- ⇛ dcomp(c, c′) (coherence over VCc) ⇛ id.
-conv : Tm → Tm → Tm → Tm → Tm → Tm → Tm
-conv S T c c′ M′ _ =
+conv : Tm → Tm → Tm → Tm → Tm → Tm
+conv S T c c′ M′ =
   v3 a b S S (vcR a b S T S c c′) (vcV a b S T c S c′) (id2 a b S)
      (coh VCc (arr (arr hT (var 2) (var 5)) (vcR (var 0) (var 1) (var 2) (var 3) (var 5) (var 4) (var 6))
                                             (vcV (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)))
@@ -79,7 +79,7 @@ L₂ = cl a b N ((ρI_N , one N) ∷ (βI_N , hp) ∷ (β_R , one R) ∷ (ρ_R ,
 
 loop : Tm
 loop = lawOf L₁ L₂
-  ((3 , θρρI N) ∷ (2 , conv hp (one N) β_N βI_N Mn a) ∷ (1 , conv (one R) hp βI_R β_R Mr a) ∷ (0 , θρIρ R) ∷ [])
+  ((3 , θρρI N) ∷ (2 , conv hp (one N) β_N βI_N Mn) ∷ (1 , conv (one R) hp βI_R β_R Mr) ∷ (0 , θρIρ R) ∷ [])
 
 loopTy : Ty
 loopTy = arr (arr hab R R) (vcR a b R N R (rnC L₁) (rnC L₂)) (id2 a b R)

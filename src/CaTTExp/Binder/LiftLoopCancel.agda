@@ -4,7 +4,9 @@
 -- with shared declared heads (ledger S79 (b′);
 -- notes/conjectures/closed-binder-comparison-verification.md §4 item 2).
 --
--- J(R, N) = ρ⁻¹_R ∗ β⁻_R ∗ β_N ∗ ρ_N (Binder/LiftParallelJ) and its
+-- J(R, N) = ρ⁻¹_R ∗ β⁻_R ∗ β_N ∗ ρ_N (Binder/LiftParallelJ's cells,
+-- here composed right-nested with pure unitors, so not the same term
+-- as LiftParallelJ.Jc; the two differ by a coherence) and its
 -- literal reverse J′(N, R) = ρ⁻¹_N ∗ β⁻_N ∗ β_R ∗ ρ_R share the head
 -- Λ_H(N ; y): β_R is β at the same body and model as β⁻_R, closed over
 -- all of Γ with R's Λ head declared in its instantiated face. Then
@@ -12,8 +14,9 @@
 --
 --   ρ_N ∗ ρ⁻¹_N ⇛ id        (coherence)
 --   β_N ∗ β⁻_N ⇛ id         (lawR, plain closure)
---   β⁻_R ∗ β_R ⇛ id         (lawL, its occurrences declared: β⁻ as
---                            β⁻_R, β as β_R, and R's Λ head in the face)
+--   β⁻_R ∗ β_R ⇛ id         (lawL with 19 target entries, 7 of them
+--                            declared: β⁻ as β⁻_R, β as β_R, and R's
+--                            Λ head at its 5 face occurrences)
 --   ρ⁻¹_R ∗ ρ_R ⇛ id        (coherence)
 --
 -- The 3-cell is built as a pure CaTT term over placeholders with
@@ -63,7 +66,7 @@ tyc = CE.tyE Γᶜ
 βIN βR ρIN ρR lawRN : Tmᶜ
 βIN = closeIn Γ βIH
 βR  = CS.bnd (old (brep kBeta pt) , 4 , 5) 0 (Pᶜ CS.⧺ (stars 4 CS.ε CS.▸ entry g₄) CS.⧺ upTel 5 TelLH) argsH
-ρIN = at₁ uN ρI
+ρIN = at₁ uN ρI   -- typed in probeL; not used in the loop
 ρR  = at₁ uR ρ
 lawRN = closeIn Γ (bnd (law lawR pBeta pt) 0 TelH σH)
 

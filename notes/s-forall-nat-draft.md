@@ -99,7 +99,15 @@ Three reviews found the same defect. The first restriction, R1 (cells `inv` by e
 
 The clause-by-clause comparisons are not data. They are derived from refl by (CYL-ind): the `inv` cells between ∃-projections, and at ∀-clauses the comparison of instances, which is (S-∀-nat). So there is no recursion on Q's clauses, no depth bound and no special case for cyclic Q. A bare clause "Z carries R′" is a ∀-clause over the empty telescope.
 
-At each entry marked by a proof-relevant scheme, a cylinder carries such a comparison. Property schemes need none, and being a property is syntactic: a property certificate, with proof-relevant as the default.
+**Which entries need a comparison** (attack on (CYL-ind), PR 2221). At each entry marked by a **user-defined** scheme, a cylinder carries such a comparison. This includes schemes certified as properties. A property certificate may rest only on the intended semantics, and then the gluing has no argument that the evidence at the free end is determined. Without the comparison, ind could give an `inv` that the gluing cannot justify.
+
+Only the built-in schemes need no comparison: Inv, Ps, and the defined Grpd_k and Trunc_n. Their uniqueness is proved, not certified. For a user property scheme the comparison is cheap, because refl and (CYL-ind) supply it whenever the certificate's uniqueness is argued in the gluing.
+
+**Projections at ind evidence.** When A is a judgment of evidence, so that ind(A; d; δ′, c, q⃗) is Q-evidence, its projections and instances are defined to be ind of the projected or instantiated families. This follows (S-proj) at conj evidence (`mark-schemes.md` §9.6).
+- At an ∃-clause i, πᵢ(t; ind(A; d; …)) := ind(Aᵢ; πᵢ(d); …), where Aᵢ is the type of the i-th clause cell over E_δ.
+- At a ∀-clause, inst(ind(A; d; …), δ″) := ind(A_∀; inst(d, δ″); …).
+
+These are definitions of terms, as at (S-coh′) evidence, not equalities. comp gives the cell between them and the base at (δ, 1, refl⃗). Projections are heads only at neutral evidence.
 
 **Second introduction rule, (≈-coh)** [proposed; `reviews/cyl-ind-check-2026-12-22.md` §11, PR 2202]. My earlier guess that conversion needs no such rule was wrong. In the r7 counterexample, a₀ (a composite) and a₁ (an identity) are related by clause (ii), and each carries its own (S-coh′) evidence at an entry marked by a proof-relevant Q. refl and ind give conj(c; cohS(a₀)) as evidence for a₁, but nothing compares that with cohS(a₁), so the r7 case would come back.
 

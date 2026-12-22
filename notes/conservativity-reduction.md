@@ -671,13 +671,13 @@ So the only places are opaque definitions and neutral eliminations of user schem
 | # | Step | Status | Within reach here, or open? |
 |---|---|---|---|
 | 1 | **Pure inhabitation** (A, U, D₀, clause (ii)) in every finite context | known: AU answer (`wide-au-surface.md`), WD, clause (ii) in V_∞ (§9) | done |
-| 2 | **Collapse lemma**: a ≈-loop of pure conversions elaborates to a cell joined to the identity | dimension 1 proved (Proposition U1, ready for Rocq); dimension ≥ 2 argued, enumeration over dimensions 1–2 passes (643 pairs, PR 2188); **repeated whisker words open** | within reach: write the dimension ≥ 2 proof, extend the enumeration to dimension 3, encode U1 in Rocq |
+| 2 | **Collapse lemma** (one step whose ends become literally equal), plus follow-up §3.1 for loops of pure conversions (contractible pure comparisons, with its conditions) | dimension 1 proved (Proposition U1, ready for Rocq); dimension ≥ 2 argued, enumeration over dimensions 1–2 passes (643 pairs, PR 2188); **repeated whisker words open** | within reach: write the dimension ≥ 2 proof, extend the enumeration to dimension 3, encode U1 in Rocq |
 | 3 | **Actions of formers along `inv` cylinders**, old item 6 and (E-act) | now a rule, (CYL-ind). Its soundness: gluing case `kernel-soundness.md` §46.3 (checked, PR 2230 and the final-text check); naturality on cores §46.4 for BREP with an open body and for ∀-clauses (argument, resting on Theorem R) | depends on **Theorem R** (§14), a sketch being written out by "Prove the whole kernel sound" |
 | 4 | **(B′)**: conversions under a former; the collapse lemma's case (a) | **reduced** to (CYL-ind) at level 2 (argued here, below) | within reach: write out and have checked |
 | 5 | Reflexivity of (S-conj) transport; the collapse lemma's case (b) | **closed**: conj(1; e) ≈₁ e is comp | done |
 | 6 | **(FU) at changes of parameters** (BREP at changes of Δ, companions, nested μ, FULL and SUB at changes of L, c, π) | **reduced** to (FU) at fixed parameters (argued here, below). Fixed-parameter (FU) is each former's universal property: initiality for BREP and μ, (FULL-lift), (SUB-cons) with Proposition U, contractible (DES) data | within reach: check the reduction; list fixed-parameter (FU) per former with citations |
 | 6′ | (FU) for **planar substitution and gap marks along a moving profile** | not covered by ind, since (CYL-ind)'s side condition excludes gap marks at moving positions | **open**; next in-house attempt: through `mix` being replete (spec §3.9, ind carries `mix`) |
-| 7 | **(G)**: comparisons of computed shapes over looped indices | Cone and Tr_n over unmarked indices: hold, given (K-mark) and (T1), (T2). Desc^∅: reduction to Cone, unchecked. Desc^μ and marked indices: **reduced to steps 2 and 3 by the case split below** (argued, unchecked) | within reach: check that the case split is complete |
+| 7 | **(G)**: comparisons of computed shapes over looped indices | Cone and Tr_n over unmarked indices: hold, given (K-mark) and (T1), (T2). Desc^∅: reduction to Cone, unchecked. Desc^μ and marked indices: **open**. The case split does not remove it (PR 2293). By ind for compatible steps and the most general unifier for incompatible ones, it reduces to HSS for Shape(R/π) (below, argued) | within reach for Cone and Tr_n. For Desc^μ, HSS for Gray cylinders with a boundary identification and marks over pasting R/π is the real question |
 | 8 | Neutral proof-relevant ∀-instances (round 1) | blocked by (S-coh₁) plus Theorem 9 (PR 2233) | Theorem 9's full check, S89(f), owned by "Find unbiased rules for the kernel" |
 | 9 | Rounds 2–4 (erased boundaries, unnamed schemes, BREP/INIT shape) | no counterexample in the fixed kernel (attack, PRs 2152, 2157). They are instances of the theorem, not separate steps | covered once 2, 4, 6 and 7 are done |
 | 10 | **Assembly**: elaboration plus coherence gives the theorem | not written | within reach once 2, 4, 6 and 7 are done |
@@ -710,6 +710,23 @@ So the only places are opaque definitions and neutral eliminations of user schem
 If this case split is complete, **(G) is not a separate step**. It reduces to steps 2 and 3 for Cone, Tr_n and Desc^μ alike, over every finite index. The one place that needs care is marked indices, where a chosen head's argument can carry evidence. That is (i) with a comparison q, given by refl and (S-coh₁).
 
 *What to check.* Whether ≈ can relate a chosen head Π(Q, B) to a term that is not itself a Π application. The surface's clause (ii) and the (G) reduction's "upstairs case" suggest not. If it can, that step is the real content of (G).
+
+**Step 7, second attempt after the check: the missing join by ind, and by the most general unifier [in-house, 2026-12-22, argued, unchecked].** Let κ : w → w′ be an index step, with the shape's action p_κ and a word conversion q between P(w) and P(w′). In the check's terms, a step is *compatible* if q exists already over Shape(R), where R is the step's pasting scheme.
+- **ind closes compatible steps, with no apex.** Treat "p_c and r(c) are joined" as a family over the cylinder (b, c : w ⇒ b).
+  - (R, b, c) is again a pasting context, and Shape(R, b, c) contains the cell P(c). So the pure comparison r(c) : P(w) → P(b) through P(c) is a family over the variable cylinder.
+  - At c = 1, r(1) is joined to the identity, and comp joins p_1 to the identity. So (CYL-ind) gives p_c ≅ r(c) for every c.
+  - At c = κ, r(κ) and q are pure comparisons with the same ends over Shape(R), so follow-up §3.1 joins them.
+  - Shape over a pasting R is a join with a point (Cone, Tr_n) or a Gray cylinder (Desc^μ). Both are Steiner (Ara–Maltsiniotis), so this covers all three formers without G1's apex.
+- **ind does not reach incompatible steps.** There q exists only at substitution instances σ where the two values collapse. At a variable end b there is no q, so q is not a family over a cylinder. This confirms the check.
+- **The most general unifier does reach them.** This is the collapse lemma's technique.
+  - P(w)[σ] ≈ P(w′)[σ] exactly when σ unifies the parts that disagree, and every such σ factors through a most general unifier π.
+  - So q is defined uniformly over R/π, and the step is compatible over R/π.
+  - The collapse lemma shows that R/π is again pasting when π sends the moved cells to unit words. Then, if Shape(R/π) satisfies HSS, p_κ[π] and q are joined over it, and so after any further substitution.
+- **So (G) reduces to one statement:** *Shape(R/π) satisfies Theorem HSS, for R the pasting scheme of an index step and π the most general unifier of its two shape values*, for Cone, Tr_n and Desc^μ, marks included.
+  - For Cone and Tr_n, R/π is pasting, so the shape is a join of Steiner complexes, and the statement holds.
+  - For Desc^μ, it needs HSS for Gray cylinders over pasting R/π with the boundary identification and marks. That is the check's first need (§4 there), now stated only at the shapes where it is used.
+- *To check:* that shape values unify through P's recursion as words do, and HSS for the Desc^μ shapes over pasting R/π.
+- *Kinds (a) and (b) of the check:* (a), a change of the presentation, goes through a weak identity Θ ⇝ Θ′ (`r222-full-kernel.md` §§4.8–4.9), leaving kind (i). (b), a conversion under a former inside a Desc^μ shape, is step 4.
 
 **Request for researchers.** None yet. Each open step is either progressing here (2, 4, 6) or has a first in-house attempt not yet made (6′, 7). If step 7 is not bypassed and the in-house attempt at Desc^μ and marked indices stalls, the request will be one general question, after an in-house attack: coherence of elaboration for computed shapes over every finite index, marked or not. It will not be a Desc^μ case.
 

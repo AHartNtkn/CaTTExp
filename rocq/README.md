@@ -156,6 +156,10 @@ described above.
 
 ## Horiz3 query 2
 
+The compiled CaTT checker accepted the existing 779,079-entry certificate
+against its independent query table in the downstream readiness review. The
+review reported 51 seconds and 5.7 GB of memory.
+
 Run from `rocq/` after building the checker:
 
 ```sh
@@ -168,5 +172,4 @@ python3 dag_query.py --scheduled \
 
 The producer starts from the committed query and saves its descent cache
 locally. It reuses a completed answer on subsequent runs. The documented
-cold generation took about 79 minutes. Acceptance of the regenerated
-certificate remains to be verified.
+cold generation took about 79 minutes.

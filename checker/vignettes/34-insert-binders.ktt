@@ -35,3 +35,10 @@ check "under Λ on cells at a limit with an arrow" : Lam(P; top; comp(zero, id(N
 fail "under Λ on cells, not a coherence" : zero -> Lam(N; top; comp(z, s)) := LamC(N; top; id2(z))
 fail "a component gap that is not a coherence" : Lam(Q; top; zero, zero) -> Lam(Q; top; zero, zero)
   := LamC(Q; top; zero, zero; zero, zero; id2(zero), id2(one))
+-- models (rec, β, β on cells over an initial model): entry j has the type Δ
+-- gives it over the entries before it, so a gap to that type is closed
+check "a model entry with a gap" (Y : *) (p : top -> Y) (q : comp(p, id(Y)) -> p) : S -> Y := rec(S; Y, p, q)
+check "a model entry with gaps on both sides" (Y : *) (p : top -> Y) (q : comp(p, id(Y)) -> comp(id(top), p)) : S -> Y := rec(S; Y, p, q)
+fail "a model entry gap that is not a coherence" (Y : *) (p p' : top -> Y) (q : p' -> p) : S -> Y := rec(S; Y, p, q)
+-- a hole at a cone's arrow component has the (Λ) rule's type c_b → c_a ; θ
+check "a cone hole at an arrow entry" : top -> P := Lam(P; top; zero, comp(comp(zero, succ), id(N)), ?)

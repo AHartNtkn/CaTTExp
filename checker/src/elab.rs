@@ -501,9 +501,10 @@ impl Elab {
                     Ty::Arr(_, x, y) => {
                         if let (Tm::Lvl(xi), Tm::Lvl(yi)) = (self.ck.st.tmd(x).clone(), self.ck.st.tmd(y).clone()) {
                             if let (Some(&cx), Some(&cy)) = (c.get(xi as usize), c.get(yi as usize)) {
-                                if let Ok(src) = self.ck.comp(cx, th[j]) {
-                                    let ts = self.ck.infer(src)?;
-                                    want = Some(self.ck.st.arr(ts, src, cy));
+                                // the (Λ) rule's arrow component: c_y → c_x ; θ_g
+                                if let Ok(tgt) = self.ck.comp(cx, th[j]) {
+                                    let ts = self.ck.infer(tgt)?;
+                                    want = Some(self.ck.st.arr(ts, cy, tgt));
                                 }
                             }
                         }
@@ -513,6 +514,38 @@ impl Elab {
             c.push(self.expr_want(e, want)?);
         }
         Ok(c)
+    }
+
+    /// A model σ : Δ[A/X] (rec, β and β on cells over an initial model):
+    /// entry j has the type Δ gives it over the entries before it, so a hole
+    /// there has a known type, and with insertion on a gap to that type is
+    /// closed (T₁ under the former, K25).
+    fn model_exprs(&mut self, b: BrepId, es_in: &[Expr]) -> R<Vec<TmId>> {
+        let es = match self.ck.st.breps.get(b).clone() {
+            Brep::Mu(es) => es,
+            _ => return self.exprs(es_in),
+        };
+        if es_in.len() != es.len() {
+            return self.exprs(es_in);
+        }
+        let mut m: Vec<TmId> = vec![];
+        for (j, e) in es_in.iter().enumerate() {
+            if j == 0 {
+                m.push(self.expr(e)?);
+                continue;
+            }
+            // Δ's entry types mention only earlier entries
+            let mut pad = m.clone();
+            pad.resize(es.len(), m[0]);
+            let want = self.ck.st.open_ty(es[j].ty, &pad);
+            let mut t = self.expr_want(e, Some(want))?;
+            let tt = self.ck.infer(t)?;
+            if tt != want {
+                t = self.close_gap(t, tt, want)?.0;
+            }
+            m.push(t);
+        }
+        Ok(m)
     }
 
     /// `under` for one expression with an expected type over the generic
@@ -784,7 +817,7 @@ impl Elab {
             "rec" => {
                 one(g, 2)?;
                 let b = self.brep_of(&g[0][0])?;
-                let m = self.exprs(&g[1])?;
+                let m = self.model_exprs(b, &g[1])?;
                 return Ok(self.ck.st.tm(Tm::Pi(b, m, 0)));
             }
             "Lam" => {
@@ -803,7 +836,7 @@ impl Elab {
                 let b = self.brep_of(&g[0][0])?;
                 if self.is_mu(b) {
                     one(g, 4)?;
-                    let m = self.exprs(&g[1])?;
+                    let m = self.model_exprs(b, &g[1])?;
                     let w = self.expr(&g[2][0])?;
                     let c = self.under(b, &g[3])?;
                     return Ok(self.ck.st.tm(Tm::Beta(b, inv, m, w, c, 0)));
@@ -829,7 +862,7 @@ impl Elab {
                     return Ok(self.ck.st.tm(Tm::BetaCL(b, inv, w, c, gi)));
                 }
                 one(g, 4)?;
-                let m = self.exprs(&g[1])?;
+                let m = self.model_exprs(b, &g[1])?;
                 let w = self.expr(&g[2][0])?;
                 let c = self.under(b, &g[3])?;
                 return Ok(self.ck.st.tm(Tm::BetaC(b, inv, m, w, c[0])));

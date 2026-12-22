@@ -168,14 +168,14 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 ```
 (BREP-form)   ∀Δ.Φ : ⋆
 (BREP-leg)    σ : Δ[A/X]                                   ⟹  π_σ : Φ(∀Δ.Φ)[A/X, σ]
-(BREP-cone)   h : σ → τ a model morphism                   ⟹  cone_h : Φ(h)·π_σ ≅ π_τ
+(BREP-cone)   h : σ → τ a model morphism,  Φ = X_i         ⟹  cone_h : h ∘ π_σ ≅ π_τ,  a cell of model morphisms
+              Φ not an X_i                                 ⟹  u : Φ(rec_X)·π_G ≅ π_{X,Δ}  over Γ, Δ,   w : u[G] ≅ Φ(κ)·π_G
 (BREP-intro)  Γ, Δ ⊢ c : Φ(W),  W over Γ alone             ⟹  Λ_Δ c : W → ∀Δ.Φ
 (BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with prescribed boundary maps and cells into ∀Δ.Φ
-(C2)          at Φ = X_i, cone_h is a cell of model morphisms; at any other Φ, cone_{rec_X} at the generic model is Φ of the cell rec ≅ 1
 (BREP-mark)   at Φ = X_i: each operation of the generic model carries its mark in Δ, and ∀Δ.X_i → B_i carries the relative `grpd_k` of a sort X_i over B_i
 ```
-Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W is derived in the same way, and the laws of the cone cells for composites and identities are derived from (C2).
+Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W is derived in the same way, and so are the laws of the cone cells for composites and identities. In (BREP-cone), G is the generic model on the carriers ∀Δ.X_i, rec_X : G → X is the leg over Γ, Δ, and κ : rec_G ≅ 1 is derived from the case X_i. For Φ not an X_i, cone_h : Φ(h)·π_σ ≅ π_τ is notation for the composite of Φ(h)·u_σ⁻ˡ, Φ at the cell cone_h of the case X_i, and u_τ.
 
 The apex may be a list of objects, and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
 

@@ -27,7 +27,7 @@ Judgments: `Γ ⊢`, `Γ ⊢ A`, `Γ ⊢ t : A`, `Δ ⊢ σ : Γ`, `Γ ⊢ps`; t
 - **Head-free.** No head of positive arity and no binder former occurs in Δ or in t →_A u, at any depth; heads may occur in σ (S69).
 - **Device.** 𝔉(Δ), the free Gray-enriched category on Δ: homs are Gray tensors of Steiner complexes, 𝔉(Δ)(aᵢ, aⱼ) = ν(λΘᵢ₊₁ ⊗ … ⊗ λΘⱼ). Interchange is directed across objects and an equation inside each hom ("two-tier L"). Plain CaTT is the same rule with ν(λΔ) in place of 𝔉(Δ).
 - **SC.** *Coherence:* ⟦t⟧ = ⟦u⟧ and Var(t : A) = Var(u : A) = Var(Δ). *Operation:* ⟦t⟧ = ∂⁻τ_Δ and ⟦u⟧ = ∂⁺τ_Δ, with τ_Δ the total cell (Lemma 2.2.1).
-- **Decision.** Symbolic Steiner supports and an exact cover check (`Gray/Fast` ≡ `Gray/Pure`), about n⁶ on n-fold wedges. Rule, checker and strict soundness Agda-checked; the implemented `graySide` uses a stronger coherence clause that derives the same types.
+- **Decision.** Symbolic Steiner supports and an exact cover check (`Gray/Fast` ≡ `Gray/Pure`), about n⁶ on n-fold wedges, proved for the implemented `graySide` only, which uses a stronger coherence clause that derives the same types. Rule, checker and strict soundness Agda-checked for `graySide`. For the variable form above (the integrated kernel's `SupportG.sideG` at `ccV`) the decision is by explicit, exponential supports; the fast form and its equivalence proof are open (ledger S77(t)).
 
 ## 3. Contexts as bases (ch. 4)
 
@@ -66,7 +66,7 @@ Read in the multimap judgment, the apex may be a list (E1) and Δ may have multi
 
 **FULL.** For Γ ⊢ L : ⋆, a term c(x) over Γ, x : ⊤ → L (a cell, a map or an object term) and a finite list ms of marks: (FULL-form) Full(L; x. c ms) : ⋆ with ι into L; (FULL-mark) c(p) ms for points p : ⊤ → L factoring through ι; (FULL-uni) from h : W → L with c(w ; h) ms over a fresh point w, ⟨h⟩ with invertible ε_h; (higher) ι full on cells; (FULL-η). Sound for every mark with a sound reading; FULL-inv is ms = [inv].
 
-**SUB.** For Γ ⊢ L : ⋆ and an invertibility profile π = (ms₁, …, ms_n; τ), each ms_j and τ in {∅, inv} (narrowed 2026-12-22 from arbitrary closed marks, S64(c⁗)(ix)): (SUB-form) Sub(L; π) : ⋆ with ι into L, the wide sub-object on cells carrying ms_j at level j and, if τ = inv, invertible above n; (SUB-mark) at cells of 𝒦(⊤, Sub); (SUB-tail) cells of 𝒦(W, Sub) of level > n are `inv` when τ = inv (replacing SUB-grpd, S78); (SUB-uni) from h : W → L with (h ∘ α) ms_j for a generic j-cell α of W and, for the tail, (h ∘ α) inv for a generic level-(n+1) cell of 𝒦(X, W), each bare or by evidence; (higher) at W ⊗ Dᵏ; (SUB-η). The groupoid core is L^≃ := Sub(L; ; inv). Sound (`notes/groupoid-core.md` Proposition W).
+**SUB.** For Γ ⊢ L : ⋆ and an invertibility profile π = (ms₁, …, ms_n; τ), each ms_j and τ in {∅, inv} (narrowed 2026-12-22 from arbitrary closed marks, S64(c⁗)(ix)): (SUB-form) Sub(L; π) : ⋆ with ι into L, the wide sub-object on cells carrying ms_j at level j and, if τ = inv, invertible above n; (SUB-mark) at cells of 𝒦(⊤, Sub); (SUB-tail) cells of 𝒦(W, Sub) of level > n are `inv` when τ = inv (replacing SUB-grpd, S78); (SUB-uni) from h : W → L with (h ∘ α) ms_j for a generic j-cell α of W and, for the tail, (h ∘ α) inv for a generic level-(n+1) cell of 𝒦(X, W), each bare or by evidence; (higher) at W ⊗ Dᵏ; (SUB-η). The groupoid core is L^≃ := Sub(L; ; inv). Sound (`notes/groupoid-core.md` Proposition W, strict models; in the reference (∞,ω) model `notes/marks-soundness.md` §10.3).
 
 ## 7. DESC (ch. 9 §9.2)
 

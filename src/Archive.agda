@@ -523,5 +523,6 @@ import CaTTExp.Binder.LiftParallelJ
 import CaTTExp.Binder.LiftParallelJAll
 import CaTTExp.Binder.LiftRepairExample
 import CaTTExp.Binder.LiftParallelJ2
+import CaTTExp.Binder.LiftBetaCellObs
 import CaTTExp.Binder.LiftLoopCancelPure
 import CaTTExp.Binder.LiftLoopCancel

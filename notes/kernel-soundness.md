@@ -1547,8 +1547,8 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 |---|---|---|---|---|---|
 | `ps` | yes, pseudo-ness | yes, factors through an epi natural in S (PR 1550) | cellwise | **yes**, `ps by conj(θ; e_θ, e′)` (spec §3.7) | **covered**: `marks-soundness.md` §3 holds in C (§12.4, checked in PR 1712; Campion Cor. 3.5 is about flagged categories and reaches C through Rezk completion, Cor. 3.15, because the shapes are gaunt) |
 | gap `mix(A\|W)` | yes | yes, as `ps` | §12 (owner "Get the groupoid core by comprehension" for the gap clauses) | **yes, by evidence**: `conj(θ; e_θ; m)`, spec §8.1, at any gap and one level up under the cells clause (checked, `reviews/mix-evidence-2026-12-22.md`). θ ∈ D always carries finite evidence e_θ | covered |
-| `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | (c′): datum terms; (O-init-g) with ⊗ at k = 1 by the core coreflection; (T-init) §39.7 | **yes**, from the datum (PR 1675). FULL-uni accepts a datum as evidence (spec §6.8) | covered except (T-init) |
-| `trunc n` | yes | yes | (c′) by datum terms for the per-former lemmas; **open for (T-init) and (O-pd)**, §39.7 | yes, from the datum | open at (T-init), (O-pd) |
+| `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | (c′): datum terms; (O-init-g) with ⊗ at k = 1 by the core coreflection; (T-init) §39.7 | **yes**, from the datum (PR 1675). FULL-uni accepts a datum as evidence (spec §6.8) | covered, (T-init) by §39.7 and §40 row 17 |
+| `trunc n` | yes | yes | (c′) by datum terms for the per-former lemmas; **open for (T-init) and (O-pd)**, §39.7 | yes, from the datum (Lemma Tr) | covered: (T-init) and (O-pd) by §39.7, and (T-init) is also derived (§40, rows 17–18) |
 | `linv_p` | yes | yes | (c′) via its datum terms | **yes**, from the datum (PR 1675) | covered (the carrier clause of S82 D4 is with its owner) |
 | user schemes | automatic in C | per scheme, Theorem 9.5's hypotheses | (c′) per clause | **what can fail**: closure of the scheme's clauses under transport along D | covered exactly when (d) holds for the scheme (PR 1675) |
 | `inv` from towers (entailment certificates into Inv, cyclic fixE projections, (INV-clock)) | — | — | fail in C (§12, Lemma T ⇒) | — | item (h), §38.7: read as Inv-tower marks relative to the syntactic certificate, as A II does for the clock |
@@ -1647,3 +1647,124 @@ So U₀ ≃ μ_C, and it is `trunc n` by step 2. ∎
 - **Evidenced joining cells.** D contains cells that are `inv` only by evidence, so the gluing does not get repair (i) for free. It needs (iii), Lemma C for evidenced P, P′, which is the general form, or failing that (ii), an evidence form conj(θ; e_θ, e′) for `inv`. **Settled by (iii)** (`grpd-datum.md` §3.1, PR 1697, checked, fixes applied). It needs one evidence form, dinv(e): from t inv by e, linv(e) and rinv(e) are inv. This is (DES-inv) at the evidence layer, and it also makes conj for `inv` admissible. Adoption in spec §3.7, Theorem M and the Agda MarksG checker is pending with "Derive groupoid marks from the core" and "Settle the kernel mark judgment". With it, Lemma Tr (a) holds along any D-cell.
 - **`trunc n` for n ≥ 0:** the filler's existence step is argued but not written out. **Owner: "Prove the whole kernel sound".** Written 2026-12-22 in `grpd-datum.md` §4.1 (b). **Checked (PR 1725):** the statement holds. The β cells are shared literally, also at n = 0. My conjugation step had the right type only at n = 0, since at faces of dimension ≥ 1 the component is a naturality cell, so the reviewer replaced steps 1–5 by an induction, the lid lemma. The relative version, where the filler must be vertical over B and which §39.2 F2 needs, is argued in `grpd-datum.md` §4.1 (b): transport along b first, then run the absolute proof in the slice hom over B′. **Checked** (`reviews/lemma-tr-relative-filler-check-2026-12-22.md`, correct with fixes, applied), relative to the lid lemma, which is under independent reading.
 - **Maps above level k:** the relative use rule waits on (K2).
+
+## 40. C5⁺ for the kernel as it stands (2026-12-22)
+
+This section puts the argument in one place. It is checked against `spec/kernel-summary.md` at commit 3053fe3d (PR 1731). Every row of the table below names the current form of its rule. Five rule families changed today, and each was reread against the section cited for it:
+- BREP's cone rule, which now has two cases, and Λ;
+- the derived η of FULL and SUB;
+- the descent rule: E_v, κ_v at odd d, (CF-hom) at the generic pair, and DESC-tr as a lift schema;
+- (T-init), with capped and free sorts;
+- the evidence forms dinv, dλ and dρ.
+
+§40.2 gives the arguments for the rows that no earlier section covers in their current form.
+
+### 40.1 The theorem
+
+**Setting.** Let Θ be a pasting context. F(Θ) is the free CaTT model on Θ. N⟦Θ⟧ is the CaTT model of the closed derivable cells of 𝒦(⊤, ⟦Θ⟧) in the whole kernel of `spec/kernel-summary.md`: every rule of §§1–9 there, with marks, evidence and declared schemes. e_Θ : F(Θ) → N⟦Θ⟧ is the comparison. D is the class of closed derivable cells that are `inv`, by the judgment or by evidence.
+
+**Theorem C5⁺ (marked form).** Let k ≥ 0, and let w, w′ be parallel CaTT terms over Θ of dimension k − 1. (At k = 0 there are no ends.) Then every closed derivable k-cell a : e_Θ w → e_Θ w′ of the kernel is joined to e_Θ v by a cell in D, with fixed ends, for some CaTT term v : w → w′ over Θ.
+
+**Corollary (spec §8.5's form).** e_Θ is an ω-weak equivalence. It is essentially surjective at fixed ends by the theorem. It is injective up to equivalence by C5-full (§26.4): a cell in D between e_Θ v and e_Θ v′ gives a CaTT cell between v and v′.
+
+**Proof.** Glue along G = 𝒦(⊤, –) over the marked presentation E_D in C, the inductive (∞,ω)-categories. This is the filed response A (`conjectures/answered/homotopy-canonicity-marked-gluing-analysis-2026-12-22.md`), read with (R1)–(R4′) and with the repairs of §§38–39. Each triple is (S, X, s : S → GX) with s right. A §1's criterion asks every rule for a displayed solution over the rule's syntactic output. Every mark used in a premise or conclusion must also meet §39.4's lemma. The table in §40.3 gives, for each rule, the section that supplies this. A §1's last paragraph then gives the theorem: a closed cell a has a displayed cell over it with a relative path, the displayed part of ⟦Θ⟧ is the free shape, and the path is in D by Part I. ∎
+
+**Global assumptions.** These are used by every row.
+- (G-a) Unit condition r4/r5: Mod(CaTT)[W⁻¹] ≃ ∞Cat^coind, with natural chart comparisons and right frames in the inductive presentation. Verified (§38.4).
+- (G-b) Parts I and II of A: E_D presents the marked core in C, and C has the factorisation (L, R). Checked (§38.4, PR 1579).
+- (G-c) The strictification of §34.3 and Lemma C (§38.6), with strictness on end faces only. Checked (PR 1595).
+- (G-d) FULL's ms is a property: Inv, Ps, an object mark, or a scheme with a certificate of being a property (spec §6, `chosen-cells.md` §3.5). This is how the spec restricts FULL. The criterion for recognising other property schemes is ledger S35.
+
+### 40.2 Arguments for rows whose current form had no cover [in-house, 2026-12-22, argument level, unchecked]
+
+**(a) BREP-cone at Φ not an X_i: the cells u and w (PR 1731).** The rule now gives two cells, and a general cone_h is notation for a composite of them.
+- u : Φ(rec_X)·π_G ≅ π_{X,Δ}, over Γ, Δ;
+- w : u[G] ≅ Φ(κ)·π_G.
+
+A §6 already uses u. Its normalisation inverts q = Λ(F(h_var)) by π_M, using "the cone comparison F(h_var)π_M ≃ π_var". Here h_var is rec_X and M is the generic model G, so that comparison is u. A §6 gives its displayed value as the graph calculation of the body π_var g along h_var ("For the body π_var g the graph calculation is the cone comparison along h_σ applied to g").
+
+w is that body's unit law at h_G. By initiality κ : rec_G ≅ 1 is a strong identification. A §6's "composition and unit laws are the cone laws applied to the strongly identified composites out of M" then gives a displayed cell over w, with its path in D, since κ is in D. Uniqueness of the pair (u, w) (`chosen-cells.md` §3.2) is not needed for the gluing. It only says that the rule adds no freedom. The old rule gave a cell cone_h for every h, and A §6 glued all of them. The new rule's primitive cells are two of those instances together with one unit law, so this is a restriction of a checked case. **Owner:** this thread. Check requested.
+
+**(b) DESC-tr in its lift form (spec §9.2, PR 1713).** The rule says that base change along Y → ‖Y‖_{n+1} is the lift schema for families with n-truncated fibres: a glued object with one `inv` comparison, and lifts of cells with `inv` comparisons. No section covered it in the marked gluing. §26.1 covered it only for the unmarked gluing, and §34.1 routed it through the first response.
+1. *The displayed ‖Y‖.* ‖Y‖_{n+1} is μ of a signature with one capped sort and one unmarked operation from the parameter Y. By §39.7's Proposition, with the capped-sort clause of its head note, its displayed part is the initial model in C, ‖S_Y‖_{n+1}. Here S_Y is a groupoid, because Y is one syntactically and (e) of §39.4 applies.
+2. *Displayed families.* A family over glued Y is a displayed fibration over S_Y with n-truncated fibres. DESC-tr in C (the cited, verified answer, row 12) gives the family over ‖S_Y‖_{n+1} and its comparison.
+3. *Rightness.* The displayed glued family is (n+1)-truncated over a groupoid, so it is `grpd_{n+2}` and hence coinductively complete (§39.7 step 3). A map out of a coinductively complete object is right (Part II §2). So the comparison with G of the syntactic glued object is right, and no factorisation is needed. The same holds for the lifts of cells: their sources are cells of complete objects.
+4. *The comparison cells.* The `inv` comparisons are equivalences in C, by DESC-tr there, and they lie over the syntactic `inv` comparisons. So they are displayed cells in D.
+
+Base change in Gl is componentwise, since G preserves pullbacks (§26.1). **Owner:** this thread. Check requested.
+
+**(c) The descent data in their current form (PRs 1708, 1713).**
+- *κ_v at odd d.* At odd d, κ_v precedes the lift with target E_{w′}(e) instead of following the lift with source E_w(e). A Part III family is a functor into the cartesian-enriched classifier, and κ_v is the comparison of E_v with transport, read in either orientation. Its displayed value does not depend on the orientation.
+- *The mark on κ_v* is read as a cell between maps out of E_x, with its components at the cells of E_x of every dimension. At marked v, (R1) makes the displayed κ_v an equivalence in the hom of maps out of the displayed E_x. In that hom, an equivalence has invertible components at every cell, so the reading holds.
+- *(CF-hom) at the generic pair only.* The data are given at x, y : E × E → E and pulled back. Part III produces the data at every pair coherently, and pullback in Gl is componentwise. So the restriction is glued by the same construction.
+
+**Owner:** this thread. Check requested.
+
+**(d) The evidence forms dinv(e), dλ(e) and dρ(e) (PR 1709).** These say that if t is `inv` by e, then t⁻ˡ, t⁻ʳ, λ_t and ρ_t, as e supplies them, are `inv`. By A §1 item 2, evidence e for t is interpreted by displayed inverse data over e, which make the displayed t an equivalence. The displayed destructors at t are the inverses and cancellations of that equivalence, built from the same data. So they are equivalences, and their syntactic marks are in D. This is (DES-inv) one layer up, with the same proof. **Owner:** this thread. Check requested.
+
+**(e) Opaque definitions and (opq-mark).** Interpret o[σ] as the glued interpretation of the body at σ. This is strictly compatible with substitution, because the body is fixed and (G-c) interprets substitution strictly. A mark in M_o was derived once for the body, so (opq-mark) is that derivation at σ. Since no rule can see the body, the gluing never needs a value for o other than this one. **Owner:** this thread. Check requested.
+
+### 40.3 The table
+
+"Checked" means an independent check exists and its fixes are applied. It names the review or the PR. "Argued" means in-house argument only.
+
+| # | Rule (kernel sheet §) | Glued by | Checked | Assumes |
+|---|---|---|---|---|
+| 1 | Structural rules, (op), mark-preserving substitution, pasting contexts (§1) | A §1; strictification §34.3 with Lemma C (§38.6) | yes: PRs 1579, 1583, 1595 | (G-a)–(G-c) |
+| 2 | (coh) with SC in 𝔉(Δ) (§2) | A §§1–2, core | yes: PRs 1579, 1583 | (G-a) |
+| 3 | Contexts as bases (§3) | A §2, free objects | yes: PR 1583 | — |
+| 4 | (mark), (DES), (DES-inv), (COH) and its clauses (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS) (§4) | A §1 item 2 for `inv`; §39.4's lemma for `ps` (cellwise in C) | yes: PRs 1583, 1675; `ps` in C PR 1712 | Part I |
+| 5 | (OBJ-k), (OBJ-seg), clauses that read object marks (§4) | §39.4, proof, "rules that read m" | yes: PR 1675 | (e) of §39.4 |
+| 6 | (LIFT-inv): (LAM-inv), (FULL-inv), SUB's β̄ and ē, DESC_{k+1} fillers (§4) | `marks-soundness.md` §12 cases (a′), (b′) (§38.7); A §§4, 6; §38.3 for DESC | yes: PRs 1611, 1646 | — |
+| 7 | Comparison cells of formers are `inv` (§4) | each former's row below | as the rows | — |
+| 8 | Evidence `!`, inv(…), can(…), conj for `inv` (§4) | A §1, §4 | yes: PR 1583 | — |
+| 9 | Evidence clock(…) (§4) | A Part II §3, relative to the syntactic instance | yes: PR 1579 | — |
+| 10 | Evidence rel(p; e) (§4) | §39.2 F3, the relative test | yes: PR 1677 | — |
+| 11 | Evidence dinv(e), dλ(e), dρ(e) (§4) | §40.2 (d) | **no, argued** | A §1 item 2 |
+| 12 | Evidence for `ps`: conj(θ; e_θ, e′) (§4) | §39.4 `ps` row | yes: PRs 1675, 1712 | — |
+| 13 | Evidence for gap marks: intro(e), conj(θ; e_θ; m), cut(m; s) (§4, §8) | §39.4 `mix` row | yes: `reviews/mix-evidence-2026-12-22.md` | C1′ in C (row 33) |
+| 14 | Schemes: (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′); certificates (§4) | §39.4 user-scheme row; tower-sourced `inv` §39.6 | yes: PRs 1675, 1725 | (d) for the scheme, which (S-conj) supplies (row 15) |
+| 15 | (S-conj) (§4) | `mark-schemes.md` §9.6, projections at conj evidence as terms; then §39.6 | **no, argued** | — |
+| 16 | Operation symbols of (DES) (§5) | A §1, Part I | yes: PR 1583 | — |
+| 17 | trinit_Δ and the (T-init) filler (§5, §9) | a derived rule: Theorem T (`truncation-of-initial-models.md`) builds it from INIT, DESC, SUB and chapter 8, so its gluing is theirs. Second route: §39.7's Proposition | Theorem T: yes, twice; §39.7: yes, PR 1698 | the current rule (capped and free sorts, `inv` operations X_i → X_i only, nested sorts as sorts of Δ) |
+| 18 | trpd_Γ and the (O-pd) filler (§5, §9) | §39.7, reduced to soundness in C | yes: PR 1698, with the semantic input proved there (§1) | the pasting theorem for Dʲ ⊗ Dᵐ; (O-pd) primitive for n ≥ 2 |
+| 19 | glue^μ, gp^μ, the DESC_{k+1} fillers, the (LOC-fib) data (§5, §7) | A Part III; §32.4, §38.3, §38.10 | yes: PRs 1583, 1625, 1646 | (R1), (R4′) |
+| 20 | Opaque definitions, (opq-mark) (§5) | §40.2 (e) | **no, argued** | — |
+| 21 | Positive contexts: (SORT), (OP), (CELL), base model, companions d°, r° (§6) | A §3; §39.2 with F1 | yes: PRs 1583, 1669 | — |
+| 22 | Nested sources μΔ′ (acc) (§6) | §39.1 | yes: PR 1675 (forward comparison only) | — |
+| 23 | X under Sub(F; π) in a target (§6) | §39.3 | yes: PR 1669 | conical limits only in the slice |
+| 24 | Entry marks: `inv`/`ps` on (CELL), `inv` on unary (OP) with S lim, `mix` on a multimap (OP) (§6) | A §3 (correction to former 4); §39.4 | yes: PRs 1583, 1675 | — |
+| 25 | `grpd_k` and `⋆^{≤n}` on a sort over B, relative; absolute when B carries the mark (§6) | §39.2 F2, F4; Lemma Tr (b) relative (`grpd-datum.md` §4.1) for (d) | yes: PRs 1669, 1677; Lemma Tr (b) relative PR 1738 | the lid lemma over B (`grpd-datum.md` §4.1), check running |
+| 26 | `linv_p` on a sort over B, as the entries s_d, ε_d (§6) | entries into Sub targets: §39.3; marks §39.4 `linv_p` row | yes: PRs 1669, 1675 | — |
+| 27 | Relative `grpd_k` on a unary (OP) (§6) | §39.2 F3 | yes: PR 1677 | the relative mark stays primitive in the spec, so (K2) is not used |
+| 28 | BREP: form, leg, intro, β, (higher) Λ on cells, derived η and naturality (§6) | A §§5–6; §36.2; ν coherence §38.6 | yes: PRs 1550, 1583, 1595 | — |
+| 29 | (BREP-cone) at Φ = X_i, a cell of model morphisms (§6) | A §3, contractible strong maps out of the displayed initial algebra | yes: PR 1583 | — |
+| 30 | (BREP-cone) at Φ not an X_i: u and w (§6) | §40.2 (a) | **no, argued** | A §6 |
+| 31 | (BREP-mark) (§6) | A §3 for the generic model's marks; §39.2 F4 for the relative `grpd_k` of ∀Δ.X_i → B_i | yes: PRs 1583, 1669 | — |
+| 32 | List apices, multimap entries in Δ and Θ (§6) | A §2 (a multimap is a map out of ⊗) with A §6 | yes: PR 1583 | row 34 |
+| 33 | FULL: form, mark, uni, lift at any boundary; derived η and ⟨α⟩ (§6) | A §4 (displayed Full is a full sub-object on passing points); §39.5 for the lift at any boundary and derived η | yes: PRs 1583, 1669 | (G-d) |
+| 34 | SUB: form, mark, tail, uni, lift with its premise, (SUB-cons); derived η by (SUB-cons) (§6) | A §4, wide case; §39.3 item 5; §39.5 F5 | yes: PRs 1583, 1669 | — |
+| 35 | Fib(X): (CF-1) with τ_ℓ, (CF-hom) at the generic pair, (CF-wh) (§7) | A Part III; §38.10 for τ_ℓ; §40.2 (c) for the generic pair | τ_ℓ yes (PR 1646); generic pair **no, argued** | — |
+| 36 | Desc^μ: E_v with its boundary identification, κ_v at even and odd d, read with all components (§7) | A Part III with (R1), (R4′); §38.10; §40.2 (c) for odd d and the reading of the mark | E_v and even d: yes (PR 1646); odd d and the reading **no, argued** | — |
+| 37 | (DESC₀), (DESC_{k+1}), (DESC-cc), (DESC-univ) (§7) | A Part III; §38.10 | yes: PRs 1583, 1646 | (R1), (R4′) |
+| 38 | (DESC-tr) as a lift schema (§7) | §40.2 (b) | **no, argued** | DESC-tr in C (cited, verified); §39.7 |
+| 39 | (LOC-fib) with its functoriality line (§7) | A §5.3, Part III §3; §33.1 | yes: PR 1583 | — |
+| 40 | Multimaps, shape inputs, planar substitution (§8) | A §2, along D | yes: PR 1583 | row 41 |
+| 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (PR 1599); Π with `inv` 2-cells: **no, sketch** (PR 1719) | contexts with cells of dimension ≥ 3: **open** |
+| 42 | (A1), (C1′), (a′) (§8) | A §2; C1′ in C (`gray-cartesian-locality-classes` Thm 1.1), with §39.4's factorisation of displayed `mix` maps | yes: PRs 1583, 1675 | Campion's cube density (cited) |
+| 43 | Gap marks: (declared), (target), (source), (closure), (cells), (MIX-intro) (§8) | §39.4 `mix` row; `marks-soundness.md` §§4.6, 12 | yes: PR 1675 and the mix-evidence review | — |
+| 44 | ⋆^{≤n} as a telescope; the derived (T-fill), (T-inv), (T-ctr), (TRUNC-intro), ‖A‖_n and closure (§9) | derived: glued as their derivations; (d) for `trunc` by Lemma Tr | Lemma Tr: yes (PRs 1683, 1725, 1738) | the lid lemma over B (row 25) |
+| 45 | Derived rules of §10: INIT-lax under (PW), Gray tensors of contexts, tactics (§10) | derived, so glued as their derivations | — | (PW) in its repaired form (ledger S82 D2) |
+
+### 40.4 What is not yet checked, with owners
+
+Every row marked **no** is a ledger row:
+- **E17**: rows 30 (BREP-cone at a general Φ), 35 and 36 (generic pair, odd d, the reading of κ_v's mark) and 38 (DESC-tr). Owner: this thread. Check requested.
+- **E18**: rows 11 (dinv, dλ, dρ) and 20 (opaque definitions). Owner: this thread. Check requested.
+- **E19**: row 15, projections at (S-conj) evidence (`mark-schemes.md` §9.6). Owner: "Verify the repaired inner interchange proof".
+- **E20**: row 41, (HR) over Π with `inv` 2-cells (sketch, PR 1719: compatibility of the group collapse with the node collapse) and with cells of dimension ≥ 3 (open). Owner: S40, "Settle chapter 8's multimap judgment".
+- **E21**: rows 25 and 44, the lid lemma over B, under Lemma Tr (b)'s relative version. Owner: "Check the DJ over L derivation", which is reading it.
+
+Two assumptions are already on the ledger and are not gaps in C5⁺. (G-d) is S35, the property criterion. (O-pd) for n ≥ 2 is a primitive rule whose soundness in C is proved (row 18); its derivation is S82's, owner "Verify coherence for homwise Steiner diagrams".
+
+**Status.** C5⁺ holds at argument level for the kernel as it stands. It is relative to E17–E21, and to (G-a)–(G-d) and the cited inputs named in the table.

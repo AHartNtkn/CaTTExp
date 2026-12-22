@@ -2,7 +2,7 @@
 
 *Thread "Update the kernel sheet", 2026-12-22, ledger S66(c). Subject: `conjectures/outbox/semistrict-surface-heads-r7.md` as merged in PR 1918. The whole prompt was read, and its kernel compared with `spec/kernel-summary.md` and chapters 1, 3, 5, 6, 8 and 9, before either earlier review was opened. Argument level; nothing was machine-checked. PR 1928 has since changed one sentence of §4 item 1, which affects nothing here.*
 
-**Verdict: NOT READY.** One defect blocks it. The text of Desc^μ keeps two steps that the current definition replaced, and with them T collapses, so Q1 is true for a trivial reason (D1). The fix is a deletion. D2–D6 are gaps or overstated facts that should be fixed in the same edit. D7–D12 are small. ≈ is defined correctly in substance and does not identify the braiding with an identity (§3). The parallel attack test (`semistrict-surface-heads-r7-prompt-attack-test-2026-12-22.md`) found a second blocking defect, which this test missed: two dropped conditions on user schemes make Q1 false at dimension 2 (§7). Outside schemes I found no artificial counterexample to Q1 once D1 is fixed.
+**Verdict on PR 1918: NOT READY. Verdict on the revision (PR 1939), with the four edits of §8: passes.** One defect blocks it. The text of Desc^μ keeps two steps that the current definition replaced, and with them T collapses, so Q1 is true for a trivial reason (D1). The fix is a deletion. D2–D6 are gaps or overstated facts that should be fixed in the same edit. D7–D12 are small. ≈ is defined correctly in substance and does not identify the braiding with an identity (§3). The parallel attack test (`semistrict-surface-heads-r7-prompt-attack-test-2026-12-22.md`) found a second blocking defect, which this test missed: two dropped conditions on user schemes make Q1 false at dimension 2 (§7). Outside schemes I found no artificial counterexample to Q1 once D1 is fixed.
 
 ## 1. Blocking
 
@@ -95,6 +95,19 @@ Read after §§1–6 were settled. Their blocking defects are fixed: the summary
 - *It did not find D1.* Its collapse test reports none, but its table tests (DESC) only through ε^♮.
 - F4, F6 and F8 there are the law in §3, D9 and D2 here.
 
-## 8. Owner
+## 8. Re-read of the revision (PR 1939)
+
+**Verdict: passes this test.** The changed parts were read against the spec: §1.2 (evidence, schemes), §1.3 (changes of a context parameter), §2.2–2.5, §2.7, §3, §4 and §6.
+- D1 is fixed. Desc^μ is the spec's three clauses, the collapse of D1 no longer applies, and README test 3 passes.
+- D2–D12 are applied. The class question is gone, so D5 no longer arises. ≈ is right, with the whiskered unit law and with substitutions typed in T_≈.
+- *Four wording changes, made with this re-read:*
+  1. (SLOT-coh⊗), which is new in the prompt, had dropped two of the spec's conditions: which formers the type may contain, and that Π is the least subcontext that the type's projection uses.
+  2. A property scheme now has its uniqueness *derivably in T*. If it held only semantically, FULL at such a user scheme could separate T_≈ from T for an artificial reason.
+  3. §4 item 6 claimed an action for every former. Planar substitution has none yet (`kernel-soundness.md` §42.4). My first pass missed this and reported item 6 as agreeing.
+  4. "Readouts" in item 8 is replaced by "values".
+
+The attack tester's re-read is separate.
+
+## 9. Owner
 
 D1–D12: "Settle what the surface may identify" (author of the prompt). After the edit, only §2.5, §1.2's evidence and schemes, §2.4's FULL, §3's definition of ≈ and Q2 need a re-read.

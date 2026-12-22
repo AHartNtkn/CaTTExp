@@ -635,7 +635,7 @@ This is well defined for every Γ, loops included. Two faces of Dᵐ that χ̄_t
 | B17-m application (§10.8) | **pass** for L's coherent marking (§12.1); one scope remark on P |
 | Colimit row of §3.3 (Theorem A′ in (∞,ω)) | **pass** (§12.2): same induction with tensors; orientation recomputed |
 | Proposition C′ (§10.1) | **pass** (§12.3), with the head order made explicit |
-| B4-g | Proposition R holds for finite CaTT contexts (§12.4, §12.6) and unmarked L with the oriented family object (§12.8) |
+| B4-g | Proposition R holds for finite CaTT contexts (§12.4, §12.6) and for unmarked L with the oriented family object (§12.8; researcher answer verified 2026-12-22) |
 | T-c (REV's other open item) | **closed at argument level for CaTT contexts** (§12.5). The full cylinder for L lies outside the fixed-base cone calculation of §12.8. |
 | C3a for non-strong-Steiner Γ | **holds for every finite CaTT Γ** (§12.5). The non-relative L cylinder requires a separate argument. |
 | Inverses of transfors over higher generators | **new open item B4-inv** (§12.6): §5.3's endpoint reduction needs them; Proposition R does not give them |
@@ -719,9 +719,10 @@ No circularity was found: the argument uses B17's inputs, N fillers (C1), Propos
 |---|---|---|
 | B17 | LFC | **closed at argument level** (§12.1); row moved to `closed-issues.md` |
 | B4-g, CaTT ambient | LFC | closed at argument level (§12.4 as restated in §12.6, reviewed) |
-| **B4-g, L** | LFC | proved at argument level for the unmarked case (§12.8, cellular Gray lifts) |
-| **B4-inv** (inverses of invertible transfors over higher generators) | LFC | open; route: rectification with a localized D¹ (CaTT ambient), then as B4-g for L |
-| T-c | LFC | closed at argument level for CaTT contexts (§12.5, §12.6). The full L cylinder remains separate. |
+| **B4-g, L** | LFC | **closed at argument level for unmarked L** (§12.8; answer verified 2026-12-22). Marked L: open (localized family object, then T1M certification) |
+| **B4-inv** (inverses of invertible transfors over higher generators) | LFC | open. Route (§12.9): the target with ℰ-labelled comparison cells realizes to J(ℰ¹ ⊗ W), whose endpoint swap rectifies to the inverse; the kernel reading needs the ℰ-labels supplied by `inv`/eta/eps terms |
+| T-c | LFC | closed at argument level for CaTT contexts (§12.5, §12.6). The full L cylinder is outside the fixed-base cone calculation of §12.8: open, LFC |
+| C3a for L | LFC | open: the non-relative L cylinder Γ ⊗ S also needs an oriented family object |
 | E11 | LFC | the check items are done (§12.1–12.3); remainder is §3.3's table rows owned elsewhere: marks (T1M), uniform side condition (T2), DESC/INIT, S41(b), S43 (UFREE), S40 (T3, not started) |
 | C5a | LFC | conditional only on the table rows a closed derivation uses (§10.2); no further check owed |
 | C5b remainder (strictly-invertible `inv` reading in Agda) | unowned | formal work; handed to the coordinator for a formalization thread |
@@ -729,6 +730,14 @@ No circularity was found: the argument uses B17's inputs, N fillers (C1), Propos
 
 ### 12.8 B4-g for L via the outgoing module of the apex
 
-The [oriented corepresentability proof](conjectures/outbox/oriented-cone-corepresentability-analysis.md) gives Proposition R's steps 1–2 for L. Put B = Free_𝒪(Γ) and W(b) = Free_𝒪(Cone(Γ; c))(c, b). Use the collage of S ⊗ W over B as W_S in §12.4. The attaching sphere d_t of a cone cell in an outgoing hom lifts to 1_S ⊗ d_t, including the directed interchange with each fixed suffix (proof §4). The equivalence with Free_𝒪 Tr_S respects subcomplexes. The map for u is the identity on the fixed part and u ⊗ 1_W on outgoing homs, including for composite faces.
+The [oriented corepresentability proof](conjectures/answered/oriented-cone-corepresentability-2026-12-22.md) gives Proposition R's steps 1–2 for L. Put B = Free_𝒪(Γ) and W(b) = Free_𝒪(Cone(Γ; c))(c, b). Use the collage of S ⊗ W over B as W_S in §12.4. The attaching sphere d_t of a cone cell in an outgoing hom lifts to 1_S ⊗ d_t, including the directed interchange with each fixed suffix (proof §4). The equivalence with Free_𝒪 Tr_S respects subcomplexes. The map for u is the identity on the fixed part and u ⊗ 1_W on outgoing homs, including for composite faces.
 
-Thus the rectification of §12.4 applies with the boundary comparison of §12.6. This supplies composition for unmarked L. Mark certification and B4-inv are separate questions. The [global tensor calculation](conjectures/outbox/oriented-cone-corepresentability-tensoring.md) explains why the action is taken on modules over B.
+Thus the rectification of §12.4 applies with the boundary comparison of §12.6. This supplies composition for unmarked L. Mark certification and B4-inv are separate questions. The [global tensor calculation](conjectures/answered/oriented-cone-corepresentability-2026-12-22.md) explains why the action is taken on modules over B.
+
+### 12.9 After the oriented answer (2026-12-22, LFC)
+
+The researcher answer is verified (`conjectures/answered/oriented-cone-corepresentability-2026-12-22.md`, Verification). The analysis is now merged into that file, with links updated. What remains, all owned by LFC:
+
+1. **Marked L.** Over marked diagram generators the comparison cells of Tr_S are marked. Semantically the family object becomes J(S ⊗ W) localized at the atoms e ⊗ p_t over marked t. By the invertibility answer (other variable, and the basis criterion applied cell by cell along W's cellular presentation) this is J of the localized module, and W_u respects it, because u ⊗ 1 sends marked atoms to pastings whose top atoms are marked (§12.6, Marks). Rectifying needs a cofibrant model of the marked context: attach ℰ-labels to the marked generators, as in §9.1. Then the kernel reading needs T1M's certification. Next step: write this out, then hand the certification question to T1M.
+2. **B4-inv.** Let Tr₁^ℰ be Tr₁ with every comparison generator ℰ-labelled. It realizes to J(ℰ¹ ⊗ W), because ℰ¹ ⊗ W is D¹ ⊗ W localized at the atoms over τ₁ (invertibility answer Q2). ℰ¹ has the endpoint swap, so J(swap ⊗ 1) is an 𝒪-map that exchanges the two endpoint cones. §12.4's step 3, relative to the endpoints with the swap renaming, rectifies it to a substitution Tr₁ ⊢ Tr₁^ℰ. Its values use finitely many ℰ-label cells. Kernel reading: supply those cells by iterated `inv`/eta/eps of the given invertible transfor (`limits-metatheory.md` §6.1). [route, not yet checked]
+3. **T-c and C3a for L.** Both need the non-relative cylinder A ⊗ S (resp. Γ ⊗ S) for an L-context. The cylinder moves every object, so the fixed-base module calculation does not apply. The analogue would use a family object over the moving base, for example a collage over S ⊗ B in an ordinary tensoring. Response 2 shows such a global formula cannot be natural in S, so this needs a different idea. Next step: decide whether these consumers really need the L form. Proposition T's applications currently use CaTT contexts or homotopical ones.

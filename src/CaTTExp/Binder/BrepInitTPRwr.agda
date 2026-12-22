@@ -17,11 +17,15 @@
 --   the path to shapeB's block (`shapeB-SB`).
 -- Part 4: both sides of the whiskering step at shapeB's path
 --   (`replS-B`, `repl-B`) for the new chain `lsB`.
--- Part 5: `rwr-ok`: rwr is a well-typed 3-cell from g to h with the new
---   chain composable, given Φ typed with the block's composite as source
---   and ns's as target, and the two reshaping coherences' certificates
---   (BrepInitTPAuto.autoB; tt at concrete lengths, checked at the shape
---   of S6's first step).
+-- Part 5: `rwr-ok`: for a composable chain ls (from g to h), a
+--   non-empty block of it, and a non-empty chain ns composable between
+--   the block's end 1-cells, given Φ typed from the block's composite to
+--   ns's (with those end 1-cells as boundaries) and the two reshaping
+--   coherences' certificates (BrepInitTPAuto.autoB; computed to tt at
+--   the shape checked here, S6's first step; not proved for every
+--   length), rwr is a well-typed 3-cell between 2-cells g ⇒ h and the
+--   new chain is composable. Its source and target are, by definition,
+--   the composites of ls and of the new chain (`rwr-cs`, `rwr-cu`).
 ------------------------------------------------------------------------
 open import CaTTExp.Prelude
 import CaTTExp.Pure as P
@@ -647,6 +651,14 @@ module _ (sp : SidePure) {Γ : Ctx} {x y : Tm} (dx : Γ ⊢tm x ∶ ⋆) (dy : �
            (subst (λ L → lenL L ≡ i + suc kB + r) eq eB) oΦ (sym q₀) (sym q₁) rs
            (subst (λ L → Repl x y ls L Φ (shapeB i (suc k) r) (pathB i r) (shapeB i (suc kB) r)) eq rp)
            c₁ (subst (λ L → T (autoB (Qn (lenL L)) (stmt sp dx dy (lenL L) (shapeB i (suc kB) r) (lnest 0 (lenL L))))) eq c₂))
+
+-- rwr's source and target 2-cells, by definition.
+rwr-cs : ∀ x y ls i k Φ ns → cs (fst (rwr x y ls i k Φ ns)) ≡ trm (ev x y ls (lnest 0 (lenA ls)))
+rwr-cs x y ls i k Φ ns = refl
+
+rwr-cu : ∀ x y ls i k Φ ns →
+         cu (fst (rwr x y ls i k Φ ns)) ≡ trm (ev x y (snd (rwr x y ls i k Φ ns)) (lnest 0 (lenA (snd (rwr x y ls i k Φ ns)))))
+rwr-cu x y ls i k Φ ns = refl
 
 ------------------------------------------------------------------------
 -- Check: the certificates at the shape of BrepUniYGenG's S6 first step

@@ -822,6 +822,17 @@ So the block is exactly closure of H_k under a pseudo pushout A ⊔_C B over Y w
 
 **For the request.** If (K1)–(K3) survive a check, the k-cores reduce to the low-core comparisons uniformly in the dimension. The request's second question would then become a check of this route. Until then, the request should offer the pseudo constructor and this route, and keep the question open.
 
+### 1.21 Every low core has its lifting rule (sketch, given DESC^v) [2026-12-22, S64(c⁗)(ix)]
+
+The higher cuts are proved at sketch level by "Check the strict inner interchange proof" (PR 2087 §§4–6). The second reading (`reviews/groupoid-core-higher-cuts-second-reading-2026-12-22.md`, PR 2104) confirms the proof, given DESC^v at v = − (spec §9.2, PR 2095), with two rewordings, R1 and R2. The full write-up, with R1, R2 and the interleaving written with the slice monoid, is **`low-cores-higher-cuts.md`**. So every p-low core Sub(L; [inv], …, [inv]; ∅) has the finite term T with its lifting rule. The case-1 repair by L₁(1_T) (§1.18) is the one kept.
+
+**Which form of (a) is refuted.** The decorated poset 0 < a₁ < b₁ < ⋯ < ∞ is the countable closure structure of §1.17. It refutes (a) for a general graded sequence, but only in a structure that **fails item 7's lax restriction clause** (the walking triangle). So it is not a model of items 1–8, and it does not refute (a) as the request states it ("in every structure interpreting items 1–8"). (a) holds in the ambient. Theorem A holds in that structure, which is consistent: Theorem A does not imply (a). No model of items 1–8 in which (a) fails is known. So the general statement "(a) for every graded sequence, from items 1–8" is still well posed. It does not need a side condition.
+
+**Does anything in the project need what is left?**
+- *(a) for a general sequence and a general Z → Y.* No consumer. The low cores need only the comparisons for T, which §§5.2–5.3 of the write-up give using L₁(t). My reduction in §1.19 runs from density to (a), not the other way. So (a) would not settle DENS.
+- *The k-cores.* Their consumer is S64 itself. Spec §6.9 uses three kinds of inv profile: the core, the low cores and the k-cores. With the k-cores, every profile the spec uses would have a finite term with its lifting rule. That is the question of whether SUB is a primitive in the no-universes measure. Their route is §1.20, which "Build one integrated Agda kernel" is checking.
+- So, **if §1.20 passes, r6 has nothing left that the project uses, and it should be closed rather than sent.** If §1.20 fails, the request's one question is the k-cores, with the pseudo constructor and the closure step stated. (a) would go in only as a secondary question.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

@@ -27,18 +27,23 @@ A **model** is a presentable (∞,1)-category 𝒦 with the structure below. �
 
 A proof should be finitary if possible: it should use the universal properties for finitely many diagrams, and not a colimit indexed by the points of C.
 
-**2 (fallback).** The same question for C = the free object on a finite pasting diagram of dimension n (a finite globular sum of globes of dimension ≤ n). Here descent already computes Hom_C(x, y), for a fixed vertex x and y varying over C. Already the case C = D², n = 2 is useful: it includes the question whether D² is 3-groupoidal, and if that is so, the statement of Question 1 holds for all groupoids C (below).
+**2 (fallback).** The same question for C = the free object on a finite pasting diagram of dimension n (a finite globular sum of globes of dimension ≤ n). Here descent already computes Hom_C(x, y), for a fixed vertex x and y varying over C. We have arguments, at the level of a sketch, for dimensions 1 and 2 (below). The first open case is dimension 3, for example C = D³.
 
 ## What is known
 
 - The statement is true in 𝒞. The homs between points determine the space of maps Dᵏ → C for each k, and hence C.
 - For n = 0 the analogous statement is false: D¹ has (−1)-truncated homs.
-- **It holds when C is a groupoid, provided D² is 3-groupoidal in the model.** Call this condition (D2). It is Question 2 for D².
+- **It holds for the free object C on a pasting diagram of dimension 1 or 2 (sketch).** Let x₀, …, x_k be the vertices of C, and let the generating homs between consecutive vertices be linear orders [m].
+  - *Slices.* The lax slice C ↓ x_j → C is contravariant over C, with fibres F_i that are finite products of the generating homs, or ∅.
+  - *Contravariant families glue maps.* Let X be a finite fibre product over C of such slices. For an object Z let D_Z(X) → C be the object whose maps from W → C are the maps W ×_C X → Z. It is a cocartesian fibration, with fibre Z^{X_i} at x_i. (The lifting property of its homs is checked only for a single slice.) By item 3, compatible maps between the fibres of X and Y give maps D_Z(Y) → D_Z(X), naturally in Z, and hence a map X → Y over C.
+  - *A meet.* The orders [m] have binary meets, with projections m ∧ m′ → m and m ∧ m′ → m′ and an invertible diagonal cell m ≅ m ∧ m. These glue to a meet on C ↓ x_j over C. Two parallel cells u, v of dimension ≥ 1 into C ↓ x_j over C are then both isomorphic to u ∧ v. So Hom_C(x, x_j) is 1-truncated for a generic x : W → C. Descent in the second variable gives the same for a generic pair, and so C is 2-truncated.
+  - In dimension 3 the generating homs are 2-dimensional. They have no meets, only their homs do, and we do not see how to glue those.
+- **It holds when C is a groupoid.** The argument uses that D² is 3-groupoidal, which is the previous item for C = D². Call this (D2).
   - *Monos are detected on points.* Let T be a groupoid and S → T a mono through which all points factor. Then S ≃ T, given (D2). Let P be T × D¹ with its arrow inverted over S. Every 1-cell of P is invertible, because it lies over a point of T. Let L be T × D² with its 2-cell inverted over S, and Z := Sub(L; ∅, 3), which is 3-groupoidal. By (D2) the maps T × D² → L and S × D¹ → L factor through Z. So the collapse T × (D¹ ⊗ D¹) → T × D² → Z extends to a map P ⊗ D¹ → Z. By 6 with (p, q) = (2, 1) it inverts the mixed cell, so T × D² → L factors through T × D¹. Hence L ≃ T × D¹ over T. Comparing the homs from the target 1-cell to the source 1-cell gives S ≃ T.
   - *Families over groupoids.* Let g : X → Y be a map over a groupoid B that is an equivalence at every point of B. The object of inverse data for g over B exists by 3, and is a mono into B through which every point factors. So g is an equivalence.
   - Apply this over C × C to the fibrewise (n − 1)-truncation of [D¹, C].
-- Given (D2), the same argument over the groupoid core of C shows, for every C satisfying the hypothesis, that Hom_C(x, y) is (n − 1)-truncated over U for all maps x, y : U → C with **U a groupoid**. What is missing is (D2), and the passage from groupoids U to arbitrary W.
-- The statement holds in every model that consists of ω-categories internal to an ∞-topos. There (D2) holds, and objects are determined by maps out of U ⊗ Dᵏ with U a groupoid.
+- Given (D2), the same argument over the groupoid core of C shows, for every C satisfying the hypothesis, that Hom_C(x, y) is (n − 1)-truncated over U for all maps x, y : U → C with **U a groupoid**. What is missing is the passage from groupoids U to arbitrary W.
+- The statement holds in every model that consists of ω-categories internal to an ∞-topos. There, objects are determined by maps out of U ⊗ Dᵏ with U a groupoid.
 - In general, objects need not be determined by such maps. Take pairs of an object of 𝒞 and a class of distinguished arrows, containing the equivalences and closed under composition, with maps that preserve the class. This structure appears to satisfy 1, 2, 4, 5 and 6. We have not checked 3. In any case it does not refute the statement: the class restricts maps W → C but not the cells between them.
 - Models that fail to be models: the arrow category of 𝒞 violates 6 (take P = (∅ → D¹), which has no cells of its own). Functors from objects of 𝒞 to spaces violate descent over lax colimits.
 

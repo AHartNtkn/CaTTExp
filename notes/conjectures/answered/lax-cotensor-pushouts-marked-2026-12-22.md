@@ -1,6 +1,6 @@
 # A sufficient strengthening by general marking rules
 
-This companion to `lax-cotensor-pushouts-analysis.md` gives a positive result on the other side of the question. It uses a presentation theorem as a mathematical input. It concerns the **strengthened** syntax, and does not assert that the extra mark judgments are admissible in T.
+This companion to `lax-cotensor-pushouts-analysis-2026-12-22.md` gives a positive result on the other side of the question. It uses a presentation theorem as a mathematical input. It concerns the **strengthened** syntax, and does not assert that the extra mark judgments are admissible in T.
 
 ## 1. Hypotheses
 

@@ -79,7 +79,10 @@ DagPacked.v
 DagGray.v
 Design/HeadKernel.v
 Design/HeadExamples.v
+Design/HeadReview.v
 Descent/DescLaxIndexCell.v
 Descent/DescBoundaryFaces.v
 Descent/HalfAdjointGeneral.v
 Descent/HalfAdjointCF1.v
+Schemes/Tower.v
+Schemes/EvidenceSubstModel.v

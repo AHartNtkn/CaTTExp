@@ -17,7 +17,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [lax-sc-completeness.md](lax-sc-completeness.md): the lax side condition accepts everything the weak model has.
 - [chosen-cells.md](chosen-cells.md): every cell a rule chooses, and what relates it to other cells with the same boundary. Adding a rule adds a row.
 - [comparison-triangles.md](comparison-triangles.md): why two chosen comparisons need a triangle, and the repair.
-- [conservativity-reduction.md](conservativity-reduction.md): surface conservativity for the kernel reduced to one coherence statement (GC). The check found (GC) and the word case false as stated; the repaired form (GC\*) is open.
+- [conservativity-reduction.md](conservativity-reduction.md): surface conservativity for the kernel reduced to one coherence statement (GC). The check found (GC) and the word case false as stated; the repaired form (GC\*) is open. Restricting the relation to ≈ᵣ does not avoid it (check of 2026-12-22).
 - [primitive-audit.md](primitive-audit.md): which primitives a standard definition could replace; new formers are checked against its §4.
 - [vestigial-review.md](vestigial-review.md): which design elements follow from the aims.
 - [no-go-reexamined.md](no-go-reexamined.md): what the "cannot be removed" results really show, and × as ⊗ plus marks.
@@ -76,6 +76,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [chapter8-brep-agda.md](chapter8-brep-agda.md): the Agda encoding of that reading.
 - [residuals-unary.md](residuals-unary.md): the residuals as single-input rules.
 - [slot-coherence.md](slot-coherence.md): (SLOT-coh), the coherence of planar substitution.
+- [residual-beta-gap.md](residual-beta-gap.md): the two gaps of the right residual's β, and the proposed primitive (CEN) that derives both.
 
 ## Ordinary mathematics (chapter 9)
 

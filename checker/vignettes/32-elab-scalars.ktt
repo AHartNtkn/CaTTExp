@@ -1,0 +1,18 @@
+-- Elaboration without global conversion, at the scalar case and at monads
+-- (notes/conservativity-reduction.md §7, ledger S66(c)). Each hole is filled
+-- by the settled filler (Q5.1 C, Q9.4 B) or reported. The scalar holes over
+-- (X, C, f, al, be : id2(f) -> id2(f)) are reported, not filled: this is the
+-- ambiguity report §7 asks for. Monad unit and associativity holes, whose
+-- identity boundary is 1-dimensional, are filled. The control with distinct
+-- 2-cells p, q in place of id2(f) is filled.
+import "prelude.ktt"
+check "monad unit law: inverse unitor inserted" (x : *) (t : x -> x) (mu : comp(t, t) -> t) (eta : id(x) -> t)
+  : t -> t := vcomp(?, vcomp(whiskR(eta, t), mu))
+check "monad assoc: associator inserted" (x : *) (t : x -> x) (mu : comp(t, t) -> t)
+  : comp(t, comp(t, t)) -> t := vcomp(?, vcomp(whiskR(mu, t), mu))
+fail "scalar: hole between A;B and (al;be) whiskered" (X C : *) (f : X -> C) (al : id2(f) -> id2(f)) (be : id2(f) -> id2(f))
+  : vcomp2(whiskR3(al, id2(f)), whiskL3(id2(f), be)) -> whiskR3(vcomp2(al, be), id2(f)) := ?
+fail "scalar: A;B vs B;A (the braiding)" (X C : *) (f : X -> C) (al : id2(f) -> id2(f)) (be : id2(f) -> id2(f))
+  : vcomp2(whiskR3(al, id2(f)), whiskL3(id2(f), be)) -> vcomp2(whiskL3(id2(f), be), whiskR3(al, id2(f))) := ?
+check "control: same shape with distinct 2-cells (pasting)" (X C : *) (f g h : X -> C) (p : f -> g) (q : g -> h) (al : p -> p) (be : q -> q)
+  : vcomp2(whiskR3(al, q), whiskL3(p, be)) -> vcomp2(whiskL3(p, be), whiskR3(al, q)) := ?

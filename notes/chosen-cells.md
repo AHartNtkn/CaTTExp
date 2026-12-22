@@ -93,7 +93,7 @@ The last two are the ones that are easy to write by accident, since they read as
 
 | Rule | Cells it introduces | A second cell with the same boundary | Verdict |
 |---|---|---|---|
-| (SLOT-coh) | coherences for planar substitution | | (K) |
+| (SLOT-coh), all forms (bare, `inv` cells, rewriting and cylinder; `slot-coherence.md` §2.6; tensored form over Π ⊗ J, §2.7, whose (HR) cells are also identities semantically, `kernel-soundness.md` §41.1, joined to any other by (K)) | coherences for planar substitution; over a cylinder, the (HR) comparisons | another (SLOT-coh) head with the same boundary; **a slot-law cell built through BREP's rows (Lemma R) with the same boundary** | (K) against other heads. Against BREP-built cells: **open**. They are not joined by any given rule (`reviews/slot-coh-rewriting-collapse-test-2026-12-22.md` §3; owner "Settle chapter 8's multimap judgment") |
 | (A1), (C1′), (a′) | marks on canonical comparisons | | (P) |
 | Gap marks: (declared), (target), (source), (closure), (cells), (MIX-intro) | marks | | (P) |
 | Universal multimaps, rows, (GB-cut), (GB-dcut) | c with ε; d with its comparison | two goals over one b | (F). They are derived from BREP with the marks above. The shape-pair multimap is derived too, and must not also be given |

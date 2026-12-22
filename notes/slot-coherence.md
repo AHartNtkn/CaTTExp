@@ -173,15 +173,158 @@ This is (HR) for every bare head, by this argument. Agda checks it at one head, 
 
 The α's collapse g with h in each copy. Then s_g and s_h have one rule and form one group, with σ_α as its edge. Without σ_α, the inverted device would have the loop s_g, e α₀, s_h⁻¹, α₁⁻¹ e. In the collapsed reading, that loop is the two parallel vertices, and σ_α fills it.
 
-*Soundness, as a sketch at argument level.* An inverted tree is contractible, so each group's cells form a contractible space of 2-cells between its collapsed faces. The rewriting argument then applies to the group's single rule.
-- The squares are parallel only after the node collapse, and the fillers' faces carry whiskered node cells. So this needs the group collapse to be compatible with the node collapse, a fibred form of §2.4's step.
-- That compatibility, together with §2.4's own step, is what remains to check.
+*Soundness:* see §2.6 (T2). The node collapse (T1) and the compatibility of the group collapse with it are proved there. What remains is Claim D, for rule systems beyond the bare cylinder.
 
 (HR) for a head over a Π with inv 2-cells between nodes is then an instance, by the same argument as for bare heads. Agda checks it at H : g ⇒ h over Πα (`BrepMMSlotCohExamples` §6c, `cyl-cells`), both in the telescope and at a context. It also checks that the filler written the other way is accepted, and that the context without σ_α and the one with two parallel fillers are refused.
 
 **Not reached yet.**
 - Π with cells of dimension ≥ 3 between nodes. Their cylinder needs fillers of dimension ≥ 4 over squares, which are refused for now. The general form is a group's cells forming a pasting context desuspended twice, at every dimension. Open, owner this thread (S40(e1)).
 - *Lax squares* (directed cylinders) belong to §2.3's form. §5.3 does not ask for them.
+
+### 2.6 One formulation for every invertible context
+
+§§2.2, 2.4 and 2.5 are three decidable tests for a single condition. This section states that condition, proves soundness once for it, and says how each test implies it. The directed form §2.3 is lax and is not covered here (see the end of this section).
+
+**Contexts.** A *planar inv-computad* Π consists of:
+- objects;
+- unmarked nodes (x₁ … xₙ ▸ y);
+- cell entries of any dimension k ≥ 2, each marked `inv`, between parallel (k−1)-dimensional terms over the earlier entries.
+
+Those boundary terms are built from bare heads only: Π's variables, lists, slot actions and `coh`. These can be interpreted in any planar ∞-operad, so O⟨Π⟩ is defined stage by stage, even when an earlier stage is not aspherical.
+
+Let O⟨Π⟩ be the planar ∞-operad that Π presents. It is generated freely by the nodes, and each cell entry is attached as an invertible cell.
+
+**Lemma I (identification).** Attaching an invertible k-cell at arity (x⃗; y) along a parallel pair (a, b) of (k−1)-cells is the pushout along F(S^{k−1}) → F(D^k) at that arity. Here F is the free planar ∞-operad on a signature of spaces. This is right for cells between composites too, since the free–forgetful adjunction uses the underlying signature of all operations.
+
+In 𝒱, the inv cells are exactly the cells of the cores of the multimap objects (marks soundness, Lemma T). So a k-cell with a given boundary is a map D^k rel S^{k−1} into a core, that is, a path.
+
+So O⟨Π⟩ is the free planar ∞-operad on the nodes, with one path adjoined for each cell entry, in order.
+
+**Definition.** Π is **aspherical** when every space of operations of O⟨Π⟩ is discrete, that is, homotopy equivalent to a set.
+
+**The rule.** For A over Π with allowed heads and lowest maps s₀, u₀ : X → Y:
+
+  SC_gen(Π, A) :⟺ Π is aspherical, ⟦s₀⟧ and ⟦u₀⟧ lie in one component of O⟨Π⟩(X; Y), and every object and every class occurs in A.
+
+Here X and Y may be list objects, read in the monoidal envelope. A class is a component of the generating nodes under the cells. As in §2.5, fullness only keeps a head from being vacuous.
+
+**Theorem A (soundness, once).** With the interpretation package of §4, (SLOT-coh) under SC_gen is sound in 𝒱, and parallel heads are joined at every level.
+
+*Proof.*
+- Let 𝒱^≃ be the planar ∞-operad of the cores of 𝒱's multimap objects. It is a planar ∞-operad because composition is functorial on cores.
+- An argument σ : Π in 𝒱 determines a map of planar ∞-operads φ : O⟨Π⟩ → 𝒱^≃, unique up to contractible choice. This goes by induction on the entries, using the universal property of each pushout (Lemma I) and t ≃ φ⟦t⟧ for the boundary terms (§4).
+- Since O⟨Π⟩(X; Y) is discrete, the space of paths from ⟦s₀⟧ to ⟦u₀⟧ is contractible when they share a component. φ maps this contractible space into 𝒱's path space, and the head is interpreted by the image of the essentially unique path. 𝒱's own path spaces are not contractible; only the image is determined.
+- At higher levels the head is interpreted by fillers in those contractible spaces, as in §4. ∎
+
+*Why asphericity, and not only one component.* Without it, two paths in one component may differ, and the rule would identify them. Examples are two parallel squares (§2.5) and two parallel cells between nodes (§2.4).
+
+**The decidable tests.**
+- **(T0) Bare (§2.2): aspherical. Proved.** O⟨Π⟩ is the free planar ∞-operad on a set of operations. Planar trees have trivial automorphism groups, so the free formula has no homotopy quotients, and its operations are the discrete set of planar trees.
+- **(T1) Cells between nodes (§2.4): aspherical, and O⟨Π⟩ ≃ O⟨Π/∼⟩, the free operad on the classes. Proved.**
+  - Cells between generating nodes, and cells between those cells, lie in the *generating signature*. For each arity, the generating space is the realization of the inverted cells over the nodes of that arity.
+  - The reason: the corolla summand G(x⃗; y) is a union of components of F(G)(x⃗; y). So every sphere through it factors through the unit G → UF(G), and F preserves pushouts.
+  - The free planar ∞-operad on a signature of spaces is again given by the tree formula: ∐ over planar trees of products of generating spaces. There are no quotients because the trees are planar, and nullary vertices are included (Gepner–Haugseng–Kock, analytic monads).
+  - A globular pasting context, with all its cells inverted, has contractible realization. So each class contributes a contractible generating space, which is equivalent to a point. Hence O⟨Π⟩ ≃ O⟨Π/∼⟩, which is discrete by (T0).
+  - The pasting condition is what makes each class contractible. Parallel cells or a loop give a circle.
+  - This replaces the earlier "the §2.4 step" by a proof.
+- **(T2) Squares as rules (§2.5): reduced to one statement, Claim D.**
+  - (T1) applies first, to the cells between nodes.
+  - A filler must sit at its squares' own arity, unwhiskered. Its lowest maps, read as a rule, must be the squares' rule. A filler on f ∘ (s_a s_b⁻¹) would not kill the loop s_a s_b⁻¹. Agda enforces this (`atArity` in `faces`; refused case `whσ`).
+  - Attach all groups at once over the discrete O₀ = O⟨nodes and node cells⟩, relative to K₀, the source and target components of O₀(x⃗; y) for each group. These components are contractible, and each filler's boundary lies in O₀ together with its own group's squares.
+  - A group is then a tree of paths whose edge loops form a basis of π₁. So (K, K₀) ≃ (K₀ ∪ D¹) rel K₀: the group is equivalent to adjoining one path.
+  - The fillers' faces carry whiskered node cells, and these are equivalent through (T1) to faces between the squares themselves. Since homotopy pushouts are invariant under equivalence of diagrams, the attachment is unaffected. This is the "fibred compatibility" that the review of PR 1719 asked for.
+  - What remains is the free planar ∞-operad on the classes, with one path adjoined per rule l ~ r between trees, for an orthogonal LPO-terminating system.
+  - **Claim D:** that ∞-operad is discrete, with components the normal forms.
+  - Claim D is a homotopical Squier theorem for planar operads, in the case with no critical branchings. For the cylinder of a bare Π, Claim D holds by §2.5's argument (the operad P), which itself depends on the planar Boardman–Vogt step still to be checked. In general it is open, and it is posed in its general form, any presentation with fillers, in `conjectures/outbox/planar-operad-squier.md`.
+  - **Attempted directly here:** for an orthogonal system, each component's cubical complex has words as vertices and sets of independent redexes as cubes. It looks contractible by collapsing along the innermost-leftmost normalization strategy. That is Guiraud–Malbos's argument in the strict (ω,1) setting. Comparing it with the homotopy pushout is the open step.
+
+**Not covered.** The directed form §2.3 is lax: its cells are not inverted, so O⟨Π⟩ is a planar (∞,2)-operad and asphericity is the wrong notion. Its condition is L's (contractibility in 𝔉 in the directed sense). A single formulation that also covers §2.3 would replace "discrete" by "the hom (∞,1)-categories are posets with contractible intervals". Not attempted. **Owner: this thread (S40(e1)).**
+
+### 2.7 The tensored form: one rule for every context and every cylinder (E20)
+
+§§2.2–2.6 test a context Π directly. The span translation also needs heads over the cylinders of Π: over Λ-spans, over iterated cylinders, and over the cylinder over [2] (`kernel-soundness.md` §41.2). Testing those cylinders directly fails in three ways:
+- they are not linear (item 6 there);
+- they mix `inv` fillers with directed spine cells (item 9);
+- they raise the dimension by one at each step (item 8).
+
+So the rule does not test them. It tests Π, and builds the J-direction structurally.
+
+**Shapes.** A *shape* J is a finite unary computad:
+- objects;
+- arrows, which are not `inv`;
+- `inv` cells of dimension ≥ 2 between composites of arrows.
+
+The shapes used are generated by:
+- [1] = (0 → 1);
+- gluing along an object: Λ = (0 ← r → 1), and [2] = (0 → 1 → 2) with a composite arrow and an `inv` 2-cell from the composite of the two arrows to it;
+- finite products, with an `inv` square for each pair of arrows.
+
+**The tensor Π ⊗ J.** It has one generator (c, j) for each entry c of Π (an object, a node or a cell) and each generator j of J, of dimension dim c + dim j. Its boundary is the Gray (Leibniz) formula ∂(c ⊗ j) = ∂c ⊗ j ∪ c ⊗ ∂j, computed by recursion on the boundary terms as in `reviews/lemma-cyl-check-2026-12-22.md` §3. Marks:
+- (c, j) is `inv` iff c is `inv`, or j is `inv`, or dim c ≥ 1 and dim j ≥ 1;
+- it is directed iff c is directed and j is an object;
+- it is unmarked otherwise. These are the copies of objects and nodes, and the legs e_{x,a} = (x, a).
+
+At J = [1] this is §41's Cyl(Π): copies (c, 0) and (c, 1), legs (x, a), squares (f, a), and fillers (c, a). The fillers are `inv` even for directed c (items 1–5).
+
+**The projection.** π_J : Π ⊗ J → Π sends:
+- (c, j) to c when j is an object;
+- (c, j) to the identity on the projection of its boundary otherwise.
+
+It extends to terms, and it sends allowed heads to allowed heads. A (SLOT-coh) head over Π ⊗ J goes to a (SLOT-coh) head over Π.
+
+**The rule.**
+
+```
+(SLOT-coh⊗)    Π ⊗ J ⊢ A    SC⊗(Π, J, A)    Γ ⊢ σ : Π ⊗ J
+              ─────────────────────────────────────────────
+                    Γ ⊢ coh^mm_{Π,J,A}[σ] : A[σ]
+```
+
+  SC⊗(Π, J, A) :⟺
+  1. **Base:** Π passes one of the tests of §§2.2–2.6: bare, directed spine, `inv` cells, rewriting, or the combined form (`inv` node cells together with directed spine cells, collapsed as in §2.4 with §2.3 on the spine). The test is applied to Π alone, never to Π ⊗ J. Theorem B's directed step uses the combined form's collapse.
+  2. **Heads:** A's heads are allowed (§2.2), including (SLOT-coh⊗) heads over sub-tensors Π′ ⊗ J′.
+  3. **Coherence:** the two top faces of π_J(A) have equal images in Π's strict device. That device is F_mm(Π/∼) for the `inv` forms, where it is enough that the lowest maps agree, and the strict Gray device 𝔉_mm of §2.3 for directed cells.
+  4. **Variables:** Π is the least subcontext of itself that contains the variables of π_J(A), so the telescope is the tensor of the head's own context (item 12). Fullness is read on Π ⊗ J.
+
+At J = pt this is the base rule, so the base rule is the special case. For J ≠ pt, every head is coherence case and `inv`.
+
+Base-rule heads still occur *inside* A, of either case. For example, h₀ and h₁ in HR_h are base-rule heads over Π, substituted along the inclusions Π → Π ⊗ J at the objects of J. What is coherence case is the new head, not its subterms.
+
+**The (HR) cells are instances.**
+- For a head h : s ⇒ t over Π of either case, HR_h : h₁ ; S_t ⇛ S_s ; (h₀ ▹ e) lives over Π ⊗ [1].
+- π sends the squares and σ's to identities, and both h₀ and h₁ to h. So π(HR_h) has the two faces h ; 1 and 1 ; h, which have one image. Condition 3 holds, and HR_h is accepted as an `inv` coherence-case head (items 10 and 11).
+- The Gray tiles σ_β ⊗ α₁ and β₀ ⊗ σ_α project to 1 ⊗ α and β ⊗ 1. Their faces have equal images, so they are accepted (item 9).
+- The composition law over [2] (item 15): π sends both faces, the HR cell along the composite leg and the paste of the two HR cells, to h. So it is accepted.
+- So are Λ (item 13) and iterates [1]ⁿ (item 14).
+
+**Theorem B (soundness).** Assume the closed formula for J:
+- P ⊗ J ≃ P × |J|^⊔;
+- the hom-object of Π ⊗ J at (x⃗ at levels j⃗; y at level j) is 𝓔_Π(x⃗; y) when every jₖ ≤ j in |J|, and is empty otherwise;
+- under this equivalence the (c, j) with j not an object become identities.
+
+Then (SLOT-coh⊗) is sound, its heads are `inv`, and parallel heads are joined.
+
+*Proof.*
+- A's faces lie in one hom-object of Π ⊗ J. That hom-object is equivalent to 𝓔_Π(x⃗; y), and the equivalence sends A's faces to π_J(A)'s faces.
+- By condition 3 and the soundness of the base test, the space of fillers between those faces is contractible:
+  - for the `inv` forms by Theorem A, since the device is discrete;
+  - for the directed form by L's argument on 𝔉_mm. Its hom ω-categories are Steiner complexes, whose only invertible cells are identities, as in `kernel-soundness.md` §41.1, "Uniqueness".
+- So the head is interpreted by a point of a contractible space, and it is `inv`. ∎
+
+**The closed formula** P_{Π⊗J} ≃ P_Π × |J|^⊔ holds for every shape J (`kernel-soundness.md` §41.3, at argument level and checked in `reviews/slot-tensor-check-2026-12-22.md`).
+- The proof uses Higher Algebra 2.4.3.18 over BM, so it works for any target.
+- It goes by induction on J's cells. Arrows are handled by Lemma Cyl and Cyl′ (§§41–41.1), and `inv` cells by the same extension argument.
+- So Theorem B holds unconditionally, at argument level.
+
+**What this replaces.** Linearity, spine position and dimension are never tested on a cylinder. So items 6–9 of §41.2 are not conditions any more. Cylinders get their higher cells by construction.
+
+**Completeness gap (not soundness, and not an input to C5⁺).** For a Π with `inv` cells of dimension ≥ 3 between composites, the base test (§2.5) still refuses, so heads over such Π, and their tensors, are refused. The gluing needs no more than this. **Open, owner this thread.**
+
+**Status.**
+- The rule and Theorem B are at argument level. They were checked against all 15 items of §41.2, including Theorem B's use of §41.1's uniqueness (`reviews/slot-tensor-check-2026-12-22.md`, PR 1851).
+- There is no Agda: the formalization is moving to Rocq, and no new large Agda work goes into chapter 8. The smallest checks of §41.2 are argued here, and they are the first tests for the Rocq port:
+  - items 10 and 11 at Π = (x, y, f, g, α : f ⇒ g directed);
+  - Π with one `inv` 3-cell.
 
 ## 3. What becomes redundant
 

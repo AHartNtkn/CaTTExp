@@ -30,7 +30,7 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 5 | Object marks as data: grpd_k, linv_p via SUB (S74, S78) | the k-core datum; agrees with Cat_{k−1} membership | **[argument]** Theorem M §10.3, in ∞Cat^coind | S78: "Derive groupoid marks from the core" |
 | 6 | trunc n as a datum (§9) | the filler of the universal parallel pair over P_{n+2}(C) | follows from rows 5 and 8 (finite limit) and INIT for ‖A‖_n (row 11) | this thread (to write out) |
 | 7 | Heads: Inv projections, trinit_Δ, trpd_{Γ′} (§5) | as DES; T-init and O-pd witnesses | DES under row 4. (T-init) and (O-pd) are **[paper]** spec §9.1 (F10d) | this thread (check T-init's soundness reference) |
-| 8 | BREP: form, leg, cone, intro, β, η, higher (C1)–(C4), mark (§6) | ∀Δ.Φ := Φ evaluated at the initial model μΔ, i.e. the limit over Mod(Δ) of Φ; for Φ = X it is μΔ | Φ = X: **[cited]** Adámek–Rosický, spec §9.3 Semantics. *(Corrected by the check: this covers existence of μΔ only.)* **β for an open body: [open over L]** (review §§1, 3). General Φ and the higher clauses (C1)–(C4): **[open, to check]** | semantics: this thread. Syntax (S52(b…)): "Encode BREP at general diagrams" |
+| 8 | BREP: form, leg, cone, intro, β, η, higher (C1)–(C4), mark (§6) | ∀Δ.Φ := Φ evaluated at the initial model μΔ, i.e. the limit over Mod(Δ) of Φ; for Φ = X it is μΔ | Φ = X: **[cited]** Adámek–Rosický, spec §9.3 Semantics. *(Corrected by the check: this covers existence of μΔ only.)* **β for an open body: [sketch, checked twice]** by Theorem R (§21); was open over L (review §§1, 3). General Φ and the higher clauses (C1)–(C4): **[open, to check]** | semantics: this thread. Syntax (S52(b…)): "Encode BREP at general diagrams" |
 | 9 | Instances of BREP: lim, colim, ⟦Γ⟧, ⊗, residuals (§6, §8) | lax limits, oriented colimits, free objects, Campion's Gray tensor and its closures | lim: Loubaton's lax completeness + B17 **[paper]**; colim: Theorem A′ **[paper]**; ⟦Γ⟧: free-objects-proofs §4.2; ⊗/\: Campion 2311.00205 **[paper]**. That BREP's reading of each *is* that object is spec §§6–8 at argument level | relative to row 14 for ⊗, I and the residuals (review §4); `couni` and the colimit heads: `limits-free-soundness.md` §12.2 |
 | 10 | FULL, SUB (§6, §6.9) | full sub-object on a property of points; wide sub-object by invertibility profile | **[argument]** Theorem M §10, in ∞Cat^coind | — |
 | 11 | INIT (derived from BREP, B.1) | initial models for limit-preserving accessible targets | **[cited]** Adámek–Rosický; Kerodon 9.4.9, 9.5.1–2; spec §9.3 | this thread (row DESC/INIT) |
@@ -293,7 +293,7 @@ The repository has this argument for chapter 8 alone (Theorem S40(a)′ part 3).
 
 ## 17. Theorem K: hypotheses, revised (replaces §11)
 
-1. Theorem R (§14, §18, §20), checked once with repairs adopted; remaining: §20.1's confirmation and a second reading. This includes BREP-β over L, also at Φ = X.
+1. Theorem R (§14, §18, §20, §21): sketch, checked twice; presentations by Reedy induction over the cube category (§21 item 3). This includes BREP-β over L, also at Φ = X.
 2. DESC: transfer to the coinductive theory, and a marked B17 (§16).
 3. INIT's derived lax clause: the side condition (PW), now stated (§19).
 4. Rows 5 (S78), 14, 15, 20 (S40), 22 and gap marks, \ᵐ ("Get the groupoid core by comprehension"), and 16 (S76).
@@ -382,3 +382,19 @@ What the argument actually needs is this. **(AF-nat)** The presheaf J ↦ Y^{N J
 - *(a) Powers created by the forgetful functor.* If Nikolaus's category 𝒜 is closed under simplicial powers in 𝐌, with U creating them, then J ↦ Y^{NJ} is a functor into 𝒜 and (AF-nat) holds. This is a statement about Nikolaus's monad being simplicially enriched. To check against Nikolaus (2011), "Algebraic models for higher categories".
 - *(b) Replace Y^{NJ} by an algebraically fibrant replacement in Fun(𝒥^op, 𝒜).* 𝒜 is combinatorial and Quillen equivalent to 𝐌, so the projective structure on Fun(𝒥^op, 𝒜) exists. A fibrant replacement R of J ↦ F(Y^{NJ}) is a diagram in 𝒜 (restrictions are algebra maps) and is pointwise equivalent to Y^{NJ}. Projections then hold strictly as algebra maps, but "constant points take constant values strictly" holds only for points in the image of restriction, which is exactly how (I) is used.
 Route (b) needs nothing beyond what is cited. **Adopted: route (b)**, with (a) as a simplification if it holds. **[sketch]**
+
+## 21. Theorem R after its second reading (`reviews/theorem-r-second-reading-2026-12-22.md`, 2026-12-22)
+
+The second reading passes §§2, 3 and 6 of the first review (Lemma P included) at sketch level, with one correction and one simplification. Both are adopted.
+
+1. **FULL (corrects §18.2).** Full_J(j) is the full sub-object of L(j) on the points x for which c(x) has the marks **on all of j/J**, not only at j. Otherwise transitions can fail to exist. For example, a map A → B can be an equivalence at r and not at an end, and then the transition ⊤ → ∅ would be needed. With the mark required over j/J, transitions restrict because j′/J ⊂ j/J for j → j′. SUB is unaffected.
+2. **Shapes (simplifies §§14, 18, 20).** Powers Λⁿ of the single span suffice, with end faces and projections. Then j/J is always an end face, so cosieves reduce to end faces. Longer spines, Segal shapes, the triangle and property (F) are all dropped. Write □_Λ for this **cube category**: the objects are the Λⁿ, and the maps are generated by end-face inclusions and projections.
+3. **Presentations (replaces §18.6, §20.1 and §20.2).** □_Λ is an Eilenberg–Zilber Reedy category: projections are degeneracies and end faces are faces, so every cube is uniquely a degeneracy of a non-degenerate root. Take a Reedy-fibrant □_Λ^op-diagram J ↦ Y_J in 𝓜_or presenting J ↦ 𝒱^J. Choose fillers by induction on the non-degenerate root.
+   - At a **degenerate** cube, the fillers are the restrictions of the root's fillers along the projection.
+   - At a **non-degenerate** J, the faces' fillers are already chosen and agree on shared sub-faces (induction). A lifting problem at J maps to a compatible family of solved problems in the matching object M_J. Since Y_J → M_J is a Reedy fibration and the generator is a trivial cofibration, a filler at J over those solutions exists. Choose it.
+   Then every restriction, face or projection, preserves chosen fillers, i.e. it is a map of 𝒜_or.
+   **Theorem L needs only this.** S_L(Y) := 𝒜_or(R_L(–), Y) (`models-comparison-extensions.md` §B.3) is an L-model with strict substitution for *every* algebraically fibrant Y, functorial along maps of 𝒜_or. Nikolaus's algebraically fibrant objects are objects with *any* chosen fillers for the generating set, with no further axioms, and their maps are the maps preserving the choices. So no AWFS is needed, and §20.2's route (b) is superseded. Contractible packages are chosen by the same induction. **[sketch; checked in outline by the second reading]**
+4. **Three points the second reading makes explicit** (its §2). Semantic data are limited to families with the properties Lemma P gives. Graphs and leg squares are chosen by the same induction. The graph of an identity is not required to be degenerate.
+5. **Lemma P without (PW).** Lemma P holds for the full source grammar without (PW). In Lemma P the span only *indexes* a diagram, whereas (PW)'s failure needs a directed interval in a Gray slot. So the two do not conflict.
+
+**Status of Theorem R:** sketch, checked twice. **BREP-β over L: argument level (sketch)**, given the presentations of item 3. Row 8 moves from open to sketch.

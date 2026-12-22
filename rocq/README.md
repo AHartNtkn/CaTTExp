@@ -154,6 +154,8 @@ python3 verify_negatives.py --rocq > ConeNegatives.v
 rocq compile -Q . CaTTExp ConeNegatives.v
 ```
 
+`cattexp-reference --shared FILE` checks a kernel certificate of `kcheck --rocq-ops DIR --rocq-shared`: the operations rows, then a line `schedule` and one action per line (`0 b n c` a context, `1 h` a head, `2 kind value` a former's premises, `3 b n c t s₀ t₀ …` a claim; zero-based ids), with `check_shared` (`Kernel/Shared.v`). The format is described in the project folder's `rocq-handoff/kernel-certificates.md`. With `SHARED_TRACE` set, it also prints how many actions were accepted.
+
 ## Theorems and remaining scope
 
 `GraySupport.v` defines the direct variable-form Gray rule.

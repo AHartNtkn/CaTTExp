@@ -1,6 +1,12 @@
+> **Filed 2026-12-22 (thread "Settle what the surface may identify", ledger S66(c)).** This is the researchers' answer to r7 with (D), [pinned at c52aa8b6](https://github.com/AHartNtkn/CaTTExp/blob/c52aa8b6/notes/conjectures/outbox/semistrict-surface-heads-r7.md).
+>
+> **Claim.** Q1 as quantified (over further pure mark rules) is false in dimension 1. A further rule with a generic premise over f : W → W uses its specialization at f := 1_W, where i ; f and f ; i become literally equal. Evidence repaired in the generic premise then specializes differently inside an opaque application. The case with no further rules is left open.
+>
+> **Checked** correct (`../../reviews/semistrict-surface-heads-r7-display-analysis-check-2026-12-22.md`, PR 2148). The check also finds that BREP/INIT has the same shape, so Q1 fails with no further rules. The design response, faithfulness modulo unfolding, is in `../conservativity-reduction.md` §9.
+
 # R7 with (D) | Specialization of a marked family
 
-**Q1 as quantified in §6 is false. The least dimension is 1.** The same counterexample settles Q2(i) for the same class of extensions. It uses one **pure mark rule** as permitted in [the request](semistrict-surface-heads-r7.md) §3 (version of PR 2119, commit `c52aa8b6`). All term formers are those of §§1–2. No rigid former is made congruent. The new rule has no pattern on the map it marks. This also answers Q3.
+**Q1 as quantified in §6 is false. The least dimension is 1.** The same counterexample settles Q2(i) for the same class of extensions. It uses one **pure mark rule** as permitted in [the request](https://github.com/AHartNtkn/CaTTExp/blob/c52aa8b6/notes/conjectures/outbox/semistrict-surface-heads-r7.md) §3 (version of PR 2119, commit `c52aa8b6`). All term formers are those of §§1–2. No rigid former is made congruent. The new rule has no pattern on the map it marks. This also answers Q3.
 
 Q1 quantifies over all finite sets of further rules. One admissible extension therefore suffices for a negative answer. The case of the empty set remains separate. The example needs no change to the text of (D), including its exception for mark leaves. The separation uses the non-degeneracy in §4 item 10 at the same strength as item 5.
 
@@ -194,11 +200,11 @@ There is an even shorter raw proof for this version. Replace \(O\) by the same t
 From this directory, with the repository's checker on the path, run
 
 ```sh
-kcheck semistrict-surface-heads-r7-display-analysis.ktt
-python3 semistrict-surface-heads-r7-display-analysis.py
+kcheck semistrict-surface-heads-r7-display-analysis-2026-12-22.ktt
+python3 semistrict-surface-heads-r7-display-analysis-2026-12-22.py
 ```
 
-- The [checker file](semistrict-surface-heads-r7-display-analysis.ktt) passed 26 items, including two expected rejections at the generic left boundary. It also checks the specialized application, the two comparisons for \(K\) and their inverses, and the comparison used to transfer invertibility to \(z\). It uses the available inv mark on the opaque parameter. It does not implement \(H\), conversion or (3).
-- The [finite syntax check](semistrict-surface-heads-r7-display-analysis.py) distinguishes both written subjects and evidence constructors. It checks 163,220 candidate arguments to \(R\) and 12,768 instances of (5) on trees of sample arguments. A negative control checks that allowing the selected substitution would invalidate the equation.
+- The [checker file](semistrict-surface-heads-r7-display-analysis-2026-12-22.ktt) passed 26 items, including two expected rejections at the generic left boundary. It also checks the specialized application, the two comparisons for \(K\) and their inverses, and the comparison used to transfer invertibility to \(z\). It uses the available inv mark on the opaque parameter. It does not implement \(H\), conversion or (3).
+- The [finite syntax check](semistrict-surface-heads-r7-display-analysis-2026-12-22.py) distinguishes both written subjects and evidence constructors. It checks 163,220 candidate arguments to \(R\) and 12,768 instances of (5) on trees of sample arguments. A negative control checks that allowing the selected substitution would invalidate the equation.
 
 These tests check specific syntactic steps. The rule induction and the use of item 10 for non-inhabitation are mathematical arguments.

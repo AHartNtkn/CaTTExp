@@ -1,8 +1,8 @@
 # Check: outgoing commas and one-step absorption (round six, revised answer)
 
 Thread "Extend classifiers and fibration colimits", 2026-12-22. Independent reading of two notes of the researchers' revised round-six answer, as of commit 6f45371b:
-- `conjectures/outbox/invertibility-cores-exactness-r6-outgoing.md` ("Outgoing lax commas with a variable source");
-- `conjectures/outbox/invertibility-cores-exactness-r6-absorption.md` ("One-step absorption at cut one").
+- `conjectures/answered/invertibility-cores-exactness-r6-revised-outgoing-2026-12-22.md` ("Outgoing lax commas with a variable source");
+- `conjectures/answered/invertibility-cores-exactness-r6-revised-absorption-2026-12-22.md` ("One-step absorption at cut one").
 
 The question is `conjectures/outbox/invertibility-cores-exactness-r6.md`. The other notes of the answer (`-revised`, `-remaining`, `-localisation`) are read by another thread.
 

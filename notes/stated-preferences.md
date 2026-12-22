@@ -49,7 +49,7 @@ None of these depends on uniform L, except where the last column says so.
 
 **Sections (Q3.3 D).** W 2026-11-24: "One option, which would get you the kind of ergonomics that I think you were gesturing at, is to have local environments and declarations". This was offered as an option, over uniform L's marks. It was adopted on 2026-12-16 on measurements over two-tier L, so it rests on those.
 
-**How surface choices are made.** 2026-11-20: "When we actually do get to the implementation side, I'd like to be much more involved with the process. Having, you know, different ergonomic aspects and capabilities explained to me fairly slowly and deliberately to make sure I fully digest what's being made." This asks for explanation. It does not reserve the choices, which standard 3 leaves to the evidence. Q2.2–Q9.4 were settled by evidence on 2026-12-16 without being explained to Anthony. The explaining is still owed and is ledger row T7.
+**How surface choices are made.** 2026-11-20: "When we actually do get to the implementation side, I'd like to be much more involved with the process. Having, you know, different ergonomic aspects and capabilities explained to me fairly slowly and deliberately to make sure I fully digest what's being made." This asks for explanation. It does not reserve the choices, which standard 3 leaves to the evidence. Q2.2–Q9.4 were settled by evidence on 2026-12-16 without being explained to Anthony, so they are **provisional** until the walkthrough has covered them (ledger T7). §4.1 says which to start with.
 
 ## 3. The preferences P1–P14
 
@@ -58,7 +58,7 @@ The project standards are Anthony's rules for the project. Where a row below onl
 | # | what holds | the words | note |
 |---|---|---|---|
 | P1 | No universes, ever. | 2026-11-18: "'U0 for now, U_fp later?' how about neither, ever?" | Standard 5. On Lawvere-style binders the words are weaker than the old "welcome": W 2026-11-21, "I would not be opposed to some adaptation of (co)end calculus concepts, if possible." |
-| P2 | No definitional β/η **in the kernel**; universal properties are witnessed by cells. | 2026-11-18: "'Definitional β for FREE-ELIM' I don't like it, and it clashes with the core aesthetic of the theory." | Standard 5 does not say "in the kernel", but the quote is about a kernel rule, and the 2026-11-22 words in §1 endorse strictness in the surface. So P2 is no argument against a strict surface. |
+| P2 | No definitional β/η **in the kernel**; universal properties are witnessed by cells. | 2026-11-18: "'Definitional β for FREE-ELIM' I don't like it, and it clashes with the core aesthetic of the theory." | Standard 5 does not say "in the kernel". The quote is about a kernel rule, and the 2026-11-22 words in §1 endorse strictness in the surface. So the notes read standard 5 as being about the kernel, and do not cite it against a strict surface. The coordinator is putting that wording to Anthony (2026-12-22). |
 | P3 | Rule classes matching the aesthetic of published CaTT variants. | Project brief, 2026-11-18. | Standard 5. |
 | P4 | The most general version until there is a concrete reason to specialise. | 2026-11-18: "All I meant was that we should steer towards the most general version until we have a concrete reason to do otherwise." | Standard 4. This reply was what led to uniform L. The words of 2026-12-16 in §2 limit it: a theory is not more general for having models that do not match 𝒦 (spec §0.4). |
 | P5 | A growing list of extra rules is a defect. | W 2026-11-21: "'a growing list of extra rules' that's actually extraordinarily bad." | "Seek a small fixed set of general principles" is the notes' conclusion from it. |
@@ -88,6 +88,18 @@ Two items elsewhere are also questions or remarks rather than decisions:
 | Q7.2, pattern matching with β inserted; Q9.3, the same for families | called β "the same kind" of cell as Q0.3 inserts | stands: β is `inv` by BREP's head marks (measured), and β is not part of ≈, so it is inserted under either answer to Q0.3 | – |
 | Q8.3, implicit currying | same | stands on `15-multimaps`: the types fix each step, and only invertible cells are inserted | – |
 | The inserter in `checker/` (`insert.rs`, `fill.rs`), S73(a), `surface-producers.md` | built for insertion | useful under either answer, since a strict surface that is re-checked needs the same cells. Not evidence for insertion. | S73's owner |
+
+### 4.1 Where the walkthrough should start
+
+All of Q2.2–Q9.4 are provisional (§2). They were measured with the two-tier checker, so none now depends on uniform L. By how much each depends on strict or inserted coherences:
+
+| group | questions | what to explain |
+|---|---|---|
+| 1. Settled only with Q0.3 | Q5.1 (automatic half), Q9.4 | whether the surface closes gaps without being asked |
+| 2. Inserts cells, for a reason of its own | Q7.2, Q9.3 (β), Q8.3 (currying) | which cells are inserted, and that they are always invertible |
+| 3. Touched by Q0.3 at the edges | Q4.2 (bracketings in a base are visible unless the surface is strict); Q5.2 (showing generated terms, which includes inserted ones); Q1.2, settled earlier (matching up to ≈) | what changes on screen under each answer to Q0.3 |
+| 4. First raised over uniform L, then measured over two-tier L | Q3.3 (its options were about the marks `ord`, `iord`, `split`); Q2.3 (what an error can print); Q2.2 and Q3.1 (first counted on 2026-11-18) | the two-tier measurement |
+| 5. Independent of both | Q3.2, Q4.1, Q6.1, Q6.2, Q6.3, Q7.1, Q8.1, Q8.2, Q9.1, Q9.2 | – |
 
 ## 5. Decisions made by evidence while uniform L was the kernel
 

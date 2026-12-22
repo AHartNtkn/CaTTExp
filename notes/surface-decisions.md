@@ -2,6 +2,8 @@
 
 *Thread "Finish the surface walkthrough", 2026-12-16. Settles every open surface question of `spec/` (Q2.2–Q9.4; Q2.1 was removed and Q6.1 was decided with Q0.2), under project standard 3: the evidence decides, and each decision says what it rests on. Inputs: the option texts in each chapter's "Open surface questions" section, the mockups in `archive/surface-mockups.md`, and new measurements made with `checker/` (below). Earlier decisions are taken as fixed: diagrammatic order and `x ; F` (Q0.1), objects as terms (Q0.2), automatic coherence insertion (Q0.3; *not in fact decided, see §11*), distinct names (Q1.1), top-dimensional arguments with names as user abbreviations (Q1.2), contexts in any order (Q1.3), files carry no meaning (§0.1), and trust by kernel re-checking (`trust-policy.md`, S62). Any decision here can be reopened by new evidence or by Anthony.*
 
+> **Provisional (2026-12-22).** Anthony asked to have the ergonomic choices explained slowly, and these were settled without that. They stay provisional until the walkthrough has covered them (ledger T7). `stated-preferences.md` §4.1 lists which ones depend on strict or inserted coherences, to start with those.
+
 Each decision says what kind of evidence it rests on:
 
 - **(M) measured:** an experiment in `checker/` on the vignettes.

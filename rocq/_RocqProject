@@ -99,6 +99,7 @@ Kernel/SubResults.v
 Kernel/SubFuel.v
 Kernel/SubExamples.v
 Kernel/Embed.v
+Kernel/GlobeTensor.v
 Kernel/Names.v
 Kernel/Library.v
 DagOperations.v
@@ -147,3 +148,4 @@ Kernel/Certificates.v
 Kernel/CertificateExamples.v
 Kernel/MultimapExamples.v
 Kernel/SlotCohExamples.v
+Kernel/GlobeTensorExamples.v

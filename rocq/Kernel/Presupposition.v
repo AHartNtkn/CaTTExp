@@ -8,25 +8,26 @@ Import ListNotations.
 Section Presupposition.
 Context (sig : Signature).
 Local Notation K := (constants sig).
-Context (kit : formers K) (stable : hook_stable (hook kit)).
+Context (kit : formers K) (stable : hook_stable (hook kit)) (good_kit : evidence_good sig kit).
+Local Notation grows := (good_grows _ _ good_kit).
 Local Notation head := (head (rule_of kit)).
 Local Notation satisfies := (satisfies_marks sig kit).
 Local Notation premises_at := (premises_at sig kit).
 Local Notation room := (room sig).
 
 (* The parameter i of the world env has the mark tag. *)
-Definition declares (env : world sig) i tag : Prop := granted (given sig env) i tag = true /\
+Definition declares (env : world K) i tag : Prop := granted (given env) i tag = true /\
   match tag with grpd h => object_ok sig kit env h (var i) = true | _ => True end.
 
 (* The result is checked in the world of the arguments, as the premises are. *)
 Definition result_typed (r : rule K) ix : Type := forall env,
-  parameters r <= room env -> scoped_sub (size sig env) (values sig env) ->
+  parameters r <= room env -> scoped_sub (size env) (values env) ->
   (forall i tag, i < parameters r -> In (i, tag) (arity_marks r) -> declares env i tag) ->
   ok_premises sig kit env (parameters r) ix (premises r) ->
   ok_ty sig kit (premise_world sig (parameters r) env (arity_marks r) (arity r)) (arity r) (result r).
 
 (* A result that is well formed under the arity's marks alone *)
-Lemma top_premise_world p env ns (D : Ctx K) : p <= room env -> scoped_sub (size sig env) (values sig env) ->
+Lemma top_premise_world p env ns (D : Ctx K) : p <= room env -> scoped_sub (size env) (values env) ->
   (forall i tag, i < p -> In (i, tag) ns -> declares env i tag) ->
   world_le sig kit (top sig ns (len D)) (premise_world sig p env ns D).
 Proof.
@@ -46,7 +47,7 @@ Qed.
 Lemma result_typed_top r ix : ok_ty sig kit (top sig (arity_marks r) (len (arity r))) (arity r) (result r) ->
   result_typed r ix.
 Proof.
-  intros d env enough good declared _. apply (ok_ty_mono sig kit stable _ _ _ d).
+  intros d env enough good declared _. apply (ok_ty_mono sig kit kit grows stable _ _ _ d).
   - apply fitting_top.
   - now apply top_premise_world.
 Qed.
@@ -79,32 +80,39 @@ Proof.
 Qed.
 
 Fixpoint ok_ctx_entry w G (d : ok_ctx sig kit w G) i A (found : lookup G i = Some A) {struct d} :
-  ok_ty sig kit w G A.
+  fitting sig w G -> ok_ty sig kit w G A.
 Proof.
-  destruct d as [|G B wf b]; [discriminate|]. cbn [lookup] in found.
+  destruct d as [|G B wf b]; [discriminate|]. cbn [lookup] in found. intros [wide good].
+  assert (fits : fitting sig w G) by (split; [cbn [len] in wide; lia|exact good]).
   assert (extended : ok_ctx sig kit w (extend G B)) by now apply ok_extend.
-  apply ok_ty_weaken; [|exact extended].
-  destruct (Nat.eqb i (len G)); [now injection found as <-|exact (ok_ctx_entry w G wf i A found)].
+  apply (ok_ty_weaken sig kit grows stable (good_weakens _ _ good_kit)); [|exact fits|exact extended].
+  destruct (Nat.eqb i (len G)); [now injection found as <-|exact (ok_ctx_entry w G wf i A found fits)].
 Qed.
 
 Theorem ok_type w G t A : fitting sig w G -> ok_tm sig kit w G t A -> ok_ty sig kit w G A.
 Proof.
   intros fits d. destruct d as [G i A wf found|G D A t u s p wf a allowed ds|G k ix r s found ds hs].
-  - exact (ok_ctx_entry w G wf i A found).
-  - exact (ok_ty_subst sig kit stable [] D _ a w G s fits ds).
+  - exact (ok_ctx_entry w G wf i A found fits).
+  - exact (ok_ty_subst sig kit kit grows stable [] D _ a w G s fits
+      (good_moves _ _ good_kit _ _ _ _ _ (substitution_carries sig kit w G s D [] fits ds)) ds).
   - pose proof (parameters_bound sig kit w G s k ix r found ds) as bound.
     destruct (ok_sub_scope sig kit w G s _ _ ds) as [scope same_len]. destruct fits as [fits good].
     pose proof (scoped_room sig w G s fits scope) as scope'.
     pose proof (ok_sub_marks sig kit _ _ _ _ _ ds) as marked.
     assert (kept : forall i g, i < sub_len K s -> In (i, grpd g) (arity_marks r) -> exists g', g' <= g /\
-      In g' (object_grades (hook kit) (ambient sig w) (subst_tm K (sub_lookup K s i) (values sig w)))).
+      In g' (object_grades (hook kit) (ambient w) (subst_tm K (sub_lookup K s i) (values w)))).
     { intros i g below here. destruct (satisfied_at sig kit w G s _ i _ marked here) as [_ yes].
       apply object_ok_at in yes as (g' & le & yes). exists g'. split; [exact le|].
       unfold grades in yes.
       now rewrite (proj2 (proj1 (proj2 (scope_test (room w))) _) (scoped_lookup _ s i below scope')) in yes. }
-    refine (ok_ty_carry sig kit stable _ _ _ (results_typed k ix r found (premises_at w G s r) _ _ _ hs) _ w G s _ _).
+    assert (moved : carries sig kit
+      (premise_world sig (parameters r) (premises_at w G s r) (arity_marks r) (arity r)) s w).
+    { unfold premise_world, Typing.premises_at, argument_world. rewrite <- same_len.
+      apply (carries_viewed sig kit); assumption. }
+    refine (ok_ty_carry sig kit kit grows stable _ _ _ (results_typed k ix r found (premises_at w G s r) _ _ _ hs) _
+      w G s moved (good_moves _ _ good_kit _ _ _ _ _ moved) _).
     + exact (premises_at_room sig kit w G s k ix r found ds).
-    + now apply (subst_scoped (size sig w) (values sig w)).
+    + now apply (subst_scoped (size w) (values w)).
     + intros i tag below required. split.
       * unfold Typing.premises_at, argument_world, parameter_marks, granted, has_mark. cbn [given].
         rewrite existsb_app. apply orb_true_iff. left. apply has_mark_at. exists tag.
@@ -116,8 +124,6 @@ Proof.
         -- symmetry. cbn [tm_scoped]. apply Nat.ltb_lt. unfold Worlds.room, Typing.premises_at, argument_world.
            cbn [values]. rewrite compose_length. lia.
     + apply premise_room.
-    + unfold premise_world, Typing.premises_at, argument_world. rewrite <- same_len.
-      apply (carries_viewed sig kit); assumption.
     + apply (add_marks w G s _ _ _ ds). now apply arguments_have_marks.
 Qed.
 End Presupposition.

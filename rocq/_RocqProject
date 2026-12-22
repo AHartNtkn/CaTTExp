@@ -71,7 +71,6 @@ Kernel/Marks.v
 Kernel/Typing.v
 Kernel/Substitution.v
 Kernel/Presupposition.v
-Kernel/Extension.v
 Kernel/Definitions.v
 Kernel/Registry.v
 Kernel/Base.v

@@ -33,7 +33,7 @@ Definition rules (k : name) (ix : Data name) : option (rule name) :=
   | _, _ => None
   end.
 
-Definition kit : formers name := {| rule_of := rules; hook := None |}.
+Definition kit : formers name := {| rule_of := rules; hook := None; evidence := no_evidence |}.
 Definition here ms (G : Ctx name) := top names ms (len G).
 
 Definition infer ms G t := infer_kernel names kit 40 (here ms G) G t.

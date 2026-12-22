@@ -38,7 +38,12 @@ type R<T> = Result<T, String>;
 
 /// Negative controls that native rejects by a rule the Agda kernel does
 /// not have (label suffix, reason). Claimed accepted in Agda.
+/// Each pin is claimed `checks … ≡ true`, so it fails loudly once Agda
+/// gains the rule and must then be removed.
 const KNOWN_ACCEPTED: &[(&str, &str)] = &[
+    // K-I33: Agda's freshness check for a companion's own variables
+    // (freshC) is PR 1561; native rejects it for want of based sorts.
+    ("27-inv-operations.ktt:40", "a self-mentioning companion: Agda's freshC is PR 1561 (K-I33)"),
 ];
 
 pub struct KExport {

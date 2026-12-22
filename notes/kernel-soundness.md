@@ -979,7 +979,11 @@ Status of input (i): **open** until the naturality form lands. Gap marks (§33.1
 
    This uses input (i)'s residuals only through their universal property, not the slot laws. So item 4 does not wait on items 1–3. Status: sketch, unchecked.
 
+   **Checked 2026-12-22 (`reviews/c5plus-brep-reduction-check-2026-12-22.md` §3): the last paragraph is wrong.** The contractibility argument holds, but "both composites restrict to the same diagram" uses `nest` and the action of a slot on the invertible cell p ∘ (η ⊗ η) ≅ η. So item 4 waits on items 1–3. After them it needs no new rule.
+
 ## 36. BREP-β in the gluing, after the response [in-house, 2026-12-22]
+
+> **Checked 2026-12-22 (`reviews/c5plus-brep-reduction-check-2026-12-22.md`).** The reduction to Theorem R in the marked gluing is right. Full and BREP do not share *one* step: invariance along D does not give naturality along rec_σ, which is not invertible. BREP also needs the gluing over span shapes, and the relational cell must match β_σ(c) by a cell in D. Two rule inputs are missing: marks for DESC at a partial marking inside a body, and `inv` and span clauses for the (SLOT-coh) heads. The prompt's question 2(d) now asks for both parts.
 
 **Why BREP needs more than the response.** A body t(m) over a Δ-model variable m is interpreted in Gl as a family over glued models. Λm.t needs it as a map out of the representing object, which INIT in Gl provides (§34.8). That needs the family to be natural along glued model maps, with its β cells. Strict substitution gives commuting substitution but not naturality (§1–3 check). In 𝒱, naturality is Theorem R: the relational interpretation in 𝒱^J at graph points. In Gl it is the same statement in Gl^J.
 

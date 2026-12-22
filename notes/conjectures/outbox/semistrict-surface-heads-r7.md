@@ -125,7 +125,7 @@ An operation symbol h has an arity context Γ_h and a type A_h:
 ```
 The operation symbols are (DES)'s destructors, the witnesses of (T-hom-pt) and (T-init) (§2.6), and the symbols of (DESC) and (LOC-fib) (§2.5).
 
-An **opaque definition** o is an operation symbol with an arity Δ_o, a type B_o and marks M_o, admitted once from a body b_o with Δ_o ⊢ b_o : B_o and the marks M_o. No rule reads the body, so o[σ] is not identical to b_o[σ], and no cell joins them. Its rules are (op) and (opq-mark): o[σ] m for every m ∈ M_o. Unfolding every o[σ] to b_o[σ] maps each derivation to one without o.
+An **opaque definition** o is an operation symbol with an arity Δ_o, a type B_o and marks M_o, admitted once from a body b_o with |Δ_o| ⊢ b_o : |B_o| and the marks M_o, where |−| unfolds the earlier opaque definitions. No rule reads the body, so o[σ] is not identical to b_o[σ], and no cell joins them. Its rules are (op) and (opq-mark): o[σ] m for every m ∈ M_o. Unfolding every o[σ] to b_o[σ] maps each derivation to one without o.
 
 ### 2.2 Positive contexts
 
@@ -306,7 +306,14 @@ Congruence includes binder bodies (if c ≈ c′ over Γ, Δ, then Λ_Δ c ≈ �
 
 **Displayed boundaries.** In raw syntax, every term argument of a former is written together with its boundary, that is, its iterated sources and targets. The arguments of a coherence and of an opaque definition already do this, since their arities pass the faces as separate arguments. For the other formers it is a convention of the raw syntax. FULL's body is written x. c : A ms, with A the type of c. The destructors of t : u → v carry u and v. Likewise for projections, lifts and every other term argument whose type a rule would otherwise infer. In T, typing is unique, so a displayed boundary is determined by the term, and terms with and without display correspond one to one. In T_≈, a term used at a boundary that it has only by conversion carries that boundary. Two applications of a rigid former then have identical arguments only if their displayed boundaries are identical too.
 
-No clause of ≈ reads a mark. (i) compares words, and (ii) holds for every accepted coherence whose type is a pair of words, whatever the marks of σ. A mark rule such as (INV-pt) therefore adds no ≈-generator. The same holds for any **pure mark rule**: a rule whose conclusion is a mark for a property scheme, and which adds no term. Its premises must not compare how terms are written, and it must be sound in the interpretation of item 10. Such a rule adds no ≈-generator either. It only adds derivations of marks, which enlarges the set of substitutions typed in T_≈, and ≈ already quantifies over all of these. Evidence for `inv` is evidence for a property scheme, so it converts by congruence.
+No clause of ≈ reads a mark. (i) compares words, and (ii) holds for every accepted coherence whose type is a pair of words, whatever the marks of σ. A mark rule such as (INV-pt) therefore adds no ≈-generator. The same holds for any **pure mark rule**: a rule whose conclusion is a mark for a property scheme, and which adds no term. Its premises must not compare how terms are written, and it must be sound in the interpretation of item 10. Such a rule adds no ≈-generator either.
+
+**Further rules.** Q1 is asked for T extended by any finite set of further rules of three kinds, each sound in the interpretation of item 10:
+- pure mark rules;
+- formers stated in universal-property form: an introduction, together with lifting rules in the pattern of (FULL-lift) and (tr-lift) that make a restriction an equivalence, with every comparison cell obtained as a lift. Such a former is congruent for ≈, with the action that its lifts give;
+- formers without such lifts, which are rigid.
+
+Every new term argument displays its boundary. It only adds derivations of marks, which enlarges the set of substitutions typed in T_≈, and ≈ already quantifies over all of these. Evidence for `inv` is evidence for a property scheme, so it converts by congruence.
 
 **Rigid formers.** Two kinds of former have no coherent action in their arguments, and are called *rigid*. Two applications of a rigid former are ≈ only if their arguments, evidence included, are identical. The rigid formers are:
 - opaque definitions: o[σ] ≈ o[σ′] only if σ and σ′ are identical;
@@ -376,7 +383,7 @@ A proof of conservativity can carry decorated comparisons (item 2) through a T_�
 
 ## 6. Questions
 
-**Q1 (main).** Is T_≈ conservative over T, in every finite context and degree, with every rule of every former of §2 at every dimension, user-declared schemes included, and with ≈ as in §3, rigid formers included, with displayed boundaries (§3), and with any further pure mark rules (§3)? Prove it, or give a T-type over a T-context that is inhabited in T_≈ and not in T, with its least dimension.
+**Q1 (main).** Is T_≈ conservative over T, in every finite context and degree, with every rule of every former of §2 at every dimension, user-declared schemes included, and with ≈ as in §3, rigid formers included, with displayed boundaries (§3), and with any further rules of the kinds listed in §3? Prove it, or give a T-type over a T-context that is inhabited in T_≈ and not in T, with its least dimension.
 
 If you prove Q1, identify a natural class of rules for which your proof works. In particular, say whether it still works when a rigid former is given a coherent action and made congruent: an opaque definition with a rule exporting its body's action, or a scheme declaration that supplies naturality data for its neutral instances.
 

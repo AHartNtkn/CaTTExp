@@ -572,7 +572,7 @@ So the only places are opaque definitions and neutral eliminations of user schem
 *What it needs.*
 - (a) A rigid former, either an opaque definition or a neutral elimination, applied to arguments that depend on a parameter. If the former had an action, the transported instance would give the result.
 - (b) A term argument whose boundary is not displayed, here FULL's body. This is what lets the result of an illegal substitution be a T-expression.
-- (c) An instance computed by substitution into a template, at a substitution typed only by conversion. A universal clause is one source. A BREP leg π_σ, and the result type of an opaque application, are of the same form, so universal clauses are probably not essential (not yet built).
+- (c) An instance computed by substitution into a template, at a substitution typed only by conversion. A universal clause is one source, and it is not essential. The check (`reviews/semistrict-surface-heads-r7-revised-analysis-check-2026-12-22.md`, PR 2081) replaces it by an opaque map q : ⊤ → Z(a, hyp_a) over the same telescope, with body 1_⊤, in one block with O. That variant also refutes O2 of `kernel-soundness.md` §42.1. A BREP leg π_σ has the same form.
 - (S-coh′) is not needed (the answer's §4.1).
 
 *The candidate conditions, compared.*
@@ -583,10 +583,10 @@ So the only places are opaque definitions and neutral eliminations of user schem
   - This is the standard situation for conservativity translations. Winterhalter–Sozeau–Tabareau, "Eliminating reflection from type theory" (CPP 2019), need annotated syntax for the same reason.
 - **(S) Universal clauses stable on their telescopes,** i.e. the clause term depends on Π only through formers with actions.
   - *Cost:* opaque definitions and neutral eliminations cannot be applied to Π-variables in clause terms.
-  - *Coverage:* it does not cover (c)'s other sources, such as BREP legs and opaque result types. So it is not general.
+  - *Coverage:* it does not cover (c)'s other sources. The check's opaque-map variant refutes Q1 with no universal clause at all. Requiring substitutions into rigid formers to be typed in T does not help either: it blocks that variant, but not the clause instance, which is not rigid.
 - **(E) Elaboration with transports at each instance.** This is the shape of a conservativity proof rather than a restriction. It fails exactly at a rigid former that depends on the parameter, so it needs (D) or (S) anyway.
 
-*Decision: (D)*, together with the rigidity rule. It is the only one of the three that is uniform over every source in (c). It costs the user nothing, and it changes T only up to a bijection of terms.
+*Decision: (D)*, together with the rigidity rule. The check independently proposes the same repair: compare rigid arguments together with the types they are used at, with every subterm's type displayed, under binders and in evidence. Its limit is that the separation reads O's evidence argument, so it uses r7's convention that evidence is part of the term. It is the only one of the three that is uniform over every source in (c). It costs the user nothing, and it changes T only up to a bijection of terms.
 
 *Should the kernel write the boundaries?* Yes. It is CaTT's own style, where coh_{Δ,A}[σ] passes every face through σ, and T loses nothing by it. The spec should state (D) as the raw syntax of FULL's body and of the destructors and lifts. That is a spec edit for the thread that owns the kernel's syntax. r7 is revised in place to state (D), to give this failure as a known fact, and to ask Q1 with (D).
 

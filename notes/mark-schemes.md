@@ -415,6 +415,20 @@ where e.i is the evidence for the mark of πᵢ(t; e). A ∀-clause (Π, s, Q) a
 
 **Relies on:** the action of terms on `inv` cylinders in every dimension (spec §5.2, §5.3.1), as (S-conj) itself does.
 
+**A uniform form of steps 2 and 3 [argued 2026-12-22, ROCQ; not checked by anyone else].** Steps 2 and 3 say that L = u ; – is full on cells of every dimension, up to `inv` cells. The recursion below gets each dimension from the one before by formal steps. It needs no comparison of N on composites with composites of N, and no RC on generic cylinder contexts beyond the action of a term on one cell.
+
+*Data at level j ≥ 2.* For parallel (j−1)-cells X, Y out of the target of u: a term P sending a j-cell H : L X → L Y to P H : X → Y, with `inv` (j+1)-cells ψ_H : L P H ≅ H and ω_B : P L B ≅ B for B : X → Y. All three are terms in H or B, so they act on (j+1)-cells: 𝒢 : H → H′ gives P𝒢, and naturality cells LP𝒢 · ψ_{H′} ≅ ψ_H · 𝒢 and PL𝒳 · ω_{B′} ≅ ω_B · 𝒳. At j = 2 this is λ′ and τ: P is `pulled`, ψ is `psi` in `LidTwo.v`, and ω_B is interchange of λ′ with B followed by a cancellation.
+
+*Correcting ω.* Put ω′_B := ω_{PLB}⁻ · P(ψ_{LB}) · ω_B : P L B → B. Then L ω′_B ≅ ψ_{LB}:
+- ψ is natural at ψ_{LB}, and ψ_{LB} cancels, so LP(ψ_{LB}) ≅ ψ_{LPLB};
+- ω is natural at ω_B, and ω_B cancels, so PL(ω_B) ≅ ω_{PLB};
+- ψ is natural at L ω_B, so LPL(ω_B) · ψ_{LB} ≅ ψ_{LPLB} · L ω_B. With the second line, L ω_{PLB} · ψ_{LB} ≅ ψ_{LPLB} · L ω_B;
+- so L ω′_B ≅ (L ω_{PLB})⁻ · ψ_{LPLB} · L ω_B ≅ ψ_{LB}.
+
+*Level j + 1.* For 𝒢 : L B → L B′ put P′𝒢 := ω′_B⁻ · P𝒢 · ω′_{B′}. Then L P′𝒢 ≅ ψ_{LB}⁻ · LP𝒢 · ψ_{LB′} ≅ 𝒢 by the triangle and naturality of ψ. And P′(L𝒳) = ω′_B⁻ · PL𝒳 · ω′_{B′} ≅ 𝒳 by naturality of ω′. These are the new ψ and ω, again terms.
+
+Lemma F at m + 1 is then: apply Lemma F at m in the hom to F ; e_b, which gives G with a filler, and take F′ := P G and the filler composed with ψ_G. The recursion uses the action of terms on one cell in every dimension, which is a part of what the section already relies on.
+
 **Rocq** (`rocq/Naturality/Lid.v`, `Triangle.v`, `LidTwo.v`, 2026-12-22): Lemma F at m = 1 (both directions) and m = 2 (forward), with the fillers and their `inv` marks, as terms of the kernel with (DES) over generic contexts. There the 3-cells are terms, not equalities, and no bicategory law is assumed. λ′ is built from the right inverse w of u⁻: u⁻ ; u ⇛ (u⁻ ; u) ; (u⁻ ; w) ⇛ u⁻ ; ((u ; u⁻) ; w) ⇛ u⁻ ; w ⇛ 1. τ : u ; λ′ ≅ ρ ; u is then a composite of coherences, interchangers and cancellations.
 
 **Agda** (`Schemes/ConjLid`): the bicategorical shadow, where "an `inv` 3-cell exists" is the equality of 2-cells. In any bicategory, from bare bi-invertibility data: the corrected λ′ and τ̂ (`adjust`); the action of τ̂ on B, with the bicategory axioms in the place of G2's comparisons (`zig`); step 3 by acting with ρ⁻ (`ψ`); Lemma F at m = 1 and 2 with fillers, the lid of an `inv` cell is `inv`, and the converse through the opposite bicategory. The bicategory laws are a hypothesis there. Honesty review PASS WITH FIXES, applied (`archive/reviews/conjlid-agda-honesty-review-2026-12-22.md`). **Not encoded:** m ≥ 3, where step 3's claim about every face of B at once first matters, and the RC cells on generic cylinder contexts. Those need N beyond dimension 1 (ledger C1d) and wait for the Rocq evidence layer (ledger S35).

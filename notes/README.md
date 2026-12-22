@@ -47,6 +47,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [grpd-datum.md](grpd-datum.md): `grpd_k` and `linv_p` as data over SUB's cores.
 - [grpd-locality.md](grpd-locality.md): `grpd_k` as locality, and what that cannot remove.
 - [trunc-definable.md](trunc-definable.md): `trunc n` defined by a filler datum.
+- [object-mark-certificates.md](object-mark-certificates.md): property certificates for `grpd_k`, `linv_p`, `trunc n` and `mix` (S91; argument level, not yet independently checked).
 
 ## Coherence, naturality and contexts
 
@@ -116,6 +117,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 - [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
+- [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
+- [kernel-coverage.md](kernel-coverage.md): for every kernel rule, where its soundness, Theorem R case and canonicity row are proved, who has read them, and the gaps (E11, E31).
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).
 - [strict-omega-soundness.md](strict-omega-soundness.md): CaTT is sound in every strict ω-category.

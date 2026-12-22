@@ -350,7 +350,7 @@ Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits
 - **The equivalence.** Restriction to the pieces is an equivalence of (∞,ω)-categories Fib(S) ≃ Desc^μ_cc. Here Desc^μ_cc is the sub-(∞,ω)-category of descent data whose cells at every level are cocartesian: their components are cocartesian functors, and their comparison cells along the unmarked variables are invertible.
 - **The inclusion.** R_μ is this equivalence followed by the inclusion Desc^μ_cc ⊂ Desc^μ. The inclusion is cut out by replete conditions on cells, so it is (−1)-truncated on every Map(D^ℓ, −), i.e. mono.
 
-*Assumed, as for DESC's own soundness row:* the kernel's componentwise k-cells of Fib(S) and of Desc^μ are the higher cells of the cited mapping objects, oriented as μ prescribes. Spec §9.2 lists that match as open at all degrees; the all-degree test is a sketch. *(An earlier draft argued monicity by "the first factor of a mono is mono", which is false for ∞-categories; the route above avoids it.)*
+*Assumed, as for DESC's own soundness row:* the kernel's componentwise k-cells of Fib(S) and of Desc^μ are the higher cells of the cited mapping objects, oriented as μ prescribes. *Update 2026-12-22:* this is now argued in `desc-cell-match.md` (Theorem and §4; unchecked). *(An earlier draft argued monicity by "the first factor of a mono is mono", which is false for ∞-categories; the route above avoids it.)*
 
 Case (b) needs neither θ⁻¹ nor any witness cell to be cocartesian. So the clause holds at every μ: **θ inv ⟹ v inv**. The componentwise reading of θ inv in Desc^μ is as above: the inclusion reflects invertibility, and Desc^μ is closed under inverses (§11.1).
 

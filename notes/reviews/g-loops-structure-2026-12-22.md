@@ -44,6 +44,8 @@ So **(G) at γ reduces to: P(w)[γ] ≈ P(w′)[γ] implies that some ≈-chain 
 
 **The shape of a value.** Fix the usual choices of Π (spec §5.4.2). The normal form of P(w) modulo A, U and D₀ is a list of blocks separated by interchanger heads I(p_a, θ). These heads are coherences whose ends are not ≈ at their own scheme. So clause (ii) never removes them, and substitution neither adds nor removes them (PR 2315 §2; `r222-full-kernel.md`, the ℓ paragraph). Each block is a word in legs, index variables and coherences.
 
+> **Corrected 2026-12-22 (`g-loops-lemma-o-2026-12-22.md`):** Lemma O as stated is false, since (D₀) changes the separator count (PR 2315 §2). The corrected form is Lemma T there (substitution preserves top atom count, leg pattern and heads). Lemma S then reduces to an alignment property (AA). (AA) holds for convention-consistent Π and may fail otherwise (Example X there).
+
 **Lemma O (order).** If w ≈ w′, then P(w) and P(w′) have the same sequence of separators, up to the arguments of the separators, and in each block the same sequence of occurrences of index variables and legs.
 
 *Proof sketch.*
@@ -75,6 +77,8 @@ So **(G) at γ reduces to: P(w)[γ] ≈ P(w′)[γ] implies that some ≈-chain 
 - The owner's mgu step ("if Shape(R/π) satisfies HSS, p_κ[π] and q are joined over it") and PR 2315 §2 ("the step's own scheme (f, α, k) collapses to a pasting context, p_κ and q are joined there by HSS") both silently replace Shape(R)[π] by Shape(R/π).
 - The loop does live over Shape(R)[π]: its values contain p_k. That context has an endo-cell, hence a loop in its endpoint graph, so Theorem HSS does not apply to it as cited.
 - **This affects the single collapsing step of PR 2315 §2 and the mgu route generally.** It does not affect G1 at the generic diagram.
+
+> **Withdrawn 2026-12-22** (`desc-cocone-route-check-2026-12-22.md` §4.3). Lemma E is false. If Γ has a : 1_x → 1_x and γ(a) is a unit, then p_a is an endo-cell of an identity built from a leg, so legs can braid. What protects (G)-loops there is the order of the legs (§4.3, step 1, of that check). The route to use is that check's Proposition S′ with (Red): G1 applied before γ, plus the existence of a suitable s. That subsumes Step 4′ of the cocone route and (G-U) here.
 
 **Lemma E (no scalars at the legs) [argued].** In Shape(Γ)[π], every free cell that comes from a leg p_t has a source and target that contain a leg as a factor. Legs are cells out of the apex c, which is never an identity. So no leg-cell is an endo-cell of an identity.
 - The Eckmann–Hilton braiding, which is what makes ℓ and the ℝP² loops non-trivial, needs two endo-cells of an identity. So it can involve only the index part Γ/π, which may contain scalars after collapse. It cannot involve leg-cells.

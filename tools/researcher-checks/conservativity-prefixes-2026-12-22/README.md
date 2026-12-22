@@ -6,3 +6,4 @@ Brute-force checks for `notes/reviews/conservativity-reduction-5second-5third-fr
 - `parallel.py [N]`: counts (P)-steps whose two sides are not parallel.
 
 Run each with `python3 -B`.
+- `atoms.py`: §5‴ (R₂) Steps 1–2: atoms hidden under composite leaves of the finest prefix, and grafts of a prefix of τ(v) into a presentation of w.

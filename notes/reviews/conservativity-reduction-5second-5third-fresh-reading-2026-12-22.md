@@ -1,6 +1,6 @@
 # Fresh reading of `conservativity-reduction.md` §5″ and §5‴ (with §5′ as amended)
 
-*Thread "Mechanize the naturality filler in Agda", 2026-12-22, at the coordinator's request, as a reader with no part in this line. The subject is the note at main 98b8d6be (PRs 1793, 1796, 1799, 1805, 1807). The earlier checks are `reviews/conservativity-reduction-check-2026-12-22.md` (the first check) and `reviews/conservativity-reduction-rewrite-and-5prime-check-2026-12-22.md` (the second check). The finite claims were tested by brute force with `tools/researcher-checks/conservativity-prefixes-2026-12-22/`; everything else is argued by hand.*
+*Thread "Mechanize the naturality filler in Agda", 2026-12-22, at the coordinator's request, as a reader with no part in this line. The subject is the note at main 98b8d6be (PRs 1793, 1796, 1799, 1805, 1807), plus the closing of (R₂) in PR 1829 (§5 here). At the coordinator's request this reading stays on the combinatorial lemmas and the brute-force tests; "Check the strict inner interchange proof" reads the whole argument separately. The earlier checks are `reviews/conservativity-reduction-check-2026-12-22.md` (the first check) and `reviews/conservativity-reduction-rewrite-and-5prime-check-2026-12-22.md` (the second check). The finite claims were tested by brute force with `tools/researcher-checks/conservativity-prefixes-2026-12-22/`; everything else is argued by hand.*
 
 ## 0. Verdict
 
@@ -16,9 +16,11 @@
 | Corollary of Lemma N, moving boundaries | **Gap.** It needs the two arguments' comparisons to agree on the shared k-disk. In the scalar case they do not, and making them agree is the W2 gluing (§3, **F2**) |
 | §5″ "several cylinders" (one map Cyl(Δ) → Γ⁺) | Does not cover the (S)-instances that F1 admits (§3, **F2**) |
 | §5‴ (R₂) route, "each step relates parallel words" | **False for the relation as defined.** 22 to 36 of the (P)-steps per test context move the boundary, all of them unit steps that remove a whiskered identity (§4, **F3**) |
+| (R₂) closed (PR 1829), Step 1 | Uses "a step relates parallel words" again (F3). Its join "needs Lemma U for the step's prefix inside τ(v)", but Lemma U does not give it: grafting a typable prefix of τ(v) into a presentation of w fails 29 times (§5, **F4**) |
+| (R₂) closed, Steps 2–3 | **Step 2 is false when an atom has a written composite in its boundary.** The finest prefix of h ∗₁ (β ∗₀ γ), with h : k ⇒ f ; g, is the root alone, so β and γ are never variables of any presentation. That breaks the upward closure of S in Step 3 exactly in the case the note flags (§5, **F5**) |
 | Application to C (§5‴) | Inherits F2 where a face change moves a boundary |
 
-**What decides all three findings** is whether (P) may relate words that are not parallel. Read literally, it may, and the second check says so ("A ≈ᵣ α holds alone"). Then F1 holds, and F2 and F3 are gaps. If (P) is restricted to parallel pairs, F1 goes away and F3's claim becomes true for (P)-steps. But whiskering units such as α ∗₀ 1_y ≈ᵣ α are then lost as term equalities, and the list of what the user keeps shrinks to match. §6 gives the repair I recommend.
+**What decides F1–F3** is whether (P) may relate words that are not parallel. Read literally, it may, and the second check says so ("A ≈ᵣ α holds alone"). Then F1 holds, and F2 and F3 are gaps. If (P) is restricted to parallel pairs, F1 goes away and F3's claim becomes true for (P)-steps. But whiskering units such as α ∗₀ 1_y ≈ᵣ α are then lost as term equalities, and the list of what the user keeps shrinks to match. §6 gives the repair I recommend.
 
 **Conservativity is not refuted.** Lemmas T, U and CR, and the order argument, are sound. The gap is in how (S) and Lemma N's Corollary handle boundaries that move.
 
@@ -122,6 +124,48 @@ So the route works for those steps, but not for whiskered units. Lifting a whisk
 
 The argument for P(u), Tr_n and Desc^μ is "a change of a face is a composite of (S)-comparisons, one at each node above that face". It is fine when the face's comparison keeps its boundary. When it moves the boundary, each node above needs a matching sibling comparison (F2). In leg types the sibling is a leg, and the note says its cylinder is the transport cylinder of §3.5. That cylinder has to agree on the shared k-disk with the face's comparison. This is the same condition as F2, so it should be stated as a hypothesis or proved there.
 
+## 5′. (R₂) as closed in PR 1829
+
+**F4: Step 1's join is not given by Lemma U.** Step 1 joins "the naturality cell along a lifted step" to the lifted step. It uses a coherence over Δ "with one step context attached at v", which "needs Lemma U for the step's prefix inside τ(v)". Lemma U is about prefixes of one word. Here the claim is a *graft*: for a typable P of w with leaf v, and a typable prefix Q of τ(v) that contains the step's redex, P ∪ v·Q should be typable.
+
+`atoms.py` tests every such pair up to size 6:
+
+| Context | Grafts | Untypable |
+|---|---|---|
+| loop | 734 | 0 |
+| whiskers | 616 | 0 |
+| 2-dimensional scalars | 487 | 8 |
+| 3-dimensional scalars | 1005 | 8 |
+| composite boundary (below) | 1203 | 13 |
+
+The failures are all of one kind: Q exposes a written word in v's boundary while v's neighbour is cut there. For example, in a ∗₁ 1_{1_x}, refining the identity exposes 1_x against a's target variable. Attaching the step context at v then glues along a term, not a variable. That is the first check's W2, and the case of F2.
+
+Lemma U does give the graft when the step keeps v's boundary *as exposed*: Q exposes nothing new on v's boundary. Lemma T is then satisfied at the node above v. So Step 1 needs that hypothesis, and F3 shows that it fails for unit steps on whiskered identities.
+
+Step 1 also restates "the other argument and the shared k-disk stay fixed, because a step relates parallel words", which F3 refutes.
+
+**F5: atoms below unrefinable leaves (Steps 2 and 3).** Step 2 says: "Prefixes never enter atoms. An atom leaf contributes its boundary as variables, so by Lemma T's agreement condition every neighbour is cut there too. So the moving variables S … are variables of every presentation along the path."
+
+The second sentence is right, and it has a consequence the note does not draw. A neighbour that is *cut* there may be a word leaf that can never be refined, and the atoms inside that leaf are then variables of no presentation. Take the context
+- f, f₂ : x → y and g, g₂ : y → z, with k : x → z;
+- h : k ⇒ f ; g, a 2-cell whose target is a written composite;
+- β : f ⇒ f₂ and γ : g ⇒ g₂.
+
+Put w = h ∗₁ (β ∗₀ γ).
+- h's target is exposed as a variable.
+- Refining β ∗₀ γ exposes f ; g there.
+- So the finest typable prefix of w is the root alone (`atoms.py`), and β and γ sit inside the word leaf β ∗₀ γ in every presentation.
+- Over the composite-boundary context, 8 words up to size 6 have such a composite leaf in their finest prefix. The other four contexts have none, because there all atom boundaries are variables or identities.
+
+Now let γ be a head atom whose type moves, so g moves, and with it h's target. After abstracting heads (step (A)), h's boundary is the written word f ; g. That is exactly the case the note flags: "a moving boundary … shared by a head atom and a word leaf".
+- Step 1 pushes the cylinder of β ∗₀ γ down to γ.
+- But γ is not a variable of Δ*, and Step 2's claim fails.
+- The upward closure in Step 3 then needs the word leaf β ∗₀ γ itself in S, with a word-level cylinder. That is what Step 1 removed.
+
+The construction of J has to allow cylinders at unrefinable word leaves, glued to atoms' cylinders along written boundaries, which is the W2 gluing again. Alternatively, it needs an argument that such leaves never carry moving types.
+
+**Upward closure with variable boundaries.** In the four contexts whose atom boundaries are variables or identities, no finest prefix has a composite leaf. There Step 2 holds in the tests, and S is upward closed for the reason given.
+
 ## 6. Recommended repair
 
 Define (S) on comparisons, not on values: w̄[τ] ≈ᵣ w̄[τ′] when there is one map Cyl(Δ) → Γ⁺ whose components are step-generated comparisons, from τ at end 0 to τ′ at end 1. Then:
@@ -138,4 +182,4 @@ The alternative is to restrict (P) to parallel pairs. It is simpler, but it lose
 
 ## 7. Owners
 
-F1, F2, F3, the sentence for item 5 (§2) and the minor fix to the converse's proof (§1) go to the note's author, "Settle what the surface may identify".
+F1–F5, the sentence for item 5 (§2) and the minor fix to the converse's proof (§1) go to the note's author, "Settle what the surface may identify".

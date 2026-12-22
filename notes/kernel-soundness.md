@@ -1568,16 +1568,29 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 - **(O-init), S82 D3.** The relative mark is always glued. The absolute mark is glued when B carries `grpd_k`, through S_B → GB (F4 of the PR 1669 check). So the gluing matches the repaired rule.
 - **DES inverses (PR 1647).** The primitive ε⁻, η⁻, β⁻ and cone⁻ are replaced by DES inverses. This has no effect on the gluing, since DES is glued.
 
-### 39.6 Item (h): `inv` from towers, relative to the syntactic certificate [attempt]
+### 39.6 Item (h): `inv` from towers, relative to the syntactic certificate [in-house, 2026-12-22, argument level, unchecked]
 
-A II §§2–3 makes the clock hold in the glued category over its syntactic instance. The kernel's clock acts by precomposition with a syntactic word diagram, and the factorization L, R is relative. Entailment certificates into Inv and cyclic fixE projections have the same shape. Each concludes `inv` at a cell c from a finite syntactic certificate e, which describes an infinite tower by a finite cyclic presentation. The displayed reading "c is inv in the glued category over its syntactic certificate" is then the relative localization of A II applied to the diagram the certificate presents, in place of the clock's word diagram.
+**Claim.** Let a cell c be concluded `inv` by a tower-sourced clause: an entailment certificate into Inv, or a projection onto an Inv-marked clause cell of a user scheme with a cyclic certificate (fixE, spec §3.9). Then in the marked gluing, the displayed cell over c is an equivalence. So such cells may stay in D, and reading (h1) of §38.7 holds without a separate Inv-tower mark.
 
-**What it needs:** the certificate's diagram is finite and syntactic, and the conclusion is precomposition-stable. I have checked the first for both forms (EvidenceCert, spec §3.9). The second holds for entailment certificates, which are closed under substitution. For fixE it needs the scheme's projections to be natural in the scheme's parameters, which is spec §3.9's substitution clause.
+**Proof.** It follows the pattern of A II §3, but it is simpler, because every entry of the tower is itself marked.
+1. *The syntactic tower.* A cyclic certificate is a finite presentation of a reversal tower for c. Unfolding it gives terms
+   - c = t₀, with inverse candidates t₁ˡ, t₁ʳ;
+   - cancellation cells t₂, …, at every level.
 
-**Status:** attempt, by analogy with A II §2. It needs to be written out against A II's proof. I'll do that next.
+   Each is a term over the same context. Each is concluded `inv` by the same certificate at a shifted root: that is what cyclicity means for fixE, and for entailment certificates it is the certificate's closure under the tower's own entries. So every entry is in D.
+2. *Its image in E_D.* By Part I, every entry is an equivalence in E_D.
+3. *The displayed tower.* Interpreting the terms gives, over each entry, a displayed cell in the hom H((S, X), (T, Y)) at the displayed faces, with the tower's laws interpreted as displayed cells (A §1, last paragraph: every closed cell has a displayed cell with a relative path). These form a reversal tower upstairs on the displayed cell over c. The relative paths are chosen as packages, compatible along the tower, by A §1's relative fibre argument applied entry by entry.
+4. *Rightness.* The projection of H onto E(X, Y) is right (A §1, by Part II §2). By Part II §2's characterization of R, a reversal tower in an iterated hom of the domain whose whole image consists of equivalences has an equivalence as its root. Steps 2 and 3 supply such a tower, so the displayed cell over c is an equivalence.
 
+∎
 
-**§39.4 checked 2026-12-22** (`reviews/kernel-soundness-39-1-39-4-check-2026-12-22.md` §2, PR 1675). The approach is right, and the lemma is repaired above: (c) becomes (c′), (d) includes moving boundaries, (e) is added, and the rules that read m are treated. With the repairs, `ps`, `mix`, `grpd_k` and `linv_p` go through. The one real open step is (c′) for (T-init) and (O-pd), §39.7.
+**Why this does not contradict Lemma T ⇒ failing in C.** Lemma T ⇒ is the absolute statement that a tower gives invertibility, and it fails in C because C is not coinductively complete. Here the tower is tested only relative to a right map whose target has every entry already an equivalence, which is exactly what R reflects.
+
+**Difference from the clock.** For (INV-clock), Part II §3 had to show that the new cancellation cells built by the clock also project to equivalences, via the strengthening in the base. Here the certificate marks every entry, so that step is immediate.
+
+**Inputs.** (i) For entailment certificates, closure of the certificate under the tower's entries, as in step 1. This needs a check against the EvidenceCert grammar (spec §3.9). (ii) For fixE, the scheme's substitution clause, so that each projection is natural in the scheme's parameters and the unfolded terms live over one context. The (dinv) form (PR 1697) also gives the inverse candidates t₁ˡ, t₁ʳ as evidenced `inv`, which step 1 uses.
+
+**Status:** written, unchecked. If (i) fails for some certificate form, that form's conclusions get the Inv-tower reading instead, relative to the syntactic certificate as for the clock. The proof above still applies, provided its step 1 is replaced by Part II §3's strengthening.
 
 ### 39.7 (c′) for (O-pd) and (T-init) [in-house attempt, 2026-12-22]
 

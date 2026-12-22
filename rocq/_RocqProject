@@ -143,6 +143,7 @@ Kernel/BrepPhiFuel.v
 Kernel/BrepPhiExamples.v
 Kernel/GrpdCotensorExamples.v
 Kernel/BrepPhiHigher.v
+Kernel/BrepPhiPullback.v
 Kernel/HookExamples.v
 Kernel/ObjectGrades.v
 Kernel/ObjectGradesExamples.v

@@ -41,17 +41,14 @@ Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, 
 Terms   t, u ::= … | Full(L; x. c : A ms) | ι | ⟨h : W → L⟩ | ε_h | ᾱ | E_α
 ```
 
-**Binders (SUB).** The third binding former, SUB (chapter 6, §6.9), forms the wide sub-object of an object on the cells that carry given marks at each level (the groupoid core: `inv` at every level). Its premises bind a generic cell of each restricted level, and for an `inv` tail a generic object X with a cell of 𝒦(X, W).
-```
-Terms   t, u ::= … | Sub(L; π) | ι | ⟨h : W → L⟩ | ε_h | β̄ | E_β | ē
-```
+**The groupoid core** is not a binder. Core(Y) is a limit term, an opaque definition (chapter 6, §6.9), and its ⟨h⟩, ε_h and ē are derived terms.
 
-**Binders (G-abs).** The fourth binding former, (G-abs) (chapter 6, §6.10), extends a section over a generic point g of a groupoid G to a section over G. Its term premises bind g.
+**Binders (G-abs).** The third binding former, (G-abs) (chapter 6, §6.10), extends a section over a generic point g of a groupoid G to a section over G. Its term premises bind g.
 ```
 Terms   t, u ::= … | abs(G, q, r; g. t : A) | β_t        and their (LIFT) analogues at higher levels
 ```
 
-**Binders (CYL-ind).** The fifth binding former, cylinder induction (chapter 3, §3.9), moves a term or a piece of evidence along an `inv` cylinder of parameters δ : Π. Its premise A lives over the telescope E_δ = (δ′ : Π, c : δ ⇝ δ′, q⃗), whose variables it binds.
+**Binders (CYL-ind).** The fourth binding former, cylinder induction (chapter 3, §3.9), moves a term or a piece of evidence along an `inv` cylinder of parameters δ : Π. Its premise A lives over the telescope E_δ = (δ′ : Π, c : δ ⇝ δ′, q⃗), whose variables it binds.
 ```
 Terms   t, u ::= … | ind(Π, δ, A; d; δ′, c, q⃗) | comp(Π, δ, A; d)        and, with the same forms, evidence and comparisons e ≈_c e′
 ```
@@ -65,8 +62,8 @@ Terms   t, u ::= … | ind(Π, δ, A; d; δ′, c, q⃗) | comp(Π, δ, A; d)   
 | π_g(β; Φ; A, σ), β_σ, cone_h | (β; Φ; A, σ); for β_σ also W and c; for cone_h the models σ, τ and h | σ is a substitution into Δ[A/X], and h is a substitution into the arrow context Δ^→, which lists both models |
 | Λ(β; Φ; W, c) | W and c; for Λ on cells also the prescribed boundary maps or cells into ∀Δ.Φ | c is a substitution into the cone context Φ(W), or into its cylinder relative to that boundary |
 | Full(L; x. c : A ms) | L, A, c, ms | the type A of the body, over Γ, x : ⊤ → L |
-| ι, ⟨h : W → L⟩, ε_h of FULL and SUB | the data of the sub-object; W and h | L is part of the data, and W is written |
-| ᾱ, E_α of (FULL-lift); β̄, E_β of (SUB-lift); ē of (SUB-cons) | the data of the sub-object, W, the parallel cells u, u′ with their iterated faces, and the cell lifted | u and u′ fix the type of the cell lifted |
+| ι, ⟨h : W → L⟩, ε_h of FULL | the data of the sub-object; W and h | L is part of the data, and W is written |
+| ᾱ, E_α of (FULL-lift) | the data of the sub-object, W, the parallel cells u, u′ with their iterated faces, and the cell lifted | u and u′ fix the type of the cell lifted |
 | abs, β_t of (G-abs), and their (LIFT) analogues | G, q : Y → G, r : P → Y; the section t over Γ, g and, at higher levels, the two sections of P → Y that are joined | the type of t over Γ, g, and the two sections with their types |
 | ind, comp of (CYL-ind) | Π, δ, A over E_δ, d, and the substitution (δ′, c, q⃗) | Π and δ fix E_δ. The type of d is A[δ, 1, refl⃗], and (δ′, c, q⃗) is a substitution into E_δ. `ind(A; d; δ′, c, q⃗)` abbreviates the full form |
 | f ∘ ⟪L, g, R⟫ | L, R, f : (L, Y, R ▸ Z), g : (P ▸ Y) | the blocks L, P, R and the objects Y, Z are written. For cells, so are their faces (chapter 8, §8.1) |
@@ -191,7 +188,7 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 
 A signature 𝕊 is a set of operation symbols with decidable equality, an arity context Γ_h and a type A_h over it for each, and a decidable validity predicate `Valid(h)`. Constants are the operation symbols with empty arity. Pure CaTT is the empty signature.
 
-Later chapters extend the kernel by adding operation symbols, families of them indexed by syntax, inductive judgments in the style of `⊢ps`, and five binding formers: BREP (§9.3), FULL (§6.8, full sub-objects on a mark property of points), SUB (§6.9, wide sub-objects on mark properties of cells), (G-abs) (§6.10, sections over a groupoid) and (CYL-ind) (§3.9, cylinder induction). They add no new definitional equalities. The operation symbols they add:
+Later chapters extend the kernel by adding operation symbols, families of them indexed by syntax, inductive judgments in the style of `⊢ps`, and four binding formers: BREP (§9.3), FULL (§6.8, full sub-objects on a mark property of points), (G-abs) (§6.10, sections over a groupoid) and (CYL-ind) (§3.9, cylinder induction). They add no new definitional equalities. The operation symbols they add:
 
 | Chapter | Symbol | Arity context Γ_h | Type A_h |
 |---|---|---|---|
@@ -207,7 +204,7 @@ DESC (chapter 9, §9.2) is in this form: its premises are the computed context D
 
 A use such as Θ ⊢ uni^w_{Γ,n}[σ] with σ : Horn_n(Γ, γ; c) in chapter 6 is h[σ′] with σ′ = (γ, c, σ) : H_n(Γ), the diagram and the horn data packed into one substitution.
 
-The last kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds variables in a premise and forms an object, a cell or evidence from it, with its universal property witnessed by cells. The kernel has five: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ, FULL (chapter 6, §6.8), which binds one point variable, SUB (chapter 6, §6.9), which binds generic cells (binder syntax `CaTTExp.Binder.Sub`; its laws are open, ledger S64(c⁗)(ii″)), (G-abs) (chapter 6, §6.10), which binds a point variable of a `grpd_1` object in a term premise, and (CYL-ind) (chapter 3, §3.9), which binds the telescope E_δ in the type A. Their syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
+The last kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds variables in a premise and forms an object, a cell or evidence from it, with its universal property witnessed by cells. The kernel has four: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ, FULL (chapter 6, §6.8), which binds one point variable, (G-abs) (chapter 6, §6.10), which binds a point variable of a `grpd_1` object in a term premise, and (CYL-ind) (chapter 3, §3.9), which binds the telescope E_δ in the type A. Their syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
 
 The signature is closed to users' assumptions. Every operation symbol is either a kernel former, which comes with its rules and an interpretation in the reference model 𝒦, or an opaque definition (below), which comes with a checked body. So a user cannot assert that something exists. A development's assumptions are context variables: a derivation in Γ is a hypothetical statement, valid for every instance of Γ, and asserts nothing (ledger S28).
 

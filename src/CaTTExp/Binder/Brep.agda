@@ -694,9 +694,11 @@ module BrepConstruction (K B : Set)
   shN (suc n) t = shTm 0 (shN n t)
 
   -- A confirmed lim occurrence: its diagram and telescope.
+  -- (Θ′ must be a well-formed cone shape, `shapeOK`: the action's cell
+  -- types read pure types of Θ′ at the θ-tags, which needs it.)
   limOcc : Tm → Maybe (P.Ctx × Ctx)
   limOcc (bnd b zero Tel ⟨⟩) with lim? b
-  ... | just Θ′ = if (b ==B inj (brep kAll Θ′)) ∧ (len Tel ==ℕ P.len Θ′) then just (Θ′ , Tel) else nothing
+  ... | just Θ′ = if ((b ==B inj (brep kAll Θ′)) ∧ (len Tel ==ℕ P.len Θ′)) ∧ shapeOK Θ′ then just (Θ′ , Tel) else nothing
   ... | nothing = nothing
   limOcc _ = nothing
 
@@ -756,14 +758,15 @@ module BrepConstruction (K B : Set)
   lstK2 true  p r = lstK (p ∷ r ∷ [])
   lstK2 false p r = lstK (r ∷ p ∷ [])
 
+  -- A colimit's telescope: Δ′ ▸ tag ⋆ Y with Δ′ nonempty.
+  muShape : Ctx → Bool
+  muShape (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bvar zero zero)) = 1 <ℕ suc (len Δ′)
+  muShape _ = false
+
   -- A confirmed colimit (∀ at pt): its telescope Δ′ ▸ tag ⋆ Y.
   muOcc : Tm → Maybe Ctx
   muOcc (bnd b zero Tel ⟨⟩) with lim? b
   ... | just Θ′ = if ((b ==B inj (brep kAll Θ′)) ∧ isPt Θ′) ∧ muShape Tel then just Tel else nothing
-    where
-    muShape : Ctx → Bool
-    muShape (Δ′ ▸[ [] ] arr ⋆ (bvar zero zero) (bvar zero zero)) = 1 <ℕ suc (len Δ′)
-    muShape _ = false
   ... | nothing = nothing
   muOcc _ = nothing
 
@@ -867,6 +870,11 @@ module BrepConstruction (K B : Set)
       is-just (resOcc S) ∧ (not (mTm (suc d) p) ∧ (isSortAt (suc d) m c ∨ actOK (suc d) m c))
     resActOK d m _ = false
 
+  -- T ▸ tag A₁ c₁ ▸ … ▸ tag A_k c_k.
+  tagAllT : Ctx → List (Ty × Tm) → Ctx
+  tagAllT T []             = T
+  tagAllT T ((A , c) ∷ cs) = tagAllT (T ▸ tag A c) cs
+
   -- actTm D d S S⁻ S⁺: S at depth d (its components see Δ as bvar (d+1)),
   -- S⁻ and S⁺ its two copies (opened by D's mm and mp); the result is
   -- S(h) : S⁻ → S⁺ at depth d. As the native `src_action` builds it:
@@ -881,20 +889,16 @@ module BrepConstruction (K B : Set)
     actN : Nat → Datum → Nat → Tm → Tm → Tm → Tm
     actN zero D d S S⁻ S⁺ = Cy.junk
     actN (suc n) D d S@(bnd b zero Tel ⟨⟩) S⁻ S⁺ with limOcc S | muOcc S | resOcc S
-    ... | just (Θ′ , _) | _ | _ =
-      bnd (inj (brep kLam Θ′)) 0 (tagAll (telOf S⁺ ▸ tag ⋆ W) bs) ⟨⟩
-      where
-      W : Tm
-      W = shTm 0 S⁻
-      bs : List (Ty × Tm)
-      bs = actBodies n D d Θ′ W (telOf W) (tagsOf (telOf S⁺)) Tel (telOf S⁻) (telOf S⁺)
-      tagAll : Ctx → List (Ty × Tm) → Ctx
-      tagAll T []             = T
-      tagAll T ((A , c) ∷ cs) = tagAll (T ▸ tag A c) cs
+    ... | just (Θ′ , _) | _ | _ = actLim n D d Θ′ (shTm 0 S⁻) (telOf (shTm 0 S⁻)) (telOf S⁻) (telOf S⁺) Tel
     ... | nothing | just _ | _ = muAct n D d S⁺ Tel (telOf S⁻) (telOf S⁺)
     ... | nothing | nothing | just (l , _) = resAct n D d l Tel S⁻ S⁺
     ... | nothing | nothing | nothing = Cy.junk
     actN (suc n) D d _ S⁻ S⁺ = Cy.junk
+
+    -- The limit's Λ, with W := S⁻ moved in and LW its telescope.
+    actLim : Nat → Datum → Nat → P.Ctx → Tm → Ctx → Ctx → Ctx → Ctx → Tm
+    actLim n D d Θ′ W LW T₁ T₃ Tel =
+      bnd (inj (brep kLam Θ′)) 0 (tagAllT (T₃ ▸ tag ⋆ W) (actBodies n D d Θ′ W LW (tagsOf T₃) Tel T₁ T₃)) ⟨⟩
 
     muAct : Nat → Datum → Nat → Tm → Ctx → Ctx → Ctx → Tm
     muAct n D d S⁺ (Δ ▸[ _ ] _) T⁻ T⁺ =
@@ -913,7 +917,9 @@ module BrepConstruction (K B : Set)
       ev : Tm
       ev = bnd (resLegB l) 0 ((ε ▸ tag ⋆ (shTm 0 p)) ▸ tag ⋆ (shTm 0 c⁻)) ⟨⟩
       bt : Tm
-      bt = comp ev (arr ⋆ (lstK2 l p R) c⁻) c⁺ (itemAct n D (suc d) c c⁻ c⁺)
+      -- S(h) is the identity where S is free of Δ, as at a limit's and
+      -- a colimit's components
+      bt = if mTm (suc d) c then comp ev (arr ⋆ (lstK2 l p R) c⁻) c⁺ (itemAct n D (suc d) c c⁻ c⁺) else ev
     resAct n D d l _ S⁻ S⁺ = Cy.junk
 
     actBodies : Nat → Datum → Nat → P.Ctx → Tm → Ctx → List Tm → Ctx → Ctx → Ctx → List (Ty × Tm)
@@ -940,6 +946,12 @@ module BrepConstruction (K B : Set)
     idCell : Nat → Datum → Nat → P.Ctx → Ctx → Nat → Tm → Tm → Tm → Tm → Tm → Tm
     idCell n D d Θ′ L⁻ g W π t t⁻ t⁺ with P.lookup Θ′ g | srcIdArg t | srcIdArg t⁻ | srcIdArg t⁺
     ... | just (P.arr P.⋆ (P.var xi) (P.var yi)) | just c | just c⁻ | just c⁺ =
+      idBody n D d Θ′ L⁻ W π xi yi c c⁻ c⁺
+    ... | _ | _ | _ | _ = Cy.junk
+
+    -- idCell's composite at f : x → y the identity of the sort C.
+    idBody : Nat → Datum → Nat → P.Ctx → Ctx → Tm → Tm → Nat → Nat → Tm → Tm → Tm → Tm
+    idBody n D d Θ′ L⁻ W π xi yi c c⁻ c⁺ =
       Cy.rwT 1 0 s12 (arr (arr ⋆ W c⁺) (comp πy (arr ⋆ W c⁻) c⁺ h) pxh) (comp pxh (arr ⋆ W c⁺) c⁺ (srcId c⁺)) s3
       where
       h πx πy pxid pxh s1 s2 s3 s12 : Tm
@@ -952,7 +964,6 @@ module BrepConstruction (K B : Set)
       s2   = Cy.rwT 0 1 (srcRu W c⁻ πx) (arr (arr ⋆ W c⁻) pxid πx) c⁺ h
       s3   = srcRu′ W c⁺ pxh
       s12  = Cy.rwT 1 0 s1 (arr (arr ⋆ W c⁺) (comp πy (arr ⋆ W c⁻) c⁺ h) (comp pxid (arr ⋆ W c⁻) c⁺ h)) pxh s2
-    ... | _ | _ | _ | _ = Cy.junk
 
     -- The action of an item t at depth d (X = bvar d k): h_k at a sort,
     -- else the source's action.
@@ -987,16 +998,16 @@ module BrepConstruction (K B : Set)
       -- the abstract source (read only for where Δ occurs) Y goes to a
       -- closed term instead, since M⁺ mentions the cone's targets, which
       -- sit at Δ's own level
-      v v⁻ v⁺ : Tm
-      v  = instY Cy.junk w
-      v⁻ = instY M⁺ w⁻
-      v⁺ = instY M⁺ w⁺
       mj : Tm
-      mj with lstOcc v | lstOcc v⁻ | lstOcc v⁺
-      ... | just ts | just ts⁻ | just ts⁺ =
-        if mTm d v then slotChain n D d M⁺ (subList ts) (subList ts⁻) (subList ts⁺) (subList ts⁺) [] o else o
-      ... | _ | _ | _ = if mTm d v then comp (itemAct n D d v v⁻ v⁺) (arr ⋆ v⁻ v⁺) M⁺ o else o
+      mj = muOp n D d M⁺ (instY Cy.junk w) (instY M⁺ w⁻) (instY M⁺ w⁺) o
     muModel n D d M⁺ T⁺ _ _ _ = ⟨⟩ ,ₛ M⁺
+
+    -- m_j from the source v (with copies v⁻, v⁺) and o_j.
+    muOp : Nat → Datum → Nat → Tm → Tm → Tm → Tm → Tm → Tm
+    muOp n D d M⁺ v v⁻ v⁺ o with lstOcc v | lstOcc v⁻ | lstOcc v⁺
+    ... | just ts | just ts⁻ | just ts⁺ =
+      if mTm d v then slotChain n D d M⁺ (subList ts) (subList ts⁻) (subList ts⁺) (subList ts⁺) [] o else o
+    ... | _ | _ | _ = if mTm d v then comp (itemAct n D d v v⁻ v⁺) (arr ⋆ v⁻ v⁺) M⁺ o else o
 
     -- mcomp(o; f₁, …): l the items done (source side), fs⁺ all items of
     -- o's source list; at an item mentioning Δ, ⟪l, T(h), r⟫ ; cur.
@@ -1015,9 +1026,36 @@ module BrepConstruction (K B : Set)
             else bnd (slotB (lengthL l) 1 (lengthL r)) 0 ε ⟪ l ++ (t⁻ ∷ []) ++ (t⁺ ∷ []) ++ r ++ (f ∷ []) ⟫
     slotChain n D d Z _ _ _ fs⁺ l cur = cur
 
-  -- With fuel the size of S (each call is on a proper part of S).
+  -- With fuel the size of S, where a part with no free bound variable
+  -- counts 1 (every recursive call is on a part, or a copy or instance
+  -- of a part, that mentions Δ or Y, so no call reaches into a closed
+  -- part). The fuel does not change when the parameters are
+  -- substituted (`fuel-[]`, CaTTExp.Binder.BrepActLaws). That it
+  -- suffices is not proved; too little fuel only yields junk in the
+  -- cylinder.
+  mutual
+    fuelTm : Tm → Nat
+    fuelTm t = if lcTm? 0 t then 1 else fuelS t
+
+    fuelS : Tm → Nat
+    fuelS (bnd _ _ Δ τ) = suc (fuelTel Δ + fuelSub τ)
+    fuelS (coh _ _ τ)   = suc (fuelSub τ)
+    fuelS _             = 1
+
+    fuelTel : Ctx → Nat
+    fuelTel ε             = 1
+    fuelTel (Δ ▸[ _ ] A) = suc (fuelTel Δ + fuelTy A)
+
+    fuelTy : Ty → Nat
+    fuelTy ⋆           = 1
+    fuelTy (arr A t u) = suc (fuelTy A + (fuelTm t + fuelTm u))
+
+    fuelSub : Sub → Nat
+    fuelSub ⟨⟩        = 1
+    fuelSub (τ ,ₛ t) = suc (fuelSub τ + fuelTm t)
+
   actTm : Datum → Nat → Tm → Tm → Tm → Tm
-  actTm D d S S⁻ S⁺ = actN (sizeTm S) D d S S⁻ S⁺
+  actTm D d S S⁻ S⁺ = actN (fuelTm S) D d S S⁻ S⁺
 
   -- An operation into a sort whose source is a limit mentioning Δ with
   -- an action.
@@ -1025,23 +1063,25 @@ module BrepConstruction (K B : Set)
   actEntry ns (arr ⋆ S T) = (isSortAt 0 ns T ∧ mTm 0 S) ∧ (actOK 0 ns S ∨ lstOK 0 ns S)
   actEntry ns _           = false
 
+  -- The cylinder's target side at an operation t : S → T with a source
+  -- action. At a multimap operation (S₁, …, S_k ▸ X), i.e. a list
+  -- source (S77(p)), the native mcomp(τ; S₁(h), …, S_k(h)): the slot
+  -- actions item by item, as in a colimit source's list (`slotChain`).
+  actBK : Datum → Tm → Ty → Tm
+  actBK D t A@(arr ⋆ S T) with lstOcc S | lstOcc (opTm 0 (Datum.mm D) S) | lstOcc (opTm 0 (Datum.mp D) S)
+  ... | just ts | just ts⁻ | just ts⁺ =
+    slotChain (fuelTm S) D 0 (opTm 0 (Datum.mp D) T) (subList ts) (subList ts⁻) (subList ts⁺) (subList ts⁺) []
+              (opTm 0 (Datum.mp D) t)
+  ... | _ | _ | _ =
+    Cy.lwI 0 1 (actTm D 0 S (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) S))
+           (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) t) (opTy 0 (Datum.mp D) A) true
+  actBK D t _ = Cy.junk
+
   -- INIT's cylinder type, with S(h) at such an operation.
   cylTyK : Nat → Datum → Tm → Ty → Ty
   cylTyK ns D t A =
-    if actEntry ns A then arr (Cy.TP D 1 A) (Cy.aT D t A) (bK A) else cylTy D t A
-    where
-    -- at a multimap operation (S₁, …, S_k ▸ X), i.e. a list source
-    -- (S77(p)), the native mcomp(τ; S₁(h), …, S_k(h)): the slot actions
-    -- item by item, as in a colimit source's list (`slotChain`)
-    bK : Ty → Tm
-    bK (arr ⋆ S T) with lstOcc S | lstOcc (opTm 0 (Datum.mm D) S) | lstOcc (opTm 0 (Datum.mp D) S)
-    ... | just ts | just ts⁻ | just ts⁺ =
-      slotChain (sizeTm S) D 0 (opTm 0 (Datum.mp D) T) (subList ts) (subList ts⁻) (subList ts⁺) (subList ts⁺) []
-                (opTm 0 (Datum.mp D) t)
-    ... | _ | _ | _ =
-      Cy.lwI 0 1 (actTm D 0 S (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) S))
-             (opTm 0 (Datum.mm D) S) (opTm 0 (Datum.mp D) t) (opTy 0 (Datum.mp D) A) true
-    bK _ = Cy.junk
+    if actEntry ns A then arr (Cy.TP D 1 A) (Cy.aT D t A) (actBK D t A) else cylTy D t A
+
 
   -- `okBelow`, or an operation with a limit source and its action.
   okBelowK : Nat → Nat → Ctx → Bool

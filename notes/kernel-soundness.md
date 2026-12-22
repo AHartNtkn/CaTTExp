@@ -1949,6 +1949,12 @@ Take o with arity (x, y : ⋆, f : x → y), type ⋆ and body y, over Γ₀ = (
 - *In the binder kernel, B is uninhabited.* This is Theorem 2.1, item 3, verbatim: h there is any head with only (op), and the mark judgment is a parameter, so (opq-mark) is covered.
 - *In full 𝒦.* By `r222-full-kernel.md` Proposition 3.1, Q2 needs a 𝒦-term o[σ₀] → o[σ₁] built without the body. No rule of 𝒦 produces a cell whose endpoints are two applications of one head at different arguments unless that head has an action. Extending Theorem 2.1's colouring to every 1-cell former of 𝒦 would turn this into a proof that B is uninhabited. That is obligation **O1**, and it is mine. The decision below does not depend on O1.
 
+*O1, first attempt (2026-12-22) [argued].* Two obvious proofs fail.
+- *A model.* Any model that interprets o naturally in substitutions interprets it by a family over the object of Δ_o-tuples. In a homotopical model ⟦σ₀⟧ ≃ ⟦σ₁⟧, so the family identifies them. In a posetal or (−1)-truncated shadow, ⟦w₀⟧ = ⟦w₁⟧. Neither separates o[σ₀] from o[σ₁], so the separation must read raw syntax.
+- *A raw translation into 𝒦 over (Γ₀, P, Q : ⋆).* Send o[τ] to P when τ is literally (a, d, w₀), and to Q otherwise. This commutes with coherences, which are head-free, and with (op). It fails at BREP-β and FULL-uni: a body over Γ, Δ may contain o[a, d, z] with z bound, which goes to Q, while its instance at z := w₀ goes to P.
+
+What rescues it is that a bound argument of o occurs only inside bodies, never in an object position of Φ or Δ, because o-terms are not in the `lim` or `acc` grammar. So an instance can change the colour only of intermediate objects inside a body, not of its type. Turning this into an invariant needs a logical relation over all instances of bodies. That is the open part.
+
 So **Q2 is false for 𝒦 with opaque definitions under full congruence**, at least in the binder kernel, and an always-on surface (S) would accept terms that cannot be elaborated. The same holds for insertion (E): "insertion works everywhere" fails at B.
 
 **Two repairs** (standard 3: a description and a comparison, not a question):

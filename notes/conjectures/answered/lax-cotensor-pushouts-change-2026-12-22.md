@@ -1,6 +1,6 @@
 # An obstruction to naturality confined to a single hom
 
-**Convention.** As in `lax-cotensor-pushouts-followup.md`, we use ordinary CaTT in each fixed hom and directed Gray composition across objects. The distinction affects which pastes have structural comparisons.
+**Convention.** As in `lax-cotensor-pushouts-followup-2026-12-22.md`, we use ordinary CaTT in each fixed hom and directed Gray composition across objects. The distinction affects which pastes have structural comparisons.
 
 This argument uses **full T**, including a nonconstant diagram with a marked 2-generator and unmarked edges. Marks on the index are coherent, as in the pseudo pullback convention. Over a marked index generator the components of a modification must be marked. In particular the image of a cell under the universal cone has this property. We use the prescribed-boundary lifts, not an independent choice of $\eta$.
 

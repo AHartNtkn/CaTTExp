@@ -32,7 +32,7 @@
    - Let S be a finite colimit each of whose cells is chosen lax or pseudo. A *compatible family* over its pieces consists of:
      - a cocartesian fibration E_x → γ(x) for each piece x;
      - for each arrow f : x → y of the index, a map E_x → γ(x) ×_{γ(y)} E_y over γ(x), commuting up to invertible cells. This map is any map when f's cell is lax, and an equivalence when it is pseudo;
-     - for each cell of the index of dimension ≥ 2, a cell of the corresponding shape between the composites of these maps, over the cell of the colimit, and coherent with its faces. It is any cell when the index cell is lax, and invertible when it is pseudo.
+     - for each 2-cell α : f ⇒ g of the index, a comparison cell α_! ∘ Ē_f ⇒ Ē_g over γ(x). Here Ē_f : E_x → γ(x) ×_{γ(y)} E_y is the map for f, and α_! is cocartesian transport along γ(α). It is any cell when α is lax, and invertible when α is pseudo. Index cells of dimension ≥ 3 have such a comparison one dimension up, coherent with its faces.
 
      Every compatible family glues: there is a cocartesian fibration over S whose restriction to the pieces is the family, up to an invertible cell. Maps over S between glued fibrations, and cells between such maps at every level, are glued essentially uniquely from maps and cells of the families. These consist of a component on each piece and a comparison cell along each cell of the index, invertible at the pseudo cells. There is one restriction. When S has a lax cell, only *cocartesian* maps and cells of families are glued, at every level:
      - all comparison cells are invertible, also along the lax cells of the index;

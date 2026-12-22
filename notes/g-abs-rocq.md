@@ -39,6 +39,11 @@ with Z not mentioning g. A map Y → Z is a section of the projection Y × Z →
 
 So the section form is derivable from the map form at every level, in the sense that the restriction on sections is an equivalence; no kernel terms abs(G, q, r; g. t : A) of the section form are built. Passing from a section t of P_g → Y_g to the pair (u, σ_u) uses the pullback property of P_g = Y_g ×_Y P, which the kernel does not have yet. This derivation is at argument level, in house. It is listed in E28 for the independent check.
 
+**Independent check** (`reviews/g-abs-map-form-check-2026-12-22.md`, PR 2222): §2 is right, and the converse holds (P := Y × Z), so the two forms are equivalent at every level, relative to the kernel's pullbacks and binary products. Its three refinements:
+- in a pair (cell, comparison), the comparison is inv at every level;
+- a k-cell of sections uses the map form at two adjacent levels, k at Z := P and k + 1 at Z := Y, which the heads provide;
+- the derivation uses P_g ≃ Y_g ×_Y P, so the Names.v join needs the pullback's universal property on cells as well as on maps.
+
 **Why the map form.** A cell between sections is a pair (a cell and a 2-cell comparing the σ's) at every level. The map form keeps LIFT the same shape as FULL's and BREP's lifts, with cell_ty and one whiskering coherence, and needs no pairs.
 
 ## 3. Parameters and what joins them later

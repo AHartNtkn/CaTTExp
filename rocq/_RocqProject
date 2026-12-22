@@ -109,6 +109,7 @@ Kernel/GAbsExamples.v
 Kernel/Embed.v
 Kernel/GlobeTensor.v
 Kernel/Names.v
+Kernel/FullKernelExamples.v
 Kernel/Library.v
 DagOperations.v
 Kernel/Shared.v

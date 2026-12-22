@@ -17,11 +17,12 @@ open import CaTTExp.PureMetatheory using (closed)
 open import CaTTExp.Derived using (tm-ctx)
 open import CaTTExp.GraphFillerTotal.Range using (lookup-<)
 import CaTTExp.GraphFillerTotal.Chains as Ch
+import CaTTExp.GraphFillerTotal as GT
 open import CaTTExp.Strict.Bag
 open import CaTTExp.Strict.Cell using (top)
 open import CaTTExp.Strict.Interp ∅ (λ ()) using (⟦_⟧; η)
 open import CaTTExp.Strict.PsFacts ∅ using (dimM)
-open import CaTTExp.RCProc using (Ans; rcS; orElse; module SupP)
+open import CaTTExp.RCProc using (Ans; rcS; orElse; orElse-l; orElse-r; rcP; rcP-1; module SupP)
 open import CaTTExp.RCProc.StrictFree using (module Cx)
 open import CaTTExp.RCProc.Key2Dec using (allL; key2?; keyOf; key2-ok)
 open import CaTTExp.RCProc.ThmA using (thmA)
@@ -86,18 +87,23 @@ private
   shape2 (arr (arr ⋆ (var a) (var b)) p q) = just (a , b , p , q , refl)
   shape2 _                                 = nothing
 
-  ≡T : ∀ {b} → b ≡ true → T b
-  ≡T refl = tt
+
+  -- Run f when b holds.
+  when : ∀ {X : Set} (b : Bool) → (T b → X) → Maybe X
+  when true  f = just (f tt)
+  when false f = nothing
+
+  when-just : ∀ {X : Set} b (f : T b → X) → T b → T (is-just (when b f))
+  when-just true f _ = tt
 
 thmP : SupP.Proc closed
 thmP {Γ} {A} {t} {u} dt du with shape2 A
 ... | nothing = nothing
-... | just (a , b , p , q , refl)
-  with noDim3? Γ in e₁ | key2? Γ (keyOf Γ) in e₂ | perm? (top (⟦ t ⟧ (η Γ))) (top (⟦ u ⟧ (η Γ))) in e₃
-...   | true | true | true =
-  just (fst (thmA wΓ (key2-ok wΓ (keyOf Γ) (≡T e₂)) (noDim3-ok Γ (≡T e₁)) dt du (perm-sound _ _ (≡T e₃))))
+... | just (a , b , p , q , refl) =
+  when (noDim3? Γ ∧ (key2? Γ (keyOf Γ) ∧ perm? (top (⟦ t ⟧ (η Γ))) (top (⟦ u ⟧ (η Γ))))) λ h →
+    fst (thmA wΓ (key2-ok wΓ (keyOf Γ) (∧-fst (∧-snd {noDim3? Γ} h))) (noDim3-ok Γ (∧-fst h)) dt du
+              (perm-sound _ _ (∧-snd {key2? Γ (keyOf Γ)} (∧-snd {noDim3? Γ} h))))
   where wΓ = tm-ctx dt
-...   | _ | _ | _ = nothing
 
 -- Run on the support of the query.
 rcA : SupP.Proc closed
@@ -106,3 +112,34 @@ rcA = SupP.viaSupport closed thmP
 -- rcS, then Theorem A.
 rcST : ∀ {Γ A t u} → Γ ⊢tm t ∶ A → Γ ⊢tm u ∶ A → Maybe (Ans Γ A t u)
 rcST dt du = orElse (rcS dt du) (rcA dt du)
+
+------------------------------------------------------------------------
+-- When rcST answers, decided from the query alone (no derivations):
+-- `chkP` is the test thmP runs, `chkA` runs it on the support. A test
+-- passing by evaluation gives an answer for every pair of derivations.
+
+chkP : Ctx → Ty → Tm → Tm → Bool
+chkP Γ A t u = is-just (shape2 A) ∧ (noDim3? Γ ∧ (key2? Γ (keyOf Γ) ∧ perm? (top (⟦ t ⟧ (η Γ))) (top (⟦ u ⟧ (η Γ)))))
+
+thmP-just : ∀ {Γ A t u} (dt : Γ ⊢tm t ∶ A) (du : Γ ⊢tm u ∶ A) → T (chkP Γ A t u) → T (is-just (thmP dt du))
+thmP-just {Γ} {A} {t} {u} dt du h with shape2 A
+... | nothing = h
+... | just (a , b , p , q , refl) = when-just _ _ h
+
+chkA : Ctx → Ty → Tm → Tm → Bool
+chkA Γ A t u = chkP Γ′ (A [ ρ ]ty) (t [ ρ ]tm) (u [ ρ ]tm)
+  where
+  R  = SupP.restr (SupP.keepOf closed Γ A t u) Γ
+  Γ′ = SupP.Restr.rctx R
+  ρ  = SupP.Restr.ren R
+
+rcST-2 : ∀ {Γ A t u} (dt : Γ ⊢tm t ∶ A) (du : Γ ⊢tm u ∶ A) → T (chkA Γ A t u) → T (is-just (rcST dt du))
+rcST-2 dt du h =
+  orElse-r (rcS dt du) (rcA dt du)
+    (SupP.viaSupport-just closed thmP dt du (thmP-just (SupP.Support.dt′ closed dt du) (SupP.Support.du′ closed dt du) h))
+
+-- 1-dimensional queries between variables with equal paths (rcS's own
+-- branch, `RCProc.rcP-1`).
+rcST-1 : ∀ {Γ a b t u} (dt : Γ ⊢tm t ∶ arr ⋆ (var a) (var b)) (du : Γ ⊢tm u ∶ arr ⋆ (var a) (var b)) →
+         GT.path t ≡ GT.path u → T (is-just (rcST dt du))
+rcST-1 dt du pe = orElse-l (rcS dt du) _ (orElse-r (SupP.viaSupport closed rcP dt du) (rcP dt du) (rcP-1 dt du pe))

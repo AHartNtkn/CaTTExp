@@ -178,7 +178,7 @@ So Λc is invertible. Functoriality of Λ is not used.
 
 ### Lifts of invertible cells (LIFT-inv)
 
-Four primitive formers state their universal property as lifts against a comparison R : X → Y, in the shape of chapter 7's LIFT schema (§7.1). A lifting operation v : u → u′ comes with invertible cells that exhibit R v as a given θ, up to conjugation by the former's invertible comparison cells on the boundary. One clause covers all of them:
+Six primitive formers state their universal property as lifts against a comparison R : X → Y, in the shape of chapter 7's LIFT schema (§7.1). A lifting operation v : u → u′ comes with invertible cells that exhibit R v as a given θ, up to conjugation by the former's invertible comparison cells on the boundary. One clause covers all of them:
 ```
 (LIFT-inv)   v a lifting operation at θ,   θ inv   ⟹   v inv
 ```
@@ -189,6 +189,8 @@ The lifting operations form a fixed syntactic list, so `inv` stays decidable:
 - FULL's ᾱ, for α inv (**(FULL-inv)**, chapter 6, §6.8).
 - SUB's β̄ and the cell ē of (SUB-cons), for β, e inv (§6.9).
 - The filler v of DESC_{k+1}, at every marking μ (chapter 9, §9.2). At a partial μ this uses that R_μ is mono, which follows from DESC's soundness: R_μ is the equivalence Fib(S) ≃ Desc^μ_cc followed by an inclusion (`marks-soundness.md` §11.2). The components of an inv v on ℓ^♮, the unit and ε^♮ (its "mates") are then inv by (INV-fac).
+- The lifts of (G-abs) at levels ≥ 1 (chapter 6, §6.10). θ is a cell in the context Γ, g, and its premise is judged there. For example, η_f : abs(f|) ⇒ f is the lift of the `inv` cell β_{f|}, so it is `inv`.
+- The fillers of (tr-lift) at levels ≥ 1 (chapter 9, §9.2). The LIFT₀ filler at a 2-cell is not covered: its mark is (tr-cc), which asks for a distinguished 2-cell.
 
 FREE, INIT, colimits and the localisation of §9.7 are derived through BREP. Their lifting cells are Λ-terms, so (LAM-inv) covers them.
 
@@ -200,7 +202,7 @@ The clause has a marked premise, so non-collapse is unaffected.
 
 **Evidence at premises.** The inv premises of FULL-uni (at ms ∋ inv), of (LAM-inv) and of (LIFT-inv) may be met by evidence (§3.7), as SUB-uni's already are.
 
-**Semantics.** **Proved** in `notes/marks-soundness.md` §11, Proposition 11.1 (independently checked, fixes applied). There are two cases.
+**Semantics.** **Proved** in `notes/marks-soundness.md` §11, Proposition 11.1 (independently checked, fixes applied). The rows (G-abs) and (tr-lift) were added on 2026-12-22 and are argued by its case (a), not yet checked. There are two cases.
 - If R lifts invertible cells at every level (BREP, FULL, DESC at full μ), the cells v with R v invertible are a postfixed point of coinductive invertibility: lift an inverse of R v, then lift the witness cells, which are again lifts of invertible cells. So by F1 they are invertible.
 - If R is a monomorphism (SUB, and DESC at every μ), the reflection argument of §10.6 applies.
 

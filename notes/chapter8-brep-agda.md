@@ -84,6 +84,11 @@ Thread "Settle chapter 8's multimap judgment" (S40 owner again), with S26j's bin
     - four negatives, including a nonempty Δ.
 
     These are the left evaluation row's level-1 goals c and ε, in the case where the faces are Λu and Λv and the collars are β_u and β_v. Arbitrary collars, and the invertibility of ε, are not encoded. **Only \ is encoded.** A lax cell of maps ⟪Φ⟫ → C/A is a multimap (Φ, D¹, A ▸ C), with the time slot before A. So it is not a kernel cell of ⟪Φ, A⟫ → C, and / needs the time slot in its gap (spec §8.3). That needs multimaps with a time slot inside the list. **Still open in (e4):** η on cells, β at bodies of dimension ≥ 3, the inverse laws, the cone rule on cells, and Δ nonempty;
+  - **clause (a′) at n = 1** (2026-12-22, part of (e6)). ⟦D¹⟧ is μ(X, s, t : ⟪⟫ → X, g : s ⇒ t), with its generators given by Λ at the generic model. κ₁ : T/⟦D¹⟧ → lim_{(D¹)°}(const T) is Λ of a cone:
+    - its legs are the time-slot readings ⟪W, e_s⟫ ; e^r and ⟪W, e_t⟫ ; e^r;
+    - its cell is ⟪W, e_g⟫ ▹ e^r (the slot action on a 1-cell), followed by a right unitor.
+
+    The specified cone has p_f : p_y ⇒ p_x ; F, so the legs are swapped. This is the ° of (a′): the version with the arrow not reversed is checked to be rejected. (a′₁) is a standalone mark clause, as (a′₀) is in `BrepGBMark`. With it, (DES) gives κ₁ an inverse; without it, (DES) does not. **Open in (e6):** n ≥ 2, which needs the cone over (Dⁿ)° and cellAct at level n; the clause's renaming and substitution laws; and the clause in the kernel's main mark judgment;
   - the (×-out) row types (types only; inhabitants need C1′ and the gap mark, which belong to thread "Get the groupoid core by comprehension").
 - **Open:**
   - the inverse laws of each pair and the higher coherences between the laws;

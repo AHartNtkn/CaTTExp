@@ -1,6 +1,6 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import TypingWith Subst DerivedWithBase GraySupport GraySupportFacts Pure
-  StrictCell StrictComplex StrictInterpret StrictSubstitution StrictSupports StrictTypedMap StrictClosureReconstruct.
+  StrictCell StrictComplex StrictInterpret StrictSubstitution StrictSupports StrictTypedMap StrictClosureReconstruct StrictTensorRows StrictHomAttachment.
 Import ListNotations.
 
 Local Notation K := (constants pure).
@@ -189,3 +189,23 @@ Proof.
 Qed.
 
 End Derivation.
+
+Theorem strict_sound_from_hom_paths :
+  (forall (D : Ctx K), pasting D ->
+    hom_path D (hd 0 (objects D)) (last (objects D) 0) (homs D)) ->
+  forall G t A, typed_tm G t A -> pasting_invariant G -> cell_term G t A.
+Proof.
+  intros paths. apply strict_sound_term. intros D A x y diagram valid ends.
+  unfold ends_ok in valid. rewrite ends in valid.
+  cbn [var_at] in valid. apply andb_true_iff in valid as [first last_obj].
+  apply Nat.eqb_eq in first, last_obj. subst x y.
+  exact (tensor_tower_cell D _ _ _ (paths D diagram) true (tensor_dim (homs D))).
+Qed.
+
+Theorem strict_soundness G t A :
+  pasting G -> typed_tm G t A -> cell_term G t A.
+Proof.
+  intros diagram typed.
+  exact (strict_sound_from_hom_paths pasting_hom_path G t A typed
+    (pasting_context_invariant G diagram)).
+Qed.

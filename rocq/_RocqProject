@@ -56,3 +56,10 @@ StrictReach.v
 StrictClosureReconstruct.v
 DesIdentity.v
 StrictIntervals.v
+StrictTensorRows.v
+StrictRowAttachment.v
+StrictFrontier.v
+StrictPieceUpdate.v
+StrictRowsWeaken.v
+StrictHomIndex.v
+StrictHomAttachment.v

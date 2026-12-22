@@ -123,16 +123,18 @@ dimension and parity on the integrated kernel remain outstanding.
 `StrictCell.v` defines cells and transport along chain maps.
 `StrictTypedMap.v` proves this transport for cellular substitutions.
 `StrictClosureReconstruct.v` proves that closed support determines a
-cell in a pasting context. `StrictSoundness.v` uses reconstruction in the
-derivation induction. It still takes construction of the total cell of
-a pasting context as a premise.
+cell in a pasting context. `StrictHomAttachment.v` constructs the total
+cell by verifying the per-hom rows under each pasting extension and
+combining them with the tensor boundary law.
+`StrictSoundness.strict_soundness` proves that every pure derivation over
+a pasting context denotes a cell of the strict model for the variable-form
+Gray side condition.
 
 `Print Assumptions` reports no global axioms for the core and symbolic
 checkers, mark substitution, the CaTT certificate and typed mark
 checkers, marked sealed expansion, the DES checker and result scoping,
-closed-support reconstruction, and the conditional strict
-interpretation theorem. The total-cell premise appears in the last
-theorem's type. The executable trust is
+closed-support reconstruction, total-cell construction, and
+strict-model soundness. The executable trust is
 described above.
 
 ## Horiz3 query 2

@@ -198,68 +198,86 @@ The exact extra rule is detection of monos by the internal family. A mono into W
 
 **Verdict (revised 2026-12-22, §1.9).** "SUB cannot be removed for free" does not settle the design. Narrowing it, or replacing it with a density clause, is compared on its own merits in §1.9.
 
-### 1.9 Narrowing or replacing SUB [design comparison, 2026-12-22; analysis, not yet independently checked]
+### 1.9 Narrowing or replacing SUB [design comparison, 2026-12-22; independently checked, CORRECT WITH FIXES, fixes applied]
 
 The facts this rests on, with their status:
-- (D) is independent of the six formers; the decorated model refutes it (§1.8; [verified](reviews/globe-density-response-2026-12-22.md)). Whether DESC and DESC-tr hold in that model is open (S64(c⁗)(ix)(a)). Everything below that says "strengthening" depends on the decorated model being a model of the whole kernel. If it is not, (D) may be derivable from the kernel and the strengthening disappears.
+- (D) is independent of the six formers; the decorated model refutes it (§1.8; [verified](reviews/globe-density-response-2026-12-22.md), at argument level). Whether DESC and DESC-tr hold in that model is open (S64(c⁗)(ix)(a)). Everything below that says "strengthening" depends on the decorated model being a model of the whole kernel. If it is not, (D) may be derivable from the kernel, and the strengthening disappears.
 - (C) is derivable (verified).
-- The decorated model satisfies SUB's inv instances: there Sub(L; π) is the underlying wide sub-object with the restricted class of arrows (review §5.1). So SUB does not prove (D).
-- The core (k = 1) gets SUB's rules from Theorem P's term without (D), because j is mono (§1.4, §1.6). The derivation needs (MIX-refl) and (MIX-iso).
-- Every SUB instance in the notes and spec has an inv profile (a grep for `Sub(` finds no other mark in a profile). The objects `grpd_k` and `linv_p` are defined over the k-core and the p-low core.
+- The decorated model satisfies SUB's inv instances, at argument level and for the six formers with SUB: there Sub(L; π) is the underlying wide sub-object with the restricted class of arrows (review §5.1). So SUB does not prove (D).
+- The core gets SUB's rules from Theorem P's term without (D), because j is mono (§1.4, §1.6). The derivation needs (MIX-refl) and (MIX-iso).
+- Every SUB instance in the notes and spec has an inv profile. A grep for `Sub(` finds only Sub(L; ; ∅), the core, Sub(L; [inv]; ∅), Sub(L; [], [inv]; ∅), the k-cores and the p-low cores. The objects `grpd_k` and `linv_p` are defined over the k-core and the p-low core.
 
-**Lemma (image cores force density on truncated objects).** Let k ≥ 2, and let c_{k−1}Y := Im_Y(∐_{j<k} M(Dʲ, Y) × Dʲ → Y) have SUB's lifting rule. Take W `grpd_k` and h = 1_W. The lift s : W → c_{k−1}W has ι s ≅ 1_W. ι is mono, so ι s ι ≅ ι gives s ι ≅ 1, and ι is an equivalence. Im_W of the low globes then factors through Im_W(ev_W) → W, both monos, so (D) holds at W. Hence "Sub(Y; π) := the image term, with SUB's rules" proves (D) on every `grpd_k` object, for every k ≥ 2. The decorated interval I^♯ is `grpd_2` and fails it. **Consequence:** any narrowing of SUB that defines its k-cores (k ≥ 2) or low cores as images is a strengthening, by at least density on truncated objects. A narrowing that keeps every model of SUB must keep the k-core and low-core objects primitive. Only the core (k = 1) can become a defined term.
+**Lemma (image k-cores force density on (k−1)-categories; semantic).** Let k ≥ 2, and suppose the image term c_{k−1}Y := Im_Y(∐_{j<k} M(Dʲ, Y) × Dʲ → Y) satisfies SUB-uni with the tail premise read semantically: "the cells of level ≥ k of 𝒦(X, W) are invertible". Then (D) holds at every W in Cat_{k−1}.
+
+Proof. Take h = 1_W. The lift s : W → c_{k−1}W has ι s ≅ 1_W. From ι s ι ≅ ι and ι mono, s ι ≅ 1, so ι is an equivalence. The low globes are a summand of ev_W, so the image recursor gives c_{k−1}W → Im_W(ev_W) over W. Both maps are monos into W, so Im_W(ev_W) → W is an equivalence. The decorated interval I^♯ is a 1-category and fails (D).
+
+*Scope.*
+- **Semantic only.** Under S78, `(W : ⋆)^{grpd_k}` is the datum s_W : W → W^{≃k}. If the k-core is the image term, that datum already is the section, so the kernel-level instance at h = 1_W is trivial, and I^♯ carries no such datum. A kernel-level strengthening needs a derivable sequent that fails in the decorated model, for instance the tail premise derived at I^♯ without a datum. Whether one exists is open (S64(c⁗)(ix)(d)). Short of that, the Lemma may only show that the datum and Cat_{k−1} come apart in that model (the adequacy claim of `grpd-datum.md` §5).
+- **Only for profiles that allow non-invertible 1-cells (1 ∉ S).** If 1 ∈ S (the core and every p-low core, the profiles behind `linv_p`), the image is (V Y_S)^♭. All its arrows are invertible, so it carries the full class, which is SUB's reading there, and lifts preserve the class trivially. The decorated model does not obstruct the image definition of the p-low cores. Whether they get SUB's rules without (D) is open: there is no proof and no countermodel (S64(c⁗)(ix)(e)).
+- **Only for the image formula.** Another term might give the k-core with SUB's rule (review §5.2; S64(c⁗)(ix)(b)).
+
+**Consequence.** A narrowing that keeps every model of SUB must not define the k-cores (k ≥ 2), or any profile with 1 ∉ S, as image terms. Other terms for them are open. The core can become a defined term (Theorem P). The p-low cores may be able to (open, (ix)(e)).
 
 **The candidates.**
 
 | | primitive | derived | models kept | new mark clauses |
 |---|---|---|---|---|
-| **S** (now) | SUB on any closed profile: SUB-form, -mark, -tail, -uni, (higher), -η; closure certificates (§3.9); the term hook | the core's universal property among `grpd_1` sources; `grpd_k`, `linv_p` data | all models of SUB | none |
-| **S_inv** | SUB on inv profiles π = (S ⊆ {1..n}; τ): the same six rules, with SUB-mark and SUB-tail read as one clause, "a cell at a level in S is inv" (domain ⊤ below n, any domain in the tail) | as S | all models of SUB | none |
-| **S_inv⁻** | S_inv on profiles other than the core | the core as K(L) (Theorem P), with its rules derived (§1.6) | all models of SUB, if (MIX-refl) and (MIX-iso) hold there (unchecked) | (MIX-refl), (MIX-iso) |
-| **DENS** | (DENS): the structure map Im_W(ev_W) → W is inv, an inv clause on a canonical term, the class of C1′ and (a′). Equivalent: rule (4), monos are detected by the internal globe family | every inv profile as its image term Y_S; SUB-uni from (DENS) and the derived (C); SUB-η and (higher) from monicity; the core from Theorem P | the coinductive ambient, strict ω-categories, diagram models. **Excludes the decorated model** | (IMG-mark), (MIX-refl), (MIX-iso) |
+| **S** (now) | SUB on any closed profile: SUB-form, -mark, -tail, -uni, (higher), -η, with closure certificates (§3.9) for its marks and the term hook | the core's universal property among `grpd_1` sources; `grpd_k`, `linv_p` data | all models of SUB | none |
+| **S_inv** | SUB on inv profiles π = (S ⊆ {1..n}; τ): the same six rules. SUB-mark and SUB-tail read as one clause, "a cell at a level in S is inv" (domain ⊤ below n, any domain in the tail) | as S | all models of SUB | none |
+| **S_used** | SUB on the two families in use only: the k-cores ([], …, []; inv) and the p-low cores ([inv]^p; ∅). The side condition is one number and a choice of family | as S | all models of SUB (a restriction loses no model) | none |
+| **S_inv⁻** | S_inv (or S_used) without the core | the core as K(L) (Theorem P), with its rules derived (§1.6) | all models of SUB, if (MIX-refl) and (MIX-iso) hold there (unchecked) | (MIX-refl), (MIX-iso) |
+| **DENS** | (DENS): the structure map Im_W(ev_W) → W is inv. Semantically equivalent to rule (4), "monos are detected by the internal globe family" (the kernel has no mono judgment) | every inv profile as its image term Y_S; SUB-uni from (DENS) and the derived (C); SUB-η and (higher) from monicity; the core from Theorem P | the coinductive ambient (other models unchecked). **Excludes the decorated model**, if that model is one of the whole kernel ((ix)(a)) | (IMG-mark), (MIX-refl), (MIX-iso), plus mark clauses for globes and for products and coproducts (below) |
 
-Here (IMG-mark) is the clause "a cell at a level in S into Im_Y(v) is inv when the cells of v's source at that level are inv". It is T-init-shaped and is needed because no other clause marks cells of an image. Soundness sketch: in the ambient the image is generated under composition and whiskering, both of which preserve inv. I see no derivation of it from (DENS); deriving it runs into the same comprehension it is meant to replace.
+**(IMG-mark).** "A cell α at a level in S into Im_Y(v) is inv when v ∘ β is inv for a generic β of the source at that level". This is the relative premise, in the shape of SUB-uni's. The absolute premise ("the source's cells at that level are inv") fails for profiles that are not upward closed: for S = {1} the source contains Dⁿ, n ≥ 2, whose 1-cells are not inv. To discharge the premise even for the k-cores one needs clauses saying that Dʲ is in Cat_j, and clauses for products and coproducts.
+- *Soundness:* plausible, via the small-object (codiagonal) description of images, which shows the image generated under composition and whiskering, both of which preserve inv. Not shown.
+- *Needed:* no derivation from (DENS) is visible; deriving it meets the comprehension it would replace.
 
 **What each proves and loses.**
-- *S → S_inv* loses only profiles with marks other than inv. None is used, and none is known to be definable. It removes the closure certificates and the per-mark reading of SUB-mark. This is a narrowing against standard 4: the general version stays the default unless that generality is judged to cost more than it gives. Here the evidence is that it is unused, not that it is wrong.
-- *S_inv → S_inv⁻* removes one family of instances, the most used one, and trades it for two gap-mark clauses. Those clauses also serve the gap-mark encoding this thread owns (§1.6), so the trade may cost nothing if they are adopted for that reason anyway.
-- *S → DENS* removes a binding former and its six rules. It adds three mark clauses and (DENS). It proves (D), which SUB does not, so it excludes every model of SUB in which an object carries structure on its arrows beyond its globes; the decorated categories are the example. It also costs proof length: each SUB-uni becomes a derivation (Example 1 of §1.8). Packaged as a derived rule, the derivation is written once per kind of profile. In Agda it needs the image signature (S64(c⁗)(vii) steps 3–4) before anything is replaced.
+- *S → S_inv* loses only profiles with marks other than inv, of which none is used and none is known to be definable. It drops SUB's use of closure certificates; they stay in §3.9 for schemes. Standard 4 makes the general version the default, so this narrowing needs the judgment that unused generality costs more than it gives. The evidence is only that the generality is unused, not that it is wrong.
+- *S_inv → S_used* further loses inv profiles outside the two families (for example S = {2}, inv at level 2 only), also unused. It makes the side condition a number. The same standard-4 caveat applies, more strongly.
+- *→ S_inv⁻* removes the core instance, the most used one, for two gap-mark clauses. These clauses also serve this thread's gap-mark encoding (§1.6), so the trade may cost nothing if they are adopted for that.
+- *S → DENS* removes a binding former and its six rules. It adds (DENS) and the mark clauses above. It proves (D), which SUB does not, so it excludes every model of SUB in which arrows carry structure beyond their globes, if such a model satisfies the whole kernel.
+  - It costs proof length: each SUB-uni becomes a derivation (§1.8 Example 1), written once per kind of profile as a derived rule.
+  - S78(a3)'s Option A puts Sub(X; π) into INIT's target and cone-target conditions. Under DENS those become image terms inside INIT's own target conditions, which is a nesting INIT does not yet support.
+  - In Agda it needs the image signature (S64(c⁗)(vii) steps 3–4) first.
 
 **Fit with standard 5.**
-- S and S_inv are a comprehension binder with a universal property witnessed by cells. That is the shape of FULL and of the published CaTT variants with limits.
-- (DENS) is an inv clause on a canonical term, the same rule class as C1′ (× as the localisation of ⊗), which is already in the kernel and likewise excludes models (the strict Gray model, §1.4).
+- S, S_inv and S_used are a comprehension binder with a universal property witnessed by cells. That is the shape of FULL and of the published CaTT variants with limits.
+- (DENS) is an inv clause on a canonical term. Syntactically it is the class of C1′ (× as the localisation of ⊗), which is already in the kernel and also excludes a model (the strict Gray model, §1.4). But its term is far larger: N, U, M, an image, and based cell operations.
 - (IMG-mark) is T-init/T-lim-shaped.
-- (MIX-refl) and (MIX-iso) are gap-mark clauses, decidable (§1.6).
+- (MIX-refl) and (MIX-iso) are decidable gap-mark clauses (§1.6).
 - No candidate needs a universe.
 
 **Worked examples.**
 1. *c_1Y at h : G → Y, G `grpd_2`.*
-   - S and S_inv: one SUB-uni application.
-   - S_inv⁻: the same, since c_1 is not the core.
-   - DENS: the §1.8 route, with (DENS) supplying d : G → Im_G(ev_G) and (IMG-mark) supplying the tail. This is about six steps, or one application once packaged as a derived rule.
+   - S, S_inv and S_used: one SUB-uni application; S_inv⁻ the same.
+   - DENS: the §1.8 route, with (DENS) supplying d : G → Im_G(ev_G) and (IMG-mark) the tail. The (IMG-mark) premise v ∘ β inv at level ≥ 2 needs D¹'s cells above level 1 to be identities-up-to-inv (the globe clause).
 2. *The core of L, at h : G → L with G `grpd_1`.*
-   - S and S_inv: one rule.
+   - S, S_inv and S_used: one rule.
    - S_inv⁻ and DENS: K(L) with ⟨h⟩ from the all-marked pullback (§1.6). This needs (×-out) uniqueness and κ naturality, and (MIX-refl) for the tail.
-3. *The decorated interval I^♯ (its edge distinguished).*
-   - S, S_inv and S_inv⁻: consistent with it. The core of I^♯ is its underlying space, and its 2-core is I^♯ itself with its class.
+3. *The decorated interval I^♯, its edge distinguished.*
+   - S, S_inv, S_used and S_inv⁻: consistent with it. Its core is its underlying space; its 2-core is I^♯ itself with its class.
    - DENS: refutes it, since (DENS) at W = I^♯ asks for a section of I^♭ → I^♯.
-   - Whether this matters depends on whether such models are wanted. They are a form of marked semantics, as in complicial sets, where a marking is extra structure on cells. Settling (ix)(a) first tells whether the kernel already excludes them.
+   - Whether that matters depends on whether such models are wanted. They are a form of marked semantics, as in complicial sets, where a marking is structure on cells. (ix)(a) tells whether the kernel already excludes them.
 4. *`linv_1`, the p-low core at p = 1.*
-   - S and S_inv: one instance.
-   - S_inv⁻: the same.
-   - DENS: Y_{{1}} with the point test over σ_1^* and (IMG-mark).
+   - S, S_inv and S_used: one instance.
+   - DENS: Y_{{1}} by the point test over σ_1^*, with (IMG-mark) in the relative form.
+   - Not obstructed by the decorated model (1 ∈ S). If (ix)(e) succeeds, this instance can be a defined term with no strengthening, like the core.
 
 **Where the evidence points.**
-- **S → S_inv** removes a closure-certificate mechanism, and nothing uses what it costs. It is the only narrowing that is strictly smaller and keeps every model.
-- **S_inv⁻** is worth taking together with the gap-mark encoding, if (MIX-refl) and (MIX-iso) are adopted there.
-- **DENS** has the smallest primitive surface and uses existing rule classes. Its one real cost is the strengthening, and the size of that cost waits on (ix)(a).
-- Beyond the core, nothing narrower than S_inv keeps the models of SUB (the Lemma). The real choice is therefore between S_inv, with or without the core, and DENS.
+- **S → S_inv, or S_used,** is strictly smaller and keeps every model. The only cost is generality that nothing uses; standard 4 has to be weighed against that.
+- **S_inv⁻** (with the p-low cores too, if (ix)(e) succeeds) is worth taking together with the gap-mark encoding, if (MIX-refl) and (MIX-iso) are adopted there.
+- **DENS** has the smallest primitive surface, in existing rule classes. Its costs are:
+  - the strengthening, whose size waits on (ix)(a) and (ix)(d);
+  - more mark clauses than first listed;
+  - the INIT nesting in S78(a3).
+- For the k-cores (k ≥ 2), the comparison is between keeping them primitive (S_inv, S_used) and DENS, unless (ix)(b) finds another term.
 
 **Proposed order.**
-1. Adopt S_inv.
-2. Settle (ix)(a): DESC in the decorated model.
-3. If DESC fails there, the kernel already excludes the model. Then try to derive (D) from DESC; if that works, DENS costs nothing extra.
-4. If DESC holds there, decide between S_inv and DENS on whether non-globular arrow structure should be modelled. In that case the comparison above is the record.
+1. Settle (ix)(a), DESC in the decorated model, and (ix)(d), a kernel-level sequent that fails there.
+2. If the decorated model is not a model of the kernel, or no kernel sequent separates it, DENS costs nothing in models. Then try to derive (D) from DESC.
+3. Otherwise choose between S_inv/S_used (plus S_inv⁻) and DENS on whether non-globular arrow structure should be modelled. The comparison above is the record.
+4. Meanwhile, attempt (ix)(e), the p-low cores as image terms without (D), and (ix)(b).
 
 ## 2. The former SUB
 

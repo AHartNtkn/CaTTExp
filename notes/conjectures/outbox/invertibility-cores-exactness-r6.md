@@ -102,7 +102,7 @@ Write L_d(h) for "h : W → Y passes the low test of cut d", that is, h sends ev
   - t and the stages are only known to pass L_d. A map that passes L_1 is a cocartesian fibration only when every arrow of Y out of a point in its image is invertible, so item 7 does not apply directly.
   - One tempting route fails. Restrict the comma of Z → Y and t to the arrows that are invertible. That full restriction is cocartesian over T, but it is not the pseudo pullback, because it keeps non-invertible squares. Example: let B²ℕ be the double delooping of ℕ, with one object, one arrow, and the monoid ℕ of 2-cells. Take Y = Z = B²ℕ with Z → Y the identity, and T = ⊤. Then the restricted comma is Bℕ, while the pseudo pullback is ⊤. Restricting further to invertible squares does give the pseudo pullback, but that need not be cocartesian over T. Example: Z = ⊤ and T = Y = B²ℕ with t = 1. The hom map ⊤ → Bℕ has no cartesian lift of n ≠ 0.
 - *Two exactness properties.* For any X → N × Y with an endomorphism i over the successor of N and the identity of Y, put T := Q(X, i). Write (a) for: c_Z : Q(X ×_Y Z, i × 1) → T ×_Y Z is an equivalence for every Z → Y. Write (b) for: Q([∂Dᵈ, X], [∂Dᵈ, i]) → [∂Dᵈ, T] is an equivalence for every d ≥ 2.
-- *In the ambient* (a) and (b) hold: sequential colimits commute with finite limits, and globes are compact. For (∞,1)-categories this is standard. For the coinductive (∞,ω)-categories, use the presentation as the limit of the (∞,n)-categories along the core functors. These are right adjoints to inclusions that preserve compact objects, so they preserve filtered colimits. Filtered colimits and finite limits are then computed levelwise (sketch).
+- *In the ambient* (a) and (b) hold. Use the inductive theory and coinductive completion L, after Ozornova–Rovelli–Walde, arXiv:2603.11005, Lemma 5.28, Propositions 5.29–5.30 and Corollary 5.31: the completion map is ∞-surjective, and completion inverts ∞-surjective maps. For (a), the comparison before completion is a pullback of A → LA, so it is ∞-surjective with a complete target. For (b), a lifting problem for [∂Dᵈ, A] → [∂Dᵈ, T] is one for A → T against the relative cell complex ∂Dᵐ ⊗ ∂Dᵈ → Dᵐ ⊗ ∂Dᵈ. Compactness of globes is not used, and it is not available among the coinductively complete objects.
 - *Groupoids.* If every object is groupoidal and ⊗ = ×, (a) says that sequential colimits over the internal N commute with pullback. In homotopy type theory this holds by induction on N, whatever N is (Sojakova, van Doorn, Rijke, *Sequential colimits in homotopy type theory*, LICS 2020). So the difficulty is in the non-invertible cells, not in N.
 - *The lax restriction clause is a real constraint (the walking triangle).* Let p : E → B be a cocartesian fibration and c : K ⊗ I → B a cell whose two ends are constant at s and t. Suppose the fibre over s is terminal, and put A := E_t. Restriction gives a transition, a map K → A. At each point k of K for which the pullback along c_k : I → B has a preserving section from the given source, the value at k is equivalent to the endpoint of that section. This follows from naturality of restriction along presentations, and holds in every interpretation. It makes the clause testable on finite strict examples.
   - Take B with objects s, t, arrows f, g : s → t and one 2-cell α : f ⇒ g. Take E with objects x, a, b, arrows l : x → a, u : a → b, r : x → b and a 2-cell β : u l ⇒ r. Let p send l ↦ f, u ↦ 1_t, r ↦ g and β ↦ α. Its fibres are a point and the interval a → b. Then p meets the bare criterion of item 7, checked directly. Over K = I with its edge distinguished, the forced values at the two ends of K are a and b, so the transition sends a distinguished edge to u.
@@ -120,23 +120,26 @@ Write L_d(h) for "h : W → Y passes the low test of cut d", that is, h sends ev
 
 ## Question
 
-The low cores need the comparisons only for colimits that pass L₁. Pseudo descent alone does not give exactness in general, but the obstruction above does not pass L₁. So the lead question is about passing sequences.
+The low cores need the comparisons only for the specific term T, whose colimit passes L₁. Pseudo descent does not give exactness in general, but the obstruction above does not pass L₁. So the lead question is about T.
 
-**(Main.)** Let X → N × Y carry an endomorphism i over the successor of N and the identity of Y. Let T := Q(X, i), and suppose t : T → Y passes L₁, so that it sends every arrow of T to an invertible arrow. In every structure interpreting items 1–7, are the following provable?
-- **(a′) Universality.** For every map Z → Y, the comparison c_Z : Q(X ×_Y Z, i × 1) → T ×_Y Z is an equivalence.
-- **(b′) Compactness of globe boundaries.** For every d ≥ 2, the comparison Q([∂Dᵈ, X], [∂Dᵈ, i]) → [∂Dᵈ, T] is an equivalence.
+**(Main.)** In every structure interpreting items 1–7, are the comparisons the reduction needs provable for the term T, at every cut d? Give a derivation, or a structure interpreting all of items 1–7 in which one of them fails. Such a structure must pass the walking-triangle test above. The comparisons are:
+- c_X and c_T, which give (C-ker);
+- at d = 1, c_Z at Z = V ×_{Y₁} X and at Z = T ×_{Y₀} V, which give (C-bd);
+- at d ≥ 2, base change of Q([∂D, X], [∂D, i]) along V → [∂D, Y], and Q([∂D, X], [∂D, i]) ≃ [∂D, T]. These give (C-bd); in fact it is enough that e detects m.
 
-Give a derivation, or a structure interpreting all of items 1–7 in which (a′), or (b′) at some d ≥ 2, fails. Such a structure must pass the walking-triangle test above.
+These give every p-low core its lifting rule, by the reduction, inductively on the cut.
 
-For the term T above, (a′) and (b′) give every p-low core its lifting rule, by the reduction, inductively on the cut. At every cut, t passes L₁. For d ≥ 2, [∂Dᵈ, T] → [∂Dᵈ, Y] also passes L₁, given L_d(t): an arrow of [∂Dᵈ, T] is a map ∂Dᵈ ⊗ I → T, and every cell of ∂Dᵈ ⊗ I has degree at most d. Base change along V → [∂Dᵈ, Y] is (a′) with [∂Dᵈ, X] → N × [∂Dᵈ, Y] in place of X → N × Y.
+*A possible route: one-step absorption.* The d-cell constructor adds, at stage n + 1, a cell of Y over every boundary of passing cells at stage n. So whatever t must reflect is already present one stage later, and not only in the colimit. A derivation of (C-bd), or of c_X, might use this in place of exactness.
 
-(b′) is asked only for d ≥ 2, because at d = 1 it is false in the ambient. ∂D¹ = ⊤ ⊔ ⊤, so the two components of [∂D¹, X] = X × X may have different grades. For example, with Y = ⊤, X = N and i the successor, Q(N, s) ≃ ⊤ but Q(N × N, s × s) ≃ ℤ. At d = 1 the reduction needs only (a′), at Z = V ×_{Y₁} X and at Z = T ×_{Y₀} V.
+*A second route: exactness for passing sequences.* Let X → N × Y carry an endomorphism i over the successor of N and the identity of Y. Suppose t : Q(X, i) → Y passes L₁, so that it sends every arrow to an invertible arrow.
+- **(a′)** For every Z → Y, c_Z is an equivalence.
+- **(b′)** For every d ≥ 2, Q([∂Dᵈ, X], [∂Dᵈ, i]) → [∂Dᵈ, Q(X, i)] is an equivalence.
 
-**(General form.)** Without the passing hypothesis: does item 7's restriction clause for lax arrows give (a) and (b) for every graded sequence? Or is there a structure interpreting items 1–7 in which it does not? The countable structure above shows that the pseudo part of item 7 is not enough. The answer to this form also settles (a′) and (b′).
+(a′) and (b′) imply the main question. At every cut t passes L₁. For d ≥ 2, [∂Dᵈ, T] → [∂Dᵈ, Y] also passes L₁, given L_d(t), because an arrow of [∂Dᵈ, T] is a map ∂Dᵈ ⊗ I → T, and every cell of ∂Dᵈ ⊗ I has degree at most d. Base change along V → [∂Dᵈ, Y] is (a′) with [∂Dᵈ, X] → N × [∂Dᵈ, Y] in place of X → N × Y. In the countable structure, (a′) and (b′) hold.
 
-If the main question fails in general, then for the specific term T:
-- prove or refute c_X, c_T and the cut-one base changes;
-- at d ≥ 2, prove or refute base change along V → [∂D, Y] and Q([∂D, X], [∂D, i]) ≃ [∂D, T].
+(b) and (b′) are asked only for d ≥ 2, because at d = 1 they are false in the ambient. ∂D¹ = ⊤ ⊔ ⊤, so the two components of [∂D¹, X] = X × X may have different grades. For example, with Y = ⊤, X = N and i the successor, Q(N, s) ≃ ⊤ but Q(N × N, s × s) ≃ ℤ.
+
+**(General form.)** Without the passing hypothesis: does item 7's restriction clause for lax arrows give (a) and (b) for every graded sequence? Or is there a structure interpreting items 1–7 in which it does not? The countable structure above shows that the pseudo part of item 7 is not enough. The answer to this form also settles (a′), (b′) and the main question.
 
 A structure in which the low cores have a different term, while the comparisons for T fail, also answers the question; give the term.
 

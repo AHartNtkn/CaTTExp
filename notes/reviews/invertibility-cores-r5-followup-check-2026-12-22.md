@@ -203,3 +203,6 @@ This is consistent, and nothing else needs it. It is external: the sequential co
   - So the comparisons are the open step.
 
 Owner: "Get the groupoid core by comprehension".
+
+
+**Correction (2026-12-22, from `invertibility-cores-exactness-r6-response-check-2026-12-22.md` §6).** §3's acceptance of "(C-bd) needs only that the comparison lifts through the mono" is wrong: the constructor followed by the cocone always gives that lift. What is needed is that the mono is an equivalence, which follows if the comparison is an equivalence (or detects the mono). The reduction with the full equivalence is unaffected.

@@ -300,3 +300,36 @@ The repository has this argument for chapter 8 alone (Theorem S40(a)′ part 3).
 5. Rows 17–19 and 21 (this thread; sources exist).
 6. (T-init)'s soundness reference (row 7).
 7. For C5⁺ only: (U) (verified), and the gluing argument (§15).
+
+## 18. Theorem R: items (i), (ii), (iv) written out (sketch, 2026-12-22)
+
+### 18.1 (iv) The positivity lemma
+
+**Lemma P.** Let S be an admitted source or target of a positive Δ in sorts X⃗: a formula in X⃗, X-free parameters and the covariant formers of the grammar (finite limits, colimits, ⊗, lists, cotensors [A, –] and lax cotensors by X-free A, Hom_X(x, y)). Interpret S_J on 𝒱^J by the same formula, using 𝒱^J's formers. Then:
+1. S_J is a functor on all maps of 𝒱^J, and in particular on strong model morphisms. Each former is a functor in its covariant arguments, and S has no contravariant occurrence.
+2. ev_e S_J = S ev_e for every end e (fact 1), and S_J(c M) ≃ c S(M) for constant M with constant parameters (fact 2).
+3. **Pointwise along a spine with constant parameters.** If the parameters of S are constant along a spine factor K, then S_{J×K}(M)(j, k) = S_J(M(–, k))(j). The only non-pointwise former is the cotensor, and [cA, M](k) is the limit of [A, M(k′)] over k/K. k/K has the initial object id_k, so this is [A, M(k)].
+4. S_J is accessible, because 𝒱^J is presentable (𝒱 is, by Campion Def. 1.33 and ORW Def. 5.25, and functor categories of presentable categories are presentable) and every former is accessible. If S is a target, S_J preserves limits.
+5. S_J(⟦X⃗⟧_J) = ⟦S⟧_J, by structural recursion on S, using the table of §14.3.
+
+*Consequence: graphs are models.* For a strong model morphism h : σ → τ in 𝒱^J, the graph Gr(h) = (σ ←1– σ –h→ τ) is a (J × Λ)-model of Δ. By item 3, the operations act pointwise along Λ, so they are σ's at r and e⁻ and τ's at e⁺. The transition squares are filled by 1 and by h's structure cells, which are invertible because h is strong. The same argument gives Φ_{J×Λ}(Gr(h)) = (Φ(σ) ← Φ(σ) → Φ(τ)) with legs Φ(1) and Φ(h), as §14.2 uses. **[argument]**
+
+*Not needed:* that arbitrary open terms are functors. X\∅ is a term but not a source.
+
+### 18.2 (i) FULL, SUB and DESC: (E) and (I)
+
+- **FULL.** Given L_J and a body c over Γ, x : ⊤ → L, put Full_J(j) := the full sub-object of L_J(j) on those points x for which c_j(x) carries the marks. Transitions restrict. A transition t : L(j) → L(j′) sends x to t(x), and c_{j′}(t x) ≃ t_*(c_j(x)) by the leg cell of (E) at j → j′. That cell is invertible, and marks are replete (R1), so the restriction is well defined. (E) holds by definition, because ends are among the j. (I): at a constant point, L and c are constant, so Full_J is constant on Full. FULL-uni is read over the ends, as in review §3.
+- **SUB.** The same, with the invertibility profile at each j. Wide sub-objects restrict along transitions because strong maps preserve invertibility.
+- **DESC.** See (ii). (I) holds because gluing is a functor and c is pointwise, so the constant diagram of a glued fibration is the glued fibration of constant data.
+
+### 18.3 (ii) DESC in 𝒱^J
+
+A fibration in 𝒱^J over S is a J-diagram E with each E(j) → S(j) a GH cocartesian fibration and each transition, for s : S(j) → S(j′), a cocartesian functor E(j) → E(j′) over s. Equivalently, it is a cocartesian map of fibrations E(j) → s*E(j′) over S(j) (base change preserves cocartesian fibrations). Products of spines have commuting squares, which give invertible 2-cells between composite transitions, and nothing of higher dimension.
+- **DESC₀ in 𝒱^J.** colim^μ γ_J is pointwise (fact 1 and colimits in functor categories). So a fibration over it is, at each j, a descent datum (DESC₀ in 𝒱), with transitions that are cocartesian maps over the pieces (DESC₁ at cocartesian θ, applied to E(j) → s*E(j′)) and invertible square cells (DESC₂ at cocartesian θ). Conversely, descent data with cocartesian transitions glue at each j, their transitions glue by DESC₁, and their squares glue by DESC₂. The two constructions are inverse by the uniqueness halves. So DESC₀ holds in 𝒱^J, and DESC_{k+1} at cocartesian θ follows the same way one level up, using DESC_{k+2}. Since round 2 Q3 gives DESC at cocartesian θ at every k, the induction closes.
+- **DESC-univ, DESC-tr.** Pointwise: base change and colimits in 𝒱^J are computed pointwise, and a J-diagram of groupoids is pointwise groupoidal.
+- **(E)** is fact 1, since evaluation at an end preserves colimits and base change.
+**[argument, relative to row 12]**
+
+### 18.4 What remains of Theorem R
+
+(iii) spines, the coherence of β with composition, and (v) the Reedy presentations. Then an independent check of §§14 and 18.

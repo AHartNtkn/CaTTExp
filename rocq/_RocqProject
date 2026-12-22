@@ -96,6 +96,7 @@ Kernel/FullFuel.v
 Kernel/FullExamples.v
 Kernel/Sub.v
 Kernel/Lift.v
+Kernel/LiftCone.v
 Kernel/SubMark.v
 Kernel/SubNatural.v
 Kernel/SubResults.v

@@ -44,6 +44,20 @@ What the chapter adds beyond BREP:
     Γ ⊢ t mix(A|W)
     ```
     where sq(t; a, b) : (X, ⟦D²⟧, Y ▸ Z) is t ∘ (a, b), read through the probe-pair row at ⟦D¹ ⊗ D¹⟧ and restricted along the L substitution σ_□ : D² → D¹ ⊗ D¹ that picks the generating square. X, Y, a, b are generic and w is an explicit term, the internal ∀ of (GRPD-intro) (§3.9, (S-∀)). Sound: two-sided Lemma L with the collapses q_{k,1}, q_{1,k}. Semantically exact: by C1′ the premise, read in a model over all X, Y, a, b, is equivalent to the mark; a term w need not exist whenever the mark holds, and such marks come through the other clauses. It derives the target clause at p = q = 1 and the source clause (the latter through L's coherences for the generic square's pasting and identity laws); the target clause at higher (p, q) stays a clause. Citation owed: completeness of the two Campion models (invertible iff the cell extends along σ_k); the coinductive half is supplied by ORW Lemma 5.23 (`notes/marks-soundness.md` §2, F1), the inductive half stays owed, shared with (GRPD-intro). `notes/no-go-reexamined.md` §1.6, independent check §4.5. Agda: `Gray/Biclosed/MixIntro.agda`, over an abstract interface (honesty review passed with fixes).
+  - *evidence at mix premises* (2026-12-22, argument level, not yet independently checked). Wherever a rule has a premise `t mix(P|Q)`, the premise may be met by evidence, the way §3.7 meets `inv` and `ps` premises. The evidence layer gains three forms, and each is checked structurally:
+    ```
+    m ::= !                       the judgment itself
+        | intro(e)                (MIX-intro), with its premise met by inv evidence e for sq(t; a, b) at generic X, Y, a, b (§3.7)
+        | conj(θ; e_θ; m)         t′ mix(P|Q) from m : t mix(P|Q), along a cell θ : t ⇒ t′ or t′ ⇒ t of the multimap hom with e_θ inv evidence for θ
+    ```
+    The same three forms apply under the *cells* clause, one level up, for a cell at a time slot together with an inv cell between such cells.
+
+    *Soundness.*
+    - *intro(e):* sound because evidence is sound (§3.7). MIX-intro's argument uses its premise only through invertibility of sq(t; a, b) in every model at the generic data.
+    - *conj:* the curried θ is an invertible transformation between the curried maps ⊗P ⊗ ⊗Q → L\(Z/R). An invertible lax cell has invertible components and naturality cells (§3.5). So at each mixed cell c = u_p ⊗ u_q, the naturality cell relates t(c) and t′(c), each whiskered by invertible components on the faces of c, through an invertible cell. By two-out-of-three for invertible cells, t′(c) is invertible exactly when t(c) is.
+    - *Scope:* no clause of the mark is changed, and evidence adds no term, so decidability is as for §3.7.
+
+    Agda: not yet encoded (`Binder/GapMark` has the declared and closure clauses only).
 - **Substitution** is planar, as in a planar multicategory. **Planar substitution is a term former, not a meta-operation:** a composite f ∘ (1_L, g, 1_R) is a term node (the slot action ⟪L, g, R⟫ followed by f), and its laws (associativity, units, interchange of disjoint slots, the action on cells) are cells, as CaTT's composites are coherences rather than equations (standard 5). They are the instances of one former, **(SLOT-coh)**: `coh` over a planar pasting context, whose side condition is chapter 2's, decided in the free planar multicategory on the context instead of 𝔉(Γ). A planar pasting context has unmarked object entries, unmarked single-output multimap entries (nodes), and cell entries of two kinds:
   - **`inv` cells, in any slot.** The cells over the nodes of one hom form a pasting context there, and each such context is collapsed to one node. The condition then asks for equal forests after collapsing, with every class and every object occurring on both sides.
   - **Directed cells,** only on nodes of the last tree of the forest whose path to its root runs through last slots, with the context linear.

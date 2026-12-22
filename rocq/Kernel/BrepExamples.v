@@ -193,9 +193,12 @@ Proof. vm_compute. reflexivity. Qed.
 Example inv_from_fixed_reason : marks_ok 1 pt_sig [(2, inv)] = false /\ declaration 1 1 pt_sig [] = true.
 Proof. vm_compute. split; reflexivity. Qed.
 
-(* A cell into a fixed object needs a base part, which is not covered yet *)
-Definition fixed_cell_sig := ctx [star; star; obs 1 0; obs 1 0; arr (obs 1 0) (var 2) (var 3)].
-Example cell_into_fixed_refused : declaration 1 1 fixed_cell_sig [] = false.
+(* A cell into a fixed object needs a base part, which is not covered yet.
+   Parameters A, f, g : A → A, a sort X, and the cell f ⇒ g into A. *)
+Definition fixed_cell_sig := ctx [star; obs 0 0; obs 0 0; star; arr (obs 0 0) (var 1) (var 2)].
+Example cell_into_fixed_refused : declaration 3 3 fixed_cell_sig [] = false.
+Proof. vm_compute. reflexivity. Qed.
+Example cell_into_fixed_reason : declaration 3 3 (ctx [star; obs 0 0; obs 0 0; star]) [] = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The same declarations in the kernel itself (Kernel/Names.v), decided with

@@ -85,7 +85,8 @@ Definition leg_at E ms q i s : Tm K := former (brep (mk_brep b_leg 0 q i)) (d_ct
    Marks (the §9.3 mark table): inv on a cell (its base part is a cell of ⊤),
    inv on an operation whose source is a sort (its base part is ⊤ → ⊤). Not
    covered yet: based sorts, fixed or limit targets with base parts, sources
-   built by the acc clauses, ps and grpd marks. *)
+   built by the acc clauses, ps and grpd marks, and the generic model's
+   constructor at a cell entry (op and op_beta cover operations only). *)
 Fixpoint uses_from q (t : Tm K) : bool :=
   match t with
   | var i => Nat.leb q i

@@ -2,11 +2,13 @@
 
 *Thread "Settle what the surface may identify" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbQpdxb1pAjK3B63fgAfH4sN`), 2026-12-22. External route: `conjectures/outbox/semistrict-surface-gray-kernel-r2.md` Q1, ready to send. Method: round 3's rank induction (R3.2–R3.5, independently checked 2026-12-22, `reviews/semistrict-conservativity-older-proofs-2026-12-22.md`), with the steps of item 9 of the prompt redone for CaTT_G. Status (2026-12-22, after the independent check `reviews/raw-inner-interchange-gray-2026-12-22.md`): see §0.*
 
-## 0. Status after the independent check
+## 0. Status after the independent checks
+
+**Checked twice (2026-12-22).** The repairs below passed a second reading by a different thread (`reviews/raw-inner-interchange-gray-second-reading-2026-12-22.md`): Proposition 2.2′ holds at argument level with no further missing equation, and the changed rank-step templates hold at construction level. One condition is made explicit: in clause (i) both words must be well typed in CaTT_G itself. Admitting words typed only by conversion would give the wide unit law c ∗₁ 1_v ≈ c, and conservativity would fail (second reading §6). **So ≈ʳ_{A,U,I⁺} is conservative over CaTT_G in every finite context and dimension (variable form), and r2 Q1 is settled.**
 
 The independent check found one missing equation in step (a) and one false claim in the rank step. It repaired both, and found step (b) unnecessary. With the repairs:
 
-- **≈ʳ_{A,U,I⁺} is conservative over CaTT_G in every finite context and dimension, variable form** [argument level for the parts that were checked; the repairs (review §§2–3) are the reviewer's own and need a second reader before Q1 of the r2 prompt is marked settled]. Conservativity passes to subsets, so this would be the whole classification asked for in r2 Q1.
+- **≈ʳ_{A,U,I⁺} is conservative over CaTT_G in every finite context and dimension, variable form** [argument level for the parts that were checked; the repairs (review §§2–3) are the reviewer's own and second reader: passed, see above]. Conservativity passes to subsets, so this would be the whole classification asked for in r2 Q1.
 - *Step (a).* The theory needs one more equation, distribution under an **identity** whisker, 1ₓ ▷ (a ; b) = (1ₓ ▷ a) ; (1ₓ ▷ b) and its mirror. Its two sides are raw-parallel and both equal a ; b by U, so it is a clause (i) instance. §2.1's claim that the cut-0 unit law never applies at rank ≥ 2 is false: clause (i) compares raw-parallel end points, and the chain of laws between them may pass through words of other types. The theory D̃^G (§2.3, item 4) is D^G plus this equation, and Proposition 2.2′ (review §2) proves D̃^G sufficient. A finite test (`tools/researcher-checks/raw-inner-interchange-2026-12-22/words_check.py`, 398,229 words) finds D^G missing equalities in seven of nine contexts, from 5 nodes, and D̃^G missing none.
 - *Rank step.* "Whiskers are opaque heads, so R3.4–R3.5 carry over verbatim" is false. f ▷ 1ₓ must be an identity edge, and a substitution can make f an identity. Review §3 gives the changed templates: L₁, R₁ (whiskering by identity arrows) are simplicial functors through a lift δ of the identity on U^•, and W_f for other arrows has its own replacement K̂^•. [construction level]
 - *Step (b)* (§3.2) is correct but **not used**. R3.5 lifts only on pasting arities, two-row trees inside one hom, and finite globular sets. So the result does not depend on the homwise strong Steiner theorem. For r ≥ 2 a rank-r head has all its rank-r slots in one hom, so the Alexander–Whitney tag acts only at rank 1.
@@ -130,8 +132,8 @@ Let Γ be the refuting context of the Gray relative-coherence r3 answer. ELid₆
 
 | Step | Status | Owner |
 |---|---|---|
-| (a) equal-rank reduction, D̃^G | Proposition 2.2′ argued and finitely tested (review §2) | second reader requested (coordinator) |
-| rank step R3.4–R3.5 with the changed templates | construction level (review §3) | second reader requested (coordinator) |
+| (a) equal-rank reduction, D̃^G | Proposition 2.2′ argued and finitely tested (review §2) | checked twice (review; second reading) |
+| rank step R3.4–R3.5 with the changed templates | construction level (review §3) | checked twice (review; second reading) |
 | (b) face realizations | correct, not used | — |
 | (c) tree lifting at converted faces | holds, argument level (review §5) | done |
 | 25-variable context | not a counterexample, by computation (review §6) | done |

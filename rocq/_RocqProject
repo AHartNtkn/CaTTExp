@@ -110,6 +110,12 @@ Naturality/TopFiller.v
 Naturality/TopFillerTest.v
 Naturality/DimOneTest.v
 Kernel/BrepExamples.v
+Kernel/Cones.v
+Kernel/BrepPhi.v
+Kernel/BrepPhiNatural.v
+Kernel/BrepPhiTyped.v
+Kernel/BrepPhiFuel.v
+Kernel/BrepPhiExamples.v
 Kernel/HookExamples.v
 Kernel/ObjectGrades.v
 Kernel/ObjectGradesExamples.v

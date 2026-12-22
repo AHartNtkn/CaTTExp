@@ -280,10 +280,13 @@ Example kernel_path_ctor : match BrepDerived.cell_ctor primitive brep kA [] 1 (i
       (former (brep (mk_brep b_op 1 1 3)) (BrepDerived.op_ix kA [] kpath [] (id_sub_n kernel_name 1)) (id_sub_n kernel_name 1)))
   | None => False end.
 Proof. vm_compute. reflexivity. Qed.
-(* A cell between operations out of a sort is not covered: None *)
+(* A cell r : s ⇒ t between operations s, t : X → X out of the sort *)
 Definition ksort_cell := kctx [star; star; arr star (var 0) (var 1); arr star (var 1) (var 1);
   arr star (var 1) (var 1); arr (arr star (var 1) (var 1)) (var 3) (var 4)].
-Example sort_source_cell_not_derived :
-  BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) ksort_cell [] 5 = None.
+Definition ksU := forall_at brep ksort_cell [] 1 1 (id_sub_n kernel_name 1).
+Definition ksop x := former (brep (mk_brep b_op 1 1 x)) (BrepDerived.op_ix kA [] ksort_cell [] (id_sub_n kernel_name 1)) (id_sub_n kernel_name 1).
+Example sort_source_cell_ctor : match BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) ksort_cell [] 5 with
+  | Some t => kchecks kA t (arr (arr star ksU ksU) (ksop 3) (ksop 4))
+  | None => False end.
 Proof. vm_compute. reflexivity. Qed.
 End InKernel.

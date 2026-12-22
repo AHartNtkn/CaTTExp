@@ -19,7 +19,7 @@ Run this from `rocq/` in a checkout of `port/rocq`. It puts the files where `roc
 ```sh
 git fetch origin data/horiz3-certificate
 mkdir -p .verification/horiz3
-git archive FETCH_HEAD | tar -x -C .verification/horiz3
+git -C .. archive FETCH_HEAD | tar -x -C .verification/horiz3
 (cd .verification/horiz3 && xz -d *.xz && sha256sum -c SHA256SUMS)
 ```
 

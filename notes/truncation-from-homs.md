@@ -1,6 +1,6 @@
 # Truncation from homs at points: what the partial response adds, and what remains
 
-2026-12-22, thread "Verify coherence for homwise Steiner diagrams". Ledger S82. By hand, in presentable models. **Checked 2026-12-22** (`reviews/truncation-from-homs-note-check-2026-12-22.md`): holds at argument level, with repairs N1 and N2 still to apply.
+2026-12-22, thread "Verify coherence for homwise Steiner diagrams". Ledger S82. By hand, in presentable models. **Checked 2026-12-22** (`reviews/truncation-from-homs-note-check-2026-12-22.md`): holds at argument level. Its repairs N1 and N2 are applied.
 
 Question: let n ≥ 1 and let Hom_C(x, y) be `trunc (n − 1)` at all points x, y. Is C `trunc n`? This is (T-hom-pt), the one truncation rule that is still primitive (spec §9.1).
 
@@ -8,7 +8,7 @@ Sources: the [partial response](conjectures/answered/truncation-from-homs-at-poi
 
 ## 0. Result
 
-With the test (GLT) of §2 (in both orders of ⊗ for item 3). The proofs also use §5.3 of `truncation-of-initial-models.md`: built parameters, Propositions Q and E and Lemma C, and through them (D2).
+This assumes the test (GLT) of §2, and for item 3 its form in both orders of ⊗. The proofs also use §5.3 of `truncation-of-initial-models.md`: built parameters, Propositions Q and E and Lemma C, and through them (D2).
 
 1. **C is `grpd_{n+1}`.** That is the first half of `trunc n`, for every C.
 2. **Hom_C(x, y) is `trunc (n − 1)` for x : U → C with U a groupoid and y : W → C arbitrary.** Before, both had to come from groupoids.

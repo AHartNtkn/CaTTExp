@@ -71,6 +71,8 @@ Then e is an invertible cylinder from τσ to id, the identity on Γ and X, natu
 
 ## 5. What it settles in the sent prompt
 
+*Written before the researcher response was read. The response refutes general Q1 as worded and proves Q2(a) in the Leibniz form: see `base-fixing-response-2026-12-22.md` §4, which replaces this table.*
+
 | Question | Status if this check stands |
 |---|---|
 | **Q1, instances (I) and (II)**, every finite Γ, every n | **yes**, argument level |

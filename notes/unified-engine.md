@@ -837,7 +837,7 @@ K^T is itself a term over G(D^m)^inv, chosen in Step 1. The recursion is well-fo
 
 In §8, the marked ambient one-cells are loops at Γ's objects, as in r5: no κ is an ambient one-cell, because X and Γ's objects are shared. Consequences:
 - **ELid and FULL relative to S_c in every dimension, with prescribed boundaries.**
-- Over each disk and each head arity, choose K^T_{m,l} and K^H_{Q,B,l}. These are cylinders, from T¹/H₁ applied to the N₁ data to T²/H₂ applied to the N₂ data, with prescribed lower faces. Each top cell has identity S_c-image, so it is marked and invertible. The two sides have equal S_c-image by θ for instances (I) and (II); for general decorations, this equality is the pasting-equivalence hypothesis.
+- Over each disk and each head arity, choose K^T_{m,l} and K^H_{Q,B,l}. These are cylinders, from T¹/H₁ applied to the N₁ data to T²/H₂ applied to the N₂ data, with prescribed lower faces. Each top cell has identity S_c-image, so it is marked and invertible. The two sides have equal S_c-image by θ for instances (I) and (II); ~~for general decorations, this equality is the pasting-equivalence hypothesis.~~ *[Corrected 2026-12-22: for general decorations equal images do not give the cylinders. The researcher response has pasting-equivalent systems without them, and general Q1 as worded is false; `reviews/base-fixing-response-2026-12-22.md` §3.]*
 - The prompt's Q2(a) asks for this in general; here it is at argument level, on the inputs listed below.
 
 *[Check, Step 2: passes. Every pad that is inverted has identity image in 𝔉(𝒞₂(Γ)), interchangers of base cells with κ included, so it is `inv`. The transport maps are literal substitutions, DES(t) ↦ DES(t[…]); no package lifting is chosen. K^H must be chosen with K^T as its lower faces.]*
@@ -863,7 +863,7 @@ The cases:
 
 *Step 3 (comparisons).* In Y₁, τ(c₂(v, l)) is a cylinder from τσN₁(v, l) to τN₂(v, l), and c₁(v, l) is a cylinder from τN₂(v, l) to N₁(v, l). Their composite is an invertible cylinder from τσ to id, relative to Γ and X. σ applied to τ is handled symmetrically. Composites of reversible cylinders exist by lifting against the joint endpoint equifibration (d₀, d₁), applied to a cylinder between cylinders, as in r5 App. B1–B2. So σ, τ form a **base-fixing equivalence**, with cylinder-shaped comparisons.
 
-*[Check: for the sent prompt this gives Q1 and Q3 for instances (I) and (II), and Q2(a) for padded κ. Q1 for general pasting-equivalent systems, and Q2(b) in general, stay open; review §5.]*
+*[Check: for the sent prompt this gives Q1 and Q3 for instances (I) and (II), and Q2(a) for padded κ. Q1 for general pasting-equivalent systems is refuted by the researcher response, which also proves (I) and (II) independently and in more detail; `reviews/base-fixing-response-2026-12-22.md`.]*
 
 *Conclusion, if the check passes.* Q1 holds for every finite Γ and every pair of decoration systems whose comparison cylinders K^T, K^H exist over pasting arities. Instances (I) and (II) have them for every n, by Step 1. The consequences:
 - couni's coTr_n premise is derived syntax in two-tier L for **every** Γ, given the definition of coTr_n as a decoration (the earlier amendment 1);

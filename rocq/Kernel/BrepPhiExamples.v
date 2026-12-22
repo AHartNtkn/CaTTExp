@@ -189,10 +189,11 @@ Example sort_limit_formed : checks [] (ctx [star]) allx star = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* β at a general Φ: the cell of cones π ∘ Λc ⇛ c. *)
-Definition beta_ P E Θ θ q v W c j :=
+Definition beta_q P E Θ θ q v W c qs j :=
   former (n_phi (mk_phi g_beta (len P) q j))
-    (d_ctx P [] (d_ctx E [] (d_ctx Θ [] (d_sub θ (d_sub v (d_tm W (d_sub c d_nil)))))))
+    (d_sub qs (d_ctx P [] (d_ctx E [] (d_ctx Θ [] (d_sub θ (d_sub v (d_tm W (d_sub c d_nil))))))))
     (id_sub_n name (len (instantiate P q v E))).
+Definition beta_ P E Θ θ q v W c j := beta_q P E Θ θ q v W c sub_empty j.
 Definition typed G t := match infer [] G t with Some _ => true | None => false end.
 Definition tyof G t := match infer [] G t with Some A => A | None => star end.
 (* at the product: β_0 : L ∗₀ π_A ⇒ f and β_1 : L ∗₀ π_B ⇒ g *)
@@ -249,10 +250,11 @@ Proof. vm_compute. reflexivity. Qed.
 
 (* Λ on cells at a general Φ: a cell of cones α : f ; π ⇛ g ; π gives
    Λα : f ⇒ g. At the product, with f = g = ⟨f, g⟩ and α the identities. *)
-Definition lamc_ P E Θ θ q v W f g a :=
+Definition lamc_q P E Θ θ q v W f g a qs :=
   former (n_phi (mk_phi g_lam_cell (len P) q (len Θ)))
-    (d_ctx P [] (d_ctx E [] (d_ctx Θ [] (d_sub θ (d_sub v (d_tm W (d_tm f (d_tm g (d_sub a d_nil)))))))))
+    (d_sub qs (d_ctx P [] (d_ctx E [] (d_ctx Θ [] (d_sub θ (d_sub v (d_tm W (d_tm f (d_tm g (d_sub a d_nil))))))))))
     (id_sub_n name (len P)).
+Definition lamc_ P E Θ θ q v W f g a := lamc_q P E Θ θ q v W f g a sub_empty.
 Definition sndl := leg_ AB two (subs [var 0; var 1]) 2 1 (model PW 2 (subs [var 0; var 1]) AB).
 Definition idcell (X Y u : Tm name) := coh (ctx [star; star; obs 0 1]) (arr (obs 0 1) (var 2) (var 2)) (subs [X; Y; u]).
 Definition pfst := wh 0 0 (arr star (var 2) prodU) pairing (arr star prodU (var 0)) fstl.

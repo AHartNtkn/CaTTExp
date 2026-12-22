@@ -271,6 +271,8 @@ No decidable criterion exists (§8.1), so a user scheme earns a closure rule by 
 
 Checking is decidable: recipes are type-checked, and membership is syntactic. Soundness follows from the greatest postfixed point: the instances of 𝒮 form a postfixed family. A certificate yields the closure rule "every instance of a template in 𝒮 carries P".
 
+*User schemes with a ∀-clause get no certificate, for closure or for entailment (2026-12-22).* A recipe fills ∃-clauses only, and ∀-clauses have no intro (§2). The restriction matters for the surface. If a closure certificate could conclude a user scheme P with a ∀-clause, its instances would compute to fixed evidence that no longer names the cell. In T a cell isomorphic to a template instance has only conjugation evidence, whose instances are conjugations. An opaque definition would separate the two, and conversion along ≈ would not be conservative (`reviews/semistrict-surface-heads-r7-final-reading-2026-12-22.md` §3). The built-in Ps is not affected: its result scheme is `inv`, and its rules are judgments.
+
 **RInv instance (closure under (a)–(d)).** Let 𝒮 be the vertical composites, in one hom, of whiskerings of generic RInv-cells and coherence-case cells, in every dimension. The recipes:
 - *(b) whisker:* for w ◁ x, take s := w ◁ s_x and r := (coh) ; (w ◁ r_x). Here w ◁ r_x is a whisker of an RInv-cell one dimension up, so it lies in 𝒮.
 - *(c) composite:* for x ; y, take s := s_y ; s_x. Take r to be the vertical composite of: the associator, the whiskering x ◁ r_y ▷ s_x, the unitor, and r_x. That is a composite of coherences and whiskered RInv-cells one dimension up, so it lies in 𝒮.

@@ -97,11 +97,6 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 (OBJ-k)     t has 0-target C,  C grpd_k,  hd(t) ≥ k                          ⟹  t inv
 (OBJ-seg)   some p < m with Σ_{p<h≤m} dₕ ≥ k and the 0-target of xₘ[γ] grpd_k  ⟹  g[γ] inv
 ```
-- One mark rule binds a point variable, as FULL-uni's premise does. It adds no term:
-```
-(INV-pt)    α a k-cell between maps W → Z, k ≥ 1,  α ps,  Γ, w : ⊤ → W ⊢ (w ; α) inv   ⟹  α inv
-```
-  Here W, Z and α do not mention w. The decision procedure does not apply it at W = ⊤, and it does not meet its ps premise by (INV⇒PS) on the same α.
 - Generic parameters may be restricted to globes, and the relative groupoid mark has an intro:
 ```
 (GLB)            in (MIX-intro) and in (SUB-uni)'s tail premise (so in (GRPD-intro)), a generic X : ⋆ may be
@@ -116,10 +111,10 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 ```
 inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | clock(…) | rel(p; e)
        | dinv(e) | dλ(e) | dρ(e)
-ps:    ! | conj(θ; e_θ, e′)
+ps:    ! | conj(θ; e_θ, e′) | inv(e)
 mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above. `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv`, `dλ` and `dρ` are (DES-inv) and (DES) at evidence: if t is `inv` by e, then its inverses and the cells λ and ρ, as e supplies them, are `inv` too. `conj` transports a mark along an invertible cell. The same form exists for every declared scheme: (S-conj), below. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
+`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above, and evidence for α ps to (FULL-mark) at maps (§6). `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv`, `dλ` and `dρ` are (DES-inv) and (DES) at evidence: if t is `inv` by e, then its inverses and the cells λ and ρ, as e supplies them, are `inv` too. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` transports a mark along an invertible cell. The same form exists for every declared scheme: (S-conj), below. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
 
 **Schemes.** Inv and Ps are the two built-in instances of a general form: a finite marked extension of a context with a generic cell, read coinductively. A user may declare others. They have the generic rules (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′) and (S-conj), and a closure or entailment rule only with a checked certificate. The projection π(t; e) of (S-proj) takes the evidence e: if e is built by (S-intro), (S-coh′) or a certificate, it is the cell that e supplies, if e is a conjugation, it is the transport along the cylinder, and it is an operation symbol only at neutral evidence such as a marked variable. A *property scheme* is one whose evidence is unique up to contractible choice, as for Inv. (S-conj) says that if t has a scheme P by evidence, and c : t ⇝ t′ is a cylinder, i.e. a cell of the lax cotensor [⟦Dⁿ⟧, C], all of whose cells (the sides and the top cell) are `inv` by evidence, then t′ has P.
 
@@ -206,10 +201,14 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 ```
 (FULL-form)   Full(L; x. c : A ms) : ⋆,   ι : Full(L; x. c : A ms) → L
 (FULL-mark)   p : ⊤ → L a composite ending in ι            ⟹  c(p) ms
+              c = (x ; α), α a k-cell between maps L → Z, k ≥ 1, not mentioning x,  inv ∈ ms,  α ps,
+              h : V → L a composite ending in ι            ⟹  (h ; α) inv
 (FULL-uni)    h : W → L,   Γ, w : ⊤ → W ⊢ c(w ; h) ms      ⟹  ⟨h⟩ : W → Full(L; x. c ms),   ε_h : ι ∘ ⟨h⟩ ≅ h
 (FULL-lift)   u, u′ parallel k-cells of 𝒦(W, Full(L; x. c ms)),  k ≥ 0,
               α : ι·u ⇒ ι·u′                               ⟹  ᾱ : u ⇒ u′,   E_α : ι·ᾱ ≅ α
 ```
+
+The second clause of (FULL-mark) gives pointwise detection, (INV-pt): if α is a k-cell between maps W → Z, α is ps, and Γ, w : ⊤ → W ⊢ (w ; α) inv, then α is `inv` by evidence, through (FULL-uni) at 1_W and conjugation by ε.
 
 ### SUB: the wide sub-object on invertible cells
 

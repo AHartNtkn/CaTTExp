@@ -282,7 +282,7 @@ So the question for the kernel is whether D_Z(X) can be built by finitely many r
 
 ### 8.3 What is open
 
-1. (T-hom-pt) as a lemma. Every rule it needs is in the kernel: (G-abs), and descent at v = − (DESC^−, written DESC^∘ below; spec §9.2). The proof is drafted in `rule-replacements.md` Part B and needs an independent check. Owner: this thread.
+1. (T-hom-pt) as a lemma. Every rule it needs is in the kernel: (G-abs), and descent at v = − (DESC^−, written DESC^∘ below; spec §9.2). The proof is in `rule-replacements.md` Part B, independently checked (`reviews/t-hom-pt-lemma-check-2026-12-22.md`). The spec edits remain. Owner: this thread.
 2. (P) from the other rules, at a general W (§9.3). Nothing is waiting for it: the kernel has (INV-pt). Owner: this thread.
 
 ### 8.4 Towards a finite derivation of (T-hom-pt) [argued 2026-12-22; read in `reviews/truncation-request-fourth-revision-read-2026-12-22.md` and, for (G-abs), in `reviews/g-abs-check-2026-12-22.md`; its repairs R1–R3 are applied here]
@@ -317,11 +317,11 @@ LIFT₀ gives, for a section t over Y_g in context Γ, g, a section abs(t) of P 
 - *Cost.* It is a term former, as (T-hom-pt) is, but it does not mention truncation or homs. It gives no map on its own over a base that is not a groupoid. For G finitely presented it is admissible, so its content is at abstract G such as Core(C).
 - *Constraint on later rules.* A rule that gives a path b → g at a generic point g of G, for example from connectedness, would collapse together with (G-abs): over BZ it would give a section of the universal cover.
 
-So (T-hom-pt) follows from (G-abs) and DESC^−: Proposition Q by abstraction, then item 1 for the target pole, then item 1 under D_{2,3,…} for the source pole. The proof is written out in `rule-replacements.md` Part B, and it is not yet checked. Until it is, (T-hom-pt) stays in the spec as a primitive rule.
+So (T-hom-pt) follows from (G-abs) and DESC^−: Proposition Q by abstraction, then item 1 for the target pole, then item 1 under D_{2,3,…} for the source pole. The proof is written out in `rule-replacements.md` Part B, and it is independently checked (`reviews/t-hom-pt-lemma-check-2026-12-22.md`). The spec still lists (T-hom-pt) as primitive until the edits of Part B are made.
 
 ## 9. The last two answers: a split-map rule, and the smallest case of (P) [2026-12-22]
 
-Filed as [finite](conjectures/answered/truncation-from-homs-at-points-finite-2026-12-22.md) and [cylinders](conjectures/answered/truncation-from-homs-at-points-cylinders-2026-12-22.md). Both are independently checked and correct (`reviews/truncation-finite-and-cylinders-check-2026-12-22.md`), and the check reaches the same choice of route. The merge of (INV-pt) with (FULL-mark) in §9.3 is argued here and not checked. The spec edits are drafted in `rule-replacements.md`.
+Filed as [finite](conjectures/answered/truncation-from-homs-at-points-finite-2026-12-22.md) and [cylinders](conjectures/answered/truncation-from-homs-at-points-cylinders-2026-12-22.md). Both are independently checked and correct (`reviews/truncation-finite-and-cylinders-check-2026-12-22.md`), and the check reaches the same choice of route. The merge of (INV-pt) with (FULL-mark) in §9.3 is checked too (`reviews/inv-pt-full-mark-merge-check-2026-12-22.md`) and is in spec §6.8. Its conclusion is at evidence. The spec edits are written out in `rule-replacements.md`.
 
 ### 9.1 The split-map rule (SPL)
 
@@ -350,7 +350,7 @@ So for detection ours are the more general rules: (SPL) detects split maps, whil
 - *Route 2 is the smallest if DESC^∘ is adopted for its own sake.* The reason to adopt it is duality (`kernel-duality.md`), not truncation. DESC^∘ is the mirror of rules that are already there, so it adds no new kind of rule, but it adds more rules than the one it removes.
 - *If DESC^∘ is not adopted, keep (T-hom-pt).*
 
-**Outcome:** DESC^∘ is adopted (spec §9.2, v = −), so route 2 is taken: (T-hom-pt) becomes a lemma once `rule-replacements.md` Part B is checked. (SPL) is not added.
+**Outcome:** DESC^∘ is adopted (spec §9.2, v = −), so route 2 is taken: (T-hom-pt) becomes a lemma. `rule-replacements.md` Part B has the proof, which is independently checked. (SPL) is not added.
 
 ### 9.3 How far the cylinder result goes towards deriving (INV-pt)
 

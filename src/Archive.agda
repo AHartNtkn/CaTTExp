@@ -141,6 +141,7 @@ import CaTTExp.RCProc.StrictTop
 import CaTTExp.RCProc.StrictTopExamples
 import CaTTExp.RCProc.FullE
 import CaTTExp.RCProc.SeqVar
+import CaTTExp.RCProc.Spine
 import CaTTExp.Binder.CylTopExamples
 import CaTTExp.GraftedArity
 import CaTTExp.RCOracle

@@ -155,7 +155,7 @@ Define *f : A → X n-connected* (X a groupoid) as: the fibrewise n-truncation �
 | S64(a-agda) | done (`Descent/EffectiveGroupoidQuotient`, review passed) | closed |
 | S64(a′) | Theorem A′ and the join construction: sketch. (J1) derived over finitely presented bases and for constant-domain homs; open for iso-objects over general groupoid bases (Π along groupoid fibrations). (J2) reduced to encode–decode for pushouts of groupoids | this thread (in-house); general question in the outbox (`conjectures/answered/universe-free-deloopings-prompt-2026-12-22.md` (answered 2026-12-22)) |
 | S64(a)/(a′) correction | Theorem A over a non-finitely-presented test base I needs (J1)'s open case (§3.3) | this thread |
-| S64(d′) | closed over groupoid bases; general C: (H) derived (sketch) from (H1) the Chevalley criterion over L, (Inv-ff), DESC^∘-univ (§3.2) | this thread for (H1) and (Inv-ff); DESC^∘-univ with S64(b′) |
+| S64(d′) | closed over groupoid bases; general C: (H) derived (sketch) from (H1) the Chevalley criterion over L, (Inv-ff), DESC^∘-univ (§3.2), but only for CF-1; CF-hom and CF-wh for the localisation open since the 2026-12-22 definition (§11) | this thread for (H1) and (Inv-ff); DESC^∘-univ with S64(b′) |
 
 
 ## 5. The researcher answer to `universe-free-deloopings` and its transfer to the kernel (2026-12-22)
@@ -293,7 +293,7 @@ The geometric inputs are not stated in the module: truncation preserving product
 | (K1) | **closed** (review §4) |
 | (J1)-general | **closed for locally trivial families (§7)**: a family trivial over a (−1)-connected cover has a frame object, so "locally F" in the cover sense and in the frame sense agree. Left over: Π along arbitrary groupoid fibrations; no consumer, so closed as a ledger item (§7) |
 | Agda-join | **join estimate done (1-truncated, (m, m′) = (0, −1)):** `Descent/JoinContractible`: for X connected and G inhabited, any cocone J of X ← X × G → G satisfying descent for maps (`DescMap`) is contractible; DescMap is satisfiable (the cone on G, X = ⊤). Honesty review passed (nits fixed). Not checked: the groupoid pushout for general X, the step T_{k+1} ≃ T_k * G, other (m, m′), higher h-levels; these are covered by the researcher answer and need no rule, so they are not listed as open |
-| S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff) (reduced to (Ps×), §8), DESC^∘ (only consumer the cocartesian half of (d′), §9), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |
+| S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff) derived from FULL and (×-out) (§8, §10.2), DESC^∘ (only consumer the cocartesian half of (d′), §9), (b′)(i) done (§10.1), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |
 
 ## 7. (J1) for locally trivial families (2026-12-22)
 
@@ -353,3 +353,42 @@ DESC^∘ is DESC with cartesian fibrations in place of cocartesian ones: gluing 
 - The free-fibration adjunction (DJ_L: maps π ↓ C → F in Fib(C) are maps π → F over C) shows that L ↓ C and Loc_{W′}(G ↓ C) corepresent the same functor on Fib(C), *once* Loc_{W′}(G ↓ C) is known to lie in Fib(C), which is (H). So this route is circular, and no other route was found.
 
 Status: **DESC^∘ derivability open; its only consumer is the cocartesian half of (d′).** No model separating DESC from DESC^∘ is known. Both are sound, so the fallback for that half is to add DESC^∘-univ (only along dom, or in general) as a clause with no soundness obligation of its own. Owner: this thread, low priority.
+
+## 10. The level-n horns under D_{2,3,…}, and where (Ps×) stands (2026-12-22)
+
+### 10.1 (b′)(i): written check of item 3 of `two-tier-redecisions.md` §1.5
+
+Write D := D_{2,3,…}. It reverses every cell of 𝒦 of dimension ≥ 2, so on a hom 𝒦(W, X) it is the total dual (–)° (K = all), and it fixes objects and 1-cells of 𝒦.
+
+**Level 1, the comma (the shape CF-L uses).** Let f : a → c, g : b → c, and f ↓ g the lax limit of the cospan with one leg marked. A point of 𝒦(W, f ↓ g) is a cone T = (s, t, φ : f s ⇒ g t). A 1-cell T → T′ (a 1-transfor, the level-1 horn filler's boundary) is σ : s ⇒ s′, τ : t ⇒ t′ and a comparison Σ : φ ; gτ ⇛ fσ ; φ′, read as paths f s → g t′ in the hom, with Σ `inv` over the marked leg.
+Apply D:
+- φ^D : g t ⇒ f s, so T^D = (t, s, φ^D) is a cone of g ↓ f;
+- σ^D : s′ ⇒ s and τ^D : t′ ⇒ t, so the 1-cell runs T′^D → T^D, as K = all requires;
+- composites of hom 1-cells reverse their order and Σ's source and target swap, so Σ^D : φ′^D ; fσ^D ⇛ gτ^D ; φ^D, as paths g t′ → f s.
+A 1-cell T′^D → T^D of g ↓ f has components (τ^D, σ^D) and comparison "source cone cell, then the whisker of the target-side leg ⇛ the whisker of the source-side leg, then the target cone cell", which is φ′^D ; fσ^D ⇛ gτ^D ; φ^D. That is Σ^D, in the same lax direction, not the oplax one. Inverses of reversed cells are the reversed inverses, so `inv` comparisons stay `inv`. The marked leg moves with the swap, which matches item 2 there (the dual of p ↓ X is X ↓ p).
+
+**Lax cotensor [⟦D¹⟧, E].** The same computation with f = g = 1_E gives (s, t, φ) ↦ (t, s, φ^D) and the same comparison pattern, i.e. [⟦D¹⟧, E] composed with the swap.
+
+**Every level.** A level-n horn of chapter 6 is built from transfors Dⁿ ⊗ Cone(Γ), with comparison cells the cells of the Gray cylinder that lie over diagram generators. On homs, D is (–)°. Ara–Maltsiniotis give (A ⊗ B)° ≅ A° ⊗ B° in the same factor order (op and co each swap the factors; ° = op ∘ co swaps twice), which is Proposition D1 (`closed-structure.md`, sign arithmetic Agda-checked). (Dⁿ)° ≅ Dⁿ, by the automorphism that reverses every cell of the globe. So D sends the level-n horn over Cone(Γ) to the level-n horn over Cone(Γ)°. The level-1 computation above shows that Cone(Γ)° is the cone context of the dual shape for the comma and the cotensor, and those are the only lax shapes CF-L and DJ_L use (item 1 there). Marks: a comparison over a marked generator is an `inv` cell, and D preserves `inv`. ∎ [written check, level 1 explicit, higher levels by the tensor identity]
+
+So (b′)(i) is **done** for the shapes the fibration half uses. The general claim for arbitrary lax limits is (b′)(iii), which nothing needs.
+
+### 10.2 (Ps×) is the localisation's own input
+
+§8 reduced (Inv-ff) to (Ps×): maps W × ⟦D¹⟧ → Z are the maps W ⊗ ⟦D¹⟧ → Z with `inv` naturality cells, at every level.
+- *Semantics.* (Ps×) holds in Cat_ω: the Gray tensor localised at its mixed generators is the cartesian product (Loubaton, Prop. 3.1.3.1, as cited and checked in `conjectures/answered/finite-fibration-test-higher-base-2026-11-18.md` §3). For (∞,2) this is the classical biequivalence between the pseudo Gray tensor and the product.
+- *Kernel.* The spec presents [⟦D¹⟧, C]^♮ as the cotensor whose cells between maps are pseudo squares (chapter 9, Notation), i.e. the lax cotensor with `inv` naturality cells. The localisation of §9.7 uses W × ⟦D¹⟧, and its universal property (`ordinary-math.md` Proposition 6.1) needs maps out of W × ⟦D¹⟧ to be maps W → [⟦D¹⟧, Z]^♮. That is (Ps×). So (Ps×) is not a new input. It is the tensor condition under which §9.7's localisation has its stated universal property, and every use of localisation in the notes already depends on it. Over a groupoid W it is `vestigial-review.md` Proposition 9.3.
+
+- *It is a kernel rule.* Chapter 8's product rows (spec §8, "The product rows"; §9.6; ledger S53) make it explicit: (×-out) says maps out of A × W are the multimaps (A, W ▸ Z) with the gap marked, and C1′ says those are the maps A ⊗ W → Z that invert the mixed cells. At A = ⟦D¹⟧ that is (Ps×), at every level through the marked evaluation (A\ᵐC is the cartesian Fun(A, C), with strong r-cells).
+
+Status: **(Inv-ff) is derived (sketch)** from FULL (§6.8), the property reading of `inv` (§3.9) and (×-out) with C1′. With it, (H) rests only on (H1) and, for the cocartesian half, DESC^∘-univ (§9).
+
+## 11. (H) against the 2026-12-22 definition of cocartesian fibration
+
+Spec §9.2 now defines CF-L as Gepner–Heine's notion: (CF-1), the marked adjunction ℓ^♮ ⊣ r^♮; (CF-hom), every fibred hom map is a GH-cartesian fibration, recursively; and (CF-wh), whiskering preserves distinguished cells (`dj-over-l.md` §11.3). §3.2 was written for the earlier rule (a lax ℓ ⊣ r). What survives:
+
+- *(H1) and CF-1.* The sketch already ran on the marked cotensor: λ := cod ∘ ℓ^♮ ⊣ r^♮ ∘ k = i. So (H1) is the equivalence of **CF-1** with the Chevalley form λ ⊣ i : G → (q ↓ C)^♮, unchanged. The Assembly then gives CF-1 for L = Loc_W(G).
+- *CF-hom and CF-wh for L: not covered.* The Assembly says nothing about the fibred homs of L, and they are not computed from those of G by any step of §3.2. So **(H) is derived (sketch) only for its CF-1 clause.** The full statement needs CF-hom and CF-wh for the localisation: the fibred hom maps of L must again be GH-cartesian fibrations, with whiskering preserving distinguished cells.
+- *Where it is automatic.* Over a groupoid C, every fibred hom map lands in a groupoid, so it is cartesian by Lemma G0's dual, and the distinguished cells over a groupoid are all cells. So the groupoid-base result (§2.2) is unaffected. At the strict height (2-categories with lax transformations) CF-1 implies the rest (`dj-over-l.md` §11.1), so (H) holds there as stated.
+
+Status: (d′) for general C, and with it the colimit Theorem D′ (§2.3), is **reopened at the CF-hom clause**. Owner: this thread. The candidate route is to run §3.2's localisation argument one level down, on the fibred homs, using that a localisation's homs are computed from the pushout presentation of §3.1 by (×-out) and DESC-univ. That is not written.

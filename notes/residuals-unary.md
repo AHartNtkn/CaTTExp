@@ -216,3 +216,83 @@ The second has one rule class fewer, an `inv` clause on a canonical comparison, 
 What stands: S2^cl removes the multimap judgment as a kernel judgment form for the one-slot fragment. Its structure maps and their coherences are instances of one `coh`-style family, and it does not need S43(b). Agda support: L, A\g and readback over kernel composites of 1-cells (composite annotations are checked against the factors' types, after the re-check). What does not stand: "(a′) derived" and "one cell notion" in the strong sense. The multi-slot fragment, gap marks and \ᵐ need the probe templates inside ccoh, and the comparison with S1′ is now on rule shape only. Neither presentation reduces the content.
 
 **No outbox prompt yet (rules 2, 11, 12).** The open mathematical question is the general one already behind S78(e): whether a closed-multicategory presentation of the Gray residuals without a mixed-cell primitive is complete. It is stated in terms of this kernel's syntax, so it cannot yet be posed self-containedly. If an in-house attempt at ccoh-without-probe stalls, the general statement to pose is the ω-version of Manzyuk's theorem, biclosed: closed ω-categories with unit, without tensor, correspond to biclosed ω-multicategories, with the mixed-cell comparison derived.
+
+## 10. Proposition C′ (a) and (b) for ccoh, written out (2026-12-22, thread "Settle chapter 8's multimap judgment") [argument level; independent check 2026-12-22: pass with amendments, applied below]
+
+R5 (§9.4) reduced ccoh's soundness to Proposition C′ of `limits-free-soundness.md` §10.1, and left it unwritten. This section writes it out. ccoh is a head family, so C′ applies to it as to any head. Its two conditions are (a), the existence of fillers with their declared marks, and (b), the soundness of ccoh's mark clause.
+
+**Setting.**
+- **Model.** The model is the reference model X = S_L(Y) with 𝒱 = ∞Cat^coind (`marks-soundness.md` §1.1). Marks are read as in §1.2 there.
+- **Why the reference model.** A general oriented 𝒱 has no Gray tensor of objects and no closures, so "a multimap is a map out of X₁ ⊗ … ⊗ Xₙ" does not make sense there.
+- **Facts used.** F1–F4 and Lemma 2.1 are from `marks-soundness.md` §2.
+- **Relative to S1's checker semantics** (spec §8.3, *Semantics*, stated in the ambient Gray model and relative to E11):
+  - a multimap (X₁, …, Xₙ ▸ Z) is a map X₁ ⊗ … ⊗ Xₙ → Z;
+  - a time slot ⟦Dᵏ⟧ is a Gray factor Dᵏ;
+  - every row is an equivalence of multimap spaces;
+  - so every template goal has a filler, and its ε is invertible (Response 2's extension lemma).
+
+**Two presentations.** §9.1 gives two presentations of S2^cl:
+- **(P1):** ccoh's checker has no probe templates, and (a′) is a separate `inv` clause.
+- **(P2):** the checker has the probe-pair templates, and there is no (a′) clause.
+
+The argument covers (P1) and the one-slot outputs of (P2). The multi-slot outputs of (P2) are listed in step 6.
+
+**1. The reading of an instance.**
+- *Setup.* Let h = ccoh_{Φ,B,t}, and let a be a point of Φ in X whose marked entries satisfy their readings.
+- *Uncurrying.* At the level of each entry and of h's own type, uncurrying is an equivalence of mapping spaces in 𝒱. It takes κ(H) to H, with the slot kept in its gap (§3.1). This uses only the adjunctions of \ and / and the unit ⊤ ≃ D⁰ (A1, relative to INIT's row).
+- *Fresh-slot cells.* The checker's own higher cells between slotted multimaps sit at a **fresh** slot, (W, ⟦D¹⟧, ⟦Dᵏ⟧ ▸ T) (§9.1). Examples are R4's inserted ε's and cut balls at n ≥ 1. They are not kernel (k+1)-cells, and passing between the two is GB-probe content.
+- *Only invertible ones are used.* Steps 2–4 use only *invertible* fresh-slot cells. By completeness (F1), these are paths in the total space of k-cells over moving boundaries. That is the argument of Lemma R1's proof, `marks-soundness.md` §10.5. So they compare with kernel data without any probe content.
+- *The checker's cell.* Point a gives a point a♮ of Φ♮ in the semantic multimap reading. `infer Φ♮ t` succeeds with the read-back boundaries, so t denotes a cell t(a♮) of the uncurried type. Its boundaries are the checker's boundary cells ∂^±_chk(a♮).
+
+**2. The kernel boundaries are equivalent to the checker's.**
+
+*Claim.* h's declared boundaries are kernel terms ∂^± over Φ, already interpreted by C′'s head order. There are invertible cells ⟦∂^±⟧(a) ≅ κ(∂^±_chk(a♮)), compatible with the lower boundaries.
+
+*Proof,* by induction on the readback derivation of §3.2.
+- **A variable of Φ.** The comparison is the unit of the uncurrying equivalence, which is invertible.
+- **A nested ccoh instance h′ at arguments p.**
+  - Step 3 for h′ gives filler_{h′}(p) ≅ κ(t′(p♮)).
+  - The induction hypothesis for the arguments, together with functoriality of t′ on multimap spaces (t′ denotes a map of those spaces under the checker semantics), gives t′(p♮) ≅ t′(readback of p).
+- **An L-coherence inside one hom, applied to cells of that hom.**
+  - The kernel side is ⟦coh⟧ ≃ γ(⟦h⟧), by the contractible fibres of ε_Δ (`marks-soundness.md` §1.1, *points as functors*).
+  - The checker side is composition at a time slot, which spec §8.1 computes in 𝔉. Under B ⊗ – ⊣ Fun^lax(B, –), composition in the hom is restriction along ⟦σ⟧.
+  - Both sides are images of the same cell of 𝔉 under γ, so they agree up to an invertible cell.
+
+Where readback inserts an uncurry, the instance carries the row's ε as an explicit sub-instance (R4). That ε is invertible by the template semantics.
+
+**3. Condition (a): fillers with their marks.**
+- *Transport.* Transport t(a♮) along the comparisons of step 2 in dimension order, as path lifting in the fibration Map(Dᵏ, C) → Map(∂Dᵏ, C). The paths come from completeness (F1), and moving lower boundaries are handled level by level. These are spec §8.3's `glue` collars, read in 𝒱.
+- *Marks.* If t(a♮) is invertible, so is the transported cell (F2).
+- *Choice.* Each ccoh filler is chosen **together with its transport data**, as a package section in the sense of `marks-soundness.md` §10.5. This keeps terms simplicial maps, which Lemma R1 and so FULL need. For directed instances the space of plain fillers is not contractible, so the choice is made once per head and point, as C′ allows. It depends only on earlier heads.
+
+**4. Condition (b): ccoh's mark clause.** ccoh's only mark clause is its output clause (§9.3): an instance is `inv` when its checker goal is invertible.
+- **An ε goal.** It is invertible because the row is an equivalence.
+- **The c goal of a template in inv mode** (n ≥ 1 only).
+  - Its ball b is invertible.
+  - c corresponds to b under an equivalence of multimap spaces, up to ε and the collar.
+  - Equivalences reflect invertible cells (F2), and invertibility is replete under invertible collars. So c is invertible.
+- **Conclusion.** By step 3 the filler is invertible, which is the reading of `inv`.
+- **Input marks.** These need nothing new. An `inv` mark on an entry κ(H) means its full currying is invertible, which is the definition of `inv` at a slot (spec §8.1).
+- **(P1).** (a′) is `marks-soundness.md` §4.5, relative to lim's row (B17).
+- **(P2), one-slot outputs.** These are outputs whose ball or ε sits at the canonical slot. The probe-pair row is an equivalence in 𝒱 because ⟦Δ⟧ ⊗ ⟦Θ⟧ ≃ ⟦Δ ⊗ Θ⟧, which needs three inputs:
+  - ⟦Δ⟧ is the shape itself (INIT/⟦Γ⟧'s row, UFREE; B20, (H1)–(H2));
+  - chapter 5's Gray tensor of contexts agrees with the Steiner product (spec: D3 for factors beyond D⁰ and D¹);
+  - the strict Steiner product is the Gray tensor of strongly loop-free Steiner shapes (F3).
+
+**5. Assembling.**
+- *One induction.* The comparisons of step 2 use the fillers of earlier heads and the soundness of earlier marks. So steps 2–4 are one induction along C′'s head order, together with the rest of the kernel, as in `marks-soundness.md` §7.
+- *Well-foundedness.* This is `limits-free-soundness.md` §12.3's rank: the heads nested in an instance occur in its finite type. A nested instance's biclosed term need not be smaller than t, so "smaller term" would not do.
+- **Result.** C′ (a) and (b) hold for ccoh [argument level]: in (P1), and for the one-slot outputs of (P2).
+- *Relative to:*
+  - spec §8.3's checker semantics (proved, ambient Gray model; relative to E11);
+  - Theorem M;
+  - F1 and §10.5's section choice;
+  - INIT/⟦Γ⟧'s rows (A1, free shapes);
+  - lim's row (B17), for (P1);
+  - D3, for (P2);
+  - the reference model 𝒱 = ∞Cat^coind.
+
+**6. What this does not cover.**
+- **Multi-slot ccoh outputs in (P2).** Under the canonical κ (§9.2: the rightmost representable input is the slot), consider a ball at a fresh slot to the left of an existing slot Dᵏ. After currying it becomes a cell in the Dᵏ direction. Its `inv` mark then asserts invertibility in the other direction from the one the checker's goal gives. Either the two directions agree for invertible cells, or step 4 stays restricted. The likely route is the two-sided form of F4, which says a cell of a two-variable Gray hom is invertible iff its atoms are, in either variable. This is not written out here. Owner: this thread.
+- **Gap marks and \ᵐ** [conditional on the encoding]. Under S2^cl they need the multi-slot fragment, so they need (P2) (§9.3), and they inherit the direction question above. Once they are encoded as marks on ccoh entries and instances, read through full currying, their clauses are those of `marks-soundness.md` §4.6, since the model reading of an instance (step 1) is a map out of a Gray tensor. The encoding belongs to thread "Get the groupoid core by comprehension". The soundness transfer belongs to this thread.
+- **Cross-hom readback** (§6, §9.1). Composites of maps, and whiskering of a cell by a map, read back as planar substitution. The comparison with the kernel composite is an invertible cell (§1.1), not an identity. Horizontal composites of two positive-dimensional cells across objects are multi-slot (§9.2), so they fall under the first item. This is listed with S40(j)'s readback item.

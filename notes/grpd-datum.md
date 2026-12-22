@@ -323,21 +323,23 @@ The datum exists iff c_p is an equivalence iff W ⊗ σ_k ⊥ p for all W iff σ
 
 *Status.* The answer is checked. Adoption into the spec waits on item 3, the syntactic use rule above level k: the check names the route, the suspension pushout (Campion Lemma 3.8) as a BREP colimit inside the kernel, i.e. route (i) without the probe collapse. Owner: this thread (ledger S78(a3″)).
 
-### 7.1.5 `linv_p` on a carrier, absolute and relative (asked by S82, 2026-12-22) [argued, not yet checked]
+### 7.1.5 `linv_p` on a carrier, absolute and relative (asked by S82, 2026-12-22) [argued; independently checked 2026-12-22, CORRECT WITH FIXES, applied]
 
-*The cotensor square cannot define it.* The square of §7.1.4 tests W ⊗ σ_k ⊥ X for every W, and lax homs raise dimension, so it forces every level ≥ k: it expresses only upward-closed conditions. `linv_p` (cells of X of dimension 1 ≤ d < p inv, X's own cells) needs Sub.
+`linv_p` (p ≥ 1): the cells of X of dimension 1 ≤ d < p are invertible (X's own cells, not lax-hom cells). For p = 1 the condition and every datum below are empty.
 
-*Unbased.* §1's p-low datum s : X → Sub(X; [inv]^{p−1}; ∅), (ε : ι ∘ s ⇒ 1)^{inv}. Contractible (ι mono), inhabited exactly under `linv_p` (the faces of a level-d cell have lower level, so they are covered). As spec §9.3 entries: s an (OP) with source X (`acc`) and target Sub(X; π) (`lim`; Sub(–; π) preserves limits since invertibility in a limit is componentwise), ε an `inv` (CELL) with trivial base part. No mark clause is needed for the entries. The open part is not the definition but BREP's transfer for a `linv_p` carrier: §7.1.1 *Scope* (Proposition B.1 step 1 fails since SUB-mark makes the cell `inv` only after ι; (LAM-inv) has no evidence form).
+*Not by the cotensor square.* The square of §7.1.4 tests W ⊗ σ_k ⊥ X for every W, and lax homs raise dimension, so the condition it expresses is closed upward in level. `linv_p` is closed downward, so the square cannot express it. Sub gives it (or spec §6.9's image construction of the p-low cores, which avoids SUB).
 
-*Relative, X over B ("u inv as soon as p(u) is", 1 ≤ d < p).* Not the pullback X ×_B Sub(B; [inv]^{p−1}): its level-d cells (d ≥ 2) also need faces with `inv` image, the defect of §7.1.3 (p = 3: B with non-inv f, g and an inv f ⇒ g, X the walking non-inv 2-cell over it). Instead one single-level datum per level, finitely many: for d = 1, …, p − 1, with π_d the profile with only level d marked (tail ∅),
+*Unbased.* §1's p-low datum s : X → Sub(X; [inv]^{p−1}; ∅), (ε : ι ∘ s ⇒ 1)^{inv}. ι is mono, so the space of (s, ε) is contractible or empty, and it is inhabited iff ι is an equivalence, which is `linv_p` (the faces of a level-d cell have lower level, so they are covered). As spec §9.3 entries: s is an (OP) with source X (`acc`) and target Sub(X; π), `lim` by the spec's clause for Sub. The reason that clause holds for these profiles: a d-cell is invertible iff it is right orthogonal to the localisation Dᵈ → Dᵈ[top cell inverted]; conical limits preserve right orthogonality and boundary-closure, and since both maps are between compact objects filtered colimits are preserved as well, which gives `acc`. ε is an `inv` (CELL) from 1 to 1 on X; T[t] = ⊤, so β♭ is left out and the clause "inv on a CELL" holds trivially. The open part is not the definition but BREP's transfer for a `linv_p` carrier: §7.1.1 *Scope* (Proposition B.1 step 1 fails since SUB-mark makes the cell `inv` only after ι; (LAM-inv) has no evidence form). Also, Sub(X; π) is not on (PW)'s list of right-strong targets, so (INIT-lax) does not cover a `linv_p` carrier.
+
+*Relative, X over B by q : X → B ("u inv as soon as q(u) is", 1 ≤ d < p).* Not the pullback X ×_B Sub(B; [inv]^{p−1}): its level-d cells (d ≥ 2) also need faces with invertible image, the defect of §7.1.3. Example, p = 3: B with non-invertible f, g and an invertible f ⇒ g, X the walking non-invertible 2-cell u over it; Sub(B; [inv]²; ∅) has only identity 1-cells, so u is not in the pullback, the datum holds trivially, and q(u) is invertible while u is not. (For p = 2 the two versions coincide.) Instead one single-level datum per level, finitely many: for d = 1, …, p − 1, with π_d the profile with only level d marked (tail ∅),
 
 ```
 s_d : X ×_B Sub(B; π_d) → Sub(X; π_d),     (ε_d : ι ∘ s_d ⇒ π₁)^{inv}
 ```
 
-The level-d cells of the pullback are exactly the u with p(u) inv (faces unconstrained), so the d-th datum is exactly the relative reading at level d (the single-level step was checked with §7.1.3's tower paragraph). Base part at t_Δ: d♭ = π₂, β♭ the pseudo pullback's cell, `inv`, so (BASE) holds. For B = ⊤ the family is equivalent to the unbased datum.
+In Sub(B; π_d) the levels below d are unconstrained, so the level-d cells of the pullback are exactly the u with q(u) invertible; above level d the condition follows through the boundaries. So the d-th datum is exactly the relative reading at level d. Base part at t_Δ: d♭ = π₂, with companion d° : Sub(q) ∘ s_d ≅ π₂ the (SUB-cons) lift through ι_B, as in §7.1.3; β♭ = ϖ[t]⁻¹ : ι_B ∘ π₂ ⇒ π₁, the pseudo pullback's cell, `inv`; so (BASE) holds. For B = ⊤ the family has the same models as the unbased datum. *Use rule (not written out):* u of level d inv when q(u) is, by SUB-mark at level d (domain ⊤) on s_d ∘ ⟨u, w⟩, conjugation by ε_d and Lemma T, where w is the (SUB-cons)/(higher) lift of q(u) into Sub(B; π_d), whose only premise is q(u) inv.
 
-*Easy cases.* p = ∞ is `grpd_1`: §7.1.4's cotensor datum at k = 1, no Sub. p = 2 is the single datum at d = 1.
+*Easy cases.* p = ∞ (extending the spec's p ≥ 1) is `grpd_1`, relative 1-conservativity over a base: §7.1.4's cotensor datum at k = 1, no Sub. p = 2 is the single datum at d = 1.
 
 ### 7.2 Option B: keep `grpd` as a BREP-mark on carriers
 

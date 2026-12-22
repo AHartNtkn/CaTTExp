@@ -2,7 +2,7 @@
 
 *Thread "Review the conservativity reduction proof" (NATF), 2026-12-22, ledger S65. Subject: `archive/reviews/whisker-distribution-check-2026-12-22.md` §§3–4 ("the check"), and the construction it reviews, `reviews/whisker-distribution-wide-2026-12-22.md` ("WD"). The check was written by thread "Verify the repaired inner interchange proof". This is an independent second reading, requested because the check is the least-checked input of the weak equivalence HD → UV_∞D in the heads r6 follow-up (PR 1876 §2). Brute force: `tools/researcher-checks/whisker-distribution-second-reading-2026-12-22/`. Everything else is on paper.*
 
-> **Repair written 2026-12-22:** `../whisker-distribution-resolution.md` (nerve of a category of trees, with a contractibility proof). It is not the polytope route of §3. A recheck is requested.
+> **Repair written 2026-12-22:** `../whisker-distribution-resolution.md` (nerve of a category of trees, with a contractibility proof). It is not the polytope route of §3. It passed the recheck (`whisker-distribution-resolution-recheck-2026-12-22.md`).
 
 ## 1. Verdict
 

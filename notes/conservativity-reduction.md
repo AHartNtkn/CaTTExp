@@ -463,7 +463,9 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
 - Conjugation for a gap mark works only at fixed inputs and output.
 - *Left:* planar substitution inside c, gap marks along a moving profile, and O3. r7 Q2 (iii) and §4 item 7 were updated to match.
 
-**(G) over looped indices: a reduction (2026-12-22) [argued, unchecked].** (G) asks whether the generator-by-generator comparison of two ≈-related presentations of an index is well defined up to contractible choice, when the index Γ has loops or identity-boundary cells.
+> **Checked 2026-12-22 (`reviews/looped-index-gluing-check-2026-12-22.md`).** The pasting-level choices and their gluing hold, with the choices indexed by elementary steps. The "second route" narrowing below is not exhaustive. Both test cases are computed and harmless. The review's §4 argues that (G) holds for Cone and Tr₁ over every finite unmarked index, whatever the Π's (needs a second reading). Left: Tr_n for n ≥ 2, Desc^μ, marked indices.
+
+**(G) over looped indices: a reduction (2026-12-22) [argued; checked, see the box].** (G) asks whether the generator-by-generator comparison of two ≈-related presentations of an index is well defined up to contractible choice, when the index Γ has loops or identity-boundary cells.
 
 *Make every choice at the pasting level.* The chosen terms of Cone, Tr_n and Desc^μ are indexed by accepted pairs (Q, B), Q a pasting context, and enter the shape over Γ only by the substitution Cone(γ). So the comparisons can be chosen in the same way, once per pair of ≈-related heads (Q, B) ≈ (Q, B′), as a decorated path between Π(Q, B) and Π(Q, B′) in V_∞(Cone(Q; c)). Order the choices by the dimension of c₀, and choose each relative to the already chosen paths on P(∂c₀).
 - *The choice is contractible.* Cone(Q; c) is homwise strong Steiner, with an acyclic endpoint graph and face tables equal to atom tables (Theorem HSS, §4). So H → U𝔉 is a weak equivalence there, and so is H → UV_∞ (follow-up §1, conditional on the D₀ input). Hence V_∞ → 𝔉 is a weak equivalence on Cone(Q; c), and 𝔉 has discrete cores. The two Π's have the same 𝔉-image, so the space of paths between them, relative to the chosen face paths, is contractible (follow-up §3.1, relative version (4)).
@@ -478,13 +480,33 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
   - So the question is whether cone values P(w), P(w′) can be identified downstairs in the same way, with the upstairs comparison pushing down to an ℓ-like loop. If yes, (G) fails for some admissible choice of the Π's unless the choices are constrained. If no, (G) holds.
 - *Input for the upstairs half.* Cone(Q; c), Tr_n(Q; c) and Q ⊗ D¹ must satisfy Theorem HSS for **every pasting** Q, not only for one disk. `unified-engine.md` §5.3 ('Consequences', after Theorem HSS) gives that for pasting bases, at argument level.
 
-*Narrowing the downstairs case [argued].* A word conversion between two cone values P(t)[…] and P(t′)[…] exists only if they are ≈. Cone values are built by P's recursion, so there are two ways for them to be ≈.
-- **By congruence**, at t = coh_{Q,B}[γ], t′ = coh_{Q,B}[γ′] with γ ≈ γ′. Then both values are the one chosen Π(Q, B) at ≈-related arguments. The shape's path is Π applied, as an operation, to the recursive paths, so the loop is Π applied to the recursive loops. Induction on P makes it null. This also covers congruence in B (same Q, Π(Q, B) against Π(Q, B′)), where the comparison is upstairs over Cone(Q; c) and both ends are already ≈ there.
-- **Inside a chosen Π's own body**, after Cone(γ) substitutes identities for base variables q of Q (γ(q) = 1). Then (U) or (ii) can apply inside the composite of coherences that Π is, where it did not apply upstairs. Note that P(1_y) is Π_id[p_y], not an identity, so identities enter only through base variables, never through the cone variables p.
+*Checked 2026-12-22 (`reviews/looped-index-gluing-check-2026-12-22.md`), with these corrections taken in.*
+- **Choices are indexed by elementary steps,** not only by pairs of heads. An A, U or D₀ step w → w′ over its pasting scheme R needs its own choice between P(w) and P(w′) over Cone(R; c), contractible by the same proof. Two chains of steps from u to u′ are compared at the index by the decorated join of follow-up §5.1, which P carries to the shapes, since P is defined on all raw terms.
+- **The "narrowing to a second route" is withdrawn.** Composite values (γ(q) = a ; b, rebracketed with its surroundings), zigzags through terms that are not cone values, and D₀ on P(γ(q)) are further routes, so the downstairs class is larger than the two routes first listed.
+- **Test cases.** Test 1 (P(A ; B) against P(B ; A) over α : 1_f → 1_f) cannot be decided in the S² model, where the cone kills α. The directed computation shows that the space of values is a line on which ℓ acts by one step. So the interchange route and the unit route differ by ℓ only because the two *index* changes differ by ℓ, and over one index change there is one comparison (`tools/cone_scalar_births.py`). Test 2 (Π(D¹ ∨ D¹, comp) at g := 1_y against p_f) is a real downstairs equality, but its pasting scheme is D¹, so it is the upstairs case and its loop is null (`checker/vignettes/35-cone-value-at-identity.ktt`, 25 items).
+- **New: Proposition G1 (check §4) [argued; second reading with "Extend classifiers and fibration colimits"].** Over a finite unmarked pure Γ, invertible loops at a cone value P(u), with its type fixed, form a contractible space. The proof cones Cone(Γ; c) once more and contracts back by a substitution m. So the shape's comparison along a ≈-produced index change and any word conversion with the same values are joined. **(G) then holds for Cone and Tr₁ over every finite unmarked index, for every admissible choice of the Π's,** with no list of routes. Tr₁ uses a support lemma: an invertible cell in a free raw algebra without marks uses the same variables as its source.
+- **Open in (G):** the second reading of G1; Tr_n for n ≥ 2; Desc^μ, whose shape has no apex, so the contraction does not apply; indices with marked generators.
 
-So the downstairs case is exactly the second route. The test case is a chosen Π(Q, B) whose body, at an identity substitution of a base variable, becomes ≈ to another cone value along a route other than congruence. Π(D¹ ∨ D¹, composite) at g := 1_y, against P(f) = p_f, is the first to compute.
+**(G) for Tr_n, n ≥ 2 (2026-12-22) [argued, unchecked; extends G1 of the check].** It uses the same plan as the check's Tr₁ case: contract onto the minus cone, use G1 where the contraction cell is invertible, and use the support lemma elsewhere.
 
-So (G) reduces to the downstairs case. That is r7 Q2 (iv), now narrowed. *First test case:* Θ = (X, C, f : X → C, α : 1_f → 1_f), the word α ; α with its two bracketings through A ; B and B ; A, and the cone values P(A ; B), P(B ; A) over Cone(Θ; c). Compute whether the comparison that the chosen Π's induce is ℓ conjugated into the cone, in the S² model.
+*The strict cone of Dⁿ from its first pole.* Write the cells of Dⁿ as k⁻, k⁺ for k < n and the top n. The lax cone with vertex 0⁻ (orientation p_t : p_{τt} → p_{σt} ∗ … ∗ t) has the components
+- p_{0⁻} = 1;
+- p_{k⁻} = 1 for 0 < k < n, since its type is k⁻ → k⁻;
+- p_{k⁺} = (k+1)⁻ : k⁻ → k⁺ for k < n − 1, and p_{(n−1)⁺} = n;
+- p_n = 1, since its type is n → n.
+
+The types check by induction on k. p_{k⁺} goes from p_{(k−1)⁺} = k⁻ to p_{(k−1)⁻} ∗ k⁺ = k⁺. So Dⁿ contracts onto 0⁻ by a strict lax cone whose components are identities or generators.
+
+*The contraction m for Tr_n(Γ; c).* Cone Tr_n(Γ; c) once more, with apex c′. Send c′ ↦ c, p′_c ↦ 1_c, and p′ at the variable over (l, t) to the variable over (p_l, t) when p_l is a generator, or to a cell with identity image when p_l = 1. The cell is chosen over pasting contexts and transported at composite boundaries, as in G1, step 1. Then the contraction cell K at the value over (l, u) is invertible whenever p_l = 1, that is, at the minus cells k⁻ and at the top n. **G1's cancellation applies there.**
+
+*The other cells, k⁺.* The value over (k⁺, u) uses only the variables over cells in the closure of k⁺, a copy of Dᵏ with k⁺ as its top. The type of the variable over (l, t) depends only on l's closure, so that subcontext is Tr_k(Γ; c) up to renaming. By the support lemma (check §4, Tr₁), an invertible loop at that value lies in this subcontext. There k⁺ is the top, where the contraction cell is invertible. **So G1 applies, by induction on n.**
+
+*What must be verified.*
+- (a) In Gray, not only strictly, m is type-correct at every generator: the cells p′_{(l,t)} ↦ (variable over (p_l, t)) need the Gray orientation of Dⁿ ⊗ (c ⋆ Θ) to agree with the lax cone's. For n = 1 the check verified it (it is Tr₁'s m_f).
+- (b) The subcontext over the closure of k⁺ is Tr_k literally, not only up to equivalence.
+- (c) Marked indices are still excluded, as in G1.
+
+If (a)–(c) hold, **(G) holds for Tr_n at every n**, over every finite unmarked index. That leaves Desc^μ and marked indices.
 
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 

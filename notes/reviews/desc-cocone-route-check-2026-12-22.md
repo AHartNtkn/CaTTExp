@@ -207,6 +207,17 @@ In dimension 2 the states are paths of 1-cells and legs, and point 3 is step 3 o
 
 **(OA)** of that note is the matching step for dimension ≥ 3. It follows from §§4.4 and 4.5 where they hold.
 
+### 4.6 Replacing the induction on faces by recursion on terms [plan, unread]
+
+`cylinder-contraction.md` (PR 2426) §2 compares each computed value with a standard one by recursion on the *term*, using coherence over one head's pasting context at a time. The boundary of the comparison is then the comparison of the boundary, literally. The same device fits here, and it removes the need to build s and its squares over faces.
+
+**Set-up.** For a term w of Γ let N(w) : P(w) → P(nf w) be the comparison that splits every interchanger I(p_f, X) along the (D₀)-normal form of X. Define it by recursion: at a head h it is a coherence N_h over Cone(Q; c), Q the pasting context of h, evaluated at the N's of the arguments. For w ≈ w′, nf w and nf w′ agree up to rebracketing and units.
+1. *Generic side.* p_κ and N(w) ; N(w′)⁻¹ are parallel invertible cells over Cone(Γ; c), up to a decorated comparison and removals of interchangers at literal units of the words. So G1 joins them. No path s has to be found.
+2. *After γ.* Show that N(w)[γ], followed by the removals u, depends only on the reduced list of P(w)[γ], and is natural along decorated comparisons of that list by (CYL-ind). By §4.4 the reduced list determines the blocks, so the splitting to be done can be read off it. Splittings at units are joined to removals over their own schemes, as in step 3 of §4.3.
+3. *Conclusion.* q is a decorated comparison between P(w)[γ] and P(w′)[γ]. By 2 it is joined to N(w)[γ] ; d ; N(w′)[γ]⁻¹ with d decorated, up to removals. By 1 the same holds for p_κ[γ], with some d′. Then d and d′ are joined by follow-up §3.1, and λ is null.
+
+**What has to be proved** is point 2: one statement for each head h, over Cone(Q; c), with units put into some arguments. This also covers (Unit) of §4.5. The faces need no separate induction, because N is defined on them by the same recursion. This is close to the normalization argument (N1)–(N3) of `conservativity-reduction.md` §11, with N as the normalizing comparison.
+
 ## 5. The two routes
 
 | | Cocone route (PR 2318) | Cylinder route (PR 2326) |

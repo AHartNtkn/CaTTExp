@@ -1,6 +1,6 @@
 # Conservativity of semistrict conversion over a Gray-enriched type theory with binders
 
-> *Changed since the previous version of this text:* one mark rule, (INV-pt), is added to the rules of §1.2, with a sentence in §3 on how ≈ treats it. Nothing else changed.
+> *Changed since the previous version of this text:* one mark rule, (INV-pt), is added to the rules of §1.2. §3 now says that ≈ reads no mark, and Q1 now covers T extended by any further *pure* mark rule (defined in §3). Nothing else changed.
 
 The question is whether one type theory T for weak ω-categories, given in full in §§1–2, stays conservative when it gains a conversion rule along associativity, unit and whisker-distribution laws (§3). §4 lists what is known, and §5 describes a reduction and the steps it leaves. §6 has the questions, and §7 says what counts as an answer.
 
@@ -304,7 +304,7 @@ Write **T** for CaTT_G with the marks of §1.2 and the formers of §2.
 
 Congruence includes binder bodies (if c ≈ c′ over Γ, Δ, then Λ_Δ c ≈ Λ_Δ c′) and the context parameters of a binder (Δ, Θ, Γ), compared entry by entry with the same variables and marks and ≈-related types. Interchange is not in ≈: two words that differ by an interchange are not related, even though their images in 𝔉 agree.
 
-No clause of ≈ reads a mark. (i) compares words, and (ii) holds for every accepted coherence whose type is a pair of words, whatever the marks of σ. A mark rule such as (INV-pt) therefore adds no ≈-generator. It only adds derivations of marks, which enlarges the set of substitutions typed in T_≈, and ≈ already quantifies over all of these. Evidence for `inv` is evidence for a property scheme, so it converts by congruence.
+No clause of ≈ reads a mark. (i) compares words, and (ii) holds for every accepted coherence whose type is a pair of words, whatever the marks of σ. A mark rule such as (INV-pt) therefore adds no ≈-generator. The same holds for any **pure mark rule**: a rule whose conclusion is a mark for a property scheme, and which adds no term. Its premises must not compare how terms are written, and it must be sound in the interpretation of item 10. Such a rule adds no ≈-generator either. It only adds derivations of marks, which enlarges the set of substitutions typed in T_≈, and ≈ already quantifies over all of these. Evidence for `inv` is evidence for a property scheme, so it converts by congruence.
 
 **Rigid formers.** Two kinds of former have no coherent action in their arguments, and are called *rigid*. Two applications of a rigid former are ≈ only if their arguments, evidence included, are identical. The rigid formers are:
 - opaque definitions: o[σ] ≈ o[σ′] only if σ and σ′ are identical;
@@ -360,7 +360,7 @@ A proof of conservativity can carry decorated comparisons (item 2) through a T_�
 
 ## 6. Questions
 
-**Q1 (main).** Is T_≈ conservative over T, in every finite context and degree, with every rule of every former of §2 at every dimension, user-declared schemes included, and with ≈ as in §3, rigid formers included? Prove it, or give a T-type over a T-context that is inhabited in T_≈ and not in T, with its least dimension.
+**Q1 (main).** Is T_≈ conservative over T, in every finite context and degree, with every rule of every former of §2 at every dimension, user-declared schemes included, and with ≈ as in §3, rigid formers included, and with any further pure mark rules (§3)? Prove it, or give a T-type over a T-context that is inhabited in T_≈ and not in T, with its least dimension.
 
 If you prove Q1, identify a natural class of rules for which your proof works. In particular, say whether it still works when a rigid former is given a coherent action and made congruent: an opaque definition with a rule exporting its body's action, or a scheme declaration that supplies naturality data for its neutral instances.
 

@@ -213,9 +213,9 @@ the limit of Φ evaluated at the initial model. It exists by row 9 (B17), since 
 ## 13. trunc n as a datum (row 6, 2026-12-22)
 
 Since S74 and S78, `⋆^{≤n}` is notation for the telescope (C, s_C, ε_C, fill_C), with the `grpd_{max(n+1,1)}` datum and a filler head (`grpd-datum.md`; `trunc-definable.md` §5). Its soundness splits into three parts.
-- *The datum (C, s_C, ε_C^{inv}).* A SUB instance over the k-core plus an `inv` mark, so it is row 10 (Theorem M §10) and row 4.
-- *fill_C.* A filler of a parallel pair u₀, v₀ over P_{n+2}(C). For an n-truncated C the space of such fillers is contractible, so it is a contractible package (§6).
-- *(T-init) and (O-pd)*, now cell clauses. They are sound when μΔ and ⟦Γ′⟧ are the initial algebra and the free object, by chapter 9 §9.1's per-former facts (`marks-soundness.md`, relative to INIT's and ⟦Γ⟧'s rows). INIT's row is now at argument level (§9), and ⟦Γ⟧'s is [paper] (row 3).
+- *The datum (C, s_C, ε_C^{inv}).* The `grpd_{max(n+1,1)}` cotensor datum: data terms over the lax cotensor, with ε_C marked `inv` (§50, `grpd_k` row; rows 4 and 23). *(Updated 2026-12-22: it was a SUB instance over the k-core in the old kernel.)*
+- *fill_C.* A filler of a parallel pair u₀, v₀ over P_{n+2}(C). For an n-truncated C the space of such fillers is contractible, so it is a contractible package (P1 of `theorem-r-proof.md`). Its higher levels are (T-fill), read in `reviews/g11-small-steps-reading-2026-12-22.md` §3.
+- *(T-init) and (O-pd)* are lemmas (rows 17 and 18 of §40.3: `truncation-of-initial-models.md`, `rule-replacements.md` Part B, with the SUB steps replaced as in §50).
 The derivability of those two clauses from other rules (S74(b), lemma W) is a separate question, about redundancy rather than soundness, and is not needed here.
 
 **Row 6 status:** sound at argument level, relative to rows 4, 9, 10 and 11.

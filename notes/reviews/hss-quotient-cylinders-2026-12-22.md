@@ -56,7 +56,7 @@ No step uses acyclic endpoints, loop-freeness, atom tables or variable boundarie
 - Every word outside the A_i has exactly one letter θ ⊗ e, so it is inverted. Inverting those cells turns each C_i into T, and the chain contracts to νT.
 - **νT is a polygraph on a strong Steiner complex, so its invertible cells are identities.** So any two parallel invertible comparisons in this hom are joined, in every dimension.
 
-> **Corollary (HSS^μ).** For pasting R′ and any μ, two parallel pure comparisons between values of Shape(R′) are joined, in every dimension. *Proof.* They live in the shape without the κ-marks, where the hom is νT for the transversal parts and the hom of R′ for the parts at end 0. Then weaken (§2).
+> **Corollary (HSS^μ).** For pasting R′ and any μ, two parallel comparisons between values of Shape(R′) that use no destructor of a κ_v are joined, in every dimension. Inverses of the transversals are allowed. (The restriction on κ_v is needed: with destructors of two parallel marked cells, scalars appear, `shape-unifier-reduction-second-reading-2026-12-22.md` §4.) *Proof.* They live in the shape without the κ-marks, where the hom is νT for the transversal parts and the hom of R′ for the parts at end 0. Then weaken (§2).
 
 ## 4. (G) for the cylinder shape, over every index
 

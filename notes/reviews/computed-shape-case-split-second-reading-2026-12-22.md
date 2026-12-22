@@ -43,6 +43,8 @@ But G1 already joins every invertible loop at a cone value over every finite unm
 - Over a pasting R, Desc^μ(R; γ) is not a Gray cylinder of a pure context. Its entries are maps out of the pullbacks B_v ×_{γ(x)} E_x. From dimension 3 on, each boundary datum E_{∂v} uses one boundary cell and **the inverse of another**: E_α and E_β are glued along their common boundary through E_α|∂ ≅ E_{∂α} = E_{∂β} ≅ E_β|∂.
 - So the shape values contain (DES) inverses and formers even at μ = ∅. "Shape over a pasting R is … a Gray cylinder (Desc^μ). Both are Steiner" is not true of this context. The HSS inputs that were checked (`hss-pasting-inputs-check`) are for Cone, Tr_n and Q ⊗ D¹, not for this one. That check says so itself.
 
+> **Amended 2026-12-22** (`shape-unifier-reduction-second-reading-2026-12-22.md` §2): the (D₀) example below never collapses. Interchanger heads persist under substitution, since clause (ii) is read at the coherence's own scheme. So test 2 of §5 is answered: no. The conclusion of (D2), that R/π need not be pasting, still holds, by the example in `shape-unifier-reduction-check-2026-12-22.md` §3.
+
 **(D2) R/π need not be pasting.** The claim "R/π is again pasting when π sends the moved cells to unit words" covers only those unifiers.
 - Take (D₀) in dimension 2: R = (f : x → y; α : g ⇒ g′, β : g′ ⇒ g″ from y to z). The two values differ in the order of p_α and the interchanger of p_f with β.
 - Consider σ : z ↦ y, g, g′, g″ ↦ 1_y, keeping α and β. Then α and β become 2-loops on 1_y. Unit laws then act on the whiskers, as in the braid example (A ≈ α ≈ B over α : 1_f → 1_f).

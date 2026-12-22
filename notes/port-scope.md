@@ -48,6 +48,22 @@ Notes from each thread on what it learned in Agda are in the project folder `roc
 
 **Rule changes** go to the spec first and then to the Rocq part that owns the rule. A part that Rocq has does not get a second version in Agda.
 
+## Dropping SUB (kernel K_A, ledger S90)
+
+The spec drops SUB in PR 2294, on the plan of `groupoid-core.md` §1.30. The groupoid core becomes a limit term with derived rules. `grpd_k` becomes the cotensor datum, `linv_p` a datum over FULL, and (EQ-pt) is added. The port changes as follows. Each item has an owner and a dependency.
+
+| | Change | Owner | Needs |
+|---|---|---|---|
+| D1 | **(EQ-pt)** as an evidence form `e_eqpt (J W v) (ff) (j e) (ee)`, concluding `v inv`: ff is evidence that the lax-cotensor comparison c_v is `inv`, and j, e, ee live over Γ, w (spec 03 §3.3). The condition against self-reference is local: ff and ee are complete evidence, with no `inst` member inside. A global well-founded table would ban fixE. c_v is a parameter until pullbacks and the lax cotensor exist | "Prove SUB's binder laws" (has it) | R3 (pullbacks), R12 or R3 for [I, –] |
+| D2 | **Remove the SUB heads** from `Names.v` and the registry. `Kernel/Sub*.v` stays as a record, not part of the kernel, as `Binder/Sub` is in Agda | "Prove SUB's binder laws" | — |
+| D3 | **Core(Y)** as an opaque definition: the all-marked limit of Y → (Y ⊗ I)/I ← I\ᵐ(Y ⊗ I) (spec 06 §6.9). Its five rules (CORE-uni, -cons, -η, -tail, -grpd) as derived terms or lemmas, from `collage-rule.md` §8 with the repairs of PR 2280 | "Prove SUB's binder laws", with the pieces from "Settle chapter 8's multimap judgment" | R3; R8's marked residual I\ᵐ, (×-out) and marked evaluation; Y ⊗ I |
+| D4 | **`grpd_k` as the cotensor datum** s_C : C_kC → C_{k−1}C with ε_C `inv`, for every k ≥ 1. (GRPD-intro) is a substitution at the universal cell, and the entailments go through it (`grpd-k-cotensor.md` §§1–3, 6, 9). Replaces the SUB-based datum in `Kernel/ObjectGrades.v` | "Derive groupoid marks from the core" (R7) | R3 for C_jC; D3 for k = 1's use rule above level 1 |
+| D5 | **`linv_p` over V_d(C) := Full([⟦Dᵈ⟧, C]; θ. (λ ∘ θ) inv)**, with FULL-uni for the intro and the entailment from `grpd_1` | "Derive groupoid marks from the core" (R7) | R5 (FULL), lax cotensors |
+| D6 | **Two primitive clauses, kept in a deletable form:** (OBJ-gap) at k ≥ 3, and the (GLB) form of (GRPD-intro). Derivations of both are under a second reading (PR 2319). If they pass, both go | "Settle the kernel mark judgment" (R6) | R8 for gaps |
+| D7 | **INIT carrier entries.** `grpd_k` on a sort unfolds to the (OP) s_X : C_kX → C_{k−1}X and the (CELL) ε_X. `linv_p` unfolds to s_d into V_d(X) over V_d(B) (spec 09 §9.3). The Sub target-class entries go | "Encode BREP β on cells and telescopes" (R2) | D4, D5 |
+| D8 | **R11 and R12 lose their SUB cases.** The closing conjecture is restated for FULL's hook only. W ⊗ Dᵏ⁺¹ is no longer needed for SUB-lift, but DESC still needs it | "Build comparison cells for closed binders" (R11); "Settle chapter 8's multimap judgment" (R12) | — |
+| D9 | **The k-cores T_k are not ported.** No rule reads them. Their theorem is a note (`k-core-theorem.md`) | — | — |
+
 ## What happens to each part of the Agda
 
 "Ported" means the Rocq version exists. "From the spec" means it will be written from the current chapters, with the Agda consulted only for how a proof goes. "Archived" means the Agda stands as the record and is not redone.

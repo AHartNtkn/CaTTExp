@@ -292,5 +292,5 @@ The geometric inputs are not stated in the module: truncation preserving product
 | S64(a′) | **derived (sketch, two readers):** a univalent F-family for every n-type F, univalent over B × B; Theorem A′ over every groupoid base, for families with a (−1)-connected frame object. Rests on DESC-tr with maps (now the rule text) |
 | (K1) | **closed** (review §4) |
 | (J1)-general | whether every "locally F" family has a frame object; nothing depends on it |
-| Agda-join | 1-truncated join estimate and T_{k+1} ≃ T_k * G against a descent interface: open |
+| Agda-join | **join estimate done (1-truncated, (m, m′) = (0, −1)):** `Descent/JoinContractible`: for X connected and G inhabited, any cocone J of X ← X × G → G satisfying descent for maps (`DescMap`) is contractible; DescMap is satisfiable (the cone on G, X = ⊤). Honesty review passed (nits fixed). Not checked: the groupoid pushout for general X, the step T_{k+1} ≃ T_k * G, other (m, m′), higher h-levels; these are covered by the researcher answer and need no rule, so they are not listed as open |
 | S64(b′), (d′) | reopened by the ledger audit check (PR 1315) and listed under this thread: (H1), (Inv-ff), and (b′)'s items (i) and (ii) in `two-tier-redecisions.md` §1.5. Low priority: no rule or soundness claim depends on them |

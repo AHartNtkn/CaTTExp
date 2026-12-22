@@ -29,7 +29,7 @@ At each dimension this adds finitely many generators, and the pattern at dimensi
 - **(DES-inv) is not part of this unfolding.** It makes x⁻ˡ inv, which would add cells in x's own dimension. It is a closure fact: x⁻ˡ is invertible with x as an inverse, using λ and ρ (§3.2 of `marking-alternatives.md`).
 - **Semantics.** A model interprets the mark by a chosen tower (spec §3.3, Semantics). That is a map out of the walking tower. The intended semantics are the coinductive ones, or inductive ones with exactly these cells marked (`semantics-gaps.md` (S3), citing Hadzihasanovic–Loubaton–Ozornova–Rovelli 2404.14509 and Henry–Loubaton 2301.11424). In those semantics, mapping out of the walking tower is the same as being invertible **[paper, via S3]**.
 
-**So the current design already does what Anthony proposes, for one tower.** The question is whether to fix that one tower in the kernel or let a context declare any tower of the same kind. The rest of this note answers that.
+**So the current design already does what Anthony's question describes, for one tower.** The question is whether to fix that one tower in the kernel or let a context declare any tower of the same kind. The rest of this note answers that.
 
 ## 2. The general mechanism: mark schemes [proposal]
 

@@ -31,8 +31,8 @@ So BrepMM's `betaTy`, an ambient 2-cell at gap 2, is sound only because it is `i
 The same applies to higher cells whose whole boundary is `inv`. It does *not* apply to higher cells with directed boundaries, where moving the cell would move a directed boundary (review §2).
 
 **As a slot coherence.** A cell at gap g is a multimap (L₁, ⟦D¹⟧, L₂ ▸ Z) with the `inv` mark. The mark means it extends along D¹ → E¹, so it factors as (L₁, ⟦E¹⟧, L₂ ▸ Z).
-- (CEN) is (SLOT-coh) over a device in which the colour E¹ is *central*. E¹ commutes past every other input, relative to E¹'s two endpoints.
-- The device is F_mm with central E¹-inputs. It stays discrete away from E¹, because E¹ is contractible relative to its endpoints. So the (SLOT-coh) machinery applies with one more generator class.
+- (CEN) was first stated over a device with a central colour E¹. That version was unsound and is replaced in §3.2.
+- The kernel form, as repaired in §3.2, reads `inv` time-slot entries as cell entries of Theorem A, with their gaps forgotten.
 - Then gt is a head, so it is (K) in `chosen-cells.md`, and it introduces no chosen-cell problem.
 
 **What it derives.**
@@ -55,7 +55,7 @@ The same applies to higher cells whose whole boundary is `inv`. It does *not* ap
 
   X ⊗ K ⊗ Y ≃ X ⊗ (K × Y) ≃ X ⊗ (Y × K) ≃ X ⊗ Y ⊗ K
 
-restricts on K₀ to the same composite for K₀. For K₀ = S⁰ ⊂ E¹ = K that is the evident identification. The space of such equivalences relative to S⁰ is contractible, because E¹ is contractible relative to S⁰.
+restricts on K₀ to the same composite for K₀. For K₀ = S⁰ ⊂ E¹ = K that is the evident identification. The equivalence is canonical because it is natural, and that is what makes gt well defined. *Corrected after `reviews/cen-check-2026-12-22.md` §1:* an earlier sentence here said the space of such equivalences relative to S⁰ is contractible. That is false. The self-maps of Z × E¹ relative to S⁰ form Ω_id Map(Z, Z), which for Z = BG is the centre of G.
 
 *Remark.* This is consistent with the known criterion that "A is a space iff A ⊗ I → A × I is an equivalence" (`conjectures/answered/gray-cartesian-locality-classes-2026-12-15.md`), where I is the interval, which is not a groupoid.
 
@@ -63,7 +63,7 @@ restricts on K₀ to the same composite for K₀. For K₀ = S⁰ ⊂ E¹ = K th
 
   E¹ ⊗ A ≃ E¹ × A ≃ A × E¹ ≃ A ⊗ E¹,
 
-all relative to S⁰. Tensoring with L₁ and L₂ preserves equivalences. Uniqueness up to contractible choice holds because E¹ is contractible relative to its endpoints.
+all relative to S⁰. Tensoring with L₁ and L₂ preserves equivalences. The choice is canonical by naturality of (Q). It is not a contractible space of choices (§3.1).
 
 ## 3.2 The kernel statement of (CEN)
 
@@ -73,42 +73,61 @@ all relative to S⁰. Tensoring with L₁ and L₂ preserves equivalences. Uniqu
 
 with faces ∂₀θ, ∂₁θ : (L ▸ Z), the restrictions along the endpoints of ⟦D¹⟧. It is `inv` when it carries the `inv` mark, which by the evidence layer means that it extends along D¹ → E¹. A k-cell at gap g is a multimap with ⟦Dᵏ⟧ at g. It is *fully invertible* when it and every cell of its boundary are `inv`.
 
-**The rule.** (CEN) is a form of (SLOT-coh). Its contexts are planar contexts Π (§2.2) that may also contain fully invertible time-slot cells: entries θ : (L₁, ⟦Dᵏ⟧, L₂ ▸ Z), marked `inv`, whose faces are terms over the earlier entries.
+**The rule (repaired after `reviews/cen-check-2026-12-22.md` §2).** (CEN) is (SLOT-coh) under SC_gen of §2.6, with **the gaps of `inv` cell entries and of `inv` heads forgotten**.
+- A time-slot entry θ : (L₁, ⟦Dᵏ⟧, L₂ ▸ Z), fully invertible, at any gap, counts as the cell entry ∂₀θ ≅ ∂₁θ of Theorem A.
+- §2.6's asphericity test (T0 to T2) runs on the node part **together with these entries**.
+- A head may be placed at any gap g′, and its faces are checked as in SC_gen.
 
-The device is F_mm(Π) with one extra colour E, made **central** and **contractible relative to its endpoints**:
-- A time-slot cell at gap g has image (⟦∂₀θ⟧, ⟦∂₁θ⟧, g).
-- The gap is forgotten: centrality identifies E at all positions.
-- Contractibility identifies all fully invertible cells with the same faces.
+**Refused.**
+- A directed cell, or a cell whose boundary has a directed cell, since moving it would move a directed boundary (spec §8.3, B = C = D¹).
+- Any Π whose node part together with its time-slot entries is not aspherical. Examples are a loop entry θ : m ≅ m, and two parallel entries θ, θ′ : m ≅ m′.
 
-  SC_cen(Π, A) :⟺
-  - Π's node part passes a base test of §§2.2–2.6;
-  - A is a fully invertible time-slot cell at some gap g′, or a higher cell between such cells;
-  - the faces of A have the same images as the faces of some entry θ of Π, at any gap; at higher levels, the lowest faces;
-  - A's heads are allowed;
-  - fullness holds as in §2.6.
-
-Every (CEN) head is `inv`, and two (CEN) heads with the same boundary are joined by a (CEN) head one dimension up, so this is (K).
-
-**Instances.**
-- gt_{g,g′}(θ) for every θ and every pair of gaps, together with its inverse laws and its composites.
-- β₂ := gt_{|Φ|, |Φ|+1}(β₁) for the right residual. The coordinator's "tie" β₂ ≅ gt(β₁) is then the identity, so there is no second chosen cell.
-- The cells that (GT) needs at every object A.
-
-**Refused.** A directed cell, or a cell whose boundary has a directed cell: moving it would move a directed boundary (spec §8.3, B = C = D¹). Also refused is a time-slot cell whose faces are not the faces of a given fully invertible entry, so (CEN) gives no new paths between faces.
+**Why the first version was unsound.** §3.2 first used a central colour, contractible relative to its endpoints, and tested only the node part. Then a loop entry θ : m ≅ m gave a head θ ⇒ 1_m. With Z = BG and θ a non-trivial g ∈ G, that head says g = 1.
 
 **Soundness.**
-- Let θ be an entry. By the mark, it factors through L₁ ⊗ E¹ ⊗ L₂ relative to S⁰.
-- By (Q) relative to S⁰ (§3.1), L₁ ⊗ E¹ ⊗ L₂ ≃ L₁' ⊗ E¹ ⊗ L₂' relative to S⁰, for any other split L₁' L₂' = L₁ L₂. So θ gives a fully invertible cell at g′ with the same faces. The choice is contractible, because E¹ is contractible relative to S⁰.
-- A head whose faces are those of an entry is interpreted by this transport. Higher heads are fillers in contractible spaces.
-- For a cell Dᵏ with k ≥ 2, the same argument goes through using E^k := the walking fully invertible k-cell, which is contractible relative to its boundary sphere.
-- The node part is §2.6's Theorem A. ∎
+- By (Q) relative to S⁰ (§3.1), an `inv` time-slot cell at gap g is a path in Map(⊗L, Z), and the path is the same at every gap. So it is a cell of the core of the multimap object, which is Theorem A's notion of a cell entry (Lemma T).
+- Theorem A then gives an essentially unique filler, because the presented operad is aspherical. A head at gap g′ is that filler, transported to g′ by (Q).
+- (Q) also says that reading a gap-g′ cell as a core path agrees with reading it at gap g. So soundness is Theorem A plus (Q). ∎
+
+**Instances.**
+- gt_{g,g′}(θ) for every entry θ that passes, together with its inverse laws and its composites.
+- β₂ := gt(θ)[p ↦ e^r ∘ (Λt, 1), θ ↦ β₁], over Π = {p, t, θ : p ≅ t at gap |Φ|}. Here O⟨Π⟩ identifies p with t and is aspherical (T1). β₂ is a substitution instance of a (K) head, so it is not a second chosen cell, and Agda's `betaTy` can retire.
+- The cells (GT) needs at every A, data inputs included.
+
+**One open comparison.** This is not new: it is `chosen-cells.md`'s open (SLOT-coh)-against-BREP row, extended to (CEN). Lemma R builds the pair-row ε with R = (W) by pasting. The question is whether that ε and the gt-built cell are joined, since (K) joins heads and not a head and a BREP composite.
 
 **Consequences** (from `reviews/gap-transport-check-2026-12-22.md` §4):
 - η for the right residual uses β₁.
 - The pair row with R = (W) uses β₂ = gt(β₁).
-- (a′) follows from (GT) together with both β's, so (a′) becomes a theorem. Spec §8.0 item 3 could then list it as derived.
+- From (GT) and both β's, κ_n gets a two-sided inverse up to `inv` cells. That is (a′) **as an equivalence, not as the mark** (`reviews/cen-check-2026-12-22.md` §4). The kernel has no inv-intro rule, and spec §3's saturation theorem rules one out.
+- The mark is read by:
+  - (OP-inv) and (INV-fac) through terms containing κ_n;
+  - FULL predicates;
+  - the `inv`-entry tests of (SLOT-coh) and (CEN);
+  - possibly the derivations of (GB-probe) and (lhom).
+- So (a′) can retire only if an audit shows every consumer uses only the inverse data. Otherwise it stays as a mark clause, justified by (CEN). The audit is owned here.
 
-**Status.** Argument level, not yet reviewed. It is not adopted in the spec: adopting it would retire (a′) as a primitive, so it waits for an independent check. There is no Agda, because of the move to Rocq.
+**Status.** Argument level. The first version was checked in `reviews/cen-check-2026-12-22.md`, and the repair above follows that review's §2. The repaired form is not yet rechecked. It is not adopted in the spec: adopting it would retire (a′) as a primitive, so it waits for an independent check. There is no Agda, because of the move to Rocq.
+
+## 3.3 Audit: who reads (a′)'s mark
+
+This follows `reviews/cen-check-2026-12-22.md` §4. Each consumer of (a′) in the adopted kernel (S1), and what it uses:
+
+| Consumer | What it uses |
+|---|---|
+| GB-probe and the probe-pair row at every disk pair (`chapter8-brep.md` §7.9, Lemma C, both gaps) | κ_j "is an equivalence of objects", transported by Lemma EP (§4.1), which takes e, e′ and the invertible θ, θ′, which is inverse data. L_m(κ_n) uses only that a limit preserves equivalences. **No mark.** |
+| (lhom) at higher levels (spec §8.3) | Through §7.9. **No mark.** |
+| (MIX-intro)'s sq(t; a, b) | The derived probe-pair row at D¹ ⊗ D¹, so through §7.9. **No mark.** |
+| `marks-soundness.md` §4.5, `groupoid-core.md`'s model checklist | Soundness of the clause itself, not a use of it |
+| S2^cl's probe templates (`residuals-unary.md` §9.1) | A presentation that is not adopted. It would need the template, not the mark (cen-check §4) |
+| `Binder/BrepGBMark` (Agda) | Encodes (a′) as a mark clause. Retiring it would be a Rocq-side change |
+
+**User terms.** Any term containing κ_n gets its `inv` mark through (OP-inv), (INV-fac) or FULL only if κ_n is marked. With (CEN), κ_n has explicit inverse data, but by spec §3's saturation theorem the mark cannot be recovered from that data.
+
+**Decision.** (a′) stays a mark clause.
+- Removing it would shrink the mark judgment on user terms. Standard 4 says to keep the more general kernel.
+- Its content is now justified by (CEN): κ_n is an equivalence by derivation. So (a′) is the mark on a map already shown to be invertible, like the clauses A1 and C1′.
+- Spec §8.0 item 3 records this. If the project later wants fewer primitives, this table is the list of what to change.
 
 ## 4. What is left
 

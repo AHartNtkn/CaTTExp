@@ -530,7 +530,90 @@ The spec states both.
 - (H1) "invertible" was explained at points and arrows only, which makes every 3-cell invertible;
 - (H2) the parity of the lift at odd d was wrong. The spec had the same error, fixed in PR 1708.
 
-At the coordinator's request the note was retired unsent and replaced by one clean prompt, `conjectures/outbox/invertibility-cores-definability-r5.md`. It states descent only over graphs (objects and arrows, each lax or pseudo). Every partially lax colimit is an iterated colimit of these: Dᵈ is the suspension of Dᵈ⁻¹, and Dᵈ⁻¹ ⊗ I is the lax colimit of the identity over one arrow. So no data over index cells of dimension ≥ 2 have to be stated, which is where every descent defect so far sat. Invertibility of cells between maps is defined once, by factoring through W ⊗ σ_k. The main question is unchanged.
+At the coordinator's request the note was retired unsent and replaced by one clean prompt, `conjectures/answered/invertibility-cores-definability-r5-prompt-2026-12-22.md` (sent; partly answered, §1.16). It states descent only over graphs (objects and arrows, each lax or pseudo). Every partially lax colimit is an iterated colimit of these: Dᵈ is the suspension of Dᵈ⁻¹, and Dᵈ⁻¹ ⊗ I is the lax colimit of the identity over one arrow. So no data over index cells of dimension ≥ 2 have to be stated, which is where every descent defect so far sat. Invertibility of cells between maps is defined once, by factoring through W ⊗ σ_k. The main question is unchanged.
+
+### 1.16 Round 5: partial answer and follow-up, and the two comparisons [2026-12-22, S64(c⁗)(ix)]
+
+**Filing.** The prompt and the response are filed as `conjectures/answered/invertibility-cores-definability-r5-*-2026-12-22.*`:
+- the prompt, `-prompt`;
+- the first batch: `-analysis`, `-low-cuts`, `-two-core`;
+- the follow-up: `-followup`, `-squares`, `-comma`, `-boundary`, `-internal`, `-grid`, `-telescope`;
+- the script, `-check.py`.
+
+The script runs clean with `python3 -I` and reproduces its stated counts: 72 split-pair cases, 24 of them moving the section; 203 universal arrows, 336 other arrows and 1,715 hom lifts; and 64 × 64 for the grid.
+
+The first batch was checked independently in `reviews/invertibility-cores-r5-response-2026-12-22.md`. Its verdicts, at argument level:
+- detection holds, given two readings of item 7, R1 and R2;
+- the conditional low-cut theorem holds;
+- the 2-core witness test holds;
+- the main question stays open.
+
+The follow-up is being checked by "Check the DJ over L derivation".
+
+**Which of (T), (B), (D), (F) the kernel or its semantics gives.**
+
+| Hypothesis | Intended semantics | Kernel | After the follow-up |
+|---|---|---|---|
+| (T) transport tests | holds, with Env(a) from the arrow object whose codomain is GH-cocartesian (review §2) | its ingredients are there: DJ_L (spec §9.4) gives the outgoing lax slice as a cocartesian fibration, and FULL gives a replete full restriction; the test implications are not rules | replaced by the hom-at-a-time comma argument (`-comma`), so it is not needed |
+| (B) boundary test | holds | not a rule | the tensor-generation clause is removed (`-boundary`): B_j follows from the lifting rule at the cut below. What it uses is fullness on homs with parameters, and the kernel's FULL has that: (FULL-lift) lifts every cell W ⊗ D^{k+1} for arbitrary W, with no premise. So the follow-up's caveat about "full sub-object" is met by the kernel as stated. |
+| (D) small dense presentations | holds (presentability) | no: the kernel has no size, and density fails in M_{≥1} (§1.14) | removed (`-internal`, `-telescope`): the stages are built inside the language from one finite signature over N × Y |
+| (F) closure under filtered colimits | holds; it is what fails in a countermodel (review) | no | removed in favour of the two comparisons below |
+
+The finite term uses inputs the kernel has:
+- ℕ as an initial model;
+- a sort graded over N × Y, with its zero-and-successor signature (INIT);
+- pseudo coequalisers (finite colimits) and FULL.
+
+It also uses decidable equality on N, built by recursion into 2^N, and disjointness of coproducts (spec §9.2, derived from DESC).
+
+**The detection principle replaces nothing that the kernel now assumes.** It is a theorem from items 1–7. It strengthens §1.14's gluing lemma by dropping the monic hypothesis, and `-boundary` §1 uses it. It needs R1 and R2:
+- R2 (pulling back along a projection gives the family (K, K, 1)) is the spec's reading (R-a) at the projection;
+- R1 (restriction to families is natural along maps of presentations) is not stated explicitly in spec §9.2.
+
+Both hold in the ambient, and a round 6 states them in item 7.
+
+**The two comparisons (`-followup`, "The two maps").** At cut d, T = Q(X, i) is the pseudo coequaliser of 1 and the shift on the graded stages X → N × Y. The two comparisons are:
+- (C-ker) Q_k(X ×_{N×Y} X) → T ×_Y T. It is an equivalence exactly when t : T → Y is monic.
+- (C-bd) the boundary comparison. It only has to detect one mono.
+
+By `-grid` §4:
+- (C-ker) follows at every cut from the base changes c_Z : Q(X ×_Y Z) → T ×_Y Z at Z = X and Z = T;
+- at cut one, (C-bd) follows from c_Z at two more objects Z over Y, namely V ×_{Y₁} X and T ×_{Y₀} V;
+- at d ≥ 2, (C-bd) needs c_Z along V → [S, Y], and also Q([S, X], [S, i]) → [S, T] an equivalence, where S = ∂Dᵈ.
+
+The response says that item 7 gives c_Z only when the relevant map is a cocartesian fibration, and that passing gives no such data.
+
+**Lemma (base change along any map) [in-house, sketch, 2026-12-22; not yet checked].** Let Q = Q(X, i) be a pseudo coequaliser in the slice over Y, with t : T → Y. Suppose t sends every 1-cell of T to an invertible cell. Then for every x : Z → Y, the comparison c_Z is an equivalence.
+
+*Proof.*
+1. Let E := x ↓ t, the comma of x and t. It is (x ↓ Y) ×_Y T. Its projection to T is a cocartesian fibration: x ↓ Y → Y is the free cocartesian fibration on x (DJ_L, spec §9.4, read at the generalised element x : Z → Y in place of a point), and cocartesian fibrations are stable under pullback (DESC-pb).
+2. Let U ⊆ E be the full restriction on points (z, τ, f : x z → t τ) with f invertible (FULL with the mark inv; it is replete). Then U ≃ Z ×_Y T, the pseudo pullback.
+3. The cocartesian transport of E along a 1-cell g of T is postcomposition with t g. Since t g is invertible, transport preserves U. A full restriction of a cocartesian fibration that is closed under transport is a cocartesian fibration, because its lifts and fibred homs are those of E. So U → T is a cocartesian fibration.
+4. DESC-univ along U → T (with μ marking everything, since the coequaliser's arrows are pseudo) gives U ≃ Q(U ×_T X). Here U ×_T X ≃ Z ×_Y X. This is c_Z. ∎
+
+The hypothesis holds at every cut d ≥ 1. Passing L_d includes degree 1, and the response shows that t passes (`-internal` §4–5).
+
+The same lemma applies to Q([S, X], [S, i]) → [S, Y], whose 1-cells map to cells of [S, Y] that come from [S, T]. A 1-cell of [S, T] is a map S ⊗ I → T. Its composite with t inverts every cell of degree ≤ d, and S ⊗ I has dimension d. So it factors through S × I, and is invertible in [S, Y]. That gives the base change along V → [S, Y].
+
+**Consequences, if the lemma checks.**
+- (C-ker) holds at every cut. So the finite term t is monic, in every interpretation of items 1–7.
+- At cut one, (C-bd) holds too. So the 1-low core (cells of degree 1 invertible) has a finite term with its lifting rule, given the follow-up's other steps.
+- At d ≥ 2, exactly one step remains: Q([∂Dᵈ, X], [∂Dᵈ, i]) → [∂Dᵈ, T] must be an equivalence, or at least detect the one mono that (C-bd) needs.
+  - This is commutation of the internal sequential colimit with a finite cotensor, not a base change.
+  - ∂Dᵈ is a finite colimit of globes. So it would follow from two facts: that Q commutes with [Dʲ, –], j < d, and that Q commutes with pullbacks of such cotensors.
+  - Both hold in the ambient, because globes are compact and filtered colimits are exact there.
+- The high cuts (the 2-core and above) are unchanged. There is a sufficient witness, and (E) is removed (`-squares`), but there is no term.
+
+The inputs to check in the lemma are three:
+- DJ_L at a generalised element, which is Gepner–Heine's Env for families;
+- closure of cocartesian fibrations under transport-stable full restrictions, under the bare criterion CF-L (CF-1, CF-hom, CF-wh);
+- that U is the pseudo pullback.
+
+**Round 6, only for what is left.** It waits for the two checks, of the follow-up and of the lemma.
+- If both pass, the lead question is commutation of internal sequential colimits with globe cotensors, Q([Dʲ, X], [Dʲ, i]) ≃ [Dʲ, Q(X, i)], in every interpretation of items 1–7 (with R1 and R2). The alternative is an interpretation where it fails. The high cuts follow it as the second question.
+- If the lemma fails, the coordinator's form applies instead: the two comparisons at every cut.
+
+Whether the same commutation also bears on DESC-tr is not yet checked. Its first researcher round reduced it to van Kampen sequential colimits (spec §9.2, Status).
 
 ## 2. The former SUB
 

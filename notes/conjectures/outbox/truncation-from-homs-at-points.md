@@ -23,44 +23,37 @@ A **model** is a presentable (∞,1)-category 𝒦 with the structure below. �
 
 **Truncation.** Let P_m(C) be the object of parallel pairs of (m − 1)-cells of C, the lax cotensor of C by ∂Dᵐ. For n ≥ 0, C is *n-truncated* if it is (n + 1)-groupoidal and the universal pair over P_{n+2}(C) has a filler. Equivalently, for every W, cells of 𝒦(W, C) above dimension n are invertible and any two parallel (n + 1)-cells of 𝒦(W, C) are joined by a cell. In 𝒞 these are the (n, n)-categories.
 
-## Questions
+## Question
 
-**1 (main).** Let n ≥ 1, and suppose Hom_C(x, y) is (n − 1)-truncated for all points x, y of C. Is C n-truncated, in every model? Give a proof from 1–6, or a model and an object C where it fails. If it fails, give the weakest additional principle that implies it.
+Let n ≥ 1, and suppose Hom_C(x, y) is (n − 1)-truncated for all points x, y of C. Is C n-truncated, in every model? Give a proof from 1–6, or a model and an object C where it fails. If it fails, give the weakest additional principle that implies it.
 
 A proof should be finitary if possible: it should use the universal properties for finitely many diagrams, and not a colimit indexed by the points of C.
-
-**2 (fallback).** The same question for C = the free object on a finite pasting diagram of dimension n (a finite globular sum of globes of dimension ≤ n). Here descent, with the free fibration x ↓ C, already computes Hom_C(x, y), for a fixed vertex x and y varying over C. By the item "Cells of generated objects" below, C is (n + 1)-groupoidal. So the question is only about fillers: is the map [Dⁿ, C] → [∂Dⁿ⁺¹, C], which sends an n-cell to the boundary of its identity, a mono? We have an argument, at the level of a sketch, for dimensions 1 and 2. The first open case is dimension 3, for example C = D³.
 
 ## What is known
 
 - The statement is true in 𝒞. The homs between points determine the space of maps Dᵏ → C for each k, and hence C.
 - For n = 0 the analogous statement is false: D¹ has (−1)-truncated homs.
-- **Cells of generated objects are the expected ones (sketch).** Write ι : 𝒞 → 𝒦 for the functor of item 1. Then ι[Dᵐ, K] ≃ [Dᵐ, ιK] for every K in 𝒞 and every m. So if K is an (∞, n)-category, ιK is (n + 1)-groupoidal. In particular the free object on a pasting diagram of dimension n is (n + 1)-groupoidal in every model.
+- **Generated objects have the expected cells (sketch).** Write ι : 𝒞 → 𝒦 for the functor of item 1. Then ι[Dᵐ, K] ≃ [Dᵐ, ιK] and ι[∂Dᵐ, K] ≃ [∂Dᵐ, ιK] for every K in 𝒞 and every m. So if K is an (n, n)-category, ιK is n-truncated in every model. In particular this holds for the free object on a pasting diagram of dimension n, for example Dⁿ. So these objects give no counterexample.
   - ι preserves finite products. One shows this first for posets, then for D¹ × D¹ by item 6, then for suspensions and colimits.
-  - By descent, ι sends the free fibration x ↓ K → K at a vertex to the free fibration x ↓ ιK. The free fibration q ↓ K on a map q : Q → K preserves colimits in q, so the same holds for every q in 𝒞. (Objects of 𝒞 are colimits of globes, not of points, so this step also needs the statement for maps Dᵏ → K. We expect the same descent argument to give it, but have not written it.) For q = 1_K this gives ι[D¹, K] ≃ [D¹, ιK].
-  - Iterating gives cubes, and Dᵐ is a retract of a cube.
-  - The argument does not apply to ∂Dᵐ, which is not a retract of a cube. The object [∂Dᵐ, ιK] is a pullback. For m = 1 it is a product, and ι preserves it. For m ≥ 2 we do not know. If ι preserves it for every m, Question 2 has a positive answer, since the mono condition is then the image of the same condition in 𝒞.
-- **It holds for the free object C on a pasting diagram of dimension 1 or 2 (sketch).** Let x₀, …, x_k be the vertices of C, and let the generating homs between consecutive vertices be linear orders [m].
-  - *Slices.* The lax slice C ↓ x_j → C is contravariant over C, with fibres F_i that are finite products of the generating homs, or ∅.
-  - *Contravariant families glue maps.* Let X be a finite fibre product over C of such slices. For an object Z let D_Z(X) → C be the object whose maps from W → C are the maps W ×_C X → Z. It is a cocartesian fibration, with fibre Z^{X_i} at x_i. By item 3, maps between the fibres of X and Y that are compatible with the actions of the generating homs, up to invertible cells, give maps D_Z(Y) → D_Z(X), naturally in Z, and hence a map X → Y over C.
-  - *A meet.* The orders [m] have binary meets, with projections m ∧ m′ → m and m ∧ m′ → m′ and an invertible diagonal cell m ≅ m ∧ m. These glue to a meet on C ↓ x_j over C. Two parallel cells u, v of dimension ≥ 1 into C ↓ x_j over C are then isomorphic: the two projections compare u ∧ v with u and with v, through the same invertible cells on the common boundary. So Hom_C(x, x_j) is 1-truncated for a generic x : W → C. Descent in the second variable gives the same for a generic pair, and so C is 2-truncated.
-  - In dimension 3 the generating homs are 2-dimensional. They have no meets, only their homs do, and we do not see how to glue those.
-- **It holds when C is a groupoid (sketch).** The argument uses that D² is 3-groupoidal, which is one of the results above. Call this (D2).
+  - By descent, ι sends the free fibration x ↓ K → K at a vertex to the free fibration x ↓ ιK. For a map q : Q → K let q ↓ K be the lax comma object, the pullback of [D¹, K] along q at the source. It preserves colimits in q, so ι(q ↓ K) ≃ ιq ↓ ιK follows for every q from the case Q = Dʲ. For Dʲ = ΣC with C = Dʲ⁻¹ and ends q₀, q₁, the object q ↓ K is glued from q₀ ↓ K, q₁ ↓ K and products of q₁ ↓ K with C and with C ⊗ D¹, so the case of a vertex suffices.
+  - For q = 1_K this gives ι[D¹, K] ≃ [D¹, ιK]. Iterating gives cubes, and Dᵐ is a retract of a cube.
+  - For the boundaries, ∂Dᵐ is the suspension of A = ∂Dᵐ⁻¹: the pushout that collapses each end of D¹ ⊗ A to a point (∂D¹ = ⊤ ⊔ ⊤). With L = [A, K] and Δ : K → L the constant maps, [D¹ ⊗ A, K] = [D¹, L], so [∂Dᵐ, K] ≃ K ×_L [D¹, L] ×_L K. That is the pullback of Δ ↓ L → L along Δ. Here Δ ↓ L → L is a cocartesian fibration. ι preserves such pullbacks by descent, because a cocartesian fibration over ιB is determined by its fibres and transitions, and ι preserves both. Induct on m, for all K at once, starting from [∂D¹, K] = K × K.
+- **It holds when C is a groupoid (sketch).** The argument uses that D² is 3-groupoidal, which follows from the previous item. Call this (D2).
   - *Monos are detected on points.* Let T be a groupoid and S → T a mono through which all points factor. Then S ≃ T, given (D2). Let P be T × D¹ with its arrow inverted over S. Base change along a point t : ⊤ → T is along a cocartesian fibration, because every cell of T is invertible. So it preserves the colimit P. Every 1-cell of P is invertible, because it lies over a point t of T, and there S_t ≃ ⊤ and the fibre of P is ⊤. Let L be T × D² with its 2-cell inverted over S, and Z := Sub(L; ∅, 3), which is 3-groupoidal. By (D2) the maps T × D² → L and S × D¹ → L factor through Z. So the collapse T × (D¹ ⊗ D¹) → T × D² → Z extends to a map P ⊗ D¹ → Z. By 6 with (p, q) = (2, 1) it inverts the mixed cell, so T × D² → L factors through T × D¹. Hence L ≃ T × D¹ over T. Now compare the homs from the target 1-cell to the source 1-cell. In T × D¹ it is T, over T. In L it is S: by the free fibrations of item 3 and descent along the pushouts that define L and P, Hom_L(0, 1) ≃ P and Hom_P(1, 0) ≃ S. So S ≃ T.
   - *Families over groupoids.* Let g : X → Y be a map over a groupoid B that is an equivalence at every point of B. The object of inverse data for g over B exists by 3, and is a mono into B through which every point factors. So g is an equivalence.
   - Apply this over C × C to the fibrewise (n − 1)-truncation of [D¹, C].
 - Given (D2), the same argument over the groupoid core of C shows, for every C satisfying the hypothesis, that Hom_C(x, y) is (n − 1)-truncated over U for all maps x, y : U → C with **U a groupoid**. What is missing is the passage from groupoids U to arbitrary W.
 - The statement holds in every model that consists of ω-categories internal to an ∞-topos. There, objects are determined by maps out of U ⊗ Dᵏ with U a groupoid.
 - In general, objects need not be determined by such maps. Take pairs of an object of 𝒞 and a class of distinguished arrows, containing the equivalences and closed under composition, with maps that preserve the class. This structure appears to satisfy 1, 2, 4, 5 and 6, but it violates 3. Over D² = ΣD¹, the fibres ⊤ and D¹ with the identity action do not glue to a cocartesian fibration, as one sees by restricting along W ⊗ D¹ → D², where W is D¹ with its arrow distinguished. We know no model that satisfies 3 and in which the U ⊗ Dᵏ do not determine objects.
-- Models that fail to be models: the arrow category of 𝒞 violates 6 (take P = (∅ → D¹), which has no cells of its own). Functors from objects of 𝒞 to spaces violate descent over lax colimits.
+- Two structures that are not models: the arrow category of 𝒞 violates 6 (take P = (∅ → D¹), which has no cells of its own). Functors from objects of 𝒞 to spaces violate descent over lax colimits.
 
 ## Why it matters
 
-In a formal language for (∞,ω)-categories whose constructions are given by universal properties, truncation can be a structure on an object: a filler for the universal parallel pair. Such a structure has to be constructed for each object. A hypothesis about homs between points is what one can usually verify, by descent or by an encode–decode argument. If the main question has a positive answer, "n-truncated" can be proved from such computations, for example for free objects on pasting diagrams, with no further axiom. If the answer is negative, one principle about points has to be added, and we want the weakest.
+In a formal language for (∞,ω)-categories whose constructions are given by universal properties, truncation can be a structure on an object: a filler for the universal parallel pair. Such a structure has to be constructed for each object. A hypothesis about homs between points is what one can usually verify, by descent or by an encode–decode argument. If the question has a positive answer, "n-truncated" can be proved from such computations, for example for objects glued from given ones by descent, with no further axiom. If the answer is negative, one principle about points has to be added, and we want the weakest.
 
 ## What would count as a solution
 
-A proof of 1 from the listed structure, a countermodel with the verification that 1–6 hold in it, or a reference.
+A proof from the listed structure, a countermodel with the verification that 1–6 hold in it, or a reference.
 
 ## Literature
 

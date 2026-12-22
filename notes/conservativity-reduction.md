@@ -311,21 +311,21 @@ So the counterexamples bound the general Q1 and do not touch 𝒦. §4B's class,
 
 **Does the pure result help Way E? Yes, for (I2).** Follow-up §1 claims that e : HD → UV_∞D is a weak equivalence for **every** finite pure computad D. It is conditional on the AU inputs, and on WD for D₀.
 - §3.1 then makes decorated comparisons contractible and stable under substitution.
-- §5.3's "case that closes" says how to use this: two paths from **one** generic computad G with the same constant image are joined, and the joins push along any substitution, even into contexts with loops or identity boundaries.
-- Every cell the filler inserts is a whiskering or composite of coherences over pasting arities, so it carries such a decoration.
-- Hence, given the claim, (I2) holds for any two insertions that are both substitution instances over one G. Here G is the generic computad of the whole hole, with μ, δ and η as generators. No common pasting presentation and no Lemma CR is needed.
-- This covers repairs (c) and (d), and it is the route for the regrouping cases that (c) alone does not reach, such as (x ; y) ; μ against x ; (y ; μ) with a change inside x.
-- ℓ stays out, because it has no decoration: its image in V_∞ is not the constant path (follow-up §3.2, "Scope").
+- *Corrected after the check (PR 1876, §4).* §5.3's closing case does not apply here, because it needs HG → 𝔉(G) to be a weak equivalence, which is unknown with μ or η in G and false with scalars. It is not needed. An A, U or D₀ insertion is a literal identity in V_∞G, so by §3.1 any two such insertions for the same hole lie in one contractible fibre. They are joined, joins of joins exist, and all of this is stable under substitution, faces that move included.
+- This covers repairs (c) and (d) and the regrouping cases, such as (x ; y) ; μ against x ; (y ; μ) with a change inside x, with no common pasting presentation.
+- **Not covered:** interchange fills and RC (operation-case) fills, which are not identities in V_∞G.
+- ℓ stays out, because it is not an identity in V_∞ (follow-up §3.2, "Scope").
 
 So the plan for (I2) is:
-1. at a changing factor with a pasting presentation, use Lemma CR (checked);
-2. elsewhere, use follow-up §§1, 3.1 and 5.3 at the generic computad of the hole. This is conditional on the weak-equivalence claim, which has had no independent check yet.
+1. for A, U and D₀ insertions, use follow-up §3.1, which is checked relative to its inputs (the least-checked input is the D₀ resolution);
+2. at a changing factor with a pasting presentation, Lemma CR (checked) gives the same result directly;
+3. interchange and RC fills are open. Their insertions are directed and not identities in V_∞, so (I2) for them must compare the chosen interchanger with the other one, as in the Gray side condition.
 
 §5.2, the target W for transported shape comparisons, is not needed for Way E, since the elaborator inserts no index changes. It matters only for Q2.
 
 ## 9. Q0.3 over two-tier L: strictness always on, or insertion (2026-12-22)
 
-**The record.** Q0.3 is open. Quotes and context are in `spec/00-principles.md` Q0.3.
+**The record.** Q0.3 is open. Quotes and context are in `stated-preferences.md`. They include, from 2026-11-18, before any kernel was chosen: "'Strict by default?' at the end, but not from the beginning. I agree on the ergonomics, but that means this is not an immediate concern."
 - Anthony's 2026-12-14 remark on insertion was conditional ("if that can be done everywhere"). It was made over uniform L, where proper semistrictness had been disproved, "which is why this question even came up".
 - On opt-in (2026-12-22): "Yes, if it is opt-in, that is bad. That completely undermines the point." Opt-in existed only because of uniform L.
 
@@ -376,13 +376,33 @@ So the hypothesis of §5.3 holds at each generator's shape. The whole shape is t
 - **(MIX-glue).** The pushes at two generators sharing a face must agree on that face. They do if the decorations on faces are chosen first and the higher ones relative to them, by the relative version (4) of follow-up §3.1. This is to be written out.
 - **(MIX-body).** A body of Λ (BREP) or of FULL, evaluated at two presentations of the computed output telescope. The telescope is again glued from the J_n(k), but the body is an arbitrary term over Γ, Δ, so its generic computad is Γ, Δ itself, which need not be homotopical. Here the route must be step (A) (follow-up §3.3): abstract the body as a head with an action, not as a pure term.
 
+**Lifting, added after the check (PR 1876, §5).** Joins come from ELid. Essential surjectivity also needs every cell of 𝔉(G) to lift. Take a raw composite of generators with the right image, then fit its faces by ELid joins, one dimension at a time. So HG → U𝔉(G) is a weak equivalence for G homwise strong Steiner.
+
 **(MIX-glue), written (2026-12-22) [argued, unchecked].**
 - Order the generators of the index by dimension. At a generator v, the faces' shapes form a subcomputad I_v ⊆ G_v: the cone over ∂D^k inside J_n(k), and ∂D^d ⊗ D¹ inside D^d ⊗ D¹. Their decorations are already fixed by the earlier generators.
 - I_v is again a cone over, or a Gray cylinder on, a finite Θ, so it is homwise strong Steiner by the same citations. So the relative map (4) of follow-up §3.1, A(G_v) → A(I_v) ×_{Q(I_v)} Q(G_v), is a weak equivalence. Its fibre over the fixed face decorations is contractible.
 - Choose v's decoration in that fibre. Two choices are joined relative to the faces, and so on in every dimension.
 - Generators that share a face then agree on it by construction, and the glued shape carries one decoration, pushed along the gluing substitutions by §3.1.
 
+- *Corrected after the check (PR 1876, §5).* A **compound** face of v is decorated by several lower generators. So the comparison must be made in a computad containing the whole face, the cone or cylinder over the closure of that face in Θ, and not in the disk's shape. That computad must satisfy HG ≃ U𝔉(G). It does when the closure is a finite Θ whose cone is homwise strong Steiner, which `r222-full-kernel.md` §3.5 gives for every finite Θ with compound faces. For Desc^μ the closure is Γ's sub-computad on v's faces, and its Gray cylinder need not be strong Steiner when Γ has loops or identity boundaries. **(MIX-glue) is open for such Γ.**
+
 So (MIX) reduces to **(MIX-body)**, given the follow-up's weak equivalence (check in progress) and Theorem HSS for the cone and cylinder shapes, both of which are cited.
+
+**Attempt at (MIX-body) through follow-up §3.3 (2026-12-22) [argued, unchecked; not closed].**
+- Abstract the body b over Γ, Δ as a head. Its argument is the assignment of the output telescope.
+- By follow-up §5.1, the decorated changes between two presentations of that telescope form a contractible record K, and the BREP or FULL action of §7.2 (r6 analysis) runs along each.
+- The evaluation K × hofib → Map(HJ, M) has a contractible source (follow-up §3.3). The computed change p is a path in the K factor, and a word conversion q inside b is a path in the hofib factor.
+- **Where it stops.** p and q have the same two raw ends, but their lifts to the source can have different ends: two decorated presentations of one raw readout. The comparison then needs the loop they form downstairs to be null.
+  - In V_∞, q is constant, because word conversions are equalities there.
+  - p is the action along a change whose V_∞-image is an identity. It is null if the weak reflexivity (C2′) of the action is carried along e, that is, if the binder's action evaluated after e at an identity-valued change is homotopic to the identity, relative to its ends.
+  - (C2′) holds in T. What is missing is that the action is natural in e, which is follow-up §5.2's triangle r_j F(a) ≃ r_i applied to binders, not only to pure shapes. The trouble is that binder outputs do not live in V_∞.
+- So (B) reduces to **(B′): (C2′) of the body actions is compatible with e.** This is exactly r7 Q3 (B), and nothing here makes it easier. The attempt is recorded so that the prompt's question is not answered by this route twice.
+
+**From the check of Q1 and Q3 (PR 1876, §§2–3).**
+- The second counterexample is valid, and the check gives a variant that meets (a) on its strictest reading. The first is doubtful on (b).
+- With the added hypothesis "every rule's premises, hidden witnesses included, form a telescope with each entry at one type", Q1 is open. 𝒦 satisfies that hypothesis (§8), and any r7 must state it.
+- Criterion A is correct, but its hypotheses hold the difficulty. Class B is correct for inhabitation and contains no former of 𝒦.
+- New in the check: pure conservativity holds for whole telescopes, not only for single types (its §3, corollary).
 
 **Plan.** Q2 has priority over the insertion proofs.
 1. Write (MIX-glue).
@@ -390,6 +410,25 @@ So (MIX) reduces to **(MIX-body)**, given the follow-up's weak equivalence (chec
 3. If (MIX-body) does not clearly progress, write r7: one general prompt for conservativity of T_≈ over the whole two-tier kernel, reduced to (MIX-body) and stated generally for binders with template result types.
 
 (I2) and repairs (c)/(d) continue in parallel, since they bear on (E)'s "everywhere".
+
+## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
+
+**10.1 S62 under strictness that is always on: re-check the elaborated term, or trust a proved theorem?**
+
+S62 was decided on 2026-12-16 while the kernel was uniform L, where strict A,U was non-conservative, so there was no strict case to weigh. Anthony's objection to re-checking (2026-11-22) was its cost.
+
+| | Elaborate, then re-check (S62) | Trust a proved conservativity theorem |
+|---|---|---|
+| What the kernel checks | kernel terms only; its trusted base is unchanged | T_≈ derivations. The kernel must decide ≈, so the A, U, D₀ normal forms (confluence checked only to size 7, PR 1836 D1) join the trusted base |
+| What has to be proved | nothing, for soundness | conservativity in the elaboration sense (r6 Q2, open) and decidability of ≈ |
+| Size of what is checked | the inserted cells. Measured: one coherence head per filled hole in every fill of the corpus (305 fills, §7.3), shared as DAG nodes. The DAG grows linearly in the number of conversion steps; for example a monad-law hole adds 33–35 DAG nodes against 281–431 tree nodes (vignettes 32 and 34). Complete search, needed where the local filler refuses, has a non-elementary worst-case bound | no inserted cells, so the derivation is smaller by those nodes, but each conversion is checked by normalising both sides |
+| When Q2 is unknown or false at a context | the term that fails to elaborate is reported; nothing unsound is accepted | the kernel would accept a judgment with no kernel proof |
+
+**Assessment.** With sharing, re-checking costs one node per inserted coherence, which answers the cost objection for local insertion. It does not answer it for complete search. A proved theorem saves those nodes, but it moves ≈'s decision procedure and a theorem that is still open into the trusted base. *To measure next:* DAG sizes on a proof with many conversions, such as the D.3 coherence of vignette 31, elaborated both ways once repair (c) exists.
+
+**10.2 Q1.2 (the user writes only the top-dimensional arguments) under (S).** The lower arguments are recovered by matching the given types against the head's arity. Today that matching is syntactic and has one answer. Under (S) it is matching up to ≈. Up to A and U alone this is word unification with units: decidable, but infinitary, so it can have several incomparable answers. For example, matching comp(x, y) against comp(f, comp(g, h)) has the two answers x = f, y = g ; h and x = f ; g, y = h, plus answers that use units. So under (S) Q1.2 needs a rule for ambiguous matches: either report them, or have the user give the lower arguments there. Under (E) Q1.2 is unchanged.
+
+**10.3 The insertion halves of Q5.1 and Q9.4.** Their precedent was Q0.3 "decided", and that is withdrawn (`surface-decisions.md`, corrected). Under (E) they stand as the filler's behaviour, with its certificates. Under (S) holes still need fillers, since a hole is not a conversion, so the filler stays useful. "Running automatically" then matters only for holes, and conversion takes care of the rest. The named-operation half of Q5.1 is independent of Q0.3 and stands.
 
 ## 6. What is left
 

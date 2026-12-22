@@ -5,3 +5,4 @@ Brute-force checks for `notes/reviews/slot-tensor-closed-formula-check-2026-12-2
 - `products.py`: products as §2.7 of slot-coherence.md defines them: [1]×[1], Λ×Λ, [2]×[1], [1]³.
 
 Run each with `python3 -B`.
+- `leibniz.py`: the repaired shapes (PR 1881): Leibniz products with the 3-cells (σ, c), (a, τ) and the factors' 3-cells at each level; [1]³, [2]×[1], [1]×[2], [1]⁴, the old hexagon over Π = (x), the parallel pair.

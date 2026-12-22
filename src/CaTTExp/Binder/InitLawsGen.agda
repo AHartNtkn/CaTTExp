@@ -130,8 +130,8 @@ okB-mono {I} {I′} R n L j p
 
   based : ∀ k mp → T (okBased I j k h mp) → T (okBased I′ j k h mp)
   based k nothing  q = tt
-  based k (just q₀) q rewrite sym (Rel.dm≡ R j) | sym (Rel.iv≡ R (suc j)) =
-    let (a , r) = T∧ {Info.dm I j ==ℕ 1} q
+  based k (just q₀) q rewrite sym (Rel.dm≡ R j) | sym (Rel.dm≡ R (suc j)) | sym (Rel.iv≡ R (suc j)) =
+    let (a , r) = T∧ {(0 <ℕ Info.dm I j) ∧ (Info.dm I (suc j) ==ℕ suc (Info.dm I j))} q
         (b , c) = T∧ {cmpIs (Info.cm I (suc j)) k j q₀} r
     in ∧T a (∧T (cmpIs-mono _ _ k j q₀ (Rel.cm→ R (suc j)) b) c)
 
@@ -286,6 +286,18 @@ module _ (σ : Sub) (l : LC σ) where
   cmpSub-[] (⟨⟩ ,ₛ _ ,ₛ x ,ₛ a ,ₛ _ ,ₛ q) rewrite bv0?-[] x | bv0?-[] a | bv0?-[] q = refl
   cmpSub-[] ((_ ,ₛ _) ,ₛ _ ,ₛ _ ,ₛ _ ,ₛ _ ,ₛ _) = refl
 
+  sndBv-[] : ∀ τ → sndBv (τ ∘ σ) ≡ sndBv τ
+  sndBv-[] ⟨⟩                   = refl
+  sndBv-[] (⟨⟩ ,ₛ _)            = refl
+  sndBv-[] (⟨⟩ ,ₛ _ ,ₛ x)       = bv0?-[] x
+  sndBv-[] ((τ ,ₛ a ,ₛ b) ,ₛ _) = sndBv-[] (τ ,ₛ a ,ₛ b)
+
+  whSub-[] : ∀ τ → whSub (τ ∘ σ) ≡ whSub τ
+  whSub-[] ⟨⟩                 = refl
+  whSub-[] (⟨⟩ ,ₛ _)          = refl
+  whSub-[] (⟨⟩ ,ₛ _ ,ₛ _)     = refl
+  whSub-[] (τ ,ₛ r ,ₛ _ ,ₛ q) rewrite sndBv-[] τ | bv0?-[] r | bv0?-[] q = refl
+
   cmpShape-[] : ∀ A x → cmpShape A ≡ just x → cmpShape (A [ σ ]ty) ≡ just x
   cmpShape-[] ⋆ x ()
   cmpShape-[] (arr ⋆ _ _) x ()
@@ -294,7 +306,11 @@ module _ (σ : Sub) (l : LC σ) where
   cmpShape-[] (arr (arr ⋆ _ _) (bvar _ _) _) x ()
   cmpShape-[] (arr (arr ⋆ _ _) (cst _) _) x ()
   cmpShape-[] (arr (arr ⋆ _ _) (bnd _ _ _ _) _) x ()
-  cmpShape-[] (arr (arr (arr _ _ _) _ _) _ _) x ()
+  cmpShape-[] (arr (arr (arr A₀ _ _) _ _) (coh Γ A τ) _) x e rewrite whSub-[] τ | dim-[] A₀ σ = e
+  cmpShape-[] (arr (arr (arr _ _ _) _ _) (var _) _) x ()
+  cmpShape-[] (arr (arr (arr _ _ _) _ _) (bvar _ _) _) x ()
+  cmpShape-[] (arr (arr (arr _ _ _) _ _) (cst _) _) x ()
+  cmpShape-[] (arr (arr (arr _ _ _) _ _) (bnd _ _ _ _) _) x ()
 
   isTop-[] : ∀ t → T (isTop? t) → T (isTop? (t [ σ ]tm))
   isTop-[] (cst _) p = p

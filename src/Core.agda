@@ -321,6 +321,7 @@ import CaTTExp.Binder.InitLaws
 import CaTTExp.Binder.InitLawsGen
 import CaTTExp.Binder.InitEmbed
 import CaTTExp.Binder.InitExamples
+import CaTTExp.Binder.InitCellBasedExamples
 -- Operation heads (ledger S27 (b)–(d), spec §1.1, §1.5, §1.6).
 import CaTTExp.Binder.Heads
 import CaTTExp.Binder.Close

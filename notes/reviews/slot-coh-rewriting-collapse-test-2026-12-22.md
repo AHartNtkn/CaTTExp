@@ -2,7 +2,7 @@
 
 By the thread "Settle chapter 8's multimap judgment", which wrote the clause. This is a self-check, done by argument; nothing was run. Subject: `slot-coherence.md` §2.5 and §2.6, as of PR 1719 and this PR. These are the tests of `chosen-cells.md` §1 and the collapse tests of the README.
 
-**Verdict:** no collapse found, and the two presentations agree. One open question remains: whether the slot-law cells derivable through BREP rows are joined to the heads (§3). It is owned by this thread.
+**Verdict:** no collapse found, and the two presentations agree. For the rewriting form this is conditional on Claim D (§2.6), and the cylinder comparison is conditional on the planar Boardman–Vogt step. A filler on whiskered squares was a hole; it is now refused (`whσ`). One open question remains: whether the slot-law cells derivable through BREP rows are joined to the heads (§3). It is owned by this thread.
 
 ## 1. The three collapses
 
@@ -29,7 +29,7 @@ By the thread "Settle chapter 8's multimap judgment", which wrote the clause. Th
 ## 3. Second cells with the same boundary (chosen-cells §1, question 2)
 
 - **Within (SLOT-coh): (K).** Two heads with one boundary are joined by a head one dimension up. The type comparing them has the same lowest maps, and its terms are allowed heads.
-- **Against cells derived through BREP. Open.**
+- **Against cells derived through BREP. Open.** This is a second cell with the same boundary, a question about the (K) verdict, not a collapse. In 𝒱 the two cells are probably homotopic, since both interpret canonical comparisons. Adding Λ and β as allowed heads would be sound only if their interpretations factor through φ.
   - Spec §8.0 Lemma R realises the slot laws through the residual rows. So a cell such as ⟪L, f ; g⟫ ⇒ ⟪L, f⟫ ; ⟪L, g⟫ can also be built from Λ, β and the rows. Its boundary involves only slot actions, so it has the same boundary as a (SLOT-coh) head.
   - (SLOT-coh) cannot join the two, because Λ and β are not allowed heads.
   - BREP's (F) form joins two lifts of one transposed cell. It would join them if the transposes of the head and of the BREP cell were joined, and nothing given here shows that.

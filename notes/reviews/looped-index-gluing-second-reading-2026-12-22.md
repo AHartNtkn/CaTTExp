@@ -68,3 +68,23 @@ I could not settle (K-mark) here. Lax-naturality cells at invertible 1-cells are
 | (K-mark), or another route to K_v and m at nested composites (§2) | "Settle what the surface may identify" (owner of S66); the note's author when available |
 | Tr_n for n ≥ 2 written out, orientations checked (§4) | same |
 | Desc^μ and marked generators (§4) | same |
+
+## 6. The extension to Tr_n (`conservativity-reduction.md` §9, PR 1988): points (a)–(c)
+
+**The strict cone of Dⁿ from 0⁻ is right.** p_{0⁻} = 1, p_{k⁻} = 1, p_{k⁺} = (k+1)⁻ for k < n − 1, p_{(n−1)⁺} = n, and p_n = 1. Each type checks, since ∂⁻(k+1)⁻ = k⁻ and ∂⁺(k+1)⁻ = k⁺. The cells with p_l = 1 are exactly the minus cells and the top. Their iterated sources are again minus cells and the cell itself, because ∂⁻ of k^± is (k−1)⁻, and in Gray ∂⁻(a ⊗ b) = ∂⁻a ⊗ b ∪ a ⊗ ∂^{±}b. So every K in G1's step 3 at such a value is one of the invertible ones. This point is needed and holds.
+
+**(a) Gray orientation: right at the level of chains. Literal typing of m needs one more convention.**
+- *Chains.* Take the Ara–Maltsiniotis conventions:
+  - the join with a point: ∂(pt ⋆ y) = y − pt ⋆ ∂y, with the same orientation in every dimension, which matches Cone's p_t : p_{τt} → p_{σt} ∗ … ∗ t;
+  - the tensor: ∂(a ⊗ b) = ∂a ⊗ b + (−1)^{|a|} a ⊗ ∂b.
+
+  Sending pt ⋆ (l ⊗ x) to p_l ⊗ x maps the boundary l ⊗ x − p_{∂l} ⊗ x − (−1)^{|l|} p_l ⊗ ∂x onto ∂(p_l ⊗ x) = (l − p_{∂l}) ⊗ x + (−1)^{|l|+1} p_l ⊗ ∂x. The two agree term by term, signs included. In the strict Gray target, the cells are determined by their chains on these loop-free bases, so m is type-correct strictly in every dimension, with the alternating Gray sign absorbed by |p_l| = |l| + 1. With any other join convention the second term changes sign, so the convention must be the one Cone uses. I checked n = 1 and n = 2 by hand against this formula.
+- *Literal typing.* The type of p′ at the variable over (l, t) is P′(τ(l, t)) → …. Its image under m is built from Cone's Π-terms. The type of the variable over (p_l, t) is built from Tr_n's own chosen boundary terms. These have the same 𝔉-image, but they are equal as raw terms only if Tr_n's boundary terms are **defined** as these P′-images, for example if Tr_n is built by iterating Cone literally. If they are not, m has to send p′_{(l,t)} to the variable over (p_l, t) conjugated by comparisons between the two boundary terms. Those comparisons are joins at composite boundaries, which is the gap of §2 again. Invertibility of K is unchanged by conjugation, so the argument survives once the comparisons exist.
+
+**(b) Tr_k as a literal subcontext: yes, given locality of the choices.** The closure of k⁺ in Dⁿ is a k-globe with top k⁺. The Gray boundary of l ⊗ x uses only ∂l ⊗ x and l ⊗ ∂x, so the variables over that closure form a subcontext. The Gray sign depends only on |l|, the same in Dⁿ and in Dᵏ. So the subcontext is Tr_k(Γ; c) up to renaming, **provided** each chosen boundary term of Tr_n at (l, t) depends only on the closure of l and on t, and not on n. That is a convention that Tr_n's definition should state. "Prescribed 𝔉-image" alone also allows non-local choices, for which the subcontext is Tr_k only up to joins.
+
+**(c) Unmarked indices: the restriction is needed, and it is enough for this step.** The support lemma fails with marked generators (§4), and the k⁺ step uses it. Without marks, the support lemma holds for any looped finite Γ (§1). Note that the marked case cannot be postponed indefinitely: Desc^μ marks its transversals, so (G) for Desc^μ needs a marked argument anyway.
+
+**Verdict on PR 1988's Tr_n.** It holds, on the same terms as G1, once two things are in place:
+- (K-mark) of §2;
+- the two conventions: Tr_n's boundary terms equal the P′-images, or comparisons are added; and the choices are local.

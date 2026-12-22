@@ -357,6 +357,7 @@ It extends to terms, and it sends allowed heads to allowed heads. A (SLOT-coh) h
 ```
 
   SC⊗(Π, J, A) :⟺
+  0′. **Cell type:** A is a cell type of dimension ≥ 2, A = (s ⇒ t) with s, t parallel terms of a multimap type over Π ⊗ J. *Added 2026-12-22, after `reviews/semistrict-surface-heads-r7-prompt-attack-test-2026-12-22.md` §5:* without it, Π = (X) and J = [1] would accept X₁ → X₀ and reverse every map. Theorem B's proof already assumes parallel faces, as does §2.1 for the base rule.
   0. **Shape:** J is given with a derivation in 𝒮, which is checked structurally.
   1. **Base:** Π passes one of the tests of §§2.2–2.4 and §2.6: bare, directed spine, `inv` cells, or the combined form (`inv` node cells together with directed spine cells, collapsed as in §2.4 with §2.3 on the spine). The test is applied to Π alone, never to Π ⊗ J. The rewriting test of §2.5 is not a base test of the kernel form (§2.8). With the optional extension it is, and then the tensored form inherits the dependence on Claim D. Theorem B's directed step uses the combined form's collapse.
   2. **Heads:** A's heads are allowed (§2.2), including (SLOT-coh⊗) heads over sub-tensors Π′ ⊗ J′.

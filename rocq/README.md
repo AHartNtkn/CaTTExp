@@ -31,6 +31,15 @@ constant types, and generic checker completeness takes reflexive constant
 equality and complete constant-validity decisions. These are theorem premises.
 `Print Assumptions` reports no global axioms for the main proofs.
 
+`Duality.v` defines the total duality D = D_{2,3,…} of `notes/kernel-duality.md` on raw syntax: dual_ty, dual_tm, dual_ctx, dual_sub and dual_data. D reverses cells of dimension ≥ 2 and keeps variables and the order of entries. Formers map their kind by a parameter dk; for DESC this is v = + ↔ v = −. A coherence is dualized through a coherence duality (cd, ct, cq): the dual pasting context, the dual type, and the reordering of the arguments. The proved laws are:
+- `dual_subst` (`dual_subst_ty`, `dual_subst_tm`, `dual_compose`): D commutes with substitution;
+- `dual_invol`: D is involutive on terms whose coherences are over pasting contexts and have as many arguments as their contexts have entries, given that (cd, ct, cq) and dk are involutive at pasting contexts, and that cd preserves pasting (`cd_pasting`);
+- `dual_wf_ctx`, `dual_wf_ty`, `dual_wf_tm`, `dual_wf_sub`: D preserves the typing of TypingWith.v for any signature and side condition, given `dk_ty`, `dk_valid` for constants and `coh_dual` for coherences. `coh_dual` is the whole coherence case and asks five things of a valid coherence: cd D is a pasting context, the dual type is well formed in it, the side condition holds of it, the reordered dual arguments are a well-formed substitution, and its type is the dual of the original type.
+
+TypingWith.v has typing rules for variables, coherences and constants only. So `dual_wf_*` says nothing about the formers BREP, FULL, SUB or DESC: for them only the raw map (through dk and dual_data) and its substitution law are proved. Typing for formers under D is open.
+
+Two parts are premises and are not yet instantiated: the instance of (cd, ct, cq) for Finster–Mimram pasting contexts, which reverses the children at depth ≥ 1 of the Batanin tree, and `coh_dual` for the Gray side condition (Theorem D2). `Print Assumptions` reports no axioms.
+
 ## Parity export
 
 `checker/cross-check-rocq.sh` runs everything in this section on the current
@@ -154,6 +163,8 @@ python3 verify_negatives.py --rocq > ConeNegatives.v
 rocq compile -Q . CaTTExp ConeNegatives.v
 ```
 
+`cattexp-reference --shared FILE` checks a kernel certificate of `kcheck --rocq-ops DIR --rocq-shared`: the operations rows, then a line `schedule` and one action per line (`0 b n c` a context, `1 h` a head, `2 kind value` a former's premises, `3 b n c t s₀ t₀ …` a claim; zero-based ids), with `check_shared` (`Kernel/Shared.v`). The format is described in the project folder's `rocq-handoff/kernel-certificates.md`. With `SHARED_TRACE` set, it also prints how many actions were accepted.
+
 ## Theorems and remaining scope
 
 `GraySupport.v` defines the direct variable-form Gray rule.
@@ -179,7 +190,8 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `Substitution.v` | derivations in a larger kernel or a stronger world, substitution, weakening |
 | `Presupposition.v` | a typed term has a well-formed type |
 | `Definitions.v`, `Registry.v` | opaque definitions. Unfolding them keeps types and at least the marks, for every table that `define` builds |
-| `Names.v` | the names the kernel has now, (DES), multimaps, (SLOT-coh), BREP and opaque definitions, and the theorems above for them |
+| `Names.v` | the names the kernel has now, (DES) and opaque definitions, and the theorems above for them; a pure CaTT derivation, and a verdict of CaTT's checker, is one of the kernel along the inclusion of the empty set of names (`pure_kernel_typed`, `pure_kernel_infer`, with `Embed.v`) |
+| `Shared.v`, `SharedExamples.v` | the shared checker for kernel certificates: each row is checked once, in an untrusted order, against claims recorded per world (`check_shared_sound`). A former's premises are checked once at its generic world, where only the parameters' declared marks hold, and hold at every use by monotonicity (`premises_from_generic`); premises that need the arguments' marks are checked at the use. The arity marks of a former, the root's verdict and opaque bodies are still read on the unfolded term |
 | `Base.v` | with no formers the kernel is the pure theory of `Pure.v` |
 | `Examples.v` | nested definitions, inverses, and rejections |
 | `Multimap.v`, `MultimapExamples.v` | chapter 8 (R8): the list former ⟪S₁ … Sₙ⟫ for n ≥ 2, so a singleton is never formed, and planar substitution, as heads with no premises. A multimap (L ▸ Z) is a term of type ⟪L⟫ → Z. The substituted list Φ is nonempty until ⊤ exists. Marks of multimaps are not encoded yet |
@@ -191,6 +203,8 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `BrepDerived.v` | derived, untrusted terms: the generic model's constructor at a 2-cell entry between two operation entries (whiskered by the leg at a sort source), Λ on cells of β_u ; r ; β_v⁻¹; and at a cell entry x of any level between entries, by one recursion, Λ on cells of β_{s x} ; G x ; β_{t x}⁻¹, where G is the conjugation coherence, suspended and made functorial in its middle cell (x whiskered by the leg at a sort source). Defined at every level; typed in the kernel at levels 1 to 4 |
 | `BrepExamples.v` | ℕ, S79's composite, derived η, lifts, generic operations, a loop on a point, Λ on cells at levels 1 and 2 with their β, and refutations, in a kernel of DES and BREP; ℕ, zero, the tensor μ(X, m : ⟪U,V⟫ → X) with its Λ, and the loop, path and sort-source cell constructors, and cell constructors at levels 2 to 4 (levels 2 and 3 also at a sort source, with their `inv` marks), again in `Names.v`'s kernel |
 | `ObjectGrades.v`, `ObjectGradesExamples.v` | the kernel's object hook for `grpd_k` (R7): one recursion over object terms, whose BREP case gives initial algebras the grades of their source parameters (at least 1, as in (O-init-g)/(T-init) in Brep.v's positive fragment); stability under substitution and unfolding, given the same for the extra (FULL) cases; examples (ℕ over A, nested, ℤ-like with an `inv` successor, and an `inv` zero that is refused). No axioms |
+| `ObjectHook.v` | the kernel's one hook: object grades with FULL's object case as `extra`, and FULL's and SUB's cell verdicts joined; `kernel_stable` (hook_stable) and the two halves of hook_natural, for any kernel whose names include BREP, FULL and SUB. No axioms |
+| `ObjectHookExamples.v` | a kit with a named ⊤, BREP, FULL and SUB using that hook: hook_stable and hook_natural for it, a term marked by both FULL (ps) and SUB (inv), and a FULL grade reaching BREP's recursion. The theorems give stability and naturality, not soundness of the marks: an instance must choose as_full, as_sub and is_top correctly |
 
 To add a former, add its name and its record, and prove two things about it:
 that its rule commutes with unfolding definitions (`natural`), and that its

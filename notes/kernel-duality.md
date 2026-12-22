@@ -97,6 +97,7 @@ Then there is an object R, built from the T's by lax cotensors [⟦Dᵏ⟧, T] =
 - So R_{≤e} := R_{<e} ×_{[⟦∂Dᵏ⟧, T]} [⟦Dᵏ⟧, T], a pseudo pullback.
 - The bracketing of the entry types, F(w)_g's rebracketing coherences included, is matched up to `inv` coherences by conj.
 - Naturality in W holds up to the `inv` cells β of BREP.
+- *Marked generators.* An `inv` generator is handled by (DES), as above. A `ps`- or gap-marked generator gets one FULL step, R_{≤e} := Full(R_{≤e}; x. e(x) m), since FULL takes any mark (spec §6.8). Point added by "Prove the whole kernel sound".
 - At W ⊗ ⟦Dⁿ⟧ the same induction runs on the cells of the tensor. This is BREP's (higher) clause for R. ∎
 
 Apply Lemma R to D(Cone(Θ; W)[θ]). This is a context of the stated kind, because D sends coherences to coherences (1.1).
@@ -136,22 +137,23 @@ Horn_n(Γ, γ; c) consists of:
 Tr_n(Γ; c) is the cone data on c ⊗ ⟦Dⁿ⟧. Its generators are g ⊗ e, for g a generator of Γ of dimension k and e a cell of Dⁿ. The boundary is the Leibniz formula ∂(g ⊗ e) = ∂g ⊗ e + (−1)^k g ⊗ ∂e, and the comparison transfor E has the components g ⊗ e_top.
 
 **Check.**
-1. *The sign.* D acts on the Steiner complexes of the homs by ε ≡ −1 in every positive dimension, so ∂ ↦ −∂. In DΓ ⊗ D(Dⁿ):
+1. *The sign.* D acts on the Steiner complexes of the objects (D on 𝒦 is the total dual of the objects) by ε ≡ −1 in every positive dimension, so ∂ ↦ −∂. In DΓ ⊗ D(Dⁿ):
    ∂^D(g ⊗ e) = (−∂g) ⊗ e + (−1)^k g ⊗ (−∂e) = −(∂g ⊗ e + (−1)^k g ⊗ ∂e) = D(∂(g ⊗ e)).
 
    So the generator map g ⊗ e ↦ Dg ⊗ De is an isomorphism D(ν(Γ ⊗ Dⁿ)) ≅ ν(DΓ ⊗ D(Dⁿ)) with sign +1 on bases. This is D1's id condition at K = all, written out on the horn's generators.
-2. *The globe.* The swap σ : D(Dⁿ) ≅ Dⁿ exchanges e_j⁻ and e_j⁺ for j < n and fixes e_n. It is a basis isomorphism with sign +1, because D's sign on e_n is absorbed by exchanging its faces. So D(c ⊗ Dⁿ) ≅ Dc ⊗ Dⁿ, and the horn's n-cell w : u ⇒ v goes to an n-cell v ⇒ u. The sphere ∂w goes to D∂w, with the faces at each level exchanged.
+2. *The globe.* The swap σ : D(Dⁿ) ≅ Dⁿ exchanges e_j⁻ and e_j⁺ for j < n and fixes e_n. It is a basis isomorphism with sign +1, because D's sign on e_n is absorbed by exchanging its faces. So D(c ⊗ Dⁿ) ≅ Dc ⊗ Dⁿ, and the horn's n-cell w : u ⇒ v goes to an n-cell v ⇒ u. The sphere ∂w goes to D∂w, with the faces at each level exchanged, level 0 included: the two maps c → L bounding w swap as source and target, though D fixes each map.
 3. *The comparison cells.*
    - A component g ⊗ e_top over a marked generator g is a marked declaration, and it stays marked, since `inv` is invariant.
    - Over unmarked generators it is unrestricted on both sides.
    - (J2)'s marks go to (J2)'s marks, and (UNI-inv) is invariant.
+   - ps and gap marks on generators are invariant too, by §1, so this item covers every mark, not only `inv`.
 4. *The images F(w)_g.*
    - At n = 0 they are wedge cells pasted with associators, naturality of associators and distributivity. These are coherence cells, sent to coherence cells of the reversed type by 1.1.
    - At n = 1, arrow: the forward interchanger of (U, λ_f) goes to the forward interchanger of (DU, Dλ_f), in the same factor order (D2: symmetry, lax to lax).
    - In general, F(w)_g is the lift along the n-fold cylinder (rules R0, RW, RP, RC of `specified-cones.md` §4.3). Each rule is stated by coherences and cylinder lifts, which D sends to rules of the same name.
 5. *Decorations for non-pasting Γ.* In two-tier L, Tr_n(Γ; c) is a decoration. Its coherences H_{Q,B,l} are chosen once, by prescribed-boundary FULL over pasting Q. D sends a chosen H to a cell of the right type, but not to the chosen H of the dual shape. The two decorations differ by a choice of coherences, so they are equivalent relative to Γ, by the base-fixing equivalence (spec §5.4.3; `conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`, ledger S37(e′)). So D(Horn_n(Γ, γ; c)) ≃ Horn_n^{rev}(DΓ, Dγ; c) relative to Γ. That is enough for Lemma R's last clause, which needs only an equivalence fixing the base.
 
-So part (i) holds. What Proposition D1 was cited for is items 1 and 2. Items 3–5 are what it did not cover: the marks, the bracketing coherences and the decorations.
+So part (i) holds. Items 1–4 were read independently (`reviews/kernel-duality-horns-check-2026-12-22.md`): correct, with the three wording fixes applied here. What Proposition D1 was cited for is items 1 and 2. Items 3–5 are what it did not cover: the marks, the bracketing coherences and the decorations.
 
 ## 4. DESC
 
@@ -206,6 +208,8 @@ This is not a proof that no derivation exists. A countermodel would have to sati
 
 Since D is a symmetry of everything else (§§1–3), the checker can implement DESC^∘ by dualizing the input, checking DESC and dualizing back. So it costs no new decision procedure.
 
+**Variance.** The ∘-image of a cocartesian fibration is Gepner–Heine's cartesian one, contravariant in base 1-cells only. By straightening it is classified by x ↦ F(x)^∘, a functor S^∘ → Cat_ω followed by ∘, and ∘ ≅ reversal of dimensions ≥ 2 on Cat_ω, so the composite is a functor S^op → Cat_ω (`reviews/kernel-duality-check-2026-12-22.md` F1).
+
 **Soundness.** Sound in Cat_ω.
 - (–)^∘ is an automorphism of Cat_ω.
 - It preserves ⊗ in order.
@@ -235,4 +239,5 @@ Since D is a symmetry of everything else (§§1–3), the checker can implement 
 | Adopt DESC^∘ (spec §9.2, kernel summary §7, kernel sheet, C5⁺ soundness row by duality) | recommended here | to be assigned by the coordinator |
 | Agda: the D-action on the descent data (a finite check that Desc^μ goes to Desc^{μ,∘}), standard 9 | not started | with the adoption |
 | Derivability of DESC₀^∘ from the other rules (if derivable, DESC^∘ is redundant) | open, low value once adopted | this thread |
-| An independent check of this note, in particular Lemma R and §3 item 5 | requested | to be assigned |
+| An independent check of this note | **done**: DESC^∘ sound, no collapse, repairs F1–F3 applied (`reviews/kernel-duality-check-2026-12-22.md`); Lemma R and §3 item 5 read by "Prove the whole kernel sound" (kernel-soundness §40.3, row 52), with the FULL step for marked generators added | — |
+| A reading of §3 items 1–4 (the level-n horn signs, globe swap, marks and images) | not needed for adoption: DESC^∘'s soundness is semantic and the C5⁺ row uses only item 5 | "Check kernel derivations and research answers", to be confirmed |

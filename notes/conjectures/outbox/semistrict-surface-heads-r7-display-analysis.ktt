@@ -1,0 +1,46 @@
+-- The displayed R7 specialization. The checker has inv but no user H
+-- or rule (3). Test the typing, and the terminal calculations, separately.
+coh unit (x : *) : x -> x
+coh comp (x y : *) (f : x -> y) (z : *) (g : y -> z) : x -> z
+coh lu (x y : *) (h : x -> y) : comp(unit(x),h) -> h
+coh ru (x y : *) (h : x -> y) : comp(h,unit(y)) -> h
+coh vert (x y : *) (f g : x -> y) (a : f -> g) (k : x -> y) (b : g -> k) : f -> k
+let top := Lim{ | }
+seal Right
+let R (x y : *) (h : x -> y) : comp(h,unit(y)) -> h := ru(h)
+end Right
+seal Obj
+let O (x y : *) (u v : x -> y) (t : u -> v)^inv : * := top
+end Obj
+section Free (w : *) (f : w -> w)
+check "right input" : comp(f,unit(w)) -> f := R(w,w,f)
+check "left test is inhabited" : comp(unit(w),f) -> f := lu(f)
+fail "export is not generically at the left boundary" : comp(unit(w),f) -> f := R(w,w,f)
+fail "opaque application cannot change the boundary"
+  : O(w,w,comp(unit(w),f),f,R(w,w,f)) -> O(w,w,comp(unit(w),f),f,R(w,w,f))
+  := unit(O(w,w,comp(unit(w),f),f,R(w,w,f)))
+check "specialization has the left boundary"
+  : comp(unit(w),unit(w)) -> unit(w) := R(w,w,unit(w))
+check "opaque application after specialization"
+  : O(w,w,comp(unit(w),unit(w)),unit(w),R(w,w,unit(w))) -> O(w,w,comp(unit(w),unit(w)),unit(w),R(w,w,unit(w)))
+  := unit(O(w,w,comp(unit(w),unit(w)),unit(w),R(w,w,unit(w))))
+end Free
+let bang (w : *) : w -> top := Lam(top; w; )
+let K := Lim{ (v : *) | top }
+let q : top -> K := Lam(K; top; unit(top))
+let uniq (w : *) (f g : w -> top) : f -> g := vert(eta'(top; f),eta(top; g))
+let eqK (f g : K -> K) : f -> g :=
+  vert(eta'(K; f),vert(
+    LamC(K; K; comp(f,pi(K; v)); comp(g,pi(K; v));
+         uniq(K,comp(f,pi(K; v)),comp(g,pi(K; v)))),
+    eta(K; g)))
+check "comparison at top" : comp(q,bang(K)) -> unit(top)
+  := uniq(top,comp(q,bang(K)),unit(top))
+check "its inverse" : unit(top) -> comp(q,bang(K))
+  := inv_l(uniq(top,comp(q,bang(K)),unit(top)))
+check "comparison at K" : comp(bang(K),q) -> unit(K)
+  := eqK(comp(bang(K),q),unit(K))
+check "its inverse at K" : unit(K) -> comp(bang(K),q)
+  := inv_l(eqK(comp(bang(K),q),unit(K)))
+check "translated composite" (v : *) (p : v -> K)^inv (l : K -> top)^inv (z : v -> top)
+  : z -> comp(p,l) := inv_l(uniq(v,comp(p,l),z))

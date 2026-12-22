@@ -2,7 +2,7 @@
 
 2026-12-22, thread "Verify coherence for homwise Steiner diagrams". Ledger S82. By hand, in presentable models. **Checked 2026-12-22** (`reviews/truncation-from-homs-note-check-2026-12-22.md`): holds at argument level. Its repairs N1 and N2 are applied.
 
-Question: let n ≥ 1 and let Hom_C(x, y) be `trunc (n − 1)` at all points x, y. Is C `trunc n`? This is (T-hom-pt), the one truncation rule that is still primitive (spec §9.1).
+Question: let n ≥ 1 and let Hom_C(x, y) be `trunc (n − 1)` at all points x, y. Is C `trunc n`? This is (T-hom-pt). **Answer: yes, and it is a lemma of the kernel** (spec §9.1; `rule-replacements.md` Part B, independently checked). This note records how the proof was found.
 
 Sources: the [partial response](conjectures/answered/truncation-from-homs-at-points-analysis-2026-12-22.md) (checked: `reviews/truncation-from-homs-response-check-2026-12-22.md`, every claim holds at argument level), `truncation-of-initial-models.md` §5.3, and the detection proposition of the cores line (`reviews/invertibility-cores-r5-response-2026-12-22.md` §1).
 
@@ -282,7 +282,7 @@ So the question for the kernel is whether D_Z(X) can be built by finitely many r
 
 ### 8.3 What is open
 
-1. The trade of (T-hom-pt) for DESC^∘ (§9.2), once DESC^∘ is adopted and checked. Owner: this thread, after the adoption.
+1. (T-hom-pt) as a lemma. Every rule it needs is in the kernel: (G-abs), and descent at v = − (DESC^−, written DESC^∘ below; spec §9.2). The proof is in `rule-replacements.md` Part B, independently checked (`reviews/t-hom-pt-lemma-check-2026-12-22.md`), and the spec states it as a lemma. Left: the clause in the native checker. Owner: this thread.
 2. (P) from the other rules, at a general W (§9.3). Nothing is waiting for it: the kernel has (INV-pt). Owner: this thread.
 
 ### 8.4 Towards a finite derivation of (T-hom-pt) [argued 2026-12-22; read in `reviews/truncation-request-fourth-revision-read-2026-12-22.md` and, for (G-abs), in `reviews/g-abs-check-2026-12-22.md`; its repairs R1–R3 are applied here]
@@ -294,13 +294,13 @@ The kernel now has (P) as (INV-pt). The question is whether the filler, that is 
 2. *Colimits along a cartesian fibration, one diagram at a time.* This is the method of the cut-one note (`conjectures/answered/invertibility-cores-exactness-r6-revised-localisation-2026-12-22.md` §1). Let S be the colimit of a finite diagram u_j : U_j → S, and X → S a cartesian fibration. Then U_j ×_S X is a retract of (u_j ↓ S) ×_S X, naturally in j: insert the identity, and return (w, g : u_j w → s, x) to (w, g*x). The free fibrations u_j ↓ S have colimit S ↓ S among cocartesian fibrations, and – ×_S X preserves this one colimit, by (LOC-fib) as in the third response, §3. So X is the colimit of the U_j ×_S X. No bar construction and no change of variance is used.
 3. *Sieves are detected at points.* Let K → S be a mono and a cartesian fibration through which all points factor. Then K = S. The map K ↓ S → S ↓ S is a cocartesian map over the target. Over a groupoid point u it is an equivalence, also with parameters: S ↓ u is the free cartesian fibration on u, so the lift of u to K extends to a map S ↓ u → K over S. By item 1 it is an equivalence, and its fibre at the identities is K = S.
 
-**Does the cut-one method work for r_y? No, not by itself.** There, the comparison to be inverted is between two colimits, and item 2 computes both sides. Here r_y is a map X → Y of cartesian fibrations that is an equivalence over Core(S). To invert it one has to extend a map from the part over Core(S) to all of Y. Item 2 applied to S = (S × D¹) ⊔_{V × D¹} V only says X = (X × D¹) ⊔_{X_V × D¹} X_V, which is (P) for X. It gives no map Y → X. What is needed is effectivity: a cartesian fibration over S × D¹ that is constant over V × D¹ comes from S. For cocartesian fibrations DESC₀ gives this. For cartesian ones it is descent in the coop mirror, for this one pushout. In the kernel the mirror is the symmetry D_{2,3,…}, so this gap is S64(b′)(ii), the dual of DESC's gluing. `kernel-duality.md` finds no derivation of it from the present rules, and argues that the direct rule DESC^∘ is sound (§5 there, not independently checked). With DESC^∘, the cartesian detection is item 1 under the symmetry.
+**Does the cut-one method work for r_y? No, not by itself.** There, the comparison to be inverted is between two colimits, and item 2 computes both sides. Here r_y is a map X → Y of cartesian fibrations that is an equivalence over Core(S). To invert it one has to extend a map from the part over Core(S) to all of Y. Item 2 applied to S = (S × D¹) ⊔_{V × D¹} V only says X = (X × D¹) ⊔_{X_V × D¹} X_V, which is (P) for X. It gives no map Y → X. What is needed is effectivity: a cartesian fibration over S × D¹ that is constant over V × D¹ comes from S. For cocartesian fibrations DESC₀ gives this. For cartesian ones it is descent in the coop mirror, for this one pushout. In the kernel the mirror is the symmetry D_{2,3,…}, so this gap is S64(b′)(ii), the dual of DESC's gluing. `kernel-duality.md` finds no derivation of it from the other rules. **It is a kernel rule since 2026-12-22**: DESC₀^− at this fully marked pushout (spec §9.2; soundness checked, `reviews/kernel-duality-check-2026-12-22.md`). With it, the cartesian detection is item 1 under the symmetry.
 
 The trick of item 3 does not extend to other maps either. It reduces a : X → Y over S to its pullbacks over S ↓ u for groupoid points u. For a sieve these are full because u ∈ K. For a general X the part over S ↓ u is not determined by the fibre over u.
 
 **A second gap, before that.** The proof starts from: r is an equivalence over groupoids in both poles (Proposition Q). The rule's premise gives the filler at two point variables x, y. To get an inverse of r over Core(C) × Core(C), Proposition Q uses the object of inverse data over a groupoid base. That needs mapping objects over a groupoid base. `universe-classifiers-higher.md` (J1) has these over a set base only, and over a general groupoid base they are open there. (INV-pt) does not help. It marks a given cell, and here the inverse map has to be constructed. The gap is a dependent product along the diagonal G → G × G. Over a set the diagonal is a mono, and the product is a restriction. Otherwise only the adjoint functor theorem is known to give it. No duality helps, since every duality preserves groupoids.
 
-**What would close it.** Two things: DESC^∘ (S64(b′)(ii)) for the second step, and one new principle for the first. Mapping objects over groupoid bases would be enough for the first, but less is needed.
+**What closes it.** Two things, and both are in the kernel now: DESC^− for the second step, and (G-abs) for the first. Mapping objects over groupoid bases would be enough for the first, but less is needed.
 
 **(G-abs), abstraction over the points of a groupoid** [checked at argument level: sound, no collapse found; **in the kernel**, spec §6.10, with C5⁺ row 51 in `kernel-soundness.md` §44]. It is stated in LIFT form, like (FIB-tr).
 
@@ -317,11 +317,11 @@ LIFT₀ gives, for a section t over Y_g in context Γ, g, a section abs(t) of P 
 - *Cost.* It is a term former, as (T-hom-pt) is, but it does not mention truncation or homs. It gives no map on its own over a base that is not a groupoid. For G finitely presented it is admissible, so its content is at abstract G such as Core(C).
 - *Constraint on later rules.* A rule that gives a path b → g at a generic point g of G, for example from connectedness, would collapse together with (G-abs): over BZ it would give a section of the universal cover.
 
-So if DESC^∘ is adopted, (T-hom-pt) can be replaced by (G-abs) and DESC^∘: Proposition Q by two abstractions, then item 1 for the target pole, then item 1 under D_{2,3,…} for the source pole. Until then, (T-hom-pt) is the smallest rule known to give the filler. This is not a proof that no finite derivation exists from the present rules.
+So (T-hom-pt) follows from (G-abs) and DESC^−: Proposition Q by abstraction, then item 1 for the target pole, then item 1 under D_{2,3,…} for the source pole. The proof is written out in `rule-replacements.md` Part B, and it is independently checked (`reviews/t-hom-pt-lemma-check-2026-12-22.md`). It is in spec §9.1 as a lemma.
 
 ## 9. The last two answers: a split-map rule, and the smallest case of (P) [2026-12-22]
 
-Filed as [finite](conjectures/answered/truncation-from-homs-at-points-finite-2026-12-22.md) and [cylinders](conjectures/answered/truncation-from-homs-at-points-cylinders-2026-12-22.md). An independent check of both is under way in "Check kernel derivations and research answers". The comparisons below are argued here and not checked.
+Filed as [finite](conjectures/answered/truncation-from-homs-at-points-finite-2026-12-22.md) and [cylinders](conjectures/answered/truncation-from-homs-at-points-cylinders-2026-12-22.md). Both are independently checked and correct (`reviews/truncation-finite-and-cylinders-check-2026-12-22.md`), and the check reaches the same choice of route. The merge of (INV-pt) with (FULL-mark) in §9.3 is checked too (`reviews/inv-pt-full-mark-merge-check-2026-12-22.md`) and is in spec §6.8. Its conclusion is at evidence. The spec edits are written out in `rule-replacements.md`.
 
 ### 9.1 The split-map rule (SPL)
 
@@ -350,7 +350,7 @@ So for detection ours are the more general rules: (SPL) detects split maps, whil
 - *Route 2 is the smallest if DESC^∘ is adopted for its own sake.* The reason to adopt it is duality (`kernel-duality.md`), not truncation. DESC^∘ is the mirror of rules that are already there, so it adds no new kind of rule, but it adds more rules than the one it removes.
 - *If DESC^∘ is not adopted, keep (T-hom-pt).*
 
-**Recommendation:** adopt DESC^∘ after an independent check of `kernel-duality.md`, and then make (T-hom-pt) a lemma. Do not add (SPL).
+**Outcome:** DESC^∘ is adopted (spec §9.2, v = −), so route 2 is taken: (T-hom-pt) is a lemma. `rule-replacements.md` Part B has the proof, which is independently checked. (SPL) is not added.
 
 ### 9.3 How far the cylinder result goes towards deriving (INV-pt)
 

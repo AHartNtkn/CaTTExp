@@ -1,6 +1,8 @@
 # Check: the relative mark on t, and the higher cuts of the low cores
 
-*2026-12-22, thread "Check the strict inner interchange proof", at the coordinator's request. The objects are `groupoid-core.md` §1.18 (PR 2071), and the corrected higher-cut sketch in `conjectures/outbox/invertibility-cores-exactness-r6.md` (PR 2076). By hand, argument level. §§4–6 are new and have had no second reader.*
+*2026-12-22, thread "Check the strict inner interchange proof", at the coordinator's request. The objects are `groupoid-core.md` §1.18 (PR 2071), and the corrected higher-cut sketch in `conjectures/outbox/invertibility-cores-exactness-r6.md` (PR 2076). By hand, argument level. §§4–6 are new.*
+
+> **Second reading 2026-12-22** (`groupoid-core-higher-cuts-second-reading-2026-12-22.md`): §§4–6 are correct, given DESC^∘. Two repairs of wording: in §§6.1–6.2 the test on a cover must include the hypothesis (R1), and h is restricted to stage points first (R2). §2's repair is correct; the one by L₁(1_T) is the one to keep.
 
 ## 1. Verdict
 

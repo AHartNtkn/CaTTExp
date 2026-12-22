@@ -158,9 +158,9 @@ DESC₁ is "maps over S between glued fibrations are glued from compatible maps"
 | DESC-grpd for diagrams of groupoids | **derived**: Lemma G0 below makes every map into a groupoid cocartesian, so the schema applies with no condition |
 | DESC-grpd for coproducts (finite discrete index), U-⊔ | **derived**: Prop. U below |
 | DESC-grpd for a general groupoid index of arbitrary objects | **derived** from the object-mark clause (O-colim) (`object-marks.md` §7: a pseudo colimit of grpd objects is grpd, for any index, so colim_K ⊤ is grpd); proof as for Prop. U with ⊤ ⊔ ⊤ replaced by colim_K ⊤ |
-| DESC-tr | still its own clause; whether it follows from the finite-colimit schema is open: first round answered 2026-12-14 (`conjectures/answered/truncation-descent-2026-12-14.md`, partial: TD(−1) fully faithful; all levels from external sequential van Kampen colimits, not available here), follow-up answered 2026-12-14 (`conjectures/answered/truncation-descent-r2-2026-12-14.md`, partial: SVK not necessary; with slice exponentials TD(n) is fully faithful at every level; essential surjectivity open; no round 3, in house) |
+| DESC-tr | **derived** from the schema at μ = all and INIT (2026-12-22, `truncation-descent-derivation.md`, independently checked). Two researcher rounds without INIT's non-polynomial sources left it open (`conjectures/answered/truncation-descent-2026-12-14.md`, `-r2-`) |
 
-So the descent part of the list is **one LIFT schema over a computed shape, one mark clause, and DESC-tr**.
+So the descent part of the list is **one LIFT schema over a computed shape and one mark clause** (DESC-tr is a lemma).
 
 **Lemma G0 [proved here, sketch].** If B is a groupoid (every cell invertible, by marks), every map p : E → B is a cocartesian fibration. *Proof.* Put ℓ(e, f : pe → b) := 1_e. The unit (e, f) → r(1_e) = (e, 1_{pe}) is (1_e, f⁻¹), invertible. For τ : e′ → e″ in E, maps 1_e → τ in [⟦D¹⟧, E] are determined by their first component u : e → e′, and so are maps (e, f) → (e′, pτ) in p ↓ B, since the second component is forced to be pτ ∘ pu ∘ f⁻¹ (unique up to a contractible choice because f is invertible). So ℓ ⊣ r with invertible unit. The inverses come from (DES). ∎
 

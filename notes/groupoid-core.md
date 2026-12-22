@@ -273,6 +273,14 @@ Proof. Take h = 1_W. The lift s : W → c_{k−1}W has ι s ≅ 1_W. From ι s �
   - the INIT nesting in S78(a3).
 - For the k-cores (k ≥ 2), the comparison is between keeping them primitive (S_inv, S_used) and DENS, unless (ix)(b) finds another term.
 
+**Decision (2026-12-22): S_inv adopted.** Spec §6.9 and the kernel summary now restrict SUB's profiles to invertibility profiles. The reasons:
+- it keeps every model of SUB;
+- it drops SUB's use of closure certificates;
+- it loses only generality nothing uses (no SUB instance with another mark was found);
+- it can be undone.
+
+S_inv was chosen over S_used because it stays general over invertibility profiles (standard 4). The Agda already encoded exactly this: `Binder/Sub.closedMs` accepts only sublists of [inv], and the comments say so. **S_inv⁻** (the core as Theorem P's term) stays open until the gap-mark rules (MIX-refl) and (MIX-iso) are settled in the gap-mark encoding.
+
 **Proposed order.**
 1. Settle (ix)(a), DESC in the decorated model, and (ix)(d), a kernel-level sequent that fails there.
 2. If the decorated model is not a model of the kernel, or no kernel sequent separates it, DENS costs nothing in models. Then try to derive (D) from DESC.

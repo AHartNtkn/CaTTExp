@@ -1,0 +1,42 @@
+-- Lemma G of notes/r222-full-kernel.md §3.4, levels 1 and 2, in the
+-- forward-cell form of notes/reviews/r222-fibre-uniqueness-2026-12-22.md §2.
+-- u : x -> y is inv; uv := inv_l(u) : y -> x; q := inv_lam(u) : uv ; u => 1_y.
+-- P = (uv ; u) ▷ -, E = 1_y ▷ - on the hom K(y, z).
+import "../../../checker/vignettes/02-lax-naturality.ktt"
+
+-- Level 1: q ◁ v : P v => E v is a term and is inv (INV-fac: q is an inv factor
+-- of positive hom-dimension, inv by DES-inv).
+check "level 1: q whiskered by a 1-cell" (x y : *) (u : x -> y)^inv (z : *) (v : y -> z)
+  : comp(comp(inv_l(u), u), v) -> comp(id(y), v)
+  := whiskR(inv_lam(u), v)
+check "level 1: it is inv" (x y : *) (u : x -> y)^inv (z : *) (v : y -> z)
+  : comp(id(y), v) -> comp(comp(inv_l(u), u), v)
+  := inv_l(whiskR(inv_lam(u), v))
+
+-- Level 2: for a 2-cell a : v => v' of K(y, z), the forward Gray cell q ⊗ a is
+-- the interchanger from C-[P a] = (P a) ; (q ◁ v') to C+[E a] = (q ◁ v) ; (E a),
+-- and it is inv (INV-fac). This is (∗) at m = 2; no inverse interchanger is formed
+-- except as the DES inverse of this single cell.
+check "level 2: (∗), C-[P a] => C+[E a]" (x y : *) (u : x -> y)^inv (z : *) (v v' : y -> z) (a : v -> v')
+  : vcomp(whiskL(comp(inv_l(u), u), a), whiskR(inv_lam(u), v'))
+    -> vcomp(whiskR(inv_lam(u), v), whiskL(id(y), a))
+  := ich(inv_lam(u), a)
+check "level 2: it is inv" (x y : *) (u : x -> y)^inv (z : *) (v v' : y -> z) (a : v -> v')
+  : vcomp(whiskR(inv_lam(u), v), whiskL(id(y), a))
+    -> vcomp(whiskL(comp(inv_l(u), u), a), whiskR(inv_lam(u), v'))
+  := inv_l(ich(inv_lam(u), a))
+
+-- Mirror (postcomposition): x ⊗ p for the witness p := inv_rho(u) : u ; inv_r(u) => 1_x
+-- in the later hom; (INV-fac) is symmetric.
+check "mirror, level 2: b ⊗ p is inv" (w x : *) (s s' : w -> x) (b : s -> s') (y : *) (u : x -> y)^inv
+  : alpha_first(b, inv_rho(u)) -> beta_first(b, inv_rho(u))
+  := inv_l(ich(b, inv_rho(u)))
+
+-- Controls: without the mark there is no DES witness, and an interchanger with
+-- no inv factor stays directed.
+fail "control: u unmarked has no witness" (x y : *) (u : x -> y) (z : *) (v : y -> z)
+  : comp(comp(inv_l(u), u), v) -> comp(id(y), v)
+  := whiskR(inv_lam(u), v)
+fail "control: an interchanger with no inv factor is not inv" (y : *) (g h : y -> y) (c : g -> h) (z : *) (v v' : y -> z) (a : v -> v')
+  : alpha_first(c, a) -> beta_first(c, a)
+  := inv_l(ich(c, a))

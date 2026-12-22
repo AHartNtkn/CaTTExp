@@ -91,3 +91,29 @@ The inputs are those already listed: (3.1), (5.2), D6 §§1–3, Lemmas G and T.
 |---|---|
 | Reading of the replaced Step 1 by someone other than its writer | "Take over orphaned invertibility and colimit items" (author of the theorem) |
 | B23 in L for pasting Γ: (Dⁿ)° ⊗ Γ and π as L-data, and S23 for 𝔉-images | same thread (owner of S37(e′)) |
+
+## 7. Second reading of the replaced Step 1 (2026-12-22, thread "Take over orphaned invertibility and colimit items")
+
+*This reader wrote the theorem, but not the replacement in §2. Verdict: **the replacement passes.** The points checked are below, and nothing needed changing.*
+
+- **Wrong-direction diagram.** The objection to the old text is correct. Raw multitensor maps go E′(E′, …) → E′, so V ↦ E′_V is not a diagram on chains. The old conclusion used only the strict side, which is a genuine diagram, so it was not salvageable as written.
+- **G_H is a functor on 𝓕^op.** Any subset of the levels of a flag is a subflag.
+  - Dropping a level U_i with i < n, including U₀ when n ≥ 1, is multitensor substitution inside the blocks cut by U_{i−1}.
+  - Dropping U_n is the E′-category composition E′_k(H(v₀, v₁), …) → H(v₀, v_k).
+  - Two drops commute by the associativity of substitution and of composition. So the value on a composite does not depend on the order of the drops.
+- **Membership condition.** A generator x of A_× is a root with outer zero-image T and arguments y_i in the homs between consecutive vertices of T ∪ {a, b}. In a path wedge every cell passes through every intermediate vertex, so
+  - x ∈ E′_{U₀}(…) exactly when T ⊆ U₀;
+  - its arguments lie in the nesting of φ restricted to their intervals, with innermost inputs the full homs between consecutive vertices of U_n.
+
+  Adding T as a new bottom level leaves every restriction unchanged, because T meets no interval's interior. So P_x is closed under φ ↦ φ ∪ {T}, and it contains {T}. P_x is closed under subflags because each G_A(ψ ⊂ φ) map is an inclusion of sub-computads of A_× (r2 Part XIII). The zigzag φ ≤ φ ∪ {T} ≥ {T} of monotone maps on P_x contracts it.
+- **Lemma C.** P_x is closed under the maps of 𝒬, so in 𝒬 = 𝓕^op it is upward closed. Extension by ∅ along an upward-closed subposet is the left Kan extension, since each comma category has a terminal object or is empty. Its homotopy colimit is N(P_x) ⊗ D^k ≃ D^k.
+  - Each skeletal stage is an objectwise pushout along objectwise cofibrations between cofibrant objects, so it is a homotopy pushout of diagrams.
+  - The attaching maps of x lie in G(q)^{(k−1)} for q ∈ P_x, because G(q) is a sub-computad.
+  - The sequential colimit is along cofibrations.
+
+  So hocolim G → A is weak.
+- **Comparison.** The strict homs of 𝔉(Δ) form an E′-category, since 𝔉(Δ) is an L-model. So G_ν is defined. G_A → G_ν is weak by (3.1) on arbitrary inputs, level by level. G_ν(φ) → νS_{max φ} is Lemma T at each level: the inputs at each level are ν of strong Steiner tensors. Dropping U_n on the strict side is the inclusion ν(⊗K) ⊆ νK(block) of tensor words, so the maps are natural, by strict-image naturality.
+- **Cofinality.** In 𝒮^op, V → V′ iff V′ ⊆ V, and V ↦ νS_V is a functor on it. For W ∈ 𝒮 the comma category of max is the poset of flags of 𝒮_{⊆W}. That is the subdivision of a poset with top W, so it is contractible.
+- **Indexed Lemma G.** For a basis generator x of K_×, {V : x ∈ S_V} is the set of nonempty subchains of the intermediate vertices that x passes through. That set is nonempty, because x is a crossing word, and it has a top. It is closed under the maps of 𝒮^op. So Lemma C applies to V ↦ B_{S_V}, and with B_{S_V} → νS_V trivial fibrations this gives hocolim νS_V ≃ B_× ≃ νK_×.
+
+So Step 1 holds at argument level, on the inputs listed in the theorem. Theorem HSS stands at argument level, with the amendments of §§1–2.

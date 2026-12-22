@@ -1,6 +1,6 @@
 # R6 follow-up | The quotient map, decorated comparisons and pasting presentations
 
-This is a follow-up to [§§6–8 of the R6 analysis](semistrict-surface-heads-r6-analysis.md). I address two gaps in the [reduction as of 795adc98](https://github.com/AHartNtkn/CaTTExp/blob/795adc98/notes/conservativity-reduction.md). The two arguments are independent.
+This is a follow-up to [§§6–8 of the R6 analysis](semistrict-surface-heads-r6-analysis-2026-12-22.md). I address two gaps in the [reduction as of 795adc98](https://github.com/AHartNtkn/CaTTExp/blob/795adc98/notes/conservativity-reduction.md). The two arguments are independent.
 
 1. For the wide pure theory I obtain a stronger result than reflection of inhabitation, **conditional on the arity, model structure and chart resolution inputs specified below**. The canonical map to the free semistrict algebra is a weak equivalence. This gives contractible **decorated** comparisons, with a change-of-context operation that still works after evaluating a witness as a raw term. The key extra construction is the rank argument on one arrow with a prescribed family of points at its target.
 2. For the restricted word proposal I give the union proof and a finite stabilization argument for common presentations around loops. There is also a short obstruction to the claimed exclusion of the scalar example by that proposal.
@@ -164,7 +164,7 @@ The same construction handles a finite zigzag of changes of **whole pure computa
 
 In the path interpretation of the raw model structure, edges between terms with fixed boundaries can be read as invertible comparisons, and higher faces as comparisons relative to their boundaries. Equivalently use the globe cylinder models for the homotopy function complexes. The interpretation uses the cylinder comparison of [the compound-face argument](https://github.com/AHartNtkn/CaTTExp/blob/795adc98/notes/reviews/brep-compound-faces-2026-12-22.md). A change of model for these spaces must carry the decorating homotopies along. One can also keep the homotopy fibres as spaces until selecting a finite diagram of representatives.
 
-The raw projections of coinductively invertible cells over a finite unmarked computad have finite evidence by the size argument in [§6.2](semistrict-surface-heads-r6-analysis.md). The argument there only needs an inverse diagram in the free raw algebra after projection. Forgetting input marks when constructing the pure comparisons is safe in that direction. Restoring them preserves the evidence. In the full signature the constant FULL argument turns it into a literal mark. This observation does not declare an arbitrary equivalence in a presentation with formally adjoined inverses to be a pure coherence.
+The raw projections of coinductively invertible cells over a finite unmarked computad have finite evidence by the size argument in [§6.2](semistrict-surface-heads-r6-analysis-2026-12-22.md). The argument there only needs an inverse diagram in the free raw algebra after projection. Forgetting input marks when constructing the pure comparisons is safe in that direction. Restoring them preserves the evidence. In the full signature the constant FULL argument turns it into a literal mark. This observation does not declare an arbitrary equivalence in a presentation with formally adjoined inverses to be a pure coherence.
 
 **Scope.** This is a homotopy-fibre version of the desired coherence statement. It does not prove that \(e_\infty\) is a trivial fibration. For instance, the square attached to a comparison need not be constant. Erasing the square and asserting that the raw comparison has literally the identity label would require another argument. Nor may one transport an arbitrary unlabelled loop as though it had that square. The self-braiding test in R6 is precisely a case in which such a square cannot be inferred from a strict Gray image.
 
@@ -249,7 +249,7 @@ The shared \(q\) has exactly one value in each substitution. Changing just one f
 
 In particular [the new R₂ Step 1 at 9d6fff13](https://github.com/AHartNtkn/CaTTExp/blob/9d6fff13/notes/conservativity-reduction.md) cannot keep the other child and shared disk fixed. The two intermediate expressions \(A*_2\beta\) and \(\alpha*_2 B\) are both ill typed. There are no changing head atoms at all in this example. Replacing the simultaneous cylinder by steps on atoms with reflexive shared disks has not been justified. This refutes the stated exclusion and that proof step. It does **not** show that the surface admits an exchange, that the two orders of \(\alpha,\beta\) are identified, or that conservativity fails.
 
-The companion [raw test](semistrict-surface-heads-r6-followup.ktt) checks both complete pairs and both failed hybrids. Its last declarations exhibit the distinct right and left unitors of the shared face and a comparison between them. The existence of that comparison is useful for a simultaneous cylinder construction. It does not make the two raw face terms definitionally equal.
+The companion [raw test](semistrict-surface-heads-r6-followup-2026-12-22.ktt) checks both complete pairs and both failed hybrids. Its last declarations exhibit the distinct right and left unitors of the shared face and a comparison between them. The existence of that comparison is useful for a simultaneous cylinder construction. It does not make the two raw face terms definitionally equal.
 
 
 ## 5. Index changes and computed shapes
@@ -276,7 +276,7 @@ Only raw pure terms are required in the projected assignment. The path version w
 
 ### 5.2. A target for transported shape comparisons
 
-Here is a useful distinction concerning row C. Suppose \(F\) is one of the pure shape constructions, on a family of indices as in §5.1. Use the supplied-change action for \(F\) on this family, including modifications and higher compositions, as in [§7 of the R6 analysis](semistrict-surface-heads-r6-analysis.md). In this paragraph the needed input is that the action gives a coherent diagram of equivalences of the raw shapes on the groupoid of decorated changes. For a relative construction take the diagram over the relevant faces. This hypothesis concerns **changes with fillers**. It is stronger than knowing that the output shapes at the two ends happen to be equivalent.
+Here is a useful distinction concerning row C. Suppose \(F\) is one of the pure shape constructions, on a family of indices as in §5.1. Use the supplied-change action for \(F\) on this family, including modifications and higher compositions, as in [§7 of the R6 analysis](semistrict-surface-heads-r6-analysis-2026-12-22.md). In this paragraph the needed input is that the action gives a coherent diagram of equivalences of the raw shapes on the groupoid of decorated changes. For a relative construction take the diagram over the relevant faces. This hypothesis concerns **changes with fillers**. It is stronger than knowing that the output shapes at the two ends happen to be equivalent.
 
 Choose a reference index \(0\) and decorated changes \(u_i:i\to 0\) coherently, using §5.1. The category consisting of the presentations and these changes has contractible mapping spaces and every arrow is an equivalence, so the choices and their higher triangles can be made simultaneously. Set
 \[
@@ -311,7 +311,7 @@ Consequently the results above give a substitution-stable decorated comparison f
 Run the following from the repository root with the native checker on the path.
 
 ~~~sh
-kcheck notes/conjectures/outbox/semistrict-surface-heads-r6-followup.ktt
+kcheck notes/conjectures/answered/semistrict-surface-heads-r6-followup-2026-12-22.ktt
 ~~~
 
 The 21 items check raw formation, both simultaneous tuples, rejection of the mismatched argument pairs, and the seam comparisons. The rank, homotopy and refinement arguments are paper arguments. In particular this file supplies no machine test of the operadic inputs or of conversion.

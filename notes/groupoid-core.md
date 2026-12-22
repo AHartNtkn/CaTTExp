@@ -663,6 +663,10 @@ Whether the same commutation also bears on DESC-tr is not yet checked. Its first
 - (C-ker) has the same shape. The kernel-pair constructor contracts every stage-n pair one stage later. To conclude that t is monic, one needs q ×_Y q to be effectively surjective onto T ×_Y T, which is again a pullback-stability property.
 - The request already states the weaker form ("it is enough that e detects m"), so it needs no change for this.
 
+**Gluing lemma from points only (2026-12-22; `reviews/truncation-from-homs-points-only-check-2026-12-22.md` §5, PR 2024, by hand, argument level).** If M → W is monic and a cocartesian fibration, and every groupoid-parametrised point of W factors through M, then M ≃ W. The proof uses descent and the point test (P) of item 6. It does not use item 3's mixed-cell test.
+
+*Consequence to check [in-house sketch, unchecked].* In the low-cut reduction, the gluing lemma is applied to P := W ×_Y C → W. The positive globes of A_0 then serve only to feed the gluing lemma; the comma criterion for P → W at levels below d comes from pseudo families and (P), and at level d from the boundary constructor. If that is right, A_0 can be cut down to its points, A_0 := Core(Y). This would remove the assumed globe family 𝔻 → N and its exponential (G7) from the request. It needs a check of where -low-cuts §3 and -boundary use the positive globes of the evaluation. The request stays correct without it, so it is not changed now.
+
 ## 2. The former SUB
 
 ### 2.1 Rules

@@ -228,3 +228,6 @@ Core/FillersExamples.v
 Core/Shared.v
 Core/SharedProduce.v
 Core/SharedExamples.v
+Core/Contract.v
+Core/ContractInduction.v
+Core/ContractExamples.v

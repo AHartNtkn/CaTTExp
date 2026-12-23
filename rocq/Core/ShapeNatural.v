@@ -42,7 +42,7 @@ Fixpoint outer_tm (t : Tm H) : Prop := match t with
   | former k ix s => (k = cell plain_name \/ (map_data m ix = ix /\ (ix = d_nil -> defs k = None))) /\ outer_sub s end
 with outer_sub (s : Sub H) : Prop := match s with sub_empty => True | sub_extend s t => outer_sub s /\ outer_tm t end.
 Fixpoint outer_ty (A : Ty H) : Prop := match A with
-  | star => True | arr B t u | eqv B t u => outer_ty B /\ outer_tm t /\ outer_tm u | tformer _ _ _ => False end.
+  | star => True | arr B t u | eqv B t u => outer_ty B /\ outer_tm t /\ outer_tm u end.
 Fixpoint outer_ctx (G : Ctx H) : Prop := match G with empty => True | extend G A => outer_ctx G /\ outer_ty A end.
 
 Lemma rule_free : defs (cell plain_name) = None.
@@ -54,7 +54,7 @@ Lemma cell_image c ix0 ix r : coh_rows_with cell (same_head eq_name) in_patterns
 Proof. intros here. exact (separate_itself KT defs (cell c) ix0 ix r apart here). Qed.
 Lemma extra_fixed k ix r s : in_patterns k = true -> term_rows H T' k ix = Some r -> sub_len s = len (arity r) ->
   map_tm m (former k ix s) = former k ix (map_sub m s).
-Proof. intros e here length. destruct k as [c'|n| | | |]; try discriminate e. exact (mm_image KT multimap (fun _ _ => eq_refl) defs apart n ix r s here length). Qed.
+Proof. intros e here length. destruct k as [c'|n| | | | |]; try discriminate e. exact (mm_image KT multimap (fun _ _ => eq_refl) defs apart n ix r s here length). Qed.
 
 Fixpoint outer_ctx_fixed G (d : ok_ctx H T' G) {struct d} : outer_ctx G -> map_ctx m G = G
 with outer_ty_fixed G A (d : ok_ty H T' G A) {struct d} : outer_ty A -> map_ty m A = A
@@ -63,7 +63,7 @@ with outer_sub_fixed G s D (d : ok_sub H T' G s D) {struct d} : outer_sub s -> m
 Proof.
   - destruct d as [|G A wG wA]; [reflexivity|]. intros [h1 h2]. change (extend (map_ctx m G) (map_ty m A) = extend G A).
     now rewrite (outer_ctx_fixed _ wG h1), (outer_ty_fixed _ _ wA h2).
-  - destruct d as [G|G A t u ? a b c|G A t u ? a b c|]; cbn [outer_ty]; [reflexivity|..|intros []]; intros (h1 & h2 & h3).
+  - destruct d as [G|G A t u ? a b c|G A t u a b c]; cbn [outer_ty]; [reflexivity|..]; intros (h1 & h2 & h3).
     + change (arr (map_ty m A) (map_tm m t) (map_tm m u) = arr A t u). now rewrite (outer_ty_fixed _ _ a h1), (outer_tm_fixed _ _ _ b h2), (outer_tm_fixed _ _ _ c h3).
     + change (eqv (map_ty m A) (map_tm m t) (map_tm m u) = eqv A t u). now rewrite (outer_ty_fixed _ _ a h1), (outer_tm_fixed _ _ _ b h2), (outer_tm_fixed _ _ _ c h3).
   - destruct d as [|G D A t u s pas pc pt side wd ty args|G k ix r s found all args]; [reflexivity|..].
@@ -143,7 +143,7 @@ Lemma outer_dgen k j : outer_tm (dgen st mm k j). Proof. apply outer_st. Qed.
 
 (* Coherences *)
 Lemma outer_coh D A s : outer_sub s -> outer_tm (coh_ cell D A s).
-Proof. intros h. unfold coh_, coherence. destruct (contract _ _ D) as [[[G k] l]|]; cbn; [split; [left; reflexivity|]|]; exact h. Qed.
+Proof. intros h. unfold coh_, coherence. destruct (option_map _ (contract _ _ D)) as [[[G k] l]|]; cbn; [split; [left; reflexivity|]|]; exact h. Qed.
 Lemma outer_restr a c k f e : outer_tm f -> outer_tm (restr st mm cell a c k f e).
 Proof.
   intros hf. apply outer_coh, outer_sl. unfold outer_objs, gens_at.

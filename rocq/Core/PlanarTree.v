@@ -186,6 +186,9 @@ Definition cell_case (G0 : Ctx K) (B : Ty K) (s t : Tm K) : bool :=
   | _ :: _, [(_, (n0, _))] =>
       let path := chain (length cs) cs n0 in
       Nat.eqb (length path) (S (length cs)) &&
+      (* no node is the source of two cells, so the chain does not depend on
+         the order of the cells *)
+      forallb (fun '(_, (a, _)) => Nat.leb (count a (map (fun '(_, (a', _)) => a') cs)) 1) cs &&
       Nat.eqb (length (objs G0) + length (all_nodes G0) + length cs) (length (es G0)) &&
       match node_io B, total G0 (tl path), total G0 (removelast path), value 50 G0 s, value 50 G0 t with
       | Some (xs, z), Some (ts, ls, r), Some (tg, ls', r'), Some v, Some w =>
@@ -494,6 +497,6 @@ Definition tree_rows (k : K) (ix : Data K) : option (row K) := match k with
   | rule c => coh_rows_with rule pname_eqb tree_extra tree_accept c ix
   | mmh m => mm_rows mmh m ix end.
 Definition tree_table : table K := {|
-  term_rows := tree_rows; type_rows := fun _ _ => None;
+  term_rows := tree_rows;
   same_name := pname_eqb; same_name_sound := pname_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.

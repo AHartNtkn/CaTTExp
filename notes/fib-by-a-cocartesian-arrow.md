@@ -1,6 +1,6 @@
 # Fib(X) with "ℓ is cocartesian": the outbox note on descent compared with the sheet
 
-*2026-12-23, "Decide whether the kernel needs marks". Argument level, by one author. A first reader of §3 found the outline right ("Build one integrated Agda kernel", reviewing PR 3624). The points left implicit are now written out, and were read again in `reviews/pr-3639-rows-check-2026-12-23.md` §2 (holds). The contexts of §3 are checked in Rocq (`rocq/Core/CocartesianForm.v`). It compares `conjectures/answered/descent-by-lifting-2026-12-23.md` and `conjectures/answered/descent-by-lifting-notes-2026-12-23.md` (commit e1dbd7a5) with Fib(X) of `spec/kernel-summary.md` §7 and `fibrations-by-lifts.md`. f ; g is f first.*
+*2026-12-23, "Decide whether the kernel needs marks". Argument level, by one author. A first reader of §3 found the outline right ("Build one integrated Agda kernel", reviewing PR 3624). The points left implicit are now written out, and were read again in `reviews/pr-3639-rows-check-2026-12-23.md` §2 (holds); the whole note is read in `reviews/fib-by-a-cocartesian-arrow-check-2026-12-23.md`. It is on the sheet now, §7. "Present form" and "the sheet" below mean the form before it. The contexts of §3 are checked in Rocq (§6). It compares `conjectures/answered/descent-by-lifting-2026-12-23.md` and `conjectures/answered/descent-by-lifting-notes-2026-12-23.md` (commit e1dbd7a5) with Fib(X) of `spec/kernel-summary.md` §7 and `fibrations-by-lifts.md`. f ; g is f first.*
 
 ## 1. Answer
 
@@ -72,11 +72,11 @@ As a sentence that explains the four entries, "a section of Arr(E) → (p ↓ X)
 - The two pullback squares and "c lifts from b(e) to d(h(e))" say the same as the sheet's two Inv clauses together with (glue-tr). On the sheet G is a given pseudo pushout, so the third clause is derived. I would keep that: with G unspecified the rule needs the clause on c, and it needs the general lax pushout as a base. The squares are a good picture for the text.
 - I have not checked §§4 and 5 of the notes. "Verify the repaired inner interchange proof" checks the proofs.
 
-## 6. What changes in Rocq
+## 6. In Rocq
 
-- **`Core/FibData.v`.** `below_sig` becomes `cocart_sig`, `P_map` becomes `chi`. `P_k`, `P_r`, `path_first`, `path_to`, `back_of`, `lift_ctx`, `lax_square` and the section `Image` (`im_o`, `im_l`, `im_c` and their squares) are no longer in any definition. `move` and `im_*` can stay as derived terms in a file of their own, if a proof needs them.
-- **`Core/Desc.v`.** The rows do not change as text. Parts 0–3 of a case (α, o, ℓ, c) have the same types as now. The types of parts 4 and 5 (the inverse) change with `fib`.
-- **`Core/Structures.v`** still has to accept the entry r, a cell of type ≡ between cells between maps. Its ends are now two composites, without the path along φ.
-- `FibDataExamples.v`, `DescExamples.v`, `CircleExamples.v` and `InvertibleLift.v` follow.
-
-Checked now, in `Core/CocartesianForm.v`, with stand-in rows for R as there are for Q: both contexts are well formed, χ has its type over a generic arrow a, and `move` has its type over the generic family. The parts of `move` at a point of L are checked as in step 2. Not checked: step 1, the cell between maps in step 2, and step 3.
+- `rocq/Core/FibData.v` has the new form: `chi`, `cocart1` and `cocart2` (an inverse of χ(a), as two entries), `fib` and `fib_map`. The terms o′ and c′ of the image of a lift are gone.
+- `rocq/Core/CocartesianForm.v` has Q, `move`, its candidate inverse `move_back`, and the map P of the earlier form. They have their types over the generic family, and at a point of L the formulas of `move` take the parts of χ(ℓ) to those of P.
+- `rocq/Core/CocartesianEquiv.v` has steps 1 and 2 of §3: both composites of `move` and `move_back` are identities, and χ(ℓ) ; `move` ≡ P as a cell between maps. Each composite of lifts is computed by one use of (nat), at C := (h ; Φ(τ) ≡ Φ(σ)), without looking at the entries (`rocq/Core/LastLifts.v`). Step 3 is `rocq/Core/FactorisationForm.v`: an inverse of χ(ℓ) gives one of P, and back.
+- `rocq/Core/InvertibleLiftEquiv.v`: the lift of an invertible cell, with ℓ := 1_g, is cocartesian. So every map to a groupoid is a fibration in the new form (`rocq/Core/GroupoidFibrations.v`).
+- `rocq/Core/Desc.v` did not change as text. The types of parts 4 and 5 of a case, the inverse, changed with `fib`.
+- All of it is checked in the kernel's own table, since `Structures.v` accepts the entry r.

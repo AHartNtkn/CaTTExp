@@ -15,7 +15,7 @@ The kernel makes eleven assumptions, on top of contexts, substitution and operat
 7. **(nat-β)** (§6). At the identity, the cell that (nat) gives is the one that was put in.
 8. **(prod)** (§6). The product is the tensor with its mixed cells inverted.
 9. **(img)** (§8). A full image has no objects besides those it was made from.
-10. **(cells)** (§8). A map that is an equivalence on cells of every dimension is an equivalence.
+10. **(cubes)** (§8). A map that is an equivalence on cubes of every dimension is an equivalence.
 11. **(effective), descent** (§7). Families on the pieces of a glued object, with a map between them over the overlap, glue to a family on the whole that restricts to the given ones.
 
 *How they are counted.* One assumption is one statement made for one reason, even if it has several rules or cases. Other ways to count give other numbers, so these are the places where it matters:
@@ -299,7 +299,7 @@ Tests of the definition, such as that 1_X is a fibration, are in `notes/fibratio
 
 **Variance.** The definition above is the *cocartesian* one, Fib = Fib^+. The *cartesian* one, Fib^−, has T E := X ↓ p, with dom in place of cod, ℓ : α → pr, L and R with their cells reversed (ℓ is cartesian), and the comparison of a map of fibrations in the other direction. Descent is assumed for Fib^+ only, and the statements for Fib^− are derived (§11).
 
-**Side.** A cell between maps W → C stands in the gap after W or before it (§5). In the definitions above all of them stand after: maps into [⟦D¹⟧, X] are multimaps (W, ⟦D¹⟧ ▸ X), and w, m, k and ℓ are such cells. This is the side ◁. With all of them before, and multimaps (⟦D¹⟧, W ▸ X) for [⟦D¹⟧, X], one gets the definitions at the side ▷. Fib means Fib at ◁ if no side is written. The two sides differ only over a base with directed 2-cells: for f ⇒ g, families at ◁ are covariant in this 2-cell and families at ▷ contravariant. So variance and side together give the four variances of fibrations over a 2-category (`notes/descent-four-variances.md` §1). *The mirror* reverses the order of all inputs and, inside every object, the direction of the cells of even dimension. It exchanges the sides, and it sends every rule of this sheet to a rule of this sheet or to a derived one: (arrow) (§11); (cells), (img), `grpd_k` and `trunc n` because the mirror disks are the disks, the left suspension being the right one with the inner faces exchanged (`notes/descent-four-variances.md` §7, Lemma R, read once and repaired); the coherence rule instance by instance (`notes/reviews/coherence-rule-mirror-check-2026-12-23.md`, read). Core goes to the mirror definition of the same object. So what is derived for one side holds for the other, by the mirrored derivation.
+**Side.** A cell between maps W → C stands in the gap after W or before it (§5). In the definitions above all of them stand after: maps into [⟦D¹⟧, X] are multimaps (W, ⟦D¹⟧ ▸ X), and w, m, k and ℓ are such cells. This is the side ◁. With all of them before, and multimaps (⟦D¹⟧, W ▸ X) for [⟦D¹⟧, X], one gets the definitions at the side ▷. Fib means Fib at ◁ if no side is written. The two sides differ only over a base with directed 2-cells: for f ⇒ g, families at ◁ are covariant in this 2-cell and families at ▷ contravariant. So variance and side together give the four variances of fibrations over a 2-category (`notes/descent-four-variances.md` §1). *The mirror* reverses the order of all inputs and, inside every object, the direction of the cells of even dimension. It exchanges the sides, and it sends every rule of this sheet to a rule of this sheet or to a derived one: (arrow) (§11); (cubes), which has no side, and (img), since a map is fully faithful at one side iff it is at the other (`notes/cubes-in-place-of-disks.md` §§2, 5, read in `notes/reviews/cubes-in-place-of-disks-check-2026-12-23.md`); the coherence rule instance by instance (`notes/reviews/coherence-rule-mirror-check-2026-12-23.md`, read). Core goes to the mirror definition of the same object. So what is derived for one side holds for the other, by the mirrored derivation.
 
 **Descent: one rule** (§10), (effective): *families on the pieces of a glued base, with a map between them over the overlap, glue to a family over the base, and its restrictions to the pieces are the given ones.* It is read at the type ∼ ∈ {→, ≡} of the gluing cell, and at either side w. The text below is for the side ◁. For ▷, read I ⊗ A for A ⊗ I and fibrations at ▷ throughout. It is an assumption, and it gives ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`), through the operations of §11. The two bases are these. At ∼ = ≡, S := B ⊔_A C is the pseudo pushout (§6) of j : A → B and k : A → C. At ∼ = →, S := A ⊗ I is the Gray cylinder, I := ⟦D¹⟧, with ends ι₀, ι₁ : A → S, defined as its universal multimap at the points 0 and 1 of I, and generating cell c : ι₀ ⇒ ι₁. The general lax pushout B ⊔^→_A C is the pseudo pushout of B ⊔ C ← A ⊔ A → A ⊗ I, so the cylinder is the only base needed at →.
 
@@ -347,18 +347,18 @@ Core(Y) says that the squares of X ⊗ I are invertible. *Derived* from (effecti
 
 ### The full image (ch. 6 §6.8)
 
-The full sub-object is an initial model. (img) says what its objects are, and (cells) says when a map is an equivalence. Both are operation symbols (§10).
+The full sub-object is an initial model. (img) says what its objects are, and (cubes) says when a map is an equivalence. Both are operation symbols (§10).
 ```
 Img(g) := μ( X over L;  j : G → X over g;  d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d′ ∘ c ≡ 1 )
           for g : G → L;   c is the comparison, so Img(g) → L is fully faithful
-D        := μ(X;  p : X → ℕ;  a : ⊤ → X;  s, t : ℕ → X;  c : p ; s → p ; t),   X over ℕ, with a over 0, s and t over suc, c over 1          all disks
-[D, X]   := ∀(q : W → ℕ,  e : D ↓ W → X),       Cell(X) := Core([D, X])                                        the cells of X of all dimensions
+Q        := μ(X;  p : X → ℕ;  a : ⊤ → X;  m : (X, ⟦D¹⟧ ▸ X)),   X over ℕ, with a over 0, and m over suc after p of its first input          all cubes
+[Q, X]   := ∀(q : W → ℕ,  e : Q ↓ W → X),       Cube(X) := Core([Q, X])                                        the cubes of X of all dimensions
 (img)     L, G : ⋆,  g₀ : G → Core(L),  i : Inv(G → G ×_{Core L} G)                                    ⟹   Inv(G → Core(Img(ι ∘ g₀)))
-(cells)   X, Y : ⋆,  f : X → Y,  i : Inv(Cell(f))                                                      ⟹   Inv(f)
+(cubes)   X, Y : ⋆,  f : X → Y,  i : Inv(Cube(f))                                                      ⟹   Inv(f)
 ```
-The premise i says that g₀ is monic. So G is a groupoid, since Core(L) is one, and the map G → Core(Img(ι ∘ g₀)) needs that (ch. 6 §6.8). In words: a full image has no objects besides the given ones, and a map is an equivalence if it is one on cells of every dimension. ℕ is a groupoid, so D ↓ W is the pullback D ×_ℕ W. The disks here are built with ⊗. By (tensor) they are the disks ⟦Dᵏ⟧. *Derived:* (gen), Inv(Img(ι_B) → B), from (cells). (full), for X → L fully faithful and G monic, a map k : G → Core(X) over Core(L) is invertible iff h : Img(g) → X is. So Img and Core are inverse equivalences between monic families of objects and fully faithful maps. A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
+The premise i says that g₀ is monic. So G is a groupoid, since Core(L) is one, and the map G → Core(Img(ι ∘ g₀)) needs that (ch. 6 §6.8). In words: a full image has no objects besides the given ones, and a map is an equivalence if it is one on cubes of every dimension. The cubes are Q₀ = ⊤ and Q_{k+1} = Q_k ⊗ ⟦D¹⟧. ℕ is a groupoid, so Q ↓ W is the pullback Q ×_ℕ W. *Why cubes:* they have no side, since Q_k ⊗ ⟦D¹⟧ ≃ ⟦D¹⟧ ⊗ Q_k for all k at once, by associativity. The same statement about disks, (cells), is equivalent to (cubes) and derived at either side (§11). *Derived:* (E′) from (cubes), by induction on the dimension of the cubes, and from it (gen), Inv(Img(ι_B) → B). (full), for X → L fully faithful and G monic, a map k : G → Core(X) over Core(L) is invertible iff h : Img(g) → X is. So Img and Core are inverse equivalences between monic families of objects and fully faithful maps. A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
 
-Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s ≡ ι gives Inv(f), from (gen); (FULL-uni), maps into Img(g) from maps whose restriction to the core factors through G, from (E′); (FULL-lift), from d; (FULL-pr) over Core(W), from (CORE-uni) and (img); (INV-pt) over the core, a pseudo cell α with α ∘ ι_W invertible is invertible, from (E′). Wanted results: for (img), an object of a full sub-object has the property (an arrow mapped into Inv(Y) gets inverse data over the core); for (gen), (FULL-uni) and (CORE-uni) for a general W.
+Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s ≡ ι gives Inv(f); (FULL-uni), maps into Img(g) from maps whose restriction to the core factors through G, from (E′); (FULL-lift), from d; (FULL-pr) over Core(W), from (CORE-uni) and (img); (INV-pt) over the core, a pseudo cell α with α ∘ ι_W invertible is invertible, from (E′). Wanted results: for (img), an object of a full sub-object has the property (an arrow mapped into Inv(Y) gets inverse data over the core); for (gen), (FULL-uni) and (CORE-uni) for a general W.
 
 ## 9. h-levels (ch. 9 §9.1)
 
@@ -377,7 +377,7 @@ For n ≥ −1 one equation is enough, since δ_n has a retraction, and a map wi
 
 ## 10. Operation symbols, opaque definitions and the trusted base (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: (prod) (§6), descent, (effective) (§7), (img) and (cells) (§8), and the opaque definitions below.
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: (prod) (§6), descent, (effective) (§7), (img) and (cubes) (§8), and the opaque definitions below.
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. The body may not be a single variable: contraction (§4) looks at whether an end of a cell is a variable, so with such a body a use of o could contract differently after o is replaced by its body. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
@@ -387,24 +387,25 @@ A user cannot add an assumption to the signature. Assumptions are context variab
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
 
-**What is implemented.** No program checks the whole kernel yet. *Rocq* is `rocq/Core/`. Its file `Core/Kernel.v` is one table that joins the coherence rules, (eqv), first and last structures, and opaque definitions. Substitution and uniqueness of types are proved for it. The other formers have tables of their own, which are not joined to it yet. The status of every rule is in `notes/rocq-kernel-against-sheet.md`. *Native* is `checker/`, which is not proved, and which has a judgment that a cell is invertible in place of the types of §4.
+**What is implemented.** No program checks the whole kernel yet. *Rocq* is `rocq/Core/`. "Yes" means that the rule is in its one table, `Core/Kernel.v`, for which substitution and uniqueness of types are proved. "Own table" means that a file states the rule over a table of its own, which is not joined yet. *Native* is `checker/`, which is not proved. The status of every rule, with the owner of what is left, is in `notes/rocq-kernel-against-sheet.md` and ledger S86 for Rocq, and in ledger S94 for the native checker.
+
+The types of `rocq/Core/` do not record the gap of a cell between multimaps, so its table accepts the interchange of §5 in both directions, which is false in Cat_ω (ledger S127). The kernel on this sheet records the gap.
 
 | Rules | Rocq | Native |
 |---|---|---|
-| §§1–2: syntax, (coh) | yes | yes |
-| §4: (coh′), (coh-β), (eqv) | yes, with the contracted entries and what is left displayed; (eqv) between objects and between cells, not in a gap | no |
-| §5: multimaps, composition over two-vertex trees | own table, with a list of objects as an object | yes |
-| §5: coherences over planar trees | own tables, at dimension 2, without gaps or the input word | no |
-| §6: signatures, (form), (lift), (unit), (unit-β), (nat), (nat-β) | yes, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; in place of (unit) and (unit-β) only [υ] ≡ 1_υ at the carriers, and in place of (nat) and (nat-β) only the case (nat-c) of §11 | no: a rule with a limit over a variable model, for initial models, and for limits of diagrams of dimension ≤ 2 |
+| §§1–2: syntax, (coh) | yes; the index of a coherence also stores Γ₀, its order and A₀, which (Δ, A) determine | yes |
+| §4: (coh′), (coh-β), (eqv) | yes; (eqv) between objects, cells and multimaps, not in a gap | yes |
+| §5: multimaps, coherences over planar trees | yes at dimension 2, without gaps or the input word; a multimap is a map out of a list of objects, and planar substitution is still a head of its own | cells in every gap |
+| §6: signatures, (form), (lift) | yes, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; the test on places is an earlier form | first slices |
+| §6: (unit), (unit-β), (nat), (nat-β) | earlier forms: [υ] ≡ 1_υ at the carriers, and the cell at a morphism with a computed type; by contraction only for (shape) | first slices |
 | §6: coinductive objects | one example, streams | no |
-| §6: (arrow) | no. Of the derived (tensor) it has the context Ξ, at (D¹, Dʲ), j ≤ 3, and an own table has (lift) at arrows into a limit for k = 1, 2 | no |
-| §6: object data | the `grpd_1` datum, as a context | no |
-| §6: (prod) | no | no |
-| §§6, 8: (lift), (unit) with inputs beside the carrier, Core | no | no |
-| §7: Fib(X), maps of fibrations | as contexts (`FibData.v`) | no |
-| §7: (effective) | own table | no |
-| §8: Img, (img), (cells) | the two symbols in an own table, over stand-ins for Core, Img and Cell | no: it has a rule for full subobjects in their place |
-| §9: `trunc n` | no | no: a mark with a filler, in a few cases |
+| §6: inputs beside the carrier | (shape) yes; cones over a list and (arrow) at j = 1 in own tables | no |
+| §6: object data `grpd_k` | yes, k ≤ 2 | no: decided as a judgment |
+| §6: (prod) | (A1) only, own table | no |
+| §7: Fib(X), (effective) | yes, on one side of ⊗ | no: it has an earlier rule |
+| §8: Core | the earlier form, as a last structure with the `grpd_1` datum | no |
+| §8: Img, (img), (cubes) | (img) and (cubes), in an own table, over stand-ins for Core, Img and Cube | no: it has a rule for full subobjects in their place |
+| §9: `trunc n` | yes, after a carrier of a first structure, n ≤ 1 | no: a mark with a filler, in a few cases |
 | §10: opaque definitions | yes | yes |
 
 What the native checker accepts beyond the kernel is listed in `checker/README.md`.
@@ -585,7 +586,15 @@ No rule or derivation may use these.
                                       and every h : W → Y with W grpd_k factors through t, uniquely up to ≡
 ```
   T_k(Y) has the objects of Y, and its homs are the (k−1)-cores of the homs of Y. It is made from Core, Img and a classifier of families, by induction on the external number k.
-- **What rests on what.** (1) The rules of §§2, 4 and 5, first and last structures with (arrow), (nat), (prod) and (effective) do not mention Core. (2) Core(Y) (§8) can be formed without knowing that it is a groupoid. Its map can uses (prod) at n = 0, to discard an input. (3) (core-grpd) uses (effective) at → from left to right, and not from right to left. (4) (img) and (cells) mention Core. The type of (img) uses (core-grpd): G is a groupoid because Core(L) is one. So it rests on (effective) at →. The type of (cells) uses only that ℕ is a groupoid, so that D → ℕ is a fibration. This follows from (effective) at ≡, without Core (`notes/groupoids-without-directed-descent.md` §3, read). Nothing in (1) to (3) uses (img) or (cells). (5) (k-core) uses all of these.
+- **Equivalences on cells** (`notes/cubes-in-place-of-disks.md`, argument level, unread).
+```
+D        := μ(X;  p : X → ℕ;  a : ⊤ → X;  s, t : ℕ → X;  c : p ; s → p ; t),   X over ℕ, with a over 0, s and t over suc, c over 1          all disks
+[D, X]   := ∀(q : W → ℕ,  e : D ↓ W → X),       Cell(X) := Core([D, X])                                        the cells of X of all dimensions
+(cells)   X, Y : ⋆,  f : X → Y,  i : Inv(Cell(f))      ⟹   Inv(f),       and the same with c in the gap before the object
+(ff-side) f : X → L is fully faithful with ⟦D¹⟧ after the object      iff      it is with ⟦D¹⟧ before it
+```
+  By (tensor) the fibres of D are the disks ⟦Dᵏ⟧. (cells) follows from (cubes) since every cube is glued from disks, and (cubes) from (cells) since D_k is a retract of Q_k, both for all k at once. (ff-side) makes Img the same object at both sides, so (img) holds at both.
+- **What rests on what.** (1) The rules of §§2, 4 and 5, first and last structures with (arrow), (nat), (prod) and (effective) do not mention Core. (2) Core(Y) (§8) can be formed without knowing that it is a groupoid. Its map can uses (prod) at n = 0, to discard an input. (3) (core-grpd) uses (effective) at → from left to right, and not from right to left. (4) (img) and (cubes) mention Core. The type of (img) uses (core-grpd): G is a groupoid because Core(L) is one. So it rests on (effective) at →. The type of (cubes) uses only that ℕ is a groupoid, so that Q → ℕ is a fibration. This follows from (effective) at ≡, without Core (`notes/groupoids-without-directed-descent.md` §3, read). Nothing in (1) to (3) uses (img) or (cubes). (5) (k-core) uses all of these.
 - **Arrows into a limit.** Let Δ = (Δ₀, r) be a cone whose last entry r : u → v or u ≡ v is a cell of dimension j ≥ 1 between multimaps with source X, and let p : U → U₀ be the map ∀Δ → ∀Δ₀.
 ```
 (lift→)    f, f′ : W → U,   φ : f ; p → f′ ; p,   m : ∂(φ, r)

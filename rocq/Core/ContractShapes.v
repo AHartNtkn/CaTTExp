@@ -199,7 +199,7 @@ Proof.
 Qed.
 Theorem contract_tower : contract r all D = Some (tower_ctx m 0, kap, ids (S (m + m))).
 Proof.
-  destruct (down_all k (le_n _) N (ids N)) as [s [e d]]; [rewrite tower_len; lia|exact down_start|]. destruct d as [dl dleft dgone din dk]. rewrite Nat.add_0_r in *. 
+  destruct (down_all k (le_n _) N (ids N)) as [s [e d]]; [rewrite tower_len; lia|exact down_start|]. destruct d as [dl dleft dgone din dk]. rewrite Nat.add_0_r in *.
   assert (small : S (m + m) <= N) by (rewrite tower_len; lia).
   assert (sk : s = kap).
   { apply sub_ext; [now rewrite dl, kappa_len, tower_len|]. intros i hi. rewrite dl in hi. rewrite <- (dk i hi). symmetry. apply (proj1 (proj2 fixes)). intros x hx. pose proof (proj1 (proj1 (proj2 vars_below) _ _) (din i hi)) as f. rewrite Forall_forall in f. specialize (f x hx).
@@ -225,16 +225,18 @@ Local Notation refl_at := (refl_at cell).
 Local Notation refl_ := (refl_ cell).
 Local Notation v m k := (var (K := K) ((m + k) + (m + k))).
 Lemma coherence_in (r : Ty K -> Tm K -> Tm K) D A s n : sub_in n s = true -> tm_in n (coherence cell r D A s) = true.
-Proof. intros inside. unfold coherence. now destruct (contract r all D) as [[[? ?] ?]|]. Qed.
+Proof. intros inside. unfold coherence. now destruct (option_map arranged (contract r all D)) as [[[? ?] ?]|]. Qed.
 Lemma refl_at_in f n B u : 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (refl_at f B u) = true.
 Proof. intros pos b t. destruct f as [|f]; [now apply Nat.ltb_lt|]. cbn [Contract.refl_at]. apply coherence_in. cbn [sub_in]. now rewrite b, t. Qed.
 Lemma refl_in n B u : 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (refl_ B u) = true.
 Proof. apply refl_at_in. Qed.
 Lemma refl_steady f : steady (refl_at (S f)). Proof. split; [apply refl_at_subst|apply refl_at_no_var]. Qed.
 Lemma refl_steady_ : steady refl_. Proof. split; [apply refl_subst|apply refl_no_var]. Qed.
+Lemma base_pasting m : is_pasting (tower_ctx (K := K) m 0) = true.
+Proof. assert (all : all_arrows (arrows (K := K) m) = true) by (induction m; cbn; auto). exact (proj1 (unit_shape (arrows m) all)). Qed.
 Lemma coherence_tower r (r_in : forall n B u, 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (r B u) = true) m k (r_steady : 0 < k -> steady r) A s :
   coherence cell r (tower_ctx m k) A s = former (cell plain_name) (index (tower_ctx m k) A (tower_ctx m 0) (subst_ty A (kappa_at r m k)) (ids (S (m + m)))) s.
-Proof. unfold coherence. rewrite (contract_tower r r_in m k r_steady). reflexivity. Qed.
+Proof. unfold coherence. rewrite (contract_tower r r_in m k r_steady). cbn [option_map]. now rewrite arranged_pasting by apply base_pasting. Qed.
 Lemma type_dim (r : Ty K -> Tm K -> Tm K) m k : dim (type_at r m k) = m + k.
 Proof. induction k as [|k IH]; [exact (shape_dim m 0)|]. rewrite type_step. cbn [dim]. rewrite IH. lia. Qed.
 Lemma type_shape (r : Ty K -> Tm K -> Tm K) m k : generic (type_at r m k) = shape m k /\ poles (type_at r m k) = poles (shape (K := K) m k).
@@ -394,7 +396,6 @@ Proof.
   - cbn [shape]. induction m as [|m [w t]]; [repeat constructor|]. destruct (pair_ok _ _ w t) as [[[a b] c] d]. rewrite (proj2 (sphere_arrows m)) in c, d.
     unfold poles. cbn [arrows sphere]. rewrite (proj1 (sphere_arrows m)). cbn [fst]. split; [exact a|]. constructor; auto. now destruct m.
   - destruct (pair_ok _ _ w t) as [[[a b] c] d]. rewrite poles_len in c, d. unfold poles. cbn [shape sphere]. rewrite (proj1 (sphere_shape m k)). cbn [fst]. split; [exact a|]. constructor; auto.
-    destruct k; [now destruct m|reflexivity].
 Qed.
 Lemma tower_ok m k : ok_ctx (tower_ctx m k).
 Proof. rewrite <- disk_shape. unfold disk. rewrite generic_of. constructor; apply shape_ok. Qed.
@@ -402,7 +403,6 @@ Lemma top_ok m k : ok_ty (tower_ctx m k) (shape m k) * ok_tm (tower_ctx m k) (va
 Proof.
   rewrite <- disk_shape. unfold disk. rewrite generic_of. split; [apply wk_ty; apply shape_ok|]. rewrite <- (poles_len (K := K) m k). constructor. apply lookup_last.
 Qed.
-Lemma shape_cells m k : of_cells (shape (K := K) m k) = true. Proof. destruct k; [now destruct m|reflexivity]. Qed.
 Lemma mixed_shape m k : mixed_ty cell (same_name K T) (shape m k) = true.
 Proof. induction k as [|k IH]; cbn [shape mixed_ty mixed_tm]; [induction m as [|m IH]; cbn [arrows mixed_ty mixed_tm]; auto; now rewrite IH|now rewrite IH]. Qed.
 Lemma mixed_tower m k : mixed_ctx cell (same_name K T) (tower_ctx m k) = true.
@@ -412,8 +412,6 @@ Proof.
   - unfold poles. cbn [shape sphere]. rewrite (proj1 (sphere_shape m k)). cbn [fst mixed_ctx]. now rewrite IH, !mixed_shape.
 Qed.
 Lemma mixed_ids n : mixed_sub cell (same_name K T) (ids n) = true. Proof. induction n as [|n IH]; [reflexivity|]. cbn [ids mixed_sub mixed_tm]. now rewrite IH. Qed.
-Lemma base_pasting m : is_pasting (tower_ctx (K := K) m 0) = true.
-Proof. assert (all : all_arrows (arrows (K := K) m) = true) by (induction m; cbn; auto). exact (proj1 (unit_shape (arrows m) all)). Qed.
 Local Notation dty := (pdeep_ty cell (same_name K T)). Local Notation dtm := (pdeep_tm cell (same_name K T)).
 Lemma deep_shape m k : dty (shape m k) = true.
 Proof. induction k as [|k IH]; cbn [shape pdeep_ty pdeep_tm]; [induction m as [|m IH]; cbn [arrows pdeep_ty pdeep_tm]; auto; now rewrite IH|now rewrite IH]. Qed.
@@ -430,7 +428,7 @@ Lemma tower_coherence m k A G s : ok_sub (tower_ctx m 0) (kappa m k) (tower_ctx 
   ok_ty (tower_ctx m k) A -> ok_sub G s (tower_ctx m k) -> ok_tm G (coh_ cell (tower_ctx m k) A s) (subst_ty A s).
 Proof.
   intros dk deep side_ dA args. pose proof (proj1 (pdeep_mixed cell (same_name K T)) A deep) as mixed. unfold coh_. rewrite coherence_tower by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]). eapply (by_row T).
-  - apply rows; [|cbn [deep_index index]; now rewrite deep_tower, (proj1 (pdeep_subst cell (same_name K T)) _ _ deep (deep_kappa m k))]. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ (contract_tower refl_ (refl_in cell) m k (fun _ => refl_steady_ cell))).
+  - apply rows; [|cbn [deep_index index]; now rewrite deep_tower, (proj1 (pdeep_subst cell (same_name K T)) _ _ deep (deep_kappa m k))]. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ (full_pasting cell _ _ _ _ (contract_tower refl_ (refl_in cell) m k (fun _ => refl_steady_ cell)) (base_pasting m))).
     unfold globular_accept. rewrite !mixed_tower, mixed, tower_pure, base_pasting, side_. reflexivity.
   - exact dA.
   - exact (tower_ok m k).
@@ -444,15 +442,14 @@ Proof.
   change (sub_extend (ids ?n) (var ?n)) with (ids (K := K) (S n)). rewrite <- (proj1 (subst_ids (S ((m + k) + (m + k)))) (eqv (shape m k) _ _)) at 2. destruct (top_ok m k) as [dT dv]. apply tower_coherence; [exact dk|..].
   - deepen. now rewrite deep_shape.
   - rewrite refl_type. apply refl_side.
-  - constructor; auto using shape_cells.
+  - constructor; auto.
   - rewrite <- (tower_len (K := K) m k). apply (ids_into K T); [auto|apply tower_ok].
 Qed.
 Lemma kappa_ok m k : ok_sub (tower_ctx m 0) (kappa m k) (tower_ctx m k) * ok_tm (tower_ctx m 0) (rho m k) (T_ m k) * ok_ty (tower_ctx m 0) (T_ m k).
 Proof.
   induction k as [|k [[dk dr] dT]].
   - destruct (top_ok m 0) as [a b]. rewrite Nat.add_0_r in b. repeat split; [|exact b|exact a]. cbn [kappa_at]. rewrite <- (base_len (K := K) m). apply (ids_into K T); [auto|apply tower_ok].
-  - assert (cells : of_cells (T_ m k) = true) by (rewrite <- kappa_shape by exact (refl_in cell); rewrite of_cells_subst; apply shape_cells).
-    assert (next : ok_tm (tower_ctx m 0) (rho m (S k)) (T_ m (S k))).
+  - assert (next : ok_tm (tower_ctx m 0) (rho m (S k)) (T_ m (S k))).
     { rewrite cell_step, type_step. apply refl_typed; auto using tower_ok. destruct (shape_facts cell T (T_ m k)) as [to _]. apply to. rewrite (proj1 (type_shape refl_ m k)). exact (refl_shape m k dk). }
     repeat split; [|exact next|rewrite type_step; now constructor]. cbn [kappa_at tower_ctx]. constructor; [constructor; [exact dk|now rewrite kappa_shape]|].
     rewrite type_step in next. cbn [shape subst_ty subst_tm]. rewrite (proj1 unused) by (rewrite kappa_len; apply shape_in; lia). rewrite kappa_shape.
@@ -478,7 +475,7 @@ Proof.
   - unfold A. deepen. now rewrite deep_shape, pattern_at, (pdeep_coh cell (same_name K T) name_refl _ _ _ (deep_tower m k) (deep_shape m k) (pdeep_ids _ _ _)).
   - unfold A. cbn [subst_ty subst_tm]. rewrite kappa_shape, kappa_last, pattern_at. unfold coh_. rewrite coherence_subst.
     rewrite <- (kappa_len refl_ m k) at 1. rewrite compose_ids. now apply unit_side.
-  - unfold A. constructor; auto using shape_cells.
+  - unfold A. constructor; auto.
   - rewrite <- (tower_len (K := K) m k). apply (ids_into K T); [auto|apply tower_ok].
 Qed.
 End Facts.

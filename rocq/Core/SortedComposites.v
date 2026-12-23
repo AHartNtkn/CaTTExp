@@ -103,7 +103,7 @@ Proof.
   intros p dX da vals top top'. assert (X : subst_ty (up_ty (W.globe name n)) k = low_ty name' n) by (apply globe_value; intros; apply vals; left; lia).
   assert (a : subst_tm (var (name (2 * n))) k = value name' n 0) by (cbn [subst_tm]; rewrite <- (Nat.add_0_r (2 * n)); apply vals; right; lia).
   rewrite up_globe, top. unfold grown, Raise.level_ty. destruct (m <=? S n) eqn:le.
-  - apply Nat.leb_le in le. rewrite (value_low name' n 1), (value_zero name' (S n)), low_tm_step by lia. rewrite value_zero in a. rewrite <- X, <- a. apply pair_cell; auto. apply up_cells.
+  - apply Nat.leb_le in le. rewrite (value_low name' n 1), (value_zero name' (S n)), low_tm_step by lia. rewrite value_zero in a. rewrite <- X, <- a. apply pair_cell; auto.
   - apply Nat.leb_gt in le. destruct (top' le) as [t1 t2]. rewrite (value_var name' n 1), t1, (value_zero name' (S n)), low_var, t2 by lia. rewrite value_zero, low_var in a by lia.
     rewrite up_globe. unfold Raise.level_ty. rewrite (proj2 (Nat.leb_gt _ _) le), t1, <- (low_globe name' n), <- X, <- a by lia. apply pair_arrow; auto. apply up_arrows. rewrite W.dim_globe. lia.
 Qed.

@@ -29,8 +29,8 @@
    of operations on a list W₁, …, Wₙ), which needs a list with the carrier
    among its entries read as several inputs (a list object is one input,
    MultimapExamples.v), and no example tests that the rows refuse it; and
-   naturality under definitions for the rows of Structures.v and ShapeInputs.v,
-   which is not proved (premises of [kernel_natural]).
+   (naturality under definitions for the rows of Structures.v and ShapeInputs.v
+   is proved: [kernel_is_natural], Core/GrpdNatural.v).
 
    The first of those two lines, (shape) with inputs beside the shape,
    [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A), is a family of its own (Core/ShapeInputs.v, heads

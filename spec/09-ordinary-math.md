@@ -8,7 +8,7 @@ There are two sources.
 - **First and last structures** (§9.3). A *signature* is a list of operations and cells on a variable object. One rule gives its first structure, the one with a map to every other structure, and its last one, the one with a map from every other. Limits, function objects, streams and the groupoid core are last structures. Colimits, free objects, ℕ, truncations and higher inductive objects are first structures. The notation is ∀Δ for the last structure and μΔ for the first one, as in chapter 6.
 - **Descent** (§9.2). A family of ω-categories over a glued object is the same as families over the pieces that agree on the overlap. This does not follow from the first rule.
 
-The other assumptions are about single objects and maps: (img) and (cells) in chapter 6, §6.8, and (prod) in chapter 8, §8.0. Some results below use them too.
+The other assumptions are about single objects and maps: (img) and (cubes) in chapter 6, §6.8, and (prod) in chapter 8, §8.0. Some results below use them too.
 
 None of this needs a universe. Induction, for example, comes from the universal property of ℕ, and a family over B is a map into B.
 
@@ -305,7 +305,7 @@ A normalised oplax functor A ⇝ B is a substitution of A^lax in B, or equivalen
 
 **Which cells exist over A^lax.** Two parallel terms u and v can be joined in several different ways. *Example.* For three composable arrows there are two 2-cells from f ; g ; h to fgh, one through fg and one through gh, and a 3-cell between them. So a cell u → v is given with the set S of simplices that it uses. The condition on S is a finite linear equation, that the sum of the boundaries of the simplices in S is v − u. For each S that satisfies it there is a term **dcoh_S(u, v)**, made with relative coherence (chapter 5, §5.1).
 
-For an arbitrary category A one has to say what its objects are, by a map K → A from a groupoid, since lax functors do not respect equivalences of A. For 2-categories as targets the classifier is then a first structure, with one entry for each kind of datum in Bénabou's definition, over the groupoids of chains in A with objects in K (`notes/literature-rows-written-out.md` §3, unread). For K a set these are Bénabou's lax functors. With A the point it gives monads for K the point, and enriched categories with objects S for K a set S. The same object serves for targets of any dimension if associativity is to hold up to ≡, coherently. With directed associativity cells, as in A^lax above, there is a finite signature for each dimension n of the target, and no single object for all n is known.
+For an arbitrary category A one has to say what its objects are, by a map K → A from a groupoid, since lax functors do not respect equivalences of A. For 2-categories as targets the classifier is then a first structure, with one entry for each kind of datum in Bénabou's definition, over the groupoids of chains in A with objects in K (`notes/literature-rows-written-out.md` §3, unread). For K a set these are Bénabou's lax functors. With A the point it gives monads for K the point, and enriched categories with objects S for K a set S. The same object serves for targets of any dimension if associativity is to hold up to ≡, coherently. With directed associativity cells, as in A^lax above, there is a finite signature for each dimension n of the target. There is also one object for all n, made from the orientals as one family (`notes/joined-cells-and-orientals.md`, unread).
 
 ## 9.9 Filling cells automatically
 

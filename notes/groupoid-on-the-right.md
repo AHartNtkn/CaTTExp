@@ -130,7 +130,7 @@ So (C1′) stays, for the results it is kept for (function objects for ×, and n
 
 ## 9. The same at level k ≥ 2 (ledger S108)
 
-*2026-12-23, by the author of this note. Argument level. Read in `reviews/wanted-results-literature-check-2026-12-23.md`: gap D-1 in the first proof. **The proof below is new and unread.** Another route, by induction on k, is in `proposition-d-by-induction.md`. It needs a relative Corollary B, which is not proved, and which the proof below does not use. No row of `wanted-results.md` uses it. One row of the literature list does, that C/A is an n-category for C an n-category (`wanted-results-literature-compared.md` §2.2). For k = 2 there is another proof, without the gap: `literature-rows-written-out.md` Corollary 12 (unread).*
+*2026-12-23, by the author of this note. Argument level. Read in `reviews/wanted-results-literature-check-2026-12-23.md`: gap D-1 in the first proof. **The proof below is new. Read in `reviews/proposition-d-by-cubes-check-2026-12-23.md`: holds, with write-ins W-1 to W-4.** Another route, by induction on k, is in `proposition-d-by-induction.md`. It needs a relative Corollary B, which is not proved, and which the proof below does not use. No row of `wanted-results.md` uses it. One row of the literature list does, that C/A is an n-category for C an n-category (`wanted-results-literature-compared.md` §2.2). For k = 2 there is another proof, without the gap: `literature-rows-written-out.md` Corollary 12 (unread).*
 
 > **Proposition D.** Let C have a `grpd_k` datum, k ≥ 1, and let t : (X, ⟦Dʲ⟧, Y ▸ C) with j ≥ k. Then the top cell of t is invertible, in its gap.
 

@@ -35,7 +35,7 @@ Proof. vm_compute. reflexivity. Qed.
 Definition typed_eqv G t : bool := match infer name T (check_premises name T 60) G t with Some (eqv _ _ _) => true | _ => false end.
 Example cone_square : typed_eqv Epb (head_ s_lift_cell 8 Epb (ids 9)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example pullback_unit : checks cospan (head_ s_unit 5 Epb (ids 5))
+Example pullback_unit : checks cospan (uunit false 5 5 (sig Epb))
   (eqv (arr star PB PB) (head_ s_lift 5 Epb (subs [var 0; var 1; var 2; var 3; var 4; PB; legA; legB; head_ s_gen 8 Epb (ids 5)])) (one PB)) = true.
 Proof. vm_compute. reflexivity. Qed.
 

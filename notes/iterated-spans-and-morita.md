@@ -1,0 +1,196 @@
+# Iterated spans and higher Morita categories
+
+*2026-12-23, ledger S125, rows D32 and D33 of `wanted-results-literature-compared.md`. Thread "Extend classifiers and fibration colimits", at the coordinator's request. Argument level, **read** (`reviews/iterated-spans-and-morita-check-2026-12-23.md`): Theorem S holds, with L-1 and S-2; Theorem M holds as mathematics, and its kernel derivation needed M-1 (relative left Kan extension) and M-2. **All five points, L-1, M-1, M-2, S-1 and S-2, are written in**: Lemma P by one functor, Lemma K (relative and operadic left Kan extension of sections, **unread**), Proposition I for a sequence of classes, the spans Sp(x, y), and the tensor Span_n(×). §5.2, the adjoints in Mor_n(S), is new and **unread**. It uses:*
+- *Theorems C, E and F of `segal-families-by-modules.md` (read);*
+- *Theorem 1 of `en-algebras-and-additivity.md` (read);*
+- *the row on pointwise Kan extension in `wanted-results.md` §3, in the general form of Theorem B of `pointwise-kan-extension.md` (read).*
+
+*No new rule. f ; g is f first. n is a numeral throughout. Each n is a separate theorem, proved by induction on numerals, as in `en-algebras-and-additivity.md`.*
+
+## 0. Outcome
+
+1. **One iteration scheme** (§2, Proposition I). Suppose a construction takes a structured (∞,1)-category A to a Segal family whose homs are made by the construction one level down, and works in families. Then iterating it gives objects F_n(A) with Hom_{F_n(A)}(x, y) ≃ F_{n−1}(Ch(A)_{x,y}). Two facts make the iteration go:
+   - Theorem F of the module note, which does the construction in families;
+   - Lemma P: the object L_X of a Segal family preserves finite products. This follows from Theorem E, since the nerve is fully faithful.
+2. **D32, iterated spans** (§3, Theorem S). Let C be an (∞,1)-category with pullbacks. There is an object Span_n(C) such that:
+   - its objects are those of C;
+   - Hom_{Span_n(C)}(x, y) ≃ Span_{n−1}(Sp(x, y)), with Span_0 := Core. Here Sp(x, y) is the (∞,1)-category of spans x ← s → y, which is C_{/x×y} when the product exists;
+   - composition is by pullback.
+
+   So it is an (∞,n)-category. For n = 1 it is Span(C) of `objects-from-homs.md` §2.2.
+3. **D33, higher Morita categories** (§4, Theorem M). Let S be an E_n-monoidal (∞,1)-category with geometric realisations, compatible with ⊗ in each variable. There is an object Mor_n(S) such that:
+   - its objects are the E_n-algebras;
+   - Hom(A, B) ≃ Mor_{n−1}(BMod_{A,B}(S)), with Mor_0(S) := S;
+   - composition is the relative tensor product.
+
+   It is an (∞,n+1)-category. For n = 1 it is the Morita (∞,2)-category of `objects-from-homs.md` §2.3.
+4. **Duals and adjoints** (§5).
+   - *Spans.* Every object of Span_n(C) is dualizable, and every k-cell for 1 ≤ k < n has both adjoints, given by the reversed span. Explicit data are written out.
+   - *Morita* (§5.2). When S is symmetric monoidal, every object of Mor_n(S) is dualizable, with dual A^op. For every S in 𝒜_n, every k-cell with 1 ≤ k < n has both adjoints (Proposition H), given the case of 1-cells for m ≥ 2 (Proposition H₁, where three steps are sketched). No finiteness is needed below the top. The n-cells have adjoints exactly when they are dualizable bimodules, which is a real condition.
+5. **C20 was already written out** (`sketched-rows-written-out.md` §17.3, Theorem 45, read). This note does not touch it.
+
+The constructions are those of Haugseng, *Iterated spans and classical topological field theories* (arXiv:1409.0837), and *The higher Morita category of E_n-algebras* (Geom. Topol. 21 (2017), arXiv:1412.8459). Here they are reached through the hom recursion, which those papers prove as a theorem about their n-fold Segal spaces. The two routes agree by Theorem E: an object is determined by its nerve.
+
+## 1. Products
+
+> **Lemma P.** Let X and Y be Segal families of ω-categories with groupoids of vertices. Then L_{X×Y} ≃ L_X × L_Y, with vertices X₀ × Y₀. Here X × Y is formed levelwise over Δ.
+
+*Proof.* X × Y is a Segal family, since the Segal maps are products of invertible maps.
+- The nerve is a limit, so N(L_X × L_Y) ≃ N(L_X) × N(L_Y), which is X × Y by Theorem D.
+- Theorem E describes the functors *out of* L_{X×Y}. Applied to the identity of X × Y, read as a map into N(L_X × L_Y), it gives Φ : L_{X×Y} → L_X × L_Y. Only this direction is used: a functor in the other direction would need L_X × L_Y to be of the form L_Z already, which is the statement.
+- Φ is the identity on vertices X₀ × Y₀.
+- On homs Φ is the identity of X₁ × Y₁ over each pair of vertices. Theorem C identifies the homs of both sides with the fibres of X₁ × Y₁, and Φ comes from the identity of the nerves.
+- Every object of L_X × L_Y is merely a vertex, since this holds in each factor.
+
+So Φ is fully faithful and hits every object, and it is an equivalence. This is the step of Proposition 13, step 6, of `last-literature-rows.md`. ∎
+
+The same argument gives L_⊤ ≃ ⊤. *Comparison by one functor.* Below, "the two are equivalent by Theorem E" always means this argument: Theorem E gives a functor out of the object built here, it is the identity on vertices and on homs, and every object of the target is merely a vertex.
+
+## 2. The iteration scheme
+
+A **chain structure** on a sequence of classes 𝒜_0, 𝒜_1, 𝒜_2, … of structured (∞,1)-categories, each with a class of maps and closed under finite products, consists of the following data, for each n ≥ 1 and each A in 𝒜_n. A constant sequence 𝒜_n = 𝒜 is allowed, and is the case of §3.
+- a groupoid V(A) of vertices;
+- a family Ch(A) over the (∞,1)-category T_A := ∫_{Δ^op} V(A)^{•+1}. Its fibre Ch_k(A)_{x⃗} over (k, x⃗) is in 𝒜_{n−1}, and its transports are maps of 𝒜_{n−1};
+- Ch₀(A)_x ≃ ⊤;
+- **the Segal condition**: along the spine, Ch_k(A)_{x⃗} ≃ ∏_{i<k} Ch₁(A)_{x_i, x_{i+1}}.
+
+The data must be given in families. For a family A → T over an (∞,1)-category T, with fibres in 𝒜_n and transports maps of 𝒜_n, they must form a family over ∫_T T_{A_t} with the same properties.
+
+> **Proposition I.** Let F₀ assign to each A in 𝒜_0 an object F₀(A). Suppose F₀ works in families, as a family over T for each family A over T as above, and preserves finite products. For A in 𝒜_n define F_n(A) := L_{X_n(A)}, where X_n(A) is the family over Δ with fibre Σ_{x⃗} F_{n−1}(Ch_k(A)_{x⃗}) at [k].
+>
+> Then for every numeral n, F_n is defined, works in families and preserves finite products. Its vertices are V(A), and
+>
+>   Hom_{F_n(A)}(x, y) ≃ F_{n−1}(Ch₁(A)_{x,y}),   with composition F_{n−1} of the face [1] → [2].
+
+*Proof by induction on n.* Suppose this holds for F_{n−1}.
+
+1. *X_n(A) is a family over Δ.* Apply F_{n−1}, in families, to the family Ch(A) over T_A, whose fibres are in 𝒜_{n−1}. Each step uses the induction hypothesis only on these fibres, so the classes may change with n. This gives a family over T_A, of the same variance, since Ch is contravariant along Δ. Its total object, mapped to Δ^op through T_A, is X_n(A).
+2. *It is a Segal family.*
+   - Its vertices are Σ_x F_{n−1}(⊤) ≃ V(A), by Lemma P with no factors.
+   - Its Segal maps are F_{n−1} of the Segal maps of Ch, which are invertible. Then F_{n−1} turns the product into a product.
+   - The fibres are ω-categories, and the Segal maps are maps of objects, so this is a Segal family in the sense of Theorem C.
+3. *F_n(A) and its homs.* Theorem C gives F_n(A) := L_{X_n(A)}, with homs X_n(A)₁ over (x, y), that is F_{n−1}(Ch₁(A)_{x,y}), and the stated composition.
+4. *In families.* For A over T, step 1 gives a family over T × Δ. Each fibre over t is X_n(A_t), and the transports over T are F_{n−1} of maps of 𝒜. These preserve the arrows cartesian over Δ, since X_n is a functor of both variables, which is case (ii) of the hypothesis F-1 of Theorem F. So Theorem F gives F_n(A) as a family over T.
+5. *Products.* Ch(A × B) ≃ Ch(A) × Ch(B) as families over T_A × T_B, since chains in a product are pairs of chains. So X_n(A × B) ≃ X_n(A) × X_n(B), by the induction hypothesis, and Lemma P gives F_n(A × B) ≃ F_n(A) × F_n(B). ∎
+
+*No universe is used.* At each n, F_n is a construction on the given A, and n is a numeral. The statement "for all n" is a scheme, as for E_n.
+
+*Levels.* If F₀(A) is an (∞,m)-category for every A, then F_n(A) is an (∞,m+n)-category. This is the wanted result "an object is an n-category if its homs are".
+
+## 3. D32: iterated spans
+
+𝒜 is the (∞,1)-categories with pullbacks, and its maps are the functors that preserve pullbacks.
+- V(C) := Core(C).
+- **Σ^k** is the poset of intervals (i, j), 0 ≤ i ≤ j ≤ k, with (i, j) → (i′, j′) when i ≤ i′ ≤ j′ ≤ j. A diagram Σ^k → C is **cartesian** if every square (i, j) → (i, j′), (i′, j) → (i′, j′) is a pullback.
+- Ch_k(C)_{x⃗} is the full sub-object of Fun(Σ^k, C) on the cartesian diagrams whose values at the (i, i) are x_i. As a family over T_C it is a pullback of Fun(Σ^•, C) → Core(C)^{•+1}, where Σ^• is a family of posets over Δ. So it is formed by the present rules.
+- **Segal.** A cartesian diagram is the right Kan extension of its restriction to the intervals of length ≤ 1, which is a chain of spans x_i ← s_i → x_{i+1}. So Ch_k(C)_{x⃗} ≃ ∏ Sp(x_i, x_{i+1}). Right Kan extension into C along a functor between posets is the row on pointwise Kan extension, whose homs are groupoids as it requires.
+- Ch_k(C)_{x⃗} has pullbacks, formed pointwise, since pullbacks commute with pullbacks. The restrictions along θ preserve them. So the fibres and transports are in 𝒜.
+- Ch₀(C)_x is the one diagram with value x, so it is ⊤.
+- F₀ := Core. It works in families, since Core of a family is formed fibrewise, and it preserves products.
+
+> **Theorem S.** For every numeral n and every (∞,1)-category C with pullbacks, Span_n(C) := F_n(C) is an (∞,n)-category with objects those of C, and Hom(x, y) ≃ Span_{n−1}(Sp(x, y)), where Sp(x, y) has pullbacks, computed in C. Composition is Span_{n−1} of the pullback functor Sp(x, y) × Sp(y, z) → Sp(x, z). With finite limits, Sp(x, y) = C_{/x×y}. This is how Haugseng states it. The same holds in families over any (∞,1)-category.
+
+*Proof.* Proposition I, with the constant sequence. Ch₁(C)_{x,y} = Sp(x, y), and the face [1] → [2] is the composite of spans, which is the pullback. The level count is that of §2 with m = 0. ∎
+
+- **n = 1.** Span₁(C) has homs Core Sp(x, y) and objects those of C. This is the (∞,1)-category of spans. Its homotopy 1-category is C22, and it agrees with L_S of `objects-from-homs.md` §2.2 on objects and homs, so the two are equivalent by Theorem E.
+- **n = 2.** The homs are Span₁(Sp(x, y)): spans of spans, with 3-cells the equivalences between them. This is Haugseng's Span₂(C).
+
+## 4. D33: higher Morita categories
+
+*Monoidal structure without a universe.* An **E_n-monoidal (∞,1)-category** S is a family S^⊗ → (Δ^op)^n that satisfies the nested Segal conditions of `en-algebras-and-additivity.md` §1 in each variable, with fibre S over ([1], …, [1]). It is cocartesian in each variable. This is a family, not a functor into a universe.
+- *Algebras* are sections that send the inert arrows to cocartesian ones. Alg_{E_n}(S) is a full sub-object of the sections, since this is an Inv condition.
+- **Geometric realisations.** S has colimits of Δ^op-diagrams, each given by a cone, and ⊗ preserves them in each variable (`standard-results-written-out.md` §5, the row on colimits from a cone for each diagram). This is a property of S.
+- 𝒜_n is the E_n-monoidal (∞,1)-categories with geometric realisations compatible with ⊗. Its maps are the E_n-monoidal functors that preserve geometric realisations.
+
+**The chain structure.** Write S as an E₁-monoidal category in 𝒜_{n−1}, by Theorem 1 of `en-algebras-and-additivity.md` (currying the first variable).
+- V(S) := Core Alg_{E_n}(S), the E_n-algebras.
+- **Ch_k(S)_{A⃗}** is the object of composite-cocartesian algebras over Δ^op_{/[k]} with vertices A⃗ (Haugseng 2017, §4, the composite-cocartesian algebras). These are sections of the pullback of S^⊗ along Δ^op_{/[k]} → Δ^op, inert-cocartesian, whose values at the vertices are the A_i. The condition *composite-cocartesian* says that the value at each interval of length ≥ 2 is the relative tensor product of its pieces. For k = 1, Ch₁(S)_{A,B} = BMod_{A,B}(S).
+  - All of this is a limit, with Inv conditions.
+  - Δ^op_{/[k]} is a slice of the object Δ^op, so it is formed by the present rules.
+- **Segal.** Ch_k(S)_{A⃗} ≃ ∏ BMod_{A_i, A_{i+1}}(S). The map from left to right is restriction, and its inverse is the operadic left Kan extension along the inclusion of the spine. Its values are bar constructions, which are colimits of Δ^op-diagrams in S. They exist by hypothesis, and are compatible with ⊗, so the Kan extension is composite-cocartesian. This is the Segal condition for ALG_1(S) in Haugseng 2017, §4. Its kernel form is Lemma K below, applied to the pullback of S^⊗ along Δ^op_{/[k]} → Δ^op, with i the inclusion of the spine, the active arrows those over active arrows of Δ^op, and hypothesis (2) the compatibility of ⊗ with geometric realisations. The colimit over the active slice at an interval (i, j) is the bar construction: the simplicial diagram of the bar construction is cofinal in that slice (Lurie, *Higher Algebra*, §4.4.2, the relative tensor product as an operadic colimit). So the values are the iterated relative tensor products, and the extension is composite-cocartesian. Conversely, a composite-cocartesian algebra is the extension of its restriction, since the counit is invertible at the intervals of length ≤ 1 and both sides are composite-cocartesian. So restriction is an equivalence.
+
+> **Lemma K (relative left Kan extension of sections).** Let p : E → B be a family covariant over an (∞,1)-category B, and i : A → B a functor. Let B^a be a wide sub-object of B closed under composition, the *active* arrows (B^a = B is allowed), and A^a_{/b} := A ×_B (B^a)_{/b}. Suppose:
+> 1. for each b in Core(B) and each section s of p over A, the diagram A^a_{/b} → E_b, (a, f : i a → b) ↦ f_!(s a), has a colimit (i_! s)(b) in E_b;
+> 2. the transports g_! along arrows g : b → b′ of B preserve these colimits.
+>
+> If B^a = B, then i_! s is a section of p over B, and composition with the unit s → i^*(i_! s) is an equivalence Γ_B(t ∘ –)(i_! s, t) ≃ Γ_A(s, i^* t) for every section t over B: i_! is left adjoint to restriction. In general, suppose also that every arrow of B factors, uniquely up to a contractible choice, as an *inert* arrow followed by an active one, that E and the active slices decompose along inert arrows, as for an operad, and call a section an *algebra* when it sends inert arrows to cocartesian ones. For S^⊗ over Δ^op_{/[k]}: the fibre over an object with m pieces is S^m, the inert transports are projections, and the active slice at an object is the product of the active slices at its pieces. Then the same holds with algebras in place of sections. If i is fully faithful, the unit is invertible.
+
+*Proof.* (Argument level, the route (a) of the reading.)
+1. *Fibrewise colimits are relative colimits.* For e over b′ and g : b → b′, the maps over g from x in E_b to e are the maps g_! x → e in E_{b′}, since p is covariant. By (2), g_! of the colimit (i_! s)(b) is the colimit of the transported diagram. So maps over g out of (i_! s)(b) are the cocones over g out of the diagram. This is the colimit relative to B (Lurie, HTT, Proposition 4.3.1.10).
+2. *The extension as a family that is representable at each object.* Let M be the family over B × E whose fibre over (b, e) is the cocones, over the arrows from b to p(e), out of the diagram of (1) at b. It is contravariant in b and covariant in e. By step 1 it is representable at each b, by (i_! s)(b). Theorem A of `pointwise-kan-extension.md` is stated for any family M over B × C. With C := E, it gives L : B → E with L ↓ E ≃ M. Since the representing objects lie over b, L is a section of p.
+3. *The adjunction.* As in the proof of Theorem B there, with maps over arrows of B in place of maps in C. A map of sections L → t is, at each b, a cocone from the diagram at b to t(b), naturally in b, and these are the maps s → i^* t over A. When B^a = B, no more is needed.
+   L(g) lies over g for every g, so p ∘ L ≃ 1_B as a functor: L is a section.
+4. *Operadic form* (K-1 of the second reading). Composing with an inert arrow does not take active slices to active slices, so the family M of step 2 is contravariant only along active arrows. Steps 2 and 3 therefore give L only over B^a, as a section of E over B^a with the stated values, left adjoint to restriction among sections over B^a. Two more steps make it an algebra over B.
+   - *Multiplicative.* By the decomposition, the colimit at b is the tuple of the colimits at its pieces, computed coordinatewise in the product fibre E_b ≃ ∏_j E_{b_j}. So L over B^a is *multiplicative*: its value at b is the tuple of its values at the pieces b_j.
+   - **(Glue).** *With the inert–active factorisation, and E decomposing along inert arrows, restriction is an equivalence from algebras over B to multiplicative sections over B^a.* Argument: an algebra sends an inert arrow to the cocartesian arrow over it, which is a projection, so it is fixed by its values, and these are multiplicative. Conversely, a multiplicative section σ over B^a is extended to an inert h : b → b′ by the projection E_b → E_{b′}, and to any arrow by its factorisation h then g, as σ(g) ∘ h_!. Composition is kept because an active arrow followed by an inert one refactors as an inert arrow followed by active ones on the remaining pieces, and σ is multiplicative, so both sides are the same tuple. The factorisations are unique up to a contractible choice, so the extension is too.
+   - So (Glue) turns L into an algebra over B. The adjunction among algebras is that of step 3 over B^a, transported along (Glue) on both sides, since restriction along i commutes with restriction to active arrows.
+
+   Lurie, HA, Proposition 3.1.3.3, gets the same result by Kan extension over a larger category, without gluing. Either route works here. (Glue) is argument level and unread.
+5. *Fully faithful i.* The slice at i a has a last object (a, 1), so the colimit is s a. ∎
+
+*What it rests on:* Theorem A of `pointwise-kan-extension.md`, read; the colimits of (1), from a cone for each diagram (`standard-results-written-out.md` §5); and covariant families. The homs of B here are sets, so the colimits in (1) are ordinary ones (the first bullet of "for users" in `pointwise-kan-extension.md`). For B with directed 2-cells the same proof gives the marked form of Theorem B there.
+- **In 𝒜_{n−1}.** Each Ch_k(S)_{A⃗} is E_{n−1}-monoidal, by the remaining n − 1 variables. It has geometric realisations, formed in S since the forgetful functor from bimodules creates them (bar constructions commute with geometric realisations). The face maps are relative tensor products, which are E_{n−1}-monoidal and preserve geometric realisations.
+- Ch₀(S)_A is the algebras over Δ^op_{/[0]} at A: A as a module over itself, a contractible choice. So it is ⊤.
+- F₀ := the identity. Its value is S itself, as an (∞,1)-category, not its core. It works in families and preserves products.
+
+> **Theorem M.** For every numeral n and every S in 𝒜_n, Mor_n(S) := F_n(S) is an (∞,n+1)-category whose objects are the E_n-algebras in S, with Hom(A, B) ≃ Mor_{n−1}(BMod_{A,B}(S)), composition the relative tensor product, and Mor_0(S) = S. The same holds in families.
+
+*Proof.* Proposition I, with m = 1 in the level count. Ch₁(S)_{A,B} = BMod_{A,B}(S), and the face [1] → [2] is (M, N) ↦ M ⊗_B N. ∎
+
+- **n = 1.** Mor₁(S) has objects the algebras, homs BMod_{A,B}(S) with all bimodule maps, and composition ⊗_B. It agrees with `objects-from-homs.md` §2.3 on objects and homs, so the two are equivalent by Theorem E.
+- **Agreement with the literature.** Haugseng's Mor_n(S) is an n-fold Segal space whose mapping (∞,n)-categories are Mor_{n−1}(BMod_{A,B}(S)) (Haugseng 2017, the theorem on mapping objects). So its underlying (∞,n+1)-category has the same nerve as F_n(S), and Theorem E identifies them.
+
+## 5. Duals and adjoints
+
+### 5.1 Spans
+
+Let C have finite limits. **The tensor is Span_n(×).** The product × : C × C → C keeps pullbacks, so it is a map of 𝒜, and F_n of it is a functor Span_n(C × C) → Span_n(C). By Lemma P, Span_n(C × C) ≃ Span_n(C) × Span_n(C). This tensor is not the categorical product of Span_n(C): in Span₁(C) that is the coproduct of C. The unit is ⊤.
+- *Objects.* The dual of x is x.
+  - The evaluation is the span x × x ← x → ⊤, the diagonal.
+  - The coevaluation is ⊤ ← x → x × x.
+  - The two zigzags are spans x ← P → x, where P is the pullback of the diagonals, which is x with both legs the identity. So the zigzags are the identity span 1_x, by a cell of type ≡ in Hom(x, x) = Span_{n−1}(Sp(x, x)).
+- *k-cells, 1 ≤ k < n.* A k-cell is a span a ← s → a′ between two (k−1)-cells a, a′ with the same ends, an object of the Sp of the level below. Its right and left adjoint is the reversed span s^R.
+  - The unit 1 ⇒ s^R ∘ s is the (k+1)-cell given by the diagonal s → s ×_{a′} s.
+  - The counit s ∘ s^R ⇒ 1 is the reversed diagonal.
+  - The triangle identities are again pullbacks of diagonals, and so cells of type ≡, as for objects.
+
+  This uses only the homs of Theorem S and the computation of pullbacks in C. It is Haugseng 1409.0837, the theorem on duals in Span_n.
+
+### 5.2 Morita
+
+**Objects.** Let S be symmetric monoidal, with geometric realisations compatible with ⊗. Then S is in 𝒜_n for every n, and ⊗ : S × S → S is a map of 𝒜_n. So Mor_n(S) has the tensor F_n(⊗), by Lemma P, which is ⊗ of algebras.
+- The dual of A is A^op: A with the first of its n multiplications reversed.
+- The evaluation A ⊗ A^op → 1 and the coevaluation 1 → A^op ⊗ A are A itself, as a bimodule over A ⊗ A^op in the first direction, and an E_{n−1}-algebra in the others, read in the two directions.
+- The zigzags are A ⊗_A A ≃ A, the unit law of the relative tensor product. This is an equivalence of E_{n−1}-algebras in BMod_{A,A}(S). An equivalence of objects of T gives an equivalence in Mor_{n−1}(T), the target read as a bimodule over the source. So the zigzags are invertible cells of Hom(A, A).
+
+For n = 1 this is the classical statement. For all n it is part (1) of Gwilliam–Scheimbauer, *Duals and adjoints in higher Morita categories*, arXiv:1804.10924, Theorem 5.1, which uses a model by factorization algebras.
+
+**k-cells below the top.** A cell f has a left (or right) adjoint when there are a cell g and unit and counit cells, one dimension up, with invertible triangle cells. All of these are cells of the hom between the source and target of f, composed there. So whether f has an adjoint is decided in that hom, and an equivalence of homs that keeps composition keeps it.
+
+> **Proposition H (reduction).** Let n be a numeral and S in 𝒜_n. Suppose (H₁): for every m with 2 ≤ m ≤ n and every T in 𝒜_m, every 1-cell of Mor_m(T) has a left and a right adjoint. Then every k-cell of Mor_n(S) with 1 ≤ k < n has a left and a right adjoint.
+
+*Proof by induction on k.* For k = 1 this is (H₁) with m = n. For k ≥ 2, a k-cell f lies in some Hom(A, B), which is Mor_{n−1}(BMod_{A,B}(S)) by Theorem M, with composition kept. There f is a (k−1)-cell, with k − 1 < n − 1, and BMod_{A,B}(S) is in 𝒜_{n−1} (§4). By the remark above and the induction hypothesis, at n − 1 and k − 1, f has both adjoints. ∎
+
+So the question is the 1-cells of Mor_m(T), for m ≥ 2. By Theorem M, a 1-cell A : R → S is an E_{m−1}-algebra in BMod_{R,S}(T): a bimodule in the first direction, and an algebra in the other m − 1.
+
+> **Proposition H₁.** Let m ≥ 2 and T in 𝒜_m. Every 1-cell A : R → S of Mor_m(T) has a right adjoint and a left adjoint, both given by A^∨ : S → R, the cell A rotated by π in the first two directions. The unit and the counit are A again, read as a 2-cell.
+
+*Construction* (argument level; three steps sketched, marked ◇).
+1. ◇ *Rotation.* Let ρ reverse the first two directions of (Δ^op)^m. Reversing one direction turns an E_m-monoidal T into a different one in general (for m = 2 it inverts the braiding). Reversing two gives an equivalence ρ^* T ≃ T of E_m-monoidal categories, kept by algebras, so ρ^* R ≃ R for E_m-algebras. This is rotation by π in a plane, which is joined to the identity. In the kernel its first stage is the argument of Eckmann and Hilton (`en-algebras-and-additivity.md` §1), which gives the cell x ⊗₁ y ≡ y ⊗₁ x. The coherent form, an equivalence of E_m-monoidal categories, is a path halfway round the space of operations with two inputs, which should be S^{m−1}. So it is a case of the open comparison with the little cubes, `en-algebras-and-additivity.md` §4, which now has a use. A direct proof of the rotation alone, without the whole comparison, is the part owned here.
+2. *The adjoint.* ρ^* A is an E_{m−1}-algebra in BMod_{ρ^*S, ρ^*R}(ρ^*T), since reversing the first direction exchanges the two sides of a bimodule. By step 1 this is BMod_{S,R}(T). So A^∨ := ρ^* A is a 1-cell S → R. Its second multiplication is the reverse of that of A, which is why m ≥ 2 is needed: for m = 1 there is no second direction to turn into.
+3. ◇ *The unit* is a 2-cell 1_R ⇒ A ;_S A^∨, that is, a bimodule in the second direction between R and A ⊗_S A^∨, inside BMod_{R,R}(T). It is A: the element-wise picture is that a ⊗ a′ acts by x ↦ a x a′, which is an action of A ⊗_S A^∨ on the side of the target, since the multiplication of A^∨ is reversed. R acts through its action on A in the first direction. *The counit* A^∨ ;_R A ⇒ 1_S is A read the other way round. Both actions exchange the two directions: A ⊗_S A^∨ is formed in the first direction and acts by multiplication in the second, and R acts in the second. So this is the rotation of step 1 again (H-1 of the second reading). It is to be written with step 1, as an algebra over Δ^op_{/[1]} × Δ^op_{/[1]} × (Δ^op)^{m−2} folded from A.
+4. ◇ *Triangle identities.* The composite (η ; A) then (A ; ε) is a relative tensor product in the second direction of tensors in the first direction, (A ⊗_R A) ⊗_{A ⊗_S A^∨ ⊗_R A} (A ⊗_S A). Each factor of the middle algebra acts on exactly two of the four copies of A, and the graph of these pairings is a path, not a cycle. A tensor product along a path contracts, by the unit law M ⊗_A A ≃ M applied once per edge, to A as an A–A bimodule, which is 1_A. A cycle would give Hochschild homology instead. The contractions need the exchange of relative tensor products in the first and second directions. It holds because they are geometric realisations, which commute with each other (Δ^op is sifted) and with ⊗. What is not written out is the identification of the composite with this tensor along a path, with its coherences.
+
+The left adjoint is the same cell with the rotation taken the other way, and the unit and counit exchanged. This is Gwilliam–Scheimbauer, Theorem 5.1 (2), whose proof is the same pictures in factorization algebras. Their step "the triangle identities follow from the graphical calculus" is step 4. The 2-dimensional case is their Proposition 4.14.
+
+*Consequence.* Given steps 1, 3 and 4, Propositions H and H₁ make every E_n-algebra in a symmetric monoidal S *fully n-dualizable* in Mor_n(S): objects have duals and k-cells for 1 ≤ k < n have adjoints. No finiteness condition is used. An earlier version of this note said otherwise; that was wrong.
+
+**The top level, k = n.** By the recursion of Proposition H, an n-cell of Mor_n(S) is a 1-cell of Mor_1(T) for some T in 𝒜_1, that is, a bimodule M : A → B in T. Its right adjoint is a bimodule N : B → A with a unit A → M ⊗_B N and a counit N ⊗_A M → B satisfying the triangle identities. This is a condition on M, and it can fail. *Example:* T the vector spaces over a field k, A = B = k, and M an infinite-dimensional space, which has no dual. Here there is no rotation, because there is no direction left. Which E_n-algebras give (n+1)-dualizable objects, which is where this condition matters, is the conjecture of Lurie proved in P. Bustillo Vazquez, *Fully-dualizable and invertible E_n-algebras*, arXiv:2603.05688, and in C. Scheimbauer, P. Steffens and W. Stewart, *On dualizability and invertibility in the higher Morita category*, arXiv:2607.16953. Nothing here uses it. It is not a row of the literature table.
+
+## 6. Items
+
+| Item | Owner |
+|---|---|
+| A reading of the repairs: Lemma P, Lemma K and the Segal condition of §4, Proposition I for a sequence of classes, Sp(x, y), Span_n(×) | the coordinator is asked to name a reader |
+| A reading of §5.2: Propositions H and H₁ | the coordinator is asked to name a reader |
+| Steps 1, 3 and 4 of Proposition H₁: rotation by π for E_m-algebras from the nested Segal conditions, the unit and counit as folded algebras, and the zigzag as a tensor along a path, with coherences; then a reading | this thread |

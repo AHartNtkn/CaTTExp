@@ -11,9 +11,9 @@
 | Status | Number | Rows |
 |---|---|---|
 | **Derived, and read by someone else** | 161 | A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, A22, A23, A24, B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17, B18, B19, B20, B21, B22, B26, B27, B28, B29, B30, B31, B32, B33, C1, C2, C3, C4, C5, C7, C8, C10, C11, C12, C13, C14, C16, C20, C21, C22, C23, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D15, D16, D17, D18, D20, D21, D22, D23, D24, D26, D27, D28, D29, D31, D34, E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E17, E18, E20, E21, E22, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F12, F13, F14, F15, F16, F19, F20, G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, G14, G15, G16, H1, H2, H4, H5, H6, H7, H9, H10 |
-| **Derived, unread** | 0 |  |
+| **Derived, unread** | 3 | H3, D32, D33 |
 | **Sketched only** | 0 |  |
-| **Open** | 3 | D32, D33, H3 |
+| **Open** | 0 |  |
 | **Not derivable** | 1 | F11 |
 | **Needs a universe** | 13 | B23, B24, B25, C6, C9, C15, C17, C18, C19, D14, D30, D35, E19 |
 | **Outside the language** | 5 | D19, D25, F17, F18, H8 |
@@ -22,13 +22,7 @@
 - *Everything is at argument level.* None of this is checked by a machine, unless the note says so.
 - *Not derivable:* F11, Whitehead's theorem without a truncation. The model is ω-categories in the topos of parametrised spectra (`whitehead-and-cells.md`, read). With a truncation it is derived.
 
-**The open rows and the missing step:**
-
-| Row | Missing step | Owner |
-|---|---|---|
-| D32, iterated spans | the case n = 1 is derived (`objects-from-homs.md` §2.2). For n ≥ 2 iterate Theorem C of `segal-families-by-modules.md`, with homs that are ω-categories. Not written | "Extend classifiers and fibration colimits" |
-| D33, higher Morita categories | the same. The case n = 1 is `objects-from-homs.md` §2.3 | the same |
-| H3, opetopic structures | a Segal family from an opetopic one. It exists in spaces (`opetopic-structures-are-algebras.md`, unread), by a recursion that is not yet done in the kernel | "Check the strict inner interchange proof" |
+**The open rows:** none. D32 and D33 are derived in `iterated-spans-and-morita.md` (unread).
 
 **Rows counted by their main statement, with a part that is left:**
 
@@ -332,8 +326,8 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | D29 | Hom ω-categories, suspension, and opposites in each dimension | derivable | Suspension and homs are on the list, with the opposite in dimension 1. Opposites in a dimension k ≥ 2: `opposites-and-stabilisation.md` §2, read |
 | D30 | ω-categories as a terminal coalgebra for iterated enrichment | universe | The object of all ω-categories. What stays is the row "an object is an n-category if its homs are", and (cells) |
 | D31 | Condensation monads and the n-categorical Karoubi envelope | derivable | For n = 1: `remaining-literature-rows.md` §5, read. For every n: `last-literature-rows.md` §3, read |
-| D32 | (∞,n)-categories of iterated spans | **unknown** | Open: §0.1 |
-| D33 | Higher Morita categories of E_n-algebras, with duals and adjoints | **unknown** | Open: §0.1 |
+| D32 | (∞,n)-categories of iterated spans | derived, unread | `iterated-spans-and-morita.md`: Theorem S, by iterating Theorem C through Theorem F, with duals at the first level (§5) |
+| D33 | Higher Morita categories of E_n-algebras, with duals and adjoints | derived, unread | `iterated-spans-and-morita.md`: Theorem M, by iterating Theorem C through Theorem F, with duals at the first level (§5) |
 | D34 | Presentation of (∞,2)-categories by squares; the squares functor | derivable | [`objects-from-their-squares.md`](objects-from-their-squares.md), read: the squares functor is fully faithful, its image is the double categories with companions in which each horizontal arrow is the companion of one vertical arrow, and the universal property. By Theorem C of `segal-families-by-modules.md` |
 | D35 | Folk (canonical) model structure on strict ω-categories (**U**) | universe | A model structure on the category of all ω-categories |
 
@@ -416,7 +410,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 |---|---|---|---|
 | H1 | Structure identity principle: isomorphic structures satisfy the same statements | derivable | For one kind of structure at a time: induction along ≡, and descent for the family of structures Written out: `sketched-rows-written-out.md` §9, read |
 | H2 | Semisimplicial types, and Segal-type definitions of ∞-categories inside the theory | derivable | The definition is a family over the opposite of Δ (A23). A Segal family comes from exactly one object, and maps of such families are functors: Theorems C, D and E of `segal-families-by-modules.md`, read |
-| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | derivable | [`opetopic-types-in-the-kernel.md`](opetopic-types-in-the-kernel.md), unread: the definition is a last structure, and a category-like opetopic type with truncated homs gives a Segal family, so a category. In spaces the two notions are equivalent ([`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md), unread). In the kernel the converse and homs that are not truncated are unknown |
+| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | derivable | [`opetopic-types-in-the-kernel.md`](opetopic-types-in-the-kernel.md), read: a category-like opetopic type with truncated homs gives a Segal family, so a category. [`free-operads-and-slices.md`](free-operads-and-slices.md), unread: the free operads this uses, and the converse. In spaces the two notions are equivalent ([`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md), read). Homs that are not truncated: [`opetopic-types-without-truncation.md`](opetopic-types-without-truncation.md), unread |
 | H4 | Homotopy-coherent diagrams of any finite or infinite shape | derivable | Maps out of the free object on the shape. An infinite shape is a family of cells over ℕ |
 | H5 | Models of a theory in a category; categorical semantics of type theory (CwFs, comprehension categories) | derivable | As definitions, for a given category |
 | H6 | Comprehension bicategories: semantics of directed type theory | derivable | As definitions, in dimension 2 |

@@ -1,7 +1,8 @@
-(* Graded carriers of a first or last signature (spec/kernel-summary.md §§6, 9; port
+(* Graded carriers of a first signature (spec/kernel-summary.md §§6, 9; port
    items N11, N18 and N19 of notes/port-scope.md).
 
-   A first or last signature E may end with data at its carriers: after the entries
+   A first signature E may end with data at its carriers (a last one may not, see
+   [allowed]): after the entries
    that Core/Structures.v reads (its prefix E₀), pairs of entries, each equal
    to the datum of a grade at a carrier X_j of E₀, as Core/CarrierData.v
    computes it:
@@ -20,10 +21,9 @@
    The rows read E₀ for the shape of the signature, and E for arities:
      (form)       U_i at a carrier of E₀, as before;
      (gen)        υ at every entry of E, so also υ's own data;
-     (lift)       σ gives every entry of E, so also its data: for a last
-                  signature the data of the source, for a first one the
-                  data of the target (so |W| maps only into groupoids, and
-                  ‖A‖_n only into n-truncated objects);
+     (lift)       σ gives every entry of E, so also its data, for a
+                  first signature the data of the target (so |W| maps only
+                  into groupoids, and ‖A‖_n only into n-truncated objects);
      (lift cell)  at the operations and cells of E₀, as before, over E;
      (unit)       p : C[[τ]] ⟹ p⦃h⦄ : C and (unit-β), as in Core/Structures.v, with C
                   displayed (`d_ctx E₀ [] (d_ctx D [] (d_ty C d_nil))`); τ is E with its data, and h
@@ -40,8 +40,8 @@
    ‖A‖_n. That the initial model exists is the soundness claim of §2C for
    linear signatures with the datum, at argument level, not proved here.
 
-   Refused: trunc n on a carrier of a last signature (only grpd_k there, see
-   [allowed]), data on a first signature with a base, data at an entry that is not a carrier
+   Refused: every grade on a carrier of a last signature ([allowed], `no_last_data`),
+   data on a first signature with a base, data at an entry that is not a carrier
    of E₀, a pair of entries that is no grade's datum, and an empty D. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures Core.CarrierData.
@@ -54,13 +54,17 @@ Fixpoint eqb_tys (As Bs : list (Ty K)) : bool := match As, Bs with
   | [], [] => true | A :: As, B :: Bs => eqb_ty K eqK A B && eqb_tys As Bs | _, _ => false end.
 (* The grades a signature may carry. A first signature may carry every grade
    of Core/CarrierData.v: the objects with a grade are closed under limits,
-   so the free graded object exists. A last signature may carry only
-   grpd_k (sheet §6, "Δ is last"): a last structure needs its grade closed
-   under colimits, which grpd_k is and trunc n is not. With trunc −2 on the
-   carrier of (Y; X; ι : X → Y), every point y : ⊤ → Y would lift to the
-   contractible U, so any two points of any Y would be joined by a cell ≡.
-   That is refused (StructuresGrpdExamples.v, `trunc_last_refused`). *)
-Definition allowed (first : bool) (g : grade) : bool := first || match g with g_grpd _ => true | g_trunc _ => false end.
+   so the free graded object exists. A last signature carries none. trunc n
+   would be unsound there: with trunc −2 on the carrier of (Y; X; ι : X → Y), every point
+   y : ⊤ → Y would lift to the contractible U, so any two points of any Y would be
+   joined by a cell ≡ (StructuresGrpdExamples.v, `trunc_last_refused`). grpd_k was
+   accepted there until 2026-12-23, for the old Core(Y) := last(W; e : W → Y; grpd_k of W).
+   It is not needed: the new Core(Y) is the last structure ν(X; ι : X → Y; k, k′ : X × I →
+   X ⊗ I; k ; can ≡ 1; can ; k′ ≡ 1) of Core/CoreCan.v (`core_with_can`), with plain
+   entries, and it is the old core (notes/signature-places.md §3, Corollary;
+   notes/k-core-by-classifier.md, Consequence). So the grade of a last carrier is
+   refused at every k (StructuresGrpdExamples.v, `grpd_last_refused`). *)
+Definition allowed (first : bool) (g : grade) : bool := first.
 (* The entries at levels l, l + 1 of E are the datum of an allowed grade at a carrier x of E₀.
    The grade is read from the first entry ([grade_of]); the pair is then compared with
    the computed datum. *)
@@ -81,6 +85,19 @@ Definition data_ok first q (E0 D : Ctx K) : bool :=
   let n0 := len E0 in let m := len D in
   Nat.ltb 0 m && (Nat.even m && (signature st eqK mm first q E0 &&
   forallb (fun k => datum_at first q E0 (app_ctx E0 D) (n0 + 2 * k)) (seq 0 (Nat.div2 m)))).
+(* A last signature has no data: Core(Y) is now the last structure of Core/CoreCan.v
+   (`core_with_can`), with the entries k, k′ and its two cells, so the old grpd_k datum on a
+   last carrier is gone (notes/signature-places.md §3, notes/k-core-by-classifier.md). *)
+Lemma no_last_data q (E0 D : Ctx K) : data_ok false q E0 D = false.
+Proof.
+  assert (d : forall l, datum_at false q E0 (app_ctx E0 D) l = false).
+  { intros l. unfold datum_at, allowed. destruct (lookup (app_ctx E0 D) l), (lookup (app_ctx E0 D) (S l)); try reflexivity. match goal with |- context [grade_of ?A] => destruct (grade_of A) end; reflexivity. }
+  unfold data_ok. destruct (Nat.ltb 0 (len D)) eqn:p; [|reflexivity]. destruct (Nat.even (len D)) eqn:ev; [|reflexivity].
+  apply Nat.ltb_lt in p. apply Nat.even_spec in ev as [w ew]. rewrite ew, Nat.div2_double.
+  rewrite ew in p. destruct w as [|w]; [exact (False_ind _ (Nat.lt_irrefl 0 p))|].
+  replace (forallb _ (seq 0 (S w))) with false; [now rewrite !andb_false_r|].
+  symmetry. cbn [seq]. apply andb_false_iff. left. apply d.
+Qed.
 
 (* (unit) over a signature E with data, from its prefix E₀ of n0 entries: Core/Structures.v's
    context of h and its lift [τ], with components only at the entries of E₀, since a

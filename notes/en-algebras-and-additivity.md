@@ -54,7 +54,7 @@ E_n-algebras in the literature are usually the algebras of the operad of little 
 
 *A form without topology.* The free E_n-monoid on k generators is a first structure: a point with k free n-cells, each with its boundary at the point. The part of its Ωⁿ that uses each generator once is the space of operations with k inputs. So the operad is given by first structures, with no list of coherences. What is open is that this part is the configuration space of k points in ℝⁿ, for instance that for k = 2 it is the sphere S^{n−1}.
 
-*Status:* open, low priority, no other row uses it. Owner: "Check the strict inner interchange proof", ledger S125.
+*Status:* open, low priority. One use: rotation by π in two directions, step 1 of Proposition H₁ in `iterated-spans-and-morita.md` §5.2 (adjoints in the higher Morita categories), is a case of it. Owner: "Check the strict inner interchange proof", ledger S125.
 
 ## 5. To be read
 

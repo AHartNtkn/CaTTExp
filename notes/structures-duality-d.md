@@ -13,7 +13,7 @@ For (form), (gen) and (lift), the row at D ix is the D-image of the row at ix, l
 - (gen): the result is A[gs], and D(A[gs]) = (D A)[D gs] with D gs the generic structure of D E;
 - (lift): the result is U → X_i or X_i → U, which D keeps.
 
-So the image of such a former is the former at the dual index. The proof is the one of `Core/StructuresNatural.v` with `reverse` allowed to be true. Those lemmas assume `reverse m n = false` and have to be generalised first.
+So the image of such a former is the former at the dual index. The proof is the one of `Core/StructuresNatural.v` with `reverse` allowed to be true (`Core/StructuresDual.v`, for an index with no base).
 
 ## 2. Where the rows and D disagree
 
@@ -31,7 +31,7 @@ For (nat) itself, F[s] ≡ F[s′] along s ≡ s′ at the morphism positions is
 
 ## 3. The plan in Rocq
 
-1. Generalise the map lemmas of `Core/StructuresNatural.v` to maps that reverse dimensions ≥ 1. Then D for (form), (gen) and (lift), with images the formers themselves.
+1. Generalise the map lemmas of `Core/StructuresNatural.v` to maps that reverse dimensions ≥ 1. Then D for (form), (gen) and (lift), with images the formers themselves. **Done for an index with no base:** `Core/StructuresDual.v`, `dual_rows`, machine-checked. The index with a base (`based`) is built with `comp_ty`, so it meets the same obstacle as item 3.
 2. Derive (nat) along a cell h ≡ h′ of morphisms in Rocq, as a term built from (nat) and (nat-β) (with the comparison of 1_σ). Then the transport of item 3.
 3. The images of the lift cell, (unit), (unit-β), (nat) and (nat-β): the former at the dual index, with the inverse coherence (item 1), `mv` along the joining cells (item 2), and the transport of step 2 (item 3).
 4. The mirror waits for cells that record their gap (S127).

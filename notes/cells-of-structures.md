@@ -86,6 +86,8 @@ Let Φ = (Φ₀, e) be a cone with last entry e, and U₀ := ∀Φ₀. A cone c 
 
 > **Correction needed** (`fibrations-from-cells.md` §1, unread): this holds for entries whose linear source is X. For a source A × X or N ×_P X, "a k-cell between the values" makes the rule unsound: every lax transformation would lift to an arrow of A\ᵐC. There k_e has to be the value at the apex (W, ⟦Dᵏ⟧), a term with source N ×_P (W ⊗ ⟦Dᵏ⟧).
 
+> **Condition needed** (`reviews/cells-of-structures-second-reading-2026-12-23.md` §5): the total cell of κ and r exists only if their shapes stand together in the input word. At a cell entry in another gap, for example r : f → g after A for f, g : (X, A ▸ C), k_e has to be the value at the apex as well.
+
 For an entry of type ≡, k_e has type ≡.
 
 *The kernel chooses nothing.* The type of a total cell is what SC, operation case, decides (§2 of the sheet). A term displays the type that it uses, and the checker tests its two ends against ∂⁻τ and ∂⁺τ, as for a coherence. The faces u ⊗ κ and v ⊗ κ are interchange coherences over a chain, for every term u, also a term with other formers. So no algorithm for transfor shapes (ch. 5 §5.4.3) is needed. Those shapes are what the elaborator writes when the lower entries are variables.
@@ -125,7 +127,7 @@ An earlier version of this section had, for higher entries, only the case in whi
 
 | | Item | Owner |
 |---|---|---|
-| 1 | A reading of §§2, 3 and 5 | **done**: `reviews/cells-of-structures-check-2026-12-23.md`. §§2, 5 hold; C1 swap the names e ⊗ κ / κ ⊗ e; C3 compute the type A_T[ρ] and compare syntactically; §3 satisfies (cells) and (img); descent at → fails there only by truncation |
+| 1 | A reading of §§2, 3 and 5 | **done**: `reviews/cells-of-structures-check-2026-12-23.md`. §§2, 5 hold; C1 swap the names e ⊗ κ / κ ⊗ e; C3 compute the type A_T[ρ] and compare syntactically; §3 satisfies (cells) and (img); descent at → fails there only by truncation. Second reading, from the uses: `reviews/cells-of-structures-second-reading-2026-12-23.md`: the squares, their laws and the suspensions come out; a condition on gaps is missing |
 | 2 | Is the lax square derivable with descent at →? If yes, §5 is a theorem about the present rules, and the text of the rule should still say it, as (higher) | "Settle chapter 8's multimap judgment" |
 | 3 | One statement for all dimensions without an algorithm | done, §5.1 |
 | 4 | Naturality and canonicity of §5 (§5.6) | canonicity: argued, `canonicity-new-kernel-assembled.md` §17 ("Settle what the surface may identify"), unread. Naturality (Theorem R): "Review the conservativity reduction proof" |

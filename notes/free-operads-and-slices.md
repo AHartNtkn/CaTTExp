@@ -134,15 +134,13 @@ An opetopic type over M is a tower: M₀ = M, families X_n over the colours of M
 
 *What this is a statement about.* For each external n the first n levels of the tower of A are built by using §5 n times. **For n a variable (T-1),** the levels should be one object over ℕ, and I have not built it: this is a recursion whose values are operads. So in part 1 the tower of A, with its algebras A_n and Φ(A_n) ≡ A_{n+1} as families over ℕ, is a hypothesis if k is a variable. Part 2 needs no such thing, since X gives the tower. For each numeral k both parts are without it.
 
-*Two ways to T-1, not carried out.*
-- *By signatures.* The nerve of M/X₀ consists of trees of trees of operations of M. If it is a covariant expression in the nerve of M and X₀, then Theorem 1 of `recursive-families-and-sequential-colimits.md` gives the family over ℕ.
-- *By opetopes, for categories.* The opetopes form a category 𝕆 whose homs are sets, and it does not depend on C. Count the leaves of the 2-dimensional target of an opetope: a point goes to [0], an arrow to [1], and an opetope with n leaves to [n]. Faces go to the maps that say where they sit. If this is a functor ℓ : 𝕆 → Δ, then ℓ\*N(C) is a family over 𝕆 that contains the whole tower of C at once, with no recursion.
+*T-1 is done for categories* in [`opetopic-tower-of-a-category.md`](opetopic-tower-of-a-category.md), unread: the nerve of each A_n is the nerve of C pulled back along a map from a fixed category of finite trees to Δ. So for categories k can be a variable in both parts.
 
 ## 7. What is left
 
 | Item | State | Owner |
 |---|---|---|
-| T-1: the tower of an algebra as one object over ℕ | open, two ways in §6 | "Check the strict inner interchange proof" |
+| T-1: the tower of an algebra as one object over ℕ | done for categories (`opetopic-tower-of-a-category.md`, unread). Open for algebras of other operads, low priority | "Check the strict inner interchange proof" |
 | Homs that are not truncated, from the tower to the algebra | open, low priority | the same |
 
 ## 8. To be read

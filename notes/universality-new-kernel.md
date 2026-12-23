@@ -69,10 +69,10 @@ The cartesian statement is the total dual, and it needs both variances of (DESC-
 | **A family over a colimit is given piece by piece, with its total space** | Gluing is (DESC-po) itself. That the total space is the colimit of the pieces is (U1) for pushouts, and (U) for coequalisers and cell attachments | **yes for the total space** (the gluing needs no universality) |
 | **ΩS¹ ≃ ℤ** | Encode–decode with the cover glued by (DESC-po) over S¹ = coeq(1, 1), fibre ℤ, transport +1. Its total space is the coequaliser of ℤ ⇇ ℤ along 1 and +1 by (U) at index dimension 1, and that coequaliser is contractible (a helix). The rest is transport | **yes**, for the contractibility of the total space |
 | **(J2), joins** | A ∗ B = A ⊔_{A×B} B is a pseudo pushout. Encode–decode needs the total space of the code family over the join to be the pushout of the totals, which is (U1). The connectivity estimate then runs on pushouts of totals | **yes** |
-| **Quotients of sets are effective** | The family over Q = coeq(R ⇇ X) glued from x ↦ [x ~ –], with total space the colimit by (U) at index dimension 1 | **yes**, the total-space step |
+| **Quotients of sets are effective** | *Corrected 2026-12-23* (`yoneda-kan-and-quotients.md` §1): (U) gives the total space over the untruncated coequaliser only. For decidable relations, `homs-of-glued-objects.md` §3.9, with no descent. In general it needs (DESC-trunc) | **decidable: yes; general: no** |
 | Disjoint coproducts, 0 ≠ 1, ℕ/ℤ/Bool sets | (coll) as a lemma (N2); no universality | not through (U) |
 | Finite sets and BAut(F) classify | gluing and univalence; (U1) only in the step "a map into BAut(F) is a family", for total spaces over the cells of a presentation | partly |
-| Yoneda; left Kan extension is the Kan extension | lax colimits of index dimension ≥ 2? not established | **unknown** |
+| Yoneda; left Kan extension is the Kan extension | `yoneda-kan-and-quotients.md` §§2–3: Yoneda from the data alone; Kan from (U1)⁻ and a localisation | **yes** (Kan modulo one unwinding) |
 
 **What serves what.**
 - Every "yes" above uses (U1), or (U) at index dimension ≤ 1. (U1) needs only §1: (DESC-po), (DESC-lax), and α as a map.

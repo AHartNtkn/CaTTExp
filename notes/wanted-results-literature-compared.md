@@ -39,7 +39,7 @@
 | D20, G15, E10 | the statements about all computads, all presentations, or manifolds are outside |
 | E14, E15 | the comparison with the little cubes operad |
 | E22 | the form for stable ∞-categories |
-| H3 | homs that are not truncated: true in every model from an ∞-topos, and needs neither Whitehead nor Postnikov towers. Not derived (`opetopic-types-without-truncation.md`) |
+| H3 | homs that are not truncated: true in every model from an ∞-topos, and needs neither Whitehead nor Postnikov towers. Derived from one true sentence of arithmetic, which is left to prove in the kernel (`opetopic-types-without-truncation.md`, unread) |
 
 ### 0.2 The sketched rows
 

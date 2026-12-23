@@ -18,12 +18,11 @@
    ShapeInputs' restrictions of s at the two points and at the arrow of I.
    For a cell c : s → t, c[0] and c[1] are coherences over the planar tree
    with c at the vertex and a point of I at the leaf below it (PlanarTree.v's
-   vertex_case), [at_point]; c[i] is the coherence over the tree with c at
-   the vertex and the arrow of I at the leaf (leaf_case with a root group),
-   [at_arrow]: the interchanger c[0] ; t[i] → s[i] ; c[1].
+   input word), [at_point]; c[i] is the coherence over the tree with c at
+   the vertex and the arrow of I at the leaf, [at_arrow]: the interchanger c[0] ; t[i] → s[i] ; c[1].
 
-   Orientation. Core has no gaps, and a cell c : s → t is read in the last
-   gap: the interchange of cells between maps (Mix.v's gray at i and c) has
+   Orientation. The rows are stated at c = 0, where a cell c : s → t stands in
+   the last gap ([arr], gap 0): the interchange of cells between maps (Mix.v's gray at i and c) has
    the type c[0] ; t[i] → s[i] ; c[1]. So ∂ᵢ here is the sheet's square for that side, p ; t[i] → s[i] ; q
    (sheet §11, "The other side of I", the transposed square), with the
    composites Core/Cells.v's then_ of cells between multimaps (X⃗, Y⃗ ▸ A). The
@@ -31,7 +30,7 @@
    square is refused here (ArrowExamples' square_back_refused): with it, r and
    the interchange at [p, q, r] would give a square and its reverse, so at
    p, q identities every directed cell would be reversed (review of PR 3661;
-   the defect without gaps is Core/GapDefect.v, open-issues S127).
+   the defect of the types without gaps is Core/GapDefect.v, open-issues S127).
 
    The term [p, q, r] displays ∂ᵢ as a type D over s, t, p, q, in its index
    (d_ty D d_nil), as a coherence carries its type (sheet §6, PR 3641).
@@ -39,11 +38,12 @@
    [p, q, r][0] ≡ p, [p, q, r][1] ≡ q (ar_cell a c 0, 1) and
    mv([p, q, r][i]) ≡ r (ar_cell a c 2), where mv moves the square along the
    first two cells, by induction on them ([move_sq], InductionEvery's J).
-   Only c = 0, no inputs after I, is accepted, at j = 0 and at j = 1. Reading c in the last gap is
-   right only there: for Y⃗ nonempty, c stands after Y⃗ in that reading, but
-   s[i] and t[i] have i before Y⃗, so they are directed cells outside the last
-   gap, while the sheet has all of them in one gap before Y⃗. The rows for
-   c ≥ 1 wait on the gap in the type (S127; review of PR 3734).
+   Only c = 0, no inputs after I, is accepted, at j = 0 and at j = 1. For Y⃗
+   nonempty the sheet has c, p, q and r in one gap before Y⃗, which the types
+   now record (Core/Syntax.v's arrg, S127), but these rows still state them
+   in the last gap ([arr]), so their arity is refused there
+   (ArrowExamples' arity_inputs_after_refused). The rows at c ≥ 1, in the gap
+   after X⃗, are open (open-issues S127, Arrow at c ≥ 1).
    Which D are accepted is restricted: the sheet accepts every D for which
    c[i] : D(s, t; c[0], c[1]) at the generic c is an operation of SC; here
    only D = the square above is accepted ([boundary_ok]), which is the type
@@ -57,7 +57,7 @@
 
    Not here yet:
    - j ≥ 2, where s and t are cells and ∂ᵢ is the Gray boundary of ∂(1, j);
-   - gaps: the sheet's "in the gap after X⃗" is not read (Core has no gaps);
+   - gaps: the sheet's "in the gap after X⃗" for c ≥ 1 (above);
    - joining Core/Kernel.v. The rows have the form a former of the kernel
      provides (names with a sound equality, rows over any K given
      injections), and ArrowExamples.v checks them in a table of their own. *)
@@ -96,8 +96,7 @@ Definition ar_base a c : Ctx K :=
   cx (repeat star (S n) ++ [FI a c; FI a c;
       arr (M a c) (rs a c s 0) (rs a c t 0);
       arr (M a c) (rs a c s 1) (rs a c t 1)]).
-(* ∂ᵢ(s, t; p, q) at j = 1. Core has no gaps, and its planar trees read a cell c : s → t
-   in the gap after I: c[i] is the interchanger (c ◃ 0) ; (i ▹ t) ⇛ (i ▹ s) ; (c ◃ 1)
+(* ∂ᵢ(s, t; p, q) at j = 1. At c = 0 a cell c : s → t stands in the last gap, after I: c[i] is the interchanger (c ◃ 0) ; (i ▹ t) ⇛ (i ▹ s) ; (c ◃ 1)
    (PlanarTreeExamples' root_and_leaf). So ∂ᵢ is the square of the sheet's "other side
    of I" (§11), the transposed one: p ; t[i] → s[i] ; q. *)
 Definition square a c : Ty K :=

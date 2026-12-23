@@ -9,7 +9,7 @@ Import ListNotations.
 Section Fresh.
 Context {K : Type} (same : K -> K -> bool) (n : K).
 Fixpoint fresh_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => fresh_ty B && (fresh_tm t && fresh_tm u) end
+  | star => true | arrg B t u _ | eqv B t u => fresh_ty B && (fresh_tm t && fresh_tm u) end
 with fresh_tm (t : Tm K) : bool := match t with
   | var _ => true | coh D A s => fresh_ctx D && (fresh_ty A && fresh_sub s)
   | former k ix s => negb (same k n) && (fresh_data ix && fresh_sub s) end

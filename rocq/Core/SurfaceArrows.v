@@ -4,7 +4,7 @@
    one value too ([arrow_words_value]).
 
    The reading [out_ty] forgets the difference between → and ≡ at the levels of a type,
-   which does not matter for values. *)
+   and the gap of a cell between maps (Syntax.v, arrg), which do not matter for values. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Dag Core.Contract Core.ContractDeep Core.ContractOrder Core.Raise Core.Words Core.SortedWords Core.SortedComposites Core.SortedTyped.
 From CaTTExp Require Surface.Words Surface.WordTerms.
@@ -18,7 +18,8 @@ Local Abbreviation E := Empty_set.
 (* The inverse of the reading of Core/Words.v *)
 Fixpoint un_ty (A : Old.Ty N) : Ty K := match A with
   | Old.star => star
-  | Old.arr B t u => match t with Old.former eqv_name _ (Old.sub_extend _ t') => eqv (un_ty B) (un_tm t') (un_tm u) | _ => arr (un_ty B) (un_tm t) (un_tm u) end end
+  | Old.arr B t u => match t with Old.former eqv_name _ (Old.sub_extend _ t') => eqv (un_ty B) (un_tm t') (un_tm u)
+      | Old.former (gap_name g) _ (Old.sub_extend _ t') => arrg (un_ty B) (un_tm t') (un_tm u) (S g) | _ => arr (un_ty B) (un_tm t) (un_tm u) end end
 with un_tm (t : Old.Tm N) : Tm K := match t with
   | Old.var i => var i | Old.coh D A s => coh (un_ctx D) (un_ty A) (un_sub s)
   | Old.former (term_name k ix) _ s => former k ix (un_sub s) | _ => coh empty star sub_empty end
@@ -27,7 +28,7 @@ with un_sub (s : Old.Sub N) : Sub K := match s with Old.sub_empty => sub_empty |
 Lemma un_in : (forall A : Ty K, un_ty (in_ty A) = A) /\ (forall t : Tm K, un_tm (in_tm t) = t) /\ (forall G : Ctx K, un_ctx (in_ctx G) = G) /\ (forall s : Sub K, un_sub (in_sub s) = s) /\ (forall d : Data K, True).
 Proof.
   apply syntax_data_ind; auto; cbn.
-  - intros A IA t It u Iu. rewrite IA, Iu. destruct t; cbn [in_tm] in *; now rewrite It.
+  - intros A IA t It u Iu [|g]; cbn; rewrite IA, Iu; [destruct t; cbn [in_tm] in *; now rewrite It|now rewrite It].
   - intros A -> t -> u ->. reflexivity.
   - intros D -> A -> s ->. reflexivity.
   - intros k ix _ s ->. reflexivity.
@@ -38,10 +39,12 @@ Qed.
 Fixpoint out_tm (t : Old.Tm N) : Tm K := match t with
   | Old.var i => var i | Old.coh D A s => coh (un_ctx D) (un_ty A) (out_sub s)
   | Old.former (term_name k ix) _ s => former k ix (out_sub s)
-  | Old.former eqv_name _ (Old.sub_extend _ t) => out_tm t | _ => coh empty star sub_empty end
+  | Old.former eqv_name _ (Old.sub_extend _ t) => out_tm t | Old.former (gap_name _) _ (Old.sub_extend _ t) => out_tm t | _ => coh empty star sub_empty end
 with out_sub (s : Old.Sub N) : Sub K := match s with Old.sub_empty => sub_empty | Old.sub_extend s t => sub_extend (out_sub s) (out_tm t) end.
 Fixpoint out_ty (A : Old.Ty N) : Ty K := match A with Old.star => star | Old.arr B t u => arr (out_ty B) (out_tm t) (out_tm u) end.
 Definition out_cell (c : @W.cell N) : @Words.cell K := (out_ty (fst c), out_tm (snd c)).
+Lemma out_last c : Cells.last_gaps (fst (out_cell c)) = true.
+Proof. destruct c as [A x]. cbn [fst out_cell]. induction A as [|B IH t u]; [reflexivity|exact IH]. Qed.
 Lemma out_in_tm : (forall t : Tm K, out_tm (in_tm t) = t) /\ (forall s : Sub K, out_sub (in_sub s) = s).
 Proof.
   pose proof (syntax_ind K (fun _ => True) (fun t => out_tm (in_tm t) = t) (fun s => out_sub (in_sub s) = s)) as all. split; apply all; auto; cbn.
@@ -50,7 +53,7 @@ Proof.
   all: intros s -> t ->; reflexivity.
 Qed.
 Lemma out_in_ty (A : Ty K) : out_ty (in_ty A) = flat_ty A.
-Proof. induction A as [|B IH t u|B IH t u]; cbn; [reflexivity|..]; now rewrite IH, !(proj1 out_in_tm). Qed.
+Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn; [reflexivity|..]; now rewrite IH, !(proj1 out_in_tm). Qed.
 Lemma out_in (c : @Words.cell K) : out_cell (in_cell c) = (flat_ty (fst c), snd c).
 Proof. unfold out_cell, in_cell. cbn. now rewrite out_in_ty, (proj1 out_in_tm). Qed.
 Lemma out_sub_len s : sub_len (out_sub s) = Old.sub_len N s. Proof. induction s; cbn; auto. Qed.
@@ -63,7 +66,7 @@ Proof.
   split; apply all; clear all; auto; cbn.
   all: try (intros; apply out_sub_lookup).
   all: try (intros D _ A _ s IH r; now rewrite IH).
-  all: try (intros [|k ix] d _ s IH r; [|now rewrite IH]; specialize (IH r); destruct s as [|s t]; cbn in *; [reflexivity|congruence]).
+  all: try (intros [|k ix|g] d _ s IH r; [|now rewrite IH|]; specialize (IH r); destruct s as [|s t]; cbn in *; [reflexivity|congruence|reflexivity|congruence]).
   all: intros s IH t It r; now rewrite IH, It.
 Qed.
 Lemma out_ty_subst A s : out_ty (Old.subst_ty A s) = subst_ty (out_ty A) (out_sub s).
@@ -116,8 +119,8 @@ Proof.
   - pose proof cd as (? & ? & _). pose proof de as (? & ? & _). pose proof l as (? & ? & _). pose proof r as (? & ? & _). apply out_composable in cd, de, l, r. rewrite !out_comp in * by assumption. now apply law_assoc.
   - pose proof ok as (? & ? & _). apply out_composable in ok. rewrite out_comp, out_one, out_face in * by assumption. now apply (law_unit_left rule true).
   - pose proof ok as (? & ? & _). apply out_composable in ok. rewrite out_comp, out_one, out_face in * by assumption. now apply (law_unit_right rule true).
-  - pose proof ok as (? & ? & _). pose proof cd as (? & ? & _). apply out_composable in ok, cd. rewrite out_one, !out_comp, out_one in * by assumption. apply (law_whisker_right rule true); auto. now rewrite !out_cdim.
-  - pose proof ok as (? & ? & _). pose proof cd as (? & ? & _). apply out_composable in ok, cd. rewrite out_one, !out_comp, out_one in * by assumption. apply (law_whisker_left rule true); auto. now rewrite !out_cdim.
+  - pose proof ok as (? & ? & _). pose proof cd as (? & ? & _). apply out_composable in ok, cd. rewrite out_one, !out_comp, out_one in * by assumption. apply (law_whisker_right rule true); auto using out_last. now rewrite !out_cdim.
+  - pose proof ok as (? & ? & _). pose proof cd as (? & ? & _). apply out_composable in ok, cd. rewrite out_one, !out_comp, out_one in * by assumption. apply (law_whisker_left rule true); auto using out_last. now rewrite !out_cdim.
   - pose proof ab as (? & ? & _). apply out_composable in ab. rewrite !out_comp by (rewrite ?W.cdim_comp; lia). apply law_distribute_left; auto. now rewrite out_cdim.
   - pose proof ab as (? & ? & _). apply out_composable in ab. rewrite !out_comp by (rewrite ?W.cdim_comp; lia). apply law_distribute_right; auto. now rewrite out_cdim.
 Qed.

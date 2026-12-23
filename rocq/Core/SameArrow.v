@@ -59,12 +59,12 @@ Proof.
 Qed.
 
 (* Induction for a goal given as a function of y and c *)
-Lemma by_ind G U u (F : Tm K -> Tm K -> Ty K) d v c : ok_ctx G -> ok_ty G U -> ok_tm G u U ->
-  (forall M y c, above G M -> ok_tm M y U -> ok_tm M c (eqv U u y) -> ok_ty M (F y c)) -> (forall y c, is_star (F y c) = false) ->
+Lemma by_ind G U u (F : Tm K -> Tm K -> Ty K) d v c : ok_ctx G -> ok_ty G U -> last_gaps U = true -> ok_tm G u U ->
+  (forall M y c, above G M -> ok_tm M y U -> ok_tm M c (eqv U u y) -> ok_ty M (F y c)) -> (forall y c, is_star (F y c) = false) -> (forall y c, last_gaps (F y c) = true) ->
   (forall s y c, fixes G s -> subst_ty (F y c) s = F (subst_tm y s) (subst_tm c s)) ->
   ok_tm G d (F u (refl_ U u)) -> ok_tm G v U -> ok_tm G c (eqv U u v) -> { t & ok_tm G t (F v c) }.
 Proof.
-  intros w dU du typed cells natural dd dv dc. destruct (above_motive G U u w dU du) as [[a y] e].
+  intros w dU lU du typed cells lF natural dd dv dc. destruct (above_motive G U u w dU du) as [[a y] e].
   assert (at_ : forall y' c', subst_ty (F (var (len G)) (var (S (len G)))) (sub_extend (sub_extend (ids (len G)) y') c') = F y' c').
   { intros y' c'. rewrite natural by apply fixes_two. f_equal; cbn [subst_tm sub_lookup sub_len]; rewrite ids_len; decide_eqs; reflexivity. }
   exists (J cell G U u (F (var (len G)) (var (S (len G)))) (ids (len G)) d v c). rewrite <- (at_ v c).
@@ -74,7 +74,7 @@ Proof.
 Qed.
 
 Section Paths.
-Context (G : Ctx K) (W : Ty K) (wG : ok_ctx G) (dW : ok_ty G W).
+Context (G : Ctx K) (W : Ty K) (wG : ok_ctx G) (dW : ok_ty G W) (lW : last_gaps W = true).
 Lemma refl_here x : ok_tm G x W -> ok_tm G (refl_ W x) (eqv W x x). Proof. intros. now apply (refl_ok cell T rows name_refl). Qed.
 Lemma div_here x y z p q : ok_tm G x W -> ok_tm G y W -> ok_tm G z W -> ok_tm G p (eqv W x y) -> ok_tm G q (eqv W x z) -> ok_tm G (div W x y z p q) (eqv W y z).
 Proof. intros. now apply (div_ok cell T rows name_refl). Qed.
@@ -103,6 +103,7 @@ Ltac typ := repeat first [ assumption | reflexivity | match goal with
   | a : above ?G ?M, d : Typing.ok_tm _ _ ?G ?t ?A |- Typing.ok_tm _ _ ?M ?t ?A => exact (snd (fst a) t A d)
   | a : above ?G ?M, d : Typing.ok_ty _ _ ?G ?A |- Typing.ok_ty _ _ ?M ?A => exact (snd a A d)
   | a : above _ ?M |- Typing.ok_ctx _ _ ?M => exact (fst (fst a))
+  | |- last_gaps _ = true => progress (cbn [last_gaps]; rewrite ?last_subst)
   end ].
 (* [push] moves a substitution inside, and drops it from what it leaves alone *)
 Ltac push := repeat first [ progress cbn [subst_ty] | match goal with
@@ -114,18 +115,18 @@ Ltac push := repeat first [ progress cbn [subst_ty] | match goal with
   | |- context [subst_tm (right_cell cell ?W ?x ?y ?z) ?s] => rewrite (right_cell_subst cell W x y z s)
   | |- context [subst_tm (left_cell cell ?W ?x ?y ?z) ?s] => rewrite (left_cell_subst cell W x y z s)
   | |- context [subst_tm (eqv_at ?W ?a ?b ?t ?s ?s' ?l ?r) ?q] => rewrite (eqv_at_subst cell W a b t s s' l r q)
-  | dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T rows name_refl G W dW x y z p q s)
+  | dW : Typing.ok_ty _ _ ?G ?W, lW : last_gaps ?W = true |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T rows name_refl G W dW lW x y z p q s)
   | f : fixes ?G ?s, d : Typing.ok_tm _ _ ?G ?t ?A |- context [subst_tm ?t ?s] => rewrite (fst f t A d)
   | f : fixes ?G ?s, d : Typing.ok_ty _ _ ?G ?A |- context [subst_ty ?A ?s] => rewrite (snd f A d)
   end ].
 
 Section Loops.
-Context (G : Ctx K) (W : Ty K) (wG : ok_ctx G) (dW : ok_ty G W).
+Context (G : Ctx K) (W : Ty K) (wG : ok_ctx G) (dW : ok_ty G W) (lW : last_gaps W = true).
 (* refl ≡ p⁻¹ · p *)
 Lemma diagonal x y p : ok_tm G x W -> ok_tm G y W -> ok_tm G p (eqv W x y) -> { t & ok_tm G t (eqv (eqv W y y) (refl_ W y) (div W x y y p p)) }.
 Proof.
-  intros dx dy dp. pose proof (refl_here G W wG dW x dx) as r. destruct (sym G (eqv W x x) wG ltac:(typ) (div W x x x (refl_ W x) (refl_ W x)) (refl_ W x) ltac:(typ) ltac:(typ)) as [d dd].
-  { apply (div_comp cell T rows name_refl G W dW x x); typ. }
+  intros dx dy dp. pose proof (refl_here G W wG dW lW x dx) as r. destruct (sym G (eqv W x x) wG ltac:(typ) lW (div W x x x (refl_ W x) (refl_ W x)) (refl_ W x) ltac:(typ) ltac:(typ)) as [d dd].
+  { apply (div_comp cell T rows name_refl G W dW lW x x); typ. }
   apply (by_ind G W x (fun y c => eqv (eqv W y y) (refl_ W y) (div W x y y c c)) d y p); auto.
   - intros. typ.
   - intros s y' c' f. now push.
@@ -138,13 +139,13 @@ Proof. intros. unfold onto. typ. Qed.
 Lemma onto_back X Y f Z l : ok_tm G X W -> ok_tm G Y W -> ok_tm G Z W -> ok_tm G f (eqv W X Y) -> ok_tm G l (eqv W X Z) ->
   { t & ok_tm G t (eqv (eqv W X Z) (onto X Y f Z (div W X Z Y l f)) l) }.
 Proof.
-  intros dX dY dZ df dl. pose proof (refl_here G W wG dW X dX) as r. set (rX := refl_ W X) in *. set (D := div W X X X rX rX).
+  intros dX dY dZ df dl. pose proof (refl_here G W wG dW lW X dX) as r. set (rX := refl_ W X) in *. set (D := div W X X X rX rX).
   assert (dD : ok_tm G D (eqv W X X)) by (unfold D; typ). assert (tX : ok_ty G (eqv W X X)) by typ.
-  assert (e : { t & ok_tm G t (eqv (eqv W X X) D rX) }) by (apply (div_comp cell T rows name_refl G W dW X X); typ).
+  assert (e : { t & ok_tm G t (eqv (eqv W X X) D rX) }) by (apply (div_comp cell T rows name_refl G W dW lW X X); typ).
   assert (base : { t & ok_tm G t (eqv (eqv W X X) (onto X X rX X D) rX) }).
-  { destruct (sym G (eqv W X X) wG tX D rX dD r e) as [e' de]. unfold onto. fold rX. fold D.
+  { destruct (sym G (eqv W X X) wG tX lW D rX dD r e) as [e' de]. unfold onto. fold rX. fold D.
     assert (b : { t & ok_tm G t (eqv (eqv W X X) (div W X X X rX D) rX) }).
-    { apply (trans G (eqv W X X) wG tX _ D); auto; [typ|]. apply (div_comp cell T rows name_refl G W dW X X); typ. }
+    { apply (trans G (eqv W X X) wG tX lW _ D); auto; [typ|]. apply (div_comp cell T rows name_refl G W dW lW X X); typ. }
     destruct b as [b db]. apply (by_ind G (eqv W X X) rX (fun y _ => eqv (eqv W X X) (div W X X X y (div W X X X y rX)) rX) b D e'); auto.
     - intros. typ.
     - intros s y c f'. unfold rX. now push. }
@@ -160,19 +161,19 @@ End Loops.
 
 (* Let g s ≡ s for every s : U. Then a pair of s and l : g s ≡ z is joined to one
    standard pair at z: a goal about pairs follows from the goal there. *)
-Lemma settle G U z (g f : Tm K -> Tm K) (C : Tm K -> Tm K -> Ty K) : ok_ctx G -> ok_ty G U -> ok_tm G z U ->
+Lemma settle G U z (g f : Tm K -> Tm K) (C : Tm K -> Tm K -> Ty K) : ok_ctx G -> ok_ty G U -> last_gaps U = true -> ok_tm G z U ->
   (forall M s, above G M -> ok_tm M s U -> ok_tm M (g s) U) -> (forall M s, above G M -> ok_tm M s U -> ok_tm M (f s) (eqv U (g s) s)) ->
-  (forall M s l, above G M -> ok_tm M s U -> ok_tm M l (eqv U (g s) z) -> ok_ty M (C s l)) -> (forall s l, is_star (C s l) = false) ->
+  (forall M s l, above G M -> ok_tm M s U -> ok_tm M l (eqv U (g s) z) -> ok_ty M (C s l)) -> (forall s l, is_star (C s l) = false) -> (forall s l, last_gaps (C s l) = true) ->
   (forall q s, fixes G q -> subst_tm (g s) q = g (subst_tm s q)) -> (forall q s, fixes G q -> subst_tm (f s) q = f (subst_tm s q)) ->
   (forall q s l, fixes G q -> subst_ty (C s l) q = C (subst_tm s q) (subst_tm l q)) ->
   { d & ok_tm G d (C z (onto U (g z) z (f z) z (refl_ U z))) } -> forall s l, ok_tm G s U -> ok_tm G l (eqv U (g s) z) -> { t & ok_tm G t (C s l) }.
 Proof.
-  intros wG dU dz tg tf tC cells ng nf nC [d dd] s l ds dl. pose proof (above_here G wG) as here.
+  intros wG dU lU dz tg tf tC cells lC ng nf nC [d dd] s l ds dl. pose proof (above_here G wG) as here.
   assert (dgs := tg G s here ds). assert (dfs := tf G s here ds). assert (dm : ok_tm G (div U (g s) z s l (f s)) (eqv U z s)) by typ.
-  destruct (by_ind G U z (fun s m => C s (onto U (g s) s (f s) z m)) d s (div U (g s) z s l (f s)) wG dU dz) as [d1 e1]; auto.
+  destruct (by_ind G U z (fun s m => C s (onto U (g s) s (f s) z m)) d s (div U (g s) z s l (f s)) wG dU lU dz) as [d1 e1]; auto.
   { intros M y c a dy dc. apply tC; auto. pose proof (tg M y a dy). pose proof (tf M y a dy). apply (onto_ok M U); typ. }
   { intros q y c fq. rewrite nC by exact fq. unfold onto. push. now rewrite ng, nf by exact fq. }
-  destruct (onto_back G U wG dU (g s) s (f s) z l dgs ds dz dfs dl) as [p dp].
+  destruct (onto_back G U wG dU lU (g s) s (f s) z l dgs ds dz dfs dl) as [p dp].
   assert (dL : ok_tm G (onto U (g s) s (f s) z (div U (g s) z s l (f s))) (eqv U (g s) z)) by (apply (onto_ok G U); typ).
   apply (by_ind G (eqv U (g s) z) (onto U (g s) s (f s) z (div U (g s) z s l (f s))) (fun l _ => C s l) d1 l p); auto; [typ| |].
   - intros M y c a dy dc. apply tC; auto. typ.
@@ -181,7 +182,9 @@ Qed.
 
 Section Identity.
 Context (G : Ctx K) (B : Ty K) (x : Tm K) (wG : ok_ctx G) (hB : has_arrows B = true) (dB : ok_ty G B) (dx : ok_tm G x B).
+Let lB : last_gaps B = true := all_last B (arrows_below T G B hB dB).
 Local Notation w := (idc B x). Local Notation one := (unit_ B x). Local Notation U := (arr B x x).
+Let lU : last_gaps U = true := lB.
 Definition l_one : Tm K := onto U (then_ B x x x one w) one (right_cell cell B x x one) one (refl_ U one).
 Definition r_one : Tm K := onto U (then_ B x x x w one) one (left_cell cell B x x one) one (refl_ U one).
 (* (eqv) at the identity: a loop, not visibly refl *)
@@ -198,11 +201,11 @@ Theorem at_identity s s' l r : ok_tm G s U -> ok_tm G s' U -> ok_tm G l (eqv U (
   { t & ok_tm G t (eqv (eqv B x x) (refl_ B x) (div B x x x loop (eqv_at B x x w s s' l r))) }.
 Proof.
   intros ds ds' dl dr. pose proof loop_ok as dp. pose proof U_ok as dU. pose proof l_one_ok as dl1.
-  apply (settle G U one (fun s => then_ B x x x s w) (fun s => right_cell cell B x x s) (fun s l => eqv (eqv B x x) (refl_ B x) (div B x x x loop (eqv_at B x x w s s' l r)))); auto; try (intros; typ; fail).
+  apply (settle G U one (fun s => then_ B x x x s w) (fun s => right_cell cell B x x s) (fun s l => eqv (eqv B x x) (refl_ B x) (div B x x x loop (eqv_at B x x w s s' l r)))); auto; try (intros; typ; fail); try (intros; exact lB).
   1-3: intros; unfold loop, l_one, r_one, onto; now push.
-  fold l_one. apply (settle G U one (fun s => then_ B x x x w s) (fun s => left_cell cell B x x s) (fun s' r => eqv (eqv B x x) (refl_ B x) (div B x x x loop (eqv_at B x x w one s' l_one r)))); auto; try (intros; typ; fail).
+  fold l_one. apply (settle G U one (fun s => then_ B x x x w s) (fun s => left_cell cell B x x s) (fun s' r => eqv (eqv B x x) (refl_ B x) (div B x x x loop (eqv_at B x x w one s' l_one r)))); auto; try (intros; typ; fail); try (intros; exact lB).
   1-3: intros; unfold loop, l_one, r_one, onto; now push.
-  fold r_one. fold loop. apply (diagonal G B wG dB x x loop); auto.
+  fold r_one. fold loop. apply (diagonal G B wG dB lB x x loop); auto.
 Qed.
 End Identity.
 
@@ -210,9 +213,9 @@ End Identity.
    an arrow t that has an inverse on each side: the inverses are later variables. *)
 Lemma grow G M A : above G M -> ok_ty M A -> above G (extend M A) * above M (extend M A) * ok_tm (extend M A) (var (len M)) A.
 Proof. intros a d. exact (above_more G M A a d, above_more M M A (above_here M (fst (fst a))) d, last_ok T M A). Qed.
-Lemma above_later G U u zs : ok_ctx G -> ok_ty G U -> ok_tm G u U -> ok_ctx (later_ctx G U u zs) -> above G (later_base cell G U u zs).
+Lemma above_later G U u zs : ok_ctx G -> ok_ty G U -> ok_tm G u U -> last_gaps U = true -> ok_ctx (later_ctx G U u zs) -> above G (later_base cell G U u zs).
 Proof.
-  intros wG dU du. induction zs as [|A zs IH]; intros w; [now apply above_here|]. pose proof (fst (later_kap_ok cell T rows name_refl G U u wG dU du _ w)) as wb. cbn [later_base] in *.
+  intros wG dU du lU. induction zs as [|A zs IH]; intros w; [now apply above_here|]. pose proof (fst (later_kap_ok cell T rows name_refl G U u wG dU du lU _ w)) as wb. cbn [later_base] in *.
   inversion w; subst. inversion wb; subst. apply above_more; auto.
 Qed.
 Lemma fixes_kap G U u zs : fixes G (later_kap cell G U u zs).
@@ -220,7 +223,9 @@ Proof. induction zs as [|A zs IH]; cbn [later_kap]; [apply fixes_two|]. apply fi
 Ltac look := cbn [subst_tm sub_lookup sub_len]; rewrite ?ids_len; decide_eqs.
 Section Moved.
 Context (G : Ctx K) (B : Ty K) (x : Tm K) (wG : ok_ctx G) (hB : has_arrows B = true) (dB : ok_ty G B) (dx : ok_tm G x B).
+Let lB : last_gaps B = true := all_last B (arrows_below T G B hB dB).
 Local Notation w := (idc B x). Local Notation U := (arr B x x). Local Notation n := (len G). Local Notation e1 := (loop B x).
+Let lU : last_gaps U = true := lB.
 Local Notation v0 := (var (K := K) n). Local Notation v1 := (var (K := K) (S n)). Local Notation v2 := (var (K := K) (S (S n))). Local Notation v3 := (var (K := K) (S (S (S n)))).
 Local Notation v4 := (var (K := K) (S (S (S (S n))))). Local Notation v5 := (var (K := K) (S (S (S (S (S n)))))). Local Notation v6 := (var (K := K) (S (S (S (S (S (S n))))))). Local Notation v7 := (var (K := K) (S (S (S (S (S (S (S n)))))))).
 Lemma loop_subst q : fixes G q -> subst_tm e1 q = e1.
@@ -248,7 +253,7 @@ Theorem at_t t h s s' l r : ok_tm G t U -> ok_tm G h (eqv U w t) -> ok_tm G s U 
   { p & ok_tm G p (eqv (eqv B x x) (refl_ B x) (div B x x x e1 (eqv_at B x x t s s' l r))) }.
 Proof.
   intros dt dh ds ds' dl dr. pose proof (U_ok G B x wG hB dx) as dU. assert (dw : ok_tm G w U) by typ. destruct ctx_at_t as [wD dA].
-  destruct (later_kap_ok cell T rows name_refl G U w wG dU dw _ wD) as [wb k]. pose proof (above_later G U w _ wG dU dw wD) as ab. pose proof (fixes_kap G U w inverses_at_t) as f. set (N := later_base cell G U w inverses_at_t) in *. set (q := later_kap cell G U w inverses_at_t) in *.
+  destruct (later_kap_ok cell T rows name_refl G U w wG dU dw lU _ wD) as [wb k]. pose proof (above_later G U w _ wG dU dw lU wD) as ab. pose proof (fixes_kap G U w inverses_at_t) as f. set (N := later_base cell G U w inverses_at_t) in *. set (q := later_kap cell G U w inverses_at_t) in *.
   assert (e0 : subst_tm v0 q = w) by (unfold q, inverses_at_t; cbn [later_kap]; unfold start; now look).
   assert (moved : forall i A, lookup (later_ctx G U w inverses_at_t) i = Some A -> ok_tm N (subst_tm (var i) q) (subst_ty A q)) by (intros i A e; apply (tm_subst K T _ _ _ k (ctx_scope K T _ wD)); now constructor).
   pose proof (moved (S (S n)) U ltac:(cbn [lookup later_ctx inverses_at_t motive_ctx len]; decide_eqs; reflexivity)) as d2.
@@ -261,7 +266,7 @@ Proof.
   assert (eA : subst_ty goal_at_t q = eqv (eqv B x x) (refl_ B x) (div B x x x e1 (eqv_at B x x w (subst_tm v2 q) (subst_tm v3 q) (subst_tm v4 q) (subst_tm v5 q)))).
   { unfold goal_at_t. push. now rewrite loop_subst, e0 by exact f. }
   rewrite <- eA in dd.
-  pose proof (later_ok cell T rows name_refl G U w wG dU dw inverses_at_t goal_at_t d wD eq_refl dA dd G) as result.
+  pose proof (later_ok cell T rows name_refl G U w wG dU dw lU inverses_at_t goal_at_t d wD eq_refl dA lB dd G) as result.
   assert (f2 := fixes_two G t h). assert (f3 := fixes_more G _ s f2 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f4 := fixes_more G _ s' f3 ltac:(cbn [sub_len]; rewrite ids_len; lia)).
   assert (f5 := fixes_more G _ l f4 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f6 := fixes_more G _ r f5 ltac:(cbn [sub_len]; rewrite ids_len; lia)).
   specialize (result (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (ids n) t) h) s) s') l) r)).
@@ -304,6 +309,7 @@ End Moved.
 
 Section Any.
 Context (G : Ctx K) (B : Ty K) (x : Tm K) (wG : ok_ctx G) (hB : has_arrows B = true) (dB : ok_ty G B) (dx : ok_tm G x B).
+Let lB : last_gaps B = true := all_last B (arrows_below T G B hB dB).
 Local Notation n := (len G). Local Notation e1 := (loop B x). Local Notation v i := (var (K := K) i).
 (* c is (eqv) at any t with |c| ≡ t and an inverse on each side, up to the loop. *)
 Theorem from_arrow y c t h s s' l r : ok_tm G y B -> ok_tm G c (eqv B x y) -> ok_tm G t (arr B x y) -> ok_tm G h (eqv (arr B x y) (arrow_of cell B x y c) t) ->
@@ -311,7 +317,7 @@ Theorem from_arrow y c t h s s' l r : ok_tm G y B -> ok_tm G c (eqv B x y) -> ok
   { p & ok_tm G p (eqv (eqv B x y) c (div B x x y e1 (eqv_at B x y t s s' l r))) }.
 Proof.
   intros dy dc dt dh ds ds' dl dr. destruct (ctx_at_c G B x wG hB dB dx) as [wD dA]. set (zs := inverses_at_c G B x) in *.
-  destruct (later_kap_ok cell T rows name_refl G B x wG dB dx _ wD) as [wb k]. pose proof (above_later G B x _ wG dB dx wD) as ab. pose proof (fixes_kap G B x zs) as f. set (N := later_base cell G B x zs) in *. set (q := later_kap cell G B x zs) in *.
+  destruct (later_kap_ok cell T rows name_refl G B x wG dB dx lB _ wD) as [wb k]. pose proof (above_later G B x _ wG dB dx lB wD) as ab. pose proof (fixes_kap G B x zs) as f. set (N := later_base cell G B x zs) in *. set (q := later_kap cell G B x zs) in *.
   assert (e0 : subst_tm (v n) q = x) by (unfold q, zs, inverses_at_c; cbn [later_kap]; unfold start; now look).
   assert (e2 : subst_tm (v (S n)) q = refl_ B x) by (unfold q, zs, inverses_at_c; cbn [later_kap]; unfold start; now look).
   assert (moved : forall i A, lookup (later_ctx G B x zs) i = Some A -> ok_tm N (subst_tm (var i) q) (subst_ty A q)) by (intros i A e; apply (tm_subst K T _ _ _ k (ctx_scope K T _ wD)); now constructor).
@@ -326,7 +332,7 @@ Proof.
   assert (eA : subst_ty (goal_at_c G B x) q = eqv (eqv B x x) (refl_ B x) (div B x x x e1 (eqv_at B x x (subst_tm (v (S (S n))) q) (subst_tm (v (S (S (S (S n))))) q) (subst_tm (v (S (S (S (S (S n)))))) q) (subst_tm (v (S (S (S (S (S (S n))))))) q) (subst_tm (v (S (S (S (S (S (S (S n)))))))) q)))).
   { unfold goal_at_c. push. now rewrite (loop_subst G B x wG hB dB dx), e0, e2 by exact f. }
   rewrite <- eA in dd.
-  pose proof (later_ok cell T rows name_refl G B x wG dB dx zs (goal_at_c G B x) d wD eq_refl dA dd G) as result.
+  pose proof (later_ok cell T rows name_refl G B x wG dB dx lB zs (goal_at_c G B x) d wD eq_refl dA lB dd G) as result.
   assert (f1 := fixes_two G y c). assert (f2 := fixes_more G _ t f1 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f3 := fixes_more G _ h f2 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f4 := fixes_more G _ s f3 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f5 := fixes_more G _ s' f4 ltac:(cbn [sub_len]; rewrite ids_len; lia)).
   assert (f6 := fixes_more G _ l f5 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f7 := fixes_more G _ r f6 ltac:(cbn [sub_len]; rewrite ids_len; lia)).
   set (args := sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (ids n) y) c) t) h) s) s') l) r) in *.
@@ -341,9 +347,9 @@ Qed.
 Definition inverse_arrow (y c : Tm K) : Tm K := arrow_of cell B y x (div B x y x c (refl_ B x)).
 Lemma id_inverse : { t & ok_tm G t (eqv (arr B x x) (inverse_arrow x (refl_ B x)) (unit_ B x)) }.
 Proof.
-  assert (dr := refl_here G B wG dB x dx). set (D := div B x x x (refl_ B x) (refl_ B x)). assert (dD : ok_tm G D (eqv B x x)) by (unfold D; typ).
+  assert (dr := refl_here G B wG dB lB x dx). set (D := div B x x x (refl_ B x) (refl_ B x)). assert (dD : ok_tm G D (eqv B x x)) by (unfold D; typ).
   assert (dE : ok_ty G (eqv B x x)) by typ. assert (dU : ok_ty G (arr B x x)) by typ.
-  destruct (sym G (eqv B x x) wG dE D (refl_ B x) dD dr ltac:(apply (div_comp cell T rows name_refl G B dB x x); typ)) as [e de].
+  destruct (sym G (eqv B x x) wG dE lB D (refl_ B x) dD dr ltac:(apply (div_comp cell T rows name_refl G B dB lB x x); typ)) as [e de].
   destruct (one_cell cell T rows name_refl unit_shape G B hB dB x dx) as [o do].
   apply (by_ind G (eqv B x x) (refl_ B x) (fun d _ => eqv (arr B x x) (arrow_of cell B x x d) (unit_ B x)) o D e); auto.
   - intros. typ.
@@ -357,12 +363,12 @@ Proof.
   assert (di : ok_tm G (inverse_arrow x (refl_ B x)) (arr B x x)) by (unfold inverse_arrow; typ).
   assert (dw : ok_tm G (idc B x) (arr B x x)) by typ. assert (d1 : ok_tm G (unit_ B x) (arr B x x)) by typ. split.
   - assert (b : { d & ok_tm G d (eqv (arr B x x) (then_ B x x x (inverse_arrow x (refl_ B x)) (idc B x)) (unit_ B x)) }).
-    { apply (trans G (arr B x x) wG dU _ (inverse_arrow x (refl_ B x))); auto; [typ| |now exists o]. eexists. apply (right_cell_ok cell T rows name_refl then_shape); auto. }
+    { apply (trans G (arr B x x) wG dU lB _ (inverse_arrow x (refl_ B x))); auto; [typ| |now exists o]. eexists. apply (right_cell_ok cell T rows name_refl then_shape); auto. }
     destruct b as [d dd]. apply (by_ind G B x (fun y c => eqv (arr B y y) (then_ B y x y (inverse_arrow y c) (arrow_of cell B x y c)) (unit_ B y)) d y c); auto.
     + intros. unfold inverse_arrow. typ.
     + intros q y' c' f. unfold inverse_arrow. now push.
   - assert (b : { d & ok_tm G d (eqv (arr B x x) (then_ B x x x (idc B x) (inverse_arrow x (refl_ B x))) (unit_ B x)) }).
-    { apply (trans G (arr B x x) wG dU _ (inverse_arrow x (refl_ B x))); auto; [typ| |now exists o]. eexists. apply (left_cell_ok cell T rows name_refl then_shape); auto. }
+    { apply (trans G (arr B x x) wG dU lB _ (inverse_arrow x (refl_ B x))); auto; [typ| |now exists o]. eexists. apply (left_cell_ok cell T rows name_refl then_shape); auto. }
     destruct b as [d dd]. apply (by_ind G B x (fun y c => eqv (arr B x x) (then_ B x y x (arrow_of cell B x y c) (inverse_arrow y c)) (unit_ B x)) d y c); auto.
     + intros. unfold inverse_arrow. typ.
     + intros q y' c' f. unfold inverse_arrow. now push.
@@ -374,8 +380,8 @@ Proof.
   intros dy dc dc' dh. destruct (arrow_inverse y c' dy dc') as [[l dl] [r dr]].
   assert (dt : ok_tm G (arrow_of cell B x y c') (arr B x y)) by typ. assert (ds : ok_tm G (inverse_arrow y c') (arr B y x)) by (unfold inverse_arrow; typ).
   assert (dT : ok_ty G (arr B x y)) by typ. assert (dE : ok_ty G (eqv B x y)) by typ. pose proof (loop_ok G B x wG hB dB dx) as d1.
-  pose proof (from_arrow y c _ h _ _ l r dy dc dt dh ds ds dl dr) as one. pose proof (from_arrow y c' _ _ _ _ l r dy dc' dt (refl_here G (arr B x y) wG dT _ dt) ds ds dl dr) as two.
-  eapply (trans G (eqv B x y) wG dE); [exact dc| |exact dc'|exact one|]; [typ|]. apply (sym G (eqv B x y) wG dE); [exact dc'|typ|exact two].
+  pose proof (from_arrow y c _ h _ _ l r dy dc dt dh ds ds dl dr) as one. pose proof (from_arrow y c' _ _ _ _ l r dy dc' dt (refl_here G (arr B x y) wG dT lB _ dt) ds ds dl dr) as two.
+  eapply (trans G (eqv B x y) wG dE lB); [exact dc| |exact dc'|exact one|]; [typ|]. apply (sym G (eqv B x y) wG dE lB); [exact dc'|typ|exact two].
 Qed.
 End Any.
 End Joined.

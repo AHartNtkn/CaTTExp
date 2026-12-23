@@ -42,7 +42,7 @@ Proof. apply Old.syntax_ind; intros; try (now destruct k); cbn; try congruence; 
 Lemma up_plain : (forall A : Ty K, deep_ty A = true -> up_ty (plain_ty A) = A) /\ (forall t : Tm K, deep_tm t = true -> up_tm (plain_tm t) = t) /\
   (forall G : Ctx K, deep_ctx G = true -> up_ctx (plain_ctx G) = G) /\ (forall s : Sub K, deep_sub s = true -> up_sub (plain_sub s) = s) /\ (forall d : Data K, True).
 Proof.
-  apply syntax_data_ind; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
+  apply syntax_data_ind; intros; gap_cases; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
     repeat match goal with H : _ /\ _ |- _ => destruct H end; simpl;
     repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => rewrite (H h); clear H end; reflexivity.
 Qed.
@@ -88,7 +88,7 @@ Proof.
   - destruct r as [|r t]; cbn; [reflexivity|]. intros p. apply andb_true_iff in p as [p q]. now rewrite plain_subst_tm, plain_compose.
 Qed.
 Lemma plain_subst (A : Ty K) s : pure_ty A = true -> plain_ty (subst_ty A s) = Old.subst_ty (plain_ty A) (plain_sub s).
-Proof. induction A as [|B IH t u|]; cbn; try discriminate; [reflexivity|]. intros h. parts. now rewrite IH, !plain_subst_tm. Qed.
+Proof. induction A as [|B IH t u [|g]|]; cbn; try discriminate; try (intros; discriminate); [reflexivity|]. intros h. parts. now rewrite IH, !plain_subst_tm. Qed.
 
 Lemma pure_lookup (G : Ctx K) i A : pure_ctx G = true -> lookup G i = Some A -> pure_ty A = true.
 Proof. induction G as [|G IH B]; cbn; [discriminate|]. intros p. apply andb_true_iff in p as [p q]. destruct (Nat.eqb i (len G)); [now intros [= <-]|now apply IH]. Qed.
@@ -100,7 +100,7 @@ with plain_ok_sub G s D (d : ok_sub K T G s D) {struct d} : pure_sub s = true ->
   W.wf_sub theory gray (plain_ctx G) (plain_sub s) (plain_ctx D).
 Proof.
   - destruct d as [|G A a b]; cbn; [constructor|]. intros p. apply andb_true_iff in p as [p q]. constructor; auto.
-  - destruct d as [G|G A t u shape a b c|]; cbn; try discriminate; [now constructor|]. intros p wf.
+  - destruct d as [G|G A t u shape a b c| |]; cbn; try discriminate; [now constructor|]. intros p wf.
     apply andb_true_iff in p as [p q]. apply andb_true_iff in q as [q r]. constructor; auto.
   - destruct d as [G i A found|G D A t u s ps pc pt side wd ty args|]; try discriminate; intros p wf.
     + constructor; [exact wf|now apply plain_lookup].
@@ -152,7 +152,7 @@ Local Notation m := (dual_map tms).
 Lemma dual_deep : (forall A : Ty K, deep_ty A = true -> map_ty m A = up_ty (dty (plain_ty A))) /\ (forall t : Tm K, deep_tm t = true -> map_tm m t = up_tm (dtm (plain_tm t))) /\
   (forall G : Ctx K, deep_ctx G = true -> map_ctx m G = up_ctx (dctx (plain_ctx G))) /\ (forall s : Sub K, deep_sub s = true -> map_sub m s = up_sub (dsub (plain_sub s))) /\ (forall d : Data K, True).
 Proof.
-  apply syntax_data_ind; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; try reflexivity; rewrite ?andb_true_iff in *;
+  apply syntax_data_ind; intros; gap_cases; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; try reflexivity; rewrite ?andb_true_iff in *;
     repeat match goal with H : _ /\ _ |- _ => destruct H end;
     repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => specialize (H h) end.
   - simpl. rewrite <- (up_dim (K := K)), (proj1 up_plain) by assumption. destruct (Nat.eqb (dim t) 0); cbn; congruence.

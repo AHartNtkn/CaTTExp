@@ -11,7 +11,7 @@ Lemma plain_map {K L} (m : @table_map K L) (kept : forall n, reverse m n = false
   (forall G, deep_ctx G = true -> plain_ctx (map_ctx m G) = plain_ctx G) /\ (forall s, deep_sub s = true -> plain_sub (map_sub m s) = plain_sub s) /\
   (forall d : Data K, True).
 Proof.
-  apply syntax_data_ind; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
+  apply syntax_data_ind; intros; gap_cases; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
     repeat match goal with H : _ /\ _ |- _ => destruct H end; simpl; rewrite ?kept, ?to_coh; simpl;
     repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => rewrite (H h); clear H end; reflexivity.
 Qed.
@@ -29,7 +29,7 @@ Proof. destruct a as [c|n]; cbn; auto. now destruct c as [|[]|[]]. Qed.
 Definition kernel_table : table (named N) := {|
   term_rows := fun k ix => match k with rule c => coh_rows rule same_named c ix | defined _ => None end;
   same_name := same_named; same_name_sound := same_named_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
 Definition is_rule (k : named N) : bool := match k with rule _ => true | defined _ => false end.
 
 (* The rule has a row, refl of an object, so no definition has its name. *)
@@ -48,6 +48,7 @@ Proof.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty A a), (tm t b), (tm u d).
+  - intros. apply le_n.
 Qed.
 Lemma only_rules k ix : is_rule k = false -> term_rows (named N) kernel_table k ix = None.
 Proof. now destruct k. Qed.

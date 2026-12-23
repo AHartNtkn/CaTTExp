@@ -47,14 +47,14 @@ Qed.
 (* (u): |refl_x| ≈ 1_x *)
 Example bar_refl : surface (snd (bar (refl_cell x))) (snd (Words.one x)).
 Proof.
-  apply by_words, eq_law; [apply word_bar; [reflexivity|exact (word_unit _ _ false x at_x)]|exact (word_unit _ _ true x at_x)|kernel|kernel|apply law_bar_refl].
+  apply by_words, eq_law; [apply word_bar; [reflexivity|exact (word_unit _ _ false x at_x)]|exact (word_unit _ _ true x at_x)|kernel|kernel|apply law_bar_refl; reflexivity].
 Qed.
 (* (i≡): |c · d| ≈ |c| ; |d| *)
 Example bar_join : surface (snd (bar (join 0 c d))) (snd (join 0 (bar c) (bar d))).
 Proof.
   apply by_words, eq_law; [apply word_bar; [reflexivity|]; apply word_join; auto using meet_cd, at_c, at_d
     |apply word_join; [cbv; auto|apply word_bar; auto using at_c|apply word_bar; auto using at_d]|kernel|kernel|].
-  apply law_bar_join; [exact meet_cd|reflexivity].
+  apply law_bar_join; [reflexivity|reflexivity|exact meet_cd|reflexivity].
 Qed.
 (* (ii) at type ≡: the coherence refl_x · c ≡ c is refl. *)
 Definition ends : Ty K := between K false (E.e (v 0) (v 1)) (snd (join 0 (refl_cell x) c)) (snd c).

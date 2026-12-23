@@ -30,7 +30,9 @@ Local Notation above := (above T). Local Notation fixes := (fixes T). Local Nota
 Local Notation arrow_cell := (arrow_cell cell).
 Local Notation by_ind := (by_ind cell T rows name_refl).
 
+#[local] Hint Extern 2 (last_gaps _ = true) => solve_last : core.
 Ltac typ := repeat first [ assumption | reflexivity | match goal with
+  | |- last_gaps _ = true => solve_last
   | |- Typing.ok_tm _ _ _ (ArrowLaws.div _ ?W _ _ _ _ _) (eqv ?W _ _) => apply (div_here cell T rows name_refl)
   | |- Typing.ok_tm _ _ _ (Contract.refl_ _ ?W _) (eqv ?W _ _) => apply (refl_here cell T rows name_refl)
   | |- Typing.ok_tm _ _ _ (ArrowProperty.arrow_cell _ ?W _ _ _ _ _) (eqv (arr ?W _ _) _ _) => apply (arrow_cell_ok cell T rows name_refl)
@@ -44,7 +46,7 @@ Ltac typ := repeat first [ assumption | reflexivity | match goal with
 Ltac push := repeat first [ progress cbn [subst_ty] | match goal with
   | |- context [subst_tm (refl_ ?W ?u) ?s] => rewrite (refl_subst cell W u s)
   | |- context [subst_tm (arrow_of cell ?W ?x ?y ?z) ?s] => rewrite (arrow_subst_any cell W x y z s)
-  | dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T rows name_refl G W dW x y z p q s)
+  | dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T rows name_refl G W dW ltac:(solve_last) x y z p q s)
   | h : has_arrows ?W = true, dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (arrow_cell ?W ?x ?y ?c ?d ?p) ?s] => rewrite (arrow_cell_subst cell T rows name_refl G W h dW x y c d p s)
   | f : SameArrow.fixes _ ?G ?s, d : Typing.ok_tm _ _ ?G ?t ?A |- context [subst_tm ?t ?s] => rewrite (fst f t A d)
   | f : SameArrow.fixes _ ?G ?s, d : Typing.ok_ty _ _ ?G ?A |- context [subst_ty ?A ?s] => rewrite (snd f A d)
@@ -71,7 +73,7 @@ Lemma arrow_div c c1 c' e r : ok_tm G c C -> ok_tm G c1 C -> ok_tm G c' C -> ok_
 Proof.
   intros dc d1 dc' de dr. assert (dW : ok_ty G W) by typ. assert (dC : ok_ty G C) by typ. assert (dt : ok_tm G (ar c) W) by typ.
   assert (b0 : same G (eqv W (ar c) (ar c)) (im c c (div C c c c (refl_ C c) (refl_ C c))) (div W (ar c) (ar c) (ar c) (im c c (refl_ C c)) (im c c (refl_ C c)))).
-  { assert (r0 := t_refl cell T rows name_refl G C wG dC c dc). apply (t_same cell T rows name_refl G W wG dW (ar c)); [exact dt|..].
+  { assert (r0 := t_refl cell T rows name_refl G C wG dC ltac:(solve_last) c dc). apply (t_same cell T rows name_refl G W wG dW ltac:(solve_last) (ar c)); [exact dt|..].
     - eapply t_arrow; eauto. apply t_div; auto.
     - apply t_div; auto; eapply t_arrow; eauto. }
   destruct b0 as [b0 e0].
@@ -141,18 +143,18 @@ Proof.
   { unfold images_at, g. set (r := subst_tm g0 (put (var n) (var (S n)))) in *. assert (eM : ok_tm M e (eqv C c c)) by typ. assert (tcM : ok_tm M (ar c) W) by typ. assert (tvM : ok_tm M (ar (var n)) W) by typ.
     assert (s1 := arrow_div M B x y wM hB bM xM yM c c (var n) e r cM cM m0 eM m1').
     assert (s2 : same M (eqv W (ar c) (ar c)) (im c c e) (refl_ W (ar c))).
-    { apply (s_trans cell T rows name_refl M W wM (ar c) (ar c) _ rho); try typ; [apply tk; auto; typ|].
+    { apply (s_trans cell T rows name_refl M W wM ltac:(solve_last) (ar c) (ar c) _ rho); try typ; [apply tk; auto; typ|].
       apply (arrow_cell_refl cell T rows name_refl M B hB bM); auto. }
     assert (s3 := tk M (var n) (var (S n)) aM m0 m1). fold r in s3.
-    apply (s_trans cell T rows name_refl M W wM (ar c) (ar (var n)) _ (div W (ar c) (ar c) (ar (var n)) (im c c e) (im c (var n) r))); typ.
-    apply (s_trans cell T rows name_refl M W wM (ar c) (ar (var n)) _ (div W (ar c) (ar c) (ar (var n)) (refl_ W (ar c)) (var (S n)))); typ.
-    - apply (cong_div cell T rows name_refl M W wM tM); typ.
-    - apply (div_comp cell T rows name_refl M W tM (ar c) (ar (var n))); typ. }
+    apply (s_trans cell T rows name_refl M W wM ltac:(solve_last) (ar c) (ar (var n)) _ (div W (ar c) (ar c) (ar (var n)) (im c c e) (im c (var n) r))); typ.
+    apply (s_trans cell T rows name_refl M W wM ltac:(solve_last) (ar c) (ar (var n)) _ (div W (ar c) (ar c) (ar (var n)) (refl_ W (ar c)) (var (S n)))); typ.
+    - apply (cong_div cell T rows name_refl M W wM tM ltac:(solve_last)); typ.
+    - apply (div_comp cell T rows name_refl M W tM ltac:(solve_last) (ar c) (ar (var n))); typ. }
   destruct part as [k dk].
   assert (eN : ok_tm N e (eqv C c c)) by typ.
-  destruct (diagonal cell T rows name_refl N C wN CN c c e cN cN eN) as [d0 dd0].
+  destruct (diagonal cell T rows name_refl N C wN CN ltac:(solve_last) c c e cN cN eN) as [d0 dd0].
   assert (eCN : ok_ty N (eqv C c c)) by typ.
-  destruct (SameArrow.sym cell T rows name_refl N (eqv C c c) wN eCN (refl_ C c) (div C c c c e e) ltac:(typ) ltac:(typ) (existT _ d0 dd0)) as [d1 dd1].
+  destruct (SameArrow.sym cell T rows name_refl N (eqv C c c) wN eCN ltac:(solve_last) (refl_ C c) (div C c c c e e) ltac:(typ) ltac:(typ) (existT _ d0 dd0)) as [d1 dd1].
   destruct (by_ind N C c (fun c' p => eqv (eqv C c c') (g c' (im c c' p)) p) d1 (var n) (var (S n))) as [h dh]; auto.
   { intros M' c' p a d2 d3. assert (a' : above G M') by exact (above_trans T G N M' aN a). unfold g. typ. apply tg; typ. }
   { intros s c' p f. assert (f' : fixes G s) by (split; intros; [apply (fst f _ A); now apply aN|apply (snd f); now apply aN]). push. rewrite gn by exact f'. now push. }

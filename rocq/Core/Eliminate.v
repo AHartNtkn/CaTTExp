@@ -361,9 +361,10 @@ Qed.
 Lemma types_in_boundary B : inhabited (ok_ty D B) -> incl (ty_vars B) (sub_vars (boundary B)).
 Proof.
   assert (go : forall B, inhabited (ok_ty D B) -> incl (ty_vars B) (sub_vars (boundary B))); [|auto]. clear B.
-  induction B as [|B IH t u|B IH t u]; intros dB; [intros x []|..]; destruct dB as [d].
-  - inversion d as [|? ? ? ? h1 h2|]; subst. destruct (sphere_arr B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h].
-  - inversion d as [| |? ? ? ? h1 h2]; subst. destruct (sphere_eqv B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h].
+  induction B as [|B IH t u [|g]|B IH t u]; intros dB; [intros x []|..]; destruct dB as [d].
+  - inversion d as [|? ? ? ? h1 h2| |]; subst. destruct (sphere_arr B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h].
+  - inversion d as [| | |? ? ? ? ? ? h1 h2]; subst. destruct (sphere_arrg B t u (S g)) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h].
+  - inversion d as [| |? ? ? ? h1 h2|]; subst. destruct (sphere_eqv B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h].
 Qed.
 Lemma refl_weight B u : weights (boundary B) + weight u < weight (refl_ B u).
 Proof. unfold Contract.refl_. cbn [refl_at]. match goal with |- context [coherence cell ?r ?D ?A ?s] => destruct (coherence_form cell r D A s) as [[? [? [? [_ ->]]]]| ->] end; cbn [weight weights]; lia. Qed.

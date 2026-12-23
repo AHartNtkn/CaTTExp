@@ -37,7 +37,7 @@ Definition Rr (W f : Tm name) (e : nat) := subst_tm (restr n_st n_mm n_cell 1 0 
 Definition lf (W a b al : Tm name) := former (n_sh (sh_lift 1 1 0)) d_nil (list_sub [W; top_; a; b; al]).
 Definition kp (W a b al : Tm name) e := former (n_sh (sh_cell 1 1 0 e)) d_nil (list_sub [W; top_; a; b; al]).
 Definition Q1 := ctx_of [star; hom (v 0) top_; hom (v 0) top_; arr (hom (v 0) top_) (v 1) (v 2)].
-Definition mv1 (a b x x' k y y' k' m : Tm name) := ShapeInputs.move n_cell 1 [a; b; x; x'; k; y; y'; k'] m.
+Definition mv1 (a b x x' k y y' k' m : Tm name) := ShapeInputs.move n_mm n_cell 1 [a; b; x; x'; k; y; y'; k'] m.
 (* S(f): |R₀ ≡ ! ≡ R₁| ≡ R₂ *)
 Definition ar_ W f g c := arrow_of n_cell (hom W top_) f g c.
 Definition S_ (W f : Tm name) : Ty name := eqv (arr (hom W top_) (Rr W f 0) (Rr W f 1)) (ar_ W (Rr W f 0) (Rr W f 1) (top_cc W (Rr W f 0) (Rr W f 1))) (Rr W f 2).

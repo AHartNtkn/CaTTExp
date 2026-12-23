@@ -72,13 +72,13 @@ Lemma cell_node G0 i n0 b : ok_ctx K T G0 -> In (i, (n0, b)) (Generic.cells view
   exists xs0 y, In (n0, (xs0, y)) (Generic.all_nodes view_ G0) /\ In y (Generic.objs G0).
 Proof.
   intros w inn. unfold Generic.cells, Generic.es in inn. apply in_flat_map in inn as [[i' B'] [ie h]].
-  destruct B' as [|C x y'|C x y']; try destruct h. destruct x as [a| |]; try destruct h. destruct y' as [b'| |]; try destruct h.
+  destruct B' as [|C x y' [|gB]|C x y']; try destruct h; [|destruct x, y'; destruct h]. destruct x as [a| |]; try destruct h. destruct y' as [b'| |]; try destruct h.
   destruct (Generic.node_io view_ C) as [[xs0 y]|] eqn:en; [|destruct h]. destruct h as [e|[]]. injection e as -> -> ->.
-  destruct (entry_prefix G0 w i _ ie) as [G' [[d] pre]]. inversion d as [|? ? ? ? _ dC dn _|]; subst.
+  destruct (entry_prefix G0 w i _ ie) as [G' [[d] pre]]. inversion d as [|? ? ? ? _ dC dn _| |]; subst.
   inversion dn as [? ? ? ln| |]; subst. pose proof (pre _ _ ln) as l0.
-  destruct C as [|C0 X Y|C0 X Y]; try discriminate en. destruct C0; try discriminate en. destruct Y as [yv| |]; try discriminate en.
+  destruct C as [|C0 X Y [|gC]|C0 X Y]; try discriminate en; [|destruct C0, Y; discriminate en]. destruct C0; try discriminate en. destruct Y as [yv| |]; try discriminate en.
   pose proof en as en'. cbn [Generic.node_io] in en'. destruct (Generic.objects view_ X); [|discriminate]. injection en' as _ ey. subst yv.
-  inversion dC as [|? ? ? ? _ _ _ dy|]; subst. inversion dy as [? ? ? ly| |]; subst. pose proof (pre _ _ ly) as l1.
+  inversion dC as [|? ? ? ? _ _ _ dy| |]; subst. inversion dy as [? ? ? ly| |]; subst. pose proof (pre _ _ ly) as l1.
   exists xs0, y. split.
   - unfold Generic.all_nodes, Generic.es. apply in_flat_map. exists (n0, arr star X (var y)). split; [exact (lookup_in G0 n0 _ l0)|]. rewrite en. now left.
   - unfold Generic.objs, Generic.es. apply in_map_iff. exists (y, star). split; [reflexivity|]. apply filter_In. split; [exact (lookup_in G0 y _ l1)|reflexivity].

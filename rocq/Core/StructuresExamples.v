@@ -34,7 +34,7 @@ Definition lc first q i : name := n_st (mk_st s_lift_cell first q i).
 Definition nat_ q : name := n_st (mk_st s_nat true q 0).
 Definition natb q : name := n_st (mk_st s_nat_beta true q 0).
 Definition ncx := ncx (K := name) n_st n_cell bare_same Kernel.multimap.
-Definition nat_head := nat_head (K := name) n_st n_cell bare_same.
+Definition nat_head := nat_head (K := name) n_st n_cell bare_same Kernel.multimap.
 Definition swap (A : Ty name) : Ty name := match A with eqv B t u => eqv B u t | A => A end.
 Definition swapped (k : name) (ix : Data name) (G : Ctx name) : Prop :=
   match rows k ix with Some r => checks G (former k ix (ids (len G))) (swap (result r)) = false | None => False end.
@@ -82,7 +82,7 @@ Definition moved := eqv (arr star (var 0) U) (after zero) (after (var 1)).
 Definition whisker := ind n_cell P1 (arr star (var 0) U) zero moved false (subs [var 0; var 1; var 2; refl_ n_cell (arr star (var 0) U) (after zero)]).
 Example whisker_typed : checks (over eqv) whisker moved = true.
 Proof. vm_compute. reflexivity. Qed.
-Example whisker_arrow : checks (over arr) (var 1) (arr star (var 0) U) && negb (checks (over arr) whisker moved) = true.
+Example whisker_arrow : checks (over arr_last) (var 1) (arr star (var 0) U) && negb (checks (over arr_last) whisker moved) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The context of (nat) at ℕ: P, σ, τ, h with h_z : σ_z⟨h⟩ ≡ τ_z and
@@ -100,14 +100,21 @@ Example nat_beta_wrong_p : match rows (natb 1) (cix Enat CPB) with
   | Some r => checks (arity r) (former (natb 1) (cix Enat CPB) (ids 5))
                 (match result r with eqv B t _ => eqv B t (var 2) | A => A end) = false | None => False end.
 Proof. vm_compute. reflexivity. Qed.
-(* Refused: a source that moves, a target that is an operation of τ or h_X, and a target
-   built from B by a former (here U at the parameter B), which is where a flipped
-   polarity, as at C := (⊤ ▸ B\A), would come from *)
+(* Refused: a source that moves, and a target that is an operation of τ or h_X *)
 Example nat_moving_source : rows (nat_ 1) (cix Enat (arr star (var 4) (var 4))) = None.
 Proof. vm_compute. reflexivity. Qed.
 Example nat_target_operation : rows (nat_ 1) (cix Enat (arr star (var 0) (var 5))) = None.
 Proof. vm_compute. reflexivity. Qed.
-Example nat_target_former : rows (nat_ 1) (cix Enat (arr star (var 0) (hd s_form true 1 1 Enat (subs [var 4])))) = None.
+(* A target built from B by a former at an open parameter is covariant: here ℕ over B, the
+   former U of Enat at its parameter, which occurs only in the source of z. A former at a
+   parameter that is not open, which is where a flipped polarity as at C := (⊤ ▸ B\A) would
+   come from, is refused: below, the parameter P of Epar is in the type of the parameter e.
+   (The argument at e is then not over Γ either, which alone would refuse it: an argument
+   over Γ cannot be given at a parameter typed by P once B stands at P.) *)
+Example nat_target_former : at_arity (nat_ 1) (cix Enat (arr star (var 0) (hd s_form true 1 1 Enat (subs [var 4])))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition Epar := ctx [star; ar 0 0; star; ar 0 2].
+Example nat_target_fixed_place : rows (nat_ 1) (cix Enat (arr star (var 0) (hd s_form true 2 2 Epar (subs [var 4; one (var 4)])))) = None.
 Proof. vm_compute. reflexivity. Qed.
 (* (nat) over a frame G = (P, Q) → Γ = (P): p : Q → X gives p⟨h⟩ : Q → B, though Q is not a
    parameter of ℕ. Refused: a source that moves, and a frame that is not a map to Γ *)

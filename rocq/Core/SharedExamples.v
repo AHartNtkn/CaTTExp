@@ -46,6 +46,6 @@ Module F := Core.FillersExamples.
 Definition shared G t A := passed (check_certificate E.T (fun _ => true) (produce E.T [] G t A)).
 Example its_arrow_shared : shared E.Inv (eqv_arrow E.rule_ star (ids 7)) (eqv (E.o (var 0) (var 1)) (E.arrow (var 0) (var 1) (eqv_of E.rule_ star (ids 7))) (var 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example adjunction_shared : shared (E.Bi arr arr) (eqv_of E.rule_ star (ids 7)) (E.e (var 0) (var 1)) = false. Proof. vm_compute. reflexivity. Qed.
+Example adjunction_shared : shared (E.Bi arr_last arr_last) (eqv_of E.rule_ star (ids 7)) (E.e (var 0) (var 1)) = false. Proof. vm_compute. reflexivity. Qed.
 Example trans_shared : shared E.C2 (E.trans (var 0) (var 1) (var 2) (var 3) (var 4)) (E.e (var 0) (var 3)) = true. Proof. vm_compute. reflexivity. Qed.
 Example filler_shared : shared F.CQ F.Πc (Cones.filler_ty E.name_eqb [] F.Qc F.Bc) = true. Proof. vm_compute. reflexivity. Qed.

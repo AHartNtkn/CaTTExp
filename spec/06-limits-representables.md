@@ -136,9 +136,9 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 **The full image** is an initial model (chapter 9, §9.3), with no new rule:
 
     Img(g) := μ( X over L by p;   j : G → X over g;
-                 d : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X]  over X × X,   with  c ∘ d ≡ 1  and  d ∘ c ≡ 1 )
+                 d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X]  over X × X,   with  c ∘ d ≡ 1  and  d′ ∘ c ≡ 1 )
 
-Here c : [⟦D¹⟧, X] → (X × X) ×_{L×L} [⟦D¹⟧, L] is the comparison. So Img(g) → L is fully faithful, and it has the objects of g and all the arrows of L between them. Maps Img(g) → X over L, for X → L fully faithful, are the same as maps G → Core(X) over Core(L), by initiality.
+Here c : [⟦D¹⟧, X] → (X × X) ×_{L×L} [⟦D¹⟧, L] is the comparison. It gets an inverse on each side. One map d with both equations would not be a property, and the initial model would have an extra cell c ≡ c. So Img(g) → L is fully faithful, and it has the objects of g and all the arrows of L between them. Maps Img(g) → X over L, for X → L fully faithful, are the same as maps G → Core(X) over Core(L), by initiality.
 
 **The two operations.**
 ```

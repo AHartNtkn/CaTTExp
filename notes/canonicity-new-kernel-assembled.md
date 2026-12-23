@@ -83,7 +83,7 @@ Status in brackets is the status of the *new* argument.
 - **For today's kernel without marks:** see S104. Lemma P_𝒞 has been argued and read in every part. Only §10.13, the order of recursion, is still being read.
 - **For the target kernel:** no row is settled yet. Every "goes" or "simpler" verdict rests on O, which is argued and unchecked.
 - **The rows that wait on an unsettled rule (updated 2026-12-23):**
-  - (coh-β) is now in the rule. T1 is argued in `coh-beta-span-translation.md`, unchecked. The script is done.
+  - (coh-β) is now in the rule. T1 is argued in `coh-beta-span-translation.md`, and read (§5.2): right, with R1 and R2 to write in. The script is done.
   - FULL goes to (img) and (gen), and (G-abs) and (T-hom-pt) go through (gen). Both are proposals.
   - (CONN) and (C1′) probably go.
   - Descent (R8) is argued in `canonicity-descent-and-image.md` §1. (DESC-tr) stays open.
@@ -129,7 +129,7 @@ Choose the leg relative to the legs of A's ends, as a general coh whose type nam
 
 *First attempt (same day).*
 - **The translation test cannot refute it.** In every model of (coh) and (eqv), |·| is an equivalence. Both based spaces Σ_y (u ≡ y) and Σ_y Equiv(u, y) are contractible: the second is a retract of the first through eqv and |·|. A map between contractible based spaces over B is a fibrewise equivalence, so η holds in every model.
-- **O8 is derivable syntactically, if (eqv) takes two inverses** (S3′ of `reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md`). Contract c to get t = 1. Then Σ_s (s ; 1 ≡ 1) ≅ Σ_s (s ≡ 1), which contracts by (E), and the same holds for (s′, r). So the inverse data of |c| form a contractible context. The fibrewise-equivalence argument then runs with contexts in place of Σ-types: total equivalence gives fibrewise equivalence, by (coh) at the based path space. It gives eqv(|c|, d_c) ≡ c, and from that O8.
+- **O8 is derivable syntactically, if (eqv) takes two inverses** (S3′ of `reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md`). Contract c to get t = 1. Then Σ_s (s ; 1 ≡ 1) ≅ Σ_s (s ≡ 1), which contracts by (E). This is not a literal contraction, since both sides of l are composites (E1 of the §5 reading). It is the equivalence of contexts (s, l) ↦ (s, u⁻¹ · l), where u : s ; 1 ≡ s is the unit coherence, with inverse (s, l′) ↦ (s, u · l′). Its two composites are joined by the coherences u⁻¹ · u ≡ refl and u · u⁻¹ ≡ refl. After it, the context is contracted by (E), and the same holds for (s′, r). So the inverse data of |c| form a contractible context. The fibrewise-equivalence argument then runs with contexts in place of Σ-types: total equivalence gives fibrewise equivalence, by (coh) at the based path space. It gives eqv(|c|, d_c) ≡ c, and from that O8.
 - **With one inverse it does not run.** (s, l, r) is not contractible over t, so eqv may depend on r, and the argument stops at the step where the data are compared.
 
 **Recommendation:** adopt S3′ (two inverses). Then (eqv) needs no η clause, and the row "(eqv) in 𝒞" uses the derived η as its leg. [argued, not checked]
@@ -167,3 +167,24 @@ Choose the leg relative to the legs of A's ends, as a general coh whose type nam
 **E1 (to state).** Point 2's contractibility is an *equivalence of contexts* followed by a contraction. It is not a literal contraction, because l : s ; |refl| ≡ 1 has a composite on both sides. The fibrewise argument needs only contractibility up to equivalence of contexts (K Prop. 3, contexts form a path category). But §4 says "contracts by (E)", and it should name the equivalence (s, l) ↦ (s, u⁻¹ · l), with u the unit coherence, and its two composites.
 
 **Verdict.** Right at argument level, given E1. Adopt S3′ (two inverses), as §4 recommends. Then the row "(eqv) in 𝒞" uses the derived η as its leg, and part 3 of the statement holds at closed eqv-terms. Those two rows no longer wait on an η rule. They rest on this argument, which has now been read once, by CCB.
+
+### 5.2 Reading of `coh-beta-span-translation.md` (row T1) (2026-12-23, "Prove the whole kernel sound") [read, argument level]
+
+**Verdict: the circle case is right, and the general clause is right after two repairs, one of them to §2.4.** I found no obstruction to T1.
+
+**§1, the circle. Right.** q ≡ c over Δ is derived ind with base β: the contracted motive is q[a, refl] ≡ refl_a, which is β's type. So ℓ = q[a, ω] ≡ ω. *Note on naming.* O's own loop, the one its Proposition 1 refutes, is q[a, refl], since its translations send it to refl and to ω. With (coh-β) that one is ≡ refl = ω⁰ directly. Both closed loops are determined, so O's counterexample is closed in both readings. The translation of ℓ, and its κ_ℓ ∈ D at a constant point, are right.
+
+**§2.1, solved form. Right for invertible transitions.** The three contraction steps are valid instances of (E). The last step contracts the cell variable c_{r′} against s_c, which (E) allows, since B may be any type. Two additions:
+- **R1 (literal base type).** HR(A)[κ^{r→r′}] has as its sides the transitions of A's *ends*. When the ends are themselves general instances, those transitions are ind(base′) at κ, which is not literally base′. So the base β_r · HR_pat · β_{r′}⁻¹ has the right boundary only if the composite also takes, as arguments, the comparisons comp = (coh-β) of the ends' ind instances, one dimension down. With them, "formed by `coh` with HR(A)'s ends as its boundary" is literal. Without them it is not. The recursion is on the dimension of A's ends, and it terminates.
+- **B5 points.** The (B5) transitions come as ordinary squares. Turning them into solved form is an equivalence of contexts that moves invertible cells across, of the same kind as E1 in §4. Its cell is a coherence with invertible arguments, so it lies in D, and κ_γ stays in D after composing with it. That answers the first check asked for in §2.1.
+
+**R2 (§2.4, directed J): wrong as written, with a repair.** Along a directed edge of J, the transition τ_y is a directed cell, so τ_u⁻¹ in s_c does not exist. "(B2) transitions are still invertible" holds for the transitions of the invertible data, not for directed edges.
+*Repair, which is uniform and also works for invertible J.* Do not solve for c_{r′}. Contract each copy by its own cell, (y_r, c_r) and (y_{r′}, c_{r′}). Then **solve for the transition of y**: s : τ_y ≡ |c_r|⁻¹ ; τ_u ; |c_{r′}|, with τ_y a variable on the left. That is again an instance of (E), at the cell type of τ_y, and it inverts only the c's, which are always invertible. After contraction τ_y becomes τ_u, up to units. I recommend this form in place of §2.1's at every J. Then §2.4 needs no separate argument, and the (B5) conversion is the same equivalence of contexts.
+
+**§2.2 and §2.3. Right.** The contracted HR type x ≡ conj(refl_s, x, refl_t) is a pure pattern whose ends have equal values. The transition of β is comp of the ind instance, which is again (coh-β), followed by units. So the translation is closed under its own clauses.
+
+**§3, the script.** I did not rerun it. The reported change from 4 open pairs to 2 matches O §4's prediction.
+
+| Item | Owner |
+|---|---|
+| R1 (the base takes the ends' comparisons) and R2 (solve for τ_y, at every J) written into `coh-beta-span-translation.md` | CCB |

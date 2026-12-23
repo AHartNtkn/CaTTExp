@@ -187,6 +187,7 @@ Core/ContractPaths.v
 Core/ContractOrder.v
 Core/Multimap.v
 Core/MultimapExamples.v
+Core/ShapeInputs.v
 Core/MultimapStructures.v
 Core/MultimapStructuresExamples.v
 Core/Cones.v

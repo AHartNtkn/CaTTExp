@@ -1,5 +1,5 @@
 From Stdlib Require Import Lists.List Bool.Bool Arith.PeanoNat.
-From CaTTExp Require Import Syntax GrayMarks Kernel.Names Kernel.Marks Kernel.Cones Kernel.BrepPhi Naturality.Glue Naturality.Cells.
+From CaTTExp Require Import Syntax GrayMarks Kernel.Names Kernel.Marks Kernel.Brep Kernel.Cones Kernel.BrepPhi Naturality.Glue Naturality.Cells.
 Import ListNotations.
 
 (* β above dimension 1, in the kernel: the diagram of a 2-cell
@@ -127,3 +127,4 @@ Example cylinders_covered :
   (has_junk_ctx (beta_cyl kernel_name_eqb [] cellΘ), has_junk_ctx (beta_cyl kernel_name_eqb [] C2),
    has_junk_ctx (beta_cyl kernel_name_eqb [] D3)) = (false, false, true).
 Proof. vm_compute. reflexivity. Qed.
+

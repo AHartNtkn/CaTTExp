@@ -7,4 +7,5 @@ pids=
 for part in CheckTwo CheckPsi CheckNext CheckLid CheckFiller; do one $part & pids="$pids $!"; done
 for pid in $pids; do wait "$pid"; done
 one Typed
+rocq compile -w none -Q . CaTTExp Kernel/BrepPhiHigherCells.v
 echo "slow checks passed"

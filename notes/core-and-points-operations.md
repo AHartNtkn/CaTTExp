@@ -1,6 +1,6 @@
 # Two finite operations that give back the core and the tests at points
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. §§1, 2, 2A are checked (`reviews/core-and-points-operations-s1-2-check-2026-12-23.md`, `reviews/full-by-image-check-2026-12-23.md`), §§2B, 2C **unchecked**. Proposals, not rules. They answer O2–O4 of `without-fibration-types.md` §5. I = ⟦D¹⟧, [I, X] is the lax cotensor.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. §§1, 2, 2A are checked (`reviews/core-and-points-operations-s1-2-check-2026-12-23.md`, `reviews/full-by-image-check-2026-12-23.md`), §2C is checked (`reviews/wanted-results-and-core-2c-check-2026-12-23.md`), with its points C1, C3, C4, A2, A3 and A6 applied here afterwards. Proposals, not rules. They answer O2–O4 of `without-fibration-types.md` §5. I = ⟦D¹⟧, [I, X] is the lax cotensor.*
 
 ## 0. Outcome
 
@@ -133,7 +133,7 @@ All arities are finite contexts. Nothing is bound and there is no gluing.
 **The old rules.**
 - (CORE-grpd) is given, and (CORE-tail) at the last gap follows from it. (CORE-cons) and (CORE-η) are mono.
 - *(CORE-uni), for h : W → Y with W any object, follows with (gen).* Suppose h ∘ a is invertible for every arrow a of W. Let P := W ×_Y Core(Y), with projection v : P → W.
-  1. v is monic, by mono. It is fully faithful: for the generic arrow a of W with ends in P, h ∘ a is invertible, so its two ends agree in Core(Y) by mono, and a lifts to P. That gives a section of the comparison [I, P] → P² ×_{W²} [I, W], and this comparison is monic because v is.
+  1. v is monic, by mono. It is fully faithful, in family form: let E := [I, W], with universal arrow ã : E ⊗ I → W. The hypothesis is that the cell h ∘ ã, with parameter E, is of type ≡. This includes its naturality in E, so it covers the higher cells of W. Let E′ := P² ×_{W²} E, with ends p₀, p₁ : E′ → Core(Y). Then ι p₀ ≡ h ã₀ ≡ h ã₁ ≡ ι p₁, so p₀ ≡ p₁ by mono, over that cell. Since h ∘ ã is of type ≡, it is joined to a constant arrow. So E′ ⊗ I → E′ → Core(Y), by p₀, is a lift of h ∘ ã along ι with the given ends, and with ã it gives E′ ⊗ I → P. That is a section of the comparison [I, P] → P² ×_{W²} [I, W], and this comparison is monic because v is.
   2. ι_W lifts to P, because h ∘ ι_W has a groupoid as its domain and factors.
   3. By (E′), v is an equivalence. So h factors through Core(Y). ∎
 
@@ -171,11 +171,13 @@ the free groupoid on W, an initial model that the kernel has. Then
 So Core(Y) is an instance of the rule for limits, if an entry may have the source |W|.
 
 **What follows, with no further rule.** Write Z for a groupoid.
-1. *Reflection:* maps |W| → Z over W ↔ maps W → Z, by initiality. So |Z| ≃ Z.
+1. *Reflection:* maps |W| → Z over W ↔ maps W → Z, by initiality. (Every map between groupoids under W is a map of models: the datum is a property.) So |Z| ≃ Z.
 2. *ι.* The universal cone is ε : |Core(Y)| → Y. Put ι := ε ∘ η.
 3. *factor.* For G a groupoid, h : G → Y is a map |G| → Y, so a map G → Core(Y).
 4. *grpd.* Maps W ⊗ I → Core(Y) are maps |W ⊗ I| → Y. And |W ⊗ I| ≃ |W|: both have the same maps to every groupoid Z, since maps W ⊗ I → Z are maps W → [I, Z] ≃ Z. So [I, Core(Y)] ≃ Core(Y). The other side, I ⊗ W, is the same if the datum has it.
-5. *mono.* Let f, g : |W| → Y agree on W. Their equaliser E := |W| ×_{Y×Y} Y, with a cell of type ≡, is a groupoid: every arrow of |W| is a degenerate one, and over those [I, E] asks for a cell c_{f x} ≡ c_{g x} between constant arrows, which is a cell f x ≡ g x, because Y → [I, Y] is monic. W maps to E, so |W| → E, and this is a section of E → |W|. So f ≡ g. ∎
+5. *mono.* Let f, g : |W| → Y agree on W by a cell t. Their equaliser E := |W| ×_{Y×Y} Y, with a cell of type ≡, is a groupoid:
+   [I, E] ≃ [I, |W|] ×_{[I,Y]²} [I, Y] ≃ |W| ×_{[I,Y]²} [I, Y] ≃ |W| ×_{Y²} Y = E. The first step is that cotensors preserve limits, the second that |W| is a groupoid, the third that the constant map Y → [I, Y] is monic. That lemma is the Corollary of Lemma E⁺ in `invertible-cells-by-coherence.md` §4. It uses (eqv), and it must: in a model that is not complete the constant map need not be monic. It uses neither (CONN), (susp), (gen) nor a point. (The proof of Lemma 0 in `wanted-results.md` §4 has a gap: it contracts a loop.)
+   So (η, t) : W → E extends to |W| → E. This is a section of E → |W|, and it gives f ≡ g, agreeing on W with t. ∎ The last clause is what gives the inverse of the diagonal Core(Y) → Core(Y) ×_Y Core(Y).
 
 So the four operations of §2B are theorems, and neither (susp) nor (gen) is used. The k-core T_k(Y) is the same with |W|_k, the free `grpd_k` object.
 
@@ -205,7 +207,7 @@ One rule covers them: *an entry may have as its source a construction S(W) that 
 
 *Argument.*
 - Each L preserves colimits in W and in X. For ⊗ this is the residuals, for A × L it is (C1′), for L ×_G A it is that pullback along a map to a groupoid preserves colimits.
-- Take the operations on X alone. The free algebra on an object is then built by colimits from functors that preserve colimits, so it preserves colimits, and colimits of algebras are computed on X. A cell between two maps out of L(X) only adds a quotient, or a free cell on L(X) ⊗ D¹, of the same kind.
+- Take the operations on X alone. Each is unary in X, so the free-algebra monad is a coproduct, over chains of operations, of composites of functors that preserve colimits. So it preserves colimits, and **for this reason** colimits of algebras are computed on X. For an operation with two inputs X × X → X this fails. A cell between two maps out of L(X) only adds a quotient, or a free cell on L(X) ⊗ D¹, of the same kind.
 - The algebras that are `grpd_k` are closed under these colimits, because `grpd_k` objects are closed under colimits. So they form a localisation, and the free ones still preserve colimits in W. The operations with source L(W) are maps out of L(W) into the free algebra, which again preserves colimits. ∎ (argument level)
 
 *Examples.* |W| has one operation W → X and the datum. A × W is given by m with source A ⊗ W, and cells. A ⊔ W is not linear, since the source of A → X does not contain W or X.
@@ -234,7 +236,7 @@ In words: every arrow of X is a cell of type ≡. As maps, c : [I, X] → [I, X]
 
 > |W| := μ( X;  η : W → X;  c;  r )
 
-is an ordinary initial model. Nothing is assigned to X from outside, and to use the entries is to apply c and r. From here on, clause 3 means these two entries.
+is an ordinary initial model. Nothing is assigned to X from outside, and to use the entries is to apply c and r. The higher cells of X are invertible too: a 2-cell of X is an arrow of [I, X] with constant ends, and c sends it to an arrow between cells of type ≡. From here on, clause 3 means these two entries.
 
 **What does not go away.** They have the source [I, X]. That is an ordinary source for a signature, but it is not linear. So the condition for cone entries still has a second clause, and here is exactly why.
 
@@ -255,8 +257,10 @@ So two things are used, and not one: the inverse is unique, and the cells to be 
 *Cells over a linear source.* If t is a cell between two maps L → X with L linear, then the entry "t is of type ≡" is already linear: the inverse has the source L ⊗ I.
 
 **The condition, final form.** Every entry of S(W) is one of:
-1. *linear:* W or X occurs exactly once in its source;
-2. *an inversion:* a cell t of a **pasting context** over X is of type ≡.
+1. *linear:* its target is X, and W or X occurs exactly once in its source;
+2. *an inversion:* a cell t of a **pasting context** Θ over X is of type ≡. The source of the entry is [⟦Θ⟧, X].
+
+The target X matters: with an entry X → Z, Z not a sort, there is no initial model, since morphisms keep the composite W → Z. In clause 2, Θ is a globular pasting context. There the collapse of Θ onto the given k-cell exists, because sources and targets are variables. For Gray shapes it would need a lemma.
 
 Both are conditions on contexts of the kind CaTT has.
 
@@ -268,11 +272,11 @@ Both are conditions on contexts of the kind CaTT has.
 
 ### Text for the spec (draft)
 
-> **Sources over the apex.** An entry of a cone over W may be e : S(W) → T, where S(W) = μ(X; Δ) and every entry of Δ is *linear* or an *inversion*. Linear: its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and – ×_G A over a groupoid G, with A and G not mentioning W or X. For – ×_G A the map to G is an earlier entry. Inversion: for a pasting context K over X and a cell t : u → v of K, the pair c : u ≡ v, r : |c| ≡ t. When Δ has only the operation that makes S(W) one of A ⊗ W, W ⊗ A, A × W, W ×_G A, the source is written in that way.
+> **Sources over the apex.** An entry of a cone over W may be e : S(W) → T, where S(W) = μ(X; Δ) and every entry of Δ has the target X and is *linear* or an *inversion*. Linear: its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and – ×_G A over a groupoid G, with A and G not mentioning W or X. For – ×_G A the map to G is an earlier entry. Inversion: for a pasting context K over X and a cell t : u → v of K, the pair c : u ≡ v, r : |c| ≡ t. When Δ has only the operation that makes S(W) one of A ⊗ W, W ⊗ A, A × W, W ×_G A, the source is written in that way.
 >
 > **Groupoids.** G is a groupoid if it has the entries (f : x → y in G) ⊢ c_f : x ≡ y, r_f : |c_f| ≡ f. The free groupoid on W is |W| := μ(X; η : W → X; c; r).
 >
-> **The core.** Core(Y) := ∀(). (e : |W| → Y), with ι := e ∘ η. *Derived:* Core(Y) is a groupoid; ι is monic; every map from a groupoid to Y factors through ι, uniquely up to ≡. With k-cells in place of arrows this gives the k-core.
+> **The core.** Core(Y) := ∀(). (e : |W| → Y), with ι := e ∘ η. *Derived:* Core(Y) is a groupoid; ι is monic; every map from a groupoid to Y factors through ι, uniquely up to ≡ (by the Corollary of Lemma E⁺, that Y → [⟦D¹⟧, Y] is monic). With k-cells in place of arrows this gives the k-core.
 >
 > *Example.* For Y = ⟦D¹⟧ the core has the two ends and no arrow between them. A map |W| → ⟦D¹⟧ sends every arrow of W to an identity.
 
@@ -304,7 +308,7 @@ No result that keeps its proof uses (CONN). Its uses were the certificate for Y 
 | Independent reading of §§1–2 | requested from the coordinator |
 | The computation in step 2 of (T-hom-pt) | this thread |
 | (gen) and (img) as the two operations for full images, in place of FULL and (EQ-pt) | this thread, with "Make the kernel uniform in CaTT style" |
-| Independent reading of §2C, with the condition on the syntax | requested from the coordinator |
+| Second look at the two repairs in §2B step 1 and §2C item 5 | "Get the groupoid core by comprehension" |
 | D¹ ⊗ U ≃ D¹ × U for a groupoid U (§2C, end) | "Verify the repaired inner interchange proof" |
 | Truncation by recursion, or (E″) with the hom formula (§2A) | this thread, after the list of wanted results |
-| Is min : I × I → I wanted? If so, (CONN) or a derivation of it | "Make the kernel uniform in CaTT style" |
+| ~~Is min : I × I → I wanted?~~ **Closed: not wanted, (CONN) removed.** The map D¹ ⊗ D¹ → D¹ stays, as a map out of a free object | |

@@ -24,7 +24,7 @@ The invertible cells have type ≡. The third form says that R reflects invertib
 
 This is the coinductive definition of equivalence written as filler rules, the same pattern as `uni` (chapter 6). No side conditions beyond well-typedness, and no equations. A former may state the schema for the θ it admits, instead of for all θ.
 
-**Rows.** BREP, FULL and (G-abs) are instances of this schema. The table of rows is in `kernel-summary.md` §6: for each former it gives R, the θ that are admitted, and the names of the lift and its comparison. The lift of an invertible θ is invertible, by (LIFT≡) (chapter 3, §3.3). (`notes/one-lifting-rule.md`.)
+**Rows.** BREP is the instance of this schema; FULL and (G-abs), the former other rows, were removed (ledger E32). The table of rows is in `kernel-summary.md` §6: for each former it gives R, the θ that are admitted, and the names of the lift and its comparison. The lift of an invertible θ is invertible, by (LIFT≡) (chapter 3, §3.3). (`notes/one-lifting-rule.md`.)
 
 **Source.** `notes/free-objects.md` §1.3.
 

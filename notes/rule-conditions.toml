@@ -535,19 +535,30 @@ conditions = [
 
 [[rule]]
 name = "LOC-fib"
-read = "590d90c2b875"
-proof = "notes/universe-classifiers-higher.md"
-proves = "**Theorem LOC.** Let q : G → C be a cocartesian fibration."
+read = "3071cd8c56d3"
+proof = "notes/localisation-from-descent.md"
+proves = "> **Theorem.** All four follow from the other rules"
 conditions = [
-  { proof = "each lying over an identity of C, and stable under cocartesian transport", rule = "w : W → [⟦D¹⟧, G]^♮ vertical and stable under transport" },
-  { proof = "base change along **every** a : X → C commuting with localisation", rule = "is inv for every X → C", in = "notes/kernel-soundness.md" },
+  { proof = "that is vertical (ν) and stable under transport (τ)", rule = "w : W → [⟦D¹⟧, G]^♮ vertical and stable under transport" },
+  { proof = "is `inv` for every a : X → C", rule = "is inv for every X → C" },
+  { proof = "a preserving map f : G → G′ with f ∘ w ≅ w′ ∘ g", rule = "a map of Fib(C) that preserves the markings" },
+]
+
+[[rule]]
+name = "transport"
+read = "ace39ef9e1da"
+proof = "notes/localisation-from-descent.md"
+proves = "> **Lemma A.**"
+conditions = [
+  { proof = "a : α ∘ Tα ≅ α ∘ μ.", rule = "inv cells α ∘ η ≅ 1 and α ∘ Tα ≅ α ∘ μ over X" },
+  { proof = "an `inv` cell f ∘ α ≅ α′ ∘ Tf over X′", rule = "with an inv cell f ∘ α ≅ α′ ∘ Tf over X′" },
 ]
 
 # ---- Multimaps and gap marks (chapter 8) ----
 
 [[rule]]
 name = "SLOT-coh"
-read = "7864d8d6fcec"
+read = "421502c2b951"
 proof = "notes/slot-coherence.md"
 proves = "**Status of §2.3.** It is stated here, with the corrected condition"
 conditions = [
@@ -556,6 +567,7 @@ conditions = [
   { proof = "the two lowest maps of A have equal forests after collapsing, and every class and every object of Π occurs in both", rule = "the condition asks for equal forests after collapsing, with every class and every object on both sides" },
   { proof = "Only spine nodes may carry directed cells.", rule = "directed cells in last slots of the last tree" },
   { proof = "Π must also be **linear**: each node and each wire is used once.", rule = "in a linear context" },
+  { proof = "A node with its cells is one vertex", rule = "a vertex being a hom's multimaps with all the cells between them" },
   { proof = "with objects and nodes unmarked", rule = "Its objects and multimaps are unmarked." },
   { proof = "No other head is allowed.", rule = "The type is built only from variables, list objects, slot actions, `coh`, (SLOT-coh) and, over `inv` cells, destructors." },
 ]

@@ -76,6 +76,8 @@ Let w : V ⊗ I → E be a family of vertical arrows of E. For z in V over x and
 
 *Proof.* Lan_f E is the free fibration T_B(E) localised at the family W of `yoneda-kan-and-quotients.md` §3. The fibre of T_B(E) at b is E ×_A (f ↓ b). W consists of arrows w_{u,v}, and transport along v′ sends w_{u,v} to w_{u,v′v}, so W is closed under transport. Apply B′. ∎
 
+> **Precisely (2026-12-23).** B′ uses (U1)⁻ for V ⊗ I → V, that is (C2)⁻, so descent at →, unless V is a groupoid. Without descent the corollary reads: the fibre at b is the pushout of E ×_A (f ↓ b) ← (V₀ ⊗ I) ×_B (B ↓ b) → V₀ ×_B (B ↓ b), with V₀ := T_A E. This is Proposition B, part 2, for the pushout of `yoneda-kan-and-quotients.md` §3. So a map out of the fibre inverts the transport arrows as a family over V₀ with v as a parameter. With (C2)⁻ the two agree (`reviews/kan-families-without-descent-check-2026-12-23.md` §3).
+
 *What it is wanted for.* The corollary is the formula that people use to compute a Kan extension. `wanted-results.md` had it for functors into a category with colimits, and not for families.
 
 ## 3. Lists and trees

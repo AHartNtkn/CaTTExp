@@ -1,6 +1,6 @@
 # Descent for contravariant families from descent for covariant ones
 
-*2026-12-23, ledger S115. "Check the strict inner interchange proof". Argument level, **unread**. This replaces the sketch of the same day; its open step is closed (§§2, 5). D⁺ is (universal) and (effective) for cocartesian fibrations, D⁻ for cartesian ones. A⊗I has the ends 0 and 1. Fun is the function object for ×.*
+*2026-12-23, ledger S115. "Check the strict inner interchange proof". Argument level, **read, holds** (`reviews/second-variance-from-the-first-check-2026-12-23.md`), if (DESC-maps) at v = + is proved without v = −, which is `descent-is-effectivity.md` §4 (unread). A shorter proof of §5, without the classifier: §5 there. This replaces the sketch of the same day; its open step is closed (§§2, 5). D⁺ is (universal) and (effective) for cocartesian fibrations, D⁻ for cartesian ones. A⊗I has the ends 0 and 1. Fun is the function object for ×.*
 
 ## 0. Result
 

@@ -175,7 +175,7 @@ Let C_mC := [⟦Dᵐ⟧, C], and let P_{n+2}(C) be the object of parallel pairs 
 
 > **`trunc n`, n ≥ −2:** the map δ_n : C_mC → P_{n+2}(C), m := max(n, 0), that sends an m-cell x to the pair (1_x, 1_x), or to (x, x) at n = −1 and to the point at n = −2, is invertible.
 
-So the three cases become one Inv. For n ≥ 0 this map is in `truncation-descent-derivation.md`. That it can be the definition for all n is new.
+So the three cases become one Inv. For n ≥ 0 this map is in `archive/truncation-descent-derivation.md`. That it can be the definition for all n is new.
 
 *Equivalent to the telescope of §9 for n ≥ −1.*
 - *From left to right.* Let u be an (m+1)-cell. For n ≥ 0 the pair (u, u) is ≡ to some (1_x, 1_x), so u is degenerate. This is the `grpd_{m+1}` datum. For n = −1 any two maps into C are joined, so [⟦D¹⟧, C] ≃ C. For a parallel pair (u, v), the cell (u, v) ≡ δ_n(x) contracts, and gives u ≡ v with the boundary fixed. This is the filler.

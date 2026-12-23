@@ -7,7 +7,7 @@
 1. **The one pasting rule is sound** in the Gray-monoidal (∞,ω)-model, in both of its cases, and in the unit case as decided: (A1) stays an operation, and the unit of the Gray tensor is the point. The ban on c : X ≡ Y between objects in contexts can go, as §5 says. The only in-house inputs are the ones that Proposition 1 already names: (higher) and (shape) without directed instances, and Lemma 2.
 2. **(nat) and (nat-β) are sound.** (nat-β) is the unit law of a natural transformation.
 3. **But (nat-β) determines nat_c(h) only for first structures (N1).** The note's argument works there syntactically, through (nat) at the signature of morphisms, whose first structure is 1_υ. For **last** structures, 1_υ is *terminal* among morphisms, and the same argument shows only that T([h]) kills the difference loop, not that the loop is trivial. So the canonicity claim "with (nat-β) every nat_c(h) is determined" is argued for first structures only. For last structures it is open. **Answered the same day:** the lemma of `ad-hoc-primitives.md` §2.3 ("Why (nat-β) is needed, at every structure") uses structures under σ in place of 1_υ. It holds for both directions, with (nat-β) at every 1_σ and (nat) for every covariant signature. Read twice, last in `first-or-last-structure-check-2026-12-23.md` §7.
-4. **Finite depth and coinductive objects do not collide, as the kernel stands (N2).** No rule turns a stream of inverse data into a cell of type ≡. K1 rests on the completeness of G S, which streams do not change. They would collide exactly if such a rule were added, since that rule is false in the inductive C. Canonicity with last structures needs one new condition, **K2: G preserves last structures**. I argue that it holds.
+4. **Finite depth and coinductive objects do not collide, as the kernel stands (N2).** No rule turns a stream of inverse data into a cell of type ≡. K1 rests on the completeness of G S, which streams do not change. They would collide exactly if such a rule were added, since that rule is false in the inductive C. Canonicity with last structures was said to need **K2: G preserves last structures**. *K2 is false, and canonicity does not need it (§3, withdrawn).*
 
 ## 1. The one pasting rule
 
@@ -49,7 +49,7 @@
 - A last structure for linear sources is the terminal coalgebra of an accessible functor F. G commutes with F on linear expressions, since G preserves the lax cotensor and limits (D2).
 - G has a left adjoint (the copower by ⊤, where E_D is tensored), and it lifts to coalgebras. Right adjoints preserve terminal objects, so G sends U_S to the terminal coalgebra of F in C.
 
-**K2 holds, argued.** It is the coinductive mirror of K1, and it needs the same reader. The step "G's left adjoint lifts to coalgebras" needs F to commute with the copower, and that should be checked on the linear grammar.
+*[Withdrawn 2026-12-23: K2 is false, by streams over ⟦D¹⟧ (countable against uncountable). The step "G is a right adjoint" fails, because G is defined on the syntactic category, which has only finite limits. Canonicity does not need K2: `canonicity-new-kernel-assembled.md` §10.4, checked in `canonicity-first-last-structures-check-2026-12-23.md` §§1–2.]* ~~K2 holds, argued.~~ It is the coinductive mirror of K1, and it needs the same reader. The step "G's left adjoint lifts to coalgebras" needs F to commute with the copower, and that should be checked on the linear grammar.
 
 ## 4. Rows for §60
 

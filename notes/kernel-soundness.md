@@ -1787,7 +1787,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 35 | Fib(X): (CF-1) with τ_ℓ, (CF-hom) at the generic pair, (CF-wh) (§7) | A Part III; §38.10 for τ_ℓ; §40.2 (c) for the generic pair | τ_ℓ yes (PR 1646); generic pair yes (`reviews/kernel-soundness-40-check-2026-12-22.md` §3) | — |
 | 36 | Desc^μ: E_v with its boundary identification, κ_v at even and odd d, read with all components (§7) | A Part III with (R1), (R4′); §38.10; §40.2 (c) for odd d and the reading of the mark | E_v and even d: yes (PR 1646); odd d and the reading: yes (`reviews/kernel-soundness-40-check-2026-12-22.md` §3) | — |
 | 37 | (DESC₀), (DESC_{k+1}), (DESC-cc), (DESC-univ) (§7) | A Part III; §38.10 | yes: PRs 1583, 1646 | (R1), (R4′) |
-| 38 | (DESC-tr) as a lift schema (§7). *No longer an independent row (2026-12-22): it is a lemma from rows for DESC at μ = all and INIT (`truncation-descent-derivation.md`). The direct argument stands* | §40.2 (b) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | DESC-tr in C (cited, verified); §39.7 |
+| 38 | (DESC-tr) as a lift schema (§7). *No longer an independent row (2026-12-22): it is a lemma from rows for DESC at μ = all and INIT (`archive/truncation-descent-derivation.md`). The direct argument stands* | §40.2 (b) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | DESC-tr in C (cited, verified); §39.7 |
 | 39 | (LOC-fib) with its functoriality line (§7) | §31 (componentwise, with the comparison into G(Loc) `inv` by the rule's own clause); A §5.3 for the transitions | yes: PR 1583 | — |
 | 40 | Multimaps, shape inputs, planar substitution (§8) | A §2, along D | yes: PR 1583 | row 41 |
 | 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | (SLOT-coh⊗) (`slot-coherence.md` §2.7) meets §41.2 (`reviews/slot-tensor-check-2026-12-22.md`), and its Theorem B rests on §§41–41.3, which are checked. Shapes are restricted to 𝒮 (PRs 1881, 1887, 1895, brute-force recheck passed). The rewriting test is not a base test (PR 1930). The optional rewriting extension is sound too, since Claim D is proved at argument level (§2.6, two checks). `inv` cells of dimension ≥ 3 in Π are refused by the base test: sound, but incomplete (S40) |
@@ -2974,8 +2974,8 @@ The rest is right. The map of pairs P_{Π⊗J} → E_D uses clause 1. The parts 
 | … coherence case, trees without cells | *Higher Algebra* §2.1: composites along a tree in the ∞-operad of a monoidal ∞-category are contractible. Campion's monoidal Gray tensor | — |
 | … coherence case, trees with cells | the ordinary rule | **Proposition 1 with Lemma 2, (higher) and (shape)** (`brep-without-higher-cells.md` §2, unchecked) |
 | … c : X ≡ Y between objects in contexts | completeness of C | — |
-| (nat), (nat-β) (`ad-hoc-primitives.md` §2.3) | an ∞-natural transformation has identity naturality cells at identities | parametricity of terms over a variable structure (Theorem R's argument). For canonicity, (nat-β) determines nat_c(h) only for **first** structures (`reviews/one-pasting-rule-and-nat-soundness-2026-12-23.md` N1) |
-| Last structures (coinductive objects) | presentability of structure categories for accessible functors, and existence of terminal objects | linear sources preserve colimits (§2C's claim). For canonicity, **K2**: G preserves last structures (N2 there) |
+| (nat), (nat-β) (`ad-hoc-primitives.md` §2.3) | an ∞-natural transformation has identity naturality cells at identities | parametricity of terms over a variable structure (Theorem R's argument). (nat-β) determines nat_c(h) at every structure, by the coslice lemma (`ad-hoc-primitives.md` §2.3). Both clauses are stated at cells of every dimension |
+| Last structures (coinductive objects) | presentability of structure categories for accessible functors, and existence of terminal objects | linear sources preserve colimits (§2C's claim). For canonicity, the glued last structure over G(U_syn) (`canonicity-new-kernel-assembled.md` §10.4). K2 is false and not needed (`reviews/canonicity-first-last-structures-check-2026-12-23.md`) |
 
 ### Where a rule holds in C only by an argument of ours
 
@@ -3030,6 +3030,14 @@ D ⊂ C is the full subcategory of coinductively complete objects, with reflecti
 2. *Q is invisible to functors into Cat_D.* Cat_D is complete, so Fun(S, Cat_D) ≃ Fun(QS, Cat_D) for every S in C (§22.2).
 3. *T = ≡.* S_D = Q(B ⊔_A C). By 1 and 2, CoCart_D(S_D) ≃ Fun(B ⊔_A C, Cat_D), and §61.2 applies with Cat_D for Cat. Cat_D is closed under the limits used there. The fibres F_B and F_C are complete, so the descent data are those of D. ✓
 4. *T = →.* S_D = Q(B ⊔ (A ⊗ ⟦D¹⟧) ⊔ C), computed in C and reflected. By 2 only the C-colimit matters, and §61.2 applies. **One point needs confirming (Q0′):** the D-Gray tensor A ⊗_D ⟦D¹⟧ must be Q(A ⊗ ⟦D¹⟧). This holds if ∞-surjections are stable under – ⊗ ⟦D¹⟧. It is the Gray analogue of Lemma Q0 (products). It follows if ∞-surjections are the left class of a factorisation system that is stable under tensoring with an object. That is the form in which arXiv:2603.11005 characterises them, but the exact statement for the Gray tensor is **to confirm**.
+
+   **Q0′ proved [argument, 2026-12-23].** It reduces to a closure property of D.
+   - *Reduction.* For complete Z, Map(QA ⊗ ⟦D¹⟧, Z) ≃ Map(QA, [⟦D¹⟧, Z]) and Map(A ⊗ ⟦D¹⟧, Z) ≃ Map(A, [⟦D¹⟧, Z]), with [⟦D¹⟧, –] the residual for this side of ⊗. If [⟦D¹⟧, Z] is complete, the two agree by the universal property of A → QA. Then A ⊗ ⟦D¹⟧ → QA ⊗ ⟦D¹⟧ is inverted by Q, which is Q0′.
+   - *[⟦D¹⟧, Z] is complete when Z is,* by coinduction on the definition of completeness: complete on objects, and every hom complete.
+     - *Homs.* The hom from f : a → b to f′ : a′ → b′ consists of u : a → a′, v : b → b′ and a cell between f′u and vf, a lax comma of hom-objects of Z. Those hom-objects are complete. Completeness is closed under pullbacks, because D is reflective. A comma is a pullback of a lax cotensor by ⟦D¹⟧ one level down. So the coinductive hypothesis applies.
+     - *Objects.* A coinductive equivalence in [⟦D¹⟧, Z] projects to coinductive equivalences u and v in Z, which are invertible since Z is complete. Its cell is a coinductive equivalence in a hom of Z, so it is invertible as well. So the square is invertible.
+   - The same argument covers the other residual and lax cotensors by any K over Γ.
+   - So D is closed under the lax cotensors, Q is compatible with – ⊗ K, and the D-Gray tensor is Q(– ⊗ –). **(DESC) at T = → holds in D at argument level.**
 5. *Levels.* As in C, by 1 and 2 at the cotensors F′^{Dᵏ}. Cotensors of complete objects are complete. ✓
 
 ### 61.4 Status, and what it closes
@@ -3038,8 +3046,8 @@ D ⊂ C is the full subcategory of coinductively complete objects, with reflecti
 |---|---|---|
 | Fib(X) = cocartesian fibrations | argument, from checked notes | the same, with complete fibres (Q1) |
 | (DESC) at T = ≡, every level | citation | argument, from Q1 and completeness of Cat_D |
-| (DESC) at T = →, general A, every level | citation, with the orientation checked | argument, **relative to Q0′** (the Gray tensor and Q) |
+| (DESC) at T = →, general A, every level | citation, with the orientation checked | argument (Q0′ proved in item 4) |
 | levels for any two fibrations | citation | argument |
 | (DESC-loc) | standard | argument (localisations in D are Q of those in C) |
 
-So H3 row 12 of `theorem-r-proof.md` §4.9 holds in C. It holds in D relative to Q0′. Not covered: the gluing Gl (T5); the general row over a finite labelled index, which reduces to iterated use of (DESC) and still has to be written out (`descent-from-algebras.md` §3.2); and (DESC-tr). **Next:** confirm Q0′ in arXiv:2603.11005, or prove it from the characterisation of ∞-surjections.
+So H3 row 12 of `theorem-r-proof.md` §4.9 holds in C. It holds in D at argument level (Q0′ in item 4). Not covered: the gluing Gl (T5); the general row over a finite labelled index, which reduces to iterated use of (DESC) and still has to be written out (`descent-from-algebras.md` §3.2); and (DESC-tr). **Next:** an independent reading of §61, Q0′ included.

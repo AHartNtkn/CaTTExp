@@ -75,7 +75,7 @@ Hence `gray_dual_wf_tm` and `gray_dual_wf_ty`: D preserves Gray typing, meaning 
 
 `CylinderMoves.v` checks the argument that the rule at one entry gives the rule for every telescope (`notes/cylinder-induction.md` §1.1, Lemma 0 and Proposition 0). It takes the rule and its computation cell as an interface over arbitrary Rocq types and does not use Rocq's equality. It also derives the rule at a type with two entries and the rule for goals with variables that depend on the entry (`notes/ind-without-marks.md` §§1.2–1.3). It is not a derivation in the syntax of `Kernel/`, and marks are not in it. No axioms.
 
-`Descent/TelescopeFibre.v` proves the main step of Lemma T in `notes/truncation-descent-derivation.md`: the fibre of a telescope is the telescope of the fibres. Unlike the rest of the project it uses axioms, all listed in its header: function extensionality, and the coequaliser of an endomap as a higher inductive type with descent. It is synthetic and does not refer to the kernel.
+`Descent/TelescopeFibre.v` proves the main step of Lemma T in `notes/archive/truncation-descent-derivation.md`: the fibre of a telescope is the telescope of the fibres. Unlike the rest of the project it uses axioms, all listed in its header: function extensionality, and the coequaliser of an endomap as a higher inductive type with descent. It is synthetic and does not refer to the kernel.
 
 ## Parity export
 

@@ -1,81 +1,117 @@
-# Is there one statement behind the comparison rules?
+# The comparison rules, with and without "an object is its cells"
 
-*2026-12-23, ledger S109. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level. Read (`reviews/one-comparison-principle-check-2026-12-23.md`): §1 holds, Theorem 2 has a gap in step 1, and a changed proof is given there. It continues `rules-from-wanted-results.md` §7. (prod) and (full) are as there: P(A₁, …, Aₙ) ≃ A₁ × … × Aₙ, and "Core and full image are inverse", with its halves (img) and (gen). (C2) is in `universality-new-kernel.md`. D is the family of the disks Dⁿ over ℕ.*
+*2026-12-23, ledger S109. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level. Read, and it holds, with small points (`reviews/one-comparison-principle-check-2026-12-23.md`). Second version: it answers the coordinator's question what the kernel looks like with the rule (cells), and it repairs the reduction of (prod), in which "Verify the repaired inner interchange proof" and I found the same gap. (prod), (full), (img), (gen) are as in `rules-from-wanted-results.md` §7. (C2) is in `universality-new-kernel.md`.*
 
 ## 0. Answer
 
-1. **(C2) is not a rule.** It is a theorem from descent, (gen) and (img). So there are two comparison rules to discuss, (prod) and (full).
-2. **They are different ideas, and should not be merged.** (prod) is about ⊗. (full) is about objects and their arrows. Each has its own content, which the other cannot give (§3).
-3. **One principle does lie behind part of both,** and it has a finite form:
+> **(cells)** A map is an equivalence if it is one on cells of every dimension.
 
-> **(cells)** A map f : X → Y is an equivalence if every cell of Y, of any dimension, comes from exactly one cell of X. Formally: if Core([D, X]) → Core([D, Y]) over ℕ is an equivalence, then f is one.
+1. It has a finite form (§1), and it is a wanted result in its own right (Whitehead's theorem for ω-categories, now a row of `wanted-results.md`).
+2. **It replaces (gen).** Then (full) is a theorem, and what is left of it as a rule is (img) alone: *the objects of Img(g) are the given ones.*
+3. **It does not make (prod) go away.** It reduces (prod) to one case: B ⊗ K ≃ B × K for a groupoid K and any B, with the unit law (§3). Two groupoids are not enough, as far as I can see.
+4. **I recommend the set B of §2:** (prod) in its general form, (img), and (cells). It has the same size as the present set, each rule says one thing that a user can read, and it proves more.
+5. (cells) holds in the inductive and in the coinductive model, and I see no obstacle for canonicity (§§4, 5).
 
-It gives (gen) (§1). It also reduces (prod) from arbitrary objects to **groupoids** (§2). What is left of (prod) is: on groupoids, ⊗ is ×.
+(C2) is a theorem in both sets. No statement covers (prod) and the rest: the model 𝒬 of `product-comparison.md` §1 satisfies (cells), (img) and (gen) and refutes (prod).
 
-4. **What to do.** Keep (prod) and (full). Replace (gen) by (cells) only if (cells) is wanted as a result. I think it may be: it is the Whitehead theorem for ω-categories, and a user would expect it (§4).
+## 1. The rule
 
-`rules-from-wanted-results.md` §7.3 says that this principle "has a premise for each n" and is not finite. With D as a family over ℕ it is one premise.
+**Before the rule.** It needs these terms, all from the rule for universal objects:
+- ℕ, a first structure;
+- the disks as one family over ℕ, with I = ⟦D¹⟧:
+  ```
+  D := μ( X over ℕ;   o : ⊤ → X over 0;   s, t : ℕ → X over succ;
+          c : X ⊗ I → X over succ (from the ℕ of X);   c at 0 ≡ s,   c at 1 ≡ t )
+  ```
+- for an object X, the family of its cells [D, X] over ℕ: maps W → [D, X] over ℕ are maps W ×_ℕ D → X, a last structure with an entry of shape (F);
+- Core.
 
-## 1. (cells): its form, and that it gives (gen)
-
-*The family D* is defined by recursion on ℕ: D₀ = ⊤, and Dₙ₊₁ is Dₙ ⊗ I with its two ends collapsed to points. The step is positive, so D exists with these fibres (`wanted-rows-derivations.md` §1). [D, X] is the object over ℕ whose fibre at n is [Dⁿ, X]: maps W → [D, X] over ℕ are maps W ×_ℕ D → X, an entry of shape (F).
+That the fibre of D at n is the disk Dⁿ is a theorem (`wanted-rows-derivations.md` §1). It uses descent for ⊤ ⊔ ℕ. The *statement* of the rule does not use descent.
 
 ```
-(cells)   arity:  X, Y : ⋆,  f : X → Y,  an element of Inv( Core([D, X]) → Core([D, Y]) )
-          type:   Inv(f)
+(cells)   arity:   X, Y : ⋆,   f : X → Y,   e : Inv( Core[D, f] : Core[D, X] → Core[D, Y] )
+          type:    Inv(f)
 ```
 
-- *Sound.* In Cat_ω a functor that is an equivalence on the groupoids of n-cells for all n is an equivalence. In a model computed at each stage, such as presheaves or 𝒬 of `product-comparison.md` §1, Core, D and ℕ are computed at each stage, so it holds there.
-- *It is of the kind of (eqv):* data in, an equivalence out.
+- *Why Core.* Without it the premise at 0 is f itself, and the rule is empty.
+- *What the premise says.* For every n, the groupoid of n-cells of X maps by an equivalence to that of Y. A user proves it by induction on n, or for all n at once.
+- *Converse:* formal, since everything in the premise is a functor of f.
+- *It is not an infinitary rule.* It has one premise, over ℕ. It also does not say that a cell with an infinite tower of inverses is of type ≡. The inductive model satisfies the rule and has such cells (§4).
 
-> **Proposition 1.** (cells) gives (E′), so also (gen).
+> **Proposition 1.** (cells) gives (E′), and so (gen).
 
-*Proof.* Let f : M → B be fully faithful, and let Core(B) → B lift to M. Then Core(M) ≃ Core(B). By full faithfulness an (n+1)-cell of M is an (n+1)-cell of B with its two end points in M: [Dⁿ⁺¹, M] ≃ M² ×_{B²} [Dⁿ⁺¹, B]. Core preserves limits, and Core(M)² ≃ Core(B)². So the map on cores is an equivalence at 0 and at every n + 1, and so over ℕ. ∎
+*Proof.* Let f : M → B be fully faithful, and let Core(B) → B lift to M. Then Core(M) ≃ Core(B), since f is monic. By full faithfulness [Dⁿ⁺¹, M] ≃ M² ×_{B²} [Dⁿ⁺¹, B]. Core preserves limits, so the map on cores is an equivalence at 0 and at every n + 1. As ℕ ≃ ⊤ ⊔ ℕ, it is one over ℕ. ∎
 
-*The converse,* (gen) gives (cells), I can show only for objects of finite dimension. By Corollary 2 of `wanted-rows-derivations.md`, f is an equivalence if it is one on cores and on homs over the cores. The homs are compared in the same way, one dimension lower, and this stops if X and Y are `trunc n` for a given numeral n. In general it does not stop. This is the same step where `groupoid-on-the-right.md` §7 stops.
+*The converse* holds for objects of a given finite dimension: compare cores, then homs over the cores (`wanted-rows-derivations.md`, Corollary 2), and so on n times. For a general object this does not stop, and I know no other proof.
 
-## 2. (prod) from its case for groupoids
+## 2. The two sets side by side
 
-> **Theorem 2.** Suppose descent, (img), (cells), and K ⊗ K′ ≃ K × K′ for groupoids K, K′. Then P(A, B) ≃ A × B for all A and B.
-
-*Proof.* Let X := Fun^×(B, Z), whose W-points are maps W × B → Z, and Y := B\ᵐZ, whose W-points are multimaps (W, B ▸ Z) with invertible mixed cells, that is, maps P(W, B) → Z. Let f : X → Y be restriction along P(W, B) → W × B. If f is an equivalence for every Z, the theorem follows by Yoneda. By (cells) it is enough to look at cells of f over groupoids. A cell over a groupoid K → ℕ has W = K ×_ℕ D.
-
-1. *Disks.* P(Dⁿ, B) ≃ Dⁿ × B, by induction on n.
-   - n = 0 is the unit, (prod) at n = 0.
-   - P(I, B) ≃ I × B is Theorem 1 of `product-comparison.md` with the shape on the left. That theorem has it on the right. The mirror image has to be checked, since its proof reads an object over I from the last slot.
-   - For the step, (C2) at the base Dⁿ and the fibration Dⁿ × B says that (Dⁿ ⊗ I) × B is (Dⁿ × B) ⊗ I with its mixed cells inverted. By induction this is Dⁿ ⊗ B ⊗ I with the cells that involve B inverted. Exchange B and I, since both B ⊗ I and I ⊗ B become B × I. The result is P(Dⁿ ⊗ I, B). Collapsing the ends keeps this, by (U1).
-2. *Splitting off K, when K is on the left:* K ⊗ V ≃ K × V for every V. Apply (cells) to restriction along K ⊗ V → K × V, now as a statement about V. The cells have V = K′ ×_ℕ D. Over a set of dimensions, K′ ×_ℕ D is a part of K′ ⊗ D, and K ⊗ K′ ⊗ D ≃ (K × K′) ⊗ D by the case for groupoids. So one needs (K × K′) ⊗ Dⁿ ≃ K × K′ × Dⁿ, for the groupoid K × K′. This is the case n = 1 of `product-comparison.md` §2 ("K ⊗ I ≃ K × I"), taken up in dimension by the pushouts that build Dⁿ.
-3. *Together:* P(K ×_ℕ D, B) ≃ K ×_ℕ P(D, B) ≃ K ×_ℕ (D × B). The first uses 2, and the second uses 1 at each n. Statement 1 is a locus in ℕ, for one object over ℕ, so induction applies. ∎
-
-*What the case for groupoids says.* It cannot be dropped: in the model 𝒬, (cells) holds and y(1) ⊗ y(1) is not y(1) × y(1), for a *set* y(1). I do not know whether two sets are enough.
-
-## 3. Why (prod) and (full) stay apart
-
-| | What it is about | Fails without it |
+| | **A: now** | **B: with (cells)** |
 |---|---|---|
-| (prod), on groupoids | the tensor. Without the rule, nothing connects ⊗ of two groupoids with limits | the models 𝒢 (n = 0) and 𝒬 (n = 2), where (cells) and (full) hold |
-| (gen), or (cells) | an object has nothing besides its cells | no model known |
-| (img) | a full image has no objects besides the given ones: existence of full sub-objects | no model known. (cells) does not visibly give it, since it needs to know the objects of an initial model |
+| the tensor | (prod): P(A₁, …, Aₙ) ≃ A₁ × … × Aₙ | the same |
+| full images | (full): k : G → Core(X) is invertible iff h : Img(g) → X is | (img): Inv( G → Core(Img(g)) ), for g : G → L with G → Core(L) monic |
+| objects and cells | half of (full), as (gen) | (cells): Inv(Core[D, f]) gives Inv(f) |
+| operation symbols | (prod) at n = 0, 2; (full) in two directions | (prod) at n = 0, 2; (img); (cells) |
+| theorem in one, rule in the other | (img), (gen) are the two directions of (full) | (gen), by Proposition 1; then (full) |
+| proves Whitehead's theorem | for each given finite dimension | in general |
+| what has to exist before the rules | I, Core, Img | also ℕ and D |
+| (C2), (COLL′), full faithfulness on objects | theorems | theorems |
 
-- *(prod) cannot come from a principle about objects and cells.* 𝒬 satisfies every such principle, since objects, cores and cells are computed there in each degree, and it refutes (prod).
-- *The common form,* "this map is an equivalence", is shared with every theorem. As a rule it needs a list of cases, and no decidable condition describes them (`rules-from-wanted-results.md` §7.3).
-- *"A map out of a tensor or an image is determined by its values on families over groupoids"* is true as a consequence. For tensors it is Theorem 2 together with (cells). For images it is initiality. As a rule it would not say what the values are, and that is the content of (prod).
+**What is left of (full)** in B is a rule about *existence*: objects can be selected. Its content is that every monic family of objects is the family of objects of some full sub-object (`reviews/img-derivability-2026-12-23.md`, Proposition 1). (cells) says when two objects agree and cannot build one. So (img) does not follow from (cells) by any argument I see. The signature of Img(g) does not change.
 
-So the honest list of ideas is three: ⊗ on groupoids is ×; an object is its cells; objects can be selected. (full) puts the last two together because Core and full image are inverse. That is a real unity, and not only a notation.
+**Which is simpler?**
+- *Number:* the same, one rule more in name and the same number of operation symbols.
+- *Each statement:* (cells) and (img) are one sentence each. (full) is one sentence that needs Img, Core, X, k and h, and it is in fact two operations.
+- *Unity:* in A the two halves are "Core and full image are inverse". In B this is a theorem.
+- *Cost:* the arity of (cells) mentions ℕ and D. These are terms built by an earlier rule, not new formers.
+- *Strength:* B is at least as strong. I do not know that it is strictly stronger (§4).
 
-## 4. Should (cells) replace (gen)?
+By standard 14 the reason for B is that its extra strength is a result users want. If that row were dropped, A would be the better set.
 
-- *For.* It is a statement that users know: a functor is an equivalence if it is bijective on cells of all dimensions. The present rules give it only for a given finite dimension. With it, (prod) could be stated for groupoids only, which is what it is about.
-- *Against.* (full) is one statement with two directions, and (cells) would break it into (cells) and (img). The number of rules stays the same if (prod) is kept. The arity of (cells) uses ℕ, D and Core, so it is a larger one than that of (gen).
-- *By standard 14* it depends on whether the Whitehead theorem in all dimensions is wanted for itself. If it is, (cells) is the better rule, since (gen) is a case of it. If not, nothing changes.
+## 3. What (cells) says about (prod)
 
-*Is (prod) better stated for groupoids?* Not on its own. The general form has no condition, and the reduction needs (cells) and the long proof of §2. The reduction is useful as an explanation of what (prod) assumes.
+> **Theorem 2.** Suppose descent, (img), (cells), the unit law, and
+>
+>     (prod-K)    B ⊗ K ≃ B × K   for every B and every groupoid K.
+>
+> Then P(B, W) ≃ B × W for all B and W.
 
-## 5. To check, and owners
+*Proof.* Let Z be any object. Let X be the function object for ×, whose W-points are maps B × W → Z, and Y the object whose W-points are maps P(B, W) → Z. Let f : X → Y be restriction along P(B, W) → B × W. If f is an equivalence for every Z, the theorem follows by Yoneda. By (cells) it is enough to compare points for W = K ×_ℕ D, with K a groupoid over ℕ.
+1. *P(A, Dⁿ) ≃ A × Dⁿ for every A,* by induction on n. For n = 0 it is the unit law. For n + 1, apply (C2) to the projection A × Dⁿ → Dⁿ, a fibration. It says that A × (Dⁿ ⊗ I) is (A × Dⁿ) ⊗ I with the squares inverted that come from arrows of A. By induction A × Dⁿ is P(A, Dⁿ), so this is P(A, Dⁿ ⊗ I). Collapsing the two ends is a pushout, which both sides preserve. For n = 0 the step is Theorem 1 of `product-comparison.md`. The statement is about one map of objects over ℕ, so its locus in ℕ exists and the induction is legitimate. So P(A, D) ≃ A × D.
+2. *P(B, K ⊗ D) ≃ B × K × D.* The mixed cells between B and K, and between K and D, are invertible already. So P(B, K ⊗ D) = P(B ⊗ K, D) ≃ P(B × K, D) by (prod-K), and this is B × K × D by 1.
+3. *From K ⊗ D to K ×_ℕ D.* K ⊗ D lies over ℕ × ℕ, and K ×_ℕ D is the part over the diagonal. Equality of numbers is decidable, so this part is a summand, and P(B, –) and B × – preserve coproducts. ∎
+
+*Here the disk is in the last slot,* where Theorem 1 of `product-comparison.md` and (C2) have it. The first version had it on the left, and needed the mirror image of Theorem 1, which is not known.
+
+*Can (prod-K) be reduced to two groupoids?* Use (cells) in the variable B. Then one needs B = K′ ⊗ Dⁿ, so the case K′ ⊗ K and the case I ⊗ K ≃ I × K. The second is not known. The crossing arrows of I ⊗ K should be K, and `groupoid-on-the-right.md` shows this only for maps into groupoids. So the smallest hypothesis I have is: two groupoids, and I with a groupoid on its right.
+
+**Conclusion for (prod).** The general form has no side condition and one shape for all n. The reduced form has a condition, or two cases. So (prod) should stay as it is. Theorem 2 explains what it assumes: that ⊗ with a groupoid is a product.
+
+## 4. Models
+
+- *Inductive Cat_ω,* the limit of the (∞,n)-categories along the maximal sub-(∞,n)-categories. An object is determined by its spaces of n-cells with their structure, and a map that is an equivalence on these spaces is one. The space of n-cells of X is Core[Dⁿ, X]. So (cells) holds.
+- *Coinductive Cat_ω,* where a cell with a coinductive inverse is an identity. It is a full subcategory of the inductive one, namely the objects that are complete in this stronger sense, and the inclusion has a left adjoint. Maps out of Dⁿ into such an object are the same in both. So a map between such objects that is an equivalence on cells is one, and (cells) holds.
+- *Presheaves with constant I, the model 𝒬, and the model of `without-fibration-types.md` §3:* ℕ, D, Core and [D, –] are computed at each stage, and so is Inv. So (cells) holds because it holds in Cat_ω.
+- *A model with (gen) and without (cells)?* Not known. Here is where to look. [Goldthorpe, arXiv:2307.00442](https://arxiv.org/abs/2307.00442) studies the 𝒱 with 𝒱 ≃ 𝒱-Cat. The inductive model is the initial one, and by the abstract the coinductive one is terminal. In each of them an object is given by its space of objects and its homs, which is the idea of (gen). The functor 𝒱 → Cat_ω that takes cells is right adjoint to the canonical one. (cells) says that it detects equivalences. A fixed point where it does not would separate the two rules, if it has the rest of the kernel.
+
+## 5. Canonicity
+
+*What the rule computes.* Let y : ⊤ → Y be a closed point, and let f have an element of the premise. y is a closed cell of dimension 0 of Y, over the numeral 0. The premise gives a closed cell x of X with f x ≡ y. So the inverse that the rule gives has f⁻¹ y ≡ f⁻¹ f x ≡ x: on closed points it is the inverse in the premise. The same holds for closed cells of any numeral dimension. So no closed term gets stuck on (cells).
+
+*In the gluing.* The row is of the same kind as those of (gen) and (img): an operation whose type is Inv of a map.
+- Inv is a property, so the operation is determined, and only its existence in the glued model is to be shown.
+- There a map is an equivalence iff its syntactic part and its part in inductive Cat_ω are. The first is the rule itself. For the second one uses (cells) in Cat_ω.
+- This needs that the glued ℕ has the numerals as its closed points, and that Core and [D, X] are computed componentwise. The first is canonicity's own clause for ℕ. The second is K1 of `canonicity-new-kernel-assembled.md`, which the core needs in any case, and which requires the gluing over the *inductive* model.
+
+*Decidability.* The premise is an entry of Inv given by the user, as for (full). The checker searches for nothing.
+
+*Naturality of open terms,* the row in `theorem-r-proof.md`: Inv, Core and D are pointwise, as in P8′ there.
+
+## 6. To check, and owners
 
 | Item | Owner |
 |---|---|
-| Whether the Whitehead theorem for ω-categories is a wanted row | "Verify the repaired inner interchange proof" |
-| §2, step 1: the mirror image of Theorem 1, and the exchange of B and I | a reader |
-| §2, step 2: K ⊗ (K′ ×_ℕ D) as a part of K ⊗ K′ ⊗ D | a reader |
-| §1: soundness of (cells) in the models used for the kernel | a reader |
+| Whether B replaces A in the spec | "Make the kernel uniform in CaTT style", after the reading |
+| This note: §1 (the arity), §3 (Theorem 2), §§4, 5 | "Find what was smuggled into the kernel" |
+| If B is adopted: the rows of (cells) in the proofs of soundness, canonicity and naturality | the owners of those notes |
+| A model that separates (gen) from (cells) | this thread; no decision depends on it |

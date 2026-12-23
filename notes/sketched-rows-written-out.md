@@ -1,6 +1,6 @@
 # Sketched rows of the literature list, written out
 
-*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **§§1 to 9 (Propositions and Theorems 1 to 17) are read** (`reviews/sketched-rows-check-2026-12-23.md`): they hold, with the points R-1, C-1, M-1 and M-2 there written in. Anything later is unread. The rows are those that `wanted-results-literature-compared.md` §0.2 counts as sketched, taken in the order of its §0.3. First batch, §§1–5: A9, A11, A12, A15, B12, B13, B17, B20, B22, E8, F4. Second batch, §§6–9: C1, C11, C14, E1, G4, H1.*
+*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **§§1 to 9 (Propositions and Theorems 1 to 17) are read** (`reviews/sketched-rows-check-2026-12-23.md`): they hold, with the points R-1, C-1, M-1 and M-2 there written in. Theorem 13a and §§10 to 15 are **unread**. The rows are those that `wanted-results-literature-compared.md` §0.2 counts as sketched, taken in the order of its §0.3. First batch, §§1–5: A9, A11, A12, A15, B12, B13, B17, B20, B22, E8, F4. Second batch, §§6–9: C1, C11, C14, E1, G4, H1. Third batch, §§10–15: A16, B8, B16, B18, B19, B28, C12, C13, E2, E21, F5, F10, F12, F14, F16, F20, G6, G9, G12, G13, H7, H9, H10.*
 
 No new rule. Categories are (∞,1)-categories. A *family* here has groupoids as fibres, and |X| is X with its arrows inverted. "Representable at each object" means that a family over Zᵒᵖ × C, or the dual, has a first object in each fibre over Z. Then it belongs to a functor of z (`pointwise-kan-extension.md`). This is used throughout.
 
@@ -167,6 +167,17 @@ An **inserter** of p, q : P ⇉ Q is the last I → P with a cell p i ⇒ q i. A
 2. Let P₀ be the product of the D t. Let P₁ be the inserter of the two maps P₀ ⇉ ∏_u D t′, with components D(u) p_t and p_{t′}. Let P₂ → P₁ be the equifier for the equations at identities and at pairs. For the marked arrows insert a cell p_{t′} ⇒ D(u) p_t as well, and equify its two composites with identities. An inverse is a property, so this only selects the cones with invertible cells over S. By 1 the maps z → P₃ are the marked lax cones.
 3. *Weights.* A cone weighted by W is a map of families W → Hom_K(z, D –) over J, that is, a lax cone on D π for π : ∫W → J, marked at the lifts of ∫W. ∎
 
+**Weights in any bounded dimension (J-1).** Proposition 13 is the case of a 1-category J. The general form has the same proof, one dimension of cells at a time. For x in K and a category A, the power x^A is the object with Hom(z, x^A) ≃ Fun(A, Hom(z, x)). D_k is the k-cell and ∂D_k its boundary, with ∂D₀ empty.
+
+> **Theorem 13a.** Let K and J be (n+1)-categories, D : J → K, and W a functor from J to n-categories. Suppose K has pullbacks, products indexed by the groupoids that occur below, and powers by D_k and ∂D_k for k ≤ n + 1. Then K has the limit of D weighted by W. It is the end of a sequence of n + 2 pullbacks of the maps ∏ (D j)^{D_k} → ∏ (D j)^{∂D_k}.
+
+*Proof.*
+1. *W is built from cells.* Let W₋₁ be empty. For 0 ≤ k ≤ n + 1 let I_k be the groupoid of all (j, b, c) with j in Core(J), b : ∂D_k → W_{k−1}(j), and c : D_k → W(j) that extends the image of b. Let W_k be the pushout, in families over J, of W_{k−1} along the sum over I_k of Hom_J(j, –) × ∂D_k → Hom_J(j, –) × D_k. It has a map to W. Pushouts of these families are formed in the fibres, since transport is given by a functor on each term. For k ≤ n the map W_k(j) → W(j) has a filler for every cell of dimension ≤ k with a given boundary. Later steps keep this, as they add no cell of dimension ≤ k. In step n + 1 two parallel n-cells with the same image are joined.
+2. *The result is W, as seen by n-categories.* Let V(j) be the first n-category under W_{n+1}(j). Then V(j) → W(j) is an equivalence, by induction on n. For n = 0 it is a map of sets that is onto and injective. For n > 0 it hits every object, and on homs the same hypotheses hold with n − 1.
+3. *Maps out of W.* Hom_K(z, D j) is an n-category. So maps of families W → Hom_K(z, D –) are maps W_{n+1} → Hom_K(z, D –). By Yoneda, maps from Hom_J(j, –) × A are the maps A → Hom_K(z, D j), that is z → (D j)^A. So with L₋₁ := ⊤ and L_k the pullback of L_{k−1} → ∏_{I_k} (D j)^{∂D_k} ← ∏_{I_k} (D j)^{D_k}, maps z → L_k are the maps W_k → Hom_K(z, D –). Then L_{n+1} is the limit. ∎
+
+*For n = 1:* the pullback for k = 0 is a product, for k = 1 an inserter, and for k = 2 an equifier. So this is the 2-category case, for every 2-category J. *Marked lax limits* over a 2-category T, written out as in Proposition 13: the cone data have one more equation, c_u ≡ c_{u′} · D(θ)c_t for each 2-cell θ : u ⇒ u′, which is one more equifier. *Without a bound on the dimension* the same construction gives a sequence W_∞ → W with fillers in every dimension. That such a map is invertible is F11, which is not derivable. So there the theorem holds for the weights that are built from cells, W ≃ W_∞.
+
 *Comma objects* are the case T = (· → · ← ·), with cells in one direction only at one arrow. In a 2-category this is an inserter over a product.
 
 ### 6.3 The formal theory of monads (C11)
@@ -209,10 +220,197 @@ Let S be a groupoid and P a family of groupoids over S. A *coalgebra* is a group
 
 *In a given family.* Let (A_k, σ_k) be a family of structures over a groupoid K that is monic, in the sense that paths k ≡ k′ are the elements of Iso(σ_k, σ_{k′}). This can be reached by completing K (`directed-classifier.md`). Then a property of the structures is a locus of K, and isomorphic structures are equal points of K. For algebraic structures on sets, Iso(σ, τ) is the set of isomorphisms in the usual sense, as the cells are equations.
 
-## 10. Open items
+## 10. Generated factorisations and localisations
+
+### 10.1 The small object argument (A16)
+
+> **Theorem 18.** Let u_k : S_k → T_k be a family of maps over a groupoid K, and g : X → Y a map. Then g = r l, where r has a chosen filler for every square from some u_k to r, and l has a filler against every map p : E → B that has such chosen fillers. If the fillers are asked to be unique, the factorisation is unique, and l is orthogonal to every p with unique fillers.
+
+*Proof.* Let X′ over Y be the first structure with X → X′ over Y, and with an entry that gives for each k, each s : S_k → X′ and each t : T_k → Y that agree on S_k over Y, a map T_k → X′ over Y that extends s. The source of the entry is the product of T_k with the object of these squares, which is made from [S_k, X′]. This is a first signature, since sources are open. Let l and r be the maps of X′.
+- *Lifting.* Let p : E → B have fillers, with x : X → E and y : X′ → B, l ; y ≡ x ; p. Put E′ := X′ ×_B E, over Y through X′. It has fillers over Y: fill first in X′, by its structure, and then in E, over the result in B. So E′ is a structure, and E′ → X′ is a morphism. The map X′ → E′ from the first structure is a section of it, by uniqueness. This is the filler X′ → E.
+- *Unique fillers.* Add entries that make each filler unique: for two maps T_k → X′ that agree on S_k and over Y, a cell of type ≡, and its laws. In one line: the entry says that [T_k, X′] → [S_k, X′] ×_{[S_k, Y]} [T_k, Y] has an inverse on each side. Then the map X′ → E is unique too, since two of them give two morphisms X′ → E′. Uniqueness of the factorisation is Proposition 7. ∎
+
+*Inside a given category C* with coproducts over the groupoids that occur, pushouts, and colimits of sequences, let Hom(S_k, –) keep colimits of sequences. Put X₀ := X, and let X_{n+1} be the pushout of X_n along the sum of the u_k over all squares from u_k to X_n → Y. This is an endofunctor of X/C/Y with a map from 1, iterated over ℕ. A square into colim X_n → Y factors through some X_n, and has a filler in X_{n+1}. A lift against p is built one step at a time. *Left:* sources that are not small for sequences.
+
+### 10.2 Localisation at a map, and separated objects (F14)
+
+> **Proposition 19.** Let u_k : S_k → T_k be a family of maps of groupoids. The local groupoids, those with Fun(T_k, Z) ≃ Fun(S_k, Z) for all k, are reflective: every X has a first map X → L X to a local one. Local groupoids are closed under limits and under Fun(A, –). For each X there is X → L′X that hits every point, with (x ≡ y) → (η x ≡ η y) the reflection L of the paths, and it is the first map to a groupoid with local paths.
+
+*Proof.* L is the case Y = ⊤ of Theorem 18 with unique fillers. Closure is clear from the definition. L′ is Proposition 5 of `remaining-literature-rows.md` with R := L, and its universal property is Proposition 5a there: "local" is the datum of a first signature, and it passes to Fun(A, –). ∎ A statement about all modalities needs a universe.
+
+## 11. Joins, base change, twisted arrows
+
+### 11.1 Join and slice (B8)
+
+> **Proposition 20.** Let A ⋆ B be the first (∞,1)-category X with maps from A and B and a cell over A × B from the first to the second. Then maps A ⋆ B → C that restrict to p : B → C are the maps A → C/p, where C/p is the category of cones over p. Hom(a, b) ≃ ⊤ for a in A and b in B, there are no arrows from B to A, and the other homs are those of A and B.
+
+*Proof.* A map out of A ⋆ B that restricts to p is a map a : A → C with a cell over A × B from a to p. By currying it is a map from A to the limit of pairs of an object c and a cell const_c → p, that is C/p. (By Theorem 11 of `literature-rows-written-out.md` lax and pseudo cells into an (∞,1)-category agree.) A ⋆ B is the collage of the module with constant value ⊤, so its homs are known (sheet §11, and `descent-and-what-it-gives.md` §4). ∎
+
+### 11.2 Base change (B16)
+
+Let p : B′ → B and f : A → B, with pullback f′ : A′ → B′ and q : A′ → A, and T : A → C such that the pointwise extensions exist. There is a comparison Lan_{f′}(T q) → (Lan_f T) p.
+
+> **Proposition 21.** The comparison is invertible if p is a contravariant fibration, for every f. It is also invertible if f is a covariant fibration, for every p.
+
+*Proof.* The value of Lan_f T at b is the colimit of T over A ↓ b.
+- *p contravariant.* Let b′ be in B′. The projection π : A′ ↓ b′ → A ↓ p b′ has the right adjoint R(a, v : f a → p b′) := (a, v*b′, the lift): a map from (a₁, x₁, u₁) to R(a, v) is a map from (a₁, p u₁) to (a, v), by the property of the lift. And π R = 1. A right adjoint is final, since x ↓ R ≃ π x ↓ (A ↓ p b′) has a first object. So colim T q = colim (T π) = colim (T π R) = colim T.
+- *f covariant.* The inclusion of the fibre A_b in A ↓ b has a left adjoint, transport. So it is final, and Lan_f T at b is the colimit over A_b. The fibres of f′ at b′ and of f at p b′ are the same. ∎
+
+### 11.3 Twisted arrows (B28)
+
+**Tw(C)** is the total object of the family Hom_C over Cᵒᵖ × C. Its objects are the arrows of C, and an arrow from f to f′ is a pair (u, v) with f′ ≡ v f u. By definition Tw(C) → Cᵒᵖ × C is a family of groupoids, covariant on Cᵒᵖ × C, that is, a two-sided discrete fibration. Families over Cᵒᵖ × C that are represented in one variable are functors, so this is the hom functor. Nothing is left to prove. An end of T is the limit of T over Tw(C): a wedge is a section over the total object of Hom.
+
+## 12. Stable categories, continued
+
+### 12.1 Spectra (B19)
+
+> **Theorem 22.** Let D be a category with a zero object and pullbacks, and Ω invertible, with inverse Σ. Then D is stable.
+
+*Proof.* We need pushouts, and then Theorem 8 applies.
+1. *Cofibres.* For f : A → B let K be its fibre. Put T(f) := (0 → ΣK), an endofunctor of Ar(D). There is u_f : f → T(f): under Ω it is the map from ΩA → ΩB to 0 → K given by the connecting map ΩB → K. The square with corners ΩA, 0, ΩB, K is a pullback, by pasting.
+   - T(u) is invertible: a pullback square induces an equivalence on the fibres of its two parallel sides.
+   - u at 0 → Z is invertible: there K = ΩZ and the connecting map is the identity.
+   
+   So by Theorem 6 the arrows of the form 0 → Z are reflective, by T. A map f → (0 → Z) is a map B → Z with a zero homotopy on A. So **ΣK is the cofibre of f.**
+2. *Fibre and cofibre sequences agree.* The fibre of B → ΣK is A, by the pullback square in 1. And the cofibre of K → A is Σ of its fibre ΩB, which is B.
+3. *Sums.* B → B × B′ → B′ is a fibre sequence, so it is a cofibre sequence by 2. So Hom(B′, Z) → Hom(B × B′, Z) → Hom(B, Z) is a fibre sequence of groups up to homotopy (Z ≃ ΩΣZ), and it is split by the projection. So Hom(B × B′, Z) ≃ Hom(B, Z) × Hom(B′, Z), and B × B′ is the sum.
+4. *Pushouts.* A map from the pushout of B ← A → B′ to Z is a pair g, g′ with a homotopy g f ≡ g′ f′, that is, a zero homotopy of g f − g′ f′ in the group Hom(A, Z). So the cofibre of (f, −f′) : A → B × B′ is the pushout. ∎
+
+> **Theorem 23.** Let C have a zero object and finite limits, and let Sp(C) be the limit of … → C → C along Ω. Then Sp(C) is stable, and for every stable E, functors E → Sp(C) that keep finite limits are the functors E → C that do, by composition with Ω^∞.
+
+*Proof.* Objects are sequences (X_n) with X_n ≃ ΩX_{n+1}. Limits are formed at each n, and Ω is the shift, so it is invertible. Use Theorem 22. A functor E → Sp(C) is a sequence F_n : E → C with F_n ≃ ΩF_{n+1}. Limits in Sp(C) are levelwise, so F keeps finite limits iff all F_n do. Then ΩF_{n+1} ≃ F_{n+1}Ω, so F_{n+1} ≃ F_n Σ. So F_0 determines the sequence, with all cells, and every F_0 gives one, F_n := F_0 Σⁿ. ∎ The universal property among all stable categories at once needs a universe.
+
+### 12.2 The homotopy category (B18)
+
+> **Theorem 24.** Let C be stable, and hC the first 1-category under C. Then hC is additive. With the shift Σ, and as triangles the images of the sequences X → Y → Z → ΣX with Z the cofibre of X → Y, it is triangulated.
+
+*Proof.* The homs of hC are the ‖Hom(X, Y)‖₀, and Hom(X, Y) ≃ Ω²Hom(X, Σ²Y). So they are abelian groups, and composition is bilinear. Sums are products by 3 above.
+- *TR1.* Every map has a cofibre, X = X → 0 is a triangle, and triangles are closed under isomorphism by definition.
+- *TR2 (rotation).* Let Z be the cofibre of f : X → Y. By pasting pushouts the cofibre of Y → Z is ΣX, and the next map ΣX → ΣY is Σf followed by the exchange of the two cones of ΣY. The exchange is −1 on Hom(ΣY, W) ≃ ΩHom(Y, W), since it reverses loops. So the map is −Σf. The other direction follows by rotating twice more and Σ being invertible.
+- *TR3.* A commuting square in hC is one in C after a homotopy is chosen, merely. Cofibres are functorial on squares of C.
+- *TR4.* For X → Y → Z paste the pushout squares of X → 0, Y → 0 and Z → 0 along the rows: Y/X → Z/X → Z/Y is a cofibre sequence, and the four triangles commute because all squares are in one diagram in C. ∎
+
+### 12.3 Cohomology theories (F20)
+
+A **prespectrum** is a sequence of pointed groupoids with maps X_n → ΩX_{n+1}. Its **spectrum** is n ↦ colim_k ΩᵏX_{n+k}. It is a spectrum as Ω keeps colimits of sequences (`filtered-colimits-finality-lax-adjoints.md` Theorem 1). For a spectrum E put Eⁿ(X) := ‖Map_*(X, E_n)‖₀.
+
+> **Proposition 25.** Eⁿ(X) is an abelian group, contravariant in X, with Eⁿ⁺¹(ΣX) ≃ Eⁿ(X). A cofibre sequence X → Y → Z gives a long exact sequence, and Eⁿ(X ∨ Y) ≃ Eⁿ(X) × Eⁿ(Y).
+
+*Proof.* Map_*(X, E_n) ≃ Ω²Map_*(X, E_{n+2}). Map_*(ΣX, E_{n+1}) ≃ Map_*(X, ΩE_{n+1}). Map_*(–, E_n) sends a cofibre sequence to a fibre sequence; use Proposition 10, extended to the right through E_{n+1}, E_{n+2}, …. Maps out of a sum are pairs, and ‖–‖₀ keeps finite products. ∎ For a sum over an infinite set, "‖–‖₀ keeps the product" is a form of choice. It is not derived.
+
+## 13. Homotopy
+
+### 13.1 Joins and smash products (F16)
+
+> **Proposition 26.** For groupoids: (a) pushouts commute with each other (the 3 × 3 lemma). (b) X ∗ – keeps colimits over diagrams J with |J| ≃ ⊤. So X ∗ ΣY ≃ Σ(X ∗ Y), and (X ∗ Y) ∗ Z ≃ X ∗ (Y ∗ Z). (c) For pointed groupoids (X ∧ Y) ∧ Z ≃ X ∧ (Y ∧ Z).
+
+*Proof.* (a) Colimits commute, `standard-results-written-out.md` Corollary 8(b). (b) X ∗ Y is the pushout of X ← X × Y → Y. X × – keeps colimits, and the colimit over J of the constant X is X × |J| ≃ X. So the first claim is (a). ΣY is the pushout of ⊤ ← Y → ⊤, and X ∗ ⊤ ≃ ⊤, so X ∗ ΣY ≃ Σ(X ∗ Y). Expand Y ∗ Z as a pushout in X ∗ (Y ∗ Z): the result is the colimit of the products of the members of the non-empty subsets of {X, Y, Z}, with the projections. The other bracketing gives the same. (c) Map_*(X ∧ Y, W) ≃ Map_*(X, Map_*(Y, W)), as both are maps X × Y → W with a constant value on X ∨ Y. So both sides have the pointed maps to W given by Map_*(X, Map_*(Y, Map_*(Z, W))), naturally in W. ∎
+
+### 13.2 The Hopf fibration (F5)
+
+> **Theorem 27.** There is a family over S² with fibre S¹ and total object S³. So π₃(S²) ≃ ℤ, and π_n(S³) ≃ π_n(S²) for n ≥ 3.
+
+*Proof.* S¹ has a multiplication μ with y ↦ μ(y, –) invertible, and also μ(–, z) (step 1 of Lemma 2a in `blakers-massey-and-pi4.md`, at M = ℤ). S² = ΣS¹. Glue the constant families S¹ over the two poles along (y, z) ↦ (y, μ(y, z)) over S¹, by (effective) at ≡. The total object is the pushout of S¹ ← S¹ × S¹ → S¹ along the second projection and μ, by descent. The map (y, z) ↦ (μ(y, z), z) is an equivalence and turns this span into the one of the two projections. So the total object is S¹ ∗ S¹. By Proposition 26, S¹ ∗ S¹ ≃ Σ(S¹ ∗ S⁰) ≃ ΣΣS¹ = S³, as S¹ = ΣS⁰ and X ∗ S⁰ ≃ ΣX. Now use Proposition 10, with π_n(S¹) = 0 for n ≥ 2, and π₃(S³) ≃ ℤ (`wanted-rows-second-batch.md` Theorem 10). ∎
+
+### 13.3 Eilenberg–Mac Lane spaces and cellular cohomology (F10)
+
+The spaces K(M, n), and K(M, n) ≃ ΩK(M, n+1), are Lemma 2a of `blakers-massey-and-pi4.md`, read. So they form a spectrum HM, and Hⁿ(X; M) is the theory of Proposition 25. Its value on S⁰ is M in degree 0, and 0 in the others.
+
+> **Proposition 28.** Let X₀ → X₁ → … → X_N be groupoids with X₀ a finite set and X_n the pushout of X_{n−1} along a map from C_n × S^{n−1} → C_n, for finite sets C_n. Then Hⁿ(X_N; M) is the cohomology of the complex M^{C_0} → M^{C_1} → …, with the coboundary M^{C_n} ≃ H̃ⁿ(X_n/X_{n−1}) → Hⁿ(X_n) → H̃ⁿ⁺¹(X_{n+1}/X_n) ≃ M^{C_{n+1}}.
+
+*Proof.* X_n/X_{n−1} is a wedge of n-spheres over C_n, so its reduced cohomology is M^{C_n} in degree n and 0 elsewhere, by Proposition 25. By the long exact sequences, Hᵏ(X_n) → Hᵏ(X_{n−1}) is invertible for k < n − 1 and injective for k = n − 1, and Hᵏ(X_n) = 0 for k > n. So Hⁿ(X_N) ≃ Hⁿ(X_{n+1}), which is the kernel of Hⁿ(X_n) → M^{C_{n+1}}. And Hⁿ(X_n) is the cokernel of Hⁿ⁻¹(X_{n−1}) → M^{C_n}, on which M^{C_{n−1}} has the same image, because M^{C_{n−1}} → Hⁿ⁻¹(X_{n−1}) is surjective. As the map M^{C_n} → Hⁿ(X_n) is surjective, the kernel is the cohomology at C_n. ∎
+
+### 13.4 Higher groups (F12)
+
+A **higher group** is a pointed connected groupoid BG, with G := ΩBG. By Theorem 10 of `filtered-colimits-finality-lax-adjoints.md` at n = 1 it is the same as a grouplike A∞-monoid. A homomorphism is a pointed map.
+
+> **Proposition 29.** Actions of G on groupoids, that is families over BG, correspond to maps into the classifier of their fibres. For a family X over BG let X_{hG} be its total object and X^{hG} its object of sections. Then maps X_{hG} → Z are the maps of actions from X to the constant Z, and maps from a constant W to X are the maps W → X^{hG}. The action of G on itself has X_{hG} ≃ ⊤. For φ : H → G, families over BH and BG are related by φ_! ⊣ φ* ⊣ φ_*, with X_{hG} and X^{hG} the case G = 1.
+
+*Proof.* The classifier: `wanted-rows-derivations.md` §5. The two universal properties are those of total objects and of sections. The action of G on itself is x ↦ (pt ≡ x), whose total object is contractible. The adjoints are pushforward along Bφ, by first and by last structures (Lemma 2a of `wanted-rows-second-batch.md`). ∎
+
+## 14. More on monads
+
+### 14.1 Lax-idempotent monads (C13)
+
+Let (T, η, μ) be a monad on a 2-category K, with T a 2-functor, and λ : T η ⇒ η T a modification with λ · η = 1 and μ · λ = 1.
+
+> **Proposition 30.** μ_x ⊣ η_{T x} with identity counit. A pseudo-algebra structure on x with a η_x ≅ 1 is the same as a left adjoint a of η_x with invertible counit. So it is a property of x.
+
+*Proof.* The unit 1 → η_{T x} μ_x is T μ_x · λ_{T x}. The triangle laws are the two equations for λ, by naturality.
+- *From an algebra.* Put u := (1 ≅ T a · T η_x → T a · η_{T x} = η_x a), by λ_x. Then a u ≅ a · T a · λ_x ≅ a · μ_x · λ_x = 1, and u η_x = T a · λ_x · η_x = 1. So a ⊣ η_x.
+- *From an adjoint.* Let a ⊣ η_x with invertible counit. T a ⊣ T η_x, so a · T a ⊣ T η_x · η_x. And a · μ_x ⊣ η_{T x} · η_x. The two right adjoints are equal by naturality of η. So a · T a ≅ a · μ_x by uniqueness of adjoints. The laws of a pseudo-algebra are equations between cells of left adjoints with the same right adjoints, and mates are unique. ∎
+
+### 14.2 Distributive laws (C12)
+
+M is the free 2-category on a monad, as in §6.3.
+
+> **Proposition 31.** An object of Mnd(Mnd(K)) is a map M ⊗ M → K, up to the order of the factors. It consists of two monads s, t on one object x with a cell ℓ : s t ⇒ t s that is compatible with both units and both multiplications. Then t s is a monad, with unit η η and multiplication μ μ · t ℓ s. In a 3-category as target, a map M ⊗ M ⊗ M → K has three such cells and a 3-cell between the two composites r s t ⇒ t s r. In a 2-category this is the Yang–Baxter equation.
+
+*Proof.* Mnd(K) is a function object of ⊗, so the first claim is currying. M ⊗ M has one object, the arrows s and t, their cells, the cell ℓ from s ⊗ t, and the cells of dimension 3 from pairs of a generating arrow and a generating 2-cell. In a 2-category these are the four equations. In M ⊗ M the arrow t s with the given cells satisfies the laws: associativity uses the two equations for μ, and associativity of s and t, and the unit laws use the two for η. So there is a map M → M ⊗ M, and it gives the composite monad for every K. The top cell of s ⊗ t ⊗ r is the last claim. ∎
+
+### 14.3 Monoidal functors and adjoints (E2)
+
+> **Proposition 32.** Let L ⊣ R between monoidal 1-categories. Oplax monoidal structures on L correspond to lax monoidal structures on R. If L is strong, L ⊣ R is an adjunction of lax monoidal functors.
+
+*Proof.* An oplax structure is a pair of cells L ⊗ ⇒ ⊗(L × L) and L 1 ⇒ 1. By Proposition 12, with the adjunctions L × L ⊣ R × R and 1 ⊣ 1, they correspond to cells ⊗(R × R) ⇒ R ⊗ and 1 ⇒ R 1. The laws are equations between pastings of these cells with α, λ, ρ. Mates are compatible with pasting, so the laws correspond. If L is strong, the unit and counit are monoidal, because the structure on R is the mate. ∎ The proof is the same for n-categories with n fixed.
+
+### 14.4 Monoidal categories up to equivalence (E21)
+
+> **Proposition 33.** For monoidal 1-categories V and W, Iso(V, W) of Proposition 17 is the groupoid of strong monoidal equivalences. So a statement that holds for V holds for W.
+
+*Proof.* An element is an equivalence e of categories, cells of type ≡ for ⊗ and 1, and equations for α, λ and ρ. That is a strong monoidal functor that is an equivalence. Categories are complete in the kernel, so e is a cell of type ≡, by (eqv). ∎
+
+## 15. Data and algebra
+
+### 15.1 Hedberg's theorem (G13)
+
+> **Proposition 34.** Let X be a groupoid with a map d : X × X → (x ≡ y) ⊔ ¬(x ≡ y) over X × X. Then X is a set.
+
+*Proof.* From d one gets a map c_{x,y} : (x ≡ y) → (x ≡ y) whose value does not depend on the path: if d(x, y) is a path take it, and otherwise the case is empty. By induction on p, p ≡ c_{x,x}(refl)⁻¹ · c_{x,y}(p). The right side does not depend on p. So all paths x ≡ y are equal. ∎
+
+### 15.2 Interaction trees (G9)
+
+For a set of events E with answers A_e, let ITree(R) be the last X with X → R ⊔ X ⊔ Σ_e Fun(A_e, X). By (a) of Proposition 16 this is an equivalence, with inverse maps ret, tau, vis.
+
+> **Proposition 35.** ITree is a monad up to ≡: there is one map bind(–, k) : ITree(R) → ITree(R′) for k : R → ITree(R′), with bind(ret r, k) ≡ k r, that keeps tau and vis, and the three monad laws hold.
+
+*Proof.* Take the coalgebra ITree(R) ⊔ ITree(R′): on the second part it is the structure, on the first part tau and vis step in the first part, and ret r steps as k r in the second. The lift is bind on the first part and the identity on the second, by uniqueness. For each law both sides are maps of coalgebras out of one coalgebra of this kind. ∎
+
+*Weak bisimulation* is the last relation X → μY.(…) in which finitely many tau may be dropped on each side. It is a nested structure and allowed, as targets of a last entry are open. That it is an equivalence relation and a congruence for bind is **not written**.
+
+### 15.3 Stream processors (G6)
+
+Let SP(A, B) be the last X with X → μY. ((B × X) ⊔ Fun(A, Y)).
+
+> **Proposition 36.** There is eval : SP(A, B) × Str(A) → Str(B) that writes b for (b, x), and reads one letter for Fun(A, Y).
+
+*Proof.* The state is SP(A, B) × Str(A). One step has to give a letter b and a new state. Unfold the first component to a point of the first structure μY, and use recursion on it, with values in Fun(Str(A), B × SP(A, B) × Str(A)): for (b, x) take s ↦ (b, x, s), and for h take s ↦ h(head s)(tail s). Then use corecursion into Str(B). ∎ That every continuous function is of this form is open, and not expected to follow.
+
+### 15.4 Fixed points (H9)
+
+> **Proposition 37.** Let L be a poset in which every map from a set to L that is a locus of L has a meet, and f : L → L monotone. Then f has a least fixed point. If L is a poset with a least element and joins of sequences x₀ ≤ x₁ ≤ …, and f keeps these, then the join of fⁿ(⊥) is the least fixed point.
+
+*Proof.* Let P be the locus of the x with f x ≤ x, and p its meet. For x in P, f p ≤ f x ≤ x, so f p ≤ p. So f p is in P, and p ≤ f p. The second part is the usual one. ∎ No universe is used: P is one object, and the hypothesis is asked for loci that are given. A frame, a dcpo and a lattice are posets with such data.
+
+### 15.5 Algebraic theories (H7)
+
+Let 𝒯 be a category with finite products and an object x such that every object is merely a power xⁿ, and homs that are sets. A model in a category C with finite products is a functor that keeps them.
+
+> **Proposition 38.** F(n) := Hom_𝒯(xⁿ, –) is the free model in sets on n generators, and n ↦ F(n) makes 𝒯ᵒᵖ the full subcategory of the free models on finite sets. So 𝒯 is determined by its free models.
+
+*Proof.* A representable functor keeps products. Maps of models F(n) → N are N(xⁿ) ≃ N(x)ⁿ by Yoneda. The second claim is that Yoneda is fully faithful. ∎ The correspondence with all finitary monads, as an equivalence of categories, needs a universe.
+
+### 15.6 The reals and basic algebra (G12, H10)
+
+These rows ask for definitions, and the point is that the signatures are allowed.
+- *Cauchy reals (G12).* Two carriers: R, and N over ℚ₊ × R × R for closeness. Entries: rat : ℚ → R; lim from the object of all x : ℚ₊ → R with N(δ + ε, x_δ, x_ε) for all δ, ε; the four closure rules of N; N(ε, u, v) for all ε gives u ≡ v; and two elements of N(ε, u, v) are joined. The sources are limits of expressions in R and N, which are open places. So this is a first signature. Its recursion principle is the one in the HoTT book, ch. 11. That R is a complete ordered field is not written here.
+- *Groups, rings, modules (H10)* are sets with finitely many operations and equations, and their categories come from Theorem 6 of `literature-rows-written-out.md`. The tensor product of modules over a commutative ring is the first set with a bilinear map from A × B, and Hom(A ⊗ B, C) ≃ Hom(A, Hom(B, C)) is (lift). Kernels are limits and quotients are effective. So "exact" can be stated and tested on elements, merely.
+
+## 16. Open items
 
 | Item | Owner |
 |---|---|
 | A reading of §§1 to 9 | done (`reviews/sketched-rows-check-2026-12-23.md`) |
-| J-1: Proposition 13 for a 2-category J, and so for weights on a 2-category. The cone data then also have an equation c_u = c_{u′} · D(θ)c_t for each 2-cell θ : u ⇒ u′, one more equifier | "List wanted results from the literature" |
+| J-1 of that reading, weights on a 2-category | written, Theorem 13a in §6.2, unread |
+| A reading of Theorem 13a and §§10 to 15. The places to press: Theorem 22, step 1; Theorem 18, unique fillers; Theorem 24, the sign in TR2; Proposition 28; Proposition 30; Theorem 13a, step 1 | asked of the coordinator |
 | The next rows, in the order of `wanted-results-literature-compared.md` §0.3 | "List wanted results from the literature" |

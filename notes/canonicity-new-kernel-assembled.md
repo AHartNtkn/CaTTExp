@@ -44,7 +44,7 @@ The kernel has these rules:
 | Theorem R, relative form in Gl^J | F4; §§7–8 for the new formers | checked for today's kernel (S104); §§7–8 read (§5.4) |
 | (B2): transitions of J-points invertible | `kernel-soundness.md` §32 | checked (S104); used essentially in §8 (§5.4) |
 | Span translation of the coherence rule and (coh-β), with R1 and R2 | T1, `coh-beta-span-translation.md` | read (§5.2); R1 and R2 written in and read (§5.3) |
-| Row of (coh) with contraction and (coh-β) | O §§1–4 | argued; check owned by "Prove the whole kernel sound" (S105 (b)) |
+| Row of (coh) with contraction and (coh-β) | O §§1–4 | read (`reviews/canonicity-one-coherence-rule-check-2026-12-23.md`) |
 | (eqv) with two inverses; its η | §4, with E1 | read (§5) |
 | Lemma 1 (paths are terms) in the plain form | F2, O Lemma E | argued; with the check of O |
 | Lemma P_𝒞(Π) and Lemma L (Syn-Pair clause 1) | G1-b, `syn-pair-algebraic-gluing.md` §10 | read in every part for today's kernel (S104); its restatement for the coherence rule: §4 (read, §5) and §14 (read, review §4c, with P-a written in as §14.1) |
@@ -331,7 +331,7 @@ The reduction of P_𝒞(Π) to P_𝒞 is then rec at the initial model of the po
 
 | Part of the current proof | Without the binder |
 |---|---|
-| Theorem R, relative form in Gl^J (F4) | **goes.** It existed for β at open terms |
+| Theorem R, relative form in Gl^J (F4) | **goes** *for the kernel of this section only*. It existed for β at open terms. *[2026-12-23: today's sheet has (nat) by contraction, whose p⟨h⟩ is a term over the generic morphism, so Theorem R in Gl^J is an input there, as §0.3 says (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`).]* |
 | Gl^J, cubes □_Λ, cube diagrams in (G-pres′) (F3) | **goes.** F3 reduces to Gl being presented, with evaluation a fibration |
 | The span translation t^J (T1), with `coh-beta-span-translation.md` | **goes as an input.** It stays as a method of proof (`rules-from-wanted-results.md` §4.1, last line) |
 | (HR) cells (T2), and (SLOT-coh⊗) admissibility through Claim H | **goes as an input.** It served only the span translation |

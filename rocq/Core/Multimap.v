@@ -5,8 +5,10 @@
    A multimap (S₁ … Sₙ ▸ Z) is a term of type ⟪S₁ … Sₙ⟫ → Z, so no second
    judgment is needed (notes/rocq-kernel-design.md, "Chapter 8").
    - [mm_list n] is the list former ⟪S₁ … S_{n+2}⟫. A list of one object is
-     that object, so a singleton list is never formed. The nullary list needs
-     the unit ⊤ and is not here.
+     that object, so a singleton list is never formed. [mm_nil] is the empty
+     list ⟪⟫, so a nullary multimap ( ▸ Z) is a term of type ⟪⟫ → Z. The list
+     objects are an encoding of the multimap judgment: they occur as sources
+     of multimap types only.
    - [mm_psub a b c] is planar substitution at a slot: from f : ⟪L₁, X, L₂⟫ → Z
      and g : ⟪Φ⟫ → X, with |L₁| = a, |Φ| = b + 1 and |L₂| = c, it gives
      ⟪L₁, Φ, L₂⟫ → Z. It is a head and not a judgmental operation (spec ch. 8,
@@ -27,16 +29,17 @@ From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped.
 Import ListNotations.
 
-Inductive mm_name := mm_list (n : nat) | mm_psub (a b c : nat) | slot_coh.
+Inductive mm_name := mm_list (n : nat) | mm_nil | mm_psub (a b c : nat) | slot_coh.
 Definition mm_eqb x y := match x, y with
   | mm_list n, mm_list m => Nat.eqb n m
+  | mm_nil, mm_nil => true
   | mm_psub a b c, mm_psub a' b' c' => Nat.eqb a a' && (Nat.eqb b b' && Nat.eqb c c')
   | slot_coh, slot_coh => true
   | _, _ => false end.
 Lemma mm_eqb_sound x y : mm_eqb x y = true -> x = y.
 Proof.
   destruct x, y; cbn [mm_eqb]; try discriminate; rewrite ?andb_true_iff, ?Nat.eqb_eq;
-    [intros ->|intros (-> & -> & ->)|]; reflexivity.
+    [intros ->| |intros (-> & -> & ->)|]; reflexivity.
 Qed.
 Lemma mm_eqb_refl x : mm_eqb x x = true.
 Proof. destruct x; cbn [mm_eqb]; now rewrite ?Nat.eqb_refl. Qed.
@@ -59,6 +62,7 @@ Definition sub_of vs := sub_rev (rev vs).
 
 (* ⟪vs⟫ for a nonempty list of object variables *)
 Definition objlist (vs : list nat) : Tm K := match vs with
+  | [] => former (mm mm_nil) d_nil sub_empty
   | [v] => var v
   | _ => former (mm (mm_list (length vs - 2))) d_nil (sub_of vs) end.
 Definition mm_hom (vs : list nat) (z : nat) : Ty K := arr star (objlist vs) (var z).
@@ -97,7 +101,7 @@ Definition is_chain (D : Ctx K) (A : Ty K) : option nat :=
   if vars_ctx_eqb D (chain_ctx n) && vars_ty_eqb A (chain_ty n) then Some n else None.
 
 (* Syntax built from variables, lists, planar substitutions and L's composites of chains *)
-Definition list_or_psub (k : K) := match view k with Some (mm_list _) | Some (mm_psub _ _ _) => true | _ => false end.
+Definition list_or_psub (k : K) := match view k with Some (mm_list _) | Some mm_nil | Some (mm_psub _ _ _) => true | _ => false end.
 Fixpoint mm_tm (t : Tm K) : bool := match t with
   | var _ => true
   | coh D A s => match is_chain D A with Some _ => mm_sub s | None => false end
@@ -183,6 +187,7 @@ Definition slot_side (G : Ctx K) (A : Ty K) : bool :=
 (* ---- The rows ---- *)
 Definition mm_rows (p : mm_name) (ix : Data K) : option (row K) := match p, ix with
   | mm_list n, d_nil => Some {| premises := []; arity := stars (S (S n)); result := star |}
+  | mm_nil, d_nil => Some {| premises := []; arity := empty; result := star |}
   | mm_psub a b c, d_nil => Some {| premises := []; arity := psub_arity a b c; result := psub_result a b c |}
   | slot_coh, d_ctx G [] (d_ty A d_nil) =>
       if slot_side G A then Some {| premises := [is_ty G A]; arity := G; result := A |} else None
@@ -219,6 +224,17 @@ Proof.
   - constructor.
   - cbn [arity]. unfold sub_of. replace (S (S n)) with (length (rev (v :: w :: r))) by (rewrite length_rev; unfold n; cbn [length]; lia).
     apply sub_rev_typed. now apply Forall_rev.
+  - reflexivity.
+Qed.
+
+Lemma nil_typed G : ok_ctx G -> ok_tm G (objlist mm []) star.
+Proof.
+  intros g. eapply (by_row T G (mm mm_nil) d_nil {| premises := []; arity := empty; result := star |}).
+  - rewrite has_mm. reflexivity.
+  - constructor.
+  - constructor.
+  - constructor.
+  - constructor.
   - reflexivity.
 Qed.
 

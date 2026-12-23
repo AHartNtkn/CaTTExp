@@ -8,6 +8,8 @@
 - **B as the base of a based sort must be refused, not treated as covariant.** There is no uniform semantic answer. A map μ_B → μ_{B′} needs μ_{B′} pulled back to B, and that is a model only when the entries are stable under pullback, which is not a syntactic property. Refusal is safe.
 - **The one cost:** Img(g), taken at a varying codomain L := B, is semantically covariant but is refused, because L is its base. Item 15 of `kernel-combination-attack.md` §10.1 is corrected for this. Nothing needs Img(h ∘ g) as the target of a contraction. Its functoriality is a derived map, from (FULL-uni).
 
+**Sheet text checked (PR 3515).** The sheet states: carriers in sources only of first entries, in targets only of last entries, never in a base, at every depth, and everything else refused. That is the table with the double flips refused too. It is stricter and safe. Every row marked + above is accepted, and every row marked − or refused is refused. Double flips such as (B\C)\D are covariant but refused, and nothing needs them.
+
 ## 1. The table
 
 The four cases are:

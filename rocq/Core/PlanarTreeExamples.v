@@ -125,3 +125,18 @@ Example loop_control : ty_ok loop ff = true.
 Proof. vm_compute. reflexivity. Qed.
 Example loop_refused : accepts loop (c_ loop ff) ff = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(* Nullary multimaps ( ▸ z), a term of type ⟪⟫ → z. x y = 0, 1; c : ( ▸ x) (2), f : (x ▸ y) (3):
+   the composite f ∘ c : ( ▸ y), a closed tree *)
+Definition cf : Ctx K := extend (extend (stars 2) (hom [] 0)) (hom [0] 1).
+Example nullary_formed : ty_ok cf (hom [] 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example nullary_composite : accepts cf (c_ cf (hom [] 1)) (hom [] 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* f : (x, y ▸ z) with c : ( ▸ x) filled in on the left gives (y ▸ z) *)
+Definition cl : Ctx K := extend (extend (stars 3) (hom [0; 1] 2)) (hom [] 0).
+Example nullary_in_left_slot : accepts cl (c_ cl (hom [1] 2)) (hom [1] 2) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Not with c's input kept: (x, y ▸ z) is not what the tree pastes to *)
+Example nullary_slot_kept_refused : accepts cl (c_ cl (hom [0; 1] 2)) (hom [0; 1] 2) = false.
+Proof. vm_compute. reflexivity. Qed.

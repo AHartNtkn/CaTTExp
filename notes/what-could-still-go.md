@@ -222,6 +222,16 @@ So they are needed to compute, and that is their reason (`rules-from-wanted-resu
 - *(universal) at ≡ holds.* Let S′ be a pushout in Cat_ω, S := L(S′) its reflection, and p : E → S a fibration with E gaunt. In Cat_ω, E ×_S S′ is the pushout of the pullbacks. So what is needed is **L(E ×_S S′) ≃ E.** Pullback along the fibration p preserves colimits, so it has a right adjoint Π_p. For a gaunt Z let Q := Π_p(E × Z → E), over S. A map Dⁿ → Q is an n-cell t of S with a map t*E → Z. These form a set, since the n-cells of S do and maps into a gaunt object do. So Q is gaunt. Then Map(E ×_S S′, Z) = Map_S(S′, Q) = Map_S(S, Q) = Map(E, Z), the middle step because Q and S are gaunt. ∎
 - *Descent at → holds.* If A is gaunt, so is A ⊗ I. Its ends are A, and by Lemma 5 of `descent-comparison-form.md` its crossing arrows from x to y are pairs x → m → y, so a pullback of gaunt objects. A fibration with gaunt base and gaunt fibres has a gaunt total object. So L(h) is the one of Cat_ω, and (universal) and (effective) at → hold because they hold there.
 - (eqv), (lift) at arrows (the objects ⟦D¹ ⊗ Dʲ⟧ are gaunt), (img) and (cells) hold.
+- *(universal) at ≡ holds.* [Added by "Prove the whole kernel sound"; G-1 of `reviews/what-could-still-go-3a-check-2026-12-23.md`.] Let S′ be the Cat_ω pushout and η : S′ → S := L(S′) the unit, and let p : E → S be a fibration in M3. By descent in Cat_ω, E′ := E ×_S S′ is the Cat_ω pushout of the restrictions of E, and those restrictions are the same as for E. So L_≡(t) = L(E′), and it suffices that E′ → E is an L-equivalence.
+  > **Lemma G.** Let S be gaunt, p : E → S a fibration, and η : S′ → S an L-equivalence. Then E ×_S S′ → E is an L-equivalence.
+
+  *Proof.*
+  1. p is exponentiable, since pullback along a fibration has a right adjoint (Loubaton arXiv:2406.05425 Thm 3.2.3.15, read in PR 3243).
+  2. For Z gaunt, let R := Π_p(E × Z → E) → S. So maps X → R over S are the maps E ×_S X → Z.
+  3. *R is gaunt.* Map(Dⁿ, R) → Map(Dⁿ, S) has a discrete base, and its fibre over σ is Map(E ×_S Dⁿ, Z). That fibre is discrete, since an invertible cell between maps into a gaunt object has identity components and identity naturality cells.
+  4. So Map(E ×_S S′, Z) = Map_S(S′, R) = Map(S′, R) ×_{Map(S′, S)} {η}. Since R and S are gaunt and η is an L-equivalence, this is Map(S, R) ×_{Map(S, S)} {1} = Map(E, Z). ∎
+
+  Only exponentiability of p and gauntness of S and Z are used.
 - *(effective) at ≡ fails.* The pushout of ⊤ ← ⊤ ⊔ ⊤ → ⊤ is S¹, and here it is ⊤. Glue the set {0, 1} with itself by the identity and the swap. The pushout L of the totals is ⊤, over ⊤. It is a fibration, but its fibre is not {0, 1}. ∎
 
 This is the expected place: it is the rule that gives ΩS¹ ≃ ℤ. The model shows that nothing at → gives it, although A ⊔^≡ is a localisation of A ⊔^→.

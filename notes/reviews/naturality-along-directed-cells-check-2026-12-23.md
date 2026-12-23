@@ -38,6 +38,8 @@ All cases of (PW) in spec ch. 9 satisfy this: X, objects without X, products, F 
 
 ## 3. Every finite dimension
 
+*Now in the note, §5, with N-1 and N-3 of the second reading and with the directions of the fillers corrected. Read it there.*
+
 **The two units in §5.** Let κ := K₂, as an arrow of [I, B]. The square that defines α for the structure P at κ is c applied to k(max(s′, s, t)), with s′ the direction in which S acts. This is k(max(s′, m)) at m := max(s, t). So by (nat) along max* : P → PP it is the square that defines α, pulled back along I ⊗ (I ⊗ I) → I ⊗ I. Its 3-cell comes from a shape of dimension 2, so it is a unit. In the same way β for P at K₁ has a unit, with min. ✓ The rest of the table holds.
 
 **Interchange is of type ≡.** It is a coherence. So the equation Ω₁ ; Ω₂ ≡ 1 holds with no bound, and α ; β is a retract of 1_R. The note says only that there is a 4-cell.
@@ -63,6 +65,8 @@ At n = 1 this is §5 of the note, with u₂ = Ω₁ and v₂ = Ω₂.
 The proof is one term for each n. It does not give a term without a bound.
 
 ## 4. Terms built through right-strong expressions
+
+*Now in the note, §5a, with the case of a map into a last structure (N-2).*
 
 > **Proposition 7.** Let c be built so that every object between S and T that it passes through is right-strong, as a source and as a target of the entries where it occurs so. Then R ≡ L, with no bound.
 

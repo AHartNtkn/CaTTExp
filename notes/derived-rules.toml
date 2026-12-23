@@ -154,7 +154,7 @@ proof = "notes/ad-hoc-primitives.md"
 
 [[rule]]
 name = "uniq"
-proof = "spec/09-ordinary-math.md"
+proof = "notes/spec-chapter-9-details.md"
 [rule.uses]
 "uniqueness of morphisms" = "f and g are both morphisms to υ from the cone π ∘ f, g by θ, and uniqueness joins them as morphisms."
 "lift" = "Λc satisfies π ∘ Λc ≡ c, which is that it is a morphism."
@@ -350,17 +350,18 @@ proof = "notes/descent-from-algebras.md"
 
 [[rule]]
 name = "DJ-sec_L"
-proof = "notes/descent-from-algebras.md"
+proof = "notes/fibrations-from-cells.md"
 [rule.uses]
-"DJ-cocart_L" = "h := α_r ∘ T(e) : a ↓ C = T(⊤) → T E → E."
-"coh" = "Then h ∘ η_⊤ ≅ α ∘ η ∘ e ≅ e, by naturality of η (coh) and a."
+"DJ-cocart_L" = "**Proposition 1.** T Y → X is a cocartesian fibration, with"
+"tr-cc" = "By Lemma 2 and uniqueness, α(w) is the lift of f′ at α(g y, f), up to an invertible cell."
+"coh" = "has a coherence as 2-cell."
 
 [[rule]]
 name = "DJ-uni_L"
-proof = "notes/descent-from-algebras.md"
+proof = "notes/fibrations-from-cells.md"
 [rule.uses]
-"DJ-sec_L" = "Let h′ : a ↓ C → E be any map of fibrations"
-"coh" = "h′ ≅ h′ ∘ μ_⊤ ∘ T η_⊤   (unit cell of μ)"
+"DJ-sec_L" = "So h ≡ (h ∘ s)^."
+"tr-cc" = "this cell is invertible, since both have the property."
 
 # ---------------------------------------------------------------- descent as operations (sheet §11)
 

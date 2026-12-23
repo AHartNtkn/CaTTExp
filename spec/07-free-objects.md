@@ -45,7 +45,7 @@ and the same for higher transfors.
 
 **Weakness.** ⟦Γ⟧ is the free *weak* ω-category on Γ (chapter 4). There is no condition on Γ, since the rule only names the object.
 
-**Conservativity.** Every cell of ⟦Γ⟧ between CaTT terms is joined to a CaTT term. This is the canonicity statement of chapter 3, §3.10, and it holds under the conditions given there.
+**Conservativity.** Every cell of ⟦Γ⟧ between CaTT terms is joined to a CaTT term. This is the canonicity statement of chapter 3, §3.10.
 
 ## 7.3 Attaching a cell
 

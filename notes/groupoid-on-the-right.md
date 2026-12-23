@@ -127,3 +127,18 @@ So (C1′) stays, for the results it is kept for (function objects for ×, and n
 |---|---|
 | Reading of Lemma 4, short. It also closes E5 of `reviews/collage-equivalence-new-kernel-check-2026-12-23.md` | "Extend classifiers and fibration colimits", which uses it in (COLL′) |
 | Text of the source clause in spec §8.1, item *source*: "with Q in place of P" holds again | "Rewrite the kernel summary sheet" |
+
+## 9. The same at level k ≥ 2 (ledger S108)
+
+*2026-12-23, by the author of this note. Argument level, **unread**. No row of `wanted-results.md` uses it, and nothing rests on it.*
+
+> **Proposition D.** Let C have a `grpd_k` datum, k ≥ 1, and let t : (X, ⟦Dʲ⟧, Y ▸ C) with j ≥ k. Then the top cell of t is invertible, in its gap.
+
+The datum says this for Y = ⊤. For k = 1 it is Corollary B. So let k ≥ 2.
+
+*Proof.* X\C has the datum too, since its cells in the last slot are cells of C in the last slot. So take X = ⊤. Let E be ⟦Dʲ⟧ with its top cell inverted. The claim is that restriction m : E\C → ⟦Dʲ⟧\C is an equivalence: at the W-points (⟦Dʲ⟧, W ▸ C) this is the statement for Y = W.
+1. *Cells.* By (cells) it is enough to look at maps from V ⊗ ⟦Dⁱ⟧, V a groupoid, in families over i. These are the multimaps (⟦Dʲ⟧, V, ⟦Dⁱ⟧ ▸ C). By Theorem C, on both sides, V commutes with ⟦Dʲ⟧ and with E. So they are the multimaps (⟦Dʲ⟧, ⟦Dⁱ⟧ ▸ V\C), and V\C has the datum. So take V = ⊤. What has to be shown is that the top cell of every t : (⟦Dʲ⟧, ⟦Dⁱ⟧ ▸ C) is invertible. As Inv is a property, this gives the inverse map on points. For the family over i, the locus of the i where it holds contains 0 and is closed under successors.
+2. *Two shapes.* Read t as a j-cell of C/⟦Dⁱ⟧. By (tensor) it is a cell of C for each pair (a, b) of cells of Dʲ and Dⁱ, and its top cell consists of the cells (top, b), of dimension j + dim b ≥ k. There is no input to the right of them, so each is invertible by the datum.
+3. *Cells of a limit.* C/⟦Dⁱ⟧ is the limit of C over the cells of Dⁱ with directions reversed (κᵢ, sheet §11, "Multimaps"). An arrow [φ, m] into a limit with φ and m invertible is invertible: its inverse is [φ⁻¹, m*], with m* the inverse of m moved along φ, and the two composites are identities by (unit→). By induction on the entries of the limit, and at [⟦Dʲ⁻¹⟧, C] in place of C for j-cells, the top cell of t is invertible. ∎
+
+**So C/Y has the `grpd_k` datum when C has it.** The graded target clause of `mix` (P with `linv_p`, Q with `linv_q`, Z with `grpd_{p+q}`) is a different statement. No wanted result uses it (`ad-hoc-primitives.md` §2.1), and it is left out on purpose.

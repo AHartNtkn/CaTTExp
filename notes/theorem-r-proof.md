@@ -31,24 +31,25 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
 |---|---|---|---|
 | §1 | structural rules, substitution, (op) | §5 definition: data are values, so (S) is literal | rev. 3 check (PR 2284); second reading (PR 2344) |
 | §2 | (coh′) over a globular pasting context, without ≡-variables | P1 (§4.1) | rev. 3 check; second reading |
-| §2, §4 | (coh′) with ≡-variables, contracted: patterns | the complex of Δ with an identification (P1 notes) | design: `reviews/theorem-r-new-packages-check-2026-12-23.md` §3. Restatement for planar Δ (PR 3107): **unread** |
+| §2, §4 | (coh′) with ≡-variables, contracted: patterns | the complex of Δ with an identification (P1 notes) | design: `reviews/theorem-r-new-packages-check-2026-12-23.md` §3. Planar Δ (PR 3107): read (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`, H-3) |
 | §2, §4 | (coh′), general form (A with any former) | P10a, P10b (§4.10), with d the pattern's coherence | the same check §3 |
 | §4 | (coh-β) | comp of P10: the path is constant at κ | the same check §3 |
 | §4 | (eqv), (eqv°), two inverses; entry forms (i)–(iii) | the type is a proposition, pointwise; the solution space is contractible once inhabited, and inhabited by soundness in 𝒱 | argued here; no separate reading |
 | §5 | opaque definitions | their bodies (§4.10) | — |
 | §6 | (form), (lift), (unit): **first** | P4, with H5 in 𝒱^J by the relative Ran of Lemma 1.2 (T7) | rev. 3 check |
-| §6 | (form), (lift), (unit): **last** | P4 with the lemma on last structures (P1 notes); (lift) at cells is P3 | lemma: the check's §4, written in (PR 3089), **unread** as written |
-| §6 | (nat), (nat-β), terms of every dimension along morphisms | §5.0: H4′, Lemma 4.6′, Corollary 5.0, the (nat) package with Gr(1_σ) prescribed | §5.0 read by the check (§5 gave the package, written in, PR 3089). Nested first/last expressions in H4′(b) (PR 3146): **unread** |
-| §6 | (lift), (unit) at k-cells of cones (`cells-of-structures.md` §5) | §4.13: the clause for the last cell entry, with κ an argument; P3 at apex W ⊗ Dᵏ with Campion's polygraph; operations by the rule for maps; moves only along associators. (The first definition was unsound at A × X; counterexample kept) | argued here, **unread** |
-| §6 | (shape); structures in multimaps, (lift) and (unit) with inputs beside the carrier | §4.12 (a): currying into the residual, then P4/P3; (nat) through Lemma 4.6′ | argued here (2026-12-23), **unread** |
+| §6 | (form), (lift), (unit): **last** | P4 with the lemma on last structures (P1 notes); (lift) at cells is P3 | lemma read (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`, H-2) |
+| §6 | (nat), (nat-β) in the contraction form (PR 3488) | `contraction-nat-metatheory.md` §2: C is a left fibration over σ/Str_J(Δ)^{str}, and the solutions are the cocartesian lifts at p, with Gr(1_σ) := p*σ. The old §5.0 package is history; its step "Comparison of T" drops out | read (`reviews/contraction-nat-metatheory-check-2026-12-23.md`) |
+| §6 | (unit), (unit-β) in the contraction form (S117) | `contraction-unit-metatheory.md` §2: P10's package with base M_{J′}(τ), contractible in 𝒱^{J′} by P4 at every shape. (unit-β) is the comp of P10, the constant path. P4's uniqueness clause at carriers goes | argued, **unread** |
+| §8 | (tensor) for pasting contexts (PR 3488; replaces the clause at arrows and (lift), (unit) at k-cells, now derived) | `shape-form-metatheory.md` §2: a closed map between constant shapes, invertible at each vertex. §4.13 is history | read (`reviews/shape-form-metatheory-check-2026-12-23.md`) |
+| §6 | inputs beside the carrier, two cases (PR 3488) | §4.12 (a): currying into the residual, then P4/P3. The general structures in multimaps are derived | argued here, **unread** |
 | §6 | \|W\|, Core | P4, P8′: pointwise | the check §2 |
 | §6 | Img, (full) both directions | P4 and P8′: Img pointwise by Ran_j; (full) a proposition, pointwise | the check §2 |
-| §6, set B | D, Cell, (img), (cells) | P8′: Cell pointwise because its sources use only the constant ℕ and D | PR 3115, **unread** |
+| §6, set B | D, Cell, (img), (cells) | P8′: Cell pointwise because its sources use only the constant ℕ and D | read (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`, H-4) |
 | §7 | Fib(X) in the ℓ-form (α, o, ℓ, c, Inv(P)), maps of fibrations, map objects | §4.9′ (a): T E, α ↓ E and M are limits by the constant ⟦D¹⟧, so they are pointwise. P is pointwise and Inv(P) is pointwise, so Fib_J(S) is the sections of §4.9 (b). That Fib is a property is a derivation in the kernel (`fibrations-by-lifts.md` §2), so it needs no package | read, R-3 and R-4 applied |
 | §7 | **(effective)** at → and ≡, with G_T(h) a plain pushout (sheet after PRs 3389, 3395) | `descent-single-rule-soundness.md` §2: G_T(h) is pointwise; the fibration structure is a property, each transition is Φ(u₀, u₁, σ) and preserves lifts; Inv of the ends is pointwise. (universal) and v = − are derived terms of sheet §11 and need no package | **unread** |
 | §5 | (DESC), (DESC-maps), now opaque definitions | their bodies, from `descent-forms-translation.md` §1 (read: `reviews/descent-forms-translation-argued-lines-check-2026-12-23.md`), by Theorem′. The old P9 (§4.9) is kept as a consistency check. It computes the same values | translation read |
 | §8 | planar trees in (coh′); composition of multimaps | P11 for composites, P2 for ⊗ and the residuals, the complex of Δ for coherences | §4.11 agreed with `kernel-soundness.md` §52 and read there (R1–R3) |
-| §8 | (prod) at every n, with (A1) at n = 0 and (C1′) at n = 2 | §4.12 (b): P(A⃗) pointwise by Ran_j; Inv of the canonical map is a proposition, pointwise | n = 0, 2: `kernel-soundness.md` §52. General n: argued here, **unread** |
+| §8 | (prod) at every n, with (A1) at n = 0 and (C1′) at n = 2 | §4.12 (b): P(A⃗) pointwise by Ran_j; Inv of the canonical map is a proposition, pointwise | n = 0, 2: `kernel-soundness.md` §52. General n: read (`reviews/theorem-r-4-12-check-2026-12-23.md`, PR 3251) |
 | §9 | `trunc n`, `grpd_k` | entries of signatures; nothing to interpret | — |
 | — | (Core_J), for every head | Theorem 7.1, with H6a only | rev. 3 check |
 
@@ -110,7 +111,7 @@ The proposal is Core(Y) := ∀(e : X → Y; the datum Inv(ev_k) on the carrier),
 
 | Item | Owner |
 |---|---|
-| A reading of S.3's unread rows: the planar complex of Δ, last structures in 𝒱^J, nested expressions in H4′(b), (cells), and the package (as opposed to the C and D rows) of (DESC-maps) | a thread other than this one |
+| ~~A reading of S.3's unread rows~~: done (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`). H-1 (H4′(b) is too strong for nested last expressions with a varying object source; the weaker form used holds), H-2 to H-4 to write in. (DESC-maps) is derived and needs no package | this thread, for the write-ins |
 | H2(b) written out beyond the sketch | this thread |
 | A reading of T5, `kernel-soundness.md` §62 | a thread other than "Prove the whole kernel sound" and this one |
 | The opaque unfolding with transports at morphisms (S.6, item 1) | written and read (§4.5); (nat) at cells in the sheet: the sheet's thread |

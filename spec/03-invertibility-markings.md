@@ -84,7 +84,7 @@ Inv(t)   :=  (c : a ≡ b,  d : |c| ≡ t)                                    fo
 ### Objects with data
 
 Two properties of objects are used all the time. Each is stated by data, that is, by entries of a context or a signature.
-- **`grpd_k`**, for k ≥ 1: every cell into C of hom-dimension ≥ k is invertible. The data are Inv(ev_k), for the universal k-cell ev_k of C, a cell between maps out of the cotensor C_kC := [⟦Dᵏ⟧, C]. So `grpd_1` says that C is a groupoid.
+- **`grpd_k`**, for k ≥ 1: every cell into C of hom-dimension ≥ k is invertible. The data are Inv(ev_k), for the universal k-cell ev_k of C, a cell between maps out of the object C_kC := [⟦Dᵏ⟧, C], whose points are the k-cells of C (chapter 6, §6.5). So `grpd_1` says that C is a groupoid.
 - **`trunc n`**, for n ≥ −2: in addition, every parallel pair of cells above level n has a filler (chapter 9, §9.1).
 
 *Why these are data on one cell.* Every k-cell into C is a restriction of the universal one, so one entry covers them all. Both are properties: any two elements are joined.
@@ -125,7 +125,7 @@ So whatever holds of a holds of b when a ≡ b, and induction needs no rule. The
 
 For an element e of Inv(t) we write t⁻¹ for the arrow of its inverse. It depends on e. At two elements the inverses are joined, and they are not the same term.
 
-**How to say in a signature that t is invertible.** It matters what is written, because an initial model contains exactly the cells that are declared.
+**How to say in a signature that t is invertible.** It matters what is written, because the first structure of a signature, its *initial model* (chapter 9, §9.3), contains exactly the cells that are declared.
 - *Good:* the two entries of Inv(t), or the data of (eqv), two one-sided inverses with one cell each. Both are properties.
 - *Good if t has a retraction:* one section s with one cell t ∘ s ≡ 1. The map d in the second form of `grpd_k` is of this kind.
 - *Not a property:* one map s with both cells t ∘ s ≡ 1 and s ∘ t ≡ 1. The initial model then gets an extra cell.
@@ -134,7 +134,7 @@ For an element e of Inv(t) we write t⁻¹ for the arrow of its inverse. It depe
 
 **A segment into a groupoid.** If some consecutive factors of a Gray cell form a cell of dimension ≥ k into an object with the `grpd_k` datum, the Gray cell is invertible: group these factors into one cell, which is invertible by use_k, and use (INV-fac).
 
-**Lifts.** The lift of an invertible cell into a limit is invertible (chapter 7, §7.1). A cell between cones is invertible iff its components are, naturality components included.
+**Lifts.** The lift of an invertible cell into a limit is invertible (sheet §11, (higher); chapter 7, §7.1 for the scheme). A cell between cones is invertible iff its components are, naturality components included.
 
 ## 3.4 Pseudo
 
@@ -168,9 +168,9 @@ Plain CaTT, P, is not needed as a second kernel.
 
 *Reason.* A map A₁ × … × Aₙ → Z is a map A₁ ⊗ … ⊗ Aₙ → Z that inverts the mixed cells.
 
-**Theorem 3.5.2 (given SSC).** Let L⁺ be L with every variable of hom-dimension ≥ 1 assumed pseudo. CaTT translates into L⁺, preserving types, and compatibly with substitution up to an invertible cell. Up to invertible cells, every term of L⁺ is reached.
+**Theorem 3.5.2.** Let L⁺ be L with every variable of hom-dimension ≥ 1 assumed pseudo. CaTT translates into L⁺, preserving types, and compatibly with substitution up to an invertible cell. Up to invertible cells, every term of L⁺ is reached.
 
-Composites go to the layering with the later factor first, and CaTT's reverse interchanger to the inverse that (PS-fac) gives. SSC is a coherence theorem for plain CaTT: two parallel terms over a finite strong Steiner context with the same strict image are joined (chapter 5, §5.1).
+Composites go to the layering with the later factor first, and CaTT's reverse interchanger to the inverse that (PS-fac) gives. The proof uses relative coherence, RC (chapter 5, §5.1): in plain CaTT, two parallel terms over a finite strong Steiner context with the same strict image are joined.
 
 ## 3.6 Interchange inside an object
 
@@ -201,4 +201,4 @@ In the relative form, for p : S → T, only cells whose image in T is invertible
 
 **Soundness.** t ≡ u is read as the space of paths from t to u in the space of cells. Then a context with c : u ≡ y is equivalent to its contraction, because a based path space is contractible. (eqv) holds because the models are complete: a path in them is the same thing as an invertible cell.
 
-**Canonicity.** Every closed cell of a free object ⟦Θ⟧ between CaTT terms is joined by a cell of type ≡ to a CaTT term. The proof depends on one open step. Its state, and that of the machine-checked parts, is in `notes/spec-status.md`.
+**Canonicity.** Every closed cell of a free object ⟦Θ⟧ between CaTT terms is joined by a cell of type ≡ to a CaTT term. In particular every closed natural number is joined to a numeral. The proof glues the syntax to a model (`notes/canonicity-new-kernel-assembled.md` §0). It is on paper; what is machine-checked is listed in `notes/spec-status.md`.

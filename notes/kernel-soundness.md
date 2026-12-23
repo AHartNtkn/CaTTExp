@@ -2892,5 +2892,5 @@ No model structure on Gl's pairs is used. That Gl is not presentable is irreleva
 - The one-arrow obstruction of `oriented-descent-without-straightening-2026-12-22/response-analysis.md` §1 is about DJ's universal property for all slice maps. DJ was restricted to cocartesian maps after it. DESC₀'s "any map" is the classified datum, not a universal property of a slice.
 
 *What remains.*
-- The citation of row 1(a) has been checked as a reading, not as a proof. The independent check that the round-2 verification flagged is still owed. Owner: this thread.
-- Spec §9.2 step 2 and §9.0 row G⁺ should cite row 1(a) with Loubaton Thm 4.1.4.2 and Cor. 4.1.3.30, not "proved over B = D¹ for (∞,1)-fibres, by citation in general". The in-house proof over D¹ remains a second route for (∞,1)-fibres.
+- **Checked 2026-12-23** (`reviews/desc0-unmarked-check-2026-12-23.md`): the statements read in the paper, with the marking and the variance; a second argument over every globe; and no counterexample found. The exact statement is Loubaton Cor. 4.1.3.30 at n = 1, I = B♭. His proofs were not checked line by line.
+- Done: spec §9.2 step 2 and §9.0 row G⁺ cite row 1(a) with Loubaton Thm 4.1.4.2 and Cor. 4.1.3.30, not "proved over B = D¹ for (∞,1)-fibres, by citation in general". The in-house proof over D¹ remains a second route for (∞,1)-fibres.

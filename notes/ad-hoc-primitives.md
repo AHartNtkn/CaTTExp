@@ -14,7 +14,7 @@
 
 | Item | Kind | The reason given | What happens to it | Open question, owner |
 |---|---|---|---|---|
-| five fibration types, (proj), (inst), (fib), certificates, stages | N | "`cocart` has one clause for each level of homs … No finite list of rules replaces that" (`fixed-marks-kernel.md` §3) | removed | fibrations by finite transport data. "Settle the kernel mark judgment" |
+| five fibration types, (proj), (inst), (fib), certificates, stages | N | "`cocart` has one clause for each level of homs … No finite list of rules replaces that" (`fixed-marks-kernel.md` §3) | removed | done: Fib(X), a finite list of cells (sheet §7) |
 | (FIB-tr), λ_c, λ°_c, (tr-mark), (tr-lift) | S, L | "It is not derivable from (CF-1), (CF-hom) and (CF-wh), which lift only families that factor through B × ⟦D¹⟧" (sheet §7). So it repairs the definition of the fibration types | removed with them, if transport is the definition | does (tr-lift) follow from transport on the lax comma? The same thread |
 | `gp°` and the structures attached to fillers | S | they supply elements of the fibration types | removed with them | the same |
 | the list Q(b) and the fibration motive in (ind) | S | "This clause is primitive. It says that the five fibration types are properties" (spec §3.2) | removed | none once a fibration is a context |
@@ -47,7 +47,7 @@
 | `mix(P\|Q)` | a definition, Inv(□_t). Wanted: a pseudo-natural transformation, and through (C1′) an arrow of A\ᵐB | keep the definition. It is no rule: §2.1. Its graded target clause is dropped |
 | (eqv) | an arrow with an inverse is an invertible cell. Wanted: using an equivalence that a user has proved | keep, as one operation: `invertible-cells-by-coherence.md` §2.1 |
 | (SLOT-coh): invertible cells anywhere, directed cells only in last slots | the condition was extended case by case. After the change the first half is the contraction | one condition for directed cells is open. "Settle chapter 8's multimap judgment" |
-| (DESC-univ) beside (DESC_{k+1}) | descent along the base, and for maps. One of them may follow from the other | open, S59. "Extend classifiers and fibration colimits" |
+| (DESC-univ) beside (DESC_{k+1}) | descent along the base, and for maps. One of them may follow from the other | done: (DESC-maps), one finite operation (sheet §7) |
 | the rules at v = −, by the duality D | every rule of §7 is there twice, through a program | shrinks with §7. Whether v = − follows from v = + is open |
 
 ### 2.1 `mix` and its clauses
@@ -290,6 +290,6 @@ In words: *a full image has no objects besides the given ones*, and *a map is an
 
 ## 4. Order
 
-1. The fibration types and what hangs on them (first four rows). Under way in "Settle the kernel mark judgment".
+1. The fibration types and what hangs on them (first four rows). **Done (2026-12-23):** Fib(X) is a finite list of cells, and descent is (DESC) and (DESC-maps) (sheet §7).
 2. Sheet §4 and chapter 3: witnesses, (ind), planar label, comparison cells of type ≡. This thread, on top of 1.
 3. Signatures and cones: labels, `acc`, V_d, filler tables of limits. "Rewrite the kernel summary sheet", on top of 2.

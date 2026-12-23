@@ -278,7 +278,7 @@ proof = "spec/06-limits-representables.md"
 name = "CORE-uni"
 proof = "spec/06-limits-representables.md"
 [rule.uses]
-"full" = "For a general W it uses (gen) (§6.8)."
+"cells" = "For a general W it uses (gen) (§6.8)."
 "CORE-cons" = "v is monic."
 "lift" = "*(CORE-uni)* for W a groupoid is the definition."
 

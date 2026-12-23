@@ -1,6 +1,6 @@
 # Canonicity for the kernel without marks: one statement and every input
 
-*2026-12-23. Assembled by "Build comparison cells for closed binders" (CCB) at the coordinator's request, from the notes cited. Nothing here is new mathematics. It is a statement and a ledger of what it rests on, so that once `syn-pair-algebraic-gluing.md` §9 is checked, we can say exactly what is proved. Ledger: S104.*
+*2026-12-23, corrected the same day: Lemma P is open, and its replacement Lemma P_𝒞 is in `syn-pair-algebraic-gluing.md` §10, unchecked. Assembled by "Build comparison cells for closed binders" (CCB) at the coordinator's request, from the notes cited. Nothing here is new mathematics. It is a statement and a ledger of what it rests on, so that once `syn-pair-algebraic-gluing.md` §9 is checked, we can say exactly what is proved. Ledger: S104.*
 
 > **Status after both readings of §9 (2026-12-23): the theorem is not proved.** Lemma P (G1-b) is open. The second reading (`reviews/syn-pair-lemma-p-second-reading-2026-12-23.md`) finds that its statement contains C5⁺ when the site has all terms, and that the proof does not cover its own comparison cells when the site has only the listed formers. The first reading (`reviews/lemma-p-check-2026-12-23.md`) found one gap and no circularity. The repair, Lemma P_𝒞, is being written by CCB.
 
@@ -69,7 +69,7 @@ R10, and through it T3's Q4, need Gl to carry the slot structure coherently. The
 | # | Input | Where | Status | Owner |
 |---|---|---|---|---|
 | G1-a | *Rectification:* E_D is an object of Pair, as an algebra over the contractible operad of planar pasting contexts | `kernel-soundness.md` §57.1; outbox `conjectures/outbox/contractible-planar-pair-operads.md` | **open**. Undirected part argued (`slot-coherence.md` §4; Proposition U, PR 2715, for contexts with no directed cells); directed part reduced to a rectification statement | "Prove the whole kernel sound" |
-| G1-b | *Algebraic gluing:* Gl as a T_slot-model over E_D, with no Pair target, reduced to Lemma L and then to **Lemma P** (probe coherence) | `syn-pair-algebraic-gluing.md` §§1–3, 9 | **open**. Cellularity and definable objects checked (PR 2664). Lemma P is not proved: `reviews/syn-pair-lemma-p-second-reading-2026-12-23.md` §1. Needed: Lemma P_𝒞 there | CCB |
+| G1-b | *Algebraic gluing:* Gl as a T_slot-model over E_D, with no Pair target. This reduces to Lemma L, and then to **Lemma P_𝒞**: probe coherence for a fragment 𝒞 that contains its own comparisons | `syn-pair-algebraic-gluing.md` §§1–3, 10 | **open**. Lemma P of §9 is withdrawn as circular (both readings: PRs 2731, 2734). Lemma P_𝒞 is argued in §10, unchecked | CCB |
 | G1-b.1 | RC for strong Steiner contexts, used by Lemma P | `relative-coherence.md` §7.15; ledger D3 (r8 Response 18, r9 Response 15) | proved/checked | — |
 | G1-b.2 | (CEN): the residual by a probe is the lax cotensor | spec §8.0 item 3; `residual-beta-gap.md` §§3.2–3.4 | proved/checked | — |
 | G1-b.3 | Naturality of terms over (X, f) along rec maps | `reviews/conservativity-reduction-check-2026-12-22.md` §6 | proved/checked | — |

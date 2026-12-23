@@ -32,7 +32,7 @@
 |---|---|---|
 | Lax, oplax and marked limits and colimits, with their universal property | commas, collages, inserters | **Yes**, by the rule for limits and the initial models |
 | Homs of a collage, or of a lax pushout | the join of two categories | **Yes**: encode–decode with (DESC) at → |
-| The total object of a family is the lax colimit of its fibres | the Grothendieck construction | over an arrow and over a groupoid: **Yes**. Over a general base: (U) and (C2) of `universality-new-kernel.md`, being read. This is a use of (U) at index dimension ≥ 2, which that note did not find on the list |
+| The total object of a family is the lax colimit of its fibres | the Grothendieck construction | over an arrow and over a groupoid: **Yes**. Over a cellular base (a finite index context Γ): this is (DESC-univ) at *partial* marking. At full marking it is iterated (U1) (U-4). At partial marking the cocone datum of K §7 becomes a lax path on P_v = (B_v ⊗ I) ×_B E, and (C2) enters there, since c_v : E_v ⊗ I → P_v is a localisation. **Missing:** K §7 written at partial marking, owned by "Extend classifiers and fibration colimits". Over a variable base there is no diagram of fibres without a universe. The only reading takes lax cocones to be maps E → B × Z over B that need not preserve transport, and then the statement is the universal property of ×, so a tautology (`gen-from-cells.md` §3 has the same obstruction to presenting a variable base) |
 | The object of sections of a family is the lax limit of its fibres | natural transformations as an end | the object: **Yes**, a limit. The comparison with a cone: the same as the row above |
 
 ## Families of small things

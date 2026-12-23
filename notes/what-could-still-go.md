@@ -49,7 +49,7 @@ The two entries are the datum "X is a groupoid" on the carrier. A first signatur
 - *What it gives.* That Core(Y) is a groupoid is part of (form). That every map from a groupoid to Y factors through it is (lift), and uniqueness is that of (lift). Now both are derived from |W|. That ι is monic is derived as before, from (eqv).
 - *Is it the same object?* Yes. A map |W| → Y is a map from W into the last groupoid over Y, since W → |W| is first among maps to groupoids.
 - *Soundness.* The last structure exists when structures are closed under colimits computed on the carrier. Groupoids are closed under colimits in Cat_ω. This is the same fact that the inversion clause uses now (`core-and-points-operations.md` §2C: "the clause and the closure are the same statement").
-- *Condition to state.* In a last signature, the datum `grpd_k` is allowed on the carrier. For k ≥ 2 this gives the (∞,k)-cores.
+- *Superseded 2026-12-23: no grade is allowed on a last carrier any more; Core(Y) is the last structure with entries k, k′ (`signature-places.md` §3, `rocq/Core/CoreCan.v`).* *Condition to state.* In a last signature, the datum `grpd_k` is allowed on the carrier. For k ≥ 2 this gives the (∞,k)-cores.
 
 **What is then left of "linear".** A source list (S₁, …, Sₙ) has one linear entry and objects over Γ beside it. So A ⊗ X and X ⊗ A are the lists (A, X) and (X, A), and need no mention. A × X is N ×_P X at P = ⊤ and N = A, and every A → ⊤ is a fibration. So:
 

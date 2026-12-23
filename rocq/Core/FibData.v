@@ -27,7 +27,7 @@
    tests of the definition in bicategories. Not here: cells of maps of fibrations and the
    map objects, which need multimap entries, and the descent rules. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Contract Core.Maps Core.Brep Core.Structures Core.Telescope.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Contract Core.Maps Core.Brep Core.StructureNames Core.Telescope.
 Import ListNotations.
 
 Section FibData.

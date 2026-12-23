@@ -261,6 +261,10 @@ impl Checker {
         }
         let info = HeadInfo { coh_case: eqv || info.coh_case };
         self.heads.insert(h, info);
+        // a mixed head whose contraction is a (SLOT-coh) head is one too
+        if self.slot_heads.contains(&c.h0) {
+            self.slot_heads.insert(h);
+        }
         Ok(info)
     }
 }

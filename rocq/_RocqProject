@@ -199,6 +199,7 @@ Core/Telescope.v
 Core/FibData.v
 Core/FibDataExamples.v
 Core/ConeCells.v
+Core/Kernel.v
 Core/ConeCellsExamples.v
 Core/PlanarCoh.v
 Core/PlanarCohExamples.v

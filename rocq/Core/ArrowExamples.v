@@ -59,10 +59,15 @@ Proof. reflexivity. Qed.
 Example lift_last_gap_refused : map (fun '(a, c) => checks (G a c) (L a c) (arr (FI a c) (s a c) (t a c))) [(0, 0); (1, 0)]
   = [false; false].
 Proof. vm_compute. reflexivity. Qed.
-(* With inputs after I (c ≥ 1) the rows are refused: κᵢ moves the square along κ₀
-   and κ₁ by J, which the kernel gives in the last gap only (S127 (i)) *)
-Example inputs_after_refused : map (fun '(a, c) => match infer name T (check_premises name T 60) (G a c) (L a c) with Some _ => true | None => false end)
-  [(0, 1); (1, 1)] = [false; false].
+(* With inputs after I the rows are accepted when I is the first input (a = 0: the
+   cells of ∂ᵢ are in the first gap), and refused when p, q stand in a middle gap
+   (a, c ≥ 1): there the contraction of κᵢ's move needs refl on a cell in a middle
+   gap, which Core/Cells.v's generic type cannot state (open-issues S127 (i)) *)
+Definition infers a c t := match infer name T (check_premises name T 60) (G a c) t with Some _ => true | None => false end.
+Example first_input_typed : map (fun '(a, c) => (ctx_ok (G a c), checks (G a c) (L a c) (Ms a c), forallb (fun e => infers a c (cell_ a c e)) [0; 1; 2])) [(0, 1); (0, 2)]
+  = [(true, true, true); (true, true, true)].
+Proof. vm_compute. reflexivity. Qed.
+Example middle_gap_refused : map (fun '(a, c) => infers a c (L a c)) [(1, 1); (2, 1); (1, 2)] = [false; false; false].
 Proof. vm_compute. reflexivity. Qed.
 (* [p, q, r][0] ≡ p and [p, q, r][1] ≡ q *)
 Definition cell_ty a c e := eqv (arrg (M a c) (rs a c (s a c) e) (rs a c (t a c) e) (g0 a c)) (at_ a c (s a c) (t a c) (L a c) e) (var (a + c + 3 + e)).
@@ -77,8 +82,9 @@ Proof. vm_compute. reflexivity. Qed.
 Definition gen_ctx a := cx (repeat star (S a) ++ [FI a 0; FI a 0; arrg (FI a 0) (var (S a)) (var (a + 2)) (g1 a 0)]).
 Definition ci_ty (dir : bool) a : Ty name :=
   let f := var (S a) in let g := var (a + 2) in let ga := var (a + 3) in
-  let L := then_ (M a 0) (rs a 0 f 0) (rs a 0 f 1) (rs a 0 g 1) (rs a 0 f 2) (at_ a 0 f g ga 1) in
-  let R := then_ (M a 0) (rs a 0 f 0) (rs a 0 g 0) (rs a 0 g 1) (at_ a 0 f g ga 0) (rs a 0 g 2) in
+  let th := thn n_mm n_rule a 0 (aobjs a) in
+  let L := th (rs a 0 f 0) (rs a 0 f 1) (rs a 0 g 1) (rs a 0 f 2) (at_ a 0 f g ga 1) in
+  let R := th (rs a 0 f 0) (rs a 0 g 0) (rs a 0 g 1) (at_ a 0 f g ga 0) (rs a 0 g 2) in
   arr (arr (M a 0) (rs a 0 f 0) (rs a 0 g 1)) (if dir then L else R) (if dir then R else L).
 Definition ci a := at_arrow n_st n_mm n_rule a 0 (var (S a)) (var (a + 2)) (var (a + 3)).
 Example at_arrow_typed : map (fun a => checks (gen_ctx a) (ci a) (ci_ty true a)) [0; 1; 2] = [true; true; true].
@@ -92,10 +98,11 @@ Proof. vm_compute. reflexivity. Qed.
 Definition rl_back a c : Ty name :=
   let m := a + c + 1 in let f := var (S m) in let g := var (S (S m)) in let ga := var (m + 3) in
   let x := var (m + 4) in let y := var (m + 5) in let i := var (m + 6) in let R := restr_ty n_mm a c in
-  let po := point_of n_mm n_rule a c in
-  arr (arr R (po f x) (po g y))
-      (then_ R (po f x) (po g x) (po g y) (whisk_pt n_mm n_rule a c f g ga x) (whisk_ar n_mm n_rule a c g x y i))
-      (then_ R (po f x) (po f y) (po g y) (whisk_ar n_mm n_rule a c f x y i) (whisk_pt n_mm n_rule a c f g ga y)).
+  let po := point_of n_mm n_rule a c in let Gp := g0 a c in
+  let th := thn n_mm n_rule (a + c) Gp (map var (t_objs a c ++ [a + c + 1])) in
+  arrg (arrg R (po f x) (po g y) Gp)
+      (th (po f x) (po g x) (po g y) (whisk_pt n_mm n_rule a c f g ga x) (whisk_ar n_mm n_rule a c g x y i))
+      (th (po f x) (po f y) (po g y) (whisk_ar n_mm n_rule a c f x y i) (whisk_pt n_mm n_rule a c f g ga y)) Gp.
 Definition coh_ok a c A := match infer name T (check_premises name T 60) (rl_ctx n_mm a c) (coh_ n_rule (rl_ctx n_mm a c) A (ids (len (rl_ctx n_mm a c)))) with Some _ => true | None => false end.
 Example tree_coherence_directed : map (fun a => (coh_ok a 0 (rl_ty n_mm n_rule a 0), coh_ok a 0 (rl_back a 0))) [0; 1] = [(true, false); (true, false)].
 Proof. vm_compute. reflexivity. Qed.
@@ -117,8 +124,8 @@ Proof. vm_compute. reflexivity. Qed.
 Definition back a c : Ty name :=
   let n := a + c in let s := var (n + 1) in let t := var (n + 2) in
   arr (arr (M a c) (rs a c s 0) (rs a c t 1))
-      (then_ (M a c) (rs a c s 0) (rs a c t 0) (rs a c t 1) (var (n + 3)) (rs a c t 2))
-      (then_ (M a c) (rs a c s 0) (rs a c s 1) (rs a c t 1) (rs a c s 2) (var (n + 4))).
+      (thn n_mm n_rule n 0 (aobjs n) (rs a c s 0) (rs a c t 0) (rs a c t 1) (var (n + 3)) (rs a c t 2))
+      (thn n_mm n_rule n 0 (aobjs n) (rs a c s 0) (rs a c s 1) (rs a c t 1) (rs a c s 2) (var (n + 4))).
 Definition G' := ar_ctx n_st n_mm n_rule 0 0 (back 0 0).
 Example square_back_control : ctx_ok G' = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -143,31 +150,27 @@ Example unit_beta_typed : map (fun a => let m := len (G a 0) in
   checks (extend (G a 0) (C1 a)) (former (n_ar (ar_unit_beta a 0)) (uix a) (ids (S m)))
     (eqv (C1 a) (former (n_ar (ar_unit a 0)) (uix a) (sub_extend (ls a) (var m))) (var m))) [0; 1] = [true; true].
 Proof. vm_compute. reflexivity. Qed.
+(* and with I the first input and inputs after it *)
+Definition Uc a c := unit_ctx n_st n_mm n_rule a c (Sq a c).
+Definition Cuc a c : Ty name := eqv (Ms a c) (var (a + c + 6)) (L a c).
+Definition lsc a c := lift_sub n_ar n_st n_mm n_rule a c (Sq a c).
+Definition uixc a c := d_ty (Sq a c) (d_ty (Cuc a c) d_nil).
+Example unit_first_input : map (fun c => let C1 := subst_ty (Cuc 0 c) (lsc 0 c) in let m := len (G 0 c) in
+  (checks (extend (Uc 0 c) C1) (former (n_ar (ar_unit 0 c)) (uixc 0 c) (ids (S (len (Uc 0 c))))) (Cuc 0 c),
+   checks (extend (G 0 c) C1) (former (n_ar (ar_unit_beta 0 c)) (uixc 0 c) (ids (S m)))
+     (eqv C1 (former (n_ar (ar_unit 0 c)) (uixc 0 c) (sub_extend (lsc 0 c) (var m))) (var m)))) [1; 2] = [(true, true); (true, true)].
+Proof. vm_compute. reflexivity. Qed.
 (* refused: (unit) at a C that is not a type over the context *)
 Example unit_bad_C_refused : checks (extend (U 0) (C1 0)) (former (n_ar (ar_unit 0 0)) (d_ty (Sq 0 0) (d_ty (eqv star (var 11) (var 0)) d_nil)) (ids 11)) (eqv star (var 11) (var 0)) = false.
 Proof. vm_compute. reflexivity. Qed.
 
-(* With inputs after I the cells c[0] and c[i] are coherences too, in the sheet's
-   gaps, for the generic γ : f → g before I and x, ι in ( ▸ I); the composites of
-   cells between maps (X⃗, Y⃗ ▸ A) in a middle gap are coherences over n objects
-   ([then_g]). So what (arrow) at c ≥ 1 lacks is the move by J. *)
-Definition P n : Ty name := hom n_mm (seq 0 n) n.
-Definition then_ctx_g n g : Ctx name := cx (repeat star (S n) ++ [P n; P n; arrg (P n) (var (S n)) (var (n + 2)) g; P n; arrg (P n) (var (n + 2)) (var (n + 4)) g]).
-Definition then_g n g (objs : list (Tm name)) x y z p q : Tm name :=
-  coh_ n_rule (then_ctx_g n g) (arrg (P n) (var (S n)) (var (n + 4)) g) (sl (objs ++ [x; y; p; z; q])).
-Definition po a c f x := point_of n_mm n_rule a c f x.
+(* In every gap, also a middle one, c[0] and the interchanger c[i] are coherences, for
+   the generic γ : f → g before I and x, ι in ( ▸ I), and c[i] only in the sheet's
+   direction *)
 Definition vt_ok a c := match infer name T (check_premises name T 60) (vt_ctx n_mm a c) (coh_ n_rule (vt_ctx n_mm a c) (vt_ty n_mm n_rule a c) (ids (len (vt_ctx n_mm a c)))) with Some _ => true | None => false end.
-Definition wpt a c f g ga x := coh_ n_rule (vt_ctx n_mm a c) (vt_ty n_mm n_rule a c) (sl (map var (seq 0 (a + c + 2)) ++ [f; g; ga; x])).
-Definition rl_g (dir : bool) a c : Ty name :=
-  let m := a + c + 1 in let f := var (S m) in let g := var (S (S m)) in let ga := var (m + 3) in
-  let x := var (m + 4) in let y := var (m + 5) in let i := var (m + 6) in let n := a + c in let G := g0 a c in
-  let ob := map var (t_objs a c ++ [a + c + 1]) in let war := whisk_ar n_mm n_rule a c in
-  let L := then_g n G ob (po a c f x) (po a c f y) (po a c g y) (war f x y i) (wpt a c f g ga y) in
-  let R := then_g n G ob (po a c f x) (po a c g x) (po a c g y) (wpt a c f g ga x) (war g x y i) in
-  arrg (arrg (restr_ty n_mm a c) (po a c f x) (po a c g y) G) (if dir then L else R) (if dir then R else L) G.
 Example points_inputs_after : map (fun '(a, c) => vt_ok a c) [(0, 1); (1, 1); (2, 1); (1, 2)] = [true; true; true; true].
 Proof. vm_compute. reflexivity. Qed.
-Example interchange_inputs_after : map (fun '(a, c) => (coh_ok a c (rl_g true a c), coh_ok a c (rl_g false a c))) [(0, 1); (1, 1); (2, 1); (1, 2)]
+Example interchange_inputs_after : map (fun '(a, c) => (coh_ok a c (rl_ty n_mm n_rule a c), coh_ok a c (rl_back a c))) [(0, 1); (1, 1); (2, 1); (1, 2)]
   = [(true, false); (true, false); (true, false); (true, false)].
 Proof. vm_compute. reflexivity. Qed.
 

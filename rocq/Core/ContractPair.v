@@ -5,7 +5,7 @@
    this needs the value of the induction at refl: (coh-β) and the unit cell of the
    pattern join it to d ([later_comp]), and e is moved along that cell. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractDeep Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery Core.ContractLater Core.SameArrow.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractRun Core.ContractDeep Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery Core.ContractLater Core.SameArrow.
 Import ListNotations.
 Section Pair.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
@@ -59,7 +59,7 @@ Lemma later_row (co : bool) : term_rows K T (cell (via_name co)) later_ix =
 Proof.
   destruct at_d_ok as [[[into er] _] _]. destruct (contraction_later cell P B a (ctx_scope K T _ wP) (ty_scope K T _ _ dB) (tm_scope K T _ _ _ da) (tm_scope K T _ _ _ (refl_ok cell T rows name_refl P B a wP dB lB da)) zs (ctx_scope K T _ w)) as [l found].
   pose proof (pattern_any cell T rows name_refl _ A sA dA lA) as [good _]. assert (not_star : eqb_ty K (same_name K T) A star = false) by (now destruct A).
-  apply rows; [|reflexivity]. unfold later_ix, via_ix, coh_rows. cbn [coh_rows_with]. rewrite found, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), er, (proj1 (eqb_refl K (same_name K T) name_refl)), not_star, lA, good. cbn [andb negb]. destruct co; reflexivity.
+  pose proof (listed_one _ _ _ _ _ (later_c P B a zs)) as lC. change [S (len P)] with (ind_labels P) in lC. apply rows; [|reflexivity]. unfold later_ix, via_ix, coh_rows. cbn [coh_rows_with]. rewrite found, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), er, (proj1 (eqb_refl K (same_name K T) name_refl)), not_star, lC, good. cbn [andb negb]. destruct co; reflexivity.
 Qed.
 Lemma later_given : ok_all K T [is_ty (D zs) A; is_sub (base zs) (kap zs) (D zs); is_sub (base zs) at_d (disk A); is_tm (disk A) (pattern cell A) (generic A)].
 Proof.

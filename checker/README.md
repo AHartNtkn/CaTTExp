@@ -184,8 +184,11 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   first entries and targets of last ones. In S⃗(h) such a place S gives
   S(h) := 1_{S(A)}⟨h⟩, (nat) at (S(A) ▸ S(τ)) over the entries before, as
   the sheet defines it, and (nat) takes such targets; X\A is refused
-  (vignette 67). Not yet: nested signatures with
-  carriers in them.
+  (vignette 67). A nested signature is such a place when the carriers
+  stand only in its open places. A last entry may start from X.N, the lax
+  pullback N ↓ X or X ↓ N along any n : N → P over Γ and an earlier entry
+  x : X → P, with r in either gap, written as the nested `Last{…}`; it
+  counts as the entry's carrier (S126, vignette 68).
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

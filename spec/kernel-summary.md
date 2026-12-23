@@ -442,15 +442,14 @@ Proved from (DESC), (DESC-maps) (above, so from (effective)), the telescope of �
 - **Homs of a suspension:** the transpose Y → Hom_{ΣY}(s, t) of the generating cell is invertible (`notes/descent-and-what-it-gives.md` §4.4). ΩS¹ ≃ ℤ (§4.1 there).
 - **Coproducts:** disjoint, and stable under pullback along any X → A ⊔ B, (U-⊔) (§§4.6, 4.11 there).
 - **Universality** when every index cell is labelled, in every dimension (§5 there; `notes/universality-new-kernel.md` §1). With unlabelled cells the comparison is a localisation, (U-lax): the total object of a glued family is the lax colimit of the pieces with the mixed cells inverted (`notes/universality-new-kernel.md` §5; its inputs are (C2) (above) and the collage lemma, which is (universal) at → (above)).
-- **h-levels:** (T-init) for initial models with operations K × ∏ⱼ [Aⱼ, X], K a `trunc n` groupoid, and for ℤ (§4.7 there); (O-pd) (§4.5 there); (O-init-g) and (O-colim) at k = 1 (`notes/lost-results-still-wanted.md` §1); (T-hom-pt) over the core (`notes/wanted-rows-derivations.md` §4); (EQ-pt) and (INV-pt) over the core (`notes/wanted-results.md` §2).
-- **Families:** (DESC-tr), families of n-categories over a groupoid X are the families over ‖X‖_{n+1}: Theorem 4 of `notes/wanted-rows-second-batch.md` §5.1. That gluing keeps families n-truncated is argued in `notes/truncated-families-glue.md`, unread.
+- **h-levels:** (T-init) for initial models with operations K × ∏ⱼ [Aⱼ, X], K a `trunc n` groupoid, and for ℤ (§4.7 there); (O-pd) (§4.5 there); (O-init-g) and (O-colim), at every k (`notes/lost-results-still-wanted.md` §1); (T-graph), the free category on a graph of sets is `trunc 1` (`notes/descent-and-what-it-gives.md` §§4.5, 4.8); (T-hom-pt) over the core (`notes/wanted-rows-derivations.md` §4); (EQ-pt) and (INV-pt) over the core (`notes/wanted-results.md` §2).
+- **Families:** (DESC-tr), families of n-categories over a groupoid X are the families over ‖X‖_{n+1}: Theorem 4 of `notes/wanted-rows-second-batch.md` §5.1. Gluing keeps families n-truncated (`notes/truncated-families-glue.md`).
 - **Colimits of fibrations over one base, fibre by fibre:** Proposition B (finite labelled diagrams), B′ (localisation, (LOC-fib)) and the pointwise Kan extension of families (`notes/lost-results-still-wanted.md` §2; read in `notes/reviews/colimits-fibre-by-fibre-check-2026-12-23.md`, with precisions C-1 to C-6).
 - **Gaps:** Lemma A1 at every position and the source clause with the groupoid on the right (`notes/groupoid-on-the-right.md`).
 
 ### Not derived (open, ledger S108)
 
-No rule or derivation may use these. Each wanted one is an open question in `notes/open-issues.md` (S108).
-- **Wanted, with proofs written and read** (`notes/lost-results-still-wanted.md`; `notes/reviews/colimits-fibre-by-fibre-check-2026-12-23.md`): (O-colim) and (O-init-g) above k = 1.
+No rule or derivation may use these.
 - **Not wanted:** tests at a generic point ⊤ → W ((GLB), (EQ-pt), (INV-pt), Lemma GM, Theorem C); Lemmas D⁺, D⁻. Over the core, (EQ-pt) is (E′), and (INV-pt) follows from it (§6).
 - **Gaps:** the target clause, use_k at every gap for k ≥ 2 (S108 (d)).
 

@@ -1,6 +1,6 @@
 # Two writings of one structure are joined by a canonical ≡ (S79, today's rules)
 
-*2026-12-23, "Build comparison cells for closed binders", ledger S79. Today's kernel, without marks: the first-or-last rule with (form), (lift), (unit), (nat), (nat-β) (spec/kernel-summary.md §6), and objects joined by (eqv) with two inverses. Argument level, unread. It replaces the marks-era treatment in `conjectures/closed-binder-declaration-choice.md`.*
+*2026-12-23, "Build comparison cells for closed binders", ledger S79. Read in `reviews/structure-writings-agree-check-2026-12-23.md`; its repairs W-1, W-2, T-1 to T-4 are written in. Today's kernel, without marks: the first-or-last rule with (form), (lift), (unit), (nat), (nat-β) (spec/kernel-summary.md §6), and objects joined by (eqv) with two inverses. Argument level, read once. It replaces the marks-era treatment in `conjectures/closed-binder-declaration-choice.md`.*
 
 ## Question
 
@@ -15,9 +15,9 @@ A first or last structure is written as a closed index I, over a parameter conte
    a := [υ]_{U′} : U′ → U        b := [υ′]_U : U → U′
    ```
    For last structures the lifts go the other way: a := [υ′] : U′ → U.
-2. **The composites are ≡ to identities.** b ; a : U → U carries a structure morphism from υ to υ, whose cells are the nat cells of b and of a, pasted. By the determination lemma (`canonicity-new-kernel-assembled.md` §10.2, Yoneda in the coslice), a map out of a first structure that carries a structure morphism from υ to a structure σ is ≡ to [σ], by (nat) and (nat-β). With σ := υ, and (unit) [υ] ≡ 1, this gives b ; a ≡ 1. The other composite works the same way at U′.
+2. **The composites are ≡ to identities.** b ; a : U → U is ≡ to [a_*υ′] by one instance of (nat) at [–]_U, and a_*υ′ is υ again. So b ; a ≡ [υ] ≡ 1 by (unit). The other composite works the same way at U′. *(Repaired after W-1 of `reviews/structure-writings-agree-check-2026-12-23.md`: the determination lemma is not needed.)*
 3. **The ≡.** (eqv) with s = s′ := b and the two cells of step 2 gives e : U ≡ U′. It is canonical, because each component is the lift of a generic structure, and nothing in it is chosen.
-4. **Three writings.** For U, U′, U″, both e′ ∘ e and e″ are equivalences U → U″ whose maps carry structure morphisms from υ to υ″. By step 2's determination they are ≡, and the cells that join them are unique up to the next ≡, as in step 2 one dimension up. So the comparisons form a coherent system: a contractible choice, in the sense of (O8).
+4. **Three writings.** For U, U′, U″, both e′ ∘ e and e″ are equivalences U → U″ whose maps carry structure morphisms from υ to υ″. **The type of structure morphisms υ → υ″ is contractible**: by (lift) and (unit) it is the type of maps U → U″ together with the nat cells, and it is equivalent to the point [υ″]. So the two are joined by a ≡ that is unique up to the next ≡, and the comparisons form a coherent system, a contractible choice in the sense of (O8). *(W-2: cells between the bare maps are not unique, as S¹ shows. The contractibility is that of structure morphisms.)*
 5. **Substitution.** For τ : Γ′ → Γ, the lifts commute with substitution syntactically, because indices are closed and only ρ is substituted. So e[τ] is the e of the two writings at ρ ∘ τ and ρ′ ∘ τ. The cells of (nat) and (unit) are instances of rules, so they are stable as well.
 
 **What (nat) does here.** In the marks-era version the comparison needed the morphism to be a *strong* model morphism, a mark. Today (nat) applies to every term along every morphism h, and its cells are of type ≡ by the rule. So step 2 needs no premise.
@@ -62,21 +62,21 @@ T_I(e)  :  ∀_I[ρ]  ≡  ∀_I[ρ′]
 ```
 It is natural in e, it is ≡ to refl at e = refl, and it takes composites of equivalences to composites. The same holds for last structures.
 
-**Construction.** By induction on n, with one (ind) per entry.
+**Construction.** By induction on the number of entries after the first changed one *(repaired after T-1 of the reading)*.
 - *The motive at step i* is E_i(y, c) := ∀_I[ρ′_{<i}, ρ_i, …] ≡ ∀_I[ρ′_{<i}, y, mv_c(ρ_{>i})], over y : P_i[ρ′_{<i}] and c : mv(ρ_i) ≡ y. This is a type of cells (≡ at objects), so (ind) applies.
-- *Its value at y := mv(ρ_i), c := refl* is a congruence cell along the comp cell mv_refl(x) ≡ x of the later entries. The congruence is one (coh′) instance, over the head's context with one extra entry a′ and w : a ≡ a′ contracted, and pattern refl, so it is literally typed. It is the cell the evaluator already builds, `canon_ap` in `checker/src/canon/`.
+- *Its value at y := mv(ρ_i), c := refl* is a ≡ between ∀_I[…, ρ_i, ρ_{>i}] and ∀_I[…, ρ_i, mv_refl(ρ_{>i})]. **This is the theorem itself for the entries after i**, along the comp cells mv_refl(x) ≡ x, which form an equivalence of parameters of those entries. So it is obtained by recursion on their number. With one later entry it is one congruence cell, the (coh′) instance with pattern refl that the evaluator already builds (`canon_ap` in `checker/src/canon/`). With two or more, a single congruence does not type, because the second later entry lives over the first.
 - *T_I(e)* is the composite of the n steps, by transitivity.
 
-**Why the obvious single coherence does not work.** One (coh′) over P with all the primed copies and all the e_i contracted would leave, after contraction, the type ∀_I[ρ] ≡ ∀_I[mv_refl(ρ)]. Transport at refl is ≡ to the identity by (coh-β), but it is not literally the identity. So no pattern has that type, and the iterated (ind) with congruence at its base is needed. **This is a finding about the rule:** an n-entry transport is n instances of (ind), not one coherence.
+**One (coh′) suffices once w is given** *(T-2 of the reading; this replaces a wrong claim that one coherence is impossible)*. Take the pattern context (x, x′, w : x ≡ x′) with type x ≡ x′, with w the cell just built. Then T_I(e) is one (coh′) instance over the contexts of the parameters. The iterated (ind) above is how w is produced, and it is not a limit of the rule.
 
 **The check by the universal property.** The data e move the generic structure υ of ∀_I[ρ] to a structure e_*υ of signature I[ρ′], by moving each entry along e. Then:
 - [e_*υ] and [(e⁻¹)_*υ′] are maps each way;
 - their composites are ≡ to the identities, by the determination lemma as in step 2 above, and by the round trip of transport (e⁻¹)_* e_* ≡ 1, which is (ind);
-- these maps are T_I(e) and its inverse, up to ≡, because both carry structure morphisms from υ to e_*υ.
+- these maps are T_I(e) and its inverse, up to ≡. To see this, apply (ind) along e: at e = refl both are ≡ to the identity, by (unit) and comp. *(T-3: "both carry structure morphisms from υ to e_*υ" did not type, since the two signatures differ.)*
 
 ### What does not transport
 
-- **Directed changes of parameters.** For an arrow h : A → A′ in place of a : A ≡ A′, there is in general no map between the structures. There is one only where the parameter occurs with one variance throughout, e.g. only in targets of operations of a first structure. Then [h_*υ] gives a map ∀_I[ρ] → ∀_I[ρ′], with no inverse. This is ordinary functoriality, and no ≡ is claimed.
+- **Directed changes of parameters.** For an arrow h : A → A′ in place of a : A ≡ A′, there is in general no map between the structures. There is one where the parameter has one variance throughout. *Example (T-4):* a last structure with A only in targets of its entries, or a first structure with A only in sources. Then the lift of the moved generic structure gives a map between the two structures, with no inverse. This is ordinary functoriality, and no ≡ is claimed.
 - **Signatures that differ in shape,** e.g. one entry against two, are not an equivalence of parameters. They need an equivalence of signatures, a map of indices, which is a separate question and not treated here.
 
 ### For the elaborator

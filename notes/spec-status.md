@@ -529,7 +529,7 @@ By initiality Img is left adjoint to Core, between the monic families G → Core
 
 ### 6.8, independence of (img) and (cells)
 
-**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`, read). (cells) fails in the ω-categories with marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, unread). In each of these models the other rules hold, at argument level.
+**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`, read). (cells) fails in the ω-categories with marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, read). In each of these models the other rules hold, at argument level.
 
 ## Chapter 7. Free objects
 
@@ -778,7 +778,8 @@ All of these are derived, none primitive:
 **Status.**
 - T-fill at level n + 1, T-inv and T-ctr are definitions; T-fill at levels ≥ n + 2 is a **sketch** (`notes/trunc-definable.md` §3), with only its algebraic step Agda-checked (`Locality/TruncDefined.agda`). `src/CaTTExp/Trunc/` **Agda-checks** all three for the presentation with primitive operation symbols, as coherences over fixed non-pasting contexts (F9). Closure under limits and homs: **proved** against the specified horn shapes, for every Γ whose horns exist (note level, F3, F3c).
 - T-coprod, T-init, (T-hom-pt) over the core, (O-pd), and (O-init-g) and (O-colim) at k = 1: **derived** from (DESC) and INIT, read (the list above).
-- T-hom⁻ at n ≥ 1, T-graph and T-loc: **not derived** (ledger S108).
+- T-graph for a graph of sets: **derived**, read (`notes/descent-and-what-it-gives.md` §§4.5, 4.8). (O-colim) and (O-init-g) at every k: **derived**, read (`notes/lost-results-still-wanted.md` §1).
+- T-hom⁻ at n ≥ 1: its uses are served by (T-hom-pt) over the core. T-loc, the same as T-graph with some edges inverted, has no derivation in general, and no wanted result uses it.
 - T-hom⁻: **paper only**. It is semantically sound (sketch). Without (GRPD-intro) and (TRUNC-intro) it is not derivable: if `trunc n` is read as "n-truncated groupoid" (and relative `trunc n` as "relatively n-truncated and conservative"), every other rule stays sound and T-hom⁻ fails at ⟦D¹⟧. So without T-hom⁻ not even ⟦D¹⟧ trunc 1 is derivable, and T-graph and T-loc, including their relativised forms, rest on it (proved, sketch; the 1-truncated version is in `CaTTExp.Descent.TruncGrpdModel`, which does not encode the relative premise; F10f, F10g). Non-admissibility is not claimed.
 - Over L, the rest of this section holds as stated (§9.0 table).
 - Open: F3b (Hedberg route), F3c.

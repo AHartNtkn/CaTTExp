@@ -1,31 +1,15 @@
 (* Examples for Core/Structures.v: the first and the last structure, with
-   naturality, beside the coherence rule for ≡, in a table of their names. *)
+   naturality, beside the coherence rule for ≡, in the kernel's table. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Kernel.
 Import ListNotations.
 
-Inductive name := n_cell (c : coh_name) | n_st (b : st_name).
-Definition name_eqb a b :=
-  match a, b with
-  | n_cell c, n_cell d => coh_name_eqb c d
-  | n_st p, n_st q => st_eqb p q
-  | _, _ => false
-  end.
-Lemma name_eqb_sound a b : name_eqb a b = true -> a = b.
-Proof.
-  destruct a, b; cbn [name_eqb]; try discriminate; intros e; f_equal.
-  - now apply coh_name_eqb_sound.
-  - now apply st_eqb_sound.
-Qed.
-Definition rows (k : name) (ix : Data name) : option (row name) :=
-  match k with
-  | n_cell c => coh_rows n_cell name_eqb c ix
-  | n_st b => st_rows n_st n_cell b ix
-  end.
-Definition T : table name :=
-  {| term_rows := rows; type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
-     pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
-
+(* The kernel's table, with no definitions *)
+Abbreviation name := (head Empty_set).
+Abbreviation n_cell := rule.
+Abbreviation n_st := structure.
+Definition T : table name := bare_kernel.
+Local Abbreviation rows := (term_rows name T).
 Definition checks (G : Ctx name) t A := Typing.checks name T 60 G t A.
 Lemma accepted G t A : checks G t A = true -> ok_ctx name T G * ok_tm name T G t A.
 Proof. apply checks_sound. Qed.

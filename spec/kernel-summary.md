@@ -143,7 +143,7 @@ The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) the rule would b
 (S-∀)       t P by e,  δ a substitution into the clause's Π                    ⟹  s[t, δ] R by inst(e, δ)
 (S-coh₁)    P is about a cell and passes the generic check                     ⟹  1_u P by coh₁(u)
 ```
-- *Generic check:* P has no ∀-clause with parameters, and neither has any scheme that its clauses name; and at t = 1_u over the globe Dⁿ⁻¹, every clause cell can be chosen as a coherence of the coherence case.
+- *Generic check:* P has no ∀-clause at all (none with parameters, and no parameter-free mark clause), and neither has any scheme that its clauses name, inside formers included; and at t = 1_u over the globe Dⁿ⁻¹, every clause cell can be chosen as a coherence of the coherence case.
 - *Certificates.* A certificate is a finite set of templates. A template has a generic context Θ with its marks, a conclusion "s carries Q" for a term s over Θ, and a recipe: a term over Θ for each ∃-clause of Q, and a member for the mark of each clause. A member is an instance of a template of the certificate (possibly suspended), a cell of the coherence case, a clause cell of a generic cell, or a former applied to members and conjugated along named limit comparisons. The templates may cite each other, and the certified family is their greatest fixed point. Checking a certificate is type checking and the mark judgment in finite contexts. A scheme gets a closure rule ("these composites of P-cells carry P") or an entailment rule ("Q implies P") only with a checked certificate. A user cannot add any other mark rule.
 - *Projections.* πᵢ(t; e) is a new term only at *neutral* evidence, such as that of a marked variable. At (S-intro), at an instance of a certificate and at coh₁(u) it is defined as the cell that e supplies. At ind evidence it is ind at the clause, with base πᵢ(d) (below), and likewise for inst. At a rule that concludes `cocart` or `cart` it is the output of that rule.
 - *Property schemes.* P is a property if any two pieces of P-evidence for one cell are joined by an `inv` cylinder, given uniformly. ≈_P is the scheme on pairs (e, e′) of P-evidence whose ∃-clauses are the cells ζᵢ of a cylinder from e to e′, each marked `inv`. One rule reads this from a certificate:
@@ -173,7 +173,6 @@ An operation symbol h has an arity context Γ_h, a type A_h and a decidable vali
 | From | Operation symbols |
 |---|---|
 | ch. 3 | the projections πᵢ(t; e) of a scheme at neutral evidence; for `inv`, t⁻ˡ, t⁻ʳ, λ_t, ρ_t |
-| ch. 9 §9.1 | `trinit_Δ`, `trhom_C`, the fillers of (T-init) and (T-hom-pt). Both are lemmas: each symbol names a term, and the checkers read the clause until the elaborator builds it |
 | ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib), `tr_c`, its lax lift λ_c, and the fillers of (tr-lift), each at both variances v ∈ {+, −} |
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
@@ -376,16 +375,8 @@ P_m(C) := lim_{(∂Dᵐ)°}(const C) carries the universal parallel pair u₀, v
 n ≥ −1:   (C : ⋆)^{grpd_{max(n+1,1)}},   fill_C : u₀ → v₀ over P_{n+2}(C)
 n = −2:   (C : ⋆)^{grpd_1},   fill_C : π₁ → π₂ over C × C,   ctr_C : ⊤ → C
 ```
-No rule that concludes `trunc n` is primitive. (T-init) and (T-hom-pt) are lemmas, listed because the checkers read them as rules. Each gives a filler u₀ → v₀, and makes the cells of level ≥ max(n+1, 1) into the object `inv`:
-```
-(T-init)   n ≥ 0;  each sort of Δ, nested sorts included, is unbased, and is capped or free.  capped: carries ⋆^{≤m} with m ≤ n, and
-           an operation into it marked inv or grpd_k has no free sort in its source.  free: operations into it have sources
-           built from sorts, parameters with trunc n, coproducts, finite products and nested μΔ′, or are X_i → X_i marked inv
-           (bi-invertibility data);  no other marked operations or cell variables;  if a free sort carries grpd_k with k ≤ n, or linv_p, so does every
-           parameter and capped sort it depends on  (a lemma, notes/truncation-of-initial-models.md)              ⟹  trinit_Δ,  μΔ trunc n
-(T-hom-pt) n ≥ 1;  Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1)
-           (a lemma, notes/rule-replacements.md Part B)                                                              ⟹  trhom_C,  C trunc n
-```
+No rule concludes `trunc n`: to show it is to give the telescope. The usual cases are derived (§11).
+
 ## 10. Chosen cells and the trusted base
 
 **Left-first form** (LF, ch. 5 §5.4.2). The cells that the kernel chooses are the fillers of cones, cylinders and transfor shapes and the pastings of descent data. Each writes a pasting of cells that lie side by side inside one hom in one order: the top cells are listed by the leftmost-first traversal of the pasting tree. For α : f ⇒ f′ and β : g ⇒ g′ side by side, it is (α ▹ g) followed by (f′ ◃ β), never (f ◃ β) followed by (α ▹ g′). A user never supplies such a cell. Across an object there is nothing to choose, because interchange there is directed (§2).
@@ -463,6 +454,17 @@ From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal
 ### h-levels
 
 (T-fill), (T-inv), (T-ctr), (TRUNC-intro), the truncation ‖A‖_n := μ(X : ⋆^{≤n}, A → X), closure of `trunc n` under limits, homs, residuals and coproducts (n ≥ 0), and ⟦Γ⟧ trunc n for a pasting context Γ of dimension n (O-pd). (T-fill) also holds at a shape input in any gap.
+
+Initial models and objects with truncated homs. Each derivation builds the filler u₀ → v₀ and shows that the cells of level ≥ max(n+1, 1) into the object are `inv`:
+```
+(T-init)   n ≥ 0;  each sort of Δ, nested sorts included, is unbased, and is capped or free.  capped: carries ⋆^{≤m} with m ≤ n, and
+           an operation into it marked inv or grpd_k has no free sort in its source.  free: operations into it have sources
+           built from sorts, parameters with trunc n, coproducts, finite products and nested μΔ′, or are X_i → X_i marked inv
+           (bi-invertibility data);  no other marked operations or cell variables;  if a free sort carries grpd_k with k ≤ n, or linv_p, so does every
+           parameter and capped sort it depends on                                                               ⟹  μΔ trunc n
+(T-hom-pt) n ≥ 1;  Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1)                                                    ⟹  C trunc n
+```
+(T-init) is by recursion on heights (`notes/truncation-of-initial-models.md`), and (T-hom-pt) uses (G-abs) and descent at both variances (`notes/rule-replacements.md` Part B).
 
 ### Constructions
 

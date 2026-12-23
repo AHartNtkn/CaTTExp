@@ -122,3 +122,82 @@ Not checked: the closing remark on πₙ(Sⁿ) (the Hopf family and the long exa
 | Item | Owner |
 |---|---|
 | W-1 to W-4, F-1 to F-3 | "Verify the repaired inner interchange proof" |
+
+## 7. Second addendum: Proposition 1a, §5.3 as rewritten, and §5.4 (PR 3138)
+
+*At the coordinator's request, as the note stood after PR 3138. As asked, I attacked step 3 of Proposition 1a and steps 3 and 5 of Theorem 7 hardest.*
+
+**Verdict.**
+- Proposition 1a, Theorem 7, Corollary 8, Proposition 9 and Theorem 10 all hold at argument level, without universes.
+- I found no wrong step. What is missing is listed below: the dependent eliminator of Q, a section on the core before (E′), the groupoid datum of Σ and S¹, and Lemma 6's restriction clauses. Lemma 6 in §5.2 still has the text it had before W-1 to W-4, and §5.3 step 5 needs W-2.
+
+### Proposition 1a
+
+- **A-1 (step 3 holds; name the eliminator).** "A map E → G over Q is given by a map Q → Fun(I, B′) whose ends classify E and G" asks for a *section* over Q, not a map out of Q into a fixed object.
+  - The section is the family P → Q, where P is the pullback of Fun(I, B′) → B′ × B′ along (χ_E, χ_G).
+  - Q's universal property gives sections by the usual argument:
+    1. P is a 1-category, as a pullback of 1-categories.
+    2. P is a model: ∗ lifts to h, [m] lifts to the square h(nm) ≡ h(n) ; [m], and the cells lift because the homs of P over a fixed arrow are propositions (squares in a 1-category with set homs).
+    3. So Q → P by initiality, and Q → P → Q ≡ 1 by (uniq).
+  - The note's "the laws hold because the homs are sets" is step 2 of that argument. Write the argument out, or cite it as the dependent eliminator of an initial model.
+  - The directions check: [m] ; [n] ≡ [mn], E transports n ↦ nm, and G transports f ↦ f ; [m], so h(n) := [n] satisfies h(nm) ≡ h(n) ; [m] by Q's own cell ✓.
+  - Fun(I, B′) works with either reading:
+    - With Fun the × function object, maps Q × I → B′ preserve transport, by (C1′).
+    - With the cotensor [⟦D¹⟧, B′], maps are lax, but B′'s 2-cells are invertible, since B′ is a 1-category, so lax and pseudo agree.
+    - Say which reading is meant. The second avoids (C1′).
+- **A-2 (step 6, and Proposition 1: (E′) needs a section on the core).** "It hits every object merely, so it is an equivalence by (E′)" skips a step. (E′) asks for s : Core(BM) → Q with f s ≡ ι, not for mere surjectivity.
+  - The step: Core(f) : Core(Q) → Core(BM) is fully faithful, so its fibres are propositions, and it is merely surjective. So its fibres are contractible, Core(f) is invertible, and s := Core(f)⁻¹ followed by ι.
+  - The same step is missing in Proposition 1, which my §3 passed too quickly.
+- Steps 1, 2, 4 and 5 ✓.
+  - Step 2 is Yoneda for the free fibration ∗ ↓ Q, as in §4.
+  - Step 5 uses Q's homs being sets (Q is a 1-category), and (uniq) for i ∘ s ≡ 1.
+  - The transformation clause via Fun(I, C) ✓, for the same reason as in A-1.
+
+### Theorem 7, as rewritten
+
+- **F-1 ✓.** It is in step 1. The order of composition is now stated and used consistently: σ(x) = mer(x) · mer(x₀)⁻¹, and the glue is (x, p) ↦ p · mer(x).
+- **F-3 ✓.** In step 5, z exists because T is contractible.
+- **F-2 is in substance, but the closing line contradicts it.**
+  - "A section over a glued object commutes with the glue" is the level-1 clause of (DESC), applied to the map from the terminal family T → T into code. Its cell ζ gives z(S, p · mer(x₁)) ≡ e_{x₁,p}(z(N, p)) ✓.
+  - So "what replaced the universe: descent in step 2, and nothing else" should read: descent in step 2, and its level for maps in step 5.
+- **Step 3 ✓, attacked.**
+  - D(x₁, x₂) is a family of 2n-types over X × X, so Lemma 6 applies at m = k = n.
+  - The two values at (x₀, x₀) are |x₀, c₁| and |x₀, c₂|, with c₁, c₂ : mer(x₀) ≡ mer(x₀) · mer(x₀)⁻¹ · mer(x₀) the two cancellations. They are joined by a coherence of the kernel, in the coherence case over (N, S, m : N ≡ S) with values identities ✓.
+  - Defining e at (x₂, r) by induction on r and by the truncation's universal property, in context (x₁, p), is fine.
+- **Step 4 ✓.** It needs Lemma 6's restriction at x₁ = x₀ (W-2) to know what e is there.
+- **Step 5 ✓, attacked.**
+  - z(N, refl) = |x₀, c|, with c the cancellation of σ(x₀).
+  - e_{x₁,refl}(|x₀, c|) is, by the induction on r in step 3, the transport along c of the value D(x₁, x₀). By W-2 that value is |x₁, the cancellation of mer(x₀) · mer(x₀)⁻¹ · mer(x₁)|.
+  - Transport along c turns it into |x₁, d| with d : mer(x₁) ≡ refl · mer(x₁). d is a composite of cancellations, so it is the unit path up to a coherence ✓.
+  - So z(S, mer(x₁)) = |x₁, refl| holds up to coherences that the kernel has.
+  - **W-2 is needed here, and Lemma 6 as stated does not give it.** Add the two restriction clauses to Lemma 6, with W-1, W-3 and W-4.
+- **Step 6 ✓.** The claim is a family of (2n−1)-types, then path induction on r.
+- **G-1 (Σ of a groupoid is a groupoid; S¹ too).** Theorem 7 treats ΣX and its path families as groupoid objects: (N ≡ y) is a family by G0, and so on. This needs ΣX to carry `grpd_1`. Proof:
+  - ⊤ and X are groupoids, so the pushout cocone factors through ι : Core(ΣX) → ΣX. The mer cells are of type ≡, so they factor too.
+  - Initiality then gives a section of ι, and ι is monic. So ι is invertible, and ΣX is a groupoid.
+  - The same argument works for S¹ = μ(X, x, ℓ : x ≡ x), which Proposition 9 needs as an input to Theorem 7.
+  - Add this as a lemma.
+
+### Corollary 8 ✓
+
+- "Respects composition" is functoriality of Ωᵏσ.
+
+### §5.4
+
+- *Connectedness of ΣX* ✓.
+  - Maps from ΣX into an (m+1)-type Z are, in every context, equivalent to Z. Taking Z := ‖ΣX‖ₘ₊₁ makes it contractible.
+  - It needs ΣX to be a groupoid (G-1) for ‖–‖ₘ₊₁.
+- *Proposition 9* ✓.
+  - Step 1 ✓. 2n = 0, so the fibres of σ are 0-connected, and (x, refl), (x, u) are merely equal. That gives u as σ of a loop, up to conjugation by the cancellation of σ(x).
+  - Step 2 ✓. y · x ≡ y uses the recursion's β-cells at x and at ℓ, and (uniq).
+  - Step 3 ✓, with two inputs to cite:
+    - (i) (DESC) at ≡ asks for Inv of the total map S¹ × S¹ → S¹ × S¹. This follows from "a map over a groupoid that is an equivalence on every fibre is an equivalence".
+    - (ii) Transport along mer(y) is the gluing equivalence, by ζ. That is again the restriction clause of F-2.
+  - τ ∘ σ ≡ 1 is a cell between unpointed maps. On π₁ it gives π₁(τ) ∘ π₁(σ) = conjugation by τσ(x) ≡ x. That is injective, and in fact the identity, since π₁(S¹) ≃ ℤ is abelian. So step 4 ✓.
+- *Theorem 10* ✓.
+  - For n ≥ 2: n ≤ 2(n − 1), and Corollary 8 applies at n − 1.
+  - "Generated by the identity" needs Ωⁿ Y ≃ (Sⁿ →∗ Y), from the adjunction Σ ⊣ Ω. That adjunction is the universal property of the pseudo pushout. Cite it.
+
+| Item | Owner |
+|---|---|
+| A-1, A-2 (with Proposition 1), G-1, the F-2 line, step 3's inputs (i)–(ii) in Proposition 9, Σ ⊣ Ω in Theorem 10; W-1 to W-4 still to be put into Lemma 6 | "Verify the repaired inner interchange proof" |

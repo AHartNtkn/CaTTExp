@@ -1,0 +1,48 @@
+-- kcheck: surface
+-- Vignette 50. Vignette 5 (associativity of addition on ℕ) as a user writes it
+-- under the surface relation ≈: every associator and unitor of vignette 5 is
+-- left out, and the elaborator inserts it (approx.rs gates each gap by NF′).
+import "prelude.ktt"
+
+let top := Lim{ | }
+let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+
+-- the generic model (step 1): its operations are Λ-terms
+let zero : top -> N := Lam(N; top; z)
+let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
+
+-- m + _ is the recursor at the model (N, m, succ)
+let add (m : top -> N) : N -> N := rec(N; N, m, succ)
+let plus (m n : top -> N) : top -> N := comp(n, add(m))
+
+-- the defining cells (J1 = β): m + 0 ⇒ m and (m + _) ∘ succ ⇒ succ ∘ (m + _)
+let add_z (m : top -> N) : comp(zero, add(m)) -> m := beta(N; N, m, succ; top; z)
+let add_s (m : top -> N) : comp(succ, add(m)) -> comp(add(m), succ)
+  := beta(N; N, m, succ; N; comp(rec(N; X, z, s), s))
+check "2 + 2 ⇒ 4, one step" (m : top -> N)
+  : comp(comp(zero, succ), add(m)) -> comp(comp(zero, add(m)), succ)
+  := whiskL(zero, add_s(m))
+
+let gen : N -> N := rec(N; N, zero, succ)
+let gen_id : gen -> id(N)
+  := vcomp(vcomp(eta'(N; gen),
+                 LamC(N; N; cone(N; N, zero, succ; X, z, s; rec(N; X, z, s);
+                                 beta(N; X, z, s; top; z),
+                                 beta(N; X, z, s; N; comp(rec(N; X, z, s), s))))),
+           eta(N; id(N)))
+let gen_id' : id(N) -> gen := inv_l(gen_id)
+
+let h_z (m n : top -> N) : comp(zero, comp(add(n), add(m))) -> plus(m, n)
+  := whiskR(add_z(n), add(m))
+let h_s (m n : top -> N) : comp(succ, comp(add(n), add(m))) -> comp(comp(add(n), add(m)), succ)
+  := vcomp(whiskR(add_s(n), add(m)), whiskL(add(n), add_s(m)))
+let assoc_maps (m n : top -> N) : comp(add(n), add(m)) -> add(plus(m, n))
+  := vcomp(whiskR(gen_id', comp(add(n), add(m))),
+           cone(N; N, zero, succ; N, plus(m, n), succ; comp(add(n), add(m)); h_z(m, n), h_s(m, n)))
+let plus_assoc (m n k : top -> N) : plus(m, plus(n, k)) -> plus(plus(m, n), k)
+  := whiskL(k, assoc_maps(m, n))
+check "associativity of addition" (m n k : top -> N) : plus(m, plus(n, k)) -> plus(plus(m, n), k)
+  := plus_assoc(m, n, k)
+let one : top -> N := comp(zero, succ)
+check "1 + (1 + 1) ⇒ (1 + 1) + 1" : plus(one, plus(one, one)) -> plus(plus(one, one), one)
+  := plus_assoc(one, one, one)

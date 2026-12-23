@@ -14,7 +14,7 @@
 
 | Item | Kind | The reason given | What happens to it | Open question, owner |
 |---|---|---|---|---|
-| five fibration types, (proj), (inst), (fib), certificates, stages | N | "`cocart` has one clause for each level of homs … No finite list of rules replaces that" (`fixed-marks-kernel.md` §3) | removed | fibrations by finite transport data. "Settle the kernel mark judgment" |
+| five fibration types, (proj), (inst), (fib), certificates, stages | N | "`cocart` has one clause for each level of homs … No finite list of rules replaces that" (`fixed-marks-kernel.md` §3) | removed | done: Fib(X), a finite list of cells (sheet §7) |
 | (FIB-tr), λ_c, λ°_c, (tr-mark), (tr-lift) | S, L | "It is not derivable from (CF-1), (CF-hom) and (CF-wh), which lift only families that factor through B × ⟦D¹⟧" (sheet §7). So it repairs the definition of the fibration types | removed with them, if transport is the definition | does (tr-lift) follow from transport on the lax comma? The same thread |
 | `gp°` and the structures attached to fillers | S | they supply elements of the fibration types | removed with them | the same |
 | the list Q(b) and the fibration motive in (ind) | S | "This clause is primitive. It says that the five fibration types are properties" (spec §3.2) | removed | none once a fibration is a context |
@@ -47,7 +47,7 @@
 | `mix(P\|Q)` | a definition, Inv(□_t). Wanted: a pseudo-natural transformation, and through (C1′) an arrow of A\ᵐB | keep the definition. It is no rule: §2.1. Its graded target clause is dropped |
 | (eqv) | an arrow with an inverse is an invertible cell. Wanted: using an equivalence that a user has proved | keep, as one operation: `invertible-cells-by-coherence.md` §2.1 |
 | (SLOT-coh): invertible cells anywhere, directed cells only in last slots | the condition was extended case by case. After the change the first half is the contraction | one condition for directed cells is open. "Settle chapter 8's multimap judgment" |
-| (DESC-univ) beside (DESC_{k+1}) | descent along the base, and for maps. One of them may follow from the other | open, S59. "Extend classifiers and fibration colimits" |
+| (DESC-univ) beside (DESC_{k+1}) | descent along the base, and for maps. One of them may follow from the other | done: (DESC-maps), one finite operation (sheet §7) |
 | the rules at v = −, by the duality D | every rule of §7 is there twice, through a program | shrinks with §7. Whether v = − follows from v = + is open |
 
 ### 2.1 `mix` and its clauses
@@ -122,7 +122,7 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
   F ::= K | X | μΣ′ | ∀Σ′        K over Γ;   Σ′ first, with X only in sources;   Σ′ last, with X only in targets
   ```
   "X" is any carrier of Σ, and "only in" speaks of the types of the entries. The terms inside are free. The action of h on μΣ′ and ∀Σ′ is the lift of the structure that h moves. ⊤, limits and A\F, F/A, A\ᵐF are cases of ∀Σ′. Tensors, products with K, |X|, coproducts and pushouts are cases of μΣ′. ∀Σ′ may itself be coinductive, as in streams of X.
-- *`lim`* expressions are those without μΣ′. *Linear* expressions are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint.
+- *`lim`* expressions are those without μΣ′. *Linear* expressions are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint. **Changed 2026-12-23:** the core is the last groupoid over Y, with the datum Inv(ev₁) allowed on the carrier. So |S| is no source any more, and linear expressions are X and N ×_P X (`what-could-still-go.md` §1.2, `sheet-as-one-design.md` §7).
 - *First:* every target is `lim`, and a **base** t, a structure over Γ, is displayed. Structures come with a morphism to t, and morphisms are over t. The structure map p : X → t may be used in the types of entries, as in (SORT) of the sheet. At the base itself p is 1, and in the type of a morphism p is moved by the cell that says the morphism is over t. When no object over Γ occurs in a target, t is ⊤ and is left out. *Without t the rule is false:* (X, z : ⊤ → X, p : X → A) has no first structure when A has two elements, since p(z) is preserved. A constant target does not preserve the empty limit.
 - *Last:* in each entry **exactly one** source is linear, and the other sources are over Γ. Targets are covariant. *Without "exactly one" the rule is false:* (X, m : (X, X ▸ A)) has no last structure, already for sets.
 - There is no condition on the terms inside Σ, which may use opaque definitions. With `lim` targets only, *last* would give the same polynomial examples in another form: the conatural numbers, X → ⊤ ⊔ X, are also a : X → {zero, succ} with b : X ×_A E → X. What would be lost are targets that are not polynomial, such as finite sets of elements of X, as in transition systems with finite branching.
@@ -178,7 +178,7 @@ This is the usual argument that a type with a centre and a contraction is contra
 
 **The type of a morphism is computed by a total program** (premise P2 of `decidability-new-kernel.md`). At a limit in T, and at an entry that is a cell, the ends are terms u that have to be moved along h. The program moves
 - an entry d by h_d, and a term over Γ by the identity;
-- a composite or a coherence by pasting the cells of its arguments. This is an instance of the coherence rule;
+- a composite or a coherence by pasting the cells of its arguments. One instance of the coherence rule for each argument, one after the other (`reviews/section-6-and-last-structures-check-2026-12-23.md` §1), when all object arguments are covariant; otherwise by the next line (A1 there);
 - everything else, that is S(h), T(h), other formers and opaque definitions, by nat_u(h), one instance of the rule with u displayed.
 
 So terms need no restriction. The first line cannot be replaced by nat_d(h): that these agree is a result of the lemma above, whose proof uses the program. *It is not circular:*
@@ -255,7 +255,7 @@ Cell(X)  :=  Core(last (W;   q : W → ℕ,   e : D ×_ℕ W → X))
 
 **The two rules.**
 ```
-(img)      g : G → L,   G a groupoid,   i : Inv(G → G ×_{Core(L)} G)            ⟹   Inv( G → Core(Img(g)) )
+(img)      g₀ : G → Core(L),   i : Inv(G → G ×_{Core(L)} G)                     ⟹   Inv( G → Core(Img(ι ∘ g₀)) )
 (cells)    f : X → Y,   i : Inv(Cell(f))                                       ⟹   Inv(f)
 ```
 In words: *a full image has no objects besides the given ones*, and *a map is an equivalence if it is one on cells of every dimension.* Each is one operation symbol for each component of Inv, with a finite arity.
@@ -290,6 +290,6 @@ In words: *a full image has no objects besides the given ones*, and *a map is an
 
 ## 4. Order
 
-1. The fibration types and what hangs on them (first four rows). Under way in "Settle the kernel mark judgment".
+1. The fibration types and what hangs on them (first four rows). **Done (2026-12-23):** Fib(X) is a finite list of cells, and descent is (DESC) and (DESC-maps) (sheet §7).
 2. Sheet §4 and chapter 3: witnesses, (ind), planar label, comparison cells of type ≡. This thread, on top of 1.
 3. Signatures and cones: labels, `acc`, V_d, filler tables of limits. "Rewrite the kernel summary sheet", on top of 2.

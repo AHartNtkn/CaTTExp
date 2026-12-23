@@ -8,7 +8,7 @@ For A in 𝒱 let ΣA be the 𝒱-category with two objects 0, 1 and homs ΣA(0,
 
 Let Cat_ω be the (∞,∞)-categories with inductively defined equivalences: the limit of … → Cat_(∞,2) → Cat_(∞,1) → 𝒮 along the functors that take the maximal sub-(∞,n)-category. It is the initial fixed point (Goldthorpe, arXiv:2307.00442). So each fixed point 𝒱 has a canonical functor J : Cat_ω → 𝒱, which preserves colimits and finite products and is compatible with the equivalences.
 
-An object K of 𝒱 is a **groupoid object** if the constant map K → K^I (cartesian exponential) is an equivalence. Say that **cells detect equivalences** in 𝒱 if every map f : X → Y for which
+The **groupoid objects** are the largest class of objects K of 𝒱 such that every 1-morphism of K is invertible and every hom object K(x, y) is again in the class. Spaces, as colimits of 1, are examples. Say that **cells detect equivalences** in 𝒱 if every map f : X → Y for which
 
   Map(K × Dⁿ, X) → Map(K × Dⁿ, Y)
 
@@ -20,7 +20,11 @@ is an equivalence, for all groupoid objects K and all natural numbers n, is itse
 
 *A sketch.* Let 𝒱₀ := Fun(Fin, 𝒮), the presheaves on the category Finᵒᵖ, which is the free category with finite products on one object g. A colimit-preserving functor out of 𝒱₀ that preserves finite products is the same as a choice of an object, the image of g. Let φ : 𝒱₀ → 𝒱₀-Cat be the one with φ(g) = Σg. Let 𝒱 be the colimit, among presentable ∞-categories and left adjoints, of 𝒱₀ → 𝒱₀-Cat → (𝒱₀-Cat)-Cat → …. Since 𝒱 ↦ 𝒱-Cat preserves such colimits, 𝒱 is a fixed point. Let G be the image of g. Then G ≃ ΣG.
 
-Let S := colim (∅ → Σ∅ → Σ²∅ → …). Then S ≃ ΣS, and there is a map S → G. One shows by induction on n that it is an equivalence on Map(K × Dⁿ, –), because a map from K × Dⁿ⁺¹ to ΣY consists of a decomposition of K into three pieces and a map from (the third piece) × Dⁿ to Y. But S → G has no section: G is compact, a map G → Σᵏ∅ is one of 2k constant ones, and the identity of G is not among these.
+Let S := colim (∅ → Σ∅ → Σ²∅ → …). Then S ≃ ΣS, and there is a map S → G. It is an equivalence on Map(K × Dⁿ, –) for all groupoid objects K, by induction on n:
+- An object of 𝒱 without points is ∅. So if x, y in K lie over 0 and 1 under a map K → ΣY, then K(x, y) = ∅, because a point of it would be an equivalence between 0 and 1. Hence a map K → ΣY is a decomposition of K into two pieces.
+- A map K × Dⁿ⁺¹ → ΣY is a decomposition of K into three pieces with, on the third piece K′, a natural family of maps K′(x, y) × Dⁿ → Y. Such families form a limit of spaces Map(K″ × Dⁿ, Y), with K″ a finite product of hom objects of K′, again a groupoid object.
+
+But S → G has no section: G is compact, a map G → Σᵏ∅ is one of 2k constant ones, and the identity of G is not among these.
 
 ## 3. The structure in question
 

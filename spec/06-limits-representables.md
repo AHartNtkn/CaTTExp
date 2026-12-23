@@ -131,7 +131,9 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 
 **What is wanted, and why no limit gives it.** A full sub-object of L is the full subcategory on some of its objects: it has all the arrows of L between them, in every dimension. No limit of this chapter is one. The full sub-object of the lax arrow object [⟦D¹⟧, Y] on the invertible arrows is not a marked cotensor of Y, for any shape (`notes/full-subobjects.md` §1, Theorem 1; **Agda-checked**, `Descent/InvNotMarkedCotensor`). Nor can it be stated by maps into it, as the core is (§6.9). That would need a cone entry with source the objects of the apex, W ↦ Core(W), which does not preserve colimits. So the full sub-object is given by maps **out of** it, an initial model, together with a rule, (img), that says what its objects are. A second rule, (cells), says when a map is an equivalence.
 
-**Families of objects.** A family of objects of L is a map g : G → L, with a `grpd_1` datum on G. It is **monic** if G → Core(L) is, that is, with an element of Inv(G → G ×_{Core L} G).
+**Families of objects.** A family of objects of L is a map g₀ : G → Core(L), and g := ι ∘ g₀ : G → L. It is **monic** if g₀ is, that is, with an element of Inv(G → G ×_{Core L} G). A map g : G → L from a groupoid G is a family, by (CORE-uni).
+
+*A monic family is a groupoid.* Let a : x → y be the universal arrow of G. Core(L) is a groupoid, so g₀ ▹ a is the arrow of some c : g₀x ≡ g₀y. g₀ is monic, so c lifts to c′ : x ≡ y. Contract c′. Then a and the constant arrow at x are two maps [⟦D¹⟧, G] ⊗ ⟦D¹⟧ → G that agree after g₀, so they are joined, and a is invertible (`notes/reviews/img-without-datum-check-2026-12-23.md`). So the datum of G is no premise of the rule.
 
 **The full image** is an initial model (chapter 9, §9.3), with no new rule:
 
@@ -142,7 +144,7 @@ Here c : [⟦D¹⟧, X] → (X × X) ×_{L×L} [⟦D¹⟧, L] is the comparison.
 
 **The rule (img).** *A full image has no objects besides the given ones.*
 ```
-(img)     L : ⋆,   G : ⋆ with a grpd_1 datum,   g : G → L,   i : Inv(G → G ×_{Core L} G)       ⟹   Inv( ⟨j⟩ : G → Core(Img g) )
+(img)     L, G : ⋆,   g₀ : G → Core(L),   i : Inv(G → G ×_{Core L} G)       ⟹   Inv( ⟨j⟩ : G → Core(Img(ι ∘ g₀)) )
 ```
 **The rule (cells).** *A map is an equivalence if it is one on cells of every dimension.*
 ```
@@ -199,18 +201,20 @@ By initiality Img is left adjoint to Core, between the monic families G → Core
 
 ## 6.9 The groupoid core, defined
 
-The groupoid core of an object is a limit term, exported as an opaque definition (chapter 1, §1.6). (`notes/core-and-points-operations.md` §§2B, 2C, checked in `notes/reviews/wanted-results-and-core-2c-check-2026-12-23.md` and `notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`.)
+The groupoid core of an object is a last structure, exported as an opaque definition (chapter 1, §1.6). (`notes/core-and-points-operations.md` §§2B, 2C, checked in `notes/reviews/wanted-results-and-core-2c-check-2026-12-23.md` and `notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`.)
 
-**Definition.** G is a **groupoid** if it has the `grpd_1` datum: for the generic arrow f : x → y of G there are c_f : x ≡ y and r_f : |c_f| ≡ f. The **free groupoid** on W is the initial model |W| := μ(Y; η : W → Y; c; r), with c and r the datum of Y: over the universal arrow ev : src → tgt of Y, c : src ≡ tgt and |c| ≡ ev. These two entries are an inversion, so |W| is a linear source over W (chapter 9, §9.3), and
+**Definition.** G is a **groupoid** if it has the `grpd_1` datum: for the universal arrow ev : src → tgt of G there are c : src ≡ tgt and d : |c| ≡ ev. The core of Y is the last groupoid with a map to Y, and the **free groupoid** on W is the first groupoid with a map from W:
 ```
-Core(Y) := ∀(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
+Core(Y) := ∀(X;  ι : X → Y;  c : src ≡ tgt,  d : |c| ≡ ev)
+|W|     := μ(X;  η : W → X;  c : src ≡ tgt,  d : |c| ≡ ev)
 ```
-So a map W → Core(Y) is a map |W| → Y. *Example.* For Y = ⟦D¹⟧ the core has the two ends and no arrow between them, since a map |W| → ⟦D¹⟧ sends every arrow of W to an identity.
+The datum on the carrier of a last signature is allowed by chapter 9, §9.3 ("The carrier datum"). So Core(Y) is a groupoid by (form), and a map Z → Y from a groupoid Z factors through ι, uniquely, by (lift) and uniqueness (the datum is a property, so every map between groupoids over Y is a morphism).
+
+A map W → Core(Y) is a map |W| → Y, since both are maps |W| → Core(Y). *Example.* For Y = ⟦D¹⟧ the core has the two ends and no arrow between them, since a map |W| → ⟦D¹⟧ sends every arrow of W to an identity.
 
 **Derived.** Write Z for a groupoid.
-- *Reflection.* Maps |W| → Z are the same as maps W → Z, by initiality. The datum is a property, so every map under W is a map of models. So |Z| ≃ Z, and every map Z → Y factors through ι.
-- *(CORE-grpd).* Core(Y) is a groupoid. Maps W ⊗ ⟦D¹⟧ → Core(Y) are maps |W ⊗ ⟦D¹⟧| → Y, and |W ⊗ ⟦D¹⟧| ≃ |W|, since both have the same maps into every groupoid. So [⟦D¹⟧, Core(Y)] ≃ Core(Y).
-- *ι is monic.* Let f, g : |W| → Y agree on W by a cell t. Their equaliser E with a cell of type ≡ is a groupoid, because |W| is one and Y → [⟦D¹⟧, Y] is monic (the corollary of Lemma E⁺ in `notes/invertible-cells-by-coherence.md` §4, by (eqv)). So (η, t) : W → E extends to a section of E → |W|, and f ≡ g by a cell that is t on W.
+- *Reflection.* Maps |W| → Z are the same as maps W → Z, by initiality.
+- *ι is monic.* Let f, g : V → Core(Y) and t : ι ∘ f ≡ ι ∘ g. Core(Y) is a groupoid, so f and g extend to f̂, ĝ : |V| → Core(Y). The equaliser E of ι ∘ f̂ and ι ∘ ĝ, with a cell of type ≡, is a groupoid, because |V| is one and Y → [⟦D¹⟧, Y] is monic (the corollary of Lemma E⁺ in `notes/invertible-cells-by-coherence.md` §4, by (eqv)). So (η, t) : V → E extends to a section of E → |V|. So ι ∘ f̂ ≡ ι ∘ ĝ by a cell that is t on V, and f̂ ≡ ĝ by uniqueness.
 
 **Rules by name.**
 ```
@@ -222,11 +226,11 @@ So a map W → Core(Y) is a map |W| → Y. *Example.* For Y = ⟦D¹⟧ the core
 - *(CORE-cons)* is that ι is monic.
 - *(CORE-uni)* for W a groupoid is the definition. For a general W it uses (gen) (§6.8). Let P := W ×_Y Core(Y), with projection v : P → W. v is monic. It is fully faithful, since h ∘ ã is of type ≡ for the universal arrow ã of W, and lifts along ι. ι_W lifts to P. So v is an equivalence by (E′) (`notes/core-and-points-operations.md` §2B).
 
-*Order of definitions.* Limits and initial models, then |W| and Core(Y) with its derived properties, then the full image and (gen), then (CORE-uni) for a general W.
+*Order of definitions.* Limits and initial models, then Core(Y) and |W| with their derived properties, then the full image and (gen), then (CORE-uni) for a general W.
 
 *Universal property.* Core(Y) is the coreflection of Y into groupoids.
 
-*Why the core is not one of the lax-functorial formers.* It does not act on non-invertible transformations (`notes/groupoid-core.md` Proposition N1; test case **Agda-checked**, `Descent/WideSemantic`). Here this comes from |W|: a non-invertible transformation out of |W| is not given by one out of W.
+*Why the core is not one of the lax-functorial formers.* It does not act on non-invertible transformations (`notes/groupoid-core.md` Proposition N1; test case **Agda-checked**, `Descent/WideSemantic`). Here this comes from the datum on the carrier: a non-invertible transformation between maps into Y does not lift to maps into a groupoid.
 
 **Semantics.** In Cat_ω, Core(Y) is the maximal sub-∞-groupoid (`groupoid-core.md` §1.4, Theorem P, independently checked). The derived rules hold wherever the rules they use hold: in the coinductive model, in the marked gluing, and in C (`notes/kernel-soundness.md` §53.2; no cell of type ≡ comes from an infinite tower, chapter 3, §3.2). The duality D_S sends Core(Y) to Core(Y^D).
 
@@ -234,7 +238,9 @@ So a map W → Core(Y) is a map |W| → Y. *Example.* For Y = ⟦D¹⟧ the core
 
 **Status.** The rules are derivations at argument level, checked. Agda: `Descent/WideSemantic` for the universal property in locally posetal 2-categories. The binder former `Binder/Sub` encodes a former that the kernel no longer has. Its results are about that former. Rocq: no comprehension former.
 
-**The k-cores.** With the `grpd_k` datum in place of `grpd_1`, the free `grpd_k` object |W|_k is a linear source over W, and T_k(Y) := ∀(e : |W|_k → Y) is the largest `grpd_k` object in Y: every map from a `grpd_k` object factors through T_k(Y) → Y.
+**The k-cores.** With the `grpd_k` datum in place of `grpd_1`, T_k(Y) := ∀(X; ι : X → Y; X `grpd_k`) is the largest `grpd_k` object in Y: every map from a `grpd_k` object factors through T_k(Y) → Y.
+
+*Earlier form.* Until 2026-12-23 the core was the limit ∀(e : |W| → Y), and |W| was allowed as a source of a last signature. The two are the same object, since W → |W| is first among the maps from W to groupoids.
 
 ## 6.10 Abstraction over the points of a groupoid (removed)
 

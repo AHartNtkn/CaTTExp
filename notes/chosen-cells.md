@@ -58,11 +58,11 @@ The last two are the ones that are easy to write by accident, since they read as
 |---|---|---|---|
 | entries of a signature | variables, with the comparisons d°, r° with the base | | inputs, not choices. A morphism has a component at each |
 | (form), (lift) | the object and its structure; the morphism [σ], with a cell for each entry | another morphism υ → σ (first), σ → υ (last) | (F): Lemma U of `ad-hoc-primitives.md` §2.3 joins any two, at every level |
-| (unit) | [υ] ≡ 1 | the cell that Lemma U gives | (F), by Lemma U one level up |
+| (unit) | [υ ; f] ≡ f, with [υ] ≡ 1 as a case | the cell that Lemma U gives | (F), by Lemma U one level up |
 | (nat) | nat_c(h) | h_d at an entry d; the pasting at a composite; nat_c(f) and nat_c(h) at f ; h; any other cell natural in h | (F): (nat-β) determines nat_c(h), so each of these is joined to it (the Lemma and "Composites", §2.3 there) |
-| (nat-β) | nat_c(1_σ) ≡ the coherence cell | a loop on nat_c(1_σ) that is given for every c, for example by (nat-β) for a composite | (F) for the cells that are natural in c and σ, by the same lemma one dimension up |
+| (nat-β) | nat_c(1_σ) ≡ the unit cell | a loop on nat_c(1_σ) that is given for every c, for example by (nat-β) for a composite | (F) for the cells that are natural in c and σ, by the same lemma one dimension up |
 | (uniq) (derived) | u(θ), with π ∘ u(θ) ≡ θ | another cell with the same image | (F), by the theorem of `brep-without-higher-cells.md` §2 |
-| (shape) | rec ϑ with its cell, and rec(f\|_Θ) ≡ f | another map with the same restriction | (F): the two lines are inverse operations over Γ |
+| (shape), an instance of (lift) and (unit) | rec ϑ with its cell, and rec(f\|_Θ) ≡ f | another map with the same restriction | (F): the two lines are inverse operations over Γ |
 | (higher) (derived) | Λ on cells, with its comparison | η; naturality of Λ | (F). η and (C1) are derived, not given |
 | the binder ∀Δ.Φ of older notes (derived) | β_σ, cone_h, u and w | | terms now. §§3.1, 3.2 are about the kernel that had them as rules |
 | Legs at labelled entries | an element of Inv(r) for the leg r | another element of Inv(r) | (P) |
@@ -102,7 +102,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | Rule | Cells it introduces | A second cell with the same boundary | Verdict |
 |---|---|---|---|
 | (SLOT-coh) and (SLOT-coh⊗), all forms (bare, `inv` cells, rewriting and cylinder; `slot-coherence.md` §2.6; tensored form over Π ⊗ J, §2.7, whose (HR) cells are also identities semantically, `kernel-soundness.md` §41.1, joined to any other by (K)) | coherences for planar substitution; over a cylinder, the (HR) comparisons | another (SLOT-coh) head with the same boundary; **a slot-law cell built through BREP's rows (Lemma R) with the same boundary** | (K) against other heads. Against BREP-built cells: **open**. They are not joined by any given rule (`reviews/slot-coh-rewriting-collapse-test-2026-12-22.md` §3; owner "Settle chapter 8's multimap judgment") |
-| (A1), (C1′) | witnesses for (path) at canonical comparisons | | (P) |
+| (prod), so (A1) and (C1′) | witnesses for (path) at canonical comparisons | | (P) |
 | (target), (source), (cut), (MIX-intro), derived | elements of Inv(□_t) | | (P) |
 | (transport) | an element of Cocart built from given data; no cell is introduced | – | (P) |
 | (CONN) | witnesses for (path) at two fixed squares | | (P) |

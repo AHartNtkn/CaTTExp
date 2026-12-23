@@ -2,6 +2,8 @@
 
 *2026-12-23, "Settle the kernel mark judgment". Start from the form of D4, the comparison of map objects, as the coordinator asked, for "Move the formalization to Rocq" (the coordinator's request: "the finite fibration data first, then the rule"). It is a plan, not a proof. The rule is `kernel-summary.md` §7. The argument-level sources are `descent-from-algebras.md` §§1–2, `descent-and-what-it-gives.md` §1 and `descent-finite-colimits.md`. Nothing here uses `Kernel/` or `Descent/`. Those stay as records of the old rules (`port-scope.md`, N12/N14 note).*
 
+**Update 2026-12-23.** A comparison form of descent, (universal) + (effective) (`what-could-still-go.md` §2), is preferred once its case → is written out and its Proposition B is read (`reviews/descent-comparison-form-check-2026-12-23.md`). D1–D2 serve both forms, so start with them, and hold D3–D4 until the form is settled.
+
 ## 0. What goes in, and what does not
 
 - **In the kernel:** one operation symbol (DESC) at T ∈ {→, ≡}, with its levels k ≥ 1, and its cartesian image under the duality D. It is a `former` of `Core/Syntax.v` with a table entry: an arity context, a type and a decidable validity test, like any operation symbol (`Core/Definitions.v`, `Core/Registry.v`).

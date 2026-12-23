@@ -138,6 +138,13 @@ proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
 "nat-β" = "both are the coherence cell, by (nat-β) for rec c and for u"
 
 [[rule]]
+name = "shape"
+proof = "notes/reviews/sheet-as-one-design-s2-check-2026-12-23.md"
+[rule.uses]
+"lift" = "The instance Δ_Θ, with the points placed as x : ( ▸ X). [σ] is rec ϑ"
+"unit" = "(unit) at f is recη"
+
+[[rule]]
 name = "uniqueness of morphisms"
 proof = "notes/ad-hoc-primitives.md"
 [rule.uses]
@@ -167,7 +174,7 @@ proof = "notes/brep-without-higher-cells.md"
 name = "×-out"
 proof = "notes/chapter8-brep.md"
 [rule.uses]
-"C1′" = "(×-out) is C1′ followed by INIT for μ(X, m : (A, W ▸ X) mix)."
+"prod" = "(×-out) is C1′ followed by INIT for μ(X, m : (A, W ▸ X) mix)."
 "lift" = "The two evaluation rows are the REP instances themselves"
 "higher" = "and the higher clause gives every n"
 
@@ -175,7 +182,7 @@ proof = "notes/chapter8-brep.md"
 name = "unit row"
 proof = "notes/chapter8-brep.md"
 [rule.uses]
-"A1" = "**A1:** the map I → lim_ε given by lim_ε's `uni` is invertible"
+"prod" = "**A1:** the map I → lim_ε given by lim_ε's `uni` is invertible"
 "lift" = "The unit row is INIT for μ(X, x : ( ▸ X)) in the same way."
 
 [[rule]]
@@ -264,8 +271,8 @@ proof = "notes/invertible-cells-by-coherence.md"
 name = "CORE-cons"
 proof = "spec/06-limits-representables.md"
 [rule.uses]
-"constant map monic" = "because |W| is one and Y → [⟦D¹⟧, Y] is monic"
-"form" = "extends to a section of E → |W|"
+"constant map monic" = "because |V| is one and Y → [⟦D¹⟧, Y] is monic"
+"form" = "extends to a section of E → |V|"
 "uniq" = "*(CORE-cons)* is that ι is monic."
 
 [[rule]]
@@ -278,7 +285,7 @@ proof = "spec/06-limits-representables.md"
 name = "CORE-uni"
 proof = "spec/06-limits-representables.md"
 [rule.uses]
-"full" = "For a general W it uses (gen) (§6.8)."
+"cells" = "For a general W it uses (gen) (§6.8)."
 "CORE-cons" = "v is monic."
 "lift" = "*(CORE-uni)* for W a groupoid is the definition."
 
@@ -290,16 +297,6 @@ proof = "spec/08-closed-structure.md"
 "INV-fac" = "For P: every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."
 
 # ---------------------------------------------------------------- bounded objects
-
-[[rule]]
-name = "(A1) from (a′)"
-removes = "A1"
-circular = "Since (CEN) is adopted, (a′) is derived, and its derivation uses the unit row at ⊤, which is (A1)."
-proof = "notes/primitive-rules.md"
-[rule.uses]
-"a′" = "The degenerate arrow 𝟙 → [⟦D¹⟧, 𝟙] lifts through κ₁."
-"lift" = "by the uniqueness of the initial model 𝟙"
-
 
 # ---------------------------------------------------------------- transport and fibrations (sheet §11)
 

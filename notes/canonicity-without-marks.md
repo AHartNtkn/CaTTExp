@@ -16,10 +16,11 @@
 | fibration types, (fib), πᵢ, inst | §5: a displayed property, proved level by level | none beyond §56 of `kernel-soundness.md` |
 | FULL | §6 | none |
 
-Three further results:
+Four further results:
 1. **Canonicity at ≡ (Theorem 5).** For a pasting context Θ, every closed c : e_Θ w ≡ e_Θ w′ is ≡ to e_Θ of a coherence. So w and w′ have the same strict value. The present kernel states this only for cells with a mark.
 2. **(ind) with motive ⋆ adds nothing (Proposition 4).** It can be defined as the constant object d, and if it is a rule its value is ≡ to d. So P9 of the degenerate-instances review needs no soundness row.
 3. **Naturality of every term along ≡ comes from the type theory** (§4.2). Types with ≡, refl and (ind) form a path category. Today this is proved head by head, for `inv` cylinders.
+4. **The gluing needs no right maps (§7.1).** The reflections in the rows for ⊗, colimits, INIT, descent and localization go.
 
 ## 1. The syntactic side
 
@@ -180,7 +181,29 @@ For w, w′ objects, w = w′ and c ≡ refl. **So in ⟦Θ⟧ the kernel proves
 
 **What drops out:** H6b; transfer of `inv` and `ps` in §39.4; §39.6 for `inv`; the comparison q and the supplied comparisons of §46.3; the set-up of `mark-schemes.md` §9 for marks that are now types.
 
-**A possible further saving, not used.** Displayed objects are taken with s a *right* map, so that towers over marked cells are equivalences. If no row reads a tower as an equivalence, every map s may be allowed, and the reflections in the rows for ⊗, colimits and INIT go. By §§3 and 5 none of the rows here reads one. Descent (Part III) uses rightness in several places, and I have not checked whether it needs it.
+### 7.1 Right maps are not needed
+
+In the present proof the comparison s : S → GX of a glued object is a *right* map, and several formers are followed by a reflection into right maps (Part II of the marked gluing). A map is right when a tower upstairs over equivalences has an equivalence as its root.
+
+> **Proposition 6 [argued].** For the rules of S101, every map s may be allowed. The gluing is then the plain comma C ↓ G, and no former needs a reflection.
+
+*Argument.* Go through the uses of the right class.
+
+| Use | Without it |
+|---|---|
+| the clock (Part II §3), towers of `inv` (§39.6) | no rule concludes ≡ from a tower |
+| equivalences of glued cells are detected in both components | true in any pullback of complete ∞-categories |
+| ⊗ | displayed part S ⊗ T → GX ⊗ GY → G(X ⊗ Y), the usual gluing along a lax monoidal functor |
+| residuals, limits, FULL | the pullbacks of the present table; they never needed a reflection |
+| colimits | colim S_i → colim GX_i → G(colim X_i) |
+| INIT | the initial algebra for displayed sources and targets in the slice C/G(M₀). The slice is presentable, and S′ is the plain functor |
+| descent (Part III §2) | the displayed base is the colimit S₀ itself. Over S₀ the data are already "exactly a strong arrow into the restriction of P". The step that extends them along the left map S₀ → S is not needed, nor is the condition on the fibre maps d_z. Pseudo universality is the ordinary one over S₀ |
+| (LOC-fib) (Part III §3) | the fibrewise localization in C with its map to the syntactic one. The factorization step goes |
+| the fibration structures | §5: finite levels |
+
+What Part III §1 does on the syntactic side is unchanged. ∎
+
+By `kernel-soundness.md` §53.2 the present kernel has no tower source of `inv` either. So the same simplification should hold for it, if (FIB-coind) is read as in §5 and not through the tower test. This also makes the pair structure on the gluing the standard one in §57.1 (W3), but (Syn-Pair) clause 1 is still needed.
 
 ## 8. What a check should read first
 
@@ -189,3 +212,4 @@ For w, w′ objects, w = w′ and c ≡ refl. **So in ⟦Θ⟧ the kernel proves
 3. §5, the induction on n across the stages, for a certificate with ∀-clauses.
 4. §4.3 at path: that the witness may be forgotten also when it contains bound variables.
 5. Lemma 2 at multimap types and at A = ⋆.
+6. Proposition 6, first the rows for INIT and descent.

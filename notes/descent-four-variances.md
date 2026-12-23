@@ -109,6 +109,8 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 
 ## 7. The mirror of (cells), (img), `grpd_k` and `trunc n` (V-3, V-5)
 
+*[Superseded for closure, 2026-12-23: the sheet now states (cubes) in place of (cells), and cubes have no side, so the mirrors of (cubes) and (img) follow without Lemma R or Lemma G (`cubes-in-place-of-disks.md`, read). §§7 to 9 stay as the record of the disk route. Lemma G and (swap) are kept at low priority.]*
+
 *At the coordinator's request, after the second reading (V-3 to V-5). Argument level. Read once (`reviews/mirror-cells-img-check-2026-12-23.md`); V-3a rewritten after it, unread.* These four have one-sided definitions in their types: the disks D are built with a cell after the object, and Img and `grpd_k` use the cotensor at ◁. Their mirror images follow from the present forms and Lemma R below, which identifies the mirror disks with the disks. No new rule is needed.
 
 **V-3a. The mirror disks are the disks.** *[Rewritten after `reviews/mirror-cells-img-check-2026-12-23.md`, M-1 and M-2. The first version used Lemma 3 of `literature-rows-written-out.md` §1, which is the wrong quotient.]*
@@ -247,3 +249,17 @@ The right side, (I₂′, V, I₁′ ▸ Z), unfolds in the same way to a cell r
 | Other uses | none beyond closure | every statement that moves a shape input past an object, such as homs of iterated suspensions on both sides |
 
 The schema is the smaller change to the sheet. (swap) is the stronger result: it says something true about the tensor that no rule now says, and it removes the open question for (cells) and (img). By standard 14, (swap) has to earn its place by a wanted result beyond the mirror. I know of none yet. **So I recommend the schema of §8.3, with (swap) recorded as the rule that would prove the two sides equal.** If a wanted result appears that moves a shape input past an object, (swap) should be judged again.
+
+## 10. Do cubes help with (effective) on one side from the other?
+
+*At the coordinator's request, after `cubes-in-place-of-disks.md`. Argument level, unread.*
+
+**Answer: they remove nothing from that question, but they make its first case small.** For (cells) the side was in the *base* of the statement, the disks, and cubes have no side because I ⊗ Q_k ≃ Q_{k+1} ≃ Q_k ⊗ I is just associativity. In (effective) the side is in the *families*: Fib at ◁ uses the comma with the cell after W, and Fib at ▷ the one before. §2's obstacle was that every internal construction keeps the side of a family, and that is not about disks. So cubes do not give a derivation.
+
+**What they do give: the two cylinders agree on cubes.** Over a base A = Q_k, the cylinder of (effective) at ◁, A ⊗ I, and the one at ▷, I ⊗ A, are the same object Q_{k+1}, by Lemma 1 of `cubes-in-place-of-disks.md`. So on cubes the question has no side in its base, only in its families. Families over I are the same at both sides (§1, over a base with no 2-cells). So the first case where (effective) at ▷ says something not obviously given by (effective) at ◁ is A = I, the base being the square Q₂:
+
+> *Do families at ▷ over the square I ⊗ I glue, along the first factor, from two families at ▷ over I and any map between them over I?*
+
+Here a family at ▷ over I is a functor E₀ → E₁, and (effective) at ◁ glues families at ◁ over the same square along the second factor. That is a finite question about one square, so it can be attacked by hand: either a derivation for this A, or a model that satisfies the kernel and fails it here. Neither is done. A derivation for A = I would not yet give the general case: (effective) is about a variable A, and families over a variable base are not determined by their restrictions to cubes.
+
+**Status.** The question stays open, owned by this thread. The next step is the square.

@@ -349,7 +349,7 @@ read = "091e0169aa7e"
 proof = "notes/marks-soundness.md"
 proves = "*(MIX-intro)*: two-sided Lemma L"
 conditions = [
-  { proof = "if sq(t; a, b) is `inv` for generic X, Y, a, b that t, A, W and Z do not mention", rule = "sq(t; a, b) invertible for generic X, Y, a, b", in = "spec/08-closed-structure.md" },
+  { proof = "if sq(t; a, b) is `inv` for generic X, Y, a, b that t, A, W and Z do not mention", rule = "sq(t; a, b) invertible for generic X, Y, a, b", in = "notes/spec-status.md" },
 ]
 
 [[rule]]
@@ -359,8 +359,8 @@ proof = "notes/chapter8-brep.md"
 proves = "**Lemma R [argument level].**"
 where = ["cut and directed-cut rules (GB-cut), (GB-dcut)"]
 conditions = [
-  { proof = "the ball b of (GB-cut) and the cell b of (GB-dcut) come with an element of Inv(□_b), read on b itself", rule = "the multimap or cell that is cut must have the gap condition, read on the cell itself", in = "spec/08-closed-structure.md" },
-  { proof = "a cut never moves a directed shape input past the bound object", rule = "a cut never moves it past the bound object", in = "spec/08-closed-structure.md" },
+  { proof = "the ball b of (GB-cut) and the cell b of (GB-dcut) come with an element of Inv(□_b), read on b itself", rule = "the multimap or cell that is cut must have the gap condition, read on the cell itself", in = "notes/spec-status.md" },
+  { proof = "a cut never moves a directed shape input past the bound object", rule = "a cut never moves it past the bound object", in = "notes/spec-status.md" },
 ]
 
 # ---- Derived rules (§11 of the sheet) ----

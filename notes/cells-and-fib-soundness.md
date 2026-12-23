@@ -42,6 +42,8 @@ Each step is an equivalence of spaces over the previous one, so the composite is
 
 ### 1.3 The `grpd_k` datum on a carrier
 
+*Update 2026-12-23 (`reviews/cells-of-structures-check-2026-12-23.md` §6, PR 3287).* The fix goes in the rule's text, not into a clause of its own. Every entry whose source is not X keeps the apex description, its value at (W, ⟦D¹⟧). That covers the datum on C₁X, the sources A × X and N ×_P X, and directed cells in another gap. For the datum, the apex value says that every cell of level ≥ k of W ⊗ I → Y is invertible, which is the Inv below, so the counterexample does not arise. The same review checks that k = 1 gives all k, so soundness needs checking only at arrows between maps.
+
 > *In the spec's version (2026-12-23)* the clause for arrows leaves out carriers with the datum, so this fix is not needed there (`cells-of-structures.md` §5.2).
 
 - Core(Y) = ∀(X; ι : X → Y; Inv(ev₁)). Its Φ₀ = (ι) has U₀ = Y. The datum has a source C₁X, which is not linear, and it is a property of the carrier, so the recursion of §5.1 gives it no component.

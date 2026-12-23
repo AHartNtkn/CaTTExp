@@ -160,7 +160,7 @@ The full sub-objects have the cells of dimension 1 and 2 of the whole objects. S
 
 ### 3.2 The same for whole objects
 
-*Added after the reading of §3.1, **unread**.* C is a 2-category and A any object. Let **Lax(A, C)ʳ** have the maps A → C as objects and the lax transformations whose components are right adjoints as arrows, and let **Oplax(A, C)ˡ** have the oplax transformations whose components are left adjoints. Here both are (∞,1)-categories: their 2-cells are the invertible modifications.
+*Read (`reviews/mates-as-an-equivalence-check-2026-12-23.md`): it holds, given that the E_m of step 2 form one family over Δ (N-1 there). That is [`fibrewise-tensor.md`](fibrewise-tensor.md) §3, by its Theorem T, **unread**.* C is a 2-category and A any object. Let **Lax(A, C)ʳ** have the maps A → C as objects and the lax transformations whose components are right adjoints as arrows, and let **Oplax(A, C)ˡ** have the oplax transformations whose components are left adjoints. Here both are (∞,1)-categories: their 2-cells are the invertible modifications.
 
 > **Theorem 14.** Lax(A, C)ʳ ≃ (Oplax(A, C)ˡ)ᵒᵖ, by the identity on objects and the adjoint of each component on arrows.
 
@@ -176,9 +176,9 @@ The full sub-objects have the cells of dimension 1 and 2 of the whole objects. S
    - to L: restrict to the pairs i ≤ j. There the arrows in j are inverted, so what is left is the chain i ↦ θ(i, w, j) for any j ≥ i. The pairs i ≤ j are respected by φ, so this is natural. *Restriction to j = m would not be, since φ need not keep the last element.*
    - to R: restrict to the pairs i ≥ j, in the same way.
 4. *E_• is Segal.* For m = 2, [2] ⊗ W ⊗ [2]ᵒᵖ is glued from four squares over W. Two of them are the squares of units of the two adjunctions. In the third all arrows in j are inverted, and in the fourth all arrows in i. A cell that is inverted in one direction is a map out of ⟦D¹⟧ ⊗ W, or W ⊗ ⟦D¹⟧, so these two are determined by an edge that they share with a square of units. The condition on the pair 0 < 2 holds then: its square is the pasting of the two units, which is the unit of the composite adjunction. So E₂ ≃ E₁ ×_C E₁, and in the same way for every m.
-5. *Conclusion.* E_m → L_m and E_m → R_m are equivalences for m = 0, where all three are C, and for m = 1, by Theorem 13. All three are Segal, so they are equivalences for every m. Taking maps out of A gives the equivalence of the families of chains, and Theorem B the equivalence of the categories. ∎
+5. *Conclusion.* E_m → L_m and E_m → R_m are equivalences for m = 0, where all three are C, and for m = 1, by Theorem 13. All three are Segal, so they are equivalences for every m. Taking maps out of A gives the equivalence of the families of chains, and Theorem B the equivalence of the categories. The groupoid of objects is that of the maps A → C on both sides: an invertible lax transformation is |c| for a cell c : F ≡ G, and its components are adjoints, so X₀ is complete already. ∎
 
-*What is left.* Lax(A, C)ʳ with **all** modifications as 2-cells, which is Theorem 4.3.6 of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971). There the 2-cells are reversed too. This needs a category from homs that are themselves categories (`objects-from-homs.md` §4), and it waits for that.
+*What is left.* Both sides exist with **all** modifications as 2-cells, by Theorem A of `objects-from-homs.md`: Lax(A, C)ʳ is L_S for L := A\C and S the arrows whose components are right adjoints, and Oplax(A, C)ˡ is L_S for L := C/A. What is not derived is their equivalence, which reverses arrows and 2-cells and is Theorem 4.3.6 of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971). It waits for homs that are categories (`objects-from-homs.md` §4).
 
 ## 4. Recognition
 

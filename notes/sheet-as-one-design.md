@@ -103,8 +103,8 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 |---|---|---|---|
 | 1 | (shape) becomes (lift) and (unit) with side inputs | §2 here | waits for a reading: "Rewrite the kernel summary sheet" |
 | 2 | the unit law is assumed once, as n = 0 of (prod) | §3 here, §1.1 there | below. Goes in with 1 |
-| 3 | \|W\| is no source any more: Core(Y) is the last groupoid over Y. A linear expression is X or N ×_P X | §1.2 there | sound (`reviews/core-as-last-groupoid-soundness-2026-12-23.md`) and natural (`theorem-r-proof.md` S.6′). Waits for canonicity. The rule has to say: a last signature may have Inv(ev_k) on the carrier |
-| 4 | one groupoid datum, Inv of the universal k-cell. Over a base, of the universal vertical k-cell | §1.3 there | the same |
+| 3 | \|W\| is no source any more: Core(Y) is the last groupoid over Y. A linear expression is X or N ×_P X | §1.2 there | sound (`reviews/core-as-last-groupoid-soundness-2026-12-23.md`) and natural (`theorem-r-proof.md` S.6′). and it makes canonicity simpler (`canonicity-new-kernel-assembled.md` §16). **In the spec** |
+| 4 | one groupoid datum, Inv of the universal k-cell. Over a base, of the universal vertical k-cell | §1.3 there | **in the spec**, with 3 |
 | 5 | (img) takes g₀ : G → Core(L), and no datum of G | §1.4 there | read twice, **in the spec** (`reviews/img-without-datum-check-2026-12-23.md`) |
 | 6 | descent as the comparisons (universal) and (effective) | §2 there | read at ≡, and it holds (`reviews/descent-comparison-form-check-2026-12-23.md`). Waits for the case →: "Find what was smuggled into the kernel". Then Theorem R and canonicity |
 | 7 | cartesian descent as a sign, whatever its form | §4 here | text only. Goes in with 6 |

@@ -195,6 +195,8 @@ Core/MultimapExamples.v
 Core/ShapeInputs.v
 Core/ConeLists.v
 Core/ConeListsExamples.v
+Core/Mix.v
+Core/MixExamples.v
 Core/MultimapStructures.v
 Core/MultimapStructuresExamples.v
 Core/Cones.v

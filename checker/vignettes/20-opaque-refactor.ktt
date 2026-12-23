@@ -1,10 +1,10 @@
--- Vignette 20. The refactoring test for sealed definitions: the same
+-- Vignette 20. The refactoring test for opaque definitions: the same
 -- client as vignette 19, unchanged, over a different implementation of
 -- addition (add(m) := gen ; rec(N; N, m, succ), opaque/add-v2.ktt).
 import "opaque/add-v2.ktt"
 import "opaque/client.ktt"
 
--- the same change without a seal breaks the clients that used the
+-- the same change without an opaque block breaks the clients that used the
 -- unfolding: vignette 05 proves add_z by β of the recursor, which is not a
 -- cell of the new add
 let add_t (m : top -> N) : N -> N := comp(gen, rec(N; N, m, succ))

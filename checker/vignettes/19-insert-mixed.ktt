@@ -71,3 +71,13 @@ fail "the interchanger of a cell with itself, against its direction" (n : top ->
 fail "two different loops are not related by a coherence" : vcomp(loop, loop) -> loop := id3(vcomp(loop, loop))
 fail "a β cell is not a coherence" (n : top -> N) : comp(succ, add(n)) -> comp(add(n), succ) := id2(comp(succ, add(n)))
 fail "the loop under units, reversed into a non-cell" : comp(id(top), base) -> comp(base, id(S)) := inv_l(loop)
+-- D₀ (whisker distribution, PR 1303: now among the surface's allowed
+-- identifications and T₁'s promise): T₁ inserts the distribution coherence
+check "D₀ on the right" (x y z : *) (f g k : x -> y) (a : f -> g) (b : g -> k) (h : y -> z)
+  : whiskR(vcomp(a, b), h) -> vcomp(whiskR(a, h), whiskR(b, h)) := id3(whiskR(vcomp(a, b), h))
+check "D₀ on the left" (w x y : *) (h : w -> x) (f g k : x -> y) (a : f -> g) (b : g -> k)
+  : whiskL(h, vcomp(a, b)) -> vcomp(whiskL(h, a), whiskL(h, b)) := id3(whiskL(h, vcomp(a, b)))
+check "D₀ with reassociation" (x y z : *) (f g k l : x -> y) (a : f -> g) (b : g -> k) (c : k -> l) (h : y -> z)
+  : vcomp(whiskR(vcomp(a, b), h), whiskR(c, h)) -> whiskR(vcomp(a, vcomp(b, c)), h) := id3(vcomp(whiskR(vcomp(a, b), h), whiskR(c, h)))
+check "D₀ over a BREP leaf" (n : top -> N) (k : N -> N) (a : succ -> k) (b : k -> succ)
+  : whiskL(add(n), vcomp(a, b)) -> vcomp(whiskL(add(n), a), whiskL(add(n), b)) := id3(whiskL(add(n), vcomp(a, b)))

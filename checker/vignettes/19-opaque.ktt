@@ -1,34 +1,34 @@
--- Vignette 19. Sealed definitions (notes/opaque-definitions.md): addition
--- on ℕ behind a seal, implementation 1, and a client that uses only its
+-- Vignette 19. Opaque definitions (notes/opaque-definitions.md): addition
+-- on ℕ in an opaque block, implementation 1, and a client that uses only its
 -- interface. Vignette 20 swaps the implementation and keeps the client.
 import "opaque/add-v1.ktt"
 import "opaque/client.ktt"
 
--- negative controls: outside the seal, add(m) is not its body
+-- negative controls: outside the opaque block, add(m) is not its body
 fail "β of the recursor is not add_z" (m : top -> N) : comp(zero, add(m)) -> m
   := beta(N; N, m, succ; top; z)
 fail "add(m) is not rec(N; N, m, succ)" (m : top -> N) : add(m) -> rec(N; N, m, succ)
   := id2(add(m))
 fail "the raw cone rule does not reach add" (m n : top -> N) : comp(gen, comp(add(n), add(m))) -> add(plus(m, n))
   := cone(N; N, zero, succ; N, plus(m, n), succ; comp(add(n), add(m)); h_z(m, n), h_s(m, n))
--- a sealed head is a head: allowed in a coherence's arguments, not in its
+-- an opaque head is a head: allowed in a coherence's arguments, not in its
 -- context or type (spec §2, head-free)
-seal Dbl
+opaque Dbl
 let dbl {x y z : *} (f : x -> y) (g : y -> z) : x -> z := comp(f, g)
 end Dbl
-check "a sealed head as a coherence argument" (x y : *) (f : x -> y) (z : *) (g : y -> z)
+check "an opaque head as a coherence argument" (x y : *) (f : x -> y) (z : *) (g : y -> z)
   : dbl(f, g) -> dbl(f, g) := id2(dbl(f, g))
 fail "dbl is not comp" (x y : *) (f : x -> y) (z : *) (g : y -> z)
   : dbl(f, g) -> comp(f, g) := id2(dbl(f, g))
 fail coh dbl_comp (x y : *) (f : x -> y) (z : *) (g : y -> z) : dbl(f, g) -> comp(f, g)
 
--- marks: a sealed head has exactly the marks its body had over its
+-- marks: an opaque head has exactly the marks its body had over its
 -- parameters, and its arguments must carry the parameters' marks
-seal Marks
+opaque Marks
 let keep {x y : *} {f g : x -> y} (a : f -> g) : f -> g := a
 let keepi {x y : *} {f g : x -> y} (a : f -> g)^inv : f -> g := a
 end Marks
-check "an inv parameter makes the sealed cell inv" (x y : *) (f g : x -> y) (a : f -> g)^inv
+check "an inv parameter makes the opaque cell inv" (x y : *) (f g : x -> y) (a : f -> g)^inv
   : g -> f := inv_l(keepi(a))
 fail "an unmarked parameter does not" (x y : *) (f g : x -> y) (a : f -> g)^inv
   : g -> f := inv_l(keep(a))

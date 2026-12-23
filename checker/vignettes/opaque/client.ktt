@@ -33,12 +33,12 @@ let one : top -> N := comp(zero, succ)
 check "1 + (1 + 1) ⇒ (1 + 1) + 1" : plus(one, plus(one, one)) -> plus(plus(one, one), one)
   := plus_assoc(one, one, one)
 
--- a 3-cell whose boundary mentions a sealed head: stable under any change
+-- a 3-cell whose boundary mentions an opaque head: stable under any change
 -- of add_uniq's proof
-check "a boundary that names a sealed proof" (m n : top -> N)
+check "a boundary that names a opaque proof" (m n : top -> N)
   : assoc_maps(m, n) -> assoc_maps(m, n) := id3(assoc_maps(m, n))
 
--- the sealed heads keep the marks their bodies had: add_z(m) is a 2-cell
+-- the opaque heads keep the marks their bodies had: add_z(m) is a 2-cell
 -- into the set ℕ, so it is inv and has an inverse
-check "sealed cells keep their marks" (m : top -> N) : m -> comp(zero, add(m))
+check "opaque cells keep their marks" (m : top -> N) : m -> comp(zero, add(m))
   := inv_l(add_z(m))

@@ -2,7 +2,7 @@
 
 *2026-12-23, thread "Find unbiased rules for the kernel", ledger S95 (b) and S58. [argued, checked with a repair]*
 
-> **Checked 2026-12-23** (`reviews/dj-from-transport-check-2026-12-23.md`). (DJ-uni) holds. The gap found in (DJ-sec) is repaired by Lemma N (§1.1), and J1 and J3 are in the text. The identity (P) of §1.1 is written out here and needs a second reader.
+> **Checked 2026-12-23** (`reviews/dj-from-transport-check-2026-12-23.md`). (DJ-uni) holds. The gap found in (DJ-sec) is repaired by Lemma N (§1.1), and J1 and J3 are in the text. Lemma N, with its pasting identity, was read a second time in `reviews/fib-tr-ghf-dist-closure-lemma-n-check-2026-12-23.md` §§3–4 and holds. So directed J is derived at every level, at argument level.
 
 ## 0. Result
 
@@ -38,7 +38,7 @@ The hypothesis of (DJ-uni) is one property of one cell. A map that preserves dis
 > **Lemma N.** Let λ : f ⇒ g be a `dist` family between maps W → E, over c. Let z : a ⇒ b be a cell between maps V → W such that N_c(z) is `inv`, as a family over V. Then N_λ(z), between gz ∘ λa and λb ∘ fz, is `inv` as a family over V.
 
 *Proof* (from the review, §3). Show that N_λ(z) is `dist` for the terminal fibration, and use (tr-cc) with the identity over ⊤. The evidence is a certificate with one template and its dual. The template is the Lemma itself over a generic base T, with λ and z vertical over T and the conclusion `dist` over T.
-- *Components.* At a point v, N_λ(z_v) is distinguished in the hom fibration, over an `inv` cell. The lift of an `inv` cell is `inv` (`former-certificates.md` §8.1), and N_λ(z_v) is that lift up to an `inv` comparison.
+- *Components.* At a point v, N_λ(z_v) is distinguished in the hom fibration, over an `inv` cell. A distinguished arrow d : e → e′ over an `inv` u is `inv`: the universal property of d at (1_e, u⁻) gives r with r d ≅ 1, and its uniqueness half gives d r ≅ 1 (`reviews/fib-tr-ghf-dist-closure-lemma-n-check-2026-12-23.md` §3).
 - *Naturality.* Let β be the generic vertical arrow of V and z_β := N_z(β). The naturality cell of N_λ(z) at β is N_{N_λ}(z_β), by (P) below. N_λ is `dist` over T₁ := E ×_T E, by the naturality clause of λ, and N_{N_c}(z_β) is `inv`, by (P) for c. So this is an instance of the dual template. ∎
 
 > **(P)** N_{N_λ(z)}, at the generic arrow β of V, and N_{N_λ}(z_β) are the same cell, up to `inv` comparisons.
@@ -105,4 +105,4 @@ This derivation rests on (tr-lift), which is a primitive rule and is stronger th
 
 ## 6. What is still to be read
 
-The four points listed here before were checked. (a), (b), the naturality at φ̃ and the complete evidence are right, and (c3) in a hom fibration was wrong. **Open:** the identity (P) of §1.1, and `former-certificates.md` §§8.1–8.2, need a second reader.
+The four points listed here before were checked. (a), (b), the naturality at φ̃ and the complete evidence are right, and (c3) in a hom fibration was wrong. Lemma N and `former-certificates.md` §§8.1–8.4 were read in `reviews/fib-tr-ghf-dist-closure-lemma-n-check-2026-12-23.md` and hold. That review argues (P) with the cube λ ∘ (z ⊗ I) restricted along β, which is the same comparison as in §1.1. Nothing is open here.

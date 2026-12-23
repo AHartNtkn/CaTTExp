@@ -262,6 +262,8 @@ Core/BrepNatural.v
 Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/ConeCells.v
+Core/ConeCellsExamples.v
 Core/PlanarCoh.v
 Core/PlanarCohExamples.v
 Core/PlanarRule.v

@@ -1,0 +1,294 @@
+# How far up the Cauchy hierarchy can the rational tests occur?
+
+**No fixed external ordinal suffices, even for double-negated positivity.**
+For every ordinal θ there is a Grothendieck topos in which a real
+obtained by θ+1 rounds of taking Cauchy limits is missing at θ.
+Its test against zero cannot be matched globally up to double
+negation by a truth value at stage θ of countable disjunction.
+With one more step, even local codes at the threshold fail.
+
+The example also tests arbitrary coding objects. In the companion
+on constructions from discrete objects we use the same site to rule
+out any fixed combination of dependent products, ordinary W-types
+and effective quotients as a uniform bound on the tests. All these
+models **do** satisfy rat 0 ≠ rat 1. The claims concern the
+construction of a bound, not independence of noncollapse.
+
+## 1. Conventions
+
+Use classical mathematics with choice outside the model. Inside,
+a family of lower cuts has predicates L_x(q) for rational q with
+
+    L_x(q) ⇔ ∃r > q  L_x(r).
+
+Identify equal predicates. Write B_d(x,y) for the two inclusions
+L_x(q) ⇒ L_y(q−d) and L_y(q) ⇒ L_x(q−d) for all q. Closeness
+at ε means B_d for some 0 ≤ d < ε. From a family X form S(X) by
+adjoining the rational cuts, retaining X, and adding
+
+    L(q) ⇔ ∃δ > 0  L_{x_δ}(q+δ)                              (1)
+
+for every approximation in X, meaning x_δ and x_η are close at
+δ+η. Use the effective quotient identifying equal cuts. The new
+cut satisfies B_δ with x_δ by (1) and the approximation inequalities.
+
+Start with A₀ the rational cuts, take S at successors, and take
+unions at limits. In a topos these are increasing subobjects of
+the object of lower cuts. Each A_α is **generated** in the sense
+of the bound criterion. A subset containing every result in A_α
+of these rules on its members contains the constants, then every
+earlier level by induction, then all heads from those levels.
+At a limit use local membership in earlier stages. In parallel put
+D₀ = 2 in Ω, take the image of countable existential quantification
+at successors and unions at limits. Stages in this note are indexed
+by external ordinals, interpreted as constants.
+
+A proposed bound is a single predicate P ↪ K such that for every
+generated Cauchy family, every x in it and every rational q,
+
+    ∃k:K  (¬¬P(k) ⇔ ¬¬L_x(q)).                               (2)
+
+The quantification over families is a scheme. The existential is
+internal, so k may be obtained after an arbitrary cover. In the
+criterion, taking the quotient of K by equivalence of ¬¬P gives
+unique test classes. The reason this can suffice is that for
+generated cuts
+
+    L_x(q) ⇔ ∃r > q  ¬¬L_x(r).
+
+Indeed at a limit, ¬¬L_x(r) implies ¬¬L_{x_δ}(r−δ). Choose 2δ < r−q
+and use the induction hypothesis at q+δ. The remaining step in using
+a bound is to obtain (2), not to remove the double negations.
+
+## 2. A small site with real coordinates of different ranks
+
+Fix an ordinal Λ ≥ 1. A probe consists of a finite or countable
+list of labelled coordinates and an arbitrary subset of their
+product as its set of points. A rank-zero coordinate takes values
+in the discrete rationals. A coordinate of rank ρ with 0 < ρ ≤ Λ
+takes values in the ordinary real line. Take just a set of lists,
+using subsets of ℕ as index sets. Products are given by juxtaposition
+and the terminal probe 1 is the singleton with no coordinates.
+
+An arrow is a function of the underlying sets, landing in the
+indicated subset, whose components are constants or projections
+of rank **at most** that of the target coordinate. Here a rational
+projection may also be read as real. All point maps are arrows.
+The only arrow into an empty probe has empty domain up to isomorphism.
+
+Generate a topology by the following families.
+
+* Split a rational coordinate by all its values. Restrict a real
+  coordinate by any family of open intervals covering its range.
+  Use the induced subsets. The empty probe also has the empty cover.
+* For a coordinate y of successor rank ρ+1, use the single projection
+  adjoining coordinates yₙ of rank ρ, for n ≥ 0, subject only to
+
+      |yₙ − y| < 2⁻ⁿ.
+
+* For a coordinate of nonzero limit rank λ, use the family keeping
+  all points and lowering just that label to each positive ρ < λ.
+
+Use the indicated inequalities as strict inequalities. They allow a
+finite number of approximate values to be held fixed near a specified
+point. The remaining values need no common positive margin.
+
+Each generating family pulls back up to refinement by another such
+family or the identity. For a projection of equal rank, perform
+the same operation on the source coordinate. At a successor, if
+the source rank is smaller, repeat the source coordinate as all
+approximants. For a constant real use an ordinary rational sequence
+approximating it. At a limit choose any allowed rank dominating
+the lower source rank. For a real interval split on a rational
+projection, split the rational coordinate instead. Thus covering
+sieves are generated by well-founded trees of these refinements.
+Explicitly, sieves containing the composites to the leaves of such
+a tree form a topology. Restricting a tree uses the refinement
+check at its root and then induction, and transitivity grafts trees
+at leaves. Conversely each tree covers by transitivity. No common
+finite bound on branch lengths is presumed.
+
+These are sets of probes, arrows and generators. Sheaves of sets
+therefore form a Grothendieck topos. In particular the initial algebras
+of the question exist. One way to check this last assertion is to
+present each slice on a small site, using section sorts, restriction,
+and unique gluing of matching families. A tuple over a fixed index
+at a probe is a compatible family over its generalized elements,
+a small limit. Total spaces and projections describe dependent sorts.
+The fixed domains, operations and equations thus give a small limit
+sketch. Its models are locally presentable and have an initial object.
+Currying pointwise operations along dependent product gives the right
+adjoint on models to change of base, so initiality is stable. For
+the general sketch result see Adámek and Rosický, *Locally Presentable
+and Accessible Categories*, Corollary 1.52 and Theorem 3.36.
+
+We use a probe also for its sheafified representable. Products are
+preserved by sheafification. Subcanonicity is unnecessary. All covers
+are jointly surjective on points, and every cover of 1 splits.
+A sieve on 1 containing a nonempty probe contains the identity
+by a point of that probe. Hence at 1 truth is Boolean, including
+evaluation of double negation.
+A section of a constant discrete object is locally an ordinary
+constant. Equality of such sections can be checked at points, by
+passing to a common cover on which both are constant. This last
+claim is **not** assumed of general sheaves. The natural numbers
+object is the coproduct of copies of 1, so a sequence at a probe
+is an external sequence of sections at that probe.
+
+## 3. What a cover can detect near a point
+
+For a nonempty open interval J write J_ρ for the probe with one
+coordinate of positive rank ρ ranging over J. For 0 < β < ρ,
+the identity on points gives J_β → J_ρ. Let U be any parameter probe.
+
+**Restriction lemma.** Given a covering sieve of U × J_ρ, a point
+t₀ in J and 0 < β < ρ, there is a covering family U_i → U and,
+for each i, an open interval H_i ⊆ J containing t₀ such that
+
+    U_i × (H_i)_β → U × J_ρ
+
+belongs to the sieve. In particular the interval can depend on the
+piece of the parameter cover.
+
+*Proof.* Use induction on a covering tree. Follow the interval
+coordinate through the tree, keeping the parameter side separate.
+Every step concerns a single coordinate, so the current probe
+is a product of a parameter probe and an enlargement of the
+interval probe. Parameter steps give covers on the parameter
+side, along which we apply the induction and compose covers.
+
+On the interval side keep a map from a neighbourhood of t₀ labelled
+β. Send the original coordinate to the variable t. Keep its label
+strictly above β. Other coordinates are fixed constants or direct
+approximants of the original coordinate still set equal to t.
+Each such variable approximant has label at least β. It has no
+further approximants depending on it. We can fix any one of these
+at t₀ by shrinking the neighbourhood to satisfy its strict error
+bound. Any interval restrictions on it so far contain t₀. We need
+to keep the composite to the **original** interval, not the map
+to the intermediate probe.
+
+For a step on a variable approximant first fix it in this way.
+Steps on constants are immediate, choosing rational approximants
+for a constant whenever required. For the original variable, an
+interval split permits a smaller neighbourhood, and a limit step
+can choose label β+1. A successor step adds a new list of direct
+approximants, all set equal to t, since the predecessor is at
+least β. These rules maintain the stated conditions. At a leaf the
+map obtained has the required composite. If a parameter branch is
+empty it requires no witness. This proves the lemma. ∎
+
+**Discrete case.** Every section of a discrete constant object over
+U × J_ρ is pulled back from U, even at rank 1. It suffices to prove
+constancy on points for each fixed parameter point, by the equality
+test for discrete objects. Restrict to J_ρ and take a covering tree
+on whose leaves the section is constant. At each t₀ one can follow
+a branch carrying an assignment of points over t in a neighbourhood
+of t₀. Real coordinates can again be t or constants. For a list of
+rational approximants of t choose the n-th one constant near t₀,
+within 2⁻ⁿ of t there, and choose any sufficiently accurate rational
+elsewhere. Each rational coordinate is thus constant near t₀,
+possibly on a different neighbourhood. A split on one such coordinate
+requires shrinking only for that coordinate. Limit steps can choose
+rank 1. These assignments need only be maps **on points**. At a
+leaf the original section has one value on a neighbourhood of t₀.
+It is locally constant on the connected interval, hence constant.
+Taking its restriction at a fixed point of J gives the section on U.
+
+## 4. Where the two hierarchies separate
+
+For every α < ρ, a section over J_ρ of either A_α or D_α has
+constant value **on points**. For cuts, the value means the whole
+predicate on rational numbers at the point. For truth it is a bit.
+
+Prove both assertions by simultaneous external induction on α.
+At zero use the discrete case. At a successor α = γ+1 take a
+cover giving a presentation by earlier sections. At each t₀ apply
+the restriction lemma with β = α and U = 1, taking a parameter
+piece with a point. On the resulting smaller interval of rank α
+every input has constant value on points by induction at γ.
+Consequently the output does too, by (1) or by countable union.
+The constant and old heads cause no difficulty. At a nonzero limit α
+use the same lemma with β = α on a cover giving a single earlier
+rank on each piece. In every case the values are locally constant
+on J, hence constant there. The argument does not assume that the
+presentations of different inputs lift on the same cover.
+
+In the opposite direction, on **every** probe any real coordinate
+of rank ρ defines an element of A_ρ with observations
+
+    L_y(q) = “the coordinate is strictly greater than q”.
+
+For a constant q this is the sieve of arrows on whose whole domain
+the inequality holds pointwise. It is closed by joint surjectivity.
+Rational parameters reduce locally to constants. These predicates
+are rounded by interval covers, since around each number above q
+there is a rational strictly between. Pointwise inequalities between
+coordinates with a fixed error bound imply the corresponding B_d
+by applying the defining tests after every restriction.
+
+Induct on the label. At zero a rational coordinate defines a rational
+section by the splitting cover. The equality to its rational cut
+can be checked on that same cover. At a limit use the lowering cover.
+At a successor pass to the cover with yₙ. For tolerance δ take yₙ
+at the first n with 2⁻ⁿ < δ. Their prescribed errors give strict
+approximation inequalities, and L_y is their limit by the B_δ
+estimates. Therefore on this cover it agrees with (1). Membership
+in A_ρ is local, proving the induction.
+
+Take Λ ≥ θ+1 and J = (−1,1). Its coordinate at rank θ+1 is in
+A_{θ+1} and is missing from A_θ. Its positivity is in D_{θ+1}
+by the same induction, since (1) uses only a countable existential
+of earlier rational tests. Its double negation cannot equal the
+double negation of the truth of a D_θ-section. At points they would
+have identical Boolean values, contradicting the constancy just
+proved. This proves the global obstruction.
+
+## 5. The local qualification
+
+There is a subtlety in the preceding comparison. Constancy on J_{θ+1}
+alone excludes a **global** D_θ witness. For the canonical predicate,
+double-negated local representation also gives a global section of
+the quotient of D_θ by equality after double negation, which need
+not itself be in D_θ. Here is a direct local argument with a rank
+gap that avoids any inference of that kind.
+
+Take the coordinate on J_{θ+2}. Any purported local representatives
+in D_θ for its double-negated positivity live on a covering sieve.
+Restrict at 0 by the lemma with β = θ+1. On an interval around 0
+of that rank the witness has constant truth on points. Double
+negation at points changes nothing, so this contradicts the two
+signs of the coordinate. In fact a section of D_θ has the same
+element of D_θ(1) at all these points, since D_θ embeds in Ω.
+Thus **any predicate on D_θ** fails. The identical argument applies
+to A_θ, using extensional equality at points, or to any sheaf K
+whose sections on these intervals have constant values on points.
+
+The strict-step assertion needs only rank θ+1. The general local
+obstruction uses θ+2. Keeping the two arguments separate matters
+because membership in a stage and existence of a code up to double
+negation pose different descent questions.
+
+## 6. A different sequence-lifting failure at every step
+
+Let p_θ send a Cauchy approximation in A_θ to its limit cut in
+A_{θ+1}. Constant sequences include old values, so this is a cover.
+When Λ ≥ θ+2, even the following weaker diagonal assertion fails.
+
+> For every approximation x in A_{θ+1} there merely exists a sequence
+> yₙ in A_θ with B_{2eₙ}(yₙ,x_{eₙ}) for all n, where eₙ = 2⁻ⁿ.
+
+Indeed take a local presentation of the coordinate of rank θ+2
+as a limit of x in A_{θ+1}. Such presentations cover the probe.
+If the assertion held on all those presentations, the coordinate
+would locally have B_{3eₙ} with yₙ. Reading yₙ at the first n
+with 3eₙ < δ gives an approximation from A_θ with exactly that
+coordinate as its limit. The strict approximation condition follows
+by adding the two errors. Membership in A_{θ+1} descends, contrary
+to §4. Equivalently one can argue that the asserted rule would
+put the whole next stage in A_{θ+1}.
+
+In particular p_θ raised to ℕ fails to be epi. A simultaneous
+lift of the x_{eₙ} would give yₙ by reading the n-th name at eₙ.
+This concerns the actual quotient maps for iterated Cauchy limits,
+independently of the analogous failure for countable disjunction.

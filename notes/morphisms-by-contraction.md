@@ -1,6 +1,6 @@
 # Morphisms of structures by contraction: no program for their type
 
-*2026-12-23, "Make the kernel uniform in CaTT style". Question of "Prove SUB's binder laws", from the Rocq port: the clause for h_u at a composite needs a chain of coherences in dimension ≥ 2, so a naturality engine in the trusted text. Can h_u be nat_u(h) in every case? Argument level, **unread**. Not on the sheet yet.*
+*2026-12-23, "Make the kernel uniform in CaTT style". Question of "Prove SUB's binder laws", from the Rocq port: the clause for h_u at a composite needs a chain of coherences in dimension ≥ 2, so a naturality engine in the trusted text. Can h_u be nat_u(h) in every case? Argument level. §§0–5 **read: right, same strength as the present (nat), with precisions P1–P4** (`reviews/morphisms-by-contraction-reading-2026-12-23.md`); §7 unread. Not on the sheet yet.*
 
 ## 0. Answer
 

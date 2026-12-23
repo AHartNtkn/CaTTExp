@@ -68,9 +68,9 @@ Proof.
   destruct (checks_sound K T 40 G unitor ends good) as [g t].
   pose proof (clause_plain K T (fun _ _ _ => False) E.rule_ (context_with K T comparable surface) (typed_with K T comparable surface) (approx K T surface comparable) false G
     (E.e (v 0) (v 1)) (snd (join 0 (refl_cell x) c)) (snd c)) as clause.
-  destruct (contraction E.rule_ all G) as [[[G0 k] keep]|] eqn:here; [|vm_compute in here; discriminate].
+  destruct (full_contraction E.rule_ G) as [[[G0 k] keep]|] eqn:here; [|vm_compute in here; discriminate].
   assert (form : unitor = former (E.rule_ plain_name) (index G ends G0 (subst_ty ends k) keep) (ids 5)).
-  { unfold unitor, coh_, coherence. unfold contraction in here. now rewrite here. }
+  { unfold unitor, coh_, coherence. unfold full_contraction, contraction in here. now rewrite here. }
   specialize (clause G0 (subst_ty ends k) keep (ids 5)). cbv zeta in clause. rewrite form in *.
   specialize (clause (inhabits g) (inhabits t) same eq_refl).
   unfold trivial in clause. now rewrite (proj1 (subst_ids 5)), (proj1 (proj2 (subst_ids 5))) in clause.

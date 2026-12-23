@@ -76,7 +76,7 @@ Lemma mixed_boundary A : mixed_ty cell same A = true -> mixed_sub cell same (bou
 Proof. unfold boundary. induction A as [|B IH t u|B IH t u]; cbn [mixed_ty sphere]; try reflexivity; intros h; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *;
   change ((mixed_sub cell same s && mixed_tm cell same t) && mixed_tm cell same u = true); rewrite !andb_true_iff; auto. Qed.
 Lemma mixed_coherence r D A s : mixed_sub cell same s = true -> mixed_tm cell same (coherence cell r D A s) = true.
-Proof. intros h. unfold coherence. destruct (contract r all D) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
+Proof. intros h. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
 Lemma mixed_refl B u : mixed_ty cell same B = true -> mixed_tm cell same u = true -> mixed_tm cell same (refl_ cell B u) = true.
 Proof. intros b t. unfold refl_. cbn [refl_at]. apply mixed_coherence. rewrite mixed_snoc. now rewrite mixed_boundary, t. Qed.
 Lemma mixed_set n y u : mixed_tm cell same u = true -> mixed_sub cell same (set_var n y u) = true.
@@ -107,7 +107,7 @@ Lemma mixed_boundary_w A : mixed_ty_with cell same extra A = true -> mixed_sub_w
 Proof. unfold boundary. induction A as [|B IH t u|B IH t u]; cbn [mixed_ty_with sphere]; try reflexivity; intros h; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *;
   change ((mixed_sub_with cell same extra s && mixed_tm_with cell same extra t) && mixed_tm_with cell same extra u = true); rewrite !andb_true_iff; auto. Qed.
 Lemma mixed_coherence_w r D A s : mixed_sub_with cell same extra s = true -> mixed_tm_with cell same extra (coherence cell r D A s) = true.
-Proof. intros h. unfold coherence. destruct (contract r all D) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
+Proof. intros h. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
 Lemma mixed_refl_w B u : mixed_ty_with cell same extra B = true -> mixed_tm_with cell same extra u = true -> mixed_tm_with cell same extra (refl_ cell B u) = true.
 Proof. intros b t. unfold refl_. cbn [refl_at]. apply mixed_coherence_w. rewrite mixed_snoc_w. now rewrite mixed_boundary_w, t. Qed.
 Lemma mixed_set_w n y u : mixed_tm_with cell same extra u = true -> mixed_sub_with cell same extra (set_var n y u) = true.
@@ -266,16 +266,16 @@ Fixpoint all_fixed hs : Prop := match hs with [] => True | p :: hs => fixed p /\
 Lemma index_fixed ix r : rows plain_name ix = Some r -> all_fixed (given r) -> map_data m ix = ix /\ map_row m r = r.
 Proof.
   destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty.
-  destruct (contraction cell all D) as [[[G k0] l]|] eqn:c; [|discriminate]. set (k := compose k0 (reordering l keep)). destruct (_ && _) eqn:e; [|discriminate]. intros [= <-]. unfold given. cbn [premises arity result all_fixed fixed].
+  destruct (full_contraction cell D) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _) eqn:e; [|discriminate]. intros [= <-]. unfold given. cbn [premises arity result all_fixed fixed].
   intros [[fD fA] [[fG fk] _]]. apply andb_true_iff in e as [e1 e]. apply andb_true_iff in e as [e2 e]. apply andb_true_iff in e as [e3 e]. apply andb_true_iff in e as [mD e]. apply andb_true_iff in e as [mG e]. apply andb_true_iff in e as [mA _].
-  apply (eqb_sound K same name_sound) in e3. subst A0. unfold reordered in e1. apply andb_true_iff in e1 as [e1 _]. apply (eqb_sound K same name_sound) in e1.
-  assert (mk : mixed_sub_with cell same extra k = true) by (apply mixed_subst_w; [exact (mixed_contraction_w extra _ _ _ _ _ mD c)|now apply mixed_arguments_w]). pose proof (fk mk) as fk'.
+  apply (eqb_sound K same name_sound) in e1, e2, e3. subst A0 keep G0. destruct (full_ok _ _ _ _ _ c) as (G' & k' & l' & c' & ek & ys & xs & _ & _ & _ & el & _).
+  assert (mk : mixed_sub_with cell same extra k = true) by (rewrite ek; apply mixed_subst_w; [exact (mixed_contraction_w extra _ _ _ _ _ mD c')|now apply mixed_arguments_w]). pose proof (fk mk) as fk'.
   split.
-  2: { change (map_row m _) with {| premises := [is_sub (map_ctx m G0) (map_sub m k) (map_ctx m D)]; arity := map_ctx m D; result := map_ty m A |}. now rewrite (fD mD), (fA mA), fk', (fG mG). }
-  match goal with |- map_data m (d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty ?A0 (d_sub ?l d_nil))))) = _ =>
-    change (d_ctx (map_ctx m D) [] (d_ty (map_ty m A) (d_ctx (map_ctx m G0) [] (d_ty (map_ty m A0) (d_sub (map_sub m l) d_nil)))) = index D A G0 A0 l) end.
+  2: { change (map_row m _) with {| premises := [is_sub (map_ctx m G) (map_sub m k) (map_ctx m D)]; arity := map_ctx m D; result := map_ty m A |}. now rewrite (fD mD), (fA mA), fk', (fG mG). }
+  match goal with |- map_data m (d_ctx D [] (d_ty A (d_ctx G [] (d_ty ?A0 (d_sub ?l d_nil))))) = _ =>
+    change (d_ctx (map_ctx m D) [] (d_ty (map_ty m A) (d_ctx (map_ctx m G) [] (d_ty (map_ty m A0) (d_sub (map_sub m l) d_nil)))) = index D A G A0 l) end.
   rewrite (fD mD), map_subst, (fA mA), fk', (fG mG).
-  replace (map_sub m keep) with keep; [reflexivity|]. rewrite e1, map_arguments, map_map. reflexivity.
+  replace (map_sub m l) with l; [reflexivity|]. rewrite el, map_arguments, map_map. reflexivity.
 Qed.
 Fixpoint typed_ctx G (d : ok_ctx K T G) {struct d} : mixed_ctx_with cell same extra G = true -> map_ctx m G = G
 with typed_ty G A (d : ok_ty K T G A) {struct d} : mixed_ty_with cell same extra A = true -> map_ty m A = A
@@ -327,11 +327,11 @@ Qed.
 Lemma row_arity ix r : rows plain_name ix = Some r -> forall D A G0 A0 l, ix = index D A G0 A0 l -> arity r = D.
 Proof.
   intros found D A G0 A0 l ->. unfold index in found. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found.
-  destruct (contraction cell all D) as [[[? ?] ?]|]; [|discriminate]. destruct (_ && _); [|discriminate]. now injection found as <-.
+  destruct (full_contraction cell D) as [[[? ?] ?]|]; [|discriminate]. destruct (_ && _); [|discriminate]. now injection found as <-.
 Qed.
 Lemma map_coherence r D A s : settled (coherence cell r D A s) -> sub_len s = len D -> map_tm m (coherence cell r D A s) = coherence cell r D A (map_sub m s).
 Proof.
-  unfold coherence. destruct (contract r all D) as [[[G k] l]|].
+  unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|].
   - intros [e [r0 found]]; [reflexivity|]. intros length. rewrite (map_row_former plain_name _ _ r0); [now rewrite e|now rewrite e|].
     now rewrite (row_arity _ _ found _ _ _ _ _ eq_refl).
   - intros _ _. exact (to_coherence empty star empty star (map_sub m s)).

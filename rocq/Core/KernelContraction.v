@@ -2,7 +2,7 @@
    planar patterns in it and with definitions. The rule accepts what some order of steps
    contracts and nothing else, no order can be wrong, and κ is always typed. *)
 From Stdlib Require Import Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractDeep Core.Definitions Core.ContractSteps Core.ContractOrder Core.Eliminate Core.ContractChosen Core.ContractComplete Core.ContractTyped Core.ContractPremise Core.ContractTable Core.Kernel.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Contract Core.ContractDeep Core.Definitions Core.ContractSteps Core.ContractOrder Core.Eliminate Core.ContractChosen Core.ContractComplete Core.ContractTyped Core.ContractPremise Core.ContractTable Core.Kernel.
 Section Contraction.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Notation K := (head N).
@@ -19,19 +19,33 @@ Local Lemma globular c ix r : coh_rows cell (same_name K T) c ix = Some r -> dee
 Proof. exact (defined_globular eq_name eq_sound defs apart c ix r). Qed.
 
 Context (D : Ctx K) (wD : ok_ctx K T D).
-(* The rule accepts (Γ₀, A₀) with κ exactly when some order of steps contracts Δ to it. *)
-Theorem kernel_accepts_iff A G0 A0 (r : row K) : ok_all K T (premises r) ->
+(* What the rule accepts is what some order of steps contracts Δ to, *)
+Theorem kernel_accepts_only A G0 A0 keep r : rows (index D A G0 A0 keep) = Some r ->
+  exists k hk xs, eliminates cell D k hk /\ no_cell D k /\ contracts_to cell T D (in_patterns (N := N)) (accept eq_name) k xs A G0 A0 /\ r = coherence_row D k xs A G0.
+Proof. rewrite plain_rows. intros found. destruct (accepts_only_contractions cell T D wD _ _ _ _ _ _ _ found) as (k & hk & xs & h1 & h2 & h3 & _ & h4). now exists k, hk, xs. Qed.
+(* and it is all of it, if Γ₀ is a pasting context. *)
+Theorem kernel_accepts_iff A G0 A0 (r : row K) : pure_ctx G0 = true -> is_pasting G0 = true ->
   ((exists keep, rows (index D A G0 A0 keep) = Some r) <->
    (exists k hk xs, eliminates cell D k hk /\ no_cell D k /\
       contracts_to cell T D (in_patterns (N := N)) (accept eq_name) k xs A G0 A0 /\ r = coherence_row D k xs A G0)).
 Proof.
-  intros given_. rewrite <- (accepts_iff cell T kernel_reads name_refl D wD _ _ A G0 A0 r given_).
+  intros pu ps. rewrite <- (accepts_iff cell T kernel_reads name_refl D wD _ _ A G0 A0 r pu ps).
   split; intros [keep h]; exists keep; [now rewrite <- plain_rows|now rewrite plain_rows].
 Qed.
-(* The premise on κ says that Γ₀ is a context and is Δ after contraction. *)
-Theorem kernel_premise_iff A G0 A0 keep r : rows (index D A G0 A0 keep) = Some r ->
-  (inhabited (ok_all K T (premises r)) <-> inhabited (ok_ctx K T G0) /\
-   exists G k l, contraction cell all D = Some (G, k, l) /\ G0 = listed D (compose k (reordering l keep)) (sub_vars keep)).
+(* With multimaps in Γ₀ too: what an elimination leaves can be listed so that the rule
+   accepts it, as soon as the planar condition holds of it in that order. *)
+Theorem kernel_accepts_in_order k hk : eliminates cell D k hk -> no_cell D k -> exists xs, lists_left D k xs /\
+  forall A, let G0 := left_ctx D k xs in let A0 := subst_ty A (renamed D k xs) in contracts_to cell T D (in_patterns (N := N)) (accept eq_name) k xs A G0 A0 ->
+    exists keep, rows (index D A G0 A0 keep) = Some (coherence_row D k xs A G0).
+Proof.
+  intros ek none. destruct (accepts_in_some_order cell T kernel_reads name_refl D wD (in_patterns (N := N)) (accept eq_name) k hk ek none) as (xs & lx & h). exists xs. split; [exact lx|].
+  intros A G0 A0 c. destruct (h A c) as [keep e]. exists keep. now rewrite plain_rows.
+Qed.
+(* Δ and A determine the index and the row. *)
+Theorem kernel_one_index A G1 A1 keep1 r1 G2 A2 keep2 r2 : rows (index D A G1 A1 keep1) = Some r1 -> rows (index D A G2 A2 keep2) = Some r2 -> index D A G1 A1 keep1 = index D A G2 A2 keep2 /\ r1 = r2.
+Proof. rewrite !plain_rows. exact (contraction_unique cell T _ _ D A G1 A1 keep1 r1 G2 A2 keep2 r2). Qed.
+(* The premise on κ says that Γ₀ is a context. *)
+Theorem kernel_premise_iff A G0 A0 keep r : rows (index D A G0 A0 keep) = Some r -> (inhabited (ok_all K T (premises r)) <-> inhabited (ok_ctx K T G0)).
 Proof. rewrite plain_rows. exact (premise_iff cell T globular name_refl D wD _ _ A G0 A0 keep r). Qed.
 Theorem kernel_kappa_typed chosen G k l : contraction cell chosen D = Some (G, k, l) -> ok_sub K T G k D.
 Proof. exact (kappa_typed cell T globular name_refl D wD chosen G k l). Qed.
@@ -45,7 +59,10 @@ Theorem kernel_runs_agree s hs k hk : run cell D chosen s hs -> done D chosen s 
 Proof. exact (runs_agree cell T kernel_reads D wD chosen s hs k hk). Qed.
 End Chosen.
 End Contraction.
+Print Assumptions kernel_accepts_only.
 Print Assumptions kernel_accepts_iff.
+Print Assumptions kernel_accepts_in_order.
+Print Assumptions kernel_one_index.
 Print Assumptions kernel_premise_iff.
 Print Assumptions kernel_kappa_typed.
 Print Assumptions kernel_chosen_iff.

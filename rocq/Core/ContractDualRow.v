@@ -2,19 +2,11 @@
    the dual index is there, and the dual coherence has the dual type. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax TypingWith Pasting PastingCheck GraySupport Duality PasteDual GrayDual GrayDualRaw DualShapes Pure.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractDual Core.ContractDualSide.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractArrange Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractDual Core.ContractDualSide.
 Import ListNotations.
 Module W := CaTTExp.TypingWith.
 Local Notation theory := CaTTExp.Pure.pure.
 Local Notation gray := GraySupport.gray_side.
-
-(* The variables of substitutions and of a contraction, for any table *)
-Section Variables.
-Context {K : Type} (cell : coh_name -> K).
-Local Notation refl_ := (refl_ cell).
-Lemma reordering_vars ys xs : reordering (arguments (map (var (K := K)) ys)) (arguments (map var xs)) = arguments (map (fun y => var (index_in y xs)) ys).
-Proof. unfold reordering. now rewrite !vars_arguments. Qed.
-End Variables.
 
 Section Row.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
@@ -165,41 +157,60 @@ Proof.
 Qed.
 
 
+Lemma map_lookup_all G i : lookup (D_ctx G) i = option_map (map_ty dual) (lookup G i).
+Proof. induction G as [|G IH B]; [reflexivity|]. rewrite step_ctx. cbn [lookup]. rewrite map_len. now destruct (Nat.eqb i (len G)). Qed.
+
 (* The row of the dual index *)
-Lemma dual_row D A G0 A0 keep r (w0 : ok_ctx G0) (goodA0 : good_ty cell T A0) (kfine : forall G k l, contraction cell Contract.all D = Some (G, k, l) -> all_fine fine k) (wD : ok_ctx D) (goodA : good_ty cell T A) (goodIn : ty_in (len D) (D_ty A) = true) :
+Lemma dual_row D A G0 A0 keep r (w0 : ok_ctx G0) (w0' : ok_ctx (D_ctx G0)) (goodA0 : good_ty cell T A0) (kfine : forall G k l, contraction cell Contract.all D = Some (G, k, l) -> all_fine fine k) (wD : ok_ctx D) (wD' : ok_ctx (D_ctx D)) (goodA : good_ty cell T A) (goodIn : ty_in (len D) (D_ty A) = true) :
   coh_rows cell same plain_name (index D A G0 A0 keep) = Some r ->
   exists k, premises r = [is_sub G0 k D] /\ arity r = D /\ result r = A /\
   coh_rows cell same plain_name (index (D_ctx D) (D_ty A) (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) (reorder (pcq (plain_ctx G0)) keep)) =
     Some {| premises := [is_sub (dual_ctx G0) (compose (D_sub k) (turned G0)) (D_ctx D)]; arity := D_ctx D; result := D_ty A |}.
 Proof.
-  intros found. pose proof (plain_facts_of cell T _ _ _ _ _ _ found) as pf. destruct pf as [(G & k & l & ys & c & el & nd & below & xs & ek & l1 & l2 & inc & eA & er) [m1 [m2 m3]] [a1 [a2 a3]]].
+  intros found. pose proof (plain_facts_of cell T _ _ _ _ _ _ found) as pf. destruct pf as [(G & k & l & ys & c & el & nd & below & xs & ek & l1 & l2 & inc & eA & er & e0) [m1 [m2 m3]] [a1 [a2 a3]]].
   pose proof (deep_ok_ctx T G0 w0 a1) as d0. pose proof (pasting_of G0 d0 a2) as p.
   assert (ndx : NoDup xs) by (apply (NoDup_incl_NoDup nd); [lia|exact inc]).
+  assert (back_ : incl xs ys) by (apply NoDup_length_incl; [exact nd|lia|exact inc]).
   destruct (turned_order G0 ys xs p ndx l2 inc) as [ro [lx' [inc' [nd' whole]]]]. cbn zeta in ro. set (xs' := map (fun j => nth (pcq (plain_ctx G0) j) xs 0) (seq 0 (length xs))) in *.
   exists (compose k (reordering l keep)). subst r. do 3 (split; [reflexivity|]).
   assert (acc : globular_accept (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) = true) by (apply accepted; [exact d0|exact goodA0|]; unfold globular_accept; now rewrite a1, a2, a3).
-  unfold index, coh_rows. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty. rewrite (contraction_dual _ _ _ _ _ c (kfine _ _ _ c)). rewrite acc.
-  assert (same_k : compose (D_sub (compose k (reordering l keep))) (turned G0) = compose (D_sub k) (reordering l (reorder (pcq (plain_ctx G0)) keep))).
-  { rewrite map_compose.
-    assert (dual_scope_ : sub_in (sub_len l) (D_sub k) = true).
-    { pose proof (proj2 (contraction_scope cell D (ctx_scope K T _ wD) _ G k l c)) as sc. apply (proj2 (proj2 vars_below)) in sc. apply (proj2 (proj2 vars_below)). rewrite Forall_forall in *. intros x i. apply sc, (proj2 dual_vars), i. }
-    rewrite (proj2 (proj2 assoc)) by (rewrite map_sub_len, ek, el; unfold reordering; rewrite arguments_length, length_map, vars_arguments; rewrite el, arguments_length, length_map in dual_scope_; exact dual_scope_).
-    f_equal. rewrite ek, el, ro, <- whole. f_equal. rewrite !reordering_vars, map_arguments, map_map. reflexivity. }
-  rewrite same_k.
-  assert (h1 : reordered same l (reorder (pcq (plain_ctx G0)) keep) = true).
-  { rewrite ek, ro. unfold reordered. rewrite vars_arguments, (proj1 (proj2 (proj2 (proj2 (eqb_refl K same name_refl))))). cbn [andb]. rewrite el, !arguments_length, !length_map, lx', l1, Nat.eqb_refl. cbn [andb]. rewrite vars_arguments.
-    apply forallb_forall. intros y here. unfold is_in. apply existsb_exists. exists y. split; [apply inc', inc, here|apply Nat.eqb_refl]. }
-  rewrite h1. cbn [andb].
-  assert (h2 : Nat.eqb (len (dual_ctx G0)) (sub_len (reorder (pcq (plain_ctx G0)) keep)) = true).
-  { rewrite reorder_len, ek, arguments_length, length_map, l2. unfold dual_ctx. rewrite up_len, (PasteDual.pcd_len _ p), plain_len. apply Nat.eqb_refl. }
-  rewrite h2. cbn [andb].
-  assert (h3 : subst_ty (D_ty A) (compose (D_sub k) (reordering l (reorder (pcq (plain_ctx G0)) keep))) = subst_ty (D_ty A0) (turned G0)).
-  { rewrite <- same_k, eA, map_subst. symmetry. apply assoc. rewrite map_sub_len. rewrite compose_len.
-    rewrite (proj1 (contraction_scope cell D (ctx_scope K T _ wD) _ G k l c)). exact goodIn. }
-  rewrite h3, (proj1 (eqb_refl K same name_refl)), (mixed_dual_ctx D wD m1), (proj1 mixed_dual A goodA). cbn [andb].
+  pose proof (ctx_scope K T _ wD) as iD. pose proof (ctx_scope K T _ wD') as iD'. destruct (contraction_scope cell D iD _ G k l c) as [Lk sk].
+  assert (Ll : sub_len l = length ys) by (now rewrite el, arguments_length, length_map).
+  assert (Lr : forall s, sub_len (reordering l s) = sub_len l) by (intros s; unfold reordering; now rewrite arguments_length, length_map, el, vars_arguments, arguments_length, length_map).
+  assert (whole' : compose (reordering l keep) (turned G0) = reordering l (arguments (map var xs'))) by (now rewrite el, ek).
+  assert (fixed_ : D_sub (reordering l keep) = reordering l keep) by (rewrite el, ek, !reordering_vars, map_arguments, map_map; reflexivity).
+  (* what is left of the dual context, listed as xs', is the dual pasting context *)
+  assert (laid : laid_out (D_ctx D) (D_sub k) l (arguments (map var xs')) xs' = dual_ctx G0).
+  { assert (Lp : len (dual_ctx G0) = length xs) by (unfold dual_ctx; now rewrite up_len, (PasteDual.pcd_len _ p), plain_len).
+    apply ctx_ext; [unfold laid_out; now rewrite context_len, length_map, lx'|]. unfold laid_out at 1. rewrite context_len, length_map, lx'. intros j lt.
+    unfold laid_out. rewrite context_nth by (now rewrite length_map, lx'). set (B x := subst_ty (subst_ty (entry (D_ctx D) x) (D_sub k)) (reordering l (arguments (map var xs')))).
+    rewrite (nth_indep _ star (B 0)), (map_nth B) by (now rewrite length_map, lx').
+    assert (LG : Old.len (plain_ctx G0) = length xs) by (now rewrite plain_len).
+    assert (lp : pcq (plain_ctx G0) j < length xs) by (rewrite <- LG in *; now apply PasteDual.pcq_range).
+    assert (ex : nth j xs' 0 = nth (pcq (plain_ctx G0) j) xs 0).
+    { unfold xs'. rewrite (nth_indep _ 0 ((fun j => nth (pcq (plain_ctx G0) j) xs 0) 0)) by (now rewrite length_map, length_seq). rewrite (map_nth (fun j => nth (pcq (plain_ctx G0) j) xs 0)). now rewrite seq_nth. }
+    rewrite ex. set (x := nth (pcq (plain_ctx G0) j) xs 0). assert (hx : In x ys) by (apply back_, nth_In, lp). pose proof (proj1 (Forall_forall _ _) below x hx) as bx. cbn beta in bx.
+    assert (at0 : lookup G0 (pcq (plain_ctx G0) j) = Some (subst_ty (subst_ty (entry D x) k) (reordering l keep))).
+    { rewrite e0 at 1. unfold laid_out. rewrite context_nth by (now rewrite length_map). f_equal. set (B0 y := subst_ty (subst_ty (entry D y) k) (reordering l keep)). rewrite (nth_indep _ star (B0 0)), (map_nth B0) by (now rewrite length_map). reflexivity. }
+    pose proof (var_subst K T (D_ctx G0) (dual_ctx G0) (turned G0) (turned_ok G0 a2 w0 a1 w0') (ctx_scope K T _ w0') _ _ (map_lookup dual _ _ _ at0)) as v.
+    rewrite (turned_names G0 p), GrayDual.sg_pi in v by (auto; now rewrite LG). assert (at_ : lookup (dual_ctx G0) j = Some (subst_ty (D_ty (subst_ty (subst_ty (entry D x) k) (reordering l keep))) (turned G0))) by (now inversion v). rewrite at_. f_equal. unfold B. rewrite <- whole'.
+    assert (en : entry (D_ctx D) x = D_ty (entry D x)) by (unfold entry; rewrite map_lookup_all; now destruct (lookup D x)).
+    rewrite en, !map_subst, fixed_. symmetry. apply assoc. rewrite Lr.
+    rewrite <- map_subst. apply vars_below. apply Forall_forall. intros z hz. apply dual_ty_vars in hz.
+    assert (sx : ty_in (sub_len l) (subst_ty (entry D x) k) = true) by (apply subst_in; [rewrite Lk; unfold entry; destruct (lookup D x) as [C|] eqn:e1; [exact (lookup_scope D x C iD e1)|reflexivity]|exact sk]).
+    apply (proj1 vars_below) in sx. rewrite Forall_forall in sx. now apply sx. }
+  assert (inx' : incl xs' ys) by (intros z hz; apply back_; refine (NoDup_length_incl ndx _ inc' z hz); lia).
+  assert (full : full_contraction cell (D_ctx D) = Some (dual_ctx G0, compose (D_sub k) (reordering l (arguments (map var xs'))), arguments (map var xs'))).
+  { pose proof (arranged_found cell (D_ctx D) iD' (D_ctx G) (D_sub k) l ys xs' (contraction_dual _ _ _ _ _ c (kfine _ _ _ c)) el nd' inx' ltac:(lia)) as h. cbv zeta in h. rewrite laid in h.
+    unfold globular_accept in acc. rewrite !andb_true_iff in acc. now apply h. }
+  assert (same_k : compose (D_sub (compose k (reordering l keep))) (turned G0) = compose (D_sub k) (reordering l (arguments (map var xs')))).
+  { rewrite map_compose, fixed_, <- whole'. apply assoc. rewrite Lr. apply vars_below. apply Forall_forall. intros z hz. apply (proj2 dual_vars) in hz. apply (proj2 (proj2 vars_below)) in sk. rewrite Forall_forall in sk. now apply sk. }
+  assert (h3 : subst_ty (D_ty A) (compose (D_sub k) (reordering l (arguments (map var xs')))) = subst_ty (D_ty A0) (turned G0)).
+  { rewrite <- same_k, eA, map_subst. symmetry. apply assoc. now rewrite map_sub_len, compose_len, Lk. }
   assert (h4 : mixed_ctx (dual_ctx G0) = true).
   { assert (dd : deep_ctx (dual_ctx G0) = true) by apply up_deep. revert dd. clear -name_refl. induction (dual_ctx G0) as [|G IH B]; [reflexivity|]. cbn [deep_ctx Contract.mixed_ctx]. intros h. apply andb_true_iff in h as [a b]. rewrite IH by exact a. now apply (mixed_deep cell T). }
-  rewrite h4. reflexivity.
+  rewrite same_k, ek, ro. unfold index, coh_rows. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty. rewrite full, acc, h3, h4, (mixed_dual_ctx D wD m1), (proj1 mixed_dual A goodA).
+  destruct (eqb_refl K same name_refl) as (q1 & _ & q2 & q3 & _). now rewrite q1, q2, q3.
 Qed.
 
 Lemma fine_part (r s : Sub K) : all_fine fine (compose r s) -> all_fine fine r.
@@ -225,7 +236,7 @@ Proof.
   destruct get as [D [A [G0 [A0 [keep e0]]]]]. clear shape.
   assert (goodA0 : good_ty cell T A0 /\ proper A = true) by (rewrite e0 in good; destruct good as [_ [_ [_ [_ [pA [_ [_ [gA0 _]]]]]]]]; now split). destruct goodA0 as [goodA0 pA].
   assert (ar : arity r = D /\ result r = A /\ (exists k, premises r = [is_sub G0 k D]) /\ forall G k l, contraction cell Contract.all D = Some (G, k, l) -> exists k2, premises r = [is_sub G0 (compose k k2) D]).
-  { pose proof found as found'. rewrite e0 in found'. destruct (plain_facts_of cell T _ _ _ _ _ _ found') as [(G & k & l & ys & c & el & nd & below & xs & ek & l1 & l2 & inc & eA & er) _ _].
+  { pose proof found as found'. rewrite e0 in found'. destruct (plain_facts_of cell T _ _ _ _ _ _ found') as [(G & k & l & ys & c & el & nd & below & xs & ek & l1 & l2 & inc & eA & er & _) _ _].
     rewrite er. repeat split; [eexists; reflexivity|]. intros G' k' l' c'. rewrite c in c'. injection c' as <- <- <-. eexists. reflexivity. }
   destruct ar as [ar [re [pr pr']]].
   assert (pk : {k | premises r = [is_sub G0 k D]}).
@@ -268,7 +279,7 @@ Proof.
     change (general_dual (index D A G0 A0 keep) (D_data (index D A G0 A0 keep))) with (index (D_ctx D) (D_ty A) (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) (reorder (pcq (plain_ctx G0)) keep)).
     assert (row' : coh_rows cell same plain_name (index (D_ctx D) (D_ty A) (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) (reorder (pcq (plain_ctx G0)) keep)) =
       Some {| premises := [is_sub (dual_ctx G0) (compose (D_sub k0) (turned G0)) (D_ctx D)]; arity := D_ctx D; result := D_ty A |}).
-    { destruct (dual_row D A G0 A0 keep r w0 goodA0 kf wA gA iA found') as [k1 [p1 [_ [_ found2]]]]. rewrite ep in p1. now injection p1 as ->. }
+    { destruct (dual_row D A G0 A0 keep r w0 w0' goodA0 kf wA wD' gA iA found') as [k1 [p1 [_ [_ found2]]]]. rewrite ep in p1. now injection p1 as ->. }
     pose proof (deep_ok_ctx T G0 w0 a1) as d0.
     assert (moves : ok_sub (dual_ctx G0) (compose (D_sub k0) (turned G0)) (D_ctx D)).
     { apply (sub_subst K T (D_ctx G0)); [now apply turned_ok|now apply (ctx_scope K T)|assumption|now apply (ctx_scope K T)]. }

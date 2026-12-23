@@ -936,27 +936,22 @@ Qed.
 
 End WellFormed.
 
-(* Theorem D2 for gray_side. *)
-Section GrayDualTheorem.
-Context (sig : Signature).
-Local Notation K := (constants sig).
-Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
-Hypothesis const_args : forall k, coh_args_ty (const_ty sig k).
-Context (dk : K -> K).
-
+(* Theorem D2 for gray_side. It uses no more of typing than that coherences
+   have their arguments. *)
+Section Arguments.
+Context {K : Type} (dk : K -> K).
 Local Notation dty := (dual_ty dk (@pcd K) (@pct K) (@pcq K)).
 Local Notation dtm := (dual_tm dk (@pcd K) (@pct K) (@pcq K)).
-
-Theorem gray_side_dual : forall D A t u A' t' u',
-  pasting D -> wf_ctx sig side D -> wf_ty sig side D (arr A t u) -> gray_side D A t u = true ->
+Theorem gray_side_dual_args : forall D A t u A' t' u',
+  pasting D -> coh_args_ty (arr A t u) -> gray_side D A t u = true ->
   pct D (dty (arr A t u)) = arr A' t' u' -> gray_side (pcd D) A' t' u' = true.
 Proof.
-  intros D A t u A' t' u' pd wD wA ok eq.
+  intros D A t u A' t' u' pd args ok eq.
   pose proof (inhabits pd) as p.
   set (r := reorder (pcq (pcd D)) (id_sub_n K (len D))).
   assert (rn : renames r (pcq (pcd D))) by exact (renames_pct D p).
   change (pct D (dty (arr A t u))) with (subst_ty (dty (arr A t u)) r) in eq.
-  destruct (wf_ty_args sig side const_args _ _ wA) as [hA [ht hu]].
+  destruct args as [hA [ht hu]].
   destruct (supports_dual dk) as [STy [STm _]].
   destruct A as [|B a b].
   - (* 1-cells *)
@@ -994,6 +989,26 @@ Proof.
     simpl negb in b1, b2.
     rewrite (support_eqb_seteq _ _ _ _ d1 b1), (support_eqb_seteq _ _ _ _ d2 b2), !support_eqb_ren by exact (sg_inj D).
     rewrite (andb_comm (support_eqb (down D (term_support u _)) _)). auto.
+Qed.
+
+End Arguments.
+
+Section GrayDualTheorem.
+Context (sig : Signature).
+Local Notation K := (constants sig).
+Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
+Hypothesis const_args : forall k, coh_args_ty (const_ty sig k).
+Context (dk : K -> K).
+
+Local Notation dty := (dual_ty dk (@pcd K) (@pct K) (@pcq K)).
+Local Notation dtm := (dual_tm dk (@pcd K) (@pct K) (@pcq K)).
+
+Theorem gray_side_dual : forall D A t u A' t' u',
+  pasting D -> wf_ctx sig side D -> wf_ty sig side D (arr A t u) -> gray_side D A t u = true ->
+  pct D (dty (arr A t u)) = arr A' t' u' -> gray_side (pcd D) A' t' u' = true.
+Proof.
+  intros D A t u A' t' u' pd _ wA. apply (gray_side_dual_args dk D A t u A' t' u' pd).
+  exact (wf_ty_args sig side const_args _ _ wA).
 Qed.
 
 (* So D preserves Gray typing at pasting contexts. *)

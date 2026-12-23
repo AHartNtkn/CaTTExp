@@ -124,6 +124,24 @@ with pure_sub (s : Sub K) : bool :=
 Definition pure_fillers (fs : fillers (K:=K)) :=
   forallb (fun '(Q, B, Π) => pure_ctx Q && pure_ty B && pure_tm Π) fs.
 
+(* The table of fillers (premise (FIL) of spec §5.4.2): the entries are built from
+   variables and coherences only (clause 2), and the keys are exactly the heads that
+   occur, each once (clauses 3 and 4). That the entries' cone contexts and types have no
+   former either is computed for the obligation `natural`. *)
+Definition table_ok (Θ : Ctx K) (fs : fillers) : bool :=
+  pure_fillers fs && exact_keys eqbK Θ fs &&
+  forallb (fun '(Q, B, _) => pure_ctx (cone_ctx eqbK fs Q) && pure_ty (filler_ty eqbK fs Q B)) fs.
+
+(* Clause 1 of (FIL), as premises of the former ∀: each key is a coherence, and
+   each entry has the type of the cone at it. Every other head of this file has
+   a premise that contains the ∀ of its index, so it need not ask again. *)
+Definition entry_premises (fs : fillers) (f : Ctx K * Ty K * Tm K) : list (premise K) :=
+  let '(Q, B, Π) := f in
+  let id := id_sub_n K (len Q) in
+  [has_tm Q [] (coh Q B id) (subst_ty B id) [];
+   has_ctx (cone_ctx eqbK fs Q) []; has_tm (cone_ctx eqbK fs Q) [] Π (filler_ty eqbK fs Q B) []].
+Definition table_premises (fs : fillers) : list (premise K) := flat_map (entry_premises fs) fs.
+
 (* θ sends objects of Θ to sorts or to objects free of Δ (spec: lim over Δ). *)
 Fixpoint target_ok q (E : Ctx K) (Θ : Ctx K) (θ : Sub K) : bool :=
   match Θ, θ with
@@ -138,7 +156,7 @@ Fixpoint target_ok q (E : Ctx K) (Θ : Ctx K) (θ : Sub K) : bool :=
   end.
 
 Definition phi_decl q (E : Ctx K) ms (Θ : Ctx K) (θ : Sub K) (fs : fillers) :=
-  positive eqbK q E ms && Nat.eqb (sub_len K θ) (len Θ) && target_ok q E Θ θ && pure_ctx Θ && pure_fillers fs
+  positive eqbK q E ms && Nat.eqb (sub_len K θ) (len Θ) && target_ok q E Θ θ && pure_ctx Θ && table_ok Θ fs
   && pure_ctx (cone_ctx eqbK fs Θ).
 
 (* β at a general Φ (BREP-β): the cell of cones π ∘ Λc ⇛ c, one component
@@ -326,7 +344,9 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
       | Some fs =>
           if phi_decl q E ms Θ θ fs && theta_ok Θ tm then
             Some (plain_rule q (take q E) (below q ms) star
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) (marks_then ms (cone_marks (S (len E)) tm))]
+                    ([has_ctx E ms; has_ctx Θ tm; has_sub E ms θ Θ [];
+                      has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) (marks_then ms (cone_marks (S (len E)) tm))]
+                     ++ table_premises fs)
                     no_verdict false)
           else None
       | None => None
@@ -339,7 +359,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
             let legs := upto j (fun j' => leg_phi E ms Θ tm θ fsd q j' (id_sub_n K (len E))) (len Θ) in
             let T := subst_ty (cone_entry fs Θ j) (phi_sub Θ θ U legs) in
             Some (plain_rule q E ms T
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ U E) (marks_then ms (cone_marks (len E) tm))] (leg_verdict tm j) false)
+                    [has_ctx E ms; has_tm E ms U star []; has_ctx (phi_ext fs Θ θ U E) (marks_then ms (cone_marks (len E) tm))] (leg_verdict tm j) false)
           else None
       | None => None
       end

@@ -170,6 +170,59 @@ Proof. vm_compute. reflexivity. Qed.
 Example composite_wrong_filler : rejected [] τΘ (allf (d_ctx Qc [] (d_ty Bc (d_tm (var 10) d_nil)))) star.
 Proof. vm_compute. reflexivity. Qed.
 
+(* The clauses of (FIL) (spec §5.4.2). A table must have exactly the heads that
+   occur. Controls: the right entry twice, and the right entry beside one for a
+   coherence that τΘ does not have (the entry itself is typed, below). *)
+Definition entry Q B Π rest : Data name := d_ctx Q [] (d_ty B (d_tm Π rest)).
+Example repeated_entry : rejected [] τΘ (allf (entry Qc Bc Πc fτ)) star.
+Proof. vm_compute. reflexivity. Qed.
+(* the identity of an object, coh (x) (x → x), with p_x ⇒ p_x ∗₀ 1_x *)
+Definition Q1 := ctx [star].
+Definition B1 := arr (@star name) (var 0) (var 0).
+Definition C1 := cone_ctx name_eqb [] Q1.
+Definition unit_inv := coh (ctx [star; star; obs 0 1])
+  (arr (obs 0 1) (var 2) (wh 0 0 (obs 0 1) (var 2) (obs 1 1) (coh Q1 B1 (subs [var 1])))) (subs [var 1; var 0; var 2]).
+Example unit_entry_typed : checks [] C1 unit_inv (filler_ty name_eqb [] Q1 B1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example unused_entry : rejected [] τΘ (allf (entry Q1 B1 unit_inv fτ)) star.
+Proof. vm_compute. reflexivity. Qed.
+(* it is accepted where the identity occurs: Θ = (x, h : x → x, τ : 1_x ⇒ h) *)
+Definition ιΘ := ctx [star; obs 0 0; arr (obs 0 0) (coh Q1 B1 (subs [var 0])) (var 1)].
+Definition alli fsd := former (n_phi (mk_phi g_all 0 3 0)) (ixf ιΘ ιΘ (id_sub_n name 3) fsd) (id_sub_n name 3).
+Example unit_limit_formed : checks [] ιΘ (alli (entry Q1 B1 unit_inv d_nil)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Purity: with the inverse of the associator from (DES) in place of the coherence,
+   the entry has the right type but contains a former. *)
+Definition assoc_a := coh Q3 assoc_ty (subs [var 5; var 0; var 6; var 1; var 2; var 3; var 4]).
+Definition Πd :=
+  let s1 := wh 1 0 (tyQ (var 10)) (var 10) (tyQ puv) puv in
+  let α := match tyQ assoc_a with
+    | arr _ s t => former (n_des (Build_des_name left_inverse 1)) d_nil (subs [var 5; var 3; s; t; assoc_a])
+    | star => var 0 end in
+  wh 1 0 (tyQ s1) s1 (tyQ ainv) α.
+Example impure_entry_typed : checks [] CQ Πd (filler_ty name_eqb [] Qc Bc) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example impure_entry : rejected [] τΘ (allf (entry Qc Bc Πd d_nil)) star.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Typing: an entry is checked over Cone(Q; c), not only where it is used. Over
+   the loop Θ = (x, f, h : x → x, τ : f ∗₀ f ⇒ h) the legs at the three objects of
+   Q are one leg, so an entry that takes p_a for p_b gives the same cone as Πc. *)
+Definition loopΘ := ctx [star; obs 0 0; obs 0 0; arr (obs 0 0) (wh 0 0 (obs 0 0) (var 1) (obs 0 0) (var 1)) (var 2)].
+Definition alll fsd := former (n_phi (mk_phi g_all 0 4 0)) (ixf loopΘ loopΘ (id_sub_n name 4) fsd) (id_sub_n name 4).
+Definition puv_wrong := coh RW rw_ty (subs [var 5; var 1; var 6; wh 0 0 (obs 5 0) (var 6) (obs 0 1) (var 2); var 8; var 3; var 4]).
+Definition Πw :=
+  let s1 q := wh 1 0 (tyQ (var 10)) (var 10) (tyQ puv) q in
+  wh 1 0 (tyQ (s1 puv)) (s1 puv_wrong) (tyQ ainv) ainv.
+Example loop_limit_formed : checks [] loopΘ (alll fτ) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example wrong_entry_same_cone :
+  eqb_ctx name name_eqb (cone_ctx name_eqb [(Qc, Bc, Πw)] loopΘ) (cone_ctx name_eqb [(Qc, Bc, Πc)] loopΘ) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example wrong_entry : rejected [] loopΘ (alll (entry Qc Bc Πw d_nil)) star.
+Proof. vm_compute. reflexivity. Qed.
+
 (* A 2-cell diagram Θ = (x, y, f, g, α : f ⇒ g); its last leg is a 3-cell. *)
 Definition cellΘ := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3)].
 Definition allc := all_ cellΘ cellΘ (id_sub_n name 5) 5 (id_sub_n name 5).

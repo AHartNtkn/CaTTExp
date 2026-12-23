@@ -82,7 +82,7 @@ where ⟨h⟩ is the rule for the entries before e. S(h) := h_X at a carrier, S(
 The sheet allows a structure in multimaps in two cases, for a first Δ with side inputs L, R and for a cone on a list W⃗. There it speaks of "the values that u and v take", of ends "moved along coherences", and it restricts u and v to composites, coherences and lifts. That is the same program again. **It goes if the two cases are restricted to signatures whose cells have no composite ends:**
 ```
 Δ = Dᵏ  (first):             k-cells between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗    =    multimaps (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A)
-Δ a cone of operations:      [σ] : (W₁, …, Wₙ ▸ ∀Δ)  from the multimaps  σ_d  with W₁, …, Wₙ in place of X
+Δ a cone of operations:      [σ] : (W₁, …, Wₙ ▸ ∀Δ)  from the multimaps  σ_d  with W₁, …, Wₙ in place of X        (on the sheet now only A\C and C/A, S121)
 ```
 In the first line the ends of each entry are earlier entries. So the cells of [σ] are moved by mv along the cells at the two ends, one coherence for each. In the second line there are no ends. The second line contains the residuals.
 
@@ -167,7 +167,7 @@ In words: *to give something for every morphism between τ and υ, give it for t
 
 *(unit-β) cannot be dropped.* With C := (b ≡ b) on the circle, refl⦃h⦄ would be a closed loop that no rule decides.
 
-**Strength.** *From the rule to the universal property:* items 2 and 3. *Back:* let k be a cell [τ] ≡ h of morphisms, with components at all entries. Contract k_X and then the k_e, in the order of Δ, by (coh′), moving p along the (coh-β) cells of the earlier contractions. This gives p⦃h⦄, and at h = [τ], with k ≡ the identity cell of [τ], (coh-β) gives p back. So the rule says that the morphisms between υ and τ form a contractible space, and no more. That is what "first" and "last" mean. The older proof of this from [υ] ≡ 1_υ, by (nat) at c := [–] and Lemma U (`ad-hoc-primitives.md` §2.3), is superseded by items 2, 3 and 7.
+**Strength.** *From the rule to the universal property:* items 2 and 3. *Back:* let k be a cell [τ] ≡ h of morphisms, with components at all entries. Contract k_X and then the k_e, in the order of Δ, by (coh′), moving p along the (coh-β) cells of the earlier contractions. This gives p⦃h⦄, and at h = [τ], with k ≡ the identity cell of [τ], (coh-β) gives p back. So the rule says that the morphisms between υ and τ form a contractible space, and no more. That is what "first" and "last" mean. *One path is enough* (`conjectures/answered/kernel-assumptions-2026-12-23.md` §1, read in `reviews/kernel-assumptions-sections-1-2-check-2026-12-23.md` §1). Let k(h) be any path from [τ] to h, one cell for each entry over the earlier ones, with nothing said about k([τ]). Then p moved along k([τ])⁻¹ · k(h) is p⦃h⦄, and at h = [τ] the loop cancels, so (unit-β) holds. So a model, or a proof about all rules, may give k in place of the transport for every C. The older proof of this from [υ] ≡ 1_υ, by (nat) at c := [–] and Lemma U (`ad-hoc-primitives.md` §2.3), is superseded by items 2, 3 and 7.
 
 *Soundness.* In the model the space M of these morphisms is contractible, C is a family over M, and p⦃h⦄ is p transported along the path from [τ] to h. At h = [τ] that is p. For Theorem R this is an extension problem with p as the value on a face, over a contractible base, natural in J because υ, τ and M are.
 

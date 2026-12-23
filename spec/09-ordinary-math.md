@@ -188,10 +188,10 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 *Why (nat-β) and (unit-β) are needed.* Without them nothing says which cells p⟨h⟩ and p⦃h⦄ are. For example, refl⦃h⦄ could be a loop that no rule decides. They play the role of (coh-β).
 
 **Inputs beside the carrier.** A multimap has several inputs, and the rule has to say what it means that a first or last structure is one of them. It says so in two cases.
-- *Disks,* (shape): a k-cell between multimaps (X, Y ▸ A) is the same as a multimap with one more input, (X, ⟦Dᵏ⟧, Y ▸ A). So everything that the rule says about maps holds for cells of every dimension.
-- *Function objects:* a structure on a list W₁, …, Wₙ of a cone without cells, such as the evaluation (A, W ▸ C) of A\C, gives a multimap (W₁, …, Wₙ ▸ ∀Δ).
+- *Disks,* (shape): a k-cell between multimaps (X, Y ▸ A), with k ≥ 1, is the same as a multimap with one more input, (X, ⟦Dᵏ⟧, Y ▸ A). So everything that the rule says about maps holds for cells of every dimension.
+- *Function objects:* a multimap (A, W₁, …, Wₙ ▸ C) gives a multimap (W₁, …, Wₙ ▸ A\C), and the same for C/A.
 
-The other cases follow, by passing the other inputs into the target (sheet §11, "Structures in multimaps").
+The other cases follow, by passing the other inputs into the target (sheet §11, "Structures in multimaps"). *Example:* two multimaps (V, W ▸ A) and (V, W ▸ B) give one multimap (V, W ▸ A × B), because they are maps V ⊗ W → A and V ⊗ W → B.
 
 ### Examples of first structures
 

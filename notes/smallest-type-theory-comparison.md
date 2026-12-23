@@ -38,7 +38,7 @@
 **What our own table hides**, by the same standard:
 - A signature has two classes of expressions, covariant and linear, and `grpd_k` is allowed on the carrier of a last structure as an exception. These are conditions of one rule, but they are clauses.
 - (effective) is two statements, one for each type of gluing cell. Neither follows from the other.
-- (lift) and (unit) have two extra cases for multimaps: a disk ⟦Dᵏ⟧ beside other inputs, and a cone of operations on a list. The first gives the inputs ⟦Dᵏ⟧ their meaning, and one could count it as an assumption of its own. Then we have 13.
+- (lift) and (unit) have two extra cases for multimaps: a disk ⟦Dᵏ⟧ beside other inputs, and the residuals A\C and C/A on a list. The first gives the inputs ⟦Dᵏ⟧ their meaning, and one could count it as an assumption of its own. Then we have 13.
 - (prod) assumes the cases n = 0 and n = 2, and (tensor) the cases (D¹, Dʲ).
 - Every use of a directed family rests on the telescope Fib(X), seven entries with a law. The answer has no such telescope. Its families are a judgment, and it never needs a comma to be a fibration.
 - (unit) contracts a generic morphism between a structure and the universal one to the lift (`morphisms-by-contraction.md` §9). Before, it promised a cell between two morphisms, whose type was not written (S117).

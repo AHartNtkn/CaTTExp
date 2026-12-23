@@ -1,14 +1,14 @@
 # Should the kernel assume less where less suffices?
 
-*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request. A judgment of [kernel-assumptions-2026-12-23.md](conjectures/answered/kernel-assumptions-2026-12-23.md), which gives smaller premises for the same conclusions. This note supposes that each step is right and asks whether the rules on the sheet should change. The correctness is checked by "Check the strict inner interchange proof" (§§1, 2) and "Prove the whole kernel sound" (§§3, 4). Nothing on the sheet changes before they report.*
+*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request. A judgment of [kernel-assumptions-2026-12-23.md](conjectures/answered/kernel-assumptions-2026-12-23.md), which gives smaller premises for the same conclusions. This note supposes that each step is right and asks whether the rules on the sheet should change. The correctness of §§1 and 2 is checked and holds (`reviews/kernel-assumptions-sections-1-2-check-2026-12-23.md`), and §2 is on the sheet. §§3 and 4 are with "Prove the whole kernel sound".*
 
 ## 0. Answer
 
 | Step | On the sheet? | What it is good for |
 |---|---|---|
 | §1: (unit) and (unit-β) from one path from the lift to each morphism | **no** | every proof about all rules: a model has to give only the path, and no computation cell |
-| §2, lists: only the residuals A\C and C/A in place of every cone of operations | **yes, if the reading holds** | the clause becomes shorter, and it is the usual rule for a residual |
-| §2, disks: (shape) only for k ≥ 1 | **no** | one case less in proofs about all rules |
+| §2, lists: only the residuals A\C and C/A in place of every cone of operations | **yes, in the spec** | the clause becomes shorter, and it is the usual rule for a residual |
+| §2, disks: (shape) only for k ≥ 1 | **yes, in the spec** | the clause speaks of cells only |
 | §3: (nat) only at identities of T(σ) and at types ≡ | **no** | proofs about all rules: two cases in place of all types C |
 | §4: the case ≡ only over one bare carrier | **no** | perhaps the same, at the cost of (prod) and last structures inside (nat) |
 
@@ -39,9 +39,9 @@
 ```
 σ : (A, W₁, …, Wₙ ▸ C)    ⟹    [σ] : (W₁, …, Wₙ ▸ A\C),    [σ] ; ev ≡ σ        and the same for C/A
 ```
-This is the usual rule for a residual, with a list on the left, as in the Lambek calculus. It is what the word "residual" means. The definitions of "cone of operations" and of the value σ_d on a list are not needed any more. For limits the sheet then says one thing: what holds for one input holds for a list, derived (§11, *Structures in multimaps*). **So this step makes the statement simpler, and I would take it** if the reading confirms the derivation for the empty list, the empty cone and the comparison cells.
+This is the usual rule for a residual, with a list on the left, as in the Lambek calculus. It is what the word "residual" means. The definitions of "cone of operations" and of the value σ_d on a list are not needed any more. For limits the sheet then says one thing: what holds for one input holds for a list, derived (§11, *Structures in multimaps*). **So this step makes the statement simpler.** The reading confirms the derivation, for the empty list, the empty cone and the comparison cells too.
 
-**Disks.** For k = 0 the clause is derived too, from the residuals and the object with one operation ( ▸ X). But "k ≥ 0" is simpler than "k ≥ 1 and see below for 0". A cell of dimension 0 between multimaps is a multimap, and ⟦D⁰⟧ is an input that can be added. Leaving it out would make a hole in a uniform family. So k ≥ 0 stays, and the derivation of k = 0 is a remark.
+**Disks.** For k = 0 the clause is derived too, from the residuals and the object with one operation ( ▸ X). I first wanted to keep k ≥ 0, for a family without a hole. But that is an excuse for a case that is not needed. For k ≥ 1 the clause is about cells between multimaps, as its text says. At k = 0 a multimap had to be called a 0-cell. The case k = 0 is the simplest example of a first structure as an input, which §11 derives for all of them. So k ≥ 1.
 
 ## 3. (nat) at fewer types
 
@@ -68,6 +68,6 @@ All twelve headings stay, and it found no derivation of a whole heading. Its §5
 
 ## 6. What to do when the two checks are in
 
-1. *If §2 of the note holds:* change the line for lists on the sheet to the two residuals, with chapter 9 §9.3 and the entries of `rule-conditions.toml`, and let §11 derive the cones. Owner: this thread.
-2. *If §1 holds:* add the normalised path to `morphisms-by-contraction.md` §9, "Strength", and tell the owner of the rows for Theorem R and canonicity, "Review the conservativity reduction proof", that the path is enough. Owner: this thread.
+1. *§2:* done, on the sheet, in chapter 9 §9.3 and in `rule-conditions.toml`.
+2. *§1:* the normalised path is in `morphisms-by-contraction.md` §9, "Strength". "Review the conservativity reduction proof", which has the rows of (unit) for Theorem R and canonicity, can use it.
 3. *If §§3 and 4 hold:* they are theorems about the kernel, recorded here. The owners of the proofs decide whether to use them.

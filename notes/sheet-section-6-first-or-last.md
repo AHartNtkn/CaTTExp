@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger E34. By "Rewrite the kernel summary sheet", for the design of `ad-hoc-primitives.md` §2.3, which comes from `rules-from-wanted-results.md` §§6–6.4. It would replace the binder ∀Δ.Φ. It goes into the spec when the checks listed at the end of `ad-hoc-primitives.md` §2.3 are done. The rule itself has two readings (`reviews/first-or-last-structure-check-2026-12-23.md`, `reviews/binder-and-one-rule-check-2026-12-23.md`). **Unchecked.** Signatures, cones, sources over the apex, the core and the full image are on the sheet already (`spec/kernel-summary.md` §6), and the draft takes them from there. An earlier version, with two separate rules and no naturality clause, is in the history of this file. Below the line is the text, and after it what has to be checked.*
 
+> **Read** (`reviews/sheet-section-6-draft-check-2026-12-23.md`): the design is right. To correct: for *last*, exactly one source contains a carrier; for *first*, the base is part of the rule; covariance is a grammar; (nat) and (nat-β) are needed for maps only. A replacement text is in §4 there.
+
 ---
 
 ## 6. Objects with a universal property

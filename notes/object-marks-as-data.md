@@ -147,6 +147,13 @@ The coordinator asked whether the certificate of `object-mark-certificates.md` �
 - T1's proof does not carry over. (Det) needs the predicate to be stable under cocartesian transport over A × A. The mix condition at a composite x ; f also involves the square at f, so it is not stable. The test therefore has to go through points, as GT′ steps 3–5 do, with (EQ-pt) and FULL in place of (Det).
 - The same issue is behind (S1). Point-level facts (`linv` is read on 𝒦(⊤, A) only) have to become facts about lax families of cells. (INV-pt) does that only for cells already known to be `ps`.
 
+**A second route, through (GLB), meets the same step** [third pass, 2026-12-23]. (MIX-intro) may take its generic parameters at globes, X := U ⊗ 𝔻_i and Y := U′ ⊗ 𝔻_j with i, j : ⊤ → ℕ generic. Since p and q are closed numerals, ℕ-induction can split i into the cases 0, …, p − 2 and p − 1 + m, and split j the same way. The family of inverse data is a finite limit over ℕ, as in GT′.
+- The components of sq(t; a, b) at a generator x_k ⊗ e ⊗ y_l are mixed cells of t at a (k+1)-cell of A and an (l+1)-cell of W.
+- Such a cell is `inv` if k + 1 < p (by A's `linv_p` datum and (INV-fac)), or if l + 1 < q (the same with W), or else because k + l + 2 ≥ p + q (use_{p+q} on Z).
+- So every component is `inv`. The semantic fact holds at each globe.
+
+What is missing is to go from the components to the square. That is a generator-wise test of invertibility for a lax family of cells over a globe parameter, at a square that is not known to be `ps`. (INV-pt) gives this only for `ps` cells. **This is the same step as (S1)**, the relative globe test at k = 1. The hom-wise test above needs it too, at points. So both routes to removing `tgt`, and (S1), reduce to one statement: *a cell over a generic globe (or point) parameter is `inv` when each of its components is.* By standard 11 they are one research item. It is held by "Verify coherence for homwise Steiner diagrams", who owns (S1), and `tgt` is listed there as a consumer.
+
 **Status.** The derivation is not complete. `tgt` stays as the only primitive about object data until the hom-wise test for mix is proved. It is a research item of this thread: a GT′-style proof, by points, of the hom-wise test. If that stalls, it goes to the outbox as one general question (standard 12).
 
 *What `tgt` costs meanwhile.* It is a rule about data, of the same kind as the evidence for (FULL-uni). It decides nothing, so it is not a shortcut. It is still one primitive. Its uses beyond (p, q) = (1, 1) are the graded (×-out) and L-× (spec §9.6) for inputs with invertible low cells and a target in Cat_{p+q−1}, which most-general reasoning keeps (standard 4).

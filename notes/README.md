@@ -35,7 +35,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`smallest-type-theory-comparison.md`](smallest-type-theory-comparison.md): the researchers' answer on the smallest kernel, compared with ours role by role; what we can take from it (S112, S115; §§3.1, 3.2 unread).
 - [`universality-from-last-structures.md`](universality-from-last-structures.md): (universal) at ≡ follows from last structures with an entry N ×_P X (S115, read).
 - [`monads-and-fractions.md`](monads-and-fractions.md): a coherent monad as its Kleisli object, algebras, monadicity, and homs of a localisation by fractions (E28, checked).
-- [`second-variance-from-the-first.md`](second-variance-from-the-first.md): descent for contravariant families from descent for covariant ones, through a classifier on the opposite category (S115, sketch, unread).
+- [`second-variance-from-the-first.md`](second-variance-from-the-first.md): descent for contravariant families from descent for covariant ones, at ≡ and at →, for every base and map (S115, argued, unread).
 - [`universal-from-descent.md`](universal-from-descent.md): the total object of a family over a cylinder is the collage of its transport, from (DESC) and (DESC-maps) by one encode–decode; (C2) follows (S109, read).
 - [`one-comparison-principle.md`](one-comparison-principle.md): the comparison rules with and without (cells), "a map is an equivalence if it is one on cells of every dimension". (cells) can replace (gen), and (full) becomes a theorem from it and (img) (S109, unchecked).
 - [`wanted-results-additions.md`](wanted-results-additions.md): rows proposed for `wanted-results.md`: adjunctions, monads, lax colimits, small families, localisations, each with an answer, and the corrected statements with proofs (S106; checked).
@@ -193,6 +193,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 ## Soundness and models
 
 - [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
+- [t5-rows-for-new-rules.md](t5-rows-for-new-rules.md): the rows of T5 (kernel-soundness §62) for the clause at k-cells of cones, the ℓ-form Fib(X), and (universal) and (effective) in the gluing.
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).

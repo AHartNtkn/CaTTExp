@@ -214,7 +214,7 @@ That is the same orientation obstruction as F1. So the repair for (nat) "one lev
 | 4 | Arrows into the core from the arrow clause, with the datum | Core([I, A]) | The clause excludes a carrier with the datum, and rightly: a square with a non-invertible filler is no arrow into Core([I, A]). Arrows into it are \|c\| for c of type ≡, and those come from ι being monic. **Nothing stronger is derivable** |
 | 5 | A cone that forces its carrier to be a groupoid without the datum | targets that are groupoids | Then U is a groupoid, and every arrow into it is \|c\| already. The clause gives no non-invertible arrow. **Holds** |
 | 6 | Streams through the cone A^ℕ = ∀(e : ℕ × X → A) | arrows const_a → const_a | Str ≅ A^ℕ by (lift) both ways and uniqueness at k = 0. Arrows into A^ℕ are maps ℕ × (W ⊗ I) → A, that is all sequences (f_n). That is the value in C, and it agrees with the review of PR 3289. No clause for coinductive objects is used. **Holds** |
-| 7 | A false uniqueness for cells into streams, from (lift) at k = 0 with carrier ⊤ ⊗ I | λ = (f_n) | λ is a morphism from a structure on I only if its tail is λ ∘ tl, for tl ∈ {1, 0, 1}. So only constant sequences, or sequences of identities, come from structures on I. (unit) for a coinductive object has only f = 1. **No false uniqueness** |
+| 7 | A false uniqueness for cells into streams, from (lift) at k = 0 with carrier ⊤ ⊗ I | λ = (f_n) | λ is a morphism from a structure on I only if its tail is λ ∘ tl, for tl one of the three endomaps of I (the identity and the two constants). So only constant sequences, or sequences of identities, come from structures on I. (unit) for a coinductive object has only f = 1. **No false uniqueness** |
 | 8 | (universal) at → for the identity fibration over ΣM ⊗ I | F = 1_S, S = ΣM ⊗ I, t = 1 | L_→(1) inverts the squares of m at the universal *vertical* arrow of ΣM over ΣM. That parameter is ≅ ΣM, through the identity arrows. Its naturality cells along a parameter arrow (w, w, unit) are degenerate 3-cells, not m(w ⊗ i). So L = ΣM ⊗ I, and Inv(L → E) holds. If the clause also inverted m(w ⊗ i), it would give ΣM × I ≅ ΣM ⊗ I, which is false, since x ⊗ i is not invertible. **Holds, under (R-1)** |
 | 9 | (effective) at → over ⊤ with E₀ = ΣM | h = ! : ΣM → ⊤, and h = 1 | Every arrow is vertical. Inv over the parameter inverts x ⊗ i and, through the naturality 3-cell, z ⊗ i. So the ⊗ becomes × ((prod) at n = 2). L is the collage of h, the cocartesian fibration over I that h classifies. The transport is h. **Holds** |
 | 10 | (effective) at → over A with a directed 2-cell φ, with E₀ = E₁ = 1_A | h = 1, and h any map over A | h ≅ 1, since both projections are identities. The vertical arrows are identities, so L = A ⊗ I, and its fibration structure is that of 1_{A⊗I}. **Holds** |
@@ -230,12 +230,12 @@ That is the same orientation obstruction as F1. So the repair for (nat) "one lev
 - **(R-1).** §4's "Inv(□)" and the `grpd_k` and vertical-square data mean invertibility of a cell between maps out of the parameter object, in the lax hom. That includes its naturality cells of every dimension. Attempts 8, 9 and 15 test it from both sides.
   - (prod) is false without it (15).
   - L_→ does not over-invert under it (8). The naturality cells along the parameter arrows of the *vertical* parameter are degenerate.
-  - *Ask for the sheet:* §4 should say this once: "Inv of a cell over a parameter object is invertibility in its lax hom".
+  - *In the sheet:* §4 says this at (eqv), as a consequence of the rule.
 - **(R-2).** In `reviews/kernel-soundness-prod-and-pullback-check-2026-12-23.md`, the step "invertibility in [A₁, Z] is detected at objects" is about the cartesian hom, the right adjoint of A₁ × –. There it is true. It must not be quoted for lax homs, where ΣM's γ is a counterexample.
 
 ### 9.3 Items
 
 | Item | Owner |
 |---|---|
-| (R-1) as one sentence in sheet §4 | "Make the kernel uniform in CaTT style" |
+| (R-1) in sheet §4 | done, at (eqv). The rule forces this reading, since s and s′ are themselves cells between maps out of the parameter, so it is not a convention |
 | (R-2), a wording note in the (prod) review | its author, "Review the conservativity reduction proof" |

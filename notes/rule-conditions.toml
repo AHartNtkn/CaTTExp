@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "99cf09937f60"
+read = "c7f415b7f37f"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -52,18 +52,20 @@ conditions = [
   { proof = "a coherence over a mixed context has the value of its contraction", rule = "A coherence over a context with cells of type ≡ has the value of its contraction." },
   { proof = "SC reads syntax, but only of the pattern A₀ over Θ, never of A over Δ.", rule = "(coh′) does not occur inside a pattern." },
   { proof = "so ⋆ is excluded here too", rule = "Δ ⊢ A a type of cells" },
+  { proof = "provided that, when both ends of a cell are variables, it does not remove a member of C that has not been taken yet.", rule = "unless it is itself an entry of C that has not been contracted yet", in = "notes/reviews/contraction-and-descent-terms-check-2026-12-23.md" },
+  { proof = "always takes a cell of the highest dimension among the cells of type ≡ that are left", rule = "contract a cell of the highest dimension that is left, until none is left", in = "notes/contraction-without-display.md" },
 ]
 
 [[rule]]
 name = "coh-β"
-read = "3e23a51a9c45"
+read = "9d01966525f8"
 proof = "notes/canonicity-one-coherence-rule.md"
 proves = "Both sides have literally the same type, since A[κ] = A₀[ρ]."
 none = "It has the premises of (coh′)."
 
 [[rule]]
 name = "eqv"
-read = "eaca00c31933"
+read = "436134b0983b"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "(eqv) is sound in complete models."
 where = ["a and b are objects, arrows, or parallel multimaps"]
@@ -491,7 +493,7 @@ conditions = [
 
 [[rule]]
 name = "universal"
-read = "0dc4d782e1e6"
+read = "940e673f155e"
 proof = "notes/descent-comparison-form.md"
 proves = "- **(universal)** For F : Fib(S) with ends E₀, E₁ and transport t := tr_c, the map L(t) → E given by the lifts e → t(e) and by E₁ → E is invertible."
 conditions = [
@@ -502,12 +504,12 @@ conditions = [
 
 [[rule]]
 name = "effective"
-read = "c03ff60fc4c8"
+read = "3ae6f3e925d0"
 proof = "notes/descent-comparison-form.md"
 proves = "- **(effective)** For any h, L(h) → S has a fibration structure, the maps E_k → ι_k*L(h) are invertible, **and the canonical vertical comparison tr_c ⇒ h is invertible.**"
 conditions = [
   { proof = "For fibrations E₀, E₁ over A and **any** map h : E₀ → E₁ over A put", rule = "and **any** map h : E₀ → E₁ over A" },
-  { proof = "1. (effective) also says that the transport of the glued family is the given map.", rule = "at T = → :  Inv of the canonical vertical comparison tr_c ⇒ h" },
+  { proof = "This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.**", rule = "at T = → :  m is a lift,  Inv(P_m)" },
   { proof = "For data F_B, F_C, e as in (DESC), let E be that colimit of the totals.", in = "notes/what-could-still-go.md", rule = "h : j*E_B → k*E_C over A, with Inv(h)" },
 ]
 

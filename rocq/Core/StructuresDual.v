@@ -302,12 +302,15 @@ Qed.
    still uses them, since the entries that use them are carriers, which the map keeps *)
 Lemma const_uses q E t : classify st same mm q E t = Some p_const -> uses_from q t = false.
 Proof. exact (classify_const_uses st same mm q E t). Qed.
-Lemma parts_var q E ts ps t : all_parts st same mm q E ts = Some ps -> In t ts -> uses_from q t = true -> exists k, t = var k.
+Lemma parts_uses q E ts ps t : all_parts st same mm q E ts = Some ps -> In t ts -> uses_from q t = true -> uses_from q (mt t) = true.
 Proof.
   revert ps. induction ts as [|t' ts IH]; intros ps h i u; [destruct i|]. cbn [all_parts] in h.
-  destruct (classify st same mm q E t') as [[k|k d| |]|] eqn:c; try discriminate; destruct (all_parts st same mm q E ts) eqn:a; try discriminate.
-  - destruct i as [<-|i]; [exists k; exact (proj1 (classify_sort st same mm _ _ _ _ c))|exact (IH _ eq_refl i u)].
-  - destruct i as [<-|i]; [rewrite (const_uses _ _ _ c) in u; discriminate|exact (IH _ eq_refl i u)].
+  destruct (classify st same mm q E t') as [p|] eqn:c; [|discriminate]. destruct (all_parts st same mm q E ts) eqn:a; [|destruct p; discriminate].
+  destruct i as [<-|i]; [|destruct p; try discriminate; exact (IH _ eq_refl i u)].
+  destruct p as [k|k d| |]; try discriminate.
+  - destruct (classify_sort st same mm _ _ _ _ c) as [-> _]. exact u.
+  - rewrite (const_uses _ _ _ c) in u; discriminate.
+  - exact (proj1 (classify_open st same mm _ _ _ (r_classify _ _ _ _ c))).
 Qed.
 Lemma r_classify_none q E t ps : list_parts st same mm q E t = Some ps -> classify st same mm q E t = None -> classify st same mm q (mC E) (mt t) = None.
 Proof.
@@ -316,9 +319,9 @@ Proof.
   destruct (Nat.leb 2 (sub_len s)) eqn:l; [|discriminate]. destruct (same hd _) eqn:e; [|discriminate]. apply same_sound in e as ->. apply Nat.leb_le in l.
   injection la as <-. rewrite (list_image (sub_len s - 2) s ltac:(lia)). unfold classify in c |- *.
   destruct (uses_from q (former _ d_nil s)) eqn:u; [|discriminate]. cbn [uses_from] in u |- *. rewrite sub_uses_list in u |- *.
-  apply existsb_exists in u as [x [ix ux]]. destruct (parts_var _ _ _ _ _ ap ix ux) as [k ->].
+  apply existsb_exists in u as [x [ix ux]]. pose proof (parts_uses _ _ _ _ _ ap ix ux) as ux'.
   assert (existsb (uses_from q) (sub_list (mS s)) = true) as ->; [|reflexivity].
-  apply existsb_exists. exists (var k). split; [|exact ux]. rewrite r_sub_list. change (var k) with (mt (var k)). now apply in_map.
+  apply existsb_exists. exists (mt x). split; [|exact ux']. rewrite r_sub_list. now apply in_map.
 Qed.
 
 Lemma r_prod_sig : mC (prod_sig (K := K)) = prod_sig.

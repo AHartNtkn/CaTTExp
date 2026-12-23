@@ -204,8 +204,10 @@ impl Checker {
         let pos: HashMap<TmId, usize> = spine.iter().enumerate().map(|(j, v)| (*v, j)).collect();
         let mut dev = Dev { val: HashMap::new(), rep: reps.clone(), pos, pts: pts.clone(), obj_pos };
         let mut lvars: Vec<VarId> = vec![pv[0]];
+        let mut lmap: Vec<Option<usize>> = vec![None];
         for (j, v) in spine.iter().enumerate() {
             lvars.push(pv[j + 1]);
+            lmap.push(None);
             for i in 0..n {
                 let belongs = match kind[i] {
                     1 => reps[&gens[i]] == *v,
@@ -219,6 +221,7 @@ impl Checker {
                 let nm = self.st.vars[match self.st.tmd(gens[i]) { Tm::Var(x) => *x as usize, _ => unreachable!() }].name.clone();
                 let lv = self.st.fresh_var(&nm, lty, Marks::default());
                 lvars.push(lv);
+                lmap.push(Some(i));
                 let lt = self.st.var(lv);
                 dev.val.insert(gens[i], lt);
             }
@@ -304,6 +307,7 @@ impl Checker {
         self.cnt.heads_checked += 1;
         self.heads.insert(h, info);
         self.slot_heads.insert(h);
+        self.slot_l.insert(h, (h0, lmap));
         Ok(info)
     }
 
@@ -338,6 +342,47 @@ impl Checker {
             }
             _ => Err("internal: (planar) reads cell types only".into()),
         }
+    }
+
+    /// a (planar) head's reading h0 over its own chain, at the values of
+    /// the head's arguments in this chain; its points from the boundaries
+    fn dev_slot_l(&mut self, d: &mut Dev, h0: HeadId, lmap: &[Option<usize>], args: &[TmId]) -> R<TmId> {
+        let hd = self.st.heads.get(h0).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let mut out: Vec<Option<TmId>> = vec![None; es.len()];
+        for (k, m) in lmap.iter().enumerate() {
+            if let Some(i) = m {
+                out[k] = Some(self.dev_tm(d, args[*i])?);
+            }
+        }
+        loop {
+            let mut ch = false;
+            for (i, e) in es.iter().enumerate() {
+                if let Ty::Arr(b, x, y) = self.st.tyd(e.ty).clone() {
+                    if b != self.st.star {
+                        continue;
+                    }
+                    let (Tm::Lvl(xj), Tm::Lvl(yj)) = (self.st.tmd(x).clone(), self.st.tmd(y).clone()) else { continue };
+                    if let Some(v) = out[i] {
+                        let ti = self.infer(v)?;
+                        let (_, px, py) = self.cell_parts(ti, "(planar)")?;
+                        for (j, p) in [(xj as usize, px), (yj as usize, py)] {
+                            if out[j].is_none() {
+                                out[j] = Some(p);
+                                ch = true;
+                            }
+                        }
+                    }
+                }
+            }
+            if !ch {
+                break;
+            }
+        }
+        let a2: Vec<TmId> = out.into_iter().map(|x| x.ok_or_else(|| "(planar): a nested shape with a point not on the chain".to_string())).collect::<R<_>>()?;
+        let r = self.st.tm(Tm::Coh(h0, a2));
+        self.infer(r).map_err(|e| format!("(planar): the value of a nested shape is not well typed: {}", e))?;
+        Ok(r)
     }
 
     /// The value of a term in the chain: a map is the composite of its
@@ -403,10 +448,18 @@ impl Checker {
                         let vx = self.dev_tm(d, x)?;
                         self.id(vx)?
                     } else if self.slot_heads.contains(&h) {
-                        // its two sides have the same image: an identity
-                        let (_, s, _) = self.cell_parts(tt, "(planar)")?;
+                        // its two sides have the same image: an identity;
+                        // when they are different composites of it (an
+                        // interchanger of nested shapes, as in (arrow) at
+                        // j ≥ 2), its own reading over the chain at the
+                        // values of its arguments
+                        let (_, s, u) = self.cell_parts(tt, "(planar)")?;
                         let vs = self.dev_tm(d, s)?;
-                        self.id(vs)?
+                        let vu = self.dev_tm(d, u)?;
+                        match self.slot_l.get(&h).cloned() {
+                            Some((h0, lmap)) if vs != vu => self.dev_slot_l(d, h0, &lmap, &args)?,
+                            _ => self.id(vs)?,
+                        }
                     } else if self.is_mixed_head(h) {
                         let c = self.contract_head(h)?;
                         let s0: Vec<TmId> = c.keep.iter().map(|&i| args[i]).collect();

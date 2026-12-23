@@ -125,6 +125,9 @@ pub struct Checker {
     /// (SLOT-coh) heads accepted so far (`notes/slot-coherence.md`): they may
     /// occur in the types of further (SLOT-coh) heads
     pub slot_heads: std::collections::HashSet<HeadId>,
+    /// a (planar) head's reading over its chain of shapes, and for each
+    /// entry of that reading the entry of the head it is (None: a point)
+    pub slot_l: HashMap<HeadId, (HeadId, Vec<Option<usize>>)>,
     /// the converse: fill_C or ctr_C ↦ (C, n, is ctr)
     pub fill_of: HashMap<VarId, (VarId, i32, bool)>,
     /// the truncation witnesses in the last checked item's term, by
@@ -187,6 +190,7 @@ impl Checker {
             trunc_fill: HashMap::new(),
             trunc_cum: HashMap::new(),
             slot_heads: std::collections::HashSet::new(),
+            slot_l: HashMap::new(),
             fill_of: HashMap::new(),
             last_trw: [0; 6],
         };

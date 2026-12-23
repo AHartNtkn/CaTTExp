@@ -106,7 +106,7 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 | 2 | the unit law is assumed once, as n = 0 of (prod) | §3 here, §1.1 there | below. Goes in with 1 |
 | 3 | \|W\| is no source any more: Core(Y) is the last groupoid over Y. A linear expression is X or N ×_P X | §1.2 there | waits for soundness, naturality and canonicity |
 | 4 | one groupoid datum, Inv of the universal k-cell. Over a base, of the universal vertical k-cell | §1.3 there | the same |
-| 5 | (img) takes g₀ : G → Core(L), and no datum of G | §1.4 there | proof read here, and it holds. Second reading: "Extend classifiers and fibration colimits" |
+| 5 | (img) takes g₀ : G → Core(L), and no datum of G | §1.4 there | read twice, **in the spec** (`reviews/img-without-datum-check-2026-12-23.md`) |
 | 6 | descent as the comparisons (universal) and (effective) | §2 there | waits for a reading: "Settle the kernel mark judgment", then Theorem R and canonicity |
 | 7 | cartesian descent as a sign, whatever its form | §4 here | text only. Goes in with 6 |
 | 8 | descent in every gap | §5 here | waits for soundness |

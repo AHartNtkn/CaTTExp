@@ -15,6 +15,8 @@
 
 *Status: argued, by hand. Nothing is machine-checked. Second reading of revision 3: `reviews/theorem-r-rev3-and-gluing-47-check-2026-12-22.md` §1 (PR 2344). It found §4.5 right and two steps wrong, the composite graph and ι of §4.7, and P10. Revision 4 applies its repairs (Gr_n, ι from the constant model, w by coherence, P10a/P10b, P6′ in stages), each checked by this thread before it was applied.*
 
+> **The packages added on 2026-12-23 have been read** (`reviews/theorem-r-new-packages-check-2026-12-23.md`). The claims hold, with repairs to write in: P9 needs sections over J and not a limit of spaces; the general form of the coherence rule is P10 and not P1; last structures are not pointwise at varying parameters, but restrict to faces by an extension by ∅; (nat) needs a package, given there.
+
 ## 0. Statement, scope, hypotheses
 
 **What is proved.**

@@ -9,7 +9,7 @@
    ```
    Fib(X) :=  E : ⋆,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,
               a : α ∘ η ≡ 1_E,  t : p ▹ a ≡ (o ▹ η) · β,
-              u : 1_{TE} ⇒ η ∘ α,  v : cod ▹ u ≡ (o⁻¹ ▹ …) · β′ (u is vertical over X),
+              u : 1_{TE} ⇒ η ∘ α,  v : (cod ▹ u) · (β ▹ α) · o ≡ 1_cod   (u is vertical over X),
               τ₁ : (u ▹ η) ; (η ▹ a) ≡ 1_η,   τ₂ : (α ▹ u) ; (a ▹ α) ≡ 1_α
    ```
    That is, α is a left adjoint of η over X with invertible counit a: a **lali** (left adjoint, left inverse). The entries are finite. u is a directed cell, the triangles τ₁, τ₂ and v are of type ≡. No connection and no i : Inv(α · ρ) occur, because τ₂ makes α · u invertible, with inverse a · α.

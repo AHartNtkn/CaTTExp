@@ -346,8 +346,9 @@ A planar pasting context has objects, single-output multimaps, and cells of one 
 ```
 (A1)    I → ⊤ is inv,                                        I := μ(X, x : ( ▸ X))
 (C1′)   μ(X, m : (A, W ▸ X) mix(A|W)) → A × W is inv
-(a′)    κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is inv,          (Dⁿ)° := Dⁿ with all directions reversed
 ```
+
+**(CEN)** (spec §8.0 item 3, adopted 2026-12-23 in place of the former clause (a′)). It is a reading of (SLOT-coh)'s `inv` form in which a fully invertible cell between multimaps counts as a cell entry at any gap, and an `inv` head may be placed at any gap. The pasting test includes these entries, and directed cells are refused. From it the kernel derives β at gap 2, (GT), κ_n's inverse and its mark by evidence, `κ_n inv by inv(κ_n; λ_n, λ_n, l, r; e_l, e_r)`, and then the shape-pair row and (GB-probe). κ_n's inverse uses only the BREP rows, never the shape-pair row.
 
 **Gap marks.** For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, `t mix(P|Q)` says that every mixed cell of ⊗P against ⊗Q is sent to an invertible cell.
 ```
@@ -399,7 +400,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: multimaps, planar substitution | yes | yes |
 | §8: (SLOT-coh) | at dimension 2, without cells in the context | no |
 | §8: gap marks | only as declared marks; no rule concludes one | no |
-| §8: (A1), (C1′), (a′) | no | no |
+| §8: (A1), (C1′), (CEN) | no | no |
 | §9: `trunc n` | no | accepted from its own decision procedure, without a term |
 
 The native checker also accepts formers and cells that are not in the kernel: sub-objects on invertible cells (SUB), and separate inverses and η for some comparison cells.

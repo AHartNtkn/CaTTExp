@@ -9,7 +9,7 @@
    - the β cells of rec and of limits;
    - the witnesses of subterms.
 2. **The gluing proof as written is not an algorithm,** because its semantic component is a model of Cat_ω. Its constructive core is the part that never looks at that model: the syntactic component, the span translation, and the normalization N/c of Lemma P_𝒞. §1 sorts each step.
-3. **The algorithm is the gluing proof with the semantic component replaced by values.** For the fragment, values form a computable model: numerals, closed points of free shapes, and tuples. This is the usual move from a gluing argument to normalization by evaluation (Coquand's canonicity for cubical type theory, Sterling–Angiuli's synthetic Tait computability). Here the witnesses are cells of type ≡, not equations.
+3. **The algorithm is a normaliser of points that outputs the kernel cells a model would supply** (K1 of `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`). After B1, values carry closed cells unevaluated and are never compared, so they are *not* a model of the rules. The sorting of §1 is unchanged. Values are numerals, closed points of free shapes, and tuples with their cells. This is the usual move from a gluing argument to normalization by evaluation (Coquand's canonicity for cubical type theory, Sterling–Angiuli's synthetic Tait computability). Here the witnesses are cells of type ≡, not equations.
 
 ## 1. Which steps are constructive
 
@@ -28,7 +28,7 @@
 | K1, (cells) in C | **no**: they use completeness of the inductive model at every dimension | classical |
 | Read-off: fullness at probe objects, G(⟦Θ⟧) ≃ ⟦Θ⟧_C | **half**: the inverse direction is N, which is constructive; the claim that N hits everything uses the semantic model | Lemma P_𝒞 |
 
-**The pattern.** Every non-constructive step is about the semantic model C. The witnesses that canonicity produces live on the syntactic side, and they come from the compatibility cells of glued values. In a glued value (v, t, α), α is a cell of G(A_syn), and a cell of G(A_syn) is a closed syntactic cell. So if C is replaced by a model whose objects are computable sets of values, with a quote map into closed terms, the proof computes the witness. For a fragment this replacement exists (§2). In general it needs a constructive model of every rule, which for last structures and descent is open (§3).
+**The pattern.** Every non-constructive step is about the semantic model C. The witnesses that canonicity produces live on the syntactic side, and they come from the compatibility cells of glued values. In a glued value (v, t, α), α is a cell of G(A_syn), and a cell of G(A_syn) is a closed syntactic cell. So the algorithm follows the proof's construction of glued points and outputs those compatibility cells, without building a model: values keep closed cells as unevaluated data (B1). For a fragment this is §2. *(Restated after the second reading, K1.)* By K4 of that reading, the general case reduces to one missing piece: an evaluator for closed arrows and cells, including those of glued bases (§6.4).
 
 ## 2. The algorithm for coherences, ℕ with recursion, and finite limits
 
@@ -156,7 +156,8 @@ Output: 4, with w : t ≡ s⁴ ∘ z. The cell is a composite of β_{π₁}, u(�
 | Former | Value model | Status |
 |---|---|---|
 | residuals, ⊗, multimaps | closures with per-application witnesses (§2.6) | argued; termination by Tait's method; (nat) not needed |
-| Core, Img, (cells), (img) | Inv-typed results are determined by O8, so they need no value. Core needs values of invertible cells | constructive if values of a free shape's cells are given by N |
+| Core, Img, (cells), (img), (A1), (C1′) | the Inv cells need no value, since they are determined by O8. **But each Inv gives a map |c⁻¹| that a closed term can apply** (K2), with these clauses: (A1)'s inverse ⊤ → I gives the point x; (C1′)'s inverse gives (a, w) ↦ m(a, w); (img)'s inverse gives j(x) ↦ x, since Img's other entries make only arrows; (gen)'s inverse gives b ↦ j(b); for (cells), evaluate the inverse of Cell(f) from i at the 0-cell (0, y) | argued, by the second reading |
+| \|S\| sources of last structures | s(r) has the value of r's source, read off its displayed type (K3) | argued |
 | descent, (DESC-tr) | values of fibrations over a glued base, given piecewise (§6) | argued: transport and maps are computed piecewise; cells of the base are kept as words |
 | last structures (streams, conaturals) | values are coinductive (productive) objects. A closed stream's value is a process that computes each observation | each finite observation is computable by running the corecursion; the existence proof of §10.4 is replaced by the corecursion itself |
 | BREP or (nat) at open terms | a value of an open term is its evaluation in an environment, which eval already is | constructive |
@@ -231,6 +232,8 @@ This is also the **encode** map of the proof that ΩS¹ ≃ ℤ (§4.1 there): e
 
 The directed case, gluing along an arrow, has no cubical counterpart. It is like transport in covariant families of directed type theory (Riehl–Shulman), where transport along an arrow is the given functor.
 
+*Second reading (K4 of `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`).* A point depends on a cell only through transport. Points of glued families are tagged values, where the γ's are the tags, and transport along the gluing cell is e with ζ. **So the two open items are one:** an evaluator for closed arrows and cells, at free shapes (B5) and at glued bases. The winding number is its test.
+
 ### 6.4 What is left
 
 1. **Cells of colimits as words** for closed cells that are not composites of generators. Examples are cells produced by (nat), by the inverse returned by (DESC-·, maps), or by a coherence over a context with cells of S. This is B5, the cell evaluator, now with colimit generators. Words are kept unevaluated, so no word problem has to be solved: the higher homotopy of S never needs computing.
@@ -255,8 +258,13 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 |---|---|
 | Implement the clauses of the review's §2, with unfolding first (B4), and check the witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" |
 | ~~B1–B5~~ | written in |
-| An evaluator for cells at free shapes (B5) | CCB |
-| Computing with descent | §6 (argued, unread). Left: §6.4 items 1–3, owner CCB |
+| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1); one item by K4 | CCB |
+<<<<<<< HEAD
+| Computing with descent | §6 (argued, unread). Left: §6.4 items 2–3, and item 1 as the row above, owner CCB |
+| A reading of §§1 and 3 | done: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`, K1–K4 written in |
+=======
+| Computing with descent: transport in glued families, with the winding number as the test | CCB, next |
 | A reading of §§1 and 3 | **done**: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md` (K1 restate the pattern, K2 inverse clauses, K4 the obstruction is evaluating closed arrows of glued bases); write-in owned by CCB |
+>>>>>>> origin/main
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |

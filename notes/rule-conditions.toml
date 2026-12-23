@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "c9757e7f4517"
+read = "99cf09937f60"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -265,15 +265,26 @@ conditions = [
 # ---- The full image (chapter 6 §6.8) ----
 
 [[rule]]
-name = "full"
-read = "847768fa039b"
+name = "img"
+read = "ab72121f77e5"
 proof = "notes/reviews/full-by-image-check-2026-12-23.md"
 proves = "Img(g) is the full sub-object on the objects of G."
 where = ["Img(g) := μ( X over L;"]
 conditions = [
-  { proof = "A monic G → Core(L) is a full sub-groupoid, a union of components.", rule = "g : G → L with Inv(G → G ×_{Core L} G)" },
-  { proof = "(gen) holds in Cat_ω, in presheaf models with Core computed stagewise", rule = "p : X → L with Inv(c_p)" },
+  { proof = "A monic G → Core(L) is a full sub-groupoid, a union of components.", rule = "i : Inv(G → G ×_{Core L} G)" },
   { proof = "With two one-sided inverses it is correct", rule = "c ∘ d ≡ 1,  d′ ∘ c ≡ 1", in = "notes/kernel-soundness.md" },
+]
+
+[[rule]]
+name = "cells"
+read = "fa4c9f559472"
+proof = "notes/reviews/cells-rule-soundness-2026-12-23.md"
+proves = "**The globes detect equivalences in C.**"
+where = ["D        := μ(X;  p : X → ℕ;", "[D, X]   := ∀(q : W → ℕ,"]
+conditions = [
+  { proof = "Hence **D over n̄ is Dⁿ**.", rule = "base (ℕ; 1; 0; suc, suc; 1)" },
+  { proof = "with ℕ a groupoid and |W| over ℕ by q", rule = "∀(q : W → ℕ,  e : D ×_ℕ W → X)" },
+  { proof = "Map(A, X) = Core(Fun(A, X)) is the mapping space", rule = "Cell(X) := Core([D, X])" },
 ]
 
 # ---- Fibration types (chapter 9 §9.2) ----

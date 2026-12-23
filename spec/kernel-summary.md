@@ -76,7 +76,7 @@ Inv(t) := (c : a ≡ b, d : |c| ≡ t)             for t : a → b, with d over 
 - (coh′) is the only coherence rule. For Δ = Θ, A = A₀, with nothing listed and ρ the identity, its term is written coh_{Θ, A₀}[σ] : A₀[σ], and this case is called (coh). If Θ has no cells of type ≡, it is the rule of §2. The coherences in a pattern are of this case. The general case is for types A that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
 - **In SC,** a term of type ≡ and its arrow |c| have the value of an identity in 𝔉(Θ₀). A coherence over a context with cells of type ≡ has the value of its contraction.
 - **(eqv)** a and b are objects, arrows, or parallel multimaps, with t in any gap. l and r have type ≡.
-- Outside the case (coh), (coh′) does not occur inside a pattern. In a signature (§6) it does not mention a sort.
+- Outside the case (coh), (coh′) does not occur inside a pattern. In a signature (§6) it may occur, and may mention a sort: the cell that moves it along a morphism is a case of (nat).
 - No rule concludes a ≡ b from infinitely many cells.
 
 Induction along c : a ≡ b, inverses, composites, and closure of invertibility under every operation are derived (§11).
@@ -95,7 +95,7 @@ Induction along c : a ≡ b, inverses, composites, and closure of invertibility 
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: the two directions of (full) (§6), the descent operation (DESC) with its levels, and its image (DESC)ᶜᵒ for cartesian fibrations (§7), the inverse data of (A1) and of (C1′) (§8), and the opaque definitions below.
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: (img) and (cells) (§6), the descent operation (DESC) with its levels, and its image (DESC)ᶜᵒ for cartesian fibrations (§7), the inverse data of (A1) and of (C1′) (§8), and the opaque definitions below.
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
@@ -193,15 +193,16 @@ Core(Y) := ∀(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
 
 ### The full image (ch. 6 §6.8)
 
-The full sub-object is an initial model, and one rule (full), two operation symbols (§5), says what its objects are.
+The full sub-object is an initial model. (img) says what its objects are, and (cells) says when a map is an equivalence. Both are operation symbols (§5).
 ```
 Img(g) := μ( X over L;  j : G → X over g;  d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d′ ∘ c ≡ 1 )
           for g : G → L, G grpd_1;   c is the comparison, so Img(g) → L is fully faithful
-(full)    L, X : ⋆,  p : X → L with Inv(c_p),  G : ⋆ with s_G, ε_G (its grpd_1 datum),  g : G → L with Inv(G → G ×_{Core L} G),
-          k : G → Core(X) with Core(p) ∘ k ≡ ⟨g⟩;   h : Img(g) → X its map by initiality      ⟹   Inv(k) ⟺ Inv(h)
-          instances: (img) Inv(G → Core(Img g)), at X := Img(g);   (gen) Inv(Img(ι_B) → B), at X := L := B, G := Core(B)
+D        := μ(X;  p : X → ℕ;  a : ⊤ → X;  s, t : ℕ → X;  c : p ; s → p ; t),   base (ℕ; 1; 0; suc, suc; 1)          all disks, over ℕ
+[D, X]   := ∀(q : W → ℕ,  e : D ×_ℕ W → X),       Cell(X) := Core([D, X])                                        the cells of X of all dimensions
+(img)     L : ⋆,  G : ⋆ with s_G, ε_G (its grpd_1 datum),  g : G → L,  i : Inv(G → G ×_{Core L} G)     ⟹   Inv(G → Core(Img g))
+(cells)   X, Y : ⋆,  f : X → Y,  i : Inv(Cell(f))                                                      ⟹   Inv(f)
 ```
-By initiality Img is left adjoint to Core, between monic families of objects and fully faithful maps. (full) says that they are inverse equivalences: (img), its direction ⇐, is the unit and (gen), its direction ⇒, the counit, and the two give (full) back. Whether (img) follows from (gen) and the rest is open (`notes/reviews/img-derivability-2026-12-23.md`). A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
+In words: a full image has no objects besides the given ones, and a map is an equivalence if it is one on cells of every dimension. *Derived:* (gen), Inv(Img(ι_B) → B), from (cells). (full), for X → L fully faithful and G monic, a map k : G → Core(X) over Core(L) is invertible iff h : Img(g) → X is. So Img and Core are inverse equivalences between monic families of objects and fully faithful maps. A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
 
 Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s ≡ ι gives Inv(f), from (gen); (FULL-uni), maps into Img(g) from maps whose restriction to the core factors through G, from (E′); (FULL-lift), from d; (FULL-pr) over Core(W), from (CORE-uni) and (img); (INV-pt) over the core, a pseudo cell α with α ∘ ι_W invertible is invertible, from (E′). Wanted results: for (img), an object of a full sub-object has the property (an arrow mapped into Inv(Y) gets inverse data over the core); for (gen), (FULL-uni) and (CORE-uni) for a general W.
 
@@ -282,7 +283,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §6: signatures as contexts with entries of type ≡ | no: labels, and cones computed from an index with filler tables | no: labels, diagrams of dimension ≤ 2, with its own fillers |
 | §6: coinductive objects | no | no |
 | §6: Core as a limit over the source \|W\| | no | no |
-| §6: Img, (full) | Img as an initial model; (full) no | no: the checker still has the former FULL |
+| §6: Img, (img), (cells) | Img as an initial model; (img), (cells) no | no: the checker still has the former FULL |
 | §8: multimaps, composition over two-vertex trees | yes | yes |
 | §8: coherences over planar trees | at dimension 2, with cells of type ≡ contracted, without directed cells or the input word | no |
 | §8: (A1), (C1′) | no | no |

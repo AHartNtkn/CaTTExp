@@ -99,9 +99,9 @@ No clause reads an object mark. Cells into an object with a `grpd_k` datum are `
 inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}; {g ↦ e_g})
        | dinv(e) | πᵢ(e) | ind(…)
 ps:    ! | inv(e) | ind(…)
-mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s) | tgt(d_Z; d_P; d_Q)
+mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s) | conn
 ```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence, and for its top generators g, to the clauses above, and evidence for α ps to (PS-fac). The term g[γ] is fixed: the coherence over g's sub-pasting context at γ, which the checker computes; a keyed generator is inverted in F(Δ, μ_γ). `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell, at fixed inputs and output. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
+`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence, and for its top generators g, to the clauses above, and evidence for α ps to (PS-fac). The term g[γ] is fixed: the coherence over g's sub-pasting context at γ, which the checker computes; a keyed generator is inverted in F(Δ, μ_γ). `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell, at fixed inputs and output. `cut` carries a gap mark through a substitution, `intro` is (MIX-intro), and `conn` is (CONN) (§8).
 
 **The cell marks as schemes.** A scheme is a finite list of clauses about one generic cell t or map p, read coinductively. An *∃-clause* asks for a cell, which may itself carry a scheme. A *∀-clause* "∀ δ : Π, s carries R" says that s carries R for all parameters δ. The kernel has seven schemes, and no others can be declared:
 
@@ -275,7 +275,7 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 (G-abs)   G with its grpd_1 datum,  q : Y → G,  r : P → Y  (none mentioning g);
           R : Sect(P → Y) → Sect_{g : ⊤ → G}(P_g → Y_g), restriction     ⟹  (LIFT) for R
 ```
-At k = 0 it gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t. Standing constraint: no rule may give a term in a context with a point variable g whose soundness rests on reading g pointwise, such as a path b → g at a generic point of a connected G.
+At k = 0 it gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t.
 
 ## 7. Descent (DESC) (ch. 9 §9.2)
 
@@ -315,18 +315,17 @@ Two distinguished cells χ, χ′ out of one s are compared by an `inv` cell, th
 A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs: E_x := ι_x*E, E_v := tr_{ι_v}(E) along the cocone cell ι_v : ι_x ∘ π_v ⇒ ι_y ∘ γ(v) between maps B_v → S, the boundary cell by the derived (tr-nat) and (tr-comp), and κ_v `inv` by the derived (tr-ps). On cells it uses the derived (tr-map).
 ```
 (DESC₀)       e : Desc^μ(Γ; γ)                             ⟹  glue(e) : ⋆,   gp(e) : glue(e) → S cocart,   R_μ(glue(e), gp(e)) ≅ e
-(DESC_{k+1})  u, u′ parallel k-cells of Fib(S)  (if μ marks every variable of dimension ≥ 1: any parallel k-cells over S
-              between maps of the total spaces over S),  θ : R_μ u → R_μ u′,
-              θ cocartesian if μ is partial                ⟹  v : u → u′ over S,   R_μ v ≅ θ
-(DESC-cc)     θ cocartesian                                ⟹  the components of v on ℓ^♮, the unit, ε^♮ and the CF-hom data are inv
+(DESC_{k+1})  u, u′ parallel k-cells of Fib(S),  θ : R_μ u → R_μ u′ cocartesian
+                                                           ⟹  v : u → u′ a cell of Fib(S),   R_μ v ≅ θ
 (DESC-univ)   μ marks every variable of dimension ≥ 1      ⟹  the comparison colim_Γ[E] → glue(e) is inv
 ```
 colim_Γ[E] has at v the cell E_v precomposed with the comparison E_x ⊗ Dᵈ⁻¹ → B_v ×_{γ(x)} E_x. θ is *cocartesian* if its components are cocartesian functors and its comparison cells along the unmarked variables are `inv`.
 ```
 (LOC-fib)     (G, q) : Fib(C),  w : W → [⟦D¹⟧, G]^♮ vertical and stable under transport, up to inv cells
-              ⟹  L := Loc_w(G) → C cocart;  G → L is a map of Fib(C);
-                  Loc_{w_X}(X ×_C G) → X ×_C L is inv for every X → C;
-                  a map of Fib(C) that preserves the markings induces a map of Fib(C) between the localisations
+              ⟹  (a)  L := Loc_w(G) → C cocart
+             and  (b)  G → L is a map of Fib(C)
+             and  (c)  Loc_{w_X}(X ×_C G) → X ×_C L is inv for every X → C
+             and  (d)  a map of Fib(C) that preserves the markings induces a map of Fib(C) between the localisations
 ```
 Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking invertible arrow, and w_X is the pulled-back marking.
 
@@ -341,12 +340,7 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
 (SLOT-coh)   coh over a planar pasting context, at a cell type s ⇒ t of dimension ≥ 2, with the side condition of §2 decided in the free planar multicategory on the context
 ```
 A planar pasting context has objects, single-output multimaps, and cells of one of two kinds: `inv` cells in any slot, where the cells over the multimaps of one hom form a pasting context, which is collapsed to one node; directed cells in last slots of the last tree, in a linear context. Its objects and multimaps are unmarked. With `inv` cells, the condition asks for equal forests after collapsing, with every class and every object on both sides. The type is built only from variables, list objects, slot actions, `coh`, (SLOT-coh) and, over `inv` cells, destructors. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
-```
-(SLOT-coh⊗)   coh over Π ⊗ J at a cell type s ⇒ t of dimension ≥ 2, for Π a planar pasting context and J a shape with a derivation in 𝒮, which the rule checks
-```
-𝒮 is generated from pt and [1] by gluing along one object, filling a path with a new arrow and an `inv` 2-cell, and Leibniz (Gray) products, which have a generator for every pair of generators. Every J in 𝒮 realizes to a poset. Π ⊗ J is built entry by entry. Its generators (c, j) are `inv` once j is not an object and c is not one, directed when c is directed and j is an object, and the legs are unmarked. The side condition: J's derivation in 𝒮 is checked; Π alone passes a base test (bare, directed spine, `inv` cells, or `inv` node cells with directed spine cells); the type's heads are allowed, (SLOT-coh⊗) heads over sub-tensors included; the two top faces of the type's projection to Π have equal images in Π's strict device; and Π is the least subcontext containing the variables of that projection.
-
-*S96 (2026-12-23):* (SLOT-coh⊗) is used only by the canonicity proof, for the (HR) cells of the span translation. At J = pt it is (SLOT-coh). It is **removable once Claim H holds** (`notes/hr-without-a-rule.md` §3): then the translation builds (HR) as a meta-operation from base heads, as the smallest case already does by hand.
+(SLOT-coh⊗), the tensored form over Π ⊗ J, is **not a kernel rule** (removed 2026-12-23, S96). The span translation builds every (HR) cell it needs from (SLOT-coh), (CYL-ind) with comp, and `coh` (`notes/hr-without-a-rule.md`, checked).
 
 **Marks on canonical comparisons.**
 ```
@@ -358,15 +352,15 @@ A planar pasting context has objects, single-output multimaps, and cells of one 
 **Gap marks.** For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, `t mix(P|Q)` says that every mixed cell of ⊗P against ⊗Q is sent to an invertible cell.
 ```
 (declared)    a hypothesis may carry the mark, and a substitution must certify it
-tgt(d_Z; d_P; d_Q)   evidence: linv_p data of every input of P, linv_q of every input of Q, grpd_{p+q} datum of Z   ⟹  t mix(P|Q) by evidence
+(CONN)        min, max : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧), the two connections                       ⟹  min mix(⟦D¹⟧|⟦D¹⟧),  max mix(⟦D¹⟧|⟦D¹⟧)
 (closure)     t mix(P|Q)                                                                ⟹  so does every cut into L, P, Q or R
 (cells)       for a cell at a shape input, the mark is read on the cell itself
 (MIX-intro)   inverse data for the square t ∘ (a, b), for generic a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W)   ⟹  t mix(A|W)
-(GLB)         in (MIX-intro), each of the generic X, Y : ⋆ may be replaced by
-              U ⊗ 𝔻_n with U : ⋆ generic with its grpd_1 datum, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)
+(GLB)         in (MIX-intro), the premise at a generic X : ⋆ may be replaced by the two premises X := U and X := U ⊗ ΣA,
+              with U : ⋆ generic with its grpd_1 datum and A : ⋆ generic
 ```
-In (MIX-intro), X, Y, a and b are fresh variables, so t, A, W and Z do not mention them. In (GLB), U, its datum and n are fresh variables too, not chosen by the user: at U := ∅ the premise would be empty.
-Evidence for a gap mark is `!` or one of `tgt`, `intro` (which is (MIX-intro)), `conj` and `cut` (which is (closure)) (§4). At p = q = 1, `tgt` is derivable from (MIX-intro).
+In (MIX-intro), X, Y, a and b are fresh variables, so t, A, W and Z do not mention them. min and max are the maps of free objects that send the generating square to an identity, with (0, –) and (–, 0) at 0 for min, (1, –) and (–, 1) at 1 for max, and the other two sides the identity. In (GLB), U, its datum and A are fresh variables too, not chosen by the user: at U := ∅ the premises would be empty. Both premises are needed: X := U alone tests no cell of positive dimension.
+Evidence for a gap mark is `!` or one of `conn` (which is (CONN)), `intro` (which is (MIX-intro)), `conj` and `cut` (which is (closure)) (§4).
 
 ## 9. h-levels (ch. 9 §9.1)
 
@@ -405,7 +399,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: multimaps, planar substitution | yes | yes |
 | §8: (SLOT-coh) | at dimension 2, without cells in the context | no |
 | §8: gap marks | only as declared marks; no rule concludes one | no |
-| §8: (SLOT-coh⊗), (A1), (C1′), (a′) | no | no |
+| §8: (A1), (C1′), (a′) | no | no |
 | §9: `trunc n` | no | accepted from its own decision procedure, without a term |
 
 The native checker also accepts formers and cells that are not in the kernel: sub-objects on invertible cells (SUB), and separate inverses and η for some comparison cells.
@@ -436,14 +430,15 @@ So invertibility along a map into a full sub-object follows, by evidence: if c =
 ```
 (GRPD-intro)     Γ, X : ⋆, α a generic level-k cell of 𝒦(X, C) ⊢ α inv   ⟹   the grpd_k datum of C:  s_C := r_C (source faces), ε_C := κ_C
 (GRPD-intro-rel) Γ, X : ⋆, α a generic level-k cell of 𝒦(X, S), β : (fp ⇒ gp)^{inv}, γ : (α ▹ p ⇛ β)^{inv} ⊢ inverse data for α
-                 ⟹  the relative grpd_k datum of p : S → T     (S, T, p not mentioning X, α, β, γ; a substitution at the universal vertical cell; no (GLB) form)
+                 ⟹  the relative grpd_k datum of p : S → T     (S, T, p not mentioning X, α, β, γ; a substitution at the universal vertical cell)
 ```
-- (GRPD-intro) also holds with X restricted as in (GLB) (§8). Instead of (GLB)'s premise one may give the two premises X := U and X := U ⊗ ΣA, with A : ⋆ generic. Both are needed: X := U alone tests no cell of positive dimension.
+- (GRPD-intro) also holds with the premise at X replaced as in (GLB) (§8). (GRPD-intro-rel) has no such form.
 - `rel(p; d; e)` is the evidence that the relative datum gives. `rel` concludes from t ▹ p, given p's relative `grpd_k` datum d (§6): if t is a cell into S of level ≥ k and e is evidence that t ▹ p is `inv`, then t is `inv`.
 
 **Gap marks from groupoid inputs.**
 ```
 (source)      every input of P, or every input of Q, with a grpd_1 datum   ⟹  t mix(P|Q), by evidence
+(target)      linv_p data of every input of P, linv_q data of every input of Q, a grpd_{p+q} datum of Z, for numerals p, q ≥ 1   ⟹  t mix(P|Q), by evidence
 ```
 use_1 makes every factor of each square along that block `inv`, so the square is `inv` by (INV-fac), and (MIX-intro) applies. One such input in a longer block is not enough: a block (⊤, A) would then have the mark for every A.
 
@@ -499,6 +494,8 @@ The comma certificate at T := ⊤, G := 1_C and b := a gives the fibration of di
 (DJ-cocart_L)  a : ⊤ → C                                   ⟹  π_a : a ↓ C → C cocart
 ```
 
+**Descent for all maps** along a pseudo colimit. If μ marks every variable of dimension ≥ 1, (DESC_{k+1}) also holds for parallel k-cells u, u′ over S between maps of the total spaces, and for every θ. It follows from (DESC-univ), by taking the colimit as an iterated pushout.
+
 **Truncated families** (DESC-tr). For a groupoid Y, base change along Y → ‖Y‖_{n+1} is an equivalence between families with n-truncated fibres, with all maps between them. It follows from descent at μ = all and INIT (ch. 9 §9.2).
 
 ### Multimaps
@@ -529,4 +526,4 @@ Initial models and objects with truncated homs. Each derivation builds the fille
 
 ### An extension that is not adopted
 
-(SLOT-coh) could admit a third kind of cell, `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form), also accepted as a base test of (SLOT-coh⊗). It is sound at argument level by Claim D, the planar-operad Squier theorem, which is proved and checked (spec §8.1; `notes/slot-coherence.md` §§2.6, 2.8).
+(SLOT-coh) could admit a third kind of cell, `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form). It is sound at argument level by Claim D, the planar-operad Squier theorem, which is proved and checked (spec §8.1; `notes/slot-coherence.md` §§2.6, 2.8).

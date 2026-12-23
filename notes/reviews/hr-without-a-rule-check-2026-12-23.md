@@ -123,3 +123,53 @@ With H-1, H-2a, H-2b and H-3, the fallback of Claim H holds for every shape cano
   3. The translation of ind at iterates (W-4).
   4. Λⁿ. Canonicity uses Λⁿ (`kernel-soundness.md` §20). Λ is two [1]-legs out of one copy, so the system is the union of two [1]-systems on disjoint copies. Λⁿ then works by the same §2.5 argument, but this should be said.
 - If 1 and 2 close, (SLOT-coh⊗) leaves the kernel without Claim H in general, as the author says.
+
+## 7. Addendum: §2.6 (PR 2571), the N-cells by (CYL-ind), the directed sweep and the composite leg
+
+**Verdict.** §2.6 holds at argument level. With W-1 and W-2 of §6, and with X-1 below, every (HR) cell the translation uses at [1], [1]ⁿ, Λ and [2] is built from:
+- bare and combined-form (SLOT-coh) heads;
+- (CYL-ind) with comp;
+- CaTT's `coh`.
+
+So **(SLOT-coh⊗) is not needed by canonicity, and S96 needs no outbox prompt.** Claim H in general remains a separate question.
+
+**The N-cells use allowed (CYL-ind) telescopes.**
+- *Telescope.* Π_δ is (f, k₁, …, β₁, …). The base is the generic δ, and E_δ = (δ′, c), where c is a cylinder of substitutions with components p_f, p_k and Σ_β : p_f ; β′ ⇛ β ; p_k.
+  - Every component is `inv`, as §5.1 of the (CYL-ind) statement requires.
+  - Directed entries β′ carry no mark, so nothing is asked of them.
+  - The only marks are `inv`, which is built in, so q⃗ is empty.
+  - Objects are not in δ: f′ has f's arity. So the bare object atom does not occur.
+  - The motive h ; t⟨c⟩ ⇛ s⟨c⟩ ; h[δ′] is a cell type, and no gap mark depends on δ′.
+  - So the side condition holds. It is one application of the rule over a telescope, which Proposition 0 also reduces to one entry at a time.
+- *Base point.* t⟨1⟩ is a composite of slot actions on identities. It is joined to 1 by bare functoriality heads, and h is a variable-like cell in the hom. So d is CaTT `coh` together with those heads.
+- *The substitution afterwards.* It is typed:
+  - p_k ↦ s_k has type k₁ ∘ ⟪e⟫ ⇒ e ∘ k₀;
+  - Σ_β ↦ σ_β has type s_f ; (e ▹ β₀) ⇛ (β₁ ◃ e) ; s_k, as stated;
+  - σ_β is `inv`, so the substituted c is still an `inv` cylinder.
+
+  It is a substitution into the arguments (δ, δ′, c) of an ind term, which the rule's premises allow.
+- *Which nodes move.* δ contains the class of f: the nodes that f's cells reach. These have f's arity and sit on f's wire, since cells relate parallel nodes. So moving the whole class at step i is right, and the topological order of the sweep is an order on classes.
+- *Soundness of this use.* It needs (Core) for chapter 8's formers: the slot action, `nest` and the heads. These are functors of the underlying ∞-categories (`slot-coherence.md` §2.4, soundness), so they act on cores. That is case (a) of `kernel-soundness.md` §44.3.
+
+**R_i and the context Π_i⁺.**
+- **X-1. The inserted e needs a fresh colour.** e_y runs from y₀ to y₁, so Π_i⁺ is Π with the wire y split into y₀ and y₁ and e_y between them. τ_i sends y to y₁, and σ_{i+1} sends it to y₀. As substitutions Π → Π_i⁺ these are consistent exactly when y labels one wire. In the combined form Π is linear, "each node and wire used once", so this holds. For bare nonlinear Π it is W-1 again, and the edge-linearized stages repair it.
+- *Linearity and spine.* Linearity holds: e_y is used once. Spine nodes stay spine nodes: e is unary, so its one slot is last, and the path from a spine node to the root gains only last slots. e_y itself may sit in a non-last slot, but it carries no directed cell.
+- *R_i is a coherence-case head.* The two lowest maps are the same forest g(e(f(…))), up to `nest`. The directed part is β on both sides: e ▹ β under τ_i and β under σ_{i+1}, with e composed after f, which is post-composition and not – ⊗ R. So the images in 𝔉_mm(Π_i⁺) are equal, and the combined form's coherence case gives R_i, which is `inv`.
+
+**The composite leg at [2].**
+- Contracting e″ with e″ ≅ e′ ∘ e, and each s″_f with its filler, is one-entry (CYL-ind) at based paths, since e″ and s″_f are free.
+- The comparison of the two sweeps has two parts.
+  - The N-parts are ind at c ; c′ and the composite of ind at c and then at c′. They are joined by contracting c′ and then c, with comp at the base. This is (C1) of `cylinder-induction.md`, an instance of ind.
+  - The R-parts differ by interchange with the N-cells. Interchanging two `inv` cells in disjoint positions is a §2.4 head over two disk variables, substituted at R and N. Both are `inv`: R by the coherence case, and N because ind carries d's mark.
+
+**No circularity at iterates (W-4).** t↑ sends a head h to the *fixed* generic term HR_h[σ↑], so it needs only σ↑. Translating HR_h itself at the next iterate is recursion on that finite term:
+- its heads h′, including h inside the N-motives, go to HR_{h′};
+- its ind terms go to ind over Γ↑ at the translated motive, which is (CYL-ind) over another context, an ordinary application;
+- its `coh` terms go to the CaTT naturality construction.
+
+Every step consumes a subterm, so the recursion is well founded. The new dependency the author names is real: (CYL-ind)'s Theorem R row (`kernel-soundness.md` §46.3) has to cover ind terms whose motives contain (SLOT-coh) heads. It is not a new rule.
+
+**Left.**
+- W-1 (bare nonlinear contexts) and W-2 (degree-4 fillers at arity ≥ 2) of §6, written into the note.
+- W-3 matters now only for deriving the §2.4 clause by contraction, not for (HR).
+- An Agda or Rocq test of §2's three-head paste, as the note plans.

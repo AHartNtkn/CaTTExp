@@ -4,18 +4,18 @@
 
 ## 0. Result
 
-- **Adopted: opaque definitions.** A block `seal S … end S` checks its typed `let`s as ordinary transparent definitions. At `end S` each one becomes an **opaque head**: an operation head (spec §1.1) whose arity context, type and marks are the ones its body was checked at. Its kernel rule is the head rule (op), and one mark clause (opq-mark). No rule reads the body. So a client can depend on the interface (name, parameters, type, marks) and on nothing else.
+- **Adopted: opaque definitions.** A block `opaque S … end S` checks its typed `let`s as ordinary transparent definitions. At `end S` each one becomes an **opaque head**: an operation head (spec §1.1) whose arity context, type and marks are the ones its body was checked at. Its kernel rule is the head rule (op), and one mark clause (opq-mark). No rule reads the body. So a client can depend on the interface (name, parameters, type, marks) and on nothing else.
 - **It is not a postulate.** An opaque head comes with a body that the kernel checked. Unfolding each opaque head into its body maps every derivation to a derivation without opaque heads (§4). So a judgment that does not mention an opaque head is derivable with opaque definitions exactly when it is derivable without them (conservativity), and every model interprets the head as its body (soundness). The signature stays closed to *assumptions* (spec §1.6, ledger S28). The one thing a user adds is a head that is eliminable by construction.
-- **No new definitional equality.** Opacity removes an identification instead of adding one. o[σ] is a head node and is not identical to b[σ]. Equality stays syntactic identity, and standard 5 holds.
+- **No new definitional equality.** Making a definition opaque removes an identification instead of adding one. o[σ] is a head node and is not identical to b[σ]. Equality stays syntactic identity, and standard 5 holds.
 - **Proved.**
   - The unfolding theorem is **Agda-checked** for CaTT with heads, marked contexts, any pasting predicate and any side condition (`CaTTExp.Opaque.Conservative`: `tm'`, `conservative`). The mark judgment is a parameter there, and its stability under unfolding (`MarkUnf`) is a hypothesis.
   - `CaTTExp.Opaque.Example` discharges that hypothesis for a judgment with variable marks and (opq-mark), and runs a closed instance.
   - For the kernel's own mark judgment, stability is argued rule by rule (§4.3). Its Agda proof is open: S76(a).
   - An independent review found the Agda honest, with caveats. They are addressed here and in the headers.
 - **Prototyped and tested.**
-  - `kcheck` has the kernel rule and the `seal` block. `--unseal` re-checks every check that mentions an opaque head after unfolding all of them. That is the theorem, tested on the implementation.
-  - The refactoring test: vignette 05's arithmetic is written once against the interface of addition (`opaque/client.ktt`), then checked over two different implementations of addition (vignettes 19 and 20). Both pass unchanged, and both pass `--unseal`.
-  - With transparent definitions, the same change to `add` breaks vignette 05's proofs of `add_z` and of the uniqueness step. Both are recorded as negative controls in vignette 20.
+  - `kcheck` has the kernel rule and the `opaque` block. `--unfold-opaque` re-checks every check that mentions an opaque head after unfolding all of them. That is the theorem, tested on the implementation.
+  - The refactoring test: vignette 05's arithmetic is written once against the interface of addition (`opaque/client.ktt`), then checked over two different implementations of addition (vignettes 19 and 20). Both pass unchanged, and both pass `--unfold-opaque`.
+  - Without an opaque block, the same change to `add` breaks vignette 05's proofs of `add_z` and of the uniqueness step. Both are recorded as negative controls in vignette 20.
 
 ## 1. The problem
 
@@ -25,7 +25,7 @@ Under `trust-policy.md` §4.2, a definition denotes its unfolded tree, and ident
 
 So any change to the body of `add`, even to an equivalent term, breaks both. Vignette 20 measures this. With `add(m) := gen ; rec(N; N, m, succ)` (a different term of the same type), 05's proofs fail with "the term has type comp(zero, rec(N; N, m, succ)) -> m, expected comp(zero, add_t(m)) -> m" and "the term has type h -> rec(N; N, m, succ), expected h -> add_t(m)".
 
-How much existing code relies on unfoldings? `kcheck --seal-all` makes every typed `let` opaque the moment it is checked:
+How much existing code relies on unfoldings? `kcheck --opaque-all` makes every typed `let` opaque the moment it is checked:
 - Over the vignettes 01–17, **75 of 756 items fail**, cascades included.
 - The failures sit in the files that build objects by BREP (05 ℕ: 14, 12 ℕ with insertion: 14, 17 producers: 17, 07 S¹: 8, 06 ℤ: 6, 09: 4, 13 trees: 4, 10: 3, 16 DESC: 3, 04 limits: 2).
 - Files of pure coherences or marks lose nothing.
@@ -50,20 +50,20 @@ The failures are the places where a proof uses a definition's universal property
    - Under C, `add`, `add_z`, `add_s` and `add_uniq` must be context variables. `add(m)` is not expressible: `m : ⊤ → N` would have to be curried into `add : ⊤ → [N, N]` with evaluation cells, and every client lemma carries the interface as section assumptions.
    - Under D, the client breaks (§1).
 2. *A boundary that names a proof* (`client.ktt`: `assoc_maps(m, n) -> assoc_maps(m, n)`). Under A, the type contains the head `assoc_maps`, the name of the client lemma whose proof is `add_uniq`'s. Its kernel type is the same whatever `add_uniq`'s proof is. Under B and D the kernel type is the unfolded proof, and it changes when the proof does.
-3. *A coherence over opaque terms.* `id2(dbl(f, g))` checks: heads may occur in a coherence's arguments. `coh dbl_comp : dbl(f, g) -> comp(f, g)` is rejected: heads may not occur in a coherence's type (spec §1.4, S69). Under every option the coherence `comp(f, g) -> comp(f, g)` exists. The restriction is not special to coherences: no rule can see that dbl(f, g) is comp(f, g).
+3. *A coherence over opaque terms.* `id2(dbl(f, g))` checks: heads may occur in a coherence's arguments. `coh dbl_comp : dbl(f, g) -> comp(f, g)` is rejected: heads may not occur in a coherence's type (spec §1.4, S69). Under every option the coherence `comp(f, g) -> comp(f, g)` exists. An opaque block does not hide the fact that dbl(f, g) is comp(f, g) from coherences, because it hides it from everything.
 
 **Why A.**
 - B gives source stability only. The kernel's types still change with the bodies, so certificates, cached checks and any statement-level tooling (S73, hole display) see the unfolding.
 - C cannot express parameterized interfaces without currying, which in this kernel means internal homs or multimaps at every use (no Π, no universes; standard 5).
 - D is the problem.
 - A's price is one kernel rule, and it is an instance of a rule the kernel already has: an opaque head is an operation head (§1.1, (op)). The only new obligation is the conservativity theorem, which is proved.
-- A and B can coexist: `--unseal` is B's check, run as a test of A.
+- A and B can coexist: `--unfold-opaque` is B's check, run as a test of A.
 
 ## 3. The rule
 
 ### 3.1 Kernel
 
-An **opaque definition** is a signature entry o with:
+A **opaque definition** is a signature entry o with:
 - an arity context Δ_o (marked);
 - a type B_o with Δ_o ⊢ B_o;
 - a finite set of marks M_o;
@@ -73,7 +73,7 @@ An **opaque definition** is a signature entry o with:
 
 ```
         Γ ⊢ σ : Δ_o                                         Γ ⊢ σ : Δ_o     m ∈ M_o
-  ───────────────────────  (op) at an opaque head           ───────────────────────  (opq-mark)
+  ───────────────────────  (op) at an opaque head            ───────────────────────  (opq-mark)
    Γ ⊢ o[σ] : B_o[σ]                                              Γ ⊢ o[σ] m
 ```
 
@@ -85,7 +85,7 @@ An **opaque definition** is a signature entry o with:
 ### 3.2 Surface
 
 ```
-seal Add
+opaque Add
 let add (m : top -> N) : N -> N := rec(N; N, m, succ)
 let add_z (m : top -> N) : comp(zero, add(m)) -> m := beta(N; N, m, succ; top; z)
 …
@@ -108,7 +108,7 @@ Let 𝕊 be a signature, and 𝕊 + o its extension by one opaque definition. Un
 **Corollaries.**
 - *Conservativity:* if Γ and J do not mention o, then Γ ⊢_{𝕊+o} J implies Γ ⊢_𝕊 J.
 - *Soundness:* a model of 𝕊 is a model of 𝕊 + o with ⟦o⟧ := ⟦b_o⟧.
-- *Telescopes:* several opaque heads are handled by unfolding the last head first.
+- *Telescopes:* opacity is iterated by unfolding the last head first.
 
 ### 4.2 Proof
 
@@ -175,16 +175,16 @@ Independent review (2026-12-16, honest with caveats) found these caveats:
 - **Interfaces export universal properties.**
   - `opaque/add-v1.ktt` exports `add`, its β-cells `add_z` and `add_s`, and `add_uniq`: the comparison from any model morphism h with structure cells to `add(m)`, which is the cone rule with the identity comparison folded in.
   - With `add_uniq`, the client proves 0 + n ⇒ n and associativity without seeing `rec`. The identity is a model morphism to (N, zero, succ), so `add_uniq` gives id ⇒ add(zero), and its inverse exists because ℕ is a set.
-  - This is the usual abstract-data-type discipline: what `--seal-all` breaks (§1) is what an interface must state.
+  - This is the usual abstract-data-type discipline: what `--opaque-all` breaks (§1) is what an interface must state.
 - **Marks.** The stored marks are what the body has over the parameters. `keepi` (`inv` parameter) is `inv` and `keep` is not. An argument must carry the parameter's marks (vignette 19 controls).
 - **Producers.** The coherence inserter T₁, holes and `match` see an opaque term as an atom (a head in σ), which is what spec §1.4 already requires of heads. The hole filler's library search does not yet try opaque lemmas (`fill_by_name` searches coherence heads). That is an improvement, not a defect.
-- **Measurements.** An opaque definition costs one interface instance per use. In vignette 19 the client's largest check (1 + (1 + 1)) has 93 DAG nodes and tree size 1.48·10⁴, against 107 and 2.10·10⁴ in 05, because opaque heads are not expanded; it checks in 0.3 ms either way.
+- **Measurements.** Opacity costs one interface instance per use. In vignette 19 the client's largest check (1 + (1 + 1)) has 93 DAG nodes and tree size 1.48·10⁴, against 107 and 2.10·10⁴ in 05, because opaque heads are not expanded; it checks in 0.3 ms either way.
 
 ## 6. Open items
 
 - **S76(a)** Agda: discharge `MarkUnf` for the kernel's mark judgment. *Step 1 done:* the occurrence form, and a judgment that recurses into coherence arguments (`ExampleRec`). *Remaining:* clauses that read the type of t (OBJ-k, INV-obj, INV⇒PS); these need type inference to commute with unfolding on well-typed terms, which follows from uniqueness of types; `MarkUnf` would again have to carry the typing derivation, which the occurrence form dropped (it is in scope where `MarkUnf` is used). Then the port to `Gray/MarksBG`. That means the binder kernel `Gray/MarksBG` with an (opq-mark) clause (an opaque head is a head of `Binder.HeadSpec` with stored marks), or `Gray/MarksG` with heads. Equivalently, prove the unfolding theorem for `MarksBG.Kernel`, with marks and typing in one induction. Owner: this thread.
 - **S76(b)** Opaque constants in coherence types. **Closed by S70 (2026-12-16).** `Binder/CohConstFree` proves that constants of closed type never occur in a typable coherence type, so the kernel that forbids them derives exactly the same judgments (`Same`). An opaque head of empty arity is such a constant; this identification is a paper step, and the conclusion also holds if it is modelled as an empty-arity head, which the binder kernel's head-free test already excludes. Forbidding every opaque head in coherence types, as the checker and `CaTTExp.Opaque` do, therefore loses nothing. It also keeps `ps` and `side` out of the unfolding argument.
-- **S76(c)** Suspension. **Argued (2026-12-16).** By spec §1.5, a head suspends when the signature gives a head Σh with arity ΣΓ_h and type ΣA_h. For an opaque head o, take Σo to be the opaque definition with body Σb_o, with interface (ΣΔ_o, ΣB_o) and marks M_o. It is admissible whenever every head in b_o has a suspension. In that case the suspension theorem (`Binder.Suspension`) sends the body's derivation Δ_o ⊢ b_o : B_o to ΣΔ_o ⊢ Σb_o : ΣB_o. That theorem has hypotheses:
+- **S76(c)** Suspension. **Argued (2026-12-16).** By spec §1.5, a head suspends when the signature gives a head Σh with arity ΣΓ_h and type ΣA_h. For an opaque head o, take Σo to be the opaque definition of Σb_o, with interface (ΣΔ_o, ΣB_o) and marks M_o. It is admissible whenever every head in b_o has a suspension. In that case the suspension theorem (`Binder.Suspension`) sends the body's derivation Δ_o ⊢ b_o : B_o to ΣΔ_o ⊢ Σb_o : ΣB_o. That theorem has hypotheses:
   - suspendable syntax, whose heads have honest suspensions (`HeadSusp`);
   - plain CaTT's side condition;
   - a mark judgment preserved by Σ (`MarkΣ`), proved for (MARK) alone.

@@ -1,6 +1,6 @@
 # The free adjunction, the enriched Yoneda lemma, condensations, and the join
 
-*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **Read** (`reviews/last-literature-rows-reading-2026-12-23.md`): Theorems 1, 4, 8 and 12 hold; unital cones in §4 must also ask that Θ be invertible, as in Lemma 5a (F-4 there), and five one-sentence repairs are listed. These are the rows that `remaining-literature-rows.md` §8 left open.*
+*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **Read** (`reviews/last-literature-rows-reading-2026-12-23.md`): Theorems 1, 4, 8 and 12 hold. F-1 to F-5 of that reading are written in, among them the definition of a unital cone (F-4). **§5 is unread.** These are the rows that `remaining-literature-rows.md` §8 left open.*
 
 ## 0. Outcome
 
@@ -16,7 +16,7 @@ No new rule.
 
 ## 1. The free adjunction (B5)
 
-ADJ is the first structure with points a, b, arrows f : a → b, g : b → a, 2-cells η : 1_a → g f, ε, ε′ : f g → 1_b, and invertible 3-cells for the two triangles, one with ε and one with ε′. For given f, g, η the rest is inverse data on both sides for the maps Hom(f x, y) → Hom(x, g y), so it is a property. All 3-cells of ADJ are invertible: the structure lies in the 2-core (sheet §11, (k-core)), so ADJ is a retract of its 2-core.
+ADJ is the first structure with points a, b, arrows f : a → b, g : b → a, 2-cells η : 1_a → g f, ε, ε′ : f g → 1_b, and invertible 3-cells for the two triangles, one with ε and one with ε′. For given f, g, η the rest is inverse data on both sides for the maps Hom(f x, y) → Hom(x, g y), so it is a property. All 3-cells of ADJ are invertible: the structure lies in the 3-core T₃(ADJ), the part in which cells above dimension 2 are invertible (sheet §11, (k-core)), so ADJ is a retract of it.
 
 Δ₊ is the category of finite ordinals, and Δ_⊤ the one of nonempty finite ordinals with the monotone maps that keep the last element.
 
@@ -30,7 +30,7 @@ By duality two of these are enough. Reversing 1-cells keeps a and b and exchange
 > 1. Φ of a chain of length 0 is the identity.
 > 2. Φ(w · y′) ≃ t_{yy′} ∘ Φ(w), naturally in w. Here t_{aa} = g f, t_{ab} = f, t_{ba} = g and t_{bb} = 1.
 > 3. Φ inverts the arrows that drop an inner b.
-> 4. Φ sends (a) → (a, a) to η.
+> 4. For a chain v that ends in a, let v → v · a repeat the last vertex. Φ sends it to η ∘ Φ(v). In particular it sends (a) → (a, a) to η.
 
 *Proof.* Let D′ be the total object of the family Hom_D(b, –) over D. Its objects are the pairs (d, u : b → d). Its arrows (d, u) → (d′, u′) are the pairs (s : d → d′, φ : s u → u′). Put a′ := (a, g) and b′ := (b, 1_b).
 
@@ -53,7 +53,7 @@ By duality two of these are enough. Reversing 1-cells keeps a and b and exchange
 1. For k = 0 this is the transport along a degeneracy, which is the identity.
 2. Factor w · y′ → (x, y′) through (x, y, y′). Since s sends inert arrows to transports, the transport of s(w · y′) in the fibre over (x, y, y′) is (Φ(w), t_{yy′}). The next step composes the two.
 3. t_{by} ∘ t_{xb} ≡ t_{xy} by the table, and an arrow between two terminal objects is invertible.
-4. The arrow is the only map from 1 to t_{aa} in Hom(a′, a′). η is such a map by the triangle law. ∎
+4. In the fibre over v · a the map from the transport of s(v) to s(v · a) is an identity on the parts of v. On the last, degenerate, edge it is the only map from 1 to t_{aa} in Hom(a′, a′). η is such a map by the triangle law. ∎
 
 *Proof of Theorem 1.* Let D := ADJ.
 
@@ -120,7 +120,7 @@ Families, and Fun, are those for ×. A family is n-complete if its fibres are.
 - (a) Yoneda, because ♣ₙ is full in ♠ₙ.
 - (b) The comparison H → R(H|_♣) is invertible at X by (a). The fibres of R(H|_♣) are limits of fibres of H, so they are (n − 1)-complete by (d) for n − 1. Use Lemma 5.
 - (c) Embed Z in families over Zᵒᵖ by Yoneda. For H, H′ : ♠ₙ → Z, read as families over ♠ₙ with a parameter in Zᵒᵖ, (b) gives maps H → H′ ≃ maps H → R(H′|_♣) ≃ maps H|_♣ → H′|_♣. So the restriction is fully faithful. It hits every object by the definition.
-- (d) By (c) and induction, n-complete means that Z is local for the maps Σʲ♣ₙ₋ⱼ → Σʲ♠ₙ₋ⱼ for 0 ≤ j < n, with Σʲ the j-fold suspension.
+- (d) By (c) and induction, n-complete means that Z is local for the maps Σʲ♣ₙ₋ⱼ → Σʲ♠ₙ₋ⱼ for 0 ≤ j < n, with Σʲ the j-fold suspension. So it is closed under limits. For Fun(A, –) use currying for ×: Fun(♠ₙ, Fun(A, Z)) ≃ Fun(A, Fun(♠ₙ, Z)), the same for ♣ₙ, so (c) passes from Z to Fun(A, Z), and the homs go by induction.
 
 *Lemma 5 for n, from both for n − 1.* For n = 1, H(Y) is a retract of H(X), naturally. So c_Y is a retract of c_X, and it is invertible. Let n ≥ 2. In ♠ₙ(Y, Y) there are i : 1 → f g and r : f g → 1, and a map ♠ₙ₋₂ → Hom(1_Y, 1_Y) with X ↦ r i and Y ↦ 1.
 1. *c_Y is fully faithful.* Let u, v be in H(Y). There are maps
@@ -165,9 +165,11 @@ A ⋆ B is the first X with a : A → X, b : B → X and n : (A, I, B ▸ X) wit
 
 *Proof.* By Lemma 9 take A = C = ⊤. Then I and I′ are neighbours. Both S₁ and S₂ are the free 2-cell from an arrow a → c to a composite a → b → c, by (arrow). In κ the added part is an identity, so κ is the identity on this cell. ∎
 
-**Cones.** A *unital cone* on an object U is a point a and a cell t : (I, U ▸ U) from the constant map at a to 1_U, with t(i, a) ≡ a. By Lemma 5a of `joined-cells-and-orientals.md`, ⊤ ⋆ Z is the first object under Z with a unital cone. If M has one, so has M ⋆ C, with t̂ given by
+**Cones.** A *unital cone* on an object U is a point a and a cell t : (I, U ▸ U) from the constant map at a to 1_U, such that t(i, a) ≡ a and **Θ is invertible**. Θ is the naturality cell of t at its own arrows t_z, from (t_a then t_z) to t_z, as in §3 of `joined-cells-and-orientals.md`. By Lemma 5a there, in the mirror form with I before U, ⊤ ⋆ Z is the first object under Z with a unital cone. (Without the condition on Θ the first such object would have a free 2-cell at each point.) If M has one, so has M ⋆ C, with t̂ given by
 - t_M on M, and t̂(i, c) := n(a, i, c) on C;
 - on n(m, j, c): the composite along I of n(a, Γ(i, j), c) and n(t_M(i, m), j, c).
+
+*It is unital.* t̂(i, a) ≡ a is t_M's. At the points of M, Θ̂ is the Θ of M. At c in C, t̂ on the arrow n(a, j, c) is n(a, Γ(i, j), c), as t_M(i, a) ≡ a. So Θ̂ there is the image of the square of Γ at (i, i), which is an identity.
 
 For M := ⊤ ⋆ B this is the formula of κ. So **κ_{⊤,B,C} is the map of unital cones that extends B ⋆ C → (⊤ ⋆ B) ⋆ C.**
 
@@ -188,7 +190,7 @@ Both sides are a grid of two rows along I and two columns along J:
 
 - t̂ of the join with D, applied to κ, is the grid composed by columns. The first entry uses Γ(i, Γ(j, j′)) = Γ(Γ(i, j), j′).
 - κ, applied to t̂ of the join with C ⋆ D, has as first row the path p₁ · p₂ at Γ(i, j). This is the row above, by the law for the connection of a composite path.
-- Composition along I and composition along J are at different inputs, so the grid may be composed in either order.
+- Composition along I and composition along J are at different inputs, so the grid may be composed in either order: it is a map out of a pushout in each of the two subdivided inputs, and ⊗ keeps pushouts in each input.
 
 In the first row M is forgotten, so there I and J are neighbours. In the second row M is only whiskered.
 
@@ -201,7 +203,7 @@ In the first row M is forgotten, so there I and J are neighbours. In the second 
 2. *⊤ is good,* by Lemma 10.
 3. *If B is good, so is ⊤ ⋆ B.* Take the pentagon for ⊤, ⊤, B, ⊤. Its left side is κ_{⊤⋆⊤,B,⊤} · κ_{⊤,⊤,B⋆⊤}, invertible by Lemmas 9 and 10. On the right, κ_{⊤,⊤,B} ⋆ ⊤ and ⊤ ⋆ κ_{⊤,B,⊤} are invertible. So the third factor, κ_{⊤,⊤⋆B,⊤}, is.
 4. *All disks are good.* D₀ = ⊤, and Dₖ₊₁ is the suspension of Dₖ, which is ⊤ ⋆ Dₖ with the part Dₖ collapsed to a point. So by 1, 2 and 3, Dₖ₊₁ is good if Dₖ is. This is an induction on k in ℕ, for the family of all disks, and being good is a property.
-5. So κ* : P₁(X) → P₂(X) is an equivalence on cells of every dimension, and by (cells) it is one. So every B is good. ∎
+5. So κ* : P₁(X) → P₂(X) is an equivalence on cells of every dimension, and by (cells), which is derived from (cubes) (sheet §11), it is one. κ* does not depend on B, so every B is good. ∎
 
 *Why this gets past the obstacle.* The inverse of κ would need a cell unfolded along I′ across a variable B. Here nothing is unfolded across B. B is a variable input, so it is enough to know the statement for disks, and those are built by cones, for which the pentagon does the step. *Lemma G* of `descent-four-variances.md` was open for the same reason. Whether this method gives it too is not looked at here.
 
@@ -226,5 +228,5 @@ In the first row M is forgotten, so there I and J are neighbours. In the second 
 
 | Item | Owner |
 |---|---|
-| A reading of this note. The places to press: Lemma 2 (the section s, and property 4), step (ii) of Theorem 1, Lemma 5 step 1, Lemma 11(a) | asked of the coordinator |
+| A reading of §5, Propositions 13 and 14 | asked of the coordinator |
 | Does the method of Theorem 12 give Lemma G? | **answered: no**, `descent-four-variances.md` §13. The method needs a comparison map built in one gap, and Lemma G's two sides have the free arrows in the opposite order |

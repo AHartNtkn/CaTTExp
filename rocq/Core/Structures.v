@@ -40,8 +40,10 @@
        `p_open`): X ⊗ V, X × V, ℕ over X. A leaf is a carrier or again such a former applied
        to leaves, to any depth (`oleaf`, `open_leaf`): X ⊗ (X ⊗ V). A parameter of Δ′ is open if it is in no
        parameter's type and occurs only in the sources of a first Δ′, or only in the targets
-       of a last Δ′. Δ′ itself is in the simplest form (`nested_sig`, a signature by
-       `nested_signature`). Such a former may be the target of a last entry, the source of a
+       of a last Δ′, as itself, at a place of a list, or at the open places of a former there.
+       Δ′ is a nested signature (`nested_sig`, a signature by `nested_signature`): its
+       entries may hold such formers again, read at the level below (`lv`, final at
+       the depth of formers in Δ′, `lv_final`). Such a former may be the target of a last entry, the source of a
        first entry, and the source of a last entry when it is X × K (`prod_source`: the
        product ∀(Z; p₁ : Z → A, p₂ : Z → B) with one carrier and an object over Γ, X.N of the
        sheet at P := ⊤).
@@ -94,7 +96,7 @@
    the note §3.1, nat_d(h) ≡ h_d, uniqueness). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractInduction Core.Brep.
-From CaTTExp Require Core.Multimap.
+From CaTTExp Require Core.Multimap Core.BrepNatural.
 From CaTTExp Require Export Core.StructureNames.
 Import ListNotations.
 
@@ -154,93 +156,137 @@ Definition list_args (t : Tm K) : option (list (Tm K)) :=
 Definition sort_entry q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some star => true | _ => false end.
 (* Formers applied to carriers (spec/kernel-summary.md §6, F ::= K | X | μΔ′ | ∀Δ′): the
    former U of a first or last structure of a signature E′ with q′ parameters, at arguments
-   that are objects over Γ, or carriers at the open parameters of E′. A parameter j is open
-   if it is in no parameter's type and, in each entry of E′, occurs only in the sources of a
-   first E′ or only in the targets of a last E′, as itself or as a place of a list. E′ itself
-   is a signature in the simplest form ([nested_sig]): its sources and targets are
-   carriers, objects over its parameters, or (sources of operations) lists of those. *)
+   that are objects over Γ, or carriers at the open parameters of E′, or again such formers
+   (`oleaf`, below). A parameter j is open if it is in no parameter's type and, in each entry
+   of E′, occurs only in the sources of a first E′ or only in the targets of a last E′, as
+   itself, as a place of a list, or at the open places of a former there, to any depth
+   ([only_at_g]). E′ is a nested signature ([nested_sig]): its sources and targets are
+   carriers, objects over its parameters, (sources of operations) lists of those, and
+   formers applied in the same way over E′, as sources and places of lists of a first E′
+   and as targets of a last E′, where its signature check reads them as p_open.
+   A former inside E′ is read at the level below: [nested_sig_g] and [param_open_g] take
+   the tests [ns], [po] for the formers inside, and [lv n] is the n-th level, from no
+   former at all (level 0). A context holds formers to a finite depth [nd_ctx], so its
+   level S (nd_ctx E′) is final ([lv_final]). *)
 Definition mentions (j : nat) (t : Tm K) : bool := existsb (Nat.eqb j) (tm_vars t).
 Definition ty_mentions (j : nat) (A : Ty K) : bool := existsb (Nat.eqb j) (ty_vars A).
-Definition only_at (j : nat) (t : Tm K) : bool :=
-  negb (mentions j t) ||
-  match t with
-  | var i => Nat.eqb i j
-  | _ => match list_args t with
-         | Some ts => forallb (fun a => negb (mentions j a) || match a with var i => Nat.eqb i j | _ => false end) ts
-         | None => false end
-  end.
-Definition param_open (first' : bool) q' (E' : Ctx K) (j : nat) : bool :=
-  forallb (fun k => match lookup E' k with Some A => negb (ty_mentions j A) | None => false end) (seq 0 q') &&
-  forallb (fun e => match lookup E' e with
-    | Some A => match cshape_of A with
-        | Some c_sort => true
-        | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) =>
-            if first' then only_at j Sr && negb (mentions j Tg) else negb (mentions j Sr) && only_at j Tg
-        | None => false end
-    | None => false end) (seq q' (len E' - q')).
+Definition carrier_leaf q (E : Ctx K) (a : Tm K) : bool := match a with var k => sort_at q E k | _ => false end.
 Inductive part := p_sort (k : nat) | p_ext (k d : nat) | p_const | p_open.
-Definition nbasic q' (E' : Ctx K) (t : Tm K) : option part :=
-  match t with
-  | var k => if sort_at q' E' k then Some (p_sort k) else if Nat.ltb k q' then Some p_const else None
-  | _ => if negb (uses_from q' t) then Some p_const else None
-  end.
-Fixpoint nparts q' (E' : Ctx K) (ts : list (Tm K)) : option (list part) :=
-  match ts with
-  | [] => Some []
-  | t :: ts => match nbasic q' E' t, nparts q' E' ts with Some p, Some ps => Some (p :: ps) | _, _ => None end
-  end.
-Definition nsorts (ps : list part) : nat := length (filter (fun p => match p with p_sort _ => true | _ => false end) ps).
-Definition nested_entry (first' : bool) q' (E' : Ctx K) (A : Ty K) : bool :=
-  match cshape_of A with
-  | Some c_sort => true
-  | Some (c_op Sr Tg) =>
-      match nbasic q' E' Sr, list_args Sr, nbasic q' E' Tg with
-      | Some cs, _, Some ct => if first' then match ct with p_sort _ => true | _ => false end else match cs with p_sort _ => true | _ => false end
-      | None, Some ts, Some ct =>
-          match nparts q' E' ts with
-          | Some ps => if first' then match ct with p_sort _ => true | _ => false end else Nat.eqb (nsorts ps) 1
-          | None => false end
-      | _, _, _ => false end
-  | Some (c_cells _ Sr Tg) =>
-      match nbasic q' E' Sr, nbasic q' E' Tg with
-      | Some cs, Some ct => if first' then match ct with p_sort _ => true | _ => false end else match cs with p_sort _ => true | _ => false end
-      | _, _ => false end
-  | None => false
-  end.
-Definition nested_sig (first' : bool) q' (E' : Ctx K) : bool :=
-  Nat.leb q' (len E') && forallb (fun j => match lookup E' j with Some A => nested_entry first' q' E' A | None => false end)
-                                 (seq q' (len E' - q')).
-Definition open_args (leaf fixed : Tm K -> bool) (first' : bool) q' (E' : Ctx K) (ts : list (Tm K)) : bool :=
-  forallb (fun ja => fixed (snd ja) || (param_open first' q' E' (fst ja) && leaf (snd ja))) (combine (seq 0 q') ts).
-Definition open_head (leaf fixed : Tm K -> bool) (t : Tm K) : bool :=
+Definition is_sort (p : part) : bool := match p with p_sort _ => true | _ => false end.
+Definition is_open (p : part) : bool := match p with p_open => true | _ => false end.
+Definition nsorts (ps : list part) : nat := length (filter is_sort ps).
+Section At.
+(* the tests of the formers inside: which (first', q′, E″) are nested signatures, and which
+   parameters of them are open *)
+Context (ns : bool -> nat -> Ctx K -> bool) (po : bool -> nat -> Ctx K -> nat -> bool).
+Definition open_args_at (leaf fixed : Tm K -> bool) (first' : bool) q' (E' : Ctx K) (ts : list (Tm K)) : bool :=
+  forallb (fun ja => fixed (snd ja) || (po first' q' E' (fst ja) && leaf (snd ja))) (combine (seq 0 q') ts).
+Definition open_head_at (leaf fixed : Tm K -> bool) (t : Tm K) : bool :=
   match t with
   | former h (d_ctx E' [] d_nil) s =>
       let q' := sub_len s in
-      existsb (fun f' => nested_sig f' q' E' &&
+      existsb (fun f' => ns f' q' E' &&
         existsb (fun i' => sort_entry q' E' i' && same h (st (mk_st s_form f' q' i'))) (seq q' (len E' - q')) &&
-        open_args leaf fixed f' q' E' (sub_list s)) [true; false]
+        open_args_at leaf fixed f' q' E' (sub_list s)) [true; false]
   | _ => false
   end.
 (* Formers applied to formers: an argument at an open parameter is a leaf (a carrier) or
    again a former applied to leaves at its open parameters, X ⊗ (X ⊗ V), to any depth
    (spec/kernel-summary.md §6, "Δ′ first or last, with F's in its open places") *)
-Fixpoint oleaf (leaf fixed : Tm K -> bool) (t : Tm K) {struct t} : bool :=
+Fixpoint oleaf_at (leaf fixed : Tm K -> bool) (t : Tm K) {struct t} : bool :=
   match t with
   | var _ => leaf t
   | former h (d_ctx E' [] d_nil) s =>
       let q' := sub_len s in
-      existsb (fun f' => nested_sig f' q' E' &&
+      existsb (fun f' => ns f' q' E' &&
         existsb (fun i' => sort_entry q' E' i' && same h (st (mk_st s_form f' q' i'))) (seq q' (len E' - q')) &&
         (fix go (r : Sub K) : bool := match r with
            | sub_empty => true
-           | sub_extend r' a => go r' && (fixed a || (param_open f' q' E' (sub_len r') && oleaf leaf fixed a)) end) s) [true; false]
+           | sub_extend r' a => go r' && (fixed a || (po f' q' E' (sub_len r') && oleaf_at leaf fixed a)) end) s) [true; false]
   | _ => false
   end.
+(* j as itself, or at the open places of formers, to any depth *)
+Definition at_j (j : nat) : Tm K -> bool :=
+  oleaf_at (fun a => match a with var i => Nat.eqb i j | _ => false end) (fun a => negb (mentions j a)).
+Definition only_at_g (j : nat) (t : Tm K) : bool :=
+  negb (mentions j t) ||
+  match list_args t with
+  | Some ts => forallb (fun a => negb (mentions j a) || at_j j a) ts
+  | None => at_j j t
+  end.
+Definition param_open_g (first' : bool) q' (E' : Ctx K) (j : nat) : bool :=
+  forallb (fun k => match lookup E' k with Some A => negb (ty_mentions j A) | None => false end) (seq 0 q') &&
+  forallb (fun e => match lookup E' e with
+    | Some A => match cshape_of A with
+        | Some c_sort => true
+        | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) =>
+            if first' then only_at_g j Sr && negb (mentions j Tg) else negb (mentions j Sr) && only_at_g j Tg
+        | None => false end
+    | None => false end) (seq q' (len E' - q')).
+(* a source or target in E′: a carrier, an object over the parameters, or a former applied
+   over E′ *)
+Definition nbasic_g q' (E' : Ctx K) (t : Tm K) : option part :=
+  match t with
+  | var k => if sort_at q' E' k then Some (p_sort k) else if Nat.ltb k q' then Some p_const else None
+  | _ => if negb (uses_from q' t) then Some p_const else
+         if open_head_at (oleaf_at (carrier_leaf q' E') (fun a => negb (uses_from q' a))) (fun a => negb (uses_from q' a)) t
+         then Some p_open else None
+  end.
+Fixpoint nparts_g q' (E' : Ctx K) (ts : list (Tm K)) : option (list part) :=
+  match ts with
+  | [] => Some []
+  | t :: ts => match nbasic_g q' E' t, nparts_g q' E' ts with Some p, Some ps => Some (p :: ps) | _, _ => None end
+  end.
+(* a former is a source or a place of a list of a first E′, and a target of a last one *)
+Definition nested_entry_g (first' : bool) q' (E' : Ctx K) (A : Ty K) : bool :=
+  match cshape_of A with
+  | Some c_sort => true
+  | Some (c_op Sr Tg) =>
+      match list_args Sr, nbasic_g q' E' Tg with
+      | Some ts, Some ct =>
+          match nparts_g q' E' ts with
+          | Some ps => if first' then is_sort ct else Nat.eqb (nsorts ps) 1 && forallb (fun p => negb (is_open p)) ps
+          | None => false end
+      | None, Some ct => match nbasic_g q' E' Sr with Some cs => if first' then is_sort ct else is_sort cs | None => false end
+      | _, None => false end
+  | Some (c_cells _ Sr Tg) =>
+      match nbasic_g q' E' Sr, nbasic_g q' E' Tg with
+      | Some cs, Some ct => if first' then is_sort ct else is_sort cs
+      | _, _ => false end
+  | None => false
+  end.
+Definition nested_sig_g (first' : bool) q' (E' : Ctx K) : bool :=
+  Nat.leb q' (len E') && forallb (fun j => match lookup E' j with Some A => nested_entry_g first' q' E' A | None => false end)
+                                 (seq q' (len E' - q')).
+End At.
+(* The depth of formers in a term: a former inside the index of a former is deeper *)
+Fixpoint nd_ty (A : Ty K) : nat :=
+  match A with star => 0 | arrg B t u _ => Nat.max (nd_ty B) (Nat.max (nd_tm t) (nd_tm u)) | eqv B t u => Nat.max (nd_ty B) (Nat.max (nd_tm t) (nd_tm u)) end
+with nd_tm (t : Tm K) : nat :=
+  match t with var _ => 0 | coh D A s => Nat.max (nd_ctx D) (Nat.max (nd_ty A) (nd_sub s)) | former _ d s => Nat.max (S (nd_data d)) (nd_sub s) end
+with nd_ctx (E : Ctx K) : nat := match E with empty => 0 | extend E A => Nat.max (nd_ctx E) (nd_ty A) end
+with nd_sub (s : Sub K) : nat := match s with sub_empty => 0 | sub_extend s t => Nat.max (nd_sub s) (nd_tm t) end
+with nd_data (d : Data K) : nat :=
+  match d with
+  | d_nil => 0 | d_ctx E _ d => Nat.max (nd_ctx E) (nd_data d) | d_ty A d => Nat.max (nd_ty A) (nd_data d)
+  | d_tm t d => Nat.max (nd_tm t) (nd_data d) | d_sub s d => Nat.max (nd_sub s) (nd_data d)
+  end.
+(* The levels: level 0 has no nested signature, level S n has the nested signatures whose
+   formers inside are at level n *)
+Fixpoint lv (n : nat) : (bool -> nat -> Ctx K -> bool) * (bool -> nat -> Ctx K -> nat -> bool) :=
+  match n with
+  | 0 => (fun _ _ _ => false, fun _ _ _ _ => false)
+  | S n => let p := lv n in (nested_sig_g (fst p) (snd p), param_open_g (fst p) (snd p))
+  end.
+Definition nested_sig (first' : bool) q' (E' : Ctx K) : bool := fst (lv (S (nd_ctx E'))) first' q' E'.
+Definition param_open (first' : bool) q' (E' : Ctx K) (j : nat) : bool := snd (lv (S (nd_ctx E'))) first' q' E' j.
+Definition open_args := open_args_at param_open.
+Definition open_head := open_head_at nested_sig param_open.
+Definition oleaf := oleaf_at nested_sig param_open.
 (* A source or target of an operation: a carrier k, the carrier k extended at an entry
    d : k → P along n : N → P with N, P, n over the parameters, an object over the
    parameters (comma objects over the parameters included), or a former applied to
    leaves (carriers, or such formers again) at open parameters (p_open, above) *)
-Definition carrier_leaf q (E : Ctx K) (a : Tm K) : bool := match a with var k => sort_at q E k | _ => false end.
 Definition open_leaf q (E : Ctx K) : Tm K -> bool := oleaf (carrier_leaf q E) (fun a => negb (uses_from q a)).
 Definition classify q (E : Ctx K) (t : Tm K) : option part :=
   match t with
@@ -309,9 +355,9 @@ Qed.
 Lemma ext_not_open (sound : forall a b, same a b = true -> a = b) leaf fixed t N P n X x :
   ext_args t = Some (N, P, n, X, x) -> fixed X = false -> open_head leaf fixed t = false.
 Proof.
-  intros a fX. destruct (ext_args_sound sound _ _ _ _ _ _ a) as [dir ->]. unfold ext_head, open_head.
+  intros a fX. destruct (ext_args_sound sound _ _ _ _ _ _ a) as [dir ->]. unfold ext_head, open_head, open_head_at.
   cbn [sub_len sub_list app]. apply not_true_iff_false. intros h. apply existsb_exists in h as [f' [_ h]].
-  rewrite !andb_true_iff in h. destruct h as [[_ _] o]. unfold open_args in o. rewrite forallb_forall in o.
+  rewrite !andb_true_iff in h. destruct h as [[_ _] o]. unfold open_args_at in o. rewrite forallb_forall in o.
   specialize (o (3, X)). cbn [seq combine In fst snd] in o. rewrite fX in o. cbn [orb] in o.
   assert (pf : param_open f' 5 (ext_sig dir) 3 = false) by (destruct f', dir; reflexivity).
   rewrite pf in o. cbn [andb] in o. discriminate o. right; right; right; now left. Qed.
@@ -369,8 +415,6 @@ Fixpoint all_parts q (E : Ctx K) (ts : list (Tm K)) : option (list part) :=
   end.
 Definition list_parts q (E : Ctx K) (t : Tm K) : option (list part) :=
   match list_args t with Some ts => all_parts q E ts | None => None end.
-Definition is_sort (p : part) : bool := match p with p_sort _ => true | _ => false end.
-Definition is_open (p : part) : bool := match p with p_open => true | _ => false end.
 (* A former applied to carriers is a place of a list of a first entry only: in a last one the
    places beside the carrier are fixed *)
 Definition list_ok (first : bool) (ps : list part) : bool :=
@@ -433,101 +477,103 @@ Proof.
     + intros [h0 h] [|j] a e; cbn [nth_error] in e; [injection e as <-; now rewrite Nat.add_0_r|]. rewrite <- Nat.add_succ_comm. exact (h j a e).
     + intros h. split; [rewrite <- (Nat.add_0_r n0); exact (h 0 t eq_refl)|]. intros j a e. rewrite Nat.add_succ_comm. exact (h (S j) a e).
 Qed.
-Lemma open_args_iff leaf fixed f q' E' ts : length ts = q' -> (open_args leaf fixed f q' E' ts = true <->
-  forall j a, nth_error ts j = Some a -> fixed a = true \/ (param_open f q' E' j = true /\ leaf a = true)).
+Section OpenAt.
+Context (ns : bool -> nat -> Ctx K -> bool) (po : bool -> nat -> Ctx K -> nat -> bool).
+Lemma at_open_args_iff leaf fixed f q' E' ts : length ts = q' -> (open_args_at po leaf fixed f q' E' ts = true <->
+  forall j a, nth_error ts j = Some a -> fixed a = true \/ (po f q' E' j = true /\ leaf a = true)).
 Proof.
-  intros <-. unfold open_args. rewrite (forallb_combine (fun ja => fixed (snd ja) || (param_open f (length ts) E' (fst ja) && leaf (snd ja))) 0 ts).
+  intros <-. unfold open_args_at. rewrite (forallb_combine (fun ja => fixed (snd ja) || (po f (length ts) E' (fst ja) && leaf (snd ja))) 0 ts).
   cbn [fst snd Nat.add]. split; intros h j a e; specialize (h j a e).
   - apply orb_true_iff in h as [h|h]; [now left|right; now apply andb_true_iff].
   - apply orb_true_iff. destruct h as [h|h]; [now left|right; now apply andb_true_iff].
 Qed.
-Lemma open_args_in leaf fixed f q' E' ts a : length ts = q' -> open_args leaf fixed f q' E' ts = true -> In a ts -> fixed a = true \/ leaf a = true.
+Lemma at_open_args_in leaf fixed f q' E' ts a : length ts = q' -> open_args_at po leaf fixed f q' E' ts = true -> In a ts -> fixed a = true \/ leaf a = true.
 Proof.
-  intros l o i. apply In_nth_error in i as [j e]. destruct (proj1 (open_args_iff leaf fixed f q' E' ts l) o j a e) as [h|[_ h]]; [now left|now right].
+  intros l o i. apply In_nth_error in i as [j e]. destruct (proj1 (at_open_args_iff leaf fixed f q' E' ts l) o j a e) as [h|[_ h]]; [now left|now right].
 Qed.
-Lemma open_head_ext leaf leaf' fixed t : (forall a, In a (match t with former _ _ s => sub_list s | _ => [] end) -> leaf a = leaf' a) ->
-  open_head leaf fixed t = open_head leaf' fixed t.
+Lemma at_open_head_ext leaf leaf' fixed t : (forall a, In a (match t with former _ _ s => sub_list s | _ => [] end) -> leaf a = leaf' a) ->
+  open_head_at ns po leaf fixed t = open_head_at ns po leaf' fixed t.
 Proof.
   intros ag. destruct t as [|D A r|h ix r]; try reflexivity. destruct ix as [|E' [|] [| | | |]| | |]; try reflexivity.
-  assert (oa : forall f, open_args leaf fixed f (sub_len r) E' (sub_list r) = open_args leaf' fixed f (sub_len r) E' (sub_list r)).
-  2:{ unfold open_head. cbn [existsb]. now rewrite !oa. }
-  intros f. unfold open_args.
+  assert (oa : forall f, open_args_at po leaf fixed f (sub_len r) E' (sub_list r) = open_args_at po leaf' fixed f (sub_len r) E' (sub_list r)).
+  2:{ unfold open_head_at. cbn [existsb]. now rewrite !oa. }
+  intros f. unfold open_args_at.
   assert (e : forall l, (forall ja, In ja l -> In (snd ja) (sub_list r)) ->
-    forallb (fun ja => fixed (snd ja) || (param_open f (sub_len r) E' (fst ja) && leaf (snd ja))) l =
-    forallb (fun ja => fixed (snd ja) || (param_open f (sub_len r) E' (fst ja) && leaf' (snd ja))) l).
+    forallb (fun ja => fixed (snd ja) || (po f (sub_len r) E' (fst ja) && leaf (snd ja))) l =
+    forallb (fun ja => fixed (snd ja) || (po f (sub_len r) E' (fst ja) && leaf' (snd ja))) l).
   { induction l as [|ja l IH]; intros hl; [reflexivity|]. cbn [forallb]. rewrite (ag (snd ja) (hl ja (or_introl eq_refl))), IH; [reflexivity|].
     intros x i. exact (hl x (or_intror i)). }
   apply e. intros [j a] i. exact (in_combine_r _ _ _ _ i).
 Qed.
-Lemma open_head_map leaf fixed leaf' fixed' (g : Tm K -> Tm K) h E' s s' : sub_list s' = map g (sub_list s) ->
+Lemma at_open_head_map leaf fixed leaf' fixed' (g : Tm K -> Tm K) h E' s s' : sub_list s' = map g (sub_list s) ->
   (forall a, fixed a = true -> fixed' (g a) = true) -> (forall a, In a (sub_list s) -> leaf a = true -> leaf' (g a) = true) ->
-  open_head leaf fixed (former h (d_ctx E' [] d_nil) s) = true -> open_head leaf' fixed' (former h (d_ctx E' [] d_nil) s') = true.
+  open_head_at ns po leaf fixed (former h (d_ctx E' [] d_nil) s) = true -> open_head_at ns po leaf' fixed' (former h (d_ctx E' [] d_nil) s') = true.
 Proof.
   intros e hf hl. assert (l : sub_len s' = sub_len s) by (rewrite <- !length_sub_list, e; apply length_map).
-  assert (oa : forall f, open_args leaf fixed f (sub_len s) E' (sub_list s) = true -> open_args leaf' fixed' f (sub_len s') E' (sub_list s') = true).
-  { intros f o. rewrite l. apply open_args_iff; [rewrite e, length_map; apply length_sub_list|]. intros j a ea.
+  assert (oa : forall f, open_args_at po leaf fixed f (sub_len s) E' (sub_list s) = true -> open_args_at po leaf' fixed' f (sub_len s') E' (sub_list s') = true).
+  { intros f o. rewrite l. apply at_open_args_iff; [rewrite e, length_map; apply length_sub_list|]. intros j a ea.
     rewrite e, nth_error_map in ea. destruct (nth_error (sub_list s) j) as [a0|] eqn:e0; [|discriminate]. injection ea as <-.
-    destruct (proj1 (open_args_iff leaf fixed f (sub_len s) E' (sub_list s) (length_sub_list s)) o j a0 e0) as [fa|[po la]];
-      [left; now apply hf|right; split; [exact po|apply hl; [exact (nth_error_In _ _ e0)|exact la]]]. }
-  unfold open_head. rewrite l. intros x. apply existsb_exists in x as [f [i x]]. apply existsb_exists. exists f. split; [exact i|].
+    destruct (proj1 (at_open_args_iff leaf fixed f (sub_len s) E' (sub_list s) (length_sub_list s)) o j a0 e0) as [fa|[pj la]];
+      [left; now apply hf|right; split; [exact pj|apply hl; [exact (nth_error_In _ _ e0)|exact la]]]. }
+  unfold open_head_at. rewrite l. intros x. apply existsb_exists in x as [f [i x]]. apply existsb_exists. exists f. split; [exact i|].
   rewrite !andb_true_iff in x |- *. destruct x as [[x y] z]. repeat split; [exact x|exact y|]. rewrite <- l. apply oa. exact z.
 Qed.
-Lemma open_head_mono leaf fixed leaf' fixed' t : (forall a, fixed a = true -> fixed' a = true) -> (forall a, leaf a = true -> leaf' a = true) ->
-  open_head leaf fixed t = true -> open_head leaf' fixed' t = true.
+Lemma at_open_head_mono leaf fixed leaf' fixed' t : (forall a, fixed a = true -> fixed' a = true) -> (forall a, leaf a = true -> leaf' a = true) ->
+  open_head_at ns po leaf fixed t = true -> open_head_at ns po leaf' fixed' t = true.
 Proof.
   intros hf hl. destruct t as [|D A r|h ix r]; try discriminate. destruct ix as [|E' [|] [| | | |]| | |]; try discriminate.
-  apply (open_head_map leaf fixed leaf' fixed' (fun a => a)); [symmetry; apply map_id|exact hf|intros a _; exact (hl a)].
+  apply (at_open_head_map leaf fixed leaf' fixed' (fun a => a)); [symmetry; apply map_id|exact hf|intros a _; exact (hl a)].
 Qed.
 Lemma sub_list_compose r s : sub_list (compose r s) = map (fun t => subst_tm t s) (sub_list r).
 Proof. induction r as [|r IH t]; [reflexivity|]. cbn [compose sub_list]. now rewrite IH, map_app. Qed.
-Lemma open_head_elim (sound : forall a b, same a b = true -> a = b) leaf fixed t : open_head leaf fixed t = true ->
-  exists f i E' s, t = former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s /\ nested_sig f (sub_len s) E' = true /\
-    sort_entry (sub_len s) E' i = true /\ open_args leaf fixed f (sub_len s) E' (sub_list s) = true.
+Lemma at_open_head_elim (sound : forall a b, same a b = true -> a = b) leaf fixed t : open_head_at ns po leaf fixed t = true ->
+  exists f i E' s, t = former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s /\ ns f (sub_len s) E' = true /\
+    sort_entry (sub_len s) E' i = true /\ open_args_at po leaf fixed f (sub_len s) E' (sub_list s) = true.
 Proof.
   destruct t as [|D A r|h ix r]; try discriminate. destruct ix as [|E' [|] [| | | |]| | |]; try discriminate.
-  unfold open_head. intros e. apply existsb_exists in e as [f [_ e]]. rewrite !andb_true_iff in e. destruct e as [[ns e] oa].
+  unfold open_head_at. intros e. apply existsb_exists in e as [f [_ e]]. rewrite !andb_true_iff in e. destruct e as [[nsh e] oa].
   apply existsb_exists in e as [i [_ e]]. apply andb_true_iff in e as [se sh]. apply sound in sh as ->. exists f, i, E', r. now repeat split.
 Qed.
-Lemma open_head_intro (refl : forall a, same a a = true) leaf fixed f i E' s : i < len E' -> sub_len s <= i ->
-  nested_sig f (sub_len s) E' = true -> sort_entry (sub_len s) E' i = true -> open_args leaf fixed f (sub_len s) E' (sub_list s) = true ->
-  open_head leaf fixed (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = true.
+Lemma at_open_head_intro (refl : forall a, same a a = true) leaf fixed f i E' s : i < len E' -> sub_len s <= i ->
+  ns f (sub_len s) E' = true -> sort_entry (sub_len s) E' i = true -> open_args_at po leaf fixed f (sub_len s) E' (sub_list s) = true ->
+  open_head_at ns po leaf fixed (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = true.
 Proof.
-  intros il qi ns se oa. unfold open_head. apply existsb_exists. exists f. split; [destruct f; cbn; auto|].
-  rewrite ns, oa, andb_true_r. cbn [andb]. apply existsb_exists. exists i. split; [apply in_seq; lia|]. now rewrite se, refl.
+  intros il qi nsh se oa. unfold open_head_at. apply existsb_exists. exists f. split; [destruct f; cbn; auto|].
+  rewrite nsh, oa, andb_true_r. cbn [andb]. apply existsb_exists. exists i. split; [apply in_seq; lia|]. now rewrite se, refl.
 Qed.
 Lemma combine_app_l {A B : Type} (l1 l2 : list A) (m1 m2 : list B) : length l1 = length m1 ->
   combine (l1 ++ l2) (m1 ++ m2) = combine l1 m1 ++ combine l2 m2.
 Proof. revert m1. induction l1 as [|a l1 IH]; intros [|b m1] e; try discriminate; [reflexivity|]. cbn. f_equal. apply IH. now injection e. Qed.
-Lemma oleaf_go leaf fixed f' q' E' s :
+Lemma at_oleaf_go leaf fixed f' q' E' s :
   (fix go (r : Sub K) : bool := match r with
      | sub_empty => true
-     | sub_extend r' a => go r' && (fixed a || (param_open f' q' E' (sub_len r') && oleaf leaf fixed a)) end) s =
-  forallb (fun ja => fixed (snd ja) || (param_open f' q' E' (fst ja) && oleaf leaf fixed (snd ja))) (combine (seq 0 (sub_len s)) (sub_list s)).
+     | sub_extend r' a => go r' && (fixed a || (po f' q' E' (sub_len r') && oleaf_at ns po leaf fixed a)) end) s =
+  forallb (fun ja => fixed (snd ja) || (po f' q' E' (fst ja) && oleaf_at ns po leaf fixed (snd ja))) (combine (seq 0 (sub_len s)) (sub_list s)).
 Proof.
   induction s as [|r IH a]; [reflexivity|]. cbn [sub_len sub_list]. rewrite IH, seq_S, combine_app_l by (rewrite length_seq, length_sub_list; reflexivity).
   rewrite forallb_app. cbn [combine forallb fst snd Nat.add]. now rewrite andb_true_r.
 Qed.
-(* oleaf at a former is open_head with oleaf at its arguments *)
-Lemma oleaf_eq leaf fixed t : oleaf leaf fixed t = match t with var _ => leaf t | _ => open_head (oleaf leaf fixed) fixed t end.
+(* oleaf_at ns po at a former is open_head_at ns po with oleaf_at ns po at its arguments *)
+Lemma at_oleaf_eq leaf fixed t : oleaf_at ns po leaf fixed t = match t with var _ => leaf t | _ => open_head_at ns po (oleaf_at ns po leaf fixed) fixed t end.
 Proof.
   destruct t as [k|D A r|h ix r]; [reflexivity..|]. destruct ix as [|E' [|] [| | | |]| | |]; try reflexivity.
-  unfold open_head, open_args. cbn [oleaf existsb]. rewrite !oleaf_go. reflexivity.
+  unfold open_head_at, open_args_at. cbn [oleaf_at existsb]. rewrite !at_oleaf_go. reflexivity.
 Qed.
-Lemma oleaf_former leaf fixed h ix r : oleaf leaf fixed (former h ix r) = open_head (oleaf leaf fixed) fixed (former h ix r).
-Proof. apply oleaf_eq. Qed.
-Lemma oleaf_var leaf fixed k : oleaf leaf fixed (var k) = leaf (var k).
+Lemma at_oleaf_former leaf fixed h ix r : oleaf_at ns po leaf fixed (former h ix r) = open_head_at ns po (oleaf_at ns po leaf fixed) fixed (former h ix r).
+Proof. apply at_oleaf_eq. Qed.
+Lemma at_oleaf_var leaf fixed k : oleaf_at ns po leaf fixed (var k) = leaf (var k).
 Proof. reflexivity. Qed.
 (* Induction over the leaves *)
-Lemma oleaf_ind leaf fixed (P : Tm K -> Prop) :
+Lemma at_oleaf_ind leaf fixed (P : Tm K -> Prop) :
   (forall k, leaf (var k) = true -> P (var k)) ->
-  (forall h E' r, open_head (oleaf leaf fixed) fixed (former h (d_ctx E' [] d_nil) r) = true ->
-     (forall a, In a (sub_list r) -> oleaf leaf fixed a = true -> P a) -> P (former h (d_ctx E' [] d_nil) r)) ->
-  forall t, oleaf leaf fixed t = true -> P t.
+  (forall h E' r, open_head_at ns po (oleaf_at ns po leaf fixed) fixed (former h (d_ctx E' [] d_nil) r) = true ->
+     (forall a, In a (sub_list r) -> oleaf_at ns po leaf fixed a = true -> P a) -> P (former h (d_ctx E' [] d_nil) r)) ->
+  forall t, oleaf_at ns po leaf fixed t = true -> P t.
 Proof.
-  intros hv hf. apply (Tm_ind_mut K (fun _ => True) (fun t => oleaf leaf fixed t = true -> P t) (fun _ => True)
-    (fun r => forall a, In a (sub_list r) -> oleaf leaf fixed a = true -> P a) (fun _ => True)); auto.
+  intros hv hf. apply (Tm_ind_mut K (fun _ => True) (fun t => oleaf_at ns po leaf fixed t = true -> P t) (fun _ => True)
+    (fun r => forall a, In a (sub_list r) -> oleaf_at ns po leaf fixed a = true -> P a) (fun _ => True)); auto.
   - intros D _ A _ r _ e. discriminate e.
-  - intros h ix _ r IH e. rewrite oleaf_former in e. destruct ix as [|E' [|] [| | | |]| | |]; try discriminate. exact (hf h E' r e IH).
+  - intros h ix _ r IH e. rewrite at_oleaf_former in e. destruct ix as [|E' [|] [| | | |]| | |]; try discriminate. exact (hf h E' r e IH).
   - intros a i. destruct i.
   - intros r IH a IHa b i. cbn [sub_list] in i. apply in_app_or in i as [i|[<-|[]]]; [now apply IH|exact IHa].
 Qed.
@@ -542,51 +588,154 @@ Proof.
   induction r as [|r IH a]; [intros []|]. cbn [sub_vars sub_list]. intros i kb. apply in_or_app.
   apply in_app_or in i as [i|[<-|[]]]; [left; exact (IH i kb)|right; exact kb].
 Qed.
-Lemma open_head_args leaf fixed h E' r : open_head leaf fixed (former h (d_ctx E' [] d_nil) r) = true ->
-  exists f, open_args leaf fixed f (sub_len r) E' (sub_list r) = true.
+Lemma at_open_head_args leaf fixed h E' r : open_head_at ns po leaf fixed (former h (d_ctx E' [] d_nil) r) = true ->
+  exists f, open_args_at po leaf fixed f (sub_len r) E' (sub_list r) = true.
 Proof.
-  unfold open_head. intros e. apply existsb_exists in e as [f [_ e]]. rewrite !andb_true_iff in e. destruct e as [_ oa]. now exists f.
+  unfold open_head_at. intros e. apply existsb_exists in e as [f [_ e]]. rewrite !andb_true_iff in e. destruct e as [_ oa]. now exists f.
 Qed.
-(* An open_head with oleaf at the arguments: every variable of it is a leaf or in a fixed argument *)
-Lemma oleaf_vars leaf fixed (V : nat -> Prop) : (forall k, leaf (var k) = true -> V k) -> (forall a k, fixed a = true -> In k (tm_vars a) -> V k) ->
-  forall t, oleaf leaf fixed t = true -> forall k, In k (tm_vars t) -> V k.
+(* An open_head_at ns po with oleaf_at ns po at the arguments: every variable of it is a leaf or in a fixed argument *)
+Lemma at_oleaf_vars leaf fixed (V : nat -> Prop) : (forall k, leaf (var k) = true -> V k) -> (forall a k, fixed a = true -> In k (tm_vars a) -> V k) ->
+  forall t, oleaf_at ns po leaf fixed t = true -> forall k, In k (tm_vars t) -> V k.
 Proof.
-  intros hv hfx. apply (oleaf_ind leaf fixed (fun t => forall k, In k (tm_vars t) -> V k)).
+  intros hv hfx. apply (at_oleaf_ind leaf fixed (fun t => forall k, In k (tm_vars t) -> V k)).
   - intros k l j [<-|[]]. now apply hv.
-  - intros h E' r oh IH k ik. cbn [tm_vars] in ik. destruct (open_head_args _ _ _ _ _ oh) as (f & oa).
+  - intros h E' r oh IH k ik. cbn [tm_vars] in ik. destruct (at_open_head_args _ _ _ _ _ oh) as (f & oa).
     apply sub_vars_list in ik as (a & ia & ka).
-    destruct (open_args_in (oleaf leaf fixed) fixed f (sub_len r) E' (sub_list r) a (length_sub_list r) oa ia) as [fa|la];
+    destruct (at_open_args_in (oleaf_at ns po leaf fixed) fixed f (sub_len r) E' (sub_list r) a (length_sub_list r) oa ia) as [fa|la];
       [exact (hfx a k fa ka)|exact (IH a ia la k ka)].
 Qed.
-(* oleaf reads the leaf test at the variables of t only *)
-Lemma oleaf_ext leaf leaf' fixed t : (forall k, In k (tm_vars t) -> leaf (var k) = leaf' (var k)) -> oleaf leaf fixed t = oleaf leaf' fixed t.
+(* oleaf_at ns po reads the leaf test at the variables of t only *)
+Lemma at_oleaf_ext leaf leaf' fixed t : (forall k, In k (tm_vars t) -> leaf (var k) = leaf' (var k)) -> oleaf_at ns po leaf fixed t = oleaf_at ns po leaf' fixed t.
 Proof.
-  revert t. apply (Tm_ind_mut K (fun _ => True) (fun t => (forall k, In k (tm_vars t) -> leaf (var k) = leaf' (var k)) -> oleaf leaf fixed t = oleaf leaf' fixed t)
-    (fun _ => True) (fun r => forall a, In a (sub_list r) -> (forall k, In k (tm_vars a) -> leaf (var k) = leaf' (var k)) -> oleaf leaf fixed a = oleaf leaf' fixed a)
+  revert t. apply (Tm_ind_mut K (fun _ => True) (fun t => (forall k, In k (tm_vars t) -> leaf (var k) = leaf' (var k)) -> oleaf_at ns po leaf fixed t = oleaf_at ns po leaf' fixed t)
+    (fun _ => True) (fun r => forall a, In a (sub_list r) -> (forall k, In k (tm_vars a) -> leaf (var k) = leaf' (var k)) -> oleaf_at ns po leaf fixed a = oleaf_at ns po leaf' fixed a)
     (fun _ => True)); auto.
   - intros k h. exact (h k (or_introl eq_refl)).
-  - intros h ix _ r IH ag. rewrite !oleaf_former. apply open_head_ext. intros a ia. apply IH; [exact ia|].
+  - intros h ix _ r IH ag. rewrite !at_oleaf_former. apply at_open_head_ext. intros a ia. apply IH; [exact ia|].
     intros k ka. apply ag. cbn [tm_vars]. exact (sub_list_vars r a k ia ka).
   - intros a [].
   - intros r IH a IHa b i. cbn [sub_list] in i. apply in_app_or in i as [i|[<-|[]]]; [now apply IH|exact IHa].
 Qed.
-Lemma oleaf_mono leaf fixed leaf' fixed' : (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' a = true) ->
-  forall t, oleaf leaf fixed t = true -> oleaf leaf' fixed' t = true.
+Lemma at_oleaf_mono leaf fixed leaf' fixed' : (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' a = true) ->
+  forall t, oleaf_at ns po leaf fixed t = true -> oleaf_at ns po leaf' fixed' t = true.
 Proof.
-  intros hv hf. apply (oleaf_ind leaf fixed (fun t => oleaf leaf' fixed' t = true)); [exact hv|].
-  intros h E' r oh IH. rewrite oleaf_former. revert oh. apply (open_head_map _ _ _ _ (fun t => t)); [symmetry; apply map_id|exact hf|exact IH].
+  intros hv hf. apply (at_oleaf_ind leaf fixed (fun t => oleaf_at ns po leaf' fixed' t = true)); [exact hv|].
+  intros h E' r oh IH. rewrite at_oleaf_former. revert oh. apply (at_open_head_map _ _ _ _ (fun t => t)); [symmetry; apply map_id|exact hf|exact IH].
 Qed.
 (* under a substitution that sends the leaves to leaves and the fixed arguments to fixed ones *)
-Lemma oleaf_subst leaf fixed leaf' fixed' (sg : Sub K) : (forall k, leaf (var k) = true -> oleaf leaf' fixed' (subst_tm (var k) sg) = true) ->
+Lemma at_oleaf_subst leaf fixed leaf' fixed' (sg : Sub K) : (forall k, leaf (var k) = true -> oleaf_at ns po leaf' fixed' (subst_tm (var k) sg) = true) ->
   (forall a, fixed a = true -> fixed' (subst_tm a sg) = true) ->
-  forall t, oleaf leaf fixed t = true -> oleaf leaf' fixed' (subst_tm t sg) = true.
+  forall t, oleaf_at ns po leaf fixed t = true -> oleaf_at ns po leaf' fixed' (subst_tm t sg) = true.
 Proof.
-  intros hv hf. apply (oleaf_ind leaf fixed (fun t => oleaf leaf' fixed' (subst_tm t sg) = true)); [exact hv|].
-  intros h E' r oh IH. cbn [subst_tm]. rewrite oleaf_former. revert oh.
-  apply (open_head_map _ _ _ _ (fun t => subst_tm t sg)); [apply sub_list_compose|exact hf|exact IH].
+  intros hv hf. apply (at_oleaf_ind leaf fixed (fun t => oleaf_at ns po leaf' fixed' (subst_tm t sg) = true)); [exact hv|].
+  intros h E' r oh IH. cbn [subst_tm]. rewrite at_oleaf_former. revert oh.
+  apply (at_open_head_map _ _ _ _ (fun t => subst_tm t sg)); [apply sub_list_compose|exact hf|exact IH].
 Qed.
 (* A map g of terms that keeps variables and the formers of nested signatures, with their
    arguments mapped (the map of a table of definitions, and D) *)
+Section OleafMapAt.
+Context (sound : forall a b, same a b = true -> a = b) (refl : forall a, same a a = true).
+Context (g : Tm K -> Tm K) (gC : Ctx K -> Ctx K) (gv : forall k, g (var k) = var k).
+Context (gf : forall f i E' s, ns f (sub_len s) E' = true -> sort_entry (sub_len s) E' i = true ->
+  exists s', g (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = former (st (mk_st s_form f (sub_len s) i)) (d_ctx (gC E') [] d_nil) s' /\
+    sub_list s' = map g (sub_list s)).
+Context (gn : forall f q' E', ns f q' E' = true -> ns f q' (gC E') = true)
+  (gp : forall f q' E' j, po f q' E' j = true -> po f q' (gC E') j = true)
+  (gs : forall q' E' i, sort_entry q' E' i = true -> sort_entry q' (gC E') i = true) (gl : forall E', len (gC E') = len E').
+Lemma at_g_open_head leaf fixed leaf' fixed' t : open_head_at ns po leaf fixed t = true ->
+  (forall a, fixed a = true -> fixed' (g a) = true) ->
+  (forall a, In a (match t with former _ _ r => sub_list r | _ => [] end) -> leaf a = true -> leaf' (g a) = true) ->
+  open_head_at ns po leaf' fixed' (g t) = true.
+Proof.
+  intros oh hf hl. destruct (at_open_head_elim sound _ _ _ oh) as (f & i & E' & r & -> & nsh & se & oa).
+  destruct (gf f i E' r nsh se) as (r' & -> & lr). assert (ll : sub_len r' = sub_len r) by (rewrite <- !length_sub_list, lr; apply length_map).
+  assert (se0 := se). unfold sort_entry in se0. apply andb_true_iff in se0 as [qi li].
+  assert (il : i < len E') by (destruct (lookup E' i) eqn:e; [now apply lookup_below in e|discriminate]).
+  rewrite <- ll. apply at_open_head_intro; [exact refl|rewrite gl; exact il|rewrite ll; now apply Nat.leb_le|rewrite ll; now apply gn|rewrite ll; now apply gs|].
+  rewrite ll, lr. apply at_open_args_iff; [now rewrite length_map, length_sub_list|]. intros j a e.
+  rewrite nth_error_map in e. destruct (nth_error (sub_list r) j) as [a0|] eqn:e0; [|discriminate]. injection e as <-.
+  destruct (proj1 (at_open_args_iff _ _ _ _ _ _ (length_sub_list r)) oa j a0 e0) as [fa|[pj la]];
+    [left; now apply hf|right; split; [now apply gp|apply hl; [exact (nth_error_In _ _ e0)|exact la]]].
+Qed.
+Lemma at_g_oleaf leaf fixed leaf' fixed' : (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' (g a) = true) ->
+  forall t, oleaf_at ns po leaf fixed t = true -> oleaf_at ns po leaf' fixed' (g t) = true.
+Proof.
+  intros hv hf. apply (at_oleaf_ind leaf fixed (fun t => oleaf_at ns po leaf' fixed' (g t) = true)).
+  - intros k l. rewrite gv. exact (hv k l).
+  - intros h E' r oh IH. destruct (at_open_head_elim sound _ _ _ oh) as (f & i & E'' & r' & e & nsh & se & _). rewrite e in oh |- *.
+    destruct (gf f i E'' r' nsh se) as (r'' & ge & _). pose proof (at_g_open_head _ _ (oleaf_at ns po leaf' fixed') fixed' _ oh hf) as G.
+    rewrite ge in G |- *. rewrite at_oleaf_former. apply G. injection e as _ _ <-. exact IH.
+Qed.
+(* the leaves of t are variables of g t *)
+Lemma at_g_oleaf_vars leaf fixed (apart : forall a k, fixed a = true -> In k (tm_vars a) -> leaf (var k) = false) t :
+  oleaf_at ns po leaf fixed t = true -> forall k, In k (tm_vars t) -> leaf (var k) = true -> In k (tm_vars (g t)).
+Proof.
+  revert t. apply (at_oleaf_ind leaf fixed (fun t => forall k, In k (tm_vars t) -> leaf (var k) = true -> In k (tm_vars (g t)))).
+  - intros k _ j [<-|[]] _. rewrite gv. now left.
+  - intros h E' r oh IH k ik lk. destruct (at_open_head_elim sound _ _ _ oh) as (f & i & E'' & r' & e & nsh & se & oa).
+    injection e as -> -> ->. destruct (gf f i E'' r' nsh se) as (r'' & -> & lr). cbn [tm_vars] in ik |- *.
+    apply sub_vars_list in ik as (a & ia & ka).
+    destruct (at_open_args_in _ _ _ _ _ _ a (length_sub_list r') oa ia) as [fa|la].
+    + rewrite (apart a k fa ka) in lk. discriminate.
+    + apply sub_list_vars with (g a); [rewrite lr; now apply in_map|exact (IH a ia la k ka lk)].
+Qed.
+End OleafMapAt.
+End OpenAt.
+(* The same at the final level *)
+Lemma open_args_iff : forall leaf fixed f q' E' ts, length ts = q' -> (open_args leaf fixed f q' E' ts = true <->
+  forall j a, nth_error ts j = Some a -> fixed a = true \/ (param_open f q' E' j = true /\ leaf a = true)).
+Proof. exact (at_open_args_iff param_open). Qed.
+Lemma open_args_in : forall leaf fixed f q' E' ts a, length ts = q' -> open_args leaf fixed f q' E' ts = true -> In a ts -> fixed a = true \/ leaf a = true.
+Proof. exact (at_open_args_in param_open). Qed.
+Lemma open_head_ext : forall leaf leaf' fixed t, (forall a, In a (match t with former _ _ s => sub_list s | _ => [] end) -> leaf a = leaf' a) ->
+  open_head leaf fixed t = open_head leaf' fixed t.
+Proof. exact (at_open_head_ext nested_sig param_open). Qed.
+Lemma open_head_map : forall leaf fixed leaf' fixed' (g : Tm K -> Tm K) h E' s s', sub_list s' = map g (sub_list s) ->
+  (forall a, fixed a = true -> fixed' (g a) = true) -> (forall a, In a (sub_list s) -> leaf a = true -> leaf' (g a) = true) ->
+  open_head leaf fixed (former h (d_ctx E' [] d_nil) s) = true -> open_head leaf' fixed' (former h (d_ctx E' [] d_nil) s') = true.
+Proof. exact (at_open_head_map nested_sig param_open). Qed.
+Lemma open_head_mono : forall leaf fixed leaf' fixed' t, (forall a, fixed a = true -> fixed' a = true) -> (forall a, leaf a = true -> leaf' a = true) ->
+  open_head leaf fixed t = true -> open_head leaf' fixed' t = true.
+Proof. exact (at_open_head_mono nested_sig param_open). Qed.
+Lemma open_head_elim : forall (sound : forall a b, same a b = true -> a = b) leaf fixed t, open_head leaf fixed t = true ->
+  exists f i E' s, t = former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s /\ nested_sig f (sub_len s) E' = true /\
+    sort_entry (sub_len s) E' i = true /\ open_args leaf fixed f (sub_len s) E' (sub_list s) = true.
+Proof. exact (at_open_head_elim nested_sig param_open). Qed.
+Lemma open_head_intro : forall (refl : forall a, same a a = true) leaf fixed f i E' s, i < len E' -> sub_len s <= i ->
+  nested_sig f (sub_len s) E' = true -> sort_entry (sub_len s) E' i = true -> open_args leaf fixed f (sub_len s) E' (sub_list s) = true ->
+  open_head leaf fixed (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = true.
+Proof. exact (at_open_head_intro nested_sig param_open). Qed.
+Lemma oleaf_go : forall leaf fixed f' q' E' s, (fix go (r : Sub K) : bool := match r with
+     | sub_empty => true
+     | sub_extend r' a => go r' && (fixed a || (param_open f' q' E' (sub_len r') && oleaf leaf fixed a)) end) s =
+  forallb (fun ja => fixed (snd ja) || (param_open f' q' E' (fst ja) && oleaf leaf fixed (snd ja))) (combine (seq 0 (sub_len s)) (sub_list s)).
+Proof. exact (at_oleaf_go nested_sig param_open). Qed.
+Lemma oleaf_eq : forall leaf fixed t, oleaf leaf fixed t = match t with var _ => leaf t | _ => open_head (oleaf leaf fixed) fixed t end.
+Proof. exact (at_oleaf_eq nested_sig param_open). Qed.
+Lemma oleaf_former : forall leaf fixed h ix r, oleaf leaf fixed (former h ix r) = open_head (oleaf leaf fixed) fixed (former h ix r).
+Proof. exact (at_oleaf_former nested_sig param_open). Qed.
+Lemma oleaf_var : forall leaf fixed k, oleaf leaf fixed (var k) = leaf (var k).
+Proof. exact (at_oleaf_var nested_sig param_open). Qed.
+Lemma oleaf_ind : forall leaf fixed (P : Tm K -> Prop), (forall k, leaf (var k) = true -> P (var k)) ->
+  (forall h E' r, open_head (oleaf leaf fixed) fixed (former h (d_ctx E' [] d_nil) r) = true ->
+     (forall a, In a (sub_list r) -> oleaf leaf fixed a = true -> P a) -> P (former h (d_ctx E' [] d_nil) r)) ->
+  forall t, oleaf leaf fixed t = true -> P t.
+Proof. exact (at_oleaf_ind nested_sig param_open). Qed.
+Lemma open_head_args : forall leaf fixed h E' r, open_head leaf fixed (former h (d_ctx E' [] d_nil) r) = true ->
+  exists f, open_args leaf fixed f (sub_len r) E' (sub_list r) = true.
+Proof. exact (at_open_head_args nested_sig param_open). Qed.
+Lemma oleaf_vars : forall leaf fixed (V : nat -> Prop), (forall k, leaf (var k) = true -> V k) -> (forall a k, fixed a = true -> In k (tm_vars a) -> V k) ->
+  forall t, oleaf leaf fixed t = true -> forall k, In k (tm_vars t) -> V k.
+Proof. exact (at_oleaf_vars nested_sig param_open). Qed.
+Lemma oleaf_ext : forall leaf leaf' fixed t, (forall k, In k (tm_vars t) -> leaf (var k) = leaf' (var k)) -> oleaf leaf fixed t = oleaf leaf' fixed t.
+Proof. exact (at_oleaf_ext nested_sig param_open). Qed.
+Lemma oleaf_mono : forall leaf fixed leaf' fixed', (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' a = true) ->
+  forall t, oleaf leaf fixed t = true -> oleaf leaf' fixed' t = true.
+Proof. exact (at_oleaf_mono nested_sig param_open). Qed.
+Lemma oleaf_subst : forall leaf fixed leaf' fixed' (sg : Sub K), (forall k, leaf (var k) = true -> oleaf leaf' fixed' (subst_tm (var k) sg) = true) ->
+  (forall a, fixed a = true -> fixed' (subst_tm a sg) = true) ->
+  forall t, oleaf leaf fixed t = true -> oleaf leaf' fixed' (subst_tm t sg) = true.
+Proof. exact (at_oleaf_subst nested_sig param_open). Qed.
 Section OleafMap.
 Context (sound : forall a b, same a b = true -> a = b) (refl : forall a, same a a = true).
 Context (g : Tm K -> Tm K) (gC : Ctx K -> Ctx K) (gv : forall k, g (var k) = var k).
@@ -596,104 +745,443 @@ Context (gf : forall f i E' s, nested_sig f (sub_len s) E' = true -> sort_entry 
 Context (gn : forall f q' E', nested_sig f q' E' = true -> nested_sig f q' (gC E') = true)
   (gp : forall f q' E' j, param_open f q' E' j = true -> param_open f q' (gC E') j = true)
   (gs : forall q' E' i, sort_entry q' E' i = true -> sort_entry q' (gC E') i = true) (gl : forall E', len (gC E') = len E').
-Lemma g_open_head leaf fixed leaf' fixed' t : open_head leaf fixed t = true ->
+Lemma g_open_head : forall leaf fixed leaf' fixed' t, open_head leaf fixed t = true ->
   (forall a, fixed a = true -> fixed' (g a) = true) ->
   (forall a, In a (match t with former _ _ r => sub_list r | _ => [] end) -> leaf a = true -> leaf' (g a) = true) ->
   open_head leaf' fixed' (g t) = true.
-Proof.
-  intros oh hf hl. destruct (open_head_elim sound _ _ _ oh) as (f & i & E' & r & -> & ns & se & oa).
-  destruct (gf f i E' r ns se) as (r' & -> & lr). assert (ll : sub_len r' = sub_len r) by (rewrite <- !length_sub_list, lr; apply length_map).
-  assert (se0 := se). unfold sort_entry in se0. apply andb_true_iff in se0 as [qi li].
-  assert (il : i < len E') by (destruct (lookup E' i) eqn:e; [now apply lookup_below in e|discriminate]).
-  rewrite <- ll. apply open_head_intro; [exact refl|rewrite gl; exact il|rewrite ll; now apply Nat.leb_le|rewrite ll; now apply gn|rewrite ll; now apply gs|].
-  rewrite ll, lr. apply open_args_iff; [now rewrite length_map, length_sub_list|]. intros j a e.
-  rewrite nth_error_map in e. destruct (nth_error (sub_list r) j) as [a0|] eqn:e0; [|discriminate]. injection e as <-.
-  destruct (proj1 (open_args_iff _ _ _ _ _ _ (length_sub_list r)) oa j a0 e0) as [fa|[po la]];
-    [left; now apply hf|right; split; [now apply gp|apply hl; [exact (nth_error_In _ _ e0)|exact la]]].
-Qed.
-Lemma g_oleaf leaf fixed leaf' fixed' : (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' (g a) = true) ->
+Proof. exact (at_g_open_head nested_sig param_open sound refl g gC gf gn gp gs gl). Qed.
+Lemma g_oleaf : forall leaf fixed leaf' fixed', (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' (g a) = true) ->
   forall t, oleaf leaf fixed t = true -> oleaf leaf' fixed' (g t) = true.
-Proof.
-  intros hv hf. apply (oleaf_ind leaf fixed (fun t => oleaf leaf' fixed' (g t) = true)).
-  - intros k l. rewrite gv. exact (hv k l).
-  - intros h E' r oh IH. destruct (open_head_elim sound _ _ _ oh) as (f & i & E'' & r' & e & ns & se & _). rewrite e in oh |- *.
-    destruct (gf f i E'' r' ns se) as (r'' & ge & _). pose proof (g_open_head _ _ (oleaf leaf' fixed') fixed' _ oh hf) as G.
-    rewrite ge in G |- *. rewrite oleaf_former. apply G. injection e as _ _ <-. exact IH.
-Qed.
-(* the leaves of t are variables of g t *)
-Lemma g_oleaf_vars leaf fixed (apart : forall a k, fixed a = true -> In k (tm_vars a) -> leaf (var k) = false) t :
-  oleaf leaf fixed t = true -> forall k, In k (tm_vars t) -> leaf (var k) = true -> In k (tm_vars (g t)).
-Proof.
-  revert t. apply (oleaf_ind leaf fixed (fun t => forall k, In k (tm_vars t) -> leaf (var k) = true -> In k (tm_vars (g t)))).
-  - intros k _ j [<-|[]] _. rewrite gv. now left.
-  - intros h E' r oh IH k ik lk. destruct (open_head_elim sound _ _ _ oh) as (f & i & E'' & r' & e & ns & se & oa).
-    injection e as -> -> ->. destruct (gf f i E'' r' ns se) as (r'' & -> & lr). cbn [tm_vars] in ik |- *.
-    apply sub_vars_list in ik as (a & ia & ka).
-    destruct (open_args_in _ _ _ _ _ _ a (length_sub_list r') oa ia) as [fa|la].
-    + rewrite (apart a k fa ka) in lk. discriminate.
-    + apply sub_list_vars with (g a); [rewrite lr; now apply in_map|exact (IH a ia la k ka lk)].
-Qed.
+Proof. exact (at_g_oleaf nested_sig param_open sound refl g gC gv gf gn gp gs gl). Qed.
+Lemma g_oleaf_vars : forall leaf fixed (apart : forall a k, fixed a = true -> In k (tm_vars a) -> leaf (var k) = false) t, oleaf leaf fixed t = true -> forall k, In k (tm_vars t) -> leaf (var k) = true -> In k (tm_vars (g t)).
+Proof. exact (at_g_oleaf_vars nested_sig param_open sound g gC gv gf). Qed.
 End OleafMap.
 
 
-Lemma nbasic_const q' E' t : uses_from q' t = false -> nbasic q' E' t = Some p_const.
-Proof.
-  destruct t as [j| |]; cbn [nbasic]; intros u; [|now rewrite u..].
-  cbn [uses_from] in u. unfold sort_at. rewrite u. cbn [andb]. apply Nat.leb_gt in u. destruct (Nat.ltb_spec j q'); [reflexivity|lia].
-Qed.
-Lemma nbasic_classify q' E' t p : nbasic q' E' t = Some p -> classify q' E' t = Some p.
-Proof.
-  destruct t as [j|D A r|h ix r]; cbn [nbasic classify]; [now intros ->|..]; destruct (uses_from q' _); cbn [negb]; try discriminate; now intros ->.
-Qed.
-Lemma nbasic_parts q' E' t p : nbasic q' E' t = Some p -> p = p_const \/ exists k, p = p_sort k.
-Proof.
-  destruct t as [j| |]; cbn [nbasic]; [destruct (sort_at q' E' j); [intros [= <-]; right; now exists j|destruct (Nat.ltb j q'); [intros [= <-]; now left|discriminate]]|..];
-    destruct (negb _); try discriminate; intros [= <-]; now left.
-Qed.
-Lemma nparts_all q' E' ts ps : nparts q' E' ts = Some ps -> all_parts q' E' ts = Some ps.
-Proof.
-  revert ps. induction ts as [|t ts IH]; intros ps h; [exact h|]. cbn [nparts all_parts] in h |- *.
-  destruct (nbasic q' E' t) as [p|] eqn:c; [|discriminate]. destruct (nparts q' E' ts) as [ps'|]; [|discriminate]. injection h as <-.
-  rewrite (nbasic_classify _ _ _ _ c), (IH _ eq_refl). destruct (nbasic_parts _ _ _ _ c) as [->|[k ->]]; reflexivity.
-Qed.
-Lemma nparts_var q' E' ts ps t : nparts q' E' ts = Some ps -> In t ts -> uses_from q' t = true -> exists k, t = var k.
-Proof.
-  revert ps. induction ts as [|t' ts IH]; intros ps h i u; [destruct i|]. cbn [nparts] in h.
-  destruct (nbasic q' E' t') as [p|] eqn:c; [|discriminate]. destruct (nparts q' E' ts) eqn:a; [|discriminate].
-  destruct i as [<-|i]; [|exact (IH _ eq_refl i u)].
-  destruct t' as [k| |]; [now exists k|..]; cbn [nbasic] in c; rewrite u in c; discriminate.
-Qed.
 Lemma list_former t ts : list_args t = Some ts -> exists h s, t = former h d_nil s.
 Proof. destruct t as [|D A s|h ix s]; try discriminate. destruct ix; try discriminate. intros _. now exists h, s. Qed.
-Lemma list_not_classified q' E' t ts : list_args t = Some ts -> nbasic q' E' t = None -> classify q' E' t = None.
+Lemma list_args_sub t ts : list_args t = Some ts -> exists h s, t = former h d_nil s /\ ts = sub_list s.
 Proof.
-  intros la. destruct (list_former _ _ la) as [h [s ->]]. cbn [nbasic classify]. destruct (negb _); [discriminate|]. reflexivity.
+  intros la. destruct (list_former _ _ la) as [h [s ->]]. exists h, s. split; [reflexivity|]. unfold list_args in la.
+  destruct (_ && _); [now injection la as <-|discriminate].
 Qed.
-Lemma nested_entry_ok first q' E' A : nested_entry first q' E' A = true -> entry_ok first q' E' A = true.
+Lemma sub_uses_sub_list q s : sub_uses q s = existsb (uses_from q) (sub_list s).
+Proof. induction s as [|s IH t]; [reflexivity|]. cbn [sub_uses sub_list]. rewrite existsb_app, IH. cbn [existsb]. now rewrite orb_false_r. Qed.
+(* The depth of formers: an entry, an end of an entry, a place of a list, an argument and the
+   signature of a former are no deeper than where they are *)
+Lemma nd_lookup E i A : lookup E i = Some A -> nd_ty A <= nd_ctx E.
 Proof.
-  unfold nested_entry, entry_ok. destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|]; try discriminate; [reflexivity| |].
-  - unfold op_ends_ok. destruct (nbasic q' E' Sr) as [cs|] eqn:bs.
-    + rewrite (nbasic_classify _ _ _ _ bs). destruct (nbasic q' E' Tg) as [ct|] eqn:bt; [|destruct (list_args Sr); discriminate].
-      unfold ends_ok. rewrite (nbasic_classify _ _ _ _ bs), (nbasic_classify _ _ _ _ bt).
-      destruct (nbasic_parts _ _ _ _ bs) as [->|[k ->]], (nbasic_parts _ _ _ _ bt) as [->|[k' ->]]; destruct first; auto.
-    + destruct (list_args Sr) as [ts|] eqn:la; [|discriminate]. rewrite (list_not_classified _ _ _ _ la bs).
-      unfold list_parts. rewrite la. destruct (nbasic q' E' Tg) as [ct|] eqn:bt; [|discriminate].
-      destruct (nparts q' E' ts) as [ps|] eqn:np; [|discriminate]. rewrite (nparts_all _ _ _ _ np), (nbasic_classify _ _ _ _ bt).
-      assert (no : forallb (fun p => negb (is_open p)) ps = true).
-      { clear -np. revert ps np. induction ts as [|t ts IH]; intros ps np; cbn [nparts] in np; [now injection np as <-|].
-        destruct (nbasic q' E' t) as [p|] eqn:bp; [|discriminate]. destruct (nparts q' E' ts) as [ps'|]; [|discriminate]. injection np as <-.
-        cbn [forallb]. rewrite (IH _ eq_refl). now destruct (nbasic_parts _ _ _ _ bp) as [->|[k ->]]. }
-      unfold list_ok. rewrite no. destruct (nbasic_parts _ _ _ _ bt) as [->|[k ->]]; destruct first; cbn [orb andb negb]; auto; unfold nsorts; intros h; rewrite ?andb_true_r; exact h.
-  - destruct (nbasic q' E' Sr) as [cs|] eqn:bs; [|discriminate]. destruct (nbasic q' E' Tg) as [ct|] eqn:bt; [|discriminate].
-    unfold cell_source_ok, op_ends_ok. rewrite (nbasic_classify _ _ _ _ bs). cbn [andb].
-    unfold ends_ok. rewrite (nbasic_classify _ _ _ _ bs), (nbasic_classify _ _ _ _ bt).
-    destruct (nbasic_parts _ _ _ _ bs) as [->|[k ->]], (nbasic_parts _ _ _ _ bt) as [->|[k' ->]]; destruct first; auto.
+  induction E as [|E IH B]; cbn [lookup nd_ctx]; [discriminate|]. destruct (Nat.eqb i (len E)).
+  - intros [= <-]. lia.
+  - intros e. specialize (IH e). lia.
 Qed.
+Lemma tower_arr (B : Ty K) u v : B <> star -> tower (arr B u v) = option_map (fun '(ds, Sr, Tg) => (ds ++ [(true, u, v)], Sr, Tg)) (tower B).
+Proof. destruct B; [intros []; reflexivity|reflexivity|reflexivity]. Qed.
+Lemma nd_tower A : forall ds Sr Tg, tower A = Some (ds, Sr, Tg) -> nd_tm Sr <= nd_ty A /\ nd_tm Tg <= nd_ty A.
+Proof.
+  induction A as [|B IH t u g|B IH t u]; intros ds Sr Tg e; [discriminate| |].
+  - destruct g as [|g]; [|destruct B; discriminate]. assert (hs : B = star \/ B <> star) by (destruct B; [left|right..]; easy).
+    destruct hs as [->|hs].
+    + cbn in e. injection e as <- <- <-. cbn [nd_ty]. lia.
+    + rewrite tower_arr in e by exact hs. destruct (tower B) as [[[ds' Sr'] Tg']|]; [|discriminate]. cbn in e. injection e as _ <- <-.
+      destruct (IH _ _ _ eq_refl) as [h1 h2]. cbn [nd_ty]. lia.
+  - cbn [tower] in e. destruct (tower B) as [[[ds' Sr'] Tg']|]; [|discriminate]. cbn in e. injection e as _ <- <-.
+    destruct (IH _ _ _ eq_refl) as [h1 h2]. cbn [nd_ty]. lia.
+Qed.
+Lemma nd_cshape A Sr Tg : (cshape_of A = Some (c_op Sr Tg) \/ exists ds, cshape_of A = Some (c_cells ds Sr Tg)) ->
+  nd_tm Sr <= nd_ty A /\ nd_tm Tg <= nd_ty A.
+Proof.
+  intros h. assert (exists ds, tower A = Some (ds, Sr, Tg)) as [ds e]; [|exact (nd_tower A ds Sr Tg e)].
+  unfold cshape_of in h. destruct A as [|B t u g|B t u]; [destruct h as [h|[? h]]; discriminate|..];
+    destruct (tower _) as [[[ds S'] T']|]; try (destruct h as [h|[? h]]; discriminate); exists ds;
+    destruct ds as [|d ds]; try destruct (upright _); destruct h as [h|[? h]]; try discriminate; injection h; intros; subst; reflexivity.
+Qed.
+Lemma nd_sub_list s a : In a (sub_list s) -> nd_tm a <= nd_sub s.
+Proof.
+  induction s as [|s IH t]; [intros []|]. cbn [sub_list nd_sub]. intros i. apply in_app_or in i as [i|[<-|[]]]; [specialize (IH i)|]; lia.
+Qed.
+Lemma nd_list_args t ts a : list_args t = Some ts -> In a ts -> nd_tm a <= nd_tm t.
+Proof. intros la i. destruct (list_args_sub _ _ la) as (h & s & -> & ->). pose proof (nd_sub_list s a i). cbn [nd_tm]. lia. Qed.
+
+(* A former's signature is read at the level of its formers inside: the tests at contexts
+   less deep than d are all that matter for terms and contexts of depth d *)
+Section LevelsLt.
+Context (ns ns' : bool -> nat -> Ctx K -> bool) (po po' : bool -> nat -> Ctx K -> nat -> bool) (d : nat).
+Hypothesis hn : forall f q E, nd_ctx E < d -> ns f q E = true -> ns' f q E = true.
+Hypothesis hp : forall f q E j, nd_ctx E < d -> po f q E j = true -> po' f q E j = true.
+Lemma open_head_at_trans leaf fixed leaf' fixed' h E' r :
+  (forall f, ns f (sub_len r) E' = true -> ns' f (sub_len r) E' = true) ->
+  (forall f j, po f (sub_len r) E' j = true -> po' f (sub_len r) E' j = true) ->
+  (forall a, fixed a = true -> fixed' a = true) -> (forall a, In a (sub_list r) -> leaf a = true -> leaf' a = true) ->
+  open_head_at ns po leaf fixed (former h (d_ctx E' [] d_nil) r) = true -> open_head_at ns' po' leaf' fixed' (former h (d_ctx E' [] d_nil) r) = true.
+Proof.
+  intros gn gp hf hl. unfold open_head_at. intros x. apply existsb_exists in x as [f [i x]]. apply existsb_exists. exists f. split; [exact i|].
+  rewrite !andb_true_iff in x |- *. destruct x as [[x y] z]. split; [split; [now apply gn|exact y]|].
+  unfold open_args_at in z |- *. rewrite forallb_forall in z |- *. intros [j a] ja. specialize (z _ ja). cbn [fst snd] in z |- *.
+  apply orb_true_iff in z as [z|z]; apply orb_true_iff; [left; now apply hf|right]. apply andb_true_iff in z as [z1 z2].
+  apply andb_true_iff. split; [now apply gp|apply hl; [exact (in_combine_r _ _ _ _ ja)|exact z2]].
+Qed.
+Lemma oleaf_lt leaf fixed leaf' fixed' : (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' a = true) ->
+  forall t, oleaf_at ns po leaf fixed t = true -> nd_tm t <= d -> oleaf_at ns' po' leaf' fixed' t = true.
+Proof.
+  intros hv hf. apply (at_oleaf_ind ns po leaf fixed (fun t => nd_tm t <= d -> oleaf_at ns' po' leaf' fixed' t = true)).
+  - intros k l _. exact (hv k l).
+  - intros h E' r oh IH lt. rewrite at_oleaf_former. revert oh. cbn [nd_tm nd_data] in lt. apply open_head_at_trans.
+    + intros f. apply hn. lia.
+    + intros f j. apply hp. lia.
+    + exact hf.
+    + intros a ia la. apply IH; [exact ia|exact la|]. pose proof (nd_sub_list r a ia). lia.
+Qed.
+Lemma open_lt leaf fixed leaf' fixed' t : (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' a = true) ->
+  nd_tm t <= d -> open_head_at ns po (oleaf_at ns po leaf fixed) fixed t = true -> open_head_at ns' po' (oleaf_at ns' po' leaf' fixed') fixed' t = true.
+Proof.
+  intros hv hf lt. destruct t as [k|D A r|h ix r]; [discriminate|discriminate|]. rewrite <- !at_oleaf_former. intros o. exact (oleaf_lt _ _ _ _ hv hf _ o lt).
+Qed.
+Lemma only_at_lt j t : nd_tm t <= d -> only_at_g ns po j t = true -> only_at_g ns' po' j t = true.
+Proof.
+  unfold only_at_g, at_j. destruct (mentions j t); cbn [negb orb]; [|reflexivity]. intros lt. destruct (list_args t) as [ts|] eqn:la.
+  - rewrite !forallb_forall. intros h a ia. specialize (h a ia). destruct (mentions j a); cbn [negb orb] in h |- *; [|reflexivity].
+    apply (oleaf_lt _ _ _ _ (fun k h => h) (fun a h => h) a h). pose proof (nd_list_args t ts a la ia). lia.
+  - intros h. exact (oleaf_lt _ _ _ _ (fun k h => h) (fun a h => h) t h lt).
+Qed.
+Lemma param_open_lt f q E j : nd_ctx E <= d -> param_open_g ns po f q E j = true -> param_open_g ns' po' f q E j = true.
+Proof.
+  unfold param_open_g. rewrite !andb_true_iff, !forallb_forall. intros le [h1 h2]. split; [exact h1|]. intros e ie. specialize (h2 e ie).
+  destruct (lookup E e) as [A|] eqn:lA; [|discriminate]. pose proof (nd_lookup _ _ _ lA) as lA'.
+  destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|] eqn:c; try exact h2;
+    [destruct (nd_cshape A Sr Tg (or_introl c)) as [b1 b2]|destruct (nd_cshape A Sr Tg (or_intror (ex_intro _ ds c))) as [b1 b2]];
+    destruct f; rewrite !andb_true_iff in h2 |- *; destruct h2 as [x y]; (split; [|]); try assumption; apply only_at_lt; try assumption; lia.
+Qed.
+Lemma nbasic_lt q E t p : nd_tm t <= d -> nbasic_g ns po q E t = Some p -> nbasic_g ns' po' q E t = Some p.
+Proof.
+  destruct t as [k|D A r|h ix r]; cbn [nbasic_g]; [auto|..]; intros lt; destruct (negb _); try exact (fun e => e);
+    (destruct (open_head_at ns po _ _ _) eqn:o; [|discriminate]); rewrite (open_lt _ _ _ _ _ (fun k h => h) (fun a h => h) lt o); exact (fun e => e).
+Qed.
+Lemma nparts_lt q E ts ps : (forall a, In a ts -> nd_tm a <= d) -> nparts_g ns po q E ts = Some ps -> nparts_g ns' po' q E ts = Some ps.
+Proof.
+  revert ps. induction ts as [|t ts IH]; intros ps lt h; [exact h|]. cbn [nparts_g] in h |- *.
+  destruct (nbasic_g ns po q E t) as [p|] eqn:c; [|discriminate]. rewrite (nbasic_lt _ _ _ _ (lt t (or_introl eq_refl)) c).
+  destruct (nparts_g ns po q E ts) as [ps'|]; [|discriminate]. injection h as <-. rewrite (IH _ (fun a i => lt a (or_intror i)) eq_refl). reflexivity.
+Qed.
+Lemma nested_entry_lt f q E A : nd_ty A <= d -> nested_entry_g ns po f q E A = true -> nested_entry_g ns' po' f q E A = true.
+Proof.
+  unfold nested_entry_g. intros le. destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|] eqn:c; try exact (fun h => h).
+  - destruct (nd_cshape A Sr Tg (or_introl c)) as [b1 b2].
+    destruct (list_args Sr) as [ts|] eqn:la; destruct (nbasic_g ns po q E Tg) as [ct|] eqn:bt; try discriminate; rewrite (nbasic_lt _ _ Tg _ ltac:(lia) bt).
+    + destruct (nparts_g ns po q E ts) as [ps|] eqn:np; [|discriminate].
+      rewrite (nparts_lt _ _ _ _ (fun a i => Nat.le_trans _ _ _ (nd_list_args _ _ _ la i) (ltac:(lia) : nd_tm Sr <= d)) np). exact (fun h => h).
+    + destruct (nbasic_g ns po q E Sr) as [cs|] eqn:bs; [|discriminate]. rewrite (nbasic_lt _ _ Sr _ ltac:(lia) bs). exact (fun h => h).
+  - destruct (nd_cshape A Sr Tg (or_intror (ex_intro _ ds c))) as [b1 b2].
+    destruct (nbasic_g ns po q E Sr) as [cs|] eqn:bs; [|discriminate]. destruct (nbasic_g ns po q E Tg) as [ct|] eqn:bt; [|discriminate].
+    rewrite (nbasic_lt _ _ Sr _ ltac:(lia) bs), (nbasic_lt _ _ Tg _ ltac:(lia) bt). exact (fun h => h).
+Qed.
+Lemma nested_sig_lt f q E : nd_ctx E <= d -> nested_sig_g ns po f q E = true -> nested_sig_g ns' po' f q E = true.
+Proof.
+  unfold nested_sig_g. rewrite !andb_true_iff, !forallb_forall. intros le [l h]. split; [exact l|]. intros j i. specialize (h j i).
+  destruct (lookup E j) as [A|] eqn:lA; [|discriminate]. apply nested_entry_lt; [pose proof (nd_lookup _ _ _ lA); lia|exact h].
+Qed.
+End LevelsLt.
+(* Each level holds the one below, and the level S (nd_ctx E) is final at E *)
+Lemma lv_succ n : (forall f q E, fst (lv n) f q E = true -> fst (lv (S n)) f q E = true) /\
+  (forall f q E j, snd (lv n) f q E j = true -> snd (lv (S n)) f q E j = true).
+Proof.
+  induction n as [|n [IH1 IH2]]; [split; intros; discriminate|]. split.
+  - intros f q E. exact (nested_sig_lt (fst (lv n)) (fst (lv (S n))) (snd (lv n)) (snd (lv (S n))) (nd_ctx E) (fun f q E _ h => IH1 f q E h) (fun f q E j _ h => IH2 f q E j h) f q E (le_n _)).
+  - intros f q E j. exact (param_open_lt (fst (lv n)) (fst (lv (S n))) (snd (lv n)) (snd (lv (S n))) (nd_ctx E) (fun f q E _ h => IH1 f q E h) (fun f q E j _ h => IH2 f q E j h) f q E j (le_n _)).
+Qed.
+Lemma lv_le n m : n <= m -> (forall f q E, fst (lv n) f q E = true -> fst (lv m) f q E = true) /\
+  (forall f q E j, snd (lv n) f q E j = true -> snd (lv m) f q E j = true).
+Proof.
+  induction 1 as [|m _ [IH1 IH2]]; [split; auto|]. destruct (lv_succ m) as [s1 s2]. split; intros; [apply s1, IH1|apply s2, IH2]; assumption.
+Qed.
+Lemma lv_final n : (forall f q E, fst (lv n) f q E = true -> nested_sig f q E = true) /\
+  (forall f q E j, snd (lv n) f q E j = true -> param_open f q E j = true).
+Proof.
+  induction n as [|n [IH1 IH2]]; [split; intros; discriminate|].
+  assert (gn : forall E f q E', nd_ctx E' < nd_ctx E -> fst (lv n) f q E' = true -> fst (lv (nd_ctx E)) f q E' = true).
+  { intros E f q E' lt h. apply IH1 in h. exact (proj1 (lv_le (S (nd_ctx E')) (nd_ctx E) lt) f q E' h). }
+  assert (gp : forall E f q E' j, nd_ctx E' < nd_ctx E -> snd (lv n) f q E' j = true -> snd (lv (nd_ctx E)) f q E' j = true).
+  { intros E f q E' j lt h. apply IH2 in h. exact (proj2 (lv_le (S (nd_ctx E')) (nd_ctx E) lt) f q E' j h). }
+  split.
+  - intros f q E. exact (nested_sig_lt (fst (lv n)) (fst (lv (nd_ctx E))) (snd (lv n)) (snd (lv (nd_ctx E))) (nd_ctx E) (gn E) (gp E) f q E (le_n _)).
+  - intros f q E j. exact (param_open_lt (fst (lv n)) (fst (lv (nd_ctx E))) (snd (lv n)) (snd (lv (nd_ctx E))) (nd_ctx E) (gn E) (gp E) f q E j (le_n _)).
+Qed.
+Lemma nested_sig_level f q E : nested_sig f q E = nested_sig_g (fst (lv (nd_ctx E))) (snd (lv (nd_ctx E))) f q E.
+Proof. reflexivity. Qed.
+Lemma param_open_level f q E j : param_open f q E j = param_open_g (fst (lv (nd_ctx E))) (snd (lv (nd_ctx E))) f q E j.
+Proof. reflexivity. Qed.
+
+(* A nested signature is a signature: its entries at a level below the final one are read
+   by classify *)
+Lemma classify_unused q E t : uses_from q t = false -> classify q E t = Some p_const.
+Proof.
+  destruct t as [j|D A r|h ix r]; cbn [classify]; intros u; [|now rewrite u..].
+  cbn [uses_from] in u. unfold sort_at. rewrite u. cbn [andb]. apply Nat.leb_gt in u. destruct (Nat.ltb_spec j q); [reflexivity|lia].
+Qed.
+Lemma list_uses_classify q E t ts : list_args t = Some ts -> uses_from q t = true -> classify q E t = None.
+Proof. intros la u. destruct (list_former _ _ la) as [h [s ->]]. cbn [classify]. rewrite u. reflexivity. Qed.
+Section ToSignature.
+Context (ns : bool -> nat -> Ctx K -> bool) (po : bool -> nat -> Ctx K -> nat -> bool).
+Hypothesis hn : forall f q E, ns f q E = true -> nested_sig f q E = true.
+Hypothesis hp : forall f q E j, po f q E j = true -> param_open f q E j = true.
+Lemma nbasic_g_ext q E t k d : nbasic_g ns po q E t = Some (p_ext k d) -> False.
+Proof.
+  destruct t as [j| |]; cbn [nbasic_g]; [destruct (sort_at q E j); [discriminate|destruct (Nat.ltb j q); discriminate]|..];
+    destruct (negb _); try discriminate; destruct (open_head_at _ _ _ _ _); discriminate.
+Qed.
+Lemma nbasic_g_sort q E t k : nbasic_g ns po q E t = Some (p_sort k) -> t = var k /\ sort_at q E k = true.
+Proof.
+  destruct t as [j| |]; cbn [nbasic_g]; [destruct (sort_at q E j) eqn:so; [now intros [= <-]|destruct (Nat.ltb j q); discriminate]|..];
+    destruct (negb _); try discriminate; destruct (open_head_at _ _ _ _ _); discriminate.
+Qed.
+Lemma nbasic_g_classify q E t p : nbasic_g ns po q E t = Some p -> classify q E t = Some p.
+Proof.
+  destruct t as [j|D A r|h ix r]; cbn [nbasic_g classify]; [exact (fun e => e)| |]; destruct (negb (uses_from q _)); try exact (fun e => e).
+  destruct (open_head_at ns po _ _ _) eqn:o; [|discriminate]. intros [= <-].
+    assert (oh : open_head (open_leaf q E) (fun a => negb (uses_from q a)) (former h ix r) = true).
+    { exact (open_lt ns nested_sig po param_open (nd_tm (former h ix r)) (fun f q E _ h => hn f q E h) (fun f q E j _ h => hp f q E j h)
+        _ _ _ _ _ (fun k h => h) (fun a h => h) (le_n _) o). }
+    rewrite oh. reflexivity.
+Qed.
+Lemma nparts_g_all q E ts ps : nparts_g ns po q E ts = Some ps -> all_parts q E ts = Some ps.
+Proof.
+  revert ps. induction ts as [|t ts IH]; intros ps h; [exact h|]. cbn [nparts_g all_parts] in h |- *.
+  destruct (nbasic_g ns po q E t) as [p|] eqn:c; [|discriminate]. destruct (nparts_g ns po q E ts) as [ps'|]; [|discriminate]. injection h as <-.
+  rewrite (nbasic_g_classify _ _ _ _ c), (IH _ eq_refl). destruct p as [|k d| |]; [reflexivity|exfalso; exact (nbasic_g_ext _ _ _ _ _ c)|reflexivity..].
+Qed.
+Lemma nparts_g_uses q E ts ps : nparts_g ns po q E ts = Some ps -> nsorts ps <> 0 -> existsb (uses_from q) ts = true.
+Proof.
+  revert ps. induction ts as [|t ts IH]; intros ps h n; cbn [nparts_g] in h; [injection h as <-; now destruct n|].
+  destruct (nbasic_g ns po q E t) as [p|] eqn:c; [|discriminate]. destruct (nparts_g ns po q E ts) as [ps'|]; [|discriminate]. injection h as <-.
+  cbn [existsb]. destruct p as [k| | |]; [destruct (nbasic_g_sort _ _ _ _ c) as [-> so]; cbn [uses_from]; unfold sort_at in so;
+    apply andb_true_iff in so as [so _]; now rewrite so|..]; rewrite (IH ps' eq_refl n); apply orb_true_r.
+Qed.
+Lemma nested_entry_g_ok first q E A : nested_entry_g ns po first q E A = true -> entry_ok first q E A = true.
+Proof.
+  unfold nested_entry_g, entry_ok. destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|]; try discriminate; [reflexivity| |].
+  - unfold op_ends_ok. destruct (list_args Sr) as [ts|] eqn:la; destruct (nbasic_g ns po q E Tg) as [ct|] eqn:bt; try discriminate.
+    + destruct (nparts_g ns po q E ts) as [ps|] eqn:np; [|discriminate]. destruct (uses_from q Sr) eqn:u.
+      * rewrite (list_uses_classify _ _ _ _ la u). unfold list_parts. rewrite la, (nparts_g_all _ _ _ _ np), (nbasic_g_classify _ _ _ _ bt).
+        unfold list_ok. destruct first; cbn [orb andb]; intros h.
+        -- destruct ct; try discriminate. reflexivity.
+        -- unfold nsorts in h. rewrite h. destruct ct as [|k d| |]; [reflexivity|exfalso; exact (nbasic_g_ext _ _ _ _ _ bt)|reflexivity..].
+      * rewrite (classify_unused _ _ _ u). unfold ends_ok. rewrite (classify_unused _ _ _ u), (nbasic_g_classify _ _ _ _ bt). destruct first; intros h.
+        -- destruct ct; try discriminate. reflexivity.
+        -- exfalso. apply andb_true_iff in h as [h _]. apply Nat.eqb_eq in h. destruct (list_args_sub _ _ la) as (hd & s & -> & ->).
+           cbn [uses_from] in u. rewrite sub_uses_sub_list, (nparts_g_uses _ _ _ _ np ltac:(lia)) in u. discriminate.
+    + destruct (nbasic_g ns po q E Sr) as [cs|] eqn:bs; [|discriminate]. rewrite (nbasic_g_classify _ _ _ _ bs). unfold ends_ok.
+      rewrite (nbasic_g_classify _ _ _ _ bs), (nbasic_g_classify _ _ _ _ bt).
+      destruct ct as [|k d| |]; [|exfalso; exact (nbasic_g_ext _ _ _ _ _ bt)|..]; destruct first, cs; cbn [is_sort]; try discriminate; try reflexivity;
+        exfalso; exact (nbasic_g_ext _ _ _ _ _ bs).
+  - destruct (nbasic_g ns po q E Sr) as [cs|] eqn:bs; [|discriminate]. destruct (nbasic_g ns po q E Tg) as [ct|] eqn:bt; [|discriminate].
+    unfold cell_source_ok, op_ends_ok. rewrite (nbasic_g_classify _ _ _ _ bs). cbn [andb].
+    unfold ends_ok. rewrite (nbasic_g_classify _ _ _ _ bs), (nbasic_g_classify _ _ _ _ bt).
+    destruct ct as [|k d| |]; [|exfalso; exact (nbasic_g_ext _ _ _ _ _ bt)|..]; destruct first, cs; cbn [is_sort]; try discriminate; try reflexivity;
+      exfalso; exact (nbasic_g_ext _ _ _ _ _ bs).
+Qed.
+Lemma nested_sig_g_signature first q E : nested_sig_g ns po first q E = true -> signature first q E = true.
+Proof.
+  unfold nested_sig_g, signature. rewrite !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|]. intros j i. specialize (h j i).
+  destruct (lookup E j); [now apply nested_entry_g_ok|exact h].
+Qed.
+End ToSignature.
 Lemma nested_signature first q' E' : nested_sig first q' E' = true -> signature first q' E' = true.
+Proof. rewrite nested_sig_level. apply nested_sig_g_signature; [exact (proj1 (lv_final _))|exact (proj2 (lv_final _))]. Qed.
+Lemma nested_sig_len first q' E' : nested_sig first q' E' = true -> q' <= len E'.
+Proof. intros h. apply nested_signature in h. unfold signature in h. apply andb_true_iff in h as [h _]. now apply Nat.leb_le. Qed.
+
+(* A map of terms that keeps variables, lists, the shapes of entries and the formers of
+   nested signatures keeps every level, and so the nested signatures and their open
+   parameters (the map of a table of definitions, and D) *)
+Lemma nbasic_g_const ns po q' E' t : uses_from q' t = false -> nbasic_g ns po q' E' t = Some p_const.
 Proof.
-  unfold nested_sig, signature. rewrite !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|]. intros j i. specialize (h j i).
-  destruct (lookup E' j); [now apply nested_entry_ok|exact h].
+  destruct t as [j| |]; cbn [nbasic_g]; intros u; [|now rewrite u..].
+  cbn [uses_from] in u. unfold sort_at. rewrite u. cbn [andb]. apply Nat.leb_gt in u. destruct (Nat.ltb_spec j q'); [reflexivity|lia].
 Qed.
+Lemma nbasic_g_unused ns po q' E' t : nbasic_g ns po q' E' t = Some p_const -> uses_from q' t = false.
+Proof.
+  destruct t as [j| |]; cbn [nbasic_g].
+  - destruct (sort_at q' E' j); [discriminate|]. destruct (Nat.ltb_spec j q'); [|discriminate]. intros _. cbn [uses_from]. now apply Nat.leb_gt.
+  - destruct (uses_from q' _); [|reflexivity]. cbn [negb]. destruct (open_head_at _ _ _ _ _); discriminate.
+  - destruct (uses_from q' _); [|reflexivity]. cbn [negb]. destruct (open_head_at _ _ _ _ _); discriminate.
+Qed.
+Lemma nparts_g_unused ns po q' E' ts : (forall a, In a ts -> uses_from q' a = false) -> exists ps, nparts_g ns po q' E' ts = Some ps.
+Proof.
+  induction ts as [|t ts IH]; intros u; [now exists []|]. cbn [nparts_g]. rewrite (nbasic_g_const _ _ _ _ _ (u t (or_introl eq_refl))).
+  destruct (IH (fun a i => u a (or_intror i))) as [ps ->]. now exists (p_const :: ps).
+Qed.
+Lemma nbasic_g_open ns po q E t : nbasic_g ns po q E t = Some p_open ->
+  uses_from q t = true /\ open_head_at ns po (oleaf_at ns po (carrier_leaf q E) (fun a => negb (uses_from q a))) (fun a => negb (uses_from q a)) t = true.
+Proof.
+  destruct t as [j|D A r|h ix r]; cbn [nbasic_g]; [destruct (sort_at q E j); [discriminate|destruct (Nat.ltb j q); discriminate]|..];
+    destruct (uses_from q _); cbn [negb]; try discriminate; destruct (open_head_at _ _ _ _ _); try discriminate; now split.
+Qed.
+Lemma at_j_not_list ns po j u : at_j ns po j u = true -> list_args u = None.
+Proof. destruct u as [|D A r|h ix r]; [reflexivity|reflexivity|]. destruct ix; [discriminate|reflexivity..]. Qed.
+Lemma carrier_leaf_apart q E (a : Tm K) k : negb (uses_from q a) = true -> In k (tm_vars a) -> carrier_leaf q E (var k) = false.
+Proof.
+  intros fa ka. apply negb_true_iff in fa. rewrite (proj1 (proj2 (BrepNatural.uses_vars (K := K) q))) in fa. cbn [carrier_leaf]. unfold sort_at.
+  destruct (Nat.leb q k) eqn:qk; [|reflexivity]. exfalso. assert (existsb (Nat.leb q) (tm_vars a) = true) as e by (apply existsb_exists; now exists k).
+  rewrite e in fa. discriminate.
+Qed.
+Section MapLevels.
+Context (sound : forall a b, same a b = true -> a = b) (refl : forall a, same a a = true).
+Context (g : Tm K -> Tm K) (gT : Ty K -> Ty K) (gC : Ctx K -> Ctx K) (glev : list (bool * Tm K * Tm K) -> list (bool * Tm K * Tm K)).
+Hypothesis gv : forall k, g (var k) = var k.
+Hypothesis gvars : forall t, incl (tm_vars (g t)) (tm_vars t).
+Hypothesis gtvars : forall A, incl (ty_vars (gT A)) (ty_vars A).
+Hypothesis glookup : forall E i, lookup (gC E) i = option_map gT (lookup E i).
+Hypothesis gl : forall E, len (gC E) = len E.
+Hypothesis gcs : forall A c, cshape_of A = Some c -> cshape_of (gT A) = Some (match c with
+  | c_sort => c_sort | c_op Sr Tg => c_op (g Sr) (g Tg) | c_cells ds Sr Tg => c_cells (glev ds) (g Sr) (g Tg) end).
+Hypothesis glist : forall t ts, list_args t = Some ts -> list_args (g t) = Some (map g ts).
+Hypothesis gs : forall q E i, sort_entry q E i = true -> sort_entry q (gC E) i = true.
+Lemma g_mentions j t : mentions j t = false -> mentions j (g t) = false.
+Proof.
+  unfold mentions. intros h. apply not_true_iff_false. intros e. apply existsb_exists in e as [x [i e]]. apply not_true_iff_false in h. apply h.
+  apply existsb_exists. exists x. split; [exact (gvars t x i)|exact e].
+Qed.
+Lemma g_ty_mentions j A : ty_mentions j A = false -> ty_mentions j (gT A) = false.
+Proof.
+  unfold ty_mentions. intros h. apply not_true_iff_false. intros e. apply existsb_exists in e as [x [i e]]. apply not_true_iff_false in h. apply h.
+  apply existsb_exists. exists x. split; [exact (gtvars A x i)|exact e].
+Qed.
+Lemma g_uses q t : uses_from q t = false -> uses_from q (g t) = false.
+Proof.
+  rewrite !(proj1 (proj2 (BrepNatural.uses_vars (K := K) q))). intros no. apply not_true_iff_false. intros yes. apply not_true_iff_false in no. apply no.
+  apply existsb_exists in yes as [x [here e]]. apply existsb_exists. exists x. split; [exact (gvars t x here)|exact e].
+Qed.
+Lemma g_sort_at q E i : sort_at q E i = true -> sort_at q (gC E) i = true.
+Proof. exact (gs q E i). Qed.
+Section At.
+Context (ns : bool -> nat -> Ctx K -> bool) (po : bool -> nat -> Ctx K -> nat -> bool).
+Hypothesis gf : forall f i E' s, ns f (sub_len s) E' = true -> sort_entry (sub_len s) E' i = true ->
+  exists s', g (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = former (st (mk_st s_form f (sub_len s) i)) (d_ctx (gC E') [] d_nil) s' /\
+    sub_list s' = map g (sub_list s).
+Hypothesis gn : forall f q' E', ns f q' E' = true -> ns f q' (gC E') = true.
+Hypothesis gp : forall f q' E' j, po f q' E' j = true -> po f q' (gC E') j = true.
+Lemma g_at_j j t : at_j ns po j t = true -> at_j ns po j (g t) = true.
+Proof.
+  apply (at_g_oleaf ns po sound refl g gC gv gf gn gp gs gl); [exact (fun k h => h)|]. intros a h.
+  apply negb_true_iff in h. apply negb_true_iff. now apply g_mentions.
+Qed.
+Lemma g_only_at j t : only_at_g ns po j t = true -> only_at_g ns po j (g t) = true.
+Proof.
+  unfold only_at_g. destruct (mentions j t) eqn:mj; [|now rewrite (g_mentions _ _ mj)]. cbn [negb orb]. intros h. apply orb_true_iff; right.
+  destruct (list_args t) as [ts|] eqn:la.
+  - rewrite (glist _ _ la). rewrite forallb_forall in h |- *. intros a' ia'. apply in_map_iff in ia' as [a [<- ia]]. specialize (h a ia).
+    destruct (mentions j a) eqn:ma; [|now rewrite (g_mentions _ _ ma)]. cbn [negb orb] in h. apply orb_true_iff; right. now apply g_at_j.
+  - apply g_at_j in h. now rewrite (at_j_not_list _ _ _ _ h).
+Qed.
+Lemma g_param_open f q' E' j : param_open_g ns po f q' E' j = true -> param_open_g ns po f q' (gC E') j = true.
+Proof.
+  unfold param_open_g. rewrite gl, !andb_true_iff, !forallb_forall. intros [h1 h2]. split.
+  - intros k ik. specialize (h1 k ik). rewrite glookup. destruct (lookup E' k) as [A|]; [|discriminate]. cbn [option_map].
+    apply negb_true_iff in h1. apply negb_true_iff. now apply g_ty_mentions.
+  - intros e ie. specialize (h2 e ie). rewrite glookup. destruct (lookup E' e) as [A|]; [|discriminate]. cbn [option_map].
+    destruct (cshape_of A) as [sh|] eqn:c; [|discriminate]. rewrite (gcs _ _ c).
+    destruct sh as [|Sr Tg|ds Sr Tg]; [reflexivity|..]; destruct f; rewrite !andb_true_iff in h2 |- *; destruct h2 as [a b];
+      (split; [try (now apply g_only_at); apply negb_true_iff; apply negb_true_iff in a; now apply g_mentions|
+               try (now apply g_only_at); apply negb_true_iff; apply negb_true_iff in b; now apply g_mentions]).
+Qed.
+(* a former applied over E′ that uses E′ still does after the map *)
+Lemma g_open_uses q E t : open_head_at ns po (oleaf_at ns po (carrier_leaf q E) (fun a => negb (uses_from q a))) (fun a => negb (uses_from q a)) t = true ->
+  uses_from q t = true -> uses_from q (g t) = true.
+Proof.
+  intros oh u. assert (ol : oleaf_at ns po (carrier_leaf q E) (fun a => negb (uses_from q a)) t = true).
+  { destruct t as [|D A r|h ix r]; try discriminate. rewrite at_oleaf_former. exact oh. }
+  rewrite (proj1 (proj2 (BrepNatural.uses_vars (K := K) q))) in u |- *. apply existsb_exists in u as [k [ik qk]].
+  assert (ck : carrier_leaf q E (var k) = true).
+  { assert (hv : forall j, carrier_leaf q E (var j) = true -> j < q \/ carrier_leaf q E (var j) = true) by (intros j l; now right).
+    assert (hf : forall (a : Tm K) j, negb (uses_from q a) = true -> In j (tm_vars a) -> j < q \/ carrier_leaf q E (var j) = true).
+    2:{ destruct (at_oleaf_vars ns po _ _ (fun k => k < q \/ carrier_leaf q E (var k) = true) hv hf t ol k ik) as [l|l]; [apply Nat.leb_le in qk; lia|exact l]. }
+    intros a j fa ja. left. apply negb_true_iff in fa. rewrite (proj1 (proj2 (BrepNatural.uses_vars (K := K) q))) in fa. apply Nat.leb_gt. destruct (Nat.leb q j) eqn:e; [|reflexivity].
+      assert (existsb (Nat.leb q) (tm_vars a) = true) as e' by (apply existsb_exists; now exists j). rewrite e' in fa. discriminate. }
+  apply existsb_exists. exists k. split; [|exact qk]. exact (at_g_oleaf_vars ns po sound g gC gv gf _ _ (carrier_leaf_apart q E) t ol k ik ck).
+Qed.
+Lemma g_nbasic q' E' t p : nbasic_g ns po q' E' t = Some p -> nbasic_g ns po q' (gC E') (g t) = Some p.
+Proof.
+  destruct t as [j|D A r|h ix r].
+  - rewrite gv. cbn [nbasic_g]. destruct (sort_at q' E' j) eqn:so; [now rewrite (g_sort_at _ _ _ so)|].
+    destruct (Nat.ltb j q') eqn:l; [|discriminate]. apply Nat.ltb_lt in l. intros h.
+    assert (sort_at q' (gC E') j = false) as -> by (unfold sort_at; now rewrite (proj2 (Nat.leb_gt q' j) l)).
+    rewrite <- h. destruct (Nat.ltb_spec j q'); [reflexivity|lia].
+  - cbn [nbasic_g]. destruct (uses_from q' _) eqn:u; [|intros [= <-]; now apply nbasic_g_const, g_uses].
+    cbn [negb]. destruct (open_head_at _ _ _ _ _) eqn:o; discriminate.
+  - cbn [nbasic_g]. destruct (uses_from q' _) eqn:u; [|intros [= <-]; now apply nbasic_g_const, g_uses].
+    cbn [negb]. destruct (open_head_at ns po _ _ _) eqn:o; [|discriminate]. intros [= <-].
+    pose proof (g_open_uses _ _ _ o u) as u'.
+    destruct (at_open_head_elim ns po sound _ _ _ o) as (f & i & E'' & s & e & _ & se & _). rewrite e in o, u' |- *.
+    assert (o' : open_head_at ns po (oleaf_at ns po (carrier_leaf q' (gC E')) (fun a => negb (uses_from q' a))) (fun a => negb (uses_from q' a))
+      (g (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E'' [] d_nil) s)) = true).
+    { apply (at_g_open_head ns po sound refl g gC gf gn gp gs gl _ _ _ _ _ o).
+      - intros a fa. apply negb_true_iff in fa. apply negb_true_iff. now apply g_uses.
+      - intros a _. apply (at_g_oleaf ns po sound refl g gC gv gf gn gp gs gl); [intros k; exact (g_sort_at q' E' k)|].
+        intros a0 fa. apply negb_true_iff in fa. apply negb_true_iff. now apply g_uses. }
+    destruct (at_open_head_elim ns po sound _ _ _ o') as (f' & i' & E3 & s3 & e3 & _). rewrite e3 in u', o' |- *. cbn [nbasic_g].
+    rewrite u'. cbn [negb]. now rewrite o'.
+Qed.
+Lemma g_nparts q' E' ts ps : nparts_g ns po q' E' ts = Some ps -> nparts_g ns po q' (gC E') (map g ts) = Some ps.
+Proof.
+  revert ps. induction ts as [|t ts IH]; intros ps h; [exact h|]. cbn [nparts_g map] in h |- *.
+  destruct (nbasic_g ns po q' E' t) as [p|] eqn:c; [|discriminate]. rewrite (g_nbasic _ _ _ _ c).
+  destruct (nparts_g ns po q' E' ts) as [ps'|]; [|discriminate]. injection h as <-. now rewrite (IH _ eq_refl).
+Qed.
+Lemma g_nested_entry f q' E' A : nested_entry_g ns po f q' E' A = true -> nested_entry_g ns po f q' (gC E') (gT A) = true.
+Proof.
+  unfold nested_entry_g. destruct (cshape_of A) as [sh|] eqn:c; [|discriminate]. rewrite (gcs _ _ c).
+  destruct sh as [|Sr Tg|ds Sr Tg]; [reflexivity| |].
+  - destruct (nbasic_g ns po q' E' Tg) as [ct|] eqn:bt; [|destruct (list_args Sr); discriminate]. rewrite (g_nbasic _ _ _ _ bt).
+    destruct (list_args Sr) as [ts|] eqn:la.
+    + rewrite (glist _ _ la). destruct (nparts_g ns po q' E' ts) as [ps|] eqn:np; [|discriminate]. now rewrite (g_nparts _ _ _ _ np).
+    + destruct (nbasic_g ns po q' E' Sr) as [cs|] eqn:bs; [|discriminate]. destruct (list_args (g Sr)) as [ts'|] eqn:la'.
+      * (* g Sr is a list: Sr is then an object over the parameters *)
+        assert (cs = p_const) as ->.
+        { destruct cs as [k|k d| |]; [| |reflexivity|].
+          - destruct (nbasic_g_sort ns po _ _ _ _ bs) as [-> _]. rewrite gv in la'. discriminate.
+          - exfalso. exact (nbasic_g_ext ns po _ _ _ _ _ bs).
+          - destruct (nbasic_g_open _ _ _ _ _ bs) as [_ o].
+            destruct (at_open_head_elim ns po sound _ _ _ o) as (f' & i' & E3 & s3 & e3 & ns3 & se3 & _). rewrite e3 in la'.
+              destruct (gf _ _ _ _ ns3 se3) as (s' & ge & _). rewrite ge in la'. discriminate. }
+        pose proof (nbasic_g_unused _ _ _ _ _ bs) as u. destruct (list_args_sub _ _ la') as (hd & s & e & ->).
+        assert (uses_from q' (g Sr) = false) as u' by now apply g_uses. rewrite e in u'. cbn [uses_from] in u'. rewrite sub_uses_sub_list in u'.
+        destruct (nparts_g_unused ns po q' (gC E') (sub_list s)) as [ps ->].
+        { intros a ia. destruct (uses_from q' a) eqn:ua; [|reflexivity]. assert (existsb (uses_from q') (sub_list s) = true) as x by (apply existsb_exists; now exists a).
+          rewrite x in u'. discriminate. }
+        destruct f; cbn [is_sort]; [exact (fun h => h)|discriminate].
+      * now rewrite (g_nbasic _ _ _ _ bs).
+  - destruct (nbasic_g ns po q' E' Sr) as [cs|] eqn:bs; [|discriminate]. destruct (nbasic_g ns po q' E' Tg) as [ct|] eqn:bt; [|discriminate].
+    now rewrite (g_nbasic _ _ _ _ bs), (g_nbasic _ _ _ _ bt).
+Qed.
+Lemma g_nested_sig_at f q' E' : nested_sig_g ns po f q' E' = true -> nested_sig_g ns po f q' (gC E') = true.
+Proof.
+  unfold nested_sig_g. rewrite gl, !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|].
+  intros j inj. specialize (h j inj). rewrite glookup. destruct (lookup E' j); [|discriminate]. now apply g_nested_entry.
+Qed.
+End At.
+(* The levels: the formers of nested signatures go to formers at the mapped signatures when
+   these are nested signatures too *)
+Hypothesis himg : forall f i E' s, nested_sig f (sub_len s) E' = true -> nested_sig f (sub_len s) (gC E') = true -> sort_entry (sub_len s) E' i = true ->
+  exists s', g (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = former (st (mk_st s_form f (sub_len s) i)) (d_ctx (gC E') [] d_nil) s' /\
+    sub_list s' = map g (sub_list s).
+Lemma g_lv n : (forall f q E, fst (lv n) f q E = true -> fst (lv n) f q (gC E) = true) /\
+  (forall f q E j, snd (lv n) f q E j = true -> snd (lv n) f q (gC E) j = true).
+Proof.
+  induction n as [|n [IH1 IH2]]; [split; intros; discriminate|].
+  assert (gf : forall f i E' s, fst (lv n) f (sub_len s) E' = true -> sort_entry (sub_len s) E' i = true ->
+    exists s', g (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = former (st (mk_st s_form f (sub_len s) i)) (d_ctx (gC E') [] d_nil) s' /\
+      sub_list s' = map g (sub_list s)).
+  { intros f i E' s h se. apply himg; [exact (proj1 (lv_final n) _ _ _ h)|exact (proj1 (lv_final n) _ _ _ (IH1 _ _ _ h))|exact se]. }
+  split.
+  - intros f q E. exact (g_nested_sig_at (fst (lv n)) (snd (lv n)) gf IH1 IH2 f q E).
+  - intros f q E j. exact (g_param_open (fst (lv n)) (snd (lv n)) gf IH1 IH2 f q E j).
+Qed.
+(* a map that keeps the depth of formers or not: the final level at E is a level at gC E *)
+Lemma g_nested_sig f q E : nested_sig f q E = true -> nested_sig f q (gC E) = true.
+Proof. intros h. exact (proj1 (lv_final _) _ _ _ (proj1 (g_lv _) _ _ _ h)). Qed.
+Lemma g_param_open_top f q E j : param_open f q E j = true -> param_open f q (gC E) j = true.
+Proof. intros h. exact (proj2 (lv_final _) _ _ _ _ (proj2 (g_lv _) _ _ _ _ h)). Qed.
+End MapLevels.
 
 Definition op_entry q (E : Ctx K) d :=
   Nat.leb q d && match lookup E d with Some star | None => false | Some _ => true end.

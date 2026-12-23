@@ -149,17 +149,14 @@ Example alg_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ealg
 Proof. vm_compute. reflexivity. Qed.
 (* Refused: the former at a parameter that is not open (I of ν(X; m : (X, I ▸ X)) is in a
    source of a last entry, so Act is contravariant in it); such a target in a first
-   signature; a source of a last entry other than X × K (here X ⊗ V); and a Δ′ not in
-   the simplest form: Ecoal, whose own entry's target is a former applied to a carrier, is not
-   read as a nested signature (formers applied to formers at open places are accepted, below) (its parameter V, inside that target, is not open either) *)
+   signature; a source of a last entry other than X × K (here X ⊗ V) *)
 Example open_wrong_polarity : checks empty (hl s_form 0 0 (ctx [star; arr star (var 0) (hl s_form 1 1 Eact (subs [var 0]))]) sub_empty) star = false.
 Proof. vm_compute. reflexivity. Qed.
 Example open_target_first_refused : checks (ctx [star]) (hd s_form 1 1 Ecoal (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
 Example open_last_source_refused : checks (ctx [star]) (hl s_form 1 1 Ealg (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
-Example open_two_levels_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (var 1) (hl s_form 1 1 Ecoal (subs [var 1]))]) (ids 1)) star = false.
-Proof. vm_compute. reflexivity. Qed.
+
 
 (* ---- ⟦D¹⟧ := μ(X; a, b : ( ▸ X); f : a → b) ---- *)
 Definition nil_ := lst [].
@@ -286,6 +283,41 @@ Definition Enestp := ctx [star; star; arr star (hl s_form 2 2 (ctx [star; star; 
   (subs [var 1; tenAt (var 1) (var 0)])) (var 1)].
 Example nested_prod_refused : checks (ctx [star]) (hl s_form 1 1 Enestp (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
+(* A Δ′ whose own entries hold formers (the levels of Core/Structures.v, [lv]): Coal(V) :=
+   ν(Y; c : Y → Y ⊗ V) is a nested signature, with V open, so ν(X; d : X → Coal(X)) is formed,
+   with its lift *)
+Definition Etwo := ctx [star; star; arr star (var 1) (hl s_form 1 1 Ecoal (subs [var 1]))].
+Example open_two_levels : checks (ctx [star]) (hl s_form 1 1 Etwo (ids 1)) star = true /\ ncx_ok 1 Etwo 3 = true /\
+  checks Etwo (hl s_lift 1 1 Etwo (ids 3)) (arr star (var 1) (hl s_form 1 1 Etwo (ids 1))) = true.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+(* Formers whose signatures hold formers, to any depth:
+   - ν(X; c : X → ν(Y; d : Y → Y ⊗ X)), the former inside written out;
+   - first: Alg(V) := μ(X; a : X ⊗ V → X) holds X ⊗ V in a source, and V is open there, so
+     μ(X; b : Alg(X) → X) is formed;
+   - three levels: Coal₂(V) := ν(Z; e : Z → Coal(Z ⊗ V)), and ν(X; d : X → Coal₂(X)) *)
+Example nested_inline : checks empty (hl s_form 0 0 (ctx [star; arr star (var 0) (hl s_form 1 1 Ecoal (subs [var 0]))]) sub_empty) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition Ealg2 := ctx [star; arr star (hd s_form 1 1 Ealg (subs [var 0])) (var 0)].
+Example nested_first_two_levels : checks empty (hd s_form 0 0 Ealg2 sub_empty) star = true /\ ncx_ok 0 Ealg2 2 = true /\
+  checks Ealg2 (hd s_lift 0 0 Ealg2 (ids 2)) (arr star (hd s_form 0 0 Ealg2 sub_empty) (var 0)) = true.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+Definition Ecoal2 := ctx [star; star; arr star (var 1) (hl s_form 1 1 Ecoal (subs [tenAt (var 1) (var 0)]))].
+Definition Ethree := ctx [star; star; arr star (var 1) (hl s_form 1 1 Ecoal2 (subs [var 1]))].
+Example nested_three_levels : checks (ctx [star]) (hl s_form 1 1 Ecoal2 (ids 1)) star = true /\
+  checks (ctx [star]) (hl s_form 1 1 Ethree (ids 1)) star = true /\ ncx_ok 1 Ethree 3 = true /\
+  checks Ethree (hl s_lift 1 1 Ethree (ids 3)) (arr star (var 1) (hl s_form 1 1 Ethree (ids 1))) = true.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+(* Refused at the level below: B(V) := μ(X; b : X → X ⊗ V) is no nested signature (a former is
+   no target of a first entry), so ν(Y; d : Y → B(Y)) is not formed; and V at the I of Act
+   inside Coal′(V) := ν(Y; c : Y → Y ⊗ Act(V)) is at a place that is not open *)
+Definition Eb := ctx [star; star; arr star (var 1) (tenAt (var 1) (var 0))].
+Example nested_inner_refused : checks (ctx [star]) (hd s_form 1 1 Eb (ids 1)) star = false /\
+  checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (var 1) (hd s_form 1 1 Eb (subs [var 1]))]) (ids 1)) star = false.
+Proof. split; vm_compute; reflexivity. Qed.
+Definition Ecact := ctx [star; star; arr star (var 1) (tenAt (var 1) (hl s_form 1 1 Eact (subs [var 0])))].
+Example nested_inner_not_open : checks (ctx [star]) (hl s_form 1 1 Ecact (ids 1)) star = true /\
+  checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (var 1) (hl s_form 1 1 Ecact (subs [var 1]))]) (ids 1)) star = false.
+Proof. split; vm_compute; reflexivity. Qed.
 Example nested_wrong_polarity : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (var 1) (tenAt (hl s_form 1 1 Eact (subs [var 1])) (var 0))]) (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
 (* Core(Y) with its last cell read on the multimap: c′ : ⟪X, I⟫ → X ⊗ I, between η and η here

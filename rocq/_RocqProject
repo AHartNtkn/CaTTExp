@@ -144,6 +144,7 @@ Core/Cells.v
 Core/CellsTyped.v
 Core/Side.v
 Core/Dag.v
+Core/Words.v
 Core/Pure.v
 Core/Maps.v
 Core/Definitions.v
@@ -165,6 +166,7 @@ Core/ContractPair.v
 Core/ArrowProperty.v
 Core/ContractEvery.v
 Core/ContractExamples.v
+Core/WordsExamples.v
 Core/DagExamples.v
 Core/RegistryExamples.v
 Core/DualCoh.v

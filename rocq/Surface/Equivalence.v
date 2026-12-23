@@ -58,10 +58,10 @@ Definition in_T G (c : cell) : Prop := inhabited (oktm (alone G) G (snd c) (fst 
 (* ** The clauses *)
 Inductive clause : Tm K -> Tm K -> Prop :=
 (* (i) *)
-| clause_word G c d s : word_eq G (in_T G) c d -> sub_len K s = len G ->
+| clause_word G c d s : word_eq (variable G) (in_T G) c d -> sub_len K s = len G ->
     clause (subst_tm K (snd c) s) (subst_tm K (snd d) s)
 (* (ii): a coherence between equal words is an identity *)
-| clause_unit D A l r s : pasting D -> word_eq D (in_T D) (A, l) (A, r) ->
+| clause_unit D A l r s : pasting D -> word_eq (variable D) (in_T D) (A, l) (A, r) ->
     sub_len K s = len D ->
     clause (coh D (arr A l r) s) (subst_tm K (snd (one (A, l))) s)
 (* (i′) *)

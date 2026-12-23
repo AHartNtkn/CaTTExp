@@ -392,6 +392,8 @@ impl Elab {
                     vs.push(dv);
                     imp.push(true);
                     self.ck.grpd_datum.insert(v, (ct, dt));
+                    self.ck.grpd_param_of.insert(cv, (v, false));
+                    self.ck.grpd_param_of.insert(dv, (v, true));
                 }
                 // the label inv on x : a → b stands for the entries
                 // c_x : a ≡ b and d_x : |c_x| ≡ x (spec §4), implicit, filled
@@ -2016,6 +2018,13 @@ impl Elab {
                 qsol.insert(copy[i], if is_d { d } else { c });
                 continue;
             }
+            if let Some((y, is_d)) = self.ck.grpd_param_of.get(&params[i]).copied() {
+                let Some(j) = params.iter().position(|p| *p == y) else { continue };
+                let Some(&yt) = qsol.get(&copy[j]) else { continue };
+                let (c, d) = self.ck.grpd1_datum_of(yt).map_err(|e| format!("{} is grpd 1 here: {}", self.ck.st.vars[y as usize].name, e))?;
+                qsol.insert(copy[i], if is_d { d } else { c });
+                continue;
+            }
             if let Some((y, tn, is_ctr)) = self.ck.fill_of.get(&params[i]).copied() {
                 let Some(j) = params.iter().position(|p| *p == y) else { continue };
                 let Some(&yt) = qsol.get(&copy[j]) else { continue };
@@ -2837,10 +2846,19 @@ impl Elab {
             Some(Def::Let { params, body, .. }) => (params.clone(), *body),
             _ => return Err("not a let".into()),
         };
-        if params.len() != 2 {
+        // C, then (item 2) C's datum entries c_C, d_C when C is grpd 1,
+        // then the filler
+        let datum_ps: Vec<VarId> = params.iter().copied().filter(|p| self.ck.grpd_param_of.get(p).map_or(false, |x| x.0 == params[0])).collect();
+        let rest: Vec<VarId> = params.iter().copied().filter(|p| !datum_ps.contains(p)).collect();
+        if rest.len() != 2 || !(datum_ps.is_empty() || datum_ps.len() == 2) {
             return Err("needs exactly the parameters C and its filler".into());
         }
-        let (cv, fv) = (params[0], params[1]);
+        let (cv, fv) = (rest[0], rest[1]);
+        let dat = if datum_ps.is_empty() { None } else {
+            let c = datum_ps.iter().copied().find(|p| !self.ck.grpd_param_of[p].1).unwrap();
+            let d = datum_ps.iter().copied().find(|p| self.ck.grpd_param_of[p].1).unwrap();
+            Some((c, d))
+        };
         if self.ck.st.vars[cv as usize].ty != self.ck.st.star {
             return Err("the first parameter is not an object".into());
         }
@@ -2862,7 +2880,7 @@ impl Elab {
         if bt != self.ck.fill_ty(c, d + 1)? {
             return Err(format!("its type is not the filler at level {}", d + 1));
         }
-        self.ck.trunc_cum.insert(d, (cv, fv, body));
+        self.ck.trunc_cum.insert(d, (cv, fv, body, dat));
         Ok(())
     }
 
@@ -3309,6 +3327,14 @@ impl Elab {
                 Ok(r)
             }
             Item::Coh { name, ctx, ty, disp, .. } => {
+                // review D-1: grpd_k is data (entries of a check's or a let's
+                // context), and a coherence's context is a pasting context,
+                // so it has no place for them. (trunc n on a coherence's
+                // context is still the old probe of the mark decision, used
+                // in vignettes 04, 05, 06, 12, 22, 30: item 2, trunc n.)
+                if let Some(b) = ctx.iter().find(|b| b.marks.iter().any(|m| matches!(m, MarkAtom::Grpd(_)))) {
+                    return Err(format!("{} is labelled grpd in a coherence's context; grpd_k is data, which a pasting context has no entries for (put it in a check or a let)", b.names.join(" ")));
+                }
                 let (es, names, map) = self.closed_ctx(ctx, false)?;
                 // the type, over the context's variables, then in level form
                 self.scopes.push(HashMap::new());
@@ -3396,7 +3422,26 @@ impl Elab {
                 Ok((Some(ht), Some(lty)))
             }
             Item::Let { name, ctx, ty, body, .. } => {
-                let (vs, imp) = self.open_ctx(ctx)?;
+                // item 2 (review D-1): a let's `(C : *)^{grpd 1}` carries the
+                // datum too, as implicit parameters filled at each use by the
+                // datum of the argument
+                if !self.ck.grpd_datum.is_empty() {
+                    self.ck.grpd_datum.clear();
+                    self.ck.clear_inv_memos();
+                }
+                self.datum_here = !self.no_grpd_datum;
+                let r = self.open_ctx(ctx);
+                self.datum_here = false;
+                if !self.ck.grpd_datum.is_empty() {
+                    self.ck.clear_inv_memos();
+                }
+                let (vs, imp) = match r {
+                    Ok(x) => x,
+                    Err(e) => {
+                        self.ck.grpd_datum.clear();
+                        return Err(e);
+                    }
+                };
                 let res = (|| -> R<(TmId, TyId)> {
                     let want = match ty {
                         Some(ty) if needs_want(body) => Some(self.ty(ty)?),
@@ -3420,6 +3465,10 @@ impl Elab {
                     Ok((t, tt))
                 })();
                 self.scopes.pop();
+                if !self.ck.grpd_datum.is_empty() {
+                    self.ck.grpd_datum.clear();
+                    self.ck.clear_inv_memos();
+                }
                 let (t, tt) = res?;
                 if let Expr::Mu(c) = body {
                     self.mu_names.insert(name.clone(), c.iter().flat_map(|x| x.names.clone()).collect());

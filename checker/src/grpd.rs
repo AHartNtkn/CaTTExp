@@ -418,6 +418,20 @@ impl Checker {
         Ok((out[0], out[1], out[2], ev))
     }
 
+    /// the grpd₁ datum (c_C, d_C) of an object at a use: its entries when C
+    /// is a variable of the context that carries them; otherwise Inv(ev₁) by
+    /// whatever route reaches it (for a former, or an object labelled
+    /// trunc n, that is still the label, counted as legacy: item 2)
+    pub(crate) fn grpd1_datum_of(&mut self, c: TmId) -> R<(TmId, TmId)> {
+        if let Tm::Var(v) = self.st.tmd(c).clone() {
+            if let Some(x) = self.grpd_datum.get(&v).copied() {
+                return Ok(x);
+            }
+        }
+        let (_, _, ev, _) = self.grpd1_parts(c)?;
+        self.inv_coh(ev).map_err(|e| format!("{} has no grpd₁ datum here, and Inv(ev₁) is not reached: {}", self.pp(c), e))
+    }
+
     /// the types of the datum entries c_C : src ≡ tgt and, given c_C,
     /// d_C : |c_C| ≡ ev₁
     pub(crate) fn grpd1_datum_tys(&mut self, c: TmId, cc: Option<TmId>) -> R<TyId> {

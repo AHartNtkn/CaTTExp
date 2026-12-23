@@ -48,3 +48,14 @@ coh mvc2 (x0 x1 y : *) (a b : (x0, x1 |> y)) (m n : a -> b) (e : m == n) (a2 : (
 coh mv2r (x0 x1 y : *) (a b : (x0, x1 |> y)) (m : a -> b) (a2 : (x0, x1 |> y)) (ka : a == a2) (b2 : (x0, x1 |> y)) (kb : b == b2) : mv(m, ka, kb) == mv(m, ka, kb)
 coh mv2b (x0 x1 y : *) (a b : (x0, x1 |> y)) (m : a -> b) : mv(m, refl(a), refl(b)) == m
 coh mv1r (x0 y : *) (a b : x0 -> y) (m : a -> b) (a2 : x0 -> y) (ka : a == a2) (b2 : x0 -> y) (kb : b == b2) : mv(m, ka, kb) == mv(m, ka, kb)
+-- review D-1: a let's (and a section's) `(C : *)^{grpd 1}` carries the datum
+-- as implicit parameters, filled at each use by the argument's datum
+let viaLet {W : *} {C : *}^{grpd 1} {f g : W -> C} (t : f -> g) := inv_l(t)
+check "a let's grpd 1 carries the datum" (W : *) (C : *)^{grpd 1} (f g : W -> C) (t : f -> g) : g -> f := viaLet(t)
+fail "at an object with no grpd 1 the let's datum is not filled" (W C : *) (f g : W -> C) (t : f -> g) : g -> f := viaLet(t)
+section dsec (W : *) (C : *)^{grpd 1}
+let viaSec {f g : W -> C} (t : f -> g) := inv_l(t)
+check "and a section's" (f g : W -> C) (t : f -> g) : g -> f := viaSec(t)
+end dsec
+-- grpd on a coherence's context: a pasting context has no entries for its datum
+fail coh gcoh (x : *)^{grpd 1} (y : *) (f : x -> y) : f -> f

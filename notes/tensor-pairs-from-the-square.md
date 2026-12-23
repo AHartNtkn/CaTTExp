@@ -35,14 +35,36 @@ Three ways of gluing ⟦D¹⟧ ⊗ ⟦D²⟧ from squares:
 **What is clear.**
 - (1, j) for j < n: every generator of I ⊗ ⟦Dʲ⟧ has dimension ≤ j + 1 ≤ n, so nothing is inverted, and Q_{1,j} is free as before.
 - (1, n) fails: c_{1,n} sends the top generator of ⟦Q_{1,n}⟧, which is a free and non-invertible (n + 1)-cell, to an invertible cell. ⟦Q⟧ is a first structure of points and cells in the multimaps ( ▸ X), so it does not depend on the tensor. c therefore has no inverse.
-- *Associativity.* Inverting x makes x ⊗ c invertible, by (INV-fac), which is sound in C. So localising A ⊗ B and then tensoring with C inverts the same set of generators of A ⊗ B ⊗ C as localising the triple tensor. That set is the n-mixed tuples, in both bracketings.
+- *Associativity:* see §3.1.
 - (prod) holds: a product inverts all mixed cells, and ⊠ₙ inverts a subset of them. So the product is the same as in C. (A1) holds.
 - *The coherence rule.* The coherences over a context are images of those of C under the localisation, so the cells that SC accepts exist. Joins of type ≡ map to joins.
 
-**What remains to check.** Biclosedness of ⊠ₙ: the residuals should be the sub-objects of the lax residuals whose components are invertible in dimension ≥ n + 1, and that set must be closed under composition. Then the rules that use I ⊗ – or the residuals in high dimension: descent and (effective) of sheet §7, through the ℓ-form and T E = [I, E]; (img) and (cells); and `trunc n`. If they all hold, (tensor) at (D¹, Dⁿ) is independent of the cases j < n, for every n.
+### 3.1 Associativity (the first check)
+
+The coherence rule needs one thing from the tensor: composition of multimaps over planar trees must be associative and unital (sheet §8). Its terms of the operation case are such composites, and SC computes them in the free strict Gray model. Interpreted in ⊠ₙ, this holds strictly, by inheritance:
+
+1. **⊠ₙ-multimaps form a sub-multicategory of the lax Gray multicategory.** Define (A₁, …, A_m ▸ B) as the Gray maps A₁ ⊗ … ⊗ A_m → B that invert every n-mixed generator. There is no bracketing in this. Identities qualify. Now take a composite f ∘ (g₁, …, g_m) and an n-mixed generator of the total tensor.
+   - *Its positive factors lie in one block.* Then g_i inverts it.
+   - *They lie in several blocks.* Then its image is the tensor of the images. That is a pasting whose top cells are generators (b₁, …, b_m) of the same total dimension, with at least two positive factors, so they are n-mixed and f inverts them. If some image drops in dimension, the top part is an identity.
+   - In both cases the image is a pasting whose top cells are invertible, so it is invertible.
+   So composites qualify, and associativity and the unit laws are those of Gray, literally.
+2. **Representability.** A ⊠ₙ B represents the binary multimaps by definition. The ternary multimaps must also be the maps out of (A ⊠ₙ B) ⊠ₙ C. Write L for localisation. Tensoring preserves colimits, so L(X) ⊗ C is X ⊗ C with each cell s ⊗ c inverted, for s inverted in X and c any cell of C, provided that
+   > (†) Jᵏ ⊗ C is Dᵏ ⊗ C with every generator (top, c) inverted. Equivalently, a k-cell of the lax hom [C, Z] whose components at every cell of C, naturality cells included, are invertible is invertible.
+
+   Given (†), both bracketings invert exactly the n-mixed triples. If c has dimension 0, (s, c) is s again. If s = (a, b) has a factor of dimension 0, ((a, b), c) is a pair of positive factors. So representability holds.
+
+(†) is the usual fact that an invertible lax transformation is one with invertible components and invertible naturality cells. Its converse direction is (INV-fac), which is sound in C. It does not contradict the sheet's example γ on ΣM, whose naturality cells are not invertible. *Status:* (†) is cited, not proved here. For strict 2-categories it is standard. In all dimensions it needs a reference or a proof, which is the first item of §3.2.
+
+**So associativity does not fail.** The model does not fail early. Only (†) is used, and it concerns invertibility in C and not ⊠ₙ itself.
+
+### 3.2 What remains to check
+
+(†) in all dimensions. Biclosedness of ⊠ₙ: the residuals should be the sub-objects of the lax residuals whose components are invertible in dimension ≥ n + 1, and that set must be closed under composition. Then the rules that use I ⊗ – or the residuals in high dimension: descent and (effective) of sheet §7, through the ℓ-form and T E = [I, E]; (img) and (cells); and `trunc n`. If they all hold, (tensor) at (D¹, Dⁿ) is independent of the cases j < n, for every n.
 
 **Why it matters.** It decides whether the rule can be one closed statement. If ⊠ₙ fails one of these rules, that rule implies (1, n) from lower cases. That would be a real derivation, and it would show which rule carries the higher tensors.
 
+*Another model, 2026-12-23:* `tensor-rule-independence.md` §2 (unread) keeps the Gray tensor and gives the cells of dimension > n a second copy. There (k, j) holds iff k + j ≤ n, and every rule but descent at ≡ holds.
+
 ## 4. Owner
 
-S117 in `open-issues.md`, owned by this thread.
+S118 in `open-issues.md`, owned by this thread.

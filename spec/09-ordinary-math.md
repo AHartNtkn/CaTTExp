@@ -234,20 +234,18 @@ An object A tensored with W is a list of sources, (A, W) or (W, A). The **natura
 
 **Moving a cell.** Let m : a → b, or m : a ≡ b, be a cell, with cells k_a : a ≡ a′ and k_b : b ≡ b′ at its ends. Then mv(m; k_a, k_b) : a′ → b′, or a′ ≡ b′, is the coherence over the generic context (a, a′, b, b′, k_a, k_b, m), which contracts along k_a and k_b. When a and b are cells whose own ends are moved, the generic context has a cell of type ≡ at every end of every lower dimension, and k_a, k_b are cells between the moved a and a′, and between the moved b and b′. "Moved along" in this section always means this coherence, substituted at the cells named. It is one coherence for each dimension and each of → and ≡, and its type does not contain the words that a, b and m are written with. So writing an entry with other brackets, or with an identity, changes only what is substituted.
 
-**Structures.** A **structure** of Δ on A, also called a **model**, is a substitution σ : Δ[A/X]. The variable structure (X, id_Δ) is one in the context Γ, Δ. A **morphism** h : σ → τ has a map h_X for each carrier, a cell
+**Structures.** A **structure** of Δ on A, also called a **model**, is a substitution σ : Δ[A/X]. The variable structure (X, id_Δ) is one in the context Γ, Δ.
+
+**Morphisms.** A **morphism** h : σ → τ has a map h_X : A → B for each carrier, and for each other entry e, operation or cell, one cell
 ```
-σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d
+h_e : (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e
 ```
-for each operation d, and for each cell r a cell of type ≡ between mv(σ_r ▹ T(h); h_u, h_v) and S(h) ◃ τ_r, where u and v are the ends of r and h_u, h_v the cells that move them along h. So morphisms are strong. A cell of type ≡ between two morphisms is a cell for each carrier, and one level up for each entry. *Examples.* For z : ⊤ → X, s : X → X, h preserves z and s. For a : W → A, b : W → B, h satisfies σ_a ≡ h ; τ_a and σ_b ≡ h ; τ_b, so it is a map of cones.
+S⃗ are the sources of e. On the right, τ_e is put after S⃗(h), which for a cell is a whiskering. On the left, ⟨h⟩ is the rule (nat) below, for the entries before e: it carries σ_e along h. So morphisms are strong.
+- *S(h)* is h_X at a carrier. At an object over Γ it is absent, and nothing is composed there. At any other covariant expression it is 1_{S(A)}⟨h⟩ : S(A) → S(B). It is joined to the map one expects: composition with F(h) at a cotensor, and the lift [–] of the structure of Δ′ moved along h at μΔ′ and ∀Δ′.
+- *1_σ* has 1_A at the carriers and the cell of (nat-β) at the other entries. S(1) is S(h) with h := 1_σ. It is not literally an identity, except at a carrier, and it is ≡ to one by (nat-β).
+- *Typing.* At an operation d both sides have the type (S⃗(A) ▸ T(B)). At a cell r : u → v both have the type S⃗(h) ; u[τ] → S⃗(h) ; v[τ], since that type at h = 1_σ is the type of S⃗(1) ; σ_r. This holds for any terms u and v, and nothing has to be moved or computed from them. The type of h_e uses h at the entries before e only, so the definition is by recursion on the length of Δ.
 
-*The action T(h)* of a covariant expression is h_X at a carrier. At an object over Γ it is absent, and nothing is composed there. At ∀Δ′ and μΔ′ it is the map that (lift) gives for the structure of Δ′ moved along h. So at a cotensor it is composition with F(h), and at a limit it is given by the cone with the legs e_i ; T_i(h) and the cells of the limit applied to h, with their ends moved along h.
-
-*The cell h_u : u[σ] ; T(h) ≡ S(h) ; u[τ]* that moves a term u over the earlier entries along h is computed from u:
-- at an entry d it is h_d, and at a term over Γ the identity;
-- at a coherence or a composite whose object arguments are all covariant expressions, it is the composite of the cells of its arguments, put in one after the other, from the last to the first. Each step is one instance of the coherence rule. For u = f₁ ; … ; f_n, step i has the cell κ : f_i ; h_i ≡ q in its context, with q a variable. The rule contracts along κ, and q is then substituted by h_{i−1} ; f_i[τ]. One instance for all steps would not do, since κ_{i+1} ends in a composite that contains h_i. In higher dimensions the lower ends are moved by mv, and at a multimap the steps are done for each input (`notes/reviews/section-6-and-last-structures-check-2026-12-23.md` §1);
-- in every other case it is nat_u(h), below: at S(h), T(h), another former, an opaque definition, and a composite that passes through an object that is not covariant. *Example of the last:* ev ∘ (X, ⌜s⌝) : X → X for ⌜s⌝ : ⊤ → X\X the name of s. There is no h_{X\X}, so ev and ⌜s⌝ have no cells of their own, but the composite has.
-
-The terms u inside the type of an entry are over the entries before it. So the program recurses on the length of Δ, then on the dimension of u, then on its size and that of T, and it stops (`notes/ad-hoc-primitives.md` §2.3). (nat) is not used at an entry d: that it gives h_d there is a consequence of (nat-β), whose proof needs a morphism whose type already moves d by h_d (`notes/reviews/theorem-r-new-packages-check-2026-12-23.md` §6).
+A cell of type ≡ between two morphisms is a cell for each carrier, and one level up for each entry. *Examples.* For z : ⊤ → X and s : X → X, a morphism is a map h with σ_z⟨h⟩ ≡ τ_z and (1 ; σ_s)⟨h⟩ ≡ h ; τ_s. Since p⟨h⟩ ≡ p ; h for a map p ("Determination" below), these are σ_z ; h ≡ τ_z and σ_s ; h ≡ h ; τ_s: h preserves z and s. For a : W → A, b : W → B, h satisfies σ_a ≡ h ; τ_a and σ_b ≡ h ; τ_b, so it is a map of cones. For a cell r : s ; t → t ; s, h_r is (1 ; σ_r)⟨h⟩ ≡ h ; τ_r, between cells h ; τ_s ; τ_t → h ; τ_t ; τ_s.
 
 ### The rule
 
@@ -256,16 +254,15 @@ The terms u inside the type of an entry are over the entries before it. So the p
 (lift)     σ : Δ[A]                                 ⟹   [σ] : υ → σ   if Δ is first,       [σ] : σ → υ   if Δ is last
 (unit)     f : (L, U, R ▸ A),   Δ first             ⟹   [υ ; f] ≡ f                       ([υ] ≡ 1_υ is the case f = 1)
            f : (W₁, …, Wₙ ▸ U),   Δ last            ⟹   [f ; υ] ≡ f
-(nat)      Δ any signature,   Γ, Δ ⊢ c : (S₁, …, Sₙ ▸ T),   h : σ → τ a morphism
-                                                    ⟹   nat_c(h) : c[σ] ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; c[τ]
-           the same Δ and h,   Γ, Δ ⊢ c : a → b  or  c : a ≡ b,   a, b between such multimaps
-                                                    ⟹   nat_c(h) : mv(c[σ] ▹ T(h); h_a, h_b) ≡ S(h) ◃ c[τ]
-(nat-β)    the same c,   σ : Δ[A]                   ⟹   nat_c(1_σ) ≡ the unit cell   c[σ] ; T(1) ≡ S(1) ; c[σ],   or its form for a cell c
+(nat)      Δ any signature,   σ : Δ[A],
+           C a type over Γ, B, τ : Δ[B], h : σ → τ
+           p : C[σ, 1_σ]                            ⟹   p⟨h⟩ : C            for every τ and h : σ → τ
+(nat-β)    the same C and p                         ⟹   p⟨1_σ⟩ ≡ p
 ```
 A conclusion that is a structure or a morphism stands for one operation symbol for each carrier and each entry. All of it is stable under substitution in Γ. A signature can be both first and last, so the direction is part of the term.
-- **(nat) and (nat-β)** are stated for every signature with covariant sources and targets, whether or not it is first or last. S and T are covariant expressions. The context of c is exactly Γ, Δ, and c is any multimap, or any cell of any dimension between multimaps. The clause for cells adds no strength ("Naturality of cells" below). It is there because the program for h_u ends with nat_u(h), u may be a cell, and the type of a morphism needs that term with its ends moved along h_a and h_b (`notes/reviews/opaque-unfolding-check-2026-12-23.md`, P1). h is a morphism, never a cell between morphisms.
-- **The unit cell.** It is the cell c[σ] ; T(1) ≡ S(1) ; c[σ] in (nat-β). It is made from cells T(1) ≡ 1 and S(1) ≡ 1. They are found by recursion on the expression. At a carrier the map is 1. At μΔ′ and ∀Δ′ the structure moved along 1 is joined to the structure itself, by the same cells for the smaller expressions in Δ′ and by (nat-β) for the terms in it, and then (unit) for Δ′ applies. The recursion is the one that computes the type of a morphism.
-- **What (nat-β) is for.** Without it nothing says which cell (nat) gives, and canonicity fails. It is the same clause as (coh-β) for the coherence rule: it says what the new cell is at an identity. It determines nat_c(h) for every c and h (`notes/ad-hoc-primitives.md` §2.3, Lemma).
+- **(nat) and (nat-β)** are stated for every signature with covariant sources and targets, whether or not it is first or last. C is a type of multimaps or of cells (→ or ≡, of any dimension) between multimaps. *Condition:* the sources of C are over Γ, and its target is a covariant expression of the grammar above in the carriers B, or a linear source over them. The terms in the target may mention τ and h, and the ends of C are any terms. C is written in the term, like the type of a coherence. h is a morphism, never a cell between morphisms.
+- **What (nat) says.** To give a cell for every morphism out of σ, give it for the identity. It has the form of the coherence rule with contraction (chapter 3, §3.2). There a cell c : u ≡ y with y a variable is contracted to refl_u, here a morphism h : σ → τ with τ generic is contracted to 1_σ. (nat-β) corresponds to (coh-β). A cell of type ≡ can be contracted in any type. A map can be contracted only in a covariant one: with a source B, or a target such as B\A, every map h would get a retraction. *In the model* the pairs (τ, h) form the coslice under σ, C is a functor on it, and p⟨h⟩ is C applied to the unique map 1_σ → h (`notes/morphisms-by-contraction.md` §4; `notes/reviews/morphisms-by-contraction-check-2026-12-23.md`).
+- **What (nat-β) is for.** Without it nothing says which cell (nat) gives, and canonicity fails.
 - **Structures in multimaps.** In two cases a structure σ may be taken in multimaps, and f in (unit) may be one. For every other signature (unit) has only the case f = 1.
   ```
   Δ first, with one carrier X, unbased, every target X and every Sᵢ over Γ:
@@ -289,14 +286,14 @@ A conclusion that is a structure or a morphism stands for one operation symbol f
 
 A **cone** is a last signature with all targets over Γ. A structure on W is a cone with apex W, written c : Φ(W), and c ∘ f is c with f : V → W put before it. *Cones over a diagram.* For a finite context Θ and θ : Θ over Γ, the cone Cone(Θ; W)[θ] of chapter 5, §5.4 is a cone in this sense. The elaborator writes it, and a label `inv` at a variable of Θ makes the entry at that variable one of type ≡. Every cone with sources W is a finite limit. A cell of type ≡ between two cones is a list of such cells, one for each entry, each moved along the cells at its ends (mv above). A **k-cell of cones** from π ∘ u to π ∘ u′, for parallel (k−1)-cells u, u′ of maps W → ∀Φ, is a cone θ with apex W ⊗ ⟦Dᵏ⟧ and one cell b : θ|_∂ ≡ π ∘ ū of cones with apex W ⊗ ⟦∂Dᵏ⟧, where ū : W ⊗ ⟦∂Dᵏ⟧ → ∀Φ is the pair (u, u′). The apex may be written as the list (W, ⟦Dᵏ⟧) where the carrier may be a list. b is one cell and not one for each end: for k ≥ 2 the ends share their boundary, and two cells could differ there, so that no lift exists. For directed cells θ is not a list of cells, one for each entry. For the sources W ⊗ A, A × W, N ×_P W and |W| such a list would be something else, and the apex form is the one wanted (`notes/higher-from-lemma-u.md` §3). In the model, at a diagram Θ, this is a k-transfor of cones over Θ (chapter 5, §5.4.3). At an entry r : u → v it is a cell between multimaps out of (W, ⟦Dᵏ⟧). That such a cell is given by the square of a transfor is (lift) at an arrow, above.
 
-**Derived** (`notes/ad-hoc-primitives.md` §2.3).
-- **Naturality of cells from that of maps.** For a cell c of any dimension, directed or not, between multimaps, (nat) for maps gives a cell between c[σ] ▹ T(h) and S(h) ◃ c[τ], moved along nat_a(h) and nat_b(h) at its ends. By (shape), c is a multimap with one more input ⟦Dᵏ⟧ (`notes/reviews/sheet-section-6-draft-check-2026-12-23.md` §2).
-- **At an entry,** nat_d(h) ≡ h_d.
-- **Uniqueness.** Any two morphisms h, h′ : υ → σ (first), or σ → υ (last), are ≡, and so are any two cells of type ≡ between them, at every level (Lemma U). *Proof of the first level.* [–] is a term over the variable structure. For *first*, (nat) gives [υ] ; h ≡ [σ], and [υ] ≡ 1. For *last* it gives h ; [υ] ≡ [σ].
+**Derived** (`notes/ad-hoc-primitives.md` §2.3; `notes/morphisms-by-contraction.md` §3).
+- **Naturality of terms, (nat-c).** For a multimap c : (S₁, …, Sₙ ▸ T) over Γ, Δ and h : σ → τ there is nat_c(h) : c[σ] ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; c[τ]. It is (nat) at this type: the sources are Sᵢ(A), the target is T(B), and at h = 1_σ the two sides are joined by a unit coherence contracted along T(1) ≡ 1 and S(1) ≡ 1. For a cell c between multimaps there is nat_c(h) : (S⃗(1) ; c[σ])⟨h⟩ ≡ S⃗(h) ; c[τ] in the same way. So every term over a signature is natural.
+- **Determination.** Let t, t′ : C be terms over Γ, B, τ, h, with C as in (nat). If t ≡ t′ at h = 1_σ, then t ≡ t′: use (nat) at the type t ≡ t′. *Cases:* p⟨h⟩ ≡ p ; T(h) for a multimap p into T(A). nat_d(h) ≡ h_d at an entry d. nat_c at a composite or a coherence is any pasting of the nat of its arguments.
+- **Uniqueness.** Any two morphisms h, h′ : υ → σ (first), or σ → υ (last), are ≡, and so are any two cells of type ≡ between them, at every level (Lemma U). *Proof of the first level.* [–] is a term over the variable structure. For *first*, (nat-c) gives [υ] ; h ≡ [σ], and [υ] ≡ 1. For *last* it gives h ; [υ] ≡ [σ].
 - **Change of structure.** For h : σ → τ: [σ] ; h ≡ [τ] (first), h ; [τ] ≡ [σ] (last).
 - **Composites.** nat_c(f ; h) is the composite of nat_c(f) and nat_c(h), and T(f) ; T(h) ≡ T(f ; h).
 - **(uniq), for cones.** Λc satisfies π ∘ Λc ≡ c, which is that it is a morphism. If f, g : W → ∀Φ and θ : π ∘ f ≡ π ∘ g, there is u(θ) : f ≡ g with π ∘ u(θ) ≡ θ: f and g are both morphisms to υ from the cone π ∘ f, g by θ, and uniqueness joins them as morphisms. At θ := the cell of Λ(π ∘ f) this is η_f : Λ(π ∘ f) ≡ f. Naturality of Λ in W is derived in the same way.
-- **Terms over a variable structure.** Let c : W → T be a term over Γ, Δ, with W over Γ, T a `lim` expression, and Δ first. Then c[η] : W → T(μΔ) satisfies c[η] ; T(rec_σ) ≡ c[σ], by (nat) at rec_σ, and it is the only such map. So μΔ is the limit of the carriers of all models: a map W → μΔ is a family of maps W → A, one for each model, natural along morphisms.
+- **Terms over a variable structure.** Let c : W → T be a term over Γ, Δ, with W over Γ, T a `lim` expression, and Δ first. Then c[η] : W → T(μΔ) satisfies c[η] ; T(rec_σ) ≡ c[σ], by (nat-c) at rec_σ, and it is the only such map. So μΔ is the limit of the carriers of all models: a map W → μΔ is a family of maps W → A, one for each model, natural along morphisms.
 
 *The binder of older notes.* They have one former ∀Δ.Φ, a cone Φ over a variable model of Δ, with rules (BREP-form), (BREP-leg), (BREP-cone), (BREP-intro), (BREP-β) and (uniq). All of it is derived:
 
@@ -306,7 +303,7 @@ A **cone** is a last signature with all targets over Γ. A structure on W is a c
 | ∀Δ.X and ∀().Φ | μΔ and ∀Φ |
 | the leg π_σ | π followed by T(rec_σ) at each target T of Φ |
 | Λ_Δ c | Λ(c[μΔ, η]) |
-| β_σ | π ∘ Λ ≡ 1, then (nat) for c at rec_σ |
+| β_σ | π ∘ Λ ≡ 1, then (nat-c) at rec_σ |
 | cone_h | rec_σ ; h ≡ rec_τ |
 
 **Diagrams as inputs, (shape).** Let Θ be a finite list of points and cells, of type → or ≡, whose boundaries are parallel terms over the earlier ones: variables, identities, refl, composites. ⟦Θ⟧ is the first structure of Θ, with the points placed as operations x : ( ▸ X). A **Θ-diagram** in the multimaps (A, –, B ▸ T) is a structure of Θ there: a multimap (A, B ▸ T) for each point and a cell for each cell. So (lift) and (unit) with inputs beside the carrier say
@@ -338,7 +335,7 @@ Here C_jX := [⟦Dʲ⟧, X], and ev_k^B is the universal k-cell of X restricted 
 - *An equivalent form,* used in the lemmas of chapter 3 and in older notes: a section s_X : C_kX ×_{C_kB} C_{k−1}B → C_{k−1}X of the degeneracy, with one cell ε_X. From c, put s_X := u, and contract c. From s_X, ev_k^B is a degenerate cell, so it is |c| for some c.
 - *Use.* That every vertical cell of level ≥ k is invertible is derived at every level and gap: at level k through the comparison p θ ≅ d_B(−) built from the element of Inv(p θ); above level k by T0 with verticality kept; in an inner gap when S is `grpd_N` for some numeral N, by the mirror test C° at X\S (`notes/reviews/components-test-check-2026-12-23.md` §5); otherwise at the last gap only, where the connections it uses come from (lift) at arrows (chapter 8, §8.1).
 
-(nat) and (nat-β) bind the sorts and variables of Δ in the premise c. (form) and (lift) bind nothing beyond the entries of the signature itself, form an ordinary object, and make no judgment a term. It is the kind of binding former §0.2 allows, not a universe.
+(nat) and (nat-β) bind B, τ and h in the type C, as a coherence binds its context in its type. (form) and (lift) bind nothing beyond the entries of the signature itself, form an ordinary object, and make no judgment a term. It is the kind of binding former §0.2 allows, not a universe.
 
 ### Initial models
 

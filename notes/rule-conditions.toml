@@ -35,14 +35,14 @@ proves = "Theorem 2 (two-tier L, (∞,ω) models), conditional."
 conditions = [
   { proof = "coherence case the strict filler ⟦h⟧ is an identity", rule = "⟦t⟧ = ⟦u⟧ and Var(t : A) = Var(u : A) = Var(Δ)", in = "notes/marks-soundness.md" },
   { proof = "|path(…)|, |ind(…)| and |c| for a variable have no value in 𝔉(Δ).", rule = "and none of (coh′), (coh-β) and (eqv) of §4", in = "notes/reviews/kernel-without-marks-degenerate-instances-2026-12-23.md" },
-  { proof = "the spec and the sheet did not say that the entries of a coherence context carry no marks", rule = "If Δ has cells of type ≡, they are contracted first (§4)", in = "notes/kernel-coverage.md" },
+  { proof = "the spec and the sheet did not say that the entries of a coherence context carry no marks", rule = "If Δ has cells of type ≡, they are contracted first (§4)", in = "notes/archive/kernel-coverage-with-marks-2026-12-22.md" },
 ]
 
 # ---- Invertible cells (chapter 3) ----
 
 [[rule]]
 name = "coh′"
-read = "c7f415b7f37f"
+read = "cd4c72f62ad8"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -187,13 +187,13 @@ conditions = [
 
 [[rule]]
 name = "the type of a morphism"
-read = "1afa878449b3"
-proof = "notes/reviews/theorem-r-new-packages-check-2026-12-23.md"
-proves = "**The repair.** Change only the program that computes the type of a morphism."
-where = ["*h_u* : u[σ] ; T(h) ≡ S(h) ; u[τ] moves a term u over the earlier entries."]
+read = "778eb6d3270f"
+proof = "notes/morphisms-by-contraction.md"
+proves = "So **(S⃗(1) ; σ_r)⟨h⟩ already has the ends of S⃗(h) ; τ_r."
+where = ["h_e : (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e"]
 conditions = [
-  { proof = "- an entry d by h_d, and a term over Γ by the identity;", rule = "It is h_d at an entry d, and an identity at a term over Γ.", in = "notes/ad-hoc-primitives.md" },
-  { proof = "- a composite or a coherence by pasting the cells of its arguments.", rule = "At a composite or a coherence whose object arguments are all covariant expressions, it is the composite of the cells of the arguments", in = "notes/ad-hoc-primitives.md" },
+  { proof = "The type of h_e uses the rule, 1_σ and S(h) for the entries before e only.", rule = "The type of h_e uses only h at the entries before e" },
+  { proof = "S⃗(1) below is the substitution instance S⃗(h)[1_σ]", rule = "S(1) is S(h) at h = 1_σ, literally." },
 ]
 
 [[rule]]
@@ -240,24 +240,22 @@ conditions = [
 
 [[rule]]
 name = "nat"
-read = "dfe2988a5204"
-proof = "notes/theorem-r-proof.md"
-proves = "**Corollary 5.0 ((nat) is sound).**"
+read = "35d6b337ef67"
+proof = "notes/reviews/morphisms-by-contraction-check-2026-12-23.md"
+proves = "**The rule holds, and so do both translations.**"
 conditions = [
-  { proof = "**(b) holds for every source and target the kernel admits.**", rule = "In (nat), S and T are covariant expressions" },
-  { proof = "**What is not needed.** The category of Σ-structures need be neither presentable nor complete.", rule = "Δ any signature" },
-  { proof = "The premise of (nat) is over exactly Γ, Σ.", rule = "c is any term whose context is exactly Γ, Δ", in = "notes/ad-hoc-primitives.md" },
-  { proof = "h is always a morphism, never a cell between morphisms.", rule = "h : σ → τ", in = "notes/ad-hoc-primitives.md" },
-  { proof = "State (nat) and (nat-β) for a multimap or a cell c between multimaps, with the type that the program gives:", rule = "c : a → b  or  c : a ≡ b,   a, b between such multimaps", in = "notes/reviews/opaque-unfolding-check-2026-12-23.md" },
+  { proof = "S⃗ over Γ, and T a covariant expression of the sheet's grammar in the carriers of Δ, whose terms may mention τ and h.", rule = "**All its sources are over Γ, and its target is a covariant expression in the carriers B**" },
+  { proof = "**(ii) holds for any terms**, including ends that pass through objects which are not covariant", rule = "the ends of C are any terms" },
+  { proof = "The only way to get one would be a lax morphism, and Δ^σ has none.", rule = "for every τ and h : σ → τ" },
 ]
 
 [[rule]]
 name = "nat-β"
-read = "e08c36454d8f"
-proof = "notes/theorem-r-proof.md"
-proves = "**(nat-β) at every identity.**"
+read = "bc1150ef6a04"
+proof = "notes/reviews/morphisms-by-contraction-check-2026-12-23.md"
+proves = "Then old (nat-β) makes the moves trivial, and p⟨1_σ⟩ ≡ p."
 conditions = [
-  { proof = "- The clause at every 1_σ excludes the second reading.", rule = "the same c,   σ : Δ[A]", in = "notes/ad-hoc-primitives.md" },
+  { proof = "p : C[σ, 1_σ] is a term over Γ, so its value is constant along Λ", rule = "the same C and p" },
 ]
 
 # ---- The full image (chapter 6 §6.8) ----
@@ -349,7 +347,7 @@ proof = "notes/marks-soundness.md"
 proves = "*closure*: precomposition with any map preserves"
 conditions = [
   { proof = "the mixed cells of the larger block include the old ones", rule = "every cut into L, P, Q or R has the gap condition for the enlarged blocks" },
-  { proof = "a cut that empties a block concludes nothing", rule = "with P, Q nonempty blocks", in = "notes/kernel-coverage.md" },
+  { proof = "a cut that empties a block concludes nothing", rule = "with P, Q nonempty blocks", in = "notes/archive/kernel-coverage-with-marks-2026-12-22.md" },
 ]
 
 [[rule]]
@@ -467,7 +465,7 @@ none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
 name = "lift→"
-read = "2eceb1bfd1e9"
+read = "068e96b85a0a"
 proof = "notes/arrows-into-limits-as-shapes.md"
 proves = "## 3. (pairs) gives the clause"
 conditions = [
@@ -485,8 +483,15 @@ where = ["Let Δ = (Δ₀, r) be a cone without a `grpd_k` datum"]
 none = "The conditions are those of (lift→), whose cone it speaks of."
 
 [[rule]]
+name = "nat-c"
+read = "5bf90218400c"
+proof = "notes/morphisms-by-contraction.md"
+proves = "1. **The old (nat).** For c : (S⃗ ▸ T) over Γ, Δ, take C := (c[σ] ; T(h) ≡ S⃗(h) ; c[τ])."
+none = "It is (nat) at one type, whose sources are over Γ and whose target is T(B)."
+
+[[rule]]
 name = "higher"
-read = "818761f22de5"
+read = "424966bc1fbb"
 proof = "notes/higher-from-lemma-u.md"
 proves = "Then there is v : u → u′ with π ∘ v ≡ θ, relative to b."
 conditions = [

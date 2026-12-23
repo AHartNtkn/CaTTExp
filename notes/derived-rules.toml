@@ -130,12 +130,11 @@ proof = "notes/cylinder-induction.md"
 # ---------------------------------------------------------------- first and last structures
 
 [[rule]]
-name = "nat for cells"
-proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
+name = "nat-c"
+proof = "notes/morphisms-by-contraction.md"
 [rule.uses]
-"shape" = "By (shape), c is a multimap rec c"
-"nat" = "(nat) for maps gives"
-"nat-β" = "both are the coherence cell, by (nat-β) for rec c and for u"
+"nat" = "1. **The old (nat).** For c : (S⃗ ▸ T) over Γ, Δ, take C := (c[σ] ; T(h) ≡ S⃗(h) ; c[τ])."
+"nat-β" = "contracted along T(1) ≡ 1 and S(1) ≡ 1, which are (nat-β)"
 
 [[rule]]
 name = "shape"

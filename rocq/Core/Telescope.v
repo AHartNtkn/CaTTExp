@@ -166,8 +166,8 @@ Proof.
     repeat match goal with H : _ && _ = true |- _ => apply andb_true_iff in H as [? ?] end;
     repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => specialize (H h) end;
     try (simpl; congruence).
-  match goal with |- _ = former ?k ?d ?s => change (put_tm (tm_image m k (map_data m d)) (map_sub m s) = former k d s) end.
+  match goal with |- _ = former ?k ?d ?s => change (put_tm (tm_image m k d (map_data m d)) (map_sub m s) = former k d s) end.
   rewrite H, H0. destruct (term_rows K T k d) as [r|] eqn:found; [|discriminate]. apply Nat.eqb_eq in H1.
-  rewrite (separate_itself T defs _ _ _ apart found). cbn [put_tm]. rewrite H1, Nat.eqb_refl. cbn [tm_in]. rewrite ids_in by lia. cbn [andb subst_tm]. now rewrite <- H1, compose_ids.
+  rewrite (separate_itself T defs _ _ _ _ apart found). cbn [put_tm]. rewrite H1, Nat.eqb_refl. cbn [tm_in]. rewrite ids_in by lia. cbn [andb subst_tm]. now rewrite <- H1, compose_ids.
 Qed.
 End Rooted.

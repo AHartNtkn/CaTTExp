@@ -1,6 +1,6 @@
 # Fib(X) by its lifts: α represents the arrows out of e over f
 
-*2026-12-23, "Decide whether the kernel needs marks". Argument level, by one author, and **this form is not read yet**. The condition j, in the form with u, was read and confirmed by "Extend classifiers and fibration colimits" (`reviews/fib-as-adjunction-check-2026-12-23.md`). It proposes a smaller form of Fib(X) than `fib-as-adjunction.md` §0 (third correction). "Settle the kernel mark judgment" ran its three tests against it and found no failure. Composites are written in the order of the arrows: f ; g is f first. t ◃ ℓ is t followed by the cell ℓ, and ℓ ▹ p is ℓ followed by p.*
+*2026-12-23, "Decide whether the kernel needs marks". Argument level, by one author, and **read, and right** ("Extend classifiers and fibration colimits", `reviews/fibrations-by-lifts-check-2026-12-23.md`; its points are written in). It proposes a smaller form of Fib(X) than `fib-as-adjunction.md` §0 (third correction). "Settle the kernel mark judgment" ran its three tests against it and found no failure. Composites are written in the order of the arrows: f ; g is f first. t ◃ ℓ is t followed by the cell ℓ, and ℓ ▹ p is ℓ followed by p.*
 
 ## 1. The form
 
@@ -20,13 +20,20 @@ P  :   v  ↦  ( (t ◃ ℓ) ; v ,   |t ◃ o|⁻¹ ; (v ▹ p) ,   the cell fro
 ```
 - **j reads:** to give an arrow out of α(e₀, f) is to give an arrow a out of e₀ and a factorisation of its image through f. So α(e₀, f) with ℓ represents "arrows out of e₀ over f".
 - **The parameter W stands on the left.** The cells a, k and v are cells between maps out of W, so maps out of W ⊗ ⟦D¹⟧. This is needed for t ◃ ℓ, and it is the same choice as in (DESC-maps).
-- **P is a map of whole objects**, so j speaks about every W, lax families included. This is what fixes the naturality cells of ℓ. The pointwise reading (one map of homs for each point of T E × E) is not enough (§3 (b)).
+- **P is a map of whole objects over T E × E**, and Inv(P) is a cell L ≡ Q with |–| ≡ P. The parameter W is an entry of the signatures of L and Q, so it is generic: j speaks about every W, lax families included, and not about points W = ⊤. The part r of a point of Q has type ≡, not →. Both are conditions of the statement: at W = ⊤ alone, test (b) of §3 would pass. The same reading is what the soundness proof uses (`cells-and-fib-soundness.md`, Theorem 2). This is what fixes the naturality cells of ℓ. The pointwise reading (one map of homs for each point of T E × E) is not enough (§3 (b)).
 - Everything here is a limit, a coherence, or Inv. There is no connection on ⟦D¹⟧ and no square with a prescribed boundary.
 - The cartesian variance has T E := X ↓ p, ℓ : α → pr, and L, Q with their cells reversed.
 
 **In one word: ℓ is a lift.** For any cell φ : g ; p → f with g : T → E and f : T → X, a *lift* of φ is α : T → E, o : α ; p ≡ f, ℓ : g → α, c : (ℓ ▹ p) ; |o| ≡ φ and Inv(P), with P : L → Q as below and T, g, f, φ in place of T E, pr, cod, uni. So Fib(X) says: *uni has a lift*. A lift of any other cell into p is then a restriction of this one.
 
-**A map of fibrations** over b : X → X′ is h : E → E′, s : h ; p′ ≡ p ; b, and Inv(c_h), where c_h : T h ; α′ → α ; h is the cell that j′ gives from the point (ℓ ▹ h, k, r) of Q′ at t := T h, e := α ; h. Here k and r come from o, s and c. It is a property. The same condition without c_h: **ℓ ▹ h is a lift** of the cell (pr ; h) ; p′ → cod ; b that uni and s give. Its P is P′ restricted along T h, after composition with c_h, so by the argument of §2 it is invertible exactly when c_h is. This form needs no inverse of P′ in its statement, and it is the one to encode.
+**A map of fibrations** over b : X → X′ is h : E → E′ and s : h ; p′ ≡ p ; b such that **ℓ ▹ h is a lift**: of the cell φ : (pr ; h) ; p′ → cod ; b with φ := |pr ◃ s| ; (uni ▹ b), with α ; h, the o′ and c′ that o, s and c give, and its own Inv(P_h). This is the only statement of it, and it is a property.
+*Remark.* Let c_h : T h ; α′ → α ; h be the cell that j′ gives from ℓ ▹ h. Then P_h is P′ restricted along T h after composition with c_h, so Inv(P_h) holds iff Inv(c_h) does (`reviews/fibrations-by-lifts-check-2026-12-23.md`, B-2). c_h is not used in the statement: it applies the inverse of P′, and its type is right only after moves along cells of type ≡ (`decidability-new-kernel.md` §4.5).
+
+**The cell from c, as a term.** The part r of P v is
+```
+((t ◃ ℓ) ; v) ▹ p  ≡  ((t ◃ ℓ) ▹ p) ; (v ▹ p)  ≡  ((t ◃ φ) ; |t ◃ o|⁻¹) ; (v ▹ p)  ≡  (t ◃ φ) ; k
+```
+up to associativity. The first and the last step are coherences over pasting contexts. The middle one is one instance of the coherence rule over a context in which o and c are contracted, whiskered with v ▹ p. `rocq/Core/FibData.v` has all of them (`P_r`, and `im_o`, `im_l`, `im_c` for a map of fibrations), and the contexts are checked there.
 
 ## 2. It is a property of (E, p), in every dimension
 
@@ -34,7 +41,7 @@ Let y be the point (ℓ, |o|⁻¹, r_c) of Q over t := 1, e := α, with r_c the 
 
 1. *P acts by composition.* For v over (t, e), P(v) is (t ◃ y) followed by v. If w : e → e′ is a further cell, P(v ; w) ≡ P(v) ; w, by associativity and by interchange inside a hom.
 2. *Two choices are joined.* Let (α, y) and (α′, y′) both have Inv(P), Inv(P′). Take W := T E and t := 1. Since P is invertible over T E × E, there is v : α → α′ with y ; v ≡ y′, and v′ : α′ → α with y′ ; v′ ≡ y. Then P(v ; v′) ≡ y ; v ; v′ ≡ y ≡ P(1). So v ; v′ ≡ 1 by invertibility of P, and in the same way v′ ; v ≡ 1.
-3. *The join is unique at every level.* The type of v with y ; v ≡ y′ is a fibre of an invertible map, so it is contractible. Invertible cells v are the cells of type ≡ (Lemma E), so the type of pairs (α, y) with Inv(P) has contractible types of ≡-cells between any two elements.
+3. *The join is unique at every level.* The type of v with y ; v ≡ y′ is a fibre of an invertible map, so it is contractible. Invertible cells v are the cells of type ≡ (`descent-finite-colimits.md`, Lemma E), so the type of pairs (α, y) with Inv(P) has contractible types of ≡-cells between any two elements.
 4. Inv(k) and Inv(P) are properties. ∎
 
 This is the Yoneda argument at the one instance W := T E, t := 1, where j says that ℓ : pr → α is cocartesian relative to p, as a cell between maps T E → E (`reviews/fib-as-adjunction-check-2026-12-23.md`, last section). The naturality cells of ℓ in every dimension are parts of that one cell, so nothing is said about T E being the colimit of its cells. I do not claim that this instance alone gives Inv(P) at every t: base change and transport use j at other t, and restriction along t is not known to keep a cell cocartesian.
@@ -61,11 +68,11 @@ A cell into f*E is a cell into E, a cell into Y, and a cell of type ≡ between 
 ```
 S₁ :   the square with sides   f,  g,  1_y ▹ q,  f ; g   and filler the unit coherence   f ; g → (1_y ▹ q) ; (f ; g)
 ```
-as a cell between two maps out of W ⊗ ⟦D¹⟧. This is a square whose filler is invertible: the fold of ⟦D¹⟧ ⊗ ⟦D¹⟧ onto two composable arrows. The kernel has the boundary and the filler. The step from them to a map out of W ⊗ ⟦D¹⟧ ⊗ ⟦D¹⟧ is the shape-pair row, which is open. For j, the arrows of T Y have to be read back as two sides and a filler, which is the same row in the other direction.
+as a cell between two maps out of W ⊗ ⟦D¹⟧. This is a square whose filler is invertible: the fold of ⟦D¹⟧ ⊗ ⟦D¹⟧ onto two composable arrows. The kernel has the boundary and the filler. The step from them to a cell into T Y is **(lift) at a 1-cell of cones**, for the cone T Y (`cells-of-structures.md` §5): the cell of cones has components 1_y and g and the unit as its part at the directed entry. For j, the arrows of T Y are read back as two sides and a filler, which is (unit) at cells. `fibrations-from-cells.md`, Proposition 1, has the proof. The shape-pair row for ⟦D¹⟧ ⊗ ⟦D¹⟧ gives the same.
 
 **The comma projections: S₁ again, nothing new.** For f : A → X and g : B → X, the projection (f ↓ g) → B is the base change along g of the free fibration cod : T A → X of f. By the base change above it needs only S₁. The projection to A is the cartesian case, by duality.
 
-So the only missing input is S₁ and its inverse reading. It is needed for examples, not for the definition, nor for 1_X, base change or composites.
+So T Y and the comma projections are fibrations given (lift) and (unit) at cells, or given the shape-pair row. The definition, 1_X, base change and composites need neither.
 
 ## 5. Comparison with the form with u, v and j₀
 
@@ -75,24 +82,24 @@ So the only missing input is S₁ and its inverse reading. It is needed for exam
 - With d contracted, κ is a cell between uni and (ℓ ▹ p) ; |o|. j₀ makes it invertible, so κ is a c. **That is why j₀ is not needed:** c is stated with ≡.
 - P_u is P.
 
-So (u, v, j₀) and (ℓ, c) are the same data, once a square is the same as its boundary with a filler. That equivalence uses the shape-pair row, both ways. The form of §1 does not, and that is a reason to prefer it: it can state 1_X, base change and composites from the present rules, and the form with u can not.
+So (u, v, j₀) and (ℓ, c) are the same data, once a square is the same as its boundary with a filler. That equivalence uses (lift) and (unit) at cells, both ways. The form of §1 does not, and that is a reason to prefer it: 1_X, base change and composites are given in it by coherences and limits alone.
 
 **The counterexample in `reviews/fib-as-adjunction-check-2026-12-23.md`, F1, is withdrawn there.** Its u^γ is not a lax transformation. Take the square w := (x, 1, id_x) from the arrow x to the arrow 1. The filler of the first composite at w contains γ_x, and that of the second contains γ_1 = id, so naturality asks for a cell σ with σ composed with γ_x = z equal to id_x. There is none. The conclusion, that (u, v, i₁, i₂) is not a property, still holds, with another example:
-- Let X have two objects 0, 1, with Hom(0, 1) := C a category, trivial endo-homs and no map 1 → 0. It is checked in Rocq, with the three tests of §3 for bicategories (`rocq/Design/FibrationTests.v`, in review).
+- Let X have two objects 0, 1, with Hom(0, 1) := C a category, trivial endo-homs and no map 1 → 0. It is checked in Rocq, with the three tests of §3 for bicategories (`rocq/Design/FibrationTests.v`).
 - Let G : C → C be a functor with γ : 1 → G and s : G → 1 natural and γ ; s = 1. Then u at an arrow f ∈ C is the square with sides f, G f, identities, and filler γ_f. At a square φ : f → f′ of arrows in C its naturality cell is G φ. At a square from 1₀ to f′ it is φ ; γ, at one from f to 1₁ it is s ; φ, and at one from 1₀ to 1₁ it is φ. The laws are the naturality of γ and s and γ ; s = 1.
 - u is the identity on 1₀ and 1₁, so i₁ and i₂ hold. For G = 1 it is the canonical u. The two are joined only if γ is invertible.
 - C := Set, G A := A × {0, 1}, γ a := (a, 0), s the projection. γ is not invertible.
 
 ## 6. What it gives, and what is open
 
-- **Transport.** For a cell ĉ : s ; p → x of maps B → X, tr := ⟨s, ĉ⟩ ; α and λ := ⟨s, ĉ⟩ ◃ ℓ. (tr-lift), with its uniqueness at every level, is j. (tr-cc) follows.
+- **Transport.** For a cell ĉ : s ; p → x of maps B → X, tr := ⟨s, ĉ⟩ ; α and λ := ⟨s, ĉ⟩ ◃ ℓ. (tr-lift), with its uniqueness at every level, is j at t := ⟨s, ĉ⟩, so it uses P at every t and not the instance t = 1 only. (tr-cc) follows.
 - **Descent** uses α, ℓ, j and Inv(c_h). I have not gone through its proofs again with this form.
 
 | Item | Owner |
 |---|---|
-| A reading of §§1–5 | "Extend classifiers and fibration colimits", asked by the coordinator |
+| A reading of §§1–5 | done, `reviews/fibrations-by-lifts-check-2026-12-23.md` |
 | The sheet §7, after the reading | "Make the kernel uniform in CaTT style" |
 | Rocq: the tests are done for bicategories. Next, Fib(X) as a context | this thread |
 | Descent proofs read with ℓ and j | "Settle the kernel mark judgment" |
-| S₁ and the shape-pair row | the owner of that row |
+| S₁: the case k = 1 of (lift) and (unit) at cells, for the cone T Y | done, `fibrations-from-cells.md` Proposition 1 |
 | Soundness in Cat_ω | "Prove the whole kernel sound" |

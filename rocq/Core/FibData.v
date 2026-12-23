@@ -10,6 +10,10 @@
      L : t : W → T,  e : W → E,  v : t ; α → e
      Q : t, e,  a : t ; g → e,  k : t ; f → e ; p,  r : a ▹ p ≡ (t ◃ φ) ; k
      P v = ((t ◃ ℓ) ; v,  t ; f ≡ t ; α ; p → e ; p,  from c)      ([P_a], [P_k], [P_r]).
+   W is an entry of the signatures of L and Q ([out_sig], [below_sig]), so P is a map of
+   whole objects and its inverse, L ≡ Q with |–| ≡ P, speaks about every W. Read at W = ⊤ only,
+   it would accept the lift of Design/FibrationTests.v §8 whose naturality cell is not
+   invertible. The entry r has type ≡.
    Fib(X) is E, p : E → X and a lift of the cell uni : pr ; p → cod of the lax comma T E.
    A map of fibrations over b : X → X′ is h : E → E′, s : h ; p′ ≡ p ; b and an inverse of
    the P of the data (α ; h, o′, ℓ ▹ h, c′) over the cell (pr ; h) ; p′ → cod ; b that uni and s

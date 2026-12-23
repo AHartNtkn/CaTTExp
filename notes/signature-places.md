@@ -1,6 +1,6 @@
 # Signatures: one condition on places, and the core without an exception
 
-*2026-12-23, ledger S122. By "Make the kernel uniform in CaTT style". Argument level, **unread**. The sheet is not changed yet. The question: sheet §6 has separate conditions on signatures (the covariant grammar, `lim`, "exactly one linear source", N ×_P X, the `grpd_k` datum on a last carrier, the displayed base, the polarity of (nat)), and most recent soundness gaps were in one of them. Can they be said once? f ; g is f first, I = ⟦D¹⟧.*
+*2026-12-23, ledger S122. By "Make the kernel uniform in CaTT style". Argument level. **§§2 and 3 are read and hold** (`reviews/signature-places-check-2026-12-23.md`; T-1 to T-5 and B-1 are written in). Compared with a researcher's version in `three-researcher-notes-judged.md`. The sheet is not changed yet. The question: sheet §6 has separate conditions on signatures (the covariant grammar, `lim`, "exactly one linear source", N ×_P X, the `grpd_k` datum on a last carrier, the displayed base, the polarity of (nat)), and most recent soundness gaps were in one of them. Can they be said once? f ; g is f first, I = ⟦D¹⟧.*
 
 ## 0. Result
 
@@ -76,7 +76,7 @@ It is a context extension: the carrier, then a variable of a fixed family over i
 d : S⃗ → X over w           w : (S⃗ ▸ B) a term over the earlier entries        stands for   d,  o_d : d ; p ≡ w
 r : u → v over ω           ω : w_u → w_v                                         stands for   r,  o_r : r ▹ p ≡ ω, moved along the cells o of u and v
 ```
-and the same for ≡. The display p and the cells o are the only parts that end in an object over Γ. Morphisms are ordinary morphisms, which preserve p and every o. This is how the sheet writes its instances already: "j : G → X over g", "d over X × X".
+and the same for ≡. Here w_u, the *over* of a term u, is u ; p moved along the cells o of the operations in u, by recursion on u. The display p and the cells o are the only parts that end in an object over Γ. Morphisms are ordinary morphisms, which preserve p and every o. This is how the sheet writes its instances already: "j : G → X over g", "d over X × X".
 
 *The two forms agree.*
 1. *From t to w.* Given t, with B its carrier and d♭ its entry at d, put w := S⃗(!) ; d♭. The entry of ! at d is o_d.
@@ -106,21 +106,21 @@ So this is a last signature **already by the present sheet, without the exceptio
 
 *⇒* is Theorem C′ of `groupoid-on-the-left.md` at W := I (read; no (C1′) is needed there).
 
-*⇐.* Let k invert can. Let a : x → y be the universal arrow of X. Its parameter V := [I, X] is not written. Let S := X ⊗ I, with ends ι₀, ι₁ : X → S and generating cell c : ι₀ → ι₁.
+*⇐.* Let k invert can. Let a : x → y be the universal arrow of X. It is a cell between maps out of V := [I, X], and **every step below is a statement about maps out of V.** This matters: arrows that are invertible at points do not make a groupoid, and Inv(ev₁) at V includes the naturality cells. V is left out of the formulas only. Let S := X ⊗ I, with ends ι₀, ι₁ : X → S and generating cell c : ι₀ → ι₁.
 
-1. *The square of a is invertible.* Let □ be the square of c at a, a 2-cell between c_x ; ι₁(a) and ι₀(a) ; c_y. Its image in X × I is a pair: in each component one of the two directions is constant, so the image is invertible. k is a map and k ∘ can ≡ 1, so □ is invertible.
+1. *The square of a is invertible.* Let □ be the square of c at a, a 2-cell between c_x ; ι₁(a) and ι₀(a) ; c_y. Its image in X × I is a pair: in each component one of the two directions is constant, so the image is invertible. Invertibility of a cell into a product is tested on its components, by arrows into a limit, and the components are read off by (tensor) at the shapes. By can ; k′ ≡ 1, □ is the image of that cell under k′, up to unitors. So □ is invertible.
 2. *A family over S.* Use (effective) at → with A := X and
    - E₀ := X, over X by 1;
    - E₁ := X × X, over X by the first projection;
    - h := (1, 1) : X → X × X, the diagonal, over X.
 
    This gives a fibration G → S with ends E₀ and E₁. The leg (X ⊗ I) ×_X E₀ → G is a map M : S → G, a section. At the end 0 it is the inclusion of E₀, and at the end 1 it is h followed by the inclusion i₁ of E₁.
-3. *Some lifts.* M(c_x) and M(c_y) are lifts (`descent-one-rule.md` §2). M(ι₀ a) is a lift, since every arrow of E₀ = X is a lift of itself. The arrow (a, 1) : (x, x) → (y, x) of E₁ is a lift of a, since E₁ → X is a base change of X → ⊤. Base change takes lifts to lifts, and composites of lifts are lifts. So
+3. *Some lifts.* M(c_x) and M(c_y) are lifts (`descent-one-rule.md` §2). M(ι₀ a) is a lift, since every arrow of E₀ = X is a lift of itself. The arrow (a, 1) : (x, x) → (y, x) of E₁ is a lift of a, since E₁ → X is a base change of X → ⊤. These are lifts in G, because the ends of G are E₀ and E₁ (the clause of (effective)), an invertible map over the base preserves lifts, and ι₀*G → G and ι₁*G → G preserve lifts by (base-change). Composites of lifts are lifts. So
    ```
    λ₁ := M(ι₀ a) ; M(c_y)     is a lift of   ι₀(a) ; c_y,
    λ₂ := M(c_x) ; i₁(a, 1)    is a lift of   c_x ; ι₁(a).
    ```
-4. *Compare.* M is a map, so M(□) is invertible, over □. It joins M(c_x) ; i₁(a, a) and λ₁. And (a, a) ≡ (a, 1) ; (1, a), so λ₂ ; i₁(1, a) ≡ λ₁ over □. By step 1 the arrows under λ₁ and λ₂ are joined by □. So i₁(1, a) is the comparison of two lifts of one arrow, and it is invertible, by (tr-cc).
+4. *Compare.* M is a map, so M(□) is invertible, over □. It joins M(c_x) ; i₁(a, a) and λ₁. And (a, a) ≡ (a, 1) ; (1, a), so λ₂ ; i₁(1, a) ≡ λ₁ over □. By step 1 the arrows under λ₁ and λ₂ are joined by □. Move λ₁ along □⁻¹. It stays a lift, and now both lie over one arrow. So i₁(1, a) is the comparison of two lifts of one arrow, and it is invertible, by (tr-cc).
 5. *Read off a.* i₁(1, a) lies over an identity, and E₁ is the restriction of G to the end 1. So (1, a) is invertible in X × X, and its second component a is invertible. By (eqv) a is some |c|. ∎
 
 *In words.* The transport of the family along c sends x to x. If the squares of c are invertible, transport commutes with arrows, so (a, a) has to be a lift. The lifts are the pairs (a, invertible).
@@ -129,7 +129,7 @@ So this is a last signature **already by the present sheet, without the exceptio
 
 > **Corollary.** Core(Y) is a groupoid. A groupoid G with a map to Y has the entries k, k′ by ⇒, so the map factors through ι. ι is monic as before. So the new Core(Y) is the old one.
 
-**No circle.** Step 2 uses the type of (effective), Fib, transport, and `descent-one-rule.md` §2, which rests on Π(E, Z) and (universal) at ≡. These are last structures and (tensor). I searched these notes and found no use of Core, (img), (cells) or of a groupoid. The two rules whose types mention Core come after. *This is the point to read hardest.*
+**No circle.** Step 2 uses the type of (effective), Fib, transport, and `descent-one-rule.md` §2, which rests on Π(E, Z) and (universal) at ≡. These are last structures and (tensor). I searched these notes and found no use of Core, (img), (cells) or the clause. One groupoid enters, by definition: X → ⊤ is a fibration by the `grpd_1` datum of ⊤. The two rules whose types mention Core come after. (Read.)
 
 ### 3.3 The comparison
 
@@ -163,7 +163,7 @@ T := μ( X over Y;   d : (Core(C_k Y), ⟦Dᵏ⟧ ▸ X) over ev;   π₁ ≡ π
 ```
 The second entry makes X → Y monic. A map from an (∞,k)-category to Y factors through T, by (cells) at T_W → W and initiality. What is not proved is that the cells of T above dimension k are invertible. That is the same step that `k-core-theorem.md` does by computing homs.
 
-**Until that is read,** the clause can be stated at k ≥ 2 only, or for all k. If the proof does not carry over, the row "the (∞,k)-core for k ≥ 2" is the reason for the clause, and the only one.
+**Update.** The proof does not carry over, since it tests at generic points. `k-core-by-classifier.md` has a new proof for the present rules, unread. It does not cover a last signature whose carrier has the datum and also stands in a target, or one with several carriers. I searched the notes and the spec and found no use of either. If that proof fails, the clause stays for k ≥ 2, in the researcher's form (`three-researcher-notes-judged.md` §1).
 
 ## 5. Tests
 
@@ -210,7 +210,6 @@ I have not gone through every signature that is written inside the proofs of the
 
 ## 7. To be read
 
-1. §3.2, steps 3 to 5, and "No circle".
-2. §2, the step from w to t, at cells.
-3. §1.2, for the signatures inside the proofs of the 53 rows.
-4. `k-core-theorem.md` against the present rules (§4).
+1. Done: §§2 and 3.
+2. §1.2, for the signatures inside the proofs of the 53 rows.
+3. `k-core-by-classifier.md` (§4).

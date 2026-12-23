@@ -524,6 +524,7 @@ proof = "notes/u-coprod-and-set-grpd-terms.md"
 [rule.uses]
 "O-init-g at k = 1" = "By Lemma S, 2 is `grpd_1`, so §3 gives `cocart` evidence for g"
 "certificate for groupoidal bases, Y → ⊤ included" = "implicit: §3 is the certificate for a groupoidal base, with the meet as counit"
+"CONN" = "Today the mark comes from (CONN)"
 "DESC₀" = "DESC₀ on Γ₂ with γ = (⊤, ⊤) glues them to G → 2"
 "DESC_{k+1}" = "DESC₂, with (LIFT-inv), gives `inv` cells"
 "DESC-univ" = "DESC-univ makes κ_W : W_a ⊔ W_b → G_W `inv`"

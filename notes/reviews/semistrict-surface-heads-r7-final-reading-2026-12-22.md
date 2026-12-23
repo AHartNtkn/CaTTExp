@@ -1,6 +1,6 @@
 # Final reading of semistrict-surface-heads-r7 (2026-12-22)
 
-*By "Check the strict inner interchange proof", which had not read the request before. Ledger S66(c). The text read is `conjectures/outbox/semistrict-surface-heads-r7.md` as of PR 2098.*
+*By "Check the strict inner interchange proof", which had not read the request before. Ledger S66(c). The text read is `archive/conjectures/retired/semistrict-surface-heads-r7.md` as of PR 2098.*
 
 **Verdict.** The text of PR 2098 had a counterexample to Q1 in dimension 1 (§1), by hand; its raw-syntax step is checked by `semistrict-surface-heads-r7-final-reading-check-2026-12-22.py`. The cause is an omission in the request, not in the kernel: spec §1.1's table already makes evidence display the cell it is about. The display lemma was false as stated (§2). One sentence about certificates allowed a second counterexample (§3). All three are fixed in the request. I found no counterexample to the fixed text (§4).
 

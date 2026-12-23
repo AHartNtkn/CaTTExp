@@ -2,6 +2,8 @@
 
 *2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request, after D-1 of `reviews/wanted-results-literature-check-2026-12-23.md`. Argument level, **unread**. The statement is Proposition D of `groupoid-on-the-right.md` §9: if C has `grpd_k`, then the top cell of t : (X, ⟦Dʲ⟧, Y ▸ C), j ≥ k, is invertible in its gap. Lemmas F and G are those of `k-core-by-classifier.md` §1, as corrected (P-1 of `reviews/k-core-by-classifier-second-reading-2026-12-23.md`). Throughout, [K, Z] := Z/K, with W-points (W, K ▸ Z), and K\Z has W-points (K, W ▸ Z).*
 
+*Added later the same day:* `groupoid-on-the-right.md` §9 has a new proof of Proposition D, by induction on cubes instead of k (unread). It does not need the missing lemma of §3.
+
 ## 0. Result
 
 - **The statement is true in C**, so there is no counterexample (§4).

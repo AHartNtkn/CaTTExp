@@ -119,6 +119,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
 - [t-init-terms-plan.md](t-init-terms-plan.md): building the term trinit in the native checker, step by step, with owners.
+- [eqv-checker.md](eqv-checker.md): the ≡ layer of the kernel without marks (S101) in the native checker: what is built, and the order of the rest.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
 - [truncation-descent-derivation.md](truncation-descent-derivation.md): descent along truncations (DESC-tr) from finite descent and INIT (checked).

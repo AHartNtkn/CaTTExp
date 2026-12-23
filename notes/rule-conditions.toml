@@ -216,16 +216,17 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "c78c2a465cb2"
+read = "9ce887996544"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
   { proof = "**First: targets over Γ.**", rule = "[σ] : υ → σ if Δ is first", in = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md" },
+  { proof = "**This is for entries whose source is X.** At A\\ᵐC a lax transformation would lift.", rule = "is a cell of dimension j ≥ 1 between multimaps with source X", in = "notes/cells-of-structures.md" },
 ]
 
 [[rule]]
 name = "unit"
-read = "8a5b59bdb7e7"
+read = "ca5e83112167"
 proof = "notes/reviews/sheet-as-one-design-s2-check-2026-12-23.md"
 proves = "The clause [f ; υ] ≡ f does, and it is enough."
 where = ["**Structures in multimaps.** In two cases a structure σ may be taken in multimaps"]
@@ -405,7 +406,7 @@ conditions = [
 
 [[rule]]
 name = "OP-inv"
-read = "97fab997f0ad"
+read = "3ae9866c3be5"
 proof = "notes/kernel-without-marks.md"
 proves = "> **Proposition 4.1.** t is `ps` iff □_t is invertible."
 where = ["**Pseudo cells.** t is pseudo iff", "a coherence of the operation case is invertible if its top generators are"]
@@ -489,15 +490,47 @@ conditions = [
 # ---- Descent (sheet §7) ----
 
 [[rule]]
-name = "DESC"
-read = "dc50bdafa077"
-proof = "notes/descent-and-what-it-gives.md"
-proves = "**(DESC) Gluing along a cell of type T**, for T one of → and ≡."
+name = "universal"
+read = "0dc4d782e1e6"
+proof = "notes/descent-comparison-form.md"
+proves = "- **(universal)** For F : Fib(S) with ends E₀, E₁ and transport t := tr_c, the map L(t) → E given by the lifts e → t(e) and by E₁ → E is invertible."
 conditions = [
-  { proof = "At T = → the map e is **arbitrary**: no Inv of its comparison.", rule = "(e any map over A)" },
-  { proof = "and, if T is ≡, Inv(e).", rule = "and, if T is ≡, Inv(e)" },
-  { proof = "**Levels k ≥ 1, for any two fibrations.**", rule = "It holds for **any** two fibrations over S_T, not only glued ones" },
-  { proof = "The same rule holds for Fib⁻, the cartesian fibrations", rule = "The sign v ∈ {+, −} is a parameter of descent." },
+  { proof = "2. (universal) presents the total object by E₀ ⊗ I with its vertical squares inverted, and not by the pullback (A ⊗ I) ×_A E₀.", rule = "It is E₀ ⊗ I with its vertical squares inverted, glued to E₁ along h" },
+  { proof = "*A general span at →* is a cylinder glued at its ends along ≡, so the cylinder and the checked case ≡ are enough.", rule = "so the cylinder is the only base needed at →" },
+  { proof = "The cartesian images are used too, written (universal)⁻.", rule = "So soundness at v = − follows from v = +. The kernel has no term for the duality, so both signs are in the rules." },
+]
+
+[[rule]]
+name = "effective"
+read = "c03ff60fc4c8"
+proof = "notes/descent-comparison-form.md"
+proves = "- **(effective)** For any h, L(h) → S has a fibration structure, the maps E_k → ι_k*L(h) are invertible, **and the canonical vertical comparison tr_c ⇒ h is invertible.**"
+conditions = [
+  { proof = "For fibrations E₀, E₁ over A and **any** map h : E₀ → E₁ over A put", rule = "and **any** map h : E₀ → E₁ over A" },
+  { proof = "1. (effective) also says that the transport of the glued family is the given map.", rule = "at T = → :  Inv of the canonical vertical comparison tr_c ⇒ h" },
+  { proof = "For data F_B, F_C, e as in (DESC), let E be that colimit of the totals.", in = "notes/what-could-still-go.md", rule = "h : j*E_B → k*E_C over A, with Inv(h)" },
+]
+
+[[rule]]
+name = "DESC"
+read = "1d3e6e5aa173"
+proof = "notes/what-could-still-go.md"
+proves = "*Proof.* (DESC) is (effective), with ζ the cell of the pushout."
+conditions = [
+  { proof = "**Corollary 1.** With the case ≡ this gives (DESC) and (DESC-maps) for every span at both types.", in = "notes/descent-comparison-form.md", rule = "(e any map over A)" },
+  { proof = "For data F_B, F_C, e as in (DESC)", rule = "and, if T is ≡, Inv(e)" },
+]
+
+[[rule]]
+name = "DESC-maps"
+read = "cbb9ca4786b6"
+proof = "notes/descent-comparison-form.md"
+proves = "> **Theorem.** (universal), (effective), their cartesian images and the case ≡ give (DESC-maps) at the cylinder S = A ⊗ I"
+conditions = [
+  { proof = "Fib(F, F′) has to be ∀(m : (W, E ▸ E′), …), with source W ⊗ E.", in = "notes/reviews/descent-maps-finite-form-check-2026-12-23.md", rule = "with the parameter on the left" },
+  { proof = "Write Inv(c_m) as the pair c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α), r : |c′| ≡ c_m.", in = "notes/reviews/descent-maps-finite-form-check-2026-12-23.md", rule = "c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α),   r : |c′| ≡ c_m" },
+  { proof = "for F, F′ over S, a map of fibrations F → F′ is a pair of maps of fibrations h₀ : E₀ → E₀′, h₁ : E₁ → E₁′ with a cell σ : t′ h₀ ≡ h₁ t of maps over A.", rule = "P := Map_A(j*E_B, k*E′_C)" },
+  { proof = "A parameter W is put into the target", rule = "It holds for **any** two fibrations over S_T, not only glued ones" },
 ]
 
 # ---- Transport and fibrations (sheet §11) ----
@@ -565,14 +598,3 @@ conditions = [
   { proof = "Let h′ : a ↓ C → E be any map of fibrations", rule = "every map of fibrations a ↓ C → E" },
 ]
 
-[[rule]]
-name = "DESC-maps"
-read = "971f76ad3f19"
-proof = "notes/reviews/descent-maps-finite-form-check-2026-12-23.md"
-proves = "Right, with one repair (D1-a, the side of the parameter) and one precision (D1-b, how Inv is an entry)."
-conditions = [
-  { proof = "Fib(F, F′) has to be ∀(m : (W, E ▸ E′), …), with source W ⊗ E.", rule = "with the parameter on the left" },
-  { proof = "Write Inv(c_m) as the pair c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α), r : |c′| ≡ c_m.", rule = "c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α),   r : |c′| ≡ c_m" },
-  { proof = "P := Map_A(j*E_B, k*E′_C), all maps over A", rule = "P := Map_A(j*E_B, k*E′_C)" },
-  { proof = "for maps between any two fibrations over the glued base", rule = "It holds for **any** two fibrations over S_T, not only glued ones" },
-]

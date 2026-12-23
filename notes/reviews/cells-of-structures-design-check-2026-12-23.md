@@ -2,6 +2,8 @@
 
 *2026-12-23, "Find what was smuggled into the kernel", at the coordinator's request, by standard 14. Types and soundness are read by "Check kernel derivations and decidability". Argument level. I = ⟦D¹⟧.*
 
+> **Later the same day.** This review is about the *second* version of §5. That version is unsound at operations with a source A × X or N ×_P X (`theorem-r-proof.md` §4.13), and **I missed it**: the "Back" direction of §1.1 is right for cell entries with source X, and says nothing about an operation, to which the second version gave a second description. The third version, now in the spec, restricts the rule to such cell entries and to arrows. For it, the claims of §1.1, §1.2 and §2 stand. §1.2 is read and holds, with step 4 argued as in `cells-of-structures-check-2026-12-23.md` §5: the attached cell is the unique top generator of the Steiner tensor, both ends are coherence terms over the chain, and (coh′) joins them.
+
 ## Verdict
 
 1. **It should be adopted.** It is the universal property of a limit, stated in full, and no more special than that.
@@ -14,7 +16,7 @@
 
 ### 1.1 Its strength
 
-> **Claim.** Given the other rules, (lift) and (unit) at all k are equivalent to: ⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ is invertible for all k, j.
+> **Claim.** Given the other rules, (lift) and (unit) at all k, for cell entries with source X, are equivalent to: ⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ is invertible for all k, j.
 
 - *From the rule to the comparison:* §5.3 of the note, last item.
 - *Back.* By (shape), a k-cell between maps W → U is a multimap (W, ⟦Dᵏ⟧ ▸ U). By the present (lift) it is a cone with the apex (W, ⟦Dᵏ⟧). By (shape) again its value at a cell entry of dimension j is a multimap (W, ⟦Dᵏ⟧, ⟦Dʲ⟧ ▸ A) with given restriction to the boundary of ⟦Dʲ⟧. By the comparison, tensored with W, that is a cell of dimension j + k of the type of e ⊗ κ. ∎
@@ -81,7 +83,7 @@ Lemma S of `descent-finite-colimits.md`, and with it every finite colimit with c
 
 1. In §0 item 5 and §5.2, replace "It is no new clause" by: the form of the rule is unchanged, and its strength grows by the comparisons of §1.1.
 2. State it for last structures that are cones, and move first signatures to the derived facts.
-3. In §5.6, reduce the proofs to k = 1, by §1.2 (unread).
+3. In §5.6, reduce the proofs to k = 1, by §1.2 (read).
 4. Delete (higher) from the sheet and the list of derived rules, when the new rule goes in.
 5. In the paragraph of the sheet on (cells), say that its disks are the disks ⟦Dᵏ⟧, by this rule.
 
@@ -90,5 +92,5 @@ Lemma S of `descent-finite-colimits.md`, and with it every finite colimit with c
 | Item | Owner |
 |---|---|
 | Changes 1, 2, 4, 5 | "Make the kernel uniform in CaTT style" |
-| A reading of §1.2 | "Check kernel derivations and decidability", with the types and soundness |
+| A reading of §1.2 | done, "Check kernel derivations and decidability" |
 | Whether the rule follows from descent at → | "Settle chapter 8's multimap judgment" (S113) |

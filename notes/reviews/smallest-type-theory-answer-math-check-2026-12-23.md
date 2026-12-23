@@ -1,6 +1,6 @@
 # Check of the researcher's answer on the smallest kernel: is the mathematics right?
 
-*2026-12-23, "Check the strict inner interchange proof", at the coordinator's request (ledger S112). Read: `conjectures/outbox/smallest-uniform-type-theory-answer.md` in full. Checked by hand, argument level: §3 (S, D, G, F, K, R), §3 E, §§6–8, and W5, W6, W8, W23, W25, W27–W29, W31, W40. The other derivations were read and not checked (§7). The comparison with our kernel belongs to "Ask researchers for the smallest kernel". I read no other review of this answer before writing.*
+*2026-12-23, "Check the strict inner interchange proof", at the coordinator's request (ledger S112). Read: `conjectures/answered/smallest-uniform-type-theory-answer-2026-12-23.md` in full. Checked by hand, argument level: §3 (S, D, G, F, K, R), §3 E, §§6–8, and W5, W6, W8, W23, W25, W27–W29, W31, W40. The other derivations were read and not checked (§7). The comparison with our kernel belongs to "Ask researchers for the smallest kernel". I read no other review of this answer before writing.*
 
 ## 0. Verdict
 
@@ -97,7 +97,7 @@ The candidates are recursion N → ⋆, the rule (A = B) ≃ Eq(A, B), and full 
 ## 7. The derivations we may want to borrow
 
 - **W8, adjoint from universal arrows. Correct.** P is the full image, in the pullback of [I, B] along f, of the triples (g_b, b, ε_b). By R, the hom of P over u : b → b′ is the pullback of H_A(g_b, g_b′) → H_B(f g_b, b′), which is an equivalence by hypothesis. So P → B is fully faithful and hits every object. The unit comes from the equivalence of the two cartesian comma objects over A × B, again by R and W5. ✓
-  **This proof has no fibration and no lax square.** The row waits for S113 in our list. It needs R, W5 and the full image of a family indexed by Core(B), which we have as Img. So the question for us is whether R is derivable for our cartesian arrow object. If its derivation needs no lax square, the row is free.
+  **This proof has no fibration and no lax square.** It needs R, W5 and the full image of a family indexed by Core(B), which we have as Img. When this was written the row waited for S113 in our list. Meanwhile (lift) at cells is in the spec and gives the squares, so the row no longer needs another route. This proof is an alternative without fibrations.
 - **W23, gluing of families. Correct**, for maps and higher cells too: multiply the indexing pushout by I or Dʳ. It rests on F.
 - **W27, Yoneda. Correct.** K gives both halves: L_b ≃ H(a, b), and maps out of L.
 - **W28. Correct, and assumed:** it is the first row of K.
@@ -113,5 +113,4 @@ The candidates are recursion N → ⋆, the rule (A = B) ≃ Eq(A, B), and full 
 |---|---|
 | Tell the researcher, if a follow-up is sent: canonicity fails without a law for N at the identity (§5), and b_rs needs laws at a variable height (§2) | "Ask researchers for the smallest kernel" |
 | Comparison with our kernel, with §§4, 6 above | the same |
-| Is R derivable for our cartesian arrow object without the lax square? Then W8 is free of S113 | this thread |
 | Checking the remaining derivations, if something is to be borrowed from them | "Ask researchers for the smallest kernel" decides what is wanted |

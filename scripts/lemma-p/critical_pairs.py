@@ -17,6 +17,7 @@ import itertools, sys
 
 COH_BETA = "--coh-beta" in sys.argv
 FIRST_LAST = "--first-last" in sys.argv   # the first-or-last rule: (lift), (unit), (nat), (nat-beta), with nat at [sigma] as the beta atom
+CELLS = "--cells" in sys.argv   # (lift) and (unit) at a 1-cell of cones (cells-of-structures.md §5): the old shape-pair / Lambda-on-cells row, restored
 ASSOC = "--assoc" in sys.argv   # orient L's associativity as a rule (a coh step), to close the associativity pairs   # the kernel with the coherence rule and (coh-beta)
 
 # ---- terms: tuples (f, args...) ; variables: strings starting with uppercase
@@ -179,6 +180,39 @@ if FIRST_LAST:
     rule("nat-beta", "first-last", T("natc", "C", T("id")), T("id"))
     rule("nat-comp", "first-last", T("natc", "C", T("comp", "A", "B")), T("comp", T("natc", "C", "A"), T("natc", "C", "B")))
     rule("nat-inv", "first-last", T("natc", "C", T("inv", "A")), T("inv", T("natc", "C", "A")))
+
+if CELLS:
+    # liftc(K): the cell [K] between lifts, for a 1-cell of cones K; upsc(F): the cell of cones upsilon o F of a cell F
+    # between maps W -> U; postc(F, X): the term X over U whiskered by the cell F (X o F); atc(C, K): the open term C at the
+    # cell of cones K, i.e. C's interchange cell with kappa (the type of C (x) kappa).  Cells of cones have their own
+    # vertical composite compc, identity idc and inverse invc (for cells of type ==), kept apart from comp of cells.
+    rule("flc-beta", "cells", T("postc", T("liftc", "K"), T("at", "C", T("ups"))), T("atc", "C", "K"))   # (lift) at a cell: upsilon o [K] == K, read at C
+    rule("flc-unit", "cells", T("liftc", T("upsc", "F")), "F")                                          # (unit) at a cell: [upsilon o f] == f
+    rule("atc-ups", "cells", T("atc", "C", T("upsc", "F")), T("postc", "F", T("at", "C", T("ups"))))   # C at the cell of cones of f is C[upsilon] whiskered by f
+    rule("postc-id", "cells", T("postc", T("id"), "X"), T("id"))
+    rule("postc-comp", "cells", T("postc", T("comp", "F", "G"), "X"), T("comp", T("postc", "F", "X"), T("postc", "G", "X")))
+    rule("postc-inv", "cells", T("postc", T("inv", "F"), "X"), T("inv", T("postc", "F", "X")))
+    rule("upsc-id", "cells", T("upsc", T("id")), T("idc"))
+    rule("upsc-comp", "cells", T("upsc", T("comp", "F", "G")), T("compc", T("upsc", "F"), T("upsc", "G")))
+    rule("upsc-inv", "cells", T("upsc", T("inv", "F")), T("invc", T("upsc", "F")))
+    rule("liftc-id", "cells", T("liftc", T("idc")), T("id"))
+    rule("liftc-comp", "cells", T("liftc", T("compc", "K", "L")), T("comp", T("liftc", "K"), T("liftc", "L")))
+    rule("liftc-inv", "cells", T("liftc", T("invc", "K")), T("inv", T("liftc", "K")))
+    rule("atc-id", "cells", T("atc", "C", T("idc")), T("id"))
+    rule("atc-comp", "cells", T("atc", "C", T("compc", "K", "L")), T("comp", T("atc", "C", "K"), T("atc", "C", "L")))
+    rule("atc-inv", "cells", T("atc", "C", T("invc", "K")), T("inv", T("atc", "C", "K")))
+    # cells of cones form a groupoid on their == part and a category in general: the laws of compc, as for comp
+    rule("compc-unit-l", "cells", T("compc", T("idc"), "K"), "K")
+    rule("compc-unit-r", "cells", T("compc", "K", T("idc")), "K")
+    rule("compc-des-l", "cells", T("compc", T("invc", "K"), "K"), T("idc"))
+    rule("compc-des-r", "cells", T("compc", "K", T("invc", "K")), T("idc"))
+    rule("invc-idc", "cells", T("invc", T("idc")), T("idc"))
+    rule("invc-invc", "cells", T("invc", T("invc", "K")), "K")
+    rule("invc-compc", "cells", T("invc", T("compc", "K", "L")), T("compc", T("invc", "L"), T("invc", "K")))
+    if ASSOC:
+        rule("compc-assoc", "cells", T("compc", T("compc", "K", "L"), "M"), T("compc", "K", T("compc", "L", "M")))
+        rule("compc-des-l2", "cells", T("compc", T("invc", "K"), T("compc", "K", "M")), "M")
+        rule("compc-des-r2", "cells", T("compc", "K", T("compc", T("invc", "K"), "M")), "M")
 
 ETA = [("res-eta", "res"), ("lim-eta", "lim"), ("shape-pair-eta", "shape-pair"), ("unit-eta", "unit")]
 

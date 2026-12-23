@@ -88,7 +88,7 @@ P_u : Hom_E(α t, e″) → Hom_E(e, e″) ×^≡_{Hom_X(pe, pe″)} Hom_X(x, pe
 **What j asks of the σ_w.** The coordinator's guess is right in substance. Read it as follows.
 - At W-points, j says that the square (ℓ_t, ℓ_{t′}, σ_w), as an arrow of [⟦Dᵏ⟧, E], is cocartesian over its image in [⟦Dᵏ⟧, X], in the pseudo-pullback sense of H′. Here p ∘ (ℓ ▹ w) is the comma's filler φ.
 - It is not a condition on the cell σ_w alone. Over an identity, as in (b), it forces σ_w to be invertible.
-- **All of this is one instance: W := T E and t := 1.** There j says that ℓ : pr_E ⇒ α is cocartesian as a cell between maps T E → E, relative to p. The σ_w of every dimension are components of that one cell.
+- **What pins the σ_w is one instance: W := T E and t := 1.** *(Correction: that instance gives uniqueness only. It does not replace j, which is used at other t too: `reviews/fibrations-by-lifts-check-2026-12-23.md` B-1.)* There j says that ℓ : pr_E ⇒ α is cocartesian as a cell between maps T E → E, relative to p. The σ_w of every dimension are components of that one cell.
 
 **§2: use the generic point.**
 - The step "T E is the colimit of its cells" is not a kernel rule: there is no density. It is not needed.

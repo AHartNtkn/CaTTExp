@@ -8,6 +8,97 @@ Module W := CaTTExp.TypingWith.
 Local Notation theory := CaTTExp.Pure.pure.
 Local Notation gray := GraySupport.gray_side.
 
+(* The variables of substitutions and of a contraction, for any table *)
+Section Variables.
+Context {K : Type} (cell : coh_name -> K).
+Local Notation refl_ := (refl_ cell).
+Lemma index_nth xs i : NoDup xs -> i < length xs -> index_in (nth i xs 0) xs = i.
+Proof.
+  revert i. induction xs as [|x xs IH]; cbn [length]; [lia|]. intros i nd below. inversion nd; subst. destruct i as [|i]; cbn [nth index_in]; [now rewrite Nat.eqb_refl|].
+  destruct (Nat.eqb_spec x (nth i xs 0)) as [e|_]; [|f_equal; apply IH; [assumption|lia]]. exfalso. apply H1. rewrite e. apply nth_In. lia.
+Qed.
+Lemma reordering_vars ys xs : reordering (arguments (map (var (K := K)) ys)) (arguments (map var xs)) = arguments (map (fun y => var (index_in y xs)) ys).
+Proof. unfold reordering. now rewrite !vars_arguments. Qed.
+Lemma compose_arguments ts (s : Sub K) : compose (arguments ts) s = arguments (map (fun t => subst_tm t s) ts).
+Proof. induction ts as [|t ts IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite !arguments_snoc. cbn [compose]. now rewrite IH. Qed.
+Lemma vars_below : (forall A n, ty_in n A = true <-> Forall (fun i => i < n) (@ty_vars K A)) /\ (forall t n, tm_in n t = true <-> Forall (fun i => i < n) (@tm_vars K t)) /\ (forall s n, sub_in n s = true <-> Forall (fun i => i < n) (@sub_vars K s)).
+Proof.
+  apply syntax_ind; intros; cbn [ty_in tm_in sub_in ty_vars tm_vars sub_vars]; rewrite ?andb_true_iff, ?Forall_app, ?H, ?H0, ?H1; try tauto; try (split; auto; fail).
+  rewrite Nat.ltb_lt. split; [auto|]. intros h. now inversion h.
+Qed.
+Lemma vars_through : (forall A (s : Sub K) x, In x (ty_vars (subst_ty A s)) -> exists i, In i (ty_vars A) /\ In x (tm_vars (sub_lookup s i))) /\
+  (forall t (s : Sub K) x, In x (tm_vars (subst_tm t s)) -> exists i, In i (tm_vars t) /\ In x (tm_vars (sub_lookup s i))) /\
+  (forall r (s : Sub K) x, In x (sub_vars (compose r s)) -> exists i, In i (sub_vars r) /\ In x (tm_vars (sub_lookup s i))).
+Proof.
+  apply syntax_ind; intros; cbn [subst_ty subst_tm compose ty_vars tm_vars sub_vars] in *; rewrite ?in_app_iff in *;
+    repeat match goal with h : _ \/ _ |- _ => destruct h end; try contradiction;
+    try match goal with IH : forall s x, In x _ -> _, h : In _ _ |- _ => destruct (IH _ _ h) as [j [? ?]]; exists j; rewrite ?in_app_iff; tauto end.
+  exists i. split; [now left|assumption].
+Qed.
+Lemma lookup_set n y u i : y < n -> sub_lookup (set_var (K := K) n y u) i = if Nat.eqb i y then u else var i.
+Proof.
+  intros lt. unfold set_var. induction n as [|n IH]; [lia|]. rewrite seq_S, map_app. cbn [map plus]. rewrite arguments_snoc. cbn [sub_lookup]. rewrite arguments_length, length_map, length_seq.
+  destruct (Nat.eqb_spec i n) as [->|ne]; [reflexivity|]. destruct (Nat.eq_dec y n) as [->|ne']; [|apply IH; lia].
+  destruct (Nat.eqb_spec i n) as [|_]; [contradiction|]. clear IH lt. assert (all : forall m, m <= n -> sub_lookup (arguments (map (fun i => if Nat.eqb i n then u else var i) (seq 0 m))) i = var i); [|now apply all].
+  induction m as [|m IH]; intros le; [reflexivity|]. rewrite seq_S, map_app. cbn [map plus]. rewrite arguments_snoc. cbn [sub_lookup]. rewrite arguments_length, length_map, length_seq.
+  destruct (Nat.eqb_spec i m) as [->|_]; [destruct (Nat.eqb_spec m n); [contradiction|reflexivity]|apply IH; lia].
+Qed.
+Lemma boundary_vars (B : Ty K) : incl (sub_vars (boundary B)) (ty_vars B).
+Proof.
+  induction B as [|B IH t u|B IH t u|]; try (intros x []; fail).
+  - destruct (sphere_arr B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [[h|h]|h]; auto.
+  - destruct (sphere_eqv B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [[h|h]|h]; auto.
+Qed.
+Lemma refl_vars (B : Ty K) u : incl (tm_vars (refl_ B u)) (ty_vars B ++ tm_vars u).
+Proof.
+  unfold Contract.refl_. cbn [refl_at]. match goal with |- context [coherence cell ?r ?D ?A ?s] => destruct (coherence_form cell r D A s) as [[? [? [? [_ ->]]]]| ->] end; cbn [tm_vars sub_vars];
+    apply incl_app; [apply incl_appl, boundary_vars|apply incl_appr, incl_refl|apply incl_appl, boundary_vars|apply incl_appr, incl_refl].
+Qed.
+(* κ uses only the entries that are left. *)
+Lemma run_vars D ls : ctx_in D = true -> forall st, run refl_ D ls = Some st -> sub_len (image st) = len D /\ incl (sub_vars (image st)) (map fst (kept st)).
+Proof.
+  induction D as [|D IH A]; cbn [run ctx_in]; [intros _ st [= <-]; split; [reflexivity|intros x []]|]. intros inside st h. apply andb_true_iff in inside as [iD iA].
+  destruct (run refl_ D ls) as [s0|] eqn:ran; [|discriminate]. destruct (IH iD s0 eq_refl) as [L sub_]. destruct (run_names cell D ls s0 ran) as [nd below].
+  assert (vT : incl (ty_vars (subst_ty A (image s0))) (map fst (kept s0))).
+  { intros x here. apply sub_. destruct (proj1 vars_through _ _ _ here) as [i [i1 i2]]. pose proof (proj1 (proj1 vars_below A (len D)) iA) as b. rewrite Forall_forall in b. specialize (b i i1).
+    clear -i2 b L. rewrite <- L in b. clear L. induction (image s0) as [|s IH t]; cbn [sub_len] in b; [lia|]. cbn [sub_lookup sub_vars] in *. rewrite in_app_iff. destruct (Nat.eqb_spec i (sub_len s)); [now right|left; apply IH; [exact i2|lia]]. }
+  set (T0 := subst_ty A (image s0)) in *. clearbody T0.
+  assert (leaves : forall T, leave s0 (len D) T = st -> sub_len (image st) = S (len D) /\ incl (sub_vars (image st)) (map fst (kept st))).
+  { intros T' <-. cbn [leave image kept sub_len sub_vars tm_vars]. rewrite L. split; [reflexivity|]. rewrite map_app. apply incl_app; [now apply incl_appl|apply incl_appr, incl_refl]. }
+  assert (removes : forall y u B, incl (tm_vars u) (map fst (kept s0)) -> incl (ty_vars B) (map fst (kept s0)) -> (if is_kept s0 y && negb (is_in y (tm_vars u)) then Some (remove refl_ s0 (len D) y u B) else None) = Some st ->
+    sub_len (image st) = S (len D) /\ incl (sub_vars (image st)) (map fst (kept st))).
+  { intros y u B vu vB. destruct (is_kept s0 y) eqn:ky; [|discriminate]. destruct (is_in y (tm_vars u)) eqn:no; [discriminate|]. intros [= <-]. cbn [remove image kept sub_len sub_vars]. rewrite compose_len, L. split; [reflexivity|].
+    assert (yD : y < len D).
+    { unfold is_kept in ky. apply existsb_exists in ky as [e [ine e']]. apply Nat.eqb_eq in e' as ->. rewrite Forall_forall in below. exact (below e ine). }
+    assert (vu' : ~ In y (tm_vars u)) by (intros i; apply not_true_iff_false in no; apply no; unfold is_in; apply existsb_exists; exists y; split; [exact i|apply Nat.eqb_refl]).
+    rewrite map_map. cbn [fst].
+    assert (still : forall x, In x (map fst (kept s0)) -> x <> y -> In x (map fst (filter (fun e => negb (Nat.eqb y (fst e))) (kept s0)))).
+    { intros x i ne. apply in_map_iff in i as [e [<- ine]]. apply in_map. apply filter_In. split; [exact ine|]. destruct (Nat.eqb_spec y (fst e)); [congruence|reflexivity]. }
+    assert (one : forall i x, In i (map fst (kept s0)) -> In x (tm_vars (sub_lookup (set_var (len D) y u) i)) -> In x (map fst (filter (fun e => negb (Nat.eqb y (fst e))) (kept s0)))).
+    { intros i x ki. rewrite lookup_set by exact yD. destruct (Nat.eqb_spec i y) as [->|ne].
+      - intros ix. apply still; [now apply vu|]. intros ->. contradiction.
+      - intros [<-|[]]. now apply still. }
+    apply incl_app.
+    - intros x here. destruct (proj2 (proj2 vars_through) _ _ _ here) as [i [i1 i2]]. apply (one i); auto.
+    - intros x here. apply refl_vars in here. apply in_app_iff in here as [here|here]; [|apply still; [now apply vu|intros ->; contradiction]].
+      destruct (proj1 vars_through _ _ _ here) as [i [i1 i2]]. apply (one i); auto. }
+  unfold take_entry in h. cbn [len].
+  destruct (label_at ls (len D)) as [[| | |[|]]|]; try discriminate; destruct T0 as [|B t u|B t u|]; try discriminate; try (injection h as h; exact (leaves _ h)); cbn [ty_vars] in vT.
+  - destruct u as [y| |]; try discriminate. apply (removes _ _ _) in h; [exact h|..]; intros x i; apply vT; rewrite !in_app_iff; auto.
+  - destruct t as [y| |]; try discriminate. apply (removes _ _ _) in h; [exact h|..]; intros x i; apply vT; rewrite !in_app_iff; auto.
+Qed.
+Lemma contraction_scope D ls G k l : ctx_in D = true -> contraction cell D ls = Some (G, k, l) -> sub_in (sub_len l) k = true.
+Proof.
+  intros inside c. destruct (contraction_parts cell _ _ _ _ _ c) as [st [ran [_ [-> ->]]]]. destruct (run_vars D ls inside st ran) as [L v]. destruct (run_names cell D ls st ran) as [nd below].
+  rewrite arguments_length, length_map. apply (proj2 (proj2 vars_below)). apply Forall_forall. intros x here. destruct (proj2 (proj2 vars_through) _ _ _ here) as [i [i1 i2]]. apply v in i1.
+  assert (iD : i < len D) by (apply in_map_iff in i1 as [e [<- ine]]; rewrite Forall_forall in below; exact (below e ine)).
+  assert (at_ : sub_lookup (arguments (map (fun i => var (K := K) (place i (kept st))) (seq 0 (len D)))) i = var (place i (kept st))).
+  { rewrite <- (map_map (fun i => place i (kept st)) var), lookup_arguments by (now rewrite length_map, length_seq). f_equal. rewrite (nth_indep _ 0 (place 0 (kept st))) by (now rewrite length_map, length_seq).
+    rewrite (map_nth (fun i => place i (kept st))). now rewrite seq_nth. }
+  rewrite at_ in i2. destruct i2 as [<-|[]]. clear -i1. induction (kept st) as [|[x A] es IH]; [destruct i1|]. cbn [place length]. destruct (Nat.eqb_spec x i) as [_|ne]; [lia|]. destruct i1 as [e|i1]; [contradiction|]. specialize (IH i1). lia.
+Qed.
+End Variables.
+
 Section Row.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
 Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
@@ -59,15 +150,6 @@ Proof.
 Qed.
 
 (* The entries that are left, in the order of the dual context *)
-Lemma index_nth xs i : NoDup xs -> i < length xs -> index_in (nth i xs 0) xs = i.
-Proof.
-  revert i. induction xs as [|x xs IH]; cbn [length]; [lia|]. intros i nd below. inversion nd; subst. destruct i as [|i]; cbn [nth index_in]; [now rewrite Nat.eqb_refl|].
-  destruct (Nat.eqb_spec x (nth i xs 0)) as [e|_]; [|f_equal; apply IH; [assumption|lia]]. exfalso. apply H1. rewrite e. apply nth_In. lia.
-Qed.
-Lemma reordering_vars ys xs : reordering (arguments (map (var (K := K)) ys)) (arguments (map var xs)) = arguments (map (fun y => var (index_in y xs)) ys).
-Proof. unfold reordering. now rewrite !vars_arguments. Qed.
-Lemma compose_arguments ts (s : Sub K) : compose (arguments ts) s = arguments (map (fun t => subst_tm t s) ts).
-Proof. induction ts as [|t ts IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite !arguments_snoc. cbn [compose]. now rewrite IH. Qed.
 Lemma turned_order (G : Ctx K) ys xs : inhabited (Pasting.pasting (plain_ctx G)) -> NoDup xs -> length xs = len G -> incl ys xs ->
   let xs' := map (fun j => nth (pcq (plain_ctx G) j) xs 0) (seq 0 (length xs)) in
   reorder (pcq (plain_ctx G)) (arguments (map (var (K := K)) xs)) = arguments (map var xs') /\ length xs' = length xs /\ incl xs xs' /\ NoDup xs' /\
@@ -160,82 +242,6 @@ Proof.
   apply PasteDual.pasting_turn; [intros []|intros []|exact pg|apply (plain_ok_ctx T s1 s2 s3 _ wG pu)|exact w].
 Qed.
 
-(* κ uses only the entries that are left. *)
-Lemma vars_below : (forall A n, ty_in n A = true <-> Forall (fun i => i < n) (@ty_vars K A)) /\ (forall t n, tm_in n t = true <-> Forall (fun i => i < n) (@tm_vars K t)) /\ (forall s n, sub_in n s = true <-> Forall (fun i => i < n) (@sub_vars K s)).
-Proof.
-  apply syntax_ind; intros; cbn [ty_in tm_in sub_in ty_vars tm_vars sub_vars]; rewrite ?andb_true_iff, ?Forall_app, ?H, ?H0, ?H1; try tauto; try (split; auto; fail).
-  rewrite Nat.ltb_lt. split; [auto|]. intros h. now inversion h.
-Qed.
-Lemma vars_through : (forall A (s : Sub K) x, In x (ty_vars (subst_ty A s)) -> exists i, In i (ty_vars A) /\ In x (tm_vars (sub_lookup s i))) /\
-  (forall t (s : Sub K) x, In x (tm_vars (subst_tm t s)) -> exists i, In i (tm_vars t) /\ In x (tm_vars (sub_lookup s i))) /\
-  (forall r (s : Sub K) x, In x (sub_vars (compose r s)) -> exists i, In i (sub_vars r) /\ In x (tm_vars (sub_lookup s i))).
-Proof.
-  apply syntax_ind; intros; cbn [subst_ty subst_tm compose ty_vars tm_vars sub_vars] in *; rewrite ?in_app_iff in *;
-    repeat match goal with h : _ \/ _ |- _ => destruct h end; try contradiction;
-    try match goal with IH : forall s x, In x _ -> _, h : In _ _ |- _ => destruct (IH _ _ h) as [j [? ?]]; exists j; rewrite ?in_app_iff; tauto end.
-  exists i. split; [now left|assumption].
-Qed.
-Lemma lookup_set n y u i : y < n -> sub_lookup (set_var (K := K) n y u) i = if Nat.eqb i y then u else var i.
-Proof.
-  intros lt. unfold set_var. induction n as [|n IH]; [lia|]. rewrite seq_S, map_app. cbn [map plus]. rewrite arguments_snoc. cbn [sub_lookup]. rewrite arguments_length, length_map, length_seq.
-  destruct (Nat.eqb_spec i n) as [->|ne]; [reflexivity|]. destruct (Nat.eq_dec y n) as [->|ne']; [|apply IH; lia].
-  destruct (Nat.eqb_spec i n) as [|_]; [contradiction|]. clear IH lt. assert (all : forall m, m <= n -> sub_lookup (arguments (map (fun i => if Nat.eqb i n then u else var i) (seq 0 m))) i = var i); [|now apply all].
-  induction m as [|m IH]; intros le; [reflexivity|]. rewrite seq_S, map_app. cbn [map plus]. rewrite arguments_snoc. cbn [sub_lookup]. rewrite arguments_length, length_map, length_seq.
-  destruct (Nat.eqb_spec i m) as [->|_]; [destruct (Nat.eqb_spec m n); [contradiction|reflexivity]|apply IH; lia].
-Qed.
-Lemma boundary_vars (B : Ty K) : incl (sub_vars (boundary B)) (ty_vars B).
-Proof.
-  induction B as [|B IH t u|B IH t u|]; try (intros x []; fail).
-  - destruct (sphere_arr B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [[h|h]|h]; auto.
-  - destruct (sphere_eqv B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [[h|h]|h]; auto.
-Qed.
-Lemma refl_vars (B : Ty K) u : incl (tm_vars (refl_ B u)) (ty_vars B ++ tm_vars u).
-Proof.
-  unfold Contract.refl_. cbn [refl_at]. match goal with |- context [coherence cell ?r ?D ?A ?s] => destruct (coherence_form cell r D A s) as [[? [? [? [_ ->]]]]| ->] end; cbn [tm_vars sub_vars];
-    apply incl_app; [apply incl_appl, boundary_vars|apply incl_appr, incl_refl|apply incl_appl, boundary_vars|apply incl_appr, incl_refl].
-Qed.
-Lemma run_vars D ls : ctx_in D = true -> forall st, run refl_ D ls = Some st -> sub_len (image st) = len D /\ incl (sub_vars (image st)) (map fst (kept st)).
-Proof.
-  induction D as [|D IH A]; cbn [run ctx_in]; [intros _ st [= <-]; split; [reflexivity|intros x []]|]. intros inside st h. apply andb_true_iff in inside as [iD iA].
-  destruct (run refl_ D ls) as [s0|] eqn:ran; [|discriminate]. destruct (IH iD s0 eq_refl) as [L sub_]. destruct (run_names cell D ls s0 ran) as [nd below].
-  assert (vT : incl (ty_vars (subst_ty A (image s0))) (map fst (kept s0))).
-  { intros x here. apply sub_. destruct (proj1 vars_through _ _ _ here) as [i [i1 i2]]. pose proof (proj1 (proj1 vars_below A (len D)) iA) as b. rewrite Forall_forall in b. specialize (b i i1).
-    clear -i2 b L. rewrite <- L in b. clear L. induction (image s0) as [|s IH t]; cbn [sub_len] in b; [lia|]. cbn [sub_lookup sub_vars] in *. rewrite in_app_iff. destruct (Nat.eqb_spec i (sub_len s)); [now right|left; apply IH; [exact i2|lia]]. }
-  set (T0 := subst_ty A (image s0)) in *. clearbody T0.
-  assert (leaves : forall T, leave s0 (len D) T = st -> sub_len (image st) = S (len D) /\ incl (sub_vars (image st)) (map fst (kept st))).
-  { intros T' <-. cbn [leave image kept sub_len sub_vars tm_vars]. rewrite L. split; [reflexivity|]. rewrite map_app. apply incl_app; [now apply incl_appl|apply incl_appr, incl_refl]. }
-  assert (removes : forall y u B, incl (tm_vars u) (map fst (kept s0)) -> incl (ty_vars B) (map fst (kept s0)) -> (if is_kept s0 y && negb (is_in y (tm_vars u)) then Some (remove refl_ s0 (len D) y u B) else None) = Some st ->
-    sub_len (image st) = S (len D) /\ incl (sub_vars (image st)) (map fst (kept st))).
-  { intros y u B vu vB. destruct (is_kept s0 y) eqn:ky; [|discriminate]. destruct (is_in y (tm_vars u)) eqn:no; [discriminate|]. intros [= <-]. cbn [remove image kept sub_len sub_vars]. rewrite compose_len, L. split; [reflexivity|].
-    assert (yD : y < len D).
-    { unfold is_kept in ky. apply existsb_exists in ky as [e [ine e']]. apply Nat.eqb_eq in e' as ->. rewrite Forall_forall in below. exact (below e ine). }
-    assert (vu' : ~ In y (tm_vars u)) by (intros i; apply not_true_iff_false in no; apply no; unfold is_in; apply existsb_exists; exists y; split; [exact i|apply Nat.eqb_refl]).
-    rewrite map_map. cbn [fst].
-    assert (still : forall x, In x (map fst (kept s0)) -> x <> y -> In x (map fst (filter (fun e => negb (Nat.eqb y (fst e))) (kept s0)))).
-    { intros x i ne. apply in_map_iff in i as [e [<- ine]]. apply in_map. apply filter_In. split; [exact ine|]. destruct (Nat.eqb_spec y (fst e)); [congruence|reflexivity]. }
-    assert (one : forall i x, In i (map fst (kept s0)) -> In x (tm_vars (sub_lookup (set_var (len D) y u) i)) -> In x (map fst (filter (fun e => negb (Nat.eqb y (fst e))) (kept s0)))).
-    { intros i x ki. rewrite lookup_set by exact yD. destruct (Nat.eqb_spec i y) as [->|ne].
-      - intros ix. apply still; [now apply vu|]. intros ->. contradiction.
-      - intros [<-|[]]. now apply still. }
-    apply incl_app.
-    - intros x here. destruct (proj2 (proj2 vars_through) _ _ _ here) as [i [i1 i2]]. apply (one i); auto.
-    - intros x here. apply refl_vars in here. apply in_app_iff in here as [here|here]; [|apply still; [now apply vu|intros ->; contradiction]].
-      destruct (proj1 vars_through _ _ _ here) as [i [i1 i2]]. apply (one i); auto. }
-  unfold take_entry in h. cbn [len].
-  destruct (label_at ls (len D)) as [[| | |[|]]|]; try discriminate; destruct T0 as [|B t u|B t u|]; try discriminate; try (injection h as h; exact (leaves _ h)); cbn [ty_vars] in vT.
-  - destruct u as [y| |]; try discriminate. apply (removes _ _ _) in h; [exact h|..]; intros x i; apply vT; rewrite !in_app_iff; auto.
-  - destruct t as [y| |]; try discriminate. apply (removes _ _ _) in h; [exact h|..]; intros x i; apply vT; rewrite !in_app_iff; auto.
-Qed.
-Lemma contraction_scope D ls G k l : ctx_in D = true -> contraction cell D ls = Some (G, k, l) -> sub_in (sub_len l) k = true.
-Proof.
-  intros inside c. destruct (contraction_parts cell _ _ _ _ _ c) as [st [ran [_ [-> ->]]]]. destruct (run_vars D ls inside st ran) as [L v]. destruct (run_names cell D ls st ran) as [nd below].
-  rewrite arguments_length, length_map. apply (proj2 (proj2 vars_below)). apply Forall_forall. intros x here. destruct (proj2 (proj2 vars_through) _ _ _ here) as [i [i1 i2]]. apply v in i1.
-  assert (iD : i < len D) by (apply in_map_iff in i1 as [e [<- ine]]; rewrite Forall_forall in below; exact (below e ine)).
-  assert (at_ : sub_lookup (arguments (map (fun i => var (K := K) (place i (kept st))) (seq 0 (len D)))) i = var (place i (kept st))).
-  { rewrite <- (map_map (fun i => place i (kept st)) var), lookup_arguments by (now rewrite length_map, length_seq). f_equal. rewrite (nth_indep _ 0 (place 0 (kept st))) by (now rewrite length_map, length_seq).
-    rewrite (map_nth (fun i => place i (kept st))). now rewrite seq_nth. }
-  rewrite at_ in i2. destruct i2 as [<-|[]]. clear -i1. induction (kept st) as [|[x A] es IH]; [destruct i1|]. cbn [place length]. destruct (Nat.eqb_spec x i) as [_|ne]; [lia|]. destruct i1 as [e|i1]; [contradiction|]. specialize (IH i1). lia.
-Qed.
 
 (* The row of the dual index *)
 Lemma dual_row D ls A G0 A0 keep r (w0 : ok_ctx G0) (goodA0 : good_ty cell T A0) (kfine : forall G k l, contraction cell D ls = Some (G, k, l) -> all_fine fine k) (wD : ok_ctx D) (goodA : good_ty cell T A) (goodIn : ty_in (len D) (D_ty A) = true) :
@@ -254,7 +260,7 @@ Proof.
   assert (same_k : compose (D_sub (compose k (reordering l keep))) (turned G0) = compose (D_sub k) (reordering l (reorder (pcq (plain_ctx G0)) keep))).
   { rewrite map_compose.
     assert (dual_scope_ : sub_in (sub_len l) (D_sub k) = true).
-    { pose proof (contraction_scope D ls G k l (ctx_scope K T _ wD) c) as sc. apply (proj2 (proj2 vars_below)) in sc. apply (proj2 (proj2 vars_below)). rewrite Forall_forall in *. intros x i. apply sc, (proj2 dual_vars), i. }
+    { pose proof (contraction_scope cell D ls G k l (ctx_scope K T _ wD) c) as sc. apply (proj2 (proj2 vars_below)) in sc. apply (proj2 (proj2 vars_below)). rewrite Forall_forall in *. intros x i. apply sc, (proj2 dual_vars), i. }
     rewrite (proj2 (proj2 assoc)) by (rewrite map_sub_len, ek, el; unfold reordering; rewrite arguments_length, length_map, vars_arguments; rewrite el, arguments_length, length_map in dual_scope_; exact dual_scope_).
     f_equal. rewrite ek, el, ro, <- whole. f_equal. rewrite !reordering_vars, map_arguments, map_map. reflexivity. }
   rewrite same_k.
@@ -267,7 +273,7 @@ Proof.
   rewrite h2. cbn [andb].
   assert (h3 : subst_ty (D_ty A) (compose (D_sub k) (reordering l (reorder (pcq (plain_ctx G0)) keep))) = subst_ty (D_ty A0) (turned G0)).
   { rewrite <- same_k, eA, map_subst. symmetry. apply assoc. rewrite map_sub_len. rewrite compose_len.
-    destruct (contraction_parts cell _ _ _ _ _ c) as [st [ran [_ [e _]]]]. rewrite e, compose_len, (proj1 (run_vars D ls (ctx_scope K T _ wD) st ran)). exact goodIn. }
+    destruct (contraction_parts cell _ _ _ _ _ c) as [st [ran [_ [e _]]]]. rewrite e, compose_len, (proj1 (run_vars cell D ls (ctx_scope K T _ wD) st ran)). exact goodIn. }
   rewrite h3, (proj1 (eqb_refl K same name_refl)), (mixed_dual_ctx D wD m1), (proj1 mixed_dual A goodA). cbn [andb].
   assert (h4 : mixed_ctx (dual_ctx G0) = true).
   { assert (dd : deep_ctx (dual_ctx G0) = true) by apply up_deep. revert dd. clear -name_refl. induction (dual_ctx G0) as [|G IH B]; [reflexivity|]. cbn [deep_ctx Contract.mixed_ctx]. intros h. apply andb_true_iff in h as [a b]. rewrite IH by exact a. now apply (mixed_deep cell T). }

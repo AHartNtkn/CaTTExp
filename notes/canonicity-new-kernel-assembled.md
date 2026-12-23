@@ -52,7 +52,7 @@ The kernel has these rules:
 | Descent rows (D1–D3), including any two fibrations and Fib⁻ via X ↓ p | `canonicity-descent-and-image.md` §1, §11.2 | read (§5.3; review §4b) |
 | Descent for maps as two finite operations; map objects glued as last structures | §15 | read (review §4c), the mixed part included |
 | K1: G commutes with Core, over the inductive C | `canonicity-descent-and-image.md` §2.2 | read (§5.3); needs S105 (f) |
-| *If Core is the last groupoid over Y* (`what-could-still-go.md` §§1.2–1.3): K1 is no longer an input; only the monicity of G(Core S) → Core(G S) is used, and it is derived | §16 | argued (CCB), unread |
+| *If Core is the last groupoid over Y* (`what-could-still-go.md` §§1.2–1.3): K1 is no longer an input; only the monicity of G(Core S) → Core(G S) is used, and it is derived | §16 | argued (CCB), read |
 | (full), (img), (gen) | §11.5 | read (review §4b) |
 | (img) and (cells) in the form of `ad-hoc-primitives.md` §2.4, with Cell(X) a last structure | §§13, 13.1 | read (review §4c) |
 | Limits with linear entries, \|W\| and W ×_G A | §8, §11.4 | read (§5.4; review §4b) |
@@ -968,7 +968,7 @@ Both are derived, a coherence and a composite of two steps. So no new rule enter
 
 The script's limits (`syn-pair-algebraic-gluing.md` §10.10) still apply: it is first-order, and it does not model the types.
 
-## 16. Core as the last groupoid over Y: K1 is no longer an input (2026-12-23, CCB) [argued, unchecked]
+## 16. Core as the last groupoid over Y: K1 is no longer an input (2026-12-23, CCB) [argued, read: `reviews/canonicity-core-last-groupoid-reading-2026-12-23.md`]
 
 *This checks the candidate of `what-could-still-go.md` §§1.2–1.3 (PR 3172):*
 ```

@@ -8,7 +8,7 @@
 
 - *What cannot go.* The kernel needs one primitive notion of invertible cell. No finite context without it contains an invertible cell that is not an identity (§2).
 - *What can go.* Everything built on top: the judgment `Γ ⊢ t inv` and its propagation rules, `!`, `can`, the evidence grammar, the projections t⁻ˡ, t⁻ʳ, λ, ρ, the mark `ps`, gap marks, and the marks of opaque definitions.
-- *What replaces it.* A second cell type. Beside t → u there is **t ≡ u**, the type of invertible cells, with cylinder induction as its induction rule, a coercion |c| : t → u, and one rule that makes such a cell from finite inverse data. "t is invertible" is then a short piece of ordinary data: c : a ≡ b with d : |c| ≡ t.
+- *What replaces it.* A second cell type. Beside t → u there is **t ≡ u**, the type of invertible cells, with cylinder induction as its induction rule, a coercion |c| : t → u, which is definable, and one rule that makes such a cell from an arrow with a reason to be invertible, such as finite inverse data. "t is invertible" is then a short piece of ordinary data: c : a ≡ b with d : |c| ≡ t.
 
 **Why November missed it.** `archive/marking-alternatives.md` §4.3 rejected marked arrow types because an invertible t cannot be substituted for x : a → b without subtyping, duplicated terms or a separate judgment. There is a fourth way: substitute |c|. The coercion is a term, so types stay unique. November also had no cylinder induction. That rule is what makes the closure rules derivable.
 
@@ -22,55 +22,85 @@
 |---|---|---|
 | marked declaration x^inv, (S-mark), substitution into it | `inv` | a variable c : t ≡ u, and ordinary substitution |
 | (DES), (DES-inv), (S-proj) at `inv` | `inv` | gone: derived (§3) |
-| (coh), coherence case, with (COH-inv) | concludes | the coherence has type t ≡ u (§1.1) |
+| (COH-inv) | concludes | the witness `coh` (§1.1) |
 | F(Δ, μ_γ), (OP-inv), (INV-fac), (INV-obj) | `inv` | gone: derived (§3) |
 | (INV⇒PS), (OP-ps), (PS-fac), x^ps | `ps` | gone: `ps` is ≡-data for one cell (§4) |
-| (LIFT-inv) | `inv` | (LIFT) is stated for → and for ≡ |
-| β, E, comp and the other comparison cells | conclude | their type is ≡ |
-| (A1), (C1′) | conclude | they conclude ≡-data |
-| (CYL-ind) | c `inv`; A a type or a mark judgment | c : a ≡ b; A a type. Its side condition on marks is empty |
+| (LIFT-inv) | `inv` | the witness `lift` |
+| β, E and the other comparison cells of formers | conclude | arrows as now, with the witness `cmp`. comp has type ≡ |
+| (A1), (C1′), (a′) | conclude | **primitive:** constants, with a witness |
+| (CYL-ind) | c `inv`; A a type or a mark judgment | (ind). A is a type, fibration types included. No condition on gap marks |
 | INIT and BREP entries marked `inv` | `inv` | entries of type ≡. `inv` on a unary (OP) is finite inverse data |
-| FULL at `inv`, `ps` | mark of c(x) | a property given by a telescope (§1.2) |
+| FULL at `inv`, `ps` | mark of c(x) | Inv(c(x)), Inv(□_{c(x)}) (§1.2) |
 | gap marks `mix`, (MIX-intro) | `inv` of one square | ≡-data for □_t (Lemma M of `object-mark-certificates.md`) |
 | object marks | already data (S90(o)) | the same data, with ε : d ∘ s ≡ 1 |
-| planar pasting contexts, "`inv` cells in any slot" | `inv` | ≡-variables, read as identities (G4). Derived from the bare rule if the side condition may read ind (`kernel-without-marks-rules.md` §4) |
+| planar pasting contexts, "`inv` cells in any slot" | `inv` | the label `inv` on arrow variables, and an element of Inv for each cell put in (G4; `kernel-without-marks-rules.md` §4) |
 | descent: κ_v, boundary cells, R_μ(…) ≅ e | `inv` | ≡ |
 | (MIX-intro) at generic X, Y | conclusion `mix` | derived: the premise at the evaluations |
-| (GLB) | conclusion `mix` | **primitive:** its premise gives Inv(□_t) |
-| `tgt` at higher (p, q) | conclusion `mix` | **primitive:** from the data to Inv(□_t) |
-| (DESC₀), (FIB-tr), (LOC-fib), (a′) | comparison cells `inv` | **primitive formers** whose comparison outputs have type ≡ or Inv |
+| (GLB), (CONN) | conclusion `mix` | **primitive:** witnesses for □_t. The graded target clause is derived from them (spec §8.1) |
+| (DESC₀), (FIB-tr), (LOC-fib) | comparison cells `inv` | **primitive formers:** their comparison cells have the witness `cmp` |
 | (opq-mark), and the bit that (CYL-ind) reads | marks | gone: the type of an opaque definition says it |
 
 ### 1.1 The rules
 
-```
-A, B ::= ⋆ | t →_A u | t ≡_A u           t, u : A.   For →, A is ⋆ or an arrow type. For ≡, any A.
+*Revised 2026-12-23, after `ind-without-marks.md` §§3–5 and the attack at degenerate instances (`reviews/kernel-without-marks-degenerate-instances-2026-12-23.md`, P1–P17). The first version gave coherences of the coherence case the type t ≡ u, and had |·| as a primitive. The two versions are interderivable (`ind-without-marks.md` §3.1, unchecked).*
 
-(coh→)   operation case:   ⟦t⟧ = ∂⁻τ_Δ, ⟦u⟧ = ∂⁺τ_Δ                  ⟹  coh_{Δ, t→u}[σ] : (t → u)[σ]
-(coh≡)   coherence case:   ⟦t⟧ = ⟦u⟧, all variables on both sides     ⟹  coh_{Δ, t≡u}[σ] : (t ≡ u)[σ]
-(|·|)    c : t ≡_A u,  A = ⋆ or an arrow type                        ⟹  |c| : t →_A u
-(ind)    Γ, b : B, c : a ≡ b ⊢ A,   d : A[a, refl_a],   c : a ≡ b     ⟹  ind(A; d; b, c) : A[b, c],
-                                                                         comp : ind(A; d; a, refl_a) ≡ d
-(inv)    t : a → b,  s, s′ : b → a,  l : s ; t ≡ 1_b,  r : t ; s′ ≡ 1_a
-                                                                     ⟹  path(t; s, s′, l, r) : a ≡ b,   |path(…)| ≡ t
-(LIFT)   as now, for → and for ≡
 ```
-- refl_t is the coherence x ≡ x over the disk, and 1_t := |refl_t|. So refl needs no rule.
-- The pasting context Δ of (coh→) and (coh≡) has only arrow variables, as now. The planar contexts of (SLOT-coh) may also have ≡-variables, in the places where they have `inv` cells now.
-- *(ind) into a telescope* is derived. For A = (A₁, A₂) take ind for A₁ first. Its value at refl is joined to d₁ by comp. Move d₂ along that cell, by (ind) at an ≡-type, and take ind for A₂ with this base. Inv(t) is a telescope of two entries, so §3 uses this throughout.
-- In the type of a coherence, operation symbols and binding formers stay forbidden. The one exception is |κ| for a coherence κ, whose value in 𝔉(Δ) is the identity. It replaces the present exception for t⁻ˡ, t⁻ʳ, λ, ρ. A reversed coherence needs none, since swapping t and u gives a coherence again.
-- Nothing computes. ind, path and |·| have comparison cells or none.
-- |·| could be defined from ind with base 1_t. It is kept primitive because (coh) has to recognise it.
-- (ind) is the present (CYL-ind) at one entry. (inv) is the present inv-intro with finite evidence. So **≡ adds one type former and one coercion.** For the claim that it adds nothing in strength, see Theorem 5.1 of `kernel-without-marks-rules.md`. That theorem does not cover FULL at an arbitrary property.
+A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow type. For ≡, any type, and also parallel multimaps.
+
+(coh)    as now: CaTT's rule for L, operation case and coherence case, at arrow types
+(refl)   a : B                                                       ⟹  refl_a : a ≡_B a
+(ind)    Γ, b : B, c : a ≡_B b ⊢ A,   d : A[a, refl_a],
+         b₀ : B,   c₀ : a ≡_B b₀                                     ⟹  ind(A; d; b₀, c₀) : A[b₀, c₀],
+                                                                         comp(A; d) : ind(A; d; a, refl_a) ≡ d
+(path)   t : a → b,   w a witness for t                              ⟹  path(t; w) : a ≡ b,    path°(t; w) : |path(t; w)| ≡ t
+(LIFT)   as now, for arrows
+
+|c| := ind(a → b; 1_a; b, c)                 for c : a ≡_A b with A = ⋆ or an arrow type, or between multimaps
+Inv(t) := (c : a ≡ b, d : |c| ≡ t)           for t : a → b
+```
+
+A **witness** says why t is invertible. There is one form for each primitive source of invertible cells, and no form for composites, inverses or whiskers, which are theorems (§3):
+
+| Witness | For t | Now |
+|---|---|---|
+| `coh` | a coherence term in the coherence case, (SLOT-coh) and (SLOT-coh⊗) included | (COH-inv) |
+| `cmp` | a comparison cell of a former: β, cone, ε, E, β_t, and those of (DESC), (FIB-tr) and (LOC-fib) | "every comparison cell of a former is `inv`" |
+| `lift(i)` | lift θ at a row of (LIFT), k ≥ 1, with i : Inv(θ), componentwise if θ is a tuple | (LIFT-inv) |
+| `data(s, s′; l, r)` | any arrow, with s, s′ : b → a, l : s ; t ≡ 1_b, r : t ; s′ ≡ 1_a | evidence inv(t; …) |
+| `const` | the maps of (A1), (C1′), (a′), and □ of the two connections, (CONN) | the same rules |
+| `glb(…)` | □_t, with the premises of (GLB) | (GLB) |
+
+- *Every arrow term of the present kernel stays as it is,* apart from the projections t⁻ˡ, t⁻ʳ, λ, ρ. The rule (path) is the only one that makes a ≡-cell, besides refl and ind.
+- **(coh≡)** below abbreviates path(κ; coh) for a coherence κ : t → u of the coherence case, and **(inv)** abbreviates (path) with the witness `data`.
+- *No exception in (coh).* The type of a coherence contains arrow terms built from variables and coherences only. The present exception for the projections goes, and none replaces it.
+- *Two inverses in `data`.* One inverse is enough for the rule (`ind-without-marks.md` Prop. 2). With two, the same telescope can also be a hypothesis, because it is a property (3.1). With one it is not.
+- *(ind) into a telescope* is derived. For A = (A₁, A₂) take ind for A₁ first. Its value at refl is joined to d₁ by comp. Move d₂ along that cell and take ind for A₂ with this base (`ind-without-marks.md` §1.2). Inv(t) is a telescope of two entries, so §3 uses this throughout. Goals with further variables that depend on b and c are derived too (Prop. 1 there), which covers the motives with functions in the Rocq file.
+- *Nothing computes.*
+
+**Conditions.**
+- **(coh)** The context Δ is a pasting context with arrow variables only. The planar contexts of (SLOT-coh) keep the label `inv` on cell variables. The variables are arrows, and a substitution comes with an element of Inv(x[σ]) for each labelled x (`kernel-without-marks-rules.md` §4).
+- **(ind)** b and c are fresh, and a and B do not mention them. With both ends fixed, every c : a ≡ a would be refl.
+- **The motive A** is a cell type, a multimap type, or a fibration type (`kernel-without-marks-rules.md` §3). It is not ⋆. An object that depends on c would be new strength, and no soundness row has it (P9). `ind-without-marks.md` §1.1 would allow it. This is an open item and not a rejection.
+- **Entries with a fibration structure.** If b : B carries elements of fibration types, they are moved with it: the premise gives d at one choice of them, and ind gives the conclusion at any choice at the end b₀. This is the present clause of (CYL-ind). It is sound because the five types are properties.
+- **(path)** In `data`, l and r are ≡-cells, and s and s′ need not be equal. With arrows in their place every adjunction would be an equivalence.
+- **(LIFT)** The witness `lift(i)` is available in every row at k ≥ 1, FULL included. The lift of a ≡-cell c is path(lift |c|; lift(c, refl)), so it agrees with the lift of |c|.
+- **Signatures.** An entry of type ≡ is a (CELL), between cells S → T, with a base part of type ≡. An equivalence between objects is given by operations and cells, never by an entry S ≡ T. Such an entry would give A ≡ B for all A and B (P4).
+- **Labels.** A label ≡ in the index of a limit or colimit is on a variable of positive dimension. On an object variable it would make any two objects ≡ (P3). A label mix is on a multimap entry of a cone target, and is read nowhere else. Index contexts have no variable of type ≡.
+- **(GLB)** U, its datum and A are fresh variables.
+- **No coinduction.** No rule concludes a cell of type ≡ from a certificate, and no rule presents the walking ≡-cell by an infinite tower. This is also a condition on every rule added later.
 
 ### 1.2 FULL
 
 ```
-Γ, x : ⊤ → L ⊢ Π(x) a telescope,   Γ, x, π, π′ : Π(x) ⊢ z : π ⇝ π′ a cylinder        ⟹  Full(L; x. Π; z),  ι
-q : ⊤ → Full                                                                             ⟹  pr(q) : Π(q ; ι)
-h : W → L,   Γ, w : ⊤ → W ⊢ π : Π(w ; h)                                                 ⟹  ⟨h; π⟩,  ε : ι ∘ ⟨h; π⟩ ≡ h
+Γ, x : ⊤ → L ⊢ Π(x) = Inv(c₁(x)), …, Inv(c_n(x)), Q₁(x), …, Q_m(x)      Qⱼ fibration types      ⟹  Full(L; x. Π),  ι
+q : ⊤ → Full                                                             ⟹  pr(q) : Π(q ; ι)
+h : W → L,   Γ, w : ⊤ → W ⊢ π : Π(w ; h)                                 ⟹  ⟨h; π⟩,  ε : ι ∘ ⟨h; π⟩ → h   with witness cmp
+u, u′ parallel k-cells of 𝒦(W, Full), k ≥ 0,  α : ι·u → ι·u′              ⟹  ᾱ : u → u′,  E_α : ι·ᾱ → α   with witness cmp
 ```
-The premise z says that Π is a property. It is a cylinder and not a list of ≡-cells: d : |c| ≡ t and d′ : |c′| ≡ t have different types, so the entry of z at d lies over its entry at c. At Π := (c : a ≡ b, d : |c| ≡ t), z is Theorem 3.2, a library term. pr(q) names the point q, so nothing has to be read off c(q). The disagreement between (FULL-mark) and its decision procedure at a body that ignores its point (S93) cannot arise. A fibration structure in Π needs its own certificate, as now.
+- The last rule is (FULL-lift), and the first version of this note left it out. It is what FULL adds to limits: the cells of Full are **all** lax cells of L between the selected points (`kernel-without-marks-full-and-cores.md` §1).
+- Every use of FULL in the spec is at such a list Π (§1 item 4 there). Each Inv(c) is a property by Theorem 3.2, and the fibration types by their certificates. So the rule has no premise about properties. The first version allowed any telescope Π with a proof that it is a property. No use needs it, and it is not known whether it adds strength.
+- pr(q) names the point q, so nothing is read off c(q). The disagreement between (FULL-mark) and its decision procedure at a body that ignores its point (S93) cannot arise.
+- pr(w ; ⟨h; π⟩) and π are joined along ε, because Π is a property. This is derived.
 
 ## 2. Something has to be primitive
 
@@ -150,14 +180,14 @@ The two rules follow. (PS-fac) is (⇐). For (OP-ps), (coh≡) joins ev_B ⊗ co
 | Two pieces of evidence give two inverses, joined only by a cell | True. The cell is a library term (3.2). The present kernel has it too, for t `inv` by evidence. An elaborator that builds evidence in one way writes the same inverse each time |
 | A supplied inverse is forgotten | It is ≡ to the derived one (3.9), and the user's s is still there to use. No β-rule |
 | Every use carries evidence | The elaborator writes it. It runs the present decision procedure and outputs a term |
-| Marked arrow types need subtyping or duplicate terms | \|c\| does it. One coherence has one type: ≡ in the coherence case, → in the operation case |
+| Marked arrow types need subtyping or duplicate terms | \|c\| does it. A coherence stays an arrow, and (path) gives its ≡-cell |
 
 ### 5.4 Side by side
 
 | | (M) | (E) | (W) | (P) |
 |---|---|---|---|---|
-| Primitive | the judgment, about ten propagation rules, `ps`, gap marks, evidence, projections, (CYL-ind) | Inv evidence with a head per rule, comparison of evidence, (CYL-ind) | 𝔼 with full faithfulness, or as (P) | ≡, \|·\|, (ind), (inv) |
-| (coh) reads | nothing in Δ. t⁻ˡ, λ, … as exceptions in types | the same, carrying evidence | ι ; ê as an exception | nothing in Δ. \|κ\| as the exception |
+| Primitive | the judgment, about ten propagation rules, `ps`, gap marks, evidence, projections, (CYL-ind) | Inv evidence with a head per rule, comparison of evidence, (CYL-ind) | 𝔼 with full faithfulness, or as (P) | ≡, refl, (ind), (path) |
+| (coh) reads | nothing in Δ. t⁻ˡ, λ, … as exceptions in types | the same, carrying evidence | ι ; ê as an exception | nothing in Δ, and no exception |
 | Pseudo, gap, `grpd_k` | judgment; judgment; data | Inv of one term; the same; data | the same as (E) | ≡-data; ≡-data; data |
 | Decidable | yes, with a decision procedure in the kernel | yes, no search | yes, if ê is displayed | yes, no search |
 | Infinite towers count as invertible | unless forbidden | unless forbidden | if 𝔼 is presented | no |
@@ -166,8 +196,8 @@ The two rules follow. (PS-fac) is (⇐). For (OP-ps), (coh≡) joins ev_B ⊗ co
 ## 6. Metatheory of (P)
 
 - **Decidability.** Each term names its rule and carries every premise. The only comparisons are syntactic, and (coh) is decided in 𝔉(Δ) as now. The search for marks moves to the elaborator.
-- **Translation to and from (M)** [argued]. *From (P):* c : t ≡ u goes to a cell with evidence, |c| to that cell, (ind) to (CYL-ind) at a cell type or at "the cell carries `inv`", (inv) to inv(t; s, s′, l, r; …), and (coh≡) to a coherence with (COH-inv). For c, c′ : t ≡ u, c ≡ c′ goes to an `inv` cell between their cells. This is right by 3.3, which is derivable in (M) too. *From (M),* without towers and user schemes: a derivation of `t inv` goes to an element of Inv(t), by §3. So (P) proves the same invertibilities, and (P) is sound wherever (M) without towers is.
-- **Soundness, directly.** Read t ≡ u as the space of paths from t to u in the space of cells. (ind) is path induction. It needs each former to be natural in its parameters along paths, as (CYL-ind) does now. (inv) is completeness: a cell with a left and a right inverse up to paths comes from a path. This holds in the inductive model C and in the coinductively complete D. So the split between the two in `kernel-soundness.md` §46, and its table of rules that fail in C at towers, no longer applies to `inv`.
+- **Translation to and from (M)** [argued]. *From (P):* c : t ≡ u goes to a cell with evidence, (ind) to (CYL-ind) at a cell type or at "the cell carries `inv`", and path(t; w) to t with the evidence that w names. For c, c′ : t ≡ u, c ≡ c′ goes to an `inv` cell between their cells. This is right by 3.3, which is derivable in (M) too. *From (M),* without towers and user schemes: a derivation of `t inv` goes to an element of Inv(t), by §3. So (P) proves the same invertibilities, and (P) is sound wherever (M) without towers is.
+- **Soundness, directly.** Read t ≡ u as the space of paths from t to u in the space of cells. (ind) is path induction. It needs each former to be natural in its parameters along paths, as (CYL-ind) does now. (path) at inverse data is completeness: a cell with a left and a right inverse up to paths comes from a path. This holds in the inductive model C and in the coinductively complete D. So the split between the two in `kernel-soundness.md` §46, and its table of rules that fail in C at towers, no longer applies to `inv`.
 - **Canonicity** [argued, unchecked]. `kernel-soundness.md` §55.3: the row for ≡ is the ind case of §46.3, and the rows for mark transfer at `inv` and `ps` go. I compared it with the rules here in `kernel-without-marks-rules.md` §8.
 - **Interchange stays directed.** Read ≡ as equality in the free strict Gray category on a pasting context, whose only invertible cells are identities. All rules of §1.1 for the core hold there, and the reverse interchanger has no value.
 
@@ -194,9 +224,9 @@ No published CaTT variant has ≡ with an induction rule. The kernel already acc
 3. **A composite.** p : a ≡ b, q : b ≡ c, used as arrows. (M): `(p ; q) inv` by (OP-inv). (P): p · q by ind on q, with |p · q| ≡ |p| ; |q| (3.6).
 4. **A ring object.** (C, s, ε : d ∘ s ≡ 1) in both. Each equation witness θ gets an element of Inv(θ) from the datum.
 5. **A supplied inverse after substitution.** In (M), x⁻ˡ with x replaced by t with evidence inv(t; s, …) *is* s, by computation. In (P) it is the inverse given by ind, and 3.9 joins it to s.
-6. **The pentagon.** Its two sides are composites of |α|'s, which are arrow terms, and the filler has type |α| ; |α| ≡ |α| ; |α| ; |α|. The device reads each |α| as an identity.
+6. **The pentagon.** Its two sides are composites of |α|'s, which are arrow terms, and the filler has type |α| ; |α| ≡ |α| ; |α| ; |α| in the first version. In the revised rules α is an arrow, and the pentagon is CaTT's coherence word for word, with the witness `coh`.
 
-**≡-variables in (SLOT-coh)** can be contracted by (ind), so the clause "`inv` cells in any slot" is derivable under a condition. This does not extend to (SLOT-coh⊗). See `kernel-without-marks-rules.md` §4.
+**`inv` cells in (SLOT-coh)** can be contracted by (ind). This derives the clause "`inv` cells in any slot" for types with bare heads only, so the clause stays for now. It does not extend to (SLOT-coh⊗). See `kernel-without-marks-rules.md` §4.
 
 ## 8. For the present kernel, whatever is decided
 

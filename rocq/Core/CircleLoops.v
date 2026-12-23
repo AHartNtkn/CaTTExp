@@ -6,8 +6,8 @@
      [fibre_is_Z]            the fibre of the universal cover at the base point is ℤ (a part of the descent rule)
      [total_same_point]      its total space is ⊤ (Core/CoverTotal.v)
      [loops_of_the_circle]   ℤ ≡ ΩS¹
-   Not here: that the map ℤ → ΩS¹ of this cell takes 0 to the constant loop and the successor to
-   composition with the loop of S¹. *)
+   The map ℤ → ΩS¹ of this cell takes 0 to the constant loop (Core/CircleZero.v) and the successor to
+   composition with the loop of S¹ (Core/CircleSuccessor.v). *)
 From Stdlib Require Import NArith Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.CellsTyped Core.Contract Core.ContractInduction Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.DescExamples Core.CocartesianForm Core.CocartesianEquiv Core.LastLifts Core.GroupoidFibrations Core.ConstantTargets Core.Equations Core.InductionEvery Core.PointMorphisms Core.CircleExamples Core.PushMaps Core.FullyFaithful Core.IntegerMorphisms Core.TopGroupoid Core.FamilyCases Core.FamilyMaps Core.FamilyOver Core.CircleFamilies Core.CircleZ Core.CellsByPoints Core.CoverPoints Core.IntegerMaps Core.CoverData Core.CoverArgs Core.CoverTotal.

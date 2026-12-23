@@ -25,8 +25,13 @@
 | label `inv` in planar contexts | L | "an exception for \|c\|" | an entry c : x ≡ y | this thread |
 | labels μ on an index | S | they say which entries of a cone are invertible | the cone is given as a context, with entries of type ≡ | "Rewrite the kernel summary sheet" |
 | label `mix(A\|Φ)` in A\ᵐC | S | the square has the apex inside a cotensor, so it is not a cone entry | removed with (C1′), see §2 | this thread |
+| `linv_p` on a sort, p ≥ 2 | – | none given | **no wanted result found** (`why-primitive.md` §0). Removed with V_d(F) | none |
 | V_d(F) among the `lim` objects, label `linv_p` on a sort | S | V_d is allowed only for `linv_p` on sorts (`why-primitive.md` §2) | removed from signatures | which uses of `linv_p` on a carrier remain (T-init, F_k)? This thread |
-| the class `acc`, (PAR) | L | formation classes extended case by case: colimits, ⊗, ×, homs, nested μ | sources are `lim` objects or lists of them | derived for colimits and ⊗; open for P × (U ⊗ V) and some nested signatures. "Rewrite the kernel summary sheet" |
+| `grpd_k` on a unary operation p : S → T | – | "for a family of groupoids over a directed X" (spec §9.3) | **no wanted result found**, no instance is named. Removed | none |
+| the class `acc`, (PAR) | L | formation classes extended case by case: colimits, ⊗, ×, homs, nested μ | sources are `lim` objects or lists of them | derived for colimits, ⊗ and every nested signature in use (rose trees). Not covered: P × (U ⊗ V), and nested signatures with boundaries that are not recursors. **No use of either was found** (`brep-without-higher-cells.md` §4) |
+| (DESC_{k+1}), k ≥ 1, at directed θ | – | completes the equivalence | **no wanted result found**. At θ of type ≡ it stays | does it follow from k = 0, as (higher) does for BREP? "Extend classifiers and fibration colimits" |
+| (higher) for BREP | S | states the universal property at each dimension | derived from uniqueness for maps and one statement about shapes, unchecked | `brep-without-higher-cells.md` §6. "Rewrite the kernel summary sheet" |
+| base parts of entries (d♭, d°, β♭, r°) | L | six clauses that make a sort over a base sound | entries p : X → B and d ; T(p) ≡ S(p) ; d♭ | `brep-without-higher-cells.md` §5. The same thread |
 | filler tables of limits | S | the leg over a composite needs a filler, because the cone is computed from Θ | not needed if the cone is given as a context | tables for descent data stay open. The same thread |
 | (G-abs) | S | its only use left is (T-hom-pt) | one operation of fixed arity, or nothing | is (wh) derivable? "Check the strict inner interchange proof" |
 | (CONN) | L | two particular maps added to `const` on 2026-12-22 | open: the derivation in `derive-connections.md` has a failed step (`reviews/derive-connections-check-2026-12-23.md`) | which wanted result needs it, and a derivation. The same thread |

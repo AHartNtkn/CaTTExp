@@ -184,6 +184,12 @@ impl Checker {
             Some((t, h)) => (t.clone(), h.clone()),
             None => (sg.clone(), self.sig_id_upto(b, &sg, j)?),
         };
+        // over the shortest initial part of Δ with every entry x mentions
+        let star = self.st.star;
+        let mk: Vec<VarId> = (0..j).map(|k| self.st.fresh_var(&format!("μ{}", k), star, Marks::default())).collect();
+        let mt: Vec<TmId> = mk.iter().map(|&v| self.st.var(v)).collect();
+        let xm = self.st.open_tm(x, &mt);
+        let j = (0..j).rev().find(|&k| self.st.mentions_var(xm, &mk[k..k + 1])).map_or(0, |k| k + 1);
         let (blk, tt) = self.sig_generic(b, &sg, j)?;
         let xs = self.st.open_tm(x, &sg[..j]);
         let xt = self.st.open_tm(x, &tt);

@@ -60,11 +60,7 @@ So the interpretation of K₂ in Gl₂ is a section of the projection, and canon
 
 | Item | Owner |
 |---|---|
-<<<<<<< HEAD
-| A reading of this note, step 3 of §3 above all | done: `reviews/descent-forms-translation-step3-check-2026-12-23.md`. §3 holds. Remarks 1–3 are still to be written in: move the symbols in order, give each symbol its Lemma P clause, and note that the read-off is the only use of the syntax that is not a rule |
 | `universal-from-descent.md`, with its Lemma 2, which (C2) needs too | reader requested from the coordinator |
-=======
 | A reading of §3 | done, "Build comparison cells for closed binders": it holds, and its remarks are written in (`reviews/descent-forms-translation-step3-check-2026-12-23.md`) |
 | A reading of the lines "argued here" in §1 | requested from the coordinator |
->>>>>>> origin/main
 | The form on the sheet, after the rule for cells between structures and Fib(X) | "Make the kernel uniform in CaTT style" |

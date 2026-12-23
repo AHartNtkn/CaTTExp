@@ -51,6 +51,114 @@ Each move is a base head substituted at squares, as in the example. Chaining the
 
 **What the pattern does not yet show.** Two things are not shown. First, that the moves suffice at every dimension, that is, for (HR) of a d-cell head over a Π with `inv` cells up to dimension d. Second, that chaining strict equalities lifts to weak cells when the context has cells between composites. At dimension 3 the lift is a finite chain of moves. At higher dimension, the next (HR) (item 14) needs cells between two such chains, and those chains are not one head over one base context. This is exactly Claim H.
 
+## 2.1 Is the span translation needed at all? Yes
+
+Canonicity, through (CYL-ind) and C5⁺, reads Theorem R in Gl^J at cube shapes (`kernel-soundness.md` §46.3, and row (CYL-ind) of §50). In Gl^J the syntactic component of a glued J-diagram is the span translation of the term (§47.1 item 4). For a (SLOT-coh) head, §57 step 3 takes exactly that, with (SLOT-coh⊗)'s P_{Π⊗K} for the tensored heads. A J-diagram in the syntax at J = [1] that carries a head h has a transition, and that transition is the cell HR_h. So the gluing does not avoid (HR): it uses the translation for its syntactic side. (SLOT-coh⊗) can leave only when the translation builds HR_h some other way, as below.
+
+## 2.2 One binary node with a unit
+
+**Π = (x, m : (x, x ▸ x)).** Let h = λ_m : m ∘ ⟪1_x, 1_x⟫ ⇒ m, the unit law in both slots. Cyl(Π) has x₀, x₁, e, m₀, m₁ and s_m : m₁ ∘ ⟪e, e⟫ ⇒ e ∘ m₀. The square of the source, S_{m⟪1,1⟫}, is the paste of `nest`, m₁ ∘ ⟪u, u⟫, `nest`⁻¹, s_m ∘ ⟪1, 1⟫ and `nest`, where u : 1 ∘ e ⇒ e ∘ 1 is the unit comparison. The (HR) boundary is filled by a paste of three base heads, exactly as in §2:
+1. *N:* naturality of λ in an `inv` cell p : a ⇒ b between two nodes a, b : (x₀, x₀ ▸ x₁), substituted at p := s_m.
+2. *B₁:* a bare head over (x₀, x₁, e, m₁), relating λ_{m₁} ◃ ⟪e, e⟫ with `nest` ; m₁ ∘ ⟪u, u⟫ ; `nest`⁻¹ ; λ_{m₁∘⟪e,e⟫}.
+   - The context uses e twice. The bare form asks for no linearity.
+   - The interchange of the two u's lies inside B₁.
+3. *B₂:* a bare head over (x₀, x₁, m₀, e), relating λ_{e∘m₀} with `nest` ; (e ▹ λ_{m₀}).
+
+## 2.3 Two nodes sharing an edge, and every bare head: the sweep
+
+**Π = (x, y, z, f : (x ▸ y), g : (y ▸ z)).** This case shows the general pattern. Order the nodes so that every node comes after the nodes that produce its inputs, here f then g. For 0 ≤ i ≤ k, the cut σ_i is the substitution of Π into Cyl(Π) that:
+- sends the first i nodes to their copy 0, and the others to copy 1;
+- sends an object to copy 0 if its producer is among the first i nodes or it is an input of Π, and to copy 1 otherwise;
+- sends a node whose inputs are at copy 0 and whose output is at copy 1 to f₁ ∘ ⟪e, …, e⟫, with e at those inputs;
+- sends the root's output to copy 1, with e after it, at i = k.
+
+Then h[σ₀] is h₁ with the e's pushed into its leaves, and h[σ_k] is e ▹ h₀ up to reassociation.
+
+**One step, i → i + 1, at the node f = f_{i+1} with output y.** The cut τ_i is σ_i except at f, where it is e_y ∘ f₀, with y still at copy 1.
+- *N_i : σ_i → τ_i* is the naturality of h in an `inv` cell at the node f: over Π + (f′, p : f ⇒ f′), the cell h ; t⟨p⟩ ⇛ s⟨p⟩ ; h[f := f′]. This is a §2.4 head, since its lowest maps collapse to one forest and every class occurs. It is substituted at f ↦ f₁ ∘ ⟪e⟫, f′ ↦ e_y ∘ f₀, p ↦ s_f, and at σ_i elsewhere.
+- *R_i : τ_i → σ_{i+1}* moves e_y from after f₀ to before g's input. Both are substitutions into the *bare* part of Cyl(Π) (the copies and the e's, without the squares). So h[τ_i] ⇛ ν_s ; h[σ_{i+1}] ; ν_t⁻¹ is a bare head, where ν is the bare reassociation.
+
+HR_h is B₁, then N₁ R₁ ⋯ N_k R_k, then B₂, composed with CaTT's `coh` in the hom. B₁ and B₂ are bare heads as in §2. It remains to compare the faces with S_s and S_t, which are defined by recursion on the map terms s and t. S_s and the sweep's paste of squares on s are two pastes of the same squares. They differ by the order of independent squares and by structural cells. So they are joined by interchange heads (two `inv` cells in disjoint slots, §2.4) and by naturality of `nest` in an `inv` cell (§2.4), both substituted at the squares. The comparison goes by induction on s. Map terms contain no (SLOT-coh) heads, which have dimension ≥ 2.
+
+**Every dimension.** For a d-cell head h, the same recipe applies one level up:
+- N_i(h) is a §2.4 head whose boundary is the N_i of h's faces;
+- B(h) and R(h) are bare heads whose boundaries are those of h's faces.
+
+So HR_h exists for **every bare head at J = [1], in every dimension**, with boundary HR of its faces. HR_h is one fixed term over the generic Cyl(Π), so (S) and (E) are strict (§1). *Argument level, by hand, unchecked.*
+
+## 2.4 Contexts with `inv` cells: contraction by (CYL-ind)
+
+This answers a question from `kernel-without-marks.md` §7 (S101).
+
+**The §2.4 form follows from the bare form and (CYL-ind).** Let Π have `inv` cells between nodes, forming pasting contexts. A pasting context is built by steps, each adding a fresh target y and a cell c : x → y. So each cell, with its target, is a based path (y, c) from x. (CYL-ind) at one entry (spec §3.9) contracts it: to give a term of A over (…, y, c), it is enough to give one of A[y := x, c := 1] over the context without them. Contracting the entries in reverse order leaves the bare node part, and A[…] is then a bare type, whose terms may contain identity cells (`coh`). So:
+- every §2.4 head is ind applied to a bare head;
+- the result carries the bare head's mark, by "ind carries every mark of d";
+- two parallel results are joined, by the same contraction applied to the joining type;
+- the rest of the context stays planar: contraction identifies a node with an earlier node of the same arity, and no slot changes.
+
+*Linearity.* In the combined form with directed spine cells, a type that uses both x and y would use x twice after the contraction. This does no harm if linearity is read on the collapsed context, where x and y are already one class, as §2.3 combined with §2.4 collapses them. I have not checked that §2.3's text says this. **To check.**
+
+**(SLOT-coh⊗)'s `inv` generators.**
+- *Copies c₀, c₁ of an `inv` cell c.* These have free targets, so they contract.
+- *Fillers σ_c over an `inv` cell c.* After c₀ and c₁ are contracted, σ_c : s_g ; 1 ⇛ 1 ; s_h relates two parallel squares, and s_h is a variable. So (s_h, σ_c) contracts as a cell up to unitors, which is the one-entry form of (CYL-ind).
+- *The squares s_f.* These do **not** contract, since both ends are composites. That is why the sweep is needed.
+- *The fillers of a directed cell β.* These do not contract either: β₀ and β₁ are not `inv`.
+- *Shape generators.* At J = [2], the composite leg e″ and its `inv` cell e″ ≅ e′ ∘ e contract (e″ is free). So do the squares of e″ with their fillers to pastes of the squares of e and e′.
+
+**What this gives.** At J = [1], every (HR) cell over a Π with `inv` cells (no directed ones) is built from bare (SLOT-coh) heads, (CYL-ind) and CaTT's `coh`:
+- contract Cyl(Π)'s copies and fillers to the bare cylinder;
+- sweep;
+- contract each N_i, a §2.4 head, to a bare head.
+
+Iterates [1]ⁿ apply the translation to these terms. That needs the translation of `ind` (CYL-ind's own Theorem R case, `kernel-soundness.md` §46.3), the sweep for the bare heads inside, and contraction again. Λ is two legs. At [2], contraction reduces everything to two legs. The composition law (§41.2 item 15) is then the comparison of the sweep along e′ ∘ e with the paste of the two sweeps. That comparison is by interchange, as in §2.3, and I have not written it out.
+
+**Still open.**
+1. Directed spine cells. Their fillers σ_β are `inv` cells between composites over directed copies, and they neither contract nor fall under §2.4. The (HR) cells for ⟪L, α⟫ (item 11) need a directed sweep step: the Gray tile of an `inv` square against a directed cell, which is a combined-form head. This is the directed part of the slot side of (Syn-Pair) (`reviews/kernel-soundness-57-check-2026-12-23.md` W3–W4).
+2. The [2] comparison above.
+3. An independent check of §§2.3–2.4.
+
+If 1 and 2 close, (SLOT-coh⊗) can leave the kernel without Claim H. So can the §2.4 clause, which becomes derivable from the bare form with (CYL-ind). Claim H then remains as the general question for the outbox, not as an input.
+
+## 2.5 H-2 written out: the critical branchings at [1]ⁿ
+
+This follows `reviews/hr-without-a-rule-check-2026-12-23.md` §2, condition H-2. By §2.4, the `inv` cells of Π and their copies and fillers contract by (CYL-ind). So it is enough to treat a bare Π.
+
+**The system at [1]ⁿ.** Corners are c ∈ {0, 1}ⁿ, and directions are i = 1…n.
+- *Legs:* e^i_{x,c} : x_c → x_{c+i}, for each object x and each corner c with c_i = 0.
+- *Leg squares:* q^{ij}_{x,c} for i < j, an `inv` 2-cell e^j ∘ e^i ⇒ e^i ∘ e^j around the face {c, c+i, c+j, c+i+j}. These are the generators (x, j) of the Leibniz product, with j a 2-face of [1]ⁿ.
+- *Node squares:* s^i_{f,c} : f_{c+i} ∘ ⟪e^i, …, e^i⟫ ⇒ e^i ∘ f_c.
+- *Higher generators:* the generators of dimension ≥ 3, (f, j_K) and (x, j_K) for faces K of the cube.
+
+Rules are oriented as written. Order legs by direction, and corners lexicographically. Then the lexicographic path order with f_c > e^i for all f, c, i, and e^j > e^i for j > i, orients every rule, so the system terminates.
+
+**The critical pairs.** Left sides are f_{c+i} with e^i at every input, and e^j ∘ e^i with i < j. Two left sides overlap only in three ways:
+1. *A nullary node, two directions.* f_{c+i+j} is the whole left side of both s^i and s^j. The two rewrites end at e^i ∘ e^j ∘ f_c and e^j ∘ e^i ∘ f_c, and q^{ij} at the output joins them.
+2. *A node square against a leg square at one input.* The left side of s^j at f_{c+i+j} has e^j at an input. If that e^j sits over an e^i, it is also the root of q^{ij}'s left side.
+   - One way: s^j, then s^i at f_{c+j}, then q^{ij} at the output.
+   - The other way: q^{ij} at this input, and at the other inputs, which are independent of each other. Then `nest` exposes f_{c+i+j} ∘ ⟪e^i, …⟫, and s^i and s^j follow.
+   - Both ways end at e^i ∘ e^j ∘ f_c.
+   - The pairs at the different inputs of one node are resolved by one filler, whiskered, and by interchange with the independent q's.
+3. *Two leg squares, at n ≥ 3.* e^k ∘ e^j ∘ e^i with i < j < k: q^{jk} at the root against q^{ij} below. This is the Gray cube of legs (the Yang–Baxter-like hexagon of three directions).
+
+Nothing else overlaps:
+- s^i and s^j at one node of arity ≥ 1 cannot both be at the root, because an input carries one leg;
+- two node squares meet only through a leg, which is case 2;
+- the system is left-linear, because leaves are positional.
+
+**The fillers are generators.** Each critical pair is filled by a generator of dimension 3:
+- cases 1 and 2 by (f, j) for the 2-face j = {i, j} at the corner;
+- case 3 by (x, j_{ijk}).
+
+The boundary of (f, j) is the Leibniz formula ∂f ⊗ j ∪ f ⊗ ∂j. Here ∂j consists of the four legs and q^{ij}, and f ⊗ ∂j consists of the four squares s^i, s^j at the two corners. That is the boundary of the resolution of case 1 or 2. At k-fold branchings, the critical k-branching at f over k directions K is filled by (f, j_K), and at x by (x, j_K) with |K| = k + 1. Its sphere is the union of the lower critical branchings, and those lower branchings are the faces of the cube K. The Leibniz boundary is exactly that union. *Checked by hand at k = 2. At k ≥ 3 it is argued from the Leibniz formula.*
+
+**So H-2 holds in this form.** At [1]ⁿ the system is convergent, but not orthogonal. Its critical branchings, at every level, are filled by generators of Π ⊗ [1]ⁿ, which are variables of Γ↑. The critical-branching form of the answered result (`conjectures/answered/planar-operad-squier-branchings-2026-12-22.md`, Q2, checked) then gives a collapsible complex. Its cells are:
+- cubes of independent moves, which are base heads over generic schemes;
+- the generator fillers, whiskered.
+
+The reader's induction (check §2, steps 1–5) applies with "orthogonal" replaced by this.
+
+**Independent cross-check.** The closed formula P_{Π⊗J} ≃ P_Π × |J|^⊔ (`kernel-soundness.md` §41.3) says that O⟨Π ⊗ [1]ⁿ⟩ is discrete. By the comparison theorem (Q1 of the answered result), F_str⟨Π ⊗ [1]ⁿ⟩ is then acyclic in dimensions ≥ 2. So no further filler can be needed. This confirms the list above without using it.
+
 ## 3. Claim H
 
 **Claim H (admissibility of the general side condition).** Let Γ be a finite planar inv-computad in the sense of `slot-coherence.md` §2.6, whose cells may lie between composites, possibly together with directed cells on spine nodes. Assume Γ is aspherical: the planar ∞-operad O⟨Γ⟩ it presents has discrete operation spaces, or, with directed cells, the hom (∞,1)-categories of the pair (𝓜, 𝓔) of `kernel-soundness.md` §41.1 are posets with contractible intervals. Then every type A over Γ that satisfies SC_gen (lowest maps in one component, full) has a term built only from:

@@ -1,6 +1,6 @@
 # One whiskered layer for each moving generator, in every index dimension
 
-*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", ledger S66(c). [argued, unread]. It proves the decomposition that `reviews/g-loops-all-shapes-2026-12-22.md` §5.3 left to check for index dimension ≥ 3, and so (N′_S). It extends step 2 of Proposition 1 of `reviews/looped-index-gluing-k-mark-2026-12-22.md` from Cone to Tr_n and coTr_n, and names the published theorems it uses.*
+*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", ledger S66(c). [argued; read 2026-12-23 by "Review the conservativity reduction proof", `reviews/g-loops-all-shapes-2026-12-22.md` §9: holds. Open there: the typing of the binary whiskerings in (Unit) for l ≥ 1. Lemma 3 of §2.1 is new and unread]. It proves the decomposition that `reviews/g-loops-all-shapes-2026-12-22.md` §5.3 left to check for index dimension ≥ 3, and so (N′_S). It extends step 2 of Proposition 1 of `reviews/looped-index-gluing-k-mark-2026-12-22.md` from Cone to Tr_n and coTr_n, and names the published theorems it uses.*
 
 ## 0. Result
 
@@ -24,7 +24,7 @@ S is Cone, Tr_n, Cocone or coTr_n, and Q is a pasting context. The value at a he
 
 In the homs of 𝔉(S(Q)), which are strict ω-categories, the generators are words. A word contains exactly one shape generator, because the apex is one object and every shape generator starts at it (ends at it, for the co-shapes). For Cone and Tr_n it is z_{e′,s} ⊗ ρ₂ ⊗ … ⊗ ρ_m, with the ρᵢ index cells.
 
-The canonical 𝔉-image of Π(h, e) has as top chain C(top chain of h) ⊗ e, where C is the cone operator of `looped-index-gluing-k-mark` §1:
+S(Q) is homwise strong Steiner, hence coherent (spec §5.4.3): parallel cells are equal in 𝔉. So the 𝔉-image of Π(h, e) is fixed by its type. It has as top chain C(top chain of h) ⊗ e, where C is the cone operator of `looped-index-gluing-k-mark` §1:
 
     C(ρ₁ ⊗ … ⊗ ρ_m) = p_{ρ₁} ⊗ ρ₂ ⊗ … ⊗ ρ_m + ε(ρ₁) C(ρ₂ ⊗ … ⊗ ρ_m),     ε(ρ₁) = 1 if |ρ₁| = 0, else 0,
 
@@ -50,6 +50,16 @@ For the co-shapes, read the words backwards. All coefficients are 1, because eac
 5. *Any other choice.* A pure term of the prescribed type has the same 𝔉-image (`reviews/displayed-fillers-check-2026-12-23.md`, D1). By HSS it is joined to this one. ∎
 
 The proof has no induction on the index dimension, and nothing in it distinguishes dimension ≥ 3 from dimension 2.
+
+### 2.1 A layer is determined by the image and the order
+
+Theorem L says that layers exist. `matching-of-chosen-cells.md` Lemma 2 also needs the following.
+
+> **Lemma 3.** Let x = ℓ₁ ∗ … ∗ ℓ_k be an N-cell of 𝔉(S(Q)), composed along (N − 1)-cells, where ℓ_i has exactly one generator z_i of dimension N, with coefficient 1. Then each ℓ_i is determined by x and the sequence z₁, …, z_k.
+
+*Proof.* The homs of 𝔉(S(Q)) are given by strong Steiner complexes, in which a cell is a table of chains (y_j⁻, y_j⁺), j ≤ N, and is equal to another cell when the tables are equal (Steiner 2004). A composite along (N − 1)-cells leaves the rows below N − 1 unchanged, so ℓ_i has the rows of x there. Its row N is z_i. Its source in row N − 1 is x⁻_{N−1} + ∂z₁ + … + ∂z_{i−1}, because the target of each factor is the source of the next, and target − source = ∂z_j. Its target is that plus ∂z_i. So the whole table of ℓ_i is known. ∎
+
+So two terms for ℓ_i have the same image, and they are related by the laws of strict ω-categories, with z_i occurring once throughout. If the order changes, only the chains ∂z_j of the factors that z_i has passed are added or removed in row N − 1. This is the effect of interchanging z_i with z_j.
 
 ## 3. With the conventions
 

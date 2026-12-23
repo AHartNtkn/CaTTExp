@@ -429,6 +429,54 @@ Example x_inv_formed :
 Proof. vm_compute. reflexivity. Qed.
 Example x_inv_needs_base : rejected [] cpars (all_ xsig [(7, inv); (9, inv); (10, inv); (11, inv)] 5 5 (id_sub_n name 5)) star.
 Proof. vm_compute. reflexivity. Qed.
+(* Out of a based sort: a cell between operations X → A, X a sort over C
+   (p : X → C). Parameters C, A, a♭, b♭ : C → A, β♭ : a♭ ⇒ b♭; operations
+   a, b : X → A with a° : a ≅ p ; a♭ and b° : b ≅ p ; b♭; r : a ⇒ b with
+   r° : r ∗ b° ≅ a° ∗ (p ◃ β♭). *)
+Definition bpa := comp (var 5) (var 0) (var 6) (var 1) (var 2).
+Definition bpb := comp (var 5) (var 0) (var 6) (var 1) (var 3).
+Definition bcomp (be : Tm name) := arr (arr (obs 5 1) (var 7) bpb)
+  ((@comp2 name) (var 5) (var 1) (var 7) (var 9) (var 11) bpb (var 10))
+  ((@comp2 name) (var 5) (var 1) (var 7) bpa (var 8) bpb be).
+Definition bwhisk := (@lwhisker name) (var 5) (var 0) (var 6) (var 1) (var 2) (var 3) (var 4).
+Definition bsig_with (be : Tm name) := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3);
+  star; obs 5 0; obs 5 1; arr (obs 5 1) (var 7) bpa; obs 5 1; arr (obs 5 1) (var 9) bpb;
+  arr (obs 5 1) (var 7) (var 9); bcomp be].
+Definition bsig := bsig_with bwhisk.
+Definition bms := [(8, inv); (10, inv); (12, inv)].
+Example b_declared : declaration name_eqb 5 5 bsig bms = true.
+Proof. vm_compute. reflexivity. Qed.
+Example b_formed : checks [] cpars (all_ bsig bms 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+(* r inv, with β♭ inv: its premise is a cell of C → A *)
+Example b_inv_formed : checks [(4, inv)] cpars (all_ bsig ((4, inv) :: (11, inv) :: bms) 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example b_inv_needs_base : rejected [] cpars (all_ bsig ((11, inv) :: bms) 5 5 (id_sub_n name 5)) star.
+Proof. vm_compute. reflexivity. Qed.
+(* β♭ itself in place of p ◃ β♭ is ill-typed (a cell of C → A, not X → A):
+   refused by positivity *)
+Example b_unwhiskered : declaration name_eqb 5 5 (bsig_with (var 4)) bms = false.
+Proof. vm_compute. reflexivity. Qed.
+(* Out of a based sort into a based sort: X over C, Y over A (q : Y → A),
+   a, b : X → Y with a° : a ; q ≅ p ; a♭, b° likewise, r : a ⇒ b with
+   r° : (r ▹ q) ∗ b° ≅ a° ∗ (p ◃ β♭) *)
+Definition yfa := comp (var 5) (var 7) (var 9) (var 1) (var 8).
+Definition yfb := comp (var 5) (var 7) (var 11) (var 1) (var 8).
+Definition ycomp := arr (arr (obs 5 1) yfa bpb)
+  ((@comp2 name) (var 5) (var 1) yfa yfb (whisker (var 5) (var 7) (var 9) (var 11) (var 13) (var 1) (var 8)) bpb (var 12))
+  ((@comp2 name) (var 5) (var 1) yfa bpa (var 10) bpb bwhisk).
+Definition ysig := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3);
+  star; obs 5 0; star; obs 7 1; obs 5 7; arr (obs 5 1) yfa bpa; obs 5 7; arr (obs 5 1) yfb bpb;
+  arr (obs 5 7) (var 9) (var 11); ycomp].
+Definition yms := [(10, inv); (12, inv); (14, inv)].
+Example y_declared : declaration name_eqb 5 5 ysig yms = true.
+Proof. vm_compute. reflexivity. Qed.
+Example y_formed : checks [] cpars (all_ ysig yms 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example y_inv_formed : checks [(4, inv)] cpars (all_ ysig ((4, inv) :: (13, inv) :: yms) 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example y_inv_needs_base : rejected [] cpars (all_ ysig ((13, inv) :: yms) 5 5 (id_sub_n name 5)) star.
+Proof. vm_compute. reflexivity. Qed.
 
 (* The same declarations in the kernel itself (Kernel/Names.v), decided with
    the fuel computed from the term. *)

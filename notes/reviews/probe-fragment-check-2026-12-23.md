@@ -58,7 +58,7 @@ With this, G on nodes, the laxator, Σ_node and Σ_k are natural and coherent in
 
 One case that the list hides: **(ind) at a closed path that is not refl.** comp does not apply to ind(d; c), so it needs a normal form. With objects independent of terms (§1 item 5):
 - *Motive a multimap type.* The type does not depend on (b, c), so ind(d; c) ≡ d, by (ind) itself.
-- *Motive a cell type u(b, c) ⇒ v(b, c).* By (ind), ind(d; c) is joined to d conjugated by the paths u(a, refl) ≡ u(b, c) and v(a, refl) ≡ v(b, c). Those are closed 𝒞-paths of lower dimension, so they are normal by induction, and L's `coh` composes the three.
+- *Motive a cell type u(b, c) ⇒ v(b, c).* By (ind), ind(d; c) is joined to d conjugated by the paths u(a, refl) ≡ u(b, c) and v(a, refl) ≡ v(b, c). L's `coh` composes the three. *(Corrected 2026-12-23: these paths have the same dimension as ind(d; c), not a lower one. They are normalized by recursion on the open terms u and v, `lemma-p-normalization-check-2026-12-23.md` §2.)*
 - *Motive a path type.* The same, for |·|, and paths with the same ends and image are joined.
 
 The comparison cells here are again (ind) terms at 𝒞-motives, so they are in 𝒞.
@@ -71,3 +71,11 @@ The comparison cells here are again (ind) terms at 𝒞-motives, so they are in 
 | §9.1 and §8 of `syn-pair-algebraic-gluing.md`: the strictness claims | CCB |
 | (ind) and BREP's Λ in the normalization | CCB |
 | A reading of §§2–4 here | requested from the coordinator |
+
+## 6. Second look, at the updated note (2026-12-23)
+
+Read: `probe-fragment.md` with §2′, §§3–5 (PR 2768). **It is right, with three small points.**
+- *Objects.* ⊗ should be allowed only between tensors of shapes. (W/⟦θ⟧) ⊗ Y has no normal form (N1 of `lemma-p-normalization-check-2026-12-23.md`). Nothing in the note uses it.
+- *The condition on (Π; a⃗)* is right, and it holds. The entries are object variables, multimaps between them, and multimaps from fixed shapes into them. Each has its target in a sort, and sources that are covariant in the sorts, so they are positive in the sense of (E2) in `chapter8-brep.md` §3.1. The output R is a sort, so only the plain cone rule is used.
+- *A directed cell on the spine* is a node with one more input by the definition of a cell at a shape input (spec §8.1), and not by (CEN), which concerns `inv` cells.
+- *The table in §2* still gives Step 1 to lim's Λ. §2′ item 3 corrects it.

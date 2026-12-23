@@ -1,5 +1,7 @@
 # Removing (G-abs) from the higher cores without user-declared marks
 
+*Status in this repository, 2026-12-23: checked and correct. §§2–5: `../../reviews/g-abs-fixed-marks-s2-5-check-2026-12-23.md`. §§6–7: `../../reviews/g-abs-fixed-marks-s6-s7-check-2026-12-23.md`, with F1 (§6: the end of a generic arrow uses the cylinder at (y′, γ)), F2, F3 (§7: the converse is used at the kernel pair) and F4 (G = ℕ needs ℕ² ≃ ℕ ⊔ N, see `../../g-abs-uses.md` §3.1). §8: `../../reviews/g-abs-fixed-marks-s8-check-2026-12-23.md`. The text below is the researchers' and is unchanged.*
+
 Argument on paper for E28 and S90, relative to the results listed below. Unreviewed. The argument uses no user-declared marks. In the presentation without marks at <https://github.com/AHartNtkn/CaTTExp/blob/2ef4a76d2e1fa8ac9808da269c6434049894610f/spec/kernel-summary.md>, read every test “c inv” as the telescope Inv(c), read FULL at a qualifying point by (FULL-pr), and read each distinguished-family certificate as yielding Dist. The inverse evidence in the argument uses the derived closure rules and the data witness. No certificate concludes an identification.
 
 **Result.** The construction and universal property of every finite k-core can dispense with (G-abs), including the two places where mere detection of invertible cells seems insufficient. The key is to compute one hom object with both endpoints still varying over the generating groupoid. The calculation supplies its own uniform inverse. There is no appeal to a theorem detecting equivalences of arbitrary maps on fibres.

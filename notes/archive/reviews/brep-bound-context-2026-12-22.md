@@ -43,7 +43,7 @@ Put c_{s,R} := Λ_{Δ₂}(R π_s) : ∀Δ₁.Φ₁ → ∀Δ₂.Φ₂. The autho
   π ∘ c_{r,Q} ∘ c_{s,R}
    ~ Q(π_r) ∘ c_{s,R}      (BREP-β)
    ~ Q(π_r ∘ c_{s,R})      (Q natural in the apex)
-   ~ Q(R[r](π_{s∘r}))      (BREP-β at the model r)
+   ~ Q(R\[r](π_{s∘r}))      (BREP-β at the model r)
    ~ Φ₁(m)(π_{s∘r})
    ~ π            (**BREP-cone along m**).
 

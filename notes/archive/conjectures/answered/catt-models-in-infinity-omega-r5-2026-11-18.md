@@ -149,9 +149,9 @@ yP\amalg_{yD_1}yD_2.
 \]
 
 Here is the pointwise verification. A \(\Theta\)-shape has the form
-\[
+```math
 [m](\theta_1,\ldots,\theta_m).
-\]
+```
 A strict functor from it to \(T_\triangle\) gives a nondecreasing sequence of \(0\)-cells in \(\{x,y,z\}\).
 
 - If that sequence uses \(y\), no adjacent pair can map directly from \(x\) to \(z\). Every adjacent hom therefore maps into the subcategory \(P\). Strict composition forces the whole functor to factor through \(P\).

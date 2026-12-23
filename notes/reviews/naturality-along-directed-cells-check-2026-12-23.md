@@ -28,9 +28,9 @@ All cases of (PW) in spec ch. 9 satisfy this: X, objects without X, products, F 
 |---|---|
 | Reduction to P | ✓ A cell k between morphisms is a morphism k̂ : σ → P, and (nat) along it turns the two sides into S(k̂) ; R and S(k̂) ; L |
 | K₁, K₂ and their composite | ✓ With filler f ; q ⇒ p ; g, as on the sheet §6 |
-| Ends and fillers of c[P](K₁), c[P](K₂) | ✓ β : L ⇒ R, α : R ⇒ L |
+| Ends and fillers of c\[P](K₁), c\[P](K₂) | ✓ β : L ⇒ R, α : R ⇒ L |
 | β ; α ≡ 1 | ✓ No bound |
-| c[PP](K₁), c[PP](K₂) are degenerate squares on R | ✓ (nat) along P → PP |
+| c\[PP](K₁), c\[PP](K₂) are degenerate squares on R | ✓ (nat) along P → PP |
 | The 3-cells | ✓ One point to say: the cell at the other end is α or β at an identity arrow, and that is ≡ 1 by (nat) along const |
 | Proposition 2 | ✓ |
 

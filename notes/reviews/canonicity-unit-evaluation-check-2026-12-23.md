@@ -59,7 +59,7 @@ With this, K never has to be a term at a generic h. K([τ]) ≡ refl is not need
 
 **It holds, with one direction corrected (W-1, made in §7.8).**
 - *First Δ.* Here h, [τ] : υ → τ and k(h) : [τ] ≡ h.
-  - The chain β, then τ_e(K(h)(x⃗)), then h_e⁻¹ goes from [τ](υ_e(x⃗)) to h(υ_e(x⃗)). The β entry is [τ]'s component υ_e ; [τ] ≡ S([τ]) ; τ_e, and h_e is υ_e ; h ≡ S(h) ; τ_e, so both are used the right way round.
+  - The chain β, then τ_e(K(h)(x⃗)), then h_e⁻¹ goes from \[τ](υ_e(x⃗)) to h(υ_e(x⃗)). The β entry is [τ]'s component υ_e ; [τ] ≡ S([τ]) ; τ_e, and h_e is υ_e ; h ≡ S(h) ; τ_e, so both are used the right way round.
   - The pointwise witness matches the naturality square that item 3 of §9 gives for k(h) at e: k(υ_e x) · h_e(x) ≡ [τ]_e(x) · τ_e(S(k) x).
 - *Clause 3.* tr_k(p) carries p : C[[τ]] along k(h) : [τ] ≡ h to C[h], which is the direction of (coh′) with (h, k(h)) contracted to ([τ], refl). At [τ] the witness reduces by (unit-β) at C := ([τ]_X ≡ h_X), which gives k([τ]) ≡ refl, then by (coh-β), then by (unit-β) for p.
 - **W-1, last Δ.** Here h, [τ] : τ → υ. The components are [τ]_d : T([τ])(τ_d w) ≡ υ_d([τ] w) and h_d : T(h)(τ_d w) ≡ υ_d(h w). So the chain at a destructor is [τ]_d inverted, then T(K(h)) at τ_d(w), then h_d. That is the opposite of the first case, so "the same three steps" was wrong. The text now writes the chain out.

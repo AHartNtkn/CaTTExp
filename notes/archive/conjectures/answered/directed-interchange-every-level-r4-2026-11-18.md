@@ -489,7 +489,7 @@ The exhaustive counts **within the maximal hom-1 interval \(P_{00}\to Q_{11}\)**
 | Distinct supports of those hom-3 cells | \(68\) |
 | Distinct supports of those hom-4 cells | \(98\) |
 
-These counts, the boundary checks, acyclicity, support injectivity, and the degeneration below are reproduced by the complete checker d3_d2_interchange_check.mjs[d3_d2_interchange_check.mjs](sandbox:/workspace/scratch/81530e09e7cd/d3_d2_interchange_check.mjs). Run it with:
+These counts, the boundary checks, acyclicity, support injectivity, and the degeneration below are reproduced by the complete checker d3_d2_interchange_check.mjs. Run it with:
 
 ```sh
 node d3_d2_interchange_check.mjs

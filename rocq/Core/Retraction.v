@@ -153,3 +153,6 @@ Proof.
   unfold list_sub, D13, ctx_of. cbn [fold_left].
   apply ok_snoc; [|exact x]. repeat match goal with |- ok_sub _ _ _ (sub_extend _ _) _ => apply ok_snoc end; try computed. constructor.
 Qed.
+
+Print Assumptions transport_id.
+Print Assumptions retraction.

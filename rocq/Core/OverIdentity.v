@@ -263,3 +263,5 @@ Proof.
   pose proof (Kernel.kernel_subst _ _ Pg Pf _ _ _ wg s_g_ok x) as x1. pose proof (Kernel.kernel_subst _ _ Pg Pf _ _ _ wg s_g_ok y) as y1.
   split; [exact (Kernel.kernel_subst _ _ Pf Pa _ _ _ wf s_f_ok x1)|exact (Kernel.kernel_subst _ _ Pf Pa _ _ _ wf s_f_ok y1)].
 Qed.
+
+Print Assumptions over_identity.

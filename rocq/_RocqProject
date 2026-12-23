@@ -227,3 +227,5 @@ Core/FillersExamples.v
 Core/Contract.v
 Core/Coherence.v
 Core/CoherenceExamples.v
+Core/PlanarCoh.v
+Core/PlanarCohExamples.v

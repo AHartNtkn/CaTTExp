@@ -1,0 +1,67 @@
+(* The planar case of the one coherence rule (spec ch. 8, §8.1, as drafted
+   in PR 2843; notes/invertible-cells-by-coherence.md §2, "In a slot of a
+   multimap"), at the dimension Core/Multimap.v covers.
+
+   A planar context may now have ≡-entries between multimaps. The rule
+   contracts them by step (E) with Core/Contract.v's [contract], and decides
+   the bare planar side condition [slot_side] of Core/Multimap.v on the
+   contracted context Γ₀ and the moved type A[κ].
+   - (P4) An ≡-entry between objects is refused before contraction.
+   - An ≡-entry c : u ≡ y with y a node and u a composite contracts, so a
+     node equal to a composite is handled (more than the label inv gave).
+     An ≡-entry with both ends composites does not contract; it stays in Γ₀,
+     and [slot_side] refuses Γ₀ (sound: the rewriting form is not here).
+   - The type may be s ⇒ t, or s ≡ t, between parallel multimaps. Both are
+     decided by equality of planar trees, the coherence case.
+   - The contracted ≡-cell becomes [refl_at]: a term of this same row at the
+     generic multimap. At dimension 2 a type never mentions an ≡-cell of
+     dimension 2, so (P1), identity values for ≡-terms and |c|, has no case
+     yet; it is needed with dimension 3.
+
+   Not here yet: the general form through a pattern (Θ, A₀, ρ) and its
+   comparison (coh-β), which wait on Core/Coherence.v taking the acceptance
+   function as a parameter; directed cells and the condition (P3); dimension
+   above 2; the inner-gap shape, which needs gaps. *)
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Contract Core.Multimap.
+Import ListNotations.
+
+Section Planar.
+Context {K : Type} (mm : mm_name -> K) (view : K -> option mm_name).
+
+(* The rule's own head, at a context, a type and a substitution *)
+Definition pcoh (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := former (mm slot_coh) (d_ctx D [] (d_ty A d_nil)) s.
+
+(* (P4): no ≡ between objects *)
+Definition no_object_eqv (D : Ctx K) : bool :=
+  forallb (fun '(_, B) => match B with eqv star _ _ => false | _ => true end) (Multimap.entries D).
+
+Definition planar_accept (D : Ctx K) (A : Ty K) : bool :=
+  no_object_eqv D &&
+  match contract pcoh D with
+  | Some (D0, kappa, _) =>
+      match subst_ty A kappa with
+      | arr B s t => slot_side view D0 (arr B s t)
+      | eqv B s t => slot_side view D0 (arr B s t)
+      | _ => false end
+  | None => false end.
+
+Definition planar_rows (p : mm_name) (ix : Data K) : option (row K) := match p, ix with
+  | slot_coh, d_ctx D [] (d_ty A d_nil) =>
+      if planar_accept D A then Some {| premises := [is_ty D A]; arity := D; result := A |} else None
+  | _, _ => mm_rows mm view p ix end.
+End Planar.
+
+(* ---- In every table with these rows, an accepted instance is well typed ---- *)
+Section Typed.
+Context {K : Type} (T : table K) (mm : mm_name -> K) (view : K -> option mm_name).
+Hypothesis has_planar : forall p ix, term_rows K T (mm p) ix = planar_rows mm view p ix.
+
+Theorem planar_ok G D A (s : Sub K) : planar_accept mm view D A = true -> ok_ctx K T D -> ok_ty K T D A -> ok_sub K T G s D ->
+  ok_tm K T G (pcoh mm D A s) (subst_ty A s).
+Proof.
+  intros side wf ty args. unfold pcoh.
+  eapply (by_row T G _ _ {| premises := [is_ty D A]; arity := D; result := A |});
+    [rewrite has_planar; cbn [planar_rows]; now rewrite side|exact ty|exact wf|repeat constructor; assumption|exact args|reflexivity].
+Qed.
+End Typed.

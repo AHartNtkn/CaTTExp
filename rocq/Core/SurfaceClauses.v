@@ -14,7 +14,7 @@
    - (i) two words over a context that are equal by (A), (U) and (D₀) through typed words
      ([Core/Words.v]);
    - (ii) a coherence u → v of T with u ≈ v over its context, and the identity of u;
-   - (i′) two pure terms with the same value in V_∞. V_∞ is not formalized, so
+   - (i′) two pure terms with the same value in V_∞. Its equality is defined in Core/FreeValue.v. Here
      [same_value] is a parameter.
    - (i), (u) and (i≡) for words of both sorts, with refl and |·| ([Core/SortedWords.v]);
    - (ii) for the coherence rule over contexts with entries of type ≡, at u → v (then it is

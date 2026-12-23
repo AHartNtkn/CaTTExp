@@ -1,6 +1,6 @@
 (** * The fibre of a telescope is the telescope of the fibres
 
-    The hard step of Lemma T in [notes/truncation-descent-derivation.md] §3
+    The hard step of Lemma T in [notes/archive/truncation-descent-derivation.md] §3
     (steps 1 and 2 there, in one theorem), and (C1) of its §1.
 
     Setting: types are read as groupoids. For an endomap f of A, [T f] is

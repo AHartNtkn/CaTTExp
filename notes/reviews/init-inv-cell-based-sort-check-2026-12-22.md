@@ -1,7 +1,7 @@
 # Which reading of INIT's marks is right: an `inv` cell into a based sort
 
 2026-12-22, thread "Check kernel derivations and research answers". This settles a conflict between two notes:
-- `truncation-descent-derivation.md` §2 uses a cell r marked `inv` into a sort over ℕ;
+- `archive/truncation-descent-derivation.md` §2 uses a cell r marked `inv` into a sort over ℕ;
 - `reviews/k-core-block-check-2026-12-22.md` (lines 28, 83) says INIT refuses such a cell since S77(u).
 
 Sources: spec §9.3 "Marks", PR 1561 (S77(u)) with its description and `Binder/InitInvSource.agda` at c1390cbb, `checker/vignettes/28-based-sorts.ktt`.
@@ -42,10 +42,10 @@ The other entries of Δ_Y fit the spec too:
 
 ## 3. Consequences
 
-- **The Agda checker (the "Build one integrated Agda kernel" thread, or wherever the INIT encoding now lives).** Loosening is sound and worth doing, because the kernel's own examples (Im_B(v), the tower of `truncation-descent-derivation.md`) are rejected today. Two forms, both sound:
+- **The Agda checker (the "Build one integrated Agda kernel" thread, or wherever the INIT encoding now lives).** Loosening is sound and worth doing, because the kernel's own examples (Im_B(v), the tower of `archive/truncation-descent-derivation.md`) are rejected today. Two forms, both sound:
   - (a) *decidable and syntactic:* admit an `inv` CELL into a sort whose base is declared `grpd_k` or `trunc n`, at level ≥ k. This covers r and every base that is a set.
   - (b) *the spec's own premise:* take a certificate for β♭ inv, through the mark judgment or evidence, as an argument of the positivity check.
 
   (b) covers Im_B(v). (a) is a strict subset of (b), and it is enough for the truncation derivation. Collapse (iii) and vignette 28 stay rejected under both.
 - **The stagewise k-core tower (the "Get the groupoid core by comprehension" thread).** The S77(u) objection in the k-core review is withdrawn: the identifications of duplicated copies lie over one point of the base, so their base parts are `inv` and the spec admits them. That review's other point stands, though. Each stage must be a *pushout in Fib(A)* of free fibrations, and an INIT model is an object over ℕ × A, not a fibration. Making each stage a fibration needs a localisation per stage, i.e. (LOC-fib) inside the recursion. That is still the obstacle, and I see no way round it. So the one-localisation repair of that review stays the route. The stagewise tower is not shown impossible. It is blocked by the per-stage localisation, not by INIT's marks.
-- **(DESC-tr) lemma.** No repair is needed. Item 4 of the request does not arise. One suggestion for `truncation-descent-derivation.md` §2: replace "the base part is an identity cell" by "the base part is a cell into ℕ, `inv` by (OBJ-k), since ℕ is `trunc 0`". That is robust to the choice of β♭.
+- **(DESC-tr) lemma.** No repair is needed. Item 4 of the request does not arise. One suggestion for `archive/truncation-descent-derivation.md` §2: replace "the base part is an identity cell" by "the base part is a cell into ℕ, `inv` by (OBJ-k), since ℕ is `trunc 0`". That is robust to the choice of β♭.

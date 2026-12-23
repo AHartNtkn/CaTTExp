@@ -56,7 +56,7 @@ What I searched: the spec, and the notes outside `archive/` and `conjectures/`, 
 |---|---|---|
 | `grpd_k` datum, (OBJ-k), (GRPD-intro), (SUB-tail), gap-mark targets | k-cores | kept |
 | (T-hom-pt) (`rule-replacements.md` Part B) | (n+1)-core | kept |
-| (DESC-tr) (`truncation-descent-derivation.md`) | core | kept |
+| (DESC-tr) (`archive/truncation-descent-derivation.md`) | core | kept |
 | (O-colim), (O-init-g) | k-cores | kept |
 | Truncation (`trunc n` ⇒ `grpd_{n+1}`, ⋆^{≤n}) | k-cores | kept |
 | `linv_p` datum, use rule, entailments, generic model | p-low core / π_d | by V_d (§§1–2) |

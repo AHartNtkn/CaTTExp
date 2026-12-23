@@ -19,7 +19,7 @@ These have a checked derivation, or are only a second name, and no kernel rule h
 | (CYL-ind) on telescopes | from (CYL-ind) at one entry, `cylinder-induction.md` §1.1 | `cylinder-induction-prop0-second-check`, `object-mark-certificates-check` §8 |
 | `conj` evidence for `ps` and for schemes, (S-conj) | an instance of ind, spec §3.9 | PR 1741, `kernel-soundness-39-7-check` |
 | Core(Y) with (CORE-…), T_k(Y) with its lifting rule | terms, `groupoid-core.md`, `k-core-theorem.md` | `core-without-sub-check`, `k-core-theorem-check`, `k-core-inputs-check` |
-| (DESC-tr) read as a rule by the checkers | `truncation-descent-derivation.md` | `truncation-descent-derivation-check` |
+| (DESC-tr) read as a rule by the checkers | `archive/truncation-descent-derivation.md` | `truncation-descent-derivation-check` |
 | (T-init), (T-hom-pt), with the symbols `trinit_Δ` and `trhom_C` | `truncation-of-initial-models.md`, `rule-replacements.md` Part B | Theorem T twice, `t-hom-pt-lemma-check` |
 | (DJ-cocart_L) | the comma certificate at T := ⊤, `former-certificates.md` §5 | `former-certificates-check` |
 | (OBJ-k) in any gap, (GRPD-intro) with a restricted premise | GT′, `globe-test-gt-check` §§2–3 | `gt-prime-second-reading` |
@@ -82,7 +82,7 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 
 *Checked 2026-12-23* (`reviews/kernel-shortcuts-desc-marks-check-2026-12-23.md` §1): **correct when every variable of Γ has dimension ≤ 1.** At higher variables, steps 1 and 4 need (L) of §4.1.
 
-*What a reader should check.* Step 1 reads a map of descent data into S × Z as a cocone under the total spaces, at variables of every dimension. It is the comparison that already gives (DESC-univ) its statement, where the restricted data are a cocone on G. The model still has to satisfy (DESC_{k+1}) at every θ when μ = all. Its soundness proof may use the fact that pseudo colimits are universal along cocartesian fibrations (Loubaton Thm 3.2.3.15), as `dj-over-l.md` §9.6 does. That is a theorem about the model, not a use of the rule (DESC-univ). `truncation-descent-derivation.md` uses the three rules together, so it is unaffected.
+*What a reader should check.* Step 1 reads a map of descent data into S × Z as a cocone under the total spaces, at variables of every dimension. It is the comparison that already gives (DESC-univ) its statement, where the restricted data are a cocone on G. The model still has to satisfy (DESC_{k+1}) at every θ when μ = all. Its soundness proof may use the fact that pseudo colimits are universal along cocartesian fibrations (Loubaton Thm 3.2.3.15), as `dj-over-l.md` §9.6 does. That is a theorem about the model, not a use of the rule (DESC-univ). `archive/truncation-descent-derivation.md` uses the three rules together, so it is unaffected.
 
 ## 4. (tr-cc) and (DESC-cc)
 

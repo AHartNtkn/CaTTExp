@@ -575,7 +575,9 @@ P is **not** componentwise: it is not U_C. Canonicity never reads a last structu
 
 ### 11.3 (DESC-tr)
 
-(DESC-tr) is a lemma (`truncation-descent-derivation.md`, checked). Its derivation uses:
+*2026-12-23: (DESC-tr) is now Theorem 4 of `wanted-rows-second-batch.md` §5.1 (unread), in the new kernel, from descent and first structures through `directed-classifier.md`. So there is nothing to port. The table below is about the older derivation.*
+
+(DESC-tr) is a lemma (`archive/truncation-descent-derivation.md`, checked). Its derivation uses:
 - finite descent over groupoid bases;
 - INIT with one sort over ℕ;
 - finite limits;
@@ -594,7 +596,7 @@ So in the new kernel it is a **derived term, and adds no row**, once its derivat
 | relative filler of `trunc n`, (GRPD-intro-rel) | displayed data (decidability P4) | §11.6 |
 
 **Verdict: goes as a row.** It is derived, so its glued value is the value of its derivation.
-- What is left is a port of the derivation from marks to data. Owner: the owner of `truncation-descent-derivation.md`, or "Rewrite the kernel summary sheet".
+- The port of the derivation from marks to data is not needed, unless the reading of `directed-classifier.md` or of Theorem 4 finds a gap. Owner then: "Verify the repaired inner interchange proof".
 - The port does not touch canonicity, unless some step there turns out to need a mark that has no datum. None of the steps does: r's mark is a ≡-entry, and the `trunc n` filler is a datum.
 
 ### 11.4 The cone shape (F): entries with source W ×_G A over a groupoid G
@@ -660,5 +662,5 @@ Each repair of `decidability-new-kernel.md` §8 turns a premise the checker woul
 
 | Item | Owner |
 |---|---|
-| Port of the (DESC-tr) derivation from marks to data | the owner of `truncation-descent-derivation.md` or "Rewrite the kernel summary sheet" |
+| ~~Port of the (DESC-tr) derivation from marks to data~~ replaced by `wanted-rows-second-batch.md` §5.1 | reading: "Review the checker's new features" |
 | A reading of §11 | a reader other than CCB |

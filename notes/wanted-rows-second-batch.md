@@ -11,7 +11,7 @@
 | Connected coverings are subgroups of the fundamental group | **Yes** for every pointed connected groupoid, §2, with the descent along a truncation of §5.1 |
 | Every map to a groupoid factors as n-connected, then n-truncated, and this is computed in the fibres | **Yes**, §3 |
 | The opposite category as an object | **Yes** for every C, §4, reversing the arrows and keeping the higher cells |
-| Families of n-types over X are families over ‖X‖ₙ₊₁; paths in a truncation | **Yes**, §5.1, from the classifiers |
+| (DESC-tr): families of n-categories over a groupoid X, with their maps and cells, are families over ‖X‖ₙ₊₁; paths in a truncation | **Yes**, §5.1, from the classifiers |
 | Freudenthal | §5.3: the book's proof goes through, with descent in the place of the universe [sketch] |
 | πₙ(Sⁿ) ≃ ℤ | needs π₂(S²) as well, not written |
 
@@ -90,12 +90,21 @@ For an object C let F be the family Hom_C(c, c′) over the groupoid K := Core(C
 
 ### 5.1 Families extend along a truncation
 
-> **Theorem 4.** Let X be a groupoid and E → X a family of n-types, n ≥ −1. Then E is the pullback of a family of n-types over ‖X‖ₙ₊₁, unique up to a unique equivalence.
+*This is (DESC-tr) in full: fibres that are n-categories, and maps with all their cells. It replaces the derivation in `archive/truncation-descent-derivation.md`, which was checked, in the old kernel with marks.*
 
-*Proof.* Let B := B(E → X) be the groupoid classifier (`wanted-rows-derivations.md` §5), with the family E itself, over K := X, as the family of fibres. So E is classified by j : X → B. The paths of B are y ≡ y′ ≃ Iso(El_y, El_y′), which is an n-type, since El_y and El_y′ are. So B is an (n+1)-type, and j extends along X → ‖X‖ₙ₊₁. Pull El back along the extension.
-*Uniqueness.* Let E′, E″ be two such families over T := ‖X‖ₙ₊₁, with an equivalence between them over X. The family Iso_T(E′, E″) consists of n-types, so it is (n+1)-truncated over T, and its section over X extends uniquely to T, by the last part of §3. ∎
+> **Theorem 4.** Let X be a groupoid, n ≥ −1, T := ‖X‖ₙ₊₁ and η : X → T. Pullback along η is an equivalence from families over T to families over X, for families whose fibres are n-categories (`trunc n`), with all maps over the base, and their cells of every level, in any context.
 
-This is (DESC-trunc), which `wanted-rows-derivations.md` §6 left without a use. **It is a theorem, and no rule is needed.**
+*Proof.* T is a groupoid: Core(T) is again (n+1)-truncated under X, so T → Core(T) is a section of the monic map Core(T) → T.
+
+*Families.* Let E → X be a family of n-categories. Let B be the object of the fibres of E and the functors between them, `directed-classifier.md` with K := X and F := E. It allows fibres that are ω-categories. By (eqv) and Theorem 1 there, the paths y ≡ y′ in Core(B) are the equivalences El_y ≅ El_y′. They lie monically in Core(Fun(El_y, El_y′)), which is an n-type, since functors into an n-category form an n-category. For n ≥ 0 a monic subobject of an n-type is one, and for n = −1 the paths are propositions. So Core(B) is an (n+1)-type. E is the pullback of El along X → Core(B), which extends to T. Pull El back along the extension.
+
+*Sections.* Let Z → T be a family of n-categories. Restriction from sections over T to sections over X is an equivalence: a section over X lands in Core(Z), since X is a groupoid. Core(Z) → T has n-types as fibres and T is an (n+1)-type, so Core(Z) is an (n+1)-type, and X → Core(Z) extends uniquely to T. The composite T → Z → T is the identity, by uniqueness.
+
+*Maps and cells.* For E′, E″ → T, let Z → T be the family of functors Fun(E′_t, E″_t), an entry of shape (F) over the groupoid T. Its fibres are n-categories, and its sections are the maps E′ → E″ over T. It is compatible with pullback along η. So maps over T are maps over X. A k-cell of maps is a section of the same kind for the family of cotensors by ⟦Dᵏ⟧, and a map with a parameter W is one for functors out of W. ∎
+
+For n = −2 a family with contractible fibres is the base, and there is nothing to prove.
+
+*What the old derivation still has:* the explicit form of T as the colimit of X → X₁ → X₂ → ⋯, where each stage cones off the spheres of the one before, and Lemma T, that such colimits preserve pullbacks. Nothing live uses these for (DESC-tr) now.
 
 > **Corollary 5.** For n ≥ 0 and x, y in X, ‖x ≡ y‖ₙ₋₁ ≃ (|x| ≡ |y|) in ‖X‖ₙ.
 

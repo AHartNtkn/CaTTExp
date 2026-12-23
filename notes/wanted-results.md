@@ -107,6 +107,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | A structure moves along an equivalence that a user proved | a monoid along A ≃ B | Yes, with (eqv) |
 | Fully faithful and essentially surjective implies equivalence | a category and its skeleton | **O** |
 | The same, said as "equivalence on objects and on all homs" | | **O** |
+| A functor is an equivalence if it is one on cells of every dimension (Whitehead's theorem for ω-categories) | comparing two ω-categories given by generators, dimension by dimension | **O** when both are n-categories for a given n. In general it needs (cells) of `one-comparison-principle.md`, a new assumption that contains (gen) |
 | A pseudo-natural transformation is invertible if its components are | | **O** |
 | A map of groupoids with contractible fibres is an equivalence | | Yes, with the fibres as a family |
 | An adjoint from a universal arrow at each object | free monoid on each set | **O**, **T** and **F** over a base that is not a groupoid. Derived, `wanted-rows-derivations.md` §3 (unread) |
@@ -161,7 +162,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | A monoid is a category with one object, a group is a groupoid with one object: BM exists, with Hom(∗, ∗) ≃ M | the loops of BG are G; a group action is a family over BG | Derived for M a set, `wanted-rows-second-batch.md` §1 (unread), as a full image in M-sets |
 | Paths in a pushout (van Kampen) | π₁ of a figure eight | Derived as an initial model, `descent-and-what-it-gives.md` §3, for objects glued from a graph |
 | Connected coverings of X are the subgroups of its fundamental group | coverings of S¹ | Derived for every pointed connected groupoid, `wanted-rows-second-batch.md` §§2, 5.1 (unread) |
-| A family of n-types over X is one over the (n+1)-truncation of X; paths in a truncation are truncated paths | families of sets over X depend on π₀ and π₁ only | Derived from the classifiers, `wanted-rows-second-batch.md` §5.1 (unread) |
+| A family of n-categories over a groupoid X is one over the (n+1)-truncation of X; paths in a truncation are truncated paths | families of sets over X depend on π₀ and π₁ only | Derived from the classifiers, `wanted-rows-second-batch.md` §5.1 (unread) |
 | Every map factors as an n-connected one followed by an n-truncated one | image of a map | Derived for maps to a groupoid, with the fibres computed, `wanted-rows-second-batch.md` §3 (unread) |
 | If there is exactly one y for each x, there is a function x ↦ y | inverses, choosing a limit | Yes: a map with contractible fibres, with the fibres as a family |
 | The opposite category, and the hom functor in both variables | presheaves on C | Contravariant families are cartesian fibrations, and the hom functor is the comma over C × C. The object Cᵒᵖ is derived for every C, `wanted-rows-second-batch.md` §4 (unread): the full image of c ↦ c ↓ C in the functors from C to the category of the homs of C |

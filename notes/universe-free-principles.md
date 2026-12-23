@@ -158,7 +158,7 @@ DESC₁ is "maps over S between glued fibrations are glued from compatible maps"
 | DESC-grpd for diagrams of groupoids | **derived**: Lemma G0 below makes every map into a groupoid cocartesian, so the schema applies with no condition |
 | DESC-grpd for coproducts (finite discrete index), U-⊔ | **derived**: Prop. U below |
 | DESC-grpd for a general groupoid index of arbitrary objects | **derived** from the object-mark clause (O-colim) (`object-marks.md` §7: a pseudo colimit of grpd objects is grpd, for any index, so colim_K ⊤ is grpd); proof as for Prop. U with ⊤ ⊔ ⊤ replaced by colim_K ⊤ |
-| DESC-tr | **derived** from the schema at μ = all and INIT (2026-12-22, `truncation-descent-derivation.md`, independently checked). Two researcher rounds without INIT's non-polynomial sources left it open (`conjectures/answered/truncation-descent-2026-12-14.md`, `-r2-`) |
+| DESC-tr | **derived** from the schema at μ = all and INIT (2026-12-22, `archive/truncation-descent-derivation.md`, independently checked). Two researcher rounds without INIT's non-polynomial sources left it open (`conjectures/answered/truncation-descent-2026-12-14.md`, `-r2-`) |
 
 So the descent part of the list is **one LIFT schema over a computed shape and one mark clause** (DESC-tr is a lemma).
 

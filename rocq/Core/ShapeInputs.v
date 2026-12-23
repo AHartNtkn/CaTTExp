@@ -26,8 +26,10 @@
    (unit-β), whose index carries C (d_ty C d_nil), as a coherence carries
    its type.
 
-   Not here yet: k ≥ 2, the second line (a cone of operations on a list), and
-   naturality under definitions. *)
+   Not here yet: k ≥ 2; α of type ≡ at k = 1 (only u → v); gaps, so the
+   sheet's "in the gap after X⃗" is not read (Core has no gaps); the second
+   line (a cone of operations on a list); and naturality under definitions.
+   The examples check (unit) and (unit-β) at k = 1 only. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Multimap Core.StructureNames Core.Structures.
 Import ListNotations.

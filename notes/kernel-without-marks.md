@@ -45,7 +45,7 @@
 *Revised 2026-12-23, after `ind-without-marks.md` §§3–5 and the attack at degenerate instances (`reviews/kernel-without-marks-degenerate-instances-2026-12-23.md`, P1–P17). The first version gave coherences of the coherence case the type t ≡ u, and had |·| as a primitive. The two versions are interderivable (`ind-without-marks.md` §3.1; checked, N1 of `reviews/kernel-without-marks-revised-check-2026-12-23.md`). That check says that §§1.1–1.2 hold, with notes N1–N4. N2 and N3 are written in below, as wording.*
 
 ```
-A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow type. For ≡, any type, and also parallel multimaps.
+A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow type. For ≡, any type but a fibration type, and also parallel multimaps.
 
 (coh)    as now: CaTT's rule for L, operation case and coherence case, at arrow types
 (refl)   a : B                                                       ⟹  refl_a : a ≡_B a

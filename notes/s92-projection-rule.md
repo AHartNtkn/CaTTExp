@@ -2,6 +2,8 @@
 
 *2026-12-23, "Settle the kernel mark judgment", ledger S92. It answers `reviews/kernel-smuggling-review-2026-12-22.md` §2.1. The gluing side is `kernel-soundness.md` §53.1 (PR 2482). Argument level, unchecked.*
 
+> **Checked at the fibration marks, 2026-12-23** (`reviews/s92-projection-rule-check-2026-12-23.md`). Heads work there. The certificates have to be stated for arbitrary stage-1 evidence (R1, `former-certificates.md` §9). R2 and R3 change the reason given in §2 and the form of `cocart` evidence.
+
 ## 0. Result
 
 - **Every projection is a head.** πᵢ(t; e) is a term at every evidence e: intro, a certificate instance, ind, `inst`, and a marked variable. Substitution only substitutes: πᵢ(t; e)[σ] = πᵢ(t[σ]; e[σ]). This removes the one β-rule, and sheet §0.3 needs no exception.

@@ -287,7 +287,40 @@ evc(ζ, γ of (DESC))        = generators of the glued family's transport (§6.1
 evc(Inv-given maps)        = the K2 clauses of §3, applied to the cells
 ```
 
-**Termination.** Like eval: the recursion is on the term, with T_pat treated as in the review's §3, and on n for [σ] at numerals. The clause for nat_c(h) recurses on c. The action of f on a generator is a call of evc on f ∘ g, which is smaller in f.
+**Repairs from the reading of §§6–7** (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`). These clauses replace or extend the ones above.
+
+- **(E1) Inverses by cases.** "Reverse and invert" holds only when every letter is an ≡-letter. In general evc(c⁻¹) is defined by the form of c:
+  - an ≡-letter g: the letter g⁻¹;
+  - c = eqv(t; s, s′; l, r): the word of s, or of s′, with l or r as witness;
+  - a composite c₁ · c₂: evc(c₂⁻¹) · evc(c₁⁻¹);
+  - a coherence: its inverse coherence, by (coh);
+  - an Inv-given cell: the clause of E3.
+
+  This covers eqv of a composite of directed B-arrows, and of the lax gluing arrow, where the word has directed letters.
+- **(E2) Higher cells.** For a cell of dimension ≥ 2, the word also carries coherence letters, such as associators and interchangers, that record how its factors are bracketed and whiskered. N reads them before normalizing. Words of arrows need none, so transport (§6) is unaffected.
+- **(E3) One clause per Inv operation:**
+  - (A1): the inverse ⊤ → I gives the point x;
+  - (C1′): (a, w) ↦ m(a, w);
+  - (img): j(x) ↦ x;
+  - (gen): b ↦ j(b);
+  - (cells): through i at the 0-cell (0, x);
+  - (DESC): e's inverse through (eqv), with ζ.
+- **(E4) Further cell values,** since f ◃ c can take c from any object:
+  - residuals: cell closures, read as in Tait's method;
+  - last structures: cells given by their destructors' values;
+  - Img: words in letters d(w);
+  - Core: words of invertible cells, with their inverse data.
+- **(E5) Further clauses of nat_c(h):** legs, pairings, |eqv|, operation symbols and glue maps. Each acts componentwise, or through its defining cell.
+
+**Termination.** Calls are ordered lexicographically:
+1. ‖t‖, the size of the term, with T_pat counted through its components;
+2. the length of the numeral or word being folded.
+
+This covers the mutual recursion of eval and evc. A call on f ∘ g, with g a letter, is smaller than the call on f ◃ c. nat_c(h) recurses on c.
+
+**Choice of word.** A cell can have several words. At a decidable type the computed value does not depend on the choice. For numerals, q(n) ≡ q(n′) forces n = n′, by ℕ's code family. At other types, the values from two words may differ, and they are then joined by a cell.
+
+**The two items of §6.4 are not obstructions.** (tr-lift) is needed only for the witness, and it is a derived uniqueness cell. Points of total spaces are tags; universality is needed only to define maps out of them.
 
 ### 7.3 What it gives
 
@@ -324,12 +357,7 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 |---|---|
 | Implement the clauses of the review's §2, with unfolding first (B4), and check the witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" |
 | ~~B1–B5~~ | written in |
-<<<<<<< HEAD
-| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7 (argued, unread); implementation with the checker thread, tests §7.5 |
-<<<<<<< HEAD
-=======
-| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1); one item by K4 | CCB |
->>>>>>> origin/main
+| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7, read (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`), with E1–E5 written in; implementation with the checker thread, tests §7.5 |
 | Computing with descent | §6 (argued, unread). Left: §6.4 items 2–3, and item 1 as the row above, owner CCB |
 | A reading of §§1 and 3 | done: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`, K1–K4 written in |
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |

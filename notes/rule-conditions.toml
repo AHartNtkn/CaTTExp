@@ -405,7 +405,7 @@ conditions = [
 
 [[rule]]
 name = "OP-inv"
-read = "4e870b691279"
+read = "97fab997f0ad"
 proof = "notes/kernel-without-marks.md"
 proves = "> **Proposition 4.1.** t is `ps` iff □_t is invertible."
 where = ["**Pseudo cells.** t is pseudo iff", "a coherence of the operation case is invertible if its top generators are"]
@@ -455,12 +455,12 @@ none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
 name = "higher"
-read = "dde8e5a9b0e4"
-proof = "notes/brep-without-higher-cells.md"
-proves = "Then there is v : u → u′ with R v ≡ θ."
+read = "818761f22de5"
+proof = "notes/higher-from-lemma-u.md"
+proves = "Then there is v : u → u′ with π ∘ v ≡ θ, relative to b."
 conditions = [
-  { proof = "A *k-cell of cones* from c to c′ is a cone with apex (W, ⟦Dᵏ⟧) and with the given ends.", rule = "is a cone with apex (W, ⟦Dᵏ⟧) whose restrictions to the ends" },
-  { proof = "let u, u′ be parallel (k−1)-cells of 𝒦(W, L)", rule = "u, u′ parallel (k−1)-cells of maps W → ∀Δ, k ≥ 1." },
+  { proof = "is a structure θ of Δ on W_k, together with a cell b : θ|_∂ ≡ π ∘ ū of structures on W_∂.", rule = "and one cell θ|_∂ ≡ π ∘ ū of cones with apex W ⊗ ⟦∂Dᵏ⟧" },
+  { proof = "Let u, u′ : W → L be parallel (k−1)-cells", rule = "u, u′ parallel (k−1)-cells of maps W → ∀Δ, k ≥ 1." },
 ]
 
 [[rule]]

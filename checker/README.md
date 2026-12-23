@@ -142,7 +142,16 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   the coherence case counts. `coh G (Δ) : A via [c, …] p(ρ)` is (coh′),
   with its (coh-β) `G_beta`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
   with two inverses. Planar contexts with ≡-entries and with cells are read
-  by the input word, deciding the last gap only (vignettes 51–55).
+  by the input word (vignettes 51–55).
+- **Gaps (rebuild item 3, sheet §8).** `s ->[g] t` is an arrow between
+  multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
+  (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in
+  the word after the subwords of its first g_v inputs, and the tree pastes
+  to a cell in the gap with that many objects before the shapes. A tree
+  with no shape is a cell in every gap. mcomp shifts a whiskered cell's
+  gap by the inputs before it. A globular coherence (vcomp, id, …) whose
+  arguments are cells in gap g is an instance in gap g; cells of two gaps
+  do not compose (vignette 56).
   `--cohinv-audit` builds Inv(t) by the rule for each `inv` mark. The marks
   stay until the other sources are rebuilt.
 

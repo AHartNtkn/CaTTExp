@@ -148,19 +148,19 @@ Qed.
 Lemma tri_wf : wf_ctx pure gray_side tri_ctx.
 Proof. apply check_ctx_sound. vm_compute. reflexivity. Qed.
 (* 1_x ; f = f holds in T, and the two words have one normal form. *)
-Example tri_unit : word_eq tri_ctx (in_sig pure tri_ctx) (raw tri_cell (One (Leaf Tx) * Leaf Tf)) (raw tri_cell (Leaf Tf)).
+Example tri_unit : word_eq (variable tri_ctx) (in_sig pure tri_ctx) (raw tri_cell (One (Leaf Tx) * Leaf Tf)) (raw tri_cell (Leaf Tf)).
 Proof.
   assert (typed : forall e, NormalFormSound.composites (adim tri_cell) e -> exact tri_cell e -> in_sig pure tri_ctx (raw tri_cell e)).
   { intros e c. apply (words_wf pure ltac:(intros []) ltac:(intros []) tri_cell tri_face tri_ctx tri_wf); auto; [apply tri_words|]. intros []; (apply wf_var; [apply tri_wf|reflexivity]). }
   apply word_law.
-  - apply word_comp; [unfold composable; cbn; auto|apply word_one|]; now apply word_var.
-  - now apply word_var.
+  - apply word_comp; [unfold composable; cbn; auto|apply word_one|]; apply word_atom; eexists; split; reflexivity.
+  - apply word_atom; eexists; split; reflexivity.
   - apply typed; cbn; auto.
   - apply typed; cbn; auto.
   - apply (law_unit_left 0 (tri_cell Tf)). unfold composable. cbn. auto.
 Qed.
 (* f ; g and h are different: no law joins them. *)
-Example tri_apart : ~ word_eq tri_ctx (in_sig pure tri_ctx) (raw tri_cell (Leaf Tf * Leaf Tg)) (raw tri_cell (Leaf Th)).
+Example tri_apart : ~ word_eq (variable tri_ctx) (in_sig pure tri_ctx) (raw tri_cell (Leaf Tf * Leaf Tg)) (raw tri_cell (Leaf Th)).
 Proof.
-  intros e. apply (equal_words pure ltac:(intros []) ltac:(intros []) tri_cell tri_face tri_ctx tri_wf tri_words) in e; [discriminate e|cbn; auto|exact I].
+  intros e. apply (equal_words_context pure ltac:(intros []) ltac:(intros []) tri_cell tri_face tri_ctx tri_wf tri_words) in e; [discriminate e|cbn; auto|exact I].
 Qed.

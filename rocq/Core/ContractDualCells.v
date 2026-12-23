@@ -2,16 +2,10 @@
    data of an inverse. D turns p ; q into D q ; D p from dimension 1 on. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax DesArity Pasting PastingCheck Duality PasteDual GrayDual DualShapes.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractDual Core.ContractDualSide.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractDual Core.ContractDualSide.
 Import ListNotations.
 Local Notation other := DualShapes.other.
 
-Lemma sub_ext {K} (r s : Sub K) : sub_len r = sub_len s -> (forall i, i < sub_len r -> sub_lookup r i = sub_lookup s i) -> r = s.
-Proof.
-  revert s. induction r as [|r IH t]; intros [|s u]; cbn [sub_len]; try discriminate; [reflexivity|]. intros [= L] all. f_equal.
-  - apply IH; [exact L|]. intros i lt. specialize (all i ltac:(lia)). cbn [sub_lookup] in all. rewrite <- L in all. destruct (Nat.eqb_spec i (sub_len r)); [lia|exact all].
-  - specialize (all (sub_len r) ltac:(lia)). cbn [sub_lookup] in all. now rewrite <- L, !Nat.eqb_refl in all.
-Qed.
 Lemma even_twice m : Nat.even (m + m) = true. Proof. replace (m + m) with (2 * m) by lia. now rewrite Nat.even_mul. Qed.
 Lemma other_even m : 0 < m -> other (m + m) = S (m + m).
 Proof. intros pos. unfold DualShapes.other. rewrite even_twice. now destruct (Nat.ltb_spec (m + m) 2); [lia|]. Qed.

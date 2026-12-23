@@ -15,13 +15,13 @@ Import ListNotations.
 (* Labels on the entries of an index context (notes/kernel-without-marks.md
    §1.1): which entries of a cone, or cells of a planar context, are ≡. They
    are data that a former's own rule reads. No rule propagates them. [gone] is on
-   the cells that Core/Contract.v contracts: the upper or the lower end goes. *)
-Inductive label := inv | ps | mix (lo gap hi : nat) | gone (upper : bool).
+   the cells that the general form of Core/Contract.v contracts. *)
+Inductive label := inv | ps | mix (lo gap hi : nat) | gone.
 Definition labels := list (nat * label).
 Definition label_eqb a b := match a, b with
   | inv, inv | ps, ps => true
   | mix a b c, mix a' b' c' => Nat.eqb a a' && (Nat.eqb b b' && Nat.eqb c c')
-  | gone a, gone b => Bool.eqb a b
+  | gone, gone => true
   | _, _ => false end.
 Fixpoint labels_eqb (xs ys : labels) : bool := match xs, ys with
   | [], [] => true
@@ -30,8 +30,7 @@ Fixpoint labels_eqb (xs ys : labels) : bool := match xs, ys with
 Lemma label_eqb_sound a b : label_eqb a b = true -> a = b.
 Proof.
   destruct a, b; cbn; try discriminate; auto.
-  - rewrite !andb_true_iff, !Nat.eqb_eq. intros [-> [-> ->]]. reflexivity.
-  - intros e. now apply eqb_prop in e as ->.
+  rewrite !andb_true_iff, !Nat.eqb_eq. intros [-> [-> ->]]. reflexivity.
 Qed.
 Lemma labels_eqb_sound xs : forall ys, labels_eqb xs ys = true -> xs = ys.
 Proof.
@@ -165,6 +164,8 @@ Arguments d_tm {K}. Arguments d_sub {K}. Arguments len {K}. Arguments sub_len {K
 Arguments sub_lookup {K}. Arguments subst_tm {K}. Arguments compose {K}. Arguments subst_ty {K}. Arguments ids {K}.
 Arguments dim {K}. Arguments tm_in {K}. Arguments sub_in {K}. Arguments ty_in {K}. Arguments ctx_in {K}.
 
+Definition is_var {K} (t : Tm K) : bool := match t with var _ => true | _ => false end.
+
 Section Laws.
 Context {K : Type}.
 Implicit Types (s r q : Sub K) (t u : Tm K) (A : Ty K) (G : Ctx K).
@@ -213,6 +214,8 @@ Proof.
 Qed.
 Lemma ids_in n m : n <= m -> @sub_in K m (ids n) = true.
 Proof. induction n; cbn; intros le; auto. rewrite IHn by lia. now apply Nat.ltb_lt. Qed.
+Lemma dim_subst (A : Ty K) s : dim (subst_ty A s) = dim A.
+Proof. induction A; cbn; auto. Qed.
 Lemma ids_lookup n i : @sub_lookup K (ids n) i = var i.
 Proof. induction n; cbn; auto. rewrite ids_len. destruct (Nat.eqb_spec i n); [now subst|auto]. Qed.
 Lemma subst_ids n :

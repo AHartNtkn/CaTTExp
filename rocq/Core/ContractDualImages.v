@@ -3,7 +3,7 @@
    so where a comparison cell is needed the other way round it is turned by
    induction (Core/InductionEvery.v). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractShapes Core.InductionEvery Core.ContractDual Core.ContractDualSide Core.ContractDualRow Core.ContractDualCells.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractShapes Core.InductionEvery Core.ContractDual Core.ContractDualSide Core.ContractDualRow Core.ContractDualCells.
 Import ListNotations.
 
 Ltac subs L := cbn [subst_ty subst_tm sub_lookup sub_len]; rewrite ?L; decide_eqs.
@@ -18,6 +18,7 @@ Context (facts : shapes_good cell T).
 Context (name_of : K -> option coh_name) (name_of_cell : forall c, name_of (cell c) = Some c) (name_of_sound : forall k c, name_of k = Some c -> k = cell c).
 Context (terms : K -> Data K -> Data K -> option (nat * Tm K)) (types_ : K -> Data K -> option (nat * Ty K)).
 Hypothesis type_image : forall k ix n A, types_ k ix = Some (n, A) -> exists l iy s, A = tformer l iy s.
+Hypothesis solid_terms : forall k ix0 ix n t, terms k ix0 ix = Some (n, t) -> is_var t = false.
 Local Notation same := (same_name K T).
 Local Notation refl_ := (refl_ cell).
 Local Notation arrow_of := (arrow_of cell).
@@ -133,7 +134,7 @@ Proof.
     assert (mb : mixed_tm (former k ix s) = true) by (change (is_plain cell same k && mixed_sub s = true); rewrite k1, s1; apply (ContractShapes.mixed_ids cell T)).
     pose proof (typed_good_tm cell T rows name_refl sides terms _ _ _ d mb) as good. clear d.
     destruct ix as [|D ls [| |A [|G0 ms [| |A0 [| | | |keep d]| |]| | |]| |]| | |]; try (now destruct good).
-    destruct good as [-> [-> [-> [pA [[row pf] [dc [gA0 [L gq]]]]]]]]. change (d_ctx D ls (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil))))) with (index D ls A G0 A0 keep) in *. set (ix := index D ls A G0 A0 keep) in *.
+    destruct good as [-> [-> [-> [-> [pA [[row pf] [dc [gA0 [L gq]]]]]]]]]. change (d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil))))) with (index D A G0 A0 keep) in *. set (ix := index D A G0 A0 keep) in *.
     destruct (refl_shape cell T ix) eqn:e1; [|destruct (arrow_shape cell T ix) eqn:e2].
     - destruct (refl_shape_spec cell T ix e1) as [H [ls' [rest [e [g f]]]]]. pose proof e as e'. unfold ix, index in e'. injection e' as eD _ eA _. assert (pH : proper H = true) by (rewrite eA in pA; exact pA).
       rewrite e in e1 |- *. rewrite eD in L. rewrite (refl_image cell T name_of name_of_cell terms types_ type_image H ls' _ s e1 g L).
@@ -142,15 +143,15 @@ Proof.
       rewrite e in e1, e2 |- *. rewrite eD in L. rewrite (arrow_image cell T name_of name_of_cell terms types_ type_image H _ ls' _ s e1 e2 g L).
       pose proof (proj1 (proper_dual cell T name_of terms types_ H) pH) as pH'. unfold turned_arrow.
       destruct (back (dim (D_ty H))); match goal with |- context [arrow_of _ ?a ?b ?c] => destruct (arrow_former cell T facts (D_ty H) a b c pH') as [ix' [q' [e3 _]]] end; rewrite e3; eexists; eexists; reflexivity.
-    - pose proof (general_image cell T name_of name_of_cell terms types_ _ _ _ _ _ _ _ e1 e2 L) as im. fold ix in im. rewrite im. eexists. eexists. reflexivity. }
+    - pose proof (general_image cell T name_of name_of_cell terms types_ _ _ _ _ _ _ e1 e2 L) as im. fold ix in im. rewrite im. eexists. eexists. reflexivity. }
   destruct (D_tm b) as [i|D A s|k ix s]; [exfalso; destruct there as [? [? e]]; discriminate e..|]. exists ix, s. destruct there as [? [? e]]. now injection e as -> -> ->.
 Qed.
 Lemma plain_row_parts ix r : coh_rows cell same plain_name ix = Some r -> arity r = arity_of ix /\ result r = result_of ix.
 Proof.
-  intros found. unfold coh_rows in found. destruct ix as [|D ls [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found.
-  destruct (contraction cell D ls) as [[[G k] l]|]; [|discriminate]. destruct (_ && _); [|discriminate]. injection found as <-. now split.
+  intros found. unfold coh_rows in found. destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found.
+  destruct (contraction cell Contract.all D) as [[[G k] l]|]; [|discriminate]. destruct (_ && _); [|discriminate]. injection found as <-. now split.
 Qed.
-Lemma via_row co D ls A G0 k l P B b r : contraction cell D ls = Some (G0, k, l) -> subst_ty A k = subst_ty B r -> of_cells A = true -> is_star A = false -> is_pattern cell same P b = true ->
+Lemma via_row co D ls A G0 k l P B b r : contraction cell (marked ls) D = Some (G0, k, l) -> subst_ty A k = subst_ty B r -> of_cells A = true -> is_star A = false -> is_pattern cell same P b = true ->
   coh_rows cell same (via_name co) (via_ix D ls A G0 P B b r) = Some (let given := [is_ty D A; is_sub G0 k D; is_sub G0 r P; is_tm P b B] in
     if co then {| premises := given; arity := G0; result := eqv (subst_ty A k) (former (cell (via_name false)) (via_ix D ls A G0 P B b r) k) (subst_tm b r) |} else {| premises := given; arity := D; result := A |}).
 Proof.
@@ -165,7 +166,7 @@ Proof.
   assert (get : {D & {ls & {A & {G0 & {P & {B & {b & {q | ix = via_ix D ls A G0 P B b q}}}}}}}}).
   { destruct ix as [|D ls [| |A [|G0 [|? ?] [|P [|? ?] [| |B [| | |b [| | | |q [| | | |]]|]| |]| | |]| | |]| |]| | |]; try (exfalso; discriminate found). now exists D, ls, A, G0, P, B, b, q. }
   destruct get as [D [ls [A [G0 [P [B [b [q ->]]]]]]]].
-  unfold coh_rows, via_ix in found. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found. destruct (contraction cell D ls) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _) eqn:tests; [|discriminate].
+  unfold coh_rows, via_ix in found. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found. destruct (contraction cell (marked ls) D) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _) eqn:tests; [|discriminate].
   apply andb_true_iff in tests as [t1 tests]. apply andb_true_iff in tests as [t2 tests]. apply andb_true_iff in tests as [cA tests]. apply andb_true_iff in tests as [sA pat].
   apply (eqb_sound K same (same_name_sound K T)) in t1, t2. subst G. assert (sA' : is_star A = false) by (now destruct A). clear sA.
   set (ix := via_ix D ls A G0 P B b q). change (d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub q d_nil))))))) with ix in found.
@@ -175,7 +176,7 @@ Proof.
     inversion all as [|? ? _ a2]; subst. inversion a2 as [|? ? p1 a3]; subst. inversion a3 as [|? ? p2 a4]; subst. inversion a4 as [|? ? p3 a5]; subst. inversion a5 as [|? ? p4 _]; subst. inversion p1; subst. inversion p2; subst. inversion p3; subst. inversion p4; subst.
     inversion all' as [|? ? _ b2]; subst. inversion b2 as [|? ? q1 b3]; subst. inversion b3 as [|? ? q2 b4]; subst. inversion b4 as [|? ? q3 b5]; subst. inversion b5 as [|? ? q4 _]; subst. inversion q1; subst. inversion q2; subst. inversion q3; subst. inversion q4; subst. repeat split; assumption. }
   destruct parts_ as [[[[[[[[[[[wD' tA'] wG'] dk] dk'] dq'] wP'] db'] db] tA] wG] dq].
-  pose proof (contraction_dual cell T name_refl name_of name_of_cell terms types_ type_image D ls G0 k l c (typed_all_fine T sides _ _ _ dk)) as c'.
+  pose proof (contraction_dual cell T name_refl sides name_of name_of_cell terms types_ type_image solid_terms _ D G0 k l c (typed_all_fine T sides _ _ _ dk)) as c'.
   destruct (pattern_form P b B db pat) as [ixb [s eb]]. rewrite eb in db'.
   set (P1 := arity_of ixb). set (B1 := result_of ixb). set (q1 := compose s (D_sub q)). set (b1 := former (cell plain_name) ixb (ids (len P1))).
   assert (pat1 : (ok_ctx P1 * ok_tm P1 b1 B1 * ok_sub (D_ctx P) s P1 * (D_ty B = subst_ty B1 s))%type).
@@ -190,7 +191,7 @@ Proof.
   assert (sA1 : is_star (D_ty A) = false) by (destruct A; try discriminate; [rewrite step_arr|rewrite step_eqv]; now destruct (back _)).
   assert (pat1 : is_pattern cell same P1 b1 = true).
   { unfold is_pattern, b1. unfold is_plain. rewrite name_refl. cbn [andb]. apply (eqb_refl K same name_refl). }
-  set (iv := via_ix (D_ctx D) (turn_labels back D ls) (D_ty A) (D_ctx G0) P1 B1 b1 q1).
+  set (iv := via_ix (D_ctx D) ls (D_ty A) (D_ctx G0) P1 B1 b1 q1).
   pose proof (fun co => via_row co _ _ _ _ _ _ _ _ _ _ c' types_eq cA1 sA1 pat1) as row'. fold iv in row'.
   assert (good : ok_all K T [is_ty (D_ctx D) (D_ty A); is_sub (D_ctx G0) (D_sub k) (D_ctx D); is_sub (D_ctx G0) q1 P1; is_tm P1 b1 B1]) by (repeat constructor; assumption).
   assert (first_ : ok_tm (D_ctx D) (former (cell (via_name false)) iv (ids (len (D_ctx D)))) (D_ty A)).

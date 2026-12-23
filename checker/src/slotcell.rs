@@ -11,8 +11,11 @@
 //! contribute no dimension; the lowest maps must be the same tree up to the
 //! node chosen at each vertex with cells.
 //!
-//! This checker's cell types between multimaps are in the last gap (the
-//! slot action refuses inner gaps), so only the last gap is decided here.
+//! A cell type between multimaps names its gap: `s ->[g] t` stands after
+//! the first g inputs, `s -> t` in the last gap. Each vertex's cells are in
+//! one gap g_v of its node type, and the vertex's shape stands in the word
+//! after the subwords of its first g_v inputs; the total cell is in the gap
+//! with as many objects before it as stand before the shapes.
 
 use crate::check::{Checker, HeadInfo, STree};
 use crate::syntax::*;
@@ -83,6 +86,7 @@ impl Checker {
             x
         }
         let mut cell_node: HashMap<TmId, TmId> = HashMap::new();
+        let mut cell_gap: HashMap<TmId, u32> = HashMap::new();
         for i in 0..n {
             if kind[i] != 2 {
                 continue;
@@ -90,11 +94,14 @@ impl Checker {
             // walk to the lowest level: the ends there are nodes
             let mut a = tys[i];
             loop {
-                let (b, s, u) = match self.st.tyv(a) {
-                    Ty::Arr(b, s, u) => (b, s, u),
+                let (b, s, u, gp) = match self.st.tyv(a) {
+                    Ty::Arr(b, s, u) => (b, s, u, None),
+                    Ty::Gap(g, b, s, u) => (b, s, u, Some(g)),
                     _ => return Err(format!("(planar): entry {} is not a cell between nodes", i + 1)),
                 };
                 if self.op_parts(b).is_some() {
+                    let g = gp.unwrap_or_else(|| self.op_parts(b).unwrap().0.len() as u32);
+                    cell_gap.insert(gens[i], g);
                     if !rep.contains_key(&s) || !rep.contains_key(&u) {
                         return Err(format!("(planar): the cell {} is not between two node variables (cells between composites are the rewriting form)", i + 1));
                     }
@@ -110,8 +117,15 @@ impl Checker {
         }
         let reps: HashMap<TmId, TmId> = rep.keys().map(|&k| (k, find(&rep, k))).collect();
         let mut has_cells: std::collections::HashSet<TmId> = std::collections::HashSet::new();
-        for (_, nd) in &cell_node {
+        let mut vgap: HashMap<TmId, u32> = HashMap::new();
+        for (c, nd) in &cell_node {
             has_cells.insert(reps[nd]);
+            let g = cell_gap[c];
+            if let Some(g0) = vgap.insert(reps[nd], g) {
+                if g0 != g {
+                    return Err(format!("(planar): the cells at the vertex of {} are in gaps {} and {}; a vertex's cells stand in one gap", self.pp(*nd), g0, g));
+                }
+            }
         }
         // the multigraph: vertices with their inputs and output, linear, one tree
         let mut vins: HashMap<TmId, Vec<TmId>> = HashMap::new();
@@ -146,33 +160,34 @@ impl Checker {
             return Err("(planar): with directed cells the multigraph must be one tree (several trees have no total composite; not in this slice)".into());
         }
         // the input word: objects and the shapes of the vertices with cells,
-        // left to right; a vertex's cells stand in its last gap (the only
-        // gap this checker's cell types express)
+        // left to right; a vertex's shape stands after the subwords of its
+        // first g_v inputs
         enum W { Obj(TmId), Shape(TmId) }
-        fn word(v: TmId, vins: &HashMap<TmId, Vec<TmId>>, produced: &HashMap<TmId, TmId>, cells: &std::collections::HashSet<TmId>, out: &mut Vec<W>) {
-            for &x in &vins[&v] {
+        fn word(v: TmId, vins: &HashMap<TmId, Vec<TmId>>, produced: &HashMap<TmId, TmId>, vgap: &HashMap<TmId, u32>, out: &mut Vec<W>) {
+            let g = vgap.get(&v).map(|g| *g as usize);
+            for (k, &x) in vins[&v].iter().enumerate() {
+                if g == Some(k) {
+                    out.push(W::Shape(v));
+                }
                 match produced.get(&x) {
-                    Some(&c) => word(c, vins, produced, cells, out),
+                    Some(&c) => word(c, vins, produced, vgap, out),
                     None => out.push(W::Obj(x)),
                 }
             }
-            if cells.contains(&v) {
+            if g == Some(vins[&v].len()) {
                 out.push(W::Shape(v));
             }
         }
         let mut w = vec![];
-        word(roots[0], &vins, &produced, &has_cells, &mut w);
+        word(roots[0], &vins, &produced, &vgap, &mut w);
         let shp: Vec<usize> = (0..w.len()).filter(|&i| matches!(w[i], W::Shape(_))).collect();
         if let (Some(&a0), Some(&a1)) = (shp.first(), shp.last()) {
             if a1 - a0 + 1 != shp.len() {
                 return Err("(planar) side condition fails: the shapes do not stand together in the input word, so the tree pastes to no cell".into());
             }
-            let objs_after = w[a1 + 1..].len();
-            if objs_after > 0 {
-                let g = w[..a0].len();
-                return Err(format!("(planar) side condition fails for the last gap: the total cell is in gap {} ({} object(s) after the shapes); cells in inner gaps are not in this checker's syntax", g, objs_after));
-            }
         }
+        // the gap of the total cell: the objects before the shapes
+        let word_gap = shp.first().map(|&a0| a0 as u32);
         // the shapes in the order of the word: the chain ΣΘ₁ ∨ … ∨ ΣΘ_m
         let spine: Vec<TmId> = w.iter().filter_map(|x| if let W::Shape(v) = x { Some(*v) } else { None }).collect();
         // the chain context: p₀ … p_m, and each spine vertex's nodes and
@@ -216,8 +231,14 @@ impl Checker {
         let mut a = ty;
         let (s0, u0) = loop {
             match self.st.tyv(a) {
-                Ty::Arr(b, s, u) => {
+                Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) => {
                     if self.op_parts(b).is_some() && b != star {
+                        let tg = self.cell_gap(a)?;
+                        if let Some(wg) = word_gap {
+                            if tg != wg {
+                                return Err(format!("(planar) side condition fails: the shapes stand in gap {} of the composite ({} object(s) before them), but the type is a cell in gap {}", wg, wg, tg));
+                            }
+                        }
                         break (s, u);
                     }
                     if b == star {
@@ -288,7 +309,7 @@ impl Checker {
 
     fn dev_ty(&mut self, d: &mut Dev, a: TyId) -> R<TyId> {
         match self.st.tyv(a) {
-            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) => {
+            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) | Ty::Gap(_, b, s, u) => {
                 if self.op_parts(b).is_some() && b != self.st.star {
                     // a cell between maps: over the chain's hom
                     let vs = self.dev_tm(d, s)?;
@@ -352,7 +373,7 @@ impl Checker {
                         self.id(vx)?
                     } else if self.slot_heads.contains(&h) {
                         // its two sides have the same image: an identity
-                        let (_, s, _) = self.arr_parts(tt, "(planar)")?;
+                        let (_, s, _) = self.cell_parts(tt, "(planar)")?;
                         let vs = self.dev_tm(d, s)?;
                         self.id(vs)?
                     } else if self.is_mixed_head(h) {
@@ -404,7 +425,7 @@ impl Checker {
                                     let (xj, yj) = (xj as usize, yj as usize);
                                     if let Some(v) = out[i] {
                                         let ti = self.infer(v)?;
-                                        let (_, px, py) = self.arr_parts(ti, "(planar)")?;
+                                        let (_, px, py) = self.cell_parts(ti, "(planar)")?;
                                         for (j, p) in [(xj, px), (yj, py)] {
                                             if out[j].is_none() {
                                                 out[j] = Some(p);
@@ -451,7 +472,7 @@ impl Checker {
             if self.op_parts(a).is_some() {
                 return Ok(cur);
             }
-            let (b, s, _) = self.arr_parts(a, "(planar)")?;
+            let (b, s, _) = self.cell_parts(a, "(planar)")?;
             cur = s;
             a = b;
         }
@@ -475,6 +496,9 @@ impl Checker {
         }
         let mut out = vec![];
         go(&f[0], d, &mut out);
+        // in the order of the word (each shape after its vertex's first g_v
+        // inputs; for the last gap this is the tree's post-order)
+        out.sort_by_key(|v| d.pos[d.rep.get(v).unwrap_or(v)]);
         Ok(out)
     }
 

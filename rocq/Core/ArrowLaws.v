@@ -166,7 +166,7 @@ Lemma mixed_arr A t u : mixed_ty cell (same_name K T) (arr A t u) = mixed_ty cel
 Ltac mix := repeat rewrite ?mixed_former, ?mixed_coh, ?mixed_more, ?mixed_var, ?mixed_eqv, ?mixed_arr.
 Lemma refl_mixed (v : Tm K) : mixed_tm cell (same_name K T) v = true -> mixed_tm cell (same_name K T) (refl_ H v) = true.
 Proof.
-  intros h. destruct H_parts as (_ & g & b & l & _). rewrite (refl_of_shape cell H m 0 v g eq_refl (shape_dim m 0)). unfold coh_. rewrite coherence_tower by exact (refl_in cell). mix. now rewrite b, h, (mixed_ids cell T).
+  intros h. destruct H_parts as (_ & g & b & l & _). rewrite (refl_of_shape cell H m 0 v g eq_refl (shape_dim m 0)). unfold coh_. rewrite coherence_tower by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]). mix. now rewrite b, h, (mixed_ids cell T).
 Qed.
 Lemma idc_mixed (v : Tm K) : mixed_tm cell (same_name K T) v = true -> mixed_tm cell (same_name K T) (idc H v) = true.
 Proof.

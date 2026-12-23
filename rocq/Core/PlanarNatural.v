@@ -34,18 +34,18 @@ Hypothesis apart : separate ptable defs.
 Local Abbreviation m := (unfold ptable defs).
 
 Lemma list_free n : defs (mmh (mm_list n)) = None.
-Proof. exact (apart (mmh (mm_list n)) d_nil _ eq_refl). Qed.
+Proof. exact (proj1 apart (mmh (mm_list n)) d_nil _ eq_refl). Qed.
 Lemma nil_free : defs (mmh mm_nil) = None.
-Proof. exact (apart (mmh mm_nil) d_nil _ eq_refl). Qed.
+Proof. exact (proj1 apart (mmh mm_nil) d_nil _ eq_refl). Qed.
 Lemma psub_free a b c : defs (mmh (mm_psub a b c)) = None.
-Proof. exact (apart (mmh (mm_psub a b c)) d_nil _ eq_refl). Qed.
+Proof. exact (proj1 apart (mmh (mm_psub a b c)) d_nil _ eq_refl). Qed.
 
 (* A head with a row at d_nil is mapped to itself *)
 Lemma map_head k r s : term_rows K ptable k d_nil = Some r -> sub_len s = len (arity r) ->
   map_tm m (former k d_nil s) = former k d_nil (map_sub m s).
 Proof.
   intros found length. change (map_tm m (former k d_nil s)) with (put_tm (tm_image m k d_nil d_nil) (map_sub m s)).
-  cbn [tm_image unfold]. rewrite (apart k d_nil r found). unfold itself. rewrite found. cbn [option_map put_tm].
+  cbn [tm_image unfold]. rewrite (proj1 apart k d_nil r found). unfold itself. rewrite found. cbn [option_map put_tm].
   rewrite map_sub_len, length, Nat.eqb_refl. cbn [andb tm_in]. rewrite ids_in by lia. cbn [subst_tm].
   rewrite <- length, <- (map_sub_len m s). now rewrite compose_ids.
 Qed.
@@ -77,7 +77,8 @@ Proof.
         with (T := with_definitions ptable defs).
       * intros c' ix0 ix' r' here. exact (separate_itself ptable defs (rule c') ix0 ix' r' apart here).
       * intros k iy n B e. discriminate.
-      * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (apart (rule plain_name) iy r' here).
+      * intros k ix0 iy n t. now apply unfold_solid_image.
+      * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart (rule plain_name) iy r' here).
       * intros k ix' r' s e here length.
         assert (base : term_rows K ptable k ix' = Some r').
         { pose proof (E_heads k e) as hk. destruct k as [c'|[n| |a b c']]; try contradiction; cbn [term_rows with_definitions] in here;
@@ -102,7 +103,7 @@ End Table.
 Lemma extra_heads k : extra k = true -> match k with mmh _ => True | _ => False end.
 Proof. destruct k; cbn; try discriminate; auto. Qed.
 Definition refl_ix : Data K :=
-  index (extend empty star) [] (eqv star (var 0) (var 0)) (extend empty star) (eqv star (var 0) (var 0)) (sub_extend sub_empty (var 0)).
+  index (extend empty star) (eqv star (var 0) (var 0)) (extend empty star) (eqv star (var 0) (var 0)) (sub_extend sub_empty (var 0)).
 Theorem planar_table_natural : natural planar_table.
 Proof.
   refine (ptable_natural extra accept extra_heads _). exists refl_ix. eexists. vm_compute. reflexivity.

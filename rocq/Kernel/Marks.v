@@ -42,24 +42,22 @@ Definition scheme_ok (w : world) (t : Tm K) n : bool :=
 Definition mix_ok (w : world) (t : Tm K) lo gap hi : bool :=
   match t with var x => has_mark (is_mix lo gap hi) (given w) x | _ => false end.
 
-(* (OBJ-k): a cell of dimension at least k over an object that is grpd_k *)
-Definition object_rule w (A : Ty K) : bool :=
-  match endpoints A with
-  | Some (_, b) => object_ok w (dim K A - 1) b && Nat.ltb 1 (dim K A)
-  | None => false
-  end.
-
-Definition object_verdict w (A : Ty K) base :=
-  let i := jinv base || object_rule w A in
+(* (OBJ-k) is not a rule of the judgment (ledger S90(o)): a cell over an
+   object with a grpd_k datum is inv by the evidence use_k, which is built
+   from the datum. So the verdict adds only (INV⇒PS) to the base. *)
+Definition object_verdict (w : world) (A : Ty K) base :=
+  let i := jinv base in
   {| jinv := i; jps := jps base || (i && Nat.ltb 1 (dim K A)) |}.
 
-Fixpoint kernel_factors w (cs : list cell) (judgments : list verdict)
+Fixpoint kernel_factors (w : world) (cs : list cell) (judgments : list verdict)
     (args : list (Tm K)) (os : list nat) (g : tuple) : list factor :=
   match os, g with
   | o :: rest, v :: vs =>
       {| factor_dim := cell_dim cs v;
          factor_marks := nth v judgments no_marks;
-         target_grpd := fun h => match nth_error args o with Some t => object_ok w h t | None => false end |}
+         (* (OBJ-seg) is not a rule of the judgment (ledger S90(o)): it is
+            the generator form of can, by evidence. *)
+         target_grpd := fun _ => false |}
       :: kernel_factors w cs judgments args rest vs
   | _, _ => []
   end.
@@ -259,51 +257,43 @@ Proof.
 Qed.
 
 Lemma object_verdict_le w w' A B u v :
-  dim K A = dim K B -> bool_implies (object_rule sig kit w A) (object_rule sig kit' w' B) ->
-  verdict_le u v -> verdict_le (object_verdict sig kit w A u) (object_verdict sig kit' w' B v).
+  dim K A = dim K B ->
+  verdict_le u v -> verdict_le (object_verdict sig w A u) (object_verdict sig w' B v).
 Proof.
-  intros dims object [invertible pseudo]. unfold verdict_le, object_verdict.
+  intros dims [invertible pseudo]. unfold verdict_le, object_verdict.
   cbn [jinv jps]. rewrite dims. split.
-  - now apply or_le.
-  - apply or_le; [exact pseudo|]. apply and_le; [now apply or_le|apply le_same].
-Qed.
-
-Lemma object_rule_le w w' f A B : objects_le w w' f -> dim K A = dim K B ->
-  (forall a b, endpoints A = Some (a, b) -> exists a', endpoints B = Some (a', f b)) ->
-  bool_implies (object_rule sig kit w A) (object_rule sig kit' w' B).
-Proof.
-  intros le dims ends. unfold object_rule. destruct (endpoints A) as [[a b]|]; [|discriminate].
-  destruct (ends a b eq_refl) as [a' ->]. rewrite dims. apply and_le; [now apply object_ok_le|apply le_same].
+  - exact invertible.
+  - apply or_le; [exact pseudo|]. apply and_le; [exact invertible|apply le_same].
 Qed.
 
 Lemma factors_le w w' f cs outs tuple args xs ys :
   Forall2 verdict_le xs ys -> objects_le w w' f ->
-  Forall2 factor_le (kernel_factors sig kit w cs xs args outs tuple)
-    (kernel_factors sig kit' w' cs ys (map f args) outs tuple).
+  Forall2 factor_le (kernel_factors sig w cs xs args outs tuple)
+    (kernel_factors sig w' cs ys (map f args) outs tuple).
 Proof.
   intros judgments object_map. revert tuple.
   induction outs as [|o outs IH]; intros [|x xs']; simpl; try constructor.
   - split; [reflexivity|]. split; [now apply nth_verdict|].
-    intros h. rewrite nth_error_map. destruct (nth_error args o); [now apply object_ok_le|discriminate].
+    intros h. apply le_same.
   - apply IH.
 Qed.
 
 Lemma coherence_marks_le w w' f coh coh' op op' D A A' r r' xs ys :
   bool_implies coh coh' -> bool_implies op op' -> dim K A = dim K A' ->
   Forall2 verdict_le xs ys -> sub_terms sig r' = map f (sub_terms sig r) -> objects_le w w' f ->
-  verdict_le (coherence_marks sig kit coh op w D A xs r) (coherence_marks sig kit' coh' op' w' D A' ys r').
+  verdict_le (coherence_marks sig coh op w D A xs r) (coherence_marks sig coh' op' w' D A' ys r').
 Proof.
   intros coh_le op_le same comparisons args object_map.
   assert (related : forall g, Forall2 factor_le
-    (kernel_factors sig kit w (cells D) xs (sub_terms sig r) (tl (objects D)) g)
-    (kernel_factors sig kit' w' (cells D) ys (sub_terms sig r') (tl (objects D)) g)).
+    (kernel_factors sig w (cells D) xs (sub_terms sig r) (tl (objects D)) g)
+    (kernel_factors sig w' (cells D) ys (sub_terms sig r') (tl (objects D)) g)).
   { intros g. rewrite args. now apply factors_le. }
   assert (all_le : forall (p : list factor -> bool),
     (forall fs gs, Forall2 factor_le fs gs -> bool_implies (p fs) (p gs)) ->
     bool_implies
-      (op && forallb (fun g => p (kernel_factors sig kit w (cells D) xs
+      (op && forallb (fun g => p (kernel_factors sig w (cells D) xs
         (sub_terms sig r) (tl (objects D)) g)) (top_chain (homs D)))
-      (op' && forallb (fun g => p (kernel_factors sig kit' w' (cells D) ys
+      (op' && forallb (fun g => p (kernel_factors sig w' (cells D) ys
         (sub_terms sig r') (tl (objects D)) g)) (top_chain (homs D)))).
   { intros p mono. apply and_le; [exact op_le|].
     unfold bool_implies. rewrite !forallb_forall. intros valid g present.
@@ -330,8 +320,7 @@ Local Notation kernel_judge := (kernel_judge sig kit).
 Local Notation kernel_judges := (kernel_judges sig kit).
 Local Notation judge_item := (judge_item sig kit).
 Local Notation own_marks := (own_marks sig kit).
-Local Notation object_rule := (object_rule sig kit).
-Local Notation object_verdict := (object_verdict sig kit).
+Local Notation object_verdict := (object_verdict sig).
 Local Notation hooked := (hooked sig kit).
 Local Notation further := (further sig kit).
 Local Notation kernel_coherence := (kernel_coherence sig kit).
@@ -339,13 +328,6 @@ Local Notation premise_world := (premise_world sig).
 Local Notation argument_world := (argument_world sig).
 Local Notation objects_le := (objects_le sig kit kit).
 Local Notation parameter_marks := (parameter_marks sig).
-
-Lemma object_rule_judge w G t A : candidate G t = Some A ->
-  bool_implies (object_rule w A) (jinv (kernel_judge w G t)).
-Proof.
-  intros found. rewrite judge_unfolds, found. cbn [object_verdict jinv]. unfold bool_implies.
-  rewrite orb_true_iff. tauto.
-Qed.
 
 Lemma pseudo_of_inv w G t A : candidate G t = Some A ->
   bool_implies (jinv (kernel_judge w G t) && Nat.ltb 1 (dim K A)) (jps (kernel_judge w G t)).
@@ -359,9 +341,7 @@ Lemma absorb_object w G t A v : candidate G t = Some A ->
   verdict_le v (kernel_judge w G t) -> verdict_le (object_verdict w A v) (kernel_judge w G t).
 Proof.
   intros typed [invertible pseudo].
-  assert (kept : bool_implies (jinv v || object_rule w A) (jinv (kernel_judge w G t))).
-  { intros yes. apply orb_true_iff in yes as [yes|yes]; [exact (invertible yes)|].
-    exact (object_rule_judge w G t A typed yes). }
+  assert (kept : bool_implies (jinv v) (jinv (kernel_judge w G t))) by exact invertible.
   split; [exact kept|]. cbn [object_verdict jps]. intros yes.
   apply orb_true_iff in yes as [yes|yes]; [exact (pseudo yes)|].
   apply andb_true_iff in yes as [yes dims]. apply (pseudo_of_inv w G t A typed).
@@ -598,11 +578,6 @@ Proof.
   now rewrite (proj1 (proj2 (subst_identity _))) in le.
 Qed.
 
-Lemma object_rule_mono w w' A : world_le w w' -> bool_implies (object_rule sig kit w A) (object_rule sig kit' w' A).
-Proof.
-  intros le. apply (object_rule_le sig kit kit' w w' (fun t => t)); [now apply objects_mono|reflexivity|].
-  intros a b ->. now exists a.
-Qed.
 
 Lemma coherence_grows w w' f D B r r' xs ys :
   Forall2 verdict_le xs ys -> sub_terms sig r' = map f (sub_terms sig r) -> objects_le sig kit kit' w w' f ->
@@ -635,7 +610,7 @@ Proof.
   { intros t w w' G le own. rewrite !judge_unfolds.
     destruct (candidate sig kit G t) as [A|] eqn:typed; [|apply verdict_no_marks].
     rewrite (extended_candidate G t A typed).
-    apply object_verdict_le; [reflexivity|now apply object_rule_mono|].
+    apply object_verdict_le; [reflexivity|].
     apply join_le; [exact own|now apply further_mono]. }
   apply syntax_data_ind; try (intros; exact I).
   - intros i w w' G le. apply whole; [exact le|].

@@ -104,8 +104,12 @@ Definition declared_grades (ms : marks) (t : Tm K) : list nat :=
       match tag with grpd h => if Nat.eqb x y then [h] else [] | _ => [] end) ms
   | _ => []
   end.
-Definition object_grades (h : option (hooks K)) ms t : list nat :=
-  declared_grades ms t ++ match h with Some h => object_hook h ms t | None => [] end.
+(* Object marks are telescopes (spec chapter 3, §3.2; ledger S90(o)): no rule
+   decides them. So the grades the judgment reads are the declared ones only,
+   the grpd tags on variables, which stand for each variable's datum. A hook's
+   [object_hook] is not read here. It is the table of data that the formers'
+   definitions build (Kernel/ObjectGrades.v), which evidence supplies. *)
+Definition object_grades (h : option (hooks K)) ms t : list nat := declared_grades ms t.
 
 (* Object grades are upper bounds, so a smaller one says more. *)
 Definition grades_le (gs hs : list nat) := forall g, In g gs -> exists g', g' <= g /\ In g' hs.
@@ -157,10 +161,17 @@ Record hook_stable (h : option (hooks K)) : Prop := {
     grades_le (object_grades h ms t) (object_grades h ns (subst_tm K t r))
 }.
 
+(* Declared grades move along any substitution that keeps them, whatever the hook. *)
+Lemma objects_move (h : option (hooks K)) ms ns r t : scoped_tm (sub_len K r) t -> keeps_objects h ms ns r ->
+  grades_le (object_grades h ms t) (object_grades h ns (subst_tm K t r)).
+Proof.
+  intros scope kept g here. unfold object_grades in here.
+  apply declared_at in here as (x & -> & here). now apply (kept x).
+Qed.
+
 Lemma no_hook_stable : hook_stable None.
 Proof.
-  split; [split; intros [=]|]. intros ms ns r t scope kept g here. unfold object_grades in here.
-  rewrite app_nil_r in here. apply declared_at in here as (x & -> & here). now apply (kept x).
+  split; [split; intros [=]|]. apply objects_move.
 Qed.
 End Hooks.
 
@@ -295,7 +306,7 @@ Definition stays w w' := carries w (id_sub_n K (room w)) w'.
 
 Lemma keeps_same ms n : keeps_objects (hook kit) ms ms (id_sub_n K n).
 Proof.
-  intros x g _ here. rewrite lookup_id_sub. exists g. split; [lia|]. apply in_app_iff. left.
+  intros x g _ here. rewrite lookup_id_sub. exists g. split; [lia|]. unfold object_grades.
   apply declared_at. now exists x.
 Qed.
 
@@ -339,7 +350,7 @@ Proof.
   intros scope. pose proof (objects_stable _ stable ms (view_marks n p ms ns) (id_sub_n K n) t) as le.
   rewrite id_sub_len, (proj1 (proj2 (subst_identity n))) in le. apply le; [exact scope|].
   intros x g below here. rewrite id_sub_len in below. rewrite lookup_id_sub.
-  exists g. split; [lia|]. apply in_app_iff. left. apply declared_at. exists x. split; [reflexivity|].
+  exists g. split; [lia|]. unfold object_grades. apply declared_at. exists x. split; [reflexivity|].
   apply in_app_iff. left. apply filter_In. split; [exact here|now apply Nat.ltb_lt].
 Qed.
 
@@ -374,7 +385,7 @@ Proof.
       apply (ambient_view (size w') p _ ns) in here as (h & less' & here);
         [exists h; split; [lia|exact here]|apply scoped_lookup; [lia|exact scoped_move]].
     + apply in_map_iff in here as ([i tag] & [= <- ->] & here). rewrite new by (rewrite ?lens; lia).
-      exists g. split; [lia|]. apply in_app_iff. left. apply declared_at.
+      exists g. split; [lia|]. unfold object_grades. apply declared_at.
       eexists. split; [reflexivity|]. apply in_app_iff. right. apply in_map_iff.
       exists (i, grpd g). split; [|exact here]. f_equal. lia.
   - apply lookups_scoped. rewrite view_len. intros i bound. rewrite view_lookup by exact bound.
@@ -417,7 +428,7 @@ Proof.
     + apply (kept i g test) in here as (g' & le & here).
       apply (ambient_view (size w) p _ ns) in here as (h & le' & here);
         [exists h; split; [lia|exact here]|apply scoped_lookup; [unfold room in *; lia|exact scoped]].
-    + exists g. split; [lia|]. apply in_app_iff. left. apply declared_at. eexists. split; [reflexivity|].
+    + exists g. split; [lia|]. unfold object_grades. apply declared_at. eexists. split; [reflexivity|].
       apply in_app_iff. right. apply in_map_iff. exists (i, grpd g). split; [reflexivity|].
       apply filter_In. split; [exact here|now apply Nat.leb_le].
 Qed.
@@ -465,7 +476,7 @@ Proof.
   - intros x g fits here. unfold r in fits. rewrite tabulate_len in fits.
     unfold view_marks in here. apply in_app_iff in here as [here|here].
     + apply filter_In in here as [here test]. apply Nat.ltb_lt in test. rewrite old by exact test.
-      exists g. split; [lia|]. apply in_app_iff. left. apply declared_at. now exists x.
+      exists g. split; [lia|]. unfold object_grades. apply declared_at. now exists x.
     + apply in_map_iff in here as ([i tag] & [= <- ->] & here). apply filter_In in here as [here test].
       apply Nat.leb_le in test. fold n in fits |- *. rewrite new by lia. apply kept; [fold m; lia|exact here].
   - set (env := {| given := ms'; ambient := ambient w; size := n; values := compose K s (values w) |}).

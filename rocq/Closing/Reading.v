@@ -113,16 +113,6 @@ Proof.
   destruct B as [|B' c d]; cbn [endpoints]; [now intros [= <- <-]|]. intros ends. now apply IH.
 Qed.
 
-Lemma object_rule_back A : scoped_ty (sub_len K s) A ->
-  bool_implies (object_rule sig kit w (subst_ty A s)) (object_rule sig kit w' A).
-Proof.
-  intros sA. unfold object_rule. rewrite (subst_dim sig).
-  destruct (endpoints A) as [[a b]|] eqn:ends.
-  - rewrite (subst_endpoints sig A s a b ends).
-    apply and_le; [apply object_ok_back; exact (endpoints_scoped _ A a b sA ends)|apply le_same].
-  - now rewrite (endpoints_none A ends).
-Qed.
-
 Lemma hooked_back t A : scoped_tm (sub_len K s) t -> scoped_ty (sub_len K s) A ->
   verdict_le (hooked sig kit w (subst_tm K t s) (subst_ty A s)) (hooked sig kit w' t A).
 Proof.
@@ -135,14 +125,13 @@ Qed.
 
 Lemma factors_back cs outs tuple args xs ys :
   Forall2 verdict_le xs ys -> (forall a, In a args -> scoped_tm (sub_len K s) a) ->
-  Forall2 factor_le (kernel_factors sig kit w cs xs (map (fun t => subst_tm K t s) args) outs tuple)
-    (kernel_factors sig kit w' cs ys args outs tuple).
+  Forall2 factor_le (kernel_factors sig w cs xs (map (fun t => subst_tm K t s) args) outs tuple)
+    (kernel_factors sig w' cs ys args outs tuple).
 Proof.
   intros judgments sc. revert tuple.
   induction outs as [|o outs IH]; intros [|x xs']; simpl; try constructor.
   - split; [reflexivity|]. split; [now apply nth_verdict|].
-    intros h. rewrite nth_error_map. destruct (nth_error args o) as [a|] eqn:found; [|discriminate].
-    apply object_ok_back, sc. exact (nth_error_In _ _ found).
+    intros h. apply le_same.
   - apply IH.
 Qed.
 
@@ -156,9 +145,9 @@ Proof.
   assert (all_le : forall (p : list factor -> bool),
     (forall fs gs, Forall2 factor_le fs gs -> bool_implies (p fs) (p gs)) -> forall op,
     bool_implies
-      (op && forallb (fun g => p (kernel_factors sig kit w (cells D) xs
+      (op && forallb (fun g => p (kernel_factors sig w (cells D) xs
         (map (fun t => subst_tm K t s) (sub_terms sig r)) (tl (objects D)) g)) (top_chain (homs D)))
-      (op && forallb (fun g => p (kernel_factors sig kit w' (cells D) ys
+      (op && forallb (fun g => p (kernel_factors sig w' (cells D) ys
         (sub_terms sig r) (tl (objects D)) g)) (top_chain (homs D)))).
   { intros p mono op. apply and_le; [apply le_same|].
     unfold bool_implies. rewrite !forallb_forall. intros valid g present.
@@ -192,7 +181,7 @@ Lemma whole_back q A : oktm w0 P q A -> scoped_tm (sub_len K s) q -> scoped_ty (
 Proof.
   intros dq sq sA found typed own. rewrite (judge_unfolds sig kit w), typed.
   apply (verdict_trans _ _ _) with (2 := absorb_object sig kit w' P _ _ _ found (verdict_le_refl _)).
-  apply object_verdict_le; [apply (subst_dim sig)|now apply object_rule_back|].
+  apply object_verdict_le; [apply (subst_dim sig)|].
   apply join_least; [eapply verdict_trans; [exact own|now apply (absorb_own sig kit w' P q A)]|].
   apply join_least; [eapply verdict_trans; [now apply (hooked_back q A)|now apply absorb_hook]|].
   exact (returns q A dq).

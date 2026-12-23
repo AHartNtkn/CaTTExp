@@ -509,7 +509,7 @@ Proof.
     verdict_le (kernel_judge sig kit w G t) (kernel_judge sig kit w (extend G B) t)).
   { intros t scope own. rewrite !judge_unfolds, (candidate_extend G B t scope).
     destruct (candidate sig kit G t) as [A|]; [|apply verdict_no_marks].
-    apply object_verdict_le; [reflexivity|apply le_same|].
+    apply object_verdict_le; [reflexivity|].
     apply join_le; [exact own|]. apply join_le; [apply verdict_le_refl|now apply extends]. }
   enough (both : (forall A : Ty K, True) /\
     (forall t, scoped_tm (len G) t -> verdict_le (kernel_judge sig kit w G t) (kernel_judge sig kit w (extend G B) t)) /\

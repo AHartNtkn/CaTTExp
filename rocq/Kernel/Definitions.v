@@ -115,7 +115,7 @@ Record hook_natural : Prop := {
 Lemma no_hook_natural : hook base = None -> hook_natural.
 Proof.
   intros none. split; rewrite none; intros defs; [intros t A _ _; split; intros yes; exact yes|].
-  intros ms t _ _ g here. exists g. split; [reflexivity|]. unfold object_grades in *. rewrite app_nil_r in *.
+  intros ms t _ _ g here. exists g. split; [reflexivity|]. unfold object_grades in *.
   apply declared_at in here as (x & -> & here). apply declared_at. now exists x.
 Qed.
 
@@ -305,13 +305,6 @@ Proof.
   destruct A as [|B p q]; [now inversion ends|exact (IH t u ends)].
 Qed.
 
-Lemma unfold_object_rule w A :
-  bool_implies (object_rule sig full w A) (object_rule sig base (uworld w) (uty A)).
-Proof.
-  apply (object_rule_le sig full base w (uworld w) utm); [apply unfold_objects|now rewrite unfold_dim|].
-  intros a b ends. eexists. exact (unfold_endpoints A a b ends).
-Qed.
-
 (* The unfolded world of a premise is the world of the unfolded premise. *)
 Lemma unfold_view n r p m : snd (view sig n (usub r) p m) = usub (snd (view sig n r p m)).
 Proof.
@@ -355,7 +348,7 @@ Lemma unfold_whole w G t A : candidate sig full G t = Some A ->
 Proof.
   intros here there own supplied. rewrite judge_unfolds, here.
   apply (verdict_trans _ _ _) with (2 := absorb_object sig base (uworld w) (uctx G) _ _ _ there (verdict_le_refl _)).
-  apply object_verdict_le; [now rewrite unfold_dim|apply unfold_object_rule|].
+  apply object_verdict_le; [now rewrite unfold_dim|].
   apply join_least; [exact own|]. apply join_least; [|exact supplied].
   eapply verdict_trans; [apply unfold_hooked|now apply absorb_hook].
 Qed.

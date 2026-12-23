@@ -247,15 +247,6 @@ Qed.
 Lemma grown_side D A t u : kernel_side (rule_of kit) D A t u = true -> kernel_side (rule_of kit') D A t u = true.
 Proof. exact (or_le _ _ _ _ (extended_side sig kit kit' grows _ D A t u) (extended_side sig kit kit' grows _ D A t u)). Qed.
 
-Lemma object_rule_subst w w' s A : carries sig kit' w s w' ->
-  bool_implies (object_rule sig kit w A) (object_rule sig kit' w' (subst_ty A s)).
-Proof.
-  intros moved. apply (object_rule_le sig kit kit' w w' (fun t => subst_tm K t s)).
-  - now apply objects_carry.
-  - now rewrite (subst_dim sig).
-  - intros a b ends. eexists. exact (subst_endpoints sig A s a b ends).
-Qed.
-
 Lemma premises_at_subst w w' G D s x r :
   carries sig kit' w s w' -> scoped_sub (room w) x ->
   Forall2 verdict_le (observes w D x) (observes' w' G (compose K x s)) ->
@@ -285,7 +276,7 @@ Proof.
     - cbn [candidate]. rewrite (extended_head sig kit kit' grows k ix r at_k). now rewrite subst_ty_assoc
         by (rewrite (proj2 (ok_sub_scope w D x _ _ dx)); now apply (head_scope (rule_of kit) k ix r)). }
   apply (verdict_trans _ _ _) with (2 := absorb_object sig kit' w' G _ _ _ typed (verdict_le_refl _)).
-  apply object_verdict_le; [now rewrite (subst_dim sig)|now apply object_rule_subst|].
+  apply object_verdict_le; [now rewrite (subst_dim sig)|].
   apply join_least; [exact own|].
   apply join_least.
   - eapply verdict_trans; [now apply (hooked_carry sig kit kit' grows stable w w' s)|now apply absorb_hook].
@@ -492,7 +483,7 @@ Proof.
     assert (there : candidate sig kit (extend G B) t = Some A)
       by (destruct t; try exact here; cbn [candidate] in *; now apply lookup_extend).
     enough (own : verdict_le (own_marks sig kit w G t) (own_marks sig kit w (extend G B) t)).
-    { rewrite !judge_unfolds, here, there. apply object_verdict_le; [reflexivity|apply le_same|].
+    { rewrite !judge_unfolds, here, there. apply object_verdict_le; [reflexivity|].
       apply join_le; [exact own|]. apply join_le; [apply verdict_le_refl|exact (weakens w G B t A fits d)]. }
     destruct t as [i|D E s|k|k ix s]; try apply verdict_le_refl.
     + assert (args : { D' : Ctx K & oksub w G s D' [] }) by (inversion d; subst; eauto).

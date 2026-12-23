@@ -132,26 +132,12 @@ Theorem object_dual_args w h t : good sig w -> coh_args_tm t ->
 Proof.
   intros g a. unfold object_ok, grades. rewrite dual_room, (scoped_iff_tm sig dk dk_invol _ t a).
   destruct (tm_scoped (room sig w) t); [|reflexivity]. unfold dual_world. cbn [ambient values].
-  rewrite <- dual_subst_tm. unfold object_grades. rewrite declared_dual.
-  cbn [hook dual_kit]. destruct (hook kit) as [hk|]; [|reflexivity]. cbn [option_map dual_hooks object_hook].
-  rewrite (proj1 (proj2 (pinvol sig dk dk_invol))); [reflexivity|].
-  apply (args_subst sig); [exact a|exact g].
-Qed.
-
-Lemma object_rule_dual w A : good sig w -> coh_args_ty A ->
-  object_rule sig dkit (dworld w) (dty A) = object_rule sig kit w A.
-Proof.
-  intros g a. unfold object_rule. rewrite endpoints_dual, dual_ty_dim.
-  assert (ea : forall x y, endpoints A = Some (x, y) -> coh_args_tm y).
-  { clear -a. induction A as [|B IH t u]; [discriminate|]. destruct a as [aB [at' au]].
-    destruct B as [|B' b c]; [intros x y e; cbn [endpoints] in e; injection e as -> ->; exact au|exact (IH aB)]. }
-  destruct (endpoints A) as [[x y]|] eqn:e; [|reflexivity]. cbn [option_map].
-  now rewrite (object_dual_args w _ y g (ea x y eq_refl)).
+  rewrite <- dual_subst_tm. unfold object_grades. now rewrite declared_dual.
 Qed.
 
 Lemma object_verdict_dual w A v : good sig w -> coh_args_ty A ->
-  object_verdict sig dkit (dworld w) (dty A) v = object_verdict sig kit w A v.
-Proof. intros g a. unfold object_verdict. now rewrite object_rule_dual, dual_ty_dim. Qed.
+  object_verdict sig (dworld w) (dty A) v = object_verdict sig w A v.
+Proof. intros g a. unfold object_verdict. now rewrite dual_ty_dim. Qed.
 
 Lemma hooked_dual w t A : good sig w -> coh_args_tm t -> coh_args_ty A ->
   hooked sig dkit (dworld w) (dtm t) (dty A) = hooked sig kit w t A.
@@ -480,7 +466,7 @@ Lemma factors_rel kt kt' w w' cs cs' js js' args args' (sg : nat -> nat) :
   forall os g, (forall o h, In o os ->
      match nth_error args' o with Some x => object_ok sig kt' w' h x | None => false end =
      match nth_error args o with Some x => object_ok sig kt w h x | None => false end) ->
-  Forall2 feq (kernel_factors sig kt' w' cs' js' args' os (map sg g)) (kernel_factors sig kt w cs js args os g).
+  Forall2 feq (kernel_factors sig w' cs' js' args' os (map sg g)) (kernel_factors sig w cs js args os g).
 Proof.
   intros cd jd os. induction os as [|o os IH]; intros g og; [constructor|].
   destruct g as [|v g]; [constructor|]. cbn [map kernel_factors]. constructor.
@@ -513,9 +499,9 @@ Proof.
   assert (lr' : sub_len K r' = len D) by (unfold r'; now rewrite reorder_len, dual_sub_len).
   (* the factors of the dual are those of the coherence, renamed by sg *)
   assert (rel : forall g, Forall2 feq
-    (kernel_factors sig dkit (dworld w) (cells (pcd D)) (kernel_judges sig dkit (dworld w) (dctx G) r')
+    (kernel_factors sig (dworld w) (cells (pcd D)) (kernel_judges sig dkit (dworld w) (dctx G) r')
        (sub_terms sig r') (tl (objects (pcd D))) (map sg g))
-    (kernel_factors sig kit w (cells D) (kernel_judges sig kit w G s) (sub_terms sig s) (tl (objects D)) g)).
+    (kernel_factors sig w (cells D) (kernel_judges sig kit w G s) (sub_terms sig s) (tl (objects D)) g)).
   { intros g. rewrite (objects_pcd D p). apply factors_rel.
     - intros v. unfold cell_dim.
       rewrite (find_level_perm _ _ _ (cells_nodup (pcd D)) (cells_pcd D p)), (find_map_dcell _ (sg_inj D)).

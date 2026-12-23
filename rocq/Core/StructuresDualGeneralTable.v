@@ -1,0 +1,223 @@
+(* The construction of Core/StructuresDualGeneral.v, with each comparison of heads computed
+   once and kept in a table (S129; notes/structures-duality-d.md §3). The table is keyed by the
+   head at its index and the head at the dual index, both without arguments. [ens_tm] puts the
+   heads of a term into it, inner ones first, so a head's comparison is built after those of
+   the heads in its arity and result (the order of comparing-translations.md §3); [mk] builds a
+   missing one by [makeS], which is [make] of Core/StructuresDualGeneral.v with the comparisons
+   it needs taken from the table, or built and added. D at the table ([Dof]) sends a former to
+   its image there. Nothing is iterated, so no number of levels has to be chosen; the fuels
+   (8 for [mk], 200 for [ens_tm], [fuel] for [cmpS]) only bound nesting.
+
+   The dual index ([dix]) is map_data of the index, except at (unit) and (unit-β), whose index
+   holds a type C over the components of h. D reverses the components of type ≡, and the row at
+   the dual index does not; there the dual index holds D(C)[e], with e turning each such
+   component back (a review finding: at C := the type of the lift cell at s, the row at map_data
+   of the index has an arity that is not a context, [unit_index_turned]).
+
+   Results, each row checked by svD of Core/StructuresDualSurvey.v at D of its table: the image
+   has the dual type at the 9 rows of [Linv], at the lift cell at z, at the same 12 of the 19
+   rows of [Lmv] as before, and at 5 of the 9 lift cells of last structures of [Llast] (2 of
+   which pass with no move, [last_lift_cells]). It is refused at (nat-β) at Ep3, at (unit) at C := the type of the lift cell
+   at s, and at two lift cells of last structures. At each of these (seen in a debug run, not checked here), the first pair that the
+   construction cannot compare is a variable or a coherence on one side and (nat) on the other:
+   the term of the row at the index and the term of the row at the dual index are not read head
+   by head, because the dual index holds D-images (notes/comparing-translations.md §5, the
+   reading by (D, D)). The globe rows ((nat-β) at E3 and EG, the lift cells at E3 and EG) and
+   (nat-β) at Q and two lift cells at Q are not here: measured separately, the table is built in
+   seconds, but the image grows about tenfold for each level of the order (620,000 nodes at the lift cell at
+   E3), and checking it is slow. The lift cell at E3, which four levels of
+   Core/StructuresDualGeneral.v refused, passes in about ten minutes,
+   [svT 8 (lc true 1 6) (sig E3)], too slow for the build. *)
+From Stdlib Require Import Lists.List.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractDual Core.Cells Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualSurvey Core.StructuresDualGeneral.
+Import ListNotations.
+Open Scope bool_scope.
+Definition tbl := list (Tm name * Tm name * hat).
+Fixpoint find (tb : tbl) (a b : Tm name) : option hat := match tb with [] => None
+  | (x, y, h) :: tb => if eqt x a && eqt y b then Some h else find tb a b end.
+Fixpoint find_src (tb : tbl) (a : Tm name) : option hat := match tb with [] => None
+  | (x, _, h) :: tb => if eqt x a then Some h else find_src tb a end.
+Definition hd (t : Tm name) := match t with former k a _ => former k a sub_empty | coh D A _ => coh D A sub_empty | t => t end.
+(* The dual index. At (unit) and (unit-β) the index holds a type C over the components of h;
+   D reverses the components of type ≡, and the row at the dual index does not, so the dual
+   index holds D(C)[e], with e turning each such component back (review finding on S129). *)
+Definition turn (G : Ctx name) (from : nat) : Sub name :=
+  fold_left (fun s i => sub_extend s (match lookup G i with
+    | Some (eqv M a b) => if Nat.leb from i then inv_ M a b (var i) else var i
+    | _ => var i end)) (seq 0 (len G)) sub_empty.
+Definition dix (Dm : @table_map name name) (k : name) (ix0 : Data name) : Data name :=
+  let ix := map_data Dm ix0 in
+  match k, ix with
+  | n_st b, d_ctx E [] rest =>
+      match s_kind b with s_unit | s_unit_beta =>
+        let '(base, rest') := unit_parts rest in
+        match rest' with
+        | d_ty C d_nil =>
+            let Ux := ucx (K := name) n_st n_cell bare_same Kernel.multimap (s_first b) (s_q b) (d_ctx E [] base) E in
+            d_ctx E [] (match base with d_sub t _ => d_sub t (d_ty (subst_ty C (turn Ux (len E))) d_nil) | _ => d_ty (subst_ty C (turn Ux (len E))) d_nil end)
+        | _ => ix end
+      | _ => ix end
+  | _, _ => ix end.
+Definition img_tb (tb : tbl) (k : name) (ix0 ix : Data name) : option (nat * Tm name) :=
+  match k, term_rows name T k ix with
+  | structure _, Some r => Some (len (arity r), match find_src tb (former k ix0 sub_empty) with Some h => h_img h | None => dflt end)
+  | _, _ => None end.
+Definition Dof (tb : tbl) := dual n_cell T name_of (img_tb tb).
+Definition H_of (tb : tbl) (a b : Tm name) := find tb a b.
+(* a step of the state monad *)
+Definition M X := tbl -> option X * tbl.
+Section S.
+Variable rec : Tm name -> Tm name -> M hat. (* the comparison of a pair of heads, computed and stored *)
+(* comparison of terms, as in [cmp], asking [rec] for missing heads *)
+Fixpoint cmpS (f : nat) (q : st) (t0 t0' : Tm name) (tb : tbl) : option (Tm name) * tbl :=
+  let Dm := Dof tb in
+  let Dside := subst_tm (map_tm Dm t0) (s_D q) in let Pside := subst_tm t0' (s_P q) in
+  match f with 0 => (None, tb) | S f =>
+  match t0, t0' with
+  | var i, var j => if Nat.eqb i j then match nth i (s_hats q) None with
+      | Some h => (Some h, tb)
+      | None => (option_map (fun B => rfl B Dside) (ty_of2 (s_G q) Dside), tb) end else (None, tb)
+  | former _ _ s, former _ _ s' | coh _ _ s, coh _ _ s' =>
+      if eqt Dside Pside then (option_map (fun B => rfl B Dside) (ty_of2 (s_G q) Dside), tb) else
+      let '(oh, tb) := match find tb (hd t0) (hd t0') with Some h => (Some h, tb) | None => rec (hd t0) (hd t0') tb end in
+      match oh with None => (None, tb) | Some h =>
+        let Dm := Dof tb in
+        let fix inst (l : list (nat * option (nat * nat))) (ss ss' : list (Tm name)) (acc : Sub name) (tb : tbl) : option (Sub name) * tbl :=
+          match l, ss, ss' with
+          | [], _, _ => (Some acc, tb)
+          | (_, None) :: l, x :: ss, x' :: ss' => if eqt (subst_tm (map_tm Dm x) (s_D q)) (subst_tm x' (s_P q)) then inst l ss ss' (sub_extend acc (subst_tm (map_tm Dm x) (s_D q))) tb else (None, tb)
+          | (_, Some _) :: l, x :: ss, x' :: ss' => match cmpS f q x x' tb with
+              | (Some c, tb) => inst l ss ss' (sub_extend (sub_extend (sub_extend acc (subst_tm (map_tm Dm x) (s_D q))) (subst_tm x' (s_P q))) c) tb
+              | (None, tb) => (None, tb) end
+          | _, _, _ => (None, tb) end in
+        match inst (h_lay h) (sub_terms s) (sub_terms s') sub_empty tb with (Some r, tb) => (Some (subst_tm (h_term h) r), tb) | (None, tb) => (None, tb) end end
+  | _, _ => (None, tb) end end.
+End S.
+Section S2.
+Variable rec : Tm name -> Tm name -> M hat.
+(* put the images of the structure heads of a term into the table, inner ones first *)
+Fixpoint ens_tm (f : nat) (t : Tm name) (tb : tbl) : tbl := match f with 0 => tb | S f =>
+  match t with
+  | var _ => tb
+  | coh D A s => ens_sub f s (ens_ty f A (ens_ctx f D tb))
+  | former k ix0 s => let tb := ens_sub f s (ens_data f ix0 tb) in
+      match k with structure _ =>
+        let ix := dix (Dof tb) k ix0 in
+        match find tb (former k ix0 sub_empty) (former k ix sub_empty) with Some _ => tb | None =>
+          snd (rec (former k ix0 sub_empty) (former k ix sub_empty) tb) end
+      | _ => tb end end end
+with ens_ty (f : nat) (A : Ty name) (tb : tbl) : tbl := match f with 0 => tb | S f =>
+  match A with star => tb | arrg B t u _ | eqv B t u => ens_tm f u (ens_tm f t (ens_ty f B tb)) end end
+with ens_ctx (f : nat) (G : Ctx name) (tb : tbl) : tbl := match f with 0 => tb | S f =>
+  match G with empty => tb | extend G A => ens_ty f A (ens_ctx f G tb) end end
+with ens_sub (f : nat) (s : Sub name) (tb : tbl) : tbl := match f with 0 => tb | S f =>
+  match s with sub_empty => tb | sub_extend s t => ens_tm f t (ens_sub f s tb) end end
+with ens_data (f : nat) (d : Data name) (tb : tbl) : tbl := match f with 0 => tb | S f =>
+  match d with d_nil => tb | d_ctx G _ d => ens_data f d (ens_ctx f G tb) | d_ty A d => ens_data f d (ens_ty f A tb)
+  | d_tm t d => ens_data f d (ens_tm f t tb) | d_sub s d => ens_data f d (ens_sub f s tb) end end.
+Definition cmpT := cmpS rec fuel.
+Definition tdataS (q : st) (A0 A' : Ty name) (tb : tbl) : option (bool * Ty name * bool * Tm name * Tm name * Tm name * Tm name * Tm name * Tm name) * tbl :=
+  let Dm := Dof tb in let AD := subst_ty (map_ty Dm A0) (s_D q) in
+  let go (dir : bool) (M0 : Ty name) (u0 w0 : Tm name) (M0' : Ty name) (u0' w0' : Tm name) :=
+      let M := subst_ty (map_ty Dm M0) (s_D q) in let M' := subst_ty M0' (s_P q) in
+      if negb (eqT M M') then (None, tb) else
+      let Du0 := subst_tm (map_tm Dm u0) (s_D q) in
+      let p := match AD with eqv _ p _ | arrg _ p _ _ => p | _ => dflt end in
+      let '(a0, b0) := if eqt p Du0 then (u0, w0) else (w0, u0) in
+      let Da := subst_tm (map_tm Dm a0) (s_D q) in let Db := subst_tm (map_tm Dm b0) (s_D q) in
+      let u' := subst_tm u0' (s_P q) in let w' := subst_tm w0' (s_P q) in
+      let '(ca, tb) := cmpT q a0 u0' tb in let '(cb, tb) := cmpT q b0 w0' tb in
+      match ca, cb with
+      | Some ca, Some cb => (Some (dir, M, false, Da, Db, u', w', ca, cb), tb)
+      | _, _ => if dir then (None, tb) else
+          let '(cb, tb) := cmpT q b0 u0' tb in let '(ca, tb) := cmpT q a0 w0' tb in
+          match cb, ca with
+          | Some cb, Some ca => (Some (dir, M, true, Db, Da, u', w', cb, ca), tb)
+          | _, _ => (None, tb) end end in
+  match A0, A' with
+  | eqv M0 u0 w0, eqv M0' u0' w0' => go false M0 u0 w0 M0' u0' w0'
+  | arrg M0 u0 w0 0, arrg M0' u0' w0' 0 => go true M0 u0 w0 M0' u0' w0'
+  | _, _ => (None, tb) end.
+Definition transS (q : st) (back : bool) (A0 A' : Ty name) (y : Tm name) (tb : tbl) : option (Tm name) * tbl :=
+  let Dm := Dof tb in let AD := subst_ty (map_ty Dm A0) (s_D q) in let AP := subst_ty A' (s_P q) in
+  if eqT AD AP then (Some y, tb) else
+  match tdataS q A0 A' tb with
+  | (Some (false, M, cr, Du, Dw, u', w', cu, cw), tb) => (Some (if back then backT cr M Du Dw u' w' cu cw y else fwdT cr M Du Dw u' w' cu cw y), tb)
+  | (Some (true, M, _, Du, Dw, u', w', cu, cw), tb) => (Some (if back then backA M Du Dw u' w' cu cw y else fwdA M Du Dw u' w' cu cw y), tb)
+  | (None, tb) => (None, tb) end.
+Definition stepS (q : st) (A0 A' : Ty name) (tb : tbl) : option st * tbl :=
+  let Dm := Dof tb in let G := s_G q in let x := len G in
+  let AD := subst_ty (map_ty Dm A0) (s_D q) in let AP := subst_ty A' (s_P q) in
+  if eqT AD AP then (Some {| s_G := extend G AD; s_D := sub_extend (s_D q) (var x); s_P := sub_extend (s_P q) (var x);
+                              s_hats := s_hats q ++ [None]; s_marks := s_marks q; s_lay := s_lay q ++ [(x, None)] |}, tb)
+  else
+    match transS q false A0 A' (var x) tb with (None, tb) => (None, tb) | (Some Tx, tb) =>
+      (Some {| s_G := extend (extend (extend G AD) AP) (eqv AP Tx (var (S x)));
+              s_D := sub_extend (s_D q) (var x); s_P := sub_extend (s_P q) (var (S x));
+              s_hats := s_hats q ++ [Some (var (S (S x)))]; s_marks := s_marks q ++ [S (S x)];
+              s_lay := s_lay q ++ [(x, Some (S x, S (S x)))] |}, tb) end.
+Fixpoint stepsS (q : st) (n i : nat) (D0 D' : Ctx name) (tb : tbl) : option st * tbl := match n with 0 => (Some q, tb) | S n =>
+  match stepS q (entryT D0 i) (entryT D' i) tb with (Some q, tb) => stepsS q n (S i) D0 D' tb | (None, tb) => (None, tb) end end.
+Definition make_genS (D0 : Ctx name) (R0 : Ty name) (D' : Ctx name) (R' : Ty name) (F' : Sub name -> Tm name)
+    (fixed : option (@table_map name name -> Tm name)) (tb : tbl) : option hat * tbl :=
+  let tb := ens_ty 200 R0 (ens_ctx 200 D0 tb) in
+  let n := len D0 in
+  let q0 := {| s_G := empty; s_D := sub_empty; s_P := sub_empty; s_hats := []; s_marks := []; s_lay := [] |} in
+  match stepsS q0 n 0 D0 D' tb with (None, tb) => (None, tb) | (Some q, tb) =>
+    let Dm := Dof tb in
+    let F' := F' (s_P q) in
+    let RD := subst_ty (map_ty Dm R0) (s_D q) in let RP := subst_ty R' (s_P q) in
+    match contraction n_cell (marked (s_marks q)) (s_G q) with None => (None, tb) | Some (G0, kap, _) =>
+      let '(oimg, tb) := match fixed with Some t => (Some (t Dm), tb) | None =>
+          let '(b, tb) := transS q true R0 R' F' tb in (option_map (fun b => subst_tm b kap) b, tb) end in
+      match oimg with None => (None, tb) | Some img =>
+        let '(olhs, tb) := transS q false R0 R' (subst_tm img (s_D q)) tb in
+        match olhs with None => (None, tb) | Some lhs =>
+          let A := eqv RP lhs F' in
+          let Ak := subst_ty A kap in
+          let '(val, tb) := match fixed with Some _ => (cc G0 Ak (ids (len G0)), tb) | None =>
+            if eqT RD RP then (rfl (subst_ty RP kap) (subst_tm F' kap), tb) else
+            match tdataS q R0 R' tb with
+            | (Some (dir, M, cr, Du, Dw, u', w', cu, cw), tb) => let k t := subst_tm t kap in
+                ((if dir then cancelA (subst_ty M kap) (k Du) (k Dw) (k u') (k w') (k cu) (k cw) (k F')
+                  else cancel cr (subst_ty M kap) (k Du) (k Dw) (k u') (k w') (k cu) (k cw) (k F')), tb)
+            | (None, tb) => (dflt, tb) end end in
+          let RPk := subst_ty RP kap in
+          let Pc := ext_all (poles RP) [Gm RP; Gm RP; eqv (Gm RP) (W RP 0) (W RP 1)] in
+          let Bc := eqv (Gm RP) (W RP 0) (W RP 1) in
+          let rc := withb RPk [subst_tm lhs kap; subst_tm F' kap; val] in
+          (Some {| h_ctx := s_G q; h_term := via n_cell false (s_G q) (s_marks q) A Pc Bc rc (ids (len (s_G q))); h_lay := s_lay q; h_img := img |}, tb)
+        end end end end.
+Definition makeS (t t' : Tm name) (tb : tbl) : option hat * tbl := match t, t' with
+  | former k ix0 _, former _ ix _ => match term_rows name T k ix0, term_rows name T k ix with
+      | Some r0, Some r' => make_genS (arity r0) (result r0) (arity r') (result r') (former k ix)
+          (if is_coh k then Some (fun Dm => map_tm Dm (former k ix0 (ids (len (arity r0))))) else None) tb
+      | _, _ => (None, tb) end
+  | coh D0 A0 _, coh D' A' _ => make_genS D0 A0 D' A' (coh D' A') (Some (fun Dm => map_tm Dm (coh D0 A0 (ids (len D0))))) tb
+  | _, _ => (None, tb) end.
+End S2.
+(* the recursion: compute the pair and store it; fuel bounds the nesting *)
+Fixpoint mk (n : nat) (a b : Tm name) (tb : tbl) : option hat * tbl := match n with 0 => (None, tb) | S n =>
+  match find tb a b with Some h => (Some h, tb) | None =>
+    let '(oh, tb) := makeS (mk n) a b tb in
+    match oh with Some h => (Some h, (a, b, h) :: tb) | None => (None, tb) end end end.
+(* the table for a row, and the test of the survey with it *)
+Definition table_for (n : nat) (k : name) (ix : Data name) : tbl :=
+  ens_tm (mk n) 200 (former k ix sub_empty) [].
+Definition svT n k ix := svD (Dof (table_for n k ix)) k ix.
+
+(* the rows *)
+Definition at_ (L : list (name * Data name)) (ns : list nat) := map (fun i => let p := nth i L (nat_ 1, d_nil) in snd (svT 8 (fst p) (snd p))) ns.
+Example inv_rows_tb : map (fun p => svT 8 (fst p) (snd p)) Linv = repeat (true, true) 9. Proof. vm_compute. reflexivity. Qed.
+Example lift_z_tb : svT 8 (lc true 1 2) (sig Enat) = (true, true). Proof. vm_compute. reflexivity. Qed.
+Example move_rows_tb : at_ Lmv [0; 1; 2; 3; 4; 9; 10; 11; 14; 15; 16; 17] = repeat true 12. Proof. vm_compute. reflexivity. Qed.
+Example move_rows_refused : at_ Lmv [6; 13] = [false; false]. Proof. vm_compute. reflexivity. Qed.
+Example last_rows_tb : at_ Llast [0; 1; 2; 3; 4; 5; 6] = [true; true; false; true; false; true; true]. Proof. vm_compute. reflexivity. Qed.
+(* the dual index at (unit) at C := the type of the lift cell at s: the row at map_data of the
+   index is found, but its arity is not a context; the row at [dix] has a context *)
+Definition un : name := n_st (mk_st s_unit true 1 0).
+Definition ixs := d_ctx Enat [] (d_ty Cs d_nil).
+Definition arity_ok (ix : Data name) := match term_rows name T un ix with Some r => ctx_ok (arity r) | None => false end.
+Example unit_index_turned : let D := Dof (table_for 8 un ixs) in (arity_ok (map_data D ixs), arity_ok (dix D un ixs)) = (false, true).
+Proof. vm_compute. reflexivity. Qed.
+

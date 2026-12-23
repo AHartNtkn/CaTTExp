@@ -1,7 +1,7 @@
 (* Core/SortedWords.v in small dimensions, in the table of ContractExamples.v *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractOrder Core.SortedWords Core.SortedTyped Core.SortedForms Core.ContractExamples.
-From CaTTExp Require Surface.TwoSorts.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractOrder Core.SortedWords Core.SortedTyped Core.SortedForms Core.SurfaceTheory Core.SurfaceClauses Core.SortedSurface Core.ContractExamples.
+From CaTTExp Require Core.Subst Surface.TwoSorts Surface.NormalForm Surface.NormalFormSound.
 Import ListNotations.
 Local Abbreviation K := name.
 
@@ -53,3 +53,47 @@ Proof.
   specialize (h ltac:(intros l [[|[|[|i]]] lt]; [| | |discriminate lt]; (split; [exact I|now destruct l])) (TwoSorts.WComp (TwoSorts.WLeaf x1) (TwoSorts.WLeaf x2)) (TwoSorts.WComp (TwoSorts.WLeaf x2) (TwoSorts.WLeaf x1))).
   specialize (h ltac:(cbn; auto) ltac:(cbn; auto) e). vm_compute in h. discriminate h.
 Qed.
+
+(* SortedSurface.v: let t : (c · d) · c ≡ c · (d · c). The composite t · t is typed in T_≈: its two factors meet
+   only by associativity. *)
+Definition dot a b := join rule_ 0 a b.
+Definition cycle : Ctx K := let l := dot (dot (loop 1) (loop 2)) (loop 1) in let r := dot (loop 1) (dot (loop 2) (loop 1)) in extend loops (eqv (eqv star (var 0) (var 0)) (snd l) (snd r)).
+Definition four : Ty K := match lookup cycle 3 with Some A => A | None => star end.
+Definition atoms (x : nat) : @Core.Words.cell K := match x with 0 => (star, var 0) | 1 => loop 1 | 2 => loop 2 | _ => (four, var 3) end.
+Definition ends (l : bool) (x : nat) : TwoSorts.word := let c := TwoSorts.WLeaf 1 in let d := TwoSorts.WLeaf 2 in
+  match x with 0 | 1 | 2 => TwoSorts.WLeaf 0 | _ => if l then TwoSorts.WComp c (TwoSorts.WComp d c) else TwoSorts.WComp (TwoSorts.WComp c d) c end.
+Definition twice := TwoSorts.WComp (TwoSorts.WLeaf 3) (TwoSorts.WLeaf 3).
+Section Cycle.
+Context (same_value : Ctx K -> Tm K -> Tm K -> Prop).
+Local Abbreviation comparable := (fun (_ : K) (ix iy : Data K) => ix = iy).
+Local Abbreviation surface := (surface K T comparable same_value rule_).
+Lemma loop_typed i : i = 1 \/ i = 2 -> ok_tm K T loops (var i) (eqv star (var 0) (var 0)).
+Proof. intros h. assert (e : lookup loops i = Some (eqv star (var 0) (var 0))) by (destruct h as [-> | ->]; reflexivity). now constructor. Qed.
+Lemma loops_ok : ok_ctx K T loops. Proof. repeat (first [apply ok_extend|apply ok_empty|apply ok_star|apply ok_eqv]; try reflexivity); constructor; reflexivity. Qed.
+Lemma dot_typed (a b : @Core.Words.cell K) : fst a = eqv star (var 0) (var 0) -> fst b = eqv star (var 0) (var 0) -> ok_tm K T loops (snd a) (fst a) -> ok_tm K T loops (snd b) (fst b) ->
+  ok_tm K T loops (snd (dot a b)) (eqv star (var 0) (var 0)).
+Proof. destruct a as [A a], b as [B b]. cbn [fst snd]. intros -> -> da db. apply (every_composite 1 0 1 1); auto. cbn. repeat econstructor; assumption. Qed.
+Lemma cycle_ok : ok_ctx K T cycle.
+Proof.
+  apply ok_extend; [exact loops_ok|]. apply ok_eqv; [reflexivity|repeat constructor| |]; repeat (apply dot_typed; [reflexivity|reflexivity| |]); apply loop_typed; auto.
+Qed.
+Theorem twice_typed : typed_cell T surface comparable cycle (read rule_ atoms twice).
+Proof.
+  assert (at_ok : forall x, SortedSurface.typed_cell T surface comparable cycle (atoms x)).
+  { intros x. assert (d : ok_tm K T cycle (snd (atoms x)) (fst (atoms x))) by (destruct x as [|[|[|x]]]; constructor; reflexivity).
+    split; constructor; [apply T_ty; exact (Subst.typed_type K T _ _ _ cycle_ok d)|now apply T_tm]. }
+  apply (SortedSurface.read_typed T surface comparable (surface_subst K T comparable same_value rule_) (fun _ _ => eq_refl) (fun _ _ _ e => eq_sym e) rule_ (fun c ix r e _ => e) (with_reads rule_ T _ _ (fun _ => eq_refl)) name_refl
+    (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) cycle) with (asort := fun _ => 1) (aface := ends) (m := 1).
+  - intros D c d s e size. apply surface_fixed. now apply (clause_sorted K T same_value rule_ _ _ D).
+  - intros [|[|[|x]]]; apply word_variable; reflexivity.
+  - exact at_ok.
+  - intros [|[|[|x]]]; reflexivity.
+  - intros [|[|[|x]]]; cbn; auto with arith.
+  - intros l [|[|[|x]]] pos; [inversion pos|reflexivity|reflexivity|]. destruct l; cbn; auto 10 with arith.
+  - intros l [|[|[|x]]]; try reflexivity. now destruct l.
+  - intros l [|[|[|x]]] pos; [exact I..|]. destruct l; cbn; auto 20 with arith.
+  - intros l [|[|[|x]]] pos; [inversion pos|inversion pos as [|? h]; inversion h..|]. destruct l; reflexivity.
+  - intros l x pos. assert (e : end_ l (atoms x) = read rule_ atoms (ends l x)) by (destruct x as [|[|[|x]]]; [inversion pos|destruct l; reflexivity..]). rewrite <- e. apply cell_refl, end_typed, at_ok.
+  - split; cbn; auto 20 with arith.
+Qed.
+End Cycle.

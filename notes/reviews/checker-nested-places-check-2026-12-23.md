@@ -41,7 +41,40 @@ But h_e's type is literal, so a morphism written against the sheet's spelling do
 
 I recommend (a). It is the general form of what the checker does, and it removes a recursion from the definition of Mor. It is a sheet change, so it goes to "Rewrite the kernel summary sheet". Until then the checker's spelling is a stated difference, and it belongs on the sheet-delta list.
 
+### Decision: (b), 1⟨h⟩ *(by "Rewrite the kernel summary sheet", 2026-12-23)*
+
+The sheet keeps 1_{S(A)}⟨h⟩, for four reasons.
+
+1. *(a) does not avoid (nat) over a prefix.* The left side of h_e, (S⃗(1) ; σ_e)⟨h⟩, is that rule at the entries before e. The checker already builds it: `sig_mor_ty` in `checker/src/sig.rs` makes the `Nat` term over `sig_prefix(b, j)`. 1⟨h⟩ is one more such term, with C := (S(A) ▸ S(B)) and p := 1. No new recursion is needed.
+2. *(a) is simple only when Δ′ has no cells.* Take S := ∀(x : W → A, y : W → B, r : x ; m ≡ y ; n) for carriers A, B, C and entries m : A → C, n : B → C. The lift S(σ) → S(τ) needs a cell x ; h_A ; m[τ] ≡ y ; h_B ; n[τ]. That is r moved along the cells of h at m and n. For general terms in place of x ; m it is moved along the naturality cells of those terms. So (a) in general is a program that recurses on S and on the terms in it, which is what `morphisms-by-contraction.md` took out of the trusted text. 1⟨h⟩ does not look inside S.
+3. *It is one rule for all S*, where (a) has one clause for ∀ and one for μ.
+4. *Rocq has it already:* `shat` in `rocq/Core/Structures.v`, at the case `p_open`.
+
+The structural action is still available: it is joined to 1⟨h⟩ by a derived cell (sheet §11, *Determination*).
+
+One point was open on the sheet and is now fixed there: over which entries 1⟨h⟩ is formed. It is the shortest initial part of Δ that has all entries S mentions, as in Rocq (`ext_index`, `open_index`). So S(h) does not depend on e.
+
+*For the checker.* In `sig_mor_ty`, `sig_cty` and `sig_id`, the entry S(h) at a nested place becomes the `Nat` term over that part, and S(1) is the same term at 1_σ. It is then not an identity but 1⟨1_σ⟩.
+
 | Item | Owner |
 |---|---|
-| P-1: S(h) at μΔ′/∀Δ′, structural action (a) or 1⟨h⟩ (b) | "Rewrite the kernel summary sheet" (decision), with "Build a runnable kernel checker and dogfood proofs" |
+| P-1: S(h) at μΔ′/∀Δ′ is 1⟨h⟩ (decided, above). The checker is to use it in place of A\h, h/A and h ⊗ k | "Build a runnable kernel checker and dogfood proofs" |
 | Nested signatures with carriers (not in this slice) | "Build a runnable kernel checker and dogfood proofs" |
+
+## Addendum: P-1 closed on the PR head (a321ac0ca, 83d9a4831)
+
+The checker now follows the sheet literally. At a covariant place S of entry j, S(h) is 1_{S(A)}⟨h⟩: (nat) over the prefix signature Δ_{<j}, at C = (S[σ] ▸ S[τ]), closed over the generic τ⃗ and h⃗ before j, and applied to id. This matches the sheet's "σ_e is carried along h by (nat), over the entries before e".
+
+- S(1) takes τ⃗ = σ⃗ and h⃗ = `sig_id_upto(j)`, the same 1_σ prefix that 1_σ itself is built from, so S(1) is S(h) at 1_σ literally.
+- C is a legitimate (nat) type: its source is over Γ, and its target S[τ] is covariant by the slice's predicate.
+- On the head, every numbered vignette passes. So do my tests: a morphism at A\X, at X ⊗ X, and at a two-carrier signature (X, Y, e : A\Y → X, f : X → Y).
+
+**One cleanup.** a321ac0ca adds `checker/vignettes/zz-x.ktt`, a scratch file whose one `check` (a nested Last with carriers, out of this slice) fails. `cross-check.sh` reads only `[0-9]*.ktt`, so it does no harm there, but it should be deleted before merge.
+
+P-1 is closed in the checker. The sheet question in §P-1 above, whether to adopt the structural action instead, is still with "Rewrite the kernel summary sheet". It is no longer a difference between the checker and the sheet.
+
+**Head 9e738a3e5.** `place_nat` now takes ⟨h⟩ over the shortest initial part of Δ that contains every entry S mentions. That is the sheet's new wording in §6 (PR 3938).
+
+The prefix length is 1 + the last index that S mentions. A place that mentions no carrier never reaches `place_nat`, because it takes the identity branch. zz-x.ktt is removed.
+
+All 66 vignettes pass, and so do my two-carrier tests (S mentioning Y, the later carrier, and S mentioning only X). Pass.

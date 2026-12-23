@@ -29,7 +29,15 @@ So the present definition is not wrong. It is a true description of the k-cells,
 
 > **Claim.** (lift) and (unit) at k = 1, for entries of every dimension j, give them for all k.
 
-*Argument.* At k = 1 the rule gives I ⊗ ⟦Dʲ⟧ ≃ ⟦I ⊗ Dʲ⟧ for every j. Collapsing the two ends {0, 1} ⊗ ⟦Dʲ⟧ to points leaves I ⊗ x for each cell x of Dʲ, so ⟦Dʲ⁺¹⟧ is I ⊗ ⟦Dʲ⟧ with its ends collapsed. Now go by induction on k. Since – ⊗ ⟦Dʲ⟧ preserves colimits, ⟦Dᵏ⁺¹⟧ ⊗ ⟦Dʲ⟧ is I ⊗ (⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧) with each end collapsed onto ⟦Dʲ⟧. By the induction hypothesis the bracket is the free object on finitely many cells. I ⊗ – preserves that colimit, and each cell is a case of k = 1. ∎ *Not written out:* that the result, as a free object, is ⟦Dᵏ⁺¹ ⊗ Dʲ⟧ with the expected attaching maps.
+*Proof.* Write ∂(k, j) for ∂⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ ∪ ⟦Dᵏ⟧ ⊗ ∂⟦Dʲ⟧, the union taken over ∂⟦Dᵏ⟧ ⊗ ∂⟦Dʲ⟧. By (shape) and the soundness argument of §5.6 of the note, the rule at (k, j) says:
+
+> (∗) ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ is ∂(k, j) with one cell of dimension k + j attached, and the cell has the type of the total cell of the chain.
+
+Assume (∗) at (1, i) for every i, and at (k, j).
+1. *Disks.* ⟦Dᵏ⁺¹⟧ is I ⊗ ⟦Dᵏ⟧ with each end {ε} ⊗ ⟦Dᵏ⟧ collapsed to a point. By induction ∂⟦Dᵏ⁺¹⟧ is I ⊗ ∂⟦Dᵏ⟧ ∪ ∂I ⊗ ⟦Dᵏ⟧ collapsed in this way, and (∗) at (1, k) attaches one cell of dimension k + 1.
+2. *Attach the cell before collapsing.* Put P := ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ and ∂P := ∂(k, j). By (∗) at (k, j), P is ∂P with one ⟦Dᵏ⁺ʲ⟧ attached along its boundary. I ⊗ – preserves this pushout, so I ⊗ P is obtained from I ⊗ ∂P ∪ ∂I ⊗ P by attaching I ⊗ ⟦Dᵏ⁺ʲ⟧ along ∂(1, k + j). By (∗) at (1, k + j) this attaches one cell of dimension k + j + 1.
+3. *Collapse.* – ⊗ ⟦Dʲ⟧ preserves colimits, so by 1, ⟦Dᵏ⁺¹⟧ ⊗ ⟦Dʲ⟧ is I ⊗ P with each end {ε} ⊗ P mapped to ⟦Dʲ⟧. The same collapse takes I ⊗ ∂P ∪ ∂I ⊗ P to ∂(k + 1, j), since ∂P is the union of the two parts. Pushouts paste, so ⟦Dᵏ⁺¹⟧ ⊗ ⟦Dʲ⟧ is ∂(k + 1, j) with one cell of dimension k + 1 + j attached.
+4. *Its type.* The new cell is the image of the total cell of a chain, so it is a total cell of the chain of ⟦Dᵏ⁺¹⟧ and ⟦Dʲ⟧. Its two ends are total over the source and the target of that chain. By the coherence rule two such terms are joined by a cell of type ≡. So the type is that of e ⊗ κ, up to moving. ∎
 
 *One lower case is not enough.* Put the extra data of the note's §3.2 on cells of a higher dimension only. I expect that then the square of two arrows is right and a higher comparison fails. Not checked.
 
@@ -73,7 +81,7 @@ Lemma S of `descent-finite-colimits.md`, and with it every finite colimit with c
 
 1. In §0 item 5 and §5.2, replace "It is no new clause" by: the form of the rule is unchanged, and its strength grows by the comparisons of §1.1.
 2. State it for last structures that are cones, and move first signatures to the derived facts.
-3. In §5.6, reduce the proofs to k = 1, after writing out the last step of §1.2.
+3. In §5.6, reduce the proofs to k = 1, by §1.2 (unread).
 4. Delete (higher) from the sheet and the list of derived rules, when the new rule goes in.
 5. In the paragraph of the sheet on (cells), say that its disks are the disks ⟦Dᵏ⟧, by this rule.
 
@@ -82,5 +90,5 @@ Lemma S of `descent-finite-colimits.md`, and with it every finite colimit with c
 | Item | Owner |
 |---|---|
 | Changes 1, 2, 4, 5 | "Make the kernel uniform in CaTT style" |
-| The last step of §1.2, written out | this thread |
+| A reading of §1.2 | "Check kernel derivations and decidability", with the types and soundness |
 | Whether the rule follows from descent at → | "Settle chapter 8's multimap judgment" (S113) |

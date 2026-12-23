@@ -862,6 +862,9 @@ impl Checker {
                 if let Mm::CutC(_) = k {
                     return Ok(hty);
                 }
+                if matches!(row, Row::L | Row::R) {
+                    return Err("ε at the residual rows is |rescell(row; σ)| (sheet §6), not a primitive".into());
+                }
                 let c = self.mm(Mm::CutC(row), vec![b]);
                 let rc = self.row_restrict(row, c, &h_ins, h_out, &ins, z)?;
                 let trc = self.infer(rc)?;
@@ -4238,7 +4241,8 @@ impl Checker {
             // (opq-mark): the marks stored when the definition was made opaque
             Tm::Opq(o, _) => self.st.opqs[o as usize].inv,
             Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
-            // ε of (GB-cut_{ρ,0}) is invertible (chapter 8 §8.3)
+            // ε of (GB-cut_{ρ,0}) at the pair and unit rows is invertible (chapter 8
+            // §8.3); at the residual rows ε is |rescell|, refused as a primitive
             Tm::MM(Mm::CutE(_), _) => true,
             // DESC₀: the square is invertible
             Tm::MM(Mm::Gsq(_), _) => true,

@@ -1165,6 +1165,13 @@ impl Elab {
                     _ => return Err("cutc(ROW; b): ROW is l, r, pairN or unitN".into()),
                 };
                 let b = self.expr(&g[1][0])?;
+                // C-1: at the residual rows, ε is |rescell|, the arrow of the
+                // sheet's ≡ cell [σ] ; υ ≡ σ, not a primitive
+                if n == "cute" && matches!(row, Row::L | Row::R) {
+                    let c = self.ck.st.tm(Tm::Res(ResK::Cell(row), vec![b]));
+                    self.ck.infer(c)?;
+                    return self.ck.coh_abs(c);
+                }
                 let k = if n == "cutc" { Mm::CutC(row) } else { Mm::CutE(row) };
                 return Ok(self.ck.st.tm(Tm::MM(k, vec![b])));
             }

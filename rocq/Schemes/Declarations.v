@@ -121,6 +121,8 @@ Example curry_refused : ok [(1%positive, curry)] = false. Proof. reflexivity. Qe
 Definition mutual1 : decl := mk_decl [] [all [(hom, [Q])] (var 2) inv].
 Definition mutual2 : decl := mk_decl [] [all [(hom, [P])] (var 2) inv].
 Example mutual_refused : ok [(1%positive, mutual1); (2%positive, mutual2)] = false. Proof. reflexivity. Qed.
+(* A block given in part passes, so the caller must give the whole component. *)
+Example part_of_block_passes : ok [(1%positive, mutual1)] = true. Proof. reflexivity. Qed.
 (* The name hidden one step away: P's parameter carries Q, and Q asks for P. *)
 Definition asks : decl := mk_decl [mk_ex hom [P]] [].
 Example hidden_refused : ok [(1%positive, mutual1); (2%positive, asks)] = false. Proof. reflexivity. Qed.
@@ -154,11 +156,11 @@ Proof. reflexivity. Qed.
 Definition collapse : decl := mk_decl [] [all [(star, []); (arr star (var 1) (var 3), [])] (var 4) inv].
 Example collapse_declared : ok [(1%positive, collapse)] = true. Proof. reflexivity. Qed.
 Example collapse_no_coh1 : coh1 [] [(1%positive, collapse)] = false. Proof. reflexivity. Qed.
-(* [asks] names scheme 1. It is refused while 1 is not accepted, as when 1 is [collapse],
-   and passes once it is. *)
+(* [asks] names scheme 1. It is refused while 1 is not accepted, and passes once it is. *)
 Example names_not_accepted : coh1 [] [(2%positive, asks)] = false. Proof. reflexivity. Qed.
 Example names_accepted : coh1 [1%positive] [(2%positive, asks)] = true. Proof. reflexivity. Qed.
-Example names_collapse : coh1 [] [(1%positive, collapse); (2%positive, asks)] = false. Proof. reflexivity. Qed.
+(* Declared together with [collapse], the block is refused because [collapse] is in it. *)
+Example block_with_collapse : coh1 [] [(1%positive, collapse); (2%positive, asks)] = false. Proof. reflexivity. Qed.
 (* The same collapse without parameters, over the 2-disc (x y : ⋆) (u v : x → y)
    (t : u → v) = levels 0 to 4: "the source u of t is inv". At t = 1_u it holds
    for every arrow u, so (S-coh₁) would make every arrow invertible. (The note

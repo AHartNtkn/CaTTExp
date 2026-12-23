@@ -8,8 +8,9 @@
    expansion, and a new body can break a use.
 
    The statements hold for every table, with nothing asked of its rows, of the names or of
-   the bodies. More terms are accepted than with opaque definitions: a name may occur inside
-   a coherence, and may stand for a variable (AbbreviationsExamples.v).
+   the bodies. Some terms are accepted here that opaque definitions refuse: a name may occur
+   inside a coherence, and may stand for a variable (AbbreviationsExamples.v). That every
+   term accepted with opaque definitions is accepted here is not proved.
 
    That opaque definitions add no power is [registry_conservative] in Core/Registry.v: a
    term accepted with them is accepted with every definition unfolded. It needs that the

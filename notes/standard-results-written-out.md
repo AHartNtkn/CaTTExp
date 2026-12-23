@@ -1,6 +1,6 @@
 # Adjunctions, limits, induction and localisations, written out
 
-*2026-12-23, ledger S106. "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level. **§§1–4 are read and hold** (`reviews/standard-results-adjunctions-check-2026-12-23.md`; its points A-1 to A-5 are written in). **§§5–8 are unread.** These are the rows of `wanted-results.md` §3 that so far had one line in place of a proof. The order is by how much ordinary mathematics uses them. Rules: `../spec/kernel-summary.md` as of this day.*
+*2026-12-23, ledger S106. "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level. **§§1–4 are read and hold** (`reviews/standard-results-adjunctions-check-2026-12-23.md`; its points A-1 to A-5 are written in). **§§5–8 are read and hold** (`reviews/standard-results-5-8-check-2026-12-23.md`), with its corrections made. These are the rows of `wanted-results.md` §3 that so far had one line in place of a proof. The order is by how much ordinary mathematics uses them. Rules: `../spec/kernel-summary.md` as of this day.*
 
 *Notation.* f ; g is f first, and α · β is α first. f ◃ α and α ▹ g put a map before or after a cell. I = ⟦D¹⟧. For L : C → D, the comma L ↓ D has the points (c, d, g : L c → d), and C ↓ U the points (c, d, f : c → U d).
 
@@ -126,7 +126,7 @@ Let J be an object and Δ : C → Fun(J, C) the constant diagrams, the transpose
 
 *Proof.* Let s := [σ], the morphism η → σ of (lift). The composite s ; p is a morphism η → η. A morphism out of η is unique: (nat) at the term [–] gives [η] ; h ≡ [τ] for h : η → τ, and [η] ≡ 1 by (unit). So s ; p ≡ 1, and this is a cell of morphisms. That is, on each constructor it agrees with the cells that make s and p morphisms.
 
-Let s′ be a second one, with q′ : s′ ; p ≡ 1 a cell of morphisms. By uniqueness there is a cell k : s ≡ s′ of morphisms. Then (k ▹ p) · q′ and q : s ; p ≡ 1 are two cells of type ≡ between the same morphisms η → η. They are joined by uniqueness for the structure on the object of paths of U, whose points are cells between two maps to U. So k lies over the identity. ∎
+Let s′ be a second one, with q′ : s′ ; p ≡ 1 a cell of morphisms, and q the one for s. Let E₂ be the object of cells s n ≡ s′ n over the identity of n: the last structure with n : W → U, k : n ; s ≡ n ; s′ and t : (k ▹ p) · (n ◃ q′) ≡ n ◃ q. The targets of Δ are `lim`, so s, s′, q and q′ make E₂ a structure of Δ over η. By the first part E₂ → U has a section, and this is a cell s ≡ s′ over the identity. ∎
 
 **The form that is used.** For ℕ, with (0, suc): let p : E → ℕ be any family, e₀ a point of E over 0, and step : E → E a map with step ; p ≡ p ; suc. Then there is s : ℕ → E with s ; p ≡ 1, s(0) ≡ e₀ and s(suc n) ≡ step(s n). A map step over suc is the same as a map of families from E(n) to E(suc n), by the universal property of the pullback. So this is the usual rule: from E(0) and E(n) → E(n + 1), a section.
 
@@ -136,7 +136,7 @@ Let s′ be a second one, with q′ : s′ ; p ≡ 1 a cell of morphisms. By uni
 
 *Example.* 0 + n ≡ n, with n + 0 := n and n + suc m := suc(n + m). Let E have the points n with a cell r : 0 + n ≡ n. e₀ is the computation cell at 0. The step sends r to 0 + suc n ≡ suc(0 + n) ≡ suc n, by suc r. The section is a cell between the two maps n ↦ 0 + n and n ↦ n.
 
-*Other first structures.* For lists, step takes A × E → E. For a pushout or a localisation, a structure on E over η is a map on each piece and a cell over each cell constructor. If the signature has the datum of ‖–‖ₙ, E has to have it too. That is the case when the family has n-truncated fibres.
+*Other first structures.* For lists, step takes A × E → E. For a pushout or a localisation, a structure on E over η is a map on each piece and a cell over each cell constructor. If the signature has the datum of ‖–‖ₙ, E has to have it too. That is the case when p has the datum relative to U, for U a groupoid when the family has n-truncated fibres.
 
 ## 7. Homs of a localisation
 
@@ -149,7 +149,7 @@ Let w : G ⊗ I → C be a family of arrows, with ends w₀, w₁ : G → C, and
 *Proof.*
 1. *Maps over the cylinder.* For fibrations M, N over G, the maps pr*M → pr*N over G ⊗ I are the pairs m₀, m₁ : M → N with a cell m₁ ≡ m₀, by the rule for maps at →, since the transports are identities. So pullback along pr is an equivalence on maps.
 2. *Maps.* By the rule for maps at ≡, Map_S(M, N) is the pullback of Map_C(γ*M, γ*N) and Map_G(M|G, N|G) over the maps on G ⊗ I. One leg is an equivalence by 1. So Map_S(M, N) ≃ Map_C(γ*M, γ*N).
-3. *Objects.* γ*M inverts W, since w ; γ is invertible. Conversely let F invert W. Over G ⊗ I take w*F → pr*w₁*F, given by h_F at 0 and by the identity at 1. The square commutes. It is an equivalence, with inverse (h_F⁻¹, 1). By (DESC) at ≡, F and w₁*F are glued to a fibration F̄ over S with γ*F̄ ≃ F. ∎
+3. *Objects.* γ*M inverts W, since w ; γ is invertible. Conversely let F invert W. Over G ⊗ I take w*F → pr*w₁*F, given by h_F at 0 and by the identity at 1. The square commutes. Since h_F is an equivalence over G it preserves lifts, so this is a map of fibrations. It is an equivalence, with inverse (h_F⁻¹, 1). By (DESC) at ≡, F and w₁*F are glued to a fibration F̄ over S with γ*F̄ ≃ F. ∎
 
 > **Theorem 11.** Let x : X → C. The family T := γ*(γ x ↓ S), with its section 1_{γ x} over x, is the free fibration on x among those that invert W: for every F over C that inverts W, restriction to the section is an equivalence from maps T → F to sections of F over x. So if H, with a section u over x, inverts W and has this property, then for every y : V → C
 >
@@ -177,7 +177,7 @@ A functor from C to small groupoids is, without a universe, a cocartesian fibrat
 >
 >     (v, 1) : (e, p v · f) → (e′, f),       f : p e′ → c.
 >
-> If the fibres of E are groupoids, every arrow of E is a lift. So then E is the colimit over e in E of the representables p e ↓ C.
+> ("At the arrows" means that the whole cell over this object is inverted, with its naturality cells.) If the fibres of E are groupoids, that is, if p has the relative `grpd_1` datum, every arrow of E is a lift. So then E is the colimit over e in E of the representables p e ↓ C.
 
 *Proof.* Let F be a fibration over C.
 1. By the Yoneda lemma with parameters, maps T E → F over C that preserve lifts are all maps z : E → F over C, and z gives ẑ(e, f) = f_! z(e).
@@ -192,4 +192,5 @@ This replaces `universe-classifiers.md` (d), whose proof used rules that are no 
 
 | Item | Owner |
 |---|---|
-| A reading. The steps to look at first: Theorem 1 step 3 (η is pseudo), Lemma 10 steps 1 and 3, Theorem 12 step 3 | requested from the coordinator |
+| A reading of §§1–4 | done (`reviews/standard-results-adjunctions-check-2026-12-23.md`) |
+| A reading of §§5–8 | done (`reviews/standard-results-5-8-check-2026-12-23.md`), corrections made |

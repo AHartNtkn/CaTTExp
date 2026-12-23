@@ -1,6 +1,6 @@
 # Signatures: one condition on places, and the core without an exception
 
-*2026-12-23, ledger S122. By "Make the kernel uniform in CaTT style". Argument level. **§§2 and 3 are read and hold** (`reviews/signature-places-check-2026-12-23.md`; T-1 to T-5 and B-1 are written in). Compared with a researcher's version in `three-researcher-notes-judged.md`. The sheet is not changed yet. The question: sheet §6 has separate conditions on signatures (the covariant grammar, `lim`, "exactly one linear source", N ×_P X, the `grpd_k` datum on a last carrier, the displayed base, the polarity of (nat)), and most recent soundness gaps were in one of them. Can they be said once? f ; g is f first, I = ⟦D¹⟧.*
+*2026-12-23, ledger S122. By "Make the kernel uniform in CaTT style". Argument level. **§§2 and 3 are read and hold** (`reviews/signature-places-check-2026-12-23.md`; T-1 to T-5 and B-1 are written in). Compared with a researcher's version in `three-researcher-notes-judged.md`. **On the sheet since 2026-12-23** (§6, and (core-grpd), (k-core) in §11), without any exception for cores. The question: sheet §6 has separate conditions on signatures (the covariant grammar, `lim`, "exactly one linear source", N ×_P X, the `grpd_k` datum on a last carrier, the displayed base, the polarity of (nat)), and most recent soundness gaps were in one of them. Can they be said once? f ; g is f first, I = ⟦D¹⟧.*
 
 ## 0. Result
 
@@ -9,7 +9,7 @@
 2. **The base of a first signature need not be a displayed structure** (§2). A carrier may be declared over an object B, and each entry then says over what it lies. The terminal structure t, "morphisms are over t" and "the entries of ! count as entries" go.
 3. **N ×_P X is a carrier extended by a fixed family** (§1.3). It does not go. It is the one form of source that is more than a carrier with fixed objects beside it.
 4. **The exception for groupoids goes at k = 1** (§3). The core is a last structure whose entries all start from the carrier. It says "X ⊗ I → X × I is invertible". That such an X is a groupoid becomes a theorem, from descent at →. The clause was an assumption (groupoids are closed under colimits), so this is one assumption fewer.
-5. **For k ≥ 2 I found no such form** (§4). The (∞,k)-core is a wanted result. It has another construction, from Core and first structures (`k-core-theorem.md`), proved for an earlier kernel. That proof has to be read against the present rules before the clause can go at k ≥ 2.
+5. **For k ≥ 2 I found no such form** (§4), and none is needed: the (∞,k)-core is constructed from Core, full images and a classifier (`k-core-by-classifier.md`, read). So the clause is gone for every k.
 
 What this is worth: the known counterexamples are refused by the one condition (§5), with no clause of their own.
 
@@ -171,7 +171,7 @@ T := μ( X over Y;   d : (Core(C_k Y), ⟦Dᵏ⟧ ▸ X) over ev;   π₁ ≡ π
 ```
 The second entry makes X → Y monic. A map from an (∞,k)-category to Y factors through T, by (cells) at T_W → W and initiality. What is not proved is that the cells of T above dimension k are invertible. That is the same step that `k-core-theorem.md` does by computing homs.
 
-**Update.** The proof does not carry over, since it tests at generic points. `k-core-by-classifier.md` has a new proof for the present rules, unread. It does not cover a last signature whose carrier has the datum and also stands in a target, or one with several carriers. I searched the notes and the spec and found no use of either. If that proof fails, the clause stays for k ≥ 2, in the researcher's form (`three-researcher-notes-judged.md` §1).
+**Update.** The proof does not carry over, since it tests at generic points. `k-core-by-classifier.md` has a new proof for the present rules, read (`reviews/k-core-by-classifier-check-2026-12-23.md`). It does not cover a last signature whose carrier has the datum and also stands in a target, or one with several carriers. I searched the notes and the spec and found no use of either.
 
 ## 5. Tests
 
@@ -218,4 +218,4 @@ The second entry makes X → Y monic. A map from an (∞,k)-category to Y factor
 
 ## 7. To be read
 
-Done for §§1 to 3. Left: `k-core-by-classifier.md` (§4).
+Done.

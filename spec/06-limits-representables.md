@@ -163,9 +163,15 @@ It does not follow from the other rules (below, *Independence*).
 
 ## 6.9 The groupoid core
 
-The **core** of Y is the largest groupoid with a map to Y. It consists of the objects of Y and the invertible cells between them. The **free groupoid** |W| on W makes all cells of W invertible. By the rule for signatures (sheet §6), with "G is a groupoid" as the `grpd_1` datum (chapter 3, §3.2):
+The **core** of Y is the largest groupoid with a map to Y. It consists of the objects of Y and the invertible cells between them. The **free groupoid** |W| on W makes all cells of W invertible. "G is a groupoid" is the `grpd_1` datum (chapter 3, §3.2). By the rule for signatures (sheet §6):
 - Core(Y), with ι : Core(Y) → Y, is the last groupoid with a map to Y;
 - |W|, with η : W → |W|, is the first groupoid with a map from W.
+
+*How the core is written.* The entries of a last signature start from the object X that is to be given (chapter 9, §9.3). "Every arrow of X is invertible" does not start from X. Instead one asks that the canonical map can : X ⊗ ⟦D¹⟧ → X × ⟦D¹⟧ is invertible. In X ⊗ ⟦D¹⟧ there is a square for each arrow a of X, with a directed cell in it. In X × ⟦D¹⟧ this square commutes. *This says that X is a groupoid:*
+- If a is invertible, its square is.
+- For the converse, glue the family X over X to the family X × X over X along the diagonal, by (effective) (chapter 9, §9.2). In the glued family over X ⊗ ⟦D¹⟧, going from x to y in the first copy and then across gives (y, y). Going across first gives (x, x), and then the lift of a gives (y, x). If the square of a is invertible, the two results are joined by an invertible arrow, and that arrow is (1, a). So a is invertible.
+
+The proof is `notes/signature-places.md` §3, for the universal arrow of X with all its parameters.
 
 So a map Z → Y from a groupoid Z factors through ι, essentially uniquely, and a map W → Z to a groupoid extends to |W|. Hence maps W → Core(Y) are the same as maps |W| → Y.
 
@@ -185,4 +191,4 @@ The order of definitions is: limits and first structures, the core, the full ima
 
 **The core is not functorial for transformations.** A transformation α : F → G between functors Y → Z gives no transformation between the maps Core(Y) → Core(Z), unless its components are invertible.
 
-**The k-cores.** With the `grpd_k` datum in place of `grpd_1`, the same definition gives the largest object with that datum over Y: all cells of Y of dimension < k, and the invertible ones above.
+**The k-cores.** For k ≥ 2 there is a largest object T_k(Y) over Y with the `grpd_k` datum. It has all cells of Y of dimension < k, and the invertible ones above. Every map to Y from an object with the datum factors through it, essentially uniquely. It is constructed by induction on k: its objects are those of Y, and its homs are the (k−1)-cores of the homs of Y (`notes/k-core-by-classifier.md`).

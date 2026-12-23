@@ -31,7 +31,7 @@ So the table is narrower and loses no wanted result known to me. **I would put t
 
 *The core.* The researcher keeps a condition on carriers, X[q]: restriction along a map q of pasting diagrams is invertible. The pasting lemma shows that each q gives exactly the datum `grpd_k` for one k, or nothing. Two remarks:
 - It is the present exception with a better reason, for every k at once. It is still an extra clause, and its soundness uses the theorem that (∞,k)-categories have cores in the reference model. The note says so.
-- `signature-places.md` §3 needs no clause at k = 1. The note confirms that its entries pass the test. For k ≥ 2, `k-core-by-classifier.md` has a proof without the clause, unread.
+- `signature-places.md` §3 needs no clause at k = 1. The note confirms that its entries pass the test. For k ≥ 2, `k-core-by-classifier.md` has a proof without the clause, read. So the clause has left the sheet.
 
 So the clause is not needed if that proof holds. **If it fails, X[q] at q : Dᵏ → Dᵏ⁻¹ is the form to use,** with the pasting lemma as the reason why the clause stops at pasting diagrams. The free loop is the counterexample beyond them.
 

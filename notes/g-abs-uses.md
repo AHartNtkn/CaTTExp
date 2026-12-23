@@ -143,11 +143,17 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 
 **Admissibility of (G-abs) meets the same obstacle** (a remark from the same review, not a proof). Argue by recursion on the term t(g): each former applied at g should be the fibre of a former over G. FULL is no obstacle, since Full(L_g; x. c(g, x)) is the fibre of Full(L; y. c(r y, y)) for r : L → G. The internal hom is the first obstacle. The total object of g ↦ [A_g, B_g] is a dependent product along A → G, which is the former that (W) lacks. So a proof has to show that such products can be added conservatively, or avoid them.
 
+**Admissible or derivable: which one do we need?** For (INV-grpd), admissibility means: if Γ, g ⊢ p_g `inv` is derivable, then so is Γ ⊢ p `inv`.
+- *It would be enough for every use in §3.* A context never holds a hypothesis about a bound g: it declares objects, cells and marks of given cells. In each use the premise is a derivation in Γ, g, produced in the course of the proof or handed over by a rule premise such as that of (T-hom-pt). So each use is an instance of the admissible form. An admissible rule adds no theorem in any context, so it would not have to be a kernel rule.
+- *What it costs.* A lemma such as (T-hom-pt) would then be a statement about derivations. Its witness is computed from the derivation of its premise and not by one term with that evidence plugged in. So it could not be checked once and used as an opaque definition.
+- *What it does not cover.* The extension with declared marks (`declared-marks-extension.md`), where a hypothesis can speak about all points g. There the rule would be needed.
+- *Status.* Not proved. Replaying a derivation over G at the diagonal point turns p_g into p. Limits, FULL and residuals X\A_g with X constant replay directly. Two steps do not: internal homs [A_g, B_g] with a source that depends on g, and recursion out of an initial model with parameters that depend on g, which the kernel obtains by currying into such a hom.
+
 ## 8. Open items
 
 | Item | Owner |
 |---|---|
 | (a) (W): derivation or countermodel | this thread, and `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md` |
-| (b) Is (G-abs) admissible in the present kernel? | this thread |
+| (b) Are (INV-grpd) and (G-abs) admissible in the present kernel? The first would be enough (§7) | this thread |
 | (c) Independent reading of §§5 and 7 | requested from the coordinator |
 | (d) The spec change, (G-abs) to (INV-grpd) or (W), after (c). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |

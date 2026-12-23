@@ -73,3 +73,28 @@ P_u : Hom_E(α t, e″) → Hom_E(e, e″) ×^≡_{Hom_X(pe, pe″)} Hom_X(x, pe
 - *Maps of fibrations:* Inv(c_h) with c_h := α′ · Th · u, as now. Equivalently, h preserves the ℓ's, by j for F′.
 - *Descent:* the proofs use α, N3 and Inv(c_h). With j, N3 is an entry, so they carry over.
 - *What stays open, under any form:* square terms from boundaries (min, the fold I ⊗ I → [2]). These are needed to exhibit u for 1_X, for T Y and for the comma projections. They belong to the shape-pair row's owner.
+
+## Correction to F1, and a reading of the third version (03:15Z)
+
+**F1's example is withdrawn.** u^γ is not lax natural, as "Decide whether the kernel needs marks" found. Take the arrow (w₀, w₁, φ) = (x, 1, id) : x → 1 of [I, X]. A naturality cell needs a cell α : x ⇒ x with α ∘ z = id, and Hom(x, x) = {id, z} has none. Which square fails depends on the orientation of lax cells, but with the project's orientation one does.
+- F1's conclusion, that (u, v, i₁, i₂) is not a property, does not follow from F1 as written. That thread reports another example.
+- The form is superseded in any case. In the third version F1's u^γ is also excluded by j₀, since its comma component at x is z (`fib-as-adjunction.md` §1(c)).
+- *A non-example, for the record.* Twisting u by an invertible automorphism g of 1_E over X gives a second unit. That one *is* joined to u, by the invertible cell k := g ▹ α : α ⇒ α. Any counterexample has to be non-invertible where i₁ and i₂ do not look.
+
+**The coordinator's counterexample (§1(b)) ✓.**
+- At W = ⊤, P_u is the identity. At W = ⟦D¹⟧ over the arrow x, P_u sends a square ψ to ψ ∘ (b ⊗ z). So ψ = id and ψ = z have the same image, and j fails.
+- More directly, at the generic point (below), P_u is precomposition with ℓ = u^γ on cells α ⇒ e″, and it is invertible iff u^γ is.
+
+**What j asks of the σ_w.** The coordinator's guess is right in substance. Read it as follows.
+- At W-points, j says that the square (ℓ_t, ℓ_{t′}, σ_w), as an arrow of [⟦Dᵏ⟧, E], is cocartesian over its image in [⟦Dᵏ⟧, X], in the pseudo-pullback sense of H′. Here p ∘ (ℓ ▹ w) is the comma's filler φ.
+- It is not a condition on the cell σ_w alone. Over an identity, as in (b), it forces σ_w to be invertible.
+- **All of this is one instance: W := T E and t := 1.** There j says that ℓ : pr_E ⇒ α is cocartesian as a cell between maps T E → E, relative to p. The σ_w of every dimension are components of that one cell.
+
+**§2: use the generic point.**
+- The step "T E is the colimit of its cells" is not a kernel rule: there is no density. It is not needed.
+- Given (α, ℓ) and (α′, ℓ′) with the same o, both satisfying j, note that H′ does not mention α. At W = T E and t = 1, P_u⁻¹(P_{u′}(1)) gives k : α ⇒ α′ with k ∘ ℓ ≅ ℓ′, and the same in the other direction.
+- Inv of the map of objects P_u is injective on cells, so the two composites are ≅ 1. That is Yoneda in one step, and it fixes ℓ on lax arrows of every dimension.
+
+**Nothing assumes the fibrations being defined.** H and H′ are limits of E, X and T E (the lax comma, the pseudo pullback), T E is a limit, and P_u is a (coh) term with the comma structure. ✓
+
+**§1(a) ✓, at every W at once.** For p = 1_X, the leg (pr_E pr₁) ↓ pr₂ → (p pr_E pr₁) ↓ (p pr₂) is the identity. So H′ ≅ (cod pr₁) ↓ pr₂, and P_u is the identity up to the comma component f ; 1 ≡ f.

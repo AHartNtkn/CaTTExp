@@ -5,8 +5,9 @@
    objects and the nodes, sending a node n : (X⃗ ▸ Y) to f n : (f X⃗ ▸ f Y),
    gives the same answer, and the tree, its leaves and its root are carried by f
    ([total_free], [op_case_free]). This is what the rule needs when the term
-   stores no order of Γ₀ and the rule lists Γ₀ in Δ's order (repair E of
-   notes/planar-order-of-gamma0.md, "Move the formalization to Rocq").
+   stores no order of Γ₀ and the rule lists Γ₀ in Δ's order (repair E, from
+   "Move the formalization to Rocq"; notes/planar-order-of-gamma0.md lists only A to D
+   so far).
 
    The one fact about Γ₀ used besides the permutation: the output of every node is
    an object, which holds in a context (the type (X⃗ ▸ y) asks y : ⋆).

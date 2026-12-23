@@ -41,3 +41,61 @@ So "set-level" in the title describes ℕ and 2. It is not used as a premise. Le
 |---|---|
 | L1–L3 (wording) | "Check kernel derivations and research answers" |
 | §§2–4 of the note (Lemma D, G0's data, (U-⊔)): not read here | the coordinator assigns a reader |
+
+## 4. §§2–4: Lemma D, G0's data, (U-⊔) [second part, same day, at the coordinator's request]
+
+**Verdict: all three hold, with precisions D1, G1, G2.** Each step is also read below in the form without marks (S101, `kernel-without-marks-rules.md`). There an invertibility is an element of Inv(t) := (c : a ≡ b, d : |c| ≡ t), a fibration structure is an element of a type such as Cocart_T(p), built by (FIB-coind), and (S-conj) is transport by (ind).
+
+### Lemma D (disjointness)
+
+- *Step 1.*
+  - The datum over A is 1_A with the identity adjunction. In ≡ form it is an element of Cocart_A(1_A) by (FIB-coind): ℓ := 1, the unit and counit are identities, and the triangle is `coh`. The hom levels are identities again, so the corecursion is guarded and trivial.
+  - **D1. The datum over B, ∅ → B, needs ∅ to be strict.** That is, Y → ∅ implies Y ≅ ∅. The comma (∅ ↓ B) and [I, ∅] must be initial before "every component is the map out of ∅" makes sense. This is derivable, and the note should say how. Y ⊗ ∅ ≅ ∅, because ⊗ is closed. So Y × ∅ ≅ ∅ by (×-out): maps out of Y × ∅ are multimaps (Y, ∅ ▸ Z), the mix condition is vacuous, and these are maps out of Y ⊗ ∅. A map f : Y → ∅ makes Y a retract of Y × ∅ by (1, f) and π₁. A retract of an initial object is initial. In ≡ form the retraction cell is the β of the product, by the witness `cmp`.
+- *Steps 2–4.* Correct.
+  - DESC₀ gives the glued E with an element of Inv for R(E, gp) ≅ e.
+  - DESC-univ gives an element of Inv for colim(A, ∅) → E.
+  - A ⊔ ∅ ≅ A follows from the two universal properties.
+  - Pasting gives A ×_{A⊔B} B ≅ i_b*E ≅ ∅.
+  - In ≡ form every "≅" is an element of Inv built by `cmp` or `lift`, composed by comp, and inverted by (ind) (N 3.4). No mark is read.
+
+### §3, G0's data at a `grpd_1` base
+
+At C with datum (s_C, ε_C), which in ≡ form is ε_C : d ∘ s_C ≡ 1, and any p : E → C:
+- ℓ(e, f) := 1_e, with unit (1_e, f⁻¹) in the comma.
+  - The unit is invertible because f⁻¹ is the inverse of f. In ≡ form, Inv(f) comes from Lemma U (u_C with ε_C) and the inverse from (ind). Correct.
+  - This is the homotopy-invariant reading. The lift ends at e, not over c, and the unit, being invertible, makes up the difference. That is what "left adjoint with invertible unit" asks.
+- The counit ε := ev ∘ ([I, E] ⊗ m).
+  - m is used only as a multimap (I, I ▸ I) through ⊗. So no mix mark and no (CONN) is used. Correct.
+  - Its components are images of m's square, which m sends to an identity, so they are `coh`.
+  - Its naturality cells at an arrow φ of [I, E]^♮ are the fillers of φ, which are invertible because φ is in the marked cotensor (the witness `lift` of N). So ε is a pseudo transformation, as (CF-1) asks.
+- **G1.** "The triangle cells, which are cells of C" is wrong as stated, and the conclusion stands anyway. The triangle εℓ ∘ ℓη ≅ 1 is a cell of [I, E]. Both of its factors are identities: ε at 1_e, and ℓ of the unit, which is degenerate. So it is a coherence (`coh`, in ≡ form refl up to coherence), and C's datum is not needed there. C's datum is used for f⁻¹ and nowhere else at level 0.
+- **G2. The element of Cocart_C(p) also needs the hom levels and (CF-wh).**
+  - Hom_E(x, y) → Hom_C(px, py) must be a cartesian fibration (CF-hom), and dist-pres must hold.
+  - Hom_C(px, py) is `grpd_1`: its datum is C's datum on the hom, by P5.
+  - So the dual of the same construction applies there, and so on at every level.
+  - The term is therefore a guarded instance of (FIB-coind) whose step is §3's four pieces and their dual. It is still closed in (s_C, ε_C) and p, as the note says. But the checker has to build it as a corecursive term, not as four terms. dist-pres holds because every whisker of a lift by an arrow is again an identity on an identity.
+
+### §4, (U-⊔)
+
+All seven steps are correct.
+- Step 1 uses §3 at C = ⊤ for A → ⊤ and B → ⊤, then DESC₀ and DESC-univ over Γ₂, with q = [!, !].
+- Step 2 needs Lemma S for 2, through 2 ≃ μ(X; x₀, x₁), and then §3 at 2 with G2.
+- Steps 3–4: DESC₁ is full faithfulness on maps of fibrations over the colimit, used in both directions, and DESC₂ with (LIFT-inv) gives the two cancellations. So v is invertible.
+- Steps 5–7 are DESC-univ, pullback pasting along ψ_a and ψ_b, and the coproduct's uniqueness on the two legs.
+
+**The note's correction to the plan is right.** (DESC₁) at (W, f) over A ⊔ B would need f to be cocartesian over a base that is not a groupoid, and an arbitrary f is not.
+
+In ≡ form:
+- the descent rules' comparisons are elements of Inv with the witness `cmp`;
+- v's invertibility is data: v′ and the two DESC₂ cells, so the witness `data`;
+- k's invertibility is the transport of c ∘ (φ_a ⊔ φ_b)'s element along the uniqueness cell, by (ind).
+
+**What the checker builds over ⊤ ⊔ ⊤.**
+- The element of Cocart_2(g) for g : W → 2 is the corecursive term of G2 at C = 2.
+- It needs 2's `grpd_1` datum. That datum is Lemma S's retract datum, transported along 2 ≃ μ(X; x₀, x₁), so it is a closed term in Core_def(μ), its (CORE-uni) lifts and INIT-J2.
+- Nothing in it is a mark or a clause about object data.
+
+| Item | Owner |
+|---|---|
+| D1 (∅ strict, derivation to add), G1, G2 (the hom levels in the cocart term), wording | "Check kernel derivations and research answers" |
+| The corecursive Cocart term of G2, in the checker | "Build a runnable kernel checker and dogfood proofs" |

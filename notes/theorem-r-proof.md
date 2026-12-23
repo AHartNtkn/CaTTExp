@@ -425,6 +425,8 @@ So each solution space is a proposition and is inhabited, which gives (S-contr).
 So (c) holds for the sheet's form with G_T(h) for L(h), and the R-steps are unchanged.
 - *The two-clause form (PR 3395).* The sheet's (effective) now has only two clauses: the fibration structure and Inv of the ends. That the transport is h is a theorem (sheet §11). This removes the third output of (c), and with it its R-4 paragraph. R-1 step 1 used the third output only as a fact in 𝒱, where it is still true, being a theorem there. The plain pushout is the G_T(h) above. So §4.9′ covers the sheet as it stands, with one case fewer.
 
+**(c″) Superseded for the present rule** (2026-12-23). For (effective) with a plain pushout and two clauses, the package is `descent-single-rule-soundness.md` §2 (read: `reviews/descent-single-rule-soundness-check-2026-12-23.md`, P-1 and P-2). That package is shorter: G_T(h) is pointwise, the transitions are Φ(u₀, u₁, σ) by Proposition 9 step 1 of `descent-is-effectivity.md`, and Proposition E identifies the pushout with a realising fibration without descent. (b), (c) and (c′) above are kept as the record. (a) is unchanged.
+
 **(d) What changes above.** At level 0, P9 is now the value of the body of glue, which is the pushout of total objects at ≡ and L(e) at →. The two computations agree, since both are fibres of R_{S,J}. The finite form for maps is the theorem of `descent-comparison-form.md` §3 read in 𝒱^J. Its input, maps out of L(h), is P4. So the check through W-points above is no longer needed, but it remains correct.
 
 ### 4.10 P10 and the remaining heads (repair T4) [P10 repaired after the second reading, §1.3; checked and applied]
@@ -481,6 +483,8 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 **(c) Descent with the sign v.** At v = +, P9. At v = −, the sheet defines the rule as the image of v = + under the total dual D (S.3 of `kernel-soundness.md`). D is an automorphism of 𝒱, covariant on maps. It acts on 𝒱^J by postcomposition, so it commutes with faces and projections, and it keeps strong naturality squares. The package at v = − is P9 conjugated by D: data D(datum), solutions D(solutions). D is an equivalence of the solution spaces, so (S-contr) transfers, and so does the finite form for maps. The parameter W stays on the left, because D keeps the order of ⊗.
 
 ### 4.13 (lift) and (unit) at k-cells of cones (`cells-of-structures.md` §5) [rewritten 2026-12-23 for the rule of PR 3267; argued, unread]
+
+*If the sheet adopts (pairs) (`arrows-into-limits-as-shapes.md`), this is replaced by `shape-form-metatheory.md`.*
 
 **The rule now** (sheet §6, "Arrows into a limit"; `cells-of-structures.md` §5 after PR 3267). It no longer speaks of operations. A k-cell into a limit at an operation entry is the value of the entry at S(W ⊗ ⟦Dᵏ⟧). That follows from the rule for maps, applied at the apex W ⊗ ⟦Dᵏ⟧, together with (shape). The only new clause concerns the last entry r of a cone, a cell of dimension j whose source is X: an arrow (or k-cell) f → f′ into ∀(Δ₀, r) is a given κ : f ; p → f′ ; p together with a cell of type ∂(κ, r). A cell entry with another source is curried first, so that it has source X.
 

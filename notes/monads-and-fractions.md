@@ -1,6 +1,6 @@
 # Monads with all higher coherence, monadicity, and fractions
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. **§§1–3 are read and hold; §§4–6 had a lighter reading** (`reviews/monads-and-fractions-check-2026-12-23.md`, points applied). It closes the gaps of `wanted-results-additions.md`. Uses `directed-classifier.md`, `wanted-rows-derivations.md` §§2–3, and the encode–decode lemma of `descent-and-what-it-gives.md` §2.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. **§§1–3 are read and hold; §§4–6 read against the sheet of 2026-12-23 in `reviews/monads-and-fractions-4-6-check-2026-12-23.md`: §§4, 6 hold, §5 needs M-1 to M-4** (`reviews/monads-and-fractions-check-2026-12-23.md`, points applied). It closes the gaps of `wanted-results-additions.md`. Uses `directed-classifier.md`, `wanted-rows-derivations.md` §§2–3, and the encode–decode lemma of `descent-and-what-it-gives.md` §2.*
 
 ## 0. Outcome
 

@@ -406,6 +406,36 @@ impl Checker {
     /// x ≡ x (a definition, not a rule)
     pub fn refl(&mut self, a: TmId) -> R<TmId> {
         let ta = self.infer(a)?;
+        // a of type x ≡ y over B (dim B = k): the coherence over
+        // (S_k, x y : T_k, a : x ≡ y) at a ≡ a
+        if let Ty::Eqv(b0, x0, y0) = self.st.tyd(ta).clone() {
+            if matches!(self.st.tyd(b0), Ty::Eqv(..) | Ty::Multi(..)) {
+                return Err("refl at a cell of type ≡ over ≡ is not built".into());
+            }
+            let k = self.st.ty_dim(b0);
+            let name: &'static str = Box::leak(format!("refl_eqv{}", k).into_boxed_str());
+            let h = match self.canon.get(name) {
+                Some(&h) => h,
+                None => {
+                    let mut es = self.sphere(k);
+                    let tk = self.kcell_ty(k);
+                    let (x, y, c) = (self.st.lvl(2 * k), self.st.lvl(2 * k + 1), self.st.lvl(2 * k + 2));
+                    let e = self.st.ty(Ty::Eqv(tk, x, y));
+                    es.push(Entry { ty: tk, marks: Marks::default() });
+                    es.push(Entry { ty: tk, marks: Marks::default() });
+                    es.push(Entry { ty: e, marks: Marks::default() });
+                    let ty = self.st.ty(Ty::Eqv(e, c, c));
+                    let h = self.mk_head(es, ty, "refl");
+                    self.canon.insert(name, h);
+                    h
+                }
+            };
+            let mut sig = self.sphere_args(b0);
+            sig.extend([x0, y0, a]);
+            let t = self.st.tm(Tm::Coh(h, sig));
+            self.infer(t)?;
+            return Ok(t);
+        }
         let k = self.st.ty_dim(ta);
         let name: &'static str = Box::leak(format!("refl{}", k).into_boxed_str());
         let h = match self.canon.get(name) {

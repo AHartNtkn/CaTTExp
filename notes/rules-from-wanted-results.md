@@ -317,18 +317,19 @@ S and T are expressions on which a map acts. c may contain anything, opaque defi
 - For the circle with its rotation, σ = (S¹, E), the closed cell nat′_{1_X}(1_σ) at the base point is the loop of S¹, where the first reading gives the trivial one. So no rule decides which it is, and canonicity fails.
 - With the clause at every 1_σ the second reading is excluded.
 
-> **Lemma [argued, unchecked].** Suppose the targets of Σ are `lim` expressions, and T is one, and S is one after currying and unfolding. Then (nat-β) determines nat_c(h) for every h.
+> **Lemma [argued, checked by its two authors only].** (nat-β) determines nat_c(h) for every h, c, S and T.
 
-*Proof.* Two candidates differ by a loop δ(h) at S(h) ; c[τ]. It is a term over the signature Σ^→ of two structures and a morphism h : (A, σ) → (B, τ).
-- Add an entry w : V → S(A), with V over the context, and let (U, υ) be the first structure of (Σ, w). There is a morphism from (U, U, 1) to (A, B, h), given by the two lifts, and its square commutes by uniqueness.
-- w ; δ(h) is a cell with source V, so (nat) one level up gives w ; δ(h) ≡ (w_U ; δ(1)) ; T([τ]). By (nat-β) δ(1) is trivial.
-- Take V := S(A) and w := 1. ∎
+*The proof is by "Make the kernel uniform in CaTT style".* It replaces a longer one of mine, which needed `lim` targets. (nat) and (nat-β) are taken for every signature whose entries are covariant, whether or not it has a first or a last structure, and for cells as well as for maps.
+- Two candidates differ by a loop δ(h) at S(h) ; c[τ], with h : (A, σ) → (B, τ).
+- Put (A, σ) into the context. Over it let Σ_σ have the carrier B and the entries τ, h : A → B and h_d. It is covariant in B, since S(A) is now over the context. δ(h) is a cell over Σ_σ.
+- (A, σ, 1_σ) is a structure of Σ_σ, and h is a morphism from it to (B, τ, h). So (nat) for the cell δ says that δ(1_σ) ; T(h) and δ(h) agree, after conjugation with the naturality of their common end. It does not matter which cell that is.
+- δ(1_σ) is trivial by (nat-β), so δ(h) is trivial. ∎
 
-- *The direction does not matter.* The proof uses the first structure of (Σ, w), also when the rule is applied to a last structure. It covers limits and streams.
-- *Higher levels* are the same argument at cells.
-- *Sources on the sheet* are of this kind: a ⊗ is curried, and colimits and nested models unfold.
-- *When T is over Γ* S may be anything linear, |X| included, if Σ has a last structure. Use the morphism from (A, B, h) to (U, U, 1), on whose side T acts as 1.
-- *Not covered:* a target such as ⊤ ⊔ X, and the source |X| with a target that contains X.
+*Why h is a morphism of Σ_σ.*
+- At τ_d it is h_d. At h it is 1 ; h ≡ h.
+- At h_d, d an operation, both sides are h_d once, pasted with T(1) ; T(h) ≡ T(h) and S(1) ; S(h) ≡ S(h). So a coherence and the functoriality of S and T fill it.
+- At h_r, r : u → v a cell, both sides are h_r once. Its ends contain the naturality cells of u and v, over Σ on one side and over Σ_σ on the other, and these have to be compared. When u and v pass only through `lim` expressions, both are built by the same recursion on the term (§6, last paragraph), and they agree.
+- *Open:* a signature whose cells have ends that contain other terms, such as opaque ones. There the comparison is again a case of the lemma, for a signature that is not smaller, so induction does not close it. It would follow from one more property, that nat does not change when the signature is extended. The condition on the terms inside a signature stays until this is settled. It is no condition on c.
 
 In particular nat at an entry d is h_d, since h_d is a candidate and is trivial at 1_σ. And nat_c([υ]) is the cell that (unit) gives, by moving (nat-β) at υ along [υ] ≡ 1. So the version at [υ] follows from this one.
 

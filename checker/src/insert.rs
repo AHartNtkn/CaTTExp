@@ -925,6 +925,29 @@ impl Checker {
     /// mention the new object components. None when t is not Λ on cells or
     /// the wanted ends are not Λ terms of the same former and apex.
     fn coerce_under(&mut self, t: TmId, have: TyId, want: TyId) -> R<Option<TmId>> {
+        if let Some((b, w, _, _, m)) = self.cone_lamc_of.get(&t).cloned() {
+            // Λ on cells into a cone: each leg coerced to the wanted ends
+            let (Ty::Arr(base, _, _), Ty::Arr(base2, l1, l2)) = (self.st.tyv(have), self.st.tyv(want)) else { return Ok(None) };
+            if base != base2 {
+                return Ok(None);
+            }
+            let ends = |me: &Checker, l: TmId| match me.st.tmd(l).clone() {
+                Tm::Sg(SgK::Lift(0), b2, sg) if b2 == b && sg.first() == Some(&w) => Some(sg[1..].to_vec()),
+                _ => None,
+            };
+            let (Some(d1), Some(d2)) = (ends(self, l1), ends(self, l2)) else { return Ok(None) };
+            if d1.len() != m.len() || d2.len() != m.len() {
+                return Ok(None);
+            }
+            let mut m2 = vec![];
+            for j in 0..m.len() {
+                let got = self.infer(m[j])?;
+                let tb = self.infer(d1[j])?;
+                let exp = self.st.arr(tb, d1[j], d2[j]);
+                m2.push(self.coerce(m[j], got, exp)?);
+            }
+            return Ok(Some(self.cone_lamc(b, w, &d1, &d2, &m2)?));
+        }
         let Tm::LamC(b, w, c) = self.st.tmd(t).clone() else { return Ok(None) };
         let (Ty::Arr(base, _, _), Ty::Arr(base2, l1, l2)) = (self.st.tyv(have), self.st.tyv(want)) else {
             return Ok(None);

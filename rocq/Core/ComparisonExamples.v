@@ -138,3 +138,66 @@ Example former_ok : checks name TG 40 DH Hhat goal = true. Proof. vm_compute. re
    at the diagonal it is not the type of the value *)
 Definition goal' := eqv (o (ob (v 1)) (v 1)) (tm_ (v 0) (v 1) (v 2) (H_ (v 0) (v 3))) (v 4).
 Example former_wrong : (check_ty name TG (check_premises name TG 40) DH goal', checks name TG 40 DH (Hhat_at goal') goal') = (true, false). Proof. vm_compute. reflexivity. Qed.
+
+(* When both translations keep F and H, the value needs no head V: it is built from the
+   entries (notes/comparing-translations.md §5). At the diagonal T(y) ≡ y for every
+   y : F X → X, since the comparison of F is refl there up to (coh-β) ([V_]). So a cell
+   h ≡ h′ gives T(H(X, h)) ≡ H(X, h′), by contracting it ([kept_at]). At h′ := T h this is the
+   value. No step looks at what H is: it is only an argument. *)
+Definition Fhb x := via rule_ true P0 [2] (e (ob (v 0)) (ob (v 1))) (ctx [star]) (e (v 0) (v 0)) (args [ob (v 0)]) (args [x]).
+Definition Loops := ctx [star; e (v 0) (v 0); eqv (e (v 0) (v 0)) (v 1) (rf star (v 0)); star; e (v 3) (v 3); eqv (e (v 3) (v 3)) (v 4) (rf star (v 3)); o (v 0) (v 3)].
+Definition V_ x y := c_ Loops (eqv (o (v 0) (v 3)) (tr1 (v 0) (v 0) (v 1) (v 3) (v 3) (v 4) (v 6)) (v 6))
+  (args [ob x; Fh x x (r_ x); Fhb x; x; r_ x; rf (e x x) (r_ x); y]).
+Definition back_ x y := c_ S3 (eqv (o (v 0) (v 1)) (v 3) (v 2)) (args [ob x; x; tm_ x x (r_ x) y; y; V_ x y]).
+Definition Hx := o (ob (v 0)) (v 0).
+Definition W := ctx [star; Hx; Hx; eqv Hx (v 1) (v 2)].
+Definition kept_at (u : Tm name -> Tm name) s := via rule_ false W [3] (eqv Hx (tm_ (v 0) (v 0) (r_ (v 0)) (u (v 1))) (u (v 2))) S3 (eqv (o (v 0) (v 1)) (v 2) (v 3))
+  (args [ob (v 0); v 0; tm_ (v 0) (v 0) (r_ (v 0)) (u (v 1)); u (v 1); V_ (v 0) (u (v 1))]) (args s).
+Definition kept u := via rule_ false DH [2; 5] (eqv (o (ob (v 1)) (v 1)) (tm_ (v 0) (v 1) (v 2) (u (v 0) (v 3))) (u (v 1) (v 4))) S3 (eqv (o (v 0) (v 1)) (v 2) (v 3))
+  (args [ob (v 0); v 0; tm_ (v 0) (v 0) (r_ (v 0)) (u (v 0) (v 1)); u (v 0) (tm_ (v 0) (v 0) (r_ (v 0)) (v 1));
+         kept_at (u (v 0)) [v 0; v 1; tm_ (v 0) (v 0) (r_ (v 0)) (v 1); back_ (v 0) (v 1)]]) (ids 6).
+Definition kept_ty (u : Tm name -> Tm name -> Tm name) := eqv (o (ob (v 1)) (v 1)) (tm_ (v 0) (v 1) (v 2) (u (v 0) (v 3))) (u (v 1) (v 4)).
+Example diagonal_unit : chk (ctx [star; Hx]) (V_ (v 0) (v 1)) (eqv Hx (tm_ (v 0) (v 0) (r_ (v 0)) (v 1)) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+Example kept_ok : chk DH (kept H_) (kept_ty H_) = true. Proof. vm_compute. reflexivity. Qed.
+(* and at H(X, H(X, h)), as one term *)
+Example kept_twice : let u x h := H_ x (H_ x h) in chk DH (kept u) (kept_ty u) = true. Proof. vm_compute. reflexivity. Qed.
+(* refused when the sides are different terms *)
+Example kept_wrong : chk DH (kept H_) (kept_ty (fun x h => H_ x (H_ x h))) = false. Proof. vm_compute. reflexivity. Qed.
+
+(* Trading f̂ : T f ≡ f′ for w : f ≡ f′, also under a later entry that mentions f̂ (step 2 of
+   §5; from the review by "Review the Rocq port"). θ : T f ≡ f is the unit cell. Over w, f̂,
+   r : θ ; w ≡ f̂ and a later entry z, both r and w are contracted ([trade_later]). Every f̂
+   gives such a w := θ⁻¹ ; f̂ ([trade_back]), and r ([trade_returns]). *)
+Definition C3 := ctx [star; star; H01; H01; H01; eqv H01 (v 2) (v 3); eqv H01 (v 3) (v 4)].
+Definition ecomp a b f g h p q := c_ C3 (eqv H01 (v 2) (v 4)) (args [a; b; f; g; h; p; q]).
+Definition theta := eta (v 0) (v 1) (v 2).
+Definition hatT := eqv H01 (t1 (v 0) (v 1) (v 2)) (v 3).
+Definition theta_then w := ecomp (v 0) (v 1) (t1 (v 0) (v 1) (v 2)) (v 2) (v 3) theta w.
+Definition Trade z := ctx [star; star; H01; H01; eqv H01 (v 2) (v 3); hatT; eqv hatT (theta_then (v 4)) (v 5); z].
+Definition S5 := ctx [star; star; H01; H01; eqv H01 (v 2) (v 3); eqv H01 (v 2) (v 3); eqv (eqv H01 (v 2) (v 3)) (v 4) (v 5)].
+Definition later := eqv hatT (v 5) (v 5).
+Definition trade := let t := ecomp (v 0) (v 1) (t1 (v 0) (v 1) (v 2)) (v 2) (v 2) theta (rf H01 (v 2)) in
+  via rule_ false (Trade later) [4; 6] later S5 (eqv (eqv H01 (v 2) (v 3)) (v 4) (v 5)) (args [v 0; v 1; t1 (v 0) (v 1) (v 2); v 2; t; t; v 3]) (ids 8).
+Example trade_later : chk (Trade later) trade later = true. Proof. vm_compute. reflexivity. Qed.
+Definition Ghat := ctx [star; star; H01; H01; hatT].
+Definition Two_from := ctx [star; star; H01; H01; H01; eqv H01 (v 3) (v 2); eqv H01 (v 3) (v 4)].
+Definition w_of := c_ Two_from (eqv H01 (v 2) (v 4)) (args [v 0; v 1; v 2; t1 (v 0) (v 1) (v 2); v 3; theta; v 4]).
+Example trade_back : chk Ghat w_of (eqv H01 (v 2) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
+Example trade_returns : accepted Ghat (eqv hatT (theta_then w_of) (v 4)) = true. Proof. vm_compute. reflexivity. Qed.
+
+(* A component x : b ≡ a of a morphism, which one side turns back (§6; from the review by
+   "Review the Rocq port"). a″, b″ are its ends on the other side, with q_a : a ≡ a″ and
+   q_b : b ≡ b″, x′ : a″ ≡ b″ and x̂ : T(x⁻¹) ≡ x′. If the ends stay, T(x) ≡ x′⁻¹ is one coherence
+   ([turned_ok]). If they move, along m : a″ ≡ a₃ and k : b″ ≡ b₃, there are second comparisons
+   p_a : a ≡ a₃ and p_b : b ≡ b₃. Then the cells q ; m ≡ p and q ; k ≡ p are needed. *)
+Definition path3 a b c d p q r := c_ (ctx [star; star; star; star; e (v 0) (v 1); e (v 1) (v 2); e (v 2) (v 3)]) (e (v 0) (v 3)) (args [a; b; c; d; p; q; r]).
+Definition Turned := [star; star; e (v 0) (v 1); star; star; e (v 3) (v 4); e (v 3) (v 0); e (v 1) (v 4);
+  eqv (e (v 1) (v 4)) (path3 (v 1) (v 0) (v 3) (v 4) (inverse (v 0) (v 1) (v 2)) (inverse (v 3) (v 0) (v 6)) (v 5)) (v 7)].
+Example turned_ok : accepted (ctx Turned) (eqv (e (v 4) (v 1)) (path3 (v 4) (v 3) (v 0) (v 1) (inverse (v 3) (v 4) (v 5)) (v 6) (v 2)) (inverse (v 1) (v 4) (v 7))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition Moved := Turned ++ [star; e (v 1) (v 9); e (v 0) (v 9); star; e (v 4) (v 12); e (v 3) (v 12)].
+Definition moved_goal := eqv (e (v 12) (v 9)) (path3 (v 12) (v 3) (v 0) (v 9) (inverse (v 3) (v 12) (v 14)) (v 6) (v 11))
+  (path3 (v 12) (v 4) (v 1) (v 9) (inverse (v 4) (v 12) (v 13)) (inverse (v 1) (v 4) (v 7)) (v 10)).
+Definition Joins := [eqv (e (v 0) (v 9)) (trans (v 0) (v 1) (v 2) (v 9) (v 10)) (v 11); eqv (e (v 3) (v 12)) (trans (v 3) (v 4) (v 5) (v 12) (v 13)) (v 14)].
+Example turned_unjoined : (typed (ctx Moved) moved_goal, accepted (ctx Moved) moved_goal) = (true, false). Proof. vm_compute. reflexivity. Qed.
+Example turned_joined : accepted (ctx (Moved ++ Joins)) moved_goal = true. Proof. vm_compute. reflexivity. Qed.

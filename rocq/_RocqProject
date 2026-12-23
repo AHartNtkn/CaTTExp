@@ -11,6 +11,7 @@ Subst.v
 DerivedWithBase.v
 PasteDual.v
 PasteRigid.v
+PasteOrder.v
 Suspension.v
 GraySupport.v
 GrayMarks.v

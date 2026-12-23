@@ -81,8 +81,9 @@ Proof. repeat split; vm_compute; reflexivity. Qed.
 
 (* Core(Y)'s own entries, by (gen): ι : Core(Y) → Y, and k, k′ : C × I → C ⊗ I at C := Core(Y)
    with k ; can ≡ 1 and η ; can ; k′ ≡ η, can taken at C. So Core(Y) carries the entries of
-   its own signature (notes/signature-places.md §3, Corollary): it is a groupoid in the sense
-   that replaced the grpd_k datum on a last carrier (Core/StructuresGrpd.v, `no_last_data`). *)
+   its own signature. Only these entries are checked here; that Core(Y) is a groupoid, and the
+   old core, is the argument on paper of notes/signature-places.md §3 (Corollary), which is why
+   the grpd_k datum on a last carrier is gone (Core/StructuresGrpd.v, `no_last_data`). *)
 Definition CoreC := hl s_form 1 1 Ecore2 (ids 1).
 Definition cgen j := hl s_gen 1 j Ecore2 (ids 1).
 Definition canC := subst_tm can (subs [CoreC]).

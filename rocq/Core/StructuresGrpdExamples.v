@@ -58,7 +58,8 @@ Proof. vm_compute. reflexivity. Qed.
    give for every point y : ⊤ → Y (⊤ has the datum) a lift [y] : ⊤ → U with
    [y] ; ι ≡ y. U is contractible, so [y₀] ≡ [y₁], and so y₀ ≡ y₁ for any two
    points of any Y: false at Y = ⊤ ⊔ ⊤. At n = −1 the same argument holds, and
-   at n = 0 the circle gives a set with the circle's points. *)
+   at n = 0 the circle gives a set with the circle's points. Since 2026-12-23 no grade at all
+   is allowed on a last carrier, so these hold with grpd_k refused too. *)
 Definition E_m2 := with_data Ec [(1, trunc_m2 st_)].
 Definition E_prop := with_data Ec [(1, trunc_m1 st_)].
 Definition E_set := with_data Ec [(1, trunc_0 st_)].
@@ -81,6 +82,12 @@ Definition eta := hf s_gen 2 Efg (ids 1).
 Example free_groupoid_formed : checks Y1 FW star = true. Proof. vm_compute. reflexivity. Qed.
 Example eta_typed : checks Y1 eta (arr star (var 0) FW) = true. Proof. vm_compute. reflexivity. Qed.
 Example free_groupoid_datum : checks Y1 (hf s_gen 3 Efg (ids 1)) (datum_c st_ FW) = true. Proof. vm_compute. reflexivity. Qed.
+(* and r : |c| ≡ u at C₁|W|, with c the entry before it *)
+Definition gsubF := sub_extend (sub_extend (sub_extend (ids 1) FW) eta) (hf s_gen 3 Efg (ids 1)).
+Example free_groupoid_datum_r : checks Y1 (hf s_gen 4 Efg (ids 1)) (subst_ty (datum_r st_ rl_ (var 1) 3) gsubF) = true.
+Proof. vm_compute. reflexivity. Qed.
+Lemma free_groupoid_datum_wf : ok_tm name T Y1 (hf s_gen 3 Efg (ids 1)) (datum_c st_ FW).
+Proof. exact (snd (checks_sound _ _ 60 _ _ _ free_groupoid_datum)). Qed.
 (* The lift into a groupoid Z with f : W → Z: |W| → Z, with η ; [σ] ≡ f *)
 Definition flift := hf s_lift 1 Efg (ids 5).
 Example free_lift : checks Efg flift (arr star FW (var 1)) = true. Proof. vm_compute. reflexivity. Qed.

@@ -88,10 +88,10 @@ conditions = [
 
 [[rule]]
 name = "labels of an index"
-read = "9d27fd755bf1"
+read = "233d27027ffe"
 proof = "spec/06-limits-representables.md"
 proves = "A diagram context may **label** some of its positive-dimensional variables `inv`"
-where = ["| μ of lim^μ, colim^μ, Desc^μ |", "| `mix(A\\|Φ)` | the entry of the cone target"]
+where = ["If an entry of Φ has a label", "| μ of lim^μ, colim^μ, Desc^μ |", "| `mix(A\\|Φ)` | the entry of the cone target"]
 conditions = [
   { proof = "A diagram context may **label** some of its positive-dimensional variables `inv`", rule = "variables of positive dimension of an index context" },
   { proof = "At a labelled variable the component of θ must come with its element of Inv, also when θ is directed.", in = "notes/reviews/kernel-without-marks-second-check-2026-12-23.md", rule = "in cones, cocones and descent data, and in cells between them" },
@@ -262,16 +262,6 @@ proof = "notes/theorem-r-proof.md"
 proves = "k = 0 is (BREP-intro); k ≥ 1 is Λ on cells."
 conditions = [
   { proof = "W an object over Γ alone", rule = "W ⊗ Dᵏ in place of W", in = "spec/09-ordinary-math.md" },
-]
-
-[[rule]]
-name = "legs at labels"
-read = "aed2d483bde2"
-where = ["If an entry of Φ or of Δ has a label"]
-proof = "notes/theorem-r-proof.md"
-proves = "(BREP-mark) holds by Lemma 4.6."
-conditions = [
-  { proof = "the legs at the computed entries: an element of Inv(r_μ)", rule = "contain the entries of Inv that it adds, and the legs supply them", in = "spec/09-ordinary-math.md" },
 ]
 
 # ---- FULL and G-abs (chapter 6) ----
@@ -759,6 +749,17 @@ where = ["(T-fill), (T-inv), (T-ctr), (TRUNC-intro)"]
 conditions = [
   { proof = "(T-coprod) A, B trunc n,  n ≥ 0", rule = "closure of `trunc n` under limits, homs, residuals and coproducts (n ≥ 0)" },
   { proof = "(O-pd)     Γ′ a pasting context of dimension n", rule = "⟦Γ⟧ trunc n for a pasting context Γ of dimension n (O-pd)" },
+]
+
+[[rule]]
+name = "BREP-label"
+read = "c3b341329aa1"
+proof = "notes/generic-model-labels.md"
+proves = "This is **(BREP-label)**, a derived rule."
+conditions = [
+  { proof = "Let r be a labelled entry of a positive context Δ.", rule = "r a labelled entry of Δ" },
+  { proof = "because an entry carries a label only if its base part does", rule = "An entry may carry a label only if its base part does" },
+  { proof = "with S `lim`.** Let e be an inverse of d over Γ, Δ", rule = "| `inv` on a unary (OP) | S `lim` |" },
 ]
 
 [[rule]]

@@ -1,52 +1,47 @@
 # The generic model has the invertible cells that the labels ask for
 
-*2026-12-23, ledger E33. By "Rewrite the kernel summary sheet". Argument level, unchecked. Rule names are those of spec chapters 3 and 9.*
+*2026-12-23, ledger E33. By "Rewrite the kernel summary sheet". Argument level. Checked in `reviews/generic-model-labels-check-2026-12-23.md`, whose repairs G1 to G3 are applied. Lemma 0 comes from that check, and was read by the author of this note. Rule names are those of spec chapters 3 and 9.*
 
 ## 0. Result
 
-Spec §9.3 has a rule (BREP-label): for each labelled entry r of a positive context Δ, the generic model of L := ∀Δ.X has an element of Inv(r_L), or of Inv(□_{r_L}). **The rule is not needed.** The operations of the generic model are defined by Λ (`binder-representability.md` Proposition B.1, step 1), and the elements come from the witnesses `lift` and `data`.
+Let r be a labelled entry of a positive context Δ. The generic model of L := ∀Δ.X has an element of Inv(r_L), or of Inv(□_{r_L}) at the labels `ps` and `mix`. **No rule is needed for this.** The operations of the generic model are defined by Λ (`binder-representability.md` Proposition B.1, step 1), and the elements come from the witnesses `lift` and `data`. This is **(BREP-label)**, a derived rule.
 
-What stays is a definition: Γ, Δ, and every model of Δ, contain the entries that a label adds. A label in a cone target Φ needs no rule either. There the entries are part of the context Φ(–), and (BREP-leg) gives a term of it.
+What the kernel has is a definition: Γ, Δ, and every model of Δ, contain the entries that a label adds. A label in a cone target Φ needs no rule either. There the entries are part of the context Φ(–), and (BREP-leg) gives a term of it.
 
-## 1. The lemma used
+## 1. The lemmas used
 
-Let T be `lim` over Δ, W over Γ alone, and let T(π) : T(L) → T(X) be the action of the leg at the variable model.
+Notation. T(π) : T(L) → T(X) is the action of the leg at the variable model, t is the base model of Δ, and ! is the map to it, from the generic model or from the variable model. L is over its base by the leg at t. An object expression F over Δ may contain **fixed objects**, that is, objects over Γ.
 
-> **Lemma 1.** Let θ : u ⇒ u′ be a k-cell between maps W → T(L), k ≥ 1. If T(π) · θ is invertible over Γ, Δ, then θ is invertible over Γ.
+> **Lemma 0.** Let F be `lim` over Δ and W over Γ. Let f be a k-cell of 𝒦(W, F(X)) over Γ, Δ, k ≥ 0, whose image under F(!) is joined to a cell g of 𝒦(W, F[t]) over Γ. For k ≥ 1 let its ends be images of cells over Γ, compatibly with g. Then f lifts to a cell of 𝒦(W, F(L)) over Γ, with image g in F[t]. If f is invertible, so is the lift.
 
-*Argument.* For T = X, let θ′ be the lift of π · θ at the row BREP of (LIFT), with ends u and u′. It is invertible by the witness `lift`. Both θ and θ′ are lifts of π · θ. So the lift of the invertible cell between their images, one level up, joins them, and it is invertible. By (S-conj), θ is invertible. For the other T, use the rows of the limits that build T: a cell into a limit is a lift of its components, and it is invertible by `lift` if they are. For V_d(F) use the row FULL. ∎
+*Proof.* By induction on F.
+- *Sorts:* Λ. Its image in the base is f[t] by β at t, and f[t] is joined to g by substituting t in the hypothesis.
+- *Fixed objects:* take g. If f is invertible, so is g over Γ, Δ. Substitute t for Δ. Since g does not mention Δ, this gives an element of Inv(g) over Γ. The model t has the entries that the labels add, because an entry carries a label only if its base part does.
+- *Limits, cotensors by objects over Γ, homs at points:* the rows of (LIFT), with the ends corrected by β. The witness `lift` asks for an element at every component, those at the arrows of a diagram included, and the hypothesis gives them.
+- *V_d(F′):* lift the underlying cell W → [⟦Dᵈ⟧, F′(L)]. (FULL-uni) asks for Inv(c_w) over Γ, w, for a d-cell c_w of 𝒦(⊤, F′(L)). Its image over Γ, w, Δ is invertible by (FULL-pr). Lemma 1 for F′, in the context Γ, w, gives the element. ∎
 
-This is the argument that the spec already uses for the object datum of μΔ (§9.3, "The carrier datum").
+*The hypothesis on g is needed.* For F a fixed object C, the lemma without it would say that every term W → C over Γ, Δ is one over Γ. By the proof, g is always joined to f[t], so the hypothesis says that F(!) f does not depend on Δ up to an invertible cell.
+
+> **Lemma 1.** Let F be `lim`, and let θ : u ⇒ u′ be a k-cell of 𝒦(W, F(L)) over Γ, k ≥ 1. If F(π) · θ is invertible over Γ, Δ, then θ is invertible over Γ.
+
+*Proof.* F(π) · θ satisfies the hypothesis of Lemma 0, with g the image of θ in F[t]. So it has an invertible lift with ends u and u′. θ is a lift of the same cell with the same g. Lemma 0 one level up, at the identity of that cell, joins the two, and θ is invertible by (S-conj). ∎
 
 ## 2. The four labels
 
-Let r_L be the operation at r, and S(π) : S(L) → S(X) the action on sources. By β there is an invertible cell T(π) · r_L ≅ r ∘ S(π) over Γ, Δ. Boundary corrections are composites with invertible cells and change nothing below.
+Let S(π) : S(L) → S(X) be the action on sources. By β there is an invertible cell T(π) · r_L ≅ r ∘ S(π) over Γ, Δ.
 
 - **`inv` on a cell.** r is invertible over Γ, Δ, so r ∘ S(π) is, by whiskering. By (S-conj) and Lemma 1, r_L is invertible.
-- **`ps` on a cell.** □_{r_L} = ev_{S(L)} ⊗ r_L. Its image under T(π) is ev_{S(L)} ⊗ (r ∘ S(π)), up to a coherence and β. That is □_r restricted along the map of arrow objects that S(π) induces, so it is invertible. Lemma 1 at □_{r_L} finishes.
-- **`mix` on a multimap.** The same with □_{m_L}, which is a cell into T(L) out of an object over Γ. By cutting (`gaps-and-invertible-cells.md` Lemma 1), its image is □_m restricted along the maps that S(π) induces on the two outer inputs.
-- **`inv` on a unary operation d : S → T, with S `lim`.** Let e be an inverse of d over Γ, Δ, with d ; e ≡ 1 and e ; d ≡ 1 (chapter 3, §3.3). Since S is `lim` and T(L) is over Γ, the map T(π) ; e : T(L) → S(X) lifts to e_L : T(L) → S(L), with e_L ; S(π) ≅ T(π) ; e. Then d_L ; e_L ; S(π) ≅ d_L ; T(π) ; e ≅ S(π) ; d ; e ≅ S(π). The lift of this cell to d_L ; e_L ⇒ 1 is invertible, by `lift`. In the same way e_L ; d_L ≅ 1, from e_L ; d_L ; T(π) ≅ T(π) ; e ; d ≅ T(π). So d_L is invertible by the witness `data`.
+- **`ps` on a cell.** □_{r_L} = ev_{S(L)} ⊗ r_L. Its image under T(π) is ev_{S(L)} ⊗ (r ∘ S(π)), up to a coherence and β. That is □_r restricted along [⟦D¹⟧, S(π)], so it is invertible. Lemma 1 at □_{r_L} finishes.
+- **`mix` on a multimap m.** The target of □_{m_L} is T(L)/Y_L, where Y_L is built from the second block of inputs, at L (`gaps-and-invertible-cells.md` §1). Y_L is over Γ, so F := T(–)/Y_L is a cotensor by a fixed object, and Lemma 1 applies to it. By cutting (Lemma 1 there), the image of □_{m_L} is □_m restricted along the maps that π induces on the two blocks. So it is invertible.
+- **`inv` on a unary operation d : S → T, with S `lim`.** Let e be an inverse of d over Γ, Δ, and e♭ an inverse of the base part d♭, which the label requires. From d° : d ; T(!) ≅ s and s ≅ S(!) ; d♭ follows e ; S(!) ≅ T(!) ; e♭. So T(π) ; e : T(L) → S(X) has the image T(!) ; e♭ in S[t], which is over Γ, and Lemma 0 gives e_L : T(L) → S(L). Then d_L ; e_L ; S(π) ≅ d_L ; T(π) ; e ≅ S(π) ; d ; e ≅ S(π). In the base this cell is joined to the cancellation d♭ ; e♭ ≅ 1, since inverse data are a property. By Lemma 0 it lifts to an invertible cell d_L ; e_L ≅ 1. In the same way e_L ; d_L ≅ 1. So d_L is invertible by the witness `data`.
 
-Object data on sorts are entries like any other, so they need nothing more.
+Object data on sorts stand for an operation and a cell labelled `inv`, so the first case covers them.
 
 *Which element is chosen does not matter.* Inv(t) is a property, so the element built here is joined to any other.
 
-*Where S(π) comes from.* S may be `acc`. Only its action on the map π is used in the first three cases, as in Proposition B.1.
-
 ## 3. No circle
 
-Used: Λ and β of BREP, (LIFT) with the witness `lift`, the rows of limits and FULL, (ind) through (S-conj) and whiskering, and the witness `data`. The construction goes entry by entry along Δ, with Proposition B.1 steps 1 and 2. The entry at r uses the operations before it, and never the element for r itself. None of the later rules, (C1′), (CONN), DESC or (G-abs), occurs.
-
-(C1′) concerns the object μ(X, m : (A, W ▸ X) mix(A|W)), and its proof of soundness is not affected.
-
-## 4. What changes if this holds
-
-- Spec §9.3: (BREP-label) becomes a derived line, with a reference here.
-- Kernel sheet §6: "the legs supply them" is said of Φ only. For Δ, the models supply the entries, and the generic model's are derived.
-- The rule list has one primitive clause less. The labels stay, since they say what a model is.
-
-## 5. What to check
-
-1. Lemma 1 for T built from cotensors and from Hom at earlier points, where the ends of the lift are corrected.
-2. `ps` and `mix`: that □ commutes with postcomposition by T(π), up to an invertible cell, over a `lim` target.
-3. `inv` on an operation: that e_L exists when S contains V_d(F), where the row FULL needs its premise at points. The premise is an element of Inv for the d-cell at a generic point, and it comes from S(X) by Lemma 1.
+- Used: Λ, β and the leg of BREP at the variable model and at t; (LIFT) with the witness `lift`; the rows of limits and FULL; (ind) through (S-conj) and whiskering; the witness `data`. (C1′), (CONN), DESC and (G-abs) are not used.
+- The entries that labels add at the variable model are variables. So Lemmas 0 and 1 do not need the generic model to be a model.
+- The construction goes entry by entry along Δ, with steps 1 and 2 of Proposition B.1. Steps 3 and 4 there use the generic model as a model, and come after it.
+- For nested sources, S(π) uses initiality for the inner signature, whose labels are treated first.

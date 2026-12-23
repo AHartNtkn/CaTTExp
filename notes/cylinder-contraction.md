@@ -66,6 +66,8 @@ No property of the context that receives σ is used. Two terms that agree after 
 
 ## 3. What this leaves
 
+> **2026-12-23: nothing that we use waits on this section.** (G) at Desc^μ for every γ now follows by the other route: descent data are read through the cocone, by (tr-lift), and Theorem G (`reviews/desc-cocone-route-check-2026-12-22.md` §§1–4.6) covers the cocone at every diagram γ. That route keeps the pullback form throughout, so it needs neither (T) nor (T_R). The case of several blocks in §3.1 (c) is left open as a question about this route only. Theorem K remains as an independent proof of (G) for data in cylinder form, and as the pattern for the recursion on terms that Theorem G uses.
+
 - **(E):** not needed for §4 of `hss-quotient-cylinders`. It stays open as a statement about models, for the full equivalence of Theorem P. No step of the reduction uses the other direction.
 - **(T), for the pullback form of the descent datum:** E_v is a map B_v ×_{γ(x)} E_x → E_y. Steps 2 and 3 do not depend on the form of the data. N is then taken with the functoriality of B_v ×_{γ(x)} – along p, and h at the pullback is its projection to B_v. What changes is the pasting input, which is a theorem about pure contexts, and the pullback is not a pure former.
   > **(T_R).** For a pasting index R, the pasting input holds for the shape of R in the pullback form, where E_x → γ(x) are variables.

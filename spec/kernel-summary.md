@@ -403,7 +403,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §§6, 8: (lift), (unit) with inputs beside the carrier, Core | no | no |
 | §7: Fib(X), maps of fibrations | as contexts (`FibData.v`) | no |
 | §7: (effective) | own table | no |
-| §8: Img, (img), (cubes) | (img), and (cells) (§11) in place of (cubes), in an own table, over stand-ins for Core, Img and Cell | no: it has a rule for full subobjects in their place |
+| §8: Img, (img), (cubes) | (img) and (cubes), in an own table, over stand-ins for Core, Img and Cube | no: it has a rule for full subobjects in their place |
 | §9: `trunc n` | no | no: a mark with a filler, in a few cases |
 | §10: opaque definitions | yes | yes |
 

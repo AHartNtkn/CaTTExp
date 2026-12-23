@@ -82,10 +82,12 @@ This is "λ_c is a cocartesian family" in the textbook sense. The present (tr-li
 
 So (tr-cc) is equivalent, for the uses I know, to (tr-lift⁺) with three clauses: (tr-ps), (tr-map) at preserving u, and (INV-pt) for product families. Each says one thing, and none mentions the predicate `dist` on families. *Argued for the uses in spec §9.2 and r6-eq-pt. That (tr-cc) itself follows from the three is not shown.* This gives "Rewrite the kernel summary sheet" a choice: one strong rule, or three weak ones.
 
+**A better single rule** (`kernel-shortcuts.md` §4, checked in `reviews/small-certificates-collage-tr-lift-check-2026-12-23.md` §3). State the lifting property at every distinguished θ, not only at λ_c. That is equivalent to (tr-lift) with (tr-cc), and it says the assumption openly: *a family recognised as distinguished from its points and naturality cells is cocartesian as a family.* Over the base ⊤ it does not follow from the other fibration clauses: they hold in modules over (ℤ, ≤), and it fails there. I now recommend this form over the split above and over the present pair.
+
 **Soundness against the text.** `reviews/fib-tr-lift-form-check-2026-12-22.md` §1.3, for the repaired premise.
 - The spec's premise is the one that the proof uses, orientation included. The pointwise version was unsound, and is excluded by `Descent/FibTrPointwiseCC`.
 - *The tower is harmless in C.* The proof checks invertibility at each cell separately, and each check uses one level. Like every rule with an `inv` entry it is for evidence without tower sources.
-- *Missing:* the certificate that Y → ⊤ is `cocart` with distinguished = `inv` (A1 of the first reading). Every use over ⊤ needs it.
+- *Now written* (`former-certificates.md` §7, checked)*:* the certificate that Y → ⊤ is `cocart` with distinguished = `inv` (A1 of the first reading). Every use over ⊤ needs it.
 
 ## 3. (FIB-tr)
 

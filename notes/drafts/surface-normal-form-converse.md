@@ -1,6 +1,6 @@
 # Words that are ≈ have one normal form
 
-Status: argued in full on paper and read once (`reviews/surface-normal-form-converse-check-2026-12-23.md`), and proved in Rocq over the kernel's table with definitions, assuming (V) below (`kernel_surface_words` in `rocq/Core/KernelFaithful.v`; §8 says where the two differ). With `kernel_read_equal` it says that comparing normal forms decides ≈ between typed words of one sort, in a context in which the ends of each variable are, up to ≈, typed words over the variables (`kernel_words_iff`; `rocq/Core/KernelWordsExample.v` meets all its hypotheses for x and c, d : x ≡ x). The theorem below, from ≈ to normal forms, needs neither condition. So a refusal by comparing normal forms is then right as well.
+Status: argued in full on paper and read once (`reviews/surface-normal-form-converse-check-2026-12-23.md`), and proved in Rocq over the kernel's table with definitions, with (V) below proved for the least equality with (A), (U), (D₀) and (ii) (`kernel_surface_words`, `free_respects` and `kernel_words_free` in `rocq/Core/KernelFaithful.v`; §8 says where the two differ). With `kernel_read_equal` it says that comparing normal forms decides ≈ between typed words of one sort, in a context in which the ends of each variable are, up to ≈, typed words over the variables (`kernel_words_iff`; `rocq/Core/KernelWordsExample.v` meets all its hypotheses for x and c, d : x ≡ x). The theorem below, from ≈ to normal forms, needs neither condition. So a refusal by comparing normal forms is then right as well.
 
 > **Theorem.** Let Γ be a context of T_≈, and v, w words over Γ (`word` in `Core/SortedWords.v`). If v ≈ w in T_≈, then v and w have the same normal form.
 
@@ -161,6 +161,7 @@ The faces of the variables of Γ need not be words. The other direction, `read_e
 | `Core/SurfaceSound.v` | §5: (S_n) and (T_n) for any clauses that keep the value |
 | `Core/SurfaceComposites.v` | Lemma 3 |
 | `Core/SurfaceWords.v`, `Core/SurfaceArrows.v` | Lemmas 4 and 5, for words of both sorts and for the clause about words of arrows |
+| `Core/FreeValue.v` | (V), for the equality of V_∞ |
 | `Core/SurfaceFaithful.v`, `Core/KernelFaithful.v` | §5, the clauses; §6, for any table with the rows of the coherence rule, and for the kernel's |
 
 Differences from the text above:
@@ -168,4 +169,43 @@ Differences from the text above:
 2. *No typing of formal words.* A cell is `good` when each value has the dimension of its place and the faces of an identity are right. This is enough for the laws.
 3. *Lemma 5 does not assume that the factors of a law are words.* The top arguments of a word are variables or terms of the coherence rule (`wordy`), and that is what gives each factor one home.
 4. *The theorem* is for words of `Surface/TwoSorts.v` over the variables of Γ whose composites have dimensions ≥ 1, each typed in T_≈ at the type that is written.
-5. *(V)* is the hypothesis `respects_values`. It also asks that the context is one of T, since `clause_value` does not say so.
+5. *(V)* is the hypothesis `respects_values`. It also asks that the context is one of T, since `clause_value` does not say so. It is proved in `rocq/Core/FreeValue.v` for the equality of V_∞, defined as the least typed congruence on the terms of CaTT over a computad that has (A), (U), (D₀) and (ii). The proof is shorter than the one by freeness above: terms that are equal in V_∞ are ≈ in T_≈ without clause (i′), and §5 applies to that theory. The larger theory for which (P) is argued is in §9.
+
+## 9. The larger equality of the pure part
+
+Status: argued, not read. Not in Rocq.
+
+**Which equality (P) is about.** (P) comes from the follow-up to round 6, which works with the theories V_r of "Wide associativity and units by separate composition cuts", §1 (`conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`), with (D₀) added (`whisker-distribution-resolution.md`). Besides (A), (U), (D₀) and (ii), V_r has
+- *products at equal dimension:* for 0 < k < r − 1 and two r-cells x and y that meet along k, the coherence x ∗_k y, whose ends are the products of the ends of x and y, is associative. Its units are the iterated identities on k-cells, and 1_a ∗_k 1_b = 1_{a ∗_k b};
+- *padding:* if x has a lower dimension than y, then x ∗_k y is the product of 1ⁿ_x and y, with 1ⁿ_x the iterated identity of the dimension of y.
+
+These are not steps of ≈ without clause (i′). For example, let x be a 3-cell, and let 1²_a be the iterated identity of dimension 3 on its 1-dimensional target a. Then the coherence x ∗₁ 1²_a is x in V_3. It is no word of §1 of `surface-faithfulness.md`, since both factors have dimension 3, and (ii) does not apply to it. That (P) also holds for the least equality of `FreeValue.v` does not follow: a value in the least theory has a lift with the same value in V_∞, and perhaps not in the least theory.
+
+**The values of §1 do not satisfy these equations.** In the example the coherence has the value F(∂x), by case 4, and not the value of x. So the values have to be enlarged.
+
+> **Proposition.** There are values X′ for which §§2–6 hold, and which satisfy all equations of V_r with (D₀), for every r. So (V) holds for the equality of V_∞ of the follow-up, and with it in clause (i′), words that are ≈ have one normal form.
+
+*The values.* X′_0 is as in §1. Let r ≥ 1, d = r − 1, and let X′ be defined through dimension d. The elements of X′_r are the reduced trees:
+- 1_a, for a in X′_d;
+- f·α·g, for an atom α of dimension r as in §1, and composites f, g of arrows that meet it, possibly empty. For r = 1 there are no f and g;
+- T[N₁, …, N_m] with m ≥ 2, the N_j composable along d, none of them an identity or of the form T;
+- L_k[a₀, N₁, a₁, …, N_m, a_m] for 0 < k < d and m ≥ 1, with a_j in X′_d and all entries composable along k. No N_j is an identity or of the form L_k. If m = 1, then a₀ and a₁ are not both units, that is, iterated identities on k-cells.
+
+The faces are computed entry by entry in X′_d. For L_k, the entry a_j stands for 1_{a_j}, and is its own source and target.
+
+*The operations.* Along d: concatenate, splice entries of the form T, leave out identities. Along k with 0 < k < d: read a cell of the form L_k as its list, an identity 1_a as the list (a) with no N, another cell N as (1, N, 1), and a cell x of lower dimension as the list (1^d_x). Concatenate, and multiply the two entries that meet, in X′_d. A list with no N is the identity on its entry, and (1, N, 1) is N. An arrow f acts on all entries, with f · 1_a = 1_{f·a} and f · (f′·α·g) = (f f′)·α·g. For k = 0 this is the only product.
+
+*The equations hold.* On lists, associativity along k is that of concatenation and of X′_d, and the units are clear. 1_a ∗_k 1_b = 1_{a ∗_k b} and padding hold by definition. The action of f commutes with concatenation, since it does so in X′_d by (D₀) there. It keeps trees reduced: f·N is an identity only if N is, and f·a is an iterated identity only if a is. So it is an action of the category of arrows, and (D₀) holds for every k ≥ 1. Nothing relates products along different k. (X′_r is the free algebra, on the atoms, for the operad P ⋊ Act of `whisker-distribution-resolution.md` §0. The trees are the usual normal forms of a coproduct of operads over common constants.)
+
+*Evaluation.* As in §2, with case 3 for all glued disks of dimensions a and b along k with k < min(a, b), where min(a, b) = 1 if k = 0, and A of dimension max(a, b). The value is the product in X′, if it is defined and has the boundary ⟦A⟧τ. Lemmas 1 and 2 use only that a value is a function of the arguments. Lemma 3 has one more case, a = b > k + 1. There the ends of A are the products of the sources and of the targets of the two disks. (a) and (c) are as before. (b) holds because a product of cells that are not identities contains exactly the atoms of its factors. The ends contain the sources and the targets of the top entries, and these are different atoms. Lemma 4 is the same, and Lemma 5 uses the laws (A), (U), (D₀), which are among the equations. §5 is the same.
+
+*(V) for V_∞.* The evaluation of a coherence at (D, A) is a function of its arguments and of the class of A, since the ends of A enter only through their values. The equations for products hold by Lemma 3(c). If the ends of A are equal in the lower theory, then by induction on r they have one value in the generic environment, so case 1 gives the identity. This is the identity prescription. V_r has no other equations. So in every environment that fits D, evaluation is a map from V_∞D, and terms that are equal there have one value.
+
+*Words keep their normal form.* X is the set of formal words up to (A), (U) and (D₀) (`equal_iff_nf`), and X′ satisfies these. So there is a map e : X → X′ that keeps atoms, identities and products. It is injective. A normal form is an identity or a sequence of blocks. By induction on dimension and size,
+  - a sequence of two or more blocks goes to T of their images;
+  - the block of an atom goes to f·α·g;
+  - a block θ ∗_k N ∗_k θ′ goes to L_k[1_θ, e(N), 1_θ′], with the iterated identities of dimension d on e(θ) and e(θ′). The normal form asks that N is no block at the same k and no identity, and that θ and θ′ are not both units. So the tree is reduced.
+
+  The form of the tree tells which case it is, and the parts are read off, since x ↦ 1_x is injective. So the generic environment gives a word e of its normal form, and §6 goes through. ∎
+
+*What this means for the surface.* With the larger equality in clause (i′), the surface identifies a few more pure terms, such as x ∗₁ 1²_a and x. For words nothing changes, and comparing normal forms still decides. To decide clause (i′) for all pure terms one can compare trees in X′ only if equal values imply equality in V_∞. That is false, because a coherence that is no product has the value of a filler. So this section gives no decision procedure for pure terms.

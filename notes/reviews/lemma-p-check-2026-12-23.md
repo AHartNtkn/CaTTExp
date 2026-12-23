@@ -39,3 +39,16 @@ The price is that the multi-input coherence moves into Step 2 and case 3: maps o
 ## 5. Against Proposition U (`free-case-undirected.md`)
 
 The two results overlap only trivially. Proposition U is about the slot theory's terms over contexts of nodes, with no directed cells. Lemma P is about maps between tensors of *shapes*, whose cells are directed. They meet only when every θ is a point, and there both give a discrete space with one component. So Proposition U is not a test of Lemma P. Together they show this: if Lemma P holds, the free case of clause 1 is covered on the directed side at probes and on the undirected side at contexts of nodes. The directed half of `free-case-undirected.md` (completeness for Gray cells) is then what Lemma P's normal forms give at probes.
+
+## 6. Addendum after the second reading (`reviews/syn-pair-lemma-p-second-reading-2026-12-23.md`, PR 2734)
+
+**Circularity: I agree with the second reading, and I withdraw "no circularity found".** Lemma P is stated for the site 𝒫 whose maps are *all* terms over P_θ⃗, and the nerve G X(θ⃗) uses all closed multimaps. At one shape on each side, Lemma P then says that the closed cells of ⟦θ⟧ are, up to `inv` cells, the strict cells of θ. That is C5⁺ at probes, and C5⁺ is proved through the gluing, which needs clause 1. The restriction to "cells built from generic cells by the listed formers" appears only in §9.3 item 3. It is not in the statement, not in the definition of 𝒫, and not in the nerve. Restricting 𝒫 does not help either:
+- if 𝒫's maps are only the listed terms, the comparison cells of (NF-ex) (INIT's, lim's and the cut's β, and the cylinder actions) are not among them, so homotopy discreteness of the restricted 𝒫 is not shown;
+- if one takes the full sub-∞-groupoid of E_D's mapping spaces on the listed terms, its higher spheres are arbitrary E_D cells, and carrying them to normal form needs normal forms for arbitrary terms, which is C5⁺ again.
+
+So Lemma P, as stated, is the probe case of canonicity. It is not an input to the gluing independent of it.
+
+**G1: the second reading's §2 closes it, with one remark.**
+- After currying the right-hand slots, slot i is last. A k-cell c of ⟦θ_i⟧ is a k-cell between nullary multimaps ( ▸ ⟦θ_i⟧), so it is a cell of a node. ⟪L, c, []⟫ on a composite c is then the second listed instance of the directed form (`slot-coherence.md` §2.3), and that form applies.
+- The cells of the left-hand slots are handled by precomposing with the generic η_x and evaluating. That is L's coherence over the chain ⊤ → ⟦Dᵐ⟧ → W, whose interchange across the chain gives the Gray cell. This is right.
+- *Remark.* For |L| ≥ 2 there are several left-hand slots, and the chain needs one arrow. So first combine them into one probe ⟦D^{m₁} ⊗ … ⊗ D^{m_r}⟧ by the cut (a listed former), and evaluate at its generic cell g. Then the chain argument applies as written.

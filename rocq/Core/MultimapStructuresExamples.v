@@ -138,18 +138,26 @@ Proof. vm_compute. reflexivity. Qed.
 (* both places of the tensor are open: ν(X; c : X → X ⊗ X) *)
 Example comonoid_formed : checks empty (hl s_form 0 0 (ctx [star; arr star (var 0) (tenAt (var 0) (var 0))]) sub_empty) star = true.
 Proof. vm_compute. reflexivity. Qed.
+(* A first entry may start from such a former: μ(X; a : X ⊗ V → X). S(h) there is 1⟨h⟩, by
+   (nat) over the entries up to X *)
+Definition Ealg := ctx [star; star; arr star (tenAt (var 1) (var 0)) (var 1)].
+Example alg_formed : checks (ctx [star]) (hd s_form 1 1 Ealg (ids 1)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example alg_lift_typed : checks Ealg (hd s_lift 1 1 Ealg (ids 3)) (arr star (hd s_form 1 1 Ealg (subs [var 0])) (var 1)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example alg_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ealg 3) (unit_ star (var 0)) (arr star (var 0) (var 0)) = true.
+Proof. vm_compute. reflexivity. Qed.
 (* Refused: the former at a parameter that is not open (I of ν(X; m : (X, I ▸ X)) is in a
    source of a last entry, so Act is contravariant in it); such a target in a first
-   signature; the former as a source, first or last (S(h) at it is not built); and a second
+   signature; a source of a last entry other than X × K (here X ⊗ V); and a second
    level: Ecoal, whose target is itself a former applied to a carrier, is not read as a
    nested signature (its parameter V, inside that target, is not open either) *)
 Example open_wrong_polarity : checks empty (hl s_form 0 0 (ctx [star; arr star (var 0) (hl s_form 1 1 Eact (subs [var 0]))]) sub_empty) star = false.
 Proof. vm_compute. reflexivity. Qed.
 Example open_target_first_refused : checks (ctx [star]) (hd s_form 1 1 Ecoal (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
-Example open_source_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (tenAt (var 1) (var 0)) (var 1)]) (ids 1)) star = false /\
-  checks (ctx [star]) (hd s_form 1 1 (ctx [star; star; arr star (tenAt (var 1) (var 0)) (var 1)]) (ids 1)) star = false.
-Proof. split; vm_compute; reflexivity. Qed.
+Example open_last_source_refused : checks (ctx [star]) (hl s_form 1 1 Ealg (ids 1)) star = false.
+Proof. vm_compute. reflexivity. Qed.
 Example open_two_levels_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (var 1) (hl s_form 1 1 Ecoal (subs [var 1]))]) (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -178,6 +186,29 @@ Example shape1_wrong_end_refused : checks ED1 (hd s_lift_cell 0 1 ED1 (ids 4))
 Proof. vm_compute. reflexivity. Qed.
 Example disk1_unit : checks empty (usual_unit m_st m_rule bare_same Kernel.multimap true 0 0 (d_ctx ED1 [] d_nil))
   (eqv (arr star D1 D1) (hd s_lift 0 0 ED1 (subs [D1; src1; tgt1; hd s_gen 0 3 ED1 sub_empty])) (one D1)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* ---- A last entry from X × K, which is X.N of the sheet at P := ⊤: the shape of Core(Y),
+   ν(X; ι : X → Y; k, k′ : X × I → X ⊗ I; e : 1 ≡ 1 on X × I) over Y, with I := ⟦D¹⟧. The
+   cells k ; can ≡ 1 and can ; k′ ≡ 1 of Core need can : X ⊗ I → X × I and, for the second,
+   a source that is a list after the universal multimap (S127); e stands for a cell over
+   X × I here, its ends are not read. S(h) at X × I is 1⟨h⟩ by (nat) ---- *)
+Definition Eprod := ctx [star; star; star; arr star (var 2) (var 0); arr star (var 2) (var 1)].
+Definition prodAt (a b : Tm K) : Tm K := hl s_form 2 2 Eprod (subs [a; b]).
+Definition XI := prodAt (var 1) D1.
+Definition Ecore := ctx [star; star; arr star (var 1) (var 0); arr star XI (tenAt (var 1) D1); arr star XI (tenAt (var 1) D1);
+  eqv (arr star XI XI) (one XI) (one XI)].
+Definition CoreY := hl s_form 1 1 Ecore (ids 1).
+Example core_formed : checks (ctx [star]) CoreY star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example core_k_typed : checks (ctx [star]) (hl s_gen 1 3 Ecore (ids 1)) (arr star (prodAt CoreY D1) (tenAt CoreY D1)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example core_lift_typed : checks Ecore (hl s_lift 1 1 Ecore (ids 6)) (arr star (var 1) CoreY) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example core_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ecore 6) (unit_ star (var 0)) (arr star (var 0) (var 0)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Refused: X × X, two carriers, as the source of a last entry *)
+Example core_two_carriers_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (prodAt (var 1) (var 1)) (var 1)]) (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
 
 (* ---- ⟦D²⟧ := μ(X; a, b : ( ▸ X); f, g : a → b; α : f → g) ---- *)

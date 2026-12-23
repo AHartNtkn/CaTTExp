@@ -167,14 +167,24 @@ Example no_first_without_base : rows (n_st (mk_st s_form true 2 2)) (d_ctx Ebase
 Proof. vm_compute. reflexivity. Qed.
 Example no_first_gen_without_base : rows (n_st (mk_st s_gen true 2 4)) (d_ctx Ebase [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
-(* Covariance is a grammar: a source that is any other term in a carrier, here
-   U at the parameter X, is refused in both directions (and by (nat)). *)
+(* Covariance is a grammar. A source that is a former at the carrier in an open place, here
+   ℕ over X (U at the parameter of Enat), is in it, F ::= μΔ′: a first entry may start from it,
+   and (nat) accepts the signature. A last entry may not, as it is not X × K. *)
 Definition Egram := ctx [star; star; arr star (hd s_form true 1 1 Enat (subs [var 1])) (var 1)].
-Example no_first_outside_grammar : rows (n_st (mk_st s_form true 1 1)) (d_ctx Egram [] d_nil) = None.
+Example first_from_former : at_arity (n_st (mk_st s_form true 1 1)) (d_ctx Egram [] d_nil) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example no_last_outside_grammar : rows (n_st (mk_st s_form false 1 1)) (d_ctx Egram [] d_nil) = None.
+Example no_last_from_former : rows (n_st (mk_st s_form false 1 1)) (d_ctx Egram [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
-Example no_nat_outside_grammar : rows (nat_ 1) (cix Egram (arr star (var 0) (var 3))) = None.
+Example nat_from_former : at_arity (nat_ 1) (cix Egram (arr star (var 0) (var 3))) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Outside the grammar: the former of Epar at X, where its parameter P is in the type of e
+   (the argument at e, an entry, is not over Γ either), is refused in both directions and by (nat) *)
+Definition Egram' := ctx [star; star; ar 1 1; arr star (hd s_form true 2 2 Epar (subs [var 1; var 2])) (var 1)].
+Example no_first_outside_grammar : rows (n_st (mk_st s_form true 1 1)) (d_ctx Egram' [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example no_last_outside_grammar : rows (n_st (mk_st s_form false 1 1)) (d_ctx Egram' [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example no_nat_outside_grammar : rows (nat_ 1) (cix Egram' (arr star (var 0) (var 4))) = None.
 Proof. vm_compute. reflexivity. Qed.
 Definition Ep := ctx [star; star; ar 1 0].
 Example no_first_p : rows (n_st (mk_st s_form true 1 1)) (d_ctx Ep [] d_nil) = None.

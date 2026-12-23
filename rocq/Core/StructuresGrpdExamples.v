@@ -2,7 +2,7 @@
    whose structure rows are grpd_rows. The
    example is the core Core(Y) := last(W groupoid; e : W → Y). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Kernel Core.StructuresGrpd.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Desc Core.Kernel Core.StructuresGrpd.
 Import ListNotations.
 
 Abbreviation name := (head Empty_set).

@@ -1,6 +1,6 @@
 # Can (coh′), (nat) and (unit) be one rule?
 
-*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request. Argument level, unread. Examined and not adopted (§§7, 8). Background: `morphisms-by-contraction.md` §§2, 9.*
+*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request. Argument level. §§3 and 4 are read (`reviews/one-contraction-rule-check-2026-12-23.md`): §3 holds, and §4 holds with K-1 there. Examined and not adopted (§§7, 8). Background: `morphisms-by-contraction.md` §§2, 9.*
 
 ## 0. Answer
 
@@ -64,7 +64,7 @@ So the word "covariant" has to be about the whole of Φ ⊢ C and about one step
 - *(coh′) at a pattern (Θ, A₀) with Θ ⊢ct Θ₀.* Contract the cells of type ≡ one after the other. The states of the contraction are the contexts E, Φ of the steps. At the end the context is Θ₀ and the type is A₀[κ], which has a term by (coh). So coh_{Θ,A₀} is an iterated con of a (coh).
 - *(coh′) in general* is the iterated con of coh_{Θ,A₀}[ρ] along C. (coh-β) is the composite of the (con-β).
 
-**New rules from the present ones: (con) for (≡) from (coh′) and (coh-β).** Only this case is new, since p is arbitrary.
+**New rules from the present ones: (con) for (≡) from (coh′) and (coh-β).** Only this case is new, since p is arbitrary. *(Not quite: the new (coh) is stronger too, since it accepts terms with con(p) for any p. See K-1 of `reviews/one-contraction-rule-check-2026-12-23.md`.)*
 
 *Step 1, Φ empty.* Let e be the generic instance (y, c) and p : C[δ]. By recursion on the dimension, C is compared with C[δ] by moves. Each move is given over e, and at δ it is trivial by cells of (coh-β).
 - *Objects.* For an object X(e) in C, (coh′) at (X(δ) ▸ X(e)) and at (X(e) ▸ X(δ)) gives i_X and j_X. At δ the type is X(δ) ▸ X(δ), and the pattern is the identity of one object. So i_X[δ] ≡ 1 and j_X[δ] ≡ 1 by (coh-β).

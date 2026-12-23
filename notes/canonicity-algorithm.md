@@ -47,6 +47,8 @@
 
 ### 2.2 Values and quoting
 
+> **Read 2026-12-23 (`reviews/canonicity-algorithm-check-2026-12-23.md`): the method is right, two things change.** The values at limits below are wrong: a tuple has to keep its cells unevaluated, and values are never compared (B1). §2.3 misses clauses for free shapes and for equivalences between objects (B2). The clauses to implement are in §2 of the review.
+
 | Object A | Values V(A) | Quote q_A(v) : ⊤ → A |
 |---|---|---|
 | ⊤ | one value ∗ | 1 |
@@ -157,6 +159,7 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 | Item | Owner |
 |---|---|
 | Implement §2.3 and check its witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" (proposed) |
-| A reading of §§1–2 | a thread other than CCB |
+| B1–B5 of `reviews/canonicity-algorithm-check-2026-12-23.md`, which reads §2 | CCB |
+| A reading of §§1 and 3 | a thread other than CCB |
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |

@@ -8,7 +8,7 @@
 - **Proved here for signatures whose operations have one input from the sorts**, at any base and with any cells as entries.
 - **For an operation with two or more inputs from the sorts**, such as (X, X ▸ X), the construction needs K ⊗ Y ≃ Y ⊗ K, natural in Y. For a groupoid K this comes from (C1′), the case n = 2 of (prod), through K ⊗ Y ≃ K × Y. I found no derivation without it (§3).
 - **Uniqueness at every level** (§4) then follows from (uniq), or from (nat) and (unit), at level 0, applied to σ^{⟦Sⁿ⟧}.
-- **Recommendation.** State (uniq) at every level, in the form of (LIFT) on cells. Then uniqueness depends neither on Lemma P nor on (C1′). Lemma P stays a derived fact, and has uses of its own: pointwise structures on [K, A], such as loops of models.
+- **Superseded for uniqueness.** `ad-hoc-primitives.md` §2.3 Lemma U gets uniqueness at every level from (nat), (unit) and the contraction of the coherence rule, with no structure on [K, A]. I checked it (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.3). So uniqueness depends neither on Lemma P nor on (C1′). Lemma P stays a derived fact, with uses of its own: pointwise structures on [K, A], such as loops of models. Its dependence on (C1′) for operations with several inputs from the sorts (§3) is the finding worth keeping.
 
 ## 1. Setting
 
@@ -75,6 +75,5 @@ This is the form of (LIFT) on cells that BREP had as (higher). It has no premise
 
 | Item | Owner |
 |---|---|
-| Choose between (uniq_k) as a clause and Lemma P with (C1′), in the text of the rule | "Make the kernel uniform in CaTT style" |
 | The invertibility of mixed cells over ≡-cells (§3), written as a kernel derivation | "Prove SUB's binder laws" (this thread), when the rule is encoded in `rocq/Core/` |
 | χ at a cotensor by a constant C that is not a groupoid (§2) | this thread |

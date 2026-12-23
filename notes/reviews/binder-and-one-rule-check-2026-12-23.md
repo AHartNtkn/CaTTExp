@@ -161,12 +161,27 @@ Under the conditions of §2.3 (sources linear, targets covariant `lim` expressio
 
 That (nat) holds at the last structure is a separate question, owned by "Review the conservativity reduction proof".
 
+### 6.3 Three arguments of `ad-hoc-primitives.md` §2.3 (later version): (nat-β) determines nat, "Composites", Lemma U
+
+*Asked by the coordinator, with the last structure looked at hardest.*
+
+- **(nat-β) determines nat_c(h).** It holds as written, and for both directions alike. No universal structure of Σ or of Σ_σ is used. The fixed structure (A, σ) is in the context, and the varying one is (B, τ, h).
+  - At a last-type Σ the proof is unchanged. A morphism h : σ → τ between arbitrary structures is reached from 1_σ, whichever direction the universal one has.
+  - **What it needs, and where the last direction matters:** (nat) for the signature Σ_σ. Σ_σ adds to Σ the entry h : A → X, with a constant source, and the cells h_d. For a last-type Σ, the signature Σ_σ is of neither type. Its sources include those of Σ: linear ones, among them A ⊗ X and |X| (Core is ∀(e : |W| → Y)).
+  - So (nat) must be sound for every signature whose sources and targets are expressions on which maps act, not only for those with `lim` sources that Theorem R covers. This is the point to give to the soundness reading of "Review the conservativity reduction proof". I see no failure. The relational reading needs only that S acts on spans, and |–| and A ⊗ – are functors, so they do. But it is not covered by Theorem R as written.
+- **Composites.** Holds by the same argument, with f and σ fixed in the context. The direction plays no part.
+- **Lemma U.** Holds for both directions.
+  - Step 1, last direction: (nat) at c := [X] : X → U, with source the sort and target U over Γ, gives [σ] ≡ h ; [τ]. At τ := υ with (unit) this is k(h) : h ≡ [σ] for h : σ → υ.
+  - Step 2: the contraction of (h′, ℓ) runs along the telescope of a morphism. First (h′_X, ℓ_X), then each (h′_d, ℓ_d), whose type after the first contraction is h_d ≡ h′_d. This is the corrected one-rule pattern of §4.2, which allows k(h′), a term with other formers, in the type.
+  - It makes Lemma P of `pointwise-structures.md` unnecessary for uniqueness. That note is changed to say so.
+
+
 ## 7. Open items from this check
 
 | Item | Owner |
 |---|---|
-| The lemma of §3.3 (structures on [⟦Sⁿ⟧, A]: based sorts, diagonals for several sort inputs), before items 3 and 4 of the sheet go into the spec | "Rewrite the kernel summary sheet", with the text of §6 |
-| (nat) at sign −, §6.3, and a stream counterexample attempt | "Review the conservativity reduction proof" (agreed) |
+| The lemma of §3.3 is written out in `pointwise-structures.md`. Uniqueness no longer needs it (Lemma U, §6.3). It needs (C1′) for operations with several inputs from the sorts | done here |
+| (nat) at sign −, §6.3, and a stream counterexample attempt; (nat) for mixed signatures such as Σ_σ with linear sources (§6.3 here) | "Review the conservativity reduction proof" (agreed) |
 | The table of §6: sources at sign + are `lim` (§3.1); (nat)'s premise context is exactly Γ, Σ (§1.1) | "Find what was smuggled into the kernel", author of the note |
 | Canonicity with (nat) and (nat-β), and (nat-β) outside the Lemma's scope (⊤ ⊔ X targets; source |X| with X in a target) | "Build comparison cells for closed binders" (coordinator's assignment) |
 | If §6.2 is adopted: drop the covariance condition on terms, keep it on their types (§3.4) | "Rewrite the kernel summary sheet" |

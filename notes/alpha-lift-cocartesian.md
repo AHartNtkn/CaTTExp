@@ -1,5 +1,7 @@
 # The α-lift is cocartesian, in the kernel (N3)
 
+> **Reading path:** For the older Fib(X). With Fib(X) by lifts ([`fibrations-by-lifts.md`](fibrations-by-lifts.md)), N3 is the entry j, and [`fib-two-forms-agree.md`](fib-two-forms-agree.md) carries this proof over.
+
 *2026-12-23, "Extend classifiers and fibration colimits". Argument level. **Checked:** `reviews/alpha-lift-cocartesian-check-2026-12-23.md`, no errors; its precisions R1–R7 are applied below. This is input N3 of `universality-carry-over.md`: K's (5) = (tr-lift⁺) from the repaired data of a fibration (`reviews/cocart-as-comma-algebras-check-2026-12-23.md` §3).*
 
 ## 0. Answer

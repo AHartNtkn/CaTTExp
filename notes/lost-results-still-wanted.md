@@ -1,6 +1,6 @@
 # Three lost results that a user wants, proved with the present rules
 
-*2026-12-23, ledger S108 (e). By "Find what was smuggled into the kernel", from the check of `lost-results-triage.md` (`reviews/lost-results-triage-check-2026-12-23.md`). Argument level, **unchecked**. The triage first sorted A and B under "not wanted", and C is a part of the old (T-init) and (T-coprod) that was not covered. I = ⟦D¹⟧. Core_k(Y) is the (∞,k)-core of `wanted-rows-derivations.md` §7, so Core₀ is the groupoid core. An n-category is `trunc n` in the sense of §4 there. (U1) is universality for pseudo pushouts, `descent-and-what-it-gives.md` §5, and (U1)⁻ is its form for cartesian fibrations.*
+*2026-12-23, ledger S108 (e). By "Find what was smuggled into the kernel", from the check of `lost-results-triage.md` (`reviews/lost-results-triage-check-2026-12-23.md`). Argument level, **read, and all results hold** (`reviews/colimits-fibre-by-fibre-check-2026-12-23.md`). The triage first sorted A and B under "not wanted", and C is a part of the old (T-init) and (T-coprod) that was not covered. I = ⟦D¹⟧. Core_k(Y) is the (∞,k)-core of `wanted-rows-derivations.md` §7, so Core₀ is the groupoid core. An n-category is `trunc n` in the sense of §4 there. (U1) is universality for pseudo pushouts, `descent-and-what-it-gives.md` §5, and (U1)⁻ is its form for cartesian fibrations.*
 
 ## 0. Outcome
 
@@ -76,6 +76,8 @@ Let w : V ⊗ I → E be a family of vertical arrows of E. For z in V over x and
 
 *Proof.* Lan_f E is the free fibration T_B(E) localised at the family W of `yoneda-kan-and-quotients.md` §3. The fibre of T_B(E) at b is E ×_A (f ↓ b). W consists of arrows w_{u,v}, and transport along v′ sends w_{u,v} to w_{u,v′v}, so W is closed under transport. Apply B′. ∎
 
+> **Precisely (2026-12-23).** B′ uses (U1)⁻ for V ⊗ I → V, that is (C2)⁻, so descent at →, unless V is a groupoid. Without descent the corollary reads: the fibre at b is the pushout of E ×_A (f ↓ b) ← (V₀ ⊗ I) ×_B (B ↓ b) → V₀ ×_B (B ↓ b), with V₀ := T_A E. This is Proposition B, part 2, for the pushout of `yoneda-kan-and-quotients.md` §3. So a map out of the fibre inverts the transport arrows as a family over V₀ with v as a parameter. With (C2)⁻ the two agree (`reviews/kan-families-without-descent-check-2026-12-23.md` §3).
+
 *What it is wanted for.* The corollary is the formula that people use to compute a Kan extension. `wanted-results.md` had it for functors into a category with colimits, and not for families.
 
 ## 3. Lists and trees
@@ -103,4 +105,4 @@ When the Aᵢ are groupoids this is the Proposition of `descent-and-what-it-give
 
 | Item | Owner |
 |---|---|
-| A reading of §§1–3 | requested from the coordinator |
+| A reading of §§1–3 | done, `reviews/colimits-fibre-by-fibre-check-2026-12-23.md`. Its precisions for A and C: finite limits of (∞,k)-categories are (∞,k)-categories; Core preserves finite coproducts, since a map from a groupoid into A ⊔ B splits; the two fixed points in the proof of C are by Lambek's lemma; (gen) is derived from (cells) |

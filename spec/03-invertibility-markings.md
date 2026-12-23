@@ -27,7 +27,14 @@ A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow typ
 
 ### Contraction
 
-Let Δ be a context, and let c : u ≡_B y or c : y ≡_B u be an entry of it, where y is a variable and u does not mention y. **Contracting** c removes y and c from Δ, and puts u for y and refl_u for c in the later entries. A context is contracted along a list of its cells, one after the other. The term displays the list, with the end each cell removes, and if a listed cell cannot be contracted, there is no term. The result is a context Γ₀ and a substitution κ from Γ₀ to Δ. The term also displays the order in which the entries that are left are listed in Γ₀, and Γ₀ must be a well-formed context in that order.
+Let Δ be a context, and let c : u ≡_B y or c : y ≡_B u be an entry of it, where y is a variable and u does not mention y. **Contracting** c removes y and c from Δ, and puts u for y and refl_u for c in the later entries. A set C of cells of Δ is contracted by doing this for each of them, one after the other, in any order. If both ends of a cell are variables, the one declared later is removed, unless it is itself a cell of C that has not been contracted yet; then the other one is. The result is a substitution κ and the context Γ₀ of the variables that are left, listed in the order of Δ, each after the variables that its type needs. κ is then always a substitution from Γ₀ to Δ.
+
+*The order does not matter.* Contracting c solves the equations u = y and c = refl_u, and κ is the most general solution of the equations for all cells of C. So if one order succeeds, every order does, with the same result (`notes/reviews/contraction-and-descent-terms-check-2026-12-23.md` §§A1, A3).
+
+**Contracting to a pasting context.** Θ ⊢ct Θ₀ holds if some contraction of Θ leaves no cell of type ≡, and the variables that are left can be listed as a pasting context Θ₀. This is a judgment on Θ, like ⊢ps:
+- *Θ₀ and κ are determined by Θ.* Different contractions are possible, since a cell can also be removed as the end of a cell one dimension higher, but they give the same result. The reason is that a pasting context has no symmetry: its order can be read off the sources and targets (Rocq, `contraction_unique` in `rocq/Core/ContractOrder.v`, for globular Θ₀; `notes/reviews/planar-rigidity-2026-12-23.md` for planar trees).
+- *It is decided without search.* Contract a cell of the highest dimension among those that are left, whichever, until none is left. If any contraction succeeds, this one does. Without "of the highest dimension" that is false (`notes/contraction-without-display.md` §3).
+- For Θ without cells of type ≡ it is ⊢ps.
 
 *Example.* Take f, f′ : x → y, c : f ≡ f′ and g : y → z. Contracting c gives f : x → y and g : y → z.
 
@@ -38,21 +45,23 @@ A loop c : x ≡ x cannot be contracted, since both ends are the same variable.
 ### The rule
 
 Call Θ, with a type A₀ of cells over it, a **pattern** if
-1. Θ contracts, along all its cells of type ≡, to a pasting context Θ₀: a globular one (chapter 1, §1.3), or a planar tree (chapter 8, §8.1). The contraction is **displayed**, as it is for Δ: the term lists the cells, each with the end it removes, and the order of the entries that are left. So the checker finds nothing (`notes/decidability-new-kernel.md` §2, P1). The order is needed: in (x, z, f : x → z, y, c : y ≡ x) one may remove y, which leaves x, z, f, or remove x, which leaves y, z, f only after y is moved to the front. With the order displayed, every way to contract accepts the same types (`notes/reviews/decidability-new-kernel-check-2026-12-23.md`, P1), and the rule is stable under the dualities, which reorder a pasting context;
+1. Θ ⊢ct Θ₀, where Θ₀ is a globular pasting context (chapter 1, §1.3) or a planar tree (chapter 8, §8.1);
 2. the types in Θ and A₀ are built from variables and from coherences whose own contexts and types are patterns;
 3. A₀, after contraction, satisfies the side condition SC of chapter 1 over Θ₀ (for a tree, the side condition of chapter 8, §8.1, which is chapter 2's when every vertex has one input). If A₀ is a type t ≡ u, it has to be the coherence case.
 
 Over a pattern there is a coherence coh_{Θ, A₀}[σ] : A₀[σ] for each σ : Θ. This is the case (coh) of the rule below.
 
+So the term is CaTT's, and nothing about the contraction is written in it. *Example.* In (x, z, f : x → z, y, c : y ≡ x) one may remove y, which leaves x, z, f, or remove x, which leaves y, z, f once y is moved to the front. Both are the context of one arrow.
+
 *Example.* From the context above, f ; g ≡ f′ ; g. After contraction it says f ; g ≡ f ; g, which is in the coherence case. So whiskering takes invertible cells to invertible cells.
 
 **Types with other formers.** The type of a coherence in CaTT contains only variables and coherences. Moving a cell along c : a ≡ b needs more, since its type may contain any former of the kernel. So the rule asks for the pattern only after the contraction, up to a substitution:
 ```
-(coh′)   Δ contracts to Γ₀ by κ,   Δ ⊢ A a type of cells,
-         (Θ, A₀) a pattern,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ],   Γ ⊢ σ : Δ     ⟹  coh_{Δ, A; Θ, A₀, ρ}[σ] : A[σ]
-(coh-β)  the same premises,   Γ ⊢ γ : Γ₀                                  ⟹  a cell  coh_{Δ, A; Θ, A₀, ρ}[κ][γ] ≡ coh_{Θ, A₀}[ρ][γ]
+(coh′)   Δ contracts along the set C to Γ₀ by κ,   Δ ⊢ A a type of cells,
+         (Θ, A₀) a pattern,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ],   Γ ⊢ σ : Δ     ⟹  coh_{Δ, A; C; Θ, A₀, ρ}[σ] : A[σ]
+(coh-β)  the same premises,   Γ ⊢ γ : Γ₀                                  ⟹  a cell  coh_{Δ, A; C; Θ, A₀, ρ}[κ][γ] ≡ coh_{Θ, A₀}[ρ][γ]
 ```
-Here A[κ] and A₀[ρ] are the same expression, so both sides of (coh-β) have the same type. (coh-β) says that the new term is the pattern's term when the contracted cells are identities. (coh) is the case Δ = Θ, A = A₀, with nothing listed and ρ the identity. So there is one coherence rule. Cells of type ≡ that are not listed stay in Γ₀, where they are treated like any other entry. The list is needed: to move a cell d : p ≡ q along c, with q a variable, contract c and not d. If d were contracted too, (coh-β) would say nothing about d.
+Here A[κ] and A₀[ρ] are the same expression, so both sides of (coh-β) have the same type. (coh-β) says that the new term is the pattern's term when the contracted cells are identities. (coh) is the case Δ = Θ, A = A₀, with C empty and ρ the identity. So there is one coherence rule. Cells of type ≡ that are not in C stay in Γ₀, where they are treated like any other entry. C has to be written: to move a cell d : p ≡ q along c, with q a variable, contract c and not d. If d were contracted too, (coh-β) would say nothing about d. Nor is there a best choice. Over x, c₁ : x ≡ g ; 1, c₂ : x ≡ 1 ; g, with x and g arrows, only one of the two cells can be contracted, and each choice accepts a type that the other refuses, the transport along that cell (§A2 of the same check).
 
 *Example.* Let L(y) be an object built from y by any formers, and c : x ≡ y. The type L(x) ≡ L(y) contracts to L(x) ≡ L(x). That is z ≡ z with z := L(x). So L(x) ≡ L(y) has a term, and at y := x, c := refl it is joined to refl.
 
@@ -81,7 +90,7 @@ An arrow with an inverse on each side comes from an invertible cell. a and b are
 - **Terms of (coh′)** outside the case (coh) are not allowed inside a pattern. In a signature they may occur, and may mention a sort: the cell that moves them along a morphism is a case of (nat) (chapter 9, §9.3).
 - **No infinite towers.** No rule concludes a cell of type ≡ from a certificate or from infinitely many cells. This is also a condition on rules added later. It is why the kernel is sound in the inductive model as well as in the coinductive one (§3.10).
 
-**Decidability.** A term displays Δ, the cells to contract, A, Θ with the list that contracts it, A₀ and ρ. The checker computes κ, compares two expressions, and decides SC. It searches for nothing, and nothing computes.
+**Decidability.** A term displays Δ, A, C, Θ, A₀ and ρ, and in the case (coh) only Θ and A₀. The checker contracts Δ along C and Θ from the highest dimension down, compares two expressions, and decides SC. It searches for nothing, and nothing computes.
 
 **What is refused.** These have no term, as they should:
 
@@ -93,7 +102,7 @@ An arrow with an inverse on each side comes from an invertible cell. a and b are
 | c ≡ d for c, d : x ≡ y | after contracting c, d is a loop |
 | the reverse interchanger of two directed cells | its sides have different values in 𝔉 |
 
-**The duality.** D(t ≡ u) := (Dt ≡ Du), and D of a coherence is the coherence over the dual context and type. D(eqv(t; …)) is the inverse of eqv(Dt; …) where D reverses t.
+**The duality.** Cells of type ≡ are reversed with the arrows of their dimension: where D reverses t → u, D(t ≡ u) := (Du ≡ Dt), and otherwise D(t ≡ u) := (Dt ≡ Du). So D(|c|) is |Dc|. D of a coherence is the coherence over the dual context and type. D(eqv(t; …)) is eqv(Dt; …), with the images of the inverse data, replaced by their inverses where D has reversed them. So D is an involution up to a cell of type ≡ (`notes/kernel-soundness.md` S.3).
 
 **How invertibility is written in this spec.** "t is `inv`" means that an element of Inv(t) is given. An entry (x : a → b)^{inv} of a context stands for three entries: x : a → b, c : a ≡ b, d : |c| ≡ x. A substitution into such an entry supplies a term t and an element of Inv(t). A cell written t ≅ u is one of type t ≡ u, or its arrow, whichever the place asks for.
 
@@ -106,7 +115,7 @@ There are two standard kinds of data on an object. Each is a telescope of ordina
 *In a signature* the same entries are used, over the sort (chapter 9, §9.3).
 
 - **Property.** The `grpd_k` datum exists exactly when C ∈ Cat_{k−1}, and any two data for C are joined (`notes/grpd-datum.md` §5, sketch; `notes/object-mark-certificates.md`).
-- **Data for constructed objects** are given by library definitions, one per former: (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit), (O-init), the shape case and (GRPD-intro) (`notes/grpd-datum.md` §4, `notes/grpd-k-cotensor.md` §§3–7, 9). So are the passages between them: grpd_k to grpd_{k′} for k ≤ k′, trunc n to trunc n′ for n ≤ n′, and trunc n to grpd_k. The elaborator writes these terms, and the kernel checks them. (T-coprod), (T-hom-pt), (T-init), (O-init-g), (O-colim) are not derived since the removal of the fibration types (ledger S108).
+- **Data for constructed objects** are given by library definitions, one per former: (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit), (O-init), the shape case and (GRPD-intro) (`notes/grpd-datum.md` §4, `notes/grpd-k-cotensor.md` §§3–7, 9). So are the passages between them: grpd_k to grpd_{k′} for k ≤ k′, trunc n to trunc n′ for n ≤ n′, and trunc n to grpd_k. The elaborator writes these terms, and the kernel checks them. (T-coprod), (T-init), (T-hom-pt) over the core, and (O-init-g) and (O-colim) at k = 1 are theorems of descent (chapter 9, §9.1).
 - **As one cell.** Where a single invertible cell has to express it, "C is `grpd_k`" is Inv(κ_C) (Lemma U (c) of `notes/grpd-k-cotensor.md` §2). For `trunc n` see chapter 6, §6.8.
 
 ## 3.3 What is derived
@@ -180,7 +189,7 @@ Let t be a cell between maps B → C with hd(t) ≥ 1. Let ev_B be the universal
 
 > **Proposition 3.4.1.** If □_t is invertible, then y ⊗ t is invertible for every cell y with hd(y) ≥ 1 composed before t. Conversely ev_B is such a cell.
 
-*Proof* [argued, unchecked]. `notes/kernel-without-marks.md` Proposition 4.1. A d-cell y into B, over W, is an arrow between maps W ⊗ Dᵈ⁻¹ → B through the collapse Dᵈ⁻¹ ⊗ D¹ → Dᵈ. So it is ev_B restricted along a map, and y ⊗ t is a restriction of □_t, up to the shape-pair row of chapter 8 and a coherence over a disk. ∎
+*Proof* [argued, read: `notes/reviews/kernel-without-marks-check-2026-12-23.md` §2, `notes/reviews/ps-as-inverse-step-3-reading-2026-12-23.md`]. `notes/kernel-without-marks.md` Proposition 4.1. A d-cell y into B, over W, is an arrow between maps W ⊗ Dᵈ⁻¹ → B through the collapse Dᵈ⁻¹ ⊗ D¹ → Dᵈ. So it is ev_B restricted along a map, and y ⊗ t is a restriction of □_t, up to the shape-pair row of chapter 8 and a coherence over a disk. ∎
 
 So the rules for `ps` are lemmas:
 ```

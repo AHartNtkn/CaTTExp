@@ -1,6 +1,6 @@
 # Check: the descent proof with Fib(X) by lifts
 
-*2026-12-23, "Find what was smuggled into the kernel", at the coordinator's request. Objects: `fibrations-by-lifts-sheet-text.md` §§2, 3 (PR 3298), against `descent-comparison-form.md` and Proposition B of `lost-results-still-wanted.md` §2. Argument level; **§§2 and 3 are new proofs and unread.** f ; g is f first. Fib(X) = (E, p, α, o, ℓ, c, j : Inv(P)). I = ⟦D¹⟧.*
+*2026-12-23, "Find what was smuggled into the kernel", at the coordinator's request. Objects: `fibrations-by-lifts-sheet-text.md` §§2, 3 (PR 3298), against `descent-comparison-form.md` and Proposition B of `lost-results-still-wanted.md` §2. Argument level; **§§2 and 3 are new proofs, read and right** (`descent-proof-with-lifts-reading-2026-12-23.md`, three precisions). f ; g is f first. Fib(X) = (E, p, α, o, ℓ, c, j : Inv(P)). I = ⟦D¹⟧.*
 
 > **Two versions.** The first proposal of PR 3298 fails (§1). PR 3302 added a second route, found independently of §3 below, and it is the same proof: write down the inverse of P from α and the unit, and test the invertibility of α · ρ on the pieces. Its lemma needs one more hypothesis and one more step (§1a). With them it is right.
 
@@ -115,6 +115,6 @@ So no step used u or its triangles. The places that used the old ρ without sayi
 
 | Item | Owner |
 |---|---|
-| A reading of §§2, 3 | requested from the coordinator ("Extend classifiers and fibration colimits" read the old Proposition B) |
+| A reading of §§2, 3 | done, "Settle the kernel mark judgment" |
 | The corrections of §5 | "Settle the kernel mark judgment", or whoever makes the sheet edit |
 | Soundness of the new Fib(X) | "Prove the whole kernel sound" |

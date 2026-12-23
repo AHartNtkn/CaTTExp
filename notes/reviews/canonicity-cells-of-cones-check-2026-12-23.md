@@ -66,16 +66,15 @@ By construction its projection to the syntax is c_syn, since the glued value of 
 
 **One dependence to state.** §17.3 says that m needs only the direction of c that always exists. That is true of m. But A's free comparison E(⟦P⟧, X) → [P, GX] is an equivalence *of higher categories*, and at arrows it says that an arrow between two maps out of ⟦P⟧ is a labelling of the tensor of P with D¹. A §2 takes the shape equivalence as an input for this. In the present kernel that input is supplied by the rule itself, in the syntax: all pairs of disks follow from k = 1 (`cells-of-structures.md` §5.4). So the marked gluing uses the rule in the term model for more than item 1. This is not circular. It does mean that the gluing of A is a gluing for the kernel *with* this rule.
 
-## 6. The clash list and Gl^J
+## 6. The clash list, Gl^J, and §18
 
-- I ran `scripts/lemma-p/critical_pairs.py --coh-beta --assoc --first-last --cells` again. The output is the same as the committed file: 0 pairs open. I did not check that the 25 added rules are all the rules the clause needs. The rules for the before case are the same rules, since the script does not see gaps. An entry of type ≡ adds nothing but the inverses, which are in the list.
+- I ran `scripts/lemma-p/critical_pairs.py --coh-beta --assoc --first-last --cells` again. The output is the same as the committed file: 0 pairs open. The list of §17.4 has no rule for naturality in W, g ; [κ, m] ≡ [g ; κ, g ; m]. It is derivable from (unit) and the βs, but its overlaps are not tested there. §18.2 has it as a rule (`--arrow-lift`), and with both flags I also get 0 open.
+- The "before" case has the same rules, since the script does not see gaps. An entry of type ≡ adds only the inverses, which are in the list.
 - *Gl^J.* Disks are constant diagrams, and the reduction of §1 applies to the rows of Gl^J. I agree that it gives the row there vertex by vertex.
+- *§18* ("Build comparison cells for closed binders") is a second argument, merged while this review was being written. It reaches the same conclusion with the same input. **Two of its steps need the reasons of §17:**
+  - It takes the glued arrow apart as (a_C, a_syn, α), with a_C an arrow into U_C. That needs P = U_C ×_{U_C(GA)} G(U_syn), which holds in the covariant case only. In general P is the last structure in the slice C / G(U_syn), and there is no U_C. §17.2 avoids this, because it uses only that U is a last structure in Gl.
+  - It matches the comparison in C with the one in the syntax "since G preserves the finite limits that present both shapes". Both shapes are presented by colimits, which G does not preserve. The match is the computation of §5 above, with m.
 
 ## 7. Open items
 
-| Item | Owner |
-|---|---|
-| (nat) for the terms [κ, m] in Gl^J (§17.6) | "Review the conservativity reduction proof" |
-| Putting §17.4 together with the second clash run | "Build comparison cells for closed binders" |
-
-**A second row exists.** "Build comparison cells for closed binders" was asked for the same row by another thread and wrote one independently, with its own extension of the script (`--arrow-lift`, 281 pairs, 0 open). It is not merged at the time of writing, and I have seen only its summary. It has one rule that §17.4 lacks: naturality in W, g ; [κ, m] ≡ [g ; κ, g ; m]. That rule is derivable from (unit) and the βs, as uniqueness, so no equation is missing. But the list of §17.4 does not test the overlaps of that rule, and the second run does.
+None. (nat) for the terms [κ, m] in Gl^J is recorded as done in §17.6 (Theorem R §4.13, PR 3276). I did not read that part here.

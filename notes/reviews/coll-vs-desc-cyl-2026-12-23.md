@@ -6,8 +6,8 @@
 
 **(a) (coll) from (DESC-lax), for every cosieve pushout.** (DESC-cyl) is not needed for this. The chain is:
 1. (DESC-lax) is input N1 of `universality-carry-over.md`.
-2. With N1, N3 (`alpha-lift-cocartesian.md`), (gen) and (img), (COLL′) holds: κ : K(H_T) → T is invertible for **every** T → I, with no fibration condition on T (`collage-equivalence-new-kernel.md`; the same argument is §6 of `homs-of-glued-objects.md`, written independently).
-3. The bifibration half, H ≃ H_{K(H)}, comes from K §2 (`conjectures/answered/universality-from-descent-kernel-2026-12-23.md`). Its gluing step is (DESC-lax) over the presented collage, and its uniqueness is directed Yoneda for the free algebra. It is also an instance of the graph lemma of `homs-of-glued-objects.md` §§1–2.
+2. With N1, N3 (`alpha-lift-cocartesian.md`), (gen) and (img), (COLL′) holds: κ : K(H_T) → T is invertible for **every** T → I, with no fibration condition on T (`collage-equivalence-new-kernel.md`; the same argument is §6 of `archive/homs-of-glued-objects.md`, written independently).
+3. The bifibration half, H ≃ H_{K(H)}, comes from K §2 (`conjectures/answered/universality-from-descent-kernel-2026-12-23.md`). Its gluing step is (DESC-lax) over the presented collage, and its uniqueness is directed Yoneda for the free algebra. It is also an instance of the graph lemma of `archive/homs-of-glued-objects.md` §§1–2.
 4. *(coll).* Take χ : A → I and f : A₁ → Y, and put C := A ⊔_{A₁} Y.
    - By (COLL′), A ≃ K(H_A).
    - Pushing out along f gives C ≃ K(L), where L is the composite bimodule. The two finite pushouts commute.

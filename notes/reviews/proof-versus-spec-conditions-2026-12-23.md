@@ -30,7 +30,7 @@ F4, F7 and F9 (first part) are gaps of the sheet only. The spec had the conditio
 - By (C1′) every multimap out of (A, W) then factors through A × W, so every interchanger is `inv`, and two-tier L collapses to P.
 
 For singleton blocks the old and the new clause agree. Every use in the notes that I found is at a singleton block, so nothing else changes: `k-core-inputs.md`, `groupoid-core.md`, `truncation-of-initial-models.md` §2, `reviews/globe-test-gt-check`, spec §§9.0, 9.6. The attribution "derives the source clause" of (MIX-intro) (spec §8.1) is also for a block that is a groupoid as a whole.
-The sent prompt `conjectures/outbox/semistrict-surface-heads-r7.md` states the old clause in its list of rules. It has been answered, so it is left as sent. The four r7 answers on file do not mention the clause, `grpd_1` or gap marks (text search), so none rests on the false form.
+The sent prompt `archive/conjectures/retired/semistrict-surface-heads-r7.md` states the old clause in its list of rules. It has been answered, so it is left as sent. The four r7 answers on file do not mention the clause, `grpd_1` or gap marks (text search), so none rests on the false form.
 
 **F2. (PROP).** `property-certificates.md` has the conditions (PC-mark) and (PC-∀). The spec's rule asked only for the cells ζᵢ over the ∃-clauses. Let P(t) := "t carries R", one parameter-free mark clause, with R proof-relevant, for example LAdj. P has no ∃-clause, so the recipe is empty and P passes. But P-evidence is R-evidence, which is not unique. FULL at P then has an ι that is not fully faithful in any model, while (FULL-lift) says that it is.
 

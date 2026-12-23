@@ -1,6 +1,6 @@
 # Reading of the revised r7 prompt: rigid formers
 
-2026-12-22. Subject: the changes that PR 1997 made to `conjectures/outbox/semistrict-surface-heads-r7.md`. They are the marks on Θ (§2.3), "Rigid formers" (§3), items 5 and 8, the paragraph on bodies in §5, and Q1. Compared with the answered analysis, its check, spec §3.9 and `mark-schemes.md` §§2 and 9.6.
+2026-12-22. Subject: the changes that PR 1997 made to `archive/conjectures/retired/semistrict-surface-heads-r7.md`. They are the marks on Θ (§2.3), "Rigid formers" (§3), items 5 and 8, the paragraph on bodies in §5, and Q1. Compared with the answered analysis, its check, spec §3.9 and `mark-schemes.md` §§2 and 9.6.
 
 **Verdict: not ready as PR 1997 left it, ready with the edits made here.** The definition of "neutral" left Q1 false, for a reason the prompt already gives.
 

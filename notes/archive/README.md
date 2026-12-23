@@ -26,6 +26,9 @@ The text of an archived note is not maintained: it describes the design at the t
 - [gray-tensor-agda.md](gray-tensor-agda.md): Agda plan for the Gray tensor of strict ω-categories (ledger E16, closed). Built in `src/CaTTExp/Strict/GrayTensor/`; its only consumer was the uniform-L item E15.
 - [steiner-nu-freeness.md](steiner-nu-freeness.md): Plan for Steiner's freeness theorem in Agda (ledger A5, closed). The result is in `src/CaTTExp/Strict/`.
 
+- [homs-of-glued-objects.md](homs-of-glued-objects.md): encode–decode for glued objects and its consequences. Merged into `descent-and-what-it-gives.md`, with the repairs of its check.
+- [descent-universality-and-circle.md](descent-universality-and-circle.md): universality from the two gluing operations and ΩS¹ ≃ ℤ. Merged into `descent-and-what-it-gives.md` §§4.1, 5.
+
 ## Sections taken out of live notes
 
 Each file here has the same name as a live note, and holds the sections of it that we don't use, with their old numbers. The live note keeps the rest.

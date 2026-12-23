@@ -1,6 +1,6 @@
 # Universality in the new kernel: one derivation from (DESC-po) and (DESC-lax)
 
-*2026-12-23, "Extend classifiers and fibration colimits". Argument level, unchecked as a whole; the parts reused are checked (below).*
+*2026-12-23, "Extend classifiers and fibration colimits". Argument level, unchecked as a whole; the parts reused are checked (below). §1 is also in `descent-and-what-it-gives.md` §5, together with the other consequences of descent; §§2–4 are only here.*
 
 **Sources.**
 - K = `conjectures/answered/universality-from-descent-kernel-2026-12-23.md`, checked in `reviews/universality-from-descent-kernel-check-2026-12-23.md` (§§1, 3, 4, 6, 7 hold, with F3–F6).
@@ -69,7 +69,7 @@ The cartesian statement is the total dual, and it needs both variances of (DESC-
 | **A family over a colimit is given piece by piece, with its total space** | Gluing is (DESC-po) itself. That the total space is the colimit of the pieces is (U1) for pushouts, and (U) for coequalisers and cell attachments | **yes for the total space** (the gluing needs no universality) |
 | **ΩS¹ ≃ ℤ** | Encode–decode with the cover glued by (DESC-po) over S¹ = coeq(1, 1), fibre ℤ, transport +1. Its total space is the coequaliser of ℤ ⇇ ℤ along 1 and +1 by (U) at index dimension 1, and that coequaliser is contractible (a helix). The rest is transport | **yes**, for the contractibility of the total space |
 | **(J2), joins** | A ∗ B = A ⊔_{A×B} B is a pseudo pushout. Encode–decode needs the total space of the code family over the join to be the pushout of the totals, which is (U1). The connectivity estimate then runs on pushouts of totals | **yes** |
-| **Quotients of sets are effective** | *Corrected 2026-12-23* (`yoneda-kan-and-quotients.md` §1): (U) gives the total space over the untruncated coequaliser only. For decidable relations, `homs-of-glued-objects.md` §3.9, with no descent. In general it needs (DESC-trunc) | **decidable: yes; general: no** |
+| **Quotients of sets are effective** | *Corrected 2026-12-23* (`yoneda-kan-and-quotients.md` §1): (U) gives the total space over the untruncated coequaliser only. For decidable relations, `descent-and-what-it-gives.md` §3.9, with no descent. In general it needs (DESC-trunc) | **decidable: yes; general: no** |
 | Disjoint coproducts, 0 ≠ 1, ℕ/ℤ/Bool sets | (coll) as a lemma (N2); no universality | not through (U) |
 | Finite sets and BAut(F) classify | gluing and univalence; (U1) only in the step "a map into BAut(F) is a family", for total spaces over the cells of a presentation | partly |
 | Yoneda; left Kan extension is the Kan extension | `yoneda-kan-and-quotients.md` §§2–3: Yoneda from the data alone; Kan from (U1)⁻ and a localisation | **yes** (Kan modulo one unwinding) |

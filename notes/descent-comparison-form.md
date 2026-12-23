@@ -1,6 +1,6 @@
 # Descent as comparisons: the directed case
 
-*2026-12-23, ledger S109. By "Find what was smuggled into the kernel", at the coordinator's request. It completes `what-could-still-go.md` §2, whose sketch at T = → was wrong (§5). Argument level, **unchecked**. The case ≡ is checked in `reviews/descent-comparison-form-check-2026-12-23.md`. I = ⟦D¹⟧, with ends 0, 1 and generating arrow c. L-forms and fibrations are over the stated base, and "vertical" means over an identity of the base.*
+*2026-12-23, ledger S109. By "Find what was smuggled into the kernel", at the coordinator's request. It completes `what-could-still-go.md` §2, whose sketch at T = → was wrong (§5). Argument level, **checked** by "Extend classifiers and fibration colimits", with one repair in §3.3 step 1, which is made here (`reviews/descent-comparison-form-directed-check-2026-12-23.md` §6). The case ≡ is checked in `reviews/descent-comparison-form-check-2026-12-23.md`. I = ⟦D¹⟧, with ends 0, 1 and generating arrow c. L-forms and fibrations are over the stated base, and "vertical" means over an identity of the base.*
 
 ## 0. Outcome
 
@@ -61,14 +61,14 @@ For a map h : E₀ → E₁ over A, let T E₀ be the free fibration over A on t
 
 *Proof.* A fibration over A is a fibration over S concentrated at the end 1, by composing with the monic fibration ι₁ (Lemma 2). Consider the maps T E₀ → L(η), the end 1, and ĥ : T E₀ → E₁. Both are maps of fibrations over S: arrows of S that start at the end 1 are arrows of A (Lemma 2), and the end 1 of L(η) is T E₀ as a fibration, by (effective). So Lemma 3 applies to L(η) ⊔_{T E₀} E₁, and L(η) → L(η) ⊔_{T E₀} E₁ is a map of fibrations. By the definition of L, L(η) ⊔_{T E₀} E₁ is E₀ ⊗ I with its vertical squares inverted, glued to E₁ along ĥ ∘ η ≡ h. That is L(h), and the map is k_h. ∎
 
-> **Lemma 5.** Let x be the generic point of A, and X the object of arrows of S from (x, 0) to the end 1. There is a map w ↦ (a_w, b_w) from X to pairs of composable arrows x → m → y of A, over the target y, with a cell w ≡ (b_w, 1) ∘ c_m ∘ (a_w, 0) natural in w.
+> **Lemma 5.** Let x be the generic point of A, and X the object of arrows of S from (x, 0) to the end 1. There is a map w ↦ (a_w, b_w) from X to pairs of composable arrows x → m → y of A, over the target y, with a cell w ≅ (b_w, 1) ∘ c_m ∘ (a_w, 0) natural in w.
 
-*Proof.* Work in the context x : A. The free fibration (x, 0) ↓ S on the point (x, 0) has the ends x ↓ A (Lemma 2) and X, with transport t(a) = c ∘ (a, 0). By (universal) it is L(t). Let k_t : L(η) → L(t) be the map of Lemma 4, for η : x ↓ A → T(x ↓ A). The objects of T(x ↓ A) are the pairs (a, b), and t̂(a, b) = (b, 1) ∘ c ∘ (a, 0). The transport of the point 1_x of (x, 0) ↓ S along w is w. Let (a_w, b_w) be the transport of 1_x along w in L(η). Since k_t preserves transport and sends 1_x to 1_x, w ≡ t̂(a_w, b_w). ∎
+*Proof.* Work in the context x : A. The free fibration (x, 0) ↓ S on the point (x, 0) has the ends x ↓ A (Lemma 2) and X, with transport t(a) = c ∘ (a, 0). By (universal) it is L(t). Let k_t : L(η) → L(t) be the map of Lemma 4, for η : x ↓ A → T(x ↓ A). The objects of T(x ↓ A) are the pairs (a, b), and t̂(a, b) = (b, 1) ∘ c ∘ (a, 0). The transport of the point 1_x of (x, 0) ↓ S along w is w. Let (a_w, b_w) be the transport of 1_x along w in L(η). Since k_t preserves transport and sends 1_x to 1_x, w ≅ t̂(a_w, b_w), by the comparison cell of k_t. ∎
 
 ### 3.3 The maps preserve transport
 
 Let n := Φ(h₀, h₁, σ), and c_n its comparison cell, over E ×_S [I, S].
-1. *It is enough to test arrows by the end of their source and target.* E ×_S [I, S] → E is cartesian over the source, so by (universal)⁻ it is the collage of its parts over E₀ and E₁. The part over E₀ is the pullback of a fibration over S along the target, so it is again a collage, of the arrows with target at 0 and at 1. A cell between maps out of a collage is invertible iff it is on both ends, since the inverses of a cell with a side input I are its inverses at the ends (`reviews/colimits-fibre-by-fibre-check-2026-12-23.md`, C-3).
+1. *It is enough to test arrows by the end of their source and target.* E ×_S [I, S] → E is cartesian over the source, so by (universal)⁻ it is the collage of its parts over E₀ and E₁. The part over E₀ is the pullback of a fibration over S along the target, so it is again a collage, of the arrows with target at 0 and at 1. A cell between maps out of a collage is invertible iff it is on both ends and its naturality cell at the generating arrows is (R2 of the α-lift check). The ends alone are not enough: take two maps I → Z. The generating arrows here are the cartesian ones, (e, w ∘ c) → (t e, w), and inside the part over E₀ also (e, w) → (e, c ∘ w). At both, the naturality cell of c_n is the coherence of (tr-comp), which is invertible.
 2. *Source and target at one end.* By Lemma 2 these are arrows of A, and c_n is the comparison of h₀ or of h₁, which is invertible.
 3. *Crossing arrows.* At a generating arrow c_m, c_n is σ, which is invertible. By Lemma 5 every crossing arrow w is a composite of an arrow at 0, a generating arrow and an arrow at 1, naturally in w. The comparison at a composite is the composite of the comparisons, by (tr-comp). So c_n is invertible at w. ∎
 
@@ -85,7 +85,7 @@ Let n := Φ(h₀, h₁, σ), and c_n its comparison cell, over E ×_S [I, S].
 | Shape | an object with cells, and Inv of a map of map objects | each is Inv of a map; (effective) also gives a fibration structure |
 | Span at → | any B ← A → C | the cylinder only. No wanted result uses more (`wanted-results.md` §3.2), and the general span follows |
 
-So the comparison form has the same strength with less text, if the proof is right.
+So the comparison form has the same strength with less text.
 
 ## 4a. What the form says about ⊗
 
@@ -108,6 +108,7 @@ This applies to (DESC) and (DESC-maps) in the same way. I have no model where de
 
 | Item | Owner |
 |---|---|
-| A reading, above all Lemma 4 and §3.3 step 1 | "Extend classifiers and fibration colimits" |
+| A reading | done, "Extend classifiers and fibration colimits" |
+| The form on the sheet, and in Rocq (D3, D4) | "Settle the kernel mark judgment", "Move the formalization to Rocq" |
 | (lax-sq), S113 | "Settle chapter 8's multimap judgment" |
 | Theorem R and canonicity for (universal), (effective) | after the reading, "Build comparison cells for closed binders" |

@@ -15,10 +15,10 @@
 
 Many "derivable" rows have a part that is unknown or outside. The row says which.
 
-1. **No row needs a rule that was removed,** if the unread proof named in point 2 holds. This is as far as sketches can show it.
+1. **No row needs a rule that was removed,** as far as sketches can show it.
 2. **Three things were given up with the reason "no known use", and the literature has a use for each:**
    - *A coinductive object as the target of a first entry.* Use: the walking ω-equivalence. It can be written without such a target (`literature-rows-written-out.md` §1), so the table of places can stay.
-   - *Invertibility of 2-cells of an (∞,1)-category in an inner gap.* Uses: lax and pseudo transformations agree when the target is an (∞,1)-category, and lax functors into an n-category form an n-category. The first is derived without it. The second is derived for n = 1, and for all n by a new proof that is unread (§2.2).
+   - *Invertibility of 2-cells of an (∞,1)-category in an inner gap.* Uses: lax and pseudo transformations agree when the target is an (∞,1)-category, and lax functors into an n-category form an n-category. The first is derived without it. The second is derived for n = 1, and for all n by Proposition D, read twice (§2.2).
    - *Lax functors out of an arbitrary A.* Use: the lax functor classifier. It is a first structure, once a groupoid of objects of A is chosen, for targets of any dimension if associativity is coherent, and for each n if it is directed (`literature-rows-written-out.md` §3).
 3. **One standard construction was refused by the table, and the sheet has changed:** function objects along an exponentiable functor that is not a fibration. The condition on the extended carrier is gone since S126, and for (∞,1)-categories the construction is derived (§2.3).
 4. **The largest gap is of another kind.** No general construction makes an object out of its objects, its homs and their composition when the homs are not sets. Spans, bimodules, Morita categories, relations and Segal objects all ask for it (§2.5). It is not known whether the present rules give it.
@@ -59,7 +59,7 @@ Many "derivable" rows have a part that is unknown or outside. The row says which
 
 *What follows.* **Nothing has to be added.**
 - *The first use is derived* from the datum in the last slot, (tensor), (prod) and full faithfulness tested on objects: `literature-rows-written-out.md` §6. It does not need use_k in an inner gap.
-- *The second use* is Proposition D of `groupoid-on-the-right.md` §9. For (∞,1)-categories it follows from the first (Corollary 12 of the written-out note). For all n there is a new proof in that §9, by induction on cubes, unread. It replaces one with a gap (D-1 of `reviews/wanted-results-literature-check-2026-12-23.md`).
+- *The second use* is Proposition D of `groupoid-on-the-right.md` §9. For (∞,1)-categories it follows from the first (Corollary 12 of the written-out note). For all n it is proved in that §9, by induction on cubes, read twice. This proof replaces one with a gap (D-1 of `reviews/wanted-results-literature-check-2026-12-23.md`).
 
 ### 2.3 Exponentiable functors (B30)
 
@@ -405,7 +405,7 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | Item | Rows | Owner |
 |---|---|---|
 | A. Readers | all "derivable" | §§2, 3 and the sketches of §4: done. A full proof is read when it is written (`wanted-results.md` §3.4) |
-| B. The gap D-1 in Proposition D: a new proof is in `groupoid-on-the-right.md` §9, unread. Left: a reader | D18 | the coordinator is asked to name the reader |
+| B. The gap D-1 in Proposition D: **done**, `groupoid-on-the-right.md` §9, read twice | D18 | – |
 | C. The free ω-equivalence: **written out**, `literature-rows-written-out.md` §§1, 2. Left there: whether every two parallel cells are joined | D22, D23, D24, D31 | this thread |
 | D. An object from its homs: a sub-object with chosen arrows, and the homs of the realisation of a Segal family | A19, C20, C21, C22, D32, D33, E4, H2 | "Extend classifiers and fibration colimits" |
 | E. Exponentiable functors: **done** for (∞,1)-categories (S126). Left: a base with directed 2-cells | B30 | "Make the kernel uniform in CaTT style" |

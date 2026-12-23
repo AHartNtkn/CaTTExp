@@ -177,3 +177,37 @@ Example two_vertices_control : ty_ok TwoV' both = true.
 Proof. vm_compute. reflexivity. Qed.
 Example two_vertices_refused : accepts TwoV' (c_ TwoV' both) both = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(* Shapes standing together at the leaves of one vertex ([leaf_case]): the total
+   cell of D¹ ⊗ D¹. X Y T = 0 1 2, m : (X, Y ▸ T) (3), p p' : ( ▸ X) (4, 5),
+   a : p ⇒ p' (6), q q' : ( ▸ Y) (7, 8), b : q ⇒ q' (9). *)
+Definition Dpq : Ctx K := extend (extend (extend (stars 3) (hom [0; 1] 2)) (hom [] 0)) (hom [] 1).
+Definition pq x y := cs Dpq (hom [] 2) [var 0; var 1; var 2; var 3; var x; var y].
+Definition Dl : Ctx K := extend (extend (extend (extend (extend (stars 3) (hom [0; 1] 2)) (hom [] 0)) (hom [] 0)) (arr (hom [] 0) (var 4) (var 5))) (hom [] 1).
+Definition Tl : Ty K := arr (hom [] 2) (pq 4 7) (pq 5 7).
+Definition al x x' a y := cs Dl Tl [var 0; var 1; var 2; var 3; var x; var x'; var a; var y].
+Definition Dr : Ctx K := extend (extend (extend (extend (extend (stars 3) (hom [0; 1] 2)) (hom [] 0)) (hom [] 1)) (hom [] 1)) (arr (hom [] 1) (var 5) (var 6)).
+Definition Tr : Ty K := arr (hom [] 2) (pq 4 5) (pq 4 6).
+Definition br x y y' b := cs Dr Tr [var 0; var 1; var 2; var 3; var x; var y; var y'; var b].
+Example cell_at_left_leaf : accepts Dl (c_ Dl Tl) Tl = true.
+Proof. vm_compute. reflexivity. Qed.
+Example cell_at_right_leaf : accepts Dr (c_ Dr Tr) Tr = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition Sq : Ctx K := extend (extend (extend (extend (extend (extend (extend (stars 3) (hom [0; 1] 2))
+  (hom [] 0)) (hom [] 0)) (arr (hom [] 0) (var 4) (var 5))) (hom [] 1)) (hom [] 1)) (arr (hom [] 1) (var 7) (var 8)).
+Definition sq_base : Ty K := arr (hom [] 2) (pq 4 7) (pq 5 8).
+(* (m ∘ ⟪p, b⟫) ; (m ∘ ⟪a, q′⟫)  ⇛  (m ∘ ⟪a, q⟫) ; (m ∘ ⟪p′, b⟫) *)
+Definition way2 := then_ (hom [] 2) (pq 4 7) (pq 4 8) (pq 5 8) (br 4 7 8 9) (al 4 5 6 8).
+Definition way1 := then_ (hom [] 2) (pq 4 7) (pq 5 7) (pq 5 8) (al 4 5 6 7) (br 5 7 8 9).
+Definition square : Ty K := arr sq_base way2 way1.
+Example square_control : ty_ok Sq square = true.
+Proof. vm_compute. reflexivity. Qed.
+Example total_cell_D1_D1 : accepts Sq (c_ Sq square) square = true.
+Proof. vm_compute. reflexivity. Qed.
+(* lax, not pseudo: not the other way, and not as ≡ *)
+Definition square_back : Ty K := arr sq_base way1 way2.
+Example square_back_refused : accepts Sq (c_ Sq square_back) square_back = false.
+Proof. vm_compute. reflexivity. Qed.
+Definition square_eqv : Ty K := eqv sq_base way2 way1.
+Example square_eqv_refused : accepts Sq (c_ Sq square_eqv) square_eqv = false.
+Proof. vm_compute. reflexivity. Qed.

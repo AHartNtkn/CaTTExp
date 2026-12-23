@@ -2942,3 +2942,48 @@ The rest is right. The map of pairs P_{Π⊗J} → E_D uses clause 1. The parts 
 *What remains.*
 - **Checked 2026-12-23** (`reviews/desc0-unmarked-check-2026-12-23.md`): the statements read in the paper, with the marking and the variance; a second argument over every globe; and no counterexample found. The exact statement is Loubaton Cor. 4.1.3.30 at n = 1, I = B♭. His proofs were not checked line by line.
 - Done: spec §9.2 step 2 and §9.0 row G⁺ cite row 1(a) with Loubaton Thm 4.1.4.2 and Cor. 4.1.3.30, not "proved over B = D¹ for (∞,1)-fibres, by citation in general". The in-house proof over D¹ remains a second route for (∞,1)-fibres.
+
+## 60. Soundness of the target kernel: the published facts each rule rests on [in-house, 2026-12-23, argument level]
+
+*At the coordinator's request. The kernel meant here has five parts:*
+- *the one coherence rule over contexts with ≡-cells, contracted by (E) (`invertible-cells-by-coherence.md` §2);*
+- *(coh-β) (`canonicity-one-coherence-rule.md`);*
+- *(eqv) with two inverses;*
+- *the core as a limit, whose cone sources are subject to the linear clause and the groupoid clause (`core-and-points-operations.md` §2C);*
+- *the full image Img with (img) and (gen) (`full-image-and-core-draft.md`).*
+
+*Descent is left out until its form is fixed. The reference model is C: Loubaton's inductive (∞,ω)-categories (arXiv:2307.11931), which are presentable (with Goldthorpe, arXiv:2307.00442), cartesian closed, and Gray-biclosed (Campion, arXiv:2311.00205). D and Gl follow as in §§55–57 unless stated.*
+
+**How to read the table.** "Published" names the outside fact that the rule's soundness in C reduces to. "Ours" names the argument in this repository that makes the reduction. Its readers are listed in the separate table below.
+
+| Rule | Published fact used | Ours (the reduction) |
+|---|---|---|
+| (coh), pure part over pasting and planar contexts | CaTT's coherences are sound in weak ω-categories (Benjamin–Finster–Mimram), and pasting diagrams are gaunt objects of C, free on Θ (Loubaton). For the directed side condition: Campion's Gray tensor on strongly loop-free Steiner complexes | the present (coh)/(SLOT-coh) rows: §§2–3, `pseudo-vs-gray.md` Theorem 2, and for planar contexts (Syn-Pair) clause 1, now Lemma P_𝒞 |
+| (coh) over contexts with ≡-cells, step (E) | in an ∞-category, based path spaces Σ_y (u ≃ y) are contractible, and families are invariant under paths (straightening, HTT §3.2). Both are standard | **Lemmas V and W** (`reviews/invertible-cells-by-coherence-check-2026-12-23.md` §2): SC's values are forced, using loop-freeness of 𝔉(Θ₀), and the wider term class reduces to the pure one. Also S1 and S2 of `reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md` |
+| (coh-β) | the same two facts. β is the canonical path from the restriction of the extension to the given section | `reviews/canonicity-one-coherence-rule-check-2026-12-23.md` §2 |
+| (eqv), with two inverses | C is complete: invertible cells of each hom are the paths of its core (Loubaton's definition, via Rezk completeness at each level). Bi-invertibility with separate inverses is a proposition (HoTT book Thm 4.3.2, and the ∞-categorical version). In the inductive C, a cell with inverses up to invertible cells is invertible, since invertibility is decided at a finite level n | S3 of the s6 check (complete models only, never the strict model) |
+| Limits whose entries have sources S(W) | Cat_(∞,ω) is presentable, and a limit-preserving presheaf on a presentable ∞-category is representable (HTT 5.5.2.2). So an entry is sound **iff S preserves colimits in W** | — (this is the criterion itself) |
+| … the **linear clause**: sources built by ⊗, × and ×_G A | the Gray tensor preserves colimits in each variable (Campion; Loubaton). C is cartesian closed. Base change along a map to an ∞-groupoid preserves colimits (Conduché exponentiability, Ayala–Francis arXiv:1702.02681, for ∞-categories) | **the claim "linear Δ(W) gives a colimit-preserving μΔ(W)"** (`core-and-points-operations.md` §2C), read and proved; and ×_G for (∞,ω)-categories: Gepner–Heine arXiv:2608.02592 Thm 1.8.11 |
+| … the **groupoid clause**: entries c_f, r_f, with the free groupoid \|W\| | ∞-groupoids are reflective and coreflective in C (core and groupoidification), so they are closed under colimits, and \|–\| is the left adjoint | that the μ with the entries (c, r) is \|W\|, and that the clause is exactly closure under colimits (§2C, "Is this closure a theorem?") |
+| Img(g), as an initial model | the full sub-(∞,ω)-category spanned by a family of objects exists, as a pullback along the core in the inductive model, and maps into it from a fully faithful X are determined on objects | that the μ with the entry d (source (X × X) ×_{L×L} [⟦D¹⟧, L], which is **not linear**) exists and is the full image. INIT's existence result covers linear signatures only, so this needs its own argument |
+| (gen) | a functor of (∞,ω)-categories that is essentially surjective and fully faithful at every level is an equivalence. In C this is Loubaton's characterisation of equivalences. In D it is the coinductive definition | that Img(ι_B) → B is fully faithful at every level from the entry d (`full-image-and-core-draft.md` §1) |
+| (img) | the core of the full subcategory spanned by a monic family G → Core(L) is G. This is immediate from the pullback description | the monicity condition as stated (Inv(G → G ×_{Core L} G)) is the ∞-categorical monomorphism of spaces |
+
+### Where a rule holds in C only by an argument of ours
+
+These are the ones that need, or have, a second reader.
+
+| Argument | Readers so far | Needs |
+|---|---|---|
+| Lemmas V and W, the wider class of (coh) over ≡-contexts | two: this thread, and "Get the groupoid core by comprehension" (S1, S2) | — |
+| (coh-β) sound and enough | two: this thread, and "Decide whether the kernel needs marks" | — |
+| Linear signatures give colimit-preserving μΔ(W), including the free-algebra step and the localisation to `grpd_k` | one, "Verify the repaired inner interchange proof": correct, with a complete proof (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §2). Precision P1: – ×_G A needs W, or the sort, over G | — |
+| ×_G A preserves colimits for (∞,ω)-categories | the same: **published**, Gepner–Heine arXiv:2608.02592 Thm 1.8.11 (cocartesian fibrations are exponentiable), and a direct proof by the constant presheaf G (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §1) | — |
+| The groupoid clause is exactly closure under colimits, and (c, r) presents \|W\| | the same: correct; the entries (c, r) are a property (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §3) | — |
+| Img(g) exists as the μ with the non-linear entry d, and equals the full image | the same: **not as written.** One map d with c ∘ d ≡ 1 and d ∘ c ≡ 1 is extra data and not a property (P3). With two one-sided inverses it is correct: Img(g) is the factorisation of g in a small-generated factorisation system, and INIT is not needed (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §4) | the repair P3 in `full-image-and-core-draft.md` §1, "Make the kernel uniform in CaTT style" |
+| Img's d gives full faithfulness at every level, for (gen) | partly: `reviews/full-by-image-check-2026-12-23.md` read the earlier form; the same: correct once P3 is applied (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §4) | — |
+
+**What this section changes elsewhere.**
+- For the five parts listed at the top, this table replaces the soundness rows of refl, ind, comp, path, path°, the witnesses, FULL, (G-abs), (GLB), (EQ-pt) and (INV-pt).
+- The other rows (BREP, INIT on linear signatures, lim, (CEN), (SLOT-coh)) stay as in §§2–57.
+- Descent: not covered.

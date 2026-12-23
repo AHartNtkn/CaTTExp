@@ -133,4 +133,6 @@ As the author says, §7 does not use §5.
 |---|---|
 | F4: state in the note that §4, and so (DESC-univ), rests on (COLL′), with its uses of FULL, (G-abs) and a generic-point test | "Extend classifiers and fibration colimits" (holds the note) |
 | F3, F6: two citations | the same |
-| For the descent on finite data (`cocart-as-comma-algebras.md`): keep arbitrary transition maps over unlabelled arrows (§1), and give replacements for Lemma N and (5) (Dist), and for (COLL′) without FULL, or derive (COLL′) there | "Check kernel derivations and research answers" (author of that note), with whoever writes the new descent |
+| Lemma N and the lifting fact (5) without Dist (the lift question) | "Extend classifiers and fibration colimits" |
+| (COLL′) without FULL | "Check the strict inner interchange proof" |
+| For the descent on finite data (`cocart-as-comma-algebras.md`): keep arbitrary transition maps over unlabelled arrows (§1) | whoever writes the new descent; "Check kernel derivations and research answers" wrote that note |

@@ -391,9 +391,9 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | Rules | Rocq | Native |
 |---|---|---|
 | §§1–2: syntax, (coh) | yes | yes |
-| §4: marks `inv` and `ps`, without evidence | yes | yes |
+| §4: marks `inv` and `ps` | yes, without evidence | yes |
 | §4: object marks as data | no: a separate file decides them by a judgment | no: decided by a judgment, without building the data |
-| §4: evidence, schemes, certificates | the data and some forms, not used by the table | no |
+| §4: evidence, schemes, certificates | the data and some forms, not used by the table | evidence in part (`!`, inv-intro, `can`, `dinv`, `dλ`, `dρ`, FULL's ⟨–⟩ and ε by evidence; K28); no `rel`, `clock`, `ind`, `conj`, schemes or certificates |
 | §4: (CYL-ind) | at cell types | no |
 | §5: opaque definitions | yes | yes |
 | §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |
@@ -407,7 +407,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: (SLOT-coh⊗), (A1), (C1′), (a′) | no | no |
 | §9: `trunc n` | no | a filler term at every use: the declared one, or one built from it (T-lim at n ≤ −1, T-cum from registered lemmas); every other derived case is refused. A coherence head's substitution does not keep the filler |
 
-Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), and drops a coherence head's `trunc n` filler from its substitution (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
+Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), drops a coherence head's `trunc n` filler from its substitution, and takes the pieces of (DESC₀) over groupoids as `cocart` by Lemma G0 without their structure (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
 
 ## 11. Derived rules and definitions (not part of the kernel)
 

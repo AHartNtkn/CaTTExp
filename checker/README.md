@@ -139,7 +139,7 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 Not in the slice: diagrams of dimension ≥ 3 and β/η/Λ on cells over
 2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
 variables over cells, coproducts, ⊗ and cotensors in operation sources,
-chapter 8's inner-gap cells, probe pair row, gap marks and n ≥ 1 cuts, DESC beyond discrete colimits with groupoid pieces (and DESC_{k≥1}, DESC-univ, DESC-tr), the evidence layer and (INV-clock).
+chapter 8's inner-gap cells, probe pair row, gap marks and n ≥ 1 cuts, DESC beyond discrete colimits with groupoid pieces (and DESC_{k≥1}, DESC-univ, DESC-tr), the evidence forms `rel` and `clock`, schemes and certificates (the evidence layer is a first slice, K28), and (INV-clock).
 
 ## What the checker accepts beyond the kernel
 
@@ -157,10 +157,18 @@ following, which the kernel does not have (ledger E32; each is owned there):
 - **A coherence head's `trunc n` parameter.** At each use the checker builds
   the filler term and checks its type, but the head's substitution does not
   keep it: the stored term has the object only.
-- **No evidence layer** (S85): a cell that is `inv` only by explicit inverse
-  data cannot feed a premise. This makes the checker weaker, not stronger,
-  except where the object-mark judgment above stands in for evidence (for
-  example vignettes 24 and 29, where (OBJ-k) reads K's `grpd_k` mark).
+- **DESC₀'s pieces are `cocart` on the checker's word** (E32 (9c)). Over a
+  discrete colimit of `grpd_1` objects, each p_j : E_j → A_j is taken as
+  cocartesian by Lemma G0, a derived lemma, without its structure.
+- **The evidence layer is a first slice** (K28, S85). `by(t; e)` carries
+  evidence that t is `inv`, checked structurally: `!`, inv-intro
+  (`inv(t; s, s′, l, r; e_l, e_r)`), `can` for coherence applications, `dinv`,
+  `dλ`, `dρ`, and FULL's ⟨–⟩ and ε by evidence (`uniby`, `epsby`). Not in it:
+  `rel`, `clock`, `ind`, `conj`, schemes and certificates. Where a premise
+  needs a form that is missing, the checker refuses: this makes it weaker,
+  not stronger. The object-mark judgment above is the exception: it stands in
+  for the use_k evidence of a `grpd_k` datum (for example vignettes 24 and 29,
+  where (OBJ-k) reads K's `grpd_k` mark).
 
 Gone since the alignment with the current spec (K27, K33): SUB and its
 core; primitive η, ε⁻, η⁻, β⁻, βC⁻ and cone inverses (the surface names

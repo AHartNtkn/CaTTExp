@@ -23,7 +23,7 @@ Lemma star_rejected G : accept eq_name G star = false.
 Proof. unfold accept, Generic.tree_accept, PlanarRule.globular_half_with, globular_accept. cbn. now rewrite !andb_false_r. Qed.
 Lemma rule_rows k b D ms A d r : rule_name k = Some b -> term_rows K T k (d_ctx D ms (d_ty A d)) = Some r -> arity r = D /\ result r = A /\ is_arrow A.
 Proof.
-  destruct k as [c| | | | |]; try discriminate. intros named. cbn [term_rows with_definitions]. destruct (rule_has_row eq_name eq_sound c) as [iy [r' found]]. rewrite (proj1 apart _ _ _ found). clear iy r' found. cbn [term_rows kernel kernel_rows].
+  destruct k as [c| | | | | |]; try discriminate. intros named. cbn [term_rows with_definitions]. destruct (rule_has_row eq_name eq_sound c) as [iy [r' found]]. rewrite (proj1 apart _ _ _ found). clear iy r' found. cbn [term_rows kernel kernel_rows].
   destruct c as [|[|]|]; try discriminate; cbn [coh_rows_with].
   - destruct ms; [|discriminate]. destruct d as [|G0 ms0 d| | |]; try discriminate. destruct ms0; [|discriminate]. destruct d as [| |A0 d| |]; try discriminate. destruct d as [| | | |keep d]; try discriminate. destruct d; [|discriminate..].
     destruct (full_contraction _ D) as [[[G k] l]|]; [|discriminate]. destruct (_ && _) eqn:test; [|discriminate]. intros [= <-]. cbn. repeat split.

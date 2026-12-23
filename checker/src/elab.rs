@@ -2728,6 +2728,7 @@ impl Elab {
 
     fn item_inner(&mut self, it: &Item) -> R<(Option<TmId>, Option<TyId>)> {
         match it {
+            Item::Coh { name, ctx, ty, via: Some((list, pat)), .. } => self.gcoh(name, ctx, ty, list, pat),
             Item::Coh { name, ctx, ty, .. } => {
                 let (es, names, map) = self.closed_ctx(ctx, false)?;
                 // the type, over the context's variables, then in level form
@@ -2863,6 +2864,233 @@ impl Elab {
     // what it hands the kernel is the table entry (Δ_o, B_o, marks, body),
     // and the kernel's (opq) rule reads only Δ_o, B_o and the marks.
 
+    /// notes/invertible-cells-by-coherence.md §2, "Types with other
+    /// formers": `coh G (Δ) : A via [c₁, …] p(ρ)`. The listed cells are
+    /// contracted in order (y := u, c := refl_u); what is left is Γ₀ with
+    /// κ : Γ₀ → Δ. The pattern p(ρ) is elaborated over Γ₀, p must be a
+    /// pattern (a checked head built from variables and coherences), and
+    /// A[κ] = A₀[ρ] literally. Then G[σ] : A[σ] for σ : Δ, and
+    /// G_beta[τ] : G[κ][τ] ≡ p(ρ)[τ] for τ : Γ₀ (coh-β). Both are
+    /// primitive heads with no body (Store::opqs with `prim`).
+    fn gcoh(&mut self, name: &str, ctx: &[Binder], ty: &Type, list: &[String], pat: &Expr) -> R<(Option<TmId>, Option<TyId>)> {
+        let (vs, imp) = self.open_ctx(ctx)?;
+        let res = self.gcoh_in(name, &vs, &imp, ty, list, pat);
+        self.scopes.pop();
+        res
+    }
+
+    fn gcoh_in(&mut self, name: &str, vs: &[VarId], imp: &[bool], ty: &Type, list: &[String], pat: &Expr) -> R<(Option<TmId>, Option<TyId>)> {
+        let a = self.ty(ty)?;
+        self.ck.check_ty(a)?;
+        if a == self.ck.st.star {
+            return Err("a coherence's type must be a cell type".into());
+        }
+        let n = vs.len();
+        let names: Vec<String> = vs.iter().map(|v| self.ck.st.vars[*v as usize].name.clone()).collect();
+        let mut alive = vec![true; n];
+        let mut sub: HashMap<VarId, TmId> = HashMap::new();
+        for cn in list {
+            let j = names.iter().position(|x| x == cn).ok_or_else(|| format!("{} is not an entry of the context", cn))?;
+            if !alive[j] {
+                return Err(format!("{} is listed twice, or was already substituted", cn));
+            }
+            let mut memo = HashMap::new();
+            let tj = self.ck.st.vars[vs[j] as usize].ty;
+            let tj = self.ck.st.subst_ty(tj, &sub, &mut memo);
+            let (b, x, y) = match self.ck.st.tyd(tj).clone() {
+                Ty::Eqv(b, x, y) => (b, x, y),
+                _ => return Err(format!("the listed cell {} is not of type ≡", cn)),
+            };
+            let mut step = None;
+            for (u, yy) in [(x, y), (y, x)] {
+                let yv = match self.ck.st.tmd(yy).clone() {
+                    Tm::Var(v) => v,
+                    _ => continue,
+                };
+                let Some(i) = vs.iter().position(|&w| w == yv) else { continue };
+                if !alive[i] || i == j {
+                    continue;
+                }
+                // "u does not depend on y", transitively (to a fixed point,
+                // since substituted types may name later entries)
+                let mut dep = vec![false; n];
+                dep[i] = true;
+                loop {
+                    let mut ch = false;
+                    for k in 0..n {
+                        if dep[k] || !alive[k] {
+                            continue;
+                        }
+                        let mut memo = HashMap::new();
+                        let tk = self.ck.st.vars[vs[k] as usize].ty;
+                        let tk = self.ck.st.subst_ty(tk, &sub, &mut memo);
+                        let mut ws = vec![];
+                        self.ck.st.vars_in_ty(tk, &mut ws);
+                        if ws.iter().any(|w| vs.iter().position(|z| z == w).map_or(false, |p| dep[p])) {
+                            dep[k] = true;
+                            ch = true;
+                        }
+                    }
+                    if !ch {
+                        break;
+                    }
+                }
+                let mut ws = vec![];
+                self.ck.st.vars_in(u, &mut ws);
+                self.ck.st.vars_in_ty(b, &mut ws);
+                let bad = ws.iter().any(|w| *w == vs[j] || vs.iter().position(|z| z == w).map_or(false, |p| dep[p]));
+                if !bad {
+                    step = Some((i, u));
+                    break;
+                }
+            }
+            let Some((i, u)) = step else {
+                return Err(format!("the listed cell {} cannot be contracted: neither end is a variable on which the other end does not depend", cn));
+            };
+            let mut s1: HashMap<VarId, TmId> = HashMap::new();
+            s1.insert(vs[i], u);
+            for v in sub.values_mut() {
+                let mut m = HashMap::new();
+                *v = self.ck.st.subst_tm(*v, &s1, &mut m);
+            }
+            sub.insert(vs[i], u);
+            let r = self.ck.st.tm(Tm::Refl(u));
+            sub.insert(vs[j], r);
+            alive[i] = false;
+            alive[j] = false;
+        }
+        // Γ₀: the entries left, ordered by dependency (entries may be
+        // permuted when no dependency is broken)
+        let mut placed: Vec<usize> = vec![];
+        let mut newv: HashMap<VarId, TmId> = HashMap::new();
+        let mut g0: Vec<VarId> = vec![];
+        let kept: Vec<usize> = (0..n).filter(|&j| alive[j]).collect();
+        while placed.len() < kept.len() {
+            let mut progressed = false;
+            for &j in &kept {
+                if placed.contains(&j) {
+                    continue;
+                }
+                let mut memo = HashMap::new();
+                let tj = self.ck.st.vars[vs[j] as usize].ty;
+                let tj = self.ck.st.subst_ty(tj, &sub, &mut memo);
+                let mut ws = vec![];
+                self.ck.st.vars_in_ty(tj, &mut ws);
+                if ws.iter().all(|w| newv.contains_key(w) || !vs.contains(w)) {
+                    let mut memo = HashMap::new();
+                    let t0 = self.ck.st.subst_ty(tj, &newv, &mut memo);
+                    let mk = self.ck.st.vars[vs[j] as usize].marks;
+                    let nv = self.ck.st.fresh_var(&names[j], t0, mk);
+                    let nt = self.ck.st.var(nv);
+                    newv.insert(vs[j], nt);
+                    g0.push(nv);
+                    placed.push(j);
+                    progressed = true;
+                    break;
+                }
+            }
+            if !progressed {
+                return Err("after contraction the entries left do not form a context".into());
+            }
+        }
+        // κ : Γ₀ → Δ, and A[κ]
+        let mut kappa = vec![];
+        for j in 0..n {
+            let t = if alive[j] { newv[&vs[j]] } else {
+                let mut memo = HashMap::new();
+                self.ck.st.subst_tm(sub[&vs[j]], &newv, &mut memo)
+            };
+            kappa.push(t);
+        }
+        let mut memo = HashMap::new();
+        let ak = self.ck.st.subst_ty(a, &sub, &mut memo);
+        let mut memo = HashMap::new();
+        let ak = self.ck.st.subst_ty(ak, &newv, &mut memo);
+        // the pattern, over Γ₀
+        let mut sc = HashMap::new();
+        for &nv in &g0 {
+            let nm = self.ck.st.vars[nv as usize].name.clone();
+            let t = self.ck.st.var(nv);
+            sc.insert(nm, t);
+        }
+        self.scopes.push(sc);
+        let pt = self.expr_want(pat, Some(ak));
+        self.scopes.pop();
+        let pt = pt?;
+        let ptt = self.ck.infer(pt)?;
+        match self.ck.st.tmd(pt).clone() {
+            Tm::Coh(p, _) => {
+                if !self.ck.pure_head(p) {
+                    return Err("the pattern's head has other formers in it; a pattern is built from variables and coherences".into());
+                }
+            }
+            _ => return Err(format!("{} is not a coherence, so it is no instance of a pattern", self.ck.pp(pt))),
+        }
+        if ptt != ak {
+            return Err(format!("after contraction the type is {}, but the pattern has type {}", self.ck.pp_ty(ak), self.ck.pp_ty(ptt)));
+        }
+        // register G over Δ and G_beta over Γ₀
+        let lv = |st: &mut crate::syntax::Store, xs: &[VarId]| -> HashMap<VarId, TmId> {
+            xs.iter().enumerate().map(|(i, x)| (*x, st.lvl(i as u32))).collect()
+        };
+        let reg = |me: &mut Self, nm: &str, xs: &[VarId], ex: Vec<bool>, ty: TyId| -> R<TmId> {
+            let l = lv(&mut me.ck.st, xs);
+            let mut es = vec![];
+            for x in xs {
+                let v = me.ck.st.vars[*x as usize].clone();
+                let mut memo = HashMap::new();
+                let t = me.ck.st.subst_ty(v.ty, &l, &mut memo);
+                es.push(Entry { ty: t, marks: v.marks });
+            }
+            let c = me.ck.st.ctxs.intern(es);
+            let ns: Vec<String> = xs.iter().map(|x| me.ck.st.vars[*x as usize].name.clone()).collect();
+            me.ck.st.ctx_names.entry(c).or_insert(ns);
+            let mut memo = HashMap::new();
+            let tyl = me.ck.st.subst_ty(ty, &l, &mut memo);
+            let o = me.ck.st.opqs.len() as OpqId;
+            let dummy = me.ck.st.lvl(0);
+            me.ck.st.opqs.push(OpqDef { name: nm.to_string(), ctx: c, ty: tyl, body: dummy, inv: false, ps: false, obj: None, explicit: ex.clone(), prim: true });
+            let args: Vec<TmId> = xs.iter().map(|x| me.ck.st.var(*x)).collect();
+            let stub = me.ck.st.tm(Tm::Opq(o, args));
+            let st_ty = me.ck.infer(stub)?;
+            if st_ty != ty {
+                return Err("internal: (opq) at the parameters is not the type".into());
+            }
+            me.defs.insert(nm.to_string(), Def::Let { params: xs.to_vec(), explicit: ex, body: stub });
+            Ok(stub)
+        };
+        // as for coh: the locally maximal entries are the explicit arguments
+        let locmax = |me: &mut Self, xs: &[VarId]| -> Vec<bool> {
+            let mut used = vec![false; xs.len()];
+            for x in xs {
+                let t = me.ck.st.vars[*x as usize].ty;
+                let mut ws = vec![];
+                me.ck.st.vars_in_ty(t, &mut ws);
+                for w in ws {
+                    if let Some(p) = xs.iter().position(|z| *z == w) {
+                        used[p] = true;
+                    }
+                }
+            }
+            used.iter().map(|u| !u).collect()
+        };
+        let _ = imp;
+        let ex = locmax(self, vs);
+        let g = reg(self, name, vs, ex.clone(), a)?;
+        // G[κ] ≡ p(ρ) over Γ₀
+        let o = match self.ck.st.tmd(g).clone() { Tm::Opq(o, _) => o, _ => unreachable!() };
+        let gk = self.ck.st.tm(Tm::Opq(o, kappa));
+        let gkt = self.ck.infer(gk)?;
+        if gkt != ak {
+            return Err("internal: G[κ] does not have type A[κ]".into());
+        }
+        let bt = self.ck.st.ty(Ty::Eqv(ak, gk, pt));
+        self.ck.check_ty(bt)?;
+        let ex0 = locmax(self, &g0);
+        reg(self, &format!("{}_beta", name), &g0, ex0, bt)?;
+        Ok((Some(g), Some(a)))
+    }
+
     fn close_opaque(&mut self, blk: &str, _open_line: usize, end_line: usize, lets: Vec<(String, Item)>) {
         for (lname, it) in lets {
             let t0 = Instant::now();
@@ -2949,7 +3177,7 @@ impl Elab {
         let body_l = self.ck.st.subst_tm(t0, &l0, &mut memo);
         let explicit: Vec<bool> = imp1.iter().map(|x| !x).collect();
         let o = self.ck.st.opqs.len() as OpqId;
-        self.ck.st.opqs.push(OpqDef { name: lname.to_string(), ctx: c, ty: ty_l, body: body_l, inv, ps, obj, explicit: explicit.clone() });
+        self.ck.st.opqs.push(OpqDef { name: lname.to_string(), ctx: c, ty: ty_l, body: body_l, inv, ps, obj, explicit: explicit.clone(), prim: false });
         let args: Vec<TmId> = vs1.iter().map(|a| self.ck.st.var(*a)).collect();
         let stub = self.ck.st.tm(Tm::Opq(o, args));
         // the kernel's (opq) rule at the parameters gives the interface back

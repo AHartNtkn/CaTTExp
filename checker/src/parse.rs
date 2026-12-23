@@ -134,7 +134,10 @@ pub enum Expr {
 #[derive(Clone, Debug)]
 pub enum Item {
     Import(String),
-    Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool },
+    /// `via [c₁, …] p(ρ)`: notes/invertible-cells-by-coherence.md §2, a
+    /// type with other formers: the listed cells are contracted, and the
+    /// contracted type is the pattern p's type at ρ (with its (coh-β))
+    Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool, via: Option<(Vec<String>, Expr)> },
     Let { name: String, ctx: Vec<Binder>, ty: Option<Type>, body: Expr, line: usize },
     Check { ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool, label: Option<String> },
     /// `section S (assumptions)` … `end S` (spec Q3.3 option D)
@@ -210,7 +213,8 @@ impl Parser {
                 let ctx = self.ctx()?;
                 self.expect(":")?;
                 let ty = self.ty()?;
-                Ok(Item::Coh { name, ctx, ty, line, expect_fail: false })
+                let via = self.via()?;
+                Ok(Item::Coh { name, ctx, ty, line, expect_fail: false, via })
             }
             "let" => {
                 let name = self.ident()?;
@@ -231,7 +235,8 @@ impl Parser {
                 let ctx = self.ctx()?;
                 self.expect(":")?;
                 let ty = self.ty()?;
-                Ok(Item::Coh { name, ctx, ty, line, expect_fail: true })
+                let via = self.via()?;
+                Ok(Item::Coh { name, ctx, ty, line, expect_fail: true, via })
             }
             "check" | "fail" => {
                 let label = if let Some(Tok::Str(s)) = self.peek().cloned() {
@@ -262,6 +267,24 @@ impl Parser {
             }
             _ => Err(format!("line {}: unknown item '{}'", line, kw)),
         }
+    }
+
+    fn via(&mut self) -> PR<Option<(Vec<String>, Expr)>> {
+        if !self.is_id("via") {
+            return Ok(None);
+        }
+        self.pos += 1;
+        self.expect("[")?;
+        let mut names = vec![];
+        while !self.is_sym("]") {
+            names.push(self.ident()?);
+            if self.is_sym(",") {
+                self.pos += 1;
+            }
+        }
+        self.expect("]")?;
+        let e = self.expr()?;
+        Ok(Some((names, e)))
     }
 
     pub fn ctx(&mut self) -> PR<Vec<Binder>> {

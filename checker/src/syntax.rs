@@ -318,6 +318,9 @@ pub struct OpqDef {
     pub obj: Option<Marks>,
     /// explicit parameters, for printing
     pub explicit: Vec<bool>,
+    /// a primitive with no body: a coherence over a type with other
+    /// formers (`via`), or its (coh-β). Never unfolded.
+    pub prim: bool,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -905,6 +908,9 @@ impl Store {
             let mut any = false;
             let next = self.map_tm(cur, 0, &mut |st, n, _| {
                 if let Tm::Opq(o, a) = n {
+                    if st.opqs[*o as usize].prim {
+                        return None;
+                    }
                     any = true;
                     let b = st.opqs[*o as usize].body;
                     Some(st.inst_tm1(b, a))

@@ -1,0 +1,56 @@
+-- Vignette 52 (experimental, local branch). The rule for types with other
+-- formers (notes/invertible-cells-by-coherence.md §2): `coh G (Δ) : A
+-- via [c₁, …] p(ρ)` contracts the listed cells of type ≡ (y := u,
+-- c := refl_u), leaving Γ₀ with κ : Γ₀ → Δ. The pattern p(ρ) is read over
+-- Γ₀, p must be a pattern (variables and coherences only), and A[κ] must
+-- be p's type at ρ literally. Then G[σ] : A[σ], and (coh-β) is the head
+-- G_beta over Γ₀ : G[κ] ≡ p(ρ).
+import "51-cohinv.ktt"
+
+-- §2 "Why (coh-β)": over x, w : x ≡ x, y, c : x ≡ y the rule gives
+-- q : x ≡ y, and (coh-β) says that q is refl at y := x, c := refl
+coh q (x : *) (w : x == x) (y : *) (c : x == y) : x == y via [c] rfl(x)
+check "q at refl is refl" (x : *) (w : x == x) : q(w, refl(x)) == rfl(x) := q_beta(w)
+
+-- §4: induction is one instance. A motive with another former in it: an
+-- opaque head Fo (one that no pattern knows), at an arrow h : y → z
+-- whose source moves along c
+opaque Fb
+let Fo {x z : *} (f : x -> z) : x -> z := comp(f, id(z))
+end Fb
+coh one (a b : *) (u v : a -> b) (m : u -> v) : u -> v
+coh J (x z : *) (y : *) (c : x == y) (h : y -> z) (d : Fo(h) -> Fo(h)) : Fo(h) -> Fo(h)
+  via [c] one(d)
+check "J at refl is d, up to one coherence" (x z : *) (h : x -> z) (d : Fo(h) -> Fo(h))
+  : J(refl(x), d) == one(d) := J_beta(d)
+-- comp(d) is (coh-β) followed by this one coherence (a pattern)
+coh one_d (a b : *) (u v : a -> b) (m : u -> v) : one(m) == m
+check "the second step of comp(d)" (x z : *) (h : x -> z) (d : Fo(h) -> Fo(h)) : one(d) == d := one_d(d)
+-- J at any c, used as a cell
+check "J along c" (x y z : *) (c : x == y) (h : y -> z) (d : Fo(h) -> Fo(h)) : Fo(h) -> Fo(h)
+  := J(c, d)
+-- the listed order: contract c in the other direction (c : y == x)
+coh J' (y z : *) (x : *) (c : y == x) (h : y -> z) (d : Fo(h) -> Fo(h)) : Fo(h) -> Fo(h)
+  via [c] one(d)
+
+-- no contraction (Θ ≠ Δ only): a coherence at a type with an opaque term,
+-- an instance of the associator pattern
+coh asc (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : comp(comp(f, g), h) -> comp(f, comp(g, h))
+coh ascF (x z : *) (f : x -> z) (w : *) (g : z -> w) (v : *) (k : w -> v)
+  : comp(comp(Fo(f), g), k) -> comp(Fo(f), comp(g, k)) via [] asc(Fo(f), g, k)
+
+-- refused
+-- the listed cell must contract
+fail coh nc (x : *) (w : x == x) : w == w via [w] rfl(x)
+-- after c, the cell d : x ≡ x does not contract
+fail coh two' (x y : *) (c d : x == y) : c == d via [c, d] rfl(x)
+-- the pattern's type must be the contracted type literally
+fail coh wrong (x z : *) (y : *) (c : x == y) (h : y -> z) (d : Fo(h) -> Fo(h)) : Fo(h) -> Fo(h)
+  via [c] rfl(x)
+-- the pattern must be a coherence
+fail coh notpat (x z : *) (f : x -> z) : x -> z via [] Fo(f)
+-- … and a pattern: J has an opaque head in its type
+fail coh notpat2 (x z : *) (h : x -> z) (d : Fo(h) -> Fo(h)) : Fo(h) -> Fo(h) via [] J(refl(x), d)
+-- c is in the other end
+fail coh dep (x : *) (y : *) (c : x == y) (e : y == y) : x == y via [e] rfl(y)

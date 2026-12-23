@@ -199,16 +199,6 @@ conditions = [
 # ---- Schemes (chapter 3) ----
 
 [[rule]]
-name = "scheme declarations"
-read = "437b221cea1a"
-proof = "notes/scheme-declarations.md"
-proves = "**(COH₁).**"
-where = ["*No scheme marks its own ∀-parameters:*"]
-conditions = [
-  { proof = "names occur only as ∃-clause marks and as the scheme a ∀-clause concludes, never in its parameter context Π, in a clause type or in the term s, also not inside a former there", rule = "occur only as ∃-clause marks and as the R of a ∀-clause, never in Π, in a clause type or in s, also not inside a former there", in = "notes/mark-schemes.md" },
-]
-
-[[rule]]
 name = "S-mark"
 read = "33669e9c192a"
 proof = "notes/mark-schemes.md"
@@ -217,13 +207,13 @@ none = "It reads the evidence that the context gives to a marked variable."
 
 [[rule]]
 name = "S-intro"
-read = "eb6191835df1"
+read = "50d236bc4515"
 proof = "notes/mark-schemes.md"
 proves = "4. **(S-intro).**"
 conditions = [
   { proof = "Only for schemes without ∀-clauses, as §2 already requires", rule = "P has no ∀-clause with parameters;" },
   { proof = "Given cells with the clause types and evidence eᵢ for the marked clauses", rule = "a cell for each ∃-clause," },
-  { proof = "A parameter-free mark clause of Q needs a member, as an ∃-clause's mark does.", rule = "with evidence for its marks and for each parameter-free mark clause", in = "spec/03-invertibility-markings.md" },
+  { proof = "Clause cells with evidence for their marks, parameter-free mark clauses included", rule = "with evidence for its marks and for each parameter-free mark clause", in = "spec/03-invertibility-markings.md" },
 ]
 
 [[rule]]
@@ -237,70 +227,54 @@ conditions = [
 
 [[rule]]
 name = "S-∀"
-read = "0f2f4365582e"
+read = "ac6991109fb0"
 proof = "notes/mark-schemes.md"
 proves = "3. **(S-∀).**"
 conditions = [
   { proof = "applied to the interpretation of the given Π-instance", rule = "δ a substitution into the clause's Π" },
-  { proof = "**No name of 𝒩 marks a parameter of a ∀-clause** (condition S1, PR 2409)", rule = "*No scheme marks its own ∀-parameters:*" },
+  { proof = "**No name of 𝒩 marks a parameter of a ∀-clause** (condition S1, PR 2409)", rule = "No mark of a stage occurs in a parameter Π of its own ∀-clauses." },
 ]
 
 [[rule]]
-name = "S-coh₁"
-read = "eceb060ab04a"
-proof = "notes/cylinder-induction.md"
-proves = "**Theorem 9 [argued;"
+name = "FIB-coind"
+read = "ffb740e9eade"
+proof = "notes/reviews/fixed-marks-kernel-check-2026-12-23.md"
+proves = "The repaired rule is sound wherever Theorem 9.5′"
+where = ["- *Certificates.* A certificate is a finite set of templates.", "- *Members.* A member is", "- *Complete* evidence, and every term, contains no instance", "They are read in stages:"]
 conditions = [
-  { proof = "only if it has no ∀-clause at all, neither one with parameters nor a parameter-free mark clause", rule = "P has no ∀-clause at all (none with parameters, and no parameter-free mark clause)", in = "notes/scheme-declarations.md" },
-  { proof = "every scheme named anywhere in its clauses, inside formers included, passes too", rule = "and neither has any scheme that its clauses name, inside formers included", in = "notes/scheme-declarations.md" },
-  { proof = "each clause cell can be chosen as a coherence-case coh over Dⁿ⁻¹", rule = "every clause cell can be chosen as a coherence of the coherence case", in = "spec/03-invertibility-markings.md" },
-]
-
-[[rule]]
-name = "certificates"
-read = "44b3b930bf6c"
-proof = "notes/mark-schemes.md"
-proves = "6′. **Certificates.**"
-where = ["*Certificates.* A certificate is a finite set of templates."]
-conditions = [
-  { proof = "Certificates conclude only schemes without ∀-parameters", rule = "no ∀-clause of Q has parameters, because a recipe proves nothing for one" },
-  { proof = "whose marked clause cells are again instances of 𝒮, generic towers, or coherence-case cells", rule = "A member is an instance of a template of the certificate (possibly suspended), a cell of the coherence case, a clause cell of a generic cell" },
-  { proof = "guardedness of certificates", rule = "It never occurs inside other evidence", in = "notes/collage-rule.md" },
-  { proof = "In particular no projection and no (S-∀) is applied to an instance.", rule = "and not under a projection, (S-∀), `ind` or a derived rule", in = "notes/reviews/fixed-marks-kernel-check-2026-12-23.md" },
-  { proof = "**No \"former applied to members\".**", rule = "A former is not applied to an instance.", in = "notes/reviews/fixed-marks-kernel-check-2026-12-23.md" },
-]
-
-[[rule]]
-name = "PROP"
-read = "77121dcef7f6"
-proof = "notes/property-certificates.md"
-proves = "A **property certificate** for P is an invertible 1-cylinder of substitutions over Δ_P²"
-conditions = [
-  { proof = "**(PC-inv)** evidence that every ζ_i is `inv`", rule = "recipe the ζᵢ, with inv members" },
-  { proof = "the clause mark Q_i must be a property: a base property mark (inv, ps, grpd_k) or a scheme with its own property certificate", rule = "every scheme that marks an ∃-clause of P, or is the R of a ∀-clause of P, is a property" },
-  { proof = "for each ∀-clause \"∀ δ : Π′, s carries R\", R must likewise be a property", rule = "or is the R of a ∀-clause of P, is a property" },
-  { proof = "The certified set is the **greatest** fixed point over the finite graph of declarations", rule = "The last condition is read as a greatest fixed point over mutually declared schemes." },
+  { proof = "with Q one of `cocart`, `cart`, `dist`, `dist-pres`, `cc` over a base T, and a recipe", rule = "Q one of cocart, cart, dist, dist-pres, cc" },
+  { proof = "for each cell that Q asks for, a term over Θ", rule = "a term over Θ for each cell that Q asks for" },
+  { proof = "for each `inv` or `ps` that Q asks for, complete evidence over Θ", rule = "complete evidence for each `inv` or `ps`" },
+  { proof = "for each clause \"for all δ, …\", the same three things over Θ, δ", rule = "for each clause \"∀ δ : Π, …\" the same over Θ extended by δ" },
+  { proof = "*with its mark as a hypothesis*", rule = "with δ's marks as hypotheses", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
+  { proof = "None can be empty, so **F3 is met**", rule = "No clause is left unfilled.", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
+  { proof = "In particular no projection and no (S-∀) is applied to an instance.", rule = "so no projection, (S-∀) or former is applied to one" },
+  { proof = "κ is a displayed limit comparison *with complete evidence*", rule = "a member moved along a displayed limit comparison that has complete evidence", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
+  { proof = "The marks are read in three stages", rule = "`cocart` and `cart` without (CF-wh); `dist`; then `dist-pres`, (CF-wh) and `cc`" },
+  { proof = "A clause type may mention evidence of an earlier stage only.", rule = "No mark of a stage occurs in a parameter Π of its own ∀-clauses." },
+  { proof = "instances of templates of an earlier stage count as finished in later stages", rule = "Instances of templates of an earlier stage count as finished in later stages.", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
+  { proof = "a definition may be used only after it is checked", rule = "one in an opaque definition only after the definition is checked", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
 ]
 
 [[rule]]
 name = "CYL-ind"
-read = "02ae4d2d9d6e"
+read = "1f9996c9cad1"
 proof = "notes/kernel-soundness.md"
 proves = "4. *ind(d) is the transport.*"
 conditions = [
   { proof = "*Every cell of c is an equivalence of Gl.*", rule = "Here c is an `inv` cylinder over the identity of the boundary of B" },
-  { proof = "So step 2 needs the comparison at every user scheme", rule = "q is present only if a and b carry evidence e and e′ for a scheme, or are themselves comparisons" },
-  { proof = "Gap marks and the bare atom are excluded by the scan.", rule = "No part of A that depends on b, c or q may be a gap mark" },
+  { proof = "every mark is a property, so nothing is compared", rule = "No comparison of the evidence at b with that at a is asked, because every mark is a property.", in = "notes/fixed-marks-kernel.md" },
+  { proof = "Gap marks and the bare atom are excluded by the scan.", rule = "No part of A that depends on b or c may be a gap mark" },
 ]
 
 [[rule]]
 name = "(CYL-ind) on telescopes"
-read = "9f3b95c28300"
+read = "db034cf53472"
 proof = "notes/cylinder-induction.md"
 proves = "**Proposition 0 [argued, checked].**"
 where = ["(CYL-ind) holds with E_δ in place of E_a"]
 conditions = [
-  { proof = "q⃗ has one comparison for each entry of Π marked by a proof-relevant scheme", rule = "q⃗ has one comparison over c for each entry of Π marked by a scheme" },
+  { proof = "every mark is a property, so nothing is compared", rule = "No comparison of the evidence at b with that at a is asked, because every mark is a property.", in = "notes/fixed-marks-kernel.md" },
   { proof = "The parts of A that depend on E_δ mention no gap mark and no bare object atom (C2).", rule = "by induction on the entries, with the same condition on A" },
 ]
 
@@ -448,11 +422,11 @@ conditions = [
 
 [[rule]]
 name = "FULL-form"
-read = "23308f0df36d"
+read = "181d70706ab2"
 proof = "notes/marks-soundness.md"
 proves = "Interpret Full(L; x. c ms) as L_S := L_𝔄"
 conditions = [
-  { proof = "**S is replete**, i.e. a union of components of the object space", rule = "each a cell mark, an object mark or a property scheme (§4)" },
+  { proof = "**S is replete**, i.e. a union of components of the object space", rule = "each a cell mark, an object mark, a gap mark or a fibration mark (§4)" },
   { proof = "and that x occurs in c (ledger S93", rule = "x occurs in c, and is c's only bound variable", in = "spec/06-limits-representables.md" },
 ]
 
@@ -498,7 +472,7 @@ conditions = [
 
 [[rule]]
 name = "FIB-tr"
-read = "774cca366d9c"
+read = "4be2b32c4cbd"
 proof = "notes/kernel-soundness.md"
 proves = "tr_c is the third component, the restriction of the straightened functor along c."
 conditions = [
@@ -514,12 +488,12 @@ none = "It has no premise beyond those of (FIB-tr)."
 
 [[rule]]
 name = "tr-lift"
-read = "c687d483bbd5"
+read = "a2d336140c39"
 proof = "notes/kernel-shortcuts.md"
 proves = "> **Claim.** Given (FIB-tr) and (tr-mark), (tr-lift′) is equivalent to (tr-lift) with (tr-cc)."
 conditions = [
   { proof = "(tr-lift′)  θ : pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s), distinguished", rule = "e complete evidence that χ is distinguished:  (LIFT) for" },
-  { proof = "e must be complete, with no corecursive instance of a cyclic certificate inside it", rule = "*Complete* means that no corecursive instance of a cyclic certificate occurs in e.", in = "notes/kernel-soundness.md" },
+  { proof = "e must be complete, with no corecursive instance of a cyclic certificate inside it", rule = "*Complete* means that no instance of a certificate that is still being defined occurs in e.", in = "notes/kernel-soundness.md" },
   { proof = "The premise is now the whole family, distinguished", rule = "A family of cells indexed by W is distinguished if its components are, and its naturality cells at the cells of W are distinguished in the hom fibration.", in = "notes/kernel-soundness.md" },
 ]
 

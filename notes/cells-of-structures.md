@@ -90,6 +90,14 @@ Here υ ∘ w is the cell of structures with the components e ∘ w and the inte
 ```
 In words, this says that ⟦Dʲ⟧ ⊗ I with its sides collapsed is ⟦Dʲ⁺¹⟧. The case above does not give it for j ≥ 2: in §3 one can decorate the cells of dimension ≥ 3 in place of 2, and then the 1-cell case holds and the case j = 2 fails [sketch].
 
+**With connections, the second case is enough for the lax square [argued].** `connections-from-descent.md` derives the squares whose filler is a unit or a composition from (DESC) at →. Take a lax square with sides f, g, k_u, k_v and φ : f ; k_v → k_u ; g. In [I, A] it is the composite of three arrows:
+```
+f  →  f ; k_v        a square with sides 1 and k_v, whose filler is a composition
+f ; k_v  →  k_u ; g      [φ], the second case at j = 1: equal ends
+k_u ; g  →  g        a square with sides k_u and 1, whose filler is a composition
+```
+Its interchange cell is φ, up to units. So with descent the kernel would need only the second case, which has no formula for the sides: **a cell between the last entries of two structures that agree elsewhere gives a cell between their lifts.** In terms of objects: ⟦Dʲ⁺¹⟧ is the tensor suspension of ⟦Dʲ⟧. This is the smallest form that I see, and it uses two things to be settled: that the derivation from descent does not use a definition of Fib that mentions a connection, and the laws of the composite (uniqueness), which (unit) at w has to give.
+
 **Conjecture.** The 1-cell case and this case, for every j, give the comparison ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ for all disks, and with it all transfor forms of ch. 5. *Reason:* ⟦Dʲ⁺¹⟧ is then the tensor suspension of ⟦Dʲ⟧, so every disk is built from I by ⊗ and pushouts, and maps out of tensors of these are computed by currying and the lax square.
 
 **Is it a rule for its own sake?** The test of standard 14:

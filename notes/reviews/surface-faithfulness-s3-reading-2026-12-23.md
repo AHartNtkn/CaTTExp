@@ -133,3 +133,50 @@ The condition, Δ = Δ₀[a] and Δ′ = Δ₀[a′] with a ≈ a′ over Γ, is
 ### Effect on my dimension-3 search
 
 If §1.1 stands with the user writing splittings, or with restricted insertion, Theorem G and its inputs are not used, and neither are (CL), (LF), (LF-χ) and T-1. The search is then moot for Theorem F. It still checks a coherent choice for an elaborator that does insert splittings without restriction (N1). It is with "Settle what the surface may identify", who can pause it.
+
+## Addendum 2: (P)'s hypotheses against the round-6 follow-up, and the templates j⁺ against (FIB-coind)
+
+*2026-12-23, same reader, at the coordinator's request.*
+
+### (P) as the follow-up states it (`conjectures/answered/semistrict-surface-heads-r6-followup-2026-12-22.md`, §1 and §3.1)
+
+| What the note needs | What the follow-up says | Match |
+|---|---|---|
+| any finite pure computad, with loops, identity boundaries and compound boundaries | "Let D be **any** finite raw pure computad, with its actual attaching terms" (§1). Raw substitutions "including a map to a context with compound attachments" (§3.1) | ✓ |
+| marked variables | "A mark on a variable may be forgotten here" (§1). "Forgetting input marks … is safe in that direction. Restoring them preserves the evidence" (§3.2) | ✓, which is P1 as written in PR 2590 |
+| two raw cells with the same quotient and fixed boundary are joined | "A raw tuple with exactly the prescribed quotient has the constant decoration. Two such configurations can be joined, and every prescribed boundary of joins can be filled" (§3.1) | ✓, which is exactly the collapse lemma's step 3 |
+| substitution carries joins | "the tuple, its path and all its joins reindex together" (§3.1) | ✓ |
+| **unconditional** | "**conditional on** the arity, model structure and chart resolution inputs" (§0, item 1), that is AU and WD, with the correction for action on constants | **the note must say "conditional on AU and WD"** (§4 row 1 lists them as inputs, but §3.1 quotes (P) without them) |
+| V_∞'s equality is that of ≈ | "These are auxiliary theories. Their equations include the required pure equations. **Equality in them need not be the least R6 relation**" (§1) | **only the direction ≈ ⇒ equal value holds.** See H1 |
+| a statement about joins, not literal identities | "**Scope.** This is a homotopy-fibre version … It does not prove that e_∞ is a trivial fibration … Nor may one transport an arbitrary unlabelled loop as though it had that square" | ✓ for the collapse lemma: κ[σ₀] has literally the value 1, so its decoration is constant, not an unlabelled loop |
+
+**H1. Lemma N uses the converse direction.**
+- Lemma N says each boundary of nf Θ is **≈** to Θ's. But L(w) is only known to have the same V_∞-value as w, and the follow-up warns that V_∞ may identify more than ≈ (identity prescription, padding, changes of a generic type).
+- **Repairs**, either of them:
+  - weaken to "has the same V_∞-value", and let the elaborator insert the decorated comparison, given by (P), for θ's entries. This is one more insertion, contractible, and it does not touch legs;
+  - show that the extra identifications of V_r on pure terms are instances of (U) and (A). Then V_∞-equality on pure terms is ≈.
+- The collapse lemma, Theorem F part 1, and §3.4 step 2 use only ≈ ⇒ equal value, which holds. **So §3.1 stands, quoted with "conditional on AU and WD".**
+
+### The templates j⁺ against (FIB-coind) (spec §3.9)
+
+The grammar is checked clause by clause.
+- **Context:** (Θ_j, s″, c) with c marked `inv`. Hypothesis marks are allowed. ✓
+- **Conclusion:** "s″ carries Q", a fibration mark, never `inv`. So "No Inv templates" holds. ✓
+- **Cells:** j's recipe cells moved by lids along c. These are terms with no instance of a template being defined, because j's have none, and lids add only (CYL-ind) and comp. ✓
+- **`inv`/`ps` evidence:** moved by conj. Conj of complete evidence is complete. ✓
+- **Members `inst k⁺ (σ, s′, c′)`:**
+  - the conclusion is at s′, the cell the clause names, as written ✓;
+  - the arguments, including c′, are complete evidence, built from the variable c and pure comparisons ✓;
+  - k⁺ is a template of the same certificate, which a member may instantiate ✓;
+  - the stage is k's stage ✓.
+- **`plain e` members:** `plain (conj(c; e))`. ✓
+- **The set stays finite** (one j⁺ for each j), and the stages are unchanged. ✓
+- **Joins:** (S-conj), as PR 2590 now says. ✓
+
+**So j⁺ passes the checker's grammar wherever j does**, with two precisions to write in:
+- **C1. Members of ∀-clauses.** "δ is moved back along c first" must produce a member `inst k⁺ (σ(δ₀), s′, ĉ)`, with ĉ : δ₀ ⇝ δ the cylinder over c. It must not be j's member at δ₀ moved to δ: the grammar allows moving a member only along a *displayed limit comparison*, and a cylinder c is not one. This is the same pattern as `inst(ind(…))` in spec §3.9.
+- **C2. The base.** If the conversion also changes the base T of Q, c must be a cylinder of the pair (s, T), and j⁺'s context must carry the moved base. Otherwise "s″ carries Q over T" is ill-typed.
+
+| Item | Owner |
+|---|---|
+| "conditional on AU and WD" in §3.1; H1; C1; C2 | "Verify coherence for homwise Steiner diagrams" (author) |

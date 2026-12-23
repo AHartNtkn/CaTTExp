@@ -6,6 +6,10 @@
 //! its own. The interchanger's dual is the reverse interchanger, which it
 //! refuses: in the first gap interchange points the other way.
 //!
+//! The head is also checked as itself, since it is a term of the theory in
+//! its own right; soundness needs only the dual (review N-1). A coherence
+//! meant for the first gap is written with gap-0 entries, as ichfirst is.
+//!
 //! The dual of a globular pasting context x₀, (x₁, f₁, Θ₁), …, (xₙ, fₙ, Θₙ)
 //! is xₙ, (xₙ₋₁, fₙ, Θₙ), …, (x₀, f₁, Θ₁): the 1-cells reversed, each
 //! branch Θᵢ above fᵢ kept as it is.
@@ -112,6 +116,11 @@ impl Checker {
                 let b2 = self.op_ty(b, inv)?;
                 let (s2, u2) = (self.op_tm(s, inv)?, self.op_tm(u, inv)?);
                 Ok(self.st.arr(b2, s2, u2))
+            }
+            // ≡ between objects reverses like an arrow between objects (N-2)
+            Ty::Eqv(b, s, u) if b == star => {
+                let (s2, u2) = (self.op_tm(s, inv)?, self.op_tm(u, inv)?);
+                Ok(self.st.ty(Ty::Eqv(star, u2, s2)))
             }
             Ty::Eqv(b, s, u) => {
                 let b2 = self.op_ty(b, inv)?;

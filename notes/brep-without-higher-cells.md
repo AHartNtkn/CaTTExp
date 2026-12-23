@@ -34,7 +34,7 @@ A **cone context** Φ over Γ, Δ, with a variable apex W, has entries
 - u, v are parallel cells of maps W → T, built from the earlier entries by composition with terms over Γ, Δ on the side of T, and by coherences. The apex W does not occur in them in any other way.
 - With multimaps, e may be (A, W, B ▸ T), with A, B over Γ. It may also be e : A × W → T. The second form replaces the label `mix(A|W)`, by (×-out), and is all that A\ᵐC needs.
 - *Over a groupoid.* Let K be an object over Γ with its `grpd_1` datum, and X → K a map over Γ. After an entry k : W → K, an entry e : X ×_K W → T is allowed. A × W is the case K = ⊤. It gives the functions between the members of a family over K.
-- *One form for all of these* (`core-and-points-operations.md` §2C, unchecked). An entry e : S(W) → T is allowed for S(W) = μΔ′(W), where W is a parameter of the signature Δ′ and occurs *linearly*: the source of each entry of Δ′ contains W or the sort exactly once, as an input of a multimap, as the factor of A × –, or as the factor of – ×_K A over a groupoid K. One exception: Δ′ may ask that every k-cell of its sort X comes from a cell of type ≡, by two entries over [⟦Dᵏ⟧, X] with its universal cell f : x → y, namely c : x ≡ y and |c| ≡ f. A map W → K used in S(W) is an earlier entry of the cone. The four sources above are cases, and |W|, the free groupoid on W, is a new one. It gives the core.
+- *One form for all of these* (`core-and-points-operations.md` §2C, unchecked). An entry e : S(W) → T is allowed for S(W) = μΔ′(W), where W is a parameter of the signature Δ′ and occurs *linearly*: the target of each entry of Δ′ is its sort X, and the source contains W or X exactly once, as an input of a multimap, as the factor of A × –, or as the factor of – ×_K A over a groupoid K. One exception: Δ′ may ask that every k-cell of its sort X comes from a cell of type ≡, by two entries over [⟦Dᵏ⟧, X] with its universal cell f : x → y, namely c : x ≡ y and |c| ≡ f. A map W → K used in S(W) is an earlier entry of the cone. The four sources above are cases, and |W|, the free groupoid on W, is a new one. It gives the core.
 - *Boundaries.* With several sources, a boundary u or v may also use maps S(W) → S′(W) that are natural in W, on the side of the apex. *Example:* inverse data for a map m : A → C over a groupoid K (`full-by-image.md` §4) have an entry s : W ×_K C → A, and one of the two cells needs s after W ×_K m : W ×_K A → W ×_K C. The maps needed so far are: S applied to parameters, the projections of ×, and the operations of Δ′, such as η : W → |W|.
 
 *Model.* Φ(–) is represented by a finite limit: start with the product of the T's (with (A \ T) / B, or the exponential, for these forms), and for each r take the pullback of [⟦Dᵏ⟧, T] along (u, v). For r of type ≡ take the object of invertible cells in its place. So no new limits arise. For the entry over K the representing object is the exponential in the slice over K. It exists because every map into a groupoid is exponentiable, so X ×_K – preserves colimits of objects over K.
@@ -131,14 +131,23 @@ Neither has a cell entry, so there is no boundary at all. ℕ, ℤ, lists, trees
 
 ## 5. Signatures over a base
 
-A sort over B with its base parts (d♭, d°, β♭, r°) becomes ordinary entries (S2 of the check):
-- p : X → B;
-- for an operation d : S → T, a cell d ; T(p) ≡ S(p) ; d♭, with d♭ : S[B] → T[B] over Γ;
-- for a cell r : u → v, the same one level up.
+> **Correction (2026-12-23).** An earlier version said that a sort over B is only a way to write entries p : X → B and d ; T(p) ≡ S(p) ; d♭, and that an initial model exists for any entries with `lim` targets. The second claim is false, so the kernel must check the first form.
 
-A model of the extended signature is a model with a model morphism to the base model t, so its initial model is the relative one. The targets T[B] are over Γ, so they are `lim`. T(p) is the action of a `lim` expression on a map, which every former in `lim` has. So the six clauses for base parts leave the rule, and are a way to write entries.
+*Counterexample.* Take Δ = (X, a : ⊤ → X, p : X → Z), with Z over Γ. A model morphism keeps the point a ; p of Z, up to ≡. If Z has two points that are not joined, there is no initial model. The target Z does not depend on X, and a constant target does not preserve limits.
 
-*Correction to an earlier condition.* An entry labelled over a base had to have a labelled base part. Now an entry d ; T(p) ≡ S(p) ; d♭ with d invertible is an entry like any other, whose models may be few. An initial model exists in any case, since every target is `lim`.
+So an entry with an object over Γ in its target needs a value in a fixed model. This is what the base model t is for:
+
+    sort        X : ⋆,  p : X → B                                    t_X := B
+    operation   d : S → T,  d° : d ; T(!) ≡ S(!) ; t_d               t_d : S[t] → T[t] over Γ
+    cell        r : u → v (or u ≡ v),  r°, the same one level up     t_r of the same kind over Γ
+
+Here ! is the map from the variable model to t. When T[t] is ⊤ nothing is asked. The models are the models of Δ with a morphism to t, that is, a slice, where limits exist and an initial model follows.
+
+What can still go:
+- the condition "a label only if the base part has it", since t_r has the type of r, → or ≡;
+- the free choice of a term s with a cell s[t] ≡ t_d in place of S(!) ; t_d.
+
+**The same point for S(W).** In e : S(W) → T with S(W) = μ(X; Δ′), every entry of Δ′ must have the target X. A target over Γ would need a base model.
 
 ## 6. To be checked
 
@@ -148,4 +157,4 @@ A model of the extended signature is a model with a model morphism to the base m
 3. Step 2, in terms: a cell v₀ : u₀ → u₀′ with u₀ ≡ u and u₀′ ≡ u′ is moved to v : u → u′.
 4. Whether (S) follows from the rules of chapter 8 when arrows between multimaps are *defined* as multimaps with an input ⟦D¹⟧.
 5. Derivations that use (higher) with a chosen form of the cell of cones. They now get that cell up to ≡.
-6. §5: that the extended signature has the same initial model when a base part carries an invertible cell.
+6. §5: that a comparison d° and a value t_r of type ≡ give the slice of models over t, at entries of every dimension.

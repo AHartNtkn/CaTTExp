@@ -76,7 +76,7 @@ R10, and through it T3's Q4, need Gl to carry the slot structure coherently. The
 
 | # | Input | Where | Status | Owner |
 |---|---|---|---|---|
-| G1-a | *Rectification:* E_D is an object of Pair, as an algebra over the contractible operad of planar pasting contexts | `kernel-soundness.md` §57.1; outbox `conjectures/outbox/contractible-planar-pair-operads.md` | **open**. Undirected part argued (`slot-coherence.md` §4; Proposition U, PR 2715, for contexts with no directed cells); directed part reduced to a rectification statement | "Prove the whole kernel sound" |
+| G1-a | *Rectification:* E_D is an object of Pair, as an algebra over the contractible operad of planar pasting contexts | `kernel-soundness.md` §57.1; `archive/conjectures/retired/contractible-planar-pair-operads.md` (retired 2026-12-23, never sent) | **not needed**: clause 1 is closed by G1-b, since Lemma P_𝒞 is checked (`syn-pair-algebraic-gluing.md` §10.14, PR 2859). The rectification route is kept only as an alternative. The undirected part is argued (Proposition U), and the directed part is reduced to (R1)–(R3), which stay unproved | — |
 | G1-b | *Algebraic gluing:* Gl as a T_slot-model over E_D, with no Pair target. This reduces to Lemma L, and then to **Lemma P_𝒞(Π)**, probe coherence for a fragment 𝒞 that contains its own comparisons | `syn-pair-algebraic-gluing.md` §§1–3, 10–10.14; `probe-fragment.md` §§1–5 | **proved/checked at argument level.** §9's Lemma P was withdrawn as circular (PRs 2731, 2734). Every part of §10 was read by a thread other than its author: PRs 2773, 2791, 2797, 2826, 2798, 2808, 2850; the fragment in `reviews/probe-fragment-check-2026-12-23.md` | CCB; "Prove the whole kernel sound" |
 | G1-b.1 | RC for strong Steiner contexts, used by Lemma P | `relative-coherence.md` §7.15; ledger D3 (r8 Response 18, r9 Response 15) | proved/checked | — |
 | G1-b.2 | (CEN): the residual by a probe is the lax cotensor | spec §8.0 item 3; `residual-beta-gap.md` §§3.2–3.4 | proved/checked | — |
@@ -89,7 +89,7 @@ R10, and through it T3's Q4, need Gl to carry the slot structure coherently. The
   - G1 holds by route b. Lemma P_𝒞(Π) is §10 of `syn-pair-algebraic-gluing.md` with `probe-fragment.md` §5.
   - The (HR) write-in T2 has been read.
   - R12 has been read (`reviews/canonicity-without-marks-check-2026-12-23.md` §6).
-- **Route a** (rectification) stays open as an alternative, with its outbox prompt. It is not needed.
+- **Route a** (rectification) is not needed. Its outbox prompt was retired, unsent, on 2026-12-23, after Lemma P_𝒞 was checked.
 - **Not machine-checked.** The only machine support is the critical-pair script, `scripts/lemma-p/critical_pairs.py`, which tests the list of clashes and not the fillers.
 
 **What the theorem does not cover:**

@@ -224,3 +224,6 @@ Core/MultimapExamples.v
 Core/Cones.v
 Core/Fillers.v
 Core/FillersExamples.v
+Core/Shared.v
+Core/SharedProduce.v
+Core/SharedExamples.v

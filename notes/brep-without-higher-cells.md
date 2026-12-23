@@ -104,6 +104,8 @@ whose horizontal maps are equivalences, by Step 1. So the map between the fibres
 
 ## 3. What it removes
 
+*Correction, 2026-12-23.* A k-cell of cones in §2 has at an entry r : u → v a cell between multimaps out of (W, ⟦Dᵏ⟧). The former rule took a transfor, with a filled square there. The two agree only if the multimap (⟦D¹⟧, ⟦Dᵏ⟧ ▸ ⟦D¹ ⊗ Dᵏ⟧) exists, which is open (ledger S113). So the first row is right for the form of §2 only.
+
 | Now | After |
 |---|---|
 | (higher): Λ on cells at every k, with prescribed boundary, in computed transfor shapes | derived |

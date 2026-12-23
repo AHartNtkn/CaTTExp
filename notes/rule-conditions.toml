@@ -176,7 +176,7 @@ conditions = [
 
 [[rule]]
 name = "last signatures"
-read = "604e45a1c65d"
+read = "717e93897771"
 proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
 proves = "**Last: one occurrence.**"
 where = ["- Δ is **last** if in every entry exactly one Sᵢ is linear"]

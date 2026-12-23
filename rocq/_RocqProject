@@ -129,6 +129,8 @@ Surface/CompositeSide.v
 Surface/CompositesTyped.v
 Surface/NormalForm.v
 Surface/NormalFormSound.v
+Surface/TwoSorts.v
+Surface/TwoSortsExamples.v
 Surface/TrivialCoherences.v
 Surface/WordTerms.v
 Surface/WordExamples.v
@@ -201,8 +203,12 @@ Core/MultimapExamples.v
 Core/ShapeInputs.v
 Core/ConeLists.v
 Core/ConeListsExamples.v
+Core/Mix.v
+Core/MixExamples.v
 Core/MultimapStructures.v
 Core/MultimapStructuresExamples.v
+Core/Products.v
+Core/ProductsExamples.v
 Core/Cones.v
 Core/CoreLimit.v
 Core/CoreLimitExamples.v
@@ -230,11 +236,13 @@ Core/Desc.v
 Core/DescExamples.v
 Core/CircleExamples.v
 Core/ConeCells.v
+Core/CarrierData.v
 Core/StructuresGrpd.v
 Core/Kernel.v
 Core/KernelCells.v
 Core/KernelPlanarExamples.v
 Core/StructuresGrpdExamples.v
+Core/CarrierDataExamples.v
 Core/ConeCellsExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v

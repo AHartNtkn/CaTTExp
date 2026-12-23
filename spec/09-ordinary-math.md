@@ -144,6 +144,8 @@ streams      (X;  hd : X → A;  tl : X → X)                     last
 
 There is one exception for last signatures: a carrier may have the `grpd_k` datum. Its source is not linear. It is allowed because the datum is a property, and because colimits of groupoids are groupoids. It is needed for the core.
 
+*Why not "n-truncated" as well.* A colimit of n-truncated objects need not be n-truncated: the circle is a colimit of points. And there is no last n-truncated object X with a map to a given Y. Every point ⊤ → Y would factor through X, essentially uniquely, and so would the cells of type ≡ between points. For n = −2 this would join any two points of Y. For Y the circle and n = 0, the points of X would form a circle, and X would not be a set.
+
 The conditions are checked by reading the syntax. *Why there is no exact condition:* whether an arbitrary context has a first structure is undecidable. For example, for a finitely presented group G with classifying object BG, the context with one entry ⊤ → BG has a first structure iff G is trivial, and that is undecidable (Adian–Rabin).
 
 **The base of a first signature.** Consider (X; z : ⊤ → X; p : X → A), with A of two elements. A map of structures preserves p(z), so there is no first structure. The remedy is to say in advance what p(z) is. So a first signature with constants in its targets comes with a **base** t, a structure of Δ on objects over Γ. The first structure is the first among the structures *over t*. In the example t is X := A, p := 1, and z := a chosen element a. For a carrier X with value B := t_X in the base one says "X over B". Without constants in the targets the base is ⊤, and it is left out.
@@ -152,7 +154,7 @@ The conditions are checked by reading the syntax. *Why there is no exact conditi
 
 **What is not an entry.** There is no entry S ≡ T between objects: with X ≡ A and X ≡ B it would give A ≡ B.
 
-**Abbreviations.** "d is invertible", "X is a groupoid" and "X is n-truncated" may be written in a signature. They stand for entries: an inverse of d on each side with a cell for each, the two entries of Inv(ev_k), and the entries s_X, ε_X of §9.1. For a carrier over B these are read over B.
+**Abbreviations.** "d is invertible", "X is a groupoid" and "X is n-truncated" may be written in a signature, the last one in a first signature only. They stand for entries: an inverse of d on each side with a cell for each, the two entries of Inv(ev_k), and the entries s_X, ε_X of §9.1. For a carrier over B these are read over B.
 
 ### Structures and their maps
 

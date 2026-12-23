@@ -1,6 +1,6 @@
 # Opetopic types without truncation, and Whitehead's theorem
 
-*2026-12-23, ledger S125-H3, at the coordinator's request. Thread "Check the strict inner interchange proof". Argument level, by hand, **unread**. It uses [`free-operads-and-slices.md`](free-operads-and-slices.md) and [`opetopic-tower-of-a-category.md`](opetopic-tower-of-a-category.md), which are unread too, and the models of [`whitehead-and-cells.md`](whitehead-and-cells.md), which is read. No rule is proposed.*
+*2026-12-23, ledger S125-H3, at the coordinator's request. Thread "Check the strict inner interchange proof". Argument level, by hand, **read** (`reviews/opetopic-types-without-truncation-check-2026-12-23.md`): it holds, Theorem 7 included, with W-1, W-2, L-1 and N-1 there written in. It uses [`free-operads-and-slices.md`](free-operads-and-slices.md) and [`opetopic-tower-of-a-category.md`](opetopic-tower-of-a-category.md), which are unread too, and the models of [`whitehead-and-cells.md`](whitehead-and-cells.md), which is read. No rule is proposed.*
 
 ## 0. Outcome
 
@@ -39,7 +39,7 @@ So X(o) is a product of X at arrows over X at points: one arrow for each leaf of
 
 *Proof.* Let 𝒮 be the ∞-category of spaces. Let 𝒟 be the full part of Fun(𝕆ᵒᵖ, 𝒮) on the category-like X, and 𝒞 the full part of Fun(Δᵒᵖ, 𝒮) on the Segal spaces. Both are the objects that are local for a small set of maps between representable or finite presheaves, so both are presentable. ℓ\* : 𝒞 → 𝒟 preserves limits and filtered colimits.
 1. *ℓ\* is an equivalence.*
-   - *In a topos in which Postnikov towers converge and are effective, (H) holds on objects.* The theorems for truncated arrows are derived in the kernel, so they hold in 𝒱_𝔜 for every topos 𝔜 (Proposition 1 of `whitehead-and-cells.md`). Lemmas 5 and 6 of [`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md) pass from truncated families to all, by the limit of the truncations.
+   - *In a topos in which Postnikov towers converge and are effective, (H) holds on objects.* The theorems for truncated arrows are derived in the kernel, so they hold in 𝒱_𝔜 for every topos 𝔜 (Proposition 1 of `whitehead-and-cells.md`). Lemmas 5 and 6 of [`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md) pass from truncated families to all, by the limit of the truncations. They are stated for the tower form, and apply here since 𝕆 is direct: a presheaf on 𝕆 is a tower of families over the values at boundaries.
    - Take 𝔜 := Fun([1], 𝒮) and its slices over constant objects. There truncations and limits are pointwise, so Postnikov towers are as in spaces. (H) for objects of 𝔜, with any space of parameters, says that Fun([1], 𝒞) → Fun([1], 𝒟) is an equivalence on the spaces of objects. The same holds for 𝒞 → 𝒟, with 𝔜 := 𝒮. Taking the fibres over the two ends, 𝒞(A, B) → 𝒟(ℓ\*A, ℓ\*B) is an equivalence. So ℓ\* is fully faithful and hits every object.
 2. *Passing to 𝔛.* The objects of Fun(𝕆ᵒᵖ, 𝔛) that are category-like are the functors 𝔛ᵒᵖ → 𝒟 that preserve limits, since the condition is that maps between limits are invertible. The same holds for 𝒞. So ℓ\* in 𝔛 is composition with the equivalence of step 1. ∎
 
@@ -84,7 +84,7 @@ The step from "k-connected for every k" to "contractible" is a homotopical princ
 > 4. If Y is Kan, ‖|Y|‖₀ is the quotient of the set Y₀ by the relation "there is an edge".
 
 *Proof.*
-1. |E| is the colimit of the |E_s| over the simplices s of Y, with E_s the pullback of E along s. The inclusion of the fibre at a vertex of s into E_s is a homotopy equivalence, with the homotopies made from the function that fills horns. So all transitions |E_s| → |E_s′| are invertible, and descent at ≡ gives a family over |Y| with these fibres. The colimit is over a set of codes, so it is a first structure of the usual kind.
+1. *Used:* Δᵒᵖ is sifted, so |X × Δ¹| ≃ |X| × |Δ¹|, and simplicial homotopies realise to homotopies. |E| is the colimit of the |E_s| over the simplices s of Y, with E_s the pullback of E along s. The inclusion of the fibre at a vertex of s into E_s is a homotopy equivalence, with the homotopies made from the function that fills horns. So all transitions |E_s| → |E_s′| are invertible, and descent at ≡ gives a family over |Y| with these fibres. The colimit is over a set of codes, so it is a first structure of the usual kind.
 2. The filling function gives a section and a homotopy, simplex by simplex.
 3. Apply 1 to the path fibration, whose total object is contractible by 2.
 4. A map from |Y| to a set is a map from Y₀ that agrees at the ends of the edges. For a Kan complex the relation is an equivalence relation. ∎
@@ -92,7 +92,7 @@ The step from "k-connected for every k" to "contractible" is a homotopical princ
 > **Theorem 7.** Let Y be a coded simplicial set. If |Y| is k-connected for every k in ℕ, then |Y| ≃ ⊤.
 
 *Proof.* Attach fillings for all horns, countably often. This gives a coded Kan complex Z, and |Y| → |Z| is invertible, since attaching along a horn changes nothing.
-- *Claim, for every k:* if Z is a coded Kan complex and |Z| is k-connected, then each map ∂Δʲ → Z with j ≤ k + 1 extends to Δʲ. *Induction on k ≥ −1.* For k = −1, |Z| is merely inhabited, so Z₀ is. For k = 0, by Lemma 6.4 and the effectiveness of quotients of sets (`descent-and-what-it-gives.md` §4.10), any two vertices merely have an edge. For k + 1, |ΩZ| is k-connected at each vertex by Lemma 6.3, so the claim holds for ΩZ. By the usual argument in a Kan complex, a sphere in Z can be moved to one with all faces but one at the base point, and that is a sphere in ΩZ of one dimension less.
+- *Claim, for every k:* if Z is a coded Kan complex and |Z| is k-connected, then each map ∂Δʲ → Z with j ≤ k + 1 extends to Δʲ. *Induction on k ≥ −1.* For k = −1, |Z| is merely inhabited, so Z₀ is. For k = 0, by Lemma 6.4 and the effectiveness of quotients of sets (`descent-and-what-it-gives.md` §4.10), any two vertices merely have an edge. For k + 1, |ΩZ| is k-connected at each vertex by Lemma 6.3, so the claim holds for ΩZ. By the usual argument in a Kan complex (May, *Simplicial objects in algebraic topology*, §§3–4; Goerss–Jardine I.7), which is combinatorial and so works with the filling function, a sphere in Z can be moved to one with all faces but one at the base point, and that is a sphere in ΩZ of one dimension less.
 - So all spheres in Z have fillings, merely, and by search there is a function that gives them. By Lemma 6.2, |Z| ≃ ⊤. ∎
 
 *So a groupoid given by a list satisfies (W).* The groupoid (⊤, 𝕊) on which (W) fails is given by no such list. The countable case needs no choice, because fillings are numbers.
@@ -107,7 +107,7 @@ Each problem has a finite source, so it is a number, and it occurs at a finite s
 
 *Proof.*
 - *Maps out.* Every cell attached in (a) or (b) is one along which maps to a category-like X extend in exactly one way. So Map(|B|, X) ≃ Map(Sp[m], X).
-- *|B| is category-like.* By (a), restriction from o to ∂o, and so to every part of ∂o, is a Kan fibration of the values of B. So by Lemma 6.1 the value |B(S(o))| is the limit of the |B(o′)| over the faces in S(o), as S(o) is glued from its faces one at a time. By (b) and Lemma 6.2, |B(o)| → |B(S(o))| is invertible.
+- *|B| is category-like.* By (a), B is Reedy fibrant (𝕆 is direct), so for every mono A ⊂ A′ of finite presheaves Map(A′, B) → Map(A, B) is a Kan fibration, by pushout-products. In particular restriction from o to ∂o, and to every part of ∂o, is one. So by Lemma 6.1 the value |B(S(o))| is the limit of the |B(o′)| over the faces in S(o), as S(o) is glued from its faces one at a time. By (b) and Lemma 6.2, |B(o)| → |B(S(o))| is invertible.
 - *Points.* No cell of (b) adds a point, and those of (a) at a point add contractible pieces. ∎
 
 > **Theorem 9.** r_m : R_m → ℓ\*Δ[m] is invertible for every m. So **(H) is derived**: Segal families of groupoids and category-like opetopic types are the same, with no truncation.
@@ -116,7 +116,7 @@ Each problem has a finite source, so it is a number, and it occurs at a finite s
 
 This holds for every k. By Lemma 8 and Theorem 7 the arrows of R_m from i to j are ⊤ for i ≤ j. For i > j they are empty. So r_m is invertible at points and at arrows. Both sides are category-like, so it is invertible. Now use Proposition 4. ∎
 
-*What was used about truncated types:* (H) with k-truncated arrows for k a variable, that is Theorem 1 of [`opetopic-tower-of-a-category.md`](opetopic-tower-of-a-category.md) with Theorem 9 of [`free-operads-and-slices.md`](free-operads-and-slices.md). Both are unread. Theorem 2 above, about 𝒱_𝔛, now also follows from this one, as the kernel is sound there.
+*What was used about truncated types:* (H) with k-truncated arrows for k a variable, that is Theorem 1 of [`opetopic-tower-of-a-category.md`](opetopic-tower-of-a-category.md) with Theorem 9 of [`free-operads-and-slices.md`](free-operads-and-slices.md). Both are read and hold. Theorem 2 above, about 𝒱_𝔛, now also follows from this one, as the kernel is sound there.
 
 ## 4. (W) and (PC)
 
@@ -136,11 +136,8 @@ This holds for every k. By Lemma 8 and Theorem 7 the arrows of R_m from i to j a
 
 | Item | State | Owner |
 |---|---|---|
-| A reading of this note and of the two it uses | requested | the coordinator |
+| A reading of this note and of the two it uses | done: `reviews/opetopic-types-without-truncation-check-2026-12-23.md`, `reviews/free-operads-and-slices-check-2026-12-23.md`, `reviews/opetopic-tower-of-a-category-check-2026-12-23.md` | — |
 
-## 7. To be read
+## 7. Read
 
-1. Theorem 2, step 1: that the derived theorems, used in Fun([1], 𝒮), give that ℓ\* is fully faithful.
-2. Lemma 1 and Proposition 4.
-3. Proposition 5: that the truncation of R_m is category-like.
-4. §3a: Lemma 6.1, the induction in Theorem 7, and Lemma 8. These carry the proof.
+Read on 2026-12-23 (`reviews/opetopic-types-without-truncation-check-2026-12-23.md`). Theorem 2 step 1, Lemma 1, Proposition 4, Lemma 6.1, the induction in Theorem 7, Lemma 8 and Theorem 9 hold. Proposition 5 is superseded by Theorem 9.

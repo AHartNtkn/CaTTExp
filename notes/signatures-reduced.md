@@ -6,7 +6,7 @@
 
 1. **BREP with a binder and a diagram together is derivable** (§1). It is enough to have the two pure cases: limits (Δ empty) and initial models (Φ a sort). Then the second line of (BREP-cone), with its cells u and w, leaves the kernel, and so do these cells in the witness `cmp`. The spec says that the mixed case follows through the span translation. That is a statement about derivations. Here it is a term.
 2. **Of the labels on entries of a signature only `inv` on a (CELL) is needed** (§2). `ps`, `mix` and `inv` on an operation stand for further entries, as `grpd_k` and `linv_p` do already.
-3. **Nested signatures, (PAR), look derivable** by adding sorts (§3, sketch).
+3. **Sources.** Entries out of colimits and ⊗ unfold into entries out of `lim` objects, for all boundaries (§3.1). Nested signatures, (PAR), and homs of colimits are derivable by adding sorts, if the boundaries use the nested object through its recursor (§3.2). Two small cases stay: P × (U ⊗ V), and other boundaries.
 
 ## 1. BREP at a general Φ
 
@@ -69,16 +69,48 @@ The labels of indexes, the label `mix` in A\ᵐC and the label `inv` in planar c
 
 *Cost.* A model must now give s, s′, l, r in place of one element of Inv. The elaborator can do this, by (DATA). The other labels stay as notation in the surface language.
 
-## 3. Nested signatures [sketch]
+## 3. Sources: which operations out of a source S are needed
 
-Let a source S of Δ contain μΔ′(X), as in rose trees, node : List(X) → X. Let Δ♯ be Δ with the sorts of Δ′ added as sorts L over the base μΔ′(t), the entries of Δ′ as entries, and L in place of μΔ′(X). Δ♯ is positive in the class without (PAR).
-- A model of Δ on A gives one of Δ♯ with L := μΔ′(A).
-- A model of Δ♯ gives one of Δ on the same carrier, by precomposing with rec : μΔ′(A) → L.
-- Going from Δ to Δ♯ and back gives an isomorphic model, since rec is then ≅ 1.
+A source may lie in the class `acc`: besides the `lim` objects it allows colimits, ⊗, ×, homs and cotensors of such objects, and nested initial models μΔ′(X). There are two reductions. The first is complete, and covers colimits and ⊗. The second covers the rest under a condition on the boundaries.
 
-So put ∀Δ.X := ∀Δ♯.X, with leg at σ the leg at σ♯. For c over Γ, Δ take c♯, which is c at the model of Δ that the variable model of Δ♯ gives, and Λc := Λc♯. β and the cone rule follow from the third point, by (ind) along the isomorphism, and from the action on morphisms.
+### 3.1 Colimits and ⊗ can be unfolded
 
-*What is missing:* entries of Δ whose terms use a recursor out of μΔ′(X), such as a fold List(X) → X. The first two points still seem to hold, since each such term is transported along rec. This has to be written for a general entry.
+> **Proposition.** Every entry whose source is built from `lim` objects by colimits, ⊗ and products P × (–) with P `lim`, with no ⊗ under a product, can be replaced by finitely many entries whose sources are `lim` objects or lists of them (multimap entries). The new signature is equivalent to the old one in the sense of §2, with the same carriers. There is no condition on the boundaries u, v.
+
+*Proof.* Recursion on the source, outermost former first.
+- *S = L ⊗ (U ⊗ V) ⊗ R.* An operation or a cell out of S is a multimap, or a cell of multimaps, on the longer list. Boundaries are composed with the universal multimap.
+- *S = L ⊗ colim_Γ[γ] ⊗ R.* ⊗ preserves colimits on each side, by the closed structure. So a map S → T is a cocone under Γ with vertices L ⊗ γ_i ⊗ R: one operation for each object of Γ, and one cell for each cell of Γ, labelled `inv` where Γ has a label. A k-cell between u, v : S → T is a transfor of cocones. It has one k-cell for each object of Γ, between the composites of u and v with the legs, and one (k+n)-cell for each n-cell of Γ, whose boundary is given by the transfor shape. This is (higher) for the colimit. The boundaries of later entries mention only u, v and earlier entries.
+- *S = P × colim_Γ[γ].* The same, since P × (–) preserves colimits (by (C1′), as for (×-out)). Then P × γ_i is `lim`, or is treated again.
+
+A term in a boundary may still mention the colimit or the ⊗ as an intermediate object. That is allowed, since a boundary is any term over the earlier entries. Base parts are treated in the same way: d♭ and β♭ are composed with the legs over the base model.
+
+The two signatures have equivalent models because (higher) and β say that a map out of S is the same as its restriction to the legs. The same holds for model morphisms. ∎
+
+*Example.* An operation d : X + (X ⊗ X) → X is the pair of entries X → X and (X, X ▸ X). A 1-cell d ; e ⇒ d′ is a pair of cells.
+
+*What stays:* S = P × (U ⊗ V) with sorts in U ⊗ V. A map out of it is a multimap (P, U, V ▸ T) with the label mix(P|U, V). Here either × stays in the class `acc`, or this label stays.
+
+### 3.2 Homs of colimits, and nested signatures
+
+Let S contain E(X), an initial model μΔ′(X), a colimit or a ⊗, in a place where 3.1 does not reach: under a hom or a cotensor, or because Δ′ is recursive, as in node : List(X) → X. Let Δ♯ be Δ with new sorts L, the entries of Δ′ on L, and L in place of E(X) in the sources.
+
+*The boundaries.* A boundary u : S[E(X)] → T must become a term with source S[L]. An operation of Δ composed with a map into its source causes no difficulty. A recursor out of E(X) does not extend to L by itself. *Example:* fold : List(X) → X. The repair is to add it to Δ♯:
+
+    f : L → F,      for each entry e of Δ′ a cell labelled `inv` that says that f commutes with e,
+
+where F is the carrier of the recursor, and in F every E(X) is replaced by L. If the recursor has parameters, f is a multimap (W, L ▸ F). F must be `lim`, as a target. The boundaries of the new cells may be any terms, so the model of Δ′ on F need not be `lim` in any sense.
+
+> **Proposition.** Suppose that the boundaries of Δ use E(X) only through the operations of Δ′, recursors into `lim` objects with their cells of (INIT), and the action of S on maps. Then μΔ is given by μΔ♯, on the carriers X.
+
+*Proof.* 
+1. *From Δ to Δ♯.* Put L := E(A), and for f the recursor with its own cells.
+2. *From Δ♯ to Δ, same carriers A.* Let rec : E(A) → L be the leg at the Δ′-structure of L. An operation is precomposed with S[rec]. A cell r♯ between u♯ and v♯ is whiskered by S[rec]. This has the right boundary, because rec ; f is a model morphism E(A) → F, and so is joined to the recursor by (INIT).
+3. *Δ → Δ♯ → Δ* is the identity up to an isomorphism of models, since rec ≅ 1 for L = E(A).
+4. *Δ♯ → Δ → Δ♯.* The pair (1_A, rec) is a model morphism from the result (A, E(A)) to (A, L). The cell for f is the one in step 2.
+5. *The initial model.* Let (A₀, L₀) be the generic model of Δ♯. The leg k from it to (A₀, E(A₀)), followed by (1, rec), is an endomorphism, so it is ≅ 1. Hence k is ≅ 1 on A₀. The other composite is a model morphism of Δ′-models out of E(A₀) over k ≅ 1, so it is ≅ 1 too. So L₀ ≃ E(A₀).
+6. *The rules for Δ.* Put ∀Δ.X := ∀Δ♯.X. The leg at σ is the leg at σ♯ of step 1. For c over Γ, Δ let c♯ be c at the model of step 2, and Λc := Λc♯. β at σ follows from 3 by (ind) along the isomorphism. The cone rule is the action of step 1 on model morphisms, which is E(h) on the new sort. ∎
+
+*What stays open:* a boundary that uses E(X) in another way, for example through descent over E(X), or a map u : E(X) → T that is not given as a recursor, for a recursive Δ′. For a Δ′ that is not recursive every map out of E(X) is a recursor up to ≅, so the only open case there is a map out of a hom of E(X) that is not of the form described. If (PAR) is restricted to boundaries as in the proposition, it is no rule at all but a notation.
 
 ## 4. What to check
 
@@ -87,3 +119,5 @@ So put ∀Δ.X := ∀Δ♯.X, with leg at σ the leg at σ♯. For c over Γ, Δ
 3. Lemma B at limits: naturality of rec_X at the higher cells of a diagram, and at a filler table.
 4. §2, `ps`: that ∂^±□_r are parallel (k−1)-cells of the form that (CELL) asks for, when u and v are themselves entries.
 5. §2: that every rule that reads a label, (PW) and (T-init) among them, can read the replacement.
+6. §3.1: the transfor shape for a k-cell out of a colimit at every k, in the presence of parameters L and R on both sides.
+7. §3.2, step 5: that k is ≅ 1 on A₀ as a morphism of Δ-models, and step 6, β at the variable model.

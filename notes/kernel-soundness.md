@@ -3295,3 +3295,5 @@ Gl = C ↓ G, with G : 𝒮 → C, G = 𝒮(⊤, –) on the syntactic category 
 3. Descent: that the mixed leg's (DESC-maps) in C^{(J)} is natural in J, by Theorem R's row 12 in C^{(J)} (§4.9 (c), (d)). *Accepted by the check as a citation.*
 
 **Read** (`reviews/kernel-soundness-62-t5-check-2026-12-23.md`, PR 3206): the conclusion stands. G-1 (first structures relative) and G-2 (Fill_syn contractible by P1 in 𝒮) are applied above.
+
+**Rules added since (2026-12-23).** The clause for k-cells into a limit, Fib(X) in the ℓ-form, and descent as (universal) and (effective) have their rows in `t5-rows-for-new-rules.md` (argued, unread; to be folded in here with this section's author). With them, the conclusion of §62.4 covers the present sheet.

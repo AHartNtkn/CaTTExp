@@ -1,0 +1,72 @@
+-- Vignette 56. Cells in inner gaps (sheet §8, checker-rebuild item 3).
+-- A cell type between multimaps with n inputs names its gap: s ->[g] t
+-- stands after the first g inputs, and s -> t is the last gap (g = n).
+-- Each vertex of a planar tree puts its shape in the input word after the
+-- subwords of its first g_v inputs; the tree pastes to a cell in the gap
+-- with as many objects before it as stand before the shapes.
+import "55-planar-cells.ktt"
+
+-- the cell vignette 55 refused: x, ⟦f⟧, z puts the total cell in gap 1
+coh inner1 (x y z W : *) (h : (y, z |> W)) (f f' : x -> y) (a : f -> f')
+  : mcomp(h; f, id(z)) ->[1] mcomp(h; f', id(z))
+-- the slot action in an inner gap is an instance: mcomp types the whiskered
+-- cell in gap 1
+check "whiskering into the first input lands in gap 1" (x y z W : *) (h : (y, z |> W)) (f f' : x -> y) (a : f -> f')
+  : mcomp(h; f, id(z)) ->[1] mcomp(h; f', id(z)) := mcomp(h; a, id(z))
+check "the rule gives the same cell" (x y z W : *) (h : (y, z |> W)) (f f' : x -> y) (a : f -> f')
+  : mcomp(h; f, id(z)) ->[1] mcomp(h; f', id(z)) := inner1(h, a)
+-- a cell between binary maps in gap 0 (before both inputs)
+coh one0 (A B C : *) (f f' : (A, B |> C)) (a : f ->[0] f') : f ->[0] f'
+-- and in gap 1 (between the inputs)
+coh one1 (A B C : *) (f f' : (A, B |> C)) (a : f ->[1] f') : f ->[1] f'
+-- a gap-1 cell of f whiskered into the last input of h: D, A, ⟦f⟧, B, so gap 2
+coh wl1 (D A B C E : *) (h : (D, C |> E)) (f f' : (A, B |> C)) (a : f ->[1] f')
+  : mcomp(h; id(D), f) ->[2] mcomp(h; id(D), f')
+check "mcomp shifts the gap by the inputs before it" (D A B C E : *) (h : (D, C |> E)) (f f' : (A, B |> C)) (a : f ->[1] f')
+  : mcomp(h; id(D), f) ->[2] mcomp(h; id(D), f') := mcomp(h; id(D), a)
+-- a gap-1 cell of h (between D and C) with f in C: D, ⟦h⟧, A, B, so gap 1
+coh hw1 (D A B C E : *) (h h' : (D, C |> E)) (b : h ->[1] h') (f : (A, B |> C))
+  : mcomp(h; id(D), f) ->[1] mcomp(h'; id(D), f)
+check "whiskering h's cell keeps it after D" (D A B C E : *) (h h' : (D, C |> E)) (b : h ->[1] h') (f : (A, B |> C))
+  : mcomp(h; id(D), f) ->[1] mcomp(h'; id(D), f) := mcomp(b; id(D), f)
+-- two shapes standing together in gap 1: b in gap 1 of h, then a in gap 0
+-- of f: D, ⟦h⟧, ⟦f⟧, A, B. The chain is ΣΘ_h ∨ ΣΘ_f, the mirror of
+-- vignette 55's ichp (there ⟦f⟧ stands left of ⟦h⟧), so the interchanger
+-- goes the other way
+coh ich1 (D A B C E : *) (h h' : (D, C |> E)) (b : h ->[1] h') (f f' : (A, B |> C)) (a : f ->[0] f')
+  : vcomp(mcomp(h; id(D), a), mcomp(b; id(D), f')) ->[1] vcomp(mcomp(b; id(D), f), mcomp(h'; id(D), a))
+-- a 3-cell over a gap-1 cell stays in gap 1
+coh up1 (A B C : *) (f f' : (A, B |> C)) (a a' : f ->[1] f') (m : a -> a') : a -> a'
+
+-- identities in every gap (sheet §8 Gaps): a tree with no shape is a cell
+-- in any gap
+coh id0 (A B C : *) (f : (A, B |> C)) : f ->[0] f
+coh id1 (A B C : *) (f : (A, B |> C)) : f ->[1] f
+-- |c| in an inner gap, for c : f ≡ f'
+coh abs1 (A B C : *) (f f' : (A, B |> C)) (c : f == f') : f ->[1] f'
+-- the unit law of vcomp in gap 0 is a globular coherence acting in that gap
+coh unit0 (A B C : *) (f f' : (A, B |> C)) (a : f ->[0] f')
+  : vcomp(a, id0(f')) -> a
+
+-- refused
+-- ichp's direction with ⟦h⟧ left of ⟦f⟧
+fail coh ich1_rev (D A B C E : *) (h h' : (D, C |> E)) (b : h ->[1] h') (f f' : (A, B |> C)) (a : f ->[0] f')
+  : vcomp(mcomp(b; id(D), f), mcomp(h'; id(D), a)) ->[1] vcomp(mcomp(h; id(D), a), mcomp(b; id(D), f'))
+-- the gap of the type does not match the word: x, ⟦f⟧, z is gap 1, not 0
+fail coh wronggap (x y z W : *) (h : (y, z |> W)) (f f' : x -> y) (a : f -> f')
+  : mcomp(h; f, id(z)) ->[0] mcomp(h; f', id(z))
+-- cells in two gaps do not compose: ⟦h⟧ in the last gap (D, A, B, ⟦h⟧) and
+-- ⟦f⟧ in gap 1 (D, ⟦f⟧, A, B)
+fail coh apart (D A B C E : *) (h h' : (D, C |> E)) (b : h -> h') (f f' : (A, B |> C)) (a : f ->[0] f')
+  : vcomp(mcomp(b; id(D), f), mcomp(h'; id(D), a)) -> vcomp(mcomp(h; id(D), a), mcomp(b; id(D), f'))
+-- the shapes apart in the word: ⟦h⟧ last, ⟦f⟧ in gap 0 of f: D, ⟦f⟧, A, B, ⟦h⟧
+fail coh apart2 (D A B C E : *) (h h' : (D, C |> E)) (b : h -> h') (f f' : (A, B |> C)) (a : f ->[0] f') : mcomp(h; id(D), f) -> mcomp(h'; id(D), f')
+-- two cells of one vertex in different gaps
+fail coh twogaps (A B C : *) (f f' f'' : (A, B |> C)) (a : f ->[0] f') (a' : f' ->[1] f'') : f ->[0] f''
+-- ->[n] on a map with n inputs is the last gap, the same type as ->
+check "->[2] on a binary map is ->" (A B C : *) (f f' : (A, B |> C)) (a : f -> f') : f ->[2] f' := a
+-- gaps past the inputs
+fail "no gap 3" (A B C : *) (f : (A, B |> C)) : f ->[3] f := id(f)
+-- composing cells of two gaps
+fail "vcomp across gaps" (A B C : *) (f f' f'' : (A, B |> C)) (a : f ->[0] f') (a' : f' ->[1] f'')
+  : f ->[0] f'' := vcomp(a, a')

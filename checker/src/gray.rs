@@ -59,7 +59,7 @@ fn ends_ty(st: &Store, a: TyId) -> Option<(TmId, TmId)> {
     match st.tyd(a) {
         Ty::Multi(..) => None,
         Ty::Star => None,
-        Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => match st.tyd(*b) {
+        Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) | Ty::Gap(_, b, s, t) => match st.tyd(*b) {
             Ty::Star => Some((*s, *t)),
             _ => ends_ty(st, *b),
         },
@@ -313,7 +313,7 @@ impl Gray {
 
     fn supp_ty(&mut self, st: &Store, a: TyId) -> Result<TSet, String> {
         match st.tyv(a) {
-            Ty::Multi(..) => Err("multimap type in a pasting problem".into()),
+            Ty::Multi(..) | Ty::Gap(..) => Err("multimap type in a pasting problem".into()),
             Ty::Eqv(b, x, y) => {
                 let ar = Ty::Arr(b, x, y);
                 let _ = ar;

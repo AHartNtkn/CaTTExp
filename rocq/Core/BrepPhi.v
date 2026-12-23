@@ -11,8 +11,8 @@
      Λ      Λc : W → lim_Φ[v] over a context P with v : P → G, from a cone c
             with apex W over P (premise: c is a substitution into the cone
             context);
-     β      the cells π ∘ Λc → c, one per component. They are arrows, and
-            the spec has π ∘ Λc ≡ c, so β is weaker here (see below);
+     β      π ∘ Λc ≡ c, one cell of type ≡ per component (kernel-summary.md
+            §6, (BREP-β));
      η      η_f : Λ(π ∘ f) ≡ f for f : W → lim_Φ[v], uniqueness in the form
             that suffices for limits (notes/brep-without-higher-cells.md §2,
             "When Δ is empty").
@@ -41,11 +41,10 @@
    ≥ 2 are data from the index, as in Kernel/BrepPhi.v (`hi_ok`;
    tools/brep_corrections/ generates them); π ∘ f in η uses the same data.
    β does not read labels: it is a cell between the cones themselves, and the
-   index's cone c has its Inv entries after the n components it uses. β is an
-   arrow. In the spec it is a cell of type ≡ (kernel-summary.md §6, (BREP-β)),
-   and nothing here gives an inverse of it. So these rows do not yet state the
-   universal property of limits: that β is of type ≡ is still to be added.
-   The data for Θ of dimension ≥ 2 is used by no example in Core/ yet. *)
+   index's cone c has its Inv entries after the n components it uses. The
+   cylinder has an arrow x → y at component t; β_t has the type x ≡ y in its
+   place, and the cylinder's later cells see |β_t| (`beta_arrows`). The data
+   for Θ of dimension ≥ 2 is used by Core/BrepPhiHigher.v, a slow check. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Pure Core.Contract Core.Side Core.Cones Core.Fillers Core.Cylinders.
 Import ListNotations.
@@ -271,6 +270,19 @@ Fixpoint beta_ext_from (cellty : nat -> Ty K) n (args : list (Tm K) -> Sub K) (D
       beta_ext_from cellty n args (extend D (subst_ty (cellty t) (args ups))) (S t) fuel'
   end.
 Definition beta_ext fs Θ qs args D m := beta_ext_from (t_cell fs Θ qs) (len Θ) args D 0 m.
+(* β_t has type x ≡ y, where the cylinder has the arrow x → y. The later cells
+   of the cylinder see |β_t| : x → y (arrow_of, Core/Contract.v): the list of
+   the first j of them, padded to n. *)
+Definition pad n (l : list (Tm K)) := l ++ repeat (var 0) (n - length l).
+Fixpoint arrows_from (cellty : nat -> Ty K) n (args : list (Tm K) -> Sub K) (b : nat -> Tm K) (t fuel : nat) (acc : list (Tm K)) : list (Tm K) :=
+  match fuel with
+  | 0 => pad n acc
+  | S fuel' =>
+      let a := match subst_ty (cellty t) (args (pad n acc)) with arr A x y => arrow_of cell A x y (b t) | _ => var 0 end in
+      arrows_from cellty n args b (S t) fuel' (acc ++ [a])
+  end.
+Definition beta_arrows fs Θ qs args b j := arrows_from (t_cell fs Θ qs) (len Θ) args b 0 j [].
+Definition as_eqv (T : Ty K) : option (Ty K) := match T with arr A x y => Some (eqv A x y) | _ => None end.
 Definition eta_args (θs : list (Tm K)) (W U f : Tm K) (legs : list (Tm K)) : Sub K := subs_of (θs ++ [W; U; f] ++ legs).
 
 Definition cell_rows_phi (b : phi_name) (ix : Data K) : option (row K) :=
@@ -304,12 +316,16 @@ Definition cell_rows_phi (b : phi_name) (ix : Data K) : option (row K) :=
           let L := former (phi (mk_phi g_lam p 0)) ixL (ids p) in
           let legs := upto (S j) (fun t => leg_phi E ms Θ tm θ fsd t v) n in
           let args := beta_args (sub_terms (compose θ v)) W U L legs (firstn n (sub_terms c)) in
-          let βs := upto j (fun t => former (phi (mk_phi g_beta p t)) ix (ids (len P))) n in
+          let βs := beta_arrows fs Θ qs args (fun t => former (phi (mk_phi g_beta p t)) ix (ids (len P))) j in
           if phi_ok ms Θ tm θ fs && hi_ok fs Θ qs && deep_sub qsd && t_pure fs Θ qs && Nat.ltb j n
              && Nat.eqb p (len P) && Nat.eqb (sub_len v) (len E) && Nat.eqb (sub_len c) (ncomp fs Θ tm) then
-            Some {| premises := [is_ctx P; is_tm P L (arr star W U)] ++ pc_premise fs Θ qs ++
-                                [is_ctx (beta_ext fs Θ qs args P (S j))];
-                    arity := P; result := subst_ty (t_cell fs Θ qs j) (args βs) |}
+            match as_eqv (subst_ty (t_cell fs Θ qs j) (args βs)) with
+            | Some T =>
+                Some {| premises := [is_ctx P; is_tm P L (arr star W U)] ++ pc_premise fs Θ qs ++
+                                    [is_ctx (beta_ext fs Θ qs args P (S j))];
+                        arity := P; result := T |}
+            | None => None
+            end
           else None
       | None => None
       end

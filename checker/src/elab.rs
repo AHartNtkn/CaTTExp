@@ -83,14 +83,14 @@ pub struct Elab {
     /// --rw-auto-inverse: rw uses a cell backwards on its own when the marks allow it
     pub rw_auto_inverse: bool,
     pub rw_sweep_out: Vec<(String, usize, Vec<String>)>,
-    /// open seals: name, line, and the lets defined in the block (in order)
-    seals: Vec<(String, usize, Vec<(String, Item)>)>,
-    /// --unseal: after the run, unfold every sealed head and re-check
-    pub unseal: bool,
-    pub unseal_out: Vec<String>,
-    /// --seal-all: every typed `let` outside an explicit seal is sealed as
+    /// open opaque blocks: name, line, and the lets defined in the block (in order)
+    opaques: Vec<(String, usize, Vec<(String, Item)>)>,
+    /// --unfold-opaque: after the run, unfold every opaque head and re-check
+    pub unfold_opaque: bool,
+    pub unfold_out: Vec<String>,
+    /// --opaque-all: every typed `let` outside an explicit opaque block is made opaque as
     /// soon as it is checked (an experiment: which proofs use unfoldings)
-    pub seal_all: bool,
+    pub opaque_all: bool,
 }
 
 type R<T> = Result<T, String>;
@@ -268,10 +268,10 @@ impl Elab {
             rw_sweep: false,
             rw_auto_inverse: false,
             rw_sweep_out: vec![],
-            seals: vec![],
-            unseal: false,
-            unseal_out: vec![],
-            seal_all: false,
+            opaques: vec![],
+            unfold_opaque: false,
+            unfold_out: vec![],
+            opaque_all: false,
         }
     }
 
@@ -501,9 +501,10 @@ impl Elab {
                     Ty::Arr(_, x, y) => {
                         if let (Tm::Lvl(xi), Tm::Lvl(yi)) = (self.ck.st.tmd(x).clone(), self.ck.st.tmd(y).clone()) {
                             if let (Some(&cx), Some(&cy)) = (c.get(xi as usize), c.get(yi as usize)) {
-                                if let Ok(src) = self.ck.comp(cx, th[j]) {
-                                    let ts = self.ck.infer(src)?;
-                                    want = Some(self.ck.st.arr(ts, src, cy));
+                                // the (Λ) rule's arrow component: c_y → c_x ; θ_g
+                                if let Ok(tgt) = self.ck.comp(cx, th[j]) {
+                                    let ts = self.ck.infer(tgt)?;
+                                    want = Some(self.ck.st.arr(ts, cy, tgt));
                                 }
                             }
                         }
@@ -513,6 +514,85 @@ impl Elab {
             c.push(self.expr_want(e, want)?);
         }
         Ok(c)
+    }
+
+    /// A model σ : Δ[A/X] (rec, β and β on cells over an initial model):
+    /// entry j has the type Δ gives it over the entries before it, so a hole
+    /// there has a known type, and with insertion on a gap to that type is
+    /// closed (T₁ under the former, K25).
+    fn model_exprs(&mut self, b: BrepId, es_in: &[Expr]) -> R<Vec<TmId>> {
+        let es = match self.ck.st.breps.get(b).clone() {
+            Brep::Mu(es) => es,
+            _ => return self.exprs(es_in),
+        };
+        if es_in.len() != es.len() {
+            return self.exprs(es_in);
+        }
+        let mut m: Vec<TmId> = vec![];
+        for (j, e) in es_in.iter().enumerate() {
+            if j == 0 {
+                m.push(self.expr(e)?);
+                continue;
+            }
+            // Δ's entry types mention only earlier entries
+            let mut pad = m.clone();
+            pad.resize(es.len(), m[0]);
+            let want = self.ck.st.open_ty(es[j].ty, &pad);
+            let mut t = self.expr_want(e, Some(want))?;
+            let tt = self.ck.infer(t)?;
+            if tt != want {
+                t = self.close_gap(t, tt, want)?.0;
+            }
+            m.push(t);
+        }
+        Ok(m)
+    }
+
+    /// The evidence node for t from an evidence expression (S85).
+    fn ev_expr(&mut self, t: TmId, e: &Expr) -> R<TmId> {
+        let mk = |me: &mut Self, k: EvK, a: Vec<TmId>| me.ck.st.tm(Tm::Ev(t, k, a));
+        match e {
+            Expr::Id(n, _) if n == "bang" => Ok(mk(self, EvK::Bang, vec![])),
+            Expr::App(n, g, _) if n == "intro" => {
+                if g.len() != 6 || g.iter().any(|x| x.len() != 1) {
+                    return Err("intro(s; s′; l; r; e_l; e_r)".into());
+                }
+                let s = self.expr(&g[0][0])?;
+                let s2 = self.expr(&g[1][0])?;
+                let l = self.expr(&g[2][0])?;
+                let r = self.expr(&g[3][0])?;
+                let el = self.ev_expr(l, &g[4][0])?;
+                let er = self.ev_expr(r, &g[5][0])?;
+                Ok(mk(self, EvK::Intro, vec![s, s2, el, er]))
+            }
+            Expr::App(n, g, _) if n == "can" => {
+                let Tm::Coh(_, args) = self.ck.st.tmd(t).clone() else {
+                    return Err("can(…) is evidence for a coherence application".into());
+                };
+                let es: Vec<&Expr> = g.iter().flatten().collect();
+                if es.len() != args.len() {
+                    return Err(format!("can(…) takes one evidence per argument ({}), bang for none", args.len()));
+                }
+                let mut a = vec![];
+                for (i, x) in es.iter().enumerate() {
+                    a.push(match x {
+                        Expr::Id(n, _) if n == "bang" => args[i],
+                        _ => self.ev_expr(args[i], x)?,
+                    });
+                }
+                Ok(mk(self, EvK::Can, a))
+            }
+            Expr::App(n, g, _) if n == "dinv" || n == "dlam" || n == "drho" => {
+                if g.len() != 2 || g.iter().any(|x| x.len() != 1) {
+                    return Err(format!("{}(x; e)", n));
+                }
+                let x = self.expr(&g[0][0])?;
+                let ex = self.ev_expr(x, &g[1][0])?;
+                let k = match n.as_str() { "dinv" => EvK::DInv, "dlam" => EvK::DLam, _ => EvK::DRho };
+                Ok(mk(self, k, vec![ex]))
+            }
+            _ => Err("evidence: bang, intro(…), can(…), dinv(x; e), dlam(x; e), drho(x; e) (rel and clock are not in this slice)".into()),
+        }
     }
 
     /// `under` for one expression with an expected type over the generic
@@ -648,7 +728,59 @@ impl Elab {
                     "inv_lam" => DesKind::Lam,
                     _ => DesKind::Rho,
                 };
+                // (DES) at inv-intro evidence: the data are its components
+                // (spec §3.7: linv(e) := s, rinv(e) := s′, λ(e) := l, ρ(e) := r)
+                if let Tm::Ev(_, EvK::Intro, p) = self.ck.st.tmd(x).clone() {
+                    // the kernel checks the evidence before its data are used
+                    self.ck.infer(x)?;
+                    let sub = |me: &Self, y: TmId| match me.ck.st.tmd(y) { Tm::Ev(z, _, _) => *z, _ => y };
+                    return Ok(match k {
+                        DesKind::L => p[0],
+                        DesKind::R => p[1],
+                        DesKind::Lam => sub(self, p[2]),
+                        DesKind::Rho => sub(self, p[3]),
+                    });
+                }
                 return Ok(self.ck.st.tm(Tm::Des(k, x)));
+            }
+            // FULL-uni with its inv premise met by evidence (spec §3.3, S85):
+            // uniby(F; h; e) and epsby(F; h; e), e evidence for c(w ; h) at
+            // the generic point w : ⊤ → W, which e may name as `w`
+            "uniby" | "epsby" => {
+                one(g, 3)?;
+                let f = self.expr(&g[0][0])?;
+                let h = self.expr(&g[1][0])?;
+                let (_, _, body) = self.ck.cm_parts(f)?;
+                let Some(c) = body else { return Err(format!("{}: evidence at a premise is for FULL", n)) };
+                let th = self.ck.infer(h)?;
+                let w = match self.ck.st.tyv(th) {
+                    Ty::Arr(_, w, _) => w,
+                    _ => return Err(format!("{}: h must be a map", n)),
+                };
+                let top = self.ck.top_obj();
+                let wt = self.ck.map_ty(top, w);
+                let wv = self.ck.st.fresh_var("w", wt, Marks::default());
+                let wtm = self.ck.st.var(wv);
+                let p = self.ck.comp(wtm, h)?;
+                let cp = self.ck.st.open_tm(c, &[p]);
+                self.scopes.push(HashMap::new());
+                let r = (|| -> R<TmId> {
+                    self.bind("w", wtm)?;
+                    self.ev_expr(cp, &g[2][0])
+                })();
+                self.scopes.pop();
+                let ev = r?;
+                let evb = self.ck.st.close_tm(ev, &[wv]);
+                let k = if n == "uniby" { Cmp::Uni } else { Cmp::Eps(false) };
+                return Ok(self.ck.st.tm(Tm::Cm(k, vec![f, h], Some(evb))));
+            }
+            // evidence (spec §3.7, S85): by(t; e), e ::= bang | intro(s; s′; l; r;
+            // e_l; e_r) | can(e₁, …, e_n) (bang for an argument left as is) |
+            // dinv(x; e) | dlam(x; e) | drho(x; e)
+            "by" => {
+                one(g, 2)?;
+                let t = self.expr(&g[0][0])?;
+                return self.ev_expr(t, &g[1][0]);
             }
             // chapter 8 (multimaps)
             "tensor" | "lres" | "rres" | "mpair" | "evl" | "evr" | "tt" => {
@@ -749,14 +881,11 @@ impl Elab {
                 let ms = dec_marks(&g[2])?;
                 return Ok(self.ck.st.tm(Tm::Cm(Cmp::Sub(n, ms, !g[3].is_empty()), vec![l], None)));
             }
-            "iota" | "uni" | "eps" | "epsinv" | "etaf" | "etafinv" => {
-                let (k, ar) = match n {
-                    "iota" => (Cmp::Iota, 1),
-                    "uni" => (Cmp::Uni, 2),
-                    "eps" => (Cmp::Eps(false), 2),
-                    "epsinv" => (Cmp::Eps(true), 2),
-                    "etaf" => (Cmp::Eta(false), 2),
-                    _ => (Cmp::Eta(true), 2),
+            "iota" | "uni" | "eps" | "epsinv" | "etaf" | "etafinv" | "lift" | "liftE" => {
+                let ar = match n {
+                    "iota" => 1,
+                    "lift" | "liftE" => 4,
+                    _ => 2,
                 };
                 one(g, ar)?;
                 let mut a = vec![];
@@ -766,7 +895,7 @@ impl Elab {
                     }
                     a.push(self.expr(&gr[0])?);
                 }
-                return Ok(self.ck.st.tm(Tm::Cm(k, a, None)));
+                return self.ck.cm_surface(n, a);
             }
             "pi" => {
                 one(g, 2)?;
@@ -784,7 +913,7 @@ impl Elab {
             "rec" => {
                 one(g, 2)?;
                 let b = self.brep_of(&g[0][0])?;
-                let m = self.exprs(&g[1])?;
+                let m = self.model_exprs(b, &g[1])?;
                 return Ok(self.ck.st.tm(Tm::Pi(b, m, 0)));
             }
             "Lam" => {
@@ -803,16 +932,16 @@ impl Elab {
                 let b = self.brep_of(&g[0][0])?;
                 if self.is_mu(b) {
                     one(g, 4)?;
-                    let m = self.exprs(&g[1])?;
+                    let m = self.model_exprs(b, &g[1])?;
                     let w = self.expr(&g[2][0])?;
                     let c = self.under(b, &g[3])?;
-                    return Ok(self.ck.st.tm(Tm::Beta(b, inv, m, w, c, 0)));
+                    return Ok(self.ck.des_if(inv, Tm::Beta(b, false, m, w, c, 0)));
                 } else {
                     one(g, 4)?;
                     let w = self.expr(&g[1][0])?;
                     let c = self.lim_cone(b, w, &g[2])?;
                     let gi = self.entry_index(b, &g[3][0])?;
-                    return Ok(self.ck.st.tm(Tm::Beta(b, inv, vec![], w, c, gi)));
+                    return Ok(self.ck.des_if(inv, Tm::Beta(b, false, vec![], w, c, gi)));
                 }
             }
             "betaC" | "betaC'" => {
@@ -826,19 +955,53 @@ impl Elab {
                     c.extend(self.lim_cone(b, w, &g[3])?);
                     c.extend(self.exprs(&g[4])?);
                     let gi = self.entry_index(b, &g[5][0])?;
-                    return Ok(self.ck.st.tm(Tm::BetaCL(b, inv, w, c, gi)));
+                    return Ok(self.ck.des_if(inv, Tm::BetaCL(b, false, w, c, gi)));
                 }
                 one(g, 4)?;
-                let m = self.exprs(&g[1])?;
+                let m = self.model_exprs(b, &g[1])?;
                 let w = self.expr(&g[2][0])?;
                 let c = self.under(b, &g[3])?;
-                return Ok(self.ck.st.tm(Tm::BetaC(b, inv, m, w, c[0])));
+                return Ok(self.ck.des_if(inv, Tm::BetaC(b, false, m, w, c[0])));
+            }
+            "LamCU" | "betaCU" | "etaTri" => {
+                // S83: Λ on cells with given ends, LamCU(B; u; u′; m…), its
+                // comparison betaCU(B; u; u′; m…; σ… | g), and η's triangle
+                // etaTri(B; f; σ… | g), the comparison of η_f's Λ on cells
+                let b = self.brep_of(&g[0][0])?;
+                let mu = self.is_mu(b);
+                let (u, u2, m, rest) = if n == "etaTri" {
+                    if g.len() != 3 || g[1].len() != 1 {
+                        return Err("etaTri(B; f; σ | g)".into());
+                    }
+                    let f = self.expr(&g[1][0])?;
+                    let e = self.ck.brep_eta(b, f)?;
+                    let Tm::LamCU(_, u, u2, m) = self.ck.st.tmd(e).clone() else { unreachable!() };
+                    (u, u2, m, &g[2])
+                } else {
+                    let want = if n == "LamCU" { 4 } else { 5 };
+                    if g.len() != want || g[1].len() != 1 || g[2].len() != 1 {
+                        return Err(format!("{}: B; u; u′; components{}", n, if n == "LamCU" { "" } else { "; σ or entry" }));
+                    }
+                    let u = self.expr(&g[1][0])?;
+                    let u2 = self.expr(&g[2][0])?;
+                    let m = if mu { self.under(b, &g[3])? } else { self.exprs(&g[3])? };
+                    if n == "LamCU" {
+                        return Ok(self.ck.st.tm(Tm::LamCU(b, u, u2, m)));
+                    }
+                    (u, u2, m, &g[4])
+                };
+                let (sg, gi) = if mu {
+                    (self.model_exprs(b, rest)?, 0)
+                } else {
+                    (vec![], self.entry_index(b, &rest[0])?)
+                };
+                return Ok(self.ck.st.tm(Tm::BetaCU(b, u, u2, m, sg, gi)));
             }
             "eta" | "eta'" => {
                 one(g, 2)?;
                 let b = self.brep_of(&g[0][0])?;
                 let f = self.expr(&g[1][0])?;
-                return Ok(self.ck.st.tm(Tm::Eta(b, n == "eta'", f)));
+                return self.ck.eta_s(b, n == "eta'", f);
             }
             "cone" | "cone'" => {
                 one(g, 5)?;
@@ -847,7 +1010,7 @@ impl Elab {
                 let t = self.exprs(&g[2])?;
                 let h = self.expr(&g[3][0])?;
                 let cs = self.exprs(&g[4])?;
-                return Ok(self.ck.st.tm(Tm::Cone(b, n == "cone'", s, t, h, cs)));
+                return Ok(self.ck.des_if(n == "cone'", Tm::Cone(b, false, s, t, h, cs)));
             }
             "LamC" => {
                 let b = self.brep_of(&g[0][0])?;
@@ -861,18 +1024,40 @@ impl Elab {
                     let w = self.expr(&g[1][0])?;
                     let mut c = self.lim_cone(b, w, &g[2])?;
                     c.extend(self.lim_cone(b, w, &g[3])?);
-                    // the i-th cell has type src_i -> tgt_i, so holes in it
-                    // have a known type (S73(a))
+                    // component j has the type the (Λ on cells) rule gives it
+                    // over the cones (objects first; an arrow entry's type
+                    // mentions the components at its ends), so a hole in it
+                    // has a known type (S73(a)), and with insertion on a gap
+                    // to that type is closed under the former (T₁ under a
+                    // binder, K25)
                     let (ns, nt) = (g[2].len(), g[3].len());
-                    for (i, e) in g[4].iter().enumerate() {
-                        let want = if needs_want(e) && i < ns && i < nt {
-                            let (s, t) = (c[i], c[ns + i]);
-                            let ts = self.ck.infer(s)?;
-                            Some(self.ck.st.arr(ts, s, t))
-                        } else {
-                            None
-                        };
-                        c.push(self.expr_want(e, want)?);
+                    let k = g[4].len();
+                    if ns == nt && ns == k {
+                        let (c1, c2) = (c[..ns].to_vec(), c[ns..].to_vec());
+                        let mut m: Vec<Option<TmId>> = vec![None; k];
+                        for j in self.ck.lamc_order(b) {
+                            if j >= k {
+                                continue;
+                            }
+                            let set: Vec<TmId> = m.iter().map(|x| x.unwrap_or(TmId::MAX)).collect();
+                            let want = self.ck.lamc_entry_ty(b, w, &c1, &c2, &set, j).ok().flatten();
+                            let mut t = self.expr_want(&g[4][j], want)?;
+                            if let Some(wt) = want {
+                                let tt = self.ck.infer(t)?;
+                                t = self.close_gap(t, tt, wt)?.0;
+                            }
+                            m[j] = Some(t);
+                        }
+                        for (j, e) in g[4].iter().enumerate() {
+                            if m[j].is_none() {
+                                m[j] = Some(self.expr(e)?);
+                            }
+                        }
+                        c.extend(m.into_iter().map(|x| x.unwrap()));
+                    } else {
+                        for e in g[4].iter() {
+                            c.push(self.expr(e)?);
+                        }
                     }
                     return Ok(self.ck.st.tm(Tm::LamC(b, w, c)));
                 }
@@ -1013,7 +1198,7 @@ impl Elab {
         let end = sig.get(i as usize).copied().flatten()?;
         let b = self.brep_of(&g[0][0]).ok()?;
         self.ck.cnt.holes += 1;
-        Some(self.ck.st.tm(Tm::Eta(b, n == "eta'", end)))
+        self.ck.eta_s(b, n == "eta'", end).ok()
     }
 
     /// A let definition applied to arguments some of which need their type:
@@ -1232,7 +1417,7 @@ impl Elab {
                     let ft = self.ck.infer(end)?;
                     self.expr_want(&g[1][0], Some(ft))?
                 };
-                Ok(self.ck.st.tm(Tm::Eta(b, n == "eta'", f)))
+                self.ck.eta_s(b, n == "eta'", f)
             }
             (Expr::App(n, g, _), Some(w)) if n == "LamC" && g.len() == 3 && g[2].len() == 1 && needs_want(&g[2][0]) => {
                 // over an initial model: LamC(B; W; c) : Λ(c₁) -> Λ(c₂) for
@@ -1698,7 +1883,14 @@ impl Elab {
         match (self.ck.st.tyd(p).clone(), self.ck.st.tyd(a).clone()) {
             (Ty::Star, Ty::Star) => Ok(()),
             (Ty::Arr(pa, ps, pt), Ty::Arr(aa, as_, at)) => {
-                for (pp, x) in [(ps, as_), (pt, at)] {
+                // a multimap's input list: match its entries (SLOT-coh heads)
+                let mut pairs = vec![(ps, as_), (pt, at)];
+                if let (Tm::MM(Mm::Lst, pl), Tm::MM(Mm::Lst, al)) = (self.ck.st.tmd(ps).clone(), self.ck.st.tmd(as_).clone()) {
+                    if pl.len() == al.len() {
+                        pairs.extend(pl.into_iter().zip(al));
+                    }
+                }
+                for (pp, x) in pairs {
                     if let Tm::Lvl(i) = self.ck.st.tmd(pp).clone() {
                         match sig[i as usize] {
                             None => sig[i as usize] = Some(x),
@@ -1807,6 +1999,7 @@ impl Elab {
         // S75(b): backwards only when written rev(c), unless the file or the
         // command line asks for automatic inversion
         self.ck.rw_explicit = !(self.rw_auto_inverse || src.lines().any(|l| l.trim() == "-- kcheck: rw-auto-inverse"));
+        let cum_names: Vec<String> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-cum ").map(|x| x.trim().to_string())).collect();
         for it in items {
             if let Item::Import(f) = &it {
                 let p = dir.join(f);
@@ -1826,13 +2019,13 @@ impl Elab {
                     self.sections.push((name.clone(), ctx.clone()));
                     continue;
                 }
-                Item::Seal { name, line } => {
-                    self.seals.push((name.clone(), *line, vec![]));
+                Item::Opaque { name, line } => {
+                    self.opaques.push((name.clone(), *line, vec![]));
                     continue;
                 }
-                Item::End { name, line } if self.seals.last().map_or(false, |s| &s.0 == name) => {
-                    let (n, l, lets) = self.seals.pop().unwrap();
-                    self.close_seal(&n, l, *line, lets);
+                Item::End { name, line } if self.opaques.last().map_or(false, |s| &s.0 == name) => {
+                    let (n, l, lets) = self.opaques.pop().unwrap();
+                    self.close_opaque(&n, l, *line, lets);
                     continue;
                 }
                 Item::End { name, line } => {
@@ -1847,24 +2040,66 @@ impl Elab {
             let it = self.in_sections(&it);
             self.item(&it);
             let ok = self.results.last().map_or(false, |r| r.ok);
-            if let (Item::Let { name, .. }, Some(seal)) = (&it, self.seals.last_mut()) {
+            if let Item::Let { name, line, .. } = &it {
+                if ok && cum_names.contains(name) {
+                    self.register_cum(name).map_err(|e| format!("line {}: trunc-cum {}: {}", line, name, e))?;
+                }
+            }
+            if let (Item::Let { name, .. }, Some(blk)) = (&it, self.opaques.last_mut()) {
                 if ok {
-                    seal.2.push((name.clone(), it.clone()));
+                    blk.2.push((name.clone(), it.clone()));
                 }
             } else if let Item::Let { name, ty: Some(_), line, .. } = &it {
-                if self.seal_all && ok {
-                    self.close_seal("auto", *line, *line, vec![(name.clone(), it.clone())]);
+                if self.opaque_all && ok {
+                    self.close_opaque("auto", *line, *line, vec![(name.clone(), it.clone())]);
                 }
             }
         }
-        if let Some((n, _, _)) = self.seals.last() {
-            return Err(format!("seal {} is not closed", n));
+        if let Some((n, _, _)) = self.opaques.last() {
+            return Err(format!("opaque {} is not closed", n));
         }
         self.insert = saved_insert;
         self.ck.rw_explicit = saved_explicit;
         if let Some((n, _)) = self.sections.last() {
             return Err(format!("section {} is not closed", n));
         }
+        Ok(())
+    }
+
+    /// S74(c′): register a checked let `NAME (C : *)^{grpd k} (fl : fill at d)
+    /// : fill at d + 1` as the (T-cum) step from d to d + 1; the producer
+    /// then builds T-cum witnesses from it instead of a witness atom.
+    fn register_cum(&mut self, name: &str) -> R<()> {
+        let (params, body) = match self.defs.get(name) {
+            Some(Def::Let { params, body, .. }) => (params.clone(), *body),
+            _ => return Err("not a let".into()),
+        };
+        if params.len() != 2 {
+            return Err("needs exactly the parameters C and its filler".into());
+        }
+        let (cv, fv) = (params[0], params[1]);
+        if self.ck.st.vars[cv as usize].ty != self.ck.st.star {
+            return Err("the first parameter is not an object".into());
+        }
+        let cm = self.ck.st.vars[cv as usize].marks.clone();
+        let c = self.ck.st.var(cv);
+        let fty = self.ck.st.vars[fv as usize].ty;
+        let mut found = None;
+        for d in -1..=0 {
+            if self.ck.fill_ty(c, d)? == fty {
+                found = Some(d);
+            }
+        }
+        let Some(d) = found else { return Err("the second parameter is not a filler over P_{d+2}(C) (d = −1, 0)".into()) };
+        let g = std::cmp::max(d + 1, 1) as u32;
+        if cm.trunc.is_some() || cm.inv || cm.ps || cm.linv.is_some() || cm.grpd.map_or(false, |k| k < g) {
+            return Err(format!("C may carry at most the mark grpd {} (what trunc {} gives)", g, d));
+        }
+        let bt = self.ck.infer(body)?;
+        if bt != self.ck.fill_ty(c, d + 1)? {
+            return Err(format!("its type is not the filler at level {}", d + 1));
+        }
+        self.ck.trunc_cum.insert(d, (cv, fv, body));
         Ok(())
     }
 
@@ -1879,7 +2114,7 @@ impl Elab {
                 *line,
                 *expect_fail,
             ),
-            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Seal { .. } => unreachable!(),
+            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => unreachable!(),
         };
         self.pending_check = None;
         self.pending_reject = None;
@@ -2324,7 +2559,7 @@ impl Elab {
                 let h = self.ck.st.heads.intern(Head { ctx: c, ty: lty });
                 self.ck.st.head_names.insert(h, name.clone());
                 if let Err(e) = self.ck.check_head(h) {
-                    if !e.starts_with("side condition fails") || self.ck.raw_print {
+                    if !e.starts_with("side condition fails") || e.contains("(SLOT-coh)") || self.ck.raw_print {
                         return Err(e);
                     }
                     // K6 + Q2.3: the type as written (definitions folded),
@@ -2336,6 +2571,15 @@ impl Elab {
                 // locally maximal variables are the explicit arguments
                 let mut used = vec![false; es.len()];
                 for e in &es {
+                    // a multimap node uses its inputs and output
+                    if let Ty::Multi(ins, out) = self.ck.st.tyv(e.ty) {
+                        for x in ins.into_iter().chain(std::iter::once(out)) {
+                            if let Tm::Lvl(i) = self.ck.st.tmd(x) {
+                                used[*i as usize] = true;
+                            }
+                        }
+                        continue;
+                    }
                     let mut a = e.ty;
                     while let Ty::Arr(b, s, t) = self.ck.st.tyv(a) {
                         for x in [s, t] {
@@ -2413,34 +2657,34 @@ impl Elab {
                 self.pending_check = Some((vs, tt, t));
                 Ok((Some(t), Some(tt)))
             }
-            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Seal { .. } => Ok((None, None)),
+            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => Ok((None, None)),
         }
     }
 
     // ---------------------------------------------------------------
-    // Sealed definitions (notes/opaque-definitions.md). A producer step:
+    // Opaque definitions (notes/opaque-definitions.md). A producer step:
     // what it hands the kernel is the table entry (Δ_o, B_o, marks, body),
     // and the kernel's (opq) rule reads only Δ_o, B_o and the marks.
 
-    fn close_seal(&mut self, seal: &str, _open_line: usize, end_line: usize, lets: Vec<(String, Item)>) {
+    fn close_opaque(&mut self, blk: &str, _open_line: usize, end_line: usize, lets: Vec<(String, Item)>) {
         for (lname, it) in lets {
             let t0 = Instant::now();
             let c0 = self.ck.cnt.clone();
             let line = if let Item::Let { line, .. } = &it { *line } else { end_line };
-            let res = self.seal_one(&lname, &it);
+            let res = self.opaque_one(&lname, &it);
             let (ok, msg) = match res {
                 Ok(()) => (true, String::new()),
                 Err(e) => (false, e),
             };
-            let r = stats::measure(&self.ck, &mut self.sizes, false, &self.file.clone(), &format!("seal {}: {}", seal, lname), line, ok, false, msg, None, None, t0.elapsed(), &c0);
+            let r = stats::measure(&self.ck, &mut self.sizes, false, &self.file.clone(), &format!("opaque {}: {}", blk, lname), line, ok, false, msg, None, None, t0.elapsed(), &c0);
             self.results.push(r);
         }
     }
 
-    fn seal_one(&mut self, lname: &str, it: &Item) -> R<()> {
+    fn opaque_one(&mut self, lname: &str, it: &Item) -> R<()> {
         let (ctx, ty) = match it {
             Item::Let { ctx, ty: Some(ty), .. } => (ctx.clone(), ty.clone()),
-            _ => return Err("a sealed let needs a declared type (its interface)".into()),
+            _ => return Err("an opaque let needs a declared type (its interface)".into()),
         };
         let (vs0, t0) = match self.defs.get(lname) {
             Some(Def::Let { params, body, .. }) => (params.clone(), *body),
@@ -2448,13 +2692,13 @@ impl Elab {
         };
         let tt0 = self.ck.infer(t0)?;
         // the interface, elaborated again now that the earlier lets of the
-        // block are sealed: it names their heads, not their bodies
+        // block are opaque: it names their heads, not their bodies
         let (vs1, imp1) = self.open_ctx(&ctx)?;
         let ty1 = self.ty(&ty);
         self.scopes.pop();
         let ty1 = ty1?;
         if vs1.len() != vs0.len() {
-            return Err("the parameters changed when the block was sealed".into());
+            return Err("the parameters changed when the block was closed".into());
         }
         // its unfolding must be the interface the body was checked at
         let mut m01 = HashMap::new();
@@ -2523,11 +2767,11 @@ impl Elab {
         Ok(())
     }
 
-    /// --unseal: every accepted check, with its context, unfolded and
-    /// checked again by the kernel with no sealed head in it. By the
+    /// --unfold-opaque: every accepted check, with its context, unfolded and
+    /// checked again by the kernel with no opaque head in it. By the
     /// conservativity theorem (notes/opaque-definitions.md §4) this never
     /// fails; the pass tests the implementation against the theorem.
-    pub fn unseal_all(&mut self) {
+    pub fn unfold_opaque_all(&mut self) {
         let checks = self.checks.clone();
         let mut n = 0;
         let mut bad = 0;
@@ -2581,14 +2825,14 @@ impl Elab {
                 Ok(a) if a == ty2 => {}
                 Ok(a) => {
                     bad += 1;
-                    self.unseal_out.push(format!("{}: unfolded term has type {}, expected {}", label, self.ck.pp_ty(a), self.ck.pp_ty(ty2)));
+                    self.unfold_out.push(format!("{}: unfolded term has type {}, expected {}", label, self.ck.pp_ty(a), self.ck.pp_ty(ty2)));
                 }
                 Err(e) => {
                     bad += 1;
-                    self.unseal_out.push(format!("{}: unfolded term rejected: {}", label, e));
+                    self.unfold_out.push(format!("{}: unfolded term rejected: {}", label, e));
                 }
             }
         }
-        self.unseal_out.push(format!("{} checks mention sealed heads; unfolded and re-checked: {} agree, {} disagree", n, n - bad, bad));
+        self.unfold_out.push(format!("{} checks mention opaque heads; unfolded and re-checked: {} agree, {} disagree", n, n - bad, bad));
     }
 }

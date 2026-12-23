@@ -1,10 +1,10 @@
--- Addition on ℕ behind a seal, implementation 2: the recursor precomposed
+-- Addition on ℕ in an opaque block, implementation 2: the recursor precomposed
 -- with the generic leg, add(m) := gen ; rec(N; N, m, succ). A different
 -- term of the same type, so every defining cell has a different proof.
 -- The interface (names, parameters, types) is the one of add-v1.ktt.
 import "nat-base.ktt"
 
-seal Add
+opaque Add
 let add (m : top -> N) : N -> N := comp(gen, rec(N; N, m, succ))
 let add_z (m : top -> N) : comp(zero, add(m)) -> m
   := vcomp3(assoc'(zero, gen, rec(N; N, m, succ)),

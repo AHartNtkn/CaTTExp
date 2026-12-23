@@ -534,6 +534,8 @@ So adopting (LOC-fib) **adds one clause, removes the need for DESC^∘, and narr
 
 ## 14. The fibrewise-localisation answer, and the decision on (H) (2026-12-22)
 
+> **2026-12-23.** `localisation-from-descent.md` argues that (LOC-fib) is derivable over every base, from DESC-univ at v = −, which the kernel has since had, and from transport on the lax comma. Unchecked. If it holds, §14.3's "A derivation. Not available" and the last remark of §12.4, on pushouts along preserving maps, are superseded. The soundness proofs are not affected.
+
 The response and the prompt are in `conjectures/answered/fibrewise-localisation-without-straightening-2026-12-22/`. The independent check is `archive/reviews/fibrewise-localisation-response-2026-12-22.md` (thread "Check the DJ over L derivation"). I read the response separately and agree with that check on every point below. The script runs with `python3 -I` and gives 1045 unstable, 377 unchanged and 1378 enlarged per variance.
 
 ### 14.1 What the response proves: soundness, not derivability

@@ -29,7 +29,7 @@ none = "The premise is the typing of σ. Each operation symbol has its own entry
 
 [[rule]]
 name = "coh"
-read = "da6364ebcce3"
+read = "d61a3bfc3c31"
 proof = "notes/pseudo-vs-gray.md"
 proves = "Theorem 2 (two-tier L, (∞,ω) models), conditional."
 conditions = [
@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "ed6cc1c345b7"
+read = "74f9f9eab14e"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -262,54 +262,25 @@ conditions = [
   { proof = "W an object over Γ alone", rule = "W ⊗ Dᵏ in place of W", in = "spec/09-ordinary-math.md" },
 ]
 
-# ---- FULL and G-abs (chapter 6) ----
+# ---- The full image (chapter 6 §6.8) ----
 
 [[rule]]
-name = "FULL-form"
-read = "ee886e4f3bef"
-proof = "notes/marks-soundness.md"
-proves = "Interpret Full(L; x. c ms) as L_S := L_𝔄"
+name = "img"
+read = "125d35407f82"
+proof = "notes/reviews/full-by-image-check-2026-12-23.md"
+proves = "Img(g) is the full sub-object on the objects of G."
+where = ["Img(g) := μ( X over L;"]
 conditions = [
-  { proof = "**S is replete**, i.e. a union of components of the object space", rule = "a finite list over Γ, x : ⊤ → L of telescopes Inv(c(x))" },
+  { proof = "A monic G → Core(L) is a full sub-groupoid, a union of components.", rule = "G : ⋆ grpd_1,  g : G → L,  an element of Inv(G → G ×_{Core L} G)" },
+  { proof = "With two one-sided inverses it is correct", rule = "c ∘ d ≡ 1,  d′ ∘ c ≡ 1", in = "notes/kernel-soundness.md" },
 ]
 
 [[rule]]
-name = "FULL-pr"
-read = "fa6b172c4b73"
-proof = "notes/marks-soundness.md"
-proves = "*FULL-mark and its term hook.*"
-conditions = [
-  { proof = "The domain check ⊤ is what makes this a statement about an object.", rule = "(FULL-pr)     q : ⊤ → Full(L; x. Π)" },
-]
-
-[[rule]]
-name = "FULL-uni"
-read = "abf73a075e65"
-proof = "notes/marks-soundness.md"
-proves = "*FULL-uni.*"
-conditions = [
-  { proof = "The premise is derivable over Γ, w : ⊤ → W.", rule = "Γ, w : ⊤ → W ⊢ π : Π(w ; h)" },
-]
-
-[[rule]]
-name = "FULL-lift"
-read = "6dc505b725f6"
-proof = "notes/marks-soundness.md"
-proves = "*Higher levels and FULL-η.*"
-conditions = [
-  { proof = "Hence β lies in Fun^lax(W, L_S) iff its two end functors do", rule = "α : ι·u ⇒ ι·u′" },
-]
-
-[[rule]]
-name = "G-abs"
-read = "0d82946b057e"
-proof = "notes/reviews/g-abs-check-2026-12-22.md"
-proves = "Hence Sect(P → Y) ≃ lim_g Sect(P_g → Y_g), and R is an equivalence."
-conditions = [
-  { proof = "**Why grpd_1 is exactly what is needed.**", rule = "(G-abs)   G with its grpd_1 datum," },
-  { proof = "G, Y and P must not mention g", rule = "(none mentioning g)" },
-  { proof = "**Standing constraint.** Any future rule that gives a path between points at a generic point", omitted = "A condition on which rules the kernel may have, not on terms. It is stated in the soundness proof, notes/kernel-soundness.md §44.3." },
-]
+name = "gen"
+read = "5ac4626444f8"
+proof = "notes/reviews/full-by-image-check-2026-12-23.md"
+proves = "(gen) holds in Cat_ω, in presheaf models with Core computed stagewise"
+none = "The arity is one object B. The rule says that the full image of Core(B) → B is B, and Core(B) → B is monic."
 
 # ---- Fibration types (chapter 9 §9.2) ----
 
@@ -375,7 +346,7 @@ conditions = [
 
 [[rule]]
 name = "MIX-intro"
-read = "b15361f0eb60"
+read = "091e0169aa7e"
 proof = "notes/marks-soundness.md"
 proves = "*(MIX-intro)*: two-sided Lemma L"
 conditions = [
@@ -532,4 +503,27 @@ conditions = [
   { proof = "the keys are exactly the heads required by the closure condition", rule = "the keys are exactly the coherence heads that occur in Θ's boundaries and in the entries' types, each once" },
   { proof = "(F1≈):* if B ≈ B′", omitted = "A condition on the elaborator's global table, not on the kernel (D2). Stated in ch. 5 §5.4.2, surface conditions." },
   { proof = "the surface uses ≈ inside the values of a shape only if its table passes the syntactic check for (F2)", omitted = "A surface condition (D5), stated in ch. 5 §5.4.2; the sheet §10 says that the choice of fillers is the elaborator's convention." },
+]
+
+# ---- Descent (sheet §7) ----
+
+[[rule]]
+name = "DESC-po"
+read = "57de0cc7fd64"
+proof = "notes/descent-from-algebras.md"
+proves = "**(DESC-po), gluing over a pushout.**"
+conditions = [
+  { proof = "e : a map of fibrations j*E_B → k*E_C over A,  i_e : Inv(e)", rule = "e : a map of fibrations j*F_B → k*F_C over A,  Inv(e)", in = "notes/descent-from-algebras.md" },
+  { proof = "They hold for **any** two fibrations F, F′ over the glued base, not only glued ones", rule = "for **any** two fibrations F, F′ over B ⊔_A C (resp. S ⊗ ⟦D¹⟧), not only glued ones" },
+]
+
+[[rule]]
+name = "DESC-lax"
+read = "4a618a973edc"
+proof = "notes/descent-from-algebras.md"
+proves = "**(DESC-lax), gluing along a lax arrow**"
+conditions = [
+  { proof = "**h is arbitrary.**", rule = "(h any map over S)" },
+  { proof = "They hold for **any** two fibrations F, F′ over the glued base, not only glued ones", rule = "for **any** two fibrations F, F′ over B ⊔_A C (resp. S ⊗ ⟦D¹⟧), not only glued ones" },
+  { proof = "*orientation, pinned down:*", rule = "These are the kernel's lax naturality cells (§2), so (DESC-lax) is stated over S ⊗ ⟦D¹⟧ as written." },
 ]

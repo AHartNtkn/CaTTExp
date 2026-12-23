@@ -192,7 +192,6 @@ Surface/WordExamples.v
 Surface/Equivalence.v
 Surface/Index.v
 Surface/Collapse.v
-Surface/CoherenceDim.v
 Equiv/Syntax.v
 Equiv/Rules.v
 Equiv/Catt.v
@@ -227,6 +226,8 @@ Core/FillersExamples.v
 Core/Shared.v
 Core/SharedProduce.v
 Core/SharedExamples.v
+Core/Brep.v
+Core/BrepExamples.v
 Core/Contract.v
 Core/ContractInduction.v
 Core/ContractExamples.v

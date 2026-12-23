@@ -40,23 +40,21 @@ Call Θ, with a type A₀ of cells over it, a **pattern** if
 2. the types in Θ and A₀ are built from variables and from coherences whose own contexts and types are patterns;
 3. A₀, after contraction, satisfies the side condition SC of chapter 1 over Θ₀. If A₀ is a type t ≡ u, it has to be the coherence case.
 
-```
-(coh)    (Θ, A₀) a pattern,   Γ ⊢ σ : Θ                               ⟹  coh_{Θ, A₀}[σ] : A₀[σ]
-```
+Over a pattern there is a coherence coh_{Θ, A₀}[σ] : A₀[σ] for each σ : Θ. This is the case (coh) of the rule below.
 
 *Example.* From the context above, f ; g ≡ f′ ; g. After contraction it says f ; g ≡ f ; g, which is in the coherence case. So whiskering takes invertible cells to invertible cells.
 
-**Types with other formers.** The type of a coherence in CaTT contains only variables and coherences. Moving a cell along c : a ≡ b needs more, since its type may contain any former of the kernel. So the rule has a second form. The pattern is asked for only after the contraction, up to a substitution:
+**Types with other formers.** The type of a coherence in CaTT contains only variables and coherences. Moving a cell along c : a ≡ b needs more, since its type may contain any former of the kernel. So the rule asks for the pattern only after the contraction, up to a substitution:
 ```
 (coh′)   Δ contracts to Γ₀ by κ,   Δ ⊢ A a type of cells,
          (Θ, A₀) a pattern,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ],   Γ ⊢ σ : Δ     ⟹  coh_{Δ, A; Θ, A₀, ρ}[σ] : A[σ]
 (coh-β)  the same premises,   Γ ⊢ γ : Γ₀                                  ⟹  a cell  coh_{Δ, A; Θ, A₀, ρ}[κ][γ] ≡ coh_{Θ, A₀}[ρ][γ]
 ```
-Here A[κ] and A₀[ρ] are the same expression, so both sides of (coh-β) have the same type. (coh-β) says that the new term is the pattern's term when the contracted cells are identities. The first form is the case Δ = Θ, A = A₀, with nothing contracted. Cells of type ≡ that are not listed stay in Γ₀, where they are treated like any other entry. The list is needed: to move a cell d : p ≡ q along c, with q a variable, contract c and not d. If d were contracted too, (coh-β) would say nothing about d.
+Here A[κ] and A₀[ρ] are the same expression, so both sides of (coh-β) have the same type. (coh-β) says that the new term is the pattern's term when the contracted cells are identities. (coh) is the case Δ = Θ, A = A₀, with nothing listed and ρ the identity. So there is one coherence rule. Cells of type ≡ that are not listed stay in Γ₀, where they are treated like any other entry. The list is needed: to move a cell d : p ≡ q along c, with q a variable, contract c and not d. If d were contracted too, (coh-β) would say nothing about d.
 
 *Example.* Let L(y) be an object built from y by any formers, and c : x ≡ y. The type L(x) ≡ L(y) contracts to L(x) ≡ L(x). That is z ≡ z with z := L(x). So L(x) ≡ L(y) has a term, and at y := x, c := refl it is joined to refl.
 
-**Why (coh-β) is there.** Take a loop w : x ≡ x and a cell c : x ≡ y. Contracting c shows that x ≡ y has a term. Without (coh-β) that term could be c, or w · c, and no rule would say which. So a circle would have closed loops that are not joined to any power of its generator (`notes/canonicity-one-coherence-rule.md` §1). The first form needs no such cell, since there it is itself a coherence.
+**Why (coh-β) is there.** Take a loop w : x ≡ x and a cell c : x ≡ y. Contracting c shows that x ≡ y has a term. Without (coh-β) that term could be c, or w · c, and no rule would say which. So a circle would have closed loops that are not joined to any power of its generator (`notes/canonicity-one-coherence-rule.md` §1). At a pattern no such cell is needed, since there it is itself a coherence.
 
 ### Definitions
 ```
@@ -78,7 +76,7 @@ An arrow with an inverse on each side comes from an invertible cell. a and b are
 - **The value of a term in SC.** SC compares terms in the free device 𝔉(Θ₀). There a term of type t ≡ u has the value of the identity on t, and so has its arrow |c|. A coherence over a context with cells of type ≡ has the value of the coherence over the contracted context.
 - **Multimaps.** In chapter 8 the contexts are planar, and Θ₀ is a planar pasting context with the condition of (SLOT-coh). For cells in a gap between the inputs, one more kind of Θ₀ is accepted: the cells of a single multimap, all in one gap g, with A₀ in the same gap. This gives the identity of a multimap and |c| in every gap.
 - **Where cells of type ≡ may occur.** In contexts and in patterns. Not in a signature (chapter 9, §9.3) or an index (chapter 6). There, an arrow that should be invertible has a **label**, and the context that the former computes contains the entries of Inv. A signature with an entry S ≡ T between objects would give A ≡ B for all A and B.
-- **Terms of the second form,** (coh′), are not allowed inside a pattern. In a positive context they do not mention a sort.
+- **Terms of (coh′)** outside the case (coh) are not allowed inside a pattern. In a positive context they do not mention a sort.
 - **No infinite towers.** No rule concludes a cell of type ≡ from a certificate or from infinitely many cells. This is also a condition on rules added later. It is why the kernel is sound in the inductive model as well as in the coinductive one (§3.10).
 
 **Decidability.** A term displays Δ, the cells to contract, A, Θ, A₀ and ρ. The checker computes κ, compares two expressions, and decides SC. It searches for nothing, and nothing computes.
@@ -147,16 +145,17 @@ For a multimap type, the pattern is a generic multimap with its own type (not ru
 | Inv(t), and the data of (eqv) for t, are properties: any two elements are joined | comparison of evidence |
 
 - **Inverses.** For e : Inv(t) we write t⁻ˡ, t⁻ʳ for the inverses, and λ_t : t⁻ˡ ; t ≡ 1, ρ_t : t ; t⁻ʳ ≡ 1 for the cancellations, all of them coherences over the entries of e. They depend on e. At two elements of Inv(t) they are joined by a cell, and they are not the same term.
+- **Entries that state an inverse.** An entry of a signature, a datum or a cone that says a map or cell t is invertible takes one of three forms: (i) an element of Inv(t); (ii) two one-sided inverses with one cell each, s with t ∘ s ≡ 1 and s′ with s′ ∘ t ≡ 1, as in (eqv); (iii) one inverse s with one cell, when t is already known to be monic, so that the section is unique (the `grpd_k` datum, whose d_C is monic by `collage-rule.md` §5, Proposition 3, step 2). Never one map s with both cells t ∘ s ≡ 1 and s ∘ t ≡ 1: that is not a property, and an initial model then gets a free cell that is not there in the intended object (`notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`, P3). The derived inverse c⁻¹ of (DES-inv) with its two cancellations is not an entry, so it is not affected.
 - **The names in the table stay in use** in this spec for the lemmas. So "by (OP-inv)" means that the element of Inv is the one that this lemma builds.
 - **Induction into a telescope, and with later variables.** For A = (A₁, A₂) take ind for A₁. Its value at refl is joined to d₁ by comp. Move d₂ along that cell, and take ind for A₂. Goals with further variables that depend on b and c, and entries that are telescopes, are derived too (`notes/ind-without-marks.md` §§1.2–1.4, Prop. 1; `notes/cylinder-induction.md` Proposition 0). So the rule needs one entry only. Moving any term along a ≡-cylinder of its parameters δ ⇝ δ′ is the case used most, and it is called **(CYL-ind)** in later chapters.
-- **Lifts.** (LIFT≡) of chapter 7, §7.1, is what was called (LIFT-inv), and (LAM-inv) at BREP. It gives the lift of an invertible cell θ as an invertible cell. The rows of (LIFT) are those of chapter 7, §7.1: BREP's Λ on cells, FULL's ᾱ and the lifts of (G-abs) at levels ≥ 1. If θ is a cell of a category of cones or of diagrams, it is a tuple, with a cell of type ≡ for every component, naturality components included.
+- **Lifts.** (LIFT≡) of chapter 7, §7.1, is what was called (LIFT-inv), and (LAM-inv) at BREP. It gives the lift of an invertible cell θ as an invertible cell. The rows of (LIFT) are those of chapter 7, §7.1: BREP's Λ on cells. (FULL and (G-abs), whose lifts were rows too, were removed, ledger E32.) If θ is a cell of a category of cones or of diagrams, it is a tuple, with a cell of type ≡ for every component, naturality components included.
 
-  *Soundness.* `notes/marks-soundness.md` §§11, 12. If the comparison R is an equivalence on homs (BREP, FULL), an inverse of θ and its witnesses lift. A cell of a category of cones is invertible iff its components at the entries are, naturality components included (`notes/conjectures/answered/lax-functor-invertibility-2026-12-14.md`, Q1).
+  *Soundness.* `notes/marks-soundness.md` §§11, 12. If the comparison R is an equivalence on homs (BREP), an inverse of θ and its witnesses lift. A cell of a category of cones is invertible iff its components at the entries are, naturality components included (`notes/conjectures/answered/lax-functor-invertibility-2026-12-14.md`, Q1).
 
   *Examples* (ledger S67(a)). With Δ empty, swap ; swap ⇒ id on A × B is η⁻ ; Λ(β-composites) ; η, which is invertible because each part is. For a cell variable c : h ⇒ k of maps out of ℕ there is no element of Inv(Λc).
 
 **use_k(C; s_C, ε_C; θ)**, a library lemma: a cell θ of hom-dimension ≥ k whose 0-target is C is `inv`, given the `grpd_k` datum of C.
-- At level k it is θ ≅ u_C ∘ (θ̂ ⊗ 1) by lim's β, with u_C invertible by Lemma U (a ⇒ b), whiskering and (S-conj). At levels above k it was T0 (`notes/k-core-theorem.md` §1), which used the k-cores and is **not derived** now (ledger S108). In a gap of a multimap with left inputs or a free shape on the right it is `notes/grpd-k-cotensor.md` §4. In a gap with a general object on the right it is GT′ and its corollary (`notes/reviews/globe-test-gt-check-2026-12-22.md` §2, second reading `notes/reviews/gt-prime-second-reading-2026-12-22.md`).
+- At level k it is θ ≅ u_C ∘ (θ̂ ⊗ 1) by lim's β, with u_C invertible by Lemma U (a ⇒ b), whiskering and (S-conj). At levels above k it was T0 (`notes/k-core-theorem.md` §1), which used the k-cores and is **not derived** now (ledger S108). In a gap of a multimap with left inputs or a free shape on the right it is `notes/grpd-k-cotensor.md` §4. In a gap with a general object on the right it was GT′ and its corollary (`notes/reviews/globe-test-gt-check-2026-12-22.md` §2), whose proof used (EQ-pt), so it is **not derived** now (ledger S108). At k = 1 it is the statement D¹ ⊗ U ≃ D¹ × U for a groupoid U.
 - *A segment into a groupoid.* If a generator g = x₁ ⊗ … ⊗ xₙ has a segment x_{p+1}, …, x_m of total dimension ≥ k into a `grpd_k` object, then g[γ] is invertible: regroup it as x₁ ⊗ … ⊗ y ⊗ … with y := x_{p+1} ⊗ … ⊗ x_m by a coherence, take y by use_k, the coarse Gray cell by (INV-fac), and finish by (S-conj). For example α ⊗ β ⊗ δ with middle object `grpd_2` is invertible.
 - *Soundness.* C ∈ Cat_{k−1} implies C/Z′ ∈ Cat_{k−1}, since τ_{k−1}(X ⊗ Z′) ≃ τX ⊗ τZ′ (Campion Thm 3.14; ledger S51(b)(2)).
 

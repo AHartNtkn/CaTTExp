@@ -79,7 +79,7 @@ It would not give homs of pushouts along maps that are not cosieves or sieves (l
 
 ## 6. Do we want (susp), (J-hom) and (arr-loc)? (2026-12-23)
 
-*By "Check the strict inner interchange proof", which took these three over. Argument level, unchecked. (N1) is descent at one unmarked arrow, `universality-carry-over.md` §2.*
+*By "Check the strict inner interchange proof", which took these three over. Argument level, **checked** (`reviews/pushout-homs-s6-and-lemma0-check-2026-12-23.md`), with its points applied. (N1) is descent at one unmarked arrow, `universality-carry-over.md` §2.*
 
 **Outcome.** None of the three should be a rule.
 
@@ -100,9 +100,9 @@ The proof is encode–decode. It uses neither (coll) nor (J-hom) nor (arr-loc). 
 2. *Maps out of E.* Let F be a fibration over ΣY. A map E → F that preserves lifts is, by gluing, a point a of F_s, a map g : Y → F_t, and over Y ⊗ I a cell comparing g(y) with the transport of a along φ_y. The point y of E_t is itself the transport of the point of E_s along φ_y, so preserving lifts makes this cell invertible. So g is determined by a, and maps E → F are the points of F_s.
 3. *Yoneda.* The lax slice s ↓ ΣY is the free fibration on the point s, so maps from it to F are also the points of F_s. Hence E ≃ s ↓ ΣY over ΣY. The fibres at t are Y and Hom_{ΣY}(s, t). The equivalence sends y to φ_y, which is φ̂_Y. ∎
 
-*What it uses:* (N1) for fibrations; the same gluing for maps that preserve lifts (step 2); that the lax slice is the free fibration, which is formal in the new form; and for step 2 that a map preserves lifts as soon as it commutes with the action α. It does not use the collage presentation (N2). Step 2 reads lifts through α only, so I do not see a use of (N3), but this is the point to check.
+*What it uses:* (N1) for fibrations; the same gluing for maps that preserve lifts (step 2); that the lax slice is the free fibration, which is formal in the new form; and for step 2 that a map preserves lifts as soon as it commutes with the action α. It does not use the collage presentation (N2). Step 2 also needs that in a glued fibration the lifts of the squares and higher cells of Y ⊗ I are the comparison cells of the datum. That is (N3), or a clause of (N1) for cells (P2 of the check).
 
-*To check:* the side on which 2-cells act. For Y = D¹ the 2-cell of ΣY from φ₀ to φ₁ has to go to the arrow 0 → 1 of E_t, and not to its opposite. This fixes which of the two cylinders, Y ⊗ I or I ⊗ Y, goes with which variance of fibration.
+*The side on which 2-cells act* (P3 of the check). For a map h that does not preserve lifts, the comparison runs from "transport, then h" to "h, then transport". So the square of the cylinder must run from the path that goes along I first to the path that goes along Y first. This gives φ_y ⇒ φ_{y′} for y → y′, and Hom(s, t) ≃ Y covariantly. ΣY is defined from that cylinder. The other cylinder goes with cartesian fibrations.
 
 ### 6.2 (arr-loc) is a theorem
 
@@ -110,11 +110,11 @@ Let V := [I, Y] ×_Y [I, Y] be the composable pairs (u, α), let g : V ⊗ I →
 
 1. ev₀ is constant along g, so it induces r : L → Y. Constant arrows give c : Y → [I, Y] → L, and r c ≡ 1.
 2. Send u : a → b to the pair (1_a, u) in V. Then g on this pair is an arrow from 1_a to u, natural in u. In L the family g is collapsed along V ⊗ I → V, so the two ends of this arrow agree by a cell of type ≡. So c ∘ ev₀ ≡ the inclusion [I, Y] → L.
-3. To pass from [I, Y] to L, the two maps L → L must also agree on the collapse. A map V ⊗ I → L factors through V in at most one way, because constants L → [I, L] are monic. So there is nothing more to compare, and c r ≡ 1. ∎
+3. To pass from [I, Y] to L, the two maps L → L must also agree on the collapse. A map V ⊗ I → L factors through V in at most one way, because constants L → [I, L] are monic, at every level (Corollary of Lemma E⁺, `invertible-cells-by-coherence.md` §4). So there is nothing more to compare, and c r ≡ 1. ∎
 
 It uses pushouts, cotensors and composition, and no fibrations.
 
 | Item | Owner |
 |---|---|
 | Whether (N1) is in the new descent. It decides (susp), and with it the row on pasting diagrams | "Settle the kernel mark judgment" |
-| Independent reading of §6.1 and §6.2 | requested from the coordinator |
+| (N1) with a clause for cells, or (N3) | "Settle the kernel mark judgment"; (N3) is argued in `alpha-lift-cocartesian.md` |

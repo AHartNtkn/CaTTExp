@@ -186,7 +186,7 @@ Semantically it is X ↦ X°, the dual of (∞,ω)-categories that reverses cell
 
 
 
-### S.5 The Theorem R and canonicity lines for S122 and S124, written out (2026-12-23, argued, unread)
+### S.5 The Theorem R and canonicity lines for S122 and S124, written out (2026-12-23, argued; read in `reviews/pr-3639-rows-check-2026-12-23.md`: holds, with A-1 to A-3)
 
 **Core by X ⊗ I in 𝒱^J.** A structure of Core's signature on a strong diagram X : J → 𝒱 consists of inverse data for can_X : X ⊗ I → X × I, with I constant, and both sides are computed pointwise. Inverse data are a property, and invertibility in 𝒱^J is pointwise, so a J-structure is a diagram of pointwise structures with any strong transitions. Core is functorial, by the act pass of the comparison theorem, so the pointwise Core(Y_j) form a strong diagram. It is terminal, because a map from a J-structure to Y factors through each Core(Y_j) uniquely up to a contractible choice, and those choices assemble. So the package is P4 with the pointwise carrier, as for the old Core (P8′). Nothing uses (core-grpd) here. It is a derived term and holds in 𝒱^J by soundness.
 

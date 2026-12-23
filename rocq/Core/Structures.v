@@ -10,8 +10,6 @@
      (nat)      c over the signature, h : σ → τ   ⟹   nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ]
      (nat-β)    nat_c(1_σ) ≡ the coherence cell
 
-   Uniqueness is not a row: it is (nat) at [X] with (unit) (Lemma U there).
-
    The rule text is notes/reviews/sheet-section-6-draft-check-2026-12-23.md §4.
    A signature is an index context `d_ctx E []` whose first q entries are
    parameters (Γ), as in Core/Brep.v. Stage 1, the fragment encoded here: the
@@ -35,9 +33,12 @@
    K (limits, cotensors A\F, F/A, μΣ′; the linear S ⊗ K, K ⊗ S, K × S,
    N ×_P S, |S|), the base t of a first signature, opaque definitions and
    other formers inside a signature, (unit) at the lift cells, and the
-   pasting and (nat) clauses of the program that computes h_u.
+   pasting and (nat) clauses of the program that computes h_u, ⊤ and |S|_k,
+   operations with no source, stability under substitution in Γ, and the
+   derived results (nat_d(h) ≡ h_d, composites, Lemma U).
 
-   Uniqueness is not a row: it is (nat) at [X] with (unit) (Lemma U).
+   Uniqueness is not a row: it is meant to follow from (nat) at [X] with (unit)
+   (Lemma U of notes/ad-hoc-primitives.md §2.3); no such derivation is here.
 
    (nat-β) uses the cells of the identity morphism, which are coherence cells of
    type ≡ (Core/Contract.v).

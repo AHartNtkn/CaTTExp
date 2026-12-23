@@ -131,7 +131,7 @@ Example nat_wrong_type : checks Nctx (former (n_st (mk_st s_nat true 1 0)) (nat_
   (eqv (ar 1 4) (comp (var 1) (var 1) (var 2) (var 4) (var 7)) (comp (var 1) (var 4) (var 7) (var 4) (var 6))) = false.
 Proof. vm_compute. reflexivity. Qed.
 
-(* The three conditions of notes/reviews/sheet-section-6-draft-check-2026-12-23.md §1.
+(* The conditions of notes/reviews/sheet-section-6-draft-check-2026-12-23.md §1.
    First, with a target over Γ: (X, z : P → X, p : X → A) has no first
    structure without its base, which is not encoded, so it is refused. *)
 Definition Ebase := ctx [star; star; star; ar 0 2; ar 2 1].
@@ -165,7 +165,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* (nat) has one name: the flag is `first` *)
 Example nat_one_name : rows (n_st (mk_st s_nat false 1 0)) (nat_ix (var 3)) = None.
 Proof. vm_compute. reflexivity. Qed.
-(* The lift cell of a first structure does not have the type of the last direction *)
-Example lift_zero_not_last : checks Enat (hd s_lift_cell true 1 2 Enat (ids 4))
+(* The sides of the lift cell are ordered: zero ; [σ] ≡ z, not z ≡ zero ; [σ] *)
+Example lift_cell_sides_ordered : checks Enat (hd s_lift_cell true 1 2 Enat (ids 4))
   (eqv (arr star (var 0) (var 1)) (var 2) (comp (var 0) U zero (var 1) lift)) = false.
 Proof. vm_compute. reflexivity. Qed.

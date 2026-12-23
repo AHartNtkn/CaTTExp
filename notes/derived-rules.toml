@@ -25,6 +25,7 @@
 # Rules of the sheet that are stated in prose, not in a box: name = words of the sheet.
 [text]
 "identities at every gap" = "so 1_a, |c|, and composites of arrows exist in every gap"
+"arrow" = "The first case is called (arrow)."
 "signatures" = "A **signature** Δ over Γ is a context that extends Γ by entries"
 
 # Derived rules that the statement of a rule reads.
@@ -140,6 +141,25 @@ proof = "notes/morphisms-by-contraction.md"
 
 [[rule]]
 name = "shape"
+proof = "notes/conjectures/answered/free-arrow-proof-2026-12-23.md"
+[rule.uses]
+"arrow" = "**Induction.** S₁ is R₀."
+"lift" = "Define two maps by ordinary lifts"
+"unit" = "Section 1 recovers the comparison-sensitive (unit) and (unit-β)."
+"nat" = "using (nat) to identify transport with postcomposition"
+
+[[rule]]
+name = "tensor"
+proof = "notes/conjectures/answered/free-arrow-proof-2026-12-23.md"
+[rule.uses]
+"shape" = "Equivalently, perform each step with arbitrary outside lists, using §3."
+"arrow" = "Take E⁰ of §3 at every j."
+"lift" = "is the E⁰-lift of q"
+"unit" = "Uniqueness for E⁰ gives d followed by c ≡ 1_T."
+"eqv" = "Apply (eqv) and move along the comparison with the sheet's map."
+
+[[rule]]
+name = "diagrams as inputs"
 proof = "notes/reviews/sheet-as-one-design-s2-check-2026-12-23.md"
 [rule.uses]
 "lift" = "The instance Δ_Θ, with the points placed as x : ( ▸ X). [σ] is rec ϑ"

@@ -16,6 +16,7 @@ mod fill;
 mod cohinv;
 mod slotcell;
 mod sig;
+mod ophead;
 mod rewrite;
 mod syntax;
 

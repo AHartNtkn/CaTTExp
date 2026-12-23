@@ -18,8 +18,6 @@ Context (facts : shapes_good cell T).
 Context (name_of : K -> option coh_name) (name_of_cell : forall c, name_of (cell c) = Some c) (name_of_sound : forall k c, name_of k = Some c -> k = cell c).
 Context (terms : K -> Data K -> Data K -> option (nat * Tm K)).
 Hypothesis solid_terms : forall k ix0 ix n t, terms k ix0 ix = Some (n, t) -> is_var t = false.
-(* Duality is read over one-input sources (S127 (iii)) *)
-Hypothesis narrow : forall t, width K T t <= 1.
 Local Notation same := (same_name K T).
 Local Notation refl_ := (refl_ cell).
 Local Notation arrow_of := (arrow_of cell).
@@ -185,10 +183,11 @@ Proof.
   destruct b as [| |k ix s]; try discriminate. cbn [is_pattern]. intros pat. apply andb_true_iff in pat as [k1 s1]. apply (eqb_sound K same (same_name_sound K T)) in s1.
   change (is_plain cell same k && mixed_sub s = true). rewrite k1, s1. apply (ContractShapes.mixed_ids cell T).
 Qed.
-Theorem via_image_w co ix r : coh_rows cell same (via_name co) ix = Some r -> negb strict || wm_tm cell same strict (via_pattern ix) = true -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
+(* D of the contraction of Δ: Δ has every gap the first or the last (ContractDual.v, dual_sphere) *)
+Theorem via_image_w co ix r : low_ctx (arity_of ix) = true \/ (forall t, width K T t <= 1) -> coh_rows cell same (via_name co) ix = Some r -> negb strict || wm_tm cell same strict (via_pattern ix) = true -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell (via_name co)) ix (D_data ix) = Some (len (arity r), via_dual cell co ix (D_data ix))) * ok_tm (D_ctx (arity r)) (via_dual cell co ix (D_data ix)) (D_ty (result r)).
 Proof.
-  intros found hb all all'.
+  intros low found hb all all'.
   assert (get : {D & {ls & {A & {G0 & {P & {B & {b & {q | ix = via_ix D ls A G0 P B b q}}}}}}}}).
   { destruct ix as [|D ls [| |A [|G0 [|? ?] [|P [|? ?] [| |B [| | |b [| | | |q [| | | |]]|]| |]| | |]| | |]| |]| | |]; try (exfalso; discriminate found). now exists D, ls, A, G0, P, B, b, q. }
   destruct get as [D [ls [A [G0 [P [B [b [q ->]]]]]]]].
@@ -203,7 +202,7 @@ Proof.
     inversion all' as [|? ? _ b2]; subst. inversion b2 as [|? ? q1 b3]; subst. inversion b3 as [|? ? q2 b4]; subst. inversion b4 as [|? ? q3 b5]; subst. inversion b5 as [|? ? q4 _]; subst. inversion q1; subst. inversion q2; subst. inversion q3; subst. inversion q4; subst. repeat split; assumption. }
   destruct parts_ as [[[[[[[[[[[wD' tA'] wG'] dk] dk'] dq'] wP'] db'] db] tA] wG] dq].
   assert (wD : ok_ctx D) by (unfold given in all; rewrite pr in all; inversion all as [|? ? _ a2]; subst; inversion a2 as [|? ? p1 _]; subst; inversion p1; assumption).
-  pose proof (contraction_dual cell T name_refl sides name_of name_of_cell terms solid_terms _ D G0 k l ltac:(eapply ctx_low; eassumption) c (typed_all_fine T sides _ _ _ dk)) as c'.
+  pose proof (contraction_dual cell T name_refl sides name_of name_of_cell terms solid_terms _ D G0 k l (low_entries D ltac:(destruct low as [l0|n]; [exact l0|exact (ctx_low T n D wD)])) c (typed_all_fine T sides _ _ _ dk)) as c'.
   assert (wb : wm_tm cell same strict b = true) by (destruct strict; [exact hb|rewrite (proj1 (proj2 (wm_lax cell same false eq_refl))); now apply (pattern_mixed P)]).
   assert (lA : last_gaps A = true) by (rewrite <- (last_subst A k), t2, last_subst; exact (pattern_last P b B db pat wb)).
   destruct (pattern_form P b B db pat wb) as [ixb [s eb]]. rewrite eb in db'.
@@ -254,7 +253,7 @@ Proof. rewrite rows. apply plain_row_parts. Qed.
 Theorem eqv_image co G r : coh_rows cell same (eqv_name co) (d_ty G d_nil) = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell (eqv_name co)) (d_ty G d_nil) (D_data (d_ty G d_nil)) = Some (len (arity r), swapped G co)) * ok_tm (D_ctx (arity r)) (swapped G co) (D_ty (result r)).
 Proof. exact (eqv_image_w (has_rows cell T rows) co G r). Qed.
-Theorem via_image co ix r : coh_rows cell same (via_name co) ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
+Theorem via_image (narrow : forall t, width K T t <= 1) co ix r : coh_rows cell same (via_name co) ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell (via_name co)) ix (D_data ix) = Some (len (arity r), via_dual cell co ix (D_data ix))) * ok_tm (D_ctx (arity r)) (via_dual cell co ix (D_data ix)) (D_ty (result r)).
-Proof. intros found. exact (via_image_w false (reads_rows cell T rows) (has_rows cell T rows) plain_parts_at_rows co ix r found eq_refl). Qed.
+Proof. intros found. exact (via_image_w false (reads_rows cell T rows) (has_rows cell T rows) plain_parts_at_rows co ix r (or_intror narrow) found eq_refl). Qed.
 End Images.

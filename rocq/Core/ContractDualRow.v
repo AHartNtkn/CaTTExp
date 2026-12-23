@@ -59,13 +59,12 @@ Proof.
   - rewrite step_eqv. pose proof (proj1 dual_vars t). pose proof (proj1 dual_vars u). intros x. destruct (back _); cbn [ty_vars]; rewrite !in_app_iff; intuition.
 Qed.
 Hypothesis solid_terms : forall k ix0 ix n t, terms k ix0 ix = Some (n, t) -> is_var t = false.
-(* Duality is taken over sources of one input (ContractDual.v, dual_sphere) *)
-Hypothesis narrow : forall t, width K T t <= 1.
-Lemma ctx_low D : ok_ctx D -> forall c, low_gaps (entry D c) = true.
-Proof.
-  induction 1 as [|G A wG IH dA]; intros c; unfold entry; cbn [lookup]; [reflexivity|].
-  destruct (Nat.eqb c (len G)); [exact (typed_low T narrow G A dA)|exact (IH c)].
-Qed.
+(* Duality is taken over contexts with every gap the first or the last (ContractDual.v,
+   dual_sphere): at the strict test, or where sources have one input *)
+Lemma low_entries (D : Ctx K) : low_ctx D = true -> forall c, low_gaps (entry D c) = true.
+Proof. intros h c. unfold entry. destruct (lookup D c) eqn:e; [exact (low_lookup D c _ h e)|reflexivity]. Qed.
+Lemma ctx_low (narrow : forall t, width K T t <= 1) D : ok_ctx D -> low_ctx D = true.
+Proof. induction 1 as [|G A wG IH dA]; cbn [low_ctx]; [reflexivity|]. now rewrite IH, (typed_low T narrow G A dA). Qed.
 (* over contexts with every gap the first or the last (ContractDual.v, dual_sphere) *)
 Theorem contraction_dual chosen D G k l : (forall c, low_gaps (entry D c) = true) -> contraction cell chosen D = Some (G, k, l) -> all_fine fine k ->
   contraction cell chosen (D_ctx D) = Some (D_ctx G, D_sub k, l).
@@ -169,7 +168,7 @@ Lemma map_lookup_all G i : lookup (D_ctx G) i = option_map (map_ty dual) (lookup
 Proof. induction G as [|G IH B]; [reflexivity|]. rewrite step_ctx. cbn [lookup]. rewrite map_len. now destruct (Nat.eqb i (len G)). Qed.
 
 (* The row of the dual index *)
-Lemma dual_row D A G0 A0 keep r (w0 : ok_ctx G0) (w0' : ok_ctx (D_ctx G0)) (goodA0 : good_ty cell T A0) (kfine : forall G k l, contraction cell Contract.all D = Some (G, k, l) -> all_fine fine k) (wD : ok_ctx D) (wD' : ok_ctx (D_ctx D)) (mD' : mixed_ctx (D_ctx D) = true) (goodA : good_ty cell T A) (goodIn : ty_in (len D) (D_ty A) = true) :
+Lemma dual_row D A G0 A0 keep r (w0 : ok_ctx G0) (w0' : ok_ctx (D_ctx G0)) (goodA0 : good_ty cell T A0) (kfine : forall G k l, contraction cell Contract.all D = Some (G, k, l) -> all_fine fine k) (wD : ok_ctx D) (lD : low_ctx D = true) (wD' : ok_ctx (D_ctx D)) (mD' : mixed_ctx (D_ctx D) = true) (goodA : good_ty cell T A) (goodIn : ty_in (len D) (D_ty A) = true) :
   coh_rows cell same plain_name (index D A G0 A0 keep) = Some r ->
   exists k, premises r = [is_sub G0 k D] /\ arity r = D /\ result r = A /\
   coh_rows cell same plain_name (index (D_ctx D) (D_ty A) (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) (reorder (pcq (plain_ctx G0)) keep)) =
@@ -209,7 +208,7 @@ Proof.
     apply (proj1 vars_below) in sx. rewrite Forall_forall in sx. now apply sx. }
   assert (inx' : incl xs' ys) by (intros z hz; apply back_; refine (NoDup_length_incl ndx _ inc' z hz); lia).
   assert (full : full_contraction cell (D_ctx D) = Some (dual_ctx G0, compose (D_sub k) (reordering l (arguments (map var xs'))), arguments (map var xs'))).
-  { pose proof (arranged_found cell (D_ctx D) iD' (D_ctx G) (D_sub k) l ys xs' (contraction_dual _ _ _ _ _ (ctx_low D wD) c (kfine _ _ _ c)) el nd' inx' ltac:(lia)) as h. cbv zeta in h. rewrite laid in h.
+  { pose proof (arranged_found cell (D_ctx D) iD' (D_ctx G) (D_sub k) l ys xs' (contraction_dual _ _ _ _ _ (low_entries D lD) c (kfine _ _ _ c)) el nd' inx' ltac:(lia)) as h. cbv zeta in h. rewrite laid in h.
     unfold globular_accept in acc. rewrite !andb_true_iff in acc. now apply h. }
   assert (same_k : compose (D_sub (compose k (reordering l keep))) (turned G0) = compose (D_sub k) (reordering l (arguments (map var xs')))).
   { rewrite map_compose, fixed_, <- whole'. apply assoc. rewrite Lr. apply vars_below. apply Forall_forall. intros z hz. apply (proj2 dual_vars) in hz. apply (proj2 (proj2 vars_below)) in sk. rewrite Forall_forall in sk. now apply sk. }
@@ -244,10 +243,10 @@ Proof.
   induction G as [|G IH A]; intros d h; [reflexivity|]. inversion d; subst. cbn [wm_ctx] in h. apply andb_true_iff in h as [h1 h2]. rewrite step_ctx. cbn [Contract.mixed_ctx]. rewrite IH by assumption. cbn [andb].
   apply mixed_dual. eapply (typed_wm_ty cell T name_refl sides terms strict reads); eassumption.
 Qed.
-Theorem plain_image_w ix r : term_rows K T (cell plain_name) ix = Some r -> negb strict || wm_data cell same strict ix = true -> wide ix = true -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
+Theorem plain_image_w ix r : strict = true \/ (forall t, width K T t <= 1) -> term_rows K T (cell plain_name) ix = Some r -> negb strict || wm_data cell same strict ix = true -> wide ix = true -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell plain_name) ix (D_data ix) = Some (len (arity r), plain_dual cell T ix (D_data ix))) * ok_tm (D_ctx (arity r)) (plain_dual cell T ix (D_data ix)) (D_ty (result r)).
 Proof.
-  intros typed hd wi all all'. pose proof (reads _ _ hd typed all) as found.
+  intros low typed hd wi all all'. pose proof (reads _ _ hd typed all) as found.
   assert (shape : exists D A G0 A0 keep, ix = index D A G0 A0 keep) by (destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found; repeat eexists).
   assert (wA : ok_ctx (arity r)) by (inversion all as [|? ? one _]; subst; now inversion one).
   assert (good : good_tm cell T (former (cell plain_name) ix (ids (len (arity r))))).
@@ -304,7 +303,8 @@ Proof.
     change (general_dual (index D A G0 A0 keep) (D_data (index D A G0 A0 keep))) with (index (D_ctx D) (D_ty A) (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) (reorder (pcq (plain_ctx G0)) keep)).
     assert (row' : coh_rows cell same plain_name (index (D_ctx D) (D_ty A) (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) (reorder (pcq (plain_ctx G0)) keep)) =
       Some {| premises := [is_sub (dual_ctx G0) (compose (D_sub k0) (turned G0)) (D_ctx D)]; arity := D_ctx D; result := D_ty A |}).
-    { destruct (dual_row D A G0 A0 keep r w0 w0' goodA0 kf wA wD' (mixed_dual_ctx_w D wA wmD) gA iA found') as [k1 [p1 [_ [_ found2]]]]. rewrite ep in p1. now injection p1 as ->. }
+    assert (lD : low_ctx D = true) by (destruct low as [es|n]; [exact (strict_low_ctx cell same strict D es wmD)|exact (ctx_low n D wA)]).
+    { destruct (dual_row D A G0 A0 keep r w0 w0' goodA0 kf wA lD wD' (mixed_dual_ctx_w D wA wmD) gA iA found') as [k1 [p1 [_ [_ found2]]]]. rewrite ep in p1. now injection p1 as ->. }
     pose proof (deep_ok_ctx T G0 w0 a1) as d0.
     assert (moves : ok_sub (dual_ctx G0) (compose (D_sub k0) (turned G0)) (D_ctx D)).
     { apply (sub_subst K T (D_ctx G0)); [now apply turned_ok|now apply (ctx_scope K T)|assumption|now apply (ctx_scope K T)]. }
@@ -313,9 +313,9 @@ Proof.
 Qed.
 End Wide.
 (* At a table whose rows are the globular ones *)
-Theorem plain_image ix r : coh_rows cell same plain_name ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
+Theorem plain_image (narrow : forall t, width K T t <= 1) ix r : coh_rows cell same plain_name ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell plain_name) ix (D_data ix) = Some (len (arity r), plain_dual cell T ix (D_data ix))) * ok_tm (D_ctx (arity r)) (plain_dual cell T ix (D_data ix)) (D_ty (result r)).
 Proof.
-  intros found. apply (plain_image_w false (reads_rows cell T rows) (has_rows cell T rows) (fun _ => true)); [intros ? ? e _; now rewrite rows|reflexivity|now rewrite rows|reflexivity|reflexivity].
+  intros found. apply (plain_image_w false (reads_rows cell T rows) (has_rows cell T rows) (fun _ => true)); first [exact (or_intror narrow) | intros ? ? e _; now rewrite rows | now rewrite rows | reflexivity].
 Qed.
 End Row.

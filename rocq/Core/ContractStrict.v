@@ -70,6 +70,11 @@ Proof.
 Qed.
 Lemma wm_boundary A : wm_ty A = true -> wm_sub (boundary A) = true.
 Proof. intros h. exact (proj2 (wm_sphere_at false A h)). Qed.
+(* At the strict test every gap is the first (wm_ty) *)
+Lemma strict_low_ty A : strict = true -> wm_ty A = true -> low_gaps A = true.
+Proof. intros es. induction A as [|B IH t u [|g]|B IH t u]; cbn [wm_ty low_gaps]; rewrite ?es; cbn [negb andb Nat.leb]; auto; intros h; first [discriminate h | apply andb_true_iff in h as [h _]; auto]. Qed.
+Lemma strict_low_ctx G : strict = true -> wm_ctx G = true -> low_ctx G = true.
+Proof. intros es. induction G as [|G IH A]; cbn [wm_ctx low_ctx]; [reflexivity|]. intros h. apply andb_true_iff in h as [h a]. now rewrite IH, (strict_low_ty A es a). Qed.
 Lemma v_wm_ty A : v_ty A = true -> wm_ty A = true.
 Proof.
   induction A as [|B IH t u [|g]|B IH t u]; cbn [v_ty]; intros h; parts; try discriminate; [reflexivity|..];

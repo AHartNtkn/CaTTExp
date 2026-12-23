@@ -129,6 +129,7 @@ impl Checker {
             }
             Tm::MM(k, a) => (Tm::MM(k, z(&a)), a),
             Tm::Opq(o, a) => (Tm::Opq(o, z(&a)), a),
+            Tm::Sg(k, b, a) => (Tm::Sg(k, b, z(&a)), a),
         }
     }
 

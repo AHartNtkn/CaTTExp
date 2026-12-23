@@ -1,6 +1,6 @@
 # (G-abs) for families in 1-types: a model where it fails
 
-*2026-12-23, ledger E28. Thread "Find unbiased rules for the kernel". Argument level, **unchecked**. It answers the case left open by Proposition 2 of `reviews/g-abs-germ-separation-check-2026-12-23.md`.*
+*2026-12-23, ledger E28. Thread "Find unbiased rules for the kernel". Argument level. **Checked 2026-12-23**, `reviews/g-abs-one-type-fibres-check-2026-12-23.md`: correct, with two additions (V1, t under the binders of BREP; V2, marks with infinitely many clauses). It answers the case left open by Proposition 2 of `reviews/g-abs-germ-separation-check-2026-12-23.md`.*
 
 ## 0. Outcome
 
@@ -71,4 +71,4 @@ So no derivation of (G-abs) for 1-types is uniform in t. The model has dependent
 |---|---|
 | Is (G-abs) admissible, i.e. does every t(g) that the kernel can write come from a map? | "Check the strict inner interchange proof" (item (b) of `g-abs-uses.md` §8) |
 | ~~The question on double covers~~ | answered in §3: refuted by the model |
-| Independent check of this note | requested from the coordinator |
+| ~~Independent check of this note~~ | done |

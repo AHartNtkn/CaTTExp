@@ -2,11 +2,13 @@
 
 *2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Continues `kernel-without-marks.md` (called **N** here). This is the draft of the spec change. **The spec is not changed until the independent checks have passed.** N has had one check and an attack at degenerate instances. Their repairs are in N. Its basic rules were then simplified (N §1.1): arrows stay as they are, and one rule makes ≡-cells. This note uses the revised rules. It is argument level and **unchecked** throughout. (P) is the proposed kernel, (M) the present one.*
 
+> **§5 checked 2026-12-23** (`reviews/kernel-without-marks-conservativity-check-2026-12-23.md`). Theorem 5.1 holds under two more assumptions: no label `mix` that depends on b or c in the motive of (ind) (C1), and fibration types in contexts only about variables (C2). The direction open in §5.3 is in `marks-to-equiv.md`: argued except for nested binders whose reasons disagree.
+
 ## 0. Result
 
 - **Every current rule has a counterpart** (§2). About twenty rules and most of the evidence grammar go. What is new: the types ≡, refl, one rule (path), and five types for the fibration structures.
 - **Fibration structures** become types with elements, and (FIB-coind) becomes the introduction rule of those types (§3). It keeps its guard. No projection has to compute.
-- **(SLOT-coh) with `inv` cells** follows from (SLOT-coh) without them, by (ind), when the type contains no earlier instance of the `inv` form (§4). For all types it follows if the side condition may read `ind`, which extends the coherence rule. Until that is settled the `inv` form stays. (SLOT-coh⊗) does not follow.
+- **(SLOT-coh) with `inv` cells** follows from (SLOT-coh) without them, by (ind), when the type contains no earlier instance of the `inv` form (§4). For all types it follows if the side condition may read `ind`, which extends the coherence rule. Until that is settled the `inv` form stays. (SLOT-coh⊗) has left the kernel (S96, 2026-12-23).
 - **Conservativity** holds in both directions between (P) and the form of (M) in which terms display their evidence, for statements whose types contain no marks, inverses, `ind` or FULL, on the part of each kernel that §5.2 names. For (M) exactly as it stands, one direction holds and the other is open at one named point.
 - **The surface** can stay as it is: `f : a → b` with the attribute `inv` on declarations, and `f⁻¹` (§6).
 - **What stays** that the first version of N had as gone, or did not mention (§7): a label for the gap mark on the diagram of A\ᵐC, (GLB), and (CONN).
@@ -85,7 +87,7 @@ Notation. **Inv(t) := (c : a ≡ b, d : |c| ≡ t)** for t : a → b, and □_t 
 | the duality D | the same. t ≡ u goes to t ≡ u or u ≡ t. It has no marks to preserve, so that open assumption goes | same |
 | (SLOT-coh), `inv` cells in any slot | the same. `inv` is a label on an arrow variable x of the planar context, and σ comes with an element of Inv(x[σ]) for each. Derivable in part (§4) | stays for now |
 | (SLOT-coh), directed cells in last slots | the same | stays |
-| (SLOT-coh⊗) | the same. "`inv` generators" are arrow variables with that label | stays, as in S96 |
+| (SLOT-coh⊗) | no longer a rule (S96, 2026-12-23) | gone, in both kernels |
 | (A1), (C1′), (a′), (CONN) | the witness `const` | same |
 | `mix`: declared, (closure), (cells), `intro`, `conj`, `cut` | Inv(□_t), Lemma M | derived |
 | (MIX-intro) without (GLB) | the premise at the evaluations | derived |
@@ -171,7 +173,9 @@ Let Π be a planar pasting context with labelled cells, and Π₀ the context wi
 
 *What it costs.* The gluing has a clause for the side condition, and the decision procedure has five more cases. Whether canonicity is affected is for `kernel-soundness.md`. Nothing else in this note depends on the reading.
 
-**(SLOT-coh⊗) does not follow.** Its generators (f, [1]) are labelled cells f₁ ∘ ⟪e⟫ → e ∘ f₀, with e : X₀ → X₁ an arbitrary map. Neither side is a variable, so (ind) does not contract them. N §7 suggested that part of this rule might be derivable. This route does not give it. The rule leaves only by Claim H (S96).
+**Comparison with `hr-without-a-rule.md` §§2.4, 2.8** (2026-12-23). Those sections derive the clause by the same contraction. With §2.8 this covers every type in which each `inv`-form head sits at cell *variables*, nested heads included, which is more than bare types. It does not cover such a head at a composite or a coherence, such as W(α) with α an associator, because there is nothing to contract. That is the case above, and it is the only thing left before the clause can go. Linearity (W-3 of `reviews/hr-without-a-rule-check-2026-12-23.md`) is settled there.
+
+(SLOT-coh⊗) was discussed here. It has left the kernel (S96), and no argument of these notes uses it.
 
 ## 5. Conservativity
 
@@ -297,12 +301,12 @@ The kernel gets f : a → b, c : a ≡ b, d : |c| ≡ f. `conj` is a composite o
 | Independent check of this note, first Theorem 5.1 and §3; and of the repairs in N | to be assigned by the coordinator |
 | Second check of N (strength) | "Find what was smuggled into the kernel" |
 | Encode N §1.1 in the syntax of the Rocq kernel, in `rocq/Equiv/` | "Settle the kernel mark judgment", started |
-| N Prop. 4.1 step 3 without (SLOT-coh⊗) | this thread, if S96 removes the rule |
+| N Prop. 4.1 step 3 without (SLOT-coh⊗): written 2026-12-23 | to be read with N §§1.1–1.2 by "Settle the kernel mark judgment" |
 | The step of §55.3 named in §8 | "Prove the whole kernel sound" |
 | the reading of `ind` in the side condition (§4): soundness and canonicity | "Prove the whole kernel sound", with "Settle chapter 8's multimap judgment" |
 | Claim 3.1: check, with `property-certificates.md` §4.1 | "Find what was smuggled into the kernel" |
 | (M) as it stands to (P) (§5.3) | "Verify the repaired inner interchange proof"; this thread checks it |
 | The revised basic rules of N §1.1, first (path) with its witnesses, refl, and \|·\| as a definition | to be assigned by the coordinator |
-| (ind) with motive ⋆: strength and a soundness row | "Find unbiased rules for the kernel" |
+| (ind) with motive ⋆: definable, so no rule and no row (`canonicity-without-marks.md` Prop. 4), to be read | the reader of that note |
 | conversion at two elements of Inv(f) (§6) | "Settle what the surface may identify" |
 | the label of §7.1 in E32 (5) | "Settle the kernel mark judgment" |

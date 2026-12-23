@@ -156,6 +156,8 @@ streams      (X;  hd : X → A;  tl : X → X)                     last
 
 **Extending a carrier.** A last entry may also start from X.N := N ×_P X. Here N → P is a fibration over Γ, and X → P an earlier entry. A point of X.N is a point x of X with a point of the member of N at the image of x. *Example:* A × X, with P a point. Pullback along a fibration preserves colimits, and pullback along other maps need not.
 
+**Sources that are tensors.** In a last signature, a map or cell out of K ⊗ X ⊗ K′, with K and K′ over Γ, is notation for the entry from the list (K, X, K′), and the condition is applied to that entry. *Example:* the last cell of Core(Y), between maps X ⊗ I → X ⊗ I.
+
 **Targets that are limits.** In a first signature one may write an entry into a limit, such as d : S → X × X or d : S → [K, X]. It stands for the entries that such a map consists of: two maps S → X, or one map (S, K ▸ X).
 
 **The core.** "X is a groupoid" is a condition on the arrows of X, that is, on maps *into* X. It can be written in a first signature: every arrow is a cell of type ≡, which ends in X. In a last signature it has to be said by maps out of X: the canonical map X ⊗ ⟦D¹⟧ → X × ⟦D¹⟧ is invertible (chapter 6, §6.9). For the (∞,k)-core with k ≥ 2 no such form is known. It is constructed in another way, from the core and full images (chapter 6, §6.9).

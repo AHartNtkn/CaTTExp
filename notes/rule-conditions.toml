@@ -217,7 +217,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "53626c6856b4"
+read = "098fee473fba"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
@@ -226,14 +226,14 @@ conditions = [
 
 [[rule]]
 name = "unit"
-read = "b6c3a471563f"
+read = "372fa62bc865"
 proof = "notes/morphisms-by-contraction.md"
 proves = "So the rule says that the morphisms between υ and τ form a contractible space, and no more."
 where = ["**Inputs beside the carrier.** Multimaps have several inputs"]
 conditions = [
   { proof = "Let τ be a structure of Δ over Γ.", rule = "Δ first or last,  τ : Δ[B]" },
   { proof = "Let C be any type over Γ, h, of multimaps or of cells between them.", rule = "There is no condition on C." },
-  { proof = "A multimap f with cells κ_e like those of [α] or [σ] takes the place of h", rule = "with cells  κ : f|_{Dᵏ} ≡ α" },
+  { proof = "A multimap f with cells κ_e like those of [α] or [σ] takes the place of h", rule = "with cells  κ₀ : c[0] ≡ p,  κ₁ : c[1] ≡ q,  κᵢ : c[i] ≡ r" },
 ]
 
 [[rule]]
@@ -321,13 +321,34 @@ conditions = [
 ]
 
 [[rule]]
-name = "tensor"
-read = "2a11d591c2fa"
-proof = "notes/arrows-into-limits-as-shapes.md"
-proves = "Its content is the familiar fact that the Gray tensor of two globes is the free polygraph with one top cell."
+name = "arrow"
+read = "2ab386b78b23"
+proof = "notes/reviews/free-arrow-check-2026-12-23.md"
+proves = "**(arrow) for all j is equivalent to Rⱼ for all j.**"
+where = ["**Inputs beside the carrier.** Multimaps have several inputs", "The first case is called (arrow)."]
 conditions = [
-  { proof = "The basis is strongly loop-free, so this is a polygraph (Steiner 2004).", rule = "for globular pasting contexts Θ₁, …, Θₙ, n ≥ 1" },
-  { proof = "Its type is the type of (a, b) in Q_{k,j}", rule = "the one condition on it is that these cells are a structure of Ξ" },
+  { proof = "The cell a stands in the gap before I", rule = "s, t parallel (j−1)-cells between multimaps (X⃗, I, Y⃗ ▸ A), in the gap after X⃗" },
+  { proof = "The type of r must be displayed.", rule = "∂ᵢ is a displayed type over s, t, p, q such that c[i] : ∂ᵢ(s, t; c[0], c[1]) for the generic c is an operation" },
+  { proof = "Its result is one cell and its comparison has three entries", rule = "What is contracted is c with all three cells" },
+]
+
+[[rule]]
+name = "shape"
+read = "84f8d5414702"
+proof = "notes/conjectures/answered/free-arrow-proof-2026-12-23.md"
+proves = "## 3. Recovering (shape) with side inputs"
+conditions = [
+  { proof = "Suppose Sⱼ holds for every list and target, j ≥ 1.", rule = "α a k-cell between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗,  k ≥ 0" },
+]
+
+[[rule]]
+name = "tensor"
+read = "c6d0c4eca0d2"
+proof = "notes/conjectures/answered/free-arrow-proof-2026-12-23.md"
+proves = "## 4. Recovering (tensor) at the canonical map"
+conditions = [
+  { proof = "Finally glue the disks of a pasting context in the order of their generators.", rule = "Θ₁, …, Θₙ globular pasting contexts, n ≥ 1" },
+  { proof = "The empty product assertion about ⊤ is separate.", rule = "Θ₁, …, Θₙ globular pasting contexts, n ≥ 1" },
 ]
 
 [[rule]]
@@ -422,7 +443,7 @@ conditions = [
 
 [[rule]]
 name = "OP-inv"
-read = "72197df090cf"
+read = "44cd7a2e188a"
 proof = "notes/kernel-without-marks.md"
 proves = "> **Proposition 4.1.** t is `ps` iff □_t is invertible."
 where = ["**Pseudo cells.** t is pseudo iff", "a coherence of the operation case is invertible if its top generators are"]

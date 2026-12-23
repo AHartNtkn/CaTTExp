@@ -65,7 +65,7 @@ a[0], a[1] and a[i] are a with the points and the arrow of I plugged in. ∂_i(s
 | (shape) at k ≥ 2 | part of the rule | a theorem |
 | In words | a Gray cell between multimaps is a multimap with these disks as inputs | a transformation out of the arrow is its two components and its naturality cell |
 
-The free arrow is narrower and has less redundancy, and its sentence is one a mathematician knows. It also answers the question of S123 better than my note did: the earlier choice was to stop the universal property of I at maps. **I would put (arrow) on the sheet**, with the rule for adjacent disks derived.
+The free arrow is narrower and has less redundancy, and its sentence is one a mathematician knows. It also answers the question of S123 better than my note did: the earlier choice was to stop the universal property of I at maps. **(arrow) is on the sheet since 2026-12-23** (§6), with (shape), (tensor) and the rule for adjacent disks derived (§11).
 
 *Costs.* The present (tensor) is Inv of a closed map, and its metatheory is written. (arrow) has parameters. The canonicity argument, the conservativity clauses and the Rocq rows for (shape) and (tensor) have to be redone, or go through the translation of the proof notes §5. (shape) for ⟦Dᵏ⟧ becomes a defined term that grows with k. None of this is a loss for a user.
 

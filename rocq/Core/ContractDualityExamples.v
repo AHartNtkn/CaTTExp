@@ -45,3 +45,13 @@ Proof. vm_compute. reflexivity. Qed.
 (* The second form and (coh-β) *)
 Example second_forms : holds C1 (through false (ids 3)) (e (v 1) (v 0)) && holds (ctx [star]) (through true (ids 1)) (eqv (e (v 0) (v 0)) (through false point_sub) (inverse (v 0) (v 0) (rf star (v 0)))) = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(* D twice is not the identity on terms: refl_u goes to refl_(D u), whose
+   context is that of a shape again. t is α ≡ α over x, y, f, g, α : g → f, which D
+   sends to refl_α over x, y, f, g, α : f → g. That goes to refl_α, and t is not refl_α:
+   it is over a context with g before f. The two are joined by a coherence. *)
+Definition Turned := ctx [star; star; H; H; arr H (v 3) (v 2)].
+Definition t_ := c_ Turned (eqv (arr H (v 3) (v 2)) (v 4) (v 4)) (ids 5).
+Definition DD t := map_tm D (map_tm D t).
+Example twice : (typed Turned (arr H (v 3) (v 2)), eq_t (DD t_) t_, eq_t (DD t_) (rf (arr H (v 3) (v 2)) (v 4)), accepted Turned (eqv (eqv (arr H (v 3) (v 2)) (v 4) (v 4)) (DD t_) t_)) = (true, false, true, true).
+Proof. vm_compute. reflexivity. Qed.

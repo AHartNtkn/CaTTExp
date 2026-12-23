@@ -1,6 +1,6 @@
 # Cubes in place of disks: (cells) without a side
 
-*2026-12-23, ledger S131. By "Make the kernel uniform in CaTT style", on the question of `descent-four-variances.md` §§8 and 9: should (cells) and (img) be stated at either side of ⊗? Argument level, unread.*
+*2026-12-23, ledger S131. By "Make the kernel uniform in CaTT style", on the question of `descent-four-variances.md` §§8 and 9: should (cells) and (img) be stated at either side of ⊗? Argument level. **Read**: `reviews/cubes-in-place-of-disks-check-2026-12-23.md`. It holds and uses neither Lemma G nor Lemma R, with write-ins C-1 to C-4 (§7).*
 
 **Answer.** No, and (swap) is not needed either. The side came from the definition of the disks. If the last assumption about maps is stated with cubes instead, nothing in it has a side:
 
@@ -103,6 +103,8 @@ So c is invertible by Proposition 2 at ◁. The converse is the mirror image, wi
 **On the sheet:** §8 has Q, Cube and (cubes). D, Cell and (cells) move to §11 as derived, at both sides. The remark that the mirror is open at Lemma G goes.
 
 ## 7. What is left
+
+*From the reading:* **C-1.** Q is the initial algebra Q′ of the mirrored signature. Initiality of Q′ gives g : Q′ → Q, and g is invertible by a locus, with Lambek fibrewise. **C-2.** In Proposition 5 the section D → Q is defined by recursion on ℕ into the family of pairs (i_n, s_n). Q carries no D-structure. **C-3.** Theorem 4's loci are over ℕ³, and the fibres of the families use the coproduct splitting of ℕ. **C-4.** Theorem 7 also uses Theorem C (groupoid on the right), whose inputs are all at ◁.
 
 1. A reader. The steps most worth checking are Proposition 3, the induction over m and n in Theorem 4, and the direction in Proposition 5.
 2. The rows for (cells) in `kernel-soundness.md`, `canonicity-algorithm.md` and `decidability-new-kernel.md` are to be read with Q for D. Each used only that Cell(X) is a last structure and that i can be evaluated at the 0-cell (0, y), which is now the 0-cube.

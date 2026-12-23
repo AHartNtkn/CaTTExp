@@ -108,10 +108,6 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 | Text | Rows that rest on it | What to look at first |
 |---|---|---|
-| `standard-results-written-out.md` §5 | limits and colimits in an object | the use of the duality for limits |
-| the same, §6 | induction | that the cell between two sections lies over the identity |
-| the same, §7 | homs of a localisation; it is also the first step of fractions | Lemma 10 |
-| the same, §8 | functors into groupoids as colimits of representables (not one of the 53) | step 3 |
 | `recursive-families-and-sequential-colimits.md` | recursion on trees with objects as values; sequential colimits, their families and homs (chapter 9, not among the 53) | Theorem 5, steps 3 and 4 |
 | `monads-and-fractions.md` §§4–6 | monadicity, fractions, coherent adjunctions | Theorem 3, step 3 |
 
@@ -127,7 +123,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | Functions of two arguments are functions on pairs, for sets and groupoids, variables included. A functor of two variables is a functor on the product | x ↦ f(x, x) for f : (A, A ▸ C); a monoidal product as a functor C × C → C | A1, C1′, last | `product-comparison.md` §3 | `reviews/product-comparison-check-2026-12-23.md` | read |
 | ℕ, lists, trees, ℤ with their recursion; associativity of + | vignettes 05, 06, 13 | first | the rule itself | native checker | rule |
 | Free ω-categories, localisations, truncations ‖X‖ₙ, S¹, spheres | vignettes 07, 22 | first, shape | the rule itself | native checker | rule |
-| Induction on ℕ and on these objects | a property of all n | first, last | `standard-results-written-out.md` §6 | – | unread |
+| Induction on ℕ and on these objects | a property of all n | first, last | `standard-results-written-out.md` §6 | `reviews/standard-results-5-8-check-2026-12-23.md` §2 | read |
 | Streams and trees with fixed or label-dependent branching, corecursion and coinduction; the behaviour of an automaton | n ↦ (n, n + 1, …); infinite binary trees with leaves | last | `ad-hoc-primitives.md` §2.3 | `reviews/first-or-last-structure-check-2026-12-23.md` | read |
 | A construction for an arbitrary model commutes with maps of models. Two that agree in the free model agree in every model | the product of a list, taken from the left or from the right | first | (nat), `ad-hoc-primitives.md` §2.3 | `reviews/first-or-last-structure-check-2026-12-23.md` | read |
 | A map given by a formula on a variable element, x ↦ t(x), is a map, and is determined by the formula | f is an equivalence if composing with f is one on maps out of every W | last | (nat), the same | the same | read |
@@ -176,7 +172,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | Colimits and localisations of families are computed fibre by fibre; the pointwise formula for Lan | the value of Lan_f E at b | first, last, lift→; for localisation at a family over a base that is not a groupoid also cells, img, D≡, D→, C1′ | `lost-results-still-wanted.md` §2, with `equivalences-without-directed-descent.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` | read |
 | The total object of a family is the lax colimit of its fibres | Grothendieck construction | cells, img, D≡, D→, C1′, lift→ | `universality-new-kernel.md` §5, with `universal-from-descent.md` | `reviews/u-lax-check-2026-12-23.md` | read |
 | Lax, oplax and marked limits and colimits | inserters, collages | first, last, shape | the rule itself | `reviews/sheet-section-6-draft-check-2026-12-23.md` | rule |
-| Homs of a localisation; localisation and products; calculus of fractions | zigzags, sheafification | cells, img, D≡, D→, C1′, lift→ | homs: `standard-results-written-out.md` §7; `wanted-results-additions.md` §C; fractions: `monads-and-fractions.md` §5. The two others need less: products no D, a reflective subcategory (gen) at most | `reviews/wanted-results-last-rows-check-2026-12-23.md` §5; `reviews/monads-and-fractions-check-2026-12-23.md` (§5 lighter) | homs: unread; fractions: read lightly; the rest: read |
+| Homs of a localisation; localisation and products; calculus of fractions | zigzags, sheafification | cells, img, D≡, D→, C1′, lift→ | homs: `standard-results-written-out.md` §7; `wanted-results-additions.md` §C; fractions: `monads-and-fractions.md` §5. The two others need less: products no D, a reflective subcategory (gen) at most | `reviews/wanted-results-last-rows-check-2026-12-23.md` §5; `reviews/monads-and-fractions-check-2026-12-23.md` (§5 lighter); homs: `reviews/standard-results-5-8-check-2026-12-23.md` §3 | fractions: read lightly; the rest: read |
 
 ### Objects that classify, and what they give
 
@@ -186,7 +182,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | The object of finite sets, BAut(F) for a groupoid F, classify families over groupoids |  | first, last, D≡ | `wanted-rows-derivations.md` §5 | `reviews/baut-classifier-check-2026-12-23.md` | read |
 | The category of the fibres of a given family; functors into it are families | the category of finite sets, the simplex category | cells, img, D≡, D→, C1′, lift→ | `directed-classifier.md` | `reviews/directed-classifier-check-2026-12-23.md` | read |
 | Kleisli object, coherent monads with their algebras, monadicity, coherent adjunctions | monoids; groups over sets | cells, img, D≡, D→, C1′, lift→ | `monads-and-fractions.md`, with `second-variance-from-the-first.md` §§3, 4 for contravariant families | `reviews/monads-and-fractions-check-2026-12-23.md` (§§4–6 lighter) | §§1–3: read; monadicity, coherent adjunctions: read lightly |
-| Limits and colimits in an object C from a cone for each diagram; pointwise Kan extension into C along f : A → B, when the homs of B are groupoids | products in the category of finite sets | cells, img, D≡, C1′, lift→ | limits and colimits: `standard-results-written-out.md` §5; Kan extension: `wanted-results-additions.md` §B, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §4; read again by this thread | limits and colimits: unread; Kan extension: read |
+| Limits and colimits in an object C from a cone for each diagram; pointwise Kan extension into C along f : A → B, when the homs of B are groupoids | products in the category of finite sets | cells, img, D≡, C1′, lift→ | limits and colimits: `standard-results-written-out.md` §5; Kan extension: `wanted-results-additions.md` §B, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §4; read again by this thread; limits and colimits: `reviews/standard-results-5-8-check-2026-12-23.md` §1 | read |
 | BM: a monoid is a category with one object. Functors BM → C are monoid maps, for a 1-category C | the loops of BG are G | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |
 | The opposite category, and the hom functor | presheaves on C | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §4 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |
 | Families of n-categories over a groupoid X live over its (n+1)-truncation; paths in a truncation |  | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |

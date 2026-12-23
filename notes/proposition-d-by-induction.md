@@ -2,6 +2,8 @@
 
 *2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request, after D-1 of `reviews/wanted-results-literature-check-2026-12-23.md`. Argument level, **unread**. The statement is Proposition D of `groupoid-on-the-right.md` §9: if C has `grpd_k`, then the top cell of t : (X, ⟦Dʲ⟧, Y ▸ C), j ≥ k, is invertible in its gap. Lemmas F and G are those of `k-core-by-classifier.md` §1, as corrected (P-1 of `reviews/k-core-by-classifier-second-reading-2026-12-23.md`). Throughout, [K, Z] := Z/K, with W-points (W, K ▸ Z), and K\Z has W-points (K, W ▸ Z).*
 
+*Added later the same day:* `groupoid-on-the-right.md` §9 has a new proof of Proposition D, by induction on cubes instead of k (unread). It does not need the missing lemma of §3.
+
 ## 0. Result
 
 - **The statement is true in C**, so there is no counterexample (§4).
@@ -53,7 +55,20 @@ That is, G(k) at k′ = k follows from G_rel(k − 1) applied to q.
 
 So **G_rel(m − 1) ⟹ G_rel(m)** for m ≥ 2, and the absolute G(k) is G_rel(k − 1) at q : C/I → C². Each step uses Lemma F once, so the family over ℕ is inside (cells), as one map, as the coordinator asked.
 
-## 3. What is missing: the base case
+## 3. k = 2 is done; what is missing for k ≥ 3
+
+**k = 2 holds by `literature-rows-written-out.md` §6.** I read Theorem 11 and Corollary 12 there, and agree.
+- *Theorem 11* (A\ᵐC ≃ A\C for C with `grpd_2`) is right. The cores agree by Theorem C. For arrows, the generic arrow of A is (A/⟦D¹⟧, ⟦D¹⟧ ▸ A), whose parameter is on the left. So the mixed cells against ⟦D¹⟧ are top cells of (V, A/⟦D¹⟧, ⟦D¹⟧ ⊗ ⟦D¹⟧ ▸ C), in the last slot, and they are invertible by the datum. (prod) at n = 2 then applies with V as a parameter. Fully faithful on groupoid homs, together with the cores, gives the equivalence (Corollary 2 of `wanted-rows-derivations.md` §2). Step 1, that A\ᵐC has the datum, rests on the row "functors into an n-category form an n-category", which is cited and not re-read here.
+- *Corollary 12* is right. Theorem 11, used at (⟦Dʲ⟧, Y) and at (Y, ⟦Dʲ⟧), naturally in the first factor, moves the disk to the last slot, where the datum applies. The same at the disk with its top cell inverted gives the extension.
+- The note's remark on my D-2 is right: plugging a generic arrow of W puts a parameter between the disks or to their right. My review is corrected.
+
+So **G(2) holds, and only k ≥ 3 is open.** In the terms of §2, G(k) for k ≥ 3 needs G_rel(k − 1) for k − 1 ≥ 2. So the base case can be moved from m = 1 to m = 2:
+
+> **G_rel(2) (relative Corollary 12).** If q : H → B has the relative `grpd_2` datum, then k′-cells with an input to their right that lie over degenerate cells are degenerate, for k′ ≥ 3.
+
+Its natural proof is Theorem 11 over B: (A, W ▸ H) over (A, W ▸ B) agrees with A × W → H over A × W → B. That needs (prod) at n = 2 in the slice over B, and relative versions of Theorem C and of Corollary 2. All of these are statements about maps over B, so this route looks shorter than a relative Corollary B. I have not written it.
+
+### 3.1 The earlier base case
 
 > **G_rel(1) (relative Corollary B).** Let q : H → B have the relative `grpd_1` datum: an arrow of H whose image is an identity, or invertible, is invertible. Then for every k′ ≥ 2, a k′-cell (⟦D^{k′}⟧, W ▸ H) whose image in B is degenerate is degenerate. In particular, for an arrow with W to its right, at k′ = 1 at the level of arrows: ⟦D⁰⟧\H → ⟦D¹⟧\H ×_{⟦D¹⟧\B} B is invertible.
 

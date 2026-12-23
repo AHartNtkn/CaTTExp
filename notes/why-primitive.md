@@ -6,6 +6,7 @@ How to read the second column:
 - **model:** there is an interpretation in which this rule fails and the others that are named hold, so it cannot be derived from them;
 - **open attempt:** a named thread is working on it, or a derivation is waiting for a check;
 - **untried:** no model and no attempt is known;
+- **leaving the kernel, being replaced:** another thread is removing or redesigning it. **Open question**, then, how much of its behaviour the new rules give;
 - **not an assumption:** a definition, a condition or a program, which adds no strength.
 
 ## 1. Core and invertible cells
@@ -14,14 +15,12 @@ How to read the second column:
 |---|---|---|
 | structural rules, (op) | not an assumption | |
 | (coh), both cases of the side condition | the theory | |
-| t ≡ u with (refl), (ind), comp | model | no finite context of arrows says that a cell is invertible (`kernel-without-marks.md` Theorem 2.1). This is for the group, not for comp alone |
-| (ind), the list Q(b) of fibration types | open attempt, this thread | admissible motive by motive, not known as one term (`fibration-types-along-equiv.md` §3, **new**) |
-| (ind), a fibration type as the motive | **derivable**, checked but for one addition | a certificate moves the structure (`fibration-types-along-equiv.md` §§1, 2) |
+| t ≡ u with (refl), (ind), comp | being replaced | "Make the kernel uniform in CaTT style". The earlier reason, that no finite context of arrows says that a cell is invertible, says something about contexts of arrows. It is not a reason to add a type with an induction rule |
+| (ind): the list Q(b), and a fibration type as the motive | leaving the kernel | with the fibration types |
 | witness `data` | model, for the core rules only | read ≡ as paths in ω-categories that are not complete. An equivalence is then not always a path. Not checked against (C1′) and DESC |
 | witness `coh` | untried, given the rest | strict equality for ≡ in weak ω-categories refutes it for the core rules only |
 | witness `lift` | untried for the whole kernel | §3.2 is a model of the schema (LIFT) at one limit only |
 | witness `cmp` | untried for the whole kernel | the same, with cmp replaced by a cell that is invertible only by an infinite tower |
-| … `cmp` at u, w of (BREP-cone) | **derivable, new** | `signatures-reduced.md` §1 |
 | witness `const` | see (A1), (C1′), (CONN) | |
 | opaque definitions | not an assumption | unfolding removes them |
 
@@ -32,12 +31,12 @@ How to read the second column:
 | (LIFT) | a schema | its strength is in its rows |
 | BREP with Δ empty: limits | model | CaTT alone has models without limits |
 | BREP with Φ a sort: initial models | model | the same |
-| **BREP at other Φ, with the second line of (BREP-cone)** | **derivable, new** | `signatures-reduced.md` §1 |
+| BREP at other Φ | **derivable**, checked | `signatures-reduced.md` §1. Its cone cells have left the kernel. The rule itself is kept, since the restriction to pure cases would be an extra condition |
 | (BREP-cone), first line | model | terms of System F (`binder-representability.md` Proposition B.2), for the fragment there |
 | (higher) | untried for the whole kernel | §3.2 is a model of the schema (LIFT) at one limit only |
 | (SORT), bases and base parts | not an assumption | conditions on a signature |
 | labels `ps`, `mix` and `inv` on operations | **derivable, new** | `signatures-reduced.md` §2 |
-| label `inv` on a (CELL) | model | Theorem 2.1, as above |
+| label `inv` on a (CELL) | follows the choice for invertible cells | an entry that is an invertible cell |
 | (PAR), nested signatures | **derivable, new**, for boundaries that use the nested object through its recursor | `signatures-reduced.md` §3.2. Other boundaries: open attempt, this thread |
 | `acc`: colimits and ⊗ | **derivable, new** | they unfold into entries out of `lim` objects (`signatures-reduced.md` §3.1) |
 | `acc`: × | **derivable, new**, but for P × (U ⊗ V) | the same. That case needs × in `acc` or a label `mix` with sorts in the second block |
@@ -52,9 +51,7 @@ How to read the second column:
 
 | Rule or clause | Status | Reason |
 |---|---|---|
-| fibration types with (CF-1), (CF-hom), (CF-wh), Dist, DistPres, CC; (proj), (inst) | not an assumption | a definition, read off by projections |
-| (fib) | model | §3.1, **new** |
-| (fib), recursion through templates | model | the same |
+| fibration types, (proj), (inst), (fib), certificates | leaving the kernel | "Settle the kernel mark judgment". §3.1 is about the old rules. It shows that they needed (fib), and is not a reason to keep them |
 | (DESC₀) | model | `descent-vs-init.md` §3 |
 | (DESC_{k+1}) | open attempt | "Extend classifiers and fibration colimits" (S59) |
 | (DESC-univ) | open attempt | the same |

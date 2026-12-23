@@ -447,7 +447,7 @@ conditions = [
 
 [[rule]]
 name = "SLOT-coh"
-read = "26f5d5e0adb3"
+read = "6bcad88949ad"
 proof = "notes/slot-coherence.md"
 proves = "**Status of §2.3.** It is stated here, with the corrected condition"
 conditions = [
@@ -455,7 +455,7 @@ conditions = [
   { proof = "must form, desuspended once, a **pasting context** in that hom", rule = "The labelled cells over the multimaps of one hom form a pasting context, which is collapsed to one node" },
   { proof = "the two lowest maps of A have equal forests after collapsing, and every class and every object of Π occurs in both", rule = "The condition then asks for equal forests after collapsing, with every class and every object on both sides" },
   { proof = "Only spine nodes may carry directed cells.", rule = "in last slots of the last tree" },
-  { proof = "Π must also be **linear**: each node and each wire is used once.", rule = "in a linear context" },
+  { proof = "Π must also be **linear**: each node and each wire is used once, that is, the object variables on the forest's edges are distinct", rule = "in a linear context" },
   { proof = "A node with its cells is one vertex", rule = "a vertex being a hom's multimaps with all the cells between them" },
   { proof = "with objects and nodes unmarked", rule = "`inv` | cell variables of a planar pasting context" },
   { proof = "No other head is allowed.", rule = "The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh)." },

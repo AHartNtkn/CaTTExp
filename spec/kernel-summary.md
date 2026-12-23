@@ -310,7 +310,7 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
 ```
 A planar pasting context has objects, single-output multimaps, and cells of two kinds.
 - *Cells labelled `inv`*, with every cell between multimaps in their boundary labelled too. The labelled cells over the multimaps of one hom form a pasting context, which is collapsed to one node. The condition then asks for equal forests after collapsing, with every class and every object on both sides.
-- *Directed cells*, in last slots of the last tree, in a linear context, that is, one where each vertex and each wire is used once, a vertex being a hom's multimaps with all the cells between them.
+- *Directed cells*, in last slots of the last tree, in a linear context, that is, one where each vertex and each wire is used once (the object variables on the forest's edges are distinct), a vertex being a hom's multimaps with all the cells between them. Trees and spine are read off this multigraph, not off the order of the context.
 
 The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh). Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
 

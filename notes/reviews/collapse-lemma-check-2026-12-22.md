@@ -285,3 +285,7 @@ Applied after checking each point.
 - **Other fixes:** the citation (pruning is a pasting context by construction, and Lemma 11 gives the factorisation), faces of composite words, an idempotent mgu, "prove also that π is well typed", and notation.
 
 The prompt is now frozen.
+
+### 4.11 The lemma without a unifier (2026-12-23) [argued, unread]
+
+*By "Verify coherence for homwise Steiner diagrams".* Follow-up §3.1 holds over every finite pure computad, with loops and compound boundaries. So the lemma can be proved over the computad G of the atoms of σ, and no pasting target is needed: κ[σ] and the identity are raw cells over G with the same boundary and the same value in V_∞G, because every coherence in κ is an identity there by clause (ii). The proof is in `surface-faithfulness.md` §3.1. If a reader confirms it, the sub-case left open in §§4.3 to 4.10, and the pruning question, are no longer needed for faithfulness.

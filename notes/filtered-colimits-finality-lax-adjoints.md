@@ -121,7 +121,7 @@ Lemma 8 has a version for left adjoints: an arrow of ⟦D¹⟧\Z whose ends have
 
 - *Which lax.* This is for A\C. **In C/A parts 2 and 3 change places** (corrected, A-1 of the reading): α has a left adjoint iff every component has one and every σ_h is invertible, and a right adjoint iff every component has one and the mate of every σ_h is invertible. The dualities that exchange the sides of ⊗ reverse 1-cells or 2-cells and not both, so they exchange left and right adjoints too.
 - *Example.* "Doctrinal adjunction": a strong monoidal functor whose underlying functor has a right adjoint has one that is lax monoidal, and a lax monoidal functor has a right adjoint among the lax monoidal functors only if it is strong.
-- *For general C* the converse in 2 is not claimed. The mixed 3-cells of the unit and the counit are then directed, and they make σ_h an adjoint 2-cell where above they make it invertible. *Expected:* α has a right adjoint iff its components do and every mixed cell is an adjoint in a suitable sense. Not needed by a row.
+- *For general C* the converse in 2 is not claimed. For one arrow of ⟦D¹⟧\C the general statement is Lemma 8′ of §5.1. The mixed 3-cells of the unit and the counit are then directed, and they make σ_h an adjoint 2-cell where above they make it invertible. *Expected:* α has a right adjoint iff its components do and every mixed cell is an adjoint in a suitable sense. Not needed by a row.
 
 *Literature.* Theorem B of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971) (Abellán, Gagna, Haugseng) has 2 and 3. Theorem 4.6 of Haugseng, *On lax transformations, adjunctions, and monads in (∞,2)-categories*, has the halves with invertible squares.
 
@@ -233,7 +233,41 @@ ev_x → (g ⊗ f) ; ev_y      and      coev_x ; (f ⊗ g) → coev_y .
 Let g′ : y → x be the transpose of g. Under the dualities of x and y the two cells are the same as η : 1_x → f ; g′ and ε : g′ ; f → 1_y. The two zigzag laws are cells of type ≡ in ⟦D¹⟧\C. At the ends they are those of x and y, and their mixed parts are the two triangle laws for η and ε, one for f and one for g′ after transposition. So a dual gives an adjunction f ⊣ g′. Conversely, from an adjunction the two squares are defined, and the zigzag composites are arrows of ⟦D¹⟧\C that are identities at the ends, up to ≡, with an invertible mixed cell. So they are invertible, and as in (♯) this is enough for a duality. For C/⟦D¹⟧ the squares point the other way. ∎
 
 - *Example.* If C is a 1-category, an arrow with an adjoint is invertible, so the twisted theories are the isomorphisms.
-- *Left (T-2 of the reading).* For n ≥ 2 the criterion is that x, y are n-dualisable and f is n times adjunctible (Johnson-Freyd and Scheimbauer, Theorem 7.6 as reported in the review). It needs an induction in which the unit and counit of f are again looked at as objects of lax arrows. Not done. Owner: "Check the strict inner interchange proof".
+- *Every n:* §5.1, which was T-2 of the reading.
+
+### 5.1 Every n
+
+*2026-12-23, **unread**. This closes T-2 of the reading. n is a numeral, as in Proposition 11.*
+
+**Definitions.** A k-cell is *once right adjunctible* if it has a right adjoint. It is *n times right adjunctible* if it has a right adjoint and the unit and the counit are n − 1 times right adjunctible. Adjoints are unique, so this is a property, and equivalences on homs preserve and reflect it. An object X is *n-dualisable* if it has a dual and ev_X and coev_X are n − 1 times right adjunctible. The usual definition asks for adjoints on both sides at each level. The two agree by Corollary 7.12 of Johnson-Freyd and Scheimbauer ([arXiv:1502.06526](https://arxiv.org/abs/1502.06526)), which I cite and have not derived.
+
+Let H be an object and P → H ← Q two maps. Let **P ↓ Q** be the pullback P ×_H (⟦D¹⟧\H) ×_H Q. An arrow α of it from u₀ to u₁ has ends p and q and a mixed cell α♯ : p ; u₁ ⇒ u₀ ; q in H.
+
+> **Lemma 8′ (Lemma 8 for any C).** α has a right adjoint in P ↓ Q iff p, q and α♯ have right adjoints, in P, Q and the homs of H.
+
+*Proof.* An adjoint datum in a pullback is a compatible triple of data, and data are properties. So take P = Q = H. Restriction to the ends shows that p and q need right adjoints p′, q′. Given these, an arrow ρ : u₁ → u₀ with ends p′, q′ is a cell ρ♯ : p′ ; u₀ ⇒ u₁ ; q′. By transposition along p ⊣ p′ and q ⊣ q′ it is the same as a cell
+v : u₀ ; q ⇒ p ; u₁,
+against α♯. Transposition is an equivalence of homs, so it also acts on 3-cells:
+- a unit 1 → α ; ρ over the units of p and q has as its mixed cell a 3-cell from η_p ; (α ; ρ)♯ to u₀ ; η_q. Its transpose is a 3-cell **v ; α♯ → 1**;
+- a counit ρ ; α → 1 over the counits of p and q has as its mixed cell one whose transpose is a 3-cell **1 → α♯ ; v**;
+- the two triangle composites in ⟦D¹⟧\H are identities at the ends, up to ≡, and their mixed cells are the triangle composites of these two 3-cells.
+
+So by (♯) the data that make ρ a right adjoint of α are the data α♯ ⊣ v. ∎
+
+*In Lemma 8, C is a 2-category, and there "α♯ has a right adjoint" says that α♯ is invertible.* This is the statement expected at the end of §3 for general C: the mixed cell has to be a left adjoint.
+
+> **Lemma 8″.** For every n, α is n times right adjunctible in P ↓ Q iff p, q and α♯ are.
+
+*Proof.* Induction on n, for all H, P, Q at once. n = 1 is Lemma 8′. For the step let α have a right adjoint. Its unit is an arrow of the hom of P ↓ Q from u₀ to u₀. This hom is again of the form P′ ↓ Q′, over H′ := H(s u₀, t u₀), with P′ and Q′ the homs of P and Q: a map W → Hom of ⟦D¹⟧\H is a map from ⟦D¹⟧ ⊗ I ⊗ W, with W still on the right. So by the hypothesis the unit is n − 1 times right adjunctible iff the units of p and q are and its mixed cell is. By the proof above the mixed cell is the transpose of the counit of α♯ ⊣ v, and transposition is an equivalence of homs. The counit of α gives the unit of α♯ ⊣ v in the same way. ∎
+
+> **Theorem 12′.** Let C be a symmetric monoidal N-category, N ≥ n + 1, and f : x → y an arrow of C.
+> 1. As an object of ⟦D¹⟧\C, f is n-dualisable iff x and y are n-dualisable and f is n times right adjunctible.
+> 2. As an object of C/⟦D¹⟧ it is n-dualisable iff x and y are and f is n times left adjunctible.
+
+*Proof.* 1. For n = 1 this is Theorem 12. By its proof ev_f is an arrow of ⟦D¹⟧\C with ends ev_x and ev_y, whose mixed cell is the transpose of the unit η of f ⊣ g′, under the dualities of x and y. The mixed cell of coev_f is the transpose of the counit ε. By Lemma 8″, ev_f and coev_f are n − 1 times right adjunctible iff ev_x, ev_y, coev_x, coev_y, η and ε are. This is the statement for n.
+2. This is 1 in the mirror of ⊗, which reverses the cells of odd dimension. Of the dimensions k and k + 1 one is odd. So right adjoints of k-cells become left adjoints, for every k. ∎
+
+With Proposition 11: the lax twisted field theories on the free object on one n-dualisable generator, between theories with values x and y, are the arrows x → y that are n times adjunctible, on the side that belongs to the kind of transformation. This is Theorem 7.6 of the paper for objects of the arrow category, by the induction that the reading asked for. *Not covered:* their version for k-morphisms ("higher twists", Corollary 7.7).
 
 ## 6. The rows that stay unknown
 
@@ -252,6 +286,6 @@ Let g′ : y → x be the transpose of g. Under the dualities of x and y the two
 3. §3: (♯), Lemma 8, and the step from Dⁿ to Dⁿ⁺¹ in Theorem 9.
 4. §4, step 1.
 
-§3.3 is **unread**, above all its step 3.
+§3.3 is **unread**, above all its step 3. §5.1 is **unread**, above all Lemma 8′ (the direction of the two 3-cells) and the form of the homs in Lemma 8″.
 
 All of 1 to 4 are read, and so are §3.1, Theorem 12 and part 3 of Theorem 9 (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`).

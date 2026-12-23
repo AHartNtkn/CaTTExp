@@ -383,6 +383,14 @@ are listed by decreasing level, as for coherence rows.
 | `CircleFamilies.v`, `CircleZ.v` | for every object A with e : A → A and an inverse e′ on both sides, the h over ⊤ ⊔ ⊤ that is 1 and e at the two points, with its inverse (`hA_inverse`), and the family over S¹ with fibre A glued by it: the data are an instance of the arity of the rule at ≡ (`glue_data`), so every symbol applies (`family`). At ℤ and the successor this is the universal cover of S¹, in the empty context (`universal_cover`). Not here: ΩS¹ ≃ ℤ |
 | `OverIdentity.v` | a cocartesian arrow is invertible at every point where it lies over an identity: for a : u → v with an inverse of χ(a) (`FibData.v`), t : W → T and b : (t ; u) ; p ≡ (t ; v) ; p with \|b\| ≡ (t ◃ a) ▹ p, there is ā : t ; u ≡ t ; v with \|ā\| ≡ t ◃ a (`over_identity`), in the kernel's table. |
 | `Retraction.v` | over the data of Fib(X) of `FibData.v`, with T = p ↓ X, q : T → E and the transport α : T → E: the lift ℓ : q → α is invertible at every point where the cell of T is (`transport_id`), so for η : E → T given by (1, p, 1) there is η ; α ≡ 1 (`retraction`), in the kernel's table. |
+| `PointMorphisms.v` | tools for morphisms h : σ → τ between points of a last structure: the cells σ_k ≡ h ; τ_k behind the kernel's raw components, the cell h ; [τ] ≡ [σ] between the lifts, and what it is after each universal component. Also lemmas that type a term at long arguments |
+| `PullLifts.v` | maps into a base change i\*E: h ; [τ] ≡ [σ] from e ≡ h ; e′ and x ≡ h ; x′ that agree over the base (`pull_fuse`), and what this cell is after the two universal maps (`pull_fuse_at`) |
+| `PointTransport.v` | for p : E → S with a transport, how E ↓ x, S(x) ; α and the comparison r_x : E ↓ x → E_x with the base change vary with x : W → S: r_x ; b_h ≡ S(h) ; r_x′ over E (`square`) |
+| `PointLifts.v` | the last structure over S of maps E_x → F over E: a map φ : f ≡ b_h ; f′ over h : W → W′ gives h ; [x′, f′] ≡ [x, f] over S (`point_fuse`, `point_fuse_at`) |
+| `PushMaps.v` | maps out of S = B ⊔_A C: [σ] ; h ≡ [τ] from the pieces (`push_fuse`), and for x : P → S with points over ι_B and ι_C that agree over A, a map Φ : S → P with Φ ; x ≡ 1 (`push_section`) |
+| `FamilySections.v` | over the data of Fib(S), with p ≡ y ; x for x : P → S: a map e : E ↓ x → F with e ; m ≡ S(x) ; α gives E → F with E → F → E ≡ 1 (`section_of`) |
+| `GluedPoints.v` | over S = B ⊔_A C, maps f_B : E_B → F and f_C : E_C → F over E that agree over A give points β and γ of the structure of `PointLifts.v` with j ; β ≡ k ; γ over the cell of S (`rKK_ok`) |
+| `GluedSections.v` | so for a family E over S = B ⊔_A C with the data of Fib(S), and any m : F → E: maps on the two pieces over E that agree over A give a section E → F of m (`glued_section`) |
 
 **Adding a former.** One file per family, `Core/<Family>.v`:
 

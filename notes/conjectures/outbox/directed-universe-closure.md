@@ -1,6 +1,6 @@
 # A universe by unique classification over groupoids
 
-Comparison theory for [S139](directed-universe.md). For the weaker assumption see [mere closure and the univalent completion](directed-universe-mere-closure.md). That proposal uses the canonicity calculation here for the completed parameters. This note explains the alternative where the given family itself classifies uniquely. It supersedes the declaration scheme in [the first answer](directed-universe-answer.md). The comparison of classifiers there, the [tests](directed-universe-tests.md) and the [lax and weighted constructions](directed-universe-extensions.md) still apply.
+Comparison theory for [S139](directed-universe.md). For the weaker assumption see [mere closure and the univalent completion](directed-universe-mere-closure.md). Its [one-telescope formulation](directed-universe-substitution.md#4-the-proof-for-a-finite-telescope) uses the canonicity calculation here for a finite comparison telescope. This note explains the alternative where the given family itself classifies uniquely. It supersedes the declaration scheme in [the first answer](directed-universe-answer.md). The comparison of classifiers there, the [tests](directed-universe-tests.md) and the [lax and weighted constructions](directed-universe-extensions.md) still apply.
 
 **Take a family over a groupoid. Require unique classification of totals of families presented by the existing first and last structures. Apply the existing classifier construction.**
 

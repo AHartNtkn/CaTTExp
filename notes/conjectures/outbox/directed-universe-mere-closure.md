@@ -2,7 +2,7 @@
 
 For [S139](directed-universe.md). **Yes for the universe we use. No for the original codes.** The distinction is already visible with two copies of the same code. The useful theorem is an equivalence over the parameter groupoid, before any assumption of closure.
 
-**Recommendation.** Assume that qualifying fibres merely occur in a given family. Use its completion for the universe. For a closed rule use [declarations over the completed parameters](#a-sufficient-rule-for-the-closed-extension). The internal theorem needs no such restriction. The [relative canonicity proof](#relative-canonicity-proof) needs it and depends on the preceding paper gluing argument. The proposed kernel rules remain under review.
+**Recommendation.** Assume that qualifying fibres merely occur in a given family. Use its completion for the universe. For a closed rule use [one telescope with a completion substitution](directed-universe-substitution.md). Its [comparison with the earlier format](directed-universe-substitution.md#5-comparison-with-the-two-lists-of-parameters) shows why the two lists of parameters below are useful in the proof but unnecessary in the checker. The internal theorem works for arbitrary given families. The relative canonicity proof for the closed rule depends on the preceding paper gluing argument. The proposed kernel rules remain under review.
 
 ## The comparison
 
@@ -59,7 +59,7 @@ For a directed base X take the image test for the restriction of the given cocar
 
 **Example.** Over P = C² form the family of cartesian function objects of the two decoded families. At the generic pair the two codes give mere slot witnesses by the theorem. Use the identity for q. The output gives mere membership of each function object, uniformly over P. Apply the comparison over P, take the inverse of the representation projection and project to C. This gives m : C² → C with the decoding law over C². Iterate its diagonal by the usual natural-number recursor. There is no function choosing representatives in K anywhere in this construction. For dependent totals take B to be the universal decoded base over the groupoid of a code and a diagram, and q the family pulled back by evaluation. Convert the base code and the evaluated code to mere slot witnesses in their respective point contexts. This gives the total code by the same comparison.
 
-**Levels.** Keep the earlier-level convention for the raw K_h,F_h. At level i the earlier completed C_h,D_h and U_h,E_h are built by old operations on these small inputs. Obtain their membership in order by the identity case, using the output of one step as the next mere slot witness. Thus the completed hierarchy has the same lower-level inputs as in the earlier rule. Conversely a uniquely classifying family satisfies the mere rule, since its representation projection is monic and already equals its image. The procedures agree on the completed class of small objects. They need not recover the raw family.
+**Levels.** If the raw lower K_h,F_h are given as small inputs at level i, the earlier completed C_h,D_h and U_h,E_h are built by old operations on these small inputs. Obtain their membership in order by the identity case, using the output of one step as the next mere slot witness. For the recommended closed rule take just C_h,D_h as the two lower coefficients, as in [the level example](directed-universe-substitution.md#3-which-raw-instances-follow). The given-family construction on these gives the same directed classifier up to equivalence over the decodings. This leaves the size of a raw cover unconstrained. Conversely a uniquely classifying family satisfies the mere rule, since its representation projection is monic and already equals its image. The procedures agree on the completed class of small objects. They need not recover the raw family.
 
 ## What fails before completion
 
@@ -80,6 +80,8 @@ In the tagged example the swap of the two tags is an automorphism of the family 
 Thus one cannot argue that this closed point of the image has a raw syntactic representative. In the ordinary comma gluing a semantic point of K would require a point of GK_s, hence a closed syntactic point. The old [relative image calculation](../../reviews/whitehead-by-coinduction-soundness-canonicity-2026-12-23.md) makes the semantic image lie in the image of the semantic representatives. It cannot cover the terminal object in this example. This obstructs that proof technique. It gives no counterexample at ℕ or at a free shape.
 
 ### A sufficient rule for the closed extension
+
+Here is the earlier formulation for comparison. In [the one-telescope version](directed-universe-substitution.md#1-the-declaration) the checker substitutes the completions into a diagram over the ordinary prefix. Only the substituted diagram enters the new closure block.
 
 Use one public telescope of parameters at each finite stage. Its entries are the completed groupoid and decoding C,D, the path comparison proved above, and inverse data for the projections R_D(t) → P of preceding instances. Use the given-family construction on D whenever a directed classifier is wanted in that telescope. Its comparison with the classifier of F is an equivalence over the decodings by the equality of membership tests. At higher levels use the earlier **completed** C_h,D_h as the two lower-level coefficients.
 

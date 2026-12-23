@@ -239,6 +239,7 @@ Core/BrepNatural.v
 Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/CommaSourcesExamples.v
 Core/StructuresSlowExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v

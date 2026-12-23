@@ -107,8 +107,8 @@ Example k_literal b : at_args (k2 b (V 11)) = nt (round b gen_l) 4. Proof. destr
 Example r_literal b : at_args (r2 b (V 11) (V 12)) = nt (round b gen_l) 5. Proof. destruct b; vm_compute; reflexivity. Qed.
 
 Definition at_last (l : list (Tm name)) (t : Tm name) := subst_tm t (list_sub (map v (seq 0 11) ++ l)).
-Definition mv_bk := join n_cell R R (comp R Q mv R bk) (into_R (to_Q R_all)) (into_R0 R_all) (unit_ star R) step1 (at_last R_all (step2 true)) (last_unit n_st n_cell 7 cocart_sig gR).
-Definition bk_mv := join n_cell Q Q (comp Q R bk Q mv) (into_Q (to_R Q_all)) (into_Q0 Q_all) (unit_ star Q) step1' (at_last Q_all (step2 false)) (last_unit n_st n_cell 7 below_sig gQ).
+Definition mv_bk := join n_cell R R (comp R Q mv R bk) (into_R (to_Q R_all)) (into_R0 R_all) (unit_ star R) step1 (at_last R_all (step2 true)) (last_unit n_st n_cell Kernel.bare_same 7 cocart_sig gR).
+Definition bk_mv := join n_cell Q Q (comp Q R bk Q mv) (into_Q (to_R Q_all)) (into_Q0 Q_all) (unit_ star Q) step1' (at_last Q_all (step2 false)) (last_unit n_st n_cell Kernel.bare_same 7 below_sig gQ).
 (* χ(ℓ) and P *)
 Definition L := Lo n_st (v 3) (v 0) (v 7).
 Definition L_all := last_all n_st 3 out_sig [v 3; v 0; v 7].

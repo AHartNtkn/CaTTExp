@@ -35,7 +35,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* The same entries with a plain index are no data: the index goes to Core/Structures.v,
    which refuses (Y; W; e; c; r) as a last signature, since c starts at C₁W, not at a carrier *)
 Example plain_is_not_data : rows (structure (mk_st s_form false 1 1)) (d_ctx Eg [] d_nil) =
-  Structures.st_rows st_ rl_ (mk_st s_form false 1 1) (d_ctx Eg [] d_nil).
+  Structures.st_rows st_ rl_ bare_same (mk_st s_form false 1 1) (d_ctx Eg [] d_nil).
 Proof. reflexivity. Qed.
 Example core_formed : checks Y1 Core star = true. Proof. vm_compute. reflexivity. Qed.
 Example iota_typed : checks Y1 iota (arr star Core (var 0)) = true. Proof. vm_compute. reflexivity. Qed.
@@ -52,12 +52,12 @@ Definition lift := hd s_lift 1 Eg (ids 5).
 Example lift_typed : checks Eg lift (arr star (var 1) Core) = true. Proof. vm_compute. reflexivity. Qed.
 (* the lift cell in its usual form, derived by determination over the prefix E₀ = Ec *)
 Definition gsE := gen_sub st_ false 1 (dx Eg d_nil) Eg.
-Example lift_cell : checks Eg (usual_cell st_ rl_ 1 Ec 2 (ar 1 0) (ids 3) gsE (fun k => hd s_lift k Eg (ids 5)) (fun d => hd s_lift_cell d Eg (ids 5)))
+Example lift_cell : checks Eg (usual_cell st_ rl_ bare_same 1 Ec 2 (ar 1 0) (ids 3) gsE (fun k => hd s_lift k Eg (ids 5)) (fun d => hd s_lift_cell d Eg (ids 5)))
   (eqv (arr star (var 1) (var 0)) (var 2) (comp (var 1) Core lift (var 0) iota)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit) by contraction over the signature with data; the old carrier row [υ] ≡ 1 is derived *)
 Definition fe : Empty_set -> Empty_set -> bool := fun a => match a with end.
-Example unit_ok : checks Y1 (usual_unit_d st_ rl_ false 1 1 Ec (after 3 Eg))
+Example unit_ok : checks Y1 (usual_unit_d st_ rl_ bare_same false 1 1 Ec (after 3 Eg))
   (eqv (arr star Core Core) (hd s_lift 1 Eg (sub_extend gsub rC)) (unit_ star Core)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -149,10 +149,10 @@ Example free_groupoid_datum : checks Y1 (hf s_gen 3 Efg (ids 1)) (datum_c st_ FW
 Definition flift := hf s_lift 1 Efg (ids 5).
 Example free_lift : checks Efg flift (arr star FW (var 1)) = true. Proof. vm_compute. reflexivity. Qed.
 Definition gsF := gen_sub st_ true 1 (dx Efg d_nil) Efg.
-Example free_lift_cell : checks Efg (usual_cell st_ rl_ 1 Ef 2 (ar 0 1) gsF (ids 3) (fun k => hf s_lift k Efg (ids 5)) (fun d => hf s_lift_cell d Efg (ids 5)))
+Example free_lift_cell : checks Efg (usual_cell st_ rl_ bare_same 1 Ef 2 (ar 0 1) gsF (ids 3) (fun k => hf s_lift k Efg (ids 5)) (fun d => hf s_lift_cell d Efg (ids 5)))
   (eqv (arr star (var 0) (var 1)) (comp (var 0) FW eta (var 1) flift) (var 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example free_unit : checks Y1 (usual_unit_d st_ rl_ true 1 1 Ef (after 3 Efg))
+Example free_unit : checks Y1 (usual_unit_d st_ rl_ bare_same true 1 1 Ef (after 3 Efg))
   (eqv (arr star FW FW) (hf s_lift 1 Efg (sub_extend (sub_extend (sub_extend (sub_extend (ids 1) FW) eta) (hf s_gen 3 Efg (ids 1))) (hf s_gen 4 Efg (ids 1)))) (unit_ star FW)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit) for |W|: C := [τ]_X ≡ h_X *)

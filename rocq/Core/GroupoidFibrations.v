@@ -38,7 +38,7 @@ Definition cell_base (s : list (Tm name)) : Tm name :=
   under [star; star; ob 0 1; ob 0 1; arr (ob 0 1) (v 2) (v 3); eqv (ob 0 1) (v 2) (one_f 2); eqv (eqv (ob 0 1) (v 2) (one_f 2)) (v 5) (unit_r (v 0) (v 1) (v 2));
          eqv (ob 0 1) (v 3) (one_f 3); eqv (eqv (ob 0 1) (v 3) (one_f 3)) (v 7) (unit_r (v 0) (v 1) (v 3))]
     (arr (ob 0 1) (v 2) (v 3)) (v 4) (carry (v 0) (v 1) (v 2) (v 3) (one_f 2) (one_f 3) (v 5) (v 7) (lwhisker (v 0) (v 0) (unit_ star (v 0)) (v 1) (v 2) (v 3) (v 4))) s.
-Definition ones (sg : list (Tm name)) (X : Tm name) : list (Tm name) := map (fun i => subst_tm (one_at n_st n_cell 1 Ep i) (list_sub (X :: sg))) [1; 2; 3; 4].
+Definition ones (sg : list (Tm name)) (X : Tm name) : list (Tm name) := map (fun i => subst_tm (one_at n_st n_cell Kernel.bare_same 1 Ep i) (list_sub (X :: sg))) [1; 2; 3; 4].
 Definition cell_eq (sg ta h : list (Tm name)) (X : Tm name) : Tm name :=
   let W := nt sg 0 in let s := nt sg 1 in let t := nt sg 2 in let e i := end_eq i sg sg (ones sg X) X in let b i := ep_beta (C_end i) sg X (unit_r W X (nt sg (i - 1))) in
   ep_nat C_cell sg ta h X (cell_base [W; X; s; t; nt sg 3; e 2; b 2; e 3; b 3]).

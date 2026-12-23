@@ -71,10 +71,11 @@ Definition tree_coh_side := dual_coh_side rule tree_table view name_of mm_terms 
 Definition tree_cell_side := dual_cell_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self
   (fun _ => eq_refl) tree_extra tree_accept (fun _ _ => eq_refl) tree_refl.
 
-(* Patterns with only coherence heads that the planar rule accepts and the
-   globular rule refuses: a 1-cell between variables is a node with one input,
-   and the planar rule reads the context in any order (notes/open-issues.md S129).
-   D sends each of them to an accepted term; that the reading of the side
+(* Two patterns with only coherence heads that the planar rule accepts and the
+   globular rule refuses (a 1-cell between variables is a node with one input,
+   and the planar rule reads the context in any order), and a globular pattern
+   with one of them in its type (notes/open-issues.md S129). D sends all three
+   to accepted terms; that the reading of the side
    condition keeps such a coherence nested in a type is not proved. *)
 Definition h1 (a b : nat) : Ty K := arr star (var a) (var b).
 (* x, y, z, f : x → y, g : y → z *)

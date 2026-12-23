@@ -1,6 +1,6 @@
 # Sketched rows of the literature list, written out
 
-*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level, **unread**. The rows are those that `wanted-results-literature-compared.md` §0.2 counts as sketched, taken in the order of its §0.3. First batch, §§1–5: A9, A11, A12, A15, B12, B13, B17, B20, B22, E8, F4. Second batch, §§6–9: C1, C11, C14, E1, G4, H1. Third batch, §§10–15: A16, B8, B16, B18, B19, B28, C12, C13, E2, E21, F5, F10, F12, F14, F16, F20, G6, G9, G12, G13, H7, H9, H10.*
+*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **§§1 to 9 (Propositions and Theorems 1 to 17) are read** (`reviews/sketched-rows-check-2026-12-23.md`): they hold, with the points R-1, C-1, M-1 and M-2 there written in. Theorem 13a and §§10 to 15 are **unread**. The rows are those that `wanted-results-literature-compared.md` §0.2 counts as sketched, taken in the order of its §0.3. First batch, §§1–5: A9, A11, A12, A15, B12, B13, B17, B20, B22, E8, F4. Second batch, §§6–9: C1, C11, C14, E1, G4, H1. Third batch, §§10–15: A16, B8, B16, B18, B19, B28, C12, C13, E2, E21, F5, F10, F12, F14, F16, F20, G6, G9, G12, G13, H7, H9, H10.*
 
 No new rule. Categories are (∞,1)-categories. A *family* here has groupoids as fibres, and |X| is X with its arrows inverted. "Representable at each object" means that a family over Zᵒᵖ × C, or the dual, has a first object in each fibre over Z. Then it belongs to a functor of z (`pointwise-kan-extension.md`). This is used throughout.
 
@@ -68,7 +68,7 @@ For f : A → B and T : A → C, Lan_f T is a functor with a cell T → (Lan_f T
 - P S(g) = η_d⁻¹ · T g · η_c = η_d⁻¹ · η_d · g = g.
 - S P(h) = η_d⁻¹ · T h · T η_c. By naturality of η at h, η_d⁻¹ · T h = h · η_{T c}⁻¹. So S P(h) = h · θ with θ := η_{T c}⁻¹ · T η_c, which is invertible. So S P is invertible.
 
-So P has a right inverse and a left inverse. An adjoint follows from universal arrows at each object. Conversely let L ⊣ U with U fully faithful. Then ε is invertible (`standard-results-written-out.md` Proposition 5), so for T := U L both η T and T η have invertible composites with U ε L, by the triangle laws, and are invertible. *Algebras.* The functor L is onto D, so the monad in the sense of `monads-and-fractions.md` §1 is D itself, with j := L. An algebra is a contravariant family P over D with P(j –) ≃ Hom_C(–, x). Then Hom_C(–, x) inverts η_x. So there is r : T x → x with r η_x = 1, and x is a retract of T x. Then η_x is a retract of η_{T x}, so it is invertible, and x is in D. So P and Hom_D(–, x) agree along j, and by Lemma M there they agree. Hence algebras are the objects of D, and κ is fully faithful by Yoneda. ∎
+So P has a right inverse and a left inverse. An adjoint L follows from universal arrows at each object. On arrows it is T, by naturality of η. Conversely let L ⊣ U with U fully faithful. Then ε is invertible (`standard-results-written-out.md` Proposition 5), so for T := U L both η T and T η have invertible composites with U ε L, by the triangle laws, and are invertible. *Algebras.* The functor L is onto D, so the monad in the sense of `monads-and-fractions.md` §1 is D itself, with j := L. An algebra is a contravariant family P over D with P(j –) ≃ Hom_C(–, x). Then Hom_C(–, x) inverts η_x. So there is r : T x → x with r η_x = 1, and x is a retract of T x. Then η_x is a retract of η_{T x}, so it is invertible, and x is in D. The element of P(j x) for 1_x gives a map m : Hom_D(–, j x) → P over D. At j c it is Hom_D(j c, j x) ≃ Hom_C(c, T x) ≃ Hom_C(c, x), the last by η_x, which is invertible. So m is an equivalence, by Lemma M there. Hence algebras are the objects of D, and κ is fully faithful by Yoneda. ∎
 
 ### 2.2 Factorisation systems (A15)
 
@@ -101,7 +101,7 @@ So S′(∅) = B ×_Q B′, S′(1) ≃ B, S′(2) ≃ B′ and S′(12) = Q. S�
 
 By (a) the composite is invertible. So S is a retract of the pullback square S′. A retract of a pullback square is one, since the comparison map is a retract of an invertible map. So S is a pullback. The other direction is the dual. ∎
 
-This is C. Rezk's argument for the linearisation of a functor, applied to the identity functor. In the literature the theorem is in J. Lurie, *Higher Algebra*, §1.4.2, cited from memory.
+This is C. Rezk's argument ([arXiv:0812.1324](https://arxiv.org/abs/0812.1324), Lemma 1.1) for the identity functor and squares: S(T ∪ U) is his 𝒳_U(T). In the literature the theorem is J. Lurie, *Higher Algebra*, Proposition 1.4.2.11 with 1.1.3.4. As there, *pushouts are pullbacks* needs only that X → ΩΣX is invertible, and *pullbacks are pushouts* only that ΣΩX → X is.
 
 ### 3.2 t-structures (B20)
 
@@ -160,12 +160,23 @@ Let l ⊣ r : x ⇄ y, l′ ⊣ r′ : x′ ⇄ y′, a : x → x′ and b : y �
 
 An **inserter** of p, q : P ⇉ Q is the last I → P with a cell p i ⇒ q i. An **equifier** of two cells α, β : p ⇒ q is the last E → P on which they agree. A product may be indexed by a groupoid that is a 1-type.
 
-> **Proposition 13.** Let T be a 1-category with a locus S of marked arrows, and D : T → K. If K has products indexed by the groupoids of chains of length ≤ 2 of T, inserters and equifiers, then K has the marked lax limit of D. So K has every limit of D : J → K weighted by a functor W from J to 1-categories.
+> **Proposition 13.** Let T be a 1-category with a locus S of marked arrows, and D : T → K. If K has products indexed by the groupoids of chains of length ≤ 2 of T, inserters and equifiers, then K has the marked lax limit of D. So for a 1-category J, K has every limit of D : J → K weighted by a functor W from J to 1-categories.
 
 *Proof.*
 1. A marked lax cone with vertex z is a section over T of the family Hom_K(z, D –), with lifts over S. The fibres are 1-categories. So a section consists of an object c_t for each t, an arrow D(u) c_t ⇒ c_{t′} for each u : t → t′, and an equation for each identity and each pair of composable arrows. There is no more, since the next conditions are equations between equations of 2-cells. (T is presented by its nerve, Theorem E of `segal-families-by-modules.md`.)
 2. Let P₀ be the product of the D t. Let P₁ be the inserter of the two maps P₀ ⇉ ∏_u D t′, with components D(u) p_t and p_{t′}. Let P₂ → P₁ be the equifier for the equations at identities and at pairs. For the marked arrows insert a cell p_{t′} ⇒ D(u) p_t as well, and equify its two composites with identities. An inverse is a property, so this only selects the cones with invertible cells over S. By 1 the maps z → P₃ are the marked lax cones.
 3. *Weights.* A cone weighted by W is a map of families W → Hom_K(z, D –) over J, that is, a lax cone on D π for π : ∫W → J, marked at the lifts of ∫W. ∎
+
+**Weights in any bounded dimension (J-1).** Proposition 13 is the case of a 1-category J. The general form has the same proof, one dimension of cells at a time. For x in K and a category A, the power x^A is the object with Hom(z, x^A) ≃ Fun(A, Hom(z, x)). D_k is the k-cell and ∂D_k its boundary, with ∂D₀ empty.
+
+> **Theorem 13a.** Let K and J be (n+1)-categories, D : J → K, and W a functor from J to n-categories. Suppose K has pullbacks, products indexed by the groupoids that occur below, and powers by D_k and ∂D_k for k ≤ n + 1. Then K has the limit of D weighted by W. It is the end of a sequence of n + 2 pullbacks of the maps ∏ (D j)^{D_k} → ∏ (D j)^{∂D_k}.
+
+*Proof.*
+1. *W is built from cells.* Let W₋₁ be empty. For 0 ≤ k ≤ n + 1 let I_k be the groupoid of all (j, b, c) with j in Core(J), b : ∂D_k → W_{k−1}(j), and c : D_k → W(j) that extends the image of b. Let W_k be the pushout, in families over J, of W_{k−1} along the sum over I_k of Hom_J(j, –) × ∂D_k → Hom_J(j, –) × D_k. It has a map to W. Pushouts of these families are formed in the fibres, since transport is given by a functor on each term. For k ≤ n the map W_k(j) → W(j) has a filler for every cell of dimension ≤ k with a given boundary. Later steps keep this, as they add no cell of dimension ≤ k. In step n + 1 two parallel n-cells with the same image are joined.
+2. *The result is W, as seen by n-categories.* Let V(j) be the first n-category under W_{n+1}(j). Then V(j) → W(j) is an equivalence, by induction on n. For n = 0 it is a map of sets that is onto and injective. For n > 0 it hits every object, and on homs the same hypotheses hold with n − 1.
+3. *Maps out of W.* Hom_K(z, D j) is an n-category. So maps of families W → Hom_K(z, D –) are maps W_{n+1} → Hom_K(z, D –). By Yoneda, maps from Hom_J(j, –) × A are the maps A → Hom_K(z, D j), that is z → (D j)^A. So with L₋₁ := ⊤ and L_k the pullback of L_{k−1} → ∏_{I_k} (D j)^{∂D_k} ← ∏_{I_k} (D j)^{D_k}, maps z → L_k are the maps W_k → Hom_K(z, D –). Then L_{n+1} is the limit. ∎
+
+*For n = 1:* the pullback for k = 0 is a product, for k = 1 an inserter, and for k = 2 an equifier. So this is the 2-category case, for every 2-category J. *Marked lax limits* over a 2-category T, written out as in Proposition 13: the cone data have one more equation, c_u ≡ c_{u′} · D(θ)c_t for each 2-cell θ : u ⇒ u′, which is one more equifier. *Without a bound on the dimension* the same construction gives a sequence W_∞ → W with fillers in every dimension. That such a map is invertible is F11, which is not derivable. So there the theorem holds for the weights that are built from cells, W ≃ W_∞.
 
 *Comma objects* are the case T = (· → · ← ·), with cells in one direction only at one arrow. In a 2-category this is an inserter over a product.
 
@@ -186,18 +197,18 @@ Let A be a groupoid. Let F be the first structure of: a 1-category X (`⋆^{≤1
 > **Theorem 15.** F ≃ List(A). So the homs of F are the paths between lists. If A is a set, every two parallel arrows of F are equal, and every diagram of α, λ, ρ commutes.
 
 *Proof.*
-1. List(A) is a groupoid with a strictly associative and unital product, so it is a structure. This gives a morphism w : F → List(A). (For A not 1-truncated take the 1-truncation of List(A). It is the same for A and its 1-truncation.)
+1. List(A) is a groupoid with a product that is associative and unital, with paths by induction on the first list that satisfy the pentagon and the triangle, so it is a structure. This gives a morphism w : F → List(A). (For A not 1-truncated take the 1-truncation of List(A). It is the same for A and its 1-truncation.)
 2. Let n : List(A) → F be given by n([]) = 1 and n(a :: l) = a ⊗ n(l). Then w n = 1 by induction.
-3. *n is monoidal.* Define φ_{l, l′} : n(l) ⊗ n(l′) ≅ n(l l′) by recursion on l: λ for l = [], and (a ⊗ φ_{l, l′}) · α for a :: l. The law for three lists is by induction on the first. For [] it is the law λ_{x ⊗ y} · α = λ_x ⊗ y, which follows from the pentagon and the triangle (Kelly). For a :: l it is the pentagon for a, n(l), n(l′), n(l″), naturality of α, and the case of l. The unit law on the left is the definition. The one on the right is by induction: for [] it is λ₁ = ρ₁, and for a :: l it is ρ_{x ⊗ y} = (x ⊗ ρ_y) · α, both again Kelly's.
+3. *n is monoidal.* Define φ_{l, l′} : n(l) ⊗ n(l′) ≅ n(l l′) by recursion on l: λ for l = [], and (a ⊗ φ_{l, l′}) · α for a :: l. The law for three lists is by induction on the first. For [] it is the law λ_{x ⊗ y} · α = λ_x ⊗ y, which follows from the pentagon and the triangle (Kelly). For a :: l it is the pentagon for a, n(l), n(l′), n(l″), naturality of α, and the case of l. *n respects A:* n([a]) = a ⊗ 1 ≅ a by ρ_a. The unit law on the left is the definition. The one on the right is by induction: for [] it is λ₁ = ρ₁, and for a :: l it is ρ_{x ⊗ y} = (x ⊗ ρ_y) · α, both again Kelly's.
 4. So n w : F → F is a morphism of structures, and by uniqueness it is the identity. ∎
 
 ## 8. Trees with infinite branches (G4)
 
-Let S be a groupoid and P a family of groupoids over S. A *coalgebra* is a groupoid X with a map X → Σ_{s : S} Fun(P_s, X). Write Φ(X) for the target. The last structure M of this last signature is the M-type. *Indexed:* the same over a groupoid I. It is the last coalgebra by the rule.
+Let S be a groupoid and P a family of groupoids over S. A *coalgebra* is a groupoid X with a map X → Σ_{s : S} Fun(P_s, X). Write Φ(X) for the target. The last structure M of this last signature is the M-type. *Indexed:* the same over a groupoid I. The signature has the last entries s : X → S and t : X ×_S P → X, where the source is an extension of X (sheet §6). *M is a groupoid*, though the rule speaks of all objects X: S and the P_s are groupoids, so the structure of M restricts to Core(M). This gives a map M → Core(M), and M → Core(M) → M is the identity by uniqueness. As Core(M) → M is monic, it is an equivalence.
 
 > **Proposition 16.** (a) M → Φ(M) is an equivalence. (b) Let R be a coalgebra with two coalgebra maps p, q : R → M. Then p ≡ q, and in one way as coalgebra maps. (c) Bisimilarity is identity: the last relation R → M × M with a lift of the structure, a map R → Φ(R) over Φ(M) × Φ(M), is the diagonal of M.
 
-*Proof.* (a) Φ(M) is a coalgebra by Φ of the structure. The usual argument: the map Φ(M) → M followed by the structure, and the other composite, are coalgebra maps M → M and hence identities. (b) Uniqueness of maps into a last structure. (c) A relation with a lift is a coalgebra R with two coalgebra maps to M. Maps of such relations from R to the diagonal are the cells p ≡ q of coalgebra maps. By (b) there is exactly one. So the diagonal is last. ∎
+*Proof.* (a) Φ(M) is a coalgebra by Φ of the structure. Let c be the structure and h : Φ(M) → M the coalgebra map. Then c then h is a coalgebra map M → M, so the identity. And h then c is Φ(c) then Φ(h), which is Φ of the identity. (b) Uniqueness of maps into a last structure. (c) A relation with a lift is a coalgebra R with two coalgebra maps to M. Maps of such relations from R to the diagonal are the cells p ≡ q of coalgebra maps. By (b) there is exactly one. So the diagonal is last. ∎
 
 *Example.* Two streams are equal if there is a relation R that contains the pair and is such that related streams have equal heads and related tails.
 
@@ -399,5 +410,7 @@ These rows ask for definitions, and the point is that the signatures are allowed
 
 | Item | Owner |
 |---|---|
-| A reading of this note. The places to press: Theorem 8, the second map of squares; Theorem 6; Proposition 13, step 1; Theorem 15, step 3; Theorem 22, step 1; Theorem 18, unique fillers | asked of the coordinator |
+| A reading of §§1 to 9 | done (`reviews/sketched-rows-check-2026-12-23.md`) |
+| J-1 of that reading, weights on a 2-category | written, Theorem 13a in §6.2, unread |
+| A reading of Theorem 13a and §§10 to 15. The places to press: Theorem 22, step 1; Theorem 18, unique fillers; Theorem 24, the sign in TR2; Proposition 28; Proposition 30; Theorem 13a, step 1 | asked of the coordinator |
 | The next rows, in the order of `wanted-results-literature-compared.md` §0.3 | "List wanted results from the literature" |

@@ -96,7 +96,7 @@ Let Γ be a finite graph, and D a diagram over it of fibrations E_x → A and pr
 
     A × I ≃ (A ⊗ I) ⊔_{P ⊗ ⟦D²⟧} (P ⊗ I).
 
-*The mark needs only n.* (MIX-intro) asks for its square at a generic arrow of A and a generic arrow b of I, and n is the case b = 1_I. The object of arrows of I is [2], the pushout of two intervals 0 → m → 1 at m, the identity arrow. Over a point of [2] the square is an identity or t ∘ n. Over each of the two intervals b is a connection I ⊗ I → I, and u ⊗ b has a degenerate top cell. So the family of squares there is a pasting of t ∘ n and coherences, and it is `inv`. (LIFT-inv) for the pushout joins the two. This is a finite computation with free shapes.
+*The mark needs only n.* [**Gap, 2026-12-23,** `reviews/derive-connections-check-2026-12-23.md` §5: (MIX-intro) takes b with a trailing parameter Y, and the object of arrows below is computed for the last gap only. Open. This section also rests on descent, which is leaving the kernel.] (MIX-intro) asks for its square at a generic arrow of A and a generic arrow b of I, and n is the case b = 1_I. The object of arrows of I is [2], the pushout of two intervals 0 → m → 1 at m, the identity arrow. Over a point of [2] the square is an identity or t ∘ n. Over each of the two intervals b is a connection I ⊗ I → I, and u ⊗ b has a degenerate top cell. So the family of squares there is a pasting of t ∘ n and coherences, and it is `inv`. (LIFT-inv) for the pushout joins the two. This is a finite computation with free shapes.
 
 *Step 2: one edge.* Let f : E₀ → E₁ be preserving over A.
 - DESC₀ at the one-arrow shape, unmarked, with datum (E₀, E₁, f), gives Ê → A ⊗ I. Its transport along the universal cell is f.

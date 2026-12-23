@@ -147,6 +147,14 @@ For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms ar
                                                ⟹  nat_c(h) : mv(c[σ] ▹ T(h); h_a, h_b) ≡ S(h) ◃ c[τ]
 (nat-β)    the same c,   σ : Δ[A]              ⟹  nat_c(1_σ) ≡ the unit cell   c[σ] ; T(1) ≡ S(1) ; c[σ],   or its form for a cell c
 ```
+**Arrows into a limit.** (lift) and (unit) also say what an arrow between two maps into a limit is. Let Δ = (Δ₀, r) be a cone (below) whose last entry r : u → v or u ≡ v is a cell of dimension j ≥ 1 between multimaps with source X. Put U := ∀Δ and U₀ := ∀Δ₀, and let p : U → U₀ forget r.
+```
+(lift)     f, f′ : W → U,   κ : f ; p → f′ ; p,   m : ∂(κ, r)
+                                               ⟹  [κ, m] : f → f′,     [κ, m] ; p ≡ κ,     [κ, m] ; υ_r ≡ m
+(unit)     λ : f → f′                          ⟹  [λ ; p, λ ; υ_r] ≡ λ
+```
+In words: an arrow into U is an arrow κ into U₀ with a cell that fills the square of κ and r. κ stands in the gap after W and r in the gap after X, or both before, so that their shapes stand together. For r : u → v the type ∂(κ, r) is (f ; υ_r) · (κ ; v) → (κ ; u) · (f′ ; υ_r). In general it is A_T[ρ], for the chain T of an arrow and a cell of dimension j (§2, operation case) and ρ given by κ, f ; υ_r, f′ ; υ_r, and u and v at the structure of U₀. The checker computes it, with the faces at f and f′ moved along υ|Δ₀ ≡ p ; υ₀, and compares syntactically. For r : u ≡ v it has type ≡. W may be a list where the rule for maps allows it. *An operation needs no such clause:* its cells are its values at the source S(W, ⟦Dᵏ⟧), by the rule for maps and (shape). A cell entry with another source or in another gap is first curried. This clause is an assumption about ⊗: it says that ⟦D¹ ⊗ Dʲ⟧ → ⟦D¹⟧ ⊗ ⟦Dʲ⟧ is invertible, and from this the same follows for all pairs of disks (`notes/cells-of-structures.md` §5).
+
 A conclusion that is a structure or a morphism stands for one term for each carrier and each entry. Everything is stable under substitution in Γ. In (nat), S and T are covariant expressions, and c is any term whose context is exactly Γ, Δ. The second line of (nat) is the type that a morphism has at a cell entry r, for any cell c of any dimension. It adds no strength (§11), but h_c in "every other case" is this term. The unit cell in (nat-β) is made from cells T(1) ≡ 1 and S(1) ≡ 1. They are found by recursion on the expression. At a carrier the map is 1. At μΔ′ and ∀Δ′ the structure moved along 1 is joined to the structure itself, by the same cells for the smaller expressions in Δ′ and by (nat-β) for the terms in it, and then (unit) for Δ′ applies.
 
 **Notation.** The first structure is μΔ, with υ written η and [σ] written rec_σ. It is the **initial model**. The last structure is ∀Δ. If all targets of Δ are over Γ, Δ is called a **cone**. Its carrier is written W and is called the apex, ∀Δ is its **limit**, υ is written π and [c] is written Λc. For f : V → W, c ∘ f is the cone c with f put before it. A last structure with the carrier in a target is a **coinductive object**. A cell written ≅ is of type ≡.
@@ -201,7 +209,7 @@ D        := μ(X;  p : X → ℕ;  a : ⊤ → X;  s, t : ℕ → X;  c : p ; s 
 (img)     L, G : ⋆,  g₀ : G → Core(L),  i : Inv(G → G ×_{Core L} G)                                    ⟹   Inv(G → Core(Img(ι ∘ g₀)))
 (cells)   X, Y : ⋆,  f : X → Y,  i : Inv(Cell(f))                                                      ⟹   Inv(f)
 ```
-The premise i says that g₀ is monic, and it makes G a groupoid, which the map G → Core(Img(ι ∘ g₀)) needs (ch. 6 §6.8). In words: a full image has no objects besides the given ones, and a map is an equivalence if it is one on cells of every dimension. *Derived:* (gen), Inv(Img(ι_B) → B), from (cells). (full), for X → L fully faithful and G monic, a map k : G → Core(X) over Core(L) is invertible iff h : Img(g) → X is. So Img and Core are inverse equivalences between monic families of objects and fully faithful maps. A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
+The premise i says that g₀ is monic, and it makes G a groupoid, which the map G → Core(Img(ι ∘ g₀)) needs (ch. 6 §6.8). In words: a full image has no objects besides the given ones, and a map is an equivalence if it is one on cells of every dimension. The disks here are built with ⊗. By (lift) at an arrow they are the disks ⟦Dᵏ⟧. *Derived:* (gen), Inv(Img(ι_B) → B), from (cells). (full), for X → L fully faithful and G monic, a map k : G → Core(X) over Core(L) is invertible iff h : Img(g) → X is. So Img and Core are inverse equivalences between monic families of objects and fully faithful maps. A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
 
 Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s ≡ ι gives Inv(f), from (gen); (FULL-uni), maps into Img(g) from maps whose restriction to the core factors through G, from (E′); (FULL-lift), from d; (FULL-pr) over Core(W), from (CORE-uni) and (img); (INV-pt) over the core, a pseudo cell α with α ∘ ι_W invertible is invertible, from (E′). Wanted results: for (img), an object of a full sub-object has the property (an arrow mapped into Inv(Y) gets inverse data over the core); for (gen), (FULL-uni) and (CORE-uni) for a general W.
 
@@ -213,7 +221,7 @@ E : ⋆,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,  a : α ∘ η �
 ```
 with β : cod ∘ η ≡ p the cell of the cotensor. Fib(X) is a property of (E, p): any two elements are joined. A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and an element of Inv of the canonical comparison α′ ∘ T_b h ⇒ h ∘ α. Nothing in this paragraph is a rule. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from it (§11, "Transport and fibrations"; `notes/descent-from-algebras.md` §2).
 
-*Tests.* 1_X is a fibration for every X, also one with directed 2-cells: with α := cod, α · ρ is an identity. Over ⊤ the entries α and a form a contractible pair, and t and i are properties there. Over X with p = 1_X, o determines α and t determines a, so there is one structure. Forms with a unit u as an entry in place of ρ fail the second or the third test, since u can be changed by a cell that is not invertible (`notes/reviews/fib-as-adjunction-check-2026-12-23.md`). **Open defect (ledger S113):** ρ uses the connection min : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧), a square given by its sides and an identity 2-cell. No term for min is known from the present rules. Until there is one, ρ is not a term, and (DESC) and (DESC-maps), which mention Fib, are stated with it as an assumption.
+*Tests.* 1_X is a fibration for every X, also one with directed 2-cells: with α := cod, α · ρ is an identity. Over ⊤ the entries α and a form a contractible pair, and t and i are properties there. Over X with p = 1_X, o determines α and t determines a, so there is one structure. Forms with a unit u as an entry in place of ρ fail the second or the third test, since u can be changed by a cell that is not invertible (`notes/reviews/fib-as-adjunction-check-2026-12-23.md`). The connection min : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧) in ρ is the lax square given by its sides and an identity 2-cell. It is a term by (lift) at an arrow (§6).
 
 **Variance.** The definition above is the *cocartesian* one, Fib = Fib^+. The *cartesian* one, Fib^−, has T E := X ↓ p, with dom in place of cod, ρ : η ∘ α ⇒ 1, and the comparison of a map of fibrations in the other direction. The sign v ∈ {+, −} is a parameter of descent.
 
@@ -269,7 +277,7 @@ With one input, T is a chain and this is §2. **f ∘ ⟪L, g, R⟫** is notatio
 ```
 So a product is the tensor with its mixed cells inverted. The map is the lift of the projections (A₁, …, Aₙ ▸ Aᵢ), which discard the other inputs by the case n = 0, so the cases are read in order of n. The case n = 0 is called (A1): I → ⊤ is invertible, for I := μ(X, x : ( ▸ X)). The case n = 2 is called (C1′). The case n = 1 is derivable.
 
-**Open.** That ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible for disks Δ and Θ, so that a multimap out of (⟦D¹⟧, ⟦D¹⟧) is given by a lax square, does not follow from the rules without (DESC) at T = →. Whether it follows with it is not known (ch. 8 §8.0 item 3 (iv); ledger S113).
+**Pairs of shapes (derived).** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible for pasting shapes Δ and Θ. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. It follows from (lift) at an arrow (§6; ch. 8 §8.0 item 3 (iv)).
 
 ## 9. h-levels (ch. 9 §9.1)
 
@@ -330,7 +338,7 @@ Nothing in this section is a rule that the checker implements. Each rule stands 
 (S-conj)    t ≡ t′, t invertible  ⟹  t′ invertible
 (CYL-ind)   (ind) for a cylinder over a telescope in place of one entry
 ```
-**Pseudo cells.** t is pseudo iff y ⊗ t is invertible for every y of positive hom-dimension composed before t. This uses the row for pairs of shapes, which is open (§8). An invertible t with hd(t) ≥ 1 is pseudo. A coherence of the operation case is pseudo if each of its top generators is invertible or has a pseudo factor of hom-dimension ≥ 1.
+**Pseudo cells.** t is pseudo iff y ⊗ t is invertible for every y of positive hom-dimension composed before t. This uses the row for pairs of shapes (§8). An invertible t with hd(t) ≥ 1 is pseudo. A coherence of the operation case is pseudo if each of its top generators is invertible or has a pseudo factor of hom-dimension ≥ 1.
 
 **Gaps.** For t : (A, W ▸ Z), let sq(t; a, b) be the square t ∘ (a, b), for a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W). In (cut), t has mix(P|Q).
 ```
@@ -409,7 +417,7 @@ A source written with a colimit, a ⊗ or a nested initial model can be written 
 
 ### Multimaps
 
-An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rule of §6: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes is open (§8).
+An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rule of §6: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes is derived from (lift) at an arrow (§8).
 
 From the rules of §§6 and 8: ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must have the gap condition, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
 

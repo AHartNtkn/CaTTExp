@@ -142,6 +142,26 @@ Two consequences single out the comparison.
 * **Largest cartesian part retaining the point homs.** Fix X. For any map QK → H which is an equivalence on K(o,a) → H(o,a) for every a, the test in (7) is automatic. The composition square at (o,a,b) gives precisely (2) after using the inverse of that equivalence on the first input. The lift still has the required equivalences out of o. Thus (6) is terminal among these maps, with morphisms the cartesian enriched maps over H. In particular it is the largest such substructure if the maps are also required to be monic on homs. This is a universal property of the pseudo part using only H and the intrinsic terminal vertex.
 * **Which diagrams classify families?** For an ordinary B with small homs take K = N(B) with its actual vertices. By [Theorem E](../../segal-families-by-modules.md#4a-the-nerve-is-fully-faithful), allowing f to vary gives an equivalence of spaces between maps B → U_H and the maps Q N(B) → H passing the test. Combine with §2 to get precisely the classified families, with their identifications. For directed comparisons one applies classification to the cylinder or product base. A path in this space of maps is only an invertible comparison. For a base with larger homs first put both diagrams in a common larger coefficient as in [the size calculation](directed-universe-oriented.md#5-size-and-the-interchange-obstruction).
 
+### What do the other diagrams describe?
+
+There is a positive answer for every oriented source G on Y. Fix f and put A_y = H(o,fy). Define an action on this family to be a section of the [category T of suffix diagrams](directed-universe-oriented.md#suffix-diagrams) for these heads, with its tail diagram identified with G. Concretely its edge operations are
+
+    A_y ⊗ G(y,y′) → A_{y′}.
+
+The section requires compatibility with substitution of strings and insertion of units, including the higher cells. This definition uses G, the family and the coefficient alone. It makes sense before constructing the oriented universe.
+
+**Action property.** The space of such actions is naturally equivalent to Map_f(G,H). For G = Q N(B), the actions in which each displayed operation factors through the product correspond to ordinary classified families by (7).
+
+Here are details for coherence of the first assertion. Over S_Y write H_f for the pullback diagram and form the category J of vertical arrows R → H_f(w) in M at a word w. A map over a word map u is a square whose right side is H_f(u). This is the pullback of the vertical arrow category by the given target section, using M pulled back to S_Y. The terminal comparison of §4 gives a functor T → J by dropping heads. It is an equivalence on each fibre by the product of the residual adjunctions.
+
+For full faithfulness fix a word map u and a tail arrow v : R → S over its ordinal map. Write r and s for the vertical arrows of the endpoints. A lift in J is a path
+
+    H_f(u) r ≃ s v
+
+over that ordinal map. Split this path over the output edges. On each output, transpose against its starting head. On the left the result is the source chain of actions applied successively to that block, by the terminal comparison and iterated evaluation. On the right it is the target action after the corresponding block of v. The path is therefore exactly the comparison of actions in the [arrow calculation for T](directed-universe-oriented.md#fibres-and-arrows). For an empty block the left side is the identity action. Omitted edges have no comparison. This argument is over v and with space parameters, so proves equivalence on the spaces of arrows. Together with the fibre calculation it proves T ≃ J over the tail diagram. Sections of J with source G are exactly transformations G → H_f over D. The construction commutes with changing the list of labels by restriction. This proves the action property.
+
+This gives the oriented universe a classification problem of its own. It also states the limit of that claim. An action has been defined by its compatible operations. Identifying these actions with an independently defined lifting condition for a total oriented category would need a Grothendieck construction.
+
 ### Why an ordinary source alone does not suffice
 
 Use the full small example. Take B = ΣI, with two vertices, terminal endomorphisms, empty reverse hom and forward hom I. Send the two vertices to I and I ⊗ I. On the forward hom take the transpose of the identity of I ⊗ I. On the endomorphisms take units. This gives a map Q N(B) → H. Indeed a word with a reverse step has initial tensor, and on a word without one there is at most one forward step. The unit laws therefore check the compatibility on every output block, also for empty intervals.
@@ -161,3 +181,10 @@ For the rules of the theory I would keep the ordinary classifier as the object u
 3. H is a structure in the present theory. Its homs are ordinary ω-categories, whereas its own interchange can be noninvertible. An oriented universe of oriented categories with the same test H(1,B) ≃ B for all B would have to recover this noninvertible interchange in an ordinary hom. The walking square precludes that. Nothing here establishes a Grothendieck theorem on general oriented bases or demands that the kernel change its objects.
 
 So the two roles can be separated cleanly. The oriented universe has a claim to mathematical priority because it recovers the classifier by an intrinsic universal property while retaining arbitrary lax substitution. The smallness rule can continue to supply a family. The ordinary object and the coherent oriented structure are derived from that input, with no extra universe constant.
+
+
+## 7. Finite checks
+
+The [finite check](directed-universe-pseudo-check.py) enumerates transformations between all functors from I into the strict directed square with generating cell YX → XY. There are 47 lax arrows, of which 38 pass the pseudo test. The nine others choose a cut in each of YX and XY, three choices apiece including the ends. The identity square is among the nine. The test also retains a noninvertible transformation of constant functors. As a check on the count of 38, each identity path contributes one square, each of four length-one paths contributes four and each of two length-two paths contributes nine.
+
+For the interval presentation of §3 the same script checks composition of restrictions and agreement of the surviving product projections on 812,714 intervals of composable pairs through [4]. These calculations test the finite examples and the indexing. They do not verify the higher coherence argument.

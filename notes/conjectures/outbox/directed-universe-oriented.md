@@ -2,6 +2,8 @@
 
 S139, [question E](directed-universe.md). The proposed object of study is a **map over the simplex category**. Its source encodes strings of objects. Its target encodes ordered Gray tensor products. An ordinary functor between those two ordinary (∞,1)-categories carries all the substitution coherences.
 
+For the role of the oriented universe see [the pseudo part](directed-universe-pseudo-part.md). The terminal vertex recovers decoding by composition. The oriented universe classifies coherent Gray actions, and the ordinary universe is terminal among cartesian enrichments mapping to it with the same homs out of that vertex.
+
 Sections 1–3 work in an old context with monoidal coefficients. Section 4 proposes a derivation of those coefficients from the [completed size hierarchy](directed-universe-mere-closure.md) and the old rules, including (fill). Thus the proposed extra input for “all small categories” is size. The constructions are paper arguments awaiting review.
 
 ## 1. The coefficient object

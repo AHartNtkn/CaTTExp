@@ -53,14 +53,14 @@ No file of `Core/` imports `Kernel/`. `Side.v` imports `DesArity`, `DesIdentity`
 | §6 | Core(Y) := ∀(X; ι; c : src ≡ tgt, \|c\| ≡ ev) | `CoreLimit.v` : `sig`, `sig_ok`, `core_cone` | **older**, and data only: Core as ∀(e : \|W\| → Y) with \|W\| an initial model over the apex (`core-and-points-operations.md` §2C). Its linear test admits A × – and – ×_G A, a different class from the sheet's linear sources. No former | no | that this is not the sheet's definition of Core | "Move the formalization to Rocq" (the header names it for the former) |
 | §6 | coinductive objects | — | missing | no | — | unowned (see below) |
 | §6 | Img, (img), (cells) | — | missing (`Kernel/` has the former FULL) | no | — | unowned (see below) |
-| §7 | Fib(X) as notation, (effective) | — | missing. N12 and N14 were taken off the port when the fibration types left. (effective) is the rule that replaced them, and no N item covers it | no | — | **unowned** |
+| §7 | Fib(X) as notation, (effective) | `FibData.v`: Fib(X) and maps of fibrations as contexts | (effective) is missing. N12 and N14 were taken off the port when the fibration types left. (effective) is the rule that replaced them, and no N item covers it | no | — | **unowned** |
 | §8 | planar substitution f ∘ ⟪L, g, R⟫ as a coherence of a two-vertex tree | `Multimap.v` : `mm_psub` (a head); `PlanarTree.v` : `value` reads coherences of trees | **older** alongside exact: psub is still a head, and `PlanarRule`/`PlanarTree` let it through as `extra`. `PlanarTree.v` also has the composite as a coherence | no | that psub should go, now that the composite is a coherence | "Settle chapter 8's multimap judgment" |
 | §8 | no separate rule for multimaps | `Multimap.v` : `slot_coh`; `PlanarCoh.v` : `planar_rows` | **older**: (SLOT-coh) is still a row of `mm_rows`, and `PlanarCoh.v` is a separate planar rule that refuses ≡ between objects (P4), which the sheet now allows. `PlanarRule.v` drops the row (`mmh slot_coh => None`) | no | `Multimap.v`'s header still presents (SLOT-coh) as the rule | "Settle chapter 8's multimap judgment" |
 | §8 | gaps, shape inputs, mix(P\|Q) | — | missing | no | — | "Settle chapter 8's multimap judgment" (N9) |
 | §8 | (prod), with (A1) and (C1′) | — | missing | no | — | unowned (see below) |
 | §8 | derived: rigidity of planar trees | `PlanarRigid.v` : `rigid`, `rigid_cells` | restricted. Root to root is a hypothesis, and coverage is checked on the examples only | no | coverage (review of PR 3324) | "Settle chapter 8's multimap judgment" |
 | §9 | `trunc n` datum | — | missing | no | — | unowned (see below) |
-| §10 | "What is implemented" | — | the sheet's own table is stale. It names `rocq/Kernel/Names.v` as the Rocq kernel and says (coh′), (coh-β) and (eqv) are not in Rocq, but they are in `Core/Contract.v`. It also says §6 is "no", while `Core/Structures.v` and `ConeCells.v` have (form) to (nat-β) on a fragment | — | — | "Rewrite the kernel summary sheet" |
+| §10 | "What is implemented" | — | the sheet's table follows this note | — | — | "Rewrite the kernel summary sheet" |
 
 ## Mismatches without an owner
 

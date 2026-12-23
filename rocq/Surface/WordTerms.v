@@ -7,12 +7,13 @@ Import ListNotations.
 
    An atom is read as a given cell. A face of a word is read as the face of the raw
    cell, literally ([raw_face]). So a word is typed exactly when its composites meet
-   literally ([words_wf] over a signature, [words_ok] in the kernel). Here a word is
+   literally ([words_wf] over a signature, [words_ok] in the kernel of Kernel/Typing.v, the
+   older one with marks). The words are composites of arrows only. Here a word is
    one whose composites have factors of dimension ≥ 1 ([composites]).
 
    Over a context whose types are words, two words that are equal by (A), (U) and
    (D₀), through typed words, have the same normal form ([equal_words],
-   [equal_words_ok]). The converse is not claimed for literal typing: replacing a factor
+   [equal_words_ok]). There every atom is a variable. The converse is not claimed for literal typing: replacing a factor
    by an equal word can change a face, and then the composite is typed only in T_≈.
    NormalFormSound.v proves the converse for words that meet up to normal form. *)
 

@@ -6,12 +6,20 @@
    parameters:
    - [clause]: the pairs that a step may exchange. They must be stable under
      substitution. The substitution instances of any relation between terms in
-     context are ([instances_subst]), and the clauses of the note have that form.
-     Those relations themselves are not defined here.
+     context are ([instances_subst]), and the clauses of the note have that shape.
+     Those relations themselves are not defined here. Two points are to be settled
+     before they are:
+     - the conditions of clause (ii) use ≈ itself, but [clause] is fixed before ≈.
+       Either (ii) uses a relation that is defined first, or the definition is mutual;
+     - [instances] takes every substitution of the right length, and the note takes
+       those typed in T_≈. So the relation may be larger, which matters for
+       conservativity.
      Surface/Equivalence.v has (i), (i′) and (ii) for the older kernel.
    - [comparable k ix iy]: the condition on two indices of a former that are related
      argument by argument.
-   ≈ is a chain of steps between typed expressions.
+   ≈ is a chain of steps between typed expressions. The whole expression is typed at
+   each member of a chain. The note asks for a chain in each argument, with typed
+   members there. The two readings are not compared here.
 
    Proved, for a table and clauses that are arbitrary otherwise:
    - T is contained in T_≈ ([T_tm]);

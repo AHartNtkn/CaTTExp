@@ -61,7 +61,9 @@ In both proofs σ is used only through the invertibility of θ and ε. Together 
 
 *Proof.* (⇐) §2.3 of the note with C1 and C2. (⇒) §2.4 of the note gives σ, hence invertibility by C1 and C2. *Property:* an isomorphism c between two pairs (α, a), (α′, a′) is determined by c ∘ ℓ = ℓ′, and it exists by §2.5. Invertibility of a cell is a property. ∎
 
-In the kernel this is a map α, one cell of type ≡, and one Inv, a finite context. ρ is built from α, a and the connection square [⟦D¹⟧, X] → [⟦D¹⟧ ⊗ ⟦D¹⟧, X] (the lower face constant). μ and T²E are not needed.
+*Over X, spelled out (added later).* In the kernel, α comes with o : pα ≡ cod, and a with t : p·a ≡ o·η. Without t the data are again not a property: for p = 1 on a groupoid with one object and group ℤ, a can be any of ℤ many cells.
+
+In the kernel this is a map α, one cell a, the two cells o and t that put them over X, and one Inv, a finite context. ρ is built from α, a and the connection square [⟦D¹⟧, X] → [⟦D¹⟧ ⊗ ⟦D¹⟧, X] (the lower face constant). μ and T²E are not needed.
 
 **Maps, by the same formula.** For h : E → E′ over X, the comparison of §2.6 is
 ```

@@ -514,7 +514,7 @@ proof = "notes/u-coprod-and-set-grpd-terms.md"
 "CORE-uni" = "So the lifting rule gives o_j′ : K^{k_j} → K"
 "CORE-grpd" = "**Core_def(X) is `grpd_1`.**"
 "use_k (last gap)" = "which are `inv` because K is `grpd_1`"
-"BREP-intro" = "INIT gives rec : X → K, a strong model map."
+"BREP-intro" = "INIT gives rec : X → K, a strong model map"
 "GRPD-intro" = "The **retract lemma** (`grpd-k-cotensor.md` §6)"
 "LIFT-inv" = "a cell into a product with `inv` components is `inv` by (LAM-inv)"
 

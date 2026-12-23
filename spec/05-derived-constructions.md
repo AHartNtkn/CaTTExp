@@ -147,7 +147,7 @@ f : x → y      p_f : p_y ⇒ p_x ∗₀ f
 
 ### 5.4.2 Cones over arbitrary contexts
 
-**Input.** Any finite context Γ (boundaries may be coherence terms).
+**Input.** Any finite context Γ of objects and cells whose boundaries are built from its variables by coherences (and, among multimaps, by planar substitution). The recursion below has no clause for an operation symbol, a binding former or evidence, so none may occur in Γ.
 
 **Algorithm.** Extend p to all terms by recursion (lower lifts, then filler, then structural):
 ```
@@ -156,7 +156,7 @@ P(coh_{Q,B}[γ])   := Π(Q, B)[Cone(γ)]
 ```
 where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a cell of Cone(Q; c) of type P(τc₀) → T_{c₀}, for c₀ = coh_{Q,B}[id]. Π(Q, B) is obtained by RC (§5.1) on the join context Cone(Q; c), through the cut translation that lowers RC by one dimension (cone-over-coherences r2).
 
-**Displayed fillers (FIL) (ledger S99; `notes/displayed-fillers.md`, checked in `notes/reviews/displayed-fillers-check-2026-12-23.md`, PR 2496).** In the kernel, the fillers are **not computed**. Each rule whose type mentions a computed shape takes a *filler table* Φ in its index: a finite list of entries (Q, B) ↦ Π, one for each coherence head. The shape is computed with P_Φ(coh_{Q,B}[γ]) := Φ(Q, B)[Cone(γ)]. This covers Cone here, Tr_n and coTr_n (§5.4.3, keys (Q, B, l) for l a cell of Dⁿ), and Desc^μ (chapter 9, §9.2). RC is the elaborator's way of producing entries, not a kernel step. The premise (FIL) has five clauses:
+**Displayed fillers (FIL) (ledger S99; `notes/displayed-fillers.md`, checked in `notes/reviews/displayed-fillers-check-2026-12-23.md`, PR 2496).** In the kernel, the fillers are **not computed**. Each rule whose type mentions a computed shape takes a *filler table* Φ in its index: a finite list of entries (Q, B) ↦ Π, one for each coherence head. The shape is computed with P_Φ(coh_{Q,B}[γ]) := Φ(Q, B)[Cone(γ)]. This covers Cone here, Tr_n and coTr_n (§5.4.3, keys (Q, B, l) for l a cell of Dⁿ), and Desc^μ (chapter 9, §9.2). RC is the elaborator's way of producing entries, not a kernel step. The premise (FIL) asks that Θ be a context of the kind in **Input** above, and has five clauses:
 1. *Typing.* Φ(Q, B) is a term over Cone(Q; c) of type P_Φ(τc₀) → T_{c₀}. For Tr_n and coTr_n, the entry at (Q, B, l) is a term over the part of the shape that belongs to the closure of l.
 2. *Purity (D1).* An entry is built from variables and coherences only. Its 𝔉-image is then the canonical one.
 3. *Exact closure (D4).* The keys are exactly the heads that occur in the boundaries of Θ and in the types of the entries, and no others. Keys are compared with the variables of Q numbered in order.

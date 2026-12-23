@@ -177,11 +177,12 @@ conditions = [
 
 [[rule]]
 name = "GLB"
-read = "e4e66d571f49"
+read = "c47fafd26aad"
 proof = "notes/globe-tests.md"
 proves = "**Soundness of (GLB).**"
 conditions = [
-  { proof = "U ⊗ 𝔻_n with U : ⋆ grpd_1 and n : ⊤ → ℕ generic, where 𝔻 → ℕ is the internal family of globes.", rule = "U ⊗ 𝔻_n with U and its grpd_1 datum, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)" },
+  { proof = "U ⊗ 𝔻_n with U : ⋆ grpd_1 and n : ⊤ → ℕ generic, where 𝔻 → ℕ is the internal family of globes.", rule = "U ⊗ 𝔻_n with U : ⋆ generic with its grpd_1 datum, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)" },
+  { proof = "instantiate X only at globes with U = ⊤", rule = "not chosen by the user", in = "spec/03-invertibility-markings.md" },
   { proof = "The two parameters X := U and X := U ⊗ ΣA, with A : ⋆ generic and unrestricted", rule = "one may give the two premises X := U and X := U ⊗ ΣA, with A : ⋆ generic", in = "spec/03-invertibility-markings.md" },
 ]
 
@@ -237,10 +238,10 @@ conditions = [
 
 [[rule]]
 name = "FIB-coind"
-read = "ffb740e9eade"
+read = "e5379896f5ed"
 proof = "notes/reviews/fixed-marks-kernel-check-2026-12-23.md"
 proves = "The repaired rule is sound wherever Theorem 9.5′"
-where = ["- *Certificates.* A certificate is a finite set of templates.", "- *Members.* A member is", "- *Complete* evidence, and every term, contains no instance", "They are read in stages:"]
+where = ["- *Certificates.* A certificate is a finite set of templates.", "- *Members.* A member has as its conclusion", "- *Complete* evidence, and every term, contains no instance", "They are read in stages:"]
 conditions = [
   { proof = "with Q one of `cocart`, `cart`, `dist`, `dist-pres`, `cc` over a base T, and a recipe", rule = "Q one of cocart, cart, dist, dist-pres, cc" },
   { proof = "for each cell that Q asks for, a term over Θ", rule = "a term over Θ for each cell that Q asks for" },
@@ -248,6 +249,7 @@ conditions = [
   { proof = "for each clause \"for all δ, …\", the same three things over Θ, δ", rule = "for each clause \"∀ δ : Π, …\" the same over Θ extended by δ" },
   { proof = "*with its mark as a hypothesis*", rule = "with δ's marks as hypotheses", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
   { proof = "None can be empty, so **F3 is met**", rule = "No clause is left unfilled.", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
+  { proof = "`inst` roots at the clause's own cell", rule = "the mark that the clause asks for, at the cell that the clause names, as written", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
   { proof = "In particular no projection and no (S-∀) is applied to an instance.", rule = "so no projection, (S-∀) or former is applied to one" },
   { proof = "κ is a displayed limit comparison *with complete evidence*", rule = "a member moved along a displayed limit comparison that has complete evidence", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
   { proof = "The marks are read in three stages", rule = "`cocart` and `cart` without (CF-wh); `dist`; then `dist-pres`, (CF-wh) and `cc`" },
@@ -333,11 +335,12 @@ conditions = [
 
 [[rule]]
 name = "marks on entries"
-read = "074515965911"
+read = "5928f32c605f"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**(M1), marks that are factorisations.**"
 where = ["| `inv` or `ps` on a (CELL) | none |", "| `mix(P\\|Q)` on a multimap (OP) | none |", "| `linv_p` on a sort over B |", "| `grpd_k` on a unary (OP) p : S → T |"]
 conditions = [
+  { proof = "since A → ⊤ is not `inv` unless A is contractible", rule = "So d : S → T may be `inv` over T[t] = ⊤ only if S[t] → ⊤ is `inv`.", in = "spec/09-ordinary-math.md" },
   { proof = "and at t because d♭ is marked", rule = "An entry may carry a mark only if its base part does" },
   { proof = "**(M2), `inv` on an operation.** S and T are `lim`", rule = "| `inv` on a unary (OP) | S `lim` |" },
   { proof = "The relative `grpd_k` is orthogonality to Dᵐ → Dᵐ⁻¹ for m ≥ k.", rule = "| `grpd_k` or `⋆^{≤n}` on a sort over B | none; read relative to B; stands for entries |" },
@@ -645,11 +648,11 @@ none = "It says how the mark is read, and concludes nothing."
 
 [[rule]]
 name = "MIX-intro"
-read = "0b0e1d355870"
+read = "7bb520e3806d"
 proof = "notes/marks-soundness.md"
 proves = "*(MIX-intro)*: two-sided Lemma L"
 conditions = [
-  { proof = "X, Y, a, b are generic and w is an explicit term", rule = "for generic a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W)", in = "spec/08-closed-structure.md" },
+  { proof = "X, Y, a, b are generic, that is, fresh variables that t, A, W and Z do not mention, and w is an explicit term", rule = "for generic a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W)", in = "spec/08-closed-structure.md" },
 ]
 
 [[rule]]
@@ -828,10 +831,11 @@ conditions = [
 
 [[rule]]
 name = "FIL"
-read = "aa2377df4ed9"
+read = "5116a70df6a5"
 proof = "notes/reviews/displayed-fillers-check-2026-12-23.md"
 proves = "No step of Theorem G uses that the kernel computes the fillers."
 conditions = [
+  { proof = "so none may occur in Γ", rule = "Θ consists of objects and of cells whose boundaries are built from its variables by coherences and, among multimaps, planar substitution;", in = "spec/05-derived-constructions.md" },
   { proof = "Each Π is a term over Cone(Q; c) of the prescribed type", in = "notes/displayed-fillers.md", rule = "each entry Ξ(Q, B) is a term over the shape of Q, of the type that the shape computed with Ξ gives to the leg over coh_{Q,B};" },
   { proof = "an entry is built from variables and coherences only", rule = "each entry is built from variables and coherences only;" },
   { proof = "the keys are exactly the heads required by the closure condition", rule = "the keys are exactly the coherence heads that occur in Θ's boundaries and in the entries' types, each once;" },

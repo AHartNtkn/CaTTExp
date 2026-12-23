@@ -6,8 +6,8 @@
 
 - **Declarations.** A user writes a scheme P inline in a mark, as a finite list of ∃-clauses and ∀-clauses. A scheme on a cell is suspension-stable. A block of schemes may refer to each other under condition (SCH) (`scheme-declarations.md` §1).
 - **The generic rules** (S-mark), (S-sub), (S-intro), (S-proj) and (S-∀) at declared schemes. The kernel has the same rules at its seven schemes.
-- **(S-coh₁),** with the generic check and the condition (COH₁).
-- **Certificates with other conclusions.** The format is (FIB-coind) of spec §3.9, with any declared scheme as conclusion: closure ("these composites of P-cells carry P") and entailment ("Q implies P"). The stages are the blocks of declaration.
+- **(S-coh₁),** with the generic check and the condition (COH₁). It is derived, from (CYL-ind) and certificates (`coh1-and-clock.md` §1, checked in `reviews/proof-versus-spec-conditions-2026-12-23.md` §8), so it adds nothing to the other rules of this list.
+- **Certificates with other conclusions.** The format is (FIB-coind) of spec §3.9, with any declared scheme as conclusion: closure ("these composites of P-cells carry P") and entailment ("Q implies P"). The stages are the blocks of declaration. A member must have as its conclusion the scheme that the clause asks for. The older list of members in §3 has "a coherence-case cell", which is evidence only for `inv`, `ps` and the schemes that pass the generic check (`mark-schemes.md` §9.2: "of a passing scheme"). Read without that condition it is unsound: with Q(t : u ⇒ v) := "u carries Inv" and P(u) := ∃ c : u ⇒ u marked Q, the recipe c := 1_u would certify P for every u, and make every arrow `inv`.
 - **Property certificates and (PROP).**
 - **Comparison of evidence in (CYL-ind).** The telescope E_a gets a further entry q : e ≈_c e′ at an entry whose scheme is not certified as a property. For one that is, q is supplied by the certificate.
 - **FULL at a declared scheme** that is a property by (PROP).

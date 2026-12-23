@@ -1,7 +1,7 @@
 # Chapter 4. Context checking
 
 Two kinds of context appear in the kernel.
-- The context of a **coherence** must be a pasting context. That is decidable and is the only shape check `coh` makes (chapter 1, §1.3).
+- The context of a **coherence** must be a pasting context, once its cells of type ≡ are contracted (chapter 3, §3.2). That is decidable and is the only shape check `coh` makes (chapter 1, §1.3).
 - Every other well-formed context is a finite computad: variables whose boundaries may be arbitrary terms. Such contexts are the **bases** of diagrams, weights and limits (chapter 6). The kernel reads them **weakly** and checks nothing beyond well-formedness.
 
 The question this chapter settles is whether a base must be *homotopical* (its free strict ω-category F(Γ) agreeing with its free weak one Free(Γ)). It need not, and the kernel never mentions homotopicality. It enters only above the kernel, as a decidable test `⊢hpol` used for reports and by producers (§4.4).

@@ -1,6 +1,6 @@
 # Invertible cells by one coherence rule
 
-*2026-12-23, thread "Rebuild invertible cells in CaTT style". Proposed replacement for §4 of the kernel sheet. **Third version.** The rule (§2), the induction rule (§4) and soundness (§6) are checked by other threads, and their repairs are in the text. The comparison cell (coh-β) (§2) is confirmed by both canonicity readings. The spec is unchanged. Draft texts: `drafts/spec-03-invertible-cells.md`, `drafts/sheet-04-invertible-cells.md`. Programs: `tools/contractible-contexts/`.*
+*2026-12-23, thread "Rebuild invertible cells in CaTT style". In the spec since 2026-12-23: chapter 3, §§3.2–3.3, and §4 of the kernel sheet. **Third version.** The rule (§2), the induction rule (§4) and soundness (§6) are checked by other threads, and their repairs are in the text. The comparison cell (coh-β) (§2) is confirmed by both canonicity readings. Programs: `tools/contractible-contexts/`.*
 
 *Checks:* `reviews/invertible-cells-by-coherence-s2-s4-check-2026-12-23.md` (the rule and induction), `…-s6-check-…` (soundness), `…-planar-check-…` (multimaps), `…-check-…` and `canonicity-one-coherence-rule.md` (canonicity).
 

@@ -217,6 +217,7 @@ Core/ContractPremise.v
 Core/ContractComplete.v
 Core/CheckerComplete.v
 Core/RuleDecidable.v
+Core/DefinitionsDecidable.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/ShapeInputs.v

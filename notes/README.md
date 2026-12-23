@@ -87,6 +87,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked, with Lemma N).
 - [sheet-as-one-design.md](sheet-as-one-design.md): the sheet read as one design: three kinds of rule, what is a case of what, and the excuse for each exception
 - [morphisms-by-contraction.md](morphisms-by-contraction.md): (nat) in the form of the coherence rule, so that the type of a morphism needs no program (argued, read)
+- [one-contraction-rule.md](one-contraction-rule.md): can (coh′) at cells of type ≡, (nat) and (unit) be one rule? Possible, not adopted, because it is path induction and not a coherence rule; with two false closures and examples (argued, unread)
 - [cells-and-ghost-disks.md](cells-and-ghost-disks.md): (cells) does not follow from the other rules, by a model with marked cells (§2.7, read); weaker models; the last clause of (effective) and (universal) follow from each other (S109)
 - [cells-of-structures.md](cells-of-structures.md): the lax square (S113): a model without it, and (lift) and (unit) at arrows into a limit as the repair, now in the spec. Design review: [reviews/cells-of-structures-design-check-2026-12-23.md](reviews/cells-of-structures-design-check-2026-12-23.md)
 - [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
@@ -228,6 +229,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [tensor-rule-independence.md](tensor-rule-independence.md): models in which (tensor) fails from a given dimension on and every rule but descent at ≡ holds; (tensor), (prod) and (cells) do not reduce to fewer; the wanted result behind each rule.
 - [tensor-pairs-from-the-square.md](tensor-pairs-from-the-square.md): the lax square gives the homs of a lax arrow object, but not (D¹, D²); every gluing route at j = 2 is circular, and a model ⊠ₙ is conjectured to separate each (D¹, Dⁿ) from the lower cases.
 - [contraction-nat-metatheory.md](contraction-nat-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (nat) in the contraction form, applying once the sheet adopts it.
+- [contraction-unit-metatheory.md](contraction-unit-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (unit), (unit-β) in the contraction form: the space of morphisms is contractible, so no condition on C (S117; argued).
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).

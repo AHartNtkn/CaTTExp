@@ -4,6 +4,8 @@ A limit of a diagram is an object L with a cone over the diagram, such that ever
 
 The rule itself is more general. It gives the first and the last structure of a *signature*, and it is explained in chapter 9, §9.3 and stated in sheet §6. A limit is the last structure of a cone, a colimit the first structure of a cocone. Sheet §6 writes ∀Δ for the last structure of Δ and μΔ for the first.
 
+*Numbering:* there is no §6.7. The later sections keep their numbers because the notes cite them.
+
 ## 6.1 The limit object and its cone
 
 **The data.** Let Γ be a finite context, the *base*, and Δ ⊢ γ : Γ a diagram of shape Γ. Cone(Γ; W)[γ] is the context of a cone over the diagram with apex W. Its entries are the object W, the legs p_x : W → γ(x), and a cell p_t for each cell t of Γ. Then

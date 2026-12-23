@@ -389,48 +389,120 @@ A canonical cell value of ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ is a word in the letters m(a,
 
 ### 7.7 (nat) by contraction: evaluating p⟨h⟩ at a closed morphism
 
-*Added after the sheet adopted (nat) as a contraction rule (`spec/kernel-summary.md` §6, `notes/morphisms-by-contraction.md`). It writes in K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`. Argued; **read: right with precisions T1–T6, of which T2 (tmap built from nat-terms, not words) and T5 (the measure is the size of the term with its displayed type, not the depth of T) change the text** (`reviews/canonicity-tmap-check-2026-12-23.md`).*
+*Added after the sheet adopted (nat) as a contraction rule (`spec/kernel-summary.md` §6, `notes/morphisms-by-contraction.md`). It writes in K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`. Read once (`reviews/canonicity-tmap-check-2026-12-23.md`): the design holds, and its repairs T1–T6 are written in below.*
 
-**The point of K-3.** `contraction-nat-metatheory.md` §4 says that the evaluator computes p⟨h⟩ through its old body p ▹ T(h). On the sheet T(h) is 1_{T(σ)}⟨h⟩, the rule itself at C := (T(σ) ▸ T(τ)) with p := 1. So "compute p⟨h⟩ through p ▹ T(h)" is circular unless T(h) has a computation of its own. It does: the old morphism program, by recursion on T. That program has left the checker's trusted text, but the evaluator still runs it. It is untrusted there, because every value it gives comes with a witness that the checker checks. The witness uses ⟨h⟩ only as a kernel term, which is type-checked and never evaluated. So nothing is circular.
+**The point of K-3.** `contraction-nat-metatheory.md` §4 says that the evaluator computes p⟨h⟩ through its old body p ▹ T(h). On the sheet T(h) is 1_{T(σ)}⟨h⟩, the rule itself at C := (T(σ) ▸ T(τ)) with p := 1. So "compute p⟨h⟩ through p ▹ T(h)" is circular unless T(h) has a computation of its own. It has one: the old morphism program, by recursion on T. That program has left the checker's trusted text, but the evaluator still runs it. In the evaluator it is untrusted, because every value it gives comes with a witness that the checker checks. The witness uses ⟨h⟩ only as a kernel term, which is type-checked and never evaluated. So nothing is circular.
 
-**The recursion `tmap(T, h)`.** It takes a covariant expression T in the carriers (the grammar of sheet §6, or a linear N ×_P X) and a morphism h : σ → τ, generic or closed. It returns a term tmap(T, h) : T(A) → T(B). Write S⃗′(h) for tmap applied to each source.
+**Two outputs of the nat-recursion (T2).** The recursion of §7.2 for nat_c builds a **term** N_c(h) : c[σ, 1_σ] ; T(h) ≡ c[τ, h]. Its cases are:
+- h_d at an entry;
+- pastings at composites;
+- the coherence's own naturality;
+- h's cells at [–];
+- the E5 cases;
+- the base cases below.
+
+The recursion builds N_c(h) at the generic h. evc is applied to N_c(h) only at a closed h. tmap uses the terms N_c, never the words, so tmap is a kernel term at the generic h. That is needed, because its witness θ_T is determination at the generic h.
+
+The base cases of the recursion, for the components of the generic morphism. All moves here are along the morphism m : (σ, 1_σ) → (B, τ, h) of Δ^σ.
+- *c = h_X, a carrier component:* the unit cell 1_A ; h_X ≡ h_X.
+- *c = h_e, a cell component (T3):* m's component at the entry h_e compares (1_σ)_e, moved along m, with h_e. Here (1_σ)_e is the (nat-β) cell (S⃗(1) ; σ_e)⟨1_σ⟩ ≡ S⃗(1) ; σ_e. So N_{h_e} is h_e composed with the moves of its two ends, (S⃗(1) ; σ_e)⟨–⟩ and S⃗(–) ; τ_e, along m restricted to the entries before e. The filler is a coherence (`theorem-r-new-packages-check-2026-12-23.md` §6, step 2). Its letters are those moves, which are calls on earlier entries, so the order of the recursion is kept.
+- *c = q⟨k⟩, an end that is itself a contraction term (T4):* N_{q⟨k⟩} is (nat-β)⁻¹ at k = 1, composed with the witness of clause 3 or 4 below for q at k, and moved along the N-cells of k's components. This is the rule's own naturality, read through clauses 3 and 4. q and k's components are proper subterms. This case is needed because the ends of C often contain ⟨⟩, as in S⃗(h) = 1⟨h⟩ at a source that is not a carrier.
+
+**The recursion `tmap(T, h)`.** It takes a covariant expression T in the carriers (the grammar of sheet §6, or a linear N ×_P X) and the generic morphism h : σ → τ. It returns a term tmap(T, h) : T(A) → T(B) over Γ, Δ^σ. Write S⃗′(h) for tmap applied to each source.
 ```
-tmap(X, h)            = h_X                                  X a carrier
+tmap(X, h)            = h_X                                  X a carrier of Δ
+tmap(Y, h)            = 1_Y                                  Y a carrier of an enclosing Δ′            (T1)
 tmap(K, h)            = 1_K                                  K an object over Γ
-tmap(N ×_P X, h)      = the pairing of the leg to N with (leg to X) ; h_X, over P
+tmap(N ×_P X, h)      = the pairing of the leg to N with (leg to X) ; h_X, over P, with the filler    (T6)
+                          the pullback cell composed with h's component σ_p ≡ h_X ; τ_p at the entry X → P
 tmap(K\F, h)          = Λ(ev ; tmap(F, h)),  and the same for F/K and K\ᵐF       K over Γ
-tmap(μΔ′, h)          = [σ′_h] : μΔ′[A] → μΔ′[B],  where σ′_h is the Δ′[A]-structure on μΔ′[B] with
-                          operation entries   S⃗′(h) ; υ′_e[B]
+tmap(μΔ′, h)          = [σ′_h] : μΔ′[A] → μΔ′[B],  where σ′_h is the Δ′[A]-structure on Y := μΔ′[B] with
+                          operation entries   S⃗′(h) ; υ′_e[B]      (S′ read with Y fixed, by T1)
                           cell entries         the cell υ′_e[B], whiskered by S⃗′(h), with its two ends moved
-                                               along evc(nat_u(h)) and evc(nat_v(h)) of the earlier entries
-tmap(∀Δ′, h)          = [ρ′_h] : ∀Δ′[A] → ∀Δ′[B],  where ρ′_h is the cone with apex ∀Δ′[A] and entries
-                          υ′_e[A] ; tmap(T′_e, h), with the cell entries moved as for μ
+                                               along the terms N_u(h) and N_v(h) of the earlier entries
+tmap(∀Δ′, h)          = [ρ′_h] : ∀Δ′[A] → ∀Δ′[B],  where ρ′_h is the Δ′[B]-structure with carrier ∀Δ′[A]
+                          and entries υ′_e[A] ; tmap(T′_e, h), with the cell entries moved as for μ
 ```
-- The terms in T may mention τ and h, as in ∀(e : W → B, r : e ; τ_f → e ; τ_g). Then the ends of a cell entry of Δ′ are terms in τ and h. Their moves are the nat-cells of §7.2 (`evc(nat_c(h))`, by recursion on c), with two more base cases:
-  - c a carrier component h_X of the generic morphism: the unit cell 1_A ; h_X ≡ h_X;
-  - c a cell component h_e: the unit cell of h_e.
-- The lifts [–] are then evaluated by the clauses that already exist: the β of rec for μ, and the legs and Λ for ∀.
+- Δ′ need not be a cone (T1). In a stream ∀(W, hd : W → X, tl : W → W), tl's target W is read at the apex ∀Δ′[A], by the clause for Y.
+- The grammar covers every former of C. Cotensors, limits, homs at points and ⊤ are ∀Δ′, and ⊗, ⊔ and pushouts are μΔ′. A carrier with the `grpd_k` datum needs nothing, because the datum is a property of the carrier μΔ′[B] or ∀Δ′[A], which already has it.
+- The terms in T may mention τ and h, as in ∀(e : W → B, r : e ; τ_f → e ; τ_g). Their moves are the terms N_c(h).
+- At the closed h, the lifts [–] are evaluated by the clauses that already exist: the β of rec for μ, and the legs and Λ for ∀.
 
-**Its witness.** tmap(T, h) is built uniformly in h, so it is a term over Γ, Δ^σ. At h = 1_σ it is ≡ to 1, by (unit) at the lifts and by (nat-β) at the components. So determination (sheet §11) gives a kernel term
+**Its witness.** tmap(T, h) is a term over Γ, Δ^σ. At h = 1_σ:
+- the moves are ≡ to units, by (nat-β);
+- σ′_1 is joined to υ′[A] by (coh′);
+- (unit) gives [υ′] ≡ 1.
+
+So determination (sheet §11) gives a kernel term
 ```
 θ_T(h)  :  1⟨h⟩ ≡ tmap(T, h)
 ```
-namely the rule at the type 1⟨h⟩ ≡ tmap(T, h), whose value at 1_σ is (nat-β) composed with the inverse of those unit cells. Its sources are T(σ), which is over Γ, and its target is T(B), so the side condition holds.
+namely the rule at the type 1⟨h⟩ ≡ tmap(T, h), whose value at 1_σ is (nat-β) composed with the inverse of those cells. Its sources are T(σ), which is over Γ, and its target is T(B), so the side condition holds.
 
 **The clause for p⟨h⟩.** Let h be closed, and p : C[σ, 1_σ].
 1. Evaluate h. Its carrier maps are arrows, evaluated by eval. Its components h_e are closed cells, evaluated by evc.
 2. *If h is literally 1_σ:* the value is that of p, and the witness is (nat-β).
-3. *If p is a multimap* (C = (S⃗ ▸ T), all sources over Γ): the value is eval(p ; tmap(T, h)). The witness is p ◃ θ_T(h), composed with the determination cell p⟨h⟩ ≡ p ; 1⟨h⟩. Both sides are p at 1_σ, so that cell is one more instance of the rule.
-4. *If p is a cell a → b* (or a ≡ b) between multimaps of C: the word is
+3. *If p is a multimap* (C = (S⃗ ▸ T), all sources over Γ): the value is eval(p ; tmap(T, h)). The witness is p ◃ θ_T(h), composed with the determination cell p⟨h⟩ ≡ p ; 1⟨h⟩. That cell is one more instance of the rule, since both sides are p at 1_σ.
+4. *If p is a cell a → b* (or a ≡ b) between multimaps of C, the word is
    ```
-   evc(nat_a(h))⁻¹ · evc(p ▹ tmap(T, h)) · evc(nat_b(h))
+   evc(N_a(h))⁻¹ · evc(p ▹ tmap(T, h)) · evc(N_b(h))
    ```
-   Here nat_a(h) : a[σ, 1_σ] ; tmap(T, h) ≡ a[τ, h], and evc computes it by the recursion of §7.2 on a. The ends a, b are closed at a closed h, so they are evaluated directly. The witness is the determination cell between p⟨h⟩ and this moved composite, which agree at 1_σ, together with θ_T(h). For higher cells, the same applies one dimension up, with the boundary moves taken from the dimension below.
-5. *nat_c(h)* (§7.2) is now the case of 4 at C := (c[σ] ; T(h) ≡ S⃗(h) ; c[τ]) with p the unit coherence. The recursion on c of §7.2 is how evc computes it, and its witness is determination, as before.
+   with the terms N_a, N_b built at the generic h and evaluated at the closed one. The ends a, b are closed at a closed h, so they are evaluated directly. The witness is the determination cell between p⟨h⟩ and this moved composite, which agree at 1_σ, together with θ_T(h). For higher cells it is the same one dimension up, with the boundary moves taken from the dimension below.
+5. *nat_c(h)* (§7.2) is now the case of clause 4 at C := (c[σ] ; T(h) ≡ S⃗(h) ; c[τ]), with p the unit coherence. evc computes it through N_c(h), and its witness is determination, as before.
 
-**Termination.** Add a third component to the measure of §7.2, before the other two: the depth of T in the grammar. tmap recurses on proper parts of T, and on the earlier entries of Δ′, which are shorter signatures. Its moves recurse on the terms in T, which are subterms. The calls to eval and evc that follow are on terms that are already in the input (p, the ends a and b, and h's components), or on lifts whose clauses exist. No clause calls ⟨h⟩ on the evaluator's side.
+**Termination (T5).** The first component of the measure of §7.2 becomes the size of the input term **including its displayed type C**, taken after unfolding (B4). The depth of T does not work, because of T4: a q⟨k⟩ inside an end or inside a term of T has a target T_q that may be deeper than T. By precision 1 of `morphisms-by-contraction.md` §2, C_q is displayed inside q⟨k⟩, so it is part of the subterm. Every call is on a proper part:
+- tmap on a source or target of an entry of Δ′, which is part of μΔ′ or ∀Δ′;
+- N on a subterm, or on the earlier entries (T3);
+- the case T4 on q, with C_q displayed inside it.
 
-**Where this goes in the checker.** It goes in `checker/src/canon/`, next to `beta` and `compose`. It needs the first-or-last structure formers on the rebuilt kernel, which are not there yet. Test: Σ = (X, s : X → X), σ the ℕ-structure, h := [τ] for τ := (ℕ, s ; s). Then h is doubling, and tmap(μ(Y, y : (X ▸ Y)), h) takes y(3) to y(6). The witness should check.
+The other two components stay as they are. The calls to eval and evc that follow are on terms already in the input, or on the β entries and legs of lifts. B4 unfolds once, and the result is finite, since each definition mentions only earlier ones. Evaluation never unfolds again. Unfolding keeps the side condition. An opaque object in T is a K over Γ, and so is its unfolding, where tmap is 1. An opaque map inside a term of T becomes a term over the same context, where the recursion for N applies.
+
+**Where this goes in the checker.** It goes in `checker/src/canon/`, next to `beta` and `compose`. It needs the first-or-last structure formers on the rebuilt kernel, which are not there yet. Two tests:
+1. Take Σ = (X, s : X → X), σ the ℕ-structure, and h := [τ] for τ := (ℕ, s ; s). Then h is doubling, and tmap(μ(Y, y : (X ▸ Y)), h) takes y(3) to y(6).
+2. A cell entry whose ends are composites through S(h), which exercises T3 and T4. Take Δ = (X, m : (X ⊗ X ▸ X), r : m ≡ m) at a closed h. The type of h_r has the end S(h) ; τ_r with S(h) = 1⟨h⟩ on X ⊗ X, so evaluating it goes through N_{1⟨h⟩} (T4) and the base case at h_m (T3).
+
+In both, the witness should check.
+
+### 7.8 (unit) by contraction: evaluating p⦃h⦄
+
+*Added after the sheet adopted (unit) as a contraction rule (`morphisms-by-contraction.md` §9, PR 3526). Read once (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`). Its repairs V-1 to V-3 are written in below. Only the new clause 3 still needs a look.*
+
+**The setting.** For a first Δ, h : υ → τ, and for a last Δ, h : τ → υ, with τ fixed. The rule gives p⦃h⦄ : C from p : C[[τ]], with (unit-β) p⦃[τ]⦄ ≡ p. The generic comparison is the rule's own cell k(h) := refl⦃h⦄ : [τ] ≡ h, item 2 of §9.
+
+The problem is the same as K-3. k(h) is a ⦃⦄-term, so its values cannot come from evaluating ⦃⦄. So the evaluator computes the values of k(h) at closed points itself, by a recursion K. **The witness uses k(h), and K only gives its values (V-1).** K is defined only at closed points, never at a generic h. It is not even a cell between maps at a closed h, since a carrier has infinitely many closed points.
+
+**K, the values of k(h) at closed points.** By recursion on Δ and on the value of the point.
+- *First Δ, at a carrier X and a closed point x of U_X.* By the row "Initial models" (Lemma L), x ≡ υ_e(x⃗), with x⃗ smaller. Then
+  ```
+  K_X(h)(υ_e(x⃗))  :=  [τ](υ_e(x⃗)) ≡ τ_e([τ](x⃗)) ≡ τ_e(h(x⃗)) ≡ h(υ_e(x⃗))
+                       by the β entry of [τ] at e,  then τ_e(K(h)(x⃗)),  then h_e inverted
+  ```
+  At closed cells it acts letter by letter on the word (§7.1).
+- *Last Δ* (V-2), cones and coinductive ones alike. Values into υ are given by their destructors' values (E4). So K at a closed point is given at each destructor d by the same three steps, with h_d and the β entry of [τ] at d. A destructor whose target is the carrier, such as tl of a stream, calls K again at the point's tl-value. This is evaluated lazily, one destructor at a time, as values of last structures are (E4).
+- *Cell entries e,* in the order of Δ. These are the fillers between h_e and [τ]_e, moved along the K of the earlier entries.
+
+**The witness at a point (V-1, step 3).** k(h)(x) ≡ q(K_X(h)(x)), by induction on the closed value x = υ_e(x⃗). Item 3 of §9 at the entry e says that k(h)'s component at e fits h_e. So k(h)(υ_e(x⃗)) is, up to a coherence:
+1. the β entry;
+2. τ_e(k(h)(x⃗));
+3. h_e inverted.
+
+The induction hypothesis gives step 2. For each closed x, this is a finite composite of kernel cells, and the evaluator builds it. For a last Δ the induction runs over the destructors that are read.
+
+**The clause for p⦃h⦄.** Let h be closed.
+1. *If h is literally [τ]:* the value is that of p, and the witness is (unit-β).
+2. *If C does not mention h:* the value is that of p, and the witness is determination (item 1 of §9).
+3. *Otherwise.* Let tr_k(p) be p carried along k(h) by the iterated (coh′) of "Strength, back" in §9: contract k_X and then the k_e, in the order of Δ, and move p along the (coh-β) cells of the earlier contractions.
+   - *Witness.* tr_k(p) is a term at the generic h, so p⦃h⦄ ≡ tr_k(p) is determination. The two sides agree at [τ], by (unit-β) twice, which gives k([τ]) ≡ refl, and then by (coh-β). This is a kernel term. It is checked and never evaluated, like θ_T in §7.7.
+   - *Value.* tr_k(p) is an instance of (coh′). Its value at the closed h is given by the clauses for (coh′) of §2.3 and §7.2. Those clauses need the values of the contracted cell k(h) at the closed points and cells that occur, and nothing more. These values are the words of K, each with the pointwise witness above.
+4. *Inputs beside the carrier.* The same, with f and κ in place of h (§9, last paragraph). K starts from κ in place of h's entry cells.
+
+*K([τ]) ≡ refl is not needed.* The witness uses k([τ]) ≡ refl, which is (unit-β). Pointwise, K([τ])(x) is β followed by β⁻¹ at each step, so it is ≡ refl by a cancellation coherence. Clause 1 does not use this, because there h is literally [τ].
+
+**Termination.** K recurses on the value of the closed point, which is finite and already computed. For a last Δ it recurses on the destructors read, which are finite in number. It also recurses on the entries of Δ, in order. tr_k(p) is a fixed number of (coh′) instances, one for each entry. So the measure goes down. It is the measure of §7.7, followed by the size of the value.
+
+**Test (V-3).** First Δ = ℕ = μ(X, z, s) with τ := (ℕ, z, s ; s). Let h := [τ] ; 1_ℕ with its cells, which is not literally [τ]. Take C := ([τ]_X(3) ≡ h_X(3)) and p := refl.
+- 3 = s(s(s(z))), so the value of p⦃h⦄ is the word K_X(h)(3). It has four β entries, three at s and one at z, and four inverted uses of h's cells, three of h_s and one of h_z.
+- The test also checks the pointwise witness k(h)(3) ≡ q(K_X(h)(3)), which carries the weight of the clause.
 
 ## 4. For "Build a runnable kernel checker and dogfood proofs"
 
@@ -453,4 +525,5 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 | A reading of §§1 and 3 | done: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`, K1–K4 written in |
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |
-| Evaluate p⟨h⟩ of (nat) by contraction, with T(h) by the recursion tmap on T (K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`) | §7.7 (argued, unread); implementation with the structure formers, CCB |
+| Evaluate p⟨h⟩ of (nat) by contraction, with T(h) by the recursion tmap on T (K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`) | §7.7, read (`reviews/canonicity-tmap-check-2026-12-23.md`), T1–T6 written in; implementation with the structure formers, CCB |
+| Evaluate p⦃h⦄ of (unit) by contraction | §7.8, read (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`), V-1 to V-3 written in; a look at the new clause 3, "Settle the kernel mark judgment"; implementation with the structure formers, CCB |

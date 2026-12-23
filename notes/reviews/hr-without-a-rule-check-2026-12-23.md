@@ -53,3 +53,34 @@
 - H-2 needs the general (critical-branching) form of the answered result at iterates n ≥ 2. Its higher fillers are the iterated cylinder data.
 - If H-2 holds as sketched, (SLOT-coh⊗) can leave the kernel for the canonicity proof. Claim H in general stays in the outbox.
 - A Rocq test of §1's three-head paste is still the right first machine check.
+
+## 5. H-2 written out (2026-12-23)
+
+`kernel-soundness.md` §58 and §20's simplification say which shapes canonicity uses. It needs Theorem R at J = Λⁿ, the powers of the single span: Λ for BREP's legs and β, for ind under a binder and for FULL as an end; Λⁿ when such binders are nested. The cylinders [1] and [2] are faces of these. So H-2 is needed at Λⁿ for every n, and §1 of the note's (S), (E) carry over.
+
+**n = 1 (and [1], [2]): H-2 is vacuous.**
+- Π ⊗ Λ has two legs e⁻, e⁺ out of the copy Π_r, each with its own squares s^±_f.
+- A square needs its own leg directly below its node on every input. A leg position holds one leg, so s⁺_f and s⁻_f never apply at the same tree. Squares at different nodes have disjoint supports.
+- So the system is orthogonal, and §2's induction applies as written.
+- [2] adds no rule: the composite leg is the composite, not a generator.
+
+**n ≥ 2: the exchange of legs is a rule, and the critical branchings are local.** Λⁿ is reached by applying (–)↑ to the terms it returns (item 14). So at Λ², a leg e¹ of the first translation is a variable of Γ↑. Its second translation gives a square
+
+  X_x := S_{e¹_x} : e¹₁ ∘ e²_x ⇒ e² ∘ e¹₀,
+
+which is `inv` like every S_t. So the exchange of two legs at an object is an invertible rule. That makes it a rewriting step, not directed data. A directed X_x would hit §2.3's spine restriction at non-last slots, but it does not arise here. The supports are then as follows.
+- s^i_f: the node f and the i-legs on all its inputs.
+- X at an input edge of f: the two legs on that edge.
+- An edge is an input of exactly one node, or the root output, and s^i_f creates legs on f's output edge without consuming them. So s^i_f overlaps only the exchanges at f's own inputs. Moves at different nodes have disjoint supports.
+- **So every critical branching is local to one node f.** It is {s^i_f} together with some of the X's at the inputs of f. The system is terminating, with normal form "all legs at the root, in direction order", and it is locally confluent. It is not orthogonal, which corrects §2's first reading of H-2 only in the reason. The general form of the answered result applies: the full critical-branching resolution.
+
+**The fillers, by degree.**
+- *Degree 3, pairs {s^i_f, X_{x_k}}.* The datum σ_{s^i_f}, the second translation's filler of the `inv` square s^i_f (a variable of Γ↑, as σ_α is of Γ↑ for an `inv` cell α), is a 3-cell. Its boundary is the two ways from f ∘ (e^i e^j, …) to e^j e^i ∘ f: s^i_f first, or the exchanges at the inputs first. So it fills each such pair, with the other exchanges at the inputs in its join. This is exactly the "cylinder data fill the critical pairs" of H-2.
+- *Degree ≥ 4, larger branchings at one node* (arity ≥ 2: {s^i_f, X_{x₁}, …, X_{x_m}}). The fillers relate composites of the one datum σ_{s^i_f}, placed after different orders of the input exchanges, to each other. The input exchanges at distinct edges commute by base cubes (P1). By the disk device, these fillers are heads over the scheme (Σ : P ⇛ Q, with P and Q as disks) together with the interchange cubes on the factors of P, substituted afterwards. That scheme is a pasting of disks in distinct slots, so §2.4 accepts it. Both sides of each filler are composites of the same Σ with interchanges, so they are joined by `coh` in the hom.
+- *Higher iterates* repeat this with the data of the next translation in place of σ.
+
+**Status.** H-2 holds at argument level, for every n: degree-3 fillers come from the cylinder's own data, and higher ones from base heads by the disk device. It depends on two things to check:
+- **H-2a.** In the general form of the Squier result, the fillers of branchings with more than two moves may be supplied by any cells with the required boundaries, not necessarily new generators. The answer's §§2–3 construct them from smaller sources, which suggests yes. A reader should confirm this from the answer's text.
+- **H-2b.** The second translation's square X at a **list** object, S_{e¹_{x₁⊗x₂}}, is the nest-conjugate of the per-object squares, so per-object X's are the rules. This is how t↑ treats list objects (§1 of the note, "list objects and the slot action"), but it should be stated.
+
+With H-1, H-2a, H-2b and H-3, the fallback of Claim H holds for every shape canonicity uses. **Then (SLOT-coh⊗) can leave the kernel, and no researcher prompt is needed for S96.**

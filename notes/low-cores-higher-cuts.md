@@ -1,5 +1,7 @@
 # The low cores at every cut: the finite term T and its comparisons
 
+*SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
+
 *2026-12-22, S64(c⁗)(ix), thread "Get the groupoid core by comprehension". This is the write-up asked for by the second reading. The proof is by "Check the strict inner interchange proof" (`reviews/groupoid-core-relative-mark-and-higher-cuts-check-2026-12-22.md`, PR 2087, §§4–6). Its second reading by "Verify the repaired inner interchange proof" is `reviews/groupoid-core-higher-cuts-second-reading-2026-12-22.md` (PR 2104). This note puts the two together, with the second reading's repairs R1 and R2 applied and the interleaving written with the slice monoid. Argument level, sketch. It depends on DESC^v at v = − (spec §9.2, PR 2095).*
 
 ## 0. Statement and dependencies

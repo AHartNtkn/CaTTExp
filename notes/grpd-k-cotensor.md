@@ -156,7 +156,7 @@ No SUB, no map into ∀Δ.Sub(X; π), and only level k of the use rule are neede
 
 - **Entailments.**
   - `grpd_k ⇒ grpd_{k′}` for 2 ≤ k ≤ k′: (GRPD-intro) at k′. Its premise is (OBJ-k) at level k′ from C's level-k datum, which needs the upward step when k′ > k.
-  - `grpd_1 ⇒ grpd_k` for k ≥ 2: (GRPD-intro) at k, with the premise given by the SUB datum's use rule ((SUB-tail) on the core). No upward step is needed.
+  - `grpd_1 ⇒ grpd_k` for k ≥ 2: (GRPD-intro) at k, with the premise given by (OBJ-k) at k = 1: a level-k cell into C has hom-dimension ≥ 1, and (OBJ-1) is admissible from the datum at every level (spec §3.3; above level 1 through the core, `grpd-datum.md` §7.1.4 item 3″). (This used (SUB-tail) on the core before spec PR 2294.)
   - `trunc n ⇒ grpd_k`: a projection of the telescope, then the above.
   - `grpd_1 ⇒ linv_p`: unchanged. It reads only `grpd_1`, through FULL's V_d under K_B.
 - **(T-lim).** (GRPD-intro). The components of a level-k cell into the limit are cells of level ≥ k into the vertices (higher generators of a lax limit give higher levels). They are `inv` by (OBJ-k), and the cell is ≅ Λ of them, `inv` by (LAM-inv).

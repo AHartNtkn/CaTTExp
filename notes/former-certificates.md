@@ -80,3 +80,38 @@ The G ↓ b template is dual: its hom maps are b′ ↓ H′ projections (cocart
 - Checked (PR 2331), with R1, W1, W2 applied here.
 - **One format.** Property certificates (S91, `property-certificates.md`) are closure certificates with one template, so the two kinds share one format (check §6). The format and its encoding are in Rocq (`Kernel/Certificates.v`), owner "Settle the kernel mark judgment".
 - **Open:** F6, the mate citation, is separate.
+
+## 7. Three more certificates: groupoidal bases, equivalences, `inv` families [2026-12-22, argument level, unchecked]
+
+*By "Verify the repaired inner interchange proof". They are E1–E3 of `reviews/eq-pt-derivation-check-a-2026-12-22.md`: the derivation of (EQ-pt) uses them, and spec §9.2 does not list them.*
+
+**Setting.** Everything is over a parameter object T, as in §5. For X over T, [⟦D¹⟧, X]_T is the object of vertical arrows, X's arrows over degenerate ones of T, and Hom_{X/T}(x, y) is the object of vertical arrows at a pair. X is *relatively* `grpd_1` over T if the source map [⟦D¹⟧, X]_T → X is `inv`. At T = ⊤ this is the `grpd_1` datum. Fibrations over T have their comma, cotensor and homs taken over T.
+
+**7.1 Groupoidal bases.** 𝒮_rg: the template p : E → X over T, with X relatively `grpd_1` over T and E arbitrary, concluding `cocart`; and the same concluding `cart`. It contains Y → ⊤ for every Y. It does not contain §4, since E need not be `grpd_1`, but §4 is the case where E is.
+
+*Recipe for `cocart`.*
+- *The comma.* (p ↓ X)^♮ = E ×_X [⟦D¹⟧, X]_T^♮, and its projection π to E is `inv`, as a pullback of the source map of X. Up to π, r^♮ is the source map s : [⟦D¹⟧, E]_T^♮ → E.
+- *ℓ^♮* := d ∘ π, with d the identity arrows, and the unit is the comparison of r^♮ d π with 1. It is `inv`, because π r^♮ d ≅ s d ≅ 1 and π is `inv`.
+- *ε^♮* at an arrow f is the square (a, t) ↦ f(min(a, t)), from 1_{s f} to f. It is a map out of [⟦D¹⟧, E]_T^♮ × ⟦D¹⟧ × ⟦D¹⟧, a product, so its naturality cells are `inv`. It is vertical over T.
+- *τ_ℓ.* At f = 1_e the square is constant, so τ_ℓ is a coherence.
+- *Hom maps.* Over T′ := E ×_T E the hom map is Hom_{E/T}(x, y) → Hom_{X/T}(px, py). Its base is relatively `grpd_1` over T′. It is a limit of X, T and their cotensors, so Lemma G applies, read over T′. So this is an instance of the `cart` template.
+- *dist.* A vertical arrow f is distinguished iff the square from 1_{s f} to f is `inv`, iff f is `inv`.
+- *dist-pres.* Whiskering takes `inv` cells to `inv` cells, by (INV-fac).
+
+The `cart` recipe is dual: identity arrows at the target, and max for min. So 𝒮_rg is postfixed.
+
+**7.2 Equivalences.** 𝒮_eq: the template p : E → X over T with p `inv`, concluding `cocart`, and the same concluding `cart`.
+- r^♮ is `inv`. The projection of (p ↓ X)^♮ to [⟦D¹⟧, X]_T^♮ is a pullback of p, and its composite with r^♮ is [⟦D¹⟧, p]^♮. Both are `inv`, so (INV-fac) applies.
+- ℓ^♮ is its inverse. The unit and ε^♮ are `inv`, and τ_ℓ comes from the half-adjoint improvement, as in §4.
+- The hom map is a pullback of the action of p on arrows, so it is `inv`, and it is an instance of the dual template.
+- Every cell is distinguished, since ε^♮ is `inv`. So dist-pres is trivial.
+
+**7.3 `inv` families are distinguished.** Let p be an instance of 𝒮_rg, and let θ be an `inv` cell between maps W → E, vertical over T. Then θ carries `dist`. This is an entailment certificate with one template, over the generic such p, W and θ.
+- *Components.* At a generic point of W the component of θ is `inv`, so it is distinguished by 7.1.
+- *Naturality cells.* Let β be a generic cell of W. The naturality cell of θ at β is `inv`, because it is made from θ by whiskering and restriction ((INV-fac), (COH-inv)). It is a family in the hom fibration, which is an instance of 𝒮_rg over T′. So it is an instance of the template.
+
+*Where a product arrow comes in.* Let a : B × ⟦D¹⟧ → Y have `inv` components at points. Its naturality cells are `inv` families, since a factors through the product. So they are `dist` by 7.3, and the components are distinguished by 7.1. So a is `dist` over ⊤, and (tr-cc) applies. This does not assume that a is `inv` as a family, which is what is being proved.
+
+**Tower scope.** 7.1 uses `inv` cells from limit comparisons, the relative datum and coherences only. 7.2 and 7.3 pass on the source of the `inv` in their premise. If that is a tower, the conclusion has the scope of `kernel-soundness.md` §46.
+
+**What to check hardest.** In 7.1, that the hom level is read over T′ with vertical arrows, so that the base stays relatively `grpd_1`. In 7.3, that the naturality cell of an `inv` family is `inv` as a family over the hom object of W, and not only at its points.

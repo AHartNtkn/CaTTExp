@@ -52,3 +52,9 @@ Proof. vm_compute. reflexivity. Qed.
 Definition G4 g := cx (repeat star 3 ++ [H; H; B g; B g; B g; arrg (B g) (var 5) (var 6) g; arrg (B g) (var 6) (var 7) g]).
 Lemma then_above : map (fun g => ck (G4 g) (then_at g (B g) (var 5) (var 6) (var 7) (var 8) (var 9)) (arrg (B g) (var 5) (var 7) g)) [0; 1; 2] = [true; true; true].
 Proof. vm_compute. reflexivity. Qed.
+(* |e| between maps, for e : f ≡ h, and the unit above a cell in gap g *)
+Definition G5 := cx (repeat star 3 ++ [H; H; eqv H (var 3) (var 4)]).
+Lemma arrow_maps : map (fun g => ck G5 (arrow_at g H (var 3) (var 4) (var 5)) (arrg H (var 3) (var 4) g)) [0; 1; 2] = [true; true; true].
+Proof. vm_compute. reflexivity. Qed.
+Lemma unit_above : map (fun g => ck (G g) (unit_at g (B g) (var 5)) (arrg (B g) (var 5) (var 5) g)) [0; 1; 2] = [true; true; true].
+Proof. vm_compute. reflexivity. Qed.

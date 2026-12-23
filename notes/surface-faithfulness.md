@@ -8,7 +8,7 @@ The surface lets a user treat two expressions as the same if they differ only by
 
 > **Claimed theorem.** Every surface derivation gives a kernel derivation of the same judgment, by inserting invertible cells. Any two ways to insert them agree up to an invertible cell, in every dimension. So the surface proves nothing new, and it hides no choice.
 
-**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). Every part, and every input of §4, has been read by a thread other than its author. Machine-checked: the unfolding of opaque definitions; the collapse lemma, given (P), for each finite stage of a cylinder; and Lemma N, given (P) for pure indexes, and given typed lifts for other indexes (`rocq/Surface/`).
+**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). Every part, and every input of §4, has been read by a thread other than its author. Machine-checked: the unfolding of opaque definitions; the collapse lemma for the kernel without (DES), given (P), for each finite stage of a cylinder; and Lemma N, given (P) for pure indexes, and given typed lifts for other indexes (`rocq/Surface/`).
 
 Interchange is never identified. That would be wrong already in dimension 3 (`surface-conservativity.md`, Proposition 4.6).
 

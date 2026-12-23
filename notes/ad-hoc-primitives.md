@@ -141,7 +141,10 @@ This is the same defect that (coh-β) repairs for the coherence rule, and the re
 
 *Proof.* Add the second candidate as a second former nat′. Then δ := nat′⁻¹ ; nat is a term, and (nat) applies to it. δ(h) is a loop at S(h) ; c[τ], a map S(A) → T(B), for h : (A, σ) → (B, τ).
 1. Put A and σ into the context. Over it, let Σ_σ be the signature with carrier B and entries τ : Σ[B], h : A → B, and the cells h_d. Then δ is a cell over Σ_σ. Its source S(A) is over the context, and its target is T(B).
-2. (A, σ, 1_σ) is a structure of Σ_σ, and h is a morphism from it to (B, τ, h). At the entry h this is 1 ; h ≡ h. At an entry h_d it is that 1_σ composed with h is h, which is a coherence.
+2. (A, σ, 1_σ) is a structure of Σ_σ, and there is a morphism m over h from it to (B, τ, h). It is built entry by entry, and it is 1 at h = 1_σ.
+   - At the entry h it is 1 ; h ≡ h. At τ_d it is h_d.
+   - At the entry h_d the ends σ_d ; T(h) and S(h) ; τ_d are moved along m. Here it matters how the type of a morphism is computed: τ_d is moved by m's own component h_d, and not by nat_{τ_d}(m) (see "The type of a morphism" below). What moves T(h) and S(h) is a cell of (nat) over the entries before d, and by the lemma for those entries it is the expected one. So both sides are h_d once, and a coherence fills the square. The same holds at entries r that are cells.
+   - *An earlier version moved τ_d by (nat) and was circular:* it used nat_d(h) ≡ h_d, which is a consequence of the lemma. Found and repaired in `reviews/theorem-r-new-packages-check-2026-12-23.md` §6, where the proof is in full.
 3. (nat) one level up, for δ along this morphism, says that δ(h) is δ(1_σ) ; T(h), up to the squares of its ends. By (nat-β) δ(1_σ) is trivial. A trivial loop moved along cells is trivial. ∎
 
 - **Step 2 is circular at h_d as the type of a morphism is now computed** (`reviews/theorem-r-new-packages-check-2026-12-23.md` §6): it uses that nat at the entry τ_d is h_d. If the program moves an entry by h_d and a composite by pasting, the lemma holds, and nothing else changes.
@@ -165,7 +168,12 @@ This is the same defect that (coh-β) repairs for the coherence rule, and the re
 
 This is the usual argument that a type with a centre and a contraction is contractible at every level. It is about cells of type ≡. A directed cell between maps out of U is a map into [⟦D¹⟧, A] or out of ⟦D¹⟧ ⊗ U, and the lemma applies to the structure given there.
 
-**The type of a morphism is computed by a total program** (premise P2 of `decidability-new-kernel.md`). T(h) at a limit T needs, for each term u inside T, a cell that moves the ends along h. This cell is nat_u(h), one instance of the rule with u displayed. It is not built by recursion on u, so opaque definitions are no obstacle, and terms need no restriction. *It is not circular:*
+**The type of a morphism is computed by a total program** (premise P2 of `decidability-new-kernel.md`). At a limit in T, and at an entry that is a cell, the ends are terms u that have to be moved along h. The program moves
+- an entry d by h_d, and a term over Γ by the identity;
+- a composite or a coherence by pasting the cells of its arguments. This is an instance of the coherence rule;
+- everything else, that is S(h), T(h), other formers and opaque definitions, by nat_u(h), one instance of the rule with u displayed.
+
+So terms need no restriction. The first line cannot be replaced by nat_d(h): that these agree is a result of the lemma above, whose proof uses the program. *It is not circular:*
 - For an entry d of Σ, the terms u inside its type are over the earlier part Σ_{<d}. So nat_u(h) uses h only as a morphism of Σ_{<d}, whose type comes earlier.
 - The type of nat_u(h) needs S′(h) and T′(h) for u : S′ → T′. S′ and T′ are entries' types in the cone of the limit T, so they are smaller than T. The terms inside them are treated in the same way.
 - So the program recurses on the pair (length of Σ, size of T), and stops.
@@ -206,7 +214,7 @@ Wanted, by the default to the most general version. The same rule gives them, as
 
 **To be checked before anything changes in the spec**
 1. (nat) at the last structure. **Read: it holds** (`reviews/first-or-last-structure-check-2026-12-23.md` §§1, 2), with last structures computed pointwise as the limit of a tower. The packages of Theorem R for descent, the full image, (full) and the one coherence rule are written.
-2. (nat-β): the lemma above. **Read twice: it holds,** at entries that are cells too, and the clause is sound (`reviews/first-or-last-structure-check-2026-12-23.md` §7).
+2. (nat-β): the lemma above. Three readings. The first two found no fault. The third found step 2 circular and repaired it by the program for the type of a morphism (`reviews/theorem-r-new-packages-check-2026-12-23.md` §6). **The repaired step has not been read by a third party.**
 3. The comparison with BREP. **Read: the rule contains BREP, and BREP with (C3) gives it back** (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6.1). The same review found a second loss without (nat): the type of a morphism has no clause for an opaque definition inside a signature.
 4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
 5. Lemma U and "Composites" above. **Read: they hold in both directions** (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.3). Step 2 of Lemma U was corrected after that by another reader, and the author of this section checked the correction.

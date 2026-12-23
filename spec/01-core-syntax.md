@@ -98,7 +98,7 @@ These hold for the core of this chapter with any operation symbols and any side 
 
 ## 1.6 Operation symbols and opaque definitions
 
-**Operation symbols of the kernel.** There are four: (img) and (cells) (chapter 6, §6.8), (effective) (chapter 9, §9.2) and (prod) (chapter 8, §8.0). Each says that a map which the other rules can write down is invertible, or that a family over a glued object exists. They are assumptions about 𝒦, and each chapter says what its assumption is for.
+**Operation symbols of the kernel.** There are five: (img) and (cells) (chapter 6, §6.8), (prod) and (tensor) (chapter 8, §8.0), and (effective) (chapter 9, §9.2). Each says that a map which the other rules can write down is invertible, or that a family over a glued object exists. They are assumptions about 𝒦, and each chapter says what its assumption is for.
 
 Limits, colimits, free objects and function objects are not operation symbols. They are terms of the one rule for signatures (chapter 9, §9.3). Lax functors are substitutions into a computed context (chapter 9, §9.8).
 

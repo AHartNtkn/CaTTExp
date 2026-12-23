@@ -61,7 +61,7 @@ Definition refl_at (B : Ty K) (a : Tm K) : Tm K := identity (dim K B) (boundary 
 Definition entry_marks p (mb : marks) : marks := filter (fun '(i, _) => Nat.eqb i p) mb.
 Definition entry_tags p (mb : marks) : list mark := map snd (entry_marks p mb).
 Definition cell_marks_only p (mb : marks) : bool :=
-  forallb (fun m => match m with inv | ps_mark => true | grpd _ | scheme _ => false end) (entry_tags p mb).
+  forallb (fun m => match m with inv | ps_mark => true | grpd _ | scheme _ | mix _ _ _ => false end) (entry_tags p mb).
 
 Definition cyl_ctx1 (Pb : Ctx K) p (B : Ty K) a : Ctx K := extend Pb (arr B a (var p)).
 (* ns is cut down to P: a mark that it gives to b or c is ignored, since nothing

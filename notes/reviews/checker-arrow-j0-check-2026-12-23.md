@@ -42,5 +42,5 @@ The checker's mv(c[i]; κ₀, κ₁) ≡ r is the only well-typed reading. The s
 
 | Item | Owner |
 |---|---|
-| Write mv(c[i]; κ₀, κ₁) at j = 0 in sheet §6 | "Rewrite the kernel summary sheet" |
+| Write mv(c[i]; κ₀, κ₁) at j = 0 in sheet §6 | done, in (lift) and (unit) |
 | j ≥ 1 and the residuals | "Build a runnable kernel checker and dogfood proofs" |

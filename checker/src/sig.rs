@@ -349,6 +349,9 @@ impl Checker {
     }
 
     pub(crate) fn infer_sg(&mut self, k: SgK, b: BrepId, a: &[TmId]) -> R<TyId> {
+        if matches!(k, SgK::ArrL | SgK::ArrK0 | SgK::ArrK1 | SgK::ArrKi | SgK::ArrU(_) | SgK::ArrUB(_)) {
+            return self.infer_arrow(k, b, a);
+        }
         let (last, es) = self.sig_entries(b)?;
         let n = es.len();
         let star = self.st.star;
@@ -420,6 +423,7 @@ impl Checker {
                     Ok(self.st.ty(Ty::Eqv(exp, lhs, p)))
                 }
             }
+            SgK::ArrL | SgK::ArrK0 | SgK::ArrK1 | SgK::ArrKi | SgK::ArrU(_) | SgK::ArrUB(_) => unreachable!(),
             SgK::Unit(c) | SgK::UnitB(c) => {
                 let unit = matches!(k, SgK::Unit(_));
                 let want = if unit { 2 * n + 1 } else { n + 1 };

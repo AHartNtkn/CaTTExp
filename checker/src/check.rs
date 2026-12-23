@@ -607,6 +607,21 @@ impl Checker {
                 out.push(')');
             }
             Tm::Obj(b) => out.push_str(&format!("B{}", b)),
+            Tm::Res(k, a) => {
+                let (r, nm) = match k {
+                    ResK::Cell(r) => (r, "rescell"),
+                    ResK::U(r, _) => (r, "resunit"),
+                    ResK::UB(r, _) => (r, "resunitβ"),
+                };
+                out.push_str(&format!("{}{}(", nm, if *r == Row::L { "L" } else { "R" }));
+                for (i, x) in a.iter().enumerate() {
+                    if i > 0 {
+                        out.push_str(", ");
+                    }
+                    self.pp_into(*x, out, depth + 1);
+                }
+                out.push(')');
+            }
             Tm::Sg(k, b, a) => {
                 let nm = match k {
                     SgK::Car(j) => format!("U{}", j),
@@ -616,6 +631,12 @@ impl Checker {
                     SgK::NatB(_) => "natβ".into(),
                     SgK::Unit(_) => "unit".into(),
                     SgK::UnitB(_) => "unitβ".into(),
+                    SgK::ArrL => "dlift".into(),
+                    SgK::ArrK0 => "dlift0".into(),
+                    SgK::ArrK1 => "dlift1".into(),
+                    SgK::ArrKi => "dlifti".into(),
+                    SgK::ArrU(_) => "arrunit".into(),
+                    SgK::ArrUB(_) => "arrunitβ".into(),
                 };
                 out.push_str(&format!("{}(B{}", nm, b));
                 for x in a {
@@ -840,6 +861,9 @@ impl Checker {
                 let hty = self.st.multi(h_ins.clone(), h_out);
                 if let Mm::CutC(_) = k {
                     return Ok(hty);
+                }
+                if matches!(row, Row::L | Row::R) {
+                    return Err("ε at the residual rows is |rescell(row; σ)| (sheet §6), not a primitive".into());
                 }
                 let c = self.mm(Mm::CutC(row), vec![b]);
                 let rc = self.row_restrict(row, c, &h_ins, h_out, &ins, z)?;
@@ -1875,6 +1899,7 @@ impl Checker {
                 }
             }
             Tm::Sg(k, b, a) => self.infer_sg(k, b, &a),
+            Tm::Res(k, a) => self.infer_res(k, &a),
             Tm::Obj(b) => {
                 self.check_brep(b)?;
                 Ok(self.st.star)
@@ -4216,7 +4241,8 @@ impl Checker {
             // (opq-mark): the marks stored when the definition was made opaque
             Tm::Opq(o, _) => self.st.opqs[o as usize].inv,
             Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
-            // ε of (GB-cut_{ρ,0}) is invertible (chapter 8 §8.3)
+            // ε of (GB-cut_{ρ,0}) at the pair and unit rows is invertible (chapter 8
+            // §8.3); at the residual rows ε is |rescell|, refused as a primitive
             Tm::MM(Mm::CutE(_), _) => true,
             // DESC₀: the square is invertible
             Tm::MM(Mm::Gsq(_), _) => true,

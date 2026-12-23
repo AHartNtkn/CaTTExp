@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Continues `kernel-without-marks.md` (called **N** here). This is the draft of the spec change. **The spec is not changed until the independent checks have passed.** N has had one check and an attack at degenerate instances. Their repairs are in N. Its basic rules were then simplified (N §1.1): arrows stay as they are, and one rule makes ≡-cells. This note uses the revised rules. It is argument level and **unchecked** throughout. (P) is the proposed kernel, (M) the present one.*
 
+> **§5 checked 2026-12-23** (`reviews/kernel-without-marks-conservativity-check-2026-12-23.md`). Theorem 5.1 holds under two more assumptions: no label `mix` that depends on b or c in the motive of (ind) (C1), and fibration types in contexts only about variables (C2). The direction open in §5.3 is in `marks-to-equiv.md`: argued except for nested binders whose reasons disagree.
+
 ## 0. Result
 
 - **Every current rule has a counterpart** (§2). About twenty rules and most of the evidence grammar go. What is new: the types ≡, refl, one rule (path), and five types for the fibration structures.

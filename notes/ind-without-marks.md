@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger S101. By "Find unbiased rules for the kernel", on the rules of `kernel-without-marks.md` §1.1. [argued, unchecked, except where a Rocq name is given. The Rocq file is `rocq/CylinderMoves.v`. It takes the rule as an interface over Rocq types.]*
 
+> **Checked 2026-12-23** (`reviews/ind-without-marks-check-2026-12-23.md`). The rules hold: one inverse is enough, substitution needs no side condition, and (coh≡) can go at types over ≡. **The model of Proposition 3 does not interpret CaTT's operation case.** A corrected model there shows that no bound on the dimension is enough. No single dimension is needed, though: the witness in dimension n + 1 gives it in dimension n. Points I1–I7 are for the author.
+
 ## 0. Answers
 
 | Question | Answer |

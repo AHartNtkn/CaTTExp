@@ -94,7 +94,15 @@ A map K(Z) → A over I is exactly a triple, by the colimit's universal property
 
 *(An earlier proof worked at the points of K(Z) and then used the core and Lemma D⁻. It was correct, `reviews/collage-rule-check-2026-12-22.md` §1, and is replaced because Proposition 5 needs less.)*
 
-**The collage of any bifibration** [rewritten 2026-12-23, unread in this form]. Let H → X × Y be a bifibration, and form K(H) from X, Y and H as K(Z) is formed from Z₀, Z₁ and H_Z. Then K(H) → I has fibres X and Y and crossing arrows H. The fibres are step 1. For the arrows out of X, glue P over K(H) by DESC₀ from [I, X] → X over X, from H over Y, and from the transition (f, u) ↦ f^*u. As in Proposition 5, step 5, there is a preserving map θ : P → i_X ↓ 1_{K(H)}, f ↦ i_X f and u ↦ λ_u. The identity section of P gives a preserving map back, by the free property of i_X ↓ 1_{K(H)}. The two cancellations are step 6 there. So the crossing arrows are the fibre of P over Y, which is H. This supplies the hom formula that `dj-over-l.md` §16.2 needed for cocartesian t only. No new rule is used.
+**The collage of any bifibration** [rewritten 2026-12-23; checked, `reviews/small-certificates-collage-tr-lift-check-2026-12-23.md` §2, with B1 and B2 applied]. Let H → X × Y be a bifibration, and form K(H) from X, Y and H as K(Z) is formed from Z₀, Z₁ and H_Z. Then K(H) → I has fibres X and Y and crossing arrows H. The fibres are step 1. For the arrows out of X, glue P over K(H) by DESC₀ from [I, X] → X over X, from H over Y, and from the transition (f, u) ↦ f^*u. K(H) also inverts the fillers over Q_s and Q_t, so DESC₀ asks that P's transport be `inv` there:
+- over Q_s, at (a, u): g ↦ g^*(a^*u) against g ↦ (a g)^*u, `inv` because cartesian lifts compose;
+- over Q_t, at (u, b): f ↦ f^*(b_! u) against f ↦ b_!(f^*u), `inv` by the exchange law of the bifibration. This is the only place where H is used as a *bi*fibration.
+
+As in Proposition 5, step 5, there is a preserving map θ : P → i_X ↓ 1_{K(H)}, f ↦ i_X f and u ↦ λ_u. The identity section of P gives a preserving map ψ back, by the free property of i_X ↓ 1_{K(H)}. The cancellations:
+- θψ fixes the identity section of the free fibration, so it is 1, as in step 6 there;
+- ψθ is checked on the pieces, since P is not yet known to be free. Over X it fixes the identity section of [I, X], which is free over X. Over Y, ψθ(u) is the transport of 1_x along λ_u, which is (1_x)^*u ≅ u. The two agree over λ by naturality of that transport, and step 3 there gives ψθ ≅ 1.
+
+So the crossing arrows are the fibre of P over Y, which is H. This supplies the hom formula that `dj-over-l.md` §16.2 needed for cocartesian t only. No new rule is used.
 
 **Proposition 2.** Given the other rules, (COLL) for every Z and (EF) for every W are equivalent, where (EF) is the conclusion of (EQ-pt).
 
@@ -228,7 +236,7 @@ over its **source** copy of K. Both sides are lax commas.
 | (EQ-pt): its derivation | checked twice, `reviews/eq-pt-derivation-check-first-reader-2026-12-22.md` and `reviews/eq-pt-derivation-check-a-2026-12-22.md` |
 | (EQ-pt): soundness in the models, (D)^k | checked, `reviews/eq-pt-check-2026-12-22.md` |
 | §4.1, Lemma 4 and Proposition 5 | checked, `reviews/collage-without-sub-check-2026-12-22.md` |
-| The collage of any bifibration, §4 | the pointwise proof was checked; the rewritten one is unread |
+| The collage of any bifibration, §4 | checked, `reviews/small-certificates-collage-tr-lift-check-2026-12-23.md` §2 |
 | §2 Step 2, §3's finite premise, Propositions 1–3 | checked, `reviews/collage-rule-check-2026-12-22.md` |
 | (EXP), §6 | unchecked |
 | The groupoid core, §8 | checked, repairs applied and read a second time |

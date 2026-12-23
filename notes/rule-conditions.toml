@@ -29,7 +29,7 @@ none = "The premise is the typing of σ. Each operation symbol has its own entry
 
 [[rule]]
 name = "coh"
-read = "d61a3bfc3c31"
+read = "cf3aec86a38d"
 proof = "notes/pseudo-vs-gray.md"
 proves = "Theorem 2 (two-tier L, (∞,ω) models), conditional."
 conditions = [
@@ -227,14 +227,20 @@ conditions = [
 
 [[rule]]
 name = "unit"
-read = "609e7c8d93c0"
-proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
-proves = "gives only that [υ] is idempotent"
-none = "It is an instance of uniqueness of morphisms out of the first, or into the last, structure."
+read = "8a5b59bdb7e7"
+proof = "notes/reviews/sheet-as-one-design-s2-check-2026-12-23.md"
+proves = "The clause [f ; υ] ≡ f does, and it is enough."
+where = ["**Structures in multimaps.** In two cases a structure σ may be taken in multimaps"]
+conditions = [
+  { proof = "*Lists are for cones in which the linear source is X itself.*", rule = "Δ last, a cone in which every linear source is X itself:" },
+  { proof = "*The ends of cells* must be composites and coherences for cones too, or lifts into limits.", rule = "by composites and coherences, for a cone also by lifts [–] into limits" },
+  { proof = "*One carrier is no restriction.*", rule = "Δ first, with one carrier X, unbased" },
+  { proof = "where the boundary of a cell is a pair of parallel *terms* over the earlier entries", rule = "whose boundaries are parallel terms over the earlier ones", in = "notes/brep-without-higher-cells.md" },
+]
 
 [[rule]]
 name = "nat"
-read = "9dc8df82f20c"
+read = "671dcda937b7"
 proof = "notes/theorem-r-proof.md"
 proves = "**Corollary 5.0 ((nat) is sound).**"
 conditions = [
@@ -242,24 +248,16 @@ conditions = [
   { proof = "**What is not needed.** The category of Σ-structures need be neither presentable nor complete.", rule = "Δ any signature" },
   { proof = "The premise of (nat) is over exactly Γ, Σ.", rule = "c is any term whose context is exactly Γ, Δ", in = "notes/ad-hoc-primitives.md" },
   { proof = "h is always a morphism, never a cell between morphisms.", rule = "h : σ → τ", in = "notes/ad-hoc-primitives.md" },
+  { proof = "State (nat) and (nat-β) for a multimap or a cell c between multimaps, with the type that the program gives:", rule = "c : a → b  or  c : a ≡ b,   a, b between such multimaps", in = "notes/reviews/opaque-unfolding-check-2026-12-23.md" },
 ]
 
 [[rule]]
 name = "nat-β"
-read = "5f47586540ee"
+read = "e08c36454d8f"
 proof = "notes/theorem-r-proof.md"
 proves = "**(nat-β) at every identity.**"
 conditions = [
   { proof = "- The clause at every 1_σ excludes the second reading.", rule = "the same c,   σ : Δ[A]", in = "notes/ad-hoc-primitives.md" },
-]
-
-[[rule]]
-name = "shape"
-read = "50580c9279da"
-proof = "notes/brep-without-higher-cells.md"
-proves = "**Step 0. (S) is an equivalence of spaces**"
-conditions = [
-  { proof = "where the boundary of a cell is a pair of parallel *terms* over the earlier entries", rule = "whose boundaries are parallel terms over the earlier ones" },
 ]
 
 # ---- The full image (chapter 6 §6.8) ----
@@ -308,18 +306,14 @@ conditions = [
 ]
 
 [[rule]]
-name = "A1"
-read = "f09f06f9889b"
-proof = "notes/marks-soundness.md"
-proves = "**A1** (I → ⊤ inv)."
-none = "It is about one map."
-
-[[rule]]
-name = "C1′"
-read = "6ffd7fd7b401"
-proof = "notes/marks-soundness.md"
-proves = "**C1′** (the gap-marked tensor → A × W inv)."
-none = "It holds for all A and W."
+name = "prod"
+read = "e49cc2ff2157"
+proof = "notes/reviews/product-comparison-check-2026-12-23.md"
+proves = "It is the case n = 2 of (prod), which has (A1) as n = 0."
+conditions = [
+  { proof = "**C1′** (the gap-marked tensor → A × W inv).", rule = "m has mix(P|Q) at every cut", in = "notes/marks-soundness.md" },
+  { proof = "So the family has to be read in order of n.", rule = "so the cases are read in order of n", in = "notes/rules-from-wanted-results.md" },
+]
 
 [[rule]]
 name = "identities at every gap"
@@ -498,14 +492,14 @@ conditions = [
 
 [[rule]]
 name = "DESC"
-read = "71b6479a8c10"
+read = "dc50bdafa077"
 proof = "notes/descent-and-what-it-gives.md"
 proves = "**(DESC) Gluing along a cell of type T**, for T one of → and ≡."
 conditions = [
   { proof = "At T = → the map e is **arbitrary**: no Inv of its comparison.", rule = "(e any map over A)" },
   { proof = "and, if T is ≡, Inv(e).", rule = "and, if T is ≡, Inv(e)" },
   { proof = "**Levels k ≥ 1, for any two fibrations.**", rule = "It holds for **any** two fibrations over S_T, not only glued ones" },
-  { proof = "The same rule holds for Fib⁻, the cartesian fibrations", rule = "Its images (DESC)ᶜᵒ and (DESC-maps)ᶜᵒ, for cartesian fibrations with T E := X ↓ p, are assumed too" },
+  { proof = "The same rule holds for Fib⁻, the cartesian fibrations", rule = "The sign v ∈ {+, −} is a parameter of descent." },
 ]
 
 # ---- Transport and fibrations (sheet §11) ----
@@ -575,7 +569,7 @@ conditions = [
 
 [[rule]]
 name = "DESC-maps"
-read = "ad2096ce039a"
+read = "971f76ad3f19"
 proof = "notes/reviews/descent-maps-finite-form-check-2026-12-23.md"
 proves = "Right, with one repair (D1-a, the side of the parameter) and one precision (D1-b, how Inv is an entry)."
 conditions = [

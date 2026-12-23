@@ -404,7 +404,7 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 |---|---|---|
 | A. Readers | all "derivable" | §§2, 3: done. A sample of §4: "Verify the repaired inner interchange proof" |
 | B. The gap D-1 in Proposition D, `groupoid-on-the-right.md` §9, for k ≥ 3 | D18 | "Review the conservativity reduction proof" |
-| C. The free ω-equivalence: **written out**, `literature-rows-written-out.md` §§1, 2. Left there: composites, and in what sense it is contractible | D22, D23, D24, D31 | this thread |
+| C. The free ω-equivalence: **written out**, `literature-rows-written-out.md` §§1, 2. Left there: two out of three, and in what sense it is contractible | D22, D23, D24, D31 | this thread |
 | D. An object from its homs: a sub-object with chosen arrows, and the homs of the realisation of a Segal family | A19, C20, C21, C22, D32, D33, E4, H2 | "Extend classifiers and fibration colimits" |
 | E. Exponentiable functors: derive the right adjoint, or show that it needs a wider clause | B30 | "Make the kernel uniform in CaTT style" |
 | F. The lax functor classifier: **written out** for 2-categories as targets, §3 there, and in ch. 9. Left: n ≥ 3 | D1, D2, D3 | this thread |

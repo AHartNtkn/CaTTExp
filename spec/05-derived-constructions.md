@@ -165,6 +165,15 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
 
 A missing, impure or ill-typed entry makes the premise fail. Since Θ is closed and keys do not change under substitution, P_Φ is stable under substitution. Two tables give different shapes. They are related by a map of shapes τ, with comparisons θ_w : P_Φ(w) ⇝ P_Φ′(w)[τ], built by recursion on dimension from pure comparisons over S(Q). These are ordinary terms. *Kernel reading of §0.5:* the kernel chooses nothing beyond the formula of §5.4.1 for the type of a leg, which fixes the bracketing of its whiskers once and for all.
 
+**(Fill), for either chooser** (`notes/reviews/g-loops-all-shapes-2026-12-22.md` §8, PR 2516). Every filler inserted for coh_{Q,B}, whether by the elaborator into a table or by any other producer, is a **function of (Q, B) alone**. It is used by substitution and never chosen per occurrence. Within it:
+- (LF): intra-hom side-by-side pastings are left-first;
+- (Late) = (LF-χ): each across-object interchanger stands after every layer it can pass;
+- (T-1): interchangers tied for last are ordered inside-out, then left-first.
+
+Cocone, which is defined by O, reads these through O. With displayed fillers, (Fill) is a syntactic check on the elaborated index.
+- *Evidence (dimension-3 search, `tools/label_collision_dim3.py`, depth 4, 30,818 words).* Late with T-1 gives 0 label mismatches. Early, chosen per scheme, gives mismatches whose labels contain legs, so Proposition C would also need (A) for whiskers by leg composites. A per-occurrence choice gives 704 collisions, which are Example X. So **late is the right choice, not just an admissible one**, and per-occurrence choice is excluded.
+- *Why per scheme suffices in the current ≈.* Aligned heads of w and w′ share a scheme, since ≈ relates distinct atoms only through clause (ii), to 1. The position rule keeps the labels index-only wherever the choice is not made per scheme.
+
 **Surface conditions on tables.** The surface's faithfulness argument (Theorem G, `notes/reviews/desc-cocone-route-check-2026-12-22.md` §4.6) uses these, about the elaborator's one global table:
 - (F1) one entry per head;
 - (F1≈, D2) if B ≈ B′, then Φ(Q, B) and Φ(Q, B′) are joined by a decorated comparison over S(Q). This follows from (F2) by Proposition C, since (F2) is deterministic;

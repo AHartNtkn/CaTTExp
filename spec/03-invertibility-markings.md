@@ -189,7 +189,7 @@ Let t be a cell between maps B → C with hd(t) ≥ 1. Let ev_B be the universal
 
 > **Proposition 3.4.1.** If □_t is invertible, then y ⊗ t is invertible for every cell y with hd(y) ≥ 1 composed before t. Conversely ev_B is such a cell.
 
-*Proof* [argued, unchecked]. `notes/kernel-without-marks.md` Proposition 4.1. A d-cell y into B, over W, is an arrow between maps W ⊗ Dᵈ⁻¹ → B through the collapse Dᵈ⁻¹ ⊗ D¹ → Dᵈ. So it is ev_B restricted along a map, and y ⊗ t is a restriction of □_t, up to the shape-pair row of chapter 8 and a coherence over a disk. ∎
+*Proof* [argued, read: `notes/reviews/kernel-without-marks-check-2026-12-23.md` §2, `notes/reviews/ps-as-inverse-step-3-reading-2026-12-23.md`]. `notes/kernel-without-marks.md` Proposition 4.1. A d-cell y into B, over W, is an arrow between maps W ⊗ Dᵈ⁻¹ → B through the collapse Dᵈ⁻¹ ⊗ D¹ → Dᵈ. So it is ev_B restricted along a map, and y ⊗ t is a restriction of □_t, up to the shape-pair row of chapter 8 and a coherence over a disk. ∎
 
 So the rules for `ps` are lemmas:
 ```

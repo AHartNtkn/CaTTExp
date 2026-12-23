@@ -1,6 +1,6 @@
 # Three lost results that a user wants, proved with the present rules
 
-*2026-12-23, ledger S108 (e). By "Find what was smuggled into the kernel", from the check of `lost-results-triage.md` (`reviews/lost-results-triage-check-2026-12-23.md`). Argument level, **unchecked**. The triage first sorted A and B under "not wanted", and C is a part of the old (T-init) and (T-coprod) that was not covered. I = ⟦D¹⟧. Core_k(Y) is the (∞,k)-core of `wanted-rows-derivations.md` §7, so Core₀ is the groupoid core. An n-category is `trunc n` in the sense of §4 there. (U1) is universality for pseudo pushouts, `descent-and-what-it-gives.md` §5, and (U1)⁻ is its form for cartesian fibrations.*
+*2026-12-23, ledger S108 (e). By "Find what was smuggled into the kernel", from the check of `lost-results-triage.md` (`reviews/lost-results-triage-check-2026-12-23.md`). Argument level, **read, and all results hold** (`reviews/colimits-fibre-by-fibre-check-2026-12-23.md`). The triage first sorted A and B under "not wanted", and C is a part of the old (T-init) and (T-coprod) that was not covered. I = ⟦D¹⟧. Core_k(Y) is the (∞,k)-core of `wanted-rows-derivations.md` §7, so Core₀ is the groupoid core. An n-category is `trunc n` in the sense of §4 there. (U1) is universality for pseudo pushouts, `descent-and-what-it-gives.md` §5, and (U1)⁻ is its form for cartesian fibrations.*
 
 ## 0. Outcome
 
@@ -105,4 +105,4 @@ When the Aᵢ are groupoids this is the Proposition of `descent-and-what-it-give
 
 | Item | Owner |
 |---|---|
-| A reading of §§1–3 | requested from the coordinator |
+| A reading of §§1–3 | done, `reviews/colimits-fibre-by-fibre-check-2026-12-23.md`. Its precisions for A and C: finite limits of (∞,k)-categories are (∞,k)-categories; Core preserves finite coproducts, since a map from a groupoid into A ⊔ B splits; the two fixed points in the proof of C are by Lambek's lemma; (gen) is derived from (cells) |

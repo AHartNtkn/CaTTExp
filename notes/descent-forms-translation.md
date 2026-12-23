@@ -1,5 +1,7 @@
 # The two forms of descent translate into each other: what carries over
 
+> **Reading path:** The forms compared here are both earlier than [`descent-is-effectivity.md`](descent-is-effectivity.md). Kept because Theorem R, T5 and the sheet cite §1 for the carry-over of soundness and canonicity.
+
 *2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request, ledger S109. Argument level; §3 and §1 read (`reviews/descent-forms-translation-argued-lines-check-2026-12-23.md`). K₁ is the kernel with (DESC) and (DESC-maps). K₂ has (universal) and (effective) of `descent-comparison-form.md` §1 in their place, at the cylinder and at ≡, at both variances. ((universal) at ≡ is a theorem of K₀, so K₂ with it or without it is the same kernel. Since then (universal) at → and the variance v = − are theorems too, `descent-is-effectivity.md`, and the sheet has (effective) alone. K₂ as described here contains it and the derived symbols, so what is said of K₂ holds for the sheet.) K₀ is the common part. It contains the clause of (lift) and (unit) for arrows into a limit (sheet §6, ledger S113), which (C2) uses.*
 
 ## 0. Result

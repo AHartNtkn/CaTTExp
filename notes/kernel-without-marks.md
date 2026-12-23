@@ -42,7 +42,7 @@
 
 ### 1.1 The rules
 
-*Revised 2026-12-23, after `ind-without-marks.md` §§3–5 and the attack at degenerate instances (`reviews/kernel-without-marks-degenerate-instances-2026-12-23.md`, P1–P17). The first version gave coherences of the coherence case the type t ≡ u, and had |·| as a primitive. The two versions are interderivable (`ind-without-marks.md` §3.1, unchecked).*
+*Revised 2026-12-23, after `ind-without-marks.md` §§3–5 and the attack at degenerate instances (`reviews/kernel-without-marks-degenerate-instances-2026-12-23.md`, P1–P17). The first version gave coherences of the coherence case the type t ≡ u, and had |·| as a primitive. The two versions are interderivable (`ind-without-marks.md` §3.1; checked, N1 of `reviews/kernel-without-marks-revised-check-2026-12-23.md`). That check says that §§1.1–1.2 hold, with notes N1–N4. N2 and N3 are written in below, as wording.*
 
 ```
 A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow type. For ≡, any type, and also parallel multimaps.
@@ -68,7 +68,7 @@ A **witness** says why t is invertible. There is one form for each primitive sou
 | `lift(i)` | lift θ at a row of (LIFT), k ≥ 1, with i : Inv(θ), componentwise if θ is a tuple | (LIFT-inv) |
 | `data(s, s′; l, r)` | any arrow, with s, s′ : b → a, l : s ; t ≡ 1_b, r : t ; s′ ≡ 1_a | evidence inv(t; …) |
 | `const` | the maps of (A1), (C1′), (a′), and □ of the two connections, (CONN) | the same rules |
-| `glb(…)` | □_t, with the premises of (GLB) | (GLB) |
+| `glb(…; σ)` | □_t[σ], with the premises of (GLB) in a context of their own, where U, its datum and A are bound, as b and c are in (ind). σ is the substitution into the context at hand | (GLB) |
 
 - *Every arrow term of the present kernel stays as it is,* apart from the projections t⁻ˡ, t⁻ʳ, λ, ρ. The rule (path) is the only one that makes a ≡-cell, besides refl and ind.
 - **(coh≡)** below abbreviates path(κ; coh) for a coherence κ : t → u of the coherence case, and **(inv)** abbreviates (path) with the witness `data`.
@@ -80,8 +80,8 @@ A **witness** says why t is invertible. There is one form for each primitive sou
 **Conditions.**
 - **(coh)** The context Δ is a pasting context with arrow variables only. The planar contexts of (SLOT-coh) keep the label `inv` on cell variables. The variables are arrows, and a substitution comes with an element of Inv(x[σ]) for each labelled x (`kernel-without-marks-rules.md` §4).
 - **(ind)** b and c are fresh, and a and B do not mention them. With both ends fixed, every c : a ≡ a would be refl.
-- **The motive A** is a cell type, a multimap type, or a fibration type (`kernel-without-marks-rules.md` §3). It is not ⋆. An object that depends on c would be new strength, and no soundness row has it (P9). `ind-without-marks.md` §1.1 would allow it. This is an open item and not a rejection.
-- **Entries with a fibration structure.** If b : B carries elements of fibration types, they are moved with it: the premise gives d at one choice of them, and ind gives the conclusion at any choice at the end b₀. This is the present clause of (CYL-ind). It is sound because the five types are properties.
+- **The motive A** is a cell type, a multimap type, or a fibration type (`kernel-without-marks-rules.md` §3). It is not ⋆ (P9), and nothing is lost by that: the constant object d, with comp := refl, already satisfies the rule at ⋆, and any other value would be ≡ to d (`canonicity-without-marks.md` Prop. 4, unchecked).
+- **Entries with a fibration structure.** If b : B carries elements of fibration types, they are moved with it: the premise gives d at one choice of them, and ind gives the conclusion at any choice at the end b₀. This is the present clause of (CYL-ind). The fibration types are Cocart, Cart, Dist, DistPres and CC, and no others. It is sound because these five are properties.
 - **(path)** In `data`, l and r are ≡-cells, and s and s′ need not be equal. With arrows in their place every adjunction would be an equivalence.
 - **(LIFT)** The witness `lift(i)` is available in every row at k ≥ 1, FULL included. The lift of a ≡-cell c is path(lift |c|; lift(c, refl)), so it agrees with the lift of |c|.
 - **Signatures.** An entry of type ≡ is a (CELL), between cells S → T, with a base part of type ≡. An equivalence between objects is given by operations and cells, never by an entry S ≡ T. Such an entry would give A ≡ B for all A and B (P4).

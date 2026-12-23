@@ -64,6 +64,25 @@ So the rule needs both clauses as schemes over all dimensions, as coh is. That i
 
 I agree. Composition as the operation case removes the (HR) squares as an input. The one condition, "contracts" for planar contexts with object equivalences as edges, is the same point that §5 of `one-pasting-rule.md` makes, and that I found sound (review §1). It must be in the rule text.
 
+## 4a. F1 of `kernel-combination-attack.md`: canonicity uses (nat) only where it can be stated
+
+F1 concerns (nat) "one level up" in the *morphism*: S(k) for a cell k : h ⇒ h′ between morphisms of structures. For S(X) = X ⊗ A and k directed, it does not exist. Canonicity never uses it at a directed k:
+- *§10.2 and my §3.* (nat) is applied along the morphism g : (A, σ, 1_σ) → (B, τ, h), a 1-morphism, to terms of higher dimension (δ, θ). That needs S(g) and T(g) for a morphism g only, which every linear S has. "Every dimension" in §3 is the dimension of the *term*, not of the morphism, so it is untouched by F1.
+- *Theorem R in Gl^J (§9.1).* Cells between morphisms arise only as the transitions of a J-point. These are invertible by (B2), so S(k) is needed only at k of type ≡, which exists for X ⊗ A.
+- *§10.3.* The cells of (unit), [σ] and (nat-β) are joined in Lemma U's contractible object, with no cell between morphisms.
+
+So F1's repair, which restricts (nat) at cells between morphisms to type ≡, removes nothing that canonicity uses.
+
+## 4b. §11 (PR 3066)
+
+**It holds, with one precision (Q1).**
+- *§11.2, any two fibrations.* Right: a glued fibration is componentwise whatever produced it, and σ has type ≡ at both T, so D1 is met.
+- *Q1, the cartesian variance.* "Gl has D, since G ∘ D ≅ D ∘ G" needs D to act on the syntactic category, i.e. that the kernel's syntax is self-dual under reversing cells of every dimension. That is not established: D reverses 1-cells, so it exchanges first and last structures and the conditions on targets and sources (`ad-hoc-primitives.md` §2.3 says the ambient has no such duality). It is also not needed. The componentwise argument of `canonicity-descent-and-image.md` §1.1 runs verbatim for Fib⁻, with X ↓ p in place of p ↓ X. It needs only that G preserves the lax cotensor in that orientation, which is D2 in its second form. *Write-in:* replace the D sentence by this.
+- *§11.3, (DESC-tr).* Right: it is derived, and goes as a row once ported.
+- *§11.4, the cone shape (F).* Right. G does not preserve these limits (G(Y^A) is closed maps, against all maps G A → G Y), so the row is not componentwise. The glued value is the terminal object over G(U_syn), which exists by presentability as in §2 above.
+- *§11.5, (full).* Right. One remark: since P3, Img(g) is a first structure whose existence in C is a factorisation and not an INIT instance. It is still componentwise in Gl, because an initial glued structure is (I_C, I_syn, the unique map I_C → G I_syn), and G I_syn is a C-structure. The structure cell is determined by O8.
+- *§11.6.* Right.
+
 ## 5. Open, with owners
 
 | Item | Owner |
@@ -71,4 +90,5 @@ I agree. Composition as the operation case removes the (HR) squares as an input.
 | "at cells of every dimension" in (nat) and (nat-β) | "Make the kernel uniform in CaTT style" |
 | "contracts" for planar contexts with object equivalences, in the rule text | "Make the kernel uniform in CaTT style", "Settle chapter 8's multimap judgment" |
 | The apex clause of §9.1, read | a reader other than CCB and this thread, since I did not read it here |
+| Q1: replace the duality sentence of §11.2 by the direct argument for Fib⁻ | CCB |
 | §6.3: last structures exist in C, with entries that are cells | the owner of `ad-hoc-primitives.md` §2.3, check item 4 |

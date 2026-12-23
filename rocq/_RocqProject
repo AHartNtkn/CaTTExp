@@ -257,6 +257,8 @@ Core/FactorisationForm.v
 Core/InvertibleLiftEquiv.v
 Core/GroupoidFibrations.v
 Core/TopGroupoid.v
+Core/FramesNat.v
+Core/FramesUnit.v
 Core/Desc.v
 Core/DescExamples.v
 Core/DescUniversalExamples.v
@@ -290,6 +292,8 @@ Core/StructuresDual.v
 Core/FormerAlongEqv.v
 Core/TurnTwice.v
 Core/StructuresDualExamples.v
+Core/StructuresDualBeta.v
+Core/StructuresDualNatBeta.v
 Core/GrpdNatural.v
 Core/LastEntries.v
 Core/CarrierDataExamples.v
@@ -298,6 +302,9 @@ Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
 Core/PlanarTreeExamples.v
+Core/ContractDualPlanar.v
+Core/ContractDualPlanarCases.v
+Core/ContractDualPlanarExamples.v
 Core/MultimapNatural.v
 Core/PlanarNatural.v
 Core/PlanarRigid.v

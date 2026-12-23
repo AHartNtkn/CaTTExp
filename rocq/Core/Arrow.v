@@ -37,14 +37,23 @@
    [p, q, r][0] ≡ p, [p, q, r][1] ≡ q (ar_cell a c 0, 1) and
    mv([p, q, r][i]) ≡ r (ar_cell a c 2), where mv moves the square along the
    first two cells, by induction on them ([move_sq], InductionEvery's J).
+   Only c = 0, no inputs after I, is accepted. Reading c in the last gap is
+   right only there: for Y⃗ nonempty, c stands after Y⃗ in that reading, but
+   s[i] and t[i] have i before Y⃗, so they are directed cells outside the last
+   gap, while the sheet has all of them in one gap before Y⃗. The rows for
+   c ≥ 1 wait on the gap in the type (S127; review of PR 3734).
    Which D are accepted is restricted: the sheet accepts every D for which
    c[i] : D(s, t; c[0], c[1]) at the generic c is an operation of SC; here
    only D = the square above is accepted ([boundary_ok]), which is the type
    of [at_arrow] at the generic c (ArrowExamples' at_arrow_typed; the other
    square is refused there). So the rows are a subset of the sheet's.
 
+   (unit) and (unit-β) (ar_unit, ar_unit_beta), as for (shape): the generic
+   (γ, κ₀, κ₁, κᵢ), with γ : s → t, is contracted to ([p, q, r], the cells of
+   (lift)), and the index displays D and the type C over them, as a coherence
+   carries its type (no condition on C).
+
    Not here yet:
-   - (unit) and (unit-β) at j = 1, which contract (c, κ₀, κ₁, κᵢ);
    - j ≥ 2, where s and t are cells and ∂ᵢ is the Gray boundary of ∂(1, j);
    - gaps: the sheet's "in the gap after X⃗" is not read (Core has no gaps);
    - joining Core/Kernel.v. The rows have the form a former of the kernel
@@ -54,9 +63,9 @@ From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.ShapeInputs Core.InductionEvery.
 Import ListNotations.
 
-Inductive ar_name := ar_lift (a c : nat) | ar_cell (a c e : nat).
+Inductive ar_name := ar_lift (a c : nat) | ar_cell (a c e : nat) | ar_unit (a c : nat) | ar_unit_beta (a c : nat).
 Definition ar_eqb x y := match x, y with
-  | ar_lift a c, ar_lift a' c' => Nat.eqb a a' && Nat.eqb c c'
+  | ar_lift a c, ar_lift a' c' | ar_unit a c, ar_unit a' c' | ar_unit_beta a c, ar_unit_beta a' c' => Nat.eqb a a' && Nat.eqb c c'
   | ar_cell a c e, ar_cell a' c' e' => Nat.eqb a a' && (Nat.eqb c c' && Nat.eqb e e')
   | _, _ => false end.
 Lemma ar_eqb_sound x y : ar_eqb x y = true -> x = y.
@@ -94,7 +103,7 @@ Definition ar_ctx a c (D : Ty K) : Ctx K := extend (ar_base a c) D.
 (* Which displayed types are accepted. The sheet: those D for which c[i] : D(s, t; c[0], c[1]),
    at the generic c, is an operation, which SC checks. That check needs cells at two vertices
    of a planar tree (above); until it is in, D is accepted only if it is the square. *)
-Definition boundary_ok a c (D : Ty K) : bool := eqb_ty K eqK D (square a c).
+Definition boundary_ok a c (D : Ty K) : bool := Nat.eqb c 0 && eqb_ty K eqK D (square a c).
 
 (* The tree with a cell at the vertex and a point at the leaf: objects X⃗
    (0 … a−1), D (a), Y⃗ (a+1 … a+c), A (a+c+1), f, g : (X⃗, D, Y⃗ ▸ A)
@@ -151,6 +160,24 @@ Definition move_sq (base : list (Tm K)) (c0 c1 p q k0 k1 m : Tm K) : Tm K :=
   J cell mv_base (arr Hb (var 4) (var 5)) (var 9) mo_right (sl (base ++ [p; c1])) m1 q k1.
 
 Definition lift_ar a c (D : Ty K) : Tm K := former (self (ar_lift a c)) (d_ty D d_nil) (ids (len (ar_ctx a c D))).
+Definition cell_ar a c (D : Ty K) e : Tm K := former (self (ar_cell a c e)) (d_ty D d_nil) (ids (len (ar_ctx a c D))).
+(* The cell κ_e for a cell γ : s → t, given κ₀ and κ₁ for e = i (2) *)
+Definition kappa a c (D : Ty K) (gamma k0 k1 : Tm K) (e : nat) : Ty K :=
+  let n := a + c in let s := var (n + 1) in let t := var (n + 2) in
+  match e with
+  | 2 => let base := [XY mm a c; var n; rs a c s 0; rs a c t 0; rs a c s 1; rs a c t 1; rs a c s 2; rs a c t 2] in
+         eqv D (move_sq base (at_point a c s t gamma 0) (at_point a c s t gamma 1) (var (n + 3)) (var (n + 4))
+                  k0 k1 (at_arrow a c s t gamma)) (var (n + 5))
+  | _ => eqv (arr (M a c) (rs a c s e) (rs a c t e)) (at_point a c s t gamma e) (var (n + 3 + e)) end.
+(* The context of (unit): the arity, then γ : s → t (n+6) and κ₀, κ₁, κᵢ (n+7 … n+9) *)
+Definition unit_ctx a c (D : Ty K) : Ctx K :=
+  let n := a + c in let g := var (n + 6) in
+  fold_left extend [arr (FI a c) (var (n + 1)) (var (n + 2)); kappa a c D g (var 0) (var 0) 0; kappa a c D g (var 0) (var 0) 1;
+                           kappa a c D g (var (n + 7)) (var (n + 8)) 2] (ar_ctx a c D).
+(* The contraction (γ, κ) ↦ ([p, q, r], the cells of (lift)) *)
+Definition lift_sub a c (D : Ty K) : Sub K :=
+  sl (map var (seq 0 (len (ar_ctx a c D))) ++ [lift_ar a c D; cell_ar a c D 0; cell_ar a c D 1; cell_ar a c D 2]).
+
 Definition ar_rows (b : ar_name) (ix : Data K) : option (row K) :=
   let n a c := a + c in
   match b, ix with
@@ -160,19 +187,20 @@ Definition ar_rows (b : ar_name) (ix : Data K) : option (row K) :=
                 result := arr (FI a c) (var (n a c + 1)) (var (n a c + 2)) |}
       else None
   | ar_cell a c e, d_ty D d_nil =>
+      if boundary_ok a c D && Nat.ltb e 3 then
+        Some {| premises := [is_ty (ar_base a c) D]; arity := ar_ctx a c D;
+                result := kappa a c D (lift_ar a c D) (cell_ar a c D 0) (cell_ar a c D 1) e |}
+      else None
+  | ar_unit a c, d_ty D (d_ty C d_nil) =>
       if boundary_ok a c D then
-        let s := var (n a c + 1) in let t := var (n a c + 2) in let L := lift_ar a c D in
-        let cellk k := former (self (ar_cell a c k)) (d_ty D d_nil) (ids (len (ar_ctx a c D))) in
-        match e with
-        | 0 | 1 => Some {| premises := [is_ty (ar_base a c) D]; arity := ar_ctx a c D;
-                result := eqv (arr (M a c) (rs a c s e) (rs a c t e)) (at_point a c s t L e) (var (n a c + 3 + e)) |}
-        | 2 =>
-            (* [p, q, r][i] ≡ r, the left side moved along the cells at 0 and 1 *)
-            let base := [XY mm a c; var (n a c); rs a c s 0; rs a c t 0; rs a c s 1; rs a c t 1; rs a c s 2; rs a c t 2] in
-            Some {| premises := [is_ty (ar_base a c) D]; arity := ar_ctx a c D;
-                result := eqv D (move_sq base (at_point a c s t L 0) (at_point a c s t L 1) (var (n a c + 3)) (var (n a c + 4))
-                                         (cellk 0) (cellk 1) (at_arrow a c s t L)) (var (n a c + 5)) |}
-        | _ => None end
+        Some {| premises := [is_ty (ar_base a c) D; is_ty (unit_ctx a c D) C];
+                arity := extend (unit_ctx a c D) (subst_ty C (lift_sub a c D)); result := C |}
+      else None
+  | ar_unit_beta a c, d_ty D (d_ty C d_nil) =>
+      if boundary_ok a c D then
+        let C1 := subst_ty C (lift_sub a c D) in let m := len (ar_ctx a c D) in
+        Some {| premises := [is_ty (ar_base a c) D; is_ty (unit_ctx a c D) C]; arity := extend (ar_ctx a c D) C1;
+                result := eqv C1 (former (self (ar_unit a c)) ix (sub_extend (lift_sub a c D) (var m))) (var m) |}
       else None
   | _, _ => None end.
 End Arrow.

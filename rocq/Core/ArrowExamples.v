@@ -41,13 +41,17 @@ Definition at_ a c f g h e := at_point n_st n_mm n_rule a c f g h e.
 Example arity_ok : map (fun '(a, c) => ctx_ok (G a c)) [(0, 0); (1, 0); (0, 1); (1, 1)] = [true; true; true; true].
 Proof. vm_compute. reflexivity. Qed.
 (* [p, q, r] : s → t *)
-Example lift_typed : map (fun '(a, c) => checks (G a c) (L a c) (arr (FI a c) (s a c) (t a c))) [(0, 0); (1, 0); (0, 1); (1, 1)]
-  = [true; true; true; true].
+Example lift_typed : map (fun '(a, c) => checks (G a c) (L a c) (arr (FI a c) (s a c) (t a c))) [(0, 0); (1, 0); (2, 0)]
+  = [true; true; true].
+Proof. vm_compute. reflexivity. Qed.
+(* refused with inputs after I (c ≥ 1), until the gap is in the type (S127) *)
+Example inputs_after_refused : map (fun '(a, c) => checks (G a c) (L a c) (arr (FI a c) (s a c) (t a c))) [(0, 1); (1, 1)]
+  = [false; false].
 Proof. vm_compute. reflexivity. Qed.
 (* [p, q, r][0] ≡ p and [p, q, r][1] ≡ q *)
 Definition cell_ty a c e := eqv (arr (M a c) (rs a c (s a c) e) (rs a c (t a c) e)) (at_ a c (s a c) (t a c) (L a c) e) (var (a + c + 3 + e)).
 Example ends_typed : map (fun '(a, c, e) => checks (G a c) (cell_ a c e) (cell_ty a c e))
-  [(0, 0, 0); (0, 0, 1); (1, 1, 0); (1, 1, 1)] = [true; true; true; true].
+  [(0, 0, 0); (0, 0, 1); (1, 0, 0); (1, 0, 1)] = [true; true; true; true].
 Proof. vm_compute. reflexivity. Qed.
 (* c[e] is a coherence for every cell c : s → t, here at the lift itself *)
 Example at_point_typed : checks (G 0 0) (at_ 0 0 (s 0 0) (t 0 0) (L 0 0) 0) (arr (M 0 0) (rs 0 0 (s 0 0) 0) (rs 0 0 (t 0 0) 0)) = true.
@@ -85,7 +89,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* [p, q, r][i] ≡ r, the left side moved along [p, q, r][0] ≡ p and [p, q, r][1] ≡ q *)
 Example cell_i_typed : map (fun '(a, c) => match infer name T (check_premises name T 60) (G a c) (cell_ a c 2) with
   | Some (eqv A _ r) => andb (eqb_ty name name_eqb A (Sq a c)) (eqb_tm name name_eqb r (var (a + c + 5))) | _ => false end)
-  [(0, 0); (1, 1)] = [true; true].
+  [(0, 0); (1, 0)] = [true; true].
 Proof. vm_compute. reflexivity. Qed.
 Example cell_3_refused : infer name T (check_premises name T 60) (G 0 0) (cell_ 0 0 3) = None.
 Proof. vm_compute. reflexivity. Qed.
@@ -109,4 +113,23 @@ Example square_back_refused : checks G' (lift_ar n_ar n_st n_mm n_rule 0 0 (back
 Proof. vm_compute. reflexivity. Qed.
 (* nor without the display *)
 Example undisplayed_refused : checks (G 0 0) (former (n_ar (ar_lift 0 0)) d_nil (ids 6)) (arr (FI 0 0) (var 1) (var 2)) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* (unit) at C := γ ≡ [p, q, r]: any γ : s → t with cells κ₀, κ₁, κᵢ is ≡ [p, q, r] *)
+Definition U a := unit_ctx n_st n_mm n_rule a 0 (Sq a 0).
+Definition Cu a : Ty name := eqv (arr (FI a 0) (s a 0) (t a 0)) (var (a + 6)) (L a 0).
+Definition ls a := lift_sub n_ar n_st n_mm n_rule a 0 (Sq a 0).
+Definition C1 a := subst_ty (Cu a) (ls a).
+Definition uix a := d_ty (Sq a 0) (d_ty (Cu a) d_nil).
+Example unit_ctx_ok : map (fun a => ctx_ok (U a)) [0; 1] = [true; true].
+Proof. vm_compute. reflexivity. Qed.
+Example unique_lift : map (fun a => checks (extend (U a) (C1 a)) (former (n_ar (ar_unit a 0)) (uix a) (ids (S (len (U a))))) (Cu a)) [0; 1]
+  = [true; true].
+Proof. vm_compute. reflexivity. Qed.
+Example unit_beta_typed : map (fun a => let m := len (G a 0) in
+  checks (extend (G a 0) (C1 a)) (former (n_ar (ar_unit_beta a 0)) (uix a) (ids (S m)))
+    (eqv (C1 a) (former (n_ar (ar_unit a 0)) (uix a) (sub_extend (ls a) (var m))) (var m))) [0; 1] = [true; true].
+Proof. vm_compute. reflexivity. Qed.
+(* refused: (unit) at a C that is not a type over the context *)
+Example unit_bad_C_refused : checks (extend (U 0) (C1 0)) (former (n_ar (ar_unit 0 0)) (d_ty (Sq 0 0) (d_ty (eqv star (var 11) (var 0)) d_nil)) (ids 11)) (eqv star (var 11) (var 0)) = false.
 Proof. vm_compute. reflexivity. Qed.

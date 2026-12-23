@@ -18,7 +18,7 @@ where each Sᵢ and T is a **`lim` expression**: an object over Γ, a sort, ⊤,
 
 Each operation and each cell comes with its value in t, a term t_d or t_r over Γ of the same type with t substituted, and with a cell that compares the two: d° : d ; T(!) ≡ S(!) ; t_d, and r° the same one level up. ! is the map from the variable model to t. When T[t] is ⊤, both are left out, so a signature with unbased sorts and no object over Γ in a target has none.
 
-A **model** of Δ on carriers A is a substitution σ : Δ[A/X]. A **model morphism** σ → τ has a map h_X for each sort, a cell σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d for each operation, and for each cell r a cell of type ≡ between σ_r and τ_r, moved along the earlier ones. Here T(h) is the action of the expression T on h.
+A **model** of Δ on carriers A is a substitution σ : Δ[A/X]. A **model morphism** σ → τ has a map h_X for each sort, a cell σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d for each operation, and for each cell r a cell of type ≡ between σ_r and τ_r, moved along the earlier ones. Here T(h) is the action of the expression T on h: h_X at a sort, 1 at an object over Γ, and at a limit Λ of the cone with the legs e_i ; T_i(h) and the cells r ▹ K(h), whose ends are moved by the naturality of the terms over Δ along h (derived).
 
 *Abbreviations.*
 - d invertible, for one input: the further entries s, s′ : T → S, l : s ; d ≡ 1, r : d ; s′ ≡ 1.
@@ -98,6 +98,6 @@ As on the sheet now (`spec/kernel-summary.md` §6, "The full image"), unchanged.
 
 1. The check of `brep-without-higher-cells.md` §§1–2, 4, 5.
 2. "Moved along the earlier ones by a coherence": the exact term, and that a type-checker can compute it from the entry. It depends on the coherence rule in its final form.
-3. The action T(h) of a `lim` expression on a map: at a limit whose arrows are terms over Δ it needs the cells of h, so T(h) is Λ of a cone built from them. The case of a limit with entries r : u → v is not written out.
+3. The action T(h) of a `lim` expression on a map, at limits with arrows: `brep-without-higher-cells.md` §6. It needs no new rule. Unchecked.
 4. Which derived rules quote the parts left out. A first count by name is in the spec's chapters 6 and 9, and it is done when the change is made.
-5. The form of sources over the apex is that of `core-and-points-operations.md` §2C, which is checked (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`), except for one repaired step on maps from a general W into the core. The boundary of a cell uses only the natural maps listed. Whether that list is enough is known for the instances above and for `full-by-image.md` §4.
+5. Sources over the apex and the core are checked by two readers (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`, `reviews/wanted-results-and-core-2c-check-2026-12-23.md`). The core uses (eqv), and its universal property for a general W uses (gen). Soundness is for presentable models. The boundary of a cell uses only the natural maps listed. Whether that list is enough is known for the instances above and for `full-by-image.md` §4.

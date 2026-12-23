@@ -149,7 +149,32 @@ What can still go:
 
 **The same point for S(W).** In e : S(W) → T with S(W) = μ(X; Δ′), every entry of Δ′ must have the target X. A target over Γ would need a base model.
 
-## 6. To be checked
+## 6. The action of a model morphism on a `lim` expression
+
+A model morphism h : σ → τ, with h_X : A → A′, has cells σ_d ; T(h) ≡ S(h) ; τ_d. So the rules use T(h) for every source and target of an entry. At a sort T(h) is h_X, at an object over Γ it is 1, and at a cotensor it is composition with F(h). At a limit T = ∀().Φ an entry r : u → v of Φ has ends that are built from terms over Δ. So one needs that such a term is natural along h. For a word in the operations this follows from the cells of h. For an arbitrary term it is the following lemma.
+
+> **Lemma N.** Let S and T be `lim` over Δ, t : S → T any term over Γ, Δ, and h : σ → τ a model morphism over Γ. Then there is ν_t(h) : t[σ] ; T(h) ≡ S(h) ; t[τ].
+
+*Proof.* Put W := S[σ], an object over Γ, and Δ_W := Δ, s : W → S. This is a signature, since S is `lim`. The base value of s is S(!_σ) : W → S[t_Δ], where !_σ is the map from σ to the base model.
+1. (σ, 1_W) and (τ, S(h)) are models of Δ_W, and h is a morphism from the first to the second, since 1_W ; S(h) ≡ S(h).
+2. s ; t is a map W → T over Γ, Δ_W. By BREP at the cone target T there is Λ := Λ(s ; t) : W → T(G), for the generic model G of Δ_W, with Λ ; T(rec_ρ) ≡ (s ; t)[ρ] at each model ρ (`signatures-reduced.md` §1).
+3. At the two models this gives Λ ; T(rec_σ) ≡ t[σ] and Λ ; T(rec_τ) ≡ S(h) ; t[τ]. By (cone), rec_σ ; h ≡ rec_τ. So
+
+       t[σ] ; T(h)  ≡  Λ ; T(rec_σ) ; T(h)  ≡  Λ ; T(rec_τ)  ≡  S(h) ; t[τ].  ∎
+
+*Cells.* A k-cell between maps S → T over Δ is a map S → T/⟦Dᵏ⟧ by (S), and T/⟦Dᵏ⟧ is `lim`. So its naturality is a case of the lemma. On the ends it is ν of the ends, by the uniqueness of Λ.
+
+**T(h) at a limit.** Let T = ∀().Φ with legs e_i into T_i. Then T(h) := Λ of the cone with
+- e_i ; T_i(h) at a leg;
+- r ▹ K(h) at an entry r : u → v of maps into K. Its ends u ; K(h) and v ; K(h) are moved to the ends that the cone asks for by the cells ν of the terms in u and v.
+
+The cells ν are of type ≡, so they can be used on both sides of an arrow, and r keeps its direction. So a directed entry causes no difficulty: strong morphisms act on lax limits.
+
+*No circle.* The recursion is on the length of Δ, and then on the size of T. T(h) at a limit uses ν at the vertices of its diagram, which are smaller expressions. ν at the vertex K uses BREP at the cone target K and K(h). An entry d of Δ has its source and target over the earlier entries.
+
+*In the rules.* No rule is added. For words in the operations the elaborator can compute ν from the cells of h directly. The two agree up to ≡, since rec_σ ; h ≡ rec_τ is a cell of model morphisms.
+
+## 7. To be checked
 
 1. Step 0: that the round trips of (S) are natural in cells of type ≡ for a context Θ with cells of every dimension.
 2. Step 1: "l moved along p is ≡ 1" for n ≥ 2, and that an n-loop of cones is a cone with apex (W, Sⁿ), as terms, for each form of entry. For e : A × W → T the source is A × (W ⊗ Sⁿ), and for e : X ×_K W → T it is X ×_K (W ⊗ Sⁿ), where k is now a map out of W ⊗ Sⁿ.
@@ -158,3 +183,4 @@ What can still go:
 4. Whether (S) follows from the rules of chapter 8 when arrows between multimaps are *defined* as multimaps with an input ⟦D¹⟧.
 5. Derivations that use (higher) with a chosen form of the cell of cones. They now get that cell up to ≡.
 6. §5: that a comparison d° and a value t_r of type ≡ give the slice of models over t, at entries of every dimension.
+7. §6, Lemma N: that T(rec_σ) ; T(h) ≡ T(rec_τ) is available at each vertex before T(h) at the limit is formed, and that ν of a composite is the composite of the ν up to ≡, in every dimension.

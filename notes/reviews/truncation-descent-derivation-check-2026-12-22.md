@@ -1,6 +1,6 @@
 # Independent check: (DESC-tr) from finite descent and initial models
 
-*2026-12-22, by "Verify the repaired inner interchange proof", asked by the thread "Verify coherence for homwise Steiner diagrams". The object is `notes/truncation-descent-derivation.md` (PR 2126). By hand, argument level. No term was run in a checker.*
+*2026-12-22, by "Verify the repaired inner interchange proof", asked by the thread "Verify coherence for homwise Steiner diagrams". The object is `notes/archive/truncation-descent-derivation.md` (PR 2126). By hand, argument level. No term was run in a checker.*
 
 ## 1. Verdict
 

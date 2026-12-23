@@ -15,6 +15,8 @@
 
 *Status: argued, by hand. Nothing is machine-checked. Second reading of revision 3: `reviews/theorem-r-rev3-and-gluing-47-check-2026-12-22.md` §1 (PR 2344). It found §4.5 right and two steps wrong, the composite graph and ι of §4.7, and P10. Revision 4 applies its repairs (Gr_n, ι from the constant model, w by coherence, P10a/P10b, P6′ in stages), each checked by this thread before it was applied.*
 
+> **The packages added on 2026-12-23 have been read** (`reviews/theorem-r-new-packages-check-2026-12-23.md`). The claims hold, with repairs to write in: P9 needs sections over J and not a limit of spaces; the general form of the coherence rule is P10 and not P1; last structures are not pointwise at varying parameters, but restrict to faces by an extension by ∅; (nat) needs a package, given there.
+
 ## 0. Statement, scope, hypotheses
 
 **What is proved.**
@@ -146,8 +148,13 @@ The relative version starts the induction from D′. Uniqueness is the same indu
 - *Solutions:* extensions B → Y_J.
 - *(S-contr):* the fibre of the trivial fibration Map(B, Y_J) → Map(A, Y_J).
 - (DES) towers, and evidence towers in general, are chosen level by level as P1 instances (check T7, last point).
-- *The one coherence rule* [added 2026-12-23; argued]. Its contexts may contain cells of type ≡ (spec ch. 3 §3.3). A context that contracts to a pasting scheme does so in each 𝒱^{(J)}, since the contraction collapses ≡-cells, which are pointwise invertible. So the generator A ↪ B is still a trivial cofibration at J, and the package is unchanged. (coh-β) is the degenerate case: the filler at the contracted context is the pattern's.
-- *First and last structures* (`ad-hoc-primitives.md` §2.3) [added 2026-12-23; argued]. When sources and targets act pointwise, the structures in 𝒱^{(J)} are Fun^{(J)}(J, Struct) with strong naturality. Its initial and terminal objects are the constant diagrams at the first and last structure. So both are pointwise and restrict to end faces, and P4 covers both signs. For a last structure this needs only that the last structure exists in 𝒱, by presentability or by the ω^op-tower (`reviews/first-or-last-structure-check-2026-12-23.md` §2).
+- *The one coherence rule* [added 2026-12-23; repaired after `reviews/theorem-r-new-packages-check-2026-12-23.md` §3].
+  - *Patterns.* Δ contains cells of type ≡, so A ↪ B is not a generator of R_L. Use instead the complex of the (SLOT-coh) package (§4.11). E_A has the generating cells of the entries, with an 𝔼-cell for each entry of type ≡, and one generic solution for each subterm. The contraction gives E_A ≃ Δ₀. The side condition gives a cell over Δ₀, and R_A adds h **with an identification** with that cell. Then E_A → R_A is a trivial cofibration. Without the identification, the fillers form a torsor under loops and not a contractible space. Since t ≡ u is a type read as a path, H6b is not used.
+  - *The general form,* where Δ contracts to Γ₀ and the type A may contain any former (for example ind at p : x ≡ y, with A(y, p) the type of a map out of an initial model that depends on y). This is **P10**, not P1. The coordinates of Δ over Γ₀ form an iterated based path space. P10a gives a path ê from κ to σ that is constant at κ, and P10b transports the value of the pattern's coherence along it. (coh-β) is comp: at κ the path is constant. H6a is enough, since these cells are paths.
+- *First and last structures* (`ad-hoc-primitives.md` §2.3) [repaired after the check, §4]. At parameters constant along J, the structures in 𝒱^{(J)} are Fun(J, Struct), so first and last structures are constant diagrams. **At varying parameters this fails for last structures.** *Example:* Σ = (X, K ⊗ X → A). Its last structure is K\A, and in 𝒱^J its value at j is an end over j/J, not K_j\A_j. What Lemma S needs is less, and it holds:
+  > **Lemma.** Let Σ be of direction *last*. Its last structure exists in 𝒱^J at every J-point of the parameters, and restriction to an end face and the constant-diagram functor p* preserve it.
+  *Proof.* *Existence:* 𝒱^J is presentable, and linear sources preserve colimits there, since colimits and ⊗ are pointwise. So the colimit argument applies in 𝒱^J itself. *End faces U:* U is closed under arrows out of it, so the left adjoint of restriction extends M by ∅ outside U. That extension is a structure in exactly one way: a linear source is ∅ at ∅, and at u ∈ U the value of T depends only on u/J, which lies in U. So the adjunction lifts to structures, and restriction is a right adjoint there, so it preserves the last structure. Along 𝔼, restriction is an equivalence. *Projections:* p* has the left adjoint colim along the factor. S(colim M) ≃ colim S(M) → colim T(M) → T(colim M) makes colim M a structure, and p* commutes with T by Lemma 1.3. ∎
+  So P4 covers both directions, with this lemma for (S-face) and (S-deg). The last structure has to exist **in 𝒱^J**, not only in 𝒱. For models that are not presentable, the tower must be taken in 𝒱^J.
 
 ### 4.2 P2: universal objects
 - *Data:* a finite diagram D in 𝒱^J.
@@ -233,7 +240,7 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
 
 **P8′** [added 2026-12-23, thread "Review the conservativity reduction proof"; argued, unchecked].
 - *Core.* Core(Y) = ∀().(e : |W| → Y) is a limit term. In 𝒱^J it is pointwise. Maps |W| → Y in 𝒱^J are ends of the pointwise mapping spaces, and |–| is a localisation, which is a colimit, so it is pointwise. So Hom_J(|W|, Y) ≃ ∫_j Hom(W_j, Core Y_j). No package is needed beyond P2.
-- *Img(g).* An initial model whose targets are `lim` (with d and d′ one-sided, spec ch. 6 §6.8). This is P4.
+- *Img(g).* An initial model whose targets are `lim` (with d and d′ one-sided, spec ch. 6 §6.8). This is P4. It is also **pointwise when L, G and g vary with j**, that is, Img(g)_j ≃ Img(g_j). For a vertex j, evaluation at j has a right adjoint N ↦ Ran_j N, a product over the arrows into j. With the relative form of Lemma 1.2 it sends models to models, because every source of Img is made from cotensors by the constant shape ⟦D¹⟧ and so is pointwise. So evaluation preserves the initial model. The argument fails for signatures with an internal hom out of a varying parameter (check §2).
 - *(full), both directions.* Data: the arity's values at J, and an element of Inv(k), resp. Inv(h). Solutions: an element of Inv(h), resp. Inv(k), with the given ends.
 - *(S-contr).* Inv in 𝒱^J is pointwise, because a strong natural transformation is invertible iff its components are. Monics and full faithfulness are pointwise as well. So (full) holds in 𝒱^J by its truth in 𝒱 at each j, and the space of elements of Inv is contractible (Inv is a property, spec ch. 3 §3.3).
 
@@ -243,16 +250,16 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
 
 **H3, row 12, restated.** For every shape J:
 - (a) the colimit S is formed in 𝒱^J pointwise;
-- (b) Fib(–) is pointwise: the lax comma, the algebra equations and Inv are limits, and Inv is pointwise, so Fib_J(S) is the space of strongly natural sections j ↦ Fib(S_j);
-- (c) in 𝒱 the comparison R_S : Fib(S) → Desc_T(B, C, A; c) is an equivalence (straightening, Loubaton Thm 4.1.4.2 and Cor. 4.1.4.3; citation level). Here Desc_≡ is (F_B, F_C, e, Inv(e)), and Desc_→ is the same with e arbitrary;
+- (b) Fib(–) is pointwise in this sense: the lax comma, the algebra equations and Inv are limits, and Inv is pointwise. [⟦D¹⟧, S] is pointwise because ⟦D¹⟧ is constant and ⊗ is pointwise. So a fibration over S in 𝒱^J is a **section** over J of the fibration of categories with fibres Fib(S_j) and pullbacks u*. That is, a family E_j with maps of fibrations E_j → u*E_{j′}, coherently. It is **not** a limit of the spaces Fib(S_j): at S = ⊤ that limit over Λ is 𝒱, while Fib_J(⊤) = 𝒱^Λ (`reviews/theorem-r-new-packages-check-2026-12-23.md` §1);
+- (c) in 𝒱 the comparison R_S : Fib(S) → Desc_T(B, C, A; c) is an equivalence **of categories**: level 0 gives the objects, and level 1, for any two fibrations, gives the morphisms (straightening, Loubaton Thm 4.1.4.2 and Cor. 4.1.4.3; citation level). Here Desc_≡ is (F_B, F_C, e, Inv(e)), and Desc_→ is the same with e arbitrary. A morphism of Desc is (h_B, h_C, σ) with σ of type ≡. A datum in 𝒱^J is a section of these categories. At T = → each e_j is arbitrary, and its square along u : j → j′ is of type ≡ because naturality along J is strong;
 - (d) R is natural in base change along maps of gluing data. Restriction to the pieces is base change, and base changes compose. Transport along c commutes with base change (`descent-from-algebras.md` §2.3).
 
-By (b) and (d), R_{S,J} is the limit over J of the R_{S_j}, which are equivalences by (c). So R_{S,J} is an equivalence in 𝒱^J.
+By (c) and (d), the R_{S_j} are equivalences of categories that commute with u*. So they induce an equivalence on sections, and that is R_{S,J}. Maps in Fib_J(S) are ends of the maps in the Fib(S_j), so the levels k ≥ 1 follow. For a directed k-cell take maps into F′^{Dᵏ}: the cotensor by a constant shape is pointwise, and R commutes with it.
 
 **The package, level 0.**
 - *Data:* the arity at J, namely B, C, A, j, k, the colimit S with its cell c, F_B, F_C, e, and Inv(e) if T is ≡.
-- *Solutions:* glue ∈ Fib_J(S), with Inv maps of fibrations from its restrictions to F_B and F_C, and a cell of type ≡ between its restricted transport along c and e. Following the convention of §0, the identifications are part of the solution.
-- *(S-contr):* the solution space is the fibre of R_{S,J} over the datum, and R_{S,J} is an equivalence. ✓
+- *Solutions:* glue ∈ Fib_J(S), with Inv maps of fibrations from its restrictions to F_B and F_C, and a cell of type ≡ between its restricted transport along c and e. Following the convention of §0, the identifications are part of the solution. So is a **comma object** C of p with α′ : C → E. The kernel's p ↓ S is a chosen limit that this package cannot know, so the value of α is α′ after the canonical equivalence from the chosen p ↓ S to C, a P3 value. The same applies to every operation whose result is a telescope (check §1).
+- *(S-contr):* a point of the fibre of R_{S,J} over (F_B, F_C, e) is a fibration E with a path from R(E) to the datum. By completeness, a path is an equivalence in Desc: h_B and h_C invertible maps of fibrations, and σ : h_C ∘ tr_c(E) ≡ e ∘ h_B. That is the list of solutions. So the solution space is the fibre of an equivalence, which is contractible. ✓
 
 **Levels k ≥ 1, for any two fibrations.**
 - *Data:* F, F′ ∈ Fib_J(S), maps of fibrations h_B, h_C between the restrictions, and σ : h_C ∘ tr_c(F) ≡ tr_c(F′) ∘ h_B over A. For k ≥ 2, the prescribed boundary as well.
@@ -374,6 +381,41 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - *Why ℓ_i is trivial.* The body π_{X,Δ} at G is the leg at G, so it comes from rec_G : p*μ → G in Mod_{J×Λ}. Its parts at e⁻, r and e⁺ are maps μ → μ, μ → G_r and μ → σ compatible with l and ρ. So ℓ_i is the image of a loop at rec_σ in Map_Mod(μ, σ), which is contractible.
 - *Package.* The null-homotopies of ℓ_i form a contractible space (paths in a contractible space). Choose them by induction on k, compatibly on ∂Dᵏ, using the relative Lemma S. At general Φ the image is taken through the values of θ at J × Λ × 𝔼, as in §4.7.
 - β at α is then the step 4 composite corrected on its boundary by these null-homotopies. It is strict on ∂Dᵏ, and it is a value of ⟦–⟧. ∎
+
+### 5.0 (nat) and (nat-β) for any signature whose entries act on maps [added 2026-12-23, thread "Review the conservativity reduction proof"; argued, unchecked]
+
+*Asked by "Prove SUB's binder laws" (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.3). (nat) is needed at signatures with no universal structure, such as Σ_σ for a last-type Σ. Their sources include A ⊗ X, X ⊗ A, A × X, X ×_K E over a groupoid K, and |X|, which are not `lim`.*
+
+**Hypothesis H4′, for a signature Σ that need not have a universal structure.** Each source and target of an entry of Σ:
+- (a) is a functor of the structure built so far, on strong morphisms;
+- (b) is pointwise in 𝒱^{(J)}, for every shape J.
+
+Limit-preservation and accessibility are **not** assumed. H4 asks for them only so that H5 holds, that is, so that a universal structure exists. (nat) does not need one.
+
+**(b) holds for every source and target the kernel admits.**
+- `lim` expressions: limits in 𝒱^{(J)} are pointwise.
+- A ⊗ X, X ⊗ A, A × X, with A a point of Γ: 𝒱^{(J)} = Fun^{str}(J, 𝒱) (H2(b)), and ⊗ and × are functors on strong maps. So post-composition gives these pointwise, and they are H3's ⊗ and × in 𝒱^{(J)} for a factor that comes from Γ.
+- X ×_K E over a groupoid K, with the map to K an earlier entry: a pullback, so pointwise.
+- |X|: the localisation of X at all its cells, a colimit, so pointwise.
+- A constant source A, as in Σ_σ's entry h : A → X: trivially pointwise.
+
+**Lemma 4.6′ (graph lemma for Σ).** Under H4′, Str_{J×Λ}(Σ) ≃ Fun(Λ, Str_J(Σ)^{str}) at points constant along Λ, naturally in J. *Proof.* The proof of Lemma 4.6, entry by entry along the telescope. It uses only (a) and (b) of H4′, together with the clause for cell entries. ∎
+
+**Corollary 5.0 ((nat) is sound).** Let c : S ▸ T be a term over Γ, Σ, and h : σ → τ a strong J-morphism of Σ-structures. Let G be the graph of h (P6, which uses Lemma 4.6′ in place of 4.6).
+- ⟦c⟧ at (p*γ, G) is a map S(G) → T(G) in Y_{J×Λ}.
+- By (b), S(G) and T(G) are the spans of values. Read them by P6′.
+- By (E), the two ends are c[σ] and c[τ]. With l⁻¹ and ω, the reading gives the cell nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ], as a value of ⟦–⟧.
+- For a cell c at k ≥ 1, the same holds at J × Λ × Dᵏ, with the boundary corrected as in "Cell bodies" above. ∎
+
+**The package for (nat)** (`reviews/theorem-r-new-packages-check-2026-12-23.md` §5). (nat) is a head, so it needs a package.
+- *Data:* h : σ → τ, the values of c over all shapes, and the values of S(h) and T(h).
+- *Comparison of T.* The reading of T at Gr(h) gives a transport T_h = a₊ a₋⁻¹ (§4.7). The kernel's T(h) is built by the morphism program from the h_d and from (nat) for the terms inside T. By recursion on T the two are identified: at a carrier by ω, and at a limit by P3 from the identifications of the legs. The same holds for S.
+- *Solutions:* a cell c[σ] ; T(h) ≡ S(h) ; c[τ], with an identification with the reading of c at Gr(h). *(S-contr):* this is the space of cells with a path from a given one.
+- *One level up:* the same at W ⊗ Dᵏ, with the correction T3 of §5 on the boundary.
+
+**(nat-β) at every identity.** It does **not** follow from (S-deg) alone, because Gr(1_σ) is a chosen solution and not a degenerate datum: only its ends are equal. So prescribe Gr(1_σ) := p*σ with the identity identification. Such data are closed under faces and projections, so the relative Lemma S extends the choice. The reading of a constant model is the identity (§4.6), so nat_c(1_σ) is the degenerate cell. ✓
+
+**What is not needed.** The category of Σ-structures need be neither presentable nor complete. Existence of a universal structure is a separate question, asked only of signatures that are of first or last type: H5 for the first, and §4.1's note on first and last structures for the last. Σ_σ is of neither type, and nothing asks it to have a universal structure.
 
 **Corollary 5.1 (the BREP rules at every shape).**
 - (BREP-form), (BREP-leg), (BREP-intro) and (higher) are P5 and P3.

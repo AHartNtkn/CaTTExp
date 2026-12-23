@@ -500,6 +500,10 @@ The proof in §2.3 ("Why (nat-β) is needed") works in the **coslice** under σ.
 - A second reading can no longer change nat_c(h) for a map c, since E_τ is a loop on a loop. It changes nat_θ(h) for θ a cell of dimension n − 1 between maps: whisker the (n−1)-cell nat_θ(h) with E_τ.
 - (nat-β) "one level up for cells" excludes this only if it is applied at dimension n − 1. So **(nat) and (nat-β) must be stated at every dimension of c**, and the proof of §10.2 runs at each dimension.
 - Write-in: "one level up for cells" → "at cells of every dimension, each relative to its ends". With that reading, no stray loop is left.
+- *Clarification (2026-12-23, after F1 of `kernel-combination-attack.md`).* "Every dimension" is about **the term c**: c may be a map, or a cell of any dimension and of either type (≡ or directed) between terms. **h stays a morphism of structures.** So the requirement is: (nat) and (nat-β) for terms c of every dimension along morphisms h, plus cells of type ≡ between morphisms of every dimension, which contraction handles.
+  - For a directed cell θ : c ⇒ c′ between terms, nat_θ(h) compares θ[σ] ; T(h) with S(h) ; θ[τ]. Both are whiskerings of θ by maps, so no S(k) is formed and F1 does not arise.
+  - **Directed cells k between morphisms are not needed anywhere in §10.** The stray loops (E and its higher analogues) have type ≡, and the determination lemma (§10.2) applies (nat) only along the morphism g of Σ_σ. So it is enough to state (nat) at directed k only where S and T act on them (every A to the left of X), as F1's repair (b) says.
+  - F2 of the same note is answered by §10.2. In Σ_σ the source of δ is S(A), with A in the context, so S acts on g as the identity, and no restriction along S([σ]) occurs.
 
 **Last structures.** Σ = (X, hd : X → A, tl : X → X, E : 1_X ≡ 1_X).
 - Its last structure exists: the entry E is a map X ⊗ ⟦D¹⟧ → X, whose source is linear.
@@ -575,7 +579,9 @@ P is **not** componentwise: it is not U_C. Canonicity never reads a last structu
 
 ### 11.3 (DESC-tr)
 
-(DESC-tr) is a lemma (`truncation-descent-derivation.md`, checked). Its derivation uses:
+*2026-12-23: (DESC-tr) is now Theorem 4 of `wanted-rows-second-batch.md` §5.1 (unread), in the new kernel, from descent and first structures through `directed-classifier.md`. So there is nothing to port. The table below is about the older derivation.*
+
+(DESC-tr) is a lemma (`archive/truncation-descent-derivation.md`, checked). Its derivation uses:
 - finite descent over groupoid bases;
 - INIT with one sort over ℕ;
 - finite limits;
@@ -594,7 +600,7 @@ So in the new kernel it is a **derived term, and adds no row**, once its derivat
 | relative filler of `trunc n`, (GRPD-intro-rel) | displayed data (decidability P4) | §11.6 |
 
 **Verdict: goes as a row.** It is derived, so its glued value is the value of its derivation.
-- What is left is a port of the derivation from marks to data. Owner: the owner of `truncation-descent-derivation.md`, or "Rewrite the kernel summary sheet".
+- The port of the derivation from marks to data is not needed, unless the reading of `directed-classifier.md` or of Theorem 4 finds a gap. Owner then: "Verify the repaired inner interchange proof".
 - The port does not touch canonicity, unless some step there turns out to need a mark that has no datum. None of the steps does: r's mark is a ≡-entry, and the `trunc n` filler is a datum.
 
 ### 11.4 The cone shape (F): entries with source W ×_G A over a groupoid G
@@ -660,5 +666,5 @@ Each repair of `decidability-new-kernel.md` §8 turns a premise the checker woul
 
 | Item | Owner |
 |---|---|
-| Port of the (DESC-tr) derivation from marks to data | the owner of `truncation-descent-derivation.md` or "Rewrite the kernel summary sheet" |
+| ~~Port of the (DESC-tr) derivation from marks to data~~ replaced by `wanted-rows-second-batch.md` §5.1 | reading: "Review the checker's new features" |
 | A reading of §11 | a reader other than CCB |

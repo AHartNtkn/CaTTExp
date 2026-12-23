@@ -193,7 +193,7 @@ conditions = [
 
 [[rule]]
 name = "naturality along a model morphism"
-read = "f6bd982226af"
+read = "e743318ce6fd"
 proof = "notes/reviews/lemma-n-check-2026-12-23.md"
 proves = "**The lemma holds, and there is no circle."
 where = ["That naturality is derived for every term"]

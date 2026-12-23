@@ -106,3 +106,9 @@ No counterexample was found. The one thing that would make (nat) false is a form
 *Another way, as asked: the conatural numbers inside a stream object.* ℕ̄ ≃ Core([⟦ω⟧, ⟦D¹⟧]), the decreasing binary sequences, where ⟦ω⟧ is the walking chain, an object over Γ. This is a limit term. Its coalgebra map to ⊤ ⊔ ℕ̄ needs evaluation at 0 to land in Core(⟦D¹⟧) ≃ ⊤ ⊔ ⊤, which is the corollary of `img-derivability-2026-12-23.md` §3.2 ((img) with descent). Its universal property would then be a theorem to prove. The polynomial form is simpler, and it is an instance of the rule.
 
 **Recommendation.** Keep targets `lim` and sources linear, and write polynomial coinductive objects in the form above. The only targets this excludes are accessible functors that are not polynomial, such as the finite powerset, and none of them is wanted.
+
+## 8. Correction to §7 (2026-12-23)
+
+`reviews/theorem-r-new-packages-check-2026-12-23.md` §6 finds the determination lemma of §7 circular at the entries h_d, under the present program for the type of a morphism. That program moves S(h) ; τ_d along m as one term, by (nat). I tested this and agree. In the smallest case, Σ = (X, s : X → X) with c := s, the clauses give nat_s(h) ≡ h̃_s only for cells of the form h̃_s. Nothing shows that every h_s has this form. My §7 used "nat at an entry is h_d" as if it were given, and it is a consequence of the lemma.
+
+The repair of that check is to compute the type of a morphism structurally: h_d at an entry, the identity over Γ, pasting at coherences and composites, and (nat) only at other formers. I checked its step 2: the comparison runs over Σ′_σ, which does not contain τ_d or h_d, so the induction is well founded. With that repair the lemma holds in both directions, and the answer to N1 stands. My §7 is right once this program is the definition.

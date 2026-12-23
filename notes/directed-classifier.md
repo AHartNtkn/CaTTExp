@@ -1,6 +1,6 @@
 # The object of a family's fibres and the functors between them
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. This is the directed form of `wanted-rows-derivations.md` §5. (DESC) is the rule of `descent-and-what-it-gives.md` §1, at → and at ≡. (F⁺), Theorem 1 and Corollary 2 are in `wanted-rows-derivations.md` §2.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **checked** (`reviews/directed-classifier-check-2026-12-23.md`), with its points R1, P1, P2 written in. This is the directed form of `wanted-rows-derivations.md` §5. (DESC) is the rule of `descent-and-what-it-gives.md` §1, at → and at ≡. (F⁺), Theorem 1 and Corollary 2 are in `wanted-rows-derivations.md` §2.*
 
 ## 0. Outcome
 
@@ -24,7 +24,8 @@ Let K be a groupoid and F → K any family of ω-categories. There is an object 
 - j : K → X_n and i : X_n → X_{n+1};
 - ε : F → E_n and ρ : Hom_F → T_n over j; i_E and i_T over i, preserving transport;
 - evaluation t(a) in E_n(x), preserving transport, with ρ(h)(a) ≡ ε(h a) and i_T(t)(a) ≡ i_E(t(a));
-- **an arrow g_t : j(k) → i(x) in X_{n+1}** for t in T_n(k, x), with the law g_{u·t} ≡ i(u) ∘ g_t for an arrow u of X_n;
+- **an arrow g_t : j(k) → i(x) in X_{n+1}** for t in T_n(k, x). As an entry, g is a cell of type → between the maps j ∘ pr and i ∘ pr from T_n to X_{n+1}, with T_n on the left of ⊗. So it has a 2-cell at every arrow of T_n;
+- **the law** g_{u·t} ≡ i(u) ∘ g_t for an arrow u of X_n: inverse data, two one-sided inverses, for the 2-cell that g already has at the lift t → u·t. A separate cell of type ≡ beside it would leave an extra loop;
 - τ_{t,a} : g_t·ε(a) ≡ i_E(t(a)), where g_t·– is transport;
 - for t in T_n(k′, x), t′ in T_n(k, x), h in Fun(F_k, F_k′) and w : t′(–) ≡ t(h –), a cell σ : g_t·ρ(h) ≡ i_T(t′);
 - the relation χ between σ, τ and w, as in the groupoid version.
@@ -75,12 +76,9 @@ A vertical cell t ⇒ t′ of T_n gives a 2-cell g_t ⇒ g_t′, by naturality o
 - **Diagrams of small things.** The function object Fun(C, B) has as its objects the fibrations over C with fibres in the family. With F := the family of the homs of C, all representables of C are among them. So a user has "functors from C to small sets" for any given small family of sets, which is what presheaf arguments over a small base use.
 - **Closure.** If the family F is closed under an operation, such as ×, up to a given equivalence, then B has that operation, by Theorem 2 applied to the glued family over B × B.
 
-## 4. To check
+## 4. Points settled by the check
 
-| Point | Why |
-|---|---|
-| Fun(F_k, E) → X is a fibration when E → X is | α is taken pointwise. One must see that the lifts of a constant arrow along F_k are pseudo-natural, so that they are arrows of the function object for × |
-| §1, step 2: fibrations over the lax pushout with inverted 2-cells | (DESC) at ≡ is used at a 2-cell of the index |
-| The signature: transport data on sorts, with a sort E over a sort X | each entry has a target made from the sorts by limits |
-| §3: an equivalence that preserves transport | the entry shape (F⁺) for Cl over I × B |
-| The claim that lax transformations are impossible | stated for interchange inside an object, as in spec chapter 6 |
+- *Fun(F_k, E) → X is a fibration.* The transport is (a, (φ, u)) ↦ α(φ(a), u), curried. Its source is a product F_k × (…), so the lifts are pseudo-natural along F_k by construction.
+- *The equivalences in Cl* are given by two one-sided inverses, so that being an equivalence is a property.
+- *Lax transformations.* Their composition is a functor out of the Gray tensor of the homs, and not out of the product. So no object of the kernel has them as its homs.
+- *No universe.* F is fixed before B is built, and B classifies only families whose fibres are among the F_k.

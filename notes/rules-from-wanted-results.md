@@ -175,7 +175,7 @@ Let C_mC := [⟦Dᵐ⟧, C], and let P_{n+2}(C) be the object of parallel pairs 
 
 > **`trunc n`, n ≥ −2:** the map δ_n : C_mC → P_{n+2}(C), m := max(n, 0), that sends an m-cell x to the pair (1_x, 1_x), or to (x, x) at n = −1 and to the point at n = −2, is invertible.
 
-So the three cases become one Inv. For n ≥ 0 this map is in `truncation-descent-derivation.md`. That it can be the definition for all n is new.
+So the three cases become one Inv. For n ≥ 0 this map is in `archive/truncation-descent-derivation.md`. That it can be the definition for all n is new.
 
 *Equivalent to the telescope of §9 for n ≥ −1.*
 - *From left to right.* Let u be an (m+1)-cell. For n ≥ 0 the pair (u, u) is ≡ to some (1_x, 1_x), so u is degenerate. This is the `grpd_{m+1}` datum. For n = −1 any two maps into C are joined, so [⟦D¹⟧, C] ≃ C. For a parallel pair (u, v), the cell (u, v) ≡ δ_n(x) contracts, and gives u ≡ v with the boundary fixed. This is the filler.
@@ -327,13 +327,13 @@ The context of c is exactly Γ, Σ. With a further variable such as p : ⊤ → 
 
 *Why h is a morphism of Σ_σ.*
 - At τ_d it is h_d. At h it is 1 ; h ≡ h.
-- At h_d, d an operation, both sides are h_d once, pasted with T(1) ; T(h) ≡ T(h) and S(1) ; S(h) ≡ S(h). So a coherence and the functoriality of S and T fill it.
+- At h_d, d an operation, both sides are h_d once, pasted with T(1) ; T(h) ≡ T(h) and S(1) ; S(h) ≡ S(h). So a coherence and the functoriality of S and T fill it. At a limit S, functoriality is the statement that naturality cells compose, for the terms inside S. Those are over Σ′, the earlier entries. So the induction below proves two statements together, entry by entry: that the cells are determined, and that they compose.
 - At h_r, r : u → v a cell, both sides are h_r once. Its ends contain the naturality cells of u and v, over Σ on one side and over Σ_σ on the other, and these have to be compared. Go by induction on the entries. Let Σ′ be the part of Σ before r. By induction there is a morphism m from 1_σ to h over Σ′_σ.
   - *Two parallel cells P(h), Q(h) over Σ′_σ that agree at 1_σ agree at h.* Their difference is a loop over Σ′_σ. (nat) for it along m carries it to its value at 1_σ. This is the argument of the lemma again, but only for Σ′, so nothing is circular.
-  - The naturality cells to be compared are such pairs, one dimension after the other. At 1_σ they agree by (nat-β). For this m has to be the identity morphism at h = 1_σ. If the chosen filler F(h) at an entry is not, replace it by F(h) corrected by F(1_σ)⁻¹ ; T(h).
+  - The naturality cells to be compared are such pairs, one dimension after the other. At 1_σ they agree by (nat-β). For this m has to be the identity morphism at h = 1_σ. If the chosen filler F(h) at an entry is not, correct it by the loop F(1_σ)⁻¹ ; I, where I is the filler of the identity. Whiskered with T(h), this is a loop at Y(1_σ) ; T(h), with Y(h) the target side of the condition. It is moved to Y(h) along the naturality cell of the terms in Y, which are over Σ′_σ. Here the structure (A, σ, 1_σ) has the cells of the identity morphism as its entries h_d and h_r, and they are coherences by (nat-β).
 - So the terms inside a signature need no condition. They may contain opaque definitions, or pass through X\X.
 
-*Status.* The induction for h_r is new here and unread. The earlier version of the lemma, for `lim` targets, was read and holds (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.1).
+*Status.* The induction for h_r was read by "Prove SUB's binder laws" and holds. Three points of theirs are included above. The earlier version of the lemma, for `lim` targets, was read and holds (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.1).
 
 In particular nat at an entry d is h_d, since h_d is a candidate and is trivial at 1_σ. And nat_c([υ]) is the cell that (unit) gives, by moving (nat-β) at υ along [υ] ≡ 1. So the version at [υ] follows from this one.
 

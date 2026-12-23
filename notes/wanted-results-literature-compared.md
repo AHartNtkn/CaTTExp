@@ -266,7 +266,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | D6 | A lax colimit is computed from the fibration by inverting cocartesian arrows | on the list | The Grothendieck construction and the marked colimit |
 | D7 | Four variances of fibration over a 2-category, with arrows and 2-cells lifted in independent directions | derivable | All four are definitions: cocartesian or cartesian, with the comma's cylinder on either side of ⊗. Since 2026-12-23 the sheet states (effective) for both sides, and the sign is derived on each (`descent-four-variances.md`, `descent-two-sides-judged.md`) |
 | D8 | A lax transformation has an adjoint exactly when its components do and the mates are invertible | derivable | `filtered-colimits-finality-lax-adjoints.md` §3, for a 2-category as target. A pseudo transformation into any object has the adjoint if its components do |
-| D9 | Lax transformations of right adjoints ≃ oplax transformations of left adjoints | derivable | `filtered-colimits-finality-lax-adjoints.md` §3.1 (read, orientation corrected), for a 2-category as target: one object maps to both kinds of square, and both maps are equivalences. C1 for lax cells is not used |
+| D9 | Lax transformations of right adjoints ≃ oplax transformations of left adjoints | derivable | `filtered-colimits-finality-lax-adjoints.md` §3.1 (read, orientation corrected), for a 2-category as target: one object maps to both kinds of square, and both maps are equivalences. As an equivalence of (∞,1)-categories: §3.2 (unread). With all modifications as 2-cells it waits for `objects-from-homs.md` §4. C1 for lax cells is not used |
 | D10 | Functor categories with lax transformations are closed under Gray tensor: Fun(A⊗B,C) ≃ Fun(A,Fun(B,C)^lax), up to the lax/oplax convention | on the list | The function objects of ⊗. That lax and pseudo agree when C is an (∞,1)-category: §2.2 |
 | D11 | The Gray tensor product on ω-categories is associative and biclosed | on the list | The rule for multimaps |
 | D12 | Join and slices of ω-categories; the slice as a Gray functor | derivable | The join is the first X with A → X, B → X and a multimap (A, I, B ▸ X) with the given ends, and slices are limits. *Corrected:* the arrow stands between A and B, not after them. Associativity of the join and the Gray functor of slices are unknown |
@@ -291,7 +291,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | D31 | Condensation monads and the n-categorical Karoubi envelope | **unknown** | A condensation at a fixed n is a finite signature. The envelope as an object is not constructed. With all levels at once it is of the shape of §3.1 |
 | D32 | (∞,n)-categories of iterated spans | **unknown** | §2.5 |
 | D33 | Higher Morita categories of E_n-algebras, with duals and adjoints | **unknown** | §2.5 |
-| D34 | Presentation of (∞,2)-categories by squares; the squares functor | **unknown** | The squares are [⟦Dᵐ⟧ ⊗ ⟦Dⁿ⟧, C]. That they determine C is not tried |
+| D34 | Presentation of (∞,2)-categories by squares; the squares functor | **unknown** | The squares are [⟦Dᵐ⟧ ⊗ ⟦Dⁿ⟧, C]. That they determine C is that C is their colimit, and this needs homs that are categories: `objects-from-homs.md` §4. Theorem B there is not enough |
 | D35 | Folk (canonical) model structure on strict ω-categories (**U**) | universe | A model structure on the category of all ω-categories |
 
 ### E. Monoidal structure and higher algebra
@@ -373,7 +373,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 |---|---|---|---|
 | H1 | Structure identity principle: isomorphic structures satisfy the same statements | derivable | For one kind of structure at a time: induction along ≡, and descent for the family of structures |
 | H2 | Semisimplicial types, and Segal-type definitions of ∞-categories inside the theory | **unknown** | The definition can be stated, by a family over the opposite of Δ (A23). That a Segal family with completeness comes from an object: §2.5 |
-| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | **unknown** | The definition is a last structure. The comparison with the objects of the kernel is not tried |
+| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | **unknown** | The definition is a last structure. Missing: a Segal family from an opetopic one. After that, Theorem B of `objects-from-homs.md` gives the category |
 | H4 | Homotopy-coherent diagrams of any finite or infinite shape | derivable | Maps out of the free object on the shape. An infinite shape is a family of cells over ℕ |
 | H5 | Models of a theory in a category; categorical semantics of type theory (CwFs, comprehension categories) | derivable | As definitions, for a given category |
 | H6 | Comprehension bicategories: semantics of directed type theory | derivable | As definitions, in dimension 2 |

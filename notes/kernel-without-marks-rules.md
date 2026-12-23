@@ -305,6 +305,6 @@ The kernel gets f : a → b, c : a ≡ b, d : |c| ≡ f. `conj` is a composite o
 | Claim 3.1: check, with `property-certificates.md` §4.1 | "Find what was smuggled into the kernel" |
 | (M) as it stands to (P) (§5.3) | "Verify the repaired inner interchange proof"; this thread checks it |
 | The revised basic rules of N §1.1, first (path) with its witnesses, refl, and \|·\| as a definition | to be assigned by the coordinator |
-| (ind) with motive ⋆: strength and a soundness row | "Find unbiased rules for the kernel" |
+| (ind) with motive ⋆: definable, so no rule and no row (`canonicity-without-marks.md` Prop. 4), to be read | the reader of that note |
 | conversion at two elements of Inv(f) (§6) | "Settle what the surface may identify" |
 | the label of §7.1 in E32 (5) | "Settle the kernel mark judgment" |

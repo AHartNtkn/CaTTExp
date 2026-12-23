@@ -7,7 +7,7 @@
 - **Soundness in C and D** (§§1–3). ≡ is read as the path type of the spaces of cells. Then refl, ind and comp are path induction. (path) needs one fact for each witness: the arrow t is genuinely invertible. For each witness this is a row that the present kernel already has.
 - **Nothing depends on which witness is given.** Completeness makes the paths over an invertible t a contractible space.
 - **No new condition on the rules was found.** Three points depend on their exact text (§3).
-- **Gluing** (§4). The rows for refl, ind and ≡ are the present (CYL-ind) row. (path) is a row of contractible choices. ≡-terms compute the path spaces of the marked realization, at every level (Proposition 3). Strictness in the three new heads is left (§4.1).
+- **Gluing** (§4). The rows for refl, ind and ≡ are the present (CYL-ind) row. (path) is a row of contractible choices. ≡-terms compute the path spaces of the marked realization, at every level (Proposition 3). `canonicity-without-marks.md` has the full gluing argument, by "Find unbiased rules for the kernel".
 
 ## 1. The reading
 
@@ -101,7 +101,7 @@ For surjectivity, let γ be a path from θ(p) to θ(q). ‖γ‖_Y is an inverti
 1. A path in Y from (a, refl) to a point (b, c) comes from an ≡-term, so ind's syntactic value is a section over the based path space, as step 4 of KS §46.3 asks. That space is contractible, as every based path space is.
 2. A closed c : a ≡ b has a glued value over θ(c), and its displayed part is a path over it.
 
-**What is left here.** θ is a function on terms, with contractible choices. The interpretation into Gl must also be strict in the heads refl, ind and path. For arrow heads this is the rectification of Part I §4 and Lemma S of `theorem-r-proof.md`. For the three new heads I expect the same extension over the heads in their order, because each choice space above is contractible relative to its ends. I have not written it. Lemma 2′ also uses Theorem 3.2 and embeddings inside the kernel. Its motives contain sums and functions, and the encoding in `rocq/Equiv/` tests whether the bare (ind) covers them (N4 of `reviews/kernel-without-marks-revised-check-2026-12-23.md`).
+**What is left here.** θ is a function on terms, with contractible choices. The interpretation into Gl must also be strict in the heads refl, ind and path. This is treated in `canonicity-without-marks.md` §§3–4 (2026-12-23), which was written at the same time and proves Proposition 3 in its own way (Lemma 1 there). For the gluing, that note is the one to follow, and this section is a second proof of its Lemma 1. Lemma 2′ also uses Theorem 3.2 and embeddings inside the kernel. Its motives contain sums and functions, and the encoding in `rocq/Equiv/` tests whether the bare (ind) covers them (N4 of `reviews/kernel-without-marks-revised-check-2026-12-23.md`).
 
 ### 4.2 The other rows
 
@@ -123,7 +123,7 @@ For surjectivity, let γ be a path from θ(p) to θ(q). ‖γ‖_Y is an inverti
 
 | Item | Owner |
 |---|---|
-| §4.1: Proposition 3, to read. Strictness of the interpretation in refl, ind and path, to write | this thread writes; "Prove the whole kernel sound" reads; it feeds canonicity ("Find unbiased rules for the kernel") |
+| §4.1: Proposition 3, and `canonicity-without-marks.md` Lemma 1, to read | the reader of either note |
 | §2.1: `cmp`, former by former, against the list of comparison cells in the spec | the reader of this note |
 | The entry clause of (ind) at fibration types: that the five are properties in C, with (CF-wh) at every level | the reader; source `property-certificates.md` §4 |
 | Wording: name the exclusions of §3, point 1, in `kernel-without-marks.md` §1.1 | this thread, when the rules are next changed |

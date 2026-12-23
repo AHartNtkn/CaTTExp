@@ -24,11 +24,12 @@ pub enum Def {
     Let { params: Vec<VarId>, explicit: Vec<bool>, body: TmId },
 }
 
-/// item 4, slice 1: discrete limits as cones, on with KLIM_SHEET until
-/// the corpus passes with it (`notes/checker-lim-mu-retirement.md`)
+/// item 4, slices 1 and 3: discrete limits, ⊤ and P₁ are the sheet's
+/// cones (`notes/checker-lim-mu-retirement.md`); KLIM_LEGACY turns the
+/// old Lim former back on for comparison
 pub fn lim_sheet() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("KLIM_SHEET").is_ok())
+    *ON.get_or_init(|| std::env::var("KLIM_LEGACY").is_err())
 }
 
 pub struct Elab {
@@ -964,6 +965,16 @@ impl Elab {
     /// c_x ; θ_j -> c_y at an arrow entry j : x -> y (S73(a): holes in
     /// cones get their type). Legs without holes are elaborated as before.
     fn lim_cone(&mut self, b: BrepId, w: TmId, es_in: &[Expr]) -> R<Vec<TmId>> {
+        if let Some(legs) = self.ck.cone_legs(b) {
+            // a cone (item 4): leg j has type W → A_j
+            let s = self.ck.st.star;
+            let mut c = vec![];
+            for (j, e) in es_in.iter().enumerate() {
+                let want = legs.get(j).map(|&a| self.ck.st.arr(s, w, a));
+                c.push(self.expr_want(e, if needs_want(e) { want } else { None })?);
+            }
+            return Ok(c);
+        }
         let (es, th) = match self.ck.st.breps.get(b).clone() {
             Brep::Lim(ctx, th) => (self.ck.st.ctxs.get(ctx).clone(), th),
             _ => return self.exprs(es_in),
@@ -1695,6 +1706,16 @@ impl Elab {
                     // betaC(L; W; c; c'; m; g), S74(a)
                     one(g, 6)?;
                     let w = self.expr(&g[1][0])?;
+                    if self.is_cone(b) {
+                        // item 4: the β cell of (lift→) at a leg
+                        let c = self.exprs(&g[2])?;
+                        let c2 = self.exprs(&g[3])?;
+                        let m = self.cone_legs_want(&g[4], &c, &c2)?;
+                        let j = self.cone_entry(b, &g[5][0])?;
+                        let e = self.ck.cone_betac_eq(b, w, &c, &c2, &m, j)?;
+                        let e = if inv { self.ck.cone_esym(e)? } else { e };
+                        return self.ck.coh_abs(e);
+                    }
                     let mut c = self.lim_cone(b, w, &g[2])?;
                     c.extend(self.lim_cone(b, w, &g[3])?);
                     c.extend(self.exprs(&g[4])?);
@@ -1712,6 +1733,40 @@ impl Elab {
                 // comparison betaCU(B; u; u′; m…; σ… | g), and η's triangle
                 // etaTri(B; f; σ… | g), the comparison of η_f's Λ on cells
                 let b = self.brep_of(&g[0][0])?;
+                if self.is_cone(b) {
+                    // item 4: Λ on cells between any maps into a cone, its β
+                    // and η's triangle, from (lift→) and (unit)
+                    if n == "etaTri" {
+                        if g.len() != 3 || g[1].len() != 1 || g[2].len() != 1 {
+                            return Err("etaTri(L; f; v)".into());
+                        }
+                        let f = self.expr(&g[1][0])?;
+                        let j = self.cone_entry(b, &g[2][0])?;
+                        let e = self.ck.cone_etatri_eq(b, f, j)?;
+                        return self.ck.coh_abs(e);
+                    }
+                    let want = if n == "LamCU" { 4 } else { 5 };
+                    if g.len() != want || g[1].len() != 1 || g[2].len() != 1 {
+                        return Err(format!("{}: L; u; u′; components{}", n, if n == "LamCU" { "" } else { "; entry" }));
+                    }
+                    let u = self.expr(&g[1][0])?;
+                    let u2 = self.expr(&g[2][0])?;
+                    let legs = self.ck.cone_legs(b).unwrap_or_default();
+                    let mut c = vec![];
+                    let mut c2 = vec![];
+                    for jx in 0..legs.len() {
+                        let up = self.ck.st.tm(Tm::Sg(SgK::Up(jx as u32 + 1), b, vec![]));
+                        c.push(self.ck.comp(u, up)?);
+                        c2.push(self.ck.comp(u2, up)?);
+                    }
+                    let m = self.cone_legs_want(&g[3], &c, &c2)?;
+                    if n == "LamCU" {
+                        return self.ck.cone_lamcu(b, u, u2, &m);
+                    }
+                    let j = self.cone_entry(b, &g[4][0])?;
+                    let e = self.ck.cone_betacu_eq(b, u, u2, &m, j)?;
+                    return self.ck.coh_abs(e);
+                }
                 let mu = self.is_mu(b);
                 let (u, u2, m, rest) = if n == "etaTri" {
                     if g.len() != 3 || g[1].len() != 1 {
@@ -1768,8 +1823,8 @@ impl Elab {
                     let w = self.expr(&g[1][0])?;
                     if self.is_cone(b) {
                         // item 4, slices 0 and 3: (lift→) through (lift) in (V, I ▸ –)
-                        let c = self.exprs(&g[2])?;
-                        let c2 = self.exprs(&g[3])?;
+                        let c = self.lim_cone(b, w, &g[2])?;
+                        let c2 = self.lim_cone(b, w, &g[3])?;
                         let m = self.cone_legs_want(&g[4], &c, &c2)?;
                         return self.ck.cone_lamc(b, w, &c, &c2, &m);
                     }
@@ -2689,7 +2744,18 @@ impl Elab {
         for (j, e) in es.iter().enumerate() {
             let t = self.ck.infer(c[j])?;
             let want = self.ck.st.arr(t, c[j], c2[j]);
-            out.push(self.expr_want(e, Some(want))?);
+            // a leg with a gap to its ends is coerced to them
+            let x = match self.expr_want(e, Some(want)) {
+                Ok(x) => x,
+                Err(er) => {
+                    let Ok(x) = self.expr(e) else { return Err(er) };
+                    let got = self.ck.infer(x)?;
+                    self.ck.coerce(x, got, want).map_err(|e2| format!("{} (coerced: {})", er, e2))?
+                }
+            };
+            let got = self.ck.infer(x)?;
+            let x = if got == want { x } else { self.ck.coerce(x, got, want)? };
+            out.push(x);
         }
         Ok(out)
     }

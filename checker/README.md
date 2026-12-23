@@ -268,9 +268,11 @@ following, which the kernel does not have (ledger E32; each is owned there):
   vignette 75, `notes/checker-lim-mu-retirement.md`). On a `Last{…}` cone
   whose entries are legs W → A, `pi`, `Lam`, `beta`, `eta` and `LamC` are
   notation for (lift), (unit), (nat) and (arrow) terms, and Inv of β and η
-  is built. With `KLIM_SHEET` set, a discrete `Lim{…}`, ⊤ and P₁ are such
-  cones; the flag is off until the corpus passes with it (7 vignettes do
-  not yet). Inv of `LamC` with invertible legs still reads (LAM-inv).
+  is built, as are `betaC`, `LamCU`, `betaCU`, `etaTri` and (T-lim) at a
+  cone. A discrete `Lim{…}`, ⊤ and P₁ are such cones (`KLIM_LEGACY` turns
+  the old former back on, for comparison). Limits of diagrams with arrows
+  are still the old former. Inv of `LamC` with invertible legs still reads
+  (LAM-inv).
 - **A coherence head's `trunc n` parameter.** At each use the checker builds
   the filler term and checks its type, but the head's substitution does not
   keep it: the stored term has the object only.

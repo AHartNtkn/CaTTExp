@@ -10,7 +10,7 @@
 
    The case j = 0 is (shape) at k = 1 with inputs beside it, Core/ShapeInputs.v
    (sh_lift 1 a c, its cells sh_cell 1 a c e, and (unit), (unit-β)). Its rows
-   are here too, as ShapeInputs' rows at k = 1 under the names ar_zero b, so
+   are here too, as ShapeInputs' rows at k = 1 and c = 0 under the names ar_zero b, so
    that once (arrow) has every j, the rows of (shape) can leave the table
    (sheet §11: (shape) at other k is derived).
 
@@ -39,7 +39,7 @@
    [p, q, r][0] ≡ p, [p, q, r][1] ≡ q (ar_cell a c 0, 1) and
    mv([p, q, r][i]) ≡ r (ar_cell a c 2), where mv moves the square along the
    first two cells, by induction on them ([move_sq], InductionEvery's J).
-   Only c = 0, no inputs after I, is accepted. Reading c in the last gap is
+   Only c = 0, no inputs after I, is accepted, at j = 0 and at j = 1. Reading c in the last gap is
    right only there: for Y⃗ nonempty, c stands after Y⃗ in that reading, but
    s[i] and t[i] have i before Y⃗, so they are directed cells outside the last
    gap, while the sheet has all of them in one gap before Y⃗. The rows for
@@ -80,6 +80,8 @@ Lemma ar_eqb_refl x : ar_eqb x x = true.
 Proof. destruct x; cbn [ar_eqb]; [now rewrite ?Nat.eqb_refl..|apply sh_eqb_refl]. Qed.
 (* the dimension of the disk of a (shape) name *)
 Definition sh_k (b : sh_name) : nat := match b with sh_lift k _ _ | sh_cell k _ _ _ | sh_unit k _ _ | sh_unit_beta k _ _ => k end.
+(* the number of inputs after the disk *)
+Definition sh_c (b : sh_name) : nat := match b with sh_lift _ _ c | sh_cell _ _ c _ | sh_unit _ _ c | sh_unit_beta _ _ c => c end.
 
 Section Arrow.
 Context {K : Type} (self : ar_name -> K) (st : st_name -> K) (mm : mm_name -> K) (cell : coh_name -> K) (eqK : K -> K -> bool).
@@ -208,6 +210,6 @@ Definition ar_rows (b : ar_name) (ix : Data K) : option (row K) :=
                 result := eqv C1 (former (self (ar_unit a c)) ix (sub_extend (lift_sub a c D) (var m))) (var m) |}
       else None
   (* j = 0: the rows of (shape) at k = 1 (ShapeInputs.v), under the names of (arrow) *)
-  | ar_zero b, _ => if Nat.eqb (sh_k b) 1 then sh_rows st mm cell (fun n => self (ar_zero n)) b ix else None
+  | ar_zero b, _ => if Nat.eqb (sh_k b) 1 && Nat.eqb (sh_c b) 0 then sh_rows st mm cell (fun n => self (ar_zero n)) b ix else None
   | _, _ => None end.
 End Arrow.

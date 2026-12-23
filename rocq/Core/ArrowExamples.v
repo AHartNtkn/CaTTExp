@@ -134,14 +134,27 @@ Proof. vm_compute. reflexivity. Qed.
 Example unit_bad_C_refused : checks (extend (U 0) (C1 0)) (former (n_ar (ar_unit 0 0)) (d_ty (Sq 0 0) (d_ty (eqv star (var 11) (var 0)) d_nil)) (ids 11)) (eqv star (var 11) (var 0)) = false.
 Proof. vm_compute. reflexivity. Qed.
 
-(* j = 0: [p, q, r] : (X⃗, I, Y⃗ ▸ A) for r : p → q, the rows of (shape) at k = 1 under the names of (arrow) *)
-Definition z b := former (n_ar (ar_zero b)) d_nil (ids (len (alpha_ctx n_mm 1 1 1))).
-Definition z_lift := z (sh_lift 1 1 1).
-Example zero_lift_typed : checks (alpha_ctx n_mm 1 1 1) z_lift (fmap n_st n_mm 1 1 1) = true.
+(* j = 0: [p, q, r] : (X⃗, I ▸ A) for r : p → q, the rows of (shape) at k = 1 under the names of (arrow) *)
+Definition zsh (n : sh_name) := n_ar (ar_zero n).
+Definition z a c b := former (zsh b) d_nil (ids (len (alpha_ctx n_mm 1 a c))).
+Definition z_lift a := z a 0 (sh_lift 1 a 0).
+Example zero_lift_typed : map (fun a => checks (alpha_ctx n_mm 1 a 0) (z_lift a) (fmap n_st n_mm 1 a 0)) [0; 1] = [true; true].
 Proof. vm_compute. reflexivity. Qed.
-Example zero_cells_typed : map (fun e => checks (alpha_ctx n_mm 1 1 1) (z (sh_cell 1 1 1 e))
-  (kappa_ty n_st n_mm n_rule 1 1 1 z_lift e (map (fun i => z (sh_cell 1 1 1 i)) (seq 0 e)))) [0; 1; 2] = [true; true; true].
+Example zero_cells_typed : map (fun '(a, e) => checks (alpha_ctx n_mm 1 a 0) (z a 0 (sh_cell 1 a 0 e))
+  (kappa_ty n_st n_mm n_rule 1 a 0 (z_lift a) e (map (fun i => z a 0 (sh_cell 1 a 0 i)) (seq 0 e)))) [(0, 0); (0, 1); (0, 2); (1, 0); (1, 1); (1, 2)]
+  = [true; true; true; true; true; true].
 Proof. vm_compute. reflexivity. Qed.
-(* only k = 1: the disk D² is not the free arrow *)
-Example zero_other_k_refused : infer name T (check_premises name T 60) (alpha_ctx n_mm 2 1 1) (former (n_ar (ar_zero (sh_lift 2 1 1))) d_nil (ids (len (alpha_ctx n_mm 2 1 1)))) = None.
+(* (unit) and (unit-β) at C := f ≡ [p, q, r] *)
+Definition zC a : Ty name := eqv (fmap n_st n_mm 1 a 0) (var (len (alpha_ctx n_mm 1 a 0))) (z_lift a).
+Definition zls a := ShapeInputs.lift_sub n_mm zsh 1 a 0.
+Example zero_unit_typed : map (fun a =>
+  let U := ShapeInputs.unit_ctx n_st n_mm n_rule 1 a 0 in let C1 := subst_ty (zC a) (zls a) in let m := len (alpha_ctx n_mm 1 a 0) in
+  checks (extend U C1) (former (zsh (sh_unit 1 a 0)) (d_ty (zC a) d_nil) (ids (S (len U)))) (zC a) &&
+  checks (extend (alpha_ctx n_mm 1 a 0) C1) (former (zsh (sh_unit_beta 1 a 0)) (d_ty (zC a) d_nil) (ids (S m)))
+    (eqv C1 (former (zsh (sh_unit 1 a 0)) (d_ty (zC a) d_nil) (sub_extend (zls a) (var m))) (var m))) [0; 1] = [true; true].
+Proof. vm_compute. reflexivity. Qed.
+(* refused: k = 2 (the disk D² is not the free arrow), and inputs after I (c = 1), until the gap is in the type (S127) *)
+Example zero_other_k_refused : infer name T (check_premises name T 60) (alpha_ctx n_mm 2 0 0) (former (zsh (sh_lift 2 0 0)) d_nil (ids (len (alpha_ctx n_mm 2 0 0)))) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example zero_inputs_after_refused : infer name T (check_premises name T 60) (alpha_ctx n_mm 1 1 1) (former (zsh (sh_lift 1 1 1)) d_nil (ids (len (alpha_ctx n_mm 1 1 1)))) = None.
 Proof. vm_compute. reflexivity. Qed.

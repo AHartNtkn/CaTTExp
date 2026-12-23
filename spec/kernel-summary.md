@@ -84,7 +84,7 @@ Inv(t) := (c : a ≡ b, d : |c| ≡ t)        for t : a → b, with d over the a
   Not covered by `cmp`: the filler of (tr-lift) at k = 0, λ_c, and the counit ε of a fibration. They are not invertible in general.
 - No rule concludes a ≡ b from a certificate (§7), and no rule presents the walking ≡-cell by an infinite tower.
 
-A term of type a ≡ b is therefore a variable or one of refl, ind, comp, path, path°; an opaque definition (§5); a leg of a universal model at an entry that a label adds (§6); an entry of pr(q) (§6); or a projection πᵢ(e) or an instance inst(e; δ) at such a clause (§7).
+A term of type a ≡ b is therefore a variable or one of refl, ind, comp, path, path°; an opaque definition (§5); a leg of ∀Δ.Φ at an entry that a label of Φ adds (§6); an entry of pr(q) (§6); or a projection πᵢ(e) or an instance inst(e; δ) at such a clause (§7).
 
 Inverses, and closure of invertibility under composition, whiskering, operations and ≡, are derived (§11).
 
@@ -199,7 +199,7 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 (BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with prescribed boundary maps and cells into ∀Δ.Φ
 ```
-If an entry of Φ or of Δ has a label, Φ(W) and Γ, Δ contain the entries of Inv that it adds, and the legs supply them.
+If an entry of Φ has a label, Φ(W) contains the entries of Inv that it adds, so (BREP-leg) gives them for the leg. If an entry of Δ has a label, Γ, Δ and every model of Δ contain the entries that it adds.
 
 Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W is derived in the same way, and so are the laws of the cone cells for composites and identities. In (BREP-cone), G is the generic model on the carriers ∀Δ.X_i, rec_X : G → X is the leg over Γ, Δ, and κ : rec_G ≅ 1 is derived from the case X_i. For Φ not an X_i, cone_h : Φ(h)·π_σ ≅ π_τ is notation for the composite of Φ(h) at the inverse of u_σ, Φ at the cell cone_h of the case X_i, and u_τ.
 
@@ -492,6 +492,13 @@ Initial models and objects with truncated homs. Each derivation builds the fille
 (T-hom-pt) n ≥ 1;  Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1)                                                    ⟹  C trunc n
 ```
 (T-init) is by recursion on heights (`notes/truncation-of-initial-models.md`), and (T-hom-pt) uses (G-abs) and descent at both variances (`notes/rule-replacements.md` Part B).
+
+### Initial models
+
+```
+(BREP-label)  r a labelled entry of Δ,  r_μ the operation of the generic model of μΔ at r   ⟹  an element of Inv(r_μ), or of Inv(□_{r_μ}) at ps and mix
+```
+The operations of the generic model are Λ-terms, so the elements come from the witnesses `lift` and `data`.
 
 ### Constructions
 

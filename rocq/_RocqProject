@@ -256,6 +256,9 @@ Core/BrepExamples.v
 Core/BrepNatural.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/Telescope.v
+Core/FibData.v
+Core/FibDataExamples.v
 Core/PlanarCoh.v
 Core/PlanarCohExamples.v
 Core/PlanarRule.v

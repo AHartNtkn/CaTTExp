@@ -20,15 +20,16 @@ Every model, 𝒦 included, stays **external**: a model is what the judgments ar
 
 ## 0.2 No universes
 
-There is no type of types, no type of small ω-categories, and no rule that turns a judgment into a term. ⋆ is a sort, not a universe: nothing has type "the collection of objects".
+There is no type of types, no type of small ω-categories, and no term that classifies the judgments of a class. ⋆ is a sort, not a universe: nothing has type "the collection of objects".
 
 What this excludes:
 - any object or term that classifies objects, families of objects or presented structures. "The ω-category of ω-categories" is never an object of the theory, and its structure appears only through rules about 𝒦 (limits, free objects, the closed structure);
-- any rule that reflects a judgment into a term, including ⋆ itself or Γ ⊢ C : ⋆.
+- any rule that reflects a class of judgments into a term ranging over them, including ⋆ itself or Γ ⊢ C : ⋆.
 
 What it does not exclude:
 - **Binding formers in Lawvere's style** (§0.1). A rule may bind an object variable in a premise and form an object or a cell from it. Examples are an end ∫_X F(X, X) or a System F-style ∀X. T(X).
-- Such a rule must state its universal property as the existence of cells (§0.3), and it must not make ⋆ or a judgment into a term.
+- Such a rule must state its universal property as the existence of cells (§0.3), and it must not make ⋆ into a term.
+- **One judgment about fixed terms may become an object.** FULL does this: Full(⊤; x. (x ; t) inv) is an object with a point exactly when t is `inv` (chapter 6, §6.8). It is one statement about fixed terms, not an object that classifies statements, so it is not a universe.
 - A binder of this kind ranges over the sort ⋆, as a context variable does. It needs no type of objects, so it is not a universe.
 - The kernel has two such formers for objects. The main one is BREP (chapter 9, §9.3), representability with a bound context. The other is FULL (chapter 6, §6.8), the full sub-object on the points where a term has given marks (FULL-inv is its `inv` case), which binds one point variable. The groupoid core is not a former: it is a limit term with derived rules (chapter 6, §6.9). BREP's object ∀Δ.Φ has as maps in the Φ-shaped cones that are definable over a bound model of a positive context Δ. With Δ empty it is the limit rule of chapter 6. With Φ = X it is the initial model μΔ, read impredicatively as ∀Δ. X with naturality, and INIT's formers are derived from it. It is sound in 𝒦 for its class of contexts. The dual, final models of copositive contexts, is unsound in general and is not a rule.
 

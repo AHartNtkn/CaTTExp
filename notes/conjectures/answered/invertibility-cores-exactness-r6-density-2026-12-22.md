@@ -12,7 +12,7 @@ The finite checks in the accompanying Python file enumerate 91,025 candidate fun
 
 ## Relation to the preceding request
 
-The preceding request at <https://github.com/AHartNtkn/CaTTExp/blob/aef2586efec796d6db2eda1120f9610b9ee823b4/notes/conjectures/outbox/invertibility-cores-exactness-r6.md> asked about low cores. I have kept the three calculations for that version separately. They use that version's assumptions, in particular its globe family for the lifting argument.
+The preceding request at <https://github.com/AHartNtkn/CaTTExp/blob/aef2586efec796d6db2eda1120f9610b9ee823b4/notes/conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md> asked about low cores. I have kept the three calculations for that version separately. They use that version's assumptions, in particular its globe family for the lifting argument.
 
 * *Homs of an internal telescope, with both poles varying* verifies the varying-pole calculation by testing on preserving maps and first contracting finite rows.
 * *Boundary comparisons by taking the principal cell of a prism* proves the boundary comparison with a separate coefficient for the test, and the unrestricted connected-boundary comparison. The separate coefficient keeps the two ends of the prism in a stage. The proof uses only the cocartesian half of descent.

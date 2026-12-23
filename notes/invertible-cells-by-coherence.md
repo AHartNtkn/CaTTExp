@@ -45,6 +45,7 @@ This is Brunerie's extension, and the only one. Entries may be permuted when no 
                                              Γ ⊢ coh_{Δ,A}[σ] : A[σ]
 ```
 Δ and A are built from variables and coherences whose own indices are of this kind. Such a pair (Δ, A) is called a *pattern*. For a type t ≡ u only the coherence case of SC counts.
+Between objects the coherence case says that Δ₀ is one point and that t and u are that point, since the only objects of a pattern are its variables. It covers x ≡ x and x → x.
 
 **The value of a term in SC.** Every term of type ≡, and every arrow |c|, has the value of an identity in 𝔉(Δ₀). A coherence over a mixed context has the value of its contraction. This is no convention:
 
@@ -63,7 +64,7 @@ In words: what is given when the invertible cells are identities, is given in ge
 - *Contraction.* c : g ≡ g′ between nodes contracts in any slot. At a composite, c : f ∘ ⟪g⟫ ≡ h contracts for h a node. That is more than the label `inv` gave. A cell between two composites does not contract, so the rewriting form stays out. No entry ≡ between objects is allowed.
 - *Invertible cells are not directed.* Terms of type ≡ and arrows |c| have identity values, so the conditions on directed cells do not see them.
 - *Directed cells.* One condition: after contraction, a directed cell may sit only at a vertex with no input of the composite to its right. Linearity is part of it, since only a linear forest has a composite.
-- *Inner gaps.* Δ₀ may also be the cells of **one** multimap, all in one gap g, with A in the same gap. There is one vertex, so nothing is interchanged. This gives 1_a and |c| in every gap, and lets induction move an arrow in an inner gap.
+- *Inner gaps.* Δ₀ may also be a **disk** in one gap g: the inputs X⃗ and the output Z, then parallel cells m₀^±, m₁^±, … of (X⃗ ▸ Z) up to one top cell mₙ, n ≥ 0, all in gap g. A is a type of cells in the same gap over it: the type of mₙ (the composite of one cell), mₙ → mₙ or mₙ ≡ mₙ. There is one vertex, so nothing is interchanged. No composite of two cells is added in an inner gap: that case is had by currying into the last gap. This gives 1_a and |c| in every gap, and lets induction move an arrow in an inner gap.
 
 **Definitions.** None of these is a rule.
 ```

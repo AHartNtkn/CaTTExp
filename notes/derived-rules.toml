@@ -809,6 +809,45 @@ proof = "notes/primitive-rules.md"
 "BREP-intro" = "by the uniqueness of the initial model 𝟙"
 
 [[rule]]
+name = "(DESC-univ) from the relative cylinder"
+removes = "DESC-univ"
+proof = "notes/conjectures/outbox/universality-from-descent-kernel.md"
+# §§1–4, 6–7 only. §5 identifies the fibrewise test for C2.
+# Include the inputs of the collage calculation here. At partial μ
+# the preserving filler is part of DESC, with no all-map premise.
+[rule.uses]
+"DESC₀" = "Indeed (DESC₀)"
+"DESC_{k+1}" = 'use the preserving-map clause of $(\mathrm{DESC}_{k+1})$'
+"LIFT" = "by (LIFT-inv) for the pullback"
+"path" = "an invertible cell gives an identification of its two sides"
+"ind" = "together with an invertible identification is (ind) or (CYL-ind)"
+"CYL-ind" = "together with an invertible identification is (ind) or (CYL-ind)"
+"BREP-intro" = "implicit: residuals, pullbacks, finite colimits and lifting against their presentations"
+"BREP-β" = "implicit: computation on all legs and the transversal"
+"higher" = "implicit: comparison and uniqueness at the same presentations"
+"DES-inv" = "This is the second cancellation and gives the required"
+"INV-fac" = "is invertible by (INV-fac)"
+"S-conj" = "implicit: moving invertibility along the comparison of two pastes"
+"base-change certificate" = "map is epi by §4 at the base-changed fibration."
+"certificate for groupoidal bases, Y → ⊤ included" = "implicit: the product projection and Lemma N at the terminal fibration"
+"FIB-tr" = "implicit: take the distinguished lift of the first leg over H"
+"tr-mark" = "distinguished by (tr-mark) and (tr-comp)"
+"tr-comp" = "distinguished by (tr-mark) and (tr-comp)"
+"tr-nat" = "base-change comparisons are (tr-nat)"
+"tr-lift" = "have (tr-lift)"
+"tr-cc" = "(tr-cc) and the uniqueness in (5)"
+"closure of dist and cc" = "implicit: the distinguished composites and restrictions in (5)"
+"fib" = "In the certificate for Lemma N"
+"k-core-inputs Lemma 1 (commas of two maps)" = "The comma calculation and its two variances"
+"DJ-sec" = "from the incoming comma"
+"DJ-uni" = "(DJ-uni) with the parameter"
+"EQ-pt" = "uses (EQ-pt), FULL at the interval"
+"FULL-pr" = "uses (EQ-pt), FULL at the interval"
+"FULL-lift" = "uses (EQ-pt), FULL at the interval"
+"FULL-uni" = "uses (EQ-pt), FULL at the interval"
+"CONN" = { in = "notes/collage-rule.md", quote = "The ends of I are monic, by the meet argument" }
+
+[[rule]]
 name = "(DESC-univ) from descent for all maps"
 removes = "DESC-univ"
 circular = "Descent for all maps is itself derived from (DESC-univ). It works only in the rule set A of kernel-shortcuts.md §4, where descent for all maps is a rule."

@@ -221,7 +221,7 @@ Steps 1–4 of the old note are unchanged, with Proposition 3 for the pure part.
 |---|---|---|
 | 1 | old (P) for (A), (U), (D₀), finite directed computads, also for e_∞ | argued, read (old note §4 rows 1–2) |
 | 2 | Lemma 3′ and Proposition 3 (§3.1) | Proposition 3 argued, read three times (the check's §4; a second thread on §§1, 4; `reviews/surface-faithfulness-rewrite-check-2026-12-23.md`). Lemma 3′ argued by the third reader, read by a fourth (`reviews/lemma-3-prime-check-2026-12-23.md`), dimension-1 case added |
-| 3 | collapse lemma | from 1 and Lemma 3′. Rocq: `Collapse.v` from (P), plain coherences only |
+| 3 | collapse lemma | from 1 and Lemma 3′. Rocq: `rocq/Core/Collapse.v` from (P) and Lemma 3′, plain coherences only |
 | 4 | change of a parameter | derived induction (kernel note §4, checked); (C1)–(C5) to be derived from it (author of the kernel note) |
 | 5 | change of a body | as before, with (LIFT) at ≡ |
 | 6 | FULL: moving the premise | open with FULL |
@@ -253,7 +253,7 @@ Nothing has become opt-in. The one place where the user sees more than before is
 
 | # | Item | Owner |
 |---|---|---|
-| 1 | `Collapse.v` and `TrivialCoherences.v` for the new coherence rule: plain coherences over contexts with ≡, conditions 1 and 2 of (ii) | "Verify coherence for homwise Steiner diagrams", once the Rocq kernel has the new rule |
+| 1 | Rocq, over the kernel without marks. Done for arrows: T_≈ with (i), (i′) and (ii), substitution, the collapse lemma (from (P) and Lemma 3′) and Lemma N (from typed lifts), in `rocq/Core/SurfaceTheory.v`, `SurfaceClauses.v`, `Collapse.v` and `IndexNormal.v`. Left: (u), (i≡), (i) for cells of type ≡ and mixed whiskers, and (ii) for coherences u ≡ v with condition 2 | "Verify coherence for homwise Steiner diagrams" |
 | 2 | (β) as a strict law: a proof that identifying the two ends of (coh-β) is faithful, or a reason it is not | SID |
 | 3 | (NF′) for words with cells of type ≡, mixed whiskers, (u) and (i≡), and deciding (ii) with condition 2 | SID. One sort and two rewrites more. `equal_iff_nf` should extend unchanged |
 | 4 | (C1)–(C5) from the derived induction | author of `invertible-cells-by-coherence.md` |

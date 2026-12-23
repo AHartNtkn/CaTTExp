@@ -1,6 +1,6 @@
 # The comparison rules, with and without "an object is its cells"
 
-*2026-12-23, ledger S109. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. Second version: it answers the coordinator's question what the kernel looks like with the rule (cells), and it repairs the reduction of (prod), in which "Verify the repaired inner interchange proof" and I found the same gap. (prod), (full), (img), (gen) are as in `rules-from-wanted-results.md` §7. (C2) is in `universality-new-kernel.md`.*
+*2026-12-23, ledger S109. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level. Read, and it holds, with small points (`reviews/one-comparison-principle-check-2026-12-23.md`). Second version: it answers the coordinator's question what the kernel looks like with the rule (cells), and it repairs the reduction of (prod), in which "Verify the repaired inner interchange proof" and I found the same gap. (prod), (full), (img), (gen) are as in `rules-from-wanted-results.md` §7. (C2) is in `universality-new-kernel.md`.*
 
 ## 0. Answer
 

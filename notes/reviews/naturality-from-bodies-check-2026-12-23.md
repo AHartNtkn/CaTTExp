@@ -59,7 +59,7 @@ Now a structure of Δ′_R over the U_i is, entry by entry, a structure ρ of Δ
 
 **B-6.** One has to use how the map is made. It is the map of pushouts, so on the cylinder piece it sends (x, i, e) to (π x, i, π e). The lifts along c are the pairs (c, e) with e fixed, by (glue-tr), so they go to lifts. In the notation of `descent-single-rule-soundness.md` §2, steps 1 to 4, the map is Φ(π, π, σ) after base change along S_R → S_i, and Φ preserves all lifts. That is the argument to cite.
 
-**B-7, left to check: is there a circle?** The clauses use derived terms: (DESC-maps), (glue-tr), (universal), and that Φ preserves lifts. Their proofs in the notes are written with the sheet's rules, (nat) included, and some use (effective) (`descent-is-effectivity.md` §4). The clause for (effective) may not rest on an instance of (nat) whose elimination needs the clause for (effective).
+**B-7: is there a circle?** *(Settled: no. `naturality-from-bodies-descent-circle-2026-12-23.md`, which also repairs a gap in B-3.)* The clauses use derived terms: (DESC-maps), (glue-tr), (universal), and that Φ preserves lifts. Their proofs in the notes are written with the sheet's rules, (nat) included, and some use (effective) (`descent-is-effectivity.md` §4). The clause for (effective) may not rest on an instance of (nat) whose elimination needs the clause for (effective).
 - *What is enough:* in those proofs (nat) is applied only to signatures in which (effective) stands at data over the context, and not at a carrier. A term over the context goes to itself, so no clause for (effective) is called.
 - This is so for (universal), which does not use (effective), and it is what one expects for the others, where the signatures are limits and pushouts over fixed fibrations and only the apex varies.
 - I have not gone through the proofs of (DESC-maps) at → and of Φ line by line for it. If some step fails, the theorem still holds for terms in which (effective) is applied only to data over Γ.
@@ -112,4 +112,4 @@ By standard 14, "it can't be derived" is not a reason to add a rule, and "no fin
 | B-1 to B-6 | written into the note with this review |
 | B-7: the instances of (nat) in the proofs of (DESC-maps) at → and of "Φ preserves lifts" | "Find what was smuggled into the kernel" |
 | Finitely many exports for operations whose source and target both vary: a list or a proof that there is none. *Low priority, no rule or result waits for it* | "Ask researchers for the smallest kernel" |
-| The sentence of §5.3 of the note on the sheet | "Make the kernel uniform in CaTT style", after B-7 |
+| The sentence of §5.3 of the note on the sheet | done, sheet §6 |

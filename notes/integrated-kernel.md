@@ -1,5 +1,7 @@
 # One integrated Agda kernel (blind spot 5, ledger S77)
 
+*SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
+
 The external blind-spot review (2026-12-16, point 5, "island drift") found that the formal pieces of the kernel lived in separate Agda modules, each with its own signature. Two-tier L, the mark judgment, BREP with its binder laws, FULL/SUB, DESC, chapter 8's multimaps and the defined truncation were each checked alone. The native checker was cross-checked against the certified checker on pure heads and pure marks only. A rule that is consistent in its own module could still disagree with the same rule as another module or the native checker uses it. This note records the integrated kernel, the cross-check that widens slice by slice, and the seams it found.
 
 ## 1. The module

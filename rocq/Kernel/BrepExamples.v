@@ -399,6 +399,20 @@ Proof. vm_compute. reflexivity. Qed.
 (* A mark on the based sort itself: refused *)
 Example c_mark_on_based_sort : marks_ok 5 csig ((5, inv) :: cms) = false.
 Proof. vm_compute. reflexivity. Qed.
+(* The generic model's constructor at r (BrepDerived.cell_ctor): Λ on cells
+   between the operations at a and b, unchanged for a based target; inv when
+   r is, with β♭ inv *)
+Definition c_ctor := BrepDerived.cell_ctor n_des n_brep cpars [] 5 (id_sub_n name 5) csig cms 11.
+Definition c_ix : Data name := d_ctx cpars [] (d_ctx csig cms (d_sub (id_sub_n name 5) d_nil)).
+Definition c_op d := former (n_brep (mk_brep b_op 5 5 d)) c_ix (id_sub_n name 5).
+Definition c_all := all_ csig cms 5 5 (id_sub_n name 5).
+Example c_ctor_typed : match c_ctor with
+  | Some t => checks [] cpars t (arr (arr star (var 0) c_all) (c_op 7) (c_op 9))
+  | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+Example c_ctor_inv : match BrepDerived.cell_ctor n_des n_brep cpars [(4, inv)] 5 (id_sub_n name 5) csig ((4, inv) :: (11, inv) :: cms) 11 with
+  | Some t => jinv (judge [(4, inv)] cpars t) | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
 (* The same into a fixed object A (T(!) is the identity): parameters C, A,
    a♭, b♭ : C → A, β♭; operations a, b : C → A with a° : a ≅ a♭, b° : b ≅ b♭;
    r : a ⇒ b with r° : r ∗ b° ≅ a° ∗ β♭. (X is an unused sort.) *)

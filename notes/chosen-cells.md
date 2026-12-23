@@ -41,7 +41,7 @@ The last two are the ones that are easy to write by accident, since they read as
 |---|---|---|---|
 | (op), (coh) | coh[σ], coherence case | any other coherence with the same ends | (K) |
 | (op), (coh) | coh[σ], operation case | another term with image τ_Δ | (K): equal image, so joined by a coherence |
-| (mark), (COH), (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), (OBJ-gap), (LIFT-inv) | none | | (P) |
+| (mark), (COH), (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), (LIFT-inv) | none | | (P) |
 | (GRPD-intro) | the datum (r_C, κ_C), by a substitution | another datum for the same C | (F): the datum's space is contractible (`notes/grpd-k-cotensor.md` §1), and Lemma R joins any s_C to r_C |
 | (LIFT) | the lift and its comparison, at each row of its table (kernel summary §6) | a second lift of the same θ | (F), at every row; the rows are listed below by former |
 | (G-abs) | abs(t), β_t, and the lifts one level up | a second section over G with the same restriction | (F): joined by (LIFT) at the next level |
@@ -50,6 +50,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | Evidence `inv`, `can`, `clock`, `rel`, `conj`, `dinv`, `dλ`, `dρ`, `eqpt` | none beyond (DES) heads | the components s, s′ of `inv(t; …)` and the heads t⁻ˡ, t⁻ʳ | (B): two pieces of inverse data for one t |
 | `grpd_k`, `linv_p` data | s_C with ε_C; s_d with ε_d | two data for one object, for example from two clauses | (F): Lemma R for `grpd_k`; for `linv_p`, as maps into V_d, by (FULL-lift) |
 | Schemes: (S-mark), (S-intro), (S-proj), (S-∀), (S-coh₁), (S-conj), certificates | clause cells of a declared scheme | projections at two pieces of evidence for one t | property scheme: (P). Proof-relevant scheme: **not related, and not meant to be**, since the evidence is an argument of the projection. See §3.5 |
+| (PROP) | none: it reads "P is a property" from a certificate, whose cells ζᵢ are terms | – | (P) |
 | (CYL-ind) | ind(A; d; δ′, c, q⃗), and comp(A; d) at (δ, 1, refl⃗) | another term over E_δ with an `inv` cell to d at (δ, 1, refl⃗), for example ind at another base joined to d | (F): joined by ind at the type of cells between the two, with the comparison at the base as d (`cylinder-induction.md` §2) |
 | (opq-mark) | none; an opaque constant has no cell to its body | | nothing to relate |
 
@@ -109,7 +110,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | Rule | Cells it introduces | A second cell with the same boundary | Verdict |
 |---|---|---|---|
 | `C : ⋆^{≤n}` | s_C, ε_C, fill_C; ctr_C at n = −2 | two fillers of one pair; ctr_C ∘ ! and 1_C at n = −2 | joined by the derived (T-fill) one level up. No triangle is needed, because every parallel pair above level n has a filler |
-| (T-init), (T-hom-pt) | trinit_Δ, trhom_C | fillers derived another way | the same |
+| (T-init), (T-hom-pt), derived | none: the fillers are terms | fillers derived another way | the same |
 
 ## 3. What was found
 

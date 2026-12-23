@@ -10,7 +10,7 @@ Let Π be a finite marked telescope over Γ, and δ a point of Π over Γ.
 
 **Comparison of evidence.** For a user scheme Q, an `inv` cylinder c : a ⇝ a′ and Q-evidence e for a and e′ for a′, there is a judgment q : e ≈_c e′. It can be declared in a telescope. Its only introduction rule is refl_e : e ≈₁ e (see §5). It is read as a path over c in the space of Q-towers.
 
-*Which schemes.* Every user scheme is compared, also one certified as a property. The built-in marks (Inv, Ps, `grpd_k`, `trunc n`, `linv_p`) are exempt: a cylinder carries no comparison at an entry marked by one of them, because their evidence is unique in the models by proof (`s-forall-nat-draft.md` §5.1; `reviews/cyl-ind-attack-2026-12-22.md` §1). Theorem 9 depends on the exemption of Inv. Below, "proof-relevant" means "marked by a user scheme".
+*Which schemes.* At an entry marked by a scheme with a property certificate, and at every built-in mark, the comparison is not free: it is the certificate's instance (spec §3.9, "Certified entries"; `reviews/prop-exemption-check-2026-12-22.md`). At every other scheme it is a variable q. Theorem 9 depends on q not being free at Inv. The certificates of the object marks and of `mix` are in `object-mark-certificates.md`; §1.1 says how those entries fare. Below, "proof-relevant" means "with a free q".
 
 *It is needed at every level.* For a cell Θ : c ⇒ c′ of cylinders, and comparisons q over c and q′ over c′, there is a judgment q ≈_Θ q′ with refl, and so on upwards. Each use has a finite level. (C4) relates N[c, q] and N[c′, q′], and is false if q and q′ are not compared: with Q := ∃ Z : ⋆ and Θ := 1, q and q′ can be the identity and the swap of ⊤ ⊔ ⊤. Taking q′ to be the transport of q does not avoid this. From the 3-simplex on, q₀₃ is a composite in two ways, and the two have to be compared.
 
@@ -39,9 +39,9 @@ It is enough to have the rule for a telescope Π with **one** entry x : B:
 
 *The form with a cell c : a → b* (`rocq/Kernel/Ind.v`, entries without q⃗) gives this one. Write ν(c) for the cylinder made from c by unitors, with inverse ν̄. Move d along 1 ⇛ ν(1_a), use the rule at the type A[b, ν(c)], put c := ν̄(c_x), and move along ν(ν̄(c_x)) ⇛ c_x. The computation cell is then obtained as in step 5 below. With a comparison q this does not work directly, because q would have to be carried through ν. So for entries with a user scheme the rule should be stated with the cylinder over 1, which is also where refl lives.
 
-*Status.* An earlier proof, by Lemma F and for entries without comparisons in effect, was checked in `reviews/cylinder-induction-prop0-check-2026-12-22.md` (CORRECT WITH FIXES H1–H3). The proof below replaces it. It covers user schemes, and does not use Lemma F or compare loops. [argued, unchecked]
+*Status.* An earlier proof, by Lemma F and for entries without comparisons in effect, was checked in `reviews/cylinder-induction-prop0-check-2026-12-22.md` (CORRECT WITH FIXES H1–H3). The proof below replaces it. It covers user schemes, and does not use Lemma F or compare loops. It is checked: `reviews/cylinder-induction-prop0-second-check-2026-12-22.md` (CORRECT; its four points R1–R4 are now in the text).
 
-**Moves.** Let Φ be a telescope for which the rule holds, with base point δ and generic point (y, c) of E_δ; c includes the comparisons. Write T_c(d) := ind(A; d)[y, c], and call T_c : A[δ, 1] → A[y, c] a *move along Φ*. The cylinders between two fixed ends form a telescope with as many entries as Φ, whose entries over marked ones carry comparisons. For θ : w ⇛ w′ between two such cylinders, the rule there gives the *fixed-end move* M_θ : A[y, w] → A[y, w′]. Write x ~ y if there is an `inv` cell between them, or, for evidence and comparisons, a comparison over 1.
+**Moves.** Let Φ be a telescope for which the rule holds, with base point δ and generic point (y, c) of E_δ; c includes the comparisons. Write T_c(d) := ind(A; d)[y, c], and call T_c : A[δ, 1] → A[y, c] a *move along Φ*. The cylinders between two fixed ends form a telescope with as many entries as Φ, whose entries over marked ones carry comparisons. For θ : w ⇛ w′ between two such cylinders, the rule there gives the *fixed-end move* M_θ : A[y, w] → A[y, w′]. Write x ~ y if there is an `inv` cell between them, or, for evidence and comparisons, a comparison over 1. This relation is symmetric and transitive: comparisons are reversed and composed by the rule, as §6 does for cells.
 
 All composites below are *defined by the rule*: c ∗ u by the rule on u, with base c, so that c ∗ 1 ~ c by κ. Comparisons are composed along with the cylinders in this way, so nothing but refl is needed to introduce them.
 
@@ -64,23 +64,36 @@ All composites below are *defined by the rule*: c ∗ u by the rule on u, with b
    - By (2), M_ℓ(d) ~ d.
 5. S is a composite of moves, so by (4) and (1) it has a left inverse R. Then T(S y) ~ R(S(T(S y))) ~ R(S y) ~ y. The second step is (4) at d := S y. ∎
 
-The inverses σ⁻, κ⁻ with their cancellations are (DES), which the rule gives by itself (§6), with comparisons reversed and cancelled in the same way.
+The inverses σ⁻, κ⁻ with their cancellations are (DES), which the rule gives by itself (§6), with comparisons reversed and cancelled in the same way. The cancellation σ ∗ σ⁻ ~ 1 is meant for the composite ∗ defined by the rule. §6 applies to it unchanged, or one compares ∗ with the kernel's composite by the rule on the second argument.
 
-**Proposition 0 [argued, unchecked].** The rule for one entry, with its mark clause, gives the rule and κ for every Π.
+**Proposition 0 [argued, checked].** The rule for one entry, with its mark clause, gives the rule and κ for every Π. At entries with a gap mark this uses Lemma M of `object-mark-certificates.md` §5 (see "Gap marks" below).
 
 *Proof.* Induct on the number n of entries, for all telescopes at once. Let Π = (Π₀, x : B), δ = (δ₀, a), and work over Γ′ := Γ, E_δ, with generic point z = (δ′₀, c₀; X), where X = (x′, c_x), with e′ and q if x is marked. The rule holds for Π₀ and for one entry, so Lemma 0 holds for both. The idea is to carry X back to the fibre over δ₀, instead of a forward. There X is a base value, so q never has to be taken apart.
 1. *Carrying X.* Let (δ″, p) be the generic point of the telescope of Π₀ based at **δ′₀**, over Γ′. By the rule for Π₀ over Γ′ there is X^p, a value of the last entry over c₀ ∗ p, with its comparison to a. Its base value, over c₀ ∗ 1, is X moved along c₀ ⇛ c₀ ∗ 1. Put Z(p) := (δ″, c₀ ∗ p; X^p), a point of E_δ over Γ′.
-2. *From Z(1) to z.* A[Z(1)] → A[z] is a composite of moves: one along the cell c₀ ∗ 1 ⇛ c₀, carrying the last entry with it, and then moves of the last entry alone. These are a move of x (with its evidence) along the computation cell, and a fixed-end move of (c_x, q), one level up. The cells and comparisons they need are computation cells and the cells of Lemma 0(1)–(3).
+2. *From Z(1) to z.* A[Z(1)] → A[z] is a composite of moves: one along the cell c₀ ∗ 1 ⇛ c₀, carrying the last entry with it, and then moves of the last entry alone. These are two one-entry moves: a move of x (with its evidence and comparison) along the computation cell, and a fixed-end move of (c_x, q), one level up. The second is where the one-entry rule is used at an entry that is a comparison. The cells and comparisons they need are computation cells and the cells of Lemma 0(1)–(3).
 3. *From d to Z(c̄₀).* Let ε₀ : c₀ ∗ c̄₀ ⇛ 1 be as in Lemma 0(4) for Π₀. Carrying X^{c̄₀} along ε₀ gives a value X° of the last entry over (δ₀, 1).
    - The rule for one entry, at a, takes d : A[δ₀, 1; a, 1] to A[δ₀, 1; X°].
-   - The move along ε₀, followed by its last entry's correction, goes from A[Z(c̄₀)] to A[δ₀, 1; X°]. Its inverse from Lemma 0(5) goes the way that is needed.
+   - X° is defined as the carried value, so the move along ε₀ with the last entry carried goes from A[Z(c̄₀)] to A[δ₀, 1; X°]. Its inverse from Lemma 0(5) goes the way that is needed.
 4. *From Z(c̄₀) to z.* The rule for Π₀ gives a move A[Z(1)] → A[Z(p)]. At p := c̄₀, its inverse from Lemma 0(5) gives A[Z(c̄₀)] → A[Z(1)], and step 2 leads to A[z]. Together with step 3 this is a term t(d) of A over Γ, E_δ.
 5. *κ.* At (δ, 1), t(d) is literally P(d), for a composite P of moves from A[δ, 1] to itself. By Lemma 0(5) and (1) there is a composite of moves S with P(S d) ~ d. **Define ind(A; d) := t(S d).** Then ind(A; d)[δ, 1] = P(S d) ~ d, and this is κ_d.
 6. *Marks.* Each move preserves marks by the one-entry mark clause, so S d and t(S d) have the marks of d. The joining cells are `inv` by the mark clause and (OP-inv). ∎
 
 Lemma 0 and Proposition 0 use neither Theorem 5 nor Lemmas 3 and 4, so there is no circle. A checker never has to build a cylinder of a telescope. For the soundness argument this means that E_δ is the based path space at one cell.
 
-*What the check should look at.* Steps 1 and 2 at a marked entry, where the comparison q^p over c₀ ∗ p and its comparison with q one level up are used, and the claim that the rule for one entry is needed at entries that are comparisons, at every finite level.
+*Which marks this covers.* The proof uses three things about a free q: refl, the one-entry rule at the marked entry, and the one-entry rule at comparisons, at every level. It uses nothing else about the scheme. The first three items were written by "Rewrite the kernel summary sheet" and read by this note's owner, who agrees.
+- *Any scheme with a free q,* `cocart` and `cart` included: covered as written.
+- *Certified entries:* E_δ has no variable q there, and any two pieces of evidence are allowed at the ends, as at Inv. The steps go through with q left out. The one place to look at is step 2: the evidence e^1 that was carried differs from e′, and the one-entry move from (x^1, e^1) to (x′, e′) is allowed because nothing relates the two.
+- *Object marks.* `grpd_k`, `linv_p` and `trunc n` on an entry C : ⋆ are notation for further entries: s_C and ε_C, the pairs s_d and ε_d, and the filler fill_C beside the `grpd` datum. After unfolding, these are plain entries and `inv` cells. The comparison at the mark is the part of c at those entries. Covered. If the mark is certified, E_δ has no such part, and the previous item applies.
+
+*Gap marks* [argued; checked with Lemma M in `reviews/object-mark-certificates-check-2026-12-22.md` §8]. Let x : (L, P, Q, R ▸ Z) with mix(P|Q) be the last entry of Π, where the inputs and Z may depend on Π₀. The only obstacle is in step 1: x^p has to carry the mark over the moved inputs, and a gap mark may not occur in A there. By Lemma M, x mix(P|Q) is interderivable with "□_x is `inv`", for a term □_x in the inputs, Z and x. That is a mark judgment without gap marks, so A may be the type of the entry together with this evidence, as a telescope of terms.
+- *Base.* At p = 1, x^1 is joined to x′ by κ, with the inputs fixed. □_{x′} is `inv` by Lemma M (⇒), and one one-entry move carries this to □_{x^1}.
+- *Step 1.* The rule for Π₀, at x^p and then at the evidence that □_{x^p} is `inv`, gives both for every p, and Lemma M (⇐) gives x^p mix(P|Q). So Z(p) is a point of E_δ. The same applies when X^p is carried along ε₀ in step 3.
+- *Steps 2 and 3, moves of the last entry alone.* The inputs and Z are fixed. The one-entry rule at an entry with a gap mark asks only that both ends carry it.
+- *Comparisons.* The evidence is evidence for `inv`, so there is no free q: the comparison is supplied by the certificate of `inv`. The entries c_x carry no gap mark, so the levels above need nothing.
+
+So this needs Lemma M in both directions, as derivations stable under substitution. There is no circle: Lemma M (⇐) conjugates along an `inv` cell at one entry, which is the one-entry rule at a certified entry and not the telescope form. It does not need the action of A/⟦D¹⟧ on cylinders, since □_x is moved by the rule and not by an action. It also does not need the side condition on A to change. Lemma M rests on (MIX-intro) and C1′; without it, the rule for a telescope with a gap-marked entry would have to be assumed.
+
+*What the check looked at.* Steps 1 and 2 at a marked entry, where the comparison q^p over c₀ ∗ p and its comparison with q one level up are used, and the claim that the rule for one entry is needed at entries that are comparisons, at every finite level.
 
 ## 2. Iterated telescopes
 

@@ -4,6 +4,8 @@ S139, [questions A and E](directed-universe.md#5-the-question). **Use the orient
 
 This is a paper argument in the inductive setting of [oriented categories as structures](directed-universe-oriented.md). Sections 1–2 give the characterization and recover an ordinary classifier. Sections 3–5 check that the comparison respects the entire structure on strings. This last check uses the coherent Gray coefficient of [the currying construction](directed-universe-currying.md). It is stronger than just recovering equivalent hom objects.
 
+For an arbitrary oriented category, [the general pseudo part](directed-universe-general-pseudo.md) represents diagrams acting by products on every incoming representable. The point of the universe reduces this entire test to one object.
+
 ## 1. Can we recognize the universe without a decoding?
 
 Fix the monoidal coefficient of small ω-categories V with ordered tensor ⊗. Write Map for its mapping **spaces**, U for an ordinary classifier and H for a complete oriented category on a groupoid X. Write H(a,b) also for the corresponding ω-category. Our order of composition is first a → b, then b → c. Here is a test on H itself.

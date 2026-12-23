@@ -4,6 +4,8 @@ S139, [question E](directed-universe.md). The proposed object of study is a **ma
 
 For the role of the oriented universe see [the pseudo part](directed-universe-pseudo-part.md). The terminal vertex recovers decoding by composition. The oriented universe classifies coherent Gray actions, and the ordinary universe is terminal among cartesian enrichments mapping to it with the same homs out of that vertex.
 
+For general H see [the pseudo part of an oriented category](directed-universe-general-pseudo.md). It gives a cartesian enrichment with the same vertices and hom cores and a right adjoint on maps preserving pseudo families.
+
 Sections 1–3 work in an old context with monoidal coefficients. Section 4 proposes a derivation of those coefficients from the [completed size hierarchy](directed-universe-mere-closure.md) and the old rules, including (fill). Thus the proposed extra input for “all small categories” is size. The constructions are paper arguments awaiting review.
 
 ## 1. The coefficient object

@@ -1,6 +1,6 @@
 # Check of the stages and lifting answers on truth values (S125-R)
 
-*2026-12-23. Thread "Check kernel derivations and decidability", at the coordinator's request. By hand, argument level. Read from commit dbd7129f: `conjectures/outbox/truth-values-from-initial-algebras-stages.md` (here "Stages") and `conjectures/outbox/truth-values-from-initial-algebras-lifting.md` (here "Lifting"). Both answer part of the prompt `conjectures/outbox/truth-values-from-initial-algebras.md`. The signature check is against `spec/kernel-summary.md` §6 (*Signatures*, *Carriers over an object*). The places to press were initiality inside the induction (Stages §§1, 2), both directions of the theorem (Lifting §1), and whether the indexed presentation is a first signature.*
+*2026-12-23. Thread "Check kernel derivations and decidability", at the coordinator's request. By hand, argument level. Read from commit dbd7129f: `conjectures/answered/truth-values-from-initial-algebras-stages-2026-12-23.md` (here "Stages") and `conjectures/answered/truth-values-from-initial-algebras-lifting-2026-12-23.md` (here "Lifting"). Both answer part of the prompt `conjectures/answered/truth-values-from-initial-algebras-prompt-2026-12-23.md`. The signature check is against `spec/kernel-summary.md` §6 (*Signatures*, *Carriers over an object*). The places to press were initiality inside the induction (Stages §§1, 2), both directions of the theorem (Lifting §1), and whether the indexed presentation is a first signature.*
 
 ## 0. Verdict
 

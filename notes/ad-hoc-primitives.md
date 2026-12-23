@@ -234,7 +234,7 @@ Wanted, by the default to the most general version. The same rule gives them, as
 - (prod): a product is the tensor with its mixed cells inverted, for lists of any length. (A1) and (C1′) are lengths 0 and 2.
 - (full): Img and Core are inverse to each other, which is (img) and (gen).
 - (C2) is a theorem from descent, (gen) and (img) (argued there, unread).
-- A single principle that would give (gen), "a map that is bijective on cells of every dimension is an equivalence", can be stated with one finite arity. It is the Whitehead theorem for ω-categories. I would count it as a wanted result, since users will expect it, and the present rules give it only up to a given dimension. The first question is then whether it follows from the rules, now that there are last structures. Only if not should it be compared with (gen) as a rule.
+- A single principle that would give (gen), "a map that is bijective on cells of every dimension is an equivalence", can be stated with one finite arity. It is the Whitehead theorem for ω-categories. I would count it as a wanted result, since users will expect it, and the present rules give it only up to a given dimension. No derivation from the rules was found, and no model that refutes it (`one-comparison-principle.md` §4.1; the general question is in the outbox). It is true in Cat_ω, and it implies (gen). So the list (prod), (img), (cells) has as many rules as (prod), (full), and gives one more wanted theorem. I would take it, once that note has been read. What is lost is that (img) and (gen) were two halves of one statement.
 
 ## 3. Not of this kind
 

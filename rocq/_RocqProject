@@ -231,6 +231,8 @@ Core/InductionEvery.v
 Core/ContractLater.v
 Core/ArrowLaws.v
 Core/SameArrow.v
+Core/ContractPair.v
+Core/ArrowProperty.v
 Core/ContractEvery.v
 Core/ContractExamples.v
 Core/DagExamples.v

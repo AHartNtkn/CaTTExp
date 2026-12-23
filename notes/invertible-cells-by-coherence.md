@@ -141,7 +141,7 @@ Lines marked ✓ are run by `tools/contractible-contexts/examples.py`. That chec
 
 By (coh) alone this fails, since c and c′ are two unrelated cells. It is a consequence of (eqv), as in type theory (univalence from a section).
 
-> **Lemma E⁺** [checked, `reviews/pushout-homs-s6-and-lemma0-check-2026-12-23.md` L2]. Given q : |c| ≡ |c′|, the pair (c′, q) is joined to (c, refl). So c ≡ c′ can be chosen with q as its image, and Inv(t) is a property together with its comparison.
+> **Lemma E⁺** [checked, `reviews/pushout-homs-s6-and-lemma0-check-2026-12-23.md` L2; Rocq, `rocq/Core/ArrowProperty.v`, by a different choice of loop]. Given q : |c| ≡ |c′|, the pair (c′, q) is joined to (c, refl). So c ≡ c′ can be chosen with q as its image, and Inv(t) is a property together with its comparison.
 
 *Proof.* Carry the comparison through the proof above. Let ℓ be the loop (eqv) at (|refl_a|, D_{refl_a}), with d₀ : |ℓ| ≡ |refl_a| from eqv°, and write 1 for |refl_a|, to which 1_a is joined by a coherence. Then ê(t, D) = ℓ⁻¹ · eqv(t, D) has a comparison ê° : |ê| ≡ t, from eqv° and d₀. The only new point is step 1, that at t = 1 this comparison is the cancellation b : |ℓ⁻¹ · ℓ| ≡ 1.
 

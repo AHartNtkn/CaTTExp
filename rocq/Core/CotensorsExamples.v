@@ -1,8 +1,8 @@
 (* Cotensors with globes as last structures (Core/Structures.v): the objects
    C₁C of arrows and C₂C of 2-cells of an object C, the object of invertible
    arrows, and the degenerate maps d : C → C₁C and d₂ : C₁C → C₂C as lifts.
-   These are the limits that Core/BrepPhiExamples.v built as cones with
-   fillers; here no cone has a composite boundary, so no correction data is
+   These are the limits that the removed Core/BrepPhiExamples.v built as
+   cones with fillers; here no cone has a composite boundary, so no correction data is
    needed. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.StructuresExamples.

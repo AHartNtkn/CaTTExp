@@ -26,16 +26,10 @@ def general(ctx, A, theta, A0, rho):
     return ("c", tuple(ctx), A, idx(ctx), (tuple(theta), A0, tuple(rho)))
 
 def beta(t):
-    """The second conclusion: (type of coh[kappa] == coh_theta[rho], both sides).
-    Both sides are typed here, and their types must be literally equal."""
-    ctx, A, _, (theta, A0, rho) = t[1:]
-    base, k = contract(ctx)
-    G = dict(base)
-    l = stm(t, {n: k.get(n, V(n)) for n, _ in ctx})
-    r = coh(theta, A0, *rho)
-    L, R = infer(G, l), infer(G, r)
-    need(L == R, "beta does not type")
-    return eq(l, r, L)
+    """The type of the comparison cell of t, over the contracted context."""
+    ctx, A, _, via = t[1:]
+    base, _ = contract(ctx)
+    return infer(dict(base), ("beta", ctx, A, idx(base), via))
 
 # ---- 1. ind as one instance, for arbitrary heads p, q, a, b, u, v over (x, y, c)
 CTX = (("x", None), ("y", None), ("c", eq(x, y)))

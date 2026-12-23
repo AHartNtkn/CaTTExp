@@ -337,6 +337,6 @@ Uses from the table in `kernel-without-marks-full-and-cores.md` §1, item 4, wit
 | Map^cc_C(E, E′) | Inv(κ_i), with κ_i the comparison of a cocartesian lift | **goes** with cocartesian structure |
 | FULL at `cocart`, `cart` | the fibration structure with its certificate | **goes** |
 
-So FULL remains a comprehension on points at **Inv tests only**, both on cells of a fixed object and on maps whose domain varies with the point. Questions 1 and 2 of `conjectures/outbox/full-subobjects-on-points.md` are still the right questions. The prompt uses no fibration notion.
+So FULL remains a comprehension on points at **Inv tests only**, both on cells of a fixed object and on maps whose domain varies with the point. Questions 1 and 2 of `archive/conjectures/retired/full-subobjects-on-points.md` are still the right questions. The prompt uses no fibration notion.
 
 **A claim that loses its support.** The derivation of (EQ-pt) (`eq-pt-derivation.md`, and Lemma GM) uses the certificates E1 and E2 for `cocart`, (tr-lift), (tr-cc) and DESC over fibrations. If those leave, (EQ-pt) is no longer derived. Then (FULL-uni), which is derived from (EQ-pt) (`primitive-rules.md` §5), loses its derivation too. The derived-rules rows "EQ-pt" and "Lemma GM" in the inventory above show this.

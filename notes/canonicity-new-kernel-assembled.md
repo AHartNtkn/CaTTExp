@@ -1,6 +1,6 @@
 # Canonicity for the kernel we are moving to: what of the proof stays
 
-*2026-12-23, by "Build comparison cells for closed binders" (CCB), at the coordinator's request. Ledger S106. It is the companion of `canonicity-without-marks-assembled.md` (S104), which covers today's kernel without marks. This note is a living table. Fill in a row when the rule it waits for is fixed. Nothing here is new mathematics. The part on the coherence rule is `canonicity-one-coherence-rule.md` (**O**), which is argued and unchecked.*
+*2026-12-23, by "Build comparison cells for closed binders" (CCB), at the coordinator's request. Ledger S107. It is the companion of `canonicity-without-marks-assembled.md` (S104), which covers today's kernel without marks. This note is a living table. Fill in a row when the rule it waits for is fixed. Nothing here is new mathematics. The part on the coherence rule is `canonicity-one-coherence-rule.md` (**O**), which is argued and unchecked.*
 
 ## 1. The target kernel, and the statement
 
@@ -92,4 +92,4 @@ Status in brackets is the status of the *new* argument.
   Each names its owner above.
 - **Everything else either stays, or gets simpler with its replacement argued in O.**
 
-When a rule is fixed, update its row here, and S106 in the ledger.
+When a rule is fixed, update its row here, and S107 in the ledger.

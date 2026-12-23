@@ -23,7 +23,7 @@ Both are operations over a context. They bind nothing, have no computation rule,
 | (gen) | a fully faithful functor that hits every object is an equivalence; maps into a full subcategory | none found: it relates two notions that the kernel has anyway, the core and the arrows | It is a pair with (img). Both say that an object is its collection of objects with the arrows between them. One statement for both is not found |
 | (eq) | the same | reading properties at a point ⊤ → W | Yes: (gen). So (eq) should not be added |
 
-*To try for Core:* a definition from which "is a groupoid" is immediate, and see what the universal property then costs. (susp) should wait for that and for the answer on pushouts.
+**Done in §2B:** with Core given by its universal property, (susp) is not needed. *What was asked:* a definition from which "is a groupoid" is immediate, and see what the universal property then costs. (susp) should wait for that and for the answer on pushouts.
 
 ## 1. (susp)
 
@@ -91,6 +91,8 @@ In words: an object is given by its collection of objects and the arrows between
 
 > **(E′)** Let f : P → B be fully faithful, that is, [I, P] → P² ×_{B²} [I, B] is an equivalence. Let s : Core(B) → P with f s ≡ ι. Then f is an equivalence.
 
+(E′) was also proposed independently in `reviews/full-by-image-check-2026-12-23.md` §4.
+
 *(gen) gives (E′).* P is over B, with the map s from Core(B), and it has all arrows of B between its objects, because f is fully faithful. So it is a model of the signature of Img(ι_B), and initiality gives Img(ι_B) → P over B. With (gen) this is a section of f. f is monic, being fully faithful, and a monic map with a section is an equivalence. ∎
 *(E′) gives (gen),* applied to Img(ι_B) → B with s := j. So the two are equivalent.
 
@@ -112,6 +114,47 @@ In words: an object is given by its collection of objects and the arrows between
 - K is `trunc n` over U when (Core(K) ×_U Core(K)) ×_{K × K} [I, K]_U is `trunc (n−1)` over Core(K) ×_U Core(K), where [I, K]_U is the vertical cotensor.
 
 Then (T-hom-pt), over the core, is the definition. What has to be proved instead is the filler: two parallel (n+1)-cells of K with any parameters agree. I have not proved it. Which of the two a wanted result needs decides the definition.
+
+## 2B. The core by its universal property
+
+*2026-12-23, argument level, unchecked. The answer to "try another definition of Core first".*
+
+**What is wanted.** Core(Y) is the largest groupoid in Y: it is a groupoid, and every map from a groupoid to Y goes through it, in one way. The present definition is a limit through Y ⊗ I, and none of this can be read off from it. Say it directly instead. Let "G is `grpd_k`" be the datum of the kernel.
+
+| Operation | Arity | Result |
+|---|---|---|
+| core | Y : ⋆ | Core(Y) : ⋆, ι : Core(Y) → Y |
+| grpd | Y : ⋆ | the `grpd_1` datum of Core(Y) |
+| mono | Y : ⋆ | Inv( Core(Y) → Core(Y) ×_Y Core(Y) ) |
+| factor | Y, G : ⋆, a `grpd_1` datum of G, h : G → Y | ⟨h⟩ : G → Core(Y), ε_h : ι ⟨h⟩ ≡ h |
+
+All arities are finite contexts. Nothing is bound and there is no gluing.
+
+**The old rules.**
+- (CORE-grpd) is given, and (CORE-tail) at the last gap follows from it. (CORE-cons) and (CORE-η) are mono.
+- *(CORE-uni), for h : W → Y with W any object, follows with (gen).* Suppose h ∘ a is invertible for every arrow a of W. Let P := W ×_Y Core(Y), with projection v : P → W.
+  1. v is monic, by mono. It is fully faithful: for the generic arrow a of W with ends in P, h ∘ a is invertible, so its two ends agree in Core(Y) by mono, and a lifts to P. That gives a section of the comparison [I, P] → P² ×_{W²} [I, W], and this comparison is monic because v is.
+  2. ι_W lifts to P, because h ∘ ι_W has a groupoid as its domain and factors.
+  3. By (E′), v is an equivalence. So h factors through Core(Y). ∎
+
+So **(susp) is not needed.**
+
+**The k-cores.** The same four operations with `grpd_k` in place of `grpd_1` give the largest `grpd_k` object T_k(Y) in Y. In Cat_ω it has the objects and the cells up to dimension k of Y, and above that the invertible ones. So one schema covers every numeral k, and the construction of T_k with its proof through D^± is not needed. Whether a wanted result uses k ≥ 2 decides if the schema is stated for k = 1 only.
+
+**Sound.** In Cat_ω, and stagewise in a presheaf model: a map from a `grpd_k` object sends cells above k to invertible ones, and these are closed under composition. A map into Y that lands in T_k(Y) does so in one way.
+
+**Compared with the limit and (susp).**
+
+| | Limit through Y ⊗ I, with (susp) | Universal property |
+|---|---|---|
+| New operations | one | four |
+| What they say | something about suspensions, from which the core is found to be a groupoid | what the core is |
+| k ≥ 2 | a separate construction, with proofs that no longer exist | the same four |
+| (CORE-uni) for a general W | part of the limit | uses (gen) |
+
+Counting operations favours the limit. By what each says, and for k ≥ 2, the universal property is better, and I propose it. If an operation for homs of pushouts is adopted for its own results, (susp) comes for free, and the comparison at k = 1 should be made again.
+
+**Together.** Core with (gen) and (img) say: an object is a groupoid of objects with arrows between them, and a full subcategory is given by choosing some of the objects.
 
 ## 3. (CONN)
 

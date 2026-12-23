@@ -5,7 +5,7 @@
 ## 0. In one paragraph
 
 An object is its groupoid of objects with the arrows between them, and a full sub-object is a choice of some of those objects. The kernel says exactly this, with **no bound point**:
-- **Core(Y)**, the largest groupoid in Y, given by its universal property (`core-and-points-operations.md` §2B, four operations);
+- **Core(Y)**, the largest groupoid in Y, given by its universal property (`core-and-points-operations.md` §2C, a limit with the entry |W| → Y);
 - **Img(g)**, the full image of a family g : G → L, an initial model (no new rule);
 - **(img)**: the full image of a monic family adds no objects;
 - **(gen)**: the full image of the core is everything.
@@ -45,7 +45,7 @@ In words: (img) says that taking the full image adds no objects, and (gen) says 
 | (INV-pt) over the core | α a pseudo k-cell between maps W → Z, with α ∘ ι_W invertible ⟹ α invertible | (E′), with steps 1–3 of `collage-rule.md` §5, Proposition 3 |
 | (EQ-pt) over the core | = (E′) | |
 | Lemma GM | a monic map into a groupoid with a section is invertible | trivial |
-| (CORE-uni) for a general W | from the four Core operations and (E′) | `core-and-points-operations.md` §2B, checked in `reviews/full-by-image-check-2026-12-23.md` §6 |
+| (CORE-uni) for a general W | from the core of `core-and-points-operations.md` §2C and (E′) | the proof of §2B there, with §2C's theorems as its inputs; checked in `reviews/full-by-image-check-2026-12-23.md` §6. Not free from §2C alone: Y is not a groupoid |
 
 The **properties** that FULL took are given by their locus. For a test on a cell c of a fixed object Z, given over Core(L):
 
@@ -81,6 +81,7 @@ I propose the two operations, with the sheet saying that they are the unit and t
 
 **Where the kernel uses it.** The example is about any map into Inv(Y), so it does not depend on the `linv_p` datum. If that datum goes when cones become contexts, the example still stands for every use of Inv(Y), Ps(Y) and lim^pt.
 - The `linv_p` datum, while it exists. "Every d-cell is invertible" is read off from s_d : [⟦Dᵈ⟧, C] → V_d(C) by exactly this example, at the level of objects of W.
+- The generic model of a `linv_p` signature (spec ch. 9, §9.3). The former step was FULL-uni into V_d(μΔ) at a generic point. Now it is (FULL-uni) for the full image: the map from the source of s_d must factor through the locus on the core. On Core(W) the d-cell is invertible by the same use rule and (LAM-inv), and (CORE-uni) gives the map into Core([⟦Dᵈ⟧, μΔ]), so it factors through G_d(μΔ).
 - Inv(Y) and Ps(Y) as types of invertible and pseudo arrows.
 - The objects of lim^pt.
 - Generally, using an object of the full sub-object on "commutative monoids in L" as a commutative monoid, which is the reason given in `full-by-image.md` §2.
@@ -104,18 +105,19 @@ I propose the two operations, with the sheet saying that they are the unit and t
 | tests on objects that depend on the point (P_x contractible, C(x) a set, the hom formula of T-graph) | **kept** | `full-by-image.md` §4: the locus of "m_x is an equivalence" for m : A → C over K = Core(L) is a universal object with entries s, s′ : X ×_K C → X ×_K A. It needs the cone shape (F) of `wanted-results.md` §4, apex pulled back over a groupoid. It is monic over K, so (img) applies |
 | Full(B; b. E_b trunc n) | by the row above, once `trunc n` is data | a varying test. Needed for truncated families, which went with the fibration types |
 | Map^cc, FULL at `cocart`, `cart` | **dropped** | fibration types are gone |
-| (G-abs) | **dropped** | its last use with a proof, Lemma A1, goes by the proposed groupoid datum with both sides (`core-and-points-operations.md` §2A, item 2). No proof used its data at a generic point (`reviews/full-mark-2026-12-23.md` §7.3) |
+| (G-abs) | **dropped** | its last use with a proof was Lemma A1. Lemma A1 is now stated for the two outer positions only. The inner position needs D¹ ⊗ U ≃ D¹ × U for a groupoid U, which is open, owned by "Verify the repaired inner interchange proof" (`core-and-points-operations.md` §2C, correction to §2A). No proof used its data at a generic point (`reviews/full-mark-2026-12-23.md` §7.3) |
 | (wh) | **dropped** | replaced by (E′) |
 | (EQ-pt) at points | over the core: (E′) | §1 |
 | (INV-pt) at points | over the core | §1 |
 | (GLB), cells over a groupoid, Theorem C | **dropped** | they reduced premises to ⊤ and ΣA. (MIX-intro) and (GRPD-intro) keep their premise at a generic X, which is a parameter and not a point |
-| (T-hom-pt) | **open** | either "trunc n" is defined by recursion through homs over the core (`core-and-points-operations.md` §2A, end), or it needs (E″) and the hom formula. Decided by the wanted use |
-| (CORE-tail), (CORE-grpd), (CORE-cons), (CORE-η), (CORE-uni) | from the four Core operations | §2B there |
-| k-cores T_k | the same schema with `grpd_k` | §2B there |
+| (T-hom-pt) | **open** (ledger) | agreed: the present `trunc n` stays. Later, either "trunc n" is defined by recursion through homs over the core (`core-and-points-operations.md` §2A, end), or it needs (E″) and the hom formula. Decided by the wanted use |
+| (CORE-tail), (CORE-grpd), (CORE-cons), (CORE-η) | theorems of the core as a limit | `core-and-points-operations.md` §2C |
+| (CORE-uni) for a general W | from §2C and (E′) | as above |
+| k-cores T_k | the same limit with \|W\|_k | §2C there |
 
 ## 5. What to agree with "Make the kernel uniform in CaTT style"
 
 1. The form of the two operations (§1), and whether to present them as the two halves of §2.
-2. The groupoid datum with both sides, for Lemma A1.
-3. (T-hom-pt): the definition by recursion, or (E″).
+2. ~~The groupoid datum with both sides~~. Agreed: the datum is §2C's two ≡-entries. Lemma A1 is stated for the outer positions, and the inner one is open.
+3. (T-hom-pt): agreed, neither goes in now. The present definition of `trunc n` stays, and the version over the core is an open question.
 4. The `spec/` edits: §1's grammar line for FULL and G-abs, the LIFT rows FULL and G-abs, §6's two subsections, §11's point tests, the `linv_p` row, the trusted-base rows, and ch. 6 §§6.8–6.10.

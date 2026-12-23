@@ -1,6 +1,6 @@
 # Reading of the researchers' note `g-abs-fixed-marks.md` §§2–5 (the k-cores without (G-abs))
 
-*2026-12-23, by "Get the groupoid core by comprehension", at the coordinator's request. The note is at commit f2fdacd4, in `conjectures/outbox/` until it is filed under `answered/`. Argument level. I compared it step by step with `k-core-theorem.md` (at the pinned commit 8a5754a and on main). I also read the cited inputs for (G-abs), (Det), (W) and any test of a map at points: g-abs-uses §5, rule-replacements B.2, k-core-inputs Theorem 7 and Lemma 8, and the GM/(EQ-pt) review.*
+*2026-12-23, by "Get the groupoid core by comprehension", at the coordinator's request. The note is `conjectures/answered/g-abs-fixed-marks.md` (commit f2fdacd4, filed by PR 2750 unchanged). Argument level. I compared it step by step with `k-core-theorem.md` (at the pinned commit 8a5754a and on main). I also read the cited inputs for (G-abs), (Det), (W) and any test of a map at points: g-abs-uses §5, rule-replacements B.2, k-core-inputs Theorem 7 and Lemma 8, and the GM/(EQ-pt) review.*
 
 ## Verdict
 

@@ -540,13 +540,29 @@ impl Checker {
         r
     }
 
+    /// The rule first, for variables and coherences, so that one cell gets
+    /// one Inv whatever its labels say at the moment; a label only where the
+    /// rule does not build it.
     fn inv_coh_raw0(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        let vc = matches!(self.st.tmd(t), Tm::Var(_) | Tm::Coh(..));
+        if vc && !self.invrule_fail.contains(&t) {
+            match self.inv_coh_rule(t) {
+                Ok(r) => return Ok(r),
+                Err(_) => {
+                    self.invrule_fail.insert(t);
+                }
+            }
+        }
         if self.legacy_inv(t)? {
             self.cohinv_legacy += 1;
             let k = if self.obj_k_pub(t)? { "grpd_k object".to_string() } else { format!("{:?}", self.st.tmd(t)).split(|c: char| !c.is_alphanumeric()).next().unwrap_or("").to_string() };
             *self.cohinv_legacy_kinds.entry(k).or_insert(0) += 1;
             return self.given_entries(t);
         }
+        self.inv_coh_rule(t)
+    }
+
+    fn inv_coh_rule(&mut self, t: TmId) -> R<(TmId, TmId)> {
         match self.st.tmd(t).clone() {
             Tm::Var(v) => {
                 if !self.st.vars[v as usize].marks.inv {
@@ -988,6 +1004,13 @@ impl Checker {
     /// (inv_l, inv_r, λ, ρ, and c⟨t⟩, d⟨t⟩ of a pending former) are read
     /// again at the substituted argument, so that a definition used through
     /// a `let` and the same definition written directly are one term.
+    pub fn renorm(&mut self, t: TmId) -> R<TmId> {
+        let mut memo = std::mem::take(&mut self.renorm_memo);
+        let r = self.renorm_inv(t, &mut memo);
+        self.renorm_memo = memo;
+        r
+    }
+
     pub fn renorm_inv(&mut self, t: TmId, memo: &mut HashMap<TmId, TmId>) -> R<TmId> {
         if let Some(&r) = memo.get(&t) {
             return Ok(r);
@@ -1010,16 +1033,10 @@ impl Checker {
             Tm::Des(k, x) => {
                 let x2 = self.renorm_inv(x, memo)?;
                 match k {
-                    DesKind::GivC | DesKind::GivD => {
-                        if self.legacy_inv(x2)? {
-                            if x2 == x { t } else { self.st.tm(Tm::Des(k, x2)) }
-                        } else {
-                            match self.inv_coh(x2) {
-                                Ok((c, d)) => if k == DesKind::GivC { c } else { d },
-                                Err(_) => self.st.tm(Tm::Des(k, x2)),
-                            }
-                        }
-                    }
+                    DesKind::GivC | DesKind::GivD => match self.inv_coh(x2) {
+                        Ok((c, d)) => if k == DesKind::GivC { c } else { d },
+                        Err(_) => self.st.tm(Tm::Des(k, x2)),
+                    },
                     _ => self.des(k, x2)?,
                 }
             }

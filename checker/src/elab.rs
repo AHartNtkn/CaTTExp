@@ -742,7 +742,11 @@ impl Elab {
                             return Ok(body);
                         }
                         let mut memo = HashMap::new();
-                        Ok(self.ck.st.subst_tm(body, &map, &mut memo))
+                        let r = self.ck.st.subst_tm(body, &map, &mut memo);
+                        if self.ck.unfold_inv {
+                            return self.ck.renorm(r);
+                        }
+                        Ok(r)
                     }
                     None => Err(format!("line {}: unknown name '{}'", line, n)),
                 }
@@ -1237,7 +1241,12 @@ impl Elab {
                     body
                 } else {
                     let mut memo = HashMap::new();
-                    self.ck.st.subst_tm(body, &sol, &mut memo)
+                    let r0 = self.ck.st.subst_tm(body, &sol, &mut memo);
+                    if self.ck.unfold_inv {
+                        self.ck.renorm(r0)?
+                    } else {
+                        r0
+                    }
                 };
                 self.ck.fold.entry(r).or_insert((n.to_string(), args));
                 Ok(r)
@@ -1412,8 +1421,7 @@ impl Elab {
         let mut memo = HashMap::new();
         let r = self.ck.st.subst_tm(body, &sol, &mut memo);
         if self.ck.unfold_inv {
-            let mut m2 = HashMap::new();
-            return self.ck.renorm_inv(r, &mut m2).map_err(at);
+            return self.ck.renorm(r).map_err(at);
         }
         Ok(r)
     }

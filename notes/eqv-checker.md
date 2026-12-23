@@ -42,19 +42,20 @@ The checker no longer reads the mark judgment for variables and coherences. `has
 - A coherence gets c and d as coherences over its context, extended by the entries of its invertible top cells (§1).
 - A former that the rebuild has not reached yet keeps its label. Its two entries are taken as given. `--old-inv` restores the mark judgment, for comparison.
 
-All vignettes pass under the rule. `--cohinv-audit` reports, over all of them, 1698 elements built by the rule, 544 given by comparison cells (§5 of the rules note), and 1463 from labels of formers that are not yet rebuilt:
+All vignettes pass under the rule. Inv is built by the rule first, for variables and coherences, and a label is read only where the rule does not build it. A failed attempt is remembered. After the change that made inv_l a definition (below), `--cohinv-audit` counts the elements of Inv taken from labels, summed over the vignettes. Each count is of distinct terms. The audit's own "built" count now sees only the judgments asked through `has_mark`, so it is not comparable with the earlier 1698.
 
 | source still read from a label | count | replaced by |
 |---|---|---|
-| cells into an object with grpd_k | 1063 | item 2: grpd_k as Inv(ev_k) |
-| β cells of initial models (Beta, BetaC, BetaCL) | 162 | item 4: signatures and cones as contexts |
-| inv_l, inv_r, λ, ρ of an inverse | 117 | inv_l(t) as \|c_t⁻¹\| (next commit) |
+| cells into an object with grpd_k | 345 | item 2: grpd_k as Inv(ev_k) |
+| β cells of initial models (Beta, BetaC, BetaCL) | 183 | item 4: signatures and cones as contexts |
 | Λ on cells (LamC, LamCU, Lam) | 61 | item 4 |
 | opaque heads | 15 | opaque definitions exporting their Inv entries |
 | cones and limit legs (Cone, Pi) | 16 | item 4 |
 | (PS-fac) and (OBJ-seg) coherences, only where the old judgment fails with those two clauses off | 10 | item 2, with ps as Inv(□) |
 | descent, FULL and lift cells (MM, Cm) | 13 | items 5–6 |
-| evidence nodes | 6 | retired with the evidence layer |
+| evidence nodes | 7 | retired with the evidence layer |
+
+inv_l, inv_r, λ and ρ no longer appear: they are definitions now.
 
 Three marks are not built and not needed: the judgment is no longer asked for them.
 
@@ -62,23 +63,17 @@ Three marks are not built and not needed: the judgment is no longer asked for th
 
 `(x : a -> b)^inv` in the context of a `check` or `let` now elaborates to three entries: x, c_x : a ≡ b and d_x : |c_x| ≡ x. The last two are implicit. At each use of a `let`, they are filled by Inv of the argument, built by the rule. A coherence head's context still reads the label. For a former that the rebuild has not reached, Inv is the pair c⟨t⟩, d⟨t⟩ (`DesKind::GivC`, `GivD`). This is a term node, so substitution acts on it, and its type is checked against the former's label.
 
-### inv_l as |c⁻¹|, behind `--unfold-inv`
+### inv_l as |c⁻¹|
 
-With `--unfold-inv`, inv_l(t) and inv_r(t) are the definition |c_t⁻¹|, and λ(t) and ρ(t) are coherences over (x, c, d) (heads `sym`, `inv_lam`, `inv_rho`). Inv(|e|) is (e, refl). In the hole filler, coherences over ≡ entries are atoms, as the (DES) nodes were. Every vignette passes this way except one item, `core` in 39, together with the 23 items of 40 and 41 that import it.
+inv_l(t) and inv_r(t) are the definition |c_t⁻¹|, and λ(t) and ρ(t) are coherences over (x, c, d), with heads `sym`, `inv_lam` and `inv_rho`. Inv(|e|) is (e, refl). In the hole filler, coherences over ≡ entries are atoms, as the (DES) nodes were. `--fold-inv` keeps the old (DES) nodes, for comparison. A (DES) node now remains only where Inv(t) is not built at all.
 
-**What the cause is not.**
-- *Sharing.* Terms are hash-consed, so |c⁻¹| is built once per t. Every call that builds it adds fewer than 10⁴ nodes, and the whole of 39 has fewer distinct nodes unfolded than folded (0.35 against 0.43 million).
-- *Term construction.* The 21.7 million nodes seen earlier came from raising the search's leaf budget by 4×, not from building terms.
+**The failure at first, and its cause.** Under the unfolding, one item failed at first: `core` in vignette 39, and through it 23 items of 40 and 41. One hole's generalized context held two different inverses of the same cell Uf. One was |c⁻¹| with c built by the rule. The other was |c⟨Uf⟩⁻¹| with c read from a label, because it came through the `let` insR. Its body had been elaborated where U's Inv could only be read from the grpd label of its object. So one cell had two Inv, and the support was not a pasting context. Two repairs fix it:
+- Inv is built by the rule first, so a cell gets the same Inv wherever it is asked.
+- After a `let` is substituted, the definitions in its body that read Inv are read again at the substituted argument (`renorm`, memoized).
 
-**Where it fails.** The fine attempt of one-head insertion exceeds its leaf budget on every hole of `core`, folded or not. The coarse attempt then decides the hole. On the third hole of `core` (the step at `insR(Uf, …)`), the coarse attempt succeeds folded. Folded, the generalized context there has Uf and inv_r(Uf) once each, and it is a pasting context. Unfolded, it has the leaf |c_Uf⁻¹| twice next to Uf, and it is not a pasting context. So the unfolding adds a second occurrence of the inverse to the support. Which subterm brings it in is still open. λ and ρ of Uf are the candidates, because their types now name |c_Uf⁻¹|. One candidate cause is ruled out, the instability of Inv under substitution. A `let` body's inv_l(U) is now read again at the substituted argument (`renorm_inv`), and the failure did not change.
+**The cost, and its cause.** With the rule tried first, an attempt that fails was redone at every use, because only successes were memoized. One expected failure (`ich2 is directed`, vignette 39) took 12 s. Memoizing failures brings it back. The corpus runs in 33 s with or without the unfolding, as before. The coordinator suggested two causes, missing sharing and comparing unfoldings. Neither was it: terms are hash-consed, and vignette 40 has 6.1 million distinct nodes unfolded against 6.2 million folded. The 21 million nodes seen earlier came only from raising the hole search's budget.
 
-Sizes in the corpus otherwise match. Vignette 40 has 6.12 million distinct nodes unfolded and 6.22 million folded, and both take about 11 s. So unfolding causes no blow-up in size or time. The one failing hole is the whole difference.
-
-Two changes to the search did not fix this:
-- coherences over ≡ entries are no longer collected as common subterms;
-- leaves that occur unequally often on the two sides are paired by every choice of occurrences.
-
-Both changes are kept, and the corpus passes with them. By default inv_l stays a node whose Inv is read from (DES-inv), the 117 labels of §2.
+Two changes to the search are kept. Coherences over ≡ entries are not collected as common subterms. Leaves that occur unequally often on the two sides are paired by every choice of occurrences.
 
 ## 3. The audit before the switch
 

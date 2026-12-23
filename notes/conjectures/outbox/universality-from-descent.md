@@ -1,37 +1,56 @@
-# Universality of the lax cylinder along cocartesian fibrations from descent axioms
+# The Gray cylinder of a cocartesian fibration, from descent axioms
 
 ## Setting
 
-Work in an (∞,1)-category 𝒜 equipped with:
-- finite limits and finite colimits;
-- a monoidal "Gray" tensor ⊗, with unit ⊤, preserving colimits in each variable;
-- objects Dⁿ (globes) and the walking arrow I = D¹.
+𝒜 is an (∞,1)-category with finite limits and finite colimits and a terminal object ⊤. It comes with:
+- **A Gray tensor** ⊗: a monoidal structure with unit ⊤ that preserves colimits in each variable.
+- **Globes.** A coglobular object D⁰ ⇉ D¹ ⇉ D² ⇉ ⋯ with degeneracies. D⁰ = ⊤, and I := D¹ is the walking arrow, with ends 0, 1 : ⊤ → I. There are maps Dⁿ⁺¹ → Dⁿ ⊗ I picking the top cell. A *k-cell* of an object X is a map Dᵏ → X.
+- **Invertibility and localisation.** A k-cell of X is *invertible* if it extends along Dᵏ → Dᵏ_inv, where Dᵏ_inv is the pushout that adjoins an inverse of the top cell. For a set S of cells of X, the *localisation* X → X[S⁻¹] is the pushout of ∐_{s∈S} Dᵏ → ∐_{s∈S} Dᵏ_inv. Maps out of X[S⁻¹] are the maps out of X that invert S.
+- **Mixed cells.** For a cell w : Dᵏ → E with k ≥ 1, the *mixed cell* w ⊗ i is the top cell of Dᵏ ⊗ I → E ⊗ I. Orientation: its source passes through E ⊗ {0}, that is, it runs from the composite through (target of w, 0) to the composite through (source of w, 1).
 
-𝒜 also carries a class of maps called **cocartesian fibrations**, and for each such p : E → B a class of maps of total spaces over B called **cocartesian maps**. The model to keep in mind is 𝒜 = Cat_(∞,ω), with Gepner–Heine's Gray tensor and Gepner–Heine's cocartesian fibrations (arXiv:2607.18418, Def. 3.2.9).
+𝒜 also carries:
+- a class of maps called **cocartesian fibrations**;
+- for each base B, a class of maps between cocartesian fibrations over B called **cocartesian maps**. They contain the equivalences and are closed under composition and base change.
 
-For a cocartesian fibration p : E → B, write P := (B ⊗ I) ×_B E, using the projection B ⊗ I → B ⊗ ⊤ = B. A *vertical mixed cell* of E ⊗ I is a cell w ⊗ i, where w is a positive-dimensional cell of E lying over an identity of an object of B and i is the generating arrow of I. Write κ : E ⊗ I → P for the comparison map.
+Fib(B) is the (∞,1)-category of cocartesian fibrations over B with *all* maps over B. Fib_cc(B) is its subcategory with the cocartesian maps.
+
+The model to keep in mind is 𝒜 = Cat_(∞,ω) with Gepner–Heine's Gray tensor and their cocartesian fibrations and cocartesian functors (arXiv:2607.18418, Def. 3.2.9).
+
+**The statement.** Let p : E → B be a cocartesian fibration. Put P := (B ⊗ I) ×_B E, along the projection B ⊗ I → B ⊗ ⊤ = B, and let κ : E ⊗ I → P be the comparison map. A *vertical mixed cell* is a mixed cell w ⊗ i with w a positive-dimensional cell of a fibre E_b := {b} ×_B E. Write
+
+> **(C)** κ exhibits P as the localisation of E ⊗ I at its vertical mixed cells.
 
 ## Axioms
 
-The fibrations are assumed to satisfy the following.
+1. **Closure.** Cocartesian fibrations contain the equivalences and the product projections X × Y → Y, and they are closed under composition and base change.
+2. **Pseudo descent.** For every finite diagram γ in 𝒜 with colimit S, base change gives equivalences
 
-1. **Closure.** Cocartesian fibrations are stable under base change and composition, and they contain equivalences and product projections X × Y → Y.
-2. **Pseudo descent.** Let S be a finite pseudo colimit (a colimit in 𝒜) of a diagram γ. Restriction is an equivalence from cocartesian fibrations over S to compatible families of cocartesian fibrations over the γ(x). Here compatible means: with *invertible* comparisons, and with *all* maps of total spaces over S, not just cocartesian ones.
-3. **Lax descent at the cylinder.** Let B ⊗ I be the one-arrow lax colimit of 1_B. Then:
-   - cocartesian fibrations over B ⊗ I are triples (E₀, E₁, t : E₀ → E₁), where t is any map over B;
-   - cocartesian maps between such fibrations are given by cocartesian data on the pieces, with invertible comparison.
-4. **Gray versus product.** E × I is the localisation of E ⊗ I at all mixed cells w ⊗ i.
+       Fib(S) → lim_x Fib(γ(x))     and     Fib_cc(S) → lim_x Fib_cc(γ(x)).
 
-No axiom says that base change along a cocartesian fibration preserves colimits. Axiom 2 implies this for pseudo colimits indexed by diagrams of dimension ≤ 1.
+3. **Lax descent at the cylinder.** This is natural in B. Fib_cc(B ⊗ I) is equivalent to the (∞,1)-category of triples (E₀, E₁, t). Here E₀ and E₁ are in Fib(B), equal to the restrictions to B ⊗ {0} and B ⊗ {1}, and t : E₀ → E₁ is any map over B. A morphism (E₀, E₁, t) → (E′₀, E′₁, t′) is a pair of cocartesian maps fᵢ : Eᵢ → E′ᵢ with an equivalence f₁ t ≃ t′ f₀. The pullback of E ∈ Fib(B) along B ⊗ I → B corresponds to (E, E, 1_E).
+4. **Gray versus product.** For every X, the map X ⊗ I → X × I is the localisation at all mixed cells w ⊗ i.
+
+**Consequence (standard).** Axiom 2, applied to maps E → Z × S over S, gives that base change along a cocartesian fibration preserves finite colimits. Nothing gives this for infinite colimits.
 
 ## Known
 
-- In 𝒜 = Cat_(∞,ω) every cocartesian fibration is exponentiable (Gepner–Heine, arXiv:2608.02592, Thm 4.7.3). From this, together with Loubaton (arXiv:2406.05425) Prop. 3.1.3.2 and Ex. 4.2.3.12, one gets that κ : E ⊗ I → P is the localisation at the vertical mixed cells, for every cocartesian p and every base B.
-- Without the restriction to vertical mixed cells the statement fails. Over B = I, consider the universal Gray cocone of 1_I. It is a map E ⊗ I → Z that does not factor through P.
-- For B = ⊤, the statement is Axiom 4.
+- **In Cat_(∞,ω), (C) holds for every p.** No single source states it. The reduction is as follows:
+  1. Every cocartesian fibration is exponentiable (Gepner–Heine, arXiv:2608.02592, Thm 4.7.3). So base change preserves all colimits, and B may be written as the colimit of the globes over it. This reduces (C) to B = Dᵏ.
+  2. Over Dᵏ the total space is a cone collage (X₀ × (⊤ ⋆ Dᵏ⁻¹)) ⊔_{X₀ × Dᵏ⁻¹} X₁ (Loubaton, arXiv:2406.05425, Ex. 4.2.3.12).
+  3. Loubaton Prop. 3.1.3.2 with K = [1] gives (A♯ × C) ⊗ [1]♯ ≃ A♯ × (C ⊗ [1]♯). Its marked cells are those of the form (a, id).
+  4. These combine to (C) over Dᵏ.
+- **Already settled:** B = D¹ with fibres (∞,1)-categories, by a straightening-free bimodule argument (two-sided bar construction for the cylinder's mixed hom).
+- **What (C) is not:**
+  - κ is not the localisation at *all* mixed cells. For p = 1_I : I → I, κ is the identity of I ⊗ I, and the generating 2-cell is a mixed cell that is not invertible in P.
+  - κ is not an equivalence in general. For B = ⊤ and E = I it is I ⊗ I → I × I. In that case (C) is Axiom 4.
 
 ## Questions
 
-1. **(Main.)** Do Axioms 1–4 imply that, for every cocartesian fibration p : E → B, the comparison κ : E ⊗ I → (B ⊗ I) ×_B E is the localisation of E ⊗ I at its vertical mixed cells? Equivalently: do they imply that maps P → Z, for arbitrary Z, are exactly the maps E ⊗ I → Z that invert the vertical mixed cells? If not, give a structure (𝒜, ⊗, fibrations) that satisfies Axioms 1–4 and in which this fails.
-2. If the answer to 1 is no, which single additional axiom, weaker than "base change along cocartesian fibrations preserves all colimits", makes it true? A candidate is: base change along cocartesian fibrations preserves the lax colimit B ⊗ I.
-3. *(Fallback.)* The same as Question 1, for B = I only.
+1. **(Main.)** Do Axioms 1–4 imply (C) for every cocartesian fibration p over every base B? If not, give a structure (𝒜, ⊗, globes, fibrations, cocartesian maps) satisfying Axioms 1–4 in which (C) fails.
+2. If the answer to 1 is no: does (C) follow from Axioms 1–4 together with the following?
+   - 𝒜 is presentable and generated under colimits by the globes.
+   - ⊗ is closed.
+   - Cocartesian fibrations are exponentiable, so base change preserves all colimits.
+   
+   If it does not, say which further property of the fibrations over the globes Dᵏ is missing. For instance: is the total space over Dᵏ forced to be the cone collage?
+3. *(Fallback.)* Question 1 for bases B that are finite colimits of globes. By the consequence of Axiom 2, this reduces to the bases B = Dᵏ.

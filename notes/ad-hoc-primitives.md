@@ -212,7 +212,11 @@ Wanted, by the default to the most general version. The same rule gives them, as
 6. Whether an object of cells with inverses all the way up, formed as a last structure, clashes with (eqv), where the depth is finite. The argument above says no. Owner: "Prove the whole kernel sound".
 7. Canonicity with (nat), (nat-β) and last structures. **Argued: it holds, in both directions** (`canonicity-new-kernel-assembled.md` §10). Being read by "Prove the whole kernel sound".
 
-**The four comparisons** (§7 there). I take both reductions. A product is the tensor with its mixed cells inverted, for lists of any length, and (A1) and (C1′) are lengths 0 and 2. Img and Core are inverse to each other, which is (img) and (gen).
+**The comparisons** (§7 there, and `one-comparison-principle.md`). Two are left, and they stay two.
+- (prod): a product is the tensor with its mixed cells inverted, for lists of any length. (A1) and (C1′) are lengths 0 and 2.
+- (full): Img and Core are inverse to each other, which is (img) and (gen).
+- (C2) is a theorem from descent, (gen) and (img) (argued there, unread).
+- A single principle that would give (gen), "a map that is bijective on cells of every dimension is an equivalence", can be stated with one finite arity. It is the Whitehead theorem for ω-categories. I would count it as a wanted result, since users will expect it, and the present rules give it only up to a given dimension. The first question is then whether it follows from the rules, now that there are last structures. Only if not should it be compared with (gen) as a rule.
 
 ## 3. Not of this kind
 

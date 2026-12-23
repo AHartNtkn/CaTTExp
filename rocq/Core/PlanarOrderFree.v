@@ -19,8 +19,9 @@
    Not here: that the reordering of Γ₀ the rule does (by keep, with the variables
    renamed) gives the hypotheses of [op_case_free] (the objects and nodes
    permuted, node_io carried by f, lookup carried by the renaming); they are
-   stated as hypotheses. And cell_case, vertex_case and leaf_case. cell_case is tested (every valid
-   swap accepted) in notes/planar-order-of-gamma0.md; vertex_case and leaf_case depend on the
+   stated as hypotheses. And cell_case, vertex_case and leaf_case. For cell_case there is only a
+   scratch run, not committed: the note's Finding says swaps of neighbouring entries were
+   accepted there, which is not a check of every order; vertex_case and leaf_case depend on the
    order through the CaTT context they build, which has to be sorted into
    pasting order. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Sorting.Permutation Lia.

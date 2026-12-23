@@ -395,7 +395,7 @@ In (MIX-intro) X, Y, a and b are fresh variables, so t, A, W and Z do not mentio
 ```
 (GLB)     θ ▹ a invertible for a generic a : ⊤ → W, and for a generic a : ΣA → W with A : ⋆ generic      ⟹  θ invertible
 ```
-It uses (tr-lift), (G-abs), a certificate, Core and (CONN).
+It uses (tr-lift), FULL, a certificate and (CONN).
 
 **Equivalences tested at points.** A fully faithful map through which a generic point lifts is invertible:
 ```

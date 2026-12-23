@@ -10,7 +10,7 @@
 4. So for these derivations, (G-abs) can be replaced by one mark rule, (INV-grpd) of §3. This would remove a binding former and a row of the lifting rule.
 5. The form of (INV-grpd) for cells is derivable, and with it (GLB) without (G-abs) (§5). What is left is the form for maps. (W) in §7 is its case for groupoids. (W) is known to give the form for maps only when the target has a height bound (§7), and that is all the remaining use needs (§3.1).
 
-6. The researchers' second note, `conjectures/answered/g-abs-fixed-marks.md`, removes more uses. If it holds, **the only use left is (T-hom-pt)**, and (W) is enough for it (§3.1). Its §8 is checked (`reviews/g-abs-fixed-marks-s8-check-2026-12-23.md`), and so are its §§2–5 (`reviews/g-abs-fixed-marks-s2-5-check-2026-12-23.md`). The inner gaps at k ≥ 2 were a second use. It is removed in `inner-gap-without-globes.md` §4.1, which is unchecked.
+6. The researchers' second note, `conjectures/answered/g-abs-fixed-marks.md`, removes more uses. So **the only use left is (T-hom-pt)**, and (W) is enough for it (§3.1). Its §8 is checked (`reviews/g-abs-fixed-marks-s8-check-2026-12-23.md`), and so are its §§2–5 (`reviews/g-abs-fixed-marks-s2-5-check-2026-12-23.md`). The inner gaps at k ≥ 2 were a second use. It is removed in `inner-gap-without-globes.md` §4.1 (checked, `reviews/inner-gap-4-1-check-2026-12-23.md`).
 
 ## 1. The separation and the present kernel
 
@@ -63,7 +63,7 @@ It follows from (G-abs) (`truncation-from-homs.md`, Proposition Q), so it is sou
 
 **Lemma A1 without (G-abs), and why this is no circle.** Step 2 of its proof (`reviews/components-test-check-2026-12-23.md` §3) asks for a section of v : D_{j−1}C → G, G := D_jC. v is monic (`collage-rule.md` §5, Proposition 3, step 2), G is a groupoid, and a generic point lifts. So the Lemma makes v `inv`. The Lemma uses the source clause, and the source clause uses Lemma A1, but only when the groupoid is in the right block. In the Lemma, U is in the left block of U ⊗ I. There the cells of U are in the last gap, where use_1 is known before. `derived-rules.toml` has the two halves as separate entries. The Lemma also needs (CONN). So Lemma A1 now comes after (CONN), and (CONN) may not be derived by `connection-marks.md`, whose case Y = U′ uses the source clause in the right block. This is a second reason to keep (CONN).
 
-### 3.1 What is left if the researchers' second note holds
+### 3.1 What is left after the researchers' second note
 
 References "R §n" are to `conjectures/answered/g-abs-fixed-marks.md`.
 
@@ -73,12 +73,12 @@ References "R §n" are to `conjectures/answered/g-abs-fixed-marks.md`.
 | (K1); T2, first sentence; T1 | the test of cells, Corollary 2 of §5, with D⁺ and D⁻ | checked |
 | T2, second sentence (monic maps over B) | T_m commutes with change of groupoid base, R §2 | checked |
 | (Det), (Det°) in the k-cores | Lemmas D⁺ and D⁻, with one hom object computed over the whole of Core², R §§3–5 | checked |
-| (Det), (Det°) in the inner gaps at k ≥ 2 | the same idea, `inner-gap-without-globes.md` §4.1 | **unchecked** |
+| (Det), (Det°) in the inner gaps at k ≥ 2 | the same idea, `inner-gap-without-globes.md` §4.1 | checked |
 | (GLB) on the left | Corollary 3 of §5 | checked |
 | **(T-hom-pt)**, and through it (O-pd), (T-hom⁻), T-graph, T-loc | **(W)**, by R §8 | checked, given R §2 |
 | `primitive-rules.md` §5, data c(x) | not needed while FULL is a rule | |
 
-So if the reading of the inner-gap step passes:
+So:
 - (G-abs) can be replaced by (W), which is smaller than (INV-grpd): it speaks of groupoids only.
 - (INV-grpd) for a target with no height bound has no use left.
 - (W) is needed only for statements about `trunc`. The cores, the marks and descent do not need it.
@@ -90,7 +90,7 @@ R §6 and R §7 (sections when the arrow comparison is fully faithful, and maps 
 
 *F4 there: ℕ has a complemented diagonal* [unchecked]. Put A := 1 ⊔ ℕ ⊔ ℕ and let e : ℕ × A → ℕ² send (n, ∗) to (n, n), (n, l k) to (n, n+1+k) and (n, r k) to (n+1+k, n). ℕ × A is the initial object with a map from A and an endomorphism, by recursion with parameters, and e commutes with this structure, ℕ² having A → ℕ² and s × s. By recursion on both variables there is d : ℕ² → ℕ × A with d(0, 0) = (0, ∗), d(0, m+1) = (0, l m), d(m+1, 0) = (0, r m) and d(sm, sn) = (s × 1) d(m, n). The nested recursion is legal through the residual ℕ\(–). Then d e ≡ 1 by uniqueness of maps out of ℕ × A, and e d ≡ 1 by uniqueness of the recursion on both variables. So ℕ² ≃ ℕ ⊔ (ℕ ⊔ ℕ) × ℕ, with the diagonal as the first part.
 
-**No rule changes until that reading is in.** If it fails, the replacement is (INV-grpd) for maps.
+**The rule itself has not changed yet.** Its replacement by (W) waits for the form of §9.
 
 ## 4. The two options
 
@@ -188,10 +188,9 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 |---|---|
 | (a) (W): derivation or countermodel | this thread, and `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md` |
 | (b) Are (INV-grpd) and (G-abs) admissible in the present kernel? The first would be enough (§7) | this thread |
-| (c) Independent reading of `inner-gap-without-globes.md` §4.1 | "Get the groupoid core by comprehension" |
 | (g) The form of the rule in CaTT style, §9, and its reading | this thread, with "Rebuild invertible cells in CaTT style" |
 | (f) Is (T) of §3.1 weaker than (W), or derivable? | this thread, and question 3 of the outbox prompt |
-| (d) The spec change, (G-abs) to (W), or to (INV-grpd) if the inner-gap step fails, after (c). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |
+| (d) The spec change, (G-abs) to (W) in the form of §9, after (g). The derivations in the spec no longer cite (G-abs), except (T-hom-pt). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |
 
 ## 9. The form of (W) as a CaTT operation [unchecked]
 

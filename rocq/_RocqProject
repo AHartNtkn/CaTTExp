@@ -218,6 +218,8 @@ Core/DescExamples.v
 Core/CircleExamples.v
 Core/ConeCells.v
 Core/Kernel.v
+Core/KernelCells.v
+Core/KernelPlanarExamples.v
 Core/StructuresGrpd.v
 Core/StructuresGrpdExamples.v
 Core/ConeCellsExamples.v

@@ -8,9 +8,8 @@ Import ListNotations.
 Abbreviation name := (head Empty_set).
 Definition no_def (a b : Empty_set) : bool := match a with end.
 Definition rows (k : name) (ix : Data name) : option (row name) := match k with
-  | rule c => coh_rows rule (same_head no_def) c ix
   | structure b => grpd_rows structure rule b ix
-  | defined _ => None end.
+  | _ => kernel_rows no_def k ix end.
 Definition T : table name := {|
   term_rows := rows; type_rows := fun _ _ => None; same_name := same_head no_def;
   same_name_sound := same_head_sound no_def (fun a => match a with end);

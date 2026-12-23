@@ -108,7 +108,7 @@ proof = "notes/kernel-without-marks.md"
 name = "MIX-intro"
 proof = "notes/object-mark-certificates.md"
 [rule.uses]
-"BREP-β" = "A generic a : (X, ⟦D¹⟧ ▸ A) is ev_A cut along a map X → P, up to an `inv` cell"
+"lift" = "A generic a : (X, ⟦D¹⟧ ▸ A) is ev_A cut along a map X → P, up to an `inv` cell"
 "coh" = { in = "notes/gaps-and-invertible-cells.md", quote = "and (h ; α) ⊗ λ is h ▹ (α ⊗ λ) by (coh)" }
 "S-conj (cylinders)" = "It is `inv`, by precomposition and (S-conj)."
 
@@ -116,7 +116,7 @@ proof = "notes/object-mark-certificates.md"
 name = "cut"
 proof = "notes/derived-rules-without-marks.md"
 [rule.uses]
-"BREP-β" = "a is ev_A cut along its transpose, up to ≡"
+"lift" = "a is ev_A cut along its transpose, up to ≡"
 "S-conj (cylinders)" = "so sq(t; a, b) is ≡ to a cut of □_t"
 
 [[rule]]
@@ -127,6 +127,32 @@ proof = "notes/cylinder-induction.md"
 "DES-inv" = "The inverses σ⁻, κ⁻ with their cancellations are (DES)"
 "OP-inv" = "The joining cells are `inv` by the mark clause and (OP-inv)."
 
+# ---------------------------------------------------------------- first and last structures
+
+[[rule]]
+name = "nat for cells"
+proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
+[rule.uses]
+"shape" = "By (shape), c is a multimap rec c"
+"nat" = "(nat) for maps gives"
+"nat-β" = "both are the coherence cell, by (nat-β) for rec c and for u"
+
+[[rule]]
+name = "uniqueness of morphisms"
+proof = "notes/ad-hoc-primitives.md"
+[rule.uses]
+"nat" = "(nat) at the terms that make up [–], with (unit), gives for each morphism h a cell k(h) : h ≡ [σ] of morphisms."
+"unit" = "(nat) at the terms that make up [–], with (unit), gives for each morphism h a cell k(h) : h ≡ [σ] of morphisms."
+"lift" = "(nat) at the terms that make up [–], with (unit), gives for each morphism h a cell k(h) : h ≡ [σ] of morphisms."
+"nat-β" = "that these agree is a result of the lemma above"
+
+[[rule]]
+name = "uniq"
+proof = "spec/09-ordinary-math.md"
+[rule.uses]
+"uniqueness of morphisms" = "f and g are both morphisms to υ from the cone π ∘ f, g by θ, and uniqueness joins them as morphisms."
+"lift" = "Λc satisfies π ∘ Λc ≡ c, which is that it is a morphism."
+
 # ---------------------------------------------------------------- multimaps
 
 [[rule]]
@@ -134,8 +160,7 @@ name = "higher"
 proof = "notes/brep-without-higher-cells.md"
 [rule.uses]
 "shape" = "By (S), l is a map l̂ : (W, Sⁿ ▸ L)."
-"BREP-intro" = "(intro) and (β) give surjectivity"
-"BREP-β" = "(intro) and (β) give surjectivity"
+"lift" = "(intro) and (β) give surjectivity"
 "uniq" = "By (uniq) at the apex (W, Sⁿ), l̂ ≡ f̂."
 
 [[rule]]
@@ -143,7 +168,7 @@ name = "×-out"
 proof = "notes/chapter8-brep.md"
 [rule.uses]
 "C1′" = "(×-out) is C1′ followed by INIT for μ(X, m : (A, W ▸ X) mix)."
-"BREP-intro" = "The two evaluation rows are the REP instances themselves"
+"lift" = "The two evaluation rows are the REP instances themselves"
 "higher" = "and the higher clause gives every n"
 
 [[rule]]
@@ -151,13 +176,13 @@ name = "unit row"
 proof = "notes/chapter8-brep.md"
 [rule.uses]
 "A1" = "**A1:** the map I → lim_ε given by lim_ε's `uni` is invertible"
-"BREP-intro" = "The unit row is INIT for μ(X, x : ( ▸ X)) in the same way."
+"lift" = "The unit row is INIT for μ(X, x : ( ▸ X)) in the same way."
 
 [[rule]]
 name = "marked evaluation"
 proof = "notes/chapter8-brep.md"
 [rule.uses]
-"BREP-intro" = "The marked evaluation row is the same with the mark."
+"lift" = "The marked evaluation row is the same with the mark."
 "cut" = "implicit: a cut of the marked evaluation is marked"
 
 [[rule]]
@@ -174,7 +199,7 @@ proof = "notes/residual-beta-gap.md"
 "transport between gaps" = "With (CEN), the chain of `reviews/gap-transport-check-2026-12-22.md` §§3–4 gives λ_n"
 "unit row" = { in = "notes/primitive-rules.md", quote = "That is the unit row at ⊤. So with (CEN), (a′) goes and (A1) stays" }
 "higher" = "INIT's higher clause, lim's β and L's `uni`"
-"BREP-β" = "INIT's higher clause, lim's β and L's `uni`"
+"lift" = "INIT's higher clause, lim's β and L's `uni`"
 "OP-inv" = "So they have evidence e_l and e_r by (OP-inv) and `can`."
 "eqv" = "implicit: the mark is inv-intro evidence"
 
@@ -184,7 +209,7 @@ proof = "notes/chapter8-brep.md"
 [rule.uses]
 "a′" = "at disk pairs GB-probe is derived from the one-index clause (a′)"
 "unit row" = "are derived by transporting along ⟦D⁰⟧ ≃ ⊤ (Lemma EP)"
-"BREP-intro" = "by INIT on ⟦Δ ⊗ Θ⟧"
+"lift" = "by INIT on ⟦Δ ⊗ Θ⟧"
 
 [[rule]]
 name = "SLOT-coh⊗"
@@ -240,7 +265,7 @@ name = "CORE-cons"
 proof = "spec/06-limits-representables.md"
 [rule.uses]
 "constant map monic" = "because |W| is one and Y → [⟦D¹⟧, Y] is monic"
-"BREP-leg" = "extends to a section of E → |W|"
+"form" = "extends to a section of E → |W|"
 "uniq" = "*(CORE-cons)* is that ι is monic."
 
 [[rule]]
@@ -253,9 +278,9 @@ proof = "spec/06-limits-representables.md"
 name = "CORE-uni"
 proof = "spec/06-limits-representables.md"
 [rule.uses]
-"full" = "For a general W it uses (gen) (§6.8)."
+"cells" = "For a general W it uses (gen) (§6.8)."
 "CORE-cons" = "v is monic."
-"BREP-intro" = "*(CORE-uni)* for W a groupoid is the definition."
+"lift" = "*(CORE-uni)* for W a groupoid is the definition."
 
 [[rule]]
 name = "source"
@@ -273,7 +298,7 @@ circular = "Since (CEN) is adopted, (a′) is derived, and its derivation uses t
 proof = "notes/primitive-rules.md"
 [rule.uses]
 "a′" = "The degenerate arrow 𝟙 → [⟦D¹⟧, 𝟙] lifts through κ₁."
-"BREP-intro" = "by the uniqueness of the initial model 𝟙"
+"lift" = "by the uniqueness of the initial model 𝟙"
 
 
 # ---------------------------------------------------------------- transport and fibrations (sheet §11)
@@ -282,7 +307,7 @@ proof = "notes/primitive-rules.md"
 name = "tr"
 proof = "notes/descent-from-algebras.md"
 [rule.uses]
-"BREP-intro" = "tr_c : c₀*E → c₁*E over B is (b, e) ↦ α(e, ĉ b), that is, α ∘ ⟨pr_E, ĉ ∘ pr_B⟩"
+"lift" = "tr_c : c₀*E → c₁*E over B is (b, e) ↦ α(e, ĉ b), that is, α ∘ ⟨pr_E, ĉ ∘ pr_B⟩"
 "coh" = "It is [⟦D¹⟧, α] ∘ κ ∘ ⟨pr_E, ĉ⟩, followed by a⁻¹ at its source."
 
 [[rule]]
@@ -302,8 +327,7 @@ proof = "notes/descent-from-algebras.md"
 name = "base-change"
 proof = "notes/descent-from-algebras.md"
 [rule.uses]
-"BREP-β" = "a_f is a whiskered with T_f, followed by the β-cells of the pullback (BREP at k = 1)."
-"BREP-intro" = "α_f := ⟨ cod, α ∘ T_f ⟩ : T(f*E) → Y ×_X E"
+"lift" = "α_f := ⟨ cod, α ∘ T_f ⟩ : T(f*E) → Y ×_X E"
 
 [[rule]]
 name = "DJ-cocart_L"

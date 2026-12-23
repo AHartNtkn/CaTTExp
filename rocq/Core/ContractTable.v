@@ -28,7 +28,7 @@ Lemma same_named_refl a : same_named a a = true.
 Proof. destruct a as [c|n]; cbn; auto. now destruct c as [|[]|[]]. Qed.
 Definition kernel_table : table (named N) := {|
   term_rows := fun k ix => match k with rule c => coh_rows rule same_named c ix | defined _ => None end;
-  type_rows := fun _ _ => None; same_name := same_named; same_name_sound := same_named_sound;
+  same_name := same_named; same_name_sound := same_named_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Definition is_rule (k : named N) : bool := match k with rule _ => true | defined _ => false end.
 
@@ -41,12 +41,10 @@ Proof.
   - intros defs apart [c|n] ix r found all; [|discriminate]. cbn [term_rows kernel_table] in *.
     apply (coh_natural rule same_named same_named_refl same_named_sound globular_accept (unfold kernel_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions kernel_table defs).
     + intros c' ix0 ix' r' here. exact (separate_itself kernel_table defs (rule c') ix0 ix' r' apart here).
-    + intros k iy n A e. discriminate.
     + intros k ix0 iy n t. now apply unfold_solid_image.
     + intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
     + exact found.
     + exact all.
-  - intros defs apart k ix r found. discriminate.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty A a), (tm t b), (tm u d).

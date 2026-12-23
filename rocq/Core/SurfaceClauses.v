@@ -49,7 +49,7 @@ with mono_premise h (d : sf_premise K T P comparable h) : sf_premise K T Q compa
 with mono_all hs (d : sf_all K T P comparable hs) : sf_all K T Q comparable hs.
 Proof.
   - destruct d; constructor; auto.
-  - destruct d; [constructor|constructor; auto|constructor; auto|econstructor; eauto].
+  - destruct d; constructor; auto.
   - destruct d; [now constructor|apply sf_coh; auto|eapply sf_former; eauto|eapply sf_convert; [eauto|eauto|now apply step_mono]].
   - destruct d; constructor; auto.
   - destruct d; constructor; auto.
@@ -80,7 +80,7 @@ Proof.
     repeat match goal with H : exists n, _ |- _ => destruct H as [? H] end;
     try match goal with H : union _ _ |- _ => destruct H as [n H]; exists n; first [now apply step_clause|now apply step_back] end;
     repeat match goal with a : nat, b : nat |- _ =>
-      let m := fresh "m" in set (m := Nat.max a b); 
+      let m := fresh "m" in set (m := Nat.max a b);
       repeat match goal with H : step_ty K (chain a) _ _ _ |- _ => apply (step_mono K comparable _ _ (lift a m (Nat.le_max_l _ _))) in H
         | H : step_tm K (chain a) _ _ _ |- _ => apply (step_mono K comparable _ _ (lift a m (Nat.le_max_l _ _))) in H
         | H : step_ctx K (chain a) _ _ _ |- _ => apply (step_mono K comparable _ _ (lift a m (Nat.le_max_l _ _))) in H
@@ -119,10 +119,9 @@ with compact_all hs (d : sf_all K T union comparable hs) : exists n, inhabited (
 Proof.
   - destruct d as [|G A w a]; [exists 0; constructor; constructor|]. destruct (compact_ctx G w) as [n [w']], (compact_ty G A a) as [m [a']].
     exists (n + m). constructor. constructor; later.
-  - destruct d as [G|G A t u h a x y|G A t u h a x y|G k ix r s row all ds]; [exists 0; constructor; constructor|..].
-    1,2: destruct (compact_ty G A a) as [n [a']], (compact_tm G t A x) as [m [x']], (compact_tm G u A y) as [l [y']];
-      exists (n + m + l); constructor; constructor; [exact h|later..].
-    destruct (compact_all _ all) as [n [all']], (compact_sub _ _ _ ds) as [m [ds']]. exists (n + m). constructor. eapply sf_tformer; [exact row|later..].
+  - destruct d as [G|G A t u h a x y|G A t u a x y]; [exists 0; constructor; constructor|..].
+    all: destruct (compact_ty G A a) as [n [a']], (compact_tm G t A x) as [m [x']], (compact_tm G u A y) as [l [y']];
+      exists (n + m + l); constructor; constructor; first [exact h|later].
   - destruct d as [G i A at_i|G D A t u s p1 p2 p3 p4 wd ty ds|G k ix r s row all ds|G t A B x b ab]; [exists 0; constructor; now constructor|..].
     + destruct (compact_ctx D wd) as [n [wd']], (compact_ty D _ ty) as [m [ty']], (compact_sub _ _ _ ds) as [l [ds']].
       exists (n + m + l). constructor. apply sf_coh; auto; later.
@@ -270,7 +269,7 @@ Proof.
   { induction ts as [|t ts IH]; intros s h all; [exact h|]. cbn in all. parts. apply IH; [cbn [sub_in]; now rewrite h|assumption]. }
   apply list; [reflexivity|]. rewrite forallb_app. cbn [forallb]. rewrite b.
   replace (forallb (tm_in n) (boundary A)) with true; [reflexivity|]. symmetry. clear b.
-  induction A as [|B IH t u|B IH t u|k ix s]; cbn [ty_in boundary] in *; auto; parts; rewrite forallb_app; cbn [forallb]; rewrite IH by assumption;
+  induction A as [|B IH t u|B IH t u]; cbn [ty_in boundary] in *; auto; parts; rewrite forallb_app; cbn [forallb]; rewrite IH by assumption;
     repeat match goal with H : tm_in _ _ = true |- _ => rewrite H end; reflexivity.
 Qed.
 Lemma coh_type G D A s B0 : ok_tm K T G (coh D A s) B0 -> ok_ty K T D A.

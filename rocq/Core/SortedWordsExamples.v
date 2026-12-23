@@ -75,7 +75,7 @@ Lemma dot_typed (a b : @Core.Words.cell K) : fst a = eqv star (var 0) (var 0) ->
 Proof. destruct a as [A a], b as [B b]. cbn [fst snd]. intros -> -> da db. apply (every_composite 1 0 1 1); auto. cbn. repeat econstructor; assumption. Qed.
 Lemma cycle_ok : ok_ctx K T cycle.
 Proof.
-  apply ok_extend; [exact loops_ok|]. apply ok_eqv; [reflexivity|repeat constructor| |]; repeat (apply dot_typed; [reflexivity|reflexivity| |]); apply loop_typed; auto.
+  apply ok_extend; [exact loops_ok|]. apply ok_eqv; [repeat constructor| |]; repeat (apply dot_typed; [reflexivity|reflexivity| |]); apply loop_typed; auto.
 Qed.
 Theorem twice_typed : typed_cell T surface comparable cycle (read rule_ atoms twice).
 Proof.

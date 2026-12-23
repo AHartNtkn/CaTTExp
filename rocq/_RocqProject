@@ -11,6 +11,7 @@ Subst.v
 DerivedWithBase.v
 PasteDual.v
 PasteRigid.v
+PasteOrder.v
 Suspension.v
 GraySupport.v
 GrayMarks.v
@@ -235,6 +236,7 @@ Core/BrepNatural.v
 Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/StructuresSlowExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v
 Core/CotensorsExamples.v
@@ -264,6 +266,7 @@ Core/PlanarOrderFree.v
 Core/StructuresGrpdExamples.v
 Core/StructuresNatural.v
 Core/GrpdSeesDefinitions.v
+Core/StructuresDual.v
 Core/LastEntries.v
 Core/CarrierDataExamples.v
 Core/ConeCellsExamples.v

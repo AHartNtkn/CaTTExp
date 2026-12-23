@@ -70,13 +70,13 @@ With `--unfold-inv`, inv_l(t) and inv_r(t) are the definition |c_t⁻¹|, and λ
 - *Sharing.* Terms are hash-consed, so |c⁻¹| is built once per t. Every call that builds it adds fewer than 10⁴ nodes, and the whole of 39 has fewer distinct nodes unfolded than folded (0.35 against 0.43 million).
 - *Term construction.* The 21.7 million nodes seen earlier came from raising the search's leaf budget by 4×, not from building terms.
 
-**Where it fails.** The fine attempt of one-head insertion exceeds its leaf budget on every hole of `core`, folded or not. The coarse attempt then decides the hole. On the third hole of `core` (the step at `insR(Uf, …)`), the coarse attempt succeeds folded. Unfolded, its generalized context contains Uf : p → q and |c_Uf⁻¹| : q → p as separate leaves. That is a loop, not a pasting context. Folded, inv_r(Uf) is a different atom from inv_l(Uf), and the composite with Uf is kept whole.
+**Where it fails.** The fine attempt of one-head insertion exceeds its leaf budget on every hole of `core`, folded or not. The coarse attempt then decides the hole. On the third hole of `core` (the step at `insR(Uf, …)`), the coarse attempt succeeds folded. Folded, the generalized context there has Uf and inv_r(Uf) once each, and it is a pasting context. Unfolded, it has the leaf |c_Uf⁻¹| twice next to Uf, and it is not a pasting context. So the unfolding adds a second occurrence of the inverse to the support. Which subterm brings it in (λ or ρ of Uf, whose types now name |c_Uf⁻¹|, are the candidates) is the next thing to find.
 
 Two changes to the search did not fix this:
 - coherences over ≡ entries are no longer collected as common subterms;
 - leaves that occur unequally often on the two sides are paired by every choice of occurrences.
 
-Both changes are kept, and the corpus passes with them. The next step is to make the coarse attempt keep the composite Uf ; |c_Uf⁻¹| whole, as it does for the folded node. By default inv_l stays a node whose Inv is read from (DES-inv), the 117 labels of §2.
+Both changes are kept, and the corpus passes with them. By default inv_l stays a node whose Inv is read from (DES-inv), the 117 labels of §2.
 
 ## 3. The audit before the switch
 

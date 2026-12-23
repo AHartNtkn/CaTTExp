@@ -375,6 +375,13 @@ Proof.
     apply join; [exact pos|rewrite e; reflexivity|intros _; rewrite e; now left].
   - apply join; [exact pos| |discriminate]. rewrite cell_next, read_coherence, refl_type. reflexivity.
 Qed.
+(* The pattern of refl over a shape is a CaTT pattern *)
+Lemma refl_glob B m k u ix s : generic B = shape m k -> poles B = poles (shape m k) -> dim B = m + k ->
+  refl_ B u = former (cell plain_name) ix s -> exists D A A0 keep, ix = index D A (tower_ctx m 0) A0 keep /\ globular_accept (tower_ctx m 0) A0 = true.
+Proof.
+  intros g p d e. rewrite (refl_of_shape cell B m k u g p d) in e. unfold coh_ in e. rewrite coherence_tower in e by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]).
+  injection e as <- _. do 4 eexists. split; [reflexivity|]. unfold globular_accept. rewrite tower_pure, base_pasting. cbn [andb]. change (side (tower_ctx m 0) (subst_ty (eqv (shape m k) (var (K := K) ((m + k) + (m + k))) (var ((m + k) + (m + k)))) (kappa m k)) = true). rewrite refl_type. apply refl_side.
+Qed.
 End Sides.
 
 (* The closed facts, for any table that has the rule *)

@@ -107,14 +107,14 @@ Ltac typ := repeat first [ assumption | reflexivity | match goal with
   end ].
 (* [push] moves a substitution inside, and drops it from what it leaves alone *)
 Ltac push := repeat first [ progress cbn [subst_ty] | match goal with
-  | |- context [subst_tm (refl_ ?W ?u) ?s] => rewrite (refl_subst cell W u s)
-  | |- context [subst_tm (idc ?W ?u) ?s] => rewrite (idc_subst cell W u s)
-  | |- context [subst_tm (unit_ ?W ?u) ?s] => rewrite (unit_subst_any W u s)
-  | |- context [subst_tm (then_ ?W ?x ?y ?z ?p ?q) ?s] => rewrite (then_subst_any W x y z p q s)
-  | |- context [subst_tm (arrow_of cell ?W ?x ?y ?z) ?s] => rewrite (arrow_subst_any cell W x y z s)
-  | |- context [subst_tm (right_cell cell ?W ?x ?y ?z) ?s] => rewrite (right_cell_subst cell W x y z s)
-  | |- context [subst_tm (left_cell cell ?W ?x ?y ?z) ?s] => rewrite (left_cell_subst cell W x y z s)
-  | |- context [subst_tm (eqv_at ?W ?a ?b ?t ?s ?s' ?l ?r) ?q] => rewrite (eqv_at_subst cell W a b t s s' l r q)
+  | |- context [subst_tm (refl_ ?W ?u) ?s] => rewrite (refl_subst cell W u s) by lists_tac
+  | |- context [subst_tm (idc ?W ?u) ?s] => rewrite (idc_subst cell W u s) by lists_tac
+  | |- context [subst_tm (unit_ ?W ?u) ?s] => rewrite (unit_subst_any W u s) by lists_tac
+  | |- context [subst_tm (then_ ?W ?x ?y ?z ?p ?q) ?s] => rewrite (then_subst_any W x y z p q s) by lists_tac
+  | |- context [subst_tm (arrow_of cell ?W ?x ?y ?z) ?s] => rewrite (arrow_subst_any cell W x y z s) by lists_tac
+  | |- context [subst_tm (right_cell cell ?W ?x ?y ?z) ?s] => rewrite (right_cell_subst cell W x y z s) by lists_tac
+  | |- context [subst_tm (left_cell cell ?W ?x ?y ?z) ?s] => rewrite (left_cell_subst cell W x y z s) by lists_tac
+  | |- context [subst_tm (eqv_at ?W ?a ?b ?t ?s ?s' ?l ?r) ?q] => rewrite (eqv_at_subst cell W a b t s s' l r q) by lists_tac
   | dW : Typing.ok_ty _ _ ?G ?W, lW : last_gaps ?W = true |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T rows name_refl G W dW lW x y z p q s)
   | f : fixes ?G ?s, d : Typing.ok_tm _ _ ?G ?t ?A |- context [subst_tm ?t ?s] => rewrite (fst f t A d)
   | f : fixes ?G ?s, d : Typing.ok_ty _ _ ?G ?A |- context [subst_ty ?A ?s] => rewrite (snd f A d)

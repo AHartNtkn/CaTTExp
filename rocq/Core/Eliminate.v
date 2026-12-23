@@ -36,16 +36,17 @@ Proof.
   intros inside e (B & a & b & at_ & same_ & here). exists B, a, b. split; [exact at_|]. pose proof (lookup_scope _ _ _ inside at_) as sc. cbn [ty_in] in sc. apply andb_true_iff in sc as [sB sc]. apply andb_true_iff in sc as [sa sb].
   destruct (agree_in _ _ _ e) as [et em]. rewrite <- (em a sa), <- (em b sb), <- (et B sB), <- e by (now apply lookup_below in at_). now split.
 Qed.
-Lemma solved_then D r s c : ctx_in D = true -> sub_len r = len D -> solved D r c -> solved D (compose r s) c.
+Lemma solved_then D r s c : (forall c B a b, lookup D c = Some (eqv B a b) -> lists_at false B = true) -> ctx_in D = true -> sub_len r = len D -> solved D r c -> solved D (compose r s) c.
 Proof.
-  intros inside L (B & a & b & at_ & same_ & here). exists B, a, b. split; [exact at_|]. pose proof (lookup_scope _ _ _ inside at_) as sc. cbn [ty_in] in sc. apply andb_true_iff in sc as [sB sc]. apply andb_true_iff in sc as [sa sb]. rewrite <- L in *.
-  rewrite <- !(proj1 (proj2 assoc)), <- (proj1 assoc) by assumption. rewrite <- same_. split; [reflexivity|]. rewrite compose_at by (rewrite L; now apply lookup_below in at_). rewrite here. apply refl_subst.
+  intros lD inside L (B & a & b & at_ & same_ & here). exists B, a, b. split; [exact at_|]. pose proof (lookup_scope _ _ _ inside at_) as sc. cbn [ty_in] in sc. apply andb_true_iff in sc as [sB sc]. apply andb_true_iff in sc as [sa sb]. rewrite <- L in *.
+  rewrite <- !(proj1 (proj2 assoc)), <- (proj1 assoc) by assumption. rewrite <- same_. split; [reflexivity|]. rewrite compose_at by (rewrite L; now apply lookup_below in at_). rewrite here. apply refl_subst. apply lists_subst. exact (lD _ _ _ _ at_).
 Qed.
 
 Lemma cell_ends D c B a b : ok_ctx D -> lookup D c = Some (eqv B a b) -> ok_tm D a B * ok_tm D b B * ok_ty D B.
 Proof. intros w e. pose proof (typed_type K T _ _ _ w (ok_var K T D c _ e)) as d. inversion d; subst. now repeat split. Qed.
 
 Context (D : Ctx K) (wD : ok_ctx D).
+Let lD c B a b (h : lookup D c = Some (eqv B a b)) : lists_at false B = true := typed_lists T D B (snd (cell_ends D c B a b wD h)).
 Local Notation n := (len D).
 Local Notation iD := (ctx_scope K T D wD).
 Local Notation step_ := (step refl_ n).
@@ -76,7 +77,7 @@ Proof.
     destruct both as [b1 b2]. exists B, a, b. split; [exact at_|].
     assert (e1 : subst_tm a (compose s (step_ y c (subst_ty B s) (subst_tm q s))) = subst_tm q s /\ subst_tm b (compose s (step_ y c (subst_ty B s) (subst_tm q s))) = subst_tm q s) by (destruct ends as [[-> ->]|[-> ->]]; auto).
     destruct e1 as [-> ->]. split; [reflexivity|]. rewrite compose_at by lia. rewrite kc. cbn [subst_tm]. rewrite step_at, Nat.eqb_refl by exact lc. rewrite <- (then_ty s hs) by assumption. now rewrite step_ty by auto.
-  - apply solved_then; [exact iD|exact L|now apply IH].
+  - apply solved_then; [exact lD|exact iD|exact L|now apply IH].
 Qed.
 Lemma solved_ends s c B a b p q : solved D s c -> lookup D c = Some (eqv B a b) -> two_ends a b p q -> subst_tm p s = subst_tm q s /\ sub_lookup s c = refl_ (subst_ty B s) (subst_tm q s).
 Proof. intros (B' & a' & b' & at' & e & r) at_ h. rewrite at_ in at'. injection at' as <- <- <-. destruct h as [[-> ->]|[-> ->]]; split; congruence. Qed.
@@ -95,7 +96,7 @@ Proof.
   assert (si : tm_in n (sub_lookup s i) = true) by (change (tm_in n (subst_tm (var i) s) = true); apply st; now apply Nat.ltb_lt).
   assert (st_r : forall j, j < n -> sub_lookup (compose st_ r) j = sub_lookup r j).
   { intros j lj. rewrite compose_at by lia. unfold st_. rewrite step_at by exact lj. destruct (Nat.eqb_spec j c) as [->|]; [|destruct (Nat.eqb_spec j y) as [->|]; [now symmetry|reflexivity]].
-    rewrite refl_subst, rc. f_equal. rewrite (proj1 assoc) by (unfold set_var; rewrite arguments_length, length_map, length_seq; now apply sy). apply (proj1 agree). intros k hk. pose proof (proj1 (proj1 vars_below _ _) (sy B sB)) as f. rewrite Forall_forall in f. specialize (f k hk).
+    rewrite refl_subst by (first [eapply lD; eassumption | apply lists_subst; eapply lD; eassumption | apply lists_subst; apply lists_subst; eapply lD; eassumption]). rewrite rc. f_equal. rewrite (proj1 assoc) by (unfold set_var; rewrite arguments_length, length_map, length_seq; now apply sy). apply (proj1 agree). intros k hk. pose proof (proj1 (proj1 vars_below _ _) (sy B sB)) as f. rewrite Forall_forall in f. specialize (f k hk).
     rewrite compose_at by (unfold set_var; rewrite arguments_length, length_map, length_seq; exact f). rewrite lookup_set by exact ly. destruct (Nat.eqb_spec k y) as [->|]; [now symmetry|reflexivity]. }
   rewrite (proj1 (proj2 assoc)) by now rewrite Ls. rewrite <- (IH i lt). exact (proj2 (agree_in n _ _ st_r) _ si).
 Qed.
@@ -167,7 +168,7 @@ Proof.
     rewrite sa in h2 by exact lj. destruct (Nat.eqb j w0), (Nat.eqb j z); destruct h2 as [<-|[]]; auto.
   - cbn. now apply Nat.ltb_lt.
   - rewrite compose_at by lia. rewrite tm. cbn [subst_tm]. rewrite sa by exact lm. destruct (Nat.eqb_spec m w0) as [->|]; [now destruct wm|]. destruct (Nat.eqb_spec m z) as [->|]; [now destruct zm|reflexivity].
-  - intros c hc nc. apply solved_then; [exact iD|exact L|now apply oth].
+  - intros c hc nc. apply solved_then; [exact lD|exact iD|exact L|now apply oth].
   - exists B, a, b, q, p. split; [exact at_|]. split; [now apply ends_sym|]. rewrite <- !(proj1 (proj2 assoc)) by (now rewrite L). rewrite pz, qw. cbn [subst_tm]. now split.
   - intros i li. assert (Lsw : sub_len sw = n) by apply put_len. rewrite ts by exact li. rewrite compose_at by lia. rewrite (proj1 (proj2 assoc)) by (rewrite Lsw; apply lookup_in; [exact sc|lia]).
     apply (proj1 (proj2 agree)). intros j hj. assert (lj : j < n) by exact (proj1 (in_scope _ _) (lookup_in t i sc ltac:(lia)) j hj).
@@ -238,7 +239,7 @@ Proof.
   - apply out; [congruence|congruence|exact nm|intros h; destruct (mQ h) as [h1 h2]; split; intros k; apply wr in k; contradiction|intros h k; apply wr in k; now apply (mC h)].
   - now apply still_no_var.
   - rewrite w_same. intros x h. apply vars_here in h as [j [h1 h2]]. exact (proj1 (proj2 through_in) r two j (wr j h1) x h2).
-  - intros d [<-|h] nd; [|apply solved_then; [exact iD|exact L|now apply oth]]. apply (ends_solved _ _ B a b p q at_ ends).
+  - intros d [<-|h] nd; [|apply solved_then; [exact lD|exact iD|exact L|now apply oth]]. apply (ends_solved _ _ B a b p q at_ ends).
     + rewrite !tyt by assumption. rewrite pt. cbn [subst_tm]. fold Q. unfold one. rewrite step_y by assumption. symmetry. now apply step_off.
     + rewrite compose_at by lia. rewrite tc. cbn [subst_tm]. rewrite o1, Nat.eqb_refl by exact lc. rewrite tyt by exact sq. fold Q. unfold one at 2. rewrite (step_off cell D y c C Q Q) by assumption.
       f_equal. rewrite <- (proj1 assoc) by now rewrite L. fold C. symmetry. now apply step_ty.
@@ -254,7 +255,7 @@ Proof.
     + destruct (Nat.eqb_spec m c) as [|_]; [congruence|]. destruct (Nat.eqb_spec m y) as [|_]; [congruence|]. cbn [subst_tm]. rewrite na by exact lm. now rewrite Nat.eqb_refl.
     + destruct (Nat.eqb_spec z c) as [|_]; [congruence|]. destruct (Nat.eqb_spec z y) as [|_]; [congruence|]. cbn [subst_tm]. rewrite na by exact lz. destruct (Nat.eqb_spec z m) as [|_]; [contradiction|]. rewrite Nat.eqb_refl. now symmetry.
     + cbn [subst_tm]. rewrite o2 by exact lj. destruct (Nat.eqb_spec j c) as [->|nc]; [|destruct (Nat.eqb_spec j y) as [->|ny]; [now symmetry|]].
-      * rewrite refl_subst. rewrite Qn. f_equal. unfold Cs. rewrite !(proj1 assoc) by (unfold set_var; rewrite ?arguments_length, ?length_map, ?length_seq, ?Lth; assumption). apply (proj1 agree). intros k hk. pose proof (vC k hk) as lk.
+      * rewrite refl_subst by (first [eapply lD; eassumption | apply lists_subst; eapply lD; eassumption | apply lists_subst; apply lists_subst; eapply lD; eassumption]). rewrite Qn. f_equal. unfold Cs. rewrite !(proj1 assoc) by (unfold set_var; rewrite ?arguments_length, ?length_map, ?length_seq, ?Lth; assumption). apply (proj1 agree). intros k hk. pose proof (vC k hk) as lk.
         rewrite !compose_at by (unfold set_var; rewrite ?arguments_length, ?length_map, ?length_seq, ?Lth; assumption). rewrite set_, tha by exact lk.
         assert (via_set : forall v, ~ In c (tm_vars v) -> (forall x, In x (tm_vars v) -> x < n) -> subst_tm v (set_var n y u) = subst_tm v two) by (intros v h1 h2; apply (proj1 (proj2 agree)); intros x hx; rewrite set_, o2 by auto; destruct (Nat.eqb_spec x c) as [->|]; [contradiction|reflexivity]).
         destruct (Nat.eqb_spec k m) as [->|]; [destruct (Nat.eqb_spec m y) as [|_]; [congruence|]; cbn [subst_tm]; rewrite na by exact lm; rewrite Nat.eqb_refl; apply (proj1 (proj2 agree)); intros x hx; rewrite set_; destruct (Nat.lt_ge_cases x n) as [lx|gx]|].
@@ -333,8 +334,8 @@ Proof.
   assert (ek_ : sub_lookup k m = subst_tm f k) by (apply (linked_same _ _ _ _ k j); intros; now apply ks).
   destruct r as [[r _]|[[d [-> [hd _]]]|[d [-> vd]]]].
   - destruct (elim_solved k hk ek m hm) as (B & a & b & at' & _ & here). rewrite at_ in at'. injection at' as ->. destruct (linked_typed _ _ _ _ j) as [df]; [constructor; now constructor|].
-    rewrite ek_ in here. destruct f as [|D0 A0 s0|h ix s0]; [discriminate r|inversion df|]. cbn [subst_tm] in here. symmetry in here. destruct (sphere_subst B k) as [p1 g1].
-    destruct (refl_typed_as cell T plain D _ _ _ _ _ B a b _ here ltac:(congruence) ltac:(congruence) df) as [<- ef]. exists B, a, a. split; [exact at_|]. split; [reflexivity|]. rewrite es, ef. apply refl_subst.
+    rewrite ek_ in here. destruct f as [|D0 A0 s0|h ix s0]; [discriminate r|inversion df|]. cbn [subst_tm] in here. symmetry in here. destruct (sphere_subst B k (lD _ _ _ _ at_)) as [p1 g1].
+    destruct (refl_typed_as cell T plain D (subst_ty B k) _ _ _ _ B a b _ ltac:(first [eapply lD; eassumption | apply lists_subst; eapply lD; eassumption | apply lists_subst; apply lists_subst; eapply lD; eassumption]) here ltac:(congruence) ltac:(congruence) df) as [<- ef]. exists B, a, a. split; [exact at_|]. split; [reflexivity|]. rewrite es, ef. apply refl_subst. eapply lD; eassumption.
   - apply (solved_same s m d A at_ (linked_var_type _ _ _ _ at_ j) es). now apply (elim_solved s hs e).
   - exfalso. apply (none d (linked_var_type _ _ _ _ at_ j)); [exact (keep m d (lookup_below _ _ _ at_) vd (hk_chosen m hm))|]. apply (proj1 (proj2 (elim_scope s hs e)) m d (lookup_below _ _ _ at_)). rewrite vd. now left.
 Qed.
@@ -358,14 +359,16 @@ Proof.
   - exfalso. apply (all_gone d (kk c d (lookup_below _ _ _ at_) vd hc)). exists B, a, b. split; [exact (linked_var_type _ _ _ _ at_ j)|]. apply (proj1 (proj2 (elim_scope k hk ek)) c d (lookup_below _ _ _ at_)). rewrite vd. now left.
 Qed.
 
-Lemma types_in_boundary B : inhabited (ok_ty D B) -> incl (ty_vars B) (sub_vars (boundary B)).
+Lemma types_in_boundary_at mid (B : Ty K) : incl (ty_vars B) (sub_vars (snd (sphere_at mid B))).
 Proof.
-  assert (go : forall B, inhabited (ok_ty D B) -> incl (ty_vars B) (sub_vars (boundary B))); [|auto]. clear B.
-  induction B as [|B IH t u [|g]|B IH t u]; intros dB; [intros x []|..]; destruct dB as [d].
-  - inversion d as [|? ? ? ? h1 h2| |]; subst. destruct (sphere_arr B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h].
-  - inversion d as [| | |? ? ? ? ? ? h1 h2]; subst. destruct (sphere_arrg B t u (S g)) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h].
-  - inversion d as [| |? ? ? ? h1 h2|]; subst. destruct (sphere_eqv B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h].
+  revert mid. induction B as [|B IH t u g|B IH t u]; intros mid; [intros x []|..].
+  - destruct (sphere_arrg_cases mid B t u g) as [(k0 & ix & l & _ & -> & -> & ->) | ->]; [cbn [snd sub_vars ty_vars tm_vars]; intros x; rewrite !in_app_iff; idtac; (intros [[]|h]; exact h)|].
+    specialize (IH (match g with S (S _) => true | _ => mid end)). destruct (sphere_at _ B) as [[P G] r]. cbn [snd sub_vars ty_vars] in *.
+    intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto.
+  - specialize (IH mid). cbn [sphere_at]. destruct (sphere_at mid B) as [[P G] r]. cbn [snd sub_vars ty_vars] in *. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto.
 Qed.
+Lemma types_in_boundary B : inhabited (ok_ty D B) -> incl (ty_vars B) (sub_vars (boundary B)).
+Proof. intros _. apply types_in_boundary_at. Qed.
 Lemma refl_weight B u : weights (boundary B) + weight u < weight (refl_ B u).
 Proof. unfold Contract.refl_. cbn [refl_at]. match goal with |- context [coherence cell ?r ?D ?A ?s] => destruct (coherence_form cell r D A s) as [[? [? [? [_ ->]]]]| ->] end; cbn [weight weights]; lia. Qed.
 
@@ -406,12 +409,12 @@ Proof.
     assert (cB : ~ In c (ty_vars (subst_ty B s))).
     { intros h. apply (proj1 vars_through) in h as [i [h1 h2]].
       assert (dB : inhabited (ok_ty D B)) by (pose proof (typed_type K T _ _ _ wD (ok_var K T D c _ at_)) as d; inversion d; subst; now constructor).
-      pose proof (types_in_boundary B dB i h1) as h3. pose proof (proj2 weight_in _ k i h3) as l1. rewrite <- boundary_subst in l1.
+      pose proof (types_in_boundary B dB i h1) as h3. pose proof (proj2 weight_in _ k i h3) as l1. rewrite <- boundary_subst in l1 by (eapply lD; eassumption).
       assert (li : i < n) by (pose proof (proj1 (proj1 vars_below _ _) sB) as f; rewrite Forall_forall in f; now apply f).
       pose proof (proj1 weight_in _ k c h2) as l2. rewrite (elim_factors s hs k e (follow_solved _ _ F) i li) in l2. lia. }
     assert (yc : y <> c) by (intros ->; rewrite uk in wr_; lia).
     assert (e' : eliminates s' (c :: hs)) by (unfold s', u; eapply steps; eassumption). refine (conj e' (conj _ (conj yn (conj cu (conj cB yc))))).
-    assert (more : forall d, solved D s d -> solved D s' d) by (intros d; apply solved_then; [exact iD|exact (proj1 (elim_in s hs e))]).
+    assert (more : forall d, solved D s d -> solved D s' d) by (intros d; apply solved_then; [exact lD|exact iD|exact (proj1 (elim_in s hs e))]).
     constructor; [intros d [<-|h]; [exact kcs|now apply (follow_solved _ _ F)]|].
     intros d A [<-|h] atd; [rewrite at_ in atd; injection atd as <-; exists m, Lk; repeat split; auto; intros; eapply more, links; eassumption|].
     destruct (follow_twin _ _ F d A h atd) as (m' & L' & h1 & h2 & h3 & h4). exists m', L'. repeat split; auto. intros; eapply more, h4; eassumption.

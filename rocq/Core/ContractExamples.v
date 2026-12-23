@@ -14,7 +14,7 @@ Definition table_with (heads : list (Ctx name * Ty name)) : table name := {|
     | rule_ c, _ => coh_rows rule_ name_eqb c ix
     | head_ n, d_nil => option_map (fun h => {| premises := []; arity := fst h; result := snd h |}) (nth_error heads n) | _, _ => None end;
   same_name := name_eqb; same_name_sound := name_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := one_input |}.
 Definition T := table_with [].
 Notation c_ := (coh_ rule_).
 Definition ctx (As : list (Ty name)) := context As.

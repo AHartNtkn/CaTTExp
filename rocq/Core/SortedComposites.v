@@ -261,7 +261,7 @@ Qed.
 Lemma tower_disk n : n <= M -> tower_ctx (K := K) n 0 = up_ctx (W.disk n).
 Proof.
   unfold tower_ctx, disk. induction n as [|n IH]; intros le; [reflexivity|]. pose proof (generic_of (K := K) n 0) as g. pose proof (generic_of (K := K) (S n) 0) as g'. cbn [shape] in *.
-  rewrite g' in *. unfold poles. cbn [sphere arrows]. rewrite (proj1 (sphere_arrows n)). cbn [fst]. rewrite g in IH. cbn [W.disk Raise.up_ctx]. rewrite <- IH, <- !arrows_globe by lia. reflexivity.
+  rewrite g' in *. unfold poles. cbn [sphere_at arrows]. rewrite (proj1 (sphere_arrows n)). cbn [fst]. rewrite g in IH. cbn [W.disk Raise.up_ctx]. rewrite <- IH, <- !arrows_globe by lia. reflexivity.
 Qed.
 Lemma low_tower i : low_ty id (M + i) = type_at refl_ M i /\ low_tm id (M + i) = cell_at refl_ M i.
 Proof.

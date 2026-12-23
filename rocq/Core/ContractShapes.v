@@ -16,14 +16,14 @@ Import ListNotations.
 Section Tower.
 Context {K : Type}.
 Fixpoint tower_ctx (m k : nat) : Ctx K := match k with 0 => disk (arrows m) | S k => extend (extend (tower_ctx m k) (shape m k)) (shape m (S k)) end.
-Lemma sphere_arrows m : sphere (K := K) (arrows m) = (poles (arrows m), arrows m, ids (m + m)) /\ len (poles (K := K) (arrows m)) = m + m.
+Lemma sphere_arrows m : sphere_at (K := K) false (arrows m) = (poles (arrows m), arrows m, ids (m + m)) /\ len (poles (K := K) (arrows m)) = m + m.
 Proof.
-  unfold poles. induction m as [|m [IH L]]; [now split|]. cbn [arrows sphere]. destruct (sphere (arrows m)) as [[P G] s]. cbn [fst] in *. injection IH as -> ->.
+  unfold poles. induction m as [|m [IH L]]; [now split|]. cbn [arrows sphere_at]. destruct (sphere (arrows m)) as [[P G] s]. cbn [fst] in *. injection IH as -> ->.
   cbn [fst snd len]. rewrite L. split; [|lia]. replace (S m + S m) with (S (S (m + m))) by lia. reflexivity.
 Qed.
-Lemma sphere_shape m k : sphere (K := K) (shape m k) = (poles (shape m k), shape m k, ids ((m + k) + (m + k))) /\ len (poles (K := K) (shape m k)) = (m + k) + (m + k).
+Lemma sphere_shape m k : sphere_at (K := K) false (shape m k) = (poles (shape m k), shape m k, ids ((m + k) + (m + k))) /\ len (poles (K := K) (shape m k)) = (m + k) + (m + k).
 Proof.
-  induction k as [|k [IH L]]; [rewrite Nat.add_0_r; exact (sphere_arrows m)|]. unfold poles in *. cbn [shape sphere]. destruct (sphere (shape m k)) as [[P G] s]. cbn [fst] in *. injection IH as -> ->.
+  induction k as [|k [IH L]]; [rewrite Nat.add_0_r; exact (sphere_arrows m)|]. unfold poles in *. cbn [shape sphere_at]. destruct (sphere (shape m k)) as [[P G] s]. cbn [fst] in *. injection IH as -> ->.
   cbn [fst snd len]. rewrite L. split; [|lia]. replace ((m + S k) + (m + S k)) with (S (S ((m + k) + (m + k)))) by lia. reflexivity.
 Qed.
 Lemma generic_of m k : generic (K := K) (shape m k) = shape m k. Proof. unfold generic. now rewrite (proj1 (sphere_shape m k)). Qed.
@@ -32,7 +32,7 @@ Lemma poles_len m k : len (poles (K := K) (shape m k)) = (m + k) + (m + k). Proo
 Lemma disk_shape m k : disk (K := K) (shape m k) = tower_ctx m k.
 Proof.
   unfold disk. rewrite generic_of. induction k as [|k IH]; [unfold tower_ctx, disk; pose proof (generic_of m 0) as g; cbn [shape] in *; now rewrite g|].
-  cbn [tower_ctx]. rewrite <- IH. f_equal. unfold poles at 1. cbn [shape sphere]. now rewrite (proj1 (sphere_shape m k)).
+  cbn [tower_ctx]. rewrite <- IH. f_equal. unfold poles at 1. cbn [shape sphere_at]. now rewrite (proj1 (sphere_shape m k)).
 Qed.
 Lemma tower_len m k : len (tower_ctx m k) = S ((m + k) + (m + k)).
 Proof. rewrite <- disk_shape. unfold disk. cbn [len]. now rewrite poles_len. Qed.
@@ -48,7 +48,7 @@ Qed.
 Lemma tower_in m : ctx_in (K := K) (tower_ctx m 0) = true.
 Proof.
   assert (all : ctx_in (poles (K := K) (arrows m)) = true).
-  { induction m as [|m IH]; [reflexivity|]. unfold poles. cbn [arrows sphere]. rewrite (proj1 (sphere_arrows m)). cbn [fst ctx_in len]. rewrite IH, (proj2 (sphere_arrows m)).
+  { induction m as [|m IH]; [reflexivity|]. unfold poles. cbn [arrows sphere_at]. rewrite (proj1 (sphere_arrows m)). cbn [fst ctx_in len]. rewrite IH, (proj2 (sphere_arrows m)).
     pose proof (shape_in m 0 (m + m) ltac:(lia)) as a. pose proof (shape_in m 0 (S (m + m)) ltac:(lia)) as b. cbn [shape] in *. now rewrite a, b. }
   unfold tower_ctx, disk. cbn [ctx_in]. rewrite all. pose proof (generic_of m 0) as g. cbn [shape] in g. rewrite g, (proj2 (sphere_arrows m)). exact (shape_in m 0 (m + m) ltac:(lia)).
 Qed.
@@ -59,7 +59,8 @@ Proof.
 Qed.
 
 (* Needed only when something is contracted *)
-Definition steady (r : Ty K -> Tm K -> Tm K) := (forall B u s, subst_tm (r B u) s = r (subst_ty B s) (subst_tm u s)) /\ (forall B u, is_var (r B u) = false).
+(* Over types whose sources read as lists are lists (Cells.v, lists_at) *)
+Definition steady (r : Ty K -> Tm K -> Tm K) := (forall B u s, lists_at false B = true -> subst_tm (r B u) s = r (subst_ty B s) (subst_tm u s)) /\ (forall B u, is_var (r B u) = false).
 Section Contraction.
 (* refl one dimension down, and what is used of it *)
 Context (r : Ty K -> Tm K -> Tm K).
@@ -79,7 +80,7 @@ Proof. induction k as [|k IH]; cbn [kappa_at sub_len]; [rewrite ids_len|rewrite 
 Lemma boundary_at k : sub_extend (boundary (type_at k)) (cell_at k) = kappa_at k.
 Proof.
   induction k as [|k IH]; [cbn; pose proof (boundary_of m 0) as b; cbn [shape] in b; rewrite b; now rewrite Nat.add_0_r|].
-  rewrite type_step. cbn [kappa_at]. rewrite <- IH. f_equal. unfold boundary. cbn [sphere]. now destruct (sphere (type_at k)) as [[P G] s].
+  rewrite type_step. cbn [kappa_at]. rewrite <- IH. f_equal. unfold boundary. cbn [sphere_at]. now destruct (sphere (type_at k)) as [[P G] s].
 Qed.
 Lemma tower_scope k : ty_in (S (m + m)) (type_at k) = true /\ tm_in (S (m + m)) (cell_at k) = true /\ sub_in (S (m + m)) (kappa_at k) = true.
 Proof.
@@ -189,7 +190,7 @@ Proof.
     apply (proj1 (proj2 agree)). intros z hz. pose proof (proj1 (proj1 (proj2 vars_below) _ _) (din i hi)) as f. rewrite Forall_forall in f. specialize (f z hz). assert (zN : z < N) by (rewrite tower_len; lia).
     rewrite compose_at by (unfold st, step; rewrite put_len; exact zN). rewrite sa by exact zN. destruct (kappa_pair j lt) as (k1 & k2 & k3).
     destruct (Nat.eqb_spec z (S y)) as [->|]; [|destruct (Nat.eqb_spec z y) as [->|]; [unfold u; cbn [subst_tm]; unfold y; now rewrite k1, k3|reflexivity]].
-    unfold y at 1. rewrite k2, cell_step, r_subst. unfold u. cbn [subst_tm]. rewrite k3. f_equal. rewrite <- kappa_shape. apply (proj1 agree). intros x hx. apply kappa_low; [lia|]. pose proof (proj1 (proj1 vars_below _ _) (shape_in m j _ (le_n _))) as f'. rewrite Forall_forall in f'. specialize (f' x hx). lia.
+    unfold y at 1. rewrite k2, cell_step, r_subst by (apply low_lists, last_low, shape_last). unfold u. cbn [subst_tm]. rewrite k3. f_equal. rewrite <- kappa_shape. apply (proj1 agree). intros x hx. apply kappa_low; [lia|]. pose proof (proj1 (proj1 vars_below _ _) (shape_in m j _ (le_n _))) as f'. rewrite Forall_forall in f'. specialize (f' x hx). lia.
 Qed.
 Lemma down_all j : j <= k -> forall fuel s, j <= fuel -> down j s -> exists s', reduce r all fuel D s = Some s' /\ down 0 s'.
 Proof.
@@ -244,7 +245,7 @@ Lemma type_dim (r : Ty K -> Tm K -> Tm K) m k : dim (type_at r m k) = m + k.
 Proof. induction k as [|k IH]; [exact (shape_dim m 0)|]. rewrite type_step. cbn [dim]. rewrite IH. lia. Qed.
 Lemma type_shape (r : Ty K -> Tm K -> Tm K) m k : generic (type_at r m k) = shape m k /\ poles (type_at r m k) = poles (shape (K := K) m k).
 Proof.
-  induction k as [|k [g p]]; [split; [exact (generic_of m 0)|reflexivity]|]. rewrite type_step. unfold generic, poles in *. cbn [shape sphere].
+  induction k as [|k [g p]]; [split; [exact (generic_of m 0)|reflexivity]|]. rewrite type_step. unfold generic, poles in *. cbn [shape sphere_at].
   destruct (sphere (type_at r m k)) as [[P G] s]. cbn [fst snd] in *. subst P G. destruct (sphere_shape (K := K) m k) as [e L]. rewrite e. cbn [fst snd]. unfold poles in L. rewrite e in L. cbn [fst] in L. rewrite L.
   split; [|reflexivity]. reflexivity.
 Qed.
@@ -292,7 +293,7 @@ Proof. induction m as [|m IH]; [reflexivity|]. cbn [arrows read_ty DesArity.disk
 Lemma read_base m : read_ctx (tower_ctx (K := K) m 0) = DesArity.disk m.
 Proof.
   unfold tower_ctx, disk. induction m as [|m IH]; [reflexivity|]. pose proof (generic_of (K := K) m 0) as g. pose proof (generic_of (K := K) (S m) 0) as g'. cbn [shape] in *.
-  rewrite g' in *. unfold poles. cbn [sphere arrows]. rewrite (proj1 (sphere_arrows m)). cbn [fst read_ctx]. rewrite g in IH. cbn [read_ctx] in IH. rewrite IH.
+  rewrite g' in *. unfold poles. cbn [sphere_at arrows]. rewrite (proj1 (sphere_arrows m)). cbn [fst read_ctx]. rewrite g in IH. cbn [read_ctx] in IH. rewrite IH.
   change (arr (arrows m) (var (m + m)) (var (S (m + m)))) with (arrows (K := K) (S m)). rewrite !read_arrows. reflexivity.
 Qed.
 Lemma read_step m k : read_ty (T_ m (S k)) = Old.arr (read_ty (T_ m k)) (read_tm (rho m k)) (read_tm (rho m k)).
@@ -406,8 +407,8 @@ Lemma shape_ok m k : ok_ctx (poles (shape m k)) * ok_ty (poles (shape m k)) (sha
 Proof.
   induction k as [|k [w t]].
   - cbn [shape]. induction m as [|m [w t]]; [repeat constructor|]. destruct (pair_ok _ _ w t) as [[[a b] c] d]. rewrite (proj2 (sphere_arrows m)) in c, d.
-    unfold poles. cbn [arrows sphere]. rewrite (proj1 (sphere_arrows m)). cbn [fst]. split; [exact a|]. constructor; auto. now destruct m.
-  - destruct (pair_ok _ _ w t) as [[[a b] c] d]. rewrite poles_len in c, d. unfold poles. cbn [shape sphere]. rewrite (proj1 (sphere_shape m k)). cbn [fst]. split; [exact a|]. constructor; auto.
+    unfold poles. cbn [arrows sphere_at]. rewrite (proj1 (sphere_arrows m)). cbn [fst]. split; [exact a|]. constructor; auto. now destruct m.
+  - destruct (pair_ok _ _ w t) as [[[a b] c] d]. rewrite poles_len in c, d. unfold poles. cbn [shape sphere_at]. rewrite (proj1 (sphere_shape m k)). cbn [fst]. split; [exact a|]. constructor; auto.
 Qed.
 Lemma tower_ok m k : ok_ctx (tower_ctx m k).
 Proof. rewrite <- disk_shape. unfold disk. rewrite generic_of. constructor; apply shape_ok. Qed.
@@ -420,8 +421,8 @@ Proof. induction k as [|k IH]; cbn [shape mixed_ty mixed_tm]; [induction m as [|
 Lemma mixed_tower m k : mixed_ctx cell (same_name K T) (tower_ctx m k) = true.
 Proof.
   rewrite <- disk_shape. unfold disk. rewrite generic_of. cbn [mixed_ctx]. rewrite mixed_shape, andb_true_r. induction k as [|k IH].
-  - cbn [shape]. induction m as [|m IH]; [reflexivity|]. unfold poles. cbn [arrows sphere]. rewrite (proj1 (sphere_arrows m)). cbn [fst mixed_ctx]. rewrite IH. pose proof (mixed_shape m 0) as e. cbn [shape] in e. now rewrite e.
-  - unfold poles. cbn [shape sphere]. rewrite (proj1 (sphere_shape m k)). cbn [fst mixed_ctx]. now rewrite IH, !mixed_shape.
+  - cbn [shape]. induction m as [|m IH]; [reflexivity|]. unfold poles. cbn [arrows sphere_at]. rewrite (proj1 (sphere_arrows m)). cbn [fst mixed_ctx]. rewrite IH. pose proof (mixed_shape m 0) as e. cbn [shape] in e. now rewrite e.
+  - unfold poles. cbn [shape sphere_at]. rewrite (proj1 (sphere_shape m k)). cbn [fst mixed_ctx]. now rewrite IH, !mixed_shape.
 Qed.
 Lemma mixed_ids n : mixed_sub cell (same_name K T) (ids n) = true. Proof. induction n as [|n IH]; [reflexivity|]. cbn [ids mixed_sub mixed_tm]. now rewrite IH. Qed.
 Local Notation dty := (pdeep_ty cell (same_name K T)). Local Notation dtm := (pdeep_tm cell (same_name K T)).

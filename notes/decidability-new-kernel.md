@@ -16,7 +16,7 @@
 | (form), (lift), (unit) by contraction, (unit-β) | yes | yes: C is displayed, and [τ] is substituted for the generic h. No condition on C | §4.9 |
 | (nat), (nat-β) by contraction | yes | yes: C is displayed, its sources are scanned for B, τ and h, and its target is checked against the grammar F (polarity) | §4.8 |
 | (arrow), and A\C and C/A on a list | yes, with ∂ᵢ written in [p, q, r] and c[i] (A-2) | yes: s, t, the gap and A are read from the types of p and r, and SC checks ∂ᵢ once | §4.10 |
-| (prod), (img), (cells); (tensor) and (shape) are derived | yes | yes: fixed arities, every premise term by a fixed formula | §5.1, §4.5 |
+| (prod), (img), (fill) (since S137; formerly (cells), (cubes)); (tensor) and (shape) are derived | yes | yes: fixed arities, every premise term by a fixed formula | §5.1, §4.5 |
 | Fib(X) with ℓ cocartesian, maps of fibrations | yes | yes: Inv(χ(ℓ)) is a fixed formula, L and R pass the table, `move` is a fixed term | §4.10, P11 |
 | (effective) at ≡ and →, with P(h) | yes | yes: the glued object is a fixed term, and only the maps of the ends are in the type | §4.6 |
 | Opaque definitions | yes | yes | §4.4 |
@@ -321,6 +321,7 @@ Each direction maps an element of Inv(k) to one of Inv(h), or back. Its type is 
 - *The terms in the premises are fixed.* The diagonal, Core, Img(g), Cell(f) and the map G → Core(Img(g)) are built by fixed formulas from the arguments. D := first(X over ℕ; a, s, t, c) is one closed signature with four entries. Cell(X) := last(W; q : |W| → ℕ, e : |W| ×_ℕ D → X) is last: its one entry has the linear source |W| ×_ℕ D. That is N ×_P S with N := D over P := ℕ, so P7 applies, and here D → ℕ has a fixed fibration datum: ℕ is a groupoid, so [⟦D¹⟧, ℕ] ≃ ℕ, T D ≃ D, and α is that equivalence, with o given by the inverse of the path. The same holds for every map into a groupoid (sheet §6: every map to a groupoid is a fibration). Cell(f) is the lift of e ; f, determined by f.
 - *Types unique.* Each conclusion is Inv of a determined map. Each rule is one operation symbol for each component of Inv.
 - *Nothing is found.* Neither rule has an existential premise. (cells) needs no numeral and no scheme, so it is one rule, not a family.
+- **(fill)** (assumption 10 since S137, in place of (cells) and (cubes)): f : X → Y, i : Inv(Im(gap(Cube f)) → Lifts(Cube f)) ⟹ Inv(f). *Arity:* fixed, X, Y, f and the two components of Inv. *Premise term:* built by a fixed formula from f. The pieces are S (a first signature over ℕ with four entries), Lifts (a last structure whose source S ↓ W is X.N at the groupoid ℕ), Cube, gap (a map into a limit) and Im (a first signature with two entries). *Nothing is found:* "merely" is in the type, as Im, and the checker does not search for a lift. One rule, one operation symbol per component of Inv. So it is decidable with unique types, as (cells) was.
 
 So the verdict is the same with set B: decidable, types unique. The derived (gen) and (full) are terms built by fixed formulas (`one-comparison-principle.md` §1), so the elaborator writes them once.
 

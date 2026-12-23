@@ -9,8 +9,7 @@
 
    ℤ is the first structure with a point and a map s that has a left and a right inverse. The left
    one is an inverse on both sides ([Z_auto_ok]), so the family exists in the empty context
-   ([universal_cover]). Not here: ΩS¹ ≃ ℤ, which needs also that the total object is
-   contractible. *)
+   ([universal_cover]). ΩS¹ ≃ ℤ is in Core/CircleLoops.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Definitions Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.FibDataExamples Core.LastLifts Core.CocartesianEquiv Core.TopGroupoid Core.GroupoidFibrations Core.Desc Core.DescExamples Core.CircleExamples Core.Equations Core.FamilyCases Core.FamilyMaps Core.FamilyOver Core.CircleFamilies.
 Import ListNotations.

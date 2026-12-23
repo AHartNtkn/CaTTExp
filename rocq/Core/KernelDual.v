@@ -96,14 +96,16 @@ Theorem kernel_plain_image ix r : term_rows H T (rule plain_name) ix = Some r ->
   ok_tm H T (map_ctx dual (arity r)) (plain_dual rule T ix (map_data dual ix)) (map_ty dual (result r)).
 Proof.
   intros typed hd wi. exact (plain_image_w rule T kernel_name_refl kernel_sides kernel_shapes kernel_name_of kernel_name_of_cell terms solid_terms true kernel_reads kernel_writes
-    (deep_index rule same plain_name) kernel_writes_wide kernel_wide_dual ix r typed hd wi).
+    (deep_index rule same plain_name) kernel_writes_wide kernel_wide_dual ix r (or_introl eq_refl) typed hd wi).
 Qed.
-Theorem kernel_via_image co ix r : coh_rows rule same (via_name co) ix = Some r -> wm_tm rule same true (via_pattern ix) = true ->
+(* The contraction of Δ is read through refl at the types of Δ's cells ≡, whose sphere
+   D keeps in the first and last gaps; in a middle gap it is open (notes/open-issues.md, S127) *)
+Theorem kernel_via_image co ix r : low_ctx (arity_of ix) = true -> coh_rows rule same (via_name co) ix = Some r -> wm_tm rule same true (via_pattern ix) = true ->
   ok_all H T (given r) -> ok_all H T (map (map_premise dual) (given r)) ->
   (dual_image rule T kernel_name_of terms (rule (via_name co)) ix (map_data dual ix) = Some (len (arity r), via_dual rule co ix (map_data dual ix))) *
   ok_tm H T (map_ctx dual (arity r)) (via_dual rule co ix (map_data dual ix)) (map_ty dual (result r)).
 Proof.
-  intros found hb. exact (via_image_w rule T kernel_name_refl kernel_sides kernel_shapes kernel_name_of kernel_name_of_cell terms solid_terms true kernel_reads kernel_writes kernel_row_parts co ix r found hb).
+  intros lD found hb. exact (via_image_w rule T kernel_name_refl kernel_sides kernel_shapes kernel_name_of kernel_name_of_cell terms solid_terms true kernel_reads kernel_writes kernel_row_parts co ix r (or_introl lD) found hb).
 Qed.
 Theorem kernel_eqv_image co G r : coh_rows rule same (eqv_name co) (d_ty G d_nil) = Some r -> ok_all H T (given r) -> ok_all H T (map (map_premise dual) (given r)) ->
   (dual_image rule T kernel_name_of terms (rule (eqv_name co)) (d_ty G d_nil) (map_data dual (d_ty G d_nil)) = Some (len (arity r), swapped rule T kernel_name_of terms G co)) *

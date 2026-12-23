@@ -36,7 +36,7 @@ Proof.
 Qed.
 Lemma deep_sphere {K : Type} (A : Ty K) : all_arrows A = true -> deep_ctx (poles A) = true /\ deep_ty (generic A) = true.
 Proof.
-  unfold poles, generic. induction A as [|B IH t u [|g]|B IH t u]; cbn [all_arrows sphere]; try discriminate; try (intros; discriminate); [now split|]. intros below.
+  unfold poles, generic. induction A as [|B IH t u [|g]|B IH t u]; cbn [all_arrows sphere_at]; try discriminate; try (intros; discriminate); [now split|]. intros below.
   specialize (IH below). destruct (sphere B) as [[P H] s]. cbn [fst snd] in *. destruct IH as [a b]. cbn [deep_ctx deep_ty deep_tm]. now rewrite a, b.
 Qed.
 

@@ -72,7 +72,7 @@ Definition kernel_rows (k : head N) (ix : Data (head N)) : option (row (head N))
   | defined _ => None end.
 Definition kernel : table (head N) := {|
   term_rows := kernel_rows; same_name := same_head; same_name_sound := same_head_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := mm_width as_multimap; width_subst := mm_width_subst as_multimap |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := mm_width as_multimap; width_subst := mm_width_subst as_multimap; width_former := mm_width_former as_multimap |}.
 
 (* The laws, once for all formers *)
 Theorem kernel_subst G D s t A : ok_ctx (head N) kernel G -> ok_sub (head N) kernel D s G -> ok_tm (head N) kernel G t A -> ok_tm (head N) kernel D (subst_tm t s) (subst_ty A s).
@@ -94,6 +94,7 @@ Proof.
   - intros c' ix0 ix' r' here. exact (separate_itself kernel defs (rule c') ix0 ix' r' apart here).
   - intros k ix0 iy n t. now apply unfold_solid_image.
   - intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
+  - reflexivity.
   - intros k ix' r' s e here length. destruct k as [c'|n| | | | | |]; try discriminate e. exact (mm_image kernel multimap (fun _ _ => eq_refl) defs apart n ix' r' s here length).
   - exact found.
   - exact all.

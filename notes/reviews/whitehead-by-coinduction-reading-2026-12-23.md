@@ -121,12 +121,12 @@ It keeps the family Q and adds S. It needs 2 entries of evidence and applies to 
 
 **My reading of §§3 and 5 of the evaluation note.** They hold.
 - *Points of an image.* Im has the point entry η and a cell of type ≡, so its closed points are the η(g), and the label is a lift.
-- *The square, k = 2.* The two identifications ψ₀ and θ₀ of a corner both lie over the same identification of images. That is what a lift along D² needs. Each corner θ_v is fixed before the edges are treated, so the corrections of two edges that meet do not interfere.
+- *The square, k = 2.* The two identifications ψ₀ and θ₀ of a corner both lie over the same identification of images. That is what a lift along D² needs. *(Corrected: only up to a 2-cell, T-1 of [`whitehead-evaluation-independent-reading-2026-12-23.md`](whitehead-evaluation-independent-reading-2026-12-23.md). It does not matter, since §3.1 of the evaluation note replaces this tower, and that reading finds that §3.1 holds in every dimension.)* Each corner θ_v is fixed before the edges are treated, so the corrections of two edges that meet do not interfere.
 - *Termination.* No premise mentions the inverse that is computed, and the calls go down in dimension.
 - **E-1, to add.** Closed cells of B of type ≡ need a clause too: for a path b ≡ b′ between points with lifts e and e′, take σ at the sphere (e, e′) over it, and for cells of type ≡ of dimension m, σ at S_m. With (fill) this is the same clause at another j. For cubes of paths take both indices.
 
 **The three repairs of the reading of §3.**
-- **G-1.** For Dⁿg with n a variable, use the first structure of §3 of the companion with the constructor d only. It gives one map p over ℕ with p₀ ≃ g and p_{m+1} ≃ D(p_m). Then gap_n(p_m) ≃ p_{m+n} for all m, by induction on n with Lemma 1 for the whole family. So gap_n(g) ≃ p_n, with no quantifier over maps.
+- **G-1.** For Dⁿg with n a variable, use the first structure of §3 of the companion with the constructor d only. It gives one map p over ℕ with p₀ ≃ g and p_{m+1} ≃ D(p_m). Then prove by induction on n the property: *for all m, gap_n(p_m) is a cover iff p_{m+n} is.* The step is Lemma 1 at p_m: gap_{n+1}(p_m) ≃ gap_n(D(p_m)) ≃ gap_n(p_{m+1}). At m = 0: gap_n(g) is a cover iff p_n is, which is all that Proposition 2 uses. There is no quantifier over maps. *(Corrected after H-2 of [`fill-on-the-sheet-reading-2026-12-23.md`](fill-on-the-sheet-reading-2026-12-23.md): I had claimed an equivalence gap_n(p_m) ≃ p_{m+n} by induction, without a map to compare them.)*
 - **G-2.** In Lemma 1 a filling in H of the suspended sphere has a midpoint z with paths g x ≡ z ≡ g y. The pairs of z and the first path are contractible, so what is left is t : g x ≡ g y.
 - **G-3.** For a groupoid Z every arrow is a cell |c| (sheet §8, the `grpd_1` datum). So Z/⟦D¹⟧ ≃ Z, and by induction on k, maps Q_k → Z are the points of Z.
 

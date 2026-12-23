@@ -65,7 +65,7 @@ Proof.
   split; [intros [m e]; constructor; exact (checks_sound K T m G t A e)|]. intros [[g d]]. destruct (checks_complete G t A g d) as [n h]. exists n. now apply h.
 Qed.
 (* A computed bound. Suppose that the table has a rank of heads with their indexes, such
-   that every head in the premises, the arity and the result of a row has a smaller rank
+   that every head in the premises, the arity and the result of a typed row has a smaller rank
    than the row's own head. Then the fuel needed is one more than the highest rank in the
    judgment, and typing is decided by one run of the checker. *)
 Section Bound.
@@ -78,7 +78,7 @@ with high_sub (s : Sub K) : nat := match s with sub_empty => 0 | sub_extend s t 
 Definition high_premise (h : premise K) : nat := match h with
   | is_ctx D => high_ctx D | is_ty D A => Nat.max (high_ctx D) (high_ty A)
   | is_tm D t A => Nat.max (high_ctx D) (high_tm t) | is_sub D s E => Nat.max (high_ctx D) (high_sub s) end.
-Hypothesis falls : forall k ix r, term_rows K T k ix = Some r -> high_ctx (arity r) < rank k ix /\ high_ty (result r) < rank k ix /\ Forall (fun h => high_premise h < rank k ix) (premises r).
+Hypothesis falls : forall k ix r, term_rows K T k ix = Some r -> ok_all K T (given r) -> high_ctx (arity r) < rank k ix /\ high_ty (result r) < rank k ix /\ Forall (fun h => high_premise h < rank k ix) (premises r).
 
 Fixpoint enough_ctx G (d : ok_ctx K T G) {struct d} : forall m, high_ctx G < m -> check_ctx K T (ck m) G = true
 with enough_ty G A (d : ok_ty K T G A) {struct d} : forall m, high_ty A < m -> check_ty K T (ck m) G A = true
@@ -98,7 +98,7 @@ Proof.
       change (infer K T (ck m) G (coh D (arr A t u) s)) with (if pasting K T D && (pure_ctx D && (pure_ty (arr A t u) && ((coherence_case K T D A t u || operation_case K T D A t u) &&
         (check_ctx K T (ck m) D && (check_ty K T (ck m) D (arr A t u) && check_sub K T (ck m) G s D))))) then Some (subst_ty (arr A t u) s) else None).
       rewrite p, c, y, sides, e1, e2, e3. apply is_type_refl.
-    + cbn [high_tm] in l. destruct (falls k ix r row_) as (l1 & l2 & l3). pose proof (enough_sub _ _ _ sub_ m ltac:(lia)) as e2.
+    + cbn [high_tm] in l. destruct (falls k ix r row_ all) as (l1 & l2 & l3). pose proof (enough_sub _ _ _ sub_ m ltac:(lia)) as e2.
       assert (e3 : ck m (given r) = true).
       { destruct m as [|m]; [lia|]. refine (enough_all _ all m _). constructor; [cbn [high_premise]; lia|]. revert l3. apply Forall_impl. intros h. lia. }
       unfold finds. change (infer K T (ck m) G (former k ix s)) with (match term_rows K T k ix with

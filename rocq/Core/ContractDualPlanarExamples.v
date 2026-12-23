@@ -23,13 +23,13 @@ Example associativity_eqv_dual : dual_accepts three (c_ three (eqv (hom [0] 3) l
 Example right_unit_dual : dual_accepts f_only (c_ f_only unit_law) unit_law = true. Proof. vm_compute. reflexivity. Qed.
 Example g_first_dual : dual_accepts P g_first (hom [3; 4] 2) = true. Proof. vm_compute. reflexivity. Qed.
 Example interchange_dual : dual_accepts P (c_ P interchange) interchange = true. Proof. vm_compute. reflexivity. Qed.
-(* cells at one vertex: [cell_case] and [vertex_case] *)
+(* cells at one vertex: [cell_case] and the input word at one vertex *)
 Example whisker_dual : dual_accepts W (c_ W whisker) whisker = true. Proof. vm_compute. reflexivity. Qed.
 Example vertical_whisker_dual : dual_accepts V (c_ V vwhisker) vwhisker = true. Proof. vm_compute. reflexivity. Qed.
 Example nullary_composite_dual : dual_accepts cf (c_ cf (hom [] 1)) (hom [] 1) = true. Proof. vm_compute. reflexivity. Qed.
 Example nullary_in_left_slot_dual : dual_accepts cl (c_ cl (hom [1] 2)) (hom [1] 2) = true. Proof. vm_compute. reflexivity. Qed.
 Example cell3_whisker_dual : dual_accepts H (c_ H hwhisker) hwhisker = true. Proof. vm_compute. reflexivity. Qed.
-(* shapes at the leaves: [leaf_case] *)
+(* shapes at the leaves of one vertex: the input word *)
 Example cell_at_left_leaf_dual : dual_accepts Dl (c_ Dl Tl) Tl = true. Proof. vm_compute. reflexivity. Qed.
 Example cell_at_right_leaf_dual : dual_accepts Dr (c_ Dr Tr) Tr = true. Proof. vm_compute. reflexivity. Qed.
 (* the total cell of D¹ ⊗ D¹ goes to the total cell of D(D¹) ⊗ D(D¹), in the same order *)
@@ -38,9 +38,10 @@ Example cell_at_leaf_under_root_dual : dual_accepts Da (c_ Da Ta) Ta = true. Pro
 Example cell_at_root_over_leaf_dual : dual_accepts Dal (c_ Dal Tal) Tal = true. Proof. vm_compute. reflexivity. Qed.
 Example root_and_leaf_dual : dual_accepts RL (c_ RL root_leaf) root_leaf = true. Proof. vm_compute. reflexivity. Qed.
 
-(* Without the permutation, in place: of the 9 patterns that are read as a CaTT
-   context (W, V, H, Dl, Dr, Sq, Da, Dal, RL), 3 are then read in the wrong order
-   and refused *)
+(* Without the permutation, in place: the 9 patterns that are read as a CaTT
+   context (W, V, H, Dl, Dr, Sq, Da, Dal, RL) are accepted too, since the reading
+   of the input word (PlanarTree.v, word_reading) puts Θ′ in its pasting order
+   itself. Before it did, 3 of them (H, Sq, RL) were read in the wrong order and refused. *)
 Definition unordered (k : K) (ix0 ix : Data K) : option (nat * Tm K) := match k with
   | rule plain_name => match ix0, ix with
       | d_ctx _ _ (d_ty _ (d_ctx G0 _ _)), d_ctx D' _ (d_ty A' _) =>
@@ -50,9 +51,9 @@ Definition unordered (k : K) (ix0 ix : Data K) : option (nat * Tm K) := match k 
   | _ => planar_image rule tree_table view name_of mm_terms k ix0 ix end.
 Definition D0 := DualCoh.dual_map unordered.
 Definition unordered_accepts G t A := accepts (map_ctx D0 G) (map_tm D0 t) (map_ty D0 A).
-Example unordered_refused :
+Example unordered_accepted :
   [unordered_accepts W (c_ W whisker) whisker; unordered_accepts V (c_ V vwhisker) vwhisker; unordered_accepts H (c_ H hwhisker) hwhisker;
    unordered_accepts Dl (c_ Dl Tl) Tl; unordered_accepts Dr (c_ Dr Tr) Tr; unordered_accepts Sq (c_ Sq square) square;
    unordered_accepts Da (c_ Da Ta) Ta; unordered_accepts Dal (c_ Dal Tal) Tal; unordered_accepts RL (c_ RL root_leaf) root_leaf]
-  = [true; true; false; true; true; false; true; true; false].
+  = [true; true; true; true; true; true; true; true; true].
 Proof. vm_compute. reflexivity. Qed.

@@ -6,11 +6,10 @@
    pattern, reordered by the dual pasting order (pcd, pcq of PasteDual.v), and
    the rule's own `arranged` puts the contracted Δ of the image into that order.
    A planar pattern has multimap heads, so it is not pure: `arranged` leaves it
-   in the order of Δ. [vertex_case] and [leaf_case] read the pattern (bctx, lctx)
-   as a CaTT context in that order, so mapped in place it can be read in the wrong
-   order, and the globular rule refuses the reading: 3 of the 9 accepted patterns
-   of PlanarTreeExamples.v that are read so (the operation case, coh_case and
-   cell_case read no order).
+   in the order of Δ. [word_case] reads the pattern as a CaTT context Θ′, the chain
+   of its input word (word_reading), so mapped in place it can be read in the wrong
+   order, and the globular rule refuses the reading (the operation case, coh_case
+   and cell_case read no order).
 
    So here the image of a planar coherence coh_{Δ,A}[s] is the coherence over Δ*,
    the mapped Δ with its entries permuted, at the permuted arguments:
@@ -40,15 +39,9 @@ Context (name_of : K -> option coh_name) (terms : K -> Data K -> Data K -> optio
 (* The reading Θ′ of a planar pattern, with the position in Γ₀ of each entry of Θ′
    that is an entry of Γ₀ (the others are the objects that the reading adds) *)
 Definition reading (G0 : Ctx K) (A0 : Ty K) : option (Ctx K * (nat -> option nat)) :=
-  if Generic.leaf_case rule_ same view_ G0 A0 then
-    match Generic.leafy view_ G0, Generic.lctx rule_ same view_ 60 G0 with
-    | Some d, Some Th => Some (Th, fun t => match nth_error (Generic.layout d) t with Some (Generic.s_entry e) => Some e | _ => None end)
-    | _, _ => None end
-  else if Generic.vertex_case rule_ same view_ G0 A0 then
-    match Generic.bctx rule_ same view_ 60 G0 with
-    | Some Th => Some (Th, fun t => match t with 0 | 1 => None | S (S k) => nth_error (Generic.vpos view_ G0) k end)
-    | None => None end
-  else None.
+  match Generic.word_reading rule_ same view_ G0 A0 with
+  | Some (Th, _, pos) => Some (Th, fun t => match nth_error pos t with Some (Some e) => Some e | _ => None end)
+  | None => None end.
 Fixpoint find_pos (pos : nat -> option nat) (e : nat) (n : nat) : option nat := match n with
   | 0 => None | S n => match pos n with Some e' => if Nat.eqb e e' then Some n else find_pos pos e n | None => find_pos pos e n end end.
 (* σ e: the old entry at the new position e;  τ i: the new position of the old entry i *)

@@ -38,13 +38,18 @@ Definition cell_ a c e := former (n_ar (ar_cell a c e)) (d_ty (Sq a c) d_nil) (i
 Definition at_ a c f g h e := at_point n_st n_mm n_rule a c f g h e.
 
 (* The arity is a context: s, t, p : s[0] → t[0], q : s[1] → t[1], r : D with D the square p ; t[i] → s[i] ; q *)
-Example arity_ok : map (fun '(a, c) => ctx_ok (G a c)) [(0, 0); (1, 0); (0, 1); (1, 1)] = [true; true; true; true].
+Example arity_ok : map (fun '(a, c) => ctx_ok (G a c)) [(0, 0); (1, 0); (2, 0)] = [true; true; true].
+Proof. vm_compute. reflexivity. Qed.
+(* With inputs after I (c ≥ 1), p and q are cells in the last gap with I before Y⃗,
+   which the types now refuse (S127): the arity is stated only at c = 0 until the
+   rows take the gap after X⃗ *)
+Example arity_inputs_after_refused : map (fun '(a, c) => ctx_ok (G a c)) [(0, 1); (1, 1)] = [false; false].
 Proof. vm_compute. reflexivity. Qed.
 (* [p, q, r] : s → t *)
 Example lift_typed : map (fun '(a, c) => checks (G a c) (L a c) (arr (FI a c) (s a c) (t a c))) [(0, 0); (1, 0); (2, 0)]
   = [true; true; true].
 Proof. vm_compute. reflexivity. Qed.
-(* refused with inputs after I (c ≥ 1), until the gap is in the type (S127) *)
+(* and so refused with inputs after I (c ≥ 1) *)
 Example inputs_after_refused : map (fun '(a, c) => checks (G a c) (L a c) (arr (FI a c) (s a c) (t a c))) [(0, 1); (1, 1)]
   = [false; false].
 Proof. vm_compute. reflexivity. Qed.

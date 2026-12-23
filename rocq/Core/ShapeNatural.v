@@ -123,10 +123,14 @@ Lemma fix_hom vs z : map_ty m (hom mm vs z) = hom mm vs z.
 Proof. change (arr star (map_tm m (objlist mm vs)) (var z) = hom mm vs z). now rewrite fix_objlist. Qed.
 
 (* Globes *)
-Lemma outer_gty P b i : outer_ty P -> outer_ty (gty P b i). Proof. intros h. induction i; cbn; auto. Qed.
-Lemma fix_gty P b i : map_ty m P = P -> map_ty m (gty P b i) = gty P b i.
-Proof. intros h. induction i as [|i IH]; [exact h|]. change (arr (map_ty m (gty P b i)) (var (b + 2 * i)) (var (b + 2 * i + 1)) = gty P b (S i)). now rewrite IH. Qed.
-Lemma globe_all (Q : Ty H -> Prop) P b l : (forall i, Q (gty P b i)) -> Forall Q (globe P b l).
+Lemma outer_gty P g b i : outer_ty P -> outer_ty (gty P g b i). Proof. intros h. induction i; cbn; auto. Qed.
+Lemma fix_gty P g b i : map_ty m P = P -> map_ty m (gty P g b i) = gty P g b i.
+Proof.
+  intros h. induction i as [|i IH]; [exact h|]. destruct g as [|g].
+  - change (arr (map_ty m (gty P 0 b i)) (var (b + 2 * i)) (var (b + 2 * i + 1)) = gty P 0 b (S i)). now rewrite IH.
+  - change (arrg (map_ty m (gty P (S g) b i)) (var (b + 2 * i)) (var (b + 2 * i + 1)) (S g) = gty P (S g) b (S i)). now rewrite IH.
+Qed.
+Lemma globe_all (Q : Ty H -> Prop) P g b l : (forall i, Q (gty P g b i)) -> Forall Q (globe P g b l).
 Proof.
   intros h. unfold globe. apply Forall_app. split; [|constructor; auto].
   apply Forall_forall. intros x hx. apply in_flat_map in hx as (i & _ & hx). destruct hx as [<-|[<-|[]]]; apply h.
@@ -159,9 +163,14 @@ Lemma outer_kappa k a c f e ks : outer_tm f -> Forall outer_tm ks -> outer_ty (k
 Proof.
   intros hf hk. unfold kappa_ty. destruct (lvl k e) as [|j].
   - split; [apply outer_gty, outer_mty|split; [apply outer_restr, hf|exact I]].
-  - split; [apply outer_gty, outer_mty|split; [|exact I]]. unfold move. apply outer_coh, outer_sl. apply Forall_app. split; [|constructor; [apply outer_restr, hf|constructor]].
-    constructor; [apply outer_objlist|constructor; [exact I|]]. apply Forall_forall. intros x hx. apply in_flat_map in hx as (i & _ & hx).
-    destruct hx as [<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]; first [apply outer_restr, hf|exact I|apply outer_nth, hk].
+  - split; [apply outer_gty, outer_mty|split; [|exact I]].
+    assert (rest : Forall outer_tm (flat_map (fun i =>
+          [restr st mm cell a c k f (2 * i); var (S (a + c) + 2 * i); nth (2 * i) ks (var 0);
+           restr st mm cell a c k f (2 * i + 1); var (S (a + c) + 2 * i + 1); nth (2 * i + 1) ks (var 0)]) (seq 0 (S j)))).
+    { apply Forall_forall. intros x hx. apply in_flat_map in hx as (i & _ & hx).
+      destruct hx as [<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]; first [apply outer_restr, hf|exact I|apply outer_nth, hk]. }
+    destruct (Nat.eqb c 0); unfold move_at; apply outer_coh, outer_sl; apply Forall_app; (split; [|constructor; [apply outer_restr, hf|constructor]]);
+      apply Forall_app; (split; [|exact rest]); [constructor; [apply outer_objlist|constructor; [exact I|constructor]]|apply outer_vars].
 Qed.
 Lemma outer_fmap k a c : outer_ty (fmap st mm k a c).
 Proof. split; [exact I|split; [|exact I]]. apply outer_lst. unfold outer_objs. apply Forall_app; split; [apply outer_vars|]. constructor; [apply outer_disk|apply outer_vars]. Qed.

@@ -105,17 +105,37 @@ Example shape0_cell_type : kappa_ty m_st m_mm m_rule 0 1 1 (sh_ 0 1 1) 0 [] =
       (coh_ m_rule (tree_ctx m_mm 1 1 0) (restr_ty m_mm 1 1)
          (subs [var 0; disk m_st m_mm 0; var 1; var 2; sh_ 0 1 1; dgen m_st m_mm 0 1])) (var 3).
 Proof. reflexivity. Qed.
-(* k = 1, on both sides and with no input on the right *)
-Example shape1_sides : forall a c, In (a, c) [(1, 1); (1, 0); (0, 2)] ->
+(* k = 1, on both sides and with no input on the right; α and its boundary stand in
+   the gap after X⃗ (ShapeInputs.gap_after), the first gap at a = 0 and a middle gap at
+   a, c ≥ 1 *)
+Example shape1_sides : forall a c, In (a, c) [(1, 1); (1, 0); (0, 2); (2, 1); (1, 2)] ->
   checks (actx 1 a c) (sh_ 1 a c) (fmap m_st m_mm 1 a c) = true /\
   forallb (fun e => checks (actx 1 a c) (shc 1 a c e)
                       (kappa_ty m_st m_mm m_rule 1 a c (sh_ 1 a c) e (map (shc 1 a c) (seq 0 e)))) [0; 1; 2] = true.
-Proof. intros a c [e|[e|[e|[]]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
+Proof. intros a c [e|[e|[e|[e|[e|[]]]]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
+(* α in the last gap is not an α of (shape) with an input after the disk: at c = 1 the
+   lift is refused at it (the context is well formed) *)
+Definition last_actx a c k : Ctx K := cx (repeat star (S (a + c)) ++ globe (mty m_mm a c) 0 (S (a + c)) k).
+Example last_gap_context : forall k, In k [1; 2] -> check_ctx K T (check_premises K T 60) (last_actx 1 1 k) = true.
+Proof. intros k [<-|[<-|[]]]; vm_compute; reflexivity. Qed.
+Example last_gap_refused : forall k, In k [1; 2] ->
+  checks (last_actx 1 1 k) (former (m_sh (sh_lift k 1 1)) d_nil (ids (len (last_actx 1 1 k)))) (fmap m_st m_mm k 1 1) = false.
+Proof. intros k [<-|[<-|[]]]; vm_compute; reflexivity. Qed.
 (* k = 2: every cell of the globe, moved along the cells at its boundary *)
-Example shape2_cells : forall a c, In (a, c) [(1, 1); (0, 1)] ->
+Example shape2_cells : forall a c, In (a, c) [(1, 0); (2, 0)] ->
   checks (actx 2 a c) (sh_ 2 a c) (fmap m_st m_mm 2 a c) = true /\
   forallb (fun e => checks (actx 2 a c) (shc 2 a c e)
                       (kappa_ty m_st m_mm m_rule 2 a c (sh_ 2 a c) e (map (shc 2 a c) (seq 0 e)))) (seq 0 5) = true.
+Proof. intros a c [e|[e|[]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
+(* In another gap (c ≥ 1) the cells below the top are accepted, and the top cell is
+   refused: its move, at level 2 over maps with an input after the gap, is a coherence
+   over cells of type ≡ in that gap, which neither contraction (last gap only) nor the
+   input word (it does not read a coherence with cells inside a type) accepts yet
+   (open-issues S127) *)
+Example shape2_other_gap : forall a c, In (a, c) [(1, 1); (0, 1)] ->
+  checks (actx 2 a c) (sh_ 2 a c) (fmap m_st m_mm 2 a c) = true /\
+  map (fun e => checks (actx 2 a c) (shc 2 a c e)
+                      (kappa_ty m_st m_mm m_rule 2 a c (sh_ 2 a c) e (map (shc 2 a c) (seq 0 e)))) (seq 0 5) = [true; true; true; true; false].
 Proof. intros a c [e|[e|[]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
 (* k = 3 waits on Structures.v: the globe of dimension 3 in ( ▸ X) has a cell of
    dimension 4, which its signature fragment does not have, so ⟦D³⟧ is not formed *)
@@ -125,8 +145,8 @@ Proof. vm_compute. reflexivity. Qed.
 Example shape1_no_fourth : checks (actx 1 1 1) (shc 1 1 1 3) star = false.
 Proof. vm_compute. reflexivity. Qed.
 (* At k = 2 the top cell's κ is not the one at a lower cell: the move is checked *)
-Example shape2_wrong_move_refused : checks (actx 2 1 1) (shc 2 1 1 4)
-  (kappa_ty m_st m_mm m_rule 2 1 1 (sh_ 2 1 1) 4 (map (shc 2 1 1) [1; 0; 3; 2])) = false.
+Example shape2_wrong_move_refused : checks (actx 2 1 0) (shc 2 1 0 4)
+  (kappa_ty m_st m_mm m_rule 2 1 0 (sh_ 2 1 0) 4 (map (shc 2 1 0) [1; 0; 3; 2])) = false.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit) at k = 1, a = c = 1, with C := f ≡ [α]: any f with cells κ is ≡ [α],
    from refl at [α]. The context: X Y A u v α (0 … 5), f (6), κ (7, 8, 9). *)
@@ -162,11 +182,12 @@ Proof. vm_compute. reflexivity. Qed.
 Example points_wrong_type_refused : checks Gm m_ab (arr star (lst [0]) (var 0)) = false.
 Proof. vm_compute. reflexivity. Qed.
 
-(* (unit) and (unit-β) at k = 0 and k = 2, at C := f ≡ [α] *)
-Definition Cuk k : Ty K := eqv (fmap m_st m_mm k 1 1) (var (len (actx k 1 1))) (sh_ k 1 1).
-Example unique_lift_k : forallb (fun k =>
-  let U := unit_ctx m_st m_mm m_rule k 1 1 in let C1 := subst_ty (Cuk k) (lift_sub m_mm m_sh k 1 1) in
-  checks (extend U C1) (former (m_sh (sh_unit k 1 1)) (d_ty (Cuk k) d_nil) (ids (S (len U)))) (Cuk k) &&
-  checks (extend (actx k 1 1) C1) (former (m_sh (sh_unit_beta k 1 1)) (d_ty (Cuk k) d_nil) (ids (S (len (actx k 1 1)))))
-    (eqv C1 (former (m_sh (sh_unit k 1 1)) (d_ty (Cuk k) d_nil) (sub_extend (lift_sub m_mm m_sh k 1 1) (var (len (actx k 1 1))))) (var (len (actx k 1 1))))) [0; 2] = true.
+(* (unit) and (unit-β) at k = 0 and k = 2, at C := f ≡ [α]; k = 2 with no input after
+   the disk (in another gap its top κ is refused, above) *)
+Definition Cuk k a c : Ty K := eqv (fmap m_st m_mm k a c) (var (len (actx k a c))) (sh_ k a c).
+Example unique_lift_k : forallb (fun '(k, a, c) =>
+  let U := unit_ctx m_st m_mm m_rule k a c in let C1 := subst_ty (Cuk k a c) (lift_sub m_mm m_sh k a c) in
+  checks (extend U C1) (former (m_sh (sh_unit k a c)) (d_ty (Cuk k a c) d_nil) (ids (S (len U)))) (Cuk k a c) &&
+  checks (extend (actx k a c) C1) (former (m_sh (sh_unit_beta k a c)) (d_ty (Cuk k a c) d_nil) (ids (S (len (actx k a c)))))
+    (eqv C1 (former (m_sh (sh_unit k a c)) (d_ty (Cuk k a c) d_nil) (sub_extend (lift_sub m_mm m_sh k a c) (var (len (actx k a c))))) (var (len (actx k a c))))) [(0, 1, 1); (2, 1, 0)] = true.
 Proof. vm_compute. reflexivity. Qed.

@@ -22,9 +22,10 @@
    Not here: that the reordering of Γ₀ the rule does (by keep, with the variables
    renamed) gives the hypotheses of these theorems (the objects, nodes and cells
    permuted, node_io carried by f, lookup carried by the renaming); they are
-   stated as hypotheses. And vertex_case and leaf_case: they depend on the
-   order through the CaTT context they build, which has to be sorted into
-   pasting order. *)
+   stated as hypotheses. And word_case: it depends on the order through
+   the CaTT context it builds, which it puts in pasting order
+   (PasteOrder.canonical); that this makes it independent of the order of Γ₀
+   is not proved here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Sorting.Permutation Lia.
 From CaTTExp Require Import Core.Syntax Core.Contract Core.Multimap Core.PlanarTree.
 Import ListNotations.

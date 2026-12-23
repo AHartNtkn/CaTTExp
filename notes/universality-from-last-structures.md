@@ -4,7 +4,7 @@
 
 ## 0. Result
 
-> **Theorem.** (universal) at T = ≡, at both variances, follows from the rule for last structures. So the sheet needs (universal) at T = → only.
+> **Theorem.** (universal) at T = ≡, at both variances, follows from the rule for last structures. At → it follows as well (§2).
 
 The reason: a last structure may have an entry with source N ×_P X, for a fibration N → P (sheet §6, "linear"). That this is allowed says already that pulling back along a fibration preserves colimits, and this is what (universal) at ≡ asserts.
 
@@ -28,15 +28,13 @@ Nothing depends on the variance, since N → P may have either.
 
 *Check against a model.* In a complete Heyting algebra with ⊥ ≠ ⊤ and ⊗ = ×, coproducts are not disjoint, but they are stable. So what fails there has to be (effective), and (universal) at ≡ has to hold. It does.
 
-## 2. Why it does not reach →
+## 2. The case →
 
-> **2026-12-23: it does reach →,** with (A ⊗ I) ×_A E₀ for the cylinder (`descent-is-effectivity.md` §§1, 2, read). The step missing below is that Π_Z → S is a fibration of the other variance. By its lifts, an arrow over the generating cell is a vertical arrow, which is a map out of (A ⊗ I) ×_A E₀.
-
-For S = A ⊗ I the same steps describe maps E → Z as arrows A ⊗ I → Π_Z over the generating cell. By the definition of Π_Z such an arrow is a map out of E ×_S (A ⊗ I), which is E again. So nothing is gained: S is presented here by one cell, and the question is what a fibration over that cell looks like.
+**(universal) at → follows from last structures too:** `descent-is-effectivity.md` §§1 to 3, read twice. An arrow into Π_Z over the generating cell of A ⊗ I is a map out of E, so unfolding the definition gives nothing. What gives the result is that Π_Z → S is a fibration of the other variance. By its lifts such an arrow is a vertical arrow, that is, a map out of (A ⊗ I) ×_A E₀. An earlier version of this section said that the argument does not reach →. That was wrong.
 
 ## 3. Judgment by standard 14
 
-- A rule that is a consequence should go. Descent then is (universal) at → and (effective) at ≡ and →.
+- A rule that is a consequence should go. Descent then is (effective) at ≡ and → (§2).
 - It moves no assumption: the entry N ×_P X is on the sheet for its own results (functions between the members of a family, classifiers). Its soundness rests on the theorem that base change along a fibration preserves colimits, which is also the reason (universal) at ≡ is true.
 - *A warning in the other direction.* Someone who wants to remove the entry N ×_P X for general P has to put (universal) at ≡ back.
 

@@ -59,7 +59,7 @@ Every shape is constant, and so are ⊤, ℕ, D and ⟦Θ⟧. Rule by rule:
   - F = E over ⊤ = L(S¹): L(E × S¹) = E;
   - the base B = I glued at its ends, which is Bℕ and gaunt, so nothing is reflected.
 
-  Both hold. The general case needs L to commute with pullback along a fibration E → L(S) of the unit S → L(S). The note asserts this ("compatible with pullback along a fibration") without proof. That is the step to read.
+  Both hold. The general case needs L to commute with pullback along a fibration E → L(S) of the unit S → L(S). The note asserts this ("compatible with pullback along a fibration") without proof. That is the step to read. **Closed** by Lemma G, now in §3a of the note. Pullback along a fibration over a gaunt base preserves L-equivalences, because the relative function object Π_p(E × Z) is gaunt when S and Z are.
 
 ## M4, (∞,1)-categories with ⊗ := ×
 
@@ -92,5 +92,5 @@ Every shape is constant, and so are ⊤, ℕ, D and ⟦Θ⟧. Rule by rule:
 | Item | Owner |
 |---|---|
 | P-1 in proof 1, step 2 | author of §3a |
-| G-1: the reflection to gaunt objects commutes with pullback along a fibration of the unit S → L(S) | author of §3a |
-| Mark the A × X paragraph as a heuristic | author of §3a |
+| G-1 | **done**: Lemma G, in §3a |
+| Mark the A × X paragraph as a heuristic | done by its author |

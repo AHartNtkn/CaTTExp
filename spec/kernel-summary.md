@@ -101,7 +101,7 @@ inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}; {g ↦ e_g})
 ps:    ! | inv(e) | ind(…)
 mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s) | conn
 ```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence, and for its top generators g, to the clauses above, and evidence for α ps to (PS-fac). The term g[γ] is fixed: the coherence over g's sub-pasting context at γ, which the checker computes; a keyed generator is inverted in F(Δ, μ_γ). `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell, at fixed inputs and output. `cut` carries a gap mark through a substitution, `intro` is (MIX-intro), and `conn` is (CONN) (§8).
+`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence, and for its top generators g, to the clauses above, and evidence for α ps to (PS-fac). The term g[γ] is fixed: the coherence over g's sub-pasting context at γ, which the checker computes; a keyed generator is inverted in F(Δ, μ_γ). `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell. It is derived, also at varying inputs: Lemma M turns the gap mark into `inv` of □_t, ind moves that, and Lemma M turns it back (`notes/reviews/core-at-label-mix-check-2026-12-23.md`, PR 2660). `cut` carries a gap mark through a substitution, `intro` is (MIX-intro), and `conn` is (CONN) (§8).
 
 **The cell marks as schemes.** A scheme is a finite list of clauses about one generic cell t or map p, read coinductively. An *∃-clause* asks for a cell, which may itself carry a scheme. A *∀-clause* "∀ δ : Π, s carries R" says that s carries R for all parameters δ. The kernel has seven schemes, and no others can be declared:
 
@@ -134,7 +134,7 @@ At `cocart` and `cart`, (S-intro) counts (CF-wh) as a parameter-free mark clause
 (CYL-ind)   Γ, E_a ⊢ A,   Γ ⊢ d : A[a, 1],   Γ ⊢ (b, c) : E_a
             ⟹  ind(A; d; b, c) : A[b, c],   comp(A; d) : ind(A; d; a, 1) → d,  inv
 ```
-- *What A may be:* a cell type, a mark judgment, or a cylinder of these. No part of A that depends on b or c may be a gap mark, because a gap mark moves only by its own `conj`. An object mark is its datum (above), so it moves along c as cells do. An opaque definition (§5) records whether its body meets this condition.
+- *What A may be:* a cell type, a mark judgment, or a cylinder of these. A may contain gap marks that depend on b or c. There is no side condition: (Core) holds at a diagram with the label mix (`notes/reviews/core-at-label-mix-check-2026-12-23.md`, PR 2660). An object mark is its datum (above), so it moves along c as cells do.
 - comp is absent when A is a mark judgment. ind carries every mark that d has. Nothing reduces.
 - ind binds E_a in A. Like every binding former, it may occur in the substitution of a coherence, but not in its context or type (§2).
 
@@ -149,8 +149,7 @@ An operation symbol h has an arity context Γ_h, a type A_h and a decidable vali
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o. Its *interface* is all that a rule can read about it:
 - its arity Δ_o and its type B_o, read by (op). They may mention earlier opaque definitions;
-- its marks M_o, read by (opq-mark), each with neutral evidence, so that a projection of it is a new term;
-- one bit, whether its body meets the condition of (CYL-ind) on A (§4). It is read when o occurs in such an A with an argument that depends on b, c or q.
+- its marks M_o, read by (opq-mark), each with neutral evidence, so that a projection of it is a new term.
 
 Everything in the interface is checked against the body once, when o is defined, so a new body with the same interface leaves every use of o valid. An object mark on the body's object is a datum, so it is exported as further opaque definitions and not in M_o. M_o may not contain a gap mark. No rule of this sheet needs that limit. It is there because the surface converts inside the arguments of o.
 
@@ -444,7 +443,7 @@ use_1 makes every factor of each square along that block `inv`, so the square is
 ```
 
 **Consequences.**
-- **(S-conj)** If t P by e and c : t ⇝ t′ is a cylinder, then t′ P by conj(c; e), which is ind at A := "the target carries P" with base e. The top cell of c must be `inv` too. This covers `ps`, with no comp, but not the gap marks.
+- **(S-conj)** If t P by e and c : t ⇝ t′ is a cylinder, then t′ P by conj(c; e), which is ind at A := "the target carries P" with base e. The top cell of c must be `inv` too. This covers `ps`, with no comp, and the gap marks through Lemma M.
 
 ### Transport
 

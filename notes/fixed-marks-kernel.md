@@ -1,6 +1,6 @@
 # The kernel with a fixed list of marks
 
-*2026-12-23, ledger S97. By "Find what was smuggled into the kernel". Follows item 6 of `reviews/kernel-smuggling-review-2026-12-22.md`. Argument level. **Checked 2026-12-23** (`reviews/fixed-marks-kernel-check-2026-12-23.md`): the list and the uses are right. The rule (FIB-coind) was unsound as first written and is replaced below; the soundness of the new form is being read a second time. The spec is not changed yet: §6 has the text.*
+*2026-12-23, ledger S97. By "Find what was smuggled into the kernel". Follows item 6 of `reviews/kernel-smuggling-review-2026-12-22.md`. Argument level. **Checked 2026-12-23** (`reviews/fixed-marks-kernel-check-2026-12-23.md`): the list and the uses are right. The rule (FIB-coind) was unsound as first written and is replaced below; the new form is sound in both models (`reviews/fib-coind-check-2026-12-23.md`, with fixes V1–V4). **In the spec since 2026-12-23** (spec §3.9, sheet §4). The spec text is the current statement of the rule.*
 
 ## 0. Result
 
@@ -102,10 +102,10 @@ So the core would have no tower source of `inv`, and the limits on (CYL-ind), (S
 `property-certificates.md` §4.1 joins any two pieces of `cocart` evidence by an `inv` cylinder. I worked the argument out separately before finding that section, and reached the same ζ_ℓ, and the same step of treating a 2-cell together with its triangle. Its ζ_ε is better than mine: it is explicit, from the derived triangle. This agreement is not a check, since I did not go through the (CF-wh) clause at every level.
 
 **If it holds:**
-- *No comparison of evidence.* The kernel compares evidence only at schemes that are not certified as properties. The fixed list has none. So e ≈_c e′, its rule refl and the entry q leave (CYL-ind). E_a is (b : B, c : a → b `inv`), and evidence at b is carried by the variable.
+- *No comparison of evidence.* The kernel compared evidence only at schemes that are not certified as properties. In the fixed list every mark is a property, so nothing is compared. So e ≈_c e′, its rule refl and the entry q leave (CYL-ind). E_a is (b : B, c : a → b `inv`), and evidence at b is carried by the variable.
 - *S92.* The projections compute because, for a scheme that is not a property, nothing joins a separate projection to the cell that the evidence supplies. For a property the certificate joins them. `kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md` §2, A3 says this for `inv`, and the same would hold for `cocart` and `cart`. So all projections can be terms that do not compute, and no comparison cylinder has to be added as a rule. The gluing row at `cocart` still has to be reread with separate projections.
 
-## 6. Text for the spec, after the check
+## 6. The change in the spec [made 2026-12-23]
 
 1. **§3.9.** Replace the general declaration by the list of §1, with the clauses of `inv` and `ps` there and those of the fibration marks in §9.2. Delete the condition on ∀-parameters, (S-coh₁), (PROP), closure and entailment certificates for user schemes.
 2. **§9.2.** State (FIB-coind), and list the facts of §3 as derived.
@@ -114,6 +114,8 @@ So the core would have no tower source of `inv`, and the limits on (CYL-ind), (S
 5. **Sheet §4 and §7:** the same.
 
 ## 7. User-declared schemes as an extension
+
+*The rules are kept in `declared-marks-extension.md`.*
 
 *What the core loses.* Marks that a user defines. The examples in the notes are coinductive one-sided inverses (RInv), adjoints at every level (LAdj) and full dualizability (`mark-schemes.md` §3). A finite number of levels can still be written as context entries, and in an (∞, n)-setting that is the whole of dualizability. What is lost is the infinite tower as one hypothesis. Closure and entailment certificates for such schemes go with them.
 
@@ -133,7 +135,7 @@ So the core would have no tower source of `inv`, and the limits on (CYL-ind), (S
 
 | Item | Owner |
 |---|---|
-| check of this note, and of `property-certificates.md` §4.1 | requested |
-| spec change of §6, after the check | "Find what was smuggled into the kernel" |
+| check of this note, and of `property-certificates.md` §4.1 | done |
+| spec change of §6 | done |
 | projections that do not compute, using §5 | "Settle the kernel mark judgment" (S92) |
 | what §4 leaves open (S95) | "Find unbiased rules for the kernel" |

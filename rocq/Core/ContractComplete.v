@@ -4,12 +4,14 @@
    [contracts_when_possible]: if any elimination of Δ (Core/ContractSteps.v)
    leaves no cell of type ≡, then the computation, which always takes a cell of
    the highest dimension, finds one. [accepts_when_possible]: whatever contraction
-   an elimination gives, with what is left listed in any order, the rule accepts
-   the coherence over the same Γ₀, at the same κ. Only the names in Δ of the
-   variables that are left can differ, and an index of the rule records those
-   that the computation leaves. *)
+   an elimination gives, if what is left is a pasting context when it is listed in
+   some order, then the rule accepts the coherence over the same Γ₀, at the same κ.
+   Only the names in Δ of the variables that are left can differ, and an index of
+   the rule records those that the computation leaves. [accepts_in_some_order]: for
+   any condition on Γ₀ and A₀, so for multimaps too, the rule accepts what an
+   elimination leaves when that is listed in one order. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractNatural Core.ContractDualSide Core.ContractDualRow Core.ContractOrder Core.Eliminate Core.ContractChosen.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractArrange Core.ContractInduction Core.ContractNatural Core.ContractOrder Core.Eliminate Core.ContractChosen.
 Import ListNotations.
 
 Section Complete.
@@ -107,27 +109,24 @@ End Same.
 Section Rule.
 Context (extra : K -> bool) (accept : Ctx K -> Ty K -> bool).
 Local Notation rows := (coh_rows_with cell same extra accept).
+(* The context of the variables that s leaves, listed as xs *)
+Definition left_ctx s (xs : list nat) : Ctx K := context (map (fun x => subst_ty (entry D x) (renamed s xs)) xs).
 (* What the rule says about an accepted index *)
-Lemma accepted_reads A G0 A0 keep r : rows plain_name (index D A G0 A0 keep) = Some r ->
-  exists G k l ys xs, contraction cell all D = Some (G, k, l) /\ l = arguments (map (var (K := K)) ys) /\ NoDup ys /\
-    keep = arguments (map (var (K := K)) xs) /\ length xs = length ys /\ length xs = len G0 /\ incl ys xs /\ subst_ty A (compose k (reordering l keep)) = A0 /\
-    r = {| premises := [is_sub G0 (compose k (reordering l keep)) D]; arity := D; result := A |} /\
+Lemma accepted_full A G0 A0 keep r : rows plain_name (index D A G0 A0 keep) = Some r ->
+  exists k, full_contraction cell D = Some (G0, k, keep) /\ subst_ty A k = A0 /\ r = {| premises := [is_sub G0 k D]; arity := D; result := A |} /\
     (mixed_ctx_with cell same extra D = true /\ mixed_ctx_with cell same extra G0 = true /\ mixed_ty_with cell same extra A = true) /\ accept G0 A0 = true.
 Proof.
-  unfold index. cbn [coh_rows_with]. destruct (contraction cell all D) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _) eqn:e; [|discriminate]. intros [= <-].
-  apply andb_true_iff in e as [h0 e]. apply andb_true_iff in e as [h4 e]. apply andb_true_iff in e as [h5 e]. apply andb_true_iff in e as [m1 e]. apply andb_true_iff in e as [m2 e]. apply andb_true_iff in e as [m3 ac].
-  destruct (contract_names _ _ _ _ _ _ c) as (st & ys & _ & el & nd & _). exists G, k, l, ys, (sub_vars keep).
-  unfold reordered in h0. apply andb_true_iff in h0 as [h1 h2]. apply andb_true_iff in h2 as [h2 h3]. apply (eqb_sound K same (same_name_sound K T)) in h1, h5. apply Nat.eqb_eq in h2, h4.
-  assert (l1 : sub_len keep = length (sub_vars keep)) by (rewrite h1 at 1; now rewrite arguments_length, length_map).
-  assert (names_ : sub_vars l = ys) by (rewrite el; apply vars_arguments).
-  repeat split; auto; [rewrite <- l1, <- h2, el, !arguments_length, length_map; reflexivity|congruence|].
-  rewrite names_ in h3. intros y here. rewrite forallb_forall in h3. now apply is_in_ok, h3.
+  unfold index. cbn [coh_rows_with]. destruct (full_contraction cell D) as [[[G k] keep1]|]; [|discriminate]. destruct (_ && _) eqn:e; [|discriminate]. intros [= <-].
+  rewrite !andb_true_iff in e. destruct e as (a1 & a2 & a3 & m1 & m2 & m3 & ac). apply (eqb_sound K same (same_name_sound K T)) in a1, a2, a3. subst. exists k. now repeat split.
 Qed.
+Lemma full_rows A G0 k keep : full_contraction cell D = Some (G0, k, keep) ->
+  mixed_ctx_with cell same extra D = true /\ mixed_ctx_with cell same extra G0 = true /\ mixed_ty_with cell same extra A = true -> accept G0 (subst_ty A k) = true ->
+  rows plain_name (index D A G0 (subst_ty A k) keep) = Some {| premises := [is_sub G0 k D]; arity := D; result := A |}.
+Proof. intros f [m1 [m2 m3]] ac. now rewrite (plain_row_with cell same name_refl extra accept D A G0 k keep f), m1, m2, m3, ac. Qed.
 (* What the rule asks of a contraction by an elimination s, with what is left
-   listed as xs: κ typed, and the condition *)
+   listed as xs: Γ₀, A₀ and the condition *)
 Record contracts_to s (xs : list nat) (A : Ty K) (G0 : Ctx K) (A0 : Ty K) : Prop := {
-  ct_left : lists_left s xs; ct_len : length xs = len G0; ct_type : subst_ty A (renamed s xs) = A0;
-  ct_kappa : inhabited (ok_sub G0 (renamed s xs) D);
+  ct_left : lists_left s xs; ct_ctx : G0 = left_ctx s xs; ct_type : A0 = subst_ty A (renamed s xs);
   ct_mixed : mixed_ctx_with cell same extra D = true /\ mixed_ctx_with cell same extra G0 = true /\ mixed_ty_with cell same extra A = true;
   ct_accept : accept G0 A0 = true }.
 Definition coherence_row s xs A G0 : row K := {| premises := [is_sub G0 (renamed s xs) D]; arity := D; result := A |}.
@@ -151,38 +150,68 @@ Proof.
   apply Nat.le_antisymm; now apply NoDup_incl_length.
 Qed.
 
-(* Completeness *)
-Theorem accepts_when_possible k hk xs A G0 A0 : eliminates k hk -> no_cell k -> contracts_to k xs A G0 A0 ->
-  exists ys, rows plain_name (index D A G0 A0 (arguments (map var ys))) = Some (coherence_row k xs A G0).
+Lemma lists_perm s ys xs : lists_left s ys -> NoDup xs -> incl xs ys -> length xs = length ys -> lists_left s xs.
+Proof. intros [nd inL] nx i l. split; [exact nx|]. intros x. split; [intros h; now apply inL, i|]. intros h. apply inL in h. refine (NoDup_length_incl nx _ i x h). lia. Qed.
+Lemma laid_left s hs L xs : eliminates s hs -> lists_left s L -> lists_left s xs -> laid_out D (renamed s L) (arguments (map var L)) (arguments (map var xs)) xs = left_ctx s xs.
 Proof.
-  intros ek none [lk len_ ty_ _ [m1 [m2 m3]] ac]. destruct (computed k hk ek none) as (s & hs & r & e & no & sk & ks).
-  destruct (same_left s k hs hk e ek sk ks xs lk) as [ls [same_ _]]. set (ys := map (name_in s) xs) in *. exists ys. pose proof (left_over_lists s) as ll. destruct (lists_same s _ ys ll ls) as [len2 inc].
-  unfold index. cbn [coh_rows_with]. rewrite m1, m2, m3, ac. unfold contraction, contract. rewrite r. cbn zeta. change (compose s _) with (renamed s (left_over D s)).
-  rewrite (renamed_again s hs _ ys e ll ls), same_, ty_, (proj1 (eqb_refl K same name_refl)). unfold reordered. rewrite !vars_arguments, (proj1 (proj2 (proj2 (proj2 (eqb_refl K same name_refl))))), !arguments_length, !length_map.
-  assert (ly : length ys = length xs) by apply length_map. rewrite len2, ly, len_, !Nat.eqb_refl.
-  assert (all_ : forallb (fun y => is_in y ys) (left_over D s) = true) by (apply forallb_forall; intros y h; apply is_in_ok; now apply inc). now rewrite all_.
+  intros e l1 l2. unfold laid_out, left_ctx. f_equal. apply map_ext_in. intros x h. apply l2 in h as [lx _]. rewrite <- (renamed_again s hs L xs e l1 l2). apply assoc.
+  unfold renamed. rewrite compose_len, (proj1 (elim_scope cell D iD s hs e)). unfold entry. destruct (lookup D x) as [B|] eqn:at_; [exact (lookup_scope D x B iD at_)|reflexivity].
 Qed.
+(* The computation is an elimination, and lists what it leaves in some order. *)
+Lemma full_lists G0 k keep s hs : full_contraction cell D = Some (G0, k, keep) -> reduce refl_ all n D (ids n) = Some s -> eliminates s hs ->
+  exists xs, lists_left s xs /\ keep = arguments (map var xs) /\ k = renamed s xs /\ G0 = left_ctx s xs.
+Proof.
+  intros f r e. destruct (full_ok cell D _ _ _ f) as (G & k0 & l & c & ek & ys & xs & el & nd & below & kp & l1 & l2 & ndx & inc & back_ & e0).
+  destruct (contract_names _ _ _ _ _ _ c) as (s' & L & r' & el' & ndL & inL & ek' & _). rewrite r in r'. injection r' as <-.
+  assert (L = ys) as -> by (apply (args_inj (K := K)); now rewrite <- el', el). assert (ll : lists_left s ys) by now split. assert (lx : lists_left s xs) by exact (lists_perm s ys xs ll ndx back_ l1).
+  change (compose s _) with (renamed s ys) in ek'. exists xs. split; [exact lx|]. split; [exact kp|].
+  subst k k0 l keep. split; [exact (renamed_again s hs ys xs e ll lx)|]. rewrite e0. exact (laid_left s hs ys xs e ll lx).
+Qed.
+
 (* Soundness: what the rule accepts is a contraction by some elimination. *)
-Theorem accepts_only_contractions A G0 A0 keep r : rows plain_name (index D A G0 A0 keep) = Some r -> ok_all K T (premises r) ->
+Theorem accepts_only_contractions A G0 A0 keep r : rows plain_name (index D A G0 A0 keep) = Some r ->
   exists s hs xs, eliminates s hs /\ no_cell s /\ contracts_to s xs A G0 A0 /\ keep = arguments (map var xs) /\ r = coherence_row s xs A G0.
 Proof.
-  intros found given_. destruct (accepted_reads _ _ _ _ _ found) as (G & k & l & ys & xs & c & el & nd & ek & a1 & a2 & a3 & eA & er & m & ac).
-  destruct (contract_names _ _ _ _ _ _ c) as (s & L & r_ & el' & ndL & inL & ek' & _). destruct (reduce_steps cell D _ _ _ _ _ (starts cell D) r_) as (hs & e & no & _).
-  assert (L = ys) as -> by (rewrite <- (vars_arguments (K := K) L), <- el', el; apply vars_arguments). assert (ll : lists_left s ys) by now split.
-  assert (lx : lists_left s xs).
-  { split; [apply (NoDup_incl_NoDup nd); [lia|exact a3]|]. intros x. split; [intros h; apply inL; refine (NoDup_length_incl nd _ a3 x h); lia|intros h; now apply a3, inL]. }
-  change (compose s _) with (renamed s ys) in ek'. rewrite ek', el, ek, (renamed_again s hs ys xs e ll lx) in eA, er. exists s, hs, xs. split; [exact e|]. split; [now apply next_no_cell|]. split; [|now split].
-  subst r. cbn [premises] in given_. inversion given_ as [|? ? t1 _]; subst. inversion t1; subst. constructor; [exact lx|exact a2|reflexivity|now constructor|exact m|exact ac].
+  intros found. destruct (accepted_full _ _ _ _ _ found) as (k & f & eA & er & m & ac). destruct (full_ok cell D _ _ _ f) as (G & k0 & l & c & _). destruct (contract_names _ _ _ _ _ _ c) as (s & _ & r_ & _). destruct (reduce_steps cell D _ _ _ _ _ (starts cell D) r_) as (hs & e & no & _).
+  apply next_no_cell in no. destruct (full_lists _ _ _ _ _ f r_ e) as (xs & lx & ek & -> & e0).
+  exists s, hs, xs. split; [exact e|]. split; [exact no|]. split; [|now split]. now constructor.
 Qed.
-(* The coherence over Δ at A, with context Γ₀, type A₀ and κ, is accepted exactly
-   when some order of steps contracts Δ to it. *)
-Corollary accepts_iff A G0 A0 (r : row K) : ok_all K T (premises r) ->
+
+(* Completeness. The order in which the rule lists what is left is one order of what
+   any elimination leaves, *)
+Lemma other_elim s hs k hk xs : eliminates s hs -> eliminates k hk -> (forall c, In c hs -> solved cell D k c) -> (forall c, In c hk -> solved cell D s c) -> lists_left k xs ->
+  exists ys, lists_left s ys /\ renamed s ys = renamed k xs /\ left_ctx s ys = left_ctx k xs.
+Proof.
+  intros e ek sk ks lk. destruct (same_left s k hs hk e ek sk ks xs lk) as [ls [same_ ent]]. exists (map (name_in s) xs). split; [exact ls|]. split; [exact same_|].
+  unfold left_ctx. rewrite same_, <- !(map_map (entry D) (fun B => subst_ty B (renamed k xs))). now rewrite ent.
+Qed.
+Theorem accepts_in_some_order k hk : eliminates k hk -> no_cell k -> exists xs, lists_left k xs /\
+  forall A, contracts_to k xs A (left_ctx k xs) (subst_ty A (renamed k xs)) -> exists keep, rows plain_name (index D A (left_ctx k xs) (subst_ty A (renamed k xs)) keep) = Some (coherence_row k xs A (left_ctx k xs)).
+Proof.
+  intros ek none. destruct (contracts_when_possible k hk ek none) as (G & k0 & l & c). destruct (full_contraction cell D) as [[[G0 k1] keep]|] eqn:f; [|unfold full_contraction in f; rewrite c in f; discriminate].
+  destruct (computed k hk ek none) as (s & hs & r & e & no & sk & ks). destruct (full_lists _ _ _ _ _ f r e) as (ys & ls & _ & -> & ->).
+  destruct (other_elim k hk s hs ys ek e ks sk ls) as (xs & lx & er & eg). exists xs. split; [exact lx|]. intros A [_ _ _ m ac]. exists keep. unfold coherence_row. rewrite er, eg in *. exact (full_rows A _ _ _ f m ac).
+Qed.
+(* and if what is left is a pasting context in the order xs, then it is that one. *)
+Theorem accepts_when_possible k hk xs A G0 A0 : eliminates k hk -> no_cell k -> contracts_to k xs A G0 A0 -> pure_ctx G0 = true -> is_pasting G0 = true ->
+  exists keep, rows plain_name (index D A G0 A0 keep) = Some (coherence_row k xs A G0).
+Proof.
+  intros ek none [lk e0 eA m ac] pu ps. destruct (computed k hk ek none) as (s & hs & r & e & no & sk & ks).
+  destruct (other_elim s hs k hk xs e ek sk ks lk) as (ys & ls & er & eg). pose proof (left_over_lists s) as ll. destruct (lists_same s _ ys ll ls) as [len2 inc]. exists (arguments (map var ys)).
+  assert (c : exists G, contraction cell all D = Some (G, renamed s (left_over D s), arguments (map var (left_over D s)))) by (eexists; unfold contraction, contract; rewrite r; reflexivity). destruct c as [G c].
+  pose proof (laid_left s hs _ ys e ll ls) as lay. rewrite eg, <- e0 in lay.
+  pose proof (arranged_found cell D iD _ _ _ _ ys c eq_refl (proj1 ls) (proj2 (lists_same s ys _ ls ll)) (eq_sym len2)) as f. cbv zeta in f. rewrite lay, (renamed_again s hs _ ys e ll ls), er in f.
+  unfold coherence_row. rewrite eA in *. now apply full_rows; [apply f|..].
+Qed.
+(* The coherence over Δ at A with a pasting context Γ₀, type A₀ and κ is accepted
+   exactly when some order of steps contracts Δ to it. *)
+Corollary accepts_iff A G0 A0 (r : row K) : pure_ctx G0 = true -> is_pasting G0 = true ->
   ((exists keep, rows plain_name (index D A G0 A0 keep) = Some r) <->
    (exists k hk xs, eliminates k hk /\ no_cell k /\ contracts_to k xs A G0 A0 /\ r = coherence_row k xs A G0)).
 Proof.
-  intros given_. split.
-  - intros [keep found]. destruct (accepts_only_contractions _ _ _ _ _ found given_) as (s & hs & xs & h1 & h2 & h3 & _ & h4). now exists s, hs, xs.
-  - intros (k & hk & xs & h1 & h2 & h3 & ->). destruct (accepts_when_possible _ _ _ _ _ _ h1 h2 h3) as [ys h]. eexists. exact h.
+  intros pu ps. split.
+  - intros [keep found]. destruct (accepts_only_contractions _ _ _ _ _ found) as (s & hs & xs & h1 & h2 & h3 & _ & h4). now exists s, hs, xs.
+  - intros (k & hk & xs & h1 & h2 & h3 & ->). exact (accepts_when_possible _ _ _ _ _ _ h1 h2 h3 pu ps).
 Qed.
 End Rule.
 End Complete.

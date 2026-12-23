@@ -4,7 +4,7 @@
 
 ## 1. What can go
 
-A pattern (Θ, A₀) displays the list that contracts Θ, the end each cell removes, and the order of what is left. `contraction_unique` (`rocq/Core/ContractOrder.v`) proves that for a contraction of **all** cells of type ≡ to a **pasting context** every accepted display gives the same Θ₀, κ and A₀[κ]. So the display is not data. "Θ contracts to a pasting context" is a property of Θ, as ⊢ps is, and the term is CaTT's coh_{Θ,A₀}[σ].
+A pattern (Θ, A₀) displays the list that contracts Θ, the end each cell removes, and the order of what is left. `contraction_unique` and `accepts_when_possible` (`rocq/Core/ContractOrder.v`, `ContractComplete.v`) prove that for a contraction of **all** cells of type ≡ to a **pasting context** every accepted display gives the same Θ₀, κ and A₀[κ]. So the display is not data. "Θ contracts to a pasting context" is a property of Θ, as ⊢ps is, and the term is CaTT's coh_{Θ,A₀}[σ].
 
 **What the theorem does not cover: the list for Δ in the general case.** There only some cells are contracted, and what is left is any context.
 - *Which cells* is a real choice. To move d : p ≡ q along c, with q a variable, one contracts c and not d. Contracting d too gives another value at (coh-β).
@@ -58,7 +58,7 @@ So Δ keeps its list. It plays the part of the variable that an induction is on.
 
 | | Statement | State |
 |---|---|---|
-| 1 | Uniqueness of Θ₀ and κ, globular | proved (`contraction_unique`) |
+| 1 | Uniqueness of Θ₀ and κ, globular | proved (`contraction_unique` for two indexes, `accepts_when_possible` in `ContractComplete.v` for any contraction) |
 | 2 | Θ ⊢ct is decided without search, and accepts what some display accepts | argued in [contraction-without-display.md](contraction-without-display.md), Rocq in work: "Move the formalization to Rocq" |
 | 3 | 1 and 2 when Θ₀ is a planar tree | rigidity argued: `reviews/planar-rigidity-2026-12-23.md`, so 1 holds. 2 does not use the form of Θ₀ but for the last listing, which rigidity's proof gives from the root up. Rocq, next to `Core/PlanarTree.v`: "Settle chapter 8's multimap judgment" |
 

@@ -24,21 +24,13 @@ Local Notation refl_ := (refl_ cell).
 (* In the order of the contraction, the row has the contraction as it is computed. *)
 Lemma contraction_names chosen D G k l : contraction cell chosen D = Some (G, k, l) -> exists xs, l = arguments (map (var (K := K)) xs) /\ NoDup xs /\ len G = length xs.
 Proof. intros h. apply contract_names in h as (s & xs & _ & el & nd & _ & _ & ->). exists xs. now rewrite context_len, length_map. Qed.
-Lemma same_order same (name_refl : forall k, same k k = true) chosen D G k l : contraction cell chosen D = Some (G, k, l) ->
-  reordered same l l = true /\ compose k (reordering l l) = k /\ len G = sub_len l.
-Proof.
-  intros c. destruct (contraction_names _ _ _ _ _ c) as [xs [-> [nd e]]]. unfold reordered, reordering. rewrite vars_arguments, (proj1 (proj2 (proj2 (proj2 (eqb_refl K same name_refl))))), Nat.eqb_refl. split; [|split].
-  - cbn [andb]. apply forallb_forall. intros y here. now apply is_in_ok.
-  - rewrite <- (map_map (fun y => index_in y xs) var), index_in_seq by exact nd. rewrite arguments_ids by reflexivity. apply (subst_ids (length xs)).
-  - now rewrite e, arguments_length, length_map.
-Qed.
-Lemma plain_row_with same (name_refl : forall k, same k k = true) extra accept D A G k l : contraction cell all D = Some (G, k, l) ->
+Lemma plain_row_with same (name_refl : forall k, same k k = true) extra accept D A G k l : full_contraction cell D = Some (G, k, l) ->
   coh_rows_with cell same extra accept plain_name (index D A G (subst_ty A k) l) =
   if mixed_ctx_with cell same extra D && (mixed_ctx_with cell same extra G && (mixed_ty_with cell same extra A && accept G (subst_ty A k))) then Some {| premises := [is_sub G k D]; arity := D; result := A |} else None.
 Proof.
-  intros c. destruct (same_order same name_refl _ _ _ _ _ c) as [e1 [e2 e3]]. unfold index. cbn [coh_rows_with]. rewrite c, e1, e2, e3, Nat.eqb_refl, (proj1 (eqb_refl K same name_refl)). reflexivity.
+  intros c. unfold index. cbn [coh_rows_with]. pose proof (eqb_refl K same name_refl) as (r1 & _ & r2 & r3 & _). now rewrite c, r1, r2, r3.
 Qed.
-Lemma plain_row same (name_refl : forall k, same k k = true) accept D A G k l : contraction cell all D = Some (G, k, l) ->
+Lemma plain_row same (name_refl : forall k, same k k = true) accept D A G k l : full_contraction cell D = Some (G, k, l) ->
   coh_rows_with cell same (fun _ => false) accept plain_name (index D A G (subst_ty A k) l) =
   if mixed_ctx cell same D && (mixed_ctx cell same G && (mixed_ty cell same A && accept G (subst_ty A k))) then Some {| premises := [is_sub G k D]; arity := D; result := A |} else None.
 Proof. intros c. rewrite (plain_row_with same name_refl _ _ _ _ _ _ _ c), !mixed_none_ctx, mixed_none_ty. reflexivity. Qed.
@@ -46,7 +38,7 @@ Proof. intros c. rewrite (plain_row_with same name_refl _ _ _ _ _ _ _ c), !mixed
 (* Θ, y : B, c : a ≡ y, d : A[a, refl] *)
 Definition start (P : Ctx K) (B : Ty K) (a : Tm K) : Sub K := sub_extend (sub_extend (ids (len P)) a) (refl_ B a).
 Definition ind_ctx P B a A : Ctx K := extend (motive_ctx P B a) (subst_ty A (start P B a)).
-Definition ind_labels (P : Ctx K) : labels := [(S (len P), gone)].
+Definition ind_labels (P : Ctx K) : labels := [S (len P)].
 Context (P : Ctx K) (B : Ty K) (a : Tm K) (A : Ty K) (inP : ctx_in P = true) (inB : ty_in (len P) B = true) (ina : tm_in (len P) a = true)
   (inr : tm_in (len P) (refl_ B a) = true) (inA : ty_in (S (S (len P))) A = true).
 Local Notation n := (len P).
@@ -55,7 +47,7 @@ Proof.
   split; intros x inside; [rewrite (proj1 unused)|rewrite (proj1 (proj2 unused))]; rewrite ?ids_len; auto; apply (subst_ids n).
 Qed.
 Lemma refl_no_var (B' : Ty K) u : is_var (refl_ B' u) = false.
-Proof. unfold Contract.refl_. cbn [refl_at]. unfold coherence. now destruct (contract _ _ _) as [[[? ?] ?]|]. Qed.
+Proof. unfold Contract.refl_. cbn [refl_at]. unfold coherence. now destruct (option_map _ _) as [[[? ?] ?]|]. Qed.
 (* The one step, in any context over Θ, y, c where c is the one cell to contract *)
 Lemma one_step chosen (D : Ctx K) : lookup D (S n) = Some (eqv B a (var n)) -> (forall c, c < len D -> to_go chosen D (ids (len D)) c = true <-> c = S n) -> gone_end chosen a (var n) = Some (n, a) ->
   reduce refl_ chosen (len D) D (ids (len D)) = Some (put (len D) n (S n) a (refl_ B a)).
@@ -128,7 +120,7 @@ Proof.
     apply filter_seq. intros x hx. rewrite lf by lia. destruct (Nat.eqb_spec x n) as [E_|_]; [lia|]. destruct (Nat.eqb_spec x (S n)) as [E_|_]; [lia|reflexivity].
 Qed.
 Lemma marked_ind c : marked (ind_labels P) c = Nat.eqb c (S n).
-Proof. unfold marked, label_at, ind_labels. cbn [find fst]. now destruct (Nat.eqb c (S n)). Qed.
+Proof. unfold marked, ind_labels. cbn [existsb]. apply orb_false_r. Qed.
 Lemma ind_fit : motive_labels_fit (marked (ind_labels P)).
 Proof.
   unfold motive_labels_fit. rewrite !marked_ind, Nat.eqb_refl. replace (Nat.eqb n (S n)) with false by (symmetry; apply Nat.eqb_neq; lia). split; [|split; [now destruct B|split; [reflexivity|]]].
@@ -194,7 +186,7 @@ Definition pattern_good (A : Ty K) : Type := (is_pattern cell (same_name K T) (d
 Lemma generic_dim A : dim (generic A) = @dim K A.
 Proof. unfold generic. induction A as [|B IH t u|B IH t u]; cbn; [reflexivity|..]; destruct (sphere B) as [[P G] s]; cbn in *; now rewrite IH. Qed.
 Lemma coherence_subst r D A (s q : Sub K) : subst_tm (coherence cell r D A s) q = coherence cell r D A (compose s q).
-Proof. unfold coherence. now destruct (contract r all D) as [[[? ?] ?]|]. Qed.
+Proof. unfold coherence. now destruct (option_map arranged (contract r all D)) as [[[? ?] ?]|]. Qed.
 Lemma refl_generic A a : compose (ids (len (poles A))) (boundary A) = boundary A -> subst_tm (refl_ (generic A) (top A)) (sub_extend (boundary A) a) = refl_ A a.
 Proof.
   intros b. unfold Contract.refl_. cbn [refl_at]. rewrite coherence_subst, generic_dim. destruct (generic_shape A) as [-> [-> ->]].
@@ -227,7 +219,7 @@ Qed.
 Lemma refl_at_subst f B u s : subst_tm (refl_at cell (S f) B u) s = refl_at cell (S f) (subst_ty B s) (subst_tm u s).
 Proof. cbn [refl_at]. rewrite coherence_subst. destruct (sphere_subst B s) as [-> ->]. now rewrite boundary_subst. Qed.
 Lemma refl_at_no_var f B u : is_var (refl_at cell (S f) B u) = false.
-Proof. cbn [refl_at]. unfold coherence. now destruct (contract _ _ _) as [[[? ?] ?]|]. Qed.
+Proof. cbn [refl_at]. unfold coherence. now destruct (option_map _ _) as [[[? ?] ?]|]. Qed.
 Lemma refl_subst B u s : subst_tm (refl_ B u) s = refl_ (subst_ty B s) (subst_tm u s).
 Proof. unfold Contract.refl_. rewrite dim_subst. apply refl_at_subst. Qed.
 

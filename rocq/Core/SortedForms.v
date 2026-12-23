@@ -108,7 +108,7 @@ Qed.
 (* A coherence over a context that contracts, whose type is ≡ *)
 Lemma plain_coh D A s c B t u : contraction rule all D = Some c -> A = eqv B t u -> plain_tm (coh_ rule D A s) = Old.coh (plain_ctx D) (plain_ty A) (plain_sub s).
 Proof.
-  intros found ->. unfold coh_, coherence. unfold contraction in found. rewrite found. destruct c as [[G k] l]. cbn [plain_tm index]. rewrite name_refl.
+  intros found ->. unfold coh_, coherence. unfold contraction in found. rewrite found. cbn [option_map]. destruct (arranged c) as [[G k] l]. cbn [plain_tm index]. rewrite name_refl.
   assert (no : is_bar D (eqv B t u) = false) by (unfold is_bar; destruct D as [|D [|?|C v w]]; reflexivity). now rewrite no.
 Qed.
 Lemma plain_head m k p q A s : 0 < m -> k < p -> k < q -> (m <= Nat.max p q -> exists B t u, A = eqv B t u) -> plain_tm (head rule m k p q A s) = Old.coh (W.glued k p q) (plain_ty A) (plain_sub s).
@@ -205,7 +205,7 @@ Proof.
   destruct c as [[|B a b|B a b] x]; try reflexivity. cbn [end_ fst]. intros h. destruct (generic_shape _ h) as (m & k & g & d & l & p). destruct (tower_contracts m (S k)) as [found e].
   unfold bar, plain_cell. cbn [fst snd]. f_equal. unfold arrow_of. cbv zeta. rewrite g, l, p.
   assert (ctx : extend (poles (shape (K := K) m k)) (shape m k) = tower_ctx m k) by (rewrite <- disk_shape; unfold ContractInduction.disk; now rewrite generic_of). rewrite ctx.
-  unfold coh_, coherence. unfold contraction in e. cbn [tower_ctx shape] in e. rewrite e. destruct found as [[G0 k0] l0]. cbn [plain_tm index]. rewrite name_refl. cbn [is_bar].
+  unfold coh_, coherence. unfold contraction in e. cbn [tower_ctx shape] in e. rewrite e. cbn [option_map]. destruct (arranged found) as [[G0 k0] l0]. cbn [plain_tm index]. rewrite name_refl. cbn [is_bar].
   now rewrite (proj1 (eqb_refl K same name_refl)).
 Qed.
 
@@ -251,7 +251,7 @@ Definition typed_in (G : Ctx K) (c : cell) : Prop := inhabited (ok_tm G (snd c) 
 Lemma typed_some G c : typed_in G c -> typed_term G (snd c). Proof. intros d. now exists (fst c). Qed.
 Lemma coherence_typed G r D A s : typed_term G (coherence rule r D A s) -> inhabited (ok_ctx D) /\ inhabited (ok_sub G s D).
 Proof.
-  unfold coherence. destruct (contract _ _ _) as [[[G0 k] l]|]; intros [C [d]]; [|inversion d].
+  unfold coherence. destruct (option_map _ (contract _ _ _)) as [[[G0 k] l]|]; intros [C [d]]; [|inversion d].
   inversion d as [| |? ? ? w ? row given_ args]; subst. destruct (plain _ _ _ _ _ _ row) as [ea _]. destruct (row_scope K T w given_) as [wD _]. rewrite ea in args, wD. repeat split; auto.
 Qed.
 Lemma coh_typed G D A s : typed_term G (coh D A s) -> inhabited (ok_ctx D) /\ inhabited (ok_sub G s D).

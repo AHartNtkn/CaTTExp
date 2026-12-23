@@ -11,31 +11,13 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 Import ListNotations.
 
-(* Labels on the entries of an index context (notes/kernel-without-marks.md
-   §1.1): which entries of a cone, or cells of a planar context, are ≡. They
-   are data that a former's own rule reads. No rule propagates them. [gone] is on
-   the cells that the general form of Core/Contract.v contracts. *)
-Inductive label := inv | ps | mix (lo gap hi : nat) | gone.
-Definition labels := list (nat * label).
-Definition label_eqb a b := match a, b with
-  | inv, inv | ps, ps => true
-  | mix a b c, mix a' b' c' => Nat.eqb a a' && (Nat.eqb b b' && Nat.eqb c c')
-  | gone, gone => true
-  | _, _ => false end.
+(* The marked entries of an index context, by their levels. Only the general form of
+   the coherence rule (Core/Contract.v) marks any: they are the cells that it contracts. *)
+Definition labels := list nat.
 Fixpoint labels_eqb (xs ys : labels) : bool := match xs, ys with
-  | [], [] => true
-  | (i, a) :: xs, (j, b) :: ys => Nat.eqb i j && (label_eqb a b && labels_eqb xs ys)
-  | _, _ => false end.
-Lemma label_eqb_sound a b : label_eqb a b = true -> a = b.
-Proof.
-  destruct a, b; cbn; try discriminate; auto.
-  rewrite !andb_true_iff, !Nat.eqb_eq. intros [-> [-> ->]]. reflexivity.
-Qed.
+  | [], [] => true | i :: xs, j :: ys => Nat.eqb i j && labels_eqb xs ys | _, _ => false end.
 Lemma labels_eqb_sound xs : forall ys, labels_eqb xs ys = true -> xs = ys.
-Proof.
-  induction xs as [|[i a] xs IH]; intros [|[j b] ys]; cbn; try discriminate; auto.
-  rewrite !andb_true_iff, Nat.eqb_eq. intros [-> [e f]]. now rewrite (label_eqb_sound _ _ e), (IH _ f).
-Qed.
+Proof. induction xs as [|i xs IH]; intros [|j ys]; cbn; try discriminate; auto. rewrite andb_true_iff, Nat.eqb_eq. intros [-> e]. now rewrite (IH _ e). Qed.
 
 Section Syntax.
 Context (K : Type).
@@ -144,7 +126,7 @@ Proof.
 Qed.
 Hypothesis eqb_const_refl : forall k, eqb_const k k = true.
 Lemma labels_eqb_refl ms : labels_eqb ms ms = true.
-Proof. induction ms as [|[i []] ms IH]; cbn; rewrite ?Nat.eqb_refl, ?Bool.eqb_reflx; auto. Qed.
+Proof. induction ms as [|i ms IH]; cbn; [reflexivity|]. now rewrite Nat.eqb_refl. Qed.
 Lemma eqb_refl :
   (forall A, eqb_ty A A = true) /\ (forall t, eqb_tm t t = true) /\ (forall G, eqb_ctx G G = true) /\
   (forall s, eqb_sub s s = true) /\ (forall d, eqb_data d d = true).

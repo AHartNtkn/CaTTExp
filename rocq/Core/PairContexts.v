@@ -206,8 +206,9 @@ Proof.
   { destruct (contraction cell all D) as [[[G' k'] l]|] eqn:c; [exists l|exfalso]; destruct (contraction_pairs D G k p) as [l' [c' _]]; rewrite c in c'; [congruence|discriminate]. }
   destruct found as [l c].
   assert (mG : mixed_ctx cell (same_name K T) G = true) by (apply andb_true_iff in ac as [ac _]; now apply pure_mixed_ctx).
-  unfold coh_, coherence. unfold contraction in c. rewrite c. eapply (by_row T).
-  - apply rows; [|cbn [deep_index index]; destruct (pdeep_contraction cell (same_name K T) name_refl _ _ _ _ _ pD c) as [pG pk]; now rewrite pG, (proj1 (pdeep_subst cell (same_name K T)) _ _ pA pk)]. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ c), mD, mG, mA, ac. reflexivity.
+  assert (ps : Side.is_pasting G = true) by (apply andb_true_iff in ac as [_ ac]; now apply andb_true_iff in ac as [ac _]).
+  rewrite (coh_pasting cell _ _ _ _ _ _ c ps). eapply (by_row T).
+  - apply rows; [|cbn [deep_index index]; destruct (pdeep_contraction cell (same_name K T) name_refl _ _ _ _ _ pD c) as [pG pk]; now rewrite pG, (proj1 (pdeep_subst cell (same_name K T)) _ _ pA pk)]. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ (full_pasting cell _ _ _ _ c ps)), mD, mG, mA, ac. reflexivity.
   - exact dA.
   - exact wD.
   - cbn [premises]. constructor; [|constructor]. constructor; [exact wG|exact dk].

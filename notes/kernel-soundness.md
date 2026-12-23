@@ -2259,6 +2259,8 @@ The criterion is A §1 for a head with a universal property stated by LIFT, as f
 
 ### 44.3 The standing constraint, and a check of the existing rules
 
+*This section is the one statement of the constraint. It is a condition on the rules of the kernel, to be met by the soundness proof of every rule that produces a term. It is not a condition on terms, no checker tests it, and the spec and the kernel sheet do not list it as part of (G-abs). A proof for a new term rule must say which of (a), (b) below it meets.*
+
 (G-abs) fixes the reading of a **term** judgment in Γ, g as a family functorial along the paths of G (step 3). That is the reading every term former already has: terms are maps out of the context object, and substitution of a moving point w := p must be sound. The pointwise reading is used only for **mark** premises at point variables: FULL-uni (and through it (INV-pt)), and the (GLB) premises. Marks are properties, so there the two readings agree on what they conclude.
 
 So the constraint is: **no rule may produce a term in a context with a point variable g whose soundness rests only on the pointwise reading.** The standard example is a path b → g at a generic point of a connected G. Over BZ, with (G-abs), it would give a section of the universal cover.
@@ -2275,7 +2277,7 @@ Every former, classified (check §3):
 
 (T-fill) at n = −1 and (T-ctr) are safe because their output is unique up to contractible choice at each instantiation. Families over G need not be constant.
 
-No existing rule violates the constraint. It is recorded beside the rule (spec §6.10) and in ledger E28.
+No existing rule violates the constraint. Ledger E28 points here.
 
 **(EQ-pt) against the criterion** *(history: (EQ-pt) is a lemma since 2026-12-23, row 53)* (row 53; `reviews/eq-pt-check-2026-12-22.md` §4). (EQ-pt) concludes a mark. The terms it makes available, v⁻ by (DES) and its cells, are unique up to contractible choice, since v is fully faithful and so the space of lifts (j, e) at each point is empty or contractible. That is clause (b). Its inputs j and e are terms at a generic point w, so they are already families along the paths of Core(W), as (G-abs)'s step 3 reads terms. At the test case BZ the rule produces no path b → w: its first premise fails there (Hom_⊤ = ⊤, Hom_{BZ}(b, b) = ℤ). Like (INV-pt), it moves information from Core(W) to W, and the full-faithfulness premise is what makes that sound. v⁻(w) is joined to the supplied lift j[w] by w ; v⁻ ≅ j[w] ; v ; v⁻ ≅ j[w], an `inv` cell, not a reduction.
 

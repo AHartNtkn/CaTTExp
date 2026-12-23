@@ -1,6 +1,6 @@
 # What the surface may identify, and why it adds nothing to the kernel
 
-*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", at the coordinator's request. Ledger S66, S99, S101. This is the one statement of the result. The proofs are in the notes cited in §4, and `conservativity-reduction.md` is the history of the search for them. New here, and **unread**: the proof of the collapse lemma (§3.1), the assembly (§3), the definition by typed congruence (§1), and the list of gaps between the pieces (§5). **Changed the same day:** an index context is compared literally, and the surface puts it in a normal form first (§1.1). This removes the restriction on legs, and Theorem G is no longer an input. Unread. §3.1 has been read.*
+*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", at the coordinator's request. Ledger S66, S99, S101. This is the one statement of the result. The proofs are in the notes cited in §4, and `conservativity-reduction.md` is the history of the search for them. §§3.1, 3.2, 3.4 and 3.5 have been read by another thread. **Unread:** an index context is compared literally, and the surface puts it in a normal form first (§1.1). This removes the restriction on legs, and Theorem G is no longer an input. §3.3 and §3.6 (gap marks) are unread too.*
 
 ## 0. In short
 
@@ -8,7 +8,7 @@ The surface lets a user treat two expressions as the same if they differ only by
 
 > **Claimed theorem.** Every surface derivation gives a kernel derivation of the same judgment, by inserting invertible cells. Any two ways to insert them agree up to an invertible cell, in every dimension. So the surface proves nothing new, and it hides no choice.
 
-**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). The new parts, except §3.1, have not been read by another thread (§6). Nothing except the unfolding of opaque definitions is machine-checked.
+**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). Sections 3.1, 3.2, 3.4 and 3.5 have been read. The normal form of an index, §3.3 and gap marks have not (§6). Nothing except the unfolding of opaque definitions is machine-checked.
 
 Interchange is never identified. That would be wrong already in dimension 3 (`surface-conservativity.md`, Proposition 4.6).
 
@@ -79,7 +79,7 @@ This is §§1–3.1 of the researchers' follow-up to round 6. It gives elaborati
 > **Collapse lemma.** Let w ≈ w′ by (A), (U), (D₀) and (ii), over a context P. Let σ be a substitution in T with w[σ] = w′[σ] literally. Let κ : w → w′ be a composite of whiskered coherences between ≈-equal words. Then κ[σ] is joined to the identity.
 
 *Proof [read: `reviews/surface-faithfulness-3-1-check-2026-12-23.md`, correct; its precisions C1, C2 and C4 are written in].*
-1. Take the atoms that occur in σ, and those in the types of these atoms, and so on. Replace them by variables, in their order of formation, with the same variable for literally equal atoms. The type of a new variable is the type of the atom with its atoms replaced. This gives a finite pure computad G and a substitution σ₀ : P → G of pure terms, with σ = σ₀ followed by the substitution that puts the atoms back. Literal equality is preserved, so w[σ₀] = w′[σ₀].
+1. Take the atoms that occur in σ, and those in the types of these atoms, and so on. Replace them by variables, in their order of formation, with the same variable for literally equal atoms. The type of a new variable is the type of the atom with its atoms replaced. Marks are forgotten in G and restored at the end, since no clause of ≈ reads a mark. This gives a finite pure computad G (loops, identity boundaries and compound boundaries are allowed in the follow-up's §1) and a substitution σ₀ : P → G of pure terms, with σ = σ₀ followed by the substitution that puts the atoms back. Literal equality is preserved, so w[σ₀] = w′[σ₀].
 2. In V_∞G each coherence in κ[σ₀] is an identity, by (ii), and a whiskered identity is an identity, by (U). So κ[σ₀] and 1_{w[σ₀]} are two raw cells with the same boundary and the same value, both with a constant decoration.
 3. Use (P) relative to that boundary, for the shape that consists of all the data of an invertible cylinder: the cell, its inverses and the cells of their evidence. So κ[σ₀] and 1 are joined as cylinders, and not only as cells. Step 4 of the conservativity argument needs this. Put the atoms back. ∎
 
@@ -100,9 +100,9 @@ Let F(a) ≈ F(a′) with a ≈ a′ in every argument. By induction the argumen
 | **(c) The bound telescope** Δ | BREP only: re-indexing, `r222-full-kernel.md` §3.6 | (F2) and (C2′) there |
 | **(d) The index context**, with its table | does not change (§1.1) | – |
 
-*(b), loops [new, unread].* Let B be a binder with lifting rules, and let κ : c ⇝ c be a loop of bodies that is joined to 1. Restriction along the universal cell of B sends B(κ) to κ and B(1) to 1, up to the β cells. So the restrictions of B(κ) and B(1) are joined. The lifting rule one level up lifts this to a join of B(κ) and B(1). The same works for spheres. So no separate functoriality of the lifting rule is needed. For FULL, the premise is first moved along the change (`reviews/fu-full-sub-parameters-check-2026-12-22.md`).
+*(b), loops [new, read: `reviews/surface-faithfulness-s3-reading-2026-12-23.md`].* Let B be a binder with lifting rules, and let κ : c ⇝ c be a loop of bodies that is joined to 1. Restriction along the universal cell of B sends B(κ) to κ and B(1) to 1, up to the β cells. So the restrictions of B(κ) and B(1) are joined. The lifting rule one level up lifts this to a join of B(κ) and B(1). The same works for spheres. This is the uniqueness half of the universal property for cells, in every dimension: (FU) at fixed parameters, `conservativity-reduction.md` §11, row 6. So no separate functoriality of the lifting rule is needed. For FULL, the premise is first moved along the change (`reviews/fu-full-sub-parameters-check-2026-12-22.md`).
 
-*(CYL-ind) is itself a binder,* since it binds its telescope in the type A. At a change of A and of the base d, compare the two terms ind(A; d) and ind(A′; d′) by ind over the same telescope: at the base point the comparison is comp, then d ⇝ d′, then comp⁻¹. *[New, unread.]*
+*(CYL-ind) is itself a binder,* since it binds its telescope in the type A. At a change of A and of the base d, compare the two terms ind(A; d) and ind(A′; d′) by ind over the same telescope: at the base point the comparison is comp, then d ⇝ d′, then comp⁻¹. The type used for this ind is that of cylinders between the two terms over the change A ⇝ A′. A and A′ have no moving gap mark, since they are types that the rule accepts, so this type has none either. *[New, read.]*
 
 ### 3.3 The types of atoms
 
@@ -118,10 +118,12 @@ The atom F(a°) has the type that T's rule computes, say B_F[a°]. The induction
 1. Choose a representative for each ≈-class of atoms in the derivation, with a cylinder from each member, unique up to join by §3.2. Let D be the computad with one variable for each class. Its types are decorated lifts of the values of the types.
 2. Each expression has a value in V_∞D, and ≈-related expressions have the same value. By (P) it has a decorated lift to HD, unique up to contractible choice.
 3. Put the elaborated representatives in for the variables. This is well typed by §3.3, and it is the elaboration t°.
-4. Two elaborations differ by the choice of lifts, which is contractible by (P), and by the choice of representatives, which is covered by §3.2. The two kinds of change commute, because the cylinders of atoms are natural in the word around them.
+4. Two elaborations differ by the choice of lifts, which is contractible by (P), and by the choice of representatives, which is covered by §3.2. The two kinds of change commute coherently. The square of a change of lift against a change of representatives is the action of a pure cell on a cylinder of its atoms. It is filled by (CYL-ind), with the word as the context. Spheres built from such squares are filled by (CYL-ind) one level up, as in row (a) of §3.2.
 5. A premise that is a mark is moved by (S-conj). A syntactic side condition holds for the elaborated arguments by Lemma 2 of §3.5. ∎
 
-### 3.5 Three facts that the assembly uses [new, unread]
+### 3.5 Three facts that the assembly uses [new, read]
+
+*Read in `reviews/surface-faithfulness-s3-reading-2026-12-23.md`: correct, its two additions are written in. The rows on the index and on (CYL-ind) in Lemma 2 have changed since.*
 
 **Typed steps.** *Why the index is not changed by ≈.* Suppose that ≈ were a congruence in the index too. Take the index Θ = (x, y, z, f : x → y, g, g′, g″ : y → z, α : g ⇒ g′, β : g′ ⇒ g″, k, τ : f ◃ (α ∗ β) ⇛ k), and Θ′ with (f ◃ α) ∗ (f ◃ β) in the type of τ. They are ≈ by (D₀). The leg over τ starts at P(f ◃ (α ∗ β)) for Θ, which contains one interchanger of p_f with α ∗ β. For Θ′ it starts at a value with two interchangers. The two values are joined in T by a splitting comparison, and they are not ≈. So if Θ is replaced by Θ′ in Λ_Θ c, and c is kept, the result is in general not typed, even in T_≈. A chain of one-argument steps would pass through such expressions, and nothing can be said about them. A typed congruence repairs this, but then the legs over τ are not identified. With a literal index and §1.1 there is neither problem. Every member of a chain is typed, and ≈-related expressions have ≈-related types, by induction on ≈.
 
@@ -155,7 +157,9 @@ The atom F(a°) has the type that T's rule computes, say B_F[a°]. The induction
 - If j has the member `inst k σ` at a clause, j⁺ has the member `inst k⁺ (σ, s′, c′)`. Here s′ is the cell that the clause of s″ names, and c′ is the comparison of s_k[σ] with s′ that c and the conversion give. The conclusion of k⁺ is at a variable, so after the substitution it is at s′ exactly as written.
 - A `plain` member is moved by conj.
 
-So a certificate in T_≈ becomes a certificate in T, in the same stages. ∎
+- *Any two pieces of evidence that the new templates give are joined.* The evidence at s″ is that at s_j moved along c, so the comparison is the old one moved along c, by (S-conj).
+
+So a certificate in T_≈ becomes a certificate in T, in the same stages. A checker that accepts j accepts j⁺. ∎
 
 ### 3.6 Gap marks that move [new, unread]
 
@@ -186,13 +190,14 @@ So a certificate in T_≈ becomes a certificate in T, in the same stages. ∎
 | 2 | (P) for (D₀): the resolution is contractible | `whisker-distribution-resolution.md`, `reviews/whisker-distribution-resolution-recheck-2026-12-22.md` | "Review the conservativity reduction proof" | argued, read, with a brute-force test of the main theorem in 48 cases |
 | 3 | Collapse lemma | §3.1 here | "Check kernel derivations and research answers" (`surface-faithfulness-3-1-check-2026-12-23.md`) | argued, read, precisions applied |
 | 4 | Change of a parameter: (CYL-ind) and (C1)–(C5) | spec §3.9, `cylinder-induction.md` | "Build comparison cells for closed binders", and others | a rule of T, and derived cells. Read |
-| 5 | Change of a body | `closed-binder-changes-under-binder.md` §1, and §3.2 here for loops | nobody | argued, **unread** |
+| 5 | Change of a body | `closed-binder-changes-under-binder.md` §1, and §3.2 here for loops | "Review the conservativity reduction proof" (`surface-faithfulness-s3-reading-2026-12-23.md`) | argued, read |
 | 6 | FULL: moving the premise | `reviews/fu-full-sub-parameters-check-2026-12-22.md` | its author is the reader of the original | argued, read |
 | 7 | Change of the bound telescope of BREP | `r222-full-kernel.md` §3.6 | two readers | sketch, read. Its core is Agda-checked at the 1-truncated level |
 | 8 | Change of the diagram on an index | `r222-full-kernel.md` §3.5, and the first half of §4.9 | two readers each | sketch and argument, read, fixes applied |
 | 9 | Normal form of an index (Lemma N) | §1.1 here, from (P) | nobody | argued, **unread** |
 | 10 | Unfolding of opaque definitions | `rocq/Kernel/Names.v` | honesty review | **machine-checked** |
-| 11 | Assembly, with Lemmas 1 and 2, and gap marks | §§3.3–3.6 here | nobody | argued, **unread** |
+| 11 | Assembly, with Lemmas 1 and 2 | §§3.4–3.5 here | "Review the conservativity reduction proof" (the same reading) | argued, read |
+| 12 | Computed types, and gap marks that move | §§3.3, 3.6 here | nobody | argued, **unread** |
 
 **Not inputs, although older tables list them.**
 - *Theorem R, and the soundness of (CYL-ind).* Faithfulness is a statement about derivations. (CYL-ind) is a rule of T, so the elaboration may use it whether or not a model is known. Theorem R says that T itself is sound. If (CYL-ind) were withdrawn, then row 4 would be lost. If T were inconsistent, the theorem would hold but say nothing.
@@ -208,13 +213,13 @@ These are places where one note's conclusion was not quite the next one's hypoth
 
 | # | Gap | What became of it |
 |---|---|---|
-| 1 | *Parameters against binders.* Step 3 of `conservativity-reduction.md` §11 says that the actions of formers are now a rule. (CYL-ind) moves only terms over the ambient context. It does not reach changes in a body, a bound telescope or an index context, although ≈ is a congruence there. The limit was known (`cylinder-induction-derivations-check` F4) but not in the table | closed by rows 5 and 7, and by §1.1 for the index. Row 5 needs a reader |
+| 1 | *Parameters against binders.* Step 3 of `conservativity-reduction.md` §11 says that the actions of formers are now a rule. (CYL-ind) moves only terms over the ambient context. It does not reach changes in a body, a bound telescope or an index context, although ≈ is a congruence there. The limit was known (`cylinder-induction-derivations-check` F4) but not in the table | closed by rows 5 and 7, and by §1.1 for the index. Row 5 has been read |
 | 2 | *Collapse lemma.* It was proved through a pasting target, and the steps that use it need every substitution, in every dimension | closed by §3.1, read |
 | 3 | *Loops against spheres.* Theorem G was stated for loops, and coherence in every dimension needs spheres | closed: (Σ_n), by induction on the index dimension. Not needed since §1.1 |
 | 4 | *One change against chains.* Theorem G treats one κ and one q, and a derivation can alternate | not needed since §1.1 |
 | 5 | *Untyped intermediate steps.* ≈ was defined on raw expressions, so a chain from t to t′ could pass through an expression that is not typed. At a change of an index it does | closed: the index is literal, and the surface normalises it (§1.1, §3.5) |
-| 6 | *Side conditions.* The rules have syntactic conditions, and the elaborated arguments contain inserted cells | closed by Lemma 2 (unread). Certificates for the fibration marks need an extra template for each template |
-| 7 | *Order of formation.* The nesting of formers is not invariant under ≈, because (U) can add an identity on a face, and the face can contain atoms | closed by Lemma 1 (unread) |
+| 6 | *Side conditions.* The rules have syntactic conditions, and the elaborated arguments contain inserted cells | closed by Lemma 2 (read). Certificates for the fibration marks need an extra template for each template |
+| 7 | *Order of formation.* The nesting of formers is not invariant under ≈, because (U) can add an identity on a face, and the face can contain atoms | closed by Lemma 1 (read) |
 | 8 | *Filler tables in ≈.* The definition of ≈ is older than the tables | tables are compared literally, and the elaborator has one (§1.1) |
 | 9 | *Gap marks.* (CYL-ind) excludes gap marks at positions that move, and congruence does not | closed by §3.6 (unread) |
 | 11 | *Model morphisms.* The types of their entries are computed from words in Δ, and Theorem G was never stated for them | the condition on (BREP-cone) in §1, point 2. §3.3 has one point for a reader |
@@ -224,7 +229,7 @@ These are places where one note's conclusion was not quite the next one's hypoth
 
 | # | Item | If it fails | Owner |
 |---|---|---|---|
-| 1 | **Readings:** §1.1 (Lemma N), §3.2 (b), §§3.3–3.6. In §3.3, the point on model morphisms | if §1.1 fails, Theorem G and its inputs are needed again, with item 4, and the user writes a comparison at some legs | "Review the conservativity reduction proof", which reads §3 |
+| 1 | **Readings:** §1.1 (Lemma N), point 2 of §1, §3.3 with its point on model morphisms, and §3.6 | if §1.1 fails, Theorem G and its inputs are needed again, with item 4, and the user writes a comparison at some legs | "Review the conservativity reduction proof", which reads §3 |
 | 2 | **The definition in the spec.** It should be the one of §1, with the literal index and the normal form | nothing fails, but notes can again use different relations | "Settle what the surface may identify" |
 | 3 | **Conditions on the table in spec §5.4,** (F1) to (T-1). They can go after the reading of §1.1, and with them the search in dimension 3 | they are superfluous, not wrong | "Settle what the surface may identify" |
 | 4 | **(Unit) for transfors at l ≥ 1.** *The statement as written is false,* and a repair is sketched in `layer-decomposition.md` §3. It matters only for the fallback | – | this thread, if the fallback is needed |

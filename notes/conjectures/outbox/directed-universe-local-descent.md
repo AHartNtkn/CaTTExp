@@ -1,0 +1,84 @@
+# Which local presentations can be eliminated?
+
+S139. Work with [literal raw image closure](directed-universe-mere-closure.md#one-change-to-the-closure-rule), with no temporary representatives in its two premises. Use either indexing convention of [the hierarchy note](directed-universe-hierarchy.md). The conclusions here concern admissible inferences using additional **closed** declarations.
+
+* Both generic premises can use arbitrary covers by actual groupoids, including a tower of dependent covers. The result translates back to literal closure, even for a directed middle object.
+* In the canonicity proof it suffices to realize the **decoded objects up to equivalence** along a cover. The base terms themselves need not be maps, even locally.
+* For unrestricted syntax one can remove the local option from the presentation checker altogether if a separate, much narrower inference on closed propositions is retained. This last variant is an extension. I have no derivation of that inference for arbitrary syntactic dependencies from literal closure alone.
+
+## 1. Elimination in both premises
+
+Write M(t) for membership of a family t over a groupoid S, namely inverse data for the relative image projection onto S. Two facts will be used.
+
+1. If u : Z → S is a cover of groupoids and M(u* t) holds then M(t) holds. By [the relative comparison](directed-universe-mere-closure.md#the-comparison), the representation image pulls back. The factorization of u through this monic image forces it to be all of S. The argument uses the image of u, with no section of u.
+2. Suppose a closed groupoid Z comes with u : Z → S and a presentation of the fibre of t at u(z) in the ordinary context z : 1 → Z. Transport it across the pullback comparison. Identity closure for the actual family u* t over Z gives M(u* t). Only this last step uses the generic derivation.
+
+Take b : B → P, q : A → B with P a groupoid and Fib(q). Suppose the first generic derivation can be made after a cover of P and the second after a cover of Core(B), with the point of B given by core inclusion. More precisely, at the generic point of each covering groupoid require an ordinary substitution for the local list over the projected point. The substitution only has to run in this direction. It can even be replaced by a fresh presentation there. The covers and maps are actual closed data.
+
+Use 1 and 2 for b and for the restriction of q to Core(B) separately. This gives
+
+    M(b)             M(q restricted to Core(B)).
+
+Now check the original unmodified diagram. At the generic x : 1 → P pull back the first result to present B_x as a single external slot. At the generic y : 1 → B factor y through Core(B), using the groupoid source 1, and pull back the second result to present A_y the same way. Keep the original fibration data on q. Literal closure gives the requested M(q ; b). Thus at most three ordinary declarations suffice. A cover of the total of q or a chosen representative over B never enters the calculation. In particular applying a groupoid rule to the directed B would have been a typing error.
+
+This eliminates a whole finite sequence of such declarations. Substitute the derived inverse terms for the new proof heads in each later diagram and premise, in order. A tower of actual groupoid covers can be replaced by its composite, since covers compose. If the next cover is given after refinement, compose with the refinement first. No uniform length bound on those finite towers is needed.
+
+## 2. It suffices to realize the decoding
+
+Consider a temporary parameter in the [saturated term model](directed-universe-raw.md#1-adjoin-witnesses-on-the-syntactic-side-only). It asks for a point of the representation groupoid of an object T(z) in the context of a generic z : 1 → Z. Typically T(z) is the fibre of an earlier closed diagram at a term x(z). Suppose there are
+
+* a cover v : Z′ → Z and a genuine family D → Z′,
+* a comparison D_w ≃ T(vw) in the context w : 1 → Z′.
+
+There need be no identification of x(vw) with the value of any map. In that point context the original image inverse gives mere membership of T(vw). Transport it to the external slot D_w. Apply **literal identity closure** to D → Z′. The representation projection R_F(D) → Z′ is now a cover. At its generic point the tautological representative of D_w transports to a representative of T(vw). This extends the actual cover and the substitution for the entire preceding list. The extra declaration is closed, so later steps can use it. The induction starts over the original parameter groupoid, or over 1 for readout.
+
+Equivalently it suffices that the term giving the **completed code** agree after refinement with an actual map into the completed core. One direction uses the universal decoding. In the other, the identity instance just proved classifies D over Z′, and uniqueness with the decoding comparison identifies its code at the generic point. In this equivalence one is allowed those auxiliary literal instances.
+
+For example, if a base has the form V × L and its family comes by pullback from V, it suffices to realize the V coordinate. An arbitrary term of type L may be left untouched. For a constant family even that coordinate disappears. Also a term built by applying a known uniformly classified operation to realized inputs can be realized by composing the maps into its parameter object and using its decoding law. An equality of the original tag terms is irrelevant.
+
+For the more general local lists of [the local variant](directed-universe-raw.md#4-a-raw-rule-with-local-presentations), the requested point may be of an arbitrary merely inhabited groupoid. If that groupoid is the fibre of a supplied cover up to equivalence, the same substitution works directly. A supplied family of groupoids with only a generic proof of mere inhabitation needs a uniform cover argument. Section 3 supplies it.
+
+## 3. A derived test for closed monic maps
+
+Let m : P → S be a closed monic map of groupoids. Suppose the ordinary syntax in the declaration prefix supplies a lift of s in the context s : 1 → S. **Literal closure proves that m is invertible.** This is a consequence of the new size scheme, not a citation of a point test from the old kernel. The [current sheet](../../../spec/03-invertibility-markings.md) explicitly excludes general tests at generic points.
+
+Here are details of the relative version of the [tree argument](directed-universe-raw.md#2-a-proposition-detected-by-smallness). Use a completed family D → C at a fixed generation with the point represented. Work with groupoids over S. Take A over S of labels (s,a) with D_a a groupoid and with inverse data for
+
+    P_s × D_a → P_s.
+
+Write E → A for the branch family with fibre D_a. These properties are formed over S × C by relative function objects and inverse tests. Over P the groupoid A is equivalent to the point in that slice. Indeed P ×_S P → P is an equivalence, so the labels there classify contractible groupoids with the contraction property. The point label and univalence give the contraction as a comparison of families.
+
+For X over S let B(X) have fibre the sum over a in A_s of Fun(E_a,X_s). Use the based first signature with carrier X over S, groupoid datum, node B(X) → X over S, map c : P → X over S and a path between c on the first projection and the second projection on P ×_S X over S. These are ordinary signatures. For the source B(X) take a last carrier V with legs V → A and V ×_A E → X and the comparison of the two maps to S. The extension uses the fixed E → A. The comparison ends in the fixed S and its source is the same extension. The pullback P ×_S X is a limit with the varying X in a target. For the groupoid datum use the free-groupoid entries of [the sheet](../../../spec/kernel-summary.md#the-core-ch-6-69) over the images of the universal arrow under X → S, with the specified invertibility in S. Both the underlying inverse witnesses and their compatibility with the prescribed ones are properties. All object coefficients used here are fixed before forming the first structure. No bound on A or S is used.
+
+Write W for this carrier and N for its node. Over P, W and B(W) are contractible by the path entry and the label calculation. Hence B(W) has the same contraction entries and N is a structure map when the node on B(W) is B(N). Uniqueness at W and the node equation give an inverse to N over S, just as in the absolute calculation.
+
+The assumed generic lift gives W_s ≃ 1 in its point context. Identity closure on W → S therefore supplies a completed code **over S**. It gives a section a of A and an equivalence e : a* E ≃ W over S. Write n = N(a,e) for the resulting section of W. Form J over W with fibre
+
+    Fun(Path_{W_s}(w,n_s), P_s).
+
+Its projection j is monic and is invertible after restriction to P. To give the node on J, pull back B(j) followed by N against n over S. There the inverse of N identifies the family of children with (a,e). Thus the children into J, after identification of branch objects, give a map into J over e. Evaluate at the inverse image of n under e. This yields a point of J above n with its path. Apply its function to that path to obtain a map of this pullback into P over S. Transposing along the relative path family gives the node lift. Equip J with the contraction entries over P and use initiality to obtain W → J splitting j up to equivalence. At n this gives a section of P → S, proving the claim. All of these operations use the single based algebra W. No claim that taking a fibre preserves arbitrary initial algebras is needed.
+
+In particular a closed map of groupoids with a generic proof of mere inhabitation of its fibres is a cover. Apply the result to its relative image. This also closes the last case of §2 when the **groupoid of choices itself** is realized by a family over a refinement.
+
+## 4. Isolating what remains
+
+A generic derivation can still give just
+
+    z : 1 → Z  ⊢  x(z) : 1 → C
+
+with C the completed core, without exhibiting a family over any cover of Z. Applying §3 to a supposed graph of x would require precisely the missing closed object over Z × C. Taking a product of the representation fibres over C would require a section of the raw cover. The [discrete presentation](directed-universe-mere-closure.md#one-change-to-the-closure-rule) rules that out in general. This is an obstruction to that proposed proof, not a proof of nonadmissibility. Reapplying §3 while z is still free also fails the closed declaration check.
+
+There is a smaller **alternative scheme** if one wants the unrestricted raw diagrams and the relative readout proof while keeping the literal presentation checker. Allow the following additional closed proof declaration only.
+
+    P a closed proposition, with its subterminality proof
+    r₁,…,r_n a finite dependent list of points of earlier representation fibres
+    in the preceding point contexts, with the pulled-back membership proofs
+    r₁,…,r_n ⊢ p : 1 → P
+    ─────────────────────────────────────────────────────────────────────
+    append a point of P
+
+The list is restricted to the actual representation projections of the earlier image declarations, including any seed. There is no elimination to a choice of representative or to an arbitrary groupoid. The local variant already derives this rule by the absolute tree applied to P. Conversely the single new proof rule suffices for the readout of [§1 of the raw note](directed-universe-raw.md#1-adjoin-witnesses-on-the-syntactic-side-only). Take the proposition of comparisons at the old observation boundary and abstract the finite witness support as there. No tree, classifier or local presentation is needed for this final step with the new rule.
+
+**Check of the additional proof declaration.** In the full model the finite tower has points successively by the hypotheses and the body supplies P. In the relative gluing proof interpret the earlier prefix first. Each new local parameter can be instantiated at a semantic point of its representation fibre because the earlier glued image projection is invertible. The point includes its syntactic comparison in the enlarged syntax. Interpreting the body gives a semantic point of P. Its image and the prescribed new syntactic proof agree in G(P_s), since G preserves the terminal object and the diagonal equivalence expressing subterminality. This lifts the specified proof in the comma. It is a closed head, so the old constant-cylinder argument applies. The extra proof declarations generate no further representation fibres. The usual finite-support argument therefore still applies to the enlarged system.
+
+This locates a precise fallback. For the covered instances of §§1–3 use literal closure. For general relative canonicity one can keep either the existing local option or just the closed proposition inference. The latter suffices for readout. No implication from that inference to arbitrary local **presentations** is claimed. Establishing the unrestricted elimination in the literal system remains open.

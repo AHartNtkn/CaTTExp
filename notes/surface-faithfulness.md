@@ -253,7 +253,7 @@ Nothing has become opt-in. The one place where the user sees more than before is
 
 | # | Item | Owner |
 |---|---|---|
-| 1 | Rocq, over the kernel without marks. Done for arrows: T_≈ with (i), (i′) and (ii), substitution, the collapse lemma (from (P) and Lemma 3′) and Lemma N (from typed lifts), in `rocq/Core/SurfaceTheory.v`, `SurfaceClauses.v`, `Collapse.v` and `IndexNormal.v`. Left: (u), (i≡), (i) for cells of type ≡ and mixed whiskers, and (ii) for coherences u ≡ v with condition 2 | "Verify coherence for homwise Steiner diagrams" |
+| 1 | Rocq, over the kernel without marks. Done for arrows: T_≈ with (i), (i′) and (ii), substitution, the collapse lemma (from (P) and Lemma 3′) and Lemma N (from typed lifts), in `rocq/Core/SurfaceTheory.v`, `SurfaceClauses.v`, `Collapse.v` and `IndexNormal.v`. Left: (u), (i≡), (i) for cells of type ≡ and mixed whiskers, and (ii) for coherences u ≡ v with condition 2 and for coherences u → v over contexts with entries of type ≡ | "Verify coherence for homwise Steiner diagrams" |
 | 2 | (β) as a strict law: a proof that identifying the two ends of (coh-β) is faithful, or a reason it is not | SID |
 | 3 | (NF′) for words with cells of type ≡, mixed whiskers, (u) and (i≡), and deciding (ii) with condition 2 | SID. One sort and two rewrites more. `equal_iff_nf` should extend unchanged |
 | 4 | (C1)–(C5) from the derived induction | author of `invertible-cells-by-coherence.md` |

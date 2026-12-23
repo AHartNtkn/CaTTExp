@@ -1,4 +1,4 @@
-(* T_≈ of Core/SurfaceClauses.v in the kernel's own table, over x, y, f : x → y *)
+(* T_≈ of Core/SurfaceClauses.v in the table of ContractExamples.v (the kernel without structures), over x, y, f : x → y *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.SurfaceTheory Core.SurfaceClauses.
 From CaTTExp Require Core.Words Core.ContractExamples.

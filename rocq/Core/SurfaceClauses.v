@@ -16,9 +16,16 @@
    - (ii) a coherence u → v of T with u ≈ v over its context, and the identity of u;
    - (i′) two pure terms with the same value in V_∞. V_∞ is not formalized, so
      [same_value] is a parameter.
-   Each is taken with every substitution of the right length. The note takes those typed
-   in T_≈. The clauses about cells of type ≡, that is (u), (i≡), the rest of (i), and (ii)
-   for coherences u ≡ v with its condition on the pattern, are not here. *)
+   Some of this is wider than the note. Each clause is taken with every substitution of
+   the right length, where the note takes those typed in T_≈, and (i) does not ask that G
+   is a context. In (ii) the ends are any pure terms, where the note asks for words. With
+   the true V_∞ in (i′) this should add nothing, but [same_value] is a parameter, so it
+   is not proved.
+
+   Not here are the clauses about cells of type ≡: (u), (i≡), the rest of (i), and (ii)
+   for coherences u ≡ v with its condition on the pattern. Clause (ii) for coherences
+   u → v over a context with entries of type ≡ is not here either. Those are formers of
+   the coherence rule and not [coh], so [clause_unit] does not reach them. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Words Core.SurfaceTheory.
 Import ListNotations.

@@ -1,4 +1,4 @@
-(* Core/Words.v in the kernel's own table, with atoms that are not variables:
+(* Core/Words.v in the table of ContractExamples.v (the kernel without structures), with atoms that are not variables:
    x, y, c : x ≡ y, z, d : y ≡ z, and the arrows |c|, |d| and |c ; d|, which are
    formers of the coherence rule for ≡. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.

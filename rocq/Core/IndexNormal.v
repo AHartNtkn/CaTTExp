@@ -48,7 +48,10 @@ Qed.
 (* ** The normal form is an index context with the same boundary values *)
 Hypothesis lift_typed : forall G D A B t, ok_ctx G -> ok_ctx D -> same_ctx G D -> ok_ty D B -> same_ty G A D B -> ok_tm G t A ->
   ok_tm D (lift D B (value G t)) B * (value D (lift D B (value G t)) = value G t).
-(* An entry of a declared type is typed over the normal form as well *)
+(* An entry of a declared type is typed over the normal form as well. This is empty for a
+   table without declared types, such as the kernel's. For other tables it is a real
+   restriction, and it can fail: the normal form may change the type of a variable that
+   s uses, and then tformer k ix s need not be typed. *)
 Hypothesis declared_typed : forall G D k ix s, ok_ctx G -> ok_ctx D -> same_ctx G D -> ok_ty G (tformer k ix s) -> ok_ty D (tformer k ix s).
 
 Lemma same_shape G D A B : same_ty G A D B -> has_arrows A = has_arrows B /\ of_cells A = of_cells B.

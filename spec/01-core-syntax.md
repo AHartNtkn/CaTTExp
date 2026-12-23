@@ -48,10 +48,10 @@ Terms   t, u ::= … | Full(L; x. Π) | ι | pr(q) | ⟨h : W → L; π⟩ | ε_
 Terms   t, u ::= … | abs(G, q, r; g. t : A) | β_t        and their (LIFT) analogues at higher levels
 ```
 
-**Invertible cells, and the binder (ind)** (chapter 3, §3.2). The type t ≡ u stands beside t → u. The fourth binding former is its induction rule, whose motive A binds b and c.
+**Invertible cells, and the binder (ind)** (chapter 3, §3.2). The type t ≡ u stands beside t → u. The fourth binding former is its induction rule, whose motive A binds b, c, and elements q of a list Q of fibration types about b, which is usually empty.
 ```
 Types   A, B ::= ⋆ | t →_A u | t ≡_B u | Q            Q a fibration type
-Terms   t, u ::= … | refl_a | ind(B, a, b. c. A; d; b₀, c₀) | comp(B, a, b. c. A; d) | path(t; w) | path°(t; w)
+Terms   t, u ::= … | refl_a | ind(B, Q, a, b. q. c. A; q₁; d; b₀, q₀, c₀) | comp(B, Q, a, b. q. c. A; q₁; d) | path(t; w) | path°(t; w)
 ```
 w is a witness, from the table of chapter 3, §3.2. Moving a term along a ≡-cylinder of parameters, (CYL-ind), is derived from ind.
 
@@ -74,7 +74,7 @@ Terms   t, u, e ::= … | πᵢ(e) | inst(e; δ) | fib_j(𝒞; σ)
 | ᾱ, E_α of (FULL-lift) | the data of the sub-object, W, the parallel cells u, u′ with their iterated faces, and the cell lifted | u and u′ fix the type of the cell lifted |
 | abs, β_t of (G-abs), and their (LIFT) analogues | G, q : Y → G, r : P → Y; the section t over Γ, g and, at higher levels, the two sections of P → Y that are joined | the type of t over Γ, g, and the two sections with their types |
 | refl_a | a | the type B of a |
-| ind, comp | B, a, A over (b : B, c : a ≡ b), d, and b₀, c₀ | B and a fix the context of A. The type of d is A[a, refl_a]. `ind(A; d; b₀, c₀)` abbreviates the full form |
+| ind, comp | B, Q, a, A over (b : B, q : Q(b), c : a ≡ b), q₁, d, and b₀, q₀, c₀ | B, Q and a fix the context of A. The type of d is A[a, q₁, refl_a]. `ind(A; d; b₀, c₀)` abbreviates the full form |
 | path(t; w), path°(t; w) | t and w | the type a → b of t. In `data(s, s′; l, r)` the four terms have their types. In `cmp` and `coh` nothing is added, because t shows which former it comes from |
 | f ∘ ⟪L, g, R⟫ | L, R, f : (L, Y, R ▸ Z), g : (P ▸ Y) | the blocks L, P, R and the objects Y, Z are written. For cells, so are their faces (chapter 8, §8.1) |
 | πᵢ(e), inst(e; δ) at a fibration type (chapter 3, §3.9) | the fibration type of e; the clause i; the arguments δ | the type and the clause fix the context that δ is a substitution into |

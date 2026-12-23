@@ -22,9 +22,9 @@ A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow typ
                                          For ≡, B is ⋆, an arrow type or a type ≡, or t and u are parallel multimaps.
 
 (refl)   a : B                                                       ⟹  refl_a : a ≡_B a
-(ind)    Γ, b : B, c : a ≡_B b ⊢ A,   d : A[a, refl_a],
-         b₀ : B,   c₀ : a ≡_B b₀                                     ⟹  ind(A; d; b₀, c₀) : A[b₀, c₀],
-                                                                         comp(A; d) : ind(A; d; a, refl_a) ≡ d
+(ind)    Γ, b : B, q : Q(b), c : a ≡_B b ⊢ A,   q₁ : Q(a),   d : A[a, q₁, refl_a],
+         b₀ : B,   q₀ : Q(b₀),   c₀ : a ≡_B b₀                       ⟹  ind(A; d; b₀, q₀, c₀) : A[b₀, q₀, c₀],
+                                                                         comp(A; d) : ind(A; d; a, q₁, refl_a) ≡ d
 (path)   t : a → b,   w a witness for t                              ⟹  path(t; w) : a ≡ b,    path°(t; w) : |path(t; w)| ≡ t
 ```
 
@@ -33,7 +33,7 @@ A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow typ
 |c|    := ind(a → b; 1_a; b, c)              for c : a ≡ b between objects, arrows or multimaps
 Inv(t) := (c : a ≡ b, d : |c| ≡ t)           for t : a → b
 ```
-|c| is the arrow that underlies c, and 1_a is CaTT's identity coherence. An element of Inv(t) says that t is invertible. It is a telescope of two entries.
+|c| is the arrow that underlies c, and 1_a is CaTT's identity coherence. Between multimaps the arrow and the identity are taken at a gap g, and |c|_g is defined at every g (chapter 8, §8.1). An element of Inv(t) says that t is invertible. It is a telescope of two entries.
 
 **How invertibility is written in this spec.** "t is `inv`", "t inv" and "t inv by e" mean that an element e of Inv(t) is given. An entry (x : a → b)^{inv} of a context stands for three entries: x : a → b, c : a ≡ b, d : |c| ≡ x. A substitution into such an entry supplies a term t **and** an element of Inv(t). A comparison cell written t ≅ u, or "t → u `inv`", is an arrow with an element of Inv, or a cell of type ≡, whichever the place asks for. The two are interchangeable by |·| and (path).
 
@@ -42,7 +42,7 @@ A **witness** says why t is invertible. There is one form for each primitive sou
 | Witness | For t |
 |---|---|
 | `coh` | a coherence κ : t → u of the coherence case (chapter 2), (SLOT-coh) of chapter 8 included |
-| `cmp` | a comparison cell of a former, that is, a cell by which the former states that its universal property holds: β, cone, ε, E and β_t of chapters 6, 7 and 9, and those of (DESC), (FIB-tr) and (LOC-fib). **Not** included, because they are not invertible in general: the lift of (tr-lift) at k = 0, the cell λ_c of (FIB-tr), and the counit of a fibration |
+| `cmp` | a comparison cell of a former, that is, a cell by which the former states that its universal property holds: the comparison cmp θ of (LIFT) at every row and level (β, ε, E and β_t among them; chapter 7, §7.1), the cells cone_h, u and w of BREP (chapter 9, §9.3), and the comparisons of (DESC₀) and (DESC-univ), under the premises of those rules (chapter 9, §9.2). **Not** included, because they are not invertible in general: the lift of (tr-lift) at k = 0, the cell λ_c of (FIB-tr), and the counit of a fibration |
 | `lift(i)` | the lift of θ at a row of (LIFT), at level k ≥ 1, with i : Inv(θ), componentwise if θ is a tuple |
 | `data(s, s′; l, r)` | any arrow t : a → b, with s, s′ : b → a, l : s ; t ≡ 1_b and r : t ; s′ ≡ 1_a |
 | `const` | the maps of (A1) and (C1′), and the squares of the two connections, (CONN) (chapter 8) |
@@ -53,10 +53,10 @@ A **witness** says why t is invertible. There is one form for each primitive sou
 ### Conditions
 
 - **(coh)** is chapter 1's rule, at arrow types only. The context Δ has arrow variables only, and no ≡, refl, ind, comp or path occurs in its type.
-- **(ind)** b and c are fresh, and a and B do not mention them. With both ends fixed, every c : a ≡ a would be refl. ind binds b and c in A. Like the other binding formers it may occur in the substitution of a coherence, and never in its context or type.
+- **(ind)** b, q and c are fresh, and a and B do not mention them. With both ends fixed, every c : a ≡ a would be refl. ind binds b and c in A. Like the other binding formers it may occur in the substitution of a coherence, and never in its context or type.
 - **The motive A** is a cell type (→ or ≡), a multimap type, or a fibration type (§3.9). It is not ⋆. Nothing is lost by that: the constant object d with comp := refl satisfies the rule at ⋆, and any other value would be ≡ to d (`notes/canonicity-without-marks.md` Prop. 4).
 - **Formers with labels in the motive** are allowed. Maps W → A\ᵐC are the maps z with □_z invertible, naturally in W, and that test is invariant under equivalence (`notes/reviews/core-at-label-mix-check-2026-12-23.md`).
-- **Entries with a fibration structure.** If b : B carries elements of fibration types, they move with it: the premise gives d at one choice of them, and ind gives the conclusion at any choice at the end b₀. This clause is primitive. It says that the five fibration types are properties, and it rests on Theorem P (§3.9). When A is a fibration type there is no comp, since its type cannot be written.
+- **Entries with a fibration structure.** Q(b) is a list of fibration types about b (§3.9). It is usually empty, and then we write ind(A; d; b₀, c₀). If b carries elements of fibration types, they move with it: the premise gives d at one choice q₁ of them, and ind gives the conclusion at any choice q₀ at the end b₀. This clause is primitive. It says that the five fibration types are properties, and it rests on Theorem P (§3.9). When A is a fibration type there is no comp, since its type cannot be written.
 - **(path)** In `data`, l and r are ≡-cells, and s and s′ need not be equal. With arrows in their place every adjunction would be an equivalence.
 - **Labels, not types, in signatures and indices.** No entry of a signature (chapter 9, §9.3), of an index (chapter 6) or of a pasting context has type ≡. An entry that should be invertible is an arrow with a **label** `inv`, `ps` or `mix`, at the places that the rule in question allows. The context that the former works in is *computed* to contain the entries of Inv(x), Inv(□_x) or Inv(□_x) at the gap (§3.4, chapter 8). In an index, labels are on variables of positive dimension: on an object variable a label would make any two objects ≡. In a signature an entry S ≡ T between objects would give A ≡ B for all A and B.
 - **One labelled context is read by a side condition.** In the planar pasting contexts of (SLOT-coh) a cell variable may have the label `inv`, and the side condition collapses it (chapter 8, §8.1). A substitution supplies an element of Inv(x[σ]) for each such x. This is the only place where a rule reads a label about a variable.
@@ -90,7 +90,7 @@ The lemmas in this table are proved in `rocq/Design/InvertibleCells.v` from the 
 | Inv(t) has an element iff t has finite inverse data | `Inv_of_data`, `data_of_Inv` | inv-intro, (DES) |
 | An inverse is invertible | `Inv_inverse` | (DES-inv) |
 | A composite of invertible cells is invertible: an operation-case coherence is, if g[γ] is for every top generator g | `Inv_comp` | (OP-inv) |
-| A Gray cell g[γ] is invertible if some factor of positive dimension is, or if all factors have dimension 0 and one is | `Inv_factor` | (INV-fac), (INV-obj) |
+| A Gray cell g[γ] is invertible if some factor of positive dimension is, or if all factors have dimension 0 and all of them are | `Inv_factor` | (INV-fac), (INV-obj) |
 | t ≡ t′ carries Inv(t) to Inv(t′) | `Inv_conj` | (S-conj) |
 | An inverse that was supplied is ≡ to the derived one | `supplied_inverse` | the computation of projections |
 

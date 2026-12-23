@@ -216,7 +216,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "b10c95666608"
+read = "9ce887996544"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [

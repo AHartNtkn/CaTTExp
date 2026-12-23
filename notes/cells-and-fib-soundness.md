@@ -42,6 +42,8 @@ Each step is an equivalence of spaces over the previous one, so the composite is
 
 ### 1.3 The `grpd_k` datum on a carrier
 
+> *In the spec's version (2026-12-23)* the clause for arrows leaves out carriers with the datum, so this fix is not needed there (`cells-of-structures.md` §5.2).
+
 - Core(Y) = ∀(X; ι : X → Y; Inv(ev₁)). Its Φ₀ = (ι) has U₀ = Y. The datum has a source C₁X, which is not linear, and it is a property of the carrier, so the recursion of §5.1 gives it no component.
 - With nothing at the datum, a k-cell of structures on a groupoid W is any k-cell κ : W → Y. Its lift would be a k-cell W → Core(Y). But Core(Y) is a groupoid, so every such cell is invertible.
 - For W = ⊤ and a non-invertible 1-cell of Y, (lift) fails.

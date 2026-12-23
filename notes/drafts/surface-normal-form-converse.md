@@ -1,6 +1,6 @@
 # Words that are ≈ have one normal form
 
-Status: argued in full on paper and read once (`reviews/surface-normal-form-converse-check-2026-12-23.md`), and proved in Rocq over the kernel's table with definitions, assuming (V) below (`kernel_surface_words` in `rocq/Core/KernelFaithful.v`; §8 says where the two differ). With `kernel_read_equal` it says that comparing normal forms decides ≈ between typed words over variables (`kernel_words_iff`). So a refusal by comparing normal forms is then right as well.
+Status: argued in full on paper and read once (`reviews/surface-normal-form-converse-check-2026-12-23.md`), and proved in Rocq over the kernel's table with definitions, assuming (V) below (`kernel_surface_words` in `rocq/Core/KernelFaithful.v`; §8 says where the two differ). With `kernel_read_equal` it says that comparing normal forms decides ≈ between typed words of one sort, in a context in which the ends of each variable are, up to ≈, typed words over the variables (`kernel_words_iff`; `rocq/Core/KernelWordsExample.v` meets all its hypotheses for x and c, d : x ≡ x). The theorem below, from ≈ to normal forms, needs neither condition. So a refusal by comparing normal forms is then right as well.
 
 > **Theorem.** Let Γ be a context of T_≈, and v, w words over Γ (`word` in `Core/SortedWords.v`). If v ≈ w in T_≈, then v and w have the same normal form.
 

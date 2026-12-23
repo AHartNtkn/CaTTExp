@@ -269,6 +269,7 @@ Core/SurfaceWords.v
 Core/SurfaceArrows.v
 Core/SurfaceFaithful.v
 Core/KernelFaithful.v
+Core/KernelWordsExample.v
 Core/KernelPlanarExamples.v
 Core/GapDefect.v
 Core/PlanarOrderExamples.v

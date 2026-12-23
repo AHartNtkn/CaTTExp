@@ -1,6 +1,6 @@
 # The extended carrier X.N without fibrations, and exponentiable functors
 
-*2026-12-23, ledger S126. By "Make the kernel uniform in CaTT style", after `wanted-results-literature-compared.md` §2.3 (row B30). Argument level. **§§1 and 2 are read and hold** (`reviews/extension-by-comma-check-2026-12-23.md`), and the clause of §1 is on the sheet, §6, with §2 as (ext) in §11. In what follows "now" and "the present clause" mean the sheet before that change. §3 is read and holds given the lemma on initial functors. That lemma is Theorem 7 of `literature-rows-written-out.md`, unread. f ; g is f first.*
+*2026-12-23, ledger S126. By "Make the kernel uniform in CaTT style", after `wanted-results-literature-compared.md` §2.3 (row B30). Argument level. **§§1 and 2 are read and hold** (`reviews/extension-by-comma-check-2026-12-23.md`), and the clause of §1 is on the sheet, §6, with §2 as (ext) in §11. In what follows "now" and "the present clause" mean the sheet before that change. §3 is read and holds given the lemma on initial functors. That lemma is Theorem 7 of `literature-rows-written-out.md`, read and right (`reviews/initial-functors-and-quillen-check-2026-12-23.md`). f ; g is f first.*
 
 ## 0. Result
 

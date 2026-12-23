@@ -397,6 +397,8 @@ So each option makes one hom native and gets the other from an extra rule family
 
 ### 4.7 Universes (not on the current plan, but they affect the long term)
 
+*Since 2026-12-23 a universe is a research goal (S139 in `open-issues.md`).*
+
 - **P.** A universe U : ⋆ of small ω-categories is an ω-category whose cells are functors and pseudo transformations. That is the same *kind* as the ambient, so "ωCat : ωCat" is at least kind-correct (modulo size).
 - **L.** Objects are ω-categories, but ωCat_lax is an oriented category, not an ω-category. So a universe *object* can only be the pseudo one.
   - Elementwise reasoning inside U would give pseudo naturality while the ambient gives lax: a mismatch.

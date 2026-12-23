@@ -2,7 +2,7 @@
 
 *Reassessed 2026-12-16, after the two-tier switch, FULL, SUB, the classifier results and chapter 8's head removal: §7. The table below is updated to match.*
 
-*Thread "Revisit trust policy, split_F and the universe cost". Prompted by point 5 of the external review Anthony forwarded on 2026-12-16: without a universe the system cannot form presheaf categories, the Yoneda embedding, or Set and Grpd as objects, and families defined by recursion on ℕ must go through DESC and fibrations. No universe is proposed here: "no universes, ever" is project standard 5. This note measures the trade-off so it can be judged on evidence. Background: spec §0.2, chapter 8, chapter 9; `universe-free-principles.md` (what a universe does, and the two rules that replace its jobs).*
+*Thread "Revisit trust policy, split_F and the universe cost". Prompted by point 5 of the external review Anthony forwarded on 2026-12-16: without a universe the system cannot form presheaf categories, the Yoneda embedding, or Set and Grpd as objects, and families defined by recursion on ℕ must go through DESC and fibrations. No universe is proposed here: when this was written, project standard 5 was "no universes, ever". That changed on 2026-12-23, and a universe is now a research goal (S139 in `open-issues.md`). This note measures the trade-off so it can be judged on evidence. Background: spec §0.2, chapter 8, chapter 9; `universe-free-principles.md` (what a universe does, and the two rules that replace its jobs).*
 
 ## 0. Result
 

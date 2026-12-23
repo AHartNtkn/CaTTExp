@@ -14,7 +14,7 @@ Rejected designs, history and review reports are in `notes/`, and not here. A ch
 
 | # | File | Contents | Layer |
 |---|---|---|---|
-| 0 | [`00-principles.md`](00-principles.md) | No universes; universal properties witnessed by cells; lax by default; the kernel/surface split | both |
+| 0 | [`00-principles.md`](00-principles.md) | No universe yet; universal properties witnessed by cells; lax by default; the kernel/surface split | both |
 | 1 | [`01-core-syntax.md`](01-core-syntax.md) | Pasting shapes, contexts, types, terms, substitution, the coherence rule, the syntax of signatures and their structures, the table of operation symbols | kernel |
 | 2 | [`02-lax-core.md`](02-lax-core.md) | The lax core L (two-tier: directed interchange across objects, decided in the free Gray-enriched category 𝔉) | kernel |
 | 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | The type t ≡ u of invertible cells, by the coherence rule over contexts that contain them; `inv`, `ps`, `grpd_k`, `trunc n` as data; pseudo = L + invertibility (Theorems 3.5.1, 3.5.2) | kernel |

@@ -38,9 +38,10 @@ How to read the second column:
 | (SORT), bases and base parts | not an assumption | conditions on a signature |
 | labels `ps`, `mix` and `inv` on operations | **derivable, new** | `signatures-reduced.md` §2 |
 | label `inv` on a (CELL) | model | Theorem 2.1, as above |
-| (PAR), nested signatures | **sketch of a derivation, new** | `signatures-reduced.md` §3 |
-| `acc`: colimits | follows with (PAR) | a colimit is an initial model |
-| `acc`: ⊗ and × | untried | ⊗ is an initial model whose entry has two sorts as inputs, so this is not the case of (PAR) |
+| (PAR), nested signatures | **derivable, new**, for boundaries that use the nested object through its recursor | `signatures-reduced.md` §3.2. Other boundaries: open attempt, this thread |
+| `acc`: colimits and ⊗ | **derivable, new** | they unfold into entries out of `lim` objects (`signatures-reduced.md` §3.1) |
+| `acc`: × | **derivable, new**, but for P × (U ⊗ V) | the same. That case needs × in `acc` or a label `mix` with sorts in the second block |
+| `acc`: homs and cotensors of the above | **derivable, new**, with the condition of (PAR) | `signatures-reduced.md` §3.2 |
 | `lim`: V_d(F) | needed for `linv_p` on sorts only | |
 | labels of indexes | needed to state pseudo limits | the marked cotensor uses them |
 | filler tables, (FIL) | not an assumption | conditions |
@@ -97,7 +98,6 @@ In the order in which I take them, narrowest first.
 
 | Item | First step |
 |---|---|
-| `acc` at × and ⊗ | replace an operation out of S ⊗ S′ by a multimap entry. Then ask whether nested occurrences reduce as in (PAR) |
 | v = − from v = + | a cartesian fibration q over X should be the hom of a cocartesian fibration over ΣX, whose fibre over 1 is the collage of q. If the collage can be built without descent at v = −, then (DESC₀)^− would follow from v = + |
 | `coh`, given the rest | ask whether the rows of BREP at free objects ⟦Δ⟧ already join two coherences |
 | `data`, given DESC and chapter 8 | a model in ω-categories that are not complete |

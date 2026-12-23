@@ -184,6 +184,18 @@ The results are:
 
 **Relation to (coll)** (`pushout-homs-operation.md`, "Extend classifiers and fibration colimits"). (coll) gives the homs of a pushout along a cosieve as Inv of a comparison, and it mentions no fibration. The total space of (DESC-lax) at S and h is the collage of h, a pushout along the cosieve E₀ × {1}. Its homs from the E₀ side to the E₁ side are computed by transport: Hom((e₀, 0), (e₁, 1)) = Hom_{E₁}(h e₀, e₁) over S. Over S = ⊤ this is (coll) at A = E₀ × I and f = h. So (DESC-lax) should give (coll) for collages of maps over a base. Whether it gives (coll) for every cosieve pushout is open. If it does, only (DESC-lax) should be stated, and (coll) is a lemma. If (coll) gives (DESC-lax), the other way round.
 
+### 3.2a Toward one assumption [open]
+
+Three assumptions are on the table: (DESC-po), (DESC-lax) and (coll) of `pushout-homs-operation.md`. The question is whether they reduce to one.
+
+**(DESC-po) from gluing along cylinders plus one localisation statement.** A pseudo pushout B ⊔_A C is the double mapping cylinder M := B ⊔_{A×{0}} (A ⊗ ⟦D¹⟧) ⊔_{A×{1}} C, localised at the arrows a ⊗ ⟦D¹⟧. M is the collage over the walking cospan of the two maps j and k. So two statements would suffice:
+- **(DESC-cyl)** gluing over the collage of a map j : A → B over ⟦D¹⟧ from F_A : Fib(A), F_B : Fib(B) and any map E_A → E_B over j. (DESC-lax) is the case j = 1_S. The double cylinder is two such collages glued along their common end A, and that gluing is along a sieve of the collage. Whether gluing along a sieve is again (DESC-cyl), or needs (DESC-po), is the first step to settle.
+- **(DESC-loc)** for a localisation Y → Y[W⁻¹] at a family W : V ⊗ ⟦D¹⟧ → Y, a fibration over Y whose transport along W is invertible comes from a fibration over Y[W⁻¹], uniquely.
+
+(DESC-po) is then (DESC-cyl) with h := e followed by (DESC-loc). (DESC-loc) is true in Cat_ω: by straightening, Fun(Y[W⁻¹], Cat_ω) is the full subcategory of Fun(Y, Cat_ω) on the functors that invert W. It is not derivable from the universal property of Y[W⁻¹], which gives maps out of it into objects, while a fibration over it is not such a map (there is no universe). So (DESC-loc) is a genuine statement about descent, as "Make the kernel uniform in CaTT style" expected. If the first step holds, the assumptions are (DESC-cyl) and (DESC-loc). Both have fixed arities.
+
+**(coll) against (DESC-lax).** See §3.2, "Relation to (coll)". The comparison is being settled with "Extend classifiers and fibration colimits". If (DESC-cyl) gives the homs of every cosieve pushout, then (coll) is a lemma. Cosieve pushouts are collages over ⟦D¹⟧, and their homs from the old side to the new side are computed by transport. If (DESC-cyl) does not give them, the wanted results that need each one will be listed here.
+
 ### 3.3 An equivalent form, and why it is not chosen
 
 In an ∞-topos, descent is equivalent to two statements about colimits (Lurie, HTT 6.1.3.9 and 6.1.3.10, for groupoid fibres):

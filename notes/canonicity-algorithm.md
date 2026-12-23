@@ -157,11 +157,87 @@ Output: 4, with w : t ≡ s⁴ ∘ z. The cell is a composite of β_{π₁}, u(�
 |---|---|---|
 | residuals, ⊗, multimaps | closures with per-application witnesses (§2.6) | argued; termination by Tait's method; (nat) not needed |
 | Core, Img, (cells), (img) | Inv-typed results are determined by O8, so they need no value. Core needs values of invertible cells | constructive if values of a free shape's cells are given by N |
-| descent, (DESC-tr) | values of fibrations over a glued base | open: needs a constructive straightening for the value model |
+| descent, (DESC-tr) | values of fibrations over a glued base, given piecewise (§6) | argued: transport and maps are computed piecewise; cells of the base are kept as words |
 | last structures (streams, conaturals) | values are coinductive (productive) objects. A closed stream's value is a process that computes each observation | each finite observation is computable by running the corecursion; the existence proof of §10.4 is replaced by the corecursion itself |
 | BREP or (nat) at open terms | a value of an open term is its evaluation in an environment, which eval already is | constructive |
 
-**So the obstruction to an algorithm for the whole kernel is descent.** The algorithm needs a constructive interpretation of (DESC) in a model of values. Last structures are not an obstruction for finite observations, since corecursion is productive. Residuals are not one either, since Tait's method covers them.
+*Revised by §6.* Descent is **not** an obstruction for transport, or for maps out of glued families: both are computed piecewise, and the identifying cells are the rule's own outputs. What is left is the evaluator for cells (B5), applied to cells of colimits. Last structures are not an obstruction for finite observations either, since corecursion is productive. Residuals are not one, since Tait's method covers them.
+
+## 6. Computing with descent
+
+*Added the same day, at the coordinator's request. Argued, unchecked.*
+
+### 6.0 An algorithm exists anyway
+
+Canonicity holds and checking is decidable. So a numeral and its cell can be found by search: enumerate the pairs (n, w) and check "w : t ≡ sⁿ ∘ z". The search ends, because canonicity says some pair passes.
+- That this terminates is proved classically. Constructively it is Markov's principle applied to a decidable predicate.
+- It gives no bound and no structure. **The question here is the structural one:** whether eval extends to (DESC) with clauses of its own.
+
+### 6.1 Values of fibrations, piecewise
+
+Keep the discipline of B1: cells are data, and they are never compared.
+- **Points of a glued base** S = B ⊔_A C (T = ≡), or the lax pushout (T = →), are ι_B(v) or ι_C(v).
+- **Cells of S** are kept as words in generators: cells of B and of C under ι, the gluing cells c_a at a ∈ A, and their inverses at T = ≡. A closed cell of S becomes a word by evaluating it as a cell. In the cases below it is a composite of generators, read off the term. In general this is the cell evaluator (B5).
+- **A value of F : Fib(S)** is given piecewise:
+  - the values of F_B over ι_B-points, and of F_C over ι_C-points;
+  - for a generator p, a transport function tr_p on values, with a witness.
+
+**Transport of glue(F_B, F_C, e).**
+- Along a generator inside B or C: the transport of F_B or F_C, moved along the restriction cells γ_B or γ_C, which (DESC) returns with their Inv.
+- Along a gluing cell c_a: e itself. The witness is the rule's cell ζ : tr_c(glue)|_A ≡ e.
+- Along c_a⁻¹ (T = ≡): the inverse s from e's (eqv) data, with witness l or r.
+- Along a word p₁ · … · p_k: fold the generators. The witness composes the comparison tr_{p·q} ≡ tr_q ∘ tr_p, which is (tr-lift)'s comparison, a composite of a, i and coherences (`descent-from-algebras.md` §2.2), with the generators' witnesses.
+
+**A map of glued families** is given by (DESC-·, maps) from pieces (h_B, h_C, σ). Its value is h_B on ι_B-points and h_C on ι_C-points. σ is the witness that it commutes with transport along gluing cells. The inverse that the operation returns is never evaluated: it is the comparison's Inv, determined by O8, and the value is read from the pieces.
+
+**At T = → (the lax pushout)** transport along the gluing arrow is the given map h, with witness ζ. There are no inverses, and there is no word with c⁻¹. This is the easier case, as expected.
+
+### 6.2 The winding number
+
+Take:
+- S¹ := μ(X; x : ⊤ → X; ℓ : x ≡ x);
+- ℤ := μ(X; z : ⊤ → X; s : X → X with its (eqv) inverse data);
+- W : Fib(S¹), glued from (ℤ, s), as in §3 of `descent-and-what-it-gives.md` at V = ⊤ and R = ⊤.
+
+*Input:* tr_{ℓ³}(W)(z), where ℓ³ := ℓ · ℓ · ℓ is a composite coherence.
+
+1. ℓ³ becomes the word [ℓ, ℓ, ℓ]. The witness is the associativity coherence that brackets it.
+2. Transport along the word: tr_{ℓ³} ≡ tr_ℓ ∘ tr_ℓ ∘ tr_ℓ, by two comparison cells.
+3. Each tr_ℓ ≡ s, by ζ.
+4. s ∘ s ∘ s ∘ z evaluates in ℤ to 3, with an associativity coherence and the unit coherence at z.
+
+**Output:** 3, and a cell tr_{ℓ³}(W)(z) ≡ z ; s ; s ; s. It is the composite of:
+- the bracketing coherence, whiskered into tr;
+- two (tr-lift) comparisons;
+- three copies of ζ, each whiskered;
+- the ℤ-side coherences.
+
+Every factor is a kernel cell, and nothing is searched. For ℓ⁻¹ the word is [ℓ⁻¹], step 3 uses the inverse data of s, and the value is −1, written z ; s⁻¹.
+
+This is also the **encode** map of the proof that ΩS¹ ≃ ℤ (§4.1 there): encode(v) := tr_v(z). So eval computes the winding number of any closed loop whose term is a composite of ℓ and ℓ⁻¹ and coherences.
+
+### 6.3 What carries over from cubical Glue types
+
+| In cubical type theory | Here |
+|---|---|
+| Glue [φ ↦ (T, e)] A, and ua e as a special case | glue(F_B, F_C, e) along the gluing cell |
+| Transport in ua e is e's forward map, which holds definitionally | tr_c(glue) ≡ e is the cell ζ, returned by (DESC) |
+| comp in a Glue type uses the contractible fibres of e to repair the boundary, which must match definitionally | **not needed.** Boundaries match up to cells of type ≡, and those cells are carried in the witness. The filling step disappears |
+| Transport along an inverse path uses e's inverse through contractible fibres | the (eqv) inverse s, with l or r as witness |
+| Transport along a composite path is computed by composing | the (tr-lift) comparison |
+| Regularity questions (transport along refl) | (coh-β) at the identity, and the unit a of the algebra |
+
+**What carries over is the shape of the computation:** transport in a glued family along a gluing cell is the gluing equivalence, and along a composite it is the composite of the pieces. **What does not carry over is the hard part of cubical Glue,** the composition operation that makes boundaries agree definitionally. The kernel has no definitional boundaries to satisfy, so a witness cell replaces the filler.
+
+The directed case, gluing along an arrow, has no cubical counterpart. It is like transport in covariant families of directed type theory (Riehl–Shulman), where transport along an arrow is the given functor.
+
+### 6.4 What is left
+
+1. **Cells of colimits as words** for closed cells that are not composites of generators. Examples are cells produced by (nat), by the inverse returned by (DESC-·, maps), or by a coherence over a context with cells of S. This is B5, the cell evaluator, now with colimit generators. Words are kept unevaluated, so no word problem has to be solved: the higher homotopy of S never needs computing.
+2. **The (tr-lift) comparison as an explicit term.** `descent-from-algebras.md` §2.2 names it as a composite of a, i and coherences. Its i_{qp} step is a sketch there, and eval needs it written out.
+3. **Points of total spaces** Σ_S F, through universality (`descent-and-what-it-gives.md` §5, unchecked as a whole). A point is (ι(v), f), and its value is computed piecewise if universality holds as stated.
+
+None of these is a known obstruction.
 
 ## 4. For "Build a runnable kernel checker and dogfood proofs"
 
@@ -180,7 +256,7 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 | Implement the clauses of the review's §2, with unfolding first (B4), and check the witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" |
 | ~~B1–B5~~ | written in |
 | An evaluator for cells at free shapes (B5) | CCB |
-| Computing with descent: transport in glued families, with the winding number as the test | CCB, next |
+| Computing with descent | §6 (argued, unread). Left: §6.4 items 1–3, owner CCB |
 | A reading of §§1 and 3 | a thread other than CCB |
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |

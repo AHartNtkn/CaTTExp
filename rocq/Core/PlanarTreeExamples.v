@@ -268,14 +268,23 @@ Definition gamma_p_back : Ty K := arr (arr (hom [] 1) (mp 2 7) (mp 3 7)) (wal 2 
 Example gamma_whisker_back_refused : accepts GR (c_ GR gamma_p_back) gamma_p_back = false.
 Proof. vm_compute. reflexivity. Qed.
 (* With a at the leaf: (Γ ◃ p) ; (a ▹ m′), from (p ◃ α) ; (a ▹ m′) to (p ◃ β) ; (a ▹ m′),
-   at the level of then_. The type is well formed, and the input word reads it (Θ′ is
-   u →p,p′→ X →m,m′→ Z with a, α, β, Γ), but the globular rule refuses the reading:
-   a vertical whisker of a 3-cell by a 2-cell across the two columns is not one of
-   its operations yet (incomplete; open-issues S127). *)
+   at the level of then_. It is the whiskering of Γ ◃ p by a ▹ m′, a CaTT coherence over
+   the two ([gamma_then]). As one coherence over the whole context it is refused: the
+   input word reads Θ′ = u →p,p′→ X →m,m′→ Z with a, α, β, Γ, curried the Gray tensor
+   D¹ ⊗ D² of dimension 3 in the hom, and the globular rule takes operations of the
+   full dimension only, while this cell has dimension 2 there; in the Gray tensor it
+   is a composite, not a generator, as the term shows. *)
 Definition GRa' : Ctx K := extend (extend GR (hom [] 0)) (arr (hom [] 0) (var 7) (var 8)).
 Definition via al := then_ (hom [] 1) (mp 2 7) (mp 3 7) (mp 3 8) (wal 2 3 al 7) (wa 3 7 8 9).
 Definition gamma_then : Ty K := arr (arr (hom [] 1) (mp 2 7) (mp 3 8)) (via 4) (via 5).
 Example gamma_then_control : ty_ok GRa' gamma_then = true.
 Proof. vm_compute. reflexivity. Qed.
-Example gamma_then_refused_yet : accepts GRa' (c_ GRa' gamma_then) gamma_then = false.
+Example gamma_then_one_coherence_refused : accepts GRa' (c_ GRa' gamma_then) gamma_then = false.
+Proof. vm_compute. reflexivity. Qed.
+Definition o01 : Ty K := arr star (var 0) (var 1).
+Definition W3 : Ctx K := extend (extend (extend (extend (extend (extend (extend (stars 2) o01) o01) o01) (arr o01 (var 2) (var 3))) (arr o01 (var 2) (var 3))) (arr (arr o01 (var 2) (var 3)) (var 5) (var 6))) (arr o01 (var 3) (var 4)).
+Definition T3 : Ty K := arr (arr o01 (var 2) (var 4)) (then_ o01 (var 2) (var 3) (var 4) (var 5) (var 8)) (then_ o01 (var 2) (var 3) (var 4) (var 6) (var 8)).
+Definition gamma_then_tm : Tm K :=
+  coh_ rule W3 T3 (sl [objlist mmh []; var 1; mp 2 7; mp 3 7; mp 3 8; wal 2 3 4 7; wal 2 3 5 7; c_ GR gamma_p; wa 3 7 8 9]).
+Example gamma_then_composite : accepts GRa' gamma_then_tm gamma_then = true.
 Proof. vm_compute. reflexivity. Qed.

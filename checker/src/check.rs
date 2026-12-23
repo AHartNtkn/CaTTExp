@@ -86,6 +86,8 @@ pub struct Checker {
     /// sheet §6: the displayed C of each morphism cell, and the signatures whose table holds
     pub sig_cty_memo: HashMap<(BrepId, u32, Vec<TmId>), TyId>,
     pub sig_table_ok: std::collections::HashSet<BrepId>,
+    /// S127: the 1-dual of a globular head, for its instances in gap 0
+    pub op_head_memo: HashMap<HeadId, R<(HeadId, Vec<usize>)>>,
     /// the proposed clause (LAM-inv), ledger S67(a)
     pub lam_inv: bool,
     pub brep_ok: HashMap<BrepId, ()>,
@@ -167,6 +169,7 @@ impl Checker {
             brep_gens: HashMap::new(),
             sig_cty_memo: HashMap::new(),
             sig_table_ok: std::collections::HashSet::new(),
+            op_head_memo: HashMap::new(),
             lam_inv: true,
             brep_ok: HashMap::new(),
             canon: HashMap::new(),
@@ -1809,7 +1812,22 @@ impl Checker {
                 self.check_sub(hd.ctx, &sig, true)?;
                 let ss: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
                 let ty = self.st.inst_ty(hd.ty, &ss);
-                Ok(match self.sub_gap(hd.ctx, &sig)? { Some(g) => self.regap(ty, g), None => ty })
+                match self.sub_gap(hd.ctx, &sig)? {
+                    Some(g) => {
+                        // S127: across objects the gap matters. In gap 0
+                        // the word lists the later map's shape first, so the
+                        // instance is that of the 1-dual, which the rule must
+                        // accept. In a gap g ≥ 1 only the first map of the
+                        // chain can be a multimap (the others go from one
+                        // object), so only its cells stand in gap g, and the
+                        // word keeps the order of the chain.
+                        if self.head_objects(h) >= 3 && g == 0 {
+                            self.op_head(h)?;
+                        }
+                        Ok(self.regap(ty, g))
+                    }
+                    None => Ok(ty),
+                }
             }
             Tm::Ev(x, k, a) => self.check_ev(x, k, &a),
             Tm::Beta(_, true, ..) | Tm::BetaC(_, true, ..) | Tm::BetaCL(_, true, ..) | Tm::Cone(_, true, ..) => {

@@ -2,6 +2,8 @@
 
 *2026-12-23, "Find what was smuggled into the kernel", at the coordinator's request, after (effective) was stated for both sides of ⊗ (S125-G). Read against `spec/kernel-summary.md` §§2, 4, 5 and chapters 2 and 8. Argument level, except §3, which was also run.*
 
+*Read by a second thread on the same day: it holds. `coherence-rule-mirror-second-reading-2026-12-23.md` adds the interchanger in the middle gap and in mixed gaps, and what the checker and Rocq do.*
+
 ## Verdict
 
 **Yes, for the rule as §5 of the sheet states it.** The mirror image of every instance of (coh′) is an instance of (coh′), with the same case of SC. The image of (coh-β) is an instance, or the inverse of one, which is derived (§5).

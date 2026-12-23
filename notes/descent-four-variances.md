@@ -88,6 +88,9 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 | V-2: the source X.N at both sides (§6) | this thread: stated in §6; the sheet change goes with the decision below |
 | Decide whether descent, and with it the source X.N and (ext), are stated for both w | "Make the kernel uniform in CaTT style" |
 | A derivation of (effective) at w = ▷ from the kernel, or a separating model (§4) | this thread, still open. No route is known |
+| A reading of §7 (V-3, V-5) | **done**, `reviews/mirror-cells-img-check-2026-12-23.md`. M-1 and M-2 repaired in V-3a (Lemma R) |
+| A reading of Lemma R | **read**, `reviews/lemma-r-mirror-disks-check-2026-12-23.md`: open at Lemma G (Hom^◁ of Hom^▷ is Hom^▷ of Hom^◁, ends exchanged), used in the construction and in κ. Routes (a) derive Lemma G for disks, (b) a Cell without a side. Owner: this thread |
+| The mirror of the coherence rule | **done**, `reviews/coherence-rule-mirror-check-2026-12-23.md` (read) |
 
 ## 6. After the reading: the source X.N, and the separating model again
 
@@ -100,3 +103,45 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 - Any model with an anti-monoidal involution, an equivalence C ≃ C^M, satisfies both sides. Ω-categories with the Gray tensor have one, co. So do n-categories, (∞,n)-categories and groupoids with the restricted tensor, since co preserves each of those classes.
 - So a separating C has to be built from a tensor with no such involution: for example a reflective subcategory of ω-categories closed under A ↦ A ⊗ ⟦D¹⟧ and not under A ↦ ⟦D¹⟧ ⊗ A, or a skew-monoidal variant of the Gray tensor. For such a C one would still have to check every rule of K, and the residuals on both sides and the pasting rule in every gap are strong constraints. I have not found one that passes.
 - This is a question about the kernel's own rules, so it cannot be posed to an outside researcher without stating the whole kernel. It stays here, owned by this thread.
+
+## 7. The mirror of (cells), (img), `grpd_k` and `trunc n` (V-3, V-5)
+
+*At the coordinator's request, after the second reading (V-3 to V-5). Argument level. Read once (`reviews/mirror-cells-img-check-2026-12-23.md`); V-3a rewritten after it, unread.* These four have one-sided definitions in their types: the disks D are built with a cell after the object, and Img and `grpd_k` use the cotensor at ◁. Their mirror images follow from the present forms and Lemma R below, which identifies the mirror disks with the disks. No new rule is needed.
+
+**V-3a. The mirror disks are the disks.** *[Rewritten after `reviews/mirror-cells-img-check-2026-12-23.md`, M-1 and M-2. The first version used Lemma 3 of `literature-rows-written-out.md` §1, which is the wrong quotient.]*
+
+Let D^M be D with its cell c in the gap before the object. The ends p ; s and p ; t are still constant, so D^M_{n+1} is ⟦D¹⟧ ⊗ D^M_n with {0} ⊗ D^M_n and {1} ⊗ D^M_n collapsed to the points s(n) and t(n). That is the **left suspension** Σ_L D^M_n, and D itself is the right suspension, D_{n+1} = Σ_R D_n. Write Hom^◁_Z(x, y) and Hom^▷_Z(x, y) for the homs that the two cotensors give. A map Σ_L W → Z with ends x, y is a map W → Hom^▷_Z(x, y), and a map Σ_R W → Z is a map W → Hom^◁_Z(x, y).
+
+*The orientation (M-1).* In Σ_L W the cell 1 ⊗ a, for a cell a of W, runs from 1 ⊗ a⁺ to 1 ⊗ a⁻. So Hom^▷ reverses the cells that Hom^◁ keeps, and a map D^M → D cannot keep the faces of the inner disks. It keeps the two points s(n), t(n) of each D_{n+1} and exchanges the faces of the disks inside.
+
+**Lemma R.** There is a map of families over ℕ, φ_n : D_n → Hom^▷_{D_{n+1}}(s(n), t(n)), and it is invertible at every n.
+
+*Construction, by one recursion out of D.* Put Y_n := Hom^▷_{D_{n+1}}(s(n), t(n)), a family over ℕ. Give Y the structure of D's signature:
+- *a* is the arrow c_a : s(0) → t(0) of D_1, a point of Y_0.
+- *s and t, exchanged.* Over suc, the two points of Y_{n+1} are the arrows c_{s(n)} and c_{t(n)} of D_{n+2}. Take s_Y(n) := c_{t(n)} and t_Y(n) := c_{s(n)}. This exchange is where the reversal is carried: Hom^▷ reverses the direction in which the cells c_x of D run.
+- *The cell after the object,* for a point y of Y_n, from s_Y to t_Y in Y_{n+1}. Apply D's own cell to y. That gives c_y in D_{n+2}, which runs c_{s(n)} → c_{t(n)} in Hom^◁ and so c_{t(n)} → c_{s(n)} in Hom^▷, as required. On all of Y this is the map that c : D_{n+1} → Hom^◁_{D_{n+2}}(s, t) induces on homs at ▷. It is a map Y_n → Hom^◁_{Y_{n+1}}(s_Y, t_Y), because iterated homs in two different gaps commute: a cell in the gap before followed by one in the gap after is the same cell of the mixed gap, by (arrow).
+
+D is the first structure, so there is a map φ : D → Y over ℕ. This is the recursion that "carries D_n together with its reversal": the reversal is not a map, but the exchanged structure on Y is.
+
+*Invertibility.* The locus over ℕ where φ is invertible is a monic family.
+- It contains 0, since φ_0 is the map ⊤ → Y_0 = Hom^▷_{D_1}(s(0), t(0)), which is ⊤.
+- If it contains n, it contains n + 1. At n + 1, D_{n+1} = Σ_R D_n, and Y_{n+1} = Hom^▷_{Σ_R D_{n+1}}(s, t). By the description of the cell above, φ_{n+1} is Σ_R(φ_n) followed by the comparison κ : Σ_R Hom^▷_{D_{n+1}}(s(n), t(n)) → Hom^▷_{D_{n+2}}(s(n+1), t(n+1)), with the two points exchanged. Σ_R preserves equivalences. κ is invertible because D_{n+2} = Σ_R D_{n+1} and D_{n+1} = Σ_R D_n are suspensions: the cells of both sides are the cells c_{c_x} for x in D_n and the arrows c_{s(n)}, c_{t(n)}, with the same faces. *This step is checked on cells, not written as a map of families. It is the step most worth a reader.*
+
+ℕ is the first object with 0 and suc, so the locus is all of ℕ. ∎
+
+*The map of disks.* Through the correspondence between maps out of Σ_L and maps into Hom^▷, φ_n is a map Σ_L D_n → D_{n+1}. So φ is a structure of the mirror signature on D, with a, s and t as they are and c from φ. The first structure D^M then has a morphism r : D^M → D over ℕ.
+1. *r is invertible at every n,* by the same induction: r_{n+1} is Σ_L(r_n) followed by φ_n, and both are invertible.
+2. *Boundaries.* r keeps the points s(n), t(n) and sends the boundary ∂D^M onto the boundary ∂D, with the faces of the inner disks exchanged. So r is an equivalence of the families of disks with their boundaries as sub-objects, not face by face.
+
+**V-3b. (cells) at ▷.** Cell^M(X) := Core([D^M, X]) is equivalent to Cell(X) by restriction along r, naturally in X. So "Inv(Cell^M(f)) ⟹ Inv(f)", the mirror of (cells), is (cells) after this equivalence.
+
+**V-3c. (img) at ▷.** Img uses the cotensor at ◁ to say that X → L is fully faithful. At ▷ the comparison is the one for the cotensor at ▷.
+1. *The two hom objects have the same cells.* A k-cell of the hom at ◁ from x to y is a map out of ⟦D¹⟧-after-D_k with its two ends collapsed to x and y. That is a (k+1)-cell of X, by the definition of D. At ▷ it is a map out of ⟦D¹⟧-before-D_k with the same collapse. That is again a (k+1)-cell of X, by Lemma R, with the faces of the inner disks exchanged. With parameters, over X × X, this gives Cell(Hom^◁) ≃ Cell(Hom^▷), compatible with the maps to L's homs.
+2. *Full faithfulness is the same at both sides.* By (cells), the comparison at ◁ is invertible iff it is on Cell, and by step 1 that holds iff the comparison at ▷ is invertible on Cell. By (cells) again, that holds iff it is invertible.
+3. So the two signatures of Img have the same structures, since their extra data are properties that coincide by step 2. Their first objects agree: Img^M(g) ≃ Img(g) over L. The mirror of (img) is (img) after this equivalence.
+
+**V-5. The one-sided forms of `grpd_k` and `trunc n` agree.**
+- *`grpd_k`* is Inv(ev_k), for the universal level-k cell. At ▷ the universal level-k cell is a map out of the mirror disk. By V-3a it is the same cell of X, up to exchanging the faces of the inner disks. Whether a cell is invertible does not depend on the side, or on the names of its faces: inverse data are cells of type ≡, and these stand in no gap. So the two data are equivalent. For k = 1 this is the groupoid case that `groupoid-on-the-right.md` already treats.
+- *`trunc n`* is about δ_n : C_mC → P_{n+2}(C), and both are built from the disks and their boundaries. By V-3a, replacing D by D^M gives equivalent objects, and δ_n up to the exchange of faces, which keeps identities and so keeps δ_n invertible or not. So the two forms of the datum are equivalent.
+
+**What is left of closure under M.** With §§3 and 6, V-3 and V-5, every clause of the sheet has its mirror as a rule or a derived one. The coherence rule was the last step: every instance of (coh′) goes to an instance (`reviews/coherence-rule-mirror-check-2026-12-23.md`, read in `reviews/coherence-rule-mirror-second-reading-2026-12-23.md`).

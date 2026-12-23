@@ -1,0 +1,161 @@
+# Words that are ≈ have one normal form
+
+Status: argued in full on paper. Not read by anyone else, and not machine-checked. It closes the part of `surface-faithfulness.md` §6 item 1 that is left, if it holds. With `read_equal` in `rocq/Core/SortedSurface.v` it says that comparing normal forms decides ≈ between typed words of one sort. So a refusal by comparing normal forms is then right as well.
+
+> **Theorem.** Let Γ be a context of T_≈, and v, w words over Γ (`word` in `Core/SortedWords.v`). If v ≈ w in T_≈, then v and w have the same normal form.
+
+The setting is that of `rocq/Core/SurfaceTheory.v` and `SurfaceClauses.v`: steps, chains of typed expressions, and the levels Q₀ = ∅, Q_{n+1} = the clauses with typing and ≈ over Q_n. The table is any table in which a row of the coherence rule, first form (`plain`) or second form (`via`), at the index (D, A, …) has arity D and result A, and has the premise that A is a type over D. The other rows are arbitrary, and (coh-β), `via_name true`, is one of them.
+
+**Two assumptions that the Rocq files do not make.**
+- *(G)* In the clauses for words, `clause_word` and `clause_sorted`, G is a context of T_≈ at the level below. The note asks for this. The Rocq clauses do not, and need this premise added.
+- *(V)* `same_value` in clause (i′) is a parameter. The theorem needs that related terms have the same value in §2, in every environment that fits G. For V_∞ this holds: V_∞ is the free algebra with (A), (U), (D₀) and (ii) as equations, and §3–§5 show that the values satisfy these.
+
+**Idea.** Every raw term gets a value that no clause changes, and a word gets its normal form. The value may identify terms that are not ≈, as long as they are not both words. So the values can be much simpler than V_∞, and (P) is not used.
+
+## 1. Values
+
+Sets X_n of *n-values*, with sources and targets, by recursion on n. A *sphere* p of dimension n is a parallel pair (l, r) in X_{n−1}. For n = 0 there is one sphere, written ∗. For n = 1 every pair is parallel. The atoms of dimension n are
+- x_i^p for each number i and each sphere p of dimension n;
+- fill(p) for each sphere p = (l, r) of dimension n ≥ 1 with l ≠ r, and one point pt for n = 0.
+
+Their faces are l and r. This is a signature in the sense of `Surface/NormalFormSound.v`: the faces are typed, have the right dimension, and are globular. X_n is the set of normal forms of typed formal words of dimension n over it. By `faces_of_typed`, `equal_face` and `globular` the source and target are defined on X_n, and by `equal_iff_nf` so are the identity id_l and the composite v ∗_k w. The composite is defined when v and w meet along dimension k and one of them has dimension k + 1. The laws (A), (U) and (D₀) hold in X (`nf_equal`). Equality in X is decidable, since normal forms are finite syntax.
+
+∂v is the sphere of v. Put F(∗) = pt, F(l, l) = id_l, and F(l, r) = fill(l, r) for l ≠ r. So ∂F(p) = p. For a value v and a sphere p of the same dimension, v|p is v if ∂v = p, and F(p) otherwise.
+
+## 2. Evaluation
+
+An *environment* σ is a list of values. A term is evaluated in an environment and at a sphere, and the result has that sphere as boundary. A type is evaluated to a sphere:
+- ⟦⋆⟧σ = ⟦declared type⟧σ = ∗, and ⟦u → v⟧σ = ⟦u ≡ v⟧σ = (⟦u⟧σ q, ⟦v⟧σ q), where q is the value of the type of u and v that is written in the arrow;
+- ⟦x_i⟧σ p = σ_i|p;
+- a former that is not `plain`, at any arguments, has the value F(p);
+- a coherence term has the value c(D, A, τ)|p. This is for coh_{D,A}[s] in CaTT's rule and for the former `plain` at the index (D, A, …). Here τ = ⟦s⟧^D σ is the environment with τ_i = ⟦s_i⟧σ (⟦D_i⟧τ_{<i}), where D_i is the type of the i-th entry of D.
+
+For the last line, the *generic environment* γ of D has γ_i = x_i^p with p = ⟦D_i⟧γ_{<i}. For A = u → v or u ≡ v:
+
+1. If ⟦A⟧γ = (l, l) for some l, then c(D, A, τ) = F(⟦A⟧τ).
+2. Otherwise, let D have the *shape* of a disk with top entry of the dimension of A, that is, the list of the dimensions of its entries is that of a disk. If the last value of τ has the boundary ⟦A⟧τ, then c(D, A, τ) is that value.
+3. Otherwise, let D have the shape of two disks of dimensions a and b glued along k, with min(a, b) = k + 1 and with A of dimension max(a, b). If the composite of the two top values of τ is defined and has the boundary ⟦A⟧τ, then c(D, A, τ) is that composite.
+4. Otherwise c(D, A, τ) = F(⟦A⟧τ).
+
+*The shapes are read off the list of dimensions.* A disk has the list 0, 0, 1, 1, …, a−1, a−1, a. The glued disks have the same list followed by k, k+1, k+1, …, b−1, b. The first descent gives a and k, and the length gives b.
+
+The recursion is on the raw syntax: the value of a term is a function of environments and spheres, built from the functions of its parts, including those of D and A. No clause of the definition looks at typing or at the table.
+
+An environment σ *fits* a context G if it has its length and ∂σ_i = ⟦G_i⟧σ_{<i} for all i. By construction γ fits D, and ⟦s⟧^D σ fits D for every s of the right length.
+
+## 3. Terms at home
+
+A value is always defined, but it means something only at the right sphere. N_σ(t, p), "t is *at home* at p", and H_σ(A), "A is at home", are defined by recursion on syntax:
+- H_σ holds for ⋆ and declared types. H_σ(u → v over B), and the same for ≡, is H_σ(B), N_σ(u, ⟦B⟧σ) and N_σ(v, ⟦B⟧σ).
+- N_σ(x_i, p): ∂σ_i = p.
+- N_σ(t, p) for a coherence term t at (D, A) with arguments s, and the same for a `via` former at the index (D, A, …): with τ = ⟦s⟧^D σ,
+  - each s_i is at home at ⟦D_i⟧τ_{<i}, and ⟦A⟧τ = p, with A = u → v or u ≡ v;
+  - for every environment τ′ that fits D, each D_i is at home in τ′_{<i}, and A in τ′.
+- N_σ(t, p) always holds for the other formers.
+
+**Lemma 1 (one home).** If t is a variable, a coherence term or a `via` former, and N_σ(t, p) and N_σ(t, q), then p = q. *Proof.* p = ∂σ_i, or p = ⟦A⟧τ, and these do not depend on p. ∎
+
+**Lemma 2 (substitution).** Let G be a context whose types mention only earlier variables, s a substitution of its length, and σ′ = ⟦s⟧^G σ.
+(a) If N_σ′(t, p), then ⟦t[s]⟧σ p = ⟦t⟧σ′ p. If H_σ′(A), then ⟦A[s]⟧σ = ⟦A⟧σ′.
+(b) If t is a coherence term at home at some sphere of σ′, then ⟦t[s]⟧σ p = ⟦t⟧σ′ p for every p.
+(c) If also each s_i is at home at ⟦G_i⟧σ′_{<i}, then t[s] is at home at p in (a), and A[s] is at home.
+
+*Proof.* By induction on syntax. For x_i, N gives p = ∂σ′_i = ⟦G_i⟧σ′_{<i}, so ⟦s_i⟧σ p = σ′_i by the definition of σ′. For a coherence term at (D, A) with arguments a, substitution changes only a. By induction on the entries of D, both sides give the same τ: the entry a_i is at home at ⟦D_i⟧τ_{<i}, so (a) applies to it there. Hence c(D, A, τ) is the same, which gives (a) and (b). For another former both sides are F(p). The clause for types follows from the one for terms. (c) is the same induction. The part of N about all τ′ does not see the arguments. ∎
+
+## 4. Words are evaluated to composites
+
+A cell is a pair c = (A, t). Say that c is at home in σ if H_σ(A) and N_σ(t, ⟦A⟧σ), and then let ⟦c⟧σ = ⟦t⟧σ(⟦A⟧σ), a value with boundary ⟦A⟧σ.
+
+**Lemma 3 (generic composites).** Let D be the glued disks of dimensions a and b along k, with min(a, b) = k + 1, let A be the type of the generic composite of any sort (`glued_type`), and let τ fit D. Write x and y for the values of the top entries.
+(a) ⟦A⟧τ = ∂(x ∗_k y).
+(b) The two ends of A have different values in the generic environment.
+(c) So c(D, A, τ) = x ∗_k y.
+
+*Proof.* τ fits D and the types of D are made of variables. So the entries of τ are the iterated faces of x and y, and x and y meet along k.
+Now induct on a + b. If a = b = k + 1, then the ends of A are the variables for the source of x and the target of y. That gives (a), and (b) holds because these are atoms with different indices. Otherwise one dimension is larger, say b > a. Then b − 1 ≥ k + 1. The ends of A are the generic composites of dimensions a and b − 1 at the entries for x and for the source of y, and for x and the target of y. The substitutions between them are made of variables of D, whose values fit. By induction (c), the ends have the values x ∗_k s(y) and x ∗_k t(y), which are the source and target of x ∗_k y. Their common type has the value of the boundary of these by induction (a). This is (a).
+For (b), take τ = γ. Then x, s(y) and t(y) are atoms of dimension ≥ 1 with three different indices. A composite of values that are not identities is not an identity, and exactly the atoms of its factors occur in its normal form, since the operations of `NormalForm.v` that make it only insert and copy whiskers around nonempty sequences. So x ∗_k s(y) contains s(y) and not t(y), and x ∗_k t(y) does not.
+(c): by (b), case 1 does not apply. D has the shape of case 3 and not of case 2, and by (a) the boundary is right. ∎
+
+**Lemma 4 (operations on cells).** Let a word c be one of the following, with its term at home at some sphere in σ, where σ fits a context G whose types are at home, and c is a word over G. Then c is at home, and
+(a) ⟦join k d e⟧σ = ⟦d⟧σ ∗_k ⟦e⟧σ, with d and e at home;
+(b) ⟦unit d⟧σ = id_{⟦d⟧σ}, for 1_d and for refl_d, with d at home;
+(c) ⟦|d|⟧σ = ⟦d⟧σ, for d of type ≡, with d at home.
+
+*Proof.* First, if the term of a word is at home at p, then the word is at home and p is the value of its type. (†) For a variable x_i, the word has the type G_i, σ fits G, and G_i is at home. For any other word the term is a coherence term at some (D, A) with arguments s, and the type is A[s]. By Lemma 1, p = ⟦A⟧τ, and by Lemma 2(a, c) this is ⟦A[s]⟧σ and A[s] is at home.
+(a) The arguments of join k d e are the tower of d (its iterated faces and its term) and the part of the tower of e from the target of dimension k on. All are at home, at spheres made from earlier entries of τ. For d, by induction on the levels of its type, these entries are the values of its faces in σ. So the type of d is at home, and so is d. The term of e is at home at some sphere q. By (†), e is at home and q is the value of its type. So the entries of τ for e are the values of the faces of e, and the k-source of e has the value of the k-target of d. Now Lemma 3(c) applies.
+(b) 1_d and refl_d are coherence terms over a disk with both ends the last variable. So case 1 applies, and the value is F(⟦d⟧σ, ⟦d⟧σ). As in (a), d is at home.
+(c) |d| is the coherence term over the disk whose top entry has type ≡, at the arrow between the two entries below it. These are different atoms in the generic environment, so case 2 applies, and the boundary is right. ∎
+
+*A detail for the laws.* The term and the type of join k d e do not record the k-source of e, which is replaced by the k-target of d. So a law may be stated with a second factor e′ that differs from the word e in the k-source written in its type. Then join k d e′ is literally join k d e, and the lemma is applied to e. A first factor is recorded in full. In each law the cell that stands second in one composite is recorded in full wherever its k-source matters: in associativity d stands first in join k d e, in the distribution laws a and b stand in composites along 0, which record their k-sources, and in the unit laws c is a side of the equation.
+
+**Lemma 5 (clause (i), (u), (i≡)).** Let c and d be joined by `word_eq` over G, through words whose terms are at home in every environment that fits G, and let the types of G be at home in these. Then ⟦c⟧σ = ⟦d⟧σ for every σ that fits G.
+
+*Proof.* By induction on the derivation. By Lemma 4 the value of a word is computed from the values of its factors, which are at home when the word is. This gives the congruence rules, since a value determines its boundary.
+For the laws, both sides are at home, so all composites below are defined.
+- Associativity and distribution are those of X. The dimensions are right: in an associativity all cuts are at one k, and a distribution has 0 < k and a factor of dimension 1, so the other two have dimension ≥ 2.
+- Unit laws: the face of c of dimension k has as value the k-source or k-target of ⟦c⟧σ, since the boundary of ⟦c⟧σ is the value of its type. So the laws are id_{s_k v} ∗_k v = v and v ∗_k id_{t_k v} = v.
+- A composite with an identity of dimension at least that of the other factor is the identity of the composite, in X by `whisker_left` and `whisker_right`.
+- (u) and (i≡) hold because |·| does not change the value, by Lemma 4(c), and refl and 1 have the same value, by Lemma 4(b). ∎
+
+For `clause_word`, about arrows only (`Core/Words.v`), the generic composites and units are those of a sort above all dimensions, and the laws are among those above.
+
+## 5. No clause changes the value
+
+For a level n, consider:
+- **(T_n)** If G is a context of T_≈ over Q_n, σ fits G, and t : A over G in T_≈ over Q_n, then H_σ(A) and N_σ(t, ⟦A⟧σ). If A is a type over G, then H_σ(A).
+- **(S_n)** Let t and u be related by one step over Q_n, and σ any environment. If N_σ(t, p) and N_σ(u, p), then ⟦t⟧σ p = ⟦u⟧σ p. If A and B are related by one step and H_σ(A) and H_σ(B), then ⟦A⟧σ = ⟦B⟧σ.
+
+By (S_n) and (T_n), if t ≈ u at A over G at the level n, then ⟦t⟧σ and ⟦u⟧σ agree at ⟦A⟧σ, for every σ that fits G. **(≈_n)** Indeed each member of the chain has the type A, so it is at home at ⟦A⟧σ.
+
+The order of proof is S₀, T₀, S₁, T₁, ….
+
+**(S_n) from (T_{n−1}) and (S_{n−1}).** By induction on the step.
+- *Variables:* t = u.
+- *Types:* the parts of A and B are at home, first the types below and then, at their common sphere, the ends.
+- *Coherence terms, CaTT's rule and `plain`,* with (D, A, s) and (E, B, r) related part by part. The index of `plain` is data, and a step of data relates its parts D and A. Both are at home at p. Let τ and τ′ be the environments of the arguments. By induction on i, τ_{<i} = τ′_{<i}: this environment fits both D_{<i} and E_{<i}, so D_i and E_i are at home in it, and by induction on the step they have the same value q. (An environment that fits an initial part can be extended to one that fits the whole, by the generic values. So the clause about all τ′ in N applies.) Then s_i and r_i are both at home at q, so τ_i = τ′_i. The same argument gives the same generic environment for D and E. The types A and B then have the same value in it and in τ. A step keeps the dimension of every type, so D and E have one shape, and A and B one dimension. So the cases 1–4 are decided alike and give the same value.
+- *Other formers, with `via`:* both values are F(p). Being at home is not needed here.
+- *A clause, in either direction.* Q₀ is empty. For n ≥ 1:
+
+*Clause (i), for words of both sorts.* t = c[s] and u = d[s], with c and d joined over G by `word_eq` through words typed over Q_{n−1}. By (G) and (T_{n−1}), the types of G and all words in the chain are at home in every environment that fits G. Let σ′ = ⟦s⟧^G σ, and let v = ⟦c⟧σ′ = ⟦d⟧σ′ by Lemma 5.
+  - *c and d are both variables,* x_i and x_j. By Lemma 5 in the generic environment of G, x_i^p = x_j^q for some p and q, so i = j. Then t = u.
+  - *One of them, say d, is not a variable.* Its term is a coherence term at some (D, A), at home in σ′ at the value of its type, ∂v. By Lemma 2 for the arguments, d[s] has in σ the same environment τ as d in σ′. Since d[s] is at home at p, p = ⟦A⟧τ = ∂v. So ⟦d[s]⟧σ p = ⟦d⟧σ′ p = v. If c is not a variable, the same holds for c. If c = x_i, then ⟦c[s]⟧σ p = ⟦s_i⟧σ(∂σ′_i) = σ′_i = v, since ∂σ′_i = ∂v = p. ∎(i)
+
+*Clause (i′).* The same argument, with (V) in place of Lemma 5: a pure term is a variable or a coherence term.
+
+*Clause (ii), all three forms.* t is a coherence term or a `via` former at (D, l → r) or (D, l ≡ r) with arguments s, u is the identity 1_l[s] or refl_l[s], and l ≈ r at A over D at the level n − 1. The term t is typed over D in T at the identity substitution, so D is a context of T and hence of T_≈. t is at home at p, so p = (⟦l⟧τ q, ⟦r⟧τ q), where τ = ⟦s⟧^D σ fits D and q = ⟦A⟧τ. By (≈_{n−1}), p = (l′, l′) for some l′.
+  - *The value of t is id_{l′}.* For `via` it is F(p). For the other two, (≈_{n−1}) in the generic environment of D shows that case 1 applies, so the value is F(⟦l → r⟧τ)|p = F(p).
+  - *The value of u is id_{l′}.* u is a coherence term over a disk with both ends the last variable, so case 1 applies, also after s. Its value is F(q′)|p for some q′. This is F(p) whether or not q′ = p.
+
+The second form of the clause has a further condition, on the pattern. It is not used. ∎(S_n)
+
+**(T_n) from (S_n).** By induction on the derivation.
+- *A context:* its types are at home in every fitting environment. By induction, since σ_{<i} fits G_{<i}.
+- *Types:* directly from the parts. A declared type is at home by definition.
+- *x_i : G_i.* ∂σ_i = ⟦G_i⟧σ because σ fits G, and G_i is at home because G is a context.
+- *coh_{D,A}[s] : A[s],* and the same for a row of the coherence rule. The premises say that D is a context and A a type over it. By induction they are at home in every environment that fits D. Let τ = ⟦s⟧^D σ. By induction on i, s_i : D_i[s] is at home at ⟦D_i[s]⟧σ, and this is ⟦D_i⟧τ_{<i} by Lemma 2(a). So the term is at home at ⟦A⟧τ, which is ⟦A[s]⟧σ by Lemma 2(a), and A[s] is at home by Lemma 2(c).
+- *Another former f[s] : R[s],* with R the result of the row. The term is at home everywhere. R is a type over the arity E, which is a context, so by induction R is at home in every environment that fits E. The arguments are at home as above, so R[s] is at home by Lemma 2(c).
+- *Conversion from A to B along one step.* By induction t is at home at ⟦A⟧σ and A is at home. B is a type, so it is at home. By (S_n), ⟦A⟧σ = ⟦B⟧σ. ∎
+
+## 6. The theorem
+
+A derivation of v ≈ w uses finitely many levels (`approx_compact`). So it is at some level n, at a type A over Γ. Take σ = γ, the generic environment of Γ. By (T_n), v and w are at home at ⟦A⟧γ, and by (≈_n) they have the same value there. By (†) this is the value of the cells v and w. By Lemma 4 and induction on words, the value of a word is computed from the atoms x_i^{p_i} by ∗, identities, and nothing for |·|, that is, as the normal form of the erased word, with x_i^{p_i} for the leaf i. This renaming of leaves keeps dimensions and is injective, and the normal form uses only the dimensions of the leaves. So the erased words v and w have the same normal form. ∎
+
+The faces of the variables of Γ need not be words. The other direction, `read_equal`, asks for that.
+
+## 7. Points for a reader
+
+1. *Case 1 before cases 2 and 3.* A composite x ∗ y of loops has equal ends in many environments. Its generic ends differ, so it is not read as an identity. The test must be on the generic environment, as in condition 1 of clause (ii).
+2. *Cases 2 and 3 test the boundary in τ, not generically.* So a coherence that is no composite may get the value of one in some environments. For c : x ≡ x the inverse c⁻¹ gets the value of c. This does no harm: only the invariance of the value is used, and c⁻¹ is not a word.
+3. *Where typing on both sides is used:* in clause (i) with a variable on one side, where p = ∂v comes from the other side.
+4. *(G).* Without it the types of G need not be at home, and Lemma 5 has nothing to start from.
+5. *Condition 2 of clause (ii) is not used.* So the theorem also holds for the larger relation without it. That relation is not faithful for another reason: it makes the self-braiding trivial. This is no contradiction, because the self-braiding is not a word.
+
+## 8. The Rocq proof
+
+One file for each step, so that each can be reviewed alone:
+1. X and its operations, over `NormalForm.v` and `NormalFormSound.v`, with a decidable equality.
+2. Evaluation, being at home, and Lemmas 1 and 2.
+3. Lemmas 3 and 4: the generic composites.
+4. Clause (i) with (u) and (i≡): Lemma 5. This is where (G) is added to the clauses.
+5. Clause (ii) in its three forms, and (i′) from the hypothesis (V).
+6. (S_n), (T_n) and the theorem.

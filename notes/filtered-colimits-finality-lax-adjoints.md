@@ -1,6 +1,6 @@
 # Filtered colimits, finality for lax colimits, adjoints of lax transformations, recognition
 
-*2026-12-23, ledger S125 item H, second part. By "Check the strict inner interchange proof". Argument level, **read** (`reviews/filtered-colimits-finality-lax-adjoints-check-2026-12-23.md`): the derivations hold, and the repairs asked for (A-1 to A-3, F-1, M-1, M-2, T-1, R-1) are made. New since the reading, and **unread**: Theorem 12 in §5, and the wording of part 3 of Theorem 9. "f then g" is the order of composition, written f ; g.*
+*2026-12-23, ledger S125 item H, second part. By "Check the strict inner interchange proof". Argument level, **read** (`reviews/filtered-colimits-finality-lax-adjoints-check-2026-12-23.md`): the derivations hold, and the repairs asked for (A-1 to A-3, F-1, M-1, M-2, T-1, R-1) are made. Theorem 12 in §5, part 3 of Theorem 9 and §3.1 were read afterwards (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`), and §3.1 was corrected there. "f then g" is the order of composition, written f ; g.*
 
 ## 0. Outcome
 
@@ -9,9 +9,9 @@
 | B26, filtered colimits commute with finite limits | **derived** for families of groupoids, §1, with a definition of "filtered" that is one finite condition. It is a case of Quillen's Theorem B. Ind(C) needs a universe |
 | D5, finality for lax colimits | **derived** for every base and all marks, §2: the condition implies that the limits agree. The converse is derived for families, not for functors alone |
 | D8, adjoints of lax transformations | **derived** for targets that are 2-categories, §3. For a pseudo transformation into any object the adjoint exists |
-| D9, right adjoints against left adjoints | **derived** for a 2-category as target, §3.1 (unread) |
+| D9, right adjoints against left adjoints | **derived** for a 2-category as target, §3.1 (read) |
 | E15, recognition | **derived for the definition by deloopings**, §4. This is weaker than the theorem about algebras over an operad, which is unknown with E14 |
-| E11, lax twisted field theories | **derived**, §5, for a free F as in E10 and any C: they are the n-dualisable objects of the object of lax arrows. That these are the arrows that are n times adjunctible is derived for n = 1 |
+| E11, lax twisted field theories | **derived**, §5, for a free F as in E10 and C an N-category, N ≥ n + 1: they are the n-dualisable objects of the object of lax arrows. That these are the arrows that are n times adjunctible is derived for n = 1 |
 | B33, D34, E14, E22, H3 | unknown, §6. Corrected there: B33 does not wait for "an object from its homs" |
 
 No rule is added.
@@ -127,34 +127,58 @@ Lemma 8 has a version for left adjoints: an arrow of ⟦D¹⟧\Z whose ends have
 
 ### 3.1 Right adjoints on one side, left adjoints on the other (row D9)
 
-*Added after the reading, **unread**.* C is a 2-category (`grpd_3`). Write I for ⟦D¹⟧. A map W → I\C is a family l of arrows with W on the right of I, and a map W → C/I is a family r with W on the left of I. So their squares over an arrow of W are lax in opposite directions. For l_w : x_w → y_w and r_w : y_w → x_w, and w → w′ sent to h : x → x′ and k : y → y′,
+*Read, and the orientation corrected by the reader (O-1 of `reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`).* C is a 2-category (`grpd_3`). Write I for ⟦D¹⟧. A map W → I\C is a family l of arrows with W on the right of I, and a map W → C/I is a family r with W on the left of I. So their squares over an arrow of W are lax in opposite directions. For l_w : x_w → y_w and r_w : y_w → x_w, and w → w′ sent to h : x → x′ and k : y → y′,
 ```
-σ :  l ; k  →  h ; l′            τ :  k ; r′  →  r ; h .
+σ :  h ; l′  →  l ; k            τ :  r ; h  →  k ; r′ .
 ```
+These are the oplax and the lax square of `conventions.md` §3.1: the Gray cell goes from "second factor first" to "first factor first".
 
 **One object over both.** Let E be the last structure with an entry θ : (I, W, I ▸ C), written θ(i, w, j), that is constant along the edges i = 0 and j = 1:
 - at j = 0 it is l : (I, W ▸ C), an arrow x_w → y_w,
 - at i = 1 it is r : (W, I ▸ C), an arrow y_w → x_w,
 - at i = 0 and at j = 1 it is x_w.
 
-At a point w the square θ(–, w, –) is a cell from "i, then j" to "j, then i", so it is **ε : l ; r → 1**. Over an arrow w → w′ it is a 3-cell between two composites l ; k ; r′ → h, and it is invertible as C is a 2-category:
+At a point w the square θ(–, w, –) is a cell from "j, then i" to "i, then j", so it is **η : 1 → l ; r**. Over an arrow w → w′ it is a 3-cell between two composites h → l ; k ; r′, and it is invertible as C is a 2-category:
 ```
-(σ r′) · (h ε′)   ≡   (l τ) · (ε h) .                                                    (∗)
+(h η′) · (σ r′)   ≡   (η h) · (l τ) .                                                    (∗)
 ```
-Let E° be the full sub-object of E on the points where ε is the counit of an adjunction r ⊣ l. Let R° be the full sub-object of I\C on the arrows that are right adjoints, and L° that of C/I on the arrows that are left adjoints.
+Let E° be the full sub-object of E on the points where η is the unit of an adjunction l ⊣ r. Let L° be the full sub-object of I\C on the arrows that are left adjoints, and R° that of C/I on the arrows that are right adjoints.
 
-> **Theorem 13.** E° → R° and E° → L° are equivalences, over C × C. So for every A, the transformations A → I\C whose components are right adjoints are the same as the transformations A → C/I, in the opposite direction, whose components are left adjoints. The component at a goes to its adjoint, and the square σ to its mate τ.
+> **Theorem 13.** E° → L° and E° → R° are equivalences, over C × C. So for every A, the lax transformations A → C/I whose components are right adjoints are the same as the oplax transformations A → I\C, in the opposite direction, whose components are left adjoints. The component at a goes to its adjoint, and the square τ to its mate σ.
 
 *Proof.* All three objects have the `grpd_3` datum. For I\C this is clear, for C/I it is Lemma D1 of `groupoid-on-the-right.md` §9, and for E it is both, with limits. So by (cells) it is enough to look at cells of dimension 0, 1 and 2, over groupoids V.
-- *Points.* Given l with a left adjoint, (r, ε) is unique, by the first paragraph of §3. The same given r.
-- *Arrows.* Given the points at both ends and h, k. Transposition along ε, u ↦ (l u) · (ε h), is an equivalence from the cells k ; r′ → r ; h to the cells l ; k ; r′ → h. Transposition along ε′, u ↦ (u r′) · (h ε′), is one from the cells l ; k → h ; l′ to the same. So for given σ the pairs (τ, ∗) form a contractible object, and for given τ the pairs (σ, ∗) do.
-- *2-cells.* A 2-cell of I\C between (h, k, σ) and (h̃, k̃, σ̃) is a pair of 2-cells h → h̃ and k → k̃ with a path between two cells l ; k → h̃ ; l′. For C/I it is the same pair with a path between two cells k ; r′ → r ; h̃. A 2-cell of E is the pair with both paths and a relation between their images among the cells l ; k ; r′ → h̃. As the transpositions are equivalences, they are so on paths. So each path determines the other with the relation, uniquely.
+- *Points.* Given l with a right adjoint, (r, η) is unique, by the first paragraph of §3. The same given r.
+- *Arrows.* Given the points at both ends and h, k. Transposition along η, u ↦ (η h) · (l u), is an equivalence from the cells r ; h → k ; r′ to the cells h → l ; k ; r′. Transposition along η′, u ↦ (h η′) · (u r′), is one from the cells h ; l′ → l ; k to the same. So for given σ the pairs (τ, ∗) form a contractible object, and for given τ the pairs (σ, ∗) do.
+- *2-cells.* A 2-cell of I\C between (h, k, σ) and (h̃, k̃, σ̃) is a pair of 2-cells h → h̃ and k → k̃ with a path between two cells h ; l′ → l ; k̃. For C/I it is the same pair with a path between two cells r ; h → k̃ ; r′. A 2-cell of E is the pair with both paths and a relation between their images among the cells h → l ; k̃ ; r′. As the transpositions are equivalences, they are so on paths. So each path determines the other with the relation, uniquely.
 
 The full sub-objects have the cells of dimension 1 and 2 of the whole objects. So both maps are equivalences on cells. ∎
 
 - *No interchange is used but that inside C,* where C1 holds. The counterexample to C1 for lax cells (`reviews/literature-rows-check-2026-12-23.md` §2) is about lax cells between maps and does not apply.
-- *Composites.* The mate of a pasting of two squares is the pasting of the mates, by uniqueness in (∗). So the correspondence respects composition of transformations. That the two are equivalent as objects, with transformations as arrows, is not written.
-- *The remaining pair.* Left adjoints in I\C have no mates in general: there σ has to be invertible, as in Theorem 9.
+- *Composites.* The mate of a pasting of two squares is the pasting of the mates, by uniqueness in (∗). So the correspondence respects composition of transformations. That the two are equivalent as objects, with transformations as arrows, is §3.2.
+- *The remaining pair.* Left adjoints in C/I and right adjoints in I\C have no mates in general: there the squares have to be invertible, as in part 2 of Theorem 9. That right adjoints in C/I do have mates is what part 3 uses.
+- *Literature.* This is the correspondence on objects and arrows of Theorem 4.3.6 of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971), "lax with right adjoints ≃ oplax with left adjoints, with 1-cells and 2-cells reversed". Theirs is an equivalence of (∞,2)-categories.
+
+### 3.2 The same for whole objects
+
+*Read (`reviews/mates-as-an-equivalence-check-2026-12-23.md`): it holds, given that the E_m of step 2 form one family over Δ (N-1 there). That is [`fibrewise-tensor.md`](fibrewise-tensor.md) §3, by its Theorem T, **unread**.* C is a 2-category and A any object. Let **Lax(A, C)ʳ** have the maps A → C as objects and the lax transformations whose components are right adjoints as arrows, and let **Oplax(A, C)ˡ** have the oplax transformations whose components are left adjoints. Here both are (∞,1)-categories: their 2-cells are the invertible modifications.
+
+> **Theorem 14.** Lax(A, C)ʳ ≃ (Oplax(A, C)ˡ)ᵒᵖ, by the identity on objects and the adjoint of each component on arrows.
+
+*Proof.* By Theorem B of `objects-from-homs.md` a category is made from its groupoids of chains, a Segal family over Δ. So it is enough to give an equivalence of the two families of chains, natural over Δ.
+
+1. *Chains.* [m] is glued from m arrows, and ⊗ preserves this. So a chain of m lax transformations is a map A → C/[m]ᵒᵖ, and a chain of m oplax ones is a map A → [m]\C. Write R_m for the locus of C/[m]ᵒᵖ on the chains of right adjoints c_m → … → c₀, and L_m for that of [m]\C on the chains of left adjoints c₀ → … → c_m. Then R_m ≃ R₁ ×_C … ×_C R₁, and the same for L_m. The chain is written backwards in R_m, which is the "op".
+2. *One object over both, for all m at once.* Let E_m be the last structure with an entry θ : ([m], W, [m]ᵒᵖ ▸ C), written θ(i, w, j), such that
+   - θ inverts the arrows in i from (i, j) to (i′, j) when i ≥ j, and the arrows in j from (i, j) to (i, j′) when j′ ≥ i;
+   - at a point w, the square of i < i′ and j = i′ → j′ = i is the unit of an adjunction, for all i < i′.
+
+   So the value at (i, j) is c_{min(i, j)}. For m = 1 this is E° of §3.1.
+3. *Naturality.* Let φ : [k] → [m] be monotone. Then φ(min(i, j)) = min(φ i, φ j), so restriction along φ in both places sends inverted arrows to inverted ones. A square of units goes to a square of units, or to a square with all arrows inverted if φ i = φ i′. So E_• is a family over Δ. The two maps out of it:
+   - to L: restrict to the pairs i ≤ j. There the arrows in j are inverted, so what is left is the chain i ↦ θ(i, w, j) for any j ≥ i. The pairs i ≤ j are respected by φ, so this is natural. *Restriction to j = m would not be, since φ need not keep the last element.*
+   - to R: restrict to the pairs i ≥ j, in the same way.
+4. *E_• is Segal.* For m = 2, [2] ⊗ W ⊗ [2]ᵒᵖ is glued from four squares over W. Two of them are the squares of units of the two adjunctions. In the third all arrows in j are inverted, and in the fourth all arrows in i. A cell that is inverted in one direction is a map out of ⟦D¹⟧ ⊗ W, or W ⊗ ⟦D¹⟧, so these two are determined by an edge that they share with a square of units. The condition on the pair 0 < 2 holds then: its square is the pasting of the two units, which is the unit of the composite adjunction. So E₂ ≃ E₁ ×_C E₁, and in the same way for every m.
+5. *Conclusion.* E_m → L_m and E_m → R_m are equivalences for m = 0, where all three are C, and for m = 1, by Theorem 13. All three are Segal, so they are equivalences for every m. Taking maps out of A gives the equivalence of the families of chains, and Theorem B the equivalence of the categories. The groupoid of objects is that of the maps A → C on both sides: an invertible lax transformation is |c| for a cell c : F ≡ G, and its components are adjoints, so X₀ is complete already. ∎
+
+*What is left.* Both sides exist with **all** modifications as 2-cells, by Theorem A of `objects-from-homs.md`: Lax(A, C)ʳ is L_S for L := A\C and S the arrows whose components are right adjoints, and Oplax(A, C)ˡ is L_S for L := C/A. What is not derived is their equivalence, which reverses arrows and 2-cells and is Theorem 4.3.6 of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971). It waits for homs that are categories (`objects-from-homs.md` §4).
 
 ## 4. Recognition
 
@@ -177,11 +201,11 @@ Conversely a pointed (n−1)-connected groupoid is such a Z, and its n-cells are
 
 In E10 the field theories with values in C are maps out of the free symmetric monoidal n-category with duals F on a given list of generators. This presupposes a definition of symmetric monoidal n-categories, n fixed, by finitely many operations Cᵐ → C and cells of type ≡.
 
-> **Proposition 11.** Let F be the free symmetric monoidal object on given n-dualisable generators, and let C be any symmetric monoidal object, *of any dimension*. Then C/⟦D¹⟧ and ⟦D¹⟧\C have the structure pointwise, and lax natural transformations between maps F → C that respect the structure are the maps F → C/⟦D¹⟧ (respectively F → ⟦D¹⟧\C) that respect it. So they are classified by the n-dualisable objects of the object of lax arrows.
+> **Proposition 11.** Fix N ≥ n + 1, and a definition of symmetric monoidal N-categories by finitely many operations. Let F be the free one on given n-dualisable generators, and let C be any symmetric monoidal N-category. Then C/⟦D¹⟧ and ⟦D¹⟧\C have the structure pointwise, and lax natural transformations between maps F → C that respect the structure are the maps F → C/⟦D¹⟧ (respectively F → ⟦D¹⟧\C) that respect it. So they are classified by the n-dualisable objects of the object of lax arrows.
 
 *Proof.* –/⟦D¹⟧ is a last structure in its target. So it preserves products, maps, and cells of type ≡ between maps, and carries operations and laws over. A transformation is an arrow of F\C, a multimap (F, ⟦D¹⟧ ▸ C), a map F → C/⟦D¹⟧. The rest is the universal property of F, which as a first structure it has for every C. ∎
 
-- *Corrected (T-1 of the reading).* The first version took C an n-category. Then every such transformation is invertible, so C should have dimension n + 1 at least. With C arbitrary, Proposition D of `groupoid-on-the-right.md` is not used either.
+- *Corrected (T-1 of the reading).* The first version took C an n-category. Then every such transformation is invertible, so C should have dimension n + 1 at least. That C/⟦D¹⟧ is an N-category again is Lemma D1 of `groupoid-on-the-right.md` §9, for one factor ⟦D¹⟧. Proposition D there is not used. *N is fixed* since the definition of the structure is a finite list for each N (T-3 of the second reading).
 
 > **Theorem 12 (n = 1).** An object of ⟦D¹⟧\C, that is, an arrow f : x → y of C, is dualisable iff x and y are dualisable and f has a right adjoint. In C/⟦D¹⟧ it is the same with a left adjoint.
 
@@ -198,11 +222,11 @@ Let g′ : y → x be the transpose of g. Under the dualities of x and y the two
 
 | Row | State |
 |---|---|
-| B33, additivity and localisation in K-theory | *Correction to [`blakers-massey-and-pi4.md`](blakers-massey-and-pi4.md) §6:* this does not wait for item D. A simplicial groupoid is a family over the opposite of the simplex category, and its realisation is the free groupoid on the total object. Realisation commutes with products by Corollary 4, once the simplex category is shown to be sifted. The known proofs of additivity use Theorem A for such families, which is at hand. *Since then:* additivity is derived in another way, with Span(C) as an object ([`k-theory-additivity.md`](k-theory-additivity.md)). Localisation is open |
-| D34, squares | which families of squares come from an object: item D |
+| B33, additivity and localisation in K-theory | *Correction to [`blakers-massey-and-pi4.md`](blakers-massey-and-pi4.md) §6:* this does not wait for item D. A simplicial groupoid is a family over the opposite of the simplex category, and its realisation is the free groupoid on the total object. Realisation commutes with products by Corollary 4, once the simplex category is shown to be sifted. The known proofs of additivity use Theorem A for such families, which is at hand. *Since then:* additivity is derived in another way, with Span(C) as an object, and localisation too ([`k-theory-additivity.md`](k-theory-additivity.md)) |
+| D34, squares | Looked at again with Theorem B of `objects-from-homs.md`: **not enough.** That a functor is the same as a map of families of squares says that C is the colimit of its squares ⟦Dᵐ⟧ ⊗ ⟦Dⁿ⟧ → C, and one has to compute the homs of that colimit. They are categories and not groupoids. The characterisation of the families that are squares of an object needs the same. So it waits for §4 of that note |
 | E14, additivity | for the definition of §4 it says nothing: an E_{m+n}-monoid is an m-fold delooping of an n-fold one by definition. The content is the comparison with the operad, which has no finite definition here |
 | E22, Tannaka | *A case.* If U : M → Z is represented by an object m of M, then the endomorphisms of U are U(m), by Yoneda. So a ring is recovered from the forgetful functor on any full category of its modules that contains the ring. *Missing:* the case of finite dimensional comodules, where U is not represented and one needs that a comodule is a filtered union of finite ones (Theorem 1 is what that uses), and the recognition theorem |
-| H3, opetopic types | the definition is by families at every stage, whose object needs a universe. For a given object it is item D again |
+| H3, opetopic types | Theorem B of `objects-from-homs.md` starts from a Segal family over Δ. What is missing here comes before that: *to make a Segal family from an opetopic one*, that is, to choose the simplices from the opetopic cells with all their coherence. One search found no proof of this in the literature. [arXiv:2105.00024](https://arxiv.org/abs/2105.00024v1) shows that every type is an ∞-groupoid in this sense in one way, and its abstract claims no comparison for categories. The opetopic models of [arXiv:2001.07924](https://arxiv.org/pdf/2001.07924) are presheaves on free algebras, which for categories are the simplices themselves. After that step Theorem B gives the category. The object of all opetopic types needs a universe |
 
 ## 7. To be read
 
@@ -211,4 +235,4 @@ Let g′ : y → x be the transpose of g. Under the dualities of x and y the two
 3. §3: (♯), Lemma 8, and the step from Dⁿ to Dⁿ⁺¹ in Theorem 9.
 4. §4, step 1.
 
-These are read. Still to be read: §3.1, Theorem 12, and part 3 of Theorem 9.
+All of these are read, and so are §3.1, Theorem 12 and part 3 of Theorem 9 (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`).

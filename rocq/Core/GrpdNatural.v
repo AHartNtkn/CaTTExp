@@ -1,10 +1,15 @@
 (* Unfolding definitions carries the kernel's structure rows (Core/StructuresGrpd.v)
    to the rows of the unfolded index: the premise [structures] of [kernel_natural]
-   (Core/Kernel.v), S128. This file: at an index that displays no data, where the
-   rows are those of Core/Structures.v and [st_natural] applies. The index with
-   data, d_ctx E₀ [] (d_ctx D [] rest), is not covered yet. *)
+   (Core/Kernel.v), S128.
+   - At an index that displays no data, the rows are those of Core/Structures.v and
+     [st_natural] applies: [structure_natural_plain].
+   - At an index with data, d_ctx E₀ [] (d_ctx D [] rest): the computed data are
+     fixed by unfolding ([kfixed_all], [grades_fixed]), so the pairs that pass stay
+     data and [data_ok] holds at the unfolded index ([map_data_ok]); (form), (gen)
+     and (lift) at the unfolded index are the unfolded rows ([data_rows_fgl]).
+     Not yet: the lift cell, (unit) and (unit-β) at an index with data. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Kernel.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Kernel.
 Import ListNotations.
 
 Section Natural.
@@ -45,4 +50,210 @@ Proof.
   - exact found.
   - intros D inD. exact (premise_in _ _ D all (or_intror inD)).
 Qed.
+
+(* Terms fixed by unfolding: their formers are coherences or structures with a
+   kernel row at an index that is itself fixed, and no definitions *)
+Definition fixable (k : H) : bool := match k with rule plain_name | structure _ => true | _ => false end.
+Definition kfits (k : H) (ix : Data H) (s : Sub H) : bool :=
+  match kernel_rows eq_name k ix with Some r => Nat.eqb (sub_len s) (len (arity r)) | None => false end.
+Fixpoint kfixed_ty (A : Ty H) : bool := match A with
+  | star => true | arr B t u | eqv B t u => kfixed_ty B && (kfixed_tm t && kfixed_tm u) end
+with kfixed_tm (t : Tm H) : bool := match t with
+  | var _ => true | coh D A s => kfixed_ctx D && (kfixed_ty A && kfixed_sub s)
+  | former k ix s => fixable k && (kfixed_data ix && (kfixed_sub s && kfits k ix s)) end
+with kfixed_ctx (G : Ctx H) : bool := match G with empty => true | extend G A => kfixed_ctx G && kfixed_ty A end
+with kfixed_sub (s : Sub H) : bool := match s with sub_empty => true | sub_extend s t => kfixed_sub s && kfixed_tm t end
+with kfixed_data (d : Data H) : bool := match d with
+  | d_nil => true | d_ctx G _ d => kfixed_ctx G && kfixed_data d | d_ty A d => kfixed_ty A && kfixed_data d
+  | d_tm t d => kfixed_tm t && kfixed_data d | d_sub s d => kfixed_sub s && kfixed_data d end.
+Section Fixed.
+Variable defs : @definitions H.
+Hypothesis apart : separate KT defs.
+Local Abbreviation m := (unfold KT defs).
+Lemma kfixed_all : (forall A, kfixed_ty A = true -> map_ty m A = A) /\ (forall t, kfixed_tm t = true -> map_tm m t = t) /\
+  (forall G, kfixed_ctx G = true -> map_ctx m G = G) /\ (forall s, kfixed_sub s = true -> map_sub m s = s) /\
+  (forall d, kfixed_data d = true -> map_data m d = d).
+Proof.
+  apply syntax_data_ind; intros; cbn [kfixed_ty kfixed_tm kfixed_ctx kfixed_sub kfixed_data] in *;
+    repeat match goal with h : _ && _ = true |- _ => apply andb_true_iff in h as [? ?] end; try discriminate; try reflexivity.
+  - change (directed false (map_ty m t) (map_tm m t0) (map_tm m t1) = arr t t0 t1). cbn [directed]. now rewrite H, H0, H1.
+  - change (directed_eqv false (map_ty m t) (map_tm m t0) (map_tm m t1) = eqv t t0 t1). cbn [directed_eqv]. now rewrite H, H0, H1.
+  - change (coh (map_ctx m c) (map_ty m t) (map_sub m s) = coh c t s). now rewrite H, H0, H1.
+  - match goal with hk : kfits _ _ _ = true, hd : kfixed_data _ = true, hs : kfixed_sub _ = true,
+      ihd : kfixed_data _ = true -> _, ihs : kfixed_sub _ = true -> _ |- _ =>
+      pose proof (ihd hd) as ed; pose proof (ihs hs) as es; unfold kfits in hk; revert hk end.
+    destruct (kernel_rows eq_name k d) as [r|] eqn:e; [|discriminate]. intros hk. apply Nat.eqb_eq in hk.
+    change (map_tm m (former k d s)) with (put_tm (tm_image m k d (map_data m d)) (map_sub m s)). rewrite ed.
+    rewrite (separate_itself KT defs k d d r apart e). cbn [put_tm]. rewrite map_sub_len, hk, Nat.eqb_refl.
+    cbn [andb tm_in]. rewrite ids_in by lia. cbn [subst_tm]. rewrite <- hk, es. now rewrite compose_ids.
+  - change (extend (map_ctx m c) (map_ty m t) = extend c t). now rewrite H, H0.
+  - change (sub_extend (map_sub m s) (map_tm m t) = sub_extend s t). now rewrite H, H0.
+  - change (d_ctx (map_ctx m c) l (map_data m d) = d_ctx c l d). now rewrite H, H0.
+  - change (d_ty (map_ty m t) (map_data m d) = d_ty t d). now rewrite H, H0.
+  - change (d_tm (map_tm m t) (map_data m d) = d_tm t d). now rewrite H, H0.
+  - change (d_sub (map_sub m s) (map_data m d) = d_sub s d). now rewrite H, H0.
+Qed.
+(* The computed data are fixed, at any carrier and level *)
+Lemma grades_fixed first x l : forallb (forallb kfixed_ty) (grades_for structure rule first (var x) l) = true.
+Proof. destruct first; vm_compute; reflexivity. Qed.
+Lemma eqb_tys_sound As Bs : eqb_tys (same_head eq_name) As Bs = true -> As = Bs.
+Proof.
+  revert Bs. induction As as [|A As IH]; intros [|B Bs]; cbn; try discriminate; [reflexivity|]. rewrite andb_true_iff. intros [e es].
+  rewrite (proj1 (eqb_sound H (same_head eq_name) (same_head_sound eq_name eq_sound)) A B e), (IH Bs es). reflexivity.
+Qed.
+Lemma map_app_ctx G D : map_ctx m (app_ctx G D) = app_ctx (map_ctx m G) (map_ctx m D).
+Proof. induction D as [|D IH A]; [reflexivity|]. change (extend (map_ctx m (app_ctx G D)) (map_ty m A) = extend (app_ctx (map_ctx m G) (map_ctx m D)) (map_ty m A)). now rewrite IH. Qed.
+Lemma map_datum_at first q E0 E l : datum_at structure rule (same_head eq_name) first q E0 E l = true ->
+  datum_at structure rule (same_head eq_name) first q (map_ctx m E0) (map_ctx m E) l = true.
+Proof.
+  unfold datum_at. destruct (lookup E l) as [A|] eqn:la; [|discriminate]. destruct (lookup E (S l)) as [B|] eqn:lb; [|discriminate].
+  rewrite (map_lookup m E l A la), (map_lookup m E (S l) B lb), map_len. rewrite !existsb_exists. intros [x [inx h]]. exists x. split; [exact inx|].
+  apply andb_true_iff in h as [se h]. apply andb_true_iff. split; [exact (map_sort_at m q E0 x se)|].
+  apply existsb_exists in h as [G [inG eG]]. apply existsb_exists. exists G. split; [exact inG|].
+  pose proof (eqb_tys_sound _ _ eG) as <-. pose proof (grades_fixed first x l) as fx. rewrite forallb_forall in fx. specialize (fx _ inG).
+  cbn [forallb] in fx. rewrite !andb_true_iff in fx. destruct fx as [fA [fB _]].
+  rewrite (proj1 kfixed_all A fA), (proj1 kfixed_all B fB). exact eG.
+Qed.
+Lemma map_data_ok first q E0 D : data_ok structure rule (same_head eq_name) first q E0 D = true ->
+  data_ok structure rule (same_head eq_name) first q (map_ctx m E0) (map_ctx m D) = true.
+Proof.
+  unfold data_ok. rewrite !map_len, !andb_true_iff, !forallb_forall. intros [p [ev [sg h]]]. split; [exact p|split; [exact ev|split]].
+  - exact (map_signature m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) first q E0 sg).
+  - intros k ink. rewrite <- map_app_ctx. apply map_datum_at, h, ink.
+Qed.
+
+(* Every entry of the data is an entry of a computed datum, so it is no carrier *)
+Lemma grades_no_star first x l : forallb (forallb (fun A => match A with star => false | _ => true end)) (grades_for (structure (N := N)) rule first (var x) l) = true.
+Proof. destruct first; vm_compute; reflexivity. Qed.
+Lemma data_entry first q E0 D j A : data_ok structure rule (same_head eq_name) first q E0 D = true -> len E0 <= j ->
+  lookup (app_ctx E0 D) j = Some A -> A <> star.
+Proof.
+  intros okd lj lk. assert (j < len E0 + len D) as jl by (rewrite <- len_app; exact (lookup_lt _ _ _ lk)).
+  unfold data_ok in okd. rewrite !andb_true_iff, forallb_forall in okd. destruct okd as (_ & ev & _ & h).
+  apply Nat.even_spec in ev as [w ew]. set (m0 := j - len E0). assert (hm : len E0 + m0 = j /\ m0 < 2 * w) by (unfold m0; lia). clearbody m0.
+  assert (dm := Nat.div2_odd m0). rewrite ew, Nat.div2_double in h.
+  assert (Nat.div2 m0 < w) as dlt by (destruct (Nat.odd m0); cbn in dm; lia).
+  assert (In (Nat.div2 m0) (seq 0 w)) as inn by (apply in_seq; split; [apply Nat.le_0_l|exact dlt]). specialize (h _ inn). unfold datum_at in h.
+  destruct (lookup _ (len E0 + 2 * Nat.div2 m0)) as [A0|] eqn:lA; [|discriminate]. destruct (lookup _ (S _)) as [B0|] eqn:lB; [|discriminate].
+  apply existsb_exists in h as [x [_ h]]. apply andb_true_iff in h as [_ h]. apply existsb_exists in h as [G [inG eG]].
+  pose proof (eqb_tys_sound _ _ eG) as <-. pose proof (grades_no_star first x (len E0 + 2 * Nat.div2 m0)) as ns.
+  rewrite forallb_forall in ns. specialize (ns _ inG). cbn [forallb] in ns. rewrite !andb_true_iff in ns. destruct ns as [nA [nB _]].
+  destruct (Nat.odd m0); cbn in dm.
+  - assert (j = S (len E0 + 2 * Nat.div2 m0)) as -> by lia. rewrite lB in lk. injection lk as <-. intros ->. discriminate.
+  - assert (j = len E0 + 2 * Nat.div2 m0) as -> by lia. rewrite lA in lk. injection lk as <-. intros ->. discriminate.
+Qed.
+
+(* The rows at an index with data, before (unit) *)
+Section AtData.
+Context (first : bool) (q : nat) (E0 D : Ctx H).
+Hypothesis ok : data_ok structure rule (same_head eq_name) first q E0 D = true.
+Let E := app_ctx E0 D.
+Let ix := d_ctx E0 [] (d_ctx D [] (@d_nil H)).
+Let mE := app_ctx (map_ctx m E0) (map_ctx m D).
+Let mix := d_ctx (map_ctx m E0) [] (d_ctx (map_ctx m D) [] (@d_nil H)).
+Lemma mix_is : map_data m ix = mix. Proof. reflexivity. Qed.
+Lemma mE_is : map_ctx m E = mE. Proof. apply map_app_ctx. Qed.
+Lemma m_sort_entry k : sort_entry q E0 k = true -> sort_entry q (map_ctx m E0) k = true.
+Proof. exact (map_sort_at m q E0 k). Qed.
+Lemma row_form k : sort_entry q E0 k = true ->
+  kernel_rows eq_name (structure (mk_st s_form first q k)) mix = Some (mk_row [is_ctx mE] (Brep.take q mE) star).
+Proof.
+  intros se. unfold mix, mE. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. rewrite (map_data_ok _ _ _ _ ok).
+  assert (sort_entry q (map_ctx m E0) k = true) as se' by exact (map_sort_at m q E0 k se). now rewrite se'.
+Qed.
+Lemma m_star_iff A : map_ty m A = star <-> A = star.
+Proof. split; [|now intros ->]. destruct A; cbn [map_ty]; unfold directed, directed_eqv; cbn; intros h; congruence. Qed.
+Lemma m_lookup G j : lookup (map_ctx m G) j = option_map (map_ty m) (lookup G j).
+Proof. induction G as [|G IH A]; cbn; [reflexivity|]. rewrite map_len. now destruct (Nat.eqb j (len G)). Qed.
+Lemma m_op_entry k : op_entry q E k = true -> op_entry q mE k = true.
+Proof.
+  unfold op_entry. rewrite <- mE_is, m_lookup. destruct (lookup E k) as [B|]; cbn [option_map]; [|now rewrite andb_false_r].
+  destruct B; cbn [map_ty]; unfold directed, directed_eqv; cbn; easy.
+Qed.
+Lemma row_gen k B : lookup E k = Some B -> op_entry q E k = true ->
+  kernel_rows eq_name (structure (mk_st s_gen first q k)) mix =
+  Some (mk_row [is_ctx mE] (Brep.take q mE) (subst_ty (map_ty m B) (gen_sub structure first q mix mE))).
+Proof.
+  intros lk oe. pose proof (m_op_entry k oe) as oe'. pose proof (map_lookup m E k B lk) as lk'. rewrite mE_is in lk'.
+  unfold mix, mE in *. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. rewrite (map_data_ok _ _ _ _ ok).
+  now rewrite lk', oe'.
+Qed.
+Lemma row_lift k : sort_entry q E0 k = true ->
+  kernel_rows eq_name (structure (mk_st s_lift first q k)) mix =
+  Some (mk_row [is_ctx mE] mE (if first then arr star (at_head structure s_form first q k mix (ids q)) (var k) else arr star (var k) (at_head structure s_form first q k mix (ids q)))).
+Proof.
+  intros se. pose proof (m_sort_entry k se) as se'. unfold mix, mE in *. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind].
+  rewrite (map_data_ok _ _ _ _ ok). now rewrite se'.
+Qed.
+Lemma m_st b s r : kernel_rows eq_name (structure b) mix = Some r -> sub_len s = len (arity r) ->
+  map_tm m (former (structure b) ix s) = former (structure b) mix (map_sub m s).
+Proof.
+  intros found length. change (map_tm m (former (structure b) ix s)) with (put_tm (tm_image m (structure b) ix (map_data m ix)) (map_sub m s)).
+  rewrite mix_is, (separate_itself KT defs (structure b) ix mix r apart found). cbn [put_tm]. rewrite map_sub_len, length, Nat.eqb_refl.
+  cbn [andb tm_in]. rewrite ids_in by lia. cbn [subst_tm]. rewrite <- length, <- (map_sub_len m s). now rewrite compose_ids.
+Qed.
+Lemma sig0 : signature first q E0 = true.
+Proof. unfold data_ok in ok. now rewrite !andb_true_iff in ok. Qed.
+Lemma q_le : q <= len E0.
+Proof. pose proof sig0 as h. unfold signature in h. apply andb_true_iff in h as [h _]. now apply Nat.leb_le. Qed.
+Lemma m_form k s : sort_entry q E0 k = true -> sub_len s = q ->
+  map_tm m (at_head structure s_form first q k ix s) = at_head structure s_form first q k mix (map_sub m s).
+Proof.
+  intros se l. apply (m_st _ _ _ (row_form k se)). cbn [arity mk_row]. rewrite BrepNatural.take_len; [exact l|].
+  unfold mE. rewrite len_app, !map_len. pose proof q_le as qle. lia.
+Qed.
+Lemma m_gen k B s : lookup E k = Some B -> op_entry q E k = true -> sub_len s = q ->
+  map_tm m (at_head structure s_gen first q k ix s) = at_head structure s_gen first q k mix (map_sub m s).
+Proof.
+  intros lk oe l. apply (m_st _ _ _ (row_gen k B lk oe)). cbn [arity mk_row]. rewrite BrepNatural.take_len; [exact l|].
+  unfold mE. rewrite len_app, !map_len. pose proof q_le as qle. lia.
+Qed.
+Lemma m_fold_sub (f g : nat -> Tm H) l s0 : (forall j, In j l -> map_tm m (f j) = g j) ->
+  map_sub m (fold_left (fun s j => sub_extend s (f j)) l s0) = fold_left (fun s j => sub_extend s (g j)) l (map_sub m s0).
+Proof.
+  revert s0. induction l as [|j l IH]; intros s0 fg; [reflexivity|]. cbn [fold_left]. rewrite IH by (intros; apply fg; now right).
+  change (map_sub m (sub_extend s0 (f j))) with (sub_extend (map_sub m s0) (map_tm m (f j))). now rewrite (fg j (or_introl eq_refl)).
+Qed.
+Lemma m_gen_sub : map_sub m (gen_sub structure first q ix E) = gen_sub structure first q mix mE.
+Proof.
+  unfold gen_sub. rewrite <- mE_is, map_len, (m_fold_sub _ (gen_term structure first q mix (map_ctx m E))), map_ids; [reflexivity|].
+  intros j inj. apply in_seq in inj. pose proof q_le as qle.
+  assert (exists B, lookup E j = Some B) as [B lk].
+  { destruct (lookup E j) eqn:e; [now eexists|]. exfalso. assert (j < len E) as jl by lia. clear -e jl. revert j e jl. generalize E as G.
+    induction G as [|G IH A]; cbn; intros j e jl; [lia|]. destruct (Nat.eqb_spec j (len G)); [discriminate|]. apply (IH j e). lia. }
+  unfold gen_term. rewrite (map_lookup m E j B lk), lk. assert (sub_len (@ids H q) = q) as lq by apply ids_len.
+  assert (op_entry q E j = true <-> B <> star) as oe_iff.
+  { unfold op_entry. rewrite lk, (proj2 (Nat.leb_le q j) ltac:(lia)). cbn [andb]. destruct B; split; easy. }
+  destruct B as [|B0 a b|B0 a b] eqn:eB.
+  - change (map_ty m star) with (@star H). rewrite (m_form j (ids q)), map_ids; [reflexivity| |exact lq].
+    destruct (Nat.ltb_spec j (len E0)) as [lt|ge].
+    + unfold sort_entry. rewrite (proj2 (Nat.leb_le q j) ltac:(lia)). unfold E in lk. rewrite (lookup_app _ _ _ lt) in lk. now rewrite lk.
+    + exfalso. exact (data_entry first q E0 D j star ok ge lk eq_refl).
+  - rewrite <- eB in *. assert (op_entry q E j = true) as oe by (apply oe_iff; subst B; discriminate).
+    destruct (map_ty m B) eqn:mB; [apply m_star_iff in mB; subst B; discriminate|..];
+    (rewrite (m_gen j B (ids q) lk oe lq), map_ids; reflexivity).
+  - rewrite <- eB in *. assert (op_entry q E j = true) as oe by (apply oe_iff; subst B; discriminate).
+    destruct (map_ty m B) eqn:mB; [apply m_star_iff in mB; subst B; discriminate|..];
+    (rewrite (m_gen j B (ids q) lk oe lq), map_ids; reflexivity).
+Qed.
+Lemma m_take n G : map_ctx m (Brep.take n G) = Brep.take n (map_ctx m G).
+Proof. induction G as [|G IH A]; [reflexivity|]. change (map_ctx m (extend G A)) with (extend (map_ctx m G) (map_ty m A)). cbn [Brep.take len]. rewrite map_len. destruct (Nat.leb (S (len G)) n); [reflexivity|exact IH]. Qed.
+(* (form), (gen) and (lift) at an index with data *)
+Theorem data_rows_fgl (b : st_name) r : s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift -> s_first b = first -> s_q b = q ->
+  kernel_rows eq_name (structure b) ix = Some r -> kernel_rows eq_name (structure b) (map_data m ix) = Some (map_row m r).
+Proof.
+  intros kd ef eq_ found. rewrite mix_is. destruct b as [kb fb qb ib]. cbn [s_kind s_first s_q] in kd, ef, eq_. subst fb qb.
+  destruct kd as [k|[k|k]]; subst kb.
+  - unfold ix in found. cbn [kernel_rows] in found. unfold grpd_rows in found. cbn [s_first s_q s_i s_kind] in found. rewrite ok in found. fold E in found. revert found.
+    destruct (sort_entry q E0 ib) eqn:se; [|discriminate]. intros [= <-]. rewrite (row_form ib se). unfold map_row, mk_row. cbn. now rewrite m_take, mE_is.
+  - unfold ix in found. cbn [kernel_rows] in found. unfold grpd_rows in found. cbn [s_first s_q s_i s_kind] in found. rewrite ok in found. fold E in found. fold ix in found. revert found.
+    destruct (lookup E ib) as [B|] eqn:lk; [|discriminate]. destruct (op_entry q E ib) eqn:oe; [|discriminate]. intros [= <-].
+    rewrite (row_gen ib B lk oe). unfold map_row, mk_row. cbn [premises arity result map map_premise]. now rewrite m_take, mE_is, map_subst, m_gen_sub.
+  - unfold ix in found. cbn [kernel_rows] in found. unfold grpd_rows in found. cbn [s_first s_q s_i s_kind] in found. rewrite ok in found. fold E in found. fold ix in found. revert found.
+    destruct (sort_entry q E0 ib) eqn:se; [|discriminate]. intros [= <-]. rewrite (row_lift ib se). unfold map_row, mk_row. cbn [premises arity result map map_premise].
+    rewrite mE_is. pose proof (m_form ib (ids q) se (ids_len q)) as fm. rewrite map_ids in fm.
+    destruct first; change (map_ty m (arr star ?a ?b)) with (arr star (map_tm m a) (map_tm m b)); now rewrite fm.
+Qed.
+End AtData.
+End Fixed.
 End Natural.

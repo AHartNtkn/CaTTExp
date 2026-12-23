@@ -1,6 +1,4 @@
-(* The rule of Core/Desc.v checked, in a table with the coherence rule for ≡, the rows of
-   Core/Structures.v, the rows of the rule, and stand-in rows for the structure Q of a lift, as
-   in Core/FibDataExamples.v.
+(* The rule of Core/Desc.v checked, in the kernel's table (Core/Kernel.v, with no definitions).
    - [desc_rows_ok]: every row of the rule, at ≡ and at →, has a well-formed arity and type.
      Parts 0–5 (the data of a fibration) are by substitution, the others by computation.
    - [desc_unfold]: unfolding definitions does not change a row of the rule.
@@ -9,18 +7,14 @@
    - [can_ok]: the map of the derived (universal) at ≡ is a map.
    - Refused: at ≡, a map h′ with the inverse of another map h; at →, a map h : E₁ → E₀. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Core.FibDataExamples Core.Kernel.
+From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData Core.Desc.
 Import ListNotations.
-Inductive name := n_cell (c : coh_name) | n_st (b : st_name) | n_desc (d : desc_name).
-Definition name_eqb a b := match a, b with n_cell c, n_cell d => coh_name_eqb c d | n_st p, n_st q => st_eqb p q | n_desc p, n_desc q => desc_eqb p q | _, _ => false end.
-Lemma name_eqb_sound a b : name_eqb a b = true -> a = b.
-Proof. destruct a, b; cbn [name_eqb]; try discriminate; intros e; f_equal; [now apply coh_name_eqb_sound|now apply st_eqb_sound|now apply desc_eqb_sound]. Qed.
-Definition rows (k : name) (ix : Data name) : option (row name) :=
-  match k with n_cell c => coh_rows n_cell name_eqb c ix | n_st b => FibDataExamples.st_or_below n_st n_cell name_eqb b ix | n_desc d => desc_rows n_st n_cell n_desc d ix end.
-Definition T : table name :=
-  {| term_rows := rows; type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
-     pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+Abbreviation name := (Kernel.head Empty_set).
+Abbreviation n_cell := (@Kernel.rule Empty_set).
+Abbreviation n_st := (@Kernel.structure Empty_set).
+Abbreviation n_desc := (@Kernel.descent Empty_set).
+Abbreviation T := Kernel.bare_kernel.
 Definition ck G t A := checks name T 60 G t A.
 Local Notation v := (@var name).
 Lemma ck_sound D t A : ck D t A = true -> ok_ctx name T D * ok_tm name T D t A. Proof. apply checks_sound. Qed.
@@ -57,7 +51,7 @@ Proof. exact (desc_natural n_st n_cell n_desc T (fun _ => eq_refl) defs d ix r f
 Theorem part_at D t i A s : glued_type n_st n_cell n_desc t i = Some A -> ok_sub name T D s (g_ctx (G t)) -> ok_tm name T D (former (n_desc (mk_desc t i)) d_nil s) (subst_ty A s).
 Proof.
   intros e args. pose proof (desc_rows_ok (mk_desc t i) _ ltac:(unfold desc_rows; cbn [d_glue d_part]; rewrite e; reflexivity)) as [w dA]. cbn [arity result] in w, dA.
-  eapply (by_row T); [cbn [term_rows T rows]; unfold desc_rows; cbn [d_glue d_part]; rewrite e; reflexivity|exact dA|exact w|repeat constructor; exact w|exact args|reflexivity].
+  eapply (by_row T); [cbn [term_rows Kernel.bare_kernel Kernel.kernel Kernel.kernel_rows]; unfold desc_rows; cbn [d_glue d_part]; rewrite e; reflexivity|exact dA|exact w|repeat constructor; exact w|exact args|reflexivity].
 Qed.
 
 (* A, F (1–8), h : E → E and h ; p ≡ p *)
@@ -87,13 +81,6 @@ Definition arr_type i := match glued_type n_st n_cell n_desc t_arr i with Some A
 Example right_way_accepted : ck (g_ctx (G t_arr)) (arr_part 6) (arr_type 6) = true. Proof. vm_compute. reflexivity. Qed.
 Example wrong_way_refused : closed_ok wrong_way = true /\ ck wrong_way (arr_part 6) (arr_type 6) = false. Proof. vm_compute. split; reflexivity. Qed.
 
-(* The rows are in the kernel's one table (Core/Kernel.v). Core/Structures.v now has rows for the
-   structure Q, so the arity of descent is no longer refused for want of Q; the entries of
-   Fib(X) before the inverse of P : L → Q are accepted ([before_Q]). The stand-ins above are
-   to go. *)
-Local Notation KT := Kernel.bare_kernel. Local Notation KN := (Kernel.head Empty_set).
-Example descent_row_in_kernel : exists r, term_rows KN KT (Kernel.descent (mk_desc t_arr 0)) d_nil = Some r. Proof. eexists. reflexivity. Qed.
-Example before_Q : checks KN KT 60 (extend (take 7 (fib Kernel.structure Kernel.rule)) star) (var 7) star = true. Proof. vm_compute. reflexivity. Qed.
 Print Assumptions desc_rows_ok.
 Print Assumptions part_at.
 Print Assumptions desc_unfold.

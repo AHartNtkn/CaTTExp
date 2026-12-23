@@ -10,14 +10,13 @@
    [fib'] has the entries E, p, α, o, ℓ, c of [fib], and an inverse of χ(ℓ). A map of fibrations
    [fib_map'] is h, s : h ; p′ ≡ p ; b and an inverse of χ′(ℓ ▹ h).
 
-   Checked in the table with stand-in rows for the last structure R, in the same way as for Q in
-   Core/FibDataExamples.v: both contexts are well formed, χ has its type over a generic a, and
+   Checked in the kernel's table: both contexts are well formed, χ has its type over a generic a, and
    so has the map [move] : R → Q along o and c. At a point w of L, the formulas of [move] take the
    parts k and r of χ(ℓ) to those of P, as terms ([move_chi_k], [move_chi_r]). Its candidate
-   inverse [move_back] : Q → R is typed too. NOT here: that the two
-   composites of [move] and [move_back] are identities, and the cell χ(ℓ) ; move ≡ P between the maps themselves, which also
-   needs the lift cells and (unit) of the last structures. These make the two forms equivalent,
-   and are on paper. *)
+   inverse [move_back] : Q → R is typed too. NOT here: that the two composites of [move] and
+   [move_back] are identities, and the cell χ(ℓ) ; move ≡ P between the maps themselves, which
+   also needs the lift cells and (unit) of the last structures. These make the two forms
+   equivalent, and are on paper. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.FibDataExamples.
 Import ListNotations.
@@ -127,42 +126,27 @@ End Parts.
 End Move.
 End Data.
 
-(* The table: the rows for Q with those for R in its place *)
-Definition stand_in' (b : st_name) : option (row name) :=
-  let Sg := cocart_sig in let q := 7 in let ok A Ar := Some {| premises := [is_ctx Sg]; arity := Ar; result := A |} in
-  match s_kind b with
-  | s_form => if Nat.eqb (s_i b) q then ok star (Brep.take q Sg) else None
-  | s_gen => if Nat.ltb q (s_i b) then match lookup Sg (s_i b) with Some A => ok (subst_ty A (gen_sub n_st false q (sig_ix Sg) Sg)) (Brep.take q Sg) | None => None end else None
-  | s_lift => if Nat.eqb (s_i b) q then ok (arr star (var q) (at_head n_st s_form false q q (sig_ix Sg) (ids q))) Sg else None
-  | _ => None end.
-Definition rows' (k : name) (ix : Data name) : option (row name) := match rows k ix, k with
-  | Some r, _ => Some r
-  | None, n_st b => if negb (s_first b) && Nat.eqb (s_q b) 7 && eqb_data name name_eqb ix (sig_ix cocart_sig) then stand_in' b else None
-  | None, _ => None end.
-Definition T' : table name :=
-  {| term_rows := rows'; type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
-     pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
-Definition ck' G t A := checks name T' 60 G t A.
-Definition closed' (G : Ctx name) := ck' (extend G star) (var (len G)) star.
+Definition ck G t A := checks name T 60 G t A.
+Definition closed_ok (G : Ctx name) := ck (extend G star) (var (len G)) star.
 Local Notation v := (@var name).
-Lemma ck_ctx G : closed' G = true -> ok_ctx name T' G.
+Lemma ck_ctx G : closed_ok G = true -> ok_ctx name T G.
 Proof. intros c. apply checks_sound in c as [w _]. now inversion w. Qed.
-Lemma ck_tm G t A : ck' G t A = true -> ok_tm name T' G t A.
+Lemma ck_tm G t A : ck G t A = true -> ok_tm name T G t A.
 Proof. intros c. apply checks_sound in c as [_ d]. exact d. Qed.
-Theorem chi_ok : ok_tm name T' (Brep.take 7 cocart_sig) (chi n_st n_cell (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (hom (Lo n_st (v 0) (v 3) (v 5)) (Ro n_st (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))).
+Theorem chi_ok : ok_tm name T (Brep.take 7 cocart_sig) (chi n_st n_cell (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (hom (Lo n_st (v 0) (v 3) (v 5)) (Ro n_st (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))).
 Proof. apply ck_tm. vm_compute. reflexivity. Qed.
-Theorem fib'_ok : ok_ctx name T' (fib' n_st n_cell). Proof. apply ck_ctx. vm_compute. reflexivity. Qed.
-Theorem fib_map'_ok : ok_ctx name T' (fib_map' n_st n_cell). Proof. apply ck_ctx. vm_compute. reflexivity. Qed.
+Theorem fib'_ok : ok_ctx name T (fib' n_st n_cell). Proof. apply ck_ctx. vm_compute. reflexivity. Qed.
+Theorem fib_map'_ok : ok_ctx name T (fib_map' n_st n_cell). Proof. apply ck_ctx. vm_compute. reflexivity. Qed.
 (* At the generic family: over the entries E, p, α, o, ℓ, c *)
 Theorem move_ok : let X := v 0 in let E := v 1 in let p := v 2 in let T := comma n_st E X p in let q := pr n_st E X p in let d := cod n_st E X p in let u := uni n_st E X p in
-  ok_tm name T' (Brep.take 7 (fib n_st n_cell)) (move n_st n_cell E X p T q d u (v 3) (v 4) (v 5) (v 6)) (hom (Ro n_st E X p T q (v 3) (v 5)) (Qo n_st E X p T q d u)).
+  ok_tm name T (Brep.take 7 (fib n_st n_cell)) (move n_st n_cell E X p T q d u (v 3) (v 4) (v 5) (v 6)) (hom (Ro n_st E X p T q (v 3) (v 5)) (Qo n_st E X p T q d u)).
 Proof. apply ck_tm. vm_compute. reflexivity. Qed.
 Theorem move_back_ok : let X := v 0 in let E := v 1 in let p := v 2 in let T := comma n_st E X p in let q := pr n_st E X p in let d := cod n_st E X p in let u := uni n_st E X p in
-  ok_tm name T' (Brep.take 7 (fib n_st n_cell)) (move_back n_st n_cell E X p T q d u (v 3) (v 4) (v 5) (v 6)) (hom (Qo n_st E X p T q d u) (Ro n_st E X p T q (v 3) (v 5))).
+  ok_tm name T (Brep.take 7 (fib n_st n_cell)) (move_back n_st n_cell E X p T q d u (v 3) (v 4) (v 5) (v 6)) (hom (Qo n_st E X p T q d u) (Ro n_st E X p T q (v 3) (v 5))).
 Proof. apply ck_tm. vm_compute. reflexivity. Qed.
 (* Refused: an inverse of χ of the identity of pr in the place of one of χ(ℓ) *)
 Example other_arrow_refused : let T := comma n_st (v 1) (v 0) (v 2) in let q := pr n_st (v 1) (v 0) (v 2) in
-  closed' (extend (Brep.take 8 (fib' n_st n_cell)) (cocart2 n_st n_cell (v 1) (v 0) (v 2) T q q (coh (ctx_of [star; star; ob 0 1]) (arr (ob 0 1) (v 2) (v 2)) (subs [T; v 1; q])) (v 7))) = false.
+  closed_ok (extend (Brep.take 8 (fib' n_st n_cell)) (cocart2 n_st n_cell (v 1) (v 0) (v 2) T q q (coh (ctx_of [star; star; ob 0 1]) (arr (ob 0 1) (v 2) (v 2)) (subs [T; v 1; q])) (v 7))) = false.
 Proof. vm_compute. reflexivity. Qed.
 Print Assumptions move_ok.
 Print Assumptions move_back_ok.

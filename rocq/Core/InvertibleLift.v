@@ -6,10 +6,10 @@
    P : L → Q of these data has a candidate inverse R : Q → L, [triv_back], given by the
    projections t, e and a : t ; g → e of Q, since a is an entry of L at α := g.
 
-   Checked, in the table with stand-in rows for Q (Core/FibDataExamples.v): the data, P and R have
+   Checked, in the kernel's table: the data, P and R have
    their types over the generic (φ, φ̄, h). NOT here: that P ; R and R ; P are identities, so
    this is not yet a lift in the sense of Core/FibData.v, whose last two entries are an inverse
-   of P. That needs (unit) and cells between cells at L and Q in Core/Structures.v. *)
+   of P. That needs (unit) for morphisms at L and Q in Core/Structures.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.FibDataExamples.
 Import ListNotations.

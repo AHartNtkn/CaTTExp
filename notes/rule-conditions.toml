@@ -262,54 +262,25 @@ conditions = [
   { proof = "W an object over Γ alone", rule = "W ⊗ Dᵏ in place of W", in = "spec/09-ordinary-math.md" },
 ]
 
-# ---- FULL and G-abs (chapter 6) ----
+# ---- The full image (chapter 6 §6.8) ----
 
 [[rule]]
-name = "FULL-form"
-read = "ee886e4f3bef"
-proof = "notes/marks-soundness.md"
-proves = "Interpret Full(L; x. c ms) as L_S := L_𝔄"
+name = "img"
+read = "125d35407f82"
+proof = "notes/reviews/full-by-image-check-2026-12-23.md"
+proves = "Img(g) is the full sub-object on the objects of G."
+where = ["Img(g) := μ( X over L;"]
 conditions = [
-  { proof = "**S is replete**, i.e. a union of components of the object space", rule = "a finite list over Γ, x : ⊤ → L of telescopes Inv(c(x))" },
+  { proof = "A monic G → Core(L) is a full sub-groupoid, a union of components.", rule = "G : ⋆ grpd_1,  g : G → L,  an element of Inv(G → G ×_{Core L} G)" },
+  { proof = "With two one-sided inverses it is correct", rule = "c ∘ d ≡ 1,  d′ ∘ c ≡ 1", in = "notes/kernel-soundness.md" },
 ]
 
 [[rule]]
-name = "FULL-pr"
-read = "fa6b172c4b73"
-proof = "notes/marks-soundness.md"
-proves = "*FULL-mark and its term hook.*"
-conditions = [
-  { proof = "The domain check ⊤ is what makes this a statement about an object.", rule = "(FULL-pr)     q : ⊤ → Full(L; x. Π)" },
-]
-
-[[rule]]
-name = "FULL-uni"
-read = "abf73a075e65"
-proof = "notes/marks-soundness.md"
-proves = "*FULL-uni.*"
-conditions = [
-  { proof = "The premise is derivable over Γ, w : ⊤ → W.", rule = "Γ, w : ⊤ → W ⊢ π : Π(w ; h)" },
-]
-
-[[rule]]
-name = "FULL-lift"
-read = "6dc505b725f6"
-proof = "notes/marks-soundness.md"
-proves = "*Higher levels and FULL-η.*"
-conditions = [
-  { proof = "Hence β lies in Fun^lax(W, L_S) iff its two end functors do", rule = "α : ι·u ⇒ ι·u′" },
-]
-
-[[rule]]
-name = "G-abs"
-read = "0d82946b057e"
-proof = "notes/reviews/g-abs-check-2026-12-22.md"
-proves = "Hence Sect(P → Y) ≃ lim_g Sect(P_g → Y_g), and R is an equivalence."
-conditions = [
-  { proof = "**Why grpd_1 is exactly what is needed.**", rule = "(G-abs)   G with its grpd_1 datum," },
-  { proof = "G, Y and P must not mention g", rule = "(none mentioning g)" },
-  { proof = "**Standing constraint.** Any future rule that gives a path between points at a generic point", omitted = "A condition on which rules the kernel may have, not on terms. It is stated in the soundness proof, notes/kernel-soundness.md §44.3." },
-]
+name = "gen"
+read = "5ac4626444f8"
+proof = "notes/reviews/full-by-image-check-2026-12-23.md"
+proves = "(gen) holds in Cat_ω, in presheaf models with Core computed stagewise"
+none = "The arity is one object B. The rule says that the full image of Core(B) → B is B, and Core(B) → B is monic."
 
 # ---- Fibration types (chapter 9 §9.2) ----
 

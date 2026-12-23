@@ -1,21 +1,33 @@
 (* The kernel's one table.
 
-   Every former of Core/ is a family of heads: a type of names with a decidable
-   equality, and rows stated over any type K of heads with injections of the
-   names they use. This file takes their sum: one type of heads, one table, one
-   coherence rule over all of it. Substitution, the typing of types and uniqueness
-   of types hold for every table (Core/Typing.v, Core/Subst.v), so they hold for
-   the kernel with nothing to prove per former: [kernel_subst], [kernel_type], [kernel_unique].
+   A former is a family of heads: a type of names with a decidable equality, and
+   rows stated over any type K of heads with injections of the names they use.
+   This file takes the sum of the formers that have joined: one type of heads, one
+   table, one coherence rule over all of it. Substitution, the typing of types and
+   uniqueness of types hold for every table (Core/Typing.v, Core/Subst.v), so they
+   hold for the kernel with nothing to prove per former: [kernel_subst],
+   [kernel_type], [kernel_unique].
+
+   In the table: the coherence rule with (eqv), Structures.v, and definitions. Not
+   yet: the planar condition of the coherence rule and the multimap heads
+   (PlanarRule.v, PlanarTree.v), (img) and (cells) (ImgCells.v), (tensor), (nat) by
+   contraction (StructuresContraction.v). The limits of BrepPhi.v and Cones.v are an
+   older form and will not join (notes/port-scope.md N20 to N25).
 
    What a former must provide:
-   1. [names], [names_eqb], and a proof that equal names are equal;
+   1. [names], [names_eqb], and proofs that it is reflexive and that equal names
+      are equal;
    2. rows : (names -> K) -> (coh_name -> K) -> names -> Data K -> option (row K),
-      for every K. It may build terms with the injections. It may not test for
-      a head of K in any other way than with [same_name];
+      for every K, with one more injection for each other former whose heads it
+      writes. It may build terms with the injections. It may test for a head of K
+      only with [same_name], or through a function [view : K -> option names]
+      that it is given;
    3. for definitions: [family_natural] below, that unfolding definitions
       carries a row to the row of the unfolded index.
    To add one: a constructor of [head], a line of [same_head] and of
-   [kernel_rows], and a premise of [kernel_natural]. *)
+   [kernel_rows], and a premise of [kernel_natural]. No former so far declares a
+   type ([type_rows] is empty). One that does brings a second function, for its
+   types, and [kernel] gets it as [type_rows]. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.Structures.
 Import ListNotations.

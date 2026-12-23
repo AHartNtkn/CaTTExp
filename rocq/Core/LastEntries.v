@@ -10,7 +10,7 @@
      - is an operation, or a cell between operations, whose source is a carrier X or a
        carrier extended at an earlier entry x : X → P, N ↓ X or X ↓ N, or (for an
        operation) a list ⟪K⃗, X, K⃗′⟫ with one carrier X and the K's over the parameters, or
-     - belongs to the pair of entries of grpd_1 or grpd_2 at a carrier.
+     - belongs to the pair of entries of grpd_k at a carrier, for any k.
    So no truncation datum is among them, wherever it stands and whatever it is
    combined with: the first entry of trunc n is an operation from ⊤, P₁X, P₂X or
    P₃X, and no operation here starts anywhere but at a carrier
@@ -118,7 +118,7 @@ Proof. unfold at_carrier, sort_at. intros [s h]. apply andb_true_iff in s as [qk
     exists dir, N, P, n, d. repeat split; auto. rewrite lookup_app by exact (lookup_lt _ _ _ ld). exact ld. Qed.
 (* The entry j of E belongs to the grpd_k pair of a carrier x of E₀, at l and l + 1 *)
 Definition in_grpd_pair q (E0 E : Ctx K) j := exists x l (A B : Ty K) k, sort_entry q E0 x = true /\ (l = j \/ S l = j) /\ lookup E l = Some A /\ lookup E (S l) = Some B
-  /\ In k (grades_for st cell false (var x) l) /\ eqb_tys eqK [A;B] k = true.
+  /\ eqb_tys eqK [A;B] (grpd_k st cell k (var x) l) = true.
 Lemma data_pairs q E0 D j : data_ok st cell eqK mm false q E0 D = true -> len E0 <= j < len E0 + len D -> in_grpd_pair q E0 (app_ctx E0 D) j.
 Proof. unfold data_ok. rewrite !andb_true_iff, forallb_forall. intros (_ & ev & _ & h) b.
   apply Nat.even_spec in ev as [w ew]. set (m := j - len E0). assert (hm : len E0 + m = j /\ m < 2 * w) by (unfold m; lia). clearbody m.
@@ -126,7 +126,8 @@ Proof. unfold data_ok. rewrite !andb_true_iff, forallb_forall. intros (_ & ev & 
   assert (Nat.div2 m < w) as dlt by (destruct (Nat.odd m); cbn in dm; lia).
   assert (In (Nat.div2 m) (seq 0 w)) as inn by (apply in_seq; split; [apply Nat.le_0_l|exact dlt]). specialize (h _ inn). unfold datum_at in h.
   destruct (lookup _ (len E0 + 2 * Nat.div2 m)) as [A|] eqn:lA; [|discriminate]. destruct (lookup _ (S _)) as [B|] eqn:lB; [|discriminate].
-  apply existsb_exists in h as [x [_ h]]. apply andb_true_iff in h as [s h]. apply existsb_exists in h as [k [i e]].
+  destruct (grade_of A) as [g|]; [|discriminate]. apply andb_true_iff in h as [al h]. destruct g as [k|t]; [|discriminate al].
+  apply existsb_exists in h as [x [_ h]]. apply andb_true_iff in h as [s e].
   exists x, (len E0 + 2 * Nat.div2 m), A, B, k. repeat split; auto. destruct (Nat.odd m); cbn in dm; lia. Qed.
 (* The rows of Core/Structures.v for a last structure: the index is a signature, with
    nothing after it, or with a type C, possibly over a frame, after it at (unit) and (unit-β). (nat) and (nat-β)
@@ -189,8 +190,8 @@ Qed.
 (* So every operation of such a signature starts at a carrier, or at a carrier extended. The second context of an index
    counts when it holds data; it can also be a frame, whose entries are arbitrary. *)
 Lemma pair_no_op q E0 E j S T : in_grpd_pair q E0 E j -> lookup E j = Some (arr star S T) -> False.
-Proof. intros (x & m & A & B & g & _ & w & lA & lB & i0 & e) l.
-  destruct i0 as [<-|[<-|[]]]; cbn [eqb_tys grpd1 grpd2] in e; rewrite !andb_true_iff in e; destruct e as (e1 & e2 & _);
+Proof. intros (x & m & A & B & g & _ & w & lA & lB & e) l.
+  cbn [eqb_tys grpd_k] in e; rewrite !andb_true_iff in e; destruct e as (e1 & e2 & _);
   destruct w as [<-|<-]; rewrite l in *; first [injection lA as <-; discriminate e1|injection lB as <-; discriminate e2]. Qed.
 Corollary last_operations q i kd ix r : grpd_rows st cell eqK mm (mk_st kd false q i) ix = Some r ->
   forall E, (exists rest, ix = d_ctx E [] rest) \/ (exists E0 D rest, ix = d_ctx E0 [] (d_ctx D [] rest) /\ data_ok st cell eqK mm false q E0 D = true /\ E = app_ctx E0 D) ->

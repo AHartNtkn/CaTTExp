@@ -317,6 +317,6 @@ The converse is the source clause of spec §8.1, whose factor on the side of K i
 | Open | Owner |
 |---|---|
 | A reading of Lemma 3 of §3.1, a second proof | requested from the coordinator by this thread |
-| Pointwise Kan extension along f : A → B when B has directed 2-cells: `wanted-results-additions.md` §B | this thread |
+| Pointwise Kan extension along f : A → B when B has directed 2-cells: `wanted-results-additions.md` §B | "Find unbiased rules for the kernel", S114: argued in `pointwise-kan-extension.md`, needs a reader |
 | Does (cells) follow from the other rules when ⊗ is present? | "Check the strict inner interchange proof" |
 | The clauses in finding 4 of §3.2, and the reasons to write on the sheet for (nat-β) and opaque definitions | "Find what was smuggled into the kernel" |

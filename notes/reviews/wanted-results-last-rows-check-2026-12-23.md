@@ -71,6 +71,8 @@ With this, all rows of the table hold as claimed. A user's adjunctions satisfy i
 
 **Limits.** The dual of the theorem of §3 there, at Δ : C → Fun(J, C). ✓ For a user the hypothesis reads: a map l : Core(Fun(J, C)) → C and an arrow λ : Δ l → ι that is a limit cone over Core(Fun(J, C)). "For each diagram" means one construction for a variable diagram X in a groupoid of parameters, as in §1 of the list. The result is a functor lim : Fun(J, C) → C, right adjoint to Δ. This should be written in the row.
 
+> **Superseded 2026-12-23** by `pointwise-kan-extension.md`, which has the formula for every B, with a marked colimit, and needs no new rule. The counterexample below stands.
+
 **Kan extension: the formula is false for general B.** Let B := ⟦D²⟧, with objects x, y, two arrows and a cell between them. Let A := ⊤, f := x, and d := c an object of C. The comma f ↓ y is Hom(x, y) = ⟦D¹⟧. The colimit of the constant diagram c over ⟦D¹⟧ is c. So the formula gives the constant functor c : B → C. A transformation from it to e : B → C is an arrow c → e(x) whose two composites to e(y) agree. The left Kan extension must have all arrows c → e(x). So it is not this functor. Its value at y is the tensor of c by ⟦D¹⟧, that is, the *lax* colimit over f ↓ y.
 
 > **Statement.** Let the homs of B be groupoids, f : A → B, d : A → C. Suppose given, for b in Core(B), a colimit L₀(b) of d over f ↓ b, as one cocone over Core(B). Then there is L : B → C with these values, and a pseudo cell d → L f, such that Nat(L, e) ≃ Nat(d, e f) for every e : B → C.

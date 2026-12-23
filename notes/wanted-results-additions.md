@@ -4,7 +4,7 @@
 
 "§n" without a file is `wanted-rows-derivations.md`. (U1) is universality for pseudo pushouts, `descent-and-what-it-gives.md` §5.
 
-> **Read 2026-12-23 (`reviews/wanted-results-last-rows-check-2026-12-23.md`).** Units and counits have to be pseudo. The pointwise formula for Kan extensions into C is false when the homs of B are not groupoids, and has a corrected statement and proof there. The statements on limits and on localisations are restated in the form a user applies.
+> **Read 2026-12-23 (`reviews/wanted-results-last-rows-check-2026-12-23.md`).** Units and counits have to be pseudo. The pointwise formula for Kan extensions into C is false when the homs of B are not groupoids, and `pointwise-kan-extension.md` has the statement for every B. The statements on limits and on localisations are restated in the form a user applies.
 
 ## Adjunctions
 
@@ -15,7 +15,7 @@
 | An adjunction is an equivalence L ↓ D ≃ C ↓ U | | **Yes**, from Yoneda with parameters |
 | Right adjoints preserve limits, left adjoints preserve colimits | U(A × B) ≃ UA × UB | **Yes**, for each limit cone that exists, §A |
 | Limits in an object C of shape J, from a limit cone for each diagram | products in the category of finite sets | **Yes**, §B |
-| Pointwise formula for Kan extensions | (Lan_f d)(b) is the colimit of d over f ↓ b | **Yes** when the homs of B are groupoids and C has these colimits, §B. **False** in general. The Kan extension of *families* is in `yoneda-kan-and-quotients.md` |
+| Pointwise formula for Kan extensions | (Lan_f d)(b) is the colimit of d over f ↓ b | **Yes** when the homs of B are groupoids and C has these colimits, §B. With the ordinary colimit **false** in general; with a marked colimit argued for every B, `pointwise-kan-extension.md`. The Kan extension of *families* is in `yoneda-kan-and-quotients.md` |
 | A right adjoint is fully faithful iff the counit is invertible | reflective subcategories | **Yes**, Yoneda |
 | An adjunction with all higher coherence | | **Yes**, as one equivalence of families, `monads-and-fractions.md` §6 |
 
@@ -83,7 +83,7 @@
 
 *For general B the formula is false.* Let B be the free 2-cell with objects x and y, A = ⊤, f = x and d = c. Then f ↓ y is ⟦D¹⟧, and the colimit of the constant diagram is c. So the formula gives the constant functor c, and transformations from it to e are only those arrows c → e(x) whose two composites to e(y) agree. The right value at y is the tensor of c with ⟦D¹⟧.
 
-*Expected general form, open.* Mark the arrows of f ↓ b that are cartesian over A, that is, whose 2-cell is invertible. L₀(b) should be the marked colimit of d over f ↓ b, lax along the other arrows. In the example this is the tensor. When the homs of B are groupoids every arrow is marked, and it is the statement above. The universal property is plausible because f ↓ B is the free fibration on f, so its maps to the fibration {(a, b, d a → e b)} over B are the cells d → e f. What is missing is step 1: a last structure with a cocone that is pseudo at the marked arrows only, with a source that is linear in W.
+*General form (argued, unread): `pointwise-kan-extension.md`.* Mark the arrows of f ↓ b that are cartesian over A, that is, whose 2-cell is invertible. L₀(b) is the marked colimit of d over f ↓ b, lax along the other arrows. In the example this is the tensor. When the homs of B are groupoids every arrow is marked, and it is the statement above. In place of step 1, the family of marked cocones is a last structure over B × C, because the cartesian arrows of f ↓ B form a fibration over B, and a family that is representable at each object of B is represented by a functor.
 
 ### C. Localisations
 
@@ -103,4 +103,4 @@ Presentable or compactly generated ω-categories, accessibility, and the adjoint
 
 | Gap | Owner |
 |---|---|
-| Pointwise Kan extension along f : A → B when B has directed 2-cells, §B | "Verify the repaired inner interchange proof", low priority |
+| Pointwise Kan extension along f : A → B when B has directed 2-cells, §B | "Find unbiased rules for the kernel", S114: argued in `pointwise-kan-extension.md`, needs a reader |

@@ -9,12 +9,12 @@ The whole kernel on one page: its syntax, its judgments and its rules, with the 
 A, B ::= ⋆ | t →_A u | t ≡_B u
 t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), operation (§5)
        | coh_{Δ,A;Θ,A₀,ρ}[σ] | cohβ_{Δ,A;Θ,A₀,ρ}[γ] | eqv(t; s, s′; l, r) | eqv°(t; s, s′; l, r)     invertible cells (§4)
-       | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | cone_h | u(θ)              BREP (§6)
+       | U_X(κ) | υ_e(κ) | [σ]_e(κ) | unit_e(κ) | nat_c(Δ; h) | natβ_c(Δ; σ)             first and last structures (§6)
+       | rec_x(Θ; ϑ) | recβ_x(Θ; ϑ) | recη(Θ; f)                                         diagrams as inputs (§6)
 σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
-β    ::= X₁ … X_m. Δ                         binder: a signature with its sorts and its base model (§6)
-Φ    ::= W. ε | Φ, x : A                     a cone: a context with a variable apex W (§6)
+κ    ::= μ(Δ; t) | ∀(Δ)                      a signature Δ with its direction, first with a base t, or last (§6)
 ```
-A constant is an operation symbol of empty arity.
+X is a carrier of Δ, e a carrier or another entry of Δ, and x an entry of Θ. The formers of §6 bind the entries of Δ, or of Θ. A constant is an operation symbol of empty arity.
 
 **Displayed boundaries.** In raw syntax an expression names the rule that builds it and records every premise as a complete judgment. A part is left out only if it can be computed from the rest without typing. So every term argument of a former is written with its type, unless the arguments beside it fix that type. In coh_{Δ,A}[σ] and h[σ], σ passes every face as an entry. Δ and Θ in the index of coh carry their lists of contracted entries (§4). ⟨h; π⟩ carries W, the lift ᾱ carries the faces of its argument, eqv carries its arrow with the inverse data, and a projection names its clause. This sheet omits the types that the context gives. The choice concerns the syntax only: types are unique, so terms with and without displayed types correspond one to one (ch. 1, §1.1).
 
@@ -95,25 +95,82 @@ Induction along c : a ≡ b, inverses, composites, and closure of invertibility 
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: the two directions of (full) (§6), the descent operation (DESC) with its levels (§7), and the opaque definitions below.
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: the two directions of (full) (§6), the descent operation (DESC) with its levels, and its image (DESC)ᶜᵒ for cartesian fibrations (§7), the inverse data of (A1) and of (C1′) (§8), and the opaque definitions below.
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
 ## 6. Objects with a universal property (ch. 9 §9.3, ch. 6)
 
+One rule gives all of them: a signature has a first or a last structure, and every term over a signature is natural.
+
 ### Signatures
 
-A **signature** Δ over Γ is a context that extends Γ by entries, given together with a **base model** t of Δ over Γ:
+A **signature** Δ over Γ is a context that extends Γ by entries
 ```
-(SORT)   X : ⋆,   p : X → B                    a sort over an object B of Γ;  t_X := B.  Unbased if B = ⊤
-(OP)     d : (S₁, …, Sₙ ▸ T)      n ≥ 0        an operation
-(CELL)   r : u → v,   r : u ≡ v                a cell, u and v parallel terms over the earlier entries, between multimaps (S₁, …, Sₙ ▸ T)
+X : ⋆                                          a carrier, or sort
+d : (S₁, …, Sₙ ▸ T)      n ≥ 0                 an operation
+r : u → v,   r : u ≡ v                         a cell, u and v parallel terms over the earlier entries, between multimaps (S₁, …, Sₙ ▸ T)
 ```
-where each Sᵢ and T is a **`lim` expression**: an object over Γ, a sort, ⊤, a limit ∀().Φ of `lim` expressions, or a cotensor A\F, F/A, A\ᵐF of a `lim` expression F by an object A over Γ. The arrows in a limit are terms over Δ. No sort occurs in any other way in Sᵢ or T, so every sort occurs covariantly. There is no entry S ≡ T between objects.
+where the Sᵢ and T are **covariant** expressions:
+```
+F ::= K | X | μΔ′ | ∀Δ′                        K an object over Γ,  X a carrier of Δ
+                                               Δ′ first, with the carriers of Δ in its sources only and its base over Γ
+                                               Δ′ last, with the carriers of Δ in its targets only
+```
+"In its sources only" speaks of the types of the entries of Δ′. The terms u and v, and those inside Δ′, are any terms. There is no entry S ≡ T between objects. ⊤, limits, homs at points and the cotensors A\F, F/A, A\ᵐF by an object A over Γ are cases of ∀Δ′. Tensors, products with K, coproducts and pushouts are cases of μΔ′. An expression is **`lim`** if μΔ′ is not used in it.
 
-Each operation and each cell comes with its value in t, a term t_d or t_r over Γ of the same type with t substituted, and with a cell that compares the two: d° : d ; T(!) ≡ S(!) ; t_d, and r° the same one level up. ! is the map from the variable model to t, and T[t] is T with t substituted. When T[t] is ⊤, both are left out, so a signature with unbased sorts and no object over Γ in a target has none.
+A **linear** expression is S = μ(Y; Δ′), where every entry of Δ′ has the target Y, in one of two forms. X itself is one.
+- *An operation* whose source is built from exactly one occurrence of X or Y by A ⊗ –, – ⊗ A, A × –, and N ×_P – over an object P, with A, N, P over Γ and N → P a fibration, of either variance (§7). For N ×_P –, the source displays the fibration data of N → P, and X is an object over P by an earlier entry X → P of Δ. When the factor is Y, Y is over P. Every map to a groupoid is a fibration.
+- *An inversion:* for a globular pasting context Θ and a cell t : u → v of ⟦Θ⟧-diagrams in Y, the pair c : u ≡ v, |c| ≡ t.
 
-A **model** of Δ on carriers A is a substitution σ : Δ[A/X]. A **model morphism** h : σ → τ has a map h_X for each sort, a cell σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d for each operation, and for each cell r : u → v or u ≡ v a cell of type ≡ between mv(σ_r ▹ T(h); ν_u, ν_v) and S(h) ◃ τ_r, where ν_u and ν_v are the naturality cells of u and v along h (below). Here mv(m; k_a, k_b) : a′ → b′ is m : a → b moved along k_a : a ≡ a′ and k_b : b ≡ b′: one generic coherence over (a, a′, b, b′, k_a, k_b, m), which contracts along k_a and k_b, and in higher dimensions also along the cells at all lower ends. The same for ≡. A model morphism is a map over the base model. T(h) is the action of the expression T: h_X at a sort, 1 at an object over Γ, composition with F(h) at a cotensor, and at a limit Λ of the cone with the legs e_i ; T_i(h) and the cells of the limit applied to h, whose ends are moved by the naturality of the terms over Δ along h. The cell that moves a term u over the signature along h is computed from u: h_d at an entry d, the identity at a term over Γ, the pasting of the cells of its arguments at a coherence or a composite, and the derived naturality of u at any other former and at an opaque definition. That naturality is derived for every term (`notes/brep-without-higher-cells.md` §6, Lemma N).
+When Δ′ has only the operation that makes S one of X, (A, X, B), A × X, N ×_P X, the source is written in that way.
+
+- Δ is **first** if every target T is `lim`. A structure t of Δ over Γ, the **base**, is then displayed.
+- Δ is **last** if in every entry exactly one Sᵢ is linear, and the others are objects over Γ.
+
+### Structures and morphisms
+
+A **structure** of Δ on A, also called a **model**, is a substitution σ : Δ[A/X].
+
+A **morphism** h : σ → τ has a map h_X for each carrier, a cell h_d : σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d for each operation, and for each cell r : u → v or u ≡ v a cell of type ≡ between mv(σ_r ▹ T(h); h_u, h_v) and S(h) ◃ τ_r. Three things are used here.
+- *T(h)* is the action of T on h: h_X at a carrier, 1 at an object over Γ, and at μΔ′ or ∀Δ′ the lift [–] of the structure of Δ′ moved along h. At a cotensor this is composition with F(h), and at a limit it is given by the legs e_i ; T_i(h).
+- *mv(m; k_a, k_b)* : a′ → b′ is m : a → b moved along k_a : a ≡ a′ and k_b : b ≡ b′. It is one coherence over the variables (a, a′, b, b′, k_a, k_b, m), which contracts along k_a and k_b, and in higher dimensions also along the cells at all lower ends. The same for m : a ≡ b.
+- *h_u* : u[σ] ; T(h) ≡ S(h) ; u[τ] moves a term u over the earlier entries. It is h_d at an entry d, and an identity at a term over Γ. At a composite or a coherence it is the pasting of the cells of the arguments. In every other case it is nat_u(h), below.
+
+For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms are over t. "X over B" means that the carrier of t at X is B. When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and is left out, and X is called unbased. *Without t the rule would be false:* (X, z : ⊤ → X, p : X → A) has no first structure if A has two points, since a morphism preserves p(z).
+
+### The rule
+
+```
+(form)     Δ first or last                     ⟹  U : ⋆ for each carrier,   υ : Δ[U]
+(lift)     σ : Δ[A]                            ⟹  [σ] : υ → σ  if Δ is first,      [σ] : σ → υ  if Δ is last
+(unit)                                         ⟹  [υ] ≡ 1_υ
+(nat)      Δ any signature,   Γ, Δ ⊢ c : (S₁, …, Sₙ ▸ T),   h : σ → τ
+                                               ⟹  nat_c(h) : c[σ] ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; c[τ]
+(nat-β)    the same c,   σ : Δ[A]              ⟹  nat_c(1_σ) ≡ the coherence cell   c[σ] ; T(1) ≡ S(1) ; c[σ]
+```
+A conclusion that is a structure or a morphism stands for one term for each carrier and each entry. Everything is stable under substitution in Γ. In (nat), S and T are covariant expressions, and c is any term whose context is exactly Γ, Δ.
+
+**Notation.** The first structure is μΔ, with υ written η and [σ] written rec_σ. It is the **initial model**. The last structure is ∀Δ. If all targets of Δ are over Γ, Δ is called a **cone**. Its carrier is written W and is called the apex, ∀Δ is its **limit**, υ is written π and [c] is written Λc. The carrier W of a structure of a cone may also be a list of objects, and Λc is then a multimap out of the list. For f : V → W, c ∘ f is the cone c with f put before it. A last structure with the carrier in a target is a **coinductive object**. A cell written ≅ is of type ≡.
+
+**Diagrams as inputs.** Let Θ be a finite list of points and cells, of type → or ≡, whose boundaries are parallel terms over the earlier ones. A **Θ-diagram** in the multimaps (A, –, B ▸ T), with A and B lists of objects, gives a multimap (A, B ▸ T) for each point and a cell for each cell, with the boundary that these terms take on the earlier values. ⟦Θ⟧ is the free object on Θ, and f|_Θ is the restriction of f to its generators.
+```
+(shape)    ϑ a Θ-diagram in (A, –, B ▸ T)      ⟹  rec ϑ : (A, ⟦Θ⟧, B ▸ T),   (rec ϑ)|_Θ ≡ ϑ
+           f : (A, ⟦Θ⟧, B ▸ T)                 ⟹  rec(f|_Θ) ≡ f
+```
+So a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧. With this, what the rule says about maps holds for cells of every dimension (§11).
+
+**Instances.**
+```
+A × B      ∀(a : W → A, b : W → B)                        Hom_C(x, y)   ∀(r : ! ; x → ! ; y)
+f ×_C g    ∀(a, b, r : a ; f ≡ b ; g)                     f ↓ g         ∀(a, b, r : a ; f → b ; g)
+A\C        ∀(e : (A, W ▸ C))                              C/A           ∀(e : (W, A ▸ C))
+A\ᵐC       ∀(e : A × W → C)                               U ⊗ V         μ(X, m : (U, V ▸ X))
+A ⊔ B      μ(X, a : A → X, b : B → X)                     A ⊔_C B       μ(X, a, b, r : f ; a ≡ g ; b)
+⟦Θ⟧        μ(X, Θ placed in the maps ⊤ → X)               ℕ             μ(X, z : ⊤ → X, s : X → X)
+streams    ∀(hd : X → A, tl : X → X)                      Core(Y)       ∀(e : |W| → Y)
+```
+lim_Θ[θ] and colim_Θ[θ], for a finite context Θ, are the limit of the cone and the colimit of the cocone that the elaborator writes from Θ (ch. 5 §5.4).
 
 *Abbreviations in a signature.*
 - d invertible, for one input: the further entries s, s′ : T → S, l : s ; d ≡ 1, r : d ; s′ ≡ 1.
@@ -122,65 +179,15 @@ A **model** of Δ on carriers A is a substitution σ : Δ[A/X]. A **model morphi
 
 X itself, and μΔ, carry an object datum m only when X is unbased or its base carries m.
 
-A source written with a colimit, a ⊗ or a nested initial model is notation: a map out of a colimit is its components, a map out of a ⊗ is a multimap, and for μΔ′ in a source one adds the sorts and entries of Δ′ to Δ.
-
-### Cones
-
-A **cone** Φ over Γ, Δ with apex W, a variable object, is a context with entries of these forms:
-```
-k : W → K                                      K over Γ
-e : S(W) → T                                   T a `lim` expression over Δ,  S(W) a source over the apex
-r : u → v,   r : u ≡ v                         u and v parallel, built from the earlier entries by composition with terms over Γ, Δ on the side of
-                                               the target, with the natural maps below on the side of the apex, and by coherences
-```
-A **source over the apex** is S(W) = μ(X; Δ′) where every entry of Δ′ has the target X and is *linear* or an *inversion*.
-- *Linear:* its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and N ×_P – over an object P, with A, N, P over Γ and N → P a fibration, of either variance (§7). For N ×_P –, the source displays the fibration data of N → P, and W is an object over P, by an earlier entry W → P of the cone and not of Δ′. When the factor is X, X is a sort over P. Every map to a groupoid is a fibration, so N ×_K – over a groupoid K is a case.
-- *Inversion:* for a globular pasting context Θ and a cell t : u → v of ⟦Θ⟧-diagrams in X, the pair c : u ≡ v, |c| ≡ t.
-
-When Δ′ has only the operation that makes S(W) one of W, (A, W, B), A × W, N ×_P W, the source is written in that way. The **natural maps** S(W) → S′(W) are: S applied to a map of parameters, the projections of ×, and the operations of Δ′.
-
-The apex occurs nowhere else. Φ(W) is Φ at the apex W, an object or a list of objects. For f : V → W and c : Φ(W), the cone c ∘ f : Φ(V) is c with f substituted. A cell of type ≡ between two cones is a list of such cells, one for each entry, each moved along the cells at its ends by mv. A **k-cell of cones** from c to c′ is a cone with apex (W, ⟦Dᵏ⟧) whose restrictions to the ends of ⟦Dᵏ⟧ are ≡ to c and c′.
-
-### BREP: representability with a bound context
-
-Let Δ be a signature, possibly empty, and Φ a cone over Γ, Δ.
-```
-(BREP-form)   ∀Δ.Φ : ⋆
-(BREP-leg)    σ : Δ[A/X]                                   ⟹  π_σ : Φ(∀Δ.Φ)[A/X, σ]
-(BREP-cone)   h : σ → τ a model morphism,  Φ = X_i         ⟹  cone_h : h ∘ π_σ ≡ π_τ,  a cell of model morphisms
-(BREP-intro)  Γ, Δ ⊢ c : Φ(W),  W over Γ alone             ⟹  Λ_Δ c : W → ∀Δ.Φ
-(BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≡ c[A/X, σ]
-(uniq)        f, g : W → ∀Δ.Φ,  Γ, Δ ⊢ θ : π ∘ f ≡ π ∘ g   ⟹  u(θ) : f ≡ g,   π ∘ u(θ) ≡ θ
-```
-π without an index is the leg at the variable model. A cell written ≅ is of type ≡.
-
-**Shapes.** Let Θ be a finite list of points and cells, of type → or ≡, whose boundaries are parallel terms over the earlier ones. A **Θ-diagram** in the multimaps (A, –, B ▸ T), with A and B lists of objects, gives a multimap (A, B ▸ T) for each point and a cell for each cell, with the boundary that these terms take on the earlier values. ⟦Θ⟧ is the free object on Θ, and f|_Θ is the restriction of f to its generators.
-```
-(shape)       ϑ a Θ-diagram in (A, –, B ▸ T)               ⟹  rec ϑ : (A, ⟦Θ⟧, B ▸ T),   (rec ϑ)|_Θ ≡ ϑ
-              f : (A, ⟦Θ⟧, B ▸ T)                          ⟹  rec(f|_Θ) ≡ f
-```
-So a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧.
-
-With it, (uniq) gives the universal property for cells of every dimension, directed ones included: (higher), §11.
-
-*Derived.* η_f : Λ_Δ(π ∘ f) ≡ f is (uniq) at β. Naturality of Λ in W, and the laws of the cone cells for composites and identities, are derived in the same way. For Φ not an X_i the cone cells cone_h : Φ(h)·π_σ ≡ π_τ are derived too: a map W → Φ(X) over Γ, Δ lifts through Φ(rec_X) : Φ(G) → Φ(X) to a map over Γ, where G is the generic model on the carriers ∀Δ.X_i and rec_X : G → X is the leg over Γ, Δ.
-
-**Instances.** With Δ empty, ∀().Φ is a limit (ch. 6). With Φ = X, μΔ := ∀Δ.X is the initial model, with its generic model η, its recursor rec_σ := π_σ and its uniqueness (INIT). The other universal objects are instances of these two:
-```
-A × B      ∀().(a : W → A, b : W → B)                     Hom_C(x, y)   ∀().(r : ! ; x → ! ; y)
-f ×_C g    ∀().(a, b, r : a ; f ≡ b ; g)                  f ↓ g         ∀().(a, b, r : a ; f → b ; g)
-A\C        ∀().(e : (A, W ▸ C))                           C/A           ∀().(e : (W, A ▸ C))
-A\ᵐC       ∀().(e : A × W → C)                            U ⊗ V         μ(X, m : (U, V ▸ X))
-A ⊔ B      μ(X, a : A → X, b : B → X)                     A ⊔_C B       μ(X, a, b, r : f ; a ≡ g ; b)
-⟦Θ⟧        μ(X, Θ placed in the maps ⊤ → X)
-```
-lim_Θ[θ] and colim_Θ[θ], for a finite context Θ, are the limit of the cone and the colimit of the cocone that the elaborator writes from Θ (ch. 5 §5.4).
-
 ### The core (ch. 6 §6.9)
 
-G is a groupoid if it has the `grpd_1` datum: every arrow of G is |c| for a cell c of type ≡. The free groupoid on W is |W| := μ(X; η : W → X; the `grpd_1` datum of X), a source over the apex W, and
+G is a groupoid if it has the `grpd_1` datum: every arrow of G is |c| for a cell c of type ≡. The free groupoid on W is a linear expression in W, with one operation and one inversion:
 ```
-Core(Y) := ∀().(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
+|W|  := μ(Y;  η : W → Y;  c : src ≡ tgt,  |c| ≡ ev)          src, tgt : [⟦D¹⟧, Y] → Y,  and ev : src → tgt the universal arrow of Y
+```
+The two entries c and |c| ≡ ev are the `grpd_1` datum of Y, written as an inversion. The core is a limit with this source:
+```
+Core(Y) := ∀(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
 ```
 *Derived:* Core(Y) is a groupoid, ι is monic (from: Y → [⟦D¹⟧, Y] is monic, by (eqv)), and every map from a groupoid to Y factors through ι, uniquely up to ≡. With the `grpd_k` datum in place of `grpd_1` this is the k-core.
 
@@ -259,7 +266,7 @@ For n ≥ −1 one equation is enough, since δ_n has a retraction. No rule conc
 
 **The kernel chooses no cells.** A cone is given as a context, so its boundaries are terms that the user or the elaborator writes, and the kernel checks their types. For a diagram given by a finite context Θ, the elaborator writes the cone by the algorithm of ch. 5 §5.4. The choices in it are its own convention. The surface relies on that convention, and no rule of the kernel does.
 
-**The trusted base** is a checker for the rules of §§1–9, together with one program that those rules call: the one that computes the types of the cells of a model morphism and of a cell of cones, by moving each entry along the earlier ones (§6).
+**The trusted base** is a checker for the rules of §§1–9, together with one program that those rules call: the one that computes the type of a morphism, by moving each entry along the earlier ones (§6).
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
 
@@ -271,8 +278,9 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §4: (coh′), (coh-β), (eqv) | no. The rules before them, refl, (ind) and (path), are in `rocq/Core/`, without the other formers | no |
 | §4: object data | no | no |
 | §5: opaque definitions | yes | yes |
-| §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |
-| §6: signatures and cones as contexts with entries of type ≡ | no: labels, and cones computed from an index with filler tables | no: labels, diagrams of dimension ≤ 2, with its own fillers |
+| §6: (form), (lift), (unit), (nat), (nat-β) | no. It has an earlier rule with a limit over a variable model, for initial models and in part for limits | no. The same earlier rule, for initial models, and for limits of diagrams of dimension ≤ 2 |
+| §6: signatures as contexts with entries of type ≡ | no: labels, and cones computed from an index with filler tables | no: labels, diagrams of dimension ≤ 2, with its own fillers |
+| §6: coinductive objects | no | no |
 | §6: Core as a limit over the source \|W\| | no | no |
 | §6: Img, (full) | Img as an initial model; (full) no | no: the checker still has the former FULL |
 | §8: multimaps, composition over two-vertex trees | yes | yes |
@@ -353,20 +361,28 @@ No rule or derivation may use these. Each wanted one is an open question in `not
 - **Descent:** descent for all maps, (DESC-tr), universal coproducts (U-⊔).
 - **h-levels:** (T-init), (T-hom-pt), (O-pd), (O-colim), (O-init-g).
 
-### Cells of cones
+### First and last structures (ch. 9 §9.3, `notes/ad-hoc-primitives.md` §2.3)
 
-Let u, u′ be parallel (k−1)-cells of maps W → ∀Δ.Φ, k ≥ 1. From (BREP-intro), (BREP-β), (uniq) and (shape) (`notes/brep-without-higher-cells.md` §2, checked):
+- **Uniqueness.** Any two morphisms υ → σ (first) or σ → υ (last) are joined by a cell of type ≡, and so on at every level. For the first level: (nat) at c := [–], the lift over the variable structure, and (unit).
+- **Naturality of cells.** (nat) and (nat-β) for a cell c of any dimension between multimaps, with its ends moved by (nat). By (shape).
+- nat_d(h) ≡ h_d at an entry d, and nat_c(f ; h) is the composite of nat_c(f) and nat_c(h).
+- **Change of structure.** For h : σ → τ: [σ] ; h ≡ [τ] (first), h ; [τ] ≡ [σ] (last).
+- **Limits.** π ∘ Λc ≡ c. If θ : π ∘ f ≡ π ∘ g, there is u(θ) : f ≡ g with π ∘ u(θ) ≡ θ. Λ(π ∘ f) ≡ f, and Λ is natural in W.
+- **Terms over a variable structure.** Let Δ be first, W an object over Γ, T a `lim` expression, and c : W → T a term over Γ, Δ. Then c[η] ; T(rec_σ) ≡ c[σ] for each σ, and c[η] is the only map with this property. So μΔ is the limit of the carriers of all structures, natural along morphisms.
+- **Cells of cones.** Let Δ be a cone, and u, u′ parallel (k−1)-cells of maps W → ∀Δ, k ≥ 1. A cell of type ≡ between two cones is a list of such cells, one for each entry, each moved along the cells at its ends by mv. A **k-cell of cones** from c to c′ is a cone with apex (W, ⟦Dᵏ⟧) whose restrictions to the ends of ⟦Dᵏ⟧ are ≡ to c and c′.
 ```
-(higher)      Γ, Δ ⊢ θ a k-cell of cones from π ∘ u to π ∘ u′   ⟹  Λ_Δ θ : u → u′,   π ∘ Λ_Δ θ ≡ θ
-              the same with ≡ :   θ : π ∘ u ≡ π ∘ u′            ⟹  Λ_Δ θ : u ≡ u′,   π ∘ Λ_Δ θ ≡ θ
+(higher)      θ a k-cell of cones from π ∘ u to π ∘ u′          ⟹  Λθ : u → u′,   π ∘ Λθ ≡ θ
+              the same with ≡ :   θ : π ∘ u ≡ π ∘ u′            ⟹  Λθ : u ≡ u′,   π ∘ Λθ ≡ θ
 ```
 The pair is unique up to ≡. A lift has the direction of θ, so no reverse of a lax cell arises, and the lift of an invertible θ is invertible.
 
+A source written with a colimit, a ⊗ or a nested initial model can be written with `lim` sources only: a map out of a colimit is its components, a map out of a ⊗ is a multimap, and for μΔ′ in a source one adds the entries of Δ′ to Δ (`notes/signatures-reduced.md` §3).
+
 ### Multimaps
 
-An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rules of BREP: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes follows from it, and its derivation may not use that row.
+An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rule of §6: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes follows from it, and its derivation may not use that row.
 
-From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must have the gap condition, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
+From the rules of §§6 and 8: ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must have the gap condition, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
 
 ### h-levels
 
@@ -374,6 +390,6 @@ From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal
 
 ### Constructions
 
-- **From BREP:** limits, weighted limits, elements, homs, commas and cotensors (ch. 6); colimits, free objects, inductive and higher inductive objects, localisations and truncations (chs. 6, 7, 9); ⊗ and the closures (ch. 8); function sets A\ᵐB (ch. 9 §9.6).
+- **From the rule of §6:** limits, weighted limits, elements, homs, commas and cotensors (ch. 6); colimits, free objects, inductive and higher inductive objects, localisations and truncations (chs. 6, 7, 9); ⊗ and the closures (ch. 8); function sets A\ᵐB (ch. 9 §9.6); coinductive objects (ch. 9 §9.3).
 - **The directed universal property of μΔ.** Cells rec_N ⇒ h into a lax morphism h, one whose comparisons are invertible at chosen entries and all of the lax orientation at the others (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X has a right-strong source and target (X, X-free, ×, F ⊗ X, pseudo limits, colimits; X, ⊤, pseudo limits), or is a cell of type ≡ between right-strong objects (its boundary maps passing only through right-strong objects), or has only sorts with `grpd_1` (over bases that have it, or with the cells read as vertical over a fixed base), or is an entry that `grpd_k` or `trunc n` on a sort unfolds to (ch. 9 §9.3).
 - **As algorithms that produce kernel terms:** Gray tensors of contexts, cylinders, cones, cocones and transfor shapes (ch. 5), lax functors as substitutions into A^lax (ch. 9 §9.8), and the filler tactics (ch. 9 §9.9).

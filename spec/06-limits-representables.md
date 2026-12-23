@@ -1,12 +1,12 @@
 # Chapter 6. Limits and representables
 
-The limit rules are the kernel's universal-construction schema BREP (chapter 9, §9.3) with an **empty bound part**. No model varies, so BREP's cone rule is vacuous, and what remains is a former ∀().Φ for a cone Φ, its universal cone, and the universal filler. This chapter treats the cones over a diagram Γ. The elaborator writes them by the algorithm of chapter 5 (Cone, Tr_n, combined into Horn_n), and the kernel checks them as contexts. Limits of every finite diagram, lax, pseudo or partially lax, are this one instance. Colimits are BREP's other pure instance: initial models of cocone contexts (§6.3). Elements, hom objects, comma objects and cotensors are derived.
+A limit is the last structure of a cone: a signature with a variable apex W and all targets over the surrounding context (chapter 9, §9.3). The rule gives an object ∀Φ for a cone Φ, its universal cone, and the universal filler. This chapter treats the cones over a diagram Γ. The elaborator writes them by the algorithm of chapter 5 (Cone, Tr_n, combined into Horn_n), and the kernel checks them as contexts. Limits of every finite diagram, lax, pseudo or partially lax, are this one instance. Colimits are initial models, that is first structures, of cocone contexts (§6.3). Elements, hom objects, comma objects and cotensors are derived.
 
-This chapter states the empty-bound instance in the form a user writes for a diagram. Chapter 9, §9.3 states the whole schema, which needs positivity and so comes after the ordinary-mathematics material it serves. The rules here are Mikhail's CaTT_lim (arXiv 2412.13310) with three repairs, restated over the lax core.
+This chapter states the rule in the form a user writes for a diagram. Chapter 9, §9.3 states the whole rule, which needs the conditions on signatures and so comes after the ordinary-mathematics material it serves. The rules here are Mikhail's CaTT_lim (arXiv 2412.13310) with three repairs, restated over the lax core.
 
 ## 6.1 The limit object and its universal cone
 
-**Rule (BREP at Φ = Cone(Γ; W)[γ]).**
+**Rule (chapter 9, §9.3 at the cone Cone(Γ; W)[γ]).**
 ```
 Γ ⊢    Δ ⊢ γ : Γ                                   Γ ⊢    Δ ⊢ γ : Γ
 ───────────────────── (lim)                       ─────────────────────────────── (ucone)
@@ -20,7 +20,7 @@ This chapter states the empty-bound instance in the form a user writes for a dia
 
 **Semantics.** In strict ω-Cat with the Gray tensor, every diagram over a finite computad has a lax limit whose universal property is an isomorphism between 𝒦(c, lim) and the ω-category of lax cones with unrestricted Gray-shaped transfors (Theorem A of `notes/limits-metatheory.md` §1). In ∞Cat as an oriented category, the arrow case holds with non-invertible comparison cells in every dimension (verified researcher answer, `notes/conjectures/oriented-lax-limits.md`). Partially lax limits must respect their marked legs coherently: m_b invertible in every dimension.
 
-**As BREP.** (lim) is BREP-form with an empty bound part and the cone Cone(Γ; W)[γ], so lim_Γ[γ] := ∀().Cone(Γ; W)[γ]. (ucone) is its leg. BREP-intro, β, η and the higher clauses are the horn-form filler of §6.2: Horn_n is the cone data on W ⊗ Dⁿ with a fixed boundary. The Agda kernel's limit operations translate into BREP terms with their stated types (`Binder/BrepLim`, checked on examples).
+**As a last structure.** (lim) and (ucone) are (form) at the cone Cone(Γ; W)[γ], so lim_Γ[γ] := ∀Cone(Γ; W)[γ] and λ := π. (lift) and the derived uniqueness and (higher) of §9.3 are the horn-form filler of §6.2: Horn_n is the cone data on W ⊗ Dⁿ with a fixed boundary. The Agda kernel's limit operations translate into the terms of its binder with their stated types (`Binder/BrepLim`, checked on examples).
 
 **Status.** Strict soundness for every finite computad: **proved** (Theorem A). (∞,ω) for the arrow: **proved**; for general Γ: open (ledger B17). Shapes: chapter 5 (B5). **Source:** `notes/limits-representables.md` §4.1–4.2; `notes/limits-metatheory.md` §1, §5.
 
@@ -60,11 +60,11 @@ So the cells the limit rules need from the core are coherences over pasting cont
 
 ## 6.3 Colimits
 
-**Rule (derived).** colim_Γ[γ] := μ(Cocone(Γ; X)[γ]), the initial model of the cocone context, which is BREP at Φ = X (chapter 9, §9.3). The cocone context is positive in X: each leg q_x : γ(x) → X has an X-free source, each higher q_t has target a composite ending in X, and a marked diagram variable gives an entry q_t of type ≡. In dimension 1 the cocone cell reverses the leg: for f : x → y, q_f : q_x → f ∗ q_y. The user-facing rules are derived forms:
-- (colim) is BREP-form, and (ucocone) is the generic model;
+**Rule (derived).** colim_Γ[γ] := μ(Cocone(Γ; X)[γ]), the initial model of the cocone context, that is its first structure (chapter 9, §9.3). The cocone context is a first signature: each leg q_x : γ(x) → X has an X-free source, each higher q_t has target a composite ending in X, and a marked diagram variable gives an entry q_t of type ≡. In dimension 1 the cocone cell reverses the leg: for f : x → y, q_f : q_x → f ∗ q_y. The user-facing rules are derived forms:
+- (colim) and (ucocone) are (form): the initial model and its structure η;
 - couni at level 0 is INIT-J1 with J2, and couni at level n is INIT's level n through the cotensor [⟦Dⁿ⟧, c]: a cocone model in that cotensor is a coTr_n datum over the cocone-transfor shapes of chapter 5, §5.4.3 (`notes/unified-engine.md` Lemma U4.5, argument level; the orientation agrees, diagram index first).
 
-**The coTr_n syntax.** couni's coTr_n premise is derived syntax over INIT in L, for every finite Γ and every n. coTr_n(Γ; c) is defined as a decoration (chapter 5, §5.4.3), and it is base-fixing equivalent to the transposed cocone context, whether or not Γ is coherent (`notes/conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`, verified, argument level; ledger S37(e′)). So colimits are BREP terms, and chapter 1's table has no entry for colimits. The equivalence has to fix the base: comparing the whole contexts by relative coherence fails across objects for some non-pasting Γ (`notes/conjectures/answered/gray-catt-relative-coherence-steiner-r3-2026-12-22.md`).
+**The coTr_n syntax.** couni's coTr_n premise is derived syntax over INIT in L, for every finite Γ and every n. coTr_n(Γ; c) is defined as a decoration (chapter 5, §5.4.3), and it is base-fixing equivalent to the transposed cocone context, whether or not Γ is coherent (`notes/conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`, verified, argument level; ledger S37(e′)). So colimits are terms of the rule of §9.3, and chapter 1's table has no entry for colimits. The equivalence has to fix the base: comparing the whole contexts by relative coherence fails across objects for some non-pasting Γ (`notes/conjectures/answered/gray-catt-relative-coherence-steiner-r3-2026-12-22.md`).
 
 **Why not by duality.** Full duality is not a symmetry of L: it reverses the interchanger. So colimit rules are not obtained by dualising derivations. Colimit transfors have the opposite Gray factor order (diagram index first) and need no second interchange direction.
 
@@ -193,9 +193,9 @@ Conversely (img) and (gen) give (full): (⇐) k is ⟨j⟩ followed by Core(h); 
 
 The groupoid core of an object is a limit term, exported as an opaque definition (chapter 1, §1.6). (`notes/core-and-points-operations.md` §§2B, 2C, checked in `notes/reviews/wanted-results-and-core-2c-check-2026-12-23.md` and `notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`.)
 
-**Definition.** G is a **groupoid** if it has the `grpd_1` datum: for the generic arrow f : x → y of G there are c_f : x ≡ y and r_f : |c_f| ≡ f. The **free groupoid** on W is the initial model |W| := μ(X; η : W → X; c; r). Its entries over X are an inversion, so |W| is a source over the apex W (chapter 9, §9.3), and
+**Definition.** G is a **groupoid** if it has the `grpd_1` datum: for the generic arrow f : x → y of G there are c_f : x ≡ y and r_f : |c_f| ≡ f. The **free groupoid** on W is the initial model |W| := μ(Y; η : W → Y; c; r), with c and r the datum of Y: over the universal arrow ev : src → tgt of Y, c : src ≡ tgt and |c| ≡ ev. These two entries are an inversion, so |W| is a linear source over W (chapter 9, §9.3), and
 ```
-Core(Y) := ∀().(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
+Core(Y) := ∀(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
 ```
 So a map W → Core(Y) is a map |W| → Y. *Example.* For Y = ⟦D¹⟧ the core has the two ends and no arrow between them, since a map |W| → ⟦D¹⟧ sends every arrow of W to an identity.
 
@@ -226,7 +226,7 @@ So a map W → Core(Y) is a map |W| → Y. *Example.* For Y = ⟦D¹⟧ the core
 
 **Status.** The rules are derivations at argument level, checked. Agda: `Descent/WideSemantic` for the universal property in locally posetal 2-categories. The binder former `Binder/Sub` encodes a former that the kernel no longer has. Its results are about that former. Rocq: no comprehension former.
 
-**The k-cores.** With the `grpd_k` datum in place of `grpd_1`, the free `grpd_k` object |W|_k is a source over the apex, and T_k(Y) := ∀().(e : |W|_k → Y) is the largest `grpd_k` object in Y: every map from a `grpd_k` object factors through T_k(Y) → Y.
+**The k-cores.** With the `grpd_k` datum in place of `grpd_1`, the free `grpd_k` object |W|_k is a linear source over W, and T_k(Y) := ∀(e : |W|_k → Y) is the largest `grpd_k` object in Y: every map from a `grpd_k` object factors through T_k(Y) → Y.
 
 ## 6.10 Abstraction over the points of a groupoid (removed)
 

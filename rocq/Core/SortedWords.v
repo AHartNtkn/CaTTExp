@@ -17,7 +17,7 @@ Import ListNotations.
 
 Section Sorted.
 Context {K : Type} (rule : coh_name -> K) (m : nat).
-Definition cell_ty j : Ty K -> Tm K -> Tm K -> Ty K := if m <=? j then eqv else arr.
+Definition cell_ty j : Ty K -> Tm K -> Tm K -> Ty K := if m <=? j then eqv else (fun A t u => arr A t u).
 Fixpoint globe (name : nat -> nat) n : Ty K := match n with
   | 0 => star | S n => cell_ty (S n) (globe name n) (var (name (2 * n))) (var (name (2 * n + 1))) end.
 Fixpoint disk n : Ctx K := match n with
@@ -53,7 +53,7 @@ Context {K : Type} (rule : coh_name -> K).
 Local Abbreviation cell := (@cell K).
 (* The sort of a cell of type A *)
 Fixpoint sort (A : Ty K) : nat := match A with
-  | star => 1 | arr B _ _ => S (S (dim B)) | eqv B _ _ => if has_arrows B then S (dim B) else sort B end.
+  | star => 1 | arrg B _ _ _ => S (S (dim B)) | eqv B _ _ => if has_arrows B then S (dim B) else sort B end.
 Definition join k (c d : cell) : cell :=
   let p := cdim c in let q := cdim d in let m := if p <? q then sort (fst d) else sort (fst c) in let s := glue_sub k (tower c) (tower d) in
   (subst_ty (glued_type rule m k p q) s, composite rule m k p q s).

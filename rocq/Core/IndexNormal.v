@@ -90,7 +90,7 @@ Proof. revert D. induction G as [|G IH A]; intros [|D B]; cbn; try easy. intros 
 Theorem literal_nf K (T : table K) G : ok_ctx K T G -> ok_ctx K T (nf_ctx K (fun _ t => t) (fun _ _ t => t) G) * same_ctx K (fun _ t => t) G (nf_ctx K (fun _ t => t) (fun _ _ t => t) G).
 Proof.
   apply nf_ok.
-  { intros D0 G0 A0 g h. enough (e : nf_ty K (fun _ t => t) (fun _ _ t => t) D0 G0 A0 = A0) by now rewrite e.
-    induction A0 as [|A0 IH t u g'|A0 IH t u]; cbn; congruence. }
+  { intros D0 G0 A0 g h. enough (e : nf_ty K (fun _ t => t) (fun _ _ t => t) D0 G0 A0 = A0) by now rewrite e. clear h.
+    induction A0 as [|A0 IH t u g'|A0 IH t u]; cbn; rewrite ?IH; reflexivity. }
   intros G' D A B t _ _ ctx _ ty typed. apply literal_ctx in ctx. apply literal_same in ty. now subst.
 Qed.

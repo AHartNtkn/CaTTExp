@@ -17,7 +17,7 @@ Section Deep.
 Context {K : Type} (cell : coh_name -> K) (same : K -> K -> bool).
 Definition plain_head (k : K) : bool := same k (cell plain_name).
 Fixpoint pdeep_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => pdeep_ty B && (pdeep_tm t && pdeep_tm u) end
+  | star => true | arr B t u | eqv B t u => pdeep_ty B && (pdeep_tm t && pdeep_tm u) | arrg _ _ _ (S _) => false end
 with pdeep_tm (t : Tm K) : bool := match t with
   | var _ => true | coh D A s => pdeep_ctx D && (pdeep_ty A && pdeep_sub s)
   | former k ix s => plain_head k && (pdeep_data ix && pdeep_sub s) end
@@ -39,24 +39,24 @@ Local Notation pty := (pdeep_ty cell same). Local Notation ptm := (pdeep_tm cell
 Lemma pdeep_deep : (forall A, deep_ty A = true -> pty A = true) /\ (forall t, deep_tm (K := K) t = true -> ptm t = true) /\ (forall G, deep_ctx (K := K) G = true -> pctx G = true).
 Proof.
   destruct (syntax_data_ind K (fun A => deep_ty A = true -> pty A = true) (fun t => deep_tm t = true -> ptm t = true) (fun G => deep_ctx G = true -> pctx G = true) (fun s => deep_sub s = true -> psub s = true) (fun _ => True)) as (h1 & h2 & h3 & _);
-    try (intros; exact I); cbn [deep_ty deep_tm deep_ctx deep_sub pdeep_ty pdeep_tm pdeep_ctx pdeep_sub]; intros; try discriminate; try reflexivity; parts; rewrite ?andb_true_iff; auto.
+    try (intros; exact I); intros; gap_cases; cbn [deep_ty deep_tm deep_ctx deep_sub pdeep_ty pdeep_tm pdeep_ctx pdeep_sub] in *; try discriminate; try reflexivity; parts; rewrite ?andb_true_iff; auto.
 Qed.
 Lemma pdeep_mixed : (forall A, pty A = true -> mixed_ty cell same A = true) /\ (forall t, ptm t = true -> mixed_tm cell same t = true).
 Proof.
   destruct (syntax_ind K (fun A => pty A = true -> mixed_ty cell same A = true) (fun t => ptm t = true -> mixed_tm cell same t = true) (fun s => psub s = true -> mixed_sub cell same s = true)) as (h1 & h2 & _);
-    try (split; assumption); cbn [pdeep_ty pdeep_tm pdeep_sub mixed_ty mixed_tm mixed_sub]; intros; try discriminate; try reflexivity; parts; rewrite ?andb_true_iff; auto.
+    try (split; assumption); intros; gap_cases; cbn [pdeep_ty pdeep_tm pdeep_sub mixed_ty mixed_tm mixed_sub] in *; try discriminate; try reflexivity; parts; rewrite ?andb_true_iff; auto.
 Qed.
 Lemma pdeep_at (s : Sub K) i : psub s = true -> ptm (sub_lookup s i) = true.
 Proof. induction s as [|s IH t]; cbn; [reflexivity|]. intros h. parts. destruct (Nat.eqb i (sub_len s)); auto. Qed.
 Lemma pdeep_subst : (forall A s, pty A = true -> psub s = true -> pty (subst_ty A s) = true) /\ (forall t s, ptm t = true -> psub s = true -> ptm (subst_tm t s) = true) /\ (forall r s, psub r = true -> psub s = true -> psub (compose r s) = true).
 Proof.
-  apply syntax_ind; intros; cbn [subst_ty subst_tm compose pdeep_ty pdeep_tm pdeep_sub] in *; try discriminate; parts; rewrite ?andb_true_iff; auto. now apply pdeep_at.
+  apply syntax_ind; intros; gap_cases; cbn [subst_ty subst_tm compose pdeep_ty pdeep_tm pdeep_sub] in *; try discriminate; parts; rewrite ?andb_true_iff; auto. now apply pdeep_at.
 Qed.
 Lemma pdeep_arguments (f : nat -> Tm K) l : (forall i, ptm (f i) = true) -> psub (arguments (map f l)) = true.
 Proof. intros all. induction l as [|i l IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite arguments_snoc. cbn [pdeep_sub]. now rewrite IH, all. Qed.
 Lemma pdeep_sphere A : pty A = true -> pctx (poles A) = true /\ pty (generic A) = true /\ psub (boundary A) = true.
 Proof.
-  unfold poles, generic, boundary. induction A as [|B IH t u|B IH t u]; cbn [pdeep_ty sphere]; intros h; try discriminate; [auto|..]; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd pdeep_ctx pdeep_ty pdeep_sub pdeep_tm] in *;
+  unfold poles, generic, boundary. induction A as [|B IH t u [|g]|B IH t u]; cbn [pdeep_ty sphere]; intros h; try discriminate; [auto|..]; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd pdeep_ctx pdeep_ty pdeep_sub pdeep_tm] in *;
     destruct IH as (h1 & h2 & h3); auto; rewrite ?h1, ?h2, ?h3, ?andb_true_iff; auto.
 Qed.
 Lemma pdeep_entry (D : Ctx K) c : pctx D = true -> pty (entry D c) = true.

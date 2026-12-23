@@ -203,17 +203,17 @@ Proof.
 Qed.
 (* No condition on G is needed. Contraction uses this over lists of entries that
    are not in the order of dependency (ContractTyped.v). *)
-Lemma refl_typed_at G A a : refl_good A -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
+Lemma refl_typed_at G A a : refl_good A -> low_gaps A = true -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
 Proof.
-  intros good ty da. destruct (sphere_ok T G A ty) as [[[wP tP] bP] back]. pose proof (sub_length T _ _ _ bP) as L.
+  intros good low ty da. destruct (sphere_ok T G A ty low) as [[[wP tP] bP] back]. pose proof (sub_length T _ _ _ bP) as L.
   assert (into : ok_sub G (sub_extend (boundary A) a) (disk A)) by (constructor; [exact bP|now rewrite back]).
   assert (wD : ok_ctx (disk A)) by now constructor.
   pose proof (tm_subst K T _ _ _ into (ctx_scope K T _ wD) _ _ good) as moved. rewrite refl_generic in moved by (rewrite <- L; apply compose_ids).
   cbn [subst_ty] in moved. unfold top in moved. cbn [subst_tm] in moved. rewrite (sub_last _ _ _ L) in moved.
   rewrite (proj1 unused) in moved by (rewrite L; exact (ty_scope K T _ _ tP)). now rewrite back in moved.
 Qed.
-Lemma refl_typed G A a : refl_good A -> ok_ctx G -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
-Proof. intros g _. now apply refl_typed_at. Qed.
+Lemma refl_typed G A a : refl_good A -> low_gaps A = true -> ok_ctx G -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
+Proof. intros g l _. now apply refl_typed_at. Qed.
 Lemma sphere_subst A s : poles (subst_ty A s) = @poles K A /\ generic (subst_ty A s) = @generic K A.
 Proof.
   unfold poles, generic. induction A as [|B IH t u|B IH t u]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn in *;
@@ -235,6 +235,8 @@ Context (P : Ctx K) (B : Ty K) (a : Tm K) (A : Ty K).
 Hypothesis wP : ok_ctx P. Hypothesis dB : ok_ty P B. Hypothesis da : ok_tm P a B.
 Hypothesis sA : is_star A = false. Hypothesis dA : ok_ty (motive_ctx P B a) A.
 Hypothesis goodB : refl_good B. Hypothesis goodA : pattern_good A.
+(* the generic sphere types the cells in the first and the last gap (Cells.v, low_gaps) *)
+Hypothesis lowB : low_gaps B = true. Hypothesis lowA : low_gaps A = true.
 Local Notation n := (len P).
 Local Notation D := (ind_ctx cell P B a A).
 Definition base_ty : Ty K := subst_ty A (start cell P B a).
@@ -250,7 +252,7 @@ Lemma wD0 : ok_ctx (extend P base_ty). Proof. constructor; [exact wP|exact base_
 Lemma contracted : contraction cell (marked (ind_labels P)) D = Some (extend P base_ty, sub_extend (start cell P B a) (var n), sub_extend (ids n) (var (S (S n)))).
 Proof.
   apply contraction_ind; [exact (ctx_scope K T _ wP)|exact (ty_scope K T _ _ dB)|exact (tm_scope K T _ _ _ da)| |exact (ty_scope K T _ _ dA)].
-  exact (tm_scope K T _ _ _ (refl_typed _ _ _ goodB wP dB da)).
+  exact (tm_scope K T _ _ _ (refl_typed _ _ _ goodB lowB wP dB da)).
 Qed.
 Lemma start_length : sub_len (start cell P B a) = S (S n).
 Proof. unfold start. cbn [sub_len]. now rewrite ids_len. Qed.
@@ -269,7 +271,7 @@ Lemma kappa_type : subst_ty A (sub_extend (start cell P B a) (var n)) = base_ty.
 Proof. rewrite (proj1 unused); [reflexivity|]. rewrite start_length. exact (ty_scope K T _ _ dA). Qed.
 Lemma rho_ok : ok_sub (extend P base_ty) (sub_extend (boundary base_ty) (var n)) (disk A) * (subst_ty (generic A) (sub_extend (boundary base_ty) (var n)) = base_ty).
 Proof.
-  destruct (sphere_ok T P base_ty base_ok) as [[[w t] b] back]. destruct (sphere_subst A (start cell P B a)) as [e1 e2]. fold base_ty in e1, e2.
+  destruct (sphere_ok T P base_ty base_ok (eq_trans (low_subst _ _) lowA)) as [[[w t] b] back]. destruct (sphere_subst A (start cell P B a)) as [e1 e2]. fold base_ty in e1, e2.
   rewrite e1 in w, t, b. rewrite e2 in t, back. pose proof (sub_length T _ _ _ b) as L. split.
   - unfold disk. constructor; [now apply wk_sub_any|]. rewrite back. apply last_ok.
   - rewrite (proj1 unused); [exact back|]. rewrite L. exact (ty_scope K T _ _ t).
@@ -287,7 +289,7 @@ Qed.
 Lemma given_ok : ok_all K T [is_ty D A; is_sub (extend P base_ty) (sub_extend (start cell P B a) (var n)) D;
   is_sub (extend P base_ty) (sub_extend (boundary base_ty) (var n)) (disk A); is_tm (disk A) (pattern A) (generic A)].
 Proof.
-  destruct (sphere_ok T _ A dA) as [[[w t] _] _]. assert (wd : ok_ctx (disk A)) by now constructor.
+  destruct (sphere_ok T _ A dA lowA) as [[[w t] _] _]. assert (wd : ok_ctx (disk A)) by now constructor.
   apply ok_and; [constructor; [exact ind_ctx_ok|unfold ind_ctx; apply wk_ty; [exact wM|exact dA]]|].
   apply ok_and; [constructor; [exact wD0|exact kappa_ok]|].
   apply ok_and; [constructor; [exact wD0|exact (fst rho_ok)]|].
@@ -307,7 +309,7 @@ Proof.
   constructor.
   - apply wk_ty; [exact wP|exact base_ok].
   - rewrite <- kappa_type at 2. apply ind_ok. exact kappa_ok.
-  - destruct (sphere_ok T _ A dA) as [[[w t] _] _]. assert (wd : ok_ctx (disk A)) by now constructor.
+  - destruct (sphere_ok T _ A dA lowA) as [[[w t] _] _]. assert (wd : ok_ctx (disk A)) by now constructor.
     pose proof (tm_subst K T _ _ _ (fst rho_ok) (ctx_scope K T _ wd) _ _ (snd goodA)) as moved. now rewrite (snd rho_ok) in moved.
 Qed.
 End Typed.

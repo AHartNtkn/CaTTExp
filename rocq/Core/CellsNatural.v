@@ -20,6 +20,8 @@ Let e6 : map_ctx m empty = empty := eq_refl.
 Let e7 : map_ty m star = star := eq_refl.
 Let e8 A t u : map_ty m (arr A t u) = arr (map_ty m A) (map_tm m t) (map_tm m u).
 Proof. cbn [map_ty]. now rewrite kept. Qed.
+Let e8g A t u g : map_ty m (arrg A t u (S g)) = arrg (map_ty m A) (map_tm m t) (map_tm m u) (S g).
+Proof. cbn [map_ty]. now rewrite kept. Qed.
 Let e9 A t u : map_ty m (eqv A t u) = eqv (map_ty m A) (map_tm m t) (map_tm m u).
 Proof. cbn [map_ty]. now rewrite kept. Qed.
 Let e10 i : map_tm m (var i) = var i := eq_refl.
@@ -29,12 +31,12 @@ Let e12 s t : map_sub m (sub_extend s t) = sub_extend (map_sub m s) (map_tm m t)
 Let e13 : map_sub m sub_empty = sub_empty := eq_refl.
 Let e14 D A : map_premise m (is_ty D A) = is_ty (map_ctx m D) (map_ty m A) := eq_refl.
 Let e15 D t A : map_premise m (is_tm D t A) = is_tm (map_ctx m D) (map_tm m t) (map_ty m A) := eq_refl.
-Ltac step_map := repeat progress rewrite ?e1, ?e2, ?e3, ?e4, ?e5, ?e6, ?e7, ?e8, ?e9, ?e10, ?e11, ?e12, ?e13, ?e14, ?e15.
+Ltac step_map := repeat progress rewrite ?e1, ?e2, ?e3, ?e4, ?e5, ?e6, ?e7, ?e8, ?e8g, ?e9, ?e10, ?e11, ?e12, ?e13, ?e14, ?e15.
 Lemma map_sphere A : sphere (map_ty m A) = (map_ctx m (poles A), map_ty m (generic A), map_sub m (boundary A)).
 Proof.
-  unfold poles, generic, boundary. induction A as [|B IH t u|B IH t u]; [reflexivity|..].
-  1: rewrite e8. 2: rewrite e9.
-  1,2: cbn [map_ty sphere]; rewrite IH; destruct (sphere B) as [[P H] s]; cbn [fst snd]; step_map; now rewrite map_len.
+  unfold poles, generic, boundary. induction A as [|B IH t u [|g]|B IH t u]; [reflexivity|..].
+  1: rewrite e8. 2: rewrite e8g. 3: rewrite e9.
+  1,2,3: cbn [map_ty sphere]; rewrite IH; destruct (sphere B) as [[P H] s]; cbn [fst snd]; step_map; now rewrite map_len.
 Qed.
 Lemma map_poles A : poles (map_ty m A) = map_ctx m (poles A). Proof. unfold poles at 1. now rewrite map_sphere. Qed.
 Lemma map_generic A : generic (map_ty m A) = map_ty m (generic A). Proof. unfold generic at 1. now rewrite map_sphere. Qed.

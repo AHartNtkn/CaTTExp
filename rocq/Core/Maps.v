@@ -87,7 +87,8 @@ Hypothesis coherences : forall D A t u, pasting K S D = true -> pure_ctx D = tru
   ok_ctx L T (map_ctx D) -> ok_ty L T (map_ctx D) (map_ty (arr A t u)) -> forall G s, ok_sub L T G s (map_ctx D) ->
   ok_tm L T G (coh_image m D (arr A t u) (map_ctx D) (map_ty (arr A t u)) s) (subst_ty (map_ty (arr A t u)) s).
 (* A cell in another gap than the last keeps its gap *)
-Hypothesis gaps : forall A g, gap_ok (width K S) A (Datatypes.S g) = true -> gap_ok (width L T) (map_ty A) (Datatypes.S g) = true.
+(* The gap of a typed cell type is a gap of its image (Typing.v, gap_ok). *)
+Hypothesis gaps : forall G A g, ok_ty K S G A -> gap_ok (width K S) A (Datatypes.S g) = true -> gap_ok (width L T) (map_ty A) (Datatypes.S g) = true.
 (* Every image has the announced type, given that the mapped premises hold. *)
 Hypothesis images : forall k ix r, term_rows K S k ix = Some r -> ok_all K S (given r) -> ok_all L T (map map_premise (given r)) ->
   { t & (tm_image m k ix (map_data ix) = Some (len (arity r), t)) * ok_tm L T (map_ctx (arity r)) t (map_ty (result r)) }%type.
@@ -106,7 +107,7 @@ Proof.
       unfold directed. destruct (reverse m (dim A)); now constructor.
     + pose proof (map_ok_ty _ _ a) as a'. pose proof (map_ok_tm _ _ _ b) as b'. pose proof (map_ok_tm _ _ _ c) as c'.
       unfold directed_eqv. destruct (reverse m (dim A)); now constructor.
-    + pose proof (gaps A g gp) as gp'. pose proof (map_ok_ty _ _ a) as a'. pose proof (map_ok_tm _ _ _ b) as b'. pose proof (map_ok_tm _ _ _ c) as c'.
+    + pose proof (gaps G A g a gp) as gp'. pose proof (map_ok_ty _ _ a) as a'. pose proof (map_ok_tm _ _ _ b) as b'. pose proof (map_ok_tm _ _ _ c) as c'.
       unfold directed_gap. destruct (reverse m (dim A)); now constructor.
   - destruct d as [G i A found|G D A t u s ps pc pt side wd ty args|G k ix r s found all args].
     + constructor. now apply map_lookup.
@@ -170,7 +171,8 @@ Lemma straight_deep {K} (m : @table_map K K) (kept : forall n, reverse m n = fal
   (forall A, deep_ty A = true -> map_ty m A = A) /\ (forall t, deep_tm t = true -> map_tm m t = t) /\
   (forall G, deep_ctx G = true -> map_ctx m G = G) /\ (forall s, deep_sub s = true -> map_sub m s = s) /\ (forall d : Data K, True).
 Proof.
-  apply syntax_data_ind; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
+  apply syntax_data_ind; intros; gap_cases;
+    cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
     repeat match goal with H : _ /\ _ |- _ => destruct H end; simpl; rewrite ?kept, ?to_coh; simpl;
     repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => rewrite (H h); clear H end; reflexivity.
 Qed.

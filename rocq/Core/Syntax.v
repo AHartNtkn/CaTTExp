@@ -239,3 +239,7 @@ Proof.
 Qed.
 End Laws.
 Ltac parts := repeat match goal with H : _ && _ = true |- _ => apply andb_true_iff in H as [? ?] end.
+(* Split a cell type whose gap is a variable into the last gap and the others. *)
+Ltac gap_cases := repeat match goal with
+  | |- context [arrg _ _ _ ?g] => is_var g; destruct g
+  | H : context [arrg _ _ _ ?g] |- _ => is_var g; destruct g end.

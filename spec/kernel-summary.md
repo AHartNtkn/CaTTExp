@@ -93,7 +93,6 @@ Inverses, and closure of invertibility under composition, whiskering, operations
 | Name | Meaning | Datum |
 |---|---|---|
 | C `grpd_k` (k ≥ 1) | every cell into C of hom-dimension ≥ k is invertible | s_C : C_kC → C_{k−1}C and ε_C : d_C ∘ s_C ≡ 1 (k = 1: s_C : [⟦D¹⟧, C] → C) |
-| C `linv_p` (p ≥ 1) | every cell of C of dimension d with 1 ≤ d < p is invertible | for each such d, s_d : [⟦Dᵈ⟧, C] → V_d(C) and ε_d : ι ∘ s_d ≡ 1, with V_d(C) := Full([⟦Dᵈ⟧, C]; θ. Inv(λ ∘ θ)) |
 | C `trunc n` (n ≥ −2), also `C : ⋆^{≤n}` | every cell into C of level > n is invertible and has a filler | §9 |
 
 **Labels.** A label is part of an index or a binder. It makes the kernel add entries of type ≡ to a context that it computes. No label is attached to a term, and no rule concludes one.
@@ -133,20 +132,18 @@ At every row, for k ≥ 1, the lift of an invertible θ is invertible, by the wi
 
 ### Positive contexts
 
-A positive context Δ over Γ has sorts X₁, …, X_m, each over a fixed base, and comes with a **base model** t_Δ, a model of Δ over Γ. F[t] is F with t_Δ substituted, and ! is the map from the generic model to t_Δ. Two classes of object expressions over Δ are used:
+A positive context Δ over Γ has sorts X₁, …, X_m, each over a fixed base, and comes with a **base model** t_Δ, a model of Δ over Γ. F[t] is F with t_Δ substituted, and ! is the map from the generic model to t_Δ. Sources and targets are `lim` expressions over Δ:
 ```
-F lim    fixed objects, sorts, ⊤; finite limits; homs Hom_F(x, y) at points; cotensors and lax cotensors by fixed objects; V_d(F)
-F acc    all of these, and colimits, ⊗, ×, and μΔ′ when the sorts of Δ occur in Δ′ only in sources of
-         entries not labelled inv or grpd_k, covariantly, by acc (PAR)
+F lim    fixed objects, sorts, ⊤; finite limits (× included); homs Hom_F(x, y) at points; cotensors and lax cotensors by fixed objects
 ```
-In Hom_F, the cotensors and V_d(F), F is `lim`, except that `acc` allows F `acc` in homs and cotensors. Every `lim` object is `acc`. Δ is built from three kinds of entry:
+In Hom_F and the cotensors F is `lim`. Δ is built from three kinds of entry:
 ```
 (SORT)   B : ⋆ over Γ                                                      ⟹  X : ⋆,  p : X → B                     t := (B, 1_B)
-(OP)     S acc,  T lim,  d♭ : S[t] → T[t] over Γ                           ⟹  d : S → T,  d° : d ; T(!) ≅ s         t := d♭
-(CELL)   S acc,  T lim,  u, v parallel (k−1)-cells S → T over Δ,
+(OP)     S, T lim,       d♭ : S[t] → T[t] over Γ                           ⟹  d : S → T,  d° : d ; T(!) ≅ s         t := d♭
+(CELL)   S, T lim,       u, v parallel (k−1)-cells S → T over Δ,
          β♭ : u[t] ⇒ v[t] over Γ                                           ⟹  r : u ⇒ v,  r° : r ▹ T(!) ≅ β         t := β♭
 ```
-Here s : S → T[t] is a term over the earlier entries with an invertible cell s[t] ≅ d♭, for example s := S(!) ; d♭, and β is the same one level up. A sort over B = ⊤ is unbased. When T[t] is ⊤, the base part (d♭, d° or β♭, r°) is omitted, since it is the map S[t] → ⊤ or a cell between such maps. An (OP) may be a multimap, with S the tensor of its inputs.
+Here s : S → T[t] is a term over the earlier entries with an invertible cell s[t] ≅ d♭, for example s := S(!) ; d♭, and β is the same one level up. A sort over B = ⊤ is unbased. When T[t] is ⊤, the base part (d♭, d° or β♭, r°) is omitted, since it is the map S[t] → ⊤ or a cell between such maps. An entry may be a multimap (S₁, …, Sₙ ▸ T), or a cell between such multimaps, with each Sᵢ `lim`. S above then stands for the list. A source written with a colimit, a ⊗ or a nested initial model is notation: a map out of a colimit is its components, a map out of a ⊗ is a multimap, and for μΔ′ in a source one adds the sorts and entries of Δ′ to Δ.
 
 An entry may carry a label only if its base part does, an omitted base part included, and only in these cases. So d : S → T may be labelled `inv` over T[t] = ⊤ only if S[t] → ⊤ is invertible.
 
@@ -154,14 +151,11 @@ An entry may carry a label only if its base part does, an omitted base part incl
 |---|---|
 | `inv` or `ps` on a (CELL) | none |
 | `mix(P\|Q)` on a multimap (OP) | none |
-| `inv` on a unary (OP) | S `lim` |
+| `inv` on a unary (OP) | none |
 | `grpd_k` or `⋆^{≤n}` on a sort over B | none; read relative to B; stands for entries |
-| `linv_p` on a sort over B | none; read relative to B; stands for entries |
-| `grpd_k` on a unary (OP) p : S → T | S `lim`; read relative to T; stands for entries |
 
-`grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is. It stands for two entries, s_X : C_kX ×_{C_kB} C_{k−1}B → C_{k−1}X and ε_X : d_X ∘ s_X ⇒ π₁ labelled `inv`, over the vertical cells (the homotopy pullback). On a sort whose base has the `grpd_k` datum, and so on every unbased sort, these are the absolute entries s_X : C_kX → C_{k−1}X and ε_X : d_X ∘ s_X ⇒ 1 labelled `inv`, of §4. A map has a relative datum if it is declared with one, is the structure map of a sort that carries it, is invertible, has a `grpd_k` source, or is a composite of such maps.
+`grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is. On a sort X over B, with p the structure map, it stands for two entries, s_X : C_kX ×_{C_kB} C_{k−1}B → C_{k−1}X and ε_X : d_X ∘ s_X ⇒ π₁ labelled `inv`, over the vertical cells (the homotopy pullback). On a sort whose base has the `grpd_k` datum, and so on every unbased sort, these are the absolute entries s_X : C_kX → C_{k−1}X and ε_X : d_X ∘ s_X ⇒ 1 labelled `inv`, of §4. A map has a relative datum if it is the structure map of a sort that carries it, is invertible, has a `grpd_k` source, or is a composite of such maps.
 
-`linv_p` on a sort X over B says that a d-cell u of X, 1 ≤ d < p, is invertible as soon as u ▹ p_X is. It stands for two entries for each such d: s_d : [⟦Dᵈ⟧, X] ×_{[⟦Dᵈ⟧, B]} V_d(B) → V_d(X) and ε_d : ι ∘ s_d ⇒ π₁ labelled `inv`.
 
 X itself, and μΔ, carry an object datum m only when X is unbased or its base carries m.
 

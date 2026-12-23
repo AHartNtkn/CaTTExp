@@ -130,9 +130,9 @@ mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s) | tgt(d_Z; d_P; d_Q)
 (S-coh₁)    P is about a cell and passes the generic check                     ⟹  1_u P by coh₁(u)
 ```
 - *Generic check:* P has no ∀-clause at all (none with parameters, and no parameter-free mark clause), and neither has any scheme that its clauses name, inside formers included; and at t = 1_u over the globe Dⁿ⁻¹, every clause cell can be chosen as a coherence of the coherence case.
-- *Certificates.* A certificate is a finite set of templates. A template has a generic context Θ with its marks, a conclusion "s carries Q" for a term s over Θ, and a recipe: a term over Θ for each ∃-clause of Q, and a member for the mark of each clause. A member is an instance of a template of the certificate (possibly suspended), a cell of the coherence case, a clause cell of a generic cell, or a former applied to members and conjugated along named limit comparisons. The templates may cite each other, and the certified family is their greatest fixed point. Checking a certificate is type checking and the mark judgment in finite contexts. A scheme gets a closure rule ("these composites of P-cells carry P") or an entailment rule ("Q implies P") only with a checked certificate. A user cannot add any other mark rule.
+- *Certificates.* A certificate is a finite set of templates. A template has a generic context Θ with its marks, a conclusion "s carries Q" for a term s over Θ, and a recipe: a term over Θ for each ∃-clause of Q, and a member for the mark of each clause. A member is an instance of a template of the certificate (possibly suspended), a cell of the coherence case, a clause cell of a generic cell, or one of these moved along named limit comparisons. A former is not applied to an instance. The templates may cite each other, and the certified family is their greatest fixed point. Checking a certificate is type checking and the mark judgment in finite contexts. A scheme gets a closure rule ("these composites of P-cells carry P") or an entailment rule ("Q implies P") only with a checked certificate. A user cannot add any other mark rule.
   - *What Q may be:* no ∀-clause of Q has parameters, because a recipe proves nothing for one. A parameter-free mark clause of Q needs a member, as an ∃-clause's mark does. At `cocart` and `cart` the recipe also gives `dist-pres`, as a member over Θ and that clause's parameters.
-  - *Guardedness:* an instance of a template that the certificate is defining occurs only as a member itself. It never occurs inside other evidence: not in the evidence of a substitution, and not under `ind` or a derived rule. A finished certificate may be used anywhere.
+  - *Guardedness:* an instance of a template that the certificate is defining occurs only as a member itself. It never occurs inside other evidence: not in the evidence of a substitution, and not under a projection, (S-∀), `ind` or a derived rule. A finished certificate may be used anywhere.
 - *Projections.* πᵢ(t; e) is a new term only at *neutral* evidence, such as that of a marked variable. At (S-intro), at an instance of a certificate and at coh₁(u) it is defined as the cell that e supplies. At ind evidence it is ind at the clause, with base πᵢ(d) (below), and likewise for inst. At a rule that concludes `cocart` or `cart` it is the output of that rule.
 - *Property schemes.* P is a property if any two pieces of P-evidence for one cell are joined by an `inv` cylinder, given uniformly. ≈_P is the scheme on pairs (e, e′) of P-evidence whose ∃-clauses are the cells ζᵢ of a cylinder from e to e′, each marked `inv`. One rule reads this from a certificate:
 ```
@@ -298,7 +298,7 @@ The data of the fibration at every level (ℓ^♮, the unit, ε^♮, τ_ℓ and 
 - *Cells.* A k-cell of Fib(X) is a k-cell over X between maps of total spaces whose mixed cell at every distinguished cell, of every level, is `inv`. This is the property scheme `cc`.
 - *Which maps are `cocart`:* gp(e) of (DESC₀) and L → C of (LOC-fib), each by its own rule; and, by certificates (§4), every base change of a `cocart` map, every map between `grpd_1` objects, which is also `cart`, and the projections of lax commas. For G : D → B and a family b : T → B, the projection b ↓ G → T × D is `cocart` over T, and G ↓ b → T × D is `cart` over T. The rules at v = − conclude `cart`.
 
-**Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
+**Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, a variable declared `inv` in Γ counting as marked, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
 - for each object variable x, a fibration (E_x, p_x) : Fib(γ(x));
 - for each variable v of dimension d ≥ 1 with 0-source x and 0-target y, a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), where B_v := γ(x) ⊗ Dᵈ⁻¹, with one `inv` cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from the faces of v and the lower cells (a composite face is read as the pasting of its data, in the left-first form of §10, built only from the data at its variables, interchangers in which one of the two cells is such a datum or a projection p, and cells ≈ 1);
 - for each marked v, the mark `inv` on κ_v. For d = 1, κ_v is the comparison of E_x with the pullback γ(v)*E_y. For d ≥ 2 it is the comparison of E_v with the transport along the top cell of Dᵈ⁻¹.
@@ -381,10 +381,18 @@ No rule concludes `trunc n`: to show it is to give the telescope. The usual case
 
 ## 10. Chosen cells and the trusted base
 
-**Left-first form** (LF, ch. 5 §5.4.2). The cells that the kernel chooses are the fillers of cones, cylinders and transfor shapes and the pastings of descent data. Each writes a pasting of cells that lie side by side inside one hom in one order: the top cells are listed by the leftmost-first traversal of the pasting tree. For α : f ⇒ f′ and β : g ⇒ g′ side by side, it is (α ▹ g) followed by (f′ ◃ β), never (f ◃ β) followed by (α ▹ g′). A user never supplies such a cell. Across an object there is nothing to choose, because interchange there is directed (§2).
+**Displayed fillers** (ch. 5 §5.4.2, ledger S99). The kernel chooses no cells. A rule whose type mentions a computed shape (a cone, a cylinder, a transfor shape or descent data) takes a filler table Φ in its index, and checks it:
 
-**The trusted base** is a checker for the rules of §§1–9, together with two programs that those rules call:
-- the algorithms that compute cones, cylinders, transfor shapes and descent data, with the cells they choose (above);
+```
+(FIL)   each entry Φ(Q, B) is a term over the shape of its key, of type P_Φ(τc₀) → T_{c₀};
+        each entry is built from variables and coherences only;
+        the keys are exactly the heads that occur in Θ's boundaries and in the entries' types, each once;
+        a composite face of descent data is read through the entries for its heads
+```
+
+The only bracketing that a rule fixes is the leg formula of ch. 5 §5.4.1. The left-first form (LF), with (LF-χ) and its tie-break, (N′) and B-3′ are conditions on the **elaborator's** table, used by the surface's faithfulness argument. They are not kernel rules.
+
+**The trusted base** is a checker for the rules of §§1–9, including (FIL), together with one program that those rules call:
 - the duality D (§7), which takes a rule at v = − to v = +. That it preserves typing is proved only for tables without the projections of `inv`, which the kernel has, and on the assumption that it preserves marks, which is not yet proved.
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.

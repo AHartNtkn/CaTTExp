@@ -258,7 +258,7 @@ conditions = [
 
 [[rule]]
 name = "certificates"
-read = "160a26442651"
+read = "44b3b930bf6c"
 proof = "notes/mark-schemes.md"
 proves = "6′. **Certificates.**"
 where = ["*Certificates.* A certificate is a finite set of templates."]
@@ -266,6 +266,8 @@ conditions = [
   { proof = "Certificates conclude only schemes without ∀-parameters", rule = "no ∀-clause of Q has parameters, because a recipe proves nothing for one" },
   { proof = "whose marked clause cells are again instances of 𝒮, generic towers, or coherence-case cells", rule = "A member is an instance of a template of the certificate (possibly suspended), a cell of the coherence case, a clause cell of a generic cell" },
   { proof = "guardedness of certificates", rule = "It never occurs inside other evidence", in = "notes/collage-rule.md" },
+  { proof = "In particular no projection and no (S-∀) is applied to an instance.", rule = "and not under a projection, (S-∀), `ind` or a derived rule", in = "notes/reviews/fixed-marks-kernel-check-2026-12-23.md" },
+  { proof = "**No \"former applied to members\".**", rule = "A former is not applied to an instance.", in = "notes/reviews/fixed-marks-kernel-check-2026-12-23.md" },
 ]
 
 [[rule]]
@@ -523,12 +525,13 @@ conditions = [
 
 [[rule]]
 name = "DESC₀"
-read = "4627bc86ded0"
+read = "422fe7e3e6fc"
 proof = "notes/desc-by-construction.md"
 proves = "Combining these: Fib(S) ≃ Desc^μ(Γ; γ) by restriction."
 conditions = [
   { proof = "The face cells come from the gluing along the faces", rule = "with one `inv` cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum" },
   { proof = "at marked v the transport is inverted", rule = "for each marked v, the mark `inv` on κ_v" },
+  { proof = "A variable declared `inv` in Γ counts as marked, in the whole of §9.2.", rule = "a variable declared `inv` in Γ counting as marked", in = "notes/reviews/proof-versus-spec-second-reading-2026-12-23.md" },
 ]
 
 [[rule]]
@@ -847,4 +850,18 @@ proves = "**Theorem (EX, effective quotients).**"
 where = ["disjoint and universal coproducts"]
 conditions = [
   { proof = "For a set X and an equivalence relation R ↪ X × X", rule = "quotients of a set X by an equivalence relation R ↪ X × X" },
+]
+
+[[rule]]
+name = "FIL"
+read = "fda7b4261ae8"
+proof = "notes/reviews/displayed-fillers-check-2026-12-23.md"
+proves = "No step of Theorem G uses that the kernel computes the fillers."
+conditions = [
+  { proof = "Each Π is a term over Cone(Q; c) of the prescribed type", in = "notes/displayed-fillers.md", rule = "each entry Φ(Q, B) is a term over the shape of its key, of type P_Φ(τc₀) → T_{c₀};" },
+  { proof = "an entry is built from variables and coherences only", rule = "each entry is built from variables and coherences only;" },
+  { proof = "the keys are exactly the heads required by the closure condition", rule = "the keys are exactly the heads that occur in Θ's boundaries and in the entries' types, each once;" },
+  { proof = "the entry is given for the head, as for cones", rule = "a composite face of descent data is read through the entries for its heads" },
+  { proof = "(F1≈):* if B ≈ B′", omitted = "A condition on the elaborator's global table, not on the kernel (D2). Stated in ch. 5 §5.4.2, surface conditions." },
+  { proof = "the surface uses ≈ inside the values of a shape only if its table passes the syntactic check for (F2)", omitted = "A surface condition (D5), stated in ch. 5 §5.4.2; the sheet says (LF), (N′) and B-3′ are elaborator conditions." },
 ]

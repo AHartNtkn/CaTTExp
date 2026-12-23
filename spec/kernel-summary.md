@@ -10,8 +10,6 @@ A, B ::= ⋆ | t →_A u | t ≡_B u
 t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), operation (§5)
        | coh_{Δ,A;Θ,A₀,ρ}[σ] | cohβ_{Δ,A;Θ,A₀,ρ}[γ] | eqv(t; s, s′; l, r) | eqv°(t; s, s′; l, r)     invertible cells (§4)
        | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | cone_h              BREP (§6)
-       | Full(L; x. Π) | ι | ⟨h; π⟩ | pr(q) | ε_h | ᾱ | E_α                    FULL (§6)
-       | abs(G, q, r; g. t : A) | β_t                                          G-abs (§6)
        | f ∘ ⟪L, g, R⟫ | coh_{Π,A}[σ]                                          planar composite and its coherences (§8)
 σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 β    ::= X₁ … X_m. Δ                         binder: a positive context with its sorts and labels
@@ -122,8 +120,6 @@ A former's universal property says that a restriction R : X → Y is an equivale
 | Row | R | Admits | lift, cmp at k = 0 | lift, cmp at k ≥ 1 |
 |---|---|---|---|---|
 | BREP | 𝒦(W, ∀Δ.Φ) → Φ(W) over Γ, Δ, by the legs | all | Λ_Δ c, β | Λ on cells, β |
-| FULL | ι ∘ – : 𝒦(W, Full) → 𝒦(W, L) | k = 0: (FULL-uni)'s premise; k ≥ 1: all | ⟨h; π⟩, ε_h | ᾱ, E_α |
-| G-abs | Sect(P → Y) → Sect_g(P_g → Y_g) | all | abs(t), β_t | the lifts of (G-abs) |
 
 So at every row, for k ≥ 1, the lift of an invertible θ is invertible. If θ is a tuple, θ : R u ≡ R u′ has a cell of type ≡ for each component. Every cell written ≅ in the conclusion of a rule is of type ≡. A lift has the direction of θ, so no reverse of a lax cell arises. Uniqueness and η are derived: two objects of X with the same image are joined by the lift, at k = 1, of the invertible cell between their images. The formers below give the objects, their legs, and the exact form of each row.
 
@@ -194,24 +190,18 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
                                           C/A := ∀().(e : (Φ, A ▸ C))
 ```
 
-### FULL: the full sub-object on the points with given data
+### The full image (ch. 6 §6.8)
 
-(FULL-uni) and (FULL-lift) are the row FULL of (LIFT). Γ ⊢ L : ⋆, and Π(x) is a finite list over Γ, x : ⊤ → L of telescopes Inv(c(x)). So each entry is a property of x.
+FULL and (G-abs) were removed on 2026-12-23 (ledger E32). The full sub-object is an initial model, and two operations (§5) say what its objects are.
 ```
-(FULL-form)   Full(L; x. Π) : ⋆,   ι : Full(L; x. Π) → L
-(FULL-pr)     q : ⊤ → Full(L; x. Π)                        ⟹  pr(q) : Π(q ; ι)
-(FULL-uni)    h : W → L,   Γ, w : ⊤ → W ⊢ π : Π(w ; h)     ⟹  ⟨h; π⟩ : W → Full(L; x. Π),   ε_h : ι ∘ ⟨h; π⟩ ≅ h
-(FULL-lift)   u, u′ parallel k-cells of 𝒦(W, Full(L; x. Π)),  k ≥ 0,
-              α : ι·u ⇒ ι·u′                               ⟹  ᾱ : u ⇒ u′,   E_α : ι·ᾱ ≅ α
+Img(g) := μ( X over L;  j : G → X over g;  d : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d ∘ c ≡ 1 )
+          for g : G → L, G grpd_1;   c is the comparison, so Img(g) → L is fully faithful
+(img)     L : ⋆,  G : ⋆ grpd_1,  g : G → L,  an element of Inv(G → G ×_{Core L} G)   ⟹   Inv( G → Core(Img g) )
+(gen)     B : ⋆                                                                    ⟹   Inv( Img(ι_B) → B )
 ```
+By initiality Img is left adjoint to Core, between monic families of objects and fully faithful maps. (img) says its unit is invertible and (gen) its counit, so together they say that Img and Core are inverse equivalences. The two are independent (`notes/reviews/full-by-image-check-2026-12-23.md` §5). A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
 
-### G-abs: abstraction over the points of a groupoid (ch. 6 §6.10)
-
-```
-(G-abs)   G with its grpd_1 datum,  q : Y → G,  r : P → Y  (none mentioning g);
-          R : Sect(P → Y) → Sect_{g : ⊤ → G}(P_g → Y_g), restriction     ⟹  (LIFT) for R
-```
-At k = 0 it gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t.
+Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s ≡ ι gives Inv(f), from (gen); (FULL-uni), maps into Img(g) from maps whose restriction to the core factors through G, from (E′); (FULL-lift), from d; (FULL-pr) over Core(W), from (CORE-uni) and (img); (INV-pt) over the core, a pseudo cell α with α ∘ ι_W invertible is invertible, from (E′). Wanted results: for (img), an object of a full sub-object has the property (an arrow mapped into Inv(Y) gets inverse data over the core); for (gen), (FULL-uni) and (CORE-uni) for a general W.
 
 ## 7. Fibrations and descent (removed)
 
@@ -268,14 +258,13 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §5: opaque definitions | yes | yes |
 | §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |
 | §6: filler tables, (FIL) | yes for cones | no: diagrams of dimension ≤ 2, with its own fillers |
-| §6: FULL | in a separate file | yes |
-| §6: (G-abs) | in a separate file | no |
+| §6: Img, (img), (gen) | Img as an initial model; (img) and (gen) no | no: the checker still has the former FULL |
 | §8: multimaps, planar substitution | yes | yes |
 | §8: (SLOT-coh) | at dimension 2, without cells in the context | no |
 | §8: (A1), (C1′) | no | no |
 | §9: `trunc n` | no | a filler term at every use: the declared one, or one built from it (T-lim at n ≤ −1, T-cum from registered lemmas); every other derived case is refused. A coherence head's substitution does not keep the filler |
 
-Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), drops a coherence head's `trunc n` filler from its substitution, and accepts (DESC₀) over discrete colimits of groupoids, which was removed from the kernel with the fibration types (ledger S108), and the label `linv_p` and sources that are colimits or nested initial models, which left on the same day (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
+Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), drops a coherence head's `trunc n` filler from its substitution, still has the former FULL, which was replaced by the full image (ledger E32), and accepts (DESC₀) over discrete colimits of groupoids, which was removed from the kernel with the fibration types (ledger S108), and the label `linv_p` and sources that are colimits or nested initial models, which left on the same day (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
 
 ## 11. Derived rules and definitions (not part of the kernel)
 
@@ -331,7 +320,7 @@ So every map W → Y that sends the arrows of W to invertible cells factors thro
 ### Lost with the fibration types (open, ledger S108)
 
 These were derived from the fibration types, (FIB-tr), (tr-lift) or descent, which are gone (§7). They are not derived now, and no rule or derivation may use them. Each wanted one is an open question in `notes/open-issues.md` (S108); `notes/without-fibration-types.md` sorts them by whether a finite notion of transport could give them back.
-- **Tests at points:** (GLB), cells tested at points and arrows; (EQ-pt), equivalences tested at points; (INV-pt); Lemma GM; cells over a groupoid; Theorem C (components at points).
+- **Tests at points:** (GLB), cells tested at points and arrows; (EQ-pt), equivalences tested at points; (INV-pt); Lemma GM; cells over a groupoid; Theorem C (components at points). Their forms over the core return: (EQ-pt) over the core is (E′), and (INV-pt) over the core follows from it (§6, the full image). Their forms at a generic point ⊤ → W stay lost, and no wanted result needs them.
 - **The core:** (CORE-tail), (CORE-grpd) (Core(Y) is a groupoid), the homs of a suspension, and the k-cores T_k(Y), k ≥ 2.
 - **Gaps:** the source clause with the groupoid in the right block (Lemma A1), the target clause, use_k at every gap for k ≥ 2.
 - **Transport and fibrations:** (tr-cc) and the comparison cells of transport; (transport) from an algebra on the lax comma; (DJ-cocart_L) and directed path induction (DJ-uni, DJ-sec, Lemmas D⁺, D⁻); (LOC-fib) and pushouts of fibrations.

@@ -396,12 +396,12 @@ The types of `rocq/Core/` do not record the gap of a cell between multimaps, so 
 | §§1–2: syntax, (coh) | yes; the index of a coherence also stores Γ₀, its order and A₀, which (Δ, A) determine | yes |
 | §4: (coh′), (coh-β), (eqv) | yes; (eqv) between objects, cells and multimaps, not in a gap | yes |
 | §5: multimaps, coherences over planar trees | yes at dimension 2, without gaps or the input word; a multimap is a map out of a list of objects, and planar substitution is still a head of its own | cells in every gap |
-| §6: signatures, (form), (lift) | yes, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; the test on places is an earlier form | first slices |
-| §6: (unit), (unit-β), (nat), (nat-β) | earlier forms: [υ] ≡ 1_υ at the carriers, and the cell at a morphism with a computed type; by contraction only for (shape) | first slices |
+| §6: signatures, (form), (lift) | yes, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; sources N ↓ X and X ↓ N, with the arrow not in a planar gap; the test on places is an earlier form | first slices |
+| §6: (unit), (unit-β), (nat), (nat-β) | yes, by contraction, for these signatures; (nat) for first structures, with a syntactic test on C | first slices |
 | §6: coinductive objects | one example, streams | no |
 | §6: inputs beside the carrier | (shape) yes; cones over a list and (arrow) at j = 1 in own tables | no |
 | §6: object data `grpd_k` | yes, k ≤ 2 | no: decided as a judgment |
-| §6: (prod) | (A1) only, own table | no |
+| §6: (prod) | with no factors, (A1) | no |
 | §7: Fib(X), (effective) | yes, on one side of ⊗ | no: it has an earlier rule |
 | §8: Core | the earlier form, as a last structure with the `grpd_1` datum | no |
 | §8: Img, (img), (cubes) | (img) and (cubes), in an own table, over stand-ins for Core, Img and Cube | no: it has a rule for full subobjects in their place |

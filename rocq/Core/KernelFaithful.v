@@ -3,11 +3,13 @@
    Words of arrows and cells of type ≡ over the variables of a context G of T_≈ that are
    typed in T_≈ and related by ≈ have one normal form ([kernel_surface_words]). For words
    that are typed in the sense of Surface/TwoSorts.v the converse is [kernel_read_equal],
-   so for them ≈ is equality of normal forms ([kernel_words_iff]). *)
+   so for them ≈ is equality of normal forms ([kernel_words_iff]). These assume that [same_value] in
+   clause (i′) respects values. The equality of V_∞ does ([free_respects]), so with it nothing is
+   assumed of clause (i′) ([kernel_words_free]). *)
 From Stdlib Require Import Bool.Bool Lists.List.
 From CaTTExp Require Core.Subst Surface.NormalForm Surface.NormalFormSound Surface.WordTerms Surface.TwoSorts.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractDeep Core.ContractOrder Core.PlanarTree Core.Definitions Core.Words Core.SortedWords Core.SortedTyped Core.SortedForms Core.SurfaceTheory Core.SurfaceClauses Core.SortedSurface Core.Kernel Core.KernelContraction Core.KernelComposites.
-From CaTTExp Require Import Surface.Values Core.SurfaceValue Core.SurfaceFaithful.
+From CaTTExp Require Import Surface.Values Core.SurfaceValue Core.SurfaceFaithful Core.FreeValue.
 Import ListNotations.
 Section Faithful.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
@@ -21,7 +23,7 @@ Lemma star_rejected G : accept eq_name G star = false.
 Proof. unfold accept, Generic.tree_accept, PlanarRule.globular_half_with, globular_accept. cbn. now rewrite !andb_false_r. Qed.
 Lemma rule_rows k b D ms A d r : rule_name k = Some b -> term_rows K T k (d_ctx D ms (d_ty A d)) = Some r -> arity r = D /\ result r = A /\ is_arrow A.
 Proof.
-  destruct k as [c| | | | |]; try discriminate. intros named. cbn [term_rows with_definitions]. destruct (rule_has_row eq_name eq_sound c) as [iy [r' found]]. rewrite (proj1 apart _ _ _ found). clear iy r' found. cbn [term_rows kernel kernel_rows].
+  destruct k as [c| | | | | |]; try discriminate. intros named. cbn [term_rows with_definitions]. destruct (rule_has_row eq_name eq_sound c) as [iy [r' found]]. rewrite (proj1 apart _ _ _ found). clear iy r' found. cbn [term_rows kernel kernel_rows].
   destruct c as [|[|]|]; try discriminate; cbn [coh_rows_with].
   - destruct ms; [|discriminate]. destruct d as [|G0 ms0 d| | |]; try discriminate. destruct ms0; [|discriminate]. destruct d as [| |A0 d| |]; try discriminate. destruct d as [| | | |keep d]; try discriminate. destruct d; [|discriminate..].
     destruct (full_contraction _ D) as [[[G k] l]|]; [|discriminate]. destruct (_ && _) eqn:test; [|discriminate]. intros [= <-]. cbn. repeat split.
@@ -82,6 +84,20 @@ Proof.
 Qed.
 End Faithful.
 
+(* ** With the equality of V_∞ in clause (i′)
+   [free_value] (FreeValue.v) respects values, so the results above hold for it with no assumption on clause (i′). *)
+Section FreeEquality.
+Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
+Local Abbreviation K := (Kernel.head N).
+Context (defs : @definitions K) (apart : separate (kernel eq_name eq_sound) defs).
+Local Abbreviation T := (with_definitions (kernel eq_name eq_sound) defs).
+Theorem free_respects : respects_values eq_name eq_sound defs (free_value T).
+Proof.
+  exact (free_sound T (fun _ _ _ => True) (@Kernel.rule N) rule_name eq_refl eq_refl (rule_rows eq_name eq_sound defs apart) (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_)).
+Qed.
+Definition kernel_words_free comparable := kernel_words_iff eq_name eq_sound eq_refl_ defs apart comparable (free_value T) free_respects.
+End FreeEquality.
+
 (* An example: for c, d : x ≡ x, the composites c · d and d · c are not ≈ in T_≈ *)
 Section Exchange.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
@@ -113,3 +129,4 @@ Print Assumptions exchange_fails.
 Print Assumptions kernel_surface_sound.
 Print Assumptions kernel_surface_words.
 Print Assumptions kernel_words_iff.
+Print Assumptions kernel_words_free.

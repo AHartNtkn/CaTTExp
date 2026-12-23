@@ -7,7 +7,7 @@
    largest one that keeps values ([no_small], [no_large]). *)
 From Stdlib Require Import Lists.List Arith.PeanoNat Lia.
 From CaTTExp Require Surface.NormalForm Surface.NormalFormSound Surface.TwoSorts Core.SurfaceValue Core.SurfaceWords.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Definitions Core.Words Core.SortedWords Core.SortedTyped Core.SortedForms Core.SurfaceTheory Core.SurfaceClauses Core.SortedSurface Core.Kernel Core.KernelComposites Core.KernelFaithful.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Definitions Core.Words Core.SortedWords Core.SortedTyped Core.SortedForms Core.SurfaceTheory Core.SurfaceClauses Core.SortedSurface Core.Kernel Core.KernelComposites Core.FreeValue Core.KernelFaithful.
 Import ListNotations.
 Definition none : @definitions (Kernel.head nat) := fun _ => None.
 Lemma apart : separate (kernel Nat.eqb (fun a b => proj1 (Nat.eqb_eq a b))) none. Proof. split; [reflexivity|discriminate]. Qed.
@@ -43,6 +43,29 @@ Proof. cbv zeta. intros a. apply (iff 1) in a; [vm_compute in a; discriminate a|
 End W.
 Definition no_small := no small small_values.
 Definition no_large := no large large_values.
+
+(* The equality of V_∞ relates different terms. Over the pasting context (x, y, f : x → y, z, g : y → z) let
+   h : x → z be the composite. By (ii) the coherence at h → h is the identity of h, which is the unit of
+   another context, substituted. *)
+Definition P : Ctx K := extend (extend (extend (extend (extend empty star) star) (arr star (var 0) (var 1))) star) (arr star (var 1) (var 3)).
+Definition h : Tm K := coh P (arr star (var 0) (var 3)) (ids 5).
+Definition loop_h : Tm K := coh P (arr (arr star (var 0) (var 3)) h h) (ids 5).
+Definition unit_h : Tm K := subst_tm (snd (Core.Words.one (arr star (var 0) (var 3), h))) (ids 5).
+Lemma different : loop_h <> unit_h. Proof. vm_compute. discriminate. Qed.
+Lemma related : free_value T P loop_h unit_h.
+Proof.
+  assert (ch : ok_ctx K (pure T) P * ok_tm K (pure T) P h (arr star (var 0) (var 3))) by (apply (checks_sound K (pure T) 1); vm_compute; reflexivity).
+  assert (cl : ok_ctx K (pure T) P * ok_tm K (pure T) P loop_h (arr (arr star (var 0) (var 3)) h h)) by (apply (checks_sound K (pure T) 1); vm_compute; reflexivity).
+  assert (cu : ok_ctx K (pure T) P * ok_tm K (pure T) P unit_h (arr (arr star (var 0) (var 3)) h h)) by (apply (checks_sound K (pure T) 1); vm_compute; reflexivity).
+  split; [reflexivity|]. split; [constructor; exact (fst ch)|]. exists 1, (arr (arr star (var 0) (var 3)) h h).
+  apply approx_next with unit_h; [constructor; apply T_tm; exact (snd cl)|apply step_clause|apply approx_refl; constructor; apply T_tm; exact (snd cu)].
+  apply (free_unit T _ P (arr star (var 0) (var 3)) h h (ids 5)); [constructor; exact (snd cl)|apply approx_refl; constructor; apply T_tm; exact (snd ch)|reflexivity].
+Qed.
+(* So the examples above hold with it in clause (i′) *)
+Definition no_free := no (free_value T) (free_respects Nat.eqb es Nat.eqb_refl none apart).
+
+Print Assumptions related.
+Print Assumptions no_free.
 Print Assumptions no_small.
 Print Assumptions no_large.
 Print Assumptions yes.

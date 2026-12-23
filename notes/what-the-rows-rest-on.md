@@ -153,7 +153,7 @@ The state of Rocq is that of `rocq-kernel-against-sheet.md`. The native checker 
 
 ### 2.3 The order I recommend
 
-1. Gaps. 2. (arrow) with (unit) at every j, and L2. 3. X.N. 4. L3, L5 and L9 as first checks. 5. L4, and L6 over a groupoid or a coproduct. 6. The present Core and L8. 7. (prod) for two factors and L11. 8. Img, Q, Cube, then L10 and L12. The maps of families at ≡ over any base come after these, with L14.
+1. Gaps. 2. (arrow) with (unit) at every j, and L2. 3. X.N. 4. L3, L5 and L9 as first checks. 5. L4, and L6 over a groupoid or a coproduct. 6. The present Core and L8. 7. (prod) for two factors and L11. 8. Img, Q, Cube, then L10 and L12. *Step 7 comes before step 8 only for the proofs of L10 and L12.* The formers Img, Q and Cube can be written and checked without (prod) for two factors, so their encoding need not wait for it. The maps of families at ≡ over any base come after these, with L14.
 
 The next table counts the rows for which every rule is there after each step. It counts rules only. The proofs still have to be written.
 
@@ -223,7 +223,7 @@ Use is not yet need. The third column names a model where the other rules hold a
 |---|---|---|---|
 | 1 | (coh′) | – (it is the composition of cells) | B1, composition: stated with the rule |
 | 2 | (coh-β) | M2, which changes the cells that say what a term is and no equation between maps or objects | none is shown to be lost. Our proof of F1, ΩS¹ ≃ ℤ, follows points through inductions and uses it |
-| 3 | (eqv) | ω-categories that are not complete | B3, a transformation with invertible components comes from a cell ≡ |
+| 3 | (eqv) | ω-categories that are not complete | E21, a monoidal equivalence gives a cell of type ≡ |
 | 4 | First structures | – | G1, ℕ: stated with the rule |
 | | (arrow) at j ≥ 1 | the models 𝒦ₙ, where one j fails (`reviews/free-arrow-check-2026-12-23.md`) | B9, commas as fibrations |
 | 5 | Last structures | – | A3, limits; G5, streams: stated with the rule |
@@ -236,7 +236,7 @@ Use is not yet need. The third column names a model where the other rules hold a
 | 11 | (effective) at ≡ | M3, gaunt ω-categories | F1, ΩS¹ ≃ ℤ |
 | | (effective) at → | M5, spaces | B27, homs of a glued category |
 
-**The weakest cases** by the project's test are two. *(prod) for two factors* is used by 99 rows, and shown to be needed for one. Most of the 99 have it through L12, whose older proof uses (effective) at → in its place. *(coh-β) and (nat-β)* add no equation between maps or objects that a user sees. They stay because (unit) is stated with them and values are computed with them.
+**The weakest cases** by the project's test are two. *(prod) for two factors* is used by 99 rows, and shown to be needed for one. Most of the 99 have it through L10, for one step about families of cubes. That step has a second proof, by (C2) for a map to ℕ (`reviews/cubes-in-place-of-disks-check-2026-12-23.md` §2), which uses (effective) at → in its place. L12 has an older proof of that kind too. *(coh-β) and (nat-β)* add no equation between maps or objects that a user sees. They stay because (unit) is stated with them and values are computed with them.
 
 **Opaque definitions** (sheet §10) are used by no row. They are not among the eleven assumptions, since they prove nothing new (`definitions_conservative` in Rocq).
 

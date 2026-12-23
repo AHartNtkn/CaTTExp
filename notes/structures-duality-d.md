@@ -40,9 +40,24 @@ So the images exist, with exactly the types that `others` asks for. Each one is 
 
 ## 3. The plan in Rocq
 
-1. Generalise the map lemmas of `Core/StructuresNatural.v` to maps that reverse dimensions ≥ 1. Then D for (form), (gen) and (lift), with images the formers themselves. **Done for an index with no base:** `Core/StructuresDual.v`, `dual_rows`, machine-checked. The index with a base (`based`) is built with `comp_ty`, so it meets the same obstacle as item 3.
-2. Write (cong) and its transport as rows `via_name` of the kernel's table, and check them in Rocq.
-3. The images of the lift cell, (unit), (unit-β), (nat) and (nat-β): the former at the dual index, with the inverse coherence (item 1), `mv` along the joining cells (item 2), and the transport of step 2 (item 3).
+1. Generalise the map lemmas of `Core/StructuresNatural.v` to maps that reverse dimensions ≥ 1. Then D for (form), (gen) and (lift), with images the formers themselves. **Done for an index with no base:** `Core/StructuresDual.v`, `dual_rows`, machine-checked, for the kernel's rows (`kernel_dual_rows`), with extended carriers among the sources: D sends N ↓ X to X ↓ N. The index with a base (`based`) is built with `comp_ty`, so it meets the same obstacle as item 3.
+2. Write (cong) and its transport as rows `via_name` of the kernel's table, and check them in Rocq. **Done:** `Core/FormerAlongEqv.v`. (cong) is one `via_name` coherence, for a former of an object (`cong_ok`) and of a map (`congG_ok`). The transport needs no row of its own: it is the term composed with (cong), or with (cong) whiskered, by coherences of the first form, whose arguments contain F[f], F[f′] and (cong). It is checked for the types F[s] ≡ y (`tr_eqv_ok`), F[s] → y (`tr_arr_ok`) and a cell G[s] ; g ≡ h between maps (`tr_cell_ok`). Each has a test that the untransported type is refused.
+3. The images of the lift cell, (unit), (unit-β), (nat) and (nat-β): the former at the dual index, with the inverse coherence (item 1), `mv` along the joining cells (item 2), and the transport of step 2 (item 3). **Checked at an example** (`Core/StructuresDualExamples.v`): the first structure of (P, X, z : P → X, s : X → X). There D is given these images:
+   - (form), (gen) and (lift) go to themselves;
+   - (nat) and (unit) go to themselves with each component turned back;
+   - a lift cell goes to itself turned.
+
+   At z the turned cell has the dual type (`lc2_dual`). At s it does not (`lc3_turned_wrong`): its type has (nat) at the component of z, which D turns twice. Composed with (nat) moved along turn(turn(c)) ≡ c, it has the dual type (`lc3_dual`). That cell, `twice`, is a term of the kernel (`Core/TurnTwice.v`), by induction on c from the β-cell of turn. At this example, item 3 of §2 needs no new rule: (cong) and `twice` are both derived. (nat) and (unit) also check there (`nat_dual`, `unit_dual`). Their images are the former at the dual index with each component turned back, where the ends of each turn are read after the earlier arguments have been turned. That reading is what makes (unit) work: in its arity the component at s has (nat) at the component at z in its type.
+
+   So at this example the recipe is:
+   - a former goes to itself at the dual index, with its components turned back;
+   - when its result is a cell of type ≡, that cell is turned and then moved, by (cong), along the cells that join each twice-turned component to the original one.
+
+   Left:
+   - (nat-β). (unit-β) is checked at the example (`Core/StructuresDualBeta.v`, `unit_beta_dual`). Its result has (unit) at the lift cells, and the image of the lift cell at s carries its own move, so the move of (unit) is dependent: the cell at s is taken against the component at s transported along the cell at z. That move is one coherence of the second form contracting both cells (`cdep`). After contraction, its type is the pattern c : x ≡ y at a non-dependent move, built from the β-cell of the move of (nat), coherences of the first form, and a non-dependent move of (unit). With the plain inverse throughout, the joining cells are the coherences c ≡ inv(inv(c)). (nat-β) is expected to go the same way; not checked yet.
+   - A simpler choice of turn: the plain inverse (X, Y, f g : X → Y, c : f ≡ g) ⊢ g ≡ f is a coherence of the first form, and so is inv(inv(c)) ≡ c (`inv_ok`, `inv_twice_ok`), which turn(turn(c)) ≡ c is not (`turn_twice_not_plain`). With inv in place of turn, a law between composites of inverses and compositions of cells whose variables form a context that contracts fully (no two parallel cells, no cell from a map to itself) is one coherence of the first form at variables, instantiated afterwards. This is checked for inv(inv(c)) ≡ c only. We expect only the moves of the structure formers to need the second form.
+   - The images in general, by induction on the operations.
+   - The proof of `others` for them.
 4. The mirror waits for cells that record their gap (S127).
 
 If they don't check, the duality holds only up to ≡ of types, and the kernel is not closed under D syntactically. That would be a finding about the rows of `Structures.v`, which fix one orientation of each component.

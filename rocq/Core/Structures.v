@@ -70,24 +70,100 @@ From CaTTExp Require Export Core.StructureNames.
 Import ListNotations.
 
 Section Structures.
-Context {K : Type} (st : st_name -> K) (cell : coh_name -> K).
-(* A source or target of an operation: a sort, or an object over the parameters *)
-Inductive part := p_sort (k : nat) | p_const.
+Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (same : K -> K -> bool).
+(* A carrier extended by a fixed family (spec/kernel-summary.md §6, notes/extension-by-comma.md):
+   the lax pullback N ↓ X := ∀(W; a : W → N, b : W → X, r : a ; n → b ; x) (dir = true) or
+   X ↓ N, with r : b ; x → a ; n (dir = false), along n : N → P over Γ and an earlier
+   entry x : X → P. It is the last structure of `ext_sig dir` over (N, P, n, X, x). *)
+Definition ext_sig (dir : bool) : Ctx K :=
+  let ob (x y : nat) : Ty K := arr star (var x) (var y) in
+  let an := comp (var 5) (var 0) (var 6) (var 1) (var 2) in let bx := comp (var 5) (var 3) (var 7) (var 1) (var 4) in
+  fold_left extend [star; star; ob 0 1; star; ob 3 1; star; ob 5 0; ob 5 3;
+                    if dir then arr (ob 5 1) an bx else arr (ob 5 1) bx an] empty.
+Definition ext_head (dir : bool) (N P n X x : Tm K) : Tm K :=
+  former (st (mk_st s_form false 5 5)) (d_ctx (ext_sig dir) [] d_nil)
+    (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty N) P) n) X) x).
+(* The arguments of t, if it is N ↓ X or X ↓ N *)
+Definition ext_args (t : Tm K) : option (Tm K * Tm K * Tm K * Tm K * Tm K) :=
+  match t with
+  | former h (d_ctx D [] d_nil) (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty N) P) n) X) x) =>
+      if same h (st (mk_st s_form false 5 5)) && (eqb_ctx K same D (ext_sig true) || eqb_ctx K same D (ext_sig false))
+      then Some (N, P, n, X, x) else None
+  | _ => None
+  end.
+(* A source or target of an operation: a carrier k, the carrier k extended at an entry
+   d : k → P along n : N → P with N, P, n over the parameters, or an object over the
+   parameters (comma objects over the parameters included) *)
+Inductive part := p_sort (k : nat) | p_ext (k d : nat) | p_const.
 Definition classify q (E : Ctx K) (t : Tm K) : option part :=
   match t with
   | var j => if sort_at q E j then Some (p_sort j) else if Nat.ltb j q then Some p_const else None
-  | _ => if uses_from q t then None else Some p_const
+  | _ =>
+      if negb (uses_from q t) then Some p_const else
+      match ext_args t with
+      | Some (N, P, n, var k, var d) =>
+          if negb (uses_from q N || uses_from q P || uses_from q n) && sort_at q E k && Nat.ltb k d && Nat.leb q d
+             && match lookup E d with Some (arr star (var k') P') => Nat.eqb k k' && eqb_tm K same P' P | _ => false end
+          then Some (p_ext k d) else None
+      | _ => None
+      end
   end.
 
+
+(* What ext_args and classify say, for a test of equal heads that is sound (and reflexive) *)
+Lemma ext_args_sound (sound : forall a b, same a b = true -> a = b) t N P n X x :
+  ext_args t = Some (N, P, n, X, x) -> exists dir, t = ext_head dir N P n X x.
+Proof. unfold ext_args. destruct t as [|D A s|h ix s]; try discriminate.
+  repeat match goal with |- match ?x with _ => _ end = _ -> _ => lazymatch type of x with bool => fail | _ => destruct x; try discriminate end end.
+  destruct (same h (st (mk_st s_form false 5 5))) eqn:e1; [|discriminate]. apply sound in e1 as ->. cbn [andb].
+  destruct (eqb_ctx K same c (ext_sig true)) eqn:e2; cbn [orb].
+  - intros [= <- <- <- <- <-]. apply (proj1 (proj2 (proj2 (eqb_sound K same sound)))) in e2 as ->. now exists true.
+  - destruct (eqb_ctx K same c (ext_sig false)) eqn:e3; [|discriminate].
+    intros [= <- <- <- <- <-]. apply (proj1 (proj2 (proj2 (eqb_sound K same sound)))) in e3 as ->. now exists false. Qed.
+Lemma ext_args_head (refl : forall a, same a a = true) dir N P n X x : ext_args (ext_head dir N P n X x) = Some (N, P, n, X, x).
+Proof. unfold ext_args, ext_head. rewrite refl. cbn [andb]. pose proof (proj1 (proj2 (proj2 (eqb_refl K same refl)))) as r.
+  destruct dir; rewrite r; [reflexivity|]. now rewrite orb_true_r. Qed.
+Lemma classify_ext (sound : forall a b, same a b = true -> a = b) q E t k d : classify q E t = Some (p_ext k d) ->
+  exists dir N P n, t = ext_head dir N P n (var k) (var d) /\ uses_from q N = false /\ uses_from q P = false /\
+    uses_from q n = false /\ sort_at q E k = true /\ k < d /\ q <= d /\ lookup E d = Some (arr star (var k) P).
+Proof. unfold classify. destruct t as [j|D A s|f ix s].
+  - destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb j q); discriminate.
+  - destruct (negb _); [discriminate|]. cbn. discriminate.
+  - destruct (negb (uses_from q (former f ix s))); [discriminate|].
+    destruct (ext_args (former f ix s)) as [[[[[N P] n] X] x]|] eqn:a; [|discriminate].
+    destruct X as [k'| |]; try discriminate. destruct x as [d'| |]; try discriminate.
+    destruct (_ && _) eqn:c; [|discriminate]. intros [= <- <-].
+    rewrite !andb_true_iff in c. destruct c as ((((nu & sk) & kd) & qd) & l).
+    rewrite negb_true_iff, !orb_false_iff in nu. destruct nu as ((uN & uP) & un).
+    apply Nat.ltb_lt in kd. apply Nat.leb_le in qd.
+    destruct (lookup E d') as [B|] eqn:lB; [|discriminate].
+    destruct B as [|B0 S0 P'|B0 S0 P']; try discriminate. destruct B0; try discriminate. destruct S0 as [k''| |]; try discriminate.
+    apply andb_true_iff in l as [kk pp]. apply Nat.eqb_eq in kk as <-.
+    apply (proj1 (proj2 (eqb_sound K same sound))) in pp as ->.
+    destruct (ext_args_sound sound _ _ _ _ _ _ a) as [dir ->]. exists dir, N, P, n. repeat split; auto. Qed.
+
+Lemma classify_sort q E t k : classify q E t = Some (p_sort k) -> t = var k /\ sort_at q E k = true.
+Proof. unfold classify. destruct t as [j|D A s|f ix s].
+  - destruct (sort_at q E j) eqn:so; [now intros [= <-]|]. destruct (Nat.ltb j q); discriminate.
+  - destruct (negb _); [discriminate|]. cbn. discriminate.
+  - destruct (negb _); [discriminate|].
+    destruct (ext_args (former f ix s)) as [[[[[? ?] ?] [k'| |]] [d'| |]]|]; try discriminate. destruct (_ && _); discriminate. Qed.
 
 Definition ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr, classify q E Tg with
-  | Some cs, Some ct => match (if first then ct else cs) with p_sort _ => true | p_const => false end
+  | Some _, Some (p_ext _ _) => false
+  | Some cs, Some ct => match (if first then ct else cs) with p_sort _ => true | p_ext _ _ => negb first | p_const => false end
   | _, _ => false
   end.
-(* (nat) is for every signature of the fragment *)
-Definition covariant_ends q (E : Ctx K) (Sr Tg : Tm K) : bool :=
-  match classify q E Sr, classify q E Tg with Some _, Some _ => true | _, _ => false end.
+(* (nat) is for every signature of the fragment. An extended carrier is never a target,
+   and is a source only if ext (it is not, for a first signature with a base) *)
+Definition covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
+  match classify q E Sr, classify q E Tg with
+  | Some _, Some (p_ext _ _) => false
+  | Some (p_ext _ _), Some _ => ext
+  | Some _, Some _ => true
+  | _, _ => false
+  end.
 (* The entries: carriers, operations S → T, cells between maps, cells between cells,
    with ends that are any terms *)
 Inductive cshape := c_sort | c_op (Sr Tg : Tm K) | c_cell (d : bool) (Sr Tg u v : Tm K)
@@ -99,7 +175,9 @@ Definition cshape_of (A : Ty K) : option cshape :=
   | arr (arr star Sr Tg) u v => Some (c_cell true Sr Tg u v)
   | eqv (arr star Sr Tg) u v => Some (c_cell false Sr Tg u v)
   | arr (arr (arr star Sr Tg) u v) r r' => Some (c_cell3 true true Sr Tg u v r r')
-  | arr (eqv (arr star Sr Tg) u v) r r' => Some (c_cell3 false true Sr Tg u v r r')
+  (* A directed cell between cells of type ≡ is no type of the kernel (`has_arrows` in
+     Core/Typing.v: → is for objects and for cells of → types), so this shape is no entry (S130) *)
+  | arr (eqv (arr star Sr Tg) u v) r r' => None
   | eqv (arr (arr star Sr Tg) u v) r r' => Some (c_cell3 true false Sr Tg u v r r')
   | eqv (eqv (arr star Sr Tg) u v) r r' => Some (c_cell3 false false Sr Tg u v r r')
   | _ => None
@@ -113,14 +191,14 @@ Definition entry_ok (first : bool) q (E : Ctx K) (A : Ty K) : bool :=
 Definition signature (first : bool) q (E : Ctx K) : bool :=
   Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => entry_ok first q E A | None => false end)
                                 (seq q (len E - q)).
-Definition covariant_entry q (E : Ctx K) (A : Ty K) : bool :=
+Definition covariant_entry ext q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
-  | Some (c_op Sr Tg) | Some (c_cell _ Sr Tg _ _) | Some (c_cell3 _ _ Sr Tg _ _ _ _) => covariant_ends q E Sr Tg
+  | Some (c_op Sr Tg) | Some (c_cell _ Sr Tg _ _) | Some (c_cell3 _ _ Sr Tg _ _ _ _) => covariant_ends ext q E Sr Tg
   | None => false
   end.
-Definition any_signature q (E : Ctx K) : bool :=
-  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => covariant_entry q E A | None => false end)
+Definition any_signature ext q (E : Ctx K) : bool :=
+  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => covariant_entry ext q E A | None => false end)
                                 (seq q (len E - q)).
 
 Definition sort_entry q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some star => true | _ => false end.
@@ -162,7 +240,9 @@ Definition mv dir x y a a' ka b b' kb m : Tm K :=
   coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; eqv (obs2 0 1) (var 2) (var 3); obs2 0 1; obs2 0 1;
                  eqv (obs2 0 1) (var 5) (var 6); rel dir (obs2 0 1) (var 2) (var 5)])
     (rel dir (obs2 0 1) (var 3) (var 6)) (sb [x; y; a; a'; ka; b; b'; kb; m]).
-(* w x : ⋆, h : w → x, y : ⋆, f g : x → y, al al′ : f ⇒ g, G : al ⇛ al′  ⊢  h ◃ al ⇛ h ◃ al′ *)
+(* w x : ⋆, h : w → x, y : ⋆, f g : x → y, al al′ : f ⇒ g, G : al ⇛ al′  ⊢  h ◃ al ⇛ h ◃ al′.
+   At d1 = false, d2 = true its context is no context, since G would be → over ≡ (S130), and
+   [cshape_of] refuses that shape. *)
 Definition rel2 d1 d2 (x y : nat) (f g al al' : Tm K) : Ty K := rel d2 (rel d1 (obs2 x y) f g) al al'.
 Definition whiskL3 d1 d2 w x h y f g al al' G : Tm K :=
   coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; obs2 1 3; rel d1 (obs2 1 3) (var 4) (var 5); rel d1 (obs2 1 3) (var 4) (var 5);
@@ -177,17 +257,37 @@ Definition mk_row ps ar res : row K := {| premises := ps; arity := ar; result :=
    the carrier k: composition at an operation, whiskering at a cell, nothing when the
    source is over Γ *)
 Definition one (a : Tm K) : Tm K := unit_ star a.
-Definition whisk q E (src tgt : Sub K) (hm : nat -> Tm K) (A : Ty K) (c : Tm K) : Tm K :=
+(* S(h) : S(A) → S(B) at a source S: h_X at a carrier, 1⟨h⟩ at an extended carrier (by (nat)
+   at C := (S(A) ▸ S(B)) over the entries up to d, at p := 1), nothing over Γ *)
+Definition tsub q j : Sub K := extend_sub (ids q) j (j - q).
+Definition hv q j k : Tm K := var (j + (j - q) + (k - q)).
+Definition prefix_args q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) (p : Tm K) : Sub K :=
+  let comp_at k := match lookup E k with Some star => hm k | _ => hc k end in
+  sub_extend
+    (fold_left (fun s k => sub_extend s (comp_at k)) (seq q (e - q))
+      (fold_left (fun s k => sub_extend s (subst_tm (var k) tgt)) (seq q (e - q))
+         (fold_left (fun s k => sub_extend s (subst_tm (var k) src)) (seq q (e - q)) (ids q))))
+    p.
+Definition ext_index q (E : Ctx K) d (Sr : Tm K) : Data K :=
+  let j := S d in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
+Definition shat q E (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : option (Tm K) :=
+  match classify q E t with
+  | Some (p_sort k) => Some (hm k)
+  | Some (p_ext k d) =>
+      Some (former (st (mk_st s_nat true q 0)) (ext_index q E d t) (prefix_args q E (S d) src tgt hm hc (one (subst_tm t src))))
+  | _ => None
+  end.
+Definition whisk q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) (c : Tm K) : Tm K :=
   match cshape_of A with
   | Some (c_op Sr Tg) =>
-      pre (subst_tm Sr src) (subst_tm Sr tgt) (hat q E hm Sr) (subst_tm Tg tgt) c
+      pre (subst_tm Sr src) (subst_tm Sr tgt) (shat q E src tgt hm hc Sr) (subst_tm Tg tgt) c
   | Some (c_cell d Sr Tg u v) =>
-      match hat q E hm Sr with
+      match shat q E src tgt hm hc Sr with
       | Some h => whiskL d (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt) (subst_tm u tgt) (subst_tm v tgt) c
       | None => c
       end
   | Some (c_cell3 d1 d2 Sr Tg u v r r') =>
-      match hat q E hm Sr with
+      match shat q E src tgt hm hc Sr with
       | Some h => whiskL3 d1 d2 (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt)
                     (subst_tm u tgt) (subst_tm v tgt) (subst_tm r tgt) (subst_tm r' tgt) c
       | None => c
@@ -195,8 +295,8 @@ Definition whisk q E (src tgt : Sub K) (hm : nat -> Tm K) (A : Ty K) (c : Tm K) 
   | _ => c
   end.
 (* Its type C: the sources are over σ (src), the target over τ (tgt) *)
-Definition ctype q E (src tgt : Sub K) (hm : nat -> Tm K) (A : Ty K) : Ty K :=
-  let ends Sr Tg := (subst_tm Sr src, subst_tm Sr tgt, hat q E hm Sr, subst_tm Tg tgt) in
+Definition ctype q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) : Ty K :=
+  let ends Sr Tg := (subst_tm Sr src, subst_tm Sr tgt, shat q E src tgt hm hc Sr, subst_tm Tg tgt) in
   match cshape_of A with
   | Some (c_op Sr Tg) => arr star (subst_tm Sr src) (subst_tm Tg tgt)
   | Some (c_cell d Sr Tg u v) =>
@@ -214,25 +314,27 @@ Definition ctype q E (src tgt : Sub K) (hm : nat -> Tm K) (A : Ty K) : Ty K :=
 
 (* The context of (nat) at the prefix of length j: Γ, σ, τ, h. σ's entry k is at level k,
    τ's at j + (k − q), h's at j + (j − q) + (k − q). *)
-Definition tsub q j : Sub K := extend_sub (ids q) j (j - q).
-Definition hv q j k : Tm K := var (j + (j - q) + (k - q)).
 Definition nat_head q (E : Ctx K) e (A : Ty K) : Data K :=
-  d_ctx (Brep.take e E) [] (d_ty (ctype q (Brep.take e E) (ids e) (tsub q e) (hv q e) A) d_nil).
-(* The arguments of the head at the prefix before e, from a morphism src → tgt with maps
-   hm and components hc, and p *)
-Definition prefix_args q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) (p : Tm K) : Sub K :=
-  let comp_at k := match lookup E k with Some star => hm k | _ => hc k end in
-  sub_extend
-    (fold_left (fun s k => sub_extend s (comp_at k)) (seq q (e - q))
-      (fold_left (fun s k => sub_extend s (subst_tm (var k) tgt)) (seq q (e - q))
-         (fold_left (fun s k => sub_extend s (subst_tm (var k) src)) (seq q (e - q)) (ids q))))
-    p.
+  d_ctx (Brep.take e E) [] (d_ty (ctype q (Brep.take e E) (ids e) (tsub q e) (hv q e) (hv q e) A) d_nil).
+(* 1_σ: 1 at a carrier, the (nat-β) cell at another entry; S(1) is S(h) at h := 1_σ, literally *)
+Fixpoint one_f (fuel : nat) q (E : Ctx K) k : Tm K :=
+  match fuel with
+  | 0 => var k
+  | S f =>
+      match lookup E k with
+      | Some star => one (var k)
+      | Some A => former (st (mk_st s_nat_beta true q 0)) (nat_head q E k A)
+                    (sub_extend (ids k) (whisk q E (ids k) (ids k) (fun m => one (var m)) (one_f f q E) A (var k)))
+      | None => var k
+      end
+  end.
+Definition one_at q (E : Ctx K) k : Tm K := one_f (S k) q E k.
 (* The type of the component at the entry e of A : (S(1) ; σ_e)⟨h⟩ ≡ S(h) ; τ_e *)
 Definition comp_ty q (E : Ctx K) e (A : Ty K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Ty K :=
-  let p := whisk q E src src (fun k => one (subst_tm (var k) src)) A (subst_tm (var e) src) in
-  eqv (ctype q E src tgt hm A)
+  let p := whisk q E src src (fun k => one (subst_tm (var k) src)) (fun k => subst_tm (one_at q E k) src) A (subst_tm (var e) src) in
+  eqv (ctype q E src tgt hm hc A)
     (former (st (mk_st s_nat true q 0)) (nat_head q E e A) (prefix_args q E e src tgt hm hc p))
-    (whisk q E src tgt hm A (subst_tm (var e) tgt)).
+    (whisk q E src tgt hm hc A (subst_tm (var e) tgt)).
 Definition mor_ty q (E : Ctx K) j k : Ty K :=
   match lookup E k with
   | Some star => arr star (var k) (var (j + (k - q)))
@@ -242,14 +344,6 @@ Definition mor_ty q (E : Ctx K) j k : Ty K :=
 Definition ncx q (E : Ctx K) j : Ctx K :=
   let Ej := Brep.take j E in
   fold_left (fun G k => extend G (mor_ty q Ej j k)) (seq q (j - q)) (instantiate Ej q (ids q) Ej).
-(* 1_σ: 1 at a carrier, the (nat-β) cell at another entry *)
-Definition one_at q (E : Ctx K) k : Tm K :=
-  match lookup E k with
-  | Some star => one (var k)
-  | Some A => former (st (mk_st s_nat_beta true q 0)) (nat_head q E k A)
-                (sub_extend (ids k) (whisk q E (ids k) (ids k) (fun m => one (var m)) A (var k)))
-  | None => var k
-  end.
 Definition one_sub q (E : Ctx K) j : Sub K :=
   fold_left (fun s k => sub_extend s (one_at q E k)) (seq q (j - q))
     (fold_left (fun s k => sub_extend s (var k)) (seq q (j - q)) (ids j)).
@@ -277,10 +371,10 @@ Definition unit_swap (sS sT : bool) (Sr Tg f : Tm K) : Tm K :=
   else refl_ cell (arr star Sr Tg) f.
 Definition usual_index q (E : Ctx K) e (A : Ty K) : Data K :=
   let n := S e in let Ee := Brep.take n E in
-  let p := whisk q Ee (ids n) (ids n) (fun k => one (var k)) A (var e) in
+  let p := whisk q Ee (ids n) (ids n) (fun k => one (var k)) (one_at q Ee) A (var e) in
   match A with
   | arr star Sr Tg =>
-      d_ctx Ee [] (d_ty (eqv (ctype q Ee (ids n) (tsub q n) (hv q n) A)
+      d_ctx Ee [] (d_ty (eqv (ctype q Ee (ids n) (tsub q n) (hv q n) (hv q n) A)
         (former (st (mk_st s_nat true q 0)) (nat_head q Ee e A) (prefix_args q Ee e (ids n) (tsub q n) (hv q n) (hv q n) p))
         (post Sr Tg (var e) (subst_tm Tg (tsub q n)) (hat q Ee (hv q n) Tg))) d_nil)
   | _ => d_nil
@@ -288,8 +382,9 @@ Definition usual_index q (E : Ctx K) e (A : Ty K) : Data K :=
 Definition usual_cell q (E : Ctx K) e (A : Ty K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Tm K :=
   match A with
   | arr star Sr Tg =>
+      if match classify q E Sr with Some (p_ext _ _) => true | _ => false end then hc e else
       let n := S e in let Ee := Brep.take n E in
-      let p := whisk q Ee (ids n) (ids n) (fun k => one (var k)) A (var e) in
+      let p := whisk q Ee (ids n) (ids n) (fun k => one (var k)) (one_at q Ee) A (var e) in
       let sS := match classify q E Sr with Some (p_sort _) => true | _ => false end in
       let sT := match classify q E Tg with Some (p_sort _) => true | _ => false end in
       let beta := former (st (mk_st s_nat_beta true q 0)) (nat_head q Ee e A) (sub_extend (ids e) p) in
@@ -299,8 +394,8 @@ Definition usual_cell q (E : Ctx K) e (A : Ty K) (src tgt : Sub K) (hm hc : nat 
       let Sa := subst_tm Sr src in let Tb := subst_tm Tg tgt in
       let a := post Sa (subst_tm Tg src) (subst_tm (var e) src) Tb (hat q E hm Tg) in
       let b := former (st (mk_st s_nat true q 0)) (nat_head q E e A)
-                 (prefix_args q E e src tgt hm hc (whisk q E src src (fun k => one (subst_tm (var k) src)) A (subst_tm (var e) src))) in
-      back_eq Sa Tb a b (whisk q E src tgt hm A (subst_tm (var e) tgt)) F (hc e)
+                 (prefix_args q E e src tgt hm hc (whisk q E src src (fun k => one (subst_tm (var k) src)) (fun k => subst_tm (one_at q E k) src) A (subst_tm (var e) src))) in
+      back_eq Sa Tb a b (whisk q E src tgt hm hc A (subst_tm (var e) tgt)) F (hc e)
   | _ => hc e
   end.
 (* The frame of a displayed type C of (nat) or (unit). On paper C is over any Γ, stable under
@@ -328,13 +423,22 @@ Fixpoint bottom_of (A : Ty K) : option (Tm K * Tm K) :=
   | arr B _ _ | eqv B _ _ => bottom_of B
   | _ => None
   end.
+Definition tau_carrier p q (E : Ctx K) (t : Tm K) : bool :=
+  let n := p + (len E - q) in
+  match t with var x => Nat.leb n x && Nat.ltb x (n + (len E - q)) && sort_at q E (x - n + q) | _ => false end.
 Definition c_covariant p q (E : Ctx K) (C : Ty K) : bool :=
   let n := p + (len E - q) in
   match bottom_of C with
   | Some (s, t) =>
       negb (uses_from n s) &&
-      (negb (uses_from n t) ||
-       match t with var x => Nat.leb n x && Nat.ltb x (n + (len E - q)) && sort_at q E (x - n + q) | _ => false end)
+      (negb (uses_from n t) || tau_carrier p q E t ||
+       (* N ↓ B or B ↓ N, with B a carrier of τ in its open place and N, P, n over Γ (over the
+          frame). The map x : B → P is not read: typing fixes its type, and N ↓ – is covariant in
+          the pair (B, x) for a fixed P over Γ *)
+       match ext_args t with
+       | Some (N, P, m, X, _) => negb (uses_from p N || uses_from p P || uses_from p m) && tau_carrier p q E X
+       | None => false
+       end)
   | None => false
   end.
 
@@ -362,7 +466,7 @@ Definition structure_sig first q (ix : Data K) : option (Ctx K) :=
   match ix with
   | d_ctx E [] d_nil => if signature first q E then Some E else None
   | d_ctx E [] (d_sub t d_nil) =>
-      if first && (base_ok q E t && any_signature q (based q E t)) then Some (based q E t) else None
+      if first && (base_ok q E t && any_signature false q (based q E t)) then Some (based q E t) else None
   | _ => None
   end.
 
@@ -454,7 +558,7 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
   | s_nat, d_ctx E [] rest | s_nat_beta, d_ctx E [] rest =>
       match framed q E rest with
       | Some (G, g, prem, C) =>
-          if any_signature q E && (c_covariant (len G) q E C && (Nat.eqb i 0 && first)) then
+          if any_signature true q E && (c_covariant (len G) q E C && (Nat.eqb i 0 && first)) then
             let n := len G + (len E - q) in let L := place q E G g (one_sub q E (len E)) in let C1 := subst_ty C L in
             match s_kind b with
             | s_nat => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g (ncx q E (len E))) C1) C)

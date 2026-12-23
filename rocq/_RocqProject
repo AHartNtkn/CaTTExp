@@ -239,6 +239,7 @@ Core/BrepNatural.v
 Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/CommaSourcesExamples.v
 Core/StructuresSlowExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v
@@ -267,6 +268,7 @@ Core/CarrierData.v
 Core/StructuresGrpd.v
 Core/Kernel.v
 Core/ShapeNatural.v
+Core/ProductsNatural.v
 Core/KernelCells.v
 Core/KernelContraction.v
 Core/KernelComposites.v
@@ -276,6 +278,7 @@ Core/SurfaceComposites.v
 Core/SurfaceWords.v
 Core/SurfaceArrows.v
 Core/SurfaceFaithful.v
+Core/FreeValue.v
 Core/KernelFaithful.v
 Core/KernelWordsExample.v
 Core/KernelPlanarExamples.v
@@ -287,6 +290,9 @@ Core/StructuresNatural.v
 Core/GrpdSeesDefinitions.v
 Core/StructuresDual.v
 Core/FormerAlongEqv.v
+Core/TurnTwice.v
+Core/StructuresDualExamples.v
+Core/StructuresDualBeta.v
 Core/GrpdNatural.v
 Core/LastEntries.v
 Core/CarrierDataExamples.v
@@ -295,6 +301,8 @@ Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
 Core/PlanarTreeExamples.v
+Core/ContractDualPlanar.v
+Core/ContractDualPlanarExamples.v
 Core/MultimapNatural.v
 Core/PlanarNatural.v
 Core/PlanarRigid.v

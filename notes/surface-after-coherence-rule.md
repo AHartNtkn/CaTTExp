@@ -21,7 +21,7 @@ Q0.3 now has four cases: one named inverse, no named inverse (box), two reasons 
 | f = \|β\|, β a comparison cell of a former (β_σ, ε_h, E_α, …) | box(f) | β has type ≡ itself (§5 of the new note), so r(f) = β |
 | f a variable with an entry e : Inv(f) | the named inverse | unchanged: r(f) = e |
 | two reasons meet, e.g. (\|c\| ; \|d\|)⁻¹ against \|d\|⁻¹ ; \|c\|⁻¹ | joining cell from ind, Theorems 1–3 of `marks-to-equiv.md` | **one coherence**: \|(c · d)⁻¹\| ≡ \|d⁻¹\| ; \|c⁻¹\| over (x, y, z, c, d), which contracts to 1 ≡ 1 ; 1 (row "inverse of a composite" of the new note's §3, checked there) |
-| two named reasons e, e′ for one f | rejected as ambiguous | unchanged. The join c ≡ c′ goes through (B) (O8 of the new note), so it is a short term built from coherences, not a single one |
+| two named reasons e, e′ for one f | rejected as ambiguous | unchanged. The join c ≡ c′ is Lemma E of the new note, built from (eqv) and coherences, not a single coherence |
 | f proved invertible by a lemma L | box(f) | r(f) := the term L gives. Two lemmas give two reasons, which meet as in the row above |
 
 *r is defined on derivations, not on raw terms.* At an atom it takes the reason that the derivation supplied. So r(f)[σ] = r(f[σ]) holds on the nose: a substitution sends the supplied reason e to σ(e) and c to σ(c), and r is compositional. No box is needed for stability under substitution.
@@ -129,7 +129,7 @@ Suppose ≈ were extended by this clause: two parallel terms over Γ are ≈ if,
 2. **A syntactic reason has priority.** A lemma's reason is used only where the user names the lemma, or where f has no syntactic reason.
 3. **A lemma hypothesis e : Inv(t) is filled with r(t)** when t has a syntactic reason. Then the lemma's t⁻¹, which is |c⁻¹| with c the first entry of e, becomes literally |r(t)⁻¹|. No cell appears.
 4. **Two different reasons for one f in one goal.** The elaborator inserts the join κ : |c₁⁻¹| ≡ |c₂⁻¹|.
-   - κ is built from d₁ and d₂ by (B) (O8 of `invertible-cells-by-coherence.md`), and it is unique up to a contractible choice. So the insertion hides no choice.
+   - κ is built from d₁ and d₂ by Lemma E of `invertible-cells-by-coherence.md`, and it is unique up to a contractible choice. So the insertion hides no choice.
    - κ is shown on unfolding. In the goal, the two inverses print as f⁻¹[L₁] and f⁻¹[L₂], and only when both occur.
    - A plain f⁻¹ with two named reasons in scope is still rejected as ambiguous, as Q0.3 says now.
 

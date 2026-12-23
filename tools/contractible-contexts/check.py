@@ -15,6 +15,9 @@ such homs is refused as "not decided here", so nothing is accepted wrongly.
 ("beta", ctx, ty, args, via) is the comparison cell of the general form below:
 args is a substitution for the contracted context, and the type is
     coh_{ctx,ty}[kappa] eq coh_{theta,ty0}[rho],  substituted.
+"via" may have a fourth part, a tuple of the names of the cells to contract. The
+others stay. This is needed when an entry d : p eq q has a variable as an end and
+is to be kept, as in ind at the motive p eq q.
 
 The second form of the rule ("via") allows heads other than coherences in the
 type: ("c", ctx, ty, args, (theta, ty0, rho)). The contracted type must be
@@ -57,8 +60,10 @@ def dim(A):
     return 0 if A is None else 1 + dim(A[1])
 
 # ---------- the contraction ----------
-def contract(ctx):
-    """Return (base context, kappa). An entry c : u eq y or c : y eq u, with y
+def contract(ctx, only=None):
+    """Return (base context, kappa). "only" lists the cells to contract, each
+    of which must be contractible; by default every cell that can be is.
+     An entry c : u eq y or c : y eq u, with y
     a variable on which u does not depend, is contracted: y := u and c := refl.
     Of two variables the later one goes."""
     base, k, i = [], {}, 0
@@ -76,7 +81,7 @@ def contract(ctx):
     while i < len(ctx):
         c, T = ctx[i][0], sty(ctx[i][1], k)
         i += 1
-        if T is not None and T[0] == "eq":
+        if T is not None and T[0] == "eq" and (only is None or c in only):
             a, b = T[2], T[3]
             if free(a, b) and (not free(b, a) or pos(a) > pos(b)):
                 a, b = b, a
@@ -84,6 +89,7 @@ def contract(ctx):
                 put(b[1], a)
                 k[c] = refl(a, sty(T[1], {b[1]: a}))
                 continue
+            need(only is None, "a listed cell cannot be contracted")
         base.append((c, T))
     return tuple(base), k
 
@@ -183,9 +189,9 @@ def rule(ctx, A, via=None):
     """Validity of the closed index; returns the case that applies."""
     if via is not None:
         if (ctx, A, via) not in SEEN:
-            theta, A0, rho = via
+            theta, A0, rho = via[:3]
             wf_ty(wf_ctx(ctx), A)
-            base, k = contract(ctx)
+            base, k = contract(ctx, *via[3:])
             case = rule(theta, A0)
             r = check_sub(wf_ctx(base), theta, rho)
             need(sty(A, k) == sty(A0, r), "the contracted type is not the given instance")
@@ -212,8 +218,8 @@ def infer(G, t):
     ctx, A, args = t[1:4]
     rule(ctx, A, *t[4:])
     if t[0] == "beta":
-        base, k = contract(ctx)
-        theta, A0, rho = t[4]
+        base, k = contract(ctx, *t[4][3:])
+        theta, A0, rho = t[4][:3]
         l = ("c", ctx, A, tuple(k.get(n, V(n)) for n, _ in ctx), t[4])
         s = check_sub(G, base, args)
         return sty(eq(l, ("c", theta, A0, rho), sty(A, k)), s)

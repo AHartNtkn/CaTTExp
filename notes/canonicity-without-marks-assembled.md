@@ -1,8 +1,16 @@
 # Canonicity for the kernel without marks: one statement and every input
 
-*2026-12-23, corrected the same day: Lemma P is open, and its replacement Lemma P_𝒞 is in `syn-pair-algebraic-gluing.md` §10, unchecked. Assembled by "Build comparison cells for closed binders" (CCB) at the coordinator's request, from the notes cited. Nothing here is new mathematics. It is a statement and a ledger of what it rests on, so that once `syn-pair-algebraic-gluing.md` §9 is checked, we can say exactly what is proved. Ledger: S104.*
+*2026-12-23, updated the same day after Lemma P_𝒞 was checked. Assembled by "Build comparison cells for closed binders" (CCB) at the coordinator's request, from the notes cited. Nothing here is new mathematics: it is the statement, and a ledger of what it rests on. Ledger: S104. For the kernel we are moving to, see `canonicity-new-kernel-assembled.md` (S107).*
 
-> **Status after both readings of §9 (2026-12-23): the theorem is not proved.** Lemma P (G1-b) is open. The second reading (`reviews/syn-pair-lemma-p-second-reading-2026-12-23.md`) finds that its statement contains C5⁺ when the site has all terms, and that the proof does not cover its own comparison cells when the site has only the listed formers. The first reading (`reviews/lemma-p-check-2026-12-23.md`) now agrees (its §6 withdraws "no circularity"), and its gap G1 is closed. The repair, Lemma P_𝒞, is being written by CCB.
+> **Status (2026-12-23): proved at argument level, and independently checked in every part, for the kernel of §1.**
+>
+> *Which kernel.* It is the kernel without marks as on main before the fibration types are removed (PR 2848):
+> - `kernel-without-marks.md` §§1.1–1.2 and `kernel-without-marks-rules.md` §3;
+> - invertibility by t ≡ u, with refl, (path), (ind) and comp;
+> - labels `inv`, `ps` and `mix` in signatures only;
+> - fibration types, FULL and (G-abs) in their present forms.
+>
+> It does **not** cover the kernel with the coherence rule and (coh-β); for that, see S107. "At argument level" means proofs by hand, each read by a thread other than its author. Nothing is machine-checked.
 
 ## 1. The statement
 
@@ -42,7 +50,7 @@ Status labels:
 | # | Input | Where | Status | Owner |
 |---|---|---|---|---|
 | T1 | Span translation t^J of every former | `kernel-soundness.md` §§32–32.3 | proved/checked (with repairs) | "Prove the whole kernel sound" |
-| T2 | (HR) cells of (SLOT-coh) heads at [1], [1]ⁿ, Λ and [2], built from bare and combined-form heads, (CYL-ind) with comp, and `coh`. So (SLOT-coh⊗) is not needed | `hr-without-a-rule.md` §§2.2–2.6 | proved/checked (`reviews/hr-without-a-rule-check-2026-12-23.md` §§5–7) **with W-1, W-2 to write in** | "Settle chapter 8's multimap judgment" |
+| T2 | (HR) cells of (SLOT-coh) heads at [1], [1]ⁿ, Λ and [2], built from bare and combined-form heads, (CYL-ind) with comp, and `coh`. (SLOT-coh⊗) is not needed | `hr-without-a-rule.md` §§2.2–2.7 | proved/checked: `reviews/hr-without-a-rule-check-2026-12-23.md` §§5–7. W-1, W-2 and X-1 are written in as §2.7, and their reviewer read the write-in in §8 of the same review | "Settle chapter 8's multimap judgment" |
 | T3 | Theorem R row for (ind) at motives with (SLOT-coh) heads | `cyl-ind-row-slot-heads.md` (S102), §5 | proved/checked (PR 2686, Q1–Q4 applied). Q4 rests on clause 1 (G1 below) | CCB |
 
 ### 2.3 The rows
@@ -58,7 +66,7 @@ Status labels:
 | R7 | BREP (form, leg, intro, β, Λ on cells, cone), INIT, positive contexts, nested sources, V_d targets | `kernel-soundness.md` §40 rows 21–32, as revised by Prop. 6 | proved/checked |
 | R8 | DESC, Desc^μ, glue^μ, (LOC-fib), Fib(X) | §40 rows 19, 35–39; Part III of the marked-gluing answer, without the reflections (Prop. 6) | proved/checked |
 | R9 | Multimaps, shape inputs, planar substitution; (A1), (C1′), (CEN) | §40 rows 40, 42; (CEN) per spec §8.0 item 3 | proved/checked ((CEN) checked as adopted) |
-| R10 | (SLOT-coh) heads in Gl, bare and combined | `kernel-soundness.md` §§52 item 3, 57, 57.1 | **conditional on G1** |
+| R10 | (SLOT-coh) heads in Gl, bare and combined | `kernel-soundness.md` §§52 item 3, 57, 57.1 | proved/checked, through G1-b |
 | R11 | Derived formers (truncation, (T-hom-pt), (DESC-tr), opaque definitions unfolded) | §40 rows 17–18, 20, 38, 44 | proved/checked, as their derivations |
 | R12 | Additions after the check: Proposition 3 at multimap and fibration types; motives mentioning `mix` through A\ᵐC | `canonicity-without-marks.md` §8 | proved/checked (`reviews/canonicity-without-marks-check-2026-12-23.md` §6, remarks applied) |
 
@@ -68,8 +76,8 @@ R10, and through it T3's Q4, need Gl to carry the slot structure coherently. The
 
 | # | Input | Where | Status | Owner |
 |---|---|---|---|---|
-| G1-a | *Rectification:* E_D is an object of Pair, as an algebra over the contractible operad of planar pasting contexts | `kernel-soundness.md` §57.1; outbox `conjectures/outbox/contractible-planar-pair-operads.md` | **open**. Undirected part argued (`slot-coherence.md` §4; Proposition U, PR 2715, for contexts with no directed cells); directed part reduced to a rectification statement | "Prove the whole kernel sound" |
-| G1-b | *Algebraic gluing:* Gl as a T_slot-model over E_D, with no Pair target. This reduces to Lemma L, and then to **Lemma P_𝒞**: probe coherence for a fragment 𝒞 that contains its own comparisons | `syn-pair-algebraic-gluing.md` §§1–3, 10 | **open**. Lemma P of §9 is withdrawn as circular (both readings: PRs 2731, 2734). Lemma P_𝒞 is argued in §10, unchecked | CCB |
+| G1-a | *Rectification:* E_D is an object of Pair, as an algebra over the contractible operad of planar pasting contexts | `kernel-soundness.md` §57.1; `archive/conjectures/retired/contractible-planar-pair-operads.md` (retired 2026-12-23, never sent) | **not needed**: clause 1 is closed by G1-b, since Lemma P_𝒞 is checked (`syn-pair-algebraic-gluing.md` §10.14, PR 2859). The rectification route is kept only as an alternative. The undirected part is argued (Proposition U), and the directed part is reduced to (R1)–(R3), which stay unproved | — |
+| G1-b | *Algebraic gluing:* Gl as a T_slot-model over E_D, with no Pair target. This reduces to Lemma L, and then to **Lemma P_𝒞(Π)**, probe coherence for a fragment 𝒞 that contains its own comparisons | `syn-pair-algebraic-gluing.md` §§1–3, 10–10.14; `probe-fragment.md` §§1–5 | **proved/checked at argument level.** §9's Lemma P was withdrawn as circular (PRs 2731, 2734). Every part of §10 was read by a thread other than its author: PRs 2773, 2791, 2797, 2826, 2798, 2808, 2850; the fragment in `reviews/probe-fragment-check-2026-12-23.md` | CCB; "Prove the whole kernel sound" |
 | G1-b.1 | RC for strong Steiner contexts, used by Lemma P | `relative-coherence.md` §7.15; ledger D3 (r8 Response 18, r9 Response 15) | proved/checked | — |
 | G1-b.2 | (CEN): the residual by a probe is the lax cotensor | spec §8.0 item 3; `residual-beta-gap.md` §§3.2–3.4 | proved/checked | — |
 | G1-b.3 | Naturality of terms over (X, f) along rec maps | `reviews/conservativity-reduction-check-2026-12-22.md` §6 | proved/checked | — |
@@ -77,17 +85,18 @@ R10, and through it T3's Q4, need Gl to carry the slot structure coherently. The
 
 ## 3. What can be said today
 
-- **Proved and checked, conditional on G1:** the theorem of §1, for the kernel without marks. The only conditions are G1 and the write-in of W-1 and W-2 (T2).
-- **If Lemma P_𝒞 is proved and checked:** G1 holds by route b. The theorem is then proved at argument level, independently checked throughout, apart from T2's write-in.
-- **If it fails:** G1 rests on route a, which is open, with its outbox prompt.
+- **Proved at argument level, and independently checked in every part:** the theorem of §1, for the kernel named in the status box.
+  - G1 holds by route b. Lemma P_𝒞(Π) is §10 of `syn-pair-algebraic-gluing.md` with `probe-fragment.md` §5.
+  - The (HR) write-in T2 has been read.
+  - R12 has been read (`reviews/canonicity-without-marks-check-2026-12-23.md` §6).
+- **Route a** (rectification) is not needed. Its outbox prompt was retired, unsent, on 2026-12-23, after Lemma P_𝒞 was checked.
+- **Not machine-checked.** The only machine support is the critical-pair script, `scripts/lemma-p/critical_pairs.py`, which tests the list of clashes and not the fillers.
 
 **What the theorem does not cover:**
 - opaque definitions without unfolding (their corollary unfolds them, §40.2 (e));
 - the surface language, which is judged against the kernel separately (standard 5);
 - the Agda and Rocq formalizations, which are tools and not inputs.
 
-## 4. Checks still needed, in order
+## 4. Checks still needed
 
-1. Lemma P_𝒞, now written in two halves: the fragment, `probe-fragment.md` (PR 2744), and the normalization, `syn-pair-algebraic-gluing.md` §10 (PR 2751). Both were read once: the fragment is right, and §10 is not a proof yet (`reviews/lemma-p-normalization-check-2026-12-23.md`, N1–N7). The repairs are now written in and re-read (§7 of the review): no gap found apart from two short cases, M1 and M2, to write in. An independent reading of the repairs N2 and N3 is pending ("Prove the whole kernel sound"). §9 as it stands was read twice, see the box at the top. On contexts with no directed cells, it should agree with Proposition U (PR 2715).
-2. ~~`canonicity-without-marks.md` §8 (R12): one reading~~ done.
-3. W-1 and W-2 written into `hr-without-a-rule.md` by its author, then a short reading.
+None for the theorem of §1, at argument level. For the kernel we are moving to, the open rows are listed in `canonicity-new-kernel-assembled.md`.

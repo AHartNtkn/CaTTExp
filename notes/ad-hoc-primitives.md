@@ -20,18 +20,18 @@
 | the list Q(b) and the fibration motive in (ind) | S | "This clause is primitive. It says that the five fibration types are properties" (spec §3.2) | removed | none once a fibration is a context |
 | the five witnesses `coh`, `data`, `lift`, `cmp`, `const` | L | one for each old source of marks | removed: cells have type ≡ from the start | `invertible-cells-by-coherence.md` §5. This thread |
 | refl, (ind), comp, path, path° | – | an eliminator from type theory, not a CaTT rule | removed: derived from the coherence rule | the same, §4 |
-| label `inv` on a (CELL) of a signature | N | "It cannot go: … no finite list of plain entries says that a cell is invertible" (`signatures-reduced.md` §2) | an entry r : u ≡ v | `uniform-kernel-from-literature.md` §2.1. "Rewrite the kernel summary sheet" |
+| label `inv` on a (CELL) of a signature | N | "It cannot go: … no finite list of plain entries says that a cell is invertible" (`signatures-reduced.md` §2) | an entry r : u ≡ v | `uniform-kernel-from-literature.md` §2.1, with the condition of `invertible-cells-by-coherence.md` §4. "Rewrite the kernel summary sheet" |
 | labels `ps`, `mix`, and `inv` on operations; their table of conditions | L | each came with a use | derived from the row above | the same |
 | label `inv` in planar contexts | L | "an exception for \|c\|" | an entry c : x ≡ y | this thread |
 | labels μ on an index | S | they say which entries of a cone are invertible | the cone is given as a context, with entries of type ≡ | "Rewrite the kernel summary sheet" |
 | label `mix(A\|Φ)` in A\ᵐC | S | the square has the apex inside a cotensor, so it is not a cone entry | removed with (C1′), see §2 | this thread |
-| `linv_p` on a sort, p ≥ 2 | – | none given | **no wanted result found** (`why-primitive.md` §0). Removed with V_d(F) | none |
-| V_d(F) among the `lim` objects, label `linv_p` on a sort | S | V_d is allowed only for `linv_p` on sorts (`why-primitive.md` §2) | removed from signatures | which uses of `linv_p` on a carrier remain (T-init, F_k)? This thread |
-| `grpd_k` on a unary operation p : S → T | – | "for a family of groupoids over a directed X" (spec §9.3) | **no wanted result found**, no instance is named. Removed | none |
-| the class `acc`, (PAR) | L | formation classes extended case by case: colimits, ⊗, ×, homs, nested μ | sources are `lim` objects or lists of them | derived for colimits, ⊗ and every nested signature in use (rose trees). Not covered: P × (U ⊗ V), and nested signatures with boundaries that are not recursors. **No use of either was found** (`brep-without-higher-cells.md` §4) |
+| `linv_p` on a sort, p ≥ 2 (**out of the spec** 2026-12-23) | – | none given | **no wanted result found** (`why-primitive.md` §0). Removed with V_d(F) | none |
+| V_d(F) among the `lim` objects, label `linv_p` on a sort (**out of the spec** 2026-12-23) | S | V_d is allowed only for `linv_p` on sorts (`why-primitive.md` §2) | removed from signatures | which uses of `linv_p` on a carrier remain (T-init, F_k)? This thread |
+| `grpd_k` on a unary operation p : S → T (**out of the spec** 2026-12-23) | – | "for a family of groupoids over a directed X" (spec §9.3) | **no wanted result found**, no instance is named. Removed | none |
+| the class `acc`, (PAR) (**out of the spec** 2026-12-23) | L | formation classes extended case by case: colimits, ⊗, ×, homs, nested μ | sources are `lim` objects or lists of them | derived for colimits, ⊗ and every nested signature in use (rose trees). Not covered: P × (U ⊗ V), and nested signatures with boundaries that are not recursors. **No use of either was found** (`brep-without-higher-cells.md` §4) |
 | (DESC_{k+1}), k ≥ 1, at directed θ | – | completes the equivalence | **no wanted result found**. At θ of type ≡ it stays | none. Its owner confirms that no use is known, and that it follows from k = 0 [argued]: a k-cell E → E′ over S is a map from E into the fibrewise lax cotensor of E′ by ⟦Dᵏ⟧, which is a fibration (Gepner–Heine 2608.02592, Cor. 2.3.24) and is stable under restriction |
 | (higher) for BREP | S | states the universal property at each dimension | derived from uniqueness for maps and one statement about shapes, unchecked | `brep-without-higher-cells.md` §6. "Rewrite the kernel summary sheet" |
-| base parts of entries (d♭, d°, β♭, r°) | L | six clauses that make a sort over a base sound | entries p : X → B and d ; T(p) ≡ S(p) ; d♭ | `brep-without-higher-cells.md` §5. The same thread |
+| base parts of entries (d♭, d°, β♭, r°) | – | they give the value of an entry in a fixed model | **stay**, in a shorter form. Without them a target over Γ is unsound: (X, a : ⊤ → X, p : X → Z) has no initial model | `brep-without-higher-cells.md` §5 |
 | filler tables of limits | S | the leg over a composite needs a filler, because the cone is computed from Θ | not needed if the cone is given as a context | tables for descent data stay open. The same thread |
 | (G-abs) | S | its only use left is (T-hom-pt) | one operation of fixed arity, or nothing | is (wh) derivable? "Check the strict inner interchange proof". *Answer: nothing. Statements are made over the core, with (gen)* |
 | (CONN) | L | two particular maps added to `const` on 2026-12-22 | removed. No proof that survives uses it (`core-and-points-operations.md` §3), and no wanted result was found (`wanted-results.md`) | none |
@@ -44,10 +44,33 @@
 | FULL | the sub-object on the points with a given property. Wanted: the full subcategory of objects with a property, with all arrows between them. Its introduction rule binds a point, which no CaTT operation does | the full image of a family of objects, an initial model, with the operations (img) and (gen): `full-by-image.md`. It covers properties of families of objects too, with a cone entry over a groupoid |
 | (A1) | the empty list of inputs is ⊤. Wanted: evaluating a two-input map at a point ⊤ → A | keep the statement. It would be better as part of (SLOT-coh): an input ⊤ may be dropped. "Settle chapter 8's multimap judgment" |
 | (C1′), with the label `mix(A\|Φ)` | × is ⊗ with its mixed cells inverted. Function objects do not need it: a cone has an entry e : A × W → C, and A\ᵐC is its universal object | the label goes. **(C1′) stays**, as an operation. Wanted: the arrows of A\ᵐB are the natural transformations given by components and invertible squares (`full-by-image.md` §5) |
+| `mix(P\|Q)` | a definition, Inv(□_t). Wanted: a pseudo-natural transformation, and through (C1′) an arrow of A\ᵐB | keep the definition. It is no rule: §2.1. Its graded target clause is dropped |
 | (eqv) | an arrow with an inverse is an invertible cell. Wanted: using an equivalence that a user has proved | keep, as one operation: `invertible-cells-by-coherence.md` §2.1 |
 | (SLOT-coh): invertible cells anywhere, directed cells only in last slots | the condition was extended case by case. After the change the first half is the contraction | one condition for directed cells is open. "Settle chapter 8's multimap judgment" |
 | (DESC-univ) beside (DESC_{k+1}) | descent along the base, and for maps. One of them may follow from the other | open, S59. "Extend classifiers and fibration colimits" |
 | the rules at v = −, by the duality D | every rule of §7 is there twice, through a program | shrinks with §7. Whether v = − follows from v = + is open |
+
+### 2.1 `mix` and its clauses
+
+*2026-12-23. The coordinator asked whether `mix` is still a rule, and who needs its graded target clause. Argument level.*
+
+**`mix` is an abbreviation.** t mix(P|Q) stands for the two entries of Inv(□_t). (C1′) is the only rule that mentions it, and there it is written out. Its clauses are lemmas about □_t:
+
+| Clause | What it is now |
+|---|---|
+| closure under cuts | substitution |
+| *conj* | induction on t ≡ t′, one instance of the coherence rule |
+| (MIX-intro) | substitution of the universal arrows. The version that tests X only at ⊤ and ΣA′ is gone, since it was a test at points |
+| *source*, groupoid on the left | the arrow of P is some \|c\|. Contracting c makes □_t an identity: one coherence |
+| *source*, groupoid on the right | the same, once an arrow (⟦D¹⟧, V ▸ U) into a groupoid U is some \|c\|. That is D¹ ⊗ U ≃ D¹ × U, **open**, with "Verify the repaired inner interchange proof" |
+| *target, graded* | **dropped**, see below |
+
+**The graded target clause.** It says: P with `linv_p`, Q with `linv_q`, Z with `grpd_{p+q}` give t mix(P|Q). Its proof used the test at a generic point. I looked for a result in `wanted-results.md` that uses it, and found none:
+- *Functions into sets and groupoids,* for example the diagonal of ℕ → (ℕ → ℕ): the function object A\ᵐC has its evaluation out of A × A\ᵐC directly. With A\C, the source clause at ℕ is enough.
+- *Natural transformations into an ordinary category:* the user gives invertible squares, which exist because homs are sets, or uses A\ᵐC from the start.
+- *L-×,* A × W and A ⊗ W have the same maps into a `grpd_{p+q}` object, is a restatement of the clause and is used by nothing on the list. It goes too.
+
+If a use turns up, the statement to derive is the case p = q = 1: into an (∞,1)-category, every map out of A ⊗ W is one out of A × W. It would need cells of level 2 into a `grpd_2` object at an inner gap, which is the open item above one level up.
 
 ## 3. Not of this kind
 

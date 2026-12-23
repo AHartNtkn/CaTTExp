@@ -8,30 +8,37 @@
 
 ### Signatures
 
-A **signature** Δ over Γ is a context that extends Γ by entries of these forms:
+A **signature** Δ over Γ is a context that extends Γ by entries, given together with a **base model** t of Δ over Γ:
 ```
-X : ⋆                                          a sort
+X : ⋆,   p : X → B                             a sort over an object B of Γ;  t_X := B.  Unbased if B = ⊤
 d : (S₁, …, Sₙ ▸ T)      n ≥ 0                 an operation
 r : u → v,   r : u ≡ v                         a cell, u and v parallel terms over the earlier entries, between multimaps (S₁, …, Sₙ ▸ T)
 ```
 where each Sᵢ and T is a **`lim` expression**: an object over Γ, a sort, ⊤, a limit ∀().Φ of `lim` expressions, or a cotensor A\F, F/A, A\ᵐF of a `lim` expression F by an object A over Γ. The arrows in a limit are terms over Δ. No sort occurs in any other way in Sᵢ or T, so every sort occurs covariantly.
 
+Each operation and each cell comes with its value in t, a term t_d or t_r over Γ of the same type with t substituted, and with a cell that compares the two: d° : d ; T(!) ≡ S(!) ; t_d, and r° the same one level up. ! is the map from the variable model to t. When T[t] is ⊤, both are left out, so a signature with unbased sorts and no object over Γ in a target has none.
+
 A **model** of Δ on carriers A is a substitution σ : Δ[A/X]. A **model morphism** σ → τ has a map h_X for each sort, a cell σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d for each operation, and for each cell r a cell of type ≡ between σ_r and τ_r, moved along the earlier ones. Here T(h) is the action of the expression T on h.
 
 *Abbreviations.*
 - d invertible, for one input: the further entries s, s′ : T → S, l : s ; d ≡ 1, r : d ; s′ ≡ 1.
-- A sort over B, with a base model t on B: p : X → B, and for each operation d a cell d ; T(p) ≡ S(p) ; t_d.
-- X with a `grpd_k` or `trunc n` datum: the entries of §9.
+- Every k-cell of X is invertible: for the universal k-cell f : x → y over [⟦Dᵏ⟧, X], the entries c : x ≡ y and r : |c| ≡ f. For `trunc n` add the filler of §9.
 
 ### Cones
 
 A **cone** Φ over Γ, Δ with apex W, a variable object, is a context with entries of these forms:
 ```
-e : (A, W, B ▸ T)        e : A × W → T          T a `lim` expression over Δ,  A and B over Γ
-r : u → v,   r : u ≡ v                          u and v parallel, built from the earlier entries by composition with terms over Γ, Δ on the
-                                                side of the target, and by coherences
+k : W → K                                       K over Γ
+e : S(W) → T                                    T a `lim` expression over Δ,  S(W) a source over the apex
+r : u → v,   r : u ≡ v                          u and v parallel, built from the earlier entries by composition with terms over Γ, Δ on the side of
+                                                the target, with the natural maps below on the side of the apex, and by coherences
 ```
-After an entry k : W → K, for K over Γ with its `grpd_1` datum and X → K over Γ, there may also be an entry e : X ×_K W → T. The case K = ⊤ is e : X × W → T.
+A **source over the apex** is S(W) = μ(X; Δ′) where every entry of Δ′ has the target X and is *linear* or an *inversion*.
+- *Linear:* its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and A ×_K – over a groupoid K, with A and K over Γ. For A ×_K – the map to K is an earlier entry.
+- *Inversion:* for a pasting context Θ and a cell t : u → v of ⟦Θ⟧-diagrams in X, the pair c : u ≡ v, |c| ≡ t.
+
+When Δ′ has only the operation that makes S(W) one of W, (A, W, B), A × W, A ×_K W, the source is written in that way. The **natural maps** S(W) → S′(W) are: S applied to a map of parameters, the projections of ×, and the operations of Δ′.
+
 The apex occurs nowhere else. Φ(W) is Φ at the apex W, which may be an object or a list of objects. For f : V → W and c : Φ(W), the cone c ∘ f : Φ(V) is c with f substituted.
 
 ### The rules
@@ -61,6 +68,12 @@ A\ᵐC       ∀().(e : A × W → C)                            U ⊗ V        
 A ⊔ B      μ(X, a : A → X, b : B → X)                     A ⊔_C B       μ(X, a, b, r : f ; a ≡ g ; b)
 ```
 
+**Groupoids and the core.** G is a groupoid if, for the universal arrow f : x → y over [⟦D¹⟧, G], there are c : x ≡ y and |c| ≡ f. The free groupoid on W is |W| := μ(X; η : W → X; c; |c| ≡ f). Then
+```
+Core(Y) := ∀().(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
+```
+*Derived:* Core(Y) is a groupoid, ι is monic, and every map from a groupoid to Y factors through ι, uniquely up to ≡. With k-cells in place of arrows this is the k-core.
+
 **Cells of every dimension (derived).** For parallel (k−1)-cells u, u′ of maps W → ∀Δ.Φ and a cell of cones θ : π ∘ u → π ∘ u′, or one of type ≡, there is v from u to u′ of the same kind with π ∘ v ≡ θ, unique up to ≡.
 
 ### FULL: the full sub-object on the points with given data
@@ -81,7 +94,7 @@ A ⊔ B      μ(X, a : A → X, b : B → X)                     A ⊔_C B      
 | Left out | Where it went |
 |---|---|
 | labels, their table, "only if its base part does" | types of entries |
-| base parts d♭, d°, β♭, r°, and the base model as part of a signature | the abbreviation for a sort over B |
+| the free choice of the term s in d° | S(!) ; t_d |
 | the class `acc`, (PAR) | sources are `lim` or lists of them. No use was found for the rest |
 | V_d(F), `linv_p` on sorts, `grpd_k` on operations | removed, no wanted result found (`why-primitive.md` §0) |
 | the schema (LIFT) and its table | each former states its own rules. Only FULL keeps a lifting rule |
@@ -95,6 +108,6 @@ A ⊔ B      μ(X, a : A → X, b : B → X)                     A ⊔_C B      
 2. "Moved along the earlier ones by a coherence": the exact term, and that a type-checker can compute it from the entry. It depends on the coherence rule in its final form.
 3. The action T(h) of a `lim` expression on a map: at a limit whose arrows are terms over Δ it needs the cells of h, so T(h) is Λ of a cone built from them. The case of a limit with entries r : u → v is not written out.
 4. Which derived rules quote the parts left out. A first count by name is in the spec's chapters 6 and 9, and it is done when the change is made.
-5. The entry e : X ×_K W → T: which instances are wanted, and the action of the pullback on the apex, as terms. With "Extend classifiers and fibration colimits".
+5. The form of sources over the apex is that of `core-and-points-operations.md` §2C, which is being read. The boundary of a cell uses only the natural maps listed. Whether that list is enough is known for the instances above and for `full-by-image.md` §4.
 6. `full-by-image.md` proposes to replace FULL by the image of a map, with cones of the last form for properties of families. If it holds, the part on FULL goes.
 7. (FULL-lift) at type ≡: whether it follows from the directed case.

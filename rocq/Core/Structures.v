@@ -65,7 +65,7 @@
    substitution in Γ, and the derived results (the old nat_c(h) at a map, as in
    the note §3.1, nat_d(h) ≡ h_d, uniqueness). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractInduction Core.Brep.
 From CaTTExp Require Export Core.StructureNames.
 Import ListNotations.
 
@@ -249,7 +249,11 @@ Definition mv dir x y a a' ka b b' kb m : Tm K :=
    w x : ⋆, h : w → x, y : ⋆, then for each level k a pair of the type T_{k−1}
    (T₀ = x → y, T_k = the pair at level k related by d_k), and the cell c : T_n;
    the result is h ◃ c, of type R_n, R₀ = w → y, R_k = h ◃ (pair k) related by d_k.
-   At n = 1 this is whiskL. *)
+   At n = 1 this is whiskL. [wlvl] builds h ◃ – level by level. A level of → is a
+   coherence of CaTT over the context of the levels so far, all of →, so a pasting
+   scheme. A level of ≡ is induction on ≡ (Core/ContractInduction.v): on
+   k : u ≡ v it sends k to refl at h ◃ u, so its row has no side condition. No
+   level of → comes after one of ≡ (S130), so these are the only cases. *)
 Fixpoint wtys (dirs : list bool) (k : nat) : Ty K := match k with
   | 0 => obs2 1 3
   | S j => rel (nth j dirs true) (wtys dirs j) (var (4 + 2 * j)) (var (5 + 2 * j)) end.
@@ -259,10 +263,17 @@ Definition wctx (dirs : list bool) : Ctx K :=
 Fixpoint wlvl (dirs : list bool) (k : nat) : Ty K * (Tm K -> Tm K) := match k with
   | 0 => (obs2 0 3, fun t => comp (var 0) (var 1) (var 2) (var 3) t)
   | S j => let '(R, W) := wlvl dirs j in
-      let R' := rel (nth j dirs true) R (W (var (4 + 2 * j))) (W (var (5 + 2 * j))) in
-      (R', fun t => coh_ cell (wctx (firstn (S j) dirs)) R' (sb ([var 0; var 1; var 2; var 3] ++ map var (seq 4 (2 * S j)) ++ [t]))) end.
+      let u := var (4 + 2 * j) in let v := var (5 + 2 * j) in
+      if nth j dirs true then
+        let R' := arr R (W u) (W v) in
+        (R', fun t => coh (wctx (firstn (S j) dirs)) R' (sb ([var 0; var 1; var 2; var 3] ++ map var (seq 4 (2 * S j)) ++ [t])))
+      else
+        let R' := eqv R (W u) (W v) in
+        (R', fun t => ind cell (wctx (firstn j dirs)) (wtys dirs j) u R' false
+                        (sub_extend (sub_extend (sub_extend (ids (5 + 2 * j)) v) t) (refl_ cell R (W u)))) end.
+(* h ◃ c, the generic whiskering at the arguments *)
 Definition whiskN (dirs : list bool) (w x h y : Tm K) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
-  coh_ cell (wctx dirs) (fst (wlvl dirs (length dirs))) (sb ([w; x; h; y] ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
+  subst_tm (snd (wlvl dirs (length dirs)) (var (4 + 2 * length dirs))) (sb ([w; x; h; y] ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
 
 (* The levels of a tower: their directions, their ends, and the ends moved along τ *)
 Definition dirs_of (ds : list (bool * Tm K * Tm K)) : list bool := map (fun '(d, _, _) => d) ds.

@@ -17,7 +17,7 @@
      [structure_natural_data].
    - [structures_natural]: both together, for every structure head. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Registry Core.Kernel Core.ShapeNatural Core.ProductsNatural.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Registry Core.Kernel Core.ShapeNatural Core.ProductsNatural Core.MultimapNatural.
 Import ListNotations.
 
 (* Over E = E₀ ++ D, where no entry of D is a carrier or an operation from a variable, the
@@ -121,8 +121,12 @@ Proof.
   destruct ls'; [|discriminate]. unfold st_rows. destruct d'; try discriminate h; destruct (s_kind b); try reflexivity.
   all: cbn; repeat match goal with |- context [match ?x with _ => _ end] => destruct x; try reflexivity end.
 Qed.
-Lemma whiskN_kcheck dirs w x h y uvs c : upright dirs = true -> settle_check rule (same_head eq_name) (in_patterns (N := N)) (accept eq_name) (whiskN rule dirs w x h y uvs c) = true.
-Proof. Admitted.
+(* The kernel with definitions has the rows of the coherence rule (Core/Kernel.v) *)
+Lemma k_rowsT defs (apart : separate KT defs) ix : term_rows H (with_definitions KT defs) (rule plain_name) ix = coh_rows_with rule (same_head eq_name) in_patterns (accept eq_name) plain_name ix.
+Proof. destruct (Kernel.some_row eq_name eq_sound) as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here). Qed.
+Lemma k_extra_fixed defs (apart : separate KT defs) k ix r s : in_patterns k = true -> term_rows H (with_definitions KT defs) k ix = Some r -> sub_len s = len (arity r) ->
+  map_tm (unfold KT defs) (former k ix s) = former k ix (map_sub (unfold KT defs) s).
+Proof. intros e here length. destruct k as [c'|n| | | | |]; try discriminate e. exact (mm_image KT multimap (fun _ _ => eq_refl) defs apart n ix r s here length). Qed.
 
 Theorem structure_natural_plain b : forall defs, separate KT defs -> forall ix r, shows_data ix = false ->
   kernel_rows eq_name (structure b) ix = Some r -> ok_all H (with_definitions KT defs) (given r) ->
@@ -132,10 +136,11 @@ Proof.
   assert (cell_image : forall c ix0 ix' r', coh_rows_with rule (same_head eq_name) in_patterns (accept eq_name) c ix' = Some r' ->
     tm_image (unfold KT defs) (rule c) ix0 ix' = Some (len (arity r'), former (rule c) ix' (ids (len (arity r'))))).
   { intros c' ix0 ix' r' here. exact (separate_itself KT defs (rule c') ix0 ix' r' apart here). }
-  pose proof (settled_by rule (same_head eq_name) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) in_patterns (accept eq_name)
-    (unfold KT defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cell_image) as settle.
-  apply (st_natural structure rule (same_head eq_name) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) in_patterns (accept eq_name) (unfold KT defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cell_image).
-  - intros. apply settle, whiskN_kcheck. assumption.
+  apply (st_natural structure rule (same_head eq_name) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) in_patterns (accept eq_name) (unfold KT defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cell_image (with_definitions KT defs)).
+  - exact (k_rowsT defs apart).
+  - exact (k_extra_fixed defs apart).
+  - reflexivity.
+  - exact (defined_globular eq_name eq_sound defs apart).
   - intros b' ix0 ix' r' here. destruct (shows_data ix') eqn:wd; [now rewrite st_with_data in here|].
     apply (separate_itself KT defs (structure b') ix0 ix' r' apart). cbn [term_rows kernel kernel_rows]. now rewrite grpd_plain.
   - exact found.
@@ -245,10 +250,7 @@ Qed.
 Lemma k_cell_image c ix0 ix' r' : coh_rows_with rule (same_head eq_name) in_patterns (accept eq_name) c ix' = Some r' ->
   tm_image m (rule c) ix0 ix' = Some (len (arity r'), former (rule c) ix' (ids (len (arity r')))).
 Proof. intros here. exact (separate_itself KT defs (rule c) ix0 ix' r' apart here). Qed.
-Lemma k_wN dirs w x h y uvs c : upright dirs = true -> settled rule (same_head eq_name) (accept eq_name) in_patterns m (whiskN rule dirs w x h y uvs c).
-Proof. intros up. apply (settled_by rule (same_head eq_name) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) in_patterns (accept eq_name) m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) k_cell_image), whiskN_kcheck, up. Qed.
-
-Local Abbreviation k_comp_ty := (map_comp_ty structure rule (same_head eq_name) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) in_patterns (accept eq_name) m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) k_cell_image k_wN k_st_image).
+Local Abbreviation k_comp_ty := (map_comp_ty structure rule (same_head eq_name) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) in_patterns (accept eq_name) m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) k_cell_image (with_definitions KT defs) (k_rowsT defs apart) (k_extra_fixed defs apart) eq_refl (defined_globular eq_name eq_sound defs apart) k_st_image).
 Lemma ctx_in_app (G D : Ctx H) : ctx_in (app_ctx G D) = true -> ctx_in G = true.
 Proof. induction D as [|D IH A]; [exact (fun x => x)|]. cbn [app_ctx ctx_in]. rewrite andb_true_iff. intros [h _]. exact (IH h). Qed.
 

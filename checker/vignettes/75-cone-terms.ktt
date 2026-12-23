@@ -9,8 +9,9 @@
 --   LamC(L; V; c⃗; c⃗′; m⃗)   (lift→): the arrow c[i] of (lift) in (V, I ▸ –),
 --                     moved along κ_z : c[z] ≡ [c⃗] (z = x₀), [c⃗′] (z = x₁)
 --
--- With KLIM_SHEET set, a discrete Lim{…}, ⊤ and P₁ are such cones. Every
--- Inv below except the last check's is built; none reads a label. The
+-- A discrete Lim{…}, ⊤ and P₁ are such cones (KLIM_LEGACY turns the old
+-- former back on). Every Inv below except swap2's is built; none reads a
+-- label. The
 -- probes in project-files/scratch-checker write the same terms in the
 -- surface (lim-beta-eta-probe.ktt, lim-arrow-into-product-probe.ktt).
 import "prelude.ktt"
@@ -42,6 +43,27 @@ check "Λ on cells into a product" (A B V : *) (f f2 : V -> A) (g g2 : V -> B) (
 fail "a leg of the wrong type" (A B V : *) (f f2 : V -> A) (g g2 : V -> B) (x : f -> f2) (y : g2 -> g)
   : Lam(Pr(A, B); V; f, g) -> Lam(Pr(A, B); V; f2, g2) := LamC(Pr(A, B); V; f, g; f2, g2; x, y)
 
+-- β on cells, Λ on cells from a cell's components (the arrow into the cone
+-- with given ends), its β, and η's triangle: built from (lift→), (nat),
+-- (unit) and coherences of ≡ (cone.rs)
+check "betaC at a" (A B V : *) (f f2 : V -> A) (g g2 : V -> B) (x : f -> f2) (y : g -> g2)
+  : vcomp(whiskR(LamC(Pr(A, B); V; f, g; f2, g2; x, y), pi(Pr(A, B); a)), beta(Pr(A, B); V; f2, g2; a))
+    -> vcomp(beta(Pr(A, B); V; f, g; a), x)
+  := betaC(Pr(A, B); V; f, g; f2, g2; x, y; a)
+check "LamCU" (W A B : *) (u v : W -> Pr(A, B))
+  (p : comp(u, pi(Pr(A, B); a)) -> comp(v, pi(Pr(A, B); a))) (q : comp(u, pi(Pr(A, B); b)) -> comp(v, pi(Pr(A, B); b)))
+  : u -> v := LamCU(Pr(A, B); u; v; p, q)
+check "betaCU at b" (W A B : *) (u v : W -> Pr(A, B))
+  (p : comp(u, pi(Pr(A, B); a)) -> comp(v, pi(Pr(A, B); a))) (q : comp(u, pi(Pr(A, B); b)) -> comp(v, pi(Pr(A, B); b)))
+  : whiskR(LamCU(Pr(A, B); u; v; p, q), pi(Pr(A, B); b)) -> q := betaCU(Pr(A, B); u; v; p, q; b)
+check "etaTri" (W A B : *) (f : W -> Pr(A, B))
+  : whiskR(eta(Pr(A, B); f), pi(Pr(A, B); a)) -> beta(Pr(A, B); W; comp(f, pi(Pr(A, B); a)), comp(f, pi(Pr(A, B); b)); a)
+  := etaTri(Pr(A, B); f; a)
+check "β on cells with a list apex" (A B C D : *) (f g : (A, B |> C)) (k : (A, B |> D)) (al : f -> g)
+  : vcomp(whiskR(LamC(Pr(C, D); lst(A, B); f, k; g, k; al, id2(k)), pi(Pr(C, D); a)), beta(Pr(C, D); lst(A, B); g, k; a))
+    -> vcomp(beta(Pr(C, D); lst(A, B); f, k; a), al)
+  := betaC(Pr(C, D); lst(A, B); f, k; g, k; al, id2(k); a)
+
 -- swap ; swap ⇒ id, as in vignette 4, on the sheet's terms
 let swap (A B : *) : Pr(A, B) -> Pr(B, A) := Lam(Pr(B, A); Pr(A, B); pi(Pr(A, B); b), pi(Pr(A, B); a))
 let swap2 (A B : *) : comp(swap(A, B), swap(B, A)) -> id(Pr(A, B))
@@ -62,6 +84,7 @@ let swap2 (A B : *) : comp(swap(A, B), swap(B, A)) -> id(Pr(A, B))
 -- (audit kind "LamC (cone)") until slice 6
 check "swap2 is invertible" (A B : *) : id(Pr(A, B)) -> comp(swap(A, B), swap(B, A)) := inv_l(swap2(A, B))
 
--- review K-1: without KLIM_SHEET a Last{…} cone gains notation only, not
--- the limit's (T-lim) decision
-fail "no (T-lim) at a cone by default" (A B : *)^{grpd 1} (W : *) (f g : W -> Pr(A, B)) (t : f -> g) : g -> f := inv_l(t)
+-- (T-lim) at a cone: a cell into a product of groupoids is invertible, built
+-- from the legs' inverses by Λ on cells (review K-1: with KLIM_LEGACY a
+-- Last{…} cone has no (T-lim) decision, and this check fails)
+check "(T-lim) at a cone" (A B : *)^{grpd 1} (W : *) (f g : W -> Pr(A, B)) (t : f -> g) : g -> f := inv_l(t)

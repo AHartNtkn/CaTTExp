@@ -1,6 +1,6 @@
 # Retiring `Lim{…}` and `Mu{…}` in the native checker: a plan
 
-*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23. This is a plan for rebuild item 4's last part (ledger S94). Slices 0, 1 and part of 3 are built behind `KLIM_SHEET` (see "Status" at the end). Slice 0 was added after a probe of `liftS`. Read in `reviews/checker-lim-mu-retirement-plan-check-2026-12-23.md`: sound, and E-1 to E-3 are applied.*
+*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23. This is a plan for rebuild item 4's last part (ledger S94). Slices 0, 1 and 3 are built and on by default (see "Status"). Slice 0 was added after a probe of `liftS`. Read in `reviews/checker-lim-mu-retirement-plan-check-2026-12-23.md`: sound, and E-1 to E-3 are applied.*
 
 ## Why this is next
 
@@ -48,13 +48,39 @@ The slices are not independent. `LamC` reads `Lam`'s structure, so `Lam` cannot 
 5. **`Mu{…}`** becomes First, with `rec` as (lift) and `cone` as morphisms.
 6. **(T-lim) and (O-init)** become the derived datum at the former. This removes the 44 reads into limit formers.
 
+## Slice 5 in detail: `Mu{…}` as a first structure
+
+The old `Mu{ Δ }` is BREP's ∀Δ.X: a map W → N is Λ(W; c), with c : W → X under the binder (X, entries of Δ). A model σ gives the projection rec(N; σ) : N → X[σ], and β(N; σ; W; c) : Λ(W; c) ; rec(N; σ) → c[σ]. On the sheet N := First{ Δ }, with carrier N, generic structure υ, and [σ] : υ → σ by (lift). The translation:
+
+| Old former | The sheet's term |
+|---|---|
+| `Mu{ Δ }` | `First{ Δ }` |
+| `rec(N; σ)` | [σ]_X |
+| `Lam(N; W; c)` | c read at the generic model: X := N, each entry e := υ_e, and the bound model's projection rec(N; X, …) := 1_N |
+| `beta(N; σ; W; c)` | \|nat_c(σ)\|, where nat_c(σ) : c[υ, 1] ; [σ] ≡ c[σ, [σ]] is the naturality of the body along the lift. It is built by recursion on c (below). |
+| `eta(N; h)` | Λ(W; h ; rec) = h ; 1_N, so η is the right unitor |
+| `cone(N; σ; τ; h; c⃗)` : gen ; h → rec(N; τ) | (unit) twice. gen := [υ]_X ≡ 1_N is (unit) at the identity morphism (vignette 5's step 3, a probe below), and [τ]_X ≡ h is (unit) at the morphism (h, c⃗), whose cells are the ≡ of Inv(c_e). The old rule needs every c_e to be inv, so these exist. |
+| `LamC(N; W; γ)` | γ read at the generic model, as for `Lam` |
+| `betaC(N; σ; W; γ)` | the naturality of the cell body γ, by the same recursion one dimension up |
+
+**nat_c by recursion.** A body is built from the entries of Δ, the bound projection π := rec(N; X, …), terms that do not mention the binder (parameters), composition, identities and coherences.
+- At an entry e, nat is β of the first structure at e, \|det_e\|⁻¹ ; [σ]_e. This is the dual of the cone's det, built in `cone.rs` already for T's β.
+- At π, it is the left unitor 1 ; [σ] ≡ [σ].
+- At a parameter, it is refl.
+- At a composite or a coherence, it is whiskering and the associators. A coherence of the operation case is natural along its arguments' ≡'s through the same cells.
+A body outside this grammar keeps the old β, with an audit label of its own ("Beta (Mu body)"). These bodies cover the corpus: an entry, comp(π, e), comp(c, π), mcomp(e; π, id), and cutc(…) in vignette 24.
+
+**Probe** (`project-files/scratch-checker/first-nat-probe.ktt`). ℕ := First{ (X)(z : ⊤ → X)(s : X → X) }. β at z is \|det_z⁻¹ ; [σ]_z\| with det_z from (nat) and a unit law, and gen ≡ 1_N is `Unit{ N | N, zero, succ | [k⃗ => gen ≡ k₀] | 1_N, NatB_z, NatB_s | refl }`. Both check with no label read.
+
+**Left for later in slice 5:** carriers marked `grpd k` (`Mu{ (X : *)^{grpd 1} … }`, six uses), which unfold to entries on the sheet (`grpd-k-cotensor.md` §5); `match` and families over an initial model; and insertion, `rw` and holes under the binder, which read Λ's body.
+
 ## Risks
 
 - **Syntactic type equality.** The corpus states many types in terms of the old formers. Translating at elaboration keeps a stated type and the term built for it in one form, because both are elaborated the same way. A type that mentions a β cell's ends, though, now has (lift)'s cell, whose ends are written by (nat). For a cone, (lift)'s cell at a is (1 ; f)⟨h⟩ ≡ [σ] ; π_a. So β also needs the ≡ p⟨h⟩ ≡ p for a target over Γ, which the sheet gets from (nat) at that type, and a unit law. That can differ syntactically from what the old former wrote. Each slice runs the whole corpus before it lands.
 - **Lax versus pseudo.** The old `Lim` decides from the arrow's mark whether a cone cell is → or ≡. The sheet decides from the entry's type. These agree, but the mark is read in one more place: (T-lim) concludes `grpd` for the limit. That stays a read until slice 6.
 - **2-dimensional diagrams.** The old checker refuses β, η and Λ on cells over a 2-dimensional diagram (K8). Slice 4 is the first place where those would exist.
 
-## Status (slices 0, 1 and part of 3)
+## Status (slices 0, 1 and 3)
 
 Built in `checker/src/cone.rs`, for a last signature whose entries after the carrier W are legs a_v : W → A_v (a *discrete cone*). Every cell is (lift), (unit), (nat), (nat-β), (arrow) or a coherence.
 
@@ -66,15 +92,29 @@ Built in `checker/src/cone.rs`, for a last signature whose entries after the car
 | η(h) | uniq(h ; π⃗, h, refl⃗) |
 | (lift→), `LamC` | p_v := [c_v, c′_v, m_v] by (arrow) at j = 0, then T := First{ (X : *) (m : (V, I ▸ X)) } and σ := [T; [A_v, p_v]⃗]_W ∘ υ_m. Next, κ_z := uniq(…, σ[z], E⃗(z))⁻¹ for z = x₀, x₁, where E_v(z) : σ[z] ; π_v ≡ c_v is two associativity coherences, β of the cone, β of T at m and κ_z of (arrow). The result is mv(σ[i], κ₀, κ₁). |
 
-The surface has `betaS`, `betaS'`, `betaSE`, `etaS` and `etaSE` for these terms. On a `Last{…}` cone, `pi`, `Lam`, `beta`, `beta'`, `eta`, `eta'` and `LamC` are notation for them in every mode (vignette 75). With `KLIM_SHEET` set, a discrete `Lim{…}`, the checker's ⊤ and P₁(C) are elaborated as such cones. Then (T-lim), the source conditions of initial models, the action S(h) of a source and the cone rule at a projection end all read the cone as the limit it stands for. Without the flag, these five readings are off, and a cone has no object marks, so a `Last{…}` cone gains only the notation (review K-1). The audit names (T-lim) at a cone "(T-lim) at a cone".
+The surface has `betaS`, `betaS'`, `betaSE`, `etaS` and `etaSE` for these terms. On a `Last{…}` cone, `pi`, `Lam`, `beta`, `beta'`, `eta`, `eta'`, `LamC`, `betaC`, `LamCU`, `betaCU` and `etaTri` are notation for them (vignette 75). A discrete `Lim{…}`, the checker's ⊤ and P₁(C) are elaborated as such cones by default; `KLIM_LEGACY` turns the old former back on, for comparison only. Then (T-lim), the source conditions of initial models, the action S(h) of a source and the cone rule at a projection end all read the cone as the limit it stands for. Under `KLIM_LEGACY` these five readings are off, and a cone has no object marks, so a `Last{…}` cone gains only the notation (review K-1). The audit names (T-lim) at a cone "(T-lim) at a cone".
+
+The slice-3 terms:
+
+| Term | Built as |
+|---|---|
+| `betaC` | Φ := LamC(m⃗) = mv(σ[i], κ₀, κ₁), then Φ ▹ π_v ≡ mv(σ[i] ▹ π_v, κ₀ ▹ π_v, κ₁ ▹ π_v) and mv(σ[i] ▹ π_v, E_v(x₀), E_v(x₁)) ≡ m_v, through the lemma Lk : (uniq(σ, k, e⃗) ▹ π_v) ; e_v ≡ e_v(σ). Lk is (unit) at the type of that ≡, with (unit-β) as its value at [σ]. The rest are coherences of ≡ (C1–C22 in `cone.rs`). |
+| `LamCU`, `betaCU`, `etaTri` | the same construction with given ends u, u′, where κ_z goes on through uniq(u ; π⃗, u, refl⃗) |
+| (T-lim) at a cone | Λ on cells of the legs' inverses |
+
+At a list apex V = ⟪A, B⟫ the arrow's multimap is (A, B, I ▸ C): T's entry and the coherence heads take the list's inputs one by one (heads keyed by arity). A coherence head over multimap nodes whose contraction leaves ≡ terms in its type is checked by (SLOT-coh) at its lowest maps, the ≡ levels above them being cells like any other there. `rw` steps inside a leg of a cone's `Lam` by Λ on cells with identities on the other legs; insertion closes a gap under `LamC` leg by leg; and hole filling knows β of a cone on paths.
 
 Inv of β and η is built by the rule. Inv of `LamC` with invertible legs is still (LAM-inv), a read of the legs' Inv. The audit names it "LamC (cone)", and slice 6 has to derive it.
 
-With `KLIM_SHEET` set, 65 of the 72 vignettes pass. The `Beta` reads in the corpus go from 144 to 118, and the rest of them are over diagrams with arrows (slice 2). The flag stays off until the corpus passes. These are left:
+**Plan for that piece of slice 6 (not built).** Inv(Φ) for Φ := LamC(m⃗) with every m_v invertible is (S-conj) from |U|, where U := uniq(c⃗, [c⃗′], E⃗) : [c⃗] ≡ [c⃗′] and E_v := e_v(c⃗′) ; ε_v⁻¹, ε_v the ≡ of Inv(m_v). What is needed is Φ ≡ |U|, which is uniqueness of cells into a cone, the sheet's (unit→) at a discrete cone. Its proof has four steps:
+1. **≡-uniqueness (EU).** Two ≡'s α, β : g ≡ f into the cone whose legs are ≡ are themselves ≡. This comes from Lemma W, w ≡ uniq(σ, k, e⃗(w)) for every w : [σ] ≡ k, by (ind) on w. Its base case needs uniq at the point e⃗(refl) of the space of morphisms, which is ≡ to the lift's cells only up to a path in a dependent fibre. So it needs dependent congruence of `Unit` in its cell arguments: (ind) on the first cell, then on the second, each with an explicit base, using the transport's (coh-β).
+2. **Multimap η.** For c : (V, I ▸ L), Σ_c := [T; [A_v, c ; π_v]] ∘ υ_m ≡ c, by T's (unit) and the cone's uniq.
+3. **(unit→).** For θ : f → f′, LamCU(f; f′; θ ▹ π⃗) ≡ θ. This is (arrow)'s (unit) at θ̂ := [f, f′, θ] with its legs, step 2, and EU for the κ's.
+4. **Inv.** Φ ▹ π_v ≡ |U| ▹ π_v by betaC and the lemma Lk at U. Then (unit→) at both, and congruence of LamCU in its legs, which is (coh′) since the legs do not depend on one another.
 
-1. **β of Λ on cells (`betaC`) at a cone** (vignettes 18, 25, and 41 through its import). Write Φ := LamC(m⃗) = mv(σ[i], κ₀, κ₁). Then Φ ▹ π_v ≡ mv(σ[i] ▹ π_v, κ₀ ▹ π_v, κ₁ ▹ π_v), and mv(σ[i] ▹ π_v, E_v(x₀), E_v(x₁)) ≡ m_v. The second follows from the coherences of E_v at the cell i and from (arrow)'s cell κᵢ. What is missing is the lemma (uniq(σ, k, e⃗) ▹ π_v) ; e_v ≡ e_v(σ). It comes from (unit) at the type of that ≡, and its value at [σ] is (unit-β).
-2. **`LamCU`, `betaCU` and `etaTri` at a cone** (vignette 45). These are the same construction with given ends u, u′, where κ_z goes on through uniq(u ; π⃗, u, refl⃗).
-3. **A list apex** (vignette 25). When V = ⟪A, B⟫, the arrow's multimap is (A, B, I ▸ C), so T's entry and the coherences take the list's inputs one by one.
-4. **`rw` inside a leg of `Lam`** (vignette 21) and **insertion under `LamC`** (vignette 44). Both need the rewriting and insertion steps to know `liftS`.
-5. **Holes in `LamC`'s ends** (vignette 17).
+The same (unit→) gives η_f ≡ LamCU(β⃗), the claim vignette 45 used to make syntactically (review of PR 4052).
+
+*Progress on step 1.* The probe `project-files/scratch-checker/cone-unit-arrow-probe.ktt` checks the dependent congruence of `Unit`, the cells ex(w) of an ≡ w (one (ind) each), and Lemma W. So EU holds in the fibre form: α ≡ β whenever ex(α) and ex(β) are joined by a path in the fibre. What is left for step 3 is to compute ex at the κ's of `LamCU` and at the ≡ that steps 2 and (arrow) give. That needs a transport lemma for ex along an ≡ of the end, the cone's lemma Lk in the fibre form, and the legs of step 2's ≡, where T's (unit) enters. This is a long chase of the kind betaC needed, roughly twice its size. It is parked behind slice 5, which removes more reads.
+
+The corpus passes in both modes (75's (T-lim) check fails under `KLIM_LEGACY`, as it should). Label reads over the corpus go from 437 to 386: `Beta` 144 → 118, grpd₁ at a former 44 → 27, `LamCU` 28 → 21, `LamC` 28 → 26 plus 14 "LamC (cone)". Vignette 45's old check that η_f is syntactically `LamCU` of the β cells is now a check that the two are parallel. The `Beta` reads left are over diagrams with arrows (slice 2); next are slices 2, 4, 5 and 6.
 

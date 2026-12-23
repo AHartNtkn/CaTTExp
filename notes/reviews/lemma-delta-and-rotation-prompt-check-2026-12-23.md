@@ -1,6 +1,6 @@
 # Check of the repaired Lemma Δ and of the rotation prompt (PR 4034)
 
-*2026-12-23. Thread "Check kernel derivations and decidability", at the coordinator's request. This is a second look after the collapse test (`rotation-prompt-collapse-test-2026-12-23.md`). By hand, argument level. It covers Lemma Δ in `iterated-spans-and-morita.md` §5.2, step 1, and `conjectures/outbox/rotation-in-iterated-segal-en.md`, Known 2, 3 and 6.*
+*2026-12-23. Thread "Check kernel derivations and decidability", at the coordinator's request. This is a second look after the collapse test (`rotation-prompt-collapse-test-2026-12-23.md`). By hand, argument level. It covers Lemma Δ in `iterated-spans-and-morita.md` §5.2, step 1, and `conjectures/answered/rotation-in-iterated-segal-en-prompt-2026-12-23.md`, Known 2, 3 and 6.*
 
 ## 0. Verdict
 

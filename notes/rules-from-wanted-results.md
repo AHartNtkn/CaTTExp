@@ -51,7 +51,7 @@
 
 **Anthony's suspicion is right.** Most of what my set does not have was added so that some other rule could be stated or proved. About half of it is already planned to go. The comparison adds these, all unchecked:
 
-1. **The binder of BREP is not needed** (§4.1). Limits and initial models are enough. The binder was chosen on 2026-12-15 because it makes one schema out of two. Its price is a premise over a variable model, the cone rule, and a β rule that says every open term is natural in models. I found no wanted result that uses this. It is the largest accumulation left.
+1. **Limits and initial models can be one rule that names the first or the last structure of a signature** (§6). With one more clause, naturality of every open term (§6.2), it is as strong as BREP, and it gives coinductive objects too (§6.3). *An earlier version recommended dropping the naturality, because it is hard to prove and no listed result uses it. Neither is a reason (Anthony, 2026-12-23). That recommendation is withdrawn.*
 2. **(coh′) and (coh) are one rule** (§4.2, corrected).
 3. **The conditions on directed cells in (SLOT-coh) are no extra clause** (§4.3). Those instances come from the ordinary coherence rule by currying, and the condition is part of one definition of pasting context.
 4. **`trunc n` is one statement for all n**: a diagonal is invertible (§4.4).
@@ -85,7 +85,7 @@
 | "X and μΔ carry a datum only when X is unbased …" | unneeded | a remark about which datum was declared |
 | filler tables, (FIL) | unneeded, planned | a cone is written as a context. Descent will have fixed arities (`descent-from-algebras.md` §3.2a), so it needs none either |
 | the program that computes shapes, in the trusted base | shrinks | what is left to compute is the type of a cell of model morphisms, "moved along the earlier cells". That is one instance of (coh) per entry, as the draft says. The exact term is open there |
-| the binder: Λ_Δ, π_σ, (BREP-cone), β over Γ, Δ | unneeded | §4.1. **New** |
+| the binder: Λ_Δ, π_σ, (BREP-cone), β over Γ, Δ | can be restated, with its strength kept | the clauses (lift) and (nat) of §6.2. **New** |
 | "Φ = X_i" in (BREP-cone) | unneeded | goes with the rule |
 | (higher) | derivable, planned | `brep-without-higher-cells.md` §2, unchecked |
 | (shape), (shape-η), in the draft only | needed | it relates a directed cell between multimaps to a multimap with an input ⟦D¹⟧. Without it a limit says nothing about directed cells, so a comma object does not classify lax squares |
@@ -120,6 +120,8 @@ So these two are not a list that will grow by itself. They are the cases n = 0 a
 ## 4. The proposals
 
 ### 4.1 Limits and initial models, without a binder
+
+> **Superseded by §6.2.** This section drops the naturality of open terms. That loses something true, so it is not recommended as it stands. It is kept for the comparison of the rules.
 
 ```
 limits           ∀Φ : ⋆,  π : Φ(∀Φ)
@@ -258,7 +260,7 @@ At sign − these are Λ, π ∘ Λc ≡ c and (uniq) of §4.1: that [σ] is a m
 *What is not symmetric.*
 - The kernel has no duality that turns one sign into the other. Function objects exist for ⊗ on one side only. So neither half gives the other, and the sign is part of the rule.
 - Sign + may need a base (§4.6). The mirror image would be a cone with an entry whose source is over Γ, such as a point of the apex. No use of it is known, so it is left out.
-- At sign − a target could also contain X. That would give coinductive objects such as streams. No wanted result needs it as a rule, since the streams in use are derived (`coinductive.md`).
+- At sign − a target may also contain X. That gives coinductive objects such as streams: §6.3.
 
 *What it saves.* One notion of signature, structure and morphism in place of two, and three rules in place of six. The type of a morphism is computed by one program for both signs.
 
@@ -283,22 +285,78 @@ An ordinary limit of the kernel has a finite diagram. "All models" is not finite
 - Put Λc := c[η]. The naturality cell at the morphism rec_σ : η → σ is c[η] ; rec_σ ≡ c[σ].
 - For the second part take the generic model for the variable one. This gives f ; rec_η ≡ g ; rec_η, and rec_η ≡ 1 by uniqueness. ∎
 
-So the legs, the factorisation, β and uniqueness are all there. (BREP-cone) is uniqueness of rec. The one difference is the premise: BREP does not ask for the naturality cell, and its β asserts it for every open term. For a term built from the entries of Δ and from `lim` expressions the cell can be constructed (`ad-hoc-primitives.md` §2.2). For a term that passes through X\X it cannot in general, and there BREP rests on parametricity.
+So the legs, the factorisation, β and uniqueness are all there. (BREP-cone) is uniqueness of rec. The difference is the premise: BREP does not ask for the naturality cell, and its β gives it for every open term.
 
-**The three designs.**
+**What the rule of §6 loses, exactly.** Let c be a term over Γ, Δ. BREP gives, for every morphism of models h : σ → τ, a cell c[σ] ; h ≡ c[τ]. The rule of §6 gives it only when it can be constructed from c.
+- *When it can:* c is built from the entries of Δ through `lim` expressions (`ad-hoc-primitives.md` §2.2).
+- *When it cannot be, in general:* c contains an opaque definition applied to the model, or passes through an object on which h does not act, such as X\X. In the second case a user can often prove it for the c at hand.
 
-| | Binder (BREP) | Two separate rules (§4.1) | One rule with a sign (§6) |
+*Example.* Let Δ be the signature of a monoid X. A user defines sq : X → X by x ↦ x · x and makes it opaque. With BREP every homomorphism h satisfies sq_X ; h ≡ h ; sq_Y at once. Without it this cannot be proved, since the body is hidden. The author of sq has to state and export the lemma, and so for every operation that is defined for all monoids.
+
+*Is it true?* Yes, at argument level: Theorem R (`theorem-r-proof.md`) proves it for sign +. An opaque definition is read through its body. A user cannot add an assumption about all objects, which is what could make it false. So it belongs in the kernel by the usual test: true, useful, and not available otherwise.
+
+### 6.2 The same rule, with naturality
+
+An open term is one more entry of the signature, and a morphism of structures respects it. This uses the formula for morphisms that is already there.
+
+```
+(form)     U_Σ : ⋆,   υ : Σ[U_Σ]
+(lift)     σ : Σ[A]                                   ⟹   [σ] : υ → σ  (first)     [σ] : σ → υ  (last)
+(unit)     [υ] ≡ 1,  as morphisms
+(nat)      Γ, Σ ⊢ c : (S ▸ T), or a cell between such terms,
+           h : σ → τ a morphism of structures         ⟹   c[σ] ; T(h)  ≡  S(h) ; c[τ],   and one level up for a cell
+```
+S and T are expressions on which a map acts. c may contain anything, opaque definitions included.
+
+**Uniqueness is derived.** [–] is itself an open term: over the variable structure it is a map U_Σ → X. For any morphism h : υ → σ, (nat) gives [υ] ; h ≡ [σ], and [υ] ≡ 1, so h ≡ [σ]. At the last structure it is the same with the arrows reversed. That this is a cell of morphisms is (nat) for the cells that make up [–].
+
+> **Proposition.** For the first structure, this rule and BREP at Φ = X with limits give the same.
+
+*From this rule to BREP.*
+- Λc := c[υ], and π_σ := [σ]. β is (nat) for c at the morphism [σ].
+- (BREP-cone) is uniqueness.
+- For uniqueness of Λ, let θ : f ; [X] ≡ g ; [X] over Γ, Σ. Then θ[υ] with (unit) gives f ≡ g, and (nat) for the cell θ says that this lies over θ.
+
+*From BREP to this rule.* (unit) and uniqueness are Proposition B.1 of `binder-representability.md`. For (nat):
+- Suppose first that S is over Γ and T = X. Then c[σ] ; h ≡ Λc ; π_σ ; h ≡ Λc ; π_τ ≡ c[τ], by β, (BREP-cone) and β.
+- For T a `lim` expression use BREP with that cone target.
+- For S over the sorts, work over a context with an object V, and add an entry w : V → S to Σ. It is allowed, since S is `lim`. The case before applies to w ; c, which has its source V over the context. Take V := S(σ) and the models (σ, 1) and (τ, S(h)). The result is c[σ] ; T(h) ≡ S(h) ; c[τ]. ∎
+
+So the rule keeps all the strength of the binder, and says apart what BREP says in one breath: the universal structure exists, and every term is natural. One premise is still over a variable structure, that of (nat). That is unavoidable, since the statement is about open terms.
+
+*For the last structure* (nat) is new. For c : W → T over a variable cone on W it says that c[σ] ≡ [σ] ; c[υ]: every term about a variable cone comes from the universal one. The argument for its truth is the same. A morphism h : σ → τ is read as the graph of h, a span from σ to τ with apex σ, which is again a structure. The relational reading of c on this span gives the cell. Theorem R is written for sign +, so sign − needs to be read.
+
+### 6.3 Coinductive objects
+
+**Yes, from the same rule.** Let the last structure be formed when every source is linear in X, with targets that may contain X:
+
+| | Sources | Targets |
+|---|---|---|
+| first structure | X occurs covariantly, `lim` | X occurs through limits, `lim` |
+| last structure | X occurs linearly | X occurs covariantly, `lim` |
+
+- *Limits:* the targets are over Γ.
+- *Streams:* X with hd : X → A and tl : X → X. The last structure is the object of streams, (lift) is corecursion, and uniqueness is coinduction.
+- *Automata:* X with out : X → A and step : E × X → X.
+- *Infinite trees whose branching depends on the label:* X with a : X → A and b : X ×_A E → X, for E → A with A a groupoid. These are not derivable now without descent (`coinductive.md` §4).
+
+*Why it is sound [argued, unchecked].* Let σ_i be a diagram of structures on X_i, and X the colimit of the carriers. Since S is linear, S(X) is the colimit of the S(X_i). The maps S(X_i) → T(X_i) → T(X) then give exactly one structure on X, and it is the colimit. So structures have colimits, computed on the carrier. The category of structures is accessible, because S and T are. A category that is accessible and has colimits is presentable, and has a last object. For the entries that are cells use S(X) ⊗ ⟦D¹⟧, which is linear too.
+- The spec's counterexample to final models (§9.3) has a source X ×_A E over a base that is not a groupoid. It is not linear, so it is excluded.
+- A constant source such as p : ⊤ → X is excluded too. That is right: a last pointed structure would be a different universal property.
+- *Conatural numbers,* X → ⊤ ⊔ X, have a target that is not `lim`. The argument only needs that T is covariant and accessible, so the condition could be wider. The same holds for sources on the other side, where the class `acc` was removed.
+
+**A signature may satisfy both conditions,** for example (X, s : X → X). Then it has a first structure, ∅, and a last one, ⊤. So the direction is chosen, and is not read off the signature.
+
+### 6.4 The designs, compared again
+
+| | Binder (BREP) | Two rules without naturality (§4.1) | First or last structure, with (nat) (§6.2) |
 |---|---|---|---|
-| Statement | every universal object is a limit, over all models of a signature | limits, and initial models | the first or the last structure of a signature |
-| Rules | form, leg, cone, intro, β, uniqueness | six | form, lift, uniqueness |
-| Premises over a variable model | yes | no | no |
-| μΔ is the limit over all models | the rule | theorem, for natural families | theorem, for natural families |
-| Recursion and its uniqueness | derived in about ten lines | the rule | the rule |
-| Naturality of open terms | assumed | proved for each term | proved for each term |
-| Soundness | needs parametricity of all open terms | does not | does not |
-| Wanted result that only this design gives | none found | none | none |
+| Limits and initial models in one rule | yes | no | yes |
+| Naturality of every open term | yes | no | yes |
+| Coinductive objects | no | no | yes |
+| Clauses | form, leg, cone, intro, β, uniqueness | six | form, lift, unit, (nat) |
 
-**I recommend the rule with a sign.** It keeps what was good about the binder, one notion for both. It drops only the assumption that every open term is natural.
+**I recommend the last one, once two things have been read:** that (nat) is true at sign −, and the soundness argument of §6.3. If (nat) fails at sign −, it can be kept for the first structure only, and the rule is still as strong as BREP.
 
 *A condition to add to §6.* The type of a morphism has to say how a boundary u moves along h. So the terms inside a signature may pass only through `lim` expressions and objects over Γ (`ad-hoc-primitives.md` §2.2). At sign − the terms on the side of the apex are the natural maps S(W) → S′(W).
 
@@ -361,7 +419,7 @@ For groups that are not trivial, the first structure of Σ_Γ has Γ as the loop
 | structure | contexts, substitution, definitions |
 | coherence | one rule with its comparison cell |
 | equivalences | (eqv) |
-| universal objects | one rule with a sign; (shape) |
+| universal objects | the first or last structure of a signature, with (nat); (shape) |
 | comparisons | (prod), (full) |
 | gluing | descent |
 

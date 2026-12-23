@@ -820,7 +820,7 @@ So the block is exactly closure of H_k under a pseudo pushout A ⊔_C B over Y w
 1. *(K2) with a parameter U.* The alternating sequence must be internal: an ℕ-indexed family whose j-th term is a free fibration on a map built at step j − 1. Over ℕ this is a recursion into fibrations. The kernel has no universe, so it must be presented as one INIT object over ℕ × A ⊔ ℕ × B, as for 𝔻 → ℕ. This is the step most likely to fail.
 2. *(K3) totals.* The factorisation "cocartesian lift, then vertical" at every level needs the recursive variance of (CF-hom). Its cartesian levels may need DESC^∘'s base change (derivable, `kernel-duality.md` §5).
 3. *(K1) (⇐).* This needs (GLB-Σ) for the tail premise of SUB-uni, which W3 of the globe-tests check asks to be stated there.
-4. Whether the zig-zag colimit agrees with the fibrewise localisation that (LOC-fib) inserts. For colimits along preserving maps, no localisation should be needed (source-variable response, formula (2): the forgetful functor preserves these colimits). Argued 2026-12-23, unchecked: `localisation-from-descent.md` Corollary C.
+4. Whether the zig-zag colimit agrees with the fibrewise localisation that (LOC-fib) inserts. For colimits along preserving maps, no localisation should be needed (source-variable response, formula (2): the forgetful functor preserves these colimits). Yes: `localisation-from-descent.md` Corollary C.
 
 **For the request.** If (K1)–(K3) survive a check, the k-cores reduce to the low-core comparisons uniformly in the dimension. The request's second question would then become a check of this route. Until then, the request should offer the pseudo constructor and this route, and keep the question open.
 

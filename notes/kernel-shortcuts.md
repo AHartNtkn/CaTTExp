@@ -27,6 +27,7 @@ These have a checked derivation, or are only a second name, and no kernel rule h
 | (tr-cc) | from (tr-lift) at every distinguished cell, §4 | `detection-rules-check` |
 | fillers computed by the kernel | nothing to derive: they are supplied in filler tables, `displayed-fillers.md` | `displayed-fillers-check`, `displayed-fillers-second-reading` |
 | (DESC-cc), and (DESC_{k+1}) for all maps at μ = all | from (DESC_{k+1}) at cocartesian θ and (DESC-univ), §4.1 | `descent-rule-set-b-check` |
+| (LOC-fib), at both variances | `localisation-from-descent.md`, from descent at the opposite variance, (FIB-tr) and a certificate. (DESC-univ) therefore stays at both variances | `localisation-from-descent-check` |
 | `tgt` evidence, the graded target clause of gap marks | `components-test.md` Theorem C, `inner-gap-without-globes.md`; it uses (EQ-pt), so the two marks (CONN) stay primitive | `components-test-check`, `inner-gap-and-cart-check` |
 | (GLB) at a generic numeral, on both parameters, with 𝔻 → ℕ | `inner-gap-without-globes.md`. (GLB) is now the two premises X := U and X := U ⊗ ΣA | `inner-gap-and-cart-check` |
 | (mark), (DES), dλ, dρ, (LAM-inv), (FULL-inv), (GLB-Σ) | second names: (S-mark), (S-proj) at `inv`, its evidence, (LIFT-inv) at two rows, (GLB) at one X | by definition (spec §§3.3, 3.9) |
@@ -39,8 +40,6 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 
 | # | Item | Derivation, and is it checked | Used as a premise by | Removing it takes | Lost |
 |---|---|---|---|---|---|
-| 3 | (LOC-fib), at both variances | `localisation-from-descent.md`, from (DESC-univ) at the other variance, (FIB-tr) and a certificate. **Unchecked** | nothing | nothing once checked: it becomes a derived rule of the sheet's §11 | nothing |
-| 4 | At v = −: (DESC-univ) | `truncation-from-homs.md` §8.4, spec §9.2. Argued; `kernel-duality-check` F3. It uses (LOC-fib), so it excludes 3 | nothing | – | kept if 3 passes its check: one of the two is needed |
 | 5 | Gap marks `mix(P\|Q)`, with (MIX-intro), (source), (closure), `intro`, `conj`, `cut` | t mix(P\|Q) iff the one square □_t is `inv`: Lemma M, `object-mark-certificates.md` §5. Checked | A\ᵐC, (C1′), the marked cotensor of ch. 9 | a definition mix(t) := □_t inv, and a way to declare that a given term is `inv`. BREP entries and hypotheses can now mark only a new variable. (C1′) must then be restated with □ | nothing, if (target) at (p, q) ≠ (1, 1) is kept or derived |
 | 6 | (a′) | κ_n has explicit inverse data by (CEN), `residual-beta-gap.md` §§3, 3.3. (CEN) was repaired after `cen-check`. The repair was reread by its author on 2026-12-23 (§3.4 there: it matches the check's repair, and two points are added). An independent reading is pending. §3.4 also derives κ_n's *mark* by inv-intro evidence | no derivation uses the mark | the recheck of (CEN), then elaborator work: write inv(κ_n; …) where a user term needs it | the short mark `!` on user terms with κ_n. The evidence is accepted wherever `inv` is asked for |
 | 7 | `!` and `can`, `inv(e)`, `dinv` | the same clauses twice, once as a judgment and once at evidence: `can` with every argument `!` is (OP-inv), (INV-fac), …; `inv(e)` is (INV⇒PS); `dinv(e)` is (DES-inv) | everything that asks for a mark | a definition: one judgment "t P by e", each clause stated once with evidence for its arguments, and `!` as notation for the evidence that a search over subterms finds | nothing. The search is syntax-directed, so either form is decidable |
@@ -49,7 +48,6 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 | 10 | (SLOT-coh) beside (SLOT-coh⊗) | the case J = pt, `slot-coherence.md` §2.8. Stated there in one line; the two side conditions have not been compared clause by clause | all of ch. 8 | a definition: state one rule over Π ⊗ J with J = pt allowed | nothing | **Settled 2026-12-23:** (SLOT-coh⊗) is removed. Its only use, the (HR) cells, is built from the kernel forms (`hr-without-a-rule.md`, S96).
 
 **Recommendations.**
-- **3: remove** once checked. Then (DESC-univ) at v = − is primitive (4).
 - *Descent* is in its form B since 2026-12-23 (§4): (DESC₀), (DESC_{k+1}) at cocartesian θ, (DESC-univ).
 - **5: remove as a judgment of its own.** `mix` becomes notation, and three evidence forms and three rules go. The work is to let a declaration mark a term.
 - **6: remove** once (CEN) has been rechecked. The reason given for keeping it was shorter user terms, which is not a reason for a kernel rule.
@@ -207,7 +205,6 @@ This also answers the objection in spec §3.3 that a proof of (DES-inv) by inv-i
 |---|---|
 | the terms of (T-init) and (T-hom-pt) in the elaborator | "Build a runnable kernel checker and dogfood proofs", requested |
 | 2 | "Derive groupoid marks from the core" |
-| 3, 4 | "Rewrite the kernel summary sheet" (`localisation-from-descent.md`); the coordinator assigns a check |
 | 5, 7 | "Settle the kernel mark judgment" |
 | (S-coh₁) | "Find unbiased rules for the kernel" |
 | 6, 10 | "Settle chapter 8's multimap judgment" |

@@ -180,22 +180,23 @@ conditions = [
 
 [[rule]]
 name = "sources over the apex"
-read = "fba0342e3769"
+read = "f6f5575e1978"
 proof = "notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md"
 proves = "**The proof of the claim.**"
 where = ["is *linear* or an *inversion*"]
 conditions = [
   { proof = "*Where linearity is used:* only in", rule = "its source is built from exactly one occurrence of W or X" },
-  { proof = "so it has to be mentioned", rule = "the source displays the `grpd_1` datum of K, and W is an object over K" },
+  { proof = "so it has to be mentioned", rule = "and W is an object over P" },
+  { proof = "every cocartesian fibration of (∞,∞)-categories is exponentiable", rule = "N → P a fibration, of either variance", in = "notes/reviews/wanted-rows-derivations-check-2026-12-23.md" },
   { proof = "For globular pasting contexts this collapse exists, because sources and targets are variables.", rule = "for a globular pasting context Θ and a cell t", in = "notes/reviews/wanted-results-and-core-2c-check-2026-12-23.md" },
 ]
 
 [[rule]]
 name = "naturality along a model morphism"
-read = "6d5d63d96692"
+read = "185f71d7dac1"
 proof = "notes/reviews/lemma-n-check-2026-12-23.md"
 proves = "**The lemma holds, and there is no circle."
-where = ["That naturality is derived."]
+where = ["That naturality is derived for every term"]
 conditions = [
   { proof = "**h has to be a morphism over the base model.**", rule = "It is a map over the base model." },
 ]

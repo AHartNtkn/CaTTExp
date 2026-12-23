@@ -11,7 +11,7 @@ Let K be a groupoid and F → K any family of ω-categories. There is an object 
 3. every object of B is merely equivalent to some j(k);
 4. **maps I → B are the fibrations E → I each of whose fibres is merely equivalent to some F_k**, for every object I.
 
-*Example.* K = ℕ and F = Fin: B is the category of finite sets. With F the family of the ordinals [n], B is the simplex category without a list of its relations. No universe is used: B is made from the given family only.
+*Example.* K = ℕ and F = Fin: B is the category of finite sets. With F the family of the ordinals [n], the homs of B are the posets of monotone maps. The (∞,1)-core of B (`k-core-by-classifier.md`, k = 2) has the sets of monotone maps as homs. It is the simplex category, without a list of its relations. No universe is used: B is made from the given family only.
 
 **What stops a stronger version.** Fun is the function object for ×, so natural transformations are pseudo. With lax transformations there is no such object. For lax α : f ⇒ f′ and β : g ⇒ g′, the two composites of α and β differ by a cell that need not be invertible, while inside an object of the kernel interchange holds. So this is a fact about ω-categories, and not a missing rule.
 

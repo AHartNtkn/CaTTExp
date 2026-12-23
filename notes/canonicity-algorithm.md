@@ -388,7 +388,7 @@ So s(m(a₁, …, aₙ)) reduces, without the inverse data l, by:
 1. the β of the recursor of ⊗ at m;
 2. the residual β, only when there are side inputs to curry away (at (D¹, D¹) with no sides it does not occur, §7.6.1);
 3. at each aᵢ, the β of (shape) at the generator, which by induction on dim aᵢ is the (arrow) β at i;
-4. coherence letters from the padding of proof notes §2 (operations, from (D², D¹) on, §7.6.2), and (coh′) transports, which enter only through the collapse of §4 there, from (D¹, D²) on.
+4. coherence letters from the padding of proof notes §2 (operations, from (D², D¹) on, §7.6.2), and (coh′) transports: face moves along β cells in every case from (D¹, D¹) on, and unit-cancellation transports, which enter only through the collapse of §4 there, from (D¹, D²) on (V-1).
 
 The value is e_a⃗, together with the coherence letters of the padding (E2).
 

@@ -83,7 +83,7 @@ Nothing to flag.
 - *Covariant expressions.* F ::= K | X | ⊤ | a limit of F's | A\F | F/A | A\ᵐF | μΣ′. This is a grammar test. The condition on μΣ′ (first, X in its sources only) is the same test applied to Σ′, recursively on its size, plus a free-variable scan.
 - *`lim`* is the same grammar without μΣ′. *First* asks that every target is `lim`. It is a scan.
 - *Linear* is a grammar: X, S ⊗ K, K ⊗ S, K × S, N ×_P S, |S|, |S|_k, with S linear and K over Γ. *Last* asks that in every entry exactly one source is linear and the others are over Γ. That is a count plus a free-variable test.
-  - **P7.** "N → P a fibration over Γ" is a property witnessed by data, Fib(P) of sheet §7. So the source N ×_P S displays the fibration datum (α, o, a, t, i) of N → P, as an argument, or N → P is restricted to terms whose datum is a fixed term: the free fibration cod : T Y → X, a base change, a projection. This is the same repair as P3.
+  - **P7** (*withdrawn, S126, PR 3679*). It asked for the fibration datum of N → P to be displayed in a source N ×_P S. The primitive source is now the lax pullback N ↓ X or X ↓ N along any map, a fixed last structure, so nothing is displayed. A source N ×_P X is the derived rule (ext) of sheet §11, whose term takes the fibration as an argument, as any derived term does.
   - "S lies over P by an earlier entry" names the entry. It is a lookup.
 - *Both first and last.* A signature can be both, and then (lift) has two possible types. **P8.** So the term displays the direction, μΣ or ∀Σ, as the draft's notation already does. With it the type of [σ] is determined.
 - *The morphism type.* T(h) follows the grammar of T: h_X, 1, composition at a cotensor, [–] at μΣ′, and Λ of the cone at a limit. The cell h_u is h_d at an entry, an identity over Γ, the pasting of its arguments at a composite or coherence (one coherence instance, which the program writes after naming the ends), and **nat_u(h) in every other case**. So no term body is read, and an opaque definition is no obstacle: this is the (nat) form of C2. The program is a function by recursion on (position of the entry, size of its target), where "[–] at μΣ′" recurses into a smaller signature. Its output is one expression, so types are unique.
@@ -112,7 +112,7 @@ These are not rules, but they are read by the checker when it checks a signature
 |---|---|---|
 | (lift), (unit) for arrows into a limit | yes for the premise m, once the move is said to be h_u. **No, as written, for the conclusion [κ, m] ; υ_r ≡ m and for (unit)** | **P9** |
 | Cell entries at another source or in another gap, read as operations S(X) → [⟦Dʲ⟧, T] | yes, if the signature is written in that form. The test "source X, gap after X" is a scan | **P10** (wording) |
-| `grpd_k` datum on carriers; linear sources X and N ×_P X only | yes. The datum's entries are compared literally with Inv(ev_k) at the displayed k, or with its vertical form over B. N ×_P X displays the fibration data (P7). A × X uses a fixed datum of A → ⊤ | — |
+| `grpd_k` datum on carriers; linear sources X and N ×_P X only | yes. The datum's entries are compared literally with Inv(ev_k) at the displayed k, or with its vertical form over B. X.N is a lax pullback N ↓ X or X ↓ N along any map, a fixed last structure, so nothing is displayed (S126) | — |
 | (prod) | yes. One symbol for each n, with n displayed. Its map is the lift of the projections, which use the inverse from (prod) at n = 0, so the type of the symbol at n names that earlier term. That is allowed, as for opaque definitions | — |
 | New Fib(X) with ℓ, c, Inv(P) | yes for Fib(X) itself, given that "the cell from c" in P is a fixed formula. **No, as written, for a map of fibrations stated by c_h** | **P11** |
 | Descent as (universal) and (effective) | yes, once the three "canonical" maps are written as terms in the symbols' types | **P12** |
@@ -132,7 +132,7 @@ These are not rules, but they are read by the checker when it checks a signature
   - The point itself needs a move, since T h ; pr′ ≡ pr ; h holds only by a lift cell.
 
   **Repair: use the lift form,** which `fibrations-by-lifts.md` §1 already calls "the one to encode": ℓ ▹ h is a lift of φ := |pr ◃ s| ; (uni ▹ b), with its own displayed Inv(P_h). Every type in it is literal (ℓ ▹ h : pr ; h → α ; h, g := pr ; h, f := cod ; b), and no inverse is applied.
-- *Sources N ×_P X* display a Fib datum, which now includes j. The data of A → ⊤ and of D → ℕ ("every map to a groupoid is a fibration") are fixed library terms in the new form. **They have to be written once in that form;** the old (α, o, a, t, i) terms no longer typecheck. The checker searches for nothing.
+- *(Superseded by S126: the primitive source is a lax pullback with no data, and N ×_P X is derived by (ext).)* *Sources N ×_P X* display a Fib datum, which now includes j. The data of A → ⊤ and of D → ℕ ("every map to a groupoid is a fibration") are fixed library terms in the new form. **They have to be written once in that form;** the old (α, o, a, t, i) terms no longer typecheck. The checker searches for nothing.
 
 **P12. Descent.** The arities are fixed. Fib^v(S) is a displayed telescope, and L_≡(h), L_→(h) and the map to S are fixed μ-terms. The vertical arrows of E₀ are [⟦D¹⟧, E₀] ×_{[⟦D¹⟧, A]} A, and "Inv of the square of m" is the `mix` label. But the types of the two symbols mention three maps that the sheet calls canonical:
 1. L_T(t) → E in (universal);
@@ -236,7 +236,7 @@ The table is decided by looking at the types of the entries, and only at them. F
 1. It reads the shape (S₁, …, Sₙ ▸ T) from the entry's type. For a cell r : u → v or u ≡ v, it reads the shape from the type of u, which is unique.
 2. **First entry:** T is literally a carrier of Δ.
 3. **Last entry:** exactly one Sᵢ is a carrier Y of Δ, or the extension Y.N.
-   - Y.N is written N ×_P Y, with the entry q : Y → P named and the fibration data of N → P given as a tuple. That tuple is checked against Fib^±(P) by ordinary typing, and trying both variances is a finite test.
+   - Y.N is N ↓ Y or Y ↓ N, with the map n : N → P over Γ and the entry q : Y → P named. It is a fixed last structure, so no data is displayed and nothing is searched (S126, PR 3679). A source N ×_P Y is the derived rule (ext) of sheet §11, which the checker sees only expanded.
    - Every other Sⱼ is fixed. "Fixed" means that no carrier of Δ occurs free in it, and no carrier of a signature that encloses Δ.
 4. **Open places:** each holds an F of the grammar. For μΔ′ and ∀Δ′ the same test runs again on Δ′, with the outer carriers allowed only in Δ′'s open places. This is recursion on the size of the expression.
 5. **Generated entries:** the entries p and o_d of a carrier "over B" are not written by the user. They come from the notation `d : S⃗ → X over w`. The checker generates them, with o_r as a fixed formula ("moved along the cells o" is a recursion on u). The table applies to what is written. So "p and o are the only parts that end in an object over Γ" is a fact about this generation, not a test.
@@ -348,7 +348,7 @@ So the verdict is the same with set B: decidable, types unique. The derived (gen
 | P4 | relative `grpd_k` | display the datum; the four cases become derived constructions of it |
 | P5 | inverse entries of form (iii) | say that monicity is displayed, or name the maps with a fixed monicity proof (today d_C) |
 | P6 | (full) | write the `grpd_1` datum of G into the arity |
-| P7 | linear sources N ×_P S of the first-or-last rule | display the fibration datum of N → P, or restrict to terms whose datum is a fixed term (as P3) |
+| P7 | linear sources N ×_P S of the first-or-last rule | **withdrawn (S126)**: X.N is a lax pullback along any map, and N ×_P X is derived by (ext), whose term takes the fibration as an argument |
 | P8 | (lift) when Σ is both first and last | write the direction, μΣ or ∀Σ |
 | P9 | (lift), (unit) for arrows into a limit | **settled**: the clause is now derived in sheet §11, and the faces are definite terms f ; υ_r⟨p⟩ by (nat) by contraction (§4.8) |
 | P10 | cell entries at another source | written as operations S(X) → [⟦Dʲ⟧, T]; the checker does not convert |

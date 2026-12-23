@@ -100,7 +100,11 @@ Now let G be the pullback of El⁻ along c. It is a cartesian fibration over A �
 - *Canonicity and Theorem R* get shorter, since they have one variance to treat.
 - *The cost:* (universal)⁻ is short. (effective)⁻ needs the classifier, which is a long construction. A user who glues contravariant families gets terms that go through it.
 
+- *The kernel's self-duality.* The total dual sends (universal)⁺ and (effective)⁺ to the two rules here (`reviews/self-duality-today-2026-12-23.md`, E5). Without the sign, that the kernel is closed under the total dual is no longer visible in the rules. It becomes a theorem that rests on §§2 and 5.
+
 ## 7. What to check
+
+*Reader: "Verify the repaired inner interchange proof". The self-duality of the kernel depends on this reading too.*
 
 1. Lemma 1, that C₁ is a fibration and that Ψ is a map of fibrations.
 2. Lemma 4, that the proof of Proposition 5 of `fibrations-from-cells.md` covers R, with the extra entry.

@@ -1,6 +1,6 @@
 # Filtered colimits, finality for lax colimits, adjoints of lax transformations, recognition
 
-*2026-12-23, ledger S125 item H, second part. By "Check the strict inner interchange proof". Argument level, **unread**. "f then g" is the order of composition, written f ; g.*
+*2026-12-23, ledger S125 item H, second part. By "Check the strict inner interchange proof". Argument level, **read**: the derivations hold, with repairs asked for and not yet made. The remark on C/A in §3 is wrong, S in §2 has to be an object of arrows and not a set, and §§4, 5 prove less than the literature states ([check](reviews/filtered-colimits-finality-lax-adjoints-check-2026-12-23.md)). "f then g" is the order of composition, written f ; g.*
 
 ## 0. Outcome
 

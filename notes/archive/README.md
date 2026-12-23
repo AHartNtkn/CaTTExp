@@ -6,6 +6,7 @@ The text of an archived note is not maintained: it describes the design at the t
 
 ## Notes
 
+- [spec-chapter-3-marks-2026-12-23.md](spec-chapter-3-marks-2026-12-23.md): Spec chapter 3 as it stood with the mark judgment. The kernel has the type t ≡ u in its place since 2026-12-23 (S101).
 - [dcoh-non-ord.md](dcoh-non-ord.md): Lax functors into non-`ord` targets of uniform L. In the two-tier kernel every object is `ord`, and spec §9.8's support criterion is exact.
 - [design-ambiguity-map.md](design-ambiguity-map.md): Snapshot of open design questions on 2026-12-14. Replaced by `open-issues.md`.
 - [design-preference-audit.md](design-preference-audit.md): Audit of the 2026-12-14 spec against Anthony's stated preferences; its rows S38–S45 are done. The preferences themselves are in `stated-preferences.md`.

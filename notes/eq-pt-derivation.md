@@ -49,9 +49,9 @@ By (tr-cc), the vertical factors in d₀ l ≅ 1_{a₀} and d₁ l ≅ a are `in
 
 ## 2.1 Step 1′: monic maps to a groupoid
 
-*From §7 of the researchers' note `conjectures/outbox/g-abs-and-proof-relevant-schemes.md`; checked in `reviews/g-abs-section-7-check-2026-12-23.md` §1.*
+*From §7 of the researchers' note `conjectures/answered/g-abs-and-proof-relevant-schemes.md`; checked in `reviews/g-abs-section-7-check-2026-12-23.md` §1.*
 
-> **Lemma M.** Let m : M → U be monic, U with its `grpd_1` datum, and suppose that a generic point of U lifts through m. Then m is `inv`.
+> **Lemma GM.** Let m : M → U be monic, U with its `grpd_1` datum, and suppose that a generic point of U lifts through m. Then m is `inv`.
 
 *Proof.*
 1. Let C := (U ⊗ I) ⊔_{M ⊗ I} M, with ends a₀, a₁ : U → C and cylinder γ. U is a groupoid, so γ is a product family by the source clause of ch. 8 §8.1. Here U is on the left, so only cells of U in the last gap occur. At a generic point of U it is `inv`, since the point lifts to M, where the cylinder is collapsed. By Step 1, γ is `inv`, so a₀ ≅ a₁.
@@ -65,7 +65,7 @@ By (tr-cc), the vertical factors in d₀ l ≅ 1_{a₀} and d₁ l ≅ a are `in
 - Full faithfulness is stable under pullback. With lifts of both ends, the inverse of (FF) lifts a family of arrows, essentially uniquely, with its comparisons. Iterating with fixed boundaries does the same for higher cells, since D^{n+1} = ΣDⁿ.
 - A fully faithful map is monic. In the kernel pair, the universal equivalence of the two images lifts, with its inverse and cancellations. So the kernel pair contracts onto the diagonal. The same argument reflects invertibility for cells with lifted boundary.
 - Pseudo arrows with lifted ends lift too. Lift the underlying lax arrow. Each of its mixed comparisons has an invertible image, so it is `inv` by reflection, through (MIX-intro) with arbitrary parameters after currying. The marked arrow comparison is then the pullback of the two-end map.
-- A generic point lifts, so every U → W with U a groupoid lifts, by Lemma M.
+- A generic point lifts, so every U → W with U a groupoid lifts, by Lemma GM.
 - An equivalence over its base is `cocart`: the identity is, and (S-conj) moves the mark (E3).
 
 ## 4. Step 3: the interval
@@ -95,7 +95,7 @@ Let m : M → A be fully faithful and cocartesian, with generic points lifting. 
 
 *γ is `inv`.* (`reviews/g-abs-section-7-check-2026-12-23.md` §2.1, read and confirmed by "Check the strict inner interchange proof". It replaces an argument with (GLB-Σ).) Read γ as a family for the fibration A × P → A. By (tr-cc) over 1_A it is enough that γ is `dist`.
 - *Components.* A generic point of A lifts to M, and M ⊗ I is collapsed in P.
-- *Naturality.* The naturality cell N_γ is a family over V := [I, A], in the hom fibration over T := (A × P) × (A × P). Let U := Core(T) and V′ := V ×_T U. By the template of `primitive-rules.md` §2 it is enough that N_γ is `inv` on V′. The two ends U → A lift to M by Lemma M. So the universal arrow V′ ⊗ I → A has ends that lift, and it lifts to M by (FF). So the square of γ at this arrow factors through M ⊗ I → M, where the second I is collapsed, and it is `inv` as a family over V′.
+- *Naturality.* The naturality cell N_γ is a family over V := [I, A], in the hom fibration over T := (A × P) × (A × P). Let U := Core(T) and V′ := V ×_T U. By the template of `primitive-rules.md` §2 it is enough that N_γ is `inv` on V′. The two ends U → A lift to M by Lemma GM. So the universal arrow V′ ⊗ I → A has ends that lift, and it lifts to M by (FF). So the square of γ at this arrow factors through M ⊗ I → M, where the second I is collapsed, and it is `inv` as a family over V′.
 
 *Gluing.* Glue over A ⊗ I by lax DESC₀ with ends m and 1_A and transition m. Over M ⊗ I it is the constant cylinder on 1_M, since M ×_A M → M is an equivalence. DESC₁ applies to the equivalence of data. Glue with 1_M over the pushout P, and pull back along a₀ ≅ a₁. This identifies m with 1_A over A. Only the existence of the equivalence of the two legs is used.
 
@@ -120,11 +120,11 @@ The fibred hom maps of m are equivalences by (FF). This gives (CF-hom) and (CF-w
 Let S := ΣW, with poles s, t, projection q : S → I and defining cell φ : W ⊗ I → S. The fibres of q are the poles, and each pole is fully faithful, by (2) and (3).
 - *The family.* Glue a cocartesian P → S by DESC₀, with fibres ⊤ and W and transport along φ the identity of W. Over W ⊗ I the two families over W are 1_W and W × W → W, with transition the diagonal.
 - *The pullback.* P → I gives P → W^◁ by (2). Put E := P ×_{W^◁} J^◁, with i : E → P and p_E : E → S. A map f : D → P lifts to E exactly when its restriction D₁ → W lifts to J. So i is monic with end maps 1_⊤ and v. It is fully faithful: for a lax family D ⊗ I → P with lifted ends, (3) gives its upper part as the upper part of the target plus the cylinder on the upper part of the source, attached at time 1. The first piece lifts already, and the cylinder lifts by (FF) for v.
-- *p_E is cocartesian.* The hom and whiskering clauses restrict from P by full faithfulness. For (CF-1) take K := E ×_{S, src} [I, S]^♮, apply i to the start, take the chosen lift in P, and let l : K → P be its target. To lift l through i, lift k : A := K_{target t} → W, with A coloured by its source. At source t, A₁ ≃ J, and k is v up to the identity-transport comparison. At source s, A₀ is the object of pseudo arrows from s to t, which is a groupoid (E6), so k|_{A₀} lifts by Lemma M. Step 5 then gives A → J, which is the target lift of l on all of K. The lifted arrow comes from pseudo full faithfulness of i. Unit, counit and triangle restrict by full faithfulness.
+- *p_E is cocartesian.* The hom and whiskering clauses restrict from P by full faithfulness. For (CF-1) take K := E ×_{S, src} [I, S]^♮, apply i to the start, take the chosen lift in P, and let l : K → P be its target. To lift l through i, lift k : A := K_{target t} → W, with A coloured by its source. At source t, A₁ ≃ J, and k is v up to the identity-transport comparison. At source s, A₀ is the object of pseudo arrows from s to t, which is a groupoid (E6), so k|_{A₀} lifts by Lemma GM. Step 5 then gives A → J, which is the target lift of l on all of K. The lifted arrow comes from pseudo full faithfulness of i. Unit, counit and triangle restrict by full faithfulness.
 - *E6, A₀ is a groupoid.* A cell of A₀ has constant end cells, and its principal mixed comparison is `inv` by the product mark. Equivalently, `collage-rule.md` §8 Lemma 3, which uses no (EQ-pt).
 - *The transport.* Apply (FIB-tr) to p_E along the **lax** φ. The initial fibre is ⊤ and the final fibre J, which gives a : W → J. The comparison (tr-map) for i is `inv` by (tr-cc), because i carries `cc`: the lifts of E are those of P, so a cell of E is distinguished iff its image is (E5). So v a ≅ tr^P_φ ≅ 1_W. Monicity gives a v ≅ 1_J.
 
-The evidence is inv-intro at a, with the two cancellations oriented by (DES). The variable w was discharged by Lemma M or instantiated at a point already there. No step calls this argument recursively inside an evidence premise, and there is no induction on the height of W.
+The evidence is inv-intro at a, with the two cancellations oriented by (DES). The variable w was discharged by Lemma GM or instantiated at a point already there. No step calls this argument recursively inside an evidence premise, and there is no induction on the height of W.
 
 ## 8. Scope and evidence (A4, E7)
 

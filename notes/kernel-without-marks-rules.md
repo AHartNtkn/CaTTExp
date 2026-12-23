@@ -1,6 +1,6 @@
 # A kernel without marks: the rules, the surface, conservativity
 
-*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Continues `kernel-without-marks.md` (called **N** here). This is the draft of the spec change. **Checks, 2026-12-23, all with their repairs written in here and in N:** the basic rules (`reviews/kernel-without-marks-revised-check-2026-12-23.md`), strength (`…-second-check-…`), conservativity (`…-conservativity-check-…`), soundness in the two models (`…-soundness-check-…`), canonicity (`reviews/canonicity-without-marks-check-2026-12-23.md`), and the translation from marks (`reviews/marks-to-equiv-check-2026-12-23.md`). It is argument level throughout, except the lemmas in `rocq/Design/InvertibleCells.v`. The spec is changed next (§9). (P) is the proposed kernel, (M) the present one.*
+*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Continues `kernel-without-marks.md` (called **N** here). This is the draft of the spec change. **Checks, 2026-12-23, all with their repairs written in here and in N:** the basic rules (`reviews/kernel-without-marks-revised-check-2026-12-23.md`), strength (`…-second-check-…`), conservativity (`…-conservativity-check-…`), soundness in the two models (`…-soundness-check-…`), canonicity (`reviews/canonicity-without-marks-check-2026-12-23.md`), and the translation from marks (`reviews/marks-to-equiv-check-2026-12-23.md`). It is argument level throughout, except the lemmas in `rocq/Design/InvertibleCells.v`. The spec is changed since 2026-12-23. Where this note and the spec differ, the spec holds. In particular (GLB) became a lemma and (a′) left both kernels after this note was written. (P) is the proposed kernel, (M) the present one.*
 
 > **§5 checked 2026-12-23** (`reviews/kernel-without-marks-conservativity-check-2026-12-23.md`). Theorem 5.1 holds under two more assumptions: no label `mix` that depends on b or c in the motive of (ind) (C1), and fibration types in contexts only about variables (C2). The direction open in §5.3 is in `marks-to-equiv.md`: argued except for nested binders whose reasons disagree.
 
@@ -11,7 +11,7 @@
 - **(SLOT-coh) with `inv` cells** follows from (SLOT-coh) without them, by (ind), when the type contains no earlier instance of the `inv` form (§4). For all types it follows if the side condition may read `ind`, which extends the coherence rule. Until that is settled the `inv` form stays. (SLOT-coh⊗) has left the kernel (S96, 2026-12-23).
 - **Conservativity** holds in both directions between (P) and the form of (M) in which terms display their evidence, for statements whose types contain no marks, inverses, `ind` or FULL, on the part of each kernel that §5.2 names. For (M) exactly as it stands, one direction holds, and the other holds except at nested binders whose reasons disagree (§5.3).
 - **The surface** can stay as it is: `f : a → b` with the attribute `inv` on declarations, and `f⁻¹` (§6).
-- **What stays** that the first version of N had as gone, or did not mention (§§2, 7): the labels on signature entries, a label for the gap mark on the diagram of A\ᵐC, (GLB), and (CONN).
+- **What stays** that the first version of N had as gone, or did not mention (§§2, 7): the labels on signature entries, a label for the gap mark on the diagram of A\ᵐC, and (CONN).
 - **The soundness argument for ≡** (`kernel-soundness.md` §55.3) fits these rules, with one step to correct (§8).
 
 ## 1. Syntax
@@ -21,7 +21,7 @@ A, B ::= ⋆ | t →_A u | t ≡_A u
        | Cocart_T(p) | Cart_T(p) | Dist_{p,e}(χ) | DistPres_{e,e′}(h) | CC_{e,e′}(θ)    fibration types (§3); B is not one
 t, u ::= … as now, without πᵢ(t; e) …
        | refl_a | ind(A; d; b, c) | comp(A; d)
-       | path(t; w) | path°(t; w)                                           w a witness: coh, cmp, lift, data, const, glb (N §1.1)
+       | path(t; w) | path°(t; w)                                           w a witness: coh, cmp, lift, data, const (N §1.1)
        | Full(L; x. Π) | pr(q) | …
        | πᵢ(e) | inst(e; δ) | fib_j(𝒞; σ)                                    projections, instances, certificates (§3)
 Γ    ::= ε | Γ, x : A                                                        no marks
@@ -68,7 +68,7 @@ Notation. **Inv(t) := (c : a ≡ b, d : |c| ≡ t)** for t : a → b, and □_t 
 | (PAR): "entries not marked `inv`" | "entries without the label `inv`" | same |
 | (BREP-form, -leg, -cone, -intro, -β), (higher) | the same. β, cone_h, u, w are arrows with the witness `cmp` | same |
 | (BREP-mark) | the legs at the computed entries: an element of Inv(leg_r) at a label | same |
-| μ in lim^μ, colim^μ | stays: it says at which variables, of positive dimension, the cone has the entries of Inv. Cells of cones θ : R u → R u′ too, in (LIFT) and (higher): the component of θ at a labelled variable comes with its element of Inv, also when θ is directed, since Φ(W ⊗ Dᵏ) is computed with its labels | stays |
+| μ in lim^μ, colim^μ | stays: it says at which variables, of positive dimension, the cone has the entries of Inv. Cells of cones θ : R u → R u′ too, in (LIFT) and (higher): the component of θ at a labelled variable comes with its element of Inv, also when θ is directed, since Φ(W ⊗ Dᵏ) is computed with its labels. A variable declared `inv` in an index today counts as marked. It becomes a labelled arrow variable, with the same cones and the same descent data. The premise that γ(v) is `inv` is dropped, and F and G keep the label | stays |
 | `mix` on the diagram of A\ᵐC | stays as a label (§7) | stays |
 | (FULL-form), (FULL-mark), (FULL-uni), (FULL-lift) | N §1.2, for Π a list of Inv(cᵢ(x)) and fibration types | same |
 | (G-abs) | the same. Its standing constraint (spec §6.10) is restated, since it speaks of marks: a rule may read a term at a point variable of a groupoid point by point **only if the type of the term is a property**. Inv(t) for a given t is one, and a bare a ≡ b is not (R8 of the second check has a counterexample) | same, restated |
@@ -88,14 +88,14 @@ Notation. **Inv(t) := (c : a ≡ b, d : |c| ≡ t)** for t : a → b, and □_t 
 | (SLOT-coh), `inv` cells in any slot | the same. `inv` is a label on an arrow variable x of the planar context, and σ comes with an element of Inv(x[σ]) for each. Derivable in part (§4) | stays for now |
 | (SLOT-coh), directed cells in last slots | the same | stays |
 | (SLOT-coh⊗) | no longer a rule (S96, 2026-12-23) | gone, in both kernels |
-| (A1), (C1′), (a′), (CONN) | the witness `const` | same |
+| (A1), (C1′), (CONN) | the witness `const` | same |
 | `mix`: declared, (closure), (cells), `intro`, `conj`, `cut` | Inv(□_t), Lemma M | derived |
-| (MIX-intro) without (GLB) | the premise at the evaluations | derived |
-| (GLB) | the witness `glb` for □_t | stays |
+| (MIX-intro) | the premise at the evaluations | derived |
+| (GLB) | a lemma (spec §3.9) | derived, in both kernels |
 | the graded target clause | derived, as in spec §8.1 | derived |
 | fill_C, ctr_C of `trunc n` | the same data | same |
 
-**Count.** Gone or derived: ten closure rules for `inv` and `ps`, the clauses for gap marks except (GLB) and (CONN), the evidence forms for closure, substitution and projections, (opq-mark), (BREP-mark), the exception to syntactic equality and the exception in (coh). New: the type ≡, refl, and (path). Labels stay at three kinds of place, where they compute a context and are read by no rule about a term: the entries of a signature, the index of a limit or colimit, and the cone target of A\ᵐC. **One marked context form remains:** `inv` on a cell variable of a planar pasting context, which the side condition of (SLOT-coh) does read (§4). One clause of (ind) is primitive and is not a consequence of the rest: that elements of the five fibration types move with an entry (§3.1). The witnesses of (path) are the present primitive sources of `inv`, collected in one list. (ind) was there before as (CYL-ind).
+**Count.** Gone or derived: ten closure rules for `inv` and `ps`, the clauses for gap marks except (CONN), the evidence forms for closure, substitution and projections, (opq-mark), the exception to syntactic equality and the exception in (coh). New: the type ≡, refl, and (path). Labels stay at three kinds of place, where they compute a context and are read by no rule about a term: the entries of a signature, the index of a limit or colimit, and the cone target of A\ᵐC. **One marked context form remains:** `inv` on a cell variable of a planar pasting context, which the side condition of (SLOT-coh) does read (§4). One clause of (ind) is primitive and is not a consequence of the rest: that elements of the five fibration types move with an entry (§3.1). The witnesses of (path) are the present primitive sources of `inv`, collected in one list. (ind) was there before as (CYL-ind).
 
 ## 3. Fibration structures
 
@@ -191,7 +191,7 @@ Let Π be a planar pasting context with labelled cells, and Π₀ the context wi
 
 (P) and (M) have different types, so "the same theorems" needs a common language.
 
-> **Definition.** A judgment type Γ ⊢ A is **plain** if Γ and A are built from core types (⋆, →), variables, coherences, and the formers other than FULL, with no marked entry, no inverse or other projection, no `ind` and no evidence in them. Comparison cells of formers, such as β, may occur. They are the same arrow terms in both kernels. Γ ⊢ A is plain **over marks** if Γ may also have entries marked `inv`, and A and the other types are as before.
+> **Definition.** A judgment type Γ ⊢ A is **plain** if Γ and A are built from core types (⋆, →), variables, coherences, and the formers other than FULL, with no entry marked `inv` in Γ or in an index, no inverse or other projection, no `ind` and no evidence in them. Labels on signature entries and on indices may occur. Comparison cells of formers, such as β, may occur. They are the same arrow terms in both kernels. Γ ⊢ A is plain **over marks** if Γ may also have entries marked `inv`, and A and the other types are as before.
 
 A plain statement reads the same in (P) and in (M). **Conservative** means: a plain A over Γ has a term in one kernel iff it has a term in the other. The term may use everything.
 
@@ -202,7 +202,7 @@ Let **(M_e)** be (M) with evidence displayed in every term that depends on it (t
 > **Theorem 5.1 [argued; checked, `reviews/kernel-without-marks-conservativity-check-2026-12-23.md`].** Assume:
 > - (P) has the `inv` form of (SLOT-coh) as a rule, with labels, and not the wider reading of §4;
 > - no coherence of (M_e) has a destructor t⁻ˡ, t⁻ʳ, λ, ρ in its **type**.
-> - the motive of (ind) has no label mix that depends on the entry (N §1.1), as in (M_e);
+> - the motive of (ind) and that of (CYL-ind) have the same condition on the label mix. Both have none now;
 > - entries of fibration types are about variables (§3).
 >
 > Here *plain* allows formers whose signatures and indices have labels, such as pseudo colimits. FULL at a list with an entry Inv is excluded.
@@ -281,7 +281,7 @@ The kernel gets f : a → b, c : a ≡ b, d : |c| ≡ f. `conj` is a composite o
 ## 7. What stays, against the first version of N
 
 1. **A label for the gap mark stays on one diagram.** A\ᵐC := ∀().(e : (A, Φ ▸ C) mix(A|Φ)). The apex W of a cone is generic, and □_e : (A/⟦D¹⟧, ⟦D²⟧, ⟦D¹⟧\W ▸ C) has the apex inside a cotensor. That is not a cone entry, since the apex must be one block of inputs. So the diagram Φ keeps the label, and the context of cones Φ(W) is **computed** to contain the entries of Inv(□_e). This is a label on an index, as μ is. No judgment reads it. The same goes for [⟦D¹⟧, E]^♮. It also applies to E32 (5) in the present kernel, whose §1.2 says that this entry becomes (D-conj) at □.
-2. **(GLB) and (CONN) stay,** as witnesses for □_t. The first version of N did not say so. The graded target clause, which was primitive until today, is derived from them (spec §8.1).
+2. **(CONN) stays,** as a witness for □_t. The first version of N did not say so. (GLB) is a lemma. The graded target clause, which was primitive until today, is derived from them (spec §8.1).
 3. **"Nothing in strength" is Theorem 5.1,** with its assumptions. The first version of N claimed it without an argument.
 
 ## 8. The soundness and canonicity argument, read against these rules
@@ -312,7 +312,7 @@ The kernel gets f : a → b, c : a ≡ b, d : |c| ≡ f. `conj` is a composite o
 | The step of §55.3 named in §8 | "Prove the whole kernel sound" |
 | the reading of `ind` in the side condition (§4): soundness and canonicity | "Prove the whole kernel sound", with "Settle chapter 8's multimap judgment" |
 | (M) as it stands to (P) (§5.3): checked, repairs K1–K5 to apply; then (H), which the spec change does not wait for | "Verify the repaired inner interchange proof" |
-| (Core) at A\ᵐC, so that the condition on the label mix in motives can go (C1) | "Prove the whole kernel sound"; an argument is in `kernel-without-marks-soundness.md` §3, point 4 |
+| (Core) at A\ᵐC: checked, and the condition on the label mix in motives is gone (C1) | done |
 | The revised basic rules of N §1.1: checked, hold (`reviews/kernel-without-marks-revised-check-2026-12-23.md`) | done |
 | (ind) with motive ⋆: definable, so no rule and no row (`canonicity-without-marks.md` Prop. 4), to be read | the reader of that note |
 | conversion at two elements of Inv(f) (§6) | "Settle what the surface may identify" |

@@ -1,6 +1,6 @@
 # A kernel without marks
 
-*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Anthony asked: "Is there a good reason to have marks at all? Have alternative designs been thoroughly considered?" The key lemmas of §3 are machine-checked (`rocq/Design/InvertibleCells.v`, no axioms; it is added in a pull request of its own, after its honesty review). Everything else is argument level. **First independent check, 2026-12-23: holds with gaps G1–G5** (`reviews/kernel-without-marks-check-2026-12-23.md`). They are repaired in the text below, and the repairs are unchecked. A second check is running. The rule-by-rule draft, the fibration structures, conservativity and the surface are in `kernel-without-marks-rules.md`. The spec is not changed.*
+*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Anthony asked: "Is there a good reason to have marks at all? Have alternative designs been thoroughly considered?" The key lemmas of §3 are machine-checked (`rocq/Design/InvertibleCells.v`, no axioms; it is added in a pull request of its own, after its honesty review). Everything else is argument level. **First independent check, 2026-12-23: holds with gaps G1–G5** (`reviews/kernel-without-marks-check-2026-12-23.md`). They are repaired in the text below, and the repairs are unchecked. A second check is running. The rule-by-rule draft, the fibration structures, conservativity and the surface are in `kernel-without-marks-rules.md`. **The spec is changed since 2026-12-23** (chapters 0–3 and 5–9). Where this note and the spec differ, the spec holds.*
 
 ## 0. Result
 
@@ -27,7 +27,7 @@
 | (INV⇒PS), (OP-ps), (PS-fac), x^ps | `ps` | gone: `ps` is ≡-data for one cell (§4) |
 | (LIFT-inv) | `inv` | the witness `lift` |
 | β, E and the other comparison cells of formers | conclude | arrows as now, with the witness `cmp`. comp has type ≡ |
-| (A1), (C1′), (a′) | conclude | **primitive:** constants, with a witness |
+| (A1), (C1′) | conclude | **primitive:** constants, with a witness |
 | (CYL-ind) | c `inv`; A a type or a mark judgment | (ind). A is a type, fibration types included. No condition on gap marks |
 | INIT and BREP entries marked `inv` | `inv` | entries of type ≡. `inv` on a unary (OP) is finite inverse data |
 | FULL at `inv`, `ps` | mark of c(x) | Inv(c(x)), Inv(□_{c(x)}) (§1.2) |
@@ -36,7 +36,7 @@
 | planar pasting contexts, "`inv` cells in any slot" | `inv` | the label `inv` on arrow variables, and an element of Inv for each cell put in (G4; `kernel-without-marks-rules.md` §4) |
 | descent: κ_v, boundary cells, R_μ(…) ≅ e | `inv` | ≡ |
 | (MIX-intro) at generic X, Y | conclusion `mix` | derived: the premise at the evaluations |
-| (GLB), (CONN) | conclusion `mix` | **primitive:** witnesses for □_t. The graded target clause is derived from them (spec §8.1) |
+| (CONN) | conclusion `mix` | **primitive:** a witness for □_t. (GLB) is a lemma (spec §3.9). The graded target clause is derived from them (spec §8.1) |
 | (DESC₀), (FIB-tr), (LOC-fib) | comparison cells `inv` | **primitive formers:** their comparison cells have the witness `cmp` |
 | (opq-mark), and the bit that (CYL-ind) reads | marks | gone: the type of an opaque definition says it |
 
@@ -64,13 +64,12 @@ A **witness** says why t is invertible. There is one form for each primitive sou
 | Witness | For t | Now |
 |---|---|---|
 | `coh` | a coherence term in the coherence case, (SLOT-coh) included | (COH-inv) |
-| `cmp` | a comparison cell of a former: β, cone, ε, E, β_t, and those of (DESC), (FIB-tr) and (LOC-fib) | "every comparison cell of a former is `inv`" |
+| `cmp` | a comparison cell of a former: the fixed list of spec §3.2, with its exclusions | "every comparison cell of a former is `inv`" |
 | `lift(i)` | lift θ at a row of (LIFT), k ≥ 1, with i : Inv(θ), componentwise if θ is a tuple | (LIFT-inv) |
 | `data(s, s′; l, r)` | any arrow, with s, s′ : b → a, l : s ; t ≡ 1_b, r : t ; s′ ≡ 1_a | evidence inv(t; …) |
-| `const` | the maps of (A1), (C1′), (a′), and □ of the two connections, (CONN) | the same rules |
-| `glb(…; σ)` | □_t[σ], with the premises of (GLB) in a context of their own, where U, its datum and A are bound, as b and c are in (ind). σ is the substitution into the context at hand | (GLB) |
+| `const` | the maps of (A1), (C1′), and □ of the two connections, (CONN) | the same rules |
 
-- *Every arrow term of the present kernel stays as it is,* apart from the projections t⁻ˡ, t⁻ʳ, λ, ρ. The rule (path) is the only one that makes a ≡-cell, besides refl and ind.
+- *Every arrow term of the present kernel stays as it is,* apart from the projections t⁻ˡ, t⁻ʳ, λ, ρ. Terms of type ≡ come from refl, (ind) and (path), and also from the legs at labelled entries, from pr(q) at FULL and from the projections of fibration types.
 - **(coh≡)** below abbreviates path(κ; coh) for a coherence κ : t → u of the coherence case, and **(inv)** abbreviates (path) with the witness `data`.
 - *No exception in (coh).* The type of a coherence contains arrow terms built from variables and coherences only. The present exception for the projections goes, and none replaces it.
 - *Two inverses in `data`.* One inverse is enough for the rule (`ind-without-marks.md` Prop. 2). With two, the same telescope can also be a hypothesis, because it is a property (3.1). With one it is not.
@@ -81,13 +80,12 @@ A **witness** says why t is invertible. There is one form for each primitive sou
 - **(coh)** The context Δ is a pasting context with arrow variables only. The planar contexts of (SLOT-coh) keep the label `inv` on cell variables. The variables are arrows, and a substitution comes with an element of Inv(x[σ]) for each labelled x (`kernel-without-marks-rules.md` §4).
 - **(ind)** b and c are fresh, and a and B do not mention them. With both ends fixed, every c : a ≡ a would be refl.
 - **The motive A** is a cell type, a multimap type, or a fibration type (`kernel-without-marks-rules.md` §3). It is not ⋆ (P9), and nothing is lost by that: the constant object d, with comp := refl, already satisfies the rule at ⋆, and any other value would be ≡ to d (`canonicity-without-marks.md` Prop. 4, unchecked).
-- **The label mix in the motive.** For now, no part of A that depends on b or c contains a diagram with the label mix, on a cone target or on a signature entry, so A(b)\ᵐC(b) and [⟦D¹⟧, E(b)]^♮ are not allowed there. (CYL-ind) has the same condition on gap marks, and Theorem 5.1 of the rules note needs the two to agree (C1 of `reviews/kernel-without-marks-conservativity-check-2026-12-23.md`). The condition can go in both kernels once the argument of `kernel-without-marks-soundness.md` §3, point 4, is read.
+- **The label mix in the motive** is allowed: A(b)\ᵐC(b) moves along ≡ like every other former (`reviews/core-at-label-mix-check-2026-12-23.md`).
 - **Entries with a fibration structure.** If b : B carries elements of fibration types, they are moved with it: the premise gives d at one choice of them, and ind gives the conclusion at any choice at the end b₀. This is the present clause of (CYL-ind). The fibration types are Cocart, Cart, Dist, DistPres and CC, and no others. It is sound because these five are properties.
 - **(path)** In `data`, l and r are ≡-cells, and s and s′ need not be equal. With arrows in their place every adjunction would be an equivalence.
 - **(LIFT)** The witness `lift(i)` is available in every row at k ≥ 1, FULL included. The lift of a ≡-cell c is path(lift |c|; lift(c, refl)), so it agrees with the lift of |c|.
 - **Signatures.** No entry of a signature has type ≡. An entry that should be invertible is an arrow with a label `inv`, `ps` or `mix`, under the present table of allowed labels, and the context is computed to contain the entries of Inv(r) or Inv(□_r). An entry d : |c| ≡ r would be an ind-term about sorts, which has no polarity, and an entry S ≡ T would give A ≡ B for all A and B (P4).
-- **Labels.** A label ≡ in the index of a limit or colimit is on a variable of positive dimension. On an object variable it would make any two objects ≡ (P3). A label mix is on a multimap entry of a cone target, and is read nowhere else. Index contexts have no variable of type ≡.
-- **(GLB)** U, its datum and A are fresh variables.
+- **Labels.** A label ≡ in the index of a limit or colimit is on a variable of positive dimension. On an object variable it would make any two objects ≡ (P3). A label mix is on a multimap entry of a cone target or of a signature. Index contexts have no variable of type ≡. A variable that the present kernel declares `inv` in an index becomes an arrow variable with the label ≡, so the clause "a variable declared `inv` in Γ counts as marked" (spec §9.2) is no longer needed.
 - **No coinduction.** No rule concludes a cell of type ≡ from a certificate, and no rule presents the walking ≡-cell by an infinite tower. This is also a condition on every rule added later.
 
 ### 1.2 FULL

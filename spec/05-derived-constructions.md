@@ -9,10 +9,10 @@ Each section gives the algorithm's input, its output, the steps, a worked exampl
 The algorithms build plain CaTT terms: their correctness proofs use the reference side condition of chapter 1 (equality in the free strict ω-category). How they transfer to the kernel:
 - **Inside a single hom.** L restricted to one hom is plain CaTT (chapter 2, §2.2: the 𝔉 instance on a single hom is Finster–Mimram's rule). So every construction whose context lives inside one hom 𝒦(X, C) is valid verbatim. That covers the cases the notes use: elements and their cells live in 𝒦(⊤, C) by suspension.
 - **Across objects.** A construction is valid verbatim exactly when every coherence it emits is accepted. Classify the emitted coherences by their pasting context Q (`notes/uniform-marks.md` §6):
-  - **(H1) interchange-free.** At most one hom of Q has cells of hd ≥ 1, and that hom's diagram is a globe or a vertical chain of globes. Examples are chain contexts of 1-cells, whiskerings, vertical composites, and unitors and associators of 1-cells. **No marks.**
-  - **(H2) interchange inside one hom.** No marks (E1).
+  - **(H1) interchange-free.** At most one hom of Q has cells of hd ≥ 1, and that hom's diagram is a globe or a vertical chain of globes. Examples are chain contexts of 1-cells, whiskerings, vertical composites, and unitors and associators of 1-cells. **No hypotheses.**
+  - **(H2) interchange inside one hom.** No hypotheses (E1).
   - **(H3) across objects.** `ps` on the later factor, or `inv` on a factor, of every mixed Gray cell the coherence inverts (top-only `ps`, ledger S47), plus E5's relative coherence lemma and the realization of its strict comparison cells as L⁺ terms, which hold given SSC (chapter 3, Theorem 3.5.2; ledger E5).
-- **Native naturality needs no construction.** For a native lax transformation α in 𝒦(B, C) and any cell c of 𝒦(X, B), the naturality cell is the Gray cell G(c, α): one operation-case coherence, with no marks. §5.2 is needed only for transformations given as cylinder data.
+- **Native naturality needs no construction.** For a native lax transformation α in 𝒦(B, C) and any cell c of 𝒦(X, B), the naturality cell is the Gray cell G(c, α): one operation-case coherence, with no hypotheses. §5.2 is needed only for transformations given as cylinder data.
 
 | Construction | Marks needed |
 |---|---|
@@ -147,7 +147,7 @@ f : x → y      p_f : p_y ⇒ p_x ∗₀ f
 
 ### 5.4.2 Cones over arbitrary contexts
 
-**Input.** Any finite context Γ of objects and cells whose boundaries are built from its variables by coherences (and, among multimaps, by planar substitution). The recursion below has no clause for an operation symbol, a binding former or evidence, so none may occur in Γ.
+**Input.** Any finite context Γ of objects and cells whose boundaries are built from its variables by coherences (and, among multimaps, by planar substitution). The recursion below has no clause for an operation symbol, a binding former or a former of the type ≡, so none may occur in Γ.
 
 **Algorithm.** Extend p to all terms by recursion (lower lifts, then filler, then structural):
 ```

@@ -2,7 +2,8 @@
    without marks. This is the port of Kernel/Brep.v at signatures without
    labels: the names and the index computations are the same, and nothing here
    uses ≡. The kernel's ≡ is now the coherence rule of Core/Contract.v, with
-   |c| as arrow_of (Core/Contract.v); refl, ind and path are gone.
+   |c| as arrow_of (Core/Contract.v); refl, ind and path are no longer
+   primitive rules (ind is derived in Core/ContractInduction.v).
 
    A signature is an index context `d_ctx E []`, whose first q entries are
    parameters, any context, and whose other entries are a positive context Δ:

@@ -1,14 +1,16 @@
 # Pure conservativity for higher whisker distribution (D_j)
 
-*2026-12-23, thread "Settle what the surface may identify", ledger S66. It extends the whisker-distribution resolution (`whisker-distribution-resolution.md`, "WD-res" below), which covers (D₀). [in-house, argued, unchecked]*
+*2026-12-23, thread "Settle what the surface may identify", ledger S66. It extends the whisker-distribution resolution (`whisker-distribution-resolution.md`, "WD-res" below), which covers (D₀). [in-house, argued; checked in `reviews/higher-whisker-distribution-check-2026-12-23.md`, PR 2520: the plan is right, with the repairs E-1, G-1 and W-1 applied below]*
 
 ## 0. Statement
 
-**(D_j)**, for j ≥ 1: whiskering by a cell θ at cut j distributes over composition at a higher cut k > j. On both sides:
+**(D_j)**, for j ≥ 1: whiskering by a cell θ **of dimension j + 1** at cut j distributes over composition at a higher cut k > j. On both sides:
 
   θ ∗_j (X ∗_k Y) ≈ (θ ∗_j X) ∗_k (θ ∗_j Y),  (X ∗_k Y) ∗_j θ ≈ (X ∗_j θ) ∗_k (Y ∗_j θ).
 
 *Why it is wanted.* With (D_j) for all j ≥ 1, the normal form (NF) of V_∞ holds as first stated, in every dimension (§11 of `conservativity-reduction.md`, "(NF) and (NF′)"). For example, θ ∗₁ (α ∗₂ β) and (θ ∗₁ α) ∗₂ (θ ∗₁ β) are identified, and the user no longer writes that comparison.
+
+*The dimension of θ (W-1).* For dim θ > k the right-hand side (θ ∗_j X) ∗_k (θ ∗_j Y) is not even composable, so the rule is stated only for dim θ = j + 1. This is also the one feature of 1-cell letters that WD-res uses: letters have dimension cut + 1. In a cut-j list, higher cells are slots.
 
 *Soundness.* Every instance lies inside one hom, because j ≥ 1. In 𝔉 the homs are strict, so (D_j) holds in 𝔉 and in V_r. It is functoriality of whiskering and uses no interchange.
 
@@ -46,6 +48,8 @@ Both failures are expected. The vertices v of this kind are exactly the cells th
 
 **Generalized vertices.** Allow as a vertex any cut-j list p whose slots hold presentations at higher cuts, or inputs, together with outer actions as in §1. Its chart is the composite of the charts, which is a pasting context.
 
+**Identity slots (E-1).** An identity slot is not inert: [∘ b ∘]_j(1_z, W) ≈ [z b ∘]_j(W) by (U). So the number of gaps depends on the presentation. A(ω) is read on a normal form **without identity slots**, and σ applies the same removal to each tree. It stays monotone.
+
 **Side data.** Look at a gap of p between two consecutive slots whose contents are both at higher cuts. Say it holds entries e₁ … e_m. In any refinement, a prefix e₁ … e_a has passed into the left slot, a suffix e_{b+1} … e_m has passed into the right one, and e_{a+1} … e_b are still in a list at cut j. The entries cannot cross one another. So the state of the gap is an interval [a, b] ⊆ [0, m], and it is fully decided when a = b.
 
 Order the states by inclusion. Every morphism t → t′ of 𝒟^D(ω) shrinks or keeps every interval. This gives a functor σ : 𝒟^D(ω) → A(ω), where A(ω) is the product, over the gaps of the normal form of ω, of the interval posets Int[0, m].
@@ -58,8 +62,8 @@ Order the states by inclusion. Every morphism t → t′ of 𝒟^D(ω) shrinks o
    - Lemmas 4 and 5, and Proposition 6, with Φ counting letters of all cuts;
    - Lemma 7 for the presentations of §1, each of which has a unique slot for each letter;
    - the terminal object of F₀, now the normal form of ω with the sides s.
-3. **Gluing.** Filter 𝒟^D(ω) by the number of undecided entries. Fix a tree t whose gaps have states s, and look at the trees below t whose states are strictly smaller. That part is the union, over the gaps of t and the ways of shrinking an interval there, of products of Ref factors. Its nerve is the boundary of the product of the intervals Int, so it is a sphere, of the right dimension. So each filtration step attaches cones along the same boundaries as in A(ω).
-4. **Conclusion.** σ is a homotopy equivalence: Quillen's Theorem A in its "fibers plus gluing" form, or equivalently a cell-by-cell comparison of the two filtrations. So N𝒟^D(ω) ≃ N A(ω) ≃ pt.
+3. **Gluing (corrected, G-1).** The first version said that the part below t with strictly smaller states is the boundary of a product of intervals, so a sphere. That is false from b − a = 2 on: the proper subintervals of [0, 2] form a path, which is contractible. Strict fibres alone do not give Theorem A. Instead, for t and s′ ≤ σ(t) there is a **greatest** t′ ≤ t over s′, obtained by passing exactly the entries that s′ decides, at the outermost level. The map t ↦ t′ is monotone. It retracts the comma category s′ \ σ onto 𝒟_{s′}, which is contractible by step 2.
+4. **Conclusion.** By the dual form of Quillen's Theorem A, σ is a homotopy equivalence. So N𝒟^D(ω) ≃ N A(ω) ≃ pt.
 
 **Consequence.** K^D, the nerve of 𝒟^D, is free (Lemma 2 is formal) and has charts. Its map to Q^D is a weak equivalence on every profile. With AU §§5–6 as in WD-res §6, ≈ + (D_j), for all j ≥ 1, is purely conservative in the same sense as ≈ with (D₀).
 
@@ -71,6 +75,8 @@ Order the states by inclusion. Every morphism t → t′ of 𝒟^D(ω) shrinks o
 4. **Mechanical.** Extend `tools/researcher-checks/whisker-distribution-resolution-2026-12-22/drops.py`:
    - with a second cut, so that a list at cut j can hold lists at cut k > j and single-slot lists act on them;
    - to compute the reduced homology of N𝒟^D(ω) directly, for small ω, including [∘ b ∘]_j(Z, W) and gaps with two entries.
+
+   - with the cases the check asks for: an identity slot, [∘ b ∘]_j(1_z, W) (E-1), and gaps with two entries.
 
    This is the next step in this thread.
 

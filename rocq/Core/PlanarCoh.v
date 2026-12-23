@@ -6,6 +6,9 @@
    contracts them by step (E) with Core/Contract.v's [contract], and decides
    the bare planar side condition [slot_side] of Core/Multimap.v on the
    contracted context Γ₀ and the moved type A[κ].
+   - Before contraction D and A must be built from the heads of §8.1 only,
+     so that arguments contraction drops are checked too; the row has the
+     premise is_sub Γ₀ κ D.
    - (P4) An ≡-entry between objects is refused before contraction.
    - An ≡-entry c : u ≡ y with y a node and u a composite contracts, so a
      node equal to a composite is handled (more than the label inv gave).
@@ -36,8 +39,15 @@ Definition pcoh (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := former (mm slot_coh
 Definition no_object_eqv (D : Ctx K) : bool :=
   forallb (fun '(_, B) => match B with eqv star _ _ => false | _ => true end) (Multimap.entries D).
 
+(* A planar pattern is built only from the heads of §8.1, checked before
+   contraction, so that arguments that contraction drops are checked too *)
+Definition pc_tm (t : Tm K) : bool := mm_tm view t.
+Definition pc_ty (A : Ty K) : bool := match A with
+  | eqv B t u => mm_ty view B && (mm_tm view t && mm_tm view u) | _ => mm_ty view A end.
+Fixpoint pc_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => pc_ctx G && pc_ty A end.
+
 Definition planar_accept (D : Ctx K) (A : Ty K) : bool :=
-  no_object_eqv D &&
+  pc_ctx D && pc_ty A && no_object_eqv D &&
   match contract pcoh D with
   | Some (D0, kappa, _) =>
       match subst_ty A kappa with
@@ -48,7 +58,10 @@ Definition planar_accept (D : Ctx K) (A : Ty K) : bool :=
 
 Definition planar_rows (p : mm_name) (ix : Data K) : option (row K) := match p, ix with
   | slot_coh, d_ctx D [] (d_ty A d_nil) =>
-      if planar_accept D A then Some {| premises := [is_ty D A]; arity := D; result := A |} else None
+      match contract pcoh D with
+      | Some (D0, kappa, _) =>
+          if planar_accept D A then Some {| premises := [is_ty D A; is_sub D0 kappa D]; arity := D; result := A |} else None
+      | None => None end
   | _, _ => mm_rows mm view p ix end.
 End Planar.
 
@@ -57,11 +70,14 @@ Section Typed.
 Context {K : Type} (T : table K) (mm : mm_name -> K) (view : K -> option mm_name).
 Hypothesis has_planar : forall p ix, term_rows K T (mm p) ix = planar_rows mm view p ix.
 
-Theorem planar_ok G D A (s : Sub K) : planar_accept mm view D A = true -> ok_ctx K T D -> ok_ty K T D A -> ok_sub K T G s D ->
+Theorem planar_ok G D A D0 kappa keep (s : Sub K) : planar_accept mm view D A = true ->
+  contract (pcoh mm) D = Some (D0, kappa, keep) -> ok_ctx K T D -> ok_ty K T D A ->
+  ok_ctx K T D0 -> ok_sub K T D0 kappa D -> ok_sub K T G s D ->
   ok_tm K T G (pcoh mm D A s) (subst_ty A s).
 Proof.
-  intros side wf ty args. unfold pcoh.
-  eapply (by_row T G _ _ {| premises := [is_ty D A]; arity := D; result := A |});
-    [rewrite has_planar; cbn [planar_rows]; now rewrite side|exact ty|exact wf|repeat constructor; assumption|exact args|reflexivity].
+  intros side contracted wf ty wf0 kap args. unfold pcoh.
+  eapply (by_row T G _ _ {| premises := [is_ty D A; is_sub D0 kappa D]; arity := D; result := A |});
+    [rewrite has_planar; cbn [planar_rows]; rewrite contracted; now rewrite side
+    |exact ty|exact wf|repeat constructor; assumption|exact args|reflexivity].
 Qed.
 End Typed.

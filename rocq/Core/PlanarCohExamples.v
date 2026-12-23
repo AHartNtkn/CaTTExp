@@ -68,3 +68,4 @@ Proof. vm_compute. reflexivity. Qed.
 Definition Q : Ctx K := extend (extend (stars 2) (hom [0] 1)) (hom [0] 1).
 Example distinct_refused : typed Q (slot Q (arr (hom [0] 1) (var 2) (var 3))) = None.
 Proof. vm_compute. reflexivity. Qed.
+

@@ -176,9 +176,16 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   later shape first). The cell after I is derived on the sheet, so its
   reverse square is refused as a primitive (review R-1). `dmove(s, t, p,
   q, r; c, κ₀, κ₁)` is c[i] moved along κ₀, κ₁, one coherence over the
-  generic cylinder checked by the rule; `dlifti` and (unit) use it. Not
-  yet: j ≥ 2, and the cell after I through j = 0 and j = 1 (vignettes
-  64–66).
+  generic cylinder checked by the rule; `dlifti` and (unit) use it. The
+  same holds at every j ≥ 1 with s, t parallel (j−1)-cells before I: ∂ᵢ
+  is read off the lax Gray cylinder, ∂^ε(c ⊗ i) = ∂^ε c ⊗ i ∪ c ⊗
+  ∂^{(−1)^j ε} i, as s_{j−1}[i] ; P(c[z⁻]) → P(c[z⁺]) ; t_{j−1}[i], where
+  P whiskers by the lower cells' cylinders. At j = 2 it is s[i] ; (p ▹
+  v[i]) → (u[i] ◃ q) ; t[i]. Each c[i] is one coherence head checked by
+  the planar rule, which reads a nested cylinder through its own reading
+  over the chain (`slot_l`), and the rule refuses the reversed head.
+  `dcyl(x)` is x[i] for a cell x before I. Not yet: the cell after I
+  through j = 0 and j = 1 (vignettes 64–66, 71).
 - **Places with carriers in them (`src/sig.rs`).** An open place may hold
   A\F or F/A with A fixed, or F ⊗ G, with carriers in F and G: sources of
   first entries and targets of last ones. In S⃗(h) such a place S gives
@@ -192,8 +199,18 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   signature, p : X → B right after the carrier X (B over Γ) makes X a
   carrier over B: each later entry d ending in X is followed by o_d :
   d ; p ≡ w, and a cell r : u → v between such entries by o_r :
-  mv(r ▹ p; o_u, o_v) ≡ ω (vignette 69). Not yet: cells over X whose
-  ends are composites, and the surface `X : * over B`.
+  mv(r ▹ p; o_u, o_v) ≡ ω (vignette 69). An entry of a first signature
+  whose target is `lim` and not a carrier is notation: A\F gives an entry
+  (A, S⃗ ▸ F), F/A gives (S⃗, A ▸ F), and a last Δ′ with one source gives
+  its entries at W := S, named `n_e`; n itself is bound to the curried map
+  or the lift. A leg into an object over Γ is no entry: it is the display
+  p of a carrier over that object. A cell between maps into a residual is
+  the free arrow `n_arr` with I := ⟦D¹⟧ in its gap and its ends `n_0`,
+  `n_1`; into a last Δ′ of operations it is a cell `n_e` for each leg not
+  given by p. For a cell entry, n itself names no term yet: the cell back
+  into the residual or the limit is not built (vignette 70). Not yet: cells over X whose
+  ends are composites, the surface `X : * over B`, and cells between maps
+  into a last Δ′ that has cells.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

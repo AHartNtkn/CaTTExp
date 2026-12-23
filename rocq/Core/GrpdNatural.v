@@ -100,34 +100,25 @@ Lemma all_parts_app q ts : all_parts st same mm q E ts = all_parts st same mm q 
 Proof. induction ts as [|t ts IH]; [reflexivity|]. cbn [all_parts]. now rewrite classify_app, IH. Qed.
 Lemma list_parts_app q t : list_parts st same mm q E t = list_parts st same mm q E0 t.
 Proof. unfold list_parts. destruct (list_args same mm t); [apply all_parts_app|reflexivity]. Qed.
-(* planar substitution reads hm at the carriers in the list only *)
-Lemma lpre_ext ps sa sb_ hm hm' Z g : (forall i k, nth i ps p_const = p_sort k -> hm k = hm' k) ->
-  lpre mm ps sa sb_ hm Z g = lpre mm ps sa sb_ hm' Z g.
+(* planar substitution and the slots of the tower of ≡ at a list source read the maps of the places only *)
+Lemma lpre_ext ps sa sb_ hs hs' Z g : (forall i, hs i = hs' i) -> lpre mm ps sa sb_ hs Z g = lpre mm ps sa sb_ hs' Z g.
 Proof.
   intros h. unfold lpre. f_equal. generalize (sb_, g). induction (seq 0 (length ps)) as [|i l IH]; intros [cur f]; [reflexivity|].
-  cbn [fold_left]. destruct (nth i ps p_const) as [k|k d| |] eqn:pi; [rewrite (h _ _ pi)|..]; apply IH.
+  cbn [fold_left]. rewrite (h i). apply IH.
 Qed.
-(* and so do the slots of the tower of ≡ at a list source *)
-Lemma linst_ext ps (sa sb_ : list (Tm K)) hm hm' Z : (forall i k, nth i ps p_const = p_sort k -> hm k = hm' k) ->
-  linst ps sa sb_ hm Z = linst ps sa sb_ hm' Z.
-Proof.
-  intros h. unfold linst. f_equal. f_equal. f_equal. apply map_ext. intros i. destruct (nth i ps p_const) eqn:pi; [exact (h i _ pi)|reflexivity..].
-Qed.
-Lemma list_sort_agree q hm hm' Sr ps ts : agree hm hm' -> list_parts st same mm q E0 Sr = Some ps -> list_args same mm Sr = Some ts ->
-  forall i k, nth i ps p_const = p_sort k -> hm k = hm' k.
-Proof.
-  intros am lp la i k pi. unfold list_parts in lp. rewrite la in lp.
-  pose proof (all_parts_sort st same mm _ _ _ _ _ _ lp pi) as so. unfold sort_at in so. destruct (lookup E0 k) eqn:lk; [|now rewrite andb_false_r in so].
-  exact (am k (lookup_lt _ _ _ lk)).
-Qed.
+Lemma linst_ext ps (sa sb_ : list (Tm K)) hs hs' Z : (forall i, hs i = hs' i) -> linst ps sa sb_ hs Z = linst ps sa sb_ hs' Z.
+Proof. intros h. unfold linst. f_equal. f_equal. f_equal. apply map_ext. intros i. now rewrite h. Qed.
+Lemma lmaps_app q src tgt hm hc hm' hc' ts : agree hm hm' -> agree hc hc' ->
+  forall i, lmaps st same mm q E src tgt hm hc ts i = lmaps st same mm q E0 src tgt hm' hc' ts i.
+Proof. intros am ac i. unfold lmaps. now rewrite (shat_app _ _ _ _ _ hm' hc'). Qed.
 Lemma whisk_app q src tgt hm hc hm' hc' A c : agree hm hm' -> agree hc hc' ->
   whisk st cell same mm q E src tgt hm hc A c = whisk st cell same mm q E0 src tgt hm' hc' A c.
 Proof.
   intros am ac. unfold whisk. destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|]; rewrite ?(shat_app _ _ _ _ _ hm' hc') by assumption; try reflexivity;
   rewrite classify_app, list_parts_app; destruct (classify st same mm q E0 Sr); try reflexivity;
   destruct (list_parts st same mm q E0 Sr) as [ps|] eqn:lp; try reflexivity; destruct (list_args same mm Sr) as [ts|] eqn:la; try reflexivity.
-  - apply lpre_ext. exact (list_sort_agree _ _ _ _ _ _ am lp la).
-  - unfold lwhisk. now rewrite (linst_ext _ _ _ _ hm' _ (list_sort_agree _ _ _ _ _ _ am lp la)).
+  - apply lpre_ext. exact (lmaps_app _ _ _ _ _ _ _ _ am ac).
+  - unfold lwhisk. now rewrite (linst_ext _ _ _ _ _ _ (lmaps_app _ _ _ _ _ hm' hc' ts am ac)).
 Qed.
 Lemma ctype_app q src tgt hm hc hm' hc' A : agree hm hm' -> agree hc hc' ->
   ctype st cell same mm q E src tgt hm hc A = ctype st cell same mm q E0 src tgt hm' hc' A.
@@ -135,7 +126,7 @@ Proof.
   intros am ac. unfold ctype. destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|]; rewrite ?(shat_app _ _ _ _ _ hm' hc') by assumption; try reflexivity.
   rewrite classify_app, list_parts_app; destruct (classify st same mm q E0 Sr); try reflexivity;
   destruct (list_parts st same mm q E0 Sr) as [ps|] eqn:lp; try reflexivity; destruct (list_args same mm Sr) as [ts|] eqn:la; try reflexivity.
-  cbv zeta. unfold ltype. now rewrite (linst_ext _ _ _ _ hm' _ (list_sort_agree _ _ _ _ _ _ am lp la)).
+  cbv zeta. unfold ltype. now rewrite (linst_ext _ _ _ _ _ _ (lmaps_app _ _ _ _ _ hm' hc' ts am ac)).
 Qed.
 Lemma nat_head_app q e A : e <= len E0 -> nat_head st cell same mm q E e A = nat_head st cell same mm q E0 e A.
 Proof. intros le. unfold nat_head. now rewrite take_app. Qed.

@@ -475,7 +475,12 @@ Every `inv` cell maps to an identity in Steiner(θ⃗), since Steiner complexes 
    - at the variable b, the square is c(e);
    - at a head, apply the head's action to the squares of its arguments;
    - where a and b have different normal forms, joined by κ, a map applied to κ is clause 5.
+   - where a redex has its outer former in u and its inner former in a or b (for example ev(b, η) with b = Λt), the square needed is the test of c(e). It exists because c at a residual output is defined by its tests (N5). *(Added after the re-reading, §7 of the normalization check.)*
 5. c(T) is the composite of the (ind) cell of step 1 with c(w_u)⁻¹, c(d) and c(w_v), formed by `coh`.
+
+**Other motives (M2).**
+- *Multimap type.* Objects do not depend on terms, so the type does not depend on (b, c). So T ≡ d by (ind), with N(T) := N(d), and c(T) is that (ind) cell followed by c(d).
+- *Path type.* As for a cell type, with paths in place of cells. The normal forms of the paths w_u and w_v are given by M1 (§10.11).
 
 **Termination.** The recursion in step 4 is on u, not on T, so it terminates, although w_u has the same dimension as T. This is the usual fundamental lemma, with squares in place of values, and it means c is defined on open terms in an environment of normalized cylinders.
 
@@ -520,3 +525,19 @@ It computes every overlap of two rules by unification at every non-variable posi
 5. *The fifth kind.* Heads are modelled by one rule at generic data, so a head against rebracketing is not exercised.
 
 **Conclusion.** Within these limits, the script confirms the completed list of §10.8. It finds N3 and the (ind) pair, and it adds row 5, which is filled by a cell that is already in 𝒞. It found no overlap whose filler lies outside 𝒞.
+
+### 10.11 Inverses and paths as terms (M1) [argued]
+
+*From §7 of `reviews/lemma-p-normalization-check-2026-12-23.md`. These clauses supplement clause 4, which treats an inverse only when it is composed with its cell.*
+
+- **T = c⁻¹ alone,** with c : S ≅ S′.
+  - N(T) is the `coh` cell from N(S′) to N(S) that RC gives.
+  - c(T): take the square c(c), whose top is c and whose bottom is κ := N(c). Compose it with c⁻¹ and κ⁻¹, and use the inverse laws (row 5 of §10.8's list, the (DES) inverse laws, `coh`). The result is a square with top c⁻¹ and bottom κ⁻¹. Then κ⁻¹ is joined to N(T) by RC, since both are `coh` cells with the same boundary and image.
+- **A path q : a ≡ b.**
+  - N(q) := path(κ; coh), where κ is the `coh` cell from N(a) to N(b).
+  - |q| is an `inv` cell, so it has its square to κ by the clauses for cells.
+  - path° turns that square into a square of paths. This is saturation, Lemma 1 of `canonicity-without-marks.md`.
+  - |path(t; w)| ≡ t is a step, and clause 4 fires it.
+- **(ind) at path types** uses these normal forms (§10.9, M2).
+
+**Status of Lemma P_𝒞 after the re-reading.** "Find unbiased rules for the kernel" finds no gap apart from M1 and M2, which are now written in. Lemma P_𝒞 is still not recorded as checked: N2 and N3 are that reader's own arguments. An independent reading of §10.9, of rows 3–5 of §10.8's list, and of M1 and M2 is under way by "Prove the whole kernel sound".

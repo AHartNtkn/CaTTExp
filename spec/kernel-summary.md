@@ -239,7 +239,8 @@ Cocart_T(p)         ℓ : (p ↓ X)^♮ → [⟦D¹⟧, E]^♮,   η : 1 ≡ r^�
                     h : Cart_{E×E}(Hom_E(x, y) → Hom_X(px, py)),  at the generic pair x, y : E × E → E                     (CF-hom)
                     w : DistPres(Hom_E(x, y) ×_E Hom_E(y, z) → Hom_E(x, z)),  at the generic triple                         (CF-wh)
 Cart_T(p)           the image of Cocart_T(p) under D ("Both variances", below)
-Dist_{p,e}(χ)       χ a family of cells of E indexed by W, e : Cocart(p) or Cart(p):
+Cocart¹_T(p), Cart¹_T(p)   the same without (CF-wh), at every level
+Dist_{p,e}(χ)       χ a family of cells of E indexed by W, e : Cocart¹(p) or Cart¹(p):
                     for every point w of W,  Inv(the comparison of χ_w with the lift of its image, given by ε or its dual at that level);
                     for a generic arrow a of W,  Dist(the naturality cell of χ at a), in the hom fibration
 DistPres_{e,e′}(h)  h : E → E′ a map between fibrations:   for every χ and d : Dist_{p,e}(χ),   Dist_{p′,e′}(h ∘ χ)
@@ -250,12 +251,13 @@ The hom maps of (CF-hom) carry Cocart in turn, so this one clause gives the stru
 (proj)   e : Q,  clause i without parameters              ⟹  πᵢ(e), of the type of clause i
 (inst)   e : Q,  clause i "for every δ : Π, R",  δ : Π    ⟹  inst(e; δ) : R[δ]
 ```
+- An element of Cocart gives one of Cocart¹, by leaving out w at every level. Dist and DistPres at an element e of Cocart are read at that one, and e and e′ in DistPres and CC are elements of Cocart¹ or Cart¹.
 - *How an element arises:* from a variable, from ind (§4), from gp(e) of (DESC₀), (tr-mark) and the fillers of (DESC_{k+1}) below, and from a certificate:
 ```
 (fib)    𝒞 a certificate,  j a template of 𝒞,  σ : Θ_j    ⟹  fib_j(𝒞; σ) : Q_j[σ]
 ```
 - *Certificates.* 𝒞 is a finite set of templates. A template j has a context Θ_j, a conclusion, a fibration type Q_j over Θ_j, and a recipe. The recipe gives, over Θ_j, a term for each clause of Q_j that is a cell or an Inv, a *member* for each clause that is a fibration type, and for a clause "for every δ : Π" the same over Θ_j, δ. No clause is left out. A member is a term of the type that the clause asks for: one that is complete, or fib_i(𝒞; σ) with σ complete, or such a member moved along a complete cell of type ≡.
-- *Complete.* The templates are ordered in stages: `cocart` and `cart` without (CF-wh); `dist`; then `dist-pres`, (CF-wh) and `cc`. A term is complete at stage n if no fib_i(𝒞; –) of stage n or later occurs in it. Every cell and every Inv in a recipe of stage n is complete at stage n. So nothing, neither πᵢ, inst, ind, a witness nor a former, is applied to an instance that is still being defined. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
+- *Complete.* The templates are ordered in stages: Cocart¹ and Cart¹; `dist`; then `dist-pres`, (CF-wh) and `cc`. A term is complete at stage n if no fib_i(𝒞; –) of stage n or later occurs in it. Every cell and every Inv in a recipe of stage n is complete at stage n. So nothing, neither πᵢ, inst, ind, a witness nor a former, is applied to an instance that is still being defined. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
 - A projection of fib_j(𝒞; σ) is a new term. A cell of type ≡ joining it to the recipe's cell is derived, and nothing computes.
 
 A cocartesian fibration over X is given by the finite context
@@ -307,10 +309,12 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
              ⟹  coh_{Π,A}[σ; i] : A[σ]
 ```
 A planar pasting context has objects, single-output multimaps, and cells of two kinds.
-- *Cells labelled `inv`*, at any gap, with every cell between multimaps in their boundary labelled too. The labelled cells over the multimaps of one hom form a pasting context, which is collapsed to one node. The condition then asks for equal forests after collapsing, with every class and every object on both sides. A coherence over such a context may itself stand at any gap.
-- *Directed cells*, in last slots of the last tree, in a linear context, that is, one where each vertex and each wire is used once, a vertex being a hom's multimaps with all the cells between them.
+- *Cells labelled `inv`*, with every cell between multimaps in their boundary labelled too. The labelled cells over the multimaps of one hom form a pasting context, which is collapsed to one node. The condition then asks for equal forests after collapsing, with every class and every object on both sides.
+- *Directed cells*, in last slots of the last tree, in a linear context, that is, one where each vertex and each wire is used once (the object variables on the forest's edges are distinct), a vertex being a hom's multimaps with all the cells between them. Trees and spine are read off this multigraph, not off the order of the context.
 
-The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh). Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances. That a labelled cell may stand at any gap is what makes invertible cells central. It gives the inverse of κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C), and from it the row for pairs of shapes (§11).
+The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh). Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
+
+**Gaps.** An arrow a → b between multimaps is a cell at a shape input ⟦D¹⟧, which stands in a gap between the inputs. All arrows in Π and in the type of (SLOT-coh) are in the last gap, and so is its result. In addition, the identity 1_a of a multimap a is a term in every gap. The type a ≡ b has no gap, so |c| exists in every gap, and invertible cells are central (§11).
 
 **Invertible canonical maps** (witness `const`).
 ```
@@ -344,7 +348,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | Rules | Rocq | Native |
 |---|---|---|
 | §§1–2: syntax, (coh) | yes | yes |
-| §4: refl, (ind), (path) | in the new kernel `rocq/Core/`, without the other formers yet; (path) at inverse data and at coherences | no |
+| §4: refl, (ind), (path) | in the new kernel `rocq/Core/`, without the other formers yet; (path) at inverse data and at coherences. (ind) without the list Q of fibration types and without multimap motives; no closed constants in a coherence | no |
 | §4: object data | no | no |
 | §5: opaque definitions | yes | yes |
 | §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |
@@ -391,7 +395,7 @@ In (MIX-intro) X, Y, a and b are fresh variables, so t, A, W and Z do not mentio
 ```
 (GLB)     θ ▹ a invertible for a generic a : ⊤ → W, and for a generic a : ΣA → W with A : ⋆ generic      ⟹  θ invertible
 ```
-It uses (tr-lift), (G-abs), a certificate, Core and (CONN).
+It uses (tr-lift), FULL, a certificate and (CONN).
 
 **Equivalences tested at points.** A fully faithful map through which a generic point lifts is invertible:
 ```
@@ -474,7 +478,7 @@ Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking 
 
 ### Multimaps
 
-From labelled cells at every gap (§8) and the rows of BREP: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes follows from it, and its derivation may not use that row.
+An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rows of BREP: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes follows from it, and its derivation may not use that row.
 
 From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must have the gap condition, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
 

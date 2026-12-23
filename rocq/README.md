@@ -244,6 +244,7 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `BrepNatural.v`, `BrepResults.v`, `BrepFuel.v` | BREP's two obligations and its ranks |
 | `BrepDerived.v` | derived, untrusted terms: the generic model's constructor at a 2-cell entry between two operation entries (whiskered by the leg at a sort source), Λ on cells of β_u ; r ; β_v⁻¹; and at a cell entry x of any level between entries, by one recursion, Λ on cells of β_{s x} ; G x ; β_{t x}⁻¹, where G is the conjugation coherence, suspended and made functorial in its middle cell (x whiskered by the leg at a sort source). Defined at every level; typed in the kernel at levels 1 to 4 |
 | `FunPasting.v` | Functorialisation (`fun_at`) at a locally maximal variable sends pasting contexts to pasting contexts (`fun_pasting`, by induction on Finster–Mimram's derivation: the step that made the variable is followed by one more `pse` and a `psd`), the next variable is again locally maximal (`LM_next`), so `fun_iter` keeps pasting (`fun_iter_pasting`); suspension keeps local maximality two places up. Hence the contexts of `Q k j` and `Lw j`, the coherences used by `cell_ctor_any`, are pasting contexts at every k and j (`Q_pasting`, `Lw_pasting`). Not yet: their fullness (the boundary conditions), which is the next step towards typing `cell_ctor_any` at every level |
+| `HRUnitPaste.v` | The three-head paste of `notes/hr-without-a-rule.md` §2 (S96), checked: the (HR) boundary of the unit law ρ_f over the cylinder of (x, y, f) is filled by N (naturality of the unitor, substituted at the square s_f), B₁ and B₂ (heads over chains), composed by reassociations and whiskerings in the hom; no head is taken over the cylinder (`hr_filled`). Each head types over its base context (`N_typed`, `B1_typed`, `B2_typed`). The (HR) type is not one coherence over the cylinder (`hr_not_one_head`), and the paste without B₁ is refused (`hr_needs_B1`). At one-input maps all heads are plain CaTT coherences; the multimap case (heads of (SLOT-coh) with `nest` and `unit` at several inputs) is not checked here |
 | `BrepExamples.v` | ℕ, S79's composite, derived η, lifts, generic operations, a loop on a point, Λ on cells at levels 1 and 2 with their β, and refutations, in a kernel of DES and BREP; ℕ, zero, the tensor μ(X, m : ⟪U,V⟫ → X) with its Λ, and the loop, path and sort-source cell constructors, and cell constructors at levels 2 to 4 (levels 2 and 3 also at a sort source, with their `inv` marks), again in `Names.v`'s kernel |
 | `ObjectGrades.v`, `ObjectGradesExamples.v` | the kernel's object hook for `grpd_k` (R7): one recursion over object terms, whose BREP case gives initial algebras the grades of their source parameters (at least 1, as in (O-init-g)/(T-init) in Brep.v's positive fragment); stability under substitution and unfolding, given the same for the extra (FULL) cases; examples (ℕ over A, nested, ℤ-like with an `inv` successor, and an `inv` zero that is refused). No axioms |
 | `ObjectHook.v` | the kernel's one hook: object grades with FULL's object case as `extra`, and FULL's and SUB's cell verdicts joined; `kernel_stable` (hook_stable) and the two halves of hook_natural, for any kernel whose names include BREP, FULL and SUB. No axioms |
@@ -311,6 +312,11 @@ are listed by decreasing level, as for coherence rows.
 | `Cells.v` | refl, induction on ≡ with its computation cell, (path) with its comparison cell, as rows, and \|c\| defined by induction. (path) has the witnesses that the core has: inverse data, and a coherence in the coherence case |
 | `CellsTyped.v` | those rules in any context, with the usual premises |
 | `Side.v` | the pasting check and the Gray side condition, read through the pure syntax of `Syntax.v`, and that composites and units pass them in every dimension |
+| `Pure.v` | a typed coherence is pure all the way down |
+| `Maps.v` | maps between tables: every former goes to a term over its arity, a coherence to a term, and arrows may change direction from a given dimension on. If each image has the announced type, derivations go to derivations |
+| `Definitions.v`, `Registry.v` | opaque definitions, and lists of them that are checked one after another. Unfolding all of them is a map of tables, so they are conservative (`registry_conservative`). The table has to satisfy `natural`: its rules do not see definitions |
+| `CellsNatural.v`, `CellsTable.v`, `RegistryExamples.v` | `natural` for the table with the rules for ≡ and any names for definitions, and a checked list with refused ones |
+| `DualCoh.v` | the duality D (every cell of dimension ≥ 2 reversed) on coherences, for any table with the Gray side condition, from `GrayDual.v`. It is the coherence half of D as a map of tables. The images of the formers are not done |
 | `Reference.v` | a derivation in the table with only these rows gives a derivation in `Equiv/Rules.v` (`forget`), for any side conditions. The converse is rule by rule, in `CellsTyped.v`; it is not stated as a map of derivations |
 | `Examples.v` | the checker on accepted and refused terms |
 
@@ -324,9 +330,9 @@ are listed by decreasing level, as for coherence rows.
 
 Substitution, uniqueness of types and the checker then hold with nothing to prove. The table of the whole kernel will take the names of all families as one sum type.
 
-(ind) accepts a declared type as motive. Its computation cell exists only when the motive is a type of cells, since ≡ is not formed at declared types.
+Missing against the sheet: the list Q of fibration types that (ind) moves (§4), multimap motives, and closed constants in the context and type of a coherence (§2; `pure_tm` refuses every former). (ind) accepts a declared type as motive. Its computation cell exists only when the motive is a type of cells, since ≡ is not formed at declared types.
 
-The Gray condition has no coherence case between objects, so `path` with the witness `coh` refuses 1_x at an object x. refl_x serves there.
+The Gray condition as programmed (`GraySupport.v`) has no coherence case between objects. It is stricter there than the sheet, where 1_x over the context x is in the coherence case. So `path` with the witness `coh` refuses 1_x at an object x. refl_x serves there.
 
 ### Naturality cylinders (port part R4, in progress)
 

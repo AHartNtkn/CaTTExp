@@ -70,7 +70,7 @@ This gives the left half of (GLB). For t : (A, W′ ▸ Z), take θ := the squar
 | **(CONN)** | (GLB) on both sides | two closed marks, and no premise with restricted parameters. The better one |
 | (GLB) on the right | (CONN), (GLB) on the left | `connection-marks.md`. But step 1 here needs the minimum connection, so the order must be: right (GLB), connections, then this claim |
 
-**Step 3 without (G-abs)** (`g-abs-uses.md` §5, Corollary 3, unchecked): FULL turns the premise at a generic pair of points into an object, and the template then needs no family over Core(T).
+**Step 3 without (G-abs)** (`g-abs-uses.md` §5, Corollary 3, checked in `reviews/g-abs-uses-s5-s7-check-2026-12-23.md`; this is the form in use): FULL turns the premise at a generic pair of points into an object, and the template then needs no family over Core(T).
 
 **Decision: keep (CONN) and drop (GLB) on both sides** (recommended by the check, and I agree). `connection-marks.md` stays as a theorem: right (GLB-Σ) implies the two marks. No rule changes because of it. Both cannot go by these arguments, since step 1 needs the mark of min, and its other source, the target clause at (1, 1), comes after (EQ-pt).
 

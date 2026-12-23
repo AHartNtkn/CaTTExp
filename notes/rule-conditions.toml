@@ -333,7 +333,7 @@ conditions = [
 
 [[rule]]
 name = "fib"
-read = "674d65d005c0"
+read = "e40fef5a309a"
 proof = "notes/kernel-without-marks-soundness.md"
 proves = "fib_j(𝒞; σ) is the map to the final coalgebra"
 where = ["- *Certificates.* 𝒞 is a finite set of templates.", "- *Complete.* The templates are ordered in stages"]
@@ -344,14 +344,14 @@ conditions = [
   { proof = "None can be empty, so **F3 is met**", in = "notes/reviews/fib-coind-check-2026-12-23.md", rule = "No clause is left out." },
   { proof = "`inst` roots at the clause's own cell", in = "notes/reviews/fib-coind-check-2026-12-23.md", rule = "A member is a term of the type that the clause asks for" },
   { proof = "or fib_i(𝒞; σ) with σ free of 𝒞, or such a member moved along a displayed cell of type ≡ that is free of 𝒞", in = "notes/kernel-without-marks-rules.md", rule = "or fib_i(𝒞; σ) with σ complete, or such a member moved along a complete cell of type ≡" },
-  { proof = "The marks are read in three stages", in = "notes/reviews/fixed-marks-kernel-check-2026-12-23.md", rule = "`cocart` and `cart` without (CF-wh); `dist`; then `dist-pres`, (CF-wh) and `cc`" },
+  { proof = "The marks are read in three stages", in = "notes/reviews/fixed-marks-kernel-check-2026-12-23.md", rule = "Cocart¹ and Cart¹; `dist`; then `dist-pres`, (CF-wh) and `cc`" },
   { proof = "instances of templates of an earlier stage count as finished in later stages", in = "notes/reviews/fib-coind-check-2026-12-23.md", rule = "if no fib_i(𝒞; –) of stage n or later occurs in it" },
   { proof = "a definition may be used only after it is checked", in = "notes/reviews/fib-coind-check-2026-12-23.md", rule = "one in an opaque definition only after the definition is checked" },
 ]
 
 [[rule]]
 name = "where fibration types occur"
-read = "d95103c97e24"
+read = "6b6dd408eb90"
 proof = "notes/kernel-without-marks-rules.md"
 proves = "*Where these types may not occur.*"
 where = ["Index contexts, positive contexts and pasting contexts have no variables of type ≡ and none of a fibration type."]
@@ -381,7 +381,7 @@ none = "It has no premise beyond those of (FIB-tr)."
 
 [[rule]]
 name = "tr-lift"
-read = "d8356afd6b7e"
+read = "bb3e13ba94e6"
 proof = "notes/kernel-shortcuts.md"
 proves = "> **Claim.** Given (FIB-tr) and (tr-mark), (tr-lift′) is equivalent to (tr-lift) with (tr-cc)."
 conditions = [
@@ -447,7 +447,7 @@ conditions = [
 
 [[rule]]
 name = "SLOT-coh"
-read = "6b21881aef8b"
+read = "6bcad88949ad"
 proof = "notes/slot-coherence.md"
 proves = "**Status of §2.3.** It is stated here, with the corrected condition"
 conditions = [
@@ -455,7 +455,7 @@ conditions = [
   { proof = "must form, desuspended once, a **pasting context** in that hom", rule = "The labelled cells over the multimaps of one hom form a pasting context, which is collapsed to one node" },
   { proof = "the two lowest maps of A have equal forests after collapsing, and every class and every object of Π occurs in both", rule = "The condition then asks for equal forests after collapsing, with every class and every object on both sides" },
   { proof = "Only spine nodes may carry directed cells.", rule = "in last slots of the last tree" },
-  { proof = "Π must also be **linear**: each node and each wire is used once.", rule = "in a linear context" },
+  { proof = "Π must also be **linear**: each node and each wire is used once, that is, the object variables on the forest's edges are distinct", rule = "in a linear context" },
   { proof = "A node with its cells is one vertex", rule = "a vertex being a hom's multimaps with all the cells between them" },
   { proof = "with objects and nodes unmarked", rule = "`inv` | cell variables of a planar pasting context" },
   { proof = "No other head is allowed.", rule = "The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh)." },
@@ -476,17 +476,12 @@ proves = "**C1′** (the gap-marked tensor → A × W inv)."
 none = "It holds for all A and W."
 
 [[rule]]
-name = "CEN"
-read = "5997d3844dd8"
-proof = "notes/residual-beta-gap.md"
-proves = "soundness is Theorem A plus (Q)"
-where = ["- *Cells labelled `inv`*, at any gap"]
-conditions = [
-  { proof = "fully invertible, at any gap, counts as the cell entry", rule = "at any gap, with every cell between multimaps in their boundary labelled too" },
-  { proof = "runs on the node part **together with these entries**", rule = "The labelled cells over the multimaps of one hom form a pasting context" },
-  { proof = "A head may be placed at any gap g′", rule = "A coherence over such a context may itself stand at any gap." },
-  { proof = "A directed cell, or a cell whose boundary has a directed cell", rule = "*Directed cells*, in last slots of the last tree" },
-]
+name = "identities at every gap"
+read = "e494977fa4f7"
+proof = "notes/reviews/derived-rules-without-marks-check-2026-12-23.md"
+proves = "**D2. The identity at a gap.**"
+where = ["the identity 1_a of a multimap a is a term in every gap"]
+none = "It is about any multimap, and it is derivable from the unit row and (ind)."
 
 [[rule]]
 name = "CONN"
@@ -616,7 +611,7 @@ none = "It is (ind) once for each entry, under the conditions of (ind)."
 
 [[rule]]
 name = "EQ-pt"
-read = "130ed5148d50"
+read = "9dabffcdba11"
 proof = "notes/eq-pt-derivation.md"
 proves = "**Lemma (EQ-pt).** Let Γ ⊢ v : J → W"
 conditions = [

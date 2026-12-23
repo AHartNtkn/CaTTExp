@@ -1,6 +1,6 @@
 # Reading of two answers on S125-R: the length of the stages, and quotients of null objects
 
-*2026-12-23, "Get the groupoid core by comprehension", at the coordinator's request. It reads `conjectures/outbox/truth-values-from-initial-algebras-length.md` ("length") and `conjectures/outbox/truth-values-from-initial-algebras-null-quotients.md` ("null quotients"), both in commit 9115b2f7, and compares the second with Theorem 11 of `truth-values-without-a-universe.md` §4b. Argument level, by hand. I looked hardest where the coordinator asked: the local test for ranks and the lower bounds (length §§2, 3, 6, 7), and the union that defines the classifier (null quotients §3).*
+*2026-12-23, "Get the groupoid core by comprehension", at the coordinator's request. It reads `conjectures/answered/truth-values-from-initial-algebras-length-2026-12-23.md` ("length") and `conjectures/answered/truth-values-from-initial-algebras-null-quotients-2026-12-23.md` ("null quotients"), both in commit 9115b2f7, and compares the second with Theorem 11 of `truth-values-without-a-universe.md` §4b. Argument level, by hand. I looked hardest where the coordinator asked: the local test for ranks and the lower bounds (length §§2, 3, 6, 7), and the union that defines the classifier (null quotients §3).*
 
 ## Verdict
 

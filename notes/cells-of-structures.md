@@ -94,6 +94,8 @@ A cone can be ordered with its operations first, since they do not mention cells
 
 *The coordinator's reading,* "a cell over S(W ⊗ ⟦Dᵏ⟧)", is this one, and it is derived. Its type need not be displayed as a pasting, because it is only the type of a map with source S(W ⊗ ⟦Dᵏ⟧).
 
+*A carrier with the `grpd_k` datum is excluded.* The definition of a cone excludes it already, since the datum has the target X, and the rule now says so. With it the clause is false. Take Δ = (a, b, r : a → b) with `grpd_1`, so U = Core([I, A]) and U₀ = Core(A × A). A lax square whose sides are invertible and whose 2-cell is not would give an arrow of U, and U is a groupoid. The apex argument above fails too, since W ⊗ ⟦Dᵏ⟧ is no groupoid. Nothing is missing: a cell of level ≥ k into U is |c| for a c of type ≡, by the datum, and cells of type ≡ into U are given by their components, by uniqueness of morphisms, with the 2-cell of the square of type ≡. In general ∀(Δ, datum) and the k-core of ∀Δ have the same universal property, so the clause at Δ and the core give everything. `cells-and-fib-soundness.md` §1.3 repairs the second version by asking for Inv of the carrier component. In the present version no such clause is needed.
+
 *Cell entries with another source, or in another gap,* lose nothing. An entry r : u → v between multimaps (X, E ▸ T) or A × X → T is a cell with source X into the function object. So the cone is equivalent to one with source X at its cells, by (lift) and (unit) for maps. Map_Y(E, E′) is an example.
 
 ### 5.3 What is gone from the second version

@@ -1,6 +1,6 @@
 # Free operads by their algebras, and slices of operads
 
-*2026-12-23, ledger S125-H3. Thread "Check the strict inner interchange proof". Argument level, by hand, **unread**. It supplies the input P-1 of [`opetopic-types-in-the-kernel.md`](opetopic-types-in-the-kernel.md) (the free operad as an object), and the converse asked for in §5 there. Theorem R below is Theorem A of [`pointwise-kan-extension.md`](pointwise-kan-extension.md). Theorems A, A′ and B are those of [`objects-from-homs.md`](objects-from-homs.md). No new rule.*
+*2026-12-23, ledger S125-H3. Thread "Check the strict inner interchange proof". Argument level, by hand, **read** (`reviews/free-operads-and-slices-check-2026-12-23.md`): it holds, and F-1 to F-3 there are written in. It supplies the input P-1 of [`opetopic-types-in-the-kernel.md`](opetopic-types-in-the-kernel.md) (the free operad as an object), and the converse asked for in §5 there. Theorem R below is Theorem A of [`pointwise-kan-extension.md`](pointwise-kan-extension.md). Theorems A, A′ and B are those of [`objects-from-homs.md`](objects-from-homs.md). No new rule.*
 
 ## 0. Outcome
 
@@ -30,7 +30,7 @@ Nothing is assumed to be truncated in these three. Theorem 2 is Lemma 3a of [`op
 *Proof.*
 1. *The family.* Let Q be the category of the (E, u) in Fam(S), with the inert maps, that is, the restrictions to a part of E. (E, u) ↦ c_u := (c_{u e})_e is a functor Q → N^⊗, by the cocartesian lifts of the inert maps. Let W be the full part of the comma object Q ↓ N^⊗ on the active arrows c_u → d. It is covariant over N^⊗: for g : d → d′, the composite c_u → d′ factors in one way as an inert map followed by an active one, and the inert map goes to some c_{u′} with u′ a restriction of u. The fibre over d is a groupoid, since an inert map between two active arrows over 1_d is invertible. So W is N⟨c⟩.
 2. *Algebra.* An active arrow to d = (d_k) splits E into the parts E_k, so N⟨c⟩(d) ≃ ∏_k N⟨c⟩(d_k).
-3. *Free.* W_d ⊂ (Q ↓ N^⊗)_d has a reflection, by the same factorisation. A has groupoid fibres, so maps W → A are maps Q ↓ N^⊗ → A. The comma object is the free covariant family on Q → N^⊗, so these are the sections of A over Q. A(c_u) ≃ ∏_e A(c_{u e}) by restriction to the one-element parts of E. So a section is determined by its values at the one-element sets, and each choice of these values extends. They are elements of ∏_s A(c_s) ≃ A(c). ∎
+3. *Free.* W_d ⊂ (Q ↓ N^⊗)_d has a reflection, by the same factorisation. A has groupoid fibres, so a map Q ↓ N^⊗ → A inverts the arrows in the fibres. The reflection onto W_d is a localisation at the arrows it inverts, and it commutes with transport by the same factorisation. So maps W → A are maps Q ↓ N^⊗ → A. The comma object is the free covariant family on Q → N^⊗, so these are the sections of A over Q. A(c_u) ≃ ∏_e A(c_{u e}) by restriction to the one-element parts of E. So a section is determined by its values at the one-element sets, and each choice of these values extends. They are elements of ∏_s A(c_s) ≃ A(c). ∎
 
 A(c) is covariant in c and in A. So by Theorem R, c ↦ N⟨c⟩ is a functor (N^⊗)ᵒᵖ → Alg(N). Maps N⟨d⟩ → N⟨c⟩ are the elements of N⟨c⟩(d) = ∏_k N⟨c⟩(d_k), that is, a set u : E → S with an active arrow c_u → d.
 
@@ -68,7 +68,7 @@ The condition is a property. It holds for identities, and is closed under compos
 
 *Proof.*
 - *Over Fin\_\*.* For Com = Fin\_\* the N⟨c⟩ of §2 is Fam(S). Restriction along unions is a functor U : Alg(Com) → Alg(P), and Hom(Tr_S, U A) ≃ A(1)^S. So by Theorem R there is a functor Tr_S ↦ Fam(S), and it sends (t_k) to its labels. Labels that are injective stay so. By Lemma 5 for Com this is a functor F(P)^⊗ → Fin\_\*.
-- *Objects.* Substituting trees at the leaves of t does not remove nodes of t. So if a composite is an identity, which has no nodes, the outer factor has none. An invertible arrow is the outer factor of such a composite, so it has no nodes. It is a bijection of the leaves with paths in X₀. Hence Core(F(P)^⊗) ≃ Fam(X₀), and over a set S of size n it is X₀ⁿ.
+- *Objects.* Substituting trees at the leaves of t does not remove nodes of t. So if a composite is an identity, which has no nodes, the outer factor has none. An invertible arrow is the outer factor of such a composite, so it has no nodes. It is a bijection of the leaves with paths in X₀. The argument is about all maps Tr_K → Tr_S of P-algebras, since substitution removes no nodes whether or not the labels are injective. So the invertible arrows of Alg(P) between the Tr_S are these bijections, and g : Fam(X₀) → Core(Alg(P)) is monic, as Theorem A′ needs. Hence Core(F(P)^⊗) ≃ Fam(X₀), and over a set S of size n it is X₀ⁿ.
 - *Arrows into a tuple* are tuples of trees with disjoint labels, by definition.
 - *Inert maps.* For a part S′ of S, the leaves s′ give an arrow (x_s)_S → (x_s)_{S′}. Tr_{S′} → Tr_S is the part of the trees with labels in S′, by recursion on trees. So this arrow is cocartesian. ∎
 
@@ -105,7 +105,7 @@ M/X₀ is built as in §1 of the other note: by Theorem A, in the opposite of th
 - **Φ, from operads to algebras.** For an operad N on X₀ over M let Φ(N)(f̂_J) be the groupoid of maps F(f̂_J) → N over M, on X₀. It is covariant over M/X₀, and it is ∏_j N(f̂_j) by Theorem 1. So it is an algebra, natural in N.
 - **Ψ, from algebras to operads.** For an algebra Y let Z := Y ∘ D, over the chains of M with decorated vertices. By steps 1 to 3 of Proposition 2 there, which do not use its hypothesis, Z is a Segal family with Z₀ the groupoid of the (m, x). By Theorem B it is the nerve, with these vertices, of a category Ψ(Y) over M^⊗. Its arrows from x to x′ over a : m → m′ are ∏_j Y(x′_j, a_j, x). It is an operad on X₀:
   - arrows into a tuple are tuples of arrows, by the formula;
-  - the identities of the x′_j are a lift of an inert map a : m → m′. It is cocartesian, since for b : m′ → m″ the components of b ∘ a are those of b, with the same decorations;
+  - the identities of the x′_j are a lift of an inert map a : m → m′. Here the identity in Y(x, 1, x) is the image of Y(∅) = ⊤ along the arrow ∅ → (x, 1, x) given by the tree with no node. It is cocartesian, since for b : m′ → m″ the components of b ∘ a are those of b, with the same decorations. On elements: the composite is Y of the tree b_k over the identity nodes, applied to the identities, and that tree precomposed with the nodeless arrows is the one-node tree b_k, so by functoriality of Y the composite is the given element over b;
   - every object is merely some (m, x), so the part over ⟨n⟩ is the n-th power of the part over ⟨1⟩.
 
   Ψ is a functor, since the realisation is one.
@@ -143,8 +143,6 @@ An opetopic type over M is a tower: M₀ = M, families X_n over the colours of M
 | T-1: the tower of an algebra as one object over ℕ | done for categories (`opetopic-tower-of-a-category.md`, unread). Open for algebras of other operads, low priority | "Check the strict inner interchange proof" |
 | Homs that are not truncated, from the tower to the algebra | open, low priority | the same |
 
-## 8. To be read
+## 8. Read
 
-1. Lemma 4, step 3 (N⟨c⟩ is free), and Lemma 5.
-2. Lemma 7: that F⟨S⟩ ≃ σ(Tr_S) is natural in S over F(P)^⊗. The uniqueness in Theorem 1 rests on it.
-3. Theorem 2: that Ψ(Y) is an operad, and ΦΨ ≡ 1.
+Read on 2026-12-23 (`reviews/free-operads-and-slices-check-2026-12-23.md`). Lemma 4 step 3, Lemma 5, the naturality in Lemma 7, that Ψ(Y) is an operad, and ΦΨ ≡ 1 all hold, with F-1 to F-3 written in above.

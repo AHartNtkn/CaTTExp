@@ -2995,3 +2995,51 @@ These are the ones that need, or have, a second reader.
 - For the five parts listed at the top, this table replaces the soundness rows of refl, ind, comp, path, path°, the witnesses, FULL, (G-abs), (GLB), (EQ-pt) and (INV-pt).
 - The other rows (BREP, INIT on linear signatures, lim, (CEN), (SLOT-coh)) stay as in §§2–57.
 - Descent: (DESC-po) and (DESC-lax) are now in the table, at citation level in C (added 2026-12-23). Still open: their form, the general row (`descent-from-algebras.md` §3.2, item 5), (DESC-tr), and (LOC-fib).
+
+## 61. Descent along a cell of type ≡ or → in C and in D [in-house, 2026-12-23, argument level, unchecked; thread "Review the conservativity reduction proof", taken over from this thread at the coordinator's request]
+
+*The rule is (DESC) of `descent-and-what-it-gives.md` §1. It glues along one cell c of type T between maps A → S. T = ≡ gives (DESC-po), and T = → gives the lax pushout, with (DESC-lax) as the case A = B = C. It is also H3 row 12 of `theorem-r-proof.md`, as restated in its §4.9. §60 gives (DESC-po) and (DESC-lax) in C at citation level. This section does three things: it identifies the kernel's Fib with the fibrations of the citations, covers the lax pushout for general A → B, C, and transfers everything to the coinductive model D.*
+
+### 61.1 The kernel's Fib(X) is the cited notion
+
+Fib(X) is the context (α : p ↓ X → E over X, a : α η ≡ 1, Inv(α · ρ)) of `kernel-summary.md` §7. Its maps are the maps h with Inv(c_h).
+- In C and in D, these are exactly the Gepner–Heine cocartesian fibrations, with the pseudo-morphisms, that is, the maps that preserve cocartesian cells at every level (`cocart-as-comma-algebras.md` §0 items 4 and 6, §3; checked in `reviews/cocart-as-comma-algebras-check-2026-12-23.md` and `reviews/cocart-as-comma-algebras-s3-reading-2026-12-23.md`).
+- The free fibration is the lax comma (Gepner–Heine arXiv:2607.18418, Thm 4.5.6 with Cor. 4.5.9). The hom-wise characterisation is their Prop. 3.2.12.
+- So Fib(X) in the model is the ∞-groupoid of objects of CoCart(X), and maps of fibrations are its maps. ✓ [argument, from checked notes]
+
+### 61.2 In C
+
+**T = ≡.** S = B ⊔_A C is a pseudo pushout in C. Straightening gives CoCart(S) ≃ Fun(S, Cat) (Loubaton Thm 4.1.4.2 and Cor. 4.1.4.3). Fun(–, Cat) sends colimits to limits, so CoCart(S) ≃ CoCart(B) ×_{CoCart(A)} CoCart(C), with the two maps given by base change along j and k. The fibre over (F_B, F_C) is the space of equivalences j*F_B ≃ k*F_C over A, which is (e, Inv(e)). This holds at the level of objects. At level 1 it is the equivalence of mapping spaces. At level k ≥ 2 it is level 1 applied to the fibrewise cotensor F′^{Dᵏ}, which is a fibration and straightens to the pointwise cotensor. So (DESC) at T = ≡ holds at every level. **[citation]**
+
+**T = →, general A → B, C.** S := B ⊔_{A × {0}} (A ⊗ ⟦D¹⟧) ⊔_{A × {1}} C, with A on the left of ⊗ as in the spec.
+- Fun(S, Cat) ≃ Fun(B, Cat) ×_{Fun(A, Cat)} Fun(A ⊗ ⟦D¹⟧, Cat) ×_{Fun(A, Cat)} Fun(C, Cat).
+- A functor A ⊗ ⟦D¹⟧ → Cat is a lax transformation between its two ends. Lax transformations between straightened functors correspond to **arbitrary** maps over A between the unstraightenings (Loubaton Prop. 4.1.3.28 and Cor. 4.1.3.30 at n = 1 with maximal marking; the orientation as read in `reviews/desc0-unmarked-check-2026-12-23.md` §4).
+- So the fibre over (F_B, F_C) is the space of maps e : j*E_B → k*E_C over A, with no condition. That is the arity at T = →.
+- Maps of the glued data: a strong transformation between functors out of A ⊗ ⟦D¹⟧ is (h₀, h₁) with an **invertible** modification between the two composites of lax squares. That is (h_B, h_C, σ) with σ of type ≡, as in the rule's levels. Here strong is the oriented product with [1] of `theorem-r-proof.md` H2(b), which commutes with the cells of the source.
+- The transport along c of a glued fibration, restricted to the ends, is the component of the lax transformation, so it is e. That is the result's cell of type ≡.
+- **[citation, with the orientation as checked]**
+
+**Levels for any two fibrations, not only glued ones.** Fun(S, Cat) is a limit of the three functor categories, so a map F → F′ in it is determined by its restrictions and the modification, whatever F and F′ are. So the rule's clause "for any F, F′ : Fib(S)" holds. ✓
+
+**(DESC-loc), if adopted.** Fun(Y[W⁻¹], Cat) is the full subcategory of Fun(Y, Cat) on the functors that invert W, by the universal property of the localisation. **[standard]**
+
+### 61.3 In D, the coinductive model
+
+D ⊂ C is the full subcategory of coinductively complete objects, with reflection Q (§22.2; arXiv:2603.11005 Cor. 5.31). Colimits in D are Q of colimits in C, and the Gray tensor of D is Q(– ⊗ –).
+1. *Fibrations.* A fibration in D over S is a fibration in C over S with complete fibres. For complete S this is §22.2, Lemma Q1 (checked in `reviews/kernel-soundness-desc-gluing-2026-12-22.md`, with ORW's proof). So CoCart_D(S) ≃ Fun(S, Cat_D).
+2. *Q is invisible to functors into Cat_D.* Cat_D is complete, so Fun(S, Cat_D) ≃ Fun(QS, Cat_D) for every S in C (§22.2).
+3. *T = ≡.* S_D = Q(B ⊔_A C). By 1 and 2, CoCart_D(S_D) ≃ Fun(B ⊔_A C, Cat_D), and §61.2 applies with Cat_D for Cat. Cat_D is closed under the limits used there. The fibres F_B and F_C are complete, so the descent data are those of D. ✓
+4. *T = →.* S_D = Q(B ⊔ (A ⊗ ⟦D¹⟧) ⊔ C), computed in C and reflected. By 2 only the C-colimit matters, and §61.2 applies. **One point needs confirming (Q0′):** the D-Gray tensor A ⊗_D ⟦D¹⟧ must be Q(A ⊗ ⟦D¹⟧). This holds if ∞-surjections are stable under – ⊗ ⟦D¹⟧. It is the Gray analogue of Lemma Q0 (products). It follows if ∞-surjections are the left class of a factorisation system that is stable under tensoring with an object. That is the form in which arXiv:2603.11005 characterises them, but the exact statement for the Gray tensor is **to confirm**.
+5. *Levels.* As in C, by 1 and 2 at the cotensors F′^{Dᵏ}. Cotensors of complete objects are complete. ✓
+
+### 61.4 Status, and what it closes
+
+| | C | D |
+|---|---|---|
+| Fib(X) = cocartesian fibrations | argument, from checked notes | the same, with complete fibres (Q1) |
+| (DESC) at T = ≡, every level | citation | argument, from Q1 and completeness of Cat_D |
+| (DESC) at T = →, general A, every level | citation, with the orientation checked | argument, **relative to Q0′** (the Gray tensor and Q) |
+| levels for any two fibrations | citation | argument |
+| (DESC-loc) | standard | argument (localisations in D are Q of those in C) |
+
+So H3 row 12 of `theorem-r-proof.md` §4.9 holds in C. It holds in D relative to Q0′. Not covered: the gluing Gl (T5); the general row over a finite labelled index, which reduces to iterated use of (DESC) and still has to be written out (`descent-from-algebras.md` §3.2); and (DESC-tr). **Next:** confirm Q0′ in arXiv:2603.11005, or prove it from the characterisation of ∞-surjections.

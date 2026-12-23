@@ -81,3 +81,28 @@ No counterexample was found. The one thing that would make (nat) false is a form
 | A package for the new descent operations | "Prove the whole kernel sound", with "Extend classifiers and fibration colimits" |
 | (nat-β) and existence for targets outside `lim` (conatural numbers) | open, this thread |
 | Uniqueness at higher levels, uniformity, §6.2's proposition | "Prove SUB's binder laws" |
+
+## 7. Addendum: (nat-β) at every identity, and targets outside `lim` (the conatural numbers)
+
+*After `ad-hoc-primitives.md` §2.3 changed: (nat-β) is now asked at every identity 1_σ, and there is a shorter determination lemma.*
+
+**The lemma.** Put (A, σ) into the context, and let Σ_σ be the signature of structures under σ: (B, τ, h : σ → τ). Then h is a morphism of Σ_σ-structures from (A, σ, 1) to (B, τ, h). (nat) for the loop δ along it gives δ(h) ≡ δ(1_σ) ; T(h), with no whiskering on the source side, because S(A) is fixed in Σ_σ. So (nat-β) at 1_σ makes δ(h) trivial.
+- *Does it hold?* Yes, on one condition: (nat) must be available for Σ_σ itself. Σ_σ has an entry h : A → B with a **constant** source, so it is not a signature of sign − and need not have a universal structure. (nat) as stated is for any signature whose entries act on maps, and Theorem R's graph argument proves it for any such signature: Σ_σ's entries act on maps. So the lemma is sound, provided the spec states (nat) for **all** covariant signatures and not only those with a universal structure. ✓
+- *At cell entries (step 2).* δ is a loop on a cell, and (nat) one level up is the same argument with T replaced by the cell type between the two composites. S(A) is still fixed. (nat-β) at 1_σ for a cell entry is the degenerate square, which Theorem R gives by (S-deg). I found no failure.
+- *Is (nat-β) at every identity sound?* The graph of 1_σ is the degenerate structure in 𝒱^{[1]}, and Theorem R's value there is the degenerate square, by (S-deg). ✓
+- **So the determination needs no condition on S or T.** My §3 is superseded. The transposition argument there is still a correct second proof for `lim` targets.
+
+**Existence of last structures at ⊤ ⊔ X.** The colimit argument covers it. The lemma of `linear-signatures-and-groupoid-clause-check-2026-12-23.md` §2 needs the source to preserve colimits and the target only to act on maps. The category of structures is accessible when S and T are, and ⊤ ⊔ – preserves filtered colimits. So in presentable models the last structure exists, and it is pointwise in 𝒱^J by the Fun(J, Struct) argument (`theorem-r-proof.md` §4.1). So (nat) and (nat-β) hold at the conatural numbers. The tower is needed only for models that are not presentable.
+
+**But the syntactic class.** A target ⊤ ⊔ X is not `lim`, and the class `acc` was removed. Admitting it brings that class back, with its own clauses for which expressions are accessible. **Nothing is lost by keeping targets `lim`**, because a polynomial target can be written with a `lim` target and a linear source:
+
+    T(X) = Σ_{a : A} [E_a, X]      becomes     a : X → A   (target over Γ),     b : X ×_A E → X   (linear source over the groupoid A)
+
+- *Conatural numbers:* A := ⊤ ⊔ ⊤ = {zero, succ}, E_zero := ∅, E_succ := ⊤.
+- *Colists:* A := ⊤ ⊔ A₀, with E := ∅ over the first summand and ⊤ over the second.
+- *Trees with finite or infinite branching:* as in §4.
+- *The two forms are equivalent* exactly when coproducts are disjoint and universal. Then X → ⊤ ⊔ X is the same as a map a : X → ⊤ ⊔ ⊤ together with a map X_succ → X on the fibre. That is a result of descent (`descent-from-algebras.md` §3.4, disjoint coproducts) together with universality, which is a lemma of (DESC) (U).
+
+*Another way, as asked: the conatural numbers inside a stream object.* ℕ̄ ≃ Core([⟦ω⟧, ⟦D¹⟧]), the decreasing binary sequences, where ⟦ω⟧ is the walking chain, an object over Γ. This is a limit term. Its coalgebra map to ⊤ ⊔ ℕ̄ needs evaluation at 0 to land in Core(⟦D¹⟧) ≃ ⊤ ⊔ ⊤, which is the corollary of `img-derivability-2026-12-23.md` §3.2 ((img) with descent). Its universal property would then be a theorem to prove. The polynomial form is simpler, and it is an instance of the rule.
+
+**Recommendation.** Keep targets `lim` and sources linear, and write polynomial coinductive objects in the form above. The only targets this excludes are accessible functors that are not polynomial, such as the finite powerset, and none of them is wanted.

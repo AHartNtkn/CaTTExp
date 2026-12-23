@@ -1,5 +1,7 @@
 # What the surface may identify, for the kernel with one coherence rule
 
+> **Applied 2026-12-23.** This draft is superseded by `../surface-faithfulness.md`, which uses the proof of `reviews/surface-faithfulness-new-kernel-check-2026-12-23.md` §4 in place of §3.1 here, repairs clause (ii), and drops (β). Routes K and T below are not needed.
+
 *2026-12-23, thread "Settle what the surface may identify". Ledger S66, S99, S101, S105. Draft rewrite of `notes/surface-faithfulness.md` for the kernel of `invertible-cells-by-coherence.md`, which has one coherence rule over contexts that may contain invertible cells, (coh-β), (eqv), and no fibration types. When that kernel goes into the spec, this text replaces `surface-faithfulness.md`. Until then, the old note describes the kernel that is in the spec. [argued, unread. §1 and §3.1 are new. The rest is carried over, with each change marked.]*
 
 ## 0. In short

@@ -124,11 +124,17 @@ Definition moved P B r := via rule_ false Mv (labels_for (refl_ rule_) Mv) (o (v
 Example second_form_moves : in_ Mv (moved F1 H (ids 3)) (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 (* Refused: 1_x : x → x over a point, taken at z and at x. The type has to be x → z. *)
 Example wrong_instance : map (fun i => in_ Mv (moved (ctx [star]) (o (v 0) (v 0)) (args [v i])) (o (v 3) (v 1))) [0; 1] = [false; false]. Proof. vm_compute. reflexivity. Qed.
-(* The order of the context is kept: x, z, h, y, f, g, c : f ; g ≡ h leaves x, z, y, f, g,
-   which is not in the order of a pasting context. With h after g it is. *)
-Example order_kept : (refused (ctx [star; star; H; star; o (v 0) (v 3); o (v 3) (v 1); eqv H (comp (v 0) (v 3) (v 1) (v 4) (v 5)) (v 2)]) (o (v 0) (v 1)),
-  accepted (ctx [star; star; o (v 0) (v 1); star; o (v 1) (v 3); o (v 0) (v 3); eqv (o (v 0) (v 3)) (comp (v 0) (v 1) (v 3) (v 2) (v 4)) (v 5)]) (o (v 0) (v 3))) = (true, true).
-Proof. vm_compute. reflexivity. Qed.
+(* The entries that are left may be taken in another order. x, z, h : x → z, y, f, g, c : f ; g ≡ h
+   leaves x, z, y, f, g, a pasting context in the order x, y, f, z, g. *)
+Definition in_order order D A := checks name T 40 D (coh_in rule_ order D A (ids (len D))) A.
+Definition Late := ctx [star; star; H; star; o (v 0) (v 3); o (v 3) (v 1); eqv H (comp (v 0) (v 3) (v 1) (v 4) (v 5)) (v 2)].
+Example late : map (fun order => in_order order Late H) [[0; 1; 3; 4; 5]; [0; 3; 4; 1; 5]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
+(* Refused: an entry left out, listed twice, or one that was contracted *)
+Example late_wrong : map (fun order => in_order order Late H) [[0; 3; 4; 1]; [0; 3; 4; 1; 1]; [0; 2; 4; 1; 5]; [0; 3; 4; 1; 5; 5]] = [false; false; false; false]. Proof. vm_compute. reflexivity. Qed.
+(* The dual of a composite of two 2-cells: x, y, f, g, a : g → f, h, b : h → g *)
+Definition Down := ctx [star; star; H; H; arr H (v 3) (v 2); H; arr H (v 5) (v 3)].
+Definition down := then_ H (v 5) (v 3) (v 2) (v 6) (v 4).
+Example dual_composite : map (fun order => in_order order Down (eqv (arr H (v 5) (v 2)) down down)) [[0; 1; 2; 3; 4; 5; 6]; [0; 1; 5; 3; 6; 2; 4]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
 
 (* The two closed facts that induction needs of a shape (Core/ContractInduction.v),
    up to dimension 6, over any heads *)

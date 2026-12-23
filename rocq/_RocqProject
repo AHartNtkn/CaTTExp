@@ -119,6 +119,7 @@ Kernel/Ind.v
 Kernel/Embed.v
 Kernel/GlobeTensor.v
 Kernel/Names.v
+Kernel/FullKernelExamples.v
 Kernel/Library.v
 Kernel/Transparent.v
 Kernel/TransparentExamples.v

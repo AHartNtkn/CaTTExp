@@ -60,6 +60,7 @@ pub struct Checker {
     pub plain_heads: std::collections::HashSet<HeadId>,
     pub inv_hyp2: HashMap<VarId, (TmId, TmId)>,
     pub old_inv: bool,
+    pub no_ps_obj: bool,
     pub unfold_inv: bool,
     pub inv_bound: std::collections::HashSet<VarId>,
     pub inv_param_of: HashMap<VarId, (VarId, bool)>,
@@ -141,6 +142,7 @@ impl Checker {
             plain_heads: Default::default(),
             inv_hyp2: HashMap::new(),
             old_inv: false,
+            no_ps_obj: false,
             unfold_inv: false,
             inv_bound: Default::default(),
             inv_param_of: HashMap::new(),
@@ -4180,6 +4182,9 @@ impl Checker {
             if all {
                 return Ok(true);
             }
+        }
+        if self.no_ps_obj {
+            return Ok(false);
         }
         // (PS-fac)
         {

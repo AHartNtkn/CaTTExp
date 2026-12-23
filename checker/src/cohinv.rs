@@ -523,7 +523,15 @@ impl Checker {
                     break;
                 }
             }
-            if ps && self.inv_raw_pub(t)? {
+            // only when the old judgment needed (PS-fac) or (OBJ-seg): with
+            // those two clauses off it must fail (reviewer G-1)
+            let needed = ps && self.inv_raw_pub(t)? && {
+                self.no_ps_obj = true;
+                let r = self.inv_raw_pub(t);
+                self.no_ps_obj = false;
+                !r?
+            };
+            if needed {
                 self.cohinv_legacy += 1;
                 *self.cohinv_legacy_kinds.entry("PS-fac or OBJ-seg coherence".into()).or_insert(0) += 1;
                 return self.given_entries(t);

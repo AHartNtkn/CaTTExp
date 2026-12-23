@@ -52,7 +52,7 @@ All vignettes pass under the rule. `--cohinv-audit` reports, over all of them, 1
 | Λ on cells (LamC, LamCU, Lam) | 61 | item 4 |
 | opaque heads | 15 | opaque definitions exporting their Inv entries |
 | cones and limit legs (Cone, Pi) | 16 | item 4 |
-| (PS-fac) and (OBJ-seg) coherences | 10 | item 2, with ps as Inv(□) |
+| (PS-fac) and (OBJ-seg) coherences, only where the old judgment fails with those two clauses off | 10 | item 2, with ps as Inv(□) |
 | descent, FULL and lift cells (MM, Cm) | 13 | items 5–6 |
 | evidence nodes | 6 | retired with the evidence layer |
 

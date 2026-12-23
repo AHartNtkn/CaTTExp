@@ -3,8 +3,10 @@
    constants and no marks. What it proves is a derivation of TypingWith.v at the
    Gray side condition. Here such a derivation is carried into Core/Typing.v,
    for every table whose side conditions are those of Core/Side.v. So the
-   pure-CaTT certificate checker is the certificate checker of the core, and no
-   mark table is read. *)
+   pure-CaTT certificate checker certifies the core's pure coherences over pure
+   contexts, and no mark table is read. A coherence with refl, ind or another
+   former in its substitution is not certified directly: it is an instance of
+   the generic one, by Core/Subst.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax Pasting PastingCheck GraySupport TypingWith DerivedWithBase DagTable DagIndexed DagSchedule DagGray.
 Require CaTTExp.Pure.

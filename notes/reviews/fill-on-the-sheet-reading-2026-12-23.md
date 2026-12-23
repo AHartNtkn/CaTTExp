@@ -52,6 +52,14 @@ Chapter 6 builds the rule up step by step (Q, [Q, X], Cube, S, Lifts, gap, Im), 
 
 | Item | Owner |
 |---|---|
-| H-1 to H-5 and H-7, in the sheet's text | "Check the strict inner interchange proof" |
+| H-1 to H-5 and H-7, in the sheet's text | **done** the same day, "Check the strict inner interchange proof" |
 | The rows for (fill) in the notes on soundness, coverage, the algorithm and decidability, with E-1 | "Prove the whole kernel sound" (unchanged) |
 | (fill) in Rocq in place of (cubes) | "Move the formalization to Rocq" (unchanged) |
+
+## 6. Re-check of the corrections (PR 4018)
+
+All six points are closed in the text now on main.
+- **H-2.** G-1 now proves the property "for all m, gap_n(p_m) is a cover iff p_{m+n} is", by induction on n. That property is all that Proposition 2 uses. ✓
+- **H-3.** Both texts now say "joined by a cell over c". Chapter 6 adds the example ⊤ → S¹, which passes the weaker test and fails the right one. That example is correct. ✓
+- **H-1, H-4 and H-5.** The sum over k, "S_j is the sphere of dimension j − 1", and the gloss of the notation are in chapter 6 and in the summary. ✓
+- **H-7.** The Independence paragraph now says that Whitehead's theorem holds in the marked-cells model. The summary cites `whitehead-and-cells.md` §§1 to 3. ✓

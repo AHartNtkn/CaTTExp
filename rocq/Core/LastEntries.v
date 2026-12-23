@@ -17,7 +17,8 @@
 
    That entries of these three forms give a forgetful functor that creates
    colimits is an argument on paper, not proved here (for the extended sources,
-   notes/extension-by-comma.md §1). *)
+   notes/extension-by-comma.md §1). The table's test of equal heads is assumed sound, which is
+   needed to read N ↓ X off [classify]. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures Core.CarrierData Core.StructuresGrpd Core.Kernel.
 Import ListNotations.

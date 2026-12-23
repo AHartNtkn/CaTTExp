@@ -12,8 +12,10 @@
    [based] is built with [comp_ty], whose D-image is not [comp_ty] at the
    dual entries (the obstacle of the note, §2), and the lift cell, (unit), (unit-β), (nat) and
    (nat-β). Also not here: extended carriers N ↓ X, X ↓ N (notes/extension-by-comma.md). The
-   results are for the test of heads that recognizes none ([no_ext]), so they speak of
-   signatures whose sources are carriers or over Γ. What D does at N ↓ X is open. *)
+   results are for the test of heads that recognizes none ([no_ext]): the rows here are
+   [st_rows] with [no_ext], not the kernel's [st_rows] with [same_head]. That the two agree at
+   signatures with no extended carrier is not proved, and what D does at N ↓ X (presumably
+   X ↓ N) is open (notes/open-issues.md, S129). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Cells Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.Structures Core.DualCoh.
 Import ListNotations.

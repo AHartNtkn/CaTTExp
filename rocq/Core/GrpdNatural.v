@@ -15,9 +15,9 @@ Local Abbreviation KT := (kernel eq_name eq_sound).
 Definition shows_data (ix : Data H) : bool := match ix with d_ctx _ [] (d_ctx _ [] _) => true | _ => false end.
 Lemma map_with_data (m : @table_map H H) ix : shows_data (map_data m ix) = shows_data ix.
 Proof. destruct ix as [|E ls d| | |]; try reflexivity. destruct ls; [|reflexivity]. now destruct d. Qed.
-Lemma grpd_plain b ix : shows_data ix = false -> grpd_rows structure rule (same_head eq_name) b ix = st_rows structure rule b ix.
+Lemma grpd_plain b ix : shows_data ix = false -> grpd_rows structure rule (same_head eq_name) b ix = st_rows structure rule (same_head eq_name) b ix.
 Proof. intros h. unfold grpd_rows. destruct ix as [|E ls d| | |]; try reflexivity. destruct ls; [|reflexivity]. destruct d as [|G l d'| | |]; try reflexivity. destruct l; [cbn in h; discriminate h|reflexivity]. Qed.
-Lemma st_with_data b ix : shows_data ix = true -> st_rows (K := H) structure rule b ix = None.
+Lemma st_with_data b ix : shows_data ix = true -> st_rows (K := H) structure rule (same_head eq_name) b ix = None.
 Proof.
   intros h. destruct ix as [|E ls d| | |]; try discriminate. destruct ls; [|discriminate]. destruct d as [| G ls' d'| | |]; try discriminate.
   destruct ls'; [|discriminate]. unfold st_rows. destruct (s_kind b); reflexivity.
@@ -37,7 +37,7 @@ Proof.
   { intros c' ix0 ix' r' here. exact (separate_itself KT defs (rule c') ix0 ix' r' apart here). }
   pose proof (settled_by rule (same_head eq_name) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) in_patterns (accept eq_name)
     (unfold KT defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cell_image) as settle.
-  apply (st_natural structure rule (same_head eq_name) in_patterns (accept eq_name) (unfold KT defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cell_image).
+  apply (st_natural structure rule (same_head eq_name) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) in_patterns (accept eq_name) (unfold KT defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cell_image).
   - intros. apply settle, whiskL_kcheck.
   - intros. apply settle, whiskL3_kcheck.
   - intros b' ix0 ix' r' here. destruct (shows_data ix') eqn:wd; [now rewrite st_with_data in here|].

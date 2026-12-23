@@ -248,11 +248,11 @@ impl Checker {
                     continue;
                 }
                 let cell = match self.st.breps.get(b1).clone() {
-                    Brep::Mu(_) => self.st.tm(Tm::Beta(b1, inv, m, w, c, 0)),
+                    Brep::Mu(_) => self.des_if(inv, Tm::Beta(b1, false, m, w, c, 0)),
                     Brep::Lim(ctx, _) => {
                         let es = self.st.ctxs.get(ctx).clone();
                         match es.get(g as usize) {
-                            Some(e) if matches!(self.st.tyd(e.ty), Ty::Star) => self.st.tm(Tm::Beta(b1, inv, vec![], w, c, g)),
+                            Some(e) if matches!(self.st.tyd(e.ty), Ty::Star) => self.des_if(inv, Tm::Beta(b1, false, vec![], w, c, g)),
                             _ => continue,
                         }
                     }

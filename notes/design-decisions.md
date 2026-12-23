@@ -542,8 +542,8 @@ The kernel states one representability schema with a binder, BREP (`binder-repre
 **Decision: A.**
 
 **Evidence:**
-- The refactoring test: one client file checks unchanged over two implementations of ℕ addition. The same change to a transparent definition breaks vignette 05's proofs.
-- `--seal-all` measures where existing proofs use unfoldings: 75 of 756 items, all in the BREP-built objects.
+- The refactoring test: one client file checks unchanged over two implementations of ℕ addition. The same change without an opaque block breaks vignette 05's proofs.
+- `--opaque-all` measures where existing proofs use unfoldings: 75 of 756 items, all in the BREP-built objects.
 - B keeps kernel types dependent on bodies.
 - C cannot state `add(m)` without currying, since a context variable has a fixed boundary.
 

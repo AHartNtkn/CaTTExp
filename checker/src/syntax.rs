@@ -160,7 +160,9 @@ pub enum TrK {
     /// the telescope parameter of a coherence head's own context variable
     Hyp,
     /// (T-cum) from a lower declared level: the J-replacement of
-    /// `trunc-definable.md` §3 (sketch; kernel term open, S74(a))
+    /// `trunc-definable.md` §3. The atom stays only when no cumulativity
+    /// lemma is registered for a level (`-- kcheck: trunc-cum`, K24); with
+    /// one, the producer builds the witness from the declared filler
     Cum,
     /// (T-lim): a lemma whose witness `grpd-locality.md` §9.2 constructs
     /// (sketch; not built by this checker)
@@ -189,8 +191,25 @@ pub enum Cmp {
     Uni,
     /// ε_h : ι ∘ ⟨h⟩ ⇒ h (true: ε⁻_h), args [F, h]
     Eps(bool),
-    /// η_f : ⟨ι ∘ f⟩ ⇒ f (true: η⁻_f), args [F, f]
+    /// η_f : ⟨ι ∘ f⟩ ⇒ f (true: η⁻_f), args [F, f]. Not a kernel rule
+    /// since S83 (spec §6.8): η is the lift of ε_{ι∘f}, η⁻ is (DES)'s; the
+    /// kernel refuses this node, the elaborator builds the derived term
     Eta(bool),
+    /// (FULL-lift), (SUB-lift): ᾱ : u ⇒ u′ for parallel maps u, u′ : W → F
+    /// and α : ι·u ⇒ ι·u′; args [F, u, u′, α]
+    Lift,
+    /// its comparison E_α : ι·ᾱ ⇛ α, inv; args [F, u, u′, α]
+    LiftE,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum EvK {
+    Bang,
+    Intro,
+    Can,
+    DInv,
+    DLam,
+    DRho,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -228,18 +247,36 @@ pub enum Tm {
     Cone(BrepId, bool, Vec<TmId>, Vec<TmId>, TmId, Vec<TmId>),
     /// Λ on 2-cells. Mu: [γ] under the binder. Lim: c ++ c' ++ m.
     LamC(BrepId, TmId, Vec<TmId>),
+    /// Evidence (spec §3.7, ledger S85): Ev(t, k, a) is t, with evidence
+    /// that t is inv. Its type is t's; it is inv. The evidence's parts are
+    /// terms: Bang []; Intro [s, s′, Ev(l, e_l), Ev(r, e_r)] (inv-intro,
+    /// l : s ; t ⇛ 1, r : t ; s′ ⇛ 1); Can [a_i or Ev(a_i, e_i)] for t a
+    /// coherence application with arguments a_i (arguments upgraded by
+    /// evidence, fed to §3.3); DInv/DLam/DRho [Ev(x, e)] for t = linv(e) or
+    /// rinv(e), λ(e), ρ(e) of the evidenced cell x. Types never contain Ev:
+    /// a substitution into a head's type uses its arguments with Ev removed.
+    Ev(TmId, EvK, Vec<TmId>),
+    /// Λ on 2-cells with arbitrary ends (S83, spec §9.3): (b, u, u′, m) for
+    /// parallel maps u, u′ : W → B. Lim: one component per diagram entry
+    /// (m_j : u;π_j ⇒ u′;π_j at an object, the 3-cell
+    /// κ_u,g ; (m_a ▹ θ_g) ⇛ m_b ; κ_u′,g at an arrow g : a → b). Mu: [γ]
+    /// under the binder, γ : u;π_gen ⇒ u′;π_gen. Type u ⇒ u′.
+    LamCU(BrepId, TmId, TmId, Vec<TmId>),
+    /// its comparison, inv: (b, u, u′, m, σ, j). Lim (σ empty), at an object
+    /// entry j: LamCU ▹ π_j ⇛ m_j. Mu, at a model σ: LamCU ▹ π_σ ⇛ γ[σ].
+    BetaCU(BrepId, TmId, TmId, Vec<TmId>, Vec<TmId>, u32),
     /// chapter 8 (multimaps)
     MM(Mm, Vec<TmId>),
     /// FULL and SUB: (former, arguments, body under one binder)
     Cm(Cmp, Vec<TmId>, Option<TmId>),
-    /// A sealed (opaque) definition applied to its parameters: entry `o` of
+    /// An opaque definition applied to its parameters: entry `o` of
     /// `Store::opqs`, args in the order of its closed context. Its only
     /// rule is (opq): Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. It is not identical
     /// to its body (notes/opaque-definitions.md).
     Opq(OpqId, Vec<TmId>),
 }
 
-/// A sealed definition: an operation head whose context, type and marks
+/// A opaque definition: an operation head whose context, type and marks
 /// were established once from a checked body (notes/opaque-definitions.md).
 #[derive(Clone, Debug)]
 pub struct OpqDef {
@@ -247,9 +284,9 @@ pub struct OpqDef {
     /// closed context (level form), with the parameters' marks
     pub ctx: CtxId,
     /// the interface type over `ctx` (level form); may mention earlier
-    /// sealed heads
+    /// opaque heads
     pub ty: TyId,
-    /// the body over `ctx` (level form). Kept for `--unseal` and the
+    /// the body over `ctx` (level form). Kept for `--unfold-opaque` and the
     /// audit; the kernel's (opq) rule never reads it.
     pub body: TmId,
     /// the marks the body was shown to have in `ctx` (stored once)
@@ -331,8 +368,12 @@ pub struct Store {
     pub ctx_alias: HashMap<CtxId, Vec<Vec<String>>>,
     pub brep_names: HashMap<BrepId, Vec<String>>,
     pub head_names: HashMap<HeadId, String>,
-    /// sealed definitions, in order (an entry mentions only earlier ones)
+    /// opaque definitions, in order (an entry mentions only earlier ones)
     pub opqs: Vec<OpqDef>,
+    /// map_tm removes Ev nodes (strip_ev)
+    pub strip_ev: bool,
+    /// some evidence node exists (else strip_ev is the identity)
+    pub any_ev: bool,
 }
 
 impl Store {
@@ -352,6 +393,8 @@ impl Store {
             brep_names: HashMap::new(),
             head_names: HashMap::new(),
             opqs: vec![],
+            strip_ev: false,
+            any_ev: false,
         }
     }
     /// Record a naming of a closed context (the first one is for display).
@@ -362,7 +405,40 @@ impl Store {
             al.push(names);
         }
     }
+    /// t with every evidence node replaced by its subject (S85): the form
+    /// of a term that a type may mention.
+    pub fn strip_ev(&mut self, t: TmId) -> TmId {
+        if !self.any_ev {
+            return t;
+        }
+        let mut memo = HashMap::new();
+        self.strip_ev = true;
+        let r = self.map_tm(t, 0, &mut |_, _, _| None, &mut memo);
+        self.strip_ev = false;
+        r
+    }
+    /// Inside an evidence slot (S85, review of PR 1772, N1): keep every
+    /// evidence node and strip the evidence from their subjects, so the
+    /// slot stays consistent with stripped arguments. Called with
+    /// `strip_ev` set.
+    fn strip_keep(&mut self, t: TmId) -> TmId {
+        match self.tmd(t).clone() {
+            Tm::Ev(y, k, ps) => {
+                let mut memo = HashMap::new();
+                let y2 = self.map_tm(y, 0, &mut |_, _, _| None, &mut memo);
+                let ps2: Vec<TmId> = ps.iter().map(|p| self.strip_keep(*p)).collect();
+                self.tm(Tm::Ev(y2, k, ps2))
+            }
+            _ => {
+                let mut memo = HashMap::new();
+                self.map_tm(t, 0, &mut |_, _, _| None, &mut memo)
+            }
+        }
+    }
     pub fn tm(&mut self, t: Tm) -> TmId {
+        if matches!(t, Tm::Ev(..)) {
+            self.any_ev = true;
+        }
         self.tms.intern(t)
     }
     pub fn ty(&mut self, t: Ty) -> TyId {
@@ -455,6 +531,15 @@ impl Store {
                 let x2 = self.map_tm(*x, depth, f, memo);
                 self.tm(Tm::Des(*k, x2))
             }
+            Tm::Ev(x, k, a) => {
+                let x2 = self.map_tm(*x, depth, f, memo);
+                if self.strip_ev {
+                    x2
+                } else {
+                    let a2 = self.map_vec(a, depth, f, memo);
+                    self.tm(Tm::Ev(x2, *k, a2))
+                }
+            }
             Tm::Obj(b) => {
                 let b2 = self.map_brep(*b, depth, f, memo);
                 self.tm(Tm::Obj(b2))
@@ -513,9 +598,31 @@ impl Store {
                 let c2 = self.map_vec(c, bd, f, memo);
                 self.tm(Tm::LamC(b2, w2, c2))
             }
+            Tm::LamCU(b, u, u2, m) => {
+                let bd = self.body_depth(*b, depth);
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let x = self.map_tm(*u, depth, f, memo);
+                let y = self.map_tm(*u2, depth, f, memo);
+                let m2 = self.map_vec(m, bd, f, memo);
+                self.tm(Tm::LamCU(b2, x, y, m2))
+            }
+            Tm::BetaCU(b, u, u2, m, sg, g) => {
+                let bd = self.body_depth(*b, depth);
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let x = self.map_tm(*u, depth, f, memo);
+                let y = self.map_tm(*u2, depth, f, memo);
+                let m2 = self.map_vec(m, bd, f, memo);
+                let s2 = self.map_vec(sg, depth, f, memo);
+                self.tm(Tm::BetaCU(b2, x, y, m2, s2, *g))
+            }
             Tm::Cm(k, a, b) => {
                 let a2 = self.map_vec(a, depth, f, memo);
-                let b2 = b.map(|x| self.map_tm(x, depth + 1, f, memo));
+                // S85 (review of PR 1772, N1): the evidence slot of an
+                // evidenced ⟨h⟩ / ε (`uniby`, `epsby`) is the premise itself,
+                // not a subterm a type mentions: stripping keeps its outer
+                // evidence node and strips only its subject, so the slot
+                // stays consistent with the stripped arguments
+                let b2 = if self.strip_ev { b.map(|x| self.strip_keep(x)) } else { b.map(|x| self.map_tm(x, depth + 1, f, memo)) };
                 self.tm(Tm::Cm(*k, a2, b2))
             }
             Tm::MM(k, a) => {
@@ -696,10 +803,10 @@ impl Store {
         found
     }
 
-    // ---------- sealed definitions ----------
+    // ---------- opaque definitions ----------
 
     /// The unfolding |t| (notes/opaque-definitions.md §3): every o[σ] is
-    /// replaced by B's body at |σ|. One pass replaces every sealed node by
+    /// replaced by B's body at |σ|. One pass replaces every opaque node by
     /// its body; bodies mention only earlier entries, so the largest
     /// remaining index drops at each pass.
     pub fn unfold_tm(&mut self, t: TmId) -> TmId {
@@ -738,7 +845,7 @@ impl Store {
             }
         }
     }
-    /// Does t contain a sealed node?
+    /// Does t contain a opaque node?
     pub fn has_opq(&mut self, t: TmId) -> bool {
         let mut found = false;
         let mut memo = HashMap::new();

@@ -156,6 +156,7 @@ DagGray.v
 Design/HeadKernel.v
 Design/HeadExamples.v
 Design/HeadReview.v
+Design/InvertibleCells.v
 Descent/DescLaxIndexCell.v
 Descent/DescBoundaryFaces.v
 Descent/HalfAdjointGeneral.v

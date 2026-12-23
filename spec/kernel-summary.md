@@ -350,6 +350,8 @@ A planar pasting context has objects, single-output multimaps, and cells of one 
 ```
 𝒮 is generated from pt and [1] by gluing along one object, filling a path with a new arrow and an `inv` 2-cell, and Leibniz (Gray) products, which have a generator for every pair of generators. Every J in 𝒮 realizes to a poset. Π ⊗ J is built entry by entry. Its generators (c, j) are `inv` once j is not an object and c is not one, directed when c is directed and j is an object, and the legs are unmarked. The side condition: J's derivation in 𝒮 is checked; Π alone passes a base test (bare, directed spine, `inv` cells, or `inv` node cells with directed spine cells); the type's heads are allowed, (SLOT-coh⊗) heads over sub-tensors included; the two top faces of the type's projection to Π have equal images in Π's strict device; and Π is the least subcontext containing the variables of that projection.
 
+*S96 (2026-12-23):* (SLOT-coh⊗) is used only by the canonicity proof, for the (HR) cells of the span translation. At J = pt it is (SLOT-coh). It is **removable once Claim H holds** (`notes/hr-without-a-rule.md` §3): then the translation builds (HR) as a meta-operation from base heads, as the smallest case already does by hand.
+
 **Marks on canonical comparisons.**
 ```
 (A1)    I → ⊤ is inv,                                        I := μ(X, x : ( ▸ X))

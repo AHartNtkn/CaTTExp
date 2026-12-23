@@ -1,6 +1,6 @@
 # The universe in the canonicity argument
 
-S139, companion to [the proposal](directed-universe-answer.md). This is a relative argument at the level of the repository's paper proof. The essential issue is to lift the *particular syntactic declaration*, including its decoding equivalence. Interpreting the declarations in ordinary categories a second time would not do this.
+S139, companion to [the original direct pair proposal](directed-universe-answer.md). For the recommended rule use the [revised gluing calculation](directed-universe-closure.md#canonicity-for-the-revised-rule) with the inputs and relative size argument here. The direct universe lift and the raw stage coverage argument below are alternatives. This is a relative argument at the level of the repository's paper proof. The essential issue is to lift the *particular syntactic declaration*, including its decoding equivalence. Interpreting the declarations in ordinary categories a second time would not do this.
 
 ## Inputs and scope
 

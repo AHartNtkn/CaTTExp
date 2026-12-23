@@ -2,9 +2,9 @@
 
 Response to [the question](directed-universe.md), S139. Paper proposal for the inductive model. The results below distinguish consequences in the old calculus, a proposed extension, and arguments in the model. No change to the kernel is required to use the results with hypotheses.
 
-**Reading order.** This note gives the definition and formation rules. The [gluing argument](directed-universe-gluing.md) treats closed canonicity relative to the existing paper metatheory. The [twelve tests](directed-universe-tests.md) give the applications. The [supplement](directed-universe-extensions.md) gives the internal weighted sum construction, the limits of a lax object and the strength comparison. These are research notes awaiting independent review, not machine-checked metatheory.
+**Start with [the revised rule](directed-universe-closure.md).** I recommend unique classification over groupoids, with the directed universe obtained by the existing given-family theorem. The new note gives the rule, the identity case deriving ordinary univalence, examples and its gluing calculation. The relative universal property below and the [twelve tests](directed-universe-tests.md) apply to the resulting classifier. The [supplement](directed-universe-extensions.md) covers weighted sums, lax enrichment and strength.
 
-**Recommendation.** Keep ordinary ω-categories as objects. Use the cartesian hom comparison internally, and retain the Gray enrichment by its representing family over the core. For a closed extension use the direct pair presentation below. For local reasoning one can instead assume a closed family and run the given-family construction. The latter route is economical in assumptions, while the direct comparison gives a particularly simple gluing proof.
+The direct pair and the two-tree certificate scheme below are retained as a comparison. They are **not** additional premises of the revised proposal. The [earlier gluing note](directed-universe-gluing.md) supplies the common metatheory inputs and the relative size lemma. These are research notes awaiting independent review.
 
 ## Which classifier?
 

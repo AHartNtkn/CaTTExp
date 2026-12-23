@@ -1,6 +1,6 @@
 # What the relative classifier gives
 
-Companion to [the rules](directed-universe-answer.md). Test numbers refer to [the request](directed-universe.md). Write V for a larger bound when the object of small categories U must itself be small. In statements in the syntax, local smallness includes the witness over the **groupoid of pairs**, not a metatheoretic list of witnesses at closed points.
+Companion to [the revised rule](directed-universe-closure.md). Here U and E denote the derived classifier and its total. A closure declaration in these calculations means the code and decoding comparison obtained from a section of the representation projection, transported along K ≃ Core(U). Test numbers refer to [the request](directed-universe.md). Write V for a larger bound when the object of small categories U must itself be small. In statements in the syntax, local smallness includes the witness over the **groupoid of pairs**, not a metatheoretic list of witnesses at closed points.
 
 ## T1, T2, T11. Changing the parameter
 

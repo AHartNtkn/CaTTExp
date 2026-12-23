@@ -13,9 +13,9 @@ Three questions for each rule: which wanted result fails without it; is it a cas
 | 3 | **one of the two groupoid data**, and the separate notion "relative datum" | "every k-cell of C is invertible" is Inv of the universal k-cell. No second form is needed | §1.3 |
 | 4 | **the `grpd_1` datum of G in (img)** | it follows from the premise that G → Core(L) is monic | proof in §1.4 |
 | 5 | **general Θ in (shape)** | disks are enough | §1.5, sketch |
-| 6 | **glue as a new object, and the map objects of (DESC-maps)** | the glued total is a colimit the kernel already has, and descent is two comparisons about it | §2: proved for T = ≡ (checked). For T = → proved from one more closed fact, `descent-comparison-form.md` (unread) |
+| 6 | **glue as a new object, and the map objects of (DESC-maps)** | the glued total is a colimit the kernel already has, and descent is two comparisons about it | §2: proved for T = ≡ (checked). For T = → proved from one more closed fact and the lax square (S113), `descent-comparison-form.md` (unread) |
 
-Items 1 to 5 remove one rule and several clauses, and lose no result. Item 6 is a restatement, of the same strength if one closed fact about ⟦D¹⟧ is added or derived. It gives descent the same form as the other comparison rules, and removes the notions Map_Y(G, G′), Fib(G, G′), P and ζ from the text of the rule. Nothing on the sheet was found that no wanted result needs, apart from these.
+Items 1 to 5 remove one rule and several clauses, and lose no result. Item 6 is a restatement, of the same strength if one closed fact about ⟦D¹⟧ and the lax square (S113) are added or derived. It gives descent the same form as the other comparison rules, and removes the notions Map_Y(G, G′), Fib(G, G′), P and ζ from the text of the rule. Nothing on the sheet was found that no wanted result needs, apart from these.
 
 ## 1. What can go now
 
@@ -116,7 +116,7 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
    - The arrows E × I → K compare n with m by a vertical cell n ⇒ m. It is invertible over B and over C, since there it compares m_B with the transport of Cyl(m_B). By (universal) for E it is invertible. So n ≡ m, and m preserves transport.
 3. So Fib(F, F′) is the pullback that (DESC-maps) names. ∎
 
-*At T = →* the sketch that stood here was wrong. The proof is in `descent-comparison-form.md`. It changes the statement: the total object is E₀ ⊗ I with its vertical squares inverted, glued to E₁; (effective) also says that the transport is the given map; and one closed fact is used, that ⟦D¹⟧ has one arrow from 0 to 1.
+*At T = →* the sketch that stood here was wrong. The proof is in `descent-comparison-form.md`. It changes the statement: the total object is E₀ ⊗ I with its vertical squares inverted, glued to E₁; (effective) also says that the transport is the given map; one closed fact is used, that ⟦D¹⟧ has one arrow from 0 to 1; and the lax square of ledger S113 is used, which is open for the present rules too.
 
 *What it changes.* The kernel would have only comparisons besides the coherence rule, (eqv) and the rule for universal objects: (C1′), (img), (cells), (universal), (effective). Each says that a map which the kernel can already write down is invertible. The last also gives a fibration structure, which is a property. The canonicity proof is written for the present form, so the change is worth making only if the proofs of Theorem R and canonicity carry over. 
 

@@ -1,26 +1,26 @@
 # Chapter 6. Limits and representables
 
-The limit rules are the kernel's universal-construction schema BREP (chapter 9, §9.3) with an **empty bound part**. No model varies, so BREP's cone rule is vacuous, and what remains is a former, its universal cone, and the universal filler `uni` in horn form. The cone and horn shapes are the specified shapes of chapter 5 (Cone, Tr_n, combined into Horn_n). Limits of every finite diagram, lax, pseudo or partially lax, are this one instance. Colimits are BREP's other pure instance: initial models of cocone contexts (§6.3). Elements, hom objects, comma objects and cotensors are derived.
+The limit rules are the kernel's universal-construction schema BREP (chapter 9, §9.3) with an **empty bound part**. No model varies, so BREP's cone rule is vacuous, and what remains is a former ∀().Φ for a cone Φ, its universal cone, and the universal filler. This chapter treats the cones over a diagram Γ. The elaborator writes them by the algorithm of chapter 5 (Cone, Tr_n, combined into Horn_n), and the kernel checks them as contexts. Limits of every finite diagram, lax, pseudo or partially lax, are this one instance. Colimits are BREP's other pure instance: initial models of cocone contexts (§6.3). Elements, hom objects, comma objects and cotensors are derived.
 
-This chapter states the empty-bound instance in the form a checker uses. Chapter 9, §9.3 states the whole schema, which needs positivity and so comes after the ordinary-mathematics material it serves. The rules here are Mikhail's CaTT_lim (arXiv 2412.13310) with three repairs, restated over the lax core.
+This chapter states the empty-bound instance in the form a user writes for a diagram. Chapter 9, §9.3 states the whole schema, which needs positivity and so comes after the ordinary-mathematics material it serves. The rules here are Mikhail's CaTT_lim (arXiv 2412.13310) with three repairs, restated over the lax core.
 
 ## 6.1 The limit object and its universal cone
 
-**Rule.**
+**Rule (BREP at Φ = Cone(Γ; W)[γ]).**
 ```
 Γ ⊢    Δ ⊢ γ : Γ                                   Γ ⊢    Δ ⊢ γ : Γ
 ───────────────────── (lim)                       ─────────────────────────────── (ucone)
 Δ ⊢ lim_Γ[γ] : ⋆                                  Δ ⊢ λ : Cone(Γ; lim_Γ[γ])[γ]
 ```
-Γ is any finite context, the base of the diagram (chapter 4: read weakly, no homotopicality check). The universal cone λ is a substitution into the specified cone shape (chapter 5, §5.4), with apex the limit. A diagram context may **label** some of its positive-dimensional variables `inv` (chapter 3, §3.2, "Labels"). The label says that the cone cell at this variable is invertible: the context of cones has the entries of Inv for it. It says nothing about the diagram. This chapter also says that such a variable is "marked".
+Γ is any finite context, the base of the diagram (chapter 4: read weakly, no homotopicality check). The universal cone λ is a substitution into the specified cone shape (chapter 5, §5.4), with apex the limit. A diagram context may **label** some of its positive-dimensional variables `inv`. The label is an instruction to the elaborator: the entry of the cone at this variable has type ≡ in place of →. It says nothing about the diagram. This chapter also says that such a variable is "marked".
 
-**Side condition and decision procedure.** Γ ⊢ and the substitution's well-typedness (chapter 1). The cone shape is computed, not checked: it is a function of Γ.
+**Side condition and decision procedure.** Γ ⊢ and the substitution's well-typedness (chapter 1). The kernel sees only the cone, a context whose typing it checks.
 
 **Example.** Γ = (x, y : ⋆, f : x → y) with γ = (A, B, F). lim_Γ[γ] is the lax limit of the arrow F, Fun^oplax([1], B) ×_B A in ∞Cat. With f marked, it is the pseudo limit, A itself up to equivalence.
 
 **Semantics.** In strict ω-Cat with the Gray tensor, every diagram over a finite computad has a lax limit whose universal property is an isomorphism between 𝒦(c, lim) and the ω-category of lax cones with unrestricted Gray-shaped transfors (Theorem A of `notes/limits-metatheory.md` §1). In ∞Cat as an oriented category, the arrow case holds with non-invertible comparison cells in every dimension (verified researcher answer, `notes/conjectures/oriented-lax-limits.md`). Partially lax limits must respect their marked legs coherently: m_b invertible in every dimension.
 
-**As BREP.** (lim) is BREP-form with an empty bound part and cone target (Γ, γ), so lim_Γ[γ] = ∀().(Γ, γ). (ucone) is its leg. BREP-intro, β, η and the higher clauses are the horn-form filler of §6.2: Horn_n is the cone data on W ⊗ Dⁿ with a fixed boundary. The Agda kernel's limit operations translate into BREP terms with their stated types (`Binder/BrepLim`, checked on examples).
+**As BREP.** (lim) is BREP-form with an empty bound part and the cone Cone(Γ; W)[γ], so lim_Γ[γ] := ∀().Cone(Γ; W)[γ]. (ucone) is its leg. BREP-intro, β, η and the higher clauses are the horn-form filler of §6.2: Horn_n is the cone data on W ⊗ Dⁿ with a fixed boundary. The Agda kernel's limit operations translate into BREP terms with their stated types (`Binder/BrepLim`, checked on examples).
 
 **Status.** Strict soundness for every finite computad: **proved** (Theorem A). (∞,ω) for the arrow: **proved**; for general Γ: open (ledger B17). Shapes: chapter 5 (B5). **Source:** `notes/limits-representables.md` §4.1–4.2; `notes/limits-metatheory.md` §1, §5.
 
@@ -48,7 +48,7 @@ where T is the transfor σ supplies.
 
 So the cells the limit rules need from the core are coherences over pasting contexts: the wedge cells and the rebracketing coherences (associators, their naturality, distributivity of whiskering). In general F(w)_g is the lift of u's cone cell along the n-fold cylinder (`notes/specified-cones.md` §4.3, rules R0, RW, RP, RC); at n = 0 this is the list above. `CaTTExp.Lim.HornGen` builds it for every globular Γ of dimension ≤ 1 and every n, and for dimension 2 at n = 0; both the CaTT and the L checkers accept the resulting horns on a suite of diagrams (`Lim/HornGenExamples` by refl at n ≤ 1, `tools/agda-run/HornGenRun.agda` compiled at n = 2 on four diagrams and n = 3 on the point only), which is checked case by case, not proved for all Γ. For n ≥ 1 over 2-dimensional diagrams the lift reaches 2-cells and needs depth-2 lifts (naturality of a 3-cell in a 1-cell), which are not implemented; those horns are not built (ledger S77(e), C1d).
 
-**Side condition and decision procedure.** The transfor comparison variables of Tr_n over **marked** diagram generators come with the entries of Inv, so σ must supply elements of Inv for them. Over unmarked generators they are unrestricted. Everything else is a substitution check.
+**Side condition and decision procedure.** The transfor comparison variables of Tr_n over **marked** diagram generators have type ≡, so σ must supply cells of type ≡ for them. Over unmarked generators they are unrestricted. Everything else is a substitution check.
 
 **Example (cone morphisms are lax).** Γ the arrow f : x → y, unmarked. A cone morphism (n = 1) from a cone T to F(w) may have a non-invertible comparison m_f. With f marked, m_f needs an element of Inv, and the collapse instance (an arbitrary 3-cell over 1_Y) is rejected without one.
 
@@ -60,7 +60,7 @@ So the cells the limit rules need from the core are coherences over pasting cont
 
 ## 6.3 Colimits
 
-**Rule (derived).** colim_Γ[γ] := μ(Cocone(Γ; X)[γ]), the initial model of the cocone context, which is BREP at Φ = X (chapter 9, §9.3). The cocone context is positive in X: each leg q_x : γ(x) → X has an X-free source, each higher q_t has target a composite ending in X, and a marked diagram variable gives the label `inv` on q_t. In dimension 1 the cocone cell reverses the leg: for f : x → y, q_f : q_x → f ∗ q_y. The user-facing rules are derived forms:
+**Rule (derived).** colim_Γ[γ] := μ(Cocone(Γ; X)[γ]), the initial model of the cocone context, which is BREP at Φ = X (chapter 9, §9.3). The cocone context is positive in X: each leg q_x : γ(x) → X has an X-free source, each higher q_t has target a composite ending in X, and a marked diagram variable gives an entry q_t of type ≡. In dimension 1 the cocone cell reverses the leg: for f : x → y, q_f : q_x → f ∗ q_y. The user-facing rules are derived forms:
 - (colim) is BREP-form, and (ucocone) is the generic model;
 - couni at level 0 is INIT-J1 with J2, and couni at level n is INIT's level n through the cotensor [⟦Dⁿ⟧, c]: a cocone model in that cotensor is a coTr_n datum over the cocone-transfor shapes of chapter 5, §5.4.3 (`notes/unified-engine.md` Lemma U4.5, argument level; the orientation agrees, diagram index first).
 
@@ -125,126 +125,110 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 - *Option B: pseudo unless written `lax`.* Ordinary limits need no marks; forgetting `lax` silently computes the pseudo limit, a different object. Parallel to Q3.1's M2.
 - **Decision (evidence: `notes/surface-decisions.md`):** Option A (lax unless marked). Pseudo by default flips the vignette's comma negative control and saves 3 marks across the files.
 
-## 6.8 Full sub-objects (FULL)
+## 6.8 Full sub-objects: the full image
 
-No limit of this chapter is a full sub-object on a property of points. The full sub-object of the lax arrow object [⟦D¹⟧, Y] on the invertible arrows is not a marked cotensor of Y for any shape (`notes/full-subobjects.md` §1, Theorem 1; **Agda-checked**, `Descent/InvNotMarkedCotensor`). FULL adds such sub-objects directly, as a comprehension of an object by a property of its points. It is the kernel's second binding former, beside BREP (§1.6). **FULL turns a statement into an object.** For a cell t between points ⊤ → Y, the object Full(⊤; x. Inv(x ; t)) has a point exactly when t is `inv`, and with the residuals such objects express implications between such statements. This makes one statement about fixed terms an object. No object classifies statements, so it is not a universe (§0.2; `notes/reviews/kernel-smuggling-review-2026-12-22.md` item 2). The object is not specific to FULL: for t : a → b between points it is the fibre at t of the mono Hom_{Core(Y)}(a, b) → Hom_Y(a, b), a finite limit of limit terms (§6.9), so any kernel with the core and pullbacks has it (`notes/kernel-without-marks-full-and-cores.md` §2). **FULL-inv** is its case Π = Inv(c). (`notes/full-subobjects.md`, `notes/full-any-mark.md`; ledger S64(c″), (c‴).)
+*Replaces the former FULL, with its four rules (form, pr, uni, lift), and (G-abs) (§6.10). 2026-12-23, ledger E32 and S108. Draft and readings: `notes/full-image-and-core-draft.md`, `notes/full-by-image.md`, `notes/reviews/full-by-image-check-2026-12-23.md`, `notes/reviews/full-mark-2026-12-23.md`.*
 
-**Rule.** Let Γ ⊢ L : ⋆, and let Γ, x : ⊤ → L ⊢ Π(x) be a finite list
+**What is wanted, and why no limit gives it.** A full sub-object of L is the full subcategory on some of its objects: it has all the arrows of L between them, in every dimension. No limit of this chapter is one. The full sub-object of the lax arrow object [⟦D¹⟧, Y] on the invertible arrows is not a marked cotensor of Y, for any shape (`notes/full-subobjects.md` §1, Theorem 1; **Agda-checked**, `Descent/InvNotMarkedCotensor`). Nor can it be stated by maps into it, as the core is (§6.9). That would need a cone entry with source the objects of the apex, W ↦ Core(W), which does not preserve colimits. So the full sub-object is given by maps **out of** it, an initial model, together with one rule, (full), that says what its objects are.
+
+**Families of objects.** A family of objects of L is a map g : G → L, with a `grpd_1` datum on G. It is **monic** if G → Core(L) is, that is, with an element of Inv(G → G ×_{Core L} G).
+
+**The full image** is an initial model (chapter 9, §9.3), with no new rule:
+
+    Img(g) := μ( X over L by p;   j : G → X over g;
+                 d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X]  over X × X,   with  c ∘ d ≡ 1  and  d′ ∘ c ≡ 1 )
+
+Here c : [⟦D¹⟧, X] → (X × X) ×_{L×L} [⟦D¹⟧, L] is the comparison. It gets an inverse on each side. One map d with both equations would not be a property, and the initial model would have an extra cell c ≡ c. So Img(g) → L is fully faithful, and it has the objects of g and all the arrows of L between them. Maps Img(g) → X over L, for X → L fully faithful, are the same as maps G → Core(X) over Core(L), by initiality.
+
+**The rule (full).** One statement, read in both directions. Its arity is a finite context:
 ```
-Π(x)  =  Inv(c₁(x)), …, Inv(c_n(x)), Q₁(x), …, Q_m(x)
+L : ⋆,   X : ⋆,   p : X → L,   an element of Inv(c_p)          (p fully faithful; c_p the comparison above, with X for Img(g))
+G : ⋆ with a grpd_1 datum,   g : G → L,   an element of Inv(G → G ×_{Core L} G)          (g a monic family)
+k : G → Core(X),   a cell Core(p) ∘ k ≡ ⟨g⟩ over Core(L)
 ```
-where each cᵢ(x) is a cell (□_t for `ps` and `mix` included, chapter 3, §3.4 and chapter 8, §8.1), or a map. Object marks are tested as in "Object marks as tests" below.
+By initiality k gives h : Img(g) → X over L. Then
 ```
-(FULL-form)   Γ, x : ⊤ → L ⊢ Π
-              ⟹  Full(L; x. Π) : ⋆,   ι : Full(L; x. Π) → L
-
-(FULL-pr)     q : ⊤ → Full(L; x. Π)
-              ⟹  pr(q) : Π(q ; ι)
-
-(FULL-uni)    Γ ⊢ h : W → L      Γ, w : ⊤ → W ⊢ π : Π(w ; h)
-              ⟹  ⟨h; π⟩ : W → Full(L; x. Π),   ε_h : ι ∘ ⟨h; π⟩ ⇒ h,  with the witness cmp
-
-(FULL-lift)   u, u′ parallel k-cells of 𝒦(W, Full(L; x. Π)), k ≥ 0 (maps at k = 0),
-              α : ι·u ⇒ ι·u′
-              ⟹  ᾱ : u ⇒ u′,   E_α : ι·ᾱ ⇒ α  with the witness cmp      (no premise; ᾱ inv when α is, by LIFT-inv)
+(full)    Inv(k)  ⟺  Inv(h)
 ```
-We write ⟨h⟩ for ⟨h; π⟩ when π is clear.
+As operations this is two symbols, one for each direction: (full⇒) takes an element of Inv(k) to one of Inv(h), and (full⇐) the converse. Neither binds a variable, and neither has a premise at a generic point.
 
-**Derived cells** (ledger S66(c), S83; `notes/comparison-triangles.md` §4, checked in `notes/reviews/comparison-triangles-check-2026-12-22.md`).
-- *η.* η_f := the lift of ε_{ι∘f} : ι·⟨ι ∘ f⟩ ⇒ ι·f, a cell ⟨ι ∘ f⟩ ⇒ f, `inv` by (LIFT-inv). Here ⟨ι ∘ f⟩ is taken at the element pr(w ; f). Its triangle ι·η_f ≅ ε_{ι∘f} is E. On a cell γ : f₀ ⇒ f₁, η_γ is the lift of the conjugate of ε_{ι·γ} by the triangles of η_{f₀} and η_{f₁}, and so on upwards.
-- *Lifts between ⟨–⟩'s.* For α : h ⇒ h′ between maps W → L that satisfy the premise, ⟨α⟩ := the lift of ε_{h′}⁻ˡ α ε_h, between ⟨h⟩ and ⟨h′⟩.
-- *Inverses.* ε⁻ and η⁻ are the derived inverses of chapter 3, §3.3. There is no separately chosen inverse.
-- *⟨h; π⟩ does not depend on π.* For two elements π, π′ of Π(w ; h), the lift of ε_{h,π′}⁻ˡ ε_{h,π} joins ⟨h; π⟩ to ⟨h; π′⟩. And pr(w ; ⟨h; π⟩) is joined to π along ε, because Π is a property (chapter 3, §§3.3, 3.9).
-- *Uniqueness.* Two lifts v, v′ of α are joined by the lift of E_{v′}⁻ˡ E_v, one dimension up.
+**What it says.** Initiality makes Img left adjoint to Core, between the monic families G → Core(L) and the fully faithful maps X → L. (full) says that a map out of a full image is invertible exactly when it is so on objects, so *Img and Core are inverse equivalences between families of objects and full sub-objects*. Its two directions are its two familiar instances (`notes/rules-from-wanted-results.md` §7.2, checked in `notes/reviews/img-derivability-2026-12-23.md` §6):
+```
+(img)   Inv( ⟨j⟩ : G → Core(Img g) )        (full⇐) at X := Img(g), h := 1.           Taking the full image adds no objects.
+(gen)   Inv( Img(ι_B) → B )                 (full⇒) at L := X := B, G := Core(B), k := 1.   The core misses none.
+```
+Conversely (img) and (gen) give (full): (⇐) k is ⟨j⟩ followed by Core(h); (⇒) for k invertible, h is, up to k, Img(ι_X) → X, since p is fully faithful, and (gen) at X applies. So (full) is exactly the pair, stated once.
 
-*Why η is not a primitive.* If η were chosen independently of ε, surface conservativity would fail at dimension 1: reading η on one substitution component as η composed with a central automorphism would respect every rule and separate ≈-equal loops (verified researcher answer, `notes/conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md`). The same holds for primitive inverses with no law, or with two unrelated laws.
+(gen) says that Core is fully faithful from full sub-objects to families of objects, and (img) that it is essentially surjective: every monic family is the core of *some* fully faithful map (`notes/reviews/img-derivability-2026-12-23.md` §1). Whether one direction follows from the other with the rest of the kernel is **open**. The model once offered against it, ω-categories over D¹, is not known to satisfy the closed structure (same note, §4). (img) does not come from descent, which glues fibrations, and the results about the objects of glued and free objects, such as Core(⟦D¹⟧) ≃ ⊤ ⊔ ⊤, use (img) together with descent (§3 there).
 
-*Why FULL-lift needs no premise.* A (k+1)-cell into L is a functor W ⊗ D^{k+1} → L, and its objects lie on its boundary, which already factors through ι. So the lift is sound for any Π and any u, u′.
+**Wanted results.**
+- *For (img): an object of a full sub-object has the property.* Let h : W → Inv(Y), the full image of the invertible arrows of Y. Then h ∘ ι_W factors through Core(Inv Y) by (CORE-uni), and so through the invertible arrows by (img). That gives inverse data for the arrows ι ∘ h over Core(W). Similarly, a property that holds at the vertices of a free category holds at all its objects (the homs of free categories, T-graph; `notes/full-by-image.md` §4).
+- *For (gen): maps into a full sub-object.* (FULL-uni) below, and (CORE-uni) for a general W (§6.9).
 
-(FULL-pr) gives the premise of ⟨ι ∘ f⟩, so the derived η is well formed. The premise of (FULL-uni) is a term in a context extended by one point variable w, the same kind of binder as BREP's Λ_Δ. Its conclusion is witnessed by invertible cells, with no definitional equality. FULL is invariant along `inv` cells between points: an element of Π(p) moves to Π(p′) along p ≡ p′ by (ind).
+**Properties as loci.** The objects with a property are given by their locus, a monic family.
+- *A cell of a fixed object.* For a cell c of a fixed Z, given over Core(L), take G := Core(L) ×_{C_k Z} C_{k−1} Z, the locus where c is degenerate up to an invertible cell. It is a limit, and it is monic by `notes/collage-rule.md` §5, Proposition 3, step 2. This covers Inv(Y), Ps(Y) and lim^pt.
+- *A map between objects that depend on the point.* For m : A → C over K := Core(L), the locus of "m_x is an equivalence" is the universal X over K with inverse data s, s′ : X ×_K C → X ×_K A on both sides. It needs the cone entry with source X ×_K C over a groupoid (`wanted-results.md` §4, (F)). It is monic, because inverse data with separate left and right inverses is a property.
 
-*Why a list, and not any telescope Π that is a property.* Every use is such a list, and each Inv(c) is a property by chapter 3, §3.3. So the rule has no premise about properties. Whether a wider form adds strength is not known (`notes/kernel-without-marks.md` §1.2).
+**Derived.**
+```
+(E′)          f : P → B fully faithful,   s : Core(B) → P,   f s ≡ ι      ⟹   Inv(f)
+(FULL-uni)    h : W → L,   h ∘ ι_W factors through G                  ⟹   h factors through Img(g), essentially uniquely
+(FULL-lift)   cells between maps into Img(g) lift along Img(g) → L, at every level
+(FULL-pr)     a map W → Img(g) restricts on Core(W) to a map into G over L
+(INV-pt)°     α a pseudo k-cell between maps W → Z,  α ∘ ι_W invertible   ⟹   α invertible
+```
+- (E′) follows from (gen) and initiality. P is a model of the signature of Img(ι_B), which gives a section of f, and a monic map with a section is an equivalence (`notes/core-and-points-operations.md` §2A).
+- (FULL-uni): (E′) for the pullback Img(g) ×_L W → W, which is fully faithful.
+- (FULL-lift): d.
+- (FULL-pr): (CORE-uni) and (img).
+- (INV-pt)°: (E′) with steps 1–3 of `notes/collage-rule.md` §5, Proposition 3.
 
-**Object marks as tests.** For an object term C(x) over a point x : ⊤ → L, "the points at which C(x) carries an object mark" is a FULL at `inv` tests, one inside another when there are several cells. The tests are canonical cells and maps built from C := C(x):
-- `grpd_k`: κ_C : d_C ∘ r_C ⇒ 1 is `inv` (chapter 3, §3.2).
-- `linv_p`: for each d with 1 ≤ d < p, ι : V_d(C) → [⟦Dᵈ⟧, C] is `inv`. From the datum (s_d, ε_d), ε_d gives ι ∘ s_d ≅ 1, and (FULL-lift) of ε_d ▹ ι gives s_d ∘ ι ≅ 1. Conversely, an inverse of ι is the datum.
-- `trunc n`: κ_C at k = max(n+1, 1) is `inv`, and so is the boundary map ρ : [⟦Dⁿ⁺²⟧, C] → P_{n+2}(C) (chapter 9, §9.1; P₀(C) := ⊤). From the telescope, fill_C transposes to σ with ρ ∘ σ ≅ 1, and σ ∘ ρ ≅ 1 is a filler one level up, `inv` by (T-fill). Conversely, an inverse σ of ρ gives a filler over ρ ∘ σ, which is moved to (u₀, v₀) along the `inv` cell ρ ∘ σ ≅ 1. At n = −2 it says that C → ⊤ is `inv`. κ_C is needed as well: a poset has the filler at n = 0 and is not a set.
+**What is not given.** The versions at a generic point ⊤ → W of (FULL-uni), (FULL-pr), (EQ-pt) and (INV-pt) are not derived. The model of `notes/without-fibration-types.md` §3 refutes them, and no wanted result needs them. (T-hom-pt) keeps the present definition of `trunc n`, and its version over the core is open (ledger S108).
 
-The objects in these tests depend on x: C(x), its cotensors and the domains and codomains of the maps tested. So the test at x can be moved along an `inv` cell x ≅ x′ only if the formers in it act on `inv` cells. That is (Core), the soundness of (ind) at a former in the motive (chapter 3, §§3.2, 3.10; `notes/kernel-soundness.md` §46.3), and the invariance of FULL at these bodies rests on it.
+**Semantics.** In Cat_ω, Img(g) for a monic g is the full sub-ω-category on the objects of G. (img) holds because a monic G → Core(L) is a union of components, and (gen) holds because an ω-category is its groupoid of objects with the arrows between them. Both hold stagewise in presheaf models.
 
-The three rows have had one second reading (2026-12-23), which found no error.
-
-**Instances.** (LIM-pt) is the case L = lim_Γ[γ] with the cone cell at a `pt`-labelled variable: lim^{pt}_Γ[γ] := Full(lim_Γ[γ]; x. Inv(λ_v ∘ x)). In particular the object Inv(Y) := Full([⟦D¹⟧, Y]; x. Inv(λ ∘ x)) is the full sub-object of invertible arrows. The object of cocartesian maps with all lax cells (Gepner–Heine's Fun^{oplax,cocart}) is Map^{cc}_C(E, E′) := Full(Map_C(E, E′); i. Inv(κ_i)), with κ the mate comparison of chapter 9 (`notes/universe-classifiers.md` §3.1). The marked limit gives only its pseudo-cell version, Map^{cc,ps}. Other properties: Ps(Y) := Full([⟦D¹⟧, Y]; x. Inv(□_{λ ∘ x})), the pseudo arrows; the FULL at the tests for E_b trunc n, for p : E → B with fibre E_b at b, the part of B over which p has n-truncated fibres (`notes/full-any-mark.md` §1).
-
-**Example.** In the walking 2-cell Y = (f ⇒ g : 0 → 1), the square (f, g, f ⇒ g) from 1₀ to 1₁ is a 1-cell of Inv(Y), and its filler is not invertible. It is not a 1-cell of the marked cotensor [J, Y] (`Descent/FullSubInvArrows`), and ⟨–⟩ lifts it (`Binder/FullExamples`, the 2-cell α).
-
-**Side condition and decision procedure.** There is none beyond typing. pr(q) names the point q, so nothing is searched for, and a body that ignores x is harmless: Full(L; x. Inv(t)) with t not mentioning x has pr(q) : Inv(t) at every point q. *(The former rule read the point off the marked cell, and needed the condition that x occurs in c; ledger S93.)* Every coherence the rule builds (the composites w ; h and ι ∘ ⟨h⟩) has a pure, operation-free pasting context and type, and operation symbols occur only in its substitution (chapter 1, §1.4; ledger S69).
-
-*Invertibility on F at maps* (for F := Full(L; x. Inv(x ; α)), α ps, h = u ; ι: h ; α `inv`) was derived from (INV-pt) (`notes/collage-rule.md` §5, Corollary), and is **not derived** since the removal of the fibration types (ledger S108).
-
-(`notes/rule-replacements.md` Part A; checked in `notes/reviews/inv-pt-full-mark-merge-check-2026-12-22.md`; ledger E26.)
-
-**Semantics.** In Cat_ω, Full(L; x. Π) is the full sub-ω-category of L on the objects x for which Π(x) has an element. Every rule is sound for every Π that is a property, because the proof uses only that the property picks a set of objects (`notes/full-any-mark.md` Proposition G): a strict functor factors through a full sub-ω-category iff it does so on objects, and the objects of Dⁿ ⊗ W are pairs of objects, so the universal property holds at every level through [⟦Dⁿ⟧, –]. The former is invariant under equivalence when the reading is replete, which holds for every such Π (sketch, Lemma R there). The duality D_{2,3,…} fixes objects and 1-cells, so the dual of Full(L; x. Π) is Full(L^D; x. Π^D). Its points are points of L, so it is not a classifier (§0.2).
-
-**Status.** The rule with Π and pr is argued, and checked in soundness and conservativity (chapter 3, §§3.7, 3.10). The Agda encoding is of the former rule, whose body carries marks and whose (FULL-mark) is a judgment (η derived, ledger S83):
-- `Binder/Full`: full, ι, ⟨–⟩ on maps and cells, ε, and (FULL-lift)'s ᾱ and E_α (at every k, between arbitrary parallel u, u′; a premise-free variant and an `inv` variant whose premise is α inv, LIFT-inv) as binder heads beside BREP, for any mark list (carried on c's telescope entry). η is derived (`etaOf`, the lift of ε_{ι∘f} at maps, with triangle `etaTriOf`), and there are no primitive ε⁻, η⁻ or inverse laws (2026-12-22, ledger S83; the twist the old rules allowed is `FullTwist`), with FULL-mark in the mark judgment (`fullMark`). FULL-uni's premise is checked by the **kernel's mark parameter** in Γ extended by the telescope, through one telescope entry per base map that types a mark ascription mk^ms(c(g ∘ w)); so the marks of Γ are seen (`notes/full-any-mark.md` §4);
-- `Binder/FullExamples`: Inv(Y) over the lax limit of id_Y, ⟨ι⟩, ε, η, a non-invertible 2-cell lifted through ι, FULL-mark, a premise discharged by a marked variable of Γ, an object-mark instance (grpd_1), Ps(Y) with FULL-mark at `ps`, and negatives;
-- `Binder/FullBG`: FULL under the kernel's mark judgment on binder syntax (`Gray/MarksBG`, chapter 3's clauses), with FULL-mark as MarksBG's term hook (a clause on arbitrary terms, joined to the judgment; its substitution hypothesis is `TermStable`). `Binder/FullBGExamples` re-runs the FULL examples there and adds premises that need (COH) (a whiskered inv cell, an identity cell), accepted under MarksBG and rejected under `fullMark`;
-- ε on cells of every dimension (naturality cylinders along ε, as BREP's β on cells), and the lift on cells (`Binder/Full`, defined at every dimension; ε typed on 2- and 3-cells and the lift on 2-cells in `Binder/FullCellsExamples`). η on cells (the lift of a conjugate) is not encoded;
-- `Binder/FullLaws`, `Binder/FullScope`: the substitution laws (BinderLaws) of the whole interface; `Binder/FullMarkStable`: FULL-mark is stable under substitution; `Binder/FullOnly`: CaTT + FULL under MarksBG with these laws, hence admissible renaming and substitution of marks (MarkRen, MarkSub), instantiated in `Binder/FullOnlyExamples`; the lemmas about the comprehension pieces FULL shared with the former SUB (substitution, scoping, subterms, the composite matcher) are in `Binder/ComprehensionLaws`;
-- `Descent/FullSemantic`: the universal property in locally posetal 2-categories at levels 0–2, with Inv(Y) as an instance and, formerly, Map^{cc} as a schematic instance (the maps object and κ abstract; κ_F inv ⟺ F cocartesian is `dj-over-l.md` §9.3, paper).
-
-Gaps in the encoding: ε⁻ and η⁻ were (DES)'s and are not present in the FULL-only signatures, which have no DES; η is derived at maps only. The laws for BREP + FULL together (`Full.Sig`) need BREP's own BinderLaws (ledger S52 (b1)); the FULL lemmas are generic in the injection of FULL's formers and apply at FULL's formers there. MarkRen/MarkSub are proved for CaTT + FULL alone under MarksBG with FULL-mark (`Binder/FullOnly`), not for the smaller judgment `fullMark`. Ledger S64(c⁗).
+**Status.** Argued, and read (the reviews above). The former FULL's Agda encoding (`Binder/Full` and its companions) is of a rule that is no longer in the kernel. Img is an instance of the Agda INIT, and (img) and (gen) are not encoded.
 
 ## 6.9 The groupoid core, defined
 
-The groupoid core of an object is a limit term, exported as an opaque definition (chapter 1, §1.6) with five derived rules. There is no comprehension former on cells (ledger S64(c⁗), S90; `notes/groupoid-core.md` §§1.6, 1.30; `notes/collage-rule.md` §8, checked in `notes/reviews/core-without-sub-check-2026-12-22.md` with four repairs, applied).
+The groupoid core of an object is a limit term, exported as an opaque definition (chapter 1, §1.6). (`notes/core-and-points-operations.md` §§2B, 2C, checked in `notes/reviews/wanted-results-and-core-2c-check-2026-12-23.md` and `notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`.)
 
-**Definition.** With I := ⟦D¹⟧, the cylinder Y ⊗ I, its lax cotensor (Y ⊗ I)/I, and the marked residual I\ᵐ(Y ⊗ I) of chapter 8:
+**Definition.** G is a **groupoid** if it has the `grpd_1` datum: for the generic arrow f : x → y of G there are c_f : x ≡ y and r_f : |c_f| ≡ f. The **free groupoid** on W is the initial model |W| := μ(X; η : W → X; c; r). Its entries over X are an inversion, so |W| is a source over the apex W (chapter 9, §9.3), and
 ```
-Core(Y) := lim( Y --η--> (Y ⊗ I)/I <--j-- I\ᵐ(Y ⊗ I) ),     ι := pr₁ : Core(Y) → Y
+Core(Y) := ∀().(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
 ```
-It is the **all-marked** limit over the cospan, the pullback of §6.5. With the unmarked limit, the lax pullback, it is not the core. η is the unit of the cylinder. j is the comparison from the marked residual to the cotensor, built from the marked evaluation e^m by the (×-out) cut, the swap and κ (`notes/groupoid-core.md` §1.6, "Auxiliary terms"). No primitive rule mentions Core.
+So a map W → Core(Y) is a map |W| → Y. *Example.* For Y = ⟦D¹⟧ the core has the two ends and no arrow between them, since a map |W| → ⟦D¹⟧ sends every arrow of W to an identity.
 
-**Derived rules.** Each is a derivation from limits, chapter 8's rows (×-out) and marked evaluation, (MIX-intro), closure and `conj` for `mix`, (S-conj) and (LIFT-inv). (CORE-uni), (CORE-cons) and (CORE-η) keep their proofs. (CORE-tail) and (CORE-grpd) used DESC₀, DESC₁ with DJ-cocart_L and (FIB-tr) (`notes/collage-rule.md` §8.4), and are **not derived** since the removal of the fibration types (ledger S108); whether Core(Y) is a groupoid by the remaining rules is an open question there. It reduces to: ι ∘ θ invertible for cells θ into Core(Y) (`notes/reviews/without-fibration-types-check-2026-12-23.md`). None uses (EQ-pt), (INV-pt), FULL or an object mark defined from Core.
+**Derived.** Write Z for a groupoid.
+- *Reflection.* Maps |W| → Z are the same as maps W → Z, by initiality. The datum is a property, so every map under W is a map of models. So |Z| ≃ Z, and every map Z → Y factors through ι.
+- *(CORE-grpd).* Core(Y) is a groupoid. Maps W ⊗ ⟦D¹⟧ → Core(Y) are maps |W ⊗ ⟦D¹⟧| → Y, and |W ⊗ ⟦D¹⟧| ≃ |W|, since both have the same maps into every groupoid. So [⟦D¹⟧, Core(Y)] ≃ Core(Y).
+- *ι is monic.* Let f, g : |W| → Y agree on W by a cell t. Their equaliser E with a cell of type ≡ is a groupoid, because |W| is one and Y → [⟦D¹⟧, Y] is monic (the corollary of Lemma E⁺ in `notes/invertible-cells-by-coherence.md` §4, by (eqv)). So (η, t) : W → E extends to a section of E → |W|, and f ≡ g by a cell that is t on W.
+
+**Rules by name.**
 ```
 (CORE-uni)   h : W → Y,   Γ, X : ⋆, α : a generic 1-cell of 𝒦(X, W) ⊢ an element of Inv(h ∘ α)
-             ⟹  ⟨h⟩ : W → Core(Y),   ε_h : ι ∘ ⟨h⟩ ⇒ h,  inv
-(CORE-cons)  f, g : V → Core(Y),   e : ι ∘ f ⇒ ι ∘ g,  e inv          ⟹  ē : f ⇒ g,  inv,  ι ▹ ē ≅ e  inv
-(CORE-η)     f : V → Core(Y)                                            ⟹  η_f : ⟨ι ∘ f⟩ ⇒ f,  inv    ((CORE-cons) at ε_{ι∘f})
+             ⟹  ⟨h⟩ : W → Core(Y),   ε_h : ι ∘ ⟨h⟩ ≡ h
+(CORE-cons)  f, g : V → Core(Y),   e : ι ∘ f ≡ ι ∘ g                    ⟹  ē : f ≡ g,   ι ▹ ē ≡ e
+(CORE-η)     f : V → Core(Y)                                            ⟹  η_f : ⟨ι ∘ f⟩ ≡ f    ((CORE-cons) at ε_{ι∘f})
 ```
-- *(CORE-uni).* Put t := m ∘ (h, 1_I) : (W, I ▸ Y ⊗ I). (MIX-intro) gives t mix(W | I) from the premise. Then λ^m of its transposed form is a map g into I\ᵐ(Y ⊗ I) with j ∘ g ≅ η ∘ h, and ⟨h⟩ is the pullback's tupling (`groupoid-core.md` §1.6). On cells it is the same with the block (W, ⟦Dᵏ⟧ | I).
-- *(CORE-cons).* Whisker e with η and conjugate by the cone cells. This gives an `inv` cell c into (Y ⊗ I)/I. As a multimap with its slot in the gap, c has mix(V, ⟦D¹⟧ | I): its source face is a cut along κ, so its `mix` comes from closure and `conj` (the derived (MIX-iso)). So c factors through the rows and lifts to an `inv` cell c₂ with j c₂ ≅ c. (e, c₂) is the lift, `inv` by (LIFT-inv) for the pullback. For a k-cell, replace ⟦D¹⟧ by ⟦Dᵏ⟧ (`collage-rule.md` §8.3).
+- *(CORE-cons)* is that ι is monic.
+- *(CORE-uni)* for W a groupoid is the definition. For a general W it uses (gen) (§6.8). Let P := W ×_Y Core(Y), with projection v : P → W. v is monic. It is fully faithful, since h ∘ ã is of type ≡ for the universal arrow ã of W, and lifts along ι. ι_W lifts to P. So v is an equivalence by (E′) (`notes/core-and-points-operations.md` §2B).
 
-*Order of definitions.* The rows and `mix` come first, then Core(Y) with (CORE-uni), (CORE-cons) and (CORE-η).
+*Order of definitions.* Limits and initial models, then |W| and Core(Y) with its derived properties, then the full image and (gen), then (CORE-uni) for a general W.
 
-*Universal property.* Every map from an object with a `grpd_1` datum factors through Core(Y), by use_1 and (CORE-uni). That every cell of Core(Y) above level 0 is `inv`, so that Core(Y) is the coreflection of Y into `grpd_1` objects, is **not derived** since the removal of the fibration types (ledger S108).
+*Universal property.* Core(Y) is the coreflection of Y into groupoids.
 
-*Why the core is not one of the lax-functorial formers.* It does not act on non-invertible transformations (`notes/groupoid-core.md` Proposition N1; test case **Agda-checked**, `Descent/WideSemantic`). The definition uses the oplax-functorial – ⊗ I and –/I and the marked residual, which is not lax-functorial.
+*Why the core is not one of the lax-functorial formers.* It does not act on non-invertible transformations (`notes/groupoid-core.md` Proposition N1; test case **Agda-checked**, `Descent/WideSemantic`). Here this comes from |W|: a non-invertible transformation out of |W| is not given by one out of W.
 
 **Semantics.** In Cat_ω, Core(Y) is the maximal sub-∞-groupoid (`groupoid-core.md` §1.4, Theorem P, independently checked). The derived rules hold wherever the rules they use hold: in the coinductive model, in the marked gluing, and in C (`notes/kernel-soundness.md` §53.2; no cell of type ≡ comes from an infinite tower, chapter 3, §3.2). The duality D_S sends Core(Y) to Core(Y^D).
 
-**Uses.** (O-colim) and (O-init-g) at k = 1 computed their data by (CORE-uni); both are **not derived** since the removal of the fibration types (ledger S108). The (∞,1) coend in A ↦ A^lax (§9.8, not part of the system) uses Core.
+**Uses.** (O-colim) at k = 1, that a colimit Q of groupoids is a groupoid: each piece factors through Core(Q), compatibly because ι is monic, so Q is a retract of Core(Q) (`notes/core-and-points-operations.md` §2C). (O-init-g) is **not derived** since the removal of the fibration types (ledger S108). The (∞,1) coend in A ↦ A^lax (§9.8, not part of the system) uses Core.
 
 **Status.** The rules are derivations at argument level, checked. Agda: `Descent/WideSemantic` for the universal property in locally posetal 2-categories. The binder former `Binder/Sub` encodes a former that the kernel no longer has. Its results are about that former. Rocq: no comprehension former.
 
-**The k-cores, k ≥ 2** (formerly from (EQ-pt), `notes/k-core-theorem.md`): T_k(Y) with t : T_k(Y) → Y, through which every map sending cells of level ≥ k to `inv` cells factors. **Not derived** since the removal of the fibration types (ledger S108).
+**The k-cores.** With the `grpd_k` datum in place of `grpd_1`, the free `grpd_k` object |W|_k is a source over the apex, and T_k(Y) := ∀().(e : |W|_k → Y) is the largest `grpd_k` object in Y: every map from a `grpd_k` object factors through T_k(Y) → Y.
 
-## 6.10 Abstraction over the points of a groupoid (G-abs)
+## 6.10 Abstraction over the points of a groupoid (removed)
 
-The third binding former. A construction at a generic point of a groupoid extends over the whole groupoid (ledger E28; `notes/truncation-from-homs.md` §8.4; checked in `notes/reviews/g-abs-check-2026-12-22.md`).
+(G-abs) was removed on 2026-12-23 (ledger E32). Its uses with a proof are served by (gen) through (E′) (§6.8), except Lemma A1 (chapter 8), which stays **not derived**. Its two outer positions are argued without (G-abs) in `notes/core-and-points-operations.md` §2C, and the inner one is open. No derivation used its data at a generic point (`notes/reviews/full-mark-2026-12-23.md` §7.3). Its former text is in the history of this file.
 
-```
-(G-abs)   G with its grpd_1 datum,   Γ ⊢ q : Y → G,   Γ ⊢ r : P → Y,      G, Y, P not mentioning g
-          R : Sect_Γ(P → Y) → Sect_{Γ, g : ⊤ → G}(P_g → Y_g),   s ↦ s|_{Y_g}
-          ⟹  LIFT (chapter 7, §7.1) for R, its codomain judged in Γ, g
-```
-The raw terms display the type of the section, abs(G, q, r; g. t : A) (chapter 1, §1.1).
-
-LIFT₀ gives, for a section t of P_g → Y_g in Γ, g, a section abs(t) of P → Y in Γ and an `inv` cell β_t : abs(t)|_{Y_g} ⇒ t. LIFT_{k+1} joins any two sections with a common restriction, one level up. A form with only abs and β would have no η-law, which breaks surface conservativity (§6.8, "Why η is not a primitive").
-
-- *Sound in Cat_ω.* G is a space, so it is the colimit of its points. Y = colim_g Y_g, because pullback along Y → G preserves colimits over a groupoid. So the sections of P → Y are the limit over g ∈ G of the sections of the fibres. A term in Γ, g is a family over G, functorial along its paths, and so it is an element of that limit.
-- *G grpd_1 is needed.* At G = ⟦D¹⟧, with P = Y = G and fibres ⊤, ⊤, the conclusion fails.
-- *Admissible* for finitely presented G. Its content is at abstract G such as Core(C).
-- *Uses.* Sections and inverses over groupoid bases. Example: a map over G with an inverse at the generic point has an inverse over G (two uses, the second through the marked cotensor and (INV-pt)). The second use goes through (INV-pt), which is **not derived** since the removal of the fibration types (ledger S108).
-- *Reading of terms.* A term judgment in Γ, g denotes a family functorial along the paths of G. A rule may read a term at a point variable of a groupoid pointwise only if the type of the term is a property. The premises Inv(…) are properties, and no other rule reads a term that way. This is a condition on every rule added later. What this asks of the soundness proof of each term rule is in `notes/kernel-soundness.md` §44.3.

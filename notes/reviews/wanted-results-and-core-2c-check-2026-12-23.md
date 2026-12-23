@@ -91,3 +91,59 @@
 | W3: one name for (obj)/(gen) | "Verify the repaired inner interchange proof" |
 | W4: §1 and §3 rows that use μ in fibres moved to T | the same |
 | W6: C replaced by §2C in `wanted-results.md` | the same |
+
+## Addendum: §2C as it now stands on main (same day)
+
+The first pass above read §2C before three parts were added. This addendum checks them, and the three steps the author asked to test hardest. C1–C5 stand. Only C5's reason is sharpened (A3).
+
+**A1. "Clause 3 cannot be avoided" holds.**
+- Interpret every operation by the projection that forgets the A's, followed by h when W occurs. Then every map L → X built from the operations is a projection, or a projection followed by h. So every cell entry can be the identity, and Y is a model.
+- If μΔ(W) ≃ |W| over W, then h extends along W → |W|. At W = Y = I with h = 1, I would be a retract of a groupoid, which is false.
+- The step "η is a term W → μΔ(W), sent to h" is right, because linearity puts exactly one W or X at the bottom of each source.
+
+**A2. The groupoid as two ordinary entries c, r over [I, X] is right, with one sentence to add.**
+- c and r make every 1-cell of X the arrow of a cell of type ≡.
+- That higher cells are invertible too comes from c acting on the higher cells of [I, X]. A 2-cell α : f ⇒ g is an arrow of [I, X] with identity ends. c sends it to an arrow of [I, X]^≡ = [J, X], and a lax arrow between maps out of J is invertible at the invertible generator. This is the same pseudo-naturality at an invertible cell that S5 of the invertible-cells check accepts. Say this, or state c and r at every level k, as the note offers.
+- Example 2 (b_f with no law, on the walking composite) is correct, and it shows why [I, X] sources cannot be allowed in general.
+- "Closure under colimits from the core" is right. The cocone into Core(Q) is compatible because ι is monic, and a retract of an equivalence is an equivalence.
+
+**A3. Linear signatures preserve colimits. The claim holds, and the reason should be stated precisely.**
+- "Colimits of algebras are computed on X" is false for algebras in general: only sifted colimits are. Here it is true *because of linearity*.
+  - Each operation is unary in X, so the free-algebra monad T is a coproduct, over trees, of composites of colimit-preserving functors A ⊗ –, – ⊗ A, A × – and – ×_G A.
+  - So T preserves colimits, and then the forgetful functor creates them.
+- Cell entries keep this. The theory with cells is still linear, so its monad is again built from colimit-preserving pieces by colimits.
+- The `grpd_k` clause keeps it too. Groupoid algebras are closed under colimits in algebras, because colimits there are computed in Cat and groupoids are closed under colimits. So the forgetful functor from groupoid algebras still preserves colimits. The free groupoid algebra is a composite of left adjoints, so it preserves colimits in W.
+- *Write the proof this way.* "Linear" is exactly what makes T preserve colimits. A non-unary operation, such as X × X → X, would break it.
+
+**A4. "Higher cells" holds, and it uses the core for maps only.**
+- Item 1 (mono as the inverse of the diagonal) uses item 5 at W := Core(Y) ×_Y Core(Y). It needs C3's compatibility sentence: the cell p₁ ≡ p₂ must agree with the pullback's cell. Then the diagonal has an inverse.
+- Item 2: lifting the G-family of loops of type ≡ along ι is a map G → Core(Q) ×_Q Core(Q). Mono turns it into a loop of Core(Q). Do this at n = 1, and by cotensors for higher n. It is a statement about maps G → …, so families are fine.
+- Item 3: J ≃ ⊤ by contraction, so [J, Z] ≃ Z, and [S, Z] is a limit of copies of Z. Limits of groupoids are groupoids, because cotensors commute with limits.
+- Item 4: both composites are identities by initiality of |W ⊗ S| and of |W|, the latter into the groupoid [S, |W| ⊗ S], which is a groupoid by 2 and 3. Higher cells of cones occur nowhere.
+- **No circle.**
+
+**A5. The test of mono is still C3.**
+- The equaliser argument is unchanged in the new version, and it still rests on "Y → [I, Y] is monic". The sentence "every arrow of |W| is a degenerate one" is still there and still wrong as written.
+- With C3's computation and that lemma, the argument is right.
+- Since everything in §2C runs through mono, **that lemma is the one input that decides whether §2C is free of (susp) and (gen).**
+
+**A6. The final form: inversions over a pasting context, and the spec draft.**
+- *The loop counterexample is correct.* It names the right second condition: every k-cell of a colimit is a composite of k-cells of the pieces, and a loop is not a composite of loops.
+- *The claim "for a pasting context the entry says exactly that every k-cell of X is invertible" holds for CaTT pasting contexts,* with one step to make explicit.
+  - "Put the given cell in one place of t and identities elsewhere" is a map K → Dᵏ that sends one k-generator of t to the top cell and collapses every other generator to an identity. Then t ↦ the top cell, up to unit coherences.
+  - For globular pasting contexts this collapse exists, because sources and targets are variables.
+  - A non-identity k-cell t contains a k-generator, since its top chain is non-zero. The converse holds because t is a k-cell.
+  - *For the Gray shapes of 𝔉,* such as I ⊗ I, the collapse must send a boundary that is a sum of generators to a single generator. I checked that it exists for I ⊗ I, by sending one summand of each side to the boundary arrow and the others to identities. For general Steiner pasting contexts it should be stated as a lemma, or the clause restricted to globular K.
+  - That the cells above k are then invertible too is A2's argument, at level k.
+- *The spec draft is right,* with two additions:
+  - The "Derived" line rests on the lemma of C3/A5, that Y → [I, Y] is monic. Cite it once it is proved.
+  - An inversion is an entry of type ≡ in a signature. That is the conflict of C5 with the condition of `invertible-cells-by-coherence.md`. The spec text should say which signatures may have such entries: inversions, and cells r : u ≡ v between maps out of a linear L.
+
+**A7. The repaired step 1 of (CORE-uni) holds (PR 2916).**
+- *The hypothesis.* The hypothesis is now that h ∘ ã, with parameter E := [I, W], is a cell of type ≡. That is the right ω-categorical premise, and not a strengthening of it. Its naturality cells at the lax squares of E are h of the 2-cells of W, and so on upward. So it says that h inverts the cells of W in every dimension. A premise only about 1-cells would be too weak: h could send a 2-cell to a non-invertible one, and then h does not factor through Core(Y).
+- *The proof.*
+  - p₀ ≡ p₁ follows from mono at the parameter E′, together with the compatibility of C3.
+  - The cell of type ≡ is joined to the constant arrow on its source. Transporting the end along p₀ ≡ p₁, which lies over the same cell, gives a lift of h ∘ ã with the ends p₀ and p₁.
+  - With ã, this lift gives the section E′ ⊗ I → P of the comparison.
+  - Everything is a family. No arrow is bound.
+- *What it uses.* The step still uses (gen), through (E′), as its heading says. With this, §2B, §2C and the spec draft are checked.

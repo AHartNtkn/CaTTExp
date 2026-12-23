@@ -18,7 +18,7 @@ Notation. T(π) : T(L) → T(X) is the action of the leg at the variable model, 
 - *Sorts:* Λ. Its image in the base is f[t] by β at t, and f[t] is joined to g by substituting t in the hypothesis.
 - *Fixed objects:* take g. If f is invertible, so is g over Γ, Δ. Substitute t for Δ. Since g does not mention Δ, this gives an element of Inv(g) over Γ. The model t has the entries that the labels add, because an entry carries a label only if its base part does.
 - *Limits, cotensors by objects over Γ, homs at points:* the rows of (LIFT), with the ends corrected by β. The witness `lift` asks for an element at every component, those at the arrows of a diagram included, and the hypothesis gives them.
-- *V_d(F′):* lift the underlying cell W → [⟦Dᵈ⟧, F′(L)]. (FULL-uni) asks for Inv(c_w) over Γ, w, for a d-cell c_w of 𝒦(⊤, F′(L)). Its image over Γ, w, Δ is invertible by (FULL-pr). Lemma 1 for F′, in the context Γ, w, gives the element. ∎
+- *V_d(F′):* removed. V_d and `linv_p` left the kernel (PR 2884), and FULL, which this case used at a generic point w, was replaced by the full image (ledger E32). So the case no longer arises. ∎
 
 *The hypothesis on g* is used at fixed objects F = C, where Λ says nothing. By the proof, g is always joined to f[t], so the hypothesis says that F(!) f does not depend on Δ up to an invertible cell. Once the generic model is constructed, this holds for every f (`signatures-reduced.md` Lemma B, unchecked). It cannot be used here, because its proof needs the generic model.
 
@@ -41,7 +41,7 @@ Object data on sorts stand for an operation and a cell labelled `inv`, so the fi
 
 ## 3. No circle
 
-- Used: Λ, β and the leg of BREP at the variable model and at t; (LIFT) with the witness `lift`; the rows of limits and FULL; (ind) through (S-conj) and whiskering; the witness `data`. (C1′), (CONN), DESC and (G-abs) are not used.
+- Used: Λ, β and the leg of BREP at the variable model and at t; (LIFT) with the witness `lift`; the rows of limits; (ind) through (S-conj) and whiskering; the witness `data`. (C1′), (CONN), DESC and (G-abs) are not used.
 - The entries that labels add at the variable model are variables. So Lemmas 0 and 1 do not need the generic model to be a model.
 - The construction goes entry by entry along Δ, with steps 1 and 2 of Proposition B.1. Steps 3 and 4 there use the generic model as a model, and come after it.
 - For nested sources, S(π) uses initiality for the inner signature, whose labels are treated first.

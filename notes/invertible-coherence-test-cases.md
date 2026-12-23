@@ -39,3 +39,19 @@ Take the more liberal condition: the context, with its ≡-cells inverted, prese
 - One middle ground: keep (ind) or its replacement for transport, and allow single coherences over contexts that are pasting after each Inv pair (c, w) is contracted to its cell. This handles whisker and the coherence steps inside cancel and along, but not the steps that use hypotheses with composite ends (Lemma R, use_1).
 
 The Rocq terms in PR 2736 stay as the reference. Each of them type-checks, so whatever replaces (ind) must at least derive these five.
+
+## 4. Under the rule adopted in PR 2896 (spec ch. 3 §§3.2–3.3, sheet §4)
+
+*Added 2026-12-23, same thread. Argument level.*
+
+The adopted rule is the middle ground of §3. A coherence is allowed over a context whose ≡ entries contract: an entry c : u ≡ y has a variable end y that u does not mention. The rule is (coh′), with (coh-β) as its comparison, and (ind) is one instance of (coh′). For the five cases:
+
+| Case | Its hypotheses contract? | Under the adopted rule |
+|---|---|---|
+| **whisker** | yes. w : \|c\| ≡ φ contracts φ, then c : f ≡ g contracts g. What is left is the pasting context (P, Q, s, R, f) | **one coherence** for the cell s ; f ≡ s ; g, and one for its datum. The two inductions of `Grpd.v`'s `wl_*` are each one (coh′) |
+| **along** | yes. e : x ≡ x′ contracts x′, and the pair (c₀, w₀) contracts | **one coherence**, if F is built from coherences |
+| **cancel** | no. Inv(ψ) contracts, but w₁ : \|c₁\| ≡ φ ; ψ has no variable end | a **composite**: Inv_comp, the associator, ap of the inverse law, and the unitor, as in `Grpd.v` |
+| **Lemma R** | no. ζ : d ; r ≡ 1 and c : s ; d ≡ 1 have no variable end | a **composite** of five steps, as in `Grpd.v` |
+| **use_1** (a ⇒ b) | no. The datum ε_C : d ∘ s ≡ 1 and the β-cells have composite ends | a **composite**, as in `Grpd.v`. Its two inductions (whisker, along) become single coherences |
+
+The quasi-inverse context of §2 does not contract either, so the adopted rule refuses it, as it must. The terms of `rocq/Equiv/Grpd.v` carry over to the new rule unchanged in structure: each `ind` and `ind_comp` is an instance of (coh′) and (coh-β).

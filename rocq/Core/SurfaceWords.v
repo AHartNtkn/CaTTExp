@@ -41,7 +41,7 @@ Lemma flat_disk m n : flat_ctx (lift_ctx (W.disk n)) = flat_ctx (disk (K := K) m
 Proof. induction n as [|n IH]; [reflexivity|]. cbn [disk W.disk lift_ctx flat_ctx]. now rewrite IH, !(flat_globe m). Qed.
 Lemma flat_generic m (B : Ty K) : flat_ctx (extend (poles B) (Cells.generic B)) = flat_ctx (disk m (dim B)) /\ flat_ty (Cells.generic B) = flat_ty (globe m id (dim B)) /\ len (poles B) = 2 * dim B.
 Proof.
-  unfold poles, Cells.generic. induction B as [|B IH t u|B IH t u]; [now cbn|..]; cbn [Cells.sphere]; destruct (Cells.sphere B) as [[P G] s]; cbn [fst snd dim] in *; destruct IH as (e & g & l).
+  unfold poles, Cells.generic. induction B as [|B IH t u|B IH t u]; [now cbn|..]; cbn [Cells.sphere_at]; destruct (Cells.sphere B) as [[P G] s]; cbn [fst snd dim] in *; destruct IH as (e & g & l).
   all: split; [|split; [|cbn; lia]].
   all: cbn [disk globe flat_ctx flat_ty]; unfold cell_ty.
   all: try (destruct (m <=? S (dim B)); cbn [flat_ty]; rewrite g; do 2 f_equal; lia).

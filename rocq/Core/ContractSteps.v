@@ -15,22 +15,22 @@ Implicit Types (s : Sub K) (hs : list nat) (c m x y : nat).
 
 (* The sphere of a type one level up *)
 Lemma sphere_arr (B : Ty K) t u : let P := @poles K B in let G := generic B in poles (arr B t u) = extend (extend P G) G /\ generic (arr B t u) = arr G (var (len P)) (var (S (len P))) /\ boundary (arr B t u) = sub_extend (sub_extend (boundary B) t) u.
-Proof. unfold poles, generic, boundary. cbn [sphere]. now destruct (sphere B) as [[P G] s]. Qed.
+Proof. unfold poles, generic, boundary. cbn [sphere_at]. now destruct (sphere B) as [[P G] s]. Qed.
 (* In the first and the last gap; in a middle gap the maps below are read with their lists (Cells.v, sphere_at) *)
 Lemma sphere_arrg (B : Ty K) t u g : Nat.leb g 1 = true -> let P := @poles K B in let G := generic B in poles (arrg B t u g) = extend (extend P G) G /\ generic (arrg B t u g) = arrg G (var (len P)) (var (S (len P))) g /\ boundary (arrg B t u g) = sub_extend (sub_extend (boundary B) t) u.
 Proof. intros h. unfold poles, generic, boundary. cbn [sphere_at]. destruct g as [|[|]]; try discriminate; now destruct (sphere B) as [[P G] s]. Qed.
 Lemma boundary_vars_at mid (B : Ty K) : incl (sub_vars (snd (sphere_at mid B))) (ty_vars B).
 Proof.
   revert mid. induction B as [|B IH t u g|B IH t u]; intros mid; try (intros x []; fail).
-  - destruct (sphere_arrg_cases mid B t u g) as [(k & l & _ & -> & -> & ->) | ->]; cbn [snd sub_vars ty_vars tm_vars]; [intros x; rewrite !in_app_iff; tauto|].
+  - destruct (sphere_arrg_cases mid B t u g) as [(k & ix & l & _ & -> & -> & ->) | ->]; cbn [snd sub_vars ty_vars tm_vars]; [intros x; rewrite !in_app_iff; tauto|].
     specialize (IH (match g with S (S _) => true | _ => mid end)). destruct (sphere_at _ B) as [[P G] r]. cbn [snd sub_vars ty_vars] in *.
     intros x. rewrite !in_app_iff. intros [[h|h]|h]; auto.
   - specialize (IH mid). cbn [sphere_at]. destruct (sphere_at mid B) as [[P G] r]. cbn [snd sub_vars ty_vars] in *. intros x. rewrite !in_app_iff. intros [[h|h]|h]; auto.
 Qed.
 Lemma sphere_eqv (B : Ty K) t u : let P := @poles K B in let G := generic B in poles (eqv B t u) = extend (extend P G) G /\ generic (eqv B t u) = eqv G (var (len P)) (var (S (len P))) /\ boundary (eqv B t u) = sub_extend (sub_extend (boundary B) t) u.
-Proof. unfold poles, generic, boundary. cbn [sphere]. now destruct (sphere B) as [[P G] s]. Qed.
+Proof. unfold poles, generic, boundary. cbn [sphere_at]. now destruct (sphere B) as [[P G] s]. Qed.
 Lemma coherence_form r D A s : (exists G k l, option_map arranged (contract r all D) = Some (G, k, l) /\ coherence cell r D A s = former (cell plain_name) (index D A G (subst_ty A k) l) s) \/
-  coherence cell r D A s = coh empty star s.
+  coherence cell r D A s = coh D A s.
 Proof. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; [left; now exists G, k, l|now right]. Qed.
 Lemma boundary_vars (B : Ty K) : incl (sub_vars (boundary B)) (ty_vars B). Proof. apply boundary_vars_at. Qed.
 Lemma refl_vars (B : Ty K) u : incl (tm_vars (refl_ B u)) (ty_vars B ++ tm_vars u).

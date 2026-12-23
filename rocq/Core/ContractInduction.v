@@ -215,7 +215,7 @@ Proof.
   revert mid. induction A as [|B IH t u g|B IH t u]; intros mid hs; [now cbn|..]; cbn [subst_ty].
   - destruct (sumbool_of_bool (mid && is_star B)) as [ms|ms].
     + apply andb_true_iff in ms as [-> sB]. destruct B; try discriminate. unfold lists_at in hs. cbn [mid_srcs_at forallb] in hs.
-      destruct t as [| |k [] l]; try discriminate. cbn [subst_ty subst_tm sphere_at fst snd compose]. now rewrite compose_len.
+      destruct t as [| |k ix l]; try discriminate. cbn [subst_ty subst_tm sphere_at fst snd compose]. now rewrite compose_len.
     + assert (nm : ~ (mid = true /\ B = star)) by (intros [-> ->]; discriminate).
       assert (nm' : ~ (mid = true /\ subst_ty B s = star)) by (intros [-> e]; destruct B; try discriminate; apply nm; now split).
       rewrite (sphere_step mid (subst_ty B s)), (sphere_step mid B) by (intros (f1 & f2 & _); tauto).
@@ -330,7 +330,7 @@ Fixpoint shape (m k : nat) : Ty K := match k with 0 => arrows m | S k => eqv (sh
 Lemma arrows_shape (A : Ty K) : all_arrows A = true -> exists m, generic A = arrows m /\ dim A = m /\ len (poles A) = m + m.
 Proof.
   unfold generic, poles. induction A as [|B IH t u [|g]|B IH t u]; cbn [all_arrows]; try discriminate; intros all; [now exists 0|].
-  destruct (IH all) as (m & g & d & l). exists (S m). cbn [sphere dim]. destruct (sphere B) as [[P G] s]. cbn [fst snd] in *. cbn [arrows len]. rewrite g, d, l. repeat split. lia.
+  destruct (IH all) as (m & g & d & l). exists (S m). cbn [sphere_at dim]. destruct (sphere B) as [[P G] s]. cbn [fst snd] in *. cbn [arrows len]. rewrite g, d, l. repeat split. lia.
 Qed.
 Lemma arrows_last m : last_gaps (arrows m) = true. Proof. induction m; cbn; auto. Qed.
 Lemma shape_last m k : last_gaps (shape m k) = true. Proof. induction k; cbn; auto using arrows_last. Qed.
@@ -339,7 +339,7 @@ Proof.
   induction A as [|B IH t u [|g]|B IH t u]; intros d last; cbn [last_gaps] in last; try discriminate.
   - now exists 0, 0.
   - destruct (arrows_shape (arr B t u)) as (m & g & e & l); [inversion d; subst; exact (arrows_below T G B ltac:(assumption) ltac:(assumption))|]. exists m, 0. rewrite !Nat.add_0_r. auto.
-  - inversion d; subst. destruct (IH ltac:(assumption) last) as (m & k & g & e & l). exists m, (S k). revert g e l. unfold generic, poles. cbn [sphere dim]. destruct (sphere B) as [[P H] s]. cbn [fst snd].
+  - inversion d; subst. destruct (IH ltac:(assumption) last) as (m & k & g & e & l). exists m, (S k). revert g e l. unfold generic, poles. cbn [sphere_at dim]. destruct (sphere B) as [[P H] s]. cbn [fst snd].
     intros -> -> l. cbn [shape len]. rewrite l. repeat split; lia.
 Qed.
 Lemma shape_facts (cell : coh_name -> K) (T : table K) (A : Ty K) : (refl_good cell T (generic A) -> refl_good cell T A) * (pattern_good cell T (generic A) -> pattern_good cell T A).

@@ -36,11 +36,11 @@ Lemma e8a A t u g : map_ty m (arrg A t u g) = arrg (map_ty m A) (map_tm m t) (ma
 Proof. destruct g; [apply e8|apply e8g]. Qed.
 Lemma map_stars n G : map_ctx m (fold_left extend (repeat star n) G) = fold_left extend (repeat star n) (map_ctx m G).
 Proof. revert G. induction n as [|n IH]; intros G; [reflexivity|]. cbn [repeat fold_left]. now rewrite IH. Qed.
-(* The map keeps a source that sphere_at reads as a list a list over the same inputs,
-   and any other source not a list *)
+(* The map takes a source that sphere_at reads as a list to a list over the same
+   inputs (variables and coherences are kept by any map) *)
 Definition plain_src (t : Tm K) : Prop := match t with
-  | former k d_nil _ => exists k', forall l, map_tm m (former k d_nil l) = former k' d_nil (map_sub m l)
-  | _ => nil_former (map_tm m t) = false end.
+  | former k ix l => exists k' ix', forall l', sub_len l' = sub_len l -> map_tm m (former k ix l') = former k' ix' (map_sub m l')
+  | _ => True end.
 Lemma map_star_iff B : map_ty m B = star <-> B = star.
 Proof. destruct B as [|B t u g|B t u]; [tauto|rewrite e8a|rewrite e9]; split; discriminate. Qed.
 Lemma map_sphere_at mid A : Forall plain_src (mid_srcs_at mid A) ->
@@ -49,10 +49,11 @@ Proof.
   revert mid. induction A as [|B IH t u g|B IH t u]; intros mid hs; [reflexivity|..].
   - rewrite e8a. destruct (sumbool_of_bool (mid && is_star B)) as [ms|ms].
     + apply andb_true_iff in ms as [-> sB]. destruct B; try discriminate. cbn [mid_srcs_at] in hs. inversion hs as [|? ? pt _]; subst.
-      destruct t as [i|D A0 r|k [] l]; try (cbn [plain_src] in pt;
-        rewrite (sphere_step true star (map_tm m _)), (sphere_step true star _) by (cbn [nil_former]; intros (_ & _ & e); try discriminate; congruence);
-        cbn [sphere_at fst snd]; step_map; rewrite ?e8a; step_map; reflexivity).
-      destruct pt as [k' e]. rewrite e. cbn [sphere_at fst snd]. rewrite map_stars, map_sub_len, e8a, e, map_ids. step_map. reflexivity.
+      assert (nf : forall (t0 u0 : Tm K), is_former t0 = false -> sphere_at true (arrg star t0 u0 g) = (extend (extend empty star) star, arrg star (var 0) (var 1) g, sub_extend (sub_extend sub_empty t0) u0))
+        by (intros t0 u0 f; rewrite sphere_step by (intros (_ & _ & e); congruence); reflexivity).
+      destruct t as [i|D A0 r|k ix l]; [rewrite e10|rewrite e11|].
+      1,2: rewrite !nf by reflexivity; cbn [fst snd]; step_map; rewrite ?e8a; step_map; reflexivity.
+      destruct pt as (k' & ix' & e). rewrite (e l eq_refl). cbn [sphere_at fst snd]. rewrite map_stars, map_sub_len, e8a, e, map_ids by apply sub_len_ids. step_map. reflexivity.
     + assert (nm : ~ (mid = true /\ B = star)) by (intros [-> ->]; discriminate).
       rewrite (sphere_step mid (map_ty m B)), (sphere_step mid B) by (intros (f1 & f2 & _); apply nm; split; [exact f1|]; try exact f2; now apply map_star_iff).
       rewrite (mid_srcs_step mid B t u g nm) in hs. specialize (IH _ hs). rewrite IH.
@@ -61,8 +62,44 @@ Proof.
 Qed.
 Lemma map_sphere A : Forall plain_src (mid_srcs_at false A) -> sphere (map_ty m A) = (map_ctx m (poles A), map_ty m (generic A), map_sub m (boundary A)).
 Proof. apply map_sphere_at. Qed.
+(* A former that the map keeps over its own variables, it keeps over any arguments *)
+Lemma former_fixed k ix n l : map_tm m (former k ix (ids n)) = former k ix (ids n) -> sub_len l = n ->
+  map_tm m (former k ix l) = former k ix (map_sub m l).
+Proof.
+  change (map_tm m (former k ix ?s)) with (put_tm (tm_image m k ix (map_data m ix)) (map_sub m s)). rewrite map_ids. unfold put_tm.
+  destruct (tm_image m k ix (map_data m ix)) as [[n' t]|]; [|discriminate]. rewrite ids_len.
+  destruct (Nat.eqb n n' && tm_in n' t) eqn:e; [|discriminate]. apply andb_true_iff in e as [f1 f2]. apply Nat.eqb_eq in f1. subst n'.
+  rewrite (proj1 (proj2 (subst_ids n))). intros -> L. subst n. rewrite f2. rewrite map_sub_len, Nat.eqb_refl. cbn [andb subst_tm].
+  rewrite <- (map_sub_len m l), compose_ids. reflexivity.
+Qed.
+(* A map that fixes the generic type fixes the poles, and keeps each list *)
+Lemma fixed_generic_at mid A : map_ty m (snd (fst (sphere_at mid A))) = snd (fst (sphere_at mid A)) ->
+  Forall plain_src (mid_srcs_at mid A) /\ map_ctx m (fst (fst (sphere_at mid A))) = fst (fst (sphere_at mid A)).
+Proof.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid; [intros _; split; [constructor|reflexivity]|..].
+  - destruct (sumbool_of_bool (mid && is_star B)) as [ms|ms].
+    + apply andb_true_iff in ms as [-> sB]. destruct B; try discriminate. cbn [mid_srcs_at].
+      destruct t as [i|D A0 r|k ix l].
+      1,2: rewrite sphere_step by (intros (_ & _ & e); discriminate); cbn [sphere_at fst snd]; intros _; split; [constructor; [exact I|constructor]|reflexivity].
+      cbn [sphere_at fst snd]. rewrite e8a. intros e. injection e as e. split; [|now rewrite map_stars].
+      constructor; [|constructor]. exists k, ix. intros l' L. apply (former_fixed k ix (sub_len l)); [exact e|exact L].
+    + assert (nm : ~ (mid = true /\ B = star)) by (intros [-> ->]; discriminate).
+      rewrite (sphere_step mid B t u g) by (intros (f1 & f2 & _); tauto). rewrite (mid_srcs_step mid B t u g nm).
+      specialize (IH (match g with S (S _) => true | _ => mid end)). destruct (sphere_at _ B) as [[P G] r]. cbn [fst snd] in *.
+      rewrite e8a. intros e. injection e as eG. destruct (IH eG) as [h1 h2]. split; [exact h1|]. step_map. now rewrite h2, eG.
+  - cbn [mid_srcs_at sphere_at]. specialize (IH mid). destruct (sphere_at mid B) as [[P G] r]. cbn [fst snd] in *.
+    rewrite e9. intros e. injection e as eG. destruct (IH eG) as [h1 h2]. split; [exact h1|]. step_map. now rewrite h2, eG.
+Qed.
 Definition plain_ty A := Forall plain_src (mid_srcs_at false A).
 Lemma low_plain A : low_gaps A = true -> plain_ty A. Proof. intros h. unfold plain_ty. rewrite (low_mid_srcs A h). constructor. Qed.
+Lemma fixed_plain A : map_ty m (generic A) = generic A -> plain_ty A. Proof. intros e. exact (proj1 (fixed_generic_at false A e)). Qed.
+Lemma fixed_poles A : map_ty m (generic A) = generic A -> map_ctx m (poles A) = poles A. Proof. intros e. exact (proj2 (fixed_generic_at false A e)). Qed.
+(* With every gap the first or the last, the generic type is built of variables, so every map fixes it *)
+Lemma low_fixed A : low_gaps A = true -> map_ctx m (poles A) = poles A /\ map_ty m (generic A) = generic A.
+Proof.
+  unfold poles, generic. induction A as [|B IH t u [|[|g]]|B IH t u]; cbn [low_gaps]; intros h; [now split|..]; try (apply andb_true_iff in h as [h0 h]; try discriminate h0); cbn [sphere_at];
+    destruct (IH h) as [p g']; destruct (sphere B) as [[P G] r]; cbn [fst snd] in *; rewrite ?e8a, ?e9; step_map; rewrite ?p, ?g'; split; reflexivity.
+Qed.
 Lemma map_poles A : plain_ty A -> poles (map_ty m A) = map_ctx m (poles A). Proof. intros h. unfold poles at 1. now rewrite map_sphere. Qed.
 Lemma map_generic A : plain_ty A -> generic (map_ty m A) = map_ty m (generic A). Proof. intros h. unfold generic at 1. now rewrite map_sphere. Qed.
 Lemma map_boundary A : plain_ty A -> boundary (map_ty m A) = map_sub m (boundary A). Proof. intros h. unfold boundary at 1. now rewrite map_sphere. Qed.

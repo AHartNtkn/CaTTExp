@@ -251,12 +251,12 @@ Lemma kf_subst_ghom p (s : Sub H) : kfixed_sub s = true -> kfixed_ty (subst_ty (
 Proof. intros h. induction p as [|p IH]; cbn [ghom subst_ty subst_tm ar2 kfixed_ty]; rewrite ?IH, !kf_lookup by exact h; reflexivity. Qed.
 Lemma kf_sphere (A : Ty H) : kfixed_ctx (poles A) = true /\ kfixed_ty (generic A) = true.
 Proof.
-  unfold poles, generic. induction A as [|B IH t u|B IH t u]; [now split|..]; cbn [sphere]; revert IH; destruct (sphere B) as [[P G] s]; cbn [fst snd];
+  unfold poles, generic. induction A as [|B IH t u|B IH t u]; [now split|..]; cbn [sphere_at]; revert IH; destruct (sphere B) as [[P G] s]; cbn [fst snd];
     intros [p g]; cbn [kfixed_ctx kfixed_ty kfixed_tm]; now rewrite p, g.
 Qed.
 Lemma kf_boundary (A : Ty H) : kfixed_ty A = true -> kfixed_sub (boundary A) = true.
 Proof.
-  unfold boundary. induction A as [|B IH t u|B IH t u]; [reflexivity|..]; cbn [sphere kfixed_ty]; intros h; apply andb_true_iff in h as [b h]; apply andb_true_iff in h as [ht hu];
+  unfold boundary. induction A as [|B IH t u|B IH t u]; [reflexivity|..]; cbn [sphere_at kfixed_ty]; intros h; apply andb_true_iff in h as [b h]; apply andb_true_iff in h as [ht hu];
     specialize (IH b); revert IH; destruct (sphere B) as [[P G] s]; cbn [snd kfixed_sub]; intros IH; now rewrite IH, ht, hu.
 Qed.
 Lemma kf_unit (A : Ty H) x : kfixed_ty A = true -> kfixed_tm x = true -> kfixed_tm (unit_ A x) = true.

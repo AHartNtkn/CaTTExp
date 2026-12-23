@@ -150,13 +150,13 @@ Lemma ty_more n n' (A : Ty K) : n <= n' -> ty_in n A = true -> ty_in n' A = true
 Proof. intros le. exact (proj1 (in_more n n' le) A). Qed.
 Lemma boundary_in n (B : Ty K) : ty_in n B = true -> sub_in n (boundary B) = true.
 Proof.
-  unfold boundary. induction B as [|B IH t u|B IH t u]; cbn [ty_in sphere]; [reflexivity|..]; intros h;
+  unfold boundary. induction B as [|B IH t u|B IH t u]; cbn [ty_in sphere_at]; [reflexivity|..]; intros h;
     apply andb_true_iff in h as [hB h]; apply andb_true_iff in h as [ht hu]; specialize (IH hB);
     revert IH; destruct (sphere B) as [[P G] s]; cbn [snd sub_in]; intros IH; now rewrite IH, ht, hu.
 Qed.
 Lemma sphere_facts (A : Ty K) : sub_len (boundary A) = len (poles A) /\ ty_in (len (poles A)) (generic A) = true /\ subst_ty (generic A) (boundary A) = A.
 Proof.
-  unfold boundary, poles, generic. induction A as [|B IH t u|B IH t u]; cbn [sphere]; [now repeat split|..];
+  unfold boundary, poles, generic. induction A as [|B IH t u|B IH t u]; cbn [sphere_at]; [now repeat split|..];
     revert IH; destruct (sphere B) as [[P G] s]; cbn [fst snd]; intros (l & g & e);
     assert (g1 : ty_in (S (len P)) G = true) by (apply (ty_more (len P)); [lia|exact g]);
     assert (g2 : ty_in (S (S (len P))) G = true) by (apply (ty_more (len P)); [lia|exact g]);

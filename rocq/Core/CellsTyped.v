@@ -72,10 +72,10 @@ Proof. unfold generic. destruct A as [|B t u|B t u]; intros; cbn [sphere_at]; tr
 Lemma gap_generic B g : Nat.leb g 1 = true -> gap_ok (width K T) B g = true -> gap_ok (width K T) (generic B) g = true.
 Proof.
   intros low. unfold generic. destruct B as [|B t u g'|B t u]; auto.
-  - destruct (sphere_arrg_cases false B t u g') as [(k & l & e & _) | ->]; [discriminate|].
+  - destruct (sphere_arrg_cases false B t u g') as [(k & ix & l & e & _) | ->]; [discriminate|].
     destruct B as [|B0 t0 u0 g0|B0 t0 u0].
     + cbn [sphere_at fst snd gap_ok]. intros _. apply Nat.leb_le in low. apply Nat.leb_le. lia.
-    + destruct (sphere_arrg_cases (match g' with S (S _) => true | _ => false end) B0 t0 u0 g0) as [(k & l & _ & -> & -> & ->) | ->];
+    + destruct (sphere_arrg_cases (match g' with S (S _) => true | _ => false end) B0 t0 u0 g0) as [(k & ix & l & _ & -> & -> & ->) | ->];
         [cbn [fst snd gap_ok]; auto|destruct_sphere B0; cbn [fst snd gap_ok]; auto].
     + cbn [sphere_at]. destruct_sphere B0. cbn [fst snd gap_ok]. auto.
   - cbn [sphere_at]. destruct_sphere B. cbn [fst snd gap_ok]. auto.
@@ -110,7 +110,7 @@ Proof.
   - assert (parts : (ok_ty G B * ok_tm G t B * ok_tm G u B)%type) by (inversion d; subst; auto).
     destruct parts as [[dB dt] du].
     destruct (IH dB low) as [[[wf ty] args] back].
-    unfold poles, generic, boundary in *; cbn [sphere]; destruct (sphere B) as [[P H] s]; cbn [fst snd] in *.
+    unfold poles, generic, boundary in *; cbn [sphere_at]; destruct (sphere B) as [[P H] s]; cbn [fst snd] in *.
     destruct (poles_step P H s G B t u wf ty args back dt du) as [[[[[[[a b] c] e] f] g7] h] i].
     refine (((a, _), f), _); [|cbn [subst_ty subst_tm]; congruence]. now constructor.
 Qed.

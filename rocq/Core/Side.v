@@ -38,7 +38,7 @@ Lemma plain_sphere A : all_arrows A = true ->
   len (@poles K A) = dim A + dim A.
 Proof.
   unfold poles, generic. induction A as [|B IH t u [|g]|B IH t u]; cbn [all_arrows]; try discriminate; try (intros; discriminate); [now repeat split|].
-  intros below. specialize (IH below). cbn [sphere]. destruct (sphere B) as [[P H] s]. cbn [fst snd dim] in *.
+  intros below. specialize (IH below). cbn [sphere_at]. destruct (sphere B) as [[P H] s]. cbn [fst snd dim] in *.
   destruct IH as [e [f l]]. cbn [plain_ctx plain_ty plain_tm len DesArity.disk DesArity.disk_ty] in *. rewrite e, f, l.
   repeat split. lia.
 Qed.

@@ -154,13 +154,13 @@ Proof.
   - now exists 0, 0.
   - destruct (arrows_shape (arr B t u) h) as (m & g & d & l). exists m, 0. rewrite !Nat.add_0_r. repeat split; auto. cbn [shape]. rewrite <- g. unfold generic, poles. symmetry.
     clear - h. enough (all : forall A : Ty K, fst (sphere (generic A)) = fst (sphere A)) by (specialize (all (arr B t u)); unfold generic in all; now rewrite all).
-    clear. intros A. unfold generic. induction A as [|B IH t u|B IH t u]; cbn [sphere]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [fst snd sphere] in *; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *; injection IH as -> ->; reflexivity.
-  - destruct (IH h) as (m & k & g & d & l & p). exists m, (S k). unfold generic, poles in *. cbn [sphere dim]. destruct (sphere B) as [[P G] s]. cbn [fst snd] in *. subst G.
-    cbn [shape sphere len]. rewrite (proj1 (sphere_shape m k)) in *. cbn [fst] in *. unfold poles in p. subst P. cbn [len]. rewrite l. repeat split; lia.
+    clear. intros A. unfold generic. induction A as [|B IH t u|B IH t u]; cbn [sphere_at]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [fst snd sphere_at] in *; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *; injection IH as -> ->; reflexivity.
+  - destruct (IH h) as (m & k & g & d & l & p). exists m, (S k). unfold generic, poles in *. cbn [sphere_at dim]. destruct (sphere B) as [[P G] s]. cbn [fst snd] in *. subst G.
+    cbn [shape sphere_at len]. rewrite (proj1 (sphere_shape m k)) in *. cbn [fst] in *. unfold poles in p. subst P. cbn [len]. rewrite l. repeat split; lia.
 Qed.
 Lemma sphere_generic (A : Ty K) : fst (sphere (generic A)) = fst (sphere A).
 Proof.
-  unfold generic. induction A as [|B IH t u|B IH t u]; cbn [sphere]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [fst snd sphere] in *; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *; injection IH as -> ->; reflexivity.
+  unfold generic. induction A as [|B IH t u|B IH t u]; cbn [sphere_at]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [fst snd sphere_at] in *; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *; injection IH as -> ->; reflexivity.
 Qed.
 Lemma generic_shape (A : Ty K) : proper (generic A) = true -> exists m k, generic A = shape m k /\ dim A = m + k /\ len (poles A) = (m + k) + (m + k) /\ poles A = poles (shape m k).
 Proof.
@@ -177,13 +177,13 @@ Lemma plain_shapes m k : plain_ctx (tower_ctx m k) = W.disk (m + k).
 Proof.
   induction k as [|k IH].
   - rewrite Nat.add_0_r. unfold tower_ctx, ContractInduction.disk. induction m as [|m IH]; [reflexivity|]. pose proof (generic_of (K := K) m 0) as g. pose proof (generic_of (K := K) (S m) 0) as g'. cbn [shape] in *.
-    rewrite g' in *. unfold poles. cbn [sphere arrows]. rewrite (proj1 (sphere_arrows m)). cbn [fst plain_ctx]. rewrite g in IH. cbn [plain_ctx] in IH. rewrite IH.
+    rewrite g' in *. unfold poles. cbn [sphere_at arrows]. rewrite (proj1 (sphere_arrows m)). cbn [fst plain_ctx]. rewrite g in IH. cbn [plain_ctx] in IH. rewrite IH.
     pose proof (plain_shape m 0) as a. pose proof (plain_shape (S m) 0) as b. rewrite Nat.add_0_r in a, b. cbn [shape] in a, b. change (arr (arrows m) (var (m + m)) (var (S (m + m)))) with (arrows (K := K) (S m)). now rewrite a, b.
   - rewrite Nat.add_succ_r. cbn [tower_ctx plain_ctx W.disk]. rewrite IH, !plain_shape. now rewrite Nat.add_succ_r.
 Qed.
 Lemma boundary_list (A : Ty K) : Cells.boundary A = of_list (boundary A) sub_empty.
 Proof.
-  unfold Cells.boundary. induction A as [|B IH t u|B IH t u]; cbn [sphere boundary]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [snd] in *; rewrite IH, of_list_app; reflexivity.
+  unfold Cells.boundary. induction A as [|B IH t u|B IH t u]; cbn [sphere_at boundary]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [snd] in *; rewrite IH, of_list_app; reflexivity.
 Qed.
 Lemma tower_contracts m k : exists c, contraction rule all (tower_ctx m k) = Some c.
 Proof. eexists. apply (contract_tower (refl_ rule) (refl_in rule) m k). intros _. apply refl_steady_. Qed.

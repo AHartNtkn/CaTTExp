@@ -56,7 +56,7 @@ Lemma pdeep_arguments (f : nat -> Tm K) l : (forall i, ptm (f i) = true) -> psub
 Proof. intros all. induction l as [|i l IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite arguments_snoc. cbn [pdeep_sub]. now rewrite IH, all. Qed.
 Lemma pdeep_sphere A : pty A = true -> pctx (poles A) = true /\ pty (generic A) = true /\ psub (boundary A) = true.
 Proof.
-  unfold poles, generic, boundary. induction A as [|B IH t u [|g]|B IH t u]; cbn [pdeep_ty sphere]; intros h; try discriminate; [auto|..]; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd pdeep_ctx pdeep_ty pdeep_sub pdeep_tm] in *;
+  unfold poles, generic, boundary. induction A as [|B IH t u [|g]|B IH t u]; cbn [pdeep_ty sphere_at]; intros h; try discriminate; [auto|..]; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd pdeep_ctx pdeep_ty pdeep_sub pdeep_tm] in *;
     destruct IH as (h1 & h2 & h3); auto; rewrite ?h1, ?h2, ?h3, ?andb_true_iff; auto.
 Qed.
 Lemma pdeep_entry (D : Ctx K) c : pctx D = true -> pty (entry D c) = true.
@@ -90,7 +90,7 @@ Proof.
 Qed.
 Lemma pdeep_coherence D A s : pctx D = true -> pty A = true -> psub s = true -> ptm (coherence cell r D A s) = true.
 Proof.
-  intros mD mA ms. unfold coherence. destruct (contract r all D) as [[[G' k'] l']|] eqn:c; [|exact ms]. cbn [option_map]. destruct (arranged (G', k', l')) as [[G k] l] eqn:a. destruct (pdeep_arranged _ _ _ _ _ _ _ mD c a) as (h1 & h2 & h3).
+  intros mD mA ms. unfold coherence. destruct (contract r all D) as [[[G' k'] l']|] eqn:c; [|change (pctx D && (pty A && psub s) = true); now rewrite mD, mA, ms]. cbn [option_map]. destruct (arranged (G', k', l')) as [[G k] l] eqn:a. destruct (pdeep_arranged _ _ _ _ _ _ _ mD c a) as (h1 & h2 & h3).
   pose proof (proj1 pdeep_subst _ _ mA h2) as h4.
   change (plain_head cell same (cell plain_name) && ((pctx D && (pty A && (pctx G && (pty (subst_ty A k) && (psub l && true))))) && psub s) = true).
   unfold plain_head. now rewrite name_refl, mD, mA, h1, h3, h4, ms.

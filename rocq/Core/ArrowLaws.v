@@ -20,7 +20,7 @@ Lemma generic_subst W s : generic (subst_ty W s) = @generic K W. Proof. apply sp
 Lemma poles_subst W s : poles (subst_ty W s) = @poles K W. Proof. apply sphere_subst. Qed.
 Lemma boundary_subst W s : boundary (subst_ty W s) = compose (@boundary K W) s.
 Proof.
-  unfold boundary. induction W as [|B IH t u|B IH t u]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn [snd compose] in *; now rewrite IH.
+  unfold boundary. induction W as [|B IH t u|B IH t u]; cbn [subst_ty sphere_at]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn [snd compose] in *; now rewrite IH.
 Qed.
 Lemma dim_subst W s : dim (subst_ty W s) = @dim K W. Proof. induction W; cbn [subst_ty dim]; congruence. Qed.
 Lemma refl_subst W u s : subst_tm (refl_ W u) s = refl_ (subst_ty W s) (subst_tm u s).
@@ -148,7 +148,7 @@ Proof.
 Qed.
 Lemma D_eq : tower_ctx (K := K) (S m) 0 = extend (extend (extend (poles H) H) H) (arr H x y).
 Proof.
-  unfold tower_ctx, disk. pose proof (generic_of (K := K) (S m) 0) as g. cbn [shape] in g. rewrite g. unfold poles at 1. cbn [arrows sphere]. now rewrite (proj1 (sphere_arrows m)).
+  unfold tower_ctx, disk. pose proof (generic_of (K := K) (S m) 0) as g. cbn [shape] in g. rewrite g. unfold poles at 1. cbn [arrows sphere_at]. now rewrite (proj1 (sphere_arrows m)).
 Qed.
 Lemma read_then (a b c p q : Tm K) : exists d, Old.sub_len Empty_set d = m + m /\ read_tm (then_ H a b c p q) = DesArity.composition m d (read_tm a) (read_tm b) (read_tm p) (read_tm c) (read_tm q).
 Proof.

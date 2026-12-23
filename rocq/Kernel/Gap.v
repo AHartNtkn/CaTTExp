@@ -3,14 +3,17 @@ From CaTTExp Require Import Syntax Kernel.Multimap.
 Import ListNotations.
 
 (* Chapter 8's gap mark mix(P|Q) on multimaps (spec 08 §8.1, "gap marks"),
-   as a boolean judgment over a view of the multimap names, a test for the
-   context's declared gap marks and a test for grpd_1 objects.
+   as a boolean judgment over a view of the multimap names and a test for the
+   context's declared gap marks.
 
    A term t whose type is a multimap ⟪x₀ … x_{n-1}⟫ → Z (Multimap.v) has
    mix lo gap hi when, with P = inputs lo .. gap-1 and Q = inputs gap .. hi-1
    (both nonempty), one of the following holds:
    - declared: t is a variable declared with that mark;
-   - source: some input of P or Q is grpd_1;
+   (There is no source clause. The spec now derives it, in the repaired form
+   "every input of P, or every input of Q, is grpd_1", and the earlier form
+   "some input is grpd_1" is refuted: n ∘ (u, 1) would get mix(⊤ A | W).
+   source_refused below checks that a grpd_1 input alone gives no mark.)
    - closure: t is planar substitution of g : Φ → X into the slot a of f, and
      f has the mark at the blocks that the slot maps to these (a cut into L or
      R shifts the blocks, a cut into P or Q enlarges that block by |Φ| - 1).
@@ -23,7 +26,6 @@ Import ListNotations.
 Section Gap.
 Context {K : Type} (view : K -> option mm_name)
   (declared : nat -> nat -> nat -> nat -> bool)   (* variable x has mix lo gap hi *)
-  (grpd1 : Tm K -> bool)                          (* the object is grpd_1 *)
   (type_of : Tm K -> option (Ty K)).
 
 Fixpoint sub_terms (s : Sub K) : list (Tm K) :=
@@ -41,9 +43,6 @@ Definition inputs_of (A : Ty K) : option (list (Tm K) * Tm K) :=
   end.
 
 Definition blocks_ok n lo gap hi := Nat.ltb lo gap && Nat.ltb gap hi && Nat.leb hi n.
-
-Definition source_clause (ins : list (Tm K)) lo hi :=
-  existsb grpd1 (firstn (hi - lo) (skipn lo ins)).
 
 (* The blocks of f that a cut of Φ (b + 1 inputs) into slot a maps to
    (lo, gap, hi): every case of the closure clause, read backwards. An empty
@@ -66,7 +65,6 @@ Fixpoint gap_at (fuel : nat) (t : Tm K) lo gap hi : bool :=
           | Some (ins, _) =>
               blocks_ok (length ins) lo gap hi &&
               (match t with var x => declared x lo gap hi | _ => false end ||
-               source_clause ins lo hi ||
                match t with
                | former k d_nil s =>
                    match view k with
@@ -92,3 +90,22 @@ with sub_size (s : Sub K) : nat :=
 Definition gap_ok t lo gap hi := gap_at (tm_size t) t lo gap hi.
 
 End Gap.
+
+(* A two-input multimap variable with no declared mark gets no mix mark,
+   even though here every object counts as grpd_1: without a source clause
+   nothing reads grpd_1. A declared mark is found. *)
+Section Examples.
+Definition ex_view (k : nat) : option mm_name :=
+  match k with 0 => Some (mm_list 2) | _ => None end.
+Definition ex_type (t : Tm nat) : option (Ty nat) :=
+  Some (arr star (former 0 d_nil (sub_extend (sub_extend sub_empty (var 0)) (var 1))) (var 2)).
+
+Example source_refused :
+  gap_ok ex_view (fun _ _ _ _ => false) ex_type (var 3) 0 1 2 = false.
+Proof. reflexivity. Qed.
+
+Example declared_found :
+  gap_ok ex_view (fun x lo g hi => Nat.eqb x 3 && Nat.eqb lo 0 && Nat.eqb g 1 && Nat.eqb hi 2)
+    ex_type (var 3) 0 1 2 = true.
+Proof. reflexivity. Qed.
+End Examples.

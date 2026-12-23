@@ -17,10 +17,10 @@
    To add one: a constructor of [head], a line of [same_head] and of
    [kernel_rows], and a premise of [kernel_natural]. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.Structures Core.ConeCells.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.Structures.
 Import ListNotations.
 
-Inductive head {N : Type} := rule (c : coh_name) | structure (b : st_name) | cone_cell (b : cc_name) | defined (n : N).
+Inductive head {N : Type} := rule (c : coh_name) | structure (b : st_name) | defined (n : N).
 Arguments head : clear implicits.
 
 Section Kernel.
@@ -28,17 +28,15 @@ Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a 
 Definition same_head (a b : head N) : bool := match a, b with
   | rule c, rule d => coh_name_eqb c d
   | structure c, structure d => st_eqb c d
-  | cone_cell c, cone_cell d => cc_eqb c d
   | defined n, defined l => eq_name n l
   | _, _ => false end.
 Lemma same_head_sound a b : same_head a b = true -> a = b.
-Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound, st_eqb_sound, cc_eqb_sound. Qed.
+Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound, st_eqb_sound. Qed.
 Lemma same_head_refl a : same_head a a = true.
-Proof. destruct a as [c|b|b|n]; cbn; [now destruct c as [|[]|[]]| | |apply eq_refl_]; destruct b; unfold st_eqb, cc_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl. Qed.
+Proof. destruct a as [c|b|n]; cbn; [now destruct c as [|[]|[]]| |apply eq_refl_]; destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl. Qed.
 Definition kernel_rows (k : head N) (ix : Data (head N)) : option (row (head N)) := match k with
   | rule c => coh_rows rule same_head c ix
   | structure b => st_rows structure rule b ix
-  | cone_cell b => cc_rows structure rule cone_cell b ix
   | defined _ => None end.
 Definition kernel : table (head N) := {|
   term_rows := kernel_rows; type_rows := fun _ _ => None; same_name := same_head; same_name_sound := same_head_sound;
@@ -67,10 +65,10 @@ Proof.
   - exact found.
   - exact all.
 Qed.
-Theorem kernel_natural (structures : forall b, family_natural (structure b)) (cone_cells : forall b, family_natural (cone_cell b)) : natural kernel.
+Theorem kernel_natural (structures : forall b, family_natural (structure b)) : natural kernel.
 Proof.
   constructor.
-  - intros defs apart [c|b|b|n] ix r found all; [now apply rule_natural|now apply structures|now apply cone_cells|discriminate].
+  - intros defs apart [c|b|n] ix r found all; [now apply rule_natural|now apply structures|discriminate].
   - intros defs apart k ix r found. discriminate.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].

@@ -2,16 +2,33 @@
    cone of an arrow of A, U = [I, A] (the disk pairs (1, 1) and (2, 1) of
    notes/reviews/cells-of-structures-ch8-uses-2026-12-23.md §4). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.Structures Core.ConeCells Core.Kernel.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.Structures Core.ConeCells.
 Import ListNotations.
 
-(* The kernel's table, with no definitions *)
-Abbreviation name := (head Empty_set).
-Abbreviation n_cell := rule.
-Abbreviation n_st := structure.
-Abbreviation n_cc := cone_cell.
-Definition T : table name := bare_kernel.
-Local Abbreviation rows := (term_rows name T).
+Inductive name := n_cell (c : coh_name) | n_st (b : st_name) | n_cc (b : cc_name).
+Definition name_eqb a b :=
+  match a, b with
+  | n_cell c, n_cell d => coh_name_eqb c d
+  | n_st p, n_st q => st_eqb p q
+  | n_cc p, n_cc q => cc_eqb p q
+  | _, _ => false
+  end.
+Lemma name_eqb_sound a b : name_eqb a b = true -> a = b.
+Proof.
+  destruct a, b; cbn [name_eqb]; try discriminate; intros e; f_equal.
+  - now apply coh_name_eqb_sound.
+  - now apply st_eqb_sound.
+  - now apply cc_eqb_sound.
+Qed.
+Definition rows (k : name) (ix : Data name) : option (row name) :=
+  match k with
+  | n_cell c => coh_rows n_cell name_eqb c ix
+  | n_st b => st_rows n_st n_cell b ix
+  | n_cc b => cc_rows n_st n_cell n_cc b ix
+  end.
+Definition T : table name :=
+  {| term_rows := rows; type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
+     pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Definition checks (G : Ctx name) t A := Typing.checks name T 60 G t A.
 Lemma accepted G t A : checks G t A = true -> ok_ctx name T G * ok_tm name T G t A.
 Proof. apply checks_sound. Qed.

@@ -1,6 +1,6 @@
 # Canonicity for the kernel without marks
 
-*2026-12-23, ledger S101. By "Find unbiased rules for the kernel". Object: the rules of `kernel-without-marks.md` (**N**) §1.1–1.2 as revised, and `kernel-without-marks-rules.md` (**R**) §3. This continues `kernel-soundness.md` §55.3, which sketches the argument for the earlier form of the rules. Argument level. **Checked 2026-12-23** (`reviews/canonicity-without-marks-check-2026-12-23.md`): it stands. The points of that check are applied below. It is relative to what the present canonicity proof is relative to (§7).*
+*2026-12-23, ledger S101. By "Find unbiased rules for the kernel". Object: the rules of `kernel-without-marks.md` (**N**) §1.1–1.2 as revised, and `kernel-without-marks-rules.md` (**R**) §3. This continues `kernel-soundness.md` §55.3, which sketches the argument for the earlier form of the rules. Argument level. **Checked 2026-12-23** (`reviews/canonicity-without-marks-check-2026-12-23.md`): it stands. The points of that check are applied below. It is relative to what the present canonicity proof is relative to (§7). One of those inputs, (Syn-Pair) clause 1, is open, so canonicity itself is not proved: `canonicity-without-marks-assembled.md`.*
 
 ## 0. Result
 
@@ -86,7 +86,6 @@ So for each witness w, one thing has to be shown: **the displayed cell t′ is a
 | `lift(i)` | the restriction functor of the row is fully faithful upstairs over the syntactic one, so it reflects equivalences. θ′ is one, by the value of i | (LIFT-inv) |
 | `data(s, s′; l, r)` | the values of l and r are paths, so t′ has a left and a right inverse up to paths | bi-inverse lemma, `kernel-soundness.md` §38.7 |
 | `const` | an equivalence of tensors, or the square of a constant map | (A1), (C1′), (CONN) |
-| `glb` | globes detect invertibility of a lax cell, applied in both components | (GLB), `reviews/kernel-soundness-53-54-check-2026-12-23.md` §3 |
 
 At `data` nothing infinite is read, because l and r are elements of ≡ and so already paths. This is what fails in C for a tower, and there is no rule here that supplies one.
 

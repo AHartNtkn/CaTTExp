@@ -388,8 +388,6 @@ Local Notation dkit := (dual_kit sig dk (@pcd K) (@pct K) (@pcq K) kit).
 Hypothesis index_args : forall k ix r,
   head (rule_of kit) k ix = Some r -> Forall (premise_args sig ix) (premises r) ->
   coh_args_data ix /\ coh_args_ty (result r).
-Hypothesis no_shapes : forall k ix r, head (rule_of kit) k ix = Some r -> shape r = None.
-
 (* Both cases of the Gray side condition are invariant, not only their disjunction. *)
 Lemma gray_cases_dual D A t u A' t' u' : inhabited (pasting D) -> coh_args_ty (arr A t u) ->
   pct D (dty (arr A t u)) = arr A' t' u' ->
@@ -488,24 +486,40 @@ Proof.
   - apply IH. intros o' h i. apply og. now right.
 Qed.
 
-Theorem coherence_holds : coherence_invariant sig kit dk.
+(* What the coherence clause needs of the side condition: each of its cases is
+   invariant. For tables without shapes it is [pure_cases], for the others
+   Kernel/DualShapes.v has it. *)
+Definition cases_invariant : Prop := forall D A t u A' t' u',
+  pasting D -> ok_ty sig kit (top sig [] (len D)) D (arr A t u) ->
+  kernel_side (rule_of kit) D A t u = true -> pct D (dty (arr A t u)) = arr A' t' u' ->
+  Kernel.Rules.coherence_case (rule_of dkit) (pcd D) A' t' u' = Kernel.Rules.coherence_case (rule_of kit) D A t u /\
+  operation_case (rule_of dkit) (pcd D) A' t' u' = operation_case (rule_of kit) D A t u /\ dim K A' = dim K A.
+
+Lemma pure_cases : (forall k ix r, head (rule_of kit) k ix = Some r -> shape r = None) -> cases_invariant.
 Proof.
+  intros no_shapes D A t u A' t' u' past a test e. pose proof (inhabits past) as p.
+  destruct (side_pure (rule_of kit) no_shapes D A t u test) as (pD & pA & pt & pu & _).
+  assert (pX' : pure_ty (arr A' t' u')).
+  { rewrite <- e. apply pure_pct. apply (proj1 (pure_dual dk)). cbn [pure_ty]. tauto. }
+  destruct pX' as (pA' & pt' & pu').
+  unfold Kernel.Rules.coherence_case, operation_case.
+  rewrite !shape_side_pure by first [assumption|apply pure_pcd].
+  exact (gray_cases_dual D A t u A' t' u' p (ok_ty_args sig kit index_args _ _ _ a) e).
+Qed.
+
+Theorem coherence_of_cases : cases_invariant -> coherence_invariant sig kit dk.
+Proof.
+  intros cases.
   intros w G D A t u s gw past wf a test args js.
   pose proof (inhabits past) as p.
-  destruct (side_pure (rule_of kit) no_shapes D A t u test) as (pD & pA & pt & pu & _).
-  pose proof (ok_ty_args sig kit index_args _ _ _ a) as hX.
   pose proof (ok_sub_args sig kit index_args _ _ _ _ _ args) as hs.
   pose proof (proj2 (Kernel.Substitution.ok_sub_scope sig kit _ _ _ _ _ args)) as ls.
   assert (ex : exists A' t' u', pct D (dty (arr A t u)) = arr A' t' u').
   { change (pct D (dty (arr A t u))) with (subst_ty (dty (arr A t u)) (reorder (pcq (pcd D)) (id_sub_n K (len D)))).
     destruct (dty_arr dk A t u) as (X & y & z & e). rewrite e. cbn [subst_ty]. eauto. }
   destruct ex as (A' & t' & u' & e). rewrite e.
-  destruct (gray_cases_dual D A t u A' t' u' p hX e) as (ec & eo & ed).
-  assert (pX' : pure_ty (arr A' t' u')).
-  { rewrite <- e. apply pure_pct. apply (proj1 (pure_dual dk)). cbn [pure_ty]. tauto. }
-  destruct pX' as (pA' & pt' & pu').
-  unfold kernel_coherence, coherence_marks, Kernel.Rules.coherence_case, operation_case.
-  rewrite !shape_side_pure by first [assumption|apply pure_pcd]. rewrite ec, eo, ed.
+  destruct (cases D A t u A' t' u' past a test e) as (ec & eo & ed).
+  unfold kernel_coherence, coherence_marks. rewrite ec, eo, ed.
   set (sg := pcq (pcd D)).
   assert (pp : inhabited (pasting (pcd D))) by exact (inhabits (pcd_pasting D)).
   assert (lenp : len (pcd D) = len D) by exact (pcd_len D p).
@@ -573,7 +587,7 @@ Local Notation dkit := (dual_kit sig dk (@pcd K) (@pct K) (@pcq K) kit).
 
 Theorem marks_dual w G t A : good sig w -> ok_tm sig kit w G t A ->
   kernel_judge sig dkit (dworld w) (dctx G) (dtm t) = kernel_judge sig kit w G t.
-Proof. exact (judge_dual sig kit dk dk_invol index_args (coherence_holds sig kit dk dk_invol index_args no_shapes) w G t A). Qed.
+Proof. exact (judge_dual sig kit dk dk_invol index_args (coherence_of_cases sig kit dk dk_invol index_args (pure_cases sig kit dk index_args no_shapes)) w G t A). Qed.
 
 Theorem kernel_dual w G t A : good sig w -> ok_tm sig kit w G t A ->
   ok_tm sig dkit (dworld w) (dctx G) (dtm t) (dty A).

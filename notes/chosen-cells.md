@@ -18,7 +18,7 @@ These are the forms that pass both. Every row of §2 names one of them.
 
 | Form | Data | Why it passes |
 |---|---|---|
-| **(P)** property | no cell, only a mark on a cell that is already there | two inverses of one cell are joined by (DES) |
+| **(P)** property | a cell of type ≡ or an element of Inv, for an arrow that is already there | two elements of Inv(t) are joined, as Inv(t) is a property; two elements of a fibration type are compared through their cells |
 | **(K)** coherence | a cell whose side condition is that both ends have one image | two of them are joined by the coherence rule one dimension up |
 | **(B)** bi-invertible | a left inverse with one cell, a right inverse with one cell | each half is a point of a contractible fibre; the join is the standard composite |
 | **(F)** fully faithful | a point y with one comparison R y ≅ x, and for arbitrary parallel u, u′ a lift of each θ : R u → R u′ with one comparison | two lifts v, v′ of θ have E_{v′}⁻ˡ E_v between their images, and its lift joins them |
@@ -35,24 +35,22 @@ The last two are the ones that are easy to write by accident, since they read as
 
 ## 2. The table
 
-### Chapters 1 to 4: core and marks
+### Chapters 1 to 4: core and invertible cells
 
 | Rule | Cells it introduces | A second cell with the same boundary | Verdict |
 |---|---|---|---|
 | (op), (coh) | coh[σ], coherence case | any other coherence with the same ends | (K) |
 | (op), (coh) | coh[σ], operation case | another term with image τ_Δ | (K): equal image, so joined by a coherence |
-| (mark), (COH), (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), (LIFT-inv) | none | | (P) |
+| (refl) | refl_a | another term of a ≡ a that is joined to refl_a | nothing to relate: refl_a is the constant path |
+| (ind) | ind(A; d; b, q, c), and comp(A; d) at (a, refl_a) | another term over (b, c) with a cell to d at refl_a, for example ind at another base joined to d | (F): joined by ind at the type of cells between them |
+| (path) | path(t; w) and path°(t; w) | the pair for another witness of the same t | (P): Inv(t) is a property, so the two pairs are joined |
+| (DES), (DES-inv), (COMP), (INV-fac), (INV-obj), (OP-inv), (S-conj), (CYL-ind), derived | terms of type ≡ | terms derived another way | (P), as for (path); (B) for two sets of inverse data |
 | (GRPD-intro) | the datum (r_C, κ_C), by a substitution | another datum for the same C | (F): the datum's space is contractible (`notes/grpd-k-cotensor.md` §1), and Lemma R joins any s_C to r_C |
 | (LIFT) | the lift and its comparison, at each row of its table (kernel summary §6) | a second lift of the same θ | (F), at every row; the rows are listed below by former |
 | (G-abs) | abs(t), β_t, and the lifts one level up | a second section over G with the same restriction | (F): joined by (LIFT) at the next level |
-| (EQ-pt), which gives (INV-pt) and invertibility at maps on a full sub-object; (GLB), (GRPD-intro-rel) | marks only; (EQ-pt)'s inverse is the (DES) head at its evidence, so it introduces no cell; (GLB) restricts the parameters of other premises | – | (P) |
-| (DES), (DES-inv) | t⁻ˡ, λ_t, t⁻ʳ, ρ_t | t⁻ˡ and t⁻ʳ; the coherence inverse of a coherence; the lift of an inverse | (B). No cell t⁻ˡ ⇒ t⁻ʳ is given, and none may be: it is derived |
-| Evidence `inv`, `can`, `rel`, `conj`, `dinv`, `dλ`, `dρ`, `eqpt` | none beyond (DES) heads | the components s, s′ of `inv(t; …)` and the heads t⁻ˡ, t⁻ʳ | (B): two pieces of inverse data for one t |
+| (EQ-pt), which gives (INV-pt) and invertibility at maps on a full sub-object; (GLB), (GRPD-intro-rel) | elements of Inv only, built by derived terms | – | (P) |
 | `grpd_k`, `linv_p` data | s_C with ε_C; s_d with ε_d | two data for one object, for example from two clauses | (F): Lemma R for `grpd_k`; for `linv_p`, as maps into V_d, by (FULL-lift) |
-| Schemes: (S-mark), (S-intro), (S-proj), (S-∀), (S-coh₁), (S-conj), certificates | clause cells of a declared scheme | projections at two pieces of evidence for one t | property scheme: (P). Proof-relevant scheme: **not related, and not meant to be**, since the evidence is an argument of the projection. See §3.5 |
-| (PROP) | none: it reads "P is a property" from a certificate, whose cells ζᵢ are terms | – | (P) |
-| (CYL-ind) | ind(A; d; δ′, c, q⃗), and comp(A; d) at (δ, 1, refl⃗) | another term over E_δ with an `inv` cell to d at (δ, 1, refl⃗), for example ind at another base joined to d | (F): joined by ind at the type of cells between the two, with the comparison at the base as d (`cylinder-induction.md` §2) |
-| (opq-mark) | none; an opaque constant has no cell to its body | | nothing to relate |
+| (proj), (inst), (fib) | the entries of an element of a fibration type | the recipe's cell and the projection of fib_j(𝒞; σ); the entries of two elements for one map | (H) for (CF-1): joined by cells of type ≡ (`kernel-without-marks-rules.md` §3.3). The other clauses: (P) |
 
 ### Chapters 6 and 9 §9.3: representability
 
@@ -60,12 +58,13 @@ The last two are the ones that are easy to write by accident, since they read as
 |---|---|---|---|
 | (SORT), (OP), (CELL) | variables, with companions d°, r° | | inputs, not choices. A model morphism has a component at each companion |
 | (BREP-form), (BREP-leg), (BREP-intro) | object, legs, maps | | the comparison cells are below |
+| (BREP-label), derived | elements of Inv at the labelled operations of the generic model | another element for the same operation | (P) |
 | (BREP-β) | β_σ for each σ | β_X substituted at σ | the same term, since the variable model substitutes |
 | (higher) | Λ on cells, with its comparison | η; naturality of Λ | (F). η and (C1) are derived, not given |
 | (BREP-cone) at Φ = X_i | cone_h, with one cell for each entry of Δ (C2) | β at the operations of Δ | (D), by initiality: §3.1 |
 | (BREP-cone) at other Φ | u and w only | β at G; two choices of w | (D), for the pair: §3.2. The earlier (C2) had a gap here |
 | old (C3), (C4) | composition and unit cells for cones, and the same in every dimension | the cells derived from initiality | **given and derived.** Repaired: §3.1, §3.2 |
-| (BREP-mark) | none | | (P); for object marks on unbased sorts, the generic model's data, as above |
+| Legs at labelled entries | an element of Inv(r) for the leg r | another element of Inv(r) | (P) |
 | Ch. 6 (J1), (J2) | uni^w with the comparison transfor E | | (F): BREP at empty Δ |
 | INIT, colimits, free objects, attaching | instances | | as BREP; J1, J2 and LIFT are derived |
 
@@ -73,8 +72,8 @@ The last two are the ones that are easy to write by accident, since they read as
 
 | Rule | Cells it introduces | A second cell with the same boundary | Verdict |
 |---|---|---|---|
-| (FULL-form), (FULL-mark) | ι; a mark | | (P) |
-| (FULL-uni) | ⟨h⟩, ε_h | η, derived | (F) with the next row |
+| (FULL-form), (FULL-pr) | ι; pr(q) : Π(q ; ι) | another element of Π(q ; ι), for example π at q = w ; ⟨h; π⟩ | (P): each entry of Π is a property |
+| (FULL-uni) | ⟨h; π⟩, ε_h | η, derived | (F) with the next row |
 | (FULL-lift) | ᾱ, E_α | η_f ▹ ι against ε_{ι∘f} | (F): this is E |
 | Core(Y) and its derived rules (CORE-uni), (CORE-cons), (CORE-η), (CORE-tail), (CORE-grpd) | ⟨h⟩, ε_h, ē, η, all derived terms of a limit | another tupling into the limit | (F): the limit's uniqueness (BREP row) joins them |
 | T_k(Y), k ≥ 2, and its lifting rule | the factorisation of h through t, a derived term | another factorisation | (F): t is monic (`notes/k-core-theorem.md`), so they are joined |
@@ -85,13 +84,13 @@ The last two are the ones that are easy to write by accident, since they read as
 |---|---|---|---|
 | Fib(X), (CF-1) | ℓ^♮, unit, ε^♮, τ_ℓ | τ_r | (H). τ_r is derived |
 | Fib(X), (CF-hom) | the dual data on hom maps | the data at x, y : T → E, and those at the generic pair pulled back | (H), **if given at the generic pair only.** Wording repaired: §3.3 |
-| Fib(X), (CF-wh) | marks on comparisons | | (P) |
+| Fib(X), (CF-wh) | elements of Inv for comparisons | | (P) |
 | k-cells of Fib(X) | components on the lift data | the mates of the component on E | (D): the unit and counit components fix them |
 | (FIL) | none: the fillers are supplied in a table, which is an index of the shape | the same head filled in another table | a different shape, related by the map τ (`notes/reviews/displayed-fillers-check-2026-12-23.md` §3) |
 | Desc^μ | E_v with one boundary identification | two identifications, one for each face | one only, as stated |
 | (DESC₀) | glue, gp with its Fib data, R_μ(gp e) ≅ e | two gluings of one e | (F) with the next row. The Fib data are determined by gp, by (H) |
 | (DESC_{k+1}) | v, R_μ v ≅ θ | | (F). An `inv` θ meets the cocartesian condition, so the join of two lifts exists at a partial μ too |
-| (DESC-univ), and `cc` on the filler of (DESC_{k+1}) | marks | | (P) |
+| (DESC-univ), and the element of CC on the filler of (DESC_{k+1}) | an element of Inv, and of a fibration type | | (P) |
 | (DESC-tr) | glued families and maps, with comparisons | the gluing by (DESC₀) when Y is a colimit | (F), **once stated as a lifting rule.** Wording repaired: §3.4. A lemma since 2026-12-22 (`truncation-descent-derivation.md`) |
 | (LOC-fib), derived since 2026-12-23 | Fib data on q_L; marks; that G → L and Loc(f) are maps of Fib | the pushout's universal property | (H) for the data. The rest are properties of maps that the pushout already gives: (P) |
 | (DJ-cocart_L) | the lift structure of π_a : a ↓ C → C | another lift structure on π_a, for example one built from limits | (F): the data of a cocartesian fibration are unique up to contractible choice, as half-adjoint data at every level |
@@ -102,10 +101,10 @@ The last two are the ones that are easy to write by accident, since they read as
 | Rule | Cells it introduces | A second cell with the same boundary | Verdict |
 |---|---|---|---|
 | (SLOT-coh) and (SLOT-coh⊗), all forms (bare, `inv` cells, rewriting and cylinder; `slot-coherence.md` §2.6; tensored form over Π ⊗ J, §2.7, whose (HR) cells are also identities semantically, `kernel-soundness.md` §41.1, joined to any other by (K)) | coherences for planar substitution; over a cylinder, the (HR) comparisons | another (SLOT-coh) head with the same boundary; **a slot-law cell built through BREP's rows (Lemma R) with the same boundary** | (K) against other heads. Against BREP-built cells: **open**. They are not joined by any given rule (`reviews/slot-coh-rewriting-collapse-test-2026-12-22.md` §3; owner "Settle chapter 8's multimap judgment") |
-| (A1), (C1′), (a′) | marks on canonical comparisons | | (P) |
-| Gap marks: (declared), (target), (source), (closure), (cells), (MIX-intro) | marks | | (P) |
-| (transport) | evidence for `cocart` built from given data; no cell is introduced | – | (P) |
-| (CONN) | two marks on fixed terms; no cell is introduced | | (P) |
+| (A1), (C1′) | witnesses for (path) at canonical comparisons | | (P) |
+| (target), (source), (cut), (MIX-intro), derived | elements of Inv(□_t) | | (P) |
+| (transport) | an element of Cocart built from given data; no cell is introduced | – | (P) |
+| (CONN) | witnesses for (path) at two fixed squares | | (P) |
 | Universal multimaps, rows, (GB-cut), (GB-dcut) | c with ε; d with its comparison | two goals over one b | (F). They are derived from BREP with the marks above. The shape-pair multimap is derived too, and must not also be given |
 
 ### Chapter 9 §9.1: h-levels

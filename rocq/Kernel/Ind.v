@@ -17,7 +17,8 @@ Import ListNotations.
 
    The index, over parameters P with marks ns, is
      d_ctx P ns (d_ctx Pb mb (d_tm a (d_ty A (d_tm d d_nil))))
-   with Pb = P ▸ B. The entry b may have marks, which mb lists (its other
+   with Pb = (_ : B), a context of one entry whose type is over P: a separate
+   copy of P there could be anything, since nothing would read it. The entry b may have marks, which mb lists (its other
    marks are ignored); then a has to have them too. Marks in ns outside P are
    ignored ([own_marks]). Levels: b is len P, and c is S (len P). The heads are
    applied to a substitution for P, b, c (ind) or for P (comp).
@@ -72,11 +73,11 @@ Definition cyl_marks1 p (ns mb : marks) : marks := own_marks p ns ++ entry_marks
 Definition base_point p (B : Ty K) a : Sub K := sub_extend (sub_extend (id_sub_n K p) a) (refl_at B a).
 
 Definition ind_ix (P : Ctx K) ns B mb a A d : Data K :=
-  d_ctx P ns (d_ctx (extend P B) mb (d_tm a (d_ty A (d_tm d d_nil)))).
+  d_ctx P ns (d_ctx (extend empty B) mb (d_tm a (d_ty A (d_tm d d_nil)))).
 
 Definition ind_rule (k : ind_name) (ix : Data K) : option (rule K) :=
   match ix with
-  | d_ctx P ns (d_ctx (extend _ B) mb (d_tm a (d_ty A (d_tm d d_nil)))) =>
+  | d_ctx P ns (d_ctx (extend empty B) mb (d_tm a (d_ty A (d_tm d d_nil)))) =>
       let p := len P in
       let Pb := extend P B in
       let E := cyl_ctx1 Pb p B a in
@@ -140,13 +141,13 @@ Proof.
   unfold ind_rule.
   destruct ix as [|P ns ix|? ?|? ?|? ?]; try discriminate.
   destruct ix as [|Pb mb ix|? ?|? ?|? ?]; try discriminate.
-  destruct Pb as [|Q B]; try discriminate.
+  destruct Pb as [|[|Q0 B0] B]; try discriminate.
   destruct ix as [|? ? ?|? ?|a ix|? ?]; try discriminate.
   destruct ix as [|? ? ?|A ix|? ?|? ?]; try discriminate.
   destruct ix as [|? ? ?|? ?|d ix|? ?]; try discriminate.
   destruct ix; try discriminate.
-  change (udata (d_ctx P ns (d_ctx (extend Q B) mb (d_tm a (d_ty A (d_tm d d_nil))))))
-    with (d_ctx (uctx P) ns (d_ctx (extend (uctx Q) (uty B)) mb (d_tm (utm a) (d_ty (uty A) (d_tm (utm d) d_nil))))).
+  change (udata (d_ctx P ns (d_ctx (extend empty B) mb (d_tm a (d_ty A (d_tm d d_nil))))))
+    with (d_ctx (uctx P) ns (d_ctx (extend empty (uty B)) mb (d_tm (utm a) (d_ty (uty A) (d_tm (utm d) d_nil))))).
   cbv beta iota zeta. rewrite (u_len sig defs).
   destruct (cell_marks_only (len P) mb); [|discriminate].
   destruct (i_comp k); intros [= <-]; unfold plain_rule, unfold_rule, cyl_ctx1;
@@ -205,7 +206,7 @@ Proof.
   rewrite rank_ind. unfold ind_rule.
   destruct ix as [|P ns ix|? ?|? ?|? ?]; try discriminate.
   destruct ix as [|Pb mb ix|? ?|? ?|? ?]; try discriminate.
-  destruct Pb as [|Q B]; try discriminate.
+  destruct Pb as [|[|Q0 B0] B]; try discriminate.
   destruct ix as [|? ? ?|? ?|a ix|? ?]; try discriminate.
   destruct ix as [|? ? ?|A ix|? ?|? ?]; try discriminate.
   destruct ix as [|? ? ?|? ?|d ix|? ?]; try discriminate.

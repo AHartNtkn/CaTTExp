@@ -1,0 +1,53 @@
+From Stdlib Require Import Lists.List.
+From CaTTExp Require Import TypingWith CheckWith Pure Surface.Words Surface.NormalForm.
+Import ListNotations.
+
+(* ** The composites of Words.v are typed terms, for the small cases below
+
+   The checker is that of the pure theory. Each test takes the generic p-cell and
+   q-cell glued along a k-cell, and checks that their composite has the type that
+   [comp] gives it. *)
+Definition top_cell p : @cell Empty_set := (globe (fun i => i) p, var (2 * p)).
+Definition second k p q : @cell Empty_set :=
+  (globe (right_variable k p) q, var (right_variable k p (2 * q))).
+Definition typed G (c : @cell Empty_set) :=
+  match infer_pure G (snd c) with
+  | Some A => eqb_ty Empty_set (fun k _ => match k with end) A (fst c)
+  | None => false
+  end.
+Definition composite_typed '(k, p, q) := typed (glued k p q) (comp k (top_cell p) (second k p q)).
+
+Example composites : map composite_typed
+  [(0,1,1); (0,1,2); (0,2,1); (0,1,3); (0,3,1); (0,1,4); (1,2,2); (1,2,3); (1,3,2); (1,2,4); (2,3,3); (2,3,4); (2,4,3)]
+  = repeat true 13.
+Proof. vm_compute. reflexivity. Qed.
+(* T has no horizontal composite of two 2-cells *)
+Example no_horizontal : composite_typed (0, 2, 2) = false.
+Proof. vm_compute. reflexivity. Qed.
+Example identities : map (fun n => typed (disk n) (one (top_cell n))) [0; 1; 2; 3] = repeat true 4.
+Proof. vm_compute. reflexivity. Qed.
+
+(* ** Normal forms: what is identified, and what is not
+
+   Atoms are numbered cells with their dimension. *)
+Definition atom (d i : nat) := Leaf (d, i).
+Notation "a * b" := (Comp a b).
+Local Abbreviation nf := (nf fst).
+
+(* 1-cells f f' g g', 2-cells α : f → f', β : g → g', along a point *)
+Definition f := atom 1 0. Definition f' := atom 1 1. Definition g := atom 1 2. Definition g' := atom 1 3.
+Definition α := atom 2 0. Definition β := atom 2 1. Definition γ := atom 2 2.
+Definition Φ := atom 3 0. Definition Ψ := atom 3 1.
+
+Example distributes : nf (f * (β * γ)) = nf ((f * β) * (f * γ)). Proof. reflexivity. Qed.
+Example two_sides : nf ((f * β) * g) = nf (f * (β * g)). Proof. reflexivity. Qed.
+Example unit_whisker : nf (f * One g) = nf (One (f * g)). Proof. reflexivity. Qed.
+(* A 2-cell whisker on the left and one on the right: this is why a block of the
+   normal form has two sides *)
+Example two_sided_whisker : nf ((α * Φ) * β) = nf (α * (Φ * β)). Proof. reflexivity. Qed.
+(* A 1-cell goes through a 2-cell whisker *)
+Example through_whisker : nf (f * (α * Φ)) = nf ((f * α) * (f * Φ)). Proof. reflexivity. Qed.
+(* Interchange is not identified *)
+Example interchange : nf ((α * g) * (f' * β)) <> nf ((f * β) * (α * g')). Proof. discriminate. Qed.
+(* A 2-cell whisker does not distribute *)
+Example no_distribution_2 : nf (α * (Φ * Ψ)) <> nf ((α * Φ) * (α * Ψ)). Proof. discriminate. Qed.

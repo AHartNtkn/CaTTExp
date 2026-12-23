@@ -9,10 +9,10 @@ Each section gives the algorithm's input, its output, the steps, a worked exampl
 The algorithms build plain CaTT terms: their correctness proofs use the reference side condition of chapter 1 (equality in the free strict ω-category). How they transfer to the kernel:
 - **Inside a single hom.** L restricted to one hom is plain CaTT (chapter 2, §2.2: the 𝔉 instance on a single hom is Finster–Mimram's rule). So every construction whose context lives inside one hom 𝒦(X, C) is valid verbatim. That covers the cases the notes use: elements and their cells live in 𝒦(⊤, C) by suspension.
 - **Across objects.** A construction is valid verbatim exactly when every coherence it emits is accepted. Classify the emitted coherences by their pasting context Q (`notes/uniform-marks.md` §6):
-  - **(H1) interchange-free.** At most one hom of Q has cells of hd ≥ 1, and that hom's diagram is a globe or a vertical chain of globes. Examples are chain contexts of 1-cells, whiskerings, vertical composites, and unitors and associators of 1-cells. **No marks.**
-  - **(H2) interchange inside one hom.** No marks (E1).
+  - **(H1) interchange-free.** At most one hom of Q has cells of hd ≥ 1, and that hom's diagram is a globe or a vertical chain of globes. Examples are chain contexts of 1-cells, whiskerings, vertical composites, and unitors and associators of 1-cells. **No hypotheses.**
+  - **(H2) interchange inside one hom.** No hypotheses (E1).
   - **(H3) across objects.** `ps` on the later factor, or `inv` on a factor, of every mixed Gray cell the coherence inverts (top-only `ps`, ledger S47), plus E5's relative coherence lemma and the realization of its strict comparison cells as L⁺ terms, which hold given SSC (chapter 3, Theorem 3.5.2; ledger E5).
-- **Native naturality needs no construction.** For a native lax transformation α in 𝒦(B, C) and any cell c of 𝒦(X, B), the naturality cell is the Gray cell G(c, α): one operation-case coherence, with no marks. §5.2 is needed only for transformations given as cylinder data.
+- **Native naturality needs no construction.** For a native lax transformation α in 𝒦(B, C) and any cell c of 𝒦(X, B), the naturality cell is the Gray cell G(c, α): one operation-case coherence, with no hypotheses. §5.2 is needed only for transformations given as cylinder data.
 
 | Construction | Marks needed |
 |---|---|
@@ -147,7 +147,7 @@ f : x → y      p_f : p_y ⇒ p_x ∗₀ f
 
 ### 5.4.2 Cones over arbitrary contexts
 
-**Input.** Any finite context Γ of objects and cells whose boundaries are built from its variables by coherences (and, among multimaps, by planar substitution). The recursion below has no clause for an operation symbol, a binding former or evidence, so none may occur in Γ.
+**Input.** Any finite context Γ of objects and cells whose boundaries are built from its variables by coherences (and, among multimaps, by planar substitution). The recursion below has no clause for an operation symbol, a binding former or a former of the type ≡, so none may occur in Γ.
 
 **Algorithm.** Extend p to all terms by recursion (lower lifts, then filler, then structural):
 ```
@@ -159,7 +159,7 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
 **Displayed fillers (FIL) (ledger S99; `notes/displayed-fillers.md`, checked in `notes/reviews/displayed-fillers-check-2026-12-23.md`, PR 2496).** In the kernel, the fillers are **not computed**. Each rule whose type mentions a computed shape takes a *filler table* Φ in its index: a finite list of entries (Q, B) ↦ Π, one for each coherence head. The shape is computed with P_Φ(coh_{Q,B}[γ]) := Φ(Q, B)[Cone(γ)]. This covers Cone here, Tr_n and coTr_n (§5.4.3, keys (Q, B, l) for l a cell of Dⁿ), and Desc^μ (chapter 9, §9.2). RC is the elaborator's way of producing entries, not a kernel step. The premise (FIL) asks that Θ be a context of the kind in **Input** above, and has five clauses:
 1. *Typing.* Φ(Q, B) is a term over Cone(Q; c) of type P_Φ(τc₀) → T_{c₀}. For Tr_n and coTr_n, the entry at (Q, B, l) is a term over the part of the shape that belongs to the closure of l.
 2. *Purity (D1).* An entry is built from variables and coherences only. Its 𝔉-image is then the canonical one.
-3. *Exact closure (D4).* The keys are exactly the heads that occur in the boundaries of Θ and in the types of the entries, and no others. Keys are compared with the variables of Q numbered in order.
+3. *Exact closure (D4).* The keys are exactly the heads that occur in the boundaries of Θ and, for each key (Q, B), in Q and B, and no others. (The type of an entry also contains the whiskers of the cone and the lifted entries. Their heads are not keys.) Keys are compared with the variables of Q numbered in order.
 4. *Function.* No two entries have the same key.
 5. *Descent data (D3).* A composite face of Desc^μ is read through the entries for its **heads**, by the same recursion, never through an entry for the face. Its entries also obey the restriction of chapter 9, §9.2, convention (C), on what the pasting is built from. *(M-3.)* Clause 2's claim that the 𝔉-image is automatic needs a strong Steiner scheme. That is shown for Cone and Tr_n over a pasting Q, but not for the Desc^μ scheme, which has marks and an identified boundary. So the surface reads descent entries **through the cocone**, as Theorem G does. The image condition is then the one for Cone.
 

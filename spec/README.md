@@ -13,12 +13,12 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 | 0 | [`00-principles.md`](00-principles.md) | No universes; universal properties witnessed by cells; lax by default; the kernel/surface split | both |
 | 1 | [`01-core-syntax.md`](01-core-syntax.md) | Pasting shapes, contexts, types, terms, substitution, the coherence rule, BREP's binder syntax, the table of operation symbols | kernel |
 | 2 | [`02-lax-core.md`](02-lax-core.md) | The lax core L (two-tier: directed interchange across objects, decided in the free Gray-enriched category 𝔉); uniform L is a studied alternative, `notes/archive/uniform-l-alternative.md` | kernel |
-| 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | One mark judgment for `inv`, `ps`, `grpd_k`, `linv_p`, `trunc n`; DES; pseudo = L + marks (Theorems 3.5.1, 3.5.2); marks as schemes | kernel |
+| 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | The type t ≡ u of invertible cells, with its induction rule; `inv`, `ps`, `grpd_k`, `linv_p`, `trunc n` as data; pseudo = L + invertibility (Theorems 3.5.1, 3.5.2); fibration structures as types | kernel |
 | 4 | [`04-context-checking.md`](04-context-checking.md) | Pasting contexts for `coh`; arbitrary bases read weakly. §4.4 (the test `⊢hpol`) is above the kernel | kernel (§4.4: not part of the kernel or its checker) |
 | 5 | [`05-derived-constructions.md`](05-derived-constructions.md) | Gray tensor of contexts, cylinders, naturality, cones, as algorithms | derived |
 | 6 | [`06-limits-representables.md`](06-limits-representables.md) | Limits (BREP with empty bound part), representables, colimits as initial models | kernel extension |
 | 7 | [`07-free-objects.md`](07-free-objects.md) | Free objects ⟦Γ⟧ = μ(Δ_Γ) and their derived rules; one sort for objects and shapes | kernel extension |
-| 8 | [`08-closed-structure.md`](08-closed-structure.md) | Gray biclosed rules, gap marks and (×-out), marked evaluation A\ᵐC | kernel extension |
+| 8 | [`08-closed-structure.md`](08-closed-structure.md) | Gray biclosed rules, pseudo gaps and (×-out), marked evaluation A\ᵐC | kernel extension |
 | 9 | [`09-ordinary-math.md`](09-ordinary-math.md) | Ordinary mathematics: descent (DESC), BREP and the derived INIT, h-levels, and what they derive | kernel extension |
 
 ## The two layers
@@ -26,7 +26,7 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 - The **kernel** is the set of judgments and rules that a checker must implement and that the semantics interprets. It has no defaults, no implicit arguments, no notation and no elaboration. Everything in a kernel chapter is stated so that it can be decided mechanically.
 - The **surface** is what a person writes. Besides notation, defaults and implicit arguments, it may have computation rules the kernel lacks, as long as each computation step elaborates to kernel cells that the checker checks. The adopted surface has no definitional strictness. Associators, unitors and other accepted coherences are inserted automatically as kernel terms (§0.5, Q0.3).
   - **Trust comes from the kernel checker** (the de Bruijn criterion, chapter 0, §0.5). Everything that writes kernel terms (elaborator, coherence inserter, tactics, generators) is an untrusted producer whose output the kernel checker checks. The checker reads shared (hash-consed) terms, so re-checking never expands a tree.
-  - The checker is the trusted base, and its correctness for the kernel's rules is formalized. Formal proofs about producers, including conservativity of surface features, are kept as a confidence tool, not as the trust base (`notes/trust-policy.md`).
+  - The checker is the trusted base. No program checks the whole kernel yet: the table in `kernel-summary.md` §10 says which rules have an implementation and which of those are proved correct. Formal proofs about producers, including conservativity of surface features, are kept as a confidence tool, not as the trust base (`notes/trust-policy.md`).
   - No kernel rule depends on a surface decision. Each chapter ends with a section *Open surface questions*, which lists the choices a surface language must make, with the options and a practical comparison. Each question records its decision under it. All of them are settled; who settled each one, when, and on what evidence is in `notes/surface-decisions.md`.
 
 A kernel rule never depends on a surface choice. A surface choice may change what the user writes and how fast it is checked, never what is derivable.

@@ -20,60 +20,135 @@
 # When you remove a rule from the sheet: delete `removes` from its entry (or add
 # an entry), read the proof for what it uses, and run the script. When you change
 # a proof, change its entry. Enter what the proof uses, not what its summary says.
-# Left out, since every proof uses them: substitution, (op), (coh), (COH) and the
-# clauses of `!`, unless the entry is about one of them.
+# Left out, since every proof uses them: substitution, (op) and (coh).
 
 # Rules of the sheet that are stated in prose, not in a box: name = words of the sheet.
 [text]
 "planar substitution" = "**Planar substitution.** f ∘ ⟪L, g, R⟫ is a term former"
-"conj" = "`conj` moves a gap mark along an invertible cell"
-"CEN" = "**(CEN)** (spec §8.0 item 3, adopted 2026-12-23 in place of the former clause (a′))"
+"CEN" = "- *Cells labelled `inv`*, at any gap"
 "positive contexts" = "A positive context Δ over Γ has sorts"
 
 # Derived rules that the statement of a rule reads.
 [statements]
-"DESC₀" = ["tr-nat", "tr-comp", "tr-ps", "FIB-coind"]
+"DESC₀" = ["tr-nat", "tr-comp", "tr-ps", "fib"]
 "DESC_{k+1}" = ["tr-nat", "tr-comp", "tr-ps", "tr-map"]
 "DESC-univ" = ["DESC₀"]
-"GLB" = ["MIX-intro"]
+# The square of a gap is one cell only through the row for pairs of shapes. The
+# label mix reads the same square, so BREP at a signature or a cone target with
+# that label comes after the row, and the row's proof may use BREP only without it.
+"CONN" = ["shape-pair row"]
+"C1′" = ["shape-pair row"]
 
-# ---------------------------------------------------------------- marks on cells
-
-[[rule]]
-name = "S-conj (one cell)"
-proof = "notes/kernel-shortcuts.md"
-[rule.uses]
-"CYL-ind" = "This is (CYL-ind) at the entry (t′, θ), with A := \"t′ is `inv`\"."
+# ---------------------------------------------------------------- invertible cells
 
 [[rule]]
-name = "CYL-ind on telescopes"
-proof = "notes/cylinder-induction.md"
+name = "DES-inv"
+proof = "notes/kernel-without-marks.md"
 [rule.uses]
-"CYL-ind" = "The rule for one entry, with its mark clause, gives the rule and κ for every Π."
-"S-proj" = "The inverses σ⁻, κ⁻ with their cancellations are (DES)"
-"OP-inv" = "The joining cells are `inv` by the mark clause and (OP-inv)."
+"ind" = "The closure rules are theorems"
+"refl" = "takes ≡, refl, ind with comp **as a cell**, and (inv) as section variables"
+"path" = "takes ≡, refl, ind with comp **as a cell**, and (inv) as section variables"
 
 [[rule]]
 name = "S-conj"
-proof = "spec/kernel-summary.md"
+proof = "notes/kernel-without-marks.md"
 [rule.uses]
-"CYL-ind on telescopes" = "If t P by e and c : t ⇝ t′ is a cylinder, then t′ P by conj(c; e), which is ind"
+"ind" = "| 3.8 | t ≡ t′ carries Inv(t) to Inv(t′) |"
 
 [[rule]]
-name = "Lemma M"
-proof = "notes/object-mark-certificates.md"
+name = "DES"
+proof = "notes/kernel-without-marks.md"
 [rule.uses]
-"MIX-intro" = "That is the premise of (MIX-intro)."
-"×-out" = "By (×-out), t ≅ z ∘ κ_{A,W} for some z"
-"LIFT-inv" = "A cell into a product with `inv` projections is `inv` ((LAM-inv), (S-conj))."
-"S-conj" = "It is `inv`, by precomposition and (S-conj)."
+"path" = "| 3.4 | Inv(t) holds iff t has finite inverse data |"
+"DES-inv" = "implicit: the inverse data come from c and its inverse"
+"S-conj" = "implicit: the data are moved from |c| to t"
 
 [[rule]]
-name = "CYL-ind on telescopes (gap marks)"
+name = "COMP"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"ind" = "p · q by ind on q, with |p · q| ≡ |p| ; |q| (3.6)"
+"S-conj" = "implicit: the composite is moved along |p · q| ≡ |p| ; |q|"
+
+[[rule]]
+name = "INV-fac"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"ind" = "Then (t, c) is one entry in the sense of (ind), over the rest of Δ_g, and nothing else moves."
+"path" = "So (coh≡) joins them, and g is invertible there."
+"S-conj" = { in = "notes/kernel-shortcuts.md", quote = "Both are `inv` by (COH-inv), and (S-conj) along κ moves the mark" }
+
+[[rule]]
+name = "INV-obj"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"COMP" = "implicit: a Gray generator of maps is their composite"
+
+[[rule]]
+name = "OP-inv"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"path" = "(coh≡) joins the coherence to a composite of whiskered top generators"
+"ind" = "so 3.7 applies at one entry"
+"COMP" = "Then use 3.6."
+"S-conj" = { in = "notes/kernel-shortcuts.md", quote = "Move the mark along the coherence by (S-conj)." }
+
+[[rule]]
+name = "BREP-label"
+proof = "notes/generic-model-labels.md"
+[rule.uses]
+"BREP-intro" = "The operations of the generic model are defined by Λ"
+"BREP-β" = "Its image in the base is f[t] by β at t"
+"BREP-leg" = "L is over its base by the leg at t."
+"higher" = "implicit: Lemma 0 at k ≥ 1 lifts cells by Λ"
+"LIFT" = "the rows of (LIFT), with the ends corrected by β"
+"FULL-uni" = "(FULL-uni) asks for Inv(c_w) over Γ, w"
+"FULL-pr" = "Its image over Γ, w, Δ is invertible by (FULL-pr)"
+"path" = "the elements come from the witnesses `lift` and `data`"
+"DES-inv" = "Let e be an inverse of d over Γ, Δ, and e♭ an inverse of the base part"
+"INV-fac" = "r is invertible over Γ, Δ, so r ∘ S(π) is, by whiskering."
+"S-conj" = "By (S-conj) and Lemma 1, r_L is invertible."
+"positive contexts" = "because an entry carries a label only if its base part does"
+
+[[rule]]
+name = "S-conj (cylinders)"
 proof = "notes/cylinder-induction.md"
 [rule.uses]
-"CYL-ind on telescopes" = "The rule for one entry, with its mark clause, gives the rule and κ for every Π."
-"Lemma M" = "At entries with a gap mark this uses Lemma M"
+"CYL-ind" = "The rule for one entry, with its mark clause, gives the rule and κ for every Π."
+
+[[rule]]
+name = "pseudo cells"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"INV-fac" = "The restriction of □_t along ŷ is invertible, and so is its Gray cell with the top cell of Dᵈ⁻¹, by (INV-fac)."
+"shape-pair row" = "by the shape-pair row (spec §8.4)"
+"path" = "So (coh≡) over the pasting context Dᵈ joins q(g) to the top cell"
+"ind" = "(ind) carries this through – ⊗ t"
+"S-conj" = "and 3.8 carries invertibility to y ⊗ t"
+
+[[rule]]
+name = "MIX-intro"
+proof = "notes/object-mark-certificates.md"
+[rule.uses]
+"BREP-β" = "A generic a : (X, ⟦D¹⟧ ▸ A) is ev_A cut along a map X → P, up to an `inv` cell"
+"coh" = { in = "notes/gaps-and-invertible-cells.md", quote = "and (h ; α) ⊗ λ is h ▹ (α ⊗ λ) by (coh)" }
+"S-conj (cylinders)" = "It is `inv`, by precomposition and (S-conj)."
+
+[[rule]]
+name = "cut"
+proof = "notes/object-mark-certificates.md"
+[rule.uses]
+"×-out" = "By (×-out), t ≅ z ∘ κ_{A,W} for some z"
+"path" = "A cell into a product with `inv` projections is `inv` ((LAM-inv), (S-conj))."
+"S-conj (cylinders)" = "A cell into a product with `inv` projections is `inv` ((LAM-inv), (S-conj))."
+
+[[rule]]
+name = "CYL-ind"
+proof = "notes/cylinder-induction.md"
+[rule.uses]
+"ind" = "The rule for one entry, with its mark clause, gives the rule and κ for every Π."
+"DES-inv" = "The inverses σ⁻, κ⁻ with their cancellations are (DES)"
+"OP-inv" = "The joining cells are `inv` by the mark clause and (OP-inv)."
 
 # ---------------------------------------------------------------- multimaps
 
@@ -98,7 +173,7 @@ name = "marked evaluation"
 proof = "notes/chapter8-brep.md"
 [rule.uses]
 "BREP-intro" = "The marked evaluation row is the same with the mark."
-"closure" = "implicit: a cut of the marked evaluation is marked"
+"cut" = "implicit: a cut of the marked evaluation is marked"
 
 [[rule]]
 name = "a′"
@@ -109,7 +184,7 @@ proof = "notes/residual-beta-gap.md"
 "higher" = "INIT's higher clause, lim's β and L's `uni`"
 "BREP-β" = "INIT's higher clause, lim's β and L's `uni`"
 "OP-inv" = "So they have evidence e_l and e_r by (OP-inv) and `can`."
-"S-intro" = "implicit: the mark is inv-intro evidence"
+"path" = "implicit: the mark is inv-intro evidence"
 
 [[rule]]
 name = "shape-pair row"
@@ -124,7 +199,7 @@ name = "SLOT-coh⊗"
 proof = "notes/hr-without-a-rule.md"
 [rule.uses]
 "SLOT-coh" = "It is filled by a paste of three base heads"
-"CYL-ind" = "every §2.4 head is ind applied to a bare head"
+"ind" = "every §2.4 head is ind applied to a bare head"
 "coh" = "Composing B₁, N[τ] and B₂⁻¹ with CaTT's `coh` in the hom gives HR_ρ."
 
 # ---------------------------------------------------------------- object marks
@@ -133,10 +208,9 @@ proof = "notes/hr-without-a-rule.md"
 name = "GRPD-intro"
 proof = "notes/grpd-k-cotensor.md"
 [rule.uses]
-"LIFT-inv" = "(LAM-inv) makes κ_C `inv`"
-"COH-inv" = "`inv` by (COH-inv). So u_C is `inv` by evidence, by (S-conj)."
+"path" = "(LAM-inv) makes κ_C `inv`"
 "INV-fac" = "so it is `inv` by (INV-fac). Read as a cylinder"
-"S-conj" = "So u_C is `inv` by evidence, by (S-conj)."
+"S-conj (cylinders)" = "So u_C is `inv` by evidence, by (S-conj)."
 
 [[rule]]
 name = "use_k (last gap)"
@@ -144,7 +218,7 @@ proof = "notes/grpd-k-cotensor.md"
 [rule.uses]
 "GRPD-intro" = "Lemma U (a ⇒ b) makes u_C `inv`"
 "INV-fac" = "so the whisker is `inv` by (INV-fac)"
-"S-conj" = "So θ is `inv` by evidence, by (S-conj)."
+"S-conj (cylinders)" = "So θ is `inv` by evidence, by (S-conj)."
 
 [[rule]]
 name = "Lemma A1 (use_1 at every gap)"
@@ -152,23 +226,22 @@ proof = "notes/reviews/components-test-check-2026-12-23.md"
 [rule.uses]
 "use_k (last gap)" = "It is `inv` at the last gap, so it is joined to the degenerate cell"
 "G-abs" = "By (G-abs) over G, v has a section up to an `inv` cell."
-"S-conj" = "So the map Y → G of a cell factors through v, and the cell is `inv`, by (S-conj)."
+"S-conj (cylinders)" = "So the map Y → G of a cell factors through v, and the cell is `inv`, by (S-conj)."
 
 [[rule]]
 name = "source"
 proof = "spec/08-closed-structure.md"
 [rule.uses]
 "Lemma A1 (use_1 at every gap)" = { in = "notes/reviews/components-test-check-2026-12-23.md", quote = "It is also needed for the *source* clause when Q is the groupoid block." }
-"INV-fac" = "is `inv` (use_1 on each input), so the square is `inv` by (INV-fac)"
-"MIX-intro" = "and (MIX-intro) gives the mark by intro(e)"
+"INV-fac" = "Every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."
 
 [[rule]]
 name = "GRPD-intro-rel"
 proof = "notes/object-marks-as-data.md"
 [rule.uses]
-"LIFT-inv" = "(b ⇒ c): (LAM-inv) for the pullback."
+"path" = "(b ⇒ c): (LAM-inv) for the pullback."
 "INV-fac" = "so they are `inv` by (INV-fac). They join u_V to a degenerate cell"
-"S-conj" = "which is `inv`. Then (S-conj)."
+"S-conj (cylinders)" = "which is `inv`. Then (S-conj)."
 
 # ---------------------------------------------------------------- certificates for fibrations
 
@@ -176,14 +249,14 @@ proof = "notes/object-marks-as-data.md"
 name = "base-change certificate"
 proof = "notes/former-certificates.md"
 [rule.uses]
-"FIB-coind" = "So 𝒮_bc is postfixed, and base change of cocart (cart) along any map is cocart (cart)."
-"LIFT-inv" = "a cell of a pullback is `inv` iff both of its legs are"
+"fib" = "So 𝒮_bc is postfixed, and base change of cocart (cart) along any map is cocart (cart)."
+"path" = "a cell of a pullback is `inv` iff both of its legs are"
 
 [[rule]]
 name = "k-core-inputs Lemma 1 (commas of two maps)"
 proof = "notes/k-core-inputs.md"
 [rule.uses]
-"FIB-coind" = "The certificate has the two templates of the statement, over a generic T."
+"fib" = "The certificate has the two templates of the statement, over a generic T."
 "base-change certificate" = "implicit: the hom maps are read at a pair object"
 "×-out" = "That cell is `inv`, since composition is a map out of a cartesian product."
 
@@ -191,7 +264,7 @@ proof = "notes/k-core-inputs.md"
 name = "DJ-cocart_L"
 proof = "notes/former-certificates.md"
 [rule.uses]
-"FIB-coind" = "So 𝒮_comma is postfixed."
+"fib" = "So 𝒮_comma is postfixed."
 "base-change certificate" = "Base change along T′ → T, where it is needed, is §3."
 "INV-fac" = "Uses: the limit rules' uniqueness, limit formers' action on `inv` cells (Lemma Tr), Lemma U, (INV-fac)"
 
@@ -199,8 +272,8 @@ proof = "notes/former-certificates.md"
 name = "k-core-inputs Lemmas 3-5 (limits, composites, full sub-objects)"
 proof = "notes/k-core-inputs.md"
 [rule.uses]
-"FIB-coind" = "Certificate with one template for each variance."
-"LIFT-inv" = "So η is `inv`, as a cell of a pullback with `inv` legs."
+"fib" = "Certificate with one template for each variance."
+"path" = "So η is `inv`, as a cell of a pullback with `inv` legs."
 "FULL-uni" = "By (FULL-uni) and the hypothesis, ℓ^♮ on (E′ ↓ S)^♮ lands in [I, E′]^♮"
 "FULL-lift" = "By (FULL-lift), η, ε^♮ and τ_ℓ restrict."
 "base-change certificate" = "come from p by base change"
@@ -209,7 +282,7 @@ proof = "notes/k-core-inputs.md"
 name = "closure of dist and cc"
 proof = "notes/former-certificates.md"
 [rule.uses]
-"FIB-coind" = "They are certificates for the repaired (FIB-coind) of that review, §3."
+"fib" = "They are certificates for the repaired (FIB-coind) of that review, §3."
 "INV-fac" = "N_θ is an interchange cell with an `inv` factor, so it is an `inv` family, by (INV-fac)."
 "k-core-inputs Lemmas 3-5 (limits, composites, full sub-objects)" = "is `dist` in the product of the hom fibrations, by 8.1 and Lemma 3 of `k-core-inputs.md`"
 "base-change certificate" = "By §3 the comparison ε^♮ of φ*E is the pullback of that of p"
@@ -218,7 +291,7 @@ proof = "notes/former-certificates.md"
 name = "independence of evidence (EI)"
 proof = "notes/former-certificates.md"
 [rule.uses]
-"FIB-coind" = "implicit: §9.2 is a certificate with one template and its dual"
+"fib" = "implicit: §9.2 is a certificate with one template and its dual"
 "OP-inv" = "by (OP-inv) and cancellation of the `inv` factor (with its inverse from (DES-inv))"
 "DES-inv" = "by (OP-inv) and cancellation of the `inv` factor (with its inverse from (DES-inv))"
 
@@ -226,7 +299,7 @@ proof = "notes/former-certificates.md"
 name = "certificate for groupoidal bases, Y → ⊤ included"
 proof = "notes/former-certificates.md"
 [rule.uses]
-"FIB-coind" = "So 𝒮_rg is postfixed."
+"fib" = "So 𝒮_rg is postfixed."
 "CONN" = "is the square (a, t) ↦ f(min(a, t)), from 1_{s f} to f"
 "×-out" = "the second map is monic by (×-out)"
 "INV-fac" = "Whiskering takes `inv` cells to `inv` cells, by (INV-fac)."
@@ -239,7 +312,7 @@ name = "tr-cc"
 proof = "spec/kernel-summary.md"
 [rule.uses]
 "tr-lift" = "Both v′ ∘ v and 1 are lifts of χ through χ, so (tr-lift) at k = 1 joins them by a cell"
-"LIFT-inv" = "joins them by a cell, `inv` by (LIFT-inv)"
+"path" = "joins them by a cell, invertible by the witness `lift`"
 
 [[rule]]
 name = "tr-ps"
@@ -283,11 +356,9 @@ proof = "notes/collage-rule.md"
 [rule.uses]
 "×-out" = "So the rows (×-out) and marked evaluation act on all of its `inv` data"
 "marked evaluation" = "So the rows (×-out) and marked evaluation act on all of its `inv` data"
-"closure" = "So it has the mark by *closure*, with evidence cut(m; s)."
-"conj" = "conj(θ⁻; …; cut(m; s)) of spec §8.1 gives c the mark."
-"LIFT-inv" = "is an `inv` cell ē : f ⇒ g over e, by (LIFT-inv) for the pullback"
-"S-conj" = "By (S-conj), c is `inv`."
-"COH-inv" = "Both are degenerate, so they are `inv` by (COH-inv)."
+"cut" = "So it has the mark by *closure*, with evidence cut(m; s)."
+"S-conj (cylinders)" = "conj(θ⁻; …; cut(m; s)) of spec §8.1 gives c the mark."
+"path" = "is an `inv` cell ē : f ⇒ g over e, by (LIFT-inv) for the pullback"
 
 [[rule]]
 name = "CORE-η"
@@ -299,7 +370,7 @@ proof = "notes/collage-rule.md"
 name = "CORE-uni"
 proof = "spec/06-limits-representables.md"
 [rule.uses]
-"MIX-intro" = "(MIX-intro) gives t the mark mix(W | I) from the premise"
+"MIX-intro" = "(MIX-intro) gives t mix(W | I) from the premise"
 "marked evaluation" = "Then λ^m of its transposed form is a map g into I\\ᵐ(Y ⊗ I)"
 "×-out" = "j is the comparison from the marked residual to the cotensor, built from the marked evaluation e^m by the (×-out) cut"
 
@@ -322,10 +393,9 @@ proof = "notes/collage-rule.md"
 "×-out" = "By (×-out) at level 0 there are t̂ : W × I → Z"
 "homs of a suspension" = "By Lemma 2 and (S-conj), f ∘ θ is `inv`."
 "CORE-cons" = "(SUB-cons) lifts e to an `inv` cell θ ≅ σ*u"
-"conj" = "which is a cut along κ. Use conj."
-"LIFT-inv" = "It is `inv` if its restrictions to 0, 1 and e are, by (LIFT-inv) for the cotensor."
-"COH-inv" = "Both are degenerate, so they are `inv` by (COH-inv)."
-"S-conj" = "So θ is `inv`, by (S-conj)."
+"S-conj (cylinders)" = "which is a cut along κ. Use conj."
+"path" = "It is `inv` if its restrictions to 0, 1 and e are, by (LIFT-inv) for the cotensor."
+"refl" = "Both are degenerate, so they are `inv` by (COH-inv)."
 
 [[rule]]
 name = "CORE-grpd"
@@ -350,8 +420,7 @@ name = "source (groupoid on the left)"
 proof = "spec/08-closed-structure.md"
 [rule.uses]
 "use_k (last gap)" = { in = "notes/eq-pt-derivation.md", quote = "Here U is on the left, so only cells of U in the last gap occur." }
-"INV-fac" = "is `inv` (use_1 on each input), so the square is `inv` by (INV-fac)"
-"MIX-intro" = "and (MIX-intro) gives the mark by intro(e)"
+"INV-fac" = "Every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."
 
 [[rule]]
 name = "Lemma GM"
@@ -379,7 +448,7 @@ proof = "notes/eq-pt-derivation.md"
 "DESC_{k+1}" = "DESC₁ applies to the equivalence of data."
 "Lemma GM" = "so every U → W with U a groupoid lifts, by Lemma GM."
 "CORE-grpd" = "Let U := Core(T) and V′ := V ×_T U."
-"FULL-mark" = "its mark from FULL at points"
+"FULL-pr" = "its mark from FULL at points"
 "FULL-uni" = "FULL, (FULL-uni), (FULL-lift), (FULL-mark) at points"
 "FULL-lift" = "lift the generating arrow by (FULL-lift)"
 "CONN" = "min and max as maps I × I → I. They come from the connections"
@@ -388,8 +457,8 @@ proof = "notes/eq-pt-derivation.md"
 "DJ-uni" = "DJ_L from the limit rules and CF-L, ch. 9 §9.4"
 "DJ-cocart_L" = "free families I↓c (directed Yoneda)"
 "CORE-tail (last gap)" = "Equivalently, `collage-rule.md` §8 Lemma 3, which uses no (EQ-pt)."
-"S-conj" = "the identity is, and (S-conj) moves the mark (E3)"
-"S-proj" = "with the two cancellations oriented by (DES)"
+"S-conj (cylinders)" = "the identity is, and (S-conj) moves the mark (E3)"
+"DES-inv" = "with the two cancellations oriented by (DES)"
 "MIX-intro" = "so it is `inv` by reflection, through (MIX-intro) with arbitrary parameters after currying"
 
 [[rule]]
@@ -397,9 +466,9 @@ name = "INV-pt"
 proof = "notes/collage-rule.md"
 [rule.uses]
 "EQ-pt" = "(EQ-pt) makes v `inv`. So 1_W lifts to J, and α is `inv` by step 1."
-"PS-fac" = "the interchanger a ⊗ α, which is `inv` by (PS-fac)"
-"LIFT-inv" = "So ã ; α is `inv` by (LIFT-inv), and ã lifts to J by step 1."
-"S-conj" = "so it is `inv` by (S-conj)."
+"pseudo cells" = "the interchanger a ⊗ α, which is `inv` by (PS-fac)"
+"path" = "So ã ; α is `inv` by (LIFT-inv), and ã lifts to J by step 1."
+"S-conj (cylinders)" = "so it is `inv` by (S-conj)."
 
 [[rule]]
 name = "Det, Det° (with Lemmas D⁺, D⁻)"
@@ -432,7 +501,7 @@ proof = "notes/dj-from-transport.md"
 "tr-mark" = "λ lies over φ and is distinguished, by (tr-mark) and (c1)."
 "tr-cc" = "Show that N_λ(z) is `dist` for the terminal fibration, and use (tr-cc) with the identity over ⊤."
 "certificate for groupoidal bases, Y → ⊤ included" = "Show that N_λ(z) is `dist` for the terminal fibration, and use (tr-cc) with the identity over ⊤."
-"FIB-coind" = "The evidence is a certificate with one template and its dual."
+"fib" = "The evidence is a certificate with one template and its dual."
 "closure of dist and cc" = "Since λι is `inv`, hφ̃ ≅ λ ∘ (λι!)⁻, and this is distinguished by (c2)."
 
 # ---------------------------------------------------------------- localisation and descent
@@ -441,7 +510,7 @@ proof = "notes/dj-from-transport.md"
 name = "transport"
 proof = "notes/localisation-from-descent.md"
 [rule.uses]
-"FIB-coind" = "and the recursive call supplies new ones, with evidence built from the old (`inst j σ` in (FIB-coind))"
+"fib" = "and the recursive call supplies new ones, with evidence built from the old (`inst j σ` in (FIB-coind))"
 "base-change certificate" = "implicit: the later stage works over the base change K × K′ → K″"
 "independence of evidence (EI)" = "the family f θ is distinguished (`former-certificates.md` §9)"
 "OP-inv" = "implicit: composites of `inv` cells"
@@ -486,8 +555,8 @@ proof = "notes/kernel-shortcuts.md"
 "DESC-univ" = { in = "notes/dj-over-l.md", quote = "DESC-univ gives E ≃ colim_x E_x" }
 "higher" = "by the uniqueness of universal objects (INIT)"
 "tr-map" = "The naturality filler of (tr-map) along ι_v is `inv` for every map u"
-"CYL-ind" = "by contracting ι_v with (CYL-ind)"
-"LIFT-inv" = "It is a lift out of a pushout, so (LIFT-inv) at BREP applies."
+"ind" = "by contracting ι_v with (CYL-ind)"
+"path" = "It is a lift out of a pushout, so (LIFT-inv) at BREP applies."
 
 [[rule]]
 name = "DESC-cc"
@@ -512,8 +581,8 @@ proof = "notes/inner-gap-without-globes.md"
 "DESC-univ" = "are W ((DESC-univ), P3"
 "use_k (last gap)" = "It is `inv` by (OBJ-k) at ⊤, so it is joined to a degenerate cell"
 "GRPD-intro" = "So it is `inv` in C, and in K by (LIFT-inv). Use (GRPD-intro)."
-"LIFT-inv" = "So it is `inv` in C, and in K by (LIFT-inv). Use (GRPD-intro)."
-"S-conj" = "and it is `inv` by (S-conj). ∎"
+"path" = "So it is `inv` in C, and in K by (LIFT-inv). Use (GRPD-intro)."
+"S-conj (cylinders)" = "and it is `inv` by (S-conj). ∎"
 
 [[rule]]
 name = "Theorem C and C°"
@@ -521,17 +590,16 @@ proof = "notes/components-test.md"
 [rule.uses]
 "EQ-pt" = "By (EQ-pt), v is `inv`. So 1_P lifts to J, and c is `inv`."
 "use_k (every gap)" = "The hypothesis on Z then follows from a `grpd_N` datum"
-"LIFT-inv" = "By (LIFT-inv) it is enough to have two things."
-"S-conj" = "and one is `inv` exactly when the other is, by (S-conj)"
+"path" = "By (LIFT-inv) it is enough to have two things."
+"S-conj (cylinders)" = "and one is `inv` exactly when the other is, by (S-conj)"
 
 [[rule]]
 name = "target"
 proof = "notes/components-test.md"
 [rule.uses]
 "Theorem C and C°" = "Use Theorem C with N := p + q, r := 2"
-"Lemma M" = "By Lemma M of `object-mark-certificates.md` §5, it is enough that"
+"MIX-intro" = "By Lemma M of `object-mark-certificates.md` §5, it is enough that"
 "INV-fac" = "The component is `inv` by (INV-fac)."
-"MIX-intro" = "implicit: Lemma M (⇐) ends in (MIX-intro)"
 
 [[rule]]
 name = "O-init-g at k = 1"
@@ -542,7 +610,7 @@ proof = "notes/u-coprod-and-set-grpd-terms.md"
 "use_k (last gap)" = "which are `inv` because K is `grpd_1`"
 "BREP-intro" = "INIT gives rec : X → K, a strong model map"
 "GRPD-intro" = "The **retract lemma** (`grpd-k-cotensor.md` §6)"
-"LIFT-inv" = "a cell into a product with `inv` components is `inv` by (LAM-inv)"
+"path" = "a cell into a product with `inv` components is `inv` by (LAM-inv)"
 
 [[rule]]
 name = "coproducts are universal (U-⊔)"
@@ -554,8 +622,8 @@ proof = "notes/u-coprod-and-set-grpd-terms.md"
 "DESC₀" = "DESC₀ on Γ₂ with γ = (⊤, ⊤) glues them to G → 2"
 "DESC_{k+1}" = "DESC₂, with (LIFT-inv), gives `inv` cells"
 "DESC-univ" = "DESC-univ makes κ_W : W_a ⊔ W_b → G_W `inv`"
-"LIFT-inv" = "DESC₂, with (LIFT-inv), gives `inv` cells"
-"S-conj" = "and k is `inv` by (S-conj) along that cell"
+"path" = "DESC₂, with (LIFT-inv), gives `inv` cells"
+"S-conj (cylinders)" = "and k is `inv` by (S-conj) along that cell"
 
 [[rule]]
 name = "k-cores T_k"
@@ -604,7 +672,7 @@ proof = "notes/grpd-k-cotensor.md"
 [rule.uses]
 "k-cores T_k" = "(O-init-g) does the same with INIT-J2 in place of the colimit's uniqueness"
 "use_k (last gap)" = "The cell i ▹ α is `inv` by (OBJ-k) at D"
-"S-conj" = "Apply (S-conj), then (GRPD-intro). ∎"
+"S-conj (cylinders)" = "Apply (S-conj), then (GRPD-intro). ∎"
 "GRPD-intro" = "Apply (S-conj), then (GRPD-intro). ∎"
 
 [[rule]]
@@ -612,8 +680,8 @@ name = "Lemma V"
 proof = "notes/groupoid-core.md"
 [rule.uses]
 "FULL-uni" = "apply FULL-uni to a_L ∘ S_L(ι)"
-"FULL-mark" = "which are `inv` by (FULL-mark) at points"
-"LIFT-inv" = "The tuple is `inv` by (LIFT-inv) for the product"
+"FULL-pr" = "which are `inv` by (FULL-mark) at points"
+"path" = "The tuple is `inv` by (LIFT-inv) for the product"
 "coproducts are universal (U-⊔)" = "extend b to b_⊥ : S_L(Y) → Y, equal to b on V-arguments and ⊥ otherwise, by (U-⊔)"
 "source" = "implicit: Lemma F compares L ⊗ ℕ with L × ℕ"
 "O-init-g at k = 1" = "implicit: ℕ is `grpd_1`, in Lemma F"
@@ -640,7 +708,7 @@ proof = "notes/rule-replacements.md"
 "INV-pt" = "which is `inv` at points, so it is `inv` by (INV-pt)"
 "Det, Det° (with Lemmas D⁺, D⁻)" = "By step 1 and Lemma D⁺, r is an equivalence over W."
 "use_k (last gap)" = "It is `inv` because the `grpd_n` datum of Hom_C(x, y) makes the universal n-cells `inv`."
-"S-conj" = "so γ is `inv` by (S-conj)"
+"S-conj (cylinders)" = "so γ is `inv` by (S-conj)"
 "GRPD-intro" = "The `grpd_{n+1}` datum is then (GRPD-intro) at k = n + 1"
 
 [[rule]]
@@ -655,7 +723,7 @@ proof = "notes/truncation-of-initial-models.md"
 "DJ-uni" = "*dec ∘ enc ≅ 1* by DJ-uni_L at the value at 1_{x_i}"
 "FULL-uni" = "(FULL-uni) asks for the mark at w ; x_j"
 "FULL-lift" = "lift by (FULL-lift) at W = C_l"
-"FULL-mark" = "By (FULL-mark) the mark holds at (y ; s) ; ι"
+"FULL-pr" = "By (FULL-mark) the mark holds at (y ; s) ; ι"
 
 [[rule]]
 name = "DESC-tr"
@@ -671,7 +739,7 @@ proof = "notes/truncation-descent-derivation.md"
 "GRPD-intro-rel" = "(GRPD-intro-rel); (O-colim); fibrewise homs over ℕ"
 "O-colim" = "(GRPD-intro-rel); (O-colim); fibrewise homs over ℕ"
 "O-init-g at k = 1" = "INIT with one sort over ℕ, and ℕ itself"
-"BREP-mark" = "(i) the r of the generic model is `inv`, by (BREP-mark)"
+"BREP-label" = "(i) the r of the generic model is `inv`, by (BREP-mark)"
 "OP-inv" = "its image under y, i ∘ ι or h ∘ ι^S_ℕ is `inv` by (OP-inv)"
 
 # ================================================================ proposals
@@ -692,17 +760,16 @@ proof = "notes/connection-marks.md"
 "DESC_{k+1}" = "By DESC₁ over I it is enough to look at the targets q = 0 and q = 1."
 "k-core-inputs Lemma 1 (commas of two maps)" = "By Lemma 1 of `k-core-inputs.md`, both sides are cocartesian over I by the target"
 "INV-fac" = "and it is `inv`, by (INV-fac)"
-"S-conj" = "Then α is `inv`, by (S-conj) and (INV-fac)."
+"S-conj (cylinders)" = "Then α is `inv`, by (S-conj) and (INV-fac)."
 
 [[rule]]
-name = "(GLB) from (CONN)"
-removes = "GLB"
+name = "GLB"
 proof = "notes/primitive-rules.md"
 [rule.uses]
 "CONN" = "That last one uses the minimum connection, so it needs (CONN)."
 "certificate for groupoidal bases, Y → ⊤ included" = "This is a base change of Z → ⊤."
 "base-change certificate" = "This is a base change of Z → ⊤."
-"FIB-coind" = "Used: (tr-lift), (G-abs), (FIB-coind), Core with its datum and the lift of points"
+"fib" = "Used: (tr-lift), (G-abs), (FIB-coind), Core with its datum and the lift of points"
 "tr-lift" = "Used: (tr-lift), (G-abs), (FIB-coind), Core with its datum and the lift of points"
 "tr-cc" = "By (tr-cc) over 1_W the filler v with v ∘ 1 ≅ θ is `inv`."
 "G-abs" = "(G-abs) assembles them from their values at u."
@@ -727,7 +794,7 @@ circular = "Descent for all maps is itself derived from (DESC-univ). It works on
 proof = "notes/kernel-shortcuts.md"
 [rule.uses]
 "descent for all maps" = "At μ = all, (DESC₁) admits every θ, with no cocartesian condition."
-"LIFT-inv" = "gives a cell (p, c ∘ f) ⇒ (p, 1), which is `inv` by (LIFT-inv)"
+"path" = "gives a cell (p, c ∘ f) ⇒ (p, 1), which is `inv` by (LIFT-inv)"
 "DJ-cocart_L" = "is `cocart`, by the comma certificate at B = ⊤"
 
 [[rule]]
@@ -737,53 +804,3 @@ circular = "(LOC-fib) is derived from (DESC-univ) at the opposite variance."
 proof = "notes/truncation-from-homs.md"
 [rule.uses]
 "LOC-fib" = "and – ×_S X preserves this one colimit, by (LOC-fib)"
-
-[[rule]]
-name = "(INV-fac) from (CYL-ind)"
-removes = "INV-fac"
-proof = "notes/kernel-shortcuts.md"
-[rule.uses]
-"CYL-ind" = "and (CYL-ind) applies at one entry with A := \"g is `inv`\""
-"COH-inv" = "Both are `inv` by (COH-inv), and (S-conj) along κ moves the mark"
-"S-conj (one cell)" = "Both are `inv` by (COH-inv), and (S-conj) along κ moves the mark"
-
-[[rule]]
-name = "(INV-obj) from (CYL-ind)"
-removes = "INV-obj"
-proof = "notes/kernel-shortcuts.md"
-[rule.uses]
-"CYL-ind" = "contracting one 1-cell makes the type of g degenerate, and step 2 applies"
-"COH-inv" = "Both are `inv` by (COH-inv), and (S-conj) along κ moves the mark"
-"S-conj (one cell)" = "Both are `inv` by (COH-inv), and (S-conj) along κ moves the mark"
-
-[[rule]]
-name = "(OP-inv) from (CYL-ind)"
-removes = "OP-inv"
-proof = "notes/kernel-shortcuts.md"
-[rule.uses]
-"CYL-ind" = "Apply (CYL-ind) at the entry (w, b), with A := \"a ; b is `inv`\"."
-"COH-inv" = "a coherence of the coherence case joins coh_{Δ,A} to an iterated binary composite"
-"S-conj (one cell)" = "Move the mark along the coherence by (S-conj)."
-
-[[rule]]
-name = "(DES-inv) from (CYL-ind)"
-removes = "DES-inv"
-proof = "notes/kernel-shortcuts.md"
-[rule.uses]
-"CYL-ind" = "(CYL-ind) at the entry (v, t) gives i : v → u"
-"OP-inv" = "Their composite θ : t⁻ˡ ⇒ i is `inv` by Claim 2."
-"S-conj (one cell)" = "(S-conj) along θ′ moves the mark from i to t⁻ˡ."
-
-# ================================================================ plans: proposals to adopt together
-
-[[plan]]
-name = "marks on composites"
-adopt = ["(INV-fac) from (CYL-ind)", "(INV-obj) from (CYL-ind)", "(OP-inv) from (CYL-ind)", "(DES-inv) from (CYL-ind)"]
-
-[[plan]]
-name = "decided in primitive-rules.md §2: keep (CONN), no (GLB); and marks on composites"
-adopt = ["(GLB) from (CONN)", "(INV-fac) from (CYL-ind)", "(INV-obj) from (CYL-ind)", "(OP-inv) from (CYL-ind)", "(DES-inv) from (CYL-ind)"]
-
-[[plan]]
-name = "(GLB) on the right only: no (CONN), no (GLB) on the left"
-adopt = ["(CONN) from (GLB) on the right", "(GLB) from (CONN)"]

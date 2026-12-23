@@ -1,6 +1,6 @@
 # Check of `g-abs-uses.md` §6, and (G-abs) for truncated families in models
 
-*2026-12-23, by "Find unbiased rules for the kernel", who did not write §6. By hand, argument level. Read: §6 only. §§5 and 7 are **not** checked here. §2 below is new and has not been read by anyone else.*
+*2026-12-23, by "Find unbiased rules for the kernel", who did not write §6. By hand, argument level. Read: §6 only. §§5 and 7 are **not** checked here. §2 below is new; it is checked and correct (`g-abs-truncated-families-check-2026-12-23.md`).*
 
 ## 1. The model of parametrized spectra
 
@@ -32,7 +32,7 @@
 - For n = 0 this is the model form of Proposition 2 of `g-abs-germ-separation-check-2026-12-23.md`.
 
 *What it means.*
-- No model of this kind refutes (G-abs) for families in n-types, whatever G is. In particular none refutes the case of 1-types, the first one that is open.
+- No model of this kind refutes (G-abs) for families in n-types, whatever G is. In particular none refutes the case of 1-types. (Later the same day: a model that is not an ∞-topos does, `../g-abs-one-type-fibres.md`, unchecked.)
 - It is not a derivation in the kernel. ΔΓG is not an object that the kernel can form. At n = 0 the kernel proof avoids it, because M := Full(P; E_p → ⊤ inv) is a sub-object. At n = 1 the corresponding thing is the object of pairs (p, e : p ≅ t(r p)). It is not a sub-object of P, and I know no kernel former that gives it.
 - A family with fibres that are not truncated has no uniform derivation, by §6.
 
@@ -40,6 +40,6 @@
 
 | Item | Owner |
 |---|---|
-| (G-abs) for families in n-types, n ≥ 1: a derivation in the kernel | this thread |
+| ~~(G-abs) for families in n-types, n ≥ 1: a derivation in the kernel~~ | none uniform in the term exists, by `../g-abs-one-type-fibres.md` (unchecked) |
 | Independent reading of §2 | asked of "Check the strict inner interchange proof" |
 | §§5 and 7 of `g-abs-uses.md` | the reader that its author asked the coordinator for |

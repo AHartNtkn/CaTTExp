@@ -15,7 +15,7 @@ The kernel has these rules:
 - **Universal structures**, in one of the two forms still open:
   - (a) the binder BREP with INIT (§§7–8);
   - (b) the first-or-last rule of `ad-hoc-primitives.md` §2.3: (form), (lift), (unit), and (nat), (nat-β) for terms of every dimension along morphisms (§10).
-- **Descent**: the one rule (DESC) at → and ≡, with levels for any two fibrations and both variances.
+- **Descent**: the one rule (DESC) at → and ≡. Level 0 is glue. Maps and cells are given by **two finite operations**, (DESC-po, maps) and (DESC-lax, maps), each stating Inv of one comparison of map objects (`reviews/descent-maps-finite-form-check-2026-12-23.md`, with D1-a and D1-b and P := all maps over A). Both variances are included.
 - **The full image**: Img, the core as a last structure, and (full), with (img) and (gen) as instances.
   - *Slot, if set B of `one-comparison-principle.md` is adopted:* (img) and (cells) in place of (full), with (gen) a theorem. Its row is §13.
 - (CEN).
@@ -50,6 +50,7 @@ The kernel has these rules:
 | Lemma P_𝒞(Π) and Lemma L (Syn-Pair clause 1) | G1-b, `syn-pair-algebraic-gluing.md` §10 | read in every part for today's kernel (S104); its restatement for the coherence rule: §4 (read, §5) and §14 (argued, **unread**) |
 | Clash list for the fragment | script, `--coh-beta --assoc` | machine run: 0 open pairs |
 | Descent rows (D1–D3), including any two fibrations and Fib⁻ via X ↓ p | `canonicity-descent-and-image.md` §1, §11.2 | read (§5.3; review §4b) |
+| Descent for maps as two finite operations; map objects glued as last structures | §15 | argued (CCB), unread |
 | K1: G commutes with Core, over the inductive C | `canonicity-descent-and-image.md` §2.2 | read (§5.3); needs S105 (f) |
 | (full), (img), (gen) | §11.5 | read (review §4b) |
 | *Slot:* (img) and (cells) in the form of `ad-hoc-primitives.md` §2.4, with Cell(X) a last structure | §§13, 13.1 | argued (CCB), unread |
@@ -137,7 +138,7 @@ Status in brackets is the status of the *new* argument.
 | R6a | Labels `inv`, `ps`, `mix` in signatures | goes | no labels | — |
 | R6b | FULL | replaced [argued, unchecked] | by the full image with (img) and (gen) (`full-image-and-core-draft.md`), and the core as a limit (`core-and-points-operations.md` §2C). `canonicity-descent-and-image.md` §2: Inv-typed operations are determined by O8, and the rows hold in Gl given **K1** (G commutes with Core, argued through the walking invertible disks J_k) | check of K1 |
 | R7 | BREP, INIT, positive contexts, nested sources, V_d | stays | (LIFT) at ≡: restriction is fully faithful, so pairs (lift, comparison) form a contractible space (O §3 table). This replaces `lift(i)` | — |
-| R8 | Descent: (DESC-po) and (DESC-lax), or (DESC-span) with (DESC-loc) (`descent-from-algebras.md`); the one (DESC) rule with levels for any two fibrations and both variances (§11.2) | stays, componentwise [argued, unchecked] | `canonicity-descent-and-image.md` §1. The rows in Gl are componentwise: G preserves fibrations given as finite data, and the structure map is glued by level 1 (pseudo maps) after base change. The translation needs no comparison cell. Condition D1: level 1 glues pseudo maps, never lax ones | check of that note |
+| R8 | Descent: (DESC-po) and (DESC-lax), or (DESC-span) with (DESC-loc) (`descent-from-algebras.md`); the one (DESC) rule with glue at level 0 and two finite operations for maps (§15) | stays; glue componentwise, the map objects glued as last structures (§15) [argued, unchecked] | `canonicity-descent-and-image.md` §1. The rows in Gl are componentwise: G preserves fibrations given as finite data, and the structure map is glued by level 1 (pseudo maps) after base change. The translation needs no comparison cell. Condition D1: level 1 glues pseudo maps, never lax ones | check of that note |
 | R9a | Multimaps, shape inputs, planar substitution, (A1), (CEN) | stays | — | — |
 | R9b | (C1′), and (CONN) | goes (probably) | no wanted result uses them (`wanted-results.md`) | — |
 | R10 | (SLOT-coh) heads in Gl | stays | still conditional on G1 | — |
@@ -885,3 +886,45 @@ The rule is (cells) : f : X → Y, Inv(Cell(f)) ⟹ Inv(f), with Cell(X) := last
 **Termination.** Unchanged from §4. Form (b) adds no recursive call: [σ] recurses on σ, and nat_c(h) recurses on c and h, all of which are displayed subterms.
 
 **What is left.** A reading of §14 together with §4 as one restatement. Lemma P_𝒞 for the new kernel is then the S104 lemma with these rows.
+
+## 15. Descent for maps in its finite form (2026-12-23, CCB) [argued, unchecked]
+
+*The rule now has two finite operations in place of the levels k ≥ 1:*
+```
+(DESC-po, maps)    Inv( Fib(F, F′)  →  Fib(F_B, F′_B) ×_{Map_A(j*E_B, k*E′_C)} Fib(F_C, F′_C) )          over B ⊔_A C
+(DESC-lax, maps)   Inv( Fib(F, F′)  →  { (h₀, h₁, σ) : σ : h₁ ∘ tr(F) ≡ tr(F′) ∘ h₀ in Map_S } )          over the Gray cylinder
+```
+*Fib(F, F′) := ∀(m : (W, E ▸ E′), s, c′, r), with the parameter on the left (D1-a) and Inv as ≡-entries (D1-b). Map_A is the same cone without the Inv entries. This replaces the levels part of §11.2.*
+
+**Verdict: the rows get shorter and hold.** Each operation is one comparison, and its result has Inv type. In Gl:
+- an Inv-typed operation holds iff the comparison is invertible on each component;
+- its structure cell is determined by O8.
+
+What has to be said is how the map objects are glued, since they are last structures.
+
+**The glued map objects.** Fib(F, F′) and Map_A(G, G′) are last structures whose source W ⊗ E is linear, with W on the left. By §10.4 the glued value is (H, Fib_syn(F, F′), w), where H is the last C-structure over G(Fib_syn(F, F′)). Here it has an explicit form, because C is closed for the Gray tensor on the left (D1-a). That makes the semantic hom H_C(F_C, F′_C) a right adjoint construction. Then
+```
+H  =  H_C(F_C, F′_C)  ×_{H_C(F_C, φ′* G F′_syn)}  G(Fib_syn(F_syn, F′_syn)).
+```
+- φ′* G F′_syn is a semantic fibration over the semantic base. G preserves fibrations given as finite data, and base change is used.
+- A closed syntactic m gives G(m), and precomposition with the structure map of F gives its image in the middle.
+- *Terminality.* A C-structure (W_C, m_C) over G(Fib_syn), with compatibility, maps into the first factor by currying m_C and into the third by w. The pullback square is the compatibility.
+- So the map object is **not componentwise**: H ≠ H_C(F_C, F′_C) in general. It has three semantic parts: the semantic hom, the mixed hom into φ′* G F′_syn, and G of the syntactic hom.
+
+**The comparison in Gl is invertible.** The target of each comparison is a limit in Gl (a pullback, or a limit of maps with a ≡-cell), so it is computed componentwise from glued map objects. The comparison is then a map between diagrams of pullbacks of the form above, componentwise in the three parts:
+1. *Semantic homs:* (DESC-·, maps) in C, for the pair (F_C, F′_C).
+2. *Mixed homs:* (DESC-·, maps) in C, for the pair (F_C, φ′* G F′_syn). The restrictions of φ′* G F′_syn to the pieces are φ_B′* G(ι_B* F′_syn), up to G of the syntactic restriction maps. The glued structure supplies those maps, and they are invertible.
+3. *G of syntactic homs:* G applied to the syntactic operation, which is invertible.
+
+Limits commute with limits, and a map of pullback diagrams that is invertible in each part is invertible. So the C-part of the comparison is invertible. Its syntactic part is the rule. ∎
+
+**The (DESC-lax, maps) target** uses Map_S, all maps over S, for σ (review §5). Map_S is the same kind of last structure without the Inv entries, so it is glued by the same formula, and the argument is the same.
+
+**What changed in the inputs.**
+- The levels k ≥ 1 and the old condition D1 ("level 1 glues pseudo maps") are replaced by: (DESC-·, maps) in C, at the semantic pairs and the mixed pairs. σ is still of type ≡, so only pseudo squares occur. The old D1 is now part of the operation's statement.
+- D1-a is used twice: for the semantic hom H_C to be the right adjoint construction, and for V_W of the review. D1-b makes Fib(F, F′) a sub-object of Map_A, so its glued value is the sub-object of the glued Map_A cut out by the Inv entries, each glued componentwise.
+- *Both variances* run directly with X ↓ p, as in §11.2 after Q1.
+- *Span translation:* each operation has a fixed arity and an Inv-typed result, so its transition cell is a coherence instance (`canonicity-descent-and-image.md` §1.2).
+- *Level 0 (glue)* is unchanged: `canonicity-descent-and-image.md` §1.1. Its structure map ψ_glue used level 1 in C to glue the pieces. It now uses (DESC-po, maps) in C at W = ⊤, which is level 1.
+
+**No row is false.** The point to watch was that the map objects are last structures, so that Inv in Gl could depend on a non-componentwise part. It does not. Every one of H's three parts is compared by an instance of the same operation, in C or in the syntax.

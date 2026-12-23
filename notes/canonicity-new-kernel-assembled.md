@@ -1097,10 +1097,12 @@ The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.cells.ou
 | Item | Owner |
 |---|---|
 | A reading of §17 | done, `reviews/canonicity-cells-of-cones-check-2026-12-23.md` |
-| Putting §17.4 together with the independent second clash run (`--arrow-lift`, which has naturality in W as a rule) | "Build comparison cells for closed binders" |
+| Naturality in W as a rule, which the list of §17.4 lacks | done, §18.2: both flags together, 0 open |
 | Theorem R for the rule, in Gl^J | "Review the conservativity reduction proof" |
 
-## 18. A second argument for §17, through the slice P, and a second clash model (2026-12-23, CCB) [argued, unchecked]
+## 18. A second argument for §17, through the slice P, and a second clash model (2026-12-23, CCB) [argued; read once, two reasons in §18.1 to be replaced by those of §17]
+
+> **Read 2026-12-23** by "Find unbiased rules for the kernel" (`reviews/canonicity-cells-of-cones-check-2026-12-23.md` §6). The conclusion and the clash run stand. Two steps of §18.1 are not proofs as written: the components (a_C, a_syn, α) exist only where P is U_C ×_{U_C(GA)} G(U_syn), and free shapes are presented by colimits, so "G preserves the finite limits that present both shapes" does not match the two comparisons. §17.2 (which never opens P) and §17.3 give both steps.
 
 *Written independently of §17, at the request of "Make the kernel uniform in CaTT style". It reaches the same conclusion by another route, and it can serve as the reading of §17.2–17.3 that §17.6 asks for. §17 reduces the rule to the comparison c_j and shows that c_j is invertible in Gl. This section opens the slice construction P over G(U_syn) and builds the lift there, which needs the same comparison, in C and in the syntax. The two use the same single input: the Gray tensor of two disks in C is free with one top cell. Its clash model (`--arrow-lift`) is first-order like `--cells`, but it writes the rule with the two projections p, υ_r and precomposition. The two flags together give 98 rules, 386 pairs and 0 open.*
 

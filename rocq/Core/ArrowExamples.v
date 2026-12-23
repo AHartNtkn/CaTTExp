@@ -37,7 +37,7 @@ Definition rs a c f e := Arrow.rs n_st n_mm n_rule a c f e.
 Definition cell_ a c e := former (n_ar (ar_cell a c e)) (d_ty (Sq a c) d_nil) (ids (len (G a c))).
 Definition at_ a c f g h e := at_point n_st n_mm n_rule a c f g h e.
 
-(* The arity is a context: s, t, p : s[0] → t[0], q : s[1] → t[1], r : D with D the square s[i] ; q → p ; t[i] *)
+(* The arity is a context: s, t, p : s[0] → t[0], q : s[1] → t[1], r : D with D the square p ; t[i] → s[i] ; q *)
 Example arity_ok : map (fun '(a, c) => ctx_ok (G a c)) [(0, 0); (1, 0); (0, 1); (1, 1)] = [true; true; true; true].
 Proof. vm_compute. reflexivity. Qed.
 (* [p, q, r] : s → t *)

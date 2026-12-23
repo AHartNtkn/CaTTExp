@@ -92,6 +92,9 @@ pub struct Checker {
     pub sig_cty_memo: HashMap<(BrepId, u32, Vec<TmId>), TyId>,
     pub cone_lueq_head: Option<HeadId>,
     pub cone_heads: HashMap<String, HeadId>,
+    /// Λ on cells into a cone (item 4) is a built term; its components, so
+    /// that a coercion can close a gap leg by leg
+    pub cone_lamc_of: HashMap<TmId, (BrepId, TmId, Vec<TmId>, Vec<TmId>, Vec<TmId>)>,
     pub sig_table_ok: std::collections::HashSet<BrepId>,
     /// S127: the 1-dual of a globular head, for its instances in gap 0
     pub op_head_memo: HashMap<HeadId, R<(HeadId, Vec<usize>)>>,
@@ -187,6 +190,7 @@ impl Checker {
             sig_cty_memo: HashMap::new(),
             cone_lueq_head: None,
             cone_heads: HashMap::new(),
+            cone_lamc_of: HashMap::new(),
             sig_table_ok: std::collections::HashSet::new(),
             op_head_memo: HashMap::new(),
             lam_inv: true,
@@ -502,6 +506,35 @@ impl Checker {
 
     // ---------------------------------------------------------------
     // Pretty printing (for errors).
+
+    /// The smallest differing subterms of two types (for debugging).
+    pub fn ty_diff(&self, a: TyId, b: TyId) -> String {
+        match (self.st.tyd(a).clone(), self.st.tyd(b).clone()) {
+            (Ty::Arr(x, s, t), Ty::Arr(y, u, v)) => {
+                if x != y { return self.ty_diff(x, y); }
+                if s != u { return self.tm_diff(s, u); }
+                self.tm_diff(t, v)
+            }
+            (Ty::Eqv(x, s, t), Ty::Eqv(y, u, v)) => {
+                if x != y { return self.ty_diff(x, y); }
+                if s != u { return self.tm_diff(s, u); }
+                self.tm_diff(t, v)
+            }
+            _ => format!("{}  VS  {}", self.pp_ty(a), self.pp_ty(b)),
+        }
+    }
+    pub fn tm_diff(&self, a: TmId, b: TmId) -> String {
+        let (na, ca) = self.tm_split(a);
+        let (nb, cb) = self.tm_split(b);
+        if na == nb && ca.len() == cb.len() {
+            for (x, y) in ca.iter().zip(cb.iter()) {
+                if x != y {
+                    return self.tm_diff(*x, *y);
+                }
+            }
+        }
+        format!("{}  VS  {}", self.pp(a), self.pp(b))
+    }
 
     pub fn pp(&self, t: TmId) -> String {
         let mut s = String::new();
@@ -1459,7 +1492,10 @@ impl Checker {
         let (s0, u0) = loop {
             match self.st.tyv(a) {
                 // a tree with no shape is a cell in every gap (sheet §5 Gaps)
-                Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) => {
+                // a ≡ left in the type after contraction (a mixed head's
+                // Θ₀, A₀) is a cell like any other here: the bare form
+                // looks at the lowest maps only
+                Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) | Ty::Eqv(b, s, u) => {
                     if self.op_parts(b).is_some() && self.st.tyv(b) != Ty::Star {
                         break (s, u);
                     }
@@ -1833,6 +1869,9 @@ impl Checker {
             let got = self.infer(sig[i])?;
             let nm = names.get(i).cloned().unwrap_or(format!("#{}", i));
             if got != exp {
+                if std::env::var("KDIFF_DBG").is_ok() {
+                    eprintln!("KDIFF {}: {}", nm, self.ty_diff(got, exp));
+                }
                 return Err(format!(
                     "argument for {} is {} of type {}, expected {}",
                     nm,
@@ -3842,7 +3881,7 @@ impl Checker {
             Tm::Var(v) => self.st.vars[v as usize].marks.obj_part().close_obj(),
             // (T-lim) at a cone (item 4, slice 1): as at the limit it stands
             // for, a decision only until slice 6 derives the datum
-            // without KLIM_SHEET a cone gains notation only: no object marks
+            // under KLIM_LEGACY a cone gains notation only: no object marks
             // (review K-1)
             Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && !crate::elab::lim_sheet() && self.cone_legs(b).is_some() => Marks::default().close_obj(),
             Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && crate::elab::lim_sheet() && self.cone_legs(b).is_some() => {
@@ -4075,6 +4114,7 @@ impl Checker {
                     _ => Some(TrK::Cum),
                 },
             },
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.cone_legs(b).is_some() => Some(TrK::Lim),
             Tm::Obj(b) => match self.st.breps.get(b) {
                 Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
                 Brep::Lim(..) => Some(TrK::Lim),
@@ -4228,6 +4268,11 @@ impl Checker {
     /// at n = −2. None (the witness atom stays) for a diagram with arrows,
     /// whose 3-cell components need fill-uniqueness one level up.
     fn lim_built(&mut self, c: TmId, n: i32) -> Option<(TmId, Option<TmId>)> {
+        if let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(c).clone() {
+            if a.is_empty() && self.cone_legs(b).is_some() {
+                return self.cone_lim_built(b, c, n).ok();
+            }
+        }
         let b = match self.st.tmd(c) {
             Tm::Obj(b) => *b,
             _ => return None,

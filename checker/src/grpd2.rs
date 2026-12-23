@@ -786,6 +786,41 @@ impl Checker {
         self.gen_head(&g, r, "etr")
     }
 
+    /// refl(x) : x ≡ x at a map or cell of any arity (the inputs of a
+    /// multimap are entries, as for etr_any)
+    pub(crate) fn refl_any(&mut self, x: TmId) -> R<TmId> {
+        let ty = self.infer(x)?;
+        let Some((base, pairs)) = self.hsphere(ty) else { return self.refl(x) };
+        let Ok((ins, out)) = self.io(base) else { return self.refl(x) };
+        let (n, depth) = (ins.len(), pairs.len());
+        let key = format!("refl_any_{}_{}", n, depth);
+        let h = match self.cone_heads.get(&key) {
+            Some(&h) => h,
+            None => {
+                let mut g = Gen { vs: vec![] };
+                let (_, _, mt) = self.gmaps(&mut g, n);
+                let mut t = mt;
+                for d in 0..depth {
+                    let a = g.v(self, &format!("a{}", d), t);
+                    let b = g.v(self, &format!("b{}", d), t);
+                    t = self.st.arr(t, a, b);
+                }
+                let xv = g.v(self, "x", t);
+                let r = self.st.ty(Ty::Eqv(t, xv, xv));
+                let h = self.gen_head(&g, r, "refl")?;
+                self.cone_heads.insert(key, h);
+                h
+            }
+        };
+        let mut args = ins;
+        args.push(out);
+        for (a, b) in pairs {
+            args.extend([a, b]);
+        }
+        args.push(x);
+        self.coh_at(h, args)
+    }
+
     pub(crate) fn etr_any(&mut self, k: TmId, l: TmId) -> R<TmId> {
         let (ty, x, y) = self.eq_ends(k)?;
         let (_, _, z) = self.eq_ends(l)?;

@@ -458,6 +458,12 @@ impl Checker {
                 }
             }
         }
+        if std::env::var("KDIFF_DBG").is_ok() {
+            let es0 = self.st.ctxs.get(h0.ctx).clone();
+            let g0 = self.head_gens_pub(c.h0);
+            let t0 = self.st.inst_ty(h0.ty, &g0);
+            eprintln!("KCONTR {} entries {}: {}", hd.disp, es0.len(), self.pp_ty(t0));
+        }
         self.plain_heads.insert(c.h0);
         let info = self.check_head(c.h0).map_err(|e| format!("after contraction: {}", e))?;
         if eqv && !info.coh_case {

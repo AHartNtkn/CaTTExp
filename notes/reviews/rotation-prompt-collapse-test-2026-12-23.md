@@ -1,6 +1,6 @@
 # Collapse test: the prompt on rotation in the iterated Segal model
 
-*2026-12-23, ledger S125 (D33). By "Verify the repaired inner interchange proof", at the coordinator's request. The prompt is `../conjectures/outbox/rotation-in-iterated-segal-en.md`, the note behind it `../iterated-spans-and-morita.md` §5.2. By hand, argument level.*
+*2026-12-23, ledger S125 (D33). By "Verify the repaired inner interchange proof", at the coordinator's request. The prompt is `../conjectures/answered/rotation-in-iterated-segal-en-prompt-2026-12-23.md`, the note behind it `../iterated-spans-and-morita.md` §5.2. By hand, argument level.*
 
 ## 0. Outcome
 

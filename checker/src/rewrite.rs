@@ -247,6 +247,7 @@ impl Checker {
         }
         match self.st.tmd(t) {
             Tm::Lam(..) => out.push(t),
+            Tm::Sg(SgK::Lift(0), b, _) if self.cone_legs(*b).is_some() => out.push(t),
             Tm::Coh(_, a) => {
                 for x in a.clone() {
                     self.lam_nodes(x, out, seen);
@@ -638,7 +639,7 @@ impl Checker {
             self.lam_nodes(cur, &mut lams, &mut Default::default());
             let mut recs = vec![];
             self.rec_nodes(cur, &mut recs, &mut Default::default());
-            lams.iter().any(|l| matches!(self.st.tmd(*l), Tm::Lam(bb, _, _) if matches!(self.st.breps.get(*bb), Brep::Lim(..)))) || !recs.is_empty()
+            lams.iter().any(|l| matches!(self.st.tmd(*l), Tm::Lam(bb, _, _) if matches!(self.st.breps.get(*bb), Brep::Lim(..))) || matches!(self.st.tmd(*l), Tm::Sg(..))) || !recs.is_empty()
         };
         if self.st.ty_dim(lb) != dim && !only_lim {
             return Err(format!(
@@ -742,6 +743,65 @@ impl Checker {
             let mut lams = vec![];
             self.lam_nodes(cur, &mut lams, &mut Default::default());
             for lam in lams {
+                if let Tm::Sg(SgK::Lift(0), bb, sg) = self.st.tmd(lam).clone() {
+                    // a cone (item 4): an occurrence in one leg, by Λ on cells
+                    // with identities on the other legs
+                    let (w, body) = (sg[0], sg[1..].to_vec());
+                    for k in 0..body.len() {
+                        let Ok(lt) = self.infer(body[k]) else { continue };
+                        let Ok((inner, _)) = self.rw_cands(lt, body[k], lem, target_side, inverse, limit) else { continue };
+                        for st in inner {
+                            let mut c1 = body.clone();
+                            let mut c2 = body.clone();
+                            c1[k] = st.from;
+                            c2[k] = st.to;
+                            let mut m = vec![];
+                            let mut ok = true;
+                            for j in 0..body.len() {
+                                if j == k {
+                                    m.push(st.cell);
+                                } else {
+                                    match self.id(body[j]) {
+                                        Ok(x) => m.push(x),
+                                        Err(_) => ok = false,
+                                    }
+                                }
+                            }
+                            if !ok {
+                                continue;
+                            }
+                            let lc = match self.cone_lamc(bb, w, &c1, &c2, &m) {
+                                Ok(x) => x,
+                                Err(e) => {
+                                    note.get_or_insert(Try::Refused(format!("{} occurs in leg {} of {}, but {}", lem.label, k + 1, self.pp(lam), e)));
+                                    continue;
+                                }
+                            };
+                            let Ok(lct) = self.infer(lc) else { continue };
+                            let Ty::Arr(_, l1, l2) = self.st.tyv(lct) else { continue };
+                            if (target_side && l2 != lam) || (!target_side && l1 != lam) {
+                                continue;
+                            }
+                            let how = format!("{}, {}, in leg {} of the cone {} by Λ on cells ({})", side, dir, k + 1, self.pp(lam), st.how);
+                            if lam == cur {
+                                if !found.iter().any(|f| (f.from, f.to) == (l1, l2)) {
+                                    found.push(Step { cell: lc, from: l1, to: l2, how, inst: st.inst });
+                                }
+                            } else if let Ok(v) = self.cong_step(b, cur, lam, l1, l2, lc) {
+                                for (h, s2, t2, w2) in v {
+                                    if found.iter().any(|f| (f.from, f.to) == (s2, t2)) {
+                                        continue;
+                                    }
+                                    found.push(Step { cell: h, from: s2, to: t2, how: format!("{}; {}", how, w2), inst: st.inst.clone() });
+                                }
+                            }
+                            if found.len() >= limit {
+                                return Ok((found, note));
+                            }
+                        }
+                    }
+                    continue;
+                }
                 let Tm::Lam(bb, w, body) = self.st.tmd(lam).clone() else { continue };
                 if let Brep::Lim(ctx, th) = self.st.breps.get(bb).clone() {
                     // Λ over a limit (S75(e′)): an occurrence in one leg

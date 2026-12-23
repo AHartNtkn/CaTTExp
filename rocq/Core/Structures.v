@@ -1472,8 +1472,8 @@ Definition one_sub q (E : Ctx K) j : Sub K :=
    h_e moved along F : (S(1) ; σ_e)⟨h⟩ ≡ σ_e ; T(h), which is (nat) over the entries up to
    e at the type of F, given at 1_σ by (nat-β) and a unit coherence S(1) ; σ_e ≡ σ_e ; T(1).
    At an extended carrier or a former applied to carriers, S(1) or T(1) is 1⟨1_σ⟩ at its
-   index, moved to 1 by (nat-β) there ([one_cell], [unit_swap_at]). At a list source it is
-   h_e itself. *)
+   index, moved to 1 by (nat-β) there ([one_cell], [unit_swap_at]). At a list source S(1) ; σ_e
+   is σ_e with these units in its places, ≡ σ_e by a planar coherence ([list_unit]). *)
 Definition post (Sa Ta f Tb : Tm K) (hT : option (Tm K)) : Tm K :=
   match hT with Some h => comp Sa Ta f Tb h | None => f end.
 (* x y : ⋆, a b c : x → y, α : a ≡ b, β : b ≡ c  ⊢  a ≡ c *)
@@ -1527,17 +1527,67 @@ Definition unit_swap_at (S1 T1 bS bT : option (Tm K)) (Sr Tg f : Tm K) : Tm K :=
   let c := unit_swap sS sT Sr Tg f in
   let c := match S1, bS with Some s, Some b => trans_eq Sr Tg L1 L R (whiskL_eq Sr Sr Tg s (one Sr) b f) c | _, _ => c end in
   match T1, bT with Some t, Some b => trans_eq Sr Tg L1 R R1 c (whiskR_eq Sr Tg Tg f t (one Tg) b) | _, _ => c end.
+(* At a list source ⟪T₁ … Tₙ⟫, S(1) ; f is f with the unit 1⟨1_σ⟩ or 1 put into each slot
+   that carries ([lpre]). The cell S(1) ; f ≡ f is a planar coherence once each unit is the
+   identity written as a coherence of the operation case ([pid]), the tree with no vertex:
+   over x₁ … xₙ, Z : ⋆, f : ⟪x₁ … xₙ⟫ → Z, the composite of f with pid at the slots that
+   carry is f. The kernel's reading of a planar tree (Core/PlanarTree.v, [value]) reads
+   only such coherences, so 1 is moved to pid at each slot by induction on ≡
+   (Core/ContractInduction.v): over the context [uctx] with, for the j-th slot that
+   carries, at x, a map u_j : x → x and k_j : pid x ≡ u_j, [ucell] j is the composite with
+   u at the first j of these slots and pid at the others, ≡ f, by induction on k_{j−1}
+   from [ucell] (j − 1). At the arguments, u_j is the unit at the slot and k_j the cell
+   pid ≡ 1 (a coherence), or pid ≡ 1⟨1_σ⟩ by [one_cell] at a former applied to carriers. *)
+Definition pid (x : Tm K) : Tm K := coh_ cell (cx [star]) (arr star (var 0) (var 0)) (sb [x]).
+Definition cslots (ps : list part) : list nat := filter (fun i => carries (nth i ps p_const)) (seq 0 (length ps)).
+Definition rank (ps : list part) (i : nat) : nat := length (filter (fun k => carries (nth k ps p_const)) (seq 0 i)).
+Definition uctx (ps : list part) (j : nat) : Ctx K :=
+  let n := length ps in
+  cx (repeat star n ++ [star; arr star (lgen n (map var (seq 0 n))) (var n)]
+      ++ flat_map (fun l => let x := var (nth l (cslots ps) 0) in [arr star x x; eqv (arr star x x) (pid x) (var (n + 2 + 2 * l))]) (seq 0 j)).
+Definition uhs (ps : list part) (j : nat) (y : nat -> Tm K) (i : nat) : Tm K :=
+  let r := rank ps i in if Nat.ltb r j then var (length ps + 2 + 2 * r) else if Nat.eqb r j then y i else pid (var i).
+Definition uty (ps : list part) (j : nat) (y : nat -> Tm K) : Ty K :=
+  let n := length ps in
+  eqv (arr star (lgen n (map var (seq 0 n))) (var n)) (lpre ps (map var (seq 0 n)) (map var (seq 0 n)) (uhs ps j y) (var n) (var (S n))) (var (S n)).
+Fixpoint ucell (ps : list part) (j : nat) : Tm K := match j with
+  | 0 => coh_ cell (uctx ps 0) (uty ps 0 (fun i => pid (var i))) (ids (len (uctx ps 0)))
+  | S l => let P := uctx ps l in let x := var (nth l (cslots ps) 0) in
+      ind cell P (arr star x x) (pid x) (uty ps l (fun _ => var (len P))) false (sub_extend (ids (S (S (len P)))) (ucell ps l))
+  end.
+(* pid ≡ 1 and 1 ≡ pid at x *)
+Definition pid_one (x : Tm K) : Tm K := coh_ cell (cx [star]) (eqv (arr star (var 0) (var 0)) (pid (var 0)) (one (var 0))) (sb [x]).
+Definition one_pid (x : Tm K) : Tm K := coh_ cell (cx [star]) (eqv (arr star (var 0) (var 0)) (one (var 0)) (pid (var 0))) (sb [x]).
+(* k at the slot holding t, where u is the unit there *)
+Definition kcell q (E : Ctx K) (t u : Tm K) : Tm K :=
+  match one_cell q E t with
+  | Some b => back_eq t t (pid t) u u (trans_eq t t u (one t) (pid t) b (one_pid t)) (refl_ cell (arr star t t) u)
+  | None => pid_one t
+  end.
+(* S(1) ; f ≡ f at f : ⟪ts⟫ → Z, ps the parts of ts *)
+Definition list_unit q (E : Ctx K) (ps : list part) (ts : list (Tm K)) (Z f : Tm K) : Tm K :=
+  let hs := lmaps q E (ids (len E)) (ids (len E)) (fun k => one (var k)) (one_at q E) ts in
+  subst_tm (ucell ps (length (cslots ps)))
+    (sb (map (fun i => nth i ts (var 0)) (seq 0 (length ps)) ++ [Z; f]
+         ++ flat_map (fun i => let t := nth i ts (var 0) in [hs i; kcell q E t (hs i)]) (cslots ps))).
 Definition usual_cell q (E : Ctx K) e (A : Ty K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Tm K :=
   match A with
   | arr star Sr Tg =>
-      if match classify q E Sr with None => true | _ => false end then hc e else
       let n := S e in let Ee := Brep.take n E in
+      let lsw := match classify q Ee Sr, list_parts q Ee Sr, list_args Sr with
+        | None, Some ps, Some ts => Some (ps, ts) | _, _, _ => None end in
+      if match classify q E Sr, lsw with None, None => true | _, _ => false end then hc e else
       let p := whisk q Ee (ids n) (ids n) (fun k => one (var k)) (one_at q Ee) A (var e) in
       let S1 := shat q Ee (ids n) (ids n) (fun k => one (var k)) (one_at q Ee) Sr in
       let T1 := shat q Ee (ids n) (ids n) (fun k => one (var k)) (one_at q Ee) Tg in
       let beta := former (st (mk_st s_nat_beta true q 0)) (nat_head q Ee e A) (sub_extend (ids e) p) in
       let p1 := former (st (mk_st s_nat true q 0)) (nat_head q Ee e A) (sub_extend (one_sub q Ee e) p) in
-      let w := trans_eq Sr Tg p1 p (post Sr Tg (var e) Tg T1) beta (unit_swap_at S1 T1 (one_cell q Ee Sr) (one_cell q Ee Tg) Sr Tg (var e)) in
+      let swap := match lsw with
+        | Some (ps, ts) =>
+            trans_eq Sr Tg p (var e) (post Sr Tg (var e) Tg T1) (list_unit q Ee ps ts Tg (var e))
+              (unit_swap_at None T1 None (one_cell q Ee Tg) Sr Tg (var e))
+        | None => unit_swap_at S1 T1 (one_cell q Ee Sr) (one_cell q Ee Tg) Sr Tg (var e) end in
+      let w := trans_eq Sr Tg p1 p (post Sr Tg (var e) Tg T1) beta swap in
       let F := former (st (mk_st s_nat true q 0)) (usual_index q E e A) (prefix_args q Ee n src tgt hm hc (subst_tm w src)) in
       let Sa := subst_tm Sr src in let Tb := subst_tm Tg tgt in
       let a := post Sa (subst_tm Tg src) (subst_tm (var e) src) Tb (shat q E src tgt hm hc Tg) in
@@ -1729,9 +1779,8 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
 (* At an entry that is not an operation it is the cell of (lift) itself, and var 0 when the
    index is not a signature (no row answers there).
    The cell of (lift) at an operation in its usual form: υ_e ; T([σ]) ≡ S([σ]) ; σ_e (first)
-   or σ_e ; T([σ]) ≡ S([σ]) ; υ_e (last), over the signature that the rows read. At an
-   operation whose source is a list it is the cell of (lift) itself, of type
-   (S(1) ; σ_e)⟨[σ]⟩ ≡ S([σ]) ; σ_e: no usual form is derived there ([usual_cell]) *)
+   or σ_e ; T([σ]) ≡ S([σ]) ; υ_e (last), over the signature that the rows read, also at
+   an operation whose source is a list ([usual_cell], [list_unit]) *)
 Definition usual_lift_cell first q i (ix : Data K) : Tm K :=
   match structure_sig first q ix with
   | Some E =>

@@ -30,13 +30,13 @@ End Contraction.
 Lemma read_plain {K : Type} : (forall A : Ty K, deep_ty A = true -> read_ty A = plain_ty A) /\ (forall t : Tm K, deep_tm t = true -> read_tm t = plain_tm t) /\
   (forall G : Ctx K, deep_ctx G = true -> read_ctx G = plain_ctx G) /\ (forall s : Sub K, deep_sub s = true -> read_sub s = plain_sub s) /\ (forall d : Data K, True).
 Proof.
-  apply syntax_data_ind; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
+  apply syntax_data_ind; intros; gap_cases; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
     repeat match goal with H : _ /\ _ |- _ => destruct H end; simpl;
     repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => rewrite (H h); clear H end; reflexivity.
 Qed.
 Lemma deep_sphere {K : Type} (A : Ty K) : all_arrows A = true -> deep_ctx (poles A) = true /\ deep_ty (generic A) = true.
 Proof.
-  unfold poles, generic. induction A as [|B IH t u|B IH t u]; cbn [all_arrows sphere]; try discriminate; [now split|]. intros below.
+  unfold poles, generic. induction A as [|B IH t u [|g]|B IH t u]; cbn [all_arrows sphere]; try discriminate; try (intros; discriminate); [now split|]. intros below.
   specialize (IH below). destruct (sphere B) as [[P H] s]. cbn [fst snd] in *. destruct IH as [a b]. cbn [deep_ctx deep_ty deep_tm]. now rewrite a, b.
 Qed.
 

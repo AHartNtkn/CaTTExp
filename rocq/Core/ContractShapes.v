@@ -70,6 +70,8 @@ Definition type_at k := fst (tower k).
 Definition cell_at k := snd (tower k).
 Fixpoint kappa_at (k : nat) : Sub K := match k with 0 => ids (S (m + m)) | S k => sub_extend (sub_extend (kappa_at k) (cell_at k)) (cell_at (S k)) end.
 Lemma type_step k : type_at (S k) = eqv (type_at k) (cell_at k) (cell_at k). Proof. unfold type_at, cell_at. cbn [tower]. now destruct (tower k). Qed.
+Lemma type_low k : low_gaps (type_at k) = true.
+Proof. apply last_low. induction k as [|k IH]; [apply arrows_last|]. now rewrite type_step. Qed.
 Lemma cell_step k : cell_at (S k) = r (type_at k) (cell_at k). Proof. unfold type_at, cell_at. cbn [tower]. now destruct (tower k). Qed.
 Lemma kappa_len k : sub_len (kappa_at k) = S ((m + k) + (m + k)).
 Proof. induction k as [|k IH]; cbn [kappa_at sub_len]; [rewrite ids_len|rewrite IH]; lia. Qed.
@@ -450,7 +452,7 @@ Proof.
   induction k as [|k [[dk dr] dT]].
   - destruct (top_ok m 0) as [a b]. rewrite Nat.add_0_r in b. repeat split; [|exact b|exact a]. cbn [kappa_at]. rewrite <- (base_len (K := K) m). apply (ids_into K T); [auto|apply tower_ok].
   - assert (next : ok_tm (tower_ctx m 0) (rho m (S k)) (T_ m (S k))).
-    { rewrite cell_step, type_step. apply refl_typed; auto using tower_ok. destruct (shape_facts cell T (T_ m k)) as [to _]. apply to. rewrite (proj1 (type_shape refl_ m k)). exact (refl_shape m k dk). }
+    { rewrite cell_step, type_step. apply refl_typed; auto using tower_ok, type_low. destruct (shape_facts cell T (T_ m k)) as [to _]. apply to. rewrite (proj1 (type_shape refl_ m k)). exact (refl_shape m k dk). }
     repeat split; [|exact next|rewrite type_step; now constructor]. cbn [kappa_at tower_ctx]. constructor; [constructor; [exact dk|now rewrite kappa_shape]|].
     rewrite type_step in next. cbn [shape subst_ty subst_tm]. rewrite (proj1 unused) by (rewrite kappa_len; apply shape_in; lia). rewrite kappa_shape.
     rewrite sub_before by (rewrite kappa_len; lia). rewrite kappa_last, sub_last by apply kappa_len. exact next.

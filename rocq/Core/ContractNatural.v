@@ -42,7 +42,8 @@ Proof.
 Qed.
 Lemma map_ty_vars A : incl (ty_vars (map_ty m A)) (ty_vars A).
 Proof.
-  induction A as [|B IH t u|B IH t u]; [apply incl_refl|..].
+  induction A as [|B IH t u [|g]|B IH t u]; [apply incl_refl|..].
+  2: { change (map_ty m (arrg B t u (S g))) with (directed_gap (reverse m (dim B)) (map_ty m B) (map_tm m t) (map_tm m u) (S g)). pose proof (proj1 map_vars t). pose proof (proj1 map_vars u). unfold directed_gap. intros x. destruct (reverse m (dim B)); cbn [ty_vars]; rewrite !in_app_iff; intuition. }
   - change (map_ty m (arr B t u)) with (directed (reverse m (dim B)) (map_ty m B) (map_tm m t) (map_tm m u)). pose proof (proj1 map_vars t). pose proof (proj1 map_vars u). unfold directed. intros x. destruct (reverse m (dim B)); cbn [ty_vars]; rewrite !in_app_iff; intuition.
   - change (map_ty m (eqv B t u)) with (directed_eqv (reverse m (dim B)) (map_ty m B) (map_tm m t) (map_tm m u)). pose proof (proj1 map_vars t). pose proof (proj1 map_vars u). unfold directed_eqv. intros x. destruct (reverse m (dim B)); cbn [ty_vars]; rewrite !in_app_iff; intuition.
 Qed.
@@ -153,11 +154,13 @@ Lemma eqv_map A t u : map_ty m (eqv A t u) = if reverse m (dim A) then eqv (map_
 Proof. reflexivity. Qed.
 Lemma arr_map A t u : map_ty m (arr A t u) = if reverse m (dim A) then arr (map_ty m A) (map_tm m u) (map_tm m t) else arr (map_ty m A) (map_tm m t) (map_tm m u).
 Proof. reflexivity. Qed.
+Lemma gap_map A t u g : map_ty m (arrg A t u (S g)) = if reverse m (dim A) then arrg (map_ty m A) (map_tm m u) (map_tm m t) (S g) else arrg (map_ty m A) (map_tm m t) (map_tm m u) (S g).
+Proof. reflexivity. Qed.
 Lemma dim_kept A : dim (map_ty m A) = dim A.
-Proof. induction A as [|B IH t u|B IH t u]; [reflexivity|..]; [rewrite arr_map|rewrite eqv_map]; destruct (reverse m (dim B)); cbn [dim]; now rewrite IH. Qed.
+Proof. induction A as [|B IH t u [|g]|B IH t u]; [reflexivity|..]; [rewrite arr_map|rewrite gap_map|rewrite eqv_map]; destruct (reverse m (dim B)); cbn [dim]; now rewrite IH. Qed.
 Lemma eqv_kept A : is_eqv (map_ty m A) = is_eqv A.
 Proof.
-  destruct A as [|B t u|B t u]; [reflexivity|rewrite arr_map|rewrite eqv_map]; now destruct (reverse m (dim B)).
+  destruct A as [|B t u [|g]|B t u]; [reflexivity|rewrite arr_map|rewrite gap_map|rewrite eqv_map]; now destruct (reverse m (dim B)).
 Qed.
 Lemma lookup_map (D : Ctx K) c : lookup (map_ctx m D) c = option_map (map_ty m) (lookup D c).
 Proof. induction D as [|D IH A]; [reflexivity|]. change (map_ctx m (extend D A)) with (extend (map_ctx m D) (map_ty m A)). cbn [lookup]. rewrite map_len, IH. now destruct (Nat.eqb c (len D)). Qed.

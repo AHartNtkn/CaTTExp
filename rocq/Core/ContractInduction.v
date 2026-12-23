@@ -314,15 +314,17 @@ Fixpoint arrows (m : nat) : Ty K := match m with 0 => star | S m => arr (arrows 
 Fixpoint shape (m k : nat) : Ty K := match k with 0 => arrows m | S k => eqv (shape m k) (var ((m + k) + (m + k))) (var (S ((m + k) + (m + k)))) end.
 Lemma arrows_shape (A : Ty K) : all_arrows A = true -> exists m, generic A = arrows m /\ dim A = m /\ len (poles A) = m + m.
 Proof.
-  unfold generic, poles. induction A as [|B IH t u|B IH t u]; cbn [all_arrows]; try discriminate; intros all; [now exists 0|].
+  unfold generic, poles. induction A as [|B IH t u [|g]|B IH t u]; cbn [all_arrows]; try discriminate; intros all; [now exists 0|].
   destruct (IH all) as (m & g & d & l). exists (S m). cbn [sphere dim]. destruct (sphere B) as [[P G] s]. cbn [fst snd] in *. cbn [arrows len]. rewrite g, d, l. repeat split. lia.
 Qed.
-Lemma has_shape (T : table K) G (A : Ty K) : ok_ty K T G A -> exists m k, generic A = shape m k /\ dim A = m + k /\ len (poles A) = (m + k) + (m + k).
+Lemma arrows_last m : last_gaps (arrows m) = true. Proof. induction m; cbn; auto. Qed.
+Lemma shape_last m k : last_gaps (shape m k) = true. Proof. induction k; cbn; auto using arrows_last. Qed.
+Lemma has_shape (T : table K) G (A : Ty K) : ok_ty K T G A -> last_gaps A = true -> exists m k, generic A = shape m k /\ dim A = m + k /\ len (poles A) = (m + k) + (m + k).
 Proof.
-  induction A as [|B IH t u|B IH t u]; intros d.
+  induction A as [|B IH t u [|g]|B IH t u]; intros d last; cbn [last_gaps] in last; try discriminate.
   - now exists 0, 0.
   - destruct (arrows_shape (arr B t u)) as (m & g & e & l); [inversion d; subst; exact (arrows_below T G B ltac:(assumption) ltac:(assumption))|]. exists m, 0. rewrite !Nat.add_0_r. auto.
-  - inversion d; subst. destruct (IH ltac:(assumption)) as (m & k & g & e & l). exists m, (S k). revert g e l. unfold generic, poles. cbn [sphere dim]. destruct (sphere B) as [[P H] s]. cbn [fst snd].
+  - inversion d; subst. destruct (IH ltac:(assumption) last) as (m & k & g & e & l). exists m, (S k). revert g e l. unfold generic, poles. cbn [sphere dim]. destruct (sphere B) as [[P H] s]. cbn [fst snd].
     intros -> -> l. cbn [shape len]. rewrite l. repeat split; lia.
 Qed.
 Lemma shape_facts (cell : coh_name -> K) (T : table K) (A : Ty K) : (refl_good cell T (generic A) -> refl_good cell T A) * (pattern_good cell T (generic A) -> pattern_good cell T A).

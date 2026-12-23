@@ -277,7 +277,7 @@ Proof.
 Qed.
 Lemma node_io_ren B : Generic.node_io view_ (subst_ty B sg) = option_map (fun '(xs, y) => (map f xs, f y)) (Generic.node_io view_ B).
 Proof.
-  destruct B as [|C x u|C x u]; try reflexivity. destruct C; try reflexivity. destruct u as [y| |]; cbn; try reflexivity.
+  destruct B as [|C x u [|g]|C x u]; try reflexivity. 2: { destruct C; try reflexivity; destruct u; reflexivity. } destruct C; try reflexivity. destruct u as [y| |]; cbn; try reflexivity.
   rewrite sg_var. cbn. rewrite objects_ren. now destruct (Generic.objects view_ x).
 Qed.
 

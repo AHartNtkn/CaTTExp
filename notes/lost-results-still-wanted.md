@@ -1,6 +1,6 @@
-# Four lost results that a user wants, proved with the present rules
+# Three lost results that a user wants, proved with the present rules
 
-*2026-12-23, ledger S108 (e). By "Find what was smuggled into the kernel", from the check of `lost-results-triage.md` (`reviews/lost-results-triage-check-2026-12-23.md`). Argument level, **unchecked**. The triage sorted these under "not wanted", or narrowed them. I = ⟦D¹⟧. Core_k(Y) is the (∞,k)-core of `wanted-rows-derivations.md` §7, so Core₀ is the groupoid core. An n-category is `trunc n` in the sense of §4 there. (U1) is universality for pseudo pushouts, `descent-and-what-it-gives.md` §5, and (U1)⁻ is its form for cartesian fibrations.*
+*2026-12-23, ledger S108 (e). By "Find what was smuggled into the kernel", from the check of `lost-results-triage.md` (`reviews/lost-results-triage-check-2026-12-23.md`). Argument level, **unchecked**. The triage first sorted A and B under "not wanted", and C is a part of the old (T-init) and (T-coprod) that was not covered. I = ⟦D¹⟧. Core_k(Y) is the (∞,k)-core of `wanted-rows-derivations.md` §7, so Core₀ is the groupoid core. An n-category is `trunc n` in the sense of §4 there. (U1) is universality for pseudo pushouts, `descent-and-what-it-gives.md` §5, and (U1)⁻ is its form for cartesian fibrations.*
 
 ## 0. Outcome
 
@@ -84,10 +84,7 @@ Let F(X) := ⊔ᵢ Aᵢ × X^{kᵢ}, a finite coproduct, with numerals kᵢ ≥ 
 
 > **Proposition C.** For n ≥ 0, if every Aᵢ is an n-category, then so is X.
 
-*Proof for n = 0.* This is the argument of `descent-and-what-it-gives.md` §4.7.
-1. X is a groupoid by Proposition A, and F(X) ≃ X from recursion alone.
-2. Let L := [S¹, X] over X. A loop in a coproduct lies in one summand (§4.6 there), and the loops of Aᵢ are constant. So over i(a, x₁, …, x_k) the fibre of L is the product of its fibres over the x_j.
-3. The locus of the x with L_x contractible is closed under the operations. So it is X, and X is a set.
+When the Aᵢ are groupoids this is the Proposition of `descent-and-what-it-gives.md` §4.7 (P8), which also allows infinite branching and has been read. That covers n = 0, since a set is a groupoid. New here is the case of labels in a category.
 
 *Proof for n ≥ 1.*
 1. Let J be the initial model of the same signature with Core(Aᵢ) in place of Aᵢ. It is a groupoid by Proposition A. Recursion gives j : J → X.
@@ -96,11 +93,11 @@ Let F(X) := ⊔ᵢ Aᵢ × X^{kᵢ}, a finite coproduct, with numerals kᵢ ≥ 
 4. *The homs.* By §4.6 there, and since homs of a product are products, the homs from i(a, x₁, …, x_k) to i(b, y₁, …, y_k) are Hom(a, b) × ∏ Hom(x_j, y_j), and the homs between different summands are ∅.
 5. Consider the x in J such that Hom_X(x, –), as a family over J, is `trunc (n − 1)`. This is a locus in J, a limit with entries over the groupoid J × J. By 4 it is closed under the operations, because ∅ and products of (n − 1)-categories are (n − 1)-categories for n ≥ 1. So it is J. By 3 and the definition of `trunc n`, X is an n-category. ∎
 
-*Not covered:* sorts over a base (vectors of a given length), infinitely branching trees, and several sorts at once. The old Theorem T (`truncation-of-initial-models.md`) had nested signatures and capped sorts too. The first and the third should go by the same proof with a locus over each sort.
+*Not covered, when the labels are not groupoids:* sorts over a base (vectors of a given length), infinitely branching trees, and several sorts at once. The first and the third should go by the same proof with a locus over each sort.
 
 ## 4. Items
 
 | Item | Owner |
 |---|---|
 | A reading of §§1–3 | requested from the coordinator |
-| Proposition C for sorts over a base and for several sorts | this thread |
+| Proposition C for sorts over a base, several sorts, and infinite branching | this thread |

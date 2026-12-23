@@ -1,6 +1,6 @@
 # Check of `lost-results-triage.md`: three rows of §2, and the sorting of §4
 
-*2026-12-23, by "Find what was smuggled into the kernel", at the coordinator's request. By hand, argument level. The other rows of §2 are read by "Verify the repaired inner interchange proof". §4 is judged against `wanted-results.md`, which is much longer than the list of five results in the head of the triage.*
+*2026-12-23, by "Find what was smuggled into the kernel", at the coordinator's request. By hand, argument level. The other rows of §2 are read in `reviews/lost-results-triage-check-first-half-2026-12-23.md`, which was merged first and corrected the rows of DESC-tr and T-init too. §4 is judged against `wanted-results.md`, which is much longer than the list of five results in the head of the triage.*
 
 ## 0. Verdict
 
@@ -36,8 +36,8 @@ The uses in §§4.1, 4.7, 4.8 and 4.10 of `descent-and-what-it-gives.md` meet th
 | O-colim, O-init-g above k = 1 | not wanted | **Yes.** A pushout or a localisation of (∞,1)-categories is an (∞,1)-category | Proposition A of the new note, unread |
 | LOC-fib, pushouts in Fib(C) | not wanted, since Kan extension does without | **Yes.** Colimits of families are computed fibre by fibre. Without it the Kan extension of a family exists, but its value at b, the colimit over f ↓ b, is not known | Propositions B and B′, unread |
 | DESC-tr | not needed | **Yes**, see §1 | checked |
-| T-init | "ℕ, ℤ and Bool are sets" | **More than that.** Lists and trees over a set form a set, a coproduct of n-categories is one. The old (T-init) and (T-coprod) said so, and the triage does not mention (T-coprod) | Proposition C, unread |
-| Lemma A1, use_k, source, target at inner gaps | open, S108 (d) | For function objects on the other side only | derived, `groupoid-on-the-right.md`, checked. So the row is not open |
+| T-init | "ℕ, ℤ and Bool are sets" | **More than that.** Lists and trees, and coproducts of n-categories. The triage does not mention the old (T-coprod) | over groupoids: P8 of the first half, read. With labels in a category: Proposition C, unread |
+| Lemma A1, source and target at inner gaps, into or out of a groupoid | open, S108 (d) | For function objects on the other side only | derived, `groupoid-on-the-right.md` (Theorem A, Corollary B, Theorem C), checked. use_k at inner gaps for k ≥ 2 is not derived, and I found no result that needs it |
 | EQ-pt, INV-pt | not wanted at a point | Over the core, **yes**: fully faithful and essentially surjective; a transformation with invertible components | derived from (gen), checked. The triage names EQ-pt only; add INV-pt (`wanted-results.md` Proposition 2) |
 | GLB, Lemma GM, cells over a groupoid, Theorem C and C° | not wanted | No. Lemma GM has no content over the core. "Equivalences are detected on cells" is wanted, and it is the subject of (cells), not of these | agreed |
 | Lemma V, CORE-tail, CORE-grpd, the k-cores | derived again | – | agreed |

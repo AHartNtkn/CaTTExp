@@ -185,7 +185,7 @@ Definition via_ix D ls A G0 P B b r : Data K := d_ctx D ls (d_ty A (d_ctx G0 [] 
    every entry of Γ₀ is the value of κ at one entry of Δ, so the premise on κ
    fixes its type. *)
 (* The condition on (Γ₀, A₀) of the first form, and the heads allowed in Δ, Γ₀
-   and A besides coherences. [coh_rows_with] takes both as parameters, so that a planar context can use its own (Core/PlanarCoh.v);
+   and A besides coherences. [coh_rows_with] takes both as parameters, so that a planar context can use its own (Core/PlanarRule.v, Core/PlanarTree.v);
    [coh_rows] is the globular one. *)
 Definition globular_accept (G0 : Ctx K) (A0 : Ty K) : bool := pure_ctx G0 && (is_pasting G0 && side G0 A0).
 Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : Data K) : option (row K) := match k, ix with

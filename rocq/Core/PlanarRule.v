@@ -72,8 +72,7 @@ Definition accept (G0 : Ctx pname) (A0 : Ty pname) : bool := accept_with rule pn
 
 Definition planar_rows (k : pname) (ix : Data pname) : option (row pname) := match k with
   | rule c => coh_rows_with rule pname_eqb extra accept c ix
-  | mmh slot_coh => None
-  | mmh m => mm_rows mmh view m ix end.
+  | mmh m => mm_rows mmh m ix end.
 
 Definition planar_table : table pname := {|
   term_rows := planar_rows; type_rows := fun _ _ => None;
@@ -81,5 +80,5 @@ Definition planar_table : table pname := {|
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 
 (* The multimap rows are the same as in every table with Multimap.v's rows *)
-Lemma planar_has_mm m ix : m <> slot_coh -> term_rows pname planar_table (mmh m) ix = mm_rows mmh view m ix.
-Proof. intros ne. cbn. destruct m; [reflexivity|reflexivity|reflexivity|contradiction]. Qed.
+Lemma planar_has_mm m ix : term_rows pname planar_table (mmh m) ix = mm_rows mmh m ix.
+Proof. reflexivity. Qed.

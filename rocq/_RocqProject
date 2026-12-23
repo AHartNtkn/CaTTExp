@@ -212,8 +212,6 @@ Core/CircleExamples.v
 Core/ConeCells.v
 Core/Kernel.v
 Core/ConeCellsExamples.v
-Core/PlanarCoh.v
-Core/PlanarCohExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v

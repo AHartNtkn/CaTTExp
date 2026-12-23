@@ -1,13 +1,13 @@
 # Additivity and localisation in K-theory, from Quillen's Theorem B
 
-*2026-12-23, ledger S125 item H, row B33. By "Check the strict inner interchange proof". Argument level. **Read** (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`): §§1 to 3 hold, given that Span is a functor (K-1). That is §1a, added since. §1a and §4 are **unread**. All categories are (∞,1)-categories, and "fibration" for a functor of these means the usual notion.*
+*2026-12-23, ledger S125 item H, row B33. By "Check the strict inner interchange proof". Argument level. **Read** (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`): §§1 to 3 hold, given that Span is a functor (K-1). That is §1a, added since. §1a and §4 are **read** (`reviews/k-theory-span-families-and-localisation-reading-2026-12-23.md`): they hold, except that Theorem 1b, step 5, needs T whose endomorphisms are identities (A-1), which §4 over Δ is not; repairs A-1 to A-4 are listed there. All categories are (∞,1)-categories, and "fibration" for a functor of these means the usual notion.*
 
 ## 0. Outcome
 
 1. For a functor that is a covariant and a contravariant fibration, |–| gives a fibre sequence (§1).
 2. For C with finite limits, |Span(Ar C)| ≃ |Span(C)| × |Span(C)|, by source and target (§2).
 3. So for a stable C, with K(C) := Ω|Span(C)|, **additivity holds**: K(F) ≡ K(F′) + K(F″) for a cofibre sequence F′ → F → F″ of exact functors. And K(B) ≃ K(A) × K(C) for a split sequence A → B → C (§3).
-4. **Localisation holds:** for a Verdier sequence A → B → C of stable categories, K(A) → K(B) → K(C) is a fibre sequence (§4, unread).
+4. **Localisation holds:** for a Verdier sequence A → B → C of stable categories, K(A) → K(B) → K(C) is a fibre sequence (§4, read: holds given A-1 of `reviews/k-theory-span-families-and-localisation-reading-2026-12-23.md`).
 5. *Unknown:* Waldhausen categories in general.
 
 *Correction.* `filtered-colimits-finality-lax-adjoints.md` §6 planned to work with simplicial groupoids. That is not needed: Span(C) is an object, by [`objects-from-homs.md`](objects-from-homs.md) with the repair in §2.2 of `reviews/objects-from-homs-check-2026-12-23.md`. Here Span(C) is its (∞,1)-core, so the homs are groupoids: a map x → y is an object with maps x ← w → y.
@@ -22,9 +22,9 @@
 
 ## 1a. Span as a functor
 
-*Added after the reading (K-1), and rewritten the same day in the general form that §4 needs. **Unread.** The idea of gluing the two categories over ⟦D¹⟧ is the reader's (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md` §5). What is changed is the class of spans, "second leg vertical", which makes the fibres easy to find.*
+*Added after the reading (K-1), and rewritten the same day in the general form that §4 needs. **Read** (see the header): A-1 and A-2 there. The idea of gluing the two categories over ⟦D¹⟧ is the reader's (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md` §5). What is changed is the class of spans, "second leg vertical", which makes the fibres easy to find.*
 
-For C with pullbacks, Span(C) is L_S for L := Fun(C, B), g x := (z ↦ C/(z, x)), and S the functors s ∘ – for spans s (`reviews/objects-from-homs-check-2026-12-23.md` §2.2). Here C/(z, x) is the category of the spans z ← t → x, and B is the category of the fibres of this family. The object depends on L, so a functor C → D does not act on it directly.
+For C with pullbacks, Span(C) is L_S for L := Fun(C, B), g x := (z ↦ C/(z, x)), and S the functors s ∘ – for spans s ([`objects-from-homs.md`](objects-from-homs.md) §2.2; Theorem 1b at T = ⊤ is that construction). Here C/(z, x) is the category of the spans z ← t → x, and B is the category of the fibres of this family. The object depends on L, so a functor C → D does not act on it directly.
 
 > **Lemma R (change of L).** Let f : L′ → L be a map, g′ : K → Core(L′) and g := g′ ; f, with g monic. Let S′ and S be loci of arrows as in Theorem A of `objects-from-homs.md`, such that f restricts to an equivalence Hom_{S′}(k, k′) → Hom_S(k, k′) over K × K. Then f induces an equivalence L′_{S′} → L_S.
 
@@ -94,7 +94,7 @@ C is stable, and K(C) := Ω|Span(C)| at 0. Exact functors preserve pullbacks, so
 
 ## 4. Localisation
 
-*Added later the same day, **unread**.*
+*Added later the same day. **Read** (`reviews/k-theory-span-families-and-localisation-reading-2026-12-23.md`): Lemmas 7 to 9 and steps 3 and 4 hold, given A-1, A-3 and A-4 there.*
 
 **Setting.** B is stable, W is a class of arrows of B, C := B[W⁻¹] is stable and p : B → C is exact. A is the full sub-category of the b with p b ≡ 0, and W is the class of the arrows whose cofibre is in A. So A → B → C is a Verdier sequence. *Input:* every object of C is merely some p b, and homs are computed by fractions on either side (`monads-and-fractions.md` §5):
 ```
@@ -152,4 +152,4 @@ Now take B := A, so that C = 0 and |Span(0)| = ⊤. Then (1) says that **|Span(A
 2. Proposition 1, the use of Theorem B.
 3. The input that Span(C) is an object for every C with pullbacks.
 
-1 to 3 are read. Still to be read: §1a, above all steps 3 to 5 of Theorem 1b, and §4, above all Lemmas 7 and 8 and step 4.
+1 to 3 are read. §1a and §4 are read too (`reviews/k-theory-span-families-and-localisation-reading-2026-12-23.md`), with repairs A-1 to A-4.

@@ -98,7 +98,8 @@ and equations and domain constraints hold pointwise. Currying gives
 the right adjoint on models, so pullback preserves initiality.
 
 For the small-limit-sketch theorem see Adámek and Rosický, *Locally
-Presentable and Accessible Categories*, chapter 3, Theorem 3.36
+Presentable and Accessible Categories*, chapter 3, Theorem 3.36;
+for limit sketches, Corollary 1.52
 (<https://www.cambridge.org/core/books/abs/locally-presentable-and-accessible-categories/algebraic-categories/433ABE7FF2240F903A1F052022E3477C>).
 
 At (V,H) containing ∞ there is the following exact test for A.
@@ -277,7 +278,9 @@ on a small site. In particular it is insufficient to take a fixed
 ordinal of large regular cofinality across all models.
 
 We use the same site of pairs for general spaces with group actions.
-The proof computing Ω in §2 did not use the special space. The local
+The proof computing Ω in §2 did not use the special space. It needs
+a basis of open subgroups, an action by homeomorphisms, and open
+stabilizers at isolated points. The local
 successor or limit test now has to hold around **each** point. The
 test is necessary by choosing a member above that point and sufficient
 by combining the neighbourhoods into a covering family. The following
@@ -361,6 +364,8 @@ rank function. With these levels interpreted as constants, the
 values at a level of rank ξ lie in X_ξ by induction on the heads.
 Indeed a predecessor of rank η contributes at most rank η+1, and
 the inclusion is local. Choose θ bounding the ranks of the set.
+Here the values at a level i are the joins of sequences of values
+at levels below i, and ⊥ and ⊤.
 If the union of the levels contained the constants and were closed
 under countable existential joins, induction would put **every**
 X_α in this union. The model just constructed contradicts this at

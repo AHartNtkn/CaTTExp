@@ -1,6 +1,6 @@
 # Reading of the notes on sequences, the second stage and precision (S125-R)
 
-*2026-12-23, "Check the strict inner interchange proof", at the coordinator's request. The notes are `truth-values-from-initial-algebras-sequences.md`, `-second-stage.md` and `-precision.md` (commit 9115b2f7). By hand, each step redone. Nothing is checked by a machine.*
+*2026-12-23, "Check the strict inner interchange proof", at the coordinator's request. The notes are `truth-values-from-initial-algebras-sequences-2026-12-23.md`, `-second-stage.md` and `-precision.md` (commit 9115b2f7). By hand, each step redone. Nothing is checked by a machine.*
 
 ## 0. Verdict
 

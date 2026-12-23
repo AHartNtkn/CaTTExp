@@ -1471,8 +1471,9 @@ Definition one_sub q (E : Ctx K) j : Sub K :=
    derived from h_e by determination (spec/kernel-summary.md §6: p⟨h⟩ ≡ p ; T(h)). It is
    h_e moved along F : (S(1) ; σ_e)⟨h⟩ ≡ σ_e ; T(h), which is (nat) over the entries up to
    e at the type of F, given at 1_σ by (nat-β) and a unit coherence S(1) ; σ_e ≡ σ_e ; T(1).
-   At a source that is an extended carrier or a list, and at a target that is a former
-   applied to carriers, it is h_e itself. *)
+   At an extended carrier or a former applied to carriers, S(1) or T(1) is 1⟨1_σ⟩ at its
+   index, moved to 1 by (nat-β) there ([one_cell], [unit_swap_at]). At a list source it is
+   h_e itself. *)
 Definition post (Sa Ta f Tb : Tm K) (hT : option (Tm K)) : Tm K :=
   match hT with Some h => comp Sa Ta f Tb h | None => f end.
 (* x y : ⋆, a b c : x → y, α : a ≡ b, β : b ≡ c  ⊢  a ≡ c *)
@@ -1496,24 +1497,50 @@ Definition usual_index q (E : Ctx K) e (A : Ty K) : Data K :=
   | arr star Sr Tg =>
       d_ctx Ee [] (d_ty (eqv (ctype q Ee (ids n) (tsub q n) (hv q n) (hv q n) A)
         (former (st (mk_st s_nat true q 0)) (nat_head q Ee e A) (prefix_args q Ee e (ids n) (tsub q n) (hv q n) (hv q n) p))
-        (post Sr Tg (var e) (subst_tm Tg (tsub q n)) (hat q Ee (hv q n) Tg))) d_nil)
+        (post Sr Tg (var e) (subst_tm Tg (tsub q n)) (shat q Ee (ids n) (tsub q n) (hv q n) (hv q n) Tg))) d_nil)
   | _ => d_nil
   end.
+(* At an extended carrier or a former applied to carriers t, S(1) is 1⟨1_σ⟩ at its index,
+   and (nat-β) there is the cell S(1) ≡ 1 *)
+Definition one_cell q (E : Ctx K) (t : Tm K) : option (Tm K) :=
+  match classify q E t with
+  | Some (p_ext k d) => Some (former (st (mk_st s_nat_beta true q 0)) (ext_index q E d t) (sub_extend (ids (S d)) (one t)))
+  | Some p_open => Some (former (st (mk_st s_nat_beta true q 0)) (open_index q E t) (sub_extend (ids (open_top q E t)) (one t)))
+  | _ => None
+  end.
+(* x x′ y : ⋆, s u : x → x′, β : s ≡ u, f : x′ → y  ⊢  s ; f ≡ u ; f *)
+Definition whiskL_eq x x' y s u be f : Tm K :=
+  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; eqv (obs2 0 1) (var 2) (var 3); star; obs2 1 5])
+    (eqv (obs2 0 5) (comp (var 0) (var 1) (var 2) (var 5) (var 6)) (comp (var 0) (var 1) (var 3) (var 5) (var 6))) (sb [x; x'; s; u; be; y; f]).
+(* x y y′ : ⋆, f : x → y, t u : y → y′, β : t ≡ u  ⊢  f ; u ≡ f ; t *)
+Definition whiskR_eq x y y' f t u be : Tm K :=
+  coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; obs2 1 3; eqv (obs2 1 3) (var 4) (var 5)])
+    (eqv (obs2 0 3) (comp (var 0) (var 1) (var 2) (var 3) (var 5)) (comp (var 0) (var 1) (var 2) (var 3) (var 4))) (sb [x; y; f; y'; t; u; be]).
+(* S(1) ; f ≡ f ; T(1) for f : S → T, where S(1) or T(1) is 1⟨1_σ⟩ (bS, bT its cell to 1):
+   moved to 1 ; f ≡ f ; 1 by bS and bT *)
+Definition unit_swap_at (S1 T1 bS bT : option (Tm K)) (Sr Tg f : Tm K) : Tm K :=
+  let sS := match S1 with Some _ => true | None => false end in let sT := match T1 with Some _ => true | None => false end in
+  let L1 := match S1 with Some s => comp Sr Sr s Tg f | None => f end in
+  let L := if sS then comp Sr Sr (one Sr) Tg f else f in
+  let R := if sT then comp Sr Tg f Tg (one Tg) else f in
+  let R1 := match T1 with Some t => comp Sr Tg f Tg t | None => f end in
+  let c := unit_swap sS sT Sr Tg f in
+  let c := match S1, bS with Some s, Some b => trans_eq Sr Tg L1 L R (whiskL_eq Sr Sr Tg s (one Sr) b f) c | _, _ => c end in
+  match T1, bT with Some t, Some b => trans_eq Sr Tg L1 R R1 c (whiskR_eq Sr Tg Tg f t (one Tg) b) | _, _ => c end.
 Definition usual_cell q (E : Ctx K) e (A : Ty K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Tm K :=
   match A with
   | arr star Sr Tg =>
-      if match classify q E Sr with Some (p_ext _ _) | Some p_open | None => true | _ => false end ||
-         match classify q E Tg with Some p_open => true | _ => false end then hc e else
+      if match classify q E Sr with None => true | _ => false end then hc e else
       let n := S e in let Ee := Brep.take n E in
       let p := whisk q Ee (ids n) (ids n) (fun k => one (var k)) (one_at q Ee) A (var e) in
-      let sS := match classify q E Sr with Some (p_sort _) => true | _ => false end in
-      let sT := match classify q E Tg with Some (p_sort _) => true | _ => false end in
+      let S1 := shat q Ee (ids n) (ids n) (fun k => one (var k)) (one_at q Ee) Sr in
+      let T1 := shat q Ee (ids n) (ids n) (fun k => one (var k)) (one_at q Ee) Tg in
       let beta := former (st (mk_st s_nat_beta true q 0)) (nat_head q Ee e A) (sub_extend (ids e) p) in
       let p1 := former (st (mk_st s_nat true q 0)) (nat_head q Ee e A) (sub_extend (one_sub q Ee e) p) in
-      let w := trans_eq Sr Tg p1 p (post Sr Tg (var e) Tg (if sT then Some (one Tg) else None)) beta (unit_swap sS sT Sr Tg (var e)) in
+      let w := trans_eq Sr Tg p1 p (post Sr Tg (var e) Tg T1) beta (unit_swap_at S1 T1 (one_cell q Ee Sr) (one_cell q Ee Tg) Sr Tg (var e)) in
       let F := former (st (mk_st s_nat true q 0)) (usual_index q E e A) (prefix_args q Ee n src tgt hm hc (subst_tm w src)) in
       let Sa := subst_tm Sr src in let Tb := subst_tm Tg tgt in
-      let a := post Sa (subst_tm Tg src) (subst_tm (var e) src) Tb (hat q E hm Tg) in
+      let a := post Sa (subst_tm Tg src) (subst_tm (var e) src) Tb (shat q E src tgt hm hc Tg) in
       let b := former (st (mk_st s_nat true q 0)) (nat_head q E e A)
                  (prefix_args q E e src tgt hm hc (whisk q E src src (fun k => one (subst_tm (var k) src)) (fun k => subst_tm (one_at q E k) src) A (subst_tm (var e) src))) in
       back_eq Sa Tb a b (whisk q E src tgt hm hc A (subst_tm (var e) tgt)) F (hc e)
@@ -1703,8 +1730,8 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
    index is not a signature (no row answers there).
    The cell of (lift) at an operation in its usual form: υ_e ; T([σ]) ≡ S([σ]) ; σ_e (first)
    or σ_e ; T([σ]) ≡ S([σ]) ; υ_e (last), over the signature that the rows read. At an
-   operation whose source is an extended carrier or a list it is the cell of (lift) itself,
-   of type (S(1) ; σ_e)⟨[σ]⟩ ≡ S([σ]) ; σ_e: no usual form is derived there ([usual_cell]) *)
+   operation whose source is a list it is the cell of (lift) itself, of type
+   (S(1) ; σ_e)⟨[σ]⟩ ≡ S([σ]) ; σ_e: no usual form is derived there ([usual_cell]) *)
 Definition usual_lift_cell first q i (ix : Data K) : Tm K :=
   match structure_sig first q ix with
   | Some E =>

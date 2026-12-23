@@ -90,5 +90,5 @@ Example ind_base_refused :
 Proof. vm_compute. reflexivity. Qed.
 
 (* The three ends of the theorem: check_tm decides has_ty soundly. *)
-Lemma inv_derivable : has_ty false coherence_case operation_case pasting Gam (path f w) (eqv star x y).
-Proof. apply check_ok. exact inv_ok. Qed.
+Lemma inv_derivable : derivable false coherence_case operation_case pasting Gam (path f w) (eqv star x y).
+Proof. apply check_derivable; [exact ctx_ok|exact inv_ok]. Qed.

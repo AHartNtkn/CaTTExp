@@ -1,6 +1,6 @@
 (* Syntax of the kernel without marks (notes/kernel-without-marks.md §1.1,
-   with the conditions of notes/kernel-without-marks-degenerate-instances.md,
-   PR 2566). This directory is a design test, not a part of rocq/Kernel/.
+   with the conditions of
+   notes/reviews/kernel-without-marks-degenerate-instances-2026-12-23.md). This directory is a design test, not a part of rocq/Kernel/.
 
    Types: ⋆, t →_A u, and the second cell type t ≡_A u.
    Terms: variables, coherences coh Δ A σ, refl t,
@@ -11,9 +11,9 @@
 
    Like coh, ind and ind_comp carry a closed context Θ in which the motive
    lives, and a substitution σ : Θ → Γ. Substitution stops at Θ, so there
-   are no binders. Taking σ the identity gives the usual rule.
+   are no binders. Taking σ the identity gives the usual rule (Equiv/Subst.v, id_sub_ok).
 
-   Indices are de Bruijn levels, counted from the left, as in Syntax.v. *)
+   Indices are de Bruijn levels, counted from the left, as in rocq/Syntax.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 Import ListNotations.
 

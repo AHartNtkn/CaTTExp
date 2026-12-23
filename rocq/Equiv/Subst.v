@@ -185,4 +185,50 @@ Proof.
   - match goal with h : wf_ctx (extend _ _) |- _ => inversion h; subst end.
     scopes. specialize_ihs. normalize. econstructor; eauto.
 Qed.
+
+(* Weakening: with de Bruijn levels, a judgment in Γ holds in Γ, B as it is. *)
+Theorem weakening :
+  (forall G, wf_ctx G -> True) /\
+  (forall G A, wf_ty G A -> forall B, wf_ty (extend G B) A) /\
+  (forall G t A, has_ty G t A -> forall B, has_ty (extend G B) t A) /\
+  (forall G t A a b w, wit_ok G t A a b w -> forall B, wit_ok (extend G B) t A a b w) /\
+  (forall G r D, wf_sub G r D -> forall B, wf_sub (extend G B) r D).
+Proof.
+  apply typing_ind; intros; try solve [econstructor; eauto].
+  constructor. cbn. pose proof (lookup_len _ _ _ e) as h.
+  destruct (Nat.eqb_spec i (len G)); [lia|assumption].
+Qed.
+
+Lemma lookup_id s i : i < sub_len s -> sub_lookup (sub_extend s (var (sub_len s))) i = sub_lookup s i.
+Proof. cbn. destruct (Nat.eqb_spec i (sub_len s)); [lia|reflexivity]. Qed.
+
+Lemma sub_len_id n : sub_len (id_sub_n n) = n.
+Proof. induction n; cbn; auto. Qed.
+Lemma lookup_id_sub n i : i < n -> sub_lookup (id_sub_n n) i = var i.
+Proof.
+  induction n; cbn; [lia|]. rewrite sub_len_id. destruct (Nat.eqb_spec i n); [now subst|].
+  intros h. apply IHn. lia.
+Qed.
+
+Lemma subst_id :
+  (forall A n, scoped n (fv_ty A) -> subst_ty A (id_sub_n n) = A) /\
+  (forall t n, scoped n (fv_tm t) -> subst_tm t (id_sub_n n) = t) /\
+  (forall w n, scoped n (fv_wit w) -> subst_wit w (id_sub_n n) = w) /\
+  (forall G : Ctx, True) /\
+  (forall q n, scoped n (fv_sub q) -> compose q (id_sub_n n) = q).
+Proof.
+  apply syntax_ind; intros; cbn [subst_ty subst_tm subst_wit compose fv_ty fv_tm fv_wit fv_sub] in *;
+    scoped_split; f_equal; auto.
+  apply lookup_id_sub. apply H. now left.
+Qed.
+
+(* The identity substitution: so (ind) with Θ := Γ and σ := id is the rule of
+   the spec, displayed in Γ. *)
+Theorem id_sub_ok G : wf_ctx G -> wf_sub G (id_sub G) G.
+Proof.
+  unfold id_sub. induction 1 as [|G A wf IH wA]; cbn; constructor.
+  - now apply (proj2 (proj2 (proj2 (proj2 weakening)))).
+  - rewrite (proj1 subst_id) by now apply (proj1 (proj2 typing_scoped)) in wA.
+    constructor. cbn. now rewrite Nat.eqb_refl.
+Qed.
 End Admissible.

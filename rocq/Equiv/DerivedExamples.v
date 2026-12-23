@@ -49,11 +49,11 @@ Proof. vm_compute. reflexivity. Qed.
 
 (* Every instance by substitution is derivable (Equiv/Subst.v). *)
 Lemma inv_comp_objects_derivable :
-  has_ty false coherence_case operation_case pasting G0
+  derivable false coherence_case operation_case pasting G0
     (Inv_comp_data G0 star (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8))
     (eqv (arr star (var 0) (var 2)) (bar star (var 0) (var 2) (Inv_comp_cell G0 star (var 0) (var 1) (var 2) (var 5) (var 7)))
          (comp star (var 0) (var 1) (var 2) (var 3) (var 4))).
-Proof. apply check_ok. vm_compute. reflexivity. Qed.
+Proof. apply check_derivable; vm_compute; reflexivity. Qed.
 
 (* Inverse data from Inv(t), and back to Inv(t) by (path): data_of_Inv. *)
 Definition inv_goal (Pre : Ctx) (A : Ty) : bool :=
@@ -65,7 +65,8 @@ Definition inv_goal (Pre : Ctx) (A : Ty) : bool :=
   && T G (inv_l G A a b t c d) (eqv (arr A b b) (comp A b a b (inverse G A a b c) t) (unit A b))
   && T G (inv_r G A a b t c d) (eqv (arr A a a) (comp A a b a t (inverse G A a b c)) (unit A a))
   && T G (path t (data_of_Inv G A a b t c d)) (eqv A a b)
-  (* the inverse is invertible (DES-inv): (sym c, refl) *)
+  (* the inverse is invertible (DES-inv): (sym c, refl). Inv holds by refl,
+     since inverse is |sym c|; the content is that sym c typechecks. *)
   && T G (refl (inverse G A a b c)) (eqv (arr A b a) (bar A b a (sym G A a b c)) (inverse G A a b c)).
 Example inverse_objects : inv_goal empty star = true. Proof. vm_compute. reflexivity. Qed.
 Example inverse_cells : inv_goal (extend (extend empty star) star) (arr star (var 0) (var 1)) = true.

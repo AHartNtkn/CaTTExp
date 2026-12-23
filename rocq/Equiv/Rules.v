@@ -5,7 +5,8 @@
      P9   the motive of (ind) is a cell type, not ⋆;
      P10  the base a and its type B are scoped in Θ, before b and c;
      P11  a coherence's context and type mention only variables and
-          coherences, at ⋆ and → types;
+          coherences, at ⋆ and → types. This follows the revised §1.1 ("no
+          exception in (coh)"), which drops P11's exception for |κ|;
      P12  the inverse data l, r of (path) are ≡-cells.
    The fibration motive (P2) and the labels (P1, P3, P4) are signature-level
    and stay out.
@@ -47,8 +48,10 @@ Definition arrow_base (A : Ty) : bool :=
   match A with eqv _ _ _ => false | _ => true end.
 Definition is_star (A : Ty) : bool := match A with star => true | _ => false end.
 
-(* The generic sphere of a type: S(A) with its generic type G(A), and the
-   substitution σ_A : S(A) → Γ that reads A's boundary. *)
+(* The generic sphere of a cell type: S(A) with its generic type G(A), and
+   the substitution σ_A : S(A) → Γ that reads A's boundary. It is used at ⋆
+   and → only (the rules guard every use by arrow_base). At an ≡-type it
+   returns the sphere of the → type with the same ends. *)
 Fixpoint sphere (A : Ty) : Ctx * Ty * Sub :=
   match A with
   | star => (empty, star, sub_empty)
@@ -248,6 +251,12 @@ Proof.
     | [ h : ck _ _ = true |- _ ] => apply ck_some in h
     end; econstructor; eauto.
 Qed.
+
+(* has_ty presupposes a well-formed context, as usual: the variable rule
+   does not check it. A derivation in the full sense is [derivable]. *)
+Definition derivable G t A := wf_ctx G /\ has_ty G t A.
+Theorem check_derivable G t A : check_ctx G = true -> check_tm G t A = true -> derivable G t A.
+Proof. intros c e. split; [now apply check_sound|]. apply ck_some in e. now apply check_sound. Qed.
 
 Theorem check_ok G t A : check_tm G t A = true -> has_ty G t A.
 Proof. intros e. apply ck_some in e. now apply check_sound. Qed.

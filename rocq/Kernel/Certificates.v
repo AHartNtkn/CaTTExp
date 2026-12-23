@@ -33,7 +33,7 @@
      against that type; θ inv and t′ ps.
    No type of a row is inferred alone: each term is checked against a type
    that the row displays.
-   rel, clock and closed templates are not rows yet (owner T1M).
+   rel and closed templates are not rows yet (owner T1M).
 
    Each row carries the fuel with which its new terms are type-checked by
    the kernel's checker [infer_tm], in the ambient context, and its terms must

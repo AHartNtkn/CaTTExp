@@ -375,7 +375,7 @@ conditions = [
 
 [[rule]]
 name = "MIX-intro"
-read = "b15361f0eb60"
+read = "091e0169aa7e"
 proof = "notes/marks-soundness.md"
 proves = "*(MIX-intro)*: two-sided Lemma L"
 conditions = [

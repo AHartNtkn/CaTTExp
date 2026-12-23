@@ -19,7 +19,7 @@ It does this everywhere, also under binders and inside the arguments of every fo
 - Identify two reasons for one arrow, or their cancellation cells (`inverses-for-different-reasons.md` Propositions 1–2).
 - Make inverse laws strict.
 
-**Status.** It rests on one new statement, (P≡) of §3.1. §3.1 reduces (P≡) to the old (P) and three lemmas about the raw and strict model structures, at argument level. Every other part is the old note's, with fewer cases.
+**Status.** It rests on one new statement, (P≡) of §3.1. §3.1 proves it by the old rank induction, with no inverse towers. It needs AU's raw model structure for the signature with ≡, and a profilewise equivalence that contraction and (coh-β) reduce to the old one. Argument level. Every other part is the old note's, with fewer cases.
 
 ## 1. What is identified
 
@@ -77,19 +77,50 @@ Let D be a finite **pure computad with ≡**: a context whose entries have types
 
 So the decorated terms with a given value form a contractible space, also relative to a fixed boundary.
 
-**Reduction to the old (P)** [argued]. Five steps, each in the raw model structure for H (AU §§2, 5–8, restated for the signature with ≡) and in the strict one for V_∞ at once. "Equivalence" means a weak equivalence in both, compatible with HD → UV_∞D.
+**Proof plan: the old rank induction, no towers (route K)** [argued; revised 2026-12-23 after a literature search. It replaces a first plan by inverse towers, which is kept below as route T.]
 
-0. *Translation.* Send each generator c : u ≡ v of D to a generator t_c : u → v together with its inverse data, and each word in invertible cells to the word in the t_c. Composition is preserved on the nose by (i≡). So on words the clauses (i) and (i≡) of V_∞ are the old (A), (U), (D₀) on the t_c, and nothing more.
-1. *Contract.* Let c : u ≡ y be an entry of D with y a generator on which u does not depend. Adding the pair (y, c) to D without it is a pushout along the map from a disk into a free invertible cell with a free end. In the raw structure this map is a trivial cofibration, because raw terms have the inverse of c and its cancellations, and induction moves along c. In the strict structure it is one as well: it is the generating trivial cofibration of the folk model structure, Lafont–Métayer–Worytkiewicz ([arXiv:0712.0617](https://arxiv.org/abs/0712.0617)), transferred. Pushouts along trivial cofibrations are weak equivalences. So D and its contraction D₀ have equivalent H and V_∞, and by two-out-of-three (P≡) for D₀ gives it for D.
-2. *Unfold the rest into towers.* An entry c : u ≡ v of D₀ that does not contract is replaced by a directed generator t : u → v and the inverse data of (eqv): s, s′, and l : s ; t ≡ 1, r : t ; s′ ≡ 1. The map D₀ → D₁ that sends c to eqv(t; s, s′, l, r) is an equivalence, since the data for a given t is a property (§2.1 of the kernel note). l and r are again cells of type ≡, one dimension up. Iterating gives a computad D_∞ with only directed generators, infinitely many but finitely many in each dimension. D₀ → D_∞ is an equivalence. This is the coinductive form of invertibility: Cheng; Rice, [arXiv:2008.10307](https://arxiv.org/abs/2008.10307); Fujii–Hoshino–Maehara, [arXiv:2406.13240](https://arxiv.org/abs/2406.13240); computads with invertible generators, [arXiv:2606.30254](https://arxiv.org/abs/2606.30254).
-3. *Colimit.* D_∞ is the filtered colimit of finite computads Eₙ with directed generators only, the truncations in which the top l and r are kept as directed generators. H and UV_∞ preserve filtered colimits, since the theories are finitary. Filtered colimits of weak equivalences of simplicial algebras are weak equivalences. The old (P) holds for each Eₙ. So it holds for D_∞, which is the e_∞ form that the round-6 follow-up already states (§1 there).
-4. *Back.* By steps 1–3 and two-out-of-three, (P≡) holds for D. ∎
+The proof of (P) in the round-6 follow-up (§1 there) is an induction on the rank r of the laws, V_{r−1} → V_r, for a **fixed** D.
+- It is stated for any finite raw pure computad "with its actual attaching terms".
+- It lifts each generator at its prescribed boundary, without asking what kind of generator it is.
 
-**What has to be checked in this reduction.**
-- **(R≡)** The raw model structure of AU, restated for the signature with ≡, with the coherence rule over mixed contexts and (coh-β). The strict structure for V_∞ with (i≡) is a transfer of it.
-- **(J)** Step 1's map is a trivial cofibration in both. For the strict side, note that V_∞ has (i≡) but **no** strict inverse laws. So an invertible cell in V_∞ is reversible in the folk sense, with its inverse given by a coherence and not by an equation. That is the situation of the folk structure.
-- **(T)** Step 2's map is an equivalence in both. This is the one step not covered by a citation as it stands: the cited results are for weak ω-categories, and V_∞ is semistrict. The argument is that (eqv)'s data is a property in both, by the same coherences.
-- (coh-β) and (eqv) are covered. (β) and step 0 are equations of V_∞, and (eqv) is used in step 2.
+So an entry c : u ≡ v of D that does not contract needs no special treatment. It is a generator with an attachment like any other. What changes is the theory, not D. The induction needs the AU inputs for the theory with ≡:
+
+- **(R≡)** The raw model structure of AU §§2, 5–8, for the signature with the sort ≡ and the coherences over mixed contexts.
+  - It must give what AU gives: all raw algebras fibrant, left properness, and the recursive test for essential surjectivity.
+  - This is AU's construction for a larger set of sorts and operations. As far as I can see, nothing in AU's argument uses that the only sort is →. *To check against AU.*
+- **(K≡)** The profilewise equivalence K(L) → O(L) of AU §§3–4, for profiles with entries of type ≡. Here contraction does the work. Let Δ be a profile. By the rule, it contracts to a pasting context Δ₀ by κ. Take the square
+
+      K(Δ)  →  O(Δ)
+       ↓κ       ↓κ
+      K(Δ₀) →  O(Δ₀)
+
+  - *Left map.* Raw operations over Δ are moved to Δ₀ by the derived induction, so K(Δ) → K(Δ₀) passes the raw test for essential surjectivity.
+  - *Right map.* The same holds in O, since the mixed coherences are operations of V_∞ as well. A cell of type ≡ in V_∞ is invertible coinductively, because its inverse and its cancellations are coherences, which are again of type ≡. So the raw test passes.
+  - *Commutation.* The square commutes **on the nose in O, because of (β)**, and up to the cell (coh-β) in K. Without (coh-β), the restriction along κ of a mixed coherence need not be the pattern coherence, and the square would not close. This is the role of (coh-β) in the proof.
+  - *Conclusion.* The bottom map is the old profilewise equivalence at a pasting profile. So the top map is an equivalence, by two-out-of-three.
+- **The new laws in the rank presentation.** (i) for words in cells of type ≡, (i≡), (ii) and (β) are root equations of a given output dimension, as AU's laws are. So they enter the rank induction in the same way.
+
+With these, the induction of §1.2 of the follow-up runs unchanged. It gives (P≡) for every finite D, also with entries of type ≡ that do not contract.
+
+*A caution from the literature.* The strict side must use the **raw** test, not the folk model structure.
+- Hadzihasanovic, Loubaton, Ozornova and Rovelli show that the coherent walking ω-equivalence of strict ω-categories is not contractible in the folk structure of Lafont–Métayer–Worytkiewicz ([arXiv:2404.14509](https://arxiv.org/abs/2404.14509)).
+- Henry and Loubaton separate coinductive from inductive invertibility in strict ω-categories ([arXiv:2301.11424](https://arxiv.org/abs/2301.11424)).
+
+(P) compares in the raw homotopy theory, where invertibility is coinductive. So what this step needs is that the inverse and cancellations of a cell of type ≡ are again of type ≡, and that holds by construction. The first plan cited the folk structure for this step. That was the wrong structure, and route K does not need it.
+
+*Other sources read.*
+- Chanavat and Hadzihasanovic, *Equivalences in diagrammatic sets* ([arXiv:2410.00123](https://arxiv.org/abs/2410.00123)): coinductive equivalences are closed under two-out-of-three, and the division lemma.
+- Ozornova and Rovelli, *What is an equivalence in a higher category?* ([arXiv:2303.00567](https://arxiv.org/abs/2303.00567)): a survey of the notions.
+- Rice, *Coinductive invertibility in higher categories* ([arXiv:2008.10307](https://arxiv.org/abs/2008.10307)).
+
+None of them states (K≡). The reduction above is in-house.
+
+**Route T (inverse towers), kept as a second route.**
+1. Replace each entry of type ≡ that does not contract by a directed generator with the inverse data of (eqv).
+2. Iterate.
+3. Take the colimit of the finite directed pieces, so that the old (P) applies.
+
+Its step "c ↦ eqv(t; …) is an equivalence in V_∞" has no citation that covers it as it stands. It is not needed if route K holds.
 
 **Collapse lemma** [unchanged]. Its proof uses (P) relative to a boundary and nothing else. With (P≡) it holds as stated, with atoms of type ≡ replaced by variables of type ≡ in step 1.
 - *`rocq/Surface/CoherenceDim.v`.* Its hypothesis, that a coherence has no argument above its own dimension, may fail: the new rule has no condition that every entry of Δ is used, so a contracted entry can lie higher. Either the kernel adds that condition, or `Collapse.v` asks the bound only for the entries that survive contraction. To be checked with the owner of `rocq/Surface/` (owner of the check: "Verify coherence for homwise Steiner diagrams").
@@ -136,7 +167,7 @@ Steps 1–4 are unchanged, with (P≡) for (P). *Step 5 changes:* there are no m
 | # | Input | Status |
 |---|---|---|
 | 1 | old (P) for (A), (U), (D₀), finite directed computads, also for e_∞ | argued, read (old §4 rows 1–2) |
-| 2 | (P≡) from 1 by §3.1, with (R≡), (J), (T) | **argued here, unread.** The main obligation |
+| 2 | (P≡) by the old rank induction (§3.1, route K), with (R≡) and (K≡) | **argued here, unread.** The main obligation. (K≡) reduces to the old profilewise equivalence by contraction and (coh-β) |
 | 3 | collapse lemma | from 2. Rocq: `Collapse.v` from (P), and `CoherenceDim.v` to be re-checked (§3.1) |
 | 4 | change of a parameter | derived induction (kernel note §4, checked); (C1)–(C5) to be derived from it (author of the kernel note) |
 | 5 | change of a body | as before, with (LIFT) at ≡ |
@@ -168,7 +199,7 @@ Nothing has become opt-in. The one place where the user sees more than before is
 
 | # | Item | Owner |
 |---|---|---|
-| 1 | (R≡), (J), (T) of §3.1, and a reading of the reduction | SID; reading to be assigned. If it stalls, it goes to the outbox as the general statement (P≡) for all finite computads with ≡ |
+| 1 | (R≡) against AU, (K≡) of §3.1, and a reading of route K | SID. “Find unbiased rules for the kernel” is reading the draft. Outbox only if both route K and route T stall |
 | 2 | CoherenceDim under the new rule | "Verify coherence for homwise Steiner diagrams", with the owner of `rocq/Surface/` |
 | 3 | (NF′) for words with cells of type ≡ and (i≡), and deciding (ii) | SID. Words in ≡-cells and the \|·\| law add one sort and one rewrite. `equal_iff_nf` should extend unchanged, by step 0 |
 | 4 | (C1)–(C5) from the derived induction | author of `invertible-cells-by-coherence.md` |

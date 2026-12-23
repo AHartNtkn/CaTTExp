@@ -23,12 +23,15 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`without-fibration-types.md`](without-fibration-types.md): which derived rules survive the removal of the fibration types, which are open, and a model that shows which need a test at points (E28; unchecked).
 - [`core-and-points-operations.md`](core-and-points-operations.md): two finite operations, (susp) and (eq), that give back the core as a groupoid, (EQ-pt), (INV-pt) and most of (T-hom-pt) without fibrations (E28; proposals, unchecked).
 - [`pushout-homs-operation.md`](pushout-homs-operation.md): the operation (coll) for homs of a pushout along a cosieve, and why (susp), (J-hom) and (arr-loc) are not rules (unchecked).
+- [`gen-from-cells.md`](gen-from-cells.md): (gen) holds at every cellular object, with no descent; not derived for a variable or a limit; no countermodel (unchecked).
 - [`yoneda-kan-and-quotients.md`](yoneda-kan-and-quotients.md): Yoneda (preserving maps a ↓ C → E ≃ E_a, no descent) and left Kan extension along any f, from the new fibrations; §1 quotients (§§2–3 checked).
 - [`alpha-lift-cocartesian.md`](alpha-lift-cocartesian.md): N3: the α-lift is cocartesian at every level, from the finite fibration data (checked).
 - [`collage-equivalence-new-kernel.md`](collage-equivalence-new-kernel.md): N2: (COLL′) from (DESC-po), (DESC-lax), N3, (gen) and (img); §6 (Ends) in full (checked).
 - [`universality-carry-over.md`](universality-carry-over.md): What of the universality kernel K survives with the new fibrations: inputs N1–N3.
 - [`universality-new-kernel.md`](universality-new-kernel.md): (U1), (C2) and (U) from the two descent operations, and which wanted results need which.
 - [`wanted-rows-derivations.md`](wanted-rows-derivations.md): the remaining wanted results, each with a derivation or a named obstruction: recursion on ℕ, adjoints from universal arrows, n-categories by homs, finite sets, BAut(F), the (∞,k)-core (E28, unchecked).
+- [`directed-classifier.md`](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies (E28, unchecked).
+- [`wanted-results-additions.md`](wanted-results-additions.md): rows proposed for `wanted-results.md`: adjunctions, monads, lax colimits, small families, localisations, each with an answer or a gap (S106, unchecked).
 - [`derive-connections.md`](derive-connections.md): the marks of min and max derived without (CONN) and without (GLB) (E32; unchecked).
 - `g-abs-one-type-fibres.md`: a model where (G-abs) fails for a family of 1-types over ℕ and the other rules hold (unchecked).
 - [eq-pt-derivability.md](eq-pt-derivability.md): can (EQ-pt) be derived? Answered yes by `eq-pt-derivation.md`. Earlier: Checked: it is equivalent to the lifting condition (CF-1) for the map in question, and a counterexample reproduces itself on an explicit limit.
@@ -169,6 +172,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
 - [cocart-as-comma-algebras.md](cocart-as-comma-algebras.md): cocartesian fibrations are the maps with α : p ↓ X → E, a unit cell and Inv(α·ρ), in every dimension (via Gepner–Heine); maps are those with Inv of the canonical comparison (E29; argument level, checked, revised after the check).
+- [decidability-new-kernel.md](decidability-new-kernel.md): decidability of checking and uniqueness of types for the kernel as of 2026-12-23, rule by rule, with six display repairs P1–P6 (S110; argument level, unchecked).
 - [descent-and-what-it-gives.md](descent-and-what-it-gives.md): the descent rule, one gluing operation read at the type of the gluing cell (→: any map; ≡: an equivalence), with levels for any two fibrations and both variances; and what it gives: encode–decode, homs of glued objects, ΩS¹ ≃ ℤ, disjoint and stable coproducts, sets, effective quotients, universality, (COLL′) (E28, S108; argument level, checked except §5).
 - [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).
 - [why-primitive.md](why-primitive.md): for each rule and clause of the kernel, a model that separates it, the open attempt to derive it, or that nobody has tried (E34; new results unchecked).

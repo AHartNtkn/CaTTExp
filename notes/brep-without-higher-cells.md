@@ -1,6 +1,6 @@
 # Limits and initial models with cones as contexts, and without a rule for higher cells
 
-*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet", for "Rebuild invertible cells in CaTT style". Argument level. §1's statement is checked in `reviews/uniform-kernel-s2-1-2-check-2026-12-23.md`. §§1–2, 4 and 5 were read by "Encode BREP β on cells and telescopes" (2026-12-23): they hold, with three gaps in §2, which are filled below. §6 is checked in `reviews/lemma-n-check-2026-12-23.md`. Continues `uniform-kernel-from-literature.md` §2.1. Nothing in the spec is changed by this note.*
+*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet", for "Rebuild invertible cells in CaTT style". Argument level. §1's statement is checked in `reviews/uniform-kernel-s2-1-2-check-2026-12-23.md`. §§1–2, 4 and 5 were read by "Encode BREP β on cells and telescopes" (2026-12-23): they hold, with three gaps in §2, which are filled below. §6 is checked in `reviews/lemma-n-check-2026-12-23.md`. Continues `uniform-kernel-from-literature.md` §2.1. **In the spec since 2026-12-23:** (S) is the rule (shape), and (higher) is derived.*
 
 ## 0. Result
 
@@ -191,7 +191,7 @@ The cells ν are of type ≡, so they can be used on both sides of an arrow, and
 
 1. *Done:* Step 0.
 2. Step 1 is checked, and for the sources that are `lim` objects or lists also as terms. For the other sources: that an n-loop of cones is a cone with apex (W, Sⁿ), as terms, for each form of entry. For e : A × W → T the source is A × (W ⊗ Sⁿ), and for e : X ×_K W → T it is X ×_K (W ⊗ Sⁿ), where k is now a map out of W ⊗ Sⁿ.
-   For e : S(W) → T in general it is S(W ⊗ Sⁿ), and one needs S(W) ⊗ Sⁿ ≃ S(W ⊗ Sⁿ), as terms. For S(W) = |W| this says that |W| ⊗ Sⁿ is the free groupoid on W ⊗ Sⁿ, and `core-and-points-operations.md` §2C, "Higher cells", derives it (unchecked), using the core for maps only.
+   For e : S(W) → T in general it is S(W ⊗ Sⁿ), and one needs S(W) ⊗ Sⁿ ≃ S(W ⊗ Sⁿ), as terms. *Argument for these sources (unchecked).* A map (S(W), Sⁿ ▸ T) is a map S(W) → T/Sⁿ, so a structure of Δ′ on T/Sⁿ over W. An entry A ⊗ X → X on T/Sⁿ is a multimap (A, T/Sⁿ, Sⁿ ▸ T). For X ⊗ A the input A stands between, and Sⁿ is moved past it, since cells of type ≡ are central. For A × X and A ×_K X the same holds after (C1′). An inversion entry is about diagrams in T/Sⁿ, which are diagrams in T with an input Sⁿ. So a structure on T/Sⁿ over W is one on T over W ⊗ Sⁿ, which is a map S(W ⊗ Sⁿ) → T. For S(W) = |W| this says that |W| ⊗ Sⁿ is the free groupoid on W ⊗ Sⁿ, and `core-and-points-operations.md` §2C, "Higher cells", derives it (unchecked), using the core for maps only.
 3. *Done:* Step 2.
 4. Whether (S) follows from the rules of chapter 8 when arrows between multimaps are *defined* as multimaps with an input ⟦D¹⟧.
 5. Derivations that use (higher) with a chosen form of the cell of cones. They now get that cell up to ≡.

@@ -133,9 +133,9 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 
 This is the same defect that (coh-β) repairs for the coherence rule, and the repair is the same: say what the new cell is at an identity. The binder needs such a clause too. It is (C3) of `binder-representability.md` §2, that the cone cell along an identity is the identity.
 
-> **Lemma [argued, unchecked].** (nat-β) determines nat_c(h) for every signature Σ, every S and T, and every h.
+> **Lemma [argued; read by "Prove SUB's binder laws", no fault found].** (nat-β) determines nat_c(h) for every signature Σ, every S and T, and every h.
 
-*Proof.* Two candidates for nat_c(h) differ by a loop δ(h) at S(h) ; c[τ], a map S(A) → T(B), for h : (A, σ) → (B, τ).
+*Proof.* Add the second candidate as a second former nat′. Then δ := nat′⁻¹ ; nat is a term, and (nat) applies to it. δ(h) is a loop at S(h) ; c[τ], a map S(A) → T(B), for h : (A, σ) → (B, τ).
 1. Put A and σ into the context. Over it, let Σ_σ be the signature with carrier B and entries τ : Σ[B], h : A → B, and the cells h_d. Then δ is a cell over Σ_σ. Its source S(A) is over the context, and its target is T(B).
 2. (A, σ, 1_σ) is a structure of Σ_σ, and h is a morphism from it to (B, τ, h). At the entry h this is 1 ; h ≡ h. At an entry h_d it is that 1_σ composed with h is h, which is a coherence.
 3. (nat) one level up, for δ along this morphism, says that δ(h) is δ(1_σ) ; T(h), up to the squares of its ends. By (nat-β) δ(1_σ) is trivial. A trivial loop moved along cells is trivial. ∎
@@ -157,6 +157,13 @@ This is the same defect that (coh-β) repairs for the coherence rule, and the re
 3. Two cells ℓ, ℓ′ with the same ends are joined by W(ℓ) ; W(ℓ′)⁻¹. For the next level contract (ℓ′, m : ℓ ≡ ℓ′) in the same way, with W in place of k. And so on. ∎
 
 This is the usual argument that a type with a centre and a contraction is contractible at every level. It is about cells of type ≡. A directed cell between maps out of U is a map into [⟦D¹⟧, A] or out of ⟦D¹⟧ ⊗ U, and the lemma applies to the structure given there.
+
+**The type of a morphism is computed by a total program** (premise P2 of `decidability-new-kernel.md`). T(h) at a limit T needs, for each term u inside T, a cell that moves the ends along h. This cell is nat_u(h), one instance of the rule with u displayed. It is not built by recursion on u, so opaque definitions are no obstacle, and terms need no restriction. *It is not circular:*
+- For an entry d of Σ, the terms u inside its type are over the earlier part Σ_{<d}. So nat_u(h) uses h only as a morphism of Σ_{<d}, whose type comes earlier.
+- The type of nat_u(h) needs S′(h) and T′(h) for u : S′ → T′. S′ and T′ are entries' types in the cone of the limit T, so they are smaller than T. The terms inside them are treated in the same way.
+- So the program recurses on the pair (length of Σ, size of T), and stops.
+
+The coherence cell in (nat-β) is built with it: T(1) ≡ 1 at a limit T uses (nat-β) for the terms u inside T, which is an earlier instance.
 
 #### What naturality gives a user
 
@@ -192,7 +199,7 @@ Wanted, by the default to the most general version. The same rule gives them, as
 
 **To be checked before anything changes in the spec**
 1. (nat) at the last structure. **Read: it holds** (`reviews/first-or-last-structure-check-2026-12-23.md` §§1, 2), with last structures computed pointwise as the limit of a tower. Left there: packages for (full), the one coherence rule and the new descent operations, with "Prove the whole kernel sound".
-2. (nat-β): the lemma above, in particular step 2 at entries that are cells, and (nat) for the signature Σ_σ. The review determines nat_c(h) at last structures by another argument, for `lim` targets. The lemma needs no condition on T.
+2. (nat-β): the lemma above. **Read once: it holds.** A second reading is asked of "Review the conservativity reduction proof".
 3. The comparison with BREP. **Read: the rule contains BREP, and BREP with (C3) gives it back** (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6.1). The same review found a second loss without (nat): the type of a morphism has no clause for an opaque definition inside a signature.
 4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
 5. Lemma U and "Composites" above.

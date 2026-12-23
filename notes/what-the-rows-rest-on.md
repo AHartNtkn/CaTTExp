@@ -426,4 +426,5 @@ Use is not yet need. The third column names a model where the other rules hold a
 |---|---|
 | A reading of the data | done (`reviews/what-the-rows-rest-on-check-2026-12-23.md`), changes made |
 | The order of §2.3 | the Rocq threads named in §2.2 |
+| Rows D32, D33 and H3 were derived later. Add each to the script when its proof is counted as read | whoever counts it as read |
 | When a proof changes: change its line in `tools/row_dependencies.py`, run it with `--write` | whoever changes it |

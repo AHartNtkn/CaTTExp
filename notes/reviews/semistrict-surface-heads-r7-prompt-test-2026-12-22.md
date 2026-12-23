@@ -1,6 +1,6 @@
 # Full test of the prompt semistrict-surface-heads-r7
 
-*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger S66(c). Subject: `conjectures/outbox/semistrict-surface-heads-r7.md` as merged in PR 1888. Done without comparing notes with the second tester. Argument level.*
+*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger S66(c). Subject: `archive/conjectures/retired/semistrict-surface-heads-r7.md` as merged in PR 1888. Done without comparing notes with the second tester. Argument level.*
 
 **Verdict: NOT READY.** Q1 still has a cheap negative answer, because (f) does not exclude a test of literal equality (§1). One stated fact is false (§2). Q3 has a cheap negative answer in case (G) and no definite meaning in case (B) (§3). The definitions are not in the prompt, and one of them is summarised wrongly (§4). Q2, about 𝒦, is sound as a question. I found no new collapse in it (§5).
 

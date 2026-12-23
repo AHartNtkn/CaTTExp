@@ -890,6 +890,8 @@ The rule is (cells) : f : X → Y, Inv(Cell(f)) ⟹ Inv(f), with Cell(X) := last
 
 ## 15. Descent for maps in its finite form (2026-12-23, CCB) [argued, unchecked]
 
+*[2026-12-23: restated for the present rule in `descent-single-rule-soundness.md` §4. The two operations below are now (DESC-maps), a derived term, so this section is a check of its body in Gl.]*
+
 *The rule now has two finite operations in place of the levels k ≥ 1:*
 ```
 (DESC-po, maps)    Inv( Fib(F, F′)  →  Fib(F_B, F′_B) ×_{Map_A(j*E_B, k*E′_C)} Fib(F_C, F′_C) )          over B ⊔_A C

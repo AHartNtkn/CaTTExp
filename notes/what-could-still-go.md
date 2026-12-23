@@ -1,6 +1,6 @@
 # What could still go from the kernel
 
-*2026-12-23, ledger S109. By "Find what was smuggled into the kernel", at the coordinator's request. An audit of `spec/kernel-summary.md` after the first-or-last rule, (img) and (cells), and descent as two operations were in. It starts again from `wanted-results.md`, and does not take the choices of the same day as settled. Argument level, **unchecked**. I = ⟦D¹⟧. This thread proposed several of the present rules, so a reader should look hardest at §3.*
+*2026-12-23, ledger S109. By "Find what was smuggled into the kernel", at the coordinator's request. An audit of `spec/kernel-summary.md` after the first-or-last rule, (img) and (cells), and descent as two operations were in. It starts again from `wanted-results.md`, and does not take the choices of the same day as settled. Argument level, **unchecked** except §1.1, which holds (`reviews/a1-from-shape-check-2026-12-23.md`; it asks for one sentence in (shape)). I = ⟦D¹⟧. This thread proposed several of the present rules, so a reader should look hardest at §3.*
 
 Three questions for each rule: which wanted result fails without it; is it a case of another rule; is there a clause that exists only so that another clause can be stated?
 

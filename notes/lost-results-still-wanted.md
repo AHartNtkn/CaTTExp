@@ -25,7 +25,7 @@ Let Δ be a signature with sorts X₁, …, X_m, k ≥ 0. Suppose that:
 *Proof.* Write C_i := Core_k(X_i), with ι : C_i → X_i monic. A map from an (∞,k)-category to X_i factors through ι, uniquely.
 1. *Bases.* A composite C_i → X_i → B is a map to the same base, so C is over the bases of Δ, and over the other cores by the factorisation.
 2. *Operations.* The source F(C) is a finite limit of (∞,k)-categories, so it is one. So F(C) → F(X) → X_i factors through C_i.
-3. *Cells of type →.* S ⊗ ⟦Dʲ⟧ ≃ S × ⟦Dʲ⟧, since S is a groupoid on the left. That is a product of a groupoid and a j-category, so it is an (∞,k)-category, and the cell factors through C_i. Its boundary is the right one because ι is monic.
+3. *Cells of type →.* S ⊗ ⟦Dʲ⟧ ≃ S × ⟦Dʲ⟧, since S is a groupoid on the left (P(A, Dʲ) ≃ A × Dʲ, step 1 of Theorem 2 in `one-comparison-principle.md` §3, with `groupoid-on-the-left.md`; (C1′) is not used). That is a product of a groupoid and a j-category, so it is an (∞,k)-category, and the cell factors through C_i. Its boundary is the right one because ι is monic.
 4. *Cells of type ≡* lift along ι because ι is monic. Nothing is asked of their source. Inverse data on operations are operations and cells of type ≡.
 5. So C is a model and ι is a map of models. Initiality gives s : μΔ → C, and ι s ≡ 1 by uniqueness. ι is monic with a section, so it is an equivalence. ∎
 

@@ -1,6 +1,6 @@
 # A groupoid on the left commutes with everything
 
-*2026-12-23, "Extend classifiers and fibration colimits", at the coordinator's request. It answers point A-1 of `reviews/colimits-fibre-by-fibre-check-2026-12-23.md`, which Proposition A of `lost-results-still-wanted.md` needs for k ≥ 1. This is the mirror of Theorem C of `groupoid-on-the-right.md`. Argument level, unchecked. The conventions are those of that note: maps W → [I, C] are maps W ⊗ I → C, and maps W → I\C are maps I ⊗ W → C. A groupoid is defined by the datum that C → [I, C] is an equivalence, a statement about the last slot.*
+*2026-12-23, "Extend classifiers and fibration colimits", at the coordinator's request. It answers point A-1 of `reviews/colimits-fibre-by-fibre-check-2026-12-23.md`, which Proposition A of `lost-results-still-wanted.md` needs for k ≥ 1. This is the mirror of Theorem C of `groupoid-on-the-right.md`. Argument level. **Checked, and it holds** (`reviews/groupoid-on-the-left-check-2026-12-23.md`; points L1–L3 there are for the author). The conventions are those of that note: maps W → [I, C] are maps W ⊗ I → C, and maps W → I\C are maps I ⊗ W → C. A groupoid is defined by the datum that C → [I, C] is an equivalence, a statement about the last slot.*
 
 ## 0. Outcome
 

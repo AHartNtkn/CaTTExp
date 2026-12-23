@@ -44,3 +44,181 @@
 | Limits, function objects, ℕ, free objects, localisations, truncations, Core | 3 |
 | Disjoint coproducts, ΩS¹ ≃ ℤ, effective quotients, ℕ is a set, Yoneda, classifying objects | 4 with 3 |
 | Fully faithful and essentially surjective | 4 in the lax form, or 5 |
+
+## 2. Outcome of the comparison
+
+*Compared with `spec/kernel-summary.md` on main at 74df37ce8, and with the planned §6 in `sheet-section-6-draft.md`. "Planned" means that another thread already has the change in hand. "New" means that I did not find it proposed in the notes.*
+
+**Anthony's suspicion is right.** Most of what my set does not have was added so that some other rule could be stated or proved. About half of it is already planned to go. The comparison adds these, all unchecked:
+
+1. **The binder of BREP is not needed** (§4.1). Limits and initial models are enough. The binder was chosen on 2026-12-15 because it makes one schema out of two. Its price is a premise over a variable model, the cone rule, and a β rule that says every open term is natural in models. I found no wanted result that uses this. It is the largest accumulation left.
+2. **(coh′) and (coh) are one rule**, and its pattern can always be taken over a plain pasting context (§4.2).
+3. **The conditions on directed cells in (SLOT-coh) can go** (§4.3). Those instances come from the ordinary coherence rule by currying.
+4. **`trunc n` is one statement for all n**: a diagonal is invertible (§4.4).
+5. **Planar substitution is an instance of coherence** and needs no term former of its own (§4.5).
+6. **Bases are needed only where a source or a boundary uses the map to the base** (§4.6), and an apex that is a list is derivable (§4.7).
+
+**What my set lacked and the kernel needs:** the rule for free objects standing beside other inputs, called (shape) in the draft, (A1), (C1′), (img), and bases for images. §3 names the result that fails without each.
+
+## 3. Every item that my set does not have
+
+| On the sheet | Verdict | Reason, or how it is derived |
+|---|---|---|
+| **§2, §4** | | |
+| (coh) beside (coh′) | one rule | §4.2. **New** |
+| (coh-β) | needed | the comparison cell of that rule. Without it a term moved along refl need not be the term one started from: a closed loop in the circle is then joined to no power of the generator (`canonicity-one-coherence-rule.md` Prop. 1). Wanted: moving a structure along an equivalence and computing with the result |
+| types with other formers in (coh′) | needed | moving a structure along an equivalence, when its type mentions an opaque definition o. Nothing else gives o[a] ≡ o[b] from a ≡ b. For BREP's formers it could be derived from their universal properties |
+| (eqv) with two inverses | needed, my Rule 2 | with one inverse the data are not a property |
+| contraction list displayed in the term | needed | without it the comparison cell is ambiguous |
+| "a, b objects, arrows, or parallel multimaps, with t in the last gap" | unneeded clause | other gaps follow by currying (`gaps-and-invertible-cells.md`, Lemma (inner gaps)). It is a matter of typing: s ; t has to be a term |
+| pseudo, mix, gap squares, object data | definitions | no rule |
+| labels μ, `inv`, `ps`, `mix` | unneeded, planned | entries of type ≡ |
+| **§5** | | |
+| opaque definitions | no strength | unfolding removes them. Wanted for replacing a body without rechecking its uses |
+| **§6** | | |
+| (LIFT) as a schema with rows | unneeded | since the full image came in, one row is left. The draft drops the schema |
+| `lim` as a list of clauses | one clause, planned | a fixed object, a sort, or a limit whose targets are `lim` |
+| base models, d♭, d°, β♭, r° | needed in fewer cases | §4.6. Wanted: the full image, images, truncation of a family |
+| the free choice of s in d° | unneeded, planned | S(!) ; t_d |
+| table of extra conditions on labels | unneeded, planned | the value t_r has the type of r |
+| `grpd_k` and `⋆^{≤n}` on a sort, relative datum | unneeded as a clause | entries. With §4.4 they are the entries that say one map is invertible |
+| "X and μΔ carry a datum only when X is unbased …" | unneeded | a remark about which datum was declared |
+| filler tables, (FIL) | unneeded, planned | a cone is written as a context. Descent will have fixed arities (`descent-from-algebras.md` §3.2a), so it needs none either |
+| the program that computes shapes, in the trusted base | shrinks | what is left to compute is the type of a cell of model morphisms, "moved along the earlier cells". That is one instance of (coh) per entry, as the draft says. The exact term is open there |
+| the binder: Λ_Δ, π_σ, (BREP-cone), β over Γ, Δ | unneeded | §4.1. **New** |
+| "Φ = X_i" in (BREP-cone) | unneeded | goes with the rule |
+| (higher) | derivable, planned | `brep-without-higher-cells.md` §2, unchecked |
+| (shape), (shape-η), in the draft only | needed | it relates a directed cell between multimaps to a multimap with an input ⟦D¹⟧. Without it a limit says nothing about directed cells, so a comma object does not classify lax squares |
+| apex a list of objects | derivable | §4.7. **New** |
+| Img | an initial model | no rule |
+| (img) | needed | an object of a full subcategory has the property that defines it |
+| (gen) | needed, my Rule 5 | fully faithful and essentially surjective implies equivalence |
+| the condition on (img) that G → Core(L) is monic | needed | otherwise the core of the image is the image of G, not G |
+| **§7** | | |
+| transport and descent, absent now | needed, my Rule 4 | ΩS¹ ≃ ℤ and the other rows marked T in `wanted-results.md`. "Settle the kernel mark judgment" |
+| **§8** | | |
+| f ∘ ⟪L, g, R⟫ as a former | an instance of coherence | §4.5. **New** |
+| (SLOT-coh) as a rule | the same rule as (coh), over planar contexts | already said in chapter 8. The sheet still displays two |
+| directed cells only at a vertex with nothing to its right; linearity for them | unneeded | §4.3. **New** |
+| "all arrows in the last gap", with the exception for one multimap | needed only for identities | §4.3 |
+| no entry ≡ between objects in a planar context | needed | contracting it would identify two objects |
+| (A1) | needed | projections out of A ⊗ W, so ignoring an argument. In a closed monoidal theory whose unit is not terminal this fails |
+| (C1′) | needed | a natural transformation given by components and invertible squares is an arrow of A\ᵐB. Its label is written out as two entries |
+| **§9** | | |
+| P_m, fill, ctr, three cases | one definition | §4.4 |
+| **§10** | | |
+| the fixed bracketing of a leg's type | unneeded, planned | goes with the filler tables |
+
+### 3.1 The loose operations (A1) and (C1′)
+
+Both compare an object with a universal property on one side with one that has it on the other: the unit I with ⊤, and the pseudo quotient of ⊗ with ×. A universal property cannot give this, since it speaks about one side only.
+- *(A1) as a rule about lists.* It is equivalent to weakening, "from f : (Φ ▸ C) get (Φ, A ▸ C)", with its naturality. From I → ⊤ invertible, weakening is composition with A → ⊤ ≃ I. Conversely, weakening of x : ( ▸ I) gives a constant map κ_A : A → I, natural in A. κ_I and 1_I agree at x, so κ_I ≡ 1_I by uniqueness out of I. Then every g : A → I is ≡ g ; κ_I ≡ κ_A, and I is terminal. *Neither form is shorter.* The operation has no premise and no new term former, so I would keep it.
+- *(C1′)* is the only other statement of this kind. Whether descent or (gen) gives it is open. Its owner is named in §5.
+
+So these two are not a list that will grow by itself. There are two monoidal structures, and each has one comparison.
+
+## 4. The proposals
+
+### 4.1 Limits and initial models, without a binder
+
+```
+limits           ∀Φ : ⋆,  π : Φ(∀Φ)
+                 c : Φ(W)                              ⟹  Λc : W → ∀Φ,      π ∘ Λc ≡ c
+                 f, g : W → ∀Φ,  θ : π ∘ f ≡ π ∘ g     ⟹  u(θ) : f ≡ g,     π ∘ u(θ) ≡ θ
+initial models   μΔ : ⋆,  η : Δ[μΔ]
+                 σ : Δ[A]                              ⟹  rec_σ : μΔ → A,   rec_σ ∘ η ≡ σ, a cell of model morphisms
+                 h, h′ : η → σ model morphisms         ⟹  h ≡ h′, as model morphisms
+```
+The two have the same form: a universal structure, existence, uniqueness. Nothing is bound: every premise is over Γ. A cone Φ has its targets over Γ.
+
+- *Weaker than BREP, and derivable from it.* Limits are BREP with Δ empty. The second block is Proposition B.1 of `binder-representability.md`, derived there from BREP in ten lines.
+- *What is lost.* Put Λ_Δ c := c[μΔ, η] for c over Γ, Δ. Then β, that is rec_σ ∘ c[μΔ, η] ≡ c[σ], says that c is natural in models. For each particular term c the span translation gives a proof (Proposition B.3 there). As a rule for all c at once it is lost.
+- *(BREP-cone) is not lost:* h ∘ rec_σ is a model morphism, so uniqueness gives h ∘ rec_σ ≡ rec_τ.
+- *Uses.* I searched the spec and the notes on truncation, the cores and `grpd_k` for Λ over a signature. It occurs only where the operations of μΔ and their data are built, which η now gives. ℕ, lists, trees, colimits, free objects, truncations, localisations, ⊗, I and Img are used through η, rec and uniqueness in the spec. BREP with both Δ and Φ present has no wanted use (`why-primitive.md` §0). The constructions of `signatures-reduced.md` §1 and `generic-model-labels.md` are about the binder itself: the operations of μΔ come with η, and an entry of type ≡ gives its cell directly.
+- *Addition,* the example given for the binder: add is rec at the model (ℕ, n, suc) over ℕ, curried. This is the usual definition.
+- *Why it was decided the other way.* On 2026-12-15 the comparison counted schemata and the work needed for the limit form. It did not ask which result needs the limit form. By the standard set on 2026-12-23 that is the question.
+- *What it should make easier.* Soundness no longer needs that open terms are parametric. The open attempt on canonicity may still use the span translation, as a method of proof.
+
+### 4.2 One coherence rule
+
+```
+Δ contracts to Γ₀ by κ,   Δ ⊢ A a type of cells,
+Θ ⊢ps,   A₀ a type over Θ with SC,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ]           ⟹   coh_{Δ,A;Θ,A₀,ρ}[σ] : A[σ],   and (coh-β)
+```
+Against the present (coh′), Θ is an ordinary pasting context with no cell of type ≡. A₀ is built from variables and coherences, which may themselves be over contexts with cells of type ≡, provided their own types are again of this kind.
+- *CaTT's rule* is Δ = Θ with nothing contracted.
+- *The present (coh) at a pattern* (Θ, A₀) with cells of type ≡, contracting to Θ₀ by κ: take Δ := Θ, A := A₀, the pasting context Θ₀, the type A₀[κ], and ρ the identity.
+- *The present (coh′) at a pattern Θ with cells of type ≡:* put d := coh_{Θ,A₀}[ρ] : A[κ] over Γ₀, from the case before. Moving d along the contraction is induction, which uses the pattern "a disk, with the type of its top cell" (`invertible-cells-by-coherence.md` §4). That pattern has no cell of type ≡. The comparison cell is (coh-β) followed by "the composite of one cell is that cell".
+
+So there is one term former, one rule and one comparison cell. For planar contexts the same holds with "planar pasting context" for Θ.
+
+### 4.3 Directed cells among multimaps
+
+Suppose (SLOT-coh) is kept only for equal forests, so for cells of type ≡ and their arrows, with no directed cell in the context. I claim that the instances with directed cells are derivable.
+
+*Argument.* Let Θ₀ be a linear forest with one tree and directed cells only at vertices with nothing to their right.
+1. These vertices lie on the path from the root that always takes the last input. Write it v₀ : (L₀, y₁ ▸ Z), v₁ : (L₁, y₂ ▸ y₁), …, v_k. Each vᵢ carries a pasting diagram Θᵢ of cells.
+2. Curry the Lᵢ away. vᵢ becomes a map yᵢ₊₁ → Lᵢ\yᵢ, with y₀ := Z, and its cells become cells of maps. Apply L_k\…\Lᵢ₊₁\(–) to it. The results are k + 1 composable maps with the diagrams Θ_k, …, Θ₀.
+3. That is a pasting diagram over ΣΘ_k ∨ … ∨ ΣΘ₀, the ordinary contexts of (coh). Its device has the homs λΘ_k ⊗ … ⊗ λΘ₀, which is what the planar device gives for the same vertices. So the instance is one of (coh), curried back.
+4. The ends agree up to associativity and the β cells of the residuals, which are of type ≡. Move along them. ∎
+
+*This explains the condition.* "Nothing to the right" says that the Lᵢ can be curried away on one side, so that the vertices form one composable chain. It is a condition on when the derivation works, and it had been written into the rule.
+
+*What stays.* The identity 1_a and |c| at an inner gap are coherences over the multimap a alone, with no directed cell in the context. The exception for a disk in an inner gap also lets induction move a directed cell there. By §4.2 that needs the pattern "a disk in gap g". It follows by currying to the last gap, moving there, and currying back, but (coh-β) for it would then hold only up to a composite.
+
+*Not checked:* that currying acts on diagrams of every dimension by cells with the expected ends (it uses the derived (higher) for A\C), and step 4 in dimensions above 2.
+
+### 4.4 `trunc n` as one statement
+
+Let C_mC := [⟦Dᵐ⟧, C], and let P_{n+2}(C) be the object of parallel pairs of (n+1)-cells, with P₀ = ⊤ and P₁ = C × C.
+
+> **`trunc n`, n ≥ −2:** the map δ_n : C_mC → P_{n+2}(C), m := max(n, 0), that sends an m-cell x to the pair (1_x, 1_x), or to (x, x) at n = −1 and to the point at n = −2, is invertible.
+
+So the three cases become one Inv. For n ≥ 0 this map is in `truncation-descent-derivation.md`. That it can be the definition for all n is new.
+
+*Equivalent to the telescope of §9 for n ≥ −1.*
+- *From left to right.* Let u be an (m+1)-cell. For n ≥ 0 the pair (u, u) is ≡ to some (1_x, 1_x), so u is degenerate. This is the `grpd_{m+1}` datum. For n = −1 any two maps into C are joined, so [⟦D¹⟧, C] ≃ C. For a parallel pair (u, v), the cell (u, v) ≡ δ_n(x) contracts, and gives u ≡ v with the boundary fixed. This is the filler.
+- *From right to left.* The filler is invertible by `grpd_{m+1}`, so (u, v) ≡ (u, u). And u is degenerate for the same reason (n ≥ 0), or u is a point (n = −1).
+
+At n = −2 both sides say that C is contractible.
+
+*As entries of a signature:* s : P_{n+2}(X) → C_mX and ε : s ; δ_n ≡ 1. For n ≥ −1 this is enough, because δ_n has a retraction r, the source face, and so s ≡ s ; δ_n ; r ≡ r. At n = −2 the other side is needed: s : ⊤ → X and 1_X ≡ ! ; s.
+`grpd_k` is the same with d_X : C_{k−1}X → C_kX.
+
+### 4.5 Substitution of multimaps
+
+The composite of two maps f : A → B, g : B → C is written in two ways on the sheet: as the coherence of the pasting context (A, B, f, C, g), and as g ∘ ⟪f⟫. CaTT has only the first. Let a planar pasting context be allowed with the *operation* case at a type (X₁, …, Xₙ ▸ Z), for a linear tree with those inputs and that output in order. Then f ∘ ⟪L, g, R⟫ is the coherence of a tree with two vertices, a unary tree gives CaTT's composite, and the tree with no vertex gives the identity. No strength is added or lost. The two rules of §8 and the rule of §2 then differ only in which contexts count as pasting contexts. *To check:* that the heads allowed in patterns stay decidable in this form. They are now only variables and coherences, so the separate list of heads goes.
+
+### 4.6 When a signature needs a base
+
+Let Δ have a base model t, and suppose that no source and no boundary of an entry uses a map p : X → B to a base. Let Δ⁻ be Δ without the maps p, and without the components of entries whose target is an object over Γ. Those components are determined by the condition d°. The base model gives a model t⁻ of Δ⁻ on the carriers B. Then μΔ is μΔ⁻ with p := rec_{t⁻}, since an initial object of a category, with its map to t⁻, is initial over t⁻.
+
+So a base is needed only when an entry uses p. That happens for Img(g), whose operation d has the source (X × X) ×_{L×L} [⟦D¹⟧, L], for the image of a map, and for truncation of a family. A family by recursion, such as vectors over ℕ, needs none. *So bases stay, for the full subcategory.* This only shows where they are used, and I propose no change of rule beyond the planned one.
+
+### 4.7 The apex as one object
+
+Let c be a cone with the apex list (A, V). By (rec) out of A ⊗ V := μ(X, m : (A, V ▸ X)), its multimap entries become maps out of A ⊗ V, and its cells become cells between those, directed ones through (shape). This is a cone with apex A ⊗ V. Its Λ after m is the map wanted, and uniqueness follows from uniqueness on both sides. For the empty list use I. So "the apex may be a list" is a convenience. (higher) at the apex (W, ⟦Dᵏ⟧) is a case.
+
+*Order.* (shape) has to come first. It is stated with inputs A and B beside ⟦Θ⟧, so there is no circle.
+
+## 5. The set after the comparison
+
+| Kind | Rules |
+|---|---|
+| structure | contexts, substitution, definitions |
+| coherence | one rule with its comparison cell, over globular and planar pasting contexts |
+| equivalences | (eqv) |
+| universal objects | limits; initial models; (shape) |
+| comparisons | (A1), (C1′), (img), (gen) |
+| gluing | descent, in the form being worked out |
+
+This has the kinds of §1, with two corrections. One lifting statement became two of the same form, because a common schema needs the binder. And there are four comparisons where I expected at most one, each with its wanted result in §3.
+
+| To do | Owner |
+|---|---|
+| §4.1: decide between the binder and the two pure forms; go through the derived rules that use Λ over a signature | "Make the kernel uniform in CaTT style", with "Rewrite the kernel summary sheet" for the text |
+| §4.2, §4.5: the one rule | "Make the kernel uniform in CaTT style" |
+| §4.3: a check of the argument, above all currying in every dimension | "Settle chapter 8's multimap judgment" |
+| §4.4: chapter 9 §9.1 and the signature of ‖A‖ₙ | "Rewrite the kernel summary sheet" |
+| §3.1: (C1′) from (gen) or descent | proposed to "Verify the repaired inner interchange proof", which has (cen) |
+| An independent reading of §4 | requested from the coordinator |

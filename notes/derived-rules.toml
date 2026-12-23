@@ -382,10 +382,18 @@ proof = "notes/descent-is-effectivity.md"
 "DESC-maps" = "`universal-from-descent.md` proves it from (DESC) and (DESC-maps)"
 
 [[rule]]
+name = "glue-tr"
+proof = "notes/descent-one-rule.md"
+[rule.uses]
+"effective" = "By the two clauses G → S is a cocartesian fibration with ends E₀ and E₁."
+"universal" = "by Proposition 2 of that note for the fibration G."
+
+[[rule]]
 name = "effective⁻"
 proof = "notes/descent-is-effectivity.md"
 [rule.uses]
 "effective" = "This is (effective)⁺. At → any map over A is allowed"
+"glue-tr" = "and its transport is h."
 "DESC-maps" = "By (DESC-maps)⁺:"
 "universal" = "by (universal) at ≡"
 
@@ -394,7 +402,7 @@ name = "DESC"
 proof = "notes/what-could-still-go.md"
 [rule.uses]
 "effective" = "*Proof.* (DESC) is (effective), with ζ the cell of the pushout."
-"tr" = { in = "notes/descent-comparison-form.md", quote = "the canonical vertical comparison tr_c ⇒ h is invertible." }
+"glue-tr" = { in = "notes/descent-comparison-form.md", quote = "the canonical vertical comparison tr_c ⇒ h is invertible." }
 
 [[rule]]
 name = "DESC-maps"

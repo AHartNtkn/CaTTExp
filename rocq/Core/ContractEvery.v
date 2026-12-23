@@ -7,7 +7,7 @@
    them (definitions_conservative). B is any type of cells that arrows live over
    where an arrow |c| occurs, and any type of cells otherwise. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractInduction Core.ContractInverse Core.Definitions Core.ContractTable Core.InductionEvery Core.ArrowLaws Core.SameArrow Core.ArrowProperty.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractInduction Core.ContractInverse Core.Definitions Core.ContractTable Core.InductionEvery Core.ArrowLaws Core.SameArrow Core.ArrowProperty Core.ArrowInverse.
 Section Kernel.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Notation K := (named N).
@@ -50,8 +50,13 @@ Theorem kernel_arrow_onto G B a b c c' q : ok_ctx G -> has_arrows B = true -> ok
   ok_tm G q (eqv (arr B a b) (arrow_of cell B a b c) (arrow_of cell B a b c')) ->
   { p & { k & ok_tm G p (eqv (eqv B a b) c c') * ok_tm G k (eqv (eqv (arr B a b) (arrow_of cell B a b c) (arrow_of cell B a b c')) (arrow_cell cell B a b c c' p) q) }%type }.
 Proof. intros w h dB da db dc dc' dq. exact (arrow_cell_onto cell T rows name_refl unit_shape then_shape G B a w h dB da b c c' q db dc dc' dq). Qed.
-(* Any two elements (c, h : |c| ≡ t) and (c′, h′ : |c′| ≡ t) of Inv(t) are joined. This is the first level
-   of Inv(t) being a property; that the joins are joined too is not proved here. *)
+(* From the type c ≡ c′ to the type |c| ≡ |c′|, with c′ a variable, the map |·| has an inverse on both sides *)
+Theorem kernel_arrow_cell_inverse G B a b c : ok_ctx G -> has_arrows B = true -> ok_ty G B -> ok_tm G a B -> ok_tm G b B -> ok_tm G c (eqv B a b) -> let n := len G in
+  { g & { k & { h & ok_tm (images cell G B a b c) g (eqv (eqv B a b) c (var n)) *
+    ok_tm (images cell G B a b c) k (eqv (eqv (arr B a b) (arrow_of cell B a b c) (arrow_of cell B a b (var n))) (arrow_cell cell B a b c (var n) g) (var (S n))) *
+    ok_tm (cells G B a b c) h (eqv (eqv (eqv B a b) c (var n)) (subst_tm g (put G (var n) (arrow_cell cell B a b c (var n) (var (S n))))) (var (S n))) }%type } }.
+Proof. intros w h dB da db dc. exact (arrow_cell_inverse cell T rows name_refl unit_shape then_shape G B a b c w h dB da db dc). Qed.
+(* So any two elements (c, h : |c| ≡ t) and (c′, h′ : |c′| ≡ t) of Inv(t) are joined. *)
 Theorem kernel_inverse_property G B a b t c h c' h' : ok_ctx G -> has_arrows B = true -> ok_ty G B -> ok_tm G a B -> ok_tm G b B -> ok_tm G t (arr B a b) ->
   ok_tm G c (eqv B a b) -> ok_tm G h (eqv (arr B a b) (arrow_of cell B a b c) t) -> ok_tm G c' (eqv B a b) -> ok_tm G h' (eqv (arr B a b) (arrow_of cell B a b c') t) ->
   { p & { k & ok_tm G p (eqv (eqv B a b) c c') * ok_tm G k (eqv (eqv (arr B a b) (arrow_of cell B a b c') t) (div cell (arr B a b) (arrow_of cell B a b c) (arrow_of cell B a b c') t (arrow_cell cell B a b c c' p) h) h') }%type }.
@@ -86,4 +91,5 @@ Print Assumptions kernel_induction_at_refl.
 Print Assumptions kernel_eqv_arrow.
 Print Assumptions kernel_same_arrow.
 Print Assumptions kernel_arrow_onto.
+Print Assumptions kernel_arrow_cell_inverse.
 Print Assumptions kernel_inverse_property.

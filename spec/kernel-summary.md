@@ -72,7 +72,7 @@ refl_a := coh at x ≡ x, over one generic cell x : B, at a : B
 |c|    := coh at x → y, over (x, y, c : x ≡ y)
 Inv(t) := (c : a ≡ b, d : |c| ≡ t)             for t : a → b, with d over the arrow type a → b (ends fixed)
 ```
-**Entries that state an inverse.** An entry of a signature, a datum or a cone that says a map or cell t is invertible takes one of three forms: (i) an element of Inv(t); (ii) two one-sided inverses with one cell each, s with t ∘ s ≡ 1 and s′ with s′ ∘ t ≡ 1, as in (eqv); (iii) one inverse s with one cell, when t is already known to be monic, so that the section is unique (the `grpd_k` datum, whose d_C is monic by `collage-rule.md` §5, Proposition 3, step 2). Never one map s with both cells t ∘ s ≡ 1 and s ∘ t ≡ 1: that is not a property, and an initial model then gets a free cell that is not there in the intended object (`notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`, P3). The derived inverse c⁻¹ of (DES-inv) with its two cancellations is not an entry, so it is not affected.
+**Entries that state an inverse.** An entry of a signature, a datum or a cone that says a map or cell t is invertible takes one of three forms: (i) an element of Inv(t); (ii) two one-sided inverses with one cell each, s with t ∘ s ≡ 1 and s′ with s′ ∘ t ≡ 1, as in (eqv); (iii) one inverse s with one cell, when t is monic, so that the section is unique. The kernel accepts (iii) for the map d_C of the `grpd_k` datum, which is monic by `collage-rule.md` §5, Proposition 3, step 2, and for δ_n of §9, which has a retraction. For any other t the entry displays the proof that t is monic. Never one map s with both cells t ∘ s ≡ 1 and s ∘ t ≡ 1: that is not a property, and an initial model then gets a free cell that is not there in the intended object (`notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`, P3). The derived inverse c⁻¹ of (DES-inv) with its two cancellations is not an entry, so it is not affected.
 - (coh′) is the only coherence rule. For Δ = Θ, A = A₀, with nothing listed and ρ the identity, its term is written coh_{Θ, A₀}[σ] : A₀[σ], and this case is called (coh). If Θ has no cells of type ≡, it is the rule of §2. The coherences in a pattern are of this case. The general case is for types A that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
 - **In SC,** a term of type ≡ and its arrow |c| have the value of an identity in 𝔉(Θ₀). A coherence over a context with cells of type ≡ has the value of its contraction.
 - **(eqv)** a and b are objects, arrows, or parallel multimaps, with t in any gap. l and r have type ≡.
@@ -117,8 +117,8 @@ A **model** of Δ on carriers A is a substitution σ : Δ[A/X]. A **model morphi
 
 *Abbreviations in a signature.*
 - d invertible, for one input: the further entries s, s′ : T → S, l : s ; d ≡ 1, r : d ; s′ ≡ 1.
-- `grpd_k` on a sort X: every cell of X of level ≥ k is invertible. For d_X : C_{k−1}X → C_kX of §4, the entries s_X : C_kX → C_{k−1}X and ε_X : s_X ; d_X ≡ 1. `grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is. On a sort X over B it is meant relative to p : X → B, and s_X has the source C_kX ×_{C_kB} C_{k−1}B. A map has a relative datum if it is the structure map of a sort that carries it, is invertible, has a `grpd_k` source, or is a composite of such maps.
-- `⋆^{≤n}` on a sort: the entries of `grpd_{max(n+1,1)}` and the filler of §9.
+- `grpd_k` on a sort X: every cell of X of level ≥ k is invertible. For d_X : C_{k−1}X → C_kX of §4, the entries s_X : C_kX → C_{k−1}X and ε_X : s_X ; d_X ≡ 1. `grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is. On a sort X over B it is meant relative to p : X → B, and s_X has the source C_kX ×_{C_kB} C_{k−1}B. A relative datum of any map p : S → T is likewise a pair (s, ε), and a term that uses it displays it. It is constructed for the structure map of a sort that carries it, for invertible maps, for maps with a `grpd_k` source, and for composites.
+- `⋆^{≤n}` on a sort: the entries s_X, ε_X of §9.
 
 X itself, and μΔ, carry an object datum m only when X is unbased or its base carries m.
 
@@ -134,7 +134,7 @@ r : u → v,   r : u ≡ v                         u and v parallel, built from 
                                                the target, with the natural maps below on the side of the apex, and by coherences
 ```
 A **source over the apex** is S(W) = μ(X; Δ′) where every entry of Δ′ has the target X and is *linear* or an *inversion*.
-- *Linear:* its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and A ×_K – over a groupoid K, with A and K over Γ. For A ×_K –, W is an object over K, by an earlier entry W → K of the cone and not of Δ′. When the factor is X, X is a sort over K.
+- *Linear:* its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and A ×_K – over a groupoid K, with A and K over Γ. For A ×_K –, the source displays the `grpd_1` datum of K, and W is an object over K, by an earlier entry W → K of the cone and not of Δ′. When the factor is X, X is a sort over K.
 - *Inversion:* for a globular pasting context Θ and a cell t : u → v of ⟦Θ⟧-diagrams in X, the pair c : u ≡ v, |c| ≡ t.
 
 When Δ′ has only the operation that makes S(W) one of W, (A, W, B), A × W, A ×_K W, the source is written in that way. The **natural maps** S(W) → S′(W) are: S applied to a map of parameters, the projections of ×, and the operations of Δ′.
@@ -190,7 +190,7 @@ The full sub-object is an initial model, and one rule (full), two operation symb
 ```
 Img(g) := μ( X over L;  j : G → X over g;  d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d′ ∘ c ≡ 1 )
           for g : G → L, G grpd_1;   c is the comparison, so Img(g) → L is fully faithful
-(full)    L, X : ⋆,  p : X → L with Inv(c_p),  G : ⋆ grpd_1,  g : G → L with Inv(G → G ×_{Core L} G),
+(full)    L, X : ⋆,  p : X → L with Inv(c_p),  G : ⋆ with s_G, ε_G (its grpd_1 datum),  g : G → L with Inv(G → G ×_{Core L} G),
           k : G → Core(X) with Core(p) ∘ k ≡ ⟨g⟩;   h : Img(g) → X its map by initiality      ⟹   Inv(k) ⟺ Inv(h)
           instances: (img) Inv(G → Core(Img g)), at X := Img(g);   (gen) Inv(Img(ι_B) → B), at X := L := B, G := Core(B)
 ```

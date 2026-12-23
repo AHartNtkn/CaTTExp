@@ -94,6 +94,23 @@ proof = "notes/kernel-without-marks.md"
 "S-conj" = { in = "notes/kernel-shortcuts.md", quote = "Move the mark along the coherence by (S-conj)." }
 
 [[rule]]
+name = "BREP-label"
+proof = "notes/generic-model-labels.md"
+[rule.uses]
+"BREP-intro" = "The operations of the generic model are defined by Λ"
+"BREP-β" = "Its image in the base is f[t] by β at t"
+"BREP-leg" = "L is over its base by the leg at t."
+"higher" = "implicit: Lemma 0 at k ≥ 1 lifts cells by Λ"
+"LIFT" = "the rows of (LIFT), with the ends corrected by β"
+"FULL-uni" = "(FULL-uni) asks for Inv(c_w) over Γ, w"
+"FULL-pr" = "Its image over Γ, w, Δ is invertible by (FULL-pr)"
+"path" = "the elements come from the witnesses `lift` and `data`"
+"DES-inv" = "Let e be an inverse of d over Γ, Δ, and e♭ an inverse of the base part"
+"INV-fac" = "r is invertible over Γ, Δ, so r ∘ S(π) is, by whiskering."
+"S-conj" = "By (S-conj) and Lemma 1, r_L is invertible."
+"positive contexts" = "because an entry carries a label only if its base part does"
+
+[[rule]]
 name = "S-conj (cylinders)"
 proof = "notes/cylinder-induction.md"
 [rule.uses]
@@ -722,7 +739,7 @@ proof = "notes/truncation-descent-derivation.md"
 "GRPD-intro-rel" = "(GRPD-intro-rel); (O-colim); fibrewise homs over ℕ"
 "O-colim" = "(GRPD-intro-rel); (O-colim); fibrewise homs over ℕ"
 "O-init-g at k = 1" = "INIT with one sort over ℕ, and ℕ itself"
-"BREP-leg" = "(i) the r of the generic model is `inv`, by (BREP-mark)"
+"BREP-label" = "(i) the r of the generic model is `inv`, by (BREP-mark)"
 "OP-inv" = "its image under y, i ∘ ι or h ∘ ι^S_ℕ is `inv` by (OP-inv)"
 
 # ================================================================ proposals

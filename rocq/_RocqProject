@@ -89,6 +89,7 @@ Kernel/BrepNatural.v
 Kernel/BrepResults.v
 Kernel/BrepFuel.v
 Kernel/BrepDerived.v
+Kernel/FunPasting.v
 Kernel/EndsIota.v
 Kernel/Full.v
 Kernel/FullMark.v

@@ -1,10 +1,10 @@
 # Which rules of the kernel are really primitive
 
-*2026-12-23, ledger E32. By "Check the strict inner interchange proof", at the coordinator's request. It takes `spec/kernel-summary.md` as it stands, and assumes the reductions now being read: (LOC-fib) derived, and marks replaced by the type t ≡ u (S101). It builds on `reviews/kernel-smuggling-review-2026-12-22.md` and `kernel-shortcuts.md`. By hand, argument level, **unchecked**.*
+*2026-12-23, ledger E32. By "Check the strict inner interchange proof", at the coordinator's request. It takes `spec/kernel-summary.md` as it stands, and assumes the reductions now being read: (LOC-fib) derived, and marks replaced by the type t ≡ u (S101). It builds on `reviews/kernel-smuggling-review-2026-12-22.md` and `kernel-shortcuts.md`. By hand, argument level. **§§2–4 checked** in `reviews/primitive-rules-s2-4-check-2026-12-23.md`: correct, with P1–P3 applied; the last part of §4 (sheaf models) was added after that reading and is unchecked. §§1 and 5 are unchecked (§§5.1–5.5 are new on 2026-12-23).*
 
 **New here:**
 1. **(GLB) on the left parameter is derivable** (§2), from (tr-lift), (G-abs) and one certificate. If (CONN) is kept, no form of (GLB) is left in the kernel.
-2. **(A1) follows from (a′)** (§3). So one of the two goes.
+2. **(A1) follows from (a′)**, and (a′) from (A1) with (CEN) (§3). So one of the two goes: (a′).
 3. **(G-abs) does not follow from the rules without (tr-lift) at general χ:** a model separates them (§4). With that rule the question stays open.
 
 ## 1. The list
@@ -33,8 +33,8 @@
 | rules at v = − | unknown | `kernel-duality.md`. D is a symmetry of the rules, but that a rule at v = − follows from v = + is not known |
 | multimaps, planar substitution, (SLOT-coh) | independent | Theorem N of `chapter8-brep.md`: no unary statement gives A\C |
 | (SLOT-coh⊗) | removable | with Claim H (S96) |
-| **(A1)** | **derivable from (a′)** | §3 |
-| (a′) | derivable, from (CEN) | `residual-beta-gap.md` §3.4. Whether that derivation reads (A1) decides which of the two stays |
+| **(A1)** | independent, unless (a′) is primitive | §3 |
+| (a′) | derivable, from (CEN) and (A1) | `residual-beta-gap.md` §3.4, §3 below |
 | (C1′) | unknown | it says that × is a localisation of ⊗. C2 over a point is the same statement. Its first case, W = ⟦D¹⟧, is the smallest open one |
 
 ## 2. (GLB) on the left parameter
@@ -42,6 +42,10 @@
 > **Claim.** Let θ : f ⇒ g be an n-cell between maps W → Z, W arbitrary. Suppose that θ ▹ a is `inv` for a generic a : ⊤ → W, and for a generic a : ΣA → W with A : ⋆ generic. Then θ is `inv`, by evidence.
 
 This gives the left half of (GLB). For t : (A, W′ ▸ Z), take θ := the square of t at the universal arrow of A and a generic arrow of W′, curried on the right, so that it is a family over [I, A] in the last gap. The two premises are X := ⊤ and X := ΣA. No groupoid parameter U is needed.
+
+*The translation in full.* (MIX-intro) has its square over X ⊗ D² ⊗ Y. The parameter Y and the arrow b stay generic, and Y is curried into the target. A generic X ⊗ I → A is a map X → [I, A], so X := ⊤ and X := ΣA′ are the two premises. With a premise at X := U the source clause gives the same, so (GLB-Σ) as stated implies both. The mark that comes out is read through (×-out) as before.
+
+*Dimension n ≥ 2.* (tr-cc) speaks of 2-cells between maps. So precompose θ with the collapse D¹ ⊗ Dⁿ⁻¹ → Dⁿ. This gives a 2-cell between maps W → [⟦Dⁿ⁻¹⟧, Z]. It is `inv` iff θ is, by (LIFT-inv) for the cotensor, and it satisfies the premises if θ does. Below, n = 1 in this sense.
 
 *Why it is not immediate.* Over fixed points x, y of W, the second premise gives everything at once: take A := Hom_W(x, y). The difficulty is that the ends move with the parameter (`detection-rules.md`: "for moving ends one meets the same question one level up"). The tower of `dist` answers this. After one step it tests naturality only along cells that are vertical over the pair of ends, so the ends stop moving.
 
@@ -66,7 +70,11 @@ This gives the left half of (GLB). For t : (A, W′ ▸ Z), take θ := the squar
 | **(CONN)** | (GLB) on both sides | two closed marks, and no premise with restricted parameters. The better one |
 | (GLB) on the right | (CONN), (GLB) on the left | `connection-marks.md`. But step 1 here needs the minimum connection, so the order must be: right (GLB), connections, then this claim |
 
-So the change proposed in `connection-marks.md` should wait until this claim is read.
+**Decision: keep (CONN) and drop (GLB) on both sides** (recommended by the check, and I agree). `connection-marks.md` stays as a theorem: right (GLB-Σ) implies the two marks. No rule changes because of it. Both cannot go by these arguments, since step 1 needs the mark of min, and its other source, the target clause at (1, 1), comes after (EQ-pt).
+
+**Uses of the left form that the claim covers:** `eq-pt-derivation.md` Step 4; (GRPD-intro-rel) (E27); `grpd-k-cotensor.md` item G (iv); `k-core-closure.md` K1, whose citation of (SUB-uni) is stale, since SUB is no longer a rule.
+
+**Open (Q):** is the mark of min derivable without (CONN) and without (GLB)? A disproof needs a model.
 
 **What to check hardest.**
 1. The verticality in the template: that the hom fibrations of p over T have as their test cells exactly the cells of V over identities of T.
@@ -75,12 +83,16 @@ So the change proposed in `connection-marks.md` should wait until this claim is 
 
 ## 3. (A1) from (a′)
 
-I is the unit, with u : ( ▸ I), and tt : ( ▸ ⊤) is the image of u under I → ⊤. Suppose that κ₁ : C/⟦D¹⟧ → [⟦D¹⟧, C] is `inv`, where the legs over the two objects evaluate at the points 0 ∘ tt, 1 ∘ tt : ( ▸ ⟦D¹⟧).
-1. Take C := I. The degenerate arrow I → [⟦D¹⟧, I] lifts through κ₁. It gives c : (I, ⟦D¹⟧ ▸ I) with c ∘ (1, 0 ∘ tt) ≅ 1_I.
-2. Put r := c ∘ (1, 0) : (I, ⊤ ▸ I) and s := r ∘ (u, 1_⊤) : ⊤ → I. Then s ∘ tt ≅ c ∘ (u, 0 ∘ tt) ≅ u.
-3. I → ⊤ → I sends u to u, so it is ≅ 1_I, by the uniqueness of the initial model I. ⊤ → I → ⊤ is ≅ 1, since ⊤ is terminal. ∎
+Write 𝟙 for the BREP unit μ(X, x : ( ▸ X)), with u : ( ▸ 𝟙), and tt : ( ▸ ⊤) is the image of u under 𝟙 → ⊤. Suppose that κ₁ : C/⟦D¹⟧ → [⟦D¹⟧, C] is `inv`, where the legs over the two objects evaluate at the points 0 ∘ tt, 1 ∘ tt : ( ▸ ⟦D¹⟧).
+1. Take C := 𝟙. The degenerate arrow 𝟙 → [⟦D¹⟧, 𝟙] lifts through κ₁. It gives c : (𝟙, ⟦D¹⟧ ▸ 𝟙) with c ∘ (1, 0 ∘ tt) ≅ 1_𝟙.
+2. Put r := c ∘ (1, 0) : (𝟙, ⊤ ▸ 𝟙) and s := r ∘ (u, 1_⊤) : ⊤ → 𝟙. Then s ∘ tt ≅ c ∘ (u, 0 ∘ tt) ≅ u.
+3. 𝟙 → ⊤ → 𝟙 sends u to u, so it is ≅ 1_𝟙, by the uniqueness of the initial model 𝟙. ⊤ → 𝟙 → ⊤ is ≅ 1, since ⊤ is terminal. ∎
 
-So (A1) is not a separate assumption beside (a′). In words: if arrows between maps are maps out of a cylinder, then an input ⊤ can be discarded, and so ⊤ is the unit. If (a′) is itself derived with the help of (A1), then (A1) stays and (a′) goes.
+So (A1) is not a separate assumption beside (a′). In words: if arrows between maps are maps out of a cylinder, then an input ⊤ can be discarded, and so ⊤ is the unit.
+
+**Which one stays: (A1).** The derivation of (a′) from (CEN) uses (A1). It builds the inverse of κ_n from a map ⟦Dⁿ⟧ → L\C, by INIT. The data of ⟦Dⁿ⟧ are points ⊤ → X, so INIT asks for (L, ⊤ ▸ C) where a map (L ▸ C) is given. That is the unit row at ⊤. So with (CEN), (a′) goes and (A1) stays, and one cannot remove both this way.
+
+*(A1) alone is a real assumption.* Take families of ω-categories indexed by a non-trivial discrete monoid M, with the Day convolution of the Gray tensor. The unit is concentrated at the neutral element, and ⊤ is not. With shapes built on the unit, the closed structure and its coherences hold, and (A1) fails.
 
 ## 4. A model that separates (G-abs)
 
@@ -94,6 +106,13 @@ So (A1) is not a separate assumption beside (a′). In words: if arrows between 
 
 So neither (G-abs) nor point detection follows from the other rules. **Open:** a model with (tr-lift) at every χ and without (G-abs), or a derivation. The two differ in kind: (tr-lift) says that a *property* holds for a family if it holds at points, and (G-abs) that *data* at points assemble. In the second, uniqueness is given by (G-abs) at k ≥ 1 and existence at k = 0. Only existence is at stake.
 
+**No model of this kind separates the two, at truncated G.** Let 𝒳 be an ∞-topos, read by global points, Γ : 𝒳 → Spaces with left adjoint Δ, and suppose Γ Δ S ≃ S for truncated spaces S. Suppose that (tr-lift) holds at every χ, with `dist` tested at points.
+1. *A monic G′ → G of groupoids that is onto on points is invertible.* Collapse G′ ⊗ I in G ⊗ I, as above. The arrow over G is `inv` at every point, so it is `inv`. It is `inv` exactly over G′. So G′ ≃ G.
+2. *A truncated f : G′ → G with Γf invertible is invertible.* By induction on the truncation level: the diagonal of f is less truncated and Γ inverts it, so it is invertible, f is monic, and step 1 applies.
+3. Take f : Δ Γ G → G, for G truncated. Γf is invertible, so G ≃ Δ Γ G. A family of data over the points of G is then a map out of G, which is (G-abs).
+
+So a model with (tr-lift) and without (G-abs) has to be of another kind, or has to fail at untruncated G. The argument is not a derivation, because Δ Γ G is not an object that the kernel can form.
+
 ## 5. FULL
 
 Let c(x) be tested by `inv`. Write G ⊆ Core(L) for the locus where c is `inv`. If c is a family over Core(L), by (G-abs), then G is a limit. The full image of G → L is an initial model:
@@ -105,18 +124,49 @@ The entries are allowed: d has a `lim` source, and its base part is an identity.
 - (FULL-lift) holds, by full faithfulness.
 - (FULL-uni) holds, by (EQ-pt) for J ×_L W → W.
 - **(FULL-mark) is missing:** that every point of J comes from G. The condition on c is not stable along arrows of L, so induction over J does not give it.
-- (EQ-pt)'s own derivation uses FULL twice: for predicates on I, and for the object V of its formula (4). In the second the family is pseudo, so V should be the pullback along the fully faithful map D → [I, D]^♮. In the first, (DESC₁) at the two vertices should do.
 
-So FULL is not known to be derivable. The question left is one statement about points of a full image.
+**5.1 (EQ-pt) needs only one statement from FULL** [2026-12-23, argument level, unchecked]. The derivation (`eq-pt-derivation.md` §4) uses FULL twice.
+
+*The object V of formula (4) is a limit.* Let D := [I, Y]^♮, and let ρ be the family of arrows ρ_d f : R_d f → f over I × D, read as a map ρ̂ : I × D → [I, D]. Put
+
+    V := (I × D) ×_{ρ̂, [I, D], σ*} D,      σ* the constant arrows.
+
+ρ factors through a product, so it is ps. Steps 1–3 of Proposition 3 in `collage-rule.md` §5 then apply, and they use neither FULL nor (EQ-pt), which enters only at step 5:
+- a map h into I × D lifts to V iff (h ; ρ) is `inv`, for every source of h;
+- V → I × D is monic and fully faithful.
+
+So V has the mark at maps by construction. The rest of the proof of (4) is unchanged. The fibre at 0 is Y, the fibre at 1 is D, and R_d f lies in V because min(d, min(d, t)) ≅ min(d, t). Since the mark is at maps, Step 1 is no longer needed in (4).
+
+*Formula (1).* The other use is
+
+> **(Ends)** for a generic b : ⊤ → I, the map (⊤_b ×_I ⊤₀) ⊔ (⊤_b ×_I ⊤₁) → ⊤ is `inv`. That is, every point of I is one of its ends.
+
+(1) is used at Step 5, item 3, and Lemma 4 of `collage-rule.md` §4.1 uses the same statement. No other use of FULL in the derivation remains. So (EQ-pt) follows from (Ends) and the rules other than FULL.
+
+**5.2 (Ends) is an instance of (FULL-mark).** Take L := I and G := ⊤ ⊔ ⊤ → Core(I), the two ends. G is monic over Core(I), because the ends are monic and disjoint (`collage-rule.md` §4.1, Lemma 4, step 2, without FULL). Let J → I be the full image of G.
+1. Both ends lift to J. The arrow between them lifts by full faithfulness. So the recursion of I gives r : I → J, and I → J → I is ≅ 1 by the uniqueness of the recursion.
+2. J → I is fully faithful, hence monic, without (EQ-pt). A monic map with a section is `inv`. So J ≃ I.
+3. (FULL-mark) for J says that every point of J comes from G. So every point b of I comes from ⊤ ⊔ ⊤. The coproduct splits ⊤ along it, and this is (Ends). ∎
+
+**5.3 Result.** The order is: (FULL-mark) for full images of monic G → Core(L), then (Ends), then (EQ-pt), then (FULL-uni). There is no circle. So, for tests by `inv` whose locus G is an object over Core(L), and given the other rules, FULL is equivalent to
+
+> **(FULL-mark)** Let G → Core(L) be monic, and J → L the full image of G → L. Then every generic point of J comes from G.
+
+In the other direction, apply FULL to the test "the fibre of G over x → ⊤ is `inv`". That gives a full sub-object to which J maps, so its points come from G.
+
+**5.4 What is not covered.** FULL also takes tests by other marks (`cocart`, `cart`). There G must be the object of the data over Core(L). It is not shown that this is a limit, since the data has infinitely many levels.
+
+**5.5 Can (Ends) be derived directly?** Not found. By (2), a map c : U → I carries the same information as the part U₁ → U over the end 1. (Ends) says that U₁ is a decidable part of U when U is a groupoid. Transport and descent along fibrations over I see U₁ and U₀ separately, and gave me no map U → U₀ ⊔ U₁. With the parts of I below and above c, I get only that U cannot miss both parts, which is weaker. Any derivation must use (G-abs) or something like it. In ω-categories over S := D¹, with points read as sections over S, the identity of S is a point of I that is not an end. (G-abs) fails there too, since {0} → S is a groupoid without points. So this does not separate FULL from (G-abs).
 
 ## 6. What to do next, in order
 
 | Item | Owner |
 |---|---|
-| A reader for §§2–4 | requested from the coordinator |
+| (Q) of §2 | this thread |
+| The last part of §4, and §5 | a reader is needed; requested from the coordinator |
 | (G-abs) given (tr-lift) at every χ | this thread |
 | (GLB) and (CONN): one change of the spec once §2 and `connection-marks.md` are read | "Derive groupoid marks from the core" |
-| Whether (CEN)'s derivation of (a′) reads (A1) | this thread |
 | C2(⟦D¹⟧) from the rules, which would remove (DESC-univ) | "Extend classifiers and fibration colimits" (S59), proposed |
-| (FULL-mark) for a full image; (EQ-pt) without FULL | this thread |
+| (FULL-mark) for a full image, by proof or countermodel | "Find unbiased rules for the kernel" |
+| (Ends) without FULL, and the loci G for tests by `cocart` and `cart` (§5.4) | this thread |
 | (C1′) at W = ⟦D¹⟧ | this thread |

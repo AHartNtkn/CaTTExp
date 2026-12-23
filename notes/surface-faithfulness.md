@@ -1,6 +1,6 @@
 # What the surface may identify, and why it adds nothing to the kernel
 
-*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", at the coordinator's request. Ledger S66, S99, S101. This is the one statement of the result. The proofs are in the notes cited in §4, and `conservativity-reduction.md` is the history of the search for them. All of §1.1 and §3 has been read by another thread. Changed after the first version: an index context is compared literally, and the surface puts it in a normal form first (§1.1), so Theorem G is no longer an input.*
+*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", at the coordinator's request. Ledger S66, S99, S101. This is the one statement of the result. The proofs are in the notes cited in §4, and `conservativity-reduction.md` is the history of the search for them. All of §§1.1, 1.2 and 3 has been read by another thread. Changed after the first version: an index context is compared literally, and the surface puts it in a normal form first (§1.1), so Theorem G is no longer an input.*
 
 ## 0. In short
 
@@ -8,7 +8,7 @@ The surface lets a user treat two expressions as the same if they differ only by
 
 > **Claimed theorem.** Every surface derivation gives a kernel derivation of the same judgment, by inserting invertible cells. Any two ways to insert them agree up to an invertible cell, in every dimension. So the surface proves nothing new, and it hides no choice.
 
-**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). Every part has been read by at least one other thread. Almost nothing is machine-checked. Nothing except the unfolding of opaque definitions is machine-checked.
+**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). Every part, and every input of §4, has been read by a thread other than its author. Only the unfolding of opaque definitions is machine-checked.
 
 Interchange is never identified. That would be wrong already in dimension 3 (`surface-conservativity.md`, Proposition 4.6).
 
@@ -18,7 +18,7 @@ Interchange is never identified. That would be wrong already in dimension 3 (`su
 
 A *word* is built from variables, identities, composition and whiskering.
 
-> **Definition.** ≈ is the smallest equivalence relation on expressions typed in T_≈ that is stable under substitutions typed in T_≈, contains (i) and (ii), and is a **typed congruence**: F(a) ≈ F(a′) for every former F, when a and a′ are ≈ in every argument, both sides are typed, and their types are ≈. One more clause makes ≈ exact for pure terms: **(i′)** two pure terms over a context are ≈ if they have the same value in V_∞ (§3.1). By (i) and (ii) alone, ≈-related terms have the same value. Whether the converse holds is not known (point H1 of the second addendum to the reading). The proof below uses values only, so it covers (i′), and nothing depends on the answer. An elaborator may decide less. There are two exceptions. **An index context Θ and its filler table are compared literally**, and (BREP-cone) has the condition of point 2.
+> **Definition.** ≈ is the smallest equivalence relation on expressions typed in T_≈ that is stable under substitutions typed in T_≈, contains (i) and (ii), and is a **typed congruence**: F(a) ≈ F(a′) for every former F, when a and a′ are ≈ in every argument, both sides are typed, and their types are ≈. One more clause makes ≈ exact for pure terms: **(i′)** two pure terms over a context are ≈ if they have the same value in V_∞ (§3.1). By (i) and (ii) alone, ≈-related terms have the same value. Whether the converse holds is not known (point H1 of the second addendum to the reading). The proof below uses values only, so it covers (i′), and nothing depends on the answer. So ≈ may be larger on pure terms than the relation given by (i) and (ii). It still does not contain interchange: the list model of the answer on (A) and (U) satisfies every equation of V_∞, and separates E(a, a) from the identity (`archive/reviews/semistrict-surface-answers-2026-12-22.md` §2, "Consistency"). An elaborator may decide less. There are two exceptions. **An index context Θ and its filler table are compared literally**, and (BREP-cone) has the condition of point 2.
 > - **(i)** w ≈ w′ for words, each well typed in T, that are equal by
 >   - (A) associativity of ∗ₖ, for every k,
 >   - (U) units: 1 ∗ₖ x = x = x ∗ₖ 1, and a whiskered identity is an identity,
@@ -34,34 +34,38 @@ Four points that the older texts leave open or state differently:
 3. *Marks.* No clause of ≈ reads a mark.
 4. *Displayed premises.* Expressions record the premises of the rule that builds them (spec §1.1). This is needed for raw expressions to determine their types.
 
-### 1.1 Indexes are put in normal form [new, read: addendum of `reviews/surface-faithfulness-s3-reading-2026-12-23.md`]
+### 1.1 Indexes are put in normal form [read twice: addendum of `reviews/surface-faithfulness-s3-reading-2026-12-23.md`, and `reviews/surface-faithfulness-1-1-second-reading-2026-12-23.md`, repairs R1–R4 applied]
 
-An index Θ is closed: its boundaries are built from its own variables by coherences (FIL). So nothing in it can change under a substitution, and it can be normalised once, where it is written.
+An index Θ is closed: it is a context by itself, and its boundaries mention only its own variables. So nothing in it can change under a substitution, and it can be normalised once, where it is written. *Index* means the context Θ of a limit, a colimit, a transfor or descent data. BREP's signature Δ, the telescope of a universal clause and FULL's binder can mention parameters. They are not indexes, and this section does not apply to them (see points 2 and 4 above).
 
-> **Lemma N.** There is an operation nf on index contexts such that nf Θ is an index context of T with the same variables and marks, each boundary of nf Θ is ≈ to that of Θ, by (i′), and **Θ ≈ Θ′ implies that nf Θ and nf Θ′ are literally equal.**
+For two indexes with the same variables and marks, write **Θ ∼ Θ′** if corresponding boundaries are ≈, with (i′). This is weaker than ≈ of §1, which compares indexes literally.
 
-*Proof.* Go through the variables in order. Let D be the part of nf Θ built so far. Its free algebra V_∞D is that of the same part of Θ, because the boundaries have the same values. By (P) (§3.1), every value of dimension m has a decorated lift to HD with a prescribed boundary over the boundary of the value. So one can choose, by recursion on the dimension, one lift L(v) for each value v, with boundary L(source v), L(target v), and L(x) = x at the variables. The next variable τ : w → w′ gets the type L(w) → L(w′). This is well typed, because w and w′ have the same boundary values. The result depends only on the values of the boundaries, and these are the same for Θ and Θ′. The condition in (FIL) holds, since lifts are built from coherences. *With multimap entries,* boundaries may also contain planar substitutions. These are atoms for V_∞. Their arguments are normalised first, by recursion on the nesting, and each ≈-class of such atoms is one variable of D. ∎
+> **Lemma N.** There is an operation nf on index contexts such that nf Θ is an index context of T with the same variables and marks, each boundary of nf Θ is ≈ to that of Θ, by (i′), and **Θ ∼ Θ′ implies that nf Θ and nf Θ′ are literally equal.**
 
-> **Surface convention.** The surface forms lim_Θ[θ], colim_Θ[θ], transfors and descent data over Θ stand for the kernel forms over nf Θ, with the one table of the elaborator.
+*Proof.* Go through the variables in order. Let D be the part of nf Θ built so far. Its free algebra V_∞D is that of the same part of Θ, because the boundaries have the same values. By (P) (§3.1), every value of dimension m has a decorated lift to HD with a prescribed boundary over the boundary of the value. So one can choose, by recursion on the dimension, one lift L(v) for each value v, with boundary L(source v), L(target v), and L(x) = x at the variables. The next variable τ : w → w′ gets the type L(w) → L(w′). This is well typed, because w and w′ have the same boundary values. The result depends only on the values of the boundaries, and these are the same for Θ and Θ′. The condition in (FIL) holds, since lifts are built from coherences. *Boundaries that are not pure.* An index is any finite context, so a boundary may contain formers applied to index variables, inverses of marked cells, and planar substitutions of multimap entries. Each maximal subterm that is not pure is an atom for V_∞. Its arguments are normalised first, by recursion on the nesting, and a nested index too. Then each ≈-class of such atoms is one variable of D, and marks are restored at the end, as in §3.1. ∎
+
+> **Surface convention.** The surface forms lim_Θ[θ], colim_Θ[θ], transfors and descent data over Θ stand for the kernel forms over nf Θ, with the one table of the elaborator. A construction that builds a new index or signature from Θ, such as the cocone signature of a colimit, a cone or a cylinder shape, is applied to nf Θ, and not normalised afterwards.
 
 - *The diagram θ needs no change.* Its entry at τ has a type that is ≈ to the one required by nf Θ.
 - *Limits and legs agree.* Let Θ have a cell τ with source f ◃ (α ∗ β), and let Θ′ have (f ◃ α) ∗ (f ◃ β) there. The user may write either. Both give the same limit and literally the same legs. Before, the limits were identified and the legs over τ were not, and the user had to write the comparison.
-- *What the user sees.* The type of the leg over τ is the one computed from L(f ◃ (α ∗ β)). L should be the split form, so that every leg type has one interchanger for each generator. It shows p_f interchanged with α and then with β. - *Splitting cells.* The type of a leg over a whiskered composite depends on how the index is written, with one interchanger or with two. §1.2 says who takes care of this. The user does not.
-- *Kernel terms over an index that is not normal* are still expressions of T_≈, and are compared literally in Θ. An equivalence lim_Θ[θ] ≃ lim_{nf Θ}[θ] is a term of T (`r222-full-kernel.md` §4.8).
+- *What the user sees.* The type of the leg over τ is the one computed from L(f ◃ (α ∗ β)). L should be the split form, so that every leg type has one interchanger for each generator. It shows p_f interchanged with α and then with β. 
+- *Splitting cells.* The type of a leg over a whiskered composite depends on how the index is written, with one interchanger or with two. §1.2 says who takes care of this. The user does not.
+- *Surface form and kernel form are two different expressions.* The surface form over Θ is an abbreviation, and unfolds to the kernel form over nf Θ. A kernel form over an index that is not normal is also an expression of T_≈. It is read as it stands, and compared literally in Θ. §2 is about unfolded expressions, so part 3 there holds without change. An equivalence lim_Θ[θ] ≃ lim_{nf Θ}[θ] is a term of T (`r222-full-kernel.md` §4.8).
 - *The table.* Nothing is asked of it except (FIL). The conditions (F1), (F2), (CL), (LF), (LF-χ) and T-1 of spec §5.4 served Theorem G only.
 - *For an implementation* L has to be computable. Lemma N does not need that.
 
-### 1.2 Cone entries are typed against the index as it is written [new, unread]
+### 1.2 Cone entries are typed against the index as it is written [read: addendum 3 of `reviews/surface-faithfulness-s3-reading-2026-12-23.md`, precisions S1–S3 applied]
 
 The kernel index is nf Θ. The user wrote Θ. The two shapes S(Θ) and S(nf Θ) differ by pure cells, and these can be put in once, where the index is declared.
 
-> **Written forms.** For an index Θ as written, let N_Θ be the substitution between the generic shapes S(nf Θ) and S(Θ) that a weak identity Θ ⇝ nf Θ gives (`r222-full-kernel.md` §4.8, step 2). The elaborator chooses it once for each written Θ. Then the surface has these defined forms, for an apex W and a diagram θ:
+> **Written forms.** For an index Θ as written, let N_Θ be the substitution between the generic shapes S(nf Θ) and S(Θ) that a weak identity Θ ⇝ nf Θ gives (`r222-full-kernel.md` §4.8, step 2). The elaborator chooses it once for each written Θ, **and N_Θ is the identity when nf Θ is Θ**. Then the surface has these defined forms, for an apex W and a diagram θ:
 > - Λ^Θ c := Λ_{nf Θ}(N_Θ[c]), for a cone c **over Θ**, so with the entry at τ : w → w′ typed by P(w)[c] and P(w′)[c];
 > - ℓ^Θ_τ := the entry at τ of N_Θ⁻¹[ℓ], the leg typed by P(w) and P(w′).
 >
 > The same for transfors, cocones and descent data.
 
 - *Nothing is hidden.* Λ^Θ and ℓ^Θ are abbreviations of kernel terms, and unfolding shows them. N_Θ depends on Θ only. It does not depend on c, on θ or on how the types of the entries were converted.
+- *β and η.* N_Θ⁻¹ is an inverse up to a fixed cell N_Θ⁻¹ ∘ N_Θ ≃ 1, chosen together with N_Θ. So the β and η cells of Λ^Θ and ℓ^Θ are those of the kernel composed with this cell. When Θ is normal they are the kernel's. The cell depends on Θ only, so it makes no loops.
 - *Theorem G does not come back.* It would be needed if an inserted cell depended on the type at which an entry arrives, since a type can be reached in two ways. Here the entry is checked against P(w)[c] by ≈, like every argument, and the one cell is added after that. ≈ does not contain any statement about N_Θ. In particular Λ^Θ c and Λ^{Θ′} c′ for two ways of writing one index are not claimed to be ≈.
 - *This replaces the restriction* that an entry's type has to be literally P(w)[γ].
 - *When a user can still meet the cell.* Only if one proof uses the legs, or the entries of a cone, of one limit in two ways of writing its index. The limits are literally equal, and so are the types of maps into them. The legs ℓ^Θ_τ and ℓ^{Θ′}_τ differ by one pure cell. A named definition of the limit fixes one way of writing.
@@ -106,7 +110,7 @@ The proof is an induction over the ≈-classes of atoms, in their order of forma
 
 Let D be a finite *pure computad*: a context whose types are pure terms. Loops, identity boundaries and compound boundaries are allowed. Let HD be its raw terms, and V_∞D the free algebra in which (A), (U), (D₀) and (ii) hold as equations. A *decorated* term is a raw term with a path in V_∞D to a given value.
 
-> **(P)** *Conditional on the inputs of the two answers that it combines, for (A), (U) and for (D₀) (rows 1 and 2 of §4).* For every finite D, HD → UV_∞D is a weak equivalence. So the decorated terms with a given value form a contractible space, also relative to a fixed boundary, and raw substitutions preserve decorations on the nose.
+> **(P)** *Conditional on AU, WD and the other inputs of rows 1 and 2 of §4, all on paper and read.* For every finite D, HD → UV_∞D is a weak equivalence. So the decorated terms with a given value form a contractible space, also relative to a fixed boundary, and raw substitutions preserve decorations on the nose.
 
 This is §§1–3.1 of the researchers' follow-up to round 6. It gives elaboration and coherence for pure expressions directly: an elaboration of a word is a decorated lift of its value.
 
@@ -221,7 +225,7 @@ So a certificate in T_≈ becomes a certificate in T, in the same stages. A chec
 
 | # | Input | Where | Read by | Status |
 |---|---|---|---|---|
-| 1 | (P) for (A), (U) | `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`, and the round-6 follow-up §§1–3.1 | "Verify the repaired inner interchange proof" (`semistrict-surface-heads-r6-response-check`) | argued, read |
+| 1 | (P) for (A), (U) | `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`, and the round-6 follow-up §§1–3.1 | "Verify the repaired inner interchange proof" (`semistrict-surface-heads-r6-response-check`) | argued, read. It rests on five inputs, each read by a thread other than its author (addendum 3 of `reviews/surface-faithfulness-s3-reading-2026-12-23.md`, §§3.1, 3.2, 3.5): AU, the follow-up's relative steps, the raw model structure for the variable rule, left properness, and fullness with Lemma 1.3 of `surface-conservativity.md` |
 | 2 | (P) for (D₀): the resolution is contractible | `whisker-distribution-resolution.md`, `reviews/whisker-distribution-resolution-recheck-2026-12-22.md` | "Review the conservativity reduction proof" | argued, read, with a brute-force test of the main theorem in 48 cases |
 | 3 | Collapse lemma | §3.1 here | "Check kernel derivations and research answers" (`surface-faithfulness-3-1-check-2026-12-23.md`) | argued, read, precisions applied |
 | 4 | Change of a parameter: (CYL-ind) and (C1)–(C5) | spec §3.9, `cylinder-induction.md` | "Build comparison cells for closed binders", and others | a rule of T, and derived cells. Read |
@@ -229,7 +233,7 @@ So a certificate in T_≈ becomes a certificate in T, in the same stages. A chec
 | 6 | FULL: moving the premise | `reviews/fu-full-sub-parameters-check-2026-12-22.md` | its author is the reader of the original | argued, read |
 | 7 | Change of the bound telescope of BREP | `r222-full-kernel.md` §3.6 | two readers | sketch, read. Its core is Agda-checked at the 1-truncated level |
 | 8 | Change of the diagram on an index | `r222-full-kernel.md` §3.5, and the first half of §4.9 | two readers each | sketch and argument, read, fixes applied |
-| 9 | Normal form of an index (Lemma N) | §1.1 here, from (P) | "Review the conservativity reduction proof" (addendum) | argued, read |
+| 9 | Normal form of an index (Lemma N) | §1.1 here, from (P) | "Review the conservativity reduction proof" (addendum) | argued, read twice |
 | 10 | Unfolding of opaque definitions | `rocq/Kernel/Names.v` | honesty review | **machine-checked** |
 | 11 | Assembly, with Lemmas 1 and 2 | §§3.4–3.5 here | "Review the conservativity reduction proof" (the same reading) | argued, read |
 | 12 | Computed types, and gap marks that move | §§3.3, 3.6 here | the same (addendum) | argued, read, repair M1 applied |
@@ -267,7 +271,7 @@ These are places where one note's conclusion was not quite the next one's hypoth
 | 2 | **The definition in the spec.** It should be the one of §1, with the literal index and the normal form | nothing fails, but notes can again use different relations | "Settle what the surface may identify" |
 | 3 | **Conditions on the table in spec §5.4,** (F1) to (T-1). Theorem F does not need them, and so not the search in dimension 3. They can go | they are superfluous, not wrong | "Settle what the surface may identify" |
 | 4 | **(Unit) for transfors at l ≥ 1.** *The statement as written is false,* and a repair is sketched in `layer-decomposition.md` §3. Not used any more | – | this thread, if Theorem G is needed again |
-| 5 | **A computable normal form L** for the elaborator | the elaborator accepts fewer pairs Θ, Θ′ as the same. Nothing unsound | "Settle what the surface may identify" |
+| 5 | **A computable normal form L** for the elaborator. The proposal is (NF′) of `conservativity-reduction.md` §11, which decides (i) and (ii) but not (i′). Its termination and critical pairs are owed | the elaborator accepts fewer pairs Θ, Θ′ as the same. Nothing unsound | "Settle what the surface may identify" |
 
 *Not open for this theorem:* the general question about unifiers, (S1) at a generic level, and coherence for arbitrary diagrams without a filler convention.
 

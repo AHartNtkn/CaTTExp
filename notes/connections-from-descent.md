@@ -1,6 +1,6 @@
 # The squares that fibrations need, from descent at →
 
-*2026-12-23, ledger S113. Thread "Verify the repaired inner interchange proof". Argument level, **unread**. I = ⟦D¹⟧, with arrow c : 0 → 1. A square is a multimap (W, I, I ▸ X).*
+*2026-12-23, ledger S113. Thread "Verify the repaired inner interchange proof". Argument level, **§§1, 2 and 4 read and correct** (`reviews/connections-from-descent-check-2026-12-23.md`, which also proves one of the two cancellation laws of §3 and reduces the other to one invertibility). I = ⟦D¹⟧, with arrow c : 0 → 1. A square is a multimap (W, I, I ▸ X).*
 
 ## 0. Outcome
 
@@ -60,6 +60,8 @@ Put H := Hom_I(0, 1), with the point c. There are two laws:
 - **(Q)** m⁻ followed by m⁺ in the last I is a square with both u-ends c and constant sides, so an arrow Q : c → c of H. The law says Q ≡ 1.
 - **(Q′)** m⁻ followed by m⁺ in the first I is a square with both sides c. The law says that it is c ∘ pr.
 
+> **(Q′) is proved** in `reviews/connections-from-descent-check-2026-12-23.md` §3 (unread), from the interchange cell of u with m⁻ read as an arrow of [I, I]. So P_u has a section for commas and T Y, and only (Q) is left. The review has another proof of item 1 below, which does not use that Fib is a property.
+
 *What I can show.*
 1. *Q is idempotent.* m⁺ and Q followed by m⁺ are both units u for 1_I that satisfy the entries of Fib. If Fib is a property, they are joined. Pasting m⁻ on, and using interchange, gives Q ≡ Q Q. So (Q) holds as soon as Q is invertible.
 2. *c is a lax zero object of H.* Substituting g : 0 → 1 in the first or in the second slot of m⁻, and bending with m⁺, gives cells g ⇒ c and c ⇒ g. `descent-comparison-form.md` §4 found the same. It does not make H contractible.
@@ -91,4 +93,4 @@ Propositions 1 and 1′ use u at one point, and j₀. So they do not depend on h
 | The entry "u pseudo" | "Settle the kernel mark judgment" |
 | The cancellation laws of §3a | attempted here, not proved. Settled if S113 (b) is assumed: "Settle chapter 8's multimap judgment" |
 | The square of a directed 2-cell | "Settle chapter 8's multimap judgment" |
-| A reading of §§1, 2, 4 | requested from the coordinator |
+| A reading of §§1, 2, 4 | done, `reviews/connections-from-descent-check-2026-12-23.md` |

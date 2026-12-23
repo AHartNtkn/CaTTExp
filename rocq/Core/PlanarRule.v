@@ -32,7 +32,7 @@ Definition view (k : pname) : option mm_name := match k with mmh m => Some m | _
 Section Generic.
 Context {K : Type} (rule_ : coh_name -> K) (same : K -> K -> bool) (view_ : K -> option mm_name).
 (* The heads a planar pattern may contain besides coherences *)
-Definition extra_with (k : K) : bool := match view_ k with Some (mm_list _) | Some (mm_psub _ _ _) => true | _ => false end.
+Definition extra_with (k : K) : bool := match view_ k with Some (mm_list _) | Some mm_nil | Some (mm_psub _ _ _) => true | _ => false end.
 (* The planar side condition on the contracted pattern: equal planar trees *)
 Definition planar_side_with (G0 : Ctx K) (A0 : Ty K) : bool := match A0 with
   | arr B s t | eqv B s t => slot_side view_ G0 (arr B s t)
@@ -82,4 +82,4 @@ Definition planar_table : table pname := {|
 
 (* The multimap rows are the same as in every table with Multimap.v's rows *)
 Lemma planar_has_mm m ix : m <> slot_coh -> term_rows pname planar_table (mmh m) ix = mm_rows mmh view m ix.
-Proof. intros ne. cbn. destruct m; [reflexivity|reflexivity|contradiction]. Qed.
+Proof. intros ne. cbn. destruct m; [reflexivity|reflexivity|reflexivity|contradiction]. Qed.

@@ -57,7 +57,6 @@
 
    Not here yet:
    - j ≥ 2, where s and t are cells and ∂ᵢ is the Gray boundary of ∂(1, j);
-   - j = 1 with inputs on both sides of I, which waits on refl in a middle gap (above);
    - joining Core/Kernel.v. The rows have the form a former of the kernel
      provides (names with a sound equality, rows over any K given
      injections), and ArrowExamples.v checks them in a table of their own. *)

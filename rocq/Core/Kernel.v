@@ -12,7 +12,8 @@
    or the planar condition (PlanarTree.v); the list former and planar
    substitution (Multimap.v); Structures.v; (shape) with inputs beside the shape
    (ShapeInputs.v; its rows are natural in ShapeNatural.v); (prod) at n = 0, (A1)
-   (Products.v; natural in ProductsNatural.v); descent (Desc.v); and definitions. Not yet: (img) and (cells)
+   (Products.v; natural in ProductsNatural.v); cones of operations on a list
+   (ConeLists.v; natural in ConeListsNatural.v); descent (Desc.v); and definitions. Not yet: (img) and (cells)
    (ImgCells.v), (tensor). The limits of BrepPhi.v and Cones.v are an
    older form and will not join (notes/port-scope.md N20 to N25).
 

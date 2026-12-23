@@ -408,6 +408,69 @@ impl Elab {
 
     /// Elaborate a closed context (coherence heads, diagrams): returns the
     /// context in level form and the names.
+    /// An entry n : (S⃗ ▸ T) of a first signature whose target T is `lim`
+    /// (no carrier inside a μΔ′) and not a carrier: the entries a map into
+    /// T consists of. A\F gives (A, S⃗ ▸ F) and n := [it]; F/A gives (S⃗, A ▸
+    /// F); a last Δ′ with one source S gives Δ′'s entries at W := S, named
+    /// n_e, and n := their lift. Returns n's term, or None to keep the entry.
+    fn lim_expand(&mut self, n: &str, ty: TyId, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>) -> R<Option<TmId>> {
+        let star = self.ck.st.star;
+        let Some((ins, out)) = self.ck.op_parts(ty).filter(|_| ty != star) else { return Ok(None) };
+        let car: Vec<VarId> = vs.iter().copied().filter(|&v| self.ck.st.vars[v as usize].ty == star).collect();
+        if matches!(self.ck.st.tmd(out), Tm::Var(v) if car.contains(v)) || !self.ck.st.mentions_var(out, &car) {
+            return Ok(None);
+        }
+        let mut push = |me: &mut Self, nm: &str, t: TyId, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>| -> R<TmId> {
+            if let Some(x) = me.lim_expand(nm, t, es, names, vs)? {
+                return Ok(x);
+            }
+            let v = me.ck.st.fresh_var(nm, t, Marks::default());
+            es.push(Entry { ty: me.ck.st.close_ty(t, vs), marks: Marks::default() });
+            names.push(nm.to_string());
+            vs.push(v);
+            Ok(me.ck.st.var(v))
+        };
+        match self.ck.st.tmd(out).clone() {
+            Tm::MM(Mm::LRes, v) if !self.ck.st.mentions_var(v[0], &car) => {
+                let mut i2 = vec![v[0]];
+                i2.extend(ins);
+                let t2 = self.ck.st.multi(i2, v[1]);
+                let x = push(self, n, t2, es, names, vs)?;
+                let t = self.ck.st.tm(Tm::MM(Mm::CutC(Row::L), vec![x]));
+                self.ck.infer(t)?;
+                Ok(Some(t))
+            }
+            Tm::MM(Mm::RRes, v) if !self.ck.st.mentions_var(v[1], &car) => {
+                let mut i2 = ins.clone();
+                i2.push(v[1]);
+                let t2 = self.ck.st.multi(i2, v[0]);
+                let x = push(self, n, t2, es, names, vs)?;
+                let t = self.ck.st.tm(Tm::MM(Mm::CutC(Row::R), vec![x]));
+                self.ck.infer(t)?;
+                Ok(Some(t))
+            }
+            Tm::Sg(SgK::Car(0), b2, a) if a.is_empty() && ins.len() == 1 => {
+                let Brep::Sig(true, es2) = self.ck.st.breps.get(b2).clone() else { return Ok(None) };
+                if es2.is_empty() || es2[0].ty != star || es2[1..].iter().any(|e| e.ty == star) {
+                    return Ok(None);
+                }
+                let nm2 = self.ck.st.brep_names.get(&b2).cloned().unwrap_or_default();
+                let mut vals = vec![ins[0]];
+                for (i, e) in es2.iter().enumerate().skip(1) {
+                    let et = self.ck.st.open_ty(e.ty, &vals);
+                    let sub = format!("{}_{}", n, nm2.get(i).cloned().unwrap_or(format!("{}", i)));
+                    let x = push(self, &sub, et, es, names, vs)?;
+                    self.bind(&sub, x)?;
+                    vals.push(x);
+                }
+                let t = self.ck.st.tm(Tm::Sg(SgK::Lift(0), b2, vals));
+                self.ck.infer(t)?;
+                Ok(Some(t))
+            }
+            _ => Ok(None),
+        }
+    }
+
     fn closed_ctx(&mut self, ctx: &[Binder], lim: bool) -> R<(Vec<Entry>, Vec<String>, HashMap<VarId, TmId>)> {
         let saved = std::mem::take(&mut self.scopes);
         self.scopes.push(HashMap::new());
@@ -890,6 +953,14 @@ impl Elab {
                         for n in &b.names {
                             let ty = self.ty(&b.ty)?;
                             let m = marks_of(&b.marks);
+                            // sheet §6: in a first signature an entry with a `lim`
+                            // target is notation for the entries of a map into it
+                            if !*last && m.is_empty() {
+                                if let Some(t) = self.lim_expand(n, ty, &mut es, &mut names, &mut vs)? {
+                                    self.bind(n, t)?;
+                                    continue;
+                                }
+                            }
                             let v = self.ck.st.fresh_var(n, ty, m);
                             let t = self.ck.st.var(v);
                             self.bind(n, t)?;

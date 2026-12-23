@@ -1,0 +1,16 @@
+-- Vignette 70 (rebuild item 4). `lim` targets as notation (sheet §6): in a
+-- first signature an entry n : (S⃗ ▸ T) whose target T is `lim` and not a
+-- carrier stands for the entries of a map into T: A\F gives (A, S⃗ ▸ F) and
+-- n := [it], F/A gives (S⃗, A ▸ F), and a last Δ′ with one source S gives
+-- Δ′'s entries at W := S, named n_e, with n := their lift.
+import "prelude.ktt"
+let top := Lim{ | }
+check "a map into A\\X is an entry (A, S ▸ X)" (A : *) : * := First{ (X : *) (z : top -> X) (d : X -> lres(A, X)) }
+check "into X/A" (A : *) : * := First{ (X : *) (d : X -> rres(X, A)) }
+check "twice" (A B : *) : * := First{ (X : *) (d : X -> lres(A, lres(B, X))) }
+check "into a last Δ′: a pair of maps into X" : * := First{ (X : *) (z : top -> X) (d : X -> Last{ (W : *) (l : W -> X) (r : W -> X) }) }
+check "the expanded entries can be named" : * := First{ (X : *) (z : top -> X) (d : X -> Last{ (W : *) (l : W -> X) (r : W -> X) }) (c : d_l == d_r) }
+let P (X : *) := Last{ (W : *) (l : W -> X) (r : W -> X) }
+check "the entry is the lift of its legs" : * := First{ (X : *) (z : top -> X) (d : X -> P(X)) (c : comp(d, ups(P(X); l)) == d_l) }
+fail "a leg into an object over Γ is the map to B, so a later leg into X needs its o cell" (A : *) : * := First{ (X : *) (d : X -> Last{ (W : *) (l : W -> A) (r : W -> X) }) }
+check "the lift of the expanded signature" (A B : *) (b : (A, B |> B)) : First{ (X : *) (d : X -> lres(A, X)) } -> B := liftS(First{ (X : *) (d : X -> lres(A, X)) }; B, b; X)

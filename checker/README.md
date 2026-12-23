@@ -192,8 +192,13 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   signature, p : X → B right after the carrier X (B over Γ) makes X a
   carrier over B: each later entry d ending in X is followed by o_d :
   d ; p ≡ w, and a cell r : u → v between such entries by o_r :
-  mv(r ▹ p; o_u, o_v) ≡ ω (vignette 69). Not yet: cells over X whose
-  ends are composites, and the surface `X : * over B`.
+  mv(r ▹ p; o_u, o_v) ≡ ω (vignette 69). An entry of a first signature
+  whose target is `lim` and not a carrier is notation: A\F gives an entry
+  (A, S⃗ ▸ F), F/A gives (S⃗, A ▸ F), and a last Δ′ with one source gives
+  its entries at W := S, named `n_e`; n itself is bound to the curried map
+  or the lift (vignette 70). Not yet: cells over X whose
+  ends are composites, the surface `X : * over B`, and cell entries with
+  `lim` targets.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

@@ -247,13 +247,36 @@ All are read and hold: nesting (`reviews/truth-values-nesting-reading-2026-12-23
 
 **Length, new, unread.** The [common finite stage condition](conjectures/outbox/truth-values-from-initial-algebras-length.md) in Known 4 of the second prompt fails for I = ℕ, starting with the two constants. One Grothendieck topos has an increasing sequence of finite-stage values without a common finite bound even locally. The first stationary stage there is ω₁. At every countable stage, the quotient taking a tuple to its existential join fails to remain a cover on taking the countable power. Varying the model rules out every fixed external well-founded set of stages. Even using the internal W-type of countably branching trees can fail. Its quotient forgetting the stage need not lift sequences (§7). This leaves open the existence of a sufficient index object in each pretopos of the question.
 
-*A follow-up question.* `conjectures/outbox/truth-values-from-initial-algebras-r2.md`: the general question, now with what a proof has to use (Theorem 10), what a countermodel cannot be (Theorem 11), and a second question, on how long the stages have to run. Read, and ready to send.
+*A follow-up question.* `conjectures/outbox/truth-values-from-initial-algebras-r2.md`. It was rewritten after the five notes of §4d. **Not to be sent before those are read, and the new version too.**
+
+## 4d. Five more notes on the first prompt
+
+*2026-12-23. They are being read by two other threads: [length](conjectures/outbox/truth-values-from-initial-algebras-length.md) and [null quotients](conjectures/outbox/truth-values-from-initial-algebras-null-quotients.md); [sequences](conjectures/outbox/truth-values-from-initial-algebras-sequences.md), [second stage](conjectures/outbox/truth-values-from-initial-algebras-second-stage.md) and [precision](conjectures/outbox/truth-values-from-initial-algebras-precision.md). What follows says what they claim.*
+
+| Claim | What it means here |
+|---|---|
+| The stages from ⊥ and ⊤ may stop first at ω₁, or later than any given ordinal, in a suitable topos | no fixed index object, given from outside, proves ¬D |
+| The stages along the internal object T of countably branching trees may not be closed under countable joins | the natural candidate inside the kernel fails too. An upper bound for indices does not help, as sequences of values do not come with sequences of indices |
+| A sequence of classes need not lift to codes, even if its join exists | the gap of §4 is real, and is not the same as a missing join |
+| No congruence on trees over ⊥, ⊤ with the join laws that separates ⊥ and ⊤ lifts sequences, in two models | the lifting criterion with no other leaves is not a way to prove ¬D |
+| Completeness of the quotient of Cauchy sequences needs one approximation per term | weaker than lifting, but it can fail as well |
+| The quotients of null objects form a topos | the candidate of §4b fails over every base |
+
+In all these models ¬D holds, since they have Ω. So none of this is evidence that the kernel cannot prove ¬D. It excludes proofs of a certain kind.
+
+**Does the rest of the kernel give another way?** The prompt speaks of sets. The kernel also has groupoids and directed objects, with (effective) for them. I looked for a use of them, and found one thing that is really more, and no proof.
+1. *Height alone does not help.* By Theorem 3 a nontrivial (∞,1)-category with colimits of sequences gives a set-level example, by its idempotent endofunctors. So higher and directed objects can only help by giving *sets* that the operations on sets do not give.
+2. *A preorder of codes in place of a poset of classes.* Trees are closed under countable joins, and truth is computed on them. The preorder "truth implies truth" on trees has all joins. But the objects of the kernel are complete, so the object with these homs is the poset of classes, and there the sequences do not lift. Keeping the codes apart needs homs whose only invertible arrows are identities. Then the join of a constant sequence x, x, … has to be the code x itself, and this law is the nested equation again.
+3. *Classifiers.* The groupoid of the members of a family F of sets (BAut) is a new object that a pretopos does not have. A sequence in it is a family over ℕ, with no choice. But its members exist merely as members of F, so closing F under a countable operation gives the stages of §4c again, with the same question of length.
+4. *What is more.* For connected groupoids X₀, X₁, … the product Π X_n is an object, and its set of components is a set. For X_n = BG this is H¹(ℕ, G). No cover of Π X_n by a set is given, so this set does not obviously come from operations on sets. It has more than one element only if countable choice fails for G-torsors, and by §3 countable choice fails if D holds. So under D such sets may be there, but I see no ω-poset made from them.
+
+*For countermodels* point 4 is a warning. A category of sets where D holds does not at once give a model of the kernel. One also needs groupoids over it with countable products, whose sets of components stay in the category. Question 3 of the new prompt asks for this.
 
 ## 5. Items
 
 | Item | Owner |
 |---|---|
-| ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras-r2.md`, ready to send | this note's author |
+| ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras-r2.md`, rewritten, being read | this note's author |
 | A reading of Propositions 5 and 6 (§4a) | done, `reviews/truth-values-limits-reading-2026-12-23.md` |
 | A reading of Theorem 8 (§4a) | an independent reading too, `reviews/truth-values-theorem-8-reading-2026-12-23.md`: holds, with K-1 to K-3 written in. Also done by this note's author, who did not write it: it holds, with all closure properties. In 1 for J, the sequences of the next l and u are literally those of the midpoint, so the first law is not used |
 | A reading of Proposition 9 (§4a) | done, the same |
@@ -262,4 +285,7 @@ All are read and hold: nesting (`reviews/truth-values-nesting-reading-2026-12-23
 | The candidate for a countermodel: quotients of null objects | closed, it cannot work (Theorem 11) |
 | A reading of Theorem 11 (§4b), and of the second prompt | done, `reviews/theorem-11-and-second-prompt-check-2026-12-23.md` |
 | The other rules of the kernel for null objects (§4b) | this note's author. Low priority |
+| Readings of the five notes of §4d | "Get the groupoid core by comprehension" (length, null quotients); "Check the strict inner interchange proof" (the other three) |
+| A reading of §4d and of the rewritten second prompt | asked of the coordinator |
+| Whether sets of components of countable products of connected groupoids (§4d, 4) give an ω-poset | this note's author |
 | Theorem 1 for (∞,1)-categories | done, §2a |

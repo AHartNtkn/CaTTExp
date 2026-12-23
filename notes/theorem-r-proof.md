@@ -13,7 +13,7 @@
 - *T7:* relative Ran.
 - *Everything is now over the cube category with 𝔼 factors from the start.*
 
-*Status: argued, by hand. Nothing is machine-checked. The check asks for a second reading of T1 (§4.5 and §4.7) and P10 (§4.10) above all.*
+*Status: argued, by hand. Nothing is machine-checked. Second reading of revision 3: `reviews/theorem-r-rev3-and-gluing-47-check-2026-12-22.md` §1 (PR 2344). It found §4.5 right and two steps wrong, the composite graph and ι of §4.7, and P10. Revision 4 applies its repairs (Gr_n, ι from the constant model, w by coherence, P10a/P10b, P6′ in stages), each checked by this thread before it was applied.*
 
 ## 0. Statement, scope, hypotheses
 
@@ -21,9 +21,14 @@
 - Theorem R (§5), at every cube shape and at every cell dimension k of a body (Λ on cells). It covers BREP with any finite cone diagram Φ, whose objects are `lim` over Δ and whose arrows are arbitrary terms over Γ, Δ, and an open body c over Γ, Δ.
 - (BREP-β), (BREP-leg), (BREP-cone) at Φ = X_i, the cells u and w at general Φ, η, and (C1)–(C4).
 - (Core_J) for BREP (§7), in the form of `kernel-soundness.md` §46.3, in every model, C included (T6).
-- Every head of the kernel has a package or a stated reduction to one (§4.10, T4).
+- Every head of the kernel has a package or a stated reduction to one (§4.10, T4, and §4.11 for chapter 8 and the remaining kernel-coverage cases).
 
-**Scope.** 𝒱 is C or the coinductively complete model. *For the gluing Gl*, the proof applies once H3 and H5 hold for Gl^J. Gl is not presentable, so these are not covered here (check T5). They are owned by "Prove the whole kernel sound", following `kernel-soundness.md` §§26.2, 34.7–34.10. Everything that reads Theorem R in Gl inherits this: (CYL-ind) with tower evidence, C5⁺, and conservativity.
+**Scope.** 𝒱 is C or the coinductively complete model. *For the gluing Gl*, the proof applies once H3 and H5 hold for Gl^J. Gl is not presentable, so these are not covered here (check T5). They are owned by "Prove the whole kernel sound", following `kernel-soundness.md` §§26.2, 34.7–34.10. Everything that reads Theorem R in Gl inherits this: (CYL-ind) with tower evidence, C5⁺, and conservativity. *In Gl, Theorem R holds in a relative form* (`reviews/theorem-r-rev3-and-gluing-47-check-2026-12-22.md` §2.4):
+- the syntactic component is the span translation of the term, with its cells κ_t;
+- (E) and (S) are strict, but (I) holds only up to a chosen path (Lemma C of the rectification check, PR 1595);
+- the displayed part is given by the packages below, over that translation.
+
+For values in C itself, (I) is strict as written.
 
 **Conventions.**
 - *Space* means Kan complex, or ∞-groupoid when the presentation does not matter.
@@ -40,7 +45,7 @@
 - **H3** (formers in 𝒱^J). 𝒱^J is presentable, and the formers exist in it:
   - limits, colimits, ⊗ and the residuals;
   - INIT under row 11's corrected hypotheses;
-  - FULL and SUB under row 10's (E_FULL) and (E_SUB);
+  - FULL under row 10's (E_FULL) (SUB is no longer a rule, spec PR 2294; the core and the k-cores are terms, so they need no case);
   - DESC at cocartesian θ at every k, as an equivalence natural in base change (row 12).
 - **H4** (Lemma P along the telescope; first review §4, second reading §4). For an admitted positive Δ, every source and target is a functor of the model built so far, on strong morphisms. Along a factor Λ or 𝔼 with constant parameters it is pointwise. Targets preserve limits and are accessible.
   - *Cell entries:* their boundaries are terms built from earlier entries, by the spec's clause for cell entries (spec §9.3). So they act on strong morphisms along the telescope as well (check T7).
@@ -75,7 +80,7 @@ There are no diagonals, symmetries or connections. Proving everything over this 
 - *Pointwise formers* commute with restriction.
 - *Internal homs:* their value at u is a limit over u/J.
 - *INIT, relative to bases (check T7).* Restriction has the right adjoint N ↦ Ran_U N ×_{Ran_U(B|_U)} B, for sorts over a base B and targets with parameters. It sends models to models: S(Ran N) → T(Ran N) is the adjunct of S(N) → T(N), because S restricts pointwise and T preserves limits over its base. So restriction preserves initial models.
-- *FULL and SUB* are defined through j/J (§4.8).
+- *FULL* is defined through j/J (§4.8).
 - *DESC:* by naturality in base change. ∎
 
 **Lemma 1.3 (projections).** For a projection p, the constant-diagram functor p* preserves every former of H3.
@@ -187,50 +192,68 @@ Let γ be a J-point of Γ and μ := μΔ_J(γ).
   - ω : ρ ≅ h ∘ l.
 - *(S-contr):* given the identification, this is the space of (G_r, l, ρ, ω). (ρ, ω) ranges over the paths from h l, a contractible space, and (G_r, l) over the objects with an equivalence to σ, also contractible.
 
-**P6′ (readings).** Its values are in Y_J, its data are maps g of Y_{J×Λ}, and a solution is an apex g_r, legs, and **an identification of g with the span** (check T2, second point). The end components are the restrictions along the end faces. The apex is not a restriction, since {r} is not a cosieve.
+**P6′ (readings).** It is stated by cell dimension: objects first, then maps relative to the readings already chosen for their source and target, and so on. The constant data D′ are compatible with this. Its values are in Y_J, its data are maps g of Y_{J×Λ}, and a solution is an apex g_r, legs, and **an identification of g with the span** (check T2, second point). The end components are the restrictions along the end faces. The apex is not a restriction, since {r} is not a cosieve.
 - *(S-contr):* Y_{J×Λ} presents spans in 𝒱^{(J)} (H2(b)). So, given the identification, the solution space is the fibre of an equivalence over the ends, which is contractible.
 - **Constant data (repair T2).** Let D′(J) be the data of the form q*V, where q : J × Λ → J deletes the extra Λ. V is determined, as the restriction to an end. D′ is closed under the faces and projections of J. On D′, prescribe the identity span with the identity identification, which is a solution. Extend to all data by the relative version of Lemma S. Then **the reading of a constant diagram is the identity span, by choice**, with ι₋ = ι₊ = 1.
   - The earlier text claimed this followed from the root rule. It does not, because q deletes a factor that is not a direction of P6′'s index.
 
-### 4.7 P7: the cells u and w at general Φ (repair T1) [second reading requested]
+### 4.7 P7: the cells u and w at general Φ (repair T1) [second reading: `reviews/theorem-r-rev3-and-gluing-47-check-2026-12-22.md` §1; repairs checked and applied]
 
 The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the **transport along h** T_h := a₊^h ∘ (a₋^h)⁻¹ : Φ_J(σ) → Φ_J(τ), using the graph Gr(h) and the reading of θ's values at it, as in §4.5. Then π_σ = T_{rec_σ} ∘ λ, and Φ(h)·(π_σ ∘ g) := T_h ∘ π_σ ∘ g. Three comparison packages supply the cells.
 - **Along paths.** For a path p : h ⇝ h′ in Map_Mod(σ, τ), read p as a (J × 𝔼)-point. Its graph (P6 at J × 𝔼) is a (J × 𝔼 × Λ)-model. The values of θ there give a path T_p : T_h ⇝ T_{h′}.
   - *Solutions:* (p, T_p). Given p, T_p is determined by the sections.
   - *(S-contr):* p ranges over a path space of a contractible space.
-- **Identities.** T_{1_σ} ≅ 1 is given by ω of Gr(1_σ), whose legs l and ρ ≅ l agree. No degeneracy of Gr(1) is needed.
-- **Composites.** For k : σ → τ and h : τ → υ, a *composite graph* is a (J × Λ²)-model with prescribed faces:
-  - Gr(k) on one edge, Gr(h) on the adjacent edge, the constant model p*σ on the opposite edge, and Gr(h ∘ k) on the remaining edge, with matching corners;
-  - its centre (r, r) is a limit of the boundary diagram, together with its limit cone.
-  - *(S-contr):* the boundary is prescribed. Mod_J(Δ) has limits, because targets preserve them. So the centre ranges over terminal cones, a contractible space (P2-type).
-  - The values of θ at this model, read on its faces by P6′ (with the constant face read as the identity, §4.6), give c_{h,k} : T_h T_k ≅ T_{hk}.
-  - Its legs to the edge apexes along the σ-side are equivalences, because the left legs of all four graphs are equivalences and the opposite edge is constant.
+- **Composites: the packages Gr_n** (repair of the second reading, `reviews/theorem-r-rev3-and-gluing-47-check-2026-12-22.md` §1.1; checked here).
+  - *Why the earlier version failed.* It prescribed only the boundary of a (J × Λ²)-model and took a limit at the centre. The boundary of Λ² is a cycle, so its limit also contains a loop in υ. Example: σ = τ = ⊤, and υ has a point whose loops are ℤ; then the limit is ℤ.
+  - *The map m_n.* Order Λ by r ≤ e^±, and put m_n : Λⁿ → [n], m_n(x) := the number of leading coordinates of x equal to e⁺. It is monotone, since moving a coordinate up from r never lowers the count. The face x_i = e⁻ is constant in the later coordinates. The face x_i = e⁺ is m_{n−1} followed by the injection that omits i − 1.
+  - *Check at n = 2.* The faces x₁ = e⁻, x₂ = e⁻, x₁ = e⁺ and x₂ = e⁺ give the constant model p*σ₀, Gr(σ₀ → σ₁), Gr(σ₁ → σ₂) and Gr(σ₀ → σ₂) respectively. The centre goes to 0.
+  - *Data:* a chain σ₀ → … → σ_n of strong J-model morphisms, with its composites.
+  - *Solutions:* a (J × Λⁿ)-model with the prescribed end faces, **together with an identification with m_n*(chain)** that extends the identifications on the faces.
+  - *(S-contr):* restriction to the end faces is a fibration, so the pairs that extend given ones form a contractible space. The corners are strict.
+  - n = 1 is P6. At n = 2 the values of θ, read on the faces by P6′ (the constant face read as the identity, §4.6), give c_{h,k} : T_h T_k ≅ T_{hk}. Gr_3 gives associativity, and Gr_n gives the higher coherences. So h ↦ T_h is a coherent functor.
+- **Identities.** Gr(1_σ) is identified with m₁*(1_σ) = p*σ, by a path of (J × Λ)-models with fixed ends. The values of θ along that path, a (J × Λ × 𝔼)-point, join T_{1_σ} to the reading of the constant model, which is 1 by D′. Call this ι.
+  - The earlier text took ι from ω. That is not enough: ω compares the legs only at the sorts, and Φ is not a functor.
+  - *Compatibility with c_{1,1}.* Gr_2 of the chain (1_σ, 1_σ) is identified with m₂*(1, 1) = p*σ over J × Λ², by a path that extends the paths on its faces. The values of θ along it join c_{1,1} to the comparison at the constant model, which is the identity by D′. So c_{1,1} = T_1 ι.
+  - With associativity, c_{h,1} and c_{1,h} are T_h ι and ι T_h, by the usual argument for units. That argument needs exactly this compatibility.
 - **u** : T_{rec_X} ∘ π_G ≅ π_{X,Δ} at (γ, σ). It is the composite c_{rec_X, rec_G}, then T along a path rec_X ∘ rec_G ⇝ rec_σ in the contractible Map_Mod(μ, σ).
   - *Solutions:* the path, together with the composite. These form a contractible space.
-- **w** : u[G] ≅ Φ(κ)·π_G. Both sides are composites of the comparison cells above, between the same ends. They are values of the interpretation at □-points over a contractible space of model data with fixed ends: graphs, composite graphs and paths of morphisms.
-  - By Lemma 1.1, a map of cubical sets with faces and projections realizes to a map of spaces. So both sides are images, under one map of spaces, of points of a contractible space, and they are joined.
-  - *Solutions:* (the 2-path of data, its image). These form a contractible space.
+- **w** : u[G] ≅ Φ(κ)·π_G (second reading §1.2, checked here).
+  - Both sides are composites of c, ι and T applied to paths in Map_Mod(μ, σ), between the same ends.
+  - By associativity, the unit laws and naturality of c in paths (Gr_2 at J × 𝔼), each side is T applied to a single path.
+  - Those two paths have the same ends in a contractible space, so they are joined, and T of the join is w.
+  - *Solutions:* the 2-path, together with its image.
+  - The earlier "one map of cubical sets" argument does not cover pastings of values at different shapes, which this one does.
 - *cone_h at general Φ* is notation for a composite of these.
 
 ### 4.8 P8: FULL and SUB
-- *FULL:* x ∈ L(j) lies in Full_J(j) iff ⟦c⟧ at the extension of x to j/J is marked at every object of j/J. j/J is an end face, so this is strict. At an 𝔼 factor the test does not depend on the end, because marks are invariant. Full_J is the representing object of row 10's (E_FULL), a P2-type package.
-- *SUB:* the same, with the invertibility profile at j.
+- *FULL:* x ∈ L(j) lies in Full_J(j) iff ⟦c⟧ at the extension of x to j/J is marked at every object of j/J, and, **at a certified user scheme, carries P-evidence over j/J, in 𝒱^{j/J}** (R1 of `reviews/kernel-soundness-51-52-check-2026-12-22.md`; see §4.11). For the detected marks (`inv`, `ps`, `grpd_k`, `linv_p`, `mix`) the two readings agree. j/J is an end face, so this is strict. At an 𝔼 factor the test does not depend on the end, because marks are invariant. Full_J is the representing object of row 10's (E_FULL), a P2-type package.
+- *SUB:* no longer a rule (spec PR 2294). The case was the same, with the invertibility profile at j.
 
 ### 4.9 P9: DESC
 - *Solutions:* the glued fibration with its R_μ-equivalence.
 - *(S-contr):* by H3, Fib^cocart(colim^μ γ) ≃ lim Fib^cocart(γ), naturally in base change. So the solution space is a fibre of an equivalence, at every shape.
 
-### 4.10 P10 and the remaining heads (repair T4) [second reading of P10 requested]
+### 4.10 P10 and the remaining heads (repair T4) [P10 repaired after the second reading, §1.3; checked and applied]
 
-**P10: (CYL-ind).** ind(A; d; δ′, c, q) binds, since A mentions δ′, c and q.
-- *Reading c as a path.* By H6b, the `inv` cylinder (c, q) with its inverse data extends to a (J × 𝔼)-point ĉ of Π from δ to δ′. The extensions form a contractible space, so ĉ is chosen by a package. **This is the only place where the cells of c have to be equivalences of the model.**
-- *Data:* ĉ, the family of values of A over all shapes (a proper subterm), and the base d.
-- *Solutions:* a section a of ⟦A⟧(ĉ) over J × 𝔼, with a = d at the first end. The value of ind is a at the second end.
-- *(S-contr):* evaluation at the first end is an equivalence, by H6a for sections. So the solution space is a fibre of an equivalence.
-- *comp:* at ĉ = (1, refl), ⟦A⟧(ĉ) is constant, and a is a path from d to ind.
-- This contains the diagram case of ind (§46.3 step 5), with (E) and (I) strict.
+**P10: (CYL-ind)** (repair of the second reading §1.3, checked here).
+- *Why the earlier version failed.* A lives over Γ, E_δ, where E_δ := (δ′, c, q), and not over Π, since A may mention c and q. So ⟦A⟧ cannot be evaluated at a path ĉ in Π. Also, comp needs the path to be literally constant at o := (δ, 1, refl).
+- **P10a.**
+  - *Data:* δ and a J-point e of E_δ.
+  - *Solutions:* a (J × 𝔼)-point ê of E_δ with ends o and e.
+  - *(S-contr):* E_δ(J) is a based path space, contractible by H6b for c and for the q's. The solution space is a path space in it.
+  - *Supplied q* (spec §3.9, X4 of PR 2356). At an entry with a property certificate, q is not a coordinate of E_δ: it is the certificate's instance at (conj(c; e), e′). E_δ(J) stays contractible, because the certificate makes the evidence for one cell contractible at every shape (it is a term, so it is natural in J), so forgetting the supplied q is an equivalence onto the based path space of the remaining coordinates. Free q's (at `trunc n`, `linv_p`, gap marks, uncertified schemes) are as before. *(Added by "Prove the whole kernel sound", G1 of `kernel-coverage.md`.)*
+  - *Prescribed:* on the data with e = o, which are closed under faces and projections, ê is the constant point. Extend by the relative Lemma S.
+  - **This is the only use of H6b.**
+- **P10b.**
+  - *Data:* ê, the family of values of A over all shapes, and d.
+  - *Solutions:* a section a of ⟦A⟧(ê) over J × 𝔼 with a = d at the first end.
+  - *(S-contr):* by H6a.
+- *The value.* ind is a at the second end.
+- *comp:* at e = o, ê is constant, so ⟦A⟧(ê) is constant by (I), and a is a path from d to ind.
+- *Marks:* `inv` and `ps` are invariant along 𝔼, so ind has the marks of d.
+- This contains the diagram case of ind (§46.3 step 5).
 
-**conj** (S-conj) is P10 at A := the evidence of the target, read along ĉ by H6b.
+**conj** (S-conj) is P10 at A := the evidence of the target.
 
 **The other heads.**
 
@@ -241,6 +264,53 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
 | (G-abs) | data: the body over all shapes with 𝔼 factors, i.e. on paths of G. Solutions: a map out of G realizing it, by the realization remark in §4.7. Contractible: a fibre of the equivalence Map(G, –) ≃ maps of cubical diagrams on G's points and paths |
 | (LOC-fib), (FIB-tr), the Trunc fillers, (GRPD-intro-rel) | unique up to contractible choice (`kernel-soundness.md` §44.3 (b)), so P2-type |
 | opaque definitions | their bodies |
+
+### 4.11 Chapter 8, (EQ-pt), (MIX-intro) and FULL at certified schemes (kernel-coverage G3) [packages agreed with "Prove the whole kernel sound", `kernel-soundness.md` §52]
+
+Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫ is a term former, and its laws (nest, unit, swap) are cells, given by (SLOT-coh) (spec §8.1; `slot-coherence.md` §0). So no case below needs a strictly associative model.
+
+**P11: multimaps and the slot action.**
+- *Reading.* A multimap t : (X₁, …, Xₙ ▸ Z) at shape J is a map ⊗ᵢ Xᵢ → Z in 𝒱^{(J)}, where ⊗ is the Gray tensor chosen by P2 at each shape. The empty list reads as I.
+- *Data:* the values of t, of s, and of the list (L, R) around the slot.
+- *Solutions:* a map ⊗L ⊗ (⊗ of s's inputs) ⊗ ⊗R → Z, together with an identification with t ∘ (1_L ⊗ s ⊗ 1_R).
+- *(S-contr):* composites with their identification form a contractible space, by Segal completeness of 𝒱^{(J)}.
+- *Strictness.* (E), (I) and (S) hold for P11 because its data are values. The laws of the slot action are *not* made strict here. They are cells, and their interpretation is the next item.
+- *⊗ and I* are P2 instances (universal objects) at every shape, computed vertexwise. *\ and /* are P2 instances whose solution at shape j is the finite end over j/J (Lemma 1.2), not a vertexwise residual. By Lemmas 1.2 and 1.3, restriction and the constant-diagram functor preserve all four.
+- *Shape inputs and the multimap judgment's universal multimaps (the rows of §8.1):* also P2. Each row is the representing object of a contractible space of universal multimaps.
+
+**(SLOT-coh), (SLOT-coh⊗): P1 at the free planar multicategory.**
+*Corrected 2026-12-23 (`reviews/slot-coh-package-check-2026-12-23.md`, by the author of the previous version, which chose the identifications freely and did not cover directed cells). Needs an independent reader.*
+- *Not contractible in 𝒱.* 𝒱's own path spaces are not contractible, so the bare fillers in 𝒱 do not form a contractible space (`slot-coherence.md` §2.6; review A5, `kernel-soundness.md` §19). What is unique is a cell of the pair P_Π = (𝓜, 𝓔) that Π presents (`kernel-soundness.md` §41.1). Without directed cells, P_Π is the ∞-operad O⟨Π⟩, with discrete operation spaces.
+- *Target:* a Reedy fibrant diagram M_• of planar monoidal structures on 𝒱^{(J)}, with underlying diagram Y_•.
+- *Data:* the values of Π's entries at J. The type is fixed syntax, and its subterms have values and recorded solutions from the earlier sections.
+- *Solutions:* a map φ : P_Π → M_J extending the values; for each subterm that is itself a head over Π′ at τ, an equivalence φ′ ≃ φ ∘ τ̄ relative to the values; and a filler h with an identification of h with ι_u⁻¹ ∘ φ(p) ∘ ι_s. Here p is the unique cell of P_Π given by the side condition, and ι_t : ⟦t⟧ ≅ φ(t̄) is **defined** by recursion on t from the recorded solutions (P1, P2, P11). It is not a free choice.
+- *(S-contr):* the extensions φ, and the equivalences φ′ ≃ φ ∘ τ̄, form contractible spaces by the universal property of P_Π's cells. Then h is a point of a based path space. Data are values, so (S) is strict. Lemma S then makes the "one coherent choice" left open as (S2′) in `slot-coherence.md` §4 and `kernel-soundness.md` §34.9.
+- *(SLOT-coh⊗)* over Π ⊗ K, K ∈ 𝒮, is the same with P_{Π⊗K} ≃ P_Π × |K|^⊔ (`kernel-soundness.md` §41.3), where |K| is a poset. K is the rule's shape, not the diagram shape J. Nothing else in this file uses this rule: naturality along J is (E). If the rule is dropped (S96), only this bullet goes.
+
+**(A1), (C1′), (a′) and the gap marks (declared, target, source, closure, cells).**
+- *Marks are properties.* Each is a mark on a value. It is equivalence-invariant and tested pointwise, so faces and projections preserve it, and so does the 𝔼 direction.
+- *Evidence* is a presheaf value, and its towers are chosen level by level as P1.
+- *Evidence intro* is P1. *conj* is P10 at the evidence of □_t: by Lemma M of `object-mark-certificates.md`, t mix(P|Q) is interderivable with "□_t `inv`", and conj(θ; e_θ; m) is (S-conj) along the square of θ (spec §3.9). So nothing is excluded, and in particular gap marks need no separate argument (R3). *cut* is a composite (P11, or composition in the hom).
+- *(a′)* gives the shape-pair multimap and the inclusions p of Δ ⊗ Θ (spec §8.0 item 3). These are P2 values of the Gray tensor of contexts (chapter 5, §5.3).
+
+**P12: rules with a premise at a generic point: (EQ-pt) and (MIX-intro).**
+- Both have a premise judged in an extended context: generic points for (EQ-pt), and Γ, X, Y, a, b generic for (MIX-intro).
+- *Data:* the premise as a binder body, that is, its values over all shapes. This is the same as for any binder (§5, "Definition").
+- *Solutions:* the conclusion's evidence. This hands the eqpt head a chosen value.
+- *(S-contr):* the conclusion is a mark, and marks are properties, so the evidence space is contractible when it is non-empty. The premise makes it non-empty, by the rule's soundness (`reviews/eq-pt-check-2026-12-22.md` §1, with F1–F4; for (MIX-intro), spec §8.1).
+- *(GLB)* inside (MIX-intro) is a property, as in row 49.
+- *Why the premise must be at every shape.* (E) and (I) need the evidence at J to restrict to the evidence at the faces. That holds because the premise's values form a presheaf over all shapes.
+
+**P8 at a certified user scheme.** Here ms is a user scheme with a certificate (`former-certificates.md`; `reviews/property-certificates-check`).
+*Corrected (R1 of `reviews/kernel-soundness-51-52-check-2026-12-22.md`, checked here).* The test is **the existence of P-evidence over the whole of j/J**, not a vertexwise test, and not the value of the certificate's recipe. The recipe compares two given pieces of evidence; it produces none.
+- *Why not vertexwise.* For `cocart`, take E → X over Λ = (e⁻ ← r → e⁺) with X constant at [1], E(r) = E(e⁻) = [1] with p the identity, E(e⁺) = [1] × [1] with p the first projection, and the transition r → e⁺ the diagonal. p is cocartesian at every vertex. The lift of 0 → 1 at 0 goes under the diagonal to (0,0) → (1,1), while the lift at (0,0) is (0,0) → (1,0). So the lifts do not commute with the transition, and p has no `cocart` evidence in 𝒱^Λ. *(Checked: p∘h = id, so this is a diagram over Λ.)*
+- *The test.* S_j := the points x ∈ L(j) such that ⟦c⟧, at the extension of x to j/J, has P-evidence in 𝒱^{j/J}.
+- *Proposition.* The evidence over j/J is contractible when inhabited, because the recipe is a term and so has a value over j/J (row 54).
+- *Replete:* evidence moves along `inv` cylinders over j/J (P10, H6b). This is the equivalence-invariance that (E) and (S-contr) need, and it comes from P10, not from the certificate.
+- *Functorial and (E):* for j → j′, j′/J is an end face of j/J, so evidence restricts and S_j goes into S_{j′}. For j in an end face U, j/U = j/J, so S_j does not change.
+- *(FULL-mark):* every shape J of □ has a vertex j₀ with j₀/J = J, up to H6a at the 𝔼 factors. So a J-point of Full is determined by its value in S_{j₀}, which is evidence over J, chosen by Lemma S since it is contractible.
+- *(FULL-uni):* if c ∘ h carries P at the generic point, extending x ∈ W(j) to j/J and substituting gives evidence over j/J, so h(j) lands in S_j. The rest is `kernel-coverage.md` §5.
+- *Without the property clause* (an uncertified, proof-relevant scheme), FULL is not covered here. The kernel does not allow it ((PROP), row 54).
 
 ## 5. Theorem R
 
@@ -308,7 +378,7 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
 
 1. *Strictification in Lemma S:* Lemma 2.3, plus contractibility of the boundary solution space. No extra assumption.
 2. *Readings and graphs* are packages with values in Y_{J×Λ}, and their identifications are part of the solution (T2). Constant data are read as identities by prescription and the relative Lemma S.
-3. *General Φ:* legs and transports through graphs (T1). Composites need the composite graph over Λ², a shape already in □. Neither Segal shapes nor (F) is needed.
+3. *General Φ:* legs and transports through graphs (T1). Composites need the models Gr_n over Λⁿ with an identification with m_n*(chain), shapes already in □. A centre chosen as a limit of the boundary is wrong, because the boundary of Λ² is a cycle. Neither Segal shapes nor (F) is needed.
 4. *Cell bodies:* the boundary loop is null by contractibility of Map_Mod (T3).
 5. *INIT at non-constant parameters:* H5 in 𝒱^J, with the relative Ran of Lemma 1.2 (T7).
 6. *FULL and SUB bodies* have row 10's status.
@@ -320,14 +390,14 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
 | Item | Status |
 |---|---|
 | Theorem R, (E), (I), (S), (B), every shape and every k, general Φ | **argued**, relative to H1–H5, H6a and H7 |
-| P5's legs and P7's u, w at general Φ (T1) | argued; **second reading requested** |
-| P10, (CYL-ind) | argued, relative to H6b; **second reading requested** |
+| P5's legs and P7's u, w at general Φ (T1) | argued. Second reading done: §4.5 right; §4.7 repaired with Gr_n |
+| P10, (CYL-ind) | argued, relative to H6b. Repaired after the second reading (P10a, P10b) |
 | (Core_J) | argued in every model where Theorem R holds, C included (T6) |
 | FULL/SUB bodies | relative to row 10's (E_FULL)/(E_SUB) |
 | Gl | relative to H3 and H5 for Gl^J (T5) |
+| Kernel-coverage cases of §4.11 (P11, P12, (SLOT-coh), FULL at a certified scheme) | argued; R1–R3 of `reviews/kernel-soundness-51-52-check-2026-12-22.md` applied (FULL tested over j/J; conj at □_t); the (SLOT-coh) package corrected again and unread, `reviews/slot-coh-package-check-2026-12-23.md` |
 | H2(b) | sketched (the ⊠J right adjoint, from the check §1) |
 
 **Owners.**
-- A second reading of §4.5, §4.7 and §4.10: the coordinator to assign.
 - H3 and H5 for Gl^J: "Prove the whole kernel sound".
 - Updating `kernel-soundness.md` §§14–21, §46.4 and E11: "Prove the whole kernel sound".

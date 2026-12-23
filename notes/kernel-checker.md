@@ -1,5 +1,7 @@
 # A runnable kernel checker: findings from dogfooding
 
+*SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
+
 *Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-16. From the external review's recommendations 3 and 4, and point 3 of Anthony's second set of review notes (sharing in the kernel). Code: `checker/` (README there). Ledger: S62(b), S67.*
 
 ## 1. What was built

@@ -110,6 +110,7 @@ Kernel/GAbsNatural.v
 Kernel/GAbsResults.v
 Kernel/GAbsFuel.v
 Kernel/GAbsExamples.v
+Kernel/Ind.v
 Kernel/Embed.v
 Kernel/GlobeTensor.v
 Kernel/Names.v
@@ -141,6 +142,7 @@ Kernel/BrepPhiNatural.v
 Kernel/BrepPhiTyped.v
 Kernel/BrepPhiFuel.v
 Kernel/BrepPhiExamples.v
+Kernel/GrpdCotensorExamples.v
 Kernel/BrepPhiHigher.v
 Kernel/BrepPhiPullback.v
 Kernel/HookExamples.v
@@ -166,8 +168,11 @@ Kernel/Certificates.v
 Kernel/CertificateExamples.v
 Kernel/FibBlock.v
 Kernel/SchemeMarkExamples.v
+Kernel/Gap.v
+Kernel/GapMarkExamples.v
 Kernel/MultimapExamples.v
 Kernel/SlotCohExamples.v
 Kernel/GlobeTensorExamples.v
+Kernel/IndExamples.v
 Kernel/GlobeTensorGeneral.v
 UnifierCollapse.v

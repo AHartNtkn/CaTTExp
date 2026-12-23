@@ -102,7 +102,7 @@ Let γ : (W, ⟦Dᵏ⁻¹⟧ ▸ I\S) be vertical over T. As a map it is I ⊗ W
 | | Uses | Does not use |
 |---|---|---|
 | GT, GT′ | (MIX-intro) with (GLB), (MIX-iso) as repaired, (×-out), the source clause, (INV-pt), (EQ-pt), FULL at points, Core(I), INIT for 𝔼 and 𝔻, DESC-univ | the k-core theorem, closure of the k-test, `grpd_j` for j ≥ 2, (OBJ-gap), SUB |
-| §3 | (MIX-intro) with (GLB), (MIX-refl), T1, so (Det), (Det°), DESC and Core | the same |
+| §3 | (MIX-intro) with (GLB), (MIX-refl), T1, so (Det), (Det°), (G-abs), DESC, Core | the same |
 | `k-core-theorem.md` | T0, T1, (EQ-pt), … | (OBJ-gap), and (GLB) in any form |
 
 - *Does `k-core-theorem.md` use (GLB) through (MIX-intro)?* Lemma 2 at k = 2 uses (MIX-intro) for a map that passes H_1. There the squares are `inv` for every X, by the argument of §3, so the globe restriction is not used.
@@ -110,7 +110,7 @@ Let γ : (W, ⟦Dᵏ⁻¹⟧ ▸ I\S) be vertical over T. As a map it is I ⊗ W
 - *Order.* Rules; Core and its rules; (INV-pt), (Det); T0, T1; then GT′ and §3 on one side, the k-core theorem on the other. Neither side uses the other.
 - *`grpd_1`* is used for U, U′ and Core only, and at k = 1 the gap reading was derived before.
 
-*Generic groupoid points.* GT is used at a generic point in three places: v in the base case, and in §2 the points of F and of I ⊗ W. Each is a variable x : ⊤ → – in the context, and nothing assumes it closed. (FULL-uni), (INV-pt) and (EQ-pt) are all stated for such points. Substituting a point defined over a groupoid G is allowed, because the derivations are stable under substitution.
+*Generic groupoid points.* GT is used at a generic point in three places: v in the base case, and in §2 the points of F and of I ⊗ W. Each is a variable x : ⊤ → – in the context, and nothing assumes it closed. (FULL-uni), (INV-pt) and (EQ-pt) are all stated for such points. No step of §2 needs the statement at a map U → S from a groupoid U. *(Corrected 2026-12-22: this said that such a statement follows by substitution. It does not. It needs (G-abs), see `k-core-theorem-check-2026-12-22.md` K1.)* §3 needs it, inside T1, where (Det) gets it from (G-abs).
 
 ## 5. Items and owners
 

@@ -1,10 +1,10 @@
 # The k-core as a term, with its lifting rule, for every k ≥ 2
 
-*2026-12-22, ledger S90. By "Check the strict inner interchange proof", at the coordinator's request. One proof in the final kernel: with (EQ-pt), without SUB. Argument level, **not yet independently checked**. It replaces, for the spec's purposes, `k-test-closure.md`, `k-core-by-homs.md` §5 and `reviews/k-core-monicity-2026-12-22.md` §3, whose arguments it reuses and shortens.*
+*2026-12-22, ledger S90. By "Check the strict inner interchange proof", at the coordinator's request. One proof in the final kernel: with (EQ-pt), without SUB. Argument level. **Independently checked 2026-12-22: CORRECT WITH FIXES** (`reviews/k-core-theorem-check-2026-12-22.md`, PR 2334). The fixes K1–K3 and the small ones are applied here. It replaces, for the spec's purposes, `k-test-closure.md`, `k-core-by-homs.md` §5 and `reviews/k-core-monicity-2026-12-22.md` §3, whose arguments it reuses and shortens.*
 
 ## 0. Statement
 
-I = ⟦D¹⟧. C_jS := [⟦Dʲ⟧, S] is the lax cotensor, σ* : C_{j−1}S → C_jS the degenerate cells. A *point* is a variable x : ⊤ → S in the context, so every statement about points holds in every context and at every groupoid-parametrised point (by substitution).
+I = ⟦D¹⟧. C_jS := [⟦Dʲ⟧, S] is the lax cotensor, σ* : C_{j−1}S → C_jS the degenerate cells. A *point* is a variable x : ⊤ → S in the context. Statements about a generic point are derivations in Γ, x. They do not give the same statement at a map U → S by substitution. Where a family over a groupoid is needed, (G-abs) supplies it, inside (Det) and T2 (§1).
 
 **The k-test.** For k ≥ 1 and h : S → Z, H_k(h) says that the generic k-cell of S goes to an `inv` cell of Z. As one mark: the mono C_kS ×_{C_kZ} C_{k−1}Z → C_kS is `inv`.
 
@@ -40,10 +40,13 @@ By (mono) the factorisation is unique up to contractible choice. (lift) and (mon
 | FULL: (FULL-uni), (FULL-lift), clause at points | spec §6.8 | §§2, 4 |
 | (EQ-pt) | `collage-rule.md` §5 | §5; (INV-pt) |
 | (INV-pt) | from (EQ-pt), `collage-rule.md` Prop. 3 | (Det) |
-| (Det), (Det°): Lemmas D⁺, D⁻ | `rule-replacements.md` B.2 | T1, §§2, 5 |
+| (G-abs) | spec §6.10 | (Det), T2 |
+| (Det), (Det°): (G-abs) with Lemmas D⁺, D⁻ | below; `rule-replacements.md` B.2 | T1, §§2, 5 |
+| (×-out), the target clause of the gap mark | spec ch. 8 | §2 at k ≥ 3, item 4 |
+| products preserve colimits (F8) | spec §9.6 | §§2, 4 |
 | DESC₀, DESC₁, (DESC-cc), (DESC-univ), at both variances | spec §9.2 | §§2–4 |
 | (FIB-tr), with (tr-nat), (tr-map), (tr-cc) | spec §9.2 | §§2, 4 |
-| (LOC-fib), also at a finite graph of preserving maps | spec §9.2 | §§2, 4 |
+| (LOC-fib); colimits in Fib(A) of finite graphs of preserving maps | spec §9.2; `k-core-inputs.md` Theorem 7 | §§2, 4 |
 | commas p ↓ S are cocartesian (DJ-cocart_L), and the composition map out of (K° → A) ↓ A | spec §9.4 | §§2, 4 |
 | INIT, ℕ and ℕ-recursion, pseudo colimits | spec §§9.2, 9.3 | §§2, 3 |
 | (MIX-intro), (MIX-refl) | spec ch. 8, `collage-rule.md` §8 | §2 at k = 2 |
@@ -53,16 +56,24 @@ The uniqueness half of DJ_L is not used. Where one would expect it, transport al
 **Transport of the identity.** Let s, x be points of S, H := Hom_S(s, x), and c : H ⊗ I → S the universal cell. Then (tr_c of s ↓ S) takes 1_s to 1_H, by (tr-cc). (This is step 2 of Lemma 2 in `collage-rule.md` §8.1.)
 
 (Det): a map of cocartesian fibrations over S that preserves cocartesian cells is `inv` if it is `inv` over a generic point of S. (Det°) is the same for cartesian fibrations.
+*Proof.* Let G := Core(S). At a generic point g of G the map has an inverse, by hypothesis. By (G-abs), used twice, it has an inverse over G (the example of spec §6.10; `truncation-from-homs.md` Proposition Q). That is the premise of Lemma D⁺, resp. D⁻. ∎ (EQ-pt) does not replace (G-abs) here: its full-faithfulness premise is the same statement one level up, without end.
 
-SUB, (G-abs), (GLB) and the marks `grpd_k` for k ≥ 2 are not used. `grpd_1` is used for ℕ, for Core(–), and for objects over them. It is the cotensor datum.
+SUB, (GLB) and the marks `grpd_k` for k ≥ 2 are not used. (G-abs) is used only through (Det) and T2. `grpd_1` is used for ℕ, for Core(–), and for objects over them. It is the cotensor datum.
 
 **T0. Higher levels.** *If H_k(h), then h sends every cell of level j ≥ k, over every W, to an `inv` cell.*
 *Proof.* Let θ : W ⊗ Dʲ → S and a := j − k. The collapse c : Dᵃ ⊗ Dᵏ → Dʲ has the principal cell as a section, up to coherence. θ ∘ (W ⊗ c) is a k-cell β of 𝒦(W ⊗ Dᵃ, S). So h β is `inv`. Its component at the top cell of Dᵃ is a Gray cell with the later factor h β, so it is `inv` by (INV-fac). That component is h θ, up to coherence. (S-conj). ∎
 
 **T1. The hom-wise test.** *For k ≥ 2, H_k(h) holds iff H_m holds for Hom_S(s, s′) → Hom_Z(h s, h s′) at generic points s, s′.*
-*Proof.* H_k(h) says that v has a section, and v is monic, because an `inv` cell between degenerate cells comes from an `inv` cell of their bases (`collage-rule.md` Prop. 3, step 2). So H_k(h) says that v is `inv`. Here v : E := C_kS ×_{C_kZ} C_mZ → C_kS. Since k ≥ 2, C_kS, C_kZ and C_mZ are cocartesian over the 0-target, by postcomposition with the source fixed, and σ* and C_k h preserve this. So v is a preserving map over the target copy of S. By (Det) we may fix the target s′. Over the source copy of S the same objects are then cartesian. By (Det°) we may fix s. There v is C_mH ×_{C_mH′} C_{m−1}H′ → C_mH for H := Hom_S(s, s′) and H′ := Hom_Z(h s, h s′). That is H_m of H → H′. ∎
+*Proof.* H_k(h) says that v has a section, and v is monic, because an `inv` cell between degenerate cells comes from an `inv` cell of their bases (`collage-rule.md` Prop. 3, step 2). So H_k(h) says that v is `inv`. Here v : E := C_kS ×_{C_kZ} C_mZ → C_kS. By the lemma below, E and C_kS are cocartesian over S by the 0-target, and v is a preserving map between them. By (Det) we may fix the target s′. Over the source copy of S the same objects are then cartesian. By (Det°) we may fix s. There v is C_mH ×_{C_mH′} C_{m−1}H′ → C_mH for H := Hom_S(s, s′) and H′ := Hom_Z(h s, h s′). That is H_m of H → H′. ∎
 
-**T2. Families over a groupoid.** *If B is `grpd_1` and S → B, then H_k(h) for h : S → Z holds iff it holds on the fibre S_b at a generic point b.* C_jB ≃ B, so C_kS is the total of the C_k(S_b), and a map over B is `inv` if it is so at a generic b, by (Det). For the same reason core_m of a total over B is the family of the core_m of the fibres: K_b → H_b has (tail) and (mono) by restriction, and a map W → H_b that passes H_m lifts to K, over b. ∎
+*Lemma (cells as arrows between lower cells).* Let M_S := C_mS and N := M_S ×_{M_Z} C_{m−1}Z, along M_S → M_Z and σ*. Let d : S → M_S and d′ : S → N send a point to its degenerate cell. Then
+
+    C_kS ≃ (S × S) ×_{M_S × M_S} [I, M_S],      E ≃ (S × S) ×_{N × N} [I, N],
+
+and v is induced by N → M_S. So over the 0-target C_kS is the base change along d of the comma d ↓ M_S, and E is the base change along d′ of the comma d′ ↓ N. Both are cocartesian, and v preserves the lifts, because a map of commas that comes from a map of the bases does. At a fixed target the same holds over the 0-source, with the commas into a point, which are cartesian.
+*Proof.* The collapse q : I ⊗ Dᵐ → Dᵏ sends {0} ⊗ Dᵐ and {1} ⊗ Dᵐ to points, and Dᵏ is the pseudo pushout it describes, for each numeral k. A map W ⊗ I ⊗ Dᵐ → S is a map W → [I, M_S]. This gives the first formula. σ_k q factors through I ⊗ σ_m. So C_mZ → C_kZ is [I, –] of C_{m−1}Z → M_Z, with the ends over Z. [I, –] preserves limits. So E, an arrow of M_S and an arrow of C_{m−1}Z that agree in M_Z, is an arrow of N, with its ends in the image of S. ∎ (q reverses some faces of Dᵐ. That relabels the shape and does not matter here. The fibre over (s, s′) is read with the other collapse, Dᵐ ⊗ I → Dᵏ, which gives C_m(Hom_S(s, s′)).)
+
+**T2. Families over a groupoid.** *If B is `grpd_1` and S → B, then H_k(h) for h : S → Z holds iff it holds on the fibre S_b at a generic point b.* C_jB ≃ B, by the `grpd_1` datum, σ* monic, and T0. So C_kS is the total of the C_k(S_b), and a map over B with an inverse at a generic b has one over B, by (G-abs) at G := B. For the same reason core_m of a total over B is the family of the core_m of the fibres: K_b → H_b has (tail) and (mono) by restriction, and a map W → H_b that passes H_m lifts to K, over b. ∎
 
 **T3. Sliding.** *For r : H → K and s : K → H, the pseudo coequaliser of 1 and s r on H is equivalent to that of 1 and r s on K.* The maps are induced by r and s, and the homotopies are the cocone cells themselves. ∎ Write Q(H, σ) for the pseudo coequaliser of 1 and σ. *Example:* Q(K × ℕ, 1 × succ) ≃ K.
 
@@ -97,10 +108,14 @@ There is no limit formula here. K_A is the fibrewise image of a free fibration.
 2. *Free fibration.* G := (K° → A) ↓ A, with the preserving map g : G → Λ_A, (φ, f) ↦ φ ; h f, the composition map of commas. Its fibre at a′ consists of the pairs (φ ∈ M_a, f : a → a′).
    - *g passes H_m on fibres.* It is the composition map out of the product Hom_Z(h s, h a) × Hom_Z(h a, h a′), over the groupoid Core(A), after M_a → Λ_a and Hom_A(a, a′) → Hom_Z(h a, h a′). The first passes by (tail), the second by T1 for h_A. Use T2 and T4.
    - So g_a : G_a → Λ_a factors through M_a, by (lift). And M_a → G_a, φ ↦ (φ, 1_a), is a section, since M_a → Λ_a is monic.
-3. *Cylinder.* Cyl := (G × I) ⊔_{G × {1}} Λ_A, formed in fibrations over A by (LOC-fib). It maps to I. Its part over 0 is G and its part over 1 is Λ_A. It retracts onto Λ_A.
-4. *Partial tuples.* Let Č be the object of (N : ℕ, λ, σ : ℕ → Cyl over the constant λ) such that S := {i : σ(i) over 0} is nonempty and i < N on S. The two conditions are `inv` marks on canonical cells of I and of ℕ\I, so FULL forms Č inside a limit. They are stable under transport over A, which acts on each entry. ℕ\(–) preserves limits and marked cotensors. So Č is a cocartesian fibration over A, and Č → Λ_A is preserving.
-5. *Localise and shift.* Let 𝒲 be the family of arrows of Č that forget entries and leave a nonempty set. In each coordinate they are the cocartesian lifts over I. They have constant λ, so they are vertical over A, and transport preserves the family. Let L be the localisation at 𝒲 (LOC-fib). The shift τ(N, λ, σ) := (N + 1, λ, σ) preserves 𝒲. Put K_A := Q(L, τ), again by (LOC-fib). All of this commutes with restriction to a point.
-6. *Č_a → Λ_a passes H_m.* By T1 (m ≥ 2) take points x, x′ of Č_a. S(x′) is a map ℕ → Core(I) ≃ ⊤ ⊔ ⊤, so it is decidable. Since it is bounded and nonempty, ℕ-recursion gives its least element i. The map Hom_{Č_a}(x, x′) → Hom_{Λ_a}(λ, λ′) factors through the coordinate i.
+3. *Cylinder.* Cyl is the fibration over A × I with ends G and Λ_A and transport g (`k-core-inputs.md` Theorem 7, step 2), read over A. It maps to I. Its part over 0 is G and its part over 1 is Λ_A. It retracts onto Λ_A.
+4. *Partial tuples.* Let Č be the object of (N : ℕ, λ, σ : ℕ → Cyl over the constant λ) such that S := {i : σ(i) over 0} is nonempty and i < N on S. Both conditions are `inv` marks on canonical cells, so FULL forms Č inside a limit:
+   - *i < N on S:* the cell from (i ↦ σ(N + i)) to the constant 1, in ℕ\I.
+   - *S nonempty, given the bound:* the cell from 0 to the finite meet ∧_{i<N} σ(i), in I. The meet is defined by ℕ-recursion on N from a meet I × I → I, with ∧_{i<0} := 1. The meet comes from the connection (I, I ▸ I) of spec §9.0. I is `grpd_2`, so the target clause at p = q = 1 gives the connection mix(I|I), and by (×-out) it factors through I × I. At a point the σ(i) lie in Core(I) ≃ ⊤ ⊔ ⊤, so by recursion the meet is 0 iff some σ(i) with i < N is.
+
+   They are stable under transport over A, which acts on each entry. ℕ\(–) preserves limits and marked cotensors. So Č is a cocartesian fibration over A, and Č → Λ_A is preserving.
+5. *Localise and shift.* Let 𝒲 be the family of arrows of Č that forget entries and leave a nonempty set. In each coordinate they are the cocartesian lifts over I. They have constant λ, so they are vertical over A, and transport preserves the family. Let L be the localisation at 𝒲 (LOC-fib). The shift τ(N, λ, σ) := (N + 1, λ, σ) preserves 𝒲. Put K_A := Q(L, τ), the coequaliser in Fib(A) (`k-core-inputs.md` Theorem 7). All of this commutes with restriction to a point.
+6. *Č_a → Λ_a passes H_m.* By T1 (m ≥ 2) take points x, x′ of Č_a. S(x′) is a map ℕ → Core(I) ≃ ⊤ ⊔ ⊤, so it is decidable. It is bounded and nonempty, so ℕ-recursion gives its least element i. The index i, and the case whether σ(i) lies over 0 or 1, are functions of points only: an arrow of Č_a can move an entry from 0 to 1. So take them as maps on G := Core(Č_a)², where arrows are `inv` and lie over identities of I. Then G ≃ G₀ ⊔ G₁ by the case. The claim H_m at (x, x′) is an `inv` mark, so it defines a full sub-object of G, and it is enough to map G₀ and G₁ into it, by (FULL-uni). The map Hom_{Č_a}(x, x′) → Hom_{Λ_a}(λ, λ′) factors through the coordinate i.
    - If σ(i) lies over 0, it factors through Hom_{G_a}(σ(i), σ′(i)), and G_a → Λ_a passes H_m by item 2.
    - If σ(i) lies over 1, the hom at coordinate i is empty, since I has no arrow 1 → 0.
 
@@ -140,7 +155,7 @@ This is the term of `groupoid-core.md` §1.31, unchanged. C := Core(Y), with c :
     D_n(y) := Hom_X(i^{n+|y|} x, i^{n+|x|} y),    σ : D_n → D_{n+1}, φ ↦ i φ.
 
 Both ends have grade n + |x| + |y|.
-- D := ∐_n D_n is a cocartesian fibration over X. It is a pullback of the comma of the map ℕ → ℕ × X, n ↦ (n, iⁿx), along a map that depends on y and on grades. σ is preserving. So D̄ := Q(D, σ) is a cocartesian fibration over X, with fibre Q_n(D_n(y)) (LOC-fib).
+- D := ∐_n D_n is a cocartesian fibration over X. It is a pullback of the comma of the map ℕ → ℕ × X, n ↦ (n, iⁿx), along a map that depends on y and on grades. σ is preserving. So D̄ := Q(D, σ), taken in Fib(X), is a cocartesian fibration over X, with fibre Q_n(D_n(y)) (`k-core-inputs.md` Theorem 7).
 - D_n(i y) ≃ D_{n+1}(y). So i*D̄ ≃ D̄, by T3 for the shift. DESC₀ glues D̄ to a cocartesian fibration D^T over T.
 - *Decode.* d : D^T → (q x ↓ T), φ ↦ q φ conjugated by q iⁿ ≅ q. It is preserving, and compatible with σ and with the gluing. (DESC₁.) It sends [1], the class of 1 ∈ D_0(x), to 1.
 - *Encode, at a point y.* Let c be the universal cell of Hom_T(q x, q y). Put enc := tr_c[1] : Hom_T(q x, q y) → D^T_{q y}, by (FIB-tr).
@@ -150,9 +165,9 @@ So at a point y, Hom_T(q x, q y) is a retract of Q_n(H_n), H_n := D_n(y), over H
 
 *Step 2: the sequential colimit is K.* Put K := core_m(Hom_Y(t x, t y)) and H := ∐_n H_n.
 - *r : H → K × ℕ.* X passes H_k, so H_n → Hom_Y passes H_m by T1. Use (lift) at m.
-- *s : K × ℕ → H, over the successor.* The points t x and t y lift to points c, c′ of C. The pair (x, i^{|x|} c) is a point of X ×_{ℕ×Y} X. So is (i^{n+|y|} x, i^g c), with g := n + |x| + |y|, and κ at it gives i^{n+1+|y|} x ≅ i^{g+1} c. The same holds for y and c′. The generic arrow of A over K, shifted g + 1 times and corrected at both ends by these values of κ, is a map K → H_{n+1} over Hom_Y.
+- *s : K × ℕ → H, over the successor.* The points t x and t y lift to points c, c′ of C. The pair (x, i^{|x|} j c) is a point of X ×_{ℕ×Y} X. So is (i^{n+|y|} x, i^g j c), with g := n + |x| + |y|, and κ at it gives i^{n+1+|y|} x ≅ i^{g+1} j c. The same holds for y and c′. The generic arrow of A over K, shifted g + 1 times and corrected at both ends by these values of κ, is a map K → H_{n+1} over Hom_Y.
 - *r s ≅ 1 × succ,* since K → Hom_Y is monic.
-- *s r ≅ σ.* Over H_n let φ be the generic arrow, and φ̃ : i^g c → i^g c′ the arrow of A over its image r φ, shifted g times. φ and φ̃ have the same image in Y, up to the given `inv` cells. So (φ, φ̃) is an arrow of X ×_{ℕ×Y} X with parameter H_n. The naturality cell of κ at it is `inv` by (INV-fac), and it joins i φ to i φ̃ corrected by κ at the two ends, which is s r φ. (The corrections are values of κ at the ends of this very arrow. Shifts of κ(x, i^{|x|} c) would agree with them only one stage later, because κ on the diagonal need not be 1.) The cell lies over the identity of Y, since κ does.
+- *s r ≅ σ.* Over H_n let φ be the generic arrow, and φ̃ : i^g j c → i^g j c′ the arrow of A over its image r φ, shifted g times. φ and φ̃ have the same image in Y, up to the given `inv` cells. So (φ, φ̃) is an arrow of X ×_{ℕ×Y} X with parameter H_n. The naturality cell of κ at it is `inv` by (INV-fac), and it joins i φ to i φ̃ corrected by κ at the two ends, which is s r φ. (The corrections are values of κ at the ends of this very arrow. Shifts of κ(x, i^{|x|} j c) would agree with them only one stage later, because κ on the diagonal need not be 1.) The cell lies over the identity of Y, since κ does.
 - By T3, Q(H, σ) ≃ Q(K × ℕ, 1 × succ) ≃ K, over Hom_Y.
 
 *Step 3.* So there are maps Hom_T(q x, q y) → K → Hom_T(q x, q y) over Hom_Y with composite 1. The other composite K → K is over Hom_Y, so it is 1, since K → Hom_Y is monic. This proves the proposition at stage points.
@@ -161,7 +176,7 @@ So at a point y, Hom_T(q x, q y) is a retract of Q_n(H_n), H_n := D_n(y), over H
 
     F := Full(T × T; (z, z′). (P → Hom_T(z, z′)) inv, (P → core_m(Hom_Y(t z, t z′))) inv).
 
-X × X maps into F by step 3. T × X is the pseudo coequaliser of X × X in the first variable, and T × T that of T × X in the second, since products preserve colimits. The comparison cells lift by (FULL-lift). So F → T × T has a section. ∎
+X × X maps into F by step 3. T × X is the pseudo coequaliser of X × X in the first variable, and T × T that of T × X in the second, since products preserve colimits (F8, spec §9.6). The comparison cells lift by (FULL-lift). So F → T × T has a section. ∎
 
 ## 5. ABS(k)
 
@@ -175,7 +190,7 @@ X × X maps into F by step 3. T × X is the pseudo coequaliser of X × X in the 
 
 **(mono).** Apply (EQ-pt) to Δ : T → P := T ×_Y T.
 - *Fully faithful.* On homs at points it is H → H ×_{Hom_Y} H for H := Hom_T(z, z′). This is `inv`, since H → Hom_Y is monic, by Proposition 4 and (mono) at m.
-- *A generic point lifts.* It is (z, z′, γ : t z ≅ t z′). γ is a point of Hom_Y(t z, t z′), so by (points) at m and Proposition 4 it lifts to u : z → z′. In the same way γ⁻ lifts to u′. The cells γ γ⁻ ≅ 1 and γ⁻ γ ≅ 1 lift too, since the homs of T are monic over those of Y. So u is `inv`, and (1_z, u) joins Δ(z) to (z, z′, γ).
+- *A generic point lifts.* It is (z, z′, γ : t z ≅ t z′). γ is a point of Hom_Y(t z, t z′), so by (points) at m and Proposition 4 it lifts to u : z → z′. In the same way γ⁻ lifts to u′. The cells γ γ⁻ ≅ 1 and γ⁻ γ ≅ 1 lift too: Hom_T(z, z) → Hom_Y(t z, t z) is monic, which means that its diagonal is `inv`. The first cell makes (u u′, 1) a point of Hom_T(z, z) ×_{Hom_Y} Hom_T(z, z), and the inverse of the diagonal turns it into u u′ ≅ 1. The second is the same at z′. So u is `inv`, and (1_z, u) joins Δ(z) to (z, z′, γ).
 
 So Δ is `inv`, and t is monic.
 
@@ -191,7 +206,7 @@ This completes the induction. ∎
 
 **No circle.** At k, §§2–5 use ABS(m), on objects built from Y and on Λ_a, and nothing about T_k before it is proved. Proposition 1 is used at k only. T1 lowers k by one, and is used at k ≥ 2, and at m only when m ≥ 2 (Lemma 2, item 6). (EQ-pt), (INV-pt) and (Det) come before the k-cores: Proposition 3 of `collage-rule.md` uses neither (Det) nor any core, and (Det) uses Core only.
 
-**No use of SUB.** Lemmas D^± take Core(W) and need only its rules. Core is the limit term. The (GLB) test at SUB's tail premise, which `k-core-closure.md` (K1) used, is replaced by T1.
+**No use of SUB.** The only abstraction rule used is (G-abs), which reads `grpd_1` only. Lemmas D^± take Core(W) and need only its rules. Core is the limit term. The (GLB) test at SUB's tail premise, which `k-core-closure.md` (K1) used, is replaced by T1.
 
 **Where each hypothesis is needed.**
 - *h_A passes H_k* (§2): for the walking 2-cell α with h α not `inv`, k = 2, transport along α leaves K_A, so K_A is not a fibration.
@@ -200,21 +215,20 @@ This completes the induction. ∎
 
 **Test.** k = 2, Y = D² with 2-cell α : f ⇒ g. C = {s, t}, K_{st} = {f, g} is discrete, and K_{ss}, K_{tt} are points. So A is ∂D² with a free loop e(1_s) at s and one at t. The pair (e(1_s), 1_s) is an arrow of the kernel pair, so κ makes i e(1_s) equal to i 1_s = 1. The homs of T_2 are ⊤, ⊤, ∅ and {f, g}, so T_2 = ∂D², the 2-core. ✓ (The degenerate arrows in K are why A itself is not the answer even here.)
 
-**What rests on sketches.** These are inputs, with their status in their own notes:
-1. That commas are cocartesian fibrations above the strict height, with the expected distinguished cells (DJ-cocart_L, `dj-over-l.md` §12). The uniqueness half of DJ_L, which rests on a coinduction, is not needed.
-2. (LOC-fib) at a finite graph of preserving maps, and base change to a point (spec §9.2).
-3. Item 4 of Lemma 2: that ℕ\(–) and a transport-stable FULL keep the whole (CF-hom) tower.
-4. The iterates of i over T with their coherence (`low-cores-higher-cuts.md` §1), used in Step 1 of §4.
-5. (EQ-pt) itself: sound, with its gluing row argued (`reviews/eq-pt-check-2026-12-22.md`).
+**Inputs that were sketches.** Until 2026-12-22 this list had five entries. They are now proved in `k-core-inputs.md`, which is independently checked (correct with fixes, applied):
+1. Commas F ↓ G of two maps are fibrations over their ends (Lemma 1 there; `former-certificates.md` §5 has the case of a family).
+2. C_kS over its two ends, with fibres C_m(Hom) (Lemma 2; the lemma in T1).
+3. ℕ\(–) and a transport-stable FULL keep the whole (CF-hom) tower (Lemmas 3, 5, 6). Used in item 4 of Lemma 2.
+4. Finite graphs of preserving maps have colimits in Fib(A), computed at points (Theorem 7). Colimits over a non-trivial base are read in Fib(A), not on total objects.
+5. The iterates of i over T with their coherence (Lemma 8).
 
-**What to look at hardest.** T1 (that E is a fibration over both ends and that v preserves the structure), Step 1 of §4 (the gluing D_n(i y) ≃ D_{n+1}(y) and the compatibility of d), and item 7 of Lemma 2.
+(EQ-pt) itself is a rule, sound, with its gluing row argued (`reviews/eq-pt-check-2026-12-22.md`).
 
-**Not covered.** (tail) is for a shape input in the last gap. For k ≥ 2 the inner-gap reading of (OBJ-k) stays a clause (`reviews/core-without-sub-check-2026-12-22.md` §5).
+**Not covered.** (tail) is for a shape input in the last gap. For k ≥ 2 the inner-gap reading of (OBJ-k) is derived separately, by GT′ (`reviews/globe-test-gt-check-2026-12-22.md` §2, second reading `reviews/gt-prime-second-reading-2026-12-22.md`).
 
 **Scope.** The coinductive model and the marked gluing; C for evidence without towers, as for (EQ-pt).
 
 ## 7. Owners
 
-- An independent check: the coordinator assigns it. It should not be this note's author.
-- Citing the theorem in the spec, once checked: "Get the groupoid core by comprehension".
-- The inner-gap clause at k ≥ 2: "Derive groupoid marks from the core".
+- Done: the repaired items 4 and 6 of Lemma 2, (Det) and the lemma in T1 were read again by "Build comparison cells for closed binders" and by "Review the Rocq port", and are right.
+- Done: the spec cites the theorem with (G-abs) in its list of tools (ch. 6 §6.9), and the inner-gap clause at k ≥ 2 is derived.

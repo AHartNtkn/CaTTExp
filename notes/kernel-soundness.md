@@ -2750,3 +2750,11 @@ A kernel object 𝔼 has an arrow ι : ⟦D¹⟧ → 𝔼. `t inv` means that t 
 - *What it gains.* FULL at the profile `inv` becomes a cotensor: Full(Hom(x, y); p inv) ≃ maps 𝔼 → X over the end points. The k-cores become cotensors with Σ-iterates of 𝔼, so the `grpd_k` datum and row 54 could be stated through cotensors. Canonicity at these formers is the cotensor row.
 
 **Verdict.** Both kernels are sound in C and D, given (No Inv templates) for (A) and the absence of a presentation of 𝔼 for (B). Canonicity is easy for (A), being the property row and §53.1. For (B) it needs one realization fact, about 𝔼, which today's Part I already supplies at the marked cells. On the model side there is no reason to prefer marks to either. The decision rests on the rule side, which that thread is comparing.
+
+## 56. Row: (FIB-coind), coinduction for the fibration marks [checked independently, 2026-12-23, argument level, `reviews/fib-coind-check-2026-12-23.md`]
+
+| Rule | Sound in D | Sound in C | Gluing (canonicity) | Conditions |
+|---|---|---|---|---|
+| (FIB-coind), repaired (`reviews/fixed-marks-kernel-check-2026-12-23.md` §3): finite templates concluding `cocart`, `cart`, `dist`, `dist-pres`, `cc`; members `plain e` \| `inst j σ` \| κ · m; complete evidence reads no instance; three stages | finality (Theorem 9.5, 9.5′ item 6′ with its extension to ∀-clauses) | the `inv` in towers are finite, so they are genuine; towers with genuine witnesses at every level are genuine fibrations (§53.2) | §39.6's tower test, with A2 allowing κ ∈ D, and §53.1 for projections | V1: earlier-stage instances count as finished; V2: κ has complete evidence; V3: opaque certificates are used only after being checked; V4: Θ, δ carries δ's mark; lemma L (the core of the total space of an isofibration) in step 2 |
+
+No instance concluding a false mark was found. The two counterexamples of the check are refused, and so are mutual cycles, self-similar roots and parameter-free mark clauses (`reviews/fib-coind-check-2026-12-23.md` §4).

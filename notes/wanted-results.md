@@ -188,7 +188,7 @@ In words: a groupoid on the right has no direction to interchange with.
 
 The converse is the source clause of spec §8.1, whose factor on the side of K is then invertible. ∎
 
-(cen) is true in the reference model and in the model of `without-fibration-types.md` §3. So it may follow from the new descent. In a model the reason is that a groupoid is glued from its points. I have no derivation. No row of §3 needs it, except function objects on the other side, and there a user can take A\C, which has the result. **So (cen) should not be added now.** The kernel can stay without it until a result needs it.
+(cen) is true in the reference model and in the model of `without-fibration-types.md` §3. So it may follow from the new descent. In a model the reason is that a groupoid is glued from its points. **There is now a derivation,** from gluing, (gen), (img) and (C1′): `groupoid-on-the-right.md`, unchecked. No row of §3 needs it, except function objects on the other side, and there a user can take A\C, which has the result. **So (cen) should not be added now.** If the derivation holds, it is a theorem and the question is closed.
 
 ## 6. What to check
 
@@ -200,5 +200,5 @@ The converse is the source clause of spec §8.1, whose factor on the side of K i
 |---|---|
 | (gen) from the new transport and descent | "Settle the kernel mark judgment", with this thread |
 | C: the syntactic condition on entries | "Check the strict inner interchange proof" |
-| (cen) from the new descent | this thread, once there is a form of descent |
+| (cen) from the new descent: derived in `groupoid-on-the-right.md`; needs an independent reading | requested from the coordinator |
 | F as a shape of cone for BREP | "Extend classifiers and fibration colimits" |

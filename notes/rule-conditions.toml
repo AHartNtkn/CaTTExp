@@ -239,7 +239,7 @@ conditions = [
 
 [[rule]]
 name = "nat"
-read = "5a3dbaec718f"
+read = "2dcf22456b17"
 proof = "notes/reviews/morphisms-by-contraction-check-2026-12-23.md"
 proves = "**The rule holds, and so do both translations.**"
 conditions = [
@@ -314,7 +314,7 @@ conditions = [
 
 [[rule]]
 name = "tensor"
-read = "b1a658354a44"
+read = "2a4d4b358dba"
 proof = "notes/arrows-into-limits-as-shapes.md"
 proves = "Its content is the familiar fact that the Gray tensor of two globes is the free polygraph with one top cell."
 conditions = [
@@ -355,7 +355,7 @@ read = "091e0169aa7e"
 proof = "notes/marks-soundness.md"
 proves = "*(MIX-intro)*: two-sided Lemma L"
 conditions = [
-  { proof = "if sq(t; a, b) is `inv` for generic X, Y, a, b that t, A, W and Z do not mention", rule = "sq(t; a, b) invertible for generic X, Y, a, b", in = "spec/08-closed-structure.md" },
+  { proof = "if sq(t; a, b) is `inv` for generic X, Y, a, b that t, A, W and Z do not mention", rule = "sq(t; a, b) invertible for generic X, Y, a, b", in = "notes/spec-status.md" },
 ]
 
 [[rule]]
@@ -365,8 +365,8 @@ proof = "notes/chapter8-brep.md"
 proves = "**Lemma R [argument level].**"
 where = ["cut and directed-cut rules (GB-cut), (GB-dcut)"]
 conditions = [
-  { proof = "the ball b of (GB-cut) and the cell b of (GB-dcut) come with an element of Inv(□_b), read on b itself", rule = "the multimap or cell that is cut must have the gap condition, read on the cell itself", in = "spec/08-closed-structure.md" },
-  { proof = "a cut never moves a directed shape input past the bound object", rule = "a cut never moves it past the bound object", in = "spec/08-closed-structure.md" },
+  { proof = "the ball b of (GB-cut) and the cell b of (GB-dcut) come with an element of Inv(□_b), read on b itself", rule = "the multimap or cell that is cut must have the gap condition, read on the cell itself", in = "notes/spec-status.md" },
+  { proof = "a cut never moves a directed shape input past the bound object", rule = "a cut never moves it past the bound object", in = "notes/spec-status.md" },
 ]
 
 # ---- Derived rules (§11 of the sheet) ----
@@ -464,12 +464,12 @@ none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
 name = "lift→"
-read = "9d6e6f4cc9a8"
+read = "c37386fd4591"
 proof = "notes/arrows-into-limits-as-shapes.md"
 proves = "## 3. (pairs) gives the clause"
 conditions = [
   { proof = "Let Δ = (Δ₀, r) be a cone over Γ whose last entry r : u → v, of dimension j ≥ 1, is a cell between multimaps (L, X, R ▸ T) with the carrier X itself as source.", rule = "is a cell of dimension j ≥ 1 between multimaps with source X" },
-  { proof = "The datum is an entry of Δ, so the structure has to carry Inv(ev_k) on the cylinder's carrier component.", rule = "Let Δ = (Δ₀, r) be a cone without a `grpd_k` datum" },
+  { proof = "So neither (lift) nor (unit) applies in step 1, and **the shape form derives nothing there.**", rule = "Let Δ = (Δ₀, r) be a cone without a `grpd_k` datum" },
   { proof = "If r's shape and I are separated by an input", rule = "φ and r stand in neighbouring gaps." },
 ]
 

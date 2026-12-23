@@ -155,6 +155,8 @@ The cells of X of all dimensions form one groupoid, Cell(X), and the premise is 
 
 **Meaning.** In 𝒦, Img(g) for a monic family g is the full sub-ω-category on the objects of G. (img) holds because a monic map into a groupoid is a union of components. (cells) holds because ω-categories are determined by their cells.
 
+**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`, read). (cells) fails in the ω-categories with marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, unread). In each of these models the other rules hold, at argument level.
+
 ## 6.9 The groupoid core
 
 The **core** of Y is the largest groupoid with a map to Y. It consists of the objects of Y and the invertible cells between them. The **free groupoid** |W| on W makes all cells of W invertible. By the rule for signatures (sheet §6), with "G is a groupoid" as the `grpd_1` datum (chapter 3, §3.2):

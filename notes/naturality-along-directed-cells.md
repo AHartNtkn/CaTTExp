@@ -5,8 +5,8 @@
 ## 0. Outcome
 
 1. **S(X) = X ⊗ A is not a counterexample.** For it the statement cannot be written, since S(k) does not exist (§1).
-2. **Where the statement can be written, it is derived up to dimension 2.** If S and T are right-strong and every cell of T(B) of dimension 3 or more is invertible, then c[σ] ; T(k) ≡ S(k) ; c[τ] follows from (nat) along morphisms (§§3, 4). So no counterexample exists in an (∞,1)- or (∞,2)-category.
-3. **With no bound on dimension it is open.** What is always derived is a pair of cells, one in each direction, with one of the two composites ≡ 1.
+2. **Where the statement can be written, it is derived up to dimension 3.** If S and T are right-strong and every cell of T(B) of dimension 4 or more is invertible, then c[σ] ; T(k) ≡ S(k) ; c[τ] follows from (nat) along morphisms (§§3–5). So no counterexample exists in an (∞,n)-category for n ≤ 3.
+3. **With no bound on dimension it is open.** What is always derived is a pair of cells, one in each direction, with one of the two composites ≡ 1. Neither coinduction nor (cells) closes the gap, and §6 names the step that fails.
 
 No rule needs changing. Nothing on the list of wanted results uses the statement.
 
@@ -60,8 +60,35 @@ A 2-cell between two arrows of [I, T(B)] consists of 2-cells at the two ends and
 
 > **Proposition 2.** There are 3-cells between α ; β and 1_R in both directions. If the 3-cells of T(B) are invertible, then α is invertible by (eqv), and R ≡ L.
 
-## 5. What is left
+## 5. One dimension more
 
-In general the same question returns one dimension higher: are the two 3-cells of §4 inverse to each other? I expect that n − 1 rounds prove the statement when all cells above dimension n are invertible. I have written only n = 1 and n = 2. Without a bound the rounds do not end, so this method gives no term.
+*Added the same day.* Write e := α ; β, and call the 3-cells of §4 Ω₁ : e ⇛ 1_R and Ω₂ : 1_R ⇛ e.
 
-A counterexample, if there is one, has cells that are not invertible in every dimension. Each round pairs a cell with a one-sided inverse, so it would look like an infinite tower of retractions that never closes.
+**Two exact equations.** α and β are cells between maps out of [I, B], so they respect the composite K₁ ; K₂ ≡ const(k). For the structure P their 3-cells there are the ones of §4:
+
+| | at K₁ | at K₂ | pasted | at const(k), by (nat) along const |
+|---|---|---|---|---|
+| α | Ω₁ | unit | Ω₁ · α | unit |
+| β | unit | Ω₂ | β · Ω₂ | unit |
+
+So **Ω₁ · α ≡ 1 and β · Ω₂ ≡ 1**, up to β ; α ≡ 1. Hence Ω₁ · e ≡ 1 and e · Ω₂ ≡ 1.
+
+**Ω₁ ; Ω₂.** Place Ω₁ and Ω₂ side by side, on e ; 1_R. Interchange is a 4-cell between the two orders. One order is Ω₁ ; Ω₂. The other is (e · Ω₂) ; (Ω₁ · e) ≡ 1. So there is a 4-cell between Ω₁ ; Ω₂ and 1.
+
+**Ω₂ ; Ω₁.** Take Ω₂ for the structure P at K₁. It goes from the unit to e, its values at p and q are 1 and Ω₂, and the 3-cell in e at K₁ is Ω₁. So its 4-cell is between Ω₂ ; Ω₁ and 1.
+
+> **Proposition 3.** If the 4-cells of T(B) are invertible, then Ω₁ is invertible by (eqv). So e ≡ 1, α is invertible, and R ≡ L.
+
+## 6. No bound on dimension: the step that fails
+
+Each round reduces "this cell is invertible" to the same question about cells one dimension higher. With a bound the rounds stop. I expect them to work for every fixed n, but I have only n ≤ 3, and each round so far needed its own argument. Without a bound there are three ways one might finish.
+
+- **Induction on ℕ.** The claim in dimension n follows from the claim in dimension n + 1. This is the wrong direction, and there is no first case.
+- **(cells).** To use it, turn "α is invertible" into "the map g ↦ α ; g from arrows out of L to arrows out of R is invertible". (cells) asks that this map be invertible on cells of every dimension, up to ≡. Already in the lowest dimension it asks that every g : R → z be ≡ α ; h for some h. At g := 1_R such an h gives α a right inverse up to ≡. With β ; α ≡ 1 this makes h ≡ β, so e ≡ 1. That is the claim itself. (cells) collects facts about ≡ in each dimension, and here no dimension supplies the first one.
+- **Coinduction.** Suppose the rounds were written uniformly. They would give an infinite tower: α with an inverse up to 3-cells, those with inverses up to 4-cells, and so on. **The step that fails is from such a tower to a cell of type ≡.** (eqv) takes inverses whose equations are already of type ≡, so a term uses it finitely often. No rule turns an infinite tower into ≡. In the inductive model, over which canonicity is proved, the step is false in general: the free cell with an infinite tower of inverses is not invertible there (`canonicity-new-kernel-assembled.md` §5.3).
+
+So this method cannot give the unbounded statement in the present kernel, even if every round succeeds. That is not a proof that the statement is false or underivable. Two things remain possible.
+- *A direct proof* that does not go through one-sided inverses.
+- *A proof for each term c*, by recursion on c. It works when every step of c passes through right-strong expressions. It says nothing when c passes through one that is not, such as Core(X) or X ⊗ A.
+
+I do not suggest a rule for towers. Nothing on the list of wanted results needs this statement.

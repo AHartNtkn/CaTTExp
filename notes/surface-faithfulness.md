@@ -191,7 +191,7 @@ The joins that (P) gives are arrows. A join of two lifts of a value v is a lift 
 
 ### 3.3 Types of atoms
 
-Unchanged from §3.3 of the old note (`archive/surface-faithfulness-marked-kernel.md`) for template types and model morphisms. Of the computed types, Cone, Cocone and the transfors stay. Desc^μ changes with the labels μ, and Tr_n changes or goes with the fibration types. The argument "the index is literal, so P(w) is a template" is unchanged.
+Unchanged from §3.3 of the old note (`archive/surface-faithfulness-marked-kernel.md`) for template types and model morphisms. Of the computed types, Cone and Cocone stay. Desc^μ is gone, because descent is now the single rule (effective)⁺ of sheet §7. The transfor shapes Tr_n are no longer kernel types: they are an elaborator algorithm that writes cones (sheet, last section), and a cell of cones is a cone with apex W ⊗ ⟦Dᵏ⟧, compared literally (point 8 of §1). The argument "the index is literal, so P(w) is a template" is unchanged.
 
 ### 3.4 Assembly
 

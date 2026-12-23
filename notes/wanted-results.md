@@ -177,7 +177,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 |---|---|---|---|---|---|
 | Full subcategory on the objects with a property | commutative monoids | cells, img, D≡ | `full-by-image.md` §§3, 4 | `reviews/full-by-image-check-2026-12-23.md` | read |
 | The object of finite sets, BAut(F) for a groupoid F, classify families over groupoids |  | first, last, D≡ | `wanted-rows-derivations.md` §5 | `reviews/baut-classifier-check-2026-12-23.md` | read |
-| The category of the fibres of a given family; functors into it are families | the category of finite sets, the simplex category | cells, img, D≡, D→, C1′, tensor | `directed-classifier.md` | `reviews/directed-classifier-check-2026-12-23.md` | read |
+| The category of the fibres of a given family; functors into it are families | the category of finite sets; the simplex category, as the (∞,1)-core of the object for the ordinals | cells, img, D≡, D→, C1′, tensor | `directed-classifier.md` | `reviews/directed-classifier-check-2026-12-23.md` | read |
 | Kleisli object, coherent monads with their algebras, monadicity, coherent adjunctions | monoids; groups over sets | cells, img, D≡, D→, C1′, tensor | `monads-and-fractions.md`, with `second-variance-from-the-first.md` §§3, 4 for contravariant families | `reviews/monads-and-fractions-check-2026-12-23.md`, `reviews/monads-and-fractions-4-6-check-2026-12-23.md`, `reviews/monads-and-fractions-lemma-m-theorem-3-check-2026-12-23.md` | read |
 | Limits and colimits in an object C from a cone for each diagram; pointwise Kan extension into C along f : A → B, when the homs of B are groupoids | products in the category of finite sets | cells, img, D≡, C1′, tensor | limits and colimits: `standard-results-written-out.md` §5; Kan extension: `wanted-results-additions.md` §B, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §4; read again by this thread; limits and colimits: `reviews/standard-results-5-8-check-2026-12-23.md` §1 | read |
 | BM: a monoid is a category with one object. Functors BM → C are monoid maps, for a 1-category C | the loops of BG are G | cells, img, D≡, D→, C1′, tensor | `wanted-rows-second-batch.md` §1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |
@@ -307,6 +307,17 @@ So every row stays whose families live over groupoids: ΩS¹, free groups, van K
 | `universality-new-kernel.md` §5 | (C1′) for F₀ ⊗ I with its mixed cells inverted | the same Theorem 1 |
 | `descent-and-what-it-gives.md` | "levels k ≥ 1" of (DESC) | (DESC-maps): level 1 is its value at W = ⊤, and level k + 1 at W = ⟦Dᵏ⟧ |
 | `coinductive.md` §§1, 2 | rows of the old chapter 8 and an INIT rule | kept as a second construction. Streams are now last structures |
+
+### 3.4 Rows from the literature
+
+There is one list of wanted results, and it is §3. `wanted-results-literature.md` is a source for it, and stays as it was committed. `wanted-results-literature-compared.md` keeps the verdict on each of its rows.
+
+- **A row enters §3 when it has a written proof that someone else read in full.** It then has the same columns as the others, and its row in the comparison becomes "on the list".
+- Until then it is only in the comparison, as derivable (with a sketch), unknown or refused. A sketch that was read is still a sketch.
+- A literature row that repeats a row of §3 points to it and is not entered twice.
+- A row that is refused or unknown counts as evidence about the rules all the same (§5 and `open-issues.md`, S125).
+
+*Next to enter,* when their proofs in `literature-rows-written-out.md` are read: the free ω-equivalence (§1), the lax functor classifier for 2-categories (§3), a category from its sets of arrows (§4), Quillen's Theorems A and B (§5), lax and pseudo into an (∞,1)-category (§6).
 
 ## 4. The two smaller needs
 

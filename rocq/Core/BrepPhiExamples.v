@@ -156,6 +156,53 @@ Example cotensor2_legs :
   [Some 1; Some 1; Some 2; Some 2; Some 3; None].
 Proof. vm_compute. reflexivity. Qed.
 
+(* The degenerate map d₂ : C₁C → C₂C, by Λ at the cone (r₁, t₁, u₁, u₁, κ)
+   with apex C₁C, where κ : u₁ ⇛ u₁ ∗₁ (r₁ ∗₀ 1_{1_C}) is the component at α.
+   κ is a term over G = (C, W, r, t : W → C, u : t ⇒ r ∗₀ 1_C), found by
+   tools/rc_oracle.py (untrusted; the kernel checks it), then substituted. *)
+Definition h0 : Ty name := (arr (arr (arr star (var 0) (var 1)) (var 2) (var 3)) (var 4) (var 5)).
+Definition h1 : Ty name := (arr (arr (arr star (var 0) (var 1)) (var 2) (var 3)) (var 5) (var 7)).
+Definition k2 : Ctx name := (ctx [star; star; (arr star (var 0) (var 1)); (arr star (var 0) (var 1)); (arr (arr star (var 0) (var 1)) (var 2) (var 3)); (arr (arr star (var 0) (var 1)) (var 2) (var 3)); h0; (arr (arr star (var 0) (var 1)) (var 2) (var 3)); h1]).
+Definition h3 : Ty name := (arr (arr (arr star (var 0) (var 1)) (var 2) (var 3)) (var 4) (var 7)).
+Definition k4 : Ctx name := (ctx [star; star; (arr star (var 0) (var 1)); star; (arr star (var 1) (var 3))]).
+Definition k5 : Ctx name := (ctx [star]).
+Definition g6 : Tm name := (coh k4 (arr star (var 0) (var 3)) (subs [(var 1); (var 0); (var 2); (var 0); (coh k5 (arr star (var 0) (var 0)) (subs [(var 0)]))])).
+Definition k7 : Ctx name := (ctx [star; star; (arr star (var 0) (var 1)); (arr star (var 0) (var 1)); (arr (arr star (var 0) (var 1)) (var 2) (var 3)); (arr star (var 0) (var 1)); (arr (arr star (var 0) (var 1)) (var 3) (var 5))]).
+Definition k8 : Ctx name := (ctx [star; star; (arr star (var 0) (var 1))]).
+Definition g9 : Tm name := (coh k7 (arr (arr star (var 0) (var 1)) (var 2) (var 5)) (subs [(var 1); (var 0); (var 3); g6; (var 4); g6; (coh k8 (arr (arr star (var 0) (var 1)) (var 2) (var 2)) (subs [(var 1); (var 0); g6]))])).
+Definition k10 : Ctx name := (ctx [star; star; (arr star (var 0) (var 1)); (arr star (var 0) (var 1)); (arr (arr star (var 0) (var 1)) (var 2) (var 3))]).
+Definition g11 : Tm name := (coh k7 (arr (arr star (var 0) (var 1)) (var 2) (var 5)) (subs [(var 0); (var 1); (var 2); (var 3); (var 4); (var 3); (coh k8 (arr (arr star (var 0) (var 1)) (var 2) (var 2)) (subs [(var 0); (var 1); (var 3)]))])).
+Definition h12 : Ty name := (arr (arr (arr star (var 0) (var 1)) (var 2) (var 3)) (var 4) g11).
+Definition k13 : Ctx name := (ctx [star; star; (arr star (var 0) (var 1)); star; (arr star (var 1) (var 3)); (arr star (var 1) (var 3)); (arr (arr star (var 1) (var 3)) (var 4) (var 5))]).
+Definition h14 : Ty name := (arr (arr star (var 0) (var 3)) (coh k4 (arr star (var 0) (var 3)) (subs [(var 0); (var 1); (var 2); (var 3); (var 4)])) (coh k4 (arr star (var 0) (var 3)) (subs [(var 0); (var 1); (var 2); (var 3); (var 5)]))).
+Definition g15 : Tm name := (coh k8 (arr (arr star (var 0) (var 1)) (var 2) (var 2)) (subs [(var 0); (var 0); (coh k5 (arr star (var 0) (var 0)) (subs [(var 0)]))])).
+Definition g16 : Tm name := (coh k13 h14 (subs [(var 1); (var 0); (var 2); (var 0); (coh k5 (arr star (var 0) (var 0)) (subs [(var 0)])); (coh k5 (arr star (var 0) (var 0)) (subs [(var 0)])); g15])).
+Definition h17 : Ty name := (arr (arr (arr star (var 0) (var 1)) (var 3) (var 5)) (var 6) (var 7)).
+Definition k18 : Ctx name := (ctx [star; star; (arr star (var 0) (var 1)); (arr star (var 0) (var 1)); (arr (arr star (var 0) (var 1)) (var 2) (var 3)); (arr star (var 0) (var 1)); (arr (arr star (var 0) (var 1)) (var 3) (var 5)); (arr (arr star (var 0) (var 1)) (var 3) (var 5)); h17]).
+Definition g19 : Tm name := (coh k7 (arr (arr star (var 0) (var 1)) (var 2) (var 5)) (subs [(var 0); (var 1); (var 2); (var 3); (var 4); (var 5); (var 6)])).
+Definition g20 : Tm name := (coh k7 (arr (arr star (var 0) (var 1)) (var 2) (var 5)) (subs [(var 0); (var 1); (var 2); (var 3); (var 4); (var 5); (var 7)])).
+Definition h21 : Ty name := (arr (arr (arr star (var 0) (var 1)) (var 2) (var 5)) g19 g20).
+Definition g22 : Tm name := (coh k4 (arr star (var 0) (var 3)) (subs [(var 0); (var 1); (var 2); (var 1); (coh k5 (arr star (var 0) (var 0)) (subs [(var 1)]))])).
+Definition g23 : Tm name := (coh k4 (arr star (var 0) (var 3)) (subs [(var 0); (var 1); (var 2); (var 1); (coh k5 (arr star (var 0) (var 0)) (subs [(var 1)]))])).
+Definition g24 : Tm name := (coh k4 (arr star (var 0) (var 3)) (subs [(var 0); (var 1); (var 2); (var 1); (coh k5 (arr star (var 0) (var 0)) (subs [(var 1)]))])).
+Definition g25 : Tm name := (coh k8 (arr (arr star (var 0) (var 1)) (var 2) (var 2)) (subs [(var 1); (var 1); (coh k5 (arr star (var 0) (var 0)) (subs [(var 1)]))])).
+Definition g26 : Tm name := (coh k13 h14 (subs [(var 0); (var 1); (var 2); (var 1); (coh k5 (arr star (var 0) (var 0)) (subs [(var 1)])); (coh k5 (arr star (var 0) (var 0)) (subs [(var 1)])); g25])).
+Definition h27 : Ty name := (arr (arr (arr star (var 0) (var 1)) g22 g23) (coh k8 (arr (arr star (var 0) (var 1)) (var 2) (var 2)) (subs [(var 0); (var 1); g24])) g26).
+Definition g28 : Tm name := (coh k18 h21 (subs [(var 1); (var 0); (var 3); g6; (var 4); g6; (coh k8 (arr (arr star (var 0) (var 1)) (var 2) (var 2)) (subs [(var 1); (var 0); g6])); g16; (coh k8 h27 (subs [(var 1); (var 0); (var 2)]))])).
+Definition g29 : Tm name := (coh k2 h3 (subs [(var 1); (var 0); (var 3); g6; (var 4); g9; (coh k10 h12 (subs [(var 1); (var 0); (var 3); g6; (var 4)])); (coh k7 (arr (arr star (var 0) (var 1)) (var 2) (var 5)) (subs [(var 1); (var 0); (var 3); g6; (var 4); g6; g16])); g28])).
+Definition pα2 : Tm name := g29.
+
+Definition κ2 := subst_tm pα2 (subs [var 0; C1; leg1 0; leg1 1; leg1 2]).
+Definition cone2 := subs [leg1 0; leg1 1; leg1 2; leg1 2; κ2].
+Definition lam2_ix c : Data name :=
+  d_ctx Cx [] (d_ctx Cx [] (d_ctx cellΘ [] (d_sub θ2 (d_sub (subs [var 0]) (d_tm C1 (d_sub c d_nil)))))).
+Definition d2 := former (np (mk_phi g_lam 1 1 0)) (lam2_ix cone2) (subs [var 0]).
+Example degenerate2_typed : accepts Cx d2 (arr star C1 C2) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* refused: 1_{u₁}-shaped data in place of κ (the wrong type) *)
+Example degenerate2_refused : typed Cx (former (np (mk_phi g_lam 1 1 0)) (lam2_ix (subs [leg1 0; leg1 1; leg1 2; leg1 2; leg1 2])) (subs [var 0])) = None.
+Proof. vm_compute. reflexivity. Qed.
+
 (* ⊤ *)
 Example top_formed : accepts empty (top_tm np) star = true.
 Proof. vm_compute. reflexivity. Qed.

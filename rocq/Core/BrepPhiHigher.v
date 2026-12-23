@@ -862,7 +862,6 @@ Definition g852 : Tm K := (coh k2 h3 (subs [(var 11); (var 1); (coh k4 (arr star
 Definition g853 : Tm K := (coh k2 h3 (subs [(var 11); (var 1); (coh k4 (arr star (var 0) (var 3)) (subs [(var 11); (var 5); (var 12); (var 1); (var 7)])); g5; g18; g45; g591; g34; g852])).
 Definition g854 : Tm K := (coh k2 h3 (subs [(var 11); (var 1); (coh k4 (arr star (var 0) (var 3)) (subs [(var 11); (var 5); (var 12); (var 1); (var 7)])); g5; g15; g18; g27; g34; g853])).
 Definition qs_cell : list (Tm K) := [g854].
-Definition cellΘ := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3)].
 Definition P2 := cone_ctx name_eqb [] cellΘ.
 Definition id5 := ids 5 : Sub name.
 Definition ixL2 : Data name :=
@@ -873,4 +872,11 @@ Example beta_higher : map (fun j => option_map (@dim name) (typed P2 (beta2 qs_c
   [Some 2; Some 2; Some 3; Some 3; Some 4].
 Proof. vm_compute. reflexivity. Qed.
 Example beta_higher_needs_correction : typed P2 (beta2 [] 4) = None.
+Proof. vm_compute. reflexivity. Qed.
+
+(* β at the degenerate map d₂ : C₁C → C₂C (Core/BrepPhiExamples.v), with the
+   same correction: its components have dimensions 2, 2, 3, 3, 4 *)
+Definition beta_d2 j := former (np (mk_phi g_beta 1 1 j)) (d_sub (subs qs_cell) (lam2_ix cone2)) (subs [var 0]).
+Example beta_d2_dims : map (fun j => option_map (@dim name) (typed Cx (beta_d2 j))) [0; 1; 2; 3; 4] =
+  [Some 2; Some 2; Some 3; Some 3; Some 4].
 Proof. vm_compute. reflexivity. Qed.

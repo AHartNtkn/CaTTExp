@@ -40,7 +40,7 @@
    β is an arrow, as in spec §3.2; its witness `cmp` comes with the witnesses
    of formers (N2), not here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Cones Core.Fillers Core.Cylinders.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Pure Core.Cells Core.Side Core.Cones Core.Fillers Core.Cylinders.
 Import ListNotations.
 
 Inductive phi_kind := g_all | g_leg | g_lam | g_lam_cell | g_beta.
@@ -245,7 +245,7 @@ Definition corrects (fs : fillers) (Θ : Ctx K) (q : Tm K) (t : nat) : bool :=
 Definition hi_ok (fs : fillers) (Θ : Ctx K) (qs : list (Tm K)) : bool :=
   if low_dim Θ then Nat.eqb (length qs) 0
   else is_pasting Θ && Nat.eqb (length qs) (length (filter is_hi (ctx_list Θ))) &&
-       pure_ctx (precomp_ctx eqbK fs Θ) && pure_sub (precomp_sub eqbK fs Θ (pc_list fs Θ qs)) &&
+       deep_ctx (precomp_ctx eqbK fs Θ) && deep_sub (precomp_sub eqbK fs Θ (pc_list fs Θ qs)) &&
        forallb (fun t => if is_hi (match lookup Θ t with Some A => A | None => star end)
                          then corrects fs Θ (nth (hi_index Θ t) qs (var 0)) t else true) (seq 0 (len Θ)).
 Definition pc_premise (fs : fillers) (Θ : Ctx K) (qs : list (Tm K)) : list (premise K) :=
@@ -282,8 +282,8 @@ Definition t_cyl_sub_with (plus : nat -> Tm K) : Sub K :=
 Definition t_cell_with plus (t : nat) : Ty K := subst_ty (cyl_entry fs Θ (n + 3 + 3 * t)) (t_cyl_sub_with plus).
 Definition t_cell := t_cell_with (fun t => var (2 * n + 3 + t)).
 Definition t_cell2 := t_cell_with (t_minus_at (4 * n + 3)).
-Definition t_pure : bool := forallb (fun t => pure_ty (t_cell t)) (seq 0 n).
-Definition t_pure2 : bool := forallb (fun t => pure_ty (t_cell2 t)) (seq 0 n).
+Definition t_pure : bool := forallb (fun t => deep_ty (t_cell t)) (seq 0 n).
+Definition t_pure2 : bool := forallb (fun t => deep_ty (t_cell2 t)) (seq 0 n).
 End Template.
 
 Definition beta_args (θs : list (Tm K)) (W U L : Tm K) (legs cs ups : list (Tm K)) : Sub K :=
@@ -313,7 +313,7 @@ Definition cell_rows_phi (b : phi_name) (ix : Data K) : option (row K) :=
           let U := all_phi E ms Θ [] θ fsd q v in
           let legs := upto n (fun t => leg_phi E ms Θ [] θ fsd q t md) n in
           let args := lam_cell_args (sub_terms (compose θ md)) W U f g legs in
-          if phi_ok q E ms Θ [] θ fs && hi_ok fs Θ qs && pure_sub qsd && t_pure2 fs Θ qs && Nat.eqb p (len P)
+          if phi_ok q E ms Θ [] θ fs && hi_ok fs Θ qs && deep_sub qsd && t_pure2 fs Θ qs && Nat.eqb p (len P)
              && Nat.eqb (sub_len v) q && Nat.eqb (sub_len a) n && Nat.eqb j n then
             Some {| premises := [is_ctx P; is_tm P U star; is_tm P W star;
                                  is_tm P f (arr star W U); is_tm P g (arr star W U)]
@@ -336,7 +336,7 @@ Definition cell_rows_phi (b : phi_name) (ix : Data K) : option (row K) :=
           let legs := upto (S j) (fun t => leg_phi E ms Θ tm θ fsd q t md) n in
           let args := beta_args (sub_terms (compose θ md)) W U L legs (firstn n (sub_terms c)) in
           let βs := upto j (fun t => former (phi (mk_phi g_beta p q t)) ix (ids (len D))) n in
-          if phi_ok q E ms Θ tm θ fs && hi_ok fs Θ qs && pure_sub qsd && t_pure fs Θ qs && Nat.ltb j n
+          if phi_ok q E ms Θ tm θ fs && hi_ok fs Θ qs && deep_sub qsd && t_pure fs Θ qs && Nat.ltb j n
              && Nat.eqb p (len P) && Nat.eqb (sub_len v) q && Nat.eqb (sub_len c) (ncomp fs Θ tm) then
             Some {| premises := [is_ctx P; is_tm P L (arr star W U)] ++ pc_premise fs Θ qs ++
                                 [is_ctx (beta_ext fs Θ qs args D (S j))];

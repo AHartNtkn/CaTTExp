@@ -257,6 +257,7 @@ Core/KernelCells.v
 Core/KernelContraction.v
 Core/KernelComposites.v
 Core/KernelPlanarExamples.v
+Core/GapDefect.v
 Core/PlanarOrderExamples.v
 Core/PlanarOrderFree.v
 Core/StructuresGrpdExamples.v

@@ -141,7 +141,7 @@ So Rel(C) := L_S.
 
 *Proof.* The fibration over C that belongs to g x is the free cocartesian fibration on C/x → C. So maps and cells out of it are maps out of C/x over C. A transformation is then a natural family of maps t ×_x s → t ×_x s′ over t and y, that is, maps t ×_x s → s′ over x and y, natural in t ∈ C/x. C/x has the terminal object x, so the family is its value there: a map s → s′ over x and y. ∎ The −1 of the counterexample is not over t.
 
-So **Span(C), with maps of spans as 2-cells, is L_S for every (∞,1)-category C with pullbacks.** Iterated spans (D32) need chosen cells of homs that are not groupoids, and wait for §4.
+So **Span(C), with maps of spans as 2-cells, is L_S for every (∞,1)-category C with pullbacks.** *Functoriality:* for pullback-preserving functors, and for families of such C over a category T, see Theorem 1b of [`k-theory-additivity.md`](k-theory-additivity.md) §1a, of which this is the case T = ⊤. Iterated spans (D32) need chosen cells of homs that are not groupoids, and wait for §4.
 
 ### 2.3 Algebras and bimodules (C21; D33 at n = 1)
 

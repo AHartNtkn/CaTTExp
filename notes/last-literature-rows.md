@@ -1,6 +1,6 @@
 # The free adjunction, the enriched Yoneda lemma, condensations, and the join
 
-*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level, **unread**. These are the rows that `remaining-literature-rows.md` §8 left open.*
+*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **Read** (`reviews/last-literature-rows-reading-2026-12-23.md`): Theorems 1, 4, 8 and 12 hold. F-1 to F-5 of that reading are written in, among them the definition of a unital cone (F-4). §5 is read as well (`reviews/last-literature-rows-s5-check-2026-12-23.md`), with P13-1 to P13-4, P14-1 and P14-2 written in. Corollary 13a there is **read, holds** (`reviews/last-literature-rows-corollary-13a-check-2026-12-23.md`), with C13-1 (the pullback that gives composites) and C13-2 (two naturality lines) written in. These are the rows that `remaining-literature-rows.md` §8 left open.*
 
 ## 0. Outcome
 
@@ -16,7 +16,7 @@ No new rule.
 
 ## 1. The free adjunction (B5)
 
-ADJ is the first structure with points a, b, arrows f : a → b, g : b → a, 2-cells η : 1_a → g f, ε, ε′ : f g → 1_b, and invertible 3-cells for the two triangles, one with ε and one with ε′. For given f, g, η the rest is inverse data on both sides for the maps Hom(f x, y) → Hom(x, g y), so it is a property. All 3-cells of ADJ are invertible: the structure lies in the 2-core (sheet §11, (k-core)), so ADJ is a retract of its 2-core.
+ADJ is the first structure with points a, b, arrows f : a → b, g : b → a, 2-cells η : 1_a → g f, ε, ε′ : f g → 1_b, and invertible 3-cells for the two triangles, one with ε and one with ε′. For given f, g, η the rest is inverse data on both sides for the maps Hom(f x, y) → Hom(x, g y), so it is a property. All 3-cells of ADJ are invertible: the structure lies in the 3-core T₃(ADJ), the part in which cells above dimension 2 are invertible (sheet §11, (k-core)), so ADJ is a retract of it.
 
 Δ₊ is the category of finite ordinals, and Δ_⊤ the one of nonempty finite ordinals with the monotone maps that keep the last element.
 
@@ -30,7 +30,7 @@ By duality two of these are enough. Reversing 1-cells keeps a and b and exchange
 > 1. Φ of a chain of length 0 is the identity.
 > 2. Φ(w · y′) ≃ t_{yy′} ∘ Φ(w), naturally in w. Here t_{aa} = g f, t_{ab} = f, t_{ba} = g and t_{bb} = 1.
 > 3. Φ inverts the arrows that drop an inner b.
-> 4. Φ sends (a) → (a, a) to η.
+> 4. For a chain v that ends in a, let v → v · a repeat the last vertex. Φ sends it to η ∘ Φ(v). In particular it sends (a) → (a, a) to η.
 
 *Proof.* Let D′ be the total object of the family Hom_D(b, –) over D. Its objects are the pairs (d, u : b → d). Its arrows (d, u) → (d′, u′) are the pairs (s : d → d′, φ : s u → u′). Put a′ := (a, g) and b′ := (b, 1_b).
 
@@ -53,7 +53,7 @@ By duality two of these are enough. Reversing 1-cells keeps a and b and exchange
 1. For k = 0 this is the transport along a degeneracy, which is the identity.
 2. Factor w · y′ → (x, y′) through (x, y, y′). Since s sends inert arrows to transports, the transport of s(w · y′) in the fibre over (x, y, y′) is (Φ(w), t_{yy′}). The next step composes the two.
 3. t_{by} ∘ t_{xb} ≡ t_{xy} by the table, and an arrow between two terminal objects is invertible.
-4. The arrow is the only map from 1 to t_{aa} in Hom(a′, a′). η is such a map by the triangle law. ∎
+4. In the fibre over v · a the map from the transport of s(v) to s(v · a) is an identity on the parts of v. On the last, degenerate, edge it is the only map from 1 to t_{aa} in Hom(a′, a′). η is such a map by the triangle law. ∎
 
 *Proof of Theorem 1.* Let D := ADJ.
 
@@ -120,7 +120,7 @@ Families, and Fun, are those for ×. A family is n-complete if its fibres are.
 - (a) Yoneda, because ♣ₙ is full in ♠ₙ.
 - (b) The comparison H → R(H|_♣) is invertible at X by (a). The fibres of R(H|_♣) are limits of fibres of H, so they are (n − 1)-complete by (d) for n − 1. Use Lemma 5.
 - (c) Embed Z in families over Zᵒᵖ by Yoneda. For H, H′ : ♠ₙ → Z, read as families over ♠ₙ with a parameter in Zᵒᵖ, (b) gives maps H → H′ ≃ maps H → R(H′|_♣) ≃ maps H|_♣ → H′|_♣. So the restriction is fully faithful. It hits every object by the definition.
-- (d) By (c) and induction, n-complete means that Z is local for the maps Σʲ♣ₙ₋ⱼ → Σʲ♠ₙ₋ⱼ for 0 ≤ j < n, with Σʲ the j-fold suspension.
+- (d) By (c) and induction, n-complete means that Z is local for the maps Σʲ♣ₙ₋ⱼ → Σʲ♠ₙ₋ⱼ for 0 ≤ j < n, with Σʲ the j-fold suspension. So it is closed under limits. For Fun(A, –) use currying for ×: Fun(♠ₙ, Fun(A, Z)) ≃ Fun(A, Fun(♠ₙ, Z)), the same for ♣ₙ, so (c) passes from Z to Fun(A, Z), and the homs go by induction.
 
 *Lemma 5 for n, from both for n − 1.* For n = 1, H(Y) is a retract of H(X), naturally. So c_Y is a retract of c_X, and it is invertible. Let n ≥ 2. In ♠ₙ(Y, Y) there are i : 1 → f g and r : f g → 1, and a map ♠ₙ₋₂ → Hom(1_Y, 1_Y) with X ↦ r i and Y ↦ 1.
 1. *c_Y is fully faithful.* Let u, v be in H(Y). There are maps
@@ -165,9 +165,11 @@ A ⋆ B is the first X with a : A → X, b : B → X and n : (A, I, B ▸ X) wit
 
 *Proof.* By Lemma 9 take A = C = ⊤. Then I and I′ are neighbours. Both S₁ and S₂ are the free 2-cell from an arrow a → c to a composite a → b → c, by (arrow). In κ the added part is an identity, so κ is the identity on this cell. ∎
 
-**Cones.** A *unital cone* on an object U is a point a and a cell t : (I, U ▸ U) from the constant map at a to 1_U, with t(i, a) ≡ a. By Lemma 5a of `joined-cells-and-orientals.md`, ⊤ ⋆ Z is the first object under Z with a unital cone. If M has one, so has M ⋆ C, with t̂ given by
+**Cones.** A *unital cone* on an object U is a point a and a cell t : (I, U ▸ U) from the constant map at a to 1_U, such that t(i, a) ≡ a and **Θ is invertible**. Θ is the naturality cell of t at its own arrows t_z, from (t_a then t_z) to t_z, as in §3 of `joined-cells-and-orientals.md`. By Lemma 5a there, in the mirror form with I before U, ⊤ ⋆ Z is the first object under Z with a unital cone. (Without the condition on Θ the first such object would have a free 2-cell at each point.) If M has one, so has M ⋆ C, with t̂ given by
 - t_M on M, and t̂(i, c) := n(a, i, c) on C;
 - on n(m, j, c): the composite along I of n(a, Γ(i, j), c) and n(t_M(i, m), j, c).
+
+*It is unital.* t̂(i, a) ≡ a is t_M's. At the points of M, Θ̂ is the Θ of M. At c in C, t̂ on the arrow n(a, j, c) is n(a, Γ(i, j), c), as t_M(i, a) ≡ a. So Θ̂ there is the image of the square of Γ at (i, i), which is an identity.
 
 For M := ⊤ ⋆ B this is the formula of κ. So **κ_{⊤,B,C} is the map of unital cones that extends B ⋆ C → (⊤ ⋆ B) ⋆ C.**
 
@@ -188,7 +190,7 @@ Both sides are a grid of two rows along I and two columns along J:
 
 - t̂ of the join with D, applied to κ, is the grid composed by columns. The first entry uses Γ(i, Γ(j, j′)) = Γ(Γ(i, j), j′).
 - κ, applied to t̂ of the join with C ⋆ D, has as first row the path p₁ · p₂ at Γ(i, j). This is the row above, by the law for the connection of a composite path.
-- Composition along I and composition along J are at different inputs, so the grid may be composed in either order.
+- Composition along I and composition along J are at different inputs, so the grid may be composed in either order: it is a map out of a pushout in each of the two subdivided inputs, and ⊗ keeps pushouts in each input.
 
 In the first row M is forgotten, so there I and J are neighbours. In the second row M is only whiskered.
 
@@ -201,7 +203,7 @@ In the first row M is forgotten, so there I and J are neighbours. In the second 
 2. *⊤ is good,* by Lemma 10.
 3. *If B is good, so is ⊤ ⋆ B.* Take the pentagon for ⊤, ⊤, B, ⊤. Its left side is κ_{⊤⋆⊤,B,⊤} · κ_{⊤,⊤,B⋆⊤}, invertible by Lemmas 9 and 10. On the right, κ_{⊤,⊤,B} ⋆ ⊤ and ⊤ ⋆ κ_{⊤,B,⊤} are invertible. So the third factor, κ_{⊤,⊤⋆B,⊤}, is.
 4. *All disks are good.* D₀ = ⊤, and Dₖ₊₁ is the suspension of Dₖ, which is ⊤ ⋆ Dₖ with the part Dₖ collapsed to a point. So by 1, 2 and 3, Dₖ₊₁ is good if Dₖ is. This is an induction on k in ℕ, for the family of all disks, and being good is a property.
-5. So κ* : P₁(X) → P₂(X) is an equivalence on cells of every dimension, and by (cells) it is one. So every B is good. ∎
+5. So κ* : P₁(X) → P₂(X) is an equivalence on cells of every dimension, and by (cells), which is derived from (cubes) (sheet §11), it is one. κ* does not depend on B, so every B is good. ∎
 
 *Why this gets past the obstacle.* The inverse of κ would need a cell unfolded along I′ across a variable B. Here nothing is unfolded across B. B is a variable input, so it is enough to know the statement for disks, and those are built by cones, for which the pentagon does the step. *Lemma G* of `descent-four-variances.md` was open for the same reason. Whether this method gives it too is not looked at here.
 
@@ -209,22 +211,32 @@ In the first row M is forgotten, so there I and J are neighbours. In the second 
 
 ## 5. Two comparisons left from the enriched rows (E16, E18)
 
-> **Proposition 13 (E18).** For every groupoid S there is an object L_S with a map S → L_S that hits every object, whose homs are the categories of lists Ch(x, y), such that V-categories with objects S are the functors L_S → 𝕍 that send S to the point. For S 1-truncated, L_S ≃ ⟦⊤, S⟧ₗ. So the two definitions of `remaining-literature-rows.md` §7 agree there.
+> **Proposition 13 (E18).** For every groupoid S there is an object L_S with a map S → L_S that hits every object, whose homs are the categories of lists Ch(x, y), such that the groupoid of V-categories with objects S is the groupoid of functors L_S → 𝕍 that send S to the point. For S 1-truncated, L_S ≃ ⟦⊤, S⟧ₗ. So the two definitions of `remaining-literature-rows.md` §7 agree there.
 
-*Proof.* Let Env be the category of the active arrows α : w → x, with w a chain in S and x in Δᵒᵖ. It lies over Δᵒᵖ by x. *Active* means that the map of ordinals keeps both ends, and *inert* that it is the inclusion of an interval. Every arrow of Δᵒᵖ is an inert one followed by an active one, in one way.
-1. *Env is a Segal family.* An active arrow from w to [k] cuts w into k chains. So the fibre over [k] is the product of the Ch(x_{i−1}, x_i) over S^{k+1}. Let L_S be the object of Theorem C for it.
-2. *Maps.* 𝕍 is the object of V^⊗. By Theorem E, functors L_S → 𝕍 with vertices S → ⊤ are the maps Env → V^⊗ over Δᵒᵖ that keep transports.
-3. *All arrows in place of the active ones.* Let E be the comma object Δᵒᵖ_S ↓ Δᵒᵖ of all arrows w → x. By the Yoneda theorem at a general map (`fibrations-from-cells.md` §5) maps E → V^⊗ that keep transports are maps C : Δᵒᵖ_S → V^⊗ over Δᵒᵖ, with (α : w → x) ↦ α_! C(w).
-4. Env is a reflective full subcategory of E: the reflection of α is its active part, by the factorisation. So maps out of Env are the maps out of E that invert the units of the reflection. The unit at α, with inert part ι : w → w′, goes to α′_! of the map ι_! C(w) → C(w′). So all units are inverted iff C sends lifts of inert arrows to lifts. That is the definition of a V-category.
-5. *S 1-truncated.* The homs of ⟦⊤, S⟧ₗ are the Ch(x, y), with chains put one after another as composition (Theorem 8 of `joined-cells-and-orientals.md`). So its nerve with vertices S is Env, and L_S ≃ ⟦⊤, S⟧ₗ by Lemma 1 of `opposites-and-stabilisation.md`. ∎
+*Proof.* Let E be the comma object Δᵒᵖ_S ↓ Δᵒᵖ of all arrows α : w → x, with w a chain in S and x in Δᵒᵖ. It lies over Δᵒᵖ by x. *Active* means that the map of ordinals keeps both ends, and *inert* that it is the inclusion of an interval. Every arrow of Δᵒᵖ is an inert one followed by an active one, in one way. Let Env be the full subcategory of E on the active arrows.
+1. *Maps out of E.* By the Yoneda theorem at a general map (`fibrations-from-cells.md` §5) maps E → V^⊗ over Δᵒᵖ that keep transports are maps C : Δᵒᵖ_S → V^⊗ over Δᵒᵖ, with (α : w → x) ↦ α_! C(w).
+2. *Env is reflective, and has transports.* Write α = a · ι with ι inert and a active. The unit (w, α) → (ι_! w, a) lies over an identity of Δᵒᵖ. Every arrow of E from (w, α) to an active arrow factors through it in one way, since the factorisation is unique. So there is a reflection L : E → Env over Δᵒᵖ. Env is not closed under the transports of E, as γ · α need not be active. Its transport along γ is L of the transport in E: Hom_Env(L(w, γα), –) ≃ Hom_E((w, γα), –), and (w, α) → (w, γα) is cocartesian in E.
+3. *Env is a Segal family.* An active arrow from w to [k] cuts w into k chains, and a vertical arrow keeps the cuts. So the fibre over [k] is the product of the Ch(x_{i−1}, x_i) over S^{k+1}. By 2 the transport along the inclusion of the i-th interval is the i-th piece, which is the Segal map. Let L_S be the object of Theorem C of `segal-families-by-modules.md` for it.
+4. *Maps out of Env.* 𝕍 is the object of V^⊗. By Theorem E, functors L_S → 𝕍 with vertices S → ⊤ are the maps F : Env → V^⊗ over Δᵒᵖ that keep transports. They are the maps G : E → V^⊗ that keep transports and invert the units: send F to F · L, and G to its restriction to Env. F · L keeps transports by 2. The two composites are F, by the counit, and G, by G of the units.
+5. *Which C invert the units.* The unit at α = α′ ι goes to α′_! of the map ι_! C(w) → C(ι_! w). At α′ = 1 this says that C sends lifts of inert arrows to lifts, and that implies it for every α′. This is the definition of a V-category.
+6. *S 1-truncated.* L_S has the structure of ⟦⊤, S⟧ₗ: u(x) := x, m(x, y) := the list (x, y), and the cells c : (x, y, z) → (x, z) and e : (x) → (x, x) given by the active maps [1] → [2] and [1] → [0]. Both sides of each law are the same active map. This gives a functor ⟦⊤, S⟧ₗ → L_S. On homs it is a map Ch(x, y) → Ch(x, y) that respects the structure by which Ch is free (Theorem 8 of `joined-cells-and-orientals.md`), so it is the identity. It hits every object, so it is an equivalence. ∎
 
-> **Proposition 14 (E16).** Let R be the category with one object j made from a monoid X in groupoids, N a covariant and M a contravariant family of groupoids over R. Then N ⊗ M, the object ∫N ×_R ∫M with its arrows inverted, is the bar construction: the total object of [k] ↦ N_j × X₁ᵏ × M_j over Δᵒᵖ with its arrows inverted.
+> **Corollary 13a (V-functors).** Let V^I be the monoidal category of arrows of V, with the product taken at each end, and 𝕍^I its object with one point. V-functors C → s\*C′ that are the identity on S are the V^I-categories with objects S and with ends C and s\*C′. So they are the functors L_S → 𝕍^I with ends F_C and F_{C′} ∘ L_s, where L_s : L_S → L_{S′} belongs to s : S → S′. The same with any [n] in place of I gives chains of V-functors, so also their composites.
 
-*Proof.* Let E := ∫N ×_R ∫M. An object over j is a pair (n, m), and an arrow is an r in X₁ from (n, r m′) to (n r, m′). Every object is merely one over j. So the nerve of E with vertices N_j × M_j has as k-simplices the chains (n, r₁, …, r_k, m), that is N_j × X₁ᵏ × M_j, with the faces of the bar construction. Let G be a groupoid. Its nerve with vertices in Core(G) = G is constant. By Theorem D and Corollary 1 of `segal-families-by-modules.md`, with the vertices given, functors E → G are maps from the nerve of E to the constant family G over Δ that keep cartesian arrows. These are the maps to G from the total object of the nerve with its arrows inverted. So both sides have the same maps into groupoids. ∎
+*Proof.* A cell over Δᵒᵖ between maps Δᵒᵖ_S → V^⊗ over Δᵒᵖ is a map from Δᵒᵖ_S to the last object over Δᵒᵖ with fibres Fun(I, V^⊗_{[n]}). This is a covariant family, with transport at each end, and its Segal maps are Fun(I, –) of those of V^⊗. So it is (V^I)^⊗. A map into it keeps lifts of inert arrows iff both ends do, since an arrow of Fun(I, –) that is a lift at both ends is one. So such cells are V^I-categories, and Proposition 13 applies to V^I. The map Δᵒᵖ_S → Δᵒᵖ_{S′} given by s keeps active and inert arrows, so it gives Env_S → Env_{S′} that keeps transports, and L_s by Theorem E. Restriction along s is composition with L_s. For [n] the same holds.
+
+*Two naturality lines* (C13-2). The equivalence of Proposition 13 commutes with ev₀, ev₁ : 𝕍^I → 𝕍, since its last step is F ↦ F ∘ L and a restriction to Env, and both commute with a monoidal functor on the side of V. So the ends of the functor are F_C and F_{s\*C′}. And (s\*C′) at a word w, moved along α, is C′ at s w, moved along α. So F_{s\*C′} = F_{C′} ∘ L_s, as Theorem E is natural in the source.
+
+*Composites* (C13-1). Fun([2], V) = Fun(I, V) ×_V Fun(I, V), so (V^{[2]})^⊗ = (V^I)^⊗ ×_{V^⊗} (V^I)^⊗. The condition on inert arrows is tested at each end, so V^{[2]}-categories with objects S are the pairs of V^I-categories that agree at the middle end. So a composable pair has exactly one chain of length 2, and its composite is the restriction along d₁ : I → [2]. Over s and t compose C → s\*C′ with s\*(C′ → t\*C″). ∎
+
+> **Proposition 14 (E16).** Let R be the category with one object j made from a monoid X in groupoids, N a covariant and M a contravariant family of groupoids over R, and E := ∫N ×_R ∫M. Let B be the nerve of E with vertices N_j × M_j. Then B has the levels N_j × X₁ᵏ × M_j and the faces of the two-sided bar construction, and N ⊗ M, that is E with its arrows inverted, is the total object of B over Δᵒᵖ with its arrows inverted.
+
+*Proof.* An object of E over j is a pair (n, m), and an arrow is an r in X₁ from (n, r m′) to (n r, m′). So the k-simplices are the chains (n, r₁, …, r_k, m), with the faces of the bar construction. The coherences of the actions are those of E. Every object of E is merely one over j. So E is the object of the Segal family B: the proof of Lemma 1 of `opposites-and-stabilisation.md` holds for every map V → E from a groupoid that hits every object merely, with V in place of Core(E). Let G be a groupoid. Its nerve with vertices in Core(G) = G is the constant family. By Theorem E functors E → G are maps from B to the constant family G over Δ that keep cartesian arrows. In a constant family every arrow over Δ is cartesian, so these are all maps from the total object of B to G. So both sides have the same maps into groupoids. ∎
 
 ## 6. Open items
 
 | Item | Owner |
 |---|---|
-| A reading of this note. The places to press: Lemma 2 (the section s, and property 4), step (ii) of Theorem 1, Lemma 5 step 1, Lemma 11(a) | asked of the coordinator |
+| A reading of §5, Propositions 13 and 14 | done, write-ins made |
+| A reading of Corollary 13a (V-functors) | done, holds; C13-1 and C13-2 written in |
 | Does the method of Theorem 12 give Lemma G? | **answered: no**, `descent-four-variances.md` §13. The method needs a comparison map built in one gap, and Lemma G's two sides have the free arrows in the opposite order |

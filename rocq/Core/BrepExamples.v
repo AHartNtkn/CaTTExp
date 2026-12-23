@@ -87,7 +87,7 @@ Qed.
 Example into_parameter_rejected A : ok_tm name T ga (all_ (ctx [star; star; obs 1 1; obs 1 0]) 1 1 (ids 1)) A -> False.
 Proof. apply no_row. vm_compute. reflexivity. Qed.
 (* Labels are not read here: a labelled signature has no rows *)
-Example labelled_rejected A : ok_tm name T ga (former (nm b_all 0 1 1) (d_ctx nat_sig [(3, inv)] d_nil) (subs [var 0])) A -> False.
+Example labelled_rejected A : ok_tm name T ga (former (nm b_all 0 1 1) (d_ctx nat_sig [3] d_nil) (subs [var 0])) A -> False.
 Proof. apply no_row. vm_compute. reflexivity. Qed.
 
 (* β at succ, at the generic model *)

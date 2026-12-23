@@ -18,7 +18,7 @@
 | A19, C21, C22 | objects made from chosen arrows | already derived in `objects-from-homs.md` §2. The table was out of date |
 | A24 | the stable Dold–Kan correspondence | **derived**, `stable-dold-kan.md` |
 | D29, E5 | opposites in dimension k ≥ 2; stabilisation for n-categories | **derived**, `opposites-and-stabilisation.md` |
-| B5, D12, D31 for every n, E18 (Yoneda) | §8 | **derived**, `last-literature-rows.md` (unread) |
+| B5, D12, D31 for every n, E18 (Yoneda) | §8 | **derived**, `last-literature-rows.md` (read) |
 | A16, G6 | see §8 | **left**, with the missing step of each |
 
 No new rule. One construction is used twice and may be of use elsewhere: *the homs of an object can be replaced by a reflection of them* (Proposition 5).
@@ -137,6 +137,6 @@ Let an E_n-monoid be given as A ≃ Ωⁿ(𝔅, b), for a pointed object 𝔅 wi
 
 | Item | Owner |
 |---|---|
-| B5, D12, E18 (Yoneda), D31 for n ≥ 2: written in `last-literature-rows.md`, to be read | asked of the coordinator |
+| B5, D12, E18 (Yoneda), D31 for n ≥ 2: done, `last-literature-rows.md`, read | – |
 | The two definitions of §7 (E18) agree, and the bar construction (E16): done in `last-literature-rows.md` §5, to be read | asked of the coordinator |
 | A16 for long iterations, G6 | no work planned: no consumer for the first, and not expected to be derivable for the second |

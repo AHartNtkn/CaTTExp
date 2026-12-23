@@ -12,10 +12,9 @@
    terms ([move_chi_k], [move_chi_r]).
 
    Checked in the kernel's table: Q is a last structure, and [move], [move_back] and P have
-   their types over the entries E, p, α, o, ℓ, c of the generic family. NOT here: that the two
+   their types over the entries E, p, α, o, ℓ, c of the generic family. That the two
    composites of [move] and [move_back] are identities, and the cell χ(ℓ) ; move ≡ P between
-   the maps themselves, which needs the lift cells and (unit) of the last structures. These
-   make the two forms of Fib(X) equivalent, and are on paper. *)
+   the maps themselves, are in Core/CocartesianEquiv.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.FibDataExamples.
 Import ListNotations.
@@ -58,10 +57,21 @@ Definition below_sig : Ctx := ctx_of
      (path_to (var 7) (var 3) (var 8) (var 0) (var 4) (var 1) (var 2) (var 5) (var 6) (comp (var 7) (var 0) (var 9) (var 1) (var 2)) (var 11))].
 Definition below_head k i (s : list Tm) : Tm := at_head st k false 7 i (sig_ix below_sig) (subs s).
 
-(* t ; f → (t ; α) ; p, for o : α ; p ≡ f *)
-Definition back_of (W T t E al X p f o : Tm) : Tm := coh_ cell (ctx_of [star; star; ob 0 1; star; ob 1 3; star; ob 3 5; ob 1 5; eqv (ob 1 5) (comp (var 1) (var 3) (var 4) (var 5) (var 6)) (var 7)])
-  (arr (ob 0 5) (comp (var 0) (var 1) (var 2) (var 5) (var 7)) (comp (var 0) (var 3) (comp (var 0) (var 1) (var 2) (var 3) (var 4)) (var 5) (var 6))) (subs [W; T; t; E; al; X; p; f; o]).
-
+(* f ≡ g gives g ≡ f *)
+Definition sym_ (a b f g o : Tm) : Tm := under [star; star; ob 0 1; ob 0 1; eqv (ob 0 1) (var 2) (var 3)] (ob 0 1) (var 3) (var 2) [a; b; f; g; o].
+(* For o : α ; p ≡ f: (t ; α) ; p ≡ t ; f, and its two arrows *)
+Definition over_of (W T t E al X p f o : Tm) : Tm := under [star; star; ob 0 1; star; ob 1 3; star; ob 3 5; ob 1 5; eqv (ob 1 5) (comp (var 1) (var 3) (var 4) (var 5) (var 6)) (var 7)]
+  (ob 0 5) (comp (var 0) (var 3) (comp (var 0) (var 1) (var 2) (var 3) (var 4)) (var 5) (var 6)) (comp (var 0) (var 1) (var 2) (var 5) (var 7)) [W; T; t; E; al; X; p; f; o].
+Definition forth_of (W T t E al X p f o : Tm) : Tm :=
+  arrow_of cell (hom W X) (comp W E (comp W T t E al) X p) (comp W T t X f) (over_of W T t E al X p f o).
+Definition back_of (W T t E al X p f o : Tm) : Tm := let n1 := comp W E (comp W T t E al) X p in let nf := comp W T t X f in
+  arrow_of cell (hom W X) nf n1 (sym_ W X n1 nf (over_of W T t E al X p f o)).
+(* W, X, n₀, n₁, n, O : n₁ ≡ n, y : n₀ → n, x : n₀ → n₁ and x ≡ y ; |O|⁻¹ *)
+Definition turn_ctx : list Ty := let V := @var K in [star; star; ob 0 1; ob 0 1; ob 0 1; eqv (ob 0 1) (V 3) (V 4); cl 0 1 2 4; cl 0 1 2 3;
+  eqv (cl 0 1 2 3) (V 7) (comp2 (V 0) (V 1) (V 2) (V 4) (V 6) (V 3) (arrow_of cell (ob 0 1) (V 4) (V 3) (sym_ (V 0) (V 1) (V 3) (V 4) (V 5))))].
+(* It gives y ≡ x ; |O| *)
+Definition turn (s : list Tm) : Tm := let V := @var K in
+  under turn_ctx (cl 0 1 2 4) (V 6) (comp2 (V 0) (V 1) (V 2) (V 3) (V 7) (V 4) (arrow_of cell (ob 0 1) (V 3) (V 4) (V 5))) s.
 Section Lift.
 Context (E X p T g f phi al o l c : Tm).
 Definition Qo : Tm := below_head s_form 7 [E; X; p; T; g; f; phi].
@@ -107,66 +117,62 @@ End Lift.
    |t ◃ o|⁻¹ ; k, and r moves along c *)
 Section Move.
 Context (E X p T g f phi al o l c : Tm).
+(* (t ◃ ℓ) ▹ p ≡ (the path along φ, then |t ◃ o|⁻¹), from c *)
+Definition from_c (W t : Tm) : Tm := under lift_ctx (arr (ob 0 7) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 4)) (v 7) (v 8)) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 5)) (v 7) (v 8)))
+  (whisker (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 4)) (comp (v 0) (v 1) (v 2) (v 3) (v 5)) (lwhisker (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (v 7) (v 8))
+  (path_to (v 0) (v 1) (v 2) (v 3) (v 4) (v 7) (v 8) (v 9) (v 11) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 5)) (v 7) (v 8))
+     (back_of (v 0) (v 1) (v 2) (v 3) (v 5) (v 7) (v 8) (v 9) (v 10)))
+  [W; T; t; E; g; al; l; X; p; f; o; phi; c].
+(* n2 stands for e ; p and M for m ▹ p, which is all that is used of e and m *)
 Section At.
-Context (W t e m k r : Tm).
+Context (W t n2 M k r : Tm).
 Let tg := comp W T t E g. Let ta := comp W T t E al. Let tl := lwhisker W T t E g al l.
-Let n0 := comp W E tg X p. Let n1 := comp W E ta X p. Let n2 := comp W E e X p. Let nf := comp W T t X f.
+Let n0 := comp W E tg X p. Let n1 := comp W E ta X p.  Let nf := comp W T t X f.
 Definition move_k : Tm := comp2 W X nf n1 (back_of W T t E al X p f o) n2 k.
 Definition move_r : Tm :=
   let lp := whisker W E tg ta tl X p in let ob_ := back_of W T t E al X p f o in let y := path_to W T t E g X p f phi n1 ob_ in
-  let from_c := under lift_ctx (arr (ob 0 7) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 4)) (v 7) (v 8)) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 5)) (v 7) (v 8)))
-    (whisker (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 4)) (comp (v 0) (v 1) (v 2) (v 3) (v 5)) (lwhisker (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (v 7) (v 8))
-    (path_to (v 0) (v 1) (v 2) (v 3) (v 4) (v 7) (v 8) (v 9) (v 11) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 5)) (v 7) (v 8))
-       (back_of (v 0) (v 1) (v 2) (v 3) (v 5) (v 7) (v 8) (v 9) (v 10)))
-    [W; T; t; E; g; al; l; X; p; f; o; phi; c] in
-  trans_ W X n0 n2 (whisker W E tg e m X p) (comp2 W X n0 n1 lp n2 k) (path_to W T t E g X p f phi n2 move_k) r
+  trans_ W X n0 n2 M (comp2 W X n0 n1 lp n2 k) (path_to W T t E g X p f phi n2 move_k) r
     (trans_ W X n0 n2 (comp2 W X n0 n1 lp n2 k) (comp2 W X n0 n1 y n2 k) (path_to W T t E g X p f phi n2 move_k)
-      (cong_l W X n0 n1 n2 lp y from_c k) (cassoc W X n0 nf (path_first W T t E g X p f phi) n1 ob_ n2 k)).
+      (cong_l W X n0 n1 n2 lp y (from_c W t) k) (cassoc W X n0 nf (path_first W T t E g X p f phi) n1 ob_ n2 k)).
 End At.
 Definition move : Tm :=
   let at_ i := cocart_head s_gen i [E; X; p; T; g; al; l] in let W := Ro E X p T g al l in
   let t := at_ 8 in let e := at_ 9 in let k := at_ 11 in
-  below_head s_lift 7 [E; X; p; T; g; f; phi; W; t; e; at_ 10; move_k W t e k; move_r W t e (at_ 10) k (at_ 12)].
+  let n2 := comp W E e X p in let M := whisker W E (comp W T t E g) e (at_ 10) X p in
+  below_head s_lift 7 [E; X; p; T; g; f; phi; W; t; e; at_ 10; move_k W t n2 k; move_r W t n2 M k (at_ 12)].
 (* The candidate inverse Q → R: k goes to |t ◃ o| ; k, and r back along c *)
 Section Back.
-Context (W t e m k r : Tm).
+Context (W t n2 M k r : Tm).
 Let tg := comp W T t E g. Let ta := comp W T t E al. Let tl := lwhisker W T t E g al l.
-Let n0 := comp W E tg X p. Let n1 := comp W E ta X p. Let n2 := comp W E e X p. Let nf := comp W T t X f.
-(* (t ; α) ; p → t ; f, for o : α ; p ≡ f *)
-Definition forth_of (W T t E al X p f o : Tm) : Tm := coh_ cell (ctx_of [star; star; ob 0 1; star; ob 1 3; star; ob 3 5; ob 1 5; eqv (ob 1 5) (comp (v 1) (v 3) (v 4) (v 5) (v 6)) (v 7)])
-  (arr (ob 0 5) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 4)) (v 5) (v 6)) (comp (v 0) (v 1) (v 2) (v 5) (v 7))) (subs [W; T; t; E; al; X; p; f; o]).
+Let n0 := comp W E tg X p. Let n1 := comp W E ta X p.  Let nf := comp W T t X f.
 Definition back_k : Tm := comp2 W X n1 nf (forth_of W T t E al X p f o) n2 k.
 Definition back_r : Tm :=
   let lp := whisker W E tg ta tl X p in let fo := forth_of W T t E al X p f o in let first := path_first W T t E g X p f phi in
-  let to_c := under lift_ctx (arr (ob 0 7) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 4)) (v 7) (v 8)) (comp (v 0) (v 1) (v 2) (v 7) (v 9)))
-    (path_first (v 0) (v 1) (v 2) (v 3) (v 4) (v 7) (v 8) (v 9) (v 11))
-    (comp2 (v 0) (v 7) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 4)) (v 7) (v 8)) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 5)) (v 7) (v 8))
-       (whisker (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 4)) (comp (v 0) (v 1) (v 2) (v 3) (v 5)) (lwhisker (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (v 7) (v 8))
-       (comp (v 0) (v 1) (v 2) (v 7) (v 9)) (forth_of (v 0) (v 1) (v 2) (v 3) (v 5) (v 7) (v 8) (v 9) (v 10)))
-    [W; T; t; E; g; al; l; X; p; f; o; phi; c] in
+  let to_c := turn [W; X; n0; n1; nf; over_of W T t E al X p f o; first; lp; from_c W t] in
   let mid := comp2 W X n0 nf (comp2 W X n0 n1 lp nf fo) n2 k in
-  trans_ W X n0 n2 (whisker W E tg e m X p) (path_to W T t E g X p f phi n2 k) (comp2 W X n0 n1 lp n2 back_k) r
+  trans_ W X n0 n2 M (path_to W T t E g X p f phi n2 k) (comp2 W X n0 n1 lp n2 back_k) r
     (trans_ W X n0 n2 (path_to W T t E g X p f phi n2 k) mid (comp2 W X n0 n1 lp n2 back_k)
       (cong_l W X n0 nf n2 first (comp2 W X n0 n1 lp nf fo) to_c k) (cassoc W X n0 n1 lp nf fo n2 k)).
 End Back.
 Definition move_back : Tm :=
   let at_ i := below_head s_gen i [E; X; p; T; g; f; phi] in let W := Qo E X p T g f phi in
   let t := at_ 8 in let e := at_ 9 in let k := at_ 11 in
-  cocart_head s_lift 7 [E; X; p; T; g; al; l; W; t; e; at_ 10; back_k W t e k; back_r W t e (at_ 10) k (at_ 12)].
+  let n2 := comp W E e X p in let M := whisker W E (comp W T t E g) e (at_ 10) X p in
+  cocart_head s_lift 7 [E; X; p; T; g; al; l; W; t; e; at_ 10; back_k W t n2 k; back_r W t n2 M k (at_ 12)].
 (* At a point w of L, move takes the parts of χ to the parts of P, as terms *)
 Section Parts.
 Context (W t e w : Tm).
 Let tu := comp W T t E g. Let tv := comp W T t E al. Let tl := lwhisker W T t E g al l.
-Theorem move_chi_k : move_k W t e (whisker W E tv e w X p) = P_k E X p T f al o W t e w.
+Theorem move_chi_k : move_k W t (comp W E e X p) (whisker W E tv e w X p) = P_k E X p T f al o W t e w.
 Proof. reflexivity. Qed.
-Theorem move_chi_r : move_r W t e (comp2 W E tu tv tl e w) (whisker W E tv e w X p) (chi_r W E tu tv tl e w X p) = P_r E X p T g f phi al o l c W t e w.
+Theorem move_chi_r : move_r W t (comp W E e X p) (whisker W E tu e (comp2 W E tu tv tl e w) X p) (whisker W E tv e w X p) (chi_r W E tu tv tl e w X p) = P_r E X p T g f phi al o l c W t e w.
 Proof. reflexivity. Qed.
 End Parts.
 End Move.
 End Data.
 
 Local Notation v := (@var name).
-Example below_covered : signature (K := name) false 7 below_sig = true. Proof. reflexivity. Qed.
+Example below_covered : signature (K := name) n_st Kernel.bare_same false 7 below_sig = true. Proof. reflexivity. Qed.
 Section Generic.
 Let X := v 0. Let E := v 1. Let p := v 2. Let C := comma n_st E X p. Let q := pr n_st E X p. Let d := cod n_st E X p. Let u := uni n_st E X p.
 Let G : Ctx name := Brep.take 7 (fib n_st n_cell). Let R := Ro n_st E X p C q (v 3) (v 5). Let Q := Qo n_st E X p C q d u.

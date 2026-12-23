@@ -94,4 +94,4 @@ For a finite part D, A_D\* is the vector space with the same generators and rela
 | Item | Owner |
 |---|---|
 | T-1 to T-3 | written into the note with this review |
-| A reading of §4 | "Check the strict inner interchange proof", as the author of the note |
+| A reading of §4 | done by "Check the strict inner interchange proof": it holds, and it is now the proof in the note |

@@ -387,24 +387,25 @@ A user cannot add an assumption to the signature. Assumptions are context variab
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
 
-**What is implemented.** No program checks the whole kernel yet. *Rocq* is `rocq/Core/`. Its file `Core/Kernel.v` is one table that joins the coherence rules, (eqv), first and last structures, and opaque definitions. Substitution and uniqueness of types are proved for it. The other formers have tables of their own, which are not joined to it yet. The status of every rule is in `notes/rocq-kernel-against-sheet.md`. *Native* is `checker/`, which is not proved, and which has a judgment that a cell is invertible in place of the types of §4.
+**What is implemented.** No program checks the whole kernel yet. *Rocq* is `rocq/Core/`. "Yes" means that the rule is in its one table, `Core/Kernel.v`, for which substitution and uniqueness of types are proved. "Own table" means that a file states the rule over a table of its own, which is not joined yet. *Native* is `checker/`, which is not proved. The status of every rule, with the owner of what is left, is in `notes/rocq-kernel-against-sheet.md` and ledger S86 for Rocq, and in ledger S94 for the native checker.
+
+The types of `rocq/Core/` do not record the gap of a cell between multimaps, so its table accepts the interchange of §5 in both directions, which is false in Cat_ω (ledger S127). The kernel on this sheet records the gap.
 
 | Rules | Rocq | Native |
 |---|---|---|
-| §§1–2: syntax, (coh) | yes | yes |
-| §4: (coh′), (coh-β), (eqv) | yes, with the contracted entries and what is left displayed; (eqv) between objects and between cells, not in a gap | no |
-| §5: multimaps, composition over two-vertex trees | own table, with a list of objects as an object | yes |
-| §5: coherences over planar trees | own tables, at dimension 2, without gaps or the input word | no |
-| §6: signatures, (form), (lift), (unit), (unit-β), (nat), (nat-β) | yes, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; in place of (unit) and (unit-β) only [υ] ≡ 1_υ at the carriers, and in place of (nat) and (nat-β) only the case (nat-c) of §11 | no: a rule with a limit over a variable model, for initial models, and for limits of diagrams of dimension ≤ 2 |
+| §§1–2: syntax, (coh) | yes; the index of a coherence also stores Γ₀, its order and A₀, which (Δ, A) determine | yes |
+| §4: (coh′), (coh-β), (eqv) | yes; (eqv) between objects, cells and multimaps, not in a gap | yes |
+| §5: multimaps, coherences over planar trees | yes at dimension 2, without gaps or the input word; a multimap is a map out of a list of objects, and planar substitution is still a head of its own | cells in every gap |
+| §6: signatures, (form), (lift) | yes, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; sources N ↓ X and X ↓ N, with the arrow not in a planar gap; the test on places is an earlier form | first slices |
+| §6: (unit), (unit-β), (nat), (nat-β) | yes, by contraction, for these signatures; (nat) for first structures, with a syntactic test on C | first slices |
 | §6: coinductive objects | one example, streams | no |
-| §6: (arrow) | no. Of the derived (tensor) it has the context Ξ, at (D¹, Dʲ), j ≤ 3, and an own table has (lift) at arrows into a limit for k = 1, 2 | no |
-| §6: object data | the `grpd_1` datum, as a context | no |
-| §6: (prod) | no | no |
-| §§6, 8: (lift), (unit) with inputs beside the carrier, Core | no | no |
-| §7: Fib(X), maps of fibrations | as contexts (`FibData.v`) | no |
-| §7: (effective) | own table | no |
-| §8: Img, (img), (cubes) | (img), and (cells) (§11) in place of (cubes), in an own table, over stand-ins for Core, Img and Cell | no: it has a rule for full subobjects in their place |
-| §9: `trunc n` | no | no: a mark with a filler, in a few cases |
+| §6: inputs beside the carrier | (shape) yes; cones over a list and (arrow) at j = 1 in own tables | no |
+| §6: object data `grpd_k` | yes, k ≤ 2 | no: decided as a judgment |
+| §6: (prod) | with no factors, (A1) | no |
+| §7: Fib(X), (effective) | yes, on one side of ⊗ | no: it has an earlier rule |
+| §8: Core | the earlier form, as a last structure with the `grpd_1` datum | no |
+| §8: Img, (img), (cubes) | (img) and (cubes), in an own table, over stand-ins for Core, Img and Cube | no: it has a rule for full subobjects in their place |
+| §9: `trunc n` | yes, after a carrier of a first structure, n ≤ 1 | no: a mark with a filler, in a few cases |
 | §10: opaque definitions | yes | yes |
 
 What the native checker accepts beyond the kernel is listed in `checker/README.md`.

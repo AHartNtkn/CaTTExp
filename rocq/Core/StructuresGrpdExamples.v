@@ -45,8 +45,27 @@ Definition gsE := gen_sub st_ false 1 (d_ctx Eg [] d_nil) Eg.
 Example lift_cell : checks Eg (usual_cell st_ rl_ 1 Ec 2 (ar 1 0) (ids 3) gsE (fun k => hd s_lift k Eg (ids 5)) (fun d => hd s_lift_cell d Eg (ids 5)))
   (eqv (arr star (var 1) (var 0)) (var 2) (comp (var 1) Core lift (var 0) iota)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example unit_ok : checks Y1 (hd s_unit 1 Eg (ids 1))
+(* (unit) by contraction over the signature with data; the old carrier row [υ] ≡ 1 is derived *)
+Definition fe : Empty_set -> Empty_set -> bool := fun a => match a with end.
+Example unit_ok : checks Y1 (usual_unit_d st_ rl_ (same_head fe) false 1 1 Eg)
   (eqv (arr star Core Core) (hd s_lift 1 Eg (sub_extend gsub rC)) (unit_ star Core)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* (unit) and (unit-β) as rows, C any type over Y, τ (with its datum) and h, which has
+   components at W and e only: here C := h_W ≡ [τ]_W *)
+Definition at_arity (k : name) (ix : Data name) : bool :=
+  match rows k ix with Some r => checks (arity r) (former k ix (ids (len (arity r)))) (result r) | None => false end.
+Definition Cu : Ty name := eqv (arr star (var 1) Core) (var 5) (hd s_lift 1 Eg (ids 5)).
+Definition uix := d_ctx Eg [] (d_ty Cu d_nil).
+Example unit_row : at_arity (structure (mk_st s_unit false 1 0)) uix = true.
+Proof. vm_compute. reflexivity. Qed.
+Example unit_beta_row : at_arity (structure (mk_st s_unit_beta false 1 0)) uix = true.
+Proof. vm_compute. reflexivity. Qed.
+(* h has no component at the datum: the context is Eg, then h_W and the cell of h at e *)
+Example unit_context : option_map (fun r => len (arity r)) (rows (structure (mk_st s_unit false 1 0)) uix) = Some 8.
+Proof. vm_compute. reflexivity. Qed.
+(* the old row's name, at a carrier with the signature as index, is gone *)
+Example no_old_unit : rows (structure (mk_st s_unit false 1 1)) (d_ctx Eg [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The 2-groupoid datum on a last carrier: the 2-core *)
@@ -67,7 +86,9 @@ Definition E_t1 := with_data Ec [(1, trunc_1 st_)].
 Definition E_both := with_data Ec [(1, grpd1 st_ rl_); (1, trunc_0 st_)].
 Definition no_row (E : Ctx name) : bool :=
   forallb (fun '(k, i) => match rows (structure (mk_st k false 1 i)) (d_ctx E [] d_nil) with None => true | Some _ => false end)
-    [(s_form, 1); (s_gen, 2); (s_gen, 3); (s_gen, 4); (s_lift, 1); (s_lift_cell, 2); (s_unit, 1)].
+    [(s_form, 1); (s_gen, 2); (s_gen, 3); (s_gen, 4); (s_lift, 1); (s_lift_cell, 2)] &&
+  forallb (fun k => match rows (structure (mk_st k false 1 0)) (d_ctx E [] (d_ty star d_nil)) with None => true | Some _ => false end)
+    [s_unit; s_unit_beta].
 Example trunc_last_refused : forallb no_row [E_m2; E_prop; E_set; E_t1; E_both] = true.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -111,8 +132,14 @@ Definition gsF := gen_sub st_ true 1 (d_ctx Efg [] d_nil) Efg.
 Example free_lift_cell : checks Efg (usual_cell st_ rl_ 1 Ef 2 (ar 0 1) gsF (ids 3) (fun k => hf s_lift k Efg (ids 5)) (fun d => hf s_lift_cell d Efg (ids 5)))
   (eqv (arr star (var 0) (var 1)) (comp (var 0) FW eta (var 1) flift) (var 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example free_unit : checks Y1 (hf s_unit 1 Efg (ids 1))
+Example free_unit : checks Y1 (usual_unit_d st_ rl_ (same_head fe) true 1 1 Efg)
   (eqv (arr star FW FW) (hf s_lift 1 Efg (sub_extend (sub_extend (sub_extend (sub_extend (ids 1) FW) eta) (hf s_gen 3 Efg (ids 1))) (hf s_gen 4 Efg (ids 1)))) (unit_ star FW)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* (unit) for |W|: C := [τ]_X ≡ h_X *)
+Definition Cf : Ty name := eqv (arr star FW (var 1)) (hf s_lift 1 Efg (ids 5)) (var 5).
+Example free_unit_row : at_arity (structure (mk_st s_unit true 1 0)) (d_ctx Efg [] (d_ty Cf d_nil)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example free_unit_beta_row : at_arity (structure (mk_st s_unit_beta true 1 0)) (d_ctx Efg [] (d_ty Cf d_nil)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* Refused: the lift into a Z that is not given as a groupoid *)
 Example free_lift_needs_datum : checks Ef (hf s_lift 1 Efg (ids 3)) (arr star FW (var 1)) = false.

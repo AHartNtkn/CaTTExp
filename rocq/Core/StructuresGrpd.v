@@ -19,9 +19,10 @@
                   data of the target (so |W| maps only into groupoids, and
                   ‖A‖_n only into n-truncated objects);
      (lift cell)  at the operations and cells of E₀, as before, over E;
-     (unit)       [υ] ≡ 1, with υ's data among the lift's arguments.
-                  This is the old carrier row; Core/Structures.v now has (unit) by
-                  contraction, which does not yet read signatures with data.
+     (unit)       p : C[[τ]] ⟹ p⦃h⦄ : C and (unit-β), as in Core/Structures.v, with C
+                  displayed (`d_ctx E [] (d_ty C d_nil)`); τ is E with its data, and h
+                  has components only at the entries of E₀. The old carrier row
+                  [υ] ≡ 1 is derived (`usual_unit_d`).
    A morphism has no component at the data: each is a property. (nat) and
    (nat-β) are those of Core/Structures.v, which refuse an index with data.
    An index with no data gets the rows of Core/Structures.v (`st_rows`).
@@ -66,6 +67,24 @@ Fixpoint prefix_len (fuel : nat) first q (E : Ctx K) (b : nat) : nat := match fu
   | S fuel => if Nat.leb (q + 2) b && datum_at first q E (b - 2) then prefix_len fuel first q E (b - 2) else b end.
 Definition data_start first q (E : Ctx K) : nat := prefix_len (len E) first q E (len E).
 
+(* (unit) over a signature E with data, from its prefix E₀ of n0 entries: Core/Structures.v's
+   context of h and its lift [τ], with components only at the entries of E₀, since a
+   morphism has none at the data (each is a property). The data are at the end, so h's
+   component at k is still at len E + (k − q). *)
+Definition ucx_d first q (sx : Data K) (E : Ctx K) n0 : Ctx K :=
+  let gs := gen_sub st first q sx E in let n := len E in
+  let ent k := match lookup E k with
+    | Some star => let U := at_head st s_form first q k sx (ids q) in
+                   if first then arr star U (var k) else arr star (var k) U
+    | Some A => if first then comp_ty st cell q E k A gs (ids n) (uh E q) (uh E q) else comp_ty st cell q E k A (ids n) gs (uh E q) (uh E q)
+    | None => star end in
+  fold_left (fun G k => extend G (ent k)) (seq q (n0 - q)) E.
+Definition lift_sub_d first q (sx : Data K) (E : Ctx K) n0 : Sub K :=
+  let n := len E in
+  fold_left (fun s k => sub_extend s (match lookup E k with
+      | Some star => at_head st s_lift first q k sx (ids n)
+      | _ => at_head st s_lift_cell first q k sx (ids n) end)) (seq q (n0 - q)) (ids n).
+
 Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
   let first := s_first b in let q := s_q b in let i := s_i b in
   match ix with
@@ -95,12 +114,38 @@ Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
                      else comp_ty st cell q E0 i A (ids (len E0)) gs lift lcell))
                 else None
             | None => None end
-        | s_unit =>
-            if sort_entry q E0 i then
-              Some (mk_row [is_ctx E] (Brep.take q E) (eqv (arr star U U) (at_head st s_lift first q i ix gs) (one U)))
-            else None
         | _ => None end
       else None
+  | d_ctx E [] rest =>
+      let n0 := data_start first q E in
+      match s_kind b, unit_parts rest with
+      | s_unit, Some (d_nil, C) | s_unit_beta, Some (d_nil, C) =>
+          if Nat.eqb n0 (len E) then st_rows st cell b ix else
+          if signature first q (Brep.take n0 E) && Nat.eqb i 0 then
+            let sx := d_ctx E [] d_nil in let n := len E in
+            let L := lift_sub_d first q sx E n0 in let C1 := subst_ty C L in
+            match s_kind b with
+            | s_unit => Some (mk_row [is_ctx E] (extend (ucx_d first q sx E n0) C1) C)
+            | _ => Some (mk_row [is_ctx E] (extend E C1)
+                           (eqv C1 (former (st (mk_st s_unit first q 0)) ix (sub_extend L (var n))) (var n)))
+            end
+          else None
+      | _, _ => st_rows st cell b ix
+      end
   | _ => st_rows st cell b ix
   end.
+
+(* The old carrier row [υ]_X ≡ 1, derived from (unit) as in Core/Structures.v's
+   `usual_unit`: (unit) at C := ([τ]_X ≡ h_X), with p := refl, at τ := υ and h := 1_υ.
+   Here for a signature with data, where h has components only at E₀. *)
+Definition usual_unit_d first q i (E : Ctx K) : Tm K :=
+  let sx := d_ctx E [] d_nil in let n0 := data_start first q E in
+  let n := len E in let gs := gen_sub st first q sx E in
+  let U := at_head st s_form first q i sx (ids q) in
+  let AU := if first then arr star U (var i) else arr star (var i) U in
+  let C := eqv AU (at_head st s_lift first q i sx (ids n)) (uh E q i) in
+  let one_k k := match lookup E k with Some star => one (at_head st s_form first q k sx (ids q)) | _ => subst_tm (one_at st cell q E k) gs end in
+  let args := fold_left (fun s k => sub_extend s (one_k k)) (seq q (n0 - q)) gs in
+  former (st (mk_st s_unit first q 0)) (d_ctx E [] (d_ty C d_nil))
+    (sub_extend args (refl_ cell (arr star U U) (at_head st s_lift first q i sx gs))).
 End Grpd.

@@ -76,7 +76,9 @@ Example cells_used : accepts use_ctx (former (op_ cells_c) d_nil (arguments [v 1
 Proof. vm_compute. reflexivity. Qed.
 
 (* Refused *)
-(* (cells) from Inv(f) itself, not Inv(Cell(f)): that would make every map invertible *)
+(* (cells) from Inv(f) itself, not Inv(Cell(f)): refused because the premise of (cells)
+   is Inv(Cell(f)). (Inv(f) from Inv(f) would be harmless; the point is only that the
+   row reads the premise it states.) *)
 Definition inv_f_ctx := ctx [star; star; oo (v 0) (v 1); eqv star (v 0) (v 1);
   eqv (oo (v 0) (v 1)) (arrow_of rule_ star (v 0) (v 1) (v 3)) (v 2)].
 Definition inv_f_typed := check_ctx nm T (check_premises nm T 40) inv_f_ctx.

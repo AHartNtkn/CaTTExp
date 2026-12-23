@@ -116,8 +116,8 @@ Inductive wf_ctx : Ctx -> Prop :=
 | wf_extend G A : wf_ctx G -> wf_ty G A -> wf_ctx (extend G A)
 with wf_ty : Ctx -> Ty -> Prop :=
 | wf_star G : wf_ty G star
-| wf_arr G A t u : arrow_base A = true -> has_ty G t A -> has_ty G u A -> wf_ty G (arr A t u)
-| wf_eqv G A t u : has_ty G t A -> has_ty G u A -> wf_ty G (eqv A t u)
+| wf_arr G A t u : arrow_base A = true -> wf_ty G A -> has_ty G t A -> has_ty G u A -> wf_ty G (arr A t u)
+| wf_eqv G A t u : wf_ty G A -> has_ty G t A -> has_ty G u A -> wf_ty G (eqv A t u)
 with has_ty : Ctx -> Tm -> Ty -> Prop :=
 | ty_var G i A : lookup G i = Some A -> has_ty G (var i) A
 | ty_coh G D A s :
@@ -125,13 +125,13 @@ with has_ty : Ctx -> Tm -> Ty -> Prop :=
     wf_sub G s D -> has_ty G (coh D A s) (subst_ty A s)
 | ty_refl G t A : has_ty G t A -> has_ty G (refl t) (eqv A t t)
 | ty_ind G T B a A s d b c :
-    wf_ctx T -> has_ty T a B -> wf_ty (motive_ctx T B a) A -> is_star A = false ->
+    wf_ctx T -> wf_ty T B -> has_ty T a B -> wf_ty (motive_ctx T B a) A -> is_star A = false ->
     wf_sub G s T ->
     has_ty G d (subst_ty A (sub_extend (sub_extend s (subst_tm a s)) (refl (subst_tm a s)))) ->
     has_ty G b (subst_ty B s) -> has_ty G c (eqv (subst_ty B s) (subst_tm a s) b) ->
     has_ty G (ind T B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c))
 | ty_ind_comp G T B a A s d :
-    wf_ctx T -> has_ty T a B -> wf_ty (motive_ctx T B a) A -> is_star A = false ->
+    wf_ctx T -> wf_ty T B -> has_ty T a B -> wf_ty (motive_ctx T B a) A -> is_star A = false ->
     wf_sub G s T ->
     has_ty G d (subst_ty A (sub_extend (sub_extend s (subst_tm a s)) (refl (subst_tm a s)))) ->
     has_ty G (ind_comp T B a A s d)
@@ -168,8 +168,8 @@ Fixpoint check_ctx (G : Ctx) : bool :=
 with check_ty (G : Ctx) (A : Ty) {struct A} : bool :=
   match A with
   | star => true
-  | arr B t u => arrow_base B && (ck (infer G t) B && ck (infer G u) B)
-  | eqv B t u => ck (infer G t) B && ck (infer G u) B
+  | arr B t u => arrow_base B && check_ty G B && (ck (infer G t) B && ck (infer G u) B)
+  | eqv B t u => check_ty G B && ck (infer G t) B && ck (infer G u) B
   end
 with infer (G : Ctx) (t : Tm) {struct t} : option Ty :=
   match t with
@@ -180,7 +180,7 @@ with infer (G : Ctx) (t : Tm) {struct t} : option Ty :=
   | refl u => match infer G u with Some A => Some (eqv A u u) | None => None end
   | ind T B a A s d b c =>
       let a' := subst_tm a s in
-      if check_ctx T && ck (infer T a) B && check_ty (motive_ctx T B a) A && negb (is_star A)
+      if check_ctx T && check_ty T B && ck (infer T a) B && check_ty (motive_ctx T B a) A && negb (is_star A)
          && check_sub G s T
          && ck (infer G d) (subst_ty A (sub_extend (sub_extend s a') (refl a')))
          && ck (infer G b) (subst_ty B s) && ck (infer G c) (eqv (subst_ty B s) a' b)
@@ -188,7 +188,7 @@ with infer (G : Ctx) (t : Tm) {struct t} : option Ty :=
   | ind_comp T B a A s d =>
       let a' := subst_tm a s in
       let Aa := subst_ty A (sub_extend (sub_extend s a') (refl a')) in
-      if check_ctx T && ck (infer T a) B && check_ty (motive_ctx T B a) A && negb (is_star A)
+      if check_ctx T && check_ty T B && ck (infer T a) B && check_ty (motive_ctx T B a) A && negb (is_star A)
          && check_sub G s T && ck (infer G d) Aa
       then Some (eqv Aa (ind T B a A s d a' (refl a')) d) else None
   | path u w =>

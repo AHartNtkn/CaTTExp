@@ -17,6 +17,7 @@ mod cohinv;
 mod slotcell;
 mod sig;
 mod ophead;
+mod arrow;
 mod rewrite;
 mod syntax;
 

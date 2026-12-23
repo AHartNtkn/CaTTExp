@@ -616,6 +616,12 @@ impl Checker {
                     SgK::NatB(_) => "natβ".into(),
                     SgK::Unit(_) => "unit".into(),
                     SgK::UnitB(_) => "unitβ".into(),
+                    SgK::ArrL => "arr".into(),
+                    SgK::ArrK0 => "arr0".into(),
+                    SgK::ArrK1 => "arr1".into(),
+                    SgK::ArrKi => "arri".into(),
+                    SgK::ArrU(_) => "arrunit".into(),
+                    SgK::ArrUB(_) => "arrunitβ".into(),
                 };
                 out.push_str(&format!("{}(B{}", nm, b));
                 for x in a {

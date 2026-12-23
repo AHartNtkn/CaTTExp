@@ -299,6 +299,16 @@ pub enum SgK {
     Unit(TyId),
     /// (unit-β): p⦃[τ]⦄ ≡ p; arguments τ⃗, p
     UnitB(TyId),
+    /// (arrow), j = 0 (arrow.rs): [p, q, r] and its three cells; arguments p, q, r
+    ArrL,
+    ArrK0,
+    ArrK1,
+    ArrKi,
+    /// (arrow)'s (unit) with C displayed, closed over (c, κ₀, κ₁, κᵢ);
+    /// arguments p, q, r, c, κ₀, κ₁, κᵢ, p_C
+    ArrU(TyId),
+    /// its (unit-β); arguments p, q, r, p_C
+    ArrUB(TyId),
 }
 
 /// A opaque definition: an operation head whose context, type and marks
@@ -612,6 +622,8 @@ impl Store {
                     SgK::NatB(c) => SgK::NatB(self.map_ty(c, depth + 1, f, memo)),
                     SgK::Unit(c) => SgK::Unit(self.map_ty(c, depth + 1, f, memo)),
                     SgK::UnitB(c) => SgK::UnitB(self.map_ty(c, depth + 1, f, memo)),
+                    SgK::ArrU(c) => SgK::ArrU(self.map_ty(c, depth + 1, f, memo)),
+                    SgK::ArrUB(c) => SgK::ArrUB(self.map_ty(c, depth + 1, f, memo)),
                     k => k,
                 };
                 self.tm(Tm::Sg(k2, b2, a2))

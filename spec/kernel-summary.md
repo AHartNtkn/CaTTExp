@@ -309,12 +309,13 @@ The data of the fibration at every level (ℓ^♮, the unit, ε^♮, τ_ℓ and 
            ⟹  tr_c : c₀*E → c₁*E,  a map over B,  and
                λ_c : pr₀ ⇒ pr₁ ∘ tr_c,  a 2-cell between maps c₀*E → E over c ▹ π
 (tr-mark)  λ_c is distinguished
-(tr-lift)  for all s : W → c₀*E, T, T′ : W → c₁*E over B, and χ : pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s), χ distinguished:  (LIFT) for
+(tr-lift)  for all s : W → c₀*E, T, T′ : W → c₁*E over B, and χ : pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s),
+           e complete evidence that χ is distinguished:  (LIFT) for
                R_{χ,T′} := (pr₁ ▹ –) ∘ χ :  cells T ⇒ T′ over B  →  2-cells pr₀ ∘ s ⇒ pr₁ ∘ T′ over c ▹ (π ∘ s)
 ```
-(tr-lift) says that a distinguished family is cocartesian as a family. χ := λ_c ▹ s is an instance, by (tr-mark), and gives the universal property of tr_c. The rule contains an assumption that the other rules for fibrations do not give over the base ⊤: there it says that a cell between maps is `inv` if it is `inv` at points and has `inv` naturality.
+The evidence e is an argument of the fillers, because they are cells. *Complete* means that no corecursive instance of a cyclic certificate occurs in e. (tr-lift) says that a distinguished family is cocartesian as a family. χ := λ_c ▹ s is an instance, by (tr-mark), and gives the universal property of tr_c. The rule contains an assumption that the other rules for fibrations do not give over the base ⊤: there it says that a cell between maps is `inv` if it is `inv` at points and has `inv` naturality.
 
-Two distinguished cells χ, χ′ out of one s are compared by an `inv` cell, the derived (tr-cc) (§11). No comparison cell is chosen separately: (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are fillers of (tr-lift) at k = 0, joined by its fillers at k = 1. Those between distinguished cells are `inv` by (tr-cc) (spec §9.2).
+Two distinguished cells χ, χ′ out of one s are compared by an `inv` cell, the derived (tr-cc) (§11). No comparison cell is chosen separately: (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are fillers of (tr-lift) at k = 0, joined by its fillers at k = 1. Those between distinguished cells are `inv` by the evidence of (tr-cc), not by a mark clause (spec §9.2).
 
 A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs: E_x := ι_x*E, E_v := tr_{ι_v}(E) along the cocone cell ι_v : ι_x ∘ π_v ⇒ ι_y ∘ γ(v) between maps B_v → S, the boundary cell by the derived (tr-nat) and (tr-comp), and κ_v `inv` by the derived (tr-ps). On cells it uses the derived (tr-map).
 ```
@@ -419,7 +420,7 @@ Nothing in this section is a rule that the checker implements. Each rule stands 
           the comparison [⟦D¹⟧, J] → (J × J) ×_{W × W} [⟦D¹⟧, W]  inv,
           Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w,   e inv                   ⟹  v inv, by evidence
 ```
-The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) the statement would be false, as ∂D² → D² shows. The derivation glues J and W over an arrow by descent and transports along the lax cell W ⊗ ⟦D¹⟧ → ΣW. It uses FULL at points, (GLB) in (MIX-intro), (FIB-tr) and (tr-lift). No corecursive instance of a cyclic certificate may occur in the evidence for the two premises.
+The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) the statement would be false, as ∂D² → D² shows. The derivation glues J and W over an arrow by descent and transports along the lax cell W ⊗ ⟦D¹⟧ → ΣW. It uses FULL at points, (GLB) in (MIX-intro) (on the left parameter only, at W = ⟦D¹⟧), (FIB-tr) and (tr-lift). No corecursive instance of a cyclic certificate may occur in the evidence for the two premises.
 
 **Invertibility tested at a point.** From (EQ-pt):
 ```

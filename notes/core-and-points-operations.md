@@ -240,11 +240,41 @@ is an ordinary initial model. Nothing is assigned to X from outside, and to use 
 
 1. *Linear entries are not enough:* the proposition above.
 2. *Sources [I, X] cannot be allowed in general.* Take one entry (f : x → y in X) ⊢ b_f : y → x, with no law, and S(W) := μ(X; η; b). The walking composite [2] is the pushout of two arrows. S([2]) has a new arrow b_{gf} for the composite. In the pushout of S(I) and S(I) as plain objects, no such arrow is there. So S does not preserve this pushout, and there is no object that represents maps S(W) → Y.
-3. *What makes c, r different:* they are unique. An inverse of g f must be the composite of the inverses. So the structure on a glued object is determined by the pieces, and it exists there. This is the closure of groupoids under colimits.
+3. *What makes c, r different:* they are unique, and every arrow of a glued object is a composite of arrows of the pieces. An inverse of g f must be the composite of the inverses. So the structure on a glued object is determined by the pieces, and it exists there. This is the closure of groupoids under colimits.
 
 **Is this closure a theorem?** Inside the kernel, yes, from the core: let Q be a colimit of groupoids X_i. Each X_i → Q factors through Core(Q), compatibly, since ι is monic. So 1_Q factors through Core(Q), Q is a retract of a groupoid, and it is a groupoid. But this uses Core, so it uses the clause. In the other direction, Core(Y) exists for all Y exactly when |–| preserves colimits. So the clause and the closure are the same statement, and the clause cannot be proved from the linear part. That is the price of having cores at all: this clause, or the limit through Y ⊗ I with (susp).
 
-**The condition, final form.** *Every entry of S(W) is linear, except that S(W) may ask that every k-cell of X is a cell of type ≡.* The wanted result behind the exception is that the objects of Y form a groupoid Core(Y).
+**Which cells may be inverted?** Let K be a finite context and t a cell of K. An *inversion entry* asks, for every K-diagram in X, that its cell t is of type ≡. The case K = Dᵏ with t the top cell is the generic k-cell. Uniqueness of inverses holds for every (K, t). Is that enough to preserve colimits? **No.**
+
+*Counterexample.* Let K be the free loop, one object x with an arrow t : x → x. So every endomorphism is to be inverted. The arrows f : x → y and g : y → x have no loops but identities, so S changes neither. Glue them: now g f is a loop, and S inverts it. The pushout of the pieces does not. So S does not preserve this pushout.
+
+So two things are used, and not one: the inverse is unique, and the cells to be inverted in a glued object are composites of such cells in the pieces. Every k-cell of a colimit is a composite of k-cells of the pieces. A loop is not a composite of loops.
+
+*The right generality is a pasting context.* Let K be a pasting context and t a k-cell of K that is not an identity. Then the entry asks exactly that every k-cell of X is of type ≡: put a given k-cell in one place of t and identities in the others, and conversely t is itself a k-cell. So all such entries are allowed, and all of them say the same as the generic k-cell for some k.
+
+*Cells over a linear source.* If t is a cell between two maps L → X with L linear, then the entry "t is of type ≡" is already linear: the inverse has the source L ⊗ I.
+
+**The condition, final form.** Every entry of S(W) is one of:
+1. *linear:* W or X occurs exactly once in its source;
+2. *an inversion:* a cell t of a **pasting context** over X is of type ≡.
+
+Both are conditions on contexts of the kind CaTT has.
+
+**Why clause 2 is there** (project standard 14).
+- *The wanted result:* the objects of Y form a groupoid Core(Y). With it come "ℕ is a groupoid", (gen), and the full subcategories.
+- *It is not covered by clause 1:* the proposition on projections.
+- *It cannot be widened to all sources [K, X]:* without a law, reversed arrows (item 2 above) are a counterexample. With inverses, but for loops in place of a pasting context, the example here is one.
+- *The choice behind it:* that cores exist. In the reference model this is the same fact as "free groupoids preserve colimits". The known alternative is the old limit through Y ⊗ I with (susp).
+
+### Text for the spec (draft)
+
+> **Sources over the apex.** An entry of a cone over W may be e : S(W) → T, where S(W) = μ(X; Δ) and every entry of Δ is *linear* or an *inversion*. Linear: its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and – ×_G A over a groupoid G, with A and G not mentioning W or X. For – ×_G A the map to G is an earlier entry. Inversion: for a pasting context K over X and a cell t : u → v of K, the pair c : u ≡ v, r : |c| ≡ t. When Δ has only the operation that makes S(W) one of A ⊗ W, W ⊗ A, A × W, W ×_G A, the source is written in that way.
+>
+> **Groupoids.** G is a groupoid if it has the entries (f : x → y in G) ⊢ c_f : x ≡ y, r_f : |c_f| ≡ f. The free groupoid on W is |W| := μ(X; η : W → X; c; r).
+>
+> **The core.** Core(Y) := ∀(). (e : |W| → Y), with ι := e ∘ η. *Derived:* Core(Y) is a groupoid; ι is monic; every map from a groupoid to Y factors through ι, uniquely up to ≡. With k-cells in place of arrows this gives the k-core.
+>
+> *Example.* For Y = ⟦D¹⟧ the core has the two ends and no arrow between them. A map |W| → ⟦D¹⟧ sends every arrow of W to an identity.
 
 ### Higher cells: |W| ⊗ S ≃ |W ⊗ S|
 

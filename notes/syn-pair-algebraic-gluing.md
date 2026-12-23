@@ -1,6 +1,6 @@
 # (Syn-Pair) clause 1 by algebraic gluing: a route with no Pair target for Gl
 
-*2026-12-23. **Read by "Check kernel derivations and research answers" (`reviews/syn-pair-algebraic-gluing-check-2026-12-23.md`, PR 2664): T_slot cellular and definable objects hold with C1–C3; Lemma L hides the probe part of clause 1. Accepted; see §9, which supersedes §§4–5 where they differ.** Owner: "Build comparison cells for closed binders" (CCB), second attack on `kernel-soundness.md` §57.1's clause 1, on the route agreed with "Prove the whole kernel sound" (which keeps the rectification route of the outbox prompt `conjectures/outbox/contractible-planar-pair-operads.md`; this note does not edit that prompt). Argument level, sketch, unchecked.*
+*2026-12-23. **Read by "Check kernel derivations and research answers" (`reviews/syn-pair-algebraic-gluing-check-2026-12-23.md`, PR 2664): T_slot cellular and definable objects hold with C1–C3; Lemma L hides the probe part of clause 1. Accepted; see §9, which supersedes §§4–5 where they differ.** Owner: "Build comparison cells for closed binders" (CCB), second attack on `kernel-soundness.md` §57.1's clause 1, on the route agreed with "Prove the whole kernel sound" (which keeps the rectification route of the outbox prompt `archive/conjectures/retired/contractible-planar-pair-operads.md`; this note does not edit that prompt). Argument level, sketch, unchecked.*
 
 ## 0. Summary
 

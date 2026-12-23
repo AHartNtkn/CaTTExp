@@ -13,21 +13,21 @@ Inductive name := n_cell (c : coh_name) | n_st (b : st_name).
 Definition name_eqb a b := match a, b with n_cell c, n_cell d => coh_name_eqb c d | n_st p, n_st q => st_eqb p q | _, _ => false end.
 Lemma name_eqb_sound a b : name_eqb a b = true -> a = b.
 Proof. destruct a, b; cbn [name_eqb]; try discriminate; intros e; f_equal; [now apply coh_name_eqb_sound|now apply st_eqb_sound]. Qed.
-(* Q, with its number of parameters *)
-Definition stand_in (b : st_name) : option (row name) :=
-  let Sg : Ctx name := below_sig in let q := 7 in
+(* The stand-in rows for Q, over 7 parameters, and the rows with them, for any table *)
+Definition stand_in {K} (st : st_name -> K) (b : st_name) : option (row K) :=
+  let Sg : Ctx K := below_sig in let q := 7 in
   let ok A Ar := Some {| premises := [is_ctx Sg]; arity := Ar; result := A |} in
   match s_kind b with
   | s_form => if Nat.eqb (s_i b) q then ok star (Brep.take q Sg) else None
-  | s_gen => if Nat.ltb q (s_i b) then match lookup Sg (s_i b) with Some A => ok (subst_ty A (gen_sub n_st false q Sg)) (Brep.take q Sg) | None => None end else None
-  | s_lift => if Nat.eqb (s_i b) q then ok (arr star (var q) (at_head n_st s_form false q q Sg (ids q))) Sg else None
+  | s_gen => if Nat.ltb q (s_i b) then match lookup Sg (s_i b) with Some A => ok (subst_ty A (gen_sub st false q (sig_ix Sg) Sg)) (Brep.take q Sg) | None => None end else None
+  | s_lift => if Nat.eqb (s_i b) q then ok (arr star (var q) (at_head st s_form false q q (sig_ix Sg) (ids q))) Sg else None
   | _ => None end.
-Definition st_or_below (b : st_name) (ix : Data name) : option (row name) :=
-  match st_rows n_st n_cell b ix with
+Definition st_or_below {K} (st : st_name -> K) (cell : coh_name -> K) (same : K -> K -> bool) (b : st_name) (ix : Data K) : option (row K) :=
+  match st_rows st cell b ix with
   | Some r => Some r
-  | None => if negb (s_first b) && Nat.eqb (s_q b) 7 && eqb_data name name_eqb ix (sig_ix below_sig) then stand_in b else None end.
+  | None => if negb (s_first b) && Nat.eqb (s_q b) 7 && eqb_data K same ix (sig_ix below_sig) then stand_in st b else None end.
 Definition rows (k : name) (ix : Data name) : option (row name) :=
-  match k with n_cell c => coh_rows n_cell name_eqb c ix | n_st b => st_or_below b ix end.
+  match k with n_cell c => coh_rows n_cell name_eqb c ix | n_st b => st_or_below n_st n_cell name_eqb b ix end.
 Definition T : table name :=
   {| term_rows := rows; type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
      pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.

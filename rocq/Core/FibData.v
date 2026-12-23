@@ -27,7 +27,7 @@
    tests of the definition in bicategories. Not here: cells of maps of fibrations and the
    map objects, which need multimap entries, and the descent rules. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Contract Core.Maps Core.Brep Core.StructureNames Core.Telescope.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Contract Core.Maps Core.Brep Core.Telescope Core.StructureNames.
 Import ListNotations.
 
 Section FibData.
@@ -41,7 +41,7 @@ Definition ob (x y : nat) : Ty := hom (var x) (var y).
 (* The signature of the lax comma of p : E → X, over E, X, p *)
 Definition comma_sig : Ctx := ctx_of
   [star; star; ob 0 1; star; ob 3 0; ob 3 1; arr (ob 3 1) (comp (var 3) (var 0) (var 4) (var 1) (var 2)) (var 5)].
-Definition comma_head k i (s : Sub K) : Tm := at_head st k false 3 i comma_sig s.
+Definition comma_head k i (s : Sub K) : Tm := at_head st k false 3 i (sig_ix comma_sig) s.
 Definition comma (E X p : Tm) : Tm := comma_head s_form 3 (subs [E; X; p]).
 Definition pr (E X p : Tm) : Tm := comma_head s_gen 4 (subs [E; X; p]).
 Definition cod (E X p : Tm) : Tm := comma_head s_gen 5 (subs [E; X; p]).
@@ -80,7 +80,7 @@ Definition slide (a b f g x h y g' x' y' q k z : Tm) : Tm :=
    r : a ▹ p ≡ (t ◃ φ) ; k), and P v = ((t ◃ ℓ) ; v, (v ▹ p after o), from c). *)
 (* L over T, E, α *)
 Definition out_sig : Ctx := ctx_of [star; star; ob 0 1; star; ob 3 0; ob 3 1; arr (ob 3 1) (comp (var 3) (var 0) (var 4) (var 1) (var 2)) (var 5)].
-Definition out_head k i (T E al : Tm) : Tm := at_head st k false 3 i out_sig (subs [T; E; al]).
+Definition out_head k i (T E al : Tm) : Tm := at_head st k false 3 i (sig_ix out_sig) (subs [T; E; al]).
 (* (t ; g) ; p → t ; (g ; p) → t ; f, and then k : t ; f → h *)
 Definition path_first (W T t E g X p f phi : Tm) : Tm :=
   let n0 := comp W E (comp W T t E g) X p in let n1 := comp W T t X (comp T E g X p) in let n2 := comp W T t X f in
@@ -99,7 +99,7 @@ Definition below_sig : Ctx := ctx_of
    eqv (arr (ob 7 1) (comp (var 7) (var 0) (comp (var 7) (var 3) (var 8) (var 0) (var 4)) (var 1) (var 2)) (comp (var 7) (var 0) (var 9) (var 1) (var 2)))
      (whisker (var 7) (var 0) (comp (var 7) (var 3) (var 8) (var 0) (var 4)) (var 9) (var 10) (var 1) (var 2))
      (path_to (var 7) (var 3) (var 8) (var 0) (var 4) (var 1) (var 2) (var 5) (var 6) (comp (var 7) (var 0) (var 9) (var 1) (var 2)) (var 11))].
-Definition below_head k i (s : list Tm) : Tm := at_head st k false 7 i below_sig (subs s).
+Definition below_head k i (s : list Tm) : Tm := at_head st k false 7 i (sig_ix below_sig) (subs s).
 
 (* t ; f → (t ; α) ; p, for o : α ; p ≡ f *)
 Definition back_of (W T t E al X p f o : Tm) : Tm := coh_ cell (ctx_of [star; star; ob 0 1; star; ob 1 3; star; ob 3 5; ob 1 5; eqv (ob 1 5) (comp (var 1) (var 3) (var 4) (var 5) (var 6)) (var 7)])

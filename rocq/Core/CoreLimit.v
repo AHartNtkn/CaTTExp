@@ -31,6 +31,10 @@
      It is not proved here.
    - "G is a groupoid" in – ×_G A is a judgment of the kernel, not a syntactic
      fact. The test takes it as a decidable predicate `grpd` from the caller.
+   - sig_ok does not type-check Θ or the parameters A, G. The `pasting`
+     predicate must refuse contexts with ≡ or formers: Core's is_pasting reads
+     ≡ as →, so the examples pass pure_ctx && is_pasting (as globular_accept
+     of Core/Contract.v does).
    - The cells between two maps L → X (clause 2 of the linear signatures) are
      recorded by their source only. Their ends are terms over the earlier
      entries, and the test does not read them.
@@ -134,7 +138,8 @@ Proof.
   split; intros h e i; apply entry_ok_iff; auto.
 Qed.
 
-(* Clause 1 is the condition "W or X occurs exactly once", on the grammar. *)
+(* Clause 1 implies that W or X occurs exactly once. The converse fails:
+   s_cot has one occurrence and is refused. *)
 Lemma linear_once L : linear L = true -> occ L = 1.
 Proof. induction L; cbn; try discriminate; auto. rewrite andb_true_iff. tauto. Qed.
 End Test.

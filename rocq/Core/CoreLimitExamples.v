@@ -1,6 +1,6 @@
 (* Accepted and refused cases of the test of Core/CoreLimit.v, evaluated
    (notes/core-and-points-operations.md §2C). The pasting check is Core's own
-   (is_pasting, CaTT's globular one), and the telescopes are checked by Core's
+   (is_pasting, CaTT's globular one) on pure contexts, and the telescopes are checked by Core's
    checker with the one coherence rule for ≡ (Core/Contract.v, the table of
    Core/ContractExamples.v). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
@@ -16,14 +16,18 @@ Definition bar (B : Ty N) (a b c : Tm N) : Tm N := let G := generic B in let n :
 (* Parameters: A := var 0 and G := var 1. G is declared a groupoid, A is not. *)
 Definition A : Tm N := var 0. Definition G : Tm N := var 1. Definition Y : Tm N := var 2.
 Definition grpd (t : Tm N) : bool := eqb_tm N name_eqb t G.
-Definition ok (D : sig) : bool := sig_ok grpd is_pasting D.
+(* Globular: a pure context (no ≡, no former) that Core's pasting check accepts,
+   as in globular_accept of Core/Contract.v. is_pasting alone reads ≡ as → and
+   a former as var 0. *)
+Definition globular (D : Ctx N) : bool := pure_ctx D && is_pasting D.
+Definition ok (D : sig) : bool := sig_ok grpd globular D.
 
 (* The core and the k-cores *)
-Example core_ok : cone_ok grpd is_pasting (core_cone 1 Y) = true.
+Example core_ok : cone_ok grpd globular (core_cone 1 Y) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example core2_ok : cone_ok grpd is_pasting (core_cone 2 Y) = true.
+Example core2_ok : cone_ok grpd globular (core_cone 2 Y) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example core3_ok : cone_ok grpd is_pasting (core_cone 3 Y) = true.
+Example core3_ok : cone_ok grpd globular (core_cone 3 Y) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The other rows of the table in §2C *)
@@ -57,8 +61,13 @@ Definition par_ctx : Ctx N := ctx [star; star; arr star (var 0) (var 1); arr sta
 Example inverted_parallel : ok [e_op s_W; e_inv par_ctx 3] = false. Proof. vm_compute. reflexivity. Qed.
 (* an inversion at an object *)
 Example inverted_object : ok [e_op s_W; e_inv (disk 1) 0] = false. Proof. vm_compute. reflexivity. Qed.
+(* a cell of type ≡ in Θ: a well-formed context, and not a pasting context *)
+Definition eqv_ctx : Ctx N := ctx [star; star; eqv star (var 0) (var 1)].
+Example inverted_eqv : ok [e_op s_W; e_inv eqv_ctx 2] = false. Proof. vm_compute. reflexivity. Qed.
+Example eqv_ctx_well_formed : accepts eqv_ctx (var 2) (eqv star (var 0) (var 1)) = true.
+Proof. vm_compute. reflexivity. Qed.
 (* and in a cone: one bad entry refuses the cone *)
-Example cone_with_loops : cone_ok grpd is_pasting [(free_grpd, Y); ([e_op s_W; e_inv loop_ctx 1], Y)] = false.
+Example cone_with_loops : cone_ok grpd globular [(free_grpd, Y); ([e_op s_W; e_inv loop_ctx 1], Y)] = false.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The telescopes of the inversions. Over the generic arrow D¹ = (x, y, f):

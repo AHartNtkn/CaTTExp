@@ -76,6 +76,8 @@ So (wh) replaces (G-abs) in everything that keeps a proof. What (G-abs) gives be
 
 ## 5. Open questions, in plain terms
 
+*O2–O4 have a proposed answer:* `core-and-points-operations.md`.
+
 | Question | Behaviour we want back | Owner |
 |---|---|---|
 | O1. A finite notion of transport and descent | the "true" rows of §2, first (CORE-tail) and (CORE-grpd): the core of an object is a groupoid | "Settle the kernel mark judgment" |

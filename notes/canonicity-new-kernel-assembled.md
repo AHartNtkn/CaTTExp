@@ -17,6 +17,7 @@ The kernel has these rules:
   - (b) the first-or-last rule of `ad-hoc-primitives.md` §2.3: (form), (lift), (unit), and (nat), (nat-β) for terms of every dimension along morphisms (§10).
 - **Descent**: the one rule (DESC) at → and ≡, with levels for any two fibrations and both variances.
 - **The full image**: Img, the core as a last structure, and (full), with (img) and (gen) as instances.
+  - *Slot, if set B of `one-comparison-principle.md` is adopted:* (img) and (cells) in place of (full), with (gen) a theorem. Its row is §13.
 - (CEN).
 - No fibration types, no labels, no FULL, no (G-abs).
 - Premises displayed as in `decidability-new-kernel.md` §8 (P1–P6).
@@ -51,6 +52,7 @@ The kernel has these rules:
 | Descent rows (D1–D3), including any two fibrations and Fib⁻ via X ↓ p | `canonicity-descent-and-image.md` §1, §11.2 | read (§5.3; review §4b) |
 | K1: G commutes with Core, over the inductive C | `canonicity-descent-and-image.md` §2.2 | read (§5.3); needs S105 (f) |
 | (full), (img), (gen) | §11.5 | read (review §4b) |
+| *Slot:* (cells), if set B is adopted | §13 | argued (CCB), unread |
 | Limits with linear entries, \|W\| and W ×_G A | §8, §11.4 | read (§5.4; review §4b) |
 | Universal structures (a): BREP, INIT | R7, §7 | checked (S104); §7 read (§5.4) |
 | Universal structures (b), first structures | §9.1, §10 | read (review PR 3077) |
@@ -794,3 +796,43 @@ So by the review's simplification, the terminal object exists. Terminality is ch
 **What it does not give.** There is no claim that a closed conatural is ≡ to a numeral or to ∞. Canonicity speaks of finite observations only.
 
 **Close.** The item in `ad-hoc-primitives.md` §2.3 check item 4 for targets that are not `lim` is read, and it holds, with the comparison in the lax direction as above.
+
+## 13. (cells) in the gluing: a map is an equivalence if it is one on cells of every dimension (2026-12-23, CCB) [argued, unchecked]
+
+*This is a candidate row, from set B of `one-comparison-principle.md`:*
+```
+(cells)   X, Y : ⋆,   f : X → Y,   e : Inv( Core[D, f] : Core[D, X] → Core[D, Y] )   ⟹   Inv(f)
+```
+*D is the family of disks over ℕ, a first structure. [D, X] is a last structure with an entry of shape (F).*
+
+**Verdict: (cells) holds in Gl, and it uses no canonicity on the way.** It needs:
+- K1;
+- (cells) in the inductive C;
+- the fibre theorem for D, D_n ≃ the disk, in each component;
+- the universal property of the syntactic disk.
+
+**Proof.** Take glued f : X → Y and a glued premise e.
+1. *Inv in Gl is componentwise.* A map of the comma C ↓ G is invertible iff both of its components are. The structure cell is then determined, since Inv is a property (O8). So it is enough to have Inv(f_syn) and Inv(f_C).
+2. *The syntactic part:* (cells) in the syntax, applied to e_syn.
+3. *The C-part of the premise.*
+   - Glued ℕ is a first structure, so it is componentwise. Its C-part ℕ_C is the semantic ℕ of the inductive C, the standard numerals, mapped to G(ℕ_syn) by n ↦ the numeral n.
+   - Core is componentwise by K1.
+   - So e_C is an equivalence over ℕ_C between the C-parts of [D, X] and [D, Y]. **It therefore speaks about every n ∈ ℕ, and each such n is the value of a syntactic numeral.** That was the point to watch, and it holds because the premise is used through its C-part, which ranges over ℕ_C. No closed syntactic term of ℕ has to be read.
+4. *The C-part of [D, X], fibre by fibre.* [D, X] is not componentwise (§11.4). By its universal property at W = ⊤ over n, its C-fibre at n is the space of **glued n-cells** Hom_Gl(D_n, X). That is a triple:
+   - u : D_{n,C} → X_C;
+   - v : D_{n,syn} → X_syn closed;
+   - a cell x ∘ u ≃ G(v) ∘ e_n, where e_n is the structure map of glued D_n.
+
+   So it is the pullback Hom_C(D_{n,C}, X_C) ×_{H} K, with:
+   - K := closed maps D_{n,syn} → X_syn;
+   - H := Hom_C(D_{n,C}, G X_syn), the n-cells of G X_syn;
+   - K → H given by v ↦ G(v) ∘ e_n.
+5. *K → H is an equivalence, without canonicity.* D_{n,C} is the free ω-category on one n-cell, so H is the n-cells of G(X_syn), that is, closed n-cells of X_syn. e_n sends the top cell to the generic syntactic cell, so v ↦ G(v) ∘ e_n is v ↦ (v at the generic cell). The universal property of the syntactic disk (the fibre theorem for D, with (shape)) makes this an equivalence. **This step does not ask that e_n be an equivalence,** which would be canonicity at the disk and would make the argument circular.
+6. So Hom_Gl(D_n, X) ≃ Hom_C(D_{n,C}, X_C), naturally in X. Then e_C says that f_C is an equivalence on cores of semantic n-cells, for every n ∈ ℕ.
+7. *(cells) in C* gives Inv(f_C). The inductive C satisfies it (`one-comparison-principle.md` §4). ∎
+
+**Span translation.** (cells) has a fixed arity and an Inv-typed result. So its transition cell is a coherence instance at invertible transitions (§1.2 of `canonicity-descent-and-image.md`), and it is determined by O8.
+
+**What it adds to the inputs.** Only (cells) in the inductive C. K1 is used as for (img) and (gen). If set B is adopted, the (full) row of §11.5 becomes rows for (img) and (cells), and (gen) is a theorem (Proposition 1 there), so it adds no row.
+
+**Nothing is false.** The step that could have failed is step 5. If the glued premise had said something only about glued cells whose syntactic part is a numeral instance, and missed some semantic cells, (cells) would fail in Gl. It does not, because every semantic n-cell of X_C lies over some closed syntactic n-cell through x, and K → H is an equivalence.

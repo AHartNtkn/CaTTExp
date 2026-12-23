@@ -14,11 +14,12 @@
 //! There is no entry S ≡ T between objects.
 //!
 //! This slice has (form): U at each carrier (`car(Δ; X)`) and υ at each
-//! other entry (`ups(Δ; e)`). An open place may also be A\F, F/A (A fixed)
-//! or F ⊗ G with carriers in F, G (`covariant`, `place_action`). Not yet
-//! here: places that are nested signatures with carriers in them, carriers over
-//! an object (X : ⋆ over B) and extended carriers X.N, `lim` targets as
-//! notation, morphisms, (lift), (unit), (nat) and (arrow).
+//! other entry (`ups(Δ; e)`), with (lift), (unit), (nat) and morphisms. An
+//! open place may also be A\F, F/A (A fixed), F ⊗ G, or a nested signature,
+//! with carriers in its open places (`covariant`), and S(h) there is 1⟨h⟩
+//! (`place_nat`). A last entry may start from X.N (`extended_carrier`).
+//! Not yet here: carriers over an object (X : ⋆ over B), `lim` targets as
+//! notation.
 
 use crate::check::Checker;
 use crate::syntax::*;
@@ -39,6 +40,8 @@ enum Place {
     /// an object with carriers in it, covariantly: A\F, F/A with A fixed,
     /// F ⊗ G (cases of ∀Δ′ and μΔ′ with carriers in their open places)
     Nested,
+    /// X.N: a lax pullback N ↓ X or X ↓ N of a carrier (sheet §6)
+    Extended,
 }
 
 impl Checker {
@@ -86,11 +89,14 @@ impl Checker {
                     pl.push(self.sig_place(x, &carriers).map_err(|m| format!("signature entry {}: {}", nm(j), m))?);
                 }
                 let (pin, pout) = (&pl[..ins.len()], pl[ins.len()]);
+                if !last && pin.contains(&Place::Extended) {
+                    return Err(format!("signature entry {} is not first: X.N is a source of last entries", nm(j)));
+                }
                 if last && pin.contains(&Place::Nested) {
                     return Err(format!("signature entry {} is not last: the objects beside its carrier must be fixed", nm(j)));
                 }
                 if last {
-                    let n_car = pin.iter().filter(|p| **p == Place::Carrier).count();
+                    let n_car = pin.iter().filter(|p| matches!(**p, Place::Carrier | Place::Extended)).count();
                     if n_car != 1 {
                         return Err(format!(
                             "signature entry {} is not last: a last entry starts from exactly one carrier, with fixed objects beside it ({} carrier inputs)",
@@ -144,6 +150,9 @@ impl Checker {
                 return Ok(Place::Carrier);
             }
         }
+        if self.extended_carrier(x, carriers)? {
+            return Ok(Place::Extended);
+        }
         if !self.st.mentions_var(x, carriers) {
             return Ok(Place::Fixed);
         }
@@ -172,8 +181,115 @@ impl Checker {
             Tm::MM(Mm::LRes, v) => !self.st.mentions_var(v[0], all) && self.covariant(v[1], car, all),
             Tm::MM(Mm::RRes, v) => !self.st.mentions_var(v[1], all) && self.covariant(v[0], car, all),
             Tm::MM(Mm::Tensor, v) => self.covariant(v[0], car, all) && self.covariant(v[1], car, all),
+            Tm::Sg(SgK::Car(_), b, a) if a.is_empty() => self.nested_covariant(b, car, all),
             _ => false,
         }
+    }
+
+    /// a nested signature Δ′ is covariant in the outer carriers if they
+    /// stand only in its open places, covariantly: in the targets of a last
+    /// Δ′, the sources of a first one. Cells' ends are any terms.
+    fn nested_covariant(&mut self, b: BrepId, car: &[VarId], all: &[VarId]) -> bool {
+        let Brep::Sig(last, es) = self.st.breps.get(b).clone() else { return false };
+        let star = self.st.star;
+        let mut gt = vec![];
+        for e in es.iter() {
+            let ty = self.st.open_ty(e.ty, &gt);
+            let v = self.st.fresh_var("ω", ty, Marks::default());
+            gt.push(self.st.var(v));
+            if ty == star {
+                continue;
+            }
+            let Ok((ins, out)) = self.sig_entry_parts(ty) else { return false };
+            let (fixed, open): (Vec<TmId>, Vec<TmId>) = if last { (ins, vec![out]) } else { (vec![out], ins) };
+            if fixed.iter().any(|&y| self.st.mentions_var(y, all)) {
+                return false;
+            }
+            for y in open {
+                if !self.covariant(y, car, all) {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+
+    /// X.N (sheet §6): N ↓ X := ∀(W; a : W → N, b : W → X, r : a ; n → b ; x)
+    /// or X ↓ N := ∀(W; b : W → X, a : W → N, r : b ; x → a ; n), r in either
+    /// gap, for a carrier X, an earlier entry x : X → P and n : N → P over Γ
+    fn extended_carrier(&mut self, t: TmId, carriers: &[VarId]) -> R<bool> {
+        let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(t).clone() else { return Ok(false) };
+        if !a.is_empty() {
+            return Ok(false);
+        }
+        let Brep::Sig(true, es) = self.st.breps.get(b).clone() else { return Ok(false) };
+        let star = self.st.star;
+        if es.len() != 4 || es[0].ty != star {
+            return Ok(false);
+        }
+        let w = self.st.fresh_var("W", star, Marks::default());
+        let wt = self.st.var(w);
+        let t1 = self.st.open_ty(es[1].ty, &[wt]);
+        let v1 = self.st.fresh_var("e1", t1, Marks::default());
+        let e1 = self.st.var(v1);
+        let t2 = self.st.open_ty(es[2].ty, &[wt, e1]);
+        let v2 = self.st.fresh_var("e2", t2, Marks::default());
+        let e2 = self.st.var(v2);
+        let tr = self.st.open_ty(es[3].ty, &[wt, e1, e2]);
+        let leg = |ck: &Checker, ty: TyId| -> Option<TmId> {
+            match ck.st.tyd(ty) {
+                Ty::Arr(s0, a, c) if *s0 == star && *a == wt => Some(*c),
+                _ => None,
+            }
+        };
+        let (Some(c1), Some(c2)) = (leg(self, t1), leg(self, t2)) else { return Ok(false) };
+        let is_car = |c: TmId, ck: &Checker| matches!(ck.st.tmd(c), Tm::Var(v) if carriers.contains(v));
+        // which leg goes to the carrier X, which to N
+        // N ↓ X lists a then b, X ↓ N lists b then a (review X-1)
+        let (n_first, (bx, xx), (an, nn)) = if is_car(c2, self) && !self.st.mentions_var(c1, carriers) {
+            (true, (e2, c2), (e1, c1))
+        } else if is_car(c1, self) && !self.st.mentions_var(c2, carriers) {
+            (false, (e1, c1), (e2, c2))
+        } else {
+            return Ok(false);
+        };
+        let _ = (xx, nn);
+        let (base, u, v) = match self.st.tyd(tr).clone() {
+            Ty::Arr(bs, u, v) | Ty::Gap(_, bs, u, v) => (bs, u, v),
+            _ => return Ok(false),
+        };
+        let p = match self.st.tyd(base) {
+            Ty::Arr(s0, a, p) if *s0 == star && *a == wt => *p,
+            _ => return Ok(false),
+        };
+        if self.st.mentions_var(p, carriers) {
+            return Ok(false);
+        }
+        // u, v are a ; n and b ; x in either order (the side)
+        let split = |ck: &mut Checker, z: TmId, first: TmId| -> Option<TmId> {
+            let tz = ck.infer(z).ok()?;
+            let _ = tz;
+            // z = comp(first, g): find g by matching the composite's head
+            match ck.st.tmd(z).clone() {
+                Tm::Coh(_, args) if args.len() == 5 && args[2] == first => Some(args[4]),
+                _ => None,
+            }
+        };
+        let try_side = |ck: &mut Checker, ua: TmId, vb: TmId| -> bool {
+            let (Some(n), Some(x)) = (split(ck, ua, an), split(ck, vb, bx)) else { return false };
+            if ck.st.mentions_var(n, carriers) || ck.st.mentions_var(n, &[w, v1, v2]) {
+                return false;
+            }
+            let Ok(txt) = ck.infer(x) else { return false };
+            if ck.st.mentions_var(x, &[w, v1, v2]) {
+                return false;
+            }
+            // x : X → P an earlier entry (a variable of the outer block)
+            matches!(ck.st.tmd(x), Tm::Var(_)) && matches!(ck.st.tyd(txt), Ty::Arr(s0, a, q) if *s0 == star && *a == xx && *q == p)
+                && ck.comp(an, n).ok() == Some(ua) && ck.comp(bx, x).ok() == Some(vb)
+        };
+        // N ↓ X: r : a ; n → b ; x. X ↓ N: r : b ; x → a ; n
+        Ok(if n_first { try_side(self, u, v) } else { try_side(self, v, u) })
     }
 
     /// 1_{x[σ]}⟨h⟩ : x[σ] → x[τ] at a covariant place x of entry j: (nat)

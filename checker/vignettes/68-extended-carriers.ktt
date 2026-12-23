@@ -1,0 +1,22 @@
+-- Vignette 68 (rebuild item 4, S126). X.N in last entries (sheet §6): for
+-- a carrier X, an earlier entry x : X → P and n : N → P over Γ, an entry
+-- may start from the lax pullback N ↓ X := ∀(W; a : W → N, b : W → X,
+-- r : a ; n → b ; x) or X ↓ N := ∀(W; b, a, r : b ; x → a ; n), r in either
+-- gap, written as the nested Last. It counts as the entry's carrier. In a
+-- morphism S(h) there is 1⟨h⟩ (vignette 67), and (nat) takes the target.
+import "prelude.ktt"
+let D (N P F : *) (n : N -> P) := Last{ (X : *) (x : X -> P) (e : Last{ (W : *) (a : W -> N) (b : W -> X) (r : comp(a, n) -> comp(b, x)) } -> F) }
+let LP (N P A : *) (n : N -> P) (x : A -> P) := Last{ (W : *) (a : W -> N) (b : W -> A) (r : comp(a, n) -> comp(b, x)) }
+check "the lift at the carrier" (N P F A : *) (n : N -> P) (x : A -> P) (e : LP(N, P, A, n, x) -> F) : A -> D(N, P, F, n) := liftS(D(N, P, F, n); A, x, e; X)
+let le (N P F A : *) (n : N -> P) (x : A -> P) (e : LP(N, P, A, n, x) -> F) := liftS(D(N, P, F, n); A, x, e; e)
+-- morphisms: S(h) at X.N is 1⟨h⟩ over (X, x), (nat) at the target X.N[τ]
+let mor (N P F A B : *) (n : N -> P) (x : A -> P) (e : LP(N, P, A, n, x) -> F) (y : B -> P) (f : LP(N, P, B, n, y) -> F)
+  (h0 h1 h2 : Mor{ D(N, P, F, n) | A, x, e | B, y, f }) := h2
+check "N ↓ X" (N P F : *) (n : N -> P) : * := D(N, P, F, n)
+check "X ↓ N, the arrow in the first gap" (N P F : *) (n : N -> P) : * := Last{ (X : *) (x : X -> P) (e : Last{ (W : *) (b : W -> X) (a : W -> N) (r : comp(b, x) ->[0] comp(a, n)) } -> F) }
+check "into X itself, with a fixed input beside" (N P K : *) (n : N -> P) : * := Last{ (X : *) (x : X -> P) (e : (K, Last{ (W : *) (a : W -> N) (b : W -> X) (r : comp(a, n) -> comp(b, x)) } |> X)) }
+-- refused
+fail "N must be fixed" (P F : *) : * := Last{ (X : *) (x : X -> P) (e : Last{ (W : *) (a : W -> X) (b : W -> X) (r : comp(a, x) -> comp(b, x)) } -> F) }
+fail "x must be an entry X → P" (N P F : *) (n : N -> P) (q : P -> P) : * := Last{ (X : *) (x : X -> P) (e : Last{ (W : *) (a : W -> N) (b : W -> X) (r : comp(a, n) -> comp(b, comp(x, q))) } -> F) }
+fail "X.N and the carrier itself in one entry" (N P F : *) (n : N -> P) : * := Last{ (X : *) (x : X -> P) (e : (X, Last{ (W : *) (a : W -> N) (b : W -> X) (r : comp(a, n) -> comp(b, x)) } |> F)) }
+fail "N ↓ X with the arrow of X ↓ N" (N P F : *) (n : N -> P) : * := Last{ (X : *) (x : X -> P) (e : Last{ (W : *) (a : W -> N) (b : W -> X) (r : comp(b, x) -> comp(a, n)) } -> F) }

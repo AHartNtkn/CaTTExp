@@ -44,7 +44,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [kernel-without-marks.md](kernel-without-marks.md): a type of invertible cells in place of every mark on cells, compared with evidence only and with a walking equivalence (S101; key lemmas in Rocq, the rest unchecked).
 - [invertibility-markings.md](invertibility-markings.md): the mark rules, their soundness, and pseudo as L plus marks.
 - [marks-soundness.md](marks-soundness.md): soundness of the mark judgment in the weak model.
-- [fixed-marks-kernel.md](fixed-marks-kernel.md): the kernel with a fixed list of marks and one coinduction rule for fibrations, and user-declared marks as an extension (S97; unchecked).
+- [declared-marks-extension.md](declared-marks-extension.md): the rules for marks that a user declares, taken out of the kernel, with their soundness statement (S97).
+- [fixed-marks-kernel.md](fixed-marks-kernel.md): the kernel with a fixed list of marks and one coinduction rule for fibrations, and user-declared marks as an extension (S97).
 - [mark-schemes.md](mark-schemes.md): marks as coinductive schemes, and what is special about invertibility.
 - [marking-alternatives.md](marking-alternatives.md): why invertibility is a judgment plus evidence, and why it has no finite certificates.
 - [object-marks.md](object-marks.md): marks on objects (`grpd_k`, `trunc n`) and their closure rules.

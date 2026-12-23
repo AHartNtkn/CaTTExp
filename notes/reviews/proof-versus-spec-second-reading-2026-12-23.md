@@ -30,7 +30,7 @@ Read literally, (EQ-pt) is then no longer derived.
 
 What F3 needs is that no clause is left *unfilled*. For a clause "∀ δ : Π, s carries R" the recipe should give a member over Θ, δ. For P(t) := ∀ z. z Inv, that is evidence for a generic z, and there is none. `fixed-marks-kernel-check-2026-12-23.md` §§3, 4 states this rule and argues its soundness, and I agree with the argument: a map of families over the total space of Π is the section that the ∀-factor asks for, provided Π does not depend on the marks being defined (S1).
 
-*Status.* That soundness argument is being read by "Prove the whole kernel sound". Until then the spec keeps the stronger condition, which is safe. Two restrictions from the same review are safe in any case, and are in the spec and on the sheet now:
+*Status.* That soundness argument passed a second check (`fib-coind-check-2026-12-23.md`), and the spec now has the rule, as (FIB-coind) in §3.9 (S97). Two restrictions from the same review are safe in any case, and are in the spec and on the sheet now:
 - a former is not applied to an instance of a template being defined (Counterexample 2 there);
 - no projection and no (S-∀) is applied to one (Counterexample 1 there). This spells out guardedness.
 
@@ -54,7 +54,7 @@ F6 found that (O-colim) must count a variable that Γ declares `inv` as marked. 
 
 | Item | Owner |
 |---|---|
-| ∀-clauses in certificates, in place of F3's condition, once the repaired rule has been read | "Find what was smuggled into the kernel", with S97 |
+| ∀-clauses in certificates, in place of F3's condition: done | "Find what was smuggled into the kernel", with S97 |
 | The refused examples in Rocq certificates | "Settle the kernel mark judgment" |
 | (source) when the draft is wired in | "Settle chapter 8's multimap judgment" |
 | Descent in Rocq: the refused example of §4 | "Move the formalization to Rocq" |

@@ -118,8 +118,10 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 (nat-β)    nat_c(1_σ)  ≡  the coherence cell  c[σ] ; T(1) ≡ S(1) ; c[σ],                 σ any structure, and one level up for cells
 ```
 - *Linear* sources in X are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint.
-- *First:* targets are `lim`. This is the initial model. *Last:* sources are linear. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
-- Uniqueness follows from (nat) at c := [X] and (unit).
+- *Covariant* expressions are built from objects over Γ and carriers by the clauses for `lim` and for linear expressions. A map acts on them.
+- The two conditions are mirror images. *First:* targets are `lim`, sources covariant. *Last:* sources are linear, targets covariant. There is no condition on the terms inside Σ, which may use opaque definitions.
+- *First* is the initial model. *Last* is the following. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
+- Uniqueness follows from (nat) at c := [X] and (unit), at every level (Lemma U below).
 - The premise of (nat) is over exactly Γ, Σ. A further variable whose type mentions X, such as p : ⊤ → X or f : X → A, is not allowed: the statement could not be formed, or would be false.
 - (nat) does not depend on the direction. It speaks about any signature whose entries are covariant in X.
 
@@ -142,6 +144,19 @@ This is the same defect that (coh-β) repairs for the coherence rule, and the re
 - It uses (nat) for Σ_σ, which has the entry h : A → X and cells between maps S(A) → T(X). So (nat) must be stated for every covariant signature, and not only for those that have a first or last structure.
 - For a cell c the argument is the same one level up, with (nat-β) for cells.
 - In particular nat at an entry d of Σ is h_d.
+
+**Composites.** nat_c(f ; h) is the composite of nat_c(f) and nat_c(h). Fix f : ρ → σ and σ in the context, and vary h : σ → τ as in the lemma. The two cells differ by a loop, and at h = 1_σ it is trivial by (nat-β). So it is trivial at every h.
+
+**Uniqueness at every level.** This needs no structure on [⟦Sⁿ⟧, A].
+
+> **Lemma U [argued, unchecked].** Morphisms υ → σ (first), or σ → υ (last), with cells of type ≡ between them, form a contractible object: there is one, any two are joined by a cell, any two such cells with the same ends are joined, and so on.
+
+*Proof.* Say the direction is *first*.
+1. (nat) at the terms that make up [–], with (unit), gives for each morphism h a cell k(h) : h ≡ [σ] of morphisms.
+2. Let ℓ : h ≡ h′ be a cell of morphisms. The entries (h′, ℓ) contract: the map h′ goes with the cell ℓ_X, and each cell h′_d goes with ℓ_d. This is a contraction of the coherence rule. At h′ = h and ℓ = 1 the type ℓ ≡ k(h) ; k(h′)⁻¹ becomes 1 ≡ k(h) ; k(h)⁻¹, which is an instance of a coherence, with the cell k(h) for a variable. So there is W(ℓ) : ℓ ≡ k(h) ; k(h′)⁻¹.
+3. Two cells ℓ, ℓ′ with the same ends are joined by W(ℓ) ; W(ℓ′)⁻¹. For the next level contract (ℓ′, m : ℓ ≡ ℓ′) in the same way, with W in place of k. And so on. ∎
+
+This is the usual argument that a type with a centre and a contraction is contractible at every level. It is about cells of type ≡. A directed cell between maps out of U is a map into [⟦D¹⟧, A] or out of ⟦D¹⟧ ⊗ U, and the lemma applies to the structure given there.
 
 #### What naturality gives a user
 
@@ -180,7 +195,9 @@ Wanted, by the default to the most general version. The same rule gives them, as
 2. (nat-β): the lemma above, in particular step 2 at entries that are cells, and (nat) for the signature Σ_σ. The review determines nat_c(h) at last structures by another argument, for `lim` targets. The lemma needs no condition on T.
 3. The comparison with BREP. **Read: the rule contains BREP, and BREP with (C3) gives it back** (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6.1). The same review found a second loss without (nat): the type of a morphism has no clause for an opaque definition inside a signature.
 4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
-5. Canonicity with (nat), (nat-β) and last structures. Owner: "Build comparison cells for closed binders".
+5. Lemma U and "Composites" above.
+6. Whether an object of cells with inverses all the way up, formed as a last structure, clashes with (eqv), where the depth is finite. The argument above says no. Owner: "Prove the whole kernel sound".
+7. Canonicity with (nat), (nat-β) and last structures. Owner: "Build comparison cells for closed binders".
 
 **The four comparisons** (§7 there). I take both reductions. A product is the tensor with its mixed cells inverted, for lists of any length, and (A1) and (C1′) are lengths 0 and 2. Img and Core are inverse to each other, which is (img) and (gen).
 

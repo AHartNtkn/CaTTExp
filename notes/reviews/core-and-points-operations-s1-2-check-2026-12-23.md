@@ -51,3 +51,18 @@ For general Y, the Gray quotient (Y ⊗ I)/(Y ⊗ ∂I) agrees with the enriched
 | GM | needs "a mono into a groupoid is a groupoid" (P5) |
 | (T-hom-pt) | step 1 ✓ (formal); step 2 = Lemma A, check its dependencies |
 | Set model | no longer a model with (susp) (P1) |
+
+## Addendum: §2A, (gen) in place of (eq)
+
+*Read after the author withdrew (eq). §1 is unchanged, and so is my verdict on it.*
+
+- **Soundness.** In Cat_ω, Img(ι_B) is the full sub-object on all objects of B, which is B. So (gen) is sound. It also holds in the Set model, where Core(B) = B. ✓
+- **Arity.** The arity is one object variable. Img is an initial model (`full-by-image.md` §1), so (gen) is finite given that former. ✓
+- **(gen) ⇔ (E′).** Both directions hold.
+  - For (gen) ⇒ (E′): P with s is a model of Img's signature *in every dimension*, because full faithfulness supplies the cells at all levels and not only the arrows. Initiality gives Img(ι_B) → P over B, and (gen) makes that a section. A fully faithful map is monic (see GM above), and a monic map with a section is an equivalence. ✓
+  - The converse is immediate. ✓
+- **(EQ-pt), (INV-pt), (FULL-uni)** over the core: ✓, as stated.
+- **GM is no longer needed**, so P5 is moot, and so is P4 (FULL's tests): (gen) uses no FULL.
+- **Item 2's proposal.** Defining a groupoid as an object C for which both C → [I, C] and C → I\C are equivalences is sound. It makes (CORE-grpd) owe both, as the author says. The mirror of (susp) for I\C needs its own check, since the left and right residuals differ in the Gray setting. Its sign computation is the same as §1's, with I on the other side, and that again cancels on collapsed ends.
+- **Item 3.** I agree: with a generic object in the middle, I ⊗ W ⊗ I is not a finite shape, and (T-hom-pt) needs (E″) plus a hom formula. The hom formula is the collage-hom question of `pushout-homs-operation.md`, where Lemma 2 of `inner-gap-without-globes.md` is a gluing over I.
+- **Truncation by recursion.** Well-founded on the numeral, and the definition is sound. Whether a wanted result needs the filler is a question for `wanted-results.md`.

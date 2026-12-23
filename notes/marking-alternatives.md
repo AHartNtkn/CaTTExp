@@ -4,6 +4,8 @@
 
 *Markers: **[proved]** proved here; **[Agda]** machine-checked; **[paper]** checked against the source; **[proposal]**; **[conj]**.*
 
+> **2026-12-23:** the comparison here is reopened by [kernel-without-marks.md](kernel-without-marks.md) (S101). It missed a second cell type with a coercion and an induction rule. The theorems here (3.3, 8.2, §§9–10) stand, and the verdict of §6 does not.
+
 ## 0. Summary
 
 Anthony asked whether the marking system was thought through at the big-picture level, which alternatives were considered, and whether a theoretical result forced it.

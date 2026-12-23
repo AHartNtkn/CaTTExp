@@ -3,6 +3,7 @@
    in Core/FibDataExamples.v.
    - [desc_rows_ok]: every row of the rule, at ≡ and at →, has a well-formed arity and type.
      Parts 0–5 (the data of a fibration) are by substitution, the others by computation.
+   - [desc_unfold]: unfolding definitions does not change a row of the rule.
    - [family_over_cylinder]: any endomap h over A of the total of a family F glues F to itself
      along the cylinder A ⊗ I, and the ends of the result are E again.
    - [can_ok]: the map of the derived (universal) at ≡ is a map.
@@ -46,6 +47,12 @@ Proof.
   - apply Nat.ltb_lt in l. destruct (fib_part_ok n_st n_cell n_desc T (fun _ => eq_refl) fib_ok t i (gluing_ok t) l) as [B [e' dB]]. rewrite e in e'. injection e' as <-. exact dB.
   - apply Nat.ltb_ge in l. pose proof (parts_ok t i l) as c. unfold part_ok in c. rewrite e in c. now apply type_sound.
 Qed.
+(* Unfolding definitions does not change a row *)
+Lemma fib_rooted : rooted_ctx T (fib n_st n_cell) = true. Proof. vm_compute. reflexivity. Qed.
+Lemma gluing_whole t : whole n_st n_cell n_desc T t = true. Proof. destruct t; vm_compute; reflexivity. Qed.
+Theorem desc_unfold defs d ix r : separate T defs -> desc_rows n_st n_cell n_desc d ix = Some r ->
+  desc_rows n_st n_cell n_desc d (map_data (unfold T defs) ix) = Some (map_row (unfold T defs) r).
+Proof. exact (desc_natural n_st n_cell n_desc T (fun _ => eq_refl) defs d ix r fib_rooted (gluing_whole (d_glue d))). Qed.
 (* Each part at any arguments *)
 Theorem part_at D t i A s : glued_type n_st n_cell n_desc t i = Some A -> ok_sub name T D s (g_ctx (G t)) -> ok_tm name T D (former (n_desc (mk_desc t i)) d_nil s) (subst_ty A s).
 Proof.
@@ -106,3 +113,4 @@ Qed.
 Print Assumptions descent_waits_for_Q.
 Print Assumptions desc_rows_ok.
 Print Assumptions part_at.
+Print Assumptions desc_unfold.

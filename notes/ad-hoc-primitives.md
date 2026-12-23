@@ -218,7 +218,7 @@ Wanted, by the default to the most general version. The same rule gives them, as
 4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
 5. Lemma U and "Composites" above. **Read: they hold in both directions** (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.3). Step 2 of Lemma U was corrected after that by another reader, and the author of this section checked the correction.
 6. Whether an object of cells with inverses all the way up, formed as a last structure, clashes with (eqv), where the depth is finite. The argument above says no. Owner: "Prove the whole kernel sound".
-7. Canonicity with (nat), (nat-β) and last structures. **Argued: it holds, in both directions** (`canonicity-new-kernel-assembled.md` §10). Being read by "Prove the whole kernel sound".
+7. Canonicity with (nat), (nat-β) and last structures. **Argued: it holds, in both directions** (`canonicity-new-kernel-assembled.md` §10). **Read: it holds** (`reviews/canonicity-first-last-structures-check-2026-12-23.md`).
 
 **The comparisons** (§7 there, and `one-comparison-principle.md`). Two are left, and they stay two.
 - (prod): a product is the tensor with its mixed cells inverted, for lists of any length. (A1) and (C1′) are lengths 0 and 2.

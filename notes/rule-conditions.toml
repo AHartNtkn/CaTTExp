@@ -218,7 +218,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "fc4c381f765f"
+read = "1cc7126f954e"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
@@ -227,7 +227,7 @@ conditions = [
 
 [[rule]]
 name = "unit"
-read = "867166272ca2"
+read = "abb58580460d"
 proof = "notes/morphisms-by-contraction.md"
 proves = "So the rule says that the morphisms between υ and τ form a contractible space, and no more."
 where = ["**Inputs beside the carrier.** Multimaps have several inputs"]

@@ -176,3 +176,34 @@ check … (p : top -> Js(Y,f,g,t)) : the inverse of (p ; iota) ; t              
 ```
 
 Vignettes 22, 23 and 30 pass as they are. For the empty check in item 3 the evidence is the code, not a run.
+
+## 6. Re-reading after the repairs (2026-12-23)
+
+*Read on main at 99bfbbf6, after the spec of the kernel without marks was merged (PR 2690, S101). I searched the whole spec for the old rules and read the places where each finding was. No checker was run. The new spec itself was read in `spec-without-marks-final-reading-2026-12-23.md`.*
+
+**Eight of the nine are gone from the kernel's rules. The third is now stated openly, but it is not repaired: no program checks the kernel, and the native checker still accepts truncation on its own word.**
+
+| # | Ledger | Now | Gone? |
+|---|---|---|---|
+| 1 | S92 | Nothing computes. comp and path° are cells, and a projection of a certificate is joined to the recipe's cell by a term (§§0.3, 3.2, 3.9). The exception in §0.3 is gone | yes |
+| 2 | S93 | FULL is kept. §§0.2 and 6.8 say that it turns one statement about fixed terms into an object. pr(q) names its point, so there is nothing to search for, and a body that ignores its point is harmless. The condition that the point occurs is therefore gone too | yes |
+| 3 | S94 | The sheet's §10 has a table of what each program implements, and §0.5 points to it. Both programs still implement the former kernel. The native one still has `trunc_witness` with `TrW`, SUB, and the separate η and inverses. The changes are listed by file with owners (`port-scope.md`, "Kernel without marks") | **no** |
+| 4 | S95 | `clock` is gone. No rule concludes a ≡ b from a certificate, and that is a condition on later rules too (§3.2). The kernel is sound in the inductive model as well | yes |
+| 5 | S96 | (SLOT-coh⊗) is gone. The translation builds those cells itself | yes |
+| 6 | S97 | Users cannot declare predicates. There are five fibration types and one rule, (fib), for them. That rule had to stay | yes |
+| 7 | S98 | The interface of an opaque definition is its arity and its types. Nothing about the body is recorded, and no restriction serves the surface | yes |
+| 8 | S99 | Fillers are supplied in a table and checked by (FIL). One choice is left, and the sheet says so: the formula that brackets the type of a leg | yes, up to that formula |
+| 9 | S100 | D is listed in the trusted base. That D preserves typing is proved in Rocq for the former kernel's table, and not yet for the rules of the new §§4 and 7. The sheet says this | yes, as a finding: it is stated. The theorem is owed |
+
+**Item 10, derivable rules.** Object marks, gap marks, (EQ-pt), (a′), (GLB), (LOC-fib), (DESC-cc) and the closure rules of `inv` are out. (DESC-univ) stays: in the form of descent that the kernel now has, no derivation is known (`kernel-shortcuts.md` §4). What is left with a partial derivation is the clause of (SLOT-coh) for labelled cells. It is derivable except at types such as the pentagon, and chapter 8 says so.
+
+**Found while re-reading, repaired with this note.** Four texts still said the opposite of finding 3 or spoke of the old kernel: `spec/README.md` ("its correctness for the kernel's rules is formalized"), `checker/README.md` and vignette 22 ("the kernel re-checks"), and one status line in chapter 1.
+
+**What is still owed.**
+
+| Item | Owner |
+|---|---|
+| The Rocq kernel for the new rules (N1–N14 of `port-scope.md`) | the threads named there |
+| The native checker (K1–K6), with `trunc_witness`, SUB and the separate inverses out | "Build a runnable kernel checker and dogfood proofs" |
+| D preserves typing, for the new rules | "Move the formalization to Rocq" |
+

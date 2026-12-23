@@ -3,8 +3,9 @@
 -- fill_C : u₀ → v₀, the filler of the universal parallel pair of level n + 1
 -- over P_{n+2}(C) := lim over ∂D^{n+2} of const C (plus ctr_C : ⊤ → C at
 -- n = −2). fill_C is an implicit parameter in scope by that name; a use of a
--- definition supplies it from the argument (the trunc witness producer) and
--- the kernel re-checks the result.
+-- definition supplies it from the argument (the trunc witness producer). For
+-- a constructed object the checker accepts that witness on the word of its own
+-- decision procedure; it is not a term that is checked (ledger S94).
 import "prelude.ktt"
 
 let top := Lim{ | }
@@ -66,7 +67,7 @@ fail "a product with a non-set factor" (A B : *)^{trunc 0} (C : *)
 fail "two points of ℕ are not related" (u v : top -> N) : u -> v := pfill(N, u, v)
 
 -- coherence heads over a `trunc n` context: the telescope parameter is
--- supplied at each use, and the kernel re-checks its type
+-- supplied at each use, on the word of the decision procedure (ledger S94)
 coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
 check "a head at ℕ (T-init)" (m : top -> N) : m -> m := setid(m)
 check "a head at a declared set" (C : *)^{trunc 0} (m : top -> C) : m -> m := setid(m)

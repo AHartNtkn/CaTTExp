@@ -35,8 +35,18 @@ No rule is ill-formed. Every conclusion can be formed from its premises. The pro
 **Tables.**
 - W-13. §10's implementation table has no row for §7 (Fib by lifts, (effective)) and none for the arrows-into-limit clause. Both are "no / no", and they should be listed.
 
-## §7 (read last, after the merge)
+## §7 (read last, at main after PR 3395)
 
-- The rule as merged is well formed. G_T(h) is a definite expression, and the type names its maps as terms. The last clause, Inv(P_m), is "the arrows e → h(e) are lifts".
-- Status line: "Theorem R is written for (effective) and Fib(X) by lifts (§4.9′)". §4.9′ was written for L(h), and it now has (c′) for G_T(h) and Inv(P_m). The T5 row for (effective) has the same addition. So the status line is right as of this PR.
-- "At → it seems to follow from the other two (`descent-one-rule.md` §2, **unread**), and then it goes." That is a pending removal, and it is correctly marked unread.
+**The rule.** (effective) has two clauses, a fibration structure on G_T(h) → S and Inv of the maps from the given total objects into the restrictions, at T ∈ {≡, →}. It is well formed. G_T(h) is a definite expression (a finite limit and a pushout), and the maps in the type are given as terms. Theorem R §4.9′ (c′) and the T5 row for (effective) now cover this form, with one case fewer than before.
+
+**W-14. What can move out of §7 to the notes.** The sheet should state only the current system. Of §7 as it stands, these paragraphs are history, rationale or derived results:
+- *"The older form …"* and the sentence after it, on Inv(α · ρ) and the free groupoid, at the end of *Tests*. They describe an earlier definition. Move them to `notes/fib-two-forms-agree.md`.
+- *Tests (a)–(c).* These are rationale for the definition. One sentence with a pointer to `notes/fibrations-by-lifts.md` §3 is enough.
+- *"Proposition B and the other steps of the proof of descent are also done directly for lifts …"*. This is history. Move it to the notes.
+- *Why only this, Why two types, Why one variance.* These are rationale. Keep one line each: the first half of descent is a theorem; neither type follows from the other; cartesian is a theorem. Move the arguments and citations to `notes/descent-is-effectivity.md`.
+- *What it gives* and *Every finite colimit.* These are derived results and belong in §11, next to (DESC) and (DESC-maps).
+- *Orientation.* Keep one sentence, because it fixes a convention: the cylinder is S ⊗ ⟦D¹⟧ with S on the left. The H-review reference moves.
+- *Not stated.* Its content is lemmas and an open item. Move it to §11 (derived) and to `notes/open-issues.md` (DESC-tr).
+- *Status.* This is review history. Move it to `notes/descent-is-effectivity.md` or `notes/open-issues.md`. The sheet keeps only "argument level, read" with one pointer.
+
+**W-15.** The arrows-into-limit clause in §6 also carries rationale ("With the datum the clause would be false …", "A cell entry … with another source …"). If R-1 is adopted, the clause goes. If not, these sentences can move to `notes/cells-of-structures.md`.

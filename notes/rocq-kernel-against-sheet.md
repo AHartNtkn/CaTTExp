@@ -7,7 +7,7 @@
 `Core/Kernel.v` (PR 3441) is **one table** whose heads are the sum of the formers' names: the coherence rule (plain, via, eqv), the rows of `Structures.v`, descent (`Desc.v`), and opaque definitions. `bare_kernel` is that table with no definitions. `StructuresExamples.v` and the files built on it (`CotensorsExamples.v`, `CoinductiveExamples.v`) run in it.
 - `kernel_subst`, `kernel_type` and `kernel_unique` hold for it, because they hold for every table with no hypothesis on the rows (`Typing.v`, `Subst.v`). A former that joins cannot break them.
 - The general case (coh′) (`via_name`) puts no limit on the heads in Δ or A, so it applies at types that mention structure terms. Its pattern is plain and operation-free. No example yet runs (coh′) at such a type in this table.
-- `kernel_natural` (unfolding definitions) takes `family_natural` for the structure rows as a premise. That is open (`port-scope.md` N20).
+- `kernel_natural` (unfolding definitions) takes `family_natural` for the structure rows as a premise. That is open (`port-scope.md` N20). It is a statement about the checker with opaque definitions only. Definitions as abbreviations (`Abbreviations.v`) need no such premise.
 
 Not in the table yet:
 - `ConeCells.v`: since (tensor), its rows are no kernel rules (N24);

@@ -408,7 +408,7 @@ The types of `rocq/Core/` record the gap of a cell between multimaps, as here (�
 | §6: (prod) | with no factors, (A1) | no |
 | §7: Fib(X), (effective) | yes, on one side of ⊗ | no: it has an earlier rule |
 | §8: Core | the earlier form, as a last structure with the `grpd_1` datum | no |
-| §8: Img, (img), (fill) | (img), and (cubes) in place of (fill), in an own table, over stand-ins for Core, Img and Cube | no: it has a rule for full subobjects in their place |
+| §8: Img, (img), (fill) | (fill), in a table over the kernel's, with a stand-in for Im only, and (cubes) derived from it; (img), in an own table, over stand-ins for Core and Img | no: it has a rule for full subobjects in their place |
 | §9: `trunc n` | yes, after a carrier of a first structure, n ≤ 1 | no: a mark with a filler, in a few cases |
 | §10: opaque definitions | yes | yes |
 

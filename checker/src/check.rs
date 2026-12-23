@@ -1046,11 +1046,14 @@ impl Checker {
         let s = a[0];
         let b = match self.st.tmd(s).clone() {
             Tm::Obj(b) => b,
+            // a first structure (slice 5)
+            Tm::Sg(SgK::Car(0), b, x) if x.is_empty() && matches!(self.st.breps.get(b), Brep::Sig(false, _)) => b,
             _ => return Err("DESC₀: S must be an initial model".into()),
         };
         self.check_brep(b)?;
+        let first = matches!(self.st.breps.get(b), Brep::Sig(false, _));
         let es = match self.st.breps.get(b).clone() {
-            Brep::Mu(es) => es,
+            Brep::Mu(es) | Brep::Sig(false, es) => es,
             _ => return Err("DESC₀: S must be a colimit (an initial model)".into()),
         };
         if es.len() != (a.len() - 1) / 2 + 1 {
@@ -1062,8 +1065,11 @@ impl Checker {
         if es[0].marks != Marks::default() {
             return Err("DESC₀: the sort X of S must carry no marks (a marked μ is a localisation, not a discrete colimit; descent along a truncation is DESC-tr)".into());
         }
-        let gens = self.brep_gens[&b].clone();
-        let gt = self.gens_tm(b)?;
+        let (gens, gt) = if first {
+            (self.mf_gens(b)?, self.mf_gens_tm(b)?)
+        } else {
+            (self.brep_gens[&b].clone(), self.gens_tm(b)?)
+        };
         for j in 1..es.len() {
             let ty = self.st.open_ty(es[j].ty, &gt);
             let src = match self.st.tyv(ty) {
@@ -1093,6 +1099,10 @@ impl Checker {
 
     /// the colimit's leg ι_j = Λ(i_j) : A_j → S (the generic operation)
     fn desc_leg(&mut self, s: TmId, j: usize) -> R<TmId> {
+        if let Tm::Sg(SgK::Car(0), b, _) = self.st.tmd(s).clone() {
+            // a first structure: υ at the operation
+            return Ok(self.st.tm(Tm::Sg(SgK::Up((j + 1) as u32), b, vec![])));
+        }
         let b = match self.st.tmd(s).clone() {
             Tm::Obj(b) => b,
             _ => unreachable!(),
@@ -3069,6 +3079,18 @@ impl Checker {
             if let (true, true, Some(legs)) = (a0.is_empty(), crate::elab::lim_sheet(), self.cone_legs(cb)) {
                 return legs.iter().all(|&l| self.positive_src(gens, x, l));
             }
+            // slice 5: a first structure in a fresh sort Y with X a parameter,
+            // as the colimit it stands for (S77(m))
+            if let (true, Brep::Sig(false, es)) = (a0.is_empty(), self.st.breps.get(cb).clone()) {
+                let Ok(igt) = self.mf_gens_tm(cb) else { return false };
+                return es.iter().skip(1).all(|e| {
+                    let t = self.st.open_ty(e.ty, &igt);
+                    match self.st.tyv(t) {
+                        Ty::Arr(a0, src, tgt) if a0 == self.st.star && tgt == igt[0] => self.positive_src(gens, x, src),
+                        _ => !self.ty_mentions(t, gens),
+                    }
+                });
+            }
         }
         let lb = match self.st.tmd(s).clone() {
             Tm::Obj(lb) => lb,
@@ -3351,6 +3373,10 @@ impl Checker {
                 self.infer(lam)?;
                 return Ok(lam);
             }
+            if a0.is_empty() && matches!(self.st.breps.get(cb), Brep::Sig(false, _)) {
+                // slice 5: a colimit source that is a first structure
+                return self.src_action_first(s, xv, a, bb, h);
+            }
         }
         let lb = match self.st.tmd(s).clone() {
             Tm::Obj(lb) => lb,
@@ -3519,6 +3545,56 @@ impl Checker {
             }
         }
         let r = self.st.tm(Tm::Pi(lba, model, 0));
+        let ty = self.infer(r)?;
+        let exp = self.map_ty(ma, mbt);
+        if ty != exp {
+            return Err(format!("internal: colimit source action has type {}, expected {}", self.pp_ty(ty), self.pp_ty(exp)));
+        }
+        Ok(r)
+    }
+
+    /// src_action_mu for a colimit source that is a first structure M(X)
+    /// (slice 5): [M(B), m₁, …]_Y over M(A), mⱼ := S_j(h, M(B)) ; oⱼ with
+    /// oⱼ := (S_j(B, [υ]) ; υⱼ), M(B)'s operation j at υ
+    fn src_action_first(&mut self, s: TmId, xv: VarId, a: TmId, bb: TmId, h: TmId) -> R<TmId> {
+        let sub = |ck: &mut Checker, t: TmId, v: TmId| -> TmId {
+            let mut m = HashMap::new();
+            m.insert(xv, v);
+            ck.st.subst_tm(t, &m, &mut HashMap::new())
+        };
+        let (ma, mbt) = (sub(self, s, a), sub(self, s, bb));
+        let (Tm::Sg(_, lba, _), Tm::Sg(_, lbb, _)) = (self.st.tmd(ma).clone(), self.st.tmd(mbt).clone()) else { unreachable!() };
+        let Tm::Sg(_, lb0, _) = self.st.tmd(s).clone() else { unreachable!() };
+        let (_, es) = self.sig_entries(lb0)?;
+        let (_, esb) = self.sig_entries(lbb)?;
+        let gvb = self.mf_gens(lbb)?;
+        let gtb: Vec<TmId> = gvb.iter().map(|v| self.st.var(*v)).collect();
+        let upsb = self.sig_upsilon(lbb)?;
+        let mut model = vec![mbt];
+        for j in 1..es.len() {
+            let tj = self.st.open_ty(es[j].ty, &[mbt]);
+            let src_x = match self.st.tyv(tj) {
+                Ty::Arr(a0, sx, _) if a0 == self.st.star => sx,
+                _ => return Err("cone: a colimit source with cell constructors is not in this slice".into()),
+            };
+            let tjb = self.st.open_ty(esb[j].ty, &gtb);
+            let Ty::Arr(_, sy, _) = self.st.tyv(tjb) else { unreachable!() };
+            let body = if self.st.mentions_var(sy, &[gvb[0]]) {
+                let rec = self.st.tm(Tm::Sg(SgK::Lift(0), lbb, gtb.clone()));
+                let act_y = self.src_action(sy, gvb[0], mbt, gtb[0], rec)?;
+                self.comp(act_y, gtb[j])?
+            } else {
+                gtb[j]
+            };
+            let oj = self.mf_inst(lbb, body, &upsb)?;
+            if self.st.mentions_var(src_x, &[xv]) {
+                let act_x = self.src_action(src_x, xv, a, bb, h)?;
+                model.push(self.comp(act_x, oj)?);
+            } else {
+                model.push(oj);
+            }
+        }
+        let r = self.mf_rec(lba, &model)?;
         let ty = self.infer(r)?;
         let exp = self.map_ty(ma, mbt);
         if ty != exp {

@@ -16,9 +16,9 @@
 
 *Source:* `notes/pseudo-vs-gray.md` §0, §2.1–2.2; `notes/conventions.md` §4; ledger S32 (no mechanism for choosing a class of models).
 
-### 0.2 No universes
+### 0.2 No universe yet
 
-*Source:* project standard 5; `notes/pseudo-vs-gray.md` §4.7 records why universes are off the plan.
+*Source:* project standard 5, as changed on 2026-12-23: a universe is a research goal, S139. Until then the standard was "no universes, ever", and `notes/pseudo-vs-gray.md` §4.7 records the reasons given for it.
 
 ### 0.3 Universal properties are witnessed by cells
 

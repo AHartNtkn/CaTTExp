@@ -1,6 +1,6 @@
 # Parallel cells of the free ω-equivalence, and the orientals as one family
 
-*2026-12-23, ledger S125, items C and F. "List wanted results from the literature". By hand, argument level. **Read** (`reviews/joined-cells-and-orientals-reading-2026-12-23.md`): §1 holds; §§2, 4, 4a and 4b hold; in Theorem 5 step 3, uniqueness was shown only for chains c of length ≤ 1 (J-4 there). **Step 3 has a new proof since, Lemma 5a, unread**, and Theorem 6 for all n rests on it. These are the two statements that `literature-rows-written-out.md` §7 left open. Notation is as there: E is the free ω-equivalence, F the functor of its Theorem 1.*
+*2026-12-23, ledger S125, items C and F. "List wanted results from the literature". By hand, argument level. **Read** (`reviews/joined-cells-and-orientals-reading-2026-12-23.md`): §1 holds; §§2, 4, 4a and 4b hold; in Theorem 5 step 3, uniqueness was shown only for chains c of length ≤ 1 (J-4 there). **Step 3 has a new proof since, Lemma 5a, read** (`reviews/lemma-5a-unital-cones-reading-2026-12-23.md`): it holds, so Theorem 6 holds for all n. These are the two statements that `literature-rows-written-out.md` §7 left open. Notation is as there: E is the free ω-equivalence, F the functor of its Theorem 1.*
 
 ## 0. Outcome
 

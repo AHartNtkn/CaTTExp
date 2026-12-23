@@ -62,7 +62,7 @@ Proof. vm_compute. reflexivity. Qed.
    the pattern's coherence g ∘ f ⇒ g ∘ f *)
 Definition fg : Ctx K := extend (extend (stars 3) (hom [0] 1)) (hom [1] 2).
 Definition loop : Ty K := arr (hom [0] 2) gf gf.
-Definition beta_term := via rule true E [(len base, gone)] h_to_gf fg loop (ids 5) (ids 5).
+Definition beta_term := via rule true E [len base] h_to_gf fg loop (ids 5) (ids 5).
 Example planar_coh_beta_typed : match typed fg beta_term with Some (eqv _ _ _) => true | _ => false end = true.
 Proof. vm_compute. reflexivity. Qed.
 

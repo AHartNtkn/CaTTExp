@@ -11,12 +11,12 @@ Definition TF := table_with [(ctx [star; star; o (v 0) (v 1)], star)].
 Definition F x y f := former (head_ 0) d_nil (args [x; y; f]).
 Definition Dk := ctx [star; star; o (v 0) (v 1); o (v 0) (v 1); eqv (o (v 0) (v 1)) (v 2) (v 3)].
 Definition Ak := e (F (v 0) (v 1) (v 2)) (F (v 0) (v 1) (v 3)).
-Definition cong := via rule_ false Dk [(4, gone)] Ak (ctx [star]) (e (v 0) (v 0)) (args [F (v 0) (v 1) (v 2)]) (ids 5).
+Definition cong := via rule_ false Dk [4] Ak (ctx [star]) (e (v 0) (v 0)) (args [F (v 0) (v 1) (v 2)]) (ids 5).
 Definition in_F G t A := checks name TF 40 G t A.
 Example cong_ok : in_F Dk cong Ak = true. Proof. vm_compute. reflexivity. Qed.
 (* the other way round too *)
 Definition Ak' := e (F (v 0) (v 1) (v 3)) (F (v 0) (v 1) (v 2)).
-Definition cong' := via rule_ false Dk [(4, gone)] Ak' (ctx [star]) (e (v 0) (v 0)) (args [F (v 0) (v 1) (v 2)]) (ids 5).
+Definition cong' := via rule_ false Dk [4] Ak' (ctx [star]) (e (v 0) (v 0)) (args [F (v 0) (v 1) (v 2)]) (ids 5).
 Example cong_back_ok : in_F Dk cong' Ak' = true. Proof. vm_compute. reflexivity. Qed.
 (* refused: the term cong is not of type F[f] ≡ F[f] *)
 Example cong_wrong : in_F Dk cong (e (F (v 0) (v 1) (v 2)) (F (v 0) (v 1) (v 2))) = false. Proof. vm_compute. reflexivity. Qed.

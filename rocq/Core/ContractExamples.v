@@ -124,11 +124,11 @@ Example no_move_backwards : refused Mv (o (v 1) (v 3)) = true. Proof. vm_compute
    f : x → z moved along c : x ≡ y through the pattern x → z over (x, z, f), with
    the comparison cells. *)
 Definition point_sub := args [v 0; v 0; rf star (v 0)].
-Definition through co := via rule_ co C1 [(2, gone)] (e (v 1) (v 0)) C1 (e (v 1) (v 0)) point_sub.
+Definition through co := via rule_ co C1 [2] (e (v 1) (v 0)) C1 (e (v 1) (v 0)) point_sub.
 Example second_form : in_ C1 (through false (ids 3)) (e (v 1) (v 0)) = true. Proof. vm_compute. reflexivity. Qed.
 Example second_form_value : in_ (ctx [star]) (through true (ids 1)) (eqv (e (v 0) (v 0)) (through false point_sub) (inverse (v 0) (v 0) (rf star (v 0)))) = true.
 Proof. vm_compute. reflexivity. Qed.
-Definition moved P B r := via rule_ false Mv [(4, gone)] (o (v 3) (v 1)) P B r (ids 5).
+Definition moved P B r := via rule_ false Mv [4] (o (v 3) (v 1)) P B r (ids 5).
 Example second_form_moves : in_ Mv (moved F1 H (ids 3)) (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 (* Refused: 1_x : x → x over a point, taken at z and at x. The type has to be x → z. *)
 Example wrong_instance : map (fun i => in_ Mv (moved (ctx [star]) (o (v 0) (v 0)) (args [v i])) (o (v 3) (v 1))) [0; 1] = [false; false]. Proof. vm_compute. reflexivity. Qed.

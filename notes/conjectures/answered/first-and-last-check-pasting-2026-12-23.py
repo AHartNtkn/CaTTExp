@@ -1,4 +1,4 @@
-"""Finite check of the pasting lemma. Run with python3 outbox/check_pasting.py.
+"""Finite check of the pasting lemma. Run with python3 notes/conjectures/answered/first-and-last-check-pasting-2026-12-23.py.
 
 For each q from P to Q, compare its predicted depth with restriction of
 ordinary diagrams into the gaunt disks. This only tests W = point.

@@ -505,7 +505,7 @@ impl KExport {
             return Err("a FULL/SUB comprehension under a binder (its type is not computed here)".into());
         }
         match k {
-            Cmp::Full(_) | Cmp::Sub(..) => {
+            Cmp::Full(_) => {
                 let (tel, sub) = self.cm_tel(ck, cx, t)?;
                 Ok(match sub {
                     None => format!("(bnd (kf Fu.kFull) 0 {tel} ⟨⟩)"),
@@ -564,27 +564,11 @@ impl KExport {
         }
     }
 
-    /// The base telescope of a Full or Sub object, and SUB's level count.
+    /// The base telescope of a Full object (SUB is not a kernel former; its
+    /// level count is always None now).
     fn cm_tel(&mut self, ck: &mut Checker, cx: &Cx, f: TmId) -> R<(String, Option<u8>)> {
         match ck.st.tmd(f).clone() {
             Tm::Cm(Cmp::Full(_), _, _) => Ok((self.full_tel(ck, cx, f)?, None)),
-            Tm::Cm(Cmp::Sub(n, ms, tail), a, _) => {
-                if ck.st.has_dangling_bvar(f) {
-                    return Err("a FULL/SUB comprehension under a binder (its type is not computed here)".into());
-                }
-                // SUB's base telescope (CaTTExp.Binder.Sub): tag ⋆ ⊤, tag ⋆ L,
-                // ms_j on tag ⋆ ⊤ (j = 1 … n), then the tail τ on tag ⋆ L
-                let ts = "(bnd (kb (brep kAll P.ε)) 0 ε ⟨⟩)";
-                let ls = self.tm(ck, cx, a[0], 0, 0)?;
-                let mut tel = format!("((ε ▸ (arr ⋆ {ts} {ts})) ▸ (arr ⋆ {ls} {ls}))");
-                let m = Self::marks(&ms)?;
-                for _ in 0..n {
-                    tel = format!("({tel} ▸[ {m} ] (arr ⋆ {ts} {ts}))");
-                }
-                let tau = if tail { "minv ∷ []" } else { "[]" };
-                tel = format!("({tel} ▸[ {tau} ] (arr ⋆ {ls} {ls}))");
-                Ok((tel, Some(n)))
-            }
             _ => Err("a FULL/SUB former whose object is not a Full or Sub term".into()),
         }
     }

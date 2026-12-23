@@ -183,9 +183,6 @@ pub enum Cmp {
     /// Full(L; x. c ms): args [L], body c under one binder (x : ⊤ → L is
     /// BVar(depth, 0))
     Full(Marks),
-    /// Sub(L; ms₁, …, ms_n; τ): args [L]; `n` ≤ 1 levels in this slice,
-    /// the level marks, and the tail (true: inv above level n)
-    Sub(u8, Marks, bool),
     /// ι : F → L, args [F]
     Iota,
     /// ⟨h⟩, args [F, h]: h a map W → L (or, for FULL, a 2-cell between

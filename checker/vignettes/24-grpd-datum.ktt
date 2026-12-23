@@ -1,8 +1,10 @@
 -- Vignette 24. grpd_1 as a datum (ledger S78(a); notes/grpd-datum.md §3).
--- An object C with NO grpd mark, a map s : C → Core(C) into its core and an
--- invertible ε : s ; ι ⇒ id_C. Every 2-cell θ : f ⇒ g of 𝒦(W, C) then has
--- explicit inverse data whose structure 3-cells are bare-inv: (OBJ-k) at
--- level 1 is derived from (SUB-tail), (INV-fac), (OP-inv), (COH-inv), (DES)
+-- An object C with NO grpd mark, a map s : C → K into a grpd_1 object K with
+-- i : K → C (the core's interface: K stands for Core(C), a derived limit term
+-- since SUB left the kernel), and an invertible ε : s ; ι ⇒ id_C, ι := i.
+-- Every 2-cell θ : f ⇒ g of 𝒦(W, C) then has explicit inverse data whose
+-- structure 3-cells are bare-inv: (OBJ-k) at level 1 on C is derived from
+-- (OBJ-k) on K, (INV-fac), (OP-inv), (COH-inv), (DES)
 -- and (DES-inv), with Lemma C (conjugation) applied to the Gray cell
 -- θ ⊗ ε. Nothing here reads a grpd atom on C.
 import "prelude.ktt"
@@ -33,56 +35,57 @@ coh dassoc (w c : *) (f g : w -> c) (th : f -> g) (k : *) (s : c -> k) (c2 : *) 
 coh uconj (w c : *) (f g : w -> c) (th : f -> g)
   : vcomp(ru(f), th) -> vcomp(whiskR(th, id(c)), ru(g))
 
-let Core (A : *) := Sub{ A ; tail }
 
 -- the datum and a 2-cell θ : f ⇒ g of 𝒦(W, C); C carries no mark
 -- P := ε_f ; ru_f, B := the T side conjugated by associators and ru_g,
 -- N* : P ; θ ⇛ B built from θ ⊗ ε and coherences
-let P (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp(whiskL(f, e), ru(f))
-let B (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp(vcomp(vcomp3(assoc'(f, s, iota(Core(C))), whiskR(whiskR(th, s), iota(Core(C))), assoc(g, s, iota(Core(C)))), whiskL(g, e)), ru(g))
-let N2 (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp2(ich(th, e), whiskR3(dassoc(th, s, iota(Core(C))), whiskL(g, e)))
-let Nstar (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp2(vcomp2(vcomp2(va(whiskL(f, e), ru(f), th), whiskL3(whiskL(f, e), uconj(th))),
-                       va'(whiskL(f, e), whiskR(th, id(C)), ru(g))), whiskR3(N2(C, W, s, e, f, g, th), ru(g)))
+let P (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp(whiskL(f, e), ru(f))
+let B (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp(vcomp(vcomp3(assoc'(f, s, i), whiskR(whiskR(th, s), i), assoc(g, s, i)), whiskL(g, e)), ru(g))
+let N2 (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp2(ich(th, e), whiskR3(dassoc(th, s, i), whiskL(g, e)))
+let Nstar (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp2(vcomp2(vcomp2(va(whiskL(f, e), ru(f), th), whiskL3(whiskL(f, e), uconj(th))),
+                       va'(whiskL(f, e), whiskR(th, id(C)), ru(g))), whiskR3(N2(C, W, K, i, s, e, f, g, th), ru(g)))
 -- Lemma C: the inverses of θ and their structure cells
-let thl (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp(inv_l(B(C, W, s, e, f, g, th)), P(C, W, s, e, f, g, th))
-let thr (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp(inv_r(B(C, W, s, e, f, g, th)), P(C, W, s, e, f, g, th))
-let lcell (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp2(vcomp2(va(inv_l(B(C, W, s, e, f, g, th)), P(C, W, s, e, f, g, th), th), whiskL3(inv_l(B(C, W, s, e, f, g, th)), Nstar(C, W, s, e, f, g, th))), inv_lam(B(C, W, s, e, f, g, th)))
-let rcell (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) :=
+let thl (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp(inv_l(B(C, W, K, i, s, e, f, g, th)), P(C, W, K, i, s, e, f, g, th))
+let thr (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp(inv_r(B(C, W, K, i, s, e, f, g, th)), P(C, W, K, i, s, e, f, g, th))
+let lcell (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) := vcomp2(vcomp2(va(inv_l(B(C, W, K, i, s, e, f, g, th)), P(C, W, K, i, s, e, f, g, th), th), whiskL3(inv_l(B(C, W, K, i, s, e, f, g, th)), Nstar(C, W, K, i, s, e, f, g, th))), inv_lam(B(C, W, K, i, s, e, f, g, th)))
+let rcell (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) :=
     vcomp2(vcomp2(vcomp2(vcomp2(vcomp2(vcomp2(vcomp2(
-      lun2'(vcomp(th, thr(C, W, s, e, f, g, th))),
-      whiskR3(inv_l(inv_lam(P(C, W, s, e, f, g, th))), vcomp(th, thr(C, W, s, e, f, g, th)))),
-      ra4(inv_l(P(C, W, s, e, f, g, th)), P(C, W, s, e, f, g, th), th, thr(C, W, s, e, f, g, th))),
-      whiskL3(inv_l(P(C, W, s, e, f, g, th)), whiskR3(Nstar(C, W, s, e, f, g, th), thr(C, W, s, e, f, g, th)))),
-      ra3w(inv_l(P(C, W, s, e, f, g, th)), B(C, W, s, e, f, g, th), inv_r(B(C, W, s, e, f, g, th)), P(C, W, s, e, f, g, th))),
-      whiskL3(inv_l(P(C, W, s, e, f, g, th)), whiskR3(inv_rho(B(C, W, s, e, f, g, th)), P(C, W, s, e, f, g, th)))),
-      lunw(inv_l(P(C, W, s, e, f, g, th)), P(C, W, s, e, f, g, th))),
-      inv_lam(P(C, W, s, e, f, g, th)))
+      lun2'(vcomp(th, thr(C, W, K, i, s, e, f, g, th))),
+      whiskR3(inv_l(inv_lam(P(C, W, K, i, s, e, f, g, th))), vcomp(th, thr(C, W, K, i, s, e, f, g, th)))),
+      ra4(inv_l(P(C, W, K, i, s, e, f, g, th)), P(C, W, K, i, s, e, f, g, th), th, thr(C, W, K, i, s, e, f, g, th))),
+      whiskL3(inv_l(P(C, W, K, i, s, e, f, g, th)), whiskR3(Nstar(C, W, K, i, s, e, f, g, th), thr(C, W, K, i, s, e, f, g, th)))),
+      ra3w(inv_l(P(C, W, K, i, s, e, f, g, th)), B(C, W, K, i, s, e, f, g, th), inv_r(B(C, W, K, i, s, e, f, g, th)), P(C, W, K, i, s, e, f, g, th))),
+      whiskL3(inv_l(P(C, W, K, i, s, e, f, g, th)), whiskR3(inv_rho(B(C, W, K, i, s, e, f, g, th)), P(C, W, K, i, s, e, f, g, th)))),
+      lunw(inv_l(P(C, W, K, i, s, e, f, g, th)), P(C, W, K, i, s, e, f, g, th))),
+      inv_lam(P(C, W, K, i, s, e, f, g, th)))
 
 -- the inputs, all bare
-check "θ ▹ s is inv: a cell into the core (SUB-tail)" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g)
+check "θ ▹ s is inv: a cell into the core (OBJ-k at K)" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g)
   : comp(g, s) -> comp(f, s) := inv_l(whiskR(th, s))
-check "(θ ▹ s) ▹ ι is inv (INV-fac)" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g)
-  : comp(comp(g, s), iota(Core(C))) -> comp(comp(f, s), iota(Core(C))) := inv_l(whiskR(whiskR(th, s), iota(Core(C))))
-check "the Gray cell θ ⊗ ε is inv (INV-fac at ε)" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g)
+check "(θ ▹ s) ▹ ι is inv (INV-fac)" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g)
+  : comp(comp(g, s), i) -> comp(comp(f, s), i) := inv_l(whiskR(whiskR(th, s), i))
+check "the Gray cell θ ⊗ ε is inv (INV-fac at ε)" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g)
   : alpha_first(th, e) -> beta_first(th, e) := inv_l(ich(th, e))
-check "P is inv" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : f -> comp(f, comp(s, iota(Core(C)))) := inv_l(P(C, W, s, e, f, g, th))
-check "B is inv (bare: every piece is)" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : g -> comp(f, comp(s, iota(Core(C)))) := inv_l(B(C, W, s, e, f, g, th))
-check "N* : P ; θ ⇛ B" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : vcomp(P(C, W, s, e, f, g, th), th) -> B(C, W, s, e, f, g, th) := Nstar(C, W, s, e, f, g, th)
-check "N* is inv" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : B(C, W, s, e, f, g, th) -> vcomp(P(C, W, s, e, f, g, th), th) := inv_l(Nstar(C, W, s, e, f, g, th))
+check "P is inv" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) : f -> comp(f, comp(s, i)) := inv_l(P(C, W, K, i, s, e, f, g, th))
+check "B is inv (bare: every piece is)" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) : g -> comp(f, comp(s, i)) := inv_l(B(C, W, K, i, s, e, f, g, th))
+check "N* : P ; θ ⇛ B" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) : vcomp(P(C, W, K, i, s, e, f, g, th), th) -> B(C, W, K, i, s, e, f, g, th) := Nstar(C, W, K, i, s, e, f, g, th)
+check "N* is inv" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) : B(C, W, K, i, s, e, f, g, th) -> vcomp(P(C, W, K, i, s, e, f, g, th), th) := inv_l(Nstar(C, W, K, i, s, e, f, g, th))
 
 -- the conclusion: θ has a left and a right inverse with inv structure cells
-check "θ⁻ˡ : g ⇒ f" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : g -> f := thl(C, W, s, e, f, g, th)
-check "l : θ⁻ˡ ; θ ⇛ 1" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : vcomp(thl(C, W, s, e, f, g, th), th) -> id2(g) := lcell(C, W, s, e, f, g, th)
-check "l is inv" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : id2(g) -> vcomp(thl(C, W, s, e, f, g, th), th) := inv_l(lcell(C, W, s, e, f, g, th))
-check "θ⁻ʳ : g ⇒ f" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : g -> f := thr(C, W, s, e, f, g, th)
-check "r : θ ; θ⁻ʳ ⇛ 1" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : vcomp(th, thr(C, W, s, e, f, g, th)) -> id2(f) := rcell(C, W, s, e, f, g, th)
-check "r is inv" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : id2(f) -> vcomp(th, thr(C, W, s, e, f, g, th)) := inv_l(rcell(C, W, s, e, f, g, th))
+check "θ⁻ˡ : g ⇒ f" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) : g -> f := thl(C, W, K, i, s, e, f, g, th)
+check "l : θ⁻ˡ ; θ ⇛ 1" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) : vcomp(thl(C, W, K, i, s, e, f, g, th), th) -> id2(g) := lcell(C, W, K, i, s, e, f, g, th)
+check "l is inv" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) : id2(g) -> vcomp(thl(C, W, K, i, s, e, f, g, th), th) := inv_l(lcell(C, W, K, i, s, e, f, g, th))
+check "θ⁻ʳ : g ⇒ f" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) : g -> f := thr(C, W, K, i, s, e, f, g, th)
+check "r : θ ; θ⁻ʳ ⇛ 1" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) : vcomp(th, thr(C, W, K, i, s, e, f, g, th)) -> id2(f) := rcell(C, W, K, i, s, e, f, g, th)
+check "r is inv" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) : id2(f) -> vcomp(th, thr(C, W, K, i, s, e, f, g, th)) := inv_l(rcell(C, W, K, i, s, e, f, g, th))
 -- negative controls (line 82 is positive: found by the native↔Agda cross-check)
 -- negative controls
-fail "θ itself is not bare-inv: there is no grpd atom on C" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g) : g -> f := inv_l(th)
-check "θ ▹ (s ; ι) is inv: the tail's use rule reads a whisker by a composite ending in ι" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C))^inv (f g : W -> C) (th : f -> g)
-  : comp(g, comp(s, iota(Core(C)))) -> comp(f, comp(s, iota(Core(C)))) := inv_l(whiskR(th, comp(s, iota(Core(C)))))
-fail "without ε inv the Gray cell is directed" (C W : *) (s : C -> Core(C)) (e : comp(s, iota(Core(C))) -> id(C)) (f g : W -> C) (th : f -> g)
+fail "θ itself is not bare-inv: there is no grpd atom on C" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g) : g -> f := inv_l(th)
+-- SUB is not a kernel former (spec sheet; Core(Y) is a derived limit term), and
+-- its use rule for a whisker by a composite ending in ι went with it
+fail "θ ▹ (s ; ι) is inv: the tail's use rule reads a whisker by a composite ending in ι" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (th : f -> g)
+  : comp(g, comp(s, i)) -> comp(f, comp(s, i)) := inv_l(whiskR(th, comp(s, i)))
+fail "without ε inv the Gray cell is directed" (C W : *) (K : *)^{grpd 1} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C)) (f g : W -> C) (th : f -> g)
   : alpha_first(th, e) -> beta_first(th, e) := inv_l(ich(th, e))
 fail "without the map into the core, B is not inv" (C W : *) (t : C -> C) (e : t -> id(C))^inv (f g : W -> C) (th : f -> g)
   : comp(comp(g, t), id(C)) -> comp(comp(f, t), id(C)) := inv_l(whiskR(whiskR(th, t), id(C)))

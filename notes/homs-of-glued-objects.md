@@ -6,7 +6,7 @@
 
 > **In words.** Let C be made by gluing. The arrows of C out of a point s, with all their targets, are the *free* family over C with one element at s. By descent a family over C is a list of pieces with glue maps. So the homs of C are an initial model, whose operations are the glue maps. To compute homs, compute that initial model.
 
-It gives ΩS¹ ≃ ℤ, words in a free group, paths in a graph, disjoint coproducts, homs of a suspension, and homs of a pasting diagram. It does not give quotients of sets or the classifying results. The table is in §4.
+It gives ΩS¹ ≃ ℤ, words in a free group, paths in a graph, disjoint coproducts, homs of a suspension, and homs of a pasting diagram. With one more short argument it gives effective quotients by decidable relations, so ℚ. It does not give the classifying results. The table is in §4.
 
 ## 1. The lemma
 
@@ -58,7 +58,7 @@ The pullbacks of F_V to P are fibrations over P, because they are pulled back fr
 1. By induction each P_i is `trunc (n − 1)`, and so are products of them and ∅. So the homs between vertices are `trunc (n − 1)`.
 2. *From vertices to all objects.* Let G be the locus of the objects c of C such that Hom_C(c′, c) and Hom_C(c, c′) are `trunc (n − 1)` for the vertices c′. It is a limit with entries over the groupoid Core(C) (`full-by-image.md` §4), and it contains the vertices. The edges lift to the full image of G, so C maps to it, and by (img) every object of C lies in G. Then do the same once more, with all objects c′ in place of the vertices. ∎ given (img) and the entry shape with a source W ×_K A.
 
-The same argument for a graph with a set of edges gives: a free category on a graph is a category, once paths form a set. That follows from 3.3 by encoding paths as lists, not done here.
+The same argument for a graph with sets V and P gives: **a free category on a graph is a category**, since paths form a set by 3.8.
 
 **3.6 Coproducts are disjoint.** Take C = A ⊔ B with A, B **any** objects, and s in A. By descent a fibration over A ⊔ B is a pair of fibrations. Let E be (s ↓ A, ∅). Maps E → F are maps s ↓ A → F_A, so points of F_s. By Lemma 1, Hom_C(s, a) ≃ Hom_A(s, a), and Hom_C(s, b) ≃ ∅. ∎ In particular 0 ≠ 1.
 
@@ -69,6 +69,20 @@ The same argument for a graph with a set of edges gives: a free category on a gr
 
 ℤ ≃ ℕ ⊔ ⊤ ⊔ ℕ, which has its own proof by recursion, and then 3.6.
 
+**3.8 Paths in a graph form a set.** Let V and P be sets and R = ∅. This is the proof of 3.7 with H in place of ℕ.
+1. H is a groupoid: V and P are, so Core(H) is a model, and recursion gives a section of Core(H) → H, which is monic.
+2. H ≃ ⊤ ⊔ (P ×_a H), from recursion alone: a path is empty or ends with an edge.
+3. Let L := [S¹, H] over H. A loop lies in one summand by 3.6, and the loops of P and V are constant. So L over the empty path is ⊤, and L over p·x is L over x.
+4. The locus of the x in H with L_x → ⊤ an equivalence contains the empty path and is closed under p·–. So it is all of H, and H is a set. ∎
+
+**3.9 Quotients by a decidable relation are effective, without families over a truncation.** Let A be a set and r : A × A → Bool an equivalence relation. Let Q be the 0-truncation of the object glued from A along R := {(x, y) | r(x, y) = true}, with q : A → Q.
+
+> If q x ≡ q y then r(x, y) = true.
+
+*Proof.* Let Bool^A be the object of functions A → Bool (a limit, with entry A × W → Bool). It is a set, because Bool is (3.7). The map x ↦ r(x, –) sends related elements to equal functions, since r is an equivalence relation. So it extends to Q → Bool^A by the universal property of Q. If q x ≡ q y, then r(x, –) ≡ r(y, –), and at y this gives r(x, y) = r(y, y) = true. ∎
+
+It holds with parameters, x and y given as maps from any W. So R → A ×_Q A is an equivalence: both are subobjects of A × A, since A and Q are sets. *Example:* ℚ from ℤ × ℕ, with (a, b) ~ (c, d) iff a(d+1) = c(b+1), which is decidable. So the wanted example does not need descent along a truncation.
+
 ## 4. The rows marked T in `wanted-results.md` §3
 
 | Row | Covered? | By |
@@ -78,19 +92,19 @@ The same argument for a graph with a set of edges gives: a free category on a gr
 | Coproducts are disjoint | **Yes** | 3.6 |
 | ℕ, ℤ, Bool are sets; 0 ≠ 1 | **Yes** | 3.7. Uses "ℕ is a groupoid" and the entry shape F |
 | Pasting diagrams of dimension n are n-categories | **Yes** | 3.5. Uses (img), the shape F, and truncation defined by homs |
-| A free category on a graph is a category | **Partly** | the homs are paths. That paths form a set is a separate encoding |
+| A free category on a graph is a category | **Yes** | 3.5 with 3.8, for sets of vertices and edges |
 | Coproducts are stable under pullback | **No**, but it is descent itself | over the groupoid ⊤ ⊔ ⊤ every map is a fibration, and its total object is glued from the two pieces |
 | A family over a colimit is given piece by piece | **No** | this is descent |
 | Families by recursion on ℕ (Aⁿ) | **No** | the family is an initial model over ℕ. Its fibres come from ℕ ≃ ⊤ ⊔ ℕ and stability of coproducts |
 | The Yoneda lemma | **No**, the lemma uses it | it is the freeness of a ↓ C, `descent-from-algebras.md` §2.1 |
-| Quotients of sets are effective | **No** | see below |
+| Quotients of sets are effective | **Yes for decidable relations**, so for ℚ. **No** in general | 3.9, and see below |
 | Left Kan extension is the Kan extension | **No** | it is about total objects of families, not homs |
 | An object is an n-category if its homs are | **No** | by definition, in the recursive form |
 | The (∞,k)-core | **No** | needs no descent any more: `core-and-points-operations.md` §2C |
 | A right adjoint from universal arrows | **No** | (gen) and transport |
 | Finite sets, BAut(F) classify | **No** | descent, and the shape F |
 
-**Why quotients are different.** For an equivalence relation R on a set A, the quotient is the 0-truncation of the object glued from A along R. Theorem 2 gives the homs of the glued object, before truncation. They are free words in R, and not R itself. To pass to the truncation one needs families over ‖C‖₀, and the truncation is not a gluing along a graph: its entry fills every loop of X, so its source depends on X. For the family R(a, –), whose fibres are propositions, one would need: *a fibration over C with propositions as fibres extends to ‖C‖₀.* This is the missing statement for quotients, and with it for ℚ.
+**Why general quotients are different.** For an equivalence relation R on a set A, the quotient is the 0-truncation of the object glued from A along R. Theorem 2 gives the homs of the glued object, before truncation. They are free words in R, and not R itself. To pass to the truncation one needs families over ‖C‖₀, and the truncation is not a gluing along a graph: its entry fills every loop of X, so its source depends on X. For the family R(a, –), whose fibres are propositions, one would need: *a fibration over C with propositions as fibres extends to ‖C‖₀.* This is the missing statement for a relation that is not decidable. The proof of 3.9 uses Bool as an object of truth values. For a general R one would need an object of all propositions, which the kernel does not have, by design. **I know of no result on the list that needs a general R,** so I do not propose a rule for it. A quotient that would need it is the reals as Cauchy sequences up to equivalence. Whether that is wanted is a question for the list.
 
 ## 5. What the lemma asks of descent
 
@@ -130,5 +144,4 @@ It does not ask for the total object of a glued family, except in the row on pul
 |---|---|
 | Independent reading. Weak points: the reading of a fibration over C as (F_V, φ_F, ψ_F) for a general P; steps 2 in 3.5 and 3.7 | requested from the coordinator |
 | §6 as a whole, (COLL′): part 1 in the finite telescopes, at the levels k ≥ 1 and in both variances; (SEG) ⟹ (E′) over the core | "Extend classifiers and fibration colimits" |
-| Propositional families over a 0-truncation, for quotients | this thread |
-| Paths in a graph form a set | this thread |
+| Is an effective quotient by an undecidable relation wanted? | "Verify the repaired inner interchange proof" (owner of the list) |

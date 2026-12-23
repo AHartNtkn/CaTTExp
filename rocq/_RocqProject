@@ -189,6 +189,7 @@ Surface/WordExamples.v
 Surface/Equivalence.v
 Surface/Index.v
 Surface/Collapse.v
+Surface/CoherenceDim.v
 Equiv/Syntax.v
 Equiv/Rules.v
 Equiv/Catt.v

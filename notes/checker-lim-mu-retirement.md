@@ -1,6 +1,6 @@
 # Retiring `Lim{…}` and `Mu{…}` in the native checker: a plan
 
-*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23. This is a plan for rebuild item 4's last part (ledger S94). Nothing in it is built yet. Slice 0 was added after a probe of `liftS`.*
+*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23. This is a plan for rebuild item 4's last part (ledger S94). Nothing in it is built yet. Slice 0 was added after a probe of `liftS`. Read in `reviews/checker-lim-mu-retirement-plan-check-2026-12-23.md`: sound, and E-1 to E-3 are applied.*
 
 ## Why this is next
 
@@ -26,9 +26,9 @@ The sheet's last structures already exist in the checker (`Last{…}`, `liftS`, 
 | `Lim{ diagram \| θ }` | the cone `Last{ (W : *) … }`. A vertex v gives an entry a_v : W → A_v. An arrow x : v → w gives a cell entry r_x : a_v ; x → a_w, or r_x : a_v ; x ≡ a_w when x is marked `inv`. A 2-cell of the diagram gives a cell entry one dimension up. |
 | `pi(L; v)` | `ups(L; a_v)`, and `ups(L; r_x)` at an arrow leg |
 | `Lam(L; W; c⃗)` | (lift)'s [c⃗] at the carrier |
-| `beta(L; …; v)` | \|e_v\|, for the cell e_v : c_v ≡ [c⃗] ; π_v of (lift) at the entry a_v. `beta'` is \|e_v⁻¹\|. |
-| `eta(L; f)` | \|u\|, for u : f ≡ [f ; π⃗] by (unit) at C := (h_X ≡ f) with p := refl (§11, *Uniqueness*) |
-| `LamC`, `LamCU` | (lift→): [φ, m] : f → f′ for an arrow into the limit (§11, *Arrows into a limit*). A cone with several entries takes the entries one at a time, since ∀Δ is ∀Δ₀ with the last entry added. |
+| `beta(L; …; v)` | \|e_v⁻¹\|, for the cell e_v : c_v ≡ [c⃗] ; π_v of (lift) at the entry a_v, since the old `beta` has type [c⃗] ; π_v → c_v. `beta'` is \|e_v\| (review E-1). |
+| `eta(L; f)` | \|u\|, for u : [f ; π⃗] ≡ f by (unit) at C(h) := ([τ] ≡ h) with τ := f ; π⃗ and p := refl, read at h := f (§11, *Uniqueness*; the shape of `ResUnit` in vignette 65; review E-2) |
+| `LamC`, `LamCU` | an arrow f → f′ into the limit. When the last entry is a cell, this is (lift→): [φ, m] (§11, *Arrows into a limit*). When it is a leg, it is (lift) in multimaps (W, I ▸ –) followed by (arrow) at j = 0 (slice 0; review E-3). A cone with several entries takes them one at a time, since ∀Δ is ∀Δ₀ with the last entry added. |
 | `betaC`, `betaCU`, `betaCL` | the two cells of (lift→), [φ, m] ; p ≡ φ and mv([φ, m] ; υ_r) ≡ m, read as cells |
 | `Mu{ Δ }`, `rec`, `cone` | `First{ Δ }`, (lift) and morphisms (`Mor`) |
 | (T-lim), (O-init) | the datum derived by (GRPD-intro) at the limit or the initial model (item 2, `grpd-k-cotensor.md` §§3, 5) |

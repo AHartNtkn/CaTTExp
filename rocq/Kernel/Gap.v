@@ -91,9 +91,10 @@ Definition gap_ok t lo gap hi := gap_at (tm_size t) t lo gap hi.
 
 End Gap.
 
-(* A two-input multimap variable with no declared mark gets no mix mark,
-   even though here every object counts as grpd_1: without a source clause
-   nothing reads grpd_1. A declared mark is found. *)
+(* Regression test for the dropped source clause: a two-input multimap
+   variable with no declared mark gets no mix mark, whatever its inputs are.
+   With the same type lookup, a declared mark is found, so the first example
+   does not fail for another reason. *)
 Section Examples.
 Definition ex_view (k : nat) : option mm_name :=
   match k with 0 => Some (mm_list 2) | _ => None end.

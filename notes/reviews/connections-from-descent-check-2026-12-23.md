@@ -57,6 +57,8 @@ The two pastings of a 2 × 2 array of squares agree by the coherence rule over �
 
 ## 4. The other law
 
+*This is (Q) of the note's §3a, which its author wrote while I was reading. We agree on where it stands. §3 above is (Q′).*
+
 Let Z be m⁻ and m⁺ pasted along the **second** I. Its sides in the first I are c, and those in the second are constant. So Z is an endo-cell of c, given as a multimap.
 
 > **Lemma.** Z followed by m⁺ along the first I is m⁺. And Z is idempotent. So **the second law, Z ≡ 1, holds iff Z is invertible.**
@@ -86,5 +88,5 @@ The question was put with (nat) at cells in mind.
 | Item | Owner |
 |---|---|
 | A reading of §3, step 4, and of the Lemma of §4 | requested from the coordinator |
-| Z invertible, without comma fibrations | "Verify the repaired inner interchange proof" (S113, cancellation laws) |
+| Z invertible, without comma fibrations. Settled if the comparison of S113 (b), or (lift) at cells, is assumed | "Settle chapter 8's multimap judgment" (S113) |
 | The order "(DESC) over points, connections, (DESC)", §1 item 2 | "Make the kernel uniform in CaTT style" |

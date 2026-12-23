@@ -2,6 +2,8 @@
 
 The notes in this folder are **live**: the spec, a proof we rely on, the checker, the Rocq port or an open ledger row still needs them. Everything else is in [`archive/`](archive/README.md), with one line saying what replaced it or why we don't use it. The current rules themselves are in [`../spec/`](../spec/README.md).
 
+Section numbers of the kernel sheet are the present ones in the chapters and in the notes. In `reviews/`, `archive/`, `conjectures/` and `closed-issues.md` they are those of the day the text was written. Since 2026-12-23, multimaps are §5 (they were §8), Core, (img) and (cells) are §8 (they were in §6), the data `grpd_k`, `ps` and `mix` and (prod) are in §6 (they were in §4 and §8), and opaque definitions are in §10 (they were §5).
+
 ## Start here
 
 - [open-issues.md](open-issues.md): the ledger of open items, each with its owner. Closed rows move to [closed-issues.md](closed-issues.md).

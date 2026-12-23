@@ -57,7 +57,7 @@ The term is coh_{Δ,A;Θ,A₀,ρ}[σ], with the list of contracted entries of Δ
 
   Chapter 2's test is decidable and Agda-checked (`Gray/Support.agda`, `Gray/Typing.agda`). Its fast form is open (ledger S77(t)), which is a cost question. Var(s) = Var(T) is a scan.
 - *Values of nested coherences.* A pattern's types are built from variables and coherences over patterns. ⟦coh⟧ is its type's ⟦s⟧, or the total cell in the operation case. This is a recursion on displayed sub-terms, so it is well-founded.
-- *Composite as a coherence.* f ∘ ⟪L, g, R⟫ is the operation case over a two-vertex tree. Its type is (L, X⃗, R ▸ Z), read off the displayed tree. So the planar substitution former and (SLOT-coh) of sheet §8 become instances, and nothing else needs checking.
+- *Composite as a coherence.* f ∘ ⟪L, g, R⟫ is the operation case over a two-vertex tree. Its type is (L, X⃗, R ▸ Z), read off the displayed tree. So the planar substitution former and (SLOT-coh) of sheet §5 become instances, and nothing else needs checking.
 - *(coh-β).* It has the same premises and γ : Γ₀. Its type, coh[κ][γ] ≡ coh_{Θ,A₀}[ρ][γ], is determined.
 - *The unit case.* "⊤ may not be the target of an entry of T" and "a term into ⊤ in a pattern has only ⊤ among its inputs" are syntactic, provided ⊤ is one fixed closed expression. An object that is merely equivalent to ⊤ is not deleted, which is right: the test stays syntactic.
 
@@ -151,7 +151,7 @@ For a symbol, A_h must be a definite expression, and the checker substitutes int
 
 The symbol (effective) has the displayed index T ∈ {≡, →} and no sign. Its arity is the row T of the sheet's table: at ≡ the span j, k with F_B, F_C and h with Inv(h); at → the object A, F₀, F₁ : Fib(A) and any h : E₀ → E₁ over A. Every entry is an ordinary type: a Fib telescope, a map over A, an element of Inv.
 
-- **The glued object is a fixed term.** At ≡, G_≡(h) is the pseudo pushout E_B ⊔_{j*E_B} E_C, a μ-term of §6. At →, G_→(h) is the μ-term of the pushout of the ∀-term (A ⊗ I) ×_A E₀ along E₀ → E₁, glued at the end 1. The projection q : A ⊗ I → A is rec of the tensor at the multimap (A, I ▸ A) given by the identity arrow of 1_A at the shape input (sheet §8, *Gaps*). So it is a term, and nothing is searched.
+- **The glued object is a fixed term.** At ≡, G_≡(h) is the pseudo pushout E_B ⊔_{j*E_B} E_C, a μ-term of §6. At →, G_→(h) is the μ-term of the pushout of the ∀-term (A ⊗ I) ×_A E₀ along E₀ → E₁, glued at the end 1. The projection q : A ⊗ I → A is rec of the tensor at the multimap (A, I ▸ A) given by the identity arrow of 1_A at the shape input (sheet §5, *Gaps*). So it is a term, and nothing is searched.
 - **What P12 asked for, now.** P12 listed three maps that the types mentioned.
   1. *L_T(t) → E in (universal).* **Gone.** (universal) is derived (sheet §11), so the checker sees it only as a defined term.
   2. *The ends E_B → ι_B*G_T(h) and the others.* **Stay**, as the definite terms ⟨m₀, p₀, β₀⟩ and ⟨i₁, p₁, β₁⟩ that the sheet writes. m₀ is now the leg of the pullback piece at the end 0. It is a lift into the ∀-term followed by a leg of the μ-term, which is shorter than before. The two terms and their cells β₀, β₁ are written out in `reviews/decidability-one-descent-rule-reading-2026-12-23.md` *(corrected there: this said "a projection of a ∀-term")*.
@@ -299,15 +299,15 @@ So types are unique and every premise is decidable. The (effective) row of §0 d
         k : G → Core(X) with Core(p) ∘ k ≡ ⟨g⟩;   h : Img(g) → X its map by initiality     ⟹   Inv(k) ⟺ Inv(h)
 ```
 
-**The answer to the question asked: the data are given in the term, and the checker finds nothing.** (full) is two operation symbols (sheet §5) with this arity. Each premise is an entry of the arity context:
+**The answer to the question asked: the data are given in the term, and the checker finds nothing.** (full) is two operation symbols (sheet §10) with this arity. Each premise is an entry of the arity context:
 - "p fully faithful" is an element of Inv(c_p). c_p is the canonical comparison [⟦D¹⟧, X] → (X × X) ×_{L×L} [⟦D¹⟧, L], a fixed limit term built from p.
 - "g monic on cores" is an element of Inv of the diagonal G → G ×_{Core L} G, a fixed term.
 - The cell Core(p) ∘ k ≡ ⟨g⟩ is displayed.
 - h is rec of Img(g) at the model built from p, k and the Inv of c_p. It is a fixed term, so it is computed, not found.
 
-Each direction maps an element of Inv(k) to one of Inv(h), or back. Its type is determined by the arity. The instances (img) and (gen) are the operation applied to fixed arguments. For (gen) the monicity of ι : Core(B) → B is needed as an argument. It is a derived term (sheet §6, "The core"), which the elaborator writes once.
+Each direction maps an element of Inv(k) to one of Inv(h), or back. Its type is determined by the arity. The instances (img) and (gen) are the operation applied to fixed arguments. For (gen) the monicity of ι : Core(B) → B is needed as an argument. It is a derived term (sheet §8, "The core"), which the elaborator writes once.
 
-- **P6 (wording).** "G : ⋆ grpd_1" must mean that the `grpd_1` datum of G is in the arity, as entries s_G, ε_G. Img(g)'s signature needs it too. That is the reading of sheet §4's table. It should be written into the arity so that no reader takes `grpd_1` for a judgment.
+- **P6 (wording).** "G : ⋆ grpd_1" must mean that the `grpd_1` datum of G is in the arity, as entries s_G, ε_G. Img(g)'s signature needs it too. That is the reading of sheet §6's table. It should be written into the arity so that no reader takes `grpd_1` for a judgment.
 - *Locus.* "A property of objects is given by its locus, a monic family". This is a definition. A user who forms a locus gives the monic family and its Inv. Nothing is searched.
 
 ### 5.1 Set B: (img) and (cells) (`ad-hoc-primitives.md` §2.4)

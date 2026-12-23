@@ -411,5 +411,5 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | E. Exponentiable functors: **done** for (∞,1)-categories (S126). Left: a base with directed 2-cells | B30 | "Make the kernel uniform in CaTT style" |
 | F. The lax functor classifier: **written out** for 2-categories as targets, §3 there, and in ch. 9. Left: n ≥ 3 | D1, D2, D3 | this thread |
 | G. Descent for the two variances that the exchange of the sides of ⊗ does not give | D7, J10 | "Settle the kernel mark judgment" |
-| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, unread), and B26, D5, D8, E11, E15 (`filtered-colimits-finality-lax-adjoints.md`, unread). Left: B33, D9, D34, E14, E22, H3, with the missing step of each in §6 of the second note | those rows | "Check the strict inner interchange proof" |
+| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, read), and B26, D5, D8, E11, E15 (`filtered-colimits-finality-lax-adjoints.md`, unread). Left: B33, D9, D34, E14, E22, H3, with the missing step of each in §6 of the second note | those rows | "Check the strict inner interchange proof" |
 | I. Whitehead's theorem without truncation: **not derivable**, by a model (`whitehead-and-cells.md`, unread) | F11 | "Check the strict inner interchange proof" |

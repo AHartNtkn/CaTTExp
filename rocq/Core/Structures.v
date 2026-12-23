@@ -76,8 +76,8 @@
    Every row's result is checked as a type (Typing.v, `given`), so the examples
    also check that each C_e is the type of (nat) at the prefix.
 
-   Not yet here: cells between maps with a list source (they need the gap of a cell,
-   S127), sources and targets other than X and
+   Not yet here: levels of → over a list source (a cell in the gap of a slot, S127; cells
+   of type ≡ there are in), sources and targets other than X and
    K (μΔ′, ∀Δ′, so limits and cotensors; the linear N ×_P X), the grpd_k datum
    on a carrier of a last signature, opaque definitions as carriers or sources,
    structures in
@@ -332,8 +332,8 @@ Definition covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
 (* A source that is a list ⟪S₁ … Sₙ⟫, n ≥ 2, of Core/Multimap.v: an entry (S₁, …, Sₙ ▸ T) with
    several inputs, read left to right (the first gap is before S₁). Each Sᵢ is a carrier or an
    object over Γ. For first every place is open; for last exactly one is a carrier and the others
-   are fixed (spec/kernel-summary.md §6, last entry (K⃗, X, K⃗′ ▸ F)). Only operations have such
-   a source here, not yet cells. *)
+   are fixed (spec/kernel-summary.md §6, last entry (K⃗, X, K⃗′ ▸ F)). Operations have such a
+   source, and cells whose levels are all of type ≡ ([cell_source_ok]). *)
 Fixpoint all_parts q (E : Ctx K) (ts : list (Tm K)) : option (list part) :=
   match ts with
   | [] => Some []
@@ -365,11 +365,16 @@ Definition op_covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
       | _, _ => false
       end
   end.
+(* A cell between operations with a list source: every level is of type ≡. A level of →
+   there would be a cell in the gap of a slot (S127), which S(h) ◃ – does not reach yet. *)
+Definition all_eqv (ds : list (bool * Tm K * Tm K)) : bool := forallb (fun '(d, _, _) => negb d) ds.
+Definition cell_source_ok q (E : Ctx K) ds (Sr : Tm K) : bool :=
+  match classify q E Sr with Some _ => true | None => all_eqv ds end.
 Definition entry_ok (first : bool) q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
   | Some (c_op Sr Tg) => op_ends_ok first q E Sr Tg
-  | Some (c_cells _ Sr Tg) => ends_ok first q E Sr Tg
+  | Some (c_cells ds Sr Tg) => cell_source_ok q E ds Sr && op_ends_ok first q E Sr Tg
   | None => false
   end.
 Definition signature (first : bool) q (E : Ctx K) : bool :=
@@ -379,7 +384,7 @@ Definition covariant_entry ext q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
   | Some (c_op Sr Tg) => op_covariant_ends ext q E Sr Tg
-  | Some (c_cells _ Sr Tg) => covariant_ends ext q E Sr Tg
+  | Some (c_cells ds Sr Tg) => cell_source_ok q E ds Sr && op_covariant_ends ext q E Sr Tg
   | None => false
   end.
 Definition any_signature ext q (E : Ctx K) : bool :=
@@ -506,6 +511,7 @@ Proof.
       destruct (nparts q' E' ts) as [ps|] eqn:np; [|discriminate]. rewrite (nparts_all _ _ _ _ np), (nbasic_classify _ _ _ _ bt).
       unfold list_ok. destruct (nbasic_parts _ _ _ _ bt) as [->|[k ->]]; destruct first; cbn [orb andb negb]; auto; unfold nsorts; intros h; rewrite ?andb_true_r; exact h.
   - destruct (nbasic q' E' Sr) as [cs|] eqn:bs; [|discriminate]. destruct (nbasic q' E' Tg) as [ct|] eqn:bt; [|discriminate].
+    unfold cell_source_ok, op_ends_ok. rewrite (nbasic_classify _ _ _ _ bs). cbn [andb].
     unfold ends_ok. rewrite (nbasic_classify _ _ _ _ bs), (nbasic_classify _ _ _ _ bt).
     destruct (nbasic_parts _ _ _ _ bs) as [->|[k ->]], (nbasic_parts _ _ _ _ bt) as [->|[k' ->]]; destruct first; auto.
 Qed.
@@ -594,6 +600,49 @@ Fixpoint wlvl (dirs : list bool) (k : nat) : Ty K * (Tm K -> Tm K) := match k wi
 (* h ◃ c, the generic whiskering at the arguments *)
 Definition whiskN (dirs : list bool) (w x h y : Tm K) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
   subst_tm (snd (wlvl dirs (length dirs)) (var (4 + 2 * length dirs))) (sb ([w; x; h; y] ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
+
+(* The same at a list source ⟪T₁ … Tₙ⟫, where every level is of type ≡. Over a base: the
+   context pre, of length m, and the type B₀ of the pairs at level 0; R₀ and W₀ are the type
+   and the whiskering at level 0. [etys] are the types of the pairs, [ectx] the context of
+   the levels up to k, and each level is induction on ≡ as in [wlvl]. *)
+Fixpoint etys (m : nat) (B0 : Ty K) (k : nat) : Ty K := match k with
+  | 0 => B0
+  | S j => eqv (etys m B0 j) (var (m + 2 * j)) (var (S (m + 2 * j))) end.
+Definition ectx (pre : list (Ty K)) (B0 : Ty K) (k : nat) : Ctx K :=
+  cx (pre ++ flat_map (fun j => [etys (length pre) B0 j; etys (length pre) B0 j]) (seq 0 k) ++ [etys (length pre) B0 k]).
+Fixpoint elvl (pre : list (Ty K)) (B0 R0 : Ty K) (W0 : Tm K -> Tm K) (k : nat) : Ty K * (Tm K -> Tm K) := match k with
+  | 0 => (R0, W0)
+  | S j => let '(R, W) := elvl pre B0 R0 W0 j in
+      let u := var (length pre + 2 * j) in let v := var (S (length pre + 2 * j)) in
+      let R' := eqv R (W u) (W v) in
+      (R', fun t => ind cell (ectx pre B0 j) (etys (length pre) B0 j) u R' false
+                      (sub_extend (sub_extend (sub_extend (ids (S (length pre + 2 * j))) v) t) (refl_ cell R (W u)))) end.
+(* The base at a list of n slots: b_i : ⋆ (i < n), a_i : ⋆, h_i : a_i → b_i, Z : ⋆. Level 0
+   is lpre at the slots that hold a carrier; the other slots keep b_i. *)
+Definition lslots (n : nat) : list (Ty K) := repeat star n ++ repeat star n ++ map (fun i => obs2 (n + i) i) (seq 0 n) ++ [star].
+Definition lgen (n : nat) (vs : list (Tm K)) : Tm K := former (mm (Multimap.mm_list (n - 2))) d_nil (sb vs).
+Definition lsrc (ps : list part) : list (Tm K) :=
+  map (fun i => match nth i ps p_const with p_sort _ => var (length ps + i) | _ => var i end) (seq 0 (length ps)).
+Definition gparts (ps : list part) : list part :=
+  map (fun i => match nth i ps p_const with p_sort _ => p_sort i | _ => p_const end) (seq 0 (length ps)).
+Definition llvl (ps : list part) (k : nat) : Ty K * (Tm K -> Tm K) :=
+  let n := length ps in
+  elvl (lslots n) (arr star (lgen n (map var (seq 0 n))) (var (3 * n))) (arr star (lgen n (lsrc ps)) (var (3 * n)))
+    (fun t => lpre (gparts ps) (lsrc ps) (map var (seq 0 n)) (fun i => var (2 * n + i)) (var (3 * n)) t) k.
+(* The slots at the arguments: sa over σ, sb_ over τ, hm the maps at the carriers. A slot
+   that holds an object over Γ is read over σ on both sides: it is the same object over τ,
+   since every caller passes σ and τ that agree on Γ (and a row that did not would not be
+   typed, Typing.v `given`). *)
+Definition linst (ps : list part) (sa sb_ : list (Tm K)) (hm : nat -> Tm K) (Z : Tm K) : list (Tm K) :=
+  let n := length ps in
+  map (fun i => match nth i ps p_const with p_sort _ => nth i sb_ (var 0) | _ => nth i sa (var 0) end) (seq 0 n)
+      ++ map (fun i => nth i sa (var 0)) (seq 0 n)
+      ++ map (fun i => match nth i ps p_const with p_sort k => hm k | _ => unit_ star (nth i sa (var 0)) end) (seq 0 n) ++ [Z].
+Definition lwhisk (ps : list part) (sa sb_ : list (Tm K)) (hm : nat -> Tm K) (Z : Tm K) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
+  subst_tm (snd (llvl ps (length uvs)) (var (S (3 * length ps) + 2 * length uvs)))
+    (sb (linst ps sa sb_ hm Z ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
+Definition ltype (ps : list part) (sa sb_ : list (Tm K)) (hm : nat -> Tm K) (Z : Tm K) (uvs : list (Tm K * Tm K)) : Ty K :=
+  subst_ty (fst (llvl ps (length uvs))) (sb (linst ps sa sb_ hm Z ++ flat_map (fun '(u, v) => [u; v]) uvs)).
 
 (* The levels of a tower: their directions, their ends, and the ends moved along τ *)
 Definition dirs_of (ds : list (bool * Tm K * Tm K)) : list bool := map (fun '(d, _, _) => d) ds.
@@ -684,10 +733,14 @@ Definition whisk q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) (c : Tm 
       | _, _, _ => pre (subst_tm Sr src) (subst_tm Sr tgt) (shat q E src tgt hm hc Sr) (subst_tm Tg tgt) c
       end
   | Some (c_cells ds Sr Tg) =>
+      match classify q E Sr, list_parts q E Sr, list_args Sr with
+      | None, Some ps, Some ts =>
+          lwhisk ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) hm (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
+      | _, _, _ =>
       match shat q E src tgt hm hc Sr with
       | Some h => whiskN (dirs_of ds) (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
       | None => c
-      end
+      end end
   | _ => c
   end.
 (* Its type C: the sources are over σ (src), the target over τ (tgt) *)
@@ -705,7 +758,11 @@ Definition ctype q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) : Ty K :
   match cshape_of A with
   | Some (c_op Sr Tg) => arr star (subst_tm Sr src) (subst_tm Tg tgt)
   | Some (c_cells ds Sr Tg) =>
-      let '(Sa, Sb, hS, Tb) := ends Sr Tg in wtower Sa Sb hS Tb [] (at_tgt tgt ds) (arr star Sa Tb) (pre Sa Sb hS Tb)
+      match classify q E Sr, list_parts q E Sr, list_args Sr with
+      | None, Some ps, Some ts =>
+          ltype ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) hm (subst_tm Tg tgt) (ends_of (at_tgt tgt ds))
+      | _, _, _ =>
+      let '(Sa, Sb, hS, Tb) := ends Sr Tg in wtower Sa Sb hS Tb [] (at_tgt tgt ds) (arr star Sa Tb) (pre Sa Sb hS Tb) end
   | _ => star
   end.
 

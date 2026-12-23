@@ -179,7 +179,7 @@ What is missing is to go from the components to the square. That is a generator-
   - steps 2–3 of GT are (INV-fac) and (S-conj).
 
   So use_k at such a gap is the evidence term those steps write, instantiated by substitution.
-- **D4 (the (GLB) form of (GRPD-intro-rel)).** Its other use, `low-cores-higher-cuts.md` §5.1 ("t grpd_1 relatively" at every cut), is off the K_A path. That note's header says SUB is no longer a rule and its SUB uses are "a record of the kernel of its time". In K_A, `linv_p` goes through V_d and FULL (`groupoid-core.md` §1.30 item 4, Lemma V), not through the low cores. The spec mentions the low cores only in (GLB)'s motivation ("cut one of the cores line"), which goes with the rule. `truncation-descent-derivation.md` §7 belongs to the SUB plan, as the check says.
+- **D4 (the (GLB) form of (GRPD-intro-rel)).** Its other use, `low-cores-higher-cuts.md` §5.1 ("t grpd_1 relatively" at every cut), is off the K_A path. That note's header says SUB is no longer a rule and its SUB uses are "a record of the kernel of its time". In K_A, `linv_p` goes through V_d and FULL (`groupoid-core.md` §1.30 item 4, Lemma V), not through the low cores. The spec mentions the low cores only in (GLB)'s motivation ("cut one of the cores line"), which goes with the rule. `archive/truncation-descent-derivation.md` §7 belongs to the SUB plan, as the check says.
 - **D5 (coverage).** Added to the table of §1:
   - (T-fill), (T-inv), (T-ctr): `trunc n` is its telescope. fill_C and ctr_C are entries, (T-inv) is use_{n+1}, and the higher fillers come from the Corollary of `object-mark-certificates.md` §4.
   - (CORE-tail) at an inner gap: the target clause at p = q = 1 becomes intro evidence, and (OBJ-1) becomes use_1.

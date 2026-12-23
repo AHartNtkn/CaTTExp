@@ -372,3 +372,4 @@ What each question asked and what the answer showed is in `conjectures/README.md
   - `reviews/universe-classifiers-transfer-second-reading-2026-12-22.md`
   - `reviews/universe-free-deloopings-2026-12-22.md`
   - `reviews/whisker-distribution-check-2026-12-22.md`
+- [truncation-descent-derivation.md](truncation-descent-derivation.md): (DESC-tr) in the old kernel, by an explicit tower; replaced by `../wanted-rows-second-batch.md` §5.1.

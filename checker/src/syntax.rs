@@ -437,6 +437,8 @@ pub struct Store {
     /// by any of them: prod's (a b) and P_1's (x y) are one context)
     pub ctx_alias: HashMap<CtxId, Vec<Vec<String>>>,
     pub brep_names: HashMap<BrepId, Vec<String>>,
+    /// item 4, slice 1: the vertex namings of a limit read as a cone
+    pub sig_alias: HashMap<BrepId, Vec<Vec<String>>>,
     pub head_names: HashMap<HeadId, String>,
     /// opaque definitions, in order (an entry mentions only earlier ones)
     pub opqs: Vec<OpqDef>,
@@ -464,6 +466,7 @@ impl Store {
             ctx_names: HashMap::new(),
             ctx_alias: HashMap::new(),
             brep_names: HashMap::new(),
+            sig_alias: HashMap::new(),
             head_names: HashMap::new(),
             opqs: vec![],
             strip_ev: false,
@@ -829,6 +832,14 @@ impl Store {
         if nb != b {
             if let Some(n) = self.brep_names.get(&b).cloned() {
                 self.brep_names.entry(nb).or_insert(n);
+            }
+            if let Some(al) = self.sig_alias.get(&b).cloned() {
+                let e = self.sig_alias.entry(nb).or_default();
+                for a in al {
+                    if !e.contains(&a) {
+                        e.push(a);
+                    }
+                }
             }
         }
         nb

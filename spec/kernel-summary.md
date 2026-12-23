@@ -15,7 +15,7 @@ The kernel makes eleven assumptions, on top of contexts, substitution and operat
 7. **(nat-β)** (§6). At the identity, the cell that (nat) gives is the one that was put in.
 8. **(prod)** (§6). The product is the tensor with its mixed cells inverted.
 9. **(img)** (§8). A full image has no objects besides those it was made from.
-10. **(cubes)** (§8). A map that is an equivalence on cubes of every dimension is an equivalence.
+10. **(fill)** (§8). A map is an equivalence if, for every cube in the target, every sphere of lifts of it merely has a filling.
 11. **(effective), descent** (§7). Families on the pieces of a glued object, with a map between them over the overlap, glue to a family on the whole that restricts to the given ones.
 
 *How they are counted.* One assumption is one statement made for one reason, even if it has several rules or cases. Other ways to count give other numbers, so these are the places where it matters:
@@ -347,16 +347,20 @@ Core(Y) says that the squares of X ⊗ I are invertible. *Derived* from (effecti
 
 ### The full image (ch. 6 §6.8)
 
-The full sub-object is an initial model. (img) says what its objects are, and (cubes) says when a map is an equivalence. Both are operation symbols (§10).
+The full sub-object is an initial model. (img) says what its objects are, and (fill) says when a map is an equivalence. Both are operation symbols (§10).
 ```
 Img(g) := μ( X over L;  j : G → X over g;  d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d′ ∘ c ≡ 1 )
           for g : G → L;   c is the comparison, so Img(g) → L is fully faithful
 Q        := μ(X;  p : X → ℕ;  a : ⊤ → X;  m : (X, ⟦D¹⟧ ▸ X)),   X over ℕ, with a over 0, and m over suc after p of its first input          all cubes
 [Q, X]   := ∀(q : W → ℕ,  e : Q ↓ W → X),       Cube(X) := Core([Q, X])                                        the cubes of X of all dimensions
+S        := μ(X;  p : X → ℕ;  n, s : ℕ → X;  c : p ; n ≡ p ; s),   X over ℕ, with n and s over suc, c over 1             all spheres
+Lifts(g) := ∀(y : W → H;  j : W → ℕ;  l : S ↓ W → G;  h : l ; g ≡ pr ; y)      for g : G → H                          a point of H with a sphere of lifts
+Im(a)    := μ(M over H;  η : G → M over a;  t : pr₁ ≡ pr₂ : M ×_H M → M over H)      for a : G → H                    the points merely in the image
 (img)     L, G : ⋆,  g₀ : G → Core(L),  i : Inv(G → G ×_{Core L} G)                                    ⟹   Inv(G → Core(Img(ι ∘ g₀)))
-(cubes)   X, Y : ⋆,  f : X → Y,  i : Inv(Cube(f))                                                      ⟹   Inv(f)
+(fill)    X, Y : ⋆,  f : X → Y,  i : Inv(Im(gap(Cube(f))) → Lifts(Cube(f)))                            ⟹   Inv(f)
+          where gap(g) : G × ℕ → Lifts(g) sends (x, j) to g x with the constant sphere at x
 ```
-The premise i says that g₀ is monic. So G is a groupoid, since Core(L) is one, and the map G → Core(Img(ι ∘ g₀)) needs that (ch. 6 §6.8). In words: a full image has no objects besides the given ones, and a map is an equivalence if it is one on cubes of every dimension. The cubes are Q₀ = ⊤ and Q_{k+1} = Q_k ⊗ ⟦D¹⟧. ℕ is a groupoid, so Q ↓ W is the pullback Q ×_ℕ W. *Why cubes:* they have no side, since Q_k ⊗ ⟦D¹⟧ ≃ ⟦D¹⟧ ⊗ Q_k for all k at once, by associativity. The same statement about disks, (cells), is equivalent to (cubes) and derived at either side (§11). *Derived:* (E′) from (cubes), by induction on the dimension of the cubes, and from it (gen), Inv(Img(ι_B) → B). (full), for X → L fully faithful and G monic, a map k : G → Core(X) over Core(L) is invertible iff h : Img(g) → X is. So Img and Core are inverse equivalences between monic families of objects and fully faithful maps. A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
+The premise i says that g₀ is monic. So G is a groupoid, since Core(L) is one, and the map G → Core(Img(ι ∘ g₀)) needs that (ch. 6 §6.8). In words: a full image has no objects besides the given ones, and a map f : X → Y is an equivalence if every cube of Y, given with a sphere of lifts to X, merely has a lift that fills the sphere. The spheres are S₀ = ∅ and S_{j+1}, the suspension of S_j by cells of type ≡, so S_j is the sphere of dimension j − 1. At j = 0 the premise says that every cube merely has a lift. At j = 1 it says that any two lifts, with a cell of type ≡ between their images, are merely joined by a cell over that one. No lift is chosen. *Notation:* an entry over suc raises the index in ℕ by one, and an entry over 1 keeps it. S ↓ W is the pullback S ×_ℕ W along j, and pr : S ↓ W → W is its projection. So h says that the sphere l lies over the point y. The cubes of all dimensions are one groupoid: Cube(X) is the sum over k of the groupoids of maps Q_k → X, since every arrow of [Q, X] lies over an identification in ℕ. From (fill) one has at once **(cubes)**, that f is an equivalence if it is one on cubes, and Whitehead's theorem for groupoids. Together these two give back (fill) (§11). The cubes are Q₀ = ⊤ and Q_{k+1} = Q_k ⊗ ⟦D¹⟧. ℕ is a groupoid, so Q ↓ W is the pullback Q ×_ℕ W. *Why cubes:* they have no side, since Q_k ⊗ ⟦D¹⟧ ≃ ⟦D¹⟧ ⊗ Q_k for all k at once, by associativity. The same statement about disks, (cells), is equivalent to (cubes) and derived at either side (§11). *Derived:* (cubes) (§11), (E′) from (cubes), by induction on the dimension of the cubes, and from it (gen), Inv(Img(ι_B) → B). (full), for X → L fully faithful and G monic, a map k : G → Core(X) over Core(L) is invertible iff h : Img(g) → X is. So Img and Core are inverse equivalences between monic families of objects and fully faithful maps. A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
 
 Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s ≡ ι gives Inv(f); (FULL-uni), maps into Img(g) from maps whose restriction to the core factors through G, from (E′); (FULL-lift), from d; (FULL-pr) over Core(W), from (CORE-uni) and (img); (INV-pt) over the core, a pseudo cell α with α ∘ ι_W invertible is invertible, from (E′). Wanted results: for (img), an object of a full sub-object has the property (an arrow mapped into Inv(Y) gets inverse data over the core); for (gen), (FULL-uni) and (CORE-uni) for a general W.
 
@@ -377,7 +381,7 @@ For n ≥ −1 one equation is enough, since δ_n has a retraction, and a map wi
 
 ## 10. Operation symbols, opaque definitions and the trusted base (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: (prod) (§6), descent, (effective) (§7), (img) and (cubes) (§8), and the opaque definitions below.
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: (prod) (§6), descent, (effective) (§7), (img) and (fill) (§8), and the opaque definitions below.
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. The body may not be a single variable: contraction (§4) looks at whether an end of a cell is a variable, so with such a body a use of o could contract differently after o is replaced by its body. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
@@ -404,7 +408,7 @@ The types of `rocq/Core/` record the gap of a cell between multimaps, as here (�
 | §6: (prod) | with no factors, (A1) | no |
 | §7: Fib(X), (effective) | yes, on one side of ⊗ | no: it has an earlier rule |
 | §8: Core | the earlier form, as a last structure with the `grpd_1` datum | no |
-| §8: Img, (img), (cubes) | (img) and (cubes), in an own table, over stand-ins for Core, Img and Cube | no: it has a rule for full subobjects in their place |
+| §8: Img, (img), (fill) | (img), and (cubes) in place of (fill), in an own table, over stand-ins for Core, Img and Cube | no: it has a rule for full subobjects in their place |
 | §9: `trunc n` | yes, after a carrier of a first structure, n ≤ 1 | no: a mark with a filler, in a few cases |
 | §10: opaque definitions | yes | yes |
 
@@ -586,6 +590,11 @@ No rule or derivation may use these.
                                       and every h : W → Y with W grpd_k factors through t, uniquely up to ≡
 ```
   T_k(Y) has the objects of Y, and its homs are the (k−1)-cores of the homs of Y. It is made from Core, Img and a classifier of families, by induction on the external number k.
+- **Equivalences on cubes, and Whitehead's theorem** (`notes/reviews/whitehead-by-coinduction-reading-2026-12-23.md` §§3, 6, argument level, read).
+```
+(cubes)   X, Y : ⋆,  f : X → Y,  i : Inv(Cube(f))                                                      ⟹   Inv(f)
+```
+  (cubes) follows from (fill), as gap(g) is invertible if g is. *Whitehead:* a map of groupoids that is an isomorphism on components, and on all homotopy groups at all base points, is invertible. Over the other rules (fill) is equivalent to these two together, and neither gives the other (`notes/whitehead-and-cells.md` §§1 to 3, read). A third form, which mentions no dimension: p is invertible if Core(p) merely has lifts, and p/⟦D¹⟧ and the diagonal of p are both base changes of p.
 - **Equivalences on cells** (`notes/cubes-in-place-of-disks.md`, argument level, unread).
 ```
 D        := μ(X;  p : X → ℕ;  a : ⊤ → X;  s, t : ℕ → X;  c : p ; s → p ; t),   X over ℕ, with a over 0, s and t over suc, c over 1          all disks
@@ -594,7 +603,7 @@ D        := μ(X;  p : X → ℕ;  a : ⊤ → X;  s, t : ℕ → X;  c : p ; s 
 (ff-side) f : X → L is fully faithful with ⟦D¹⟧ after the object      iff      it is with ⟦D¹⟧ before it
 ```
   By (tensor) the fibres of D are the disks ⟦Dᵏ⟧. (cells) follows from (cubes) since every cube is glued from disks, and (cubes) from (cells) since D_k is a retract of Q_k, both for all k at once. (ff-side) makes Img the same object at both sides, so (img) holds at both.
-- **What rests on what.** (1) The rules of §§2, 4 and 5, first and last structures with (arrow), (nat), (prod) and (effective) do not mention Core. (2) Core(Y) (§8) can be formed without knowing that it is a groupoid. Its map can uses (prod) at n = 0, to discard an input. (3) (core-grpd) uses (effective) at → from left to right, and not from right to left. (4) (img) and (cubes) mention Core. The type of (img) uses (core-grpd): G is a groupoid because Core(L) is one. So it rests on (effective) at →. The type of (cubes) uses only that ℕ is a groupoid, so that Q → ℕ is a fibration. This follows from (effective) at ≡, without Core (`notes/groupoids-without-directed-descent.md` §3, read). Nothing in (1) to (3) uses (img) or (cubes). (5) (k-core) uses all of these.
+- **What rests on what.** (1) The rules of §§2, 4 and 5, first and last structures with (arrow), (nat), (prod) and (effective) do not mention Core. (2) Core(Y) (§8) can be formed without knowing that it is a groupoid. Its map can uses (prod) at n = 0, to discard an input. (3) (core-grpd) uses (effective) at → from left to right, and not from right to left. (4) (img) and (fill) mention Core. The type of (img) uses (core-grpd): G is a groupoid because Core(L) is one. So it rests on (effective) at →. The type of (fill) uses only that ℕ is a groupoid, so that Q → ℕ and S → ℕ are fibrations. This follows from (effective) at ≡, without Core (`notes/groupoids-without-directed-descent.md` §3, read). Nothing in (1) to (3) uses (img) or (fill). (5) (k-core) uses all of these.
 - **Arrows into a limit.** Let Δ = (Δ₀, r) be a cone whose last entry r : u → v or u ≡ v is a cell of dimension j ≥ 1 between multimaps with source X, and let p : U → U₀ be the map ∀Δ → ∀Δ₀.
 ```
 (lift→)    f, f′ : W → U,   φ : f ; p → f′ ; p,   m : ∂(φ, r)

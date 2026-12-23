@@ -482,7 +482,6 @@ impl Checker {
     /// c[i] moved along κ₀ : c[0] ≡ p and κ₁ : c[1] ≡ q, at j ≥ 1
     fn arrow_mv1(&mut self, bi: BrepId, objs: &[TmId], k: u32, pairs: &[(TmId, TmId)], c: TmId, p: TmId, k0: TmId, q: TmId, k1: TmId) -> R<TmId> {
         let n = objs.len() as u32 - 1;
-        let h = self.arrow_head(n, k, pairs.len() as u32, true)?;
         let mut args = objs.to_vec();
         for &(x, y) in pairs {
             args.extend([x, y]);
@@ -492,6 +491,11 @@ impl Checker {
             args.push(self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![])));
         }
         args.extend([p, k0, q, k1]);
+        self.arrow_mv_args(n, k, pairs.len() as u32, args)
+    }
+
+    fn arrow_mv_args(&mut self, n: u32, k: u32, d: u32, args: Vec<TmId>) -> R<TmId> {
+        let h = self.arrow_head(n, k, d, true)?;
         let t = self.st.tm(Tm::Coh(h, args));
         self.infer(t)?;
         Ok(t)
@@ -518,6 +522,99 @@ impl Checker {
         objs.push(out);
         let ups: Vec<TmId> = (1..=3).map(|j| self.st.tm(Tm::Sg(SgK::Up(j), bi, vec![]))).collect();
         self.cyl(&objs, k, x, ups[0], ups[1], ups[2])
+    }
+
+    /// x[e] for e : a → b with a, b : ( ▸ J) (surface `gcyl(x, e)`): x a
+    /// multimap with an input J at slot k, or a cell in the gap before an
+    /// input J. The cell of the arrow head at that slot; dcyl is the case
+    /// J = I, e = i.
+    pub(crate) fn gcyl(&mut self, x: TmId, e: TmId) -> R<TmId> {
+        let te = self.infer(e)?;
+        let (pt, a, b) = match self.st.tyd(te).clone() {
+            Ty::Arr(pt, a, b) => (pt, a, b),
+            _ => return Err("gcyl: e must be a cell a → b of points".into()),
+        };
+        let j = match self.op_parts(pt) {
+            Some((ins, j)) if ins.is_empty() => j,
+            _ => return Err("gcyl: e must be a cell between points ( ▸ J)".into()),
+        };
+        let tx = self.infer(x)?;
+        let (base, pairs) = self.hsphere(tx).ok_or("gcyl: x is a multimap or a cell between multimaps")?;
+        let (ins, out) = self.op_parts(base).unwrap();
+        let k = if pairs.is_empty() {
+            let ks: Vec<usize> = ins.iter().enumerate().filter(|(_, y)| **y == j).map(|(i, _)| i).collect();
+            if ks.len() != 1 {
+                return Err("gcyl: a multimap x needs exactly one input of e's object".into());
+            }
+            ks[0] as u32
+        } else {
+            let g = self.cell_gap(tx)?;
+            if ins.get(g as usize) != Some(&j) {
+                return Err("gcyl: x must be a cell in the gap before an input of e's object".into());
+            }
+            g
+        };
+        let mut objs = ins;
+        objs.push(out);
+        self.cyl(&objs, k, x, a, b, e)
+    }
+
+    /// c[e] moved along κ₀ : c[a] ≡ p and κ₁ : c[b] ≡ q, for e : a → b
+    /// points of the input J at c's gap (surface `gmv(c, e, κ₀, κ₁)`; dmv
+    /// is the case J = I, e = i)
+    pub(crate) fn gen_move_c(&mut self, c: TmId, e: TmId, k0: TmId, k1: TmId) -> R<TmId> {
+        let te = self.infer(e)?;
+        let (pt, a, b) = match self.st.tyd(te).clone() {
+            Ty::Arr(pt, a, b) => (pt, a, b),
+            _ => return Err("gmv: e must be a cell a → b of points".into()),
+        };
+        let j = match self.op_parts(pt) {
+            Some((ins, j)) if ins.is_empty() => j,
+            _ => return Err("gmv: e must be a cell between points ( ▸ J)".into()),
+        };
+        let tc = self.infer(c)?;
+        let (base, pairs) = self.hsphere(tc).ok_or("gmv: c is a cell between multimaps")?;
+        let (ins, out) = self.op_parts(base).unwrap();
+        let kk = self.cell_gap(tc)?;
+        if ins.get(kk as usize) != Some(&j) {
+            return Err("gmv: c must be a cell in the gap before an input of e's object".into());
+        }
+        let tk0 = self.infer(k0)?;
+        let tk1 = self.infer(k1)?;
+        let (Ty::Eqv(_, _, p), Ty::Eqv(_, _, q)) = (self.st.tyd(tk0).clone(), self.st.tyd(tk1).clone()) else {
+            return Err("gmv: κ₀ and κ₁ must be of type ≡".into());
+        };
+        let n = ins.len() as u32;
+        let mut args = ins;
+        args.push(out);
+        let d = pairs.len() as u32;
+        for (x, y) in pairs {
+            args.extend([x, y]);
+        }
+        args.extend([c, a, b, e, p, k0, q, k1]);
+        self.arrow_mv_args(n, kk, d, args)
+    }
+
+    /// c[i] moved along κ₀ : c[x₀] ≡ p and κ₁ : c[x₁] ≡ q, read off c's
+    /// own type (surface `dmv(c, κ₀, κ₁)`; `dmove` with the frame)
+    pub(crate) fn arrow_move_c(&mut self, c: TmId, k0: TmId, k1: TmId) -> R<TmId> {
+        let bi = self.interval()?;
+        let tc = self.infer(c)?;
+        let (base, pairs) = self.hsphere(tc).ok_or("dmv: c is a cell between multimaps")?;
+        let (ins, out) = self.op_parts(base).unwrap();
+        let kk = self.cell_gap(tc)?;
+        let u = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
+        if ins.get(kk as usize) != Some(&u) {
+            return Err("dmv: c must be a cell in the gap before an input I".into());
+        }
+        let mut objs = ins;
+        objs.push(out);
+        let tk0 = self.infer(k0)?;
+        let tk1 = self.infer(k1)?;
+        let (Ty::Eqv(_, _, p), Ty::Eqv(_, _, q)) = (self.st.tyd(tk0).clone(), self.st.tyd(tk1).clone()) else {
+            return Err("dmv: κ₀ and κ₁ must be of type ≡".into());
+        };
+        self.arrow_mv1(bi, &objs, kk, &pairs, c, p, k0, q, k1)
     }
 
     /// c[i] moved along κ₀, κ₁ at j ≥ 1, for the frame f = (s, t, p, q, r)

@@ -1,6 +1,6 @@
 # Check of Theorems 38a, 38b and 38c (Cauchy reals, second version) and of the prompt on families over infinitary initial algebras
 
-*2026-12-23. Thread "Check kernel derivations and decidability", at the coordinator's request (PRs 3853, 3857). By hand, argument level, against `notes/sketched-rows-written-out.md` §15.7 as of PR 3857 and `notes/conjectures/outbox/families-over-infinitary-initial-algebras.md`. The places to press were 38a steps 2 and 4, the limits of cuts in 38b, the join in step 3 of 38c, G38-2, and the general sketch in the prompt. This reading follows G38-1 of `sketched-rows-reals-and-bisimulation-check-2026-12-23.md`.*
+*2026-12-23. Thread "Check kernel derivations and decidability", at the coordinator's request (PRs 3853, 3857). By hand, argument level, against `notes/sketched-rows-written-out.md` §15.7 as of PR 3857 and `notes/conjectures/answered/families-over-infinitary-initial-algebras-prompt-2026-12-23.md`. The places to press were 38a steps 2 and 4, the limits of cuts in 38b, the join in step 3 of 38c, G38-2, and the general sketch in the prompt. This reading follows G38-1 of `sketched-rows-reals-and-bisimulation-check-2026-12-23.md`.*
 
 ## 0. Verdict
 

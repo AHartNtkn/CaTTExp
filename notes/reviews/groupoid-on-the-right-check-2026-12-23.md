@@ -81,4 +81,4 @@ The clause for a groupoid on the right in spec §8.1 ("with Q in place of P") ca
 | Open | Owner |
 |---|---|
 | C1: state that the families inverted by K(Z) have their parameter on the left, as a condition on any new form of (COLL′) | "Verify the repaired inner interchange proof" |
-| C4: the ends of I are monic, now a sketch, written out | the owner of `truncation-of-initial-models.md` §5.2. Not mine: to be assigned by the coordinator |
+| C4: the ends of I are monic | **closed**: `collage-equivalence-new-kernel.md` §6, checked in `ends-of-i-monic-check-2026-12-23.md` |

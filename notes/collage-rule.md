@@ -132,7 +132,7 @@ The points of Z can be sorted into the two fibres without Core(I):
 *Proof.*
 1. For b : ⊤ → I let B_i(b) := ⊤_b ×_I ⊤_i, and c(b) : B₀(b) ⊔ B₁(b) → ⊤.
 2. *c(0) and c(1) are `inv`.*
-   - The ends of I are monic, by the meet argument of `truncation-of-initial-models.md` §5.2 (a sketch). So B₀(0) ≃ ⊤.
+   - The ends of I are monic: ⊤ ⊔ ⊤ → I is monic by `collage-equivalence-new-kernel.md` §6, step 1 (checked, `reviews/ends-of-i-monic-check-2026-12-23.md`), and each coprojection is monic by disjointness of coproducts. This replaces the meet argument of `truncation-of-initial-models.md` §5.2, which was a sketch. So B₀(0) ≃ ⊤.
    - B₁(0) ≃ ∅. An equivalence of the two ends contains an arrow 1 → 0 over its parameter T. Glue the cocartesian family ∅ → ⊤ over d by (DESC₀). Its transport (FIB-tr) along that arrow is a map T → ∅, and ∅ is strict.
    - The coproduct unit laws finish it. The end 1 is the same.
 3. *c(b) is `inv` for a generic b.* Let F := Full(I; b. c(b) inv), with l : F → I. Both ends lift by step 2, and d lifts by FULL's lifting rule. So the universal property of I gives r : I → F with l r ≅ 1. (FULL-mark) at the point r b gives c(l r b) inv. Transport it along l r b ≅ b.
@@ -163,7 +163,7 @@ over its **source** copy of K. Both sides are lax commas.
 - *Cells.* For the row's k-cells, apply Proposition 5 to Z ⊗ Dᵏ → Z → I. The crossing object is the one of the whole cylinder.
 - *Evidence.* This is the lemma (EQ-pt) at κ, with the preservation evidence of the first premise, e₁, and w. (ŵ, e_w, e₂) for the second. e₁ contains the preservation evidence of steps 1–2, which is a recursion through all levels. It must be a finished certificate, with no open cyclic hypothesis, when the lemma is applied to it. It is, because K, κ and e₁ are built before w, and Δ is not used in its own proof.
 - *Scope.* As for every rule that reads `inv` as an equivalence: in C, the kernel without the tower sources (`kernel-soundness.md` §46.2).
-- *What it rests on.* The meet argument (sketch), Lemma L Step 4 with L3, Lemma C, and the rules named. The derivation of (EQ-pt) uses neither this proposition nor Propositions 1 and 2, so there is no circle.
+- *What it rests on.* The monic ends of I (`collage-equivalence-new-kernel.md` §6), Lemma L Step 4 with L3, Lemma C, and the rules named. The derivation of (EQ-pt) uses neither this proposition nor Propositions 1 and 2, so there is no circle.
 - *What it changes.* Together with §2 the two results say different things. §2 says that (COLL) is true in the models. Proposition 5 says that the kernel proves it.
 
 ## 5. (EQ-pt): its semantics, and what follows from it

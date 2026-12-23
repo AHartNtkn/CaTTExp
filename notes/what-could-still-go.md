@@ -175,7 +175,7 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | (effective) at ≡ | stays | model M3, gaunt ω-categories |
 | (effective) at → | stays | model M4, (∞,1)-categories with × |
 | its clause on the ends | stays. **It is the only place where the kernel says that ⟦D¹⟧ is not ⊤** | model M5, spaces |
-| its clause "m is a lift" | open. It follows when 2-cells are invertible | below |
+| its clause "m is a lift" | **goes, while (universal) at → is a rule** | `cells-and-ghost-disks.md` §3 |
 | (universal) at → | open. Reduced to one cell | below |
 | (eqv), (shape), the base t, coinductive objects, the datum on a carrier | stay, as in §3 | §3 |
 
@@ -234,11 +234,11 @@ So the clause on the ends is what says that there are arrows with two different 
 - *What changed.* The disks in (cells) are the disks ⟦Dᵏ⟧. So its premise now says what a user reads: every cell of Y comes from one of X, in every dimension, in families over groupoids.
 - *Why that does not prove it.* To build Y → X one needs a way to map out of Y by giving values on its cells. The clause for arrows says how to map *into* a limit, and how to map out of a free object on finitely many cells. For a general Y the claim "a map out of Y is given by its cells" is (cells) itself. The induction over ℕ still runs in the wrong direction (`one-comparison-principle.md` §4.1).
 - *The world without (cells)* there has an object G ≃ ΣG, a disk without a bottom dimension, and no ⊗. The clause says nothing about such a G, since it speaks of the finite disks only. To make it a model of the kernel one has to build G ⊗ I. The formula for the cylinder of a suspension gives an equation for it, G ⊗ I in terms of Σ(G ⊗ I), and one would add a solution as G was added. That this gives a closed tensor with descent is not shown.
-- So the status is as before: an assumption, with a wanted result, and I expect a model without it.
+- So the status is as before: an assumption, with a wanted result, and I expect a model without it. *Since then:* what (cells) excludes is made precise, and there is a candidate with a closed Gray tensor, where descent is not checked (`cells-and-ghost-disks.md`).
 
 **(universal) at →, from the other rules.** Let F → A ⊗ I be a fibration with transport t. By (effective), L(t) is a fibration with the same ends, and can : L(t) → E is an equivalence on the ends. A map of fibrations that is an equivalence on fibres is an equivalence, by (img) and (cells). So what is missing is that can preserves transport along crossing arrows. For the free fibration (x, 0) ↓ S this says that every crossing arrow w is joined to the arrow j(w) that L(t) assigns to it. The rules give a directed cell w → j(w), and j(j(w)) ≅ j(w), but I see no inverse. At A = ⊤ the question is whether Hom_I(0, 1) is ⊤, where one gets that c is both first and last in it.
 
-**"m is a lift", from the other clauses of (effective).** Let v : t(e) → h(e) be the comparison, so m ≅ ℓ ; v. The map ρ : L(h) → E₁ that is h on E₀, 1 on E₁ and an identity on m gives w := ρ(ℓ) : h(e) → t(e) with w ; v ≅ 1. For the other composite, the cell 1 → i₁ ∘ ρ on L(h) gives a *directed* 2-cell between 1 and v ; w. So if 2-cells are invertible, v is invertible and the clause follows. In general a directed 2-cell is left over.
+**"m is a lift", from the other clauses of (effective).** *(Settled since: it follows, with (universal) at →, `cells-and-ghost-disks.md` §3. What stands here is the first attempt.)* Let v : t(e) → h(e) be the comparison, so m ≅ ℓ ; v. The map ρ : L(h) → E₁ that is h on E₀, 1 on E₁ and an identity on m gives w := ρ(ℓ) : h(e) → t(e) with w ; v ≅ 1. For the other composite, the cell 1 → i₁ ∘ ρ on L(h) gives a *directed* 2-cell between 1 and v ; w. So if 2-cells are invertible, v is invertible and the clause follows. In general a directed 2-cell is left over.
 
 **The clause for arrows into a limit, with descent at →:** ledger S113.
 
@@ -251,5 +251,5 @@ So the clause on the ends is what says that there are arrows with two different 
 | §2 at T = →: a reading of `descent-comparison-form.md` | done, "Extend classifiers and fibration colimits" |
 | §3a: a reading, above all proof 1 step 2 and model M3 | requested from the coordinator |
 | §3a: (prod) stated for two objects, (nat) at cells as a definition, on the sheet and in chapters 6, 8 and 9 | "Make the kernel uniform in CaTT style", after the reading |
-| §3a: (universal) at →, and "m is a lift", from the other clauses, or models without them | this thread |
-| §3a: (cells) with ⊗ | "Check the strict inner interchange proof" (`conjectures/cells-detect-equivalences-fixed-points.md`) |
+| §3a: (universal) at → from the other rules, or a model without it | "Ask researchers for the smallest kernel"; "Extend classifiers and fibration colimits" |
+| §3a: (cells) with ⊗ and descent | this thread (`cells-and-ghost-disks.md`) |

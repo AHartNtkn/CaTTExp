@@ -1,6 +1,6 @@
 # Reading: two constructions for nested identities
 
-*2026-12-23, ledger S125-R. By "Verify the repaired inner interchange proof", at the coordinator's request. The note is `../conjectures/outbox/truth-values-from-initial-algebras-nesting.md`, a researcher's partial answer to `../conjectures/outbox/truth-values-from-initial-algebras.md`. By hand, argument level. The companion notes on lifting, stages and averages are not read here.*
+*2026-12-23, ledger S125-R. By "Verify the repaired inner interchange proof", at the coordinator's request. The note is `../conjectures/answered/truth-values-from-initial-algebras-nesting-2026-12-23.md`, a researcher's partial answer to `../conjectures/answered/truth-values-from-initial-algebras-prompt-2026-12-23.md`. By hand, argument level. The companion notes on lifting, stages and averages are not read here.*
 
 ## 0. Outcome
 

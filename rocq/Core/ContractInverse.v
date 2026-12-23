@@ -135,7 +135,7 @@ Proof.
 Qed.
 Lemma arrow_row : term_rows K T (cell plain_name) arrow_ix = Some {| premises := [is_sub (disk A) (start cell (disk A) H (var n)) D]; arity := D; result := B |}.
 Proof.
-  rewrite rows. unfold arrow_ix, index, coh_rows. cbn [coh_rows_with]. rewrite arrow_contracted, at_disk.
+  rewrite rows. unfold arrow_ix, index, coh_rows. cbn [coh_rows_with]. rewrite ?mixed_none_ctx, ?mixed_none_ty. rewrite arrow_contracted, at_disk.
   destruct (pure_sphere A below) as [pc pt]. destruct (deep_sphere A below) as [dc dt].
   assert (pD : pure_ctx (disk A) = true) by (unfold disk; cbn [pure_ctx]; now rewrite pc, pt).
   assert (dD : deep_ctx (disk A) = true) by (unfold disk; cbn [deep_ctx]; now rewrite dc, dt).

@@ -187,6 +187,10 @@ Proof.
   apply (syntax_ind K (fun _ => True) (fun t => mixed_tm_with (fun _ => false) t = mixed_tm t)
     (fun s => mixed_sub_with (fun _ => false) s = mixed_sub s)); cbn; intros; auto; try rewrite orb_false_r; congruence.
 Qed.
+Lemma mixed_none_ty A : mixed_ty_with (fun _ => false) A = mixed_ty A.
+Proof. induction A; cbn; rewrite ?IHA, ?(proj1 mixed_none); reflexivity. Qed.
+Lemma mixed_none_ctx G : mixed_ctx_with (fun _ => false) G = mixed_ctx G.
+Proof. induction G; cbn; rewrite ?IHG, ?mixed_none_ty; reflexivity. Qed.
 Definition coh_rows := coh_rows_with (fun _ => false) globular_accept.
 (* A term of the second form. The pattern is coh_{Θ,A₀}, the labels are given. *)
 Definition via (co : bool) (D : Ctx K) (ls : labels) (A : Ty K) (P : Ctx K) (B : Ty K) (r s : Sub K) : Tm K := match contraction D ls with

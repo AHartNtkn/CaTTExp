@@ -6,11 +6,11 @@
    pattern, reordered by the dual pasting order (pcd, pcq of PasteDual.v), and
    the rule's own `arranged` puts the contracted Δ of the image into that order.
    A planar pattern has multimap heads, so it is not pure: `arranged` leaves it
-   in the order of Δ. Mapped in place, a pattern of [vertex_case] or [leaf_case]
-   is then read (bctx, lctx) as a CaTT context in the wrong order, and the
-   globular rule refuses the reading (3 of the 20 accepted patterns of
-   PlanarTreeExamples.v; the operation case, coh_case and cell_case do not read
-   an order and are kept as they are).
+   in the order of Δ. [vertex_case] and [leaf_case] read the pattern (bctx, lctx)
+   as a CaTT context in that order, so mapped in place it can be read in the wrong
+   order, and the globular rule refuses the reading: 3 of the 9 accepted patterns
+   of PlanarTreeExamples.v that are read so (the operation case, coh_case and
+   cell_case read no order).
 
    So here the image of a planar coherence coh_{Δ,A}[s] is the coherence over Δ*,
    the mapped Δ with its entries permuted, at the permuted arguments:

@@ -38,8 +38,9 @@ Example cell_at_leaf_under_root_dual : dual_accepts Da (c_ Da Ta) Ta = true. Pro
 Example cell_at_root_over_leaf_dual : dual_accepts Dal (c_ Dal Tal) Tal = true. Proof. vm_compute. reflexivity. Qed.
 Example root_and_leaf_dual : dual_accepts RL (c_ RL root_leaf) root_leaf = true. Proof. vm_compute. reflexivity. Qed.
 
-(* Without the reordering the reading is in the wrong order and the image is
-   refused, at the three patterns that read an order *)
+(* Without the permutation, in place: of the 9 patterns that are read as a CaTT
+   context (W, V, H, Dl, Dr, Sq, Da, Dal, RL), 3 are then read in the wrong order
+   and refused *)
 Definition unordered (k : K) (ix0 ix : Data K) : option (nat * Tm K) := match k with
   | rule plain_name => match ix0, ix with
       | d_ctx _ _ (d_ty _ (d_ctx G0 _ _)), d_ctx D' _ (d_ty A' _) =>
@@ -50,6 +51,8 @@ Definition unordered (k : K) (ix0 ix : Data K) : option (nat * Tm K) := match k 
 Definition D0 := DualCoh.dual_map unordered.
 Definition unordered_accepts G t A := accepts (map_ctx D0 G) (map_tm D0 t) (map_ty D0 A).
 Example unordered_refused :
-  (unordered_accepts H (c_ H hwhisker) hwhisker, unordered_accepts Sq (c_ Sq square) square, unordered_accepts RL (c_ RL root_leaf) root_leaf,
-   unordered_accepts W (c_ W whisker) whisker) = (false, false, false, true).
+  [unordered_accepts W (c_ W whisker) whisker; unordered_accepts V (c_ V vwhisker) vwhisker; unordered_accepts H (c_ H hwhisker) hwhisker;
+   unordered_accepts Dl (c_ Dl Tl) Tl; unordered_accepts Dr (c_ Dr Tr) Tr; unordered_accepts Sq (c_ Sq square) square;
+   unordered_accepts Da (c_ Da Ta) Ta; unordered_accepts Dal (c_ Dal Tal) Tal; unordered_accepts RL (c_ RL root_leaf) root_leaf]
+  = [true; true; false; true; true; false; true; true; false].
 Proof. vm_compute. reflexivity. Qed.

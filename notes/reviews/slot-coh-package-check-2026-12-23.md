@@ -18,6 +18,8 @@ The identifications must be **read off**, not chosen. Each subterm's value comes
 
 ## 2. The corrected package
 
+> **Replaced 2026-12-23** by the shorter package of `reviews/slot-coh-package-second-reading-2026-12-23.md` §3, which found V1–V4 in this one.
+
 **The target.** J ↦ 𝒱^{(J)} is a functor to oriented categories with their planar monoidal structure, because restrictions and constant diagrams preserve ⊗ and I (`theorem-r-proof.md` Lemmas 1.2, 1.3). Present it by a strict Reedy fibrant diagram M_• in a model category for such pairs, and take Y_• in Lemma 2.1 to be the underlying diagram of M_•. The forgetful functor is right Quillen, so Y_• is Reedy fibrant and Lemma 2.1 holds for it. P_Π is a finite cell object there: its cells are the entries of Π. *This fixes one model for the pairs of §41.1. I have not named one in the literature. Planar ∞-operads have one, as Segal presheaves on planar trees (Gepner–Haugseng–Kock).*
 
 **Data.** For each rule instance (Π, A), which is fixed syntax: the values σ of the entries of Π at shape J. Every subterm of A has a value and a recorded solution at σ, from the sections already fixed. They are functions of σ and natural in J.

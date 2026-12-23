@@ -9,20 +9,26 @@
    what Structures.v's signature fragment allows, so the rows of Structures.v
    apply as they are. This gives, with no new row:
      - the tensor U ⊗ V := μ(X; m : (U, V ▸ X)), with η = m, rec_σ for
-       σ : (U, V ▸ A), its cell m ; rec_σ ≡ σ, (unit) and (nat);
+       σ : (U, V ▸ A), its cell m ; rec_σ ≡ σ, and (unit). (nat) is Structures.v's row
+       too, but no example here checks it at a multimap signature;
      - free objects ⟦Θ⟧ := μ(Θ placed in the multimaps ( ▸ X)) for a list Θ of
-       points and cells whose ends are entries, e.g. ⟦D¹⟧ and ⟦D²⟧;
+       points and cells whose ends are entries. The examples check ⟦D¹⟧ and
+       ⟦D²⟧ only;
      - (shape) with no inputs beside the shape: a k-cell α between nullary
-       multimaps ( ▸ A) gives [α] : (⟦Dᵏ⟧ ▸ A), with the cells [α]|_{Dᵏ} ≡ α.
+       multimaps ( ▸ A) gives [α] : (⟦Dᵏ⟧ ▸ A), with the cells [α]|_{Dᵏ} ≡ α. The examples check k = 1, with
+       the cell at the source point and its refusal at the other point,
+       and at k = 2 only that [α] is typed.
    The composite of a multimap with a map after it is the ordinary composite
    (Brep's comp at the object ⟪S⃗⟫), which the coherence rule accepts as a chain.
 
-   Not here yet (refused, so sound): operations with a carrier among several
-   sources (X, X ▸ X), which the fragment's grammar does not read inside a list;
+   Not here yet: operations with a carrier among several sources (X, X ▸ X),
+   which the fragment's grammar does not read inside a list (refused,
+   `monoid_refused`, while (X ▸ X) is accepted);
    (lift) in the multimaps (L, –, R ▸ A) with L or R nonempty, i.e. the two
    lines of the sheet for inputs beside the carrier, which need a list with the
    carrier among its entries read as several inputs (a list object is one
-   input, MultimapExamples.v); and naturality under definitions for this table. *)
+   input, MultimapExamples.v), and no example tests that the rows refuse it;
+   and naturality under definitions for this table, which is not proved. *)
 From Stdlib Require Import Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Contract Core.Multimap Core.PlanarRule Core.PlanarTree Core.StructureNames Core.Structures.
 Import ListNotations.

@@ -6,8 +6,7 @@
    the lift is complete ([invertible_lift]). Checked in the kernel's table.
 
    So a map p : E → X has all lifts as soon as the cell uni of its lax comma is invertible, as
-   it is for X a groupoid. NOT here: the step from the datum of a groupoid X, which is about the
-   universal arrow of X, to φ̄ and h for the cell uni. *)
+   it is for X a groupoid (Core/GroupoidFibrations.v). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractInduction Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.FibDataExamples Core.CocartesianForm Core.LastLifts Core.CocartesianEquiv Core.InvertibleLift.
 Import ListNotations.

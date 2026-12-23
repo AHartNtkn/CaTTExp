@@ -250,6 +250,7 @@ Core/CocartesianForm.v
 Core/LastLifts.v
 Core/CocartesianEquiv.v
 Core/InvertibleLiftEquiv.v
+Core/GroupoidFibrations.v
 Core/Desc.v
 Core/DescExamples.v
 Core/DescUniversalExamples.v

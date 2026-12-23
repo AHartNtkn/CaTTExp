@@ -1,6 +1,6 @@
 # Iterated spans and higher Morita categories
 
-*2026-12-23, ledger S125, rows D32 and D33 of `wanted-results-literature-compared.md`. Thread "Extend classifiers and fibration colimits", at the coordinator's request. Argument level, **unread**. It uses:*
+*2026-12-23, ledger S125, rows D32 and D33 of `wanted-results-literature-compared.md`. Thread "Extend classifiers and fibration colimits", at the coordinator's request. Argument level, **read** (`reviews/iterated-spans-and-morita-check-2026-12-23.md`): Theorem S holds, with L-1 and S-2; Theorem M holds as mathematics, and its kernel derivation needs M-1 (relative left Kan extension) and M-2. It uses:*
 - *Theorems C, E and F of `segal-families-by-modules.md` (read);*
 - *Theorem 1 of `en-algebras-and-additivity.md` (read);*
 - *the row on pointwise Kan extension in `wanted-results.md` §3 (read).*
@@ -141,5 +141,5 @@ The data must be given in families. For a family A → T over an (∞,1)-categor
 
 | Item | Owner |
 |---|---|
-| A reading, above all Lemma P, step 4 of Proposition I, and the Segal condition for Ch(S) in §4 | the coordinator is asked to name a reader |
+| A reading | done (`reviews/iterated-spans-and-morita-check-2026-12-23.md`); L-1, M-1, M-2, S-1, S-2 to do: this thread |
 | Adjoints of k-cells in Mor_n(S), n ≥ 2, under the finiteness conditions of Gwilliam–Scheimbauer | this thread |

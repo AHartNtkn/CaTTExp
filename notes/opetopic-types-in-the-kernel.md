@@ -64,7 +64,7 @@ Let the X₁(x, y) be sets, k = 0. Then X₂(h; f₁ … f_n) is the proposition
 | Item | State | Owner |
 |---|---|---|
 | *The converse.* A category C gives an opetopic type: X₀ with X₁ := the homs, and at each stage the maps of operads F(f̂_J) → A over M as the next algebra. The two passages are inverse, as operads on X₀ over M are the algebras of M/X₀ (`free-operads-and-slices.md`, Theorems 2 and 9) | done, unread. The tower as one object over ℕ is in `opetopic-tower-of-a-category.md`, unread | "Check the strict inner interchange proof" |
-| *Homs that are not truncated.* The recursion has no start. In spaces one uses Postnikov towers, which the kernel does not have (`whitehead-and-cells.md`). The idea of the note on spaces, a cellular operad P(M) → M, is untried here | open, low priority | the same |
+| *Homs that are not truncated.* The recursion has no start. The statement is true in every model from an ∞-topos, and needs neither Postnikov towers nor Whitehead's theorem. In the kernel it is equivalent to one statement about fixed countable data (`opetopic-types-without-truncation.md`, unread) | open | "Check the strict inner interchange proof" |
 | *The object of all opetopic types* needs a universe, and is not wanted | closed | |
 
 ## 6. To be read

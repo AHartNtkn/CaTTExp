@@ -1,6 +1,6 @@
 # Descent is one rule: (effective), for cocartesian fibrations
 
-*2026-12-23, ledger S115, S109. "Verify the repaired inner interchange proof", which has the question whether the sign v can go. By hand, argument level, **unread**. It uses `second-variance-from-the-first.md` only for comparison; that note is read in `reviews/second-variance-from-the-first-check-2026-12-23.md`. I = ⟦D¹⟧ with generating arrow c : 0 → 1, S := A ⊗ I, q : S → A the projection, f ; g is f first. w_! is transport of a cocartesian family, w^* of a cartesian one.*
+*2026-12-23, ledger S115, S109. "Verify the repaired inner interchange proof", which has the question whether the sign v can go. By hand, argument level. **Read, holds** (`reviews/descent-is-effectivity-check-2026-12-23.md`, its precisions D-1 to D-3 written in), except for §§7 and 8, which are later and **unread**. It uses `second-variance-from-the-first.md` only for comparison; that note is read in `reviews/second-variance-from-the-first-check-2026-12-23.md`. I = ⟦D¹⟧ with generating arrow c : 0 → 1, S := A ⊗ I, q : S → A the projection, f ; g is f first. w_! is transport of a cocartesian family, w^* of a cartesian one.*
 
 ## 0. Outcome
 
@@ -63,7 +63,7 @@ The sheet uses L(h): E₀ ⊗ I with its vertical squares inverted, glued to E�
 
 > **Corollary 3.** (effective)⁺ at → gives (universal)⁺ at →, and (C2)⁺: (A ⊗ I) ×_A E₀ is E₀ ⊗ I with its vertical squares inverted.
 
-*Proof.* Let E be as in §2. By (effective), L(t) → S is a cocartesian fibration with ends E₀, E₁ and transport t. By Proposition 2, for L(t) and for E, both are P(t). The canonical map L(t) → E respects this: it is the identity on E₁, and it sends the arrows m, which are lifts by (effective), to the lifts e → t(e). (C2) is the case E := q^*E₀. ∎
+*Proof.* Let E be as in §2. By (effective), L(t) → S is a cocartesian fibration with ends E₀, E₁ and transport t. By Proposition 2, for L(t) and for E, both are P(t). Let ψ be the equivalence E ≃ P(t) → L(t). The canonical map L(t) → E followed by ψ is 1, by the universal property of L(t): it is the identity on E₁, and it sends the arrows m to the lifts e → t(e) and these to lifts of L(t), which are the arrows m by (effective). So the canonical map is the inverse of ψ, up to ≡. (C2) is the case E := q^*E₀. ∎
 
 So (universal) is not an assumption at any T or v. The content of the choice of L(h) over P(h), that is (C2), sits in (effective).
 
@@ -114,7 +114,7 @@ This is (effective)⁺. At → any map over A is allowed, and h ; – preserves 
 - *(E1)* If y → y′ is one of the given lifts of P over v (a lift in a piece, or the generating arrow h(y) → y), then ev of its lift is the identity g(v^*y′) → (v_! g)(y′).
 
 *The section of inclusions.* inc : S → G_P has the value P_s → P at s. On the pieces it is the inclusion. At → the arrow over c is, by lifts in G, a vertical arrow h ; inc₀ → inc₁, that is a map (A ⊗ I) ×_A E₁ → P with these ends: the structure map of P⁻(h).
-- *(E2)* ev(y, inc(p y)) = y, natural in y.
+- *(E2)* ev(y, inc(p y)) = y, natural in y. On the cylinder piece: inc(a, i) carried to the end 1 is y ↦ (a, i, y), because the arrow of inc over c was defined by the structure map of P⁻(h).
 - Let κ_w : w_!(inc_x) → inc_s be the comparison of the section inc at w : x → s. It is an arrow of functions P_s → P.
 
 **The lift.** For w : x → s and y in P_s put
@@ -128,7 +128,7 @@ Since p_*(inc_s) is the constant function s, and constants are preserved, w^*y l
 *Proof.* Let End P be the object of (z, an arrow z → z). The left side gives a map [I, S] → G_{End P} over S, w ↦ (w_! inc_x, ε_w) with ε_w(y) := ev(ℓ_w(y), inc_x).
 1. *It is a map of fibrations out of the free fibration* [I, S] → S. By (DESC-maps)⁺ this can be checked for v : s → s′ in a piece or the generating arrow. There ℓ_{w;v}(y) is ℓ_w(v^*y) followed by the given lift v^*y → y, because κ_{w;v} is v_! κ_w followed by κ_v. By (E1) the second factor contributes 1. So ε_{w;v}(y) ≡ ε_w(v^*y), which is transport in G_{End P}.
 2. At w = 1 it is (inc_x, 1).
-3. The map w ↦ w_!(inc_x, 1) = (w_! inc_x, 1) is also a map of fibrations with this value at 1. The first family is free on 1_x, so the two agree. ∎
+3. The map w ↦ w_!(inc_x, 1) = (w_! inc_x, 1) is also a map of fibrations with this value at 1. The first family is free on 1_x, so the two agree, by a cell that is the identity at 1_x. Its part in G_P is then the identity too, so ε ≡ 1 and not only a conjugate of 1. ∎
 
 > **Theorem 7.** P → S is a cartesian fibration with the lifts ℓ. Its restrictions to the pieces are the given ones, and its transport is h.
 

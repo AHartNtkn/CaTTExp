@@ -4,7 +4,7 @@
 
 ## 0. Outcome
 
-> **2026-12-23.** The uses of (universal)⁻ and (effective)⁻ at → in this note (§3.3 step 1, and Lemma 2 at the end 0) can be replaced (`descent-is-effectivity.md` §4, unread). So (DESC) and (DESC-maps) at one sign follow from the rules at that sign.
+> **2026-12-23.** The uses of (universal)⁻ and (effective)⁻ at → in this note (§3.3 step 1, and Lemma 2 at the end 0) can be replaced (`descent-is-effectivity.md` §4, read). So (DESC) and (DESC-maps) at one sign follow from the rules at that sign.
 
 The two comparisons (universal) and (effective), with their cartesian images, give (DESC) and (DESC-maps) at T = →. **Nothing else is assumed.** Two corrections to the statement in the sketch are needed (§1):
 

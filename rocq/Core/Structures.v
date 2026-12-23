@@ -428,7 +428,9 @@ Definition c_covariant p q (E : Ctx K) (C : Ty K) : bool :=
   | Some (s, t) =>
       negb (uses_from n s) &&
       (negb (uses_from n t) || tau_carrier p q E t ||
-       (* N ↓ B or B ↓ N, with B a carrier of τ in its open place and N, P, n over Γ *)
+       (* N ↓ B or B ↓ N, with B a carrier of τ in its open place and N, P, n over Γ (over the
+          frame). The map x : B → P is not read: typing fixes its type, and N ↓ – is covariant in
+          the pair (B, x) for a fixed P over Γ *)
        match ext_args t with
        | Some (N, P, m, X, _) => negb (uses_from p N || uses_from p P || uses_from p m) && tau_carrier p q E X
        | None => false

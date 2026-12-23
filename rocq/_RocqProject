@@ -179,6 +179,7 @@ Core/PairContexts.v
 Core/Raise.v
 Core/SortedComposites.v
 Core/SortedTyped.v
+Core/SortedForms.v
 Core/ContractExamples.v
 Core/WordsExamples.v
 Core/SurfaceExamples.v
@@ -256,6 +257,7 @@ Core/KernelContraction.v
 Core/KernelComposites.v
 Core/KernelPlanarExamples.v
 Core/PlanarOrderExamples.v
+Core/PlanarOrderFree.v
 Core/StructuresGrpdExamples.v
 Core/LastEntries.v
 Core/CarrierDataExamples.v

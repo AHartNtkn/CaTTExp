@@ -143,7 +143,7 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   with its (coh-β) `G_beta`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
   with two inverses. Planar contexts with ≡-entries and with cells are read
   by the input word (vignettes 51–55).
-- **Gaps (rebuild item 3, sheet §8).** `s ->[g] t` is an arrow between
+- **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in
   the word after the subwords of its first g_v inputs, and the tree pastes

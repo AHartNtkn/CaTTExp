@@ -1,4 +1,4 @@
--- Vignette 56. Cells in inner gaps (sheet §8, checker-rebuild item 3).
+-- Vignette 56. Cells in inner gaps (sheet §5, checker-rebuild item 3).
 -- A cell type between multimaps with n inputs names its gap: s ->[g] t
 -- stands after the first g inputs, and s -> t is the last gap (g = n).
 -- Each vertex of a planar tree puts its shape in the input word after the
@@ -38,7 +38,7 @@ coh ich1 (D A B C E : *) (h h' : (D, C |> E)) (b : h ->[1] h') (f f' : (A, B |> 
 -- a 3-cell over a gap-1 cell stays in gap 1
 coh up1 (A B C : *) (f f' : (A, B |> C)) (a a' : f ->[1] f') (m : a -> a') : a -> a'
 
--- identities in every gap (sheet §8 Gaps): a tree with no shape is a cell
+-- identities in every gap (sheet §5 Gaps): a tree with no shape is a cell
 -- in any gap
 coh id0 (A B C : *) (f : (A, B |> C)) : f ->[0] f
 coh id1 (A B C : *) (f : (A, B |> C)) : f ->[1] f

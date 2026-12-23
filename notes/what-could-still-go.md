@@ -153,7 +153,7 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | opaque definitions | no result. They serve replacing a body without checking its uses again | no strength |
 
 **(eqv) in more detail.** The rule covers a, b objects, arrows, and multimaps, in every gap.
-- *It is an assumption.* Take ω-categories in which the space of objects is given separately and need not match the invertible arrows (flagged, or not complete). The limits and first structures exist, a map is an equivalence iff it is one on cells, and (eqv) fails. So (cells) does not give it.
+- *It is an assumption.* Take ω-categories in which the space of cells of each dimension is given separately and need not match the invertible cells (flagged, or not complete). *In every dimension:* if only the objects are treated so, (img) fails with the present core (`reviews/what-could-still-go-3a-present-rules-check-2026-12-23.md` V-3). The limits and first structures exist, a map is an equivalence iff it is one on cells, and (eqv) fails. So (cells) does not give it.
 - *Its cases.* A k-cell with k ≥ 2 is an arrow between maps into an object of cells with fixed ends, and an inner gap curries to the last one. So two cases carry the rule: a and b objects, and a and b maps. Neither gives the other as far as I can see. One statement for every type of cells is shorter than two cases, so no clause goes.
 - *Another form,* for maps only: the free arrow with inverse data is contractible, Inv(μ(X; a, b, t, s, s′, l, r) → ⊤). It is a comparison like the others, and (shape) gives (eqv) between maps from it. The case of objects would still need its own rule, so nothing is gained.
 - *Two inverses s, s′* are needed so that the premise is a property.
@@ -166,25 +166,27 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 
 ### Result
 
+*For the present eleven assumptions the table of verdicts is in `reviews/what-could-still-go-3a-present-rules-check-2026-12-23.md`. It agrees with the one here except at (nat), and it adds (unit), (unit-β) and (eqv).*
+
 | Rule or clause | Verdict | By |
 |---|---|---|
 | **(prod) at n ≥ 3** | **goes.** It follows from n = 2 | proof 1 |
 | (prod) at n = 0 | stays (corrected) | model 𝒢, below |
 | (prod) at n = 2 | stays | model 𝒬 |
 | **(nat) at cells** | **goes as a rule.** It is (nat) at maps, read through (shape). It stays as the definition of h_c | proof 2 |
-| (nat) at maps | stays. Without it a first structure is only weakly first | model M1 |
-| (nat-β), (coh-β) | stay, and give no equation between maps or objects that a user sees | model M2 |
-| (tensor) (until 2026-12-23: (lift), (unit) at arrows into a limit, which is equivalent, `arrows-into-limits-as-shapes.md`) | stays. It follows from none of the rules but possibly descent at → | `cells-of-structures.md` §3 |
+| (nat) at maps | stays, but **no model separates it from the present rules.** Uniqueness now comes from (unit). (nat) is needed to write the type of a morphism, and for opaque terms | M1 refutes (unit) as well (`reviews/what-could-still-go-3a-present-rules-check-2026-12-23.md` V-1) |
+| (nat-β), (coh-β), and (unit-β) | stay, and give no equation between maps or objects that a user sees | model M2, and V-2 of the same review |
+| (arrow) (before: (tensor), which is equivalent) | stays. No case j ≥ 1 follows from the other rules and cases | the models 𝒦ₙ, `tensor-rule-independence.md` §1a, `reviews/free-arrow-check-2026-12-23.md` §4 |
 | (cells) | stays | the model 𝒩 of `cells-and-ghost-disks.md` §2.7, ω-categories with marked cells (read) |
 | (img) | stays. In the ω-categories where idempotents split, every other rule holds and a full image gains the retracts of its objects | `img-is-independent.md` (read) |
 | (effective) at ≡ | stays | model M3, gaunt ω-categories |
-| (effective) at → | stays | model M4, (∞,1)-categories with × |
+| (effective) at → | stays | model M5, spaces. (M4 refutes (img) as well, since the core is written on X ⊗ I) |
 | its clause on the ends | stays. **It is the only place where the kernel says that ⟦D¹⟧ is not ⊤** | model M5, spaces |
 | its clause "m is a lift" | **stays, and (universal) at → goes.** Each follows from the other | `cells-and-ghost-disks.md` §3, `descent-is-effectivity.md` §3 |
 | (universal) at → | **goes.** Derived from (effective) with its last clause | `descent-is-effectivity.md` §3 |
 | (eqv), (shape), the base t, coinductive objects, the datum on a carrier | stay, as in §3 | §3 |
 
-So the audit removes two pieces of text and no strength. The operation symbols are then: (prod) at no object and at two, (img), (cells), (universal), (effective).
+So the audit removes two pieces of text and no strength. The operation symbols are then: (prod) at no object and at two, (img), (cells), (effective).
 
 *Correction, 2026-12-23 ("Make the kernel uniform in CaTT style"): **n = 0 stays.** §1.1 reads a point of ⟦Θ⟧ as a map p : ⊤ → X. The sheet of the evening places the points as multimaps x : ( ▸ X). Then ⟦p⟧ is I itself, (shape) at a point says only that an input I can be added and removed, and it says nothing about ⊤. The model 𝒢 of `ordinary-math.md` Theorem 6.4 (families indexed by ℕ, with ⊗ adding degrees) satisfies the present sheet without (prod): ⟦Θ⟧ sits in degree 0, so A ⊗ ⟦Dʲ⟧, the arrow clause, Fib(X), descent, ℕ, the family of all disks D and (cells) are computed in each degree. There I = (pt, ∅, …) is not ⊤. So the assumption about products is (prod) at n = 0 and n = 2. Proof 1 below holds for n ≥ 3, and the rest of the audit is not affected.*
 
@@ -215,7 +217,7 @@ Let c : a → b be a k-cell between multimaps (S₁, …, Sₙ ▸ T) over Γ, �
 
 ### The models
 
-**M1, without (nat).** Take Cat_ω, and interpret the first structure of (X, z, s) as U := ℕ ⊔ ℕ, with z in the first copy and s the successor on both. Let [σ] : U → A send the first copy to the iterates of σ_z, and the second copy also, except that [σ] is the identity if σ is joined to υ. This is a function on the space of structures, since (U, υ) has no automorphisms. So (form), (lift) and (unit), which at this signature is [υ] ≡ 1, hold. (nat) fails at c := [–], and U is not ℕ. All other formers are as usual. So **uniqueness of maps out of a first structure comes from (nat).** (unit) alone gives only one instance of it.
+**M1, without (nat), for the older (unit).** *With the present (unit) this is no model of the other rules: (unit) gives [τ] ≡ h for every morphism h : υ → τ, and here h is free on the second copy. Without the exception for υ below, it is a model of all rules but (unit) (`reviews/what-could-still-go-3a-present-rules-check-2026-12-23.md` V-1).* Take Cat_ω, and interpret the first structure of (X, z, s) as U := ℕ ⊔ ℕ, with z in the first copy and s the successor on both. Let [σ] : U → A send the first copy to the iterates of σ_z, and the second copy also, except that [σ] is the identity if σ is joined to υ. This is a function on the space of structures, since (U, υ) has no automorphisms. So (form), (lift) and (unit), which at this signature is [υ] ≡ 1, hold. (nat) fails at c := [–], and U is not ℕ. All other formers are as usual. So **uniqueness of maps out of a first structure comes from (nat).** (unit) alone gives only one instance of it.
 
 **M2, without (nat-β) or (coh-β).** Both rules state one more cell about a term whose type is all that the other rules know of it.
 - Let Δ := (X, x : ⊤ → X, l : x ≡ x) and c := x. Interpret nat_c(h) as l followed by the usual cell. This has the right type and is natural, so every other rule holds, and nat_c(1) is l, not the unit.
@@ -242,6 +244,16 @@ So they are needed to compute, and that is their reason (`rules-from-wanted-resu
 This is the expected place: it is the rule that gives ΩS¹ ≃ ℤ. The model shows that nothing at → gives it, although A ⊔^≡ is a localisation of A ⊔^→.
 
 **M4, without (effective) at →: (∞,1)-categories with ⊗ := ×.** It is checked for the older text in `reviews/cells-of-structures-design-check-2026-12-23.md` §2. (universal) at → holds in it, since the transport of a fibration over A × I is a map of fibrations.
+
+*With the core of the present sheet, M4 is no model of the other rules.* There Core(Y) is the last X over Y with X ⊗ I → X × I invertible, so in M4 Core(Y) = Y. Then (img) fails: the inclusion of the two points in I is monic, and its full image is I. This costs nothing, since M5 below shows the same independence.
+
+*The other models with the present core* (2026-12-23, "Find what was smuggled into the kernel", argument level, read in `reviews/what-could-still-go-3a-present-rules-check-2026-12-23.md`, and holds):
+- **M5:** every object is a groupoid and ⊗ is ×, so Core(Y) = Y, as it should be. Nothing changes.
+- **M3, and the model where idempotents split:** (effective) at → holds, so (core-grpd) gives that the new core is the old one.
+- **𝒦ₙ** (`tensor-rule-independence.md` §1a): the core is written with I, ⊗, × and maps, which are those of Cat_ω. So it is the core of Cat_ω, also at n = 1, where the proof of (core-grpd) through (tensor) is not available.
+- **𝒩** (`cells-and-ghost-disks.md` §2.7): if X ⊗ I → X × I is invertible, the underlying X is a groupoid, and then all its cells are marked. So the core is the space it was.
+- **𝒬:** I is constant, so X ⊗ I, X × I and the core are computed in each degree.
+- **𝒢:** (prod) at n = 0 fails, and the map X ⊗ I → X × I is made with it. So the core, and with it the types of (img) and (cells), cannot be written before (prod) at n = 0. The model shows that this case does not follow from the rules that can be stated without it.
 
 **M5, spaces: every object a groupoid, ⊗ := ×, ⟦D¹⟧ := ⊤.** This satisfies every rule except one clause.
 - A lax cell is a cell of type ≡, and every map is a fibration. (coh), (eqv), (shape), (lift) at arrows, (prod), (img) and (cells) hold, and so do (universal) and (effective) at ≡, by descent for spaces.

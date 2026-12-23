@@ -91,6 +91,8 @@ Here G(Core S) has as k-cells the closed maps ⟦Dᵏ⟧ → Core S. Core(G S) i
 
 *Why it matters.* If K1 fails, the glued core of (X, S, φ) is not (Core X, Core S, …). Then the semantic component of Img_Gl(ι) is not Img_C(ι_X), so (gen) in Gl has no reason to hold. Its inverse r_B at a closed B would be a closed term with no glued value: the stuck term the question asks about. At B = ⟦Θ⟧ it would reach C5⁺.
 
+*A shorter proof, for the present definition of Core, is M-3 of `reviews/s122-s123-metatheory-check-2026-12-23.md` §3: both sides are groupoids with the same points. It needs no J_k.*
+
 *Argument for K1* [argued, unchecked].
 - *Injective on components, and on homs.* ι : Core S → S is monic (mono, §2C item 5), and so is G(ι), because G preserves limits.
 - *Essentially surjective.* Let c be a closed invertible k-cell of S whose iterated boundaries are invertible, with closed ≡-data. Let J_k be the walking invertible k-disk: the initial model of a k-disk in which every cell is an ≡-entry, a signature with ≡-entries (S105 (f)).

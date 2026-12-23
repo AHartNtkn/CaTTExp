@@ -156,6 +156,8 @@ streams      (X;  hd : X → A;  tl : X → X)                     last
 
 **Extending a carrier.** A last entry may also start from X.N := N ×_P X. Here N → P is a fibration over Γ, and X → P an earlier entry. A point of X.N is a point x of X with a point of the member of N at the image of x. *Example:* A × X, with P a point. Pullback along a fibration preserves colimits, and pullback along other maps need not.
 
+**Sources that are tensors.** In a last signature, a map or cell out of K ⊗ X ⊗ K′, with K and K′ over Γ, is notation for the entry from the list (K, X, K′), and the condition is applied to that entry. *Example:* the last cell of Core(Y), between maps X ⊗ I → X ⊗ I.
+
 **Targets that are limits.** In a first signature one may write an entry into a limit, such as d : S → X × X or d : S → [K, X]. It stands for the entries that such a map consists of: two maps S → X, or one map (S, K ▸ X).
 
 **The core.** "X is a groupoid" is a condition on the arrows of X, that is, on maps *into* X. It can be written in a first signature: every arrow is a cell of type ≡, which ends in X. In a last signature it has to be said by maps out of X: the canonical map X ⊗ ⟦D¹⟧ → X × ⟦D¹⟧ is invertible (chapter 6, §6.9). For the (∞,k)-core with k ≥ 2 no such form is known. It is constructed in another way, from the core and full images (chapter 6, §6.9).
@@ -296,7 +298,7 @@ A normalised oplax functor A ⇝ B is a substitution of A^lax in B, or equivalen
 
 **Which cells exist over A^lax.** Two parallel terms u and v can be joined in several different ways. *Example.* For three composable arrows there are two 2-cells from f ; g ; h to fgh, one through fg and one through gh, and a 3-cell between them. So a cell u → v is given with the set S of simplices that it uses. The condition on S is a finite linear equation, that the sum of the boundaries of the simplices in S is v − u. For each S that satisfies it there is a term **dcoh_S(u, v)**, made with relative coherence (chapter 5, §5.1).
 
-There is no object former A ↦ A^lax for arbitrary objects A.
+For an arbitrary category A and 2-categories as targets, the classifier is a first structure, with one entry for each kind of datum in Bénabou's definition, over the groupoids of chains in A (`notes/literature-rows-written-out.md` §3, unread). It covers monads (A the point) and enriched categories (A indiscrete). For ω-categories as targets no object former A ↦ A^lax is known.
 
 ## 9.9 Filling cells automatically
 

@@ -109,7 +109,7 @@ pub enum Ty {
     /// (notes/kernel-without-marks.md §1.1). B is any type.
     Eqv(TyId, TmId, TmId),
     /// An arrow s →_g t between multimaps s, t of the type B = (X₁, …, Xₙ ▸ Z)
-    /// standing in the inner gap g < n: after the first g inputs (sheet §8,
+    /// standing in the inner gap g < n: after the first g inputs (sheet §5,
     /// Gaps). The last gap g = n is `Arr`. Cells over it stand in the same gap.
     Gap(u32, TyId, TmId, TmId),
 }

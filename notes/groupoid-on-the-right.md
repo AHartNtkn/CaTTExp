@@ -130,7 +130,7 @@ So (C1′) stays, for the results it is kept for (function objects for ×, and n
 
 ## 9. The same at level k ≥ 2 (ledger S108)
 
-*2026-12-23, by the author of this note. Argument level, **unread**. No row of `wanted-results.md` uses it, and nothing rests on it.*
+*2026-12-23, by the author of this note. Argument level. Read in `reviews/wanted-results-literature-check-2026-12-23.md`: **gap D-1** (the family over ℕ in step 1 is not reached by the argument for each i). No row of `wanted-results.md` uses it. Two rows of the literature list do (`wanted-results-literature-compared.md` §2.2).*
 
 > **Proposition D.** Let C have a `grpd_k` datum, k ≥ 1, and let t : (X, ⟦Dʲ⟧, Y ▸ C) with j ≥ k. Then the top cell of t is invertible, in its gap.
 

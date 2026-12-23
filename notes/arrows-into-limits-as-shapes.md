@@ -1,6 +1,6 @@
 # Arrows into a limit: the clause and one statement about shapes
 
-*2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request. It follows R-1 of `reviews/kernel-summary-whole-reading-2026-12-23.md`. Argument level. Consequences read (`reviews/arrows-into-limits-as-shapes-consequences-check-2026-12-23.md`, C-1 to C-3 applied). §§2 and 4 unread. The decision about the sheet belongs to "Make the kernel uniform in CaTT style". I = ⟦D¹⟧. f ; g is f first.*
+*2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request. It follows R-1 of `reviews/kernel-summary-whole-reading-2026-12-23.md`. Argument level. Read (`reviews/arrows-into-limits-as-shapes-check-2026-12-23.md`: both directions right, A-1 and A-2 repaired, P-1 to P-5 applied). Consequences read (`reviews/arrows-into-limits-as-shapes-consequences-check-2026-12-23.md`, C-1 to C-3 applied). §§2 and 4 unread. The decision about the sheet belongs to "Make the kernel uniform in CaTT style". I = ⟦D¹⟧. f ; g is f first.*
 
 ## 0. Result
 
@@ -8,7 +8,7 @@
    ```
    (pairs)   k, j ≥ 1   ⟹   Inv( c_{k,j} : ⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ )
    ```
-   The strength is carried by k = 1 or j = 1. The other pairs follow (§3.4).
+   The strength is carried by k = 1 (P-4). The other pairs follow (§3.4).
    - The direction clause ⇒ (pairs) uses the clause only at globular cones (§2).
    - The direction (pairs) ⇒ clause gives the clause at every cone, at every k, at entries of type → and ≡, and in both gap positions (§3).
 2. **The restrictions that the clause states come out by themselves in the shape form** (§4). These are: no `grpd_k` datum on the carrier, a cell entry with source X, and shapes standing together. Where they fail, the derivation produces either nothing or the correct description, which in the `grpd_k` case includes Inv of the carrier component. It never produces a false one, and no exclusion is written.
@@ -26,6 +26,8 @@
 
 The boundary of the one top generator (top_k, top_j) is the type of the total cell of the chain of a k-cell and a j-cell. This is the type A_T of the operation case of the coherence rule (§2, and §8 for a planar chain), at the generic substitution. The lower generators are those of the boundary ∂(k, j) := ∂Dᵏ ⊗ Dʲ ∪ Dᵏ ⊗ ∂Dʲ.
 
+*P-2:* define Q_{k,j} by reading A_T back into the context, generator by generator in order of dimension. Then the boundary of each generator is literally a term over the earlier ones, and σ types literally.
+
 ⟦Dᵏ ⊗ Dʲ⟧ := ⟦Q_{k,j}⟧ is its first structure (sheet §6, (shape)).
 
 **The map.** c_{k,j} := rec_σ : ⟦Q_{k,j}⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧. Here σ sends (a, b) to the cell a ⊗ b. That is the universal multimap m : (⟦Dᵏ⟧, ⟦Dʲ⟧ ▸ ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧) applied to the generic cells a and b, which (shape) gives. It is a coherence over the planar tree with the two vertices a and b (sheet §8, "f ∘ ⟪L, g, R⟫"). Its type is the type of (a, b) in Q_{k,j}, because the coherence rule's value for it is a ⊗ b in 𝔉, which is how Steiner's formula is computed. So σ is a structure, and c_{k,j} is a closed term: it has no arity.
@@ -38,7 +40,7 @@ Fix j ≥ 1 and a generic object Z. Let Δ_j be the **globular cone** on Z:
 - then r : x⁻_{j−1} → x⁺_{j−1}.
 These are cell entries with source W, between maps W → Z, so the last entry has source X = W and the cone has no datum. By (lift) for maps and (shape), a map V → ∀Δ_j is a j-cell between maps V → Z, so ∀Δ_j ≃ [⟦Dʲ⟧, Z].
 
-1. *Arrows into ∀Δ_j.* Take W := ⊤. By (shape), an arrow f → f′ : ⊤ → ∀Δ_j is a map I → ∀Δ_j. By (lift) for maps and the line above, that is a j-cell between maps I → Z, which is a multimap (I, ⟦Dʲ⟧ ▸ Z), which is a map I ⊗ ⟦Dʲ⟧ → Z.
+1. *Arrows into ∀Δ_j.* Take W := ⊤. This uses (A1) to identify ⊤ ⊗ I with I. Alternatively, take W to be the empty list (P-1). By (shape), an arrow f → f′ : ⊤ → ∀Δ_j is a map I → ∀Δ_j. By (lift) for maps and the line above, that is a j-cell between maps I → Z, which is a multimap (I, ⟦Dʲ⟧ ▸ Z), which is a map I ⊗ ⟦Dʲ⟧ → Z.
 2. *The clause, applied j times.* At the cone Δ_j with its last entry r, the clause says that such an arrow is a pair (κ, m): an arrow κ into ∀(Δ_j minus r) and m : ∂(κ, r). The cone Δ_j minus r is again globular, with last entry x⁺_{j−1}. So the clause applies again to κ, and so on down to the points. The data collected are exactly a cell of Z for each generator of Q_{1,j}, with the types of Q_{1,j}. At each step ∂(κ, r) is A_T at the chain of an arrow and a cell of dimension i, which is the type of the generator (c, top_i). So arrows f → f′ : ⊤ → ∀Δ_j are the structures of Q_{1,j} in Z.
 3. *The composite is precomposition with c_{1,j}.* The bijection of step 2 sends λ to (λ ; p, mv(λ ; υ_r)). At each generator it reads the cell of λ at the cell (c, b) of I ⊗ ⟦Dʲ⟧. That is λ ∘ c_{1,j} on generators, and by (unit) for ⟦Q_{1,j}⟧ the two are ≡.
 4. *Inv.* So precomposition with c_{1,j} identifies the maps I ⊗ ⟦Dʲ⟧ → Z with the maps ⟦Q_{1,j}⟧ → Z, naturally in Z, by the terms [κ, m] and the cells of (lift) and (unit) at the clause.
@@ -63,7 +65,7 @@ Let f, f′ : W → U.
    - The restriction to {0, 1} ⊗ ⟦Dʲ⟧ is f ; υ_r and f′ ; υ_r.
    - The restriction to I ⊗ ∂⟦Dʲ⟧ is u and v at the Δ₀-structure on (W, I). By the cells h_u and h_v of the morphism that joins that structure to κ ; υ₀, these are ≡ to κ ; u[υ₀] and κ ; v[υ₀]. These are the moves of the sheet, and they come here from the morphism program, not from a new computation.
 3. *Use (pairs).* By Inv(c_{1,j}), maps I ⊗ ⟦Dʲ⟧ → H are maps ⟦Q_{1,j}⟧ → H. The boundary ∂(1, j) corresponds to the context of the lower generators. The part {0, 1} ⊗ ⟦Dʲ⟧ is ⟦Dʲ⟧ ⊔ ⟦Dʲ⟧, because – ⊗ ⟦Dʲ⟧ preserves coproducts (C-3 of the consequences check). The rest is by induction on j with c_{1,i}, i < j, and because I ⊗ – and – ⊗ ⟦Dʲ⟧ preserve pushouts (they are left adjoints, by the residuals). ⟦Q_{1,j}⟧ is ⟦∂Q_{1,j}⟧ with one cell attached, by (lift) and (unit) at a first structure whose last entry is a cell. So, relative to the given boundary, such a map is one cell of the type of the top generator. That type is A_T at the chain of κ and r, with the faces just described, which is ∂(κ, r).
-4. *The terms.* [κ, m] := the lift of the structure on (W, I) whose Δ₀-part is given by κ and whose r-part is the transport of m along c_{1,j}⁻¹.
+4. *The terms.* [κ, m] := the lift, moved along the end cells (P-3), of the structure on (W, I) whose Δ₀-part is given by κ and whose r-part is the transport of m along c_{1,j}⁻¹.
    - [κ, m] ; p ≡ κ is (unit) at Δ₀.
    - mv([κ, m] ; υ_r) ≡ m is the cell c_{1,j}⁻¹ ; c_{1,j} ≡ 1 of Inv, after the moves of step 2.
    - The clause's (unit), [λ ; p, mv(λ ; υ_r)] ≡ λ, is (unit) for maps on (W, I) together with c_{1,j} ; c_{1,j}⁻¹ ≡ 1.
@@ -76,13 +78,15 @@ Let r's shape stand in the gap before X, and κ in the gap before W. The multima
 
 ### 3.3 Entries of type ≡
 
-Let r : u ≡ v. The value at r is a cell of type ≡, which is a map out of the free invertible j-cell ⟦Jʲ⟧, with its boundary.
-- I ⊗ ⟦Jʲ⟧ is a pushout of I ⊗ (disks), since I ⊗ – preserves colimits. In it the generator (c, top) is invertible by (INV-fac) of §11, because top is invertible and of hom-dimension ≥ 1.
-- So the same steps give m of type ≡, using c_{1,i} for i ≤ j. As in `canonicity-new-kernel-assembled.md` §17.2, the premise is a path between maps, which needs only i < j.
+Let r : u ≡ v. *Repaired after A-1 of `reviews/arrows-into-limits-as-shapes-check-2026-12-23.md`. The first version wrote ⟦Jʲ⟧ as a finite colimit of directed disks, which is wrong, because its inverse data are again of type ≡.*
+- The value at r is a cell of type ≡ between two maps ⟦Q_{1,j−1}⟧ → H, by c_{1,j−1}. These two maps are the r-ends u and v at the structure on (W, I), read through c_{1,j−1}.
+- A cell of type ≡ between two such maps is given generator by generator. This is the change of structure along a morphism of ⟦Q_{1,j−1}⟧-structures whose map at the carrier is h_X = 1, and whose components are the cells at the generators.
+- At the generators of the boundary, the components are fixed by κ and by f ; υ_r, f′ ; υ_r. The only free generator is (c, top_{j−1}). Its component is a cell of type ≡ with the type ∂(κ, r).
+- So this uses c_{1,i} for i < j only, and not (INV-fac). It agrees with `canonicity-new-kernel-assembled.md` §17.2, where the premise is a path between maps.
 
 ### 3.4 Every k
 
-The clause at k-cells, or (higher) of §11, follows from the clause at k = 1 for entries of every dimension (`reviews/cells-of-structures-design-check-2026-12-23.md` §1.2, read). That proof uses only pushouts, I ⊗ – and – ⊗ ⟦Dʲ⟧ preserving them, and the coherence rule. The same induction shows that (pairs) at (1, j) and (j, 1) gives (pairs) at every (k, j). So (pairs) can be stated for all k, j ≥ 1 as one statement, and the instances with k, j ≥ 2 are redundant, as for (prod).
+The clause at k-cells, or (higher) of §11, follows from the clause at k = 1 for entries of every dimension (`reviews/cells-of-structures-design-check-2026-12-23.md` §1.2, read). That proof uses only pushouts, I ⊗ – and – ⊗ ⟦Dʲ⟧ preserving them, and the coherence rule. The same induction shows that (pairs) at (1, j) for all j gives (pairs) at every (k, j), including (k, 1) (P-4). So k = 1 alone carries the strength. So (pairs) can be stated for all k, j ≥ 1 as one statement, and the instances with k, j ≥ 2 are redundant, as for (prod).
 
 ### 3.5 Every limit
 
@@ -94,11 +98,11 @@ The clause states three restrictions. In the derivation of §3 none of them is a
 
 | Restriction of the clause | In the shape form |
 |---|---|
-| **No `grpd_k` datum on the carrier** | Step 1 makes an arrow into U a Δ-structure on (W, I). The datum is an entry of Δ, so the structure has to carry Inv(ev_k) on the cylinder's carrier component. The derived description therefore includes Inv of the carrier component in the dimensions the datum names. This is exactly the fix of `cells-and-fib-soundness.md` §1.3. For Core([I, A]) it refuses a non-invertible square, which is why the sheet excludes the datum. The shape form needs no exclusion: it derives the right statement. |
-| **Cell entry with source X itself** | With a source S(X) = A × X, N ×_P X or \|X\|, step 1 still holds: the value at r is a j-cell between multimaps out of S(W ⊗ I). Step 2 fails, because S(W ⊗ I) is not (something) ⊗ I ⊗ ⟦Dʲ⟧, so c_{1,j} has nothing to act on. The shape form then says what (lift) at k = 0 says, which is true, and no more. The clause had to exclude this case by hand, and the second version of the rule, which did not, was unsound (`theorem-r-proof.md` §4.13). |
+| **No `grpd_k` datum on the carrier** | *Corrected after A-2.* The datum is Inv(ev_k) of the carrier itself, so the cylinder's carrier W ⊗ I carries no Δ-structure unless it has the datum. So neither (lift) nor (unit) applies in step 1, and **the shape form derives nothing there.** That is still "the correct value or nothing", and no exclusion has to be written. The sheet's exclusion marks the same case: there the clause would be false. (The description of `cells-and-fib-soundness.md` §1.3, with Inv of the carrier component, is a separate statement. It is not derived here.) |
+| **Cell entry with source X itself** | With a source S(X) = A × X or N ×_P X (P-5: \|X\| is not a linear source, so it is not a case), step 1 still holds: the value at r is a j-cell between multimaps out of S(W ⊗ I). Step 2 fails, because S(W ⊗ I) is not (something) ⊗ I ⊗ ⟦Dʲ⟧, so c_{1,j} has nothing to act on. The shape form then says what (lift) at k = 0 says, which is true, and no more. The clause had to exclude this case by hand, and the second version of the rule, which did not, was unsound (`theorem-r-proof.md` §4.13). |
 | **Shapes standing together** (κ after W and r after X, or both before) | If r's shape and I are separated by an input, the multimap is (…, ⟦Dʲ⟧, …, W, I, …) or the mirror, and no c applies. The description stays the true one of step 1. |
 
-So the shape form is **correct for every last structure without case distinctions**. The clause is its specialisation to the cases where the description simplifies. That is the strong point the coordinator asked about, and it holds.
+So the shape form is **correct for every last structure without case distinctions**: it gives the correct description or nothing. The clause is its specialisation to the cases where the description simplifies. That is the strong point the coordinator asked about, and it holds.
 
 ## 5. The two forms compared
 
@@ -130,11 +134,11 @@ CaTT has one rule, coherences over pasting contexts, and every other kernel rule
 ### 5.4 What the shape form costs
 
 - The clause's description of arrows is no longer primitive. Users see it as a derived rule in §11 with the same name, so the surface does not change.
-- (pairs) needs Q_{k,j} to be recognised. With the convention "one statement for all k, j ≥ 1, with k = 1 or j = 1 carrying the strength", this is a single function of (k, j).
+- (pairs) needs Q_{k,j} to be recognised. With the convention "one statement for all k, j ≥ 1, with k = 1 carrying the strength", this is a single function of (k, j).
 
 ## 6. For the sheet, if adopted
 
-- §6: replace "Arrows into a limit" by (pairs) among the operation symbols (§5), with the line "The strength is in k = 1 or j = 1. The other pairs are derived (§11)".
+- §6: replace "Arrows into a limit" by (pairs) among the operation symbols (§5), with the line "The strength is in k = 1. The other pairs are derived (§11)".
 - §8: "Pairs of shapes (derived)" becomes the rule, stated for disks. For pasting shapes in general it remains derived, by the same induction.
 - §11: add "(lift) and (unit) at arrows into a limit" with the proof of §3, and keep (higher).
 - §10: the trusted base loses the computation of ∂(κ, r).

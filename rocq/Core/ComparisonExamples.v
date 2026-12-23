@@ -138,3 +138,28 @@ Example former_ok : checks name TG 40 DH Hhat goal = true. Proof. vm_compute. re
    at the diagonal it is not the type of the value *)
 Definition goal' := eqv (o (ob (v 1)) (v 1)) (tm_ (v 0) (v 1) (v 2) (H_ (v 0) (v 3))) (v 4).
 Example former_wrong : (check_ty name TG (check_premises name TG 40) DH goal', checks name TG 40 DH (Hhat_at goal') goal') = (true, false). Proof. vm_compute. reflexivity. Qed.
+
+(* When both translations keep F and H, the value needs no head V: it is built from the
+   entries (notes/comparing-translations.md §5). At the diagonal T(y) ≡ y for every
+   y : F X → X, since the comparison of F is refl there up to (coh-β) ([V_]). So a cell
+   h ≡ h′ gives T(H(X, h)) ≡ H(X, h′), by contracting it ([kept_at]). At h′ := T h this is the
+   value. No step looks at what H is, so any term over (X, h) can stand in its place. *)
+Definition Fhb x := via rule_ true P0 [2] (e (ob (v 0)) (ob (v 1))) (ctx [star]) (e (v 0) (v 0)) (args [ob (v 0)]) (args [x]).
+Definition Loops := ctx [star; e (v 0) (v 0); eqv (e (v 0) (v 0)) (v 1) (rf star (v 0)); star; e (v 3) (v 3); eqv (e (v 3) (v 3)) (v 4) (rf star (v 3)); o (v 0) (v 3)].
+Definition V_ x y := c_ Loops (eqv (o (v 0) (v 3)) (tr1 (v 0) (v 0) (v 1) (v 3) (v 3) (v 4) (v 6)) (v 6))
+  (args [ob x; Fh x x (r_ x); Fhb x; x; r_ x; rf (e x x) (r_ x); y]).
+Definition back_ x y := c_ S3 (eqv (o (v 0) (v 1)) (v 3) (v 2)) (args [ob x; x; tm_ x x (r_ x) y; y; V_ x y]).
+Definition Hx := o (ob (v 0)) (v 0).
+Definition W := ctx [star; Hx; Hx; eqv Hx (v 1) (v 2)].
+Definition kept_at (u : Tm name -> Tm name) s := via rule_ false W [3] (eqv Hx (tm_ (v 0) (v 0) (r_ (v 0)) (u (v 1))) (u (v 2))) S3 (eqv (o (v 0) (v 1)) (v 2) (v 3))
+  (args [ob (v 0); v 0; tm_ (v 0) (v 0) (r_ (v 0)) (u (v 1)); u (v 1); V_ (v 0) (u (v 1))]) (args s).
+Definition kept u := via rule_ false DH [2; 5] (eqv (o (ob (v 1)) (v 1)) (tm_ (v 0) (v 1) (v 2) (u (v 0) (v 3))) (u (v 1) (v 4))) S3 (eqv (o (v 0) (v 1)) (v 2) (v 3))
+  (args [ob (v 0); v 0; tm_ (v 0) (v 0) (r_ (v 0)) (u (v 0) (v 1)); u (v 0) (tm_ (v 0) (v 0) (r_ (v 0)) (v 1));
+         kept_at (u (v 0)) [v 0; v 1; tm_ (v 0) (v 0) (r_ (v 0)) (v 1); back_ (v 0) (v 1)]]) (ids 6).
+Definition kept_ty (u : Tm name -> Tm name -> Tm name) := eqv (o (ob (v 1)) (v 1)) (tm_ (v 0) (v 1) (v 2) (u (v 0) (v 3))) (u (v 1) (v 4)).
+Example diagonal_unit : chk (ctx [star; Hx]) (V_ (v 0) (v 1)) (eqv Hx (tm_ (v 0) (v 0) (r_ (v 0)) (v 1)) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+Example kept_ok : chk DH (kept H_) (kept_ty H_) = true. Proof. vm_compute. reflexivity. Qed.
+(* and at H(X, H(X, h)), as one term *)
+Example kept_twice : let u x h := H_ x (H_ x h) in chk DH (kept u) (kept_ty u) = true. Proof. vm_compute. reflexivity. Qed.
+(* refused when the sides are different terms *)
+Example kept_wrong : chk DH (kept H_) (kept_ty (fun x h => H_ x (H_ x h))) = false. Proof. vm_compute. reflexivity. Qed.

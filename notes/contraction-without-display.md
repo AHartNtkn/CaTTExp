@@ -92,4 +92,4 @@ So a longer list is a convenience and adds no strength. In particular the differ
 
 Both can occur in one context. This does not show that the terms are not derivable by a detour. It shows that the choice is not a matter of order, so the display of C stays.
 
-**What the kernel should check.** On the sheet C is a set of entries of type ≡. In Rocq it is a list, and the row does not look at it (S132). An entry that is not of type ≡ does change the result: of two variables joined by a cell, a marked one stays. The row should ask that the list is increasing and that each entry on it has type ≡. Then lists and sets C correspond one to one.
+**What the kernel checks.** On the sheet C is a set of entries of type ≡. In Rocq it is a list, and the row did not look at it (S132, closed). An entry that is not of type ≡ does change the result: of two variables joined by a cell, a marked one stays. The row now asks that the list is increasing and that each entry on it has type ≡ (`listed`). Then lists and sets C correspond one to one.

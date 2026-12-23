@@ -34,7 +34,7 @@
    Core/GrpdSeesDefinitions.v. At an index with no data they are the rows here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.CellsNatural Core.ContractShapes Core.ContractDualSide Core.ContractDuality.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Registry Core.Cells Core.CellsTyped Core.ContractInduction Core.Contract Core.ContractNatural Core.ContractTable Core.ContractDeep Core.Brep Core.BrepNatural Core.Multimap Core.MultimapNatural Core.Structures.
+From CaTTExp Require Import Core.Variables Core.ContractRun Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Registry Core.Cells Core.CellsTyped Core.ContractInduction Core.Contract Core.ContractNatural Core.ContractTable Core.ContractDeep Core.Brep Core.BrepNatural Core.Multimap Core.MultimapNatural Core.Structures.
 Import ListNotations.
 
 Section Natural.
@@ -242,8 +242,8 @@ Proof.
     unfold ix. rewrite map_via_ix, mD, mA, mdisk, m_ext, mP, mbase, (proj2 (generic_fixed m kept A)), mpat, m_subx, <- (CellsNatural.map_boundary m kept), mbase, m_var. reflexivity.
   - unfold ix, via_ix. cbn [coh_rows_with]. rewrite con. cbn beta iota zeta. rewrite kap, rho.
     assert (ns : eqb_ty K same A star = false) by reflexivity.
-    assert (lA : last_gaps A = true) by (unfold A; cbn [last_gaps]; exact (ContractDualSide.proper_last R pR)).
-    rewrite (proj1 (proj2 (proj2 (eqb_refl K same same_refl)))), (proj1 (eqb_refl K same same_refl)), ns, lA, isp. reflexivity.
+    pose proof (listed_one (ind_ctx cell P B a A) (S (len P)) B a (var (len P)) (lookup_up _ _ _ _ (lookup_top (extend P B) _))) as lC. change [S (len P)] with (ind_labels P) in lC.
+    rewrite (proj1 (proj2 (proj2 (eqb_refl K same same_refl)))), (proj1 (eqb_refl K same same_refl)), ns, lC, isp. reflexivity.
   - cbn [arity]. unfold ind_ctx, motive_ctx. cbn [len]. rewrite lP. lia.
 Qed.
 (* The generic whiskering at level k is fixed by the map, with its type, which has no → above ≡ *)

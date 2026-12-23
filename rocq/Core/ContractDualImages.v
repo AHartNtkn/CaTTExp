@@ -149,7 +149,16 @@ Proof.
   intros found. unfold coh_rows in found. destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found.
   destruct (full_contraction cell D) as [[[G k] l]|]; [|discriminate]. destruct (_ && _); [|discriminate]. injection found as <-. now split.
 Qed.
-Lemma via_row co D ls A G0 k l P B b r : contraction cell (marked ls) D = Some (G0, k, l) -> subst_ty A k = subst_ty B r -> is_star A = false -> last_gaps A = true -> is_pattern cell same P b = true ->
+(* A pattern of this table is a coherence of the globular rule, whose types are in the last gap *)
+Lemma pattern_last P b B : ok_tm P b B -> is_pattern cell same P b = true -> last_gaps B = true.
+Proof.
+  intros d pat. destruct b as [| |c ix s]; try discriminate pat. unfold is_pattern, is_plain in pat. apply andb_true_iff in pat as [pat _]. apply (same_name_sound K T) in pat. subst c.
+  inversion d as [| |? ? ? r ? found _ _]; subst. rewrite rows in found. rewrite last_subst. unfold coh_rows in found.
+  destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found. cbn [coh_rows_with] in found. destruct (full_contraction cell D) as [[[G k] l]|]; [|discriminate]. destruct (_ && _) eqn:tests; [|discriminate]. injection found as <-. cbn [result].
+  apply andb_true_iff in tests as [_ tests]. apply andb_true_iff in tests as [_ tests]. apply andb_true_iff in tests as [e tests]. apply (eqb_sound K same (same_name_sound K T)) in e.
+  do 5 (apply andb_true_iff in tests as [_ tests]). unfold side in tests. apply andb_true_iff in tests as [l_ _]. now rewrite <- e, last_subst in l_.
+Qed.
+Lemma via_row co D ls A G0 k l P B b r : contraction cell (marked ls) D = Some (G0, k, l) -> subst_ty A k = subst_ty B r -> is_star A = false -> listed D ls = true -> is_pattern cell same P b = true ->
   coh_rows cell same (via_name co) (via_ix D ls A G0 P B b r) = Some (let given := [is_ty D A; is_sub G0 k D; is_sub G0 r P; is_tm P b B] in
     if co then {| premises := given; arity := G0; result := eqv (subst_ty A k) (former (cell (via_name false)) (via_ix D ls A G0 P B b r) k) (subst_tm b r) |} else {| premises := given; arity := D; result := A |}).
 Proof.
@@ -165,7 +174,7 @@ Proof.
   { destruct ix as [|D ls [| |A [|G0 [|? ?] [|P [|? ?] [| |B [| | |b [| | | |q [| | | |]]|]| |]| | |]| | |]| |]| | |]; try (exfalso; discriminate found). now exists D, ls, A, G0, P, B, b, q. }
   destruct get as [D [ls [A [G0 [P [B [b [q ->]]]]]]]].
   unfold coh_rows, via_ix in found. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found. destruct (contraction cell (marked ls) D) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _) eqn:tests; [|discriminate].
-  apply andb_true_iff in tests as [t1 tests]. apply andb_true_iff in tests as [t2 tests]. apply andb_true_iff in tests as [sA pat]. apply andb_true_iff in pat as [lA pat].
+  apply andb_true_iff in tests as [t1 tests]. apply andb_true_iff in tests as [t2 tests]. apply andb_true_iff in tests as [sA pat]. apply andb_true_iff in pat as [lC pat].
   apply (eqb_sound K same (same_name_sound K T)) in t1, t2. subst G. assert (sA' : is_star A = false) by (now destruct A). clear sA.
   set (ix := via_ix D ls A G0 P B b q). change (d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub q d_nil))))))) with ix in found.
   injection found as er. assert (pr : premises r = [is_ty D A; is_sub G0 k D; is_sub G0 q P; is_tm P b B]) by (rewrite <- er; now destruct co).
@@ -175,6 +184,7 @@ Proof.
     inversion all' as [|? ? _ b2]; subst. inversion b2 as [|? ? q1 b3]; subst. inversion b3 as [|? ? q2 b4]; subst. inversion b4 as [|? ? q3 b5]; subst. inversion b5 as [|? ? q4 _]; subst. inversion q1; subst. inversion q2; subst. inversion q3; subst. inversion q4; subst. repeat split; assumption. }
   destruct parts_ as [[[[[[[[[[[wD' tA'] wG'] dk] dk'] dq'] wP'] db'] db] tA] wG] dq].
   pose proof (contraction_dual cell T name_refl sides name_of name_of_cell terms solid_terms _ D G0 k l c (typed_all_fine T sides _ _ _ dk)) as c'.
+  assert (lA : last_gaps A = true) by (rewrite <- (last_subst A k), t2, last_subst; exact (pattern_last P b B db pat)).
   destruct (pattern_form P b B db pat) as [ixb [s eb]]. rewrite eb in db'.
   set (P1 := arity_of ixb). set (B1 := result_of ixb). set (q1 := compose s (D_sub q)). set (b1 := former (cell plain_name) ixb (ids (len P1))).
   assert (pat1 : (ok_ctx P1 * ok_tm P1 b1 B1 * ok_sub (D_ctx P) s P1 * (D_ty B = subst_ty B1 s))%type).
@@ -186,7 +196,8 @@ Proof.
   assert (types_eq : subst_ty (D_ty A) (D_sub k) = subst_ty B1 q1).
   { rewrite <- map_subst, t2, map_subst, eB. apply assoc. rewrite (sub_length T _ _ _ ds). apply (ty_scope K T _ _ (typed_type K T _ _ _ wP1 db1)). }
   assert (sA1 : is_star (D_ty A) = false) by (destruct A as [|? ? ? []|]; try discriminate; rewrite ?step_arr, ?step_gap, ?step_eqv; now destruct (back _)).
-  assert (lA1 : last_gaps (D_ty A) = true) by (rewrite dual_last; exact lA).
+  assert (lA1 : listed (D_ctx D) ls = true).
+  { rewrite <- lC. apply listed_same; [apply map_len|]. intros x. unfold eqv_entry. rewrite map_lookup_all. destruct (lookup D x) as [[|? ? ? [|]|]|]; cbn [option_map]; rewrite ?step_arr, ?step_gap, ?step_eqv; try reflexivity; now destruct (back _). }
   assert (pat1 : is_pattern cell same P1 b1 = true).
   { unfold is_pattern, b1. unfold is_plain. rewrite name_refl. cbn [andb]. apply (eqb_refl K same name_refl). }
   set (iv := via_ix (D_ctx D) ls (D_ty A) (D_ctx G0) P1 B1 b1 q1).

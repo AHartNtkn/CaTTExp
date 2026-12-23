@@ -389,13 +389,13 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 
 **What is implemented.** No program checks the whole kernel yet. *Rocq* is `rocq/Core/`. "Yes" means that the rule is in its one table, `Core/Kernel.v`, for which substitution and uniqueness of types are proved. "Own table" means that a file states the rule over a table of its own, which is not joined yet. *Native* is `checker/`, which is not proved. The status of every rule, with the owner of what is left, is in `notes/rocq-kernel-against-sheet.md` and ledger S86 for Rocq, and in ledger S94 for the native checker.
 
-The types of `rocq/Core/` do not record the gap of a cell between multimaps, so its table accepts the interchange of §5 in both directions, which is false in Cat_ω (ledger S127). The kernel on this sheet records the gap.
+The types of `rocq/Core/` record the gap of a cell between multimaps, as here (§5). Some rules are given at the last gap only (ledger S127 lists them).
 
 | Rules | Rocq | Native |
 |---|---|---|
 | §§1–2: syntax, (coh) | yes; the index of a coherence also stores Γ₀, its order and A₀, which (Δ, A) determine | yes |
-| §4: (coh′), (coh-β), (eqv) | yes; (eqv) between objects, cells and multimaps, not in a gap | yes |
-| §5: multimaps, coherences over planar trees | yes at dimension 2, without gaps or the input word; a multimap is a map out of a list of objects, and planar substitution is still a head of its own | cells in every gap |
+| §4: (coh′), (coh-β), (eqv) | yes; (eqv) between objects, cells and multimaps, in the last gap | yes |
+| §5: multimaps, coherences over planar trees | yes: maps in every dimension of the trees, and cells in every gap by the input word, one gap at each vertex; not yet a context where two vertices share an object; a multimap is a map out of a list of objects, and planar substitution is still a head of its own | cells in every gap |
 | §6: signatures, (form), (lift) | yes, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; sources N ↓ X and X ↓ N, with the arrow not in a planar gap; the test on places is an earlier form | first slices |
 | §6: (unit), (unit-β), (nat), (nat-β) | yes, by contraction, for these signatures; (nat) for first structures, with a syntactic test on C | first slices |
 | §6: coinductive objects | one example, streams | no |

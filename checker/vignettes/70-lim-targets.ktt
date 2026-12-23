@@ -2,7 +2,10 @@
 -- first signature an entry n : (S⃗ ▸ T) whose target T is `lim` and not a
 -- carrier stands for the entries of a map into T: A\F gives (A, S⃗ ▸ F) and
 -- n := [it], F/A gives (S⃗, A ▸ F), and a last Δ′ with one source S gives
--- Δ′'s entries at W := S, named n_e, with n := their lift.
+-- Δ′'s entries at W := S, named n_e, with n := their lift. A leg into an
+-- object over Γ is no entry: it is the display p (review L-1). A cell
+-- between maps into a residual is the free arrow n_arr with I := ⟦D¹⟧ in
+-- its gap and the ends n_0, n_1; into a last Δ′, a cell n_e for each leg.
 import "prelude.ktt"
 let top := Lim{ | }
 check "a map into A\\X is an entry (A, S ▸ X)" (A : *) : * := First{ (X : *) (z : top -> X) (d : X -> lres(A, X)) }
@@ -12,5 +15,15 @@ check "into a last Δ′: a pair of maps into X" : * := First{ (X : *) (z : top 
 check "the expanded entries can be named" : * := First{ (X : *) (z : top -> X) (d : X -> Last{ (W : *) (l : W -> X) (r : W -> X) }) (c : d_l == d_r) }
 let P (X : *) := Last{ (W : *) (l : W -> X) (r : W -> X) }
 check "the entry is the lift of its legs" : * := First{ (X : *) (z : top -> X) (d : X -> P(X)) (c : comp(d, ups(P(X); l)) == d_l) }
-fail "a leg into an object over Γ is the map to B, so a later leg into X needs its o cell" (A : *) : * := First{ (X : *) (d : X -> Last{ (W : *) (l : W -> A) (r : W -> X) }) }
+fail "a leg into an object over Γ is not an entry (review L-1 a)" (A : *) : * := First{ (X : *) (z : top -> X) (d : X -> Last{ (W : *) (l : W -> A) (r : W -> X) }) (o : comp(d_r, d_l) == d_l) }
+check "over B it is p, and only d_r is an entry (review L-1 b)" (B : *) (b0 : top -> B) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (d : X -> Last{ (W : *) (l : W -> B) (r : W -> X) }) (od : comp(d_r, p) == p) }
+check "d_l is p" (B : *) (b0 : top -> B) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (d : X -> Last{ (W : *) (l : W -> B) (r : W -> X) }) (od : comp(d_r, p) == d_l) }
+fail "a leg into an object other than B is refused" (B A : *) (b0 : top -> B) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (d : X -> Last{ (W : *) (l : W -> A) (r : W -> X) }) }
+check "a cell between maps into A\\X is the free arrow after S, with its two ends" (A : *) : * := First{ (X : *) (z : top -> X) (u : X -> lres(A, X)) (v : X -> lres(A, X)) (c : u -> v) }
+check "into X/A, before S" (A : *) : * := First{ (X : *) (z : top -> X) (u : X -> rres(X, A)) (v : X -> rres(X, A)) (c : u ->[0] v) }
+check "the pieces are named n_arr, n_0, n_1" (A : *) : * := First{ (X : *) (z : top -> X) (u : X -> rres(X, A)) (v : X -> rres(X, A)) (c : u -> v) (e : c_0 == c_0) }
+fail "n_arr is (X, I, A ▸ X)" (A : *) : * := First{ (X : *) (z : top -> X) (u : X -> rres(X, A)) (v : X -> rres(X, A)) (c : u -> v) (e : c_arr == u) }
+check "nested residuals" (A B : *) : * := First{ (X : *) (z : top -> X) (u : X -> lres(A, lres(B, X))) (v : X -> lres(A, lres(B, X))) (c : u -> v) }
+check "a cell between maps into a last Δ′: a cell for each leg" : * := First{ (X : *) (z : top -> X) (u : X -> P(X)) (v : X -> P(X)) (c : u -> v) (e : c_l == c_l) }
+check "the leg given by p has no cell" (B : *) (b0 : top -> B) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (u : X -> Last{ (W : *) (l : W -> B) (r : W -> X) }) (ou : comp(u_r, p) == p) (v : X -> Last{ (W : *) (l : W -> B) (r : W -> X) }) (ov : comp(v_r, p) == p) (c : u -> v) (oc : mv(whiskR(c_r, p), ou, ov) == id2(p)) }
 check "the lift of the expanded signature" (A B : *) (b : (A, B |> B)) : First{ (X : *) (d : X -> lres(A, X)) } -> B := liftS(First{ (X : *) (d : X -> lres(A, X)) }; B, b; X)

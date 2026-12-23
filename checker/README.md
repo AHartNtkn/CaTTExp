@@ -196,9 +196,13 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   whose target is `lim` and not a carrier is notation: A\F gives an entry
   (A, S⃗ ▸ F), F/A gives (S⃗, A ▸ F), and a last Δ′ with one source gives
   its entries at W := S, named `n_e`; n itself is bound to the curried map
-  or the lift (vignette 70). Not yet: cells over X whose
-  ends are composites, the surface `X : * over B`, and cell entries with
-  `lim` targets.
+  or the lift. A leg into an object over Γ is no entry: it is the display
+  p of a carrier over that object. A cell between maps into a residual is
+  the free arrow `n_arr` with I := ⟦D¹⟧ in its gap and its ends `n_0`,
+  `n_1` (n is the moved cell); into a last Δ′ of operations it is a cell
+  `n_e` for each leg not given by p (vignette 70). Not yet: cells over X whose
+  ends are composites, the surface `X : * over B`, and cells between maps
+  into a last Δ′ that has cells.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

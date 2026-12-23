@@ -1,6 +1,6 @@
 # The kernel with a fixed list of marks
 
-*2026-12-23, ledger S97. By "Find what was smuggled into the kernel". Follows item 6 of `reviews/kernel-smuggling-review-2026-12-22.md`. Argument level, **unchecked**. The spec is not changed yet: §6 has the text to apply after a check.*
+*2026-12-23, ledger S97. By "Find what was smuggled into the kernel". Follows item 6 of `reviews/kernel-smuggling-review-2026-12-22.md`. Argument level. **Checked 2026-12-23** (`reviews/fixed-marks-kernel-check-2026-12-23.md`): the list and the uses are right. The rule (FIB-coind) was unsound as first written and is replaced below; the soundness of the new form is being read a second time. The spec is not changed yet: §6 has the text.*
 
 ## 0. Result
 
@@ -16,13 +16,13 @@
 | Mark | On | Concluded by |
 |---|---|---|
 | `inv` | a cell | its clauses (ch. 3 §3.3), inv(t; …), `can`, ind, `eqpt` if kept |
-| `ps` | a cell | (OP-ps), (INV⇒PS), ind |
-| `cocart`, `cart` | a map | (DESC₀), (LOC-fib), certificates, and explicit data for the first level with evidence for the hom maps |
+| `ps` | a cell | (OP-ps), (INV⇒PS), (MIX-intro), ind |
+| `cocart`, `cart` | a map over a base T (T = ⊤ is the absolute case; the same for the three marks below) | (DESC₀), (LOC-fib), certificates, and explicit data for the first level with evidence for the hom maps |
 | `dist` | a family of cells in a fibration | (tr-mark), certificates |
-| `dist-pres` | a map of fibrations | certificates; it is a clause of `cocart` |
+| `dist-pres` | a map of fibrations | certificates; (LOC-fib) for its unit; (DESC-cc) at maps; it is a clause of `cocart` |
 | `cc` | a cell over the base between maps of fibrations | certificates; the fillers of (DESC_{k+1}) and (DESC-cc) |
 
-Object marks stand for entries (S90(o)), and gap marks for one `inv` square (E32 (5)). So neither is a scheme here.
+Object marks stand for entries (S90(o)), and gap marks for one `inv` square (E32 (5)). So neither is a scheme here. Gap marks stay a built-in judgment until E32 (5) is adopted. (FULL-mark), (S-conj) and (opq-mark) conclude every mark.
 
 Each clause list is written once, in chapter 3 or 9. The generic rules become these instances:
 
@@ -73,13 +73,23 @@ I searched these chapters, and the notes that carry their proofs, for user schem
 
 So the rule stays, limited to the fibration marks:
 
-> **(FIB-coind)** A certificate is a finite set of templates. Each has a generic context, a conclusion "s carries Q" with Q one of `cocart`, `cart`, `dist`, `dist-pres`, `cc`, and a recipe: a term for each cell that Q asks for, ordinary evidence for each `inv` or `ps` it asks for, and for each clause that asks for a fibration mark a member. A member is an instance of a template, evidence from the generic context, or a former applied to members, moved along displayed limit comparisons. For a clause "for all δ, s carries R" the recipe gives the evidence in the generic context extended by δ. No clause may be left without it. Then every instance of a template carries its mark.
+> **(FIB-coind)** A certificate is a finite set of templates. Each has a generic context Θ, a conclusion "s carries Q", with Q one of `cocart`, `cart`, `dist`, `dist-pres`, `cc` over a base T, and a recipe. The recipe gives:
+> - for each cell that Q asks for, a term over Θ;
+> - for each `inv` or `ps` that Q asks for, complete evidence over Θ;
+> - for each clause that asks for a fibration mark, a member over Θ;
+> - for each clause "for all δ, …", the same three things over Θ, δ.
+>
+> A **member** is `plain e` (complete evidence), `inst j σ` (an instance of template j, with complete evidence in σ), or a member moved along a displayed limit comparison. **Complete** evidence, and every term, contains no instance of a template of this certificate. In particular no projection and no (S-∀) is applied to one. Finished certificates may occur anywhere.
+>
+> The marks are read in stages: `cocart` and `cart` without (CF-wh); then `dist`; then `dist-pres`, (CF-wh) and `cc`. A clause type mentions evidence of an earlier stage only. Then every instance of a template carries its mark.
 
-The sentence about "for all δ" is needed because `dist`, `dist-pres` and `cc` are such clauses. Without it an empty recipe would certify them (F3 in `reviews/proof-versus-spec-conditions-2026-12-23.md`). Spec §3.9 excludes schemes with parametrised clauses as conclusions, and gives `dist-pres` in this way as a clause of `cocart`. Here the same is asked at all three marks. *To check:* that the evidence in the extended context, which is natural in δ, is what Theorem 9.5′ of `mark-schemes.md` needs.
+*Correction, 2026-12-23.* My first version did not say that a template may not use its own instance as evidence. A template that concludes "u is `dist-pres`" could then fill its own clause by (S-∀) at itself, and every arrow became `inv`. It also allowed a former applied to a member, which fails at the lax cotensor. Both counterexamples, and the soundness argument for the rule above, are in the check, §§2–4.
 
 This is the present format with fewer conclusions. It is a coinduction principle, and the sheet should call it one. The facts in the table are then theorems of the library, and the spec does not have to list them as rules.
 
 *What would remove it.* A finite condition equivalent to `cocart` at all levels, as the cotensor datum is for `grpd_k`. The lax form of (CF-1) is not one: `dj-over-l.md` §11.2 shows that it is too strong. I do not know another candidate.
+
+*Also used, and derived in the same way* (check, W2): closure facts about `dist` and `cc`, written in `former-certificates.md` §8.
 
 ## 4. No tower concludes `inv`
 

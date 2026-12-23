@@ -118,8 +118,7 @@ So there is a real choice of where the assumption sits: in (FIB-tr) with a pseud
 
 **Soundness against the text.** Spec §9.2 and `kernel-soundness.md` §43.5, checked in PR 2040.
 - *It proves what the rule states:* any X, any B, any lax c, and (tr-lift) for all W.
-- *Relative to:* the mixed collage form, that every fibration over B ⊗ I is a map E₀ → E₁ over B (Gepner–Heine 2608.02592, Cor. 2.3.24, cited), and the identification of the kernel's `cocart` with their notion. The second is where the pseudo premise is matched with a lax conclusion, so it is the citation to look at again.
-- *Stale in the spec:* "The statement of (tr-lift) for families over B ⊗ ⟦D¹⟧ is argued, and its independent check is ledger E25." It has been checked. "Higher cells of W" is by a routine induction that is not written out.
+- *Relative to:* one theorem of Gepner–Heine (arXiv:2607.18418, Theorem 4.2.5 with Corollary 4.2.7), and the match of the kernel's `cocart` with their notion. Both are worked out in `kernel-soundness.md` §43.6 (2026-12-23, unchecked). The mixed collage form is no longer needed here, and the corollary cited for it before does not state it.
 
 ## 4. Check of `eq-pt-independence.md` §7
 
@@ -137,6 +136,6 @@ So there is a real choice of where the assumption sits: in (FIB-tr) with a pseud
 | Independent check of §§1–3 | done, `reviews/detection-rules-check-2026-12-23.md` |
 | (tr-cc): choose between the strong rule and the split of §2; show or refute that (tr-cc) follows from the three clauses | "Rewrite the kernel summary sheet", who has the question, with this thread |
 | GT′ at k = 1 with right parameters U′ and ΣC ⊗ U′, which would remove 𝔻 from (GLB), or a proof that it cannot be done | "Verify the repaired inner interchange proof" |
-| Whether `cocart` in the spec is Gepner–Heine's notion in the sense that (FIB-tr) needs | "Check the strict inner interchange proof" |
+| Whether `cocart` in the spec is Gepner–Heine's notion in the sense that (FIB-tr) needs | yes, `kernel-soundness.md` §43.6; needs a check |
 | Spec: name the hidden principle next to each rule, the stale lines of §§1 and 3, and A1 | with the (EQ-pt) change, "Get the groupoid core by comprehension" |
 | The precision of §4 | "Prove the whole kernel sound" |

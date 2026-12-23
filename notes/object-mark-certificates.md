@@ -15,6 +15,12 @@ Status: argument level, 2026-12-22. Checked in `reviews/object-mark-certificates
 
 *Proof.* First replace θ by θ′ := θ ∘ h ε r ∘ (θ h r)⁻. Then r θ′ ≅ ε r. This is the usual correction of one cell of an equivalence: use naturality of ε at ε, of θ at θ, and of ε at r θ. All these naturality cells are `inv`, by (INV-fac), since their factors are. Put ψ := θ′b ∘ h φ ∘ (θ′a)⁻. Then r ψ ≅ ε r b ∘ r h φ ∘ (ε r a)⁻ ≅ φ, by naturality of ε at φ. ∎
 
+> **Lemma A⁺ (on homs).** Let (r, h, ε, θ) be as in Lemma A, and a, b : W → E. Then r_* : Hom_E(a, b) → Hom_P(r a, r b), ψ ↦ r ψ, has an inverse ψ_* : φ ↦ θ′b ∘ h φ ∘ (θ′a)⁻, with `inv` cells r_* ψ_* ≅ 1 and ψ_* r_* ≅ 1 given by terms in the data. Here θ′ is the corrected cell of Lemma A's proof, with r θ′ ≅ ε r.
+
+*Proof.* ψ_* is the ψ of Lemma A, read as a map of hom objects, and r ψ_*(φ) ≅ φ is Lemma A's last line: conjugation by r θ′ ≅ ε r, then the naturality of ε at φ. For ψ₀ : a ⇒ b, ψ_*(r ψ₀) = θ′b ∘ h r ψ₀ ∘ (θ′a)⁻ ≅ ψ₀ by the naturality of θ′ at ψ₀. The hom objects are limits (pullbacks of [I, E] → E × E along ⟨a, b⟩), and r_*, ψ_* and the two cells are maps and cells out of them built by composition coherences and the naturality cells, so they are terms. All naturality cells are `inv` by (INV-fac). ∎ *(Added 2026-12-23, R3 of `reviews/grpd-k-cotensor-s5-lemma-a-check-2026-12-23.md`.)*
+
+So (r_*, ψ_*) is again an equivalence with `inv` cells both ways, and Lemma A applies to it: a cell between two given cells x, y : a ⇒ b with fixed ends comes from an `inv` Φ : r x ⇛ r y. Applying A⁺ to r_* in turn gives the next level, and so on, each level a finite term, by induction on the external level.
+
 > **Lemma B (two sections).** Let r be as in Lemma A, or let r have a lift of `inv` cells, as ι does by (FULL-lift). Let (f, χ : r f ⇒ 1) and (f′, χ′ : r f′ ⇒ 1) be two sections with χ, χ′ `inv`. Then there are ψ : f ⇒ f′ and Ψ : χ′ ∘ r ψ ≅ χ, both `inv`, given by terms in the data.
 
 *Proof.* Lift φ := χ′⁻ ∘ χ : r f ⇒ r f′ to ψ. Then χ′ ∘ r ψ ≅ χ′ ∘ χ′⁻ ∘ χ ≅ χ. ∎

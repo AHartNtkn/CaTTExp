@@ -140,7 +140,7 @@ The structure cells of G are Σ_node at the slot-action nodes and Σ_k at the he
 - *G's side.* G(ρ_f̄) at c is ρ_f̄ ▹ c : (f̄ · 1) ∘ c ⇒ f̄ ∘ c. The node "· 1" has its own Σ_node(c) : (f̄ · 1) ∘ c ⇒ (f̄ ∘ c) · 1, which is the slot-action comparison of §2.2.
 - *𝒱's side.* On the Steiner shape Dᵏ the unit is strict, so 𝒱's ρ at the G-data is joined to the identity (L3).
 - *Σ_ρ(c).* It is a 3-cell between Σ_node(c) ; ρ_{f̄ ∘ c} and ρ_f̄ ▹ c. Its context is Π_c = (x′, x, y, c : (x′ ▸ x), f), which is Π with the unary node c inserted on the input wire. Both lowest maps have image the forest f(c), and every variable occurs. So it is a bare coherence-case head, the head B₁ of `hr-without-a-rule.md` §2 with e_x renamed c.
-- *Naturality in c.* For a shape map u : ⟦D^{k′}⟧ → ⟦Dᵏ⟧, Σ_ρ(c ∘ u) is Σ_ρ(c) ▹ u, by strict substitution. No new cell is needed.
+- *Naturality in c* (corrected 2026-12-23, §10.8 N7). For a shape map u : ⟦D^{k′}⟧ → ⟦Dᵏ⟧, Σ_ρ(c ∘ u) and Σ_ρ(c) ▹ u are **different terms**. The laws of planar substitution are cells (spec §8.1), so u is a strict insertion only when it is a mere insertion. They are joined by a naturality cell, and its higher coherences exist and are unique, by Lemma P_𝒞(Π) (`probe-fragment.md` §5). Take Π := Π_c with generic nodes, and compare the two sides there as 𝒞-terms with equal images. Substituting the actual terms is strict. So a new cell is needed, but no new rule.
 
 **The sweep's heads.** Take R_i, a combined-form head over Π_i⁺ (`hr-without-a-rule.md` §2.6). Insert unary nodes c_y on the input wires.
 - *Linearity.* The result is linear, and each c_y needs a fresh colour, as in X-1.
@@ -152,6 +152,8 @@ So Σ_{R_i} at a tuple is a combined-form coherence-case head. The N-cells are i
 **Verdict on the test.** At the smallest head and at the sweep's heads, every Σ that Lemma L needs is an existing bare or combined-form head over Π with unary nodes inserted, followed by p. No new rule and no (SLOT-coh⊗) is used. This supports §4. It does not replace the independent check.
 
 ## 9. After the check: the probe part of clause 1, stated and attacked (2026-12-23)
+
+> **Second reading (2026-12-23, `reviews/syn-pair-lemma-p-second-reading-2026-12-23.md`): Lemma P is not proved yet.** With all terms as site maps it contains C5⁺ at free objects. With the listed formers only, the comparison cells lie outside the class. The statement needed is Lemma P_𝒞 there. *Lemma P is withdrawn. §10 states Lemma P_𝒞, for a fragment 𝒞 that contains its own comparisons, and argues it (unchecked).*
 
 **Accepted.** I reached the same obstruction independently while expanding §4. Every strict operation the syntax has is meta-substitution. Composition of multimaps, the slot action and p are term formers or BREP-derived terms, and their laws are cells (standard 5). So a map out of the Day product of the nerves, which must be strictly natural in the shapes, cannot be written in the syntax as §5 item 1 says. Its coherent form needs E_D's multimaps out of probe lists to compose coherently. **Lemma L therefore rests on the probe part of clause 1.** It is not free.
 
@@ -165,14 +167,14 @@ So Σ_{R_i} at a tuple is a combined-form coherence-case head. The N-cells are i
 Following the check, read the nerve's cells as **terms over planar probe contexts**. Write P_θ⃗ := (X : ⋆, f : (⟦θ₁⟧, …, ⟦θ_n⟧ ▸ X)) for a list θ⃗ of shapes in Θ.
 - *The site.* A morphism θ⃗′ → θ⃗ of the site 𝒫 is a term t over P_θ⃗ of type (⟦θ⃗′⟧ ▸ X), that is, a substitution P_θ⃗ ⊢ (X, t) : P_θ⃗′. Composition is substitution, which is strict.
 - *The nerve.* G X(θ⃗) := closed multimaps (⟦θ⃗⟧ ▸ X), and restriction along t is t[X, –], which is strict.
-- *The laxator.* G X(θ⃗) × G Y(θ⃗′) → G(X ⊗ Y)(θ⃗ ⧺ θ⃗′) is (a, b) ↦ m ∘ (a, b). It is a term former applied to a and b, so it commutes with substitution strictly.
+- *The laxator.* G X(θ⃗) × G Y(θ⃗′) → G(X ⊗ Y)(θ⃗ ⧺ θ⃗′) is (a, b) ↦ m ∘ (a, b). **It is not strictly natural** (corrected 2026-12-23; counterexample in `reviews/probe-fragment-check-2026-12-23.md` §3). Restricting along t gives m ∘ (t[X, a], b) on one side and (t ⧺ 1)[X ⊗ Y, m ∘ (a, b)] on the other. These are joined by a cell, not by an equality, already at t := f · 1. The naturality cells, with all higher coherences, come from Lemma P_𝒞(Π) at the node (X, Y ▸ R), followed by substitution of m, a and b, which is strict (`probe-fragment.md` §5). The same applies to G f and to the Σ's at site maps that are not mere insertions.
 
-So everything is strict except one thing: **the site 𝒫 has to be identified with Campion's monoidally suitable site** S_Θ := Θ closed under the strict Gray tensor (Campion Def. 3.1 and Ex. 3.2; it is strongly loop-free Steiner, and contains Θ; §5 item 2). That identification is a statement about probes alone.
+So everything is strict or natural by a coherent family of cells from Lemma P_𝒞(Π), except one thing: **the site 𝒫 has to be identified with Campion's monoidally suitable site** S_Θ := Θ closed under the strict Gray tensor (Campion Def. 3.1 and Ex. 3.2; it is strongly loop-free Steiner, and contains Θ; §5 item 2). That identification is a statement about probes alone.
 
 > **Lemma P (probe coherence).** For lists θ⃗, θ⃗′ of shapes in Θ, the space 𝒫(θ⃗′, θ⃗) is homotopy discrete, with derivable `inv` cells as paths. Its set of components is sCat_ω(θ′₁ ⊗ … ⊗ θ′_m, θ₁ ⊗ … ⊗ θ_n), via the interpretation. Equivalently, 𝒫 → S_Θ, (θ⃗ ↦ ⊗θ⃗), is a monoidal Dwyer–Kan equivalence, with concatenation going to the strict Gray tensor.
 
 **Given Lemma P, Lemma L holds.** 𝒫 ≃ S_Θ monoidally. So Psh(𝒫) with Day convolution of concatenation is Psh(S_Θ) with Campion's Day convolution, and his Theorems 3.3–3.4 and Corollary 3.5 give the reflection to 𝒱 with its Gray tensor. Then:
-- the laxator is the strict family above;
+- the laxator is the family above, natural by Lemma P_𝒞(Π)'s cells;
 - the Σ's of §4 are cells in G(R)(θ⃗), which are closed multimaps out of probe lists;
 - their coherence is Lemma P, together with the coherence case of (SLOT-coh) for the heads applied at the data (§8).
 
@@ -223,3 +225,298 @@ This is Campion's degeneracy case of Prop. 4.11 (the image of a degenerate cell 
 The measure that decreases is the pair (the number of non-`coh` formers in the term, the dimension). The cut's β and the pair row's β consume one former each, and `coh` steps do not raise the count.
 
 **Status of Lemma P.** All the cases of step 3 are now written: `coh`, the pair row's p and cut, the slot action in a non-spine slot through (CEN), at the spine and on `inv` cells through §§2.3–2.4, and degeneracies. Together with (NF-coh), which is RC for strong Steiner contexts, and (NF-coherent), which is recursion on a free syntax, this gives Lemma P at argument level. *Unchecked.* The independent check should look first at step 3 case 3 (the lax-cotensor comparison) and at (NF-coherent)'s claim that the comparisons can be chosen relative to their arguments' comparisons.
+
+## 10. Lemma P_𝒞: a fragment that contains its own comparisons (2026-12-23) [argued; checked, not proved yet]
+
+> **Checked 2026-12-23** (`reviews/lemma-p-normalization-check-2026-12-23.md`): the method is right and not circular, and no obstruction was found. But clause 4′ and the class 𝒪 are wrong as written, one critical pair is missing, and the laxator is not strict. Repairs N1–N7 are given there. **They are written in (§§10.8–10.9) and re-read (§7 of the review): no gap found, apart from two short cases, M1 and M2, that are given there. N2 and N3 are the reviewer's own arguments, so §10.9 and rows 3–5 of the list still need another reader.**
+
+*This section answers both readings:*
+- *`reviews/lemma-p-check-2026-12-23.md`, PR 2731, with its §6 addendum;*
+- *`reviews/syn-pair-lemma-p-second-reading-2026-12-23.md`, PR 2734.*
+
+*Lemma P as stated in §9.1 is withdrawn. It is the probe case of C5⁺, so it is circular. Restricting the maps to the listed terms does not help, because the comparison cells lie outside the list. Taking the full sub-∞-groupoid on the listed terms does not help either: its higher spheres are arbitrary E_D cells, and handling them needs C5⁺ again (addendum §6). The repair below has to meet three conditions:*
+- *it defines the paths of the site, at every level, as the cells of one generated class;*
+- *the class contains every comparison the proof uses;*
+- *every former of the class has its case.*
+
+### 10.1 The class and the statement
+
+**Objects.** Let 𝒪 be the least class of closed objects that contains:
+- the probes ⟦θ⟧ for θ ∈ Θ, and the unit I;
+- X ⊗ Y for X, Y ∈ 𝒪;
+- the residuals W/⟦θ⟧ and ⟦θ⟧\W for W ∈ 𝒪;
+- the lims at shapes that (CEN) uses to present those residuals.
+
+Every object of 𝒪 is computed from shapes. No object of an arbitrary signature occurs.
+
+**Terms.** 𝒞 is the class of terms, of every dimension, generated over the probe contexts P_θ⃗ (and over closed 𝒪-contexts) by the following formers, taken at 𝒪-objects only.
+
+| | Formers | Cells they contribute |
+|---|---|---|
+| (a) | variables, generic cells η_x, substitution | — |
+| (b) | L's `coh`, at every dimension | cylinder composition, units, interchange |
+| (c) | the pair row: p, the cut ĥ, (GB-dcut) | its β-cells; its uniqueness cells at every level n ≥ 1 |
+| (d) | the unit row: tt; (A1) I ≃ ⊤ | its β- and uniqueness cells |
+| (e) | the residual rows: Λ, ev | their β, η and uniqueness cells at every level |
+| (f) | lim at shapes: legs, Λ | its β, η and uniqueness cells at every level |
+| (g) | (CEN), and its inverse κ_n | the two `inv` composites |
+| (h) | the (SLOT-coh) heads, bare and combined, with their naturality instances (§§2.3–2.4) | the heads themselves |
+| (i) | (DES) destructors | the inverse cells, and their uniqueness |
+| (j) | the shape-pair row ⊗⟦θ⃗⟧ ≃ ⟦θ₁ ⊗ … ⊗ θ_n⟧ | its β and uniqueness cells |
+
+**This is the fragment of `probe-fragment.md` §1** ("Prove the whole kernel sound", PR 2744), items 1–8. That note's §2 shows that every comparison the proof uses is a 𝒞-term, and its §4 shows that 𝒫_𝒞 is a site without reference to E_D's homotopy. The table above matches its items as follows:
+- (b), (h): item 1;
+- the slot action: item 2, handled in clause 5;
+- (i): item 3;
+- (a), INIT: item 4;
+- (c), (d), (e): item 5;
+- (f): item 6;
+- (g), (j): item 7 (iii), (iv);
+- the cylinder actions: item 8, handled in clause 4′ below.
+
+(A1) should be added to its item 5. Where the two lists differ, `probe-fragment.md` governs. This section is the other half of the repair: normalization inside 𝒞.
+
+"Its uniqueness cells at every level" means the higher cuts of the row: LIFT_k for all k, and its analogues for the residual, lim and shape-pair rows. These are what make each universal property contractible, not merely unique up to a cell.
+
+**The site.** 𝒫_𝒞 has lists θ⃗ as objects. Its maps θ⃗′ → θ⃗ are the 𝒞-terms over P_θ⃗ of type (⟦θ⃗′⟧ ▸ X). Its k-paths, for every k, are the `inv` 𝒞-cells of dimension k between them. So 𝒫_𝒞 is the ∞-groupoid-enriched category **generated** by 𝒞. Its higher cells are 𝒞-cells, never arbitrary E_D cells. This meets the addendum's condition.
+
+> **Lemma P_𝒞.** The functor 𝒫_𝒞 → S_Θ, θ⃗ ↦ θ₁ ⊗ … ⊗ θ_n, induced by the strict interpretation, is a Dwyer–Kan equivalence, monoidal for concatenation and the strict Gray tensor. That is:
+> 1. *(homotopy discreteness)* any two parallel 𝒞-cells of the same dimension with the same strict image are joined by an `inv` 𝒞-cell;
+> 2. *(components)* every strict functor ⊗θ⃗′ → ⊗θ⃗ is the image of a 𝒞-map.
+
+**Not circular.** At θ⃗ = (θ) and θ⃗′ = (Dᵏ), Lemma P_𝒞 says only that 𝒞-cells of ⟦θ⟧ are the strict cells of θ. 𝒞 excludes every former at an object outside 𝒪, and every opaque or signature constant. So this is a statement about a fixed, explicitly generated fragment. It is the statement "the free model of the theory 𝒞 on Θ is strict", and not C5⁺.
+
+**What Lemma L needs (the second reading's §1).** The site needs:
+- the generic cells, L's `coh`, p, m and tt, which are formers (a)–(d);
+- closure under substitution and the rows' cuts, by construction.
+
+The nerve G X(θ⃗) stays the space of all closed multimaps (⟦θ⃗⟧ ▸ X), restricted along 𝒫_𝒞. *(Corrected, N7.)* The laxator is not strict. What Lemma L needs is Lemma P_𝒞(Π) of `probe-fragment.md` §5, which follows from Lemma P_𝒞 by BREP's Λ at (Π; a⃗).
+
+### 10.2 The normalization
+
+**Tests and normal forms.** For an object W ∈ 𝒪, define its *tests*. Each test is an operation that sends a k-cell into W to a k-cell into a tensor of shapes:
+- at a tensor of shapes, the identity;
+- at W/⟦θ⟧, evaluation at the generic cell of ⟦θ⟧ in the last slot, followed by the tests of W;
+- at ⟦θ⟧\W, the same in the first slot;
+- at a lim, each leg, followed by the tests of its value.
+
+At a tensor Z = ⟦θ₁⟧ ⊗ … ⊗ ⟦θ_n⟧, a cell is *normal* if it is an L-composite of generic tensor cells, taken through the shape-pair row (j). Then the generic cells are literally a substitution from the strong Steiner context Steiner(θ⃗) (second reading §3, the shape-pair point).
+
+A cell into W is *normal* if each of its tests is normal and the cell is the Λ / lim-tuple of its tests. This is the second reading's definition by output object.
+
+**The two functions.** By recursion on the term, define:
+- N(T), a normal cell;
+- c(T), an `inv` 𝒞-cylinder from T to N(T) whose sides are **literally** c(∂T). This is chosen relative to the arguments, as in the first reading's §2.
+
+The cylinder is a term of the square type with those sides, so the boundaries match by typing.
+
+**The measure.** Order terms by:
+1. dimension;
+2. then the multiset of sizes of the multimaps still to be evaluated at generic cells;
+3. then the size of the term.
+
+This is the second reading's §3 repair, with a tie-breaker. Every clause below calls N and c only on terms that are smaller in this order:
+- boundaries have lower dimension;
+- a cut at a composite of r generic cells replaces one multimap ĥ by r copies of the smaller h;
+- β-steps remove a former.
+
+**The clauses.** Let T be a 𝒞-cell into W ∈ 𝒪. Its arguments, and its boundaries, already carry N and c.
+1. *W not a tensor of shapes.* N(T) is the Λ / lim-tuple of the N of its tests. c(T) is obtained by applying Λ / tupling to c(test(T)), and then precomposing with the row's η-cell at T. **So the η-cells of (e), (f) and (j) are fired by c at every non-tensor output, always.**
+2. *T = `coh`[σ].* N(T) := `coh`[N(σ)]. c(T) := `coh`'s action on the cylinder c(σ). Its sides are c of the boundary, by typing (first reading §2).
+3. *T = a generic cell, or a generic tensor cell.* T is normal, with c(T) = id.
+4. *T a redex of a row, at generic arguments.* This covers:
+   - ev(Λ t, η);
+   - a leg of a lim-tuple;
+   - ĥ(g_{x⃗});
+   - p(η⃗);
+   - tt at a list;
+   - (CEN)∘κ_n;
+   - a (DES) inverse composed with its cell;
+   - an instance of a (SLOT-coh) head at generic data.
+
+   Each has a fixed `inv` step cell e : T ≅ T′, with T′ smaller. Set N(T) := N(T′) and c(T) := c(T′) ∘ e. **So every β-step that c uses is fired at its source.**
+4′. *(Superseded by §10.9, N2: the normal form below has the wrong boundary.)* *T a cylinder action, that is, a (CYL-ind) instance ind(d; e) (`probe-fragment.md` item 8), at an `inv` 𝒞-cylinder e.*
+   - If e is refl, this is a redex of clause 4, and its step is comp.
+   - Otherwise, take N(e) and c(e) by recursion, since e is smaller. N(e) is a normal `inv` cell, so its image is an identity. (NF-coh) joins it to the identity cylinder by a `coh` cell ζ.
+   - So e is joined to refl by the `inv` 𝒞-cell ζ ∘ c(e). Apply ind's own action on that 2-cylinder, an instance of item 8 one dimension up, to get ind(d; e) ≅ ind(d; refl). Then comp gives ≅ d. Set N(T) := N(d), with c(T) that composite followed by c(d).
+   - The boundaries are literal, because ind's action on the 2-cylinder has the actions on its sides as its boundary, by typing.
+   - The measure decreases: d and e are proper subterms, and the action on the 2-cylinder is used only as a step, never normalized as a whole. Its own atom case is clause 6 (i).
+   - Motives with p or the cut carry `mix`. They are admitted by `probe-fragment.md` §3 (b), through Lemma M. For the kernel without marks, there is no side condition at all (§10.6, F2).
+5. *T a map applied to a composite or a whiskered cell.* This means F(… , coh[τ], …), for F a cut, ev, a leg, or a slot action. Move F inside by L's functoriality of whiskering, which is a `coh` (§9.5, "At a composite"), and recurse on the pieces.
+   - For a slot action on a composite in slot i, use the second reading's §2 with the first reading's remark: curry the right-hand slots by (CEN) (F1: iterated, via Prop. P's reduction); combine the left-hand slots into one probe by the cut; and apply the directed form of (SLOT-coh) to the node cell c.
+   - Degeneracies are as in §9.5.
+6. *T itself one of the step cells of clause 4, or an η, uniqueness or (CEN) cell, as an atom of dimension k + 1.* This is what the addendum asks: the comparisons are in 𝒞, so they occur as terms, and each needs a case.
+   - Let e : S ≅ S′ be such an atom. Then N(S) and N(S′) are normal with equal images, because every step cell is interpreted as an identity in the strict model. Set N(e) := the `coh` filler κ between them that (NF-coh) gives.
+   - c(e) must fill the square whose top is e, whose sides are c(S) and c(S′), and whose bottom is κ. There are three cases:
+     - *(i) e is a step that clause 4 fires at S.* Then c(S) = c(S′) ∘ e by definition, and N(S) = N(S′), so κ = id. The square is filled by L's `coh` with e and c(S′) as variables (unit and associativity).
+     - *(ii) e is an η-cell at a non-tensor output.* Clause 1 fires it at S. Then c(S) is literally Λ(c(test S)) ∘ e. Its comparison with c(S′) is the comparison of two factorizations through the same universal object: Λ(c(test S)) against η_{S′} followed by Λ(c(test S′)) and the β-step of S′'s test. This is the triangle identity of the row. It is filled by the row's uniqueness cell at the next level, which is in 𝒞 as row (c), (e), (f) or (j).
+     - *(iii) e is a step, at a non-generic argument, that clause 4 does not fire at S.* Example: a β-cell of the cut at a composite, where c(S) went through clause 5 instead. These are the **critical pairs**. §10.3 lists them.
+7. *T a cylinder or square built by `coh` from atoms of clause 6.* This is clause 2 one dimension up.
+
+### 10.3 The critical pairs
+
+*Superseded by the completed list in §10.8, after N3 and the machine test of §10.10.* A critical pair is a term S at which two clauses could apply. One clause is fired by the recursion. The other occurs as an atom e in some 𝒞-cell, and c(e) then needs a filler. The pairs fall into four kinds.
+
+| Kind | Example | Filler |
+|---|---|---|
+| **β against functoriality.** A β-step of a row, at an argument that is a composite | ĥ(coh[g⃗]) by the cut's β (fired after clause 5), against the cut's β at the composite | The two ways of computing ĥ on a composite: β first then whiskering, or the reverse. This is the cut's **naturality** cell, which the row's uniqueness cell at level 1 supplies (LIFT₁: two maps out of ⟦Δ ⊗ Θ⟧ agreeing on generic data are joined, coherently). In 𝒞, by (c) |
+| **β against η of the same row** | ev(Λ t, η) inside clause 1's η-expansion | Triangle identities, and their higher coherences. Filled by the row's uniqueness cells at levels ≥ 1, as in clause 6 (ii). In 𝒞, by (e), (f), (j) |
+| **Steps of different rows at disjoint positions** | the cut's β in slot 1 and the pair row's β in slot 2 | Interchange in L: a `coh` |
+| **(CEN) against lim's β** | a cell of W/⟦θ⟧ read through κ_n, against its legs | (CEN) is an equivalence of universal objects. Its two composites are joined by the uniqueness cells of the lim at shapes and of the residual. In 𝒞, by (f), (g) |
+
+**Why the list is complete.** A step cell of 𝒞 belongs to exactly one row, (c)–(j). Its source is either:
+- a redex at generic arguments (clause 4, fired, case (i));
+- an η-expansion site (clause 1, fired, case (ii));
+- a redex at a composite (the first kind);
+- a redex at the output of another redex of the same row (the second kind);
+- a redex in a slot disjoint from another step (the third kind).
+
+(CEN) is the only cell that relates two rows' universal objects (the fourth kind). The (SLOT-coh) heads and the (DES) inverses are steps of clause 4 at generic data. At non-generic data they reduce to generic data by clause 5, which is the first kind with the head's own naturality instance (h) as the filler. That naturality instance is a head by `slot-coherence.md` §2.4.
+
+**The principle behind it.** Every filler is either a `coh`, or a uniqueness cell of a universal property that 𝒞 itself contains. That is the sense in which 𝒞 contains its own comparisons. The higher cells of 𝒫_𝒞 are generated by the same list, so no arbitrary E_D cell is ever needed.
+
+### 10.4 Proof of Lemma P_𝒞 from §10.2–10.3
+
+**Homotopy discreteness.** Let T, T′ be parallel 𝒞-cells with the same strict image.
+- N(T) and N(T′) are normal and parallel up to the cylinders c(∂T). Their boundaries are the same normal cells, since c is literal on boundaries. They have equal image.
+- (NF-coh), which is RC over the strong Steiner context Steiner(θ⃗) (ledger D3), gives a `coh` cell κ : N(T) ≅ N(T′) at a tensor output. At other outputs, apply it to the tests and then Λ / tuple.
+- Then c(T′)⁻¹ ∘ κ ∘ c(T), composed in the cylinder by `coh`, is an `inv` 𝒞-cell T ≅ T′.
+
+Every `inv` cell maps to an identity in Steiner(θ⃗), since Steiner complexes that are loop-free have no non-identity invertible cells. So two parallel joins J, J′ again have equal images, and the same argument applies one dimension up. Hence every sphere of 𝒫_𝒞 is filled in 𝒞.
+
+**Components.** Let F : Steiner(θ⃗′) → Steiner(θ⃗) be a strict functor.
+- Through the shape-pair row (j) on both sides, a 𝒞-map is a map out of ⟦θ′₁ ⊗ … ⊗ θ′_m⟧. By INIT at that probe, such a map is given by a value on each generator, with boundary the values on lower generators.
+- Choose the values by induction on dimension, as L-terms over Steiner(θ⃗) whose image is F of that generator. RC gives existence relative to already chosen boundary terms: the coherence fragment presents the strict free ω-category *fully* in every dimension.
+- The resulting map has image F. Injectivity on components is homotopy discreteness at dimension 0.
+
+**Monoidality.** Concatenation goes to ⊗ by the pair row, and the unit to I ≃ ⊤ by (A1) and the unit row (L5 of the second reading).
+
+### 10.5 The site S_Θ, and completeness (second reading §5)
+
+- S_Θ is not a suitable site in Campion's Def. 2.1, because it is not closed under subcomplexes. Use instead S, the site of Ex. 3.2 (all strongly loop-free Steiner complexes), and S_Θ ⊂ S as a full monoidal subcategory.
+- Cat_ω^f → Psh(S_Θ) is fully faithful, since S_Θ contains the dense Θ.
+- For X in Cat_ω^f and s ∈ S_Θ, the internal hom from s to X in Psh(S_Θ) is θ ↦ Map(θ ⊗ s, X), with Campion's ⊗ by Cor. 3.5. That is the nerve of the residual X/s, and the mirror case is the same.
+- So Cat_ω^f is an exponential ideal in Psh(S_Θ), and the reflected Day product is Campion's. For complete ω-categories, which 𝒱 uses, cite also Thm 3.14 and Cor. 3.15.
+- Prop. 4.11 is a guide for §9.5's degeneracies, not a premise.
+
+### 10.6 Other repairs
+
+- **F1** (first reading): iterated right residuals are the lax cotensor by θ_{i+1} ⊗ … ⊗ θ_n, by §8.0 (iv) at general pasting shapes, via Prop. P's reduction in `chapter8-brep.md`. This is used in clause 5.
+- **F2** (first reading: gap marks in motives that contain p or the cut). For the kernel without marks there is no side condition on `mix` in the motive of (ind) or (CYL-ind). It was removed by C1 of `reviews/kernel-without-marks-conservativity-check-2026-12-23.md`; see `kernel-without-marks-rules.md`, its table row "(Core) at A\ᵐC". The row for motives that mention `mix` through A\ᵐC is `canonicity-without-marks.md` §8 item 2, which is argued and unread (R12 of `canonicity-without-marks-assembled.md`). So for the kernel without marks, F2 is the reading of R12, and not a separate repair. For the marked kernel, F2 stands as the first reading states it: either PR 2649's label result, or (S-conj) together with Lemma M.
+- **F3** (first reading): is not needed. Step 1 uses Λ with a list apex (second reading §1), not naturality along rec maps.
+- **L5** (second reading): the unit row and (A1) are now formers (d).
+- **G1**, a composite in a middle slot: closed by the second reading's §2, with the first reading's remark. Both readers agree. This is used in clause 5.
+
+### 10.7 Status, and where it can fail
+
+**Status.** Lemma P_𝒞 is argued at argument level, and **unchecked**. Until it is checked, Lemma P is open, and so is G1-b in `canonicity-without-marks-assembled.md`.
+
+**Where a reader should look first:**
+1. *The completeness of §10.3's list of critical pairs.* This is the step most like a confluence argument, and the one most likely to hide a missing case.
+   - Check especially a (SLOT-coh) head at data that is itself the output of a cut.
+   - Check also the combined-form heads, whose data mixes cells between multimaps with input cells.
+2. *Clause 6 (ii).* It claims that the row's uniqueness cells, at all levels, are among the rules: LIFT_k for every k at INIT, and the analogues for residuals, lims at shapes and the shape-pair row. If any row has uniqueness only at level 1, the higher coherences of its triangle identities are missing.
+3. *RC's relative existence,* used in §10.4's components: a term with given boundary terms and given image. This should be checked against the exact statement of `relative-coherence.md` §7.15.
+
+**If it fails.** If §10.3 has a critical pair whose filler is not a `coh` or a uniqueness cell of a row in 𝒞, then the fragment cannot be closed this way. The obstruction is then a coherence between two rows that the kernel does not state. It would have to be added as a head, or the route falls back to rectification (G1-a). I have found no such pair.
+
+### 10.8 Repairs after the normalization check (2026-12-23) [argued]
+
+*This answers `reviews/lemma-p-normalization-check-2026-12-23.md` (PR 2773). The repairs N1–N7 are adopted as given there. Where this section and §§10.1–10.4 differ, this section governs.*
+
+- **N1 (objects).** ⊗ is formed only between tensors of shapes. 𝒪 is then the closure of the tensors of shapes under residuals by shapes and lims at shapes, taken repeatedly. Every object therefore has tests ending in a tensor of shapes, and normality is defined everywhere.
+- **N4 (measure).** Order by the *uncurried dimension*: the dimension of a cell, plus the dimensions of all shapes in its residual output. Then order by the size of the term without its tests.
+  - Tests leave the uncurried dimension unchanged, and strictly shrink the residual part of the output.
+  - Boundaries lower it.
+  - So clause 1, T ↦ ev(T, η), decreases in the second component.
+- **N5 (no η-clause).** At a non-tensor output, c(T) is the row's *relative cut* (spec §8.3: (GB-cut_{ρ,n}) for all n, (GB-dcut_{ρ,k}) for all k, LIFT_k, and lim's horn form). It takes the literal boundary c(∂T), with c(test T) as the cell below, and its ε says that its test is c(test T).
+  - η is itself a cut at n = 1, so it falls under the same clause.
+  - Clause 6 (ii), and the "β against η" kind of §10.3, are no longer needed.
+- **N6 (table).** Add to the table of §10.1:
+  - INIT at shapes, with its β and LIFT_k cuts at every level;
+  - BREP's Λ at (X, f) and at (Π; a⃗), whose normal form is that of `probe-fragment-check-2026-12-23.md` §1 item 3.
+- **The evaluation order.** Normalize the arguments first, then evaluate a multimap at generic cells. Then the first kind of §10.3 (β against functoriality) is filled by L alone: interchange of the step ε with c(s), then the functoriality coherence acting on ε. LIFT₁ is not needed for it.
+- **N3 (the missing pair: composites in two slots).** Two evaluation orders meet at f ∘ (c, c′).
+  - *Filler.* Curry the slots to the right of both. Read f ∘ (1, c′) in the hom out of ⟦θ₁⟧, and split it by the directed form of (SLOT-coh). Both orders are then L-composites over the chain ⊤ → ⟦θ₁⟧ → W with the same image, the Gray product of the two pastings. So `coh` joins them, at every dimension.
+  - With slots in between or to the left, first combine the shapes by the cut, as in G1.
+- **Fifth kind (a head against evaluation's rebracketing).** A (SLOT-coh) head k at the output of a cut gives a square between composites of slot actions with the same forest.
+  - *Filler.* A (SLOT-coh) head one dimension up, over the context with the generic x inserted.
+  - In the combined form, input cells are unary nodes, and directed cells stay on the spine.
+- **The completed list of critical pairs**, replacing §10.3's table:
+
+  | # | Pair | Filler |
+  |---|---|---|
+  | 1 | Two row steps at generic arguments, nested or disjoint | `coh` |
+  | 2 | A row step against functoriality or interchange in L | `coh` (by the evaluation order) |
+  | 3 | Functoriality or interchange against itself, including composites in two slots (N3) | RC, and the chain argument of N3 |
+  | 4 | A (SLOT-coh) rebracketing against any of 1–3 (fifth kind) | a (SLOT-coh) head one dimension up |
+  | 5 | A map applied to an inverse law: F(c⁻¹ · c) against F(id), found by the script in §10.10 | uniqueness of inverses, (DES) with `coh` |
+  | 6 | comp, and (ind) at paths other than refl | §10.9 |
+
+  (CEN) is an entry of 4. κ_n's inverse is built from the rows, so p and the shape-pair row unfold to steps of 1–3 (normalization check §3, "Completeness").
+- **N7.** As corrected in §10.1, the target is Lemma P_𝒞(Π). The strictness claims of §§8 and 9.1 are replaced by naturality cells from it.
+- **The site.** The site is an ∞-category through the path category of 𝒞-contexts (`probe-fragment.md` §4). This replaces "the ∞-groupoid-enriched category generated by 𝒞" in §10.1.
+- **Gap marks.** No former of 𝒞 has the label `mix`. So neither R12 nor Lemma M is used here, and the F2 item of §10.6 is not needed for Lemma P_𝒞.
+- **RC's relative existence** (§10.4, components) holds, by normalization check §5: take any term with the right image, and conjugate it by RC's cylinder between the boundaries.
+
+### 10.9 (ind) at paths other than refl (2026-12-23) [argued; replaceable]
+
+*This replaces clause 4′ (N2). It is kept as its own section because the rules for ≡ may be rebuilt as a coherence rule ("Rebuild invertible cells in CaTT style"). If they are, this section is replaced by one case of clause 2, a `coh` of that rule, and nothing else in §10 changes.*
+
+**Setting.** Let T = ind(d; e), with e : a ≡ b, at a cell type u(b, c) ⇒ v(b, c).
+- T has boundary u(b, e), v(b, e).
+- d has boundary u(a, refl), v(a, refl).
+
+**The clause.**
+1. Let w_u := ind(refl; e) : u(a, refl) ≡ u(b, e), and define w_v in the same way. By (ind), T ≅ w_u⁻¹ · d · w_v.
+2. Set N(T) := coh[N(w_u)⁻¹, N(d), N(w_v)]. It has the boundary N(u(b, e)), N(v(b, e)), as required.
+3. N(w_u) is the `coh` cell between N(u(a, refl)) and N(u(b, e)) that RC gives. They have equal images, because e is `inv` and so has an identity as its image.
+4. c(w_u) fills the square with top w_u, bottom N(w_u), and sides c(u(a, refl)) and c(u(b, e)). It is built by recursion on the open term u, in the environment (a, b, e, c(e)):
+   - at the variable b, the square is c(e);
+   - at a head, apply the head's action to the squares of its arguments;
+   - where a and b have different normal forms, joined by κ, a map applied to κ is clause 5.
+5. c(T) is the composite of the (ind) cell of step 1 with c(w_u)⁻¹, c(d) and c(w_v), formed by `coh`.
+
+**Termination.** The recursion in step 4 is on u, not on T, so it terminates, although w_u has the same dimension as T. This is the usual fundamental lemma, with squares in place of values, and it means c is defined on open terms in an environment of normalized cylinders.
+
+**Atom case.** The (ind) cell of step 1 is itself a step cell. Its comparison is clause 6 (i), since the clause fires it at T.
+
+**The case the script isolates** (§10.10, pairs ind-fun × des) is transport along e⁻¹ · e. It is joined to transport along refl by steps 1–5 applied to the composite path, together with uniqueness of inverses. So it needs (ind) and nothing else. If ≡ is rebuilt as a coherence rule, this becomes a `coh`.
+
+### 10.10 Machine test of the list of critical pairs (2026-12-23)
+
+`scripts/lemma-p/critical_pairs.py` models the fragment's steps as a first-order rewrite system of 45 rules:
+- the β-steps of the rows (residual, lim, pair, shape-pair, unit);
+- (CEN) and κ_n;
+- the (DES) inverse laws, with the inverses of identities, composites and inverses;
+- comp of (ind), and transport along composites;
+- the (SLOT-coh) head at generic data;
+- functoriality of every map (cut, ev, slot action, p, multimap application, substitution) on composites, identities and inverses;
+- L's unit laws.
+
+It computes every overlap of two rules by unification at every non-variable position. It then normalizes both sides of each, and classifies the pair as:
+- **join**: same normal form;
+- **interchange**: different normal forms with the same multiset of composite pieces, which L's `coh` joins as the same pasting;
+- **open**: neither.
+
+**Result (run of 2026-12-23):** 131 critical pairs, of which 115 join, 12 are interchanges and 4 are open.
+- *Interchanges (12).* p, or a multimap, at composites or inverses in two slots at once. This is **N3**, which §10.3 missed, and which the reviewer found by hand. The script finds it independently.
+- *Open (2): associativity.* comp(inv(A · B), A · B) against the rule for the inverse of a composite. They join modulo associativity, which the script treats as a binary symbol. Filler: `coh`.
+- *Open (2): (ind) along c⁻¹ · c and c · c⁻¹.* Transport there and back, against transport along id. This is the (ind) case of §10.9, row 6 of the completed list.
+- *Found while writing the rules.* Three rules had to be added for the system to close:
+  - the cut at a generic *tensor* cell, cutap(H, g) → happ(H, gen, gen): the pair row's β against the shape-pair row's β (§9.5);
+  - functoriality on inverses, F(c⁻¹) → F(c)⁻¹: row 5 of the completed list, which neither §10.3 nor the check lists;
+  - the inverse of an identity.
+
+  The first is covered by §9.5's cut case. The second is new: its filler is uniqueness of inverses ((DES) with `coh`), already in 𝒞 by `probe-fragment.md` item 3.
+
+**What the script covers:** every first-order overlap of the listed steps, including overlaps between rows, and whether each one closes by rewriting.
+
+**What it does not cover:**
+1. *Comparisons between comparisons.* Two rewrite paths that join give two composites of step cells. The script does not check that the 2-cell between them, and the cells above that, are fillers of the stated kinds. That is the content of discreteness at higher dimensions. The argument for it is §10.4: fillers come from RC once both sides are normal.
+2. *The η- and relative-cut steps.* Their sources are fixed by type, not by shape (N5), so they are not rewrite rules here.
+3. *Types and boundaries.* The model is untyped. A typed overlap may fail to exist where the untyped one exists, which makes the list conservative. But a typed overlap that the first-order model cannot express would be missed. Examples: binders, the residual's direction, and the slot index of a head.
+4. *Direction in the Gray tensor.* The "interchange" test compares multisets of pieces. So it treats two pastings with the same pieces as the same. In the lax Gray tensor this is right only when both orders type. N3's chain argument is what justifies it, not the script.
+5. *The fifth kind.* Heads are modelled by one rule at generic data, so a head against rebracketing is not exercised.
+
+**Conclusion.** Within these limits, the script confirms the completed list of §10.8. It finds N3 and the (ind) pair, and it adds row 5, which is filled by a cell that is already in 𝒞. It found no overlap whose filler lies outside 𝒞.

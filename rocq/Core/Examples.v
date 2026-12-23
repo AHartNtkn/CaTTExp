@@ -36,8 +36,8 @@ Example arrow_datum_refused : accepts Gam (path id_name star x y f g g' (var 7) 
 Proof. vm_compute. reflexivity. Qed.
 
 (* (path) at a coherence. The unit of a 1-cell is in the coherence case, a
-   composite is not. The Gray condition has no coherence case at objects, so
-   the unit 1_x is refused too. Nothing is lost: refl_x is that cell, and
+   composite is not. The Gray condition of GraySupport.v has no coherence case
+   at objects, so the unit 1_x is refused too; the kernel sheet accepts it. Nothing is lost: refl_x is that cell, and
    |refl_x| ≡ 1_x is the computation cell of (ind). *)
 Definition arrow_ctx : Ctx cell_name := extend (extend (extend empty star) star) (arr star x y).
 Definition unit_f := coh_path id_name arrow_ctx (arr (arr star x y) f f) (sub_extend (sub_extend (sub_extend sub_empty x) y) f).

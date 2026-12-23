@@ -9,7 +9,7 @@
 
 ## 1. The list
 
-*Derivable* means that a derivation is sketched. *Independent* means that a model is named. *Unknown* means neither.
+*The list for the present sheet, clause by clause, is `why-primitive.md` (E34).* *Derivable* means that a derivation is sketched. *Independent* means that a model is named. *Unknown* means neither.
 
 | Rule | Status | Reason, or what is missing |
 |---|---|---|
@@ -70,7 +70,7 @@ This gives the left half of (GLB). For t : (A, W′ ▸ Z), take θ := the squar
 | **(CONN)** | (GLB) on both sides | two closed marks, and no premise with restricted parameters. The better one |
 | (GLB) on the right | (CONN), (GLB) on the left | `connection-marks.md`. But step 1 here needs the minimum connection, so the order must be: right (GLB), connections, then this claim |
 
-**Step 3 without (G-abs)** (`g-abs-uses.md` §5, Corollary 3, unchecked): FULL turns the premise at a generic pair of points into an object, and the template then needs no family over Core(T).
+**Step 3 without (G-abs)** (`g-abs-uses.md` §5, Corollary 3, checked in `reviews/g-abs-uses-s5-s7-check-2026-12-23.md`; this is the form in use): FULL turns the premise at a generic pair of points into an object, and the template then needs no family over Core(T).
 
 **Decision: keep (CONN) and drop (GLB) on both sides** (recommended by the check, and I agree). `connection-marks.md` stays as a theorem: right (GLB-Σ) implies the two marks. No rule changes because of it. Both cannot go by these arguments, since step 1 needs the mark of min, and its other source, the target clause at (1, 1), comes after (EQ-pt).
 
@@ -78,7 +78,7 @@ This gives the left half of (GLB). For t : (A, W′ ▸ Z), take θ := the squar
 
 **Uses of the left form that the claim covers:** (GRPD-intro-rel) (E27); `grpd-k-cotensor.md` item G (iv); `k-core-closure.md` K1, whose citation of (SUB-uni) is stale, since SUB is no longer a rule.
 
-**Open (Q):** is the mark of min derivable without (CONN) and without (GLB)? A disproof needs a model.
+**Open (Q):** is the mark of min derivable without (CONN) and without (GLB)? A disproof needs a model. *Answer proposed 2026-12-23:* yes, `derive-connections.md` (unchecked).
 
 **What to check hardest.**
 1. The verticality in the template: that the hom fibrations of p over T have as their test cells exactly the cells of V over identities of T.
@@ -170,7 +170,7 @@ In the other direction, apply FULL to the test "the fibre of G over x → ⊤ is
 
 | Item | Owner |
 |---|---|
-| (Q) of §2 | this thread |
+| (Q) of §2 | this thread: `derive-connections.md`, needs a reader |
 | The last part of §4, and §5 | a reader is needed; requested from the coordinator |
 | (G-abs): what still needs it, and whether it can go | this thread, `g-abs-uses.md` |
 | (GLB) and (CONN): one change of the spec once §2 and `connection-marks.md` are read | "Derive groupoid marks from the core" |

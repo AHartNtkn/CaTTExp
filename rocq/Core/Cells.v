@@ -2,8 +2,7 @@
    refl, induction on ≡ with its computation cell, and (path) with its
    comparison cell, for the two witnesses that the core has: inverse data, and
    "t is a coherence in the coherence case". Nothing computes.
-
-   At the end each rule is stated for any context, with the usual premises. *)
+   Core/CellsTyped.v states each rule for any context, with the usual premises. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst.
 Import ListNotations.

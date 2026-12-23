@@ -58,10 +58,11 @@ The last two are the ones that are easy to write by accident, since they read as
 |---|---|---|---|
 | (SORT), (OP), (CELL) | variables, with companions d°, r° | | inputs, not choices. A model morphism has a component at each companion |
 | (BREP-form), (BREP-leg), (BREP-intro) | object, legs, maps | | the comparison cells are below |
+| (BREP-label), derived | elements of Inv at the labelled operations of the generic model | another element for the same operation | (P) |
 | (BREP-β) | β_σ for each σ | β_X substituted at σ | the same term, since the variable model substitutes |
 | (higher) | Λ on cells, with its comparison | η; naturality of Λ | (F). η and (C1) are derived, not given |
 | (BREP-cone) at Φ = X_i | cone_h, with one cell for each entry of Δ (C2) | β at the operations of Δ | (D), by initiality: §3.1 |
-| (BREP-cone) at other Φ | u and w only | β at G; two choices of w | (D), for the pair: §3.2. The earlier (C2) had a gap here |
+| (BREP-cone) at other Φ (derived since 2026-12-23, `signatures-reduced.md` §1) | u and w only | β at G; two choices of w | (D), for the pair: §3.2. The earlier (C2) had a gap here |
 | old (C3), (C4) | composition and unit cells for cones, and the same in every dimension | the cells derived from initiality | **given and derived.** Repaired: §3.1, §3.2 |
 | Legs at labelled entries | an element of Inv(r) for the leg r | another element of Inv(r) | (P) |
 | Ch. 6 (J1), (J2) | uni^w with the comparison transfor E | | (F): BREP at empty Δ |

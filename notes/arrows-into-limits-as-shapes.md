@@ -1,6 +1,6 @@
 # Arrows into a limit: the clause and one statement about shapes
 
-*2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request. It follows R-1 of `reviews/kernel-summary-whole-reading-2026-12-23.md`. Argument level, **unread**. The decision about the sheet belongs to "Make the kernel uniform in CaTT style". I = ⟦D¹⟧. f ; g is f first.*
+*2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request. It follows R-1 of `reviews/kernel-summary-whole-reading-2026-12-23.md`. Argument level. Consequences read (`reviews/arrows-into-limits-as-shapes-consequences-check-2026-12-23.md`, C-1 to C-3 applied). §§2 and 4 unread. The decision about the sheet belongs to "Make the kernel uniform in CaTT style". I = ⟦D¹⟧. f ; g is f first.*
 
 ## 0. Result
 
@@ -62,7 +62,7 @@ Let f, f′ : W → U.
 2. *Curry.* Curry L, W and R into the residual H := (L ⊗ W)\T/R, which exists by sheet §8. The value at r becomes a map I ⊗ ⟦Dʲ⟧ → H with a given restriction to ∂(1, j).
    - The restriction to {0, 1} ⊗ ⟦Dʲ⟧ is f ; υ_r and f′ ; υ_r.
    - The restriction to I ⊗ ∂⟦Dʲ⟧ is u and v at the Δ₀-structure on (W, I). By the cells h_u and h_v of the morphism that joins that structure to κ ; υ₀, these are ≡ to κ ; u[υ₀] and κ ; v[υ₀]. These are the moves of the sheet, and they come here from the morphism program, not from a new computation.
-3. *Use (pairs).* By Inv(c_{1,j}), maps I ⊗ ⟦Dʲ⟧ → H are maps ⟦Q_{1,j}⟧ → H. The boundary ∂(1, j) corresponds to the context of the lower generators: by induction on j with c_{1,i}, i < j, and because I ⊗ – and – ⊗ ⟦Dʲ⟧ preserve pushouts (they are left adjoints, by the residuals). ⟦Q_{1,j}⟧ is ⟦∂Q_{1,j}⟧ with one cell attached, by (lift) and (unit) at a first structure whose last entry is a cell. So, relative to the given boundary, such a map is one cell of the type of the top generator. That type is A_T at the chain of κ and r, with the faces just described, which is ∂(κ, r).
+3. *Use (pairs).* By Inv(c_{1,j}), maps I ⊗ ⟦Dʲ⟧ → H are maps ⟦Q_{1,j}⟧ → H. The boundary ∂(1, j) corresponds to the context of the lower generators. The part {0, 1} ⊗ ⟦Dʲ⟧ is ⟦Dʲ⟧ ⊔ ⟦Dʲ⟧, because – ⊗ ⟦Dʲ⟧ preserves coproducts (C-3 of the consequences check). The rest is by induction on j with c_{1,i}, i < j, and because I ⊗ – and – ⊗ ⟦Dʲ⟧ preserve pushouts (they are left adjoints, by the residuals). ⟦Q_{1,j}⟧ is ⟦∂Q_{1,j}⟧ with one cell attached, by (lift) and (unit) at a first structure whose last entry is a cell. So, relative to the given boundary, such a map is one cell of the type of the top generator. That type is A_T at the chain of κ and r, with the faces just described, which is ∂(κ, r).
 4. *The terms.* [κ, m] := the lift of the structure on (W, I) whose Δ₀-part is given by κ and whose r-part is the transport of m along c_{1,j}⁻¹.
    - [κ, m] ; p ≡ κ is (unit) at Δ₀.
    - mv([κ, m] ; υ_r) ≡ m is the cell c_{1,j}⁻¹ ; c_{1,j} ≡ 1 of Inv, after the moves of step 2.
@@ -138,4 +138,5 @@ CaTT has one rule, coherences over pasting contexts, and every other kernel rule
 - §8: "Pairs of shapes (derived)" becomes the rule, stated for disks. For pasting shapes in general it remains derived, by the same induction.
 - §11: add "(lift) and (unit) at arrows into a limit" with the proof of §3, and keep (higher).
 - §10: the trusted base loses the computation of ∂(κ, r).
-- `theorem-r-proof.md` §4.13, `kernel-soundness.md` §62.2 Row 1 and `canonicity-new-kernel-assembled.md` §17 shrink as in §5.2.
+- `theorem-r-proof.md` §4.13, `kernel-soundness.md` §62.2 Row 1, `canonicity-new-kernel-assembled.md` §17 and `descent-finite-colimits.md` §2 (Lemma S is Inv(c_{k,1})) shrink as in §5.2. Their rows are being written by "Check the strict inner interchange proof".
+- Both c_{1,j} and c_{k,1} are kept, as each other's mirror (§3.2). With "all k, j ≥ 1" in one statement, both are included.

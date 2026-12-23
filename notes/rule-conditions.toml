@@ -239,7 +239,7 @@ conditions = [
 
 [[rule]]
 name = "nat"
-read = "0641f1f15b9b"
+read = "e36ffc5cf8b9"
 proof = "notes/reviews/morphisms-by-contraction-check-2026-12-23.md"
 proves = "**The rule holds, and so do both translations.**"
 conditions = [
@@ -537,7 +537,7 @@ conditions = [
 
 [[rule]]
 name = "universal"
-read = "ac7c8a1fbf77"
+read = "bae9050a64cf"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 2.** P(t) → E is invertible."
 conditions = [
@@ -556,7 +556,7 @@ conditions = [
 
 [[rule]]
 name = "glue-tr"
-read = "9c9599e6ca20"
+read = "93bc46ce5907"
 proof = "notes/descent-one-rule.md"
 proves = "> **Proposition.** The arrows M(a, 0, e) → M(a, 1, e) = h(e) are lifts."
 conditions = [
@@ -584,7 +584,7 @@ conditions = [
 
 [[rule]]
 name = "DESC-maps"
-read = "aaf829569c4e"
+read = "809a750f6702"
 proof = "notes/descent-comparison-form.md"
 proves = "> **Theorem.** (universal), (effective), their cartesian images and the case ≡ give (DESC-maps) at the cylinder S = A ⊗ I"
 conditions = [

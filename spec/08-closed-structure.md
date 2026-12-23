@@ -148,7 +148,7 @@ Each line says that composing with a fixed multimap is an equivalence between tw
 
 **The question.** Do the rules of this chapter give new operations on cells of an ω-category?
 
-A *pure* multimap is one from shapes ⟦Δ₁⟧, …, ⟦Δₖ⟧ to a shape ⟦Θ⟧, with no hypotheses. The answer is that pure multimaps are exactly the Δ₁ ⊗ … ⊗ Δₖ-diagrams in the free ω-category on Θ, up to invertible cells. So one gets what CaTT gives in one hom, and nothing else. It is proved under the assumption that every cell of ⟦Θ⟧ comes from CaTT (chapter 3, §3.10).
+A *pure* multimap is one from shapes ⟦Δ₁⟧, …, ⟦Δₖ⟧ to a shape ⟦Θ⟧, with no hypotheses. The answer is that pure multimaps are exactly the Δ₁ ⊗ … ⊗ Δₖ-diagrams in the free ω-category on Θ, up to invertible cells. So one gets what CaTT gives in one hom, and nothing else. It is proved from canonicity, that every cell of ⟦Θ⟧ comes from CaTT (chapter 3, §3.10).
 
 *A point to note.* These diagrams are more than the substitutions of the kernel's contexts. In ⟦D² ∨ D²⟧, with the two 2-cells composed along an object of this ω-category, interchange holds in both directions, since we are inside one object (chapter 2, §2.3 (c)).
 

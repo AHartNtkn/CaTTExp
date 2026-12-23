@@ -20,7 +20,7 @@ Proof.
   - intros [] []; cbn; try lia; reflexivity.
 Qed.
 Local Abbreviation c := (WLeaf C). Local Abbreviation d := (WLeaf D). Local Abbreviation f := (WLeaf F).
-Notation "a * b" := (WComp a b). Notation "[| a |]" := (WBar a) (a at level 200).
+Local Notation "a * b" := (WComp a b). Local Notation "[| a |]" := (WBar a) (a at level 200).
 Local Ltac check := repeat split; cbn; auto; lia.
 
 (* |c · d| = |c| ; |d| *)

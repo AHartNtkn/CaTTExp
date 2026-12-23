@@ -204,6 +204,30 @@ These are joined by (CYL-ind) once more. Over the generic scheme with c and c′
 - That filler is a base head over the disk scheme: the disk Σ standing for (f, j), and the interchange cubes of the q's at disjoint inputs. Its cells are disjoint disks over distinct nodes, so §2.4's test accepts it, or the bare test after contraction.
 - The other higher fillers of §2.5 are unchanged.
 
+## 2.8 The §2.4 clause ("`inv` cells in any slot") is derivable, for every type
+
+This settles W-3 of the check and extends `kernel-without-marks-rules.md` Claim 4.1 beyond types with bare heads.
+
+**W-3: linearity is read on the collapsed context, and the text already forces this.** §2.3 says that a node "carries a pasting context of L-cells in its hom". So a directed cell α : f ⇒ f′ does not make f and f′ two nodes that read the same wires: the hom's pasting context is one vertex of the multigraph. Otherwise ⟪L, α⟫, the first instance listed there, would not be linear. The combined form collapses the `inv` nodes in the same way. So "each node and each wire is used once" is a condition on the graph whose vertices are the homs' pasting contexts, `inv` and directed together. The contraction below replaces each `inv` class by one representative node, and that graph is unchanged. So contraction keeps a combined-form context linear, and every spine node stays a spine node. *Text change:* §2.3 now says this in one sentence.
+
+**The derivation, by induction on nested heads.** Let A be any type over Π that the §2.4 form, or the combined form, accepts. A's subterms may contain heads of the §2.4 form over other contexts Π′, for instance the slot action of a cell in a non-last slot, W(α) = f ∘ ⟪L, α, R⟫, as in the pentagon. Induct on the nesting depth of such heads.
+1. *Inner heads first.* By induction, every §2.4 head inside A is replaced by its derived term ind(A′; d′; δ′, c′), with d′ a bare head. Call the result A†. The replacement is a well-formed type, because the derived term has the type of the head.
+2. *Contract Π's `inv` cells* in groups, the last first, as in Claim 4.1. Each group is a based path with a free target. What is left to give is a term of A†₀ := A†[y ↦ x, c ↦ 1, …] over Π₀. Here Π₀ is the collapsed context, with one node per class.
+3. *Remove the identity cylinders.* In A†₀ each inner derived term has become ind(A′; d′; δ, 1), at the identity cylinder. comp(A′; d′) : ind(A′; d′; δ, 1) → d′ is an `inv` cell, so (CYL-ind) at one entry transports along it:
+   - the motive is A†₀ with that occurrence abstracted as a variable b;
+   - the entry is a := d′, with b := ind(…, δ, 1) and c := comp⁻¹;
+   - the motive may mention ind at variables, and its cylinder is `inv`.
+
+   Doing this at every occurrence leaves A†₀′, in which each inner head is its bare head d′.
+4. *The bare rule.* A†₀′ is a cell type over Π₀ whose heads are bare, or bare heads inside the combined form. Its lowest maps are those of A with each class replaced by its representative. So they have one forest, and every node and object of Π₀ occurs, as in Claim 4.1. So the bare rule, or the combined form without `inv` classes, gives d₀ : A†₀′.
+5. *Back up.* Step 3's transports give A†₀, and step 2's ind's give A† over Π.
+
+The result has type A†, not A. That is enough, because in the derived system the inner heads *are* their derived terms: the kernel without the clause has no other inhabitant of those positions. Parallel derived terms are joined by the same derivation applied to the joining type, one dimension up. The result carries d₀'s `inv` mark, because ind and transport carry marks.
+
+**Why the reading of `ind` in the side condition is not needed.** Claim 4.1 needed the device to read `ind` because it contracted A with the inner heads still in place. Step 3 removes the identity cylinders by transport *before* the bare rule is applied. So the bare rule only ever sees bare heads. The pentagon worry there, that κ′ might differ from W(α), does not arise: no step needs κ′ and W(α) to be joined. W(α) is itself derived, and the outer type mentions the derived term.
+
+**Status.** Argument level, by hand, unchecked. If a check confirms it, the §2.4 clause can leave the kernel as a primitive, and (SLOT-coh) keeps the bare form and the directed form. The `inv` form's soundness argument (T1) is then a lemma, not a rule's justification. For the kernel without marks, the clause is derivable for every type, not only for types with bare heads.
+
 ## 3. Claim H
 
 **Claim H (admissibility of the general side condition).** Let Γ be a finite planar inv-computad in the sense of `slot-coherence.md` §2.6, whose cells may lie between composites, possibly together with directed cells on spine nodes. Assume Γ is aspherical: the planar ∞-operad O⟨Γ⟩ it presents has discrete operation spaces, or, with directed cells, the hom (∞,1)-categories of the pair (𝓜, 𝓔) of `kernel-soundness.md` §41.1 are posets with contractible intervals. Then every type A over Γ that satisfies SC_gen (lowest maps in one component, full) has a term built only from:

@@ -53,9 +53,9 @@ Status in brackets is the status of the *new* argument.
 | **new** | (coh-β) | [argued] | O §3 step 3. Without it, closed loops of the circle are undetermined (O Prop. 1) | rule: "Rebuild invertible cells in CaTT style"; check: of O |
 | R5 | Fibration types, (fib), πᵢ, inst, (FIB-coind), §56 | goes | K §5 and §56 drop out, and nothing coinductive is left (O §5) | — |
 | R6a | Labels `inv`, `ps`, `mix` in signatures | goes | no labels | — |
-| R6b | FULL | simpler [proposal] | replaced by the full image with (img) and (gen) (`full-by-image.md`, `core-and-points-operations.md` §2A; §§1–2A checked). The row is the row of initial models (Img(g) is a μ), plus the rows of two operations. Open: that Img adds no objects in the gluing | "Rebuild invertible cells in CaTT style" |
+| R6b | FULL | replaced [argued, unchecked] | by the full image with (img) and (gen) (`full-image-and-core-draft.md`), and the core as a limit (`core-and-points-operations.md` §2C). `canonicity-descent-and-image.md` §2: Inv-typed operations are determined by O8, and the rows hold in Gl given **K1** (G commutes with Core, argued through the walking invertible disks J_k) | check of K1 |
 | R7 | BREP, INIT, positive contexts, nested sources, V_d | stays | (LIFT) at ≡: restriction is fully faithful, so pairs (lift, comparison) form a contractible space (O §3 table). This replaces `lift(i)` | — |
-| R8 | DESC, Desc^μ, glue^μ, (LOC-fib), Fib(X) | **waits** for finite transport data (S105 (e)) | a rule that takes a fibration as input needs finite data (E, p, α) to make p a cocartesian fibration, in C and in the gluing. If those rules go, the row goes | "Settle the kernel mark judgment" |
+| R8 | Descent: (DESC-po) and (DESC-lax), or (DESC-span) with (DESC-loc) (`descent-from-algebras.md`) | stays, componentwise [argued, unchecked] | `canonicity-descent-and-image.md` §1. The rows in Gl are componentwise: G preserves fibrations given as finite data, and the structure map is glued by level 1 (pseudo maps) after base change. The translation needs no comparison cell. Condition D1: level 1 glues pseudo maps, never lax ones | check of that note |
 | R9a | Multimaps, shape inputs, planar substitution, (A1), (CEN) | stays | — | — |
 | R9b | (C1′), and (CONN) | goes (probably) | no wanted result uses them (`wanted-results.md`) | — |
 | R10 | (SLOT-coh) heads in Gl | stays | still conditional on G1 | — |
@@ -75,7 +75,7 @@ Status in brackets is the status of the *new* argument.
 | — §10.13 | Lemma OTS as the definition of c | stays | it is the one statement left that is not about composites | under reading by "Prove the whole kernel sound" |
 | — row 5 | F(c⁻¹) against F(c)⁻¹ | simpler | a plain coherence for a slot action. For other F, as now | — |
 | — item 8 | Cylinder actions ((CYL-ind) instances) in 𝒞 | goes | coherence instances. 𝒞 gets the plain form, the general form at 𝒞-types, and (coh-β) | "Prove the whole kernel sound" (owner of `probe-fragment.md`) |
-| — script | `scripts/lemma-p/critical_pairs.py --coh-beta` | done | 160 pairs: 146 join, 12 interchanges, 2 open (associativity). The transport pairs are gone (`coh-beta-span-translation.md` §3) | — |
+| — script | `scripts/lemma-p/critical_pairs.py --coh-beta --assoc` | done | 229 pairs: 217 join, 12 interchanges, **0 open** (`canonicity-descent-and-image.md` §3) | — |
 | — rest | N1–N7, Q1, Q3, Q4, the fragment's rows, RC, Campion's site | stays | the step cells have type ≡. Nothing else changes | — |
 
 ## 3. What can be said today
@@ -86,7 +86,7 @@ Status in brackets is the status of the *new* argument.
   - (coh-β) is now in the rule. T1 is argued in `coh-beta-span-translation.md`, unchecked. The script is done.
   - FULL goes to (img) and (gen), and (G-abs) and (T-hom-pt) go through (gen). Both are proposals.
   - (CONN) and (C1′) probably go.
-  - Still waiting: R8 and (DESC-tr), on finite transport data, if descent stays at all.
+  - Descent (R8) is argued in `canonicity-descent-and-image.md` §1. (DESC-tr) stays open.
 
 - **Everything else either stays, or gets simpler with its replacement argued in O.**
 

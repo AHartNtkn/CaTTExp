@@ -68,7 +68,7 @@ Notation. **Inv(t) := (c : a ≡ b, d : |c| ≡ t)** for t : a → b, and □_t 
 | (PAR): "entries not marked `inv`" | "entries without the label `inv`" | same |
 | (BREP-form, -leg, -cone, -intro, -β), (higher) | the same. β, cone_h, u, w are arrows with the witness `cmp` | same |
 | (BREP-mark) | the legs at the computed entries: an element of Inv(leg_r) at a label | same |
-| μ in lim^μ, colim^μ | stays: it says at which variables, of positive dimension, the cone has the entries of Inv. Cells of cones θ : R u → R u′ too, in (LIFT) and (higher): the component of θ at a labelled variable comes with its element of Inv, also when θ is directed, since Φ(W ⊗ Dᵏ) is computed with its labels | stays |
+| μ in lim^μ, colim^μ | stays: it says at which variables, of positive dimension, the cone has the entries of Inv. Cells of cones θ : R u → R u′ too, in (LIFT) and (higher): the component of θ at a labelled variable comes with its element of Inv, also when θ is directed, since Φ(W ⊗ Dᵏ) is computed with its labels. A variable declared `inv` in an index today counts as marked. It becomes a labelled arrow variable, with the same cones and the same descent data. The premise that γ(v) is `inv` is dropped, and F and G keep the label | stays |
 | `mix` on the diagram of A\ᵐC | stays as a label (§7) | stays |
 | (FULL-form), (FULL-mark), (FULL-uni), (FULL-lift) | N §1.2, for Π a list of Inv(cᵢ(x)) and fibration types | same |
 | (G-abs) | the same. Its standing constraint (spec §6.10) is restated, since it speaks of marks: a rule may read a term at a point variable of a groupoid point by point **only if the type of the term is a property**. Inv(t) for a given t is one, and a bare a ≡ b is not (R8 of the second check has a counterexample) | same, restated |
@@ -191,7 +191,7 @@ Let Π be a planar pasting context with labelled cells, and Π₀ the context wi
 
 (P) and (M) have different types, so "the same theorems" needs a common language.
 
-> **Definition.** A judgment type Γ ⊢ A is **plain** if Γ and A are built from core types (⋆, →), variables, coherences, and the formers other than FULL, with no marked entry, no inverse or other projection, no `ind` and no evidence in them. Comparison cells of formers, such as β, may occur. They are the same arrow terms in both kernels. Γ ⊢ A is plain **over marks** if Γ may also have entries marked `inv`, and A and the other types are as before.
+> **Definition.** A judgment type Γ ⊢ A is **plain** if Γ and A are built from core types (⋆, →), variables, coherences, and the formers other than FULL, with no entry marked `inv` in Γ or in an index, no inverse or other projection, no `ind` and no evidence in them. Labels on signature entries and on indices may occur. Comparison cells of formers, such as β, may occur. They are the same arrow terms in both kernels. Γ ⊢ A is plain **over marks** if Γ may also have entries marked `inv`, and A and the other types are as before.
 
 A plain statement reads the same in (P) and in (M). **Conservative** means: a plain A over Γ has a term in one kernel iff it has a term in the other. The term may use everything.
 

@@ -216,16 +216,17 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "c78c2a465cb2"
+read = "b10c95666608"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
   { proof = "**First: targets over Γ.**", rule = "[σ] : υ → σ if Δ is first", in = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md" },
+  { proof = "**This is for entries whose source is X.** At A\\ᵐC a lax transformation would lift.", rule = "is a cell of dimension j ≥ 1 between multimaps with source X", in = "notes/cells-of-structures.md" },
 ]
 
 [[rule]]
 name = "unit"
-read = "8a5b59bdb7e7"
+read = "ca5e83112167"
 proof = "notes/reviews/sheet-as-one-design-s2-check-2026-12-23.md"
 proves = "The clause [f ; υ] ≡ f does, and it is enough."
 where = ["**Structures in multimaps.** In two cases a structure σ may be taken in multimaps"]
@@ -405,7 +406,7 @@ conditions = [
 
 [[rule]]
 name = "OP-inv"
-read = "97fab997f0ad"
+read = "3ae9866c3be5"
 proof = "notes/kernel-without-marks.md"
 proves = "> **Proposition 4.1.** t is `ps` iff □_t is invertible."
 where = ["**Pseudo cells.** t is pseudo iff", "a coherence of the operation case is invertible if its top generators are"]

@@ -123,6 +123,10 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 - *First* is the initial model. *Last* is the following. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
 - Uniqueness follows from (nat) at c := [X] and (unit), at every level (Lemma U below).
 - The premise of (nat) is over exactly Γ, Σ. A further variable whose type mentions X, such as p : ⊤ → X or f : X → A, is not allowed: the statement could not be formed, or would be false.
+- **In (nat) the term c may be a cell of any dimension, directed or not. h is always a morphism, never a cell between morphisms.** For θ : c → c′ the statement is that θ[σ] ; T(h) and S(h) ; θ[τ] agree, with ends moved by nat_c(h) and nat_c′(h). S and T act only on the map h, which is defined for every covariant expression.
+  - *Cells k : h ≡ h′ of type ≡ need no clause.* Contract h′ and k.
+  - *Directed cells k : h → h′ are not covered.* The action S(k) does not even exist for S(X) = X ⊗ A: it would need X ⊗ A ⊗ ⟦D¹⟧ → X ⊗ ⟦D¹⟧ ⊗ A, which reverses the Gray cell (`kernel-combination-attack.md` §3, F1). Nothing here uses it: the lemmas below and canonicity use cells c, and only morphisms h.
+  - *Open:* the statement for directed k where S(k) and T(k) exist, that is, with every tensor factor to the left of X. For a given c without opaque parts it can be sought from the entries. A uniform proof would view k as a morphism from σ to the structure of arrows in τ, and compare c at that structure with the arrows of c[τ]. That comparison is not given by (nat), since a map into an object of arrows is not determined at the two ends.
 - **(nat) and (nat-β) are stated for every signature whose sources and targets are covariant expressions,** also for one that has no first or last structure. The lemma below uses this, for a signature with an entry A → X. Theorem R proves it in this generality.
 
 **Why (nat-β) is needed, at every structure.** Without it canonicity fails, and not only its proof. An earlier version of this section asked for it only at h = [υ]. That is too weak ("Find what was smuggled into the kernel", `rules-from-wanted-results.md` §6.2):
@@ -204,7 +208,7 @@ Wanted, by the default to the most general version. The same rule gives them, as
 2. (nat-β): the lemma above. **Read twice: it holds,** at entries that are cells too, and the clause is sound (`reviews/first-or-last-structure-check-2026-12-23.md` §7).
 3. The comparison with BREP. **Read: the rule contains BREP, and BREP with (C3) gives it back** (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6.1). The same review found a second loss without (nat): the type of a morphism has no clause for an opaque definition inside a signature.
 4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
-5. Lemma U and "Composites" above.
+5. Lemma U and "Composites" above. **Read: they hold in both directions** (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.3). Step 2 of Lemma U was corrected after that by another reader, and the author of this section checked the correction.
 6. Whether an object of cells with inverses all the way up, formed as a last structure, clashes with (eqv), where the depth is finite. The argument above says no. Owner: "Prove the whole kernel sound".
 7. Canonicity with (nat), (nat-β) and last structures. **Argued: it holds, in both directions** (`canonicity-new-kernel-assembled.md` §10). Being read by "Prove the whole kernel sound".
 

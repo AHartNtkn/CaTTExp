@@ -44,6 +44,7 @@ for each operation, and for each cell r a cell of type ≡ between mv(σ_r ▹ T
 (nat)      Γ, Σ ⊢ c : (S₁, …, Sₙ ▸ T), or a cell between such terms,   h : σ → τ a morphism
                                                       ⟹   c[σ] ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; c[τ],   and for cells c of every dimension, relative to their ends
 (nat-β)    the cell of (nat) for c at 1_σ             ≡   the coherence cell c[σ] ; T(1) ≡ S(1) ; c[σ],   σ any structure,   and for cells c of every dimension
+                      In both, c may be a directed cell. h is a morphism, and never a cell between morphisms.
 ```
 (nat) is stated for every signature whose sources and targets are covariant, whether or not it has a first or a last structure. The context of c is exactly Γ, Σ, S and T are expressions on which a morphism acts, and c is any term. It may contain opaque definitions, or pass through objects on which h does not act. (nat-β) fixes which cell (nat) gives, as (coh-β) does for the coherence rule. In particular (nat) at an entry d of Σ gives the cell h_d.
 

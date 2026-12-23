@@ -32,6 +32,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`wanted-rows-derivations.md`](wanted-rows-derivations.md): the remaining wanted results, each with a derivation or a named obstruction: recursion on ℕ, adjoints from universal arrows, n-categories by homs, finite sets, BAut(F), the (∞,k)-core (E28, unchecked).
 - [`directed-classifier.md`](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies (E28, unchecked).
 - [`monads-and-fractions.md`](monads-and-fractions.md): a coherent monad as its Kleisli object, algebras, monadicity, and homs of a localisation by fractions (E28, unchecked).
+- [`one-comparison-principle.md`](one-comparison-principle.md): whether one statement lies behind (prod), (full) and (C2): no, but "an object is its cells" gives (gen) and reduces (prod) to groupoids (S109, unchecked).
 - [`wanted-results-additions.md`](wanted-results-additions.md): rows proposed for `wanted-results.md`: adjunctions, monads, lax colimits, small families, localisations, each with an answer or a gap (S106, unchecked).
 - [`derive-connections.md`](derive-connections.md): the marks of min and max derived without (CONN) and without (GLB) (E32; unchecked).
 - `g-abs-one-type-fibres.md`: a model where (G-abs) fails for a family of 1-types over ℕ and the other rules hold (unchecked).

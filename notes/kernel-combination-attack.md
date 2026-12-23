@@ -67,6 +67,8 @@ Each of these was used only as a counter-model for independence, never as a soun
 
 ## 3. F1: (nat) one level up, and the side of A
 
+*Answered 2026-12-23 (`ad-hoc-primitives.md` §2.3). "One level up" was meant for the term c: c may be a cell, and h stays a morphism. Then S acts only on maps, and no S(k) is formed. The text now says so. Cells k of type ≡ are handled by contraction. For directed k nothing is claimed, and the case with every A to the left of X is listed there as open.*
+
 (nat) one level up: for a cell k : h ⇒ h′ between morphisms σ → τ, it gives a cell relating nat_c(h) and nat_c(h′), whose sides are c[σ] ; T(k) and S(k) ; c[τ].
 
 - **S(k) has to be a cell.** In the kernel a cell between maps W → Z is a map W ⊗ ⟦D¹⟧ → Z, with ⟦D¹⟧ last. For S(X) = A ⊗ X, the cell S(k) is A ⊗ k : A ⊗ X ⊗ ⟦D¹⟧ → A ⊗ X′, which exists. For S(X) = X ⊗ A it would be a map (X ⊗ A) ⊗ ⟦D¹⟧ → X′ ⊗ A built from k : X ⊗ ⟦D¹⟧ → X′. That needs a map X ⊗ A ⊗ ⟦D¹⟧ → X ⊗ ⟦D¹⟧ ⊗ A.
@@ -81,6 +83,8 @@ Each of these was used only as a counter-model for independence, never as a soun
 - This is not a derivation of something false, since the kernel cannot form S(k). It is a place where the text of the rule promises a cell that cannot be built. Read as a promise, it would be unsound.
 
 ## 4. F2: what (nat-β) determines
+
+*Answered 2026-12-23, by repair (ii) below: the lemma in `ad-hoc-primitives.md` §2.3 fixes σ in the context and varies (τ, h). For c = 1_X the loop is ℓ(h) ≡ ℓ(1_σ) ; h, which is trivial by (nat-β) at 1_σ. The section reads the earlier version, with (nat-β) at [υ] only.*
 
 The argument in §2.3: two candidates for nat_c(h) differ by a loop ℓ(h). The loop is natural over the signature of a morphism, so it is determined by its value at (υ, υ, 1), and that value is trivial by (nat-β).
 

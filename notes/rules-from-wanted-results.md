@@ -356,7 +356,7 @@ So the rule keeps all the strength of the binder, and says apart what BREP says 
 
 ### 6.3 Coinductive objects
 
-**Yes, from the same rule.** Let the last structure be formed when every source is linear in X, with targets that may contain X:
+**Yes, from the same rule.** Let the last structure be formed when every source is linear in X, with targets that may contain X. *Correction 2026-12-23: in each entry exactly one source is linear in X and the others are over Γ. (X, X ▸ A) has no last structure (`reviews/sheet-section-6-draft-check-2026-12-23.md` §1).*
 
 | | Sources | Targets |
 |---|---|---|

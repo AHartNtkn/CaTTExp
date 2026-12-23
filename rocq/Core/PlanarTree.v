@@ -480,6 +480,6 @@ Definition tree_rows (k : K) (ix : Data K) : option (row K) := match k with
   | rule c => coh_rows_with rule pname_eqb tree_extra tree_accept c ix
   | mmh m => mm_rows mmh m ix end.
 Definition tree_table : table K := {|
-  term_rows := tree_rows; type_rows := fun _ _ => None;
+  term_rows := tree_rows;
   same_name := pname_eqb; same_name_sound := pname_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.

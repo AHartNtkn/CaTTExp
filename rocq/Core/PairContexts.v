@@ -23,7 +23,7 @@ Inductive pairs : Ctx K -> Ctx K -> Sub K -> Type :=
 | pair_arrow D G k X a : pairs D G k -> ok_ty D X -> ok_tm D a X -> has_arrows X = true ->
     pairs (extend (extend D X) (arr X a (var (len D)))) (extend (extend G (subst_ty X k)) (arr (subst_ty X k) (subst_tm a k) (var (len G))))
       (sub_extend (sub_extend k (var (len G))) (var (S (len G))))
-| pair_cell D G k X a : pairs D G k -> ok_ty D X -> ok_tm D a X -> of_cells X = true ->
+| pair_cell D G k X a : pairs D G k -> ok_ty D X -> ok_tm D a X ->
     pairs (extend (extend D X) (eqv X a (var (len D)))) G (sub_extend (sub_extend k (subst_tm a k)) (refl_ (subst_ty X k) (subst_tm a k))).
 
 (* ** Typing *)
@@ -35,7 +35,7 @@ Lemma pair_sub H D k X p q B : ok_sub H k D -> ok_ctx D -> ok_ty D X -> ok_tm H 
 Proof. intros. constructor; [now constructor|assumption]. Qed.
 Lemma pairs_typed D G k : pairs D G k -> ok_ctx D * ok_ctx G * ok_sub G k D.
 Proof.
-  induction 1 as [|D G k X a _ [[wD wG] dk] dX da h|D G k X a _ [[wD wG] dk] dX da h].
+  induction 1 as [|D G k X a _ [[wD wG] dk] dX da h|D G k X a _ [[wD wG] dk] dX da].
   - assert (w : ok_ctx (extend empty star)) by (repeat constructor). repeat split; auto. exact (ids_into K T _ _ (fun _ _ h => h) w).
   - assert (iD : ctx_in D = true) by exact (ctx_scope K T D wD). pose proof (ty_subst K T _ _ _ dk iD _ dX) as X'. pose proof (tm_subst K T _ _ _ dk iD _ _ da) as a'.
     assert (one : forall P (Y : Ty K) b, ok_ctx P -> ok_ty P Y -> ok_tm P b Y -> has_arrows Y = true -> ok_ctx (extend P Y) * ok_ctx (extend (extend P Y) (arr Y b (var (len P))))).
@@ -48,9 +48,9 @@ Proof.
     + cbn [subst_ty subst_tm]. rewrite (proj1 unused), (proj1 (proj2 unused)), sub_last by (rewrite ?L; first [exact (ty_scope K T _ _ dX)|exact (tm_scope K T _ _ _ da)|reflexivity|auto]). exact (last_ok T (extend G (subst_ty X k)) _).
   - assert (iD : ctx_in D = true) by exact (ctx_scope K T D wD). pose proof (ty_subst K T _ _ _ dk iD _ dX) as X'. pose proof (tm_subst K T _ _ _ dk iD _ _ da) as a'.
     assert (w : ok_ctx (extend D X)) by now constructor. pose proof (sub_length T _ _ _ dk) as L. repeat split; [|exact wG|].
-    + constructor; [exact w|]. constructor; [exact h|now apply wk_ty|now apply wk_tm|constructor; apply lookup_last].
+    + constructor; [exact w|]. constructor; [now apply wk_ty|now apply wk_tm|constructor; apply lookup_last].
     + apply pair_sub; auto. cbn [subst_ty subst_tm]. rewrite (proj1 unused), (proj1 (proj2 unused)), sub_last by (rewrite ?L; first [exact (ty_scope K T _ _ dX)|exact (tm_scope K T _ _ _ da)|reflexivity|auto]).
-      apply (refl_ok cell T); auto; now rewrite of_cells_subst.
+      apply (refl_ok cell T); auto.
 Qed.
 
 (* ** The contraction *)
@@ -174,7 +174,7 @@ Qed.
 Lemma reduce_down D fuel : forall s s', sub_len s = len D -> down D s -> reduce refl_ all fuel D s = Some s' -> down D s'.
 Proof.
   induction fuel as [|fuel IH]; intros s s' L dn; cbn [reduce]; destruct (next all D s) as [c|]; try discriminate; try (intros [= <-]; exact dn).
-  destruct (take refl_ all D s c) as [s1|] eqn:t; [|discriminate]. revert t. unfold take. destruct (subst_ty (entry D c) s) as [|B a b|B a b|]; try discriminate.
+  destruct (take refl_ all D s c) as [s1|] eqn:t; [|discriminate]. revert t. unfold take. destruct (subst_ty (entry D c) s) as [|B a b|B a b]; try discriminate.
   destruct (gone_end all a b) as [[y u]|] eqn:g; [|discriminate]. destruct (_ || _); [discriminate|]. intros [= <-]. apply IH; [now rewrite compose_len|].
   assert (le : forall x, u = var x -> x <= y).
   { intros x ->. revert g. unfold gone_end, all. destruct a as [p| |], b as [q| |]; cbn [Bool.eqb]; try discriminate; try (intros [= _ e]; discriminate e). destruct (Nat.ltb_spec p q); intros [= <- <-]; lia. }

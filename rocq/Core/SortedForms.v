@@ -35,7 +35,7 @@ Local Abbreviation cell := (@cell K).
 Definition is_bar (D : Ctx K) (A : Ty K) : bool := match D with extend _ (eqv C t u) => eqb_ty K same (arr C t u) A | _ => false end.
 Definition last_tm (s : Old.Sub N) : Old.Tm N := match s with Old.sub_extend _ t => t | Old.sub_empty => Old.cst eqv_name end.
 Fixpoint plain_ty (A : Ty K) : Old.Ty N := match A with
-  | star | tformer _ _ _ => Old.star | arr B t u | eqv B t u => Old.arr (plain_ty B) (plain_tm t) (plain_tm u) end
+  | star => Old.star | arr B t u | eqv B t u => Old.arr (plain_ty B) (plain_tm t) (plain_tm u) end
 with plain_tm (t : Tm K) : Old.Tm N := match t with
   | var i => Old.var i
   | coh D A s => Old.coh (plain_ctx D) (plain_ty A) (plain_sub s)
@@ -57,7 +57,7 @@ Proof.
   destruct ix as [|D [|] [|? ? ?|A [|G0 [|] [|? ? ?|A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try (apply read_other; reflexivity).
   destruct (same k (rule plain_name)) eqn:e; [|apply read_other; intros s; cbn [plain_tm]; now rewrite e]. pose proof (same_name_sound K T _ _ e) as ->.
   destruct (is_bar D A) eqn:b.
-  - unfold is_bar in b. destruct D as [|D [|?|C t u|]]; try discriminate. destruct (eqb_sound K same (same_name_sound K T)) as [sound _]. apply sound in b. subst A.
+  - unfold is_bar in b. destruct D as [|D [|?|C t u]]; try discriminate. destruct (eqb_sound K same (same_name_sound K T)) as [sound _]. apply sound in b. subst A.
     eapply read_bar; [reflexivity|reflexivity|]. intros s. cbn [plain_tm is_bar index]. now rewrite e, (proj1 (eqb_refl K same name_refl)).
   - eapply read_coh; [reflexivity|reflexivity|]. intros s. cbn [plain_tm index]. now rewrite e, b.
 Qed.
@@ -74,7 +74,6 @@ Proof.
   - reflexivity.
   - intros A IA t It u Iu s. cbn. now rewrite IA, It, Iu.
   - intros A IA t It u Iu s. cbn. now rewrite IA, It, Iu.
-  - reflexivity.
   - intros i s. symmetry. apply plain_sub_lookup.
   - intros D A s Is r. cbn. now rewrite Is.
   - intros k ix s Is r. cbn [subst_tm]. destruct (readings k ix) as [D C t u G0 A0 keep _ _ e|D A G0 A0 keep _ _ e|e]; rewrite !e, Is; try reflexivity. now destruct (plain_sub s).
@@ -84,7 +83,7 @@ Qed.
 Lemma plain_dim A : Old.dim _ (plain_ty A) = dim A. Proof. induction A; cbn; auto. Qed.
 Lemma plain_cdim c : W.cdim (plain_cell c) = cdim c. Proof. apply plain_dim. Qed.
 Lemma plain_boundary A : W.boundary (plain_ty A) = map plain_tm (boundary A).
-Proof. induction A as [|B IH t u|B IH t u|]; cbn; auto; now rewrite IH, map_app. Qed.
+Proof. induction A as [|B IH t u|B IH t u]; cbn; auto; now rewrite IH, map_app. Qed.
 Lemma plain_tower c : W.tower (plain_cell c) = map plain_tm (tower c).
 Proof. unfold W.tower, tower. cbn. now rewrite plain_boundary, map_app. Qed.
 Lemma plain_list ts s : plain_sub (of_list ts s) = W.of_list (map plain_tm ts) (plain_sub s).
@@ -110,7 +109,7 @@ Qed.
 Lemma plain_coh D A s c B t u : contraction rule all D = Some c -> A = eqv B t u -> plain_tm (coh_ rule D A s) = Old.coh (plain_ctx D) (plain_ty A) (plain_sub s).
 Proof.
   intros found ->. unfold coh_, coherence. unfold contraction in found. rewrite found. destruct c as [[G k] l]. cbn [plain_tm index]. rewrite name_refl.
-  assert (no : is_bar D (eqv B t u) = false) by (unfold is_bar; destruct D as [|D [|?|C v w|]]; reflexivity). now rewrite no.
+  assert (no : is_bar D (eqv B t u) = false) by (unfold is_bar; destruct D as [|D [|?|C v w]]; reflexivity). now rewrite no.
 Qed.
 Lemma plain_head m k p q A s : 0 < m -> k < p -> k < q -> (m <= Nat.max p q -> exists B t u, A = eqv B t u) -> plain_tm (head rule m k p q A s) = Old.coh (W.glued k p q) (plain_ty A) (plain_sub s).
 Proof.
@@ -132,7 +131,7 @@ Proof.
     assert (drop : W.first_face p q + W.second_face p q <= fuel) by (unfold W.first_face, W.second_face in *; destruct (Nat.ltb_spec p q), (Nat.ltb_spec q p); lia).
     cbv zeta. rewrite plain_level, (proj1 plain_subst), !plain_head, !plain_face, IH by (auto; intros; now apply composite_eqv). reflexivity.
 Qed.
-Lemma sort_pos (A : Ty K) : 0 < sort A. Proof. induction A as [| |B IH t u|]; cbn; try lia. destruct (has_arrows B); lia. Qed.
+Lemma sort_pos (A : Ty K) : 0 < sort A. Proof. induction A as [| |B IH t u]; cbn; try lia. destruct (has_arrows B); lia. Qed.
 Theorem plain_join k (c d : cell) : k < cdim c -> k < cdim d -> plain_cell (join rule k c d) = W.comp k (plain_cell c) (plain_cell d).
 Proof.
   intros lt lt'. unfold join, W.comp. cbv zeta. rewrite !plain_cdim, <- plain_glue. unfold plain_cell at 1. cbn [fst snd]. fold (join_sort c d).
@@ -151,17 +150,17 @@ Qed.
 (* refl and |·| need the shape of the type: levels →, then levels ≡ *)
 Lemma proper_shape (A : Ty K) : proper A = true -> exists m k, generic A = shape m k /\ dim A = m + k /\ len (poles A) = (m + k) + (m + k) /\ poles A = poles (shape m k).
 Proof.
-  induction A as [|B IH t u|B IH t u|]; cbn [proper]; try discriminate; intros h.
+  induction A as [|B IH t u|B IH t u]; cbn [proper]; try discriminate; intros h.
   - now exists 0, 0.
   - destruct (arrows_shape (arr B t u) h) as (m & g & d & l). exists m, 0. rewrite !Nat.add_0_r. repeat split; auto. cbn [shape]. rewrite <- g. unfold generic, poles. symmetry.
     clear - h. enough (all : forall A : Ty K, fst (sphere (generic A)) = fst (sphere A)) by (specialize (all (arr B t u)); unfold generic in all; now rewrite all).
-    clear. intros A. unfold generic. induction A as [|B IH t u|B IH t u|]; cbn [sphere]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [fst snd sphere] in *; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *; injection IH as -> ->; reflexivity.
+    clear. intros A. unfold generic. induction A as [|B IH t u|B IH t u]; cbn [sphere]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [fst snd sphere] in *; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *; injection IH as -> ->; reflexivity.
   - destruct (IH h) as (m & k & g & d & l & p). exists m, (S k). unfold generic, poles in *. cbn [sphere dim]. destruct (sphere B) as [[P G] s]. cbn [fst snd] in *. subst G.
     cbn [shape sphere len]. rewrite (proj1 (sphere_shape m k)) in *. cbn [fst] in *. unfold poles in p. subst P. cbn [len]. rewrite l. repeat split; lia.
 Qed.
 Lemma sphere_generic (A : Ty K) : fst (sphere (generic A)) = fst (sphere A).
 Proof.
-  unfold generic. induction A as [|B IH t u|B IH t u|]; cbn [sphere]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [fst snd sphere] in *; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *; injection IH as -> ->; reflexivity.
+  unfold generic. induction A as [|B IH t u|B IH t u]; cbn [sphere]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [fst snd sphere] in *; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *; injection IH as -> ->; reflexivity.
 Qed.
 Lemma generic_shape (A : Ty K) : proper (generic A) = true -> exists m k, generic A = shape m k /\ dim A = m + k /\ len (poles A) = (m + k) + (m + k) /\ poles A = poles (shape m k).
 Proof.
@@ -184,7 +183,7 @@ Proof.
 Qed.
 Lemma boundary_list (A : Ty K) : Cells.boundary A = of_list (boundary A) sub_empty.
 Proof.
-  unfold Cells.boundary. induction A as [|B IH t u|B IH t u|]; cbn [sphere boundary]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [snd] in *; rewrite IH, of_list_app; reflexivity.
+  unfold Cells.boundary. induction A as [|B IH t u|B IH t u]; cbn [sphere boundary]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [snd] in *; rewrite IH, of_list_app; reflexivity.
 Qed.
 Lemma tower_contracts m k : exists c, contraction rule all (tower_ctx m k) = Some c.
 Proof. eexists. apply (contract_tower (refl_ rule) (refl_in rule) m k). intros _. apply refl_steady_. Qed.
@@ -203,7 +202,7 @@ Proof.
 Qed.
 Theorem plain_bar (c : cell) : proper (generic (fst (end_ false c))) = true -> plain_cell (bar rule c) = plain_cell c.
 Proof.
-  destruct c as [[|B a b|B a b|] x]; try reflexivity. cbn [end_ fst]. intros h. destruct (generic_shape _ h) as (m & k & g & d & l & p). destruct (tower_contracts m (S k)) as [found e].
+  destruct c as [[|B a b|B a b] x]; try reflexivity. cbn [end_ fst]. intros h. destruct (generic_shape _ h) as (m & k & g & d & l & p). destruct (tower_contracts m (S k)) as [found e].
   unfold bar, plain_cell. cbn [fst snd]. f_equal. unfold arrow_of. cbv zeta. rewrite g, l, p.
   assert (ctx : extend (poles (shape (K := K) m k)) (shape m k) = tower_ctx m k) by (rewrite <- disk_shape; unfold ContractInduction.disk; now rewrite generic_of). rewrite ctx.
   unfold coh_, coherence. unfold contraction in e. cbn [tower_ctx shape] in e. rewrite e. destruct found as [[G0 k0] l0]. cbn [plain_tm index]. rewrite name_refl. cbn [is_bar].
@@ -221,7 +220,7 @@ Definition reads_well (G : Ctx K) (t : Tm K) (A : Ty K) : Prop := type_of G (pla
   (forall D B s, plain_tm t = Old.coh D B s -> exists D' s', plain_ctx D' = D /\ plain_sub s' = s /\ ctx_in D' = true /\ inhabited (ok_sub G s' D')).
 Lemma reads : forall t, forall G A, ok_tm G t A -> reads_well G t A.
 Proof.
-  refine (proj1 (proj2 (syntax_ind K (fun _ => True) (fun t => forall G A, ok_tm G t A -> reads_well G t A) (fun s => match s with sub_empty => True | sub_extend _ t => forall G A, ok_tm G t A -> reads_well G t A end) _ _ _ _ _ _ _ _ _))); auto.
+  refine (proj1 (proj2 (syntax_ind K (fun _ => True) (fun t => forall G A, ok_tm G t A -> reads_well G t A) (fun s => match s with sub_empty => True | sub_extend _ t => forall G A, ok_tm G t A -> reads_well G t A end) _ _ _ _ _ _ _ _))); auto.
   - intros i G A d. inversion d; subst. split; [cbn; now rewrite H1|discriminate].
   - intros D A s _ G B d. inversion d; subst. split; [cbn [plain_tm type_of]; now rewrite (proj1 plain_subst)|].
     intros D' B' s' e. cbn [plain_tm] in e. injection e as <- _ <-. exists D, s. repeat split; auto. eapply ctx_scope; eassumption.
@@ -267,7 +266,7 @@ Proof.
 Qed.
 Lemma generic_proper G (A : Ty K) : ok_ty G (generic A) -> proper (generic A) = true.
 Proof.
-  intros d. apply (typed_proper T G); [|exact d]. clear d. unfold generic. induction A as [|B IH t u|B IH t u|]; cbn [sphere]; try reflexivity; destruct (sphere B) as [[P H] s]; reflexivity.
+  intros d. exact (typed_proper T G _ d).
 Qed.
 Lemma one_part G c : typed_term G (snd (one c)) -> typed_term G (snd c).
 Proof.
@@ -283,7 +282,7 @@ Lemma unit_part G u c : typed_term G (snd (unit_ rule u c)) -> typed_term G (snd
 Proof. destruct u; cbn [unit_]; [|apply refl_part]. intros d. split; [now apply one_part|apply plain_one]. Qed.
 Lemma bar_part G c : typed_term G (snd (bar rule c)) -> typed_term G (snd c) /\ plain_cell (bar rule c) = plain_cell c.
 Proof.
-  destruct c as [[|B a b|B a b|] x]; try (intros typed; split; [exact typed|reflexivity]). unfold bar at 1. cbn [fst snd]. unfold arrow_of. cbv zeta. intros d. apply coherence_typed in d as [[wD] [d]]. split; [exact (last_typed _ _ _ _ _ d)|].
+  destruct c as [[|B a b|B a b] x]; try (intros typed; split; [exact typed|reflexivity]). unfold bar at 1. cbn [fst snd]. unfold arrow_of. cbv zeta. intros d. apply coherence_typed in d as [[wD] [d]]. split; [exact (last_typed _ _ _ _ _ d)|].
   apply plain_bar. cbn [end_ fst]. inversion wD as [|? ? w _]; subst. inversion w; subst. eapply generic_proper. eassumption.
 Qed.
 Lemma join_part G k c d : k < cdim c -> k < cdim d -> typed_term G (snd (join rule k c d)) -> typed_term G (snd c) /\ typed_term G (snd d).
@@ -301,13 +300,13 @@ Qed.
 Lemma plain_face_cell l k c : k < cdim c -> plain_cell (face l k c) = W.face l k (plain_cell c).
 Proof.
   intros lt. rewrite WT.face_edges by now rewrite plain_cdim. rewrite plain_cdim. unfold face. generalize (cdim c - k). clear lt. intros n.
-  assert (step : forall c, plain_cell (end_ l c) = WT.edge l (plain_cell c)) by (intros [[|B a b|B a b|] x]; try reflexivity; destruct l; reflexivity).
+  assert (step : forall c, plain_cell (end_ l c) = WT.edge l (plain_cell c)) by (intros [[|B a b|B a b] x]; try reflexivity; destruct l; reflexivity).
   assert (out : forall n (c : @W.cell N), WT.edges l n (WT.edge l c) = WT.edge l (WT.edges l n c)) by (induction n0 as [|m IH]; intros e; [reflexivity|]; cbn [WT.edges]; now rewrite IH).
   induction n as [|n IH]; [reflexivity|]. change (plain_cell (end_ l (Nat.iter n (end_ l) c)) = WT.edges l n (WT.edge l (plain_cell c))). now rewrite step, IH, out.
 Qed.
 Lemma join_dim k c d : k < cdim c -> k < cdim d -> cdim (join rule k c d) = Nat.max (cdim c) (cdim d).
 Proof. intros. rewrite <- !plain_cdim, plain_join by assumption. apply W.cdim_comp; now rewrite plain_cdim. Qed.
-Lemma bar_dim c : cdim (bar rule c) = cdim c. Proof. now destruct c as [[| | |] x]. Qed.
+Lemma bar_dim c : cdim (bar rule c) = cdim c. Proof. now destruct c as [[| |] x]. Qed.
 Lemma plain_composable k c d : composable k c d <-> W.composable k (plain_cell c) (plain_cell d).
 Proof. unfold composable, W.composable. now rewrite !plain_cdim. Qed.
 

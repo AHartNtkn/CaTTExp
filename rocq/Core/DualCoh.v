@@ -88,7 +88,7 @@ Proof.
   - destruct r as [|r t]; cbn; [reflexivity|]. intros p. apply andb_true_iff in p as [p q]. now rewrite plain_subst_tm, plain_compose.
 Qed.
 Lemma plain_subst (A : Ty K) s : pure_ty A = true -> plain_ty (subst_ty A s) = Old.subst_ty (plain_ty A) (plain_sub s).
-Proof. induction A as [|B IH t u| |]; cbn; try discriminate; [reflexivity|]. intros h. parts. now rewrite IH, !plain_subst_tm. Qed.
+Proof. induction A as [|B IH t u|]; cbn; try discriminate; [reflexivity|]. intros h. parts. now rewrite IH, !plain_subst_tm. Qed.
 
 Lemma pure_lookup (G : Ctx K) i A : pure_ctx G = true -> lookup G i = Some A -> pure_ty A = true.
 Proof. induction G as [|G IH B]; cbn; [discriminate|]. intros p. apply andb_true_iff in p as [p q]. destruct (Nat.eqb i (len G)); [now intros [= <-]|now apply IH]. Qed.
@@ -100,7 +100,7 @@ with plain_ok_sub G s D (d : ok_sub K T G s D) {struct d} : pure_sub s = true ->
   W.wf_sub theory gray (plain_ctx G) (plain_sub s) (plain_ctx D).
 Proof.
   - destruct d as [|G A a b]; cbn; [constructor|]. intros p. apply andb_true_iff in p as [p q]. constructor; auto.
-  - destruct d as [G|G A t u shape a b c| |]; cbn; try discriminate; [now constructor|]. intros p wf.
+  - destruct d as [G|G A t u shape a b c|]; cbn; try discriminate; [now constructor|]. intros p wf.
     apply andb_true_iff in p as [p q]. apply andb_true_iff in q as [q r]. constructor; auto.
   - destruct d as [G i A found|G D A t u s ps pc pt side wd ty args|]; try discriminate; intros p wf.
     + constructor; [exact wf|now apply plain_lookup].
@@ -136,8 +136,8 @@ Notation dsub := (Duality.dual_sub same (@PasteDual.pcd _) (@PasteDual.pct _) (@
 Definition coh_dual (D : Ctx K) (A : Ty K) (s : Sub L) : Tm L :=
   coh (up_ctx (PasteDual.pcd (plain_ctx D))) (up_ty (PasteDual.pct (plain_ctx D) (dty (plain_ty A)))) (reorder (PasteDual.pcq (plain_ctx D)) s).
 (* D as a map of tables, for any images of the formers *)
-Definition dual_map (tms : K -> Data K -> Data L -> option (nat * Tm L)) (tys : K -> Data L -> option (nat * Ty L)) : table_map := {|
-  tm_image := tms; ty_image := tys; reverse := fun n => negb (Nat.eqb n 0); coh_image := fun D A _ _ => coh_dual D A;
+Definition dual_map (tms : K -> Data K -> Data L -> option (nat * Tm L)) : table_map := {|
+  tm_image := tms; reverse := fun n => negb (Nat.eqb n 0); coh_image := fun D A _ _ => coh_dual D A;
   coh_image_subst := fun D A _ _ r s => f_equal (coh _ _) (reorder_compose _ r s) |}.
 
 Lemma up_reorder q s : up_sub (Duality.reorder q s) = reorder q (up_sub s).
@@ -146,8 +146,8 @@ Proof.
   induction n as [|n IH]; cbn [Duality.reorder_upto reorder_upto up_sub]; [reflexivity|]. rewrite IH, up_sub_len, <- !up_at.
   now destruct (Nat.ltb (q n) (Old.sub_len _ s)).
 Qed.
-Context (tms : K -> Data K -> Data L -> option (nat * Tm L)) (tys : K -> Data L -> option (nat * Ty L)).
-Local Notation m := (dual_map tms tys).
+Context (tms : K -> Data K -> Data L -> option (nat * Tm L)).
+Local Notation m := (dual_map tms).
 (* On what the pure theory has, it is the duality of the pure theory. *)
 Lemma dual_deep : (forall A : Ty K, deep_ty A = true -> map_ty m A = up_ty (dty (plain_ty A))) /\ (forall t : Tm K, deep_tm t = true -> map_tm m t = up_tm (dtm (plain_tm t))) /\
   (forall G : Ctx K, deep_ctx G = true -> map_ctx m G = up_ctx (dctx (plain_ctx G))) /\ (forall s : Sub K, deep_sub s = true -> map_sub m s = up_sub (dsub (plain_sub s))) /\ (forall d : Data K, True).

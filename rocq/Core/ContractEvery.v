@@ -17,20 +17,20 @@ Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Loca
 Lemma rows c ix r : coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r. Proof. exact (fun e _ => e). Qed.
 Lemma name_refl k : same_name K T k k = true. Proof. exact (same_named_refl eq_name eq_refl_ k). Qed.
 (* refl_a : a ≡ a *)
-Theorem kernel_refl G A a : ok_ctx G -> of_cells A = true -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ cell A a) (eqv A a a).
+Theorem kernel_refl G A a : ok_ctx G -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ cell A a) (eqv A a a).
 Proof. exact (refl_ok cell T rows name_refl G A a). Qed.
 (* Induction on c : a ≡_B y into any type of cells A over Θ, y, c, with its comparison cell *)
-Theorem kernel_induction P B a A : ok_ctx P -> of_cells B = true -> ok_ty P B -> ok_tm P a B -> of_cells A = true -> is_star A = false -> ok_ty (motive_ctx P B a) A ->
+Theorem kernel_induction P B a A : ok_ctx P -> ok_ty P B -> ok_tm P a B -> is_star A = false -> ok_ty (motive_ctx P B a) A ->
   forall G s d b c, ok_sub G s P -> ok_tm G d (subst_ty (at_refl cell P B a A) s) -> ok_tm G b (subst_ty B s) -> ok_tm G c (eqv (subst_ty B s) (subst_tm a s) b) ->
   ok_tm G (J cell P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
 Proof. exact (J_ok cell T rows name_refl P B a A). Qed.
-Theorem kernel_induction_at_refl P B a A : ok_ctx P -> of_cells B = true -> ok_ty P B -> ok_tm P a B -> of_cells A = true -> is_star A = false -> ok_ty (motive_ctx P B a) A ->
+Theorem kernel_induction_at_refl P B a A : ok_ctx P -> ok_ty P B -> ok_tm P a B -> is_star A = false -> ok_ty (motive_ctx P B a) A ->
   forall G s d, ok_sub G s P -> ok_tm G d (subst_ty (at_refl cell P B a A) s) ->
   ok_tm G (J_comp cell P B a A s d) (eqv (subst_ty (at_refl cell P B a A) s) (J cell P B a A s d (subst_tm a s) (subst_tm (refl_ cell B a) s)) d).
 Proof. exact (J_comp_ok cell T rows name_refl P B a A). Qed.
 (* |c| : a → b *)
 Theorem kernel_arrow G B a b c : ok_ctx G -> has_arrows B = true -> ok_ty G B -> ok_tm G a B -> ok_tm G b B -> ok_tm G c (eqv B a b) -> ok_tm G (arrow_of cell B a b c) (arr B a b).
-Proof. intros w h d. apply (arrow_ok cell T rows name_refl); auto. exact (refl_any cell T rows name_refl G B (arrows_cells _ h) d). Qed.
+Proof. intros w h d. apply (arrow_ok cell T rows name_refl); auto. exact (refl_any cell T rows name_refl G B d). Qed.
 (* An arrow with an inverse on each side comes from a cell of type ≡. *)
 Section Inverse.
 Context (G : Ctx K) (B : Ty K) (a b t s s' l r : Tm K) (wG : ok_ctx G) (h : has_arrows B = true) (dB : ok_ty G B) (da : ok_tm G a B) (db : ok_tm G b B)
@@ -39,7 +39,7 @@ Context (G : Ctx K) (B : Ty K) (a b t s s' l r : Tm K) (wG : ok_ctx G) (h : has_
 Theorem kernel_eqv : ok_tm G (eqv_of cell B (data_sub B a b t s s' l r)) (eqv B a b).
 Proof. now apply (eqv_of_ok cell T rows name_refl unit_shape then_shape). Qed.
 Theorem kernel_eqv_arrow : ok_tm G (eqv_arrow cell B (data_sub B a b t s s' l r)) (eqv (arr B a b) (arrow_of cell B a b (eqv_of cell B (data_sub B a b t s s' l r))) t).
-Proof. apply (eqv_arrow_ok cell T rows name_refl unit_shape then_shape); auto. exact (refl_any cell T rows name_refl G B (arrows_cells _ h) dB). Qed.
+Proof. apply (eqv_arrow_ok cell T rows name_refl unit_shape then_shape); auto. exact (refl_any cell T rows name_refl G B dB). Qed.
 End Inverse.
 (* |c| ≡ |c′| gives c ≡ c′ *)
 Theorem kernel_same_arrow G B a b c c' h : ok_ctx G -> has_arrows B = true -> ok_ty G B -> ok_tm G a B -> ok_tm G b B -> ok_tm G c (eqv B a b) -> ok_tm G c' (eqv B a b) ->
@@ -80,7 +80,7 @@ Proof.
   assert (some : { ix' & { r | term_rows K T (cell c) ix' = Some r } }) by exact (every_name c).
   destruct some as [ix' [r found]]. rewrite (proj1 apart _ _ _ found) in here. discriminate.
 Qed.
-Theorem defined_induction P B a A : Typing.ok_ctx K D P -> of_cells B = true -> Typing.ok_ty K D P B -> Typing.ok_tm K D P a B -> of_cells A = true -> is_star A = false -> Typing.ok_ty K D (motive_ctx P B a) A ->
+Theorem defined_induction P B a A : Typing.ok_ctx K D P -> Typing.ok_ty K D P B -> Typing.ok_tm K D P a B -> is_star A = false -> Typing.ok_ty K D (motive_ctx P B a) A ->
   forall G s d b c, Typing.ok_sub K D G s P -> Typing.ok_tm K D G d (subst_ty (at_refl cell P B a A) s) -> Typing.ok_tm K D G b (subst_ty B s) -> Typing.ok_tm K D G c (eqv (subst_ty B s) (subst_tm a s) b) ->
   Typing.ok_tm K D G (J cell P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
 Proof. exact (J_ok cell D (has_rows cell D rows_defined) name_refl P B a A). Qed.

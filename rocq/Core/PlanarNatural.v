@@ -25,7 +25,7 @@ Definition ptable : table K := {|
   term_rows := fun k ix => match k with
     | rule c => coh_rows_with rule pname_eqb E A c ix
     | mmh m => mm_rows mmh m ix end;
-  type_rows := fun _ _ => None; same_name := pname_eqb; same_name_sound := pname_eqb_sound;
+  same_name := pname_eqb; same_name_sound := pname_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 
 Theorem ptable_natural : natural ptable.
@@ -36,7 +36,6 @@ Proof.
       apply (coh_natural_with rule pname_eqb pname_eqb_refl pname_eqb_sound A E (unfold ptable defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl))
         with (T := with_definitions ptable defs).
       * intros c' ix0 ix' r' here. exact (separate_itself ptable defs (rule c') ix0 ix' r' apart here).
-      * intros k iy n B e. discriminate.
       * intros k ix0 iy n t. now apply unfold_solid_image.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart (rule plain_name) iy r' here).
       * intros k ix' r' s e here length.
@@ -44,7 +43,6 @@ Proof.
       * exact found.
       * exact all.
     + exact (mm_natural ptable mmh (fun _ _ => eq_refl) defs apart mm ix r found).
-  - intros defs apart k ix r found. discriminate.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D B t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty B a), (tm t b), (tm u d).

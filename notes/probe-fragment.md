@@ -47,30 +47,37 @@ The list is taken from Lemma P's step 3, §9.5, and the second reading's §§1�
 
 **Objects stay shape-computed.** Every head in items 1–8 has its output object computed from its input objects by ⊗, the residuals and lim at shapes. INIT at shapes produces probes, and λ_n goes between a residual and a lim. So no object outside the list is ever reached. This is what makes the fragment independent of canonicity at arbitrary objects: the second reading's "it uses no C5⁺, since every object in it is computed from shapes".
 
-## 3. Gap marks in the cylinder motives (F2)
+## 2′. Additions after the check (`reviews/probe-fragment-check-2026-12-23.md` §1, PR 2766)
 
-The motives of item 8 that contain p or the cut carry the gap mark `mix` on the moved entries. Under the present side condition of (CYL-ind), that is refused. Two ways through, either sufficient:
-- *(a)* The label result of `kernel-soundness.md` §55.3 (PR 2649): (Core) holds at mix-labelled diagrams, so the side condition can be dropped for labels. This needs the spec change, which is owned by the rule owners.
-- *(b)* Without the spec change, transport the mark by Lemma M (mix ⇔ □ `inv`), move □'s `inv` along the cylinder by (CYL-ind) at the `inv` mark, and return by Lemma M. Every step is a 𝒞-term, because □ := sq(t; ev, ev) is built from the rows' evaluation maps.
+All five are accepted.
+1. **Open terms.** 𝒞 is a class of terms *in contexts*. The contexts have object variables, multimaps out of shapes into them, and ≡-entries. Its objects are generated from the object variables as well. Closed terms are obtained by substitution.
+2. **Shapes.** The probes include ⟦θ₁ ⊗ … ⊗ θ_n⟧. INIT and the residuals are taken at every strong Steiner context, A_{m,n} of `chapter8-brep.md` §7.9 included.
+3. **BREP's Λ, β, η and cone rule** at bound contexts (X, f : (⟦θ⃗⟧ ▸ X)) and at the tree contexts (Π; a⃗) of §5. This, and not lim's Λ, is the Step 1 comparison.
+4. **Missing heads.** These are: the combined form of (SLOT-coh); entries placed by (CEN) in the `inv` form; A1's inverse and the universal property of ⊤; L's `uni`. In the kernel without marks, also refl, (path), path°, (ind) and comp.
+5. **lim** only at constant shape diagrams, lim_{θ°}(const W). No object then depends on a term.
 
-(b) needs no spec change, so 𝒞 is closed under item 8 today.
+## 3. Gap marks: not needed
 
-## 4. 𝒫_𝒞 is a site in its own right
+Withdrawn. The label `mix` occurs only in the product row and in the marked residual, and neither is in 𝒞. The rows for ⊗, the unit and the residuals, and p, carry no `mix`. So no 𝒞-motive has it.
 
-- **Objects**: lists θ⃗ of shapes.
-- **Maps** θ⃗′ → θ⃗: the 𝒞-terms over P_θ⃗ of type (⟦θ⃗′⟧ ▸ X).
-- **Paths**: `inv` 𝒞-cells between them, and higher paths in the same way.
-- Composition is substitution, which is strict. 𝒞 is closed under substitution, because every head is applied to 𝒞-arguments and substitution acts on arguments.
-- *Kan.* Inverses and composites of `inv` 𝒞-cells are `coh`-terms of L, which lie in 𝒞 by item 1. Fillers of horns are `coh` in the coherence case. So each hom is a Kan complex built from 𝒞-cells alone. **It does not refer to E_D's homotopy.** Lemma P_𝒞 is a statement about this combinatorial object, which is why the second horn of the circularity does not arise. A path of E_D that is not a 𝒞-cell is not a path of 𝒫_𝒞, and it is not needed.
+## 4. The site: the path category of 𝒞-contexts
 
-## 5. What Lemma L needs from 𝒞
+Strict substitution gives composition of maps, but not the action of a term on a path. That s[t] and s[t′] are joined coherently along α : t ≡ t′ is the action of s on a cylinder. So the site is taken to be **the localization of the path category of 𝒞-contexts** over a fixed object variable, with ≡, refl, (ind) and comp (`canonicity-without-marks.md` §4.2, Prop. 3, restricted to 𝒞, which is closed under these). Its mapping spaces are the spaces of 𝒞-terms with 𝒞-paths. No action has to be written by hand, and E_D does not occur. Inverses come from (path) and path°, or from (DES). "Closed instances in E_D" preserves fibrations and path objects, so G X is a presheaf on the localization.
 
-The second reading's L1 keeps G X(θ⃗) as *all* closed multimaps, with restriction along 𝒞-terms only. That is a presheaf on 𝒫_𝒞, since restriction is substitution. The following must also be 𝒞-terms:
-- **The laxator** m ∘ (a, b), where m is ⊗'s universal multimap (item 5). The laxator applies m to arbitrary closed a, b, but it is natural *in the site variable*, and the site acts by 𝒞-substitution. So only m has to be in 𝒞. ✓
-- **The Σ's of §4 of the gluing note**. These compare 𝒱's value at the generic Steiner tuple with k[τ] ∘ ⟪c⟫. Here k is a (SLOT-coh) head (item 1) and c is a tuple of generic cells (item 4), so the syntactic side is a 𝒞-term. ✓
-- **The Day-convolution comparison** of Psh(𝒫_𝒞) with Psh(S_Θ). It needs 𝒫_𝒞 → S_Θ to be monoidal for concatenation and the strict Gray tensor, and concatenation is ⊗'s rows (item 5). ✓
+*Concatenation* t ⧺ s is not strictly functorial: t is read in X/⟦σ⃗⟧. After Lemma P_𝒞 this is harmless, since the site is then equivalent to the 1-category S_Θ and only images matter.
 
-So Lemma L needs exactly Lemma P_𝒞 for this 𝒞, and no statement about arbitrary closed terms.
+## 5. What Lemma L needs: Lemma P_𝒞(Π), not only Lemma P_𝒞
+
+**The earlier claim was wrong.** The laxator m ∘ (a, b) is not strictly natural in the site. Restricting along t gives m ∘ (t[X, a], b) on one side and (t ⧺ 1)[X ⊗ Y, m ∘ (a, b)] on the other. These are different terms, joined by a cell (check §3). The same holds for G f and for the Σ's at site maps that are not mere insertions.
+
+> **Lemma P_𝒞(Π)** (check §3). Let Π be a planar tree of generic nodes, with objects as variables. Let a_i : (⟦θ⃗_i⟧ ▸ X_i) be generic at the leaves, and let R be the output. Then the space of 𝒞-terms (⟦θ⃗′⟧ ▸ R) over (Π; a⃗), with 𝒞-paths, is homotopy discrete, with components S_Θ(⊗θ⃗′, ⊗θ⃗₁ ⊗ … ⊗ θ⃗_r).
+
+**Check of the reduction to Lemma P_𝒞** [argued, agreed with one condition].
+- The initial model of the positive context (Π; a⃗), computed from the leaves to the root, has X_i := ⊗⟦θ⃗_i⟧ and every node := the universal multimap m. So R is a tensor of shapes. BREP's Λ at (Π; a⃗) then identifies the space with closed 𝒞-maps (⟦θ⃗′⟧ ▸ ⊗…), which is Lemma P_𝒞. This is Step 1 one context larger. *Condition:* (Π; a⃗) must be an admissible bound context for BREP. Its entries are object variables, nodes between them, and the a_i from fixed shapes into them. The fixed sources are of the same kind as in P_θ⃗, which Step 1 already uses. The nodes are operations between variables, with no fixed object in their types, so the base-part issue of `reviews/conservativity-reduction-check-2026-12-22.md` §6 (R3) does not arise. This should be stated explicitly when the spec's positive-context rule is cited.
+- *Nodes with cells.* An ≡-entry (an `inv` cell) is contracted by (ind). A directed cell on the spine is, by (CEN)'s reading at the last gap, a node with one more input ⟦Dᵏ⟧, so it is covered by the same statement.
+- *Use.* Each naturality square (laxator, G f, Σ) is stated with generic nodes in place of m, f, a and b. Its two sides are then 𝒞-terms over (Π; a⃗) with equal images, so they are joined, and all the higher coherences exist and are unique because the spaces are discrete. Substituting the actual closed terms, which is strict, gives the cells in E_D.
+
+So **Lemma L needs Lemma P_𝒞(Π)**, which follows from Lemma P_𝒞 by BREP at (Π; a⃗). It needs no statement about arbitrary closed terms. The strictness claims in §9.1 and §8 of `syn-pair-algebraic-gluing.md` have to be replaced by these naturality cells. That is owned by "Build comparison cells for closed binders".
 
 ## 6. Open, and who owns it
 
@@ -79,3 +86,5 @@ So Lemma L needs exactly Lemma P_𝒞 for this 𝒞, and no statement about arbi
 | Normalization inside 𝒞: (NF-ex) for every head of items 1–8, with normality defined by the output object (second reading §1) | "Build comparison cells for closed binders" |
 | Check of this note | an independent reader |
 | §3 (a), the spec change for labels | the rule owners ("Settle the kernel mark judgment", "Find unbiased rules for the kernel") |
+| §5: replace the strictness claims of `syn-pair-algebraic-gluing.md` §§8, 9.1 by the naturality cells from Lemma P_𝒞(Π); (ind) at non-refl closed paths and BREP's Λ in the normalization (check §4) | "Build comparison cells for closed binders" |
+| A reading of §§4–5 after the check | requested from the coordinator |

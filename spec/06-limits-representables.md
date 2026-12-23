@@ -202,12 +202,12 @@ It is the **all-marked** limit over the cospan, the pullback of §6.5. With the 
 - *(CORE-uni).* Put t := m ∘ (h, 1_I) : (W, I ▸ Y ⊗ I). (MIX-intro) gives t the mark mix(W | I) from the premise. Then λ^m of its transposed form is a map g into I\ᵐ(Y ⊗ I) with j ∘ g ≅ η ∘ h, and ⟨h⟩ is the pullback's tupling (`groupoid-core.md` §1.6). On cells it is the same with the block (W, ⟦Dᵏ⟧ | I).
 - *(CORE-cons).* Whisker e with η and conjugate by the cone cells. This gives an `inv` cell c into (Y ⊗ I)/I. As a multimap with its slot in the gap, c has mix(V, ⟦D¹⟧ | I): its source face is a cut along κ, so the mark comes from closure and `conj` (the derived (MIX-iso)). So c factors through the rows and lifts to an `inv` cell c₂ with j c₂ ≅ c. (e, c₂) is the lift, `inv` by (LIFT-inv) for the pullback. For a k-cell, replace ⟦D¹⟧ by ⟦Dᵏ⟧ (`collage-rule.md` §8.3).
 - *(CORE-tail) at the last gap.* t_ι has mix(Core(Y) | I), by the cone cell and `conj`. Then ι θ is `inv` by the derived (MIX-refl): its image in the suspension's homs is `inv` by Lemma 1 of `collage-rule.md` §8.1 and (LIFT-inv) for the cotensor, and Lemma 2 there (homs of a suspension, by (FIB-tr)) reflects it. So ι θ is joined to a degenerate cell, and (CORE-cons) lifts that to θ, which is `inv` by (S-conj).
-- *(CORE-grpd).* Apply (CORE-tail) once, to the universal arrow of Core(Y)/I. This gives d ∘ s ≅ 1, the cotensor datum for `grpd_1`. From then on, cells into Core(Y) are read by (OBJ-1) in the bare judgment, as for every `grpd_1` object.
+- *(CORE-grpd).* Apply (CORE-tail) once, to the universal arrow of Core(Y)/I. This gives d ∘ s ≅ 1, the cotensor datum for `grpd_1`. From then on, cells into Core(Y) are `inv` by use_1 (chapter 3, §3.3) with this exported datum, as for every object with a `grpd_1` datum.
 - *(CORE-tail) at an inner gap,* θ : (X, ⟦Dʲ⟧, X′ ▸ Core(Y)). The object is `grpd_2` by the last-gap case at the universal 2-cell. So the target clause at p = q = 1 gives θ the mark mix(X, ⟦Dʲ⟧ | X′). After the swap of (×-out), θ becomes θ♯ with its slot last, which is `inv` by the last-gap case. Uniqueness in the rows carries this back to θ (`collage-rule.md` §8.3, last item).
 
 *Order of definitions.* The rows and marks come first, then Core(Y) with its last-gap tail, then the datum `grpd_1`, then the inner gaps. There is no circle (`reviews/core-without-sub-check-2026-12-22.md` §6).
 
-*Universal property.* Every map from a `grpd_1` object factors through Core(Y), by (OBJ-1) and (CORE-uni). Every cell of Core(Y) above level 0 is `inv`. So Core(Y) is the coreflection of Y into `grpd_1` objects. For any `grpd_1` object G, (OBJ-1) at every level and every gap follows from the core: G is a retract of Core(G) up to an `inv` cell (`reviews/core-without-sub-check-2026-12-22.md` §5).
+*Universal property.* Every map from an object with a `grpd_1` datum factors through Core(Y), by use_1 and (CORE-uni). Every cell of Core(Y) above level 0 is `inv`. So Core(Y) is the coreflection of Y into `grpd_1` objects. For any `grpd_1` object G, use_1 at every level and every gap follows from the core: G is a retract of Core(G) up to an `inv` cell (`reviews/core-without-sub-check-2026-12-22.md` §5).
 
 *Why the core is not one of the lax-functorial formers.* It does not act on non-invertible transformations (`notes/groupoid-core.md` Proposition N1; test case **Agda-checked**, `Descent/WideSemantic`). The definition uses the oplax-functorial – ⊗ I and –/I and the marked residual, which is not lax-functorial.
 
@@ -227,7 +227,7 @@ It is the **all-marked** limit over the cospan, the pullback of §6.5. With the 
 The third binding former. A construction at a generic point of a groupoid extends over the whole groupoid (ledger E28; `notes/truncation-from-homs.md` §8.4; checked in `notes/reviews/g-abs-check-2026-12-22.md`).
 
 ```
-(G-abs)   Γ ⊢ G grpd_1,   Γ ⊢ q : Y → G,   Γ ⊢ r : P → Y,      G, Y, P not mentioning g
+(G-abs)   G with its grpd_1 datum,   Γ ⊢ q : Y → G,   Γ ⊢ r : P → Y,      G, Y, P not mentioning g
           R : Sect_Γ(P → Y) → Sect_{Γ, g : ⊤ → G}(P_g → Y_g),   s ↦ s|_{Y_g}
           ⟹  LIFT (chapter 7, §7.1) for R, its codomain judged in Γ, g
 ```

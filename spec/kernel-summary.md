@@ -71,11 +71,7 @@ Only `coh` requires Δ ⊢ps. A diagram over any other well-formed Γ is a subst
 | C `linv_p` (p ≥ 1) | every cell of C of dimension d with 1 ≤ d < p is invertible | for each such d, s_d : [⟦Dᵈ⟧, C] → V_d(C) and (ε_d : ι ∘ s_d ⇒ 1)^{inv}, with V_d(C) := Full([⟦Dᵈ⟧, C]; θ. (λ ∘ θ) inv) |
 | C `trunc n` (n ≥ −2), also `C : ⋆^{≤n}` | every cell into C of level > n is invertible and has a filler | §9 |
 
-The judgment Γ ⊢ D m computes the datum by one syntax-directed clause per object former. It is closed under these entailments:
-```
-trunc n ⇒ trunc n′ (n ≤ n′)      trunc n ⇒ grpd_k (k ≥ n+1)      grpd_k ⇒ grpd_k′ (k ≤ k′)
-grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
-```
+An object mark is its datum and nothing else. **No judgment decides object marks** (ledger S90(o); `notes/object-marks-as-data.md`, checked). The datum of a former's object, and the entailments (trunc n ⇒ trunc n′, trunc n ⇒ grpd_{n+1}, grpd_k ⇒ grpd_{k′}, grpd_1 ⇒ linv_p, linv_p ⇒ linv_{p′}), are library definitions that the elaborator applies. The kernel checks them as terms. A substitution into a marked entry supplies the image's datum. Where a single cell mark is needed, C `grpd_k` is κ_C `inv`.
 
 **Rules for `inv` and `ps`.** Both are schemes, so the rules for schemes below apply to them: a variable declared with a mark has it (S-mark), and an `inv` cell t : u → v has inverses (S-proj). The projections of `inv` are written t⁻ˡ, t⁻ʳ : v → u, λ_t : t⁻ˡ ; t → 1_v and ρ_t : t ; t⁻ʳ → 1_u, with λ_t and ρ_t `inv`. Their own rules are:
 ```
@@ -83,7 +79,7 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 (COH)       ⟦coh_{Δ,A}⟧ has m in F(Δ, μ_γ)               ⟹  coh_{Δ,A}[γ] m
 (LIFT-inv)  v a lift of θ,  θ inv                        ⟹  v inv
 ```
-- F(Δ, μ_γ) is 𝔉(Δ) with an inverse adjoined for every variable that γ sends to an `inv` cell, and with the cells of hom-dimension ≥ k into every `grpd_k` object inverted.
+- F(Δ, μ_γ) is 𝔉(Δ) with an inverse adjoined for every variable that γ sends to an `inv` cell, and for every top generator keyed in `can` (evidence, below).
 - (COH) is applied through its decidable clauses. Here g = x₁ ⊗ … ⊗ xₙ is a generator of 𝔉(Δ), dᵢ is the dimension of xᵢ in its hom, and g is top if its dimension is maximal:
 ```
 (COH-inv)   coherence case                                                   ⟹  coh[γ] inv
@@ -94,32 +90,30 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 (INV-obj)   all dᵢ = 0 and every xᵢ[γ] inv                                   ⟹  g[γ] inv
 (PS-fac)    some xⱼ[γ] ps with dⱼ ≥ 1,  and some i < j with dᵢ ≥ 1           ⟹  g[γ] inv
 (INV⇒PS)    t inv,  hd(t) ≥ 1                                                ⟹  t ps
-(OBJ-k)     t has 0-target C,  C grpd_k,  hd(t) ≥ k                          ⟹  t inv
-(OBJ-seg)   some p < m with Σ_{p<h≤m} dₕ ≥ k and the 0-target of xₘ[γ] grpd_k  ⟹  g[γ] inv
 ```
-(OBJ-k) and (OBJ-seg) are admissible from the datum.
+No clause reads an object mark. Cells into an object with a `grpd_k` datum are `inv` by evidence: the library lemma use_k(C; s_C, ε_C; θ) (Lemma U, β and (S-conj) at level k, T0 above, GT′ in a gap with a general right input), and, for a Gray generator with a segment into such an object, `can` keyed at that generator (ch. 3 §3.3).
 - The datum is introduced by a substitution:
 ```
-(GRPD-intro)     Γ, X : ⋆, α a generic level-k cell of 𝒦(X, C) ⊢ α inv   ⟹   C grpd_k,  with s_C := r_C (source faces), ε_C := κ_C
+(GRPD-intro)     Γ, X : ⋆, α a generic level-k cell of 𝒦(X, C) ⊢ α inv   ⟹   the grpd_k datum of C:  s_C := r_C (source faces), ε_C := κ_C
 ```
-- Generic parameters may be restricted to globes, and the relative groupoid mark has an intro:
+- Generic parameters of (MIX-intro) may be restricted to globes, and the relative datum has an intro, which is a derivation:
 ```
-(GLB)            in (MIX-intro) (§8) and (GRPD-intro-rel), a generic X : ⋆ may be
-                 U ⊗ 𝔻_n with U grpd_1, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)
+(GLB)            in (MIX-intro) (§8), a generic X : ⋆ may be
+                 U ⊗ 𝔻_n with U and its grpd_1 datum, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)
 (GRPD-intro-rel) Γ, X : ⋆, α a generic level-k cell of 𝒦(X, S), β : (fp ⇒ gp)^{inv}, γ : (α ▹ p ⇛ β)^{inv} ⊢ inverse data for α
-                 ⟹  p : S → T grpd_k (relatively)
+                 ⟹  the relative grpd_k datum of p : S → T     (a substitution at the universal vertical cell; no (GLB) form)
 ```
 - (LIFT-inv) covers five kinds of lift: BREP's Λ on cells, FULL's ᾱ, the fillers of (DESC_{k+1}), and the lifts of (G-abs) and (tr-lift) at k ≥ 1. If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
 
 **Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum, and for a declared scheme. It is checked structurally.
 ```
-inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | clock(…) | rel(p; e) | eqpt(v; e₁; w. (j, e, e₂))
+inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}; {g ↦ e_g}) | clock(…) | rel(p; d; e) | eqpt(v; e₁; w. (j, e, e₂))
        | dinv(e) | πᵢ(e) | ind(…)
 ps:    ! | inv(e) | ind(…)
-mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
+mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s) | tgt(d_Z; d_P; d_Q)
 ```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above, and evidence for α ps to (PS-fac). `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell, at fixed inputs and output. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8). `eqpt` is (EQ-pt), below.
+`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence, and for its top generators g, to the clauses above, and evidence for α ps to (PS-fac). The term g[γ] is fixed: the coherence over g's sub-pasting context at γ, which the checker computes; a keyed generator is inverted in F(Δ, μ_γ). `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p, given p's relative `grpd_k` datum d (§6); it is a derivation from d. `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell, at fixed inputs and output. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8). `eqpt` is (EQ-pt), below.
 
 **Equivalences tested at points** (ch. 3 §3.3). A fully faithful map through which a generic point lifts is invertible:
 ```
@@ -224,11 +218,11 @@ An entry may carry a mark only if its base part does, and only in these cases:
 | `inv` or `ps` on a (CELL) | none |
 | `mix(P\|Q)` on a multimap (OP) | none |
 | `inv` on a unary (OP) | S `lim` |
-| `grpd_k` or `⋆^{≤n}` on a sort over B | none; read relative to B |
+| `grpd_k` or `⋆^{≤n}` on a sort over B | none; read relative to B; stands for entries |
 | `linv_p` on a sort over B | none; read relative to B; stands for entries |
-| `grpd_k` on a unary (OP) p : S → T | S `lim`; read relative to T |
+| `grpd_k` on a unary (OP) p : S → T | S `lim`; read relative to T; stands for entries |
 
-`grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is `inv` as soon as u ▹ p is. A map has this relative mark if it is declared with it, is the structure map of a sort that carries it, is `inv`, has a `grpd_k` source, or is a composite of such maps. On a sort whose base is `grpd_k`, and so on every unbased sort, the mark is the `grpd_k` of §4 and stands for two entries, s_X : C_kX → C_{k−1}X and (ε_X : d_X ∘ s_X ⇒ 1)^{inv}. Otherwise it is primitive.
+`grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is `inv` as soon as u ▹ p is. It stands for two entries, s_X : C_kX ×_{C_kB} C_{k−1}B → C_{k−1}X and (ε_X : d_X ∘ s_X ⇒ π₁)^{inv}, over the vertical cells (the homotopy pullback). On a sort whose base has the `grpd_k` datum, and so on every unbased sort, these are the absolute entries s_X : C_kX → C_{k−1}X and (ε_X : d_X ∘ s_X ⇒ 1)^{inv} of §4. It is never primitive. A map has a relative datum, by definition, if it is declared with one, is the structure map of a sort that carries it, is `inv`, has a `grpd_k` source, or is a composite of such maps.
 
 `linv_p` on a sort X over B says that a d-cell u of X, 1 ≤ d < p, is `inv` as soon as u ▹ p_X is. It stands for two entries for each such d: s_d : [⟦Dᵈ⟧, X] ×_{[⟦Dᵈ⟧, B]} V_d(B) → V_d(X) and (ε_d : ι ∘ s_d ⇒ π₁)^{inv}.
 
@@ -361,8 +355,8 @@ A planar pasting context has objects, single-output multimaps, and cells of one 
 **Gap marks.** For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, `t mix(P|Q)` says that every mixed cell of ⊗P against ⊗Q is sent to an invertible cell.
 ```
 (declared)    a hypothesis may carry the mark, and a substitution must certify it
-(target)      every input of P linv_p, every input of Q linv_q,  Z grpd_{p+q}          ⟹  t mix(P|Q)
-(source)      some input of P, or some input of Q, is grpd_1                            ⟹  t mix(P|Q)
+tgt(d_Z; d_P; d_Q)   evidence: linv_p data of the inputs of P, linv_q of Q, grpd_{p+q} datum of Z   ⟹  t mix(P|Q) by evidence
+(source)      derived: an input of P or Q with a grpd_1 datum makes every square inv (use_1, (INV-fac)), then (MIX-intro)
 (closure)     t mix(P|Q)                                                                ⟹  so does every cut into L, P, Q or R
 (cells)       for a cell at a shape input, the mark is read on the cell itself
 (MIX-intro)   inverse data for the square t ∘ (a, b), for generic a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W)   ⟹  t mix(A|W)
@@ -397,7 +391,7 @@ It is (EQ-pt) at the pullback J → W of the degenerate cells [⟦Dᵏ⁻¹⟧, 
 
 So invertibility along a map into a full sub-object follows, by evidence: if c = x ; α with inv ∈ ms and α ps, then (ι ; α) is `inv` at a generic point of Full(L; x. c ms) by (FULL-mark), hence `inv` by (INV-pt), and so is (h ; α) for every h ending in ι.
 
-**Groupoid marks.** (OBJ-k) holds at a shape input in any gap (§8). (GRPD-intro) holds with its premise restricted as in (GLB). In (GLB) one may take X := U or X := U ⊗ ΣA.
+**Groupoid marks.** use_k holds at a shape input in any gap (§8). (GRPD-intro) holds with its premise restricted as in (GLB). In (GLB) one may take X := U or X := U ⊗ ΣA.
 
 ### Cylinder induction
 

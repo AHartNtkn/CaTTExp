@@ -154,6 +154,7 @@ DesUnitLaws.v
 Core/Contract.v
 Core/Variables.v
 Core/ContractRun.v
+Core/ContractDeep.v
 Core/ContractSteps.v
 Core/ContractInduction.v
 Core/ContractInverse.v
@@ -228,12 +229,15 @@ Core/CircleExamples.v
 Core/ConeCells.v
 Core/StructuresGrpd.v
 Core/Kernel.v
+Core/KernelCells.v
+Core/KernelPlanarExamples.v
 Core/StructuresGrpdExamples.v
 Core/ConeCellsExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
 Core/PlanarTreeExamples.v
+Core/MultimapNatural.v
 Core/PlanarNatural.v
 Core/PlanarRigid.v
 Core/PlanarRigidExamples.v

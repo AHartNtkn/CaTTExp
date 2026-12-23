@@ -2,6 +2,8 @@
 
 The notes in this folder are **live**: the spec, a proof we rely on, the checker, the Rocq port or an open ledger row still needs them. Everything else is in [`archive/`](archive/README.md), with one line saying what replaced it or why we don't use it. The current rules themselves are in [`../spec/`](../spec/README.md).
 
+Section numbers of the kernel sheet are the present ones in the chapters and in the notes. In `reviews/`, `archive/`, `conjectures/` and `closed-issues.md` they are those of the day the text was written. Since 2026-12-23, multimaps are §5 (they were §8), Core, (img) and (cells) are §8 (they were in §6), the data `grpd_k`, `ps` and `mix` and (prod) are in §6 (they were in §4 and §8), and opaque definitions are in §10 (they were §5).
+
 ## Start here
 
 - [open-issues.md](open-issues.md): the ledger of open items, each with its owner. Closed rows move to [closed-issues.md](closed-issues.md).
@@ -90,8 +92,11 @@ Read in this order. The first five are the present rules and what follows from t
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked, with Lemma N).
 - [sheet-as-one-design.md](sheet-as-one-design.md): the sheet read as one design: three kinds of rule, what is a case of what, and the excuse for each exception
 - [morphisms-by-contraction.md](morphisms-by-contraction.md): (nat) in the form of the coherence rule, so that the type of a morphism needs no program (argued, read)
+- [naturality-independence.md](naturality-independence.md): does (nat) follow from the other rules? Not for unknown terms (a model), yes instance by instance (sketch), and one line of it is enough. Unread
 - [one-contraction-rule.md](one-contraction-rule.md): can (coh′) at cells of type ≡, (nat) and (unit) be one rule? Possible, not adopted, because it is path induction and not a coherence rule; with two false closures and examples (§§3 and 4 read)
 - [signature-places.md](signature-places.md): one condition for signatures and (nat): first entries end in a carrier, last entries start from one; no displayed base; the groupoid core without an exception, from descent. Read: [§§2, 3](reviews/signature-places-check-2026-12-23.md); [§1 against every signature in use](reviews/signature-places-uses-check-2026-12-23.md); [sources that are tensors, and the displayed type in (arrow)](reviews/tensor-sources-and-arrow-display-check-2026-12-23.md)
+- [extension-by-comma.md](extension-by-comma.md): the extended carrier X.N as a lax pullback N ↓ X along any map, with no condition that N → P is a fibration; function objects along exponentiable functors as full images (S126; §§1, 2 read and on the sheet; §3 read, but for its lemma on initial functors)
+- [groupoids-without-directed-descent.md](groupoids-without-directed-descent.md): pushouts of groupoids, ℕ, effective quotients and BAut(F) are groupoids by descent at ≡, without the core; the recount of the wanted results that need descent at →. Unread
 - [k-core-by-classifier.md](k-core-by-classifier.md): the (∞,k)-core for k ≥ 2 from Core, (cells), (img) and the classifier of a family, so that no last signature needs the `grpd_k` clause for k ≥ 2 (read); and why the form over a base cannot stand in a last signature (§4.1)
 - [tensor-as-lift.md](tensor-as-lift.md): (tensor) is the disk case of (lift) for several disks, so it need not be a rule of its own (§2 read)
 - [three-researcher-notes-judged.md](three-researcher-notes-judged.md): three researcher notes against the present rules: the table of places for signatures, the free arrow in place of (shape) and (tensor), and a family as a chosen cocartesian arrow over every arrow (all read, all on the sheet)
@@ -103,6 +108,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [wanted-results.md](wanted-results.md): **the results we want to prove, each with the rules its proof uses, the proof and its reader; and the same table by rule** (S106).
 - [wanted-results-literature.md](wanted-results-literature.md): **a second list of wanted results, from textbooks, papers and libraries**, written before reading the kernel: 183 rows with sources, and the closest universe-free forms (S125).
 - [wanted-results-literature-compared.md](wanted-results-literature-compared.md): each of those rows against the kernel, and the rows that use something that was given up (S125, unread).
+- [literature-rows-written-out.md](literature-rows-written-out.md): the free ω-equivalence as a first structure with finitely many entries, lax functors out of any category, a category from its sets of arrows, Quillen's Theorems A and B (S125, unread).
 - [rules-from-wanted-results.md](rules-from-wanted-results.md): **the smallest rule set chosen from the wanted results, and every item of the sheet that it does not have**: derivable, unneeded, or needed for a named result (S109; unchecked).
 - [what-could-still-go.md](what-could-still-go.md): an audit of the sheet after the changes of 2026-12-23: (A1) is a case of (shape), the core needs no nested sources, one groupoid datum, and descent as two comparisons (S109; unchecked).
 - [img-is-independent.md](img-is-independent.md): (img) does not follow from the other rules: in the ω-categories where idempotents split all of them hold, and a full image gains the retracts of its objects (S109; unread).
@@ -110,6 +116,8 @@ Read in this order. The first five are the present rules and what follows from t
 - [groupoid-on-the-right.md](groupoid-on-the-right.md): **a groupoid on the right commutes with everything**: D¹ ⊗ U ≃ D¹ × U, and cells into a groupoid are constant in every slot, derived from gluing, (gen), (img) and (C1′), with no test at points (S106; checked).
 - [product-comparison.md](product-comparison.md): **(C1′), that a product is a tensor with its mixed cells inverted, is independent of the other rules**, but the case A × D¹, which natural transformations use, is a theorem; what is lost without the rule (S106, S109; checked).
 - [wanted-rows-second-batch.md](wanted-rows-second-batch.md): **one-object categories BM, coverings, the connected–truncated factorisation, opposite categories as objects**, Freudenthal and πₙ(Sⁿ) ≃ ℤ, derived (S106; checked).
+- [blakers-massey-and-pi4.md](blakers-massey-and-pi4.md): **Blakers–Massey for any stable factorisation, π₄(S³) ≃ ℤ/2, and stabilisation for groupoids,** from descent at ≡ and first structures, without a universe; the rows of S125 that stay unknown (unread).
+- [whitehead-and-cells.md](whitehead-and-cells.md): Whitehead's theorem without truncation is not derivable (ω-categories in the topos of parametrised spectra), and it and (cells) are independent of each other (unread).
 - [ad-hoc-primitives.md](ad-hoc-primitives.md): what is in the kernel because "no finite list can say it", because a list grew, or because another rule had to mention it, with what happens to each (S105).
 - [full-by-image.md](full-by-image.md): full sub-objects as full images of a family of objects, an initial model with one operation of fixed arity, in place of FULL (S105; proposal, unchecked).
 - [ind-without-marks.md](ind-without-marks.md): the induction rule for the cell type t ≡ u, for every form of its type, and which basic rules it needs (S101; argued, checked once).

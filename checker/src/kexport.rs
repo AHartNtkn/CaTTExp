@@ -446,6 +446,7 @@ impl KExport {
         let obj = ck.st.tm(Tm::Obj(b));
         let (sh, loc) = if ck.st.has_dangling_bvar(obj) { (sh, loc) } else { (0, 0) };
         match ck.st.breps.get(b).clone() {
+            Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
             Brep::Mu(es) => {
                 let mut tel = String::from("ε");
                 for e in &es {
@@ -802,6 +803,7 @@ impl KExport {
                 let tel = self.body_tel(ck, cx, b, w, &c, false, sh, loc)?;
                 Ok(Self::bnd(if inv { "kBetaCI" } else { "kBetaC" }, &theta, g, &tel, "⟨⟩"))
             }
+            Tm::Sg(..) => Err("signatures of sheet §6 are not exported yet".into()),
             Tm::Opq(..) => Err("an opaque head (S76: no opaque heads in the Agda kernel)".into()),
             Tm::BetaC(b, inv, m, w, gam) => {
                 let tel = self.body_tel(ck, cx, b, w, &[gam], true, sh, loc)?;
@@ -871,6 +873,7 @@ impl KExport {
         let wt = self.tag(ck, cx, star, w, Self::deeper(sh, loc)?, 0)?;
         let mut tel = format!("({tθ} ▸ {wt})");
         match ck.st.breps.get(b).clone() {
+            Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
             Brep::Mu(_) => {
                 if c.len() != 1 {
                     return Err("Λ over an initial model with other than one body".into());

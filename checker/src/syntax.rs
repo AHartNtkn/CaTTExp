@@ -109,7 +109,7 @@ pub enum Ty {
     /// (notes/kernel-without-marks.md §1.1). B is any type.
     Eqv(TyId, TmId, TmId),
     /// An arrow s →_g t between multimaps s, t of the type B = (X₁, …, Xₙ ▸ Z)
-    /// standing in the inner gap g < n: after the first g inputs (sheet §8,
+    /// standing in the inner gap g < n: after the first g inputs (sheet §5,
     /// Gaps). The last gap g = n is `Arr`. Cells over it stand in the same gap.
     Gap(u32, TyId, TmId, TmId),
 }
@@ -278,6 +278,27 @@ pub enum Tm {
     /// rule is (opq): Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. It is not identical
     /// to its body (notes/opaque-definitions.md).
     Opq(OpqId, Vec<TmId>),
+    /// The rules of sheet §6 on a signature `Brep::Sig` (sig.rs).
+    Sg(SgK, BrepId, Vec<TmId>),
+}
+
+/// The formers of sheet §6 on a signature Δ.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum SgK {
+    /// (form): U at carrier entry j
+    Car(u32),
+    /// (form): υ at entry j (not a carrier)
+    Up(u32),
+    /// (lift): [σ] at entry j; arguments σ
+    Lift(u32),
+    /// (nat): p⟨h⟩ with C displayed, closed over (τ⃗, h⃗); arguments σ⃗, τ⃗, h⃗, p
+    Nat(TyId),
+    /// (nat-β): p⟨1_σ⟩ ≡ p; arguments σ⃗, p
+    NatB(TyId),
+    /// (unit): p⦃h⦄ with C displayed, closed over h⃗; arguments τ⃗, h⃗, p
+    Unit(TyId),
+    /// (unit-β): p⦃[τ]⦄ ≡ p; arguments τ⃗, p
+    UnitB(TyId),
 }
 
 /// A opaque definition: an operation head whose context, type and marks
@@ -335,6 +356,11 @@ pub enum Brep {
     Lim(CtxId, Vec<TmId>),
     /// ∀Δ.X with X entry 0; entry types use BVar(0, j) for earlier entries.
     Mu(Vec<Entry>),
+    /// A signature of sheet §6 (rebuild item 4): carriers (⋆), operations
+    /// and cells; entry types use BVar(0, j) for earlier entries. Whether
+    /// the flag says which structure is meant (μΔ: false, ∀Δ: true), and
+    /// the table of places (sig.rs) must allow it.
+    Sig(bool, Vec<Entry>),
 }
 
 #[derive(Clone)]
@@ -577,6 +603,19 @@ impl Store {
                 let m2 = self.map_vec(m, depth, f, memo);
                 self.tm(Tm::Pi(b2, m2, *g))
             }
+            Tm::Sg(k, b, a) => {
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let a2 = self.map_vec(a, depth, f, memo);
+                // a displayed type C sits under its own binder (τ⃗, h⃗)
+                let k2 = match *k {
+                    SgK::Nat(c) => SgK::Nat(self.map_ty(c, depth + 1, f, memo)),
+                    SgK::NatB(c) => SgK::NatB(self.map_ty(c, depth + 1, f, memo)),
+                    SgK::Unit(c) => SgK::Unit(self.map_ty(c, depth + 1, f, memo)),
+                    SgK::UnitB(c) => SgK::UnitB(self.map_ty(c, depth + 1, f, memo)),
+                    k => k,
+                };
+                self.tm(Tm::Sg(k2, b2, a2))
+            }
             Tm::Lam(b, w, c) => {
                 let bd = self.body_depth(*b, depth);
                 let b2 = self.map_brep(*b, depth, f, memo);
@@ -676,7 +715,7 @@ impl Store {
     pub fn body_depth(&self, b: BrepId, depth: u32) -> u32 {
         match self.breps.get(b) {
             Brep::Mu(_) => depth + 1,
-            Brep::Lim(_, _) => depth,
+            Brep::Lim(_, _) | Brep::Sig(..) => depth,
         }
     }
 
@@ -743,6 +782,13 @@ impl Store {
                     .map(|e| Entry { ty: self.map_ty(e.ty, depth + 1, f, memo), marks: e.marks })
                     .collect();
                 Brep::Mu(es2)
+            }
+            Brep::Sig(last, es) => {
+                let es2 = es
+                    .iter()
+                    .map(|e| Entry { ty: self.map_ty(e.ty, depth + 1, f, memo), marks: e.marks })
+                    .collect();
+                Brep::Sig(last, es2)
             }
         };
         let nb = self.breps.intern(r);

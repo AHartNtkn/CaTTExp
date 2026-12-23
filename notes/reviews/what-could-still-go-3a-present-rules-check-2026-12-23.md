@@ -10,7 +10,7 @@
 |---|---|---|
 | (coh′) | not asked: identities and composites occur in the statement of every other rule | – |
 | (coh-β) | no | V-2 |
-| (eqv) | no | flagged ω-categories, **not complete in any dimension** (V-3, in outline) |
+| (eqv) | no | flagged ω-categories, **not complete in any dimension** (V-3) |
 | first structures: (unit) | no | V-1, a corrected M1 |
 | … (unit-β) | no, as the pair is stated | V-2 |
 | … (arrow) at each j ≥ 1 | no | 𝒦ⱼ (`free-arrow-check-2026-12-23.md` §4). No model for j = 0 alone |
@@ -41,7 +41,7 @@ So **uniqueness of maps out of a first structure comes from (unit)** now, and no
 
 **What is left for (nat).** The researcher's note `conjectures/answered/kernel-assumptions-2026-12-23.md` §5 says the same of M1, and claims no independence either.
 - *It cannot be deleted from the present sheet,* because the type of a morphism at an entry uses p⟨h⟩, and (unit) speaks of morphisms. Without (nat) that type needs the old recursion on terms.
-- *Where it might follow:* with that recursion, a lift is natural by (unit), and an opaque term is natural if its body is. What has to be written is the case of coherences, and that of terms through an object on which h does not act, such as X\X (`rules-from-wanted-results.md` §6.1). I expect that each single instance of (nat) can be derived, by recursion on the term, and that there is then no countermodel. **This is a guess, not a proof.**
+- *Where it might follow:* with that recursion, a lift is natural by (unit), and an opaque term is natural if its body is. What has to be written is the case of coherences, and that of terms through an object on which h does not act, such as X\X (`rules-from-wanted-results.md` §6.1). I expect that each single instance of (nat) can be derived, by recursion on the term, and that there is then no countermodel. **This is a guess, not a proof.** *Answered since in `naturality-independence.md` (unread):* yes for visible terms (a sketch), but with an unknown term there is a countermodel.
 - *Why it stays in either case:* one rule replaces a recursion on terms, and it covers opaque terms, which have no visible body. That is the reason given in `wanted-results.md` §3.2. It is a reason of form and not of strength, and the text should say so.
 
 ## V-2. The three β rules, by one argument on terms
@@ -51,11 +51,12 @@ The proof of `canonicity-one-coherence-rule.md` §1 needs no model of its own. C
 | Rule | The former whose reading is changed | New reading |
 |---|---|---|
 | (coh-β) | coh′ at (x, l : x ≡ x, y, c : x ≡ y), of type x ≡ y | l · c |
-| (unit-β) | p⦃h⦄ at a C := (b ≡ b) that does not mention h, over a context with l : b ≡ b | l · p |
+| (unit-β) | p⦃h⦄ at the closed type C := (x ≡ x), with x and ℓ : x ≡ x the point and the loop of the circle. C does not mention h | ℓ · p |
 | (nat-β) | p⟨h⟩ at Δ := (X, x : ⊤ → X, l : x ≡ x) and C := (σ_x ; h_X ≡ τ_x) | p⟨h⟩ · l_τ |
 
 The only thing to check is that no other rule mentions the former.
 - (coh′) in its general case does not occur in a pattern, and (unit) occurs in no other rule.
+- In the row (unit-β) the loop is the closed ℓ of the circle and not a variable of the context (U-1 of `independence-models-v1-v3-check-2026-12-23.md`): p⦃h⦄ displays C, τ, h and p, and with a loop from the context the new reading would not be determined. A derivable (unit-β) would give ℓ ≡ refl.
 - ⟨h⟩ occurs in the types of morphisms, and (nat-β) in 1_σ. There C is (S⃗ ▸ T) at an operation, and S⃗(h) ; u[τ] → S⃗(h) ; v[τ], or the same with ≡, at a cell. At a source over Γ nothing is written for S⃗(h). So the C in the last row, whose left end is σ_x ; h_X, is never the type of an entry.
 
 This is model M2 in its present form. *The objection* of the researcher's note, that M2 supplies no 1_σ, holds if every instance is changed. It does not hold for this one.
@@ -68,13 +69,21 @@ This is model M2 in its present form. *The objection* of the researcher's note, 
 - Let E have two objects in different components of the space of objects, joined by an arrow with an inverse, with complete homs. The squares of E ⊗ I are invertible 2-cells, so they are cells of type ≡, and E ⊗ I → E × I is invertible. So Core(E) = E.
 - The two points G := {0, 1} are monic in E, and Img(G → E) = E. Its core is E and not G.
 
-*In every dimension it works.* Let 𝒮 be the ω-categories with a given space of cells in each dimension, and no completeness (Segal objects over Θ; "flagged"). Cells of type ≡ are paths.
+*In every dimension it works.* Let 𝒮 be the ω-categories with a given space of cells in each dimension, and no completeness (Segal objects over Θ; "flagged"). Cells of type ≡ are paths. *Inv(t) means "t is |c| for a cell c of type ≡",* as on the sheet (§4), so here: t is an identity up to a path. It doesn't mean that t has inverse data, and in 𝒮 the two differ. The argument for (prod) below uses this: with inverse data the mixed cells of P would give walking isomorphisms in place of points, and (prod) would fail.
 - *The core is the space of objects.* The arrows of X ⊗ I from (x, 0) to (y, 1) are the pairs x → m → y, up to paths in m, and those of X × I are the arrows x → y. If the two agree, then for t : x → y the pairs (1, t) and (t, 1) are joined. So a path from x to y takes t to an identity. The same argument in the homs shows that every cell of X is an identity up to a path. Conversely, a space satisfies the condition.
 - *(img) and (cells) hold:* a full image has the given components of the space of objects, and a map that is an equivalence on every space of cells is one.
 - *(eqv) fails* at the arrow of E.
-- *The rest in outline.* First and last structures exist as in any presentable biclosed setting. The Gray tensor exists without completeness (Campion, arXiv:2311.00205, as cited in `syn-pair-algebraic-gluing.md`), and (arrow) says how ⟦D¹⟧ and ⊗ fit. For (effective), a family over a Segal object is given by its values on cells, so families glue over a pushout. **Two steps are not written:** that last structures with a source X.N exist here, which needs that pullback along a family preserves colimits; and (prod) at n = 2, which has to be checked at pairs of disks, with the mixed cells made into paths.
+- *The rest in outline.* First and last structures exist as in any presentable biclosed setting. The Gray tensor exists without completeness: Campion, arXiv:2311.00205, Theorem 3.4 and Corollary 3.5, are about flagged (∞,ω)-categories, which have the Segal conditions and no completeness (Definition 1.10, Remark 1.11). It is the unique biclosed structure that agrees with the Gray tensor of the shapes in his site. Completeness is imposed afterwards (Corollary 3.15). And (arrow) says how ⟦D¹⟧ and ⊗ fit. For (effective), a family over a Segal object is given by its values on cells, so families glue over a pushout. The two steps that need an argument of their own are these.
 
-So the verdict on (eqv) is as good as this outline. It does not rest on the sentence in §3.
+*Pullback along a family N → P preserves colimits in 𝒮* (for the sources X.N, and × is the case P = ⊤). It is enough that N over a pasting shape θ → P is glued from N over the spine of θ.
+- *Composition of arrows.* Over ⟦[2]⟧ the claim is that arrows n₀ → n₂ are the pairs n₀ → n₁ → n₂, modulo the arrows of the middle member N₁. Let N be cocartesian, with n₀ → t(n₀) the lift to the middle. Then the arrows from n₀ to N₁ are the arrows out of t(n₀) in N₁, so the pairs modulo N₁ are the arrows t(n₀) → n₂, and these are the arrows n₀ → n₂. The cartesian case is the mirror image.
+- *Composition of higher cells.* For θ = Σθ′ the homs from N₀ to N₁ are a family over θ′, of the other variance. By induction on dimension it is glued from its parts over the spine of θ′. Homs of the glued object are computed from these, as a colimit of families with an action of N₀ and N₁, which is a colimit of the homs.
+
+Completeness is not used: "modulo N₁" is a quotient by the arrows of N₁, and no arrow has to be a path.
+
+*(prod) at n = 2.* P(A, B) and A × B preserve colimits in each variable, so take disks A = ΣA′, B = ΣB′ (a point is trivial). The homs of P and of the product agree except perhaps from (0, 0) to (1, 1). In ΣA′ ⊗ ΣB′ that hom is A′ × B′ and B′ × A′ (the two orders), joined by a cylinder A′ ⊗ I ⊗ B′ of mixed cells. In P all mixed cells are paths. So I is contracted, and the cylinder becomes P(A′, B′), which is A′ × B′ by induction. What is left is A′ × B′, the hom of the product. *This uses the known form of the hom of ΣA′ ⊗ ΣB′ for disks,* which are free on their cells, so completion plays no part.
+
+So (eqv) is independent, argument level, and it does not rest on the sentence in §3.
 
 ## V-4. The other models, rule by rule in the new form
 
@@ -100,5 +109,5 @@ So the verdict on (eqv) is as good as this outline. It does not rest on the sent
 |---|---|
 | Rows and models in §3a, and the row (nat) in `wanted-results.md` §3.2 | done with this review |
 | Whether each instance of (nat) is derivable when the types of morphisms are given by recursion. No rule waits on it | "Find what was smuggled into the kernel" |
-| V-3: the two unwritten steps for 𝒮 | this thread |
+| V-3: the two steps for 𝒮 | written there |
 | A reading of V-1 to V-3 by another thread | to be named by the coordinator |

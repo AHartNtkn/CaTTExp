@@ -1,0 +1,64 @@
+-- Vignette 62 (rebuild item 4, slice 2). Structures, morphisms and the
+-- rules of sheet §6: (lift), (unit), (unit-β), (nat), (nat-β).
+--
+-- A structure σ : Δ[A] is one term per entry. A morphism h : σ → τ has
+-- h_X : A → B at each carrier and, at each other entry e,
+--   h_e : (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e,
+-- a cell of type ≡ whose left side is (nat) over the entries before e. The
+-- binder (h₁ … hₙ : Mor{ Δ | σ⃗ | τ⃗ }) gives these types in order.
+-- liftS(Δ; σ⃗; e) is [σ] at entry e (`lift` is FULL-lift until item 5).
+import "prelude.ktt"
+
+let top := Lim{ | }
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
+
+-- (lift): [σ] : υ → σ; at X a map, at z and s cells of type ≡
+check "the lift at the carrier" (A : *) (a : top -> A) (f : A -> A) : N -> A := liftS(N; A, a, f; X)
+let rz (A : *) (a : top -> A) (f : A -> A) := liftS(N; A, a, f; z)
+let rs (A : *) (a : top -> A) (f : A -> A) := liftS(N; A, a, f; s)
+
+-- (unit) at C := ([τ]_X ≡ h_X) and p := refl: any morphism out of υ
+-- agrees with the lift at the carrier (sheet §6, after the rule)
+check "any morphism out of υ agrees with the lift at X"
+  (A : *) (a : top -> A) (f : A -> A) (h0 h1 h2 : Mor{ N | N, ups(N; z), ups(N; s) | A, a, f })
+  : liftS(N; A, a, f; X) == h0
+  := Unit{ N | A, a, f | [k0 k1 k2 => liftS(N; A, a, f; X) == k0] | h0, h1, h2 | refl(liftS(N; A, a, f; X)) }
+-- (unit-β): at the lift itself it is p
+check "unit-β"
+  (A : *) (a : top -> A) (f : A -> A)
+  : Unit{ N | A, a, f | [k0 k1 k2 => liftS(N; A, a, f; X) == k0] | liftS(N; A, a, f; X), liftS(N; A, a, f; z), liftS(N; A, a, f; s) | refl(liftS(N; A, a, f; X)) } == refl(liftS(N; A, a, f; X))
+  := UnitB{ N | A, a, f | [k0 k1 k2 => liftS(N; A, a, f; X) == k0] | refl(liftS(N; A, a, f; X)) }
+
+-- (nat): a multimap over σ whose target is a carrier is carried along h
+check "nat at a covariant target"
+  (A B : *) (a : top -> A) (f : A -> A) (b : top -> B) (g : B -> B) (h0 h1 h2 : Mor{ N | A, a, f | B, b, g }) (p : A -> A)
+  : A -> B
+  := Nat{ N | A, a, f | [t0 t1 t2 ; k0 k1 k2 => A -> t0] | B, b, g | h0, h1, h2 | p }
+-- (nat-β) is a cell of type ≡ to p
+let natb (A : *) (a : top -> A) (f : A -> A) (p : A -> A) := NatB{ N | A, a, f | [t0 t1 t2 ; k0 k1 k2 => A -> t0] | p }
+-- the circle: the lift at the loop is a 2-cell of type ≡ between ≡-cells
+let S1 := First{ (X : *) (x : top -> X) (l : x == x) }
+let rl (A : *) (a : top -> A) (m : a == a) := liftS(S1; A, a, m; l)
+-- streams, a last structure: [σ] : σ → υ
+let St (A : *) := Last{ (X : *) (hd : X -> A) (tl : X -> X) }
+check "the corecursor at the carrier" (A W : *) (e : W -> A) (t : W -> W) : W -> St(A) := liftS(St(A); W, e, t; X)
+let rt (A W : *) (e : W -> A) (t : W -> W) := liftS(St(A); W, e, t; tl)
+-- two carriers and a multimap operation
+let E := First{ (X : *) (Y : *) (a : top -> X) (m : (X, Y |> Y)) }
+let rm (A B : *) (a : top -> A) (mm : (A, B |> B)) := liftS(E; A, B, a, mm; m)
+check "the lift at the second carrier" (A B : *) (a : top -> A) (mm : (A, B |> B)) : car(E; Y) -> B := liftS(E; A, B, a, mm; Y)
+
+-- refused
+fail "nat: a source in the carriers"
+  (A B : *) (a : top -> A) (f : A -> A) (b : top -> B) (g : B -> B) (h0 h1 h2 : Mor{ N | A, a, f | B, b, g }) (p : A -> A)
+  : B -> A
+  := Nat{ N | A, a, f | [t0 t1 t2 ; k0 k1 k2 => t0 -> A] | B, b, g | h0, h1, h2 | p }
+fail "unit: p of the wrong type"
+  (A : *) (a : top -> A) (f : A -> A) (h0 h1 h2 : Mor{ N | N, ups(N; z), ups(N; s) | A, a, f })
+  : liftS(N; A, a, f; X) == h0
+  := Unit{ N | A, a, f | [k0 k1 k2 => liftS(N; A, a, f; X) == k0] | h0, h1, h2 | refl(h0) }
+fail "a morphism component of the wrong type"
+  (A : *) (a : top -> A) (f : A -> A) (h0 : N -> A) (h1 : top -> top)
+  : liftS(N; A, a, f; X) == h0
+  := Unit{ N | A, a, f | [k0 k1 k2 => liftS(N; A, a, f; X) == k0] | h0, h1, h1 | refl(liftS(N; A, a, f; X)) }
+fail "lift: σ not a structure" (A : *) (a : top -> A) : N -> A := liftS(N; A, a, a; X)

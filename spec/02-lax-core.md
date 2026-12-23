@@ -4,9 +4,9 @@ This chapter gives the side condition SC of the coherence rule. It is the only p
 
 **The difference on one example.** Take objects x, y, z, arrows f, f′ : x → y and g, g′ : y → z, and 2-cells α : f → f′ and β : g → g′. Read in 𝒦, f and g are functors, and α and β are lax transformations. There are two composites from f ; g to f′ ; g′:
 ```
-β first:   (f ◁ β) ; (α ▷ g′)              α first:   (α ▷ g) ; (f′ ◁ β)
+β first:   (f ◃ β) ; (α ▹ g′)              α first:   (α ▹ g) ; (f′ ◃ β)
 ```
-Here f ◁ β whiskers β by f, and α ▷ g whiskers α by g.
+Here f ◃ β whiskers β by f, and α ▹ g whiskers α by g.
 - In P they are the same cell of the free strict ω-category, so there are coherences between them in both directions, and they are invertible.
 - In L there is a coherence **β first → α first**, the *interchanger* of α and β, and none in the other direction.
 

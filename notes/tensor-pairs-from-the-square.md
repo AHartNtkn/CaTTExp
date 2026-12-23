@@ -41,7 +41,7 @@ Three ways of gluing ⟦D¹⟧ ⊗ ⟦D²⟧ from squares:
 
 ### 3.1 Associativity (the first check)
 
-The coherence rule needs one thing from the tensor: composition of multimaps over planar trees must be associative and unital (sheet §8). Its terms of the operation case are such composites, and SC computes them in the free strict Gray model. Interpreted in ⊠ₙ, this holds strictly, by inheritance:
+The coherence rule needs one thing from the tensor: composition of multimaps over planar trees must be associative and unital (sheet §5). Its terms of the operation case are such composites, and SC computes them in the free strict Gray model. Interpreted in ⊠ₙ, this holds strictly, by inheritance:
 
 1. **⊠ₙ-multimaps form a sub-multicategory of the lax Gray multicategory.** Define (A₁, …, A_m ▸ B) as the Gray maps A₁ ⊗ … ⊗ A_m → B that invert every n-mixed generator. There is no bracketing in this. Identities qualify. Now take a composite f ∘ (g₁, …, g_m) and an n-mixed generator of the total tensor.
    - *Its positive factors lie in one block.* Then g_i inverts it.

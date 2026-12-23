@@ -1695,6 +1695,16 @@ impl Elab {
                     // betaC(L; W; c; c'; m; g), S74(a)
                     one(g, 6)?;
                     let w = self.expr(&g[1][0])?;
+                    if self.is_cone(b) {
+                        // item 4: the β cell of (lift→) at a leg
+                        let c = self.exprs(&g[2])?;
+                        let c2 = self.exprs(&g[3])?;
+                        let m = self.cone_legs_want(&g[4], &c, &c2)?;
+                        let j = self.cone_entry(b, &g[5][0])?;
+                        let e = self.ck.cone_betac_eq(b, w, &c, &c2, &m, j)?;
+                        let e = if inv { self.ck.cone_esym(e)? } else { e };
+                        return self.ck.coh_abs(e);
+                    }
                     let mut c = self.lim_cone(b, w, &g[2])?;
                     c.extend(self.lim_cone(b, w, &g[3])?);
                     c.extend(self.exprs(&g[4])?);
@@ -1712,6 +1722,40 @@ impl Elab {
                 // comparison betaCU(B; u; u′; m…; σ… | g), and η's triangle
                 // etaTri(B; f; σ… | g), the comparison of η_f's Λ on cells
                 let b = self.brep_of(&g[0][0])?;
+                if self.is_cone(b) {
+                    // item 4: Λ on cells between any maps into a cone, its β
+                    // and η's triangle, from (lift→) and (unit)
+                    if n == "etaTri" {
+                        if g.len() != 3 || g[1].len() != 1 || g[2].len() != 1 {
+                            return Err("etaTri(L; f; v)".into());
+                        }
+                        let f = self.expr(&g[1][0])?;
+                        let j = self.cone_entry(b, &g[2][0])?;
+                        let e = self.ck.cone_etatri_eq(b, f, j)?;
+                        return self.ck.coh_abs(e);
+                    }
+                    let want = if n == "LamCU" { 4 } else { 5 };
+                    if g.len() != want || g[1].len() != 1 || g[2].len() != 1 {
+                        return Err(format!("{}: L; u; u′; components{}", n, if n == "LamCU" { "" } else { "; entry" }));
+                    }
+                    let u = self.expr(&g[1][0])?;
+                    let u2 = self.expr(&g[2][0])?;
+                    let legs = self.ck.cone_legs(b).unwrap_or_default();
+                    let mut c = vec![];
+                    let mut c2 = vec![];
+                    for jx in 0..legs.len() {
+                        let up = self.ck.st.tm(Tm::Sg(SgK::Up(jx as u32 + 1), b, vec![]));
+                        c.push(self.ck.comp(u, up)?);
+                        c2.push(self.ck.comp(u2, up)?);
+                    }
+                    let m = self.cone_legs_want(&g[3], &c, &c2)?;
+                    if n == "LamCU" {
+                        return self.ck.cone_lamcu(b, u, u2, &m);
+                    }
+                    let j = self.cone_entry(b, &g[4][0])?;
+                    let e = self.ck.cone_betacu_eq(b, u, u2, &m, j)?;
+                    return self.ck.coh_abs(e);
+                }
                 let mu = self.is_mu(b);
                 let (u, u2, m, rest) = if n == "etaTri" {
                     if g.len() != 3 || g[1].len() != 1 {

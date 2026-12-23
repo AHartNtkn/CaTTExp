@@ -4075,6 +4075,7 @@ impl Checker {
                     _ => Some(TrK::Cum),
                 },
             },
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.cone_legs(b).is_some() => Some(TrK::Lim),
             Tm::Obj(b) => match self.st.breps.get(b) {
                 Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
                 Brep::Lim(..) => Some(TrK::Lim),
@@ -4228,6 +4229,11 @@ impl Checker {
     /// at n = −2. None (the witness atom stays) for a diagram with arrows,
     /// whose 3-cell components need fill-uniqueness one level up.
     fn lim_built(&mut self, c: TmId, n: i32) -> Option<(TmId, Option<TmId>)> {
+        if let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(c).clone() {
+            if a.is_empty() && self.cone_legs(b).is_some() {
+                return self.cone_lim_built(b, c, n).ok();
+            }
+        }
         let b = match self.st.tmd(c) {
             Tm::Obj(b) => *b,
             _ => return None,

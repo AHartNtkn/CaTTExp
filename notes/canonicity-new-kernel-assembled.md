@@ -795,7 +795,7 @@ So by the review's simplification, the terminal object exists. Terminality is ch
 
 **What it does not give.** There is no claim that a closed conatural is ≡ to a numeral or to ∞. Canonicity speaks of finite observations only.
 
-**Close.** The item in `ad-hoc-primitives.md` §2.3 check item 4 for targets that are not `lim` is read, and it holds, with the comparison in the lax direction as above.
+**Close.** The item in `ad-hoc-primitives.md` §2.3 check item 4 for targets that are not `lim` is read, and it holds, with the comparison in the lax direction as above. §10.6 ("Review the conservativity reduction proof", PR 3107) reaches the same conclusion independently. It adds the step for nested last structures: P ↦ ν(P) is accessible, as the carrier of a right adjoint between presentable categories, so T_C stays accessible.
 
 ## 13. (cells) in the gluing: a map is an equivalence if it is one on cells of every dimension (2026-12-23, CCB) [argued, unchecked]
 

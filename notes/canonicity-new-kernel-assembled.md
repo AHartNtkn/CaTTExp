@@ -44,7 +44,7 @@ The kernel has these rules:
 | Theorem R, relative form in Gl^J | F4; §§7–8 for the new formers | checked for today's kernel (S104); §§7–8 read (§5.4) |
 | (B2): transitions of J-points invertible | `kernel-soundness.md` §32 | checked (S104); used essentially in §8 (§5.4) |
 | Span translation of the coherence rule and (coh-β), with R1 and R2 | T1, `coh-beta-span-translation.md` | read (§5.2); R1 and R2 written in and read (§5.3) |
-| Row of (coh) with contraction and (coh-β) | O §§1–4 | argued; check owned by "Prove the whole kernel sound" (S105 (b)) |
+| Row of (coh) with contraction and (coh-β) | O §§1–4 | read (`reviews/canonicity-one-coherence-rule-check-2026-12-23.md`) |
 | (eqv) with two inverses; its η | §4, with E1 | read (§5) |
 | Lemma 1 (paths are terms) in the plain form | F2, O Lemma E | argued; with the check of O |
 | Lemma P_𝒞(Π) and Lemma L (Syn-Pair clause 1) | G1-b, `syn-pair-algebraic-gluing.md` §10 | read in every part for today's kernel (S104); its restatement for the coherence rule: §4 (read, §5) and §14 (read, review §4c, with P-a written in as §14.1) |

@@ -71,6 +71,7 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
             out.extend(a.iter().copied());
         }
         Tm::Obj(b) => brep(*b, out, tys),
+        Tm::Res(_, a) => out.extend(a.iter().copied()),
         Tm::Sg(_, b, a) => {
             brep(*b, out, tys);
             out.extend(a.iter().copied());

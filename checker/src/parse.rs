@@ -594,7 +594,7 @@ impl Parser {
             g.push(if tail { vec![Expr::Id("tail".into(), line)] } else { vec![] });
             return Ok(Expr::App("Sub#".into(), g, line));
         }
-        if self.is_id("Nat") || self.is_id("NatB") || self.is_id("Unit") || self.is_id("UnitB") || self.is_id("ArrUnit") || self.is_id("ArrUnitB") {
+        if self.is_id("Nat") || self.is_id("NatB") || self.is_id("Unit") || self.is_id("UnitB") || self.is_id("ArrUnit") || self.is_id("ArrUnitB") || self.is_id("ResUnit") || self.is_id("ResUnitB") {
             let kw = self.ident()?;
             self.expect("{")?;
             let d = self.expr()?;

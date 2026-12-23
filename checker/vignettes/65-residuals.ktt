@@ -1,0 +1,21 @@
+-- Vignette 65 (rebuild item 4, slice 3). The residual case of sheet §6
+-- "Inputs beside the carrier": for σ : (A, W⃗ ▸ C), [σ] = cutc(l; σ) :
+-- (W⃗ ▸ A\C) with rescell(l; σ) : [σ] ; υ ≡ σ, and (unit) ResUnit /
+-- ResUnitB, which contract (f, κ : f ; υ ≡ σ) to [σ]; C/A at row r.
+import "prelude.ktt"
+check "the cell on the left" (A X C : *) (s : (A, X |> C)) : mcomp(evl(A, C); id(A), cutc(l; s)) == s := rescell(l; s)
+check "the cell on the right" (A X C : *) (s : (X, A |> C)) : mcomp(evr(A, C); cutc(r; s), id(A)) == s := rescell(r; s)
+check "no other inputs" (A C : *) (s : A -> C) : mcomp(evl(A, C); id(A), cutc(l; s)) == s := rescell(l; s)
+check "two other inputs" (A X Y C : *) (s : (A, X, Y |> C)) : mcomp(evl(A, C); id(A), cutc(l; s)) == s := rescell(l; s)
+check "unit" (A X C : *) (s : (A, X |> C)) (f : X -> lres(A, C)) (k : mcomp(evl(A, C); id(A), f) == s)
+  : cutc(l; s) == f
+  := ResUnit{ s | l | [g c => cutc(l; s) == g] | f, k | refl(cutc(l; s)) }
+check "unit-β" (A X C : *) (s : (A, X |> C))
+  : ResUnit{ s | l | [g c => cutc(l; s) == g] | cutc(l; s), rescell(l; s) | refl(cutc(l; s)) } == refl(cutc(l; s))
+  := ResUnitB{ s | l | [g c => cutc(l; s) == g] | refl(cutc(l; s)) }
+fail "κ over another σ" (A X C : *) (s t : (A, X |> C)) (f : X -> lres(A, C)) (k : mcomp(evl(A, C); id(A), f) == t)
+  : cutc(l; s) == f
+  := ResUnit{ s | l | [g c => cutc(l; s) == g] | f, k | refl(cutc(l; s)) }
+fail "σ needs an input" (C : *) (s : ( |> C)) : s == s := rescell(l; s)
+-- C-1: ε at the residual rows is the arrow of rescell, not a primitive
+check "cute is |rescell|" (A X C : *) (s : (A, X |> C)) : cute(l; s) == abs(rescell(l; s)) := refl(abs(rescell(l; s)))

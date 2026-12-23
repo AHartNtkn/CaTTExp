@@ -84,6 +84,8 @@ Let Φ = (Φ₀, e) be a cone with last entry e, and U₀ := ∀Φ₀. A cone c 
 | 1-cell r : u → v | 1 | c_r · (v ◃ κ) → (u ◃ κ) · c′_r, a filled lax square |
 | cell of dimension j | k | a cell of dimension j + k, over the boundary of ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ |
 
+> **Correction needed** (`fibrations-from-cells.md` §1, unread): this holds for entries whose linear source is X. For a source A × X or N ×_P X, "a k-cell between the values" makes the rule unsound: every lax transformation would lift to an arrow of A\ᵐC. There k_e has to be the value at the apex (W, ⟦Dᵏ⟧), a term with source N ×_P (W ⊗ ⟦Dᵏ⟧).
+
 For an entry of type ≡, k_e has type ≡.
 
 *The kernel chooses nothing.* The type of a total cell is what SC, operation case, decides (§2 of the sheet). A term displays the type that it uses, and the checker tests its two ends against ∂⁻τ and ∂⁺τ, as for a coherence. The faces u ⊗ κ and v ⊗ κ are interchange coherences over a chain, for every term u, also a term with other formers. So no algorithm for transfor shapes (ch. 5 §5.4.3) is needed. Those shapes are what the elaborator writes when the lower entries are variables.

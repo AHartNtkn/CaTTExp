@@ -218,7 +218,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "ca207a284573"
+read = "846998ebbb1f"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
@@ -308,7 +308,7 @@ conditions = [
 
 [[rule]]
 name = "prod"
-read = "4e068f6aedca"
+read = "36cdab685d46"
 proof = "notes/reviews/product-comparison-check-2026-12-23.md"
 proves = "It is the case n = 2 of (prod), which has (A1) as n = 0."
 conditions = [
@@ -354,7 +354,7 @@ conditions = [
 
 [[rule]]
 name = "(GB-cut), (GB-dcut)"
-read = "49d7f329611f"
+read = "46820e92459e"
 proof = "notes/chapter8-brep.md"
 proves = "**Lemma R [argument level].**"
 where = ["cut and directed-cut rules (GB-cut), (GB-dcut)"]
@@ -493,19 +493,19 @@ conditions = [
 
 [[rule]]
 name = "effective"
-read = "8d0f6406b52c"
+read = "bff53bd4d64e"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 9.** (effective)ᴾ gives (effective)⁺ in the form of the sheet, and conversely."
 conditions = [
   { proof = "glued at the end 1 along any h : E₀ → E₁ over A, in place of L(h)", rule = "**any** h : E₀ → E₁ over A" },
-  { proof = "**With P(h) this clause follows from the other two** (§2).", in = "notes/descent-one-rule.md", rule = "Inv of the maps from the given total objects into the restrictions of G_T(h)" },
+  { proof = "**With P(h) this clause follows from the other two** (§2).", in = "notes/descent-one-rule.md", rule = "Inv of the maps from the given total objects into the restrictions of G_∼(h)" },
   { proof = "For data F_B, F_C, e as in (DESC), let E be that colimit of the totals.", in = "notes/what-could-still-go.md", rule = "h : j*E_B → k*E_C over A **with Inv(h)**" },
   { proof = "*A general span at →* is a cylinder glued at its ends along ≡, so the cylinder and the checked case ≡ are enough.", in = "notes/descent-comparison-form.md", rule = "so the cylinder is the only base needed at →" },
 ]
 
 [[rule]]
 name = "universal"
-read = "86813c40930b"
+read = "ac7c8a1fbf77"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 2.** P(t) → E is invertible."
 conditions = [
@@ -515,7 +515,7 @@ conditions = [
 
 [[rule]]
 name = "C2"
-read = "66948e24379c"
+read = "ca28444bddcc"
 proof = "notes/descent-is-effectivity.md"
 proves = "3. So L(h) ≃ P(h) for every h, as a pushout of the two sides of (C2)⁺. ∎"
 conditions = [
@@ -524,7 +524,7 @@ conditions = [
 
 [[rule]]
 name = "glue-tr"
-read = "b70d8c2669a3"
+read = "9c9599e6ca20"
 proof = "notes/descent-one-rule.md"
 proves = "> **Proposition.** The arrows M(a, 0, e) → M(a, 1, e) = h(e) are lifts."
 conditions = [
@@ -542,24 +542,24 @@ conditions = [
 
 [[rule]]
 name = "DESC"
-read = "1d3e6e5aa173"
+read = "193ee42ed5a7"
 proof = "notes/what-could-still-go.md"
 proves = "*Proof.* (DESC) is (effective), with ζ the cell of the pushout."
 conditions = [
   { proof = "**Corollary 1.** With the case ≡ this gives (DESC) and (DESC-maps) for every span at both types.", in = "notes/descent-comparison-form.md", rule = "(e any map over A)" },
-  { proof = "For data F_B, F_C, e as in (DESC)", rule = "and, if T is ≡, Inv(e)" },
+  { proof = "For data F_B, F_C, e as in (DESC)", rule = "and, if ∼ is ≡, Inv(e)" },
 ]
 
 [[rule]]
 name = "DESC-maps"
-read = "cbb9ca4786b6"
+read = "aaf829569c4e"
 proof = "notes/descent-comparison-form.md"
 proves = "> **Theorem.** (universal), (effective), their cartesian images and the case ≡ give (DESC-maps) at the cylinder S = A ⊗ I"
 conditions = [
   { proof = "Fib(F, F′) has to be ∀(m : (W, E ▸ E′), …), with source W ⊗ E.", in = "notes/reviews/descent-maps-finite-form-check-2026-12-23.md", rule = "with the parameter on the left" },
   { proof = "Write Inv(c_m) as the pair c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α), r : |c′| ≡ c_m.", in = "notes/reviews/descent-maps-finite-form-check-2026-12-23.md", rule = "c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α),   r : |c′| ≡ c_m" },
   { proof = "for F, F′ over S, a map of fibrations F → F′ is a pair of maps of fibrations h₀ : E₀ → E₀′, h₁ : E₁ → E₁′ with a cell σ : t′ h₀ ≡ h₁ t of maps over A.", rule = "P := Map_A(j*E_B, k*E′_C)" },
-  { proof = "A parameter W is put into the target", rule = "It holds for **any** two fibrations over S_T, not only glued ones" },
+  { proof = "A parameter W is put into the target", rule = "It holds for **any** two fibrations over S_∼, not only glued ones" },
 ]
 
 # ---- Transport and fibrations (sheet §11) ----
@@ -575,11 +575,11 @@ conditions = [
 
 [[rule]]
 name = "tr-lift"
-read = "958435a5036f"
+read = "0181c5f847c6"
 proof = "notes/descent-from-algebras.md"
 proves = "**Its universal property (tr-lift).**"
 conditions = [
-  { proof = "Let u be a cell from s to T′ over h ∘ c", rule = "a cell u from s to T′ over h ∘ c" },
+  { proof = "Let u be a cell from s to T′ over h ∘ c", rule = "a cell u from s to s′ over h ∘ c" },
 ]
 
 [[rule]]

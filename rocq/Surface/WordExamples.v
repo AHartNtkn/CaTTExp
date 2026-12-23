@@ -1,5 +1,5 @@
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import TypingWith CheckWith Pure Surface.Words Surface.NormalForm.
+From CaTTExp Require Import TypingWith CheckWith Pure Surface.Words Surface.NormalForm Surface.NormalFormSound.
 Import ListNotations.
 
 (* ** The composites of Words.v are typed terms, for the small cases below
@@ -51,3 +51,26 @@ Example through_whisker : nf (f * (α * Φ)) = nf ((f * α) * (f * Φ)). Proof. 
 Example interchange : nf ((α * g) * (f' * β)) <> nf ((f * β) * (α * g')). Proof. discriminate. Qed.
 (* A 2-cell whisker does not distribute *)
 Example no_distribution_2 : nf (α * (Φ * Ψ)) <> nf ((α * Φ) * (α * Ψ)). Proof. discriminate. Qed.
+
+(* ** The hypotheses of NormalFormSound.v hold for a signature
+
+   Points i, 1-cells i → i + 1, and one cell from each cell of dimension ≥ 1 to itself. *)
+Definition chain_face (last : bool) (x : nat * nat) := match x with
+  | (1, i) => atom 0 (if last then S i else i)
+  | (d, i) => atom (pred d) i
+  end.
+Lemma chain_dim l x : edim fst (chain_face l x) = pred (fst x).
+Proof. now destruct x as [[|[|d]] i]. Qed.
+Lemma chain_typed l x : 1 <= fst x -> NormalFormSound.typed fst chain_face (chain_face l x).
+Proof. now destruct x as [[|[|d]] i]. Qed.
+Lemma chain_globular l x : 2 <= fst x ->
+  nf (face fst chain_face l (chain_face true x)) = nf (face fst chain_face l (chain_face false x)).
+Proof. destruct x as [[|[|d]] i]; [easy|cbn; intros big|reflexivity]. now apply PeanoNat.Nat.nle_succ_diag_l in big. Qed.
+
+Definition chain_equal a b := equal_iff_nf fst chain_face chain_dim chain_typed chain_globular a b.
+Example chain_distributes :
+  NormalFormSound.equal fst chain_face (atom 1 0 * (atom 2 1 * atom 2 1)) ((atom 1 0 * atom 2 1) * (atom 1 0 * atom 2 1)).
+Proof. apply chain_equal; [cbn; repeat split; auto|cbn; repeat split; auto|reflexivity]. Qed.
+(* 1-cells that do not meet *)
+Example chain_untyped : ~ NormalFormSound.typed fst chain_face (atom 1 0 * atom 1 2).
+Proof. cbn. now intros (_ & _ & _ & _ & meet). Qed.

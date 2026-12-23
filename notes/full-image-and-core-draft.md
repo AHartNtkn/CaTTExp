@@ -21,7 +21,7 @@ A family of objects of L is a map g : G → L from an object G with a `grpd_1` d
 **The full image** is the initial model
 
     Img(g) := μ( X over L by p;   j : G → X over g;
-                 d : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,   with cells c ∘ d ≡ 1 and d ∘ c ≡ 1 )
+                 d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,   with cells c ∘ d ≡ 1 and d′ ∘ c ≡ 1 )
 
 where c : [⟦D¹⟧, X] → (X × X) ×_{L×L} [⟦D¹⟧, L] is the comparison. So Img(g) → L is fully faithful, and it has the objects of g with all the arrows of L between them. This is an ordinary μ, and it needs no rule.
 

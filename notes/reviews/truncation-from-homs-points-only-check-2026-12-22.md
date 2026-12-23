@@ -59,7 +59,7 @@ There is no circle. The proof uses cof(Z) only over D¹ with base ⊤, where it 
 
 So the assumption is descent for cartesian fibrations in Gepner–Heine's sense, the coop mirror. (P) does not change under it. The hypothesis on homs, groupoids and Proposition Q are symmetric.
 
-*Consequences elsewhere.* §0 item 3, §5, Theorem 6 and §7 item 1 say "op mirror" and need the same change. With coop, Theorem 6 uses (GLT) in one order only, so "in both orders of ⊗" drops out. The earlier check (`truncation-from-homs-note-check-2026-12-22.md` §5) missed this. The request (`conjectures/outbox/truncation-from-homs-at-points.md`) says "cartesian fibrations", which is right, but it also asks for (G) with the factors swapped, which is not needed. At base D¹ with cartesian collages, as in (OG), op and coop give the same statement.
+*Consequences elsewhere.* §0 item 3, §5, Theorem 6 and §7 item 1 say "op mirror" and need the same change. With coop, Theorem 6 uses (GLT) in one order only, so "in both orders of ⊗" drops out. The earlier check (`truncation-from-homs-note-check-2026-12-22.md` §5) missed this. The request (`conjectures/answered/truncation-from-homs-at-points-request.md`) says "cartesian fibrations", which is right, but it also asks for (G) with the factors swapped, which is not needed. At base D¹ with cartesian collages, as in (OG), op and coop give the same statement.
 
 Steps 1 and 3 are otherwise correct: the collapses and r preserve cocartesian cells, their fibres over groupoid points are the relative statement of the corollary to Proposition Q (which uses (D2)), and the degrees match, since [Dʲ, Hom] is the fibre of [Dʲ⁺¹, C].
 

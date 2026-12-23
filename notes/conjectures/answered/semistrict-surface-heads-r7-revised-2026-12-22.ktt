@@ -1,0 +1,47 @@
+-- Revised R7. Test the underlying FULL terms with inv in place of H.
+-- General user schemes and the interpretation are outside kcheck.
+coh unit (x : *) : x -> x
+coh comp (x y : *) (f : x -> y) (z : *) (g : y -> z) : x -> z
+coh refl (x y : *) (f : x -> y) : f -> f
+coh unitor (x y : *) (h : x -> y) : comp(h,unit(y)) -> h
+let top := Lim{ | }
+let inner (x y : *) (f g : x -> y) (a : f -> g) := Full{ top ; w => a ; ^inv }
+let outer (x y : *) (f g : x -> y) (a : f -> g)^inv
+  := Full{ top ; p => refl(uni(inner(x,y,f,g,a); p)) ; ^inv }
+let point (x y : *) (f g : x -> y) (a : f -> g)^inv
+  := comp(uni(outer(x,y,f,g,a); unit(top)),iota(outer(x,y,f,g,a)))
+let j (x y : *) (f g : x -> y) (a : f -> g)^inv
+  := uni(inner(x,y,f,g,a); point(x,y,f,g,a))
+section Test (x y : *) (f : x -> y)
+check "unitor faces" : comp(f,unit(y)) -> f := unitor(f)
+fail "raw diagonal" : f -> f := unitor(f)
+fail "raw diagonal at the other face" : comp(f,unit(y)) -> comp(f,unit(y)) := unitor(f)
+check "diagonal control" : f -> f := refl(f)
+check "point at unitor" : top -> top := point(x,y,comp(f,unit(y)),f,unitor(f))
+check "point at identity" : top -> top := point(x,y,f,f,refl(f))
+check "inner target only displays the cell" : top -> Full{ top ; w => unitor(f) ; ^inv }
+  := j(x,y,comp(f,unit(y)),f,unitor(f))
+check "outer test" : j(x,y,comp(f,unit(y)),f,unitor(f)) -> j(x,y,comp(f,unit(y)),f,unitor(f))
+  := refl(j(x,y,comp(f,unit(y)),f,unitor(f)))
+fail "composite substitution still fails the diagonal"
+  : comp(f,unit(y)) -> comp(f,unit(y)) := unitor(comp(f,unit(y)))
+end Test
+
+-- Opaque type and the six visible disk entries, using inv as above.
+seal Hidden
+let boxed (A B : *) (r s : A -> B) (t : r -> s)^inv : * := top
+let markedHead (A B : *) (h : A -> B) : comp(h,unit(B)) -> h := unitor(h)
+end Hidden
+let code (x y : *) (f g : x -> y) (a : f -> g)^inv
+  := boxed(top,inner(x,y,f,g,a),j(x,y,f,g,a),j(x,y,f,g,a),refl(j(x,y,f,g,a)))
+section Box (x y : *) (f : x -> y)
+check "opaque result is formed off the diagonal"
+  : code(x,y,comp(f,unit(y)),f,unitor(f)) -> code(x,y,comp(f,unit(y)),f,unitor(f))
+  := unit(code(x,y,comp(f,unit(y)),f,unitor(f)))
+fail "opaque object does not unfold to top"
+  : top -> code(x,y,comp(f,unit(y)),f,unitor(f)) := unit(top)
+check "sealed variant has the same two faces"
+  : comp(f,unit(y)) -> f := markedHead(x,y,f)
+fail "sealed variant still fails the diagonal"
+  : f -> f := markedHead(x,y,f)
+end Box

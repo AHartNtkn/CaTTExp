@@ -29,7 +29,7 @@ Definition names : Signature :=
 Definition rules (k : name) (ix : Data name) : option (rule name) :=
   match k, ix with
   | n_des p, d_nil => Some (des_rule n_des p)
-  | n_brep b, ix => brep_rule n_brep b ix
+  | n_brep b, ix => brep_rule n_brep name_eqb b ix
   | _, _ => None
   end.
 
@@ -74,10 +74,13 @@ Example succ_typed : checks [] ga (succ (var 0)) (arr star (N (var 0)) (N (var 0
 Proof. vm_compute. reflexivity. Qed.
 Example zero_is_not_succ : rejected [] ga (zero (var 0)) (arr star (N (var 0)) (N (var 0))).
 Proof. vm_compute. reflexivity. Qed.
-Example reversed_target_rejected :     (* an operation out of the sort into A *)
-  rejected [] ga (all_ (ctx [star; star; obs 1 0]) [] 1 1 (id_sub_n name 1)) star.
+(* An operation out of an unbased sort into A: the sort's ⊤ has no map to A.
+   (Right after the sort, X → A is the structure map of a sort based over A,
+   which is accepted; see the based sorts below.) *)
+Example reversed_target_rejected :
+  rejected [] ga (all_ (ctx [star; star; obs 1 1; obs 1 0]) [] 1 1 (id_sub_n name 1)) star.
 Proof. vm_compute. reflexivity. Qed.
-Example reversed_target_reason : declaration 1 1 (ctx [star; star; obs 1 0]) [] = false.
+Example reversed_target_reason : declaration name_eqb 1 1 (ctx [star; star; obs 1 1; obs 1 0]) [] = false.
 Proof. vm_compute. reflexivity. Qed.
 (* No example tests that the parameters avoid the sorts: parameters are the entries
    before q, so a well-scoped E cannot mention a sort in them, and every rule checks E.
@@ -254,15 +257,225 @@ Proof. vm_compute. reflexivity. Qed.
 Definition pt_sig := ctx [star; star; obs 0 1].
 Example inv_from_fixed_rejected : rejected [] ga (all_ pt_sig [(2, inv)] 1 1 (subs [var 0])) star.
 Proof. vm_compute. reflexivity. Qed.
-Example inv_from_fixed_reason : marks_ok 1 pt_sig [(2, inv)] = false /\ declaration 1 1 pt_sig [] = true.
+Example inv_from_fixed_reason : marks_ok 1 pt_sig [(2, inv)] = false /\ declaration name_eqb 1 1 pt_sig [] = true.
 Proof. vm_compute. split; reflexivity. Qed.
 
-(* A cell into a fixed object needs a base part, which is not covered yet.
+(* A cell into a fixed object between two parameters (not operations of the
+   declaration) is not covered: covered cells into a fixed object or a based
+   sort lie between operations with companions (below).
    Parameters A, f, g : A → A, a sort X, and the cell f ⇒ g into A. *)
 Definition fixed_cell_sig := ctx [star; obs 0 0; obs 0 0; star; arr (obs 0 0) (var 1) (var 2)].
-Example cell_into_fixed_refused : declaration 3 3 fixed_cell_sig [] = false.
+Example cell_into_fixed_refused : declaration name_eqb 3 3 fixed_cell_sig [] = false.
 Proof. vm_compute. reflexivity. Qed.
-Example cell_into_fixed_reason : declaration 3 3 (ctx [star; obs 0 0; obs 0 0; star]) [] = true.
+Example cell_into_fixed_reason : declaration name_eqb 3 3 (ctx [star; obs 0 0; obs 0 0; star]) [] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Based sorts (spec 09 §9.3). Parameters A, B, f : A → B; a sort X over B
+   (p : X → B, the entry right after X); a constructor c : A → X over f, with
+   its companion c° : c;p ≅ f, marked inv. *)
+Definition fam_pars := ctx [star; star; obs 0 1].
+Definition fam_comp := arr (obs 0 1) (comp (var 0) (var 3) (var 5) (var 1) (var 4)) (var 2).
+Definition fam_sig := ctx [star; star; obs 0 1; star; obs 3 1; obs 0 3; fam_comp].
+Example fam_declared : declaration name_eqb 3 3 fam_sig [(6, inv)] = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_formed : checks [] fam_pars (all_ fam_sig [(6, inv)] 3 3 (id_sub_n name 3)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_leg : checks [(6, inv)] fam_sig (leg fam_sig [(6, inv)] 3 3 (id_sub_n name 7))
+  (arr star (all_ fam_sig [(6, inv)] 3 3 (id_sub_n name 3)) (var 3)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_unmarked_companion : declaration name_eqb 3 3 fam_sig [] = false.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_no_companion : declaration name_eqb 3 3 (ctx [star; star; obs 0 1; star; obs 3 1; obs 0 3]) [] = false.
+Proof. vm_compute. reflexivity. Qed.
+(* The base part is read off the companion, so any term over the parameters
+   passes positivity; the context premise then checks that it is a map A → B.
+   Here it is the object A, and formation is refused. *)
+Definition fam_wrong := arr (obs 0 1) (comp (var 0) (var 3) (var 5) (var 1) (var 4)) (var 0).
+Definition fam_wrong_sig := ctx [star; star; obs 0 1; star; obs 3 1; obs 0 3; fam_wrong].
+Example fam_wrong_declared : declaration name_eqb 3 3 fam_wrong_sig [(6, inv)] = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_wrong_rejected : rejected [] fam_pars (all_ fam_wrong_sig [(6, inv)] 3 3 (id_sub_n name 3)) star.
+Proof. vm_compute. reflexivity. Qed.
+(* The base part is any map over the parameters: here a second map g : A → B *)
+Definition fam2_pars := ctx [star; star; obs 0 1; obs 0 1].
+Definition fam2_comp := arr (obs 0 1) (comp (var 0) (var 4) (var 6) (var 1) (var 5)) (var 3).
+Definition fam2_sig := ctx [star; star; obs 0 1; obs 0 1; star; obs 4 1; obs 0 4; fam2_comp].
+Example fam2_formed : checks [] fam2_pars (all_ fam2_sig [(7, inv)] 4 4 (id_sub_n name 4)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Definition fms := [(6, inv)].
+Definition fam_all := all_ fam_sig fms 3 3 (id_sub_n name 3).
+(* Λ and β at the based sort: the constructor c as a map A → ∀ *)
+Definition fam_lam := lam 3 3 3 (lam_ix fam_pars [] fam_sig fms (id_sub_n name 3) (var 0) (var 5)) (id_sub_n name 3).
+Example fam_lam_typed : checks [] fam_pars fam_lam (arr star (var 0) fam_all) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition fam_beta := beta 3 3 3 (lam_ix fam_pars [] fam_sig fms (id_sub_n name 3) (var 0) (var 5)) (id_sub_n name 7).
+Example fam_beta_typed : checks fms fam_sig fam_beta
+  (arr (arr star (var 0) (var 3))
+     (comp (var 0) fam_all fam_lam (var 3) (leg fam_sig fms 3 3 (id_sub_n name 7))) (var 5)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_beta_inv : jinv (judge fms fam_sig fam_beta) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The generic model's operation at the structure map p : X → B, an entry
+   into a fixed object: p_∀ : ∀ → B, with β : p_∀ ≅ π ; p, inv *)
+Definition fix_ix : Data name := d_ctx fam_pars [] (d_ctx fam_sig fms (d_sub (id_sub_n name 3) d_nil)).
+Definition fam_p := former (n_brep (mk_brep b_op_fix 3 3 4)) fix_ix (id_sub_n name 3).
+Example fam_p_typed : checks [] fam_pars fam_p (arr star fam_all (var 1)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition fam_p_beta := former (n_brep (mk_brep b_op_fix_beta 3 3 4)) fix_ix (id_sub_n name 7).
+Example fam_p_beta_typed : checks fms fam_sig fam_p_beta
+  (arr (arr star fam_all (var 1)) fam_p (comp fam_all (var 3) (leg fam_sig fms 3 3 (id_sub_n name 7)) (var 1) (var 4))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_p_beta_inv : jinv (judge fms fam_sig fam_p_beta) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* At a parameter (here f, i < q) there is no such operation *)
+Definition fam_c_fix := former (n_brep (mk_brep b_op_fix 3 3 2)) fix_ix (id_sub_n name 3).
+Example fam_fix_at_param : rejected [] fam_pars fam_c_fix (arr star (var 0) (var 1)).
+Proof. vm_compute. reflexivity. Qed.
+(* An unbased sort Y and an operation from the based X into it, needing no companion *)
+Definition fam_y := ctx [star; star; obs 0 1; star; obs 3 1; obs 0 3; fam_comp; star; obs 3 7].
+Example fam_into_unbased : declaration name_eqb 3 3 fam_y [(6, inv)] = true.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_into_unbased_inv : declaration name_eqb 3 3 fam_y [(6, inv); (8, inv)] = false.
+Proof. vm_compute. reflexivity. Qed.
+Example fam_out_of_unbased :
+  declaration name_eqb 3 3 (ctx [star; star; obs 0 1; star; obs 3 1; obs 0 3; fam_comp; star; obs 7 3]) [(6, inv)] = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* An endomorphism e : X → X over g : B → B, with companion e;p ≅ p;g. Marking e
+   inv needs its base part g to be inv: a premise of the formation rule. *)
+Definition endo_pars := ctx [star; obs 0 0].
+Definition endo_comp := arr (obs 2 0) (comp (var 2) (var 2) (var 4) (var 0) (var 3)) (comp (var 2) (var 0) (var 3) (var 0) (var 1)).
+Definition endo_sig := ctx [star; obs 0 0; star; obs 2 0; obs 2 2; endo_comp].
+Example endo_formed : checks [] endo_pars (all_ endo_sig [(5, inv)] 2 2 (id_sub_n name 2)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example endo_inv_formed :
+  checks [(1, inv)] endo_pars (all_ endo_sig [(1, inv); (4, inv); (5, inv)] 2 2 (id_sub_n name 2)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example endo_inv_needs_base :
+  rejected [] endo_pars (all_ endo_sig [(4, inv); (5, inv)] 2 2 (id_sub_n name 2)) star.
+Proof. vm_compute. reflexivity. Qed.
+Example endo_inv_declared : declaration name_eqb 2 2 endo_sig [(4, inv); (5, inv)] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* 2-cells into a based sort (spec §9.3's (CELL) with r°). Parameters A, B,
+   a♭, b♭ : A → B and β♭ : a♭ ⇒ b♭; a sort X over B; operations a, b : A → X
+   over a♭, b♭ with their companions; a cell r : a ⇒ b and its companion
+   r° : (r ▹ p) ∗ b° ≅ a° ∗ β♭, marked inv. Marking r inv needs β♭ inv
+   (the spec's premise, not the stricter refusal of every inv cell). *)
+Definition cfa := comp (var 0) (var 5) (var 7) (var 1) (var 6).
+Definition cfb := comp (var 0) (var 5) (var 9) (var 1) (var 6).
+Definition rcomp := arr (arr (obs 0 1) cfa (var 3))
+  ((@comp2 name) (var 0) (var 1) cfa cfb (whisker (var 0) (var 5) (var 7) (var 9) (var 11) (var 1) (var 6)) (var 3) (var 10))
+  ((@comp2 name) (var 0) (var 1) cfa (var 2) (var 8) (var 3) (var 4)).
+Definition cpars := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3)].
+Definition csig := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3);
+  star; obs 5 1; obs 0 5; arr (obs 0 1) cfa (var 2); obs 0 5; arr (obs 0 1) cfb (var 3);
+  arr (obs 0 5) (var 7) (var 9); rcomp].
+Definition cms := [(8, inv); (10, inv); (12, inv)].
+Example c_declared : declaration name_eqb 5 5 csig cms = true.
+Proof. vm_compute. reflexivity. Qed.
+Example c_formed : checks [] cpars (all_ csig cms 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Without r°, the cell into X is refused *)
+Example c_no_comp : declaration name_eqb 5 5 (ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3);
+  star; obs 5 1; obs 0 5; arr (obs 0 1) cfa (var 2); obs 0 5; arr (obs 0 1) cfb (var 3);
+  arr (obs 0 5) (var 7) (var 9)]) [(8, inv); (10, inv)] = false.
+Proof. vm_compute. reflexivity. Qed.
+(* r inv, with β♭ inv among the parameters *)
+Example c_inv_formed : checks [(4, inv)] cpars (all_ csig ((4, inv) :: (11, inv) :: cms) 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+(* r inv over a β♭ that is not inv: refused *)
+Example c_inv_needs_base : rejected [] cpars (all_ csig ((11, inv) :: cms) 5 5 (id_sub_n name 5)) star.
+Proof. vm_compute. reflexivity. Qed.
+(* A companion whose base part mentions its own entry r: refused *)
+Example c_comp_own_entry : declaration name_eqb 5 5 (ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3);
+  star; obs 5 1; obs 0 5; arr (obs 0 1) cfa (var 2); obs 0 5; arr (obs 0 1) cfb (var 3);
+  arr (obs 0 5) (var 7) (var 9);
+  arr (arr (obs 0 1) cfa (var 3))
+    ((@comp2 name) (var 0) (var 1) cfa cfb (whisker (var 0) (var 5) (var 7) (var 9) (var 11) (var 1) (var 6)) (var 3) (var 10))
+    ((@comp2 name) (var 0) (var 1) cfa (var 2) (var 8) (var 3) (var 11))]) cms = false.
+Proof. vm_compute. reflexivity. Qed.
+(* A mark on the based sort itself: refused *)
+Example c_mark_on_based_sort : marks_ok 5 csig ((5, inv) :: cms) = false.
+Proof. vm_compute. reflexivity. Qed.
+(* The generic model's constructor at r (BrepDerived.cell_ctor): Λ on cells
+   between the operations at a and b, unchanged for a based target; inv when
+   r is, with β♭ inv *)
+Definition c_ctor := BrepDerived.cell_ctor n_des n_brep cpars [] 5 (id_sub_n name 5) csig cms 11.
+Definition c_ix : Data name := d_ctx cpars [] (d_ctx csig cms (d_sub (id_sub_n name 5) d_nil)).
+Definition c_op d := former (n_brep (mk_brep b_op 5 5 d)) c_ix (id_sub_n name 5).
+Definition c_all := all_ csig cms 5 5 (id_sub_n name 5).
+Example c_ctor_typed : match c_ctor with
+  | Some t => checks [] cpars t (arr (arr star (var 0) c_all) (c_op 7) (c_op 9))
+  | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+Example c_ctor_inv : match BrepDerived.cell_ctor n_des n_brep cpars [(4, inv)] 5 (id_sub_n name 5) csig ((4, inv) :: (11, inv) :: cms) 11 with
+  | Some t => jinv (judge [(4, inv)] cpars t) | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The same into a fixed object A (T(!) is the identity): parameters C, A,
+   a♭, b♭ : C → A, β♭; operations a, b : C → A with a° : a ≅ a♭, b° : b ≅ b♭;
+   r : a ⇒ b with r° : r ∗ b° ≅ a° ∗ β♭. (X is an unused sort.) *)
+Definition xcomp := arr (arr (obs 0 1) (var 6) (var 3))
+  ((@comp2 name) (var 0) (var 1) (var 6) (var 8) (var 10) (var 3) (var 9))
+  ((@comp2 name) (var 0) (var 1) (var 6) (var 2) (var 7) (var 3) (var 4)).
+Definition xsig := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3);
+  star; obs 0 1; arr (obs 0 1) (var 6) (var 2); obs 0 1; arr (obs 0 1) (var 8) (var 3);
+  arr (obs 0 1) (var 6) (var 8); xcomp].
+Example x_formed : checks [] cpars (all_ xsig [(7, inv); (9, inv); (11, inv)] 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example x_inv_formed :
+  checks [(4, inv)] cpars (all_ xsig [(4, inv); (7, inv); (9, inv); (10, inv); (11, inv)] 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example x_inv_needs_base : rejected [] cpars (all_ xsig [(7, inv); (9, inv); (10, inv); (11, inv)] 5 5 (id_sub_n name 5)) star.
+Proof. vm_compute. reflexivity. Qed.
+(* Out of a based sort: a cell between operations X → A, X a sort over C
+   (p : X → C). Parameters C, A, a♭, b♭ : C → A, β♭ : a♭ ⇒ b♭; operations
+   a, b : X → A with a° : a ≅ p ; a♭ and b° : b ≅ p ; b♭; r : a ⇒ b with
+   r° : r ∗ b° ≅ a° ∗ (p ◃ β♭). *)
+Definition bpa := comp (var 5) (var 0) (var 6) (var 1) (var 2).
+Definition bpb := comp (var 5) (var 0) (var 6) (var 1) (var 3).
+Definition bcomp (be : Tm name) := arr (arr (obs 5 1) (var 7) bpb)
+  ((@comp2 name) (var 5) (var 1) (var 7) (var 9) (var 11) bpb (var 10))
+  ((@comp2 name) (var 5) (var 1) (var 7) bpa (var 8) bpb be).
+Definition bwhisk := (@lwhisker name) (var 5) (var 0) (var 6) (var 1) (var 2) (var 3) (var 4).
+Definition bsig_with (be : Tm name) := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3);
+  star; obs 5 0; obs 5 1; arr (obs 5 1) (var 7) bpa; obs 5 1; arr (obs 5 1) (var 9) bpb;
+  arr (obs 5 1) (var 7) (var 9); bcomp be].
+Definition bsig := bsig_with bwhisk.
+Definition bms := [(8, inv); (10, inv); (12, inv)].
+Example b_declared : declaration name_eqb 5 5 bsig bms = true.
+Proof. vm_compute. reflexivity. Qed.
+Example b_formed : checks [] cpars (all_ bsig bms 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+(* r inv, with β♭ inv: its premise is a cell of C → A *)
+Example b_inv_formed : checks [(4, inv)] cpars (all_ bsig ((4, inv) :: (11, inv) :: bms) 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example b_inv_needs_base : rejected [] cpars (all_ bsig ((11, inv) :: bms) 5 5 (id_sub_n name 5)) star.
+Proof. vm_compute. reflexivity. Qed.
+(* β♭ itself in place of p ◃ β♭ is ill-typed (a cell of C → A, not X → A):
+   refused by positivity *)
+Example b_unwhiskered : declaration name_eqb 5 5 (bsig_with (var 4)) bms = false.
+Proof. vm_compute. reflexivity. Qed.
+(* Out of a based sort into a based sort: X over C, Y over A (q : Y → A),
+   a, b : X → Y with a° : a ; q ≅ p ; a♭, b° likewise, r : a ⇒ b with
+   r° : (r ▹ q) ∗ b° ≅ a° ∗ (p ◃ β♭) *)
+Definition yfa := comp (var 5) (var 7) (var 9) (var 1) (var 8).
+Definition yfb := comp (var 5) (var 7) (var 11) (var 1) (var 8).
+Definition ycomp := arr (arr (obs 5 1) yfa bpb)
+  ((@comp2 name) (var 5) (var 1) yfa yfb (whisker (var 5) (var 7) (var 9) (var 11) (var 13) (var 1) (var 8)) bpb (var 12))
+  ((@comp2 name) (var 5) (var 1) yfa bpa (var 10) bpb bwhisk).
+Definition ysig := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3);
+  star; obs 5 0; star; obs 7 1; obs 5 7; arr (obs 5 1) yfa bpa; obs 5 7; arr (obs 5 1) yfb bpb;
+  arr (obs 5 7) (var 9) (var 11); ycomp].
+Definition yms := [(10, inv); (12, inv); (14, inv)].
+Example y_declared : declaration name_eqb 5 5 ysig yms = true.
+Proof. vm_compute. reflexivity. Qed.
+Example y_formed : checks [] cpars (all_ ysig yms 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example y_inv_formed : checks [(4, inv)] cpars (all_ ysig ((4, inv) :: (13, inv) :: yms) 5 5 (id_sub_n name 5)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example y_inv_needs_base : rejected [] cpars (all_ ysig ((13, inv) :: yms) 5 5 (id_sub_n name 5)) star.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The same declarations in the kernel itself (Kernel/Names.v), decided with
@@ -353,7 +566,8 @@ Example sort_source_cell_ctor : match BrepDerived.cell_ctor primitive brep kA []
   | Some t => kchecks kA t (arr (arr star ksU ksU) (ksop 3) (ksop 4))
   | None => False end.
 Proof. vm_compute. reflexivity. Qed.
-(* A 3-cell e : d ⇛ d' between two loops d, d' on b, by Λ on cells at level 2 *)
+(* The constructor at a cell entry of any level (BrepDerived.cell_ctor_any).
+   A 3-cell e : d ⇛ d' between two loops d, d' on b, by Λ on cells at level 2 *)
 Definition k3 := kctx [star; star; arr star (var 0) (var 1); arr (arr star (var 0) (var 1)) (var 2) (var 2);
   arr (arr star (var 0) (var 1)) (var 2) (var 2);
   arr (arr (arr star (var 0) (var 1)) (var 2) (var 2)) (var 3) (var 4)].
@@ -362,12 +576,12 @@ Definition k3_op := former (brep (mk_brep b_op 1 1 2)) (BrepDerived.op_ix kA [] 
   (id_sub_n kernel_name 1).
 Definition k3U := arr star (var 0) (forall_at brep k3 [] 1 1 (id_sub_n kernel_name 1)).
 Example kernel_3cell_ctor :
-  match BrepDerived.cell_ctor3 primitive brep kA [] 1 (id_sub_n kernel_name 1) k3 [] 5, k3_cell [] 3, k3_cell [] 4 with
+  match BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) k3 [] 5, k3_cell [] 3, k3_cell [] 4 with
   | Some t, Some l3, Some l4 => kchecks kA t (arr (arr k3U k3_op k3_op) l3 l4)
   | _, _, _ => False end.
 Proof. vm_compute. reflexivity. Qed.
 Example kernel_3cell_inv : forall ms, ms = [(5, inv)] \/ ms = [] ->
-  match BrepDerived.cell_ctor3 primitive brep kA [] 1 (id_sub_n kernel_name 1) k3 ms 5 with
+  match BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) k3 ms 5 with
   | Some t => (exists A, kchecks kA t A) /\
               jinv (judge_term no_definitions [] kA t) = match ms with [] => false | _ => true end
   | None => False end.
@@ -380,7 +594,7 @@ Definition ks3 := kctx [star; star; arr star (var 0) (var 1); arr star (var 1) (
   arr (arr (arr star (var 1) (var 1)) (var 3) (var 4)) (var 5) (var 6)].
 Definition ks3U := forall_at brep ks3 [] 1 1 (id_sub_n kernel_name 1).
 Example sort_source_3cell_ctor :
-  match BrepDerived.cell_ctor3 primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 [] 7,
+  match BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 [] 7,
         BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 [] 5,
         BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 [] 6 with
   | Some t, Some l5, Some l6 => kchecks kA t (arr (arr (arr star ks3U ks3U)
@@ -390,9 +604,60 @@ Example sort_source_3cell_ctor :
   | _, _, _ => False end.
 Proof. vm_compute. reflexivity. Qed.
 Example sort_source_3cell_inv : forall ms, ms = [(7, inv)] \/ ms = [] ->
-  match BrepDerived.cell_ctor3 primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 ms 7 with
+  match BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ks3 ms 7 with
   | Some t => (exists A, kchecks kA t A) /\
               jinv (judge_term no_definitions [] kA t) = match ms with [] => false | _ => true end
   | None => False end.
 Proof. intros ms [-> | ->]; vm_compute; (split; [eexists; reflexivity|reflexivity]). Qed.
+(* At level 1 it is the 2-cell constructor *)
+Example any_level1 : BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) kpath [] 4 =
+  BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) kpath [] 4.
+Proof. vm_compute. reflexivity. Qed.
+Example any_level1_sort : BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ksort_cell [] 5 =
+  BrepDerived.cell_ctor primitive brep kA [] 1 (id_sub_n kernel_name 1) ksort_cell [] 5.
+Proof. vm_compute. reflexivity. Qed.
+(* Levels 3 and 4: a tower a, d, d' : a ⇒ a, e, e' : d ⇛ d', z, z' : e ⇛ e', y : z ⇛ z' *)
+Definition A1 : Ty kernel_name := arr star (var 0) (var 1).
+Definition A2 : Ty kernel_name := arr A1 (var 2) (var 2).
+Definition A3 : Ty kernel_name := arr A2 (var 3) (var 4).
+Definition A4 : Ty kernel_name := arr A3 (var 5) (var 6).
+Definition k5 := kctx [star; star; A1; A2; A2; A3; A3; A4; A4; arr A4 (var 7) (var 8)].
+Definition any5 ms x := BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) k5 ms x.
+Definition k5op := former (brep (mk_brep b_op 1 1 2)) (BrepDerived.op_ix kA [] k5 [] (id_sub_n kernel_name 1))
+  (id_sub_n kernel_name 1).
+Example kernel_level3_ctor : match any5 [] 7, any5 [] 5, any5 [] 6, any5 [] 3, any5 [] 4 with
+  | Some t, Some e, Some e', Some d, Some d' =>
+      kchecks kA t (arr (arr (arr (arr star (var 0) (forall_at brep k5 [] 1 1 (id_sub_n kernel_name 1)))
+        k5op k5op) d d') e e')
+  | _, _, _, _, _ => False end.
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_level4_ctor : match any5 [] 9, any5 [] 7, any5 [] 8, any5 [] 5, any5 [] 6, any5 [] 3, any5 [] 4 with
+  | Some t, Some z, Some z', Some e, Some e', Some d, Some d' =>
+      kchecks kA t (arr (arr (arr (arr (arr star (var 0) (forall_at brep k5 [] 1 1 (id_sub_n kernel_name 1)))
+        k5op k5op) d d') e e') z z')
+  | _, _, _, _, _, _, _ => False end.
+Proof. vm_compute. reflexivity. Qed.
+(* Level 3 at a sort source, inv exactly when the entry is marked (only the
+   boundary z ⇛ z' of the type is pinned here) *)
+Definition S1 : Ty kernel_name := arr star (var 1) (var 1).
+Definition S2 : Ty kernel_name := arr S1 (var 3) (var 4).
+Definition S3 : Ty kernel_name := arr S2 (var 5) (var 6).
+Definition ks5 := kctx [star; star; arr star (var 0) (var 1); S1; S1; S2; S2; S3; S3; arr S3 (var 7) (var 8)].
+Example sort_source_level3_ctor : forall ms, ms = [(9, inv)] \/ ms = [] ->
+  match BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ks5 ms 9,
+        BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ks5 ms 7,
+        BrepDerived.cell_ctor_any primitive brep kA [] 1 (id_sub_n kernel_name 1) ks5 ms 8 with
+  | Some t, Some z, Some z' => (exists B, kchecks kA t (arr B z z')) /\
+      jinv (judge_term no_definitions [] kA t) = match ms with [] => false | _ => true end
+  | _, _, _ => False end.
+Proof. intros ms [-> | ->]; vm_compute; (split; [eexists; reflexivity|reflexivity]). Qed.
+(* A sort based over B, with a constructor over f : A → B and its inv companion *)
+Definition kfam_pars := kctx [star; star; kobs 0 1].
+Definition kfam_sig := kctx [star; star; kobs 0 1; star; kobs 3 1; kobs 0 3;
+  arr (kobs 0 1) (Brep.comp (K:=kernel_name) (var 0) (var 3) (var 5) (var 1) (var 4)) (var 2)].
+Definition kfam := forall_at brep kfam_sig [(6, inv)] 3 3 (id_sub_n kernel_name 3).
+Example kernel_family : kchecks kfam_pars kfam star.
+Proof. vm_compute. reflexivity. Qed.
+Example kernel_family_unmarked : kchecks kfam_pars (forall_at brep kfam_sig [] 3 3 (id_sub_n kernel_name 3)) star -> False.
+Proof. vm_compute. discriminate. Qed.
 End InKernel.

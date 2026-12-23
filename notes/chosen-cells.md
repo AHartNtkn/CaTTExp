@@ -2,7 +2,7 @@
 
 *Thread "Check the strict inner interchange proof", 2026-12-22. By argument; nothing here is formalized. §3 has a second reading, whose fixes F1–F3 are applied (`archive/reviews/r6-chosen-cells-second-reading-2026-12-22.md`).*
 
-**This table is part of adding a rule.** A PR that adds or changes a rule of `spec/kernel-summary.md` adds or changes its row here. `python3 tools/check_chosen_cells.py` lists the rule names of the summary that this note does not mention. It checks names only, not the argument in a row.
+**This table is part of adding a rule.** A PR that adds or changes a rule of `spec/kernel-summary.md` adds or changes its row here. `python3 tools/check_chosen_cells.py` lists the rule names of the summary that this note does not mention. It checks names only, not the argument in a row. The conditions of a rule's proof have their own list, `rule-conditions.toml` (`tools/check_rule_conditions.py`).
 
 ## 1. What is being tested
 
@@ -42,10 +42,16 @@ The last two are the ones that are easy to write by accident, since they read as
 | (op), (coh) | coh[σ], coherence case | any other coherence with the same ends | (K) |
 | (op), (coh) | coh[σ], operation case | another term with image τ_Δ | (K): equal image, so joined by a coherence |
 | (mark), (COH), (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS), (OBJ-k), (OBJ-seg), (LIFT-inv) | none | | (P) |
+| (GRPD-intro) | the datum (r_C, κ_C), by a substitution | another datum for the same C | (F): the datum's space is contractible (`notes/grpd-k-cotensor.md` §1), and Lemma R joins any s_C to r_C |
+| (LIFT) | the lift and its comparison, at each row of its table (kernel summary §6) | a second lift of the same θ | (F), at every row; the rows are listed below by former |
+| (G-abs) | abs(t), β_t, and the lifts one level up | a second section over G with the same restriction | (F): joined by (LIFT) at the next level |
+| (EQ-pt), which gives (INV-pt) and invertibility at maps on a full sub-object; (GLB), (GRPD-intro-rel) | marks only; (EQ-pt)'s inverse is the (DES) head at its evidence, so it introduces no cell; (GLB) restricts the parameters of other premises | – | (P) |
 | (DES), (DES-inv) | t⁻ˡ, λ_t, t⁻ʳ, ρ_t | t⁻ˡ and t⁻ʳ; the coherence inverse of a coherence; the lift of an inverse | (B). No cell t⁻ˡ ⇒ t⁻ʳ is given, and none may be: it is derived |
-| Evidence `inv`, `can`, `clock`, `rel`, `conj`, `dinv`, `dλ`, `dρ` | none beyond (DES) heads | the components s, s′ of `inv(t; …)` and the heads t⁻ˡ, t⁻ʳ | (B): two pieces of inverse data for one t |
-| `grpd_k`, `linv_p` data | s_C with ε_C; s_d with ε_d | two data for one object, for example from two clauses | (F), as maps into Sub |
-| Schemes: (S-proj), (S-coh′), (S-conj), certificates | clause cells of a declared scheme | projections at two pieces of evidence for one t | property scheme: (P). Proof-relevant scheme: **not related, and not meant to be**, since the evidence is an argument of the projection. See §3.5 |
+| Evidence `inv`, `can`, `rel`, `conj`, `dinv`, `dλ`, `dρ`, `eqpt` | none beyond (DES) heads | the components s, s′ of `inv(t; …)` and the heads t⁻ˡ, t⁻ʳ | (B): two pieces of inverse data for one t |
+| `grpd_k`, `linv_p` data | s_C with ε_C; s_d with ε_d | two data for one object, for example from two clauses | (F): Lemma R for `grpd_k`; for `linv_p`, as maps into V_d, by (FULL-lift) |
+| Schemes: (S-mark), (S-intro), (S-proj), (S-∀), (S-coh₁), (S-conj), certificates | clause cells of a declared scheme | projections at two pieces of evidence for one t | property scheme: (P). Proof-relevant scheme: **not related, and not meant to be**, since the evidence is an argument of the projection. See §3.5 |
+| (PROP) | none: it reads "P is a property" from a certificate, whose cells ζᵢ are terms | – | (P) |
+| (CYL-ind) | ind(A; d; δ′, c, q⃗), and comp(A; d) at (δ, 1, refl⃗) | another term over E_δ with an `inv` cell to d at (δ, 1, refl⃗), for example ind at another base joined to d | (F): joined by ind at the type of cells between the two, with the comparison at the base as d (`cylinder-induction.md` §2) |
 | (opq-mark) | none; an opaque constant has no cell to its body | | nothing to relate |
 
 ### Chapters 6 and 9 §9.3: representability
@@ -70,9 +76,8 @@ The last two are the ones that are easy to write by accident, since they read as
 | (FULL-form), (FULL-mark) | ι; a mark | | (P) |
 | (FULL-uni) | ⟨h⟩, ε_h | η, derived | (F) with the next row |
 | (FULL-lift) | ᾱ, E_α | η_f ▹ ι against ε_{ι∘f} | (F): this is E |
-| (SUB-form), (SUB-mark), (SUB-tail) | ι; marks | | (P) |
-| (SUB-uni) | ⟨h⟩, ε_h | η, derived | (F) |
-| (SUB-lift), (SUB-cons) | β̄, E_β; ē with its comparison | β̄ and ē, for an `inv` β that satisfies both premises | (F): the comparisons give an `inv` cell ι ▹ β̄ ≅ ι ▹ ē, and (SUB-cons) lifts it |
+| Core(Y) and its derived rules (CORE-uni), (CORE-cons), (CORE-η), (CORE-tail), (CORE-grpd) | ⟨h⟩, ε_h, ē, η, all derived terms of a limit | another tupling into the limit | (F): the limit's uniqueness (BREP row) joins them |
+| T_k(Y), k ≥ 2, and its lifting rule | the factorisation of h through t, a derived term | another factorisation | (F): t is monic (`notes/k-core-theorem.md`), so they are joined |
 
 ### Chapter 9 §9.2: descent
 
@@ -82,21 +87,24 @@ The last two are the ones that are easy to write by accident, since they read as
 | Fib(X), (CF-hom) | the dual data on hom maps | the data at x, y : T → E, and those at the generic pair pulled back | (H), **if given at the generic pair only.** Wording repaired: §3.3 |
 | Fib(X), (CF-wh) | marks on comparisons | | (P) |
 | k-cells of Fib(X) | components on the lift data | the mates of the component on E | (D): the unit and counit components fix them |
+| (FIL) | none: the fillers are supplied in a table, which is an index of the shape | the same head filled in another table | a different shape, related by the map τ (`notes/reviews/displayed-fillers-check-2026-12-23.md` §3) |
 | Desc^μ | E_v with one boundary identification | two identifications, one for each face | one only, as stated |
 | (DESC₀) | glue, gp with its Fib data, R_μ(gp e) ≅ e | two gluings of one e | (F) with the next row. The Fib data are determined by gp, by (H) |
 | (DESC_{k+1}) | v, R_μ v ≅ θ | | (F). An `inv` θ meets the cocartesian condition, so the join of two lifts exists at a partial μ too |
-| (DESC-cc), (DESC-univ) | marks | | (P) |
-| (DESC-tr) | glued families and maps, with comparisons | the gluing by (DESC₀) when Y is a colimit | (F), **once stated as a lifting rule.** Wording repaired: §3.4 |
+| (DESC-univ), and `cc` on the filler of (DESC_{k+1}) | marks | | (P) |
+| (DESC-tr) | glued families and maps, with comparisons | the gluing by (DESC₀) when Y is a colimit | (F), **once stated as a lifting rule.** Wording repaired: §3.4. A lemma since 2026-12-22 (`truncation-descent-derivation.md`) |
 | (LOC-fib) | Fib data on q_L; marks; that G → L and Loc(f) are maps of Fib | the pushout's universal property | (H) for the data. The rest are properties of maps that the pushout already gives: (P) |
-| (FIB-tr), (tr-mark), (tr-lift), (tr-cc) | tr_c with one lax lift λ_c over c; for each candidate lift, a filler tr_c ∘ s ⇒ T with its comparison | a second filler over the same candidate; the cell from ℓ^♮ at a pseudo c; composites of base changes and of transports | (F): (tr-lift) is LIFT, so two fillers over one candidate are joined by LIFT₁. The comparisons (tr-ps), (tr-nat), (tr-comp) and (tr-map) are derived fillers. (tr-mark) and (tr-cc) are marks: (P). Soundness of (tr-lift) for families is ledger E25 |
+| (DJ-cocart_L) | the lift structure of π_a : a ↓ C → C | another lift structure on π_a, for example one built from limits | (F): the data of a cocartesian fibration are unique up to contractible choice, as half-adjoint data at every level |
+| (FIB-tr), (tr-mark), (tr-lift) | tr_c with one lax lift λ_c over c; for each distinguished χ and each candidate, a filler T ⇒ T′ with its comparison | a second filler over the same candidate; the cell from ℓ^♮ at a pseudo c; composites of base changes and of transports | (F): (tr-lift) is LIFT, so two fillers over one candidate are joined by LIFT₁. The comparisons (tr-ps), (tr-nat), (tr-comp) and (tr-map) are derived fillers. Fillers through different distinguished χ are compared by the derived (tr-cc). (tr-mark) is a mark: (P). Soundness of (tr-lift) for families is ledger E25 |
 
 ### Chapter 8: multimaps
 
 | Rule | Cells it introduces | A second cell with the same boundary | Verdict |
 |---|---|---|---|
-| (SLOT-coh), all forms (bare, `inv` cells, rewriting and cylinder; `slot-coherence.md` §2.6; tensored form over Π ⊗ J, §2.7, whose (HR) cells are also identities semantically, `kernel-soundness.md` §41.1, joined to any other by (K)) | coherences for planar substitution; over a cylinder, the (HR) comparisons | another (SLOT-coh) head with the same boundary; **a slot-law cell built through BREP's rows (Lemma R) with the same boundary** | (K) against other heads. Against BREP-built cells: **open**. They are not joined by any given rule (`reviews/slot-coh-rewriting-collapse-test-2026-12-22.md` §3; owner "Settle chapter 8's multimap judgment") |
+| (SLOT-coh) and (SLOT-coh⊗), all forms (bare, `inv` cells, rewriting and cylinder; `slot-coherence.md` §2.6; tensored form over Π ⊗ J, §2.7, whose (HR) cells are also identities semantically, `kernel-soundness.md` §41.1, joined to any other by (K)) | coherences for planar substitution; over a cylinder, the (HR) comparisons | another (SLOT-coh) head with the same boundary; **a slot-law cell built through BREP's rows (Lemma R) with the same boundary** | (K) against other heads. Against BREP-built cells: **open**. They are not joined by any given rule (`reviews/slot-coh-rewriting-collapse-test-2026-12-22.md` §3; owner "Settle chapter 8's multimap judgment") |
 | (A1), (C1′), (a′) | marks on canonical comparisons | | (P) |
 | Gap marks: (declared), (target), (source), (closure), (cells), (MIX-intro) | marks | | (P) |
+| (CONN) | two marks on fixed terms; no cell is introduced | | (P) |
 | Universal multimaps, rows, (GB-cut), (GB-dcut) | c with ε; d with its comparison | two goals over one b | (F). They are derived from BREP with the marks above. The shape-pair multimap is derived too, and must not also be given |
 
 ### Chapter 9 §9.1: h-levels
@@ -104,7 +112,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | Rule | Cells it introduces | A second cell with the same boundary | Verdict |
 |---|---|---|---|
 | `C : ⋆^{≤n}` | s_C, ε_C, fill_C; ctr_C at n = −2 | two fillers of one pair; ctr_C ∘ ! and 1_C at n = −2 | joined by the derived (T-fill) one level up. No triangle is needed, because every parallel pair above level n has a filler |
-| (T-init), (T-hom-pt) | trinit_Δ, trhom_C | fillers derived another way | the same |
+| (T-init), (T-hom-pt), derived | none: the fillers are terms | fillers derived another way | the same |
 
 ## 3. What was found
 

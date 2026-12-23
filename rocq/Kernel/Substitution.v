@@ -1,4 +1,4 @@
-From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia PArith.BinPos.
 From CaTTExp Require Import TypingWith Weakening Subst GraySupport GrayMarks GrayMarksSubst
   DerivedWithBase Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing.
 Import ListNotations.
@@ -155,7 +155,11 @@ Lemma requirement_mono w w' G t tag : world_le w w' ->
 Proof.
   intros le. destruct (proj1 (proj2 (judge_mono sig kit kit' grows stable)) t w w' G le) as [invertible pseudo].
   destruct tag; [exact invertible|exact pseudo|
-    exact (object_ok_le sig kit kit' w w' (fun t => t) grade t (objects_mono sig kit kit' grows stable w w' le))].
+    exact (object_ok_le sig kit kit' w w' (fun t => t) grade t (objects_mono sig kit kit' grows stable w w' le))| |].
+  - cbn [satisfies_mark]. destruct t; cbn [scheme_ok]; try discriminate.
+    exact (granted_mono _ _ _ (scheme name) (given_le _ _ _ _ le)).
+  - cbn [satisfies_mark]. destruct t; cbn [mix_ok]; try discriminate.
+    exact (granted_mono _ _ _ (mix lo gap hi) (given_le _ _ _ _ le)).
 Qed.
 
 Lemma requirements_mono w w' G t tags : world_le w w' ->
@@ -345,8 +349,23 @@ Lemma requirement_subst w w' D G s t A tag : carries sig kit' w s w' -> evidence
   requirement w D t tag = true -> requirement' w' G (subst_tm K t s) tag = true.
 Proof.
   intros moved moves typed sub. destruct (judge_subst w w' D G s moved sub moves t A typed) as [invertible pseudo].
-  destruct tag; [exact invertible|exact pseudo|].
-  exact (object_ok_le sig kit kit' w w' _ grade t (objects_carry sig kit kit' grows stable w w' s moved)).
+  destruct tag; [exact invertible|exact pseudo| | |].
+  - exact (object_ok_le sig kit kit' w w' _ grade t (objects_carry sig kit kit' grows stable w w' s moved)).
+  - (* A scheme mark of a variable comes from the context, so the substitution supplies it. *)
+    cbn [satisfies_mark]. destruct t as [x| | |]; cbn [scheme_ok]; try discriminate.
+    intros held. apply has_mark_at in held as (tag & present & test).
+    destruct tag; try discriminate. cbn [is_scheme] in test. apply Pos.eqb_eq in test. subst name0.
+    destruct (satisfied_at sig kit' w' G s (given w) x (scheme name)
+      (ok_sub_marks sig kit' w' G s D (given w) sub) present) as [_ marked].
+    exact marked.
+  - (* A gap mark of a variable likewise comes from the context. *)
+    cbn [satisfies_mark]. destruct t as [x| | |]; cbn [mix_ok]; try discriminate.
+    intros held. apply has_mark_at in held as (tag & present & test).
+    destruct tag; try discriminate. cbn [is_mix] in test.
+    rewrite !andb_true_iff, !Nat.eqb_eq in test. destruct test as (-> & -> & ->).
+    destruct (satisfied_at sig kit' w' G s (given w) x (mix lo0 gap0 hi0)
+      (ok_sub_marks sig kit' w' G s D (given w) sub) present) as [_ marked].
+    exact marked.
 Qed.
 
 Lemma satisfies_compose w w' D x E ks G s : carries sig kit' w s w' -> evidence_moves w w' D G s ->
@@ -505,7 +524,7 @@ Proof.
   apply andb_true_iff. split; [now apply Nat.ltb_lt|].
   destruct (ok_sub_term sig kit w G s D ns ds i bound) as [A typed].
   destruct (judge_weaken w G _ A typed B fits) as [invertible pseudo].
-  destruct tag; [exact (invertible marked)|exact (pseudo marked)|exact marked].
+  destruct tag; [exact (invertible marked)|exact (pseudo marked)|exact marked|exact marked|exact marked].
 Qed.
 
 Fixpoint ok_ty_weaken w G A (d : okty w G A) {struct d} :

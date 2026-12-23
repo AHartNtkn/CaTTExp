@@ -20,7 +20,7 @@ Import ListNotations.
 Section Grades.
 Context (sig : Signature).
 Local Abbreviation K := (constants sig).
-Context (brep : brep_name -> K) (as_brep : K -> option brep_name).
+Context (brep : brep_name -> K) (eqk : K -> K -> bool) (as_brep : K -> option brep_name).
 Hypothesis as_brep_sound : forall k b, as_brep k = Some b -> k = brep b.
 Context (extra : marks -> Tm K -> list nat) (extra_node : K -> Data K -> list (list nat) -> list nat)
   (cells : Tm K -> Ty K -> verdict).
@@ -59,7 +59,7 @@ Fixpoint bound (os : list (option nat)) : option nat :=
 Definition mu_rule (b : brep_name) (ix : Data K) (args : list (list nat)) : list nat :=
   match ix with
   | d_ctx E es d_nil =>
-      if is_all b && declaration (b_q b) (b_i b) E es && inv_ok (b_q b) E es then
+      if is_all b && declaration eqk (b_q b) (b_i b) E es && inv_ok (b_q b) E es then
         match srcs (b_q b) E with
         | Some js =>
             match bound (map (fun j => list_min (nth j args [])) js) with
@@ -146,7 +146,7 @@ Qed.
 
 Lemma mu_rule_le b ix ix' A B :
   (forall E es, ix = d_ctx E es d_nil -> exists E', ix' = d_ctx E' es d_nil /\
-     (declaration (b_q b) (b_i b) E es = true -> declaration (b_q b) (b_i b) E' es = true) /\
+     (declaration eqk (b_q b) (b_i b) E es = true -> declaration eqk (b_q b) (b_i b) E' es = true) /\
      (inv_ok (b_q b) E es = true -> inv_ok (b_q b) E' es = true) /\
      (forall js, srcs (b_q b) E = Some js -> srcs (b_q b) E' = Some js)) ->
   Forall2 grades_le A B -> grades_le (mu_rule b ix A) (mu_rule b ix' B).
@@ -155,7 +155,7 @@ Proof.
   destruct ix as [|E es [| | | |]| | |]; try apply grades_nil.
   destruct (shape E es eq_refl) as (E' & -> & dec & iok & src).
   destruct (is_all b) eqn:all; [|apply grades_nil].
-  destruct (declaration (b_q b) (b_i b) E es) eqn:d; [|apply grades_nil].
+  destruct (declaration eqk (b_q b) (b_i b) E es) eqn:d; [|apply grades_nil].
   destruct (inv_ok (b_q b) E es) eqn:io; [|apply grades_nil]. cbn [andb].
   destruct (srcs (b_q b) E) as [js|] eqn:sj; [|apply grades_nil].
   destruct (bound (map (fun j => list_min (nth j A [])) js)) as [g|] eqn:bd; [|apply grades_nil].
@@ -205,7 +205,9 @@ Qed.
 (* Unfolding opaque definitions, for a table that defines no BREP name that has a rule *)
 Section Unfold.
 Context (defs : definitions sig).
-Hypothesis separate : forall b ix r, brep_rule brep b ix = Some r -> defs (brep b) = None.
+Hypothesis eqk_sound : forall k l, eqk k l = true -> k = l.
+Hypothesis eqk_refl : forall k, eqk k k = true.
+Hypothesis separate : forall b ix r, brep_rule brep eqk b ix = Some r -> defs (brep b) = None.
 Hypothesis bodies : scoped_bodies sig defs.
 Hypothesis extra_natural : forall ms t, grades_le (extra ms t) (object_grades h ms (unfold_tm sig defs t)).
 (* The argument grades only grow under unfolding (args_unfold below), so with
@@ -259,12 +261,12 @@ Proof.
       intros g here. assert (free : defs (brep b) = None).
       { unfold mu_rule in here. destruct ix as [|E es [| | | |]| | |]; try destruct here.
         destruct b as [[] p q i]; cbn [is_all b_kind b_q b_i andb] in here; try destruct here.
-        destruct (declaration q i E es) eqn:d; [|destruct here].
+        destruct (declaration eqk q i E es) eqn:d; [|destruct here].
         eapply (separate _ (d_ctx E es d_nil)). cbn [brep_rule b_kind b_p b_q b_i]. rewrite d. reflexivity. }
       revert g here. cbn [unfold_tm]. rewrite free. cbn [mu_node]. rewrite dec.
       apply mu_rule_le; [|exact (args_unfold ms s)].
       intros E es ->. exists (unfold_ctx sig defs E). split; [reflexivity|].
-      split; [apply (u_declaration sig defs bodies)|]. split; [apply u_inv_ok|apply u_srcs].
+      split; [apply (u_declaration sig eqk defs eqk_sound eqk_refl bodies)|]. split; [apply u_inv_ok|apply u_srcs].
   - destruct s as [|s u]; cbn [all_args unfold_sub]; [constructor|].
     apply Forall2_app; [exact (args_unfold ms s)|]. constructor; [|constructor].
     rewrite !all_grades_eq. exact (grades_unfold ms u).

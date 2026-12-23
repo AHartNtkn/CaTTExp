@@ -76,11 +76,11 @@ R1 lands first, with no evidence in it. This design is added afterwards.
 `rocq/Kernel/Evidence.v` defines the derivation-level evidence syntax `Ev`:
 
 - the leaves `e_vmark` and `e_bang`;
-- the forms intro, can, rel, the four (DES) at evidence, conj, clock and cert;
+- the forms intro, can, rel, the four (DES) at evidence, conj and cert;
 - substitution by a pair (σ, κ), with the only non-structural clause `e_vmark i m ↦ κ i m`;
 - certificates `Cert`, aligned with a term's tree, where `c_none` means "everything by the judgment".
 
-Inv-intro keeps both inverses s and s′. The spec's dinv(e) is split into its linv and rinv parts. Clock keeps all of its data. The tree-shaped `Cert` there is superseded by the row certificates below.
+Inv-intro keeps both inverses s and s′. The spec's dinv(e) is split into its linv and rinv parts. (A constructor for `clock` was removed on 2026-12-23, S95.) The tree-shaped `Cert` there is superseded by the row certificates below.
 
 It proves `ev_sub_assoc` (composition) and `ev_sub_scoped`. Everything else waits for R1b, which turns the judgment's mark list into a world. The statements below are written against R1's names and will be restated on the world.
 
@@ -94,8 +94,8 @@ The kernel (PR 1965) takes evidence as a parameter: a function from a world, a c
 - `!` and the leaf `e_vmark`.
 
 The rows are the forms that conclude a mark from new data:
-- **inv-intro**, `g_intro s s′ l r`. The cells l : s ; t ⇒ 1 and r : t ; s′ ⇒ 1 are type-checked with the composite and identity of the (DES) heads, and must be inv in the earlier kernel.
-- **ps by conjugation**, `g_conj θ t′`. θ : t ⇛ t′ or θ : t′ ⇛ t is inv, t and t′ are typed, and t′ is ps.
+- **inv-intro**, `g_intro A s s′ l r`, with A the displayed type of the subject (spec §1.1, displayed boundaries; it fixes the types of s, s′, l and r, and the subject is checked against it). The cells l : s ; t ⇒ 1 and r : t ; s′ ⇒ 1 are type-checked with the composite and identity of the (DES) heads, and must be inv in the earlier kernel.
+- **ps by conjugation**, `g_conj X d θ t′`, with X the displayed type of t and t′ and d the direction. θ is checked against t ⇛ t′ (d = true) or t′ ⇛ t, and is inv; t and t′ are typed, and t′ is ps.
 
 A row carries the fuel with which its new terms are type-checked.
 
@@ -106,13 +106,13 @@ A row carries the fuel with which its new terms are type-checked.
 - Weakening: `cert_weakens` gives the kernel's `evidence_weakens`.
 - Substitution: `cert_evidence_moves` gives the kernel's `evidence_moves`, with a certificate c′ = new ++ c0, where new is c's rows that are accepted in the source, substituted (the statement shows only the shape). Here c0 ends with c, so the original rows are kept for closed premises, and s is a substitution in c0's kernel. The fuel of the substituted rows is the depth of the substituted derivations. `cert_ok_tm_subst` is the resulting typing substitution theorem.
 
-**Examples.** In (a b : ⋆)(x : a → b)(y : b → a)(l : y ; x ⇒ 1)^inv(r : x ; y ⇒ 1)^inv, x is inv with the row and not without it, which is spec §3.7's saturation example. x⁻ˡ is typed with the certificate and refused without it. f is ps by conjugation along an inv θ : f ⇒ g with g ps. The negative controls are swapped cancellation cells, a wrong mark, and θ without its mark.
+**Examples.** In (a b : ⋆)(x : a → b)(y : b → a)(l : y ; x ⇒ 1)^inv(r : x ; y ⇒ 1)^inv, x is inv with the row and not without it, which is spec §3.7's saturation example. x⁻ˡ is typed with the certificate and refused without it. f is ps by conjugation along an inv θ : f ⇒ g with g ps. ps by inv(e) (spec §3.7, the evidence form of (INV⇒PS)) needs no row: in (a b : ⋆)(f g : a → b)(x : f ⇒ g)(y : g ⇒ f)(l)^inv(r)^inv, the 2-cell x is ps with its inv-intro row and not without it, while the 1-cell x of the first example is inv by its row and not ps (hd = 0). The negative controls are swapped cancellation cells, a wrong displayed type of x, a wrong mark, θ without its mark, θ displayed in the wrong direction, and a wrong displayed type of f and g.
 
 **Limits (owner T1M).**
 - *Contexts that need evidence.* A row is checked in the ambient context, so its soundness needs that context to be well-formed in the kernel of the earlier rows. The substitution theorem assumes that the source context is well-formed without evidence.
 - *Unfolding.* The kernel's `evidence_unfolds` quantifies over every context, so it cannot be met this way.
 - *The repair.* Make a row a closed judgment in its own world, the way the kernel treats premises, and fire it where its world is below the ambient one. Its soundness then needs nothing from the ambient context.
-- *Not yet rows.* rel, clock, closed templates, and object marks from a datum (asked for by "Derive groupoid marks from the core"; the kernel field comes with the first datum term).
+- *Not yet rows.* rel, closed templates, and object marks from a datum (asked for by "Derive groupoid marks from the core"; the kernel field comes with the first datum term).
 - *Types.* The well-formed type of a certified term is not stated yet.
 - *Bodies.* Bodies of opaque definitions are still checked without evidence.
 

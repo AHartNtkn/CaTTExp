@@ -16,7 +16,9 @@ A free object makes a context into an object: ⟦Γ⟧ is the free ω-category o
 ──────────────────────────────────────────────    (LIFT_{k+1})
  a cell v : u → u′ of X,  and an invertible cell  R v ≅ θ  in Y
 ```
-This is the coinductive definition of equivalence written as filler rules, the same pattern as `uni` (chapter 6). No side conditions beyond well-typedness, and no equations.
+This is the coinductive definition of equivalence written as filler rules, the same pattern as `uni` (chapter 6). No side conditions beyond well-typedness, and no equations. A former may state the schema for the θ it admits, instead of for all θ.
+
+**Rows.** BREP, FULL, (G-abs), (tr-lift) and DESC are instances of this schema. The table of rows is in `kernel-summary.md` §6: for each former it gives R, the θ that are admitted, and the names of the lift and its comparison. Their mark rule is (LIFT-inv) (chapter 3, §3.3). (`notes/one-lifting-rule.md`.)
 
 **Source.** `notes/free-objects.md` §1.3.
 

@@ -360,7 +360,7 @@ That thread is adding the slot-action coherence and Λ/β/η on cells for the re
 - **(G3) The clauses** of spec §8.1, each a rule of the mark judgment on such maps:
   - *declared:* a marked context entry, which a substitution must certify;
   - *target:* graded, reading `linv_p`, `linv_q` and `grpd_{p+q}`;
-  - *source:* an input of either block is `grpd_1`;
+  - *source:* every input of one of the two blocks is `grpd_1`;
   - *closure:* under the act at L, R, P or Q, where a cut into P enlarges the block;
   - *cells:* read on the cell;
   - *(MIX-intro):* with the generic square sq(t; a, b) built from the act and the probe comparison.
@@ -463,7 +463,7 @@ The response is filed as `conjectures/answered/invertibility-cores-definability-
 
 DESC₀, DESC_{k+1} and DESC-univ quantify over every object of Fib. No clause asks that a marked cell of a total space have a marked base part and a marked fibre part. Marks enter CF-L only through the ♮ cotensor and comma, and through the counit being `inv`. So the fibre-part convention is a strengthening that the kernel does not state. These consequences follow:
 - The one-sided-tensor examples do not bind our kernel. Under the bare reading they show independence of (DET_d) from items 1–6 only. They are not models of the kernel's DESC, because their item 7 holds only for a designated class.
-- The weights theorem and the gluing lemma apply to our kernel as stated. The low-cut reduction does too, given the indexed-edge reading of item 6. That reading is LOC with its object-indexed product pushout, spec §9.7. [**Corrected 2026-12-22** (PRs 2000, 2007): LOC gives the pushout but not the pointwise clause. The pointwise clause is the point test (P), which the kernel does not supply (see §1.16, dependency on (GLT) and (P)).]
+- The weights theorem and the gluing lemma apply to our kernel as stated. The low-cut reduction does too, given the indexed-edge reading of item 6. That reading is LOC with its object-indexed product pushout, spec §9.7. [**Corrected 2026-12-22** (PRs 2000, 2007): LOC gives the pushout but not the pointwise clause. The pointwise clause is the point test (P), which the kernel did not then supply (see §1.16, dependency on (GLT) and (P)). **Since 2026-12-22 it does: (P) is (INV-pt) at k = 1 (spec §3.3; PR 2065), with the premise at a point variable; §1.18.**]
 - No structure yet refutes derivability of the cores under the kernel's own DESC. No structure refutes (DET_d) there either.
 
 **2. In-house attempt at a general bare-reading derivation [argument level, not checked].**
@@ -473,7 +473,7 @@ DESC₀, DESC_{k+1} and DESC-univ quantify over every object of Fib. No clause a
 *Where the general argument stops (low cut d).*
 1. Take a passing h : W → Y and a candidate mono C → Y receiving the low-admissible evaluation. Pull back to P = W ×_Y C. Then P → W receives the globe evaluation of W.
 2. By the gluing lemma it is enough to show that P → W satisfies CF-L.
-3. CF-1, and the hom levels j < d, go through for every candidate. A pseudo family of arrows (T × I → W, T arbitrary) has pointwise-invertible image in Y. LOC's product pushout makes the family constant up to equivalence, so it lifts. [Corrected 2026-12-22: this uses the point test (P), since the family is invertible only pointwise. The kernel does not supply (P); see §1.16.]
+3. CF-1, and the hom levels j < d, go through for every candidate. A pseudo family of arrows (T × I → W, T arbitrary) has pointwise-invertible image in Y. LOC's product pushout makes the family constant up to equivalence, so it lifts. [Corrected 2026-12-22: this uses the point test (P), since the family is invertible only pointwise. The kernel did not then supply (P); see §1.16. **Since 2026-12-22 it does, as (INV-pt) at k = 1 (PR 2065): the premise is derived at a point variable, and ps comes from the product, not from (INV⇒PS) on the same cell; §1.18.**]
 4. Everything therefore rests on level d. There, P_d → W_d must be an equivalence for lax families T ⊗ D^d over arbitrary T.
 5. Take C = P_S(Y) and a groupoidal parameter K. In that case level d holds:
    - the family is K × D^d;
@@ -613,7 +613,7 @@ The inputs to check in the lemma are three:
 - If both pass, the lead question is commutation of internal sequential colimits with globe cotensors, Q([Dʲ, X], [Dʲ, i]) ≃ [Dʲ, Q(X, i)], in every interpretation of items 1–7 (with R1 and R2). The alternative is an interpretation where it fails. The high cuts follow it as the second question.
 - If the lemma fails, the coordinator's form applies instead: the two comparisons at every cut.
 
-**Dependency on (GLT) (2026-12-22, from "Verify coherence for homwise Steiner diagrams", `truncation-from-homs.md` §2; by hand, under check).** The detection proposition, and through the boundary test the whole low-cut reduction, uses (GLT): a map W ⊗ D¹ → Z factors through the collapse as soon as its restrictions along every U ⊗ Dᵏ → W (U a groupoid) do. The cores prompts assume it, because there a cell has a groupoidal parameter by definition. The kernel's (MIX-intro), spec §8.1, quantifies over every parameter X instead. So carrying the reduction into the kernel needs (GLT) as an input, or a derivation of it. That derivation is owned by "Verify coherence for homwise Steiner diagrams"; its sketch works for grpd_m targets. Round 6 states (GLT) openly in item 3. **Later the same day (not checked):** `truncation-from-homs.md` §2.1 derives detection from the kernel's form of the test when the fibres are bounded. The gluing lemma concerns a mono, so it is covered, and the boundary test uses naturality of transitions and not detection. So the detection steps of the low-cut reduction do not need (GLT) (checked, `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md`). **Correction, same day:** they do need the point test (P) of that note: a map X × D¹ → Z whose arrows at groupoidal points are `inv` factors through X. The check and the note took it for a consequence of FULL, and it is not (FULL-mark is at points only). The pointwise reading of item 6 of the cores prompts assumes it. In the kernel the localisation of spec §9.7 asks for inverse data over the generic X, so (P) is an input there. Whether it is derivable is asked in `conjectures/outbox/truncation-from-homs-at-points.md`.
+**Dependency on (GLT) (2026-12-22, from "Verify coherence for homwise Steiner diagrams", `truncation-from-homs.md` §2; by hand, under check).** The detection proposition, and through the boundary test the whole low-cut reduction, uses (GLT): a map W ⊗ D¹ → Z factors through the collapse as soon as its restrictions along every U ⊗ Dᵏ → W (U a groupoid) do. The cores prompts assume it, because there a cell has a groupoidal parameter by definition. The kernel's (MIX-intro), spec §8.1, quantifies over every parameter X instead. So carrying the reduction into the kernel needs (GLT) as an input, or a derivation of it. That derivation is owned by "Verify coherence for homwise Steiner diagrams"; its sketch works for grpd_m targets. Round 6 states (GLT) openly in item 3. **Later the same day (not checked):** `truncation-from-homs.md` §2.1 derives detection from the kernel's form of the test when the fibres are bounded. The gluing lemma concerns a mono, so it is covered, and the boundary test uses naturality of transitions and not detection. So the detection steps of the low-cut reduction do not need (GLT) (checked, `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md`). **Correction, same day:** they do need the point test (P) of that note: a map X × D¹ → Z whose arrows at groupoidal points are `inv` factors through X. The check and the note took it for a consequence of FULL, and it is not (FULL-mark is at points only). The pointwise reading of item 6 of the cores prompts assumes it. In the kernel the localisation of spec §9.7 asks for inverse data over the generic X, so (P) is an input there. Whether it is derivable is asked in `conjectures/answered/truncation-from-homs-at-points-request.md`.
 
 *Scope, corrected after the check in `reviews/truncation-from-homs-bounded-detection-check-2026-12-22.md` §3.* The **detection steps** of the low-cut reduction do not need (GLT). The gluing lemma is the monic case of the detection proposition, which follows from Lemma A and the monic case of Lemma B (`truncation-from-homs.md` §2.1). The boundary steps use FULL at groupoidal points and the lax detection lemma one cell at a time. (GLT) still enters in two places:
 - through the cores' definition of a cell, which has a groupoidal parameter. The lifting rule transfers in the right direction, but (SUB-tail) for a k-core (its cells at levels ≥ k are `inv` at every W) is a (GLT) instance for the core itself. That belongs to the high cuts.
@@ -645,7 +645,7 @@ Whether the same commutation also bears on DESC-tr is not yet checked. Its first
 
 **Whether density is provable from items 1–7 is open again.** No witness against it is known. The round-3 class theorem (weights force (DET_d)) is consistent with this, and is now strengthened: that class collapses to the ambient. The judgements of §1.13–§1.14 on (DET_d) and S_inv do not depend on M_{≥1}, so they stand. S_inv stays, because no term has a provable rule.
 
-**The request, revised in place** (`conjectures/outbox/invertibility-cores-exactness-r6.md`, at Anthony's request: the researchers reread a changed request instead of a new one).
+**The request, revised in place** (`conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`, at Anthony's request: the researchers reread a changed request instead of a new one).
 - *Lead* (after the check `reviews/invertibility-cores-exactness-r6-response-check-2026-12-22.md` §7): the comparisons for the term T itself, at every cut, with one-step absorption (§4 of that check) as a suggested route, and (a′) and (b′), exactness for graded sequences whose colimit passes L₁, as a second route. The ambient bullet now uses the response's completion argument (Ozornova–Rovelli–Walde), since the sketch along cores described the inductive theory.
 - *Earlier lead, superseded the same hour:* (a′) and (b′). This is exactly what the low cores need: t passes L₁, and [∂Dᵈ, T] → [∂Dᵈ, Y] passes L₁ given L_d(t). It holds in the countable structure, and the obstruction to (a) there does not pass.
 - *General form.* How the lax restriction clause gives (a) and (b) in general, or a countermodel that passes the walking-triangle test.
@@ -671,6 +671,565 @@ Whether the same commutation also bears on DESC-tr is not yet checked. Its first
 - At levels above d, P := W ×_Y C → W must still lift non-invertible cells of W of degree > d, in CF-hom. C contains those only because A_0 evaluates *every* passing globe, of every dimension.
 
 So with A_0 := Core(Y), C would miss the high cells, and P → W would fail CF-hom above level d. The points-only gluing lemma simplifies the last step of the reduction, but A_0 and the assumed globe family stay. The request is unchanged.
+
+### 1.18 Revised round 6: cut one settled, and the request revised again [2026-12-22, S64(c⁗)(ix)]
+
+**Filing.** The changed request as sent is snapshotted as `conjectures/answered/invertibility-cores-exactness-r6-revised-prompt-2026-12-22.md`. The answer is filed as `-revised-{summary,outgoing,absorption,remaining,localisation}-2026-12-22.md` and `-revised-check-2026-12-22.py`. The script runs clean with `python3 -I` and reproduces its counts: 2,304 grade cases, 5,832 end-path pairs of which 5,184 need correction, and 8,771 factorisation checks.
+
+**Checks.** Both passed, by hand, at argument level.
+- `-outgoing`, `-absorption`: hold, with three wording points W1–W3 (`reviews/invertibility-cores-r6-outgoing-absorption-check-2026-12-22.md`, PR 2063, by "Extend classifiers and fibration colimits").
+- `-summary`, `-remaining`, `-localisation`: CORRECT given the companions (`reviews/invertibility-cores-r6-cut-one-check-2026-12-22.md`, PR 2061, by "Verify the repaired inner interchange proof").
+
+**What it gives.** At cut one, all four comparisons hold, given the free property of outgoing commas for a general map and fibrewise localisation. The researchers state these as outside round six's items. Both are in our kernel. So **cut one holds in the kernel**, at sketch level: Sub(Y; {1}) has the finite term T with its lifting rule.
+
+**Kernel rules the cut-one argument uses.**
+
+| Step | Kernel rule | Status |
+|---|---|---|
+| X, N, iⁿ | INIT (one finite signature over N × Y), ℕ-recursion | in the spec |
+| L₁(t) | FULL on ℕ, ℕ-recursion, DESC (closure of L₁ under finite pseudo colimits); no hypothesis at d = 1 | §1.16 |
+| h_{XT} | the stage arrow constructor (INIT), DESC₁ to glue the section in the target, DJ-uni_L for the other composite | `-absorption` §§2–4 |
+| c_X | grid lemma and split-pair lemma: FULL, ℕ-recursion, coproducts | `-absorption` §6 |
+| (E): every groupoid point of T is joined to some q x by an inv arrow | L₁(1_T) (`-absorption` §1); or FULL, SUB-uni, the coequaliser's rule and (INV-pt) (check PR 2087 §2) | argument level |
+| c_{T ×_{Y₀} V}, the exchanges in `-remaining` §1 | DESC: pseudo base change along a cocartesian fibration | in the spec |
+| lh ≃ 1, and (6) of `-localisation` | DJ_L, DJ-cocart_L read for a general map q : X → T (free outgoing comma) | derived, sketch (`universe-classifiers-higher.md` §2.3) |
+| (6) | (LOC-fib), its base-change clause for p : P → T | in the spec |
+| collapse, pseudo families | LOC; (INV-pt), which is the point test (P) at k = 1 | (INV-pt) in the spec, independently checked (PR 2065) |
+| `-absorption` §5, third paragraph | (GRPD-intro-rel) with (GLB) or (GLB-Σ): t grpd_1 relatively, then the relative (OBJ-k). No (GLT) | E27, checked (PR 2068), going into the spec; term below |
+| last step | the points-only gluing lemma (DESC, (INV-pt)) | argument level (PR 2024) |
+
+The term and the proof are finite. One graph colimit and one localisation are used; the bar resolution of the source-variable response is not. No kernel term for the lifting rule is written yet. SUB is still needed for the other profiles, so this removes no rule.
+
+**(INV-pt) replaces "the kernel does not supply (P)".** The two conditions of PR 2065 apply to every use here: the premise is derived at a point variable, and the ps-ness of the family comes from the product or the marked residual, not from (INV⇒PS) on the same cell. The remarks in §1.14 are updated.
+
+**Second reading: points suffice at cut one (PR 2061 §4). Passes.** Take A₀ := Core(Y). Let h₀ : W → Y pass L₁ and put M := T ×_Y W, a mono into W.
+- *Homs.* h is an equivalence, so arrows of T between two given points are exactly the arrows of Y between their images that are invertible at points, at every parameter. As W passes L₁, the homs of M are those of W, and so are its higher cells, by iterating on [I, –].
+- *Ends.* A pseudo family K × I → W (K arbitrary) that starts in M has image in Y invertible at points. By (INV-pt) it is invertible as a cell between maps K → Y. So its end is equivalent in Y to a map through T, and lies in M, because M is a mono. With the homs, the family lifts.
+- So M → W is a cocartesian fibration (CF-1 by the ends, CF-hom trivially). Every groupoid-parametrised point of W factors through Core(Y) → X → T. The gluing lemma gives M ≃ W.
+
+This is consistent with §1.17's "A₀ cannot be cut down to points". That remark is about cuts d ≥ 2, where cells of degree above d have to come from A₀. At d = 1, the equivalence h supplies them.
+
+**Can `-absorption` §5 avoid the globe test? Not by a route I found.** The step is: a lift g : qx ⇒ z over generic W, whose image in Y is collapsed, is invertible.
+- A mono reflects invertibility at every parameter. If T → Y is mono, then Map(W ⊗ I, T) → Map(W ⊗ I, Y) is injective on components. An invertible cell is equivalent there to a degenerate one, so g is too.
+- So the step follows once X ×_Y T → X is monic. But that is part of (2) of `-absorption`, which §5 proves. The argument is circular.
+- E27's relative mark gives the step directly.
+
+> **Checked 2026-12-22 (`reviews/groupoid-core-relative-mark-and-higher-cuts-check-2026-12-22.md` §§2–3).** Typing, coverage and case 2 hold. Case 1 below has a gap: the inverse crossing starts at g, which is not a stage point, so h_{XT}⁻¹ does not apply (T = D¹, X = Y = ⊤, q = 0 meets the listed inputs). The repair is there: every point z of T is joined to some q x by an `inv` arrow, by FULL and (INV-pt).
+
+**Kernel term for t grpd_1 (relatively), uniform in n (E27, case 1 corrected the same day; after `reviews/globe-tests-check-2026-12-22.md` §6; paper derivation, argument level, unchecked).** Use (GRPD-intro-rel) at k = 1 with the (GLB-Σ) parameters. The premise is in telescope form (W2): α a generic 1-cell of 𝒦(X, T) from f to g, β : t f ⇒ t g with β inv, and γ : α ▹ t ⇛ β with γ inv. It asks for inverse data for α. There are two cases, and no ℕ-induction.
+1. *X := U, with U grpd_1.* α is a U-family of arrows of T, a level-1 cell at a groupoid parameter. **It is inv by L₁(1_T)**, which `-absorption` §1 proves before (1): q passes L₁, since the kernel-pair constructor makes q send every stage cell with invertible image to an invertible cell; and L₁ is closed under finite pseudo colimits over T (§1.16's closure fact, over T in place of Y), applied to the pseudo presentation of Q(X, i). No premise of α is used.
+   *[Corrected 2026-12-22, after the check by "Check the strict inner interchange proof" (PR 2087 §2). That check gives a second repair, (E), from FULL, SUB-uni, the coequaliser's rule and (INV-pt), without L₁(1_T). Both work. Its §6.1 gives a third proof, at every cut, with no case split.* The first version got α's inverse from h_{XT} alone. That does not suffice: for T = D¹, X = Y = ⊤ and q = 0, h_{XT} is an equivalence but 0 → 1 is not invertible. What is needed is that every point of T is joined to some qx by an invertible arrow. The cut-one construction supplies it through L₁(1_T), as above, and not through h_{XT}. The check of PR 2063 did not rely on the flawed step (its addendum §7, PR 2086).*]*
+2. *X := U ⊗ ΣA, with A : ⋆ generic.* By case 1, α is inv at the two poles. Transport along those two cells turns α into a 1-cell α̃ between maps U ⊗ A → Hom_T(f_s, g_t), over U. Change the first pole to some q x: since U is grpd_1, SUB-uni puts t f_s through Core(Y), the grade-0 evaluation gives x : U → X with t q x ≅ t f_s, h_{XT}⁻¹ lifts that crossing to an arrow e : q x → f_s, and e is inv by L₁(1_T). By h_{XT}, Hom_T(q x, –) is the full sub-object of Hom_Y(t q x, t –) on the arrows invertible at points. FULL lifts every cell whose boundary lies in it, with its inverse data. So the inverse data of α̃ ▹ t, which γ gives, lift to inverse data for α̃. (LIFT-inv) on the presentation of ΣA by two poles and one cell gives inverse data for α.
+
+The instance A := 𝔻_m is (GLB) at n = m + 1, and case 1 is n = 0. So the same two cases give the (GLB) form, by one case split on N ≃ ⊤ ⊔ N. Inputs: L₁(1_T) (closure of L₁ under finite pseudo colimits), SUB-uni into Core(Y), INIT's grade-0 evaluation, h_{XT}⁻¹, conjugation along inv cells, FULL's cell clause, and (LIFT-inv). The conclusion feeds the relative (OBJ-k). That replaces the third paragraph of `-absorption` §5. (INV-pt) is still used elsewhere: in the second reading above, in the points-only gluing lemma, and inside DJ-cocart_L (the check's §6).
+
+**Answers for E27 (`globe-tests.md`), given before its check; the check (PR 2068) agrees.**
+- *(a) Is §5 the only use at cut one?* Of the mixed half, yes. Its only use is `-absorption` §5, third paragraph. Reflection on globes, the first two paragraphs of §5, is used twice more: in `-remaining` §2 (lh ≃ 1), and in the monicity step. Both times it is combined with the point test only. With the relative mark t grpd_1, all three are the relative (OBJ-k). (INV-pt) is used separately, in the second reading above and in the points-only gluing lemma.
+- *(b) Is the reflection proof uniform in n?* Yes. It is not a recursion: one step reduces every j. A j-globe of T over a groupoid parameter is a pair of poles and a (j − 1)-globe in the hom. Change the first pole to qx, by §5's first paragraph. The fixed hom of T is the restriction of Y's hom to equivalence arrows, by h_{XT}. That restriction is full on cells, so it reflects collapse. Over 𝔻 → ℕ this is one case split on N ≃ ⊤ ⊔ N, with 𝔻_{s n} ≃ Σ𝔻_n at the successor. At zero there is nothing to prove.
+- *(c) Do the other cores uses need the mixed half for maps W ⊗ D¹ → Z themselves?* One does. The detection lemma for arbitrary maps between fibrations (the request's "Known") uses that (W ⊗ I) ⊔_{V ⊗ I} V → W is an equivalence. That is the mixed half for maps into a pushout, with no t to mark relatively. The globe-restricted (GLB) is enough there, since V receives the globes. `-outgoing` §2 uses it too, but in the kernel DJ_L replaces that proof. The points-only gluing lemma does not use the mixed half.
+
+> **Checked 2026-12-22 (`reviews/groupoid-core-relative-mark-and-higher-cuts-check-2026-12-22.md` §§4–6).** F_n below compares homs at different grades. The corrected form, with offsets, is in `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`, and it holds. (iii) is proved there for every graded sequence, and (b) and all comparisons for T at every cut are sketched, given descent and (LOC-fib) for cartesian fibrations too. That part needs a second reading.
+
+**[Withdrawn 2026-12-22: the sketch below is wrong as written** (`reviews/invertibility-cores-r6-cold-reading-2026-12-22.md` item 1). X lies over N, so homs of X between different grades are empty. For y at the grade of x the colimit at iy is empty, so the shift is not an equivalence and the family does not descend to T. The repair indexes by Hom_X(i^{s+n}x, i^{r+n}y), with r, s the grades of x and y. A full sketch along these lines, that the homs of T and every [∂Dᵈ, T] are the colimits over the stages for every graded sequence, is by "Check the strict inner interchange proof" and is being checked independently. It needs items 7 and 8 for cartesian fibrations as well. In the kernel those are: free cartesian fibrations, the incoming commas, which are D-images of outgoing commas and need no new rule; and cartesian fibrewise localisation, which needs DESC^∘ (`kernel-duality.md`, PRs 2084, 2086) and rests on S64(b′), owned by "Extend classifiers and fibration colimits". That check has passed (`reviews/groupoid-core-higher-cuts-second-reading-2026-12-22.md`, with two repairs of wording): given DESC^∘, (b) holds for every graded sequence, and the comparisons for T hold at every cut d ≥ 2, at sketch level.]**
+
+**Higher cuts with (LOC-fib) in hand (in-house, sketch, unchecked).**
+- *Homs of T by encode–decode.* For stage points x, y at a common grade, Hom_T(qx, qy) ≃ colim_n Hom_X(iⁿx, iⁿy), with parameters.
+  - F_n := (iⁿ)* L_X(iⁿx) is a fibration over X. The maps F_n → F_{n+1} induced by i preserve cocartesian cells.
+  - Their colimit C_X is taken in Fib(X) by (LOC-fib)'s colimit lemma. Its fibres are the colimits of the fibres, since localisation commutes with base change to a point.
+  - The shift is an equivalence C_X ≃ i*C_X, so DESC glues C over T, with the point id over qx.
+  - DJ_L gives L_T(qx) → C. The map clause of DESC gives C → L_T(qx), from the preserving maps F_n → q*L_T(qx). The composite on L_T(qx) is 1 by DJ_L. The composite on C is 1 on each F_n, because transport of id along g is g.
+- *What it reduces.* A d-boundary of T, for d ≥ 2, is two points and a (d − 1)-sphere in a hom. Points lift to grade 0 through A₀. So Q([∂Dᵈ, X]) ≃ [∂Dᵈ, T] needs three things:
+  - (i) the encode–decode lemma;
+  - (ii) colim_n [∂D^{d−1}, H_n] ≃ [∂D^{d−1}, colim_n H_n] for the hom sequences H_n. At d = 2 this is the diagonal of a double sequence, which is the grid lemma, already known. At d ≥ 3 it is the same question one level down;
+  - (iii) base change of Q([∂Dᵈ, X]) along pairs of stage points. This is the shape of c_X, which cut one gets only from the single-arrow constructor.
+- So the higher cuts are not reached. The route is promising enough to offer in the request.
+- *What this cannot do.* An induction "cut d − 1 for every object, hence cut d" through homs would need Hom_T(qx, qy) to be a model of the cut-(d − 1) signature over Hom_Y(ax, ay)^eq. Its cell constructor is (C-bd) at cut d, so the induction is circular as it stands.
+
+**The request, revised in place again** (`conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`, at Anthony's and the coordinator's request).
+- *New item 8:* fibrewise localisation, in the truncation request's wording, and free fibrations for a general map, in that request's item 3 form. "Items 1–7" becomes "items 1–8" wherever a structure is quantified.
+- *Known:* cut one is settled, with the argument in outline. Points suffice at d = 1. The three obstacles at d ≥ 2. The encode–decode sketch.
+- *Lead:* the comparisons for T at every cut d ≥ 2. Routes, in order: the cut-one argument one dimension up via encode–decode, one-step absorption, and (a′)/(b′). The general form is now with item 8. Then the k-cores. The fallback is now d = 2, the 3-low core.
+- *Item 3:* the two globe tests, absolute and relative, which are (GLB) and (GRPD-intro-rel) read in the ambient. The cut-one outline uses the relative one, not the mixed-cell test.
+- A cold reread is being arranged by the coordinator. Not yet ready to send.
+- *On hold (2026-12-22, coordinator, after Anthony's message about rereads).* The cold read (PR 2076) edited the file. It is now **held unchanged** until three things are done: the review by "Check the strict inner interchange proof", the independent check of its higher-cut sketch, and the repair of cut one above. The outline's "at U it is the arrow case of h_{XT}" has the gap repaired in case 1 above; the final revision will say L₁(1_T). The final revision will lead with what stays open, (a) for general sequences and the k-cores, after trying them in-house with the new method. It will be read once, and then not changed until the researchers answer.
+
+### 1.19 In-house tries at the next lead questions, with the new method [2026-12-22, S64(c⁗)(ix); sketch, unchecked]
+
+Before the final revision of the r6 request, I tried its two remaining questions in-house, with the method that settled cut one: free fibrations, (LOC-fib), and the higher-cut sketch by "Check the strict inner interchange proof" (being checked). That sketch says that the homs of Q(X, i) and every [∂Dᵈ, Q(X, i)] are the colimits over the stages, for every graded sequence. Neither question is answered.
+
+**(a) for a general graded sequence: c_Z for every Z → Y.**
+- *A reduction.* For groupoids, pullback preserves the sequential colimit: every map between groupoidal objects is a cocartesian fibration, so item 7's pseudo base change applies. So it would be enough to know three things:
+  1. the globe objects of Q(X, i) are the colimits of those of the stages: the higher-cut sketch, extended from ∂Dᵈ to Dᵈ the same way;
+  2. Core commutes with the sequential colimit, Core Q(A) ≃ Q(Core A). This is needed to pass to groupoids, where descent applies;
+  3. a map that is an equivalence on the cores of all globe objects is an equivalence.
+- *Where it stops.* (2) is not available. Core is a right adjoint, and the absorption argument that gives it for T used the stage constructors. (3) is density, which is open again (§1.17, ledger S35, DENS). Without the passage to cores, (1) alone returns the same base-change question for the sequence [Dᵈ, X] along [Dᵈ, Z] → [Dᵈ, Y], which is circular.
+- *Fibration replacement does not help.* Z → Y factors through its free fibrations, but Z is not a retract of z ↓ Y or of Y ↓ z over Y: the retraction is the other endpoint.
+- So (a) in general stays open, and the request's general form stays a real question. A positive answer would also settle the density half.
+
+**The k-cores (k ≥ 2).**
+- *A candidate term of the low-core shape.* The k-core test (every cell at a level ≥ k is invertible) has no finite cut. But 𝔻 → ℕ is now a legal INIT signature (`reviews/globe-tests-check-2026-12-22.md` §4). So the stage signature can carry one cell constructor indexed by n : ℕ, at every dimension n ≥ k at once. Over a point of B_N(X) at dimension n, it fills the boundary with a cell over a given invertible n-cell of Y. A₀ evaluates every globe whose cells at levels ≥ k are invertible. This is a finite signature. Its comparisons have the same form as the low cores' at every d, uniformly in n. If the higher-cut sketch holds uniformly over 𝔻, it would give them.
+- *Correction (§1.20):* the constructor must be pseudo, B → [Dⁿ, X]^♮; a lax one makes T fail the k-test at mixed cells.
+- *Where it stops: passing.* t must send every cell of T at a level ≥ k to an invertible cell. For the low cores, this used closure of L_d under finite pseudo colimits, proved one cut at a time with the lifting rule at the cut below. For the k-core, the test has no bottom cut to start from.
+  - Through homs, the k-test of a map is the (k − 1)-test on its homs, down to the 1-test, which is factoring through Core and is closed under colimits.
+  - So closure of the k-test would follow from homs of pseudo pushouts being colimits of homs of the pieces. The higher-cut sketch covers sequential colimits, not the pushouts that build each stage. Homs of pushouts are zig-zag colimits.
+  - This is the passing witness the request already lists as known for the 2-core (pseudo triangles and groupoidal fibres), without a general proof.
+- So the k-cores stay open. The request's second question stands, and the ℕ-indexed constructor is worth offering in it as a route.
+
+**For the final revision.** Lead with (a) for general sequences, with this reduction to (2) and (3) stated as known. Then the k-cores, with the ℕ-indexed term and the passing obstacle. The final revision waits on the review, the check of the higher-cut sketch, and the cut-one repair (§1.18).
+
+### 1.20 The k-core block: closure of the k-test under the stage pushouts [2026-12-22, S64(c⁗)(ix); in-house sketch, unchecked]
+
+> **Checked 2026-12-22 (`reviews/k-core-block-check-2026-12-22.md`, PR 2113): (K2) fails as stated** (the zig-zag stages are not free fibrations and have no maps between them; the family is not one INIT object). The pseudo constructor and (K1) are right. (K3) needs the map to preserve cocartesian cells, and k = 1 needs (SUB-cons). **Repaired in `k-core-closure.md`**: one free word object by INIT, free fibrations on it, and one localisation, which is a pseudo pushout, so the induction closes at k − 1. **That repair fails too (`reviews/k-core-closure-check-2026-12-22.md`)**: the localisation does not merge words, already for S = ⊤. The check proves k = 2 by gluing marked commas (sketch, unchecked), and reduces k ≥ 3 to a lemma (REL). If SUB's tail is available the closure is immediate; it matters only for getting the k-cores without SUB's tail.
+
+Write H_k(h) for "h : W → Y sends every cell of W at a level ≥ k to an invertible cell". This is the test of the k-core. §1.19 left the k-core with a candidate term and one block: closure of H_k under the pseudo pushouts that build each stage. New inputs since then: (G-abs), DESC^∘ (drafted, PR 2095), (GLB) and (GLB-Σ), and the encode–decode and globe results of `reviews/groupoid-core-relative-mark-and-higher-cuts-check-2026-12-22.md` §§4–5 (second reading pending).
+
+**First, a correction to §1.19's candidate term: the cell constructor must be pseudo.**
+- With a lax constructor B ⊗ Dⁿ → X over B := B_N(X), the term fails H_k.
+  - A j-cell of B (j ≥ 1) and the top cell of Dⁿ give a mixed cell of level j + n ≥ k.
+  - Its image in Y is a naturality cell of a lax transformation with invertible components. Such a cell need not be invertible.
+  - The low cores never see this, because L_d tests only levels ≤ d < j + d.
+- The repair is a pseudo constructor B → [Dⁿ, X]^♮, which item 5 allows (the target is a pseudo cotensor of a sort). Its boundary object becomes B^♮ := [∂Dⁿ, X]^♮ ×_{[∂Dⁿ, N × Y]^♮} (N × V^♮), with the pseudo cotensors.
+- Then each attached piece passes H_k, given that the stage below does.
+  - A j-cell of [K, X]^♮ is invertible exactly when its components at the points of K are, since the mixed cells of a product are invertible. So B^♮ passes H_k when X_n does.
+  - The cells of B^♮ × Dⁿ are generated by those of B^♮, those of Dⁿ, and the inverted mixed cells (item 3: × is ⊗ localised at the mixed cells).
+  - The top cell of Dⁿ (n ≥ k) maps into V, so to an invertible cell.
+
+So the block is exactly closure of H_k under a pseudo pushout A ⊔_C B over Y whose three legs pass H_k. For the coequaliser of the kernel pair it is the same question with a pseudo coequaliser.
+
+**Why there is no short proof.** In the ambient this is trivial once the k-core Y_k exists: the three legs factor through the mono Y_k → Y, so the pushout does. Internally that is circular. Limit-type terms cannot give the 2-core (the walking adjunction, §1.13). So the proof has to compute cells of the pushout.
+
+**An inductive route through homs [sketch].** The induction is on k. The base is H_1, which says that h factors through Core(Y). That is closed under every colimit by Core's lifting rule, as just argued for a mono.
+- *(K1) The hom-wise test.* For k ≥ 2, h passes H_k exactly when, for every groupoid U and every pair s, s′ : U → S, the map Hom_S(s, s′) → Hom_Y(h s, h s′) over U passes H_{k−1}.
+  - (⇐) By (GLB-Σ) on the tail premise of SUB-uni (W3 of the globe-tests check), H_k is tested at the parameters U and U ⊗ ΣA. A cell of level ≥ k at U ⊗ ΣA is, after the collapse q′, a pair of poles and a cell of level ≥ k − 1 in the hom between them, over U.
+  - (⇒) is whiskering.
+  - (G-abs) lets the test over U be assembled from its values at the points of U.
+- *(K2) Homs of a pseudo pushout are a zig-zag colimit.* Let S = A ⊔_C B and s : U → A. Write L_A(u) for the free fibration on a map u. By DJ_L for general maps, form the sequence of free fibrations that alternates between the two sides:
+  - F₀ := L_A(s) over A;
+  - its restriction to C gives a map u₁ : U₁ → B, where U₁ is the total of F₀ pulled back to C; put F₁ := L_B(u₁);
+  - then back to A along C, and so on.
+  
+  Each step is a preserving map. By (LOC-fib), its colimit lemma and its base change, the colimit in fibrations over each side is computed on totals and fibrewise. DESC glues the two sides into a fibration over S with a point over s. Encode–decode then shows that the result is L_S(s), as in §4 of the check: encode by DJ_L, decode by DESC₁'s map clause, and both composites are 1 by uniqueness out of free fibrations. So Hom_S(s, a′) is the sequential colimit of the fibres of the F_j, each built from homs of A, B and C and from the totals U_j.
+- *(K3) Closure of H_{k−1} under the operations in (K2).*
+  - *Sequential colimits.* A groupoid-parametrised globe of a sequential colimit lifts to a stage after a cover: the check's Theorem A, and the cover property of a coequaliser (its §6.1). Being invertible is tested on a cover, by FULL.
+  - *Pullbacks.* Immediate.
+  - *Totals.* Let E → U_j be a cocartesian fibration, and let E → M pass H_{k−1} on fibres, with U_j → M passing H_{k−1} as well, compatibly. Then E → M passes H_{k−1}. A cell of E of level ≥ k − 1 factors as a cocartesian lift of a cell of U_j followed by a vertical cell. This is (CF-1) at level 1, and (CF-hom) one level up at each further level. Both images are invertible, and so is their composite.
+  - In (K2), E is F_j with M := Hom_Y(h s, –). The fibres of F_j are homs of A or B composed with the paths stored in U_j. The pieces pass H_{k−1} on homs by (K1) applied to the legs, and U_j does by induction on j.
+- *Conclusion, if (K1)–(K3) hold.* S → Y passes H_k. The stage pushouts close under H_k. The induction over N of §1.16 then gives that t passes H_k. The k-core's remaining comparisons have the low-core shape at every dimension at once. For d ≥ 2 they are §6 of the check, uniformly over 𝔻 → ℕ.
+
+**Where to look hardest.**
+1. *(K2) with a parameter U.* The alternating sequence must be internal: an ℕ-indexed family whose j-th term is a free fibration on a map built at step j − 1. Over ℕ this is a recursion into fibrations. The kernel has no universe, so it must be presented as one INIT object over ℕ × A ⊔ ℕ × B, as for 𝔻 → ℕ. This is the step most likely to fail.
+2. *(K3) totals.* The factorisation "cocartesian lift, then vertical" at every level needs the recursive variance of (CF-hom). Its cartesian levels may need DESC^∘'s base change (derivable, `kernel-duality.md` §5).
+3. *(K1) (⇐).* This needs (GLB-Σ) for the tail premise of SUB-uni, which W3 of the globe-tests check asks to be stated there.
+4. Whether the zig-zag colimit agrees with the fibrewise localisation that (LOC-fib) inserts. For colimits along preserving maps, no localisation should be needed (source-variable response, formula (2): the forgetful functor preserves these colimits). Argued 2026-12-23, unchecked: `localisation-from-descent.md` Corollary C.
+
+**For the request.** If (K1)–(K3) survive a check, the k-cores reduce to the low-core comparisons uniformly in the dimension. The request's second question would then become a check of this route. Until then, the request should offer the pseudo constructor and this route, and keep the question open.
+
+### 1.21 Every low core has its lifting rule (sketch, given DESC^v) [2026-12-22, S64(c⁗)(ix)]
+
+The higher cuts are proved at sketch level by "Check the strict inner interchange proof" (PR 2087 §§4–6). The second reading (`reviews/groupoid-core-higher-cuts-second-reading-2026-12-22.md`, PR 2104) confirms the proof, given DESC^v at v = − (spec §9.2, PR 2095), with two rewordings, R1 and R2. The full write-up, with R1, R2 and the interleaving written with the slice monoid, is **`low-cores-higher-cuts.md`**. So every p-low core Sub(L; [inv], …, [inv]; ∅) has the finite term T with its lifting rule. The case-1 repair by L₁(1_T) (§1.18) is the one kept.
+
+**Which form of (a) is refuted.** The decorated poset 0 < a₁ < b₁ < ⋯ < ∞ is the countable closure structure of §1.17. It refutes (a) for a general graded sequence, but only in a structure that **fails item 7's lax restriction clause** (the walking triangle). So it is not a model of items 1–8, and it does not refute (a) as the request states it ("in every structure interpreting items 1–8"). (a) holds in the ambient. Theorem A holds in that structure, which is consistent: Theorem A does not imply (a). No model of items 1–8 in which (a) fails is known. So the general statement "(a) for every graded sequence, from items 1–8" is still well posed. It does not need a side condition.
+
+**Does anything in the project need what is left?**
+- *(a) for a general sequence and a general Z → Y.* No consumer. The low cores need only the comparisons for T, which §§5.2–5.3 of the write-up give using L₁(t). My reduction in §1.19 runs from density to (a), not the other way. So (a) would not settle DENS.
+- *The k-cores.* Their consumer is S64 itself. Spec §6.9 uses three kinds of inv profile: the core, the low cores and the k-cores. With the k-cores, every profile the spec uses would have a finite term with its lifting rule. That is the question of whether SUB is a primitive in the no-universes measure. Their route is §1.20, which "Build one integrated Agda kernel" is checking.
+- So, **if §1.20 passes, r6 has nothing left that the project uses, and it should be closed rather than sent.** If §1.20 fails, the request's one question is the k-cores, with the pseudo constructor and the closure step stated. (a) would go in only as a secondary question.
+
+### 1.22 The k-cores go to the researchers; r6 rewritten in place [2026-12-22, S64(c⁗)(ix)]
+
+**Why.** The first closure attempt (§1.20) and its repair (`k-core-closure.md`) both failed their checks (PRs 2113, 2136). By standard 12 the k-cores go out. The low cores are settled (§1.21), and (a) for general sequences has no consumer, so the request is now one question.
+
+**The request** (`conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`, rewritten in place at the coordinator's request, PR 2138; retitled "Does a finite term give the k-core, with its lifting rule?").
+- *Lead.* For every k ≥ 2, is the candidate term over 𝔻 → ℕ the k-core, in every structure interpreting items 1–8? Or is there a structure where it fails, and then does any finite term work there? Fallback: k = 2.
+- *Two sufficient steps.* Closure of the k-test under pseudo pushouts (and pseudo coequalisers and ℕ-coproducts) whose legs pass, and the comparisons uniformly in n, with a gluing step that does not use L₁(t).
+- *Known.* Every low core, as an outline. The candidate term with the pseudo constructor and why it must be pseudo. The parts that transfer: relative reflection, the base change at the poles, (K1), (K3) for totals relative to a map of fibrations, and k = 1. The parts that do not transfer. Why merging arrows by one localisation fails, with the A = B = C = ⊤ counterexample and the loop count. The walking triangle, limit-type terms, and the remark that a k-core primitive makes closure immediate.
+- *Item 8* also holds for cartesian fibrations (coop).
+- *Dropped.* (a) and (b) for general sequences, the countable structure, and the cut-by-cut history.
+- The k = 2 sketch of PR 2136 §3 is **not** listed as known. "Check the strict inner interchange proof" is reading it.
+
+**Attack round (in-house, before calling it final).** I looked for a counterexample at k = 2. None found.
+- *The ambient.* Here T is the 2-core.
+  - A₀ supplies every arrow. Two stage arrows with the same image are joined, one shift later, by the naturality cells of the kernel-pair comparison, which are invertible.
+  - Two arrows whose images differ by an invertible 2-cell θ are joined by the pseudo 2-cell constructor over θ.
+  - The same holds one level up at every n ≥ 2. So Hom_T(q x, q y) is the groupoid core of the hom of Y, as the 2-core's is.
+  - The candidate is sound in the ambient, so a counterexample needs a non-ambient structure.
+- *Decorated structures* fail item 7 (the walking triangle), so they are excluded, as for the low cores.
+- *The weak point* is the gluing step. The pullback M → W of t along a passing map must lift pseudo families K × I → W with K arbitrary and non-invertible image arrows. That is the lifting rule for K × I itself, which is circular. The request names this as the step that must not use L₁(t). I found no structure of items 1–8 where it fails.
+- *The lax constructor* would fail, by the example in the request. That is why the term uses the pseudo one.
+
+**Status.** Rewritten, attacked once, **not ready to send**. A cold read by a thread that has not seen r6 is requested through the coordinator. After it, the file stays unchanged until the researchers answer.
+
+### 1.23 Where the comparisons stop at k = 2, and density [2026-12-22, S64(c⁗)(ix); in-house]
+
+> **Checked 2026-12-22 (`reviews/density-infinity-one-check-2026-12-22.md` §3): the reduction to (EF) at Δ holds, and (EF) holds for (∞,1)-objects.** So at k = 2 the term with points Core(Y) and one pseudo arrow constructor is the 2-core with its lifting rule, at sketch level.
+
+Asked by the coordinator: try the k-core comparisons at k = 2 with closure in hand (closure: `reviews/tuple-quotient-check-2026-12-22.md`, PR 2145, sketch, given the (k − 1)-core). Compare with `k-core-by-homs.md` (PR 2146), which argues that the k-cores and density are one question.
+
+**The low-core proof at k = 2, step by step** (`low-cores-higher-cuts.md` §5).
+- *§5.1, relative reflection.* Transfers. It uses only the kernel-pair constructor and Theorem A.
+- *§5.2, homs.* Transfers. At k = 2 the hom sequences H_n → Hom_Y(a x, a y) are sequences for the 1-test, i.e. for Core. Over a groupoid base every map is a fibration, so monicity of Q_n H_n → Core Hom_Y follows from pseudo descent. Hence h : [D¹, T] → D(t, t) is monic, and Δ : T → T ×_Y T is fully faithful, with arbitrary parameters.
+- *§5.2, points.* Every groupoid point of T ×_Y T lifts through Δ, by the kernel-pair constructor and the R1 test over T × T. That test uses only invertible arrows, which the 2-test also inverts.
+- *§5.2, (CF-1) for Δ.* **This is where it stops.** A pseudo family K × D¹ → T ×_Y T that starts in T must end in T. At cut one, t k was invertible at points by L₁(t), so by (INV-pt) it was an invertible cell, and its end was equivalent to its start. At k = 2, t k is an arbitrary arrow family, so nothing moves its end into T.
+- So at k = 2 the comparisons reduce exactly to: **Δ, a fully faithful mono through which every groupoid point lifts, is an equivalence.** That is (EF) of `k-core-by-homs.md` §3 at the mono Δ. (C-bd) is not needed: given (C-ker), Proposition 2 of `k-core-by-homs.md` uses density in place of the boundary comparison.
+
+**Agreement with `k-core-by-homs.md`.** Its §1 shows that a yes for the k-core term at objects with invertible cells at levels ≥ k gives density there. Its §2 shows that density, with t monic and passing, gives the lifting rule. The stop point above is (EF) at Δ, so the comparisons are density in another form, as it says. The low-core proof does not give density: its constructor is lax (`reviews/k-core-density-check-2026-12-22.md` §4). There, the stop point is passed by L₁(t).
+
+**(EF) and the decorated interval.** I → I⁺, the interval with its edge undistinguished and then distinguished, is fully faithful at groupoid points (both homs between its points are points), bijective on points, and monic. It is not an equivalence. So it refutes (EF) and density in decorated structures. Those fail item 7 (the walking triangle), so it is no countermodel to items 1–8. It is the same example as for density, which fits (EF) and density being one question. A proof of (EF) must use item 7's lax clause: the min family I⁺ × D¹ → I⁺ is the (CF-1) failure.
+
+**The candidate's constructor is not legal in our kernel either** (cold read, `reviews/invertibility-cores-exactness-r6-k-core-cold-read-2026-12-22.md` S1(b)). Spec §9.3's target condition allows cotensors and lax cotensors by fixed objects only. A cotensor by 𝔻_n, of varying dimension, is neither. The finite-limit trick [𝔻, S ⊔ ⊤] ×_{[𝔻, ⊤ ⊔ ⊤]} ℕ puts a colimit of the sort into the target, which `lim` forbids. A₀ is also undefined as a term (S1(a)): a finite coproduct over n < k would do. So the request cannot lead with that term as it stands. If density is the lead, the term is needed only as a consequence. The term with points Core(Y) and one arrow constructor over the (k − 1)-cores of the homs uses only the fixed cotensor [D¹, –]. It is legal, and `k-core-by-homs.md` §1 covers it too.
+
+**For the final revision (held until the check of `k-core-by-homs.md`).** Lead with density from items 1–8 in general, (EF) as its equivalent form, and the k-cores as the consequence. Their remaining steps are monicity of t, i.e. (EF) at Δ, and closure, which is reduced one level down. Drop the all-n candidate, or state it with the legal homs-based term.
+
+### 1.24 Plan: how close we are to removing SUB [2026-12-22, S64(c⁗)(ix); asked by Anthony through the coordinator]
+
+> **Checked 2026-12-22 (`reviews/sub-narrowing-plan-check-2026-12-22.md`): does not pass as written.** No circle, and (OBJ-low) and (LINV-intro-rel) are sound. But Core_def needs (MIX-refl) and (MIX-iso), its use for `grpd_1` on INIT sorts violates the target condition, and the rule count goes up. A smaller change is proposed there, unchecked: `linv_p` over FULL, and SUB cut to the k-cores with k ≥ 1.
+
+**Where it stands.** On paper, at sketch level, the groupoid core and every low core are derived terms with their lifting rules (§1.21, `low-cores-higher-cuts.md`). The k-cores (k ≥ 2) are open, and they are now one question with density (`k-core-by-homs.md`, r6). Closure of the k-test is reduced one level down (`k-test-closure.md`). The size of the replacement terms is not counted as a cost: they become opaque definitions (spec §1.1, S76), checked once and used by name. What is checked below is whether everything SUB gives can be *exported* that way.
+
+**1. Dependency check: what uses SUB, and is there a circle?**
+
+| User | How it uses SUB | Needed to build the replacement terms? |
+|---|---|---|
+| `grpd_k` (spec §3.2) | defined as the retract datum s_C : C → C^{≃k} over SUB's **k-core** | yes, at k = 1: (GLB)'s "U grpd_1", (G-abs)'s "G grpd_1", (OBJ-k) in the relative-mark term |
+| (GRPD-intro), (GRPD-intro-rel) | (GRPD-intro) *is* SUB-uni at 1_C | (GRPD-intro-rel) yes, for t grpd_1 relatively (§1.18) |
+| `linv_p` (spec §3.2) | the same datum over the **p-low core** | no |
+| `linv_p` on a carrier (spec §9.3, S82) | one (OP) pair per level d < p over Sub(B; π_d), the profile with **only level d** marked: neither a low core nor a k-core | no |
+| INIT's target condition (spec §9.3) | lists Sub(F; π) of a `lim` F as a target former | only through the carriers above |
+| (G-abs) | premise G grpd_1 | yes: assembling tests over U |
+| (T-hom-pt) | through (G-abs) or grpd marks | not by the cores line |
+| (DESC-tr) | does not mention SUB; reads `grpd_1` only where its parameters are groupoids | no |
+| The low-core proof | Core(Y) by SUB-uni for A₀; relative mark via (GRPD-intro-rel); (G-abs); (INV-pt) | yes, at k = 1 only |
+| Case 2 of the relative-mark term (§1.18) | SUB-uni into Core(Y) | yes, at k = 1 |
+
+*Is there a circle? Only at k = 1, and it breaks with the definable core.* Every use in the construction is of the groupoid core or of `grpd_1`. Core(Y) := Y ×_{[I, Y⊗I]} [I, Y⊗I]^♮ is a limit term whose lifting rule is proved without SUB (`groupoid-core.md` §1, the request's "Known"). So:
+- define `grpd_1` as the retract datum over Core_def (s_C : C → Core_def(C), ε inv);
+- restate (GRPD-intro) at k = 1 as Core_def's lifting rule at 1_C;
+- restate the relative mark through the pullback t*Core_def.
+
+Nothing in the low-core proof uses `grpd_k` for k ≥ 2, `linv_p`, or a low-core profile of SUB. So the derivation of the low cores does not depend on SUB once k = 1 is moved to Core_def. This has to be checked line by line in the write-ups; I found no other use.
+
+**2. The intermediate step: SUB shrunk to the k-cores (and π_d).**
+- *What goes.*
+  - Every profile with a finite list of [inv] levels and tail ∅: the low cores, Sub(L; [inv]; ∅) included.
+  - The profile Sub(L; ; inv), which becomes Core_def.
+  - The empty-level profiles stay only as k-cores.
+- *What stays.*
+  - SUB with tail-inv profiles Sub(L; [], …, []; inv), k ≥ 2. They define `grpd_k`.
+  - **Also the single-level profiles π_d**, unless the `linv_p` carrier datum is restated. That datum needs "a d-cell u with u ▹ p_X inv is inv" level by level. The p-low core states it only for cells whose faces below d are also inverted, so it is weaker. Two ways out: keep π_d in SUB; or replace the carrier datum by a relative mark `p linv_p` with an intro rule of (GRPD-intro-rel)'s form, which is a rule, not a former.
+- *Is the kernel simpler?*
+  - Rules: no fewer. SUB's rules are schematic in π. Its profile side condition gets narrower: "π a k-core or a π_d" in place of "π a closed inv profile".
+  - Marks: `linv_p` becomes a datum over an opaque definition. `grpd_1` becomes a datum over a limit term. `grpd_k` for k ≥ 2 is unchanged.
+  - Canonicity rows: SUB's C5⁺ rows cover fewer profiles. The derived terms need no row of their own, since C5⁺ is stated for the unfolded term (spec §1.5).
+  - So the gain is a narrower former and two marks off SUB. It is not a shorter rule list.
+- *Can the opaque definitions carry everything SUB exports?* Mostly yes, with two real costs.
+  - *The lifting rule's premise* is hypothetical: h ∘ α ms_j for a generic j-cell α. An opaque definition takes first-order parameters. The premise can be made first-order. "h passes the low test of cut d" is equivalent to [Dʲ, h] factoring, for each j ≤ d, through FULL's V_j ⊆ [Dʲ, Y], the points whose principal cell is invertible. That is because FULL tests exactly groupoid-parametrised points, and a j-cell of W at a groupoid parameter is such a point of [Dʲ, W]. So ⟨h⟩ is o[h, f_1, …, f_d] with f_j : [Dʲ, W] → V_j over [Dʲ, h]. The user supplies the f_j by FULL-uni, whose premise is the usual binder premise.
+  - *ε_h, (SUB-lift), (SUB-cons), (SUB-η)* are cells with parameters. Their `inv` marks are scheme marks on o[σ], which M_o allows.
+  - *Cost 1: SUB-mark.* SUB-mark concludes (ι ∘ θ) ms_j for **every** cell θ of 𝒦(⊤, Sub). That is a mark on a composite with a variable θ, not on o[σ]. M_o cannot hold it. It can be exported as an opaque *evidence* family, θ ↦ evidence that ι ∘ θ is inv. But the mark judgment then no longer finds it by syntactic match (§2.3). Every consumer must accept inv evidence in place of the mark. The kernel already admits evidence at gap-mark and mix premises (PR 1587, `reviews/mix-evidence-2026-12-22.md`). Whether every reader of an inv mark does, whisker use rules included, has to be checked rule by rule.
+  - *Cost 2: INIT targets.* The target condition allows Sub(F; π) of a sort F because SUB is a limit-type former with a pointwise model (spec §9.3: covariant, preserves limits, accessible). An opaque low core of a sort is built with INIT and a coequaliser, so it is not in the target list. Admitting it needs those three properties as exported lemmas, with proofs for the colimit-built term. No current signature uses a low-core profile in a target, since the carriers use π_d. So this is a loss of generality, not of a current use.
+  - *Not a cost:* the term's size, by Anthony's point.
+
+**3. If the k-cores are also had, what replaces the definitions of `grpd_k` and `linv_p`?**
+- `grpd_k` := the retract datum over the opaque k-core term, as now, with (GRPD-intro) read as that term's lifting rule at 1_C. Its premise is made first-order by FULL, as above.
+- `linv_p` := the retract datum over the opaque p-low core.
+- The carrier datum needs π_d or a relative `linv_p` mark (item 2). With π_d gone, the relative mark is the way.
+- SUB then disappears as a former. What is added: Core_def as a definition, the opaque low-core and k-core terms, evidence families for SUB-mark, and either relative `linv_p` or a term for π_d.
+
+**Recommendation.** Do the intermediate step now. It needs no open result:
+- move `grpd_1` and (GRPD-intro) at k = 1 to Core_def;
+- derive the low cores as opaque definitions;
+- narrow SUB to the k-cores and π_d.
+
+The k-cores wait on r6. Before the spec changes, two checks are needed:
+- that no reader of an inv mark requires the syntactic SUB-mark (Cost 1);
+- a line-by-line pass of `low-cores-higher-cuts.md` and §1.18 for uses of SUB beyond Core.
+
+Owner: this thread. Spec text after both checks.
+
+### 1.25 Two refinements of the SUB plan [2026-12-22, follow-up to §1.24, suggested by the coordinator]
+
+**(A) Exporting SUB-mark as a mark, not as evidence.** The fact to export is: for a low core S := LowCore_p(C) with inclusion ι, every j-cell θ of 𝒦(⊤, S) with 1 ≤ j < p has ι ∘ θ `inv`. Two ways to do it.
+
+*Way 1: a scheme mark on ι (the coordinator's idea).* Declare Pres_J(t : S → L) := ∀ θ a j-cell of 𝒦(⊤, S), j ∈ J. (θ ▹ t) [Inv], and put Pres_{[1,p)} in M_ι. (opq-mark) allows scheme marks, and (S-∀) is a generic rule of the judgment. So each ι ∘ θ gets the mark itself, and no reader has to accept evidence. This works as an interface. It fails in two places:
+1. *Admission.* The body must satisfy |Δ| ⊢ b_ι Pres_J. ∀-clauses have no intro in general (§3.9, (S-∀)). Only Grpd_k and Trunc_n have a one-level generic intro. So Pres_J needs its own (PRES-intro): from a derivation of (θ ▹ t) inv for generic θ, conclude t Pres_J. Its premise at t := ι is the low test at ι, which `low-cores-higher-cuts.md` proves. Its soundness is substitution of the generic θ. Prop. 8.2's collapse argument for Ps uses y composed before t in a Gray tensor. θ ▹ t is a whisker, so that argument does not apply as it stands, but this is not yet checked. The rule replaces SUB-mark, so the rule count does not change.
+2. *Suspension stability.* A scheme must be suspension-stable (§3.9). The clause names the fixed object ⊤, and a suspended copy, whose base is a 2-cell in a hom, has no terminal object to name. The ⊤ cannot be dropped: over a general source W, a j-cell of 𝒦(W, S) has naturality cells one level up, which a low core does not invert.
+
+*Way 2 (recommended): an object mark on S, and a cell reader.* Put `linv_p` in M_S, since (opq-mark) allows object marks. Add the cell reader (OBJ-low): θ a j-cell of 𝒦(⊤, C), C linv_p, 1 ≤ j < p ⟹ θ inv. It is (OBJ-k)'s counterpart and reads the atom as a shortcut. Then ι ∘ θ is a whisker of an inv cell, so it is inv by the closure rules, as a judgment. Object marks are not schemes, so suspension stability does not arise. `linv_p` is already read on C's own cells. Two points remain:
+- *The circle in admission, broken by staging.* `linv_p` is the datum over the low core, so o_S cannot carry it directly: M_o may not mention o. So:
+  1. o₁ := LowCore_p, with no mark;
+  2. `linv_p` := the retract datum over o₁;
+  3. o₂ := o₁ with M = {linv_p}. Its body mark is the datum s : o₁(C) → o₁(o₁(C)), from o₁'s lifting rule at the identity. The premise is that the cells of o₁(C) below level p are inv. That follows from the low test at ι, together with the relative mark "ι grpd_1 relatively" from cut one (§1.18), which reflects inv along ι.
+- *(OBJ-low) is not admissible from the datum.* The admissibility argument for (OBJ-k) (§3.3) uses (SUB-tail) on θ ▹ s_C. For `linv_p` the same step needs exactly the fact being exported, so (OBJ-low) has to be a primitive reader. It is sound by the reading of `linv_p`: in Cat_ω, C's cells below p are invertible. It adds one reader rule. It does not need SUB-mark.
+
+*For the k-cores, nothing is needed.* SUB's k-core profile marks no low level, so SUB-mark says nothing there. (SUB-tail) is the statement "S grpd_k": an object mark, exported by the same staging, and read by (OBJ-k). So Cost 1 of §1.24 shrinks to one reader rule, and only at the low cores.
+
+**(B) Relative `linv_p` in place of the single-level profiles π_d.** This works. It leaves SUB with only the k-cores.
+- *The mark.* "p linv_p (relatively)" on p : S → T reads: a d-cell u of 𝒦(⊤, S) with 1 ≤ d < p is inv as soon as u ▹ p is. That is exactly what the d-th π_d pair of the low-cell datum says (spec §9.3). On an unbased sort it is the absolute mark.
+- *Intro.* (LINV-intro-rel) has (GRPD-intro-rel)'s form, at a fixed source ⊤ and with no (GLB), because lax homs raise dimensions:
+  Γ, α a generic d-cell of 𝒦(⊤, S), β : (α ▹ p)^{inv} ⊢ inverse data for α, for each 1 ≤ d < p ⟹ p linv_p relatively.
+- *Use.* The evidence former rel(p; e) of §3.7, extended to the levels d < p at source ⊤.
+- *Generic model.* The premise is the one the spec already proves for μΔ → B ("Generic model": π_{X,Δ} ∘ u is inv by the use rule, so its Λ is inv by (LAM-inv), and u is joined to Λ by an inv cell). It is now met as (LINV-intro-rel)'s premise, not as SUB-uni's at ⟨π₁⟩.
+- *Semantics.* Conservativity at level d is right orthogonality to the single map Dᵈ → J_d, which inverts the top cell. That map is an epimorphism, so lifts are unique. The models with relative `linv_p` therefore form a small-orthogonality class, and μΔ exists by the same reflectivity argument as for relative `grpd_k`.
+- *A possible gain.* The spec's scope note says that "Sub(X; π) is not a right-strong target, so INIT's directed clause and (INIT-lax) do not cover a `linv_p` carrier with p ≥ 2". With no Sub(X; π_d) entries, that reason is gone. Whether the directed clause then covers these carriers is to be checked.
+- *Cost.* One intro rule and one evidence case. This mirrors relative `grpd_k`.
+
+**Outcome.** With (A) Way 2 and (B), SUB keeps only its k-core profiles. The kernel gains:
+- the staged opaque low cores;
+- (OBJ-low);
+- (LINV-intro-rel) and rel at levels below p;
+- Core_def in place of the groupoid core.
+
+What still needs checking:
+- (OBJ-low)'s soundness reading;
+- the staging step's premise, the cells of o₁(C) below p, at proof level;
+- whether the directed INIT clause covers relative-`linv_p` carriers.
+
+The checks of §1.24 shrink to the line-by-line pass of the low-core write-ups. With Way 2, no reader needs evidence.
+
+### 1.26 The three checks of §1.25 [2026-12-22, sketch]
+
+**1. (OBJ-low) is sound.** The rule says: θ a j-cell of 𝒦(⊤, C), C linv_p, 1 ≤ j < p ⟹ θ inv. In Cat_ω, `C linv_p` means that every cell of C of dimension d, 1 ≤ d < p, is invertible (spec §3.2). A j-cell of 𝒦(⊤, C) is such a cell. So the conclusion holds at every instantiation, since marks are judged at each instantiation of Γ.
+- *Scope.* The rule is stated for 𝒦(⊤, C) only. Over a general source W, a j-cell of 𝒦(W, C) has naturality cells of higher level, which `linv_p` does not invert. For the same reason there is no gap reading at shape inputs, as (OBJ-k) has: a shape input ⟦Dᵏ⟧ raises dimensions.
+- *What it does not touch.* `linv_p`'s other reader, the target clause of `mix(P|Q)`, is unchanged.
+
+**2. The staging premise holds, given cut one.** o₂ := o₁ with M = {linv_p} needs |Δ| ⊢ o₁(C) linv_p. As a datum this is s : o₁(C) → o₁(o₁(C)), from o₁'s lifting rule at 1_{o₁(C)}. Its premise is that 1 passes the low test of cut p − 1: every generic j-cell α of o₁(C), 1 ≤ j < p, is inv (at groupoid parameters, by (GLB)).
+- ι ∘ α is inv: that is the low test at ι, proved in `low-cores-higher-cuts.md`, the fact the lifting rule's soundness rests on.
+- ι reflects inv: "t grpd_1 relatively" for the term's map t = ι (§1.18, via (GRPD-intro-rel) with (GLB)/(GLB-Σ)). So α is inv by rel(ι; e).
+- No circle: cut one's relative mark uses Core_def and (GRPD-intro-rel), not `linv_p` (§1.24 item 1).
+
+**3. The directed INIT clause and relative `linv_p` carriers: half the gain.** The directed clause needs right-strong targets, which preserve the lax cotensors –/⟦Dᵏ⟧ (spec §9.3, (PW)). With the π_d entries gone, the question is whether the relative mark transfers to the pointwise model on A/⟦Dᵏ⟧.
+- *Pseudo part: yes.* A d-cell of the pseudo cotensor has its components as d-cells of X and invertible naturality cells. So it is inv as soon as its components are, and the relative mark holds componentwise.
+- *Lax part: no.* A d-cell of 𝒦(⊤, A/⟦Dᵏ⟧) for the lax cotensor has naturality cells up to level d + k. Relative `linv_p` reflects only below p, so for d + k ≥ p the image being inv does not make the cell inv.
+- *So:* the scope note can be narrowed. A relative-`linv_p` carrier is covered by the directed clause's pseudo cases (PW-rs with pseudo limits). It is not covered by (INIT-lax) or the lax cotensor, for this new reason. The old reason was that Sub(X; π) is not right-strong. This is the (PW-mark) exclusion again ("not the entries of linv_p, p ≥ 2, which A/⟦Dᵏ⟧ need not satisfy"), which now reads as a mark rather than as entries.
+
+**Outcome.** All three checks of §1.25 pass at sketch level, with check 3 a partial gain. The intermediate step can go to the spec as a proposal:
+- Core_def for `grpd_1`;
+- the staged opaque low cores and (OBJ-low);
+- relative `linv_p` with (LINV-intro-rel);
+- SUB narrowed to the k-cores.
+
+What remains before spec text is the line-by-line pass of `low-cores-higher-cuts.md` and §1.18 for uses of SUB beyond Core (§1.24). Owner: this thread.
+
+> **Checked 2026-12-22 (`reviews/sub-narrowing-plan-check-2026-12-22.md`, PR 2232): §§1.24–1.27 do not pass as a spec plan.** No circle was found, (T-hom-pt) and (DESC-tr) included. (OBJ-low) and (LINV-intro-rel) are sound, the latter with its hypothesis written as a telescope. But: (1) Core_def needs (MIX-refl) and (MIX-iso) (§1.6), which the spec lacks and the plan did not count; (2) Core_def breaks `grpd_1` on INIT sorts, since s_X's target Core_def(X) contains X ⊗ I, which `lim` excludes; (3) the kernel grows (one rule out; four rules, a `rel` case and a primitive relative mark in). **The check proposes a smaller change instead (§4 there, unchecked):** define `linv_p` through FULL, with V_d(C) := Full([⟦Dᵈ⟧, C]; θ. θ inv) and a section of V_d(C) → [⟦Dᵈ⟧, C] for each 1 ≤ d < p (relative to the base); intro FULL-uni, reader (FULL-mark) with (S-conj), one `lim` clause for V_d. Then SUB is cut to the k-cores with k ≥ 1, keeping the core, and SUB-mark goes; no low cores, staging or DESC^v. The intermediate step of §§1.24–1.27 is superseded by that proposal if its reading passes; the spec change is then this thread's. §5 there: the marks do not need the k-cores (cotensor datum, `grpd-datum.md` §7.1.4); only (O-colim) and (O-init-g) at k ≥ 2 still use them.
+
+### 1.27 Line-by-line pass: SUB in the low-core proofs [2026-12-22]
+
+I went through §1.18 and `low-cores-higher-cuts.md` for every use of SUB, of a mark defined through SUB, and of a rule whose premise reads such a mark.
+
+| Place | Use | After the intermediate step |
+|---|---|---|
+| §1.18 (E), second repair | SUB-uni into Core(Y) | Core_def's lifting rule |
+| §1.18 case 2 of the relative mark | "U grpd_1, so SUB-uni puts t f_s through Core(Y)" | grpd_1 over Core_def, then Core_def's lifting rule |
+| (GLB), (GLB-Σ) | premise U grpd_1 | grpd_1 over Core_def |
+| (G-abs) (spec §6) | premise G grpd_1 | grpd_1 over Core_def |
+| (GRPD-intro-rel) | concludes a relative mark read through rel(p; e) | unchanged: no SUB in its statement or use |
+| (LIFT-inv) at SUB's β̄, ē | not used by the low-core proofs | n/a |
+| `low-cores-higher-cuts.md` | no direct use; it builds on §1.18, (G-abs), (INV-pt), DJ_L, FULL and INIT; line 140 only names the SUB profiles it replaces | unchanged |
+
+No proof uses `grpd_k` for k ≥ 2, `linv_p`, or a SUB profile other than the groupoid core. **So the intermediate step of §§1.24–1.26 is complete at sketch level.** What Core_def has to supply is SUB-uni's interface at the profile `; inv`: the factorisation ⟨h⟩ with ε_h, and the cell clauses (SUB-lift), (SUB-cons) and (SUB-η). §1 gives these from the limit-term definition. Their export as opaque definitions follows §1.24 item 2, with the lifting premise made first-order by FULL at V_1.
+
+*Next.* A spec proposal for the intermediate step (chapters 3, 6 and 9 and the kernel summary), and the matching Agda/Rocq work under standard 9. That work goes to "Move the formalization to Rocq". Owner of the proposal: this thread.
+
+### 1.28 Three kernels compared: (EQ-pt) without SUB, (EQ-pt) with SUB's core, and the FULL-based shrink [2026-12-22; plan, counts honest per the PR 2232 check]
+
+*Inputs.*
+- (EQ-pt): `collage-rule.md` §§0, 5 (PR 2248, under check).
+- The FULL-based shrink: `reviews/sub-narrowing-plan-check-2026-12-22.md` §4 (PR 2232, reading under way).
+- The cotensor datum for `grpd_k`: `grpd-datum.md` §7.1.4, checked relative to Lemma F.
+
+All three kernels share the FULL-based `linv_p`: V_d(C) := Full([⟦Dᵈ⟧, C]; θ. θ inv), with sections s_d and a single `lim` clause for V_d. None of them needs a low core as an object.
+
+**K_C — the present kernel with the FULL-based shrink (no (EQ-pt)).**
+- SUB is cut to the k-cores, k ≥ 1, the groupoid core included. SUB-mark goes, and the side condition becomes one number.
+- `grpd_k` stays the retract datum over SUB's k-core. `grpd_1` on INIT sorts is unchanged.
+- (O-colim) and (O-init-g) work at every k, by SUB.
+
+**K_B — (EQ-pt), with SUB kept only for the groupoid core.**
+- SUB has the single profile `; inv`, and SUB-mark goes.
+- `grpd_1` stays the SUB datum, so INIT sorts are unchanged.
+- `grpd_k` for k ≥ 2 becomes the cotensor datum s : [Dᵏ, X] → [Dᵏ⁻¹, X], d ∘ s ≅ 1. Its target is `lim`. (GRPD-intro) and the last step of (T-hom-pt) meet it directly.
+- (O-colim) and (O-init-g) at k ≥ 2 lift into the k-cores T_k. T_k exists with its lifting rule by (D)^k from (EQ-pt), with closure and monicity as checked sketches. The T_k become opaque definitions, one per numeral k.
+- (INV-pt) is derived from (EQ-pt). So the clause "(FULL-mark) at maps" goes. This is written for 1-cells; for k ≥ 2 it is expected but not written (`collage-rule.md` §5).
+
+**K_A — (EQ-pt) and no SUB.**
+- `grpd_k`, k ≥ 1, are all cotensor data. At k = 1 this is s : [D¹, X] → X with d ∘ s ≅ 1. It repairs `grpd_1` on INIT sorts, because the target X is `lim` (PR 2232 §3(b)).
+- The groupoid core becomes the limit term Core_def. Its factorisation needs no new rule. But SUB-η needs (MIX-iso), and SUB-tail ("cells into the core are inv") needs (MIX-refl) and (MIX-iso) (§1.6). **Neither is in the spec.** Possibly (EQ-pt) gives them: SUB-tail at a cell between maps into Core_def is a pointwise question, and (INV-pt) follows from (EQ-pt) for pseudo cells. But tail cells may be lax, and I have no proof. So K_A needs either the two MIX rules or that derivation.
+- (O-colim) at k = 1 uses Core_def's rule; at k ≥ 2 it uses T_k as in K_B.
+
+**Counts.** "Now" is the present spec.
+
+| | Now | K_C | K_B | K_A |
+|---|---|---|---|---|
+| SUB | 6 rules, any inv profile | 5 rules, profiles k-cores k ≥ 1 | 5 rules, one profile (core) | none |
+| New primitive rules | – | none | (EQ-pt); the gap reading of (OBJ-k), k ≥ 2, kept as a clause (§1.30) | (EQ-pt); the same clause. (MIX-refl), (MIX-iso) are derived (PR 2275) |
+| Rules that go | – | SUB-mark | SUB-mark; "(FULL-mark) at maps" (k = 1 written, k ≥ 2 expected) | all of SUB; "(FULL-mark) at maps" as in K_B |
+| `grpd_1` | SUB datum | SUB datum | SUB datum | cotensor datum (k = 1) |
+| `grpd_k`, k ≥ 2 | SUB datum | SUB datum | cotensor datum | cotensor datum |
+| `linv_p` | SUB low cores | FULL V_d | FULL V_d | FULL V_d |
+| Object marks with a primitive use | 1 (relative `grpd_k`) | 1 | 1 | 1 |
+| `lim` clauses | Sub(F; π) | Sub(F; k-core), V_d | Sub(F; core), V_d | V_d; INIT sorts with `grpd_1` change their signature to the cotensor datum |
+| Canonicity rows | SUB (all profiles), FULL, INIT | SUB (k-cores), FULL, INIT | SUB (core), FULL, INIT, (EQ-pt) (a mark row, sketch) | FULL, INIT, (EQ-pt); Core_def's cell rules need rows if they are new rules |
+| Derived terms needing their own proofs | – | – | T_k, k ≥ 2: closure and monicity are checked sketches | T_k as in K_B, plus Core_def's η and tail |
+
+Opaque definitions need no rows of their own: C5⁺ is stated for the unfolded term (spec §1.5).
+
+**What each can do that the others can't.**
+- *Only K_A and K_B.*
+  - Density (D)^k at every finite k, and (EF) for every object, including those with non-invertible cells at every level, which no form of SUB reaches.
+  - (COLL): maps into cones, suspensions and collages by their values on the fibres and the crossing arrows, and profunctors X ⇸ Y equivalent to objects over I.
+  - Pointwise detection of invertibility, (INV-pt), as a consequence, so FULL loses its clause at maps.
+- *Only K_C (and the present kernel).*
+  - The k-cores for all k by one schematic rule, each with SUB's own cell rules (SUB-lift, SUB-cons) and canonicity row. In K_A and K_B, T_k is a separate term for each numeral, whose cell rules are derived from INIT, Q and the lifting rule.
+  - There is no new primitive assumption, and none whose soundness is still being checked.
+- *K_B over K_A.* It needs no MIX rules and no change to INIT signatures, and it keeps the groupoid core as a former with its tail rule (`grpd_1` everywhere reads it).
+- *K_A over K_B.* There is no SUB at all. Every invertibility mark is a datum over limits, FULL and INIT.
+- *Shared limits.* None gives a directed J beyond DJ_L (`collage-rule.md` §5). The scope note for (INIT-lax) stays in all three (§1.26 item 3).
+
+**Recommendation.**
+1. Take K_C first, if the FULL-based shrink passes its reading. It needs nothing open.
+2. Take K_B next, if (EQ-pt) passes its check. It adds one rule and removes two (SUB's k ≥ 2 profiles, as one side condition, and FULL's clause at maps). It also gives density.
+3. Take K_A only if (EQ-pt) is shown to give SUB-η and SUB-tail for Core_def, or if (MIX-refl) and (MIX-iso) are wanted for their own sake. Until then K_A trades the core's 5 rules for 2 or 3 new ones plus an INIT signature change.
+
+Owner of the spec side: this thread, once the checks pass. The matching formalization goes to "Move the formalization to Rocq" (standard 9).
+
+### 1.29 After the checks: the FULL-based shrink's gap, K_A's MIX rules derived, and the K_B spec draft [2026-12-22]
+
+*The FULL-based shrink* (`reviews/sub-narrowing-section4-check-2026-12-22.md`, PR 2260). The rules are right. Do not cut SUB's finite profiles yet.
+- **G1.** (T-init) for a free sort marked `linv_p` (`truncation-of-initial-models.md` §2(d)) uses the p-low core as a model in a retract argument, and V_d has no such object. Repair candidate: §3's explicit μΔ° with `linv_p` closure lemmas for ×, ∐ and nested μ. Until then the π_d profiles stay. Owner: this thread.
+- **P1.** "Sub(–; π) preserves limits" holds only for pseudo limits; lax cotensors are a counterexample. Not a regression. Fixed in spec §9.3's wording by the K_B draft.
+- `Binder/Sub` encodes every profile, so after a narrowing it encodes a superset. Noted in spec §6.9's status.
+
+So K_C, as planned in §1.28, waits on G1 too: both K_C and K_B move `linv_p` to V_d.
+
+*K_A's MIX rules* (`collage-rule.md` §8, PR 2264, argued by hand, **unchecked**). (MIX-refl) and (MIX-iso) are derivable, at evidence, from (×-out), DESC₀ and DJ_L, using none of (EQ-pt), (INV-pt), FULL, SUB and `grpd_1`. A gap mark is eliminated by (×-out): a marked map factors through W × I, where the mixed cell of θ and e is degenerate in both projections. SUB-η comes from (SUB-cons) (§8.3 there). The tail is exported by applying it once to the universal arrow of Core(Y), which gives Core(Y) the cotensor datum for `grpd_1`. This answers the question of §1.28: K_A needs no new mark rule besides (EQ-pt). Its remaining costs are the change of `grpd_1` on INIT sorts and Lemma F (`grpd-datum.md` §7.1.4) for the levels above 1; the case of a shape input in another gap is only indicated. §1.28's row "New primitive rules" for K_A becomes "(EQ-pt)", pending the check of §8. Its §5 also confirms that SUB's k-cores are not known to give density.
+
+**Revised order.** K_B and K_A now differ only in the core: K_B keeps SUB's core with its 5 rules; K_A replaces it by Core_def with derived rules, at the cost of the INIT signature change. All three kernels wait on G1 for `linv_p`. The K_B spec text is drafted (below), because it is the one whose every step is checked or a checked sketch; the K_A text follows once §8 is checked.
+
+*The K_B spec draft.* Spec ch. 3 §3.3 gains (EQ-pt) with the four additions of `reviews/eq-pt-check-2026-12-22.md` (tower scope, lax cotensor, canonicity row, no corecursive certificate in the evidence) and a statement that it may make the kernel stronger; (INV-pt) is re-derived from it; "(FULL-mark) at maps" is removed and stated as derived; ch. 6 §6.9 states that the k-cores T_k are expected to be derivable from (EQ-pt), to be exported once their bodies are written, with their status stated plainly (amended after the reading by "Verify coherence for homwise Steiner diagrams": SUB's k-cores are not known to give (D)^k even at finite k; the evidence head carries the cell e, eqpt(v; e₁; w. (j, e, e₂)), in ch. 3's grammar and destructor list), and the planned narrowing of SUB to the core with its three preconditions and owners; ch. 9 says pseudo limits; the kernel sheet follows. SUB's profiles are unchanged until G1 and the cotensor datum land.
+
+*The planned narrowing of SUB to the core (K_B; superseded as the target by K_A, §1.30, but its preconditions 1 and 2 are shared)*, kept out of the spec until it is in force: Once the derived k-cores carry every use of SUB's k-core profiles, SUB keeps only the profile `; inv`. Preconditions, each with its owner:
+1. `grpd_k` for k ≥ 2 moves from the retract datum over Sub(C; [], …, []; inv) to the cotensor datum s : [Dᵏ, X] → [Dᵏ⁻¹, X], d ∘ s ≅ 1 (`notes/grpd-datum.md` §7.1.4). Owner: "Derive groupoid marks from the core".
+2. `linv_p` moves to the FULL datum over V_d(C) := Full([⟦Dᵈ⟧, C]; θ. θ inv) (`notes/reviews/sub-narrowing-plan-check-2026-12-22.md` §4, checked in `notes/reviews/sub-narrowing-section4-check-2026-12-22.md`). Its gap G1, (T-init) for a free `linv_p` sort, which uses the p-low core as a model, must be closed first; and chapter 9's "preserves limits" for Sub(–; π) and V_d must say *pseudo* limits (P1). Owner: this thread.
+3. (O-colim) and (O-init-g) at k ≥ 2 are restated through T_k.
+
+Until all three hold, SUB's rules above stand unchanged.
+
+### 1.30 K_A is the target: no SUB at all [2026-12-22; after `reviews/core-without-sub-check-2026-12-22.md`, PR 2275]
+
+*The check.* `collage-rule.md` §8 holds after four repairs, which the review writes out (§§2–4 there). Core(Y) := Core_def needs no new mark rule: (SUB-cons), (SUB-η) and (SUB-tail), at the last gap and at inner gaps, follow for cells of every level and lax families over any object, from (×-out), marked evaluation, `conj`, the target clause, DESC₀, DESC₁ and (FIB-tr). Nothing used rests on SUB, (EQ-pt), (INV-pt) or FULL, and there is no circularity. (OBJ-1) at all levels and all gaps is derivable from the cotensor datum s : [I, G] → G, by the short route of the review's §5 (no Lemma F at k = 1).
+
+*The one condition, shared by K_A and K_B.* For k ≥ 2, the gap reading of (OBJ-k) (cells of level ≥ k of a `grpd_k` object are `inv` at a shape input in an inner gap) is derived today from (SUB-tail) at every gap through SUB's k-cores (`grpd-datum.md` §3.3). Once those go, it is kept as a primitive clause of the mark judgment. It is sound, because Cat_{k−1} is an exponential ideal for both Gray homs, and it costs no former and no new text in spec §8.1. A derivation by (EQ-pt) is attempted by "Derive groupoid marks from the core".
+
+**K_A against K_B**, with the condition counted in both.
+
+| | K_B: (EQ-pt), SUB for the core | K_A: (EQ-pt), no SUB |
+|---|---|---|
+| Binding formers | BREP, FULL, SUB | BREP, FULL |
+| Primitive rules for the core | SUB-form, -uni, -lift, -cons, -tail (5), plus SUB-mark gone | none: Core_def is a limit term, an opaque definition; its five rules are derived (PR 2264 §8 with PR 2275's repairs) |
+| New primitive rules | (EQ-pt); the gap clause | (EQ-pt); the gap clause |
+| `grpd_1` | retract datum over Sub(C; ; inv) | cotensor datum s : [D¹, C] → C, d ∘ s ≅ 1 |
+| `grpd_k`, k ≥ 2 | cotensor datum | cotensor datum |
+| `linv_p` | V_d (needs G1) | V_d (needs G1) |
+| INIT sorts marked `grpd_1` | unchanged | signature uses the cotensor datum; its target X is `lim`, which repairs the PR 2232 §3(b) defect rather than adding one |
+| `lim` clauses | Sub(F; core), V_d | V_d |
+| Canonicity rows | SUB (core), FULL, INIT, (EQ-pt) | FULL, INIT, (EQ-pt) |
+| Object marks with a primitive use | 1 (relative `grpd_k`) | 1 |
+| Soundness rows to argue | SUB's, (EQ-pt)'s | (EQ-pt)'s; Core_def's rules are derivations, sound with the rules they use |
+
+*What each can do.*
+- The same objects and the same marks: Core(Y) has the same universal property in both, and in both `grpd_1` objects have the same cells inverted at every gap.
+- *In K_B* "a cell into the core is `inv`" is a judgment by (SUB-tail), found by a syntactic match at each occurrence of Sub.
+- *In K_A* it is evidence at first. Applied once to the universal arrow of Core(Y), the tail gives Core(Y) the `grpd_1` datum as an object mark. From then on (OBJ-1) reads every cell into Core(Y) by the judgment, as for any `grpd_1` object. So in practice the two are level.
+- *Example.* For θ : f ⇒ g in 𝒦(X, Core(Y)), K_B concludes θ inv by (SUB-tail). K_A concludes Core(Y) grpd_1 once, by the exported datum, and then θ inv by (OBJ-1). Both conclusions are bare judgments.
+- *Only K_B:* the core's cell rules are primitive, so they need no proof, but they need a soundness and canonicity row.
+- *Only K_A:* one former fewer, five rules fewer, one `lim` clause and one canonicity row fewer, and every invertibility mark is a datum over limits, FULL and INIT.
+
+**Decision.** K_A comes out ahead, so it is the target (the coordinator's criterion: ahead or level, and one former fewer is a gain in itself). K_B is not pursued as a separate spec state. PR 2272, merged, contains only what both share: (EQ-pt), (INV-pt) from it, the removal of FULL's clause at maps, the k-cores from (EQ-pt), and "pseudo limits". G1 is needed by K_A too, since without SUB there is no low core, so its repair goes on (below).
+
+**Preconditions for the K_A spec change, each with its owner.**
+1. The repairs of PR 2275 §§2–4 written into `collage-rule.md` §8. Owner: "Verify the repaired inner interchange proof".
+2. `grpd_1` as the cotensor datum, with the short proof of PR 2275 §5 recorded in `grpd-datum.md`; `grpd_k`, k ≥ 2, as the cotensor datum; the gap clause kept, and its derivation attempted. Owner: "Derive groupoid marks from the core".
+3. (O-colim) and (O-init-g) at every k without SUB-uni. *Update 2026-12-22:* the k = 1 row is in `grpd-k-cotensor.md` §9 (PR 2297): the datum is s_C : [I, C] → C, Option A's Sub entries go, and the gap clause (OBJ-gap) is needed only at k ≥ 3. (O-colim) needs no T_k at any k (§1.31). Item G, the (GLB) form of the premise, now covers every k; its owner is "Derive groupoid marks from the core". At k = 1 they use Core_def's rule. At k ≥ 2 they go through T_k, whose bodies are not yet written as kernel terms, or directly from the cotensor datum if a route is found. T_k's bodies: this thread. A direct route: "Derive groupoid marks from the core", with the clauses of item 2.
+4. `linv_p` through V_d, with G1 closed: Lemma V below, by this thread, then an independent check.
+5. The spec text: Core(Y) as the opaque definition Core_def with its derived rules in ch. 6 §6.9 (replacing SUB), the datum change in ch. 3 §3.2 and ch. 9 §9.3, the gap clause in ch. 3, and the kernel sheet. Owner: this thread, written once items 1, 2 and 4 are in.
+6. Formalization: the Rocq kernel gets no SUB former. Owner: "Move the formalization to Rocq", with "Prove SUB's binder laws", which is told.
+
+**Lemma V (repair of G1)** [in-house, 2026-12-22, argument level; checked: CORRECT WITH PRECISIONS P1–P4, applied (`reviews/lemma-v-check-2026-12-22.md`, PR 2276)]. Let Δ be a signature of `truncation-of-initial-models.md` §1, with a free sort marked `linv_p`, so that every parameter and capped sort it depends on carries `linv_p`. Let Δ° drop the marks on free sorts, X := μΔ°, and 1 ≤ d < p. Then ι : V_d(X) → [⟦Dᵈ⟧, X] has a section g with an `inv` cell ι g ≅ 1. This is the `linv_p` datum for X, with s_d := g. It uses no SUB and no (EQ-pt).
+
+*Proof.* After the reductions (a)–(c) of §4 there (nested μ, capped sorts as the parameter Q₀, `inv` operations through F_k), X is the initial algebra of a polynomial S(Y) = ∐_j A_j × Y^{k_j}, with parameters carrying `linv_p`. F_k is `trunc 0`, so it carries `linv_p` by the entailment from `grpd_1`, and Q₀ carries it by the condition of §1. The datum transports along the equivalences of the reductions, since V_d is functorial and FULL is invariant. Take one sort first. Write L := [⟦Dᵈ⟧, X] and V := V_d(X).
+1. *L is a fixed point.* [⟦Dᵈ⟧, –] preserves finite products, being a limit. It also preserves finite coproducts: a cell W ⊗ Dᵈ → A ⊔ B splits along a splitting of W, since Dᵈ is connected (spec §9.0, row T-coprod; the same step as §3 step 1 there). With Lambek, a_L : S_L(L) ≃ L, where S_L(Y) := ∐_j [⟦Dᵈ⟧, A_j] × Y^{k_j}.
+2. *A height.* ht : L → ℕ is the 0-source src : L → X followed by the height h of X. Two facts give Lemma F's recursion (P1): src is natural in the coefficient, and src commutes with step 1's product and coproduct comparisons (the coproduct one through the copairing of the [⟦Dᵈ⟧, in]). So ht ∘ a_L ≅ h ∘ a_X ∘ S(src), which is max(1 + ht(l_i)). Only restriction along the 0-point enters, so laxness of the d-cells does not matter.
+3. *V is an S_L-algebra over ι.* On each summand [⟦Dᵈ⟧, A_j] × V^{k_j} separately, as in §4(d), apply FULL-uni to a_L ∘ S_L(ι). Its premise is judged at a generic point w. The first component π₀ w is a d-cell of A_j, which is `inv` because A_j carries `linv_p` and d < p (the reader of the V_d datum). The others are ι π_i w, which are `inv` by (FULL-mark) at points. The tuple is `inv` by (LIFT-inv) for the product, and its whisker by the operation a_j is `inv`. Copairing gives b : S_L(V) → V with ε : ι b ≅ a_L S_L(ι).
+4. *Recursion into V.* Put Y := V ⊔ ⊤, and extend b to b_⊥ : S_L(Y) → Y, equal to b on V-arguments and ⊥ otherwise, by (U-⊔). Let Φ_V(f) := b_⊥ ∘ S_L(f) ∘ a_L⁻¹ on L\Y, and let r_V : ℕ → L\Y be given by INIT, with r_V(0) ≅ ⊥ and r_V ∘ s ≅ Φ_V ∘ r_V. Do the same with Y′ := L ⊔ ⊤ and a_L, which gives r_L. By Lemma F steps 3–4 at h = 1, r_L(m) ≅ q_1(–, m), which is l where lt(ht(l), m) and ⊥ elsewhere.
+5. *Comparison.* ι ⊔ 1 : Y → Y′ intertwines b_⊥ with (a_L)_⊥, up to ε. So postcomposition with it intertwines Φ_V with Φ_L, and by INIT-J2 for ℕ, (ι ⊔ 1) ∘ r_V ≅ r_L ≅ q_1.
+6. *Diagonal.* Restrict along (1, s ∘ ht) : L → L × ℕ. This gives g_⊥ : L → Y with (ι ⊔ 1) g_⊥ ≅ in_L, since lt(ht(l), s(ht(l))) is true. By DESC over ⊤ ⊔ ⊤ (coproducts are disjoint and universal, T-coprod, with ∅ strict), the pullback of in_L along ι ⊔ 1 is in_V (P4). So g_⊥ factors as in_V ∘ g, and ι g ≅ 1_L because in_L is full and mono (Prop. U). ∎
+
+For several sorts, use ∏_i L_i\Y_i as in Lemma F. **The recursion runs jointly over the dependence closure D of the marked sort** (P2): all free sorts it depends on, directly or through other sorts, including unmarked ones, which §1 does not require to carry the mark. Example: X `linv_2` with e : Z → X and b : B → Z, Z unmarked; step 3 for X needs V_1(Z). Every parameter and capped sort below D carries `linv_p` by §1's "through other sorts" clause, so the joint run works and gives the datum on every sort of D. Then μΔ° carries `linv_p`, so it is a model of Δ, and the rest of §4(d) is unchanged.
+
+*Why this avoids the obstacle of PR 2260.* The check said initiality only gives X → V_d(X), which sends points to degenerate cells. Lemma V does not use initiality of X against V. It uses Lemma F's bounded recursion on the fixed point L = [⟦Dᵈ⟧, X] itself. L is not known to be initial, but it has a height, and that is all the recursion needs.
+
+*Uses.* INIT for ℕ and the height, (U-⊔), T-coprod, Prop. U, FULL-uni, (FULL-mark) at points, (LIFT-inv), and Lemma F steps 3–4, which are machine-checked in `Descent/TInitDerived`. It does not use SUB, (EQ-pt), or preservation of coproducts by V_d.
+
+*Inputs it uses in K_A* (P3). (i) ℕ `grpd_1` and §9.6's source clause (Lemma F step 3), and F_k `trunc 0`: these are precondition 3 at k = 1. (ii) `grpd_1` ⇒ `linv_p` for F_k: the spec states it through SUB-uni; over FULL it is FULL-uni at 1 on [⟦Dᵈ⟧, C], with its premise given by (OBJ-1). (iii) Q₀'s `linv_p`, the generic-model datum of spec §9.3, stated there over Sub(X; π_d): it needs the same premise fed to FULL-uni. (ii) and (iii) are part of the spec text (precondition 5).
+
+*Out of scope.* Sorts over a base. The relative low-cell datum needs a V_d form with source X ×_B V_d(B), written in the §9.3 rewrite (precondition 5).
+
+**So G1 is closed at argument level, given precondition 3 at k = 1.**
+
+### 1.31 The k-cores T_k as kernel terms [2026-12-22; definitions, for the proof by "Check the strict inner interchange proof"]
+
+These are the bodies of the opaque definitions that spec ch. 6 §6.9 ("k-cores from (EQ-pt)") says are to be written. They are the term of `reviews/k-core-monicity-2026-12-22.md` §3 (r6's T), in the entry forms of spec §9.3 (SORT, OP, CELL) and the colimits of §6.3. There is one definition for each numeral k, in the context (Y : ⋆), defined by recursion on k at the meta level. I = ⟦D¹⟧ throughout.
+
+**k = 1.** T_1(Y) := Core(Y), with t_1 := ι : Core(Y) → Y. In K_A this is Core_def (PR 2264 §8, repaired in PR 2280).
+
+**k ≥ 2.** Put:
+1. *Points.* C := T_1(Y) and c := t_1 : C → Y.
+2. *Arrows between points.* H := (C × C) ×_{Y × Y} [I, Y], the pseudo pullback of c × c along (s, t) : [I, Y] → Y × Y. It is `lim`. Its projections are h₀, h₁ : H → C and ℓ : H → [I, Y], with the pullback's `inv` cells β₀ : c h₀ ≅ s ℓ and β₁ : c h₁ ≅ t ℓ.
+3. *Their (k − 1)-core.* K := T_{k−1}(H), with t_K := t_{k−1} : K → H. It is an absolute core: H lies over the groupoid C × C, and the definition at k − 1 is applied to H as an object.
+4. *The graded object.* X := μΔ_k, with Δ_k the following context. It has one sort over B := ℕ × Y and five entries. Write p = (g, y) : X → ℕ × Y.
+
+       (SORT)  X : ⋆ over ℕ × Y
+       (OP)    j : C → X                        over (0 ∘ !, c)                                     grade 0, the points
+       (OP)    e : (K, I ▸ X)                    over (0 ∘ !, ev ∘ (ℓ t_K, 1_I))                     grade 0, the arrows
+       (CELL)  e₀ : e(–, 0) ⇒ j h₀ t_K   inv     over (1, β₀⁻ ▹ t_K)                                 the ends collapsed onto C
+       (CELL)  e₁ : e(–, 1) ⇒ j h₁ t_K   inv     over (1, β₁⁻ ▹ t_K)
+       (OP)    i : X → X                         over s × 1_Y                                        the shift
+       (CELL)  κ : i π₁ ⇒ i π₂   inv,  on X ×_{ℕ×Y} X   over the pullback's cell, whiskered by s × 1   the kernel pair contracted
+
+   - ev : ([I, Y], I ▸ Y) is the evaluation of the lax cotensor. e is a multimap with the shape input I, which an (OP) allows, with S the tensor of its inputs.
+   - The sources C, K ⊗ I, X and X ×_{ℕ×Y} X are `acc`. The target is X over a `lim` base. Each `inv` mark has an `inv` base part: β₀⁻, β₁⁻ and the pullback's cell are invertible.
+   - The sort X is unmarked. The constructors j, e, e₀, e₁ make A, "K ⊗ I with its ends collapsed onto C", at grade 0, without a separate pushout. This is A of the monicity review, built from its cocone entries.
+5. *The core.* T_k(Y) := colim^{ps}(1_X, i), the pseudo coequaliser: one leg q : X → T_k(Y) and an `inv` cell q ⇒ q i, in the cocone form of §6.3. Then t_k : T_k(Y) → Y is couni at the cocone (y, y°), where y = π_Y ∘ p and y° : y ≅ y i comes from i° and π_Y ∘ (s × 1) = π_Y.
+
+**What is claimed, and is to be proved** (by "Check the strict inner interchange proof", in the kernel with (EQ-pt) and without SUB):
+- (i) *t_k is monic* (the monicity review §3, Steps 1–5).
+- (ii) *t_k passes H_k*: its cells at levels ≥ k are `inv`. This is closure, `k-test-closure.md`.
+- (iii) *The lifting rule.* Every h : W → Y whose cells at levels ≥ k are `inv` factors through t_k, essentially uniquely. This is (D)^k from (EQ-pt) (`reviews/eq-pt-check-2026-12-22.md` §6) with Proposition 2 of `k-core-by-homs.md` §2.
+
+*Choices to agree.*
+- The pullback in item 2 is the pseudo one. Its cells are `inv`, so H's points are arrows between core points up to invertible cells at the ends.
+- K enters through the multimap e, and not through an object K ⊗ I, because ⊗ is not an object former.
+- The comparison κ is a (CELL) on the kernel pair over ℕ × Y, with base part the pullback's cell. No cell constructor at higher levels is added: the monicity review says none is needed.
+- Grades: j and e at 0, and i adds 1. T_k's homs are computed by Q(H_n) ≃ K_{xy} (monicity review, Step 1).
+
+- (iv) *T_k(Y) is `grpd_k`* (raised by "Derive groupoid marks from the core", 2026-12-22), for the route of (O-init-g) through T_k. As a property this is (ii) read at T_k's own cells. The datum is then (GRPD-intro) at T_k(Y), whose premise is that property at a generic cell.
+
+*(O-colim) needs no T_k.* The closure theorem of `k-test-closure.md`, applied to h := 1_L, is exactly the premise of (GRPD-intro), so (O-colim) holds at every k without T_k (`grpd-k-cotensor.md` §9). Only (O-init-g) at k ≥ 2 may still use T_k.
+
+If the proof needs a different term, the proof's term replaces this one here, and the change is recorded.
+
+**2026-12-22: proved on paper for this term, unchanged** (`k-core-theorem.md`, all four claims, by induction on k; argument level, not yet independently checked).
+
+### 1.32 What the partial r6 answer changes for the kernel without SUB [2026-12-22; answer in `conjectures/outbox/invertibility-cores-exactness-r6-*.md`, overview `-density.md`; under check by "Check kernel derivations and research answers"]
+
+The answer is partial: density at level 3, a derivation of (COLL) from the eight items, and a countermodel are all still open. So **(EQ-pt) is still needed** and K_A is unchanged. Its three results bear on the plan as follows.
+
+1. **(COLL) in the coinductive ambient, in every dimension** (`-collage.md`). This is a second proof of `collage-rule.md` §2. It goes through free bimodules and a free resolution instead of straightening, and it covers preservation in both variables through the whole hom tower. It also addresses the cell case that §2 leaves "not claimed": that triples for k-cells are the same as preserving maps of the crossing objects. So the soundness of (COLL), and of (EQ-pt) by §4 there, in the coinductive model (F1's first half) now has two independent routes. *Effect:* it strengthens the soundness argument and changes no rule. Once checked, cite it in §2 there. Owner of that edit: "Verify the repaired inner interchange proof", which owns `collage-rule.md`.
+2. **Pushouts of sources** (`-crossings.md`). With fixed endpoints, a pseudo pushout over I gives a pushout of crossing objects in both categories of fibrations, from the existing rules (representation (A) and descent). So (COLL) for a fixed target is stable under such pushouts of sources. *Effect, a sharper target for a derivation.* A derivation of (COLL) from the other rules, and so of (EQ-pt), needs only the generating sources. The answer shows that the smallest one, two points with crossing Q = I and a non-invertible generating comparison, is exactly where its method stops. This is r6's fallback case (i), now isolated as the one obstruction for finite sources. It does not replace (EQ-pt), because a general source is not a finite pushout of generators. Per standard 1 this is worth an attempt: is (EQ-pt) equivalent to (COLL) at that single source together with a colimit-presentation rule? Owner: "Verify the repaired inner interchange proof" (owner of `collage-rule.md`, assigned 2026-12-22).
+3. **Low cores** (`-homs.md`, `-prisms.md`, `-lifting.md`, for the earlier version of the question). These give full proofs of the lifting rule for the low-core term, an alternative to the independent in-house calculation. K_A does not use low cores, since `linv_p` goes through V_d with Lemma V (§1.30). So nothing changes. The proofs give a second route for `linv_p` if Lemma V's inputs ever fail.
+
+*Check* (`reviews/cores-r6-partial-answer-check-2026-12-22.md`, PR 2316). Item 1 is right in outline but **not yet a proof in every dimension**: the induction "the same calculation one hom lower" is never set up. It needs a lemma that the fibred hom of D(K) at two points is again a double comma of hom-level data, with the variance reversed, and that the second free extension restricts to it (C1). The same lemma is needed for H(FK) ≃ D(K) at higher levels (C2). Item 2 is correct, relative to its cited lemmas; (A)'s naturality in K should be stated. Item 3's steps hold. So, for item 1, cite it in `collage-rule.md` §2 only once C1–C2 are done. C1–C2 is an ambient calculation that can be done in house. Owner: this thread, ledger S90. *Written:* `coll-ambient-homs.md` (Lemma H, homs of a general double comma; Proposition P, the induction). Checked: correct with one fix (the legs alternate, D and its mirror), applied; the review's orientation-free Lemma C is the proof kept, read independently here and correct (`coll-ambient-homs.md`). C1–C2 closed; the owner of `collage-rule.md` is told to cite it in §2 with the cell case.
+
+**Also settled since §1.31.** (O-colim) and (O-init-g) at every k use the closure route at h := 1_L, so they do not use T_k (`grpd-k-cotensor.md` §9, checked in PR 2302 with fixes in PR 2305). No rule reads T_k. The k-cores T_k are terms with a theorem (`k-core-theorem.md`, PR 2300, under check by "Build comparison cells for closed binders"), and the kernel needs them for nothing. Kept as rules in K_A: (OBJ-gap) at k ≥ 3 and the (GLB) form of (GRPD-intro), which `k-core-closure.md` §3 (K1) uses at every k ≥ 2. Theorem GT of `reviews/grpd-k-cotensor-check-2026-12-22.md` would derive both. It is unchecked, and its check has been requested from the coordinator.
 
 ## 2. The former SUB
 
@@ -780,3 +1339,40 @@ Independent honesty review (2026-12-16): PASS WITH FIXES, applied (closure field
 Not encoded here: the ω-dimensional statement and the tail via Lemma L (paper, §2.2); the per-former comparison maps of N1 (paper).
 
 SUB's binder syntax is `Binder/Sub` on the shared `Binder/Comprehension`, with kernel instance `Binder/SubOnly` and examples `Binder/SubOnlyExamples` (§0). Its BinderLaws (`Binder/SubLaws`, `SubScope`), mark stability (`Binder/SubMarkStable`) and MarkSub/MarkRen cover every former, including the (higher) clause's introC, εC, εC⁻, ηC, ηC⁻ and their inverse laws (2026-12-16). Examples: ⟨β⟩ into Core(L) typed iff β is inv, into Loc(L) via the left-whisker premise, into Sub(L; ; ∅) unconditionally, at k = 2 into Sub(L; [], [inv]; ∅) iff β inv; (SUB-cons) at Sub(L; [inv]; inv), k = 1: ⟨β⟩ typed iff β inv, and then marked inv; εC, ηC and their laws typed and inv; ηC and ⟨θ ▹ ι⟩ typed at Core(L) and Loc(L) (the latter through the hook's reassociation clause, whose stability under substitution is part of `SubMarkStable`). At k = 1 the level-2 component premise (`Binder.CylTop`) is encoded, with its laws (the component kept opaque in the proofs) and examples into Sub(L; [], [inv]; ∅). At every k the other cases are (SUB-cons) with the single premise β inv (`consCase`; tested at k = 1 into Sub(L; [inv]; inv) and at k = 2 into Sub(L; [], [inv]; inv)). ⟨β⟩ is marked inv whenever its only premise is β inv ((SUB-cons), and k > n with tail inv), as a former mark read from the telescope's length. Not encoded: premises weaker than β inv outside the component form (ledger S64(c⁗)(ii⁗)(1c)).
+
+### 1.33 (EQ-pt) derived: the spec change and its dependency audit (2026-12-22; merged 2026-12-23 after both checks)
+
+The researchers' response `conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md` derives (EQ-pt) for every W from the other rules of K_A. Both independent checks passed (`reviews/eq-pt-derivation-check-first-reader-2026-12-22.md`, A1–A4; `reviews/eq-pt-derivation-check-a-2026-12-22.md`, E1–E7). The derivation is written up with them as `eq-pt-derivation.md`, and the spec change is merged. The list below was the plan of that change.
+
+**Dependency audit: nothing the proof uses is derived from (EQ-pt).** For each input, its status in the spec:
+
+| Input (response §) | Status | Through (EQ-pt)? |
+|---|---|---|
+| (tr-lift), (tr-cc), (tr-map), (FIB-tr) (§§1.1, 4) | primitive, ch. 9 §9.2 | no |
+| DESC₀, DESC₁ at both variances; pseudo pushouts (§§1.3, 2, 4, 5) | primitive, or derived from DESC (ch. 9) | no |
+| (MIX-intro) with (GLB-Σ) (§§1.2, 2) | primitive, ch. 8 §8.1; (GLB) is primitive only there | no |
+| (G-abs) (§§1.2, 4) | primitive, ch. 6 | no |
+| FULL, (FULL-uni), (FULL-lift), (FULL-mark) **at points** (§§1.3, 5) | primitive | no. FULL's invertibility *at maps* is derived from (EQ-pt), and the proof says it does not use it (§5, after (4)); the checks should confirm this at the ρ_c f step |
+| lax and marked (pseudo) cotensors, ×, marked residuals (throughout) | limit formers, primitive | no |
+| monicity of a fully faithful map (§1.2) | `collage-rule.md` §4, "no use of (EF)" | no |
+| marked-residual endpoint test (§4) | `collage-rule.md` §8 Lemma 3; §8 lists "no SUB, FULL, (INV-pt) or (EQ-pt)" | no |
+| groupoidal fixed-end pseudo arrow object (§4, §6) | the square test, or Core of the lax hom; Core is derived without (EQ-pt) (§6.9, `collage-rule.md` §8) | no |
+| `grpd_1` marks it reads | the cotensor datum; (GRPD-intro) at k = 1 and (OBJ-1) at the last gap from the datum | no. (OBJ-k) in an inner gap at k ≥ 2 goes through GT′, which uses (EQ-pt); the proof says it does not use it (§6), and the checks should confirm |
+| point detection (§1.1) | proved there by (tr-cc), not (INV-pt) | no |
+| detection direction of `eq-pt-derivability.md` Theorem 1 | reproved in §2 | no |
+| free families I↓c (§5; r6's item 8) | directed Yoneda, DJ_L from the limit rules and CF-L (ch. 9 §9.4) | no |
+| inv-intro, (DES) (§4 end) | primitive | no |
+
+Two points for the checkers. The proof works at paper level and is not yet a raw kernel term, as with `trhom_C`. F4 (no corecursive certificate inside e₁, e₂) was a condition on the primitive rule. As a lemma, (EQ-pt) takes whatever the rules it uses take, so whether F4 stays is decided by the checks.
+
+**What cites (EQ-pt) as primitive**, and what changes on merge:
+- spec ch. 3 §3.3: the (EQ-pt) block and its F1–F4 bullets. F1 and F3 become consequences, and the "may make the kernel stronger" bullet is replaced by the derivation. The evidence head `eqpt` becomes the name of the derived term, with the status of `trhom_C`.
+- spec kernel sheet: the (EQ-pt) block, and the table of named lemma terms.
+- spec ch. 6 §6.8 (invertibility at maps) and §6.9 (k-cores "from (EQ-pt)"), and ch. 3 (INV-pt): unchanged in substance. They now derive from a lemma.
+- `notes/kernel-soundness.md` row 53, `notes/kernel-coverage.md` row (EQ-pt), `notes/theorem-r-proof.md` P12: row 53 and its package are no longer an independent obligation.
+- `notes/chosen-cells.md` row: unchanged (marks only).
+- `notes/port-scope.md` D1 (Rocq): the evidence form may stay as a clause until the term is built, as with `trhom_C`.
+- This note's §1.28/§1.30 counts: K_A's one new primitive was (EQ-pt), so K_A adds no primitive rule; §1.32 "(EQ-pt) is still needed" is superseded.
+- `eq-pt-derivability.md`, `eq-pt-independence.md`, README: the question is answered.
+- r6 (`conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`): settled for every finite k by this response together with the k-core theorem. The file stays unchanged; the outbox status is for the coordinator.
+

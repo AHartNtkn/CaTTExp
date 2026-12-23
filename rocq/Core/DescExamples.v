@@ -20,7 +20,7 @@ Definition rows (k : name) (ix : Data name) : option (row name) :=
   match k with n_cell c => coh_rows n_cell name_eqb c ix | n_st b => FibDataExamples.st_or_below n_st n_cell name_eqb b ix | n_desc d => desc_rows n_st n_cell n_desc d ix end.
 Definition T : table name :=
   {| term_rows := rows; same_name := name_eqb; same_name_sound := name_eqb_sound;
-     pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+     pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
 Definition ck G t A := checks name T 60 G t A.
 Local Notation v := (@var name).
 Lemma ck_sound D t A : ck D t A = true -> ok_ctx name T D * ok_tm name T D t A. Proof. apply checks_sound. Qed.

@@ -41,7 +41,7 @@ Section Syntax.
 Context (K : Type).
 Inductive Ty : Type :=
 | star : Ty
-| arr : Ty -> Tm -> Tm -> Ty
+| arrg : Ty -> Tm -> Tm -> nat -> Ty
 | eqv : Ty -> Tm -> Tm -> Ty
 with Tm : Type :=
 | var : nat -> Tm
@@ -65,10 +65,16 @@ with Ctx_ind_mut := Induction for Ctx Sort Prop
 with Sub_ind_mut := Induction for Sub Sort Prop
 with Data_ind_mut := Induction for Data Sort Prop.
 Combined Scheme syntax_data_ind from Ty_ind_mut, Tm_ind_mut, Ctx_ind_mut, Sub_ind_mut, Data_ind_mut.
+(* The gap of a cell between maps (S127; spec/kernel-summary.md §8, "Gaps"). arrg B t u g
+   is t →_g u. For B = ⋆ the gap is 0. For B a type of maps (X⃗ ▸ Z) with n inputs it is
+   the gap in which the cell stands, counted from the last: 0 is the gap after the last
+   input, n the gap before the first. Above that it is the gap of B. arr is gap 0, the
+   last gap, which is how every directed cell was read before gaps were recorded. *)
+Local Abbreviation arr A t u := (arrg A t u 0).
 
 (* What substitution reaches: types, terms and substitutions *)
 Lemma syntax_ind (P : Ty -> Prop) (Q : Tm -> Prop) (S : Sub -> Prop) :
-  P star -> (forall A, P A -> forall t, Q t -> forall u, Q u -> P (arr A t u)) ->
+  P star -> (forall A, P A -> forall t, Q t -> forall u, Q u -> forall g, P (arrg A t u g)) ->
   (forall A, P A -> forall t, Q t -> forall u, Q u -> P (eqv A t u)) ->
   (forall i, Q (var i)) -> (forall D A s, S s -> Q (coh D A s)) -> (forall k ix s, S s -> Q (former k ix s)) ->
   S sub_empty -> (forall s, S s -> forall t, Q t -> S (sub_extend s t)) ->
@@ -92,23 +98,24 @@ with compose (r s : Sub) {struct r} : Sub := match r with
   | sub_extend r t => sub_extend (compose r s) (subst_tm t s) end.
 Fixpoint subst_ty (A : Ty) (s : Sub) : Ty := match A with
   | star => star
-  | arr B t u => arr (subst_ty B s) (subst_tm t s) (subst_tm u s)
+  | arrg B t u g => arrg (subst_ty B s) (subst_tm t s) (subst_tm u s) g
   | eqv B t u => eqv (subst_ty B s) (subst_tm t s) (subst_tm u s) end.
 Fixpoint ids (n : nat) : Sub := match n with 0 => sub_empty | S m => sub_extend (ids m) (var m) end.
-Fixpoint dim (A : Ty) : nat := match A with star => 0 | arr B _ _ | eqv B _ _ => S (dim B) end.
+Fixpoint dim (A : Ty) : nat := match A with star => 0 | arrg B _ _ _ | eqv B _ _ => S (dim B) end.
 
 (* Only variables below n *)
 Fixpoint tm_in (n : nat) (t : Tm) : bool := match t with
   | var i => Nat.ltb i n | coh _ _ s | former _ _ s => sub_in n s end
 with sub_in n (s : Sub) : bool := match s with sub_empty => true | sub_extend s t => sub_in n s && tm_in n t end.
 Fixpoint ty_in n (A : Ty) : bool := match A with
-  | star => true | arr B t u | eqv B t u => ty_in n B && (tm_in n t && tm_in n u) end.
+  | star => true | arrg B t u _ | eqv B t u => ty_in n B && (tm_in n t && tm_in n u) end.
 Fixpoint ctx_in (G : Ctx) : bool := match G with empty => true | extend G A => ctx_in G && ty_in (len G) A end.
 
 Context (eqb_const : K -> K -> bool).
 Fixpoint eqb_ty (A B : Ty) {struct A} : bool := match A, B with
   | star, star => true
-  | arr A t u, arr B t' u' | eqv A t u, eqv B t' u' => eqb_ty A B && (eqb_tm t t' && eqb_tm u u')
+  | arrg A t u g, arrg B t' u' g' => Nat.eqb g g' && (eqb_ty A B && (eqb_tm t t' && eqb_tm u u'))
+  | eqv A t u, eqv B t' u' => eqb_ty A B && (eqb_tm t t' && eqb_tm u u')
   | _, _ => false end
 with eqb_tm (t u : Tm) {struct t} : bool := match t, u with
   | var i, var j => Nat.eqb i j
@@ -140,7 +147,8 @@ Proof.
     | |- context [eqb_data _ ?x] => destruct x end;
     simpl; try discriminate; intro test;
     repeat match goal with H : (_ && _) = true |- _ => apply andb_true_iff in H as [? ?] end;
-    try apply Nat.eqb_eq in test; f_equal; eauto using labels_eqb_sound.
+    try apply Nat.eqb_eq in test;
+    repeat match goal with H : Nat.eqb _ _ = true |- _ => apply Nat.eqb_eq in H; subst end; f_equal; eauto using labels_eqb_sound.
 Qed.
 Hypothesis eqb_const_refl : forall k, eqb_const k k = true.
 Lemma labels_eqb_refl ms : labels_eqb ms ms = true.
@@ -153,7 +161,8 @@ Proof.
     repeat match goal with H : _ = true |- _ => rewrite H; clear H end; reflexivity.
 Qed.
 End Syntax.
-Arguments star {K}. Arguments arr {K}. Arguments eqv {K}.
+Arguments star {K}. Arguments arrg {K}. Arguments eqv {K}.
+Abbreviation arr A t u := (@arrg _ A t u 0).
 Arguments var {K}. Arguments coh {K}. Arguments former {K}. Arguments empty {K}. Arguments extend {K}.
 Arguments sub_empty {K}. Arguments sub_extend {K}. Arguments d_nil {K}. Arguments d_ctx {K}. Arguments d_ty {K}.
 Arguments d_tm {K}. Arguments d_sub {K}. Arguments len {K}. Arguments sub_len {K}. Arguments lookup {K}.

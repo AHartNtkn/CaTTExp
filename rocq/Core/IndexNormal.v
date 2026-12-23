@@ -20,7 +20,8 @@ Context {Value : Type} (value : Ctx K -> Tm K -> Value).
 (* The boundaries have the same values, one by one. Labels are not part of a context. *)
 Fixpoint same_ty G A D B : Prop := match A, B with
   | star, star => True
-  | arr A t u, arr B t' u' | eqv A t u, eqv B t' u' => same_ty G A D B /\ value G t = value D t' /\ value G u = value D u'
+  | arrg A t u g, arrg B t' u' g' => g = g' /\ same_ty G A D B /\ value G t = value D t' /\ value G u = value D u'
+  | eqv A t u, eqv B t' u' => same_ty G A D B /\ value G t = value D t' /\ value G u = value D u'
   | _, _ => False end.
 Fixpoint same_ctx G D : Prop := match G, D with
   | empty, empty => True | extend G A, extend D B => same_ctx G D /\ same_ty G A D B | _, _ => False end.
@@ -29,7 +30,7 @@ Fixpoint same_ctx G D : Prop := match G, D with
    the value, and not on a term that has it. *)
 Context (lift : Ctx K -> Ty K -> Value -> Tm K).
 Fixpoint nf_ty D G A : Ty K := match A with
-  | arr A t u => let B := nf_ty D G A in arr B (lift D B (value G t)) (lift D B (value G u))
+  | arrg A t u g => let B := nf_ty D G A in arrg B (lift D B (value G t)) (lift D B (value G u)) g
   | eqv A t u => let B := nf_ty D G A in eqv B (lift D B (value G t)) (lift D B (value G u))
   | A => A end.
 Fixpoint nf_ctx G : Ctx K := match G with empty => empty | extend G A => let D := nf_ctx G in extend D (nf_ty D G A) end.
@@ -39,8 +40,9 @@ Theorem nf_unique G D : same_ctx G D -> nf_ctx G = nf_ctx D.
 Proof.
   revert D. induction G as [|G IH A]; intros [|D B]; cbn; try easy.
   intros [ctx ty]. rewrite (IH D ctx). f_equal. generalize (nf_ctx D) as E. intros E. clear IH ctx.
-  revert B ty. induction A as [|A IHA t u|A IHA t u]; intros [|B t' u'|B t' u']; cbn; try easy;
-    intros (a & b & c); now rewrite (IHA B a), b, c.
+  revert B ty. induction A as [|A IHA t u g|A IHA t u]; intros [|B t' u' g'|B t' u']; cbn; try easy.
+  - intros (<- & a & b & c); now rewrite (IHA B a), b, c.
+  - intros (a & b & c); now rewrite (IHA B a), b, c.
 Qed.
 
 (* ** The normal form is an index context with the same boundary values *)

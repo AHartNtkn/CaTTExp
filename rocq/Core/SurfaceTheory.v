@@ -43,7 +43,7 @@ Context (clause : Tm K -> Tm K -> Prop) (comparable : K -> Data K -> Data K -> P
 (* ** One step *)
 Inductive step_ty : Ty K -> Ty K -> Prop :=
 | step_star : step_ty star star
-| step_arr A B t t' u u' : step_ty A B -> step_tm t t' -> step_tm u u' -> step_ty (arr A t u) (arr B t' u')
+| step_arr A B t t' u u' g : step_ty A B -> step_tm t t' -> step_tm u u' -> step_ty (arrg A t u g) (arrg B t' u' g)
 | step_eqv A B t t' u u' : step_ty A B -> step_tm t t' -> step_tm u u' -> step_ty (eqv A t u) (eqv B t' u')
 with step_tm : Tm K -> Tm K -> Prop :=
 | step_clause t u : clause t u -> step_tm t u

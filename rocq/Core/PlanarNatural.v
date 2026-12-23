@@ -26,7 +26,7 @@ Definition ptable : table K := {|
     | rule c => coh_rows_with rule pname_eqb E A c ix
     | mmh m => mm_rows mmh m ix end;
   same_name := pname_eqb; same_name_sound := pname_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
 
 Theorem ptable_natural : natural ptable.
 Proof.

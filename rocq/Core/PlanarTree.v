@@ -482,4 +482,4 @@ Definition tree_rows (k : K) (ix : Data K) : option (row K) := match k with
 Definition tree_table : table K := {|
   term_rows := tree_rows;
   same_name := pname_eqb; same_name_sound := pname_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := mm_width view; width_subst := mm_width_subst view |}.

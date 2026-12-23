@@ -14,7 +14,7 @@ Definition def_row (d : definition) : row K := {| premises := []; arity := def_a
 Definition with_definitions (defs : definitions) : table K := {|
   term_rows := fun k ix => match defs k with Some d => match ix with d_nil => Some (def_row d) | _ => None end | None => term_rows K base k ix end;
   same_name := same_name K base; same_name_sound := same_name_sound K base;
-  pasting := pasting K base; coherence_case := coherence_case K base; operation_case := operation_case K base |}.
+  pasting := pasting K base; coherence_case := coherence_case K base; operation_case := operation_case K base; width := width K base; width_subst := width_subst K base |}.
 
 (* The body of a definition is stored with earlier definitions unfolded. *)
 Definition unfold (defs : definitions) : table_map := {|

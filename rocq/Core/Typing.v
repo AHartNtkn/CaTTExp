@@ -26,7 +26,11 @@ Record table := {
   (* CaTT's rule: the contexts of a coherence, and its two side conditions *)
   pasting : Ctx K -> bool;
   coherence_case : Ctx K -> Ty K -> Tm K -> Tm K -> bool;
-  operation_case : Ctx K -> Ty K -> Tm K -> Tm K -> bool
+  operation_case : Ctx K -> Ty K -> Tm K -> Tm K -> bool;
+  (* The number of inputs of the source of a map (Syntax.v, arrg). It may only grow
+     under substitution, when a list is put for an object variable *)
+  width : Tm K -> nat;
+  width_subst : forall t s, Nat.max 1 (width t) <= Nat.max 1 (width (subst_tm t s))
 }.
 End Table.
 Arguments is_ctx {K}. Arguments is_ty {K}. Arguments is_tm {K}. Arguments is_sub {K}.
@@ -38,10 +42,20 @@ Context {K : Type}.
 Fixpoint pure_tm (t : Tm K) : bool := match t with var _ => true | coh _ _ s => pure_sub s | former _ _ _ => false end
 with pure_sub (s : Sub K) : bool := match s with sub_empty => true | sub_extend s t => pure_sub s && pure_tm t end.
 Fixpoint pure_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u => pure_ty B && (pure_tm t && pure_tm u) | eqv _ _ _ => false end.
+  | star => true | arr B t u => pure_ty B && (pure_tm t && pure_tm u) | arrg _ _ _ (S _) | eqv _ _ _ => false end.
 Fixpoint pure_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => pure_ctx G && pure_ty A end.
 (* t → u is for objects and for cells of → types. t ≡ u is for every type of cells. *)
-Definition has_arrows (A : Ty K) : bool := match A with star | arr _ _ _ => true | _ => false end.
+Definition has_arrows (A : Ty K) : bool := match A with star | arrg _ _ _ _ => true | _ => false end.
+(* The gap of t →_g u over A: 0 over ⋆, a gap of the source over a type of maps, the
+   gap of A above that. Gaps are written so that substitution keeps them: 0 is the
+   last gap, 1 the first, and k + 2 the gap with k + 1 inputs after it, for
+   0 < k + 1 < width. Putting a list for an object variable X turns the two gaps of
+   X → T into the first and the last gap of the list, and keeps their numbers. With
+   no input, 0 and 1 are the one gap. *)
+Definition gap_ok (width : Tm K -> nat) (A : Ty K) (g : nat) : bool := match A with
+  | arrg star Sr _ _ => Nat.leb g (Nat.max 1 (width Sr))
+  | arrg _ _ _ g' => Nat.eqb g g'
+  | _ => Nat.eqb g 0 end.
 End Pure.
 
 Section Typing.
@@ -57,7 +71,7 @@ Inductive ok_ctx : Ctx K -> Type :=
 | ok_extend G A : ok_ctx G -> ok_ty G A -> ok_ctx (extend G A)
 with ok_ty : Ctx K -> Ty K -> Type :=
 | ok_star G : ok_ty G star
-| ok_arr G A t u : has_arrows A = true -> ok_ty G A -> ok_tm G t A -> ok_tm G u A -> ok_ty G (arr A t u)
+| ok_arr G A t u g : has_arrows A = true -> gap_ok (width K T) A g = true -> ok_ty G A -> ok_tm G t A -> ok_tm G u A -> ok_ty G (arrg A t u g)
 | ok_eqv G A t u : ok_ty G A -> ok_tm G t A -> ok_tm G u A -> ok_ty G (eqv A t u)
 with ok_tm : Ctx K -> Tm K -> Ty K -> Type :=
 | ok_var G i A : lookup G i = Some A -> ok_tm G (var i) A
@@ -100,7 +114,7 @@ Context (check_premises : list (premise K) -> bool).
 Fixpoint check_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => check_ctx G && check_ty G A end
 with check_ty (G : Ctx K) (A : Ty K) {struct A} : bool := match A with
   | star => true
-  | arr B t u => has_arrows B && (check_ty G B && (is_type (infer G t) B && is_type (infer G u) B))
+  | arrg B t u g => has_arrows B && (gap_ok (width K T) B g && (check_ty G B && (is_type (infer G t) B && is_type (infer G u) B)))
   | eqv B t u => check_ty G B && (is_type (infer G t) B && is_type (infer G u) B) end
 with infer (G : Ctx K) (t : Tm K) {struct t} : option (Ty K) := match t with
   | var i => lookup G i
@@ -131,11 +145,11 @@ Proof.
   - destruct G as [|G A]; [constructor|]. cbn [check_ctx] in h. apply andb_true_iff in h as [a b].
     exact (ok_extend G A (check_ctx_sound G a) (check_ty_sound G A b)).
   - destruct A as [|B t u|B t u]; cbn [check_ty] in h; [constructor|..].
-    1: apply andb_true_iff in h as [a h].
+    1: apply andb_true_iff in h as [a h]; apply andb_true_iff in h as [a' h].
     all: apply andb_true_iff in h as [b h]; apply andb_true_iff in h as [c d]; apply is_type_sound in c, d; constructor; auto.
   - destruct t as [i|D A' s|k ix s]; cbn [infer] in h; [now constructor|..].
     + pose proof (check_ty_sound D A') as tys. pose proof (check_ctx_sound D) as ctxs. pose proof (check_sub_sound G s D) as subs.
-      clear check_ctx_sound check_ty_sound infer_sound check_sub_sound. destruct A' as [|B t u|]; try discriminate. match type of h with (if ?c then _ else _) = _ => destruct c eqn:all; [|discriminate] end.
+      clear check_ctx_sound check_ty_sound infer_sound check_sub_sound. destruct A' as [|B t u [|g]|]; try discriminate. match type of h with (if ?c then _ else _) = _ => destruct c eqn:all; [|discriminate] end.
       injection h as <-. repeat (apply andb_true_iff in all as [? all]). constructor; auto.
     + destruct (row_of k ix) as [r|] eqn:found; [|discriminate].
       match type of h with (if ?c then _ else _) = _ => destruct c eqn:all; [|discriminate] end.

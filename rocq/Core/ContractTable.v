@@ -29,7 +29,7 @@ Proof. destruct a as [c|n]; cbn; auto. now destruct c as [|[]|[]]. Qed.
 Definition kernel_table : table (named N) := {|
   term_rows := fun k ix => match k with rule c => coh_rows rule same_named c ix | defined _ => None end;
   same_name := same_named; same_name_sound := same_named_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
 Definition is_rule (k : named N) : bool := match k with rule _ => true | defined _ => false end.
 
 (* The rule has a row, refl of an object, so no definition has its name. *)

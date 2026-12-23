@@ -18,7 +18,7 @@ Definition rows (k : name) (ix : Data name) : option (row name) := match k with
   | n_pr p => prod_rows n_pr n_st n_rule n_mm p ix end.
 Definition T : table name := {|
   term_rows := rows; same_name := name_eqb; same_name_sound := name_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
 Definition checks G t A := Typing.checks name T 60 G t A.
 Definition typed G t := infer name T (check_premises name T 60) G t.
 

@@ -21,7 +21,7 @@ Record table_map := {
   tm_image : K -> Data K -> Data L -> option (nat * Tm L);
   reverse : nat -> bool; coh_image : Ctx K -> Ty K -> Ctx L -> Ty L -> Sub L -> Tm L;
   coh_image_subst : forall D0 A0 D A r s, subst_tm (coh_image D0 A0 D A r) s = coh_image D0 A0 D A (compose r s) }.
-Definition directed (back : bool) (A : Ty L) (t u : Tm L) : Ty L := if back then arr A u t else arr A t u.
+Definition directed (back : bool) (A : Ty L) (t u : Tm L) (g : nat) : Ty L := if back then arrg A u t g else arrg A t u g.
 Definition directed_eqv (back : bool) (A : Ty L) (t u : Tm L) : Ty L := if back then eqv A u t else eqv A t u.
 Context (m : table_map).
 (* What is not an image is sent to closed terms, so that the map respects substitution on all raw terms. *)
@@ -30,7 +30,7 @@ Definition put_tm (i : option (nat * Tm L)) (s : Sub L) : Tm L := match i with
   | Some (n, t) => if Nat.eqb (sub_len s) n && tm_in n t then subst_tm t s else junk | None => junk end.
 
 Fixpoint map_ty (A : Ty K) : Ty L := match A with
-  | star => star | arr B t u => directed (reverse m (dim B)) (map_ty B) (map_tm t) (map_tm u)
+  | star => star | arrg B t u g => directed (reverse m (dim B)) (map_ty B) (map_tm t) (map_tm u) g
   | eqv B t u => directed_eqv (reverse m (dim B)) (map_ty B) (map_tm t) (map_tm u) end
 with map_tm (t : Tm K) : Tm L := match t with
   | var i => var i | coh D A s => coh_image m D A (map_ctx D) (map_ty A) (map_sub s)

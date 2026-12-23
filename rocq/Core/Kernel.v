@@ -68,7 +68,7 @@ Definition kernel_rows (k : head N) (ix : Data (head N)) : option (row (head N))
   | defined _ => None end.
 Definition kernel : table (head N) := {|
   term_rows := kernel_rows; same_name := same_head; same_name_sound := same_head_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := mm_width as_multimap; width_subst := mm_width_subst as_multimap |}.
 
 (* The laws, once for all formers *)
 Theorem kernel_subst G D s t A : ok_ctx (head N) kernel G -> ok_sub (head N) kernel D s G -> ok_tm (head N) kernel G t A -> ok_tm (head N) kernel D (subst_tm t s) (subst_ty A s).

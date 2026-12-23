@@ -42,8 +42,8 @@ Proof.
 Qed.
 Lemma map_ty_vars A : incl (ty_vars (map_ty m A)) (ty_vars A).
 Proof.
-  induction A as [|B IH t u|B IH t u]; [apply incl_refl|..].
-  - change (map_ty m (arr B t u)) with (directed (reverse m (dim B)) (map_ty m B) (map_tm m t) (map_tm m u)). pose proof (proj1 map_vars t). pose proof (proj1 map_vars u). unfold directed. intros x. destruct (reverse m (dim B)); cbn [ty_vars]; rewrite !in_app_iff; intuition.
+  induction A as [|B IH t u g|B IH t u]; [apply incl_refl|..].
+  - change (map_ty m (arrg B t u g)) with (directed (reverse m (dim B)) (map_ty m B) (map_tm m t) (map_tm m u) g). pose proof (proj1 map_vars t). pose proof (proj1 map_vars u). unfold directed. intros x. destruct (reverse m (dim B)); cbn [ty_vars]; rewrite !in_app_iff; intuition.
   - change (map_ty m (eqv B t u)) with (directed_eqv (reverse m (dim B)) (map_ty m B) (map_tm m t) (map_tm m u)). pose proof (proj1 map_vars t). pose proof (proj1 map_vars u). unfold directed_eqv. intros x. destruct (reverse m (dim B)); cbn [ty_vars]; rewrite !in_app_iff; intuition.
 Qed.
 End Lists.
@@ -238,8 +238,10 @@ Hypothesis cell_image : forall c ix0 ix r, rows c ix = Some r ->
   tm_image m (cell c) ix0 ix = Some (len (arity r), former (cell c) ix (ids (len (arity r)))).
 (* No term but a variable goes to a variable. *)
 Hypothesis solid_image : forall k ix0 ix n t, tm_image m k ix0 ix = Some (n, t) -> is_var t = false.
+Lemma map_arrg A t u g : map_ty m (arrg A t u g) = arrg (map_ty m A) (map_tm m t) (map_tm m u) g.
+Proof. change (directed (reverse m (dim A)) (map_ty m A) (map_tm m t) (map_tm m u) g = arrg (map_ty m A) (map_tm m t) (map_tm m u) g). now rewrite kept_. Qed.
 Lemma map_arr A t u : map_ty m (arr A t u) = arr (map_ty m A) (map_tm m t) (map_tm m u).
-Proof. change (directed (reverse m (dim A)) (map_ty m A) (map_tm m t) (map_tm m u) = arr (map_ty m A) (map_tm m t) (map_tm m u)). now rewrite kept_. Qed.
+Proof. apply map_arrg. Qed.
 Lemma map_eqv A t u : map_ty m (eqv A t u) = eqv (map_ty m A) (map_tm m t) (map_tm m u).
 Proof. change (directed_eqv (reverse m (dim A)) (map_ty m A) (map_tm m t) (map_tm m u) = eqv (map_ty m A) (map_tm m t) (map_tm m u)). now rewrite kept_. Qed.
 Lemma map_row_former c ix s r : rows c (map_data m ix) = Some r -> sub_len s = len (arity r) ->

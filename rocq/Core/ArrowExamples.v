@@ -20,7 +20,7 @@ Definition rows (k : name) (ix : Data name) : option (row name) := match k with
   | n_ar b => ar_rows n_ar n_st n_mm n_rule name_eqb b ix end.
 Definition T : table name := {|
   term_rows := rows; same_name := name_eqb; same_name_sound := name_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
 Definition checks G t A := Typing.checks name T 60 G t A.
 Lemma accepted G t A : checks G t A = true -> ok_ctx name T G * ok_tm name T G t A.
 Proof. apply checks_sound. Qed.

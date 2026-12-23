@@ -29,7 +29,7 @@ So this is an argument at the level of the earlier Theorem 6.4, with descent, (g
 
 *What the model does not refute.* Groupoids as targets behave well: I\C is computed in each degree, so C ≃ I\C holds, as Theorem A of `groupoid-on-the-right.md` says it must.
 
-**So (C1′) and (A1) are both assumptions.** (A1) fails in the model 𝒢 of the same theorem. That (prod) is one statement for all n does not make it derivable at any n other than 1.
+**So (C1′) and (A1) are both assumptions.** (A1) fails in the model 𝒢 of the same theorem. (Since then: (A1) is the case of (shape) with one point, and 𝒢 refutes (shape) too. See `what-could-still-go.md` §1.1.) That (prod) is one statement for all n does not make it derivable at any n other than 1.
 
 ## 2. The case W = I
 
@@ -46,7 +46,7 @@ So this is an argument at the level of the earlier Theorem 6.4, with descent, (g
 *Consequences.*
 - *Natural transformations.* An arrow f → g of the function object A\ᵐB is a map A × I → B. By Theorem 1 it is a map A ⊗ I → B with invertible squares: components f a → g a with invertible naturality cells. For a family of transformations over a groupoid V, take A × V for A and use V ⊗ I ≃ V × I, the next item. This needs the function object to be defined by the entry A × W → B. Defined by multimaps with a pseudo gap, it would need (C1′) again.
 - *K ⊗ I ≃ K × I* for a groupoid K, since its mixed cells are invertible.
-- *I × I* is I ⊗ I with its square inverted. So a pseudo square is a square with a cell of type ≡. `wanted-rows-derivations.md` §3, step 3, cites (C1′) for this, and Theorem 1 at A = I is enough.
+- *I × I* is I ⊗ I with its square inverted. So a pseudo square is a square with a cell of type ≡. `wanted-rows-derivations.md` §3, step 3, uses this.
 
 ## 3. What (C1′) is for
 

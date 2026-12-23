@@ -25,7 +25,7 @@
 # Rules of the sheet that are stated in prose, not in a box: name = words of the sheet.
 [text]
 "planar substitution" = "**Planar substitution.** f ∘ ⟪L, g, R⟫ is a term former"
-"CEN" = "- *Cells labelled `inv`*, at any gap"
+"identities at every gap" = "the identity 1_a of a multimap a is a term in every gap"
 "positive contexts" = "A positive context Δ over Γ has sorts"
 
 # Derived rules that the statement of a rule reads.
@@ -33,11 +33,8 @@
 "DESC₀" = ["tr-nat", "tr-comp", "tr-ps", "fib"]
 "DESC_{k+1}" = ["tr-nat", "tr-comp", "tr-ps", "tr-map"]
 "DESC-univ" = ["DESC₀"]
-# The square of a gap is one cell only through the row for pairs of shapes. The
-# label mix reads the same square, so BREP at a signature or a cone target with
-# that label comes after the row, and the row's proof may use BREP only without it.
-"CONN" = ["shape-pair row"]
-"C1′" = ["shape-pair row"]
+# (CONN), (C1′) and the label mix read the square of a gap. It is a Gray cell built from
+# the right row and (coh) (spec §8.1), so they need no derived rule.
 
 # ---------------------------------------------------------------- invertible cells
 
@@ -175,10 +172,17 @@ proof = "notes/chapter8-brep.md"
 "cut" = "implicit: a cut of the marked evaluation is marked"
 
 [[rule]]
+name = "transport between gaps"
+proof = "notes/gaps-and-invertible-cells.md"
+[rule.uses]
+"ind" = "|c|_g := ind(a →_g b; 1_a; b, c)"
+"identities at every gap" = "starts from the identity 1_a in gap g"
+
+[[rule]]
 name = "a′"
 proof = "notes/residual-beta-gap.md"
 [rule.uses]
-"CEN" = "With (CEN), the chain of `reviews/gap-transport-check-2026-12-22.md` §§3–4 gives λ_n"
+"transport between gaps" = "With (CEN), the chain of `reviews/gap-transport-check-2026-12-22.md` §§3–4 gives λ_n"
 "unit row" = { in = "notes/primitive-rules.md", quote = "That is the unit row at ⊤. So with (CEN), (a′) goes and (A1) stays" }
 "higher" = "INIT's higher clause, lim's β and L's `uni`"
 "BREP-β" = "INIT's higher clause, lim's β and L's `uni`"
@@ -224,7 +228,7 @@ name = "Lemma A1 (use_1 at every gap)"
 proof = "notes/reviews/components-test-check-2026-12-23.md"
 [rule.uses]
 "use_k (last gap)" = "It is `inv` at the last gap, so it is joined to the degenerate cell"
-"G-abs" = "By (G-abs) over G, v has a section up to an `inv` cell."
+"Lemma GM" = { in = "notes/g-abs-uses.md", quote = "So the Lemma makes v `inv`." }
 "S-conj (cylinders)" = "So the map Y → G of a cell factors through v, and the cell is `inv`, by (S-conj)."
 
 [[rule]]
@@ -425,6 +429,21 @@ proof = "spec/08-closed-structure.md"
 "INV-fac" = "Every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."
 
 [[rule]]
+name = "cells over a groupoid"
+proof = "notes/g-abs-uses.md"
+[rule.uses]
+"FULL-uni" = "To use the template, get s from the premise by (FULL-uni) at 1_G."
+"FULL-pr" = "so by (FULL-mark) θ restricted to V_{ι s g} is `inv`"
+"fib" = "*Used:* FULL at `inv` tests, (FIB-coind), (tr-lift), (tr-cc), (INV-fac)"
+"tr-lift" = "*Used:* FULL at `inv` tests, (FIB-coind), (tr-lift), (tr-cc), (INV-fac)"
+"tr-cc" = "So α is `dist`, and (tr-cc) makes it `inv`."
+"INV-fac" = "so it is `inv` by (INV-fac), given that θ|_{V_g} is"
+"S-conj (cylinders)" = "and (S-conj) moves the mark along it"
+"closure of dist and cc" = "and it is distinguished (`former-certificates.md` §8.1)"
+"certificate for groupoidal bases, Y → ⊤ included" = "(CONN) for the certificate of Z → ⊤"
+"CONN" = "(CONN) for the certificate of Z → ⊤"
+
+[[rule]]
 name = "Lemma GM"
 proof = "notes/eq-pt-derivation.md"
 [rule.uses]
@@ -472,15 +491,13 @@ proof = "notes/collage-rule.md"
 "S-conj (cylinders)" = { in = "notes/derived-rules-without-marks.md", quote = "That is □_α cut along the transpose Q → [⟦D¹⟧, W] of a, up to ≡, so N 3.8 gives its element." }
 
 [[rule]]
-name = "Det, Det° (with Lemmas D⁺, D⁻)"
+name = "Lemmas D⁺, D⁻"
 proof = "notes/rule-replacements.md"
 [rule.uses]
 "CORE-uni" = "A point w : ⊤ → W factors through V by (CORE-uni)"
-"CORE-grpd" = "implicit: Core(S) is `grpd_1`, for (G-abs)"
 "INV-pt" = "By (INV-pt), α is `inv`. So the leg factors through W"
 "DESC₀" = "DESC₀ for P₁ glues M(a) and F′|_V to a fibration over P₁ ≃ W."
 "DESC_{k+1}" = "So they use DESC₁^− at a partial μ"
-"G-abs" = { in = "notes/k-core-theorem.md", quote = "By (G-abs), used twice, it has an inverse over G" }
 
 # ---------------------------------------------------------------- directed J
 
@@ -574,7 +591,10 @@ proof = "notes/inner-gap-without-globes.md"
 [rule.uses]
 "Lemma A1 (use_1 at every gap)" = "**A(1)** is Lemma A1"
 "EQ-pt" = "Hence Δ is `inv`, and v is `inv` by (EQ-pt)."
-"Det, Det° (with Lemmas D⁺, D⁻)" = "By (Det), fix the target at a generic point."
+"Lemmas D⁺, D⁻" = "so Lemma D⁻ of `rule-replacements.md` B.2 makes the restriction `inv`"
+"cells over a groupoid" = "By `g-abs-uses.md` §5, Corollary 2, it is enough that this is `inv` for a generic p."
+"source" = "by the source clause with U in the right block"
+"CORE-grpd" = "Here U := Core(J)², J := D_{k−1}C."
 "CONN" = "form a product family E × I → I, (e, t) ↦ max(c(e), t)"
 "×-out" = "read min and max as maps I × I → I, by the marks mix(I | I)"
 "DESC₀" = "implicit: the family Y_◂ with fibre Y at 0 and ⊤ at 1"
@@ -632,8 +652,9 @@ proof = "notes/k-core-theorem.md"
 [rule.uses]
 "EQ-pt" = "**(mono).** Apply (EQ-pt) to Δ"
 "INV-pt" = "(EQ-pt), (INV-pt) and (Det) come before the k-cores"
-"Det, Det° (with Lemmas D⁺, D⁻)" = "By (Det) we may fix the target s′."
-"G-abs" = "a map over B with an inverse at a generic b has one over B, by (G-abs)"
+"Lemmas D⁺, D⁻" = { in = "notes/conjectures/answered/g-abs-fixed-marks.md", quote = "Now extend in the source by D⁻ with target restricted to C(X), then in the target by D⁺." }
+"cells over a groupoid" = { in = "notes/conjectures/answered/g-abs-fixed-marks.md", quote = "Apply cell detection to its image." }
+"Lemma GM" = { in = "notes/conjectures/answered/g-abs-fixed-marks.md", quote = "Apply GM to C → C(T)." }
 "CORE-uni" = "Lemmas D^± take Core(W) and need only its rules."
 "CORE-grpd" = "C and B are `grpd_1`, so they pass H_1"
 "FULL-uni" = "Each piece maps into F by Lemma 2 and (FULL-uni)."
@@ -707,7 +728,7 @@ proof = "notes/rule-replacements.md"
 "G-abs" = "(G-abs) with Y := E_G gives a section of P′ → E_G."
 "FULL-uni" = "Let P′ → E_G be the pullback of Full([⟦D¹⟧, E_G]^♮; inv)"
 "INV-pt" = "which is `inv` at points, so it is `inv` by (INV-pt)"
-"Det, Det° (with Lemmas D⁺, D⁻)" = "By step 1 and Lemma D⁺, r is an equivalence over W."
+"Lemmas D⁺, D⁻" = "By step 1 and Lemma D⁺, r is an equivalence over W."
 "use_k (last gap)" = "It is `inv` because the `grpd_n` datum of Hom_C(x, y) makes the universal n-cells `inv`."
 "S-conj (cylinders)" = "so γ is `inv` by (S-conj)"
 "GRPD-intro" = "The `grpd_{n+1}` datum is then (GRPD-intro) at k = n + 1"
@@ -748,6 +769,7 @@ proof = "notes/truncation-descent-derivation.md"
 [[rule]]
 name = "(CONN) from (GLB) on the right"
 removes = "CONN"
+circular = "The case Y = U′ uses the source clause in the right block, so Lemma A1. Without (G-abs), Lemma A1 uses Lemma GM, which uses (CONN) (g-abs-uses.md §3)."
 adds = ["GLB on the right"]
 proof = "notes/connection-marks.md"
 [rule.uses]
@@ -773,9 +795,7 @@ proof = "notes/primitive-rules.md"
 "fib" = "Used: (tr-lift), (G-abs), (FIB-coind), Core with its datum and the lift of points"
 "tr-lift" = "Used: (tr-lift), (G-abs), (FIB-coind), Core with its datum and the lift of points"
 "tr-cc" = "By (tr-cc) over 1_W the filler v with v ∘ 1 ≅ θ is `inv`."
-"G-abs" = "(G-abs) assembles them from their values at u."
-"CORE-uni" = "A point v of V gives the point q v of T, which lifts to U."
-"CORE-grpd" = "U is `grpd_1`. The inverse and the two cancellations are sections"
+"cells over a groupoid" = { in = "notes/g-abs-uses.md", quote = "holds with Theorem 1 in place of its Step 3" }
 "closure of dist and cc" = "An `inv` arrow is distinguished (`former-certificates.md` §8.1)."
 "INV-fac" = "is the naturality cell of θ|_{V ×_T U}, which is `inv` by (INV-fac)"
 

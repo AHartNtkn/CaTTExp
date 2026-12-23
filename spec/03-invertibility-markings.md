@@ -245,7 +245,7 @@ An invertible cell has finite data. A cartesian or cocartesian fibration does no
 
 ```
 Cocart_T(p)   Cart_T(p)       p : E → X over a base T (T = ⊤ is the absolute case)
-Dist_{p,e}(χ)                 χ a cell of E, or a family of cells; e : Cocart_T(p) or its hom clause at the level of χ
+Dist_{p,e}(χ)                 χ a cell of E, or a family of cells; e : Cocart¹_T(p) or its hom clause at the level of χ. An element of Cocart gives one of Cocart¹
 DistPres_{e,e′}(h)            h a map between the total spaces of e and e′
 CC_{e,e′}(θ)                  θ a cell between such maps
 ```
@@ -264,7 +264,7 @@ CC(θ):         for every cell e with Dist(e), of every level:  Inv(the mixed ce
 - **Projections and instances.** πᵢ(e) is the i-th clause cell of e. For a clause "for every δ : Π", inst(e; δ) is its value at δ. They do not compute, not even at a certificate. The projection of a certificate instance is joined to the cell that the recipe gave, by a term (`notes/kernel-without-marks-rules.md` Claim 3.1, checked).
 - **No ≡ between elements.** B in t ≡_B u is never a fibration type. Two elements are compared through their projections.
 - **Where the types may occur.** An entry of a context, bound contexts included, that has a fibration type is about a *variable* declared before it. A term of type Cocart(t) is allowed at any t. No entry of a signature, of an index or of a pasting context has a fibration type: an entry e : Cocart(p) over a sort would ask for an initial object among fibrations, and no soundness argument covers that.
-- **Stages.** Cocart and Cart without (CF-wh) come first, then Dist, defined from their ε, then DistPres, (CF-wh) and CC. No type of a stage occurs in the parameters of its own clauses. Without this order the structures need not exist (condition S1 of `notes/reviews/mark-schemes-9-5-prime-items-3-6-check-2026-12-22.md`; `notes/kernel-soundness.md` §45).
+- **Stages.** Cocart¹ and Cart¹, which are Cocart and Cart without (CF-wh) at every level, come first, then Dist, defined from their ε, then DistPres, (CF-wh) and CC. No type of a stage occurs in the parameters of its own clauses. Without this order the structures need not exist (condition S1 of `notes/reviews/mark-schemes-9-5-prime-items-3-6-check-2026-12-22.md`; `notes/kernel-soundness.md` §45).
 - **They are about a map.** The clause types of Cocart and Cart apply the kernel's formers to E and X (limits, cotensors, commas, homs), and have no meaning on a cell between maps W → E.
 - **The list is fixed** (ledger S97; `notes/fixed-marks-kernel.md`). Structures that a user declares are an extension of the kernel with its own soundness statement, `notes/declared-marks-extension.md`.
 
@@ -304,7 +304,7 @@ CC(θ):         for every cell e with Dist(e), of every level:  Inv(the mixed ce
 - r_C := C(∂⁻) takes source faces. (GRPD-intro) is the substitution X := C_kC, α := u_C, the universal level-k cell, followed by Lemma U of `notes/grpd-k-cotensor.md` §2. (GRPD-intro-rel) is X := V, α := u_V in the relative Lemma U, with V := C_kS ×_{C_kT} C_{k−1}T (`notes/object-marks-as-data.md`). (TRUNC-intro) takes the filler of the universal parallel pair (`notes/trunc-definable.md`; chapter 9, §9.1).
 - *Collapse is avoided:* p := D² → D¹ collapsing the 2-cell has no relative datum at k = 1. The absolute datum follows from the relative one only when the base has it, so ledger S82 D3 does not return.
 
-**A family tested at points and arrows** (formerly the primitive rule (GLB)). Let θ be an n-cell between maps W → Z. If θ ▹ a is invertible for a generic a : ⊤ → W, and for a generic a : ΣA → W with A : ⋆ generic, then θ is invertible. This is a lemma (`notes/primitive-rules.md` §2, checked in `notes/reviews/primitive-rules-s2-4-check-2026-12-23.md`). It uses (tr-lift), (G-abs), (fib), the core with its datum, and (CONN). It needs moving ends, so it does not follow from (LIFT) alone. (EQ-pt) does not use it. For the right-hand parameter of a gap the primitive form is (CONN) of chapter 8 (`notes/connection-marks.md`).
+**A family tested at points and arrows** (formerly the primitive rule (GLB)). Let θ be an n-cell between maps W → Z. If θ ▹ a is invertible for a generic a : ⊤ → W, and for a generic a : ΣA → W with A : ⋆ generic, then θ is invertible. This is a lemma (`notes/primitive-rules.md` §2, checked in `notes/reviews/primitive-rules-s2-4-check-2026-12-23.md`). It uses (tr-lift), (tr-cc), FULL, (fib) and (CONN) (`notes/g-abs-uses.md` §5, Corollary 3). It needs moving ends, so it does not follow from (LIFT) alone. (EQ-pt) does not use it. For the right-hand parameter of a gap the primitive form is (CONN) of chapter 8 (`notes/connection-marks.md`).
 
 ## 3.10 Soundness and canonicity
 

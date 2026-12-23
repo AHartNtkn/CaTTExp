@@ -24,7 +24,7 @@ I looked in each proof for the places where the two kernels differ: projections 
 | Not needed any more | (CYL-ind) on telescopes with gap marks; `conj` as an entry of its own |
 | Carry over, with "`inv`" read as an element of Inv | the rest |
 
-**(G-abs).** The restated constraint of spec §6.10 (a rule may read a term at a point of a groupoid only if its type is a property) is about later rules. The uses in Lemma A1, (Det), (T-hom-pt) and the k-cores do not change.
+**(G-abs).** The restated constraint of spec §6.10 (a rule may read a term at a point of a groupoid only if its type is a property) is about later rules. Only (T-hom-pt) still uses the rule. Lemma A1, the inner gaps and the k-cores do without it (`g-abs-uses.md` §3.1).
 
 ## 2. Gap transport, gap conditions, independence
 

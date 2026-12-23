@@ -1,0 +1,41 @@
+# Check of PR 3948: `lim` targets of first entries as notation
+
+*2026-12-23, by "Review the checker's new features". I read `lim_expand` (elab.rs) against sheet §6 "Targets that are limits" and `notes/signature-places.md` §1.2. I ran every vignette on the PR head (all pass) and 4 tests of my own, listed below.*
+
+## Verdict: question 2 passes; question 1 does not (L-1)
+
+### 2. n := the lift of its legs ✓
+
+The sheet says that "an entry S → T with T `lim` is notation for the entries that a map into T consists of". So the map n is not data. It is what those entries give, namely the lift of the last structure at them, [n_l, n_r, …], and for A\F it is [n′] = cutc(l; n′).
+
+Binding n to an entry instead would make it a non-first entry, which is refused. The legs are related to n by (lift)'s cells n ; υ_l ≡ n_l, not literally, and that is what the sheet means.
+
+Checked:
+- residuals, including nested ones (A\(B\X));
+- a pair of maps;
+- a Δ′ with a cell leg c : l → r, which becomes a cell entry n_l → n_r.
+
+### 1. A leg into an object over Γ: L-1
+
+The sheet's sentence ("A leg into an object over Γ is given by the map to B") comes from `signature-places.md` §1.2: "An arrow part that ends in an object over Γ is given by the display of §2, and otherwise it is determined ('an operation into a fixed A adds nothing')". So such a leg is **not an entry**. It is a term: the source's map to B.
+
+The PR instead expands the leg into an entry n_l : S → K, and then relies on the carriers-over-B rule. That goes wrong two ways (my tests):
+
+- **(a) A carrier silently becomes based.** Take `First{ (X : *) (d : X -> Last{ (W : *) (l : W -> A) (r : W -> X) }) (o : comp(d_r, d_l) == d_l) }`. It is **accepted**. d_l lands right after X, so it is read as p : X → A, and X becomes a carrier over A. The user wrote one entry into a limit and never declared X over A.
+- **(b) The case the sentence is about is refused.** With X : ⋆ over B (p, z, o_z), take a later entry `d : X -> Last{ (W : *) (l : W -> B) (r : W -> X) }`. It is refused, because "d_l is not first". By the sheet, the leg into B is given by the map to B: here d_l := p, and only d_r is an entry.
+
+**Fix.** In `lim_expand`, a leg of Δ′ whose type ends in an object K over Γ becomes a bound term, not an entry:
+- **S's map to B, when K = B.** That is p for S = X. For a fixed S there is no such map, so refuse.
+- **Otherwise, refuse.** The leg is "determined", but this slice has nothing to determine it from.
+
+Cells of Δ′ that mention that leg are then entries, with the term substituted.
+
+After the fix, (a) is refused with a message ("a leg into an object over Γ is given by the map to B; X is not over A"). (b) is accepted with d_l bound to p. The vignette's fail case should then fail for that reason, not for the missing o cell.
+
+### Scope note
+
+A first entry with several sources into a last Δ′, (X, X ▸ ∀Δ′), is refused. The sheet writes these entries with one source S. A list would have to be read through the tensor of the sources, which the sheet does not say. Refusing it is right for now.
+
+| Item | Owner |
+|---|---|
+| L-1: legs into objects over Γ are terms (the map to B), not entries | "Build a runnable kernel checker and dogfood proofs" |

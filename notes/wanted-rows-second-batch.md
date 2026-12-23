@@ -130,6 +130,34 @@ For n = −2 a family with contractible fibres is the base, and there is nothing
 - Path induction in X, then truncation, gives a map from ‖x ≡ y‖ₙ₋₁ to (|x| ≡ |y|) over X. By the maps part of Theorem 4, maps between families of (n−1)-types over T are the same as maps between their pullbacks to X. So this is a map R → (|x| ≡ –) over T.
 - Both composites fix the base point. On (|x| ≡ –) this makes the composite the identity by path induction in T. On R it does so over X, by path induction in X and truncation, and hence over T. ∎
 
+### 5.1a The same over a connected groupoid, without the directed classifier
+
+*2026-12-23, by the author. Argument level. **Checked** (`reviews/freudenthal-without-lax-square-check-2026-12-23.md`: holds; its three points are in the text). Theorem 4 uses `directed-classifier.md`, whose proof waits for the lax square (ledger S113). The uses in §§2, 5.2–5.4 need only the following case, which uses descent at ≡ and no lax square.*
+
+> **Theorem 4a.** Let X be a pointed connected groupoid, n ≥ −1, T := ‖X‖ₙ₊₁ and η : X → T. Pullback along η is an equivalence from families of n-types over T to families of n-types over X, with maps over the base and their cells of type ≡.
+
+An n-type is a groupoid that is `trunc n`. For groupoids this agrees with the definition by iterated paths: every cell of level ≥ 1 is of type ≡, and a cell p ≡ p′ between points of a path object is a cell between the two cells, by path induction. No ⟦D²⟧ as a collapsed square is used.
+
+*Two meanings of connected.* §1 says that every x is merely equal to x₀, and §§3, 5 say ‖X‖₀ ≃ ⊤. They agree: for a groupoid X the paths of ‖X‖₀ are ‖x ≡ x′‖₋₁, by the last part of `descent-and-what-it-gives.md` §4.10, which uses descent at ≡ only. (Corollary 5a at n = 0 says the same, but its proof already needs this.)
+
+*Proof.* T is a groupoid, as in Theorem 4.
+- *Families.* Let E → X be a family of n-types and F := E at x₀. The locus of the x with ‖Iso(F, E_x)‖₋₁ contains x₀, and X is connected, so it is X. By Theorem 4 of `wanted-rows-derivations.md` §5, E is the pullback of El along a map X → BAut(F). The loops of BAut(F) at its point are the equivalences F ≅ F. They lie monically in Core(Fun(F, F)). A family of loops of that groupoid over a groupoid V is a family of loops of maps F × V → F, so Core(Fun(F, F)) is an n-type. BAut(F) is connected and its level is a locus, so it is an (n+1)-type, and X → BAut(F) extends to T. Pull El back along the extension.
+- *Sections.* As in Theorem 4. Z → T is a family of groupoids, so Z is an (n+1)-type, and X → Z extends uniquely to T.
+- *Maps.* For E′, E″ → T, let Z be the core of the family of the Fun(E′_t, E″_t), an entry of shape (F) over the groupoid T. Its fibres are n-types, as for Fun(F, F). Since T and X are groupoids, maps over T are its sections over T, and maps over X its sections over X. For cells of type ≡ use the family of paths between two sections. ∎
+
+> **Corollary 5a.** For X pointed and connected, n ≥ 0 and y in X, ‖x₀ ≡ y‖ₙ₋₁ ≃ (|x₀| ≡ |y|) in ‖X‖ₙ.
+
+*Proof.* That of Corollary 5, with Theorem 4a at n − 1 in place of Theorem 4. ∎
+
+**The uses.**
+- *Lemma 6* applies Corollary 5 to A and B, which are pointed, and connected since m, k ≥ 0.
+- *Theorem 7* uses, besides Lemma 6, universality for ΣX and descent at ≡. Its bases ΣX, T, P_N, P_S are groupoids, so Lemmas G and G′ of `wanted-results.md` §3.2a apply.
+- *Corollary 8.* "Corollary 5 used k times" would apply it to loop objects, which need not be connected. Use the fibres instead. *If g : Y → Z is an m-connected pointed map of groupoids, m ≥ 0, then Ωg is (m−1)-connected.* The fibre of Ωg over p is an object of paths in the fibre of g over the base point, between two of its points. That fibre is pointed and connected, and its m-truncation is ⊤. So by Corollary 5a, with either point as base point, ‖path object‖ₘ₋₁ is a path object of ⊤. Hence Ωᵏσ is (2n−k)-connected for k ≤ 2n, and so an equivalence on 0-truncations.
+- *§5.4* uses Theorem 7, Corollary 8, and families over the groupoid S².
+- *Coverings (§2).* A covering of a pointed connected groupoid X is a family of sets, so it is the pullback of a family E over ‖X‖₁ by Theorem 4a. E is connected iff its pullback is: η is 1-connected, so by Proposition 3 the map between the two total objects is 1-connected too. The rest of Proposition 2 is about groupoids only.
+
+So these rows need the rules first, last, (eqv) and descent at ≡, and not (cells), (img), descent at → or its cartesian images.
+
 ### 5.2 The wedge lemma
 
 > **Lemma 6.** Let m, k ≥ 0. Let A and B be pointed groupoids, A m-connected and B k-connected, and P → A × B a family of (m + k)-types. Then sections f of P over A × {b₀} and g over {a₀} × B that agree at (a₀, b₀) extend to a section h over A × B, with paths h(a, b₀) ≡ f(a) and h(a₀, b) ≡ g(b).
@@ -201,4 +229,4 @@ S^{n+1} := ΣSⁿ, starting from the circle. For n = 1 this is the object with a
 
 ## 6. Items
 
-None open. The readings are in `reviews/wanted-rows-second-batch-check-2026-12-23.md`.
+The readings are in `reviews/freudenthal-without-lax-square-check-2026-12-23.md` for §5.1a, and for the rest in `reviews/wanted-rows-second-batch-check-2026-12-23.md`.

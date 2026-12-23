@@ -22,7 +22,8 @@ Let e6 : map_ctx m empty = empty := eq_refl.
 Let e7 : map_ty m star = star := eq_refl.
 Let e8 A t u : map_ty m (arr A t u) = arr (map_ty m A) (map_tm m t) (map_tm m u).
 Proof. cbn [map_ty]. now rewrite kept. Qed.
-Let e9 A t u : map_ty m (eqv A t u) = eqv (map_ty m A) (map_tm m t) (map_tm m u) := eq_refl.
+Let e9 A t u : map_ty m (eqv A t u) = eqv (map_ty m A) (map_tm m t) (map_tm m u).
+Proof. cbn [map_ty]. now rewrite kept. Qed.
 Let e10 i : map_tm m (var i) = var i := eq_refl.
 Let e11 D A s : map_tm m (coh D A s) = coh (map_ctx m D) (map_ty m A) (map_sub m s).
 Proof. apply to_coherence. Qed.
@@ -41,7 +42,7 @@ Qed.
 Lemma map_sphere A : sphere (map_ty m A) = (map_ctx m (poles A), map_ty m (generic A), map_sub m (boundary A)).
 Proof.
   unfold poles, generic, boundary. induction A as [|B IH t u|B IH t u|k ix s]; [reflexivity|..].
-  1: rewrite e8.
+  1: rewrite e8. 2: rewrite e9.
   1,2: cbn [map_ty sphere]; rewrite IH; destruct (sphere B) as [[P H] s]; cbn [fst snd]; step_map; now rewrite map_len.
   destruct (declared k ix s) as [->|[l [iy [r ->]]]]; reflexivity.
 Qed.

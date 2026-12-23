@@ -117,7 +117,7 @@ Let p : U → B be a functor of (∞,1)-categories and C an (∞,1)-category. Wa
 
 > **Lemma (initial functors).** If every comma i ↓ n becomes ⊤ when its arrows are inverted, then restriction along i is an equivalence on the sections of a family of groupoids over N.
 
-*Proof.* This is Theorem 7 of `literature-rows-written-out.md` §5, with a parameter on the left. (I had written the same proof here. That note has it as a result of its own, so there is one proof, and it is to be read there.) ∎
+*Proof.* This is Theorem 7 of `literature-rows-written-out.md` §5, with a parameter that is a groupoid: each use here is at a point (w, u, f), and step 4 compares at points (W-2 of `reviews/initial-functors-and-quillen-check-2026-12-23.md`, which reads it: holds). (I had written the same proof here. That note has it as a result of its own, so there is one proof, and it is to be read there.) ∎
 
 *Where it applies.* The limit over N of the groupoids C(c, G(w′, u′)) is the object of sections of the family over N with these fibres. C is an (∞,1)-category, so they are groupoids. A map of functors is tested at the points of Core. The lemma uses Proposition B′, so descent at →, which the classifier uses already.
 

@@ -9,7 +9,7 @@
 
 A **context** D is a finite list of typed variables, each a cell between two parallel terms over the earlier variables. So D is a finite computad, and the faces of a variable may be composite terms, such as g : (p·q)·k ⇒ r. A **raw term** over D is a term typed in CaTT, with faces that match literally.
 
-**Words.** A word is a term built from variables by the binary composites comp_k (along dimension k) and identities, as CaTT coherences. Whiskering is comp_k with a factor of lower dimension. Unbiased composites of three or more factors, the horizontal composite of two 2-cells, interchangers, and all other coherences are *heads*, not words.
+**Words.** A word is a term built from variables by the binary composites comp_k (along dimension k) and identities, as CaTT coherences. Whiskering is comp_k with a factor of lower dimension. An unbiased composite over a *linear* pasting context is also a word, equal to any bracketing of binary composites. A pasting context is linear if every composite along dimension d in it has at most one factor above dimension d + 1. The horizontal composite of two 2-cells, interchangers, and all other coherences are *heads*, not words.
 
 **The theory V.** Let ≃ be the least congruence on terms over D, typed up to ≃ (conversion-typed), that contains the following.
 - **(A), (U), (D₀):** associativity and units of every comp_k, and distribution of a 1-cell whisker over a composite. These are imposed between words over the variables of any context, at every substitution.

@@ -21,18 +21,18 @@ Substitutions  σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 - The **dimension** of a type is dim ⋆ = −1 and dim (t →_A u) = dim A + 1. The dimension of a term is the dimension of its type plus one, so objects have dimension 0.
 - Substitution `t[σ]`, `A[σ]`, `σ ∘ τ` acts on raw syntax by replacing variables; on an operation symbol it acts on the arguments, `h[σ][τ] = h[σ ∘ τ]`, as on a coherence. It is the only operation on terms, and it is syntactic: there is no other definitional equality (chapter 0, §0.3).
 
-**Binders (BREP).** The kernel's main binding former, BREP (chapter 9, §9.3), adds a binder, cone targets and the term formers of representability:
+**Binders (BREP).** The kernel's main binding former, BREP (chapter 9, §9.3), adds a binder, cones and the term formers of representability:
 ```
 Binders        β ::= X₁ … X_m. Δ        Δ a context whose first entries are the sorts X_i : ⋆ (m ≥ 0; Δ may be empty)
-Cone targets   Φ ::= (Θ, θ)             Θ a finite diagram context, θ a substitution into Θ over the surrounding context and Δ
-Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | cone_h
+Cones          Φ ::= W. ε | Φ, x : A   a context with a variable apex W, over the surrounding context and Δ
+Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | cone_h | u(θ)
 ```
 - In `X₁ … X_m. Δ`, the sorts and every variable declared in Δ are **bound**. The free variables of β and Φ are the variables of the surrounding context that they mention (the parameters).
-- `∀(β; Φ)` is the representing object ∀Δ.Φ. Write Φ(W) for the cone context Cone(Θ; W)[θ] of chapter 5, §5.4.
+- `∀(β; Φ)` is the representing object ∀Δ.Φ. Φ is a cone, a context with a variable apex, and Φ(W) is Φ at the apex W (chapter 9, §9.3). For a diagram θ : Θ it is Cone(Θ; W)[θ] of chapter 5, §5.4.
 - For a carrier A and a model σ : Δ[A/X], `π_g(β; Φ; A, σ)` is the cell g of the leg π_σ : Φ(∀Δ.Φ)[A/X, σ].
-- For an object W over the surrounding context alone (no variable of Δ) and a cone c : Φ(W) over the surrounding context and Δ, `Λ(β; Φ; W, c)` is the factorization W → ∀Δ.Φ. On cells, a k-cell body between bodies gives a k-cell between the Λs.
-- β_σ and cone_h are the invertible comparison cells of BREP-β and BREP-cone (cone_h along a strong model morphism h). They have type ≡ (chapter 3, §3.2), which gives their inverses, and η_f is derived from Λ on cells (§9.3). Higher levels are the same formers at cell bodies (§9.3), so they need no further syntax.
-- **Derived notation.** With Δ empty, ∀((); (Θ, θ)) is the limit lim_Θ[θ] of chapter 6, and its legs are the universal cone. With Φ = X_k, ∀Δ.X_k is the initial model μΔ, and INIT's formers are notation for BREP terms (chapter 9, §9.3, Proposition B.1): μ ↦ ∀Δ.X_k, the generic model (the structure that the initial model carries) η_y ↦ Λ of y's component at the variable model, rec_σ ↦ π_σ, rec_y ↦ β_σ at y's body, uni ↦ the composite of η, Λ on cells and the cone cells.
+- For an object W over the surrounding context alone (no variable of Δ) and a structure c : Φ(W) over the surrounding context and Δ, `Λ(β; Φ; W, c)` is the factorization W → ∀Δ.Φ. On cells, a k-cell body between bodies gives a k-cell between the Λs.
+- u(θ) : f ≡ g comes from a cell θ : π ∘ f ≡ π ∘ g between cones. β_σ and cone_h are the invertible comparison cells of BREP-β and BREP-cone (cone_h along a strong model morphism h). They have type ≡ (chapter 3, §3.2), which gives their inverses, and η_f is derived (§9.3). Higher levels are the same formers at cell bodies (§9.3), so they need no further syntax.
+- **Derived notation.** With Δ empty, ∀((); Φ) is a limit, lim_Θ[θ] of chapter 6 for the cone of a diagram θ : Θ, and its legs are the universal cone. With Φ = X_k, ∀Δ.X_k is the initial model μΔ, and INIT's formers are notation for BREP terms (chapter 9, §9.3, Proposition B.1): μ ↦ ∀Δ.X_k, the generic model (the structure that the initial model carries) η_y ↦ Λ of y's component at the variable model, rec_σ ↦ π_σ, rec_y ↦ β_σ at y's body, uni ↦ the composite of η, Λ on cells and the cone cells.
 - Bound variables are **locally nameless**: inside a binder, the sorts and Δ's variables form a separate syntactic class (`bvar d j`: entry j of the binder d levels out), while free variables stay de Bruijn levels. Substitution acts on the parameters only, `∀(β; Φ)[τ] = ∀(β[τ]; Φ[τ])`, with no shift and no possible capture, and likewise for the other formers. Λ's body lives over the surrounding context and Δ; in Agda it is passed as tag entries of the binder's telescope, so the kernel's telescope premise types it. Checking a binder opens Δ with fresh free variables. Extending a context still never renames.
 - Equality of terms stays syntactic identity. Positivity of Δ in its sorts and the target condition on Φ (§9.3) are typing side conditions, not part of the grammar.
 

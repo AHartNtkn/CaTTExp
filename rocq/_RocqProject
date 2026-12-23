@@ -232,3 +232,5 @@ Core/SharedProduce.v
 Core/SharedExamples.v
 Core/Brep.v
 Core/BrepExamples.v
+Core/PlanarCoh.v
+Core/PlanarCohExamples.v

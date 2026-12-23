@@ -93,6 +93,10 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | ℕ, lists, trees, ℤ with their recursion; associativity of + | vignettes 05, 06, 13 | Yes |
 | Free ω-categories, localisations, truncations ‖X‖ₙ, S¹, spheres, as objects with their universal property | vignettes 07, 22 | Yes |
 | Induction on ℕ and on these objects | a property of all n | Yes, from recursion |
+| Streams and trees with fixed branching, with corecursion and coinduction | n ↦ (n, n + 1, …) | Yes, derived (`coinductive.md` §§1, 2) |
+| Trees whose branching depends on the label, finite or infinite; automata | infinite binary trees with leaves | Proposed: last structures (`ad-hoc-primitives.md` §2.3). Otherwise **T** |
+| Two generic constructions agree in every model if they agree in the free one | folding from the left is reversing and folding from the right | Naturality of open terms: the binder, or (nat) (`ad-hoc-primitives.md` §2.3) |
+| An operation on generalised elements is a map | the Yoneda lemma as used on paper | Proposed: (nat) |
 
 ### Equivalences
 

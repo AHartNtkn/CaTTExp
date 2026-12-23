@@ -22,8 +22,9 @@ Example unchecked_head : passed (run_certificate (by_hand (filter (fun s => matc
 Proof. vm_compute. reflexivity. Qed.
 Example wrong_evidence : passed (run_certificate (by_hand [s_ctx 1; s_ty 1 2; s_ctx 3; s_ty 3 2; s_tm 3 4 2; s_ty 3 7; s_head 5 [v_ty 3 2; v_ty 1 2]; s_tm 3 6 7])) = false.
 Proof. vm_compute. reflexivity. Qed.
-(* A row that refers to itself, or to a later one, is not read. *)
-Example forward_row : passed (run_certificate {| rows := [r_empty; r_extend 1 3; r_star]; defines := []; root := refl_claim [] |}) = false. Proof. vm_compute. reflexivity. Qed.
+(* A row that refers to a later one is not read; in the other order it is. *)
+Example forward_row : (passed (read (K := named nat) [r_empty; r_extend 1 3; r_star]), passed (read (K := named nat) [r_empty; r_star; r_extend 1 2])) = (false, true).
+Proof. vm_compute. reflexivity. Qed.
 Local Close Scope positive_scope.
 
 

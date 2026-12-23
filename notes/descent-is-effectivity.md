@@ -183,6 +183,18 @@ Let (effective)ᴾ be the rule at → with P(h) := ((A ⊗ I) ×_A E₀) ⊔_{E�
 
 There is no Inv clause for squares, no "vertical arrow of E₀" and no multimap in it. By standard 14 this is the better statement. What it costs: a map out of the glued object is given on (A ⊗ I) ×_A E₀, and to give it as arrows e → h(e) one uses (C2)⁺, which is now a theorem.
 
+*What a user writes and sees.*
+
+| Task | With L(h) | With P(h) |
+|---|---|---|
+| Make a family over A ⊗ I | E₀, E₁ and h | the same |
+| Read its members and transport | E₀, E₁, h | the same |
+| Map out of the total object, A = ⊤ | a multimap (E₀, I ▸ Z), and a proof that its squares at the arrows of E₀ are invertible | an ordinary map I × E₀ → Z that is z₁ ∘ h at the end 1 |
+| The same, any A | the same, for the vertical arrows of E₀, lax along A | a map (A ⊗ I) ×_A E₀ → Z: a value at each (a, i) and e over a |
+| Give it by arrows e → h(e) | the definition | the operation (C2)⁺ |
+
+*Example.* The mapping cylinder of h : E₀ → E₁. To map it to Z with P(h) one gives z₁ : E₁ → Z and a homotopy-style map I × E₀ → Z ending at z₁ ∘ h. With L(h) one gives an arrow z₀(e) → z₁(h e) for each e, and then the proof about squares. If z₀ and z₁ are already there, the second is the natural input, and the user calls (C2)⁺. If E₀ is a groupoid, the squares are invertible anyway and the two inputs are the same. So P(h) is the better type in the rule, and both ways of mapping out should be offered as operations. The types that a user of families meets, E₀, E₁ and h, do not change.
+
 ## 8. Neither case contains the other
 
 **→ does not follow from ≡.** In Cat_ω with × in place of ⊗, (effective) holds at ≡ and fails at → (`descent-comparison-form.md` §4a).

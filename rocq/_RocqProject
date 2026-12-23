@@ -202,6 +202,7 @@ DualShapes.v
 GrayDualRaw.v
 Core/ContractDual.v
 Core/ContractDualSide.v
+Core/ContractDualDeep.v
 Core/ContractDualRow.v
 Core/ContractDualCells.v
 Core/ContractDualImages.v

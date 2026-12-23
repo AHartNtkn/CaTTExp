@@ -30,7 +30,7 @@ Replace the bullet **Exceptions** of the item "The relation ≈" by:
 
 | Item | Owner |
 |---|---|
-| Item 2 of the sheet draft fixed as the generic moving coherence of §1 | the thread that owns `sheet-section-6-draft.md` |
+| Item 2 of the sheet draft fixed as the generic moving coherence of §1 | **done** (chapter 9 §9.3, "Moving a cell") |
 | Whether an index still needs the normal form of §1.1, with Θ-diagrams as substitution instances | SID |
 | A reading of §2 | requested from the coordinator |
 | Applying §4 to the spec, once item 2 is fixed | SID |

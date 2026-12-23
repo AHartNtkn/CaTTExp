@@ -31,7 +31,7 @@ A **structure** σ of Σ on A is a substitution σ : Σ[A/X]. A **morphism** h :
 ```
 σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d
 ```
-for each operation, and for each cell r a cell of type ≡ between σ_r and τ_r, moved along the earlier ones. T(h) and S(h) are the actions of the expressions on h. At a limit in T, and at the ends of r, the terms u over Σ are moved along h by the cell of (nat) for u. So opaque definitions may occur in them. The program that computes this type recurses on the length of Σ and then on the size of T, and u is over the entries before the one in question, so it stops. A cell of type ≡ between morphisms is a cell for each carrier, and one level up for each entry.
+for each operation, and for each cell r a cell of type ≡ between mv(σ_r ▹ T(h); k_u, k_v) and S(h) ◃ τ_r, with mv the generic moving coherence of the sheet now, and k_u, k_v the cells of (nat) for the ends of r. T(h) and S(h) are the actions of the expressions on h. At a limit in T, and at the ends of r, the terms u over Σ are moved along h by the cell of (nat) for u. So opaque definitions may occur in them. The program that computes this type recurses on the length of Σ and then on the size of T, and u is over the entries before the one in question, so it stops. A cell of type ≡ between morphisms is a cell for each carrier, and one level up for each entry.
 
 *Examples.* For z : ⊤ → X, s : X → X this says that h preserves z and s. For a : X → A, b : X → B it says σ_a ≡ h ; τ_a and σ_b ≡ h ; τ_b, a map of cones.
 

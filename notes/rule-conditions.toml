@@ -193,12 +193,12 @@ conditions = [
 
 [[rule]]
 name = "naturality along a model morphism"
-read = "185f71d7dac1"
+read = "f6bd982226af"
 proof = "notes/reviews/lemma-n-check-2026-12-23.md"
 proves = "**The lemma holds, and there is no circle."
 where = ["That naturality is derived for every term"]
 conditions = [
-  { proof = "**h has to be a morphism over the base model.**", rule = "It is a map over the base model." },
+  { proof = "**h has to be a morphism over the base model.**", rule = "A model morphism is a map over the base model." },
 ]
 
 [[rule]]
@@ -466,7 +466,7 @@ none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
 name = "higher"
-read = "d4bbdbd06520"
+read = "37eafa46391a"
 proof = "notes/brep-without-higher-cells.md"
 proves = "Then there is v : u → u′ with R v ≡ θ."
 conditions = [

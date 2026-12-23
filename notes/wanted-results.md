@@ -11,7 +11,7 @@ The test for a rule is Anthony's: it must give a result that we want. This note 
 3. **No wanted result needs a rule about a generic point.** Each such rule has a version that speaks of a family of objects instead of one arbitrary object, and that version is enough (§1).
 4. Every row has been read by someone other than its author. **20 rows use the clause for arrows into a limit** (sheet §6, "Arrows into a limit"), in full or in part. They are marked lift→. Until 2026-12-23 the clause was missing, and they waited for the lax square (ledger S113, §3.2a). Its canonicity row is still to be written. Also, the rows that say "lighter" had a lighter reading.
 
-*§§1, 2, 4 and 5 are older than the final rules. They explain how the rules were chosen. "The new transport and descent" there is what is now (DESC) and (DESC-maps), and (gen) is now a theorem from (cells) and (img).*
+*§§1, 2, 4 and 5 are older than the final rules. They explain how the rules were chosen. "The new transport and descent" there is what is now (DESC) and (DESC-maps), and (gen) is now a theorem from (cells).*
 
 ## 1. "For every object" as one map
 
@@ -118,9 +118,9 @@ It is true in the reference model. It is also true in the model of `without-fibr
 |---|---|---|---|---|
 | Inverses are unique; composites; two out of three |  | eqv | `invertible-cells-by-coherence.md` §§3–4 | `reviews/invertible-cells-by-coherence-s2-s4-check-2026-12-23.md` |
 | A structure moves along an equivalence that a user proved | a monoid along A ≃ B | eqv | (ind), spec ch. 3 | `reviews/invertible-cells-by-coherence-s2-s4-check-2026-12-23.md` |
-| Fully faithful and essentially surjective implies equivalence; the same for "equivalence on objects and on all homs" | a category and its skeleton | cells, img, D≡ | §2, Proposition 1; (gen) from (cells): `gen-from-cells.md` §0 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md`, `reviews/gen-from-cells-check-2026-12-23.md` |
+| Fully faithful and essentially surjective implies equivalence; the same for "equivalence on objects and on all homs" | a category and its skeleton | cells, D≡ | §2, Proposition 1; (gen) from (cells): `gen-from-cells.md` §0 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md`, `reviews/gen-from-cells-check-2026-12-23.md` |
 | A functor is an equivalence if it is one on cells of every dimension | comparing two presentations dimension by dimension | cells, lift→ in part | the rule itself | `reviews/cells-rule-soundness-2026-12-23.md` |
-| A pseudo-natural transformation is invertible if its components are |  | cells, img, D≡ | §2, Proposition 2 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` |
+| A pseudo-natural transformation is invertible if its components are |  | cells, D≡ | §2, Proposition 2 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` |
 | A map to a groupoid with contractible fibres is an equivalence; if there is exactly one y for each x, there is a function x ↦ y | inverses, choosing a limit | last | §1, the family of all fibres | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` |
 | An adjoint from a universal arrow at each object | free monoid on each set | cells, img, D≡, C1′, lift→ | `wanted-rows-derivations.md` §3, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-rows-derivations-check-2026-12-23.md` |
 | Adjoints are unique and compose; an adjunction as L ↓ D ≃ C ↓ U; a right adjoint preserves every limit cone that exists; it is fully faithful iff its counit is invertible. Units and counits are pseudo | base change, reflective subcategories | last, shape, eqv | `wanted-results-additions.md`, table 1 and §A | `reviews/wanted-results-last-rows-check-2026-12-23.md` §3 |
@@ -223,7 +223,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | (nat-β) | **no row's proof cites it on its own** | nothing says which cell (nat) gives, and a closed loop in the circle can fail to be a power of ℓ (`ad-hoc-primitives.md` §2.3) | see finding 3 |
 | (shape) | commas, free objects beside other inputs, transport, so all rows with a D | directed cells and maps out of ⟦D¹⟧ are unrelated | no |
 | (cells) | 15: its own row, and all rows with (gen) | full faithfulness and surjectivity give no inverse | it does not follow from the rest without ⊗ (`one-comparison-principle.md` §4.1). With ⊗: open |
-| (img) | 14: full subcategories, and through (gen) the same rows as (cells) without its own | an object of a full subcategory need not have the property | open (`reviews/img-derivability-2026-12-23.md`): no derivation found, and the model once cited against it is not known to be a model of the whole kernel |
+| (img) | 12: full subcategories, and the rows whose proofs take a full image (`img-is-independent.md` §3). (gen) does not need it | an object of a full subcategory need not have the property | no: ω-categories in which idempotents split satisfy all other rules, and a full image gains retracts there (`img-is-independent.md`, unread) |
 | D≡ | **25** (it was 27, the same note) | ΩS¹, disjoint coproducts, "ℕ is a set" | no: sets with discrete homs (`descent-vs-init.md`) |
 | D→ | **10** (it was 16, `equivalences-without-directed-descent.md` §4, unread): homs of suspensions, graphs and localisations, total objects, the classifier of a family and what follows from it | | not known to follow from D≡ |
 | D⁻ | **2** (it was 13, the same note): the total object as a lax colimit, and algebras of a monad | | not known to follow from D≡ and D→ |

@@ -1,6 +1,6 @@
 # What (G-abs) is still needed for
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level, **unchecked**. It starts from the researchers' note `conjectures/outbox/g-abs-and-proof-relevant-schemes.md` (the Note). §§2–5 of the Note are being read by "Find unbiased rules for the kernel", and §7 by "Verify the repaired inner interchange proof". What is said here from §7 depends on that second reading.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level, **unchecked**. It starts from the researchers' note `conjectures/outbox/g-abs-and-proof-relevant-schemes.md` (the Note). §§2–5 of the Note are being read by "Find unbiased rules for the kernel", and §7 is checked and correct (`reviews/g-abs-section-7-check-2026-12-23.md`).*
 
 ## 0. Outcome
 
@@ -55,7 +55,9 @@ It follows from (G-abs) (`truncation-from-homs.md`, Proposition Q), so it is sou
 | (GLB) on the left, `primitive-rules.md` §2, Step 3 | N_θ is `inv` over Core(T) | (INV-grpd), cell form |
 | `primitive-rules.md` §5: a family c(x), given at points, over Core(L) | **data** | not covered. It is needed only if FULL is to be derived, not while FULL is a rule |
 
-(EQ-pt) itself uses (GLB) on the left, at a general A in Step 4. So if (GLB) is dropped, (EQ-pt) uses (INV-grpd) through it. If (GLB-Σ) is kept, (EQ-pt) uses neither: its premise at X = U follows from the Lemma, and its premise at X = U ⊗ ΣC from full faithfulness.
+(EQ-pt) needs neither (G-abs) nor (GLB) nor (INV-grpd). Its Step 4 is now done with the Lemma (`reviews/g-abs-section-7-check-2026-12-23.md` §2.1, read by me and correct). So (INV-grpd) is needed only for the general form of (GLB), and for the maps in the table that are not monic.
+
+**Lemma A1 without (G-abs), and why this is no circle.** Step 2 of its proof (`reviews/components-test-check-2026-12-23.md` §3) asks for a section of v : D_{j−1}C → G, G := D_jC. v is monic (`collage-rule.md` §5, Proposition 3, step 2), G is a groupoid, and a generic point lifts. So the Lemma makes v `inv`. The Lemma uses the source clause, and the source clause uses Lemma A1, but only when the groupoid is in the right block. In the Lemma, U is in the left block of U ⊗ I. There the cells of U are in the last gap, where use_1 is known before. `derived-rules.toml` has the two halves as separate entries.
 
 ## 4. The two options
 
@@ -86,5 +88,5 @@ Not found. What I tried:
 | (a) Is (INV-grpd) derivable from the rules other than (G-abs)? First case: G truncated | this thread |
 | (b) Is (G-abs) admissible in the present kernel, where all hypotheses are properties? | this thread |
 | (c) Independent reading of §§2–4 here | requested from the coordinator |
-| (d) The spec change, (G-abs) to (INV-grpd), after (c) and the reading of the Note's §7 | this thread, unless the coordinator assigns it elsewhere |
+| (d) The spec change, (G-abs) to (INV-grpd), after (c) | this thread, unless the coordinator assigns it elsewhere |
 | (e) Filing the Note under `answered/` when both readings are done | this thread |

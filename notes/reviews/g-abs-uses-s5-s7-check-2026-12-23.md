@@ -87,4 +87,4 @@ The same argument gives (W_G), which agrees with §6 ("(INV-grpd) holds by the t
 | P1–P3 and W2 written into `g-abs-uses.md` | "Check the strict inner interchange proof" (author) |
 | §0 item 5 and §8 (d): (W_G) in place of (W) (W1) | the same |
 | Spec change (G-abs) → (INV-grpd) for maps, with the cell form derived by §5 | the same; this check finds no obstacle to it |
-| (W_G) from (W), or a countermodel | outbox `pointwise-equivalences-over-a-groupoid.md`, question 2 |
+| (W_G) from (W), or a countermodel | `archive/conjectures/retired/pointwise-equivalences-over-a-groupoid.md`, question 2 |

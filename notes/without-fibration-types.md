@@ -8,7 +8,7 @@
 2. Everything else in the table of derived rules loses its proof. It falls into two groups:
    - **true in every model of the kind in §3.** A finite notion of transport and descent could give it back;
    - **false in the model of §3.** No rule about fibrations gives it back, if that rule holds in that model. It needs a rule that tests something at a generic point.
-3. **(W) is not derivable from the remaining rules**, by the same model. So the question of `pointwise-equivalences-over-a-groupoid.md` is answered in house for the new kernel, and the prompt is withdrawn. It also described rules that are leaving.
+3. **(W) is not derivable from the remaining rules**, by the same model. So the question of `archive/conjectures/retired/pointwise-equivalences-over-a-groupoid.md` is answered in house for the new kernel, and the prompt is withdrawn. It also described rules that are leaving.
 4. (G-abs) can still be replaced by the operation (wh) of `g-abs-uses.md` §9. Every use of (G-abs) that keeps a proof is served by it (§4).
 
 ## 1. What keeps its proof

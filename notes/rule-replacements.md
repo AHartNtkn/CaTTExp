@@ -121,7 +121,7 @@ The two forms therefore prove the same marks, up to evidence.
 
 ## Part C. (DESC-tr)
 
-(DESC-tr) is a lemma: see `truncation-descent-derivation.md`. An earlier attempt here used (G-abs), (FULL) and relative truncation, which add nothing on groupoids. The input it lacked was the family of stages as one object over ℕ, which INIT gives.
+(DESC-tr) is a lemma: see `archive/truncation-descent-derivation.md`. An earlier attempt here used (G-abs), (FULL) and relative truncation, which add nothing on groupoids. The input it lacked was the family of stages as one object over ℕ, which INIT gives.
 
 ## Open
 

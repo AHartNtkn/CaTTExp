@@ -158,7 +158,7 @@ Nothing to flag. The only thing the checker could be asked to find, that an arbi
 | # | Where | Repair |
 |---|---|---|
 | P1 | patterns of (coh′) | display the contraction list and orientation of Θ, or fix "remove the later variable" and prove that the choice does not matter. Also require Γ₀ ⊢ in the inherited order for Δ, as the forward-reference remark shows |
-| P2 | the type program for model morphisms, both forms of universal objects | restrict the arrows inside limits in `lim` expressions to variables, entries, coherences and limit formers; or display their naturality cells in the signature |
+| P2 | the type program for model morphisms, both forms of universal objects | restrict the arrows inside limits in `lim` expressions to variables, entries, coherences and limit formers; or display their naturality cells in the signature. *With the naturality clause (nat) neither is needed:* the cell is an instance of the rule, and the program is total (`ad-hoc-primitives.md` §2.3, 2026-12-23, unread) |
 | P3 | sources A ×_K – over a groupoid K | display the `grpd_1` datum of K, or restrict K to Core(–) and |–| |
 | P4 | relative `grpd_k` | display the datum; the four cases become derived constructions of it |
 | P5 | inverse entries of form (iii) | say that monicity is displayed, or name the maps with a fixed monicity proof (today d_C) |

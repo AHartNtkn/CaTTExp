@@ -402,9 +402,8 @@ Lemma tower_coherence m k A G s : ok_sub (tower_ctx m 0) (kappa m k) (tower_ctx 
   ok_ty (tower_ctx m k) A -> ok_sub G s (tower_ctx m k) -> ok_tm G (coh_ cell (tower_ctx m k) A s) (subst_ty A s).
 Proof.
   intros dk mixed side_ dA args. unfold coh_. rewrite coherence_tower by exact (refl_in cell). eapply (by_row T).
-  - rewrite rows. unfold index. cbn [coh_rows coh_rows_with]. unfold globular_accept. unfold contraction. rewrite (proj2 (contract_tower refl_ (refl_in cell) m k)).
-    rewrite (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), (proj1 (eqb_refl K (same_name K T) name_refl)), (proj1 (proj2 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl))))).
-    rewrite mixed_tower, mixed, tower_pure, base_pasting, side_. reflexivity.
+  - rewrite rows. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ _ (proj2 (contract_tower refl_ (refl_in cell) m k))).
+    unfold globular_accept. rewrite !mixed_tower, mixed, tower_pure, base_pasting, side_. reflexivity.
   - exact dA.
   - exact (tower_ok m k).
   - cbn [premises]. constructor; [|constructor]. constructor; [exact (tower_ok m 0)|exact dk].

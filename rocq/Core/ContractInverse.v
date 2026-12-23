@@ -1,5 +1,6 @@
 (* The arrow of an invertible cell and the operation (eqv), for every type of
    cells in every context (spec chapter 3 §3.2):
+     coh t ≡ u wherever CaTT has coh t → u in the coherence case ([pure_eqv_ok]);
      |c| : a → b for c : a ≡ b, a coherence;
      eqv(t; s, s′, l, r) : a ≡ b for t : a → b with a left inverse s and a right
      inverse s′, and |eqv(t; …)| ≡ t.
@@ -100,6 +101,36 @@ Proof. induction A; cbn [pure_ty mixed_ty]; try discriminate; auto. intros h. pa
 Lemma pure_mixed_ctx G : pure_ctx G = true -> mixed_ctx cell same G = true.
 Proof. induction G; cbn [pure_ctx mixed_ctx]; auto. intros h. parts. now rewrite IHG, pure_mixed_ty. Qed.
 
+(* t ≡ u for every pure coherence in the coherence case *)
+Theorem pure_eqv_ok D B u v G s : is_pasting D = true -> pure_ctx D = true -> pure_ty (arr B u v) = true ->
+  deep_ctx D = true -> deep_ty (arr B u v) = true -> gray_coherence D B u v = true ->
+  ok_ctx D -> ok_ty D (eqv B u v) -> ok_sub G s D -> ok_tm G (coh_ cell D (eqv B u v) s) (subst_ty (eqv B u v) s).
+Proof.
+  intros ps pc pt dc dt case wD dA args.
+  pose proof (run_leaves cell D [] (fun _ _ => eq_refl)) as r.
+  assert (new : arguments (map (fun i => var (K := K) (place i (numbered D))) (seq 0 (len D))) = ids (len D)).
+  { apply arguments_ids. intros i below. now rewrite (proj2 (numbered_has D i below)). }
+  assert (c : contraction cell D [] = Some (D, ids (len D), ids (len D))).
+  { unfold contraction, contract. rewrite r. cbn [kept image]. rewrite new, names, (proj2 (proj2 (subst_ids (len D)))).
+    replace (map (fun e => subst_ty (snd e) (ids (len D))) (numbered D)) with (map snd (numbered D)); [now rewrite context_numbered|].
+    apply map_ext. intros e. symmetry. apply (subst_ids (len D)). }
+  assert (l : labels_for refl_ D = []) by (unfold labels_for; now rewrite (plan_leaves cell D pc)).
+  unfold coh_, coherence. rewrite l. change (contract refl_ D []) with (contraction cell D []). rewrite c, (proj1 (subst_ids (len D))).
+  assert (sd : side D (eqv B u v) = true).
+  { cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
+    unfold side. destruct B; [discriminate case|..]; rewrite ?(cx D dc), (ty _ d1), (tm _ d2), (tm _ d3); exact case. }
+  assert (m : mixed_ty cell same (eqv B u v) = true) by exact (pure_mixed_ty (arr B u v) pt).
+  pose proof (plain_row cell same name_refl globular_accept _ _ (eqv B u v) _ _ _ c) as row. rewrite (proj1 (subst_ids (len D))) in row.
+  unfold globular_accept in row. rewrite (pure_mixed_ctx D pc), pc, ps, sd, m in row.
+  eapply (by_row T).
+  - rewrite rows. exact row.
+  - exact dA.
+  - exact wD.
+  - repeat constructor; try assumption. now apply ids_into.
+  - exact args.
+  - reflexivity.
+Qed.
+
 Section Arrow.
 Context (A : Ty K) (shape : has_arrows A = true) (below : all_arrows A = true) (good : refl_good cell T A).
 Local Notation H := (generic A). Local Notation n := (len (@poles K A)).
@@ -135,7 +166,7 @@ Proof.
 Qed.
 Lemma arrow_row : term_rows K T (cell plain_name) arrow_ix = Some {| premises := [is_sub (disk A) (start cell (disk A) H (var n)) D]; arity := D; result := B |}.
 Proof.
-  rewrite rows. unfold arrow_ix, index, coh_rows. cbn [coh_rows_with]. rewrite arrow_contracted, at_disk.
+  rewrite rows. unfold arrow_ix, coh_rows. rewrite <- at_disk, (plain_row cell same name_refl _ _ _ _ _ _ _ arrow_contracted), at_disk.
   destruct (pure_sphere A below) as [pc pt]. destruct (deep_sphere A below) as [dc dt].
   assert (pD : pure_ctx (disk A) = true) by (unfold disk; cbn [pure_ctx]; now rewrite pc, pt).
   assert (dD : deep_ctx (disk A) = true) by (unfold disk; cbn [deep_ctx]; now rewrite dc, dt).
@@ -145,7 +176,7 @@ Proof.
   destruct (Side.unit_shape A below) as [ps op].
   assert (condition : side (disk A) (arr H (var n) (var n)) = true).
   { unfold side. destruct (read_plain (K := K)) as [ty [_ [cx _]]]. rewrite (cx _ dD), (ty _ dt). exact op. }
-  destruct (eqb_refl K same name_refl) as [r1 [_ [r2 [r3 _]]]]. unfold globular_accept. rewrite r1, r2, r3, mD, mB, pD, condition. unfold disk at 1. rewrite ps. reflexivity.
+  unfold globular_accept. rewrite mD, mB, (pure_mixed_ctx _ pD), pD, condition. unfold disk at 1. rewrite ps. reflexivity.
 Qed.
 Lemma arrow_given : ok_all K T (given {| premises := [is_sub (disk A) (start cell (disk A) H (var n)) D]; arity := D; result := B |}).
 Proof. apply ok_and; [exact (ok_is_ty K T _ _ wD dB)|]. apply ok_and; [exact (ok_is_sub K T _ _ _ wdisk into_disk)|constructor]. Qed.

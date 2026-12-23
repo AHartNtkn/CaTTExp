@@ -256,7 +256,7 @@ The input is a fibration over each piece and a map h over A between their restri
 
 So h may be any map at →, and is an equivalence at ≡. Neither type follows from the other (`notes/descent-is-effectivity.md` §8). The other half of descent, that every family over a glued base is glued from its restrictions, is derived, and so is the rule for cartesian families (§11, (universal), (effective⁻)). The cylinder is A ⊗ ⟦D¹⟧ with A on the left, as for the lax naturality cells of §2.
 
-*Status:* argument level, read. Reasons, soundness and the list of readings are in `notes/descent-is-effectivity.md` §10.
+*Status:* argument level, read. Reasons, soundness and the list of readings are in `notes/descent-is-effectivity.md` §10. `notes/README.md`, "Fibrations and descent", gives a reading order.
 
 ## 8. Multimaps and the closed structure (ch. 8)
 
@@ -301,27 +301,26 @@ For n ≥ −1 one equation is enough, since δ_n has a retraction, and a map wi
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
 
-**What is implemented.** No program checks the whole kernel yet. Both programs below have a judgment that a cell is invertible, with its own rules, in place of the types of §4. *Rocq* is the table of `rocq/Kernel/Names.v`, which has a proved checker. *Native* is `checker/`, which is not proved.
+**What is implemented.** No program checks the whole kernel yet. *Rocq* is `rocq/Core/`. Its table `kernel_table` has the coherence rules, (eqv) and opaque definitions. Each other former has a table of its own, and no table joins them. The status of every rule is in `notes/rocq-kernel-against-sheet.md`. *Native* is `checker/`, which is not proved, and which has a judgment that a cell is invertible in place of the types of §4.
 
 | Rules | Rocq | Native |
 |---|---|---|
 | §§1–2: syntax, (coh) | yes | yes |
-| §4: (coh′), (coh-β), (eqv) | no. The rules before them, refl, (ind) and (path), are in `rocq/Core/`, without the other formers | no |
-| §4: object data | no | no |
+| §4: (coh′), (coh-β), (eqv) | yes, with the contracted entries and what is left displayed; (eqv) between objects and between cells, not in a gap | no |
+| §4: object data | the `grpd_1` datum, as a context | no |
 | §5: opaque definitions | yes | yes |
-| §6: (form), (lift), (unit), (nat), (nat-β) | no. It has an earlier rule with a limit over a variable model, for initial models and in part for limits | no. The same earlier rule, for initial models, and for limits of diagrams of dimension ≤ 2 |
-| §6: signatures as contexts with entries of type ≡ | no: labels, and cones computed from an index with filler tables | no: labels, diagrams of dimension ≤ 2, with its own fillers |
-| §6: coinductive objects | no | no |
-| §6: Core as a last structure | no | no |
-| §6: Img, (img), (cells) | Img as an initial model; (img), (cells) no | no: the checker still has the former FULL |
-| §6: (lift) and (unit) at an arrow into a limit | no | no |
-| §7: Fib(X), (effective) | no | no |
-| §8: multimaps, composition over two-vertex trees | yes | yes |
-| §8: coherences over planar trees | at dimension 2, with cells of type ≡ contracted, without directed cells or the input word | no |
+| §6: signatures, (form), (lift), (unit), (nat), (nat-β) | own table, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; (unit) at f = 1 | no: a rule with a limit over a variable model, for initial models, and for limits of diagrams of dimension ≤ 2 |
+| §6: (lift), (unit) at an arrow into a limit | own table: (lift) for k = 1, 2, without (unit) | no |
+| §6: structures in multimaps, coinductive objects, Core | no | no |
+| §6: Img, (img), (cells) | no | no: it has a rule for full subobjects in their place |
+| §7: Fib(X), maps of fibrations | as contexts (`FibData.v`) | no |
+| §7: (effective) | no | no |
+| §8: multimaps, composition over two-vertex trees | own table, with a list of objects as an object | yes |
+| §8: coherences over planar trees | own tables, at dimension 2, without gaps or the input word | no |
 | §8: (prod) | no | no |
-| §9: `trunc n` | no | no. It uses a `grpd_{n+1}` mark with a filler instead, and asks for a filler term at every use: the declared one, or one built from it (T-lim at n ≤ −1, T-cum from registered lemmas); every other derived case is refused. A coherence head's substitution does not keep the filler |
+| §9: `trunc n` | no | no: a mark with a filler, in a few cases |
 
-Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), drops a coherence head's `trunc n` filler from its substitution, still has the former FULL, which was replaced by the full image (ledger E32), and accepts (DESC₀) over discrete colimits of groupoids, which was removed from the kernel with the fibration types (ledger S108), and the label `linv_p` and sources that are colimits or nested initial models, which left on the same day (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
+What the native checker accepts beyond the kernel is listed in `checker/README.md`.
 
 ## 11. Derived rules and definitions (not part of the kernel)
 
@@ -440,7 +439,7 @@ Proved from (DESC), (DESC-maps) (above, so from (effective)), the telescope of �
 - **Coproducts:** disjoint, and stable under pullback along any X → A ⊔ B, (U-⊔) (§§4.6, 4.11 there).
 - **Universality** when every index cell is labelled, in every dimension (§5 there; `notes/universality-new-kernel.md` §1). With unlabelled cells the comparison is a localisation, (U-lax): the total object of a glued family is the lax colimit of the pieces with the mixed cells inverted (`notes/universality-new-kernel.md` §5; its inputs are (C2) (above) and the collage lemma, which is (universal) at → (above)).
 - **h-levels:** (T-init) for initial models with operations K × ∏ⱼ [Aⱼ, X], K a `trunc n` groupoid, and for ℤ (§4.7 there); (O-pd) (§4.5 there); (O-init-g) and (O-colim) at k = 1 (`notes/lost-results-still-wanted.md` §1); (T-hom-pt) over the core (`notes/wanted-rows-derivations.md` §4); (EQ-pt) and (INV-pt) over the core (`notes/wanted-results.md` §2).
-- **Families:** (DESC-tr), Theorem 4 of `notes/wanted-rows-second-batch.md` §5.1.
+- **Families:** (DESC-tr), families of n-categories over a groupoid X are the families over ‖X‖_{n+1}: Theorem 4 of `notes/wanted-rows-second-batch.md` §5.1. That gluing keeps families n-truncated is argued in `notes/truncated-families-glue.md`, unread.
 - **Colimits of fibrations over one base, fibre by fibre:** Proposition B (finite labelled diagrams), B′ (localisation, (LOC-fib)) and the pointwise Kan extension of families (`notes/lost-results-still-wanted.md` §2; read in `notes/reviews/colimits-fibre-by-fibre-check-2026-12-23.md`, with precisions C-1 to C-6).
 - **Gaps:** Lemma A1 at every position and the source clause with the groupoid on the right (`notes/groupoid-on-the-right.md`).
 

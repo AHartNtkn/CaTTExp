@@ -247,11 +247,11 @@ All are read and hold: nesting (`reviews/truth-values-nesting-reading-2026-12-23
 
 **Length, new, unread.** The [common finite stage condition](conjectures/answered/truth-values-from-initial-algebras-length-2026-12-23.md) in Known 4 of the second prompt fails for I = ℕ, starting with the two constants. One Grothendieck topos has an increasing sequence of finite-stage values without a common finite bound even locally. The first stationary stage there is ω₁. At every countable stage, the quotient taking a tuple to its existential join fails to remain a cover on taking the countable power. Varying the model rules out every fixed external well-founded set of stages. Even using the internal W-type of countably branching trees can fail. Its quotient forgetting the stage need not lift sequences (§7). This leaves open the existence of a sufficient index object in each pretopos of the question.
 
-*A follow-up question.* `conjectures/outbox/truth-values-from-initial-algebras-r2.md`. It was rewritten after the five notes of §4d. **Not to be sent before those are read, and the new version too.**
+*A follow-up question.* `conjectures/outbox/truth-values-from-initial-algebras-r2.md`. It was rewritten after the five notes of §4d. These and the new version are read, and it is **ready to send** (`reviews/taylor-and-second-prompt-reading-2026-12-23.md`).
 
 ## 4d. Five more notes on the first prompt
 
-*2026-12-23. All five are **read, and hold**: [length](conjectures/answered/truth-values-from-initial-algebras-length-2026-12-23.md) and [null quotients](conjectures/answered/truth-values-from-initial-algebras-null-quotients-2026-12-23.md) in `reviews/truth-values-length-and-null-quotients-reading-2026-12-23.md`; [sequences](conjectures/answered/truth-values-from-initial-algebras-sequences-2026-12-23.md), [second stage](conjectures/answered/truth-values-from-initial-algebras-second-stage-2026-12-23.md) and [precision](conjectures/answered/truth-values-from-initial-algebras-precision-2026-12-23.md) in `reviews/truth-values-sequences-reading-2026-12-23.md`. The changes that the readings ask for are written in. The rest of this section is unread.*
+*2026-12-23. All five are **read, and hold**: [length](conjectures/answered/truth-values-from-initial-algebras-length-2026-12-23.md) and [null quotients](conjectures/answered/truth-values-from-initial-algebras-null-quotients-2026-12-23.md) in `reviews/truth-values-length-and-null-quotients-reading-2026-12-23.md`; [sequences](conjectures/answered/truth-values-from-initial-algebras-sequences-2026-12-23.md), [second stage](conjectures/answered/truth-values-from-initial-algebras-second-stage-2026-12-23.md) and [precision](conjectures/answered/truth-values-from-initial-algebras-precision-2026-12-23.md) in `reviews/truth-values-sequences-reading-2026-12-23.md`. The changes that the readings ask for are written in. The rest of this section, Proposition 12 and the four points on the kernel's extra strength, is **read, and holds** (`reviews/truth-values-proposition-12-reading-2026-12-23.md`), with P-1 to write in. Taylor's coalgebras are not yet read.*
 
 | Claim | What it means here |
 |---|---|
@@ -270,7 +270,7 @@ In all these models ¬D holds, since they have Ω. So none of this is evidence t
 
 *Proof.* Let π : 𝓛' → 𝓛 be the projection, and for a point p of C let x_p : 𝓛 → 𝓛' be the section at p. Inverse images preserve covers, finite limits, and unions of sequences of subobjects.
 - *Stages.* A truth value φ over an object P of 𝓛' is a subobject of P. If φ is in stage θ, it is locally the union of a sequence of truth values in one earlier stage. So by induction x_p* φ is in stage θ of 𝓛, and likewise for π*. If ψ is in stage θ + 1 of 𝓛 and not in stage θ, then π*ψ is in stage θ + 1. If it were in stage θ, so would be x_p* π*ψ = ψ.
-- *Trees.* A direct image preserves limits and exponentials by ℕ, so the direct image of T is an algebra for the signature of trees. This gives maps x_p* T' → T and π* T → T', compatible with the stages as before. Take a sequence in the union for 𝓛 whose join is not in it. Its image under π* lies in the union for 𝓛'. If the join did too, x_p* would put the original join in the union.
+- *Trees.* A direct image preserves limits and exponentials by ℕ, so the direct image of T is an algebra for the signature of trees. This gives maps x_p* T' → T and π* T → T', compatible with the stages: for f either of the two inverse images, h the map of trees, and t a tree, if φ is in the stage of t, then f*φ is in the stage of h(t). This is an induction on t in the topos where t lives, for all φ at once, and f*φ is given by the comparison map from its Ω to the direct image of the other Ω. If φ is in the stage of t, it is locally ⊥, ⊤, or the union of a sequence φ_n, all in the stage of one proper subtree s of t. Since f* preserves covers and unions of sequences, f*φ is locally ⊥, ⊤, or the union of the f*φ_n. By induction every f*φ_n is in the stage of h(s), and h(s) is a proper subtree of h(t), as h is a map of algebras (P-1). Now take a sequence in the union for 𝓛 whose join is not in it. Its image under π* lies in the union for 𝓛'. If the join did too, x_p* would put the original join in the union.
 - *WLPO.* On C there is a binary sequence s in Sh(C) for which "s = 0" is true on an open set Z, its negation on an open set Z', and Z ∪ Z' is not C: take shells around a point p, with s = 0 on every other shell. The same can be done near every point p in a dense set. Suppose WLPO holds over a nonzero object A × V, with V open in C. Choose such a p in V, with its s. The projection to Sh(C) is open, so the truth values of "s = 0" and of its negation are the pullbacks of Z and Z'. Both vanish under x_p*. So A = 0. ∎
 
 So the lower bounds on length hold also where Bool is null, and "no object given from outside is long enough" does not depend on WLPO.
@@ -283,13 +283,13 @@ So the lower bounds on length hold also where Bool is null, and "no object given
 
 *For countermodels* point 4 is a warning. A category of sets where D holds does not at once give a model of the kernel. One also needs groupoids over it with countable products, whose sets of components stay in the category. Question 3 of the new prompt asks for this.
 
-*Taylor's well-founded coalgebras* give a formulation without indices: (∗) holds iff one functor has a greatest extensional well-founded coalgebra. His axiom of extensional reflections is derivable for it and not enough (`taylor-coalgebras-and-truth-values.md`, unread).
+*Taylor's well-founded coalgebras* give a formulation without indices: (∗) holds iff one functor has a greatest extensional well-founded coalgebra. His axiom of extensional reflections is derivable for it and not enough (`taylor-coalgebras-and-truth-values.md`, read).
 
 ## 5. Items
 
 | Item | Owner |
 |---|---|
-| ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras-r2.md`, rewritten, being read | this note's author |
+| ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras-r2.md`, read, ready to send | this note's author |
 | A reading of Propositions 5 and 6 (§4a) | done, `reviews/truth-values-limits-reading-2026-12-23.md` |
 | A reading of Theorem 8 (§4a) | an independent reading too, `reviews/truth-values-theorem-8-reading-2026-12-23.md`: holds, with K-1 to K-3 written in. Also done by this note's author, who did not write it: it holds, with all closure properties. In 1 for J, the sequences of the next l and u are literally those of the midpoint, so the first law is not used |
 | A reading of Proposition 9 (§4a) | done, the same |
@@ -299,6 +299,7 @@ So the lower bounds on length hold also where Bool is null, and "no object given
 | A reading of Theorem 11 (§4b), and of the second prompt | done, `reviews/theorem-11-and-second-prompt-check-2026-12-23.md` |
 | The other rules of the kernel for null objects (§4b) | this note's author. Low priority |
 | Readings of the five notes of §4d | done; L-1 to L-4, Q-1 (null quotients) written in; L-2 answered by Proposition 12 |
-| A reading of §4d with Proposition 12, of `taylor-coalgebras-and-truth-values.md`, and of the rewritten second prompt | asked of the coordinator |
+| A reading of §4d with Proposition 12 | done, `reviews/truth-values-proposition-12-reading-2026-12-23.md`; P-1 written in |
+| A reading of `taylor-coalgebras-and-truth-values.md`, and of the rewritten second prompt | done: `reviews/truth-values-proposition-12-reading-2026-12-23.md` and `reviews/taylor-and-second-prompt-reading-2026-12-23.md` |
 | Whether sets of components of countable products of connected groupoids (§4d, 4) give an ω-poset | this note's author |
 | Theorem 1 for (∞,1)-categories | done, §2a |

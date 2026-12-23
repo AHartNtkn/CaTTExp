@@ -194,6 +194,12 @@ Core/SortedWordsExamples.v
 Core/SortedClausesExamples.v
 Core/ImgCells.v
 Core/ImgCellsExamples.v
+Core/FillFormers.v
+Core/FillGap.v
+Core/Fill.v
+Core/FillImage.v
+Core/FillCubes.v
+Core/FillExamples.v
 Core/DagExamples.v
 Core/RegistryExamples.v
 Core/AbbreviationsExamples.v

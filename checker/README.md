@@ -273,6 +273,14 @@ following, which the kernel does not have (ledger E32; each is owned there):
   the old former back on, for comparison). Limits of diagrams with arrows
   are still the old former. Inv of `LamC` with invertible legs still reads
   (LAM-inv).
+- **Initial models are partly the sheet's first structures** (rebuild item
+  4, slice 5, `src/mufirst.rs`, vignette 76). On a `First{…}` structure,
+  `rec`, `Lam`, `beta`, `eta`, `cone` and `LamC` are notation for (lift),
+  (unit) and (nat) terms; β is built by recursion on the body. With
+  `KMU_SHEET` set, a `Mu{…}` with one carrier and unmarked operations
+  S → X (S X or a fixed object) is elaborated as such a structure; this is
+  not yet the default, because five vignettes still need `match`, DESC₀,
+  fill and `rw` over lifts, `etaTri` and colimit sources there.
 - **A coherence head's `trunc n` parameter.** At each use the checker builds
   the filler term and checks its type, but the head's substitution does not
   keep it: the stored term has the object only.

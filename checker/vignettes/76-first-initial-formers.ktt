@@ -1,0 +1,131 @@
+-- Vignette 76 (rebuild item 4, slice 5). Vignette 5's development, word for
+-- word, over a first structure N := First{ (X : *) (z : top -> X) (s : X -> X) }
+-- of sheet §6 instead of the old Mu{…} (notes/checker-lim-mu-retirement.md,
+-- "Slice 5 in detail"). On a first structure the old formers are notation:
+--   rec(N; σ)        is the lift [σ]_X; under the binder rec(N; X, z, s) is
+--                    the lift at the generic variables
+--   Lam(N; W; c)     is c at the generic structure υ (so zero is υ_z and succ
+--                    is [υ]_X ; υ_s)
+--   beta(N; σ; W; c) is |nat_c(σ)| : c[υ] ; [σ]_X ≡ c[σ], built by recursion
+--                    on c from β at the entries ((lift) and (nat)), the
+--                    projection's G : [υ]_X ≡ 1_N ((unit) at 1_υ),
+--                    associators and whiskering
+--   eta(N; f)        is |f ◃ G ; ρ|
+--   cone(N; σ; τ; h; c⃗) is |U⁻¹|, U : [τ]_X ≡ [σ]_X ; h by (unit) at the
+--                    composite morphism [σ] ; (h, c⃗) : υ → τ
+--   LamC(N; W; γ)    is γ at υ
+-- With KMU_SHEET set, vignette 5's own Mu{…} is elaborated this way.
+import "prelude.ktt"
+
+let top := Lim{ | }
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
+
+-- the generic model (step 1): its operations are Λ-terms
+let zero : top -> N := Lam(N; top; z)
+let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
+
+-- m + _ is the recursor at the model (N, m, succ)
+let add (m : top -> N) : N -> N := rec(N; N, m, succ)
+let plus (m n : top -> N) : top -> N := comp(n, add(m))
+
+-- the defining cells (J1 = β): m + 0 ⇒ m and (m + _) ∘ succ ⇒ succ ∘ (m + _)
+let add_z (m : top -> N) : comp(zero, add(m)) -> m := beta(N; N, m, succ; top; z)
+let add_s (m : top -> N) : comp(succ, add(m)) -> comp(add(m), succ)
+  := beta(N; N, m, succ; N; comp(rec(N; X, z, s), s))
+
+check "2 + 2 ⇒ 4, one step" (m : top -> N)
+  : comp(comp(zero, succ), add(m)) -> comp(comp(zero, add(m)), succ)
+  := vcomp3(assoc(zero, succ, add(m)), whiskL(zero, add_s(m)), assoc'(zero, add(m), succ))
+
+-- Step 3: the leg at the generic model is the identity.
+let gen : N -> N := rec(N; N, zero, succ)
+-- the cone cell along π_{X,Δ}, a model morphism from the generic model to the
+-- variable model, written under the binder (it is Λ's 2-cell body)
+let gen_id : gen -> id(N)
+  := vcomp(vcomp(eta'(N; gen),
+                 LamC(N; N; cone(N; N, zero, succ; X, z, s; rec(N; X, z, s);
+                                 beta(N; X, z, s; top; z),
+                                 beta(N; X, z, s; N; comp(rec(N; X, z, s), s))))),
+           vcomp(LamC(N; N; lu'(rec(N; X, z, s))),
+                 eta(N; id(N))))
+-- gen_id is inv by (LAM-inv): Λ on cells of inv components (β and the cone
+-- cell, comparison cells), so the reverse is (DES). (ℕ is no longer a set by a
+-- clause: (T-init) is derived and its filler is not built, K33.)
+let gen_id' : id(N) -> gen := inv_l(gen_id)
+-- the mirrored construction, for comparison: the same cell type
+check "id ⇒ gen built by hand" : id(N) -> gen
+  := vcomp(vcomp(eta'(N; id(N)),
+                 LamC(N; N; lu(rec(N; X, z, s)))),
+           vcomp(LamC(N; N; cone'(N; N, zero, succ; X, z, s; rec(N; X, z, s);
+                                  beta(N; X, z, s; top; z),
+                                  beta(N; X, z, s; N; comp(rec(N; X, z, s), s)))),
+                 eta(N; gen)))
+
+-- 0 + n ⇒ n: add(zero) is gen, so this is step 3 applied to n
+check "0 + n ⇒ n" (n : top -> N) : plus(zero, n) -> comp(n, id(N)) := whiskL(n, gen_id)
+
+-- Step 4 at h := add(n) ; add(m), a model morphism from the generic model to
+-- (N, m + n, succ). Its structure cells:
+let h_z (m n : top -> N) : comp(zero, comp(add(n), add(m))) -> plus(m, n)
+  := vcomp(assoc'(zero, add(n), add(m)), whiskR(add_z(n), add(m)))
+let h_s (m n : top -> N) : comp(succ, comp(add(n), add(m))) -> comp(comp(add(n), add(m)), succ)
+  := vcomp3(vcomp(assoc'(succ, add(n), add(m)), whiskR(add_s(n), add(m))),
+            vcomp(assoc(add(n), succ, add(m)), whiskL(add(n), add_s(m))),
+            assoc'(add(n), add(m), succ))
+
+-- the comparison: h ⇒ id ; h ⇒ gen ; h ⇒ add(m + n)   (cone rule along h)
+let assoc_maps (m n : top -> N) : comp(add(n), add(m)) -> add(plus(m, n))
+  := vcomp3(lu'(comp(add(n), add(m))),
+            whiskR(gen_id', comp(add(n), add(m))),
+            cone(N; N, zero, succ; N, plus(m, n), succ; comp(add(n), add(m)); h_z(m, n), h_s(m, n)))
+
+-- associativity at elements: m + (n + k) ⇒ (m + n) + k
+let plus_assoc (m n k : top -> N) : plus(m, plus(n, k)) -> plus(plus(m, n), k)
+  := vcomp(assoc(k, add(n), add(m)), whiskL(k, assoc_maps(m, n)))
+check "associativity of addition" (m n k : top -> N) : plus(m, plus(n, k)) -> plus(plus(m, n), k)
+  := plus_assoc(m, n, k)
+
+-- instantiate at closed numerals: 1 + (1 + 1) ⇒ (1 + 1) + 1
+let one : top -> N := comp(zero, succ)
+check "1 + (1 + 1) ⇒ (1 + 1) + 1" : plus(one, plus(one, one)) -> plus(plus(one, one), one)
+  := plus_assoc(one, one, one)
+
+-- ℕ is a set by (T-init), a derived rule: ℕ-valued cells would satisfy
+-- lemmas stated over sets once the elaborator builds trinit (E32 (1))
+coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
+-- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
+-- is not built, so the checker refuses it; a development takes the filler as a
+-- hypothesis
+fail "ℕ is a set" (m : top -> N) : m -> m := setid(m)
+
+-- negative controls
+fail "a model needs the right types" (m : top -> N) : N -> N := rec(N; N, succ, m)
+-- the cone rule needs a strong model morphism. The negative control uses an
+-- unmarked carrier A, so that no mark makes its structure cells inv.
+check "cone into an arbitrary model" (A : *) (a : top -> A) (t : A -> A) (h : N -> A)
+    (cz : comp(zero, h) -> a)^inv (cs : comp(succ, h) -> comp(h, t))^inv
+  : comp(gen, h) -> rec(N; A, a, t)
+  := cone(N; N, zero, succ; A, a, t; h; cz, cs)
+fail "the cone rule needs inv structure cells" (A : *) (a : top -> A) (t : A -> A) (h : N -> A)
+    (cz : comp(zero, h) -> a) (cs : comp(succ, h) -> comp(h, t))^inv
+  : comp(gen, h) -> rec(N; A, a, t)
+  := cone(N; N, zero, succ; A, a, t; h; cz, cs)
+-- (the kernel's check that Λ's apex is over Γ alone is not reachable from
+-- this surface, which elaborates the apex outside the binder)
+fail "Λ's apex is elaborated outside the binder: X is not in scope" : top -> N := Lam(N; X; z)
+
+-- a body outside slice 5's grammar (a coherence other than a composite or an
+-- identity) has no β on the sheet yet
+fail "β: a body outside the grammar" (m : top -> N)
+  : comp(Lam(N; N; comp3(rec(N; X, z, s), s, s)), rec(N; N, m, succ)) -> comp3(rec(N; N, m, succ), succ, succ)
+  := beta(N; N, m, succ; N; comp3(rec(N; X, z, s), s, s))
+
+-- the cone at any σ, not only the Λ-generic one (review N-2): (unit) at the
+-- composite morphism [σ] ; (h, c⃗)
+check "cone between arbitrary models" (A B : *) (a : top -> A) (f : A -> A) (b : top -> B) (g : B -> B) (h : A -> B)
+    (cz : comp(a, h) -> b)^inv (cs : comp(f, h) -> comp(h, g))^inv
+  : comp(rec(N; A, a, f), h) -> rec(N; B, b, g)
+  := cone(N; A, a, f; B, b, g; h; cz, cs)
+check "β at a model, at an entry" (A : *) (a : top -> A) (f : A -> A)
+  : comp(zero, rec(N; A, a, f)) -> a
+  := beta(N; A, a, f; top; z)

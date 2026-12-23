@@ -1,6 +1,33 @@
 # Kernel summary
 
-The whole kernel on one page: its syntax, its judgments and its rules, with the notation they need (§§1–10). §11 lists derived rules, which are not part of the kernel. Each section names the chapter that states it in full. That chapter has the decision procedures, examples, semantics and status, and it is authoritative. Open items are in `notes/open-issues.md`.
+The whole kernel on one page: its syntax, its judgments and its rules, with the notation they need (§§1–10). The list just below says in words what is assumed. §11 lists derived rules, which are not part of the kernel. Each section names the chapter that states it in full. That chapter has the decision procedures, examples, semantics and status, and it is authoritative. Open items are in `notes/open-issues.md`.
+
+## The assumptions
+
+The kernel makes twelve assumptions, on top of contexts, substitution and operation symbols (§1). Everything else in the notes and chapters is a definition or is derived from them.
+
+1. **(coh′), coherence** (§§2, 4, 8). Every pasting diagram has a composite, and two ways to write the same cell of a diagram are joined by an invertible cell. Interchange of cells across an object is a directed cell. A cell of type ≡ in the context may be contracted to an identity first.
+2. **(coh-β)** (§4). A term given by contracting a cell of type ≡ has, at the identity, the value it was given there.
+3. **(eqv)** (§4). An arrow, cell or map between objects that has an inverse on each side comes from a cell of type ≡.
+4. **First structures** (§6). For a signature whose operations land in the right kind of object there is an object with that structure, and it has an essentially unique morphism to every other one. Examples are ℕ, coproducts, pushouts, ⊗ and free objects.
+5. **Last structures** (§6). Dually, there is an object with the structure and an essentially unique morphism from every other one. Examples are limits, function objects, streams and the core.
+6. **(nat)** (§6). To give a cell for every morphism out of a structure, it is enough to give it for the identity, if its type is covariant. So every term is natural.
+7. **(nat-β)** (§6). At the identity, the cell that (nat) gives is the one that was put in.
+8. **(tensor)** (§8). The tensor of free objects on pasting diagrams is free on the tuples of their cells. So a map out of ⟦D¹⟧ ⊗ ⟦D¹⟧ is a lax square.
+9. **(prod)** (§8). The product is the tensor with its mixed cells inverted.
+10. **(img)** (§6). A full image has no objects besides those it was made from.
+11. **(cells)** (§6). A map that is an equivalence on cells of every dimension is an equivalence.
+12. **(effective), descent** (§7). Families on the pieces of a glued object, with a map between them over the overlap, glue to a family on the whole that restricts to the given ones.
+
+*How they are counted.* One assumption is one statement made for one reason, even if it has several rules or cases. Other ways to count give other numbers, so these are the places where it matters:
+- 4 and 5 each stand for the rules (form), (lift), (unit) and (unit-β), for every signature of their kind. The forms with inputs beside the carrier belong to them: (shape), which says that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧, to 4, and lists of inputs for function objects to 5. (shape) could be counted by itself, which would make thirteen.
+- 5 includes two clauses about what a signature may contain: a source N ×_P X for a fibration N → P, and the `grpd_k` datum on a carrier.
+- 3 covers objects and cells in one rule. It gives the cell of type ≡ and the cell that relates it to the arrow.
+- 9 has two independent cases, no factors and two factors. The others follow.
+- 12 has two independent cases, gluing along an equivalence (≡) and along any map (→).
+- 8 is a family of cases. All follow from the pairs (D¹, Dʲ), j ≥ 1, and no finite number of them is enough (`notes/tensor-rule-independence.md`).
+
+Fibrations (§7), invertibility and `grpd_k` (§4), and `trunc n` (§9) are definitions, and opaque definitions (§5) only hide terms. None of them is an assumption.
 
 ## 1. Syntax and judgments (ch. 1)
 

@@ -20,7 +20,7 @@ This chapter states the rule in the form a user writes for a diagram. Chapter 9,
 
 **Semantics.** In strict ω-Cat with the Gray tensor, every diagram over a finite computad has a lax limit whose universal property is an isomorphism between 𝒦(c, lim) and the ω-category of lax cones with unrestricted Gray-shaped transfors (Theorem A of `notes/limits-metatheory.md` §1). In ∞Cat as an oriented category, the arrow case holds with non-invertible comparison cells in every dimension (verified researcher answer, `notes/conjectures/oriented-lax-limits.md`). Partially lax limits must respect their marked legs coherently: m_b invertible in every dimension.
 
-**As a last structure.** (lim) and (ucone) are (form) at the cone Cone(Γ; W)[γ], so lim_Γ[γ] := ∀Cone(Γ; W)[γ] and λ := π. (lift) and the derived uniqueness and (higher) of §9.3 are the horn-form filler of §6.2: Horn_n is the cone data on W ⊗ Dⁿ with a fixed boundary. The Agda kernel's limit operations translate into the terms of its binder with their stated types (`Binder/BrepLim`, checked on examples).
+**As a last structure.** (lim) and (ucone) are (form) at the cone Cone(Γ; W)[γ], so lim_Γ[γ] := ∀Cone(Γ; W)[γ] and λ := π. (lift), the derived uniqueness, and (lift) at arrows into the limit, iterated (§9.3), are the horn-form filler of §6.2: Horn_n is the cone data on W ⊗ Dⁿ with a fixed boundary. The Agda kernel's limit operations translate into the terms of its binder with their stated types (`Binder/BrepLim`, checked on examples).
 
 **Status.** Strict soundness for every finite computad: **proved** (Theorem A). (∞,ω) for the arrow: **proved**; for general Γ: open (ledger B17). Shapes: chapter 5 (B5). **Source:** `notes/limits-representables.md` §4.1–4.2; `notes/limits-metatheory.md` §1, §5.
 
@@ -66,7 +66,7 @@ So the cells the limit rules need from the core are coherences over pasting cont
 
 **The coTr_n syntax.** couni's coTr_n premise is derived syntax over INIT in L, for every finite Γ and every n. coTr_n(Γ; c) is defined as a decoration (chapter 5, §5.4.3), and it is base-fixing equivalent to the transposed cocone context, whether or not Γ is coherent (`notes/conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`, verified, argument level; ledger S37(e′)). So colimits are terms of the rule of §9.3, and chapter 1's table has no entry for colimits. The equivalence has to fix the base: comparing the whole contexts by relative coherence fails across objects for some non-pasting Γ (`notes/conjectures/answered/gray-catt-relative-coherence-steiner-r3-2026-12-22.md`).
 
-**Why not by duality.** Full duality is not a symmetry of L: it reverses the interchanger. So colimit rules are not obtained by dualising derivations. Colimit transfors have the opposite Gray factor order (diagram index first) and need no second interchange direction.
+**Why not by duality.** Full duality is not a symmetry of L: it reverses the interchanger. So colimit rules are not obtained by dualising derivations. (The duality that reverses cells and keeps maps is a symmetry, chapter 8, §8.7, but it sends colimits to colimits.) Colimit transfors have the opposite Gray factor order (diagram index first) and need no second interchange direction.
 
 **Status.** Consistent as a design: **proved** (`notes/limits-metatheory.md` §8). Sound in Cat_ω at every level, by INIT's soundness theorem (chapter 9, §9.3). Shapes: chapter 5, §5.4.3. **Source:** `notes/design-decisions.md` §7 (the reading as an initial model); `notes/limits-representables.md` §4.3; `notes/unified-engine.md` §5.3.
 
@@ -153,8 +153,8 @@ D        := μ(X;  p : X → ℕ;  a : ⊤ → X;  s, t : ℕ → X;  c : p ; s 
 Cell(X)  := Core([D, X])
 (cells)   X, Y : ⋆,   f : X → Y,   i : Inv(Cell(f))                                            ⟹   Inv(f)
 ```
-- *D is the family of all disks.* The base puts a over 0 and s, t over the successors. So the fibre over 0 is a point, and the fibre over n + 1 has two points and an arrow between them for each point of Dⁿ, a cell for each cell of Dⁿ, and so on. That is the suspension of Dⁿ (`notes/reviews/disks-and-cell-object-check-2026-12-23.md`). D is one signature, and there is no recursion into objects.
-- *Cell(X) is the groupoid of the cells of X of all dimensions.* A map from a groupoid W to it is a dimension q and a family of cells of X of that dimension. Cell(f) is composition with f. The source D ×_ℕ W is linear, since every map to a groupoid is a fibration.
+- *D is the family of all disks.* The base puts a over 0 and s, t over the successors. So the fibre over 0 is a point, and the fibre over n + 1 has two points and an arrow between them for each point of Dⁿ, a cell for each cell of Dⁿ, and so on. That is the suspension of Dⁿ (`notes/reviews/disks-and-cell-object-check-2026-12-23.md`). The disks here are built with ⊗. By (lift) at an arrow they are the disks ⟦Dᵏ⟧ (`notes/cells-of-structures.md` §2). D is one signature, and there is no recursion into objects.
+- *Cell(X) is the groupoid of the cells of X of all dimensions.* A map from a groupoid W to it is a dimension q and a family of cells of X of that dimension. Cell(f) is composition with f. The source D ×_ℕ W is linear, since every map to a groupoid is a fibration. Its fibration data are a library term, built from the `grpd_1` datum of ℕ (`notes/fibrations-by-lifts.md` §4).
 - Both rules are operation symbols with a finite arity, one for each component of Inv. They bind no variable and have no premise at a generic point.
 - (cells) does not make an infinite tower of inverses invertible. For the walking coinductive equivalence E → ⊤ the premise fails too, since Core(E) has two components.
 
@@ -234,7 +234,7 @@ A map W → Core(Y) is a map |W| → Y, since both are maps |W| → Core(Y). *Ex
 
 **Semantics.** In Cat_ω, Core(Y) is the maximal sub-∞-groupoid (`groupoid-core.md` §1.4, Theorem P, independently checked). The derived rules hold wherever the rules they use hold: in the coinductive model, in the marked gluing, and in C (`notes/kernel-soundness.md` §53.2; no cell of type ≡ comes from an infinite tower, chapter 3, §3.2). The duality D_S sends Core(Y) to Core(Y^D).
 
-**Uses.** (O-colim) at k = 1, that a colimit Q of groupoids is a groupoid: each piece factors through Core(Q), compatibly because ι is monic, so Q is a retract of Core(Q) (`notes/core-and-points-operations.md` §2C). (O-init-g) is **not derived** since the removal of the fibration types (ledger S108). The (∞,1) coend in A ↦ A^lax (§9.8, not part of the system) uses Core.
+**Uses.** (O-colim) at k = 1, that a colimit Q of groupoids is a groupoid: each piece factors through Core(Q), compatibly because ι is monic, so Q is a retract of Core(Q) (`notes/core-and-points-operations.md` §2C). (O-init-g) at k = 1 is derived too (chapter 9, §9.1). Above k = 1 both are written and unread (`notes/lost-results-still-wanted.md` §1). The (∞,1) coend in A ↦ A^lax (§9.8, not part of the system) uses Core.
 
 **Status.** The rules are derivations at argument level, checked. Agda: `Descent/WideSemantic` for the universal property in locally posetal 2-categories. The binder former `Binder/Sub` encodes a former that the kernel no longer has. Its results are about that former. Rocq: no comprehension former.
 

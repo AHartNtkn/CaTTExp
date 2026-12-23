@@ -224,9 +224,9 @@ In both cases, conjugation by the boundary comparison cells preserves invertibil
 
 **Status.** Sound: proved on paper. Agda:
 - (LAM-inv) is encoded (`Binder/LamInvMark`).
-- FULL's ⟨α⟩ (and the former SUB's ⟨β⟩) on cells are marked inv when β, α are, in the integrated kernel's own judgment (`Gray/MarksBGL` with a skip selector `lamSkip`; instance in `Kernel.agda`; examples `KernelLiftExamples`, including SUB's cases outside `consCase` (component form, or no premise), which `Binder/Sub` does not mark). The selected cell is judged by the whole judgment in its telescope context, and substitution and renaming stability are re-proved (`MarksBGLSubst`, `MarksBGLKernel`). Independently reviewed.
+- FULL's ⟨α⟩ on cells is marked inv when α is, in the integrated kernel's own judgment (`Gray/MarksBGL` with a skip selector `lamSkip`; instance in `Kernel.agda`; examples `KernelLiftExamples`). The selected cell is judged by the whole judgment in its telescope context, and substitution and renaming stability are re-proved (`MarksBGLSubst`, `MarksBGLKernel`). Independently reviewed.
 - (FULL-inv) is **Agda-checked** with (LAM-inv) in one judgment (`Binder/LiftInvMark`, a generalisation of `LamInvMark` with MarkVar, MarkRen and MarkSub; instance and examples over BREP + FULL in `Binder/LiftInvMarkExamples`). Independently reviewed. Like `LamInvMark`, it is a HeadMark-level judgment, without (FULL-mark) or the Gray coh rules.
-- DESC is open (owner T1M). The SUB cases concern a former the kernel no longer has.
+- DESC is open (owner T1M).
 
 ## 3.4 Recursive pseudo
 
@@ -371,9 +371,9 @@ Trunc_n(C : ⋆)  :=  ∀ u, v parallel cells into C of level ≥ n + 1.  ∃ f 
   - A *certificate* is a finite set of templates. Each template has three parts:
     - a generic context Θ of generic data with their marks;
     - a conclusion "s carries Q", for a term s over Θ;
-    - a recipe: terms over Θ for Q's ∃-clauses, and a member for each clause mark. A member is a template instance (possibly suspended), a coherence-case cell, a generic cell's own clause cell, or a former application to members conjugated along named limit comparisons.
+    - a recipe: terms over Θ for Q's ∃-clauses, and a member for each clause mark. A member is a template instance (possibly suspended), a coherence-case cell, a generic cell's own clause cell, or one of these moved along named limit comparisons. A former is not applied to an instance: if a recipe needs the base change of an instance, the template carries a generic base map (`notes/reviews/fixed-marks-kernel-check-2026-12-23.md` §§2, 3).
   - *What Q may be* (`notes/mark-schemes.md` §9.2; Theorem 9.5′ item 6′, S3). No ∀-clause of Q has parameters. A parameter-free mark clause of Q needs a member, as an ∃-clause's mark does. At `cocart` and `cart` the recipe also gives `dist-pres` ((CF-wh)), as a member over Θ and that clause's parameters. Without this condition P(t) := ∀ z. z Inv would be certified by an empty recipe, and (S-∀) would make every z `inv` (`notes/reviews/proof-versus-spec-conditions-2026-12-23.md` §2, F3).
-  - *Guardedness.* An instance of a template that the certificate is defining occurs only as a member itself, never inside other evidence (the grammar of (CYL-ind) below, "Certificates").
+  - *Guardedness.* An instance of a template that the certificate is defining occurs only as a member itself, never inside other evidence (the grammar of (CYL-ind) below, "Certificates"). In particular no projection and no (S-∀) is applied to it. Otherwise the template "u is `dist-pres`" would fill its own clause.
   - The certified family is the greatest fixed point of the templates. Checking a certificate is type checking plus the mark judgment over finite contexts.
   - *Closure certificates* conclude that s carries Q at every instance.
   - *Property certificates* are instances of the same format. For a user scheme P, let ≈_P be the comparison scheme on pairs of P-evidence: its ∃-clauses are the cells ζ_i of a cylinder from e to e′, and its clause marks are `inv` on each ζ_i. A property certificate for P is a certificate with one template:

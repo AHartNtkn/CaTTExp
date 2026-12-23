@@ -297,16 +297,16 @@ The same proof applies to higher spheres of such comparisons, since G1, follow-u
 | Lemma U | here | read by the same thread, and by "Build comparison cells for closed binders" (`lemma-u-check-2026-12-23.md`). Machine-tested on small contexts. **Unread:** several units at once |
 | Lemma B | §4.4, with §4.5 | read by "Build comparison cells for closed binders" (`g-loops-structure-check-2026-12-22.md` §§7–9): holds given (N′) with B-3′. One reading |
 | (N′) with B-3′ | §4.5, and spec §5.4.2 | a convention that the algorithm for Π can meet. Read by the same thread (§8 there). That (LF)'s choice meets it was read by "Review the conservativity reduction proof" (`g-loops-all-shapes-2026-12-22.md` §5.2) |
-| (N′_S), the same for Tr_n and coTr_n | `g-loops-all-shapes-2026-12-22.md` §5.3 | argued. **Open:** the decomposition into one whiskered layer, for index dimension ≥ 3 ("Review the conservativity reduction proof") |
+| (N′_S), the same for Tr_n and coTr_n | `g-loops-all-shapes-2026-12-22.md` §5.3 | argued. The decomposition into one whiskered layer, for every index dimension, is proved in `layer-decomposition.md`. **Unread** |
 | (LF) inside a hom | `conservativity-reduction.md` §11 | read by "Review the conservativity reduction proof": right, with a typing fix that is made |
-| (LF) across objects: the position rule (LF-χ) | spec §5.4.2; `g-loops-all-shapes-2026-12-22.md` §7 | read by "Build comparison cells for closed binders" (`tr-actual-choice-and-late-rule-check-2026-12-23.md`): enough for Theorem G, given a tie-break **T-1** for two interchangers that pass each other. **Open:** T-1 is not in the spec yet ("Settle what the surface may identify") |
+| (LF) across objects: the position rule (LF-χ) | spec §5.4.2; `g-loops-all-shapes-2026-12-22.md` §7 | read by "Build comparison cells for closed binders" (`tr-actual-choice-and-late-rule-check-2026-12-23.md`): enough for Theorem G, given a tie-break **T-1** for two interchangers that pass each other. T-1 is in spec §5.4.2 (PR 2501) |
 | Proposition C, matching chosen cells for ≈-related heads | `g-loops-lemma-o-2026-12-22.md` | argued. Its use here was read by the same thread, in the same review §3 |
 | G1 at the generic diagram | `looped-index-gluing-*` | Cone and Tr_n: second reading in `looped-index-gluing-second-reading-2026-12-22.md`, relative to HSS. Cocone: the dual, checked in this note. **For coTr_n** only the duality argument |
 | Theorem HSS, and its hypotheses for pasting shapes | `theorem-hss-2026-12-22.md`, `hss-pasting-inputs-check-2026-12-22.md` | both checked. The replaced step of the first passed a second reading (its check, §7), and the second has an independent reading in its §8 |
 | Follow-up §3.1, decorated comparisons are contractible | researchers' answer | checked relative to its inputs by "Verify the repaired inner interchange proof" (`semistrict-surface-heads-r6-response-check-2026-12-22.md` §2 lists them). For (D₀) it uses the resolution rechecked in `whisker-distribution-resolution-recheck-2026-12-22.md` |
 | (CYL-ind) | spec §3.9 | a kernel rule. Its soundness rests on Theorem R (`theorem-r-proof.md`), checked line by line, with the gluing model left to "Prove the whole kernel sound" |
 
-So what is open is the tie-break T-1, for every shape, and the layer decomposition for Tr_n and coTr_n from index dimension 3 on.
+So every input is argued. What is left is readings: of the parts marked unread here, and of `layer-decomposition.md`.
 
 *h-local interchangers.* The review of (LF-χ) says that an interchanger with a γ-unit argument is removed by u. In the revised §4.6 this is so for partner factors only. h-local ones stay, on both sides. When χ has a leg over a lower face of X among its arguments, it counts as h-local, and then it is told apart from the partner factors by its place in Π(h), not by the absence of legs (compare `g-loops-structure-check` §9, point 1).
 

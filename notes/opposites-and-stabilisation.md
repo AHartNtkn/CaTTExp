@@ -1,6 +1,6 @@
 # Opposites in every dimension, and stabilisation for n-categories
 
-*2026-12-23, ledger S125, rows D29 and E5. "List wanted results from the literature". By hand, argument level, **unread**. Both use Theorems C and D of `segal-families-by-modules.md` (read once): an object from a Segal family of ω-categories.*
+*2026-12-23, ledger S125, rows D29 and E5. "List wanted results from the literature". By hand, argument level. **Read**: `reviews/opposites-and-stabilisation-check-2026-12-23.md`. The objects C^{op k} and stabilisation are right. Functors (step 4, O-1) and Proposition 4 step 3 (O-3) have gaps, and the variance clause holds over bases with groupoid homs only (O-2). Both use Theorems C and D of `segal-families-by-modules.md` (read once): an object from a Segal family of ω-categories.*
 
 ## 0. Outcome
 
@@ -24,7 +24,7 @@ Cᵒᵖ = C^{op 1} is `wanted-rows-second-batch.md` §4. Its homs are those of C
 
 **Fibre by fibre, k = 1.** Let T be an (∞,1)-category and E → T a family. The family E^{op/T} → T has as fibres the (E_t)ᵒᵖ. *Construction:* let B classify the homs of the fibres of E, and let H → T be the contravariant family with fibres Fun(E_t, B), by composition with transport. It is the function object along E → T. An arrow of H over θ : t → t′ from F to F′ is a map F → F′ ∘ θ_!. Take the full image in H of the objects c ↓ E_t, for c in Core(E_t). Its arrows over θ from c to c′ are the maps Hom(c, –) → Hom(c′, θ_! –), so by Yoneda the points of Hom_{E_{t′}}(c′, θ_! c). For θ = 1 this is Hom in the opposite, and θ_! c with the identity is a cocartesian arrow. So it is a covariant family with the right fibres. ∎
 
-> **Theorem 2.** For every external k ≥ 1 there is a construction C ↦ C^{op k} with Core unchanged and, for k ≥ 2, Hom_{C^{op k}}(x, y) ≃ Hom_C(x, y)^{op (k−1)}, with the composition of C. A functor f : C → D gives f^{op k}, and f^{op k} is a fibration of the same variance if f is one and k ≥ 2.
+> **Theorem 2.** For every external k ≥ 1 there is a construction C ↦ C^{op k} with Core unchanged and, for k ≥ 2, Hom_{C^{op k}}(x, y) ≃ Hom_C(x, y)^{op (k−1)}, with the composition of C. A functor f : C → D gives f^{op k}, and f^{op k} is a fibration of the same variance, at either side of ⊗, if f is one over a base whose homs are groupoids and k ≥ 2. *[Restricted after the reading, O-2: over a general base the check of step 5 is the arrow-level condition only. The functor part rests on step 4, which has the gap O-1.]*
 
 *Proof.* Induction on k, with k = 1 given. Let k ≥ 2 and X := N(C), read as a covariant family over T := Δᵒᵖ. The fibres are products of homs over the groupoid X₀.
 1. *Reverse the fibres.* For k = 2 take X^{op/T}. For k ≥ 3 take the total object (∫X)^{op (k−1)}, which lies over T^{op (k−1)}. T has only invertible cells above dimension 1, so this is T: reversing cells of type ≡ changes nothing up to ≡. By the last clause for k − 1 it is a family over T, and its homs say that its fibres are (X_n)^{op (k−1)}.
@@ -72,11 +72,13 @@ This is the definition of `filtered-colimits-finality-lax-adjoints.md` §4 with 
 
 For Z″ the nerve with vertices the point has to be used in Lemma 1 and not the one with vertices in Core(Z″). The proof there is the same, as the point is merely every object.
 
-*Compared with the literature.* This is the stabilisation hypothesis of Baez and Dolan in the form of deloopings. For operads it is Corollary 5.1.1.7 and Example 5.1.2.3 in Lurie, *Higher Algebra*, from connectivity of the E_k operad, cited from memory. The comparison of the two forms is row E14. *Not shown:* the equivalence on maps, that pointed maps Z₁′ → Z₂′ are pointed maps Z₁ → Z₂. By the same argument they agree as maps of nerves. That maps of nerves are functors is the open end of `segal-families-by-modules.md` §4.
+*Compared with the literature.* This is the stabilisation hypothesis of Baez and Dolan in the form of deloopings. For operads it is Corollary 5.1.1.7 and Example 5.1.2.3 in Lurie, *Higher Algebra*, from connectivity of the E_k operad, cited from memory. The comparison of the two forms is row E14. *Not shown:* the equivalence on maps, that pointed maps Z₁′ → Z₂′ are pointed maps Z₁ → Z₂. By the same argument they agree as maps of nerves. That maps of nerves are functors is Corollary 8 of `objects-from-their-squares.md`, and the statement on maps is Corollary 2 of `segal-families-by-modules.md` §4a (unread).
 
 ## 5. Open items
 
 | Item | Owner |
 |---|---|
 | A reading, above all step 4 of Theorem 2 and steps 2 to 4 of Proposition 4 | asked for, through the coordinator |
-| Maps in Theorem 5 | with "Is the nerve fully faithful", `segal-families-by-modules.md` §6 |
+| O-1: step 4 of Theorem 2 needs a map M^{op k} → I, that is, L functorial on maps of Segal families, or Theorem C relative to a base T (repair (a) of the reading) | this note's author |
+| O-3: Proposition 4 step 3, that W_u → Z₂ is a family. The reason given is wrong. A route is in the reading, §2 | this note's author |
+| Maps in Theorem 5 | done, Corollary 2 of `segal-families-by-modules.md` §4a, read (holds given Proposition 4, so it waits on O-3) |

@@ -1,0 +1,51 @@
+# Retiring `Lim{…}` and `Mu{…}` in the native checker: a plan
+
+*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23. This is a plan for rebuild item 4's last part (ledger S94). Nothing in it is built yet.*
+
+## Why this is next
+
+After use₁ at level 2 (`checker-use1-higher-levels.md`), most of the label reads left in the corpus (`kcheck --cohinv-audit`, summed over the vignettes) come from the old limit and initial-model formers. They are formers of the old BREP, and the checker takes their invertibility from their labels:
+
+| Reads | Source |
+|---|---|
+| 144 | `beta`, `beta'` |
+| 32 | `betaCL` |
+| 28 and 28 | `LamC`, `LamCU` |
+| 44 | level-1 cells into a limit former, marked by (T-lim), with no datum |
+| 61 | level-3 β-cells into a variable with the datum |
+| 14 | cones (`cone`) |
+
+That is about 350 reads. On the sheet (spec §6, "The rule"), every one of these is a cell of type ≡, a cell given by (lift) or (unit), or a cell between such cells. A cell of type ≡ carries its own Inv, so once the formers are the sheet's, these reads go away.
+
+## The translation
+
+The sheet's last structures already exist in the checker (`Last{…}`, `liftS`, `ups`, `Mor`, `Nat`, `Unit`, vignettes 61–62). The plan keeps the surface names and makes each old former notation for the sheet's term.
+
+| Old former | The sheet's term |
+|---|---|
+| `Lim{ diagram \| θ }` | the cone `Last{ (W : *) … }`. A vertex v gives an entry a_v : W → A_v. An arrow x : v → w gives a cell entry r_x : a_v ; x → a_w, or r_x : a_v ; x ≡ a_w when x is marked `inv`. A 2-cell of the diagram gives a cell entry one dimension up. |
+| `pi(L; v)` | `ups(L; a_v)`, and `ups(L; r_x)` at an arrow leg |
+| `Lam(L; W; c⃗)` | (lift)'s [c⃗] at the carrier |
+| `beta(L; …; v)` | \|e_v\|, for the cell e_v : c_v ≡ [c⃗] ; π_v of (lift) at the entry a_v. `beta'` is \|e_v⁻¹\|. |
+| `eta(L; f)` | \|u\|, for u : f ≡ [f ; π⃗] by (unit) at C := (h_X ≡ f) with p := refl (§11, *Uniqueness*) |
+| `LamC`, `LamCU` | (lift→): [φ, m] : f → f′ for an arrow into the limit (§11, *Arrows into a limit*). A cone with several entries takes the entries one at a time, since ∀Δ is ∀Δ₀ with the last entry added. |
+| `betaC`, `betaCU`, `betaCL` | the two cells of (lift→), [φ, m] ; p ≡ φ and mv([φ, m] ; υ_r) ≡ m, read as cells |
+| `Mu{ Δ }`, `rec`, `cone` | `First{ Δ }`, (lift) and morphisms (`Mor`) |
+| (T-lim), (O-init) | the datum derived by (GRPD-intro) at the limit or the initial model (item 2, `grpd-k-cotensor.md` §§3, 5) |
+
+Every Inv in the right-hand column comes either from a cell of type ≡ or from the rule. None of them reads a label.
+
+## Slices
+
+1. **Cones over discrete diagrams:** ⊤, products, and `Lim` with objects only. `pi`, `Lam`, `beta`, `beta'` and `eta` become notation. Check that the corpus still passes, and that the audit shows β reads going away.
+2. **Arrows in the diagram.** Lax arrows become → entries, pseudo arrows become ≡ entries, and their legs and β's are translated.
+3. **(lift→) and (unit→)** become new formers in the checker, built on (arrow) and (tensor) as the sheet derives them. `LamC`, `LamCU`, `betaC`, `betaCU` and `betaCL` become notation for them.
+4. **2-cells in the diagram.** These are entries with j = 2, read through (arrow) at j = 2.
+5. **`Mu{…}`** becomes First, with `rec` as (lift) and `cone` as morphisms.
+6. **(T-lim) and (O-init)** become the derived datum at the former. This removes the 44 reads into limit formers.
+
+## Risks
+
+- **Syntactic type equality.** The corpus states many types in terms of the old formers. Translating at elaboration keeps a stated type and the term built for it in one form, because both are elaborated the same way. A type that mentions a β cell's ends, though, now has (lift)'s cell, whose ends are written by (nat). That can differ syntactically from what the old former wrote. Each slice runs the whole corpus before it lands.
+- **Lax versus pseudo.** The old `Lim` decides from the arrow's mark whether a cone cell is → or ≡. The sheet decides from the entry's type. These agree, but the mark is read in one more place: (T-lim) concludes `grpd` for the limit. That stays a read until slice 6.
+- **2-dimensional diagrams.** The old checker refuses β, η and Λ on cells over a 2-dimensional diagram (K8). Slice 4 is the first place where those would exist.

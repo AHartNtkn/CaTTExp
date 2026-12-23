@@ -50,6 +50,8 @@ So no argument that uses only these rules, and cells in families over spaces, pr
 2. *(prod).* Both sides preserve colimits in each variable, so it can be tested on 𝒫. There one needs that a map out of A ⊗ B, for pro-objects, inverts the mixed cells at some finite level if it inverts them at all arrows of A and B in 𝒱. For general pro-objects this is a compactness statement that can fail. A small 𝒫 may avoid it.
 3. *Descent and (img).* The expected route is 𝒱 ≃ 𝒱-Cat, and then straightening. *Here is the difficulty.* The homs of an object glued from cells are infinite colimits of words. In Pro(𝒞) a map from G into such an object is a compatible family of maps from finite levels, and the length of the words may grow with the level. Such a map does not factor through words of bounded length, as it would in 𝒱-Cat. So 𝒱 is probably **not** a fixed point, and should be replaced by one that has only the maps of bounded length. The tensor would then have to be constructed again.
 
+4. *Literature* (searched 2026-12-23). I found no answer. Goldthorpe (arXiv:2307.00442, 2403.14827) treats the initial and terminal fixed points and has nothing on tensors. Work on the Gray tensor (Campion arXiv:2311.00205; arXiv:2510.10504, of which I had only part of the text) is about Cat_ω, not about a general 𝒱.
+
 So the honest status: the tensor is not an obstacle to a ghost disk, as was feared. The obstacle is descent and the tensor at the same time.
 
 ## 3. "m is a lift" follows
@@ -64,7 +66,7 @@ So the honest status: the tensor is not an obstacle to a ghost disk, as was fear
 3. Take Z := E₁, z₁ := 1 and z₀ := h. The identity of h is w ; v for some w : h → t.
 4. Take z₀ := t. The cells 1 and v ; w both go to v, since v ; w ; v ≅ v by 3. By 1 they are joined. So w is an inverse of v on both sides. ∎
 
-So the clause can go from the rule, **as long as (universal) at → is a rule.** If (universal) at → is derived one day, that derivation must not use this clause, or the clause has to stay. It is also what gives (DESC) its cell ζ, so it stays as a derived fact. The directed 2-cell that was left over in §3a disappears because 1 is used at z₀ := t, and not only the retraction.
+*Since then:* (universal) at → is derived from (effective) with this clause (`descent-is-effectivity.md` §3). So the two are equivalent given the rest, and the clause stays. So the clause can go from the rule, **as long as (universal) at → is a rule.** If (universal) at → is derived one day, that derivation must not use this clause, or the clause has to stay. It is also what gives (DESC) its cell ζ, so it stays as a derived fact. The directed 2-cell that was left over in §3a disappears because 1 is used at z₀ := t, and not only the retraction.
 
 *Check in the models of §3a.* In spaces (M5) the ends clause fails and this one holds, and here the ends clause is used. In (∞,1)-categories with × (M4) the first clause fails already.
 
@@ -72,6 +74,7 @@ So the clause can go from the rule, **as long as (universal) at → is a rule.**
 
 | Item | Owner |
 |---|---|
+| The question for researchers, `conjectures/cells-detect-equivalences-fixed-points.md`, revised with §§1, 2. It needs a reader without project context before it goes to the outbox | requested from the coordinator |
 | A reading of §1 | requested from the coordinator |
 | A reading of §3 | done, "Make the kernel uniform in CaTT style": right. In step 3 the identity cell of h, and in step 4 the identity of t, have invertible squares at vertical arrows, so both are among the cells of step 1 |
 | §2: a fixed point with bounded maps, the tensor on it, and descent | this thread |

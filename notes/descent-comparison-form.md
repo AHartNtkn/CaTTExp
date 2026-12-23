@@ -24,7 +24,7 @@ with its map to S. This is the Grothendieck construction of h: arrows e → h(e)
 - **(universal)** For F : Fib(S) with ends E₀, E₁ and transport t := tr_c, the map L(t) → E given by the lifts e → t(e) and by E₁ → E is invertible.
 - **(effective)** For any h, L(h) → S has a fibration structure, the maps E_k → ι_k*L(h) are invertible, **and the canonical vertical comparison tr_c ⇒ h is invertible.**
 
-*Why the last clause.* At ≡ the arrows e → h(e) are of type ≡, so they are lifts and nothing has to be said. At → the first two clauses speak only of the ends. The comparison tr_c(e) → h(e) exists, since m(e, –) is an arrow over c, but I see no proof from the other two that it is invertible. Without it (DESC)'s cell ζ is missing. It is again Inv of a map one can write down.
+*Why the last clause.* At ≡ the arrows e → h(e) are of type ≡, so they are lifts and nothing has to be said. At → the first two clauses speak only of the ends. The comparison tr_c(e) → h(e) exists, since m(e, –) is an arrow over c, but I see no proof from the other two alone that it is invertible. (With (universal) at → there is one: `cells-and-ghost-disks.md` §3, read.) Without it (DESC)'s cell ζ is missing. It is again Inv of a map one can write down.
 
 *Why L(h) and not the pullback.* The two are equal by (C2), since (A ⊗ I) ×_A E₀ is E₀ ⊗ I with its vertical squares inverted. But the proofs of (C2) and of (COLL′) use (DESC-maps). With L the statement contains this fact, as the case of a family pulled back from A, where t = 1:
 
@@ -73,7 +73,7 @@ ends at ≡:     the same with the two legs of the pushout
 c := the cell of q at m, read as a cell by (shape) and moved to the form (ℓ ▹ q) ; |o| ≡ φ
 type of the clause:   Inv(P_m),    P_m : L_m → Q_m   as there
 ```
-*The two are equivalent.* The transport of m₀ along φ is a lift of φ too. The comparison v : tr → h ; i₁ is the cell with (lift) ; v ≡ m, and P_m is P of the transport after v. So P_m is invertible iff v is, by the Yoneda argument of `fibrations-by-lifts.md` §2. This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.** *The clause follows from the others and (universal) at → (`cells-and-ghost-disks.md` §3, unread).*
+*The two are equivalent.* The transport of m₀ along φ is a lift of φ too. The comparison v : tr → h ; i₁ is the cell with (lift) ; v ≡ m, and P_m is P of the transport after v. So P_m is invertible iff v is, by the Yoneda argument of `fibrations-by-lifts.md` §2. This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.** *The clause follows from the others and (universal) at → (`cells-and-ghost-disks.md` §3, read), and conversely (universal) at → follows from it (`descent-is-effectivity.md` §3). So one of the two is needed, and the clause is kept.*
 
 **The inverse of sq as a term.** The user, or the elaborator, fills the entry n. For one vertical arrow φ := (vert, 1) : t₀ → t₁ of T E, with strong filler, let x := vert ; ℓ_{t₁} and y := ℓ_{t₀} ; α(φ), and let sq go from x to y (for the other direction exchange the roles in 2 and 3).
 1. w₀ := P⁻¹(x, the base component, its filler), with ε : ℓ_{t₀} ; w₀ ≡ x.

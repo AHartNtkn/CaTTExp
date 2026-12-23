@@ -178,7 +178,7 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | (effective) at ≡ | stays | model M3, gaunt ω-categories |
 | (effective) at → | stays | model M4, (∞,1)-categories with × |
 | its clause on the ends | stays. **It is the only place where the kernel says that ⟦D¹⟧ is not ⊤** | model M5, spaces |
-| its clause "m is a lift" | **goes, while (universal) at → is a rule** | `cells-and-ghost-disks.md` §3 |
+| its clause "m is a lift" | **stays, and (universal) at → goes.** Each follows from the other | `cells-and-ghost-disks.md` §3, `descent-is-effectivity.md` §3 |
 | (universal) at → | open. Reduced to one cell | below |
 | (eqv), (shape), the base t, coinductive objects, the datum on a carrier | stay, as in §3 | §3 |
 

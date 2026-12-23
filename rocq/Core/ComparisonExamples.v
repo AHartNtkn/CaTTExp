@@ -184,3 +184,20 @@ Definition Two_from := ctx [star; star; H01; H01; H01; eqv H01 (v 3) (v 2); eqv 
 Definition w_of := c_ Two_from (eqv H01 (v 2) (v 4)) (args [v 0; v 1; v 2; t1 (v 0) (v 1) (v 2); v 3; theta; v 4]).
 Example trade_back : chk Ghat w_of (eqv H01 (v 2) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
 Example trade_returns : accepted Ghat (eqv hatT (theta_then w_of) (v 4)) = true. Proof. vm_compute. reflexivity. Qed.
+
+(* A component x : b ≡ a of a morphism, which one side turns back (§6; from the review by
+   "Review the Rocq port"). a″, b″ are its ends on the other side, with q_a : a ≡ a″ and
+   q_b : b ≡ b″, x′ : a″ ≡ b″ and x̂ : T(x⁻¹) ≡ x′. If the ends stay, T(x) ≡ x′⁻¹ is one coherence
+   ([turned_ok]). If they move, along m : a″ ≡ a₃ and k : b″ ≡ b₃, there are second comparisons
+   p_a : a ≡ a₃ and p_b : b ≡ b₃. Then the cells q ; m ≡ p and q ; k ≡ p are needed. *)
+Definition path3 a b c d p q r := c_ (ctx [star; star; star; star; e (v 0) (v 1); e (v 1) (v 2); e (v 2) (v 3)]) (e (v 0) (v 3)) (args [a; b; c; d; p; q; r]).
+Definition Turned := [star; star; e (v 0) (v 1); star; star; e (v 3) (v 4); e (v 3) (v 0); e (v 1) (v 4);
+  eqv (e (v 1) (v 4)) (path3 (v 1) (v 0) (v 3) (v 4) (inverse (v 0) (v 1) (v 2)) (inverse (v 3) (v 0) (v 6)) (v 5)) (v 7)].
+Example turned_ok : accepted (ctx Turned) (eqv (e (v 4) (v 1)) (path3 (v 4) (v 3) (v 0) (v 1) (inverse (v 3) (v 4) (v 5)) (v 6) (v 2)) (inverse (v 1) (v 4) (v 7))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition Moved := Turned ++ [star; e (v 1) (v 9); e (v 0) (v 9); star; e (v 4) (v 12); e (v 3) (v 12)].
+Definition moved_goal := eqv (e (v 12) (v 9)) (path3 (v 12) (v 3) (v 0) (v 9) (inverse (v 3) (v 12) (v 14)) (v 6) (v 11))
+  (path3 (v 12) (v 4) (v 1) (v 9) (inverse (v 4) (v 12) (v 13)) (inverse (v 1) (v 4) (v 7)) (v 10)).
+Definition Joins := [eqv (e (v 0) (v 9)) (trans (v 0) (v 1) (v 2) (v 9) (v 10)) (v 11); eqv (e (v 3) (v 12)) (trans (v 3) (v 4) (v 5) (v 12) (v 13)) (v 14)].
+Example turned_unjoined : (typed (ctx Moved) moved_goal, accepted (ctx Moved) moved_goal) = (true, false). Proof. vm_compute. reflexivity. Qed.
+Example turned_joined : accepted (ctx (Moved ++ Joins)) moved_goal = true. Proof. vm_compute. reflexivity. Qed.

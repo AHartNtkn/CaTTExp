@@ -670,6 +670,8 @@ So the only places are opaque definitions and neutral eliminations of user schem
 
 ## 11. What is left for faithfulness of the surface, after (CYL-ind) (2026-12-22)
 
+> **Superseded as the statement of the result by `surface-faithfulness.md` (2026-12-23),** which has the theorem, the proof outline, every input with its reader and status, and what is open. This section is kept as the record. Three rows below have changed. Row 2: the collapse lemma follows from follow-up §3.1 without a unifier (§3.1 there, unread). Row 3: (CYL-ind) covers only changes of parameters, and changes under binders and of index contexts are separate (§3.2 there). Row 8: moot, since S97.
+
 **The theorem.** For A, U, D₀ and clause (ii), over the whole two-tier kernel T with opaque definitions unfolded (design-decisions §19; `rocq/Kernel/Names.v` kernel_conservative), take a ≈-derivation. Elaborating it by inserting `inv` cells gives a T-derivation, and any two elaborations are joined. So T_≈ adds no inhabitant and no identification.
 
 **Since (CYL-ind) is in the spec** (spec §3.9, PR 2256), the actions of formers along `inv` cylinders are rules. So are their higher laws, (C1)–(C5), and the naturality of ∀-instances. Several steps below change status because of this.

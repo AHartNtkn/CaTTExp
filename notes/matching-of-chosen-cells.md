@@ -1,6 +1,6 @@
 # Proposition C without a whiskering convention
 
-*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", ledger S66(c). [argued, unread]. It replaces the open "determinism claim" of Proposition C in `reviews/g-loops-lemma-o-2026-12-22.md` §3, on which Theorem G rests (point C-1 of `reviews/theorem-g-check-2026-12-23.md` §6).*
+*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", ledger S66(c). [argued; read 2026-12-23 by "Check kernel derivations and research answers", `reviews/mc.md`: correct, with M1 to M5, written in below]. It replaces the open "determinism claim" of Proposition C in `reviews/g-loops-lemma-o-2026-12-22.md` §3, on which Theorem G rests (point C-1 of `reviews/theorem-g-check-2026-12-23.md` §6).*
 
 ## 0. Result
 
@@ -31,7 +31,7 @@ So the claim "each whisker is a function of the 𝔉-class of the subterm" is no
 
 > **Lemma 2.** Let L ≈ R be an instance over Q₀, and let ℓ and ℓ′ be the whiskers of the same leg z_{e,X} in P(L) and P(R), for any fillers of the word heads. Then ℓ and ℓ′ differ by ≈ on index words, by the comparisons p of P-values of faces, and by interchanges of a leg with an index cell. The order of the index cells among each other, and that of the legs among each other, is the same in both.
 
-*Proof.* ℓ and ℓ′ have the same 𝔉-image, because the layers of a chosen cell are determined by its image up to exchange of layers (`layer-decomposition.md`, Theorem L), and an exchange of layers is again an interchange. By Lemma 1 it is of kind (c). Two pastings with the same image differ by (A), (U), functoriality of whiskering, and interchange. Functoriality of whiskering duplicates a whisker and moves nothing. ∎
+*Proof.* ℓ and ℓ′ have the same 𝔉-image, because each layer of a chosen cell is determined by the image of the cell and the order of the layers (`layer-decomposition.md` §2.1, Lemma 3), and a change of the order is again an interchange. By Lemma 1 it is of kind (c). Two pastings with the same image differ by (A), (U), functoriality of whiskering, and interchange. Functoriality of whiskering duplicates a whisker and moves nothing. ∎
 
 > **Proposition C, words.** Let w ≈ w′ be related by (A), (U) and (D₀) at word heads, and let γ be a diagram for which matched labels ℓ and ℓ′ are ≈ after γ. Then they agree before γ up to ≈, comparisons p of values of smaller dimension, and interchanges of legs with index cells that γ sends to units.
 
@@ -50,7 +50,9 @@ Now Q is any pasting context. It can contain α and β side by side, and Lemma 1
 
 The part M := L₁ ; φ₁ ; … ; L_k has the same 𝔉-image for all heads in one ≈-class, because ≈ is sound in 𝔉.
 
-> **Choice (CL).** Fix one representative B₀ = s₀ → t₀ in normal form for each ≈-class of heads over Q, one middle part M for it, and pure cells ψ₀ and ψ₁ from the values of s₀ and t₀ to the two ends of M (for the cone, with the usual reversal). For each B in the class put
+**Canonical normal forms (M1).** Normal forms are determined only up to rebracketing, so one has to be fixed for the pieces below to compose literally. Let nf(s) be the normal form in which every composite is bracketed to the left, at every cut and inside every whisker, and in which literal units are removed. It is a function of the ≈-class of s. N(s) is taken to end with the rebracketing comparison into P(nf s), so its target is literally P(nf s).
+
+> **Choice (CL).** Fix one representative B₀ = s₀ → t₀ for each ≈-class of heads over Q, with s₀ = nf(s) and t₀ = nf(t) for every s → t in the class, one middle part M for it, and pure cells ψ₀ and ψ₁ from the values of s₀ and t₀ to the two ends of M (for the cone, with the usual reversal). For each B in the class put
 >
 >     Π(Q, B) := N(s) ; ψ₀ ; M ; ψ₁ ; N(t)⁻¹,
 >
@@ -68,7 +70,7 @@ This is immediate from the choice.
 1. Take N° at a coherence head to be the comparison with ψ₀ ; M ; ψ₁ whose sides are N(s) and N(t). By (CL) it is an identity cylinder.
 2. Suppose q matches the values of the two heads after γ. The middle parts are the same term. Their arguments are the values of the arguments of the heads, which are related by ≈, so R2 applies to them by the recursion. This part of q is that head term applied to decorated changes, by follow-up §3.1 and (CYL-ind).
 3. The outer parts N(s)[γ] and N(s′)[γ] are matched factor by factor. Each factor is one splitting coherence, with the same head on both sides, applied to arguments that are values of smaller dimension. q on such a factor is given by q on the arguments. The canonical comparison is the same head applied to the comparisons p. By Theorem G in smaller dimension, p[γ] and q agree on the arguments, and (CYL-ind) carries this through the head.
-4. Step 3 compares fillers and not only paths. So it uses Theorem G for spheres of comparisons, in smaller index dimension, and not only for loops. This is the form noted after the proof of Theorem G. The recursion has to carry it along: *for all spheres in dimension < n* implies *for all spheres in dimension n*.
+4. Step 3 compares fillers and not only paths, so it uses Theorem G for spheres. That theorem is stated for all spheres, as (Σ_n), and proved by an outer induction on the index dimension n (`reviews/desc-cocone-route-check-2026-12-22.md` §4.6). Step 3 uses it only at values of faces, whose index dimension is n − 1. Step 2 uses the inner recursion only at arguments, whose weight is smaller. So nothing is used at the case being proved.
 
 ## 3. What this changes
 
@@ -86,5 +88,5 @@ This is immediate from the choice.
 
 1. Lemma 1 (b), the dimension count for legs, for Tr_n at a cell e of positive dimension.
 2. Lemma 2: that a label can change only by the listed moves.
-3. §2, step 4: the recursion with spheres. This is the step with the least detail.
+3. §2, step 4: the recursion with spheres, now (Σ_n) in §4.6.
 4. That a surface pair w ≈ w′ uses no rule outside (A), (U), (D₀), clause (ii) and congruence. A pattern with two moving side-by-side cells, as in a rule (D_j) for j ≥ 1 with a whisker of dimension > j + 1, would break Lemma 1. (D_j) as proposed in `higher-whisker-distribution.md` has whiskers of dimension j + 1, so Lemma 1 covers it.

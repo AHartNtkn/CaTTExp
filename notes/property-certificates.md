@@ -56,7 +56,7 @@ So `cocart` and `cart` are certified together. Calling them "proof-relevant" was
 
 **What FULL at `cocart` means.** Full(L; x. c(x) cocart) is the part of L on the points at which the map c(x) is a cocartesian fibration. *Example:* for p : E → B × T and Full(T; t. p_t cocart), it is the part of T over which p_t : E_t → B is a fibration. Its cells are all cells of T. They need not preserve lifts, and nothing in FULL says that they do. In a diagram over J the test is `cocart` evidence over the whole of j/J, which includes preservation of lifts by the transitions (`theorem-r-proof.md` §4.8; `reviews/kernel-soundness-51-52-check-2026-12-22.md` R1). With the test taken at each vertex the rule would not be modelled.
 
-### 4.2 The certificate for `cart` [2026-12-23, argument level, unchecked; the mirror of §4.1]
+### 4.2 The certificate for `cart` [2026-12-23, argument level; checked (`reviews/inner-gap-and-cart-check-2026-12-23.md`, with C1); the mirror of §4.1]
 
 Fix p, and put r := r′ : [⟦D¹⟧, E]^♮ → (X ↓ p)^♮. A piece of evidence has the ∃-data (ρ, c, u, τ) of a right adjoint (spec §9.2, (CF-1)^−):
 - c : rρ ⇒ 1 `inv`;

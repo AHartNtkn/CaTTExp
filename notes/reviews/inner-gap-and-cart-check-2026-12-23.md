@@ -81,3 +81,29 @@ Interchange is used only at u or u′ (`inv` naturality cells), or with c or c�
 | Spec: order B; (GLB) cut to (GLB-Σ), 𝔻 → ℕ out of the rules, (G₁) primitive, `tgt` derived (after the reading of components-test.md) | "Rewrite the kernel summary sheet" |
 | One dependency order for (EQ-pt), (OBJ-gap), (G₁) and `tgt`, with `collage-rule.md`'s use traced | "Check the strict inner interchange proof" |
 | Spec §9.2: the second triangle for ρ^♮ stated as derived (C1) | "Rewrite the kernel summary sheet" |
+
+## 6. Second reading of `reviews/components-test-check-2026-12-23.md` §§2–4 (PR 2541)
+
+*Same thread, at the coordinator's request, read together with §§1–3′ above.*
+
+**Verdict: §§2–4 hold.** C° and Lemma A1 are correct, and so is the dependency order. One precision follows, R1.
+
+- **C°.**
+  - The base case is (OBJ-gap), at line 6 of the order. The steps run as stated:
+    - J is the locus;
+    - points lift at s = 0;
+    - (Det) and (Det°) reduce full faithfulness to homs;
+    - Lemma 3 identifies the hom map as a pullback of the degeneracy;
+    - the bound drops to N − 1 through K = Hom_Z(x₀, z₁), which is `grpd_{N−1}`;
+    - the component count r + s + 1 < N matches.
+  - **R1, step 3.** "The two ends are degenerate, so by (LIFT-inv) the interchanger is left" needs one sentence more. d : (⟦Dʳ⁻¹⟧, I ⊗ H ▸ K) has degenerate ends. Relative to (D^{r−2} ⊗ I) ∪ (D^{r−1} ⊗ ∂I), the generators of D^{r−1} ⊗ I that are not degenerate are e_{r−1} ⊗ e (dimension r) and e_{r−1} ⊗ 0, 1. The latter are degenerate by assumption. So the obstruction to lifting d through I\(D_{r−2}K) is one r-dimensional cell over H, namely c°. The pullback comparison is then `inv` by (LIFT-inv) once c° is. This is the step to write out when the note is cleaned up. I believe it.
+- **Lemma A1.**
+  - G = ⟦Dʲ⟧\C is `grpd_1`, by use_1 at the last gap with left parameter ⟦Dʲ⟧ ⊗ W, then (GRPD-intro).
+  - Step 1 joins an `inv` j-cell α : f ⇒ g to 1_f by the cylinder with sides 1_f and α⁻¹ and filler λ. That needs only the inverse data, and no connections of I.
+  - Step 2: (G-abs) gives a section up to `inv`, and the face map is a strict retraction. So v is `inv`.
+  - Correct. **It replaces (G₁)**, as §3′ says.
+- **The order (§4).**
+  - The hidden use of the connections in (EQ-pt) is real. `eq-pt-derivation.md` line 31 records it, and §§4–5 there use min and max.
+  - Lines 0–10 have no cycle. Line 7 is the first general use of the target clause, and lines 3–6 use only the two connection instances.
+  - The use in `collage-rule.md` §8.3 is (CORE-tail) at an inner gap. Lemma A1 covers it at line 2. I1 above is answered too: (DESC₁) over I is itself tested at the two vertices, so Core(I) is not needed there.
+- **Choice of line 3.** Of (F) and (G), I take (F) with the two closed marks, as in §3′. That is now in the spec (chapter 8, (CONN); PR of 2026-12-23). The sheet is updated by "Rewrite the kernel summary sheet". Cutting (GLB) to (GLB-Σ) on the left is now possible, and is that thread's item.

@@ -2,6 +2,8 @@
 
 *2026-12-23, "Settle the kernel mark judgment", ledger S92. It answers `reviews/kernel-smuggling-review-2026-12-22.md` §2.1. The gluing side is `kernel-soundness.md` §53.1 (PR 2482). Argument level, unchecked.*
 
+> **Checked at the fibration marks, 2026-12-23** (`reviews/s92-projection-rule-check-2026-12-23.md`). Heads work there. The certificates have to be stated for arbitrary stage-1 evidence (R1, `former-certificates.md` §9). R2 and R3 change the reason given in §2 and the form of `cocart` evidence.
+
 ## 0. Result
 
 - **Every projection is a head.** πᵢ(t; e) is a term at every evidence e: intro, a certificate instance, ind, `inst`, and a marked variable. Substitution only substitutes: πᵢ(t; e)[σ] = πᵢ(t[σ]; e[σ]). This removes the one β-rule, and sheet §0.3 needs no exception.
@@ -20,7 +22,7 @@ Spec §3.7 line "For e = inv(t; s, s′, l, r; e_l, e_r), they are its own compo
 
 ## 2. Property schemes: the comparison is derived
 
-Let Q be certified as a property, and let e be explicit evidence for t with recipe (s₁, …, s_m; m⃗). Write e_π for the evidence whose clause cells are the heads, (π₁(t; e), …, π_m(t; e); proj⃗(t; e)). This is evidence by (S-intro) at those cells, and it needs nothing new.
+Let Q be certified as a property, and let e be explicit evidence for t with recipe (s₁, …, s_m; m⃗). Write e_π for the evidence whose clause cells are the heads, (π₁(t; e), …, π_m(t; e); proj⃗(t; e)). This is evidence by (S-intro) at those cells, and it needs nothing new. Here the certificate's generic context Δ_Q² must be the telescope of the base cell, the **clause cells as variables** with their marks, twice, and not two opaque evidence variables. Otherwise the instance would compare heads with heads (H3 of `reviews/kernel-soundness-53-54-check-2026-12-23.md`, PR 2530). Spec §3.9's "the doubled context, with generic evidence e and e′" is to be read this way, and should say so in one sentence. The certificates written so far use cells.
 
 The certificate for ≈_Q, at the generic pair instantiated at (e_π, e), gives an `inv` cylinder ζ from the heads to the recipe, with the comparisons that (PC-mark) and (PC-∀) need. That is the cylinder that §53.1 step 2 asks for, and it is a term. So at a property scheme:
 - no computation;

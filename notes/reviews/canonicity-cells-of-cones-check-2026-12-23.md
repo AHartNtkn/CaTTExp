@@ -77,6 +77,4 @@ By construction its projection to the syntax is c_syn, since the glued value of 
 
 ## 7. Open items
 
-| Item | Owner |
-|---|---|
-| (nat) for the terms [κ, m] in Gl^J (§17.6) | "Review the conservativity reduction proof" |
+None. (nat) for the terms [κ, m] in Gl^J is recorded as done in §17.6 (Theorem R §4.13, PR 3276). I did not read that part here.

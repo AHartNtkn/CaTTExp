@@ -109,7 +109,7 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 | 6 | descent as the comparisons (universal) and (effective) | §2 there | read, **in the spec**. Soundness, Theorem R and canonicity carry over (`descent-forms-translation.md`) |
 | 7 | cartesian descent as a sign, whatever its form | §4 here | text only. **In the spec** for the present form |
 | 8 | descent in every gap | §5 here | **not adopted**, §5 |
-| 9 | (lift) and (unit) also at an arrow between maps into a limit. This is an addition, and it restores what the published rule has | `cells-of-structures.md` §5 | **in the spec.** Read; Theorem R done; the canonicity row is argued (`canonicity-new-kernel-assembled.md` §17) |
+| 9 | (lift) and (unit) also at an arrow between maps into a limit. This is an addition, and it restores what the published rule has | `cells-of-structures.md` §5 | **in the spec.** Read; Theorem R done; the canonicity row is argued twice, independently (`canonicity-new-kernel-assembled.md` §§17, 18) |
 | 10 | Fib(X) by its lifts: ℓ, c and Inv(P), with no connection and no unit | `fibrations-by-lifts.md` | read, **in the spec**. It agrees with the older form (`fib-two-forms-agree.md`, unread), so the descent proofs stay |
 | – | (shape) at disks only (§1.5 there) | | not needed with 1, which has no diagram Θ in its statement |
 

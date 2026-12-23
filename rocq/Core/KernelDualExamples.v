@@ -33,7 +33,10 @@ Example first_gap_planar_only : verdict first_gap (arrg hom1 (v 2) (v 4) 1) = (t
 (* x, y, f g : x → y, a : |f| ⇒ g with |f| the unary composite of f, and a coherence a ⇒ a over it, *)
 Definition unary := c_ (cx [star; star; ar 0 1]) (ar 0 1).
 Definition inside := cx [star; star; ar 0 1; ar 0 1; arr (ar 0 1) unary (v 3)].
-Example inside_planar_only : verdict inside (arr (ar 0 1) (v 2) (v 3)) = (true, false, false). Proof. vm_compute. reflexivity. Qed.
+(* Its Δ and A have coherence heads only, in the last gap, so the planar rule reads it as
+   the globular one (PlanarTree.v, classic), which refuses it: the cell is a substitution
+   instance of the one over a variable in place of |f|. *)
+Example inside_refused : verdict inside (arr (ar 0 1) (v 2) (v 3)) = (false, false, false). Proof. vm_compute. reflexivity. Qed.
 
 (* Where the strict test passes, the two rules agree *)
 Definition P2 := cx [star; star; ar 0 1; star; ar 1 3].

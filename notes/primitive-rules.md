@@ -1,6 +1,6 @@
 # Which rules of the kernel are really primitive
 
-*2026-12-23, ledger E32. By "Check the strict inner interchange proof", at the coordinator's request. It takes `spec/kernel-summary.md` as it stands, and assumes the reductions now being read: (LOC-fib) derived, and marks replaced by the type t ≡ u (S101). It builds on `reviews/kernel-smuggling-review-2026-12-22.md` and `kernel-shortcuts.md`. By hand, argument level. **§§2–4 checked** in `reviews/primitive-rules-s2-4-check-2026-12-23.md`: correct, with P1–P3 applied; the last part of §4 (sheaf models) was added after that reading and is unchecked. §§1 and 5 are unchecked.*
+*2026-12-23, ledger E32. By "Check the strict inner interchange proof", at the coordinator's request. It takes `spec/kernel-summary.md` as it stands, and assumes the reductions now being read: (LOC-fib) derived, and marks replaced by the type t ≡ u (S101). It builds on `reviews/kernel-smuggling-review-2026-12-22.md` and `kernel-shortcuts.md`. By hand, argument level. **§§2–4 checked** in `reviews/primitive-rules-s2-4-check-2026-12-23.md`: correct, with P1–P3 applied; the last part of §4 (sheaf models) was added after that reading and is unchecked. §§1 and 5 are unchecked (§§5.1–5.5 are new on 2026-12-23).*
 
 **New here:**
 1. **(GLB) on the left parameter is derivable** (§2), from (tr-lift), (G-abs) and one certificate. If (CONN) is kept, no form of (GLB) is left in the kernel.
@@ -124,9 +124,39 @@ The entries are allowed: d has a `lim` source, and its base part is an identity.
 - (FULL-lift) holds, by full faithfulness.
 - (FULL-uni) holds, by (EQ-pt) for J ×_L W → W.
 - **(FULL-mark) is missing:** that every point of J comes from G. The condition on c is not stable along arrows of L, so induction over J does not give it.
-- (EQ-pt)'s own derivation uses FULL twice: for predicates on I, and for the object V of its formula (4). In the second the family is pseudo, so V should be the pullback along the fully faithful map D → [I, D]^♮. In the first, (DESC₁) at the two vertices should do.
 
-So FULL is not known to be derivable. The question left is one statement about points of a full image.
+**5.1 (EQ-pt) needs only one statement from FULL** [2026-12-23, argument level, unchecked]. The derivation (`eq-pt-derivation.md` §4) uses FULL twice.
+
+*The object V of formula (4) is a limit.* Let D := [I, Y]^♮, and let ρ be the family of arrows ρ_d f : R_d f → f over I × D, read as a map ρ̂ : I × D → [I, D]. Put
+
+    V := (I × D) ×_{ρ̂, [I, D], σ*} D,      σ* the constant arrows.
+
+ρ factors through a product, so it is ps. Steps 1–3 of Proposition 3 in `collage-rule.md` §5 then apply, and they use neither FULL nor (EQ-pt), which enters only at step 5:
+- a map h into I × D lifts to V iff (h ; ρ) is `inv`, for every source of h;
+- V → I × D is monic and fully faithful.
+
+So V has the mark at maps by construction. The rest of the proof of (4) is unchanged. The fibre at 0 is Y, the fibre at 1 is D, and R_d f lies in V because min(d, min(d, t)) ≅ min(d, t). Since the mark is at maps, Step 1 is no longer needed in (4).
+
+*Formula (1).* The other use is
+
+> **(Ends)** for a generic b : ⊤ → I, the map (⊤_b ×_I ⊤₀) ⊔ (⊤_b ×_I ⊤₁) → ⊤ is `inv`. That is, every point of I is one of its ends.
+
+(1) is used at Step 5, item 3, and Lemma 4 of `collage-rule.md` §4.1 uses the same statement. No other use of FULL in the derivation remains. So (EQ-pt) follows from (Ends) and the rules other than FULL.
+
+**5.2 (Ends) is an instance of (FULL-mark).** Take L := I and G := ⊤ ⊔ ⊤ → Core(I), the two ends. G is monic over Core(I), because the ends are monic and disjoint (`collage-rule.md` §4.1, Lemma 4, step 2, without FULL). Let J → I be the full image of G.
+1. Both ends lift to J. The arrow between them lifts by full faithfulness. So the recursion of I gives r : I → J, and I → J → I is ≅ 1 by the uniqueness of the recursion.
+2. J → I is fully faithful, hence monic, without (EQ-pt). A monic map with a section is `inv`. So J ≃ I.
+3. (FULL-mark) for J says that every point of J comes from G. So every point b of I comes from ⊤ ⊔ ⊤. The coproduct splits ⊤ along it, and this is (Ends). ∎
+
+**5.3 Result.** The order is: (FULL-mark) for full images of monic G → Core(L), then (Ends), then (EQ-pt), then (FULL-uni). There is no circle. So, for tests by `inv` whose locus G is an object over Core(L), and given the other rules, FULL is equivalent to
+
+> **(FULL-mark)** Let G → Core(L) be monic, and J → L the full image of G → L. Then every generic point of J comes from G.
+
+In the other direction, apply FULL to the test "the fibre of G over x → ⊤ is `inv`". That gives a full sub-object to which J maps, so its points come from G.
+
+**5.4 What is not covered.** FULL also takes tests by other marks (`cocart`, `cart`). There G must be the object of the data over Core(L). It is not shown that this is a limit, since the data has infinitely many levels.
+
+**5.5 Can (Ends) be derived directly?** Not found. By (2), a map c : U → I carries the same information as the part U₁ → U over the end 1. (Ends) says that U₁ is a decidable part of U when U is a groupoid. Transport and descent along fibrations over I see U₁ and U₀ separately, and gave me no map U → U₀ ⊔ U₁. With the parts of I below and above c, I get only that U cannot miss both parts, which is weaker. Any derivation must use (G-abs) or something like it. In ω-categories over S := D¹, with points read as sections over S, the identity of S is a point of I that is not an end. (G-abs) fails there too, since {0} → S is a groupoid without points. So this does not separate FULL from (G-abs).
 
 ## 6. What to do next, in order
 
@@ -137,5 +167,6 @@ So FULL is not known to be derivable. The question left is one statement about p
 | (G-abs) given (tr-lift) at every χ | this thread |
 | (GLB) and (CONN): one change of the spec once §2 and `connection-marks.md` are read | "Derive groupoid marks from the core" |
 | C2(⟦D¹⟧) from the rules, which would remove (DESC-univ) | "Extend classifiers and fibration colimits" (S59), proposed |
-| (FULL-mark) for a full image; (EQ-pt) without FULL | this thread |
+| (FULL-mark) for a full image, by proof or countermodel | "Find unbiased rules for the kernel" |
+| (Ends) without FULL, and the loci G for tests by `cocart` and `cart` (§5.4) | this thread |
 | (C1′) at W = ⟦D¹⟧ | this thread |

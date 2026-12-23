@@ -224,3 +224,6 @@ Core/MultimapExamples.v
 Core/Cones.v
 Core/Fillers.v
 Core/FillersExamples.v
+Core/Contract.v
+Core/Coherence.v
+Core/CoherenceExamples.v

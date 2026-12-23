@@ -90,7 +90,7 @@
 | (DESC_{k+1}), whose filler is a cell of Fib(S) (formerly the clause (DESC-cc)), and (LIFT-inv) at DESC | as above, with `desc-cell-match.md` | P9 | row 37 | part: `desc-cell-match.md` yes (`rv/desc-cell-match-check`: correct with precisions D1–D4; vertical cotensor lemma above degree one checked, V1–V4) | G6 (closed) | same |
 | (DESC-univ) | S-row 12 | P9 | row 37 | yes | none | same |
 | (DESC-tr) | derived: `truncation-descent-derivation.md` | derived | row 38, not independent | yes: `rv/truncation-descent-derivation-check` | G7 | same: base a groupoid |
-| (LOC-fib) | S-row 23, two proofs | `TR` §4.10 | row 39 | yes: PR 1583, `theorem-loc` review | none | same |
+| (LOC-fib), derived since 2026-12-23 (`localisation-from-descent.md`) | S-row 23, two proofs | `TR` §4.10 | row 39 | yes: PR 1583, `theorem-loc` review | none | same |
 | Positive contexts (SORT), (OP), (CELL), entry marks, nested sources, list apices | S-rows 8, 11, 19, 20 | P4 | rows 21–27, 32 | yes: PRs 1583, 1669, 1675 | none | same |
 | BREP: form, leg, cone (u, w), intro, β, η, higher, mark | S-row 8 | P4–P7 | rows 28–31 | yes: PRs 1550, 1583, 1595, `rv/kernel-soundness-40-check` §1 | none | same |
 | INIT, (INIT-lax) under (PW) | derived from BREP; S-row 11 | derived | row 45 | yes | none | same in the spec. D2: the sheet lacked the single orientation of the unmarked comparisons (false without it, `marked-init.md` §5) and the condition on the base at `grpd_1` sorts. Restored |

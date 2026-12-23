@@ -163,7 +163,7 @@ The loop entry and the parallel pair, which were the check's counterexamples, ar
 - The saturation theorem (§3.7) is about the evidence-free judgment `!`, not this one.
 - *What changes for users.* A term containing κ_n gets its mark through `can`, with κ_n's evidence as an argument, rather than through `!`. Every consumer listed in §3.3 reads marks with evidence. So no mark is lost, only the bare `!` form, and the elaborator can insert the evidence (`kernel-shortcuts.md` row 6).
 
-**So (a′) can leave the kernel as soon as (CEN) is adopted.** Its mark is derivable, and no derivation needs it as a primitive.
+**So (a′) can leave the kernel as soon as (CEN) is adopted.** *Done 2026-12-23: (CEN) passed its independent reading (`reviews/cen-and-a-prime-independent-check-2026-12-23.md`) and is adopted in spec §8.0 item 3. (a′) is removed.* Its mark is derivable, and no derivation needs it as a primitive.
 
 ## 4. What is left
 

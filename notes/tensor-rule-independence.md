@@ -37,7 +37,7 @@ Then ⟦Θ⟧ = Φₙ(Θ) for directed Θ, and ⟦Dᵏ⟧ = Dᵏ for k ≤ n. In
 ```
 Φₙ(W ⊗ W′) → Φₙ(W) ⊗ Φₙ(W′),      (w ⊗ w′, x) ↦ (w, x) ⊗ (w′, x)
 ```
-It is well defined, since a cell of dimension ≤ n of W ⊗ W′ is a product of cells of dimension ≤ n, on which nothing depends on x. It is coassociative and counital, because the diagonal of a space is. Φₙ is a functor on maps of free shapes, which send skₙ to skₙ, and it preserves the pushouts that build a pasting context. So composition across objects exists, and the argument of §1 applies word for word: a cell of Θ₁ ⊗ … ⊗ Θₘ gives a cell of ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₘ⟧, and two cells with the same value are joined as in Cat_ω.
+It is well defined, since a cell of dimension ≤ n of W ⊗ W′ is a product of cells of dimension ≤ n, on which nothing depends on x. It is coassociative and counital, because the diagonal of a space is. Φₙ is a functor on maps of free shapes, which send skₙ to skₙ, and it preserves the pushouts that build a pasting context. So composition across objects exists, and the argument of §1 applies word for word: a cell of Θ₁ ⊗ … ⊗ Θₘ gives a cell of ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₘ⟧, and two coherences with the same value are joined as in Cat_ω. *Only coherences are claimed to be joined,* and they sit on the diagonal of K. Φₙ(Θ) has other cells too: for α : f → g and β : g → h above dimension n it contains (α, x) · (β, y) with x ≠ y, since g carries no point of K. So the space of all cells f → h is not contractible, and it need not be.
 
 **(eqv).** Let t : f → g be an invertible k-cell.
 - k ≤ n: as in Cat_ω.
@@ -49,7 +49,7 @@ So Inv(t) is a property, and it says that each t_x is invertible. In particular,
 **The remaining rules** mention ⊗, ×, maps, arrows and cells of type ≡, and otherwise only the clause for ⟦Dᵏ⟧. *(M-3 of the reading: the data `grpd_k` and `trunc n` also mention ⟦Dᵏ⟧ for k ≥ 2. By Lemma A they mean the same as in Cat_ω.)*
 - *First and last structures, inputs beside the carrier, (nat), (nat-β).* A k-cell between multimaps (L, R ▸ A) is a map L ⊗ Φₙ(Dᵏ) ⊗ R → A relative to the boundary, and ⊗ preserves colimits. So entries are maps out of colimit-preserving constructions as in Cat_ω, and the clause for ⟦Dᵏ⟧ holds by definition.
 - *(prod).* The cells to be inverted are Gray cells x ⊗ y of arrows, so constant families, and inverting them means the same as in Cat_ω.
-- *(img), (cells).* `grpd_1`, Core, Img and the family D of all disks are written with [I, –], ⊗ and arrows only. They are those of Cat_ω, and so are the two rules.
+- *(img), (cells).* `grpd_1`, Core, Img and the family D of all disks are written with [I, –], ⊗ and arrows only. They are those of Cat_ω, and so are the two rules. (D on the sheet has only arrow entries, so its fibres are the disks of Cat_ω and not the ⟦Dᵏ⟧ of 𝒦ₙ. If (cells) were stated with the ⟦Dᵏ⟧, it would hold as well: X → Y is a retract of Map(K, X) → Map(K, Y), by the constant maps and evaluation at a point.)
 - *(effective) at → and at ≡.* Fib(X), T E, L, Q, P, G_∼(h) and both bases contain maps, arrows and cells of type ≡ between them. So the rule is that of Cat_ω. ∎
 
 *Where the earlier attempts stood.* The datum of `cells-of-structures.md` §3 (an idempotent) vanishes on invertible cells, but does not commute with interchange. The second copy of §1 commutes with interchange, but vanishes on invertible cells only by (D), which descent at ≡ does not respect. A family over a space commutes with everything, and Lemma A makes it vanish on invertible cells for a reason that lies in K and not in the objects.

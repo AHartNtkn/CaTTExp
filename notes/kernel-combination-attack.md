@@ -138,3 +138,57 @@ The argument in §2.3: two candidates for nat_c(h) differ by a loop ℓ(h). The 
 | F1: restrict (nat) "one level up" to cells of type ≡, or add the side condition for directed cells; the same for cells of structures | "Make the kernel uniform in CaTT style" (owner of the rule's text in `ad-hoc-primitives.md` §2.3) |
 | F2: determination by (nat-β) when S contains X; test with the circle signature and c = 1_X | the same |
 | The reference model: inductive or coinductive (∞,ω), recorded as a choice that no rule depends on | "Prove the whole kernel sound" |
+
+## 8. Addendum: F2 against the coslice argument, and chapter 9 audited for F1-type defects (same day)
+
+### 8.1 F2 does not survive
+
+The argument now in `canonicity-new-kernel-assembled.md` §10.2 works in the coslice Σ_σ under σ. That is the right repair: the source S(A) stays in the context, so nothing is restricted along S([σ]). I ran my test case through it.
+
+**Circle with c = 1_X.** Σ = (X, x : ⊤ → X, w : x ≡ x).
+- Two candidates for nat_c(h) differ by δ(h), a loop at h, viewed as a map A → B.
+- δ is a term over Σ_σ, whose carrier is B, with entries τ, h : A → B and the cells h_x, h_w. Its type is a loop at a map S(A) → T(B) with S(A) = A fixed, so it is covariant in B.
+- (nat) along g : (A, σ, 1_σ) → (B, τ, h), which is h itself as a map, gives δ(h) ≡ δ(1_σ) ▹ h, up to conjugation by the same square on both sides.
+- δ(1_σ) is a loop at 1_A, trivial by (nat-β) at σ.
+- So δ(h) is trivial. **No stray loop.**
+
+The argument needs two things, both now in the rule:
+- (nat-β) at every structure, not only at the first or last one;
+- (nat) for Σ_σ, which has an entry A → X with A over Γ and entries of type ≡. Both are allowed by the signature conditions.
+
+So **F2 is closed.** My §4 was about the earlier argument through the first structure of Σ_mor, which the review's N1 also read.
+
+### 8.2 Chapter 9 as merged: is any source, cone entry or core applied to a directed cell?
+
+I read chapter 9 §9.3 (signatures, models, cones, BREP, (shape), (higher), INIT, (PW), the carrier datum), sheet §§6–7, and chapter 6 §6.9.
+
+**F1's defect is already handled where it matters, by (PW).** The directed universal property of μΔ (INIT (higher) and (INIT-lax)) needs the pointwise model on the lax cotensor. (PW) requires right-strong sources:
+- the allowed sources are X, X-free sources, ×, F ⊗ X, pseudo limits and colimits;
+- X ⊗ F, X ⊗ X, [K, X] and X/P are excluded, with the counterexample Δ = (X, x, f, g, α : f ⇒ g) at I ⊗ I.
+
+That is the same orientation obstruction as F1. So the repair for (nat) "one level up" is to **state it for directed cells under (PW), and for cells of type ≡ without a condition.** Then the five-clause rule and chapter 9 use one condition.
+
+**Clauses that act on directed cells, and why each is fine:**
+
+| Clause | How it reaches a directed cell | Fine because |
+|---|---|---|
+| k-cells of cones, apex (W, ⟦Dᵏ⟧) | the apex block is substituted, not tensored on the outside. For S(W) = (W, A) it gives (W, ⟦Dᵏ⟧, A) | this is what the limit's own universal property says at the apex W ⊗ Dᵏ. No action of S on a cell is needed |
+| linear source – ⊗ A | only through the apex substitution above | as above. Representability needs only that S preserves colimits |
+| N ×_P – over a fibration | the entry W → P becomes W ⊗ Dᵏ → P, a possibly directed k-cell of P | the source is a pullback along it, which is always formable. Colimits are preserved by base change along a fibration (Gepner–Heine Thm 4.7.3, as cited) |
+| N ×_P – as a "natural map" S applied to N → N′ | a map, not a cell | pullback is functorial |
+| the core: \|W ⊗ Dᵏ\| | apex substitution | \|W ⊗ Dᵏ\| ≃ \|W\|, so directed cells into Core(Y) are degenerate, as they must be (§6.9, Prop. N1: Core does not act on non-invertible transformations, and nothing asks it to) |
+| Core(p) in (full) | p is a map | Core is functorial on maps |
+| model morphisms: σ_r ▹ T(h), S(h) ◃ τ_r | whiskering a directed entry by maps | whiskering by maps is always defined |
+| (DESC-lax): transport tr_i along the generating arrow | a fibration's own transport | that is what Fib provides |
+| (BREP-cone), Lemma N | strong morphisms only, with cells of type ≡ | no directed cell |
+
+**No new F1-type defect found.** One consistency item:
+- **The form of the `grpd_1` datum inside |W|.** The sheet's core paragraph writes |W| := μ(X; η; the `grpd_1` datum of X) and calls it a source over the apex. The cone-source clause admits *inversions* in the form (c : u ≡ v, |c| ≡ t) over a globular Θ. Chapter 9's carrier datum is (s_X : [⟦D¹⟧, X] → X, ε_X : d_X ∘ s_X ≡ 1).
+- The two are equivalent by contraction, but the source condition was checked for the inversion form (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`), and (PW-mark) cites the carrier form.
+- Either write |W| with the inversion pair, or add the carrier datum to the list of allowed source entries, with one line that it is the same condition: unique inverses, and cells of a colimit are composites of cells of the pieces.
+
+| Item | Owner |
+|---|---|
+| F1 repair: (nat) one level up, directed cells under (PW), cells of type ≡ always | "Make the kernel uniform in CaTT style" |
+| F2 | closed (§8.1) |
+| The form of the `grpd_1` datum in \|W\|, sheet §6 against the cone-source clause | "Rewrite the kernel summary sheet" |

@@ -2,7 +2,7 @@
 
 *Thread "Check the strict inner interchange proof", 2026-12-22. By argument; nothing here is formalized. §3 has a second reading, whose fixes F1–F3 are applied (`archive/reviews/r6-chosen-cells-second-reading-2026-12-22.md`).*
 
-**This table is part of adding a rule.** A PR that adds or changes a rule of `spec/kernel-summary.md` adds or changes its row here. `python3 tools/check_chosen_cells.py` lists the rule names of the summary that this note does not mention. It checks names only, not the argument in a row.
+**This table is part of adding a rule.** A PR that adds or changes a rule of `spec/kernel-summary.md` adds or changes its row here. `python3 tools/check_chosen_cells.py` lists the rule names of the summary that this note does not mention. It checks names only, not the argument in a row. The conditions of a rule's proof have their own list, `rule-conditions.toml` (`tools/check_rule_conditions.py`).
 
 ## 1. What is being tested
 

@@ -1,6 +1,6 @@
 # An object from a Segal family of ω-categories, by its modules
 
-*2026-12-23, ledger S125 item D. Thread "Find unbiased rules for the kernel", at the coordinator's request, as a way around Lemma T of `objects-from-homs.md` §4.5. Argument level, **unread**. Uses that note's Theorem A and `directed-classifier.md` (B and its Theorem 1). f ; g is f first.*
+*2026-12-23, ledger S125 item D. Thread "Find unbiased rules for the kernel", at the coordinator's request, as a way around Lemma T of `objects-from-homs.md` §4.5. Argument level, **read** (`reviews/segal-families-by-modules-check-2026-12-23.md`: Theorems C and D hold, with four precisions), and now the main theorem of `objects-from-homs.md` §4.4. Uses that note's Theorem A and `directed-classifier.md` (B and its Theorem 1). f ; g is f first.*
 
 ## 0. Outcome
 
@@ -114,6 +114,6 @@ Theorem C does not use these points. They matter if the coend is taken up again 
 
 | Item | Owner |
 |---|---|
-| Independent reading of Theorems C and D, above all Lemma Y, step 2 of §3 and step 1 of §4 | asked of "Extend classifiers and fibration colimits" |
+| Independent reading of Theorems C and D, above all Lemma Y, step 2 of §3 and step 1 of §4 | done, `reviews/segal-families-by-modules-check-2026-12-23.md` |
 | Is the nerve fully faithful (end of §4)? Then L_X is the coend | "Find unbiased rules for the kernel", low priority |
-| C-1 to C-3 | "Extend classifiers and fibration colimits", with §4.5 |
+| C-1 to C-3 | written into `objects-from-homs.md` §4.5 |

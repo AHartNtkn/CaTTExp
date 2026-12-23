@@ -132,7 +132,7 @@ So this is a last signature **already by the present sheet, without the exceptio
 
 *In words.* The transport of the family along c sends x to x. If the squares of c are invertible, transport commutes with arrows, so (a, a) has to be a lift. The lifts are the pairs (a, invertible).
 
-*A check against a model.* In (∞,1)-categories with ⊗ := ×, can is always invertible and X need not be a groupoid. There (effective) at → fails and the other rules hold (model M4 of `what-could-still-go.md` §3a). So step 2 is needed, and no proof without descent at → exists.
+*A check against a model.* In (∞,1)-categories with ⊗ := ×, can is always invertible and X need not be a groupoid. There (effective) at → fails, and the rules that do not mention Core hold (model M4 of `what-could-still-go.md` §3a). So step 2 is needed, and no proof without descent at → exists.
 
 > **Corollary.** Core(Y) is a groupoid. A groupoid G with a map to Y has the entries k, k′ by ⇒, so the map factors through ι. ι is monic as before. So the new Core(Y) is the old one.
 

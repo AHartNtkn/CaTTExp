@@ -218,7 +218,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "9cb6a0075311"
+read = "cdd628c26dc7"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
@@ -239,7 +239,7 @@ conditions = [
 
 [[rule]]
 name = "nat"
-read = "2dcf22456b17"
+read = "0641f1f15b9b"
 proof = "notes/reviews/morphisms-by-contraction-check-2026-12-23.md"
 proves = "**The rule holds, and so do both translations.**"
 conditions = [
@@ -314,11 +314,11 @@ conditions = [
 
 [[rule]]
 name = "tensor"
-read = "2a4d4b358dba"
+read = "2a11d591c2fa"
 proof = "notes/arrows-into-limits-as-shapes.md"
 proves = "Its content is the familiar fact that the Gray tensor of two globes is the free polygraph with one top cell."
 conditions = [
-  { proof = "The basis is strongly loop-free, so this is a polygraph (Steiner 2004).", rule = "for pasting contexts Θ₁, …, Θₙ, n ≥ 1" },
+  { proof = "The basis is strongly loop-free, so this is a polygraph (Steiner 2004).", rule = "for globular pasting contexts Θ₁, …, Θₙ, n ≥ 1" },
   { proof = "Its type is the type of (a, b) in Q_{k,j}", rule = "the one condition on it is that these cells are a structure of Ξ" },
 ]
 

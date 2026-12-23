@@ -8,7 +8,7 @@
 
 ### S.1 The kernel and the model
 
-**Kernel.** `spec/kernel-summary.md` §§1–9, with §6 replaced by the first-or-last rule (`sheet-section-6-first-or-last.md`, which waits only on the reading of the repaired morphism type).
+**Kernel.** `spec/kernel-summary.md` §§1–9, with §6 replaced by the first-or-last rule (`sheet-section-6-first-or-last.md`; its morphism type is read, S.4).
 
 **Model C.** Loubaton's inductive (∞,ω)-categories (arXiv:2307.11931). The reading is as follows:
 - an object is an (∞,ω)-category and a map is a functor;
@@ -160,7 +160,7 @@ Semantically it is X ↦ X°, the dual of (∞,ω)-categories that reverses cell
 | Theorem R's packages for descent, the full image, (full), the planar coherence rule and first-or-last structures | **written** (`theorem-r-proof.md`, PRs 3036, 3089, 3107, 3115), and read by "Find unbiased rules for the kernel" | — |
 | (A ⊗ B)° ≅ A° ⊗ B° in C, as a citation | S.3, D1 | pinned: Ara–Maltsiniotis Prop. A.20 via Loubaton (1.2.2.3), with density |
 | The self-duality theorem | S.3 | read (PR 3160), D1–D4 written in. The mirror's soundness needs the op formula, which is in Ara–Maltsiniotis and not in Loubaton |
-| The repaired morphism type | `sheet-section-6-first-or-last.md` | "Prove SUB's binder laws", with its author |
+| The repaired morphism type | `sheet-section-6-first-or-last.md` | **read**: the program tested (`reviews/theorem-r-new-packages-check-2026-12-23.md` §8), the case of cells read by "Prove SUB's binder laws", and the sheet compared with Rocq by "Find unbiased rules for the kernel". Its open point, composites through an object that is not covariant (A1 of `reviews/section-6-and-last-structures-check-2026-12-23.md`), is fixed on the sheet: h_u is the pasting only "at a composite or a coherence whose object arguments are all covariant expressions", and nat_u(h) otherwise (`spec/kernel-summary.md` §6, "h_u") |
 
 
 ---

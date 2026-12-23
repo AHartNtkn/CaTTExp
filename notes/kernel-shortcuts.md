@@ -46,7 +46,7 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 | 7 | `!` and `can`, `inv(e)`, `dinv` | the same clauses twice, once as a judgment and once at evidence: `can` with every argument `!` is (OP-inv), (INV-fac), …; `inv(e)` is (INV⇒PS); `dinv(e)` is (DES-inv) | everything that asks for a mark | a definition: one judgment "t P by e", each clause stated once with evidence for its arguments, and `!` as notation for the evidence that a search over subterms finds | nothing. The search is syntax-directed, so either form is decidable |
 | 8 | (OP-inv), (INV-fac), (INV-obj), at evidence | §5 below, from (CYL-ind) and (COH-inv). First proof circular; repaired | the bare judgment `!` on composites, and `can` | elaborator: write the evidence of §5 in place of `!` or `can` | see §5: nothing that the whole kernel has |
 | 9 | (DES-inv), and `dinv` | §5 below, repaired | the bare judgment `!` on t⁻ˡ, t⁻ʳ | the same | the same |
-| 10 | (SLOT-coh) beside (SLOT-coh⊗) | the case J = pt, `slot-coherence.md` §2.8. Stated there in one line; the two side conditions have not been compared clause by clause | all of ch. 8 | a definition: state one rule over Π ⊗ J with J = pt allowed | nothing |
+| 10 | (SLOT-coh) beside (SLOT-coh⊗) | the case J = pt, `slot-coherence.md` §2.8. Stated there in one line; the two side conditions have not been compared clause by clause | all of ch. 8 | a definition: state one rule over Π ⊗ J with J = pt allowed | nothing | **Settled 2026-12-23:** (SLOT-coh⊗) is removed. Its only use, the (HR) cells, is built from the kernel forms (`hr-without-a-rule.md`, S96).
 
 **Recommendations.**
 - **3: remove** once checked. Then (DESC-univ) at v = − is primitive (4).

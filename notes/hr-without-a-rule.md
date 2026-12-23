@@ -4,12 +4,9 @@
 
 ## 0. Result
 
-1. **Only the proof uses (SLOT-coh⊗).** Nothing in the spec, and nothing in `theorem-r-proof.md` except the clause that interprets the rule itself, uses a (SLOT-coh⊗) head at any J ≠ pt (`reviews/slot-coh-package-check-2026-12-23.md` §3, and a grep of spec/, notes/ and the Rocq tree). Its one consumer is the syntactic span translation: the (HR) cells of `kernel-soundness.md` §41.2, items 10–15.
-2. **The translation can build (HR) itself, as a meta-operation, if Claim H holds (§3).** The translation is already defined by recursion on terms. Its only case that needs a rule is a (SLOT-coh) head h. There it needs a filler of the (HR) boundary over Π ⊗ J. §2 builds that filler from base heads (§§2.2–2.4 of `slot-coherence.md`), substituted at the cylinder's squares, with CaTT's `coh` and (DES). This is done by hand at the smallest case, the unit law over one node. It has the same shape as the naturality construction for CaTT of Benjamin–Markakis–Offord–Sarti–Vicary (arXiv:2501.11620), where naturality is a meta-operation and not a rule.
-3. **Claim H in general (§3) is the open step.** It says that every coherence over an aspherical context, cells between composites included, is a paste of base heads. Two remarks:
-   - It would also make the optional rewriting form (§2.8 there) admissible. That contradicts §2.8's guess that the distributive-law comparisons have no derivation. §2.8 marked that guess as not proved.
-   - It is posed in general in `conjectures/outbox/slot-coherence-admissible.md` (rule 12). I keep working on it here.
-4. **Decision for now.** (SLOT-coh⊗) stays in the kernel as the current proof's source of (HR), and is marked *removable once Claim H holds* in spec §8.1 and the sheet. The Rocq encoding of the tensored form stays on hold. The comparison at J = pt (E32 (6)) needs no work: by construction (SLOT-coh⊗) at J = pt *is* (SLOT-coh) (`slot-coherence.md` §2.7, "At J = pt this is the base rule"). So if the rule stays, the two merge with no change to either side condition. If Claim H holds, only (SLOT-coh) is left.
+> **Settled 2026-12-23.** The span translation builds every (HR) cell it needs from (SLOT-coh)'s bare and combined forms, (CYL-ind) with comp, and CaTT's `coh` (§§2–2.7). This covers the shapes [1], [1]ⁿ, Λ and [2], with `inv` and directed cells in Π. It was checked independently, with repairs W-1, W-2 and X-1, which are written in as §2.7 (`reviews/hr-without-a-rule-check-2026-12-23.md` §§6–7). **(SLOT-coh⊗) is removed from the kernel** (spec §8.1 and the sheet §8). No outbox prompt is needed, and the draft outbox prompt on admissibility of (SLOT-coh) coherence is withdrawn. Claim H in general (§3) is a question that nothing depends on.
+
+The text below was written in the order the work was done. §0's first version said the rule should stay until Claim H was settled. That is superseded.
 
 ## 1. What the translation needs at a head
 
@@ -191,6 +188,46 @@ These are joined by (CYL-ind) once more. Over the generic scheme with c and c′
 - The (CYL-ind) side conditions hold here. The motives contain no gap marks depending on δ′, and the cylinders are `inv`.
 - One dependency is new: the translation of ind terms at cube shapes, which is (CYL-ind)'s own row (`kernel-soundness.md` §46.3).
 
+## 2.7 Repairs from the check (W-1, W-2, X-1)
+
+**W-1. Repeated colours.** The cuts σ_i of §2.3 are substitutions on colours. They do not exist when one colour sits at two heights:
+- a looped node f : (x ▸ x);
+- a colour with two producers, or with a producer and a use as an input of Π.
+
+*Repair.* Run the sweep over **edge-linearized stage contexts**. Stage i is the context Π_i whose colours are the wires of Π, not its objects: each wire gets its own colour, at copy 0 below the cut and copy 1 above it. Π_i carries the substitution of Π into it that sends each object to the colour of the wire in question. At the intermediate stages the heads are mixed, with some nodes at copy 0 and some at copy 1, each over its own wire colours. This is well defined, because a wire has one producer and one consumer. B₁ and B₂ use no σ: they are bare heads over the two ends, and they need no repair.
+
+**X-1. The e of Π_i⁺ needs a fresh colour.** In R_i, the inserted e_y is a node y₀ → y₁ between two fresh wire colours. τ_i and σ_{i+1} then agree on Π_i⁺ exactly when y labels one wire. For a linear Π, which every combined-form Π with directed cells is, this is automatic. Otherwise W-1's edge-linearization supplies it.
+
+**W-2. Nodes of arity ≥ 2 at [1]ⁿ.** At a node f with m ≥ 2 inputs, the critical branching of case 2 of §2.5 is (m+1)-fold: {s^j_f, q₁, …, q_m}, with one leg square at each input.
+- The generator (f, j) fills it once the q's are taken in one order.
+- Two readings of (f, j) that take the q's in different orders need a degree-4 filler between them.
+- That filler is a base head over the disk scheme: the disk Σ standing for (f, j), and the interchange cubes of the q's at disjoint inputs. Its cells are disjoint disks over distinct nodes, so §2.4's test accepts it, or the bare test after contraction.
+- The other higher fillers of §2.5 are unchanged.
+
+## 2.8 The §2.4 clause ("`inv` cells in any slot") is derivable, for every type
+
+This settles W-3 of the check and extends `kernel-without-marks-rules.md` Claim 4.1 beyond types with bare heads.
+
+**W-3: linearity is read on the collapsed context, and the text already forces this.** §2.3 says that a node "carries a pasting context of L-cells in its hom". So a directed cell α : f ⇒ f′ does not make f and f′ two nodes that read the same wires: the hom's pasting context is one vertex of the multigraph. Otherwise ⟪L, α⟫, the first instance listed there, would not be linear. The combined form collapses the `inv` nodes in the same way. So "each node and each wire is used once" is a condition on the graph whose vertices are the homs' pasting contexts, `inv` and directed together. The contraction below replaces each `inv` class by one representative node, and that graph is unchanged. So contraction keeps a combined-form context linear, and every spine node stays a spine node. *Text change:* §2.3 now says this in one sentence.
+
+**The derivation, by induction on nested heads.** Let A be any type over Π that the §2.4 form, or the combined form, accepts. A's subterms may contain heads of the §2.4 form over other contexts Π′, for instance the slot action of a cell in a non-last slot, W(α) = f ∘ ⟪L, α, R⟫, as in the pentagon. Induct on the nesting depth of such heads.
+1. *Inner heads first.* By induction, every §2.4 head inside A is replaced by its derived term ind(A′; d′; δ′, c′), with d′ a bare head. Call the result A†. The replacement is a well-formed type, because the derived term has the type of the head.
+2. *Contract Π's `inv` cells* in groups, the last first, as in Claim 4.1. Each group is a based path with a free target. What is left to give is a term of A†₀ := A†[y ↦ x, c ↦ 1, …] over Π₀. Here Π₀ is the collapsed context, with one node per class.
+3. *Remove the identity cylinders.* In A†₀ each inner derived term has become ind(A′; d′; δ, 1), at the identity cylinder. comp(A′; d′) : ind(A′; d′; δ, 1) → d′ is an `inv` cell, so (CYL-ind) at one entry transports along it:
+   - the motive is A†₀ with that occurrence abstracted as a variable b;
+   - the entry is a := d′, with b := ind(…, δ, 1) and c := comp⁻¹;
+   - the motive may mention ind at variables, and its cylinder is `inv`.
+
+   Doing this at every occurrence leaves A†₀′, in which each inner head is its bare head d′.
+4. *The bare rule.* A†₀′ is a cell type over Π₀ whose heads are bare, or bare heads inside the combined form. Its lowest maps are those of A with each class replaced by its representative. So they have one forest, and every node and object of Π₀ occurs, as in Claim 4.1. So the bare rule, or the combined form without `inv` classes, gives d₀ : A†₀′.
+5. *Back up.* Step 3's transports give A†₀, and step 2's ind's give A† over Π.
+
+The result has type A†, not A. That is enough, because in the derived system the inner heads *are* their derived terms: the kernel without the clause has no other inhabitant of those positions. Parallel derived terms are joined by the same derivation applied to the joining type, one dimension up. The result carries d₀'s `inv` mark, because ind and transport carry marks.
+
+**Why the reading of `ind` in the side condition is not needed.** Claim 4.1 needed the device to read `ind` because it contracted A with the inner heads still in place. Step 3 removes the identity cylinders by transport *before* the bare rule is applied. So the bare rule only ever sees bare heads. The pentagon worry there, that κ′ might differ from W(α), does not arise: no step needs κ′ and W(α) to be joined. W(α) is itself derived, and the outer type mentions the derived term.
+
+**Status.** Argument level, by hand, unchecked. If a check confirms it, the §2.4 clause can leave the kernel as a primitive, and (SLOT-coh) keeps the bare form and the directed form. The `inv` form's soundness argument (T1) is then a lemma, not a rule's justification. For the kernel without marks, the clause is derivable for every type, not only for types with bare heads.
+
 ## 3. Claim H
 
 **Claim H (admissibility of the general side condition).** Let Γ be a finite planar inv-computad in the sense of `slot-coherence.md` §2.6, whose cells may lie between composites, possibly together with directed cells on spine nodes. Assume Γ is aspherical: the planar ∞-operad O⟨Γ⟩ it presents has discrete operation spaces, or, with directed cells, the hom (∞,1)-categories of the pair (𝓜, 𝓔) of `kernel-soundness.md` §41.1 are posets with contractible intervals. Then every type A over Γ that satisfies SC_gen (lowest maps in one component, full) has a term built only from:
@@ -209,8 +246,10 @@ These are joined by (CYL-ind) once more. Over the generic scheme with c and c′
 
 **Fallback (rule 11).** Claim H for the cylinders Π ⊗ J of base contexts Π alone. That is all S96 needs.
 
-## 4. What changes now
+## 4. What changed
 
-- Spec §8.1 and the sheet §8 mark (SLOT-coh⊗) as *removable once Claim H holds*, and state that at J = pt it is (SLOT-coh).
-- Ledger S96: reduced to Claim H. The outbox prompt is `conjectures/outbox/slot-coherence-admissible.md`.
-- The Rocq encoding of (SLOT-coh⊗) stays on hold. A Rocq test of §2's example (HR_ρ as a paste of N, B₁, B₂) is a first check of the pattern. It needs the chapter 8 encoding of (SLOT-coh), which is next in this thread's R8 queue.
+- (SLOT-coh⊗) is removed from spec §8.1 and from the sheet. The class 𝒮 and the closed formula stay as facts used by the proof.
+- The draft outbox prompt on admissibility is withdrawn, unsent.
+- Ledger S96 is closed.
+- The derivation of the §2.4 clause from the bare form by (CYL-ind) (§2.4) is a separate question. It still needs W-3 of the check, linearity read after collapse, before the clause can leave the kernel.
+- The Rocq encoding of (SLOT-coh⊗) is cancelled. A Rocq test of §2's three-head paste remains the first machine check of the sweep.

@@ -1,5 +1,5 @@
 From Stdlib Require Import Lists.List Bool.Bool Arith.PeanoNat.
-From CaTTExp Require Import Syntax GrayMarks Kernel.Names Kernel.Marks Kernel.Brep Kernel.Cones Kernel.BrepPhi Naturality.Glue Naturality.Cells.
+From CaTTExp Require Import Syntax GrayMarks Kernel.Names Kernel.Marks Kernel.Cones Kernel.BrepPhi Naturality.Glue Naturality.Cells.
 Import ListNotations.
 
 (* β above dimension 1, in the kernel: the diagram of a 2-cell

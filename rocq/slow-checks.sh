@@ -1,6 +1,7 @@
 #!/bin/sh
 # Checks that take minutes and are not in _RocqProject. Run after a build, from this directory.
-# Uses up to five processes, and needs about four minutes on four cores.
+# Uses up to five processes, and needs about four minutes on four cores, then about
+# nine more for Kernel/BrepPhiHigherCells.v on one.
 set -e
 one() { rocq compile -w none -Q . CaTTExp "Naturality/LidThree$1.v"; }
 pids=

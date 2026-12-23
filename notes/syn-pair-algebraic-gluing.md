@@ -205,3 +205,21 @@ So **Lemma P ⇐ RC for strong Steiner contexts + (CEN) + lim's and INIT's rules
 ### 9.4 Relation to the rectification route
 
 Lemma P is the free case that the check names. With it, the rest of Lemma L is strict, so **this route needs only the probe part of clause 1, in the form of Lemma P**, and not the general rectification. The rectification route ("Prove the whole kernel sound") may find this useful: the fillers that a Boardman–Vogt-style construction needs in E_D are exactly coherence-case heads, which exist in every dimension. For the comparison of homotopy-coherent algebras over a Σ-cofibrant (here Σ-free, planar) coloured operad with ∞-algebras, see Pavlov–Scholbach (arXiv:1410.5675). For polynomial-monad presentations, see Batanin–Berger (arXiv:1305.0086).
+
+### 9.5 The two remaining cases of §9.2 step 3 (2026-12-23) [argued]
+
+**Degeneracies.** Let u : D^k → θ_i be degenerate, factoring as D^k → D^{k′} → θ_i with k′ < k.
+- ⟦u⟧ ∘ η is then an identity cell (L's unit coherence) on a lower cell c.
+- The slot action on an identity cell is joined to the identity on the slot action of c, by the unit case of the slot-action naturality heads (§2.4). It is also joined by lim's β for the identity of a lax transformation, when the slot is curried through (CEN).
+- In Steiner(θ⃗), (u ⊗ 1)(x ⊗ y) is the identity on c ⊗ y. So both sides normalize to L's identity on the normal form of c ⊗ y.
+
+This is Campion's degeneracy case of Prop. 4.11 (the image of a degenerate cell is fixed by its boundary), read syntactically: two normal cells with that boundary and equal images are joined by (NF-coh).
+
+**The cut.** The pair row's cut (GB-cut) turns a multimap h : (⟦Δ⟧, ⟦Θ⟧ ▸ Z) into a map ĥ : ⟦Δ ⊗ Θ⟧ → Z, with a β-cell ĥ ∘ p ≅ h. In step 3 it is applied to cells of ⟦Δ ⊗ Θ⟧ that are normal, that is, to L-composites of the generic tensor cells g.
+- *At a generic cell.* ĥ(g_{x⊗y}) is joined to h(η_x, η_y) by the cut's β, followed by the pair row's β for g. The right-hand side is again a cell built from generic cells by the listed formers, but of h, which is a subterm. So the recursion continues on a smaller term.
+- *At a composite.* ĥ applied to an L-composite is joined to the L-composite of the ĥ(g)'s. This is a map acting on a composite cell, which is L's functoriality of whiskering, a `coh`.
+- *Directed goal (GB-dcut).* The same holds one dimension up: the cut of a directed cell b between multimaps is handled at the generic cells by its β, and at composites by `coh`.
+
+The measure that decreases is the pair (the number of non-`coh` formers in the term, the dimension). The cut's β and the pair row's β consume one former each, and `coh` steps do not raise the count.
+
+**Status of Lemma P.** All the cases of step 3 are now written: `coh`, the pair row's p and cut, the slot action in a non-spine slot through (CEN), at the spine and on `inv` cells through §§2.3–2.4, and degeneracies. Together with (NF-coh), which is RC for strong Steiner contexts, and (NF-coherent), which is recursion on a free syntax, this gives Lemma P at argument level. *Unchecked.* The independent check should look first at step 3 case 3 (the lax-cotensor comparison) and at (NF-coherent)'s claim that the comparisons can be chosen relative to their arguments' comparisons.

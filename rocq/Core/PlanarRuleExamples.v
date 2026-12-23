@@ -84,3 +84,27 @@ Example nested_globular : globular_accept (stars 1) (eqv star nested nested) = t
 Proof. vm_compute. reflexivity. Qed.
 Example nested_refused : accept (stars 1) (eqv star nested nested) = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(* Restated from the (SLOT-coh) row of MultimapExamples.v, now as coherences.
+   A list object used as one input is not read as several leaves:
+   x = 0, m : (x, x ▸ x) (1), f : (x ▸ x) (2), OO := ⟪x, x⟫. *)
+Definition M : Ctx K := extend (extend (stars 1) (hom [0; 0] 0)) (hom [0] 0).
+Definition OO := lst [0; 0].
+Definition u := psub 0 0 1 [var 0; var 0; OO; var 0; var 1; var 1].
+Definition t1 := psub 1 0 0 [OO; var 0; var 0; var 0; u; var 2].
+Definition fh := psub 1 0 0 [var 0; var 0; var 0; var 0; var 1; var 2].
+Definition t2 := psub 0 0 1 [var 0; var 0; OO; var 0; var 1; fh].
+Definition src : Tm K := former (mmh (mm_list 0)) d_nil (sl [OO; var 0]).
+Definition mixed : Ty K := arr (arr star src (var 0)) t1 t2.
+Example mixed_control : ty_ok M mixed = true.
+Proof. vm_compute. reflexivity. Qed.
+Example mixed_refused : accepts M (c_ M mixed) mixed = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Planar substitution and L's composite agree: g : A → X, f : X → Z *)
+Definition C : Ctx K := extend (extend (stars 3) (hom [0] 1)) (hom [1] 2).
+Definition planar := psub 0 0 0 [var 1; var 0; var 2; var 4; var 3].
+Definition ambient : Tm K := coh (chain_ctx 2) (chain_ty 2) (sl [var 0; var 1; var 3; var 2; var 4]).
+Definition agree : Ty K := arr (hom [0] 2) planar ambient.
+Example agree_typed : accepts C (c_ C agree) agree = true.
+Proof. vm_compute. reflexivity. Qed.

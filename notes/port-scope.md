@@ -93,10 +93,10 @@ Leaving out a rule only makes the kernel refuse terms. It never makes it accept 
 | SUB | none | file | no longer a rule. `Sub.v` and its companions are a record and are not in the table | "Prove SUB's binder laws" |
 | The lifting rule (LIFT) | 7 | file | `Lift.v`, `LiftCone.v` prove that the lifts of BREP, FULL and SUB are one record. Nothing to join | |
 | (LIFT₀), (LIFT_{k+1}), (FREE), (GEN), (ATTACH), INIT | 7, 9 | derived | instances of BREP; W ⊗ Dᵏ is one (`GlobeTensor.v`) | |
-| Multimaps, planar substitution | 8 | part | heads `multimap`. Left: the empty list as a source, which needs ⊤ | "Settle chapter 8's multimap judgment" |
+| Multimaps, planar substitution | 8 | part | Core: list heads `mm_list` and `mm_nil` (the empty list, so ( ▸ Z) is ⟪⟫ → Z), `Multimap.v`. Planar substitution is still a head `mm_psub`; it is to be the coherence over a two-vertex tree (`PlanarTree.v`) | "Settle chapter 8's multimap judgment" |
 | The slot action | 8 | missing | | "Settle chapter 8's multimap judgment" |
 | ⊗, I, \ and / | 8 | missing | instances of BREP, once list apices are positive entries | "Settle chapter 8's multimap judgment" |
-| (SLOT-coh) | 8 | part | head `slot_coh`, at dimension 2, without cells in the context | "Settle chapter 8's multimap judgment" |
+| (SLOT-coh) | 8 | derived | no head of its own: coherences of the one rule over planar trees (`PlanarTree.v`, `PlanarRule.v`), at dimension 2 | "Settle chapter 8's multimap judgment" |
 | (SLOT-coh⊗) | 8 | missing | | "Settle chapter 8's multimap judgment" |
 | Gap marks: declared | 8 | table | marks `mix` of variables, `GapMarkExamples.v` | |
 | Gap marks: closure under planar substitution | 8 | file | `Gap.v`, a draft. Its source clause must go before it is joined: it asks for one `grpd_1` input among both blocks, which is unsound (F1 of `reviews/proof-versus-spec-conditions-2026-12-23.md`), and the spec now derives the right clause | "Settle chapter 8's multimap judgment" |

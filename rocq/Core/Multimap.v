@@ -7,8 +7,9 @@
    - [mm_list n] is the list former ⟪S₁ … S_{n+2}⟫. A list of one object is
      that object, so a singleton list is never formed. [mm_nil] is the empty
      list ⟪⟫, so a nullary multimap ( ▸ Z) is a term of type ⟪⟫ → Z. The list
-     objects are an encoding of the multimap judgment: they occur as sources
-     of multimap types only.
+     objects are an encoding of the multimap judgment, meant to occur as
+     sources of multimap types only. That is intent: nothing in the rows
+     enforces it, and a list object can be typed as an object anywhere.
    - [mm_psub a b c] is planar substitution at a slot: from f : ⟪L₁, X, L₂⟫ → Z
      and g : ⟪Φ⟫ → X, with |L₁| = a, |Φ| = b + 1 and |L₂| = c, it gives
      ⟪L₁, Φ, L₂⟫ → Z. It is a head and not a judgmental operation (spec ch. 8,

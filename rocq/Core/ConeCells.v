@@ -24,7 +24,10 @@
    where [c] is Structures.v's lift at the carrier. Every row's result is
    checked as a type, so the examples check that these types are formed.
 
-   Not yet here: the cells υ ∘ [k] ≡ k and (unit) at cells; cells of type ≡
+     (β₁)     at an operation e : W → T, k_e moved along the cells of the two lifts
+              at e is ≡ [k] ▹ π_e   (υ ∘ [k] ≡ k, at e)
+
+   Not yet here: υ ∘ [k] ≡ k at cell entries and at k = 2, and (unit) at cells; cells of type ≡
    as entries; ends that are terms over Γ; entries of dimension 3 (the pair
    (1, 2), which needs Structures.v's fragment to take cells between cells);
    k ≥ 3. *)
@@ -32,10 +35,11 @@ From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Structures.
 Import ListNotations.
 
-Record cc_name := mk_cc { cc_k : nat; cc_q : nat }.
-Definition cc_eqb a b := Nat.eqb (cc_k a) (cc_k b) && Nat.eqb (cc_q a) (cc_q b).
+(* cc_at = 0: the lift at a k-cell; cc_at = j: its cell at the operation entry j *)
+Record cc_name := mk_cc { cc_k : nat; cc_q : nat; cc_at : nat }.
+Definition cc_eqb a b := Nat.eqb (cc_k a) (cc_k b) && (Nat.eqb (cc_q a) (cc_q b) && Nat.eqb (cc_at a) (cc_at b)).
 Lemma cc_eqb_sound a b : cc_eqb a b = true -> a = b.
-Proof. destruct a, b; unfold cc_eqb; cbn. rewrite andb_true_iff, !Nat.eqb_eq. now intros [-> ->]. Qed.
+Proof. destruct a, b; unfold cc_eqb; cbn. rewrite !andb_true_iff, !Nat.eqb_eq. now intros [-> [-> ->]]. Qed.
 
 Section ConeCells.
 Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (cc : cc_name -> K).
@@ -143,13 +147,30 @@ Definition cc_rows (b : cc_name) (ix : Data K) : option (row K) :=
       if cone q E then
         let W := var q in let U := U_of q E in
         let l := lift_at q E (ids (len E)) in let l' := lift_at q E (block_sub q E 1) in
-        match cc_k b with
-        | 1 => Some {| premises := [is_ctx (ctx1 q E)]; arity := ctx1 q E; result := arr (arr star W U) l l' |}
-        | 2 =>
-            let h := former (cc (mk_cc 1 q)) (cc_ix E) (cc1_sub q E 2) in
-            let h' := former (cc (mk_cc 1 q)) (cc_ix E) (cc1_sub q E 3) in
+        match cc_k b, cc_at b with
+        | 1, 0 => Some {| premises := [is_ctx (ctx1 q E)]; arity := ctx1 q E; result := arr (arr star W U) l l' |}
+        | 1, j =>
+            (* υ ∘ [k] ≡ k at an operation e = j : W → T: k_e, moved along the cells of the
+               two lifts at e, is [k] ▹ π_e *)
+            match lookup E j with
+            | Some (arr star _ Tg) =>
+                if op_of q E j && Nat.ltb q j then
+                  let G := ctx1 q E in
+                  let pe := at_head st s_gen false q j E (ids q) in
+                  let lc s := at_head st s_lift_cell false q j E s in
+                  let lk := former (cc (mk_cc 1 q 0)) (cc_ix E) (ids (len G)) in
+                  let a := comp W U l Tg pe in let a' := comp W U l' Tg pe in
+                  Some {| premises := [is_ctx G]; arity := G;
+                          result := eqv (arr (arr star W Tg) a a')
+                            (mv cell true W Tg (var j) a (lc (ids (len E))) (var (blk q E 1 j)) a' (lc (block_sub q E 1)) (var (blk q E 2 j)))
+                            (whiskR cell true W U l l' lk Tg pe) |}
+                else None
+            | _ => None end
+        | 2, 0 =>
+            let h := former (cc (mk_cc 1 q 0)) (cc_ix E) (cc1_sub q E 2) in
+            let h' := former (cc (mk_cc 1 q 0)) (cc_ix E) (cc1_sub q E 3) in
             Some {| premises := [is_ctx (ctx2 q E)]; arity := ctx2 q E; result := arr (arr (arr star W U) l l') h h' |}
-        | _ => None end
+        | _, _ => None end
       else None
   | _ => None end.
 End ConeCells.

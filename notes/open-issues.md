@@ -108,7 +108,7 @@
 
 ## Out to external researchers
 
-Nothing is out. **Ready to send:** `conjectures/outbox/rotation-in-iterated-segal-en.md` (S125, D33): the rotation of iterated Segal E_m-algebras, and adjoints in the higher Morita category. **Not to be sent yet:** `conjectures/outbox/truth-values-from-initial-algebras-r2.md` (S125-R), rewritten after five more notes on the first round. It and the notes are being read. Paste-ready prompts live in `conjectures/outbox/`, and the status of every prompt and answer is in [`conjectures/README.md`](conjectures/README.md).
+Nothing is out. **Answered:** `conjectures/outbox/rotation-in-iterated-segal-en.md` (S125, D33): the rotation of iterated Segal E_m-algebras, and adjoints in the higher Morita category. The half on adjoints, and Proposition H₁ built on it, are **read, hold** (`reviews/rotation-adjoints-reading-2026-12-23.md`), given the half turn. Reading of the half turn: "Check kernel derivations and decidability". Then "Extend classifiers and fibration colimits" closes D33. **Not to be sent yet:** `conjectures/outbox/truth-values-from-initial-algebras-r2.md` (S125-R), rewritten after five more notes on the first round. It and the notes are being read. Paste-ready prompts live in `conjectures/outbox/`, and the status of every prompt and answer is in [`conjectures/README.md`](conjectures/README.md).
 
 ## Closed
 

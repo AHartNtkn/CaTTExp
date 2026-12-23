@@ -100,7 +100,7 @@ Ends are moved along associativity and units, of type ≡. So P is a system, and
 
 *In words:* E becomes a point as soon as ω-equivalences are made into identities, and that is all that the kernel can say. In the reference model E is not a point, and X ↦ X̂ is the passage from the inductive to the coinductive (∞,ω)-categories.
 
-*A stronger statement is open:* that every two parallel cells of E are joined by a cell, so that E → ⊤ is an equivalence in the sense of Corollary 3c with no completion. For strict ω-categories this is the theorem of arXiv:2404.14509. The first idea fails here: to contract E to a one gives a structure on a ↓ E, and λ(b) ≡ 1 then asks that a composite of an inverse and a witness is ≡ 1, where only ∼ is available.
+*A stronger statement holds:* any two parallel cells of E are merely joined by a cell (`joined-cells-and-orientals.md` §1, unread). For strict ω-categories this is the theorem of arXiv:2404.14509. The first idea fails here: to contract E to a one gives a structure on a ↓ E, and λ(b) ≡ 1 then asks that a composite of an inverse and a witness is ≡ 1, where only ∼ is available.
 
 ## 2. Which coinductive targets unfold
 
@@ -184,9 +184,9 @@ Entries of dimension n + 1 are of type ≡, and those above are left out, since 
 
 *Example, n = 3.* Over C₀: u, and ν : m(1) ≡ 1. Over C₁: m, and c(1, f) ≡ 1, c(f, 1) ≡ 1, both moved along ν. Over C₀ again: the two cells for c(1, 1) agree. Over C₂: c, and a(1, f, g) ≡ 1, a(f, 1, g) ≡ 1, a(f, g, 1) ≡ 1. Over C₃: the directed 3-cell a. Over C₄: the equation of the fourth oriental.
 
-*Not covered:* all n at once, which needs the orientals with their faces as one family over ℕ (D21).
+*All n at once:* `joined-cells-and-orientals.md` §§2 to 4 (unread) has the orientals as one family over Δ, and one object for the normalised lax functors into all B.
 
-**For chapter 9.** The sentence "There is no object former A ↦ A^lax for arbitrary objects A" can be made exact: for a category A with a chosen groupoid K of objects, and 2-categories as targets, there is one, by Theorem 5. For coherent associativity the same object serves for every target. For the oriental notion there is one for each n, by Proposition 5a, and for ω-categories none is known.
+**For chapter 9.** The sentence "There is no object former A ↦ A^lax for arbitrary objects A" can be made exact: for a category A with a chosen groupoid K of objects, and 2-categories as targets, there is one, by Theorem 5. For coherent associativity the same object serves for every target. For the oriental notion there is one for each n, by Proposition 5a, and one for all B in `joined-cells-and-orientals.md` §4 (unread).
 
 ## 4. A category from its sets of arrows
 
@@ -276,6 +276,7 @@ For k ≥ 3 the argument stops, since ⊗ and × no longer have the same maps in
 
 | Item | Owner |
 |---|---|
-| Readings | §1 up to 3a and Theorem 10: read, hold ("Get the groupoid core by comprehension"). Theorem 5: read, corrected, the new form to be read by the same. §6 and Corollary 12: "Review the conservativity reduction proof". Theorem 7: "Prove the whole kernel sound". New and asked for: 3b to 3d, 5a, 6a |
-| Whether every two parallel cells of E are joined by a cell (end of §1, D24) | "List wanted results from the literature" |
-| All n at once in Proposition 5a: the orientals as a family over ℕ (§3, D21); that the homs of ⟦A, K⟧ₗ are the categories of chains | "List wanted results from the literature" |
+| Readings | §1 up to 3a and Theorem 10: read, hold ("Get the groupoid core by comprehension"). Theorem 5: read, corrected, the new form to be read by the same. §6 and Corollary 12: "Review the conservativity reduction proof". Theorem 7: read, holds (`reviews/initial-functors-and-quillen-check-2026-12-23.md`). New and asked for: 3b to 3d, 5a, 6a |
+| Whether every two parallel cells of E are joined by a cell (end of §1, D24) | done, unread: `joined-cells-and-orientals.md` §1 |
+| All n at once in Proposition 5a (§3, D21) | done for normalised lax functors, unread: `joined-cells-and-orientals.md` §§2 to 4. Directed units: "List wanted results from the literature" |
+| That the homs of ⟦A, K⟧ₗ are the categories of chains | "List wanted results from the literature" |

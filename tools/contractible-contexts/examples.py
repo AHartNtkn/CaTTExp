@@ -77,16 +77,11 @@ good("  its arrow is t'",
      hyp + [("t2", ar(x, y)), ("q", eq(t, t2, ar(x, y)))],
      eq(arrow(x, y, c), t2, ar(x, y)), C)
 
-# group (B): an arrow with inverse data
+# inverse data (see completeness.py for the operation that uses it)
 s, s2 = V("s"), V("s2")
 B = [("x", O), ("y", O), ("t", ar(x, y)), ("s", ar(y, x)), ("s2", ar(y, x)),
      ("l", eq(comp(y, x, y, s, t), ident(y), ar(y, y))),
      ("r", eq(comp(x, y, x, t, s2), ident(x), ar(x, x)))]
-eqv = good("inverse data for t give x = y", B, eq(x, y), C)
-bv = [V(n) for n, _ in B]
-good("  its arrow is t", B, eq(arrow(x, y, eqv(*bv)), t, ar(x, y)), C)
-good("  its inverse is the given s", B,
-     eq(arrow(y, x, inv(x, y, eqv(*bv))), s, ar(y, x)), C)
 
 # what must fail
 reject("inverse of a plain arrow", [("x", O), ("y", O), ("f", ar(x, y))], ar(y, x))
@@ -97,6 +92,7 @@ la = [("x", O), ("y", O), ("t", ar(x, y)), ("s", ar(y, x)), ("s2", ar(y, x)),
       ("l", ar(comp(y, x, y, s, t), ident(y), ar(y, y))),
       ("r", ar(comp(x, y, x, t, s2), ident(x), ar(x, x)))]
 reject("inverse data with arrows for l, r (an adjunction)", la, eq(x, y))
+reject("inverse data by coherence alone", B, eq(x, y))
 reject("only one side of the inverse data", B[:4] + [B[5]], eq(x, y))
 reject("move f backwards to its other end", m, ar(z, y))
 print("%d as expected, %d not" % (ok, bad))

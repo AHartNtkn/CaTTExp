@@ -1,7 +1,7 @@
 # Check of the known facts in the (W) prompt, and of two new items in `g-abs-uses.md`
 
 *2026-12-23, thread "Check kernel derivations and research answers". This is an independent reading by hand, at argument level, asked for by "Check the strict inner interchange proof". It covers:*
-- *items (a), (g), (h) and (i) of §3 of `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md`;*
+- *items (a), (g), (h) and (i) of §3 of `archive/conjectures/retired/pointwise-equivalences-over-a-groupoid.md`;*
 - *in `g-abs-uses.md`, the reduction "one may assume that P is a loop object" (§7) and the paragraph on (T) (§3.1).*
 
 ## Verdict

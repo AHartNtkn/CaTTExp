@@ -4,6 +4,8 @@ S139, following [the representability question, §6](directed-universe-represent
 
 There are two steps. The construction of the operators on presheaves uses neither density nor rigidity. Identifying the operators on the small ω-categories uses a reconstruction property of the tests. I spell out that dependency below. In particular this route avoids proving anything about automorphisms of the tensor functors on V. The argument is at paper level in the [completed hierarchy](directed-universe-mere-closure.md), with the same convention on levels as the earlier notes. No rule is proposed.
 
+For a construction that avoids the reconstruction property see [operators on the colours by currying](directed-universe-currying.md). It uses the set condition on the tensor functors.
+
 ## 1. The indexing categories
 
 Write D = Δᵒᵖ and f : n → m for the opposite of α : [m] → [n]. Write E_n for the set of edges 1 through n and put
@@ -128,7 +130,7 @@ In particular substitution of p in one slot is precomposition with the fold comp
 
 This construction obtains the category of operators using the existing operations on the assumed size data. It works before any proof of tensor rigidity and without a rule assigning terms to variable planar contexts. In fact, for this proof any small ordinary monoidal test category with terminal unit, the indicated fold comparisons and the reconstruction property of §5 would do.
 
-There is a limit to the conclusion. The operators on presheaves exist without §5. For the intended colours the equivalence of unary maps requires exactly §5. Thus the result is an operator construction **with a density input**, derived here in the inductive theory. It does not give a derivation purely from the fixed-word rows with no reconstruction principle. The size assumption is also separate. There is no new closed classifier of all small objects in the universe-free sheet.
+There is a limit to the conclusion. The operators on presheaves exist without §5. For the intended colours the equivalence of unary maps in this construction requires exactly §5. Thus the result is an operator construction **with a density input**, derived here in the inductive theory. It does not give a derivation purely from the fixed-word rows with no reconstruction principle. The size assumption is also separate. There is no new closed classifier of all small objects in the universe-free sheet.
 
 ## 8. A relative theorem on the universe-free sheet
 

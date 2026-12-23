@@ -107,3 +107,55 @@ By Yoneda in Y the space of transformations from the first diagram to the second
 This is a set by the preceding arity. Hence (1) holds for all ordered pairs of residuals. The diagram lemma gives the set on the right of (6). This proves (4) at the successor. The family of pairs of cube indices is unchanged in the induction. The parameter r uses the family of finite powers as in [the block construction](directed-universe-blocks.md#3-passing-to-code-functors).
 
 At a = b = 0 we obtain the endomorphism space of the fold from the unit. The natural self-equivalences are a union of components of this set, hence a set. A change of bracketing or elimination of the initial unit transports the assertion by a natural equivalence. ∎
+
+## 3. Operators on the given colours
+
+Here is the construction over D = Δᵒᵖ. We use the [comparison and incoming-arrow lemmas](directed-universe-representability.md#5-a-weaker-sufficient-test-for-one-internal-diagram). The order of the steps matters. We construct coherence on the ambient colours and restrict the **operations** to the given family. No residual or test object has to occur in that family.
+
+### Making the action coherent
+
+For f : [n] → [m] in D write α : [m] → [n] in Δ and put
+
+    I_j(f) = (α(j−1),α(j)],      b_f(A)_j = T(A restricted to I_j(f)).
+
+Here T is the right comb, with T() = 1 and T(A) = A for one letter. To apply §2 to T, normalize the fold starting at 1 by the unitors and associator. This is a family of natural equivalences by recursion on expressions. For successive f,g normalize the nested combs to get
+
+    μ_{g,f} : b_g b_f ≃ b_{gf}.
+
+The concatenation in each surviving interval is in input order. The [marked comparisons on totals](directed-universe-representability.md#2-natural-comparisons) supply the local cells for normalization, including overlaps at the empty word. In particular the two paths from three nested combs agree by the reduction argument of the incoming-arrow lemma. This uses the specified pentagon. The fact that comparison paths form a set would give no reason for two of them to agree.
+
+Use [chosen arrows](../../objects-from-homs.md) in D × Cat with labels ([n],Vⁿ), retaining over f the component of b_f. One can use the 2-core of the given-family classifier of the powers for Cat. Closure follows from μ and the identity comparison. In this category L each mapping space is a 1-type. Indeed the loops at b_f split as the product of the natural automorphism spaces of its outputs. For each projection to a block, insertion of terminal objects in the omitted places gives a section. The natural arrow to the resulting replacement projects to the identity. Naturality along this arrow identifies extension after restriction with the identity on the whole transformation space, with groupoid parameters. Thus each factor is the automorphism space of the corresponding T, a set by §2. This includes constant outputs. For m = 0 the product is terminal.
+
+Now apply the incoming-arrow lemma to L → D. In brief, mark a possible value x over [m] by maps u_a into x from the source labels for every a ending at [m], with u_id invertible, and paths u_a b_h ≃ u_{ah} satisfying the unit and triple equations. The labels with b and μ give points. Over f a map of marked values is forced by its comparison at id, since the comparison at a follows by pasting at (id,a). The remaining equations hold by cancellation using the triple equation. The 1-type bound makes those equations properties, so this computes a contractible space of arrows over f. The category of marked values is therefore equivalent to D. Invert that equivalence, forget the markings and decode. This gives one family M → D with the stated transports and compositors. It is here that a collection of comparisons becomes a functor with all higher coherences.
+
+### The operations and their substitution
+
+Decode the action as a cocartesian family. In the fibre at n we have Vⁿ. An arrow A → B over f factors through the lift at A, so its space is
+
+    ∏_{j=1}^m Map_V(T(A restricted to I_j(f)), B_j).         (7)
+
+For m = 0 there is one such arrow over each choice of vertex. A repeated vertex contributes Map_V(1,B_j). An interval inclusion gives the projection to its edges. In particular the inert projections give the Segal comparison and at the unary identity we have exactly Map_V(A,B).
+
+For s : b_f A → B and t : b_g B → C the actual composite corresponds to
+
+    b_{gf} A  ──μ_{g,f}^{−1}──▶  b_g b_f A  ──b_g(s)──▶  b_g B  ──t──▶  C.    (8)
+
+Indeed moving s past the second lift gives b_g(s) by its transport square. The two consecutive lifts have target b_g b_f A and must be reached **from** the chosen lift to b_{gf} A. This explains the inverse in (8).
+
+For each fixed word w let p_w be the multimap into T(w) obtained by grafting the pairs, the empty generator and the unary identity. The pair and unit rows give the equivalence taking an operation s to s p_w. For a list of blocks w_j the comparison μ carries the graft of the p_{w_j} into the outer generator to the generator of the concatenation. This follows at each rotation or unit deletion by its defining marked path. Consequently applying (8) to the generator first cancels that comparison, then substitutes the s_j p_{w_j} in the outer operation by naturality of the pair. This is exactly planar substitution, including empty blocks. For example a contraction of a pair followed by an operation with arbitrary surrounding slots opens that slot by the inverse normalization. Its precomposition map is an equivalence, as is insertion of the empty generator. These last two statements hold at **variable** lengths by (8) with identity vertical maps and invertibility of μ. The agreement with each syntactic multimap judgment uses only its fixed finite word.
+
+### Restriction and size
+
+Let A → K be a given family of small categories on a groupoid. Write V_A for the 2-core of its [given-family classifier](../../directed-classifier.md). Decoding identifies V_A with the full locus of V on the image of K in Core(V), by the hom comparison and [completion](directed-universe-mere-closure.md#the-comparison). Take the full subcategory M_A of M on lists lying in that locus at every edge. This is one condition over the family of finite sets of edges. Equivalently take the full image of the lists of raw labels, since finite products of covers cover by induction.
+
+The fibre over [n] is V_Aⁿ. Formula (7) still computes the entire mapping space over f between these lists, even when an intermediate tensor in (8) lies outside V_A. Composition and all its higher cells are inherited. Inert lifts stay inside, and their universal comparisons restrict because the subcategory is full. Thus this is the category of operators of the planar multicategory on the given colours. Repeated raw labels have the equivalences supplied by decoding.
+
+If the point and the binary tensors of the given colours merely occur in the family, the image is closed under both operations. This follows by descent of membership, a property, along the covers by representatives. Induction on the block length gives membership of every b_f A. Thus **all** the ambient lifts restrict, and their mapping comparisons still hold against every target of M_A. This gives the monoidal coefficient on V_A. In the absence of closure the construction asserts only the multicategory conclusion.
+
+For a change of level one can make both coefficients in a common larger V. Take the two full loci on lists as above. The smaller includes fully faithfully into the larger over D and carries every lift to a lift, since both use the ambient lifts. The binary family so obtained agrees with the smaller one by [change of base for the universal pair](directed-universe-blocks.md#3-passing-to-code-functors), and the unit is the same point. The marked comparisons agree by the same pullback on generators. This constructs compatible choices. It requires no uniqueness assertion for arbitrary monoidal structures on the same binary functor.
+
+## 4. What has been removed?
+
+* The operators are built on lists of colours. All unary maps and their paths are present before any calculation with cubes. No test nerve has to be fully faithful. No density of a family of shapes, left Kan presentation by strings, or rigidity of the Gray tensor is used.
+* Cubes still occur as individual starting objects in §2. We need their mapping spaces to be sets and the retractions in §1. We also still use the exhaustion of each colour by its own finite-dimensional cores. If density includes such an exhaustion by **all** bounded objects, this proof retains that weaker input. It is [proved from Segal reconstruction and (fill)](directed-universe-density.md#1-the-tower) in the proposed hierarchy.
+* No new multimap or coherence rule occurs. The ambient V matters in (5) and (6). For instance a residual need not be represented among the given colours. Applying Yoneda there as though it were represented would invalidate the induction. This is a construction for any small family in the completed setting. It does not construct a closed V in the universe-free kernel or deduce the result just from the fixed-word rules. For the separate theorem in an old context with a reconstruction test see [the relative construction](directed-universe-operators.md#8-a-relative-theorem-on-the-universe-free-sheet).

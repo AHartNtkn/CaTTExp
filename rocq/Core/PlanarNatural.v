@@ -38,6 +38,7 @@ Proof.
       * intros c' ix0 ix' r' here. exact (separate_itself ptable defs (rule c') ix0 ix' r' apart here).
       * intros k ix0 iy n t. now apply unfold_solid_image.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart (rule plain_name) iy r' here).
+      * reflexivity.
       * intros k ix' r' s e here length.
         pose proof (E_heads k e) as hk. destruct k as [c'|n]; [contradiction|]. exact (mm_image ptable mmh (fun _ _ => eq_refl) defs apart n ix' r' s here length).
       * exact found.

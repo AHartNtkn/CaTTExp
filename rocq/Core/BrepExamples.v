@@ -28,7 +28,7 @@ Definition rows (k : name) (ix : Data name) : option (row name) :=
   end.
 Definition T : table name :=
   {| term_rows := rows; same_name := name_eqb; same_name_sound := name_eqb_sound;
-     pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := fun _ h => False_ind _ (Nat.nle_succ_diag_l 1 h) |}.
+     pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := one_input |}.
 
 Definition checks (G : Ctx name) t A := Typing.checks name T 40 G t A.
 Lemma accepted G t A : checks G t A = true -> ok_ctx name T G * ok_tm name T G t A.

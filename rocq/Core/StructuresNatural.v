@@ -1574,7 +1574,7 @@ Proof. destruct a as [c|b|m|n]; cbn; [now destruct c as [|[]|[]]| |apply Multima
 Definition st_table : table (snamed N) := {|
   term_rows := fun k ix => match k with srule c => coh_rows srule same_snamed c ix | sstruct b => st_rows sstruct srule same_snamed smm b ix | smm p => Multimap.mm_rows smm p ix | sdefined _ => None end;
   same_name := same_snamed; same_name_sound := same_snamed_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := fun _ h => False_ind _ (Nat.nle_succ_diag_l 1 h) |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := one_input |}.
 Definition is_rule (k : snamed N) : bool := match k with sdefined _ => false | _ => true end.
 
 Lemma some_row : { ix & { r | term_rows (snamed N) st_table (srule plain_name) ix = Some r } }.
@@ -1592,6 +1592,7 @@ Proof.
       * intros c' ix0 ix' r' here. exact (separate_itself st_table defs (srule c') ix0 ix' r' apart here).
       * intros k ix0 iy n t. now apply unfold_solid_image.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
+      * reflexivity.
       * exact found.
       * exact all.
     + assert (cell_image : forall c ix0 ix' r', coh_rows_with srule same_snamed (fun _ => false) globular_accept c ix' = Some r' ->

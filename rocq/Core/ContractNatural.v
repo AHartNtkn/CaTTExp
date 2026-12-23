@@ -74,9 +74,9 @@ Lemma mixed_arguments (f : nat -> Tm K) l : (forall i, mixed_tm cell same (f i) 
 Proof. intros all. induction l as [|i l IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite arguments_snoc. change (mixed_sub cell same (arguments (map f l)) && mixed_tm cell same (f i) = true). now rewrite IH, all. Qed.
 Lemma mixed_snoc s t : mixed_sub cell same (sub_extend s t) = mixed_sub cell same s && mixed_tm cell same t. Proof. reflexivity. Qed.
 Lemma mixed_boundary_at mid A : mixed_ty cell same A = true -> mixed_sub cell same (snd (sphere_at mid A)) = true.
-Proof.
-  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid h; [reflexivity|..]; sphere_cases IH mid B t; cbn [fst snd mixed_ty mixed_tm mixed_sub] in *;
-    rewrite ?andb_true_iff, ?orb_true_iff in *; intuition.
+Proof using.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid h; [reflexivity|..]; sphere_cases IH mid B t; cbn [fst snd] in *; simpl in h |- *;
+    rewrite ?andb_true_iff, ?orb_true_iff in *; repeat match goal with h : _ /\ _ |- _ => destruct h end; repeat split; auto; apply IH; simpl; rewrite ?andb_true_iff; repeat split; auto.
 Qed.
 Lemma mixed_boundary A : mixed_ty cell same A = true -> mixed_sub cell same (boundary A) = true. Proof. apply mixed_boundary_at. Qed.
 Lemma mixed_coherence r D A s : mixed_sub cell same s = true -> mixed_tm cell same (coherence cell r D A s) = true.
@@ -108,9 +108,9 @@ Lemma mixed_arguments_w (f : nat -> Tm K) l : (forall i, mixed_tm_with cell same
 Proof. intros all. induction l as [|i l IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite arguments_snoc. change (mixed_sub_with cell same extra (arguments (map f l)) && mixed_tm_with cell same extra (f i) = true). now rewrite IH, all. Qed.
 Lemma mixed_snoc_w s t : mixed_sub_with cell same extra (sub_extend s t) = mixed_sub_with cell same extra s && mixed_tm_with cell same extra t. Proof. reflexivity. Qed.
 Lemma mixed_boundary_w_at mid A : mixed_ty_with cell same extra A = true -> mixed_sub_with cell same extra (snd (sphere_at mid A)) = true.
-Proof.
-  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid h; [reflexivity|..]; sphere_cases IH mid B t; cbn [fst snd mixed_ty_with mixed_tm_with mixed_sub_with] in *;
-    rewrite ?andb_true_iff, ?orb_true_iff in *; intuition.
+Proof using.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid h; [reflexivity|..]; sphere_cases IH mid B t; cbn [fst snd] in *; simpl in h |- *;
+    rewrite ?andb_true_iff, ?orb_true_iff in *; repeat match goal with h : _ /\ _ |- _ => destruct h end; repeat split; auto; apply IH; simpl; rewrite ?andb_true_iff, ?orb_true_iff; repeat split; auto.
 Qed.
 Lemma mixed_boundary_w A : mixed_ty_with cell same extra A = true -> mixed_sub_with cell same extra (boundary A) = true. Proof. apply mixed_boundary_w_at. Qed.
 Lemma mixed_coherence_w r D A s : mixed_sub_with cell same extra s = true -> mixed_tm_with cell same extra (coherence cell r D A s) = true.

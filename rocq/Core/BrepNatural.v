@@ -316,7 +316,7 @@ Qed.
 Definition brep_table : table (named N) := {|
   term_rows := fun k ix => match k with rule c => coh_rows rule same_named c ix | rep b => brep_rows rep b ix | defined _ => None end;
   same_name := same_named; same_name_sound := same_named_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := fun _ h => False_ind _ (Nat.nle_succ_diag_l 1 h) |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := one_input |}.
 Definition is_rule (k : named N) : bool := match k with defined _ => false | _ => true end.
 
 Lemma some_row : { ix & { r | term_rows (named N) brep_table (rule plain_name) ix = Some r } }.
@@ -329,6 +329,7 @@ Proof.
       * intros c' ix0 ix' r' here. exact (separate_itself brep_table defs (rule c') ix0 ix' r' apart here).
       * intros k ix0 iy n t. now apply unfold_solid_image.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
+      * reflexivity.
       * exact found.
       * exact all.
     + apply (brep_natural rep (unfold brep_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)); [|exact found].

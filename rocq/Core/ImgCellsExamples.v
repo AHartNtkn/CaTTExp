@@ -48,7 +48,7 @@ Definition T : table nm := {|
     | op_ o, _ => op_rows rule_ op_ core iota img pb diag fact cubeobj cubemap o ix
     | _, _ => None end;
   same_name := nm_eqb; same_name_sound := nm_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := fun _ h => False_ind _ (Nat.nle_succ_diag_l 1 h) |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := one_input |}.
 Definition accepts := checks nm T 40.
 
 Definition img_ar := img_arity rule_ core pb diag.

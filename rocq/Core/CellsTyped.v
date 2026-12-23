@@ -317,3 +317,13 @@ End Typed.
 Ltac solve_last := match goal with |- last_gaps ?A = true => assert_fails (is_evar A); try (has_evar A; fail 2) end;
   repeat match goal with |- context [last_gaps ?X] => is_var X; unfold X end; rewrite ?last_subst, ?last_generic; cbn [last_gaps Nat.eqb andb]; rewrite ?last_subst, ?last_generic;
   first [assumption | reflexivity | match goal with h : has_arrows ?W = true, d : Typing.ok_ty _ _ _ ?W |- last_gaps ?W = true => exact (all_last W (arrows_below _ _ W h d)) end].
+(* Each source read as a list is one: from typing, from first and last gaps, through
+   substitution and generic types *)
+Create HintDb lists.
+Ltac lists_tac := solve [assumption
+  | apply low_lists; solve [assumption | apply last_low; solve [assumption | auto with lists] | auto with lists | reflexivity]
+  | eapply typed_lists; eassumption
+  | apply lists_subst; lists_tac
+  | apply (lists_generic_at false); lists_tac
+  | reflexivity].
+

@@ -36,6 +36,8 @@ Record table := {
   width_former : forall t, 2 <= width t -> match t with former _ _ _ => True | _ => False end
 }.
 End Table.
+(* width_former of a table whose sources have one input *)
+Definition one_input {K : Type} (t : Tm K) (h : 2 <= 1) : match t with former _ _ _ => True | _ => False end := False_ind _ (Nat.nle_succ_diag_l 1 h).
 Arguments is_ctx {K}. Arguments is_ty {K}. Arguments is_tm {K}. Arguments is_sub {K}.
 Arguments premises {K}. Arguments arity {K}. Arguments result {K}.
 

@@ -347,3 +347,4 @@ Proof.
   unfold refl_good, pattern_good, pattern, disk, top. destruct (generic_shape A) as [-> [-> _]]. now split.
 Qed.
 End Shapes.
+#[export] Hint Resolve arrows_last shape_last : lists.

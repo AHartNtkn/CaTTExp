@@ -1,6 +1,6 @@
 # The squares that fibrations need, from descent at →
 
-*2026-12-23, ledger S113. Thread "Verify the repaired inner interchange proof". Argument level, **unread**. I = ⟦D¹⟧, with arrow c : 0 → 1. A square is a multimap (W, I, I ▸ X).*
+*2026-12-23, ledger S113. Thread "Verify the repaired inner interchange proof". Argument level, **§§1, 2 and 4 read and correct** (`reviews/connections-from-descent-check-2026-12-23.md`, which also proves one of the two cancellation laws of §3 and reduces the other to one invertibility). I = ⟦D¹⟧, with arrow c : 0 → 1. A square is a multimap (W, I, I ▸ X).*
 
 ## 0. Outcome
 
@@ -71,4 +71,4 @@ Propositions 1 and 1′ use u at one point, and j₀. So they do not depend on h
 | The entry "u pseudo" | "Settle the kernel mark judgment" |
 | The cancellation laws of §3, without comma fibrations | this thread |
 | The square of a directed 2-cell | "Settle chapter 8's multimap judgment" |
-| A reading of §§1, 2, 4 | requested from the coordinator |
+| A reading of §§1, 2, 4 | done, `reviews/connections-from-descent-check-2026-12-23.md` |

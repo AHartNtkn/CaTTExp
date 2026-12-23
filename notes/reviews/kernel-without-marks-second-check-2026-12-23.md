@@ -4,7 +4,7 @@
 
 ## 0. Verdict
 
-**The design holds, and I recommend it with four repairs (R1–R4). I found no strength beyond the present kernel once they are made.** As written, one rule collapses (R1) and Theorem 5.1 is wrong for one class of formers (R4).
+**The design holds, and I recommend it with four repairs (R1–R4). I found no strength beyond the present kernel once they are made, together with C1 of the conservativity check (§3.3).** As written, one rule collapses (R1) and Theorem 5.1 is wrong for one class of formers (R4).
 
 | | Finding | Weight |
 |---|---|---|
@@ -80,6 +80,10 @@ What an identity type could add, and does not:
 **§5.3, from (P) to (M):** right. Forgetting evidence and computing projections is a function on terms that commutes with substitution, and it respects types because λ(e) : t⁻ˡ(e) ; t → 1 goes to l : s ; t → 1. I agree that the other direction is open, and that it does not matter for soundness.
 
 **So "nothing in strength" is justified in this form:** every plain statement that (P) proves, (M) proves, by F. For statements about invertibility of a given cell, the two agree clause by clause.
+
+**Read after this check: C1 and C2 of `kernel-without-marks-conservativity-check-2026-12-23.md`.** I agree with both, and I had missed C1.
+- *C1.* (ind) in (P) may have a motive that contains the label `mix` at objects that depend on b, and (CYL-ind) may not. That is the one place where (P) is wider than (M). So "nothing in strength" also needs C1: the condition on labels in the motive, or the soundness line that would let both kernels drop it. If signature entries keep labels (R2), the condition covers `mix` there too.
+- *C2.* A hypothesis e : Cocart(t) at a term t is equivalent to one at a variable with an invertible cell to t, as the table in §1 says, but the translation is then not strict. Restricting such entries to variables keeps Theorem 5.1 strict and costs nothing.
 
 ### 3.4 §4 and §6
 

@@ -25,7 +25,10 @@ The trade is this. (CONN) puts marks on two particular terms. (GLB-Σ) on the ri
 **Lemma 1.** *Let h, h′ : (V, I ▸ I) have the same two ends, V arbitrary. Then there is an `inv` cell h ⇒ h′ that is constant on the ends.*
 
 *Proof.*
-1. *Homs at the vertices.* 0 ↓ I → I is the free cocartesian fibration on a point over 0 (DJ_L). The identity of I is one too, with fibres ⊤ and ⊤. DESC₁ gives a map I → 0 ↓ I from the points 1₀ and e of the two fibres, and DJ_L gives a map back. Both composites are identities, by the uniqueness in DESC₁ and in DJ_L. So 0 ↓ 0 ≃ ⊤ and 0 ↓ 1 ≃ ⊤. In the same way 1 ↓ I is the fibration with fibres ∅ and ⊤, which DESC₀ builds. So 1 ↓ 0 ≃ ∅ and 1 ↓ 1 ≃ ⊤.
+1. *Homs at the vertices.* Only the uniqueness half of DJ_L is used, (DJ-uni) of `dj-from-transport.md` §3. *(Repaired 2026-12-23, "Review the Rocq port": the first version also used the existence half, (DJ-sec). Its proof goes through Lemma N, which reads E → ⊤ as a fibration, and that certificate uses the minimum connection. That was a circle. To be read by this note's owner.)*
+   - *0 ↓ 0 ≃ ⊤ and 0 ↓ 1 ≃ ⊤.* Let X := 0 ↓ I, with projection π : X → I. DESC₁ gives a preserving map j : I → X over I from the points 1₀ and e of the two fibres. π j ≅ 1, since both are over I. j π and 1 are preserving maps X → X over I that agree at (0, 1₀), so (DJ-uni) joins them by an `inv` cell. So X ≃ I over I.
+   - *0 ↓ 1 ≃ ⊤ and 1 ↓ 1 ≃ ⊤.* The same at v = − for I ↓ 1 → I. This variance is legitimate, since I has no cells of dimension ≥ 2.
+   - *1 ↓ 0 ≃ ∅.* DESC₀ builds F → I with fibres ∅ and ⊤. Transport of F along the comma cell of 1 ↓ I, by (FIB-tr), takes the point of F₁ to a map 1 ↓ I → F over I. At 0 it is a map 1 ↓ 0 → ∅, and ∅ is strict.
 2. *All homs.* Let Δ : I → I × I be the diagonal. The object Δ ↓ Δ classifies pairs of parallel arrows of I. Let δ : [I, I] = 1_I ↓ 1_I → Δ ↓ Δ be the map of commas given by (1_I, 1_I, Δ), whose squares commute strictly. This is the form that Lemma 1 of `k-core-inputs.md` covers. We show that δ is `inv`.
    - By Lemma 1 of `k-core-inputs.md`, both sides are cocartesian over I by the target, and δ is preserving. By DESC₁ over I it is enough to look at the targets q = 0 and q = 1.
    - There δ is the map I ↓ q → Δ ↓ (q, q). Both sides are cartesian over I by the source, and the map is preserving. By DESC₁ at v = − it is enough to look at p = 0 and p = 1. This variance is legitimate, since I has no cells of dimension ≥ 2.
@@ -63,7 +66,7 @@ So the target clause at (1, 1) holds for posetal targets at line 3. For a genera
 
 ## 4. What to check
 
-1. DJ_L, used in Lemma 1, step 1, must not use the connections. `former-certificates.md` §5 and `dj-over-l.md` do not mention them. The minimum connection occurs in `former-certificates.md` §7.1, the certificate for Y → ⊤, and Lemma 1 avoids that one: it uses only commas, 1_I, and fibrations that DESC₀ builds.
+1. DJ_L, used in Lemma 1, step 1, must not use the connections. *(2026-12-23: its existence half does, through Lemma N of `dj-from-transport.md`. Step 1 now uses the uniqueness half only. `tools/check_derived_rules.py` checks this order.)* `former-certificates.md` §5 and `dj-over-l.md` do not mention them. The minimum connection occurs in `former-certificates.md` §7.1, the certificate for Y → ⊤, and Lemma 1 avoids that one: it uses only commas, 1_I, and fibrations that DESC₀ builds.
 2. That DESC₁ over I tests `inv` at the two vertices, at v = + and v = −. The inner-gap note uses the same fact.
 3. Lemma 3, steps 2–5: that the comparisons on the ends are constant in B.
 4. That the ΣB of (GLB-Σ) has its interval on the right of B. `higher-inductive.md` has ⊤ ⊔ (A ⊗ ⟦D¹⟧) ⊔ ⊤, which is the right one. With the other order step 1 would fail.

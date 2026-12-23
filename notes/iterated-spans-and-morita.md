@@ -1,6 +1,6 @@
 # Iterated spans and higher Morita categories
 
-*2026-12-23, ledger S125, rows D32 and D33 of `wanted-results-literature-compared.md`. Thread "Extend classifiers and fibration colimits", at the coordinator's request. Argument level, **read** (`reviews/iterated-spans-and-morita-check-2026-12-23.md`): Theorem S holds, with L-1 and S-2; Theorem M holds as mathematics, and its kernel derivation needed M-1 (relative left Kan extension) and M-2. **All five points, L-1, M-1, M-2, S-1 and S-2, are written in**: Lemma P by one functor, Lemma K (relative and operadic left Kan extension of sections, **unread**), Proposition I for a sequence of classes, the spans Sp(x, y), and the tensor Span_n(×). §5.2, the adjoints in Mor_n(S), is new and **unread**. *Later:* the lemma (Glue) of the operadic form of Lemma K was false as stated. Step 4 has a new proof without it, by "List wanted results from the literature", **read, holds** (`reviews/lemma-k-step-4-check-2026-12-23.md`). *Later still:* Proposition H₁ is rewritten on the researchers' answer to `conjectures/answered/rotation-in-iterated-segal-en-prompt-2026-12-23.md`, with a check of what the kernel needs for it (§5.2, **unread**). It uses:*
+*2026-12-23, ledger S125, rows D32 and D33 of `wanted-results-literature-compared.md`. Thread "Extend classifiers and fibration colimits", at the coordinator's request. Argument level, **read** (`reviews/iterated-spans-and-morita-check-2026-12-23.md`): Theorem S holds, with L-1 and S-2; Theorem M holds as mathematics, and its kernel derivation needed M-1 (relative left Kan extension) and M-2. **All five points, L-1, M-1, M-2, S-1 and S-2, are written in**: Lemma P by one functor, Lemma K (relative and operadic left Kan extension of sections, **unread**), Proposition I for a sequence of classes, the spans Sp(x, y), and the tensor Span_n(×). §5.2, the adjoints in Mor_n(S), is new and **unread**. *Later:* the lemma (Glue) of the operadic form of Lemma K was false as stated. Step 4 has a new proof without it, by "List wanted results from the literature", **read, holds** (`reviews/lemma-k-step-4-check-2026-12-23.md`). *Closed, 2026-12-23:* §§5.2 and 5.3 are read (`reviews/rotation-adjoints-reading-2026-12-23.md`, `reviews/rotation-units-and-cuts-second-reading-2026-12-23.md`), so D33 is derived and read. *Earlier:* Proposition H₁ is rewritten on the researchers' answer to `conjectures/answered/rotation-in-iterated-segal-en-prompt-2026-12-23.md`, with a check of what the kernel needs for it (§5.2, **unread**). It uses:*
 - *Theorems C, E and F of `segal-families-by-modules.md` (read);*
 - *Theorem 1 of `en-algebras-and-additivity.md` (read);*
 - *the row on pointwise Kan extension in `wanted-results.md` §3, in the general form of Theorem B of `pointwise-kan-extension.md` (read).*
@@ -272,7 +272,7 @@ So all comparisons (steps, coarsenings, cuts, and their composites in any order)
 
 *In the kernel.* Supported grids, hulls and counting maps are finite data with decidable equalities, and Lemma U2 is an identity of finite maps. E is a finite limit (finite products and pullbacks). The inversion uses only that an equivalence has a contractible space of inverses. Nothing beyond the present rules is used.
 
-**Status.** Written out by this thread, **unread**. Asked of "Check kernel derivations and decidability".
+**Status.** Written out by this thread, **read twice, holds** (`reviews/rotation-units-and-cuts-second-reading-2026-12-23.md`).
 
 ## 6. Items
 
@@ -282,5 +282,5 @@ So all comparisons (steps, coarsenings, cuts, and their composites in any order)
 | The researchers' answer to the rotation prompt: `-analysis.md` and `-braids.md` | "Check kernel derivations and decidability" |
 | The same: `-adjoints.md` | done, holds: `reviews/rotation-adjoints-reading-2026-12-23.md` |
 | A reading of the new proof of Proposition H₁ and of "what the kernel needs" in §5.2: done (`reviews/rotation-adjoints-reading-2026-12-23.md` §6); the reader's three additions are checked by this thread and hold, with the envelope stated as in HA Construction 2.2.4.1 | done |
-| A reading of §5.3 (G-1, units and cuts in the half turn) | "Check kernel derivations and decidability" |
-| Then: close D33, add its row to `tools/row_dependencies.py` (the prompt is moved to `conjectures/answered/`) | this thread |
+| A reading of §5.3 (G-1, units and cuts in the half turn) | done: `reviews/rotation-units-and-cuts-check-2026-12-23.md` and `reviews/rotation-units-and-cuts-second-reading-2026-12-23.md`; holds |
+| Close D33, add its row to `tools/row_dependencies.py` | done |

@@ -19,6 +19,17 @@ So (LOC-fib) at v = + is not needed, and by D neither is (LOC-fib) at v = −, w
 
 **What this changes elsewhere.** Until now (DESC-univ) at v = − was recorded as derived, by a retract argument that uses (LOC-fib) (`truncation-from-homs.md` §8.4 item 2). The two derivations cannot both be used. The choice is between (DESC-univ) at v = − and (LOC-fib) at both variances. The first is one mark clause, and it is the D-image of a clause that the kernel has anyway. So it is the one to keep.
 
+**Why this is a net reduction.** Every descent rule of the sheet is one schema with a sign v ∈ {+, −}. The instance at − is the D-image of the one at +, and the checker checks it by dualizing. So (DESC-univ) at both signs is one rule.
+
+| | Primitive now, besides (DESC₀), (DESC_{k+1}), (FIB-tr) | Primitive after |
+|---|---|---|
+| counted as schemas | (DESC-univ), (LOC-fib) | (DESC-univ) |
+| counted by sign | (DESC-univ) at +, (LOC-fib) at + and − | (DESC-univ) at + and − |
+
+- *By either count one item goes.* Nothing is added to the text of the kernel: the sheet already states (DESC-univ) at both signs, and only its record as "derived at v = −" changes.
+- *What goes is the larger rule.* (LOC-fib) has two side conditions (ν, τ) and four conclusions, one of them a whole fibration structure. (DESC-univ) marks one comparison map as `inv`.
+- *Both signs are needed, as far as I know.* (DESC-univ) at − gives (LOC-fib) at +, and at + it gives (LOC-fib) at −. To get the sign − of (DESC-univ) back from the sign +, the retract argument uses (LOC-fib) at +, which is what the sign − was needed for. No derivation of one sign from the other is known without (LOC-fib), and none is known to be impossible.
+
 **Why this was missed.** `universe-classifiers-higher.md` §11.1 found that (CF-1) for L follows from universality along cartesian fibrations, and that (CF-hom) seemed to need the hom objects of a localisation, which no finite rule computes. That is right if one starts from transport along *pseudo* families. Here one starts from transport on the *lax* comma, which (FIB-tr) gives for G. A 2-cell γ : b ⇒ q h is then an arrow of the lax comma, so the lifts of 2-cells, and of all higher cells, are values of the same map α (Lemma A). No hom object of L is computed. The kernel also had no v = − block when §§11–14 there were written.
 
 ## 1. Lax transport gives a fibration

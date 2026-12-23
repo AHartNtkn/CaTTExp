@@ -229,7 +229,7 @@ It runs all three checks: the allowed kinds, (N) and Γ′ pasting. Up to word s
 
 Then π is the iterated pruning substitution of Finster–Rice–Vicary (LICS 2022, §4), up to renaming. P//C is pasting by their pruning lemma.
 
-Dimension 1, the top dimension and the whisker slots with a surviving generator prove (a) at those positions. (b) and (c), and (a) at identity arguments, boundary slots and fully collapsed whisker words, are open. They are written as a general prompt: `conjectures/outbox/unifiers-of-coherence-words-are-prunings.md`.
+Dimension 1, the top dimension and the whisker slots with a surviving generator prove (a) at those positions. (b) and (c), and (a) at identity arguments, boundary slots and fully collapsed whisker words, are open. They are written as a general prompt: `conjectures/answered/unifiers-of-coherence-words-are-prunings-2026-12-22.md`.
 
 ### 4.7 In-house attempt on the open sub-case, and what depends on it (2026-12-23)
 
@@ -248,7 +248,7 @@ Dimension 1, the top dimension and the whisker slots with a surviving generator 
 2. *Semantic constraint.* π equalizes [w|_p] and [w′|_p] in 𝔉(Γ′) at every position p. In Steiner chains, this says that the difference of the two chains at p lies in the span of the cells that π kills or identifies. That is a restatement of (a)–(c) in chain form, and it is not a proof. It does show that (a) for a disagreement (x, t) with t compound reduces to: the chain of t at p, minus that of x, is supported on C. This holds at every position with a surviving cell, which is U1's case.
 3. *Stepwise collapse, as in Theorem G's R1.* Split κ into single steps κ_i over their own head schemes Q_i. Under σ, each U-step whose argument becomes a unit is a coherence over Q_i//X_i, which is pasting by the FRV pruning lemma (Lemma U is the same mechanism). This joins each κ_i[σ] to something over a pasting scheme. The composite still lives over the common target of σ, so joining it to 1 needs contractibility there, which brings back the original question. The route works only if there is a chain from w to w′ through words that all become literally equal after σ. Example: comp(f, 1_b) → f → comp(1_a, f) at f ↦ 1_a passes through f[σ] = 1_a ≠ comp(1_a, 1_a). So that is not available in general either.
 
-**Where this leaves it.** The three routes reduce the open sub-case to the same statement: π is a pruning, conditions (a)–(c). None of them proves it. The outbox prompt `conjectures/outbox/unifiers-of-coherence-words-are-prunings.md` states it, and its fallback Q2 asks only for Γ′ to be pasting. A weaker statement would also suffice for the lemma: σ factors through some unifier with a pasting target. I have added it to the prompt as Q2′.
+**Where this leaves it.** The three routes reduce the open sub-case to the same statement: π is a pruning, conditions (a)–(c). None of them proves it. The outbox prompt `conjectures/answered/unifiers-of-coherence-words-are-prunings-2026-12-22.md` states it, and its fallback Q2 asks only for Γ′ to be pasting. A weaker statement would also suffice for the lemma: σ factors through some unifier with a pasting target. I have added it to the prompt as Q2′.
 
 ### 4.8 Q2′, reformulated and tested (2026-12-23)
 
@@ -310,3 +310,7 @@ So no reordering by dependency is needed. Q1's "prove that π is well typed" and
 ### 4.12 The lemma without a unifier (2026-12-23) [argued, unread]
 
 *By "Verify coherence for homwise Steiner diagrams".* Follow-up §3.1 holds over every finite pure computad, with loops and compound boundaries. So the lemma can be proved over the computad G of the atoms of σ, and no pasting target is needed: κ[σ] and the identity are raw cells over G with the same boundary and the same value in V_∞G, because every coherence in κ is an identity there by clause (ii). The proof is in `surface-faithfulness.md` §3.1. If a reader confirms it, the sub-case left open in §§4.3 to 4.11, and the pruning question, are no longer needed for faithfulness.
+
+### 4.13 The researchers' answer (2026-12-23)
+
+The unifier prompt was answered yes to Q1–Q3 (`conjectures/answered/unifiers-of-coherence-words-are-prunings-resolution-2026-12-23.md`). π is well typed, and its target in P's order is the pruning P//C, which is pasting. So steps 3 and 4 of §2 hold in every dimension, and the open sub-case is closed with a single coherence. First read: `reviews/unifiers-prunings-resolution-check-2026-12-23.md`. A second, independent read agrees (`reviews/unifiers-are-prunings-check-2026-12-23.md`). The route of §4.12 through (P) is a second proof (`reviews/surface-faithfulness-3-1-check-2026-12-23.md`).

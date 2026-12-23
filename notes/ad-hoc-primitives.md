@@ -93,9 +93,15 @@ If a use turns up, the statement to derive is the case p = q = 1: into an (∞,1
 
 > A **pasting context** is a linear tree of multimaps, with a pasting diagram of cells at each vertex that has no input to its right. SC is decided in the free structure on it.
 
-When every multimap has one input this is a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, which is a pasting context of CaTT. So the condition "nothing to the right" is part of one definition, and the argument of §4.3 there is a proof that the general case is sound. To check: that the two devices, 𝔉 and the free planar multicategory with cells, are one definition.
+When every multimap has one input this is a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, which is a pasting context of CaTT. So the condition "nothing to the right" is part of one definition, and the argument of §4.3 there is a proof that the general case is sound. *Checked* (`reviews/one-pasting-context-check-2026-12-23.md`): items 3 and 4 hold. The two devices are one if the planar one is stated hom by hom, as a Gray tensor of the diagrams at the vertices, grafted along the tree. The list former ⟪–⟫ stays a head.
 
-*The exception for inner gaps* may go too. The identity of a in an inner gap is a, with ⟦D¹⟧ → ⊤ put in at that gap and the unit removed there by (A1). |c| in that gap is then induction. To check, with 4: "Settle chapter 8's multimap judgment".
+*The exception for inner gaps.* One more shape is accepted: the cells of a single multimap, all in one gap g. I had proposed to derive it. The check finds that this costs something: 1_a holds only up to ≡, and |c| in an inner gap is no longer a coherence, so it cannot stand inside a pattern. So the shape stays.
+
+*A definition that contains both cases* (proposal, unchecked). A list of two shapes suggests that the definition is not yet the right one. Fix a gap g between the leaves of the tree. A vertex *touches* g if g lies between two of its inputs, before its first one or after its last one, with nothing of the vertex's own subtree on the other side.
+
+> A **pasting context at g** is a linear tree of multimaps, with a pasting diagram of cells in the gap g at each vertex that touches g.
+
+With g the last gap, the vertices that touch it are those with nothing to their right. With one vertex, it is the exception. New are the trees where g is an inner gap and several vertices touch it: the left neighbour's right edge, the meeting vertex, and the right neighbour's left edge. To check: that the order of the Gray tensor factors is determined there, and that the device is sound. If it is not, the two shapes stay as they are.
 
 ### 2.3 Are initial objects not limits?
 

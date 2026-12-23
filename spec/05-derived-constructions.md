@@ -165,6 +165,15 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
 
 A missing, impure or ill-typed entry makes the premise fail. Since Θ is closed and keys do not change under substitution, P_Φ is stable under substitution. Two tables give different shapes. They are related by a map of shapes τ, with comparisons θ_w : P_Φ(w) ⇝ P_Φ′(w)[τ], built by recursion on dimension from pure comparisons over S(Q). These are ordinary terms. *Kernel reading of §0.5:* the kernel chooses nothing beyond the formula of §5.4.1 for the type of a leg, which fixes the bracketing of its whiskers once and for all.
 
+**(Fill), for either chooser** (`notes/reviews/g-loops-all-shapes-2026-12-22.md` §8, PR 2516). Every filler inserted for coh_{Q,B}, whether by the elaborator into a table or by any other producer, is a **function of (Q, B) alone**. It is used by substitution and never chosen per occurrence. Within it:
+- (LF): intra-hom side-by-side pastings are left-first;
+- (Late) = (LF-χ): each across-object interchanger stands after every layer it can pass;
+- (T-1): interchangers tied for last are ordered inside-out, then left-first.
+
+Cocone, which is defined by O, reads these through O. With displayed fillers, (Fill) is a syntactic check on the elaborated index.
+- *Evidence (dimension-3 search, `tools/label_collision_dim3.py`, depth 4, 30,818 words).* Late with T-1 gives 0 label mismatches. Early, chosen per scheme, gives mismatches whose labels contain legs, so Proposition C would also need (A) for whiskers by leg composites. A per-occurrence choice gives 704 collisions, which are Example X. So **late is the right choice, not just an admissible one**, and per-occurrence choice is excluded.
+- *Why per scheme suffices in the current ≈.* Aligned heads of w and w′ share a scheme, since ≈ relates distinct atoms only through clause (ii), to 1. The position rule keeps the labels index-only wherever the choice is not made per scheme.
+
 **Surface conditions on tables.** The surface's faithfulness argument (Theorem G, `notes/reviews/desc-cocone-route-check-2026-12-22.md` §4.6) uses these, about the elaborator's one global table:
 - (F1) one entry per head;
 - (F1≈, D2) if B ≈ B′, then Φ(Q, B) and Φ(Q, B′) are joined by a decorated comparison over S(Q). This follows from (F2) by Proposition C, since (F2) is deterministic;
@@ -197,12 +206,12 @@ Mixed tables meeting these conditions give only null loops (Proposition M of the
   *Achievability:* take RC's filler F_LF : S_LF → T_LF, and compose it with intra-hom interchange coherences ι_S : S → S_LF and ι_T : T_LF → T, which are accepted both ways. Choose F_LF with each χ late, in the order of (T-1) (`notes/conservativity-reduction.md` §11, argued; checked with a typing fix in PR 2450).
 - *What it says.* Every chosen cell of every shape (Π(Q, B) here; Tr_n's N fillers and coTr_n's decorations H_{Q,B,l} of §5.4.3, both chosen directly; Desc^μ's chosen pastings, chapter 9 §9.2 convention (C)) writes each whisker by an intra-hom pasting of side-by-side cells in one canonical form: the **left-first linearization**. Cocone := O(Cone(O–)) is defined by duality, so its chosen cells are the **O-images** of left-first cells, which are right-first in the odd directions (`notes/reviews/g-loops-all-shapes-2026-12-22.md` §2). coTr_n is not: in L it is a decoration whose H's are chosen directly (§5.4.3), so (LF) applies to them left-first (same note, §5.3). Proposition C needs only one deterministic convention for each shape, so this changes nothing else. The top cells of the pasting are listed in the order of the leftmost-first traversal of the pasting tree. For example, for α : f ⇒ f′ and β : g ⇒ g′ side by side, the form is (α ▹ g) ∗₁ (f′ ◃ β), never (f ◃ β) ∗₁ (α ▹ g′).
 - *Why it costs the user nothing.*
-  - Π is computed by the kernel's own algorithm (RC on Cone(Q; c), once per pair (Q, B)), and so are the H's and Desc^μ's pastings. A user never supplies one, so nothing a user writes changes.
+  - Π is computed by the elaborator (RC on Cone(Q; c), once per pair (Q, B)), and so are the H's and Desc^μ's pastings. It writes them into the table. A user never supplies one, so nothing a user writes changes.
   - The convention is a deterministic rule on the pasting tree of Q, which is finite, so the algorithm can always follow it.
   - Under substitution, chosen cells are substituted literally, so the convention is preserved.
   - In the images of ≈, related heads (Q, B) ≈ (Q, B′) have the same Q and the same class in 𝔉. The linearization depends only on that class, so related heads get the same whiskers.
 - *What it gives.* With (LF), each whisker in a P-value is a function of the 𝔉-class of the index subterm it whiskers by. That is Proposition C's determinism, so aligned whiskers of P(w) and P(w′) agree for w ≈ w′, and Example X cannot arise.
-- *If a chosen cell were ever supplied from outside* (no current rule allows this), the kernel would check (LF) syntactically, comparing each whisker with the left-first linearization of its pasting, and refuse a cell that fails. The check is decidable, because pasting trees are finite.
+- *A table from elsewhere.* The kernel accepts any table that meets (FIL). The surface tests (LF) syntactically before it uses ≈ inside the table's values (D5), comparing each whisker with the left-first linearization of its pasting. The test is decidable, because pasting trees are finite.
 
 **Status.** Existence for every finite context follows from RC on join contexts, which holds and is constructed in every dimension (ledger B19, settled S9; `notes/specified-cones.md` §9). Agda: `ConeT.cone` and `coconeT` build cones and cocones whenever boundary terms are variables, object identities, or composites of 1-cells (checked on the bubble, μ : a ∗₀ a ⇒ a, τ, and a mixed case), or are built by ∗₀, ∗₁ and identities from cells of dimension ≤ 2. `ConeRC` covers some 3-dimensional shapes with a re-checked RC oracle. What the two checkers accept as limit diagrams is narrower (ledger S77(r)).
 

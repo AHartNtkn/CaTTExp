@@ -59,6 +59,8 @@ With displayed fillers:
 - D5: above;
 - D6: above.
 
+**(Fill) (2026-12-23, PR 2516).** (F1)–(F2) are stated together as (Fill) in spec §5.4.2. The filler for coh_{Q,B} is a function of (Q, B) alone, never chosen per occurrence, with (LF), (Late) and (T-1) inside it. The dimension-3 search supports late over early, and finds that a per-occurrence choice produces Example X.
+
 ## 3. Costs and what changes in the spec
 
 - **Larger indices.** The table holds one entry per head that occurs, closed under boundaries. The elaborator can bind entries as transparent abbreviations, so the printed size stays small.

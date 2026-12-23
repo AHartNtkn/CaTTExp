@@ -181,9 +181,10 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   64–66).
 - **Places with carriers in them (`src/sig.rs`).** An open place may hold
   A\F or F/A with A fixed, or F ⊗ G, with carriers in F and G: sources of
-  first entries and targets of last ones. In S⃗(h) the maps act on them by
-  A\h := [ev ; h] and h ⊗ k := [pair ; (h, k)], and (nat) takes such
-  targets; X\A is refused (vignette 67). Not yet: nested signatures with
+  first entries and targets of last ones. In S⃗(h) such a place S gives
+  S(h) := 1_{S(A)}⟨h⟩, (nat) at (S(A) ▸ S(τ)) over the entries before, as
+  the sheet defines it, and (nat) takes such targets; X\A is refused
+  (vignette 67). Not yet: nested signatures with
   carriers in them.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`

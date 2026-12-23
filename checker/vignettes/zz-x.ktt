@@ -1,0 +1,2 @@
+import "prelude.ktt"
+check "nested" (N P F : *) (n : N -> P) : * := Last{ (X : *) (x : X -> P) (e : Last{ (W : *) (a : W -> N) (b : W -> X) (r : comp(a, n) -> comp(b, x)) } -> F) }

@@ -306,7 +306,7 @@ Lemma arrow_op : op G C W ar.
 Proof.
   split.
   - intros N c a dc. apply (arrow_ok cell T rows name_refl); [apply (refl_any cell T rows name_refl N B)|..]; typ.
-  - intros s c fs. rewrite (arrow_subst_any cell B x y c s). now push.
+  - intros s c fs. rewrite (arrow_subst_any cell B x y c s) by lists_tac. now push.
 Qed.
 Lemma arrow_action N c c' : above G N -> ok_tm N c C -> ok_tm N c' C -> inverse N (eqv C c c') (eqv W (ar c) (ar c')) (act N C W ar c c').
 Proof.

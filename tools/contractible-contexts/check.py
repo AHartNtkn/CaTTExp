@@ -51,11 +51,9 @@ def dim(A):
 
 # ---------- the contraction ----------
 def contract(ctx):
-    """Return (base context, kappa). Two kinds of entries are contracted:
-       (E)  c : u eq y  or  c : y eq u, for a variable y : B on which u does not
-            depend. Then y := u and c := refl. Of two variables the later one goes.
-       (B)  y : *, t : u -> y, s s' : y -> u, l : s;t eq 1_y, r : t;s' eq 1_u.
-            Then y := u, t, s, s' := 1_u, and l, r := the unit coherence."""
+    """Return (base context, kappa). An entry c : u eq y or c : y eq u, with y
+    a variable on which u does not depend, is contracted: y := u and c := refl.
+    Of two variables the later one goes."""
     base, k, i = [], {}, 0
     def put(y, u):
         one = {y: u}
@@ -70,13 +68,6 @@ def contract(ctx):
         return [n for n, _ in base].index(t[1]) if t[0] == "v" else -1
     while i < len(ctx):
         c, T = ctx[i][0], sty(ctx[i][1], k)
-        if is_biinv(ctx[i:i + 6]):
-            u = stm(ctx[i + 1][1][2], k)
-            one = ident(u)
-            for (n, _), val in zip(ctx[i:i + 6], (u, one, one, one, unit2(u), unit2(u))):
-                k[n] = val
-            i += 6
-            continue
         i += 1
         if T is not None and T[0] == "eq":
             a, b = T[2], T[3]
@@ -88,18 +79,6 @@ def contract(ctx):
                 continue
         base.append((c, T))
     return tuple(base), k
-
-def is_biinv(g):
-    if len(g) < 6 or g[0][1] is not None:
-        return False
-    (y, _), (t, T), (s, S), (s2, S2), (_, L), (_, R) = g
-    if T is None or T[0] != "ar" or T[1] is not None or T[3] != V(y):
-        return False
-    u, y, t, s, s2 = T[2], V(y), V(t), V(s), V(s2)
-    back = ("ar", None, y, u)
-    return (S == back and S2 == back
-            and L == ("eq", ("ar", None, y, y), comp(y, u, y, s, t), ident(y))
-            and R == ("eq", ("ar", None, u, u), comp(u, y, u, t, s2), ident(u)))
 
 # ---------- pasting contexts and the side condition ----------
 def pasting(ctx):
@@ -232,11 +211,6 @@ def comp(a, b, c, f, g):
     x, y, z = V("x"), V("y"), V("z")
     return coh([("x", None), ("y", None), ("f", ar(x, y)), ("z", None), ("g", ar(y, z))],
                ar(x, z), a, b, f, c, g)
-
-def unit2(u):
-    x = V("x")
-    one = ident(x)
-    return coh([("x", None)], eq(comp(x, x, x, one, one), one, ar(x, x)), u)
 
 def refl(u, B):
     """refl_u : u eq_B u, a coherence over the generic cell of the shape of B."""

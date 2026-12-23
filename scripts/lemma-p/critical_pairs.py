@@ -134,6 +134,18 @@ for f, row, mk in [("cutap", "pair", lambda c: T("cutap", "H", c)), ("ev", "res"
 rule("inv-comp", "des", T("inv", T("comp", "A", "B")), T("comp", T("inv", "B"), T("inv", "A")))
 rule("inv-inv", "des", T("inv", T("inv", "A")), "A")
 
+# Q3 (second reading): functoriality of the remaining formers with a cell argument
+rule("des-fun", "des", T("dest", T("comp", "A", "B")), T("comp", T("dest", "A"), T("dest", "B")))
+rule("des-beta", "des", T("dest", T("gen", "I")), T("destout", "I"))
+rule("sp-fun", "shape-pair", T("spair", T("comp", "A", "B")), T("comp", T("spair", "A"), T("spair", "B")))
+rule("sp-beta", "shape-pair", T("spair", T("g", "I", "J")), T("gen", T("tens", "I", "J")))
+rule("indd-fun", "ind", T("ind", T("comp", "A", "B"), "E"), T("comp", T("ind", "A", "E"), T("ind", "B", "E")))
+for f, row, mk in [("dest", "des", lambda c: T("dest", c)), ("spair", "shape-pair", lambda c: T("spair", c))]:
+    rule(f + "-id", row, mk(T("id")), T("id"))
+    rule(f + "-inv", row, mk(T("inv", "C")), T("inv", mk("C")))
+rule("indd-id", "ind", T("ind", T("id"), "E"), T("id"))
+rule("indd-inv", "ind", T("ind", T("inv", "C"), "E"), T("inv", T("ind", "C", "E")))
+
 ETA = [("res-eta", "res"), ("lim-eta", "lim"), ("shape-pair-eta", "shape-pair"), ("unit-eta", "unit")]
 
 def inst(t, s):

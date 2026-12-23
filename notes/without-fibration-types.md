@@ -1,6 +1,6 @@
 # What survives without the fibration types
 
-*2026-12-23, ledger E28, E32. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. It concerns the kernel after the removal of Cocart, Cart, Dist, DistPres, CC, (proj), (inst), (fib), (FIB-tr), (tr-mark), (tr-lift), (DESC₀), (DESC_{k+1}) and (DESC-univ). The first split below is computed from `derived-rules.toml`. The second comes from one model.*
+*2026-12-23, ledger E28, E32. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **checked** (`reviews/without-fibration-types-s3-check-2026-12-23.md`, `reviews/without-fibration-types-check-2026-12-23.md`), with their points applied. It concerns the kernel after the removal of Cocart, Cart, Dist, DistPres, CC, (proj), (inst), (fib), (FIB-tr), (tr-mark), (tr-lift), (DESC₀), (DESC_{k+1}) and (DESC-univ). The first split below is computed from `derived-rules.toml`. The second comes from one model.*
 
 ## 0. Outcome
 
@@ -8,7 +8,7 @@
 2. Everything else in the table of derived rules loses its proof. It falls into two groups:
    - **true in every model of the kind in §3.** A finite notion of transport and descent could give it back;
    - **false in the model of §3.** No rule about fibrations gives it back, if that rule holds in that model. It needs a rule that tests something at a generic point.
-3. **(W) is not derivable from the remaining rules**, by the same model. So the question of `pointwise-equivalences-over-a-groupoid.md` is answered in house for the new kernel, and the prompt is withdrawn. It also described rules that are leaving.
+3. **(W) is not derivable from the remaining rules without (G-abs) and without (wh)**, by the same model. (wh) fails there too: for f : ∅ → B, F_f is all of B. So the question of `archive/conjectures/retired/pointwise-equivalences-over-a-groupoid.md` is answered in house for the new kernel, and the prompt is withdrawn. It also described rules that are leaving.
 4. (G-abs) can still be replaced by the operation (wh) of `g-abs-uses.md` §9. Every use of (G-abs) that keeps a proof is served by it (§4).
 
 ## 1. What keeps its proof
@@ -34,7 +34,7 @@ These use only the calculus of ≡, limits, residuals, FULL at Inv tests, and (G
 | Lemmas D⁺, D⁻ | DESC₀, (INV-pt) | true, once they can be stated |
 | use_k at every gap for k ≥ 2; the target clause | (EQ-pt), D^± | true |
 | the k-cores T_k for k ≥ 2; (O-colim), (O-init-g), (T-init), (O-pd) | (EQ-pt), D^±, (LOC-fib), descent | true |
-| universal coproducts (U-⊔), (DESC-tr), (LOC-fib) | descent | true |
+| universal coproducts (U-⊔), (DESC-tr), (LOC-fib) | descent. (U-⊔) survives along product projections, by residuals and (C1′) | true |
 | **(EQ-pt), (INV-pt), Lemma GM** in its general proof | (tr-lift), (tr-cc), descent | **false** |
 | **cells over a groupoid** (`g-abs-uses.md` §5) and the derived (GLB) | certificates, (tr-cc) | **false** |
 | **Theorem C, C°** (components at points) | (EQ-pt) | **false** |
@@ -51,6 +51,8 @@ These use only the calculus of ≡, limits, residuals, FULL at Inv tests, and (G
 *FULL holds.* Let S be a set of points of L₀ closed under paths. Let F be the full subcategory of L₀ on S, mapping to L₁, that is, F := (S → L₁). It is full in L on all cells. A map h : W → L lifts to F iff the points of W₀ land in S. A point of F is a point in S. These are (FULL-form), (FULL-pr), (FULL-uni) and (FULL-lift).
 
 *The other remaining rules.* (coh), (SLOT-coh), BREP, (A1), (C1′), (CONN) and the rules for ≡ are statements about all objects, and they hold in the ω-categories of every ∞-topos, to the extent assumed in `primitive-rules.md` §4. (G-abs) is excluded: see below.
+
+*One weak reading.* A former that contains FULL sees only the points of X₀. `linv_p` is of this kind, so (∅ → I) carries `linv_2`. "True" for (T-init) with free sorts that carry `linv_p` means true with this reading.
 
 *What fails.* Let B := (∅ → ⊤). It has no points, so every statement at a generic point of B holds vacuously.
 - (W): ∅ → B is a map of groupoids, its fibre at every point of B is contractible, and it is not invertible. So Lemma GM and (EQ-pt) fail too: this map is monic and fully faithful, and every point of B lifts.
@@ -75,6 +77,8 @@ These use only the calculus of ≡, limits, residuals, FULL at Inv tests, and (G
 So (wh) replaces (G-abs) in everything that keeps a proof. What (G-abs) gives beyond it is data at a generic point, which no derivation uses.
 
 ## 5. Open questions, in plain terms
+
+*O2–O4 have a proposed answer:* `core-and-points-operations.md`.
 
 | Question | Behaviour we want back | Owner |
 |---|---|---|

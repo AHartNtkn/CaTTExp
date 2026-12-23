@@ -23,7 +23,7 @@ A *word* is built from variables, identities, composition and whiskering.
 >   - (A) associativity of ∗ₖ, for every k,
 >   - (U) units: 1 ∗ₖ x = x = x ∗ₖ 1, and a whiskered identity is an identity,
 >   - (D₀) f ∗₀ (a ∗ₖ b) = (f ∗₀ a) ∗ₖ (f ∗₀ b), for a 1-cell f and k ≥ 1, and its mirror image;
-> - **(ii)** coh_{Δ, w→w′}[σ] ≈ 1_{w[σ]}, for every such pair w, w′.
+> - **(ii)** coh_{Δ, w→w′}[σ] ≈ 1_{w[σ]}, for every such pair w, w′, that is, words over Δ equal by (i). When w and w′ are equal only because a coherence inside them is itself trivial, for example coh_{w→w′} : ρ → 1 for a unitor ρ, the pair is not covered by (ii). It is covered by (i′), since in V_∞ clause (ii) holds up to the equality of V_∞ itself.
 >
 > **T_≈** is T with the rule: from t : A and A ≈ B, conclude t : B. T and ≈, T_≈ are defined together.
 
@@ -271,7 +271,7 @@ These are places where one note's conclusion was not quite the next one's hypoth
 | 2 | **The definition in the spec.** It should be the one of §1, with the literal index and the normal form | nothing fails, but notes can again use different relations | "Settle what the surface may identify" |
 | 3 | **Conditions on the table in spec §5.4,** (F1) to (T-1). Theorem F does not need them, and so not the search in dimension 3. They can go | they are superfluous, not wrong | "Settle what the surface may identify" |
 | 4 | **(Unit) for transfors at l ≥ 1.** *The statement as written is false,* and a repair is sketched in `layer-decomposition.md` §3. Not used any more | – | this thread, if Theorem G is needed again |
-| 5 | **A computable normal form L** for the elaborator. The proposal is (NF′) of `conservativity-reduction.md` §11, which decides (i) and (ii) but not (i′). It is machine-checked in every dimension that two typed words are equal by (A), (U), (D₀) exactly when they have the same normal form (`rocq/Surface/NormalFormSound.v`, `equal_iff_nf`), for words over atoms, not yet for raw terms. It is computed by structural recursion, so no termination measure is needed. A block needs whiskers on both sides. Owed: clause (ii), and the connection to raw terms | the elaborator accepts fewer pairs Θ, Θ′ as the same. Nothing unsound | "Settle what the surface may identify" |
+| 5 | **A computable normal form L** for the elaborator. The proposal is (NF′) of `conservativity-reduction.md` §11, which decides (i) and (ii) but not (i′). It is machine-checked in every dimension that two typed words are equal by (A), (U), (D₀) exactly when they have the same normal form (`rocq/Surface/NormalFormSound.v`, `equal_iff_nf`), and the same with clause (ii), after the coherences marked as trivial (their faces are equal) have been replaced by identities (`TrivialCoherences.v`, `equal_iff_clean`). This is for words over atoms, not yet for raw terms. It is computed by structural recursion, so no termination measure is needed. A block needs whiskers on both sides. Owed: computing the marks for the kernel's coherences, ≈ in the arguments of a coherence, and the connection to raw terms | the elaborator accepts fewer pairs Θ, Θ′ as the same. Nothing unsound | "Settle what the surface may identify" |
 
 *Not open for this theorem:* the general question about unifiers, (S1) at a generic level, and coherence for arbitrary diagrams without a filler convention.
 

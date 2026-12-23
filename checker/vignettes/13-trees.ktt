@@ -51,8 +51,9 @@ let gen_id : gen -> id(T)
            vcomp(LamC(T; T; lu'(rec(T; X, leaf, node))),
                  eta(T; id(T))))
 
--- T is a set by (T-init): its sources are ⊤ and X × X
-check "trees form a set: gen_id is inv by (OBJ-k)" : id(T) -> gen := inv_l(gen_id)
+-- gen_id is inv by (LAM-inv): its components are comparison cells. (T is a
+-- set by (T-init), a derived rule whose filler is not built yet, K33.)
+check "gen_id is inv by (LAM-inv)" : id(T) -> gen := inv_l(gen_id)
 
 -- uniqueness: any strong morphism h out of the generic model into a model
 -- (A, l, n) agrees with recursion

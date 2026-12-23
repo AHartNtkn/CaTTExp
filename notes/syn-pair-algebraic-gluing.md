@@ -541,3 +541,70 @@ It computes every overlap of two rules by unification at every non-variable posi
 - **(ind) at path types** uses these normal forms (§10.9, M2).
 
 **Status of Lemma P_𝒞 after the re-reading.** "Find unbiased rules for the kernel" finds no gap apart from M1 and M2, which are now written in. Lemma P_𝒞 is still not recorded as checked: N2 and N3 are that reader's own arguments. An independent reading of §10.9, of rows 3–5 of §10.8's list, and of M1 and M2 is under way by "Prove the whole kernel sound".
+
+### 10.12 Final write-in after the second reading (2026-12-23) [argued; Q1–Q4 adopted]
+
+*This section answers `reviews/lemma-p-normalization-second-reading-2026-12-23.md` (PRs 2798, 2808). Its Q1–Q4 are adopted as given there. Where this section and §§10.1–10.11 differ, this section governs.*
+
+**Lemma OTS (the open-term square).** Let u(x⃗) be an open 𝒞-term, and let (e_i, c(e_i)) be a list of normalized cylinders, with e_i : a_i ≅ b_i. Then there is a 𝒞-square with:
+- top u(e⃗);
+- sides c(u(a⃗)) and c(u(b⃗));
+- a normal cell as its bottom.
+
+*Proof, by recursion on u.*
+- *At a variable x_i:* the square is c(e_i).
+- *At a head F,* including a step cell used as a head: apply F's action on squares to the squares of its arguments. That action is (CYL-ind) at the motive F(x), which is item 8 of `probe-fragment.md`. The bottom F(bottoms) is then normalized by clause 5. This is a term of the same uncurried dimension and residual depth, but of smaller size without tests, so the measure below covers it.
+- *At a redex whose outer former is in u and whose inner former is in some a_i or b_i:* use the test of c(e_i). It exists by N5.
+
+The recursion is on u and never calls clause 4′ or §10.9 on the w-cylinders. So it does not loop: second reading §1 (a).
+
+**The measure (Q4, replacing N4 in §10.8).** Order terms by:
+1. the uncurried dimension;
+2. then the residual depth of the output;
+3. then the size without tests.
+
+**Clause 1, by pushing the test into the head (Q4).** Clause 1 never renormalizes T. Its test is pushed into T's head:
+- Λt goes to t, by β;
+- coh[σ] goes to the tests of the σ's;
+- a cut ĥ(g) into a residual goes to the uncurried cut's β at (g, η), a step of row (c);
+- a leg goes to lim's β;
+- κ_n goes to (CEN)'s β.
+
+Each of these lowers the residual depth, or keeps it and lowers the size without tests.
+
+**Clause precedence (second reading §1 (b)).** Clause 1 fires before every other clause. So the conjugation of §10.9 is formed only at tensor outputs, where it is normal.
+
+**Closed 𝒪-contexts are dropped.** §10.1 allowed terms over closed 𝒪-contexts. A variable x of residual type would have the test ev(x, η), which is not normal. Only the probe contexts P_θ⃗ and the contexts (Π; a⃗) of Lemma P_𝒞(Π) remain, and N7's route uses no others.
+
+**Q1 (nested steps).** Let ε be a row's step at a non-generic argument a that is not a composite, as in ε[a] with a = ev(Λt, η). The atom ε[a] is compared with ε[N(a)] along c(a) by Lemma OTS applied to ε[x], in the environment (a, N(a), c(a)). It is not filled by `coh`. In row 1 of §10.8's list, read: "nested steps: Lemma OTS; disjoint steps: `coh`".
+
+**Q2 (comp as an atom).** §10.9 has no refl sub-case. So comp is not fired at ind(d; refl), and comp as an atom needs a square.
+- *Filler.* comp at J's motive gives J[refl] ≅ the unit `coh`. comp at w_u's motive gives w_u[refl] ≅ refl, so N(w_u) = id. What remains is `coh`'s unit law.
+- This is part of row 6 of §10.8's list, and is as replaceable as §10.9.
+
+**Q3 (the maps of clause 5).** Besides the cut, ev, legs and the slot action, clause 5 covers every former with a cell argument:
+- p, where N3 applies too;
+- the (DES) destructors;
+- the shape-pair row's maps;
+- ind at its argument d, that is, ind(coh[τ]; e).
+
+Each has its functoriality-on-composites cell, which is a `coh` by §9.5's argument. Each first-kind pair (β against functoriality) is filled by the row's level-1 uniqueness cell. The exception is ind, which has no row: its pair is filled by Lemma OTS.
+
+**N3, restated (second reading §2).** The two orders of evaluating f ∘ (c, c′), or p(c, c′), are compared as follows:
+1. transport both composites along κ_n and the shape-pair row (j) to cells over the strong Steiner context Steiner(θ₁ ⊗ θ₂);
+2. join them there by RC, since their images are the one cell c ⊗ c′ of the strict Gray tensor;
+3. transport back.
+
+The transport cells are rows (g) and (j), so the composite stays in 𝒞. With slots between or to the left, first combine them by the cut (G1). The "chain ⊤ → ⟦θ₁⟧ → W" of §10.8 is replaced by this.
+
+**M1 and M2** are in §§10.11 and 10.9, read and accepted by the second reader (§6 there).
+
+**The machine test, extended (Q3).** The script now also has these rules:
+- functoriality, identities and inverses for the (DES) destructors and the shape-pair maps;
+- ind at its d argument.
+
+Run of 2026-12-23: 56 rules, 170 critical pairs. Of these, 154 join, 12 are interchanges, and 4 are open, the same 4 as in §10.10 (associativity, twice; transport along c⁻¹ · c and c · c⁻¹, the §10.9 case).
+- Before the rule ind(c⁻¹; e) → ind(c; e)⁻¹ was added, it found 2 more: ind at d applied to an inverse law. This is row 5 for ind, filled by uniqueness of inverses through Lemma OTS.
+- The output is in `scripts/lemma-p/critical_pairs.out`.
+
+**Status.** Every part of §10 has been read by someone other than its author. Q1–Q4 are written in here. The second reader says that a re-reading of clause 1 and the measure is enough. **Lemma P_𝒞 holds at argument level, pending that re-reading** by "Find unbiased rules for the kernel". This is for the kernel without marks, with the present rules for ≡ (§10.9, Q2 and M1 are the parts that change if ≡ is rebuilt as a coherence rule).

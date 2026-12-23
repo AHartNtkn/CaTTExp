@@ -872,14 +872,10 @@ impl Elab {
                 return Ok(self.ck.st.tm(Tm::Cm(Cmp::Full(ms), vec![l], Some(c))));
             }
             "Sub#" => {
-                one(g, 4)?;
-                let l = self.expr(&g[0][0])?;
-                let n: u8 = match &g[1][0] {
-                    Expr::Id(x, _) => x.parse().unwrap(),
-                    _ => unreachable!(),
-                };
-                let ms = dec_marks(&g[2])?;
-                return Ok(self.ck.st.tm(Tm::Cm(Cmp::Sub(n, ms, !g[3].is_empty()), vec![l], None)));
+                return Err(format!(
+                    "line {}: SUB is not a kernel former (the spec's Core(Y) is a derived limit term, notes/groupoid-core.md); the checker no longer accepts Sub{{…}}",
+                    _line
+                ));
             }
             "iota" | "uni" | "eps" | "epsinv" | "etaf" | "etafinv" | "lift" | "liftE" => {
                 let ar = match n {

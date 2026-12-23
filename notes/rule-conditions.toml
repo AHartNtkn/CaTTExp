@@ -62,7 +62,7 @@ conditions = [
 
 [[rule]]
 name = "path"
-read = "d2378ac853ae"
+read = "2ad056c151ce"
 proof = "notes/kernel-soundness.md"
 proves = "- The introduction rule asks for λ and ρ as ≡-cells, which the model reads as genuine invertible cells."
 where = ["| `coh` | a coherence of the coherence case", "| `data(s, s′; l, r)` |", "| `lift(i)` |", "| `cmp` |", "| `const` |", "Not covered by `cmp`"]
@@ -229,7 +229,7 @@ conditions = [
 
 [[rule]]
 name = "BREP-cone"
-read = "c3cbeac5eb10"
+read = "e9dcb487ba73"
 proof = "notes/theorem-r-proof.md"
 proves = "(BREP-cone) at Φ = X_i is a P4 cell, so (C2) holds by construction."
 conditions = [

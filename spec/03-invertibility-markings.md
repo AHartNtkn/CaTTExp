@@ -42,7 +42,7 @@ A **witness** says why t is invertible. There is one form for each primitive sou
 | Witness | For t |
 |---|---|
 | `coh` | a coherence κ : t → u of the coherence case (chapter 2), (SLOT-coh) of chapter 8 included |
-| `cmp` | a comparison cell of a former, that is, a cell by which the former states that its universal property holds: the comparison cmp θ of (LIFT) at every row and level (β, ε, E and β_t among them; chapter 7, §7.1), the cells cone_h, u and w of BREP (chapter 9, §9.3), and the comparisons of (DESC₀) and (DESC-univ), under the premises of those rules (chapter 9, §9.2). **Not** included, because they are not invertible in general: the lift of (tr-lift) at k = 0, the cell λ_c of (FIB-tr), and the counit of a fibration |
+| `cmp` | a comparison cell of a former, that is, a cell by which the former states that its universal property holds: the comparison cmp θ of (LIFT) at every row and level (β, ε, E and β_t among them; chapter 7, §7.1), the cells cone_h of BREP (chapter 9, §9.3), and the comparisons of (DESC₀) and (DESC-univ), under the premises of those rules (chapter 9, §9.2). **Not** included, because they are not invertible in general: the lift of (tr-lift) at k = 0, the cell λ_c of (FIB-tr), and the counit of a fibration |
 | `lift(i)` | the lift of θ at a row of (LIFT), at level k ≥ 1, with i : Inv(θ), componentwise if θ is a tuple |
 | `data(s, s′; l, r)` | any arrow t : a → b, with s, s′ : b → a, l : s ; t ≡ 1_b and r : t ; s′ ≡ 1_a, over the arrow types of the composites. Between multimaps, t is an arrow in the last gap; the other gaps are derived (chapter 8, §8.1) |
 | `const` | the maps of (A1) and (C1′), and the squares of the two connections, (CONN) (chapter 8) |

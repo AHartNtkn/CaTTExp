@@ -673,7 +673,7 @@ P is **not** componentwise: it is not U_C. Canonicity never reads a last structu
 
 ### 11.3 (DESC-tr)
 
-*2026-12-23: (DESC-tr) is now Theorem 4 of `wanted-rows-second-batch.md` §5.1 (unread), in the new kernel, from descent and first structures through `directed-classifier.md`. So there is nothing to port. The table below is about the older derivation.*
+*2026-12-23: (DESC-tr) is now Theorem 4 of `wanted-rows-second-batch.md` §5.1 (checked), in the new kernel, from descent and first structures through `directed-classifier.md`. So there is nothing to port. The table below is about the older derivation.*
 
 (DESC-tr) is a lemma (`archive/truncation-descent-derivation.md`, checked). Its derivation uses:
 - finite descent over groupoid bases;

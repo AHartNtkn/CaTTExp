@@ -514,7 +514,7 @@ impl Elab {
     fn brep_of(&mut self, e: &Expr) -> R<BrepId> {
         let t = self.expr(e)?;
         match self.ck.st.tmd(t) {
-            Tm::Obj(b) => Ok(*b),
+            Tm::Obj(b) | Tm::Sg(_, b, _) => Ok(*b),
             _ => Err(format!("expected a BREP object (Lim{{…}} or Mu{{…}}), got {}", self.ck.pp(t))),
         }
     }
@@ -713,6 +713,35 @@ impl Elab {
                 let th = self.exprs(args)?;
                 let b = self.ck.st.breps.intern(Brep::Lim(c, th));
                 Ok(self.ck.st.tm(Tm::Obj(b)))
+            }
+            Expr::Sig(last, ctx) => {
+                self.scopes.push(HashMap::new());
+                let res = (|| -> R<(Vec<Entry>, Vec<String>)> {
+                    let mut es = vec![];
+                    let mut names = vec![];
+                    let mut vs: Vec<VarId> = vec![];
+                    for b in ctx {
+                        for n in &b.names {
+                            let ty = self.ty(&b.ty)?;
+                            let m = marks_of(&b.marks);
+                            let v = self.ck.st.fresh_var(n, ty, m);
+                            let t = self.ck.st.var(v);
+                            self.bind(n, t)?;
+                            es.push(Entry { ty: self.ck.st.close_ty(ty, &vs), marks: m });
+                            names.push(n.clone());
+                            vs.push(v);
+                        }
+                    }
+                    Ok((es, names))
+                })();
+                self.scopes.pop();
+                let (es, names) = res?;
+                let star = self.ck.st.star;
+                let c0 = es.iter().position(|e| e.ty == star).ok_or("a signature needs a carrier X : *")? as u32;
+                let b = self.ck.st.breps.intern(Brep::Sig(*last, es));
+                self.ck.st.brep_names.entry(b).or_insert(names);
+                self.ck.check_brep(b)?;
+                Ok(self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![])))
             }
             Expr::Mu(ctx) => {
                 self.scopes.push(HashMap::new());
@@ -984,6 +1013,24 @@ impl Elab {
                     a.push(self.expr(&gr[0])?);
                 }
                 return self.ck.cm_surface(n, a);
+            }
+            // sheet §6 (form): the carrier U at X, and υ at an entry e
+            "car" | "ups" => {
+                one(g, 2)?;
+                let b = self.brep_of(&g[0][0])?;
+                let nm = match &g[1][0] {
+                    Expr::Id(s, _) => s.clone(),
+                    _ => return Err(format!("{}(Δ; x) takes the name of an entry of Δ", n)),
+                };
+                if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
+                    return Err(format!("{}(Δ; x) is for signatures First{{…}} and Last{{…}}", n));
+                }
+                let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+                let j = names.iter().position(|x| *x == nm).ok_or(format!("no entry '{}' in the signature", nm))? as u32;
+                let k = if n == "car" { SgK::Car(j) } else { SgK::Up(j) };
+                let t = self.ck.st.tm(Tm::Sg(k, b, vec![]));
+                self.ck.infer(t)?;
+                return Ok(t);
             }
             "pi" => {
                 one(g, 2)?;

@@ -278,6 +278,17 @@ pub enum Tm {
     /// rule is (opq): Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. It is not identical
     /// to its body (notes/opaque-definitions.md).
     Opq(OpqId, Vec<TmId>),
+    /// The rules of sheet §6 on a signature `Brep::Sig` (sig.rs).
+    Sg(SgK, BrepId, Vec<TmId>),
+}
+
+/// The formers of sheet §6 on a signature Δ.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum SgK {
+    /// (form): U at carrier entry j
+    Car(u32),
+    /// (form): υ at entry j (not a carrier)
+    Up(u32),
 }
 
 /// A opaque definition: an operation head whose context, type and marks
@@ -335,6 +346,11 @@ pub enum Brep {
     Lim(CtxId, Vec<TmId>),
     /// ∀Δ.X with X entry 0; entry types use BVar(0, j) for earlier entries.
     Mu(Vec<Entry>),
+    /// A signature of sheet §6 (rebuild item 4): carriers (⋆), operations
+    /// and cells; entry types use BVar(0, j) for earlier entries. Whether
+    /// the flag says which structure is meant (μΔ: false, ∀Δ: true), and
+    /// the table of places (sig.rs) must allow it.
+    Sig(bool, Vec<Entry>),
 }
 
 #[derive(Clone)]
@@ -577,6 +593,11 @@ impl Store {
                 let m2 = self.map_vec(m, depth, f, memo);
                 self.tm(Tm::Pi(b2, m2, *g))
             }
+            Tm::Sg(k, b, a) => {
+                let b2 = self.map_brep(*b, depth, f, memo);
+                let a2 = self.map_vec(a, depth, f, memo);
+                self.tm(Tm::Sg(*k, b2, a2))
+            }
             Tm::Lam(b, w, c) => {
                 let bd = self.body_depth(*b, depth);
                 let b2 = self.map_brep(*b, depth, f, memo);
@@ -676,7 +697,7 @@ impl Store {
     pub fn body_depth(&self, b: BrepId, depth: u32) -> u32 {
         match self.breps.get(b) {
             Brep::Mu(_) => depth + 1,
-            Brep::Lim(_, _) => depth,
+            Brep::Lim(_, _) | Brep::Sig(..) => depth,
         }
     }
 
@@ -743,6 +764,13 @@ impl Store {
                     .map(|e| Entry { ty: self.map_ty(e.ty, depth + 1, f, memo), marks: e.marks })
                     .collect();
                 Brep::Mu(es2)
+            }
+            Brep::Sig(last, es) => {
+                let es2 = es
+                    .iter()
+                    .map(|e| Entry { ty: self.map_ty(e.ty, depth + 1, f, memo), marks: e.marks })
+                    .collect();
+                Brep::Sig(last, es2)
             }
         };
         let nb = self.breps.intern(r);

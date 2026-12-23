@@ -599,6 +599,18 @@ impl Checker {
                 out.push(')');
             }
             Tm::Obj(b) => out.push_str(&format!("B{}", b)),
+            Tm::Sg(k, b, a) => {
+                let nm = match k {
+                    SgK::Car(j) => format!("U{}", j),
+                    SgK::Up(j) => format!("υ{}", j),
+                };
+                out.push_str(&format!("{}(B{}", nm, b));
+                for x in a {
+                    out.push_str(", ");
+                    self.pp_into(*x, out, depth + 1);
+                }
+                out.push(')');
+            }
             Tm::Pi(b, m, g) => {
                 let mu = matches!(self.st.breps.get(*b), Brep::Mu(_));
                 out.push_str(if mu && *g == 0 { "rec(" } else { "pi(" });
@@ -606,6 +618,7 @@ impl Checker {
                 out.push_str("; ");
                 // a limit's leg by its vertex name; a recursor by its model
                 let leg = match self.st.breps.get(*b) {
+                    Brep::Sig(..) => None,
                     Brep::Lim(c, _) => self.st.ctx_names.get(c).and_then(|ns| ns.get(*g as usize).cloned()),
                     Brep::Mu(_) => None,
                 };
@@ -1833,6 +1846,7 @@ impl Checker {
                     DesKind::GivC | DesKind::GivD => unreachable!(),
                 }
             }
+            Tm::Sg(k, b, a) => self.infer_sg(k, b, &a),
             Tm::Obj(b) => {
                 self.check_brep(b)?;
                 Ok(self.st.star)
@@ -1851,6 +1865,7 @@ impl Checker {
                 self.check_brep(b)?;
                 let o = self.st.tm(Tm::Obj(b));
                 match self.st.breps.get(b).clone() {
+                    Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers (car, ups)".into()),
                     Brep::Mu(_) => {
                         let a = self.check_model(b, &m)?;
                         Ok(self.map_ty(o, a))
@@ -1889,6 +1904,7 @@ impl Checker {
                 self.check_apex(w)?;
                 let o = self.st.tm(Tm::Obj(b));
                 match self.st.breps.get(b).clone() {
+                    Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers (car, ups)".into()),
                     Brep::Mu(_) => {
                         if c.len() != 1 {
                             return Err("Λ over an initial model takes one body".into());
@@ -1913,6 +1929,7 @@ impl Checker {
                 let lam = self.st.tm(Tm::Lam(b, w, c.clone()));
                 self.infer(lam)?;
                 let (base, l, r) = match self.st.breps.get(b).clone() {
+                    Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers (car, ups)".into()),
                     Brep::Mu(_) => {
                         let a = self.check_model(b, &m)?;
                         let pi = self.st.tm(Tm::Pi(b, m.clone(), 0));
@@ -2238,6 +2255,7 @@ impl Checker {
                 self.check_apex(w)?;
                 let o = self.st.tm(Tm::Obj(b));
                 match self.st.breps.get(b).clone() {
+                    Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers (car, ups)".into()),
                     Brep::Mu(_) => {
                         if c.len() != 1 {
                             return Err("Λ on cells over an initial model takes one 2-cell body".into());
@@ -2593,6 +2611,7 @@ impl Checker {
         }
         let _ = w;
         match self.st.breps.get(b).clone() {
+            Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
             Brep::Mu(_) => {
                 if m.len() != 1 {
                     return Err("Λ on cells over an initial model takes one 2-cell body".into());
@@ -2653,6 +2672,7 @@ impl Checker {
         let lc = self.st.tm(Tm::LamCU(b, u, u2, m.to_vec()));
         self.infer(lc)?;
         let (pj, r) = match self.st.breps.get(b).clone() {
+            Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
             Brep::Mu(_) => {
                 self.check_model(b, sg)?;
                 (self.st.tm(Tm::Pi(b, sg.to_vec(), 0)), self.st.open_tm(m[0], sg))
@@ -2697,6 +2717,7 @@ impl Checker {
         let tf = self.infer(f)?;
         let (_, w, _) = self.arr_parts(tf, "η's argument")?;
         match self.st.breps.get(b).clone() {
+            Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
             Brep::Mu(_) => {
                 let gens = self.brep_gens[&b].clone();
                 let gt = self.gens_tm(b)?;
@@ -2787,6 +2808,7 @@ impl Checker {
             return Ok(());
         }
         match self.st.breps.get(b).clone() {
+            Brep::Sig(last, es) => self.check_sig(b, last, &es)?,
             Brep::Lim(c, th) => {
                 let es = self.st.ctxs.get(c).clone();
                 for e in &es {
@@ -2880,6 +2902,7 @@ impl Checker {
             _ => return false,
         };
         match self.st.breps.get(lb).clone() {
+            Brep::Sig(..) => return false,
             // S77(m): a colimit, i.e. an initial model M(X) whose bound sort Y
             // is the only sort, whose entries are operations into Y, and whose
             // sources are positive in X (and in Y, by M's own check)
@@ -2930,6 +2953,7 @@ impl Checker {
             Tm::MM(Mm::LRes, a) => !self.st.mentions_var(a[0], gens) && self.limit_src(gens, x, a[1]),
             Tm::MM(Mm::RRes, a) => !self.st.mentions_var(a[1], gens) && self.limit_src(gens, x, a[0]),
             Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
+                Brep::Sig(..) => return false,
                 Brep::Lim(c, th) => {
                     let es = self.st.ctxs.get(c).clone();
                     es.iter().enumerate().all(|(j, e)| e.ty != self.st.star || self.limit_src(gens, x, th[j]))
@@ -3114,6 +3138,7 @@ impl Checker {
             _ => return Err("cone: an operation's source must be built from X and fixed objects by finite limits, colimits, ⊗ and cotensors".into()),
         };
         let (c, th) = match self.st.breps.get(lb).clone() {
+            Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
             Brep::Lim(c, th) => (c, th),
             Brep::Mu(es) => return self.src_action_mu(lb, &es, xv, a, bb, h),
         };
@@ -3646,6 +3671,7 @@ impl Checker {
             Tm::Obj(b) => {
                 self.check_brep(b)?;
                 match self.st.breps.get(b).clone() {
+                    Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
                     // (T-lim) is derived (spec sheet §11): the mark is the
                     // decision only; `trunc_witness` must build the filler
                     // (built at n = −2, −1 for object-only diagrams, K24)
@@ -3856,6 +3882,7 @@ impl Checker {
                 },
             },
             Tm::Obj(b) => match self.st.breps.get(b) {
+                Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
                 Brep::Lim(..) => Some(TrK::Lim),
                 Brep::Mu(..) => {
                     if self.sq_level(b)?.map_or(false, |k| k <= n) {
@@ -4185,6 +4212,7 @@ impl Checker {
             Tm::BetaCU(..) => true,
             // (LAM-inv) for Λ on cells with arbitrary ends: every component inv
             Tm::LamCU(b, _, _, m) if self.lam_inv => match self.st.breps.get(b).clone() {
+                Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
                 Brep::Mu(_) => {
                     let gt = self.gens_tm(b)?;
                     let g = self.st.open_tm(m[0], &gt);

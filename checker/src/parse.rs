@@ -120,6 +120,9 @@ pub enum Expr {
     Sub(String, Vec<Expr>, usize),
     Lim(Vec<Binder>, Vec<Expr>),
     Mu(Vec<Binder>),
+    /// `First{ Δ }` / `Last{ Δ }`: a signature of sheet §6 and its first
+    /// (μΔ) or last (∀Δ) structure
+    Sig(bool, Vec<Binder>),
     /// `?`: a hole, filled by the untrusted filler (fill.rs) at its type
     Hole(usize),
     /// `match B { e => t | … }`: a map out of the initial model B given by
@@ -557,6 +560,14 @@ impl Parser {
             g.push(if tail { vec![Expr::Id("tail".into(), line)] } else { vec![] });
             return Ok(Expr::App("Sub#".into(), g, line));
         }
+        if self.is_id("First") || self.is_id("Last") {
+            let last = self.is_id("Last");
+            self.pos += 1;
+            self.expect("{")?;
+            let ctx = self.ctx()?;
+            self.expect("}")?;
+            return Ok(Expr::Sig(last, ctx));
+        }
         if self.is_id("Mu") {
             self.pos += 1;
             self.expect("{")?;
@@ -608,7 +619,7 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
                 idents_expr(x, out);
             }
         }
-        Expr::Mu(_) | Expr::Hole(_) => {}
+        Expr::Mu(_) | Expr::Sig(..) | Expr::Hole(_) => {}
         Expr::Match(b, cl, _) | Expr::Fam(b, cl, _) => {
             idents_expr(b, out);
             for (_, x) in cl {

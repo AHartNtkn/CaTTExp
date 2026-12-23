@@ -67,7 +67,20 @@ A route: first replace Y by its k-connected cover Y′ (Theorem A_k). Both Z's a
 - **The truncation matters.** "n-category" has to be `trunc`: cells above n are identities. For (∞, n)-categories the statement is false, as E_k-spaces show. The note uses `trunc (n + k)`. ✓
 - **Lurie (from memory, as the note says).** In Higher Algebra the stabilisation is stated for E_k-algebras in an m-category, and the bound depends on m. BD's n-categories form an (n + 1)-category, so the two bounds should agree, but I have not checked the exact form of HA 5.1.1.7 and 5.1.2.3. The comparison of the operadic form with deloopings is row E14.
 
+## 3a. Corollary 2 of `segal-families-by-modules.md` §4a (stabilisation on maps)
+
+*Added at the coordinator's request (PR 3794).* **It holds, given Proposition 4.** So it inherits O-3, and nothing else.
+- *Theorem E with vertices ⊤.* It identifies pointed maps Z₁′ → Z₂′ with maps of the nerves on the point, over Δ. Maps of simplicial objects commute with degeneracies, so at each level they preserve the identity chain, and are pointed. ✓
+- *The source nerve is the X of Theorem 5 step 2.* That is uniqueness, step 4 there, which uses invariance of L and not functoriality. ✓
+- *The freeness.* X¹ ≃ Z₁ ⊗ S¹, the copower by the simplicial circle Δ[1]/∂Δ[1], with sums taken among pointed (n + k)-categories.
+  - Proposition 4 makes Z₁ᵃ × Z₁ᵇ the sum against every pointed (n + k)-category, so in particular against the powers of Z₂, which is the target here.
+  - So maps X¹ → X² are maps Z₁ ⊗ Δ[1] → X² that factor through 0 on Z₁ ⊗ ∂Δ[1]. That second condition is automatic, since X²₀ = 0 is a zero object.
+  - By Yoneda these are the maps Z₁ → X²₁ = Z₂. ✓
+- *One sentence to add.* The maps of families over Δ are maps of functors Δᵒᵖ → (pointed (n + k)-categories). This is through the classifier of the powers, as in step 1 of Theorem 5, and the copower is taken there.
+- So Ω is an equivalence on maps for k ≥ n + 2, which is the half of Baez–Dolan that Theorem 5 left out (§3).
+
 ## 4. What changes
 
 - `opposites-and-stabilisation.md`: header marked read. §5 gets O-1 to O-3, and Theorem 2's last clause is restricted as in O-2.
-- `open-issues.md` S125: O-1 and O-3 with the author, "List wanted results from the literature".
+- `open-issues.md`: a row S125-O, with O-1 and O-3 assigned to the author, "List wanted results from the literature".
+- `segal-families-by-modules.md` §6: Corollary 2 marked read (§3a above).

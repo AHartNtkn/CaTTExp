@@ -74,3 +74,22 @@ The two readings were made independently and agree on every verdict.
 - Its Precision 3 (Theorem 1 is compatible with composition) and 4b (levels) are not in this reading, and I agree with both.
 
 Left after both readings: S-1, S-2 and T-2 as write-ins for the author, and T-1, which the first reading has already asked for.
+
+## 8. After PR 3781: §4 step 3 (Lemma P, Lemma Q, T as one family)
+
+*Read at the coordinator's request. This step answers T-2.*
+
+**Verdict.** Lemma P holds, and so does T as one family over Δ. Lemma Q's decomposition and its count hold. One step of Lemma Q is not what B11 gives (Q-1 below), and it has a repair from a derived result. With Q-1 repaired, T-2 is closed and Theorem D holds.
+
+**Lemma P.** It holds. I checked the edge cases. If τ is empty, s(∗^r) = w ⋆ ∗^r, and F(∗^r) is the end of the edge. If r = 0, s(τ) = τ ⋆ w is a chain of W, and the formula returns F(τ). s is a functor on chains because the split point of a chain is preserved by restriction. Its uniform definition uses that w is last, so that τ ⋆ w is a chain for every τ. That is why the lemma is stated only for a last element. The inverse is the Segal inverse at w, which is natural. So the argument is that of Lemma Y, with W as a parameter.
+
+**Lemma Q.** U = ([k] × [1]) ⋆ {b} and V = ([k] × {0}) ⋆ a ⋆ b are right: b is the top element, and only b is above a. N(Q) = N(U) ∪ N(V), with intersection N(([k] × {0}) ⋆ b). The count also holds. Z(V) = Z_{k+2} and Z(U ∩ V) = Z_{k+1}, so Z(V) is Z(U ∩ V) ×_{Z₁} Z₂ along the long edge. By Lemma P, Z(U) is G_k with an edge e, and its edge (k, 0) → b is the Segal composite of the vertical edge at k with e. The added data depend only on the image in G₀ = Z₁. The induction "cut at a vertex" over ℕ holds.
+
+- **Q-1.** "N(Q) is fibrewise a pushout of sets, and by B11 it is the pushout as a fibration." B11 says that a map of fibrations that is fibrewise invertible is invertible. It needs two given fibrations and a map between them. What Lemma Q uses is a universal property, that maps of fibrations N(Q) → Z are pairs that agree on N(U ∩ V). To get it from B11 one would first need a pushout in fibrations over Δ whose fibres are computed fibrewise. That is a colimit of fibrations over a fixed base, and the kernel does not give it directly.
+- **Repair, from a derived result.** "Contains a" is a functor ∫N(Q) → I. A restriction can drop a and cannot add it, so arrows go from chains without a to chains with a, and never back. Its fibre over 0 is ∫N(U), and its fibre over 1 is the chains containing a, all of which lie in V. By (COLL′) (`descent-and-what-it-gives.md` §6), ∫N(Q) is the collage of these two ends along its crossing arrows H. A crossing arrow σ′ → σ has σ in V and σ′ without a, so σ′ is in U ∩ V. So H lies over ∫N(U ∩ V). The same holds for ∫N(V) → I, with the same fibre over 1 and the same H. A map out of a collage is a map on each end and a cell over H ⊗ I. So maps out of ∫N(Q) are maps out of ∫N(U) and out of ∫N(V) that agree on ∫N(U ∩ V). This is the pushout property. Preserving cartesian arrows is a property, and every arrow of a collage is a composite of arrows of the ends and crossings, so it can be read on the pieces. This replaces the citation of B11. It is a paragraph, and the author should write it in.
+
+**T as one family over Δ.** It holds, with two points to say explicitly.
+- In "§3, steps 1 and 2 … in place of ∫X", the base Δ/[1] must itself be the member F_* of the family. The family over K = ℕ ⊔ {Ĉ} ⊔ {∗} is then F_k = ∫N([k] × [1]), F_Ĉ = Ĉ and F_* = Δ/[1]. Otherwise L′ has no object whose hom is Fun_{Δ/[1]}(N([k] × [1]), Ĉ): a hom into (j∗, 1) is ⊤.
+- Hom_{L′}(–, Ĉ) is the free fibration of the dual variance (cartesian, arrows into Ĉ). L′ has directed 2-cells, but the family is pulled back to Δ, which has none, so the side does not matter (§1). The family E → Δ of the ∫N([k] × [1]) exists as a comma object, since a chain of [k] × [1] is a pair of monotone maps [n] → [k] and [n] → [1]. Its fibres over Core(Δ) are among the F_k, which is what Theorem 2 of `directed-classifier.md` needs.
+
+**Items.** Q-1 and the two explicit points go to the author, "Find unbiased rules for the kernel". T-2 is closed once Q-1 is written in.

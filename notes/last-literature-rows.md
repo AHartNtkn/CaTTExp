@@ -211,4 +211,4 @@ In the first row M is forgotten, so there I and J are neighbours. In the second 
 | Item | Owner |
 |---|---|
 | A reading of this note. The places to press: Lemma 2 (the section s, and property 4), step (ii) of Theorem 1, Lemma 5 step 1, Lemma 11(a) | asked of the coordinator |
-| Does the method of Theorem 12 give Lemma G? | "Settle the kernel mark judgment" |
+| Does the method of Theorem 12 give Lemma G? | **answered: no**, `descent-four-variances.md` §13. The method needs a comparison map built in one gap, and Lemma G's two sides have the free arrows in the opposite order |

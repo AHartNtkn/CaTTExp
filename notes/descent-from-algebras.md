@@ -1,11 +1,11 @@
 # Transport and descent from algebras on the lax comma
 
-*2026-12-23, ledger S108 (a), (b). Thread "Settle the kernel mark judgment". Argument level, **unchecked**. This note builds on `cocart-as-comma-algebras.md`, which shows that the finite definition is the right notion (its §3 argues every dimension; it is being checked separately). This note asks what the kernel can do with that definition. It covers what is derived from the limit rules alone, what descent must add, and the smallest form of that addition. Every statement is judged by standard 14: an addition must give a result that we want, and it must not be a case of a rule we already have.*
+*2026-12-23, ledger S108 (a), (b). Second version: descent as two operations with fixed arities (§3.2), Fib with Inv(α·ρ) (§1). Thread "Settle the kernel mark judgment". Argument level, **unchecked**. This note builds on `cocart-as-comma-algebras.md`, which shows that the finite definition is the right notion (its §3 argues every dimension; it is being checked separately). This note asks what the kernel can do with that definition. It covers what is derived from the limit rules alone, what descent must add, and the smallest form of that addition. Every statement is judged by standard 14: an addition must give a result that we want, and it must not be a case of a rule we already have.*
 
 ## 0. Outcome
 
 1. **A cocartesian fibration is a finite telescope of ordinary entries** (§1). It needs no new type, no certificate and no FULL. Maps of fibrations are maps with one invertible cell. The condition "including its naturality cells" from `cocart-as-comma-algebras.md` §2.6 holds automatically, because a cell of type ≡ between maps p ↓ X → E′ is invertible as a whole.
-2. **Derived from limits, (coh) and (CONN), with no new rule** (§2):
+2. **Derived from limits and (coh), with no new rule** (§2). The connection min is used only as a map out of a free object:
    - base change;
    - composites;
    - the free fibration T(Y) on any map, so in particular a ↓ C → C. This was DJ-cocart_L;
@@ -14,14 +14,13 @@
 
    So (FIB-tr), (tr-mark), (tr-lift), (tr-cc), the comma certificate and the base-change certificate are all theorems now.
 3. **Descent is not derivable** (`descent-vs-init.md` §2–3: limits and INIT hold in Set with discrete homs, where ΩS¹ is the point). It is wanted, for ΩS¹ ≃ ℤ, disjoint coproducts, effective quotients, ℕ a set and the homs of a pushout (`wanted-results.md` §3, rows T). So it has to be an assumption.
-4. **The smallest form (§3)** is one new row of the existing (LIFT) schema, (DESC):
-   - Fib(S) → Desc^μ(Γ; γ) is an equivalence, for S := colim^μ_Γ[γ];
-   - Fib(–) is the telescope of §1, and Desc^μ is the cylinder construction of chapter 5 applied to that telescope;
-   - it adds no former, type or operation symbol. The glued fibration and its comparisons are the lift and cmp of the row, as for BREP.
+4. **The smallest form (§3, revised).** Two operations, each with a fixed finite arity. Neither computes an arity from a context.
+   - **(DESC-po)** glues over a pseudo pushout B ⊔_A C.
+   - **(DESC-lax)** glues over a Gray cylinder S ⊗ ⟦D¹⟧, from any map between two fibrations over S.
 
-   An equivalent form with two invertibility statements, universality and effectiveness, is in §3.3. The row is preferred, because it is a case of a rule we already have.
+   Each gives a fibration together with Inv of its restrictions. Each has its levels k ≥ 1, which glue maps and cells. The general row over colim^μ_Γ (first version, §3.2) should follow by attaching cells one at a time. Both are new assumptions, not universal properties of a former (§3.1).
 5. **Costs and limits (§4):**
-   - (DESC) at a partial labelling μ glues over lax colimits, and so over a lax arrow. This is what `wanted-results.md` §2 asks of (obj).
+   - (DESC-lax) glues over a lax arrow from an arbitrary map. This is what `wanted-results.md` §2 asks of (obj), and what the suspension lemma of `pushout-homs-operation.md` §6.1 needs.
    - Its soundness is citation-level in Cat_ω, by straightening, and it is sketched only at partial μ.
    - Truncated families (DESC-tr) and fibrewise localisation remain separate questions.
 
@@ -64,14 +63,14 @@ T_b h : T E → T E′ is h ×_b [⟦D¹⟧, b], formed with s. α′ · T_b h �
 
 ## 2. What is derived
 
-Each item below is a term built from limits (BREP), (coh), (CONN) and the calculus of ≡. The proofs are at argument level. Where the cell i is used, it is noted.
+Each item below is a term built from limits (BREP), (coh), the map min out of the free square, and the calculus of ≡. The proofs are at argument level. Where the cell i is used, it is noted.
 
 ### 2.1 The free fibration
 
 For any q : Y → X, T Y → X by cod is a fibration, with α := μ_Y and a := the left unit cell of composition in [⟦D¹⟧, X]. The element i of Inv(μ · ρ) comes from the right unit and associativity cells. All three cells are coherences of the cotensor (the cells of composition in a lax cotensor are (coh) applied to Λ-terms).
 
 - *At q := a : ⊤ → C* this is a ↓ C → C, which was **DJ-cocart_L**.
-- *Its cocartesian cells.* η_Y followed by the canonical cell (1, g, connection) : η(y) → (y, g) is a map κ : T Y → [⟦D¹⟧, T Y]. κ is built with min of (CONN), chapter 8, so the connection is used here and nowhere else in this section.
+- *Its cocartesian cells.* η_Y followed by the canonical cell (1, g, connection) : η(y) → (y, g) is a map κ : T Y → [⟦D¹⟧, T Y]. κ uses min only as a map D¹ ⊗ D¹ → D¹ out of a free object, which stays when (CONN) goes. Nothing in this note needs □_min to be invertible.
 
 ### 2.2 Transport along a lax cell (was (FIB-tr) with (tr-lift))
 
@@ -107,7 +106,7 @@ Let p : E → Y and q : Y → X be fibrations. A point of T_{qp} E is (e, g : q 
 
 As a term, α_{qp} := α_p ∘ ⟨pr_E, L ∘ (p ×_X 1)⟩, where L : T_q Y → [⟦D¹⟧, Y] is [⟦D¹⟧, α_q] ∘ κ, adjusted by a_q at its source.
 
-- *a_{qp}.* From a_q, a_p, and L ∘ η ≅ (the identity arrow). The last cell is min of (CONN) on a degenerate square, the witness `const`.
+- *a_{qp}.* From a_q, a_p, and L ∘ η ≅ (the identity arrow). The last cell is min on a degenerate square. Its composite is constant, so it is a coherence, and (CONN) is not needed.
 - *i_{qp}.* α_{qp} · ρ_{qp} is a composite of α_p · ρ_p, of α_q · ρ_q transported along λ, and of the naturality of α_p at λ, which is whiskering. So it is invertible by (OP-inv), given i_p and i_q. This step is a sketch.
 
 ### 2.5 Directed path induction (was DJ_L)
@@ -145,28 +144,42 @@ Every rule kept so far holds in Set with discrete homs, and so do the constructi
 
 So descent passes standard 14: it gives results we want, and nothing else gives them.
 
-### 3.2 The rule
+### 3.2 Two operations with fixed arities
 
-Let Γ be a finite context, μ a labelling of its variables of positive dimension, γ a diagram over Γ, and S := colim^μ_Γ[γ] with cocone legs ι_x.
+*First version, withdrawn as the stated form.* It was one row of (LIFT), R_μ : Fib(colim^μ_Γ[γ]) → Desc^μ(Γ; γ). There Desc^μ is the cylinder construction applied to Fib, over an arbitrary labelled context with a filler table. That computed arity was the least CaTT-like part ("Make the kernel uniform in CaTT style"). It also differed from the other rows of (LIFT). Those state the universal property of their own former. This one states a property of colimits that their universal property does not give. So descent should be stated as what it is: new operations, with the results that justify them.
 
-**Desc^μ(Γ; γ)** is the context computed from Γ by the cylinder construction of chapter 5, with the telescope Fib of §1 in place of a single object. It has:
-
-- for each object variable x of Γ, an entry of Fib(γ x);
-- for each arrow variable f : x → y, a map of fibrations E_x → E_y over γ f, with its entries s_f and j_f;
-- at each labelled f, an element of Inv of the induced map E_x → (γ f)*E_y;
-- for higher variables, cells between maps of fibrations over the cells of γ, with their equation cells, as in §1.
-
-It is finite and ordinary. Its filler table is the one of (FIL), and it adds no entries for descent.
-
-**The restriction.** R_μ : Fib(S) → Desc^μ(Γ; γ) takes (E, p, α, …) to the pullbacks ι_x*E, with the base-change structure of §2.3. Its maps are the projections between pullbacks.
+**(DESC-po), gluing over a pushout.** Let S := B ⊔_A C be a pseudo pushout of j : A → B and k : A → C. The arity is the finite context
 
 ```
-(DESC)   the row R_μ of (LIFT)
+A, B, C : ⋆,  j : A → B,  k : A → C,
+F_B : Fib(B),  F_C : Fib(C),  e : a map of fibrations j*E_B → k*E_C over A,  i_e : Inv(e)
 ```
-- k = 0: lift θ := glue(θ), a fibration over S, and cmp θ : R_μ(glue θ) ≅ θ;
-- k ≥ 1: maps and cells of fibrations over S are lifted from their restrictions, and the lift of an invertible θ is invertible by the witness `lift`.
 
-*What it adds to the kernel:* one row of the table in `kernel-summary.md` §6, and nothing else. glue, its comparison and the lifts at k ≥ 1 are the row's lift and cmp. It needs no operation symbols, no fibration types and no `Desc` former. The context Desc^μ is computed, like Cone. The old DESC₀, DESC_{k+1} and DESC-univ are the levels k = 0, k ≥ 1, and the statement that R_μ is an equivalence, which (LIFT) says in every row.
+Fib(–) and maps of fibrations are the telescopes of §1. The results are:
+- glue : Fib(S);
+- maps of fibrations ι_B* glue → F_B and ι_C* glue → F_C, each with an element of Inv;
+- the cell that makes the two restrictions to A agree with e.
+
+The pushouts needed are: ⊤ ⊔ ⊤ (coproducts); ⊤ ⊔_{⊤⊔⊤} I, with I identified to a point (the circle S¹ = coeq(1, 1) as ⊤ ⊔_{⊤ ⊔ ⊤} ⊤ along the two ends, and coequalisers in general); and the attaching maps ∂Dⁿ → Dⁿ.
+
+**(DESC-lax), gluing along a lax arrow** (N1 of `universality-carry-over.md`). The arity is
+
+```
+S : ⋆,   F₀, F₁ : Fib(S),   h : E₀ → E₁ over S        (h arbitrary: no Inv of a comparison)
+```
+
+The results are:
+- glue : Fib(S ⊗ ⟦D¹⟧);
+- invertible maps of fibrations from its restrictions to the two ends to F₀ and F₁;
+- the cell by which its transport along the generating arrow, restricted to the ends, is h.
+
+**h is arbitrary.** By straightening, a fibration over S ⊗ ⟦D¹⟧ is a lax transformation between the two straightened functors, in the orientation of the Gray cylinder. Lax transformations correspond to arbitrary maps over S, with no condition on cocartesian cells (Gepner–Heine arXiv:2607.18418, the lax functoriality of the free fibration; Haugseng–Hebestreit–Linskens–Nuiten for (∞,1)). The orientation of ⊗ must be checked against that correspondence. This is item 1 of §4. `pushout-homs-operation.md` §6.1 needs an arbitrary h: it glues along the diagonal Y → Y × Y, which does not preserve lifts.
+
+**Levels k ≥ 1, for both operations.** These are the same operations one level up. Maps between glued fibrations are glued from maps between the pieces, compatible with e (resp. h), and so are cells. The lift of an invertible datum is invertible. As in (LIFT), uniqueness is derived: two glued fibrations with the same pieces are joined by gluing the identity.
+
+**The general row follows** [sketch]. colim^μ_Γ[γ] is built by attaching the variables of Γ in order. Attaching a labelled (pseudo) cell is a pushout along ∂Dⁿ × X → Dⁿ × X, which is (DESC-po). Attaching an unlabelled cell is a Gray cylinder followed by a pushout along its ends, which is (DESC-lax) then (DESC-po). So the old DESC₀ is iterated use of the two operations, and the old DESC_{k+1} is iterated use of their levels. The induction has to be written out. In particular, the compatibility at each attaching map must be the restriction of the data already glued.
+
+**Relation to (coll)** (`pushout-homs-operation.md`, "Extend classifiers and fibration colimits"). (coll) gives the homs of a pushout along a cosieve as Inv of a comparison, and it mentions no fibration. The total space of (DESC-lax) at S and h is the collage of h, a pushout along the cosieve E₀ × {1}. Its homs from the E₀ side to the E₁ side are computed by transport: Hom((e₀, 0), (e₁, 1)) = Hom_{E₁}(h e₀, e₁) over S. Over S = ⊤ this is (coll) at A = E₀ × I and f = h. So (DESC-lax) should give (coll) for collages of maps over a base. Whether it gives (coll) for every cosieve pushout is open. If it does, only (DESC-lax) should be stated, and (coll) is a lemma. If (coll) gives (DESC-lax), the other way round.
 
 ### 3.3 An equivalent form, and why it is not chosen
 
@@ -175,7 +188,7 @@ In an ∞-topos, descent is equivalent to two statements about colimits (Lurie, 
 - **(U) universality:** for a fibration p : E → S, colim_x ι_x*E → E is invertible;
 - **(E) effectiveness:** for an equifibred family of fibrations over γ, the colimit of the total spaces is a fibration over S whose restrictions are the given ones.
 
-(U) is one invertibility statement, the witness `cmp` at a comparison map, which is in CaTT's style. (E) needs the α of the glued map. That α is not a colimit of the α_x: an arrow of S can leave every piece. So (E) has to construct α by a rule, which is the content of descent. That makes (U) + (E) no smaller than the row, and it adds a second shape of rule. The row is a case of (LIFT), so it is preferred under standard 14.
+(U) is one invertibility statement, the witness `cmp` at a comparison map, which is in CaTT's style. (E) needs the α of the glued map. That α is not a colimit of the α_x: an arrow of S can leave every piece. So (E) has to construct α by a rule, which is the content of descent. That makes (U) + (E) no smaller than the row, and it adds a second shape of rule. So (U) + (E) is no smaller than (DESC-po) with (DESC-lax), and its (E) is not a CaTT operation either, since its arity is an arbitrary diagram.
 
 ### 3.4 The results it gives
 
@@ -185,19 +198,20 @@ The derivations are the old ones (chapter 9 §§9.2, 9.4, 9.5 before the removal
 - **Disjoint coproducts.** Glue (⊤ over the first point, ∅ over the second) over ⊤ ⊔ ⊤. The pullback along the second leg is ∅.
 - **Effective quotients.** Glue R(x, –) over coeq(r₀, r₁). The step down to ‖coeq‖₀ also needs descent along truncation (DESC-tr), which is not an instance of the row: ‖–‖₀ is an initial model, not a colimit over a finite context. This stays open.
 - **The homs of a pushout, a suspension and a graph,** and **ℕ is a set**: encode–decode as before.
-- **Gluing over a lax arrow** is the row at Γ = (f : x → y) with f unlabelled. It gives the collage E_x ⊔_{E_x × {0}} (E_x × ⟦D¹⟧) ⊔ E_y, in the cartesian form for fibrations (`dj-over-l.md` §11.4). `wanted-results.md` §2 says that (obj) may follow from this.
+- **Gluing over a lax arrow** is (DESC-lax). `wanted-results.md` §2 says that (obj) may follow from it. With an arbitrary h it also gives "the arrows of ΣY from pole to pole form Y" (`pushout-homs-operation.md` §6.1, unchecked), which the wanted row "a pasting diagram of dimension n is an n-category" needs.
 
 ## 4. Status and what to check
 
-- **Soundness of (DESC) in Cat_ω.**
-  - *At μ = all.* By straightening (Gepner–Heine arXiv:2607.18418 for the oriented case; Loubaton arXiv:2406.05425 Thm 3.2.2.24), Fib(S) ≃ Fun(S, Cat_ω), and Fun(colim γ, –) ≃ lim Fun(γ, –). Citation level.
-  - *At partial μ.* The colimit is lax, and Fib(lax colim γ) is the oplax limit, whose transitions are natural transformations F_x ⇒ (γ f)* F_y. Under straightening these are exactly the maps of fibrations over γ f. This is a sketch.
-  - *The earlier counterexample* (`dj-over-l.md` §11.4: DESC_{k+1} is false for all maps at partial μ) is about maps that do not commute with α. Desc^μ here has only maps of fibrations, so that counterexample does not apply. Whether that restriction is the whole of the fix is open.
+- **Soundness in Cat_ω.**
+  - *(DESC-po).* By straightening (Gepner–Heine arXiv:2607.18418; Loubaton arXiv:2406.05425 Thm 3.2.2.24), Fib(S) ≃ Fun(S, Cat_ω), and Fun(–, Cat_ω) sends pushouts to pullbacks. Citation level.
+  - *(DESC-lax).* Fun(S ⊗ ⟦D¹⟧, Cat_ω) is the category of lax transformations, in one orientation, and these correspond to arbitrary maps over S between the unstraightened fibrations. Citation level for (∞,1); for (∞,ω) this rests on the lax functoriality of the free fibration and is a sketch.
+  - *Levels k ≥ 1* take maps of fibrations, that is, pseudo-morphisms. The counterexample of `dj-over-l.md` §11.4 (gluing all maps at partial μ is false) is about maps that do not commute with α, so it does not apply.
 - **To check:**
   1. the orientation of [⟦D¹⟧, X] against Gepner–Heine's oriented pullback (`cocart-as-comma-algebras.md` §3, "What to check" 1);
   2. the definition with i in place of m (§1), and i_{qp} in §2.4;
   3. uniqueness at higher k in §2.2;
-  4. that Desc^μ is the cylinder construction applied to Fib, with no entries beyond those listed;
-  5. soundness at partial μ.
+  4. the orientation of S ⊗ ⟦D¹⟧ in (DESC-lax) against the lax transformations that arbitrary maps give;
+  5. the induction from the two operations to the general row (§3.2);
+  6. whether (DESC-lax) gives (coll), or (coll) gives (DESC-lax).
 - **Open, not covered by the row:** (DESC-tr), descent along truncation, and fibrewise localisation (LOC-fib).
 - **Not needed:** a test at points. No step above reads a term at a generic point.

@@ -1097,8 +1097,8 @@ The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.cells.ou
 | Item | Owner |
 |---|---|
 | A reading of §17 | done, `reviews/canonicity-cells-of-cones-check-2026-12-23.md` |
-| Putting §17.4 together with the independent second clash run (`--arrow-lift`, which has naturality in W as a rule) | "Build comparison cells for closed binders" |
-| Theorem R for the rule, in Gl^J | "Review the conservativity reduction proof" |
+| Putting §17.4 together with the independent second clash run (`--arrow-lift`, which has naturality in W as a rule) | done: §18 runs both flags together, 386 pairs, 0 open |
+| Theorem R for the rule, in Gl^J | done: Theorem R §4.13 (PR 3276) |
 
 ## 18. A second argument for §17, through the slice P, and a second clash model (2026-12-23, CCB) [argued, unchecked]
 

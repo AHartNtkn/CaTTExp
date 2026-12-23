@@ -2,6 +2,83 @@
 
 *2026-12-23, by "Build comparison cells for closed binders" (CCB), at the coordinator's request. Ledger S107. It is the companion of `canonicity-without-marks-assembled.md` (S104), which covers today's kernel without marks. This note is a living table. Fill in a row when the rule it waits for is fixed. Nothing here is new mathematics. The part on the coherence rule is `canonicity-one-coherence-rule.md` (**O**), which is argued and unchecked.*
 
+## 0. The theorem, its inputs, and their readings (2026-12-23, CCB)
+
+*This section states the result for the kernel as it will stand. The sections after it keep the history.*
+
+### 0.1 The kernel
+
+The kernel has these rules:
+- **One coherence rule over planar trees** (`one-pasting-rule.md` §1): plain and general forms, contraction (E) including equivalences between objects as edges, and (coh-β). Composition of multimaps is the operation case. (A1) stays an operation.
+- **Invertible cells** t ≡ u, with (eqv) as the one witness of an equivalence (two inverses).
+- **Signatures with ≡-entries** (S105 (f)).
+- **Universal structures**, in one of the two forms still open:
+  - (a) the binder BREP with INIT (§§7–8);
+  - (b) the first-or-last rule of `ad-hoc-primitives.md` §2.3: (form), (lift), (unit), and (nat), (nat-β) for terms of every dimension along morphisms (§10).
+- **Descent**: the one rule (DESC) at → and ≡, with levels for any two fibrations and both variances.
+- **The full image**: Img, the core as a last structure, and (full), with (img) and (gen) as instances.
+- (CEN).
+- No fibration types, no labels, no FULL, no (G-abs).
+- Premises displayed as in `decidability-new-kernel.md` §8 (P1–P6).
+
+### 0.2 The theorem
+
+> **Theorem (canonicity).** For the kernel of §0.1, with either form of universal structures:
+> 1. C5⁺ holds at free shapes;
+> 2. every closed arrow e_Θ w → e_Θ w′ is ≡ to e_Θ v for a CaTT term v;
+> 3. every closed c : e_Θ w ≡ e_Θ w′ is ≡ to a coherence of type w ≡ w′ instantiated at η.
+>
+> In particular, every finite observation of a closed element of a last structure, such as a stream, is canonical at free shapes.
+
+**Proof.** Glue along G = E_D(⊤, –), with Gl = C ↓ G over the inductive C. Every rule has a row in Gl (§0.3), and route (B) handles open terms. Read off at free shapes by fullness at probe objects and Lemma 1.
+
+**Status: argued in every part, read in every part except those marked below. Nothing is machine-checked except the clash script.**
+
+### 0.3 Inputs, and the readings each has had
+
+| Input | Where | Reading |
+|---|---|---|
+| C presents Cat_ω; Campion's Gray tensor | F1 | citation |
+| Gl fibrantly presented; no right maps | F3, F5 | checked (S104) |
+| Theorem R, relative form in Gl^J | F4; §§7–8 for the new formers | checked for today's kernel (S104); §§7–8 read (§5.4) |
+| (B2): transitions of J-points invertible | `kernel-soundness.md` §32 | checked (S104); used essentially in §8 (§5.4) |
+| Span translation of the coherence rule and (coh-β), with R1 and R2 | T1, `coh-beta-span-translation.md` | read (§5.2); R1 and R2 written in and read (§5.3) |
+| Row of (coh) with contraction and (coh-β) | O §§1–4 | argued; check owned by "Prove the whole kernel sound" (S105 (b)) |
+| (eqv) with two inverses; its η | §4, with E1 | read (§5) |
+| Lemma 1 (paths are terms) in the plain form | F2, O Lemma E | argued; with the check of O |
+| Lemma P_𝒞(Π) and Lemma L (Syn-Pair clause 1) | G1-b, `syn-pair-algebraic-gluing.md` §10 | read in every part for today's kernel (S104); **its restatement for the coherence rule (§2.3 rows: Lemma OTS with the conjugate, comp as (coh-β)) is open, owner CCB** |
+| Clash list for the fragment | script, `--coh-beta --assoc` | machine run: 0 open pairs |
+| Descent rows (D1–D3), including any two fibrations and Fib⁻ via X ↓ p | `canonicity-descent-and-image.md` §1, §11.2 | read (§5.3; review §4b) |
+| K1: G commutes with Core, over the inductive C | `canonicity-descent-and-image.md` §2.2 | read (§5.3); needs S105 (f) |
+| (full), (img), (gen) | §11.5 | read (review §4b) |
+| Limits with linear entries, \|W\| and W ×_G A | §8, §11.4 | read (§5.4; review §4b) |
+| Universal structures (a): BREP, INIT | R7, §7 | checked (S104); §7 read (§5.4) |
+| Universal structures (b), first structures | §9.1, §10 | read (review PR 3077) |
+| Universal structures (b), last structures in Gl, without K2 | §9.1, §10.4 | read (review §§1–2) |
+| Apex clause for last structures with source parameters | §9.1 | **unread**, owner "Settle chapter 8's multimap judgment" |
+| Last structures exist in C, with entries that are cells | `ad-hoc-primitives.md` §2.3, item 4 | read for `lim` targets; owner of that note for the rest |
+| (nat) true in C at last structures | `reviews/first-or-last-structure-check-2026-12-23.md` | read |
+| (nat-β) determines nat, at every dimension | §10.2–10.3 | read (review §3; and independently by "Review the conservativity reduction proof") |
+| One pasting rule: no new translation clause | §9.2 | read (review §4) |
+| "Contracts" covers object equivalences as edges | §9.2 | rule text, owner "Make the kernel uniform in CaTT style" |
+| (DESC-tr) | §11.3; `wanted-rows-second-batch.md` Theorem 4 | **unread**, owner "Review the checker's new features"; it is derived, so it adds no row |
+| Decidability's displayed premises | §11.6 | read (review §4b) |
+
+### 0.4 What is not claimed
+
+- **K2 is false.** G does not preserve last structures (streams over ⟦D¹⟧). Canonicity does not need it. No rule may state a property of a last structure's C-part that its syntactic part lacks, except the core, where K1 holds.
+- Nothing is claimed in the coinductive model D. K1 needs finite depth.
+- Nothing is machine-checked beyond the clash script.
+
+### 0.5 Open, with owners
+
+1. The restatement of Lemma P_𝒞 for the coherence rule: Lemma OTS with the conjugate by p(u) ≡ p(y), and comp as (coh-β). Owner: CCB.
+2. The apex clause of §9.1, read. Owner: "Settle chapter 8's multimap judgment".
+3. (DESC-tr) Theorem 4 and `directed-classifier.md`, read. Owner: "Review the checker's new features".
+4. The check of O §§1–4. Owner: "Prove the whole kernel sound".
+5. Rule texts: "at every dimension" for (nat) and (nat-β), and "contracts" with object edges. Owner: "Make the kernel uniform in CaTT style".
+6. S105 (f) in the spec. Owner: "Rewrite the kernel summary sheet".
+
 ## 1. The target kernel, and the statement
 
 **The kernel** (S105, `invertible-cells-by-coherence.md` (**C**), `ad-hoc-primitives.md`) has:
@@ -572,7 +649,7 @@ P is **not** componentwise: it is not U_C. Canonicity never reads a last structu
   - a structure cell given by level k + 1 in C. It glues the cells of the pieces h_B, h_C and σ, which are invertible, since glued maps carry invertible cells.
 
   Condition D1 is met: σ has type ≡ at both T, so only pseudo maps are glued. At T = → the transports are arbitrary maps, but σ is still ≡.
-- **The cartesian variance.** The duality D reverses cells of every dimension. It acts on C and on syntax, and G ∘ D ≅ D ∘ G, since D(⊤) = ⊤ and G preserves the lax cotensor in both forms (p ↓ X and X ↓ p). So Gl has D, and the rows for Fib⁻ are D of the rows for Fib.
+- **The cartesian variance (corrected after Q1 of `reviews/canonicity-first-last-structures-check-2026-12-23.md`).** The componentwise argument of `canonicity-descent-and-image.md` §1.1 runs verbatim for Fib⁻, with X ↓ p in place of p ↓ X. It needs only that G preserves the lax cotensor in that orientation, which is D2 in its second form. No duality of Gl is used. The syntax is not known to be self-dual: D reverses 1-cells, so it would exchange first and last structures.
 - **Span translation.** Each level is an operation symbol with a fixed finite arity, and k is displayed. So §1.2 there applies at each k: the transition cell is one coherence instance.
 
 **Verdict: stays, componentwise.** The conditions are D1 (met, §5.3), D2 and D3.

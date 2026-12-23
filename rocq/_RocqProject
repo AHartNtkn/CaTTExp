@@ -109,7 +109,6 @@ Kernel/BrepPhi.v
 Kernel/BrepPhiNatural.v
 Kernel/BrepPhiTyped.v
 Kernel/BrepPhiFuel.v
-Kernel/BrepPhiHigher.v
 Kernel/ObjectGrades.v
 Kernel/ObjectHook.v
 DagPacked.v
@@ -198,6 +197,7 @@ Core/BrepNatural.v
 Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/CoinductiveExamples.v
 Core/CotensorsExamples.v
 Core/Telescope.v
 Core/FibData.v

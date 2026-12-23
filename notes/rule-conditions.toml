@@ -35,7 +35,7 @@ proves = "Theorem 2 (two-tier L, (∞,ω) models), conditional."
 conditions = [
   { proof = "coherence case the strict filler ⟦h⟧ is an identity", rule = "⟦t⟧ = ⟦u⟧ and Var(t : A) = Var(u : A) = Var(Δ)", in = "notes/marks-soundness.md" },
   { proof = "|path(…)|, |ind(…)| and |c| for a variable have no value in 𝔉(Δ).", rule = "and none of (coh′), (coh-β) and (eqv) of §4", in = "notes/reviews/kernel-without-marks-degenerate-instances-2026-12-23.md" },
-  { proof = "the spec and the sheet did not say that the entries of a coherence context carry no marks", rule = "If Δ has cells of type ≡, they are contracted first (§4)", in = "notes/kernel-coverage.md" },
+  { proof = "the spec and the sheet did not say that the entries of a coherence context carry no marks", rule = "If Δ has cells of type ≡, they are contracted first (§4)", in = "notes/archive/kernel-coverage-with-marks-2026-12-22.md" },
 ]
 
 # ---- Invertible cells (chapter 3) ----
@@ -340,7 +340,7 @@ proof = "notes/marks-soundness.md"
 proves = "*closure*: precomposition with any map preserves"
 conditions = [
   { proof = "the mixed cells of the larger block include the old ones", rule = "every cut into L, P, Q or R has the gap condition for the enlarged blocks" },
-  { proof = "a cut that empties a block concludes nothing", rule = "with P, Q nonempty blocks", in = "notes/kernel-coverage.md" },
+  { proof = "a cut that empties a block concludes nothing", rule = "with P, Q nonempty blocks", in = "notes/archive/kernel-coverage-with-marks-2026-12-22.md" },
 ]
 
 [[rule]]

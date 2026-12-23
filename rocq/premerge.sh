@@ -12,7 +12,7 @@
 # the files that changed on either side and everything that depends on them. If
 # rocq/ on main moved during the build, the script starts again; other changes on
 # main are merged without a build. It stops at a merge
-# conflict and at the first error. It does not run slow-checks.sh.
+# conflict and at the first error.
 set -euo pipefail
 cd "$(dirname "$0")"
 git diff --quiet HEAD || { echo "commit your changes first"; exit 1; }

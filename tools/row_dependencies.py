@@ -217,6 +217,7 @@ ROWS = {
     'D28': ('sheet §11, (nat-c)', 'first last', ''),
     'D29': ('`opposites-and-stabilisation.md` §2', '', 'glue opp seg'),
     'D31': (RL + '5; ' + LL + '3', 'cubes', 'rehom cls fullimg yon opp induct'),
+    'D32': ('`iterated-spans-and-morita.md` §§1 to 3, 5.1', 'last C1', 'seg kan core nhom'),
     'D34': ('`objects-from-their-squares.md`', '', 'sqr'),
     'E1': (S + '7', 'first', 'induct path'),
     'E2': (S + '14.3', '', 'mates adj'),

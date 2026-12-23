@@ -44,7 +44,8 @@
    index's cone c has its Inv entries after the n components it uses. The
    cylinder has an arrow x → y at component t; β_t has the type x ≡ y in its
    place, and the cylinder's later cells see |β_t| (`beta_arrows`). The data
-   for Θ of dimension ≥ 2 is used by Core/BrepPhiHigher.v, a slow check. *)
+   for Θ of dimension ≥ 2 is used by no example in Core/ yet; the slow check
+   that uses it is BrepPhiHigher.v on the branch claude/core-cones. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Pure Core.Contract Core.Side Core.Cones Core.Fillers Core.Cylinders.
 Import ListNotations.

@@ -1,6 +1,6 @@
 # The stable Dold–Kan correspondence
 
-*2026-12-23, ledger S125, row A24. "List wanted results from the literature". By hand, argument level, **unread**. The 1-categorical form is in the table of `wanted-results-literature-compared.md`. The source of the statement is J. Lurie, Higher Algebra, Theorem 1.2.4.1. Steps 1 and 3 below replace his use of cubes by finality and by a splitting over images.*
+*2026-12-23, ledger S125, row A24. "List wanted results from the literature". By hand, argument level, **read, holds** (`reviews/stable-dold-kan-check-2026-12-23.md`, which asks for two additions, N-1 and E-1). The 1-categorical form is in the table of `wanted-results-literature-compared.md`. The source of the statement is J. Lurie, Higher Algebra, Theorem 1.2.4.1. Steps 1 and 3 below replace his use of cubes by finality and by a splitting over images.*
 
 ## 0. Outcome
 

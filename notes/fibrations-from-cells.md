@@ -1,6 +1,6 @@
 # Commas, free fibrations, cocone families and Yoneda, from (lift) at cells
 
-*2026-12-23, ledger S113, S114. By "Find unbiased rules for the kernel", at the coordinator's request. Argument level, **read and correct** (`reviews/fibrations-from-cells-check-2026-12-23.md`; its F-1 to F-4 are written in). It assumes (lift) and (unit) at arrows into a limit (sheet §6, `cells-of-structures.md` §5). I = ⟦D¹⟧. In diagrammatic order f ; g is f first. A cell of the cone (a, b, r : a → b) from f to f′ is (k_a, k_b, φ : f ; k_b → k_a ; f′).*
+*2026-12-23, ledger S113, S114. By "Find unbiased rules for the kernel", at the coordinator's request. Argument level, **read twice, correct** (`reviews/fibrations-from-cells-check-2026-12-23.md`, F-1 to F-4 written in; `reviews/fibrations-from-cells-second-check-2026-12-23.md`, S-1 to S-3 written in: the 2-cells in Lemma 1 were turned round). It assumes (lift) and (unit) at arrows into a limit (sheet §6, `cells-of-structures.md` §5). I = ⟦D¹⟧. In diagrammatic order f ; g is f first. A cell of the cone (a, b, r : a → b) from f to f′ is (k_a, k_b, φ : f ; k_b → k_a ; f′).*
 
 ## 0. Outcome
 
@@ -41,11 +41,11 @@ Fib(X):   E,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,
 ```
 P goes from α ↓ E to the object of (t = (e, f), e″, h : e → e″, b : cod f → p e″, θ : p h ≡ f ; b). Here uni : dom → cod is the universal arrow. All of this is for a generic parameter W, so t, v and h are cells between maps out of W. The cartesian form Fib⁻ has T⁻E = {(e, f : x → p e)}, ℓ : α → pr_E, and P(v : e″ → α t) := v ; ℓ_t.
 
-**Lemma 1 (naturality).** Let w : t → t′ be an arrow of T E whose 2-cell is invertible. Then the interchange cell σ_w of ℓ with w, from w_E ; ℓ_{t′} to ℓ_t ; α(w), is invertible.
+**Lemma 1 (naturality).** Let w : t → t′ be an arrow of T E whose 2-cell is invertible. Then the interchange cell σ_w of w with ℓ, from ℓ_t ; α(w) to w_E ; ℓ_{t′}, is invertible.
 *Proof.*
-1. By Inv(P) at ⊤ (with a parameter) there is v : α t → α t′ with ℓ_t ; v ≡ w_E ; ℓ_{t′}, over cod w. Read σ_w as a 2-cell ℓ_t ; v → ℓ_t ; α(w). P is an equivalence on 2-cells, so σ_w ≡ ℓ_t ▹ τ for a unique τ : v → α(w).
-2. Inv(P) at the parameter I, at the point w : I → T E and at v : I → E. The target of P is a pseudo pullback, so the X-part has to be joined to the 2-cell of w by a cell of type ≡. This is where that 2-cell has to be invertible. So the square from w_E to v with sides ℓ_t, ℓ_{t′} and filler ≡ has a unique factor through ℓ_w. The factor is a square from α(w) to v with sides ≡ 1, that is, a cell τ′ : α(w) → v with σ_w ; (ℓ_t ▹ τ′) ≡ 1.
-3. So ℓ_t ▹ (τ ; τ′) ≡ 1, and τ ; τ′ ≡ 1. Then τ′ ; τ is sent by ℓ_w to σ_w ; (ℓ_t ▹ τ′) ; (ℓ_t ▹ τ) ≡ ℓ_t ▹ τ ≡ σ_w, and so is 1. By uniqueness at the parameter I, τ′ ; τ ≡ 1. ∎
+1. By Inv(P) at ⊤ (with a parameter) there is v : α t → α t′ with ℓ_t ; v ≡ w_E ; ℓ_{t′}, over cod w. This uses that the 2-cell of w is invertible. Read σ_w as a 2-cell ℓ_t ; α(w) → ℓ_t ; v. P is an equivalence on 2-cells, so σ_w ≡ ℓ_t ▹ τ for a unique τ : α(w) → v.
+2. Inv(P) at the parameter I, at the point w : I → T E and at v : I → E. The target of P is a pseudo pullback, so the X-part has to be joined to the 2-cell of w by a cell of type ≡. This is where that 2-cell has to be invertible. So the square from w_E to v with sides ℓ_t, ℓ_{t′} and filler ≡ has a unique factor through ℓ_w. The factor is a square from α(w) to v with sides ≡ 1, that is, a cell τ′ : v → α(w) with (ℓ_t ▹ τ′) ; σ_w ≡ 1.
+3. So ℓ_t ▹ (τ′ ; τ) ≡ 1, and τ′ ; τ ≡ 1. The square on α(w) with sides 1 and filler τ ; τ′ is sent by ℓ_w to (ℓ_t ▹ τ) ; (ℓ_t ▹ τ′) ; σ_w ≡ σ_w, and so is the identity. By uniqueness at the parameter I, τ ; τ′ ≡ 1. The joins of the sides are trivial here, since they are the unique ones over an identity of Q. ∎
 
 **Lemma 2 (composition).** ℓ_{(e,f)} ; ℓ_{(f_!e, g)} has the property P over f ; g. So g_! f_! e ≅ (f ; g)_! e. *Proof.* P for the composite is the composite of the two P's, by associativity. ∎
 
@@ -85,7 +85,7 @@ Notation of `pointwise-kan-extension.md` §1: E = f ↓ B, and M = ∀(b, c, m :
 
 with ends m and m″, and with invertible square at ρ. Hats are the multimaps (W, I ▸ –). For a path (w, v) of two arrows let Y_{w,v} := E ×_B (W ⊗ [2]). Since E → B is a fibration, it is the pushout of Y_w and Y_v along the middle fibre: ⟦[2]⟧ = I ⊔_⊤ I, W ⊗ – preserves this pushout, and so does pulling back along the fibration E → B ((U1) of `universality-new-kernel.md` at ≡). The composite of two arrows of M is the restriction to the long edge.
 
-**Squares used.** By (lift) at cells, for paths in an object C the arrows between two paths are given by components and 2-cells. I write (k₀, k₁) for the square with components k₀, k₁ and an identity or a composition as 2-cell, and (k₀, k₁, k₂) for a path of length 2. Two such with the same components are joined, by (unit).
+**Squares used.** By (lift) at cells, for paths in an object C the arrows between two paths are given by components and 2-cells. I write (k₀, k₁) for the square with components k₀, k₁ and an identity or a composition as 2-cell, and (k₀, k₁, k₂) for a path of length 2. Two such with the same components are joined, by (unit). Two cells on Y_{w,v} are compared on the two pieces. In each case below the joins on the middle fibre are coherences over the same cells, so they agree.
 
 > **Proposition 4.** M → C is a cocartesian fibration, with lifts constant in B:
 > α((b, c, m), g) := (b, c′, m ; (pr ; g)), and ℓ has the components 1_b, g and m̂ := (m ∘ π) ; (pr ; (1, g)), where π : Y_1 → E ×_B W forgets I, and (1, g) : c ∘ pr → ĝ.

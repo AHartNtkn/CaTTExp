@@ -7,18 +7,18 @@
 | Verdict on the 183 rows | Number |
 |---|---|
 | on the first list, or a rule | 49 |
-| new, derivable (sketch; the 94 first ones are read as sketches, `reviews/literature-rows-check-2026-12-23.md`) | 103 |
-| new, unknown | 12 |
+| new, derivable (sketch; the 94 first ones are read as sketches, `reviews/literature-rows-check-2026-12-23.md`) | 104 |
+| new, unknown | 11 |
 | new, not derivable | 1 (F11) |
 | needs a universe | 13 |
 | outside the language | 5 |
 
 Many "derivable" rows have a part that is unknown or outside. The row says which.
 
-1. **No row needs a rule that was removed,** if the unread proof named in point 2 holds. This is as far as sketches can show it.
+1. **No row needs a rule that was removed,** as far as sketches can show it.
 2. **Three things were given up with the reason "no known use", and the literature has a use for each:**
    - *A coinductive object as the target of a first entry.* Use: the walking ω-equivalence. It can be written without such a target (`literature-rows-written-out.md` §1), so the table of places can stay.
-   - *Invertibility of 2-cells of an (∞,1)-category in an inner gap.* Uses: lax and pseudo transformations agree when the target is an (∞,1)-category, and lax functors into an n-category form an n-category. The first is derived without it. The second is derived for n = 1, and for all n by a new proof that is unread (§2.2).
+   - *Invertibility of 2-cells of an (∞,1)-category in an inner gap.* Uses: lax and pseudo transformations agree when the target is an (∞,1)-category, and lax functors into an n-category form an n-category. The first is derived without it. The second is derived for n = 1, and for all n by Proposition D, read twice (§2.2).
    - *Lax functors out of an arbitrary A.* Use: the lax functor classifier. It is a first structure, once a groupoid of objects of A is chosen, for targets of any dimension if associativity is coherent, and for each n if it is directed (`literature-rows-written-out.md` §3).
 3. **One standard construction was refused by the table, and the sheet has changed:** function objects along an exponentiable functor that is not a fibration. The condition on the extended carrier is gone since S126, and for (∞,1)-categories the construction is derived (§2.3).
 4. **The largest gap is of another kind.** No general construction makes an object out of its objects, its homs and their composition when the homs are not sets. Spans, bimodules, Morita categories, relations and Segal objects all ask for it (§2.5). It is not known whether the present rules give it.
@@ -59,7 +59,7 @@ Many "derivable" rows have a part that is unknown or outside. The row says which
 
 *What follows.* **Nothing has to be added.**
 - *The first use is derived* from the datum in the last slot, (tensor), (prod) and full faithfulness tested on objects: `literature-rows-written-out.md` §6. It does not need use_k in an inner gap.
-- *The second use* is Proposition D of `groupoid-on-the-right.md` §9. For (∞,1)-categories it follows from the first (Corollary 12 of the written-out note). For all n there is a new proof in that §9, by induction on cubes, unread. It replaces one with a gap (D-1 of `reviews/wanted-results-literature-check-2026-12-23.md`).
+- *The second use* is Proposition D of `groupoid-on-the-right.md` §9. For (∞,1)-categories it follows from the first (Corollary 12 of the written-out note). For all n it is proved in that §9, by induction on cubes, read twice. This proof replaces one with a gap (D-1 of `reviews/wanted-results-literature-check-2026-12-23.md`).
 
 ### 2.3 Exponentiable functors (B30)
 
@@ -224,7 +224,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | B30 | Exponentiable (Conduché) functors | derivable | For (∞,1)-categories: `extension-by-comma.md` §3, read, given a lemma on initial functors (`literature-rows-written-out.md` §5 has one). A base with directed 2-cells is unknown |
 | B31 | Directed univalence: a map in the category of spaces is a function (**U**) | derivable | J6: descent at → for the walking arrow |
 | B32 | Localisation of an ∞-category at a set of arrows, and at all arrows (its classifying space) | on the list | The row of the same name |
-| B33 | K-theory of a stable or Waldhausen category: additivity and localisation | **unknown** | *Additivity is derived* for stable categories, with localisation for split sequences (`k-theory-additivity.md`, unread). Localisation for a general Verdier sequence is not tried |
+| B33 | K-theory of a stable or Waldhausen category: additivity and localisation | derivable | For stable categories: `k-theory-additivity.md`, additivity in §3 (read, given Span as a functor) and localisation for Verdier sequences in §4. §1a (Span as a functor) and §4 are unread. Waldhausen categories in general: unknown |
 
 ### C. 2-categories, bicategories, tricategories
 
@@ -266,7 +266,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | D6 | A lax colimit is computed from the fibration by inverting cocartesian arrows | on the list | The Grothendieck construction and the marked colimit |
 | D7 | Four variances of fibration over a 2-category, with arrows and 2-cells lifted in independent directions | derivable | All four are definitions: cocartesian or cartesian, with the comma's cylinder on either side of ⊗. Since 2026-12-23 the sheet states (effective) for both sides, and the sign is derived on each (`descent-four-variances.md`, `descent-two-sides-judged.md`) |
 | D8 | A lax transformation has an adjoint exactly when its components do and the mates are invertible | derivable | `filtered-colimits-finality-lax-adjoints.md` §3, for a 2-category as target. A pseudo transformation into any object has the adjoint if its components do |
-| D9 | Lax transformations of right adjoints ≃ oplax transformations of left adjoints | derivable | `filtered-colimits-finality-lax-adjoints.md` §3.1 (unread), for a 2-category as target: one object maps to both kinds of square, and both maps are equivalences. C1 for lax cells is not used |
+| D9 | Lax transformations of right adjoints ≃ oplax transformations of left adjoints | derivable | `filtered-colimits-finality-lax-adjoints.md` §3.1 (read, orientation corrected), for a 2-category as target: one object maps to both kinds of square, and both maps are equivalences. C1 for lax cells is not used |
 | D10 | Functor categories with lax transformations are closed under Gray tensor: Fun(A⊗B,C) ≃ Fun(A,Fun(B,C)^lax), up to the lax/oplax convention | on the list | The function objects of ⊗. That lax and pseudo agree when C is an (∞,1)-category: §2.2 |
 | D11 | The Gray tensor product on ω-categories is associative and biclosed | on the list | The rule for multimaps |
 | D12 | Join and slices of ω-categories; the slice as a Gray functor | derivable | The join is the first X with A → X, B → X and a multimap (A, I, B ▸ X) with the given ends, and slices are limits. *Corrected:* the arrow stands between A and B, not after them. Associativity of the join and the Gray functor of slices are unknown |
@@ -405,11 +405,11 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | Item | Rows | Owner |
 |---|---|---|
 | A. Readers | all "derivable" | §§2, 3 and the sketches of §4: done. A full proof is read when it is written (`wanted-results.md` §3.4) |
-| B. The gap D-1 in Proposition D: a new proof is in `groupoid-on-the-right.md` §9, unread. Left: a reader | D18 | the coordinator is asked to name the reader |
+| B. The gap D-1 in Proposition D: **done**, `groupoid-on-the-right.md` §9, read twice | D18 | – |
 | C. The free ω-equivalence: **written out**, `literature-rows-written-out.md` §§1, 2. Left there: whether every two parallel cells are joined | D22, D23, D24, D31 | this thread |
 | D. An object from its homs: a sub-object with chosen arrows, and the homs of the realisation of a Segal family | A19, C20, C21, C22, D32, D33, E4, H2 | "Extend classifiers and fibration colimits" |
 | E. Exponentiable functors: **done** for (∞,1)-categories (S126). Left: a base with directed 2-cells | B30 | "Make the kernel uniform in CaTT style" |
 | F. The lax functor classifier: **written out**, §3 there: coherent associativity into any target, directed associativity for each n. Left: all n at once | D1, D2, D3 | this thread |
 | G. Descent for the two variances that the exchange of the sides of ⊗ does not give | D7, J10 | "Settle the kernel mark judgment" |
-| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, read), and B26, D5, D8, E11, E15 (`filtered-colimits-finality-lax-adjoints.md`, read). D9 is done too (§3.1 there, unread). Left: B33, D34, E14, E22, H3, with the missing step of each in §6 of the second note | those rows | "Check the strict inner interchange proof" |
+| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, read), and B26, D5, D8, E11, E15 (`filtered-colimits-finality-lax-adjoints.md`, read). D9 is done too (§3.1 there, read). B33 is done for stable categories (`k-theory-additivity.md`, partly unread). Left: D34, E14, E22, H3, with the missing step of each in §6 of the second note | those rows | "Check the strict inner interchange proof" |
 | I. Whitehead's theorem without truncation: **not derivable**, by a model (`whitehead-and-cells.md`, unread) | F11 | "Check the strict inner interchange proof" |

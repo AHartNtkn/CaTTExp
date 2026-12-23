@@ -1,10 +1,10 @@
 # Naturality proved from the body of a term, and what a derived (nat) would cost
 
-*2026-12-23, "Find what was smuggled into the kernel", at the coordinator's request, ledger S109. It replaces the sketch in §3 of `naturality-independence.md`. Argument level. **Read** (`reviews/naturality-from-bodies-check-2026-12-23.md`): the theorem stands with B-1 to B-6, written in here, and B-7 (§6) is left to check. Rules as on `spec/kernel-summary.md` §§2, 4 to 8, 10.*
+*2026-12-23, "Find what was smuggled into the kernel", at the coordinator's request, ledger S109. It replaces the sketch in §3 of `naturality-independence.md`. Argument level. **Read** (`reviews/naturality-from-bodies-check-2026-12-23.md`): the theorem stands with B-1 to B-6, written in here. B-7 and B-8 are settled (§6). Rules as on `spec/kernel-summary.md` §§2, 4 to 8, 10.*
 
 ## 0. Answer
 
-> **Theorem.** Let 𝒦⁰ be the sheet without (nat) and (nat-β), with the type of a morphism given by the recursion of §4. For every term, object and type of 𝒦⁰ over Γ and a signature Δ, in which no symbol without a visible body is applied to anything that varies, each instance of (nat) and (nat-β) is derivable in 𝒦⁰.
+> **Theorem.** Let 𝒦⁰ be the sheet without (nat) and (nat-β), with the type of a morphism given by the recursion of §4, and with a name for one derived lemma on descent (§6, B-8), which this recursion does not unfold. For every term, object and type of 𝒦⁰ over Γ and a signature Δ, in which no symbol without a visible body is applied to anything that varies, each instance of (nat) and (nat-β) is derivable in 𝒦⁰.
 
 So for visible terms (nat) is a theorem scheme, and it adds no strength. The proof is a recursion on terms, by relations. Coherences are natural by a direct argument, since the cells k are of type ≡ (B-1).
 
@@ -119,7 +119,7 @@ as on the sheet, where ⟨h⟩ and S(h) are the expressions of §2, over the ent
 
 **One point needs care.** In §3 the lift for Δ′_R has to have the type that the translation asks for. The translation of the type of h_e contains (x⟨h⟩)_R, and the type for Δ′_R contains x_R⟨h_R⟩. The first is made by translating the output of §2 once more, the second by applying §2 to the translated ends. They are not the same expression.
 - They have the same type, up to the cells k, and at h_R = 1 both are joined to x_R: the first by the translation of (nat-β), the second by (nat-β).
-- So they are joined by Determination for the signature of the triple (h₀, h₁, h_R), that is Δ′ at both ends with Δ′_R and the comparisons (B-2). The ends of Δ′_R have the depth of those of Δ′, so P(d) is enough, and Δ′ has depth d + 1. The translation does not raise the depth, so the output of §2 can be translated again (B-3).
+- So they are joined by Determination for the signature of the triple (h₀, h₁, h_R), that is Δ′ at both ends with Δ′_R and the comparisons (B-2). The ends of Δ′_R have the depth of those of Δ′, so P(d) is enough, and Δ′ has depth d + 1. The translation does not raise the depth, so the output of §2 can be translated again (B-3; the lemma in the clause for (effective) counts as a symbol, B-8).
 - The cells of [s]_R are the lift cells followed by this joining cell.
 
 So P(d) gives the clauses of §3 at depth d + 1, and with §2 it gives P(d + 1). ∎
@@ -152,7 +152,7 @@ For other o, take the export o_R. It is enough to write the type of h_r. It is n
 |---|---|---|
 | Wanted results | all | all. The two rows on naturality are about given constructions. They become one proof for each construction, in place of one statement |
 | Strength for visible terms | | the same |
-| Trusted base | the rules | also the translation of §3 with one clause for each former, since it writes the types of (lift) and (unit). *Or* the user displays each of these types with a proof that it is right, and the checker needs a rule for what "right" means, which is (nat) again |
+| Trusted base | the rules | also the translation of §3 with one clause for each former, and the lemma on descent of §6, since it writes the types of (lift) and (unit). *Or* the user displays each of these types with a proof that it is right, and the checker needs a rule for what "right" means, which is (nat) again |
 | A new former or operation symbol | nothing to add | a clause of the translation, and a proof that types agree |
 | Size | the type of h_e has one ⟨h⟩ for each entry | it grows with the bodies of the terms in e, and with their depth |
 | Unique types | C is displayed | by a fixed choice in every step |
@@ -162,16 +162,15 @@ For other o, take the export o_R. It is enough to write the type of h_r. It is n
 
 ### 5.3 Judgment
 
-By the project's standard 14 an addition has to give a wanted result, and (nat) gives none that the scheme does not. But the scheme is not free of additions: it moves the same content into a program that the checker has to trust, and earlier the sheet was changed to get rid of such a program (`morphisms-by-contraction.md`). The rule is the shorter of the two, and it is the one that treats opaque terms. **Recommendation: keep (nat).** One sentence for the sheet: *(nat) adds nothing for terms whose bodies are visible, where it can be proved; it is a rule so that signatures and morphisms can be stated without looking into terms.*
+By the project's standard 14 an addition has to give a wanted result, and (nat) gives none that the scheme does not. But the scheme is not free of additions: it moves the same content into a program that the checker has to trust, and earlier the sheet was changed to get rid of such a program (`morphisms-by-contraction.md`). The rule is the shorter of the two, and it is the one that treats opaque terms. **Recommendation: keep (nat).** The sheet says why, in §6: for visible terms it can be proved, and it is a rule so that the types of (lift) and (unit) can be written without a program that reads the bodies of terms.
 
 ## 6. Left
 
 The four points named here before are settled in `reviews/naturality-from-bodies-check-2026-12-23.md`. One is new.
 
-**B-7.** The clause for (effective) uses derived terms, (DESC-maps) and "Φ preserves lifts", whose proofs use (nat), and partly (effective). There is no circle if (nat) is applied there only to signatures in which (effective) stands at data over the context. This is expected, and has to be checked in `descent-comparison-form.md` §3 and `descent-is-effectivity.md` §4. Without it the theorem holds for terms in which (effective) is applied only to data over Γ.
+**B-7, settled** (`reviews/naturality-from-bodies-descent-circle-2026-12-23.md`, read). The clause for (effective) uses one derived lemma, that a map of gluing data gives a map of the glued families which preserves lifts. In its proof (effective) stands only at data over the context, so there is no circle. The lemma enters the translation as a symbol with its own clause, because its proof may be deeper than the term that is translated (B-8). It keeps its name in the ends of signatures (C-1 there). It is not an assumption, since its proof comes first and has no (nat) in it.
 
 | Item | Owner |
 |---|---|
-| B-7 | "Find what was smuggled into the kernel" |
 | Finitely many exports for operations whose source and target both vary, or a proof that there are none. Low priority | "Ask researchers for the smallest kernel" |
-| The sentence of §5.3 on the sheet, after B-7 | "Make the kernel uniform in CaTT style" |
+| The sentence of §5.3 on the sheet | done, sheet §6 |

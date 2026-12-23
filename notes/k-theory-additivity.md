@@ -1,23 +1,51 @@
-# Additivity in K-theory, from Quillen's Theorem B
+# Additivity and localisation in K-theory, from Quillen's Theorem B
 
-*2026-12-23, ledger S125 item H, row B33. By "Check the strict inner interchange proof". Argument level, **unread**. All categories are (∞,1)-categories, and "fibration" for a functor of these means the usual notion.*
+*2026-12-23, ledger S125 item H, row B33. By "Check the strict inner interchange proof". Argument level. **Read** (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`): §§1 to 3 hold, given that Span is a functor (K-1). That is §1a, added since. §1a and §4 are **unread**. All categories are (∞,1)-categories, and "fibration" for a functor of these means the usual notion.*
 
 ## 0. Outcome
 
 1. For a functor that is a covariant and a contravariant fibration, |–| gives a fibre sequence (§1).
 2. For C with finite limits, |Span(Ar C)| ≃ |Span(C)| × |Span(C)|, by source and target (§2).
 3. So for a stable C, with K(C) := Ω|Span(C)|, **additivity holds**: K(F) ≡ K(F′) + K(F″) for a cofibre sequence F′ → F → F″ of exact functors. And K(B) ≃ K(A) × K(C) for a split sequence A → B → C (§3).
-4. **Unknown:** localisation for a Verdier sequence that is not split (§4).
+4. **Localisation holds:** for a Verdier sequence A → B → C of stable categories, K(A) → K(B) → K(C) is a fibre sequence (§4, unread).
+5. *Unknown:* Waldhausen categories in general.
 
 *Correction.* `filtered-colimits-finality-lax-adjoints.md` §6 planned to work with simplicial groupoids. That is not needed: Span(C) is an object, by [`objects-from-homs.md`](objects-from-homs.md) with the repair in §2.2 of `reviews/objects-from-homs-check-2026-12-23.md`. Here Span(C) is its (∞,1)-core, so the homs are groupoids: a map x → y is an object with maps x ← w → y.
 
-*Literature.* K(C) = Ω|Span(C)|, and statement 2 for stable C, are Definition 3.4 and Theorem 4.1 of Hebestreit, Lachmann and Steimle, [*The localisation theorem for the K-theory of stable ∞-categories*](https://www.cambridge.org/core/product/8F9AA0D32E2B048F2D4AF5D2FCF41640/core-reader). I saw the statements and not their proof of 4.1, so I do not say how the one here compares.
+*Literature.* K(C) = Ω|Span(C)|, and statement 2 for stable C, are Definition 3.4 and Theorem 4.1 of Hebestreit, Lachmann and Steimle, [*The localisation theorem for the K-theory of stable ∞-categories*](https://www.cambridge.org/core/product/8F9AA0D32E2B048F2D4AF5D2FCF41640/core-reader). Their proof of 4.1 is another one: it replaces Span(Ar C) by the spans of the twisted arrow category, which uses that C is stable, and shows that (s, t) from there is cofinal. Here Theorem B is applied to Span(t), and C needs only finite limits.
 
 ## 1. Fibre sequences
 
 > **Proposition 1.** Let p : E → B be both a covariant and a contravariant fibration. Then for every b in B, |E_b| → |E| → |B| is a fibre sequence.
 
 *Proof.* E_b → p ↓ b, into the comma of arrows p(e) → b, has a left adjoint, transport along the arrow. So |E_b| ≃ |p ↓ b|. For v : b → b′ the functor p ↓ b → p ↓ b′ becomes the transport v_! : E_b → E_b′. It has a right adjoint, the contravariant transport, so |v_!| is invertible. Theorem B applies (`literature-rows-written-out.md` §5, Theorem 10). ∎
+
+## 1a. Span as a functor
+
+*Added after the reading (K-1), and rewritten the same day in the general form that §4 needs. **Unread.** The idea of gluing the two categories over ⟦D¹⟧ is the reader's (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md` §5). What is changed is the class of spans, "second leg vertical", which makes the fibres easy to find.*
+
+For C with pullbacks, Span(C) is L_S for L := Fun(C, B), g x := (z ↦ C/(z, x)), and S the functors s ∘ – for spans s (`reviews/objects-from-homs-check-2026-12-23.md` §2.2). Here C/(z, x) is the category of the spans z ← t → x, and B is the category of the fibres of this family. The object depends on L, so a functor C → D does not act on it directly.
+
+> **Lemma R (change of L).** Let f : L′ → L be a map, g′ : K → Core(L′) and g := g′ ; f, with g monic. Let S′ and S be loci of arrows as in Theorem A of `objects-from-homs.md`, such that f restricts to an equivalence Hom_{S′}(k, k′) → Hom_S(k, k′) over K × K. Then f induces an equivalence L′_{S′} → L_S.
+
+*Proof.* As g is monic, L_S → L is monic: on objects it is g, up to completion, and on homs it is a full inclusion. So a lift of L′_{S′} → L′ → L to L_S is a property, and by (cells) it holds if every cell lifts, which is the hypothesis. The lift is an equivalence on homs and merely surjective on objects. ∎
+
+> **Theorem 1b.** Let T be a category whose homs are sets, and M → T a contravariant family of categories M_t with pullbacks, whose transports preserve pullbacks. There is a covariant family N → Tᵒᵖ with the fibres Span(M_t). For θ : t′ → t its transport Span(M_t) → Span(M_t′) sends x to θ\*x and x ← w → y to θ\*x ← θ\*w → θ\*y.
+
+*Proof.*
+1. *Vertical arrows and pullbacks.* Call an arrow of M vertical if it lies over an identity. Let v : w → x be vertical and u → x an arrow over θ. Then w ×_x u exists: it is the pullback θ\*w ×_{θ\*x} u in the fibre of u. Its map to u is vertical.
+2. *The arrows of N.* An arrow from x to d is a span x ← u → d in M with **u → d vertical**. For x ← u → d ← u′ → d′ the composite has the apex u ×_d u′, which exists by 1, and its map to d′ is u ×_d u′ → u′ → d′, a composite of vertical arrows. The identities are of this kind.
+3. *The object L.* For x in Core(M) and z in M let M/ᵛ(z, x) be the category of the z ← t → x with **t → x vertical**, covariant in z by composition. Put L := Fun(M, B) × Tᵒᵖ, with B the category of the fibres of this family, and g x := (z ↦ M/ᵛ(z, x), and the point under x). A span s as in 2, with x ← u over θ, gives s ∘ – : M/ᵛ(z, x) → M/ᵛ(z, d), t ↦ t ×_x u, by 1, together with θ.
+4. *Its transformations are maps of spans.* The proof of the Proposition cited above applies: g x corresponds to the free covariant fibration on (M_t)/x → M, for x over t. So a transformation s ∘ – → s′ ∘ – is a family of maps t ×_x u → t ×_x u′ over t and d, natural in t in (M_t)/x. This category has the last object x, so it is a map u → u′ over x and d. As the homs of T are sets, θ adds no data: it is the arrow under u → x. So the spans of 2 are a locus S of arrows of L, and N := L_S has them as its arrows. It has a map to Tᵒᵖ.
+5. *The fibres.* The fibre of N at t is L′_{S′} for L′ := Fun(M, B), with the x over t, and with the spans in which both legs are vertical, that is, the spans in M_t. Restriction of z along M_t → M is a map from L′ to Fun(M_t, B). It sends M/ᵛ(–, x) to M_t/(–, x), and s ∘ – to s ∘ –. The transformations are maps of spans on both sides, by 4 and by the Proposition. An equivalence g x ≃ g x′ of Fun(M_t, B) is one between M_t/x and M_t/x′ over M_t, so it is a path x ≡ x′, and g is monic. By Lemma R the fibre is Span(M_t).
+6. *Transport.* The lift of θ at x is ℓ := (x ← θ\*x = θ\*x). Composing with ℓ sends a span θ\*x ← u → d over an identity to x ← u → d, and every span over θ is of this form in one way, since u → x over θ is a vertical arrow u → θ\*x. The same holds with θ′ ; θ in place of θ. So ℓ is cocartesian.
+7. *On arrows.* x ← w → y in M_t followed by the lift at y has the apex w ×_y θ\*y = θ\*w. This is the lift at x followed by θ\*x ← θ\*w → θ\*y. ∎
+
+> **Corollary 1c.** A functor F : C → D that preserves pullbacks gives Span(F) : Span(C) → Span(D). It respects composites, identities and invertible cells.
+
+*Proof.* T = ⟦D¹⟧ with D over 0, C over 1 and the transport F. For composites T = [2]. An invertible cell is a path, and the construction respects paths. ∎
+
+*A shorter way that fails.* One would like to take L := Span(C) × Span(D) with the graph of s ↦ F s as the class of arrows. The graph of a map between groupoids is monic only if the target is a set, so Theorem A′ of `objects-from-homs.md` does not apply. If it did, a functor would need no coherence.
 
 ## 2. Spans in the arrow category
 
@@ -62,14 +90,66 @@ C is stable, and K(C) := Ω|Span(C)| at 0. Exact functors preserve pullbacks, so
 
 *Proof.* (K(r), K(p)) and K(i) + K(j) are inverse: one composite by the equations, the other by Theorem 4. ∎
 
-## 4. What is left
+*Split squares.* In a cartesian square of such projections B → C and B′ → C′, both have the same kernel A. By Corollary 5, K(B) → K(C) and K(B′) → K(C′) both split off K(A), compatibly, and all values are groups. So K sends the square to a cartesian square. This is "additive" in the sense of the paper above, Definition 2.1. Corollary 5 asks for one adjoint on each side, which is less than "split" there.
 
-**Localisation.** For a Verdier sequence A → B → C that is not split, K(A) → K(B) → K(C) is a fibre sequence. Here Span(B) → Span(C) need not be a fibration, as objects and arrows of C lift only after a change by objects of A. The proof in the paper above goes through the categories Fun^A([n], B) of functors whose arrows have cofibres in A, and shows that the realisation of their K is K(C). Its first step is the same statement for Core. *Not tried.* Owner: "Check the strict inner interchange proof", ledger S125.
+## 4. Localisation
 
-*Waldhausen categories*, where only some arrows have cofibres: also not tried.
+*Added later the same day, **unread**.*
+
+**Setting.** B is stable, W is a class of arrows of B, C := B[W⁻¹] is stable and p : B → C is exact. A is the full sub-category of the b with p b ≡ 0, and W is the class of the arrows whose cofibre is in A. So A → B → C is a Verdier sequence. *Input:* every object of C is merely some p b, and homs are computed by fractions on either side (`monads-and-fractions.md` §5):
+```
+Hom_C(p b, p b′)  ≃  colim over (b′ → x) in W of Hom_B(b, x)  ≃  colim over (x → b) in W of Hom_B(x, b′).
+```
+
+> **Theorem 6.** |Span(A)| → |Span(B)| → |Span(C)| is a fibre sequence. So K(A) → K(B) → K(C) is one.
+
+**Step 1. Lifts of an object are a contractible choice.** For a finite category Z let B^Z_W be Fun(Z, B) with only the arrows that are in W at each point. For c in Core(C) let F_c be the fibre of B_W → Core(C) over c.
+
+> **Lemma 7.** |F_c| ≃ ⊤.
+
+*Proof.* F_c is merely inhabited. For b, b′ in F_c, the category of the objects x of F_c with b → x ← b′ is the family over (b′ → x) in W of the arrows b → x that lie over the given b ≅ b′ of C. By the first formula its |–| is the fibre of 1 : Hom_C(p b, p b′) over one arrow, so it is ⊤. So the diagonal of F_c is final, and |F_c| ≃ |F_c × F_c| ≃ |F_c| × |F_c| by the diagonal (`literature-rows-written-out.md` §5). So |F_c| is a proposition, and it is inhabited. ∎
+
+> **Lemma 8.** Let Z be a zigzag x₀ ← x₀₁ → x₁ ← … → x_m. Then |B^Z_W| ≃ Core Fun(Z, C).
+
+*Proof.* B^Z_W lies over the groupoid Core Fun(Z, C). So the claim is that the category F_d of lifts of a diagram d has |F_d| ≃ ⊤. Add the vertices of Z one at a time, from the left.
+- F_c is filtered (§1 of `filtered-colimits-finality-lax-adjoints.md`): completions of a span have a first one, the pushout, which stays over c. Dually it is cofiltered, by pullbacks.
+- *A new vertex at the end of an arrow x → y.* The lifts of x ← … → x with the new arrow, over the lifts F′ of the old part, are a contravariant fibration in the old lift. Its fibre at a lift b of x is the total object of the family y′ ↦ {arrows b → y′ over d(x → y)} over y′ in F_{d y}. As F_{d y} is filtered, its |–| does not change along y₀ ↓ F_{d y} → F_{d y}, for any y₀ in F_{d y}. By the first formula it is the fibre of Hom_C(p b, d y) over one arrow, so ⊤.
+- *A new vertex at the start of an arrow y → x.* The same with a covariant fibration and the second formula.
+- A fibration of either variance whose fibres have |–| ≃ ⊤ is an equivalence after |–|, by Theorem A. ∎
+
+**Step 2. A simplicial category.** Let B_n be the full sub-category of Fun([n], B) on the chains b₀ → … → b_n of arrows in W. It is stable. Restriction along maps of Δ is exact. So Span(B_•) is a family over Δᵒᵖ. This is Theorem 1b at T := Δ and the contravariant family of the B_n.
+
+> **Lemma 9.** The colimit over Δᵒᵖ of |Span(B_n)| is |Span(C)|, by p.
+
+*Proof.* For a category D, |D| is the colimit of the groupoids N_m D of chains of m arrows, as D is the localisation of the family of its chains with a chosen vertex (Theorem B of `reviews/objects-from-homs-check-2026-12-23.md` §3.2) and the vertices of a chain form a category with a last object. So the colimit in question is that over n and m of N_m Span(B_n), and the two may be exchanged.
+- N_m Span(B_n) is the core of the diagrams of shape Z_m in B_n, with Z_m the zigzag with m spans. A diagram of shape Z_m in B_n is a chain of n arrows of B^{Z_m}_W. So the colimit over n is |B^{Z_m}_W|.
+- By Lemma 8 this is Core Fun(Z_m, C) = N_m Span(C). It is natural in m: p preserves the pullbacks that compose spans, and arrows in W are stable under them.
+- The colimit over m is |Span(C)|. ∎
+
+**Step 3. Additivity at each n.** Put A_n := Fun([n−1], A), and A₀ := 0. The functors
+```
+B → B_n → A_n,       b ↦ the constant chain,        (b₀ → … → b_n) ↦ (b₁/b₀ → … → b_n/b₀)
+```
+form a split sequence, with r the evaluation at b₀ and j(a₁ → … → a_n) := (0 → a₁ → … → a_n). So by Corollary 5, |Span(B)| → |Span(B_n)| → |Span(A_n)| is a fibre sequence: it is one after Ω, the three are connected, and the second map is split. The Span(A_n) form a family over Δᵒᵖ too, with A_n as Waldhausen's S-construction, where the first face divides by a₁. The maps B_n → A_n respect it.
+
+**Step 4. Colimits over Δᵒᵖ.** Let Y_A be the colimit of the |Span(A_n)|. For θ in Δ the map from |Span(B_n)| to |Span(B_m)| is the identity of |Span(B)| on the fibres over the base points, since restriction keeps constant chains. As the |Span(A_n)| are connected, it is an equivalence on all fibres. So the |Span(B_n)| form a family of groupoids over the total object of the |Span(A_n)| in which every arrow acts by an equivalence. By (effective) at ≡ it extends over |–|, and by (universal) its total object is the colimit. With Lemma 9 this is a fibre sequence
+```
+|Span(B)|  →  |Span(C)|  →  Y_A .                                                        (1)
+```
+Now take B := A, so that C = 0 and |Span(0)| = ⊤. Then (1) says that **|Span(A)| → ⊤ → Y_A is a fibre sequence, that is |Span(A)| ≃ ΩY_A.** The inclusion A → B gives a map from this sequence to (1), with the identity on Y_A. So the fibre of |Span(B)| → |Span(C)|, which is ΩY_A by (1), is |Span(A)|, by the inclusion. ∎
+
+*Literature.* The use of the chains in W and the exchange of colimits are the route of the paper cited in §0. I saw its outline and not its details. Step 4 is written without it.
+
+*Karoubi sequences.* If A → B → C is exact only up to retracts, C is not the localisation, and objects of C need not lift. Not covered.
+
+## 4a. What is left
+
+*Waldhausen categories*, where only some arrows have cofibres. Not tried. Owner: "Check the strict inner interchange proof", ledger S125.
 
 ## 5. To be read
 
 1. Lemma 2, the comparison of the two groupoids of spans.
 2. Proposition 1, the use of Theorem B.
 3. The input that Span(C) is an object for every C with pullbacks.
+
+1 to 3 are read. Still to be read: §1a, above all steps 3 to 5 of Theorem 1b, and §4, above all Lemmas 7 and 8 and step 4.

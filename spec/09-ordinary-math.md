@@ -97,6 +97,8 @@ An arrow a : u → v of E is **cocartesian** if every arrow m out of u whose ima
 
 **Two variances.** In a *cartesian* fibration arrows are lifted at their target. It is obtained by reversing the cells above the maps (chapter 2, §2.7). Fib^+ and Fib^− denote the two.
 
+**Two sides.** A transformation between maps T → E is a multimap out of T and ⟦D¹⟧, with ⟦D¹⟧ after T or before it. The definition above uses the first kind throughout. With the second kind one gets the *mirror* definition. The two agree over a base whose 2-cells are all invertible. Over a base with directed 2-cells, a 2-cell f ⇒ g acts from the action of f to that of g on one side, and the other way on the other side. So there are four kinds of families over a 2-category: covariant or contravariant in arrows, and covariant or contravariant in 2-cells (`notes/descent-four-variances.md`).
+
 ### Descent
 
 **(effective)** (sheet §7). *Families over the pieces of a glued base, with a map between them over the overlap, glue to a family over the base whose restrictions are the given ones.* There are two cases.
@@ -104,6 +106,8 @@ An arrow a : u → v of E is **cocartesian** if every arrow m out of u whose ima
 - **→.** The base is the cylinder A ⊗ ⟦D¹⟧. Given are fibrations E₀ and E₁ over A, and any map h : E₀ → E₁ over A. The glued family is (A ⊗ ⟦D¹⟧) ×_A E₀, which is E₀ pulled back to the cylinder, with E₁ attached at the end 1 along h.
 
 The rule says that the glued map is a fibration, and that the maps from the given families into its restrictions are invertible.
+
+The rule holds for both sides. For the mirror kind of family the cylinder is ⟦D¹⟧ ⊗ A.
 
 *Example, →.* Let A be a point. A map of ω-categories h : E₀ → E₁ gives a fibration over the arrow ⟦D¹⟧, with fibres E₀ and E₁ and with transport h.
 
@@ -154,7 +158,7 @@ streams      (X;  hd : X → A;  tl : X → X)                     last
 
 *Why these conditions are right.* For a first structure to exist, one has to be able to form limits of structures, and for a last structure, colimits. An entry e : S(X) → X on each X_i gives one on lim X_i, by restricting along S. An entry e : (K, X ▸ F(X)) on each X_i gives one on colim X_i, since ⊗ with a fixed K preserves colimits.
 
-**Extending a carrier.** A last entry may also start from X.N. Here N → P is any map over Γ, and X → P an earlier entry. A point of X.N is a point x of X, a point of N, and an arrow of P between their images. The arrow may go from N to X, written N ↓ X, or from X to N, written X ↓ N.
+**Extending a carrier.** A last entry may also start from X.N. Here N → P is any map over Γ, and X → P an earlier entry. A point of X.N is a point x of X, a point of N, and an arrow of P between their images. The arrow may go from N to X, written N ↓ X, or from X to N, written X ↓ N. As a cell between maps out of the carrier it may stand in either gap.
 - *Examples.* For P a point this is A × X. For P a groupoid it is the pullback N ×_P X, since every arrow of P is invertible.
 - *Families.* Let N → P be a fibration. A map out of N ×_P X is the same as a map out of N ↓ X that inverts the lifts of N. So entries with source N ×_P X may be used as well (sheet §11, (ext)). They give functions between the members of a family.
 - *Other maps.* For a map N → P that is not a fibration, a source N ×_P X is refused. *Why:* the arrow 0 → 2 of [2] is a composite, and pulling back along {0 < 2} → [2] destroys the point 1 at which it is composed. So this pullback does not preserve colimits, and the last structure does not exist. In N ↓ X nothing is destroyed, because the arrow of P is part of the point.
@@ -301,7 +305,7 @@ A normalised oplax functor A ⇝ B is a substitution of A^lax in B, or equivalen
 
 **Which cells exist over A^lax.** Two parallel terms u and v can be joined in several different ways. *Example.* For three composable arrows there are two 2-cells from f ; g ; h to fgh, one through fg and one through gh, and a 3-cell between them. So a cell u → v is given with the set S of simplices that it uses. The condition on S is a finite linear equation, that the sum of the boundaries of the simplices in S is v − u. For each S that satisfies it there is a term **dcoh_S(u, v)**, made with relative coherence (chapter 5, §5.1).
 
-For an arbitrary category A and 2-categories as targets, the classifier is a first structure, with one entry for each kind of datum in Bénabou's definition, over the groupoids of chains in A (`notes/literature-rows-written-out.md` §3, unread). It covers monads (A the point) and enriched categories (A indiscrete). For ω-categories as targets no object former A ↦ A^lax is known.
+For an arbitrary category A one has to say what its objects are, by a map K → A from a groupoid, since lax functors do not respect equivalences of A. For 2-categories as targets the classifier is then a first structure, with one entry for each kind of datum in Bénabou's definition, over the groupoids of chains in A with objects in K (`notes/literature-rows-written-out.md` §3, unread). For K a set these are Bénabou's lax functors. With A the point it gives monads for K the point, and enriched categories with objects S for K a set S. The same object serves for targets of any dimension if associativity is to hold up to ≡, coherently. With directed associativity cells, as in A^lax above, there is a finite signature for each dimension n of the target, and no single object for all n is known.
 
 ## 9.9 Filling cells automatically
 

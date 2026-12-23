@@ -1,0 +1,126 @@
+# Descent in the four variances of fibration
+
+*2026-12-23, "Settle the kernel mark judgment", item G of S125 (`wanted-results-literature-compared.md` §6, rows D7 and J10). Argument level. Read once: `reviews/descent-four-variances-reading-2026-12-23.md` (holds, with repairs V-1 and V-2, made in §§1 and 6).*
+
+## 0. Answer
+
+| Question | Answer |
+|---|---|
+| What are the four variances in the kernel's terms? | Two independent choices. **v**: cocartesian or cartesian (Fib^+ or Fib^−), which side of the arrow the lift is on. **w**: which side of ⊗ the comma's cylinder is on. The kernel's comma T E := E ×_X [⟦D¹⟧, X] uses the cylinder – ⊗ ⟦D¹⟧ (w = ◁). The mirror comma uses ⟦D¹⟧ ⊗ – (w = ▷). Over a 2-category with (∞,1)-categories as fibres, w = ◁ gives the families covariant in 2-cells and w = ▷ those contravariant in 2-cells (§1) |
+| Which does the kernel have? | Both v at w = ◁: Fib^+ and Fib^−, descent assumed for Fib^+ and derived for Fib^− (`descent-is-effectivity.md` §5). The two missing ones of D7 are **both v at w = ▷** |
+| Can their descent be derived from (effective) as it stands? | **Not by any known route.** Every internal construction (Π(–, Z), D, base change, the classifier, gluing) keeps w. Only the mirror M changes w, and M is not a symmetry of the kernel, because (effective) is its one one-sided rule (§2) |
+| Is it one question or two? | **One.** At w = ▷ the two signs are related as they are at w = ◁: the mirror of §5 of `descent-is-effectivity.md` gives the cartesian one from the cocartesian one. So the question is (effective) at w = ▷ alone. It is the mirror question of `kernel-soundness.md` S.3 and the L = ⊤ case of `descent-in-any-gap.md` |
+| A separating model? | **None found.** The standard model satisfies both sides. A separating model has to satisfy every rule of the kernel and break mirror descent, so it is not mirror-symmetric. §4 says what it would have to look like |
+| Can (effective) be stated once with every variance a case? | **Yes:** (effective_w) for w ∈ {◁, ▷}, the cylinder on the comma's side. That is one rule schema, like the sign v in (universal). It is closed under D and under M, so the kernel becomes closed under all four dualities. Every variance is a case: v by §5, w by the schema (§3) |
+| Recommendation | State (effective) for both w. By standard 14 the addition has to give wanted results: it gives D7 and J10 in all four variances, and it removes the only asymmetry of the kernel. It is not a rule per variance: v stays derived. The decision belongs to "Make the kernel uniform in CaTT style" (§5) |
+
+## 1. The four variances
+
+**The two choices.** A family over X is (E, p) with lifts, and two things are chosen in its definition (kernel sheet §7).
+- **v, the side of the arrow.** Fib^+ lifts an arrow f out of p(e) to an arrow out of e. Fib^− lifts an arrow into p(e) to an arrow into e. Fib^− uses X ↓ p in place of E ×_X [⟦D¹⟧, X], and all its cells are reversed. It is the D-image of Fib^+ (`kernel-duality.md` §2.3).
+- **w, the side of ⊗.** The cotensor [⟦D¹⟧, X] is right adjoint to – ⊗ ⟦D¹⟧. A cell between maps T → E is a map T ⊗ ⟦D¹⟧ → E, in the last gap, and the cocartesian condition L(v) → R(a) is said with such cells. Write w = ◁ for this choice. The *mirror* choice w = ▷ uses ⟦D¹⟧ ⊗ – throughout: the cotensor right adjoint to ⟦D¹⟧ ⊗ –, and cells D¹ ⊗ T → E in the first gap. Both are definitions in the kernel's language, since the residuals A\– and –/A both exist (`kernel-soundness.md` S.3).
+
+**The dictionary with [GHL-fib].** Read the variances by the free families, whose fibres are homs.
+- x ↓ B → B (w = ◁, v = +), fibre Hom(x, c) over c. It is covariant in arrows, and in 2-cells: a 2-cell α : f ⇒ g gives f ∘ – ⇒ g ∘ –.
+- B ↓ x → B (w = ◁, v = −), fibre Hom(c, x). Contravariant in arrows, covariant in 2-cells: – ∘ f ⇒ – ∘ g.
+
+So at w = ◁ both signs are covariant in 2-cells. These are the functors B → Cat and B^op → Cat of [GHL-fib] Thm 1. The mirror M is the duality co of Ara–Maltsiniotis, which reverses the cells of every even dimension, keeps arrows, and reverses the order of ⊗: (A ⊗ B)^co ≅ B^co ⊗ A^co, while (A ⊗ B)^op ≅ B^op ⊗ A^op and (A ⊗ B)° ≅ A° ⊗ B°. So D = ° changes v and keeps w, M changes w, and op = D ∘ M. *[V-1: an earlier version said "co at dimension 2". Reversing dimension 2 alone does not interact with ⊗.]* M sends a family at w = ◁ over B^co to a family at w = ▷ over B. So at w = ▷ the families are B^co → Cat and B^coop → Cat: **the two missing variances of D7 are exactly w = ▷.**
+
+**Over a 1-dimensional base the choice of w is invisible.** If X has only invertible cells above dimension 1, lax and oplax squares into X are the same, so the two cotensors of X agree. A family over the point or over ⟦D¹⟧ is the same thing at both w: over ⟦D¹⟧ the total space is ⟦D¹⟧ × E₀ ⊔_{E₀} E₁ either way, because the naturality squares of lifts are invertible. The difference first appears over a base with a 2-cell, and among the bases of descent that is the cylinder A ⊗ ⟦D¹⟧ on an A with an arrow, first the square ⟦D¹⟧ ⊗ ⟦D¹⟧.
+
+**A correction to `kernel-soundness.md` S.3, item 1.** It counts the variances by the automorphisms of Cat_ω, with A ↦ A^op and A ↦ A^co among them, and concludes that the mirror gives "no new variance". But op and co reverse ⊗, so they exchange lax and oplax transformations. Write [A, B]_◁ and [A, B]_▷ for the two function objects, with maps X → [A, B]_◁ the maps X ⊗ A → B, and maps X → [A, B]_▷ the maps A ⊗ X → B. Then
+
+    maps X → [A, B]_▷  =  maps A ⊗ X → B  =  maps X^op ⊗ A^op → B^op  =  maps X → ([A^op, B^op]_◁)^op.
+
+So op is an equivalence from Cat_ω with oplax cells to Cat_ω with lax cells and its homs reversed. It is not an automorphism of Cat_ω with lax cells. Only the identity and ° are (as `dj-over-l.md` says of the dualities that keep the variances). Consequences:
+- Over a 2-category the conclusion of S.3 still holds in the model, by fibrewise °: [A, B]_◁ ≃ ([A°, B°]_◁)°, so A ↦ A° moves the 2-cell variance and keeps w. A family at w = ▷ over a 2-category is a family at w = ◁ with its fibres dualised. With (∞,1)-categories as fibres this is A ↦ A^op, and it is how [GHL-fib]'s four variances reduce to two. But fibrewise ° is not a kernel construction: the kernel has no internal duality of objects (`kernel-duality.md` §4.3, route 2). With fibres in a small family, the classifier gives it, as S.3 says.
+- Over bases of dimension 3 or more the families at w = ▷ are not in the orbit of the kernel's: ° reverses the cells of every dimension ≥ 2 of the base, and M those of even dimension. So w = ▷ is new there, also in the model.
+
+## 2. Why no derivation is known
+
+**Everything internal keeps w.** Go through what the kernel can do to a family.
+- *Base change, composites, the free family, transport, gluing at either type:* the cotensor of the result is the one of the input.
+- *D:* it keeps the order of ⊗ (it keeps gaps, `reviews/self-duality-new-rules-check-2026-12-23.md` A1), so it changes v and keeps w.
+- *Functions out of a family,* Π(E, Z) (`descent-is-effectivity.md` §1): it changes v and keeps w. That is what §5 there uses, and both of its ends are at w = ◁.
+- *The classifier:* only for fibres in a small family. Then every variance glues, since a family is a map into the classifying object. That is not descent for families in general.
+
+The only operation that changes w is the mirror M. M is a meta-operation, like D. It sends every rule of the kernel to a rule of the kernel *except* (effective) (`kernel-soundness.md` S.3, "Where the syntax is one-sided"). So the M-image of a derivation that uses (effective) uses the mirror of (effective), and M transfers nothing.
+
+**At w = ▷ the two signs are one question.** §5 of `descent-is-effectivity.md` derives (effective)⁻ from (effective)⁺ with (DESC-maps)⁺ and Π. Its M-image derives (effective)⁻ at w = ▷ from (effective)⁺ at w = ▷, because the rest of the proof uses no rule outside the M-closed part. So D7's two variances need one statement, (effective)⁺ at w = ▷.
+
+**What descent at w = ▷ says, along which cylinder.** At w = ◁ the rule glues along A ⊗ ⟦D¹⟧, and the datum h is a map over A, which is a lax transformation (Loubaton 4.1.3.28). The matching statement at w = ▷ glues along ⟦D¹⟧ ⊗ A, with h again any map over A. That is the M-image.
+- *Along the kernel's cylinder A ⊗ ⟦D¹⟧,* a family at w = ▷ is in the model an oplax transformation, which is not a map of total spaces at w = ▷. This is the mixed case: the L = ⊤ case of the gap rule in `descent-in-any-gap.md` §1, seen through M.
+- *For cellular A it is derived from the matching rule.* The M-image of `descent-in-any-gap.md` §2 builds A ⊗ ⟦D¹⟧ from cylinders ⟦D¹⟧ ⊗ Y and pushouts, cell by cell. Example: ⟦D¹⟧ ⊗ ⟦D¹⟧ is the cylinder on ⟦D¹⟧ on either side.
+- *For a variable A along A ⊗ ⟦D¹⟧* there is no finite datum (the open question of `descent-in-any-gap.md` §4). D7 and J10 do not need it if each variance is glued along the cylinder on its own side, which is how §3 states it.
+
+## 3. One statement for all variances
+
+```
+(effective_w)   w ∈ {◁, ▷}.   At ≡: as now, with Fib^+_w on the pieces.
+                At →: S := A ⊗ ⟦D¹⟧ (w = ◁) or ⟦D¹⟧ ⊗ A (w = ▷),
+                      E₀, E₁ : Fib^+_w(A), any map h : E₀ → E₁ over A,
+                      G_→(h) := P_w(h), with the cylinder on the side of w
+                ⟹  the same type as now
+```
+- w = ◁ is the present rule, and w = ▷ is its M-image. So the schema is closed under M, and also under D, because D keeps w. With it the kernel is closed under all four dualities, as the pasting rule already is.
+- **Every variance is a case.** The sign v is derived at each w by §5 of `descent-is-effectivity.md` and its mirror. (universal), (C2), (glue-tr), (DESC) and (DESC-maps) are derived at each w by their present proofs and their M-images. So there is one rule schema for four variances, not a rule per variance.
+- **Arity.** The same as now, with the cylinder written on the other side. The checker already has both residuals and cells in every gap, so nothing new is needed to state it.
+- **What it gives.** D7: descent for all four variances, over the bases each glues along. J10, at the strength the kernel has for its own variance (the Grothendieck construction over graphs, and with the mirror of `descent-in-any-gap.md` §2 over cellular bases glued along either cylinder). With it, the mirror question of S.3 is closed. What stays open is only the inner gaps, L and R both nonempty, with no finite datum (`descent-in-any-gap.md` §4).
+
+## 4. What a separating model would have to be
+
+A model separates the two sides if it satisfies every rule of the kernel, including (effective) at w = ◁, and fails it at w = ▷.
+- The standard model (ω-categories with the Gray tensor) satisfies both, by straightening on either side (Loubaton Thm 4.1.4.2, and its image under co).
+- If C is a model, the mirror C^M (the same objects, with A ⊗^M B := B ⊗ A) is a model of the mirrored kernel. So C separates exactly when C and C^M differ on descent. In particular a separating model is not equivalent to its own mirror.
+- I know of no such model. I did not search the literature for one.
+
+By standard 1 that is no reason against the schema. By standard 14 the schema is judged by what it gives, and that is §3's list, whether or not it is derivable. If a derivation exists, the schema costs nothing. If not, w = ▷ is the assumption that D7 and J10 need.
+
+## 5. Recommendation and open items
+
+- **Adopt (effective_w) for both w** when the final form of descent is decided. That decision already lies with "Make the kernel uniform in CaTT style" (`descent-in-any-gap.md`, Open items). This note is its input for the mirror.
+- **Do not add a rule per variance.** The sign is derived. Only w needs the schema.
+- **S.3 item 1 is corrected** by §1: op and co are not automorphisms of Cat_ω with lax cells, and over bases of dimension ≥ 3 the mirror families are a new variance.
+
+| Item | Owner |
+|---|---|
+| A reading of §§1–3 | **done**, `reviews/descent-four-variances-reading-2026-12-23.md` |
+| V-2: the source X.N at both sides (§6) | this thread: stated in §6; the sheet change goes with the decision below |
+| Decide whether descent, and with it the source X.N and (ext), are stated for both w | "Make the kernel uniform in CaTT style" |
+| A derivation of (effective) at w = ▷ from the kernel, or a separating model (§4) | this thread, still open. No route is known |
+| A reading of §7 (V-3, V-5) | this thread asks the coordinator for a reader |
+| The mirror of the coherence rule | "Find what was smuggled into the kernel" |
+
+## 6. After the reading: the source X.N, and the separating model again
+
+**V-2, checked against today's sheet.** The reading says that closure under M also needs the source X.N at both sides, because the clause took N in Fib at one side. Since PR 3679 the sheet (§5, "X.N") starts an entry from N ↓ X or X ↓ N along any map n : N → P, with no Fib condition. So half of V-2 is met: the clause no longer names Fib.
+- **The other half is not.** In N ↓ X the arrow r : a ; n → b ; x is a cell between maps W → P, so it is a map W ⊗ ⟦D¹⟧ → P, in the last gap. N ↓ X and X ↓ N differ in the direction of r, which is the sign v, not the side w. M sends N ↓ X to the lax pullback whose cell is ⟦D¹⟧ ⊗ W → P, in the first gap, and the sheet does not list it.
+- *(ext)* (§11 of the sheet) turns an entry from N ↓ X into one from N ×_P X when N → P is a cocartesian fibration, and X ↓ N for a cartesian one. Both are at w = ◁. Its mirror is the same statement for fibrations at w = ▷ with the mirrored commas.
+- **The repair.** Read X.N as one of four lax pullbacks: the two directions of r, each with r in the last or the first gap. Over a groupoid P the four agree. (ext) is read at both w, with the proof mirrored, which needs nothing new once (effective_w) is a schema. So V-2 is a change of text in the clause, not a new rule, and it belongs with the decision of §5. `descent-two-sides-judged.md` §3 reaches the same point for X.N.
+
+**The separating model, by the reading's restatement.** K ⊬ (effective)_▷ exactly when some model C of K has a mirror C^M that fails (effective)_◁, that is, C fails descent along ⟦D¹⟧ ⊗ A while it has it along A ⊗ ⟦D¹⟧. This rules out every model I know:
+- Any model with an anti-monoidal involution, an equivalence C ≃ C^M, satisfies both sides. Ω-categories with the Gray tensor have one, co. So do n-categories, (∞,n)-categories and groupoids with the restricted tensor, since co preserves each of those classes.
+- So a separating C has to be built from a tensor with no such involution: for example a reflective subcategory of ω-categories closed under A ↦ A ⊗ ⟦D¹⟧ and not under A ↦ ⟦D¹⟧ ⊗ A, or a skew-monoidal variant of the Gray tensor. For such a C one would still have to check every rule of K, and the residuals on both sides and the pasting rule in every gap are strong constraints. I have not found one that passes.
+- This is a question about the kernel's own rules, so it cannot be posed to an outside researcher without stating the whole kernel. It stays here, owned by this thread.
+
+## 7. The mirror of (cells), (img), `grpd_k` and `trunc n` (V-3, V-5)
+
+*At the coordinator's request, after the second reading (V-3 to V-5). Argument level, unread.* These four have one-sided definitions in their types: the disks D are built with a cell after the object, and Img and `grpd_k` use the cotensor at ◁. Their mirror images follow from the present forms and Lemma 3 of `literature-rows-written-out.md` §1. No new rule is needed.
+
+**V-3a. The mirror disks are the disks.** Let D^M be D with its cell c in the gap before the object, so that D^M_{n+1} is ⟦D¹⟧ ⊗ D^M_n with ⟦D¹⟧ ⊗ ∂D^M_n collapsed.
+1. *A map.* Lemma 3 says that D_{n+1} is the quotient of ⟦D¹⟧ ⊗ D_n by the same collapse, by a map of families over ℕ. So D with that map is a structure of the mirror signature, and the first structure D^M has a morphism r : D^M → D over ℕ. It is the identity at 0 and keeps a, s, t.
+2. *It is invertible at every n.* The locus over ℕ where r is invertible is a monic family. It contains 0. If it contains n, it contains n + 1, because r at n + 1 is the quotient of ⟦D¹⟧ ⊗ (r at n) followed by the map of Lemma 3, and both are invertible. ℕ is the first object with 0 and suc, so the locus is all of ℕ.
+3. Since r keeps s and t, it keeps the boundaries ∂D. So r is an equivalence of the families of disks with their boundaries.
+
+**V-3b. (cells) at ▷.** Cell^M(X) := Core([D^M, X]) is equivalent to Cell(X) by restriction along r, naturally in X. So "Inv(Cell^M(f)) ⟹ Inv(f)", the mirror of (cells), is (cells) after this equivalence.
+
+**V-3c. (img) at ▷.** Img uses the cotensor at ◁ to say that X → L is fully faithful. At ▷ the comparison is the one for the cotensor at ▷.
+1. *The two hom objects have the same cells.* A k-cell of the hom at ◁ from x to y is a map out of ⟦D¹⟧-after-D_k with its two ends collapsed to x and y. That is a (k+1)-cell of X, by the definition of D. At ▷ it is a map out of ⟦D¹⟧-before-D_k with the same collapse. That is again a (k+1)-cell of X, by Lemma 3. With parameters, over X × X, this gives Cell(Hom^◁) ≃ Cell(Hom^▷), compatible with the maps to L's homs.
+2. *Full faithfulness is the same at both sides.* By (cells), the comparison at ◁ is invertible iff it is on Cell, and by step 1 that holds iff the comparison at ▷ is invertible on Cell. By (cells) again, that holds iff it is invertible.
+3. So the two signatures of Img have the same structures, since their extra data are properties that coincide by step 2. Their first objects agree: Img^M(g) ≃ Img(g) over L. The mirror of (img) is (img) after this equivalence.
+
+**V-5. The one-sided forms of `grpd_k` and `trunc n` agree.**
+- *`grpd_k`* is Inv(ev_k), for the universal level-k cell. At ▷ the universal level-k cell is a map out of the mirror disk. By V-3a it is the same cell of X, since r is the identity on the boundary. Whether a cell is invertible does not depend on the side: inverse data are cells of type ≡, and these stand in no gap. So the two data are equivalent. For k = 1 this is the groupoid case that `groupoid-on-the-right.md` already treats.
+- *`trunc n`* is about δ_n : C_mC → P_{n+2}(C), and both are built from the disks and their boundaries. By V-3a, replacing D by D^M gives equivalent objects and the same δ_n. So the two forms of the datum are equivalent.
+
+**What is left of closure under M.** With §§3 and 6, V-3 and V-5, every clause of the sheet has its mirror as a rule or a derived one, except one step that has not been re-derived. That step is the coherence rule: its interchanger has one direction, and closure needs SC to order the factors by gap, so that the mirrored interchanger is the oplax one for cells in the first gap. "Find what was smuggled into the kernel" is checking it.

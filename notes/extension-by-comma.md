@@ -1,6 +1,6 @@
 # The extended carrier X.N without fibrations, and exponentiable functors
 
-*2026-12-23, ledger S126. By "Make the kernel uniform in CaTT style", after `wanted-results-literature-compared.md` §2.3 (row B30). Argument level. **§§1 and 2 are read and hold** (`reviews/extension-by-comma-check-2026-12-23.md`), and the clause of §1 is on the sheet, §6, with §2 as (ext) in §11. In what follows "now" and "the present clause" mean the sheet before that change. §3 is read and holds given the lemma on initial functors. That lemma is Theorem 7 of `literature-rows-written-out.md`, unread. f ; g is f first.*
+*2026-12-23, ledger S126. By "Make the kernel uniform in CaTT style", after `wanted-results-literature-compared.md` §2.3 (row B30). Argument level. **§§1 and 2 are read and hold** (`reviews/extension-by-comma-check-2026-12-23.md`), and the clause of §1 is on the sheet, §6, with §2 as (ext) in §11. In what follows "now" and "the present clause" mean the sheet before that change. §3 is read and holds given the lemma on initial functors. That lemma is Theorem 7 of `literature-rows-written-out.md`, read and right (`reviews/initial-functors-and-quillen-check-2026-12-23.md`). f ; g is f first.*
 
 ## 0. Result
 
@@ -117,7 +117,7 @@ Let p : U → B be a functor of (∞,1)-categories and C an (∞,1)-category. Wa
 
 > **Lemma (initial functors).** If every comma i ↓ n becomes ⊤ when its arrows are inverted, then restriction along i is an equivalence on the sections of a family of groupoids over N.
 
-*Proof.* This is Theorem 7 of `literature-rows-written-out.md` §5, with a parameter on the left. (I had written the same proof here. That note has it as a result of its own, so there is one proof, and it is to be read there.) ∎
+*Proof.* This is Theorem 7 of `literature-rows-written-out.md` §5, with a parameter that is a groupoid: each use here is at a point (w, u, f), and step 4 compares at points (W-2 of `reviews/initial-functors-and-quillen-check-2026-12-23.md`, which reads it: holds). (I had written the same proof here. That note has it as a result of its own, so there is one proof, and it is to be read there.) ∎
 
 *Where it applies.* The limit over N of the groupoids C(c, G(w′, u′)) is the object of sections of the family over N with these fibres. C is an (∞,1)-category, so they are groupoids. A map of functors is tested at the points of Core. The lemma uses Proposition B′, so descent at →, which the classifier uses already.
 

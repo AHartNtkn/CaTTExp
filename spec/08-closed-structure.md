@@ -72,7 +72,7 @@ A context is read as a tree from its entries, and any order of the entries is al
 
 **The side condition** is that of chapter 2, with this total cell: a type is accepted if its two sides are the source and the target of the total cell, or if they have the same value and both use every variable. It is decided in the same way. Over a tree the value of a map is the tree that one gets by grafting. A vertex without cells counts as a vertex whose shape is a point.
 
-*With one input,* a tree is a chain, all cells stand in the last gap, and this is the rule of chapter 2.
+*With one input,* a tree is a chain. If its cells stand in the last gap, this is the rule of chapter 2. If they stand in the first gap, the word lists the shapes in the opposite order, so the interchanger of α and β points the other way: from "α first" to "β first". The mirror (§8.7) exchanges the two (`notes/reviews/coherence-rule-mirror-check-2026-12-23.md`).
 
 **What it gives.** f ∘ ⟪L, g, R⟫ is notation for the composite of f and g. Its associativity, its units, the interchange of g and g′ in different inputs of f, and all higher coherences between these, are coherences over trees.
 

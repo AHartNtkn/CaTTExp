@@ -1,6 +1,6 @@
 # (G-abs) for families of sets: check, and what happens one level up
 
-*2026-12-23, "Verify the repaired inner interchange proof", at the coordinator's request. Object: Proposition 2 of `g-abs-germ-separation-check-2026-12-23.md` §5. By hand, argument level. §§2–4 below are new and unchecked. Only Proposition 2, and the truncated case of (W) in `g-abs-uses.md` §7, were checked here.*
+*2026-12-23, "Verify the repaired inner interchange proof", at the coordinator's request. Object: Proposition 2 of `g-abs-germ-separation-check-2026-12-23.md` §5. By hand, argument level. §§2–4 below are new. They were read by "Find unbiased rules for the kernel" the same day: Theorem 1, Corollary 2, Proposition 3 and the example hold; the paragraph on loops with a centre is a heuristic, not a proof. The question of §4 is answered in the negative by a model that is not an ∞-topos (`../g-abs-one-type-fibres.md` §3, unchecked). Only Proposition 2, and the truncated case of (W) in `g-abs-uses.md` §7, were checked here.*
 
 ## 0. Result
 
@@ -67,6 +67,6 @@ Let P := G × Bℤ/2. A term over G is then t(g) : ⊤ → Bℤ/2. Let D_g be th
 
 | Item | Owner |
 |---|---|
-| Reading of §§2–4 | "Find unbiased rules for the kernel" (owner of the case n ≥ 1) |
-| The question of §4: derivation or countermodel | "Find unbiased rules for the kernel" |
+| ~~Reading of §§2–4~~ | done, no gap |
+| ~~The question of §4: derivation or countermodel~~ | countermodel: `../g-abs-one-type-fibres.md` §3 (unchecked) |
 | Admissibility, with the internal hom as the first case | "Check the strict inner interchange proof" (`g-abs-uses.md` §8 (b)) |

@@ -40,6 +40,13 @@ Let G := ℕ, a constant set. Let A := ℤ/2 and let e_n ∈ H²(S²_n; A) be th
 
 Both ℕ and P are groupoids, and the fibres of P → ℕ are 1-types. ∎
 
+*A double cover given at points.* This is the smallest open case of `reviews/g-abs-families-of-sets-check-2026-12-23.md` §4: P := G × Bℤ/2, and t(g) : ⊤ → Bℤ/2. It fails in the same model. Take the groupoid G := ∐_n P_n, with P_n as above.
+- At points, Γ G ≃ ∐_n Bℤ/2. Let t be the identity of Bℤ/2 on each summand, so t is not trivial on the loops of any P_n.
+- Let f : G → Bℤ/2 be a map at stage j, and let n ≥ j. Restrict to Spaces/S²_n. There P_n is the space over S²_n with fibre Bℤ/2 and class e_n. In its homotopy sequence, π₂(S²) → π₁(Bℤ/2) = ℤ/2 is onto, so this space is simply connected. Hence f is trivial on it, and on its fibre Bℤ/2.
+- So f g ≅ t(g) fails on P_n. A map G → Bℤ/2 exists, but none agrees with t. ∎
+
+So a double cover of a groupoid that is given at a generic point need not be the fibre of an object over it, as far as the other rules go.
+
 *Agreement with what is known.*
 - With sets in place of K(A, 1) the example disappears, since sets are constant. This is Proposition 2.
 - The proposition in `reviews/g-abs-uses-s6-check-2026-12-23.md` §2 does not apply. 𝒳 is not an ∞-topos: ℕ is not the coproduct of its points in 𝒳, although it is at each stage.
@@ -63,4 +70,5 @@ So no derivation of (G-abs) for 1-types is uniform in t. The model has dependent
 | Item | Owner |
 |---|---|
 | Is (G-abs) admissible, i.e. does every t(g) that the kernel can write come from a map? | "Check the strict inner interchange proof" (item (b) of `g-abs-uses.md` §8) |
+| ~~The question on double covers~~ | answered in §3: refuted by the model |
 | Independent check of this note | requested from the coordinator |

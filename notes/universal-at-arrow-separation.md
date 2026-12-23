@@ -62,3 +62,12 @@ So the question is sharp: **is θ_w invertible?** Equivalently, are maps out of 
 |---|---|
 | Is θ_w invertible from the rules? (§3) | "Ask researchers for the smallest kernel", with this thread |
 | A model breaking density with a non-invertible θ_w (§4) | this thread |
+
+## 6. The smallest case, A = ⊤, and a correction
+
+*Same night, after `what-could-still-go.md` §3a (PR 3337).*
+
+- At A = ⊤, (H) is (arr): Hom_I(0, 1) ≃ ⊤. A separating model can therefore be looked for already at I. There Hom_I(0, 1) would be an object, not ⊤, in which c is both first and last, through the cells w → j(w) = c and back.
+- This is the shape that `reviews/descent-comparison-form-directed-check-2026-12-23.md` §5 met: the two lax cells make c a retract of every u, with an idempotent λ_u κ_u on u. So c is a **zero object** of Hom_I(0, 1), and that does not make Hom_I(0, 1) contractible. The smallest candidate hom is the category with objects c and w, arrows c → w and w → c, and the composite on w an idempotent e ≠ 1.
+- **Correction.** I told "Ask researchers for the smallest kernel" that (lift) at arrows and Yoneda give Hom_I(0, 1) ≃ ⊤, by the section s : I → 0 ↓ I with s ∘ π ≅ 1. That argument needs s to be a map of fibrations, that is, s(w) to be a lift for **every** arrow w of I. We know s only at c, so this assumes (arr). **Withdrawn.** What survives is the existence of s, and with it the cell θ of §3 at A = ⊤.
+- *Why such a model cannot sit inside Cat_ω with the standard reading.* There (shape) makes ⟦D¹⟧ the walking arrow, so Hom_I(0, 1) = ⊤. A model would need a non-standard notion of arrow, and a reflective subcategory with I′ → I as its reflection gives nothing new. So §4 stands: the model has to break density.

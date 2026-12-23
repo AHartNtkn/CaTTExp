@@ -1,6 +1,6 @@
 # Universality at ≡ is a last structure
 
-*2026-12-23, ledger S115. By "Ask researchers for the smallest kernel". Found while comparing the researchers' answer with our descent rules (`smallest-type-theory-comparison.md` §3.2). Argument level, **read, right and not circular** (PR 3329). For the sheet with (universal) and (effective) in §7.*
+*2026-12-23, ledger S115. By "Ask researchers for the smallest kernel". Found while comparing the researchers' answer with our descent rules (`smallest-type-theory-comparison.md` §3.2). Argument level, **read, right and not circular** (`reviews/universality-from-last-structures-check-2026-12-23.md`). For the sheet with (universal) and (effective) in §7.*
 
 ## 0. Result
 
@@ -30,6 +30,8 @@ Nothing depends on the variance, since N → P may have either.
 
 ## 2. Why it does not reach →
 
+> **2026-12-23: it does reach →,** with (A ⊗ I) ×_A E₀ for the cylinder (`descent-is-effectivity.md` §§1, 2, unread). The step missing below is that Π_Z → S is a fibration of the other variance. By its lifts, an arrow over the generating cell is a vertical arrow, which is a map out of (A ⊗ I) ×_A E₀.
+
 For S = A ⊗ I the same steps describe maps E → Z as arrows A ⊗ I → Π_Z over the generating cell. By the definition of Π_Z such an arrow is a map out of E ×_S (A ⊗ I), which is E again. So nothing is gained: S is presented here by one cell, and the question is what a fibration over that cell looks like.
 
 ## 3. Judgment by standard 14
@@ -38,7 +40,7 @@ For S = A ⊗ I the same steps describe maps E → Z as arrows A ⊗ I → Π_Z 
 - It moves no assumption: the entry N ×_P X is on the sheet for its own results (functions between the members of a family, classifiers). Its soundness rests on the theorem that base change along a fibration preserves colimits, which is also the reason (universal) at ≡ is true.
 - *A warning in the other direction.* Someone who wants to remove the entry N ×_P X for general P has to put (universal) at ≡ back.
 
-## 4. Checked (PR 3329)
+## 4. Checked (`reviews/universality-from-last-structures-check-2026-12-23.md`)
 
 Both points hold. The same proof is in `equivalences-without-directed-descent.md` §3.
 

@@ -7,7 +7,7 @@
      d_ctx E [] (d_ctx G [] (d_sub g ..)), is none), the rows are those of Core/Structures.v and
      [st_natural] applies: [structure_natural_plain].
    - At an index with data, d_ctx E₀ [] (d_ctx D [] rest): the computed data are
-     fixed by unfolding ([kfixed_all], [grades_fixed]), so the pairs that pass stay
+     fixed by unfolding ([kfixed_all], [datum_fixed], at every grade), so the pairs that pass stay
      data and [data_ok] holds at the unfolded index ([map_data_ok]). No entry of D
      is a carrier or an operation from a variable ([data_entry]), so the entry x : X → P
      of an extended source N ↓ X is never in D, and the constructions of Core/Structures.v at an
@@ -17,7 +17,8 @@
      [structure_natural_data].
    - [structures_natural]: both together, for every structure head. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Registry Core.Kernel Core.ShapeNatural Core.ProductsNatural Core.MultimapNatural.
+From CaTTExp Require Core.ContractDualSide Core.ContractDuality.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Registry Core.Kernel Core.ShapeNatural Core.ProductsNatural Core.Cells Core.CellsTyped Core.ContractInduction Core.ContractInverse Core.CarrierDataRows Core.MultimapNatural.
 Import ListNotations.
 
 (* Over E = E₀ ++ D, where no entry of D is a carrier or an operation from a variable, the
@@ -208,9 +209,147 @@ Proof.
   - change (d_tm (map_tm m t) (map_data m d) = d_tm t d). now rewrite H, H0.
   - change (d_sub (map_sub m s) (map_data m d) = d_sub s d). now rewrite H, H0.
 Qed.
-(* The computed data are fixed, at any carrier and level *)
-Lemma grades_fixed first x l : forallb (forallb kfixed_ty) (grades_for structure rule first (var x) l) = true.
-Proof. destruct first; vm_compute; reflexivity. Qed.
+(* The data of every grade are fixed by unfolding. Their formers are the rows of
+   Core/CarrierDataRows.v at the k-globe and its parallel pairs, coherences of CaTT,
+   and |c| (arrow_of), whose index is that of a typed term ([arrow_settled]). *)
+Lemma kf_ghom p : kfixed_ty (ghom (K := H) p) = true. Proof. induction p as [|p IH]; [reflexivity|]. cbn [ghom kfixed_ty kfixed_tm]. now rewrite IH. Qed.
+Lemma kf_fold (As : list (Ty H)) (G : Ctx H) : kfixed_ctx G = true -> forallb kfixed_ty As = true -> kfixed_ctx (fold_left extend As G) = true.
+Proof. revert G. induction As as [|A As IH]; intros G g h; [exact g|]. cbn [forallb] in h. apply andb_true_iff in h as [a h]. cbn [fold_left]. apply IH; [cbn [kfixed_ctx]; now rewrite g, a|exact h]. Qed.
+Lemma kf_cxs (As : list (Ty H)) : forallb kfixed_ty As = true -> kfixed_ctx (cxs As) = true. Proof. apply kf_fold. reflexivity. Qed.
+Lemma kf_gpre j : forallb kfixed_ty (gpre (K := H) j) = true.
+Proof. apply forallb_forall. intros A h. destruct (in_gpre j A h) as [->|[p ->]]; [reflexivity|apply kf_ghom]. Qed.
+Lemma kf_globe k : kfixed_ctx (Eglobe (K := H) k) = true.
+Proof. apply kf_cxs. rewrite forallb_app, kf_gpre. cbn [forallb]. now rewrite kf_ghom. Qed.
+Lemma kf_par j : kfixed_ctx (Epar (K := H) j) = true. Proof. apply kf_cxs, kf_gpre. Qed.
+Lemma kf_sbs_fold (ts : list (Tm H)) s : kfixed_sub s = true -> forallb kfixed_tm ts = true -> kfixed_sub (fold_left (@sub_extend H) ts s) = true.
+Proof. revert s. induction ts as [|t ts IH]; intros s g h; [exact g|]. cbn [forallb] in h. apply andb_true_iff in h as [a h]. cbn [fold_left]. apply IH; [cbn [kfixed_sub]; now rewrite g, a|exact h]. Qed.
+Lemma kf_sbs (ts : list (Tm H)) : forallb kfixed_tm ts = true -> kfixed_sub (sbs ts) = true. Proof. apply kf_sbs_fold. reflexivity. Qed.
+Lemma sbs_len_fold (ts : list (Tm H)) s : sub_len (fold_left (@sub_extend H) ts s) = sub_len s + length ts.
+Proof. revert s. induction ts as [|t ts IH]; intros s; cbn; [lia|]. rewrite IH. cbn. lia. Qed.
+Lemma sbs_len (ts : list (Tm H)) : sub_len (sbs ts) = length ts. Proof. unfold sbs. now rewrite sbs_len_fold. Qed.
+Lemma kf_lookup (s : Sub H) i : kfixed_sub s = true -> kfixed_tm (sub_lookup s i) = true.
+Proof. induction s as [|s IH t]; cbn [kfixed_sub sub_lookup]; [reflexivity|]. intros h. apply andb_true_iff in h as [a b]. destruct (Nat.eqb i (sub_len s)); auto. Qed.
+Lemma kf_subst_ghom p (s : Sub H) : kfixed_sub s = true -> kfixed_ty (subst_ty (ghom p) s) = true.
+Proof. intros h. induction p as [|p IH]; cbn [ghom subst_ty subst_tm ar2 kfixed_ty]; rewrite ?IH, !kf_lookup by exact h; reflexivity. Qed.
+Lemma kf_sphere (A : Ty H) : kfixed_ctx (poles A) = true /\ kfixed_ty (generic A) = true.
+Proof.
+  unfold poles, generic. induction A as [|B IH t u|B IH t u]; [now split|..]; cbn [sphere]; revert IH; destruct (sphere B) as [[P G] s]; cbn [fst snd];
+    intros [p g]; cbn [kfixed_ctx kfixed_ty kfixed_tm]; now rewrite p, g.
+Qed.
+Lemma kf_boundary (A : Ty H) : kfixed_ty A = true -> kfixed_sub (boundary A) = true.
+Proof.
+  unfold boundary. induction A as [|B IH t u|B IH t u]; [reflexivity|..]; cbn [sphere kfixed_ty]; intros h; apply andb_true_iff in h as [b h]; apply andb_true_iff in h as [ht hu];
+    specialize (IH b); revert IH; destruct (sphere B) as [[P G] s]; cbn [snd kfixed_sub]; intros IH; now rewrite IH, ht, hu.
+Qed.
+Lemma kf_unit (A : Ty H) x : kfixed_ty A = true -> kfixed_tm x = true -> kfixed_tm (unit_ A x) = true.
+Proof.
+  intros a b. destruct (kf_sphere A) as [p g]. unfold unit_. cbn [kfixed_tm kfixed_ctx kfixed_ty kfixed_sub]. now rewrite p, g, (kf_boundary A a), b.
+Qed.
+Lemma kf_comp a b f c g : kfixed_tm a = true -> kfixed_tm b = true -> kfixed_tm f = true -> kfixed_tm c = true -> kfixed_tm g = true -> kfixed_tm (Brep.comp (K := H) a b f c g) = true.
+Proof. intros ha hb hf hc hg. unfold Brep.comp, composition. cbn [kfixed_tm kfixed_sub]. rewrite ha, hb, hf, hc, hg. reflexivity. Qed.
+Lemma kf_one a : kfixed_tm a = true -> kfixed_tm (Structures.one (K := H) a) = true. Proof. intros h. apply kf_unit; [reflexivity|exact h]. Qed.
+(* A former of Core/Structures.v at a signature with no data, with its row *)
+Lemma kf_lh b E s : kfixed_ctx E = true -> kfixed_sub s = true ->
+  (exists r, st_rows structure rule (same_head eq_name) (Kernel.multimap (N := N)) b (d_ctx E [] d_nil) = Some r /\ len (arity r) = sub_len s) ->
+  kfixed_tm (former (structure b) (d_ctx E [] d_nil) s) = true.
+Proof.
+  intros e s' (r & found & l). cbn [kfixed_tm fixable kfixed_data andb]. rewrite e, s'. unfold kfits. cbn [kernel_rows]. rewrite grpd_plain by reflexivity.
+  rewrite found, l. apply Nat.eqb_refl.
+Qed.
+Local Abbreviation stH := (@structure N).
+Lemma kf_Ck k x : kfixed_tm (Ck stH k (var x)) = true.
+Proof. destruct (globe_form stH rule (same_head eq_name) (Kernel.multimap (N := N)) k) as (r & f & l). apply kf_lh; [apply kf_globe|reflexivity|exists r; split; [exact f|now rewrite l]]. Qed.
+Lemma kf_gk k i x : 2 <= i <= 2 + 2 * k -> kfixed_tm (gk stH k i (var x)) = true.
+Proof. intros h. destruct (globe_gen stH rule (same_head eq_name) (Kernel.multimap (N := N)) k i h) as (r & f & l). apply kf_lh; [apply kf_globe|reflexivity|exists r; split; [exact f|now rewrite l]]. Qed.
+Lemma kf_Pj j x : kfixed_tm (Pj stH j (var x)) = true.
+Proof. destruct (par_form stH rule (same_head eq_name) (Kernel.multimap (N := N)) j) as (r & f & l). apply kf_lh; [apply kf_par|reflexivity|exists r; split; [exact f|now rewrite l]]. Qed.
+Lemma kf_gens k b l x : 2 <= b -> b + l <= 3 + 2 * k -> forallb kfixed_tm (map (fun i => gk stH k i (var x)) (seq b l)) = true.
+Proof. intros h1 h2. apply forallb_forall. intros t ht. apply in_map_iff in ht as (i & <- & hi). apply in_seq in hi. apply kf_gk. lia. Qed.
+Lemma kf_gsub k x : kfixed_sub (gsub stH k (var x)) = true.
+Proof. apply kf_sbs. rewrite forallb_app. cbn [forallb kfixed_tm]. rewrite kf_Ck, kf_gens by lia. reflexivity. Qed.
+Lemma kf_hom k j x : kfixed_ty (hom_at stH k j (var x)) = true. Proof. apply kf_subst_ghom, kf_gsub. Qed.
+Lemma kf_dparts n x : let '(W, bnd, ev, Hy) := dparts stH n (var x) in
+  kfixed_tm W = true /\ forallb kfixed_tm bnd = true /\ length bnd = 2 * n /\ kfixed_tm ev = true /\ kfixed_ty Hy = true.
+Proof.
+  destruct n as [|p]; cbn [dparts]; [repeat split|]. repeat split; [apply kf_Ck|apply kf_gens; lia|now rewrite length_map, length_seq|apply kf_gk; lia|apply kf_hom].
+Qed.
+Lemma kf_delta n x : kfixed_tm (delta_n stH n (var x)) = true.
+Proof.
+  unfold delta_n. pose proof (kf_dparts n x) as d. destruct (dparts stH n (var x)) as [[[W bnd] ev] Hy]. destruct d as (w & b & lb & e & h).
+  destruct (par_lift stH rule (same_head eq_name) (Kernel.multimap (N := N)) (n + 2)) as (r & f & l).
+  apply kf_lh; [apply kf_par| |exists r; split; [exact f|rewrite l, sbs_len, !length_app, lb; cbn; lia]].
+  apply kf_sbs. rewrite !forallb_app, b. cbn [forallb kfixed_tm]. rewrite w, e, (kf_unit Hy ev h e). reflexivity.
+Qed.
+Lemma kf_trunc n x l : forallb kfixed_ty (trunc_n stH n (var x) l) = true.
+Proof.
+  unfold trunc_n. pose proof (kf_dparts n x) as d. destruct (dparts stH n (var x)) as [[[W bnd] ev] Hy]. destruct d as (w & _ & _ & _ & _).
+  cbn [forallb kfixed_ty]. rewrite kf_Pj, w, kf_comp, kf_one; try reflexivity; first [apply kf_Pj|exact w|apply kf_delta].
+Qed.
+(* |c| has the index of a typed term: |c| at the generic cell *)
+Local Notation TD := (with_definitions KT defs).
+Lemma cimg c ix0 ix' r' : coh_rows_with rule (same_head eq_name) in_patterns (accept eq_name) c ix' = Some r' ->
+  tm_image m (rule c) ix0 ix' = Some (len (arity r'), former (rule c) ix' (ids (len (arity r')))).
+Proof. intros here. exact (separate_itself KT defs (rule c) ix0 ix' r' apart here). Qed.
+Lemma settled_coherence r D A s s' : settled rule (same_head eq_name) (accept eq_name) in_patterns m (coherence rule r D A s) ->
+  settled rule (same_head eq_name) (accept eq_name) in_patterns m (coherence rule r D A s').
+Proof. unfold coherence. now destruct (option_map _ _) as [[[? ?] ?]|]. Qed.
+Lemma arrow_settled (Hy : Ty H) u v c : all_arrows Hy = true -> has_arrows Hy = true ->
+  settled rule (same_head eq_name) (accept eq_name) in_patterns m (arrow_of rule Hy u v c).
+Proof.
+  intros aH hH. pose proof (defined_globular eq_name eq_sound defs apart) as rowsG.
+  assert (nr : forall k, same_name H TD k k = true) by (intros k; apply same_head_refl, eq_refl_).
+  destruct (arrows_shape Hy aH) as (d & eg & _ & _).
+  assert (pG : ContractDualSide.proper (generic Hy) = true) by (rewrite eg; apply ContractDualSide.proper_arrows; clear; induction d; cbn; auto).
+  pose proof (ContractDualSide.shape_refl rule TD (ContractDuality.shapes rule TD rowsG nr) _ pG) as good.
+  destruct (ContractDualSide.shape_poles rule TD (ContractDuality.shapes rule TD rowsG nr) _ pG) as [wP tG].
+  destruct (generic_shape Hy) as (gg & pg & _). rewrite pg in wP, tG. rewrite gg in tG.
+  set (G := generic Hy) in *. set (n := len (poles Hy)).
+  assert (w1 : ok_ctx H TD (extend (poles Hy) G)) by (constructor; assumption).
+  assert (t1 : ok_ty H TD (extend (poles Hy) G) G) by (apply (wk_ty TD); assumption).
+  assert (w2 : ok_ctx H TD (extend (extend (poles Hy) G) G)) by (constructor; assumption).
+  assert (t2 : ok_ty H TD (extend (extend (poles Hy) G) G) G) by (apply (wk_ty TD); assumption).
+  assert (v0 : ok_tm H TD (extend (extend (poles Hy) G) G) (var n) G) by (apply (wk_tm TD); [exact w1|apply (last_ok TD)]).
+  assert (v1 : ok_tm H TD (extend (extend (poles Hy) G) G) (var (S n)) G) by (apply (last_ok TD)).
+  set (D := extend (extend (extend (poles Hy) G) G) (eqv G (var n) (var (S n)))).
+  assert (wD : ok_ctx H TD D) by (constructor; [exact w2|apply (eqv_ok TD); assumption]).
+  assert (hG : has_arrows G = true) by (unfold G; now rewrite has_arrows_generic).
+  pose proof (arrow_ok rule TD rowsG nr D G (var n) (var (S n)) (var (S (S n))) good wD hG
+    ltac:(apply (wk_ty TD); assumption) ltac:(apply (wk_tm TD); assumption) ltac:(apply (wk_tm TD); assumption) ltac:(apply (last_ok TD))) as typed.
+  pose proof (typed_settled rule (same_head eq_name) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) (accept eq_name) in_patterns m
+    (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cimg TD (k_rowsT defs apart) (k_extra_fixed defs apart) _ _ _ typed) as st.
+  unfold arrow_of, coh_ in st |- *. rewrite gg, pg in st. unfold G in st. eapply settled_coherence. exact st.
+Qed.
+Lemma aa_ghom p (s : Sub H) : all_arrows (subst_ty (ghom p) s) = true.
+Proof. induction p as [|p IH]; [reflexivity|]. cbn [ghom subst_ty all_arrows]. exact IH. Qed.
+Lemma grpd_fixed j x l A : In A (grpd_k stH rule j (var x) l) -> map_ty m A = A.
+Proof.
+  assert (hH := kf_hom (S j) j x). assert (hu := kf_gk (S j) (2 + 2 * j) x ltac:(lia)).
+  assert (hv := kf_gk (S j) (3 + 2 * j) x ltac:(lia)). assert (hw := kf_gk (S j) (4 + 2 * j) x ltac:(lia)).
+  destruct kfixed_all as (fT & ft & _).
+  assert (aH : all_arrows (hom_at stH (S j) j (var x)) = true) by (unfold hom_at; apply aa_ghom).
+  assert (hA : has_arrows (hom_at stH (S j) j (var x)) = true) by (unfold hom_at; destruct j; reflexivity).
+  intros [<-|[<-|[]]].
+  - apply fT. cbn [kfixed_ty]. now rewrite hH, hu, hv.
+  - change (map_ty m (eqv (arr (hom_at stH (S j) j (var x)) (gk stH (S j) (2 + 2 * j) (var x)) (gk stH (S j) (3 + 2 * j) (var x)))
+       (arrow_of rule (hom_at stH (S j) j (var x)) (gk stH (S j) (2 + 2 * j) (var x)) (gk stH (S j) (3 + 2 * j) (var x)) (var l)) (gk stH (S j) (4 + 2 * j) (var x))))
+      with (eqv (map_ty m (arr (hom_at stH (S j) j (var x)) (gk stH (S j) (2 + 2 * j) (var x)) (gk stH (S j) (3 + 2 * j) (var x))))
+       (map_tm m (arrow_of rule (hom_at stH (S j) j (var x)) (gk stH (S j) (2 + 2 * j) (var x)) (gk stH (S j) (3 + 2 * j) (var x)) (var l))) (map_tm m (gk stH (S j) (4 + 2 * j) (var x)))).
+    rewrite (map_arrow_of rule (same_head eq_name) (accept eq_name) in_patterns m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cimg) by (now apply arrow_settled).
+    rewrite (fT _ hH), (ft _ hu), (ft _ hv), (ft _ hw). rewrite (fT (arr _ _ _)) by (cbn [kfixed_ty]; now rewrite hH, hu, hv). reflexivity.
+Qed.
+Lemma datum_fixed g x l A : In A (datum stH rule g (var x) l) -> map_ty m A = A.
+Proof.
+  destruct g as [j|[|[|n]]]; cbn [datum].
+  - apply grpd_fixed.
+  - intros i. apply (proj1 kfixed_all). assert (h : forallb kfixed_ty (trunc_m2 stH (var x) l) = true) by (vm_compute; reflexivity). rewrite forallb_forall in h. now apply h.
+  - intros i. apply (proj1 kfixed_all). assert (h : forallb kfixed_ty (trunc_m1 stH (var x) l) = true) by (vm_compute; reflexivity). rewrite forallb_forall in h. now apply h.
+  - intros i. apply (proj1 kfixed_all). pose proof (kf_trunc n x l) as h. rewrite forallb_forall in h. now apply h.
+Qed.
+Lemma datum_plain g x l : forallb plain_entry (datum stH rule g (var x) l) = true.
+Proof.
+  destruct g as [j|[|[|n]]]; cbn [datum]; [reflexivity|vm_compute; reflexivity|vm_compute; reflexivity|].
+  unfold trunc_n. destruct (dparts stH n (var x)) as [[[W bnd] ev] Hy]. reflexivity.
+Qed.
 Lemma eqb_tys_sound As Bs : eqb_tys (same_head eq_name) As Bs = true -> As = Bs.
 Proof.
   revert Bs. induction As as [|A As IH]; intros [|B Bs]; cbn; try discriminate; [reflexivity|]. rewrite andb_true_iff. intros [e es].
@@ -222,12 +361,12 @@ Lemma map_datum_at first q E0 E l : datum_at structure rule (same_head eq_name) 
   datum_at structure rule (same_head eq_name) first q (map_ctx m E0) (map_ctx m E) l = true.
 Proof.
   unfold datum_at. destruct (lookup E l) as [A|] eqn:la; [|discriminate]. destruct (lookup E (S l)) as [B|] eqn:lb; [|discriminate].
-  rewrite (map_lookup m E l A la), (map_lookup m E (S l) B lb), map_len. rewrite !existsb_exists. intros [x [inx h]]. exists x. split; [exact inx|].
-  apply andb_true_iff in h as [se h]. apply andb_true_iff. split; [exact (map_sort_at m q E0 x se)|].
-  apply existsb_exists in h as [G [inG eG]]. apply existsb_exists. exists G. split; [exact inG|].
-  pose proof (eqb_tys_sound _ _ eG) as <-. pose proof (grades_fixed first x l) as fx. rewrite forallb_forall in fx. specialize (fx _ inG).
-  cbn [forallb] in fx. rewrite !andb_true_iff in fx. destruct fx as [fA [fB _]].
-  rewrite (proj1 kfixed_all A fA), (proj1 kfixed_all B fB). exact eG.
+  rewrite (map_lookup m E l A la), (map_lookup m E (S l) B lb), map_len.
+  destruct (grade_of A) as [g|] eqn:ga; [|discriminate]. intros h. apply andb_true_iff in h as [al h].
+  apply existsb_exists in h as [x [inx h]]. apply andb_true_iff in h as [se eG].
+  pose proof (eqb_tys_sound _ _ eG) as e. rewrite (datum_fixed g x l A) by (rewrite <- e; now left).
+  rewrite (datum_fixed g x l B) by (rewrite <- e; right; now left). rewrite ga, al. cbn [andb].
+  apply existsb_exists. exists x. split; [exact inx|]. apply andb_true_iff. split; [exact (map_sort_at m q E0 x se)|exact eG].
 Qed.
 Lemma k_st_image (b' : st_name) ix0 ix' r' : st_rows structure rule (same_head eq_name) (Kernel.multimap (N := N)) b' ix' = Some r' ->
   tm_image m (structure b') ix0 ix' = Some (len (arity r'), former (structure b') ix' (ids (len (arity r')))).
@@ -248,8 +387,6 @@ Qed.
 
 (* Every entry of the data is an entry of a computed datum, so it is no carrier and no
    operation from a variable *)
-Lemma grades_no_star first x l : forallb (forallb plain_entry) (grades_for (structure (N := N)) rule first (var x) l) = true.
-Proof. destruct first; vm_compute; reflexivity. Qed.
 Lemma data_entry first q E0 D j A : data_ok structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q E0 D = true -> len E0 <= j ->
   lookup (app_ctx E0 D) j = Some A -> plain_entry A = true.
 Proof.
@@ -260,9 +397,10 @@ Proof.
   assert (Nat.div2 m0 < w) as dlt by (destruct (Nat.odd m0); cbn in dm; lia).
   assert (In (Nat.div2 m0) (seq 0 w)) as inn by (apply in_seq; split; [apply Nat.le_0_l|exact dlt]). specialize (h _ inn). unfold datum_at in h.
   destruct (lookup _ (len E0 + 2 * Nat.div2 m0)) as [A0|] eqn:lA; [|discriminate]. destruct (lookup _ (S _)) as [B0|] eqn:lB; [|discriminate].
-  apply existsb_exists in h as [x [_ h]]. apply andb_true_iff in h as [_ h]. apply existsb_exists in h as [G [inG eG]].
-  pose proof (eqb_tys_sound _ _ eG) as <-. pose proof (grades_no_star first x (len E0 + 2 * Nat.div2 m0)) as ns.
-  rewrite forallb_forall in ns. specialize (ns _ inG). cbn [forallb] in ns. rewrite !andb_true_iff in ns. destruct ns as [nA [nB _]].
+  destruct (grade_of A0) as [g|]; [|discriminate]. apply andb_true_iff in h as [_ h].
+  apply existsb_exists in h as [x [_ h]]. apply andb_true_iff in h as [_ eG].
+  pose proof (eqb_tys_sound _ _ eG) as e. pose proof (datum_plain g x (len E0 + 2 * Nat.div2 m0)) as ns. rewrite <- e in ns.
+  cbn [forallb] in ns. rewrite !andb_true_iff in ns. destruct ns as [nA [nB _]].
   destruct (Nat.odd m0); cbn in dm.
   - assert (j = S (len E0 + 2 * Nat.div2 m0)) as -> by lia. rewrite lB in lk. injection lk as <-. exact nB.
   - assert (j = len E0 + 2 * Nat.div2 m0) as -> by lia. rewrite lA in lk. injection lk as <-. exact nA.

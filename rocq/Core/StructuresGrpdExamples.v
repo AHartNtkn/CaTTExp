@@ -89,6 +89,10 @@ Proof. vm_compute. reflexivity. Qed.
 Definition E_g2 := with_data Ec [(1, grpd2 st_ rl_)].
 Example g2_core : checks Y1 (hd s_form 1 E_g2 (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
 
+(* The 3-groupoid datum on a last carrier (S134) *)
+Definition E_g3 := with_data Ec [(1, grpd_k st_ rl_ 2)].
+Example g3_core : checks Y1 (hd s_form 1 E_g3 (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
+
 (* Regression: trunc n on the carrier of a last signature is refused, at every
    n here and at every row. With it, Δ := (Y; X; ι : X → Y), X trunc −2, would
    give for every point y : ⊤ → Y (⊤ has the datum) a lift [y] : ⊤ → U with
@@ -108,6 +112,8 @@ Definition no_row (E : Ctx name) : bool :=
     [s_unit; s_unit_beta].
 Example trunc_last_refused : forallb no_row [E_m2; E_prop; E_set; E_t1; E_both] = true.
 Proof. vm_compute. reflexivity. Qed.
+Definition E_t2 := with_data Ec [(1, trunc_n st_ 2)].
+Example trunc2_last_refused : no_row E_t2 = true. Proof. vm_compute. reflexivity. Qed.
 
 (* Refused *)
 (* the lift at a W without its datum *)

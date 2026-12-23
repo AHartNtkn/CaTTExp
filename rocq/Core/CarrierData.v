@@ -22,7 +22,9 @@
    followed by s; `comp` writes them in diagrammatic order.
 
    Higher k and n need entries of dimension 4 and more in a last signature,
-   which Core/Structures.v has since S133; writing them is S134. *)
+   which Core/Structures.v has since S133. They are below, for every k and n
+   (S134): `grpd_k`, `trunc_n`, and `datum` at a grade, read back by `grade_of`.
+   Core/CarrierDataRows.v proves that their signatures have rows at every k. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures.
 Import ListNotations.
@@ -85,9 +87,46 @@ Definition trunc_1 (X : Tm K) (n : nat) : list (Ty K) :=
   [arr star (P3 X) (cot X); eqv (arr star (P3 X) (P3 X)) (comp (P3 X) (cot X) (var n) (P3 X) (delta_1 X)) (one (P3 X))].
 Definition grpd2 (X : Tm K) (n : nat) : list (Ty K) := [grpd2_c X; grpd2_r X n].
 
-(* Every grade that the rows recognise, at a carrier X with its first entry at level n *)
-Definition grades (X : Tm K) (n : nat) : list (list (Ty K)) :=
-  [grpd1 X n; grpd2 X n; trunc_m2 X n; trunc_m1 X n; trunc_0 X n; trunc_1 X n].
+(* Every k and n. The k-globe signature (A; W; s₀, t₀ : W → A; …; s_{k−1}, t_{k−1};
+   u : s_{k−1} → t_{k−1}), its parallel pairs without u, and C_k X, P_j X over X.
+   The ones above are these at k = 1, 2 and j = 1, 2, 3 (CarrierDataExamples.v). *)
+Fixpoint ghom (i : nat) : Ty K := match i with 0 => ar2 1 0 | S i => arr (ghom i) (var (2 + 2 * i)) (var (3 + 2 * i)) end.
+Definition gpre (j : nat) : list (Ty K) := [star; star] ++ flat_map (fun i => [ghom i; ghom i]) (seq 0 j).
+Definition Eglobe (k : nat) : Ctx K := cxs (gpre k ++ [ghom k]).
+Definition Epar (j : nat) : Ctx K := cxs (gpre j).
+Definition Ck k (X : Tm K) := lh s_form 1 1 (Eglobe k) (sbs [X]).
+Definition gk k i (X : Tm K) := lh s_gen 1 i (Eglobe k) (sbs [X]).
+Definition Pj j (X : Tm K) := lh s_form 1 1 (Epar j) (sbs [X]).
+(* The universal structure on C_k X, and the type of its level-j cells *)
+Definition gsub k (X : Tm K) : Sub K := sbs ([X; Ck k X] ++ map (fun i => gk k i X) (seq 2 (1 + 2 * k))).
+Definition hom_at k j (X : Tm K) : Ty K := subst_ty (ghom j) (gsub k X).
+(* grpd_{j+1}: Inv(ev) for the universal (j+1)-cell, with c at level n *)
+Definition grpd_k (j : nat) (X : Tm K) (n : nat) : list (Ty K) :=
+  let k := S j in let H := hom_at k j X in let u := gk k (2 + 2 * j) X in let v := gk k (3 + 2 * j) X in
+  [eqv H u v; eqv (arr H u v) (arrow_of cell H u v (var n)) (gk k (4 + 2 * j) X)].
+(* trunc n for n ≥ 0: δ_n : C_n X → P_{n+2} X sends the boundary of the universal
+   n-cell ev (1_X at n = 0) to itself, and adds the pair (ev, ev) and its identities *)
+Definition dparts (n : nat) (X : Tm K) : Tm K * list (Tm K) * Tm K * Ty K :=
+  match n with
+  | 0 => (X, [], one X, arr star X X)
+  | _ => (Ck n X, map (fun i => gk n i X) (seq 2 (2 * n)), gk n (2 + 2 * n) X, hom_at n n X) end.
+Definition delta_n (n : nat) (X : Tm K) : Tm K :=
+  let '(W, bnd, ev, H) := dparts n X in
+  lh s_lift 1 1 (Epar (n + 2)) (sbs ([X; W] ++ bnd ++ [ev; ev; unit_ H ev; unit_ H ev])).
+Definition trunc_n (n : nat) (X : Tm K) (l : nat) : list (Ty K) :=
+  let '(W, _, _, _) := dparts n X in let P := Pj (n + 2) X in
+  [arr star P W; eqv (arr star P P) (comp P W (var l) P (delta_n n X)) (one P)].
+(* The grades: grpd_{j+1}, and trunc (t − 2) *)
+Inductive grade := g_grpd (j : nat) | g_trunc (t : nat).
+Definition datum (g : grade) (X : Tm K) (l : nat) : list (Ty K) := match g with
+  | g_grpd j => grpd_k j X l
+  | g_trunc 0 => trunc_m2 X l | g_trunc 1 => trunc_m1 X l | g_trunc (S (S n)) => trunc_n n X l end.
+(* The grade of a datum, read from its first entry: the dimension of its cells for
+   grpd, the size of the parallel pair for trunc. [datum_grade]: it is read back. *)
+Definition grade_of (A : Ty K) : option grade := match A with
+  | eqv H _ _ => Some (g_grpd (pred (dim H)))
+  | arr star (former _ (d_ctx G _ _) _) _ => Some (g_trunc (if Nat.eqb (len G) 1 then 0 else Nat.div2 (len G - 2)))
+  | _ => None end.
 (* A signature E with the data at the carriers js, in order, each of the grade g *)
 Definition with_data (E : Ctx K) (gs : list (nat * (Tm K -> nat -> list (Ty K)))) : Ctx K :=
   fold_left (fun G p => fold_left extend (snd p (var (fst p)) (len G)) G) gs E.

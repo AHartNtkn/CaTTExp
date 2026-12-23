@@ -265,6 +265,7 @@ Core/DescUniversalExamples.v
 Core/CircleExamples.v
 Core/ConeCells.v
 Core/CarrierData.v
+Core/CarrierDataRows.v
 Core/StructuresGrpd.v
 Core/Kernel.v
 Core/ShapeNatural.v

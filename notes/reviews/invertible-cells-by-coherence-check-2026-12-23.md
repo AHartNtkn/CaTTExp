@@ -96,3 +96,12 @@ In the canonicity argument (gluing over E_D, `canonicity-without-marks.md`), the
 **Not covered.** The soundness of SC on the wider class, which belongs to the other reader (my §§1–2 argue it for the first version). Fibration structures (O10) belong to "Settle the kernel mark judgment".
 
 **Verdict.** Both rows hold. They use only facts the canonicity argument already has: completeness of E_D and 𝒱 (Fact 1), contractible based path spaces, homotopy invariance, and Lemma V. Lemma V should be written into the note, since SC's value convention depends on it.
+
+## 7. Against `invertible-cells-by-coherence-s6-check-2026-12-23.md` (the soundness reading)
+
+That review owns soundness. Where the two readings overlap, they agree:
+- My Lemma V (values are forced, by loop-freeness of 𝔉) is the "ν(K) has no non-identity invertible cells" input of its S1.
+- My Lemma W (contraction at (E) needs no condition on σ′(c)) is its "naturality of the extension".
+- Its S2, which reads "u does not depend on y" transitively, is right and is missing from my §2. Add it.
+- **S3′ does not affect the canonicity row.** If (eqv) is given two inverses (s, l) and (s′, r), the (eqv) row of §6 goes through unchanged: the data still make t invertible in E_D and in 𝒱. With two inverses the arity space is moreover contractible over equivalences, so eqv's glued value is unique up to ≡. The row does not need that, but it is harmless.
+- My §5 caution stands beside its S5: the checker's syntactic CaTT condition would accept the reverse interchanger, so directed examples need SC on images.

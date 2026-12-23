@@ -2,6 +2,8 @@
 
 *Thread "Review the conservativity reduction proof", at the coordinator's request. The sheet was read end to end as by someone who knows CaTT but not this project, at main after the single descent rule was merged. For each rule I checked four things: that every symbol is defined before it is used, that the premises suffice to form the conclusion, that no text describes an earlier version, and that nothing listed as a rule is derived elsewhere. I also looked for rules that are special cases of others. Items marked **W** are wording, for "Rewrite the kernel summary sheet". Items marked **R** concern a rule, for "Make the kernel uniform in CaTT style".*
 
+*Status: W-1 to W-15 are applied ("Rewrite the kernel summary sheet"). R-1 and R-2 are with "Make the kernel uniform in CaTT style".*
+
 ## Verdict
 
 No rule is ill-formed. Every conclusion can be formed from its premises. The problems are stale text left by tonight's edits, a few symbols that are undefined or used for two things, and two questions about rules (R-1, R-2).

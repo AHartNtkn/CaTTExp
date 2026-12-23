@@ -1,6 +1,6 @@
 # The comparison (universal) at → from descent, directly
 
-> **The rule on the sheet has changed since** (`descent-one-rule.md`): (universal) at → holds without descent (`descent-is-effectivity.md` §2). What this note still gives is the form with L(t), and with it (C2).
+> **Reading path:** Superseded as a route to (universal) by [`descent-is-effectivity.md`](descent-is-effectivity.md) §§1–2, which uses no descent. Kept because Lemma 2 step 1 is the cited proof of (lax-sq) (S113), and Lemma 1 is cited by `second-variance-from-the-first.md`.
 
 *2026-12-23, ledger S109. Thread "Check the strict inner interchange proof", found while reading (C2). Argument level, **read, correct** (`reviews/universal-from-descent-check-2026-12-23.md`), with its precisions U-1 to U-4 written in; §§1, 2 also in `reviews/wanted-rows-against-present-rules-2026-12-23.md` §2. Step 2 of §4 was replaced after that reading. For the sheet of PR 3267: (DESC), (DESC-maps), both variances; (lift) and (unit) at arrows into a limit, so that commas, free fibrations and base changes are fibrations (`fibrations-from-cells.md`); (img), and (cells) for (E′).*
 

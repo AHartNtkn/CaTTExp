@@ -4,7 +4,7 @@
 
 ## Verdict
 
-**Right at argument level.** Proposition 2 derives (universal) at → from last structures and lift→, without descent. It answers the separation question of `universal-at-arrow-separation.md`: there is no separating model, and the obstruction θ_w is never met (E-1). There are two inputs to name (E-2, E-3) and no gaps.
+**Right at argument level.** Proposition 2 derives (universal) at → from last structures and lift→, without descent. It answers the separation question of `archive/universal-at-arrow-separation.md`: there is no separating model, and the obstruction θ_w is never met (E-1). There are two inputs to name (E-2, E-3) and no gaps.
 
 ## §1, Lemma 1 ✓
 - **Sources.** Π(E, Z) = ∀(s : X → S, g : E ×_S X → Z) has the sources X and N ×_P X, with N := E a fibration of either variance and its datum displayed (P7). Both are allowed by the sheet.
@@ -20,13 +20,13 @@
 
 So maps E → Z are the maps P(t) → Z, and the correspondence is natural in Z and on ≡-cells. ✓
 
-- **E-1. Why θ_w does not appear.** My reduction (`universal-at-arrow-separation.md` §2) went through maps out of L(t), and so through the arrows of A ⊗ I. Proposition 2 goes the other way:
+- **E-1. Why θ_w does not appear.** My reduction (`archive/universal-at-arrow-separation.md` §2) went through maps out of L(t), and so through the arrows of A ⊗ I. Proposition 2 goes the other way:
   - maps out of E become sections of Π;
   - Π's lifts along *any* arrow v of S are built uniformly by R_v.
   So no factorisation of crossing arrows is needed.
 - Given (effective), (H) and (E) then follow: they are Lemma 4 here, and the core of S. θ_w is invertible as a consequence.
 - So the search for a separating model ends. With lift→ and the source N ×_P X, (universal) at → holds in every model.
-- *Model check* ✓. In (∞,1)-Cat with ×, P(t) is the relative mapping cylinder, and (universal) holds there, as it must (`universal-at-arrow-separation.md` §1).
+- *Model check* ✓. In (∞,1)-Cat with ×, P(t) is the relative mapping cylinder, and (universal) holds there, as it must (`archive/universal-at-arrow-separation.md` §1).
 
 ## §4 ✓
 - **Lemma 4.** k₁ is the identity at the end 0, so it carries w_! f in L(η) to q(w)_! f. Then k_t carries it to F. At F := (x, 0) ↓ S with f := 1 this gives w ≅ ι₀(q(w)). ✓ It uses Lemma 4 of `descent-comparison-form.md`, Prop B and (universal)⁻ at ≡, all with sign + or derived.

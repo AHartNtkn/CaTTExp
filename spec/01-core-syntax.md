@@ -23,16 +23,16 @@ Substitutions  σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 
 **Signatures and their structures.** The rule for universal properties (chapter 9, §9.3) adds signatures and these term formers:
 ```
-Signatures     κ ::= μ(Δ; t) | ∀(Δ)     Δ a context of carriers, operations and cells, with its direction; for the first structure with a base t
-Terms          t, u ::= … | U_X(κ) | υ_e(κ) | [σ]_e(κ) | unit_e(κ; f) | nat_c(Δ; h) | natβ_c(Δ; σ)
+Signatures     Φ ::= μ(Δ; t) | ∀(Δ)     Δ a context of carriers, operations and cells, with its direction; for the first structure with a base t
+Terms          t, u ::= … | U_X(Φ) | υ_e(Φ) | [σ]_e(Φ) | unit_e(Φ; f) | nat_c(Δ; h) | natβ_c(Δ; σ)
 ```
 - X is a carrier of Δ, and e a carrier or another entry of Δ. The rule concludes structures and morphisms, which are lists, and there is one former for each member of the list.
-- The carriers and every variable declared in Δ are **bound**. The free variables of κ are the variables of the surrounding context that it mentions (the parameters).
-- `U_X(κ)` is the carrier of the first or last structure, and `υ_e(κ)` its entry at e. For a structure σ : Δ[A/X], `[σ]_e(κ)` is the entry at e of the morphism between υ and σ.
+- The carriers and every variable declared in Δ are **bound**. The free variables of Φ are the variables of the surrounding context that it mentions (the parameters).
+- `U_X(Φ)` is the carrier of the first or last structure, and `υ_e(Φ)` its entry at e. For a structure σ : Δ[A/X], `[σ]_e(Φ)` is the entry at e of the morphism between υ and σ.
 - In `nat_c(Δ; h)` and `natβ_c(Δ; σ)`, c is a multimap over the surrounding context and Δ. Its body lives over both, so these two formers bind Δ in c.
-- For an unbased first signature with sources over the surrounding context, σ may be a structure in the multimaps (L, –, R ▸ A), and for a cone a structure on a list of objects. `[σ]_e(κ)` is then a multimap (L, U, R ▸ A), or one out of the list. `unit_e(κ; f)` is the entry at e of [υ ; f] ≡ f, or [f ; υ] ≡ f, for such a multimap f. For every other signature f is the identity (chapter 9, §9.3).
+- For an unbased first signature with sources over the surrounding context, σ may be a structure in the multimaps (L, –, R ▸ A), and for a cone a structure on a list of objects. `[σ]_e(Φ)` is then a multimap (L, U, R ▸ A), or one out of the list. `unit_e(Φ; f)` is the entry at e of [υ ; f] ≡ f, or [f ; υ] ≡ f, for such a multimap f. For every other signature f is the identity (chapter 9, §9.3).
 - **Notation.** μΔ, η, rec_σ are U, υ, [σ] for the first structure, the initial model. ∀Φ, π, Λc are the same for the last structure of a cone Φ, a signature with all targets over the surrounding context. Its carrier is written W, and Φ(W) is Φ at the apex W. For a diagram θ : Θ the cone is Cone(Θ; W)[θ] of chapter 5, §5.4, and lim_Θ[θ] of chapter 6 is its limit.
-- Bound variables are **locally nameless**: inside a binder, the carriers and Δ's variables form a separate syntactic class (`bvar d j`: entry j of the binder d levels out), while free variables stay de Bruijn levels. Substitution acts on the parameters only, U_X(κ)[τ] = U_X(κ[τ]), with no shift and no possible capture, and likewise for the other formers. Checking a former opens Δ with fresh free variables. Extending a context still never renames.
+- Bound variables are **locally nameless**: inside a binder, the carriers and Δ's variables form a separate syntactic class (`bvar d j`: entry j of the binder d levels out), while free variables stay de Bruijn levels. Substitution acts on the parameters only, U_X(Φ)[τ] = U_X(κ[τ]), with no shift and no possible capture, and likewise for the other formers. Checking a former opens Δ with fresh free variables. Extending a context still never renames.
 - Equality of terms stays syntactic identity. The conditions that make a signature first or last (§9.3) are typing side conditions, not part of the grammar.
 
 **The full image** is not a binder. Img(g) is an initial model (chapter 6, §6.8), and the rules (img) and (cells) are operation symbols h[σ] with a finite arity. The binding formers FULL and (G-abs) were removed on 2026-12-23 (ledger E32).
@@ -51,9 +51,9 @@ C is the set of the cells of Δ that are contracted. For Θ nothing is written: 
 | Former | Raw arguments | What displays the boundaries |
 |---|---|---|
 | `coh_{Δ, A}[σ]`, `h[σ]`, opaque definitions | σ | the arity context lists every face as an entry |
-| U_X(κ), υ_e(κ) | Δ, with t for a first signature | the entries of Δ are written with their types: S₁, …, Sₙ, T for an operation, and also u and v for a cell. t is a substitution into Δ, so it lists every entry |
-| [σ]_e(κ) | κ; A, σ, and the lists L, R, or W₁, …, Wₙ | σ lists the value of every entry of Δ, with its type |
-| unit_e(κ; f) | κ; f | f is written with its type |
+| U_X(Φ), υ_e(Φ) | Δ, with t for a first signature | the entries of Δ are written with their types: S₁, …, Sₙ, T for an operation, and also u and v for a cell. t is a substitution into Δ, so it lists every entry |
+| [σ]_e(Φ) | Φ; A, σ, and the lists L, R, or W₁, …, Wₙ | σ lists the value of every entry of Δ, with its type |
+| unit_e(Φ; f) | Φ; f | f is written with its type |
 | nat_c(Δ; h), natβ_c(Δ; σ) | Δ; c; the structures σ, τ and h | c is written with its type (S₁, …, Sₙ ▸ T). σ and τ are substitutions into Δ, and h lists a cell for each entry |
 | coh_{Δ, A; C; Θ, A₀, ρ}[σ], cohβ_{…}[γ] | Δ, A, C, Θ, A₀, ρ; σ : Δ, or γ : Γ₀ | the context Γ₀ and κ are computed from Δ and the set C |
 | eqv, eqv° | t, s, s′, l, r | t is written with its type a → b, and l and r with theirs |
@@ -169,7 +169,7 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 | **Suspension.** For constant-free syntax, Σ preserves all judgments, both side conditions and the pasting judgment. With operation symbols: for syntax whose operation symbols all have a provided suspension Σh (below), under plain CaTT's side condition and a mark judgment that Σ preserves (proved for (MARK) alone). | Agda-checked | `CaTTExp.Suspension`; operation symbols `CaTTExp.Binder.Suspension`, `SpecSusp`, `DesSusp` (S27c) |
 | **Constant substitutions.** For constant-free Γ, (c : ⋆) ⊢ !_Γ : Γ. | Agda-checked | `CaTTExp.ConstSub` |
 | **Soundness in strict ω-categories** (plain CaTT). | Agda-checked | `CaTTExp.Strict.OmegaSound` (A3a) |
-| **With binders: substitution and decidability.** Both hold for every side condition and every binder interface satisfying the binder laws. INIT's interface satisfies them; the interfaces of the earlier form of the rule of §9.3, with one former ∀Δ.Φ, do not yet have them proved (ledger S52(b1)). | Agda-checked | `CaTTExp.Binder.Subst`; `CaTTExp.Binder.CheckWith`, `CaTTExp.Binder.Completeness` (S26a) |
+| **With the earlier binder ∀Δ.Φ: substitution and decidability.** The present rule of §9.3 binds only the entries of its signature; its decidability is argued in `notes/decidability-new-kernel.md` (ledger S110). For the earlier binder both hold for every side condition and every binder interface satisfying the binder laws. INIT's interface satisfies them; the interfaces of the earlier form of the rule of §9.3, with one former ∀Δ.Φ, do not yet have them proved (ledger S52(b1)). | Agda-checked | `CaTTExp.Binder.Subst`; `CaTTExp.Binder.CheckWith`, `CaTTExp.Binder.Completeness` (S26a) |
 | **Opaque definitions are conservative.** Unfolding an opaque definition into its body maps every derivation to a derivation without it: Γ ⊢ t : A with o gives \|Γ\| ⊢ \|t\| : \|A\| without o, so an o-free judgment holds with o only if it holds without, and o is interpreted as its body. Proved for CaTT with operation symbols and marked contexts, any pasting predicate and side condition, given a mark judgment stable under unfolding; that stability is proved for (MARK) with (opq-mark), also with a clause that recurses into coherence arguments (`ExampleRec`), and argued rule by rule for the mark judgment of the former kernel, which the present one does not have (`notes/opaque-definitions.md` §4.3; Agda open, ledger S76(a)). | Agda-checked (with the stated hypothesis) | `CaTTExp.Opaque.Conservative` (`tm'`, `conservative`), `CaTTExp.Opaque.Example`, `ExampleRec` (S76) |
 | **Binders are conservative.** The embedding of binder-free syntax preserves and reflects all five judgments, so adding binders derives nothing new about the binder-free fragment (for plain CaTT given closed constant types, ledger S70, trivial for the empty signature; in general when the side conditions agree on embedded syntax). | Agda-checked | `CaTTExp.Binder.Embed`, `CaTTExp.Binder.InitEmbed` (S26a) |
 
@@ -185,7 +185,7 @@ Later chapters extend the kernel by adding operation symbols, families of them i
 
 Lax functors (§9.8) need no operation symbol and no new context entry: they are substitutions into a computed context, and dcoh_S is a derived term (ledger S43). Chapter 8 has no operation symbols here: its formers, universal multimaps and cut goals are terms of the rule of §9.3, read in the multimap judgment, and the shape-pair multimap with its row is derived (§8.0; ledger S40(e), S49(f)). Chapter 8's multimap judgment `t : (X₁, …, Xₙ ▸ Z)` is a judgment form beyond the five of §1.2, the kernel's judgment of maps out of a list (unary maps are arity 1); the rule of §9.3 is read in it ("Multimaps" there; ledger S40). Why some primitive of this kind is needed (Theorem N): chapter 8, §8.0.
 
-A use such as Θ ⊢ uni^w_{Γ,n}[σ] with σ : Horn_n(Γ, γ; c) in chapter 6 is h[σ′] with σ′ = (γ, c, σ) : H_n(Γ), the diagram and the horn data packed into one substitution.
+So uni^w_{Γ,n}[σ], with σ : Horn_n(Γ, γ; c), is notation for a term over the diagram and the horn data (γ, c, σ) : H_n(Γ). At n = 0 it is the lift Λ, and at n ≥ 1 it is (lift) at arrows, iterated.
 
 The last kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds variables in a premise and forms a term from it, with its universal property witnessed by cells. The kernel has the rule of chapter 9, §9.3, whose terms bind the carriers and variables of a signature Δ. FULL and (G-abs) were replaced by the full image (chapter 6, §6.8; ledger E32). Their syntax is given in §1.1 ("Signatures and their structures"), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
 

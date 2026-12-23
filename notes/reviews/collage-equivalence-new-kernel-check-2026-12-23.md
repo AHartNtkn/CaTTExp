@@ -7,7 +7,7 @@
 - *`universality-carry-over.md` §2, for N1;*
 - *`truncation-of-initial-models.md` §5.2, for the meet argument.*
 
-*N3 (`alpha-lift-cocartesian.md`) is taken as given and not read here. "Verify coherence for homwise Steiner diagrams" is reading the independent version in `homs-of-glued-objects.md` §6. No review of it was on main when this was written, so the verdicts are compared there later.*
+*N3 (`alpha-lift-cocartesian.md`) is taken as given and not read here. "Verify coherence for homwise Steiner diagrams" is reading the independent version in `archive/homs-of-glued-objects.md` §6. No review of it was on main when this was written, so the verdicts are compared there later.*
 
 ## Verdict
 
@@ -63,4 +63,4 @@ There are five points. E1 and E2 need a sentence each.
 |---|---|
 | E1, E2, E3, E4: four sentences in the note | "Extend classifiers and fibration colimits" |
 | E5: the meet argument in full, since (Ends) rests on it | the same, or whoever owns `truncation-of-initial-models.md` §5.2 |
-| Compare with the reading of `homs-of-glued-objects.md` §6 when its review is on main | the coordinator |
+| Compare with the reading of `archive/homs-of-glued-objects.md` §6 when its review is on main | the coordinator |

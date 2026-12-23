@@ -1,5 +1,7 @@
 # Transport and descent from algebras on the lax comma
 
+> **Reading path:** This uses the older Fib(X) by an algebra. The sheet now has Fib(X) by lifts ([`fibrations-by-lifts.md`](fibrations-by-lifts.md)), and [`fib-two-forms-agree.md`](fib-two-forms-agree.md) shows that the two agree, so the proofs here still hold. The present form of descent is [`descent-is-effectivity.md`](descent-is-effectivity.md).
+
 *2026-12-23, ledger S108 (a), (b). Second version: descent as two operations with fixed arities (§3.2), Fib with Inv(α·ρ) (§1). Thread "Settle the kernel mark judgment". Argument level, **unchecked**. This note builds on `cocart-as-comma-algebras.md`, which shows that the finite definition is the right notion (its §3 argues every dimension; it is being checked separately). This note asks what the kernel can do with that definition. It covers what is derived from the limit rules alone, what descent must add, and the smallest form of that addition. Every statement is judged by standard 14: an addition must give a result that we want, and it must not be a case of a rule we already have.*
 
 ## 0. Outcome

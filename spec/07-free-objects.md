@@ -24,7 +24,7 @@ The invertible cells have type ≡. The third form says that R reflects invertib
 
 This is the coinductive definition of equivalence written as filler rules, the same pattern as `uni` (chapter 6). No side conditions beyond well-typedness, and no equations. A former may state the schema for the θ it admits, instead of for all θ.
 
-**Rows.** Limits are the instance of this schema; FULL and (G-abs), the former other rows, were removed (ledger E32). For a limit, R sends f to π ∘ f, every θ is admitted, and the lifts are Λ, u and Λ on cells with their comparisons (chapter 9, §9.3). The lift of an invertible θ is invertible, by (LIFT≡) (chapter 3, §3.3). (`notes/one-lifting-rule.md`.)
+**Rows.** Limits are the instance of this schema; FULL and (G-abs), the former other rows, were removed (ledger E32). For a limit, R sends f to π ∘ f, every θ is admitted, and the lifts are Λ, u, and [φ, m] of (lift) at arrows, iterated, with their comparisons (chapter 9, §9.3). The lift of an invertible θ is invertible, by (LIFT≡) (chapter 3, §3.3). (`notes/one-lifting-rule.md`.)
 
 **Source.** `notes/free-objects.md` §1.3.
 

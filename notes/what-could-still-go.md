@@ -95,6 +95,8 @@ Item 1 uses k = 0.
 
 ## 2. Descent in the form of the other comparison rules
 
+> **Reading path:** the present form of descent is [`descent-is-effectivity.md`](descent-is-effectivity.md). This section is kept because the sheet cites its Theorem at T = ≡ for (DESC-maps).
+
 (C1′), (img) and (cells) all say that a canonical map is invertible. (DESC) instead produces a new object, glue, with three cells that tie it to its data. The object is not new. For T = ≡ universality gives E ≃ E_B ⊔_{E_A} E_C, a colimit that the kernel has.
 
 **The form.** For T = ≡ let S := B ⊔_A C. For T = → it is enough to take the cylinder S = A ⊗ I (see the end of this section).
@@ -144,7 +146,7 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | (shape) | lax squares are classified by commas; weakening (§1.1) | no |
 | (A1) | weakening | **yes**, (shape) at a point |
 | (C1′) | a functor of two variables is a functor on the product | no, by the model 𝒬 of `product-comparison.md` |
-| (img) | an object of a full subcategory has the property | no, by the model of `img-is-independent.md` (read, with two write-ins) |
+| (img) | an object of a full subcategory has the property | no, by the model of `img-is-independent.md` (read) |
 | (cells) | a map that is an equivalence on cells of every dimension is one; fully faithful and essentially surjective | not known. No proof found, and a model without ⊗ refutes it |
 | (DESC) | ΩS¹ ≃ ℤ, disjoint coproducts, quotients | no |
 | (DESC-maps) | the same, since encode–decode needs maps | not a case, but it can be stated as (universal), §2 |
@@ -174,7 +176,7 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | (nat-β), (coh-β) | stay, and give no equation between maps or objects that a user sees | model M2 |
 | (lift), (unit) at arrows into a limit | stays. It follows from none of the rules but possibly descent at → | `cells-of-structures.md` §3 |
 | (cells) | **open.** The new clause does not give it, as far as I can see | below |
-| (img) | stays. In the ω-categories where idempotents split, every other rule holds and a full image gains the retracts of its objects | `img-is-independent.md` (read, with two write-ins) |
+| (img) | stays. In the ω-categories where idempotents split, every other rule holds and a full image gains the retracts of its objects | `img-is-independent.md` (read) |
 | (effective) at ≡ | stays | model M3, gaunt ω-categories |
 | (effective) at → | stays | model M4, (∞,1)-categories with × |
 | its clause on the ends | stays. **It is the only place where the kernel says that ⟦D¹⟧ is not ⊤** | model M5, spaces |

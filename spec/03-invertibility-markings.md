@@ -102,7 +102,7 @@ An arrow with an inverse on each side comes from an invertible cell. a and b are
 | c ≡ d for c, d : x ≡ y | after contracting c, d is a loop |
 | the reverse interchanger of two directed cells | its sides have different values in 𝔉 |
 
-**The duality.** D(t ≡ u) := (Dt ≡ Du), and D of a coherence is the coherence over the dual context and type. D(eqv(t; …)) is the inverse of eqv(Dt; …) where D reverses t.
+**The duality.** Cells of type ≡ are reversed with the arrows of their dimension: where D reverses t → u, D(t ≡ u) := (Du ≡ Dt), and otherwise D(t ≡ u) := (Dt ≡ Du). So D(|c|) is |Dc|. D of a coherence is the coherence over the dual context and type. D(eqv(t; …)) is eqv(Dt; …), with the images of the inverse data, replaced by their inverses where D has reversed them. So D is an involution up to a cell of type ≡ (`notes/kernel-soundness.md` S.3).
 
 **How invertibility is written in this spec.** "t is `inv`" means that an element of Inv(t) is given. An entry (x : a → b)^{inv} of a context stands for three entries: x : a → b, c : a ≡ b, d : |c| ≡ x. A substitution into such an entry supplies a term t and an element of Inv(t). A cell written t ≅ u is one of type t ≡ u, or its arrow, whichever the place asks for.
 
@@ -115,7 +115,7 @@ There are two standard kinds of data on an object. Each is a telescope of ordina
 *In a signature* the same entries are used, over the sort (chapter 9, §9.3).
 
 - **Property.** The `grpd_k` datum exists exactly when C ∈ Cat_{k−1}, and any two data for C are joined (`notes/grpd-datum.md` §5, sketch; `notes/object-mark-certificates.md`).
-- **Data for constructed objects** are given by library definitions, one per former: (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit), (O-init), the shape case and (GRPD-intro) (`notes/grpd-datum.md` §4, `notes/grpd-k-cotensor.md` §§3–7, 9). So are the passages between them: grpd_k to grpd_{k′} for k ≤ k′, trunc n to trunc n′ for n ≤ n′, and trunc n to grpd_k. The elaborator writes these terms, and the kernel checks them. (T-coprod), (T-hom-pt), (T-init), (O-init-g), (O-colim) are not derived since the removal of the fibration types (ledger S108).
+- **Data for constructed objects** are given by library definitions, one per former: (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit), (O-init), the shape case and (GRPD-intro) (`notes/grpd-datum.md` §4, `notes/grpd-k-cotensor.md` §§3–7, 9). So are the passages between them: grpd_k to grpd_{k′} for k ≤ k′, trunc n to trunc n′ for n ≤ n′, and trunc n to grpd_k. The elaborator writes these terms, and the kernel checks them. (T-coprod), (T-init), (T-hom-pt) over the core, and (O-init-g) and (O-colim) at k = 1 are theorems of descent (chapter 9, §9.1).
 - **As one cell.** Where a single invertible cell has to express it, "C is `grpd_k`" is Inv(κ_C) (Lemma U (c) of `notes/grpd-k-cotensor.md` §2). For `trunc n` see chapter 6, §6.8.
 
 ## 3.3 What is derived
@@ -189,7 +189,7 @@ Let t be a cell between maps B → C with hd(t) ≥ 1. Let ev_B be the universal
 
 > **Proposition 3.4.1.** If □_t is invertible, then y ⊗ t is invertible for every cell y with hd(y) ≥ 1 composed before t. Conversely ev_B is such a cell.
 
-*Proof* [argued, unchecked]. `notes/kernel-without-marks.md` Proposition 4.1. A d-cell y into B, over W, is an arrow between maps W ⊗ Dᵈ⁻¹ → B through the collapse Dᵈ⁻¹ ⊗ D¹ → Dᵈ. So it is ev_B restricted along a map, and y ⊗ t is a restriction of □_t, up to the shape-pair row of chapter 8 and a coherence over a disk. ∎
+*Proof* [argued, read: `notes/reviews/kernel-without-marks-check-2026-12-23.md` §2, `notes/reviews/ps-as-inverse-step-3-reading-2026-12-23.md`]. `notes/kernel-without-marks.md` Proposition 4.1. A d-cell y into B, over W, is an arrow between maps W ⊗ Dᵈ⁻¹ → B through the collapse Dᵈ⁻¹ ⊗ D¹ → Dᵈ. So it is ev_B restricted along a map, and y ⊗ t is a restriction of □_t, up to the shape-pair row of chapter 8 and a coherence over a disk. ∎
 
 So the rules for `ps` are lemmas:
 ```

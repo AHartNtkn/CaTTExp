@@ -614,14 +614,14 @@ def emit_module(max_mu=None):
         E.check_eq('fact%d' % i, H, e, T_)
     src = E.module('CaTTExp.Generated.TwoDiscCylinderRC3',
                    'Checks toward RC(3) on the 2-skeleton of the cylinder of D^2 *0 D^2 (relative-coherence.md §7.9): normal forms of every strict cell, the multiplication mu for every composable pair (block merges and the exchange chi_M), the block transfers, frame factorisations, and (36) on the full cylinder. Built by tools/rc3_d2d2.py.')
-    open('../src/CaTTExp/Generated/TwoDiscCylinderRC3.agda', 'w').write(src)
+    open('../archive/agda/src/CaTTExp/Generated/TwoDiscCylinderRC3.agda', 'w').write(src)
     print('emitted', len(E.defs), 'definitions,', len(E.checks), 'checks')
 
 def emit_negative():
     from emit_agda import Emitter
     cx = chi_M(); A = infer(W, cx)
     E = Emitter(); E.check_type('bad', W, cx, arr(A[1], A[3], A[2]))
-    open('../src/CaTTExp/Generated/NegTwoDisc.agda', 'w').write(
+    open('../archive/agda/src/CaTTExp/Generated/NegTwoDisc.agda', 'w').write(
         E.module('CaTTExp.Generated.NegTwoDisc', 'Negative control: must be rejected.'))
 
 if __name__ == '__main__':

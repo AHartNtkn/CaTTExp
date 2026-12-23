@@ -1,5 +1,5 @@
 """
-A small CaTT kernel in Python, mirroring src/CaTTExp/Syntax.agda:
+A small CaTT kernel in Python, mirroring archive/agda/src/CaTTExp/Syntax.agda:
 de Bruijn levels, coh over pasting contexts, syntactic equality.
 
 Used only to *generate* terms; the Agda checker (CaTTExp.Check) is the

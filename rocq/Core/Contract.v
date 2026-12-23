@@ -14,7 +14,8 @@
    of each type A (`contraction_unique` in Core/ContractOrder.v).
 
    Only the variables written in u are looked at. The types of u's variables may
-   mention y as well. Then κ is not a substitution, and the premise refuses it.
+   mention y as well. κ is a substitution all the same (`kappa_typed` in
+   Core/ContractTyped.v).
    What is left is found in the order of Δ, and Γ₀ may list it in another one. The
    duality D needs that, because it changes the order of a pasting context: with it, D
    sends typed terms to typed terms (`kernel_dual_ok` in Core/ContractDuality.v).
@@ -22,15 +23,16 @@
    It is a former. The index has Δ and A, and what is computed from them: Γ₀, A[κ], and
    the variables of Δ that are left, in the order of Γ₀. They are stored because a
    term is read by recursion on its index (`read_tm`), and the row compares them
-   with the contraction. That κ is a substitution from Γ₀ to Δ is a premise, so the
-   rule does not rest on a proof about the contraction. Substitution, the checkers
+   with the contraction. That κ is a substitution from Γ₀ to Δ is a premise of the row. It
+   holds exactly when Γ₀ is a context and is Δ after contraction (`premise_iff` in Core/ContractPremise.v), so
+   the rule can be read without it. Substitution, the checkers
    and the certificates hold as for every table.
 
    The second form takes A up to a pattern: A[κ] = A₀[ρ] for (Θ, A₀) accepted by
    the first. A may then contain any former. Here Δ has a mark on each cell to
    contract, because cells of type ≡ may also stay. The marked cells go in the same
-   computed order, and that this order is no restriction is not proved there. The
-   comparison cell of the second form, (coh-β), says
+   computed order, and it is no restriction either: if some order contracts them,
+   this one does, with the same κ (Core/ContractChosen.v). The comparison cell of the second form, (coh-β), says
    that at κ the term is the pattern's. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side.
@@ -97,8 +99,8 @@ Definition take (D : Ctx K) (s : Sub K) (c : nat) : option (Sub K) := match subs
 Fixpoint reduce (fuel : nat) (D : Ctx K) (s : Sub K) : option (Sub K) := match next D s with
   | None => Some s
   | Some c => match fuel with 0 => None | S fuel => do s <- take D s c; reduce fuel D s end end.
-(* The variables that are left, in the order of Δ. If that is no context, the
-   premise on κ refuses it, and Δ can be listed in another order. *)
+(* The variables that are left, in the order of Δ. If that is not a
+   pasting context, the row refuses it, and an index can list them in another order. *)
 Definition left_over (D : Ctx K) (s : Sub K) : list nat := filter (is_left s) (seq 0 (len D)).
 (* Γ₀, κ over Γ₀, and the levels in Δ of the variables that are left *)
 Definition contract (D : Ctx K) : option (Ctx K * Sub K * Sub K) := do s <- reduce (len D) D (ids (len D));

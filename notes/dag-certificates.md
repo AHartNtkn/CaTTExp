@@ -1,6 +1,6 @@
 # Sharing-aware certificates for large CaTT terms
 
-*Thread "Build a sharing-aware Agda checker" (DAGC), 2026-11-25. Code: `src/CaTTExp/Dag/`, `tools/dag_cert.py`, `tools/gen_dag_trie.py`. Open-issues row G6.*
+*Thread "Build a sharing-aware Agda checker" (DAGC), 2026-11-25. Code: `archive/agda/src/CaTTExp/Dag/`, `tools/dag_cert.py`, `tools/gen_dag_trie.py`. Open-issues row G6.*
 
 ## Problem
 

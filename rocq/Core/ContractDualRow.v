@@ -262,7 +262,7 @@ Proof.
     assert (tc : ok_tm (D_ctx (extend (extend (extend (poles H) H) H) C)) (var (S (S n))) (D_ty C)).
     { constructor. apply map_lookup. cbn [lookup len]. fold n. now rewrite Nat.eqb_refl. }
     unfold C in tc at 2. rewrite step_eqv, !D_var in tc. rewrite step_arr, !D_var in *.
-    destruct (back (dim H)); inversion tA'; subst; apply (arrow_ok cell T rows name_refl); auto; now apply (shape_refl cell T facts), proper_arrows.
+    destruct (back (dim H)); inversion tA'; subst; apply (arrow_ok cell T (has_rows cell T rows) name_refl); auto; now apply (shape_refl cell T facts), proper_arrows.
   - assert (kin : ok_ctx G0 * ok_sub G0 k0 D * ok_ctx (D_ctx G0) * ok_sub (D_ctx G0) (D_sub k0) (D_ctx D)).
     { unfold given in all, all'. rewrite ep, ar, re in all, all'. cbn [map map_premise] in all'. inversion all as [|? ? _ two]; subst. inversion two as [|? ? one _]; subst. inversion one; subst. inversion all' as [|? ? _ two']; subst. inversion two' as [|? ? one' _]; subst. inversion one'; subst. repeat split; assumption. }
     destruct kin as [[[w0 dk] w0'] dk']. pose proof found as found'. rewrite e0 in found'.

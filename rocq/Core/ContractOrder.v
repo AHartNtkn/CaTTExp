@@ -1,7 +1,9 @@
 (* A context has at most one coherence of each type (`contraction_unique`): two
    accepted indexes of the first form over the same Δ and A are equal. Γ₀, A₀ and
    the order in which Γ₀ lists what is left are stored in an index because reading a
-   term is by recursion on it, and they are not a choice.
+   term is by recursion on it, and they are not a choice. This is for the globular
+   condition (coh_rows). With the planar condition of PlanarTree.v other orders of Γ₀
+   pass, so it fails there (Core/PlanarOrderExamples.v, notes/planar-order-of-gamma0.md).
 
    The contraction is computed, so both indexes list the same variables. The two
    orders differ by a renaming between two pasting contexts, and that is the identity
@@ -11,6 +13,17 @@ From CaTTExp Require PasteRigid PastingCheck.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Maps Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractNatural Core.ContractDual Core.ContractDualSide Core.ContractDualRow Core.ContractDualCells.
 Import ListNotations.
 
+(* What is used of the table: a coherence over Δ at A has arity Δ and type A. It holds for
+   the coherence rule with any condition and any further heads ([with_reads]). *)
+Definition plain_reads {K} (cell : coh_name -> K) (T : table K) : Prop := forall D A G0 A0 keep r,
+  term_rows K T (cell plain_name) (index D A G0 A0 keep) = Some r -> arity r = D /\ result r = A.
+Lemma with_reads {K} (cell : coh_name -> K) (T : table K) extra accept :
+  (forall ix, term_rows K T (cell plain_name) ix = coh_rows_with cell (same_name K T) extra accept plain_name ix) -> plain_reads cell T.
+Proof.
+  intros rows D A G0 A0 keep r. rewrite rows. unfold index. cbn [coh_rows_with]. destruct (contraction cell all D) as [[[G k] l]|]; [|discriminate].
+  destruct (_ && _); [|discriminate]. now intros [= <-].
+Qed.
+
 Section Order.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
 Local Notation same := (same_name K T).
@@ -18,7 +31,7 @@ Local Notation refl_ := (refl_ cell).
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 
 (* A typed term with the head of refl is refl. *)
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell same c ix.
+Hypothesis plain : plain_reads cell T.
 Hypothesis name_refl : forall k, same k k = true.
 Lemma refl_head B1 u1 k R s1 B2 u2 : refl_ B1 u1 = former k R s1 -> generic B1 = generic B2 -> poles B1 = poles B2 -> refl_ B2 u2 = former k R (sub_extend (boundary B2) u2).
 Proof.
@@ -27,8 +40,7 @@ Proof.
 Qed.
 Lemma refl_result B1 u1 k R s1 r : refl_ B1 u1 = former k R s1 -> term_rows K T k R = Some r -> let v := var (len (poles B1)) in arity r = disk B1 /\ result r = eqv (generic B1) v v.
 Proof.
-  unfold Contract.refl_. cbn [refl_at]. unfold coherence. match goal with |- context [contract ?r ?c ?D] => destruct (contract r c D) as [[[G0 k0] l0]|]; [|discriminate] end. intros [= <- <- _] row. rewrite rows in row.
-  destruct (plain_facts_of cell T _ _ _ _ _ _ row) as [(G & k1 & l1 & ys & _ & _ & _ & _ & xs & _ & _ & _ & _ & _ & ->) _ _]. now split.
+  unfold Contract.refl_. cbn [refl_at]. unfold coherence. match goal with |- context [contract ?r ?c ?D] => destruct (contract r c D) as [[[G0 k0] l0]|]; [|discriminate] end. intros [= <- <- _] row. exact (plain _ _ _ _ _ _ row).
 Qed.
 Lemma refl_typed_as G B1 u1 k R s1 B2 a b s2 : refl_ B1 u1 = former k R s1 -> generic B1 = generic B2 -> poles B1 = poles B2 -> ok_tm G (former k R s2) (eqv B2 a b) -> a = b /\ former k R s2 = refl_ B2 a.
 Proof.
@@ -77,7 +89,7 @@ Proof.
 Qed.
 
 (* Two orders, each a pasting context *)
-Record order (G1 : Ctx K) (xs : list nat) : Prop := { o_len : length xs = len G1; o_ys : length xs = length ys; o_in : incl ys xs; o_typed : inhabited (ok_sub G1 (through xs) D); o_pure : pure_ctx G1 = true }.
+Record order (G1 : Ctx K) (xs : list nat) : Prop := { o_len : length xs = len G1; o_ys : length xs = length ys; o_in : incl ys xs; o_typed : inhabited (ok_sub G1 (through xs) D) }.
 Lemma order_nodup G1 xs : order G1 xs -> NoDup xs. Proof. intros o. apply (NoDup_incl_NoDup nd); [rewrite (o_ys _ _ o); lia|exact (o_in _ _ o)]. Qed.
 Lemma order_back G1 xs : order G1 xs -> incl xs ys. Proof. intros o. apply NoDup_length_incl; [exact nd|rewrite (o_ys _ _ o); lia|exact (o_in _ _ o)]. Qed.
 Lemma through_left G1 xs y : order G1 xs -> In y ys -> sub_lookup (through xs) y = var (index_in y xs).
@@ -91,16 +103,16 @@ Proof.
   assert (there : exists A, lookup D y = Some A). { clear -ly. induction D as [|H IH B]; cbn [len lookup] in *; [lia|]. destruct (Nat.eqb_spec y (len H)); [eauto|]. apply IH. lia. }
   destruct there as [A at_]. exists A. split; [exact at_|]. destruct (o_typed _ _ o) as [d]. pose proof (var_subst K T D _ _ d iD y A at_) as v. rewrite (through_left _ _ _ o h) in v. unfold y in v at 1. rewrite index_nth in v by (eauto using order_nodup). now inversion v.
 Qed.
-Lemma renames G1 xs1 G2 xs2 : order G1 xs1 -> order G2 xs2 -> PasteRigid.renaming (plain_ctx G1) (plain_ctx G2) (fun j => index_in (nth j xs1 0) xs2) (fun j => index_in (nth j xs2 0) xs1).
+Lemma renames G1 xs1 G2 xs2 : order G1 xs1 -> order G2 xs2 -> pure_ctx G1 = true -> PasteRigid.renaming (plain_ctx G1) (plain_ctx G2) (fun j => index_in (nth j xs1 0) xs2) (fun j => index_in (nth j xs2 0) xs1).
 Proof.
-  intros o1 o2. assert (go : forall H1 H2 zs1 zs2, order H1 zs1 -> order H2 zs2 -> forall j, j < length zs1 -> index_in (nth j zs1 0) zs2 < length zs2 /\ nth (index_in (nth j zs1 0) zs2) zs2 0 = nth j zs1 0).
+  intros o1 o2 pu1. assert (go : forall H1 H2 zs1 zs2, order H1 zs1 -> order H2 zs2 -> forall j, j < length zs1 -> index_in (nth j zs1 0) zs2 < length zs2 /\ nth (index_in (nth j zs1 0) zs2) zs2 0 = nth j zs1 0).
   { intros H1 H2 zs1 zs2 a1 a2 j lt. assert (h : In (nth j zs1 0) zs2) by (apply (o_in _ _ a2), (order_back _ _ a1), nth_In, lt). destruct (In_nth _ _ 0 h) as [i [li e]]. rewrite <- e, index_nth by (eauto using order_nodup). now split. }
   constructor; rewrite ?plain_len.
   - rewrite <- (o_len _ _ o1), <- (o_len _ _ o2), (o_ys _ _ o1), (o_ys _ _ o2). reflexivity.
   - intros p lt. rewrite <- (o_len _ _ o1) in lt. rewrite <- (o_len _ _ o2). now apply (go G1 G2).
   - intros p lt. rewrite <- (o_len _ _ o1) in lt. rewrite (proj2 (go G1 G2 xs1 xs2 o1 o2 p lt)). apply index_nth; eauto using order_nodup.
   - intros p s t [B e]. rewrite plain_lookup in e. destruct (lookup G1 p) as [A1|] eqn:e1; [|discriminate]. pose proof (lookup_below _ _ _ e1) as lt. rewrite <- (o_len _ _ o1) in lt.
-    destruct (order_entry _ _ p o1 lt) as [A [eA e1']]. rewrite e1 in e1'. injection e1' as ->. pose proof (pure_lookup _ _ _ (o_pure _ _ o1) e1) as pA. destruct (go G1 G2 xs1 xs2 o1 o2 p lt) as [lq nq].
+    destruct (order_entry _ _ p o1 lt) as [A [eA e1']]. rewrite e1 in e1'. injection e1' as ->. pose proof (pure_lookup _ _ _ pu1 e1) as pA. destruct (go G1 G2 xs1 xs2 o1 o2 p lt) as [lq nq].
     destruct (order_entry _ _ _ o2 lq) as [A' [eA' e2]]. rewrite nq, eA in eA'. injection eA' as <-.
     injection e as e. destruct A as [|C a b|C a b|]; try discriminate. cbn [subst_ty plain_ty pure_ty] in e, pA. apply andb_true_iff in pA as [_ pA]. apply andb_true_iff in pA as [pa pb].
     injection e as _ ea eb. pose proof (lookup_scope _ _ _ iD eA) as sc. cbn [ty_in] in sc. apply andb_true_iff in sc as [_ sc]. apply andb_true_iff in sc as [sa sb].
@@ -110,9 +122,9 @@ Proof.
       destruct (In_nth _ _ 0 h) as [z [lz ez]]. rewrite <- ez, index_nth by (eauto using order_nodup). reflexivity. }
     exists (plain_ty (subst_ty C (through xs2))). rewrite plain_lookup, e2. cbn [option_map subst_ty plain_ty]. now rewrite (one a s sa pa ea), (one b t sb pb eb).
 Qed.
-Lemma one_order G1 xs1 G2 xs2 : order G1 xs1 -> order G2 xs2 -> is_pasting G1 = true -> is_pasting G2 = true -> G1 = G2 /\ xs1 = xs2.
+Lemma one_order G1 xs1 G2 xs2 : order G1 xs1 -> order G2 xs2 -> pure_ctx G1 = true -> pure_ctx G2 = true -> is_pasting G1 = true -> is_pasting G2 = true -> G1 = G2 /\ xs1 = xs2.
 Proof.
-  intros o1 o2 p1 p2. destruct (PasteRigid.pasting_rigid no_name (fun k => match k with end) _ _ _ _ p1 p2 (renames _ _ _ _ o1 o2) (renames _ _ _ _ o2 o1)) as [_ idf]. rewrite plain_len in idf.
+  intros o1 o2 u1 u2 p1 p2. destruct (PasteRigid.pasting_rigid no_name (fun k => match k with end) _ _ _ _ p1 p2 (renames _ _ _ _ o1 o2 u1) (renames _ _ _ _ o2 o1 u2)) as [_ idf]. rewrite plain_len in idf.
   assert (ll : length xs1 = length xs2) by (now rewrite (o_ys _ _ o1), (o_ys _ _ o2)).
   assert (e : xs1 = xs2).
   { apply (nth_ext _ _ 0 0 ll). intros j lt. assert (h : In (nth j xs1 0) xs2) by (apply (o_in _ _ o2), (order_back _ _ o1), nth_In, lt). destruct (In_nth _ _ 0 h) as [i [li ei]].

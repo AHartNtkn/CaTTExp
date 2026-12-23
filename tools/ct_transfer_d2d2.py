@@ -27,7 +27,7 @@ coherences, have exactly the σ-substituted suspended type of the variable
 they replace); Γ' is well formed; all 49 non-identity cube cells transfer.
 
   python3 ct_transfer_d2d2.py         # Python kernel check
-  python3 ct_transfer_d2d2.py emit    # write src/CaTTExp/Generated/GrayDiscDiscTransfer.agda
+  python3 ct_transfer_d2d2.py emit    # write archive/agda/src/CaTTExp/Generated/GrayDiscDiscTransfer.agda
   python3 ct_transfer_d2d2.py neg     # negative control (must be rejected)
 """
 import sys
@@ -150,7 +150,7 @@ if __name__ == '__main__':
             pass
         for label, t2, E2 in transferred:
             em.check_type('T-' + label, G, t2, E2)
-        open('../src/CaTTExp/Generated/GrayDiscDiscTransfer.agda', 'w').write(
+        open('../archive/agda/src/CaTTExp/Generated/GrayDiscDiscTransfer.agda', 'w').write(
             em.module('CaTTExp.Generated.GrayDiscDiscTransfer',
                       'CT(D² ⊗ D²) by transfer from the Gray cube (tools/ct_transfer_d2d2.py).'))
         print('emitted')
@@ -158,6 +158,6 @@ if __name__ == '__main__':
         j, k, W = panels[0]
         em = Emitter()
         em.check_type('neg', G, k, arr(W[1], W[3], W[2]))
-        open('../src/CaTTExp/Generated/NegGrayDiscDiscTransfer.agda', 'w').write(
+        open('../archive/agda/src/CaTTExp/Generated/NegGrayDiscDiscTransfer.agda', 'w').write(
             em.module('CaTTExp.Generated.NegGrayDiscDiscTransfer', 'Negative control: must be rejected.'))
         print('negative control written')

@@ -65,4 +65,4 @@ def emit_assoc():
     G, L, R, K = pickle.load(open('/tmp/claude-0/assoc_nat.pkl','rb'))
     src = emit('CaTTExp.Generated.AssociatorNaturality', G, K, arr(infer(G, L), L, R),
                'Associator naturality 3-cell over the fully selected 3-chain (depth 2), built by tools/rc2.py following the ladder theorem.')
-    open('../src/CaTTExp/Generated/AssociatorNaturality.agda', 'w').write(src)
+    open('../archive/agda/src/CaTTExp/Generated/AssociatorNaturality.agda', 'w').write(src)

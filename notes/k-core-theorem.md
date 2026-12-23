@@ -1,5 +1,7 @@
 # The k-core as a term, with its lifting rule, for every k ≥ 2
 
+> **Not a proof in the present kernel (2026-12-23).** It uses tests at a generic point ((EQ-pt), (INV-pt), (Det)), which are no longer available. The statement has a new and shorter proof in [`k-core-by-classifier.md`](k-core-by-classifier.md).
+
 *2026-12-22, ledger S90. By "Check the strict inner interchange proof", at the coordinator's request. One proof in the final kernel: with (EQ-pt), without SUB. Argument level. **Independently checked 2026-12-22: CORRECT WITH FIXES** (`reviews/k-core-theorem-check-2026-12-22.md`, PR 2334). The fixes K1–K3 and the small ones are applied here. It replaces, for the spec's purposes, `k-test-closure.md`, `k-core-by-homs.md` §5 and `reviews/k-core-monicity-2026-12-22.md` §3, whose arguments it reuses and shortens.*
 
 ## 0. Statement

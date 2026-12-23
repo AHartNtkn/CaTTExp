@@ -34,7 +34,10 @@
    Not here yet: k ≥ 3 (above; `disk3_not_formed_yet` in the examples fails as
    soon as Structures.v forms ⟦D³⟧, and a k = 3 example goes there then); α and its boundary of type ≡ (only →); gaps, so the
    sheet's "in the gap after X⃗" is not read (Core has no gaps); the second
-   line (a cone of operations on a list); and naturality under definitions.
+   line (a cone of operations on a list, Core/ConeLists.v, outside this table). Naturality under
+   definitions is Core/ShapeNatural.v. Since the sheet's clause was made smaller (PR 3601), (shape) at
+   k = 0 is derived there, not assumed: the rows at k = 0 stay, and their derivation from the
+   coherence rule is not written yet.
    The examples check (unit) and (unit-β) at k = 0, 1, 2. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Multimap Core.StructureNames Core.Structures.

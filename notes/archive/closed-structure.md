@@ -610,7 +610,7 @@ There is **no fullness condition**. With no n-dimensional hypotheses, *every* pa
 
 ## D.4 Dualities of the uniform core V + S (D8, uniform part)
 
-*Setting: spec chapter 2, §2.3. The side condition computes in V + S, S ⊆ {inner law, R}. Agda: `src/CaTTExp/GrayDualityUniform.agda` (no postulates).*
+*Setting: spec chapter 2, §2.3. The side condition computes in V + S, S ⊆ {inner law, R}. Agda: `archive/agda/src/CaTTExp/GrayDualityUniform.agda` (no postulates).*
 
 ### D.4.1 What a duality does to an interchanger
 

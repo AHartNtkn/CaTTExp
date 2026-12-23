@@ -237,7 +237,7 @@ Write `p := f⁻ ∗₀ y↑` and `q := x↑ ∗₀ f⁺`, so that `f↑ : p →
 
 Composing these cells, with reassociations from (F1), gives `L → R`. ∎
 
-*Machine-checked (2026-11-18):* `src/CaTTExp/Free/LeftUnitorDepth2.agda` builds this 3-cell, with (id_x ∗₀ f)↑ given by an explicit depth-1 naturality term for binary composition substituted with ι, and the certified checker accepts it with type `L → R`.
+*Machine-checked (2026-11-18):* `archive/agda/src/CaTTExp/Free/LeftUnitorDepth2.agda` builds this 3-cell, with (id_x ∗₀ f)↑ given by an explicit depth-1 naturality term for binary composition substituted with ι, and the certified checker accepts it with type `L → R`.
 
 **Why this works.** After f↑ is slid out of the way, every remaining comparison involves 2-cells between composites along a single path through the square. On a 1-dimensional Q, every such path is a chain, hence a pasting context, so (F1) applies.
 
@@ -258,7 +258,7 @@ What is missing is a precise *relative* form of the conjecture: a statement abou
 
 The left unitor at depth 2 is settled in §6 (partial progress). **Cases 1 and 2 below are now settled** by the relative ladder theorem in the researcher response (verified 2026-11-18). Case 3 is the smallest open instance; also open are arbitrary up-closed Y on a chain.
 
-1. **The associator** `(f ∗₀ g) ∗₀ h → f ∗₀ (g ∗₀ h)` over three composable arrows, with Y = all variables. *Machine-checked 2026-11-18* by the sliding argument: `src/CaTTExp/Free/AssociatorDepth2.agda` (certified by the compiled checker (author's run; trusts MAlonzo/GHC; not reproduced in review), `tools/run/RunAssoc.agda`). The three cylinder cells f↑, g↑, h↑ are slid, and each residual comparison lies along a single path; every coherence used is certified at typecheck time. The ladder construction's cell is certified independently at typecheck time (`src/CaTTExp/Generated/AssociatorNaturality.agda`). BMOSV Example 1.3 treats it for `Y = {f, g, h}` only; including the objects raises the depth to 2.
+1. **The associator** `(f ∗₀ g) ∗₀ h → f ∗₀ (g ∗₀ h)` over three composable arrows, with Y = all variables. *Machine-checked 2026-11-18* by the sliding argument: `archive/agda/src/CaTTExp/Free/AssociatorDepth2.agda` (certified by the compiled checker (author's run; trusts MAlonzo/GHC; not reproduced in review), `tools/run/RunAssoc.agda`). The three cylinder cells f↑, g↑, h↑ are slid, and each residual comparison lies along a single path; every coherence used is certified at typecheck time. The ladder construction's cell is certified independently at typecheck time (`archive/agda/src/CaTTExp/Generated/AssociatorNaturality.agda`). BMOSV Example 1.3 treats it for `Y = {f, g, h}` only; including the objects raises the depth to 2.
 2. **All 2-dimensional coherences over 1-dimensional Q**, with Y = all variables. This is the general case of the §6 (partial progress) argument.
 3. **First case with dim Q = 2.** For example, Q the 2-disc `(x, y, f, g, α : f ⇒ g)`, Y = all variables, and c the right unitor for vertical composition `α ∗₁ id_g → α`, a 3-cell of depth 3. This is where the induction of §6 (proposed induction) is needed.
 

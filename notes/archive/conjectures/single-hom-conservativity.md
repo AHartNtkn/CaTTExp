@@ -4,7 +4,7 @@
 
 - **Pasting contexts.** A CaTT pasting context Γ (Finster–Mimram, arXiv 1706.02866) is a globular pasting diagram. Its objects are a₀, …, aₙ, and its hom pasting diagrams are Θ₁, …, Θₙ, where Θₖ is the part of Γ between aₖ₋₁ and aₖ, shifted down one dimension. Γ is *single-hom* when n = 1, i.e. Γ = ΣΘ.
 - **Tables.** Write λΘ for the Steiner complex of Θ (Steiner 2004; Ara–Maltsiniotis, arXiv 1607.00668, §A). K(Γ) = λΘ₁ ⊗ … ⊗ λΘₙ has as basis the tuples (c₁, …, cₙ) with cₖ a cell of Θₖ. T is the total cell of K(Γ). Its top chain is T_N, with N = Σ dim Θₖ, and its lower chains are T^±_k for k < N.
-- **Supports.** For a term t : A over Γ, Gray.Support (`src/CaTTExp/Gray/Support.agda`) defines a set of tuples supp(t : A):
+- **Supports.** For a term t : A over Γ, Gray.Support (`archive/agda/src/CaTTExp/Gray/Support.agda`) defines a set of tuples supp(t : A):
   - The top support of a variable v is {(v)}.
   - A coh Δ with type t′ →_B u′ and argument σ has top support F_σ(T_N(Δ)) in the operation case and ∅ in the coherence case. Here F_σ sends a tuple (w₁, …, wₘ) to the product of the top supports of σ(w₁), …, σ(wₘ).
   - supp(t : A) is the union of the top supports of t and of every term in its type A.

@@ -16,7 +16,7 @@ coherence in which F is a whole 2-disc: the naturality step (4) of the
 response, plus a whiskered path 4-cell (Proposition P-infinity).
 
 Everything is re-checked by catt.infer here and by the certified Agda
-checker in src/CaTTExp/Generated/LaxSquareRC3.agda.
+checker in archive/agda/src/CaTTExp/Generated/LaxSquareRC3.agda.
 """
 import random
 from catt import *
@@ -298,5 +298,5 @@ def emit_module():
     E.check_typed('omegaR', S, om)
     src = E.module('CaTTExp.Generated.LaxSquareRC3',
                    'RC(3) for the lax square: active-column factorisations (13), an exchange 4-term, and the mixed law (11); generalised factorisations for the cylinder of a composable pair. Built by tools/rc3_square.py and tools/rc3_pair.py.')
-    open('../src/CaTTExp/Generated/LaxSquareRC3.agda', 'w').write(src)
+    open('../archive/agda/src/CaTTExp/Generated/LaxSquareRC3.agda', 'w').write(src)
     print('emitted', len(E.defs), 'definitions')

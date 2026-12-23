@@ -154,7 +154,7 @@ Both therefore hold, given **(G): Campion's Gray tensor (used to identify W_Θ w
 - Gepner–Heine's ⊠ is the Day convolution of the cube Gray structure □ⁿ ⊠ □ᵐ = □ⁿ⁺ᵐ descended along P(□) → ∞Cat (Cor. 3.1.1), and it is closed (Example 3.5.3 and §3.1). By Campion's uniqueness the two agree.
 - Residual convention check: that Gepner–Heine's ∞Cat (limit along cores) is Campion's Cat_ω, and that their oriented cubes and Campion's lax Gray cubes carry the same orientation (Gepner–Heine credit Campion for cube density, Cor. 3.1.1).
 
-- (H3) Strict soundness of L: every head over Γ has a strict filler in ν_Gray(Γ) (operation: the top cell of U_{0n}(Γ); coherence: an identity, since supports determine cells). **This is proved and machine-checked** (`src/CaTTExp/Strict/`, `Soundness.sound-tm`, `Recon`, `Bridge`; `pseudo-vs-gray.md` §3.6).
+- (H3) Strict soundness of L: every head over Γ has a strict filler in ν_Gray(Γ) (operation: the top cell of U_{0n}(Γ); coherence: an identity, since supports determine cells). **This is proved and machine-checked** (`archive/agda/src/CaTTExp/Strict/`, `Soundness.sound-tm`, `Recon`, `Bridge`; `pseudo-vs-gray.md` §3.6).
 
 **Theorem L.** Given (H1)–(H3), hence given (G), there is a functor R_L : 𝕋_L → 𝒜_or sending each pasting context Γ to F(Sp Γ), preserving globular sums, constructed head by head in every dimension at once. Consequently
 

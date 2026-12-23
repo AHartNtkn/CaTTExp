@@ -27,3 +27,10 @@ Proof. vm_compute. reflexivity. Qed.
 Example xi_dims : (dims (xi D1), dims (xi D2)) =
   ([0; 0; 1; 0; 0; 1; 1; 1; 2], [0; 0; 1; 0; 0; 1; 1; 1; 2; 1; 1; 2; 2; 2; 3]).
 Proof. vm_compute. reflexivity. Qed.
+(* the same pattern at D¹, D², D³: each entry a of Θ gives three entries of dimensions dim a, dim a, dim a + 1
+   (a paired with the two points and with the cell of D¹) *)
+Definition triples (l : list nat) := flat_map (fun k => [k; k; S k]) l.
+Example xi_dims_pattern : map (fun Θ => (dims (xi Θ), triples (dims Θ))) [D1; D2; D3]
+  = map (fun Θ => (triples (dims Θ), triples (dims Θ))) [D1; D2; D3].
+Proof. vm_compute. reflexivity. Qed.
+

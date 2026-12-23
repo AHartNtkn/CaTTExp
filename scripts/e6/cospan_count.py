@@ -1,10 +1,10 @@
-"""Counts for the cospan completion (src/CaTTExp/Join/Cospan.agda) on the K14 comparison graph.
+"""Counts for the cospan completion (archive/agda/src/CaTTExp/Join/Cospan.agda) on the K14 comparison graph.
 
 Reuses the round-5 graph (scripts/e6/triple_tensor_r5_check.py), as r7_check.py does.
 For a seed alpha : s -> t, a cospan is (I : t -> m, R : u -> m) of inner paths.
  - unreduced: all cospans (the Agda construction);
  - forced (minimal): R nonempty and either I empty (r7's generators) or I nonempty with last(I) != last(R)
-   (src/CaTTExp/Join/Forced.agda shows these have no division in r7's completion).
+   (archive/agda/src/CaTTExp/Join/Forced.agda shows these have no division in r7's completion).
 Also checks that every j alpha I R raises the rank phi (acyclicity) by recomputing phi.
 Run: python3 scripts/e6/cospan_count.py
 """

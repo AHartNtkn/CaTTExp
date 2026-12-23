@@ -61,17 +61,17 @@ The variables that are left have at most one listing that is a pasting context (
 
 *Proof.* See [the check](reviews/contraction-without-display-check-2026-12-23.md) §1: by induction on the steps, every state s is a substitution Γ_s ⊢ s : Δ for some listing Γ_s of the variables that are left. A step y ← c with other end u first moves the variables of u, with those of their types, in front of y. ∎
 
-**In Rocq** the rule still has the premise that κ is a substitution, so it does not rest on this proposition. Its index also stores Γ₀, A[κ] and the order of Γ₀, because a term is read by recursion on its index. All three are computed from Δ and A and compared, and an accepted index is determined by Δ and A (`contraction_unique`). What an order of steps leaves is a set of variables that depends on the order, but only by the names of the variables in Δ: Γ₀ and κ are the same (`same_left`).
+**In Rocq** this is `kappa_typed` (`Core/ContractTyped.v`), with no condition on Γ₀. The row still has the premise that κ is a substitution. For an index that the row accepts, the premise holds exactly when Γ₀ lists the variables that are left with their types carried along κ (`premise_iff`, `Core/ContractPremise.v`), so the text of the rule does not need it. It stays in the table because the proof that the rule does not see definitions uses the derivation of κ. With another condition on (Γ₀, A₀) the premise says also that Γ₀ is a context, which a globular pasting context always is. Its index also stores Γ₀, A[κ] and the order of Γ₀, because a term is read by recursion on its index. All three are computed from Δ and A and compared, and an accepted index is determined by Δ and A (`contraction_unique`). What an order of steps leaves is a set of variables that depends on the order, but only by the names of the variables in Δ: Γ₀ and κ are the same (`same_left`).
 
 ## 6. What follows
 
 - The rule has no part that CaTT's rule does not have, apart from the judgment ⊢ct in place of ⊢ps.
 - The duality D sends coh_{Δ,A} to coh over the dual Δ and A, with nothing else to turn.
-- The planar rule for multimaps ([chapter 8](../spec/)) can use the same judgment. Whether Lemma 2 and §4 hold for trees with several inputs is for "Settle chapter 8's multimap judgment".
+- The planar rule for multimaps ([chapter 8](../spec/)) can use the same judgment. Lemma 2 and the theorem of §3 are about Δ only, so they hold with any condition on Γ₀. Whether Γ₀ can be listed in one order only, for trees with several inputs, is for "Settle chapter 8's multimap judgment".
 
 | Open | Owner |
 |---|---|
-| For a displayed set C of cells, as in (coh′): does the fixed order contract C whenever some order does, and with the same result? §§2–4 are for C = all cells of type ≡ | "Move the formalization to Rocq" |
-| §5 in Rocq, and then the row without its premise on κ | "Move the formalization to Rocq" |
+| ~~For a displayed set C of cells, as in (coh′): does the fixed order contract C whenever some order does, and with the same result?~~ Yes, in Rocq (`Core/ContractChosen.v`): `chosen_contracts_iff` and `runs_agree`. If one run takes every cell of C itself, no run is ever stuck (`never_blocked`, `every_order`). Without that condition an order can be stuck where another succeeds, as for C = all cells (`order_matters`) | closed 2026-12-23 |
+| ~~§5 in Rocq~~ (`Core/ContractTyped.v`: `kappa_typed`, `elim_typed`); ~~the rule read without its premise on κ~~ (`Core/ContractPremise.v`: `premise_iff`) | "Move the formalization to Rocq" |
 | An independent reading of §3 and §5 | **done**: §3 correct, §5 true with a shorter proof by induction on the steps, also for planar contexts ([check](reviews/contraction-without-display-check-2026-12-23.md)) |
-| The planar version | "Settle chapter 8's multimap judgment" |
+| The planar version. **Done**: the rule of the kernel's table, planar patterns included, accepts exactly what some order of steps contracts, all orders agree, and κ is typed (`Core/KernelContraction.v`). Open: that Δ and A determine the planar index (`contraction_unique` has it for the globular condition), and duality | "Settle chapter 8's multimap judgment" for the index, "Move the formalization to Rocq" for duality |

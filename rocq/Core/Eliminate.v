@@ -26,7 +26,7 @@ Proof. destruct t; try discriminate; intros _ h; cbn [tm_vars subst_tm weight] i
 
 Section Elimination.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis plain : plain_reads cell T.
 Local Notation refl_ := (refl_ cell).
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T).
 
@@ -293,9 +293,14 @@ Proof.
     + rewrite p2 in c2. injection c2 as ->. contradiction.
 Qed.
 
-(* A cell of type A is taken only when no cell between cells of type A is left. *)
+(* The cells to contract are the chosen ones. The coherence rule chooses all, and
+   the second form displays its choice. A chosen cell of type A is taken only when
+   no chosen cell between cells of type A is left. *)
+Context (chosen : nat -> bool).
 Definition kept_cell s c := exists B a b, lookup D c = Some (eqv B a b) /\ sub_lookup s c = var c.
-Definition ready s c A := lookup D c = Some A /\ sub_lookup s c = var c /\ forall d a b, lookup D d = Some (eqv A a b) -> sub_lookup s d <> var d.
+Definition ready s c A := lookup D c = Some A /\ sub_lookup s c = var c /\ forall d a b, lookup D d = Some (eqv A a b) -> chosen d = true -> sub_lookup s d <> var d.
+(* A chosen variable is never replaced by one that is not. *)
+Definition keeps s := forall x y, x < n -> sub_lookup s x = var y -> chosen x = true -> chosen y = true.
 
 Lemma solved_same s c d A : lookup D c = Some A -> lookup D d = Some A -> sub_lookup s c = sub_lookup s d -> solved D s d -> solved D s c.
 Proof. intros h1 h2 e (B & a & b & h3 & e1 & e2). rewrite h2 in h3. injection h3 as ->. exists B, a, b. split; [exact h1|]. split; congruence. Qed.
@@ -310,57 +315,47 @@ Proof.
   unfold cell_left, kept_cell. destruct (lookup D c) as [[| |B a b|]|]; try (split; [discriminate|now intros (? & ? & ? & [= ] & _)]).
   destruct (sub_lookup s c) as [d| |]; [|split; [discriminate|intros (? & ? & ? & _ & [= ])]..]. rewrite Nat.eqb_eq. split; [intros ->; now exists B, a, b|intros (? & ? & ? & _ & [= ->]); reflexivity].
 Qed.
-Lemma ready_top s c A : kept_cell s c -> lookup D c = Some A -> (forall d, kept_cell s d -> level D d <= level D c) -> ready s c A.
+Lemma ready_top s c A : kept_cell s c -> lookup D c = Some A -> (forall d, chosen d = true -> kept_cell s d -> level D d <= level D c) -> ready s c A.
 Proof.
-  intros (B & a & b & at_ & kc) at' top. split; [exact at'|]. split; [exact kc|]. intros d a' b' atd kd. specialize (top d ltac:(now exists A, a', b')). unfold level in top. rewrite atd, at' in top. cbn [dim] in top. lia.
+  intros (B & a & b & at_ & kc) at' top. split; [exact at'|]. split; [exact kc|]. intros d a' b' atd hd kd. specialize (top d hd ltac:(now exists A, a', b')). unfold level in top. rewrite atd, at' in top. cbn [dim] in top. lia.
 Qed.
-Lemma ready_exists s : (exists c, kept_cell s c) -> exists c B a b, ready s c (eqv B a b).
-Proof.
-  intros [c0 h0]. assert (go : forall k, (forall c, c < k -> ~ kept_cell s c) \/ exists c, kept_cell s c /\ forall d, d < k -> kept_cell s d -> level D d <= level D c).
-  { induction k as [|k [IH|[c [h IH]]]]; [left; intros; lia|..]; destruct (cell_left s k) eqn:l.
-    - right. exists k. split; [now apply cell_left_ok|]. intros d lt h. destruct (Nat.eq_dec d k) as [->|]; [lia|]. destruct (IH d ltac:(lia) h).
-    - left. intros c lt h. destruct (Nat.eq_dec c k) as [->|]; [|now apply (IH c ltac:(lia))]. apply cell_left_ok in h. congruence.
-    - right. destruct (Nat.le_gt_cases (level D k) (level D c)) as [le|gt]; [exists c|exists k]; (split; [auto; now apply cell_left_ok|]); intros d lt hd; (destruct (Nat.eq_dec d k) as [->|]; [lia|]); specialize (IH d ltac:(lia) hd); lia.
-    - right. exists c. split; [exact h|]. intros d lt hd. destruct (Nat.eq_dec d k) as [->|]; [apply cell_left_ok in hd; congruence|apply IH; [lia|exact hd]]. }
-  assert (below : forall d, kept_cell s d -> d < n) by (intros d (B & a & b & at_ & _); now apply lookup_below in at_).
-  destruct (go n) as [none|[c [h top]]]; [destruct (none c0 (below c0 h0) h0)|]. pose proof h as (B & a & b & at_ & _). exists c, B, a, b. apply ready_top; auto.
-Qed.
-
 Section Against.
-(* Some elimination contracts D. *)
-Context (k : Sub K) (hk : list nat) (ek : eliminates k hk) (all_gone : forall c, ~ kept_cell k c).
+(* Some elimination of chosen cells leaves none of them. *)
+Context (k : Sub K) (hk : list nat) (ek : eliminates k hk) (hk_chosen : forall c, In c hk -> chosen c = true) (kk : keeps k) (all_gone : forall c, chosen c = true -> ~ kept_cell k c).
 
-(* Going down: when no variable of type A is left in s, s solves the cells of
+(* Going down: when no chosen variable of type A is left in s, s solves the cells of
    type A that k contracts. *)
-Lemma going_down s hs A m : eliminates s hs -> (forall c, In c hs -> solved D k c) -> In m hk -> lookup D m = Some A ->
-  (forall d, lookup D d = Some A -> sub_lookup s d <> var d) -> solved D s m.
+Lemma going_down s hs A m : eliminates s hs -> keeps s -> (forall c, In c hs -> solved D k c) -> In m hk -> lookup D m = Some A ->
+  (forall d, lookup D d = Some A -> chosen d = true -> sub_lookup s d <> var d) -> solved D s m.
 Proof.
-  intros e ks hm at_ none. destruct (elim_linked s hs e m A at_) as [f [j r]].
+  intros e keep ks hm at_ none. destruct (elim_linked s hs e m A at_) as [f [j r]].
   assert (es : sub_lookup s m = subst_tm f s) by (apply (linked_same _ _ _ _ s j); intros; now apply (elim_solved s hs e)).
   assert (ek_ : sub_lookup k m = subst_tm f k) by (apply (linked_same _ _ _ _ k j); intros; now apply ks).
   destruct r as [[r _]|[[d [-> [hd _]]]|[d [-> vd]]]].
   - destruct (elim_solved k hk ek m hm) as (B & a & b & at' & _ & here). rewrite at_ in at'. injection at' as ->. destruct (linked_typed _ _ _ _ j) as [df]; [constructor; now constructor|].
     rewrite ek_ in here. destruct f as [|D0 A0 s0|h ix s0]; [discriminate r|inversion df|]. cbn [subst_tm] in here. symmetry in here. destruct (sphere_subst B k) as [p1 g1].
-    destruct (refl_typed_as cell T rows D _ _ _ _ _ B a b _ here ltac:(congruence) ltac:(congruence) df) as [<- ef]. exists B, a, a. split; [exact at_|]. split; [reflexivity|]. rewrite es, ef. apply refl_subst.
+    destruct (refl_typed_as cell T plain D _ _ _ _ _ B a b _ here ltac:(congruence) ltac:(congruence) df) as [<- ef]. exists B, a, a. split; [exact at_|]. split; [reflexivity|]. rewrite es, ef. apply refl_subst.
   - apply (solved_same s m d A at_ (linked_var_type _ _ _ _ at_ j) es). now apply (elim_solved s hs e).
-  - exfalso. apply (none d (linked_var_type _ _ _ _ at_ j)). apply (proj1 (proj2 (elim_scope s hs e)) m d (lookup_below _ _ _ at_)). rewrite vd. now left.
+  - exfalso. apply (none d (linked_var_type _ _ _ _ at_ j)); [exact (keep m d (lookup_below _ _ _ at_) vd (hk_chosen m hm))|]. apply (proj1 (proj2 (elim_scope s hs e)) m d (lookup_below _ _ _ at_)). rewrite vd. now left.
 Qed.
 
-(* What s has contracted, k solves too, and each of its cells is joined in k to one that k contracts. *)
+(* c is joined to a cell that k contracts, through cells that k contracts and s
+   solves. *)
+Definition twin_of s c A := exists m L, In m hk /\ incl L hk /\ linked L A (var c) (var m) /\ forall d a b, In d L -> lookup D d = Some (eqv A a b) -> solved D s d.
+(* What s has contracted, k solves too, and each of its cells has a twin. *)
 Record follows s hs : Prop := {
   follow_solved : forall c, In c hs -> solved D k c;
-  follow_twin : forall c A, In c hs -> lookup D c = Some A -> exists m, In m hk /\ linked hk A (var c) (var m) /\ forall d a b, In d hk -> lookup D d = Some (eqv A a b) -> solved D s d }.
-Lemma twin s hs c A : eliminates s hs -> follows s hs -> ready s c A -> (exists B a b, A = eqv B a b) ->
-  exists m, In m hk /\ linked hk A (var c) (var m) /\ forall d a b, In d hk -> lookup D d = Some (eqv A a b) -> solved D s d.
+  follow_twin : forall c A, In c hs -> lookup D c = Some A -> twin_of s c A }.
+Lemma twin s hs c A : eliminates s hs -> keeps s -> follows s hs -> chosen c = true -> ready s c A -> (exists B a b, A = eqv B a b) -> twin_of s c A.
 Proof.
-  intros e F (at_ & kc & none) (B & a & b & ->). destruct (elim_linked k hk ek c _ at_) as [f [j r]].
+  intros e keep F hc (at_ & kc & none) (B & a & b & ->). destruct (elim_linked k hk ek c _ at_) as [f [j r]].
   assert (links : forall d a' b', In d hk -> lookup D d = Some (eqv (eqv B a b) a' b') -> solved D s d).
-  { intros d a' b' hd at'. apply (going_down s hs _ d e (follow_solved _ _ F) hd at'). intros d' at''. eapply none. exact at''. }
+  { intros d a' b' hd at'. apply (going_down s hs _ d e keep (follow_solved _ _ F) hd at'). intros d' at''. eapply none. exact at''. }
   pose proof (linked_same _ _ _ _ s j links) as es. cbn [subst_tm] in es. rewrite kc in es.
   destruct r as [[r _]|[[m [-> [hm _]]]|[d [-> vd]]]].
   - symmetry in es. destruct (var_before _ _ _ es) as [? [-> _]]. discriminate r.
-  - now exists m.
-  - exfalso. apply (all_gone d). exists B, a, b. split; [exact (linked_var_type _ _ _ _ at_ j)|]. apply (proj1 (proj2 (elim_scope k hk ek)) c d (lookup_below _ _ _ at_)). rewrite vd. now left.
+  - exists m, hk. repeat split; auto using incl_refl.
+  - exfalso. apply (all_gone d (kk c d (lookup_below _ _ _ at_) vd hc)). exists B, a, b. split; [exact (linked_var_type _ _ _ _ at_ j)|]. apply (proj1 (proj2 (elim_scope k hk ek)) c d (lookup_below _ _ _ at_)). rewrite vd. now left.
 Qed.
 
 Lemma types_in_boundary B : of_cells B = true -> inhabited (ok_ty D B) -> incl (ty_vars B) (sub_vars (boundary B)).
@@ -374,22 +369,22 @@ Lemma refl_weight B u : weights (boundary B) + weight u < weight (refl_ B u).
 Proof. unfold Contract.refl_. cbn [refl_at]. match goal with |- context [coherence cell ?r ?D ?A ?s] => destruct (coherence_form cell r D A s) as [[? [? [? [_ ->]]]]| ->] end; cbn [weight weights]; lia. Qed.
 
 (* Every step that has the form of one can be made, and some step has it. *)
-Theorem never_stuck s hs c B a b : eliminates s hs -> follows s hs -> ready s c (eqv B a b) ->
+Theorem never_stuck s hs c B a b : eliminates s hs -> follows s hs -> lookup D c = Some (eqv B a b) -> sub_lookup s c = var c -> twin_of s c (eqv B a b) ->
   (exists p q y, two_ends a b p q /\ subst_tm p s = var y) /\
   forall p q y, two_ends a b p q -> subst_tm p s = var y -> let s' := compose s (step_ y c (subst_ty B s) (subst_tm q s)) in
     eliminates s' (c :: hs) /\ follows s' (c :: hs) /\ ~ In y (tm_vars (subst_tm q s)) /\ ~ In c (tm_vars (subst_tm q s)) /\ ~ In c (ty_vars (subst_ty B s)) /\ y <> c.
 Proof.
-  intros e F R. pose proof R as (at_ & kc & none). destruct (twin s hs c _ e F R) as [m [hm [j links]]]; [now exists B, a, b|]. pose proof (linked_var_type _ _ _ _ at_ j) as am.
+  intros e F at_ kc tw. pose proof tw as (m & Lk & hm & iL & j & links). pose proof (linked_var_type _ _ _ _ at_ j) as am.
   destruct (cell_scope _ _ _ _ at_) as (lc & sB & sa & sb).
   assert (sm : sub_lookup s m = var c) by (rewrite <- kc; symmetry; exact (linked_same _ _ _ _ s j links)).
-  assert (kc_ : sub_lookup k c = sub_lookup k m) by (apply (linked_same _ _ _ _ k j); intros; now apply (elim_solved k hk ek)).
+  assert (kc_ : sub_lookup k c = sub_lookup k m) by (apply (linked_same _ _ _ _ k j); intros; apply (elim_solved k hk ek); now apply iL).
   assert (kcs : solved D k c) by (apply (solved_same k c m _ at_ am kc_); now apply (elim_solved k hk ek)).
   destruct (independent k hk ek m hm) as (t & z & w & r & W).
   assert (ts : forall d, In d hs -> solved D t d).
-  { intros d hd. destruct (elim_solved s hs e d hd) as (Bd & ad & bd & atd & ed). destruct (follow_twin _ _ F d _ hd atd) as [m' [hm' [j' links']]]. pose proof (linked_var_type _ _ _ _ atd j') as am'.
+  { intros d hd. destruct (elim_solved s hs e d hd) as (Bd & ad & bd & atd & ed). destruct (follow_twin _ _ F d _ hd atd) as (m' & L' & hm' & iL' & j' & links'). pose proof (linked_var_type _ _ _ _ atd j') as am'.
     assert (no_m : forall x, solved D s x -> x <> m) by (intros x hx ->; exact (solved_no_var s m c hx sm)).
     assert (sm' : solved D s m') by (apply (solved_same s m' d _ am' atd); [symmetry; exact (linked_same _ _ _ _ s j' links')|exact (elim_solved s hs e d hd)]).
-    apply (solved_same t d m' _ atd am'); [|apply (w_others _ _ _ _ _ _ _ W); auto]. apply (linked_same _ _ _ _ t j'). intros x a' b' hx atx. apply (w_others _ _ _ _ _ _ _ W); [exact hx|]. apply no_m. eapply links'; eassumption. }
+    apply (solved_same t d m' _ atd am'); [|apply (w_others _ _ _ _ _ _ _ W); auto]. apply (linked_same _ _ _ _ t j'). intros x a' b' hx atx. apply (w_others _ _ _ _ _ _ _ W); [now apply iL'|]. apply no_m. eapply links'; eassumption. }
   assert (through_t : forall v, tm_in n v = true -> subst_tm (subst_tm v s) t = subst_tm v t).
   { intros v hv. rewrite (then_tm s hs) by assumption. apply (proj2 (agree_in n _ _ (fun i li => eq_trans (compose_at s t i ltac:(rewrite (proj1 (elim_in s hs e)); exact li)) (elim_factors s hs t e ts i li)))). exact hv. }
   assert (through_k : forall v, tm_in n v = true -> subst_tm (subst_tm v s) k = subst_tm v k).
@@ -417,8 +412,8 @@ Proof.
     assert (e' : eliminates s' (c :: hs)) by (unfold s', u; eapply steps; eassumption). refine (conj e' (conj _ (conj yn (conj cu (conj cB yc))))).
     assert (more : forall d, solved D s d -> solved D s' d) by (intros d; apply solved_then; [exact iD|exact (proj1 (elim_in s hs e))]).
     constructor; [intros d [<-|h]; [exact kcs|now apply (follow_solved _ _ F)]|].
-    intros d A [<-|h] atd; [rewrite at_ in atd; injection atd as <-; exists m; repeat split; auto; intros; eapply more, links; eassumption|].
-    destruct (follow_twin _ _ F d A h atd) as [m' [h1 [h2 h3]]]. exists m'. repeat split; auto. intros; eapply more, h3; eassumption.
+    intros d A [<-|h] atd; [rewrite at_ in atd; injection atd as <-; exists m, Lk; repeat split; auto; intros; eapply more, links; eassumption|].
+    destruct (follow_twin _ _ F d A h atd) as (m' & L' & h1 & h2 & h3 & h4). exists m', L'. repeat split; auto. intros; eapply more, h4; eassumption.
 Qed.
 Lemma follows_start : follows (ids n) []. Proof. split; intros c; [intros []|intros A []]. Qed.
 End Against.

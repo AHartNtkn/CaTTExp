@@ -15,7 +15,7 @@ Generated checks of the constructions in three verified researcher answers:
     4-cell over C_6 *0 C_6, and the two routes of (19), checked parallel.
     (36) is checked in TwoDiscCylinderRC3 (tools/rc3_d2d2.py).
 Each term is re-checked by catt.infer and by the certified Agda checker in
-src/CaTTExp/Generated/RoundSixChecks.agda.
+archive/agda/src/CaTTExp/Generated/RoundSixChecks.agda.
 """
 from catt import *
 from rc2 import struct_cell, ident, lfold
@@ -418,14 +418,14 @@ def emit_module():
     E.check_typed('eq20', *r['e20'])
     src = E.module('CaTTExp.Generated.RoundSixChecks',
                    'Checks of constructions from three verified researcher answers: cone r4 (2), (14); gray-contexts r6 (3), (6), (11), (24); naturality r6 (11), (14), (18), (20) and the two routes of (19). Built by tools/rc3_r6.py.')
-    open('../src/CaTTExp/Generated/RoundSixChecks.agda', 'w').write(src)
+    open('../archive/agda/src/CaTTExp/Generated/RoundSixChecks.agda', 'w').write(src)
     print('emitted', len(E.defs), 'definitions,', len(E.checks), 'checks')
 
 def emit_negative():
     from emit_agda import Emitter
     Pu, t = eq24(); A = infer(Pu, t)
     E = Emitter(); E.check_type('bad', Pu, t, arr(A[1], A[3], A[2]))
-    open('../src/CaTTExp/Generated/NegRoundSix.agda', 'w').write(
+    open('../archive/agda/src/CaTTExp/Generated/NegRoundSix.agda', 'w').write(
         E.module('CaTTExp.Generated.NegRoundSix', 'Negative control: must be rejected.'))
 
 if __name__ == '__main__':

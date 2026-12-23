@@ -8,8 +8,14 @@
    comparison cell says that ind at a, refl is the pattern at d, which is the
    composite of the one cell d. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractRun.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractRun Core.ContractDeep.
 Import ListNotations.
+
+(* A table has the coherence rule when it has every row of the globular rule. It may
+   accept more, as with the planar condition. *)
+Lemma has_rows {K} (cell : coh_name -> K) (T : table K) : (forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix) ->
+  forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
+Proof. intros e c ix r <- _. apply e. Qed.
 
 Section Contraction.
 Context {K : Type} (cell : coh_name -> K).
@@ -170,7 +176,7 @@ End Contraction.
 
 Section Typed.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Local Notation refl_ := (refl_ cell).
@@ -195,15 +201,19 @@ Proof.
   cbn [compose subst_tm]. f_equal. f_equal; [|unfold top; apply sub_last; rewrite <- b, compose_len; apply ids_len].
   rewrite ids_past, b; [reflexivity|]. rewrite <- b, compose_len, ids_len. lia.
 Qed.
-Lemma refl_typed G A a : of_cells A = true -> refl_good A -> ok_ctx G -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
+(* No condition on G is needed. Contraction uses this over lists of entries that
+   are not in the order of dependency (ContractTyped.v). *)
+Lemma refl_typed_at G A a : of_cells A = true -> refl_good A -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
 Proof.
-  intros cells good wf ty da. destruct (sphere_ok T G A cells ty) as [[[wP tP] bP] back]. pose proof (sub_length T _ _ _ bP) as L.
+  intros cells good ty da. destruct (sphere_ok T G A cells ty) as [[[wP tP] bP] back]. pose proof (sub_length T _ _ _ bP) as L.
   assert (into : ok_sub G (sub_extend (boundary A) a) (disk A)) by (constructor; [exact bP|now rewrite back]).
   assert (wD : ok_ctx (disk A)) by now constructor.
   pose proof (tm_subst K T _ _ _ into (ctx_scope K T _ wD) _ _ good) as moved. rewrite refl_generic in moved by (rewrite <- L; apply compose_ids).
   cbn [subst_ty] in moved. unfold top in moved. cbn [subst_tm] in moved. rewrite (sub_last _ _ _ L) in moved.
   rewrite (proj1 unused) in moved by (rewrite L; exact (ty_scope K T _ _ tP)). now rewrite back in moved.
 Qed.
+Lemma refl_typed G A a : of_cells A = true -> refl_good A -> ok_ctx G -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
+Proof. intros c g _. now apply refl_typed_at. Qed.
 Lemma sphere_subst A s : poles (subst_ty A s) = @poles K A /\ generic (subst_ty A s) = @generic K A.
 Proof.
   unfold poles, generic. induction A as [|B IH t u|B IH t u|]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn in *;
@@ -272,7 +282,7 @@ Lemma ind_row co : term_rows K T (cell (via_name co)) (via_ix D (ind_labels P) A
     else {| premises := given; arity := D; result := A |}).
 Proof.
   assert (not_star : eqb_ty K (same_name K T) A star = false) by (now destruct A).
-  rewrite rows. unfold via_ix. cbn [coh_rows coh_rows_with]. rewrite contracted, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), kappa_type, (snd rho_ok),
+  apply rows; [|reflexivity]. unfold via_ix. cbn [coh_rows coh_rows_with]. rewrite contracted, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), kappa_type, (snd rho_ok),
     (proj1 (eqb_refl K (same_name K T) name_refl)), cA, not_star, (fst goodA). cbn [andb negb]. unfold ind, Contract.via. rewrite contracted. reflexivity.
 Qed.
 Lemma given_ok : ok_all K T [is_ty D A; is_sub (extend P base_ty) (sub_extend (start cell P B a) (var n)) D;

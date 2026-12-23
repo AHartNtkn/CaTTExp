@@ -68,7 +68,7 @@ main =
     lines += '  done' + ')' * len(rows) + '\n'
     open(os.path.join(out, 'KDagRun.agda'), 'w').write(lines)
     open(os.path.join(out, 'kdag-run.agda-lib'), 'w').write(
-        'name: kdag-run\ninclude: . %s %s\n' % (SRC, os.path.join(HERE, '..', 'src')))
+        'name: kdag-run\ninclude: . %s %s\n' % (SRC, os.path.join(HERE, '..', 'archive', 'agda', 'src')))
 
 
 if __name__ == '__main__':

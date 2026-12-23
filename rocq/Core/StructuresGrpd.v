@@ -1,106 +1,104 @@
-(* The groupoid datum on a carrier of a last signature (spec/kernel-summary.md
-   §4, the datum Inv(ev_1); port items N11 and N19 of notes/port-scope.md).
+(* Graded carriers of a first or last signature (spec/kernel-summary.md §§4, 9; port
+   items N11, N18 and N19 of notes/port-scope.md).
 
-   A last signature E with a label (j, inv) on a carrier j says that the
-   carrier is a groupoid. The datum is Inv of the universal cell of the arrow
-   object of X_j:
-     c_j : a ≡ b,   r_j : |c_j| ≡ u,       between maps C₁(X_j) → X_j,
-   where C₁(A) is the last structure of the path-object signature
-     Ep := (A; W; a, b : W → A; u : a → b)
-   over A, with its ends a, b and its cell u as heads of the same family, and
-   |c| is arrow_of (Core/Contract.v). Nothing outside the family is used.
+   A first or last signature E may end with data at its carriers: after the entries
+   that Core/Structures.v reads (its prefix E₀), pairs of entries, each equal
+   to the datum of a grade at a carrier X_j of E₀, as Core/CarrierData.v
+   computes it:
+     grpd_1, grpd_2      c : u_k ≡ v_k,  r : |c| ≡ ev_k        (Inv(ev_k))
+     trunc n, n = −2..1  s : P_{n+2}X → C_mX,  ε : δ_n ∘ s ≡ 1  (s ∘ ! ≡ 1 at −2).
+   The grade is displayed: it is read off the entries' types, which are
+   compared with the computed ones (eqb_ty, with the kernel's equality of
+   heads `eqK`). No label stands for it.
 
-   The rows read E followed by the datum: for each label, in the order of the
-   list, the two entries c_j and r_j (`with_datum`). So
-     (form)       U_i as before;
-     (gen)        υ also at the datum entries: υ's own datum;
-     (lift)       a structure σ has the datum at each labelled carrier, as two
-                  more entries at the end of its arity;
-     (lift cell)  at the entries of E, as before, over the longer arity;
-     (unit)       [υ] ≡ 1, with υ's datum in the lift's arguments.
-   A morphism has no component at the datum: it is a property (the datum is a
-   pair of a cell and an ≡ to its |·|). (nat) and (nat-β) read signatures with no labels
-   only, so they are not affected. Without labels the rows are those of
-   Core/Structures.v (`st_rows`).
+   The rows read E₀ for the shape of the signature, and E for arities:
+     (form)       U_i at a carrier of E₀, as before;
+     (gen)        υ at every entry of E, so also υ's own data;
+     (lift)       σ gives every entry of E, so also its data: for a last
+                  signature the data of the source, for a first one the
+                  data of the target (so |W| maps only into groupoids, and
+                  ‖A‖_n only into n-truncated objects);
+     (lift cell)  at the operations and cells of E₀, as before, over E;
+     (unit)       [υ] ≡ 1, with υ's data among the lift's arguments.
+   A morphism has no component at the data: each is a property. (nat) and
+   (nat-β) are those of Core/Structures.v, which refuse an index with data.
+   An index with no data gets the rows of Core/Structures.v (`st_rows`).
 
-   Refused: labels on a first signature, on an entry that is not a carrier,
-   any label other than inv, a carrier labelled twice, and labels on an index
-   with a base or with the data of (nat).
+   For a first signature with data, U is the free graded object: the free
+   groupoid |W| (notes/core-and-points-operations.md §2C) and the truncation
+   ‖A‖_n. That the initial model exists is the soundness claim of §2C for
+   linear signatures with the datum, at argument level, not proved here.
 
-   Only k = 1. The k-datum for k ≥ 2 would use C_k in place of C₁. *)
+   Refused: trunc n on a carrier of a last signature (only grpd_k there, see
+   [grades_for]), data on a first signature with a base, data at an entry that is not a carrier
+   of E₀, and a pair of entries that is no grade's datum (it is then not in
+   the fragment at all). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures Core.CarrierData.
 Import ListNotations.
 
 Section Grpd.
-Context {K : Type} (st : st_name -> K) (cell : coh_name -> K).
+Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (eqK : K -> K -> bool).
 
-(* The path-object signature over a parameter A, and C₁(A) with its ends and cell *)
-Definition ar2 (x y : nat) : Ty K := arr star (var x) (var y).
-Definition Ep : Ctx K := fold_left extend [star; star; ar2 1 0; ar2 1 0; arr (ar2 1 0) (var 2) (var 3)] empty.
-Definition ep_head k i (A : Tm K) : Tm K := at_head st k false 1 i (d_ctx Ep [] d_nil) (sub_extend sub_empty A).
-Definition cot (A : Tm K) := ep_head s_form 1 A.
-Definition end_a (A : Tm K) := ep_head s_gen 2 A.
-Definition end_b (A : Tm K) := ep_head s_gen 3 A.
-Definition ucell (A : Tm K) := ep_head s_gen 4 A.
-
-(* The two entries of the datum at a carrier X, with c at level n *)
-Definition datum_c (X : Tm K) : Ty K := eqv (arr star (cot X) X) (end_a X) (end_b X).
-Definition datum_r (X : Tm K) (n : nat) : Ty K :=
-  eqv (arr (arr star (cot X) X) (end_a X) (end_b X)) (arrow_of cell (arr star (cot X) X) (end_a X) (end_b X) (var n)) (ucell X).
-Definition with_datum (E : Ctx K) (js : list nat) : Ctx K :=
-  fold_left (fun G j => extend (extend G (datum_c (var j))) (datum_r (var j) (len G))) js E.
-
-(* The labels: inv on distinct carriers *)
-Fixpoint carriers (ls : labels) : option (list nat) := match ls with
-  | [] => Some []
-  | (j, inv) :: ls => option_map (cons j) (carriers ls)
-  | _ :: _ => None end.
-Fixpoint distinct (js : list nat) : bool := match js with
-  | [] => true | j :: js => negb (existsb (Nat.eqb j) js) && distinct js end.
-Definition labelled q (E : Ctx K) (ls : labels) : option (list nat) :=
-  match carriers ls with
-  | Some js => if forallb (sort_entry q E) js && distinct js then Some js else None
-  | None => None end.
+Fixpoint eqb_tys (As Bs : list (Ty K)) : bool := match As, Bs with
+  | [], [] => true | A :: As, B :: Bs => eqb_ty K eqK A B && eqb_tys As Bs | _, _ => false end.
+(* The grades a signature may carry. A first signature may carry every grade
+   of Core/CarrierData.v: the objects with a grade are closed under limits,
+   so the free graded object exists. A last signature may carry only
+   grpd_k (sheet §6, "Δ is last"): a last structure needs its grade closed
+   under colimits, which grpd_k is and trunc n is not. With trunc −2 on the
+   carrier of (Y; X; ι : X → Y), every point y : ⊤ → Y would lift to the
+   contractible U, so any two points of any Y would be joined by a cell ≡.
+   That is refused (StructuresGrpdExamples.v, `trunc_last_refused`). *)
+Definition grades_for (first : bool) (X : Tm K) (l : nat) : list (list (Ty K)) :=
+  if first then grades st cell X l else [grpd1 st cell X l; grpd2 st cell X l].
+(* The entries at levels l, l + 1 are a grade's datum at a carrier x < l of E *)
+Definition datum_at first q (E : Ctx K) (l : nat) : bool :=
+  match lookup E l, lookup E (S l) with
+  | Some A, Some B =>
+      existsb (fun x => sort_entry q E x && existsb (eqb_tys [A; B]) (grades_for first (var x) l)) (seq q (l - q))
+  | _, _ => false end.
+(* The prefix E₀: the data are pairs at the end *)
+Fixpoint prefix_len (fuel : nat) first q (E : Ctx K) (b : nat) : nat := match fuel with
+  | 0 => b
+  | S fuel => if Nat.leb (q + 2) b && datum_at first q E (b - 2) then prefix_len fuel first q E (b - 2) else b end.
+Definition data_start first q (E : Ctx K) : nat := prefix_len (len E) first q E (len E).
 
 Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
   let first := s_first b in let q := s_q b in let i := s_i b in
   match ix with
-  | d_ctx E ((_ :: _) as ls) d_nil =>
-      match labelled q E ls with
-      | Some js =>
-          if negb first && signature false q E then
-            let E' := with_datum E js in
-            let gs := gen_sub st false q ix E' in
-            let U := at_head st s_form false q i ix (ids q) in
-            match s_kind b with
-            | s_form => if sort_entry q E i then Some (mk_row [is_ctx E'] (Brep.take q E) star) else None
-            | s_gen =>
-                match lookup E' i with
-                | Some A => if op_entry q E' i then Some (mk_row [is_ctx E'] (Brep.take q E) (subst_ty A gs)) else None
-                | None => None end
-            | s_lift => if sort_entry q E i then Some (mk_row [is_ctx E'] E' (arr star (var i) U)) else None
-            | s_lift_cell =>
-                match lookup E i with
-                | Some A =>
-                    let lift k := at_head st s_lift false q k ix (ids (len E')) in
-                    let lcell d := at_head st s_lift_cell false q d ix (ids (len E')) in
-                    if op_entry q E i then
-                      Some (mk_row [is_ctx E'] E' (mtype cell q E A (ids (len E)) gs lift lcell (var i) (subst_tm (var i) gs)))
-                    else None
-                | None => None end
-            | s_unit =>
-                if sort_entry q E i then
-                  Some (mk_row [is_ctx E'] (Brep.take q E) (eqv (arr star U U) (at_head st s_lift false q i ix gs) (one U)))
+  | d_ctx E [] d_nil =>
+      let n0 := data_start first q E in
+      if Nat.eqb n0 (len E) then st_rows st cell b ix else
+      let E0 := Brep.take n0 E in
+      if signature first q E0 then
+        let gs := gen_sub st first q ix E in
+        let U := at_head st s_form first q i ix (ids q) in
+        match s_kind b with
+        | s_form => if sort_entry q E0 i then Some (mk_row [is_ctx E] (Brep.take q E) star) else None
+        | s_gen =>
+            match lookup E i with
+            | Some A => if op_entry q E i then Some (mk_row [is_ctx E] (Brep.take q E) (subst_ty A gs)) else None
+            | None => None end
+        | s_lift => if sort_entry q E0 i then
+                      Some (mk_row [is_ctx E] E (if first then arr star U (var i) else arr star (var i) U)) else None
+        | s_lift_cell =>
+            match lookup E0 i with
+            | Some A =>
+                let lift k := at_head st s_lift first q k ix (ids (len E)) in
+                let lcell d := at_head st s_lift_cell first q d ix (ids (len E)) in
+                if op_entry q E0 i then
+                  Some (mk_row [is_ctx E] E
+                    (if first then mtype cell q E0 A gs (ids (len E0)) lift lcell (subst_tm (var i) gs) (var i)
+                     else mtype cell q E0 A (ids (len E0)) gs lift lcell (var i) (subst_tm (var i) gs)))
                 else None
-            | _ => None end
-          else None
-      | None => None end
-  | d_ctx _ (_ :: _) _ => None
+            | None => None end
+        | s_unit =>
+            if sort_entry q E0 i then
+              Some (mk_row [is_ctx E] (Brep.take q E) (eqv (arr star U U) (at_head st s_lift first q i ix gs) (one U)))
+            else None
+        | _ => None end
+      else None
   | _ => st_rows st cell b ix
   end.
-
-(* Without labels, the rows are those of Core/Structures.v *)
-Lemma grpd_rows_unlabelled b E d : grpd_rows b (d_ctx E [] d) = st_rows st cell b (d_ctx E [] d).
-Proof. reflexivity. Qed.
 End Grpd.

@@ -72,7 +72,9 @@ This gives the left half of (GLB). For t : (A, W′ ▸ Z), take θ := the squar
 
 **Decision: keep (CONN) and drop (GLB) on both sides** (recommended by the check, and I agree). `connection-marks.md` stays as a theorem: right (GLB-Σ) implies the two marks. No rule changes because of it. Both cannot go by these arguments, since step 1 needs the mark of min, and its other source, the target clause at (1, 1), comes after (EQ-pt).
 
-**Uses of the left form that the claim covers:** `eq-pt-derivation.md` Step 4; (GRPD-intro-rel) (E27); `grpd-k-cotensor.md` item G (iv); `k-core-closure.md` K1, whose citation of (SUB-uni) is stale, since SUB is no longer a rule.
+**(EQ-pt) no longer uses (GLB)** (2026-12-23, `eq-pt-derivation.md` Step 4).
+
+**Uses of the left form that the claim covers:** (GRPD-intro-rel) (E27); `grpd-k-cotensor.md` item G (iv); `k-core-closure.md` K1, whose citation of (SUB-uni) is stale, since SUB is no longer a rule.
 
 **Open (Q):** is the mark of min derivable without (CONN) and without (GLB)? A disproof needs a model.
 

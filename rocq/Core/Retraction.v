@@ -142,10 +142,13 @@ Proof.
   split; [exact (Kernel.kernel_subst _ _ Qt Fi _ _ _ Qt_ok s_e_ok x)|exact (Kernel.kernel_subst _ _ Qt Fi _ _ _ Qt_ok s_e_ok y)].
 Qed.
 (* η ; α ≡ η ; q ≡ 1 *)
-Definition D13 : list (Ty name) := [star; ob 0 0; ob 0 0; ob 0 0; eqv (ob 0 0) (v 1) (v 2); eqv (ob 0 0) (v 2) (v 3)].
-Definition join13 := under D13 (ob 0 0) (v 3) (v 1) (map v (seq 0 6)).
-Lemma join13_ok : ok_ctx name T (ctx_of D13) * ok_tm name T (ctx_of D13) join13 (eqv (ob 0 0) (v 3) (v 1)). Proof. computed. Qed.
-Definition ret := subst_tm join13 (list_sub [v 1; one_E; e_q; e_a; eE; eta_id]).
+(* over x, y : ⋆ with its two ends put equal by the substitution: a context in which
+   the maps are loops x → x is no pasting context (S136 (H): the planar rule reads
+   such a pattern as the globular rule does) *)
+Definition D13 : list (Ty name) := [star; star; ob 0 1; ob 0 1; ob 0 1; eqv (ob 0 1) (v 2) (v 3); eqv (ob 0 1) (v 3) (v 4)].
+Definition join13 := under D13 (ob 0 1) (v 4) (v 2) (map v (seq 0 7)).
+Lemma join13_ok : ok_ctx name T (ctx_of D13) * ok_tm name T (ctx_of D13) join13 (eqv (ob 0 1) (v 4) (v 2)). Proof. computed. Qed.
+Definition ret := subst_tm join13 (list_sub [v 1; v 1; one_E; e_q; e_a; eE; eta_id]).
 Theorem retraction : (ok_tm name T Fi eta (hom (v 1) TT) * ok_tm name T Fi ret (eqv (hom (v 1) (v 1)) (comp (v 1) TT eta (v 1) (v 3)) (unit_ star (v 1))))%type.
 Proof.
   destruct unit_lift as [x _]. split; [computed|]. destruct join13_ok as [w j].

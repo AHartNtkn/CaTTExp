@@ -938,6 +938,7 @@ impl Checker {
         };
         let (Some(d1), Some(d2)) = (ends(self, l1), ends(self, l2)) else { return Ok(None) };
         match self.st.breps.get(b).clone() {
+            Brep::Sig(..) => return Ok(None),
             Brep::Mu(_) => {
                 if c.len() != 1 || d1.len() != 1 || d2.len() != 1 {
                     return Ok(None);

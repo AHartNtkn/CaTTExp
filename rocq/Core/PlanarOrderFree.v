@@ -24,9 +24,10 @@
    Not here: that the reordering of Γ₀ the rule does (by keep, with the variables
    renamed) gives the hypotheses of these theorems (the objects, nodes and cells
    permuted, node_io carried by f, lookup carried by the renaming); they are
-   stated as hypotheses. And vertex_case and leaf_case: they depend on the
-   order through the CaTT context they build, which has to be sorted into
-   pasting order. *)
+   stated as hypotheses. And word_case: it depends on the order through
+   the CaTT context it builds, which it puts in pasting order
+   (PasteOrder.canonical); that this makes it independent of the order of Γ₀
+   is not proved here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Sorting.Permutation Lia.
 From CaTTExp Require Import Core.Syntax Core.Contract Core.Multimap Core.PlanarTree.
 Import ListNotations.
@@ -279,7 +280,7 @@ Proof.
 Qed.
 Lemma node_io_ren B : Generic.node_io view_ (subst_ty B sg) = option_map (fun '(xs, y) => (map f xs, f y)) (Generic.node_io view_ B).
 Proof.
-  destruct B as [|C x u|C x u]; try reflexivity. destruct C; try reflexivity. destruct u as [y| |]; cbn; try reflexivity.
+  destruct B as [|C x u [|g]|C x u]; try reflexivity. 2: { destruct C; try reflexivity; destruct u; cbn; rewrite ?sg_var; reflexivity. } destruct C; try reflexivity. destruct u as [y| |]; cbn; try reflexivity.
   rewrite sg_var. cbn. rewrite objects_ren. now destruct (Generic.objects view_ x).
 Qed.
 
@@ -393,7 +394,7 @@ Qed.
 Theorem coh_case_free B s t : Generic.coh_case rule_ same view_ G' (subst_ty B sg) (subst_tm s sg) (subst_tm t sg) = Generic.coh_case rule_ same view_ G B s t.
 Proof.
   unfold Generic.coh_case. rewrite !value_free.
-  destruct B as [|C x y|C x y]; try reflexivity. destruct C; try reflexivity. cbn [subst_ty option_map].
+  destruct B as [|C x y [|g]|C x y]; try reflexivity. 2: { destruct C; reflexivity. } destruct C; try reflexivity. cbn [subst_ty option_map].
   destruct (Generic.value rule_ same view_ 50 G s) as [v|]; [|reflexivity]. destruct (Generic.value rule_ same view_ 50 G t) as [w|]; [|reflexivity]. cbn -[Generic.node_io mem tr_nodes Generic.only_trees].
   rewrite only_trees_free, tr_eqb_map. f_equal; [f_equal|].
   - rewrite (forallb_perm _ _ _ pn), forallb_map_. apply forallb_ext. intros [n [xs z]]. cbn. now rewrite !tr_nodes_free, !(mem_map f f_inj).

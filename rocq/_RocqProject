@@ -310,6 +310,7 @@ Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
 Core/PlanarTreeExamples.v
+Core/PlanarWordExamples.v
 Core/PlanarChain.v
 Core/PlanarCellCheck.v
 Core/ContractDualPlanar.v

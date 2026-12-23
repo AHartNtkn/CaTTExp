@@ -5,7 +5,7 @@
    rule with a frame has a term of the same type, `unframed`, whose only (unit) outside C has no
    frame (`unit_frame_derived`): (unit) at C := ([τ] ≡ h) gives the cell [τ] ≡ h, and induction on it
    carries p : C[[τ]] to C. C is any type, and G and g are any. At h := [τ] this term is joined
-   to p, which is (unit-β) for it (`unframed_beta`, for C a type of cells; if C is ⋆ the term is p).
+   to p, which is (unit-β) for it (`unframed_beta`, for C a type of cells in the last gap; if C is ⋆ the term is p).
 
    Not here: more carriers, and operations or cells
    (notes/frames-are-derived.md §2). *)
@@ -174,15 +174,16 @@ Proof.
 Qed.
 Lemma same_lift_ok D s h X : ok_ctx Γ -> ok_ctx D -> ok_sub D s Γ -> ok_tm D X star -> ok_tm D h (AU s X) ->
   ok_tm D (same_lift s X h) (eqv (AU s X) (L (sub_extend s X)) h).
-Proof. intros w wD d x dh. apply unit_at_C0; auto. apply (refl_ok cell T globular name_refl); auto using AU_ok, L_ok. Qed.
+Proof. intros w wD d x dh. apply unit_at_C0; auto. apply (refl_ok cell T globular name_refl); auto using AU_ok, L_ok. unfold AU. now destruct first. Qed.
 (* The term without a frame: its only (unit) outside C is the one of `same_lift`. If C is ⋆ it is p. *)
 Definition unframed G g C s X h p : Tm H :=
   if is_star C then p else J cell (P G) (AUg G g) (L (up G g)) C (sub_extend s X) p h (same_lift (compose g s) X h).
 (* The arguments of (unit) with a frame are s : G, a carrier X, the map h and p *)
-Theorem unit_frame_derived G g C D s A : sub_len g = q -> ok_tm D (former unit_ (frame_ix G g C) s) A -> ok_ctx D ->
+(* For C in the last gap (Cells.v, last_gaps): induction is given there only (S127) *)
+Theorem unit_frame_derived G g C D s A : last_gaps C = true -> sub_len g = q -> ok_tm D (former unit_ (frame_ix G g C) s) A -> ok_ctx D ->
   { s0 & { X & { h & { p & ((s = sub_extend (sub_extend (sub_extend s0 X) h) p) * ok_tm D (unframed G g C s0 X h p) A)%type }}}}.
 Proof.
-  intros lg d wD. inversion d as [| |? ? ? r ? found all args]; subst. change (rows unit_ (frame_ix G g C) = Some r) in found.
+  intros lC lg d wD. inversion d as [| |? ? ? r ? found all args]; subst. change (rows unit_ (frame_ix G g C) = Some r) in found.
   rewrite (frame_row G g lg C) in found. injection found as <-. cbn [mk_row given premises arity result] in *.
   inversion all as [|? ? h1 all1]; subst. inversion h1 as [|? ? wR dC| |]; subst. inversion all1 as [|? ? h2 all2]; subst. inversion h2 as [? wE| | |]; subst.
   inversion all2 as [|? ? h3 all3]; subst. inversion h3 as [| | |? ? ? wG dg]; subst. change (ok_sub G g (Brep.take q E)) in dg. rewrite take_E in dg.
@@ -208,7 +209,7 @@ Proof.
   { unfold L, at_head, up. cbn [subst_tm compose]. fold n. rewrite sub_last by exact l3. do 2 f_equal. apply (proj2 (proj2 unused)). rewrite l3. exact (proj1 (sub_scope H T _ _ _ dg)). }
   assert (e : subst_ty C (sub_extend (sub_extend (sub_extend s3 X) h) (same_lift (compose g s3) X h)) = subst_ty C (sub_extend (sub_extend (sub_extend s3 X) h) p)).
   { transitivity (subst_ty C (sub_extend (sub_extend s3 X) h)); [|symmetry]; apply (proj1 unused); cbn [sub_len]; rewrite l3; exact inC. }
-  rewrite <- e. apply (J_ok cell T globular name_refl); auto.
+  rewrite <- e. apply (J_ok cell T globular name_refl); auto; try (unfold AUg, AU; now destruct first).
   - replace (at_refl cell (P G) (AUg G g) (L (up G g)) C) with (C1 G g C).
     { rewrite (proj1 unused) in dp; [exact dp|]. cbn [sub_len]. rewrite l3. unfold C1. fold n. apply (proj1 (subst_in (S n))); cbn [sub_len sub_in]; [now rewrite ids_len|].
       rewrite ids_in by lia. pose proof (tm_scope H T _ _ _ dL) as i. unfold P in i. cbn [len] in i. exact i. }
@@ -232,7 +233,7 @@ Lemma same_lift_beta D s X : ok_ctx Γ -> ok_ctx D -> ok_sub D s Γ -> ok_tm D X
 Proof.
   intros w wD d x a. pose proof (sub_length _ _ _ _ d) as l. assert (l' : sub_len (sub_extend s X) = S q) by (cbn; lia).
   assert (dL : ok_tm D a (AU s X)) by now apply L_ok. assert (dA : ok_ty D (AU s X)) by now apply AU_ok.
-  assert (dr : ok_tm D (refl_ cell (AU s X) a) (eqv (AU s X) a a)) by now apply (refl_ok cell T globular name_refl).
+  assert (dr : ok_tm D (refl_ cell (AU s X) a) (eqv (AU s X) a a)) by (apply (refl_ok cell T globular name_refl); auto; unfold AU; now destruct first).
   exists (former unitb (plain_ix C0) (sub_extend (sub_extend s X) (refl_ cell (AU s X) a))).
   assert (idE : ok_sub E (ids (S q)) E) by exact (ids_into H T E E (fun _ _ x => x) (E_ok w)).
   (* the same at the generic structure *)
@@ -259,11 +260,11 @@ Proof.
     rewrite (sub_before _ _ q), (sub_last s X q), (sub_last (sub_extend s X) _ (S q)) by (first [exact l|exact l'|rewrite l'; lia]). reflexivity.
 Qed.
 (* The generic instance over D₀ := G, X, p : C[[τ]] *)
-Theorem unframed_beta G g C : ok_ctx Γ -> ok_ctx G -> ok_sub G g Γ -> ok_ty (extend (P G) (AUg G g)) C -> is_star C = false ->
+Theorem unframed_beta G g C : last_gaps C = true -> ok_ctx Γ -> ok_ctx G -> ok_sub G g Γ -> ok_ty (extend (P G) (AUg G g)) C -> is_star C = false ->
   let n := len G in let D0 := extend (P G) (C1 G g C) in let p := var (S n) in
   { b & ok_tm D0 b (eqv (C1 G g C) (unframed G g C (ids n) (var n) (L (up G g)) p) p) }.
 Proof.
-  intros w wG dg dC star_ n D0 p. pose proof (sub_length _ _ _ _ dg) as lg.
+  intros lC w wG dg dC star_ n D0 p. pose proof (sub_length _ _ _ _ dg) as lg.
   assert (wP : ok_ctx (P G)) by (repeat constructor; exact wG).
   assert (dU : ok_sub (P G) g Γ) by (apply wk_sub_any; auto).
   assert (dX : ok_tm (P G) (var n) star) by (constructor; unfold P; cbn; fold n; now rewrite Nat.eqb_refl).
@@ -287,14 +288,14 @@ Proof.
   set (e := same_lift g (var n) a) in *. set (rf := refl_ cell B a) in *.
   assert (dB0 : ok_ty D0 B) by now apply wk_ty. assert (dL0 : ok_tm D0 a B) by now apply wk_tm.
   assert (de : ok_tm D0 e (eqv B a a)) by now apply same_lift_ok.
-  assert (dr : ok_tm D0 rf (eqv B a a)) by now apply (refl_ok cell T globular name_refl).
+  assert (dr : ok_tm D0 rf (eqv B a a)) by (apply (refl_ok cell T globular name_refl); auto; unfold B, AUg, AU; now destruct first).
   assert (dBB : ok_ty D0 (eqv B a a)) by now constructor.
   assert (eg : compose g (ids n) = g) by apply (proj2 (proj2 (subst_ids n))).
   set (j := fun c => J cell (P G) B a C (ids (S n)) p a c).
   assert (Cat : forall c, subst_ty C (sub_extend (sub_extend (ids (S n)) a) c) = C1 G g C).
   { intros c. rewrite (proj1 unused) by (cbn [sub_len]; rewrite ids_len; exact inC). reflexivity. }
   assert (dj : forall F c, ok_ctx F -> ok_sub F (ids (S n)) (P G) -> ok_tm F p (C1 G g C) -> ok_tm F a B -> ok_tm F c (eqv B a a) -> ok_tm F (j c) (C1 G g C)).
-  { intros F c wF i ip ia ic. rewrite <- (Cat c). apply (J_ok cell T globular name_refl); auto; rewrite ?fixY, ?fixT; auto. now rewrite eC. }
+  { intros F c wF i ip ia ic. rewrite <- (Cat c). apply (J_ok cell T globular name_refl); auto; try (unfold B, AUg, AU; now destruct first); rewrite ?fixY, ?fixT; auto. now rewrite eC. }
   assert (eu : unframed G g C (ids n) (var n) a p = j e) by (unfold unframed; rewrite star_, eg; reflexivity).
   rewrite eu.
   (* j e ≡ j refl, by induction on e ≡ refl *)
@@ -324,13 +325,13 @@ Proof.
     - cbn [subst_tm]. rewrite sub_before by (cbn [sub_len]; rewrite ids_len; lia). apply sub_last, ids_len.
     - apply drop. exact (tm_scope H T _ _ _ dp). }
   assert (F : ok_tm D0 (J cell D0 (eqv B a a) e (eqv (C1 G g C) (j e) (j (var m))) (ids m) (refl_ cell (C1 G g C) (j e)) rf b) (eqv (C1 G g C) (j e) (j rf))).
-  { rewrite <- (Mat rf b). apply (J_ok cell T globular name_refl); auto; rewrite ?(proj1 (subst_ids m)), ?(proj1 (proj2 (subst_ids m))); auto.
+  { rewrite <- (Mat rf b). apply (J_ok cell T globular name_refl); auto; try (cbn [last_gaps]; unfold B, AUg, AU; now destruct first); try (cbn [last_gaps]; unfold C1; now rewrite last_subst); rewrite ?(proj1 (subst_ids m)), ?(proj1 (proj2 (subst_ids m))); auto.
     - exact (ids_into H T D0 _ (fun _ _ x => x) wD0).
-    - unfold at_refl. rewrite lD, Mat. apply (refl_ok cell T globular name_refl); auto. now apply wk_ty. }
+    - unfold at_refl. rewrite lD, Mat. apply (refl_ok cell T globular name_refl); auto; first [now apply wk_ty | (unfold C1; now rewrite last_subst)]. }
   (* j refl ≡ p *)
   assert (K : ok_tm D0 (J_comp cell (P G) B a C (ids (S n)) p) (eqv (C1 G g C) (j rf) p)).
-  { pose proof (J_comp_ok cell T globular name_refl (P G) B a C wP dB dL star_ motive D0 (ids (S n)) p idD) as k. rewrite eC, !fixT, !fixY in k. exact (k dp). }
-  eexists. refine (then_eqv_ok cell T globular name_refl D0 (C1 G g C) (j e) (j rf) p _ _ wD0 _ _ _ dp F K); [now apply wk_ty|now apply dj|now apply dj].
+  { pose proof (J_comp_ok cell T globular name_refl (P G) B a C wP dB dL star_ motive ltac:(unfold B, AUg, AU; now destruct first) lC D0 (ids (S n)) p idD) as k. rewrite eC, !fixT, !fixY in k. exact (k dp). }
+  eexists. refine (then_eqv_ok cell T globular name_refl D0 (C1 G g C) (j e) (j rf) p _ _ wD0 _ _ _ _ dp F K); [now apply wk_ty|unfold C1; now rewrite last_subst|now apply dj|now apply dj].
 Qed.
 End Unit.
 End Frames.

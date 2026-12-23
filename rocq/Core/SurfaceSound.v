@@ -26,9 +26,9 @@ Lemma args_fits D s r : goods r -> args_home D (sub_value s r) (sub_home s r) ->
 Proof. intros g h. apply args_len in h as [h _]. rewrite sub_value_len in h. now apply sub_fits. Qed.
 
 (* The equations of evaluation *)
-Lemma value_arr A t u r : ty_value (arr A t u) r = ty_value A r ++ [(tm_value t r (ty_value A r), tm_value u r (ty_value A r))]. Proof. reflexivity. Qed.
+Lemma value_arr A t u g r : ty_value (arrg A t u g) r = ty_value A r ++ [(tm_value t r (ty_value A r), tm_value u r (ty_value A r))]. Proof. reflexivity. Qed.
 Lemma value_eqv A t u r : ty_value (eqv A t u) r = ty_value A r ++ [(tm_value t r (ty_value A r), tm_value u r (ty_value A r))]. Proof. reflexivity. Qed.
-Lemma home_ends A t u r B : B = arr A t u \/ B = eqv A t u -> ty_home B r <-> ty_home A r /\ tm_home t r (ty_value A r) /\ tm_home u r (ty_value A r). Proof. intros [-> | ->]; reflexivity. Qed.
+Lemma home_ends A t u r B : (exists g, B = arrg A t u g) \/ B = eqv A t u -> ty_home B r <-> ty_home A r /\ tm_home t r (ty_value A r) /\ tm_home u r (ty_value A r). Proof. intros [[g ->] | ->]; reflexivity. Qed.
 Lemma bind_cons D A s t r : bind (extend D A) (sub_value (sub_extend s t) r) = let a := bind D (sub_value s r) in (ty_value A a, tm_value t r (ty_value A a)) :: a. Proof. reflexivity. Qed.
 Lemma args_cons D A s t r : args_home (extend D A) (sub_value (sub_extend s t) r) (sub_home (sub_extend s t) r) <->
   args_home D (sub_value s r) (sub_home s r) /\ tm_home t r (ty_value A (bind D (sub_value s r))). Proof. reflexivity. Qed.
@@ -56,7 +56,7 @@ Lemma value_weaken c r :
 Proof.
   apply syntax_ind.
   - easy.
-  - intros A IA t It u Iu h. cbn [ty_in] in h. apply andb_true_iff in h as [ha h]. apply andb_true_iff in h as [ht hu]. destruct (IA ha) as [ea oa]. cbn. rewrite ea, (proj1 (It ht _)), (proj1 (Iu hu _)).
+  - intros A IA t It u Iu ? h. cbn [ty_in] in h. apply andb_true_iff in h as [ha h]. apply andb_true_iff in h as [ht hu]. destruct (IA ha) as [ea oa]. cbn. rewrite ea, (proj1 (It ht _)), (proj1 (Iu hu _)).
     split; [reflexivity|]. intros (x & y & z). split; [now apply oa|]. split; [now apply It|now apply Iu].
   - intros A IA t It u Iu h. cbn [ty_in] in h. apply andb_true_iff in h as [ha h]. apply andb_true_iff in h as [ht hu]. destruct (IA ha) as [ea oa]. cbn. rewrite ea, (proj1 (It ht _)), (proj1 (Iu hu _)).
     split; [reflexivity|]. intros (x & y & z). split; [now apply oa|]. split; [now apply It|now apply Iu].
@@ -122,7 +122,7 @@ Theorem step_sound :
 Proof.
   apply step_ind.
   - now split.
-  - intros A B t t' u u' _ [d IA] _ It _ Iu. split; [cbn; congruence|]. intros r g h h'. apply (home_ends A t u) in h as (hA & ht & hu); [|auto]. apply (home_ends B t' u') in h' as (hB & ht' & hu'); [|auto]. rewrite ?value_arr, ?value_eqv. pose proof (IA r g hA hB) as q. rewrite <- q in *. now rewrite (It r _ g ht ht'), (Iu r _ g hu hu').
+  - intros A B t t' u u' gp _ [d IA] _ It _ Iu. split; [cbn; congruence|]. intros r g h h'. apply (home_ends A t u) in h as (hA & ht & hu); [|eauto]. apply (home_ends B t' u') in h' as (hB & ht' & hu'); [|eauto]. rewrite ?value_arr, ?value_eqv. pose proof (IA r g hA hB) as q. rewrite <- q in *. now rewrite (It r _ g ht ht'), (Iu r _ g hu hu').
   - intros A B t t' u u' _ [d IA] _ It _ Iu. split; [cbn; congruence|]. intros r g h h'. apply (home_ends A t u) in h as (hA & ht & hu); [|auto]. apply (home_ends B t' u') in h' as (hB & ht' & hu'); [|auto]. rewrite ?value_arr, ?value_eqv. pose proof (IA r g hA hB) as q. rewrite <- q in *. now rewrite (It r _ g ht ht'), (Iu r _ g hu hu').
   - intros t u c r p g ht hu. now apply clauses.
   - intros t u c r p g ht hu. symmetry. now apply clauses.
@@ -167,7 +167,7 @@ with typed_premise h (d : sf_premise h) {struct d} : premise_home h
 with typed_all hs (d : sf_all hs) {struct d} : match hs with h :: _ => premise_home h | [] => True end.
 Proof.
   - destruct d as [|G A w a]; [exact I|]. pose proof (typed_ctx G w) as hG. split; [exact hG|]. exact (typed_ty G A a (sf_ctx_scope K T P comparable G w) hG).
-  - destruct d as [G|G A t u h a x y|G A t u a x y]; intros cl hG r f; [exact I|..];
+  - destruct d as [G|G A t u h a x y|G A t u a x y|G A t u g gk a x y]; intros cl hG r f; [exact I|..];
       (split; [exact (typed_ty G A a cl hG r f)|split; [exact (proj2 (typed_tm G t A x cl hG r f))|exact (proj2 (typed_tm G u A y cl hG r f))]]).
   - destruct d as [G i A found|G D A t u s p1 p2 p3 p4 wd ty args|G k ix r0 s found all args|G t A B x b ab]; intros cl hG r f.
     + destruct (fits_entry G r i A cl hG f found) as (c & e & eq & h). split; [exact h|]. now exists c.

@@ -38,24 +38,24 @@ Fixpoint disk (n : nat) : Ctx K := match n with 0 => extend empty star | S m => 
 Fixpoint disk_sub (T : Ty K) (x : Tm K) : Sub K :=
   match T with
   | star => sub_extend sub_empty x
-  | arr T' s t | eqv T' s t => sub_extend (sub_extend (disk_sub T' s) t) x
+  | arrg T' s t _ | eqv T' s t => sub_extend (sub_extend (disk_sub T' s) t) x
   end.
 
 (* The source of x at dimension j, for x of type T with dim T = m > j. *)
 Fixpoint src_at (j : nat) (T : Ty K) (x : Tm K) : Tm K :=
   match T with
   | star | eqv _ _ _ => x
-  | arr T' s _ => if Nat.eqb (dim T') j then s else src_at j T' s
+  | arrg T' s _ _ => if Nat.eqb (dim T') j then s else src_at j T' s
   end.
 Fixpoint tgt_at (j : nat) (T : Ty K) (x : Tm K) : Tm K :=
   match T with
   | star | eqv _ _ _ => x
-  | arr T' s t => if Nat.eqb (dim T') j then t else tgt_at j T' s
+  | arrg T' s t _ => if Nat.eqb (dim T') j then t else tgt_at j T' s
   end.
 Fixpoint ty_at (j : nat) (T : Ty K) : Ty K :=
   match T with
   | star | eqv _ _ _ => star
-  | arr T' _ _ => if Nat.eqb (dim T') j then T' else ty_at j T'
+  | arrg T' _ _ _ => if Nat.eqb (dim T') j then T' else ty_at j T'
   end.
 
 (* Wh k e : the whisker context of a (k+1)-cell a followed by an
@@ -134,7 +134,7 @@ Fixpoint heads_tm (t : Tm K) : list key :=
 with heads_sub (s : Sub K) : list key :=
   match s with sub_empty => [] | sub_extend s t => heads_sub s ++ heads_tm t end.
 Fixpoint heads_ty (A : Ty K) : list key :=
-  match A with star => [] | arr B s t | eqv B s t => heads_ty B ++ heads_tm s ++ heads_tm t end.
+  match A with star => [] | arrg B s t _ | eqv B s t => heads_ty B ++ heads_tm s ++ heads_tm t end.
 Fixpoint heads_ctx (G : Ctx K) : list key :=
   match G with empty => [] | extend G A => heads_ctx G ++ heads_ty A end.
 
@@ -202,7 +202,7 @@ Fixpoint rhs (C : Ctx K) (n : nat) (T : Ty K) (t : Tm K) (m j : nat) (R : Tm K) 
 Definition p_ty (C : Ctx K) (n i : nat) (T : Ty K) : Ty K :=
   match T with
   | star | eqv _ _ _ => arr star (var n) (var i)
-  | arr A s u =>
+  | arrg A s u _ =>
       let pu := lift eqbK fs n u in
       arr (ty_of C pu) pu (rhs C n T (var i) (dim T) (dim T) (var i))
   end.
@@ -224,7 +224,7 @@ Definition filler_ty (Q : Ctx K) (B : Ty K) : Ty K :=
   let c0 := coh Q B (ids n) in
   match B with
   | star | eqv _ _ _ => star
-  | arr _ _ u =>
+  | arrg _ _ u _ =>
       let pu := lift eqbK fs n u in
       arr (ty_of C pu) pu (rhs C n B c0 (dim B) (dim B) c0)
   end.

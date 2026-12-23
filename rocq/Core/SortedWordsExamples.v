@@ -49,7 +49,7 @@ Example no_exchange : ~ word_eq rule_ loops (typed_in T loops) (join rule_ 0 (lo
 Proof.
   intros e. set (x0 := exist (fun i => (i <? len loops) = true) 0 eq_refl : variable_of loops).
   set (x1 := exist (fun i => (i <? len loops) = true) 1 eq_refl : variable_of loops). set (x2 := exist (fun i => (i <? len loops) = true) 2 eq_refl : variable_of loops).
-  assert (h := equal_words rule_ T (fun c ix r e _ => e) (with_reads rule_ T _ _ (fun _ => eq_refl)) name_refl loops (fun _ _ => NormalForm.Leaf x0)).
+  assert (h := equal_words rule_ T (fun c ix r e _ => e) (with_reads rule_ T _ _ (fun _ => eq_refl)) name_refl loops eq_refl (fun _ _ => NormalForm.Leaf x0)).
   specialize (h ltac:(intros l [[|[|[|i]]] lt]; [| | |discriminate lt]; (split; [exact I|now destruct l])) (TwoSorts.WComp (TwoSorts.WLeaf x1) (TwoSorts.WLeaf x2)) (TwoSorts.WComp (TwoSorts.WLeaf x2) (TwoSorts.WLeaf x1))).
   specialize (h ltac:(cbn; auto) ltac:(cbn; auto) e). vm_compute in h. discriminate h.
 Qed.

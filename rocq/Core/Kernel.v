@@ -68,7 +68,7 @@ Definition kernel_rows (k : head N) (ix : Data (head N)) : option (row (head N))
   | defined _ => None end.
 Definition kernel : table (head N) := {|
   term_rows := kernel_rows; same_name := same_head; same_name_sound := same_head_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := mm_width as_multimap; width_subst := mm_width_subst as_multimap |}.
 
 (* The laws, once for all formers *)
 Theorem kernel_subst G D s t A : ok_ctx (head N) kernel G -> ok_sub (head N) kernel D s G -> ok_tm (head N) kernel G t A -> ok_tm (head N) kernel D (subst_tm t s) (subst_ty A s).
@@ -111,6 +111,8 @@ Proof.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty A a), (tm t b), (tm u d).
+  - intros defs apart G t d. refine (mm_width_natural kernel multimap (fun _ _ => eq_refl) defs apart as_multimap _ G t d).
+    intros k p; destruct k; cbn; congruence.
 Qed.
 (* The rows of the globular rule are rows of the kernel, at every index whose
    coherences hold only coherences. This is all that the results about cells of

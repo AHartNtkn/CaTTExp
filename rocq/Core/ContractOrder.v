@@ -18,7 +18,8 @@ Proof.
   intros rows D A G0 A0 keep r. rewrite rows. unfold index. cbn [coh_rows_with]. destruct (full_contraction cell D) as [[[G k] l]|]; [|discriminate].
   destruct (_ && _); [|discriminate]. now intros [= <-].
 Qed.
-
+Lemma side_last {K} (G : Ctx K) A : side G A = true -> last_gaps A = true.
+Proof. unfold side. now intros [l _]%andb_true_iff. Qed.
 Section Order.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
 Local Notation same := (same_name K T).

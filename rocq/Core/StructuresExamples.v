@@ -82,7 +82,7 @@ Definition moved := eqv (arr star (var 0) U) (after zero) (after (var 1)).
 Definition whisker := ind n_cell P1 (arr star (var 0) U) zero moved false (subs [var 0; var 1; var 2; refl_ n_cell (arr star (var 0) U) (after zero)]).
 Example whisker_typed : checks (over eqv) whisker moved = true.
 Proof. vm_compute. reflexivity. Qed.
-Example whisker_arrow : checks (over arr) (var 1) (arr star (var 0) U) && negb (checks (over arr) whisker moved) = true.
+Example whisker_arrow : checks (over arr_last) (var 1) (arr star (var 0) U) && negb (checks (over arr_last) whisker moved) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The context of (nat) at ℕ: P, σ, τ, h with h_z : σ_z⟨h⟩ ≡ τ_z and

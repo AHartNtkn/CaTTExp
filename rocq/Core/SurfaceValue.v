@@ -5,7 +5,8 @@
    sphere. A term of the coherence rule has the value of its two ends when they agree
    generically, the composite of its arguments when its context has the shape of a disk or
    of two glued disks and the boundary is right, and the filler otherwise. The values are
-   defined on raw syntax, and typing plays no part.
+   defined on raw syntax, and typing plays no part. The gap of a cell between maps
+   (Syntax.v, arrg) is not seen: a value is that of the cell in the last gap.
 
    A term is [at_home] at a sphere when its arguments are, and the sphere is the value of
    its type. Then evaluation commutes with substitution ([subst_value]). *)
@@ -151,7 +152,7 @@ Fixpoint dims (D : Ctx K) : list nat := match D with empty => [] | extend D A =>
 Definition closure := sphere -> value.
 Fixpoint ty_value (A : Ty K) (r : env) : sphere := match A with
   | star => []
-  | arr B t u | eqv B t u => let p := ty_value B r in p ++ [(tm_value t r p, tm_value u r p)] end
+  | arrg B t u _ | eqv B t u => let p := ty_value B r in p ++ [(tm_value t r p, tm_value u r p)] end
 with tm_value (t : Tm K) (r : env) (p : sphere) : value := match t with
   | var i => match entry r i with Some c => fit p c | None => fill p end
   | coh D A s => let a := bind D (sub_value s r) in let q := ty_value A a in fit p (q, coherence_value (dims D) (ty_value A (generic_env D)) q a)
@@ -169,13 +170,13 @@ Fixpoint fits (D : Ctx K) (r : env) : Prop := match D, r with
   | empty, [] => True | extend D A, c :: r => fits D r /\ (fst c = ty_value A r /\ good c) | _, _ => False end.
 
 (* ** Terms at home *)
-Definition is_arrow (A : Ty K) : Prop := match A with arr _ _ _ | eqv _ _ _ => True | _ => False end.
+Definition is_arrow (A : Ty K) : Prop := match A with arrg _ _ _ _ | eqv _ _ _ => True | _ => False end.
 Fixpoint args_home (D : Ctx K) (l : list closure) (h : list (sphere -> Prop)) : Prop := match D, l, h with
   | empty, [], [] => True
   | extend D A, _ :: l, f :: h => args_home D l h /\ f (ty_value A (bind D l)) | _, _, _ => False end.
 Fixpoint ty_home (A : Ty K) (r : env) : Prop := match A with
   | star => True
-  | arr B t u | eqv B t u => ty_home B r /\ (tm_home t r (ty_value B r) /\ tm_home u r (ty_value B r)) end
+  | arrg B t u _ | eqv B t u => ty_home B r /\ (tm_home t r (ty_value B r) /\ tm_home u r (ty_value B r)) end
 with tm_home (t : Tm K) (r : env) (p : sphere) : Prop := match t with
   | var i => exists c, entry r i = Some c /\ fst c = p
   | coh D A s => ctx_home D /\ (forall a, fits D a -> ty_home A a) /\ is_arrow A /\
@@ -198,7 +199,7 @@ Theorem all_good : (forall A r, goods r -> good_sphere (ty_value A r)) /\ (foral
 Proof.
   apply syntax_data_ind; cbn [index_all]; auto.
   - intros r _. apply good_nil.
-  - intros A IA t It u Iu r g. cbn. apply good_snoc; [apply It|apply Iu]; auto.
+  - intros A IA t It u Iu ? r g. cbn. apply good_snoc; [apply It|apply Iu]; auto.
   - intros A IA t It u Iu r g. cbn. apply good_snoc; [apply It|apply Iu]; auto.
   - intros i r g p gp. cbn. destruct (entry r i) as [c|] eqn:e; [|exact gp]. apply good_fit; [exact gp|]. rewrite Forall_forall in g. now apply g, (entry_in r i).
   - intros D [ID _] A IA s Is r g p gp. cbn. apply good_fit; [exact gp|]. pose proof (ID _ (Is r g)) as ga. apply coherence_good; auto.
@@ -276,7 +277,7 @@ Theorem subst_value :
 Proof.
   apply syntax_ind.
   - easy.
-  - intros A IA t It u Iu (hA & ht & hu). cbn [subst_ty]. cbn. destruct (IA hA) as [eA oA]. destruct (It _ ht) as [et ot]. destruct (Iu _ hu) as [eu ou].
+  - intros A IA t It u Iu ? (hA & ht & hu). cbn [subst_ty]. cbn. destruct (IA hA) as [eA oA]. destruct (It _ ht) as [et ot]. destruct (Iu _ hu) as [eu ou].
     rewrite eA, et, eu. auto.
   - intros A IA t It u Iu (hA & ht & hu). cbn [subst_ty]. cbn. destruct (IA hA) as [eA oA]. destruct (It _ ht) as [et ot]. destruct (Iu _ hu) as [eu ou].
     rewrite eA, et, eu. auto.

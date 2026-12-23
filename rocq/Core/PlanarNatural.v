@@ -26,7 +26,7 @@ Definition ptable : table K := {|
     | rule c => coh_rows_with rule pname_eqb E A c ix
     | mmh m => mm_rows mmh m ix end;
   same_name := pname_eqb; same_name_sound := pname_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := mm_width view; width_subst := mm_width_subst view |}.
 
 Theorem ptable_natural : natural ptable.
 Proof.
@@ -46,6 +46,8 @@ Proof.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D B t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty B a), (tm t b), (tm u d).
+  - intros defs apart G t d. refine (mm_width_natural ptable mmh (fun _ _ => eq_refl) defs apart view _ G t d).
+    intros [c|n] p; cbn; congruence.
 Qed.
 End Table.
 

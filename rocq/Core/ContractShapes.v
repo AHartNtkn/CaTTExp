@@ -70,6 +70,9 @@ Definition type_at k := fst (tower k).
 Definition cell_at k := snd (tower k).
 Fixpoint kappa_at (k : nat) : Sub K := match k with 0 => ids (S (m + m)) | S k => sub_extend (sub_extend (kappa_at k) (cell_at k)) (cell_at (S k)) end.
 Lemma type_step k : type_at (S k) = eqv (type_at k) (cell_at k) (cell_at k). Proof. unfold type_at, cell_at. cbn [tower]. now destruct (tower k). Qed.
+Lemma type_last k : last_gaps (type_at k) = true.
+Proof. induction k as [|k IH]; [apply arrows_last|]. now rewrite type_step. Qed.
+Lemma type_low k : low_gaps (type_at k) = true. Proof. apply last_low, type_last. Qed.
 Lemma cell_step k : cell_at (S k) = r (type_at k) (cell_at k). Proof. unfold type_at, cell_at. cbn [tower]. now destruct (tower k). Qed.
 Lemma kappa_len k : sub_len (kappa_at k) = S ((m + k) + (m + k)).
 Proof. induction k as [|k IH]; cbn [kappa_at sub_len]; [rewrite ids_len|rewrite IH]; lia. Qed.
@@ -332,12 +335,13 @@ Proof.
   rewrite type_step. destruct (Nat.eq_dec (m + k) 0) as [zero|pos].
   - assert (m = 0 /\ k = 0) as [-> ->] by lia. reflexivity.
   - assert (cells : side (tower_ctx m 0) (eqv (T_ m k) (rho m k) (rho m k)) = GraySupport.gray_coherence (read_ctx (tower_ctx (K := K) m 0)) (read_ty (T_ m k)) (read_tm (rho m k)) (read_tm (rho m k))).
-    { destruct k as [|k]; [destruct m; [lia|reflexivity]|]. rewrite type_step. reflexivity. }
+    { unfold side. change (last_gaps (eqv (T_ m k) (rho m k) (rho m k))) with (last_gaps (T_ m k)). rewrite type_last. cbn [andb]. unfold side_cells.
+      destruct k as [|k]; [destruct m; [lia|reflexivity]|]. rewrite type_step. reflexivity. }
     rewrite cells, read_base. apply join; auto. intros ->. now left.
 Qed.
 Lemma type_side m k : m + k <> 0 -> side (tower_ctx m 0) (T_ m k) = true.
 Proof.
-  destruct k as [|k]; [|intros _; apply refl_side]. destruct m as [|m]; [lia|]. intros _. unfold type_at. cbn [tower fst arrows side read_tm]. rewrite read_base, read_arrows. apply DesUnits.disk_top_side.
+  destruct k as [|k]; [|intros _; apply refl_side]. destruct m as [|m]; [lia|]. intros _. unfold type_at. cbn [tower fst arrows]. unfold side. cbn [last_gaps]. rewrite arrows_last. cbn [andb side_cells read_tm]. rewrite read_base, read_arrows. apply DesUnits.disk_top_side.
 Qed.
 
 (* The arguments that are left are the variables of the disk *)
@@ -363,7 +367,8 @@ Lemma unit_side m k : m + k <> 0 -> side (tower_ctx m 0) (eqv (T_ m k) (coh_ cel
 Proof.
   intros pos. set (t := coh_ cell (tower_ctx m k) (shape m k) (kappa m k)).
   assert (cells : side (tower_ctx m 0) (eqv (T_ m k) t (rho m k)) = GraySupport.gray_coherence (read_ctx (tower_ctx (K := K) m 0)) (read_ty (T_ m k)) (read_tm t) (read_tm (rho m k))).
-  { destruct k as [|k]; [destruct m; [lia|reflexivity]|]. rewrite type_step. reflexivity. }
+  { unfold side. change (last_gaps (eqv (T_ m k) t (rho m k))) with (last_gaps (T_ m k)). rewrite type_last. cbn [andb]. unfold side_cells.
+    destruct k as [|k]; [destruct m; [lia|reflexivity]|]. rewrite type_step. reflexivity. }
   rewrite cells, read_base. unfold t. rewrite read_coherence, kappa_shape. destruct k as [|k].
   - assert (e : GraySupport.top_support (Old.coh (DesArity.disk (K := E) m) (read_ty (T_ m 0)) (old_ids (S (m + m)))) = [[m + m]]).
     { change (T_ m 0) with (arrows (K := K) m). rewrite read_arrows, old_ids_id, DesUnits.unary_top. destruct m; [lia|reflexivity]. }
@@ -450,7 +455,7 @@ Proof.
   induction k as [|k [[dk dr] dT]].
   - destruct (top_ok m 0) as [a b]. rewrite Nat.add_0_r in b. repeat split; [|exact b|exact a]. cbn [kappa_at]. rewrite <- (base_len (K := K) m). apply (ids_into K T); [auto|apply tower_ok].
   - assert (next : ok_tm (tower_ctx m 0) (rho m (S k)) (T_ m (S k))).
-    { rewrite cell_step, type_step. apply refl_typed; auto using tower_ok. destruct (shape_facts cell T (T_ m k)) as [to _]. apply to. rewrite (proj1 (type_shape refl_ m k)). exact (refl_shape m k dk). }
+    { rewrite cell_step, type_step. apply refl_typed; auto using tower_ok, type_low. destruct (shape_facts cell T (T_ m k)) as [to _]. apply to. rewrite (proj1 (type_shape refl_ m k)). exact (refl_shape m k dk). }
     repeat split; [|exact next|rewrite type_step; now constructor]. cbn [kappa_at tower_ctx]. constructor; [constructor; [exact dk|now rewrite kappa_shape]|].
     rewrite type_step in next. cbn [shape subst_ty subst_tm]. rewrite (proj1 unused) by (rewrite kappa_len; apply shape_in; lia). rewrite kappa_shape.
     rewrite sub_before by (rewrite kappa_len; lia). rewrite kappa_last, sub_last by apply kappa_len. exact next.

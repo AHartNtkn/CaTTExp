@@ -53,8 +53,9 @@ Lemma typed_all_fine G s D : ok_sub G s D -> all_fine fine s.
 Proof. revert D. induction s as [|s IH t]; intros D d; inversion d; subst; [exact I|]. split; [eauto|now apply (typed_fine G t (subst_ty A s))]. Qed.
 Lemma dual_ty_vars A : incl (ty_vars (D_ty A)) (ty_vars A).
 Proof.
-  induction A as [|B IH t u|B IH t u]; [apply incl_refl|..].
+  induction A as [|B IH t u [|g]|B IH t u]; [apply incl_refl|..].
   - rewrite step_arr. pose proof (proj1 dual_vars t). pose proof (proj1 dual_vars u). intros x. destruct (back _); cbn [ty_vars]; rewrite !in_app_iff; intuition.
+  - rewrite step_gap. pose proof (proj1 dual_vars t). pose proof (proj1 dual_vars u). intros x. destruct (back _); cbn [ty_vars]; rewrite !in_app_iff; intuition.
   - rewrite step_eqv. pose proof (proj1 dual_vars t). pose proof (proj1 dual_vars u). intros x. destruct (back _); cbn [ty_vars]; rewrite !in_app_iff; intuition.
 Qed.
 Hypothesis solid_terms : forall k ix0 ix n t, terms k ix0 ix = Some (n, t) -> is_var t = false.
@@ -93,11 +94,12 @@ Proof.
   intros dG gA h. unfold globular_accept in *. apply andb_true_iff in h as [_ h]. apply andb_true_iff in h as [ps h]. pose proof (pasting_of G dG ps) as p.
   rewrite !andb_true_iff. split; [apply up_pure|]. split.
   { unfold is_pasting, dual_ctx. rewrite (proj1 (proj2 (proj2 plain_up))). apply PastingCheck.check_pasting_complete, PasteDual.pcd_pasting. }
-  pose proof (proj1 (reads_dual cell T rows name_refl sides facts name_of name_of_cell terms) A gA _ _ (turned_names G p) (GrayDual.sg_inj _)) as rel.
-  unfold side in *. rewrite (proj1 (proj2 (proj2 read_plain)) G dG) in h. rewrite dual_reading_ctx.
-  destruct A as [|B t u|B t u]; try discriminate.
+  assert (lA' : last_gaps A = true) by (unfold side in h; apply andb_true_iff in h as [l _]; exact l).
+  pose proof (proj1 (reads_dual cell T rows name_refl sides facts name_of name_of_cell terms) A gA lA' _ _ (turned_names G p) (GrayDual.sg_inj _)) as rel.
+  unfold side in *. apply andb_true_iff in h as [lA h]. rewrite last_subst, dual_last, lA. cbn [andb]. unfold side_cells in *. rewrite (proj1 (proj2 (proj2 read_plain)) G dG) in h. rewrite dual_reading_ctx.
+  destruct A as [|B t u [|g]|B t u]; try discriminate; try (cbn in lA; discriminate).
   - rewrite step_arr in *. destruct (back (dim B)); cbn [subst_ty read_ty] in *; rewrite <- h; now apply GrayDualRaw.gray_side_raw.
-  - destruct B as [|C a b|C a b]; [|..].
+  - destruct B as [|C a b [|g]|C a b]; try (cbn in lA; discriminate).
     + cbn. unfold dual_ctx. now rewrite up_len, (PasteDual.pcd_len _ p), plain_len.
     + rewrite !step_eqv, ?step_arr in *. destruct (back (dim (arr C a b))), (back (dim C)); cbn [subst_ty read_ty] in *; rewrite <- h; now apply GrayDualRaw.gray_coherence_raw.
     + rewrite !step_eqv in *. destruct (back (dim (eqv C a b))), (back (dim C)); cbn [subst_ty read_ty] in *; rewrite <- h; now apply GrayDualRaw.gray_coherence_raw.
@@ -106,7 +108,7 @@ Qed.
 (* D of variables and coherences is made of variables and coherences. *)
 Lemma mixed_generic A : proper A = true -> mixed_ty (D_ty (generic A)) = true.
 Proof.
-  induction A as [|B IH t u|B IH t u]; try discriminate; intros h; [reflexivity|..].
+  induction A as [|B IH t u [|g]|B IH t u]; try discriminate; intros h; [reflexivity|..].
   - destruct (sphere_arr B t u) as [_ [-> _]]. rewrite step_arr, !D_var. destruct (back _); cbn; now rewrite IH by (now apply proper_arrows).
   - destruct (sphere_eqv B t u) as [_ [-> _]]. rewrite step_eqv, !D_var. destruct (back _); cbn; now rewrite IH.
 Qed.
@@ -120,7 +122,7 @@ Lemma mixed_dual : (forall A, good_ty cell T A -> mixed_ty (D_ty A) = true) /\ (
 Proof.
   apply syntax_ind.
   - reflexivity.
-  - intros A IA t It u Iu [a [b c]]. rewrite step_arr. destruct (back _); cbn [Contract.mixed_ty]; now rewrite IA, It, Iu.
+  - intros A IA t It u Iu [|g] [a [b c]]; [rewrite step_arr|rewrite step_gap]; destruct (back _); cbn [Contract.mixed_ty]; now rewrite IA, It, Iu.
   - intros A IA t It u Iu [a [b c]]. rewrite step_eqv. destruct (back _); cbn [Contract.mixed_ty]; now rewrite IA, It, Iu.
   - reflexivity.
   - intros D A s Is [_ [_ [_ [_ [_ g]]]]]. change (mixed_sub (reorder (pcq (plain_ctx D)) (D_sub s)) = true). apply mixed_reorder. auto.
@@ -255,7 +257,7 @@ Proof.
     destruct get as [H [eD eA]]. rewrite e0, eD. unfold index.
     change (ok_tm (D_ctx (extend (poles H) H)) (refl_ (D_ty H) (var (len (D_ctx (poles H))))) (D_ty A)). rewrite eD in wD', tA'. rewrite eA in *. rewrite map_len.
     set (v := var (len (poles H))) in *. assert (e3 : D_ty (eqv H v v) = eqv (D_ty H) v v) by (rewrite step_eqv; now destruct (back _)). rewrite e3 in *. inversion tA'; subst.
-    pose proof (proj2 (proper_dual cell T name_of terms H) pA) as pH. now apply (refl_typed cell T); [apply (shape_refl cell T facts)|..].
+    pose proof (proj2 (proper_dual cell T name_of terms H) pA) as pH. apply (refl_typed cell T); try (apply last_low; rewrite dual_last; exact (proper_last _ pA)); [apply (shape_refl cell T facts)|..]; easy.
   - unfold plain_dual. rewrite e1, e2.
     assert (get : {H | let n := len (poles H) in D = extend (extend (extend (poles H) H) H) (eqv H (var n) (var (S n))) /\ A = arr H (var n) (var (S n))}).
     { destruct D as [|[|[|P H] H1] C]; [exfalso..|exists H]; destruct (arrow_shape_spec cell T ix e2) as [H' [ls' [rest [e [g f]]]]]; rewrite e0 in e; unfold index in e; injection e; try discriminate. intros _ -> _ -> -> -> ->. now split. }

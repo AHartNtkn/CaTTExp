@@ -74,6 +74,8 @@ Local Notation mt := (map_tm m). Local Notation mT := (map_ty m). Local Notation
 
 Lemma m_arr A t u : mT (arr A t u) = arr (mT A) (mt t) (mt u).
 Proof. cbn [map_ty]. now rewrite kept. Qed.
+Lemma m_arrg A t u g : mT (arrg A t u g) = arrg (mT A) (mt t) (mt u) g.
+Proof. destruct g; cbn [map_ty]; [|unfold directed_gap]; now rewrite kept. Qed.
 Lemma m_eqv A t u : mT (eqv A t u) = eqv (mT A) (mt t) (mt u).
 Proof. cbn [map_ty]. unfold directed_eqv. now rewrite kept. Qed.
 Lemma m_coh D A s : mt (coh D A s) = coh (mC D) (mT A) (mS s).
@@ -240,7 +242,8 @@ Proof.
     unfold ix. rewrite map_via_ix, mD, mA, mdisk, m_ext, mP, mbase, (proj2 (generic_fixed m kept A)), mpat, m_subx, <- (CellsNatural.map_boundary m kept), mbase, m_var. reflexivity.
   - unfold ix, via_ix. cbn [coh_rows_with]. rewrite con. cbn beta iota zeta. rewrite kap, rho.
     assert (ns : eqb_ty K same A star = false) by reflexivity.
-    rewrite (proj1 (proj2 (proj2 (eqb_refl K same same_refl)))), (proj1 (eqb_refl K same same_refl)), ns, isp. reflexivity.
+    assert (lA : last_gaps A = true) by (unfold A; cbn [last_gaps]; exact (ContractDualSide.proper_last R pR)).
+    rewrite (proj1 (proj2 (proj2 (eqb_refl K same same_refl)))), (proj1 (eqb_refl K same same_refl)), ns, lA, isp. reflexivity.
   - cbn [arity]. unfold ind_ctx, motive_ctx. cbn [len]. rewrite lP. lia.
 Qed.
 (* The generic whiskering at level k is fixed by the map, with its type, which has no → above ≡ *)
@@ -439,12 +442,15 @@ Definition map_cshape (sh : cshape) : cshape := match sh with
   | c_sort => c_sort | c_op Sr Tg => c_op (mt Sr) (mt Tg)
   | c_cells ds Sr Tg => c_cells (map_levels ds) (mt Sr) (mt Tg) end.
 Lemma map_star_iff B : mT B = star <-> B = star.
-Proof. split; [|now intros ->]. destruct B; [reflexivity|rewrite m_arr|rewrite m_eqv]; discriminate. Qed.
+Proof. split; [|now intros ->]. destruct B; [reflexivity|rewrite m_arrg|rewrite m_eqv]; discriminate. Qed.
+Lemma tower_gap B u v g : tower (arrg B u v (S g)) = None.
+Proof. now destruct B. Qed.
 Lemma tower_arr_ B u v : B <> star -> tower (arr B u v) = option_map (fun '(ds, Sr, Tg) => (ds ++ [(true, u, v)], Sr, Tg)) (tower B).
 Proof. destruct B; [intros h; now contradiction h|reflexivity|reflexivity]. Qed.
 Lemma map_tower A : tower (mT A) = option_map (fun '(ds, Sr, Tg) => (map_levels ds, mt Sr, mt Tg)) (tower A).
 Proof.
-  induction A as [|B IH u v|B IH u v]; [reflexivity| |].
+  induction A as [|B IH u v [|g]|B IH u v]; [reflexivity| | |].
+  2: now rewrite m_arrg, !tower_gap.
   - rewrite m_arr. assert (B = star \/ B <> star) as [->|nb] by (destruct B; [now left|right; discriminate..]); [reflexivity|].
     rewrite (tower_arr_ (mT B)) by (rewrite map_star_iff; exact nb). rewrite (tower_arr_ B) by exact nb. rewrite IH.
     destruct (tower B) as [[[ds S] Tg]|]; [|reflexivity]. cbn. unfold map_levels. now rewrite map_app.
@@ -536,9 +542,9 @@ Lemma map_tsub q j : mS (tsub q j) = tsub q j.
 Proof. unfold tsub. now rewrite map_extend_sub, map_ids. Qed.
 Lemma map_bottom_of C a b : bottom_of C = Some (a, b) -> bottom_of (mT C) = Some (mt a, mt b).
 Proof.
-  induction C as [|B IH u v|B IH u v]; try discriminate; [rewrite m_arr|rewrite m_eqv];
-    (destruct B as [|B' u' v'|B' u' v']; [rewrite m_star; cbn [bottom_of]; now intros [= <- <-]
-      |rewrite m_arr in IH |- *|rewrite m_eqv in IH |- *]); cbn [bottom_of] in IH |- *; exact IH.
+  induction C as [|B IH u v [|g]|B IH u v]; try discriminate; try (destruct B; discriminate); [rewrite m_arr|rewrite m_eqv];
+    (destruct B as [|B' u' v' [|g']|B' u' v']; [rewrite m_star; cbn [bottom_of]; now intros [= <- <-]
+      |rewrite m_arr in IH |- *|destruct B'; discriminate|rewrite m_eqv in IH |- *]); cbn [bottom_of] in IH |- *; exact IH.
 Qed.
 
 (* The guards of (nat) and (nat-β) hold of mapped data *)
@@ -605,7 +611,7 @@ Proof.
 Qed.
 Lemma tower_in e A ds Sr Tg : tower A = Some (ds, Sr, Tg) -> ty_in e A = true -> tm_in e Sr = true /\ tm_in e Tg = true.
 Proof.
-  revert ds Sr Tg. induction A as [|B IH u v|B IH u v]; intros ds Sr Tg h i; [discriminate| |]; cbn [ty_in] in i;
+  revert ds Sr Tg. induction A as [|B IH u v [|g]|B IH u v]; intros ds Sr Tg h i; [discriminate| |rewrite tower_gap in h; discriminate|]; cbn [ty_in] in i;
     apply andb_true_iff in i as [iB i]; apply andb_true_iff in i as [iu iv].
   - assert (B = star \/ B <> star) as [->|nb] by (destruct B; [now left|right; discriminate..]); [injection h as _ <- <-; now split|].
     rewrite tower_arr_ in h by exact nb. destruct (tower B) as [[[ds' S'] T']|]; [|discriminate]. injection h as _ <- <-. exact (IH _ _ _ eq_refl iB).
@@ -1324,7 +1330,7 @@ Hypothesis cell_image : forall c ix0 ix r, coh_rows_with cell same extra accept 
 Local Notation rows := (coh_rows_with cell same extra accept plain_name).
 Definition row_fits (ix : Data K) (s : Sub K) : bool := match rows ix with Some r => Nat.eqb (sub_len s) (len (arity r)) | None => false end.
 Fixpoint rowed_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => rowed_ty B && (rowed_tm t && rowed_tm u) end
+  | star => true | arrg B t u _ | eqv B t u => rowed_ty B && (rowed_tm t && rowed_tm u) end
 with rowed_tm (t : Tm K) : bool := match t with
   | var _ => true | coh D A s => rowed_ctx D && (rowed_ty A && rowed_sub s)
   | former k ix s => plain_head cell same k && (rowed_data ix && (rowed_sub s && row_fits ix s)) end
@@ -1338,7 +1344,7 @@ Lemma rowed_fixed : (forall A, rowed_ty A = true -> map_ty m A = A) /\ (forall t
   (forall d, rowed_data d = true -> map_data m d = d).
 Proof.
   apply syntax_data_ind; intros; cbn [rowed_ty rowed_tm rowed_ctx rowed_sub rowed_data] in *; parts; try discriminate; try reflexivity.
-  - rewrite (m_arr m kept). now rewrite H, H0, H1.
+  - rewrite (m_arrg m kept). now rewrite H, H0, H1.
   - rewrite (m_eqv m kept). now rewrite H, H0, H1.
   - change (coh_image m c t (map_ctx m c) (map_ty m t) (map_sub m s) = coh c t s). now rewrite to_coherence, H, H0, H1.
   - unfold plain_head in H1. apply name_sound in H1. subst k. unfold row_fits in H4. destruct (rows d) as [r|] eqn:e; [|discriminate].
@@ -1376,7 +1382,7 @@ Proof. destruct a as [c|b|m|n]; cbn; [now destruct c as [|[]|[]]| |apply Multima
 Definition st_table : table (snamed N) := {|
   term_rows := fun k ix => match k with srule c => coh_rows srule same_snamed c ix | sstruct b => st_rows sstruct srule same_snamed smm b ix | smm p => Multimap.mm_rows smm p ix | sdefined _ => None end;
   same_name := same_snamed; same_name_sound := same_snamed_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
 Definition is_rule (k : snamed N) : bool := match k with sdefined _ => false | _ => true end.
 
 Lemma some_row : { ix & { r | term_rows (snamed N) st_table (srule plain_name) ix = Some r } }.
@@ -1412,6 +1418,7 @@ Proof.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty A a), (tm t b), (tm u d).
+  - intros; apply le_n.
 Qed.
 Lemma only_rules k ix : is_rule k = false -> term_rows (snamed N) st_table k ix = None.
 Proof. now destruct k. Qed.

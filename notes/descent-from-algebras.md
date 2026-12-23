@@ -40,33 +40,35 @@ Fix X : ⋆ and a map p : E → X.
 
 ```
 E : ⋆,   p : E → X,   α : T E → E,   o : p ∘ α ≡ cod,
-a : α ∘ η ≡ 1_E,   m : α ∘ T α ≡ α ∘ μ
+a : α ∘ η ≡ 1_E,   i : Inv(α · ρ)
 ```
 
-Here T α : T T E → T E is α ×_X [⟦D¹⟧, X], formed with o.
+ρ : 1_{TE} ⇒ η ∘ α is the cell T α applied to the connection square δ : T η ⇒ η T, corrected by a. α · ρ is its whisker, a cell α ⇒ α ∘ η ∘ α ≅ α.
 
-- *Over X.* o says that α lies over X up to an invertible cell. Then a and m are cells over X: their whiskers with p are joined to the identity by o, by (coh) and (CYL-ind).
-- *Every entry is ordinary:* ⋆, → between objects, and ≡ between maps. Fib(X) is an ordinary finite context. It can be the arity of an operation, the bound part of nothing, and the premise list of a rule.
-- *No coherence entries.* By `cocart-as-comma-algebras.md` §3, Uniqueness, the two invertible cells a and m are enough. The pseudo-algebra coherences (the pentagon for m, the triangle for a and m) need not be given.
+- *Why not the associativity cell.* An earlier draft of this note had m : α ∘ T α ≡ α ∘ μ in place of i. That is extra data, not a property. Over X = ⊤, a one-object groupoid with group ℤ carries ℤ many such structures, although every map to ⊤ is a fibration. So Fib(⊤) would not be the objects, and gluing would fail (`reviews/cocart-as-comma-algebras-check-2026-12-23.md`, "Find unbiased rules for the kernel"). With i in its place, Fib(X) is a property of (E, p), given α, o and a, and α is unique up to a unique cell. That argument is the reviewer's, and it is not yet read independently.
+- *Over X.* o says that α lies over X up to an invertible cell. Then a is a cell over X: its whisker with p is joined to the identity by o, by (coh) and (CYL-ind).
+- *Every entry is ordinary:* ⋆, → between objects, ≡ between maps, and Inv of a cell. Fib(X) is an ordinary finite context. It can be the arity of an operation and the premise list of a rule.
+- *No μ is needed* in the definition. μ is still used below, to build the free fibration.
 
 A **map of fibrations** (E, p, α, …) → (E′, p′, α′, …) over b : X → X′ is the context
 
 ```
-h : E → E′,   s : p′ ∘ h ≡ b ∘ p,   c : h ∘ α ≡ α′ ∘ T_b h
+h : E → E′,   s : p′ ∘ h ≡ b ∘ p,   j : Inv(α′ · T_b h · ρ)
 ```
 
-T_b h : T E → T E′ is h ×_b [⟦D¹⟧, b], formed with s.
+T_b h : T E → T E′ is h ×_b [⟦D¹⟧, b], formed with s. α′ · T_b h · ρ is the canonical comparison c : α′ ∘ T_b h ⇒ h ∘ α, up to a.
 
-- *Why one cell is enough.* `cocart-as-comma-algebras.md` §2.6 asks that the comparison be invertible *as a cell*, naturality cells included. A term c of type ≡ between two maps T E → E′ is exactly that. Restricted to an object it is invertible, and restricted to a cell of T E its naturality component is invertible, by whiskering (chapter 3 §3.3). The weaker condition, invertible at objects only, is not expressible here at all. So the mistake that section warns against cannot be made.
+- *Why the canonical cell.* The comparison is given by the structure, and j says it is invertible, so being a map of fibrations is a property of h. A free cell h ∘ α ≡ α′ ∘ T_b h would again be data.
+- *Naturality included.* `cocart-as-comma-algebras.md` §2.6 asks that the comparison be invertible *as a cell*, naturality cells included. Inv of a cell between maps T E → E′ is exactly that: its naturality components are invertible by whiskering (chapter 3 §3.3). The weaker condition, invertible at objects only, is not expressible here. So the mistake that section warns against cannot be made. This replaces DistPres.
 - *Cells between maps of fibrations.* A cell θ : h ⇒ h′ over a cell β : b ⇒ b′ of the base comes with an equation cell between the two composites of c, c′, θ ▹ α and α′ ▹ T θ. That equation is a ≡-cell between cells of maps. This is the cylinder construction of chapter 5 applied to the telescope above.
 
 ## 2. What is derived
 
-Each item below is a term built from limits (BREP), (coh), (CONN) and the calculus of ≡. The proofs are at argument level. Where the cell m is used, it is noted.
+Each item below is a term built from limits (BREP), (coh), (CONN) and the calculus of ≡. The proofs are at argument level. Where the cell i is used, it is noted.
 
 ### 2.1 The free fibration
 
-For any q : Y → X, T Y → X by cod is a fibration, with α := μ_Y, a := the left unit cell and m := the associativity cell of composition in [⟦D¹⟧, X]. The unit and associativity cells are coherences of the cotensor (chapter 6, the cells of composition in a lax cotensor are (coh) applied to Λ-terms).
+For any q : Y → X, T Y → X by cod is a fibration, with α := μ_Y and a := the left unit cell of composition in [⟦D¹⟧, X]. The element i of Inv(μ · ρ) comes from the right unit and associativity cells. All three cells are coherences of the cotensor (the cells of composition in a lax cotensor are (coh) applied to Λ-terms).
 
 - *At q := a : ⊤ → C* this is a ↓ C → C, which was **DJ-cocart_L**.
 - *Its cocartesian cells.* η_Y followed by the canonical cell (1, g, connection) : η(y) → (y, g) is a map κ : T Y → [⟦D¹⟧, T Y]. κ is built with min of (CONN), chapter 8, so the connection is used here and nowhere else in this section.
@@ -80,9 +82,9 @@ Let c : c₀ ⇒ c₁ be a cell between maps B → X, and let ĉ : B → [⟦D¹
 - **Its universal property (tr-lift).** Let u be a cell from s to T′ over h ∘ c, for s : W → c₀*E and T′ : W → c₁*E.
   - *Existence.* (u, h, 1) is a cell of T E. Applying α, then a, gives v : tr_c ∘ s ⇒ T′ over h.
   - *The comparison.* v ∘ λ_c ≅ u follows from functoriality of α, which is whiskering, and from a.
-  - *Uniqueness at k = 1.* Two cells v, v′ with v λ_c ≅ v′ λ_c are joined. This uses m at the object ((e, f), 1), as in `cocart-as-comma-algebras.md` §2.3 (i), "Uniqueness".
+  - *Uniqueness at k = 1.* Two cells v, v′ with v λ_c ≅ v′ λ_c are joined. The argument of `cocart-as-comma-algebras.md` §2.3 (i), "Uniqueness", uses α(ρ) ≅ 1. That is i.
   - *Higher k.* The same argument at the cells of T E of the next level, with the cartesian hom clause of §2.3 (ii) there.
-  So the rows of (tr-lift) at every k are terms: lift := α applied to a cell of T E, and cmp := a composite of a, m and (coh).
+  So the rows of (tr-lift) at every k are terms: lift := α applied to a cell of T E, and cmp := a composite of a, i and (coh).
 - **(tr-cc).** Two distinguished lifts are joined by the uniqueness just given.
 - **(tr-mark).** "The transport cell is distinguished" was needed because distinguishedness was a type. It is now the statement that λ_c is the image under α of a cocartesian cell of T E. That is not a separate fact.
 
@@ -94,7 +96,7 @@ Let f : Y → X, and put f*E := Y ×_X E. Then T(f*E) = f*E ×_Y [⟦D¹⟧, Y] 
 α_f := ⟨ cod, α ∘ T_f ⟩ : T(f*E) → Y ×_X E
 ```
 
-It is well defined by o. a_f and m_f are a and m whiskered with T_f, followed by the β-cells of the pullback (BREP at k = 1). The projection f*E → E is a map of fibrations over f, with c given by β. This replaces the base-change certificate.
+It is well defined by o. a_f is a whiskered with T_f, followed by the β-cells of the pullback (BREP at k = 1). ρ_f is ρ pulled back, so i_f comes from i by the same β-cells. The projection f*E → E is a map of fibrations over f: its comparison is a β-cell, invertible by `cmp`. This replaces the base-change certificate.
 
 ### 2.4 Composites
 
@@ -106,14 +108,14 @@ Let p : E → Y and q : Y → X be fibrations. A point of T_{qp} E is (e, g : q 
 As a term, α_{qp} := α_p ∘ ⟨pr_E, L ∘ (p ×_X 1)⟩, where L : T_q Y → [⟦D¹⟧, Y] is [⟦D¹⟧, α_q] ∘ κ, adjusted by a_q at its source.
 
 - *a_{qp}.* From a_q, a_p, and L ∘ η ≅ (the identity arrow). The last cell is min of (CONN) on a degenerate square, the witness `const`.
-- *m_{qp}.* From m_q and m_p, and the interchange of the two transports. That interchange is the naturality of α_p at the cell λ, which is whiskering. This step is a sketch.
+- *i_{qp}.* α_{qp} · ρ_{qp} is a composite of α_p · ρ_p, of α_q · ρ_q transported along λ, and of the naturality of α_p at λ, which is whiskering. So it is invertible by (OP-inv), given i_p and i_q. This step is a sketch.
 
 ### 2.5 Directed path induction (was DJ_L)
 
 Let r : E → C be a fibration and e : ⊤ → E over a.
 
-- **DJ-sec_L.** h := α_r ∘ T(e) : a ↓ C = T(⊤) → T E → E. Then h ∘ η_⊤ ≅ α ∘ η ∘ e ≅ e, by naturality of η (coh) and a. h is a map of fibrations: its comparison is h ∘ μ_⊤ ≅ α ∘ T h, which is m at T(e).
-- **DJ-uni_L.** Let h′ : a ↓ C → E be any map of fibrations, with comparison c′. Then
+- **DJ-sec_L.** h := α_r ∘ T(e) : a ↓ C = T(⊤) → T E → E. Then h ∘ η_⊤ ≅ α ∘ η ∘ e ≅ e, by naturality of η (coh) and a. h is a map of fibrations: its comparison α · T h · ρ_{T⊤} is α · ρ at T(e), up to (coh), which is invertible by i.
+- **DJ-uni_L.** Let h′ : a ↓ C → E be any map of fibrations, and let c′ : α ∘ T h′ ≅ h′ ∘ μ_⊤ be its comparison, invertible by j. Then
 
   ```
   h′ ≅ h′ ∘ μ_⊤ ∘ T η_⊤   (unit cell of μ)
@@ -150,7 +152,7 @@ Let Γ be a finite context, μ a labelling of its variables of positive dimensio
 **Desc^μ(Γ; γ)** is the context computed from Γ by the cylinder construction of chapter 5, with the telescope Fib of §1 in place of a single object. It has:
 
 - for each object variable x of Γ, an entry of Fib(γ x);
-- for each arrow variable f : x → y, a map of fibrations E_x → E_y over γ f, with its cells s_f and c_f;
+- for each arrow variable f : x → y, a map of fibrations E_x → E_y over γ f, with its entries s_f and j_f;
 - at each labelled f, an element of Inv of the induced map E_x → (γ f)*E_y;
 - for higher variables, cells between maps of fibrations over the cells of γ, with their equation cells, as in §1.
 
@@ -193,7 +195,7 @@ The derivations are the old ones (chapter 9 §§9.2, 9.4, 9.5 before the removal
   - *The earlier counterexample* (`dj-over-l.md` §11.4: DESC_{k+1} is false for all maps at partial μ) is about maps that do not commute with α. Desc^μ here has only maps of fibrations, so that counterexample does not apply. Whether that restriction is the whole of the fix is open.
 - **To check:**
   1. the orientation of [⟦D¹⟧, X] against Gepner–Heine's oriented pullback (`cocart-as-comma-algebras.md` §3, "What to check" 1);
-  2. m_{qp} in §2.4;
+  2. the definition with i in place of m (§1), and i_{qp} in §2.4;
   3. uniqueness at higher k in §2.2;
   4. that Desc^μ is the cylinder construction applied to Fib, with no entries beyond those listed;
   5. soundness at partial μ.

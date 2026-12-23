@@ -140,7 +140,7 @@ Derived:
 
 ## 9.2 Descent (removed)
 
-Descent (DESC₀, DESC_{k+1}, DESC-univ, both variances), the fibration types it was stated with, (FIB-tr), (tr-mark), (tr-lift), (tr-cc) and (LOC-fib) were removed on 2026-12-23 (ledger S107). They had been added because no finite list of entries could state a cocartesian fibration. What is wanted back is an open question in the ledger: gluing families over colimits and straightening, the homs of a pushout, universal coproducts, effective quotients, fibrewise localisation, and truncated families (DESC-tr). The candidate replacement states a cocartesian fibration p : E → X as finite data, an algebra α : p ↓ X → E over X with α ∘ η ≡ 1 and α ∘ Tα ≡ α ∘ μ. The text of the removed section is `git show ace1cb4a:spec/09-ordinary-math.md`.
+Descent (DESC₀, DESC_{k+1}, DESC-univ, both variances), the fibration types it was stated with, (FIB-tr), (tr-mark), (tr-lift), (tr-cc) and (LOC-fib) were removed on 2026-12-23 (ledger S107). They had been added because no finite list of entries could state a cocartesian fibration. What is wanted back is an open question in the ledger: gluing families over colimits and straightening, the homs of a pushout, universal coproducts, effective quotients, fibrewise localisation, and truncated families (DESC-tr). The candidate replacement states a cocartesian fibration p : E → X as finite data, an algebra α : p ↓ X → E over X with α ∘ η ≡ 1 and the canonical cell α · ρ invertible (`descent-from-algebras.md` §1). The text of the removed section is `git show ace1cb4a:spec/09-ordinary-math.md`.
 
 ## 9.3 Representability with a binder (BREP) and initial models
 

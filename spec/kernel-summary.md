@@ -225,7 +225,7 @@ At k = 0 it gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t.
 
 ## 7. Fibrations and descent (removed)
 
-The fibration types (Cocart, Cart, Dist, DistPres, CC), their projections and instances, certificates and (fib), descent (DESC₀, DESC_{k+1}, DESC-univ, both variances) and transport along lax cells ((FIB-tr), (tr-mark), (tr-lift)) were removed on 2026-12-23 (ledger S107). They had been added because no finite list of entries could state a cocartesian fibration, and that is not accepted as a reason for a primitive. What is wanted back, about ω-categories, is listed as open questions in `notes/open-issues.md` (S107). The candidate replacement states a cocartesian fibration as finite data: an algebra α : p ↓ X → E over X with α ∘ η ≡ 1 and α ∘ Tα ≡ α ∘ μ.
+The fibration types (Cocart, Cart, Dist, DistPres, CC), their projections and instances, certificates and (fib), descent (DESC₀, DESC_{k+1}, DESC-univ, both variances) and transport along lax cells ((FIB-tr), (tr-mark), (tr-lift)) were removed on 2026-12-23 (ledger S107). They had been added because no finite list of entries could state a cocartesian fibration, and that is not accepted as a reason for a primitive. What is wanted back, about ω-categories, is listed as open questions in `notes/open-issues.md` (S107). The candidate replacement states a cocartesian fibration as finite data: an algebra α : p ↓ X → E over X with α ∘ η ≡ 1 and the canonical cell α · ρ invertible (`descent-from-algebras.md` §1).
 
 ## 8. Multimaps and the closed structure (ch. 8)
 

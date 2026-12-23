@@ -96,6 +96,8 @@ By standard 14 the reason for B is that its extra strength is a result users wan
 
 ### 4.1 Does (cells) follow from the other rules?
 
+*Answered 2026-12-23: no, by the model of `cells-and-ghost-disks.md` §2.7 (unread), in which (gen) fails as well. What follows is the state before that. With (gen) added the question is open.*
+
 *Asked by "Make the kernel uniform in CaTT style", with first and last structures and (nat) allowed.* I find no proof, and there is a reason to expect none. There is no model yet.
 
 **What a proof meets.** Let f be an equivalence on cells. Put all its iterated homs in one family: over Uₙ, the groupoid of pairs of parallel (n−1)-cells of X, let fₙ be the map between the objects of cells with that boundary. This is one map of families over ℕ, and f is f₀. Let Lₙ ⊂ Uₙ be the locus where fₙ is an equivalence. By (gen) and `wanted-rows-derivations.md`, Theorem 1, u is in Lₙ iff every point of Uₙ₊₁ over u is in Lₙ₊₁. So truth passes *down* from n + 1 to n, and it never starts. Induction on ℕ needs the other direction.

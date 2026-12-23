@@ -163,6 +163,7 @@ Core/SameArrow.v
 Core/ContractPair.v
 Core/ArrowProperty.v
 Core/ArrowInverse.v
+Core/PropertyEvery.v
 Core/ContractEvery.v
 Core/ContractExamples.v
 Core/ImgCells.v
@@ -206,6 +207,7 @@ Core/FibData.v
 Core/FibDataExamples.v
 Core/Desc.v
 Core/DescExamples.v
+Core/CircleExamples.v
 Core/ConeCells.v
 Core/ConeCellsExamples.v
 Core/PlanarCoh.v

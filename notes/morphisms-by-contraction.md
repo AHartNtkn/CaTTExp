@@ -2,6 +2,8 @@
 
 *2026-12-23, "Make the kernel uniform in CaTT style". Question of "Prove SUB's binder laws", from the Rocq port: the clause for h_u at a composite needs a chain of coherences in dimension ≥ 2, so a naturality engine in the trusted text. Can h_u be nat_u(h) in every case? Argument level. §§1–5 are **read** (`reviews/morphisms-by-contraction-check-2026-12-23.md`; decidability: `decidability-new-kernel.md` §4.8) and on the sheet. §7 is read too (`reviews/multimap-structures-contraction-check-2026-12-23.md`, with its addition U1: outside the two lines (unit) is stated at f = 1 only) and on the sheet. Soundness: `reviews/morphisms-by-contraction-soundness-2026-12-23.md`.*
 
+*A second reading of §§0–5 (`reviews/morphisms-by-contraction-reading-2026-12-23.md`) agrees, and adds P1: composition of morphisms, p⟨f ; g⟩ ≡ p⟨f⟩⟨g⟩ and S(f ; g) ≡ S(f) ; S(g) are not written here. They follow by one induction on the entries, through determination over Δ^τ. The sheet uses them in "nat_c(f ; h) is the composite", in "Change of structure" and in Lemma U. Owner: this thread.*
+
 ## 0. Answer
 
 1. **Not with the rules as they stand.** The pasting clause is what makes nat_d(h) ≡ h_d provable (`reviews/theorem-r-new-packages-check-2026-12-23.md` §6). With h_u := nat_u(h) at composites the gap found there returns, also if h_u stays h_d at entries (§1).

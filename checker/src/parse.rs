@@ -134,7 +134,7 @@ pub enum Item {
     /// `via [c₁, …] p(ρ)`: notes/invertible-cells-by-coherence.md §2, a
     /// type with other formers: the listed cells are contracted, and the
     /// contracted type is the pattern p's type at ρ (with its (coh-β))
-    Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool, via: Option<(Vec<String>, Expr)> },
+    Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool, via: Option<(Vec<String>, Expr)>, disp: Option<(Vec<(String, String)>, Vec<String>)> },
     Let { name: String, ctx: Vec<Binder>, ty: Option<Type>, body: Expr, line: usize },
     Check { ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool, label: Option<String> },
     /// `section S (assumptions)` … `end S` (spec Q3.3 option D)
@@ -210,8 +210,9 @@ impl Parser {
                 let ctx = self.ctx()?;
                 self.expect(":")?;
                 let ty = self.ty()?;
+                let disp = self.disp()?;
                 let via = self.via()?;
-                Ok(Item::Coh { name, ctx, ty, line, expect_fail: false, via })
+                Ok(Item::Coh { name, ctx, ty, line, expect_fail: false, via, disp })
             }
             "let" => {
                 let name = self.ident()?;
@@ -232,8 +233,9 @@ impl Parser {
                 let ctx = self.ctx()?;
                 self.expect(":")?;
                 let ty = self.ty()?;
+                let disp = self.disp()?;
                 let via = self.via()?;
-                Ok(Item::Coh { name, ctx, ty, line, expect_fail: true, via })
+                Ok(Item::Coh { name, ctx, ty, line, expect_fail: true, via, disp })
             }
             "check" | "fail" => {
                 let label = if let Some(Tok::Str(s)) = self.peek().cloned() {
@@ -264,6 +266,39 @@ impl Parser {
             }
             _ => Err(format!("line {}: unknown item '{}'", line, kw)),
         }
+    }
+
+    /// `contract [c y, …] order [x, …]`: a displayed contraction, each
+    /// step the ≡-entry c and the end y it removes
+    fn disp(&mut self) -> PR<Option<(Vec<(String, String)>, Vec<String>)>> {
+        if !self.is_id("contract") {
+            return Ok(None);
+        }
+        self.pos += 1;
+        self.expect("[")?;
+        let mut steps = vec![];
+        while !self.is_sym("]") {
+            let c = self.ident()?;
+            let y = self.ident()?;
+            steps.push((c, y));
+            if self.is_sym(",") {
+                self.pos += 1;
+            }
+        }
+        self.expect("]")?;
+        let mut order = vec![];
+        if self.is_id("order") {
+            self.pos += 1;
+            self.expect("[")?;
+            while !self.is_sym("]") {
+                order.push(self.ident()?);
+                if self.is_sym(",") {
+                    self.pos += 1;
+                }
+            }
+            self.expect("]")?;
+        }
+        Ok(Some((steps, order)))
     }
 
     fn via(&mut self) -> PR<Option<(Vec<String>, Expr)>> {

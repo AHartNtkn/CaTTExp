@@ -106,11 +106,71 @@ impl Checker {
         }
     }
 
-    /// Contract a mixed head by steps (E), and build its pure head h₀.
-    pub fn contract_head(&mut self, h: HeadId) -> R<Contracted> {
-        if let Some(c) = self.contracted.get(&h) {
-            return Ok(c.clone());
+    /// Is the step c := refl, y := (the other end of c) allowed, given the
+    /// substitution so far? Returns the other end u. "u does not depend on
+    /// y", transitively over the supports of u and B; c not in u or B.
+    fn step_ok(&mut self, es: &[Entry], gens: &[TmId], vids: &[VarId], alive: &[bool], sub: &HashMap<VarId, TmId>, j: usize, i: usize) -> Option<TmId> {
+        let n = es.len();
+        if j >= n || i >= n || i == j || !alive[i] || !alive[j] {
+            return None;
         }
+        let tyj = self.st.inst_ty(es[j].ty, gens);
+        let mut memo = HashMap::new();
+        let tyj = self.st.subst_ty(tyj, sub, &mut memo);
+        let (bty, a, b) = match self.st.tyd(tyj).clone() { Ty::Eqv(b, x, y) => (b, x, y), _ => return None };
+        let y = self.st.var(vids[i]);
+        let u = if b == y { a } else if a == y { b } else { return None };
+        let mut dep = vec![false; n];
+        dep[i] = true;
+        loop {
+            let mut ch = false;
+            for k in 0..n {
+                if dep[k] || !alive[k] {
+                    continue;
+                }
+                let tk = self.st.inst_ty(es[k].ty, gens);
+                let mut memo = HashMap::new();
+                let tk = self.st.subst_ty(tk, sub, &mut memo);
+                let mut vs = vec![];
+                self.st.vars_in_ty(tk, &mut vs);
+                if vs.iter().any(|v| vids.iter().position(|w| w == v).map_or(false, |p| dep[p])) {
+                    dep[k] = true;
+                    ch = true;
+                }
+            }
+            if !ch {
+                break;
+            }
+        }
+        let mut vs = vec![];
+        self.st.vars_in(u, &mut vs);
+        self.st.vars_in_ty(bty, &mut vs);
+        let bad = vs.iter().any(|v| *v == vids[j] || vids.iter().position(|w| w == v).map_or(false, |p| dep[p]));
+        if bad { None } else { Some(u) }
+    }
+
+    fn apply_step(&mut self, vids: &[VarId], alive: &mut [bool], sub: &mut HashMap<VarId, TmId>, j: usize, i: usize, u: TmId) -> R<()> {
+        let mut memo = HashMap::new();
+        let u = self.st.subst_tm(u, sub, &mut memo);
+        let mut s1: HashMap<VarId, TmId> = HashMap::new();
+        s1.insert(vids[i], u);
+        for v in sub.values_mut() {
+            let mut m = HashMap::new();
+            *v = self.st.subst_tm(*v, &s1, &mut m);
+        }
+        sub.insert(vids[i], u);
+        let r = self.refl(u)?;
+        sub.insert(vids[j], r);
+        alive[i] = false;
+        alive[j] = false;
+        Ok(())
+    }
+
+    /// The elaborator's display for a head with ≡-entries (untrusted: the
+    /// kernel verifies it in `contract_head`). Each ≡-entry in order; of
+    /// the two ends, the later variable is removed. The entries left keep
+    /// their order, or are put in dependency order when that breaks one.
+    pub fn plan_contraction(&mut self, h: HeadId) -> R<Disp> {
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
         let gens = self.head_gens_pub(h);
@@ -118,86 +178,126 @@ impl Checker {
         let vids: Vec<VarId> = gens.iter().map(|&g| match self.st.tmd(g) { Tm::Var(v) => *v, _ => unreachable!() }).collect();
         let mut alive = vec![true; n];
         let mut sub: HashMap<VarId, TmId> = HashMap::new();
+        let mut steps = vec![];
         loop {
             let mut step = None;
             for j in 0..n {
-                if !alive[j] {
+                if !alive[j] || !matches!(self.st.tyd(es[j].ty), Ty::Eqv(..)) {
+                    continue;
+                }
+                let mut best: Option<(usize, TmId)> = None;
+                for i in (0..n).rev() {
+                    if let Some(u) = self.step_ok(&es, &gens, &vids, &alive, &sub, j, i) {
+                        best = Some((i, u));
+                        break;
+                    }
+                }
+                if let Some((i, u)) = best {
+                    step = Some((j, i, u));
+                    break;
+                }
+            }
+            let Some((j, i, u)) = step else { break };
+            self.apply_step(&vids, &mut alive, &mut sub, j, i, u)?;
+            steps.push((j as u32, i as u32));
+        }
+        // the order of what is left
+        let kept: Vec<usize> = (0..n).filter(|&j| alive[j]).collect();
+        let mut placed: Vec<usize> = vec![];
+        let mut done: std::collections::HashSet<VarId> = std::collections::HashSet::new();
+        while placed.len() < kept.len() {
+            let mut next = None;
+            for &j in &kept {
+                if placed.contains(&j) {
                     continue;
                 }
                 let ty = self.st.inst_ty(es[j].ty, &gens);
                 let mut memo = HashMap::new();
                 let ty = self.st.subst_ty(ty, &sub, &mut memo);
-                if let Ty::Eqv(_, a, b) = self.st.tyd(ty).clone() {
-                    for (u, y) in [(a, b), (b, a)] {
-                        if let Tm::Var(yv) = self.st.tmd(y).clone() {
-                            if let Some(i) = vids.iter().position(|&v| v == yv) {
-                                // "u does not depend on y", transitively: no
-                                // variable of u or B depends on y, and c is not in u or B
-                                let mut dep = vec![false; n];
-                                dep[i] = true;
-                                for k in 0..n {
-                                    if k == i || !alive[k] { continue; }
-                                    let tk = self.st.inst_ty(es[k].ty, &gens);
-                                    let mut memo = HashMap::new();
-                                    let tk = self.st.subst_ty(tk, &sub, &mut memo);
-                                    let mut vs = vec![];
-                                    self.st.vars_in_ty(tk, &mut vs);
-                                    if vs.iter().any(|v| vids.iter().position(|w| w == v).map_or(false, |p| dep[p])) {
-                                        dep[k] = true;
-                                    }
-                                }
-                                let tyj = self.st.inst_ty(es[j].ty, &gens);
-                                let mut memo = HashMap::new();
-                                let tyj = self.st.subst_ty(tyj, &sub, &mut memo);
-                                let bty = match self.st.tyd(tyj).clone() { Ty::Eqv(b, _, _) => b, _ => unreachable!() };
-                                let mut vs = vec![];
-                                self.st.vars_in(u, &mut vs);
-                                self.st.vars_in_ty(bty, &mut vs);
-                                let bad = vs.iter().any(|v| *v == vids[j] || vids.iter().position(|w| w == v).map_or(false, |p| dep[p]));
-                                if alive[i] && i < j && !bad {
-                                    step = Some((i, j, u));
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                    if step.is_some() {
-                        break;
-                    }
+                let mut ws = vec![];
+                self.st.vars_in_ty(ty, &mut ws);
+                if ws.iter().all(|w| !vids.contains(w) || done.contains(w)) {
+                    next = Some(j);
+                    break;
                 }
             }
-            let Some((i, j, u)) = step else { break };
-            // y := u, c := refl_u
-            let mut memo = HashMap::new();
-            let u = self.st.subst_tm(u, &sub, &mut memo);
-            let mut s1: HashMap<VarId, TmId> = HashMap::new();
-            s1.insert(vids[i], u);
-            for v in sub.values_mut() {
-                let mut m = HashMap::new();
-                *v = self.st.subst_tm(*v, &s1, &mut m);
-            }
-            sub.insert(vids[i], u);
-            let r = self.refl(u)?;
-            sub.insert(vids[j], r);
-            alive[i] = false;
-            alive[j] = false;
+            let Some(j) = next else { return Err("after contraction the entries left form no context".into()) };
+            placed.push(j);
+            done.insert(vids[j]);
         }
-        // Θ₀: the entries left, with their types read in 𝔉
-        let keep: Vec<usize> = (0..n).filter(|&j| alive[j]).collect();
+        let order = if placed == kept { vec![] } else { placed.iter().map(|&j| j as u32).collect() };
+        Ok(Disp { steps, order })
+    }
+
+    /// A head with ≡-entries, with the elaborator's display attached.
+    pub fn displayed(&mut self, h: HeadId) -> HeadId {
+        let hd = self.st.heads.get(h).clone();
+        if hd.disp != 0 || !self.is_mixed_head(h) {
+            return h;
+        }
+        let Ok(d) = self.plan_contraction(h) else { return h };
+        if d == Disp::default() {
+            return h;
+        }
+        let di = self.st.disps.intern(d);
+        let h2 = self.st.heads.intern(Head { ctx: hd.ctx, ty: hd.ty, disp: di });
+        if let Some(nm) = self.st.head_names.get(&h).cloned() {
+            self.st.head_names.entry(h2).or_insert(nm);
+        }
+        if let Some(ex) = self.head_explicit.get(&h).cloned() {
+            self.head_explicit.entry(h2).or_insert(ex);
+        }
+        h2
+    }
+
+    /// Contract a head by its displayed steps, verifying each, and build
+    /// its pure head h₀ over the entries left in the displayed order.
+    pub fn contract_head(&mut self, h: HeadId) -> R<Contracted> {
+        if let Some(c) = self.contracted.get(&h) {
+            return Ok(c.clone());
+        }
+        let hd = self.st.heads.get(h).clone();
+        let disp = self.st.disps.get(hd.disp).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let gens = self.head_gens_pub(h);
+        let n = es.len();
+        let vids: Vec<VarId> = gens.iter().map(|&g| match self.st.tmd(g) { Tm::Var(v) => *v, _ => unreachable!() }).collect();
+        let mut alive = vec![true; n];
+        let mut sub: HashMap<VarId, TmId> = HashMap::new();
+        for (k, &(j, i)) in disp.steps.iter().enumerate() {
+            let (j, i) = (j as usize, i as usize);
+            let Some(u) = self.step_ok(&es, &gens, &vids, &alive, &sub, j, i) else {
+                return Err(format!("displayed contraction step {}: entry {} cannot remove entry {}", k + 1, j, i));
+            };
+            self.apply_step(&vids, &mut alive, &mut sub, j, i, u)?;
+        }
+        // in a pattern every ≡-entry is contracted
+        for j in 0..n {
+            if alive[j] && matches!(self.st.tyd(es[j].ty), Ty::Eqv(..)) {
+                return Err(format!("entry {} of type ≡ is not contracted (its end is not a free variable, or it is not displayed)", j));
+            }
+        }
+        let kept0: Vec<usize> = (0..n).filter(|&j| alive[j]).collect();
+        let keep: Vec<usize> = if disp.order.is_empty() { kept0.clone() } else { disp.order.iter().map(|&j| j as usize).collect() };
+        {
+            let mut a = keep.clone();
+            a.sort();
+            if a != kept0 {
+                return Err("the displayed order is not a permutation of the entries left".into());
+            }
+        }
+        // Θ₀: the entries left, in the displayed order; each must be well
+        // formed over the earlier ones
         let mut lv: HashMap<VarId, TmId> = HashMap::new();
         let mut es0 = vec![];
         for (k, &j) in keep.iter().enumerate() {
             let ty = self.st.inst_ty(es[j].ty, &gens);
             let mut memo = HashMap::new();
             let ty = self.st.subst_ty(ty, &sub, &mut memo);
-            if let Ty::Eqv(..) = self.st.tyd(ty) {
-                return Err(format!("entry {} of type ≡ cannot be contracted (its end is not a free variable)", j));
-            }
-            // Γ₀ keeps the order it inherits (chapter 3 §3.2)
             let mut ws = vec![];
             self.st.vars_in_ty(ty, &mut ws);
             if ws.iter().any(|w| vids.contains(w) && !lv.contains_key(w)) {
-                return Err(format!("after contraction entry {} mentions a later entry: the entries left are not well formed in the order they inherit", j));
+                return Err(format!("after contraction entry {} mentions a later entry: the entries left are not well formed in the displayed order", j));
             }
             let mut memo = HashMap::new();
             let lty = self.st.subst_ty(ty, &lv, &mut memo);
@@ -216,7 +316,7 @@ impl Checker {
         let mut memo = HashMap::new();
         let ty0 = self.st.subst_ty(ty, &lv, &mut memo);
         let c0 = self.st.ctxs.intern(es0);
-        let h0 = self.st.heads.intern(Head { ctx: c0, ty: ty0 });
+        let h0 = self.st.heads.intern(Head { ctx: c0, ty: ty0, disp: 0 });
         if let Some(nm) = self.st.head_names.get(&h).cloned() {
             self.st.head_names.entry(h0).or_insert(format!("{}₀", nm));
         }
@@ -484,7 +584,8 @@ impl Checker {
                 }
                 let (bh, s, u) = self.arr_parts(hd.ty, "Inv")?;
                 let cty = self.st.ty(Ty::Eqv(bh, s, u));
-                let hc = self.st.heads.intern(Head { ctx: ctx2, ty: cty });
+                let hc = self.st.heads.intern(Head { ctx: ctx2, ty: cty, disp: 0 });
+                let hc = self.displayed(hc);
                 self.check_head(hc).map_err(|e| format!("c: {}", e))?;
                 let ct = self.st.tm(Tm::Coh(hc, sig2.clone()));
                 self.infer(ct)?;
@@ -499,7 +600,8 @@ impl Checker {
                 let ab = self.st.tm(Tm::Coh(ha, sa));
                 let hl = self.st.tm(Tm::Coh(h, all[..n].to_vec()));
                 let dty = self.st.ty(Ty::Eqv(hd.ty, ab, hl));
-                let hdd = self.st.heads.intern(Head { ctx: ctx2, ty: dty });
+                let hdd = self.st.heads.intern(Head { ctx: ctx2, ty: dty, disp: 0 });
+                let hdd = self.displayed(hdd);
                 self.check_head(hdd).map_err(|e| format!("d: {}", e))?;
                 let dt = self.st.tm(Tm::Coh(hdd, sig2));
                 self.infer(dt)?;

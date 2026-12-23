@@ -306,6 +306,19 @@ pub struct Entry {
 pub struct Head {
     pub ctx: CtxId,
     pub ty: TyId,
+    /// the displayed contraction of an index with ≡-entries (spec §4,
+    /// "Displayed boundaries"): an entry of `Store::disps`; 0 is the empty
+    /// display (no step, the inherited order)
+    pub disp: u32,
+}
+
+/// A displayed contraction: the steps in order, each (c, y) the ≡-entry c
+/// and the end y it removes (entry indices of Δ), and the order of the
+/// entries left (empty: the inherited order). The kernel verifies it.
+#[derive(Clone, PartialEq, Eq, Hash, Debug, Default)]
+pub struct Disp {
+    pub steps: Vec<(u32, u32)>,
+    pub order: Vec<u32>,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -357,6 +370,7 @@ pub struct Store {
     pub tys: Interner<Ty>,
     pub ctxs: Interner<Vec<Entry>>,
     pub heads: Interner<Head>,
+    pub disps: Interner<Disp>,
     pub breps: Interner<Brep>,
     pub vars: Vec<VarInfo>,
     pub star: TyId,
@@ -386,6 +400,7 @@ impl Store {
             tys,
             ctxs: Interner::new(),
             heads: Interner::new(),
+            disps: { let mut d = Interner::new(); d.intern(Disp::default()); d },
             breps: Interner::new(),
             vars: vec![],
             star,

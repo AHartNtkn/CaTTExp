@@ -17,7 +17,7 @@
 
 **Contraction.** For an entry c : u ≡ y or y ≡ u, with y a variable, the step is y := u, c := refl_u.
 - "u does not depend on y" is read transitively over the supports of u and B, and c may not occur in u or B.
-- When both ends are variables, the later one is contracted.
+- The contraction is **displayed in the head** (`Head::disp`, spec §4 "Displayed boundaries"): the steps in order, each with its ≡-entry and the end it removes, then the order of the entries left. The kernel verifies the display and chooses nothing. The surface may write it (`contract [c y, …] order [x, …]`). When it is omitted, the elaborator writes it: each ≡-entry in turn, removing the later variable, in the inherited order when that is a context and in dependency order otherwise.
 - What is left keeps the order it inherits. In `via` it may be permuted when that order breaks a dependency. The order used is reported, and it is the context of G_beta, so the term displays it.
 - A listed cell that cannot be contracted is an error. In a pattern every ≡-entry is contracted.
 
@@ -29,7 +29,7 @@
 - Cell types carry no gap yet, so only the last gap is decided. The gap index comes with item 3.
 
 **Vignettes.**
-- 51: contraction, the refused cases, and interchange with one invertible factor.
+- 51: contraction, the refused cases, interchange with one invertible factor, displayed contractions (both ends, a reorder, refused displays), and operation-freeness (a (coh′) head inside a pattern is refused).
 - 52: (coh′) and (coh-β), including §2's q and §4's J into a motive with an opaque head, together with the refusals.
 - 53: (eqv).
 - 54: planar ≡-entries.

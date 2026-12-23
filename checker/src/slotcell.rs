@@ -274,7 +274,7 @@ impl Checker {
         let c0 = self.st.ctxs.intern(es0);
         let names: Vec<String> = lvars.iter().map(|v| self.st.vars[*v as usize].name.clone()).collect();
         self.st.ctx_names.entry(c0).or_insert(names);
-        let h0 = self.st.heads.intern(Head { ctx: c0, ty: ty0 });
+        let h0 = self.st.heads.intern(Head { ctx: c0, ty: ty0, disp: 0 });
         if let Some(nm) = self.st.head_names.get(&h).cloned() {
             self.st.head_names.entry(h0).or_insert(format!("{}ᴸ", nm));
         }

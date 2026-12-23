@@ -2651,7 +2651,7 @@ impl Elab {
                 }
                 Ok(r)
             }
-            Item::Coh { name, ctx, ty, .. } => {
+            Item::Coh { name, ctx, ty, disp, .. } => {
                 let (es, names, map) = self.closed_ctx(ctx, false)?;
                 // the type, over the context's variables, then in level form
                 self.scopes.push(HashMap::new());
@@ -2670,8 +2670,28 @@ impl Elab {
                 let c = self.ck.st.ctxs.intern(es.clone());
                 // head parameter names are not diagram-entry aliases
                 self.ck.st.ctx_names.entry(c).or_insert(names.clone());
-                let h = self.ck.st.heads.intern(Head { ctx: c, ty: lty });
+                let h = self.ck.st.heads.intern(Head { ctx: c, ty: lty, disp: 0 });
                 self.ck.st.head_names.insert(h, name.clone());
+                // a head with ≡-entries carries its contraction, displayed
+                // (the elaborator chooses it; the kernel verifies it)
+                let h = match disp {
+                    None => self.ck.displayed(h),
+                    Some((steps, order)) => {
+                        let ix = |n: &String| names.iter().position(|x| x == n).map(|i| i as u32).ok_or_else(|| format!("{} is not an entry of the context", n));
+                        let mut st = vec![];
+                        for (c, y) in steps {
+                            st.push((ix(c)?, ix(y)?));
+                        }
+                        let mut od = vec![];
+                        for x in order {
+                            od.push(ix(x)?);
+                        }
+                        let di = self.ck.st.disps.intern(Disp { steps: st, order: od });
+                        let h2 = self.ck.st.heads.intern(Head { ctx: c, ty: lty, disp: di });
+                        self.ck.st.head_names.insert(h2, name.clone());
+                        h2
+                    }
+                };
                 if let Err(e) = self.ck.check_head(h) {
                     if !e.starts_with("side condition fails") || e.contains("(SLOT-coh)") || self.ck.raw_print {
                         return Err(e);

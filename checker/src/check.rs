@@ -195,9 +195,9 @@ impl Checker {
     }
     pub fn mk_head(&mut self, es: Vec<Entry>, ty: TyId, name: &str) -> HeadId {
         let c = self.st.ctxs.intern(es);
-        let h = self.st.heads.intern(Head { ctx: c, ty });
+        let h = self.st.heads.intern(Head { ctx: c, ty, disp: 0 });
         self.st.head_names.entry(h).or_insert(name.to_string());
-        h
+        self.displayed(h)
     }
     /// The binary composite of (k+1)-cells along a k-cell, any k.
     pub fn comp_head(&mut self, k: u32) -> HeadId {
@@ -1181,7 +1181,7 @@ impl Checker {
                 let mut hint = String::new();
                 if let Ty::Arr(a, t, u) = self.st.tyv(hd.ty) {
                     let rty = self.st.arr(a, u, t);
-                    let rh = self.st.heads.intern(Head { ctx: hd.ctx, ty: rty });
+                    let rh = self.st.heads.intern(Head { ctx: hd.ctx, ty: rty, disp: 0 });
                     if let Ok(Some(_)) = self.gray.side(&self.st, rh) {
                         hint = " The reversed type is accepted.".into();
                     }

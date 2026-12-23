@@ -1,6 +1,6 @@
 # The free adjunction, the enriched Yoneda lemma, condensations, and the join
 
-*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level, **unread**. These are the rows that `remaining-literature-rows.md` §8 left open.*
+*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **Read** (`reviews/last-literature-rows-reading-2026-12-23.md`): Theorems 1, 4, 8 and 12 hold; unital cones in §4 must also ask that Θ be invertible, as in Lemma 5a (F-4 there), and five one-sentence repairs are listed. These are the rows that `remaining-literature-rows.md` §8 left open.*
 
 ## 0. Outcome
 

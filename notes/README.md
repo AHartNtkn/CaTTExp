@@ -38,7 +38,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [coh1-and-clock.md](coh1-and-clock.md): (S-coh₁) and `clock` derived from certificates and (CYL-ind) (E32; argued, unchecked).
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked, with Lemma N).
 - [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
-- [wanted-results.md](wanted-results.md): **the results we want to prove, and the least each one needs from the kernel**; no listed result needs a rule about a generic point (S106; unchecked).
+- [wanted-results.md](wanted-results.md): **the results we want to prove, and the least each one needs from the kernel**; no listed result needs a rule about a generic point (S106; checked).
+- [rules-from-wanted-results.md](rules-from-wanted-results.md): **the smallest rule set chosen from the wanted results, and every item of the sheet that it does not have**: derivable, unneeded, or needed for a named result (S109; unchecked).
 - [ad-hoc-primitives.md](ad-hoc-primitives.md): what is in the kernel because "no finite list can say it", because a list grew, or because another rule had to mention it, with what happens to each (S105).
 - [full-by-image.md](full-by-image.md): full sub-objects as full images of a family of objects, an initial model with one operation of fixed arity, in place of FULL (S105; proposal, unchecked).
 - [ind-without-marks.md](ind-without-marks.md): the induction rule for the cell type t ≡ u, for every form of its type, and which basic rules it needs (S101; argued, checked once).
@@ -164,6 +165,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [uniform-kernel-from-literature.md](uniform-kernel-from-literature.md): what the published type theories do for each kind of kernel rule, and four proposals: signatures and cones as contexts without labels, FULL as an instance of BREP, certificates by corecursion, one form for all formers (E34; unchecked).
 - [brep-without-higher-cells.md](brep-without-higher-cells.md): cones as contexts for every limit in the spec, (higher) derived from uniqueness for maps and one statement about shapes, and which uses need `acc` (none found) (E34; unchecked).
 - [sheet-section-6-draft.md](sheet-section-6-draft.md): draft of the kernel sheet's §6 after the redesign: signatures and cones as contexts, six rules, no labels or tables (E34; waits for checks).
+- `sheet-section-6-two-forms.md`: draft of sheet §6 without the binder: limits and initial models as two rules of one form, with h-levels as one statement. Unchecked; one of the two drafts goes into the spec.
 - [signatures-reduced.md](signatures-reduced.md): BREP at a general cone target, and all labels on signature entries but `inv` on cells, are derivable; sources built with colimits and ⊗ unfold, and nested signatures flatten (E34; unchecked).
 - [fibration-types-along-equiv.md](fibration-types-along-equiv.md): certificates that move Cocart, Dist, DistPres and CC along ≡, in place of (ind) at a fibration type (E34; unchecked).
 - [generic-model-labels.md](generic-model-labels.md): (BREP-label) is derived, not a rule: the generic model's invertible cells at labels come from the witnesses `lift` and `data` (E33; checked).

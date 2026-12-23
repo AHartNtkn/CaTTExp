@@ -1,6 +1,6 @@
 # Draft: the surface's inverses, for the kernel with one coherence rule
 
-*2026-12-23, thread "Settle what the surface may identify", ledger S66, S101, S105. Draft text for `spec/00-principles.md`. It can go in now: the coherence rule for invertible cells is in the spec since 2026-12-23 (chapter 3, §3.2). Sources: `notes/surface-after-coherence-rule.md` §§1, 2, 7. It replaces the bullet "Inverses: what `f⁻¹` means" of Q0.3, and the line on t⁻ˡ in the list of §0.2. The last section lists what other chapters have to drop.*
+*Applied to the spec 2026-12-23 (Q0.3), after the coherence rule went in (PR 2896). Draft text for `spec/00-principles.md`. It can go in now: the coherence rule for invertible cells is in the spec since 2026-12-23 (chapter 3, §3.2). Sources: `notes/surface-after-coherence-rule.md` §§1, 2, 7. It replaces the bullet "Inverses: what `f⁻¹` means" of Q0.3, and the line on t⁻ˡ in the list of §0.2. The last section lists what other chapters have to drop.*
 
 ---
 

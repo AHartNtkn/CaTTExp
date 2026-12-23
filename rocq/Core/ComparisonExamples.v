@@ -80,6 +80,37 @@ Example around_refl : accepted (ctx [star; star; e (v 0) (v 1)]) (eqv (e (v 0) (
 (* The comparison of refl at p is one coherence; refl twice, transported, is not literally refl *)
 Example refl_compared : accepted (ctx [star; star; e (v 0) (v 1)]) (eqv (e (v 1) (v 1)) (te (v 0) (v 1) (v 2) (v 0) (v 1) (v 2) (r_ (v 0))) (r_ (v 1))) = true. Proof. vm_compute. reflexivity. Qed.
 
+(* T back, for a 2-cell over ends f, g that move along comparisons f̂ : T(f) ≡ f′ and
+   ĝ : T(g) ≡ g′. It is no coherence over these: a cell f′ → g′ stands in the way of
+   the contraction. It is one over the comparisons the other way round, f̃ : S(f′) ≡ f,
+   where S is T back one dimension down. f̃ and f̂ determine each other, and f̂ comes back
+   up to ≡. Then T of T back is the identity up to ≡, by one coherence. *)
+Definition ends6 := [v 0; v 1; v 2; v 3; v 4; v 5].
+Definition Moving := [star; star; e (v 0) (v 1); star; star; e (v 3) (v 4)].
+Definition Hl := o (v 0) (v 3). Definition Hr := o (v 1) (v 4).
+Definition T_ f := c_ Tc Hr (args (ends6 ++ [f])).
+Definition S_ g := c_ Tb Hl (args (ends6 ++ [g])).
+Definition By_hat z := ctx (Moving ++ [Hl; Hr; eqv Hr (T_ (v 6)) (v 7); Hl; Hr; eqv Hr (T_ (v 9)) (v 10); z]).
+Example back2_refused : (typed (By_hat (o2 (v 1) (v 4) (v 7) (v 10))) (o2 (v 0) (v 3) (v 6) (v 9)), accepted (By_hat (o2 (v 1) (v 4) (v 7) (v 10))) (o2 (v 0) (v 3) (v 6) (v 9))) = (true, false). Proof. vm_compute. reflexivity. Qed.
+Definition Hat := ctx (Moving ++ [Hl; Hr; eqv Hr (T_ (v 6)) (v 7)]).
+Definition tilde_type := eqv Hl (S_ (v 7)) (v 6).
+Definition tilde f f' h := c_ Hat tilde_type (args (ends6 ++ [f; f'; h])).
+Definition Tilde := ctx (Moving ++ [Hr; Hl; eqv Hl (S_ (v 6)) (v 7)]).
+Definition hat_type := eqv Hr (T_ (v 7)) (v 6).
+Definition hat_of f' f h := c_ Tilde hat_type (args (ends6 ++ [f'; f; h])).
+Example orientations : (accepted Hat tilde_type, accepted Tilde hat_type) = (true, true). Proof. vm_compute. reflexivity. Qed.
+Example hat_comes_back : accepted Hat (eqv (eqv Hr (T_ (v 6)) (v 7)) (hat_of (v 7) (v 6) (tilde (v 6) (v 7) (v 8))) (v 8)) = true. Proof. vm_compute. reflexivity. Qed.
+Definition By_tilde z := ctx (Moving ++ [Hr; Hl; eqv Hl (S_ (v 6)) (v 7); Hr; Hl; eqv Hl (S_ (v 9)) (v 10); z]).
+(* for a cell z of type [c Hr f′ g′], with c either → or ≡ *)
+Definition back2_ (c : Ty name -> Tm name -> Tm name -> Ty name) := accepted (By_tilde (c Hr (v 6) (v 9))) (c Hl (v 7) (v 10)).
+Definition forth2 (c : Ty name -> Tm name -> Tm name -> Ty name) x := 
+  c_ (ctx (Moving ++ [Hl; Hr; eqv Hr (T_ (v 6)) (v 7); Hl; Hr; eqv Hr (T_ (v 9)) (v 10); c Hl (v 6) (v 9)])) (c Hr (v 7) (v 10))
+    (args (ends6 ++ [v 7; v 6; hat_of (v 6) (v 7) (v 8); v 10; v 9; hat_of (v 9) (v 10) (v 11); x])).
+Definition cancel2 (c : Ty name -> Tm name -> Tm name -> Ty name) := let G := By_tilde (c Hr (v 6) (v 9)) in
+  accepted G (eqv (c Hr (v 6) (v 9)) (forth2 c (c_ G (c Hl (v 7) (v 10)) (ids 13))) (v 12)).
+Example back2_ok : (back2_ (fun A t u => arr A t u), back2_ eqv) = (true, true). Proof. vm_compute. reflexivity. Qed.
+Example cancel2_ok : (cancel2 (fun A t u => arr A t u), cancel2 eqv) = (true, true). Proof. vm_compute. reflexivity. Qed.
+
 (* Formers F : (X) ⊢ ⋆ and H : (X, h : F X → X) ⊢ F X → X, so the comparison of the
    entry h contains the one of F *)
 Definition ob x := former (head_ 0) d_nil (args [x]).

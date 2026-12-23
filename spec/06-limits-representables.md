@@ -142,11 +142,11 @@ where each cᵢ(x) is a cell (□_t for `ps` and `mix` included, chapter 3, §3.
               ⟹  pr(q) : Π(q ; ι)
 
 (FULL-uni)    Γ ⊢ h : W → L      Γ, w : ⊤ → W ⊢ π : Π(w ; h)
-              ⟹  ⟨h; π⟩ : W → Full(L; x. Π),   ε_h : ι ∘ ⟨h; π⟩ ⇒ h,  with the witness cmp
+              ⟹  ⟨h; π⟩ : W → Full(L; x. Π),   ε_h : ι ∘ ⟨h; π⟩ ≡ h
 
 (FULL-lift)   u, u′ parallel k-cells of 𝒦(W, Full(L; x. Π)), k ≥ 0 (maps at k = 0),
               α : ι·u ⇒ ι·u′
-              ⟹  ᾱ : u ⇒ u′,   E_α : ι·ᾱ ⇒ α  with the witness cmp      (no premise; ᾱ inv when α is, by LIFT-inv)
+              ⟹  ᾱ : u ⇒ u′,   E_α : ι·ᾱ ≡ α      (no premise; the same with ≡ in place of the arrow α, and then ᾱ : u ≡ u′)
 ```
 We write ⟨h⟩ for ⟨h; π⟩ when π is clear.
 
@@ -169,7 +169,7 @@ We write ⟨h⟩ for ⟨h; π⟩ when π is clear.
 - `grpd_k`: κ_C : d_C ∘ r_C ⇒ 1 is `inv` (chapter 3, §3.2).
 - `trunc n`: κ_C at k = max(n+1, 1) is `inv`, and so is the boundary map ρ : [⟦Dⁿ⁺²⟧, C] → P_{n+2}(C) (chapter 9, §9.1; P₀(C) := ⊤). From the telescope, fill_C transposes to σ with ρ ∘ σ ≅ 1, and σ ∘ ρ ≅ 1 is a filler one level up, `inv` by (T-fill). Conversely, an inverse σ of ρ gives a filler over ρ ∘ σ, which is moved to (u₀, v₀) along the `inv` cell ρ ∘ σ ≅ 1. At n = −2 it says that C → ⊤ is `inv`. κ_C is needed as well: a poset has the filler at n = 0 and is not a set.
 
-The objects in these tests depend on x: C(x), its cotensors and the domains and codomains of the maps tested. So the test at x can be moved along an `inv` cell x ≅ x′ only if the formers in it act on `inv` cells. That is (Core), the soundness of (ind) at a former in the motive (chapter 3, §§3.2, 3.10; `notes/kernel-soundness.md` §46.3), and the invariance of FULL at these bodies rests on it.
+The objects in these tests depend on x: C(x), its cotensors and the domains and codomains of the maps tested. So the test at x can be moved along an `inv` cell x ≅ x′ only if the formers in it act on `inv` cells. That is (Core), the soundness of the coherence rule at a former in the type (chapter 3, §§3.2, 3.10; `notes/kernel-soundness.md` §46.3), and the invariance of FULL at these bodies rests on it.
 
 The two rows have had one second reading (2026-12-23), which found no error.
 

@@ -25,23 +25,28 @@
 # Rules of the sheet that are stated in prose, not in a box: name = words of the sheet.
 [text]
 "planar substitution" = "**Planar substitution.** f ∘ ⟪L, g, R⟫ is a term former"
-"identities at every gap" = "the identity 1_a of a multimap a is a term in every gap"
+"identities at every gap" = "So the identity 1_a of a multimap a, and |c|, are terms in every gap"
 "positive contexts" = "A positive context Δ over Γ has sorts"
 
 # Derived rules that the statement of a rule reads.
 [statements]
-# (CONN), (C1′) and the label mix read the square of a gap. It is a Gray cell built from
+# (C1′) and the label mix read the square of a gap. It is a Gray cell built from
 # the right row and (coh) (spec §8.1), so they need no derived rule.
 
 # ---------------------------------------------------------------- invertible cells
+
+[[rule]]
+name = "ind"
+proof = "notes/canonicity-one-coherence-rule.md"
+[rule.uses]
+"coh′" = "Then ind(d) is one instance of (coh)"
+"coh-β" = "comp(d) is (coh-β) followed by one plain coherence"
 
 [[rule]]
 name = "DES-inv"
 proof = "notes/kernel-without-marks.md"
 [rule.uses]
 "ind" = "The closure rules are theorems"
-"refl" = "takes ≡, refl, ind with comp **as a cell**, and (inv) as section variables"
-"path" = "takes ≡, refl, ind with comp **as a cell**, and (inv) as section variables"
 
 [[rule]]
 name = "S-conj"
@@ -53,7 +58,7 @@ proof = "notes/kernel-without-marks.md"
 name = "DES"
 proof = "notes/kernel-without-marks.md"
 [rule.uses]
-"path" = "| 3.4 | Inv(t) holds iff t has finite inverse data |"
+"eqv" = "| 3.4 | Inv(t) holds iff t has finite inverse data |"
 "DES-inv" = "implicit: the inverse data come from c and its inverse"
 "S-conj" = "implicit: the data are moved from |c| to t"
 
@@ -69,7 +74,6 @@ name = "INV-fac"
 proof = "notes/kernel-without-marks.md"
 [rule.uses]
 "ind" = "Then (t, c) is one entry in the sense of (ind), over the rest of Δ_g, and nothing else moves."
-"path" = "So (coh≡) joins them, and g is invertible there."
 "S-conj" = { in = "notes/kernel-shortcuts.md", quote = "Both are `inv` by (COH-inv), and (S-conj) along κ moves the mark" }
 
 [[rule]]
@@ -82,7 +86,6 @@ proof = "notes/kernel-without-marks.md"
 name = "OP-inv"
 proof = "notes/kernel-without-marks.md"
 [rule.uses]
-"path" = "(coh≡) joins the coherence to a composite of whiskered top generators"
 "ind" = "so 3.7 applies at one entry"
 "COMP" = "Then use 3.6."
 "S-conj" = { in = "notes/kernel-shortcuts.md", quote = "Move the mark along the coherence by (S-conj)." }
@@ -98,7 +101,7 @@ proof = "notes/generic-model-labels.md"
 "LIFT" = "the rows of (LIFT), with the ends corrected by β"
 "FULL-uni" = "(FULL-uni) asks for Inv(c_w) over Γ, w"
 "FULL-pr" = "Its image over Γ, w, Δ is invertible by (FULL-pr)"
-"path" = "the elements come from the witnesses `lift` and `data`"
+"eqv" = "the elements come from the witnesses `lift` and `data`"
 "DES-inv" = "Let e be an inverse of d over Γ, Δ, and e♭ an inverse of the base part"
 "INV-fac" = "r is invertible over Γ, Δ, so r ∘ S(π) is, by whiskering."
 "S-conj" = "By (S-conj) and Lemma 1, r_L is invertible."
@@ -116,7 +119,6 @@ proof = "notes/kernel-without-marks.md"
 [rule.uses]
 "INV-fac" = "The restriction of □_t along ŷ is invertible, and so is its Gray cell with the top cell of Dᵈ⁻¹, by (INV-fac)."
 "shape-pair row" = "by the shape-pair row (spec §8.4)"
-"path" = "So (coh≡) over the pasting context Dᵈ joins q(g) to the top cell"
 "ind" = "(ind) carries this through – ⊗ t"
 "S-conj" = "and 3.8 carries invertibility to y ⊗ t"
 
@@ -184,7 +186,7 @@ proof = "notes/residual-beta-gap.md"
 "higher" = "INIT's higher clause, lim's β and L's `uni`"
 "BREP-β" = "INIT's higher clause, lim's β and L's `uni`"
 "OP-inv" = "So they have evidence e_l and e_r by (OP-inv) and `can`."
-"path" = "implicit: the mark is inv-intro evidence"
+"eqv" = "implicit: the mark is inv-intro evidence"
 
 [[rule]]
 name = "shape-pair row"
@@ -208,7 +210,7 @@ proof = "notes/hr-without-a-rule.md"
 name = "GRPD-intro"
 proof = "notes/grpd-k-cotensor.md"
 [rule.uses]
-"path" = "(LAM-inv) makes κ_C `inv`"
+"LIFT" = "(LAM-inv) makes κ_C `inv`"
 "INV-fac" = "so it is `inv` by (INV-fac). Read as a cylinder"
 "S-conj (cylinders)" = "So u_C is `inv` by evidence, by (S-conj)."
 
@@ -224,7 +226,7 @@ proof = "notes/grpd-k-cotensor.md"
 name = "GRPD-intro-rel"
 proof = "notes/object-marks-as-data.md"
 [rule.uses]
-"path" = "(b ⇒ c): (LAM-inv) for the pullback."
+"LIFT" = "(b ⇒ c): (LAM-inv) for the pullback."
 "INV-fac" = "so they are `inv` by (INV-fac). They join u_V to a degenerate cell"
 "S-conj (cylinders)" = "which is `inv`. Then (S-conj)."
 
@@ -244,7 +246,7 @@ proof = "notes/collage-rule.md"
 "marked evaluation" = "So the rows (×-out) and marked evaluation act on all of its `inv` data"
 "cut" = "So it has the mark by *closure*, with evidence cut(m; s)."
 "S-conj (cylinders)" = "conj(θ⁻; …; cut(m; s)) of spec §8.1 gives c the mark."
-"path" = "is an `inv` cell ē : f ⇒ g over e, by (LIFT-inv) for the pullback"
+"LIFT" = "is an `inv` cell ē : f ⇒ g over e, by (LIFT-inv) for the pullback"
 
 [[rule]]
 name = "CORE-η"

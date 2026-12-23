@@ -47,7 +47,7 @@ The kernel has these rules:
 | Row of (coh) with contraction and (coh-β) | O §§1–4 | argued; check owned by "Prove the whole kernel sound" (S105 (b)) |
 | (eqv) with two inverses; its η | §4, with E1 | read (§5) |
 | Lemma 1 (paths are terms) in the plain form | F2, O Lemma E | argued; with the check of O |
-| Lemma P_𝒞(Π) and Lemma L (Syn-Pair clause 1) | G1-b, `syn-pair-algebraic-gluing.md` §10 | read in every part for today's kernel (S104); **its restatement for the coherence rule (§2.3 rows: Lemma OTS with the conjugate, comp as (coh-β)) is open, owner CCB** |
+| Lemma P_𝒞(Π) and Lemma L (Syn-Pair clause 1) | G1-b, `syn-pair-algebraic-gluing.md` §10 | read in every part for today's kernel (S104); its restatement for the coherence rule: §4 (read, §5) and §14 (argued, **unread**) |
 | Clash list for the fragment | script, `--coh-beta --assoc` | machine run: 0 open pairs |
 | Descent rows (D1–D3), including any two fibrations and Fib⁻ via X ↓ p | `canonicity-descent-and-image.md` §1, §11.2 | read (§5.3; review §4b) |
 | K1: G commutes with Core, over the inductive C | `canonicity-descent-and-image.md` §2.2 | read (§5.3); needs S105 (f) |
@@ -75,7 +75,7 @@ The kernel has these rules:
 
 ### 0.5 Open, with owners
 
-1. The restatement of Lemma P_𝒞 for the coherence rule: Lemma OTS with the conjugate by p(u) ≡ p(y), and comp as (coh-β). Owner: CCB.
+1. ~~The restatement of Lemma P_𝒞 for the coherence rule.~~ Argued: §4 with §14. A reading of §14 is needed, by a thread other than CCB.
 2. ~~The apex clause of §9.1, read.~~ Read, corrected (pullback).
 3. (DESC-tr) Theorem 4 and `directed-classifier.md`, read. Owner: "Review the checker's new features".
 4. The check of O §§1–4. Owner: "Prove the whole kernel sound".
@@ -854,3 +854,34 @@ The rule is (cells) : f : X → Y, Inv(Cell(f)) ⟹ Inv(f), with Cell(X) := last
 **(img) in the final form** is the R6b row: Img(g) is a first structure and componentwise, the core is componentwise by K1, and the result has Inv type. Unchanged.
 
 **(gen) and (full)** become theorems, so they add no row.
+
+## 14. Lemma P_𝒞 for the coherence rule: what is left after §4 (2026-12-23, CCB) [argued, unchecked]
+
+*This is the last item that CCB owns in §0.5: the rows of §2.3 marked "CCB" (§10.9 with the conjugate, and Q2). §4 ("Prove the whole kernel sound", read in §5) already gives the open-term recursion in the new kernel. This section checks what §4 leaves open.*
+
+**Result: nothing beyond §4 needs a new clause.** The two CCB rows are covered by §4's general coh case, and the formers of 𝒞 that change get the old clauses under new names.
+
+**§10.9: transport whose motive contains a cut, ev, Λ or a leg.** In the new kernel this transport is a general coherence T = coh_{Δ,A}[σ], with Δ ⊇ (x, y, c : x ≡ y). Its motive A contains non-coherence terms. These enter **through ρ**: A[κ] = A₀[ρ] with A₀ over a pattern Θ, so the cut, ev, Λ and leg subterms of A[κ] are values of ρ at pattern variables.
+- §4's pattern square is computed by the plain coh case, in the environment that gives each pattern variable the cylinder of its ρ-value. Those cylinders are computed by the recursion's own clauses for cut, ev, Λ and legs (§10.13, with L1's ev dispatch).
+- The conjugate by p(u) ≡ p(y) of Lemma OTS is **§4's leg**, T ≡ T_pat conjugated by σ(c) at the contracted entries. No separate conjugation lemma is needed.
+- L1 holds by §4's argument: the leg is chosen relative to the legs of A's ends, and A[κ] = A₀[ρ] literally.
+- **Row update:** "§10.9 mostly goes; the cut/ev/Λ/leg motives stay as Lemma OTS with the conjugate" becomes **goes, covered by §4's general coh case**.
+
+**Q2: comp as an atom.** §4 already states that at σ(c) = refl the leg is (coh-β), or under R a refl instance. **Row update:** done by §4.
+
+**The formers of 𝒞 that change, and their clauses.**
+
+| Former in today's 𝒞 | In the new kernel | Clause |
+|---|---|---|
+| f ∘ ⟪L, g, R⟫, (SLOT-coh) heads | coherences over planar trees (one pasting rule) | the plain or general coh case; cells at several vertices through Lemma L's m-ary comparison (§9.2) |
+| BREP's Λ c, π_σ, β, cone, u(θ) | form (a): unchanged. Form (b): Λ c := c[υ] is a substitution; π_σ := [σ] is a lift; β is nat_c([σ]); u(θ) is derived from (nat) and (unit) (Lemma U) | form (b): a substitution adds no clause. [σ] gets the old leg clause. nat_c(h) gets the old β clause: it is a step cell of type ≡, used as a step and computed only as an atom, like §4's leg |
+| `data`, (DES) | (eqv) with two inverses | §4: the leg is the derived η, and O8 |
+| ind, comp, (CYL-ind), c⁻¹, path, path°, \|q\| | coherence instances | §4 |
+
+*Why nat as a step cell is safe.* nat_c(h) is an instance of one rule whose type is fixed by c and h, and it is determined (§10.2). As an atom in another term, its square is that of a ≡-cell between the cylinders of its ends. That is the clause the old β cells had (N1–N7), and the normal forms by output object are unchanged.
+
+**The clash script.** Under form (b) the step rules are renamed (β ↦ nat at [σ], Λ ↦ substitution at υ). The overlaps are the same, because [σ] and nat have the arities of π and β. So the 0-open run of `--coh-beta --assoc` stands. A rerun with the renamed rules would confirm this mechanically, but it is not needed for the argument.
+
+**Termination.** Unchanged from §4. Form (b) adds no recursive call: [σ] recurses on σ, and nat_c(h) recurses on c and h, all of which are displayed subterms.
+
+**What is left.** A reading of §14 together with §4 as one restatement. Lemma P_𝒞 for the new kernel is then the S104 lemma with these rows.

@@ -72,7 +72,7 @@ refl_a := coh at x ≡ x, over one generic cell x : B, at a : B
 |c|    := coh at x → y, over (x, y, c : x ≡ y)
 Inv(t) := (c : a ≡ b, d : |c| ≡ t)             for t : a → b, with d over the arrow type a → b (ends fixed)
 ```
-**Entries that state an inverse.** An entry of a signature, a datum or a cone that says a map or cell t is invertible takes one of three forms: (i) an element of Inv(t); (ii) two one-sided inverses with one cell each, s with t ∘ s ≡ 1 and s′ with s′ ∘ t ≡ 1, as in (eqv); (iii) one inverse s with one cell, when t is monic, so that the section is unique. The kernel accepts (iii) for the map d_C of the `grpd_k` datum, which is monic by `collage-rule.md` §5, Proposition 3, step 2, and for δ_n of §9, which has a retraction. For any other t the entry displays the proof that t is monic. Never one map s with both cells t ∘ s ≡ 1 and s ∘ t ≡ 1: that is not a property, and an initial model then gets a free cell that is not there in the intended object (`notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`, P3). The derived inverse c⁻¹ of (DES-inv) with its two cancellations is not an entry, so it is not affected.
+- A *type of cells* is any type but ⋆. The types X → Z and (X₁, …, Xₙ ▸ Z) of maps are included.
 - (coh′) is the only coherence rule. For Δ = Θ, A = A₀, with nothing listed and ρ the identity, its term is written coh_{Θ, A₀}[σ] : A₀[σ], and this case is called (coh). If Θ has no cells of type ≡, it is the rule of §2. The coherences in a pattern are of this case. The general case is for types A that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
 - **In SC,** a term of type ≡ and its arrow |c| have the value of an identity in 𝔉(Θ₀). A coherence over a context with cells of type ≡ has the value of its contraction.
 - **(eqv)** a and b are objects, arrows, or parallel multimaps, with t in any gap. l and r have type ≡.
@@ -81,7 +81,7 @@ Inv(t) := (c : a ≡ b, d : |c| ≡ t)             for t : a → b, with d over 
 
 Induction along c : a ≡ b, inverses, composites, and closure of invertibility under every operation are derived (§11).
 
-**Notation for data.** Nothing here is a rule.
+**Notation for data.** Nothing here is a rule. A map with a retraction is invertible as soon as it has a section, and any two sections of it are joined. So where a datum below says that such a map is invertible, it is one section s with one cell, and it is a property.
 - *Pseudo.* For a cell t between maps B → C with hd(t) := dim t − 1 ≥ 1, let □_t := ev_B ⊗ t be its Gray cell with the universal arrow ev_B of B, over [⟦D¹⟧, B]. t is **pseudo** if □_t is invertible.
 - *Gap.* For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, let □^{P|Q}_t be the square of t ∘ (ev_{⊗P}, ev_{⊗Q}) at the universal arrows, over ⊗P/⟦D¹⟧ and ⟦D¹⟧\⊗Q, with L and R curried into Z. The square of m : (X, ⟦D¹⟧, ⟦D¹⟧, Y ▸ Z) is the Gray cell α ⊗ λ of the arrow α : X → (Z/Y)/⟦D¹⟧ that m curries to and the universal arrow λ of (Z/Y)/⟦D¹⟧ (ch. 8 §8.1). **mix(P|Q)** for t is Inv(□^{P|Q}_t): every mixed cell of ⊗P against ⊗Q is sent to an invertible cell. For a cell at a shape input it is read on the cell itself.
 - *Object data.* With C_jC := [⟦Dʲ⟧, C] and d_C : C_{k−1}C → C_kC the degeneracy:
@@ -239,7 +239,7 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
 - its edges are object variables; a vertex with inputs X₁, …, Xₙ and output Y is a globular pasting context Θ_v whose lowest cells are multimaps (X₁, …, Xₙ ▸ Y) and whose other cells all stand in one gap g_v; each vertex and edge is used once;
 - the **input word** w(T) lists the inputs from left to right, with each vertex's shape ⟦Θ_v⟧ in its gap;
 - τ_T composes the vertices. When the shapes stand together after g objects in w(T), τ_T is a cell in gap g, with the boundary of the total cell of Θ₁ ⊗ … ⊗ Θ_m in the order of the word; with no shape it is a multimap (X⃗ ▸ Z);
-- SC: *operation*, A is the type of τ_T; *coherence*, A is s ≡ t or s →_g t with ⟦s⟧ = ⟦t⟧, each side using every variable. Values are planar trees for maps and cells of the Gray tensor of the shapes for cells. Cells of type ≡ are contracted first (§4), so they and |c| have identity values. Cells of type ≡ between objects are allowed.
+- SC: *operation*, A is s →_g t with ⟦s⟧ = ∂⁻τ_T and ⟦t⟧ = ∂⁺τ_T, or (X⃗ ▸ Z) if there is no shape; *coherence*, A is s ≡ t or s →_g t with ⟦s⟧ = ⟦t⟧, each side using every variable. Values are planar trees for maps and cells of the Gray tensor of the shapes for cells. Cells of type ≡ are contracted first (§4), so they and |c| have identity values. Cells of type ≡ between objects are allowed.
 
 With one input, T is a chain and this is §2. **f ∘ ⟪L, g, R⟫** is notation for the operation-case coherence of the tree with the two vertices f and g. The identity, associativity, units, interchange of disjoint slots and all their higher coherences are coherences over trees. The instances with directed cells add no strength: they follow from the one-input rule by currying (`notes/one-pasting-rule.md` §3).
 

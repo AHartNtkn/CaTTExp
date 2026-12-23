@@ -156,7 +156,7 @@ Descent is a genuine assumption. Limits and INIT hold in Set with discrete homs,
 
 ## 9.3 Objects with a universal property: the first and the last structure of a signature
 
-The kernel has one universal-construction schema. A **signature** is a list of operations and cells on a variable object. The rule gives the *first* structure of a signature, the one with a map to every other, or the *last* one, the one with a map from every other. Limits are last structures (chapter 6). Initial models are first structures, and colimits and free objects are among them (chapter 6, §6.3; chapter 7, §7.2). Coinductive objects are last structures too. A second part of the rule, (nat), says that every term over a variable structure is natural. Descent (§9.2) and the full image's rule (full) (§6.8) are separate.
+The kernel has one universal-construction schema. A **signature** is a list of operations and cells on a variable object. The rule gives the *first* structure of a signature, the one with a map to every other, or the *last* one, the one with a map from every other. Limits are last structures (chapter 6). Initial models are first structures, and colimits and free objects are among them (chapter 6, §6.3; chapter 7, §7.2). Coinductive objects are last structures too. A second part of the rule, (nat), says that every term over a variable structure is natural. Descent (§9.2) and the rules (img) and (cells) (§6.8) are separate.
 
 ### Signatures
 

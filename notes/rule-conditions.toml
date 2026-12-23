@@ -295,7 +295,7 @@ conditions = [
 
 [[rule]]
 name = "planar trees"
-read = "5c32b174b3f5"
+read = "af6ee656bc30"
 proof = "notes/one-pasting-rule.md"
 proves = "**Proposition 1.**"
 where = ["**Planar pasting contexts.** Multimaps have no coherence rule of their own."]

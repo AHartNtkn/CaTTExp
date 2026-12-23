@@ -546,7 +546,7 @@ Here C_jX := [⟦Dʲ⟧, X], and d_X is the degeneracy (chapter 3, §3.2). `⋆^
   s_X : C_kX ×_{C_kB} C_{k−1}B → C_{k−1}X        an (OP)
   ε_X : d_X ∘ s_X ⇒ π₁,  inv                      a (CELL)
   ```
-  The source is the homotopy pullback of the vertical k-cells, a finite limit of the sort and the base, so it is `acc` and `lim`, as for the absolute entries and the relative `linv_p` entries below. When B has the `grpd_k` datum they are the absolute entries. Its use rule is derived at every level and gap: at level k by relative Lemma U, through the comparison p θ ≅ d_B(−) built from the evidence for p θ `inv`; above level k by T0 with verticality kept; in any gap by GT′, which is stated relatively.
+  The source is the homotopy pullback of the vertical k-cells, a finite limit of the sort and the base, so it is `acc` and `lim`, as for the absolute entries and the relative `linv_p` entries below. When B has the `grpd_k` datum they are the absolute entries. Its use rule is derived at every level and gap: at level k by relative Lemma U, through the comparison p θ ≅ d_B(−) built from the evidence for p θ `inv`; above level k by T0 with verticality kept; in an inner gap when S is `grpd_N` for some numeral N, by the mirror test C° at X\S (`notes/reviews/components-test-check-2026-12-23.md` §5); otherwise at the last gap only, since GT′ needed (GLB) with globes on the right, which the kernel no longer has to keep (chapter 8, (CONN)).
 
 **The low-cell datum (ledger S82, S90).** For a finite p, `linv_p` on a sort X with p_X : X → B is notation for p − 1 pairs of entries, one for each d with 1 ≤ d < p. They are over the full sub-object V_d of invertible d-cells (chapter 3, §3.2):
 ```

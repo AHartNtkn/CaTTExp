@@ -2173,9 +2173,11 @@ impl Elab {
     fn match_lvl(&mut self, p: TyId, a: TyId, sig: &mut Vec<Option<TmId>>) -> R<()> {
         // a cell in an inner gap matches a globular pattern (the instance
         // stands in that gap, check_sub)
-        let a = match self.ck.st.tyd(a).clone() {
-            Ty::Gap(_, b, s, u) if matches!(self.ck.st.tyd(p), Ty::Arr(..)) => self.ck.st.arr(b, s, u),
-            _ => a,
+        let (p, a) = match (self.ck.st.tyd(p).clone(), self.ck.st.tyd(a).clone()) {
+            (Ty::Arr(..), Ty::Gap(_, b, s, u)) => (p, self.ck.st.arr(b, s, u)),
+            // a planar head's entry in gap g against a cell in the same gap
+            (Ty::Gap(pg, pb, ps, pu), Ty::Gap(ag, b, s, u)) if pg == ag => (self.ck.st.arr(pb, ps, pu), self.ck.st.arr(b, s, u)),
+            _ => (p, a),
         };
         match (self.ck.st.tyd(p).clone(), self.ck.st.tyd(a).clone()) {
             (Ty::Star, Ty::Star) => Ok(()),

@@ -204,3 +204,11 @@ Core/CellsTyped.v
 Core/Side.v
 Core/Reference.v
 Core/Examples.v
+Core/Pure.v
+Core/Maps.v
+Core/Definitions.v
+Core/CellsNatural.v
+Core/Registry.v
+Core/CellsTable.v
+Core/RegistryExamples.v
+Core/DualCoh.v

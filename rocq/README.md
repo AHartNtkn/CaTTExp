@@ -311,6 +311,11 @@ are listed by decreasing level, as for coherence rows.
 | `Cells.v` | refl, induction on ≡ with its computation cell, (path) with its comparison cell, as rows, and \|c\| defined by induction. (path) has the witnesses that the core has: inverse data, and a coherence in the coherence case |
 | `CellsTyped.v` | those rules in any context, with the usual premises |
 | `Side.v` | the pasting check and the Gray side condition, read through the pure syntax of `Syntax.v`, and that composites and units pass them in every dimension |
+| `Pure.v` | a typed coherence is pure all the way down |
+| `Maps.v` | maps between tables: every former goes to a term over its arity, a coherence to a term, and arrows may change direction from a given dimension on. If each image has the announced type, derivations go to derivations |
+| `Definitions.v`, `Registry.v` | opaque definitions, and lists of them that are checked one after another. Unfolding all of them is a map of tables, so they are conservative (`registry_conservative`). The table has to satisfy `natural`: its rules do not see definitions |
+| `CellsNatural.v`, `CellsTable.v`, `RegistryExamples.v` | `natural` for the table with the rules for ≡ and any names for definitions, and a checked list with refused ones |
+| `DualCoh.v` | the duality D (every cell of dimension ≥ 2 reversed) on coherences, for any table with the Gray side condition, from `GrayDual.v`. It is the coherence half of D as a map of tables. The images of the formers are not done |
 | `Reference.v` | a derivation in the table with only these rows gives a derivation in `Equiv/Rules.v` (`forget`), for any side conditions. The converse is rule by rule, in `CellsTyped.v`; it is not stated as a map of derivations |
 | `Examples.v` | the checker on accepted and refused terms |
 
@@ -324,9 +329,9 @@ are listed by decreasing level, as for coherence rows.
 
 Substitution, uniqueness of types and the checker then hold with nothing to prove. The table of the whole kernel will take the names of all families as one sum type.
 
-(ind) accepts a declared type as motive. Its computation cell exists only when the motive is a type of cells, since ≡ is not formed at declared types.
+Missing against the sheet: the list Q of fibration types that (ind) moves (§4), multimap motives, and closed constants in the context and type of a coherence (§2; `pure_tm` refuses every former). (ind) accepts a declared type as motive. Its computation cell exists only when the motive is a type of cells, since ≡ is not formed at declared types.
 
-The Gray condition has no coherence case between objects, so `path` with the witness `coh` refuses 1_x at an object x. refl_x serves there.
+The Gray condition as programmed (`GraySupport.v`) has no coherence case between objects. It is stricter there than the sheet, where 1_x over the context x is in the coherence case. So `path` with the witness `coh` refuses 1_x at an object x. refl_x serves there.
 
 ### Naturality cylinders (port part R4, in progress)
 

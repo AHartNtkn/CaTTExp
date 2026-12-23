@@ -23,6 +23,7 @@
 | §6 | first structures: (form), (lift), (unit) | inserters and equifiers; accessibility gives an initial object | P4, H5 by the relative Ran | §§9.1, 10 | yes |
 | §6 | last structures, sources X and N ×_P X, grpd_k on the carrier | colimits on carriers; N ×_P – by Loubaton Thm 3.2.3.15, steps (a), (b) | P4 with the last-structure lemma; P3 at cells | §§9.1, 10.4, 12 (no K2) | yes (PR 3243). TR lemma read (H-2) |
 | §6 | (nat), (nat-β) by contraction (PR 3488) | Yoneda in σ/Str_Δ (`rv/morphisms-by-contraction-soundness-2026-12-23`) | `contraction-nat-metatheory.md` §2 | same note §4: Yoneda in Gl, syntactic part by determination (`rv/contraction-nat-metatheory-check-2026-12-23`, K-1 to K-3) | yes
+| §6 | (unit), (unit-β) by contraction (S117) | M(τ) contractible in C and D (`contraction-unit-metatheory.md` §1) | same note §2: P10 over M_{J′}(τ) | same note §4; M_Gl contractible by U-3 | yes (`rv/contraction-unit-metatheory-check-2026-12-23`) |
 | §6 | (unit), (unit-β) by contraction (S117) | a family over the contractible space of morphisms | `contraction-unit-metatheory.md` §2 | same note §4: transport in Gl along [τ] ⇝ h, syntactic part by determination; the algorithm's evaluation is a pointer | argued, unread |
 | §8 | (tensor) for pasting contexts (PR 3488) | Steiner 2004; Campion | `shape-form-metatheory.md` §2 | CN §17.3 for (k, j), read as `shape-form-metatheory.md` §4 | yes (`rv/shape-form-metatheory-check-2026-12-23`)
 | §6 | inputs beside the carrier: disks in a gap, and cones of operations on a list (PR 3488) | one currying each; general structures in multimaps derived (`morphisms-by-contraction.md` §7) | §4.12 (a) | §9.2 | argued
@@ -44,4 +45,4 @@
 | Item | Owner |
 |---|---|
 | TR write-ins H-1 to H-4 (`rv/theorem-r-remaining-rows-check-2026-12-23`) | "Review the conservativity reduction proof" |
-| Lifting an invertible θ given by inverse data, in (higher) | "Encode BREP β on cells and telescopes" |
+| Lifting an invertible θ given by inverse data, in (higher) | **read 2026-12-23** (`reviews/invertible-lift-check-2026-12-23.md`): holds. Two lines are to be added to `higher-from-lemma-u.md` §2.1 by "Encode BREP β on cells and telescopes": H-1, the gluing via A\ᵐ– and R-cot⁺; H-2, Inv by (eqv). There is a shorter route, H-3 |

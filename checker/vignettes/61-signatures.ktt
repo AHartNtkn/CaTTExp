@@ -1,0 +1,40 @@
+-- Vignette 61 (rebuild item 4, slice 1). Signatures of sheet §6, tested by
+-- the one table of places: a first entry ends in a carrier, a last entry
+-- starts from one with fixed objects beside it. (form) gives U at each
+-- carrier and υ at each other entry. Morphisms, (lift), (unit), (nat) and
+-- (arrow) come in later slices.
+import "prelude.ktt"
+
+let top := Lim{ | }
+-- ℕ as a first structure: μ(X, z : ⊤ → X, s : X → X)
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
+check "the carrier is an object" : * := car(N; X)
+check "z of υ" : top -> car(N; X) := ups(N; z)
+check "s of υ" : car(N; X) -> car(N; X) := ups(N; s)
+check "First{…} is U at its first carrier" : car(N; X) -> car(N; X) := ups(N; s)
+check "the object is U" : N -> N := ups(N; s)
+-- the circle: a cell entry of type ≡
+let S1 := First{ (X : *) (x : top -> X) (l : x == x) }
+check "the loop" : ups(S1; x) == ups(S1; x) := ups(S1; l)
+-- two carriers, operations between them, a multimap operation
+let E := First{ (X : *) (Y : *) (a : top -> X) (f : X -> Y) (m : (X, Y |> Y)) }
+check "a multimap operation of υ" : (car(E; X), car(E; Y) |> car(E; Y)) := ups(E; m)
+-- streams over A as a last structure
+check "streams" (A : *) : * := Last{ (X : *) (hd : X -> A) (tl : X -> X) }
+-- the residual A\C: (e : (A, W ▸ C)) starts from W, with A fixed beside it
+check "the residual" (A C : *) : * := Last{ (W : *) (e : (A, W |> C)) }
+-- a product: two entries out of the apex
+check "the product" (A B : *) : * := Last{ (W : *) (a : W -> A) (b : W -> B) }
+
+-- refused by the table
+-- a first entry must end in a carrier
+fail "an entry out of the carrier in a first signature" (A : *) : * := First{ (X : *) (p : X -> A) }
+-- a last entry starts from exactly one carrier
+fail "two carriers among the inputs of a last entry" : * := Last{ (X : *) (m : (X, X |> X)) }
+fail "no carrier among the inputs of a last entry" (A : *) : * := Last{ (X : *) (a : A -> X) }
+-- no ≡ between objects
+fail "no entry S ≡ T between objects" : * := First{ (X : *) (e : X == X) }
+-- a carrier inside another object (not in this slice)
+fail "a carrier inside a tensor" : * := First{ (X : *) (m : tensor(X, X) -> X) }
+-- marks are not entries
+fail "no marks on entries" : * := First{ (X : *) (s : X -> X)^inv }

@@ -36,7 +36,7 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
                 tys.push(e.ty);
             }
         }
-        Brep::Mu(es) => {
+        Brep::Mu(es) | Brep::Sig(_, es) => {
             for e in es {
                 tys.push(e.ty);
             }
@@ -71,6 +71,10 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
             out.extend(a.iter().copied());
         }
         Tm::Obj(b) => brep(*b, out, tys),
+        Tm::Sg(_, b, a) => {
+            brep(*b, out, tys);
+            out.extend(a.iter().copied());
+        }
         Tm::Pi(b, m, _) => {
             brep(*b, out, tys);
             out.extend(m.iter().copied());

@@ -1,28 +1,28 @@
 # The literature list, compared with the kernel
 
-*2026-12-23, ledger S125. Thread "List wanted results from the literature". Argument level, **unread**. The list is [`wanted-results-literature.md`](wanted-results-literature.md). It was committed (`c23a68e`) before its author read the kernel. This note compares it with the sheet (`spec/kernel-summary.md`), with [`wanted-results.md`](wanted-results.md) ("the first list") and with [`wanted-results-additions.md`](wanted-results-additions.md).*
+*2026-12-23, ledger S125. Thread "List wanted results from the literature". Argument level. **§§2 and 3 are read** (`reviews/wanted-results-literature-check-2026-12-23.md`), and the points D-2, S-1 and S-2 are applied. A sample of §4 is being read by "Verify the repaired inner interchange proof". The list is [`wanted-results-literature.md`](wanted-results-literature.md). It was committed (`c23a68e`) before its author read the kernel. This note compares it with the sheet (`spec/kernel-summary.md`), with [`wanted-results.md`](wanted-results.md) ("the first list") and with [`wanted-results-additions.md`](wanted-results-additions.md).*
 
 ## 0. Outcome
 
 | Verdict on the 183 rows | Number |
 |---|---|
 | on the first list, or a rule | 49 |
-| new, derivable (sketch, unread) | 94 |
-| new, unknown | 20 |
+| new, derivable (sketch, unread) | 97 |
+| new, unknown | 17 |
 | new, refused or not expected to follow | 2 (B30, F11) |
 | needs a universe | 13 |
 | outside the language | 5 |
 
 Many "derivable" rows have a part that is unknown or outside. The row says which.
 
-1. **No row needs a rule that was removed.** This is as far as sketches can show it.
+1. **No row needs a rule that was removed,** if the gap named in point 2 is closed. This is as far as sketches can show it.
 2. **Three things were given up with the reason "no known use", and the literature has a use for each:**
-   - *A coinductive object as the target of a first entry.* Use: the walking ω-equivalence. It can be written without such a target (§§2.1, 3.1), so the table of places can stay.
-   - *Invertibility of 2-cells of an (∞,1)-category in an inner gap.* Uses: lax and pseudo transformations agree when the target is an (∞,1)-category, and lax functors into an n-category form an n-category. A derivation exists and is unread (§2.2).
-   - *Lax functors out of an arbitrary A.* Use: the lax functor classifier. For each n it is a first structure for targets that are n-categories (§§2.6, 3.3).
+   - *A coinductive object as the target of a first entry.* Use: the walking ω-equivalence. It can be written without such a target (`literature-rows-written-out.md` §1), so the table of places can stay.
+   - *Invertibility of 2-cells of an (∞,1)-category in an inner gap.* Uses: lax and pseudo transformations agree when the target is an (∞,1)-category, and lax functors into an n-category form an n-category. The first is derived without it. The second is derived for n = 1, and for n ≥ 2 the proof has a gap that is being repaired (§2.2).
+   - *Lax functors out of an arbitrary A.* Use: the lax functor classifier. For 2-categories as targets it is a first structure. For n-categories there is a plan (§§2.6, 3.3).
 3. **One standard construction is refused by the table:** function objects along an exponentiable functor that is not a fibration (§2.3).
 4. **The largest gap is of another kind.** No general construction makes an object out of its objects, its homs and their composition when the homs are not sets. Spans, bimodules, Morita categories, relations and Segal objects all ask for it (§2.5). It is not known whether the present rules give it.
-5. **One classical theorem is not expected to be derivable:** Whitehead's theorem without a truncation (F11). It is true in the reference model.
+5. **One classical theorem is not derivable:** Whitehead's theorem without a truncation (F11; a model, `whitehead-and-cells.md`, unread). It is true in the reference model.
 
 **How much to trust this.** "Derivable" means that I have the idea of a proof from results that are on the sheet or in the notes. The sketches are short, and nobody has read them. "Unknown" means only that I have no sketch.
 
@@ -57,11 +57,15 @@ Many "derivable" rows have a part that is unknown or outside. The row says which
 - Let C be an (∞,1)-category. Then Fun(A, C) with lax transformations is Fun(A, C) with natural transformations. Equivalently, maps out of A ⊗ W into C are maps out of A × W. A user meets this as soon as an ordinary category is the target of one of the function objects for ⊗.
 - If C is an n-category, both function objects A\C and C/A are n-categories. On one side the cells stand in the last gap, and this is the datum itself. On the other side they do not.
 
-*What follows.* Proposition D of `groupoid-on-the-right.md` §9 gives use_k in every gap. The square □ of a multimap (A, W ▸ C) is by (tensor) a 2-cell of C with inputs on both sides, so Proposition D at k = 2 makes it invertible. Then (prod) at n = 2 gives the first use. **So nothing has to be added, but Proposition D is unread, and it now carries two standard results.**
+*What follows.* **Nothing has to be added.**
+- *The first use is derived* from the datum in the last slot, (tensor), (prod) and full faithfulness tested on objects: `literature-rows-written-out.md` §6. It does not need use_k in an inner gap.
+- *The second use* is Proposition D of `groupoid-on-the-right.md` §9. For (∞,1)-categories it follows from the first (Corollary 12 of the written-out note). For n ≥ 2 the written proof has a gap (D-1 of `reviews/wanted-results-literature-check-2026-12-23.md`), which its reader is repairing.
 
 ### 2.3 Exponentiable functors (B30)
 
 *The result.* For p : U → B, base change along p has a right adjoint if and only if p satisfies the condition of Conduché. Each fibration does. So does every p over ⟦D¹⟧, which need not be a fibration.
+
+> **Update, 2026-12-23** (`extension-by-comma.md`, §§1 and 2 read and on the sheet): for (∞,1)-categories the adjoint is a full image that the present rules form (§3 there). The condition on X.N can go altogether, with the lax pullback N ↓ X as the source (§§1, 2 there).
 
 *What stops it.* The right adjoint would be the last structure with a carrier X over B and an entry X ×_B U → C. A last entry may start from X.N only if N → P is a fibration (sheet §6). For p that is not one the entry is refused. The comparison test as it is written has the same restriction.
 
@@ -87,7 +91,7 @@ The colimit in 2 can be formed, as a first structure. What is missing is the com
 
 ### 2.6 Lax functors out of an arbitrary object (D1, D2, D3)
 
-The spec gives A^lax for finite categories with finitely many chains, and says that no former A ↦ A^lax for arbitrary A is given (ch. 9 §9.8). The lax functor classifier is a standard result. For targets that are n-categories, n fixed, it is a finite first signature (§3.3), so **ch. 9 can give it for every category A**. For ω-categories as targets it needs all orientals at once with their faces, which is open (D21).
+The spec gives A^lax for finite categories with finitely many chains, and says that no former A ↦ A^lax for arbitrary A is given (ch. 9 §9.8). The lax functor classifier is a standard result. For 2-categories as targets it is a finite first signature, for every category A, and ch. 9 now says so. For n-categories with n ≥ 3 there is a plan (§3.3). For ω-categories as targets it needs all orientals at once with their faces, which is open (D21).
 
 ### 2.7 Given up, and not asked for by any row
 
@@ -100,6 +104,8 @@ The spec gives A^lax for finite categories with finitely many chains, and says t
 ## 3. Three sketches
 
 ### 3.1 The walking ω-equivalence as a first structure
+
+*Replaced by `literature-rows-written-out.md` §1, which needs only finitely many entries and no family over ℕ. The version below is kept as the first idea.*
 
 Let D → ℕ be the family of all disks (sheet §6), with D_n the n-disk and ∂D_n its boundary sphere. Each of the following is a map of families over ℕ. It is given at the bottom and carried up by suspension, so it is a recursion on ℕ:
 - the swap ∂D_{n+1} → ∂D_{n+1}, which exchanges the two n-disks;
@@ -120,6 +126,8 @@ Each line is one entry, whose source is a family over ℕ. All sources are fixed
 
 ### 3.2 A category from a set of arrows between each two objects
 
+*Written out in `literature-rows-written-out.md` §4. Step 3 below needs a repair, made there: K → Act need not be monic, so its (−1)-truncation has to be taken first (S-2).*
+
 *Claim.* Let K be a groupoid, H → K × K a family of sets, with units, composition and the three laws. There is an object C with a map j : K → C that hits every object merely, and Hom_C(j k, j k′) ≃ H(k, k′), with the given composition.
 
 *Sketch.* This is `wanted-rows-second-batch.md` §1 with many objects. There M acts on sets. Here H acts on families of sets over K.
@@ -131,6 +139,8 @@ Each line is one entry, whose source is a family over ℕ. All sources are fixed
 The members of the family in 1 have to include all H_k, so K itself indexes them. The groupoid of objects of C is the completion of K: two objects that are isomorphic by H become joined by a cell of type ≡.
 
 ### 3.3 The lax functor classifier, for n-categories as targets
+
+*Written out in `literature-rows-written-out.md` §3 for 2-categories. For n ≥ 3 it is a plan, with the condition at degenerate chains still to be written.*
 
 Let A be a category. For lax functors into 2-categories, take a carrier X that is a 2-category, and write Aₖ for the groupoid Core([⟦D¹⟧ ∨ … ∨ ⟦D¹⟧, A]) of chains of k arrows:
 
@@ -246,9 +256,9 @@ All sources are objects over the context, so this is a first signature. For n-ca
 
 | | Result | Verdict | Why |
 |---|---|---|---|
-| D1 | Lax and oplax functors, lax transformations, modifications, icons | derivable | §3.3, into n-categories for each fixed n |
+| D1 | Lax and oplax functors, lax transformations, modifications, icons | derivable | §3.3, into 2-categories. For n ≥ 3 a plan |
 | D2 | Lax functors compose; monads are lax functors from the point; enriched categories are lax functors from an indiscrete category | derivable | Monads and enriched categories (§3.3, with A the indiscrete category on a set). Composition of two lax functors is by hand in dimension 2. In general unknown |
-| D3 | The lax functor classifier (lax morphism classifier) and its universal property | derivable | §3.3, for each fixed n. For ω-categories as targets unknown |
+| D3 | The lax functor classifier (lax morphism classifier) and its universal property | derivable | §3.3, for 2-categories as targets. For n ≥ 3 a plan, for ω-categories unknown |
 | D4 | Lax limits and colimits; lax cones; preservation by adjoints | on the list | The row of the same name |
 | D5 | Finality for lax colimits | **unknown** | Expected as B15 with marked cocones. Not tried |
 | D6 | A lax colimit is computed from the fibration by inverting cocartesian arrows | on the list | The Grothendieck construction and the marked colimit |
@@ -290,7 +300,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | E2 | Lax, oplax and strong monoidal functors; lax monoidal right adjoint ↔ oplax monoidal left adjoint | derivable | Doctrinal adjunction is C1 applied to the structure cells. For Gray monoids see §2.4 |
 | E3 | Braided, sylleptic and symmetric monoidal bicategories | derivable | Finite signatures |
 | E4 | Degenerate cases: a doubly degenerate tricategory is a braided monoidal category (and extra structure) | derivable | From the tricategory to the braiding: Eckmann–Hilton. The converse builds an object from its homs, §2.5 |
-| E5 | Stabilisation: k-fold monoidal n-categories stabilise at k = n+2 | **unknown** | For groupoids the proof of Buchholtz, van Doorn and Rijke should work with descent in place of the universe. For n-categories nothing is known here |
+| E5 | Stabilisation: k-fold monoidal n-categories stabilise at k = n+2 | derivable | For groupoids: `blakers-massey-and-pi4.md` §5. For n-categories unknown |
 | E6 | Drinfeld centre of a monoidal category is braided; the E_n-centre and its universal property | derivable | For a monoidal 1-category or 2-category: the last W with W → V and half braidings W × V → V. The centre of an E_n-algebra is unknown |
 | E7 | Rigid, pivotal, ribbon, traced and compact closed monoidal categories, with string diagrams | derivable | Definitions. The theorem on string diagrams is outside |
 | E8 | Duals are unique, and duality is functorial | derivable | Dual data are a property, as for adjoints |
@@ -320,10 +330,10 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | F5 | Hopf fibration, π₃(S²) = ℤ | derivable | The fibration is glued over S² by descent at ≡, with multiplication of S¹ on the overlap. Its total object is S¹ * S¹, by descent. Then S³, F4 and πₙ(Sⁿ) |
 | F6 | Freudenthal suspension; πₙ(Sⁿ) = ℤ | on the list | The row of the same name |
 | F7 | Seifert–van Kampen, for homotopy pushouts | on the list | The row of the same name |
-| F8 | Blakers–Massey, for any modality | **unknown** | The proof in the HoTT book uses a family of codes, which descent should give. Not written |
-| F9 | π₄(S³) = ℤ/2 and the James construction | **unknown** | The James construction is a first structure or a sequential colimit. The calculation is not written |
+| F8 | Blakers–Massey, for any modality | derivable | `blakers-massey-and-pi4.md` §2, from (effective) at ≡ and first structures: the two families of codes are glued along one object that maps to both |
+| F9 | π₄(S³) = ℤ/2 and the James construction | derivable | π₄(S³) ≃ ℤ/2 in `blakers-massey-and-pi4.md` §4, by the 3-connected cover of S³. The James construction is a first structure or a sequential colimit; it is not used there |
 | F10 | Eilenberg–Mac Lane spaces; ordinary and cellular cohomology | derivable | Truncated iterated suspensions, with F6 for the homotopy groups. Cohomology is a truncated function object |
-| F11 | Whitehead's theorem, for truncated types, and its failure in general | **refused** | For truncated groupoids derivable by induction. Without truncation no rule gives it: (cells) at a groupoid says nothing new, since its cells of dimension 0 are the groupoid itself. It is true in the reference model and fails in some ∞-toposes, so an underivability proof is expected (not made) |
+| F11 | Whitehead's theorem, for truncated types, and its failure in general | **refused** | For truncated groupoids derivable. Without truncation it is not derivable, by a model: `whitehead-and-cells.md`. It and (cells) are independent of each other. It is true in the reference model |
 | F12 | Higher groups: G ≃ ΩBG; actions as families over BG; orbits and fixed points | derivable | BG is on the list for sets. For G := the loops of a pointed connected groupoid it is a definition. Orbits are total objects and fixed points are sections |
 | F13 | Mather's cube theorems; descent and flattening for pushouts and sequential colimits | derivable | Descent |
 | F14 | Modalities, localisation at a map, separated types | derivable | For a given map: a first structure with [S, X] and [T, X] in the sources. A theorem about all modalities needs a universe |
@@ -392,12 +402,12 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 
 | Item | Rows | Owner |
 |---|---|---|
-| A. A reader for this note, first §§2 and 3 | all "derivable" | the coordinator is asked to name one |
-| B. A reader for Proposition D, `groupoid-on-the-right.md` §9 | D10, D18 | the coordinator is asked to name one |
-| C. Write out §3.1, with its universal property. Say whether every coinductive target unfolds | D22, D23, D24, D31 | this thread, until the coordinator names another |
-| D. An object from its homs: a sub-object with chosen arrows, and the homs of the realisation of a Segal family | A19, C20, C21, C22, D32, D33, E4, H2 | this thread, until the coordinator names another |
-| E. Exponentiable functors: derive the right adjoint, or show that it needs a wider clause | B30 | this thread, until the coordinator names another |
-| F. The classifier of §3.3 in ch. 9 | D1, D2, D3 | this thread, until the coordinator names another |
-| G. Descent for the two variances that the exchange of the sides of ⊗ does not give | D7, J10 | this thread, until the coordinator names another |
-| H. The other unknown rows: B26, B33, D5, D8, D34, E5, E11, E14, E15, E22, F8, F9, H3. F8 and F9 are nearest | those rows | this thread, until the coordinator names another |
-| I. Whether Whitehead's theorem without truncation is underivable, by a model | F11 | this thread, until the coordinator names another |
+| A. Readers | all "derivable" | §§2, 3: done. A sample of §4: "Verify the repaired inner interchange proof" |
+| B. The gap D-1 in Proposition D, `groupoid-on-the-right.md` §9, for k ≥ 3 | D18 | "Review the conservativity reduction proof" |
+| C. The free ω-equivalence: **written out**, `literature-rows-written-out.md` §§1, 2. Left there: composites, and in what sense it is contractible | D22, D23, D24, D31 | this thread |
+| D. An object from its homs: a sub-object with chosen arrows, and the homs of the realisation of a Segal family | A19, C20, C21, C22, D32, D33, E4, H2 | "Extend classifiers and fibration colimits" |
+| E. Exponentiable functors: derive the right adjoint, or show that it needs a wider clause | B30 | "Make the kernel uniform in CaTT style" |
+| F. The lax functor classifier: **written out** for 2-categories as targets, §3 there, and in ch. 9. Left: n ≥ 3 | D1, D2, D3 | this thread |
+| G. Descent for the two variances that the exchange of the sides of ⊗ does not give | D7, J10 | "Settle the kernel mark judgment" |
+| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, unread). Left: B26, B33, D5, D8, D34, E11, E14, E15, E22, H3, with the missing step of each in §6 there | those rows | "Check the strict inner interchange proof" |
+| I. Whitehead's theorem without truncation: **not derivable**, by a model (`whitehead-and-cells.md`, unread) | F11 | "Check the strict inner interchange proof" |

@@ -20,7 +20,7 @@ The kernel makes eleven assumptions, on top of contexts, substitution and operat
 
 *How they are counted.* One assumption is one statement made for one reason, even if it has several rules or cases. Other ways to count give other numbers, so these are the places where it matters:
 - 4 and 5 each stand for the rules (form), (lift), (unit) and (unit-β), for every signature of their kind. The forms with inputs beside the carrier belong to them: (arrow), which says what a cell between multimaps with the free arrow ⟦D¹⟧ as an input is, to 4, and lists of inputs for function objects to 5. (arrow) could be counted by itself, which would make twelve. It is a family of cases, one for each dimension j ≥ 0 of the cell. No case with j ≥ 1 follows from the other rules and cases (`notes/reviews/free-arrow-check-2026-12-23.md` §4).
-- 5 includes a clause about what an entry may start from: X.N, the object extended by a fixed family.
+- 5 includes a clause about what an entry may start from: X.N, a point of the object together with an arrow to or from a point of a fixed object.
 - 3 covers objects and cells in one rule. It gives the cell of type ≡ and the cell that relates it to the arrow.
 - 8 has two independent cases, no factors and two factors. The others follow.
 - 11 has two independent cases, gluing along an equivalence (≡) and along any map (→).
@@ -146,7 +146,11 @@ last entry   (K⃗, X, K⃗′ ▸ F)  or  (K⃗, X.N, K⃗′ ▸ F)      it st
 
 ⊤, limits, homs at points and the cotensors A\F, F/A, A\ᵐF by an object A over Γ are cases of ∀Δ′. Tensors, products with K, coproducts and pushouts are cases of μΔ′.
 
-**X.N** is the carrier *extended* by a fixed family: X.N := N ×_P X, for a fibration N → P over Γ of either variance and an earlier entry X → P. Its points are a point x of X and a point of N over the image of x. Fibrations are defined in §7, by last structures without a source X.N. The source displays the fibration data of N → P. Every map to a groupoid is a fibration, and so is every N → ⊤, so A × X is the case P = ⊤.
+**X.N** is the carrier *extended* by a fixed object: for any map n : N → P over Γ and an earlier entry x : X → P it is one of the two lax pullbacks
+```
+N ↓ X  :=  ∀(W ; a : W → N,  b : W → X,  r : a ; n → b ; x)              X ↓ N  :=  ∀(W ; b : W → X,  a : W → N,  r : b ; x → a ; n)
+```
+So an entry may start from a point of X, a point of N, and an arrow of P between their images. There is no condition on n, because that arrow is part of the point and nothing has to be lifted (`notes/extension-by-comma.md`). For P = ⊤ this is A × X, and for P a groupoid it is N ×_P X. An entry with source N ×_P X, for a fibration N → P of either variance, is derived (§11, (ext)). For other maps N → P such an entry is refused: pulling back along them need not preserve colimits.
 
 **Carriers over an object.** In a first signature a carrier may be declared as X : ⋆ over B, with B over Γ. This gives a map p : X → B, and an entry that ends in X is then declared *over* a term of B:
 ```
@@ -291,7 +295,7 @@ The entries α, o, ℓ and c choose an arrow out of e over f, and j is a propert
 
 Tests of the definition, such as that 1_X is a fibration, are in `notes/fibrations-by-lifts.md` §3.
 
-**Variance.** The definition above is the *cocartesian* one, Fib = Fib^+. The *cartesian* one, Fib^−, has T E := X ↓ p, with dom in place of cod, ℓ : α → pr, L and R with their cells reversed (ℓ is cartesian), and the comparison of a map of fibrations in the other direction. Descent is assumed for Fib^+ only, and the statements for Fib^− are derived (§11). Both variances are needed as definitions: a last structure may have a source X.N for N → P of either one (§6).
+**Variance.** The definition above is the *cocartesian* one, Fib = Fib^+. The *cartesian* one, Fib^−, has T E := X ↓ p, with dom in place of cod, ℓ : α → pr, L and R with their cells reversed (ℓ is cartesian), and the comparison of a map of fibrations in the other direction. Descent is assumed for Fib^+ only, and the statements for Fib^− are derived (§11).
 
 **Descent: one rule** (§10), (effective): *families on the pieces of a glued base, with a map between them over the overlap, glue to a family over the base, and its restrictions to the pieces are the given ones.* It is read at the type ∼ ∈ {→, ≡} of the gluing cell. It is an assumption, and it gives ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`), through the operations of §11. The two bases are these. At ∼ = ≡, S := B ⊔_A C is the pseudo pushout (§6) of j : A → B and k : A → C. At ∼ = →, S := A ⊗ I is the Gray cylinder, I := ⟦D¹⟧, with ends ι₀, ι₁ : A → S, defined as its universal multimap at the points 0 and 1 of I, and generating cell c : ι₀ ⇒ ι₁. The general lax pushout B ⊔^→_A C is the pseudo pushout of B ⊔ C ← A ⊔ A → A ⊗ I, so the cylinder is the only base needed at →.
 
@@ -344,11 +348,11 @@ The full sub-object is an initial model. (img) says what its objects are, and (c
 Img(g) := μ( X over L;  j : G → X over g;  d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d′ ∘ c ≡ 1 )
           for g : G → L;   c is the comparison, so Img(g) → L is fully faithful
 D        := μ(X;  p : X → ℕ;  a : ⊤ → X;  s, t : ℕ → X;  c : p ; s → p ; t),   X over ℕ, with a over 0, s and t over suc, c over 1          all disks
-[D, X]   := ∀(q : W → ℕ,  e : D ×_ℕ W → X),       Cell(X) := Core([D, X])                                        the cells of X of all dimensions
+[D, X]   := ∀(q : W → ℕ,  e : D ↓ W → X),       Cell(X) := Core([D, X])                                        the cells of X of all dimensions
 (img)     L, G : ⋆,  g₀ : G → Core(L),  i : Inv(G → G ×_{Core L} G)                                    ⟹   Inv(G → Core(Img(ι ∘ g₀)))
 (cells)   X, Y : ⋆,  f : X → Y,  i : Inv(Cell(f))                                                      ⟹   Inv(f)
 ```
-The premise i says that g₀ is monic. So G is a groupoid, since Core(L) is one, and the map G → Core(Img(ι ∘ g₀)) needs that (ch. 6 §6.8). In words: a full image has no objects besides the given ones, and a map is an equivalence if it is one on cells of every dimension. The disks here are built with ⊗. By (tensor) they are the disks ⟦Dᵏ⟧. *Derived:* (gen), Inv(Img(ι_B) → B), from (cells). (full), for X → L fully faithful and G monic, a map k : G → Core(X) over Core(L) is invertible iff h : Img(g) → X is. So Img and Core are inverse equivalences between monic families of objects and fully faithful maps. A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
+The premise i says that g₀ is monic. So G is a groupoid, since Core(L) is one, and the map G → Core(Img(ι ∘ g₀)) needs that (ch. 6 §6.8). In words: a full image has no objects besides the given ones, and a map is an equivalence if it is one on cells of every dimension. ℕ is a groupoid, so D ↓ W is the pullback D ×_ℕ W. The disks here are built with ⊗. By (tensor) they are the disks ⟦Dᵏ⟧. *Derived:* (gen), Inv(Img(ι_B) → B), from (cells). (full), for X → L fully faithful and G monic, a map k : G → Core(X) over Core(L) is invertible iff h : Img(g) → X is. So Img and Core are inverse equivalences between monic families of objects and fully faithful maps. A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
 
 Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s ≡ ι gives Inv(f), from (gen); (FULL-uni), maps into Img(g) from maps whose restriction to the core factors through G, from (E′); (FULL-lift), from d; (FULL-pr) over Core(W), from (CORE-uni) and (img); (INV-pt) over the core, a pseudo cell α with α ∘ ι_W invertible is invertible, from (E′). Wanted results: for (img), an object of a full sub-object has the property (an arrow mapped into Inv(Y) gets inverse data over the core); for (gen), (FULL-uni) and (CORE-uni) for a general W.
 
@@ -472,7 +476,7 @@ In (DJ-sec_L), η : Y → T Y sends y to (y, 1), and α ∘ T(g) sends (y, f) to
 (glue-tr)      E₀, E₁, h as in the row →   ⟹   the arrows e → h(e) of G_→(h) are lifts, so h ≅ tr_c
 (effective⁻)   (effective) for cartesian families: the same arity with Fib^− and h in the other direction          ⟹   the same type
 ```
-**(universal)** says that a family is glued from its restrictions. At ≡ it follows from last structures with an entry of source N ×_P X (`notes/universality-from-last-structures.md`, read). The map is rec(e_B, e_C, the lift cell of the pullback), with t := ⟨the point of E, the point of A, i ; (x ◃ c)⟩, over S by i_B and i_C. At → it follows from the same source and (lift→) below. Neither uses (effective) (`notes/descent-is-effectivity.md` §2, read). **(glue-tr)** follows by comparing the two descriptions of maps out of G_→(h), as a pushout and by (universal) (`notes/descent-one-rule.md` §2, read). The arrows are the cell m₀ → h ; i₁ given by E₀ ⊗ I → (A ⊗ I) ×_A E₀ followed by the leg, and "lift" is that of §7. At ≡ the cell of the pushout says it. **(C2)** describes maps out of a glued object by arrows e → h(e). Here
+**(universal)** says that a family is glued from its restrictions. At ≡ it follows from last structures with an entry of source N ×_P X, for a fibration N → P, which is (ext) below (`notes/universality-from-last-structures.md`, read). The map is rec(e_B, e_C, the lift cell of the pullback), with t := ⟨the point of E, the point of A, i ; (x ◃ c)⟩, over S by i_B and i_C. At → it follows from the same source and (lift→) below. Neither uses (effective) (`notes/descent-is-effectivity.md` §2, read). **(glue-tr)** follows by comparing the two descriptions of maps out of G_→(h), as a pushout and by (universal) (`notes/descent-one-rule.md` §2, read). The arrows are the cell m₀ → h ; i₁ given by E₀ ⊗ I → (A ⊗ I) ×_A E₀ followed by the leg, and "lift" is that of §7. At ≡ the cell of the pushout says it. **(C2)** describes maps out of a glued object by arrows e → h(e). Here
 ```
 L(h) := μ( X;  i₁ : E₁ → X,  m : (E₀, I ▸ X),  m|₁ ≡ h ; i₁,  and Inv of the square of m at the universal vertical arrow of E₀ )
 ```
@@ -528,7 +532,7 @@ Proved from (DESC), (DESC-maps) (above, so from (effective)), the telescope of �
 
 No rule or derivation may use these.
 - **Not wanted:** tests at a generic point ⊤ → W ((GLB), (EQ-pt), (INV-pt), Lemma GM, Theorem C); Lemmas D⁺, D⁻. Over the core, (EQ-pt) is (E′), and (INV-pt) follows from it (§8).
-- **Not needed by the first list of wanted results:** the graded target clause of `mix`, and use_k at a gap that is not the last for k ≥ 2 (a derivation of the second, unread: `notes/groupoid-on-the-right.md` §9). Two results of the literature list use them (`notes/wanted-results-literature-compared.md` §2.2).
+- **Not needed by the first list of wanted results:** the graded target clause of `mix`, and use_k at a gap that is not the last for k ≥ 2 (a derivation of the second, unread: `notes/groupoid-on-the-right.md` §9). One result of the literature list uses the second, that C/A is an n-category when C is (`notes/wanted-results-literature-compared.md` §2.2).
 
 ### First and last structures (ch. 9 §9.3, `notes/ad-hoc-primitives.md` §2.3)
 
@@ -543,6 +547,11 @@ No rule or derivation may use these.
 ```
   f|_{Dᵏ} is the restriction of f to the cells of Dᵏ. Its components at a cell are moved by one coherence along the components at its two ends. Here a₁ ⊗ … ⊗ aₙ is the total cell, of dimension Σ dim aᵢ, of the tree with the vertices a₁, …, aₙ, which have no inputs, under one vertex for the universal multimap (⟦Θ₁⟧, …, ⟦Θₙ⟧ ▸ ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧). It is a coherence of the operation case. Ξ is a finite list of cells as in *Diagrams as inputs* (§6), in an order by dimension, and SC checks that these cells are a structure of it. For Θ₁ = Θ₂ = D¹, Ξ is a square with a lax cell in it. So a multimap (X⃗, ⟦Θ₁⟧, …, ⟦Θₙ⟧, Y⃗ ▸ A) is the same as a Ξ-diagram in the multimaps (X⃗, –, Y⃗ ▸ A) (`notes/tensor-as-lift.md`). This is the form to use in proofs. *Proof idea:* ⟦Dʲ⁺¹⟧ is ⟦Dʲ⟧ ⊗ I with its two ends collapsed, so (shape) at j and (arrow) at j give (shape) at j + 1. The disks and I then give all pasting contexts by gluing.
   *The other side of I.* (arrow) is about a cell in the gap before I. For s, t : (X⃗, I, Y⃗ ▸ A) and c : s → t in the gap after I, (arrow) at j = 0 makes c a multimap M : (X⃗, I, I, Y⃗ ▸ A). Read again at the first I, M is an arrow between multimaps with the input I, in the gap before it, and (arrow) at j = 1 applies. So c is the same as c[0], c[1] and a cell c[i] : c[0] ; t[i] → s[i] ; c[1], the transposed square, and the same for higher cells (`notes/reviews/self-duality-new-rules-check-2026-12-23.md`, A2).
+- **Entries from a pullback along a fibration** (`notes/extension-by-comma.md` §2; read in `notes/reviews/extension-by-comma-check-2026-12-23.md`). Let N → P be a cocartesian fibration, x : X → P, and t : N ↓ X → N ×_P X the transport, (a, b, r) ↦ (r_!(a), b). It is left adjoint to η : (a, b) ↦ (a, b, 1), with unit u : 1 → t ; η made of the lifts, and η ; t ≡ 1.
+```
+(ext)      e : (K⃗, N ↓ X, K⃗′ ▸ T),   Inv(u ▹ e)          ⟹   e₀ : (K⃗, N ×_P X, K⃗′ ▸ T),   t ; e₀ ≡ e,   and e₀ is unique
+```
+  So a last signature may have entries with the source N ×_P X. An operation e₀ stands for e with the entries of Inv(u ▹ e). A cell r₀ between such multimaps stands for a cell r between the composites with t, with the inverse of the interchange cell of u and r. For cartesian fibrations the same holds with X ↓ N and reversed cells.
 - **Structures in multimaps** (`notes/morphisms-by-contraction.md` §7; with their comparison cells, `notes/reviews/kernel-assumptions-sections-1-2-check-2026-12-23.md` §2). Let Δ be first, unbased, with one carrier, every target X and every source over Γ. A structure σ of Δ in the multimaps (L, –, R ▸ A) gives [σ] : (L, U, R ▸ A), unique up to ≡: curry σ to a structure on L\A/R, lift and evaluate. This covers diagrams as inputs, and ⟦D⁰⟧ is the case of one point. Let Δ be a cone in which no source is an extension X.N. A structure on a list W₁, …, Wₙ gives [σ] : (W₁, …, Wₙ ▸ U), unique up to ≡: it is a structure on the tensor of the list.
 - **Naturality of terms.** T(h) is defined as S(h) was in §6. Let c be a term over Γ, Δ and h : σ → τ.
 ```

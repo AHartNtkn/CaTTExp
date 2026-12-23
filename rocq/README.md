@@ -71,6 +71,8 @@ Hence `gray_dual_wf_tm` and `gray_dual_wf_ty`: D preserves Gray typing, meaning 
 
 `Kernel/Ind.v` has (CYL-ind), induction on invertible cylinders (spec 03 §3.9), at one entry of the parameter telescope: `ind` and its computation cell, for an entry of any dimension, with or without the marks inv and ps on the entry. It is a former of `Kernel/Names.v`, so substitution, conservativity of definitions and the decision of typing cover it. A is a type of cells only; the uses at mark judgments, (S-conj) among them, are not covered, and an entry marked by a user scheme is refused. That the rule at one entry gives the rule for every telescope without entries marked by a user scheme is argued on paper (`notes/cylinder-induction.md` §1.1). `Kernel/IndExamples.v` derives from it, without (DES), the inverse of an inv cell with both cancellation cells, the inv cell f⁻ ⇒ g⁻ for an inv cell f ⇒ g between inv 1-cells, and the action of W ⊗ Dᵏ.
 
+`CylinderMoves.v` checks the argument that the rule at one entry gives the rule for every telescope (`notes/cylinder-induction.md` §1.1, Lemma 0 and Proposition 0). It takes the rule and its computation cell as an interface over arbitrary Rocq types and does not use Rocq's equality. It is not a derivation in the syntax of `Kernel/`, and marks are not in it. No axioms.
+
 `Descent/TelescopeFibre.v` proves the main step of Lemma T in `notes/truncation-descent-derivation.md`: the fibre of a telescope is the telescope of the fibres. Unlike the rest of the project it uses axioms, all listed in its header: function extensionality, and the coequaliser of an endomap as a higher inductive type with descent. It is synthetic and does not refer to the kernel.
 
 ## Parity export

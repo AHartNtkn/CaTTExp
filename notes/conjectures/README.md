@@ -38,8 +38,6 @@ Questions and answers that we no longer use, and prompts that were never sent, a
 Owners and status of the follow-up work these problems leave are tracked in `notes/open-issues.md`.
 
 
-- **Draft 2026-12-23, to be read by a second person before it is called ready (filed by "Check the strict inner interchange proof"):**
-  - [From opetopic structures to homotopy-coherent algebras](outbox/opetopic-structures-to-coherent-algebras.md) (S125, row H3). The missing step is a Segal family from an opetopic one.
 - **Answered 2026-12-23, checked (filed by "Ask researchers for the smallest kernel"):**
   - [The smallest uniform type theory](answered/smallest-uniform-type-theory-prompt-2026-12-23.md) (S112). The [answer](answered/smallest-uniform-type-theory-answer-2026-12-23.md) is a dependent type theory of small spaces beside rules for Cat_ω. Its main rules are sound. Canonicity is false for the rules as written, since the naturality rule has no law at the identity ([check](../reviews/smallest-type-theory-answer-math-check-2026-12-23.md)). It is not smaller than our kernel, and ⋆ is a universe in it ([comparison](../smallest-type-theory-comparison.md)). Follow-ups: S115. Prompt retired.
   - [What the kernel can stop assuming](answered/kernel-assumptions-2026-12-23.md): smaller premises for (unit), the extra inputs and (nat). Judged in [smaller-premises.md](../smaller-premises.md); being checked.

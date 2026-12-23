@@ -163,6 +163,8 @@ This is about one object at a time, which is all the kernel can say. The groupal
 
 ## 6. The rows that stay unknown
 
+*Later the same day:* B26, D5, D8, E11 and E15 are derived in [`filtered-colimits-finality-lax-adjoints.md`](filtered-colimits-finality-lax-adjoints.md), and what this section says of B33 is corrected there (§6). The table is the state before that.
+
 | Row | What I have | What is missing |
 |---|---|---|
 | B26, filtered colimits commute with finite limits | For families of groupoids over J the colimit is the localised total object. So the claim is that \|E ×_G H\| → \|E\| ×_{\|G\|} \|H\| is invertible for families over a filtered J | that for a point g of G over j the fibre of \|E\| → \|G\| is the localisation of E pulled back along j ↓ J → G. This is Theorem B for J filtered, so A18 should come first. Ind(C) needs a universe |

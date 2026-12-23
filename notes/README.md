@@ -30,6 +30,8 @@ Read in this order. The first five are the present rules and what follows from t
 8. [directed-classifier.md](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies, against the present rules (E28; checked).
 9. [equivalences-without-directed-descent.md](equivalences-without-directed-descent.md): full faithfulness and maps of fibrations tested on objects, and which wanted rows still need directed descent (S115, S109; read).
 
+- [objects-from-homs.md](objects-from-homs.md): a sub-object with chosen arrows (Theorem A, and A_k for chosen k-cells) is derived from (img) and descent by the staged construction of the directed classifier; relations, bimodules and 1-categorical spans follow; the realisation of a Segal family is reduced to two lemmas (S125 D; unread).
+
 - [truncated-families-glue.md](truncated-families-glue.md): (DESC-tr) is derived (Theorem 4), and gluing preserves truncation, over every base at ≡ and over the cylinder (S108; unread).
 
 - [shape-form-metatheory.md](shape-form-metatheory.md): Theorem S and the Theorem R, T5 and canonicity rows for (pairs), the shape form of arrows into a limit; they apply once the sheet adopts it (read).
@@ -115,7 +117,8 @@ Read in this order. The first five are the present rules and what follows from t
 - [product-comparison.md](product-comparison.md): **(C1′), that a product is a tensor with its mixed cells inverted, is independent of the other rules**, but the case A × D¹, which natural transformations use, is a theorem; what is lost without the rule (S106, S109; checked).
 - [wanted-rows-second-batch.md](wanted-rows-second-batch.md): **one-object categories BM, coverings, the connected–truncated factorisation, opposite categories as objects**, Freudenthal and πₙ(Sⁿ) ≃ ℤ, derived (S106; checked).
 - [blakers-massey-and-pi4.md](blakers-massey-and-pi4.md): **Blakers–Massey for any stable factorisation, π₄(S³) ≃ ℤ/2, and stabilisation for groupoids,** from descent at ≡ and first structures, without a universe; the rows of S125 that stay unknown (unread).
-- [whitehead-and-cells.md](whitehead-and-cells.md): Whitehead's theorem without truncation is not derivable (ω-categories in the topos of parametrised spectra), and it and (cells) are independent of each other (unread).
+- [filtered-colimits-finality-lax-adjoints.md](filtered-colimits-finality-lax-adjoints.md): filtered colimits commute with finite limits, finality for lax and marked colimits, adjoints of lax transformations, recognition of n-fold loop objects; what is left of S125 item H (unread).
+- [whitehead-and-cells.md](whitehead-and-cells.md): Whitehead's theorem without truncation is not derivable (ω-categories in the topos of parametrised spectra), and it and (cells) are independent of each other. Read.
 - [ad-hoc-primitives.md](ad-hoc-primitives.md): what is in the kernel because "no finite list can say it", because a list grew, or because another rule had to mention it, with what happens to each (S105).
 - [full-by-image.md](full-by-image.md): full sub-objects as full images of a family of objects, an initial model with one operation of fixed arity, in place of FULL (S105; proposal, unchecked).
 - [ind-without-marks.md](ind-without-marks.md): the induction rule for the cell type t ≡ u, for every form of its type, and which basic rules it needs (S101; argued, checked once).
@@ -268,6 +271,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
 - [naturality-along-directed-cells.md](naturality-along-directed-cells.md): (nat) along a directed cell between morphisms is derived when all cells above some finite dimension are invertible, open without a bound; X ⊗ A is no counterexample (S111; argument level, read).
 - [decidability-new-kernel.md](decidability-new-kernel.md): decidability of checking and uniqueness of types for the kernel as of 2026-12-23, rule by rule, with six display repairs P1–P6 (S110; argument level, unchecked).
+- [`descent-four-variances.md`](descent-four-variances.md): the four variances of fibration are a sign and a side of ⊗. The kernel has both signs on its side; the mirror side is one question, not derived. Proposes (effective) for both sides (S125 G; unread).
 - [`descent-in-any-gap.md`](descent-in-any-gap.md): gluing along a cell in any gap, L ⊗ D¹ ⊗ R. Sound, derived for cellular R, missing only for variable R (the mirror); no finite datum for R ≠ ⊤.
 - [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).
 - [why-primitive.md](why-primitive.md): for each rule and clause of the kernel, a model that separates it, the open attempt to derive it, or that nobody has tried (E34; new results unchecked).

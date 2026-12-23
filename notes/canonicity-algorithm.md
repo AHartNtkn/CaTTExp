@@ -388,7 +388,7 @@ So s(m(a₁, …, aₙ)) reduces, without the inverse data l, by:
 1. the β of the recursor of ⊗ at m;
 2. the residual β, only when there are side inputs to curry away (at (D¹, D¹) with no sides it does not occur, §7.6.1);
 3. at each aᵢ, the β of (shape) at the generator, which by induction on dim aᵢ is the (arrow) β at i;
-4. coherence letters from the padding of proof notes §2 (operations, from (D², D¹) on, §7.6.2), and (coh′) transports, which enter only through the collapse of §4 there, from (D¹, D²) on.
+4. coherence letters from the padding of proof notes §2 (operations, from (D², D¹) on, §7.6.2), and (coh′) transports: face moves along β cells in every case from (D¹, D¹) on, and unit-cancellation transports, which enter only through the collapse of §4 there, from (D¹, D²) on (V-1).
 
 The value is e_a⃗, together with the coherence letters of the padding (E2).
 
@@ -578,11 +578,7 @@ tmap(μΔ′, h)          = [σ′_h] : μΔ′[A] → μΔ′[B],  where σ′_
 tmap(∀Δ′, h)          = [ρ′_h] : ∀Δ′[A] → ∀Δ′[B],  where ρ′_h is the Δ′[B]-structure with carrier ∀Δ′[A]
                           and entries υ′_e[A] ; tmap(T′_e, h), with the cell entries moved as for μ
 ```
-- *X.N (T6, since S122).* An extension X.N := N ×_P X occurs only as the source of a last entry, at the carrier X of that last signature, and never as a target T. Inside μΔ′ or ∀Δ′ it is read with that carrier held fixed, by the clause for Y. For the outer Δ itself, S⃗(h) at such a source needs one clause, which T6 asked for:
-  ```
-  tmap(X.N, h)  =  the pairing of the leg to N with (leg to X) ; h_X, over P, with the filler
-                   the pullback cell composed with h's component σ_p ≡ h_X ; τ_p at the entry X → P
-  ```
+- *X.N (T6; shortened after S126).* X.N is now a lax pullback, N ↓ X := ∀(W; a : W → N, b : W → X, r : a ; n → b ; x), or X ↓ N, along any n : N → P. That is a cone, with N fixed and the carrier X only in a target. So **it is the case ∀Δ′ above, and needs no clause of its own.** tmap(N ↓ X, h) is [ρ′_h], whose entries are a, b ; h_X, and r with its end b ; x moved along h's component x[A] ≡ h_X ; x[B] at the entry x : X → P. This is what the earlier special clause wrote out by hand. The old source N ×_P X, for a fibration, is the derived (ext) of sheet §11. An entry e₀ with that source is a body built from e and the transport t, so the evaluator reduces it through e, and no case for it is needed either.
   The places beside the carrier in a last entry are fixed objects K, where tmap is 1.
 - *Carriers over an object (S122).* In a first Δ′, a carrier declared over B has the map p and the cells o_d : d ; p ≡ w as entries that end in B, which is over Γ. In σ′_h they are moved like any cell entry, with tmap(B, h) = 1_B.
 - Δ′ need not be a cone (T1). In a stream ∀(W, hd : W → X, tl : W → W), tl's target W is read at the apex ∀Δ′[A], by the clause for Y.

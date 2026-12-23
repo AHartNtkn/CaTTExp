@@ -119,6 +119,7 @@ Semantically it is X ↦ X°, the dual of (∞,ω)-categories that reverses cell
 
    Hence two orbits. The orbit of ∅ contains even. The orbit of "all" contains {1}, odd, and {1} ∪ even. The kernel's Fib is ∅ and its D-image is "all", so both orbits are in the kernel.
    - The mirror images, op and co, give odd and even, so **no new variance**.
+   - *[Amended 2026-12-23 by `descent-four-variances.md` §1: op and co reverse ⊗, so they exchange lax and oplax cells and are not automorphisms of Cat_ω with lax cells. Over a 2-category the conclusion holds in the model through fibrewise °, which is not a kernel construction. Over bases of dimension ≥ 3 the mirror families are a new variance.]*
    - *Families contravariant in arrows and covariant in 2-cells,* such as c ↦ Hom(c, x), are J = {1}: D-type families with their fibres dualised. When the fibres lie in a small family, the dualisation is itself available, by the classifier (`wanted-rows-second-batch.md` §4, Cᵒᵖ). So presheaves with their own fibres are there.
 2. *Colimits lax in the other direction.* ⟦D¹⟧ ⊗ S and the oplax colimits built from it exist: ⊗ is a first structure, with pushouts. Their maps out are those of a colimit.
    - What is missing is **descent along them**: a family over ⟦D¹⟧ ⊗ S as two families with an oplax transformation.

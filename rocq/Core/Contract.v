@@ -24,7 +24,7 @@
    the variables of Δ that are left, in the order of Γ₀. They are stored because a
    term is read by recursion on its index (`read_tm`), and the row compares them
    with the contraction. That κ is a substitution from Γ₀ to Δ is a premise of the row. It
-   holds exactly when Γ₀ is Δ after contraction (`premise_iff` in Core/ContractPremise.v), so
+   holds exactly when Γ₀ is a context and is Δ after contraction (`premise_iff` in Core/ContractPremise.v), so
    the rule can be read without it. Substitution, the checkers
    and the certificates hold as for every table.
 

@@ -240,6 +240,7 @@ Core/CarrierData.v
 Core/StructuresGrpd.v
 Core/Kernel.v
 Core/KernelCells.v
+Core/KernelContraction.v
 Core/KernelPlanarExamples.v
 Core/StructuresGrpdExamples.v
 Core/CarrierDataExamples.v

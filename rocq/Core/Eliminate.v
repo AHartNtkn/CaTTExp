@@ -26,7 +26,7 @@ Proof. destruct t; try discriminate; intros _ h; cbn [tm_vars subst_tm weight] i
 
 Section Elimination.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis plain : plain_reads cell T.
 Local Notation refl_ := (refl_ cell).
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T).
 
@@ -334,7 +334,7 @@ Proof.
   destruct r as [[r _]|[[d [-> [hd _]]]|[d [-> vd]]]].
   - destruct (elim_solved k hk ek m hm) as (B & a & b & at' & _ & here). rewrite at_ in at'. injection at' as ->. destruct (linked_typed _ _ _ _ j) as [df]; [constructor; now constructor|].
     rewrite ek_ in here. destruct f as [|D0 A0 s0|h ix s0]; [discriminate r|inversion df|]. cbn [subst_tm] in here. symmetry in here. destruct (sphere_subst B k) as [p1 g1].
-    destruct (refl_typed_as cell T rows D _ _ _ _ _ B a b _ here ltac:(congruence) ltac:(congruence) df) as [<- ef]. exists B, a, a. split; [exact at_|]. split; [reflexivity|]. rewrite es, ef. apply refl_subst.
+    destruct (refl_typed_as cell T plain D _ _ _ _ _ B a b _ here ltac:(congruence) ltac:(congruence) df) as [<- ef]. exists B, a, a. split; [exact at_|]. split; [reflexivity|]. rewrite es, ef. apply refl_subst.
   - apply (solved_same s m d A at_ (linked_var_type _ _ _ _ at_ j) es). now apply (elim_solved s hs e).
   - exfalso. apply (none d (linked_var_type _ _ _ _ at_ j)); [exact (keep m d (lookup_below _ _ _ at_) vd (hk_chosen m hm))|]. apply (proj1 (proj2 (elim_scope s hs e)) m d (lookup_below _ _ _ at_)). rewrite vd. now left.
 Qed.

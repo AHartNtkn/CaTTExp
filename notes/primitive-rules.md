@@ -4,7 +4,7 @@
 
 **New here:**
 1. **(GLB) on the left parameter is derivable** (§2), from (tr-lift), (G-abs) and one certificate. If (CONN) is kept, no form of (GLB) is left in the kernel.
-2. **(A1) follows from (a′)** (§3). So one of the two goes.
+2. **(A1) follows from (a′)**, and (a′) from (A1) with (CEN) (§3). So one of the two goes: (a′).
 3. **(G-abs) does not follow from the rules without (tr-lift) at general χ:** a model separates them (§4). With that rule the question stays open.
 
 ## 1. The list
@@ -33,8 +33,8 @@
 | rules at v = − | unknown | `kernel-duality.md`. D is a symmetry of the rules, but that a rule at v = − follows from v = + is not known |
 | multimaps, planar substitution, (SLOT-coh) | independent | Theorem N of `chapter8-brep.md`: no unary statement gives A\C |
 | (SLOT-coh⊗) | removable | with Claim H (S96) |
-| **(A1)** | **derivable from (a′)** | §3 |
-| (a′) | derivable, from (CEN) | `residual-beta-gap.md` §3.4. Whether that derivation reads (A1) decides which of the two stays |
+| **(A1)** | independent, unless (a′) is primitive | §3 |
+| (a′) | derivable, from (CEN) and (A1) | `residual-beta-gap.md` §3.4, §3 below |
 | (C1′) | unknown | it says that × is a localisation of ⊗. C2 over a point is the same statement. Its first case, W = ⟦D¹⟧, is the smallest open one |
 
 ## 2. (GLB) on the left parameter
@@ -80,7 +80,11 @@ I is the unit, with u : ( ▸ I), and tt : ( ▸ ⊤) is the image of u under I 
 2. Put r := c ∘ (1, 0) : (I, ⊤ ▸ I) and s := r ∘ (u, 1_⊤) : ⊤ → I. Then s ∘ tt ≅ c ∘ (u, 0 ∘ tt) ≅ u.
 3. I → ⊤ → I sends u to u, so it is ≅ 1_I, by the uniqueness of the initial model I. ⊤ → I → ⊤ is ≅ 1, since ⊤ is terminal. ∎
 
-So (A1) is not a separate assumption beside (a′). In words: if arrows between maps are maps out of a cylinder, then an input ⊤ can be discarded, and so ⊤ is the unit. If (a′) is itself derived with the help of (A1), then (A1) stays and (a′) goes.
+So (A1) is not a separate assumption beside (a′). In words: if arrows between maps are maps out of a cylinder, then an input ⊤ can be discarded, and so ⊤ is the unit.
+
+**Which one stays: (A1).** The derivation of (a′) from (CEN) uses (A1). It builds the inverse of κ_n from a map ⟦Dⁿ⟧ → L\\C, by INIT. The data of ⟦Dⁿ⟧ are points ⊤ → X, so INIT asks for (L, ⊤ ▸ C) where a map (L ▸ C) is given. That is the unit row at ⊤. So with (CEN), (a′) goes and (A1) stays, and one cannot remove both this way.
+
+*(A1) alone is a real assumption.* Take families of ω-categories indexed by a non-trivial discrete monoid M, with the Day convolution of the Gray tensor. The unit is concentrated at the neutral element, and ⊤ is not. With shapes built on the unit, the closed structure and its coherences hold, and (A1) fails.
 
 ## 4. A model that separates (G-abs)
 
@@ -116,7 +120,6 @@ So FULL is not known to be derivable. The question left is one statement about p
 | A reader for §§2–4 | requested from the coordinator |
 | (G-abs) given (tr-lift) at every χ | this thread |
 | (GLB) and (CONN): one change of the spec once §2 and `connection-marks.md` are read | "Derive groupoid marks from the core" |
-| Whether (CEN)'s derivation of (a′) reads (A1) | this thread |
 | C2(⟦D¹⟧) from the rules, which would remove (DESC-univ) | "Extend classifiers and fibration colimits" (S59), proposed |
 | (FULL-mark) for a full image; (EQ-pt) without FULL | this thread |
 | (C1′) at W = ⟦D¹⟧ | this thread |

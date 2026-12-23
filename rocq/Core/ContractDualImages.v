@@ -3,7 +3,7 @@
    so where a comparison cell is needed the other way round it is turned by
    induction (Core/InductionEvery.v). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractShapes Core.InductionEvery Core.ContractDual Core.ContractDualSide Core.ContractDualRow Core.ContractDualCells.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractStrict Core.ContractDeep Core.ContractShapes Core.InductionEvery Core.ContractDual Core.ContractDualSide Core.ContractDualRow Core.ContractDualCells.
 Import ListNotations.
 
 Ltac subs L := cbn [subst_ty subst_tm sub_lookup sub_len]; rewrite ?L; decide_eqs.
@@ -28,6 +28,17 @@ Local Notation D_sub := (map_sub dual). Local Notation D_data := (map_data dual)
 
 Local Notation mixed_ty := (mixed_ty cell same). Local Notation mixed_tm := (mixed_tm cell same). Local Notation mixed_ctx := (mixed_ctx cell same). Local Notation mixed_sub := (mixed_sub cell same).
 
+(* The tables these images are proved at: the plain rows are read back as the
+   globular ones at a lax or strict test of heads ([reads], as in
+   Core/ContractDualSide.v), the globular rows are rows of the table at the deep
+   indices ([writes], as `kernel_globular` gives), and the row of a plain former
+   has the Δ and A of its index ([row_parts]). *)
+Section Read.
+Context (strict : bool).
+Hypothesis reads : forall ix r, negb strict || wm_data cell same strict ix = true -> term_rows K T (cell plain_name) ix = Some r -> coh_rows cell same plain_name ix = Some r.
+Hypothesis writes : forall c ix r, coh_rows cell same c ix = Some r -> deep_index cell same c ix = true -> term_rows K T (cell c) ix = Some r.
+Hypothesis row_parts : forall ix r, term_rows K T (cell plain_name) ix = Some r -> arity r = arity_of ix /\ result r = result_of ix.
+
 
 (* c : a ≡ b gives b ≡ a. *)
 Lemma turn_ok G A a b c : ok_ctx G -> ok_ty G A -> last_gaps A = true -> ok_tm G a A -> ok_tm G b A -> ok_tm G c (eqv A a b) -> ok_tm G (turn_cell cell A a b c) (eqv A b a).
@@ -45,7 +56,7 @@ Proof.
   assert (into : ok_sub G (sub_extend (boundary A) a) P) by (constructor; [exact args|fold H; now rewrite back_]).
   assert (sH : subst_ty H (sub_extend (boundary A) a) = A) by (rewrite (proj1 unused) by (now rewrite L); exact back_).
   assert (sv : subst_tm (var n) (sub_extend (boundary A) a) = a) by (cbn [subst_tm]; now apply sub_last).
-  pose proof (J_ok cell T (has_rows cell T rows) name_refl P H (var n) (eqv H (var (S n)) (var n)) wd th tv eq_refl dM (eq_trans (last_generic A) lA) (eq_trans (last_generic A) lA) G (sub_extend (boundary A) a) (refl_ A a) b c into) as j.
+  pose proof (J_ok cell T writes name_refl P H (var n) (eqv H (var (S n)) (var n)) wd th tv eq_refl dM (eq_trans (last_generic A) lA) (eq_trans (last_generic A) lA) G (sub_extend (boundary A) a) (refl_ A a) b c into) as j.
   rewrite sH, sv in j. unfold J in j.
   assert (base : subst_ty (at_refl cell P H (var n) (eqv H (var (S n)) (var n))) (sub_extend (boundary A) a) = eqv A a a).
   { assert (inH' : ty_in (S n) H = true) by (refine (proj1 (in_more n _ _) _ inH); lia). assert (inH2 : ty_in (S (S n)) H = true) by (refine (proj1 (in_more n _ _) _ inH); lia).
@@ -53,7 +64,7 @@ Proof.
     { unfold at_refl. rewrite LP. set (i := ids (S n)). assert (li : sub_len i = S n) by apply ids_len. cbn [subst_ty]. rewrite !(proj1 unused) by (cbn [sub_len]; rewrite li; assumption). unfold i at 1. rewrite (proj1 (subst_ids _)).
       f_equal; cbn [subst_tm]; [rewrite sub_before by (cbn [sub_len]; lia); now apply sub_last|]. rewrite !sub_before by (cbn [sub_len]; lia). unfold i. cbn [ids]. apply sub_last, ids_len. }
     rewrite e. cbn [subst_ty]. now rewrite sH, sv. }
-  rewrite base in j. specialize (j (refl_ok cell T (has_rows cell T rows) name_refl G A a wG dA lA da) db dc).
+  rewrite base in j. specialize (j (refl_ok cell T writes name_refl G A a wG dA lA da) db dc).
   assert (res : subst_ty (eqv H (var (S n)) (var n)) (sub_extend (sub_extend (sub_extend (boundary A) a) b) c) = eqv A b a).
   { cbn [subst_ty subst_tm]. rewrite !(proj1 unused H) by (cbn [sub_len]; rewrite L; first [exact inH|refine (proj1 (in_more n _ _) _ inH); lia]). rewrite back_. subs L. reflexivity. }
   rewrite res in j. exact j.
@@ -73,7 +84,7 @@ Lemma then_shape_ : forall A, all_arrows A = true -> let n := len (@poles K A) i
 Proof. destruct sides as [-> [-> ->]]. exact Side.then_shape. Qed.
 Lemma ty_arr_dual A t u : D_ty (arr A t u) = if back (dim A) then arr (D_ty A) (D_tm u) (D_tm t) else arr (D_ty A) (D_tm t) (D_tm u). Proof. reflexivity. Qed.
 Definition swapped (G : Ty K) (co : bool) : Tm K := eqv_dual cell co G (D_ty G).
-Theorem eqv_image co G r : coh_rows cell same (eqv_name co) (d_ty G d_nil) = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
+Theorem eqv_image_w co G r : coh_rows cell same (eqv_name co) (d_ty G d_nil) = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell (eqv_name co)) (d_ty G d_nil) (D_data (d_ty G d_nil)) = Some (len (arity r), swapped G co)) * ok_tm (D_ctx (arity r)) (swapped G co) (D_ty (result r)).
 Proof.
   intros found all all'. unfold coh_rows in found. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found. set (n := len (poles G)) in *. destruct (eqb_ty K same (generic G) G && has_arrows G) eqn:e; [|discriminate]. apply andb_true_iff in e as [g shape].
@@ -111,9 +122,9 @@ Proof.
   destruct data as [s1 [s2 [l [r0 [[[[e d1] d2] d3] d4]]]]]. cbn zeta in e. rewrite (e co). set (args := data_sub DG x y (var (n + 2)) s1 s2 l r0) in *.
   assert (dx : ok_tm X x DG) by (unfold x; now destruct (back _)). assert (dy : ok_tm X y DG) by (unfold y; now destruct (back _)).
   assert (dt : ok_tm X (var (n + 2)) (arr DG x y)) by (unfold x, y; now destruct (back _)).
-  assert (main := eqv_of_ok cell T (has_rows cell T rows) name_refl unit_shape_ then_shape_ X DG x y (var (n + 2)) s1 s2 l r0 shape' tDG dx dy dt d1 d2 d3 d4). fold args in main.
+  assert (main := eqv_of_ok cell T writes name_refl unit_shape_ then_shape_ X DG x y (var (n + 2)) s1 s2 l r0 shape' tDG dx dy dt d1 d2 d3 d4). fold args in main.
   destruct co.
-  - pose proof (eqv_arrow_ok cell T (has_rows cell T rows) name_refl unit_shape_ then_shape_ X DG x y (var (n + 2)) s1 s2 l r0 shape' tDG dx dy dt d1 d2 d3 d4 (refl_any cell T (has_rows cell T rows) name_refl X DG tDG lDG)) as comp. fold args in comp.
+  - pose proof (eqv_arrow_ok cell T writes name_refl unit_shape_ then_shape_ X DG x y (var (n + 2)) s1 s2 l r0 shape' tDG dx dy dt d1 d2 d3 d4 (refl_any cell T writes name_refl X DG tDG lDG)) as comp. fold args in comp.
     assert (settled : fine (arrow_of G (var n) (var (n + 1)) (former (cell (eqv_name false)) (d_ty G d_nil) (ids (n + 7))))) by (rewrite res in tr; inversion tr; subst; eapply (typed_fine T sides); eassumption).
     assert (image : D_tm (former (cell (eqv_name false)) (d_ty G d_nil) (ids (n + 7))) = eqv_of cell DG args).
     { rewrite step_former, im, map_ids. cbn [put_tm]. rewrite ids_len, Nat.eqb_refl. cbn [andb]. rewrite (proj1 (proj2 (subst_ids _))), (e false). pose proof (tm_scope K T _ _ _ main) as inside. unfold X in inside. rewrite map_len, len_ in inside. now rewrite inside. }
@@ -124,13 +135,12 @@ Proof.
 Qed.
 
 (* The second form: the dual of the pattern is a coherence, and it is the pattern of the image. *)
-Lemma pattern_form P b B : ok_tm P b B -> is_pattern cell same P b = true -> {ix & {s | D_tm b = former (cell plain_name) ix s}}.
+Lemma pattern_form P b B : ok_tm P b B -> is_pattern cell same P b = true -> wm_tm cell same strict b = true -> {ix & {s | D_tm b = former (cell plain_name) ix s}}.
 Proof.
-  intros d pat.
+  intros d pat wb.
   assert (there : exists ix s, D_tm b = former (cell plain_name) ix s).
   { destruct b as [| |k ix s]; try discriminate pat. cbn [is_pattern] in pat. apply andb_true_iff in pat as [k1 s1]. apply (eqb_sound K same (same_name_sound K T)) in s1.
-    assert (mb : mixed_tm (former k ix s) = true) by (change (is_plain cell same k && mixed_sub s = true); rewrite k1, s1; apply (ContractShapes.mixed_ids cell T)).
-    pose proof (typed_good_tm cell T rows name_refl sides terms _ _ _ d mb) as good. clear d.
+    pose proof (typed_wm_tm cell T name_refl sides terms strict reads _ _ _ d wb) as good. clear d.
     destruct ix as [|D ls [| |A [|G0 ms [| |A0 [| | | |keep d]| |]| | |]| |]| | |]; try (now destruct good).
     destruct good as [-> [-> [-> [-> [pA [[row pf] [dc [gA0 [L gq]]]]]]]]]. change (d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil))))) with (index D A G0 A0 keep) in *. set (ix := index D A G0 A0 keep) in *.
     destruct (refl_shape cell T ix) eqn:e1; [|destruct (arrow_shape cell T ix) eqn:e2].
@@ -150,10 +160,10 @@ Proof.
   destruct (full_contraction cell D) as [[[G k] l]|]; [|discriminate]. destruct (_ && _); [|discriminate]. injection found as <-. now split.
 Qed.
 (* A pattern of this table is a coherence of the globular rule, whose types are in the last gap *)
-Lemma pattern_last P b B : ok_tm P b B -> is_pattern cell same P b = true -> last_gaps B = true.
+Lemma pattern_last P b B : ok_tm P b B -> is_pattern cell same P b = true -> wm_tm cell same strict b = true -> last_gaps B = true.
 Proof.
-  intros d pat. destruct b as [| |c ix s]; try discriminate pat. unfold is_pattern, is_plain in pat. apply andb_true_iff in pat as [pat _]. apply (same_name_sound K T) in pat. subst c.
-  inversion d as [| |? ? ? r ? found _ _]; subst. rewrite rows in found. rewrite last_subst. unfold coh_rows in found.
+  intros d pat wb. destruct b as [| |c ix s]; try discriminate pat. change (is_plain cell same c && (wm_sub cell same strict s && (negb strict || wm_data cell same strict ix)) = true) in wb. apply andb_true_iff in wb as [_ wb]. apply andb_true_iff in wb as [_ hd]. unfold is_pattern, is_plain in pat. apply andb_true_iff in pat as [pat _]. apply (same_name_sound K T) in pat. subst c.
+  inversion d as [| |? ? ? r ? found _ _]; subst. apply (reads _ _ hd) in found. rewrite last_subst. unfold coh_rows in found.
   destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found. cbn [coh_rows_with] in found. destruct (full_contraction cell D) as [[[G k] l]|]; [|discriminate]. destruct (_ && _) eqn:tests; [|discriminate]. injection found as <-. cbn [result].
   apply andb_true_iff in tests as [_ tests]. apply andb_true_iff in tests as [_ tests]. apply andb_true_iff in tests as [e tests]. apply (eqb_sound K same (same_name_sound K T)) in e.
   do 5 (apply andb_true_iff in tests as [_ tests]). unfold side in tests. apply andb_true_iff in tests as [l_ _]. now rewrite <- e, last_subst in l_.
@@ -166,10 +176,17 @@ Proof.
   assert (not_star : eqb_ty K same A star = false) by (now destruct A). now rewrite not_star, lA.
 Qed.
 
-Theorem via_image co ix r : coh_rows cell same (via_name co) ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
+(* The pattern of an index of the second form *)
+Definition via_pattern (ix : Data K) : Tm K := match ix with d_ctx _ _ (d_ty _ (d_ctx _ _ (d_ctx _ _ (d_ty _ (d_tm b _))))) => b | _ => var 0 end.
+Lemma pattern_mixed P b : is_pattern cell same P b = true -> mixed_tm b = true.
+Proof.
+  destruct b as [| |k ix s]; try discriminate. cbn [is_pattern]. intros pat. apply andb_true_iff in pat as [k1 s1]. apply (eqb_sound K same (same_name_sound K T)) in s1.
+  change (is_plain cell same k && mixed_sub s = true). rewrite k1, s1. apply (ContractShapes.mixed_ids cell T).
+Qed.
+Theorem via_image_w co ix r : coh_rows cell same (via_name co) ix = Some r -> negb strict || wm_tm cell same strict (via_pattern ix) = true -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell (via_name co)) ix (D_data ix) = Some (len (arity r), via_dual cell co ix (D_data ix))) * ok_tm (D_ctx (arity r)) (via_dual cell co ix (D_data ix)) (D_ty (result r)).
 Proof.
-  intros found all all'.
+  intros found hb all all'.
   assert (get : {D & {ls & {A & {G0 & {P & {B & {b & {q | ix = via_ix D ls A G0 P B b q}}}}}}}}).
   { destruct ix as [|D ls [| |A [|G0 [|? ?] [|P [|? ?] [| |B [| | |b [| | | |q [| | | |]]|]| |]| | |]| | |]| |]| | |]; try (exfalso; discriminate found). now exists D, ls, A, G0, P, B, b, q. }
   destruct get as [D [ls [A [G0 [P [B [b [q ->]]]]]]]].
@@ -184,13 +201,14 @@ Proof.
     inversion all' as [|? ? _ b2]; subst. inversion b2 as [|? ? q1 b3]; subst. inversion b3 as [|? ? q2 b4]; subst. inversion b4 as [|? ? q3 b5]; subst. inversion b5 as [|? ? q4 _]; subst. inversion q1; subst. inversion q2; subst. inversion q3; subst. inversion q4; subst. repeat split; assumption. }
   destruct parts_ as [[[[[[[[[[[wD' tA'] wG'] dk] dk'] dq'] wP'] db'] db] tA] wG] dq].
   pose proof (contraction_dual cell T name_refl sides name_of name_of_cell terms solid_terms _ D G0 k l c (typed_all_fine T sides _ _ _ dk)) as c'.
-  assert (lA : last_gaps A = true) by (rewrite <- (last_subst A k), t2, last_subst; exact (pattern_last P b B db pat)).
-  destruct (pattern_form P b B db pat) as [ixb [s eb]]. rewrite eb in db'.
+  assert (wb : wm_tm cell same strict b = true) by (destruct strict; [exact hb|rewrite (proj1 (proj2 (wm_lax cell same false eq_refl))); now apply (pattern_mixed P)]).
+  assert (lA : last_gaps A = true) by (rewrite <- (last_subst A k), t2, last_subst; exact (pattern_last P b B db pat wb)).
+  destruct (pattern_form P b B db pat wb) as [ixb [s eb]]. rewrite eb in db'.
   set (P1 := arity_of ixb). set (B1 := result_of ixb). set (q1 := compose s (D_sub q)). set (b1 := former (cell plain_name) ixb (ids (len P1))).
   assert (pat1 : (ok_ctx P1 * ok_tm P1 b1 B1 * ok_sub (D_ctx P) s P1 * (D_ty B = subst_ty B1 s))%type).
-  { inversion db' as [| |? ? ? rb ? fb allb argb]; subst. rewrite rows in fb. destruct (plain_row_parts _ _ fb) as [ea eR]. unfold P1, B1. rewrite <- ea, <- eR.
+  { inversion db' as [| |? ? ? rb ? fb allb argb]; subst. destruct (row_parts _ _ fb) as [ea eR]. unfold P1, B1. rewrite <- ea, <- eR.
     assert (w : ok_ctx (arity rb)) by (inversion allb as [|? ? one _]; subst; now inversion one). split; [split; [split|]|]; [exact w| |exact argb|reflexivity].
-    unfold b1, P1. rewrite <- ea. rewrite <- (proj1 (subst_ids (len (arity rb))) (result rb)). apply (ok_former K T _ _ _ _ _ (eq_trans (rows _ _) fb) allb). now apply (ids_into K T). }
+    unfold b1, P1. rewrite <- ea. rewrite <- (proj1 (subst_ids (len (arity rb))) (result rb)). apply (ok_former K T _ _ _ _ _ fb allb). now apply (ids_into K T). }
   destruct pat1 as [[[wP1 db1] ds] eB].
   assert (dq1 : ok_sub (D_ctx G0) q1 P1) by (apply (sub_subst K T (D_ctx P)); [exact dq'|now apply (ctx_scope K T)|exact ds|now apply (ctx_scope K T)]).
   assert (types_eq : subst_ty (D_ty A) (D_sub k) = subst_ty B1 q1).
@@ -204,7 +222,7 @@ Proof.
   pose proof (fun co => via_row co _ _ _ _ _ _ _ _ _ _ c' types_eq sA1 lA1 pat1) as row'. fold iv in row'.
   assert (good : ok_all K T [is_ty (D_ctx D) (D_ty A); is_sub (D_ctx G0) (D_sub k) (D_ctx D); is_sub (D_ctx G0) q1 P1; is_tm P1 b1 B1]) by (repeat constructor; assumption).
   assert (first_ : ok_tm (D_ctx D) (former (cell (via_name false)) iv (ids (len (D_ctx D)))) (D_ty A)).
-  { eapply (by_row T); [rewrite rows; exact (row' false)|exact tA'|exact wD'|exact good|now apply (ids_into K T)|apply subst_ids]. }
+  { eapply (by_row T); [exact (writes _ _ _ (row' false) eq_refl)|exact tA'|exact wD'|exact good|now apply (ids_into K T)|apply subst_ids]. }
   assert (data : D_data ix = d_ctx (D_ctx D) ls (d_ty (D_ty A) (d_ctx (D_ctx G0) [] (d_ctx (D_ctx P) [] (d_ty (D_ty B) (d_tm (former (cell plain_name) ixb s) (d_sub (D_sub q) d_nil))))))) by (rewrite <- eb; reflexivity).
   assert (value : forall co, via_dual cell co ix (D_data ix) = if co then turn_cell cell (subst_ty (D_ty A) (D_sub k)) (former (cell (via_name false)) iv (D_sub k)) (subst_tm b1 q1) (former (cell (via_name true)) iv (ids (len (D_ctx G0)))) else former (cell (via_name false)) iv (ids (len (D_ctx D)))).
   { intros co'. rewrite data. unfold ix, via_ix, via_dual. rewrite c'. reflexivity. }
@@ -215,10 +233,10 @@ Proof.
   destruct co; [|rewrite <- er; exact first_].
   assert (dk2 : ok_ty (D_ctx G0) (subst_ty (D_ty A) (D_sub k))) by (apply (ty_subst K T (D_ctx D)); [exact dk'|now apply (ctx_scope K T)|exact tA']).
   assert (one_ : ok_tm (D_ctx G0) (former (cell (via_name false)) iv (D_sub k)) (subst_ty (D_ty A) (D_sub k))).
-  { eapply (by_row T); [rewrite rows; exact (row' false)|exact tA'|exact wD'|exact good|exact dk'|reflexivity]. }
+  { eapply (by_row T); [exact (writes _ _ _ (row' false) eq_refl)|exact tA'|exact wD'|exact good|exact dk'|reflexivity]. }
   assert (two_ : ok_tm (D_ctx G0) (subst_tm b1 q1) (subst_ty (D_ty A) (D_sub k))) by (rewrite types_eq; apply (tm_subst K T P1); [exact dq1|now apply (ctx_scope K T)|exact db1]).
   assert (comp : ok_tm (D_ctx G0) (former (cell (via_name true)) iv (ids (len (D_ctx G0)))) (eqv (subst_ty (D_ty A) (D_sub k)) (former (cell (via_name false)) iv (D_sub k)) (subst_tm b1 q1))).
-  { eapply (by_row T); [rewrite rows; exact (row' true)| |exact wG'|exact good|now apply (ids_into K T)|apply subst_ids]. cbn [arity result]. apply eqv_ok; [exact wG'|exact one_|exact two_]. }
+  { eapply (by_row T); [exact (writes _ _ _ (row' true) eq_refl)| |exact wG'|exact good|now apply (ids_into K T)|apply subst_ids]. cbn [arity result]. apply eqv_ok; [exact wG'|exact one_|exact two_]. }
   assert (goal_ : D_ty (result r) = eqv (subst_ty (D_ty A) (D_sub k)) (subst_tm b1 q1) (former (cell (via_name false)) iv (D_sub k))).
   { rewrite <- er. cbn [result]. rewrite step_eqv, map_subst. assert (up : back (dim (subst_ty A k)) = true) by (rewrite dim_subst; now destruct A). rewrite up. f_equal.
     - rewrite map_subst_tm, eb. unfold b1, q1. cbn [subst_tm]. f_equal. rewrite <- (sub_length T _ _ _ dq1). unfold q1. symmetry. apply compose_ids.
@@ -226,4 +244,14 @@ Proof.
       pose proof (tm_scope K T _ _ _ first_) as inside. rewrite !map_len in inside. rewrite !map_len, inside. cbn [subst_tm]. f_equal. rewrite <- (sub_length T _ _ _ dk), <- (map_sub_len dual). apply compose_ids. }
   rewrite goal_. apply turned_cell_ok; [assumption|rewrite ?last_subst, ?dual_last; solve_last|easy].
 Qed.
+End Read.
+(* At a table whose rows are the globular ones *)
+Lemma plain_parts_at_rows ix r : term_rows K T (cell plain_name) ix = Some r -> arity r = arity_of ix /\ result r = result_of ix.
+Proof. rewrite rows. apply plain_row_parts. Qed.
+Theorem eqv_image co G r : coh_rows cell same (eqv_name co) (d_ty G d_nil) = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
+  (dual_image cell T name_of terms (cell (eqv_name co)) (d_ty G d_nil) (D_data (d_ty G d_nil)) = Some (len (arity r), swapped G co)) * ok_tm (D_ctx (arity r)) (swapped G co) (D_ty (result r)).
+Proof. exact (eqv_image_w (has_rows cell T rows) co G r). Qed.
+Theorem via_image co ix r : coh_rows cell same (via_name co) ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
+  (dual_image cell T name_of terms (cell (via_name co)) ix (D_data ix) = Some (len (arity r), via_dual cell co ix (D_data ix))) * ok_tm (D_ctx (arity r)) (via_dual cell co ix (D_data ix)) (D_ty (result r)).
+Proof. intros found. exact (via_image_w false (reads_rows cell T rows) (has_rows cell T rows) plain_parts_at_rows co ix r found eq_refl). Qed.
 End Images.

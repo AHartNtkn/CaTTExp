@@ -29,6 +29,9 @@ pub struct Elab {
     /// `via` declarations whose contracted context was permuted: the order used
     pub gcoh_orders: HashMap<String, Vec<String>>,
     item_note: Option<String>,
+    /// names of `lim`-target cell entries that stand for other entries and
+    /// name no term here: the message to give at a use
+    notation: HashMap<String, String>,
     pub defs: HashMap<String, Def>,
     scopes: Vec<HashMap<String, TmId>>,
     pub results: Vec<stats::ItemResult>,
@@ -228,6 +231,7 @@ impl Elab {
             ck: Checker::new(),
             gcoh_orders: HashMap::new(),
             item_note: None,
+            notation: HashMap::new(),
             defs: HashMap::new(),
             scopes: vec![],
             results: vec![],
@@ -271,6 +275,14 @@ impl Elab {
             }
         }
         None
+    }
+
+    /// a name that is bound to nothing still may not shadow (Q1.1)
+    fn no_shadow(&self, n: &str) -> R<()> {
+        if self.lookup(n).is_some() || self.notation.contains_key(n) {
+            return Err(format!("name '{}' is already in scope (no shadowing, Q1.1)", n));
+        }
+        Ok(())
     }
 
     fn bind(&mut self, n: &str, t: TmId) -> R<()> {
@@ -408,6 +420,211 @@ impl Elab {
 
     /// Elaborate a closed context (coherence heads, diagrams): returns the
     /// context in level form and the names.
+    /// An entry n : (S⃗ ▸ T) of a first signature whose target T is `lim`
+    /// (no carrier inside a μΔ′) and not a carrier: the entries a map into
+    /// T consists of. A\F gives (A, S⃗ ▸ F) and n := [it]; F/A gives (S⃗, A ▸
+    /// F); a last Δ′ with one source S gives Δ′'s entries at W := S, named
+    /// n_e, and n := their lift. Returns n's term, or None to keep the entry.
+    fn lim_expand(&mut self, n: &str, ty: TyId, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>) -> R<Option<Option<TmId>>> {
+        let star = self.ck.st.star;
+        if let Some(t) = self.lim_expand_cell(n, ty, es, names, vs)? {
+            return Ok(Some(t));
+        }
+        let ret = |t: TmId| -> R<Option<Option<TmId>>> { Ok(Some(Some(t))) };
+        let Some((ins, out)) = self.ck.op_parts(ty).filter(|_| ty != star) else { return Ok(None) };
+        let car: Vec<VarId> = vs.iter().copied().filter(|&v| self.ck.st.vars[v as usize].ty == star).collect();
+        if matches!(self.ck.st.tmd(out), Tm::Var(v) if car.contains(v)) || !self.ck.st.mentions_var(out, &car) {
+            return Ok(None);
+        }
+        let mut push = |me: &mut Self, nm: &str, t: TyId, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>| -> R<TmId> {
+            if let Some(x) = me.lim_expand(nm, t, es, names, vs)? {
+                return x.ok_or_else(|| format!("signature entry {} is a map, not a cell", nm));
+            }
+            let v = me.ck.st.fresh_var(nm, t, Marks::default());
+            es.push(Entry { ty: me.ck.st.close_ty(t, vs), marks: Marks::default() });
+            names.push(nm.to_string());
+            vs.push(v);
+            Ok(me.ck.st.var(v))
+        };
+        match self.ck.st.tmd(out).clone() {
+            Tm::MM(Mm::LRes, v) if !self.ck.st.mentions_var(v[0], &car) => {
+                let mut i2 = vec![v[0]];
+                i2.extend(ins);
+                let t2 = self.ck.st.multi(i2, v[1]);
+                let x = push(self, n, t2, es, names, vs)?;
+                let t = self.ck.st.tm(Tm::MM(Mm::CutC(Row::L), vec![x]));
+                self.ck.infer(t)?;
+                ret(t)
+            }
+            Tm::MM(Mm::RRes, v) if !self.ck.st.mentions_var(v[1], &car) => {
+                let mut i2 = ins.clone();
+                i2.push(v[1]);
+                let t2 = self.ck.st.multi(i2, v[0]);
+                let x = push(self, n, t2, es, names, vs)?;
+                let t = self.ck.st.tm(Tm::MM(Mm::CutC(Row::R), vec![x]));
+                self.ck.infer(t)?;
+                ret(t)
+            }
+            Tm::Sg(SgK::Car(0), b2, a) if a.is_empty() && ins.len() == 1 => {
+                let Brep::Sig(true, es2) = self.ck.st.breps.get(b2).clone() else { return Ok(None) };
+                if es2.is_empty() || es2[0].ty != star || es2[1..].iter().any(|e| e.ty == star) {
+                    return Ok(None);
+                }
+                let nm2 = self.ck.st.brep_names.get(&b2).cloned().unwrap_or_default();
+                let mut vals = vec![ins[0]];
+                for (i, e) in es2.iter().enumerate().skip(1) {
+                    let et = self.ck.st.open_ty(e.ty, &vals);
+                    let sub = format!("{}_{}", n, nm2.get(i).cloned().unwrap_or(format!("{}", i)));
+                    // a leg into an object over Γ is given by the display
+                    // (signature-places.md §1.2): S's map to B, which is p
+                    // for S a carrier X over B; it is a term, not an entry
+                    if let Some((li, lo)) = self.ck.op_parts(et).filter(|_| et != star) {
+                        if !self.ck.st.mentions_var(lo, &car) {
+                            let p = match self.ck.st.tmd(li[0]).clone() {
+                                Tm::Var(xv) if li.len() == 1 && car.contains(&xv) => {
+                                    let k = vs.iter().position(|&w| w == xv).unwrap();
+                                    vs.get(k + 1).copied().filter(|&pv| {
+                                        let pt = self.ck.st.vars[pv as usize].ty;
+                                        self.ck.op_parts(pt).filter(|_| pt != star).map_or(false, |(pi, po)| pi == vec![li[0]] && po == lo)
+                                    })
+                                }
+                                _ => None,
+                            };
+                            let Some(p) = p else {
+                                return Err(format!("signature entry {}: a leg into an object over Γ is given by the map to it, so its source is a carrier over {}", sub, self.ck.pp(lo)));
+                            };
+                            let x = self.ck.st.var(p);
+                            self.bind(&sub, x)?;
+                            vals.push(x);
+                            continue;
+                        }
+                    }
+                    let x = push(self, &sub, et, es, names, vs)?;
+                    self.bind(&sub, x)?;
+                    vals.push(x);
+                }
+                let t = self.ck.st.tm(Tm::Sg(SgK::Lift(0), b2, vals));
+                self.ck.infer(t)?;
+                ret(t)
+            }
+            _ => Ok(None),
+        }
+    }
+
+    /// A cell entry n : u → v of a first signature between maps into a
+    /// residual A\F or F/A, where u and v are entries expanded by
+    /// `lim_expand` (so cutc(l; u′)): the free arrow in the gap of the
+    /// cell (sheet §6), an entry n_arr : (S⃗′ ▸ X) with I := ⟦D¹⟧ at the
+    /// gap, and its ends n_0 : n_arr[0] ≡ u′, n_1 : n_arr[1] ≡ v′. Nested
+    /// residuals peel one at a time. n is bound to mv(n_arr[i]; n_0, n_1) :
+    /// u′ → v′.
+    fn lim_expand_cell(&mut self, n: &str, ty: TyId, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>) -> R<Option<Option<TmId>>> {
+        let star = self.ck.st.star;
+        let (base, mut u, mut v) = match self.ck.st.tyd(ty).clone() {
+            Ty::Arr(b, u, v) | Ty::Gap(_, b, u, v) if b != star => (b, u, v),
+            _ => return Ok(None),
+        };
+        let Some((mut ins, mut out)) = self.ck.op_parts(base) else { return Ok(None) };
+        let mut g = self.ck.cell_gap(ty)? as usize;
+        // into a last Δ′ of operations: a cell for each leg, named n_e
+        if let (Tm::Sg(SgK::Lift(0), b1, a), Tm::Sg(SgK::Lift(0), b2, b)) = (self.ck.st.tmd(u).clone(), self.ck.st.tmd(v).clone()) {
+            let Brep::Sig(true, es2) = self.ck.st.breps.get(b1).clone() else { return Ok(None) };
+            if b1 != b2 || a.len() != es2.len() || b.len() != es2.len() || a[0] != b[0] {
+                return Ok(None);
+            }
+            if es2[1..].iter().any(|e| matches!(self.ck.st.tyd(e.ty), Ty::Eqv(..)) || matches!(self.ck.st.tyd(e.ty), Ty::Arr(b0, _, _) | Ty::Gap(_, b0, _, _) if *b0 != star)) {
+                return Err(format!("signature entry {}: a cell between maps into a last signature with cells is not yet notation", n));
+            }
+            let nm2 = self.ck.st.brep_names.get(&b1).cloned().unwrap_or_default();
+            let gap = self.ck.cell_gap(ty)?;
+            for i in 1..es2.len() {
+                let tb = self.ck.infer(a[i])?;
+                let (ins_i, _) = self.ck.op_parts(tb).ok_or("a leg is a map")?;
+                let ct = if gap as usize == ins_i.len() { self.ck.st.arr(tb, a[i], b[i]) } else { self.ck.st.ty(Ty::Gap(gap, tb, a[i], b[i])) };
+                let sub = format!("{}_{}", n, nm2.get(i).cloned().unwrap_or(format!("{}", i)));
+                // a leg given by the display is the same on both sides, and
+                // the cell's component there is determined
+                let car: Vec<VarId> = vs.iter().copied().filter(|&w| self.ck.st.vars[w as usize].ty == star).collect();
+                let (_, lo) = self.ck.op_parts(tb).ok_or("a leg is a map")?;
+                if !self.ck.st.mentions_var(lo, &car) {
+                    if a[i] != b[i] {
+                        return Err(format!("signature entry {}: a leg into an object over Γ is the map to it on both sides", sub));
+                    }
+                    continue;
+                }
+                match self.lim_expand_cell(&sub, ct, es, names, vs)? {
+                    Some(Some(x)) => self.bind(&sub, x)?,
+                    Some(None) => {}
+                    None => {
+                        let x = self.ck.st.fresh_var(&sub, ct, Marks::default());
+                        es.push(Entry { ty: self.ck.st.close_ty(ct, vs), marks: Marks::default() });
+                        names.push(sub.clone());
+                        vs.push(x);
+                        let x = self.ck.st.var(x);
+                        self.bind(&sub, x)?;
+                    }
+                }
+            }
+            // n itself names no term here: its legs n_e are the entries
+            let legs: Vec<String> = (1..es2.len()).map(|i| format!("{}_{}", n, nm2.get(i).cloned().unwrap_or(format!("{}", i)))).collect();
+            self.no_shadow(n)?;
+            self.notation.insert(n.to_string(), format!("'{}' is notation for the cells {} (one for each leg); the cell into the limit made from them is not in this slice", n, legs.join(", ")));
+            return Ok(Some(None));
+        }
+        let mut peeled = false;
+        loop {
+            let (Tm::MM(Mm::CutC(r1), a), Tm::MM(Mm::CutC(r2), b)) = (self.ck.st.tmd(u).clone(), self.ck.st.tmd(v).clone()) else { break };
+            match (r1, r2, self.ck.st.tmd(out).clone()) {
+                (Row::L, Row::L, Tm::MM(Mm::LRes, w)) => {
+                    ins.insert(0, w[0]);
+                    out = w[1];
+                    g += 1;
+                }
+                (Row::R, Row::R, Tm::MM(Mm::RRes, w)) => {
+                    ins.push(w[1]);
+                    out = w[0];
+                }
+                _ => break,
+            }
+            u = a[0];
+            v = b[0];
+            peeled = true;
+        }
+        if !peeled {
+            return Ok(None);
+        }
+        let push = |me: &mut Self, nm: &str, t: TyId, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>| -> TmId {
+            let x = me.ck.st.fresh_var(nm, t, Marks::default());
+            es.push(Entry { ty: me.ck.st.close_ty(t, vs), marks: Marks::default() });
+            names.push(nm.to_string());
+            vs.push(x);
+            me.ck.st.var(x)
+        };
+        let bi = self.ck.interval()?;
+        let iu = self.ck.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
+        let tb = self.ck.st.multi(ins.clone(), out);
+        let mut i2 = ins.clone();
+        i2.insert(g, iu);
+        let ta = self.ck.st.multi(i2, out);
+        let c = push(self, &format!("{}_arr", n), ta, es, names, vs);
+        self.bind(&format!("{}_arr", n), c)?;
+        let c0 = self.ck.arrow_end(bi, c, g as u32, 1)?;
+        let c1 = self.ck.arrow_end(bi, c, g as u32, 2)?;
+        let ci = self.ck.arrow_end(bi, c, g as u32, 3)?;
+        let t0 = self.ck.st.ty(Ty::Eqv(tb, c0, u));
+        let t1 = self.ck.st.ty(Ty::Eqv(tb, c1, v));
+        let k0 = push(self, &format!("{}_0", n), t0, es, names, vs);
+        self.bind(&format!("{}_0", n), k0)?;
+        let k1 = push(self, &format!("{}_1", n), t1, es, names, vs);
+        self.bind(&format!("{}_1", n), k1)?;
+        // review L-2: mv(n_arr[i]; n_0, n_1) is u′ → v′, the transpose of
+        // the declared u → v; the cell back into the residual is not here
+        let _ = ci;
+        self.no_shadow(n)?;
+        self.notation.insert(n.to_string(), format!("'{}' is notation for the entries {n}_arr, {n}_0 and {n}_1; mv({n}_arr[i]; {n}_0, {n}_1) is its transpose, and the cell into the residual is not in this slice", n, n = n));
+        Ok(Some(None))
+    }
+
     fn closed_ctx(&mut self, ctx: &[Binder], lim: bool) -> R<(Vec<Entry>, Vec<String>, HashMap<VarId, TmId>)> {
         let saved = std::mem::take(&mut self.scopes);
         self.scopes.push(HashMap::new());
@@ -859,6 +1076,9 @@ impl Elab {
                 if let Some(t) = self.lookup(n) {
                     return Ok(t);
                 }
+                if let Some(m) = self.notation.get(n) {
+                    return Err(format!("line {}: {}", line, m));
+                }
                 match self.defs.get(n) {
                     Some(Def::Let { params, body, .. }) if params.is_empty() => {
                         let b = *body;
@@ -869,7 +1089,10 @@ impl Elab {
                         Err(format!("line {}: empty head", line))
                     }
                     Some(_) => Err(format!("line {}: '{}' needs arguments", line, n)),
-                    None => Err(format!("line {}: unknown name '{}'", line, n)),
+                    None => Err(match self.notation.get(n) {
+                        Some(m) => format!("line {}: {}", line, m),
+                        None => format!("line {}: unknown name '{}'", line, n),
+                    }),
                 }
             }
             Expr::Lim(ctx, args) => {
@@ -882,6 +1105,7 @@ impl Elab {
             }
             Expr::Sig(last, ctx) => {
                 self.scopes.push(HashMap::new());
+                let saved_notation = self.notation.clone();
                 let res = (|| -> R<(Vec<Entry>, Vec<String>)> {
                     let mut es = vec![];
                     let mut names = vec![];
@@ -890,6 +1114,16 @@ impl Elab {
                         for n in &b.names {
                             let ty = self.ty(&b.ty)?;
                             let m = marks_of(&b.marks);
+                            // sheet §6: in a first signature an entry with a `lim`
+                            // target is notation for the entries of a map into it
+                            if !*last && m.is_empty() {
+                                if let Some(t) = self.lim_expand(n, ty, &mut es, &mut names, &mut vs)? {
+                                    if let Some(t) = t {
+                                        self.bind(n, t)?;
+                                    }
+                                    continue;
+                                }
+                            }
                             let v = self.ck.st.fresh_var(n, ty, m);
                             let t = self.ck.st.var(v);
                             self.bind(n, t)?;
@@ -900,6 +1134,7 @@ impl Elab {
                     }
                     Ok((es, names))
                 })();
+                self.notation = saved_notation;
                 self.scopes.pop();
                 let (es, names) = res?;
                 let star = self.ck.st.star;
@@ -938,6 +1173,9 @@ impl Elab {
                 Ok(self.ck.st.tm(Tm::Obj(b)))
             }
             Expr::Sub(n, args, line) => {
+                if let Some(m) = self.notation.get(n) {
+                    return Err(format!("line {}: {}", line, m));
+                }
                 let args = self.exprs(args)?;
                 match self.defs.get(n) {
                     Some(Def::Head { head, .. }) => Ok(self.ck.st.tm(Tm::Coh(*head, args))),
@@ -958,7 +1196,10 @@ impl Elab {
                         }
                         Ok(r)
                     }
-                    None => Err(format!("line {}: unknown name '{}'", line, n)),
+                    None => Err(match self.notation.get(n) {
+                        Some(m) => format!("line {}: {}", line, m),
+                        None => format!("line {}: unknown name '{}'", line, n),
+                    }),
                 }
             }
             Expr::Hole(line) => Err(format!(
@@ -1553,7 +1794,10 @@ impl Elab {
                 self.ck.fold.entry(r).or_insert((n.to_string(), args));
                 Ok(r)
             }
-            None => Err(format!("unknown name '{}'", n)),
+            None => Err(match self.notation.get(n) {
+                Some(m) => m.clone(),
+                None => format!("unknown name '{}'", n),
+            }),
         }
     }
 

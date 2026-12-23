@@ -121,6 +121,8 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | ℕ is a groupoid | recursion gives ℕ → Core(ℕ), with composite 1 on ℕ | Yes, given **C** |
 | ℕ, ℤ, Bool are sets | 0 ≠ 1 | **T**: descent over ⊤ ⊔ ⊤. In posets ⊤ ⊔ ⊤ is ⊤, so limits and colimits alone do not give it |
 | Limits of n-categories are n-categories; homs lower the level | | Yes |
+| Lists and finitely branching trees over n-categories form an n-category; so do coproducts (n ≥ 0) | lists of integers form a set | **T**, **O**. Derived, `lost-results-still-wanted.md` §3 (unread) |
+| Colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | **C** at level k. Derived, `lost-results-still-wanted.md` §1 (unread) |
 | Functions into a set form a set | sequences ℕ → ℚ | Yes for A\C and for ×, since the new cells stay in the last slot. For C/A see §5.1 |
 | An object is an n-category if its homs are (n−1)-categories | ⟦D¹⟧ is a category | for a groupoid, Yes. In general **O**, **T** and **F** over a base that is not a groupoid. Derived, `wanted-rows-derivations.md` §4 (unread) |
 | Pasting diagrams of dimension n are n-categories; a free category on a graph is a category | | **T**, and the row above |
@@ -137,6 +139,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | Families by recursion on ℕ, with known fibres | Aⁿ | **T**, over a set. Derived for positive steps, `wanted-rows-derivations.md` §1 (unread). A step that uses the family as the source of a function object is not derivable, and is not on this list |
 | The Yoneda lemma | maps of families out of a ↓ C | **T**, already to state it |
 | Left Kan extension along f, as a comma followed by a localisation | | the object: Yes. That it is the Kan extension: **T** |
+| Colimits and localisations of families are computed fibre by fibre | the value of Lan_f E at b is the colimit of E over f ↓ b | **T**. Derived, `lost-results-still-wanted.md` §2 (unread) |
 | Full subcategory on the objects with a property | commutative monoids | FULL, or (img) of `full-by-image.md` with (gen) |
 | The object of finite sets classifies families of finite sets | | **T**, and **F** unless the base is a set or built from finitely many cells. Derived, `wanted-rows-derivations.md` §5 (unread) |
 | BAut(F) classifies families with fibre F, F an n-type | | **T** and **F**. Derived for every groupoid F, `wanted-rows-derivations.md` §5 (unread), without the estimate (J2) |

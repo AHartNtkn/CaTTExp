@@ -130,6 +130,15 @@ proof = "notes/cylinder-induction.md"
 # ---------------------------------------------------------------- multimaps
 
 [[rule]]
+name = "higher"
+proof = "notes/brep-without-higher-cells.md"
+[rule.uses]
+"shape" = "By (S), l is a map l̂ : (W, Sⁿ ▸ L)."
+"BREP-intro" = "(intro) and (β) give surjectivity"
+"BREP-β" = "(intro) and (β) give surjectivity"
+"uniq" = "By (uniq) at the apex (W, Sⁿ), l̂ ≡ f̂."
+
+[[rule]]
 name = "×-out"
 proof = "notes/chapter8-brep.md"
 [rule.uses]

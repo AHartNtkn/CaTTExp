@@ -90,6 +90,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | Products, pullbacks, commas, hom objects, algebras of a monad | vignettes 04, 14 | Yes |
 | Function objects A\C for the Gray tensor | vignettes 15, 25 | Yes |
 | Function objects for × (ordinary functions, currying) | the diagonal of ℕ → (ℕ → ℕ) | Yes, with an entry A × W → C in a cone (`ad-hoc-primitives.md` §2) |
+| Functions of two arguments are functions on pairs, for sets and groupoids, variables included. In general: a functor of two variables is a functor on the product | x ↦ f(x, x) for f : (A, A ▸ C); a monoidal product as a functor C × C → C | (C1′), `product-comparison.md` §3. It does not follow from the other rules |
 | ℕ, lists, trees, ℤ with their recursion; associativity of + | vignettes 05, 06, 13 | Yes |
 | Free ω-categories, localisations, truncations ‖X‖ₙ, S¹, spheres, as objects with their universal property | vignettes 07, 22 | Yes |
 | Induction on ℕ and on these objects | a property of all n | Yes, from recursion |
@@ -206,5 +207,5 @@ The converse is the source clause of spec §8.1, whose factor on the side of K i
 |---|---|
 | (gen) from the new transport and descent | "Settle the kernel mark judgment", with this thread |
 | C: the syntactic condition on entries | "Check the strict inner interchange proof" |
-| (C1′): independent of the other rules, and no row of §3 needs it any more (`product-comparison.md`, unread). Does it stay? | "Make the kernel uniform in CaTT style" |
+| (A1) and (C1′) as one product statement | "Make the kernel uniform in CaTT style" |
 | F as a shape of cone for BREP | "Extend classifiers and fibration colimits" |

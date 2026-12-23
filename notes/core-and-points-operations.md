@@ -190,7 +190,27 @@ So the four operations of §2B are theorems, and neither (susp) nor (gen) is use
 
 One rule covers them: *an entry may have as its source a construction S(W) that preserves colimits in W.* That condition is necessary, because maps W → C always turn colimits in W into limits. By the adjoint functor theorem it is also sufficient in a presentable model.
 
-*What is open:* a syntactic condition on S that implies it. Being an initial model in which W occurs once is not enough: S(W) = A ⊔ W does not preserve colimits. Tensors do, because every operation uses W exactly once. |W| does, because groupoids are closed under colimits. Until there is one condition for both, the rule has a list of allowed S, as in the table.
+*The condition on the syntax* is proposed below. Being an initial model in which W occurs once is not enough: S(W) = A ⊔ W does not preserve colimits. Tensors do, because every operation uses W exactly once. |W| does, because groupoids are closed under colimits.
+
+**A condition on the syntax (proposal).** Let W be the apex and X a sort. *Linear expressions* are
+
+    L ::= W | X | A ⊗ L | L ⊗ A | A × L | L ×_G A,        A not mentioning W or X, G a groupoid.
+
+> A signature Δ(W) with one sort X is **linear** if every entry is one of:
+> 1. an operation d : L → X with L linear;
+> 2. a cell r : u → v or r : u ≡ v between two maps L → X with L linear;
+> 3. the `grpd_k` datum of X.
+>
+> **Claim.** If Δ(W) is linear, then W ↦ μΔ(W) preserves colimits. So e : μΔ(W) → T is an allowed entry.
+
+*Argument.*
+- Each L preserves colimits in W and in X. For ⊗ this is the residuals, for A × L it is (C1′), for L ×_G A it is that pullback along a map to a groupoid preserves colimits.
+- Take the operations on X alone. The free algebra on an object is then built by colimits from functors that preserve colimits, so it preserves colimits, and colimits of algebras are computed on X. A cell between two maps out of L(X) only adds a quotient, or a free cell on L(X) ⊗ D¹, of the same kind.
+- The algebras that are `grpd_k` are closed under these colimits, because `grpd_k` objects are closed under colimits. So they form a localisation, and the free ones still preserve colimits in W. The operations with source L(W) are maps out of L(W) into the free algebra, which again preserves colimits. ∎ (argument level)
+
+*Examples.* |W| has one operation W → X and the datum. A × W is given by m with source A ⊗ W, and cells. A ⊔ W is not linear, since the source of A → X does not contain W or X.
+
+*Why the datum is a clause of its own.* Written as an operation, the datum has the source [I, X], which is not linear: [I, –] does not preserve pushouts. The closure of groupoids under colimits is a theorem about the datum as a whole, and not about its entries.
 
 **Correction to §2A, item 2.** A datum on both sides, [I, C] and I\C, gives Lemma A1 for the two outer positions of an arrow. It does not visibly give the inner position, cells of the form Z ⊗ I ⊗ W → C, since Z\C is again only known to be a groupoid on one side. What is needed there is D¹ ⊗ U ≃ D¹ × U for a groupoid U. Through the core this says that Core([I, T]) → Core(I\T) is an equivalence for every T: the arrows of T, as a groupoid, are the same from either side. Owner: "Verify the repaired inner interchange proof".
 
@@ -209,7 +229,7 @@ No result that keeps its proof uses (CONN). Its uses were the certificate for Y 
 | Independent reading of §§1–2 | requested from the coordinator |
 | The computation in step 2 of (T-hom-pt) | this thread |
 | (gen) and (img) as the two operations for full images, in place of FULL and (EQ-pt) | this thread, with "Make the kernel uniform in CaTT style" |
-| A syntactic condition for the entries S(W) of §2C | this thread |
+| Independent reading of §2C, with the condition on the syntax | requested from the coordinator |
 | D¹ ⊗ U ≃ D¹ × U for a groupoid U (§2C, end) | "Verify the repaired inner interchange proof" |
 | Truncation by recursion, or (E″) with the hom formula (§2A) | this thread, after the list of wanted results |
 | Is min : I × I → I wanted? If so, (CONN) or a derivation of it | "Make the kernel uniform in CaTT style" |

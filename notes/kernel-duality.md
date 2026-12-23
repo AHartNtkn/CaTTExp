@@ -121,7 +121,7 @@ This also gives `two-tier-redecisions.md` §1.5 (iii): the general oplax-directi
 
 2.4 **Chapter 8.**
 - *Multimaps.* They are invariant, with shape inputs keeping their gap. A lax slot stays lax: this is the difference from the mirror K ∈ {odd, even} of spec §8.7.
-- *(SLOT-coh) and (SLOT-coh⊗).*
+- *(SLOT-coh) and (SLOT-coh⊗).* *(SLOT-coh⊗) is removed from the kernel (2026-12-23, S96).*
   - The free planar multicategory's strict device is acted on by K = all, which commutes with the tensor (D1). So the side condition is invariant.
   - 𝒮 is closed under J ↦ J^∘ by induction on its generators: pt and [1] are self-dual, gluing along an object is preserved, and so is filling a path with an arrow and an `inv` 2-cell. Leibniz products are preserved by D1.
   - J^∘ realizes to the opposite poset.

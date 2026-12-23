@@ -55,7 +55,8 @@ fail "no cell f to g" (x y : *) (f g : x -> y)
   : f -> g
   := id2(f)
 
--- below the top boundary (Theorem B's whiskering recursion): not attempted, reported
-fail "gap below the top boundary" (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+-- below the top boundary (Theorem B's whiskering recursion, one level; K25,
+-- formerly a reported negative): whiskered by the associators, then closed
+check "gap below the top boundary" (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
   : id2(comp(f, comp(g, h))) -> id2(comp(f, comp(g, h)))
   := id3(id2(comp(comp(f, g), h)))

@@ -26,6 +26,9 @@ These have a checked derivation, or are only a second name, and no kernel rule h
 | the judgment Γ ⊢ C m for object marks, its entailments, (OBJ-k), (OBJ-seg), (GRPD-intro), (GRPD-intro-rel), `rel`, (source) | from the datum, `object-marks-as-data.md` | `object-marks-as-data-check` |
 | (tr-cc) | from (tr-lift) at every distinguished cell, §4 | `detection-rules-check` |
 | fillers computed by the kernel | nothing to derive: they are supplied in filler tables, `displayed-fillers.md` | `displayed-fillers-check`, `displayed-fillers-second-reading` |
+| (DESC-cc), and (DESC_{k+1}) for all maps at μ = all | from (DESC_{k+1}) at cocartesian θ and (DESC-univ), §4.1 | `descent-rule-set-b-check` |
+| `tgt` evidence, the graded target clause of gap marks | `components-test.md` Theorem C, `inner-gap-without-globes.md`; it uses (EQ-pt), so the two marks (CONN) stay primitive | `components-test-check`, `inner-gap-and-cart-check` |
+| (GLB) at a generic numeral, on both parameters, with 𝔻 → ℕ | `inner-gap-without-globes.md`. (GLB) is now the two premises X := U and X := U ⊗ ΣA | `inner-gap-and-cart-check` |
 | (mark), (DES), dλ, dρ, (LAM-inv), (FULL-inv), (GLB-Σ) | second names: (S-mark), (S-proj) at `inv`, its evidence, (LIFT-inv) at two rows, (GLB) at one X | by definition (spec §§3.3, 3.9) |
 
 The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The native checker (`checker/`) still has (T-init) as a clause, so on this point it accepts more than the kernel.
@@ -36,18 +39,18 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 
 | # | Item | Derivation, and is it checked | Used as a premise by | Removing it takes | Lost |
 |---|---|---|---|---|---|
-| 3 | (DESC-univ) | §3 below, from (DESC_{k+1}) at μ = all. Checked at index dimension ≤ 1; above that it needs (L), §4.1 | (DESC-tr), disjoint coproducts, both variances | nothing once checked | nothing |
-| 4 | At v = −: (DESC-univ), and (DESC_{k+1}) at μ = all | `truncation-from-homs.md` §8.4, spec §9.2. Argued; `kernel-duality-check` F3 | nothing | a definition: restrict the block at v = − to (DESC₀), (FIB-tr), (LOC-fib) and (DESC_{k+1}) at partial μ | the rule text is no longer one statement for both v |
+| 3 | (LOC-fib), at both variances | `localisation-from-descent.md`, from (DESC-univ) at the other variance, (FIB-tr) and a certificate. **Unchecked** | nothing | nothing once checked: it becomes a derived rule of the sheet's §11 | nothing |
+| 4 | At v = −: (DESC-univ) | `truncation-from-homs.md` §8.4, spec §9.2. Argued; `kernel-duality-check` F3. It uses (LOC-fib), so it excludes 3 | nothing | – | kept if 3 passes its check: one of the two is needed |
 | 5 | Gap marks `mix(P\|Q)`, with (MIX-intro), (source), (closure), `intro`, `conj`, `cut` | t mix(P\|Q) iff the one square □_t is `inv`: Lemma M, `object-mark-certificates.md` §5. Checked | A\ᵐC, (C1′), the marked cotensor of ch. 9 | a definition mix(t) := □_t inv, and a way to declare that a given term is `inv`. BREP entries and hypotheses can now mark only a new variable. (C1′) must then be restated with □ | nothing, if (target) at (p, q) ≠ (1, 1) is kept or derived |
 | 6 | (a′) | κ_n has explicit inverse data by (CEN), `residual-beta-gap.md` §§3, 3.3. (CEN) was repaired after `cen-check`. The repair was reread by its author on 2026-12-23 (§3.4 there: it matches the check's repair, and two points are added). An independent reading is pending. §3.4 also derives κ_n's *mark* by inv-intro evidence | no derivation uses the mark | the recheck of (CEN), then elaborator work: write inv(κ_n; …) where a user term needs it | the short mark `!` on user terms with κ_n. The evidence is accepted wherever `inv` is asked for |
 | 7 | `!` and `can`, `inv(e)`, `dinv` | the same clauses twice, once as a judgment and once at evidence: `can` with every argument `!` is (OP-inv), (INV-fac), …; `inv(e)` is (INV⇒PS); `dinv(e)` is (DES-inv) | everything that asks for a mark | a definition: one judgment "t P by e", each clause stated once with evidence for its arguments, and `!` as notation for the evidence that a search over subterms finds | nothing. The search is syntax-directed, so either form is decidable |
 | 8 | (OP-inv), (INV-fac), (INV-obj), at evidence | §5 below, from (CYL-ind) and (COH-inv). First proof circular; repaired | the bare judgment `!` on composites, and `can` | elaborator: write the evidence of §5 in place of `!` or `can` | see §5: nothing that the whole kernel has |
 | 9 | (DES-inv), and `dinv` | §5 below, repaired | the bare judgment `!` on t⁻ˡ, t⁻ʳ | the same | the same |
-| 10 | (SLOT-coh) beside (SLOT-coh⊗) | the case J = pt, `slot-coherence.md` §2.8. Stated there in one line; the two side conditions have not been compared clause by clause | all of ch. 8 | a definition: state one rule over Π ⊗ J with J = pt allowed | nothing |
+| 10 | (SLOT-coh) beside (SLOT-coh⊗) | the case J = pt, `slot-coherence.md` §2.8. Stated there in one line; the two side conditions have not been compared clause by clause | all of ch. 8 | a definition: state one rule over Π ⊗ J with J = pt allowed | nothing | **Settled 2026-12-23:** (SLOT-coh⊗) is removed. Its only use, the (HR) cells, is built from the kernel forms (`hr-without-a-rule.md`, S96).
 
 **Recommendations.**
-- **3: one of two clauses goes** (§4): either (DESC-univ), or descent for all maps together with (DESC-cc). I recommend the second, which §4.1 shows to be equivalent to the present rules.
-- **4: remove** with 3, whichever way 3 goes. The sheet should then list at v = − only what is primitive.
+- **3: remove** once checked. Then (DESC-univ) at v = − is primitive (4).
+- *Descent* is in its form B since 2026-12-23 (§4): (DESC₀), (DESC_{k+1}) at cocartesian θ, (DESC-univ).
 - **5: remove as a judgment of its own.** `mix` becomes notation, and three evidence forms and three rules go. The work is to let a declaration mark a term.
 - **6: remove** once (CEN) has been rechecked. The reason given for keeping it was shorter user terms, which is not a reason for a kernel rule.
 - **7: merge.** This is the largest saving in what the checker implements, and it needs no new mathematics.
@@ -55,12 +58,11 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 - **10: merge** into one rule, once the side conditions at J = pt have been compared.
 
 **Not known to be derivable, and worth settling.** Each may turn out to be a shortcut.
-- **(DESC-cc)**: §4 below. No derivation is known, but it can be absorbed into (DESC_{k+1}).
 - **The principle in (tr-lift)**, that a family is recognised as cocartesian from its points and naturality cells: §4 below. (EQ-pt) cannot be used, because its own derivation uses it.
 - **`clock`**: **removed 2026-12-23** (S95). No derivation uses it (`inv-certificates-uses.md`).
 - **(S-coh₁)**: **argued derivable 2026-12-22**, from (CYL-ind) and two templates per scheme. The derivation is in `coh1-and-clock.md` §1.1 (not in `cylinder-induction.md`, which derives other things from (S-coh₁)). It gives only the rule restricted to schemes without ∀-clauses with parameters. Until it is checked, the rule stays in the kernel.
 
-**Checked and primitive:** (coh), (COH-inv), (OP-ps), (PS-fac), (INV⇒PS), (LIFT-inv), (S-mark), (S-intro), (S-proj), (S-∀), certificates and (PROP), (CYL-ind) at one entry, the five rows of (LIFT) with their objects, legs and marks, (BREP-cone), (FIB-tr), (tr-mark), (tr-lift), (DESC₀), (DESC_{k+1}), (LOC-fib) (derivable only over a finite pasting base, spec §9.2), planar substitution, (SLOT-coh⊗), (A1), (C1′), (MIX-intro), (closure), `conj`, `tgt` at (p, q) ≠ (1, 1). "Primitive" here means that no derivation is known, or that a countermodel is cited in the chapter.
+**Checked and primitive:** (coh), (COH-inv), (OP-ps), (PS-fac), (INV⇒PS), (LIFT-inv), (S-mark), (S-intro), (S-proj), (S-∀), certificates and (PROP), (CYL-ind) at one entry, the five rows of (LIFT) with their objects, legs and marks, (BREP-cone), (FIB-tr), (tr-mark), (tr-lift), (DESC₀), (DESC_{k+1}), (DESC-univ), (CONN), planar substitution, (SLOT-coh⊗), (A1), (C1′), (MIX-intro), (closure), `conj`. "Primitive" here means that no derivation is known, or that a countermodel is cited in the chapter.
 
 **Kept by decision:** opaque definitions. They add nothing derivable, and they let a large definition be checked once and used by name.
 
@@ -114,7 +116,9 @@ So there are two ways to state descent with one clause fewer, and they exclude e
 | A | (DESC₀), (DESC_{k+1}) for all θ at μ = all and cocartesian θ otherwise, (DESC-cc) | (DESC-univ), by §3 | whether (DESC-cc) at μ = all is derivable |
 | B | (DESC₀), (DESC_{k+1}′), (DESC-univ) | (DESC-cc), by the type of v; descent for all maps at μ = all, by `dj-over-l.md` §9.6 | whether (DESC-univ) is derivable. §3 does not apply, because its θ is not cocartesian |
 
-### 4.1 B is equivalent to the present rules, at every index dimension [2026-12-23, argued, needs a reader]
+### 4.1 B is equivalent to the present rules, at every index dimension [2026-12-23, argued, checked]
+
+*Checked 2026-12-23* (`reviews/descent-rule-set-b-check-2026-12-23.md`): **correct, with precisions.** c_v does not occur, and no step uses an unmarked variable. Three facts used silently: E_v is an equivalence at μ = all; the naturality filler of (tr-map) is `inv` there for every map, by contracting ι_v; and the filler of an `inv` θ is `inv` by (LIFT-inv) at BREP.
 
 `reviews/kernel-shortcuts-desc-marks-check-2026-12-23.md` checked §3 and `dj-over-l.md` §9.6. Both are right when every variable of the index Γ has dimension ≤ 1. At a variable v of dimension d ≥ 2 both have a gap. Descent data at v live on P_v := B_v ×_{γ(x)} E_x, with B_v = γ(x) ⊗ Dᵈ⁻¹, and a cocone under Γ lives on E_x ⊗ Dᵈ⁻¹. To pass from the second to the first one needs
 
@@ -134,20 +138,24 @@ So there are two ways to state descent with one clause fewer, and they exclude e
 
    Contracting w onto π_v*u_x leaves one `inv` cell between maps out of P_v, from E′_v ∘ π_v*u_x to u_y ∘ E_v, relative to ∂P_v. That is the component at v of a 1-cell of Desc^μ(Γ; γ).
 4. *Induction.* Maps over S′ are the 1-cells of Desc over Γ′. So maps over S are the 1-cells of Desc over Γ.
-5. *Higher cells.* The same with E ⊗ Dᵏ for E, since – ⊗ Dᵏ preserves pushouts, relative to the boundary. This gives existence and uniqueness of the fillers at every level. ∎
+5. *The three facts used silently* (check R1–R3).
+   - E_v : P_v → γ(v)*E_y is `inv` at μ = all, because it is the transport along the `inv` cell ι_v. Step 3 uses this to read a cell over the second copy of B_v as a cell out of P_v.
+   - The naturality filler of (tr-map) along ι_v is `inv` for every map u, cocartesian or not, by contracting ι_v with (CYL-ind). So R(u) is a cell of Desc^μ.
+   - The filler of an `inv` θ is `inv`. It is a lift out of a pushout, so (LIFT-inv) at BREP applies.
+6. *Higher cells.* The same with E ⊗ Dᵏ for E, since – ⊗ Dᵏ preserves pushouts, relative to the boundary. This gives existence and uniqueness of the fillers at every level. ∎
 
 **So B is equivalent to the present rules.** B gives (DESC-cc) at a partial μ by the type of v. At μ = all, a cocartesian θ has a filler in Fib(S) by (DESC_{k+1}′), and it is joined by an `inv` cell to the one of the Proposition, so that one carries `cc` too. (DESC-univ) is in B unchanged. The converse is clear.
 
 **A falls short by (L), as far as is known.**
 - The same induction, with §3 at each pushout, shows from A that glue(e) is the iterated pushout of the E_x and the P_v. That is universality at every index dimension, stated with the pieces P_v.
-- (DESC-univ) as stated uses the cells E_v ∘ c_v out of E_x ⊗ Dᵈ⁻¹. Given A, it holds at Γ exactly when a cocone cell at each v of dimension ≥ 2 extends along c_v, and that is the case of (L) for maps into a fixed object.
+- (DESC-univ) as stated uses the cells E_v ∘ c_v out of E_x ⊗ Dᵈ⁻¹. Given A, it holds at Γ if a cocone cell at each v of dimension ≥ 2 extends along c_v, and that is the case of (L) for maps into a fixed object.
 - So (DESC-univ) at index dimension ≥ 2 contains a case of (L), and A gives it only if (L) can be derived. In B it stays, as part of the rule.
 
 *A smaller set still.* If (DESC-univ) is stated only at index dimension ≤ 1, everything above remains except this case of (L). Every use found so far has index dimension ≤ 1. Whether (L) should be a rule, a theorem or neither is a separate question, with "Extend classifiers and fibration colimits" (C2 of `dj-over-l.md` §16.5).
 
-*What a reader should check.* Step 1, that the mark on v makes the whole cell out of B_v `inv`, at every d, with chapter 8's reading of cells at a shape input. Step 3, that the contraction of w gives the component of Desc^μ in the form of spec §9.2, faces included.
+*What a reader was asked to check (both hold).* Step 1, that the mark on v makes the whole cell out of B_v `inv`, at every d, with chapter 8's reading of cells at a shape input. Step 3, that the contraction of w gives the component of Desc^μ in the form of spec §9.2, faces included.
 
-*Recommendation: B,* once this is read. It has one regime instead of two, it is equivalent to the present rules, and its clauses say what is meant: descent is an equivalence, and pseudo colimits are universal along cocartesian fibrations. Then the all-maps case of (DESC_{k+1}) goes, with (DESC-cc), and (DESC-univ) stays. The same holds at v = −, by D.
+*B is the form of the spec and the sheet since 2026-12-23.* It has one regime instead of two, it is equivalent to the present rules, and its clauses say what is meant: descent is an equivalence, and pseudo colimits are universal along cocartesian fibrations. The all-maps case of (DESC_{k+1}) is gone, with (DESC-cc), and (DESC-univ) stays. The same holds at v = −, by D.
 
 ## 5. Marks on composites and inverses, from (CYL-ind)
 
@@ -199,7 +207,7 @@ This also answers the objection in spec §3.3 that a proof of (DES-inv) by inv-i
 |---|---|
 | the terms of (T-init) and (T-hom-pt) in the elaborator | "Build a runnable kernel checker and dogfood proofs", requested |
 | 2 | "Derive groupoid marks from the core" |
-| 3, 4, (DESC-cc) | "Rewrite the kernel summary sheet" (this note). Second reading of §3: "Extend classifiers and fibration colimits" |
+| 3, 4 | "Rewrite the kernel summary sheet" (`localisation-from-descent.md`); the coordinator assigns a check |
 | 5, 7 | "Settle the kernel mark judgment" |
 | (S-coh₁) | "Find unbiased rules for the kernel" |
 | 6, 10 | "Settle chapter 8's multimap judgment" |

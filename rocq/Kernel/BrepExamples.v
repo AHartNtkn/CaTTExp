@@ -477,6 +477,22 @@ Example y_inv_formed : checks [(4, inv)] cpars (all_ ysig ((4, inv) :: (13, inv)
 Proof. vm_compute. reflexivity. Qed.
 Example y_inv_needs_base : rejected [] cpars (all_ ysig ((13, inv) :: yms) 5 5 (id_sub_n name 5)) star.
 Proof. vm_compute. reflexivity. Qed.
+(* The generic model's constructor at r out of the based sort X
+   (BrepDerived.cell_ctor, r whiskered by the leg at X): typed, and inv when r
+   and β♭ are. At bsig's cell into the fixed object A it gives nothing
+   (b_c_ctor_none): cell_data needs a sort target. *)
+Definition y_ix : Data name := d_ctx cpars [] (d_ctx ysig yms (d_sub (id_sub_n name 5) d_nil)).
+Definition y_op d := former (n_brep (mk_brep b_op 5 5 d)) y_ix (id_sub_n name 5).
+Example y_ctor_typed : match BrepDerived.cell_ctor n_des n_brep cpars [] 5 (id_sub_n name 5) ysig yms 13 with
+  | Some t => checks [] cpars t
+      (arr (arr star (all_ ysig yms 5 5 (id_sub_n name 5)) (all_ ysig yms 5 7 (id_sub_n name 5))) (y_op 9) (y_op 11))
+  | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+Example y_ctor_inv : match BrepDerived.cell_ctor n_des n_brep cpars [(4, inv)] 5 (id_sub_n name 5) ysig ((4, inv) :: (13, inv) :: yms) 13 with
+  | Some t => jinv (judge [(4, inv)] cpars t) | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+Example b_c_ctor_none : BrepDerived.cell_ctor n_des n_brep cpars [] 5 (id_sub_n name 5) bsig bms 11 = None.
+Proof. vm_compute. reflexivity. Qed.
 
 (* The same declarations in the kernel itself (Kernel/Names.v), decided with
    the fuel computed from the term. *)

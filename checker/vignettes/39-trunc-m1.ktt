@@ -1,4 +1,4 @@
--- Vignette 28. Truncation as data at m = 1 (ledger S74(a′); notes/trunc-definable.md §3,
+-- Vignette 39. Truncation as data at m = 1 (ledger S74(a′); notes/trunc-definable.md §3,
 -- notes/kernel-checker.md K22). C trunc 0 is (C : *)^{grpd 1} with fill_C : π_f ⇛ π_g
 -- over P₂(C), the limit of the constant diagram over ∂D² (18-trunc-defined, Part 2).
 -- For a cone (u₀, u₁, A, B) of P₂(C) over W and a 3-cell P : B ⇛ B′, the 2-cell

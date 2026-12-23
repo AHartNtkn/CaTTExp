@@ -177,23 +177,23 @@ conditions = [
 
 [[rule]]
 name = "GLB"
-read = "c47fafd26aad"
+read = "f6a779b50ae8"
 proof = "notes/globe-tests.md"
 proves = "**Soundness of (GLB).**"
 conditions = [
-  { proof = "U ⊗ 𝔻_n with U : ⋆ grpd_1 and n : ⊤ → ℕ generic, where 𝔻 → ℕ is the internal family of globes.", rule = "U ⊗ 𝔻_n with U : ⋆ generic with its grpd_1 datum, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)" },
-  { proof = "instantiate X only at globes with U = ⊤", rule = "not chosen by the user", in = "spec/03-invertibility-markings.md" },
-  { proof = "The two parameters X := U and X := U ⊗ ΣA, with A : ⋆ generic and unrestricted", rule = "one may give the two premises X := U and X := U ⊗ ΣA, with A : ⋆ generic", in = "spec/03-invertibility-markings.md" },
+  { proof = "with X := U and X := U ⊗ ΣA for generic A, is sound", rule = "the two premises X := U and X := U ⊗ ΣA" },
+  { proof = "with U : ⋆ generic with its grpd_1 datum, and A : ⋆ generic (U, the datum and A are fresh variables)", rule = "U, its datum and A are fresh variables too, not chosen by the user", in = "spec/03-invertibility-markings.md" },
+  { proof = "Only the left parameter X is restricted.", rule = "the premise at a generic X : ⋆ may be replaced", in = "spec/03-invertibility-markings.md" },
 ]
 
 [[rule]]
 name = "GRPD-intro-rel"
-read = "8a00d49ce552"
+read = "8406522adeb1"
 proof = "notes/object-marks-as-data.md"
 proves = "- **Without (GLB) it is derived.** Substitute X := V, α := u_V"
 conditions = [
   { proof = "Its premise gives inverse data for u_V", rule = "α a generic level-k cell of 𝒦(X, S), β : (fp ⇒ gp)^{inv}, γ : (α ▹ p ⇛ β)^{inv}" },
-  { proof = "- **With (GLB) it is not derived.**", rule = "no (GLB) form)" },
+  { proof = "- **With (GLB) it is not derived.**", rule = "(GRPD-intro-rel) has no such form." },
   { proof = "S, T not mentioning X, α;", rule = "(S, T, p not mentioning X, α, β, γ;", in = "spec/03-invertibility-markings.md" },
 ]
 
@@ -462,13 +462,13 @@ conditions = [
 
 [[rule]]
 name = "G-abs"
-read = "eb3320518b5f"
+read = "0d82946b057e"
 proof = "notes/reviews/g-abs-check-2026-12-22.md"
 proves = "Hence Sect(P → Y) ≃ lim_g Sect(P_g → Y_g), and R is an equivalence."
 conditions = [
   { proof = "**Why grpd_1 is exactly what is needed.**", rule = "(G-abs)   G with its grpd_1 datum," },
   { proof = "G, Y and P must not mention g", rule = "(none mentioning g)" },
-  { proof = "**Standing constraint.** Any future rule that gives a path between points at a generic point", rule = "Standing constraint: no rule may give a term in a context with a point variable g whose soundness rests on reading g pointwise" },
+  { proof = "**Standing constraint.** Any future rule that gives a path between points at a generic point", omitted = "A condition on which rules the kernel may have, not on terms. It is stated in the soundness proof, notes/kernel-soundness.md §44.3." },
 ]
 
 # ---- Fibrations and descent (chapter 9 §9.2) ----
@@ -513,27 +513,19 @@ conditions = [
 
 [[rule]]
 name = "DESC_{k+1}"
-read = "ff99caa102d5"
+read = "01a8e817c3c7"
 proof = "notes/kernel-soundness.md"
 proves = "**DESC₀ and DESC_{k+1} for cocartesian θ.**"
 conditions = [
-  { proof = "There is no all-map DESC_{k+1} at partially lax μ", rule = "θ cocartesian if μ is partial" },
+  { proof = "There is no all-map DESC_{k+1} at partially lax μ", rule = "θ : R_μ u → R_μ u′ cocartesian" },
   { proof = "k-cells of Desc^μ have inv components at every marked entry", rule = "A k-cell of Desc^μ has an `inv` component at every marked entry." },
-  { proof = "so they carry `cc` for k ≥ 1", omitted = "\"k-cells of Fib(S)\" says it: a k-cell of Fib(X) is one that carries `cc`.", in = "spec/09-ordinary-math.md" },
-]
-
-[[rule]]
-name = "DESC-cc"
-read = "3ae2f8eb3ccb"
-proof = "notes/kernel-soundness.md"
-proves = "For cocartesian θ the components are GH cocartesian functors."
-conditions = [
-  { proof = "GH's cocartesian functors preserve cocartesian lifts up to contractible choice", rule = "(DESC-cc)     θ cocartesian" },
+  { proof = "carry `cc` for k ≥ 1", omitted = "\"k-cells of Fib(S)\" says it: a k-cell of Fib(X) is one that carries `cc`.", in = "spec/09-ordinary-math.md" },
+  { proof = "GH's cocartesian functors preserve cocartesian lifts up to contractible choice", rule = "v : u → u′ a cell of Fib(S)" },
 ]
 
 [[rule]]
 name = "DESC-univ"
-read = "355b4e06b84b"
+read = "36210a20aa23"
 proof = "notes/kernel-soundness.md"
 proves = "**DESC-univ.** Base change along a cocartesian fibration preserves pseudo colimits."
 conditions = [
@@ -542,7 +534,7 @@ conditions = [
 
 [[rule]]
 name = "LOC-fib"
-read = "2880fcc6acdf"
+read = "590d90c2b875"
 proof = "notes/universe-classifiers-higher.md"
 proves = "**Theorem LOC.** Let q : G → C be a cocartesian fibration."
 conditions = [
@@ -568,20 +560,6 @@ conditions = [
 ]
 
 [[rule]]
-name = "SLOT-coh⊗"
-read = "50feda516205"
-proof = "notes/slot-coherence.md"
-proves = "SC⊗(Π, J, A) :⟺"
-conditions = [
-  { proof = "A is a cell type of dimension ≥ 2, A = (s ⇒ t) with s, t parallel terms", rule = "coh over Π ⊗ J at a cell type s ⇒ t of dimension ≥ 2" },
-  { proof = "J is given with a derivation in 𝒮, which is checked structurally", rule = "J's derivation in 𝒮 is checked" },
-  { proof = "The test is applied to Π alone, never to Π ⊗ J.", rule = "Π alone passes a base test (bare, directed spine, `inv` cells, or `inv` node cells with directed spine cells)" },
-  { proof = "A's heads are allowed (§2.2), including (SLOT-coh⊗) heads over sub-tensors", rule = "the type's heads are allowed, (SLOT-coh⊗) heads over sub-tensors included" },
-  { proof = "the two top faces of π_J(A) have equal images in Π's strict device", rule = "the two top faces of the type's projection to Π have equal images in Π's strict device" },
-  { proof = "Π is the least subcontext of itself that contains the variables of π_J(A)", rule = "Π is the least subcontext containing the variables of that projection" },
-]
-
-[[rule]]
 name = "A1"
 read = "0d92b4d5a197"
 proof = "notes/marks-soundness.md"
@@ -604,20 +582,28 @@ none = "It holds for all n and C."
 
 [[rule]]
 name = "declared"
-read = "11d58749e6b7"
+read = "8a6a9ba7c1ea"
 proof = "notes/marks-soundness.md"
 proves = "*declared*: definition of a point."
 none = "It is a hypothesis. A substitution must certify it."
 
 [[rule]]
-name = "evidence tgt"
-read = "45b2c2a86b3f"
-proof = "notes/marks-soundness.md"
-proves = "*target (graded)*: Theorem 1.3 of"
-where = ["tgt(d_Z; d_P; d_Q)   evidence:"]
+name = "CONN"
+read = "f6610bcdf278"
+proof = "spec/08-closed-structure.md"
+proves = "Sound: the mixed cell of either map is an identity 2-cell of D¹"
 conditions = [
-  { proof = "Suppose \\(p(A)\\geq p\\) and \\(p(W)\\geq q\\), with finite \\(p,q\\geq1\\).", rule = "linv_p data of every input of P, linv_q of every input of Q", in = "notes/conjectures/answered/gray-cartesian-locality-classes-2026-12-15.md" },
-  { proof = "\\mathrm{Cat}_{p+q-1}\\subseteq\\operatorname{Loc}(\\kappa_{A,W}).", rule = "grpd_{p+q} datum of Z", in = "notes/conjectures/answered/gray-cartesian-locality-classes-2026-12-15.md" },
+  { proof = "the maps D¹ ⊗ D¹ → D¹ of free objects sending the generating square to the identity on the arrow", rule = "min and max are the maps of free objects that send the generating square to an identity" },
+  { proof = "These are two closed marks on fixed terms, with no parameter.", rule = "min, max : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧), the two connections" },
+]
+
+[[rule]]
+name = "target"
+read = "a3af705b9a0d"
+proof = "notes/components-test.md"
+proves = "Theorem C"
+conditions = [
+  { proof = "every input of P has a `linv_p` datum, every input of Q a `linv_q` datum, and Z a `grpd_{p+q}` datum (p, q numerals ≥ 1)", rule = "linv_p data of every input of P, linv_q data of every input of Q, a grpd_{p+q} datum of Z, for numerals p, q ≥ 1", in = "spec/08-closed-structure.md" },
 ]
 
 [[rule]]
@@ -648,7 +634,7 @@ none = "It says how the mark is read, and concludes nothing."
 
 [[rule]]
 name = "MIX-intro"
-read = "7bb520e3806d"
+read = "53a1245ba79d"
 proof = "notes/marks-soundness.md"
 proves = "*(MIX-intro)*: two-sided Lemma L"
 conditions = [

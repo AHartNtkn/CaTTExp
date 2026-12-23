@@ -20,8 +20,6 @@
    - [e_dinvl], [e_dinvr], [e_dlam], [e_drho]: (DES) at evidence (the
      spec's dinv(e) split into its linv and rinv parts);
    - [e_conj th t eth e]: (S-conj);
-   - [e_clock u v f e1 e2 e3 e4 ws succ ews]: (INV-clock), with the words
-     W, the successor map σ as indices into W, and the evidence e_w;
    - [e_cert c s]: an instance of the named closed certificate c, along s
      (spec §9.2, a template family declared in the signature).
 
@@ -58,7 +56,6 @@ Inductive Ev : Type :=
 | e_dlam (e : Ev)
 | e_drho (e : Ev)
 | e_conj (th t : Tm K) (eth e : Ev)
-| e_clock (u v f : Tm K) (e1 e2 e3 e4 : Ev) (ws : list (Tm K)) (succ : list nat) (ews : Evs)
 | e_cert (c : K) (s : Sub K)
 with Evs : Type :=
 | e_nil
@@ -85,10 +82,6 @@ Fixpoint ev_sub (e : Ev) (s : Sub K) (k : Kappa) : Ev :=
   | e_dlam e => e_dlam (ev_sub e s k)
   | e_drho e => e_drho (ev_sub e s k)
   | e_conj th t eth e => e_conj (subst_tm K th s) (subst_tm K t s) (ev_sub eth s k) (ev_sub e s k)
-  | e_clock u v f e1 e2 e3 e4 ws succ ews =>
-      e_clock (subst_tm K u s) (subst_tm K v s) (subst_tm K f s)
-              (ev_sub e1 s k) (ev_sub e2 s k) (ev_sub e3 s k) (ev_sub e4 s k)
-              (map (fun w => subst_tm K w s) ws) succ (evs_sub ews s k)
   | e_cert c r => e_cert c (compose K r s)
   end
 with evs_sub (es : Evs) (s : Sub K) (k : Kappa) : Evs :=
@@ -110,10 +103,6 @@ Fixpoint ev_scoped (n : nat) (e : Ev) : Prop :=
   | e_rel p e => scoped_tm n p /\ ev_scoped n e
   | e_dinvl e | e_dinvr e | e_dlam e | e_drho e => ev_scoped n e
   | e_conj th t eth e => scoped_tm n th /\ scoped_tm n t /\ ev_scoped n eth /\ ev_scoped n e
-  | e_clock u v f e1 e2 e3 e4 ws _ ews =>
-      scoped_tm n u /\ scoped_tm n v /\ scoped_tm n f /\
-      ev_scoped n e1 /\ ev_scoped n e2 /\ ev_scoped n e3 /\ ev_scoped n e4 /\
-      Forall (scoped_tm n) ws /\ evs_scoped n ews
   | e_cert _ r => scoped_sub n r
   end
 with evs_scoped (n : nat) (es : Evs) : Prop :=
@@ -136,9 +125,6 @@ Proof.
            | H : evs_scoped _ ?e -> _, H' : evs_scoped _ ?e |- _ => rewrite (H H'); clear H
            end;
     try reflexivity.
-  (* clock: the words *)
-  f_equal. rewrite map_map. apply map_ext_in. intros w inw. apply subst_tm_assoc.
-  match goal with H : Forall _ _ |- _ => rewrite Forall_forall in H; now apply H end.
 Qed.
 
 Theorem ev_sub_scoped n (s : Sub K) (k : Kappa) :
@@ -151,8 +137,6 @@ Proof.
   apply Ev_Evs_ind; cbn [ev_sub evs_sub ev_scoped evs_scoped]; intros;
     repeat match goal with H : _ /\ _ |- _ => destruct H end;
     repeat split; auto.
-  rewrite Forall_forall in *. intros w inw. apply in_map_iff in inw.
-  destruct inw as [w0 [<- inw0]]. auto.
 Qed.
 
 (* Certificates: the derivation-level evidence of a whole term, aligned

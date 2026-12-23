@@ -3149,6 +3149,8 @@ Fib(X) is the context (α : p ↓ X → E over X, a : α η ≡ 1, Inv(α · ρ)
 
 **Levels for any two fibrations, not only glued ones.** Fun(S, Cat) is a limit of the three functor categories, so a map F → F′ in it is determined by its restrictions and the modification, whatever F and F′ are. So the rule's clause "for any F, F′ : Fib(S)" holds. ✓
 
+**The finite form for maps** [2026-12-23, `reviews/descent-maps-finite-form-check-2026-12-23.md`, with D1-a, D1-b and P = all maps over A]. The levels are now two operations, (DESC-po, maps) and (DESC-lax, maps). Each says that one comparison of map objects is invertible. In C this holds at every W, naturally in W. A W-point of Fib(F, F′) is a map of fibrations F → V_W(F′), with W on the left (D1-a). V_W(F′) is a cocartesian fibration: it straightens to the pointwise cotensor of the functor by W. So the comparison on W-points is the equivalence of mapping spaces of Fun(S, Cat) above, applied to F and V_W(F′). Since this holds for every W, the comparison is invertible as a map of objects. **[citation, as above]** At T = →, σ is an ≡ in Map_S(i₀*F, i₁*F′), all maps over S, as the addendum §5 of the check requires. The modification of Fun(A ⊗ ⟦D¹⟧, Cat) is exactly such a cell, because the components h₀, h₁ preserve transport but the squares need not.
+
 **(DESC-loc), if adopted.** Fun(Y[W⁻¹], Cat) is the full subcategory of Fun(Y, Cat) on the functors that invert W, by the universal property of the localisation. **[standard]**
 
 ### 61.3 In D, the coinductive model
@@ -3166,7 +3168,7 @@ D ⊂ C is the full subcategory of coinductively complete objects, with reflecti
      - *Objects.* A coinductive equivalence in [⟦D¹⟧, Z] projects to coinductive equivalences u and v in Z, which are invertible since Z is complete. Its cell is a coinductive equivalence in a hom of Z, so it is invertible as well. So the square is invertible.
    - The same argument covers the other residual and lax cotensors by any K over Γ.
    - So D is closed under the lax cotensors, Q is compatible with – ⊗ K, and the D-Gray tensor is Q(– ⊗ –). **(DESC) at T = → holds in D at argument level.**
-5. *Levels.* As in C, by 1 and 2 at the cotensors F′^{Dᵏ}. Cotensors of complete objects are complete. ✓
+5. *Maps, in the finite form.* As in C, by 1 and 2 at V_W(F′) for W in D. Its fibres are cotensors [W, F′_s] of complete objects by a complete W. They are complete by the coinduction of item 4: objects of [W, Z] are maps W → Z, and homs are ends of homs of Z, which are limits of complete objects. A coinductive equivalence is one at each component, so it is invertible. So V_W(F′) is a fibration of D, and the comparison is invertible on W-points for every W in D. ✓ *(This replaces the levels at the cotensors F′^{Dᵏ}; those are the case W = ⟦Dᵏ⟧.)*
 
 ### 61.4 Status, and what it closes
 
@@ -3175,7 +3177,7 @@ D ⊂ C is the full subcategory of coinductively complete objects, with reflecti
 | Fib(X) = cocartesian fibrations | argument, from checked notes | the same, with complete fibres (Q1) |
 | (DESC) at T = ≡, every level | citation | argument, from Q1 and completeness of Cat_D |
 | (DESC) at T = →, general A, every level | citation, with the orientation checked | argument (Q0′ proved in item 4) |
-| levels for any two fibrations | citation | argument |
+| maps, as two finite operations (any two fibrations, every W) | citation | argument (item 5) |
 | (DESC-loc) | standard | argument (localisations in D are Q of those in C) |
 
 So H3 row 12 of `theorem-r-proof.md` §4.9 holds in C. It holds in D at argument level (Q0′ in item 4). Not covered: the gluing Gl (T5); the general row over a finite labelled index, which reduces to iterated use of (DESC) and still has to be written out (`descent-from-algebras.md` §3.2); and (DESC-tr). **Next:** an independent reading of §61, Q0′ included.

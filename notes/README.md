@@ -31,7 +31,7 @@ Read in this order. The first five are the present rules and what follows from t
 8. [directed-classifier.md](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies, against the present rules (E28; checked).
 9. [equivalences-without-directed-descent.md](equivalences-without-directed-descent.md): full faithfulness and maps of fibrations tested on objects, and which wanted rows still need directed descent (S115, S109; read).
 
-- [objects-from-homs.md](objects-from-homs.md): a sub-object with chosen arrows (Theorem A, and A_k for chosen k-cells) is derived from (img) and descent by the staged construction of the directed classifier; relations, bimodules and 1-categorical spans follow; the realisation of a Segal family is reduced to two lemmas (S125 D; unread).
+- [objects-from-homs.md](objects-from-homs.md): a sub-object with chosen arrows, or with any monic family of homs, is derived (Theorems A, A′, A_k); relations, spans for every (∞,1)-category with pullbacks, bimodules; the realisation of a Segal family of groupoids has the right homs (Theorem B); homs that are ω-categories are open (S125 D; read).
 
 - [truncated-families-glue.md](truncated-families-glue.md): (DESC-tr) is derived (Theorem 4), and gluing preserves truncation, over every base at ≡ and over the cylinder (S108; unread).
 
@@ -268,7 +268,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [contraction-nat-metatheory.md](contraction-nat-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (nat) in the contraction form, applying once the sheet adopts it.
 - [contraction-unit-metatheory.md](contraction-unit-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (unit), (unit-β) in the contraction form: the space of morphisms is contractible, so no condition on C (S117; argued).
 - [s122-s123-metatheory.md](s122-s123-metatheory.md): soundness, Theorem R and canonicity rows for the changed §6: (arrow) reduced to the closed list (Dʲ, D¹), the one condition on signatures, carriers over an object, Core (argued).
-- [proposition-d-by-induction.md](proposition-d-by-induction.md): Proposition D (use_k in every gap) reduced, by induction on k with Lemmas F and G, to the datum on the left and then to a relative Corollary B, which is open (argued).
+- [proposition-d-by-induction.md](proposition-d-by-induction.md): Proposition D (use_k in every gap) reduced, by induction on k with Lemmas F and G, to the datum on the left and then to a relative base case; superseded by the proof by cubes in groupoid-on-the-right §9.
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).

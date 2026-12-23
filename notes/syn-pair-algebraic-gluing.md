@@ -228,7 +228,7 @@ The measure that decreases is the pair (the number of non-`coh` formers in the t
 
 ## 10. Lemma P_𝒞: a fragment that contains its own comparisons (2026-12-23) [argued; checked, not proved yet]
 
-> **Checked 2026-12-23** (`reviews/lemma-p-normalization-check-2026-12-23.md`): the method is right and not circular, and no obstruction was found. But clause 4′ and the class 𝒪 are wrong as written, one critical pair is missing, and the laxator is not strict. Repairs N1–N7 are given there and have to be written in.
+> **Checked 2026-12-23** (`reviews/lemma-p-normalization-check-2026-12-23.md`): the method is right and not circular, and no obstruction was found. But clause 4′ and the class 𝒪 are wrong as written, one critical pair is missing, and the laxator is not strict. Repairs N1–N7 are given there. **They are written in (§§10.8–10.9) and re-read (§7 of the review): no gap found, apart from two short cases, M1 and M2, that are given there. N2 and N3 are the reviewer's own arguments, so §10.9 and rows 3–5 of the list still need another reader.**
 
 *This section answers both readings:*
 - *`reviews/lemma-p-check-2026-12-23.md`, PR 2731, with its §6 addendum;*

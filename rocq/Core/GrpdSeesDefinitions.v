@@ -1,18 +1,19 @@
-(* The rows of Core/StructuresGrpd.v see definitions, so [family_natural] of
-   Core/Kernel.v fails for the structure heads.
+(* Regression: the rows of Core/StructuresGrpd.v no longer see definitions.
 
-   StructuresGrpd.v recognises a grade's datum by comparing a signature's last
-   entries with the computed ones (`datum_at`, with eqb_ty). An entry can
-   mention a definition whose body makes it equal to a datum. Before unfolding
-   the signature has no data, and its rows are those of Core/Structures.v; after
-   unfolding it has data, and the rows read a shorter prefix. Here
+   StructuresGrpd.v used to recognise a grade's datum by comparing a signature's
+   last entries with the computed ones. An entry can mention a definition whose
+   body makes it equal to a datum, so unfolding could turn ordinary entries
+   into data and change the rows, and [family_natural] of Core/Kernel.v failed
+   for the structure heads. Here
      (X : ⋆; s : ⊤ → X; ε : s ∘ ! ≡ I(X)),   I(X) := 1_X a definition,
-   is a first signature with no data and three entries; unfolded it is the datum
-   of trunc −2 at X. The cell of (lift) at ε has a row before unfolding, typed
-   with the definition, and none after. So the premise [structures] of
-   [kernel_natural] is false for this head, whatever the proof.
-   Core/StructuresNatural.v proves the premise for the rows of
-   Core/Structures.v, which read no grade. *)
+   is a first signature with three entries; unfolded, it has the shape of the
+   datum of trunc −2 at X. The cell of (lift) at ε had a row before unfolding
+   and none after.
+
+   Now data are displayed by the index (d_ctx E₀ [] (d_ctx E [] rest)), never
+   found by shape. This plain index has no data before or after unfolding, its
+   rows are those of Core/Structures.v, and the row after unfolding is the
+   unfolded row (`natural_here`). *)
 From Stdlib Require Import Lists.List Arith.PeanoNat.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.Definitions Core.Contract Core.Brep Core.StructureNames Core.Structures Core.CarrierData Core.StructuresGrpd Core.Kernel.
 Import ListNotations.
@@ -34,21 +35,9 @@ Definition Ed : Ctx K := fold_left extend [star; arr star top' (var 0);
 Definition ix : Data K := d_ctx Ed [] d_nil.
 Definition lc : st_name := mk_st s_lift_cell true 0 2.
 Definition TD := with_definitions KT defs.
-Lemma data_appear : data_start structure rule (same_head Nat.eqb) true 0 Ed = 3 /\
-  data_start structure rule (same_head Nat.eqb) true 0 (map_ctx (unfold KT defs) Ed) = 1.
-Proof. split; vm_compute; reflexivity. Qed.
 Lemma before : { r | term_rows K TD (structure lc) ix = Some r /\
   Typing.checks K TD 60 (arity r) (former (structure lc) ix (ids (len (arity r)))) (result r) = true }.
 Proof. eexists. split; [reflexivity|]. vm_compute. reflexivity. Qed.
-Lemma after : term_rows K KT (structure lc) (map_data (unfold KT defs) ix) = None.
+Lemma natural_here : term_rows K KT (structure lc) (map_data (unfold KT defs) ix) =
+  option_map (map_row (unfold KT defs)) (term_rows K TD (structure lc) ix).
 Proof. vm_compute. reflexivity. Qed.
-Theorem grpd_sees_definitions : family_natural Nat.eqb (fun a b => proj1 (Nat.eqb_eq a b)) (structure lc) -> False.
-Proof.
-  intros h. destruct before as [r [found typed]]. apply (checks_sound K TD) in typed as [_ d].
-  assert (all : ok_all K TD (given r)).
-  { inversion d as [| |G k ix' r' s found' all args]. subst. cbn [TD term_rows with_definitions defs] in found'. cbn [TD term_rows with_definitions defs] in found.
-    rewrite found in found'. injection found' as <-. exact all. }
-  specialize (h defs defs_separate ix r found all).
-  assert (term_rows K KT (structure lc) (map_data (unfold KT defs) ix) = Some (map_row (unfold KT defs) r)) as h' by exact h.
-  rewrite after in h'. discriminate h'.
-Qed.

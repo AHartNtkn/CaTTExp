@@ -4,7 +4,8 @@
    carriers creates colimits. The rows secure this by the form of the entries:
    [kernel_last_entries] says that if any row of a last structure fires, its index is a
    signature E, followed by nothing or, at (unit) and (unit-β), by a displayed type C
-   ((nat) and (nat-β) have no last rows), and every entry of E after the parameters
+   ((nat) and (nat-β) have no last rows), or it displays data, E = E₀ ++ D; and every
+   entry of E after the parameters
      - is a carrier, or
      - is an operation, or a cell between operations, whose source is a carrier, or
      - belongs to the pair of entries of grpd_1 or grpd_2 at a carrier.
@@ -46,21 +47,25 @@ Proof. unfold signature. rewrite andb_true_iff, forallb_forall. intros [le h] j 
 Lemma lookup_take n (E : Ctx K) j : j < n -> lookup (Brep.take n E) j = lookup E j.
 Proof. induction E as [|E IH B]; [reflexivity|]. intros h. cbn [Brep.take]. destruct (Nat.leb_spec (len (extend E B)) n); [reflexivity|].
   rewrite IH by exact h. cbn in *. destruct (Nat.eqb_spec j (len E)); [lia|reflexivity]. Qed.
-(* The entry j belongs to the grpd_k pair of a carrier x, at l and l + 1 *)
-Definition in_grpd_pair q (E : Ctx K) j := exists x l (A B : Ty K) k, sort_entry q E x = true /\ (l = j \/ S l = j) /\ lookup E l = Some A /\ lookup E (S l) = Some B
+Lemma lookup_lt (E : Ctx K) j A : lookup E j = Some A -> j < len E.
+Proof. induction E as [|E IH B]; [discriminate|]. cbn. destruct (Nat.eqb_spec j (len E)); [lia|]. intros l. specialize (IH l). lia. Qed.
+Lemma len_app (G D : Ctx K) : len (app_ctx G D) = len G + len D.
+Proof. induction D as [|D IH B]; cbn; lia. Qed.
+Lemma lookup_app (G D : Ctx K) j : j < len G -> lookup (app_ctx G D) j = lookup G j.
+Proof. induction D as [|D IH B]; [reflexivity|]. intros h. cbn [app_ctx lookup]. rewrite len_app.
+  destruct (Nat.eqb_spec j (len G + len D)); [lia|]. now apply IH. Qed.
+(* The entry j of E belongs to the grpd_k pair of a carrier x of E₀, at l and l + 1 *)
+Definition in_grpd_pair q (E0 E : Ctx K) j := exists x l (A B : Ty K) k, sort_entry q E0 x = true /\ (l = j \/ S l = j) /\ lookup E l = Some A /\ lookup E (S l) = Some B
   /\ In k (grades_for st cell false (var x) l) /\ eqb_tys eqK [A;B] k = true.
-Lemma prefix_data q E fuel : forall b j, prefix_len st cell eqK fuel false q E b <= j < b -> in_grpd_pair q E j.
-Proof. induction fuel as [|f IH]; intros b j h; cbn [prefix_len] in h; [lia|].
-  destruct (Nat.leb (q+2) b && datum_at st cell eqK false q E (b-2)) eqn:c; [|lia].
-  destruct (Nat.lt_ge_cases j (b-2)); [apply (IH (b-2)); lia|].
-  apply andb_true_iff in c as [c d]. apply Nat.leb_le in c. unfold datum_at in d.
-  destruct (lookup E (b-2)) as [A|] eqn:lA; [|discriminate]. destruct (lookup E (S (b-2))) as [B|] eqn:lB; [|discriminate].
-  apply existsb_exists in d as [x [_ d]]. apply andb_true_iff in d as [s d]. apply existsb_exists in d as [k [i e]].
-  exists x, (b-2), A, B, k. repeat split; auto. lia. Qed.
-Lemma take_all n (E : Ctx K) : len E <= n -> Brep.take n E = E.
-Proof. destruct E; [reflexivity|]. intros h. cbn [Brep.take]. apply Nat.leb_le in h. now rewrite h. Qed.
-Lemma prefix_le q E fuel : forall b, prefix_len st cell eqK fuel false q E b <= b.
-Proof. induction fuel as [|f IH]; intros b; cbn [prefix_len]; [lia|]. destruct (_ && _); [|lia]. specialize (IH (b-2)). lia. Qed.
+Lemma data_pairs q E0 D j : data_ok st cell eqK false q E0 D = true -> len E0 <= j < len E0 + len D -> in_grpd_pair q E0 (app_ctx E0 D) j.
+Proof. unfold data_ok. rewrite !andb_true_iff, forallb_forall. intros (_ & ev & _ & h) b.
+  apply Nat.even_spec in ev as [w ew]. set (m := j - len E0). assert (hm : len E0 + m = j /\ m < 2 * w) by (unfold m; lia). clearbody m.
+  assert (dm := Nat.div2_odd m). rewrite ew, Nat.div2_double in h.
+  assert (Nat.div2 m < w) as dlt by (destruct (Nat.odd m); cbn in dm; lia).
+  assert (In (Nat.div2 m) (seq 0 w)) as inn by (apply in_seq; split; [apply Nat.le_0_l|exact dlt]). specialize (h _ inn). unfold datum_at in h.
+  destruct (lookup _ (len E0 + 2 * Nat.div2 m)) as [A|] eqn:lA; [|discriminate]. destruct (lookup _ (S _)) as [B|] eqn:lB; [|discriminate].
+  apply existsb_exists in h as [x [_ h]]. apply andb_true_iff in h as [s h]. apply existsb_exists in h as [k [i e]].
+  exists x, (len E0 + 2 * Nat.div2 m), A, B, k. repeat split; auto. destruct (Nat.odd m); cbn in dm; lia. Qed.
 (* The rows of Core/Structures.v for a last structure: the index is a signature, with
    nothing after it, or with a type C after it at (unit) and (unit-β). (nat) and (nat-β)
    have no last rows, and a base is only for a first signature. *)
@@ -83,42 +88,49 @@ Proof. unfold st_rows; cbn [s_kind s_first s_q s_i]. intros h.
        repeat match type of h with match ?x with _ => _ end = _ => lazymatch type of x with Data K => destruct x; try discriminate h end end;
        cbv zeta in h; rewrite ?andb_false_r in h; discriminate h.
 Qed.
-(* Any row of a last structure: the index is a signature E, followed by nothing or, at
-   (unit) and (unit-β), by a type C, and every entry of E at or after q is a carrier,
-   starts at a carrier, or belongs to a grpd_k pair. *)
+(* Any row of a last structure: its index is a signature E followed by nothing or, at (unit)
+   and (unit-β), by a type C, and every entry after q is a carrier or starts at a carrier;
+   or its index displays data, d_ctx E₀ [] (d_ctx D [] rest), and every entry of E₀ ++ D
+   after q is an entry of E₀ of that form or belongs to a grpd_k pair. *)
 Theorem last_entries q i kd ix r : grpd_rows st cell eqK (mk_st kd false q i) ix = Some r ->
-  exists E rest, ix = d_ctx E [] rest /\ forall j A, q <= j -> lookup E j = Some A ->
-    from_carrier q (Brep.take (data_start st cell eqK false q E) E) A \/ in_grpd_pair q E j.
+  (exists E rest, ix = d_ctx E [] rest /\ shown kd rest /\ forall j A, q <= j -> lookup E j = Some A -> from_carrier q E A) \/
+  (exists E0 D rest, ix = d_ctx E0 [] (d_ctx D [] rest) /\ forall j A, q <= j -> lookup (app_ctx E0 D) j = Some A ->
+     from_carrier q E0 A \/ in_grpd_pair q E0 (app_ctx E0 D) j).
 Proof.
   intros h.
-  assert (Hs : exists E rest, ix = d_ctx E [] rest /\ signature false q (Brep.take (data_start st cell eqK false q E) E) = true).
-  { unfold grpd_rows in h; cbv zeta in h; cbn [s_kind s_first s_q s_i] in h.
-    destruct ix as [|G ls rest|A0 d0|a0 d0|s0 d0]; try (destruct (st_last _ _ _ _ _ h) as (E' & ? & [=] & _); fail).
-    destruct ls as [|p ls]; [|destruct (st_last _ _ _ _ _ h) as (E' & ? & [=] & _)].
-    exists G, rest. split; [reflexivity|].
-    destruct (Nat.eqb_spec (data_start st cell eqK false q G) (len G)) as [e|ne].
-    - assert (st_rows st cell (mk_st kd false q i) (d_ctx G [] rest) = Some r) as h'.
-      { destruct rest; try exact h; revert h; destruct kd; try tauto; destruct (unit_parts _) as [[[] C]|]; tauto. }
-      destruct (st_last _ _ _ _ _ h') as (E' & ? & [= <- _] & s & _). rewrite e, take_all by lia. exact s.
-    - destruct rest.
-      1: destruct (signature false q _); [reflexivity|discriminate].
-      all: destruct kd; try (destruct (st_last _ _ _ _ _ h) as (E' & ? & [= <- <-] & _ & [d|[[d|d] _]]); discriminate d).
-      all: match type of h with context [unit_parts ?x] => destruct (unit_parts x) as [[[] C]|] eqn:u end.
-      all: try (destruct (signature false q _); [reflexivity|discriminate h]).
-      all: destruct (st_last _ _ _ _ _ h) as (E' & rest' & e' & _ & [dd|[_ (C' & u')]]); injection e' as <- <-; [discriminate dd|rewrite u in u'; discriminate u']. }
-  destruct Hs as (G & rest & -> & s). exists G, rest. split; [reflexivity|]. intros j A qj l.
-  destruct (Nat.lt_ge_cases j (data_start st cell eqK false q G)) as [a|a].
-  - left. eapply sig_entries; eauto. now rewrite lookup_take.
-  - right. apply (prefix_data q G (len G) (len G)). split; [exact a|].
-    clear -l. induction G as [|E IH B]; [discriminate|]. cbn in *. destruct (Nat.eqb_spec j (len E)); [lia|]. specialize (IH l). lia.
+  assert (plain : st_rows st cell (mk_st kd false q i) ix = Some r ->
+            exists E rest, ix = d_ctx E [] rest /\ shown kd rest /\ forall j A, q <= j -> lookup E j = Some A -> from_carrier q E A).
+  { intros h'. destruct (st_last _ _ _ _ _ h') as (E & rest & -> & s & w). exists E, rest. split; [reflexivity|]. split; [exact w|]. now apply sig_entries. }
+  unfold grpd_rows in h; cbv zeta in h; cbn [s_kind s_first s_q s_i] in h.
+  destruct ix as [|G ls rest|A0 d0|a0 d0|s0 d0]; try (left; now apply plain).
+  destruct ls as [|p ls]; [|left; now apply plain].
+  destruct rest as [|D ls rest|A0 d0|a0 d0|s0 d0]; try (left; now apply plain).
+  destruct ls as [|p ls]; [|left; now apply plain].
+  destruct (data_ok st cell eqK false q G D) eqn:ok; [|discriminate h].
+  right. exists G, D, rest. split; [reflexivity|]. intros j A qj l.
+  destruct (Nat.lt_ge_cases j (len G)) as [a|a].
+  - left. rewrite lookup_app in l by exact a. assert (s : signature false q G = true).
+    { unfold data_ok in ok. rewrite !andb_true_iff in ok. tauto. }
+    eapply sig_entries; eauto.
+  - right. apply data_pairs; [exact ok|]. apply lookup_lt in l. rewrite len_app in l. lia.
 Qed.
 (* So every operation of such a signature starts at a carrier. *)
-Corollary last_operations q i kd E rest r : grpd_rows st cell eqK (mk_st kd false q i) (d_ctx E [] rest) = Some r ->
-  forall j S T, q <= j -> lookup E j = Some (arr star S T) -> exists k, S = var k.
-Proof. intros h j S T qj l. destruct (last_entries _ _ _ _ _ h) as (E' & rest0 & [= <- _] & H).
-  destruct (H _ _ qj l) as [[?|(T' & k & e & _)]|(x & m & A & B & g & _ & w & lA & lB & i0 & e)]; [discriminate|injection e; eauto|].
-  exfalso. destruct i0 as [<-|[<-|[]]]; cbn [eqb_tys grpd1 grpd2] in e; rewrite !andb_true_iff in e; destruct e as (e1 & e2 & _);
+Lemma pair_no_op q E0 E j S T : in_grpd_pair q E0 E j -> lookup E j = Some (arr star S T) -> False.
+Proof. intros (x & m & A & B & g & _ & w & lA & lB & i0 & e) l.
+  destruct i0 as [<-|[<-|[]]]; cbn [eqb_tys grpd1 grpd2] in e; rewrite !andb_true_iff in e; destruct e as (e1 & e2 & _);
   destruct w as [<-|<-]; rewrite l in *; first [injection lA as <-; discriminate e1|injection lB as <-; discriminate e2]. Qed.
+Corollary last_operations q i kd ix r : grpd_rows st cell eqK (mk_st kd false q i) ix = Some r ->
+  forall E, (exists rest, ix = d_ctx E [] rest) \/ (exists E0 D rest, ix = d_ctx E0 [] (d_ctx D [] rest) /\ E = app_ctx E0 D) ->
+  forall j S T, q <= j -> lookup E j = Some (arr star S T) -> exists k, S = var k.
+Proof. intros h E shape j S T qj l. destruct (last_entries _ _ _ _ _ h) as [(E' & rest & -> & w & H)|(E0 & D & rest & -> & H)].
+  - destruct shape as [(rest' & [= <- _])|(E0 & D & rest' & [= _ ->] & _)];
+      [|destruct w as [d|[_ (C & u)]]; [discriminate d|discriminate u]].
+    destruct (H _ _ qj l) as [?|(T' & k & e & _)]; [discriminate|injection e; eauto].
+  - assert (l' : lookup (app_ctx E0 D) j = Some (arr star S T)).
+    { destruct shape as [(rest' & [= -> _])|(E0' & D' & rest' & [= <- <- _] & ->)]; [|exact l].
+      rewrite lookup_app by exact (lookup_lt _ _ _ l). exact l. }
+    destruct (H _ _ qj l') as [[?|(T' & k & e & _)]|p]; [discriminate|injection e; eauto|].
+    exfalso. exact (pair_no_op _ _ _ _ _ _ p l'). Qed.
 End LastEntries.
 
 (* The same for the kernel's table *)
@@ -126,10 +138,12 @@ Section InKernel.
 Context {N : Type} (eq_name : N -> N -> bool) (q i : nat) (kd : st_kind).
 Let last := @structure N (mk_st kd false q i).
 Corollary kernel_last_entries ix r : kernel_rows eq_name last ix = Some r ->
-  exists E rest, ix = d_ctx E [] rest /\ forall j A, q <= j -> lookup E j = Some A ->
-    from_carrier q (Brep.take (data_start structure rule (same_head eq_name) false q E) E) A \/ in_grpd_pair structure rule (same_head eq_name) q E j.
+  (exists E rest, ix = d_ctx E [] rest /\ shown kd rest /\ forall j A, q <= j -> lookup E j = Some A -> from_carrier q E A) \/
+  (exists E0 D rest, ix = d_ctx E0 [] (d_ctx D [] rest) /\ forall j A, q <= j -> lookup (app_ctx E0 D) j = Some A ->
+     from_carrier q E0 A \/ in_grpd_pair structure rule (same_head eq_name) q E0 (app_ctx E0 D) j).
 Proof. exact (last_entries structure rule (same_head eq_name) q i kd ix r). Qed.
-Corollary kernel_last_operations E rest r : kernel_rows eq_name last (d_ctx E [] rest) = Some r ->
+Corollary kernel_last_operations ix r : kernel_rows eq_name last ix = Some r ->
+  forall E, (exists rest, ix = d_ctx E [] rest) \/ (exists E0 D rest, ix = d_ctx E0 [] (d_ctx D [] rest) /\ E = app_ctx E0 D) ->
   forall j S T, q <= j -> lookup E j = Some (arr star S T) -> exists k, S = var k.
-Proof. exact (last_operations structure rule (same_head eq_name) q i kd E rest r). Qed.
+Proof. exact (last_operations structure rule (same_head eq_name) q i kd ix r). Qed.
 End InKernel.

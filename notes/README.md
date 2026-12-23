@@ -17,6 +17,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [lax-sc-completeness.md](lax-sc-completeness.md): the lax side condition accepts everything the weak model has.
 - [one-lifting-rule.md](one-lifting-rule.md): one lifting schema with a row per former, in place of about twelve universal-property rules; why Mimram's contractible types do not transfer.
 - [eq-pt-derivation.md](eq-pt-derivation.md): (EQ-pt) is derived from the other rules, for every W (checked twice); it is no longer a kernel rule.
+- [`connection-marks.md`](connection-marks.md): the marks mix(I \| I) of min and max derived, with (GLB-Σ) on both sides (S90(o); unchecked).
 - [eq-pt-derivability.md](eq-pt-derivability.md): can (EQ-pt) be derived? Answered yes by `eq-pt-derivation.md`. Earlier: Checked: it is equivalent to the lifting condition (CF-1) for the map in question, and a counterexample reproduces itself on an explicit limit.
 - [collage-rule.md](collage-rule.md): objects over an arrow are their fibres and crossing arrows (COLL), and what (EQ-pt) gives; both are lemmas of the kernel. Also the groupoid core's rules without SUB (§8), and dependent products along fibrations (EXP, §6).
 - [inner-gap-without-globes.md](inner-gap-without-globes.md): cells in a `grpd_k` object are invertible at every slot, by induction through homs and without the family of all globes (unchecked).
@@ -24,9 +25,11 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [property-certificates.md](property-certificates.md): how a scheme is certified as a property, with the certificate for `cocart`.
 - [parametricity-axiom.md](parametricity-axiom.md): Lord's parametricity axiom compared with the kernel, and a candidate induction rule for scheme instances.
 - [s-forall-nat-draft.md](s-forall-nat-draft.md): draft of the naturality rule for scheme instances, and the decision to state it as (CYL-ind).
+- [surface-faithfulness.md](surface-faithfulness.md): **what the surface may identify, and why it adds nothing to the kernel**: the one statement, its proof outline, all inputs with reader and status, and what is open (S66).
 - [cylinder-contraction.md](cylinder-contraction.md): the cylinder over any finite index is contracted inside the kernel, for (G) at Desc^μ (S66; argued, checked except §3.1).
 - [coh1-and-clock.md](coh1-and-clock.md): (S-coh₁) and `clock` derived from certificates and (CYL-ind) (E32; argued, unchecked).
-- [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; argued, unchecked).
+- [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked with one repair).
+- [ind-without-marks.md](ind-without-marks.md): the induction rule for the cell type t ≡ u, for every form of its type, and which basic rules it needs (S101; argued, unchecked).
 - [cylinder-induction.md](cylinder-induction.md): (CYL-ind), its coherences (C1)–(C5) in every dimension, opaque definitions, the comparison of evidence, and the rules it makes derivable.
 - [closed-binder-changes-under-binder.md](closed-binder-changes-under-binder.md): comparison cells for changes under a binder: body changes are (CYL-ind) over Γ, Δ followed by LIFT; changes of the bound telescope need a re-indexing rule.
 - [chosen-cells.md](chosen-cells.md): every cell a rule chooses, and what relates it to other cells with the same boundary. Adding a rule adds a row.
@@ -132,9 +135,11 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
+- [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, unchecked).
 - [kernel-shortcuts.md](kernel-shortcuts.md): the rules, judgments and evidence forms that the rest of the kernel already gives: which were removed, and what removes the others (E32).
 - [kernel-coverage.md](kernel-coverage.md): for every kernel rule, where its soundness, Theorem R case and canonicity row are proved, who has read them, and the gaps (E11, E31).
 - [rule-conditions.toml](rule-conditions.toml): for every kernel rule, the conditions of its soundness proof, each with the words of the rule that state it. Checked by `tools/check_rule_conditions.py`.
+- [rule-conditions-without-marks.toml](rule-conditions-without-marks.toml): the same for the rules proposed in `kernel-without-marks.md` (S101).
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).
 - [strict-omega-soundness.md](strict-omega-soundness.md): CaTT is sound in every strict ω-category.

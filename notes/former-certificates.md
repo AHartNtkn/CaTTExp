@@ -116,7 +116,7 @@ The `cart` recipe is dual: identity arrows at the target, and max for min. So �
 
 **What to check hardest.** In 7.1, that the hom level is read over T′ with vertical arrows, so that the base stays relatively `grpd_1`. In 7.3, that the naturality cell of an `inv` family is `inv` as a family over the hom object of W, and not only at its points.
 
-## 8. Closure of `dist` and `cc` [2026-12-23, argument level, **unchecked**]
+## 8. Closure of `dist` and `cc` [2026-12-23, argument level; **checked** in `reviews/fib-tr-ghf-dist-closure-lemma-n-check-2026-12-23.md` §3, with S1 and the converse of 8.1 applied]
 
 *By "Check the strict inner interchange proof" (W2 of `reviews/fixed-marks-kernel-check-2026-12-23.md`). Chapter 9 uses these facts in (tr-ps), (tr-nat), (tr-comp), (tr-lift) and (DESC_{k+1}) without stating them. They are certificates for the repaired (FIB-coind) of that review, §3.*
 
@@ -127,10 +127,12 @@ The `cart` recipe is dual: identity arrows at the target, and max for min. So �
 Each template below has a dual for `cart`, with ε^♮ replaced by the unit of ρ^♮. The member for the naturality clause is an instance of the dual, so only the components and the shape of N need an argument.
 
 **8.1 `inv` families are `dist`, for every fibration.** This removes the restriction to groupoidal bases in 7.3.
-- *Components.* First the arrow 1_e. Let l : e → e₁ be ℓ^♮(e, 1), and let k : e₁ → e be the target part of ε^♮ at 1_e. The source part is `inv`, by τ_r. The square of ε^♮ gives k l ≅ 1. The endomap (1, l k) of the arrow l lies over the identity, since p k is `inv` by τ_r again. By the adjunction, endomaps of ℓ^♮(e, 1) are determined by their image under r^♮. So l k ≅ 1, and ε^♮ at 1_e is `inv`. Now let c : e → e′ be `inv`. "ε^♮ at c is `inv`" follows from the case c = 1 by (CYL-ind).
+- *Components.* Let c : e → e′ be `inv`, l := ℓ^♮(e, p c) : e → e₁, and n the target part of ε^♮ at c, so n l ≅ c. Put m := l c⁻¹ : e′ → e₁. It lies over an identity. Then n m ≅ c c⁻¹ ≅ 1. Also m n l ≅ l c⁻¹ c ≅ l, so m n ≅ 1 by the universal property of l. So n is `inv`, and so is ε^♮ at c. (CYL-ind) is not used.
 - *Naturality.* N_θ is an interchange cell with an `inv` factor, so it is an `inv` family, by (INV-fac). It is an instance of the dual.
 
 In particular identity cells are `dist`.
+
+*Converse: a distinguished arrow d : e → e′ over an `inv` u is `inv`.* The universal property of d, applied to 1_e and u⁻¹, gives r : e′ → e over u⁻¹ with r d ≅ 1. Then d r lies over the identity and (d r) d ≅ d, so d r ≅ 1 by uniqueness. (Lemma N of `reviews/dj-from-transport-check-2026-12-23.md` uses this.)
 
 **8.2 Restriction and base change.**
 - *Along h : W′ → W.* If θ is `dist`, so is θ ▹ h. The component at w′ is the one of θ at h w′. N_{θ ▹ h} is N_θ restricted along [⟦D¹⟧, h], an instance of the dual.
@@ -156,4 +158,40 @@ So the cells of Fib(X) are closed under the operations, and (DESC_{k+1}) may be 
 
 **Tower scope.** All `inv` evidence is finite, given that of the premises.
 
-**What to check hardest.** In 8.1, that p k is `inv` and that the endomap (1, l k) goes to an identity under r^♮. In 8.3, the use of (CF-wh) for the pair of N_θ with a constant family.
+## 9. `dist` read from arbitrary evidence [2026-12-23, argument level; **checked** in `reviews/former-certificates-s9-check-2026-12-23.md`: P1–P3 applied; P4 is wording for spec §3.9]
+
+*By "Verify the repaired inner interchange proof" (R1 of `reviews/s92-projection-rule-check-2026-12-23.md`). It is needed when projections of evidence are heads (S92), and it is right with either reading.*
+
+**Why.** A `dist` judgment for θ in p : E → X contains the evidence e for p, because its component clause is about ε^♮ := π_ε(e). Write dist_e(θ). The templates above that build a fibration state `dist` for the evidence they build, and use that its projections *are* the recipe's cells. With heads they are not, and an instance of a template then does not conclude the clause as written. So the templates of stages 2 and 3 are read as follows.
+
+**Convention.** `cocart` evidence is a pair (e₁, w) of stage-1 evidence and evidence for (CF-wh). w proves (CF-wh) for p and, recursively, for its hom maps, each read from the projections of e₁, because stage-1 evidence does not contain it (P1). ℓ^♮, η, ε^♮, τ_ℓ and the evidence for the hom maps are projections of e₁. Every `dist` and `dist-pres` below is read from stage-1 evidence, and every template of stage 2 or 3 takes **any** stage-1 evidence for each fibration in it, the constructed one included.
+
+**9.1 The comparison at one level.** Let (ℓ, η, ε, τ) and (ℓ₀, η₀, ε₀, τ₀) be two sets of lift data for p at one level, with the marks of the clauses. The cells ζ_ℓ, ζ_ε of `property-certificates.md` §4.1 are finite terms in them, with ε ≅ ε₀ ∘ ζ_ℓ r and ζ_ℓ `inv`. So for an arrow θ_w, ε at θ_w is `inv` iff ε₀ at θ_w is, by (OP-inv) and cancellation of the `inv` factor (with its inverse from (DES-inv)). The next level is about p_{x,y}, which mentions none of these cells. So comparisons at different levels are independent of each other.
+
+**9.2 Independence of evidence (EI).** Template: p, any stage-1 evidence e, e′ for p, and θ with dist_e(θ). Conclusion: dist_{e′}(θ).
+- *Component.* 9.1.
+- *Naturality.* N_θ does not mention the evidence. The hypothesis gives dist_{e_h}(N_θ), with e_h the projection of e at the hom map. The member is the dual instance at (e_h, e′_h, N_θ).
+
+So `dist-pres`, (CF-wh) and `cc` do not depend on the evidence they are read from: use (EI) on the parameter and on the conclusion.
+
+**9.3 A constructed fibration.** Let q be a fibration built by one of the certificates, with explicit lift data (ℓ₀, …), and let d be any stage-1 evidence for q. Each criterion of the form "θ is distinguished for q iff C(θ)" is the pair of templates C(θ) ⟹ dist_d(θ) and its converse.
+- *Component.* The recipe shows that ε₀ at θ_w is `inv` iff C(θ_w). By 9.1 the same holds for π_ε(d).
+- *Naturality.* The hom map of q is, up to a displayed limit comparison κ, a fibration q′ built by the dual template. The clause asks for dist_{d_h}(N_θ). Moved along κ this is dist_{d′}(N_θ), where d′ is d_h moved along κ, some stage-1 evidence for q′. The member is κ · inst of the dual template at d′. The converse unfolds the hypothesis instead, and has the same members.
+- *Where C(θ) is about `inv`* (P3). A certificate never concludes `inv`, so for commas and for a groupoidal base the converse is stated for the tower. For commas: dist_d(θ) ⟹ the P-part is `dist` for P → ⊤, and the filler is so at the hom level. For a groupoidal base: dist_d(θ) ⟹ θ is `dist` for E → ⊤. The family is then `inv` by (tr-cc), outside the certificate. The forward direction may take the family `inv` as its hypothesis.
+
+| q | C(θ) | Evidence in the context |
+|---|---|---|
+| f*p (§3, §8.2) | the image in E is dist_e | e for p, d for f*p |
+| b ↓ G, F ↓ G (§5; `k-core-inputs.md`, Lemma 1) | the filler, and the P-part, are `inv` | d |
+| E → X with E, X `grpd_1` (§4); p `inv` (§7.2) | always | d |
+| p over a groupoidal base (§7.1) | θ is `inv` at points, with `inv` naturality | d |
+| E₁ ×_F E₂ (Lemma 3 there) | both projections are `dist` | e₁, e₂, evidence for F, `dist-pres` for the two legs, d (P2) |
+| q p (Lemma 4) | dist_e(θ), and dist_{e′}(p θ) | e for p, e′ for q, d |
+| Full(E; e. c(e) ms) (Lemma 5) | the image in E is dist_e | e, d. The hom maps are those of p, so the member is `plain`, by 9.2 |
+| Π_K E (Lemma 6) | the corresponding family of E is `dist` | e, d |
+
+The recipes and their hom maps are those already written; only the evidence in the contexts changes. Templates that conclude `dist-pres` change in the same way: (CF-wh) for q is stated for any d, and its member for the parameter δ is an instance of a `dist` template at d_h.
+
+§§7.3, 8.1, 8.2 (restriction), 8.3 and 8.4 already take the evidence from the generic context. Their members are at its projections, so they do not change.
+
+*Completeness goes by stages* (P4): evidence is complete at stage n when it contains no instance of a template of stage n or later. So the stage-1 templates form a block of their own, finished before the `dist` templates are checked. This is needed: at such an instance, d′ is d_h moved along κ, and it contains a stage-1 instance (`reviews/former-certificates-9-check-2026-12-23.md`, V1).

@@ -1,18 +1,16 @@
 # (OBJ-k) in inner gaps without the family of globes
 
-*2026-12-23, ledger E32, S90. By "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level, **unchecked**. It replaces Theorem GT′ of `reviews/globe-test-gt-check-2026-12-22.md` §2 for the use that the kernel makes of it. I = ⟦D¹⟧. A cell (X, ⟦Dʲ⟧, X′ ▸ C) has its slot between X and X′.*
-
-> **Read 2026-12-23 (`reviews/components-test-check-2026-12-23.md` §§2–4), as an input to that check.** No error found in Lemmas 1–3 and the induction. A(1) has a proof by (G-abs) alone, without the target clause (Lemma A1 there). The target clause at (1, 1) is still needed before (EQ-pt), for the connections of I, which Lemma 1 here uses too.
+*2026-12-23, ledger E32, S90. By "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level; **checked** (`reviews/inner-gap-and-cart-check-2026-12-23.md`), with I1–I3 applied. It replaces Theorem GT′ of `reviews/globe-test-gt-check-2026-12-22.md` §2 for the use that the kernel makes of it. I = ⟦D¹⟧. A cell (X, ⟦Dʲ⟧, X′ ▸ C) has its slot between X and X′.*
 
 ## 0. Outcome
 
-> **Theorem.** Let C be `grpd_k`, k ≥ 2. Then every cell (X, ⟦Dʲ⟧, X′ ▸ C) with j ≥ k is `inv`. The proof is by induction on the numeral k, through the homs of C. It uses (EQ-pt), (Det), and the target clause of the gap mark at p = q = 1. It uses no family 𝔻 → ℕ.
+> **Theorem.** Let C be `grpd_k`, k ≥ 2. Then every cell (X, ⟦Dʲ⟧, X′ ▸ C) with j ≥ k is `inv`. The proof is by induction on the numeral k, through the homs of C. It uses (EQ-pt), (Det) and (G-abs). It uses no family 𝔻 → ℕ.
 
 **Consequences.**
 - (OBJ-gap) was the last use of the generic-dimension form of (GLB) in K_A (`detection-rules.md` §1). (EQ-pt) needs (GLB-Σ) only. **So (GLB) can be cut down to (GLB-Σ) on the left parameter,** a finite rule with X := U and X := U ⊗ ΣA. 𝔻 → ℕ leaves the statement of the kernel's rules. It is still definable, as an INIT signature.
 - The derived forms (GRPD-intro) and (GRPD-intro-rel) with a globe-restricted premise go too. They have no use left in K_A.
 
-**One thing to watch.** The target clause at p = q = 1 is a clause of the mix judgment, so it is available. Spec §8.1 also says that (MIX-intro) derives it, by reading (OBJ-2) in an inner gap. That derivation needs (OBJ-gap) at k = 2, which here comes from the clause. So one of the two must be primitive. **I take the clause.** It is already there, it mentions no globes, and its general form at (p, q) is primitive in any case.
+**What stays primitive.** This note uses no target clause (I3, §4). But (EQ-pt) and Lemma 1 read min and max as maps I × I → I, by the marks mix(I | I). Those come from the target clause at (1, 1), whose derivation in spec §8.1 reads (OBJ-gap) at k = 2, so this note. To avoid the cycle, spec §8.1 has the two marks as the primitive (CONN). The order is (CONN), (EQ-pt), this note, and then the target clause at every (p, q) (`reviews/components-test-check-2026-12-23.md` §4).
 
 **Why the earlier attempts went round in circles.** They compared cells over an arbitrary X′, and each step replaced X′ by another arbitrary object. Here X′ becomes an arbitrary map into one object, and (EQ-pt) with (Det) tests that object at points. At points the statement is about a hom of C, and the level drops.
 
@@ -34,7 +32,7 @@
 1. Let Y_◂ → I be the cocartesian family with fibre Y at 0, ⊤ at 1. Then Map_{/I}(T, Y_◂) ≃ Map(T₀, Y). This is the dual of (2) in r6-eq-pt §5.
 2. The arrows c(e) → 1, for e in E, form a product family E × I → I, (e, t) ↦ max(c(e), t). Transport along it gives R : E → E₁, which is 1 on E₁ and g on E₀.
 3. R and step 1 give a map E → (E₁ × I) ×_{(E₁)_◂} (E₀)_◂ over I. Both sides are cocartesian and the map preserves lifts: R sends the lift e → g e to an identity, and the last factor is ⊤ over 1.
-4. At 0 it is E₀ → E₁ ×_{E₁} E₀, and at 1 it is E₁ → E₁. Both are `inv`, so the map is `inv`, by (DESC₁) over I.
+4. At 0 it is E₀ → E₁ ×_{E₁} E₀, and at 1 it is E₁ → E₁. Both are `inv`, so the map is `inv`, by (DESC₁) over I at the two vertices: equivalently (Det) over I, with Core(I) ≃ ⊤ ⊔ ⊤ (step 6 of GT′).
 5. Map T into the right side. ∎
 
 The dual: if E → I is cartesian with transition g : E₁ → E₀, then Map_{/I}(T, E) ≃ Map(T, E₀) ×_{Map(T₁, E₀)} Map(T₁, E₁).
@@ -60,7 +58,7 @@ The dual: if E → I is cartesian with transition g : E₁ → E₀, then Map_{/
 > For k ≥ 2, σ* : D_{k−1}C → D_kC acts on homs through σ* : D_{k−2}K → D_{k−1}K.
 
 *Proof.* Put M := D_{k−1}C.
-1. Dᵏ is Dᵏ⁻¹ ⊗ I with its two ends collapsed to points, for each numeral k. So D_kC ≃ (I\M) ×_{M × M} (C × C), along the constant cells C → M.
+1. Dᵏ is Dᵏ⁻¹ ⊗ I with its two ends collapsed to points, for each numeral k, up to the self-duality of the globe. The collapse Dᵏ → Dᵏ⁻¹ commutes with that isomorphism. So D_kC ≃ (I\M) ×_{M × M} (C × C), along the constant cells C → M.
 2. A map Dᵏ⁻¹ ⊗ W ⊗ I → C that is constant at the ends of I is a map Dᵏ⁻¹ ⊗ W → Hom_C(x, y). So the hom of M between two constant cells x, y is D_{k−1}Hom_C(x, y).
 3. Homs commute with limits. Use Lemma 2 for I\M, and at the two ends replace the homs of M by those of C.
 4. For k ≥ 2 the collapse Dᵏ → Dᵏ⁻¹ is the collapse Dᵏ⁻¹ → Dᵏ⁻², tensored with I and collapsed at the ends. So σ* is induced by D_{k−2}C → D_{k−1}C, and Lemma 2 is natural in M. ∎
@@ -69,10 +67,7 @@ The dual: if E → I is cartesian with transition g : E₁ → E₀, then Map_{/
 
 > **A(k), for k ≥ 1.** For every C that is `grpd_k`, in every context, σ* : D_{k−1}C → D_kC is `inv`.
 
-**A(1).** Let t : (I, X′ ▸ C) be the universal cell.
-1. C is `grpd_2`, by the entailment. So t has mix(I | X′), by the target clause at p = q = 1.
-2. By (×-out), t is a map out of I × X′ ≃ X′ × I. That is an arrow of 𝒦(X′, C), in the last gap. It is `inv` by (OBJ-1), so it is joined to a degenerate cell. By uniqueness in (×-out), t is joined to a degenerate cell.
-3. So σ* has a section up to `inv` cells. It is monic, since it has the retraction given by an end of I. So it is `inv`. ∎
+**A(1)** is Lemma A1 of `reviews/components-test-check-2026-12-23.md` at j = 1. C is `grpd_1`, so D₁C is too. A point of D₁C is a 1-cell of C, which is `inv` at the last gap, so it lifts through σ*. By (G-abs) over D₁C, σ* has a section up to an `inv` cell. It also has the retraction given by a face. So it is `inv`. ∎ (An earlier proof used the target clause at p = q = 1.)
 
 **A(k−1) ⟹ A(k), for k ≥ 2.** Put J := D_{k−1}C, F := D_kC, v := σ* : J → F. Apply (EQ-pt) to v.
 - *Points.* A generic point of F is a k-cell of C. It is `inv` by (OBJ-k) at ⊤, so it is joined to a degenerate cell, and lifts to J.
@@ -97,20 +92,13 @@ At k = 2, Lemma 3 at k − 1 = 1 reads D₀K = K, as it should.
 
 ## 6. The relative form
 
-GT′ is stated for h : S → Z and p : S → B. The argument above also works for p : S → B with the relative `grpd_k` datum, with vertical cells in place of all cells, for k ≥ 2 given k = 1. The base case needs the target clause at p = q = 1 **relatively**: if Z → B is relatively `grpd_2` and the image of t in B has the mark, then t has it. This is sound for the same reason: a mixed cell of t has level ≥ 2 and its image is invertible. It is not in the kernel. `object-marks-as-data.md` §2.4′ item 1 derives it from GT′, so from 𝔻.
+GT′ is stated for h : S → Z and p : S → B. The argument above also works for p : S → B with the relative `grpd_k` datum, with vertical cells in place of all cells, for k ≥ 2 given k = 1. The base case would need a relative form of Lemma A1, which is not written. The target clause at p = q = 1 **relatively** would also give it: if Z → B is relatively `grpd_2` and the image of t in B has the mark, then t has it. This is sound for the same reason: a mixed cell of t has level ≥ 2 and its image is invertible. It is not in the kernel. `object-marks-as-data.md` §2.4′ item 1 derives it from GT′, so from 𝔻.
 
 The spec reads the relative mark (`rel(p; e)`) at the last gap only, so this form is not needed now. If the plan of `object-marks-as-data.md` §2.2 to read it at every gap is adopted, the relative clause should be added with it. The form with a map h is not covered. I found no use of it besides (OBJ-gap).
 
-## 7. What to check hardest
-
-1. Lemma 1, step 3: that the map to the pullback preserves lifts, and step 4, that two vertices are enough.
-2. Lemma 2, step 2: that the transport in the target coordinate is constant in the source coordinate, so that Lemma 1 can be used twice.
-3. The order of the tensor factors in Lemma 3, steps 1 and 2.
-
-## 8. Items
+## 7. Items
 
 | Item | Owner |
 |---|---|
-| Independent check of this note | the coordinator assigns it |
-| After the check: (GLB) cut down to (GLB-Σ) on the left, 𝔻 → ℕ and the globe-restricted derived forms removed (spec §§3.9, 8.1, sheet); the target clause at p = q = 1 stated as primitive | "Rewrite the kernel summary sheet" |
-| The relative target clause, if `rel` is read at every gap | "Derive groupoid marks from the core" |
+| (GLB) cut down to (GLB-Σ) on the left, 𝔻 → ℕ and the globe-restricted derived forms removed (spec §§3.9, 8.1, sheet): **done 2026-12-23** | "Rewrite the kernel summary sheet" |
+| The relative form, if `rel` is read at every gap | "Derive groupoid marks from the core" |

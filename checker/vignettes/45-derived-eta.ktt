@@ -1,0 +1,83 @@
+-- Vignette 45. η derived, with its triangle (ledger S83; spec §6.8, §6.9,
+-- §9.3; notes/comparison-triangles.md §4). A primitive η chosen apart from
+-- ε (or β) can be twisted by a central automorphism on one substitution
+-- component, which breaks surface conservativity. So η is now a lift:
+--   FULL, SUB: η_f := lift(⟨f ; ι⟩, f, ε_{f;ι}), and its triangle
+--     ι·η_f ⇛ ε_{f;ι} is the lift's comparison liftE.
+--   BREP: η_f := Λ on cells from Λ(π ∘ f) to f with the β cells of
+--     Λ(π ∘ f) as components (LamCU), and its triangle η_f ▹ π ⇛ β is the
+--     comparison betaCU (etaTri names it).
+-- The inverses ε⁻, η⁻, β⁻, cone⁻ are (DES)'s inv_l; the kernel has no
+-- primitive inverse and no primitive η.
+import "prelude.ktt"
+
+let top := Lim{ | }
+let Fu (A : *) (e : A -> A) (th : id(A) -> e) := Full{ A ; x => whiskL(x, th) ; ^inv }
+
+-- FULL: η is the lift of ε, and the triangle is the lift's comparison
+check "FULL: η_f is the lift of ε_{f;ι}" (W A : *) (e : A -> A) (th : id(A) -> e) (f : W -> Fu(A, e, th))
+  : etaf(Fu(A, e, th); f) -> etaf(Fu(A, e, th); f)
+  := id3(lift(Fu(A, e, th); uni(Fu(A, e, th); comp(f, iota(Fu(A, e, th)))); f; eps(Fu(A, e, th); comp(f, iota(Fu(A, e, th))))))
+check "FULL: the triangle ι·η_f ⇛ ε_{f;ι}" (W A : *) (e : A -> A) (th : id(A) -> e) (f : W -> Fu(A, e, th))
+  : whiskR(etaf(Fu(A, e, th); f), iota(Fu(A, e, th))) -> eps(Fu(A, e, th); comp(f, iota(Fu(A, e, th))))
+  := liftE(Fu(A, e, th); uni(Fu(A, e, th); comp(f, iota(Fu(A, e, th)))); f; eps(Fu(A, e, th); comp(f, iota(Fu(A, e, th)))))
+check "FULL: the triangle is invertible" (W A : *) (e : A -> A) (th : id(A) -> e) (f : W -> Fu(A, e, th))
+  : eps(Fu(A, e, th); comp(f, iota(Fu(A, e, th)))) -> whiskR(etaf(Fu(A, e, th); f), iota(Fu(A, e, th)))
+  := inv_l(liftE(Fu(A, e, th); uni(Fu(A, e, th); comp(f, iota(Fu(A, e, th)))); f; eps(Fu(A, e, th); comp(f, iota(Fu(A, e, th))))))
+check "FULL: a lift between arbitrary parallel maps" (W A : *) (e : A -> A) (th : id(A) -> e) (u v : W -> Fu(A, e, th))
+  (al : comp(u, iota(Fu(A, e, th))) -> comp(v, iota(Fu(A, e, th))))
+  : u -> v := lift(Fu(A, e, th); u; v; al)
+check "FULL: the lift of an inv cell is inv (LIFT-inv)" (W A : *) (e : A -> A) (th : id(A) -> e) (u v : W -> Fu(A, e, th))
+  (al : comp(u, iota(Fu(A, e, th))) -> comp(v, iota(Fu(A, e, th))))^inv
+  : v -> u := inv_l(lift(Fu(A, e, th); u; v; al))
+fail "FULL: the lift of a non-inv cell is not inv" (W A : *) (e : A -> A) (th : id(A) -> e) (u v : W -> Fu(A, e, th))
+  (al : comp(u, iota(Fu(A, e, th))) -> comp(v, iota(Fu(A, e, th))))
+  : v -> u := inv_l(lift(Fu(A, e, th); u; v; al))
+fail "FULL: lift's cell must lie over the ends" (W A : *) (e : A -> A) (th : id(A) -> e) (u v : W -> Fu(A, e, th))
+  (al : comp(v, iota(Fu(A, e, th))) -> comp(u, iota(Fu(A, e, th))))
+  : u -> v := lift(Fu(A, e, th); u; v; al)
+
+-- SUB: the same, with SUB-cons's premise (ε is inv, so η needs none)
+let Si (A : *) := Sub{ A ; ^inv }
+check "SUB: the triangle ι·η_f ⇛ ε_{f;ι}" (W A : *) (f : W -> Si(A))
+  : whiskR(etaf(Si(A); f), iota(Si(A))) -> eps(Si(A); comp(f, iota(Si(A))))
+  := liftE(Si(A); uni(Si(A); comp(f, iota(Si(A)))); f; eps(Si(A); comp(f, iota(Si(A)))))
+
+-- BREP at a limit: η_f is Λ on cells with the β cells as components
+let prod (A B : *) := Lim{ (a b : *) | A, B }
+check "BREP: η_f at a product is LamCU of the β cells" (W A B : *) (f : W -> prod(A, B))
+  : eta(prod(A, B); f) -> eta(prod(A, B); f)
+  := id3(LamCU(prod(A, B); Lam(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b))); f;
+       beta(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b)); a),
+       beta(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b)); b)))
+check "BREP: the triangle η_f ▹ π_a ⇛ β_a" (W A B : *) (f : W -> prod(A, B))
+  : whiskR(eta(prod(A, B); f), pi(prod(A, B); a))
+    -> beta(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b)); a)
+  := etaTri(prod(A, B); f; a)
+check "BREP: η⁻ is (DES)'s" (W A B : *) (f : W -> prod(A, B))
+  : f -> Lam(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b))) := eta'(prod(A, B); f)
+check "BREP: Λ on cells between arbitrary maps" (W A B : *) (u v : W -> prod(A, B))
+  (p : comp(u, pi(prod(A, B); a)) -> comp(v, pi(prod(A, B); a))) (q : comp(u, pi(prod(A, B); b)) -> comp(v, pi(prod(A, B); b)))
+  : u -> v := LamCU(prod(A, B); u; v; p, q)
+check "BREP: its comparison at b" (W A B : *) (u v : W -> prod(A, B))
+  (p : comp(u, pi(prod(A, B); a)) -> comp(v, pi(prod(A, B); a))) (q : comp(u, pi(prod(A, B); b)) -> comp(v, pi(prod(A, B); b)))
+  : whiskR(LamCU(prod(A, B); u; v; p, q), pi(prod(A, B); b)) -> q := betaCU(prod(A, B); u; v; p, q; b)
+fail "BREP: a component over the wrong ends" (W A B : *) (u v : W -> prod(A, B))
+  (p : comp(v, pi(prod(A, B); a)) -> comp(u, pi(prod(A, B); a))) (q : comp(u, pi(prod(A, B); b)) -> comp(v, pi(prod(A, B); b)))
+  : u -> v := LamCU(prod(A, B); u; v; p, q)
+
+-- BREP at a limit with an arrow: the arrow component of η_f is β at the arrow
+let arr (A B : *) (F : A -> B) := Lim{ (a b : *) (g : a -> b) | A, B, F }
+check "BREP: η_f over an arrow" (W A B : *) (F : A -> B) (f : W -> arr(A, B, F))
+  : eta(arr(A, B, F); f) -> eta(arr(A, B, F); f) := id3(eta(arr(A, B, F); f))
+
+-- BREP at an initial model: η_f is Λ on cells under the binder, its
+-- triangle at a model σ is the comparison there
+let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+check "BREP: η_f at ℕ" (W : *) (f : W -> N) : eta(N; f) -> eta(N; f) := id3(eta(N; f))
+check "BREP: η_f's triangle at ℕ, at a model" (W Y : *) (f : W -> N) (y : top -> Y) (t : Y -> Y)
+  : whiskR(eta(N; f), rec(N; Y, y, t)) -> beta(N; Y, y, t; W; comp(f, rec(N; X, z, s))) := etaTri(N; f; Y, y, t)
+
+-- no primitive inverse survives in the kernel: β⁻ is (DES)'s
+check "β⁻ is inv_l(β)" (W A B : *) (u : W -> A) (v : W -> B)
+  : beta'(prod(A, B); W; u, v; a) -> inv_l(beta(prod(A, B); W; u, v; a)) := id3(inv_l(beta(prod(A, B); W; u, v; a)))

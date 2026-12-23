@@ -22,7 +22,7 @@ python3 bench/gen.py bench/gen
 # rejection fails this script. What is not exported is listed by
 # KEXPORT_VERBOSE=1.
 out=$(./target/release/kcheck --quiet --agda-kernel agda/KernelCross.agda \
-  vignettes/[012]*.ktt 2>&1) || true
+  vignettes/[0-9]*.ktt 2>&1) || true
 got=$(printf '%s\n' "$out" | grep 'FAILED' | grep -o '[0-9][0-9]-[a-z-]*\.ktt:[0-9]*' | sort)
 if [ -n "$got" ]; then
   echo "kernel export: native rejections:" >&2

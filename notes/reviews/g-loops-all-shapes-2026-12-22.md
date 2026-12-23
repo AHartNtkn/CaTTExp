@@ -317,7 +317,7 @@ S99 may move the choice of fillers from the kernel to the elaborator, which disp
    - *No lower e′.* The value over e lives over the closure of e, and its top chain is C(h) ⊗ e in hom-degree N. A word z_{e′,s} ⊗ ρ with e′ < e would need |s| + Σ|ρ| = N − l + (l − l′) > N − l. No cell of the scheme over that part has that dimension, because the top chain of h already uses the top cells of h. ✓
    - *Precision.* The claim that the top chain is "the canonical image" relies on S(Q) being homwise coherent (parallel cells equal in 𝔉). Coherence makes the image a function of the type, so it is right for pasting Q. It should cite that, not only Steiner freeness: in a free ω-category with N-cycles, parallel cells can differ in top chain. *Suggested wording:* "S(Q) is homwise strong Steiner, hence coherent (spec §5.4.3), so the 𝔉-image of Π(h, e) is fixed by its type."
 2. **Step 3, when faces differ in several dimensions.** The φ_i are chosen by HSS from dimension 0 up. Each comparison in dimension d is a pure cell with identity image over S(Q), whiskered onto the higher ones. HSS gives a contractible space of such cells at each level (Theorem HSS over homwise strong Steiner contexts), so the choices compose. They are made once per (h, e). ✓ *This is the only place where the choice enters.*
-3. **(Unit) for the layer z_{e,f} ⊗ X with l ≥ 1.** The argument of §3 is written for the cone, l = 0. For l ≥ 1 the layer is a Gray generator over e ⊗ f ⊗ X. At X := 1 its ends are whiskerings of z_{e,f} by the unit and of the unit by the faces of z_{e,f}, now also by the faces of e. Each of these is a binary whiskering, so (U) applies to each one separately. The argument goes through, with the faces of e added to the faces of z_{e,f}. *I have not checked the typing of the l ≥ 1 binary whiskerings in L.* That is left open (owner below).
+3. **(Unit) for the layer z_{e,f} ⊗ X with l ≥ 1.** *Withdrawn (2026-12-23): the author showed it false as written. At X := 1 the ends still contain I(p, 1) and I(q, 1) for faces p and q of z_{e,f}, and these are not ≈ 1 (`layer-decomposition.md` §3, with a sketched repair). The text below is kept for the record.* The argument of §3 is written for the cone, l = 0. For l ≥ 1 the layer is a Gray generator over e ⊗ f ⊗ X. At X := 1 its ends are whiskerings of z_{e,f} by the unit and of the unit by the faces of z_{e,f}, now also by the faces of e. Each of these is a binary whiskering, so (U) applies to each one separately. The argument goes through, with the faces of e added to the faces of z_{e,f}. *I have not checked the typing of the l ≥ 1 binary whiskerings in L.* That is left open (owner below).
 
 ### 9.3 Is "as late as possible" needed beyond convenience? **No.**
 
@@ -351,3 +351,24 @@ So **any per-scheme order** is uniform across every head where a choice exists, 
 | Typing of the binary whiskerings in (Unit) for l ≥ 1 (§9.2 item 3) | this thread |
 | Item 1's wording, citing coherence for the canonical image | "Verify coherence for homwise Steiner diagrams" (author of the note) |
 | (Fill) without (Late) in spec §5.4.2 | "Settle what the surface may identify" |
+
+## 10. The dimension-3 search against (CL) (`matching-of-chosen-cells.md`, PR 2525)
+
+*2026-12-23.* The script `tools/label_collision_dim3.py` now gives K and KK a type syntax b ∈ {B1, B2}, with B1 ≈ B2. So coh_{Q,B1} and coh_{Q,B2} are ≈ by congruence although they are **different schemes**.
+
+Results at depth 3: 3,910 words, 1,300 ≈-classes with ≥ 2 words. Each entry is label mismatches / collisions under γ.
+
+| Rule | Mismatches / collisions |
+|---|---|
+| (CL) at coherence heads, early at word heads | 256 / **0** |
+| (CL) at coherence heads, mixed at word heads | 120 / **0** |
+| late everywhere | 0 / 0 |
+| **control: one filler per scheme (Q, B), not per ≈-class** | 948 / **948** |
+| control: by depth of occurrence | 360 / 32 |
+
+Depth 4 did not finish within 10 minutes.
+
+- **(CL) alone gives no collisions, whatever the word heads do.** The mismatches left at word heads come from the model's j ≥ 1 "early" labels. Those are artefacts, as §9.3 explains: Theorem L gives such heads a single layer. This agrees with Lemma 2 of `matching-of-chosen-cells.md`, that word heads need no convention.
+- **Correction to §8.3 and (Fill).** "Per scheme" is **not** enough. Heads coh_{Q,B} and coh_{Q,B′} with B ≈ B′ are ≈-related schemes, and choosing their fillers separately gives 948 collisions. **The condition needed is (CL): one middle part for each ≈-class of heads.**
+- **So (Fill) should read:** fillers are chosen per ≈-class of heads, as in (CL). (LF), (Late) and (T-1) are then not needed for Theorem G. They remain one admissible way to choose the word heads.
+- **The spec can drop those conventions**, provided (CL) is stated, subject to the reading of `matching-of-chosen-cells.md` by "Check kernel derivations and research answers".

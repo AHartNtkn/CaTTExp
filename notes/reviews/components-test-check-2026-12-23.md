@@ -1,6 +1,6 @@
 # Check of the components test, and one order for (EQ-pt), (OBJ-gap) and `tgt`
 
-*2026-12-23, ledger S90(o), E32. By "Check the strict inner interchange proof", at the coordinator's request. Subject: `notes/components-test.md` (PR 2505), with the order of `inner-gap-without-globes.md` (PR 2500), `eq-pt-derivation.md` and GT′ (`globe-test-gt-check-2026-12-22.md`). By hand, argument level. §§2–4 contain new proofs, which need a reader. I = ⟦D¹⟧. (X, ⟦Dʲ⟧, Y ▸ Z) has its slot between X and Y.*
+*2026-12-23, ledger S90(o), E32. By "Check the strict inner interchange proof", at the coordinator's request. Subject: `notes/components-test.md` (PR 2505), with the order of `inner-gap-without-globes.md` (PR 2500), `eq-pt-derivation.md` and GT′ (`globe-test-gt-check-2026-12-22.md`). By hand, argument level. §§2–4 contain new proofs, read in `inner-gap-and-cart-check-2026-12-23.md` §6: they hold, and its R1 is applied in step 3. I = ⟦D¹⟧. (X, ⟦Dʲ⟧, Y ▸ Z) has its slot between X and Y.*
 
 ## 0. Verdict
 
@@ -41,7 +41,7 @@ In the corollary:
 *r < N.* Let ĉ : Y → D_rZ be the transpose, J := Y ×_{D_rZ} D_{r−1}Z, and v : J → Y. A map h into Y lifts to J exactly when c(–, h) is `inv`, and v is monic. Points lift, by s = 0. It remains to see that v is fully faithful.
 1. The comparison [I, J] → v ↓ v is a map of commas. As in A(k) of the inner-gap note, (Det) and (Det°) reduce it to homs at generic points y₀, y₁ of J. So we need Hom_J(y₀, y₁) → H to be `inv`, with H := Hom_Y(v y₀, v y₁).
 2. The images of y₀, y₁ in D_rZ are degenerate. Let K := Hom_Z(x₀, z₁), for their 0-source x₀ and 0-target z₁. By Lemma 3 there, Hom_J(y₀, y₁) → H is the pullback of the degeneracy I\(D_{r−2}K) → I\(D_{r−1}K) along H → I\(D_{r−1}K). At r = 1 it is the pullback of K → I\K.
-3. So it is enough that the cell d : (⟦Dʳ⁻¹⟧, I ⊗ H ▸ K) given by c is `inv`. At r = 1 the cell is (I, H ▸ K), and one goes to step 4 directly. For r ≥ 2, I is next to the slot. The two ends are degenerate, because the images of y₀ and y₁ are. By (LIFT-inv) the interchanger is left.
+3. So it is enough that the cell d : (⟦Dʳ⁻¹⟧, I ⊗ H ▸ K) given by c is `inv`. At r = 1 the cell is (I, H ▸ K), and one goes to step 4 directly. For r ≥ 2, I is next to the slot. The two ends are degenerate, because the images of y₀ and y₁ are. Relative to (Dʳ⁻² ⊗ I) ∪ (Dʳ⁻¹ ⊗ ∂I), the only other generator of Dʳ⁻¹ ⊗ I is e_{r−1} ⊗ e, of dimension r. So the obstruction to lifting d through I\(D_{r−2}K) is one r-cell over H, the interchanger, and by (LIFT-inv) d is `inv` once it is.
 4. The interchanger is a cell c° : (⟦Dʳ⟧, H ▸ K). K is `grpd_{N−1}`. An s-globe of H is an (s + 1)-globe of Y with constant ends. The component of c° at it is the component of c there, read in the hom. That is `inv` when r + s + 1 < N, which is r + s < N − 1. So c° is `inv` by the induction hypothesis at (N − 1, r).
 5. So Hom_J(y₀, y₁) → H has a section, and it is monic, so it is `inv`. (EQ-pt) makes v `inv`, and 1_Y lifts. ∎
 

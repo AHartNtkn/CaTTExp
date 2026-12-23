@@ -333,24 +333,28 @@ Proof.
     rewrite !comp_subst by lia. constructor; rewrite ?cdim_subst; try apply composable_subst; assumption.
 Qed.
 
-(* ** Words over a context, and their equality *)
-Inductive word (G : Ctx) : cell -> Prop :=
-| word_var i A : lookup G i = Some A -> word G (A, var i)
-| word_one c : word G c -> word G (one c)
-| word_comp k c d : composable k c d -> word G c -> word G d -> word G (comp k c d).
+(* ** Words over given atoms, and their equality *)
+Definition variable (G : Ctx) (c : cell) : Prop := exists i, snd c = var i /\ lookup G i = Some (fst c).
+Section Atoms.
+Context (atom : cell -> Prop).
+Inductive word : cell -> Prop :=
+| word_atom c : atom c -> word c
+| word_one c : word c -> word (one c)
+| word_comp k c d : composable k c d -> word c -> word d -> word (comp k c d).
 
 (* Words equal by (A), (U) and (D₀). Every word in a chain is required to satisfy
    ok, which is typing in T in the use below. *)
-Inductive word_eq (G : Ctx) (ok : cell -> Prop) : cell -> cell -> Prop :=
-| word_refl c : word G c -> ok c -> word_eq G ok c c
-| word_sym c d : word_eq G ok c d -> word_eq G ok d c
-| word_trans c d e : word_eq G ok c d -> word_eq G ok d e -> word_eq G ok c e
-| word_law c d : word G c -> word G d -> ok c -> ok d -> law c d -> word_eq G ok c d
-| word_eq_one c d : word_eq G ok c d -> ok (one c) -> ok (one d) -> word_eq G ok (one c) (one d)
+Inductive word_eq (ok : cell -> Prop) : cell -> cell -> Prop :=
+| word_refl c : word c -> ok c -> word_eq ok c c
+| word_sym c d : word_eq ok c d -> word_eq ok d c
+| word_trans c d e : word_eq ok c d -> word_eq ok d e -> word_eq ok c e
+| word_law c d : word c -> word d -> ok c -> ok d -> law c d -> word_eq ok c d
+| word_eq_one c d : word_eq ok c d -> ok (one c) -> ok (one d) -> word_eq ok (one c) (one d)
 | word_eq_comp k c d c' d' : composable k c d -> composable k c' d' ->
     ok (comp k c d) -> ok (comp k c' d') ->
-    word_eq G ok c c' -> word_eq G ok d d' -> word_eq G ok (comp k c d) (comp k c' d').
+    word_eq ok c c' -> word_eq ok d d' -> word_eq ok (comp k c d) (comp k c' d').
 
-Lemma word_eq_ends G ok c d : word_eq G ok c d -> (word G c /\ ok c) /\ (word G d /\ ok d).
+Lemma word_eq_ends ok c d : word_eq ok c d -> (word c /\ ok c) /\ (word d /\ ok d).
 Proof. induction 1; intuition (constructor; assumption). Qed.
+End Atoms.
 End Words.

@@ -47,3 +47,14 @@ With (a) and (b), "legacy 0" means that no label justifies any Inv that is used.
 | Item | Owner |
 |---|---|
 | H-1: renorm error on failure; GivC/GivD typed only behind a derivation, not by the label | "Build a runnable kernel checker and dogfood proofs" |
+
+## Addendum: H-1 fix (bac123a10)
+
+**H-1 is closed.**
+- `datum_named` is filled only by `datum_entries`, and only after `grpd1_inv` or `grpd2_inv` has succeeded.
+- A variable that the datum route covers gets c⟨t⟩ and d⟨t⟩ typed only if it is in that set, and is refused otherwise.
+- `renorm_inv` now returns an error, instead of keeping the name, when Inv of the argument fails for a name in that set.
+
+On the head, all vignettes pass and vignette 74 still reports `legacy 0, datum 15`.
+
+What is left is counted. At a *non-variable* s whose target has a datum, `infer` still types c⟨s⟩ by the label. Only the legacy route (level 3, β-cells) produces such names, and the audit counts each one. A c⟨s⟩ left over from a substitution can no longer survive, because renorm errors first. Optionally, `datum_target` could also refuse c⟨s⟩ at a non-variable s whose target has a datum, unless it comes from the legacy route. That would make the kernel state the rule without relying on renorm.

@@ -352,7 +352,7 @@ proof = "spec/08-closed-structure.md"
 "MIX-intro" = "and (MIX-intro) gives the mark by intro(e)"
 
 [[rule]]
-name = "Lemma M"
+name = "Lemma GM"
 proof = "notes/eq-pt-derivation.md"
 [rule.uses]
 "source (groupoid on the left)" = "so γ is a product family by the source clause of ch. 8 §8.1"
@@ -375,7 +375,7 @@ proof = "notes/eq-pt-derivation.md"
 "FIB-tr" = "Apply (FIB-tr) to p_E along the **lax** φ."
 "DESC₀" = "Glue a cocartesian P → S by DESC₀"
 "DESC_{k+1}" = "DESC₁ applies to the equivalence of data."
-"Lemma M" = "so every U → W with U a groupoid lifts, by Lemma M."
+"Lemma GM" = "so every U → W with U a groupoid lifts, by Lemma GM."
 "CORE-grpd" = "Let U := Core(T) and V′ := V ×_T U."
 "FULL-mark" = "its mark from FULL at points"
 "FULL-uni" = "FULL, (FULL-uni), (FULL-lift), (FULL-mark) at points"

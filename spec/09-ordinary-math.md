@@ -8,7 +8,7 @@ There are two sources.
 - **First and last structures** (§9.3). A *signature* is a list of operations and cells on a variable object. One rule gives its first structure, the one with a map to every other structure, and its last one, the one with a map from every other. Limits, function objects, streams and the groupoid core are last structures. Colimits, free objects, ℕ, truncations and higher inductive objects are first structures. The notation is ∀Δ for the last structure and μΔ for the first one, as in chapter 6.
 - **Descent** (§9.2). A family of ω-categories over a glued object is the same as families over the pieces that agree on the overlap. This does not follow from the first rule.
 
-The other assumptions are about single objects and maps: (img) and (cells) in chapter 6, §6.8, and (prod) and (tensor) in chapter 8, §8.0. Some results below use them too.
+The other assumptions are about single objects and maps: (img) and (cells) in chapter 6, §6.8, and (prod) in chapter 8, §8.0. Some results below use them too.
 
 None of this needs a universe. Induction, for example, comes from the universal property of ℕ, and a family over B is a map into B.
 
@@ -78,9 +78,13 @@ A family of ω-categories that varies functorially over X is a map p : E → X i
 **As data** (sheet §7, Fib(X)). As with groupoids, it is enough to lift one arrow, the universal one. Let T E := E ×_X [⟦D¹⟧, X] be the object of pairs (e, f) with f an arrow out of p(e). The data are
 - α : T E → E, which sends (e, f) to f_!(e), with p ∘ α ≡ the target of f;
 - ℓ : pr → α, the arrow e → f_!(e), lying over f;
-- the statement that ℓ is a lift: an arrow v out of f_!(e) is the same as an arrow a out of e together with a factorisation of p(a) through f. The arrows of both kinds form two last structures L and Q over T E × E. There is a map P : L → Q, composition with ℓ, and the datum is Inv(P).
+- the statement that ℓ is *cocartesian*.
 
-*Why this is enough in every dimension.* L and Q are objects, so Inv(P) speaks about arrows and all higher cells between them. No infinite list of clauses is needed. The datum is a property of p.
+An arrow a : u → v of E is **cocartesian** if every arrow m out of u whose image factors through p(a) factors through a, in one way: an arrow w out of v is the same as an arrow m out of u together with a factorisation of p(m) through p(a). The arrows of the two kinds form two last structures L(v) and R(a). There is a map χ(a) : L(v) → R(a), composition with a, and the statement is Inv(χ(a)). Here u and v may be maps T → E, as they are for ℓ, with T = T E.
+
+*Why this is enough in every dimension.* L(v) and R(a) are objects, so Inv(χ(a)) speaks about arrows and all higher cells between them. No infinite list of clauses is needed. The datum is a property of p.
+
+*A detail for use.* The arrow ℓ lies over f only up to the cells o and c. So a factorisation through f is moved along o and c before the condition is applied (sheet §7, `move`).
 
 *Examples.* 1_X and X × F → X are fibrations. The free fibration on a point a of C is a ↓ C → C, whose points are the arrows out of a. Every map to a groupoid is a fibration.
 
@@ -89,7 +93,7 @@ A family of ω-categories that varies functorially over X is a map p : E → X i
 - *Base change* along any map, and *composites*.
 - *Directed path induction.* A map of fibrations from a ↓ C to E is the same as a point of E over a. One gives a function on all arrows out of a by its value on the identity. The same holds for the free fibration on any map q : Y → C, whose points are pairs of a point y and an arrow out of q(y): maps of fibrations out of it are maps Y → E over q. It is false for maps that need not preserve lifts.
 
-**A map of fibrations** is a map over the base that sends lifts to lifts.
+**A map of fibrations** is a map over the base that sends the arrows ℓ to cocartesian arrows. It then sends every cocartesian arrow to one.
 
 **Two variances.** In a *cartesian* fibration arrows are lifted at their target. It is obtained by reversing the cells above the maps (chapter 2, §2.7). Fib^+ and Fib^− denote the two.
 
@@ -200,7 +204,7 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 *Why (nat-β) and (unit-β) are needed.* Without them nothing says which cells p⟨h⟩ and p⦃h⦄ are. For example, refl⦃h⦄ could be a loop that no rule decides. They play the role of (coh-β).
 
 **Inputs beside the carrier.** A multimap has several inputs, and the rule has to say what it means that a first or last structure is one of them. It says so in two cases.
-- *Disks,* (shape): a k-cell between multimaps (X, Y ▸ A), with k ≥ 1, is the same as a multimap with one more input, (X, ⟦Dᵏ⟧, Y ▸ A). So everything that the rule says about maps holds for cells of every dimension.
+- *The free arrow,* (arrow): for I := ⟦D¹⟧, a j-cell between multimaps (X, I, Y ▸ A), in the gap before I, is the same as a j-cell at each end of I and a (j+1)-cell between them (chapter 8, §8.0). It follows that a k-cell between multimaps (X, Y ▸ A) is the same as a multimap with one more input, (X, ⟦Dᵏ⟧, Y ▸ A). This is (shape). So everything that the rule says about maps holds for cells of every dimension.
 - *Function objects:* a multimap (A, W₁, …, Wₙ ▸ C) gives a multimap (W₁, …, Wₙ ▸ A\C), and the same for C/A.
 
 The other cases follow, by passing the other inputs into the target (sheet §11, "Structures in multimaps"). *Example:* two multimaps (V, W ▸ A) and (V, W ▸ B) give one multimap (V, W ▸ A × B), because they are maps V ⊗ W → A and V ⊗ W → B.

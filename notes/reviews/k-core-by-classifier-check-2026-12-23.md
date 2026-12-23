@@ -49,3 +49,18 @@ The researcher's pasting lemma (`conjectures/answered/first-and-last-proofs-2026
 - **This note** shows that the k-core is *derivable* in the kernel. So the clause is not needed for its one known use (`signature-places.md` §4).
 
 By standard 14, derivation wins: once G-1 and G-2 are settled, the clause should leave. The X[q] form is then needed only if some other signature wants a property carrier in a last signature. I know of none.
+
+## Addendum: §4.1 and the corrected Lemma G (PR 3629)
+
+**§4.1, the counterexample, holds.** B is the walking retract, with b ; b′ ≡ 1₀, and Y is the walking composable pair over it, with p f = b and p g = b′. The relative datum says that a cell of level ≥ 1 over an identity is invertible.
+- (I, b) and (I, b′) have the datum, because the only non-identity arrow lies over b (or b′), which is neither an identity nor invertible. b is a split mono, not an equivalence.
+- ⊤ has the datum, so the lifts of y to X are joined, and f̃ ; g̃ exists.
+- f̃ ; g̃ lies over 1₀, so it is invertible in X, and so f ; g is invertible in Y. It is not. ✓
+
+The suspended form for k ≥ 2 works the same way. D^{k−1} has no cells of level ≥ k, so it has the datum, and Dᵏ over b has it because its top cell lies over b. ✓ So the relative property is not closed under colimits, and **G-1 is closed: there is no relative theorem, and the relative datum on a last carrier would be unsound.** The case of a base B with `grpd_k` is right: there the two forms agree.
+
+**The sheet allows the relative form in first signatures only** (`spec/kernel-summary.md` §6, *Abbreviations*: "`grpd_k` on a sort X over B, in a first Δ"). ✓ **It is sound there.** Over B, the relative property is closed under limits: a cell of lim Xᵢ over an identity has its components over identities, so they are invertible, and so is the cell. It is an Inv datum, so it is accessible. So the structures with it form a full subcategory that is closed under limits and accessible, and INIT's argument gives the initial object, as for the other Inv entries. It is pointwise in 𝒱^J, since Inv is. So the first rows of S.2 and S.3 cover it as they stand.
+
+**The corrected Lemma G holds.** A W-point of [I ⊗ Dᵐ, R] is a multimap (W, I, Dᵐ ▸ R), so [I ⊗ Dᵐ, R] = [I, [Dᵐ, R]], and the map in question is [I, σ_R], which is invertible because σ_R is. So no closure of the datum under cotensors is needed. The author is right about my C-1: I wrote [Dᵐ, [I, R]], which has the factors in the other order. With these, C-1 and C-2 are settled.
+
+**G-2 then closes as §4.1 says.** With the new Core (`signature-places.md` §3) and this theorem, the clause on last carriers is not needed for any k.

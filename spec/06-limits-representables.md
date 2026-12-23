@@ -26,7 +26,7 @@ lim_Γ[γ]  :=  ∀(Cone(Γ; W)[γ])          with its universal cone  π
 
 ## 6.2 The universal property
 
-The first two parts are instances of rules of sheet §6. The third is derived from them and from (tensor), sheet §8: *the tensor of free objects is free on the pairs of their cells* (chapter 8, §8.0).
+The first two parts are instances of rules of sheet §6. The third is derived from them and from the rule for the free arrow, which gives (tensor): *the tensor of free objects is free on the pairs of their cells* (chapter 8, §8.0).
 
 **Existence, (lift).** A cone c with apex W gives a map Λc : W → lim_Γ[γ], with a cell Λc ; π_x ≡ c_x for each object x, and cells that relate Λc ; π_t to c_t for each cell t of Γ.
 

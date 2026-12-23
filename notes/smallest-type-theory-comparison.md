@@ -15,7 +15,7 @@
 
 ## 1. Role by role
 
-*How I count.* One assumption is one thing that could be dropped or fail by itself. Several universal properties in one table count separately. A rule with two cases for one reason counts once, and I say so. The counts are a judgment. The gap between 37 and 12 does not depend on the borderline cases. The twelve are listed at the top of `spec/kernel-summary.md`.
+*How I count.* One assumption is one thing that could be dropped or fail by itself. Several universal properties in one table count separately. A rule with two cases for one reason counts once, and I say so. The counts are a judgment. The gap between 37 and 12 does not depend on the borderline cases. The assumptions of our kernel are listed at the top of `spec/kernel-summary.md`. There are eleven now: (tensor), counted in this table, has since become a theorem.
 
 | Role | The answer | n | Our kernel | n |
 |---|---|---|---|---|

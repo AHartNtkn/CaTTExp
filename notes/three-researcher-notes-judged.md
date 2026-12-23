@@ -1,14 +1,14 @@
 # Three researcher notes on signatures, the arrow and descent, judged for the sheet
 
-*2026-12-23, ledger S122, S123, S124. By "Make the kernel uniform in CaTT style". The notes are in `conjectures/answered/`: [first and last](conjectures/answered/first-and-last-2026-12-23.md) ([proofs](conjectures/answered/first-and-last-proofs-2026-12-23.md)), [the free arrow](conjectures/answered/free-arrow-2026-12-23.md) ([proof](conjectures/answered/free-arrow-proof-2026-12-23.md)), [descent](conjectures/answered/descent-by-lifting-2026-12-23.md) ([notes](conjectures/answered/descent-by-lifting-notes-2026-12-23.md)). I ran both check scripts, and they pass. The descent note is read and holds (`reviews/descent-by-lifting-the-cell-check-2026-12-23.md`). The other two are being read, so nothing here is on the sheet yet.*
+*2026-12-23, ledger S122, S123, S124. By "Make the kernel uniform in CaTT style". The notes are in `conjectures/answered/`: [first and last](conjectures/answered/first-and-last-2026-12-23.md) ([proofs](conjectures/answered/first-and-last-proofs-2026-12-23.md)), [the free arrow](conjectures/answered/free-arrow-2026-12-23.md) ([proof](conjectures/answered/free-arrow-proof-2026-12-23.md)), [descent](conjectures/answered/descent-by-lifting-2026-12-23.md) ([notes](conjectures/answered/descent-by-lifting-notes-2026-12-23.md)). I ran both check scripts, and they pass. All three notes are read and hold, and all three changes are on the sheet since 2026-12-23. The readings: `reviews/first-and-last-comparison-check-2026-12-23.md`, `reviews/first-and-last-uses-check-2026-12-23.md`, `reviews/free-arrow-check-2026-12-23.md`, `reviews/descent-by-lifting-the-cell-check-2026-12-23.md`, `reviews/fib-by-a-cocartesian-arrow-check-2026-12-23.md`.*
 
 ## 0. Verdicts
 
 | Subject | On the sheet | From the other version |
 |---|---|---|
-| Signatures (S122) | **the table of places**, `signature-places.md` | the comparison test as the reason why the table is sound; its carrier condition only if the k-core proof fails |
+| Signatures (S122) | **the table of places**, `signature-places.md` | the comparison test as the reason why the table is sound. **This choice rests on our list of wanted results** (§1, last paragraph) |
 | Shapes as inputs (S123) | **the free arrow**, in the form of §2.1 | several adjacent disks (`tensor-as-lift.md`) as the derived rule for writing proofs |
-| Families (S124) | **the definition by a section with a cocartesian arrow** | the present (effective) stays |
+| Families (S124) | **"ℓ is cocartesian"** as the last entry, the researcher's condition on the sheet's own data α, o, ℓ, c (`fib-by-a-cocartesian-arrow.md`) | the section s, β as the picture of these data; the present (effective) stays |
 
 The measure is the one Anthony gave: a narrower rule and less redundancy are gains by themselves, and strength counts only for a wanted result.
 
@@ -34,6 +34,8 @@ So the table is narrower and loses no wanted result known to me. **I would put t
 - `signature-places.md` §3 needs no clause at k = 1. The note confirms that its entries pass the test. For k ≥ 2, `k-core-by-classifier.md` has a proof without the clause, read. So the clause has left the sheet.
 
 So the clause is not needed if that proof holds. **If it fails, X[q] at q : Dᵏ → Dᵏ⁻¹ is the form to use,** with the pasting lemma as the reason why the clause stops at pasting diagrams. The free loop is the counterexample beyond them.
+
+**What this choice rests on.** That the table of places is wide enough was checked against the 53 rows of `wanted-results.md` (`reviews/first-and-last-uses-check-2026-12-23.md`). We made that list ourselves, mostly from our own notes. Nobody outside has endorsed it. "List wanted results from the literature" is making an independent one. *What would reopen the choice:* a wanted result that needs a signature which the comparison test allows and the table refuses, such as a first structure with a coinductive object in the target of an entry. The test is proved, so the table can then be widened at that place.
 
 ## 2. The arrow as an input
 
@@ -65,7 +67,7 @@ a[0], a[1] and a[i] are a with the points and the arrow of I plugged in. ∂_i(s
 | (shape) at k ≥ 2 | part of the rule | a theorem |
 | In words | a Gray cell between multimaps is a multimap with these disks as inputs | a transformation out of the arrow is its two components and its naturality cell |
 
-The free arrow is narrower and has less redundancy, and its sentence is one a mathematician knows. It also answers the question of S123 better than my note did: the earlier choice was to stop the universal property of I at maps. **I would put (arrow) on the sheet**, with the rule for adjacent disks derived.
+The free arrow is narrower and has less redundancy, and its sentence is one a mathematician knows. It also answers the question of S123 better than my note did: the earlier choice was to stop the universal property of I at maps. **(arrow) is on the sheet since 2026-12-23** (§6), with (shape), (tensor) and the rule for adjacent disks derived (§11).
 
 *Costs.* The present (tensor) is Inv of a closed map, and its metatheory is written. (arrow) has parameters. The canonicity argument, the conservativity clauses and the Rocq rows for (shape) and (tensor) have to be redone, or go through the translation of the proof notes §5. (shape) for ⟦Dᵏ⟧ becomes a defined term that grows with k. None of this is a loss for a user.
 
@@ -82,7 +84,9 @@ The free arrow is narrower and has less redundancy, and its sentence is one a ma
 | "is a lift" | the same entries at another cell | "is cocartesian", a property of an arrow alone |
 | In words | a lift with a universal property | the usual definition |
 
-**I would take this definition.** It is the known one, it is shorter, and the formula for σ on the sheet goes. The present entries are read off from it: α is the target of a, and ℓ, o, c are the components of s and β. So the proofs that use them stand. The translation is read: the two definitions agree in every dimension. The parameter (T, and t : W → T) should stand with the definition of "cocartesian" (N-1 there).
+**What is on the sheet.** The condition, and not the section (`fib-by-a-cocartesian-arrow.md`, read). The data α, o, ℓ, c stay, and the last entry says that ℓ is cocartesian. With s and β the chosen arrow starts at e only up to ≡, and every use first moves along β. With α, o, ℓ, c it starts at e. "Cocartesian" is then a property of an arrow alone, a map of families needs no other condition than that h ▹ ℓ is cocartesian, and the written-out contexts are 6 and 10 times smaller than before.
+
+*My first verdict* took the section as well. It is the known definition, it is shorter, and the formula for σ on the sheet goes. The present entries are read off from it: α is the target of a, and ℓ, o, c are the components of s and β. So the proofs that use them stand. The translation is read: the two definitions agree in every dimension. The parameter (T, and t : W → T) should stand with the definition of "cocartesian" (N-1 there).
 
 **The rule.** The proposed (effective) says: over a pushout with a directed or an invertible cell c, there is a family that restricts to the given ones and whose transport along c is h. I would keep the present rule and use this sentence to explain it.
 - *The base.* The present rule has the cylinder A ⊗ I at →. The general lax pushout is a pseudo pushout of it, so the proposed base is redundant.
@@ -94,8 +98,8 @@ The proposed sentence is the better introduction to §7, and the notes §4 give 
 
 | Item | Owner |
 |---|---|
-| Reading of the comparison test and the pasting lemma | "Prove the whole kernel sound" |
-| Reading of the free arrow proof, and of the form in §2.1 | "Check the strict inner interchange proof" |
-| The new definition of a family against the present Fib(X), in the places that use it | "Decide whether the kernel needs marks" |
-| Reading of `k-core-by-classifier.md` | to be named by the coordinator |
-| The sheet, chapters and condition files | this thread, after the readings |
+| Rows for the three changes in `kernel-soundness.md` and `kernel-coverage.md` | "Prove the whole kernel sound" |
+| Canonicity and conservativity for the changed §6, with (arrow) | "Review the conservativity reduction proof" |
+| The new Fib(X) in Rocq (`FibData.v`), with `move` and χ(ℓ) ; move ≡ P as checked terms | "Decide whether the kernel needs marks" |
+| The table of places and (arrow) in the Rocq kernel | "Move the formalization to Rocq" |
+| Whether an independent list of wanted results needs a wider table | "List wanted results from the literature" |

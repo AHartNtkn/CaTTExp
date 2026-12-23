@@ -409,16 +409,15 @@ Example shape2_cells : forall a c, In (a, c) [(1, 0); (2, 0)] ->
   forallb (fun e => checks (actx 2 a c) (shc 2 a c e)
                       (kappa_ty m_st m_mm m_rule 2 a c (sh_ 2 a c) e (map (shc 2 a c) (seq 0 e)))) (seq 0 5) = true.
 Proof. intros a c [e|[e|[]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
-(* In another gap (c ≥ 1) the cells below the top are accepted, and the top cell is
-   refused: its move, at level 2 over maps with an input after the gap, is a coherence
-   over cells of type ≡ in that gap, which neither contraction (last gap only) nor the
-   input word (it does not read a coherence with cells inside a type) accepts yet
-   (open-issues S127) *)
-Example shape2_other_gap : forall a c, In (a, c) [(1, 1); (0, 1)] ->
+(* In another gap (c ≥ 1) too: the top cell's move, at level 2 over maps with an input
+   after the gap, is a coherence over cells of type ≡ in that gap. The input word reads
+   it as an inner coherence whose Δ the globular rule contracts (PlanarTree.v,
+   [contracted_accept]; S127 (ii)) *)
+Example shape2_other_gap : forall a c, In (a, c) [(1, 1); (0, 1); (0, 2); (1, 2); (2, 1)] ->
   checks (actx 2 a c) (sh_ 2 a c) (fmap m_st m_mm 2 a c) = true /\
-  map (fun e => checks (actx 2 a c) (shc 2 a c e)
-                      (kappa_ty m_st m_mm m_rule 2 a c (sh_ 2 a c) e (map (shc 2 a c) (seq 0 e)))) (seq 0 5) = [true; true; true; true; false].
-Proof. intros a c [e|[e|[]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
+  forallb (fun e => checks (actx 2 a c) (shc 2 a c e)
+                      (kappa_ty m_st m_mm m_rule 2 a c (sh_ 2 a c) e (map (shc 2 a c) (seq 0 e)))) (seq 0 5) = true.
+Proof. intros a c [e|[e|[e|[e|[e|[]]]]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
 (* k = 3: the globe of dimension 3 in ( ▸ X) has a cell of dimension 4, which the
    entries of Core/Structures.v have at every dimension, so ⟦D³⟧ is formed *)
 Example disk3_formed : checks empty (disk m_st m_mm 3) star = true.
@@ -427,6 +426,12 @@ Example shape3_cells : checks (actx 3 0 0) (sh_ 3 0 0) (fmap m_st m_mm 3 0 0) = 
   forallb (fun e => checks (actx 3 0 0) (shc 3 0 0 e)
                       (kappa_ty m_st m_mm m_rule 3 0 0 (sh_ 3 0 0) e (map (shc 3 0 0) (seq 0 e)))) (seq 0 7) = true.
 Proof. split; vm_compute; reflexivity. Qed.
+(* k = 3 with inputs beside the disk, before it and after it *)
+Example shape3_inputs : forall a c, In (a, c) [(1, 0); (0, 1); (1, 1)] ->
+  checks (actx 3 a c) (sh_ 3 a c) (fmap m_st m_mm 3 a c) = true /\
+  forallb (fun e => checks (actx 3 a c) (shc 3 a c e)
+                      (kappa_ty m_st m_mm m_rule 3 a c (sh_ 3 a c) e (map (shc 3 a c) (seq 0 e)))) (seq 0 7) = true.
+Proof. intros a c [e|[e|[e|[]]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
 (* There is no cell past the last one *)
 Example shape1_no_fourth : checks (actx 1 1 1) (shc 1 1 1 3) star = false.
 Proof. vm_compute. reflexivity. Qed.

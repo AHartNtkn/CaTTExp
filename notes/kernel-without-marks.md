@@ -1,6 +1,6 @@
 # A kernel without marks
 
-*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Anthony asked: "Is there a good reason to have marks at all? Have alternative designs been thoroughly considered?" The key lemmas of §3 are machine-checked (`rocq/Design/InvertibleCells.v`, no axioms; it is added in a pull request of its own, after its honesty review). Everything else is argument level and **unchecked**. The spec is not changed.*
+*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Anthony asked: "Is there a good reason to have marks at all? Have alternative designs been thoroughly considered?" The key lemmas of §3 are machine-checked (`rocq/Design/InvertibleCells.v`, no axioms; it is added in a pull request of its own, after its honesty review). Everything else is argument level. **First independent check, 2026-12-23: holds with gaps G1–G5** (`reviews/kernel-without-marks-check-2026-12-23.md`). They are repaired in the text below, and the repairs are unchecked. A second check is running. The rule-by-rule draft, the fibration structures, conservativity and the surface are in `kernel-without-marks-rules.md`. The spec is not changed.*
 
 ## 0. Result
 
@@ -12,7 +12,7 @@
 
 **Why November missed it.** `archive/marking-alternatives.md` §4.3 rejected marked arrow types because an invertible t cannot be substituted for x : a → b without subtyping, duplicated terms or a separate judgment. There is a fourth way: substitute |c|. The coercion is a term, so types stay unique. November also had no cylinder induction. That rule is what makes the closure rules derivable.
 
-**What stays.** The fibration structures `cocart` and `cart`, with `dist`, `dist-pres` and `cc`. They are towers of data over all levels of homs, not statements that a cell is invertible (`fixed-marks-kernel.md`). Their `inv` entries become ≡-entries. The labels μ on the index of a limit or a colimit also stay. They say which entries of a cone are ≡ and which are →, and say nothing about the diagram.
+**What stays.** The fibration structures `cocart` and `cart`, with `dist`, `dist-pres` and `cc`. They are towers of data over all levels of homs, not statements that a cell is invertible (`fixed-marks-kernel.md`). Their `inv` entries become ≡-entries. The labels μ on the index of a limit or a colimit also stay. They say which entries of a cone are ≡ and which are →, and say nothing about the diagram. The same holds for the label for the gap mark on the diagram of A\ᵐC (`kernel-without-marks-rules.md` §7).
 
 ## 1. What reads a mark today
 
@@ -33,9 +33,12 @@
 | FULL at `inv`, `ps` | mark of c(x) | a property given by a telescope (§1.2) |
 | gap marks `mix`, (MIX-intro) | `inv` of one square | ≡-data for □_t (Lemma M of `object-mark-certificates.md`) |
 | object marks | already data (S90(o)) | the same data, with ε : d ∘ s ≡ 1 |
-| planar pasting contexts, "`inv` cells in any slot" | `inv` | ≡-variables, possibly not needed (§7) |
+| planar pasting contexts, "`inv` cells in any slot" | `inv` | ≡-variables, read as identities (G4). Derived from the bare rule if the side condition may read ind (`kernel-without-marks-rules.md` §4) |
 | descent: κ_v, boundary cells, R_μ(…) ≅ e | `inv` | ≡ |
-| (GLB), (MIX-intro) at a generic X | conclusion `inv` | the premise gives ≡-data |
+| (MIX-intro) at generic X, Y | conclusion `mix` | derived: the premise at the evaluations |
+| (GLB) | conclusion `mix` | **primitive:** its premise gives Inv(□_t) |
+| `tgt` at higher (p, q) | conclusion `mix` | **primitive:** from the data to Inv(□_t) |
+| (DESC₀), (FIB-tr), (LOC-fib), (a′) | comparison cells `inv` | **primitive formers** whose comparison outputs have type ≡ or Inv |
 | (opq-mark), and the bit that (CYL-ind) reads | marks | gone: the type of an opaque definition says it |
 
 ### 1.1 The rules
@@ -53,20 +56,21 @@ A, B ::= ⋆ | t →_A u | t ≡_A u           t, u : A.   For →, A is ⋆ or 
 (LIFT)   as now, for → and for ≡
 ```
 - refl_t is the coherence x ≡ x over the disk, and 1_t := |refl_t|. So refl needs no rule.
-- The pasting context Δ of a coherence has only arrow variables, as now.
+- The pasting context Δ of (coh→) and (coh≡) has only arrow variables, as now. The planar contexts of (SLOT-coh) may also have ≡-variables, in the places where they have `inv` cells now.
+- *(ind) into a telescope* is derived. For A = (A₁, A₂) take ind for A₁ first. Its value at refl is joined to d₁ by comp. Move d₂ along that cell, by (ind) at an ≡-type, and take ind for A₂ with this base. Inv(t) is a telescope of two entries, so §3 uses this throughout.
 - In the type of a coherence, operation symbols and binding formers stay forbidden. The one exception is |κ| for a coherence κ, whose value in 𝔉(Δ) is the identity. It replaces the present exception for t⁻ˡ, t⁻ʳ, λ, ρ. A reversed coherence needs none, since swapping t and u gives a coherence again.
 - Nothing computes. ind, path and |·| have comparison cells or none.
 - |·| could be defined from ind with base 1_t. It is kept primitive because (coh) has to recognise it.
-- (ind) is the present (CYL-ind) at one entry. (inv) is the present inv-intro with finite evidence. So **≡ adds one type former and one coercion, and nothing in strength.**
+- (ind) is the present (CYL-ind) at one entry. (inv) is the present inv-intro with finite evidence. So **≡ adds one type former and one coercion.** For the claim that it adds nothing in strength, see Theorem 5.1 of `kernel-without-marks-rules.md`. That theorem does not cover FULL at an arbitrary property.
 
 ### 1.2 FULL
 
 ```
-Γ, x : ⊤ → L ⊢ Π(x) a telescope,   Γ, x, π, π′ : Π(x) ⊢ z : π ≡ π′ (entry by entry)      ⟹  Full(L; x. Π; z),  ι
+Γ, x : ⊤ → L ⊢ Π(x) a telescope,   Γ, x, π, π′ : Π(x) ⊢ z : π ⇝ π′ a cylinder        ⟹  Full(L; x. Π; z),  ι
 q : ⊤ → Full                                                                             ⟹  pr(q) : Π(q ; ι)
 h : W → L,   Γ, w : ⊤ → W ⊢ π : Π(w ; h)                                                 ⟹  ⟨h; π⟩,  ε : ι ∘ ⟨h; π⟩ ≡ h
 ```
-The premise z says that Π is a property. At Π := (c : a ≡ b, d : |c| ≡ t), z is Theorem 3.2, a library term. pr(q) names the point q, so nothing has to be read off c(q). The disagreement between (FULL-mark) and its decision procedure at a body that ignores its point (S93) cannot arise. A fibration structure in Π needs its own certificate, as now.
+The premise z says that Π is a property. It is a cylinder and not a list of ≡-cells: d : |c| ≡ t and d′ : |c′| ≡ t have different types, so the entry of z at d lies over its entry at c. At Π := (c : a ≡ b, d : |c| ≡ t), z is Theorem 3.2, a library term. pr(q) names the point q, so nothing has to be read off c(q). The disagreement between (FULL-mark) and its decision procedure at a body that ignores its point (S93) cannot arise. A fibration structure in Π needs its own certificate, as now.
 
 ## 2. Something has to be primitive
 
@@ -95,8 +99,10 @@ Write Inv(t) := (c : a ≡ b, d : |c| ≡ t).
 | 3.9 | An inverse that the user supplied is ≡ to the derived one | `supplied_inverse` | the β-rule of S92 |
 
 *What the file does not cover.* It uses Rocq's types where the kernel has telescopes, and Rocq's sums for them. It is not an encoding of the kernel. Two steps from it to the kernel are by hand:
-- *(INV-fac).* Let g = x₁ ⊗ … ⊗ xₙ have xᵢ := |c| of positive dimension. Put refl for c. Then the source and target of g have the same value in 𝔉, so (coh≡) joins them and g is invertible there. This is the premise of 3.7. (INV-obj) is the same, one factor at a time.
-- *(OP-inv) in general.* (coh≡) joins the coherence to a composite of whiskered top generators. Then use 3.6 and 3.7. This is shorter than `kernel-shortcuts.md` §5, because the outer variables stay fixed and no telescope has to be moved.
+- *(INV-fac), (INV-obj).* Work over the context Δ_g of the generator g = x₁ ⊗ … ⊗ xₙ alone, and substitute at the end. This is Claim 1 of `kernel-shortcuts.md` §5. Δ_g is a row of disks glued at objects. So the target of a factor xᵢ of positive dimension occurs in no other variable, and neither does the target of the last 1-cell when all dᵢ = 0. Take that factor as |c|, with c : s ≡ t. Then (t, c) is one entry in the sense of (ind), over the rest of Δ_g, and nothing else moves. At refl the source and target of g have the same value in 𝔉, and each contains every remaining variable. So (coh≡) joins them, and g is invertible there. This is the premise of 3.7.
+- *(OP-inv) in general.* (coh≡) joins the coherence to a composite of whiskered top generators. A whiskering is an operation on the one cell |c| : a → b that it whiskers. Its other arguments depend on the boundary of a and b, and not on b, so 3.7 applies at one entry. Then use 3.6.
+
+*On G1.* The first version took the factor in the full context of the coherence, where later variables can use its target. The check is right that (ind) at one entry does not apply there, and that the telescope form would be needed. Going to Δ_g first avoids it. The telescope form is still derivable: Proposition 0 of `cylinder-induction.md`, with its moves as ≡-cells. Their composites are concatenations by (ind), so (OP-inv) is not used and there is no circle. With it, (INV-obj) needs only one invertible factor, in any place.
 
 ## 4. `ps` is a statement about one cell
 
@@ -109,7 +115,9 @@ Let t be a cell between maps B → C with hd(t) ≥ 1. Let ev_B be the universal
 *Proof.* (⇒) (PS-fac), since ev_B comes before t and has positive dimension. (⇐) Let y be a cell of dimension d ≥ 1 into B, over W.
 1. Along the collapse q : Dᵈ⁻¹ ⊗ D¹ → Dᵈ, y is an arrow between maps W ⊗ Dᵈ⁻¹ → B. So it is ev_B restricted along a map ŷ, up to ≡.
 2. The restriction of □_t along ŷ is invertible, and so is its Gray cell with the top cell of Dᵈ⁻¹, by (INV-fac).
-3. q sends every cell e ⊗ D¹, for e a proper face of Dᵈ⁻¹, to a degenerate cell. So (coh≡) joins the cell of step 2 to y ⊗ t. ∎
+3. q sends every cell e ⊗ D¹, for e a proper face of Dᵈ⁻¹, to a degenerate cell. So a coherence across the collapse joins the cell of step 2 to y ⊗ t. The collapse is a map of shape inputs, so this is an instance of (SLOT-coh⊗) and not of plain (coh≡). ∎
+
+*Dependence.* If (SLOT-coh⊗) leaves the kernel (S96), step 3 needs its cell from the replacement.
 
 The two rules follow. (PS-fac) is (⇐). For (OP-ps), (coh≡) joins ev_B ⊗ coh[γ] to one composite whose top generators are ev_B ⊗ g[γ]. Each is invertible, by (INV-fac) if g[γ] is, and by (PS-fac) if a factor is `ps`. Then (OP-inv).
 
@@ -160,7 +168,7 @@ The two rules follow. (PS-fac) is (⇐). For (OP-ps), (coh≡) joins ev_B ⊗ co
 - **Decidability.** Each term names its rule and carries every premise. The only comparisons are syntactic, and (coh) is decided in 𝔉(Δ) as now. The search for marks moves to the elaborator.
 - **Translation to and from (M)** [argued]. *From (P):* c : t ≡ u goes to a cell with evidence, |c| to that cell, (ind) to (CYL-ind) at a cell type or at "the cell carries `inv`", (inv) to inv(t; s, s′, l, r; …), and (coh≡) to a coherence with (COH-inv). For c, c′ : t ≡ u, c ≡ c′ goes to an `inv` cell between their cells. This is right by 3.3, which is derivable in (M) too. *From (M),* without towers and user schemes: a derivation of `t inv` goes to an element of Inv(t), by §3. So (P) proves the same invertibilities, and (P) is sound wherever (M) without towers is.
 - **Soundness, directly.** Read t ≡ u as the space of paths from t to u in the space of cells. (ind) is path induction. It needs each former to be natural in its parameters along paths, as (CYL-ind) does now. (inv) is completeness: a cell with a left and a right inverse up to paths comes from a path. This holds in the inductive model C and in the coinductively complete D. So the split between the two in `kernel-soundness.md` §46, and its table of rules that fail in C at towers, no longer applies to `inv`.
-- **Canonicity** [not redone]. The gluing already interprets `inv` cylinders as paths in its ind case (§46.3). A row for ≡ should be that case, and the rows for mark transfer at `inv` and `ps` should go. *Owner:* "Prove the whole kernel sound".
+- **Canonicity** [argued, unchecked]. `kernel-soundness.md` §55.3: the row for ≡ is the ind case of §46.3, and the rows for mark transfer at `inv` and `ps` go. I compared it with the rules here in `kernel-without-marks-rules.md` §8.
 - **Interchange stays directed.** Read ≡ as equality in the free strict Gray category on a pasting context, whose only invertible cells are identities. All rules of §1.1 for the core hold there, and the reverse interchanger has no value.
 
 **What is lost.**
@@ -188,7 +196,7 @@ No published CaTT variant has ≡ with an induction rule. The kernel already acc
 5. **A supplied inverse after substitution.** In (M), x⁻ˡ with x replaced by t with evidence inv(t; s, …) *is* s, by computation. In (P) it is the inverse given by ind, and 3.9 joins it to s.
 6. **The pentagon.** Its two sides are composites of |α|'s, which are arrow terms, and the filler has type |α| ; |α| ≡ |α| ; |α| ; |α|. The device reads each |α| as an identity.
 
-**A consequence to check.** ≡-variables in the contexts of (SLOT-coh) can be contracted by (ind), so the clause "`inv` cells in any slot" may be derivable. The same may hold for part of (SLOT-coh⊗) (S96).
+**≡-variables in (SLOT-coh)** can be contracted by (ind), so the clause "`inv` cells in any slot" is derivable under a condition. This does not extend to (SLOT-coh⊗). See `kernel-without-marks-rules.md` §4.
 
 ## 8. For the present kernel, whatever is decided
 
@@ -197,12 +205,4 @@ No published CaTT variant has ≡ with an induction rule. The kernel already acc
 
 ## 9. Open items
 
-| Item | Owner |
-|---|---|
-| Independent check of this note, first §1.1, Prop. 4.1 and the translation of §6 | requested from the coordinator |
-| Canonicity and soundness rows for ≡ | "Prove the whole kernel sound" |
-| Encode §1.1 in the syntax of the Rocq kernel, and derive (INV-fac) and (OP-inv) there | "Settle the kernel mark judgment", after the check |
-| Fibration structures and (FIB-coind) with ≡-entries | "Find what was smuggled into the kernel" (S97) |
-| ≡-variables in (SLOT-coh), §7 | "Settle chapter 8's multimap judgment" (S96) |
-| What the surface may identify when terms carry evidence | "Settle what the surface may identify" |
-| Draft of the spec change: chapters 1–3, §6.8, §8.1, the sheet | this thread. Merge after the check |
+The current list is `kernel-without-marks-rules.md` §10.

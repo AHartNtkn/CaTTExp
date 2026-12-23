@@ -28,7 +28,7 @@ So a cell of dimension q + 1 over W is a map (D ×_ℕ W) ⊗ I → X that is co
 
 ## What it gives
 
-- Corollary 2 of `wanted-rows-derivations.md` no longer needs its Theorem 1. Theorem 1 itself, a map of families is an equivalence if it is one over the core, still needs descent at →.
+- Corollary 2 of `wanted-rows-derivations.md` no longer needs its Theorem 1. *Corrected the same day:* I wrote here that Theorem 1 itself, a map of families is an equivalence if it is one over the core, still needs descent at →. That is wrong. `equivalences-without-directed-descent.md` §2 proves it without, and I have checked that proof (`equivalences-without-directed-descent-check-2026-12-23.md`).
 - It shortens `universal-from-descent.md` §4: its step 2 is not needed (changed there).
 
 | Item | Owner |

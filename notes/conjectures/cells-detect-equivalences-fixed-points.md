@@ -16,7 +16,7 @@ is an equivalence, for all groupoid objects K and all natural numbers n, is itse
 
 **Known.** Cells detect equivalences in Cat_ω, already with K a space. In any fixed point, a map that is an equivalence on spaces of objects and on all hom objects is an equivalence.
 
-## 2. Without further structure, cells need not detect equivalences
+## 2. Without a tensor, cells need not detect equivalences
 
 *A sketch.* Let 𝒱₀ := Fun(Fin, 𝒮), the presheaves on the category Finᵒᵖ, which is the free category with finite products on one object g. A colimit-preserving functor out of 𝒱₀ that preserves finite products is the same as a choice of an object, the image of g. Let φ : 𝒱₀ → 𝒱₀-Cat be the one with φ(g) = Σg. Let 𝒱 be the colimit, among presentable ∞-categories and left adjoints, of 𝒱₀ → 𝒱₀-Cat → (𝒱₀-Cat)-Cat → …. Since 𝒱 ↦ 𝒱-Cat preserves such colimits, 𝒱 is a fixed point. Let G be the image of g. Then G ≃ ΣG.
 
@@ -25,6 +25,8 @@ Let S := colim (∅ → Σ∅ → Σ²∅ → …). Then S ≃ ΣS, and there is
 - A map K × Dⁿ⁺¹ → ΣY is a decomposition of K into three pieces with, on the third piece K′, a natural family of maps K′(x, y) × Dⁿ → Y. Such families form a limit of spaces Map(K″ × Dⁿ, Y), with K″ a finite product of hom objects of K′, again a groupoid object.
 
 But S → G has no section: G is compact, a map G → Σᵏ∅ is one of 2k constant ones, and the identity of G is not among these.
+
+**What is excluded in general.** Let f : X → Y be a map in a fixed point with an equivalence f ≃ Σf of arrows. By the same induction on n, f is an equivalence on Map(K × Dⁿ, –) for all K and n. So if cells detect equivalences, then every X with X ≃ ΣX has S → X an equivalence.
 
 ## 3. The structure in question
 
@@ -36,9 +38,10 @@ A **Gray structure** on a fixed point 𝒱 consists of the following.
 
 In Cat_ω, (b) is the correspondence between lax natural transformations and arbitrary maps of the associated cocartesian fibrations. If the orientation conventions in (b) are off by a duality, please correct them. This does not affect the question.
 
+**The tensor alone is compatible with an object G ≃ ΣG.** Let G := "lim" (… → D² → D¹ → D⁰) in Pro(Cat_ω^c), where Cat_ω^c are the compact objects and Dⁿ⁺¹ → Dⁿ collapses the top cell. Then ΣG ≃ G, and Map(Dᵐ, G) ≃ Map(Dᵐ, S) for every m. The map S → G is not an equivalence: a map G → S factors through some Dⁿ, so G → S → G is not the identity. Let 𝒫 ⊂ Pro(Cat_ω^c) be a small full subcategory that contains Cat_ω^c and G and is closed under finite colimits and the levelwise ⊗. Then Ind(𝒫) is presentable, Cat_ω embeds in it, and ⊗ extends to a tensor that preserves colimits in each variable. *But Ind(𝒫) does not seem to be a fixed point.* The homs of an object glued from cells are infinite colimits of words in the cells. A map from G into such an object may use words whose length grows with the level, and in a 𝒱-category it would factor through words of bounded length.
+
 ## 4. Questions
 
-1. **Main question.** Let 𝒱 be a fixed point with a Gray structure (a), (b). Do cells detect equivalences in 𝒱? Give a proof or a counterexample.
-2. The same with (a) only.
-3. Does the fixed point of section 2, or an enlargement of it, have a structure (a)? In Cat_ω the object ΣA ⊗ I is an explicit iterated pushout built from ΣA, I and the suspension of the cylinder on A. So G ⊗ I would have to be an object Q that solves the corresponding equation with G ≃ ΣG. One may try to add such objects in the way G was added. For this it would be enough to have a Gray tensor product on 𝒱-Cat, functorial in 𝒱, for every presentable 𝒱 with a product, a tensor ⊗ and a monoidal functor from Cat_ω. Its value on ΣA and ΣB would be built from A, B, ×, ⊗ and I. Then one could start from the free such 𝒱₀ on one object g and iterate g ↦ Σg, as in section 2. Does such a tensor exist?
-4. *Fallback.* Please check section 2, or correct it.
+1. **Main question.** Let 𝒱 be a fixed point with a Gray structure (a), (b). Do cells detect equivalences in 𝒱? Give a proof or a counterexample. A counterexample has to have both the equivalence 𝒱 ≃ 𝒱-Cat and the tensor, since each of them alone is compatible with G ≃ ΣG.
+2. *A possible route to a counterexample.* Is there a Gray tensor product on 𝒱-Cat, functorial in 𝒱, for every presentable 𝒱 with a product, a tensor ⊗ and a monoidal functor from Cat_ω? Its value on ΣA and ΣB would be built from A, B, ×, ⊗ and I, as ΣA ⊗ I is in Cat_ω. Then one could start from the free such 𝒱₀ on one object g and iterate g ↦ Σg, as in section 2. If it exists, does the resulting fixed point satisfy (b), and is S → G still not an equivalence there?
+3. *Fallback.* Please check section 2 and the last paragraph of section 3, or correct them.

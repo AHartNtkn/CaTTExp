@@ -7,7 +7,8 @@
 **Mechanical changes.** The sheet's uses of the old data are mechanical, except one: (DJ-cocart_L), the free fibration, needs the square S₁ (`fibrations-by-lifts.md` §4). S₁ is given by (lift) at a 1-cell of structures (`cells-of-structures.md` §5). So that repair goes on the sheet first, or in the same edit, and the other thread's order is right.
 
 **Proofs that need more than a word change.**
-- **Proposition B**, part 1. Its line "Inv(α_P · ρ_P) holds on P" has no direct translation. j is Inv of a map of objects over T P × P, and its W-points over P are not glued from those of the pieces. This is used by (DESC-maps) at both types. A proof is proposed in §3, unread.
+- **Proposition B**, part 1. The old line "Inv(α_P · ρ_P) holds on P" becomes "θ_P is invertible", with θ_t := α(ℓ_t, |o|⁻¹) ; a_{α(t)}, and Lemma R turns it into j_P. The units a_v and their cells t are glued too. The proof is §3 of `reviews/descent-proof-with-lifts-check-2026-12-23.md`, read in `reviews/descent-proof-with-lifts-reading-2026-12-23.md`. It uses (lift) at an arrow, for arrows into T E, which is on the sheet.
+- **Lemma N.** The naturality squares of ℓ at strong arrows of T E (filler of type ≡) are invertible. The old form had this built in. It is used by the canonical map of (universal) and by Lemma 1 below (§2).
 - **The unit a, t and associativity.** They were entries or used i. They become consequences of j by the Yoneda argument (§2). These are short, and also unread.
 
 Everything else in the descent notes uses only α, the transport, its lift and maps of fibrations. Those keep their statements.
@@ -76,6 +77,8 @@ Fix F : Fib(X). Write y for the point (ℓ, |o|⁻¹, r_c) of Q at t := 1, e := 
 - **The unit a : α ∘ η ≅ 1_E.** At t := η and e := 1_E, the point (1, 1, β-cell) of Q gives, by j, a cell v : α ∘ η → 1 with v · (η ◃ ℓ) ≡ 1. Then P((η ◃ ℓ) · v) ≡ (η ◃ ℓ) · v · (η ◃ ℓ) ≡ η ◃ ℓ ≡ P(1). So (η ◃ ℓ) · v ≡ 1, since P is invertible, and v is invertible with inverse η ◃ ℓ.
 - **t : p ▹ a ≡ (o ▹ η) · β.** This is the k-component of the equation P(v) ≡ (1, 1, β) above.
 - **Associativity α ∘ T α ≅ α ∘ μ.** The cells (ℓ at (α(e, f), g)) · (ℓ at (e, f)) and ℓ at (e, f ; g) both make their targets represent arrows out of e over f ; g. For the first this is j applied twice, the argument of "Composites" in `fibrations-by-lifts.md` §4 with p and q both equal to F. Two representing objects are joined by the unique cell under them, by §2.2 there. This gives (tr-comp), and then (tr-ps) with the unit a.
+- **Lemma N.** At an arrow φ = (a, k) of T E whose filler has type ≡, the naturality cell of ℓ between a ; ℓ_{t₁} and ℓ_{t₀} ; α(φ) is invertible, also in families. *Proof:* `reviews/descent-proof-with-lifts-check-2026-12-23.md` §2, by j along φ. Its inverse, written as a term, is in `descent-comparison-form.md` §1a; the sheet names it N_F.
+- **Lemma T.** ℓ_{(e, f)} ≡ a_e⁻¹ ; α(1_e, f), and θ_t := α(ℓ_t, |o|⁻¹) ; a_{α(t)} is ≡ 1 (the same review, §2).
 - **Equivalences over the base are maps of fibrations** (Lemma E). An equivalence g over X carries lifts to lifts, because j is stated by limits and an equivalence preserves them.
 
 ## 3. The descent notes
@@ -89,7 +92,7 @@ Fix F : Fib(X). Write y for the point (ℓ, |o|⁻¹, r_c) of Q at t := 1, e := 
 | §3.2 Lemma 5 | (x, 0) ↓ S as a fibration | the comma projection: S₁ again, by `fibrations-by-lifts.md` §4. Otherwise as is |
 | §3.3 | the comparison c_n; (tr-comp) | c_n is c_h of §1; (tr-comp) from §2 |
 | `what-could-still-go.md` §2, the case ≡ | Cyl(m) a fibration: Proposition B along X, (effective) along I | as is, given Proposition B |
-| `lost-results-still-wanted.md` §2.1 Lemma 1 | "R i ≡ 1 by the unit a. R ζ is invertible, by Inv(α · ρ)" | *New:* "R i ≡ 1 by the unit a (derived from j, `fibrations-by-lifts-sheet-text.md` §2). R ζ is the cell α(η ◃ ℓ) at u_! e, which the unit a inverts." ζ has component (ℓ_u, 1_k), so it is built from ℓ in place of ρ |
+| `lost-results-still-wanted.md` §2.1 Lemma 1 | "R i ≡ 1 by the unit a. R ζ is invertible, by Inv(α · ρ)" | *New:* "R i ≡ 1 by the unit a (derived from j, §2). R ζ is α(ℓ_u, 1), which is θ followed by the inverse of the unit. It is invertible by Lemma T (ii), so by j and Lemma N." (Corrected after `reviews/descent-proof-with-lifts-check-2026-12-23.md` §5.2; the first version named the wrong cell.) |
 | §2.2 Proposition B, part 1 | "the unit and associativity cells are glued" (C-2: a, o, t), "Inv(α_P · ρ_P) holds on P" (C-3) | glue o, ℓ and c; Inv(P_P) needs a proof, see below |
 | §2.3 Proposition B′ | "the laws hold as in Proposition B" | as Proposition B |
 | `universality-new-kernel.md` lines 7 and 59 | "(E, p, α, a, Inv(α·ρ))"; "by the invertible cell α·ρ and the unit a" | "(E, p, α, o, ℓ, c, Inv(P))"; "by (tr-ps)" |
@@ -97,30 +100,18 @@ Fix F : Fib(X). Write y for the point (ℓ, |o|⁻¹, r_c) of Q at t := 1, e := 
 | `lost-results-triage.md` §5, tr-comp, tr-map | "from i", "j : Inv(α′ ∘ T_b h ⇒ h ∘ α)" | §2 above; "Inv(c_h)" |
 | `rocq-desc-plan.md` D1, D2 | `rho`, the entries a, t, i; j : Inv(α′ · T_b h · ρ) | D1: `lax_comma` with `pr`, `cod`, `uni`; `fib_ctx` := E, p, α, o, ℓ, c, j : Inv(P), with L and Q as last structures. D2: h, s, Inv(c_h), or "h ▹ ℓ is a lift" |
 
-**Proposition B with lifts (proposal).** Let P be the colimit of the totals E_v, along transport-preserving maps q_v, with every index cell labelled.
-1. Q(P) := P ×_C [I, C] is the colimit of the Q(E_v), as before, by (universal)⁻. So α_P, o_P, ℓ_P and c_P are glued from the pieces. ℓ_P glues because each q_v preserves lifts.
-2. For j_P, the lift form is used: (α_P, ℓ_P) is a lift of uni_P. L_P and Q_P are objects over T P × P. Each of them is a two-sided fibration, cartesian in t, because both precompose. So by (universal)⁻ in the variable t, each is the colimit of its restrictions to T E_v × P. It is enough that P_P is invertible over each T E_v × P.
-3. Over T E_v × P, P_P is P for the map q_v. It says that q_v ▹ ℓ_v is a lift into P for maps e into all of P. For e in the image of E_v this is j_v together with q_v being a map of fibrations. For a general e : W → P, the step is again a colimit, now in e. L and Q are covariant in e. Write e as glued from W ×_P E_w over the pieces. Then the cells α t → e factor through the gluing.
+**Proposition B with lifts.** The proof is in `reviews/descent-proof-with-lifts-check-2026-12-23.md` §3. It glues α, o, ℓ, c, the unit a and its cell t. The cell θ_P is then invertible because its restrictions are, and Lemma R gives j_P. Two earlier versions here were wrong and are removed:
+- The first version reduced j_P to the pieces in the variable e. It fails, because an arrow of a colimit need not lie in one piece (§1 there).
+- The second version used a lemma "j ⇔ Inv(α · ρ) given o, ℓ, c". That lemma is false without the unit: a reflection over ⊤ is a counterexample (§1a there). With a and t added it is Lemma R and Lemma T.
 
-Step 3 is the one that has to be checked.
-
-**A second route, preferred (03:40Z).** It goes back to a condition on maps *out of* T P, which a colimit tests on its pieces. It needs (lift) at a 1-cell of structures (`cells-of-structures.md` §5), which (DJ-cocart_L) needs anyway.
-- *ρ is a term.* With that rule, a lax square in T E with three sides given and an identity filler is a cell of structures. So ρ : 1 ⇒ η ∘ α (the old connection) is a term built from ℓ, |o| and c. Its components are ℓ at t and the square with sides cod t, 1, p ℓ and filler c. The ρ of the old sheet is the same cell. It is used here in a proof and is not an entry of Fib(X).
-- *Lemma (j ⇔ Inv(α · ρ)), given o, ℓ, c.*
-  - (⇒) P(α · ρ followed by the unit a) is the point y, and so is P(1_α). By j, α · ρ ≅ 1 up to a, so it is invertible.
-  - (⇐) This is the lax-idempotent argument of `cocart-as-comma-algebras.md` §2.3 (i). A point (a, k, r) of Q at (t, e) is an arrow t → η(e) of T E. It is a cell between maps W → T E, by the same rule. Send it to v := a_e · (α ▹ (a, k, r)) : α t → e. P sends v back to (a, k, r) by the naturality of ρ and by t. The other composite is v ↦ v · (α · ρ at t), up to a, and Inv(α · ρ) inverts it.
-- *Proposition B.* Glue α_P, o_P, ℓ_P, c_P as in step 1. ρ_P is the term above, so on each piece T E_v it restricts to ρ_v. α_P · ρ_P is a cell between maps out of T P = colim T E_v, so it is invertible iff it is on every piece (R2 of the α-lift check, with the fillers at the gluing cells, which are ≡ here). On each piece it is α_v · ρ_v up to q_v, and that is invertible by (⇒) for E_v. So Inv(α_P · ρ_P) holds, and (⇐) gives j_P.
-
-This route needs no colimit in e and no two-sided fibration. Its (⇐) step is the only new argument, and it is the classical one. "Extend classifiers and fibration colimits" read the old Proposition B, so it is the natural reader.
-
-> **Step 3 is not needed** if `fib-two-forms-agree.md` is right: the algebra form and the lift form agree, so the old Proposition B gives the new one.
+> Independently, `fib-two-forms-agree.md` (read and correct) shows that the algebra form and the lift form agree, so the old Proposition B gives the new one as well.
 
 ## 4. Open
 
 | Item | Owner |
 |---|---|
 | A reading of §§2–3 | requested from the coordinator, with `fibrations-by-lifts.md` |
-| Proposition B with lifts: the second route of §3, its lemma (j ⇔ Inv(α · ρ)) | this thread; a reading requested |
-| (lift) at cells (S₁), on the sheet before or with this change | "Make the kernel uniform in CaTT style" |
+| Proposition B with lifts | proof in the review §3; read by this thread (`reviews/descent-proof-with-lifts-reading-2026-12-23.md`) |
+| (lift) at an arrow (S₁), needed by the free fibration and by Proposition B: on the sheet | "Make the kernel uniform in CaTT style" |
 | The sheet edit of §1 | done |
 | Rocq D1, D2 in this form | "Move the formalization to Rocq" |

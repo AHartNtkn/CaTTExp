@@ -59,6 +59,8 @@ The variables that are left have at most one listing that is a pasting context (
 
 > **Proposition.** Let Δ be a context, κ an elimination that contracts it, and let the entries x : D(x)[κ], for the variables x that are left, form a pasting context Γ₀. Then κ is a substitution from Γ₀ to Δ.
 
+*Proof.* See [the check](reviews/contraction-without-display-check-2026-12-23.md) §1: by induction on the steps, every state s is a substitution Γ_s ⊢ s : Δ for some listing Γ_s of the variables that are left. A step y ← c with other end u first moves the variables of u, with those of their types, in front of y. The proof below was the first attempt, and its measure is not complete.
+
 *Proof.* Order the variables of Δ by elimination. The value of an end y ← c is κ(t), for t the other end of c or, along ~, a term that y is joined to, and a variable in the value of an end is left or removed at a later step. So the relation "y is removed by a cell whose other end contains x" has no cycle. By induction along it, κ(x) has the type D(x)[κ].
 
 - If x is left, this is the definition of Γ₀.
@@ -76,5 +78,5 @@ The variables that are left have at most one listing that is a pasting context (
 | Open | Owner |
 |---|---|
 | §3, §4, §5 in Rocq, then the row with the index (Δ, A), and D and the examples on it | "Move the formalization to Rocq" |
-| An independent reading of §3 and §5 | "Verify coherence for homwise Steiner diagrams" |
+| An independent reading of §3 and §5 | **done**: §3 correct, §5 true with a shorter proof by induction on the steps, also for planar contexts ([check](reviews/contraction-without-display-check-2026-12-23.md)) |
 | The planar version | "Settle chapter 8's multimap judgment" |

@@ -186,6 +186,7 @@ UnifierCollapse.v
 CylinderMoves.v
 Surface/Words.v
 Surface/NormalForm.v
+Surface/NormalFormSound.v
 Surface/WordExamples.v
 Surface/Equivalence.v
 Surface/Index.v
@@ -198,6 +199,8 @@ Equiv/Examples.v
 Equiv/Subst.v
 Equiv/Derived.v
 Equiv/DerivedExamples.v
+Equiv/Grpd.v
+Equiv/GrpdExamples.v
 Core/Syntax.v
 Core/Typing.v
 Core/Subst.v
@@ -214,3 +217,6 @@ Core/Registry.v
 Core/CellsTable.v
 Core/RegistryExamples.v
 Core/DualCoh.v
+Core/Cones.v
+Core/Fillers.v
+Core/FillersExamples.v

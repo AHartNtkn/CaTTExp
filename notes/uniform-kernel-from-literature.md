@@ -6,10 +6,10 @@
 
 1. **Signatures and cones are contexts.** An entry is an operation, an arrow, or a cell of type ≡. The labels on entries go away, and limits need no filler table (§2.1).
 2. **FULL is an instance of BREP.** A cone may have an entry that asks for a property at each point of the apex. Then FULL and limits have one rule (§2.2).
-3. **Certificates are one rule with a condition on variables.** The recursive calls are variables in a context, as in the corecursor of ICaTT. The stages and "complete" terms go away (§2.3).
+3. **Fibrations are not built in.** §2.3 collects how others state them. The work is in "Settle the kernel mark judgment".
 4. **Every former has the form of (coh):** closed data, a condition that is decided on the closed data, and a substitution (§2.4).
 
-After this the kernel has these kinds of rule: coherences; one rule for objects with a universal property; fibration types with one corecursion rule; transport and descent; planar composition.
+After this the kernel has these kinds of rule: coherences; one rule for objects with a universal property; transport and descent; planar composition.
 
 ## 1. What the papers do
 
@@ -80,35 +80,19 @@ where e : W → L is an earlier entry, and Π(x) is a list of types Inv(…) and
 
 So the row FULL of (LIFT) is the row BREP, and `lim` need not mention V_d(F) as a separate case. The strength is the same as now. The open attempt to derive FULL is not affected.
 
-### 2.3 Certificates by corecursion
+### 2.3 Fibrations
 
-ICaTT writes a corecursive definition by adding the recursive calls to the context as variables. This works for all fibration types.
+Fibration types and certificates leave the kernel ("Settle the kernel mark judgment"), so no better form for them is proposed here. The published ways to state fibrations without a built-in notion:
 
-**First split the types**, so that no stages are needed:
+| Source | Statement | Cells of dimension > 1 |
+|---|---|---|
+| Buchholtz–Weinberger; Gepner–Heine, Cor. 3.2.11 | the restriction Fun(D¹, E) → p ↓ X has a fully faithful left adjoint | not covered: p is only 1-cocartesian |
+| Gepner–Heine, Cor. 4.2.2 | an arrow f is cartesian iff one map of oplax slices is invertible | the arrow is of dimension 1 |
+| Gepner–Heine, Cor. 4.3.15 | the oplax arrow object of cocartesian cells maps to the oplax comma by an equivalence | covered, but the source uses cocartesian cells of all dimensions |
+| Gepner–Heine, Prop. 4.5.4, §4.5 | the oplax comma is the free fibration, and a fibration E has a map ρ from its comma back to E, natural in E | the direction "ρ gives a fibration" is not stated |
+| Loubaton, Thm 3.2.2.24 | unique lifting against marked cells of all dimensions | covered, by infinitely many conditions |
 
-    Cocart¹(p):   ℓ, η, ε, n, τ of (CF-1),   h : Cart¹(Hom_E → Hom_X)
-    Dist_e(χ), DistPres_{e,e′}(h), CC_{e,e′}(θ)     for elements e, e′ of Cocart¹ or Cart¹
-    Wh(e):        w : DistPres(composition), for the elements π_h(e),   h : Wh(π_h(e))
-    Cocart(p) :=  e : Cocart¹(p),  Wh(e)
-
-Each line mentions only types from the lines above and itself.
-
-**The rule.** A certificate 𝒞 is closed data, a finite list of templates. Template j has
-- a context Θ_j and a fibration type Q_j over Θ_j;
-- a list of calls: for each call c, a template i_c and a substitution σ_c : Θ_{i_c}, over Θ_j, or over Θ_j, δ for a clause "for every δ";
-- a recipe: one term for each clause of Q_j, over Θ_j extended by variables h_c : Q_{i_c}[σ_c].
-
-*Condition:* a variable h_c occurs in the recipe only as the whole term given for a clause.
-
-    (fib)   𝒞 a certificate,  j a template,  σ : Θ_j    ⟹   fib_j(𝒞; σ) : Q_j[σ]
-
-The substitutions σ_c are over Θ_j, so they contain no h. Finished certificates may be used anywhere. The condition looks only at closed data, as the condition of (coh) does. It replaces the notion of a complete term. Every sequence of projections reaches a clause that is given by a term without h, so the recipe defines each piece of data.
-
-*Example.* The identity 1_X has a Cocart¹ structure: Θ = (X), all cells of (CF-1) are coherences, and there is one call at the hom, whose template is the map Hom_X(x, y) → Hom_X(x, y).
-
-*What this uses.* In the present rule a member may be moved along a cell of type ≡. That is replaced by the templates (M) and (D) of `fibration-types-along-equiv.md`, which are unchecked. If they fail, the condition becomes: h_c occurs only as a whole clause, or under one transport.
-
-*Difference to ICaTT.* There the projections of `corec` compute by definition, and rewriting does not terminate in general. Here they do not compute, and are joined to the recipe by derived cells.
+The finite candidate is an action α : p ↓ X → E of the **lax** comma, as in the derived rule (transport) of the sheet. The open question is whether it gives the condition on homs. Every form that uses the marked comma sees only the first level.
 
 ### 2.4 One form for all formers
 
@@ -118,7 +102,6 @@ The substitutions σ_c are over Θ_j, so they contain no h. Finished certificate
 |---|---|---|---|
 | coherence | pasting context, type | variables | of the pasting context |
 | ∀, its legs, Λ, β, (higher) | parameters P, signature Δ, cone Φ | positions of the sorts and of W | of P, and of the model or cone |
-| fib_j | certificate | h_c only as a whole clause | of Θ_j |
 | tr, λ, and fillers | parameters, a diagram of maps | none | of the parameters |
 | glue, gp, and fillers | parameters, index with table | (FIL) | of the descent data |
 | planar composites, (SLOT-coh) | planar context, type | variables | of the planar context |
@@ -130,6 +113,6 @@ The rows ∀, tr and glue all have the rule (LIFT): a cell in the image of a res
 1. §2.1: that the condition on Φ gives (higher) at every k, and that each use of labelled limits in the spec has its cone context. Then what the elaborator must write for a diagram with composite boundaries.
 2. §2.1: signatures with entries of type ≡ under model morphisms: that the cell of a model morphism at r : u ≡ v is determined.
 3. §2.2: the entry π in a cone together with other entries, and Π with fibration types.
-4. §2.3: every certificate of `former-certificates.md` in the new form. In particular the types of the clause w mention π_h(e), which is finished in the new order.
+4. §2.3: whether an action of the lax comma gives the condition on homs.
 5. Descent from the entries of a signature (§2.1, end).
 6. Whether (DESC₀) follows from the case of groupoid fibres, as in Sattler–Wärn.

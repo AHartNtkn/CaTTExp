@@ -1,5 +1,5 @@
 (* Maps of tables. A map sends every former of one table to a term of another
-   over the former's arity, and every fibration type to a type. If each image
+   over the former's arity, and every declared type to a type. If each image
    has the type that the row announces, the map sends derivations to
    derivations.
 

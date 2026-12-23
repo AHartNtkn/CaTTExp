@@ -19,3 +19,4 @@ check "into X itself, with a fixed input beside" (N P K : *) (n : N -> P) : * :=
 fail "N must be fixed" (P F : *) : * := Last{ (X : *) (x : X -> P) (e : Last{ (W : *) (a : W -> X) (b : W -> X) (r : comp(a, x) -> comp(b, x)) } -> F) }
 fail "x must be an entry X → P" (N P F : *) (n : N -> P) (q : P -> P) : * := Last{ (X : *) (x : X -> P) (e : Last{ (W : *) (a : W -> N) (b : W -> X) (r : comp(a, n) -> comp(b, comp(x, q))) } -> F) }
 fail "X.N and the carrier itself in one entry" (N P F : *) (n : N -> P) : * := Last{ (X : *) (x : X -> P) (e : (X, Last{ (W : *) (a : W -> N) (b : W -> X) (r : comp(a, n) -> comp(b, x)) } |> F)) }
+fail "N ↓ X with the arrow of X ↓ N" (N P F : *) (n : N -> P) : * := Last{ (X : *) (x : X -> P) (e : Last{ (W : *) (a : W -> N) (b : W -> X) (r : comp(b, x) -> comp(a, n)) } -> F) }

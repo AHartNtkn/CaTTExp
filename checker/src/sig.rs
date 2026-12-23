@@ -245,10 +245,11 @@ impl Checker {
         let (Some(c1), Some(c2)) = (leg(self, t1), leg(self, t2)) else { return Ok(false) };
         let is_car = |c: TmId, ck: &Checker| matches!(ck.st.tmd(c), Tm::Var(v) if carriers.contains(v));
         // which leg goes to the carrier X, which to N
-        let ((bx, xx), (an, nn)) = if is_car(c2, self) && !self.st.mentions_var(c1, carriers) {
-            ((e2, c2), (e1, c1))
+        // N ↓ X lists a then b, X ↓ N lists b then a (review X-1)
+        let (n_first, (bx, xx), (an, nn)) = if is_car(c2, self) && !self.st.mentions_var(c1, carriers) {
+            (true, (e2, c2), (e1, c1))
         } else if is_car(c1, self) && !self.st.mentions_var(c2, carriers) {
-            ((e1, c1), (e2, c2))
+            (false, (e1, c1), (e2, c2))
         } else {
             return Ok(false);
         };
@@ -287,7 +288,8 @@ impl Checker {
             matches!(ck.st.tmd(x), Tm::Var(_)) && matches!(ck.st.tyd(txt), Ty::Arr(s0, a, q) if *s0 == star && *a == xx && *q == p)
                 && ck.comp(an, n).ok() == Some(ua) && ck.comp(bx, x).ok() == Some(vb)
         };
-        Ok(try_side(self, u, v) || try_side(self, v, u))
+        // N ↓ X: r : a ; n → b ; x. X ↓ N: r : b ; x → a ; n
+        Ok(if n_first { try_side(self, u, v) } else { try_side(self, v, u) })
     }
 
     /// 1_{x[σ]}⟨h⟩ : x[σ] → x[τ] at a covariant place x of entry j: (nat)

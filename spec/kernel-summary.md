@@ -30,7 +30,7 @@ The comparison cells β_σ, cone_h, ε_h, E_α and β_t are `inv`, and their inv
 | Γ ⊢ q : e ≈_c e′ | the evidence e and e′ correspond along the cylinder c (§4) |
 | Γ ⊢ t : (X₁, …, Xₙ ▸ Z) | t is a multimap (§8); a map X → Z is the case n = 1 |
 
-Every judgment is decidable. Two terms are equal only if they are syntactically identical after substitution. There is no β, η or other definitional equality: every universal property is stated by cells (ch. 0, §0.3).
+Every judgment is decidable. Two terms are equal only if they are syntactically identical after substitution. No former has a β, η or other definitional equality: every universal property is stated by cells (ch. 0, §0.3). There is one exception. A projection of evidence computes under substitution (§4, "Projections"): if x carries a scheme and a cell t with explicit evidence is substituted for x, then πᵢ(x) becomes the cell that the evidence gives for clause i, and not a term πᵢ(t; e). This is a β-rule for the evidence of schemes.
 
 **Reading.** An object is an ω-category, a map is a functor, and higher cells are lax transformations. 𝒦(X, C) is the hom of maps X → C, and a level-k cell into C is a k-cell between maps into C. f ; g means f first, and g ∘ f is the same composite. ≅ marks an `inv` cell (ch. 0, §0.1).
 
@@ -167,7 +167,14 @@ An operation symbol h has an arity context Γ_h, a type A_h and a decidable vali
 | ch. 3 | the projections πᵢ(t; e) of a scheme at neutral evidence; for `inv`, t⁻ˡ, t⁻ʳ, λ_t, ρ_t |
 | ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib), `tr_c`, its lax lift λ_c, and the fillers of (tr-lift), each at both variances v ∈ {+, −} |
 
-A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
+A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o. Its *interface* is all that a rule can read about it:
+- its arity Δ_o and its type B_o, read by (op). They may mention earlier opaque definitions;
+- its marks M_o, read by (opq-mark), each with neutral evidence, so that a projection of it is a new term;
+- one bit, whether its body meets the condition of (CYL-ind) on A (§4). It is read when o occurs in such an A with an argument that depends on b, c or q.
+
+Everything in the interface is checked against the body once, when o is defined, so a new body with the same interface leaves every use of o valid. M_o may not contain a gap mark, or an object mark without its datum. No rule of this sheet needs that limit. It is there because the surface converts inside the arguments of o.
+
+The rules of o are (op) and
 ```
 (opq-mark)   Γ ⊢ σ : Δ_o   ⟹   o[σ] m     (m ∈ M_o)
 ```
@@ -373,7 +380,32 @@ No rule concludes `trunc n`: to show it is to give the telescope. The usual case
 
 **Left-first form** (LF, ch. 5 §5.4.2). The cells that the kernel chooses are the fillers of cones, cylinders and transfor shapes and the pastings of descent data. Each writes a pasting of cells that lie side by side inside one hom in one order: the top cells are listed by the leftmost-first traversal of the pasting tree. For α : f ⇒ f′ and β : g ⇒ g′ side by side, it is (α ▹ g) followed by (f′ ◃ β), never (f ◃ β) followed by (α ▹ g′). A user never supplies such a cell. Across an object there is nothing to choose, because interchange there is directed (§2).
 
-The kernel checker is the trusted base: it decides the rules of §§1–9 on the terms it is given. Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
+**The trusted base** is a checker for the rules of §§1–9, together with two programs that those rules call:
+- the algorithms that compute cones, cylinders, transfor shapes and descent data, with the cells they choose (above);
+- the duality D (§7), which takes a rule at v = − to v = +. It is proved to preserve typing for coherences only in tables without the projections of `inv`, and the kernel has these.
+
+Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
+
+**What is implemented.** No program checks the whole kernel yet. *Rocq* is the table of `rocq/Kernel/Names.v`, which has a proved checker. *Native* is `checker/`, which is not proved.
+
+| Rules | Rocq | Native |
+|---|---|---|
+| §§1–2: syntax, (coh) | yes | yes |
+| §4: marks `inv` and `ps`, without evidence | yes | yes |
+| §4: object marks | in a separate file | as a judgment, without building the data |
+| §4: evidence, schemes, certificates | the data and some forms, not used by the table | no |
+| §4: (CYL-ind) | at cell types | no |
+| §5: opaque definitions | yes | yes |
+| §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |
+| §6: FULL | in a separate file | yes |
+| §6: (G-abs) | in a separate file | no |
+| §7: descent, (FIB-tr), (LOC-fib) | no | (DESC₀) over discrete colimits of groupoids |
+| §8: multimaps, planar substitution | yes | yes |
+| §8: (SLOT-coh) | at dimension 2, without cells in the context | no |
+| §8: (SLOT-coh⊗), gap marks, (A1), (C1′), (a′) | no | no |
+| §9: `trunc n` | no | accepted from its own decision procedure, without a term |
+
+The native checker also accepts formers and cells that are not in the kernel: sub-objects on invertible cells (SUB), and separate inverses and η for some comparison cells.
 
 ## 11. Derived rules and definitions (not part of the kernel)
 

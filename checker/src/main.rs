@@ -11,6 +11,7 @@ mod kexport;
 mod dagx;
 mod insert;
 mod fill;
+mod eqv;
 mod rewrite;
 mod syntax;
 

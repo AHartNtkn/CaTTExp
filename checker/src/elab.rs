@@ -813,6 +813,25 @@ impl Elab {
                 self.ck.infer(t)?;
                 return Ok(t);
             }
+            // the toolkit (eqv.rs), each a kernel term: eqsym(c), eqtrans(c, e),
+            // absrefl(x), abstrans(c, e), eqcoh(u, v)
+            "eqsym" | "absrefl" => {
+                one(g, 1)?;
+                let x = self.expr(&g[0][0])?;
+                return if n == "eqsym" { self.ck.eq_sym(x) } else { self.ck.abs_refl(x) };
+            }
+            "eqtrans" | "abstrans" | "eqcoh" => {
+                let xs: Vec<&Expr> = g.iter().flatten().collect();
+                if xs.len() != 2 {
+                    return Err(format!("{} takes two arguments", n));
+                }
+                let (x, y) = (self.expr(xs[0])?, self.expr(xs[1])?);
+                return match &n[..] {
+                    "eqtrans" => self.ck.eq_trans(x, y),
+                    "abstrans" => self.ck.abs_trans(x, y),
+                    _ => self.ck.eq_coh(x, y),
+                };
+            }
             "path" | "pathO" => {
                 if g.len() != 2 || g[0].len() != 1 {
                     return Err(format!("{}(t; w): t, then a witness coh, cmp or s, s', l, r", n));

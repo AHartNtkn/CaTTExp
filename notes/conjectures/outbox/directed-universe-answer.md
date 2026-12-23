@@ -6,6 +6,8 @@ Response to [the question](directed-universe.md), S139. Paper proposal for the i
 
 **For the rules start with [mere closure and the univalent completion](directed-universe-mere-closure.md).** The new proposal assumes only fibrewise membership and derives unique classification for the completion. The [raw presentation with local choices](directed-universe-raw.md) and the [comparison via unique classification](directed-universe-substitution.md) give two approaches to relative canonicity. The relative universal property below and the [twelve tests](directed-universe-tests.md) apply to the resulting classifier. The [supplement](directed-universe-extensions.md) covers weighted sums, lax enrichment and strength.
 
+See also [the hierarchy by declaration order](directed-universe-hierarchy.md), [elimination of local premises along covers](directed-universe-local-descent.md) and [the proof audit](directed-universe-proof-audit.md). General dependent lists still require a descent argument for literal closure.
+
 The direct pair and the two-tree certificate scheme below are retained as a comparison. They are **not** additional premises of the revised proposal. The [earlier gluing note](directed-universe-gluing.md) supplies the common metatheory inputs and the relative size lemma. These are research notes awaiting independent review.
 
 ## Which classifier?

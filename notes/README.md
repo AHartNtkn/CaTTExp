@@ -64,7 +64,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [`groupoid-on-the-left.md`](groupoid-on-the-left.md): K ⊗ W ≃ K × W for a groupoid K on the left, from the groupoid datum, conj and (C1′) alone (unchecked).
 - [`gen-from-cells.md`](gen-from-cells.md): (gen) holds at every cellular object, with no descent; not derived for a variable or a limit; no countermodel (unchecked).
 - [`wanted-rows-derivations.md`](wanted-rows-derivations.md): the remaining wanted results, each with a derivation or a named obstruction: recursion on ℕ, adjoints from universal arrows, n-categories by homs, finite sets, BAut(F), the (∞,k)-core (E28, unchecked).
-- [`recursive-families-and-sequential-colimits.md`](recursive-families-and-sequential-colimits.md): families by recursion over any inductive index, rose trees, and sequential colimits with their families and homs (S108, unread).
+- [`recursive-families-and-sequential-colimits.md`](recursive-families-and-sequential-colimits.md): families by recursion over any inductive index, rose trees, and sequential colimits with their families and homs (S108, read).
 - [`standard-results-written-out.md`](standard-results-written-out.md): adjunctions as equivalences of commas, uniqueness, composition, mates, limits in an object, induction, homs of a localisation, functors into groupoids as colimits of representables (S106′, read).
 - [`smallest-type-theory-comparison.md`](smallest-type-theory-comparison.md): the researchers' answer on the smallest kernel, compared with ours role by role; what we can take from it (S112, S115; §§3.1, 3.2 unread).
 - [`monads-and-fractions.md`](monads-and-fractions.md): a coherent monad as its Kleisli object, algebras, monadicity, and homs of a localisation by fractions (E28, checked).
@@ -223,6 +223,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
 - [t5-rows-for-new-rules.md](t5-rows-for-new-rules.md): the rows of T5 (kernel-soundness §62) for the clause at k-cells of cones, the ℓ-form Fib(X), and (universal) and (effective) in the gluing.
 - [arrows-into-limits-as-shapes.md](arrows-into-limits-as-shapes.md): the clause for arrows into a limit is equivalent to Inv of ⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧; proofs both ways, the restrictions come out by themselves, and a comparison of the two forms.
+- [contraction-nat-metatheory.md](contraction-nat-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (nat) in the contraction form, applying once the sheet adopts it.
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).

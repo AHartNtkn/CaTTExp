@@ -1,12 +1,12 @@
 # Recursion on trees with objects as values, and sequential colimits
 
-*2026-12-23, ledger S108. "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level, **unread**. These are the two proofs that chapter 9 §9.7 marked "to be redone". Rules: `../spec/kernel-summary.md` as of this day, with (effective) as the one descent rule. E≡, U≡, M≡ are the names of `wanted-rows-by-the-single-rule.md` §1.*
+*2026-12-23, ledger S108. "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level. **Read, holds** (`reviews/recursive-families-check-2026-12-23.md`; its points Q-1 to Q-3 are written in). These are the two proofs that chapter 9 §9.7 marked "to be redone". Rules: `../spec/kernel-summary.md` as of this day, with (effective) as the one descent rule. E≡, U≡, M≡ are the names of `wanted-rows-by-the-single-rule.md` §1.*
 
 ## 0. Outcome
 
 | Result | Where | What it uses |
 |---|---|---|
-| A family by recursion over any inductive index has the fibres that its step says | §1, Theorem 1 | first structures only, **no descent** |
+| A family by recursion over any inductive index has the fibres that its step says | §1, Theorem 1 | first structures only, **no descent**. That it is the only one uses U≡, for the usual steps |
 | Rose trees: U over node(t₁, …, t_k) is the chain of the suspensions of the U over the t_j | §2 | §1; U≡ and E≡ to split lists by length |
 | A sequence of objects is a family over ω, and its colimit is glued by e ≡ s e | §3 | E→, E≡, (K2′) |
 | Families over a sequential colimit; their total objects; sequences of families, fibre by fibre | §4 | E≡, U≡, M≡ |
@@ -88,6 +88,8 @@ So Q is the colimit of the family over the object ω, in the sense of spec §9.7
 
 *Proof.* A map out of either side is a pair h : Y → X, k : Z → X with h ≡ f ; k and k ≡ g ; h: on the left, k is determined by h, and on the right h by k. For the second claim take Y := E, Z := the part of E over n ≥ 1, f := s and g the inclusion. Then f ; g is s, and g ; f is s on Z. For the last claim, a map h on A × ℕ with h ≡ suc ; h is given by its value at 0, by recursion. ∎
 
+*Dropping the first m stages, with m a variable.* The m for which colim E_{≥m} → Q is an equivalence form a locus in ℕ. It contains 0 and is closed under suc by the lemma, so it is ℕ. §5 uses this form.
+
 ## 4. Families and sequential colimits
 
 > **Proposition 4.** Let (E, s) be a sequence with colimit Q.
@@ -112,7 +114,7 @@ For x at a later stage, drop the stages before it (the swap lemma).
 *Proof.*
 1. *Notation.* Let T_n → E_n be the free family s^n x ↓ E_n, and T_• := ⊔ T_n over E. It is the free family on the section n ↦ s^n x over ℕ. s gives a map T_• → T_• over s : E → E, h ↦ s h. Let T_{m,k} over E_m be the pullback of T_{m+k} along s^k. Its fibre at y is Hom(s^{m+k} x, s^k y).
 2. *The family.* Put H_m := colim_k T_{m,k} along σ : T_{m,k} → T_{m,k+1}, h ↦ s h. By Proposition 4.3 it is a family over E_m, with the fibres that the theorem claims. s*T_{m+1,k} is T_{m,k+1}. So s*H_{m+1} is the colimit of the T_{m,k} over k ≥ 1, and this is H_m, by the swap lemma. By Proposition 4.1 the H_m are glued to a family H over Q. It has the point u := 1_x over ι x.
-3. *Its total object is colim_n T_n.* By Proposition 4.2 it is glued from the T_{m,k} by two kinds of cells, t ≡ σ t, and t ≡ j t for k ≥ 1, where j : T_{m,k} → T_{m+1,k−1} is the pullback map. They commute, since σ and j both act on (y, h) by s in one place and not in the other. So the two colimits can be formed in the other order. First take t ≡ j t only. A map out of ⊔ T_{m,k} that respects it is determined by its values at k = 0, by recursion on k. So this colimit is T_•. On it σ becomes T_{m,0} → T_{m,1} → T_{m+1,0}, which is s. Hence H ≃ coeq(1, s) on T_•.
+3. *Its total object is colim_n T_n.* By Proposition 4.2 it is glued from the T_{m,k} by two kinds of cells, t ≡ σ t, and t ≡ j t for k ≥ 1, where j : T_{m,k} → T_{m+1,k−1} is the pullback map. They commute, since σ and j both act on (y, h) by s in one place and not in the other. So the two colimits can be formed in the other order. First take t ≡ j t only. A map out of ⊔ T_{m,k} that respects it is determined by its values at k = 0: for a target Z, it is a section of the family over ℕ with the fibres Fun(T_{•,k}, Z) that commutes with composition with j, and induction on k gives exactly one such section for each value at 0. So this colimit is T_•. On it σ becomes T_{m,0} → T_{m,1} → T_{m+1,0}, which is s. Hence H ≃ coeq(1, s) on T_•.
 4. *The universal property.* Let F be a family over Q. By 3, maps H → F over Q are maps φ : T_• → ι*F over E with φ ≡ s ; φ, up to the equivalence of ι*F. Such a map preserves transport iff φ does: the transport of H_m comes from the T_{m,k} (Proposition B), and on T_{m,k} the map is the pullback of φ on T_{m+k}. By the Yoneda lemma over E, the φ that preserve transport are the sections of F over the points ι s^n x, for n in ℕ. Those with φ ≡ s ; φ are the families of points p_n with p_n ≡ p_{n+1}, along the equivalences F(ι s^n x) ≃ F(ι s^{n+1} x). By the swap lemma this is one point of F over ι x. So maps H → F are the points of F over ι x, by the value at u.
 5. By encode–decode (Lemma 1 of `descent-and-what-it-gives.md`), H ≃ ι x ↓ Q. ∎
 
@@ -131,10 +133,10 @@ For x at a later stage, drop the stages before it (the swap lemma).
 "Settle the kernel mark judgment" derived §2 and §3 independently, before this note was merged.
 - **Rose trees.** That derivation puts the family over L and uses entries st (a start point), i (the tail chain inside the longer one) and one cell σ from st(cons(t, ts)) to i(t, st(ts)) for each x over unnode(t). It then takes fibres by Proposition B over the set L and Lemma F. It gives the same recursive statement as Theorem 2. The cut-and-place signature here is more uniform, since it has no entry that refers to another. So the version here is kept. The step "At one tree" of the other version is Lemma F, now written out above.
 - **Sequences.** The argument is the same as in Proposition 3, through the graph theorem of `descent-and-what-it-gives.md` §3 with V := ℕ, P := ℕ, (a, b) := (1, succ). It differs only in the localisation, which is now corrected above.
-- Neither version checks §1, §4 or §5 of this note. So the reading below is still needed.
+- That comparison did not check §1, §4 or §5. They are read in `reviews/recursive-families-check-2026-12-23.md`.
 
 ## 7. Items
 
 | Item | Owner |
 |---|---|
-| A reading. First: Theorem 5, steps 3 and 4; Theorem 1, step 2; that the signature of U in §2 is first | requested from the coordinator |
+| A reading | done (`reviews/recursive-families-check-2026-12-23.md`) |

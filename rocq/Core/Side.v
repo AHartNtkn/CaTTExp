@@ -3,7 +3,7 @@
    developed for the raw syntax of Syntax.v. A coherence's context and type
    mention only variables and coherences, so they are the same in both. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Syntax Pasting PastingCheck GraySupport DesArity DesHeads DesIdentity DesComposition.
+From CaTTExp Require Syntax Pasting PastingCheck GraySupport DesArity DesIdentity DesComposition.
 Module Old := CaTTExp.Syntax.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped.
 
@@ -52,11 +52,11 @@ Lemma then_shape (A : Ty K) : all_arrows A = true -> let n := len (poles A) in
   is_pasting (then_ctx A) = true /\
   gray_coherence (then_ctx A) (generic A) (var n) (var (n + 3)) || gray_operation (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
 Proof.
-  intros all n. assert (same : plain_ctx (then_ctx A) = DesHeads.composition_context (dim A)).
+  intros all n. assert (same : plain_ctx (then_ctx A) = DesArity.composition_context (dim A)).
   { destruct (plain_sphere A all) as [a [b c]]. unfold then_ctx. cbn [plain_ctx plain_ty plain_tm] in *. rewrite a, b, c.
-    unfold DesHeads.composition_context. cbn [DesArity.disk DesArity.disk_ty]. now replace (dim A + dim A + 3) with (3 + (dim A + dim A)) by lia. }
+    unfold DesArity.composition_context. cbn [DesArity.disk DesArity.disk_ty]. now replace (dim A + dim A + 3) with (3 + (dim A + dim A)) by lia. }
   unfold n, is_pasting, gray_coherence, gray_operation. rewrite same. destruct (plain_sphere A all) as [_ [-> ->]]. split.
-  - apply (PastingCheck.check_pasting_complete no_name), DesHeads.composition_pasting.
+  - apply (PastingCheck.check_pasting_complete no_name), DesArity.composition_pasting.
   - replace (dim A + dim A + 3) with (3 + (dim A + dim A)) by lia. exact (DesComposition.composition_gray_side (dim A)).
 Qed.
 End Side.

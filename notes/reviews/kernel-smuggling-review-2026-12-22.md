@@ -93,6 +93,8 @@ The guess is right. The kernel breaks its own stated principles in three places,
 - **Removing user declarations costs** user-defined marks. It leaves a fixed list: `inv`, `ps`, `cocart`, `cart`, `dist`, `cc`, with their certificates fixed too.
 - **Verdict.** The capability is real, so this is not an argument against it. But it is optional, and it should be a stated extension with its own soundness statement, not part of the core. The next step is to write the fixed-list kernel and see what is lost.
 
+*Correction, 2026-12-23* (`../fixed-marks-kernel.md`). The list of marks can be fixed, with `dist-pres` added. The certificates cannot: proofs behind chapter 6 use many that no chapter lists. One coinduction rule for the fibration marks has to stay.
+
 ### 7. Opaque definitions
 
 They are there on purpose, so that a large term is checked once and used by name. Two things go beyond that.

@@ -40,6 +40,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 - [invertibility-markings.md](invertibility-markings.md): the mark rules, their soundness, and pseudo as L plus marks.
 - [marks-soundness.md](marks-soundness.md): soundness of the mark judgment in the weak model.
+- [fixed-marks-kernel.md](fixed-marks-kernel.md): the kernel with a fixed list of marks and one coinduction rule for fibrations, and user-declared marks as an extension (S97; unchecked).
 - [mark-schemes.md](mark-schemes.md): marks as coinductive schemes, and what is special about invertibility.
 - [marking-alternatives.md](marking-alternatives.md): why invertibility is a judgment plus evidence, and why it has no finite certificates.
 - [object-marks.md](object-marks.md): marks on objects (`grpd_k`, `trunc n`) and their closure rules.

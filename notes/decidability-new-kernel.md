@@ -248,7 +248,7 @@ The table is decided by looking at the types of the entries, and only at them. F
 
 Read literally, the table refuses both, because X ⊗ I is neither a carrier nor Y.N. `signature-places.md` §3.1 reads the first as having the sources (X, I). That reading is right, but the sheet had no sentence that lets the checker make it.
 
-*Repair (now on the sheet, §6):* this is the dual of "Targets that are limits". In a last signature, a map or cell out of K⃗ ⊗ Y ⊗ K⃗′ is notation for the same map or cell after the universal multimap m, so it is an entry from the list (K⃗, Y, K⃗′). The two forms are the same data. For maps this is (lift) and (unit) of the tensor. For cells it is the same with (arrow), through (shape).
+*Repair (now on the sheet, §6):* this is the dual of "Targets that are limits". In a last signature, a map or cell out of K⃗ ⊗ Y ⊗ K⃗′, with Y a carrier or an extension X.N, is notation for the same map or cell after the universal multimap m, so it is an entry from the list (K⃗, Y, K⃗′). For example, (N ×_P X) ⊗ K is read as the list (X.N, K). The table is applied after this replacement, so no new signature is allowed (`reviews/tensor-sources-and-arrow-display-check-2026-12-23.md`). The two forms are the same data. For maps this is (lift) and (unit) of the tensor. For cells it is the same with (arrow), through (shape).
 
 Because the expansion is syntactic, the table is still decided by the entries alone.
 

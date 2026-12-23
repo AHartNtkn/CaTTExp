@@ -191,6 +191,7 @@ Core/ContractPaths.v
 Core/ContractOrder.v
 Core/Eliminate.v
 Core/ContractChosen.v
+Core/ContractTyped.v
 Core/ContractComplete.v
 Core/Multimap.v
 Core/MultimapExamples.v

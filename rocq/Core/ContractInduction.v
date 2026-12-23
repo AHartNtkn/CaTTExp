@@ -201,15 +201,19 @@ Proof.
   cbn [compose subst_tm]. f_equal. f_equal; [|unfold top; apply sub_last; rewrite <- b, compose_len; apply ids_len].
   rewrite ids_past, b; [reflexivity|]. rewrite <- b, compose_len, ids_len. lia.
 Qed.
-Lemma refl_typed G A a : of_cells A = true -> refl_good A -> ok_ctx G -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
+(* No condition on G is needed. Contraction uses this over lists of entries that
+   are not in the order of dependency (ContractTyped.v). *)
+Lemma refl_typed_at G A a : of_cells A = true -> refl_good A -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
 Proof.
-  intros cells good wf ty da. destruct (sphere_ok T G A cells ty) as [[[wP tP] bP] back]. pose proof (sub_length T _ _ _ bP) as L.
+  intros cells good ty da. destruct (sphere_ok T G A cells ty) as [[[wP tP] bP] back]. pose proof (sub_length T _ _ _ bP) as L.
   assert (into : ok_sub G (sub_extend (boundary A) a) (disk A)) by (constructor; [exact bP|now rewrite back]).
   assert (wD : ok_ctx (disk A)) by now constructor.
   pose proof (tm_subst K T _ _ _ into (ctx_scope K T _ wD) _ _ good) as moved. rewrite refl_generic in moved by (rewrite <- L; apply compose_ids).
   cbn [subst_ty] in moved. unfold top in moved. cbn [subst_tm] in moved. rewrite (sub_last _ _ _ L) in moved.
   rewrite (proj1 unused) in moved by (rewrite L; exact (ty_scope K T _ _ tP)). now rewrite back in moved.
 Qed.
+Lemma refl_typed G A a : of_cells A = true -> refl_good A -> ok_ctx G -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
+Proof. intros c g _. now apply refl_typed_at. Qed.
 Lemma sphere_subst A s : poles (subst_ty A s) = @poles K A /\ generic (subst_ty A s) = @generic K A.
 Proof.
   unfold poles, generic. induction A as [|B IH t u|B IH t u|]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn in *;

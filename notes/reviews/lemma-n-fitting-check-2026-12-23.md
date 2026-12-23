@@ -16,6 +16,8 @@ Lemma N itself is not refuted. It needs a coherent choice of L, and §4 says wha
 
 ## 2. Two cells with one value that are not joined by a cell of value 1
 
+*Later the same day (S135):* h below is an unbiased composite over a linear pasting context, and these are now words. Take a head that is not linear instead: ⊙[α ∗₁ g ∗₁ g₂, ε], with ⊙ the unbiased composite of two 2-cells side by side and ε a 2-cell on an arrow out of w. The argument is the same, since ŷ in the first argument of ⊙ still has 0-boundary (x, w). The h′ of §3 changes in the same way. In the kernel, whose side condition is that of the Gray tensor, two 2-cells side by side along an object have no unbiased composite (`horizontal_refused` in `rocq/Core/UnbiasedExamples.v`), so read everything there one dimension up, with ⊙ the composite of two 3-cells side by side along an arrow (`horizontal_typed`). I have not gone through that version step by step.
+
 Let D have points x, y, z, w, arrows p : x → y, q : y → z, k : z → w, r, r′ : x → w, and 2-cells g : (p·q)·k ⇒ r and g₂ : r ⇒ r′. Take
 - α : p·(q·k) ⇒ (p·q)·k, the coherence over the path (p, q, k);
 - α′ = β₁ ∗₁ β₂, with β₁ : p·(q·k) ⇒ (p·(q·k))·1 the coherence over one arrow m at m → m·1, and β₂ : (p·(q·k))·1 ⇒ (p·q)·k the coherence over the path;

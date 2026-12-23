@@ -13,7 +13,7 @@ Three questions for each rule: which wanted result fails without it; is it a cas
 | 3 | **one of the two groupoid data**, and the separate notion "relative datum" | "every k-cell of C is invertible" is Inv of the universal k-cell. No second form is needed | §1.3 |
 | 4 | **the `grpd_1` datum of G in (img)** | it follows from the premise that G → Core(L) is monic | proof in §1.4 |
 | 5 | **general Θ in (shape)** | disks are enough | §1.5, sketch |
-| 6 | **glue as a new object, and the map objects of (DESC-maps)** | the glued total is a colimit the kernel already has, and descent is two comparisons about it | §2: proved for T = ≡, sketched for T = → |
+| 6 | **glue as a new object, and the map objects of (DESC-maps)** | the glued total is a colimit the kernel already has, and descent is two comparisons about it | §2: proved for T = ≡ (checked). For T = → proved with a corrected statement, `descent-comparison-form.md` (unread) |
 
 Items 1 to 5 remove one rule and several clauses, and lose no result. Item 6 is a restatement of the same strength. It gives descent the same form as the other comparison rules, and removes the notions Map_Y(G, G′), Fib(G, G′), P and ζ from the text of the rule. Nothing on the sheet was found that no wanted result needs, apart from these.
 
@@ -116,9 +116,9 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
    - The arrows E × I → K compare n with m by a vertical cell n ⇒ m. It is invertible over B and over C, since there it compares m_B with the transport of Cyl(m_B). By (universal) for E it is invertible. So n ≡ m, and m preserves transport.
 3. So Fib(F, F′) is the pullback that (DESC-maps) names. ∎
 
-*At T = →,* sketch. A map out of the collage is a map on (A ⊗ I) ×_A E₀ and one on E₁ that agree. The first is a map out of a family pulled back from A. The connection gives an arrow from (a, 0) to the generic point over a, so a map that preserves transport is determined by its part at 0, which can be any map of fibrations E₀ → E′₀. The agreement at 1 is then the cell of (DESC-maps). To write out: that the map so defined preserves transport.
+*At T = →* the sketch that stood here was wrong. The proof is in `descent-comparison-form.md`. It changes the statement: the total object is E₀ ⊗ I with its vertical squares inverted, glued to E₁; (effective) also says that the transport is the given map.
 
-*What it changes.* The kernel would have only comparisons besides the coherence rule, (eqv) and the rule for universal objects: (C1′), (img), (cells), (universal), (effective). Each says that a map which the kernel can already write down is invertible. The last also gives a fibration structure, which is a property. The canonicity proof is written for the present form, so the change is worth making only if the proofs of Theorem R and canonicity carry over. Since the strength is the same, nothing waits for it.
+*What it changes.* The kernel would have only comparisons besides the coherence rule, (eqv) and the rule for universal objects: (C1′), (img), (cells), (universal), (effective). Each says that a map which the kernel can already write down is invertible. The last also gives a fibration structure, which is a property. The canonicity proof is written for the present form, so the change is worth making only if the proofs of Theorem R and canonicity carry over. 
 
 **Two smaller facts about descent.**
 - *The span at T = → is a convenience.* B ⊔^→_A C is the pseudo pushout of B ⊔ C ← A ⊔ A → A ⊗ I. So (DESC) at → is needed only for the cylinder, A = B = C, and the rest is (DESC) at ≡. The general form has fewer cases to read, so I would keep it.
@@ -162,5 +162,4 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 |---|---|
 | A reading of §1.1 and §1.4, then the change of the sheet, chapter 8 and chapter 6 | reading: requested from the coordinator. Text: "Make the kernel uniform in CaTT style" |
 | §1.2 and §1.3: soundness, naturality and canonicity of last signatures with `grpd_k` on the carrier, in place of the inversion clause | requested from the coordinator, with the owners of those proofs |
-| §2: a reading of the proof at T = ≡ | requested from the coordinator |
-| §2: the case T = → in full | this thread, after the reading |
+| §2 at T = →: a reading of `descent-comparison-form.md` | "Extend classifiers and fibration colimits" |

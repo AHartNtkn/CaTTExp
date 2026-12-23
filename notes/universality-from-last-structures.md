@@ -46,3 +46,24 @@ Both points hold. The same proof is in `equivalences-without-directed-descent.md
 
 1. Step 3, that moving the cone entry e along c is the transport t, with its coherence for the cells of step 4.
 2. That no proof of the rule for the source N ×_P X, or of its row in the canonicity argument, uses (universal) at ≡ as a rule. In Cat_ω it is a theorem, so soundness has no circle.
+
+## 5. The proof with N ↓ X, for Rocq
+
+*2026-12-23, "Decide whether the kernel needs marks". Argument level, not read. The rows of `rocq/Core/Structures.v` have the source N ↓ X and not N ×_P X. Going from one to the other by §2 of [`extension-by-comma.md`](extension-by-comma.md) brings in the datum Inv(u ▹ e). For (universal) at ≡ that can be avoided.*
+
+Let p : E → S be cocartesian, S := B ⊔_A C, and L the object glued from the restrictions, with can : L → E.
+```
+η : E → E ↓ S     e ↦ (e, p e, 1)
+t : E ↓ S → E     (e, s, r) ↦ r_! e
+```
+The one property used is **η ; t ≡ 1**, over p. For x : X → S write E ↓ X for the comma of p and x.
+
+1. *Maps out of E ↓ S by cases.* A map E ↓ S → Z is a map E ↓ B → Z, a map E ↓ C → Z and a cell between their restrictions along A, moved along c. This is steps 1 to 3 of §1 for Π_Z := ∀(X → S ; E ↓ X → Z). For O ⊔ O over ⊤ it is `rocq/Core/FamilyCases.v`.
+2. *The restrictions of t.* t_B : E ↓ B → E_B is (S(ι_B) ; t, the projection to B), so t_B ; e_B ≡ S(ι_B) ; t by construction. The same for C, and over A.
+3. *A map back.* Give E ↓ S → L by t_B followed by the leg of E_B, by t_C followed by the leg of E_C, and over A by the cell of L. Then put back := η ; (this map).
+4. *can ; back ≡ 1.* Compare on E_B, E_C and over A, by uniqueness for the pushout L. On E_B it is E_B → E ↓ B → E_B, which is 1 by η ; t ≡ 1.
+5. *back ; can ≡ 1.* Since η ; t ≡ 1, it is enough that (the map of 3) ; can ≡ t as maps E ↓ S → E. By 1 it is enough to compare on E ↓ B, E ↓ C and over A, and on E ↓ B both are t_B ; e_B.
+
+*η ; t ≡ 1 from the data of Fib(S).* η ◃ ℓ is a cocartesian arrow over a cell that is ≡ an identity, so it has to be shown invertible. Its inverse factors the identity, and that the second composite is an identity is uniqueness of factorisations. In terms of the datum, χ(ℓ) : L(α) → R(ℓ) is |d| for an element d of type ≡ between two objects. Induction on d reduces both statements to the case where χ(ℓ) is an identity, so the ends t, e of a point need no separate comparison.
+
+*Where the work is.* Steps 4 and 5 compare cells over A, so they need the cell that (lift) gives for a cell entry of a first structure and not only the ones for its maps. In `FamilyCases.v` there was no such entry.

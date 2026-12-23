@@ -672,11 +672,11 @@ Proof.
   destruct (proj1 (open_args_iff same mm _ _ _ _ _ _ lt) oa j a0 e0) as [fa|[po la]]; [left; now apply hf|right; split; [now apply m_param_open|now apply hl]].
 Qed.
 (* The guards of (nat) and (nat-β) hold of mapped data *)
-Lemma map_c_covariant p q E C : c_covariant st same mm p q E C = true -> c_covariant st same mm p q (mC E) (mT C) = true.
+Lemma map_c_covariant p r q E C : c_covariant st same mm p r q E C = true -> c_covariant st same mm p r q (mC E) (mT C) = true.
 Proof.
   unfold c_covariant. rewrite map_len. destruct (bottom_of C) as [[a b]|] eqn:bt; [|discriminate]. rewrite (map_bottom_of _ _ _ bt).
   rewrite !andb_true_iff, !orb_true_iff, !negb_true_iff. intros [ua ub]. split; [now apply (map_uses m to_coherence)|].
-  assert (tc : forall X, tau_carrier p q E X = true -> tau_carrier p q (mC E) (mt X) = true).
+  assert (tc : forall X, tau_carrier p r q E X = true -> tau_carrier p r q (mC E) (mt X) = true).
   { intros X t. destruct X as [x| |]; try discriminate. rewrite m_var. unfold tau_carrier in *. rewrite map_len.
     rewrite !andb_true_iff in t |- *. destruct t as [[l1 l2] so]. repeat split; [exact l1|exact l2|now apply map_sort_at]. }
   destruct ub as [[[ub|ub]|ub]|ub]; [left; left; left; now apply (map_uses m to_coherence)|left; left; right; now apply tc| |].
@@ -774,7 +774,7 @@ Proof.
   rewrite wb by discriminate. reflexivity.
 Qed.
 Lemma ctype_covariant q E A : len E = len E -> q <= len E -> ty_in (len E) A = true -> covariant_entry st same mm true q E A = true -> A <> star ->
-  c_covariant st same mm q q E (ctype st cell same mm q E (ids (len E)) (tsub q (len E)) (hv q (len E)) (hv q (len E)) A) = true.
+  c_covariant st same mm q q q E (ctype st cell same mm q E (ids (len E)) (tsub q (len E)) (hv q (len E)) (hv q (len E)) A) = true.
 Proof.
   intros _ qe sc cv ns. set (e := len E) in *. destruct (covariant_shape _ _ _ cv) as [sh [es parts]].
   pose proof (ctype_bottom q E (ids e) (tsub q e) (hv q e) (hv q e) A sh es) as bt.
@@ -784,7 +784,7 @@ Proof.
   { pose proof (cshape_ends _ _ es) as en. destruct sh as [|Sr Tg|ds Sr Tg]; [now contradiction ns|..]; exists Sr, Tg;
       destruct en as [ds' t]; destruct (tower_in _ _ _ _ _ t sc) as [i1 i2]; repeat split; try exact bt; try apply parts; assumption. }
   unfold c_covariant. replace (q + (len E - q)) with e by lia. rewrite b. rewrite (proj1 (proj2 (subst_ids e))), (in_not_uses _ _ iS). cbn [negb andb].
-  assert (tcar : forall k, sort_at q E k = true -> tau_carrier q q E (subst_tm (var k) (tsub q e)) = true).
+  assert (tcar : forall k, sort_at q E k = true -> tau_carrier q q q E (subst_tm (var k) (tsub q e)) = true).
   { intros k so. unfold tsub. cbn [subst_tm].
     assert (q <= k < e) as kr by (unfold sort_at in so; apply andb_true_iff in so as [l so]; apply Nat.leb_le in l;
       destruct (lookup E k) eqn:lk; [|discriminate]; pose proof (lookup_below _ _ _ lk); unfold e; lia).
@@ -840,54 +840,62 @@ Lemma map_framed q E rest G g prem C : framed q E rest = Some (G, g, prem, C) ->
 Proof.
   destruct rest as [|D ls d|C' d|? ?|? ?]; try discriminate; cbn [framed].
   - destruct ls; [|discriminate]. destruct d as [| | | |g' d]; try discriminate. destruct d as [| |C' d| |]; try discriminate. destruct d; try discriminate.
-    intros [= <- <- <- <-]. change (map_data m (d_ctx D [] (d_sub g' (d_ty C' d_nil)))) with (d_ctx (mC D) [] (d_sub (mS g') (d_ty (mT C') d_nil))).
-    cbn [map map_premise framed]. rewrite map_take. reflexivity.
+    change (map_data m (d_ctx D [] (d_sub g' (d_ty C' d_nil)))) with (d_ctx (mC D) [] (d_sub (mS g') (d_ty (mT C') d_nil))).
+    cbn [framed]. rewrite map_sub_len, map_len. destruct (_ && _); [|discriminate]. intros [= <- <- <- <-]. cbn [map map_premise]. rewrite map_take. reflexivity.
   - destruct d; try discriminate. intros [= <- <- <- <-]. change (map_data m (d_ty C' d_nil)) with (d_ty (mT C') d_nil). cbn [map framed]. rewrite map_take, map_ids. reflexivity.
 Qed.
-Lemma place_len q E G g (s : Sub K) : sub_len (place q E G g s) = len G + (len E - q) + (sub_len s - len E).
-Proof. unfold place. cbv zeta. now rewrite fold_sub_len, ids_len, length_seq. Qed.
-Lemma map_place q E G g (s : Sub K) : mS (place q E G g s) = place q (mC E) (mC G) (mS g) (mS s).
+Lemma framed_len q (E : Ctx K) rest G g prem C : framed q E rest = Some (G, g, prem, C) -> q <= len E -> q <= sub_len g <= len E.
 Proof.
-  unfold place. cbv zeta. rewrite (map_fold_sub _ (fun j => subst_tm (sub_lookup (mS s) j) (extend_sub (mS g) (len G) (len E - q)))).
-  - now rewrite map_ids, !map_len, map_sub_len.
+  destruct rest as [|D ls d|C' d|? ?|? ?]; try discriminate; cbn [framed]; intros fr l.
+  - destruct ls; [|discriminate]. destruct d as [| | | |g' d]; try discriminate. destruct d as [| |C' d| |]; try discriminate. destruct d; try discriminate.
+    destruct (_ && _) eqn:b; [|discriminate]. injection fr as <- <- <- <-. apply andb_true_iff in b as [a b]. apply Nat.leb_le in a, b. lia.
+  - destruct d; try discriminate. injection fr as <- <- <- <-. rewrite ids_len. lia.
+Qed.
+Lemma place_len E G g (s : Sub K) : sub_len (place E G g s) = len G + (len E - sub_len g) + (sub_len s - len E).
+Proof. unfold place. cbv zeta. now rewrite fold_sub_len, ids_len, length_seq. Qed.
+Lemma map_place E G g (s : Sub K) : mS (place E G g s) = place (mC E) (mC G) (mS g) (mS s).
+Proof.
+  unfold place. cbv zeta. rewrite (map_fold_sub _ (fun j => subst_tm (sub_lookup (mS s) j) (extend_sub (mS g) (len G) (len E - sub_len g)))).
+  - now rewrite map_ids, !map_len, !map_sub_len.
   - intros j _. now rewrite map_subst_tm, map_extend_sub, map_at.
 Qed.
 (* (nat) and (nat-β) with a frame *)
-Lemma nat_rows_framed q E rest G g prem C : framed q E rest = Some (G, g, prem, C) -> any_signature st same mm true q E = true -> c_covariant st same mm (len G) q E C = true ->
-  (exists r, rows (mk_st s_nat true q 0) (d_ctx E [] rest) = Some r /\ len (arity r) = S (len G + (len E - q) + (len E - q) + (len E - q))) /\
-  (exists r, rows (mk_st s_nat_beta true q 0) (d_ctx E [] rest) = Some r /\ len (arity r) = S (len G + (len E - q))).
+Lemma nat_rows_framed q E rest G g prem C : framed q E rest = Some (G, g, prem, C) -> any_signature st same mm true q E = true -> c_covariant st same mm (len G) (sub_len g) q E C = true ->
+  (exists r, rows (mk_st s_nat true q 0) (d_ctx E [] rest) = Some r /\ len (arity r) = S (len G + (len E - sub_len g) + (len E - q) + (len E - q))) /\
+  (exists r, rows (mk_st s_nat_beta true q 0) (d_ctx E [] rest) = Some r /\ len (arity r) = S (len G + (len E - sub_len g))).
 Proof.
   intros fr sg cv. assert (q <= len E) as l by (unfold any_signature in sg; apply andb_true_iff in sg as [l _]; now apply Nat.leb_le).
+  pose proof (framed_len _ _ _ _ _ _ _ fr l) as fl.
   unfold st_rows; cbn [s_kind s_first s_q s_i]; rewrite fr, sg, cv; cbn [andb Nat.eqb]; split; (eexists; split; [reflexivity|]);
     cbn [arity Structures.mk_row len]; rewrite instantiate_len; try rewrite ncx_len by lia; lia.
 Qed.
-Lemma map_framed_former q E rest G g prem C s : framed q E rest = Some (G, g, prem, C) -> any_signature st same mm true q E = true -> c_covariant st same mm (len G) q E C = true ->
-  sub_len s = S (len G + (len E - q) + (len E - q) + (len E - q)) ->
+Lemma map_framed_former q E rest G g prem C s : framed q E rest = Some (G, g, prem, C) -> any_signature st same mm true q E = true -> c_covariant st same mm (len G) (sub_len g) q E C = true ->
+  sub_len s = S (len G + (len E - sub_len g) + (len E - q) + (len E - q)) ->
   mt (former (st (mk_st s_nat true q 0)) (d_ctx E [] rest) s) = former (st (mk_st s_nat true q 0)) (map_data m (d_ctx E [] rest)) (mS s).
 Proof.
-  intros fr sg cv l. pose proof (map_c_covariant _ _ _ _ cv) as cv'. rewrite <- (map_len m G) in cv'.
+  intros fr sg cv l. pose proof (map_c_covariant _ _ _ _ _ cv) as cv'. rewrite <- (map_len m G), <- (map_sub_len m g) in cv'.
   destruct (proj1 (nat_rows_framed q (mC E) (map_data m rest) _ _ _ _ (map_framed _ _ _ _ _ _ _ fr) (map_any_signature _ _ sg) cv')) as [r [found lr]].
-  apply (map_st _ (d_ctx E [] rest) _ r found). rewrite lr, !map_len. exact l.
+  apply (map_st _ (d_ctx E [] rest) _ r found). rewrite lr, !map_len, map_sub_len. exact l.
 Qed.
-Lemma nat_rows q E C : any_signature st same mm true q E = true -> c_covariant st same mm q q E C = true ->
+Lemma nat_rows q E C : any_signature st same mm true q E = true -> c_covariant st same mm q q q E C = true ->
   (exists r, rows (mk_st s_nat true q 0) (nat_ix E C) = Some r /\ len (arity r) = S (len E + (len E - q) + (len E - q))) /\
   (exists r, rows (mk_st s_nat_beta true q 0) (nat_ix E C) = Some r /\ len (arity r) = S (len E)).
 Proof.
   intros sg cv. assert (q <= len E) as l by (unfold any_signature in sg; apply andb_true_iff in sg as [l _]; now apply Nat.leb_le).
   assert (len (Brep.take q E) = q) as lt by (apply BrepNatural.take_len; exact l).
-  destruct (nat_rows_framed q E (d_ty C d_nil) _ _ _ _ eq_refl sg ltac:(rewrite lt; exact cv)) as [[r [a b]] [r' [a' b']]]. rewrite lt in b, b'.
+  destruct (nat_rows_framed q E (d_ty C d_nil) _ _ _ _ eq_refl sg ltac:(rewrite lt, ids_len; exact cv)) as [[r [a b]] [r' [a' b']]]. rewrite lt, ids_len in b, b'.
   split; [exists r|exists r']; (split; [assumption|lia]).
 Qed.
-Lemma map_nat_former q E C s : any_signature st same mm true q E = true -> c_covariant st same mm q q E C = true -> sub_len s = S (len E + (len E - q) + (len E - q)) ->
+Lemma map_nat_former q E C s : any_signature st same mm true q E = true -> c_covariant st same mm q q q E C = true -> sub_len s = S (len E + (len E - q) + (len E - q)) ->
   mt (former (st (mk_st s_nat true q 0)) (nat_ix E C) s) = former (st (mk_st s_nat true q 0)) (nat_ix (mC E) (mT C)) (mS s).
 Proof.
-  intros sg cv l. destruct (proj1 (nat_rows q (mC E) (mT C) (map_any_signature _ _ sg) (map_c_covariant _ _ _ _ cv))) as [r [found lr]].
+  intros sg cv l. destruct (proj1 (nat_rows q (mC E) (mT C) (map_any_signature _ _ sg) (map_c_covariant _ _ _ _ _ cv))) as [r [found lr]].
   apply (map_st _ (nat_ix E C) _ r found). rewrite lr, map_len. exact l.
 Qed.
-Lemma map_nat_beta_former q E C s : any_signature st same mm true q E = true -> c_covariant st same mm q q E C = true -> sub_len s = S (len E) ->
+Lemma map_nat_beta_former q E C s : any_signature st same mm true q E = true -> c_covariant st same mm q q q E C = true -> sub_len s = S (len E) ->
   mt (former (st (mk_st s_nat_beta true q 0)) (nat_ix E C) s) = former (st (mk_st s_nat_beta true q 0)) (nat_ix (mC E) (mT C)) (mS s).
 Proof.
-  intros sg cv l. destruct (proj2 (nat_rows q (mC E) (mT C) (map_any_signature _ _ sg) (map_c_covariant _ _ _ _ cv))) as [r [found lr]].
+  intros sg cv l. destruct (proj2 (nat_rows q (mC E) (mT C) (map_any_signature _ _ sg) (map_c_covariant _ _ _ _ _ cv))) as [r [found lr]].
   apply (map_st _ (nat_ix E C) _ r found). rewrite lr, map_len. exact l.
 Qed.
 
@@ -897,7 +905,7 @@ Proof. induction E as [|E IH B]; [reflexivity|]. cbn [Brep.take ctx_in]. intros 
 Definition entry_guard q E e A := any_signature st same mm true q E = true /\ ctx_in E = true /\ q <= e /\ lookup E e = Some A /\ A <> star.
 Lemma head_parts q E e A : entry_guard q E e A ->
   any_signature st same mm true q (Brep.take e E) = true /\ covariant_entry st same mm true q (Brep.take e E) A = true /\ len (Brep.take e E) = e /\
-  c_covariant st same mm q q (Brep.take e E) (ctype st cell same mm q (Brep.take e E) (ids e) (tsub q e) (hv q e) (hv q e) A) = true.
+  c_covariant st same mm q q q (Brep.take e E) (ctype st cell same mm q (Brep.take e E) (ids e) (tsub q e) (hv q e) (hv q e) A) = true.
 Proof.
   intros [sg [sc [qe [l ns]]]]. pose proof (lookup_below _ _ _ l) as el. pose proof (lookup_in _ _ _ sc l) as ai.
   assert (covariant_entry st same mm true q E A = true) as cv.
@@ -952,7 +960,7 @@ Lemma subst_ext_head dir N P n X x s : subst_tm (ext_head st dir N P n X x) s =
   ext_head st dir (subst_tm N s) (subst_tm P s) (subst_tm n s) (subst_tm X s) (subst_tm x s).
 Proof. reflexivity. Qed.
 Lemma ext_covariant q E t k d : classify st same mm q E t = Some (p_ext k d) ->
-  c_covariant st same mm q q (Brep.take (S d) E) (arr star t (subst_tm t (tsub q (S d)))) = true.
+  c_covariant st same mm q q q (Brep.take (S d) E) (arr star t (subst_tm t (tsub q (S d)))) = true.
 Proof.
   intros c. destruct (classify_ext st same mm same_sound _ _ _ _ _ c) as (dir & N & P & n & -> & uN & uP & un & sk & kd & qd & l).
   pose proof (lookup_below _ _ _ l) as dl. assert (len (Brep.take (S d) E) = S d) as le by (apply BrepNatural.take_len; lia).
@@ -1364,16 +1372,16 @@ Proof.
    pose proof (hp E (or_introl eq_refl)) as sc;
    change (d_ctx (mC E0) [] (map_data m base)) with (map_data m (d_ctx E0 [] base));
    rewrite (proj2 (structure_parts _ _ _ _ ss sc)), (map_framed _ _ _ _ _ _ _ fr); unfold map_row, Structures.mk_row; cbn [premises arity result map map_premise]).
-  - rewrite m_ext, map_instantiate, map_subst, map_place, (map_ucx _ _ _ _ ss sc), (map_lift_sub _ _ _ _ ss sc). reflexivity.
-  - rewrite m_ext, m_eqv, map_instantiate, map_subst, map_place, (map_lift_sub _ _ _ _ ss sc), !map_len. f_equal. f_equal. f_equal.
-    pose proof (any_len _ _ (sig_any _ _ _ _ ss sc)) as ql.
+  - rewrite m_ext, map_instantiate, map_subst, map_place, (map_ucx _ _ _ _ ss sc), (map_lift_sub _ _ _ _ ss sc), map_sub_len. reflexivity.
+  - rewrite m_ext, m_eqv, map_instantiate, map_subst, map_place, (map_lift_sub _ _ _ _ ss sc), map_sub_len, !map_len. f_equal. f_equal. f_equal.
+    pose proof (any_len _ _ (sig_any _ _ _ _ ss sc)) as ql. pose proof (framed_len _ _ _ _ _ _ _ fr ql) as fl.
     erewrite (map_st _ _ _ _).
     + now rewrite m_subx, map_place, (map_lift_sub _ _ _ _ ss sc).
     + unfold st_rows. cbn [s_kind s_first s_q s_i]. change (map_data m (d_ctx E0 [] rest)) with (d_ctx (mC E0) [] (map_data m rest)). cbn iota.
       rewrite (map_unit_parts _ _ _ up). change (d_ctx (mC E0) [] (map_data m base)) with (map_data m (d_ctx E0 [] base)).
       rewrite (proj2 (structure_parts _ _ _ _ ss sc)), (map_framed _ _ _ _ _ _ _ fr). cbn [Nat.eqb]. reflexivity.
-    + cbn [arity Structures.mk_row len sub_len]. rewrite place_len, instantiate_len, <- (map_ucx _ _ _ _ ss sc), !map_len, ucx_len, lift_sub_len;
-        rewrite <- ?(map_ucx _ _ _ _ ss sc), ?map_len, ?ucx_len; lia.
+    + cbn [arity Structures.mk_row len sub_len]. rewrite place_len, instantiate_len, <- (map_ucx _ _ _ _ ss sc), !map_len, map_sub_len, ucx_len, lift_sub_len;
+        rewrite <- ?(map_ucx _ _ _ _ ss sc), ?map_len, ?map_sub_len, ?ucx_len; lia.
 Qed.
 
 (* The rows are natural *)
@@ -1416,18 +1424,18 @@ Proof.
   - exact (unit_natural s_unit first q i ix r (or_introl eq_refl) found hp).
   - destruct ix as [|E ms rest| | |]; try discriminate found. destruct ms; [|discriminate found].
     destruct (framed q E rest) as [[[[G g] prem] C]|] eqn:fr; [|discriminate found].
-    destruct (any_signature st same mm true q E && (c_covariant st same mm (len G) q E C && (Nat.eqb i 0 && first))) eqn:gu; [|discriminate found]. injection found as <-.
+    destruct (any_signature st same mm true q E && (c_covariant st same mm (len G) (sub_len g) q E C && (Nat.eqb i 0 && first))) eqn:gu; [|discriminate found]. injection found as <-.
     pose proof (hp E (or_introl eq_refl)) as sc. rewrite !andb_true_iff in gu. destruct gu as [sg [cv others]].
-    change (map_data m (d_ctx E [] rest)) with (d_ctx (mC E) [] (map_data m rest)). cbn iota. rewrite (map_framed _ _ _ _ _ _ _ fr), (map_len m G).
-    rewrite (map_any_signature _ _ sg), (map_c_covariant _ _ _ _ cv), (proj2 (andb_true_iff _ _) others). cbn [andb].
+    change (map_data m (d_ctx E [] rest)) with (d_ctx (mC E) [] (map_data m rest)). cbn iota. rewrite (map_framed _ _ _ _ _ _ _ fr), (map_len m G), (map_sub_len m g).
+    rewrite (map_any_signature _ _ sg), (map_c_covariant _ _ _ _ _ cv), (proj2 (andb_true_iff _ _) others). cbn [andb].
     unfold map_row, Structures.mk_row. cbn [premises arity result map map_premise]. rewrite m_ext, map_instantiate, map_subst, map_place, map_len.
     rewrite map_ncx, map_one_sub; auto. pose proof (any_len _ _ sg). lia.
   - destruct ix as [|E ms rest| | |]; try discriminate found. destruct ms; [|discriminate found].
     destruct (framed q E rest) as [[[[G g] prem] C]|] eqn:fr; [|discriminate found].
-    destruct (any_signature st same mm true q E && (c_covariant st same mm (len G) q E C && (Nat.eqb i 0 && first))) eqn:gu; [|discriminate found]. injection found as <-.
+    destruct (any_signature st same mm true q E && (c_covariant st same mm (len G) (sub_len g) q E C && (Nat.eqb i 0 && first))) eqn:gu; [|discriminate found]. injection found as <-.
     pose proof (hp E (or_introl eq_refl)) as sc. rewrite !andb_true_iff in gu. destruct gu as [sg [cv others]].
-    change (map_data m (d_ctx E [] rest)) with (d_ctx (mC E) [] (map_data m rest)). cbn iota. rewrite (map_framed _ _ _ _ _ _ _ fr), (map_len m G).
-    rewrite (map_any_signature _ _ sg), (map_c_covariant _ _ _ _ cv), (proj2 (andb_true_iff _ _) others). cbn [andb].
+    change (map_data m (d_ctx E [] rest)) with (d_ctx (mC E) [] (map_data m rest)). cbn iota. rewrite (map_framed _ _ _ _ _ _ _ fr), (map_len m G), (map_sub_len m g).
+    rewrite (map_any_signature _ _ sg), (map_c_covariant _ _ _ _ _ cv), (proj2 (andb_true_iff _ _) others). cbn [andb].
     unfold map_row, Structures.mk_row. cbn [premises arity result map map_premise].
     rewrite m_ext, m_eqv, map_instantiate, map_subst, map_place, map_len, map_one_sub by auto. f_equal. f_equal. f_equal.
     pose proof (any_len _ _ sg) as ql.

@@ -1,14 +1,15 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import TypingWith Subst DerivedWithBase Pasting Duality PasteDual GraySupport GrayDual DesArity DesHeads DesInterfaces
-  Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Dual Kernel.DualCoh Kernel.DualShapes Kernel.DualIndex
+  Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Dual Kernel.DualCoh Kernel.DualMarks Kernel.DualShapes Kernel.DualIndex
   Kernel.Definitions Kernel.Registry Kernel.Multimap Kernel.SlotCoh Kernel.Ind Kernel.BrepPhi Kernel.Brep Kernel.Names.
 Import ListNotations.
 
 (* The transfer theorem of Kernel/Dual.v at the kernel's own table
    (Kernel/Names.v, without definitions), (DES) included: D sends a derivation of
-   the kernel to a derivation over the dual of its table ([table_dual_tm]). The
-   index condition is proved for every head. Left as hypotheses: that the marks
-   the kernel finds are invariant under D (judge_dual, object_dual). *)
+   the kernel to a derivation over the dual of its table ([table_dual]), and the marks that
+   the kernel finds are the same ([table_marks_dual]). The only hypothesis is that
+   the action dk on names is an involution. The dual table is a table of its own: that its
+   heads are terms of the kernel is ledger S64 (R-form) and is not proved here. *)
 Local Notation K := kernel_name.
 Local Notation sig := kernel_names.
 
@@ -83,11 +84,6 @@ Local Notation dctx := (dual_ctx dk (@pcd K) (@pct K) (@pcq K)).
 Local Notation ddata := (dual_data dk (@pcd K) (@pct K) (@pcq K)).
 Local Notation dworld := (dual_world sig dk (@pcd K) (@pct K) (@pcq K)).
 Local Notation dkit := (dual_kit sig dk (@pcd K) (@pct K) (@pcq K) primitive_kit).
-Hypothesis judge_dual : forall w G t A, good sig w -> ok_tm sig primitive_kit w G t A ->
-  kernel_judge sig dkit (dworld w) (dctx G) (dtm t) = kernel_judge sig primitive_kit w G t.
-Hypothesis object_dual : forall w G t A h, good sig w -> ok_tm sig primitive_kit w G t A ->
-  object_ok sig dkit (dworld w) h (dtm t) = object_ok sig primitive_kit w h t.
-
 Lemma dual_shapes_scoped : shapes_scoped (rule_of dkit).
 Proof.
   intros k ix r u found shown. change (option_map (dual_rule sig dk (@pcd K) (@pct K) (@pcq K)) (primitive_rule (dk k) (ddata ix)) = Some r) in found.
@@ -99,27 +95,47 @@ Qed.
 Lemma table_shapes_args : shapes_args (rule_of primitive_kit).
 Proof. intros k ix r u found here. destruct (table_shape _ _ _ _ found here) as (i & -> & _). exact I. Qed.
 
+Let index_args := index_args_of sig primitive_kit table_index.
+Lemma table_heads k ix r : coh_args_data ix -> head (rule_of primitive_kit) k ix = Some r ->
+  head (rule_of dkit) (dk k) (ddata ix) = Some (dual_rule sig dk (@pcd K) (@pct K) (@pcq K) r).
+Proof.
+  intros args. exact (dual_kit_head sig dk (@pcd K) (@pct K) (@pcq K) dk_invol
+    (pasting_data_invol sig dk dk_invol) primitive_kit k ix r args).
+Qed.
+Lemma table_types D t A : ok_tm sig primitive_kit (top sig [] (len D)) D t A ->
+  ok_ty sig primitive_kit (top sig [] (len D)) D A.
+Proof. exact (kernel_type no_definitions (nothing_defined _ _ _) [] D t A). Qed.
+
+(* The marks that the table finds are those of the dual. *)
+Lemma table_cases : cases_invariant sig primitive_kit dk.
+Proof.
+  intros D A t u A' t' u' past a test e.
+  exact (shaped_cases_dual sig dk _ _ table_heads dual_shapes_scoped table_shapes_args D A t u A' t' u' past
+    (ok_ty_args sig primitive_kit index_args _ _ _ a) (proj1 (typed_fits sig primitive_kit table_types) _ D a) test e).
+Qed.
+Theorem table_marks_dual w G t A : good sig w -> ok_tm sig primitive_kit w G t A ->
+  kernel_judge sig dkit (dworld w) (dctx G) (dtm t) = kernel_judge sig primitive_kit w G t.
+Proof.
+  exact (judge_dual sig primitive_kit dk dk_invol index_args
+    (coherence_of_cases sig primitive_kit dk dk_invol index_args table_cases) w G t A).
+Qed.
+
 (* A term of the table and its dual, in the dual of the table. *)
-Theorem table_dual_tm w G t A : good sig w -> ok_tm sig primitive_kit w G t A ->
+Theorem table_dual w G t A : good sig w -> ok_tm sig primitive_kit w G t A ->
   ok_tm sig dkit (dworld w) (dctx G) (dtm t) (dty A).
 Proof.
   intros gw d.
-  pose proof (index_args_of sig primitive_kit table_index) as index_args.
-  assert (heads : forall k ix r, coh_args_data ix -> head (rule_of primitive_kit) k ix = Some r ->
-    head (rule_of dkit) (dk k) (ddata ix) = Some (dual_rule sig dk (@pcd K) (@pct K) (@pcq K) r)).
-  { intros k ix r args. exact (dual_kit_head sig dk (@pcd K) (@pct K) (@pcq K) dk_invol
-      (pasting_data_invol sig dk dk_invol) primitive_kit k ix r args). }
-  refine (dual_ok_tm sig primitive_kit dkit dk (@pcd K) (@pct K) (@pcq K) _ index_args judge_dual object_dual
-    (shaped_coh_dual sig primitive_kit dkit (fun _ => I) (fun k none => match none with end) dk heads
-       dual_shapes_scoped table_shapes_args index_args _ _ _) w G t A d gw).
+  refine (dual_ok_tm sig primitive_kit dkit dk (@pcd K) (@pct K) (@pcq K) _ index_args
+    table_marks_dual (object_dual sig primitive_kit dk dk_invol index_args)
+    (shaped_coh_dual sig primitive_kit dkit (fun _ => I) (fun k none => match none with end) dk table_heads
+       dual_shapes_scoped table_shapes_args index_args _ _ table_types) w G t A d gw).
   - intros k ix r env found hs.
-    exact (heads k ix r (proj1 (index_args k ix r found (ok_premises_args sig primitive_kit index_args _ _ _ _ hs))) found).
+    exact (table_heads k ix r (proj1 (index_args k ix r found (ok_premises_args sig primitive_kit index_args _ _ _ _ hs))) found).
   - apply no_hook_stable.
   - now apply plain_good.
-  - intros D t0 A0 typed. exact (kernel_type no_definitions (nothing_defined _ _ _) [] D t0 A0 typed).
 Qed.
 
 Corollary table_dual_top ms G t A : ok_tm sig primitive_kit (top sig ms (len G)) G t A ->
   ok_tm sig dkit (top sig ms (len G)) (dctx G) (dtm t) (dty A).
-Proof. intros d. pose proof (table_dual_tm _ G t A (good_top sig ms (len G)) d) as e. now rewrite dual_top in e. Qed.
+Proof. intros d. pose proof (table_dual _ G t A (good_top sig ms (len G)) d) as e. now rewrite dual_top in e. Qed.
 End Dual.

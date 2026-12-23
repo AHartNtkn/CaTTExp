@@ -381,7 +381,7 @@ No rule concludes `trunc n`: to show it is to give the telescope. The usual case
 
 **The trusted base** is a checker for the rules of §§1–9, together with two programs that those rules call:
 - the algorithm that computes a cone, transfor shape or descent datum from a context and a filler table;
-- the duality D (§7), which takes a rule at v = − to v = +. That it preserves typing is proved only for tables without the projections of `inv`, which the kernel has, and on the assumption that it preserves marks, which is not yet proved.
+- the duality D (§7), which takes a rule at v = − to v = +. Rocq proves that it takes derivations over its table of formers to derivations over the dual table, with the same marks (`Kernel/DualTable.v`). The formers that are not in that table yet (the rows below) are not covered.
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
 

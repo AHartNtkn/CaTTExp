@@ -68,7 +68,7 @@ With displayed fillers:
   - §0.5 becomes true again: the kernel chooses nothing.
   - §5.4.2, §5.4.3 and chapter 9 §9.2 (C): the shape rules take Φ, with premise (FIL).
   - (LF) and (LF-P) move to the elaborator's section, with (F1)–(F3).
-  - `Cones.v`: require distinct keys (condition 3 of (FIL)).
+  - `Cones.v`: require distinct and exact keys (done 2026-12-23, with the typing of each entry).
 - **Kernel summary (§10 (LF)):** the kernel sheet's (LF) line becomes "(FIL): the displayed fillers are type-checked". The convention leaves the trusted base.
 
 ## 4. What a check should test

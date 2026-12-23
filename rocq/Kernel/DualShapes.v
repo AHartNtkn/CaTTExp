@@ -1,14 +1,14 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import TypingWith Weakening Subst DerivedWithBase Pasting PasteTree Duality PasteDual
-  GraySupport GrayDual Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Dual Kernel.DualCoh.
+  GraySupport GrayDual Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution Kernel.Dual Kernel.DualCoh Kernel.DualMarks.
 Import ListNotations.
 
 (* The coherence case of Kernel/Dual.v for tables whose heads may have a shape,
    so for (DES)'s destructors too. Kernel/DualCoh.v has it for tables without
    shapes, where the side condition reads only pure syntax. Here the side
    condition reads the shape of a coherence's type, which need not be typed (the
-   shape of an inverse of t is t). The Gray test does not need it to be: GrayDual.v's
-   gray_side_dual_args asks only that coherences have their arguments. What is needed
+   shape of an inverse of t is t). The Gray test does not need it to be: DualMarks.v's
+   gray_cases_dual asks only that coherences have their arguments. What is needed
    is that shapes commute with D and with substitution. For the latter a former must
    have as many arguments as its rule asks for ([fits_tm]), which typing gives. *)
 
@@ -238,13 +238,17 @@ Proof.
     split; [|exact (conj cs ct)]. cbn [dual_sub]. now apply shape_snoc.
 Qed.
 
-Theorem kernel_side_dual D A t u A' t' u' : pasting D -> coh_args_ty (arr A t u) -> fits_ty ro (arr A t u) ->
+Theorem shaped_cases_dual D A t u A' t' u' : pasting D -> coh_args_ty (arr A t u) -> fits_ty ro (arr A t u) ->
   kernel_side ro D A t u = true -> pct D (dty (arr A t u)) = arr A' t' u' ->
-  kernel_side ro' (pcd D) A' t' u' = true.
+  Kernel.Rules.coherence_case ro' (pcd D) A' t' u' = Kernel.Rules.coherence_case ro D A t u /\
+  operation_case ro' (pcd D) A' t' u' = operation_case ro D A t u /\ dim K A' = dim K A.
 Proof.
   intros p a h side e. pose proof (inhabits p) as ip.
+  assert (dims : dim K A' = dim K A).
+  { pose proof (f_equal (dim K) e) as same. unfold pct in same. rewrite subst_ty_dim, dual_ty_dim in same.
+    cbn [dim] in same. now injection same. }
   unfold kernel_side, Kernel.Rules.coherence_case, operation_case, shape_side in side |- *.
-  rewrite (proj1 (proj2 (proj2 (shape_pure ro))) D (pasting_pure D ip)) in side.
+  rewrite (proj1 (proj2 (proj2 (shape_pure ro))) D (pasting_pure D ip)) in side |- *.
   destruct (shape_ty ro A) as [A1|] eqn:eA; [|discriminate]. destruct (shape_tm ro t) as [t1|] eqn:et; [|discriminate].
   destruct (shape_tm ro u) as [u1|] eqn:eu; [|discriminate].
   assert (whole : shape_ty ro (arr A t u) = Some (arr A1 t1 u1)) by (simpl; now rewrite eA, et, eu).
@@ -256,7 +260,16 @@ Proof.
   rewrite (proj1 (proj2 (proj2 (shape_pure ro'))) (pcd D) (pure_pcd D)).
   destruct (shape_ty ro' A') as [A2|]; [|discriminate]. destruct (shape_tm ro' t') as [t2|]; [|discriminate].
   destruct (shape_tm ro' u') as [u2|]; [|discriminate]. injection moved as moved.
-  exact (gray_side_dual_args dk D A1 t1 u1 A2 t2 u2 p a1 side (eq_sym moved)).
+  destruct (gray_cases_dual sig dk D A1 t1 u1 A2 t2 u2 ip a1 (eq_sym moved)) as (ec & eo & _).
+  split; [exact ec|]. split; [exact eo|exact dims].
+Qed.
+
+Corollary kernel_side_dual D A t u A' t' u' : pasting D -> coh_args_ty (arr A t u) -> fits_ty ro (arr A t u) ->
+  kernel_side ro D A t u = true -> pct D (dty (arr A t u)) = arr A' t' u' ->
+  kernel_side ro' (pcd D) A' t' u' = true.
+Proof.
+  intros p a h side e. destruct (shaped_cases_dual D A t u A' t' u' p a h side e) as (ec & eo & _).
+  unfold kernel_side in *. now rewrite ec, eo.
 Qed.
 End Dual.
 

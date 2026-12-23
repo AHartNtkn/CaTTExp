@@ -48,6 +48,66 @@ Notes from each thread on what it learned in Agda are in the project folder `roc
 
 **Rule changes** go to the spec first and then to the Rocq part that owns the rule. A part that Rocq has does not get a second version in Agda.
 
+## Coverage of the spec's rules by the kernel's table (S94)
+
+*2026-12-23, read against main at the commit that adds this section. The rules are those of [kernel-coverage.md](kernel-coverage.md) §1.*
+
+The kernel's table is `primitive_kit` in `rocq/Kernel/Names.v`, with the judgment of `Kernel/Typing.v` and `Kernel/Marks.v`. Its `hook` is `None` and its `evidence` is `no_evidence`. The third column says what is true of the rule today:
+
+- **table**: a term that uses the rule is accepted by the kernel's checker.
+- **part**: some instances of the rule are in the table, as the row says.
+- **file**: the rule is written in a file of its own, proved for any table that has it, and the kernel does not use it.
+- **missing**: no Rocq code states the rule.
+- **derived**: the spec derives the rule, so the table does not need it. The row says whether the derived term exists in Rocq.
+
+Leaving out a rule only makes the kernel refuse terms. It never makes it accept a wrong one.
+
+| Rule | Chapter | In Rocq | What is there, and what is left | Owner of what is left |
+|---|---|---|---|---|
+| Contexts, types, variables, substitutions, pasting contexts | 1 | table | the whole judgment | |
+| (coh), full and two-tier side condition | 1, 2 | table | formers with a declared shape are read by that shape | |
+| (coh) with destructors in its type | 2 | table | through the shapes of the (DES) heads | |
+| Opaque definitions, (opq-mark) | 1 | table | `define_opaque`, conservative with its marks | |
+| Contexts as bases | 4 | table | contexts are data of an index | |
+| `inv`, `ps` on cells: (mark), (COH-inv), (OP-inv), (OP-ps), (INV-fac), (PS-fac), (INV⇒PS) | 3 | table | `Kernel/Marks.v` | |
+| (DES), (DES-inv) | 3 | table | heads `primitive`, at judged marks only | |
+| (LIFT-inv) | 3, 7 | table | for the lifts in the table (BREP) | |
+| (OBJ-k), (INV-obj) | 3 | derived | the table still has a primitive object judgment (`object_rule`), which spec PR 2490 replaces by the evidence lemma use_k | the thread that wrote PR 2490 |
+| `grpd_k` as the cotensor datum, `linv_p`, `trunc n` as telescopes | 3, 9 | missing | the datum of `grpd_1` is a typed context in `GrpdCotensorExamples.v`; k ≥ 2 needs Λ on cells above dimension 1 | "Derive groupoid marks from the core" |
+| Grades of initial algebras and of FULL ((O-init-g), object case of FULL) | 9 | file | `ObjectGrades.v`, `ObjectHook.v`. Derived rules in the spec now | "Derive groupoid marks from the core" |
+| Evidence `inv`, `can`, `rel`, `dinv`, `dλ`, `dρ` | 3 | file | `Evidence.v` (syntax and substitution), `Certificates.v` (rows for inv-intro and conjugation of `ps`). Left: rows for `rel` and the generator form of `can`, evidence inside terms at (DES), and a table whose `evidence` is a certificate | "Settle the kernel mark judgment" |
+| Schemes: (S-mark) | 3 | table | declared scheme marks of variables, `SchemeMarkExamples.v` | |
+| Schemes: (S-proj), (S-intro), (S-sub), (S-∀), (S-coh₁) | 3 | missing | `Schemes/` has their semantics (towers), not the rules | "Settle the kernel mark judgment" |
+| (PROP), certificates, former templates | 3 | missing | as above | "Settle the kernel mark judgment" |
+| (EQ-pt), (INV-pt), (S-conj) | 3 | derived | no term in Rocq | "Prove SUB's binder laws" for (EQ-pt) |
+| (CYL-ind) with its computation cell | 3 | part | heads `ind`, at one entry with `inv` or `ps`, for A a type of cells. Left: mark judgments as targets, comparisons of evidence, entries marked by a user scheme or a gap mark | "Settle chapter 8's multimap judgment" |
+| lim, cones | 6 | table | BREP at a cone target | |
+| BREP at Φ = X: form, leg, cone, intro, β, higher, mark | 9 | table | heads `brep` | |
+| BREP at general Φ: form, leg, cone, intro, β | 9 | part | heads `brep_phi`. The diagram, its fillers and boundary corrections contain no formers. β for pasting diagrams with fillers in the family of `TopFillerCore.v`. Λ on cells for diagrams of dimension at most 1 | "Encode BREP at general diagrams and its inverse laws" |
+| η of BREP | 9 | derived | the Λ on cells at β, checked in `BrepExamples.v` at Φ = X | "Encode BREP at general diagrams and its inverse laws" |
+| Positive contexts: (SORT), (OP), (CELL), entry marks, nested sources, list apices | 9 | part | unbased and based sorts, operations, (CELL) into a sort, `inv` on both. Left: marked sorts as data entries, gap marks on (OP), list apices | "Encode BREP β on cells and telescopes" |
+| FULL: form, ι, (FULL-uni), ε, (FULL-lift), (FULL-mark) | 6 | file | `Full.v`, `FullMark.v`, `FullNatural.v`, `FullResults.v`, `FullFuel.v`. PR 2311 joins it, with its mark clause as the table's hook | "Prove SUB's binder laws" |
+| (G-abs) | 6 | file | `GAbs.v` and its three companions. The fibre inclusion is a parameter. To join, it needs ⊤ (in the table) and the pullback along g (`BrepPhiPullback.v` has it) | "Prove SUB's binder laws" |
+| SUB | none | file | no longer a rule. `Sub.v` and its companions are a record and are not in the table | "Prove SUB's binder laws" |
+| The lifting rule (LIFT) | 7 | file | `Lift.v`, `LiftCone.v` prove that the lifts of BREP, FULL and SUB are one record. Nothing to join | |
+| (LIFT₀), (LIFT_{k+1}), (FREE), (GEN), (ATTACH), INIT | 7, 9 | derived | instances of BREP; W ⊗ Dᵏ is one (`GlobeTensor.v`) | |
+| Multimaps, planar substitution | 8 | part | heads `multimap`. Left: the empty list as a source, which needs ⊤ | "Settle chapter 8's multimap judgment" |
+| The slot action | 8 | missing | | "Settle chapter 8's multimap judgment" |
+| ⊗, I, \ and / | 8 | missing | instances of BREP, once list apices are positive entries | "Settle chapter 8's multimap judgment" |
+| (SLOT-coh) | 8 | part | head `slot_coh`, at dimension 2, without cells in the context | "Settle chapter 8's multimap judgment" |
+| (SLOT-coh⊗) | 8 | missing | | "Settle chapter 8's multimap judgment" |
+| Gap marks: declared | 8 | table | marks `mix` of variables, `GapMarkExamples.v` | |
+| Gap marks: closure under planar substitution | 8 | file | `Gap.v`, a draft. Its source clause must go before it is joined: it asks for one `grpd_1` input among both blocks, which is unsound (F1 of `reviews/proof-versus-spec-conditions-2026-12-23.md`), and the spec now derives the right clause | "Settle chapter 8's multimap judgment" |
+| Gap marks: target evidence `tgt`, cells clause, (A1), (C1′), (a′), (MIX-intro) with (GLB) | 8 | missing | | "Settle chapter 8's multimap judgment" |
+| (CF-1), (CF-hom), (CF-wh), `cocart`, `cart` | 9 | missing | `FibBlock.v` proves only that Fib(X) with a lift at every level is not a finite context, which the scheme `cocart` repairs | "Settle the kernel mark judgment" |
+| (DESC₀), (DESC_{k+1}), (DESC-cc), (DESC-univ) | 9 | missing | needs the row above | "Settle the kernel mark judgment" |
+| (FIB-tr), (tr-mark), (tr-lift), (tr-cc) | 9 | missing | | "Settle the kernel mark judgment" |
+| (LOC-fib) | 9 | missing | | "Settle the kernel mark judgment" |
+| Variance v = − | 9 | part | the duality D is defined, and `Kernel/DualTable.v` transports derivations of the table (S100). No head is checked through D yet | "Extend classifiers and fibration colimits" |
+| (DESC-tr), (T-init), (T-hom-pt), (O-pd), (O-colim), (T-fill) and the other (T-…) lemmas, the cores | 6, 9 | derived | no term in Rocq | |
+
+**What can be joined now.** FULL (PR 2311, in review), then (G-abs), which waits only for a definition of the fibre at a map into the groupoid. The evidence files wait for the rows that the table's `evidence` needs. Everything marked *missing* has to be written first.
+
 ## Dropping SUB (kernel K_A, ledger S90)
 
 The spec drops SUB in PR 2294, on the plan of `groupoid-core.md` §1.30. The groupoid core becomes a limit term with derived rules. `grpd_k` becomes the cotensor datum, `linv_p` a datum over FULL, and (EQ-pt) is added. The port changes as follows. Each item has an owner and a dependency.

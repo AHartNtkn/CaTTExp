@@ -18,7 +18,9 @@ Import ListNotations.
    Θ's variables sent to θ and the apex to W. Every head carries the cone
    context it uses as a premise (β and Λ on cells through the typing
    premise of Λ or ∀, which carries it), so the kernel checks each cone
-   (Kernel/Cones.v). The legs are sibling heads, one per entry j of Θ
+   (Kernel/Cones.v). The rest of the index is judged by the premises of ∀: Θ,
+   the map θ : Θ → E, and the table of fillers by premise (FIL) of spec §5.4.2
+   (table_ok and table_premises). The legs are sibling heads, one per entry j of Θ
    (rocq-kernel-design.md §4, results with several parts).
 
    Restrictions against the spec, all of which only remove instances: θ sends

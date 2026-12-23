@@ -133,7 +133,7 @@ Proof. vm_compute. reflexivity. Qed.
 
 (* The conditions of notes/reviews/sheet-section-6-draft-check-2026-12-23.md §1.
    First, with a target over Γ: (X, z : P → X, p : X → A) has no first
-   structure without its base, which is not encoded, so it is refused. *)
+   structure without its base, so it is refused without one (with one, see based_formed). *)
 Definition Ebase := ctx [star; star; star; ar 0 2; ar 2 1].
 Example no_first_without_base : rows (n_st (mk_st s_form true 2 2)) (d_ctx Ebase [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
@@ -280,4 +280,51 @@ Example comma_nat_beta_r : at_row (n_st (mk_st s_nat_beta true 3 0)) (d_ctx El [
 Proof. vm_compute. reflexivity. Qed.
 (* (nat-β) at a map over a signature with a composite end: the identity morphism has the unit cell at r *)
 Example comma_nat_beta_a : at_row (n_st (mk_st s_nat_beta true 3 0)) (d_ctx El [] (d_tm (var 3) (d_tm (var 0) (d_tm (var 4) d_nil)))) El (ids 7) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* A first signature with a base: the disks D of spec §6 without their cell c, over
+   Γ = (P, N, zero : P → N, suc : N → N): μ(X; p : X → N; a : P → X; s, t : N → X)
+   with base (N; 1; zero; suc, suc). The cell c : p ; s ⇒ p ; t needs the entry of !
+   at c, a cell of type ≡ between 2-cells, and entries of dimension 3 are not in yet. *)
+Definition Gd := ctx [star; star; ar 0 1; ar 1 1].
+Definition Ed := ctx [star; star; ar 0 1; ar 1 1; star; ar 4 1; ar 0 4; ar 1 4; ar 1 4].
+Definition one1 := one (var 1).
+Definition base_d := subs [var 0; var 1; var 2; var 3; var 1; one1; var 2; var 3; var 3].
+Definition dix := d_ctx Ed [] (d_sub base_d d_nil).
+Definition Ebd := based n_cell 4 Ed base_d.
+Example disks_formed : at_row (n_st (mk_st s_form true 4 4)) dix Gd (ids 4) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example disks_gen_s : at_row (n_st (mk_st s_gen true 4 7)) dix Gd (ids 4) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The entries of ! are entries of the universal structure too: its map to N, and a ; ! ≡ zero *)
+Example disks_bang_map : at_row (n_st (mk_st s_gen true 4 9)) dix Gd (ids 4) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example disks_bang_a : at_row (n_st (mk_st s_gen true 4 11)) dix Gd (ids 4) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example disks_lift : at_row (n_st (mk_st s_lift true 4 4)) dix Ebd (ids 14) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example disks_lift_cell_s : at_row (n_st (mk_st s_lift_cell true 4 7)) dix Ebd (ids 14) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example disks_lift_cell_bang : at_row (n_st (mk_st s_lift_cell true 4 11)) dix Ebd (ids 14) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example disks_unit : at_row (n_st (mk_st s_unit true 4 4)) dix Gd (ids 4) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example disks_bang_X : lookup Ebd 9 = Some (ar 4 1).
+Proof. vm_compute. reflexivity. Qed.
+Example disks_bang_a_ty : lookup Ebd 11 = Some (eqv (ar 0 1) (comp (var 0) (var 4) (var 6) (var 1) (var 9)) (var 2)).
+Proof. vm_compute. reflexivity. Qed.
+(* (X, z : P → X, p : X → A) over (P, A, f : P → A): refused without a base, accepted with one *)
+Definition base_e := subs [var 0; var 1; var 2; var 0; unit_ star (var 0); var 2].
+Definition Gb := ctx [star; star; ar 0 1].
+Definition Eb := ctx [star; star; ar 0 1; star; ar 0 3; ar 3 1].
+Example no_first_Eb : rows (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example based_formed : at_row (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] (d_sub base_e d_nil)) Gb (ids 3) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* A base is for the first direction only, and must be over Γ and fix the parameters *)
+Example no_last_base : rows (n_st (mk_st s_form false 3 3)) (d_ctx Eb [] (d_sub base_e d_nil)) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example no_base_moving_parameters : rows (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] (d_sub (subs [var 1; var 1; var 2; var 0; unit_ star (var 0); var 2]) d_nil)) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example no_base_with_entries : rows (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] (d_sub (subs [var 0; var 1; var 2; var 3; var 4; var 5]) d_nil)) = None.
 Proof. vm_compute. reflexivity. Qed.

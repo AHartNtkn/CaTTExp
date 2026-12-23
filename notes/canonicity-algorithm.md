@@ -1,6 +1,6 @@
 # Canonicity as an algorithm
 
-*2026-12-23, "Build comparison cells for closed binders" (CCB), at the coordinator's request. Argument level, **unchecked**, and nothing here has been run. The question: can the canonicity proof of `canonicity-new-kernel-assembled.md` (§0) be turned into an algorithm? Given a closed term t : ⊤ → ℕ, we want a numeral n and a cell w : t ≡ sⁿ z built from the kernel's own cells.*
+*2026-12-23, "Build comparison cells for closed binders" (CCB), at the coordinator's request. Argument level, and nothing here has been run. **§2 is read** (`reviews/canonicity-algorithm-check-2026-12-23.md`): the method, termination and function objects are right. The repairs B1–B5 are written in below, and **the clauses to implement are those of §2 of the review**, which replace §2.3. The question: can the canonicity proof of `canonicity-new-kernel-assembled.md` (§0) be turned into an algorithm? Given a closed term t : ⊤ → ℕ, we want a numeral n and a cell w : t ≡ sⁿ z built from the kernel's own cells.*
 
 ## 0. Answer
 
@@ -54,11 +54,22 @@
 | ⊤ | one value ∗ | 1 |
 | ℕ | n ∈ ℕ | sⁿ ∘ z |
 | ⟦Θ⟧ | the 0-cells of Θ, that is, its object variables | the point η(x) |
-| lim of a diagram (A_i, f_k) with ≡-entries | tuples (v_i) of values with f_k-images equal as values | Λ⟨q(v_i)⟩, with the ≡-entries filled by the witnesses of the f_k-images (§2.4) |
+| lim of a cone (e_i; r_k) with ≡-entries | ((v_i), (r_k)): values v_i, and **closed cells r_k between the quoted images, kept unevaluated** (B1) | Λ⟨q(v_i), r_k⟩ |
+
+*Repair B1.* The first version took tuples "with f_k-images equal as values". That is wrong. For Θ = (x, y, c : x ≡ y), the closed tuple Λ⟨1, c⟩ has images x ≠ y. And a loop of ℕ in a pullback would need descent for its witness. **No values are ever compared.** Cells stay as data in the value, and the witness for Λ comes from the coherence rule alone.
 
 A *map value* X → Y is a function on values, given by the term itself and evaluated pointwise. In this first-order fragment there are no function objects, so a map is never stored as a value.
 
 ### 2.3 Evaluation
+
+*Superseded by §2 of the review, which has the full clause list.*
+- *B2:* it adds the clauses for free shapes (η(x), rec out of ⟦Θ⟧), for |c| with c : A ≡ B between objects, and for the legs.
+- *B3:* it uses the correct witness names. Base cases have a unit coherence, composites an associativity coherence, the β cells are entries of [σ], and u(θ) is derived.
+- *Termination:* its measure covers T_pat, which need not be a subterm.
+
+The sketch below is kept for orientation only.
+
+**B4: opaque definitions are unfolded first.** No rule sees an opaque body, so the answer is about the unfolded term, and the output says so.
 
 `eval(t, ρ)` takes a term t : W → A and an environment ρ. The environment gives each variable a value and a witness, and a point of W. It returns a value v ∈ V(A) and a witness w : t[ρ] ≡ q_A(v). Here t[ρ] is t with ρ's quoted values substituted.
 
@@ -97,6 +108,14 @@ So eval terminates by induction on (term size, then n). This is the first-order 
 **The answer for ℕ.** For closed t : ⊤ → ℕ, eval(t, ∅) = (n, w), with w : t ≡ sⁿ ∘ z, and w is a composite of kernel cells.
 
 ### 2.4 Cells
+
+*Repair B5.* The claim below is part 3 of canonicity, and eval does **not** compute it: eval never evaluates cells, and N is defined on coherences only.
+- A closed c : t ≡ u may be an entry r_k of a limit, a β entry of [σ], or an instance of (nat). An evaluator for cells is open (owner CCB, §5).
+- Θ must also be a pasting context: for Θ = (x, c : x ≡ x), c is not ≡ to a coherence.
+
+The numerals are unaffected.
+
+*The first version, kept for reference:*
 
 The fragment's terms include closed cells c : t ≡ u. eval treats them as steps, as in §4 of the assembled note: they never need a value of their own, because they enter only as legs and as entries σ(c) at contracted variables. For a closed c : t ≡ u between closed terms of a free shape, part 3 of canonicity asks for a coherence. The algorithm returns:
 - w_t · κ · w_u⁻¹, where κ is the normal coherence between the quoted values (Lemma P_𝒞's N);
@@ -158,8 +177,10 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 
 | Item | Owner |
 |---|---|
-| Implement §2.3 and check its witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" (proposed) |
-| B1–B5 of `reviews/canonicity-algorithm-check-2026-12-23.md`, which reads §2 | CCB |
+| Implement the clauses of the review's §2, with unfolding first (B4), and check the witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" |
+| ~~B1–B5~~ | written in |
+| An evaluator for cells at free shapes (B5) | CCB |
+| Computing with descent: transport in glued families, with the winding number as the test | CCB, next |
 | A reading of §§1 and 3 | a thread other than CCB |
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |

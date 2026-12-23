@@ -34,7 +34,7 @@ These have a checked derivation, or are only a second name, and no kernel rule h
 | (GLB) at a generic numeral, on both parameters, with 𝔻 → ℕ | `inner-gap-without-globes.md`. (GLB) is now the two premises X := U and X := U ⊗ ΣA | `inner-gap-and-cart-check` |
 | (mark), (DES), dλ, dρ, (LAM-inv), (FULL-inv), (GLB-Σ) | second names: (S-mark), (S-proj) at `inv`, its evidence, (LIFT-inv) at two rows, (GLB) at one X | by definition (spec §§3.3, 3.9) |
 
-The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The native checker (`checker/`) still has (T-init) as a clause, so on this point it accepts more than the kernel.
+The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The native checker (`checker/`) no longer has (T-init) as a clause (2026-12-23, `kernel-checker.md` K33): a use of ℕ, ℤ or ‖A‖_n where `trunc n` is needed is refused, and a development takes the filler as a hypothesis until the elaborator builds it.
 
 (DES) keeps its operation symbols t⁻ˡ, t⁻ʳ, λ_t, ρ_t. They are the projections of `inv` at a variable or at `!`, which are new terms.
 

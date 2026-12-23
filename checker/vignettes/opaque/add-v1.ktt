@@ -13,7 +13,7 @@ let add_s (m : top -> N) : comp(succ, add(m)) -> comp(add(m), succ)
 -- uniqueness (the cone rule): a model morphism from the generic model to
 -- (N, m, succ) compares to m + _
 let add_uniq (m : top -> N) (h : N -> N)
-    (hz : comp(zero, h) -> m) (hs : comp(succ, h) -> comp(h, succ))
+    (hz : comp(zero, h) -> m)^inv (hs : comp(succ, h) -> comp(h, succ))^inv
   : h -> add(m)
   := vcomp3(lu'(h), whiskR(gen_id', h), cone(N; N, zero, succ; N, m, succ; h; hz, hs))
 -- inside the opaque block add is transparent: this is a check about the body

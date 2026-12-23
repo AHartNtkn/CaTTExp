@@ -175,7 +175,10 @@ fail "β on cells over a lax pullback points to β_c ∗ m" (W A B C : *) (F : A
 
 -- marks of limits (T-lim): a pullback of sets is a set
 coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
-check "a pullback of sets is a set" (A B C : *)^{trunc 0} (F : A -> C) (G : B -> C)
+-- S94 (kernel-align): (T-lim) above level −1 is derived (spec sheet §9, §11)
+-- and its filler is not built, so the checker refuses it; a development takes
+-- the filler as a hypothesis
+fail "a pullback of sets is a set" (A B C : *)^{trunc 0} (F : A -> C) (G : B -> C)
   : id(pb(F, G)) -> id(pb(F, G))
   := setid(id(pb(F, G)))
 fail "a pullback of arbitrary objects is not known to be a set" (A B C : *) (F : A -> C) (G : B -> C)

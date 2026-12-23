@@ -36,6 +36,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [coh1-and-clock.md](coh1-and-clock.md): (S-coh₁) and `clock` derived from certificates and (CYL-ind) (E32; argued, unchecked).
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked, with Lemma N).
 - [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
+- [drafts/spec-03-invertible-cells.md](drafts/spec-03-invertible-cells.md), [drafts/sheet-04-invertible-cells.md](drafts/sheet-04-invertible-cells.md): draft text for chapter 3 and sheet §4 with the one coherence rule and (coh-β), to go into the spec with the removal of the fibration types (S105; unread).
+- [wanted-results.md](wanted-results.md): **the results we want to prove, and the least each one needs from the kernel**; no listed result needs a rule about a generic point (S106; unchecked).
 - [ad-hoc-primitives.md](ad-hoc-primitives.md): what is in the kernel because "no finite list can say it", because a list grew, or because another rule had to mention it, with what happens to each (S105).
 - [full-by-image.md](full-by-image.md): full sub-objects as full images of a family of objects, an initial model with one operation of fixed arity, in place of FULL (S105; proposal, unchecked).
 - [ind-without-marks.md](ind-without-marks.md): the induction rule for the cell type t ≡ u, for every form of its type, and which basic rules it needs (S101; argued, checked once).
@@ -56,6 +58,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 - [kernel-without-marks.md](kernel-without-marks.md): a type of invertible cells in place of every mark on cells, compared with evidence only and with a walking equivalence (S101; key lemmas in Rocq, the rest unchecked).
 - [canonicity-without-marks.md](canonicity-without-marks.md): the gluing rows for that kernel: t ≡ u as paths, one row for (path) at every witness, (ind), the fibration types, and canonicity at closed c : a ≡ b (S101; argued, checked).
+- [canonicity-one-coherence-rule.md](canonicity-one-coherence-rule.md): what the one coherence rule for invertible cells does to canonicity and to Lemma P. The rule needs a comparison cell (coh-β); ind is then one instance (S105; argued, unchecked; run by `tools/contractible-contexts/canonical.py`).
 - [canonicity-without-marks-assembled.md](canonicity-without-marks-assembled.md): the canonicity theorem for that kernel with every input and its status (S104; not proved, Lemma P is open).
 - [kernel-without-marks-rules.md](kernel-without-marks-rules.md): the draft of the spec change, now made: what each current rule becomes, fibration structures, (SLOT-coh), conservativity in both directions, and the surface (S101; unchecked).
 - [gaps-and-invertible-cells.md](gaps-and-invertible-cells.md): the square □_t from primitive formers only, and moving an invertible cell from one gap to another by (path) and (ind) (S101; argued, unchecked).
@@ -136,6 +139,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
 - [u-coprod-and-set-grpd-terms.md](u-coprod-and-set-grpd-terms.md): universality of coproducts, and `grpd_1` for ℕ and ⊤ ⊔ ⊤, as terms (E32).
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
+- [t-init-terms-plan.md](t-init-terms-plan.md): building the term trinit in the native checker, step by step, with owners.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
 - [truncation-descent-derivation.md](truncation-descent-derivation.md): descent along truncations (DESC-tr) from finite descent and INIT (checked).
@@ -157,6 +161,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).
 - [why-primitive.md](why-primitive.md): for each rule and clause of the kernel, a model that separates it, the open attempt to derive it, or that nobody has tried (E34; new results unchecked).
 - [uniform-kernel-from-literature.md](uniform-kernel-from-literature.md): what the published type theories do for each kind of kernel rule, and four proposals: signatures and cones as contexts without labels, FULL as an instance of BREP, certificates by corecursion, one form for all formers (E34; unchecked).
+- [brep-without-higher-cells.md](brep-without-higher-cells.md): cones as contexts for every limit in the spec, (higher) derived from uniqueness for maps and one statement about shapes, and which uses need `acc` (none found) (E34; unchecked).
+- [sheet-section-6-draft.md](sheet-section-6-draft.md): draft of the kernel sheet's §6 after the redesign: signatures and cones as contexts, six rules, no labels or tables (E34; waits for checks).
 - [signatures-reduced.md](signatures-reduced.md): BREP at a general cone target, and all labels on signature entries but `inv` on cells, are derivable; sources built with colimits and ⊗ unfold, and nested signatures flatten (E34; unchecked).
 - [fibration-types-along-equiv.md](fibration-types-along-equiv.md): certificates that move Cocart, Dist, DistPres and CC along ≡, in place of (ind) at a fibration type (E34; unchecked).
 - [generic-model-labels.md](generic-model-labels.md): (BREP-label) is derived, not a rule: the generic model's invertible cells at labels come from the witnesses `lift` and `data` (E33; checked).

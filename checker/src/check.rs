@@ -447,7 +447,6 @@ impl Checker {
         if let Tm::Cm(k, a, b) = self.st.tmd(t).clone() {
             let name = match k {
                 Cmp::Full(ms) => format!("Full[{}]", ms.show()),
-                Cmp::Sub(n, ms, tl) => format!("Sub[{}{}{}]", n, if n > 0 { format!("; {}", ms.show()) } else { String::new() }, if tl { "; inv" } else { "" }),
                 Cmp::Iota => "iota".into(),
                 Cmp::Uni => "uni".into(),
                 Cmp::Eps(i) => if i { "eps'".into() } else { "eps".into() },
@@ -492,7 +491,6 @@ impl Checker {
                             Mm::Gp => ("gp".into(), String::new()),
                             Mm::Gin(j) => ("gin".into(), format!("{}; ", j)),
                             Mm::Gsq(j) => ("gsq".into(), format!("{}; ", j)),
-                            Mm::TrW(n, c) => (if *c { "ctr_w".into() } else { "fill_w".into() }, format!("{}; ", n)),
                             Mm::CutC(r) | Mm::CutE(r) => (
                                 if matches!(k, Mm::CutC(_)) { "cutc".into() } else { "cute".into() },
                                 match r { Row::L => "l; ".into(), Row::R => "r; ".into(), Row::Pair(i) => format!("pair{}; ", i), Row::Unit(i) => format!("unit{}; ", i) },
@@ -695,24 +693,6 @@ impl Checker {
                 }
                 let g = self.mm(Mm::Glue, a.to_vec());
                 Ok(self.map_ty(a[1 + 2 * j], g))
-            }
-            Mm::TrW(n, ctr) => {
-                arity(1)?;
-                self.obj(a[0])?;
-                // the kernel accepts a witness atom exactly where the decision
-                // procedure derives the claim (its provenance is reported,
-                // not checked), and not for a variable's declared filler
-                if self.trunc_kind(a[0], n)?.is_none() {
-                    return Err(format!("{} has a declared filler; a witness atom is not needed", self.pp(a[0])));
-                }
-                if ctr {
-                    if n != -2 {
-                        return Err("ctr is the centre of a (−2)-truncation".into());
-                    }
-                    Ok(self.ctr_ty(a[0]))
-                } else {
-                    self.fill_ty(a[0], n)
-                }
             }
             Mm::Gsq(j) => {
                 let s = self.desc_datum(a)?;
@@ -3087,6 +3067,9 @@ impl Checker {
                 if !have.entails_obj(&om) {
                     return Err(format!("the carrier must have marks [{}]", om.show()));
                 }
+                if let Some(n) = om.trunc {
+                    self.trunc_witness(m[j], n)?;
+                }
             }
         }
         Ok(m[0])
@@ -3099,8 +3082,8 @@ impl Checker {
     /// The comprehension object F's data: (L, the former).
     pub(crate) fn cm_parts(&self, f: TmId) -> R<(TmId, Cmp, Option<TmId>)> {
         match self.st.tmd(f).clone() {
-            Tm::Cm(k @ (Cmp::Full(_) | Cmp::Sub(..)), a, b) => Ok((a[0], k, b)),
-            _ => Err(format!("{} is not a Full or Sub object", self.pp(f))),
+            Tm::Cm(k @ Cmp::Full(_), a, b) => Ok((a[0], k, b)),
+            _ => Err(format!("{} is not a Full object", self.pp(f))),
         }
     }
 
@@ -3115,7 +3098,14 @@ impl Checker {
         let om = ms.obj_part();
         if !om.is_empty() {
             match self.obj_marks(t) {
-                Ok(have) => return Ok(have.entails_obj(&om)),
+                Ok(have) if !have.entails_obj(&om) => return Ok(false),
+                Ok(_) => {
+                    if let Some(n) = om.trunc {
+                        if self.trunc_witness(t, n).is_err() {
+                            return Ok(false);
+                        }
+                    }
+                }
                 Err(_) => return Ok(false),
             }
         }
@@ -3160,54 +3150,10 @@ impl Checker {
         Ok(())
     }
 
-    /// SUB-uni's premises at a map h : W → L.
-    fn sub_premise(&mut self, n: u8, ms: &Marks, tail: bool, h: TmId) -> R<()> {
-        let th = self.infer(h)?;
-        let (_, w, _) = self.arr_parts(th, "⟨–⟩'s argument")?;
-        // level 1 (n = 1): a generic cell α : a ⇒ b of 𝒦(⊤, W)
-        if n >= 1 {
-            let top = self.top_obj();
-            let pt = self.map_ty(top, w);
-            let av = self.st.fresh_var("a", pt, Marks::default());
-            let bv = self.st.fresh_var("b", pt, Marks::default());
-            let (at, bt) = (self.st.var(av), self.st.var(bv));
-            let aty = self.st.arr(pt, at, bt);
-            let al = self.st.fresh_var("α", aty, Marks::default());
-            let alt = self.st.var(al);
-            let ha = self.whisk_r(alt, h)?;
-            if !self.has_marks(ha, ms)? {
-                return Err(format!("SUB-uni: h ∘ α does not carry [{}] for a generic level-1 cell α of {}", ms.show(), self.pp(w)));
-            }
-        }
-        // the tail: a generic level-(n+1) cell of 𝒦(X, W), X : ⋆ generic
-        if tail {
-            if n >= 1 {
-                return Err("SUB: a tail above level 1 needs whiskering of 3-cells (not in this slice)".into());
-            }
-            let star = self.st.star;
-            let xv = self.st.fresh_var("X", star, Marks::default());
-            let xt = self.st.var(xv);
-            let mt = self.map_ty(xt, w);
-            let fv = self.st.fresh_var("f", mt, Marks::default());
-            let gv = self.st.fresh_var("g", mt, Marks::default());
-            let (ft, gt) = (self.st.var(fv), self.st.var(gv));
-            let aty = self.st.arr(mt, ft, gt);
-            let al = self.st.fresh_var("α", aty, Marks::default());
-            let alt = self.st.var(al);
-            let ha = self.whisk_r(alt, h)?;
-            if !self.has_mark(ha, MK::Inv)? {
-                return Err(format!("SUB-uni: h ∘ α is not inv for a generic cell α of 𝒦(X, {}) (the tail)", self.pp(w)));
-            }
-        }
-        Ok(())
-    }
-
     fn cm_premise(&mut self, f: TmId, h: TmId, ev: Option<TmId>) -> R<()> {
         let (_, k, b) = self.cm_parts(f)?;
         match k {
             Cmp::Full(ms) => self.full_premise(b.ok_or("internal: Full without body")?, &ms, h, ev),
-            Cmp::Sub(..) if ev.is_some() => Err("SUB-uni's premises by evidence are not in this slice (S85)".into()),
-            Cmp::Sub(n, ms, tl) => self.sub_premise(n, &ms, tl, h),
             _ => unreachable!(),
         }
     }
@@ -3237,26 +3183,6 @@ impl Checker {
                     return Err("Full's body mentions binder variables other than its point".into());
                 }
                 self.infer(co)?;
-                Ok(self.st.star)
-            }
-            Cmp::Sub(n, ms, tl) => {
-                arity(1)?;
-                self.obj(a[0])?;
-                if b.is_some() {
-                    return Err("Sub has no body".into());
-                }
-                if n > 1 {
-                    return Err("Sub: profiles with more than one level are not in this slice".into());
-                }
-                // closed profile (S_inv): ms₁ ⊆ [inv]; [] is the unconstrained level
-                // (Sub{ L ; ^{} ; tail } is the 2-core). inv is closed by (COH); other
-                // marks need a closure certificate (§3.9), not in this slice
-                if n == 1 && (ms.ps || !ms.obj_part().is_empty()) {
-                    return Err("Sub: a level mark other than inv needs a closure certificate (spec §6.9)".into());
-                }
-                // n = 1 with a tail is formed (S78(a1′)): ι and (SUB-tail), read as
-                // the grpd_2 atom, need nothing more; ⟨–⟩ into it is still rejected
-                // in sub_premise (its tail premise whiskers 3-cells).
                 Ok(self.st.star)
             }
             Cmp::Iota => {
@@ -3325,13 +3251,6 @@ impl Checker {
                 let ta = self.infer(al)?;
                 if ta != want {
                     return Err(format!("lift: the cell has type {}, expected {}", self.pp_ty(ta), self.pp_ty(want)));
-                }
-                // SUB-lift's premise, conservatively: SUB-cons (α inv)
-                // whenever the profile asks anything of the cells
-                if let Cmp::Sub(n, ms, tl) = kind {
-                    if (n >= 1 && ms.inv || tl) && !self.has_mark(al, MK::Inv)? {
-                        return Err(format!("SUB-lift: {} must be inv here (the profile's premises; this slice states SUB-cons)", self.pp(al)));
-                    }
                 }
                 let lt = self.st.arr(tu, u, u2);
                 if k == Cmp::Lift {
@@ -3464,79 +3383,6 @@ impl Checker {
         Ok(found)
     }
 
-    /// v = ι_S, or a composite u ; v′ (comp0, right-nested) with v′ such a
-    /// map: S's level count, level-1 marks and tail (Agda's
-    /// `orElse (isIotaS v) (endsIn isIotaS v)`).
-    fn ends_in_sub_iota(&self, v: TmId) -> Option<(u32, Marks, bool)> {
-        let mut v = v;
-        for _ in 0..64 {
-            match self.st.tmd(v).clone() {
-                Tm::Cm(Cmp::Iota, a, None) => {
-                    if let Tm::Cm(Cmp::Sub(n, ms, tail), _, _) = self.st.tmd(a[0]).clone() {
-                        return Some((n as u32, ms, tail));
-                    }
-                    return None;
-                }
-                Tm::Coh(h, g) if h == self.canon["comp0"] => v = g[4],
-                _ => return None,
-            }
-        }
-        None
-    }
-
-    /// The marks of a whisker θ ▹ v of a level-1 cell θ over maps D → –,
-    /// v ending in ι_S: ms₁ when n ≥ 1 and D = ⊤ (SUB-mark), inv when
-    /// n = 0 and τ = inv (the tail's use rule: θ ▹ u is a cell into S
-    /// above level n, inv by (SUB-tail), and whiskering keeps inv).
-    fn sub_level1(&mut self, d: TmId, s: (u32, Marks, bool)) -> Option<Marks> {
-        let (n, ms, tail) = s;
-        if n >= 1 {
-            let top = self.top_obj();
-            if d == top {
-                return Some(ms);
-            }
-            None
-        } else if tail {
-            Some(Marks { inv: true, ..Marks::default() })
-        } else {
-            None
-        }
-    }
-
-    /// (SUB-mark) and the tail's use rule as a term hook, as Agda's
-    /// `Binder/Sub.subMarksOf`: t = θ ▹ v for a 2-cell θ and v ending in
-    /// ι_S, and the left whisker t = x ▹ (θ ▹ v), which has the marks of
-    /// (x ▹ θ) ▹ v (pre- and postcomposition commute in Fun_lax).
-    fn sub_mark(&mut self, t: TmId) -> R<Option<Marks>> {
-        if let Tm::Coh(h, g) = self.st.tmd(t).clone() {
-            if h == self.canon["whiskR"] {
-                // [x, y, f, g, a, z, h]
-                if let Some(s) = self.ends_in_sub_iota(g[6]) {
-                    return Ok(self.sub_level1(g[0], s));
-                }
-            } else if h == self.canon["whiskR2"] {
-                // [x, y, f, g, a, b, m, z, h]: a level-2 cell m ▹ v, inv when
-                // 2 ≥ n + 1 and τ = inv, over any domain (Agda's subAt at j = 2)
-                if let Some((n, _, tail)) = self.ends_in_sub_iota(g[8]) {
-                    if tail && n <= 1 {
-                        return Ok(Some(Marks { inv: true, ..Marks::default() }));
-                    }
-                    return Ok(None);
-                }
-            } else if h == self.canon["whiskL"] {
-                // [x, y, f, z, g, h, a] with a = θ ▹ v
-                if let Tm::Coh(h2, g2) = self.st.tmd(g[6]).clone() {
-                    if h2 == self.canon["whiskR"] {
-                        if let Some(s) = self.ends_in_sub_iota(g2[6]) {
-                            return Ok(self.sub_level1(g[0], s));
-                        }
-                    }
-                }
-            }
-        }
-        Ok(None)
-    }
-
     // ---------------------------------------------------------------
     // Marks.
 
@@ -3549,7 +3395,9 @@ impl Checker {
             Tm::Obj(b) => {
                 self.check_brep(b)?;
                 match self.st.breps.get(b).clone() {
-                    // (T-lim): every object vertex has the mark
+                    // (T-lim) is derived (spec sheet §11): the mark is the
+                    // decision only; `trunc_witness` must build the filler
+                    // (built at n = −2, −1 for object-only diagrams, K24)
                     Brep::Lim(c, th) => {
                         let es = self.st.ctxs.get(c).clone();
                         let mut acc = Marks { trunc: Some(-2), ..Marks::default() }.close_obj();
@@ -3561,79 +3409,13 @@ impl Checker {
                         }
                         acc.close_obj()
                     }
-                    // (O-init) and (T-init)
+                    // (O-init)
                     Brep::Mu(es) => {
                         let mut m = es[0].marks.obj_part().without_linv().close_obj();
-                        // S74: ‖A‖_n-style μ: the sort is grpd_{max(n+1,1)} and
-                        // Δ has a recursive filler sq : u₀ → v₀ over P_{n+2}(X)
-                        if let Some(sn) = self.sq_level(b)? {
-                            m = join_obj(m, Marks { trunc: Some(sn), ..Marks::default() });
-                        }
-                        let mut n: i32 = 0;
-                        let mut ok = true;
-                        // whether every operation marked inv is X -> X
-                        let mut unary = true;
-                        // the marks every parameter has: greatest grpd level, least linv
-                        let (mut pgrpd, mut plinv) = (0u32, u32::MAX);
-                        let gens = self.brep_gens[&b].clone();
-                        for e in es.iter().skip(1) {
-                            match self.st.tyv(e.ty) {
-                                Ty::Arr(a, s, _) if a == self.st.star => {
-                                    if e.marks.inv {
-                                        unary &= matches!(self.st.tmd(s), Tm::BVar(0, 0));
-                                    }
-                                    if let Tm::BVar(0, 0) = self.st.tmd(s) {
-                                        continue;
-                                    }
-                                    let gtm: Vec<TmId> = gens.iter().map(|v| self.st.var(*v)).collect();
-                                    let so = self.st.open_tm(s, &gtm);
-                                    // K8: finite products of X and parameters count
-                                    // their parameters only
-                                    let mut parts = vec![so];
-                                    while let Some(p) = parts.pop() {
-                                        if p == gtm[0] {
-                                            continue;
-                                        }
-                                        if !self.st.mentions_var(p, &gens) {
-                                            let pm = self.obj_marks(p)?.close_obj();
-                                            match pm.trunc {
-                                                Some(k) => n = n.max(k),
-                                                None => ok = false,
-                                            }
-                                            pgrpd = pgrpd.max(pm.grpd.unwrap_or(u32::MAX));
-                                            plinv = plinv.min(pm.linv.unwrap_or(0));
-                                            continue;
-                                        }
-                                        match self.st.tmd(p).clone() {
-                                            Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
-                                                Brep::Lim(c, th) => {
-                                                    let es = self.st.ctxs.get(c).clone();
-                                                    if es.iter().any(|e| e.ty != self.st.star) {
-                                                        ok = false;
-                                                    }
-                                                    parts.extend(th.iter().copied());
-                                                }
-                                                _ => ok = false,
-                                            },
-                                            _ => ok = false,
-                                        }
-                                    }
-                                }
-                                _ => ok = false,
-                            }
-                        }
-                        // (T-init) is derived when the inv operations are X -> X
-                        // (notes/truncation-of-initial-models.md); with several inputs it is
-                        // false in general (notes/t-init-inv-operations.md)
-                        // A mark on X that the parameters lack makes μ a localisation, which
-                        // need not be trunc n (ibid. §5): the classifying space of a category
-                        let xm = es[0].marks.obj_part().close_obj();
-                        let free = xm.grpd.map_or(true, |k| k as i64 > n as i64 || pgrpd <= k)
-                            && xm.linv.map_or(true, |p| n == 0 || plinv >= p);
-                        if ok && unary && free {
-                            let tm = Marks { trunc: Some(n), ..Marks::default() };
-                            m = join_obj(m, tm);
-                        }
+                        // (T-init) and the trunc of ‖A‖_n from its sq are derived
+                        // (spec sheet §9, §11: "no rule concludes trunc n"; PR 2452);
+                        // their fillers are not built, so μ gets no trunc mark here
+                        m.trunc = None;
                         m.close_obj()
                     }
                 }
@@ -3641,18 +3423,8 @@ impl Checker {
             // chapter 8's objects and DESC's glued object: no object marks
             // in this slice (none is derived for them)
             Tm::MM(Mm::Tensor | Mm::LRes | Mm::RRes | Mm::Glue, _) => Marks::default().close_obj(),
-            // FULL: no object marks. SUB with an inv tail: (SUB-tail), cells of
-            // level > n into Sub(L; ms₁..msₙ; inv) are inv. It is read here
-            // through the grpd_{n+1} atom, which is now a derived shortcut
-            // whose datum is ⟨1⟩, ε_1 (notes/grpd-datum.md §2, ledger S78)
+            // FULL: no object marks
             Tm::Cm(Cmp::Full(_), _, _) => Marks::default().close_obj(),
-            Tm::Cm(Cmp::Sub(n, _, tl), _, _) => {
-                if tl {
-                    Marks { grpd: Some(n as u32 + 1), ..Marks::default() }.close_obj()
-                } else {
-                    Marks::default().close_obj()
-                }
-            }
             // (opq-mark): the object marks stored when the definition was made opaque
             Tm::Opq(o, _) if self.st.opqs[o as usize].obj.is_some() => self.st.opqs[o as usize].obj.unwrap().close_obj(),
             _ => {
@@ -3865,16 +3637,6 @@ impl Checker {
                 }
                 match self.st.tmd(x).clone() {
                     Tm::Var(v) if self.fill_of.get(&v).map_or(false, |f| !f.2) => out[0] += 1,
-                    Tm::MM(Mm::TrW(n, false), a) => {
-                        if let Ok(k) = self.trunc_kind(a[0], n) {
-                            out[idx(k)] += 1;
-                            // a lemma or clause at a lower derived level is
-                            // followed by T-cum
-                            if k != Some(TrK::Cum) && self.obj_marks(a[0]).ok().and_then(|m| m.trunc).map_or(false, |d| d < n && !(d == -2 && n == -1)) {
-                                out[2] += 1;
-                            }
-                        }
-                    }
                     Tm::Coh(h, sig) => {
                         let es = self.st.ctxs.get(self.st.heads.get(h).ctx).clone();
                         for (i, e) in es.iter().enumerate() {
@@ -3924,11 +3686,14 @@ impl Checker {
             }
             Some(TrK::Lim) if n <= -1 && self.lim_built(c, n).is_some() => self.lim_built(c, n).unwrap(),
             Some(k) if n >= 0 && k != TrK::Hyp && self.cum_built(c, n).is_some() => (self.cum_built(c, n).unwrap(), None),
+            // S94 item 3: no witness atom. A derived trunc whose filler the
+            // producer cannot build is refused; take the filler as a visible
+            // assumption (a declared `trunc n` variable) instead
             Some(k) => {
-                let _ = k;
-                let f = self.mm(Mm::TrW(n, false), vec![c]);
-                let ct = if n == -2 { Some(self.mm(Mm::TrW(n, true), vec![c])) } else { None };
-                (f, ct)
+                return Err(format!(
+                    "{} is {}-truncated only by a derived rule ({}) whose filler is not built; declare the filler as a hypothesis (C : *)^{{trunc {}}} instead",
+                    self.pp(c), n, match k { TrK::Hyp => "a hypothesis mark without its filler", TrK::Cum => "T-cum without a registered lemma", TrK::Lim => "T-lim above level −1", TrK::Init => "T-init", TrK::Sq => "the squash filler" }, n
+                ));
             }
         };
         let exp = self.fill_ty(c, n)?;
@@ -4070,12 +3835,8 @@ impl Checker {
             MK::Ps => self.ps_raw(t)?,
         };
         if !r && self.cm_used {
-            // (FULL-mark), (SUB-mark)
-            let mut ms = self.full_mark(t)?.unwrap_or_default();
-            if let Some(m) = self.sub_mark(t)? {
-                ms.inv |= m.inv;
-                ms.ps |= m.ps;
-            }
+            // (FULL-mark)
+            let ms = self.full_mark(t)?.unwrap_or_default();
             r = match k {
                 MK::Inv => ms.inv,
                 MK::Ps => ms.ps,

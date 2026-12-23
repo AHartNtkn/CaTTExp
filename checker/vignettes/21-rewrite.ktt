@@ -175,8 +175,8 @@ fail "backwards needs rev" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a'
   : vcomp(a', id2(g)) -> a := rw(m)
 fail "backwards with a lax cell" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a')
   : vcomp(a', id2(g)) -> a := rw(rev(m))
--- every cell into ℕ is inv (ℕ is a set, OBJ-k), so a β rewrites backwards
-check "β backwards into a set" (m : top -> N) : m -> comp(zero, add(m)) := rw(rev(add_z(m)))
+-- β is a comparison cell, hence inv, so it rewrites backwards
+check "β backwards" (m : top -> N) : m -> comp(zero, add(m)) := rw(rev(add_z(m)))
 
 -- the k-th place: at(k; c) counts the candidates in the order rw tries them
 -- (each occurrence at the source, then into the target)
@@ -244,9 +244,9 @@ fail "middle leg, lax step" (W A B C : *) (F : A -> B) (G : B -> C) (u : W -> A)
 
 -- inside the model of a rec: the cone of the identity of the carrier, whose
 -- structure cells the kernel asks to be inv (a strong model morphism)
-check "inside a model" (m m2 : top -> N) (e : m -> m2) : add(m) -> add(m2) := rw(e)
-check "inside a model, inside a composite" (m m2 n : top -> N) (e : m -> m2) : comp(n, add(m)) -> comp(n, add(m2)) := rw(e)
-check "inside a model, backwards" (m m2 : top -> N) (e : m2 -> m) : add(m) -> add(m2) := rw(rev(e))
+check "inside a model" (m m2 : top -> N) (e : m -> m2)^inv : add(m) -> add(m2) := rw(e)
+check "inside a model, inside a composite" (m m2 n : top -> N) (e : m -> m2)^inv : comp(n, add(m)) -> comp(n, add(m2)) := rw(e)
+check "inside a model, backwards" (m m2 : top -> N) (e : m2 -> m)^inv : add(m) -> add(m2) := rw(rev(e))
 check "inside a model: a structure map" (A : *) (a : top -> A) (f g : A -> A) (e : f -> g)^inv : rec(N; A, a, f) -> rec(N; A, a, g) := rw(e)
 fail "… not for a lax step (the cone needs strong morphisms)" (A : *) (a : top -> A) (f g : A -> A) (e : f -> g) : rec(N; A, a, f) -> rec(N; A, a, g) := rw(e)
 

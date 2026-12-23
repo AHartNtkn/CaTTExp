@@ -17,7 +17,7 @@ let add_s (m : top -> N) : comp(succ, add(m)) -> comp(add(m), succ)
            vcomp(whiskL(gen, beta(N; N, m, succ; N; comp(rec(N; X, z, s), s))),
                  assoc'(gen, rec(N; N, m, succ), succ)))
 let add_uniq (m : top -> N) (h : N -> N)
-    (hz : comp(zero, h) -> m) (hs : comp(succ, h) -> comp(h, succ))
+    (hz : comp(zero, h) -> m)^inv (hs : comp(succ, h) -> comp(h, succ))^inv
   : h -> add(m)
   := vcomp(vcomp3(lu'(h), whiskR(gen_id', h), cone(N; N, zero, succ; N, m, succ; h; hz, hs)),
            vcomp(lu'(rec(N; N, m, succ)), whiskR(gen_id', rec(N; N, m, succ))))

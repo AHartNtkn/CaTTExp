@@ -1,6 +1,6 @@
 # A kernel without marks
 
-*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Anthony asked: "Is there a good reason to have marks at all? Have alternative designs been thoroughly considered?" The key lemmas of §3 are machine-checked (`rocq/Design/InvertibleCells.v`, no axioms). Everything else is argument level and **unchecked**. The spec is not changed.*
+*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Anthony asked: "Is there a good reason to have marks at all? Have alternative designs been thoroughly considered?" The key lemmas of §3 are machine-checked (`rocq/Design/InvertibleCells.v`, no axioms; it is added in a pull request of its own, after its honesty review). Everything else is argument level and **unchecked**. The spec is not changed.*
 
 ## 0. Result
 
@@ -164,7 +164,7 @@ The two rules follow. (PS-fac) is (⇐). For (OP-ps), (coh≡) joins ev_B ⊗ co
 - **Interchange stays directed.** Read ≡ as equality in the free strict Gray category on a pasting context, whose only invertible cells are identities. All rules of §1.1 for the core hold there, and the reverse interchanger has no value.
 
 **What is lost.**
-1. *Invertibility by an infinite tower.* A coinductive tower gives no element of a ≡ b. No kernel derivation uses one (`inv-certificates-uses.md`). DJ_L at full height is the one argument outside the kernel that does (S95 (b)).
+1. *Invertibility by an infinite tower.* A coinductive tower gives no element of a ≡ b. No kernel derivation uses one (`inv-certificates-uses.md`), and the coinduction rule for the fibration structures never concludes `inv`. DJ_L at full height is the one argument outside the kernel that does (S95 (b)).
 2. *Short terms.* Each use of invertibility is written out.
 3. *Work.* The mark judgment of the spec, `rocq/Kernel/Marks.v` and the checker's marks are replaced.
 

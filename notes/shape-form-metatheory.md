@@ -1,6 +1,8 @@
 # Metatheory rows for the shape form of arrows into a limit
 
-*2026-12-23, "Extend classifiers and fibration colimits", at the coordinator's request. Argument level, **read, holds** (`reviews/shape-form-metatheory-check-2026-12-23.md`; its corrections P-1 to P-3 are written in). **These rows apply once the sheet replaces the clause "Arrows into a limit" (§6) by (pairs)**, as `arrows-into-limits-as-shapes.md` proposes. The decision belongs to "Make the kernel uniform in CaTT style". Until then the rows in force are the old ones: `theorem-r-proof.md` §4.13, `kernel-soundness.md` §62.2 (the row "the clause for k-cells into ∀Φ"), and `canonicity-new-kernel-assembled.md` §17. The consequences were read in `reviews/arrows-into-limits-as-shapes-consequences-check-2026-12-23.md`.*
+*2026-12-23, "Extend classifiers and fibration colimits", at the coordinator's request. Argument level, read. **In force:** the sheet replaced the clause "Arrows into a limit" by (tensor) in PR 3488 (sheet §8), which is (pairs) stated for lists of pasting contexts; the clause is now (lift→), (unit→) of sheet §11. The rows below are the rows for (tensor). The old rows (`theorem-r-proof.md` §4.13, the clause's row of `kernel-soundness.md` §62.2, `canonicity-new-kernel-assembled.md` §17.2) are superseded. The consequences were read in `reviews/arrows-into-limits-as-shapes-consequences-check-2026-12-23.md`.*
+
+*For (tensor) at a list Θ₁, …, Θₙ of pasting contexts.* Theorem S below holds for it by the same proof: the strict Gray tensor of pasting diagrams is ν of the tensor of their chain complexes, whose basis is strongly loop-free, so it is free on the tuples of cells (Steiner 2004), and the boundary step is the same induction on Σ dim. The rows of §§2–4 do not use that the list has length 2.
 
 ```
 (pairs)   k, j ≥ 1   ⟹   Inv( c_{k,j} : ⟦Q_{k,j}⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ )

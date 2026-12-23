@@ -58,3 +58,27 @@ With (a) and (b), "legacy 0" means that no label justifies any Inv that is used.
 On the head, all vignettes pass and vignette 74 still reports `legacy 0, datum 15`.
 
 What is left is counted. At a *non-variable* s whose target has a datum, `infer` still types c⟨s⟩ by the label. Only the legacy route (level 3, β-cells) produces such names, and the audit counts each one. A c⟨s⟩ left over from a substitution can no longer survive, because renorm errors first. Optionally, `datum_target` could also refuse c⟨s⟩ at a non-variable s whose target has a datum, unless it comes from the legacy route. That would make the kernel state the rule without relying on renorm.
+
+## Addendum: PR 3976 (the tightening, and the level-3 plan)
+
+**The tightening ✓.** `datum_target` now covers *any* cell of level 1 or 2 in the last gap into a variable that has the datum. Inside that scope, GivC/GivD are typed only through `datum_named`. All vignettes pass on the head.
+
+**The cube route for level 3 is sound and uses only the checker's formers ✓.** I checked the steps against (arrow) on the sheet: j = 0 for r : p → q *in any gap*, and j ≥ 1 for parallel (j−1)-cells s, t, with the result in the gap before I.
+
+| Step | Former | Input | Result |
+|---|---|---|---|
+| 1 | j = 0 | a : f → g, in the last gap | A : (W⃗, I₁ ▸ C); B likewise from b |
+| 2 | j = 1 | s, t = A, B; p, q the units moved along κ₀, κ₁; r = m moved | M_m : A → B, before I₁ |
+| 3 | j = 2 | s, t = M_m, M_n; r = θ moved | Θ : M_m → M_n |
+| 4 | j = 0 | M_m, a cell in the inner gap after W⃗ | [A, B, M_m] : (W⃗, I₂, I₁ ▸ C); likewise for M_n |
+| 5 | j = 1 | s, t = the two maps from step 4; p, q units; r = Θ moved along κᵢ | Φ |
+| 6 | j = 0 | Φ | the cube M : (W⃗, I₃, I₂, I₁ ▸ C) |
+| 7 | — | M with i at I₁ | N, level 1 in the last gap, so `grpd1_inv` applies with three inputs |
+
+For step 8 I checked the following:
+- Inv of (N ⊗ i) ⊗ i is the rule applied twice, which is the same principle as Sq2m at level 2: a Gray cell of an invertible cell.
+- The chain back to θ, through Φ's cylinder, κᵢ(Φ), Θ's cylinder and κᵢ(Θ), is (S-conj) along ≡ coherences. These are cylinder and move coherences one dimension up from the level-2 chain.
+
+Nothing in the route needs (shape).
+
+The correction is right. (arrow) at j = 0 takes only a 1-cell r, so "the same one dimension up" could not form M from a 2-cell R. With ℓ copies of I, level ℓ reduces directly to level 1. That is the general form, and the heads at each level are what remains to be built.

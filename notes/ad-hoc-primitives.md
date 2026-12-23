@@ -117,12 +117,25 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 (nat)      Γ, Σ ⊢ c : S ▸ T,  h : σ → τ   ⟹   nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ],    and for cells c of every dimension, relative to their ends
 (nat-β)    nat_c(1_σ)  ≡  the coherence cell  c[σ] ; T(1) ≡ S(1) ; c[σ],                 σ any structure, and for cells c of every dimension
 ```
-- *Linear* sources in X are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint.
-- *Covariant* expressions are built from objects over Γ and carriers by the clauses for `lim` and for linear expressions. A map acts on them.
-- The two conditions are mirror images. *First:* targets are `lim`, sources covariant. *Last:* sources are linear, targets covariant. The covariant expressions are needed for (nat) in any case, so this adds no class. With `lim` targets only, one would get the same polynomial examples in another form: the conatural numbers, X → ⊤ ⊔ X, are also a : X → {zero, succ} with b : X ×_A E → X. What would be lost are targets that are not polynomial, such as finite sets of elements of X, as in transition systems with finite branching. There is no condition on the terms inside Σ, which may use opaque definitions.
+- *Covariant* expressions, a grammar (corrected 2026-12-23 after `reviews/sheet-section-6-draft-check-2026-12-23.md` §1; "a map acts on it" is not enough, since it admits X ↦ (X → 2) → 2):
+  ```
+  F ::= K | X | μΣ′ | ∀Σ′        K over Γ;   Σ′ first, with X only in sources;   Σ′ last, with X only in targets
+  ```
+  "X" is any carrier of Σ, and "only in" speaks of the types of the entries. The terms inside are free. The action of h on μΣ′ and ∀Σ′ is the lift of the structure that h moves. ⊤, limits and A\F, F/A, A\ᵐF are cases of ∀Σ′. Tensors, products with K, |X|, coproducts and pushouts are cases of μΣ′. ∀Σ′ may itself be coinductive, as in streams of X.
+- *`lim`* expressions are those without μΣ′. *Linear* expressions are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint.
+- *First:* every target is `lim`, and a **base** t, a structure over Γ, is displayed. Structures come with a morphism to t, and morphisms are over t. When no object over Γ occurs in a target, t is ⊤ and is left out. *Without t the rule is false:* (X, z : ⊤ → X, p : X → A) has no first structure when A has two elements, since p(z) is preserved. A constant target does not preserve the empty limit.
+- *Last:* in each entry **exactly one** source is linear, and the other sources are over Γ. Targets are covariant. *Without "exactly one" the rule is false:* (X, m : (X, X ▸ A)) has no last structure, already for sets.
+- There is no condition on the terms inside Σ, which may use opaque definitions. With `lim` targets only, *last* would give the same polynomial examples in another form: the conatural numbers, X → ⊤ ⊔ X, are also a : X → {zero, succ} with b : X ×_A E → X. What would be lost are targets that are not polynomial, such as finite sets of elements of X, as in transition systems with finite branching.
 - *First* is the initial model. *Last* is the following. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
 - Uniqueness follows from (nat) at c := [X] and (unit), at every level (Lemma U below).
 - The premise of (nat) is over exactly Γ, Σ. A further variable whose type mentions X, such as p : ⊤ → X or f : X → A, is not allowed: the statement could not be formed, or would be false.
+- **It is enough to state (nat) and (nat-β) for maps c** (`reviews/sheet-section-6-draft-check-2026-12-23.md` §2). A cell c between multimaps is a multimap with one more source ⟦D¹⟧, by (shape), and ⟦D¹⟧ is over Γ. So (nat) for that map gives (nat) for the cell, with the ends compared by the lemma below. The same holds for ⟦Dᵏ⟧. The text of the rule then has one dimension only. What follows about cells c is a consequence.
+- **In (nat) the term c may be a cell of any dimension, directed or not. h is always a morphism, never a cell between morphisms.** For θ : c → c′ the statement is that θ[σ] ; T(h) and S(h) ; θ[τ] agree, with ends moved by nat_c(h) and nat_c′(h). S and T act only on the map h, which is defined for every covariant expression.
+  - *Cells k : h ≡ h′ of type ≡ need no clause.* Contract h′ and k.
+  - *Directed cells k : h → h′ are not covered.* The action S(k) does not even exist for S(X) = X ⊗ A: it would need X ⊗ A ⊗ ⟦D¹⟧ → X ⊗ ⟦D¹⟧ ⊗ A, which reverses the Gray cell (`kernel-combination-attack.md` §3, F1). Nothing here uses it: the lemmas below and canonicity use cells c, and only morphisms h.
+  - *Directed k under (PW),* chapter 9's condition, which gives a structure P := [⟦D¹⟧, τ] on [⟦D¹⟧, B] and makes k a morphism k̂ : σ → P. Say that the wanted statement is c[σ] ; T(k) ≡ S(k) ; c[τ].
+    - *If S is over Γ it is derived [argued, unread].* The constant arrows are a morphism const : τ → P. So (nat) gives c[P] ≡ c[τ] ; T(const). With (nat) along k̂, c[σ] ; T(k) ≡ c[P] ; T(ev) is the identity cell of c[τ], as S(k) is the identity.
+    - *If S contains X it is open.* By (nat) along k̂ it is enough to have it at P. There it is known along S(const) only. It holds for each c without opaque parts for which it can be built from the entries. In general, a transformation that is natural along maps need not be natural along cells, so (nat) for maps does not give it by a formal argument. It would be a further clause, to be judged by what it gives. No result on the list needs it so far.
 - **(nat) and (nat-β) are stated for every signature whose sources and targets are covariant expressions,** also for one that has no first or last structure. The lemma below uses this, for a signature with an entry A → X. Theorem R proves it in this generality.
 
 **Why (nat-β) is needed, at every structure.** Without it canonicity fails, and not only its proof. An earlier version of this section asked for it only at h = [υ]. That is too weak ("Find what was smuggled into the kernel", `rules-from-wanted-results.md` §6.2):
@@ -133,11 +146,14 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 
 This is the same defect that (coh-β) repairs for the coherence rule, and the repair is the same: say what the new cell is at an identity. The binder needs such a clause too. It is (C3) of `binder-representability.md` §2, that the cone cell along an identity is the identity.
 
-> **Lemma [argued; read by "Prove SUB's binder laws", no fault found].** (nat-β) determines nat_c(h) for every signature Σ, every S and T, and every h.
+> **Lemma [argued, read; step 2 repaired and read again].** (nat-β) determines nat_c(h) for every signature Σ, every S and T, and every h.
 
 *Proof.* Add the second candidate as a second former nat′. Then δ := nat′⁻¹ ; nat is a term, and (nat) applies to it. δ(h) is a loop at S(h) ; c[τ], a map S(A) → T(B), for h : (A, σ) → (B, τ).
 1. Put A and σ into the context. Over it, let Σ_σ be the signature with carrier B and entries τ : Σ[B], h : A → B, and the cells h_d. Then δ is a cell over Σ_σ. Its source S(A) is over the context, and its target is T(B).
-2. (A, σ, 1_σ) is a structure of Σ_σ, and h is a morphism from it to (B, τ, h). At the entry h this is 1 ; h ≡ h. At an entry h_d it is that 1_σ composed with h is h, which is a coherence.
+2. (A, σ, 1_σ) is a structure of Σ_σ, and there is a morphism m over h from it to (B, τ, h). It is built entry by entry, and it is 1 at h = 1_σ.
+   - At the entry h it is 1 ; h ≡ h. At τ_d it is h_d.
+   - At the entry h_d the ends σ_d ; T(h) and S(h) ; τ_d are moved along m. Here it matters how the type of a morphism is computed: τ_d is moved by m's own component h_d, and not by nat_{τ_d}(m) (see "The type of a morphism" below). What moves T(h) and S(h) is a cell of (nat) over the entries before d, and by the lemma for those entries it is the expected one. So both sides are h_d once, and a coherence fills the square. The same holds at entries r that are cells.
+   - *An earlier version moved τ_d by (nat) and was circular:* it used nat_d(h) ≡ h_d, which is a consequence of the lemma. Found and repaired in `reviews/theorem-r-new-packages-check-2026-12-23.md` §6, where the proof is in full.
 3. (nat) one level up, for δ along this morphism, says that δ(h) is δ(1_σ) ; T(h), up to the squares of its ends. By (nat-β) δ(1_σ) is trivial. A trivial loop moved along cells is trivial. ∎
 
 - This is the Yoneda argument: a morphism out of σ is reached from 1_σ. No first or last structure is used, so it holds for both directions alike, and there is no condition on S and T beyond that maps act on them. It includes the source |X| and the target ⊤ ⊔ X, which the proof in `rules-from-wanted-results.md` leaves out.
@@ -160,7 +176,12 @@ This is the same defect that (coh-β) repairs for the coherence rule, and the re
 
 This is the usual argument that a type with a centre and a contraction is contractible at every level. It is about cells of type ≡. A directed cell between maps out of U is a map into [⟦D¹⟧, A] or out of ⟦D¹⟧ ⊗ U, and the lemma applies to the structure given there.
 
-**The type of a morphism is computed by a total program** (premise P2 of `decidability-new-kernel.md`). T(h) at a limit T needs, for each term u inside T, a cell that moves the ends along h. This cell is nat_u(h), one instance of the rule with u displayed. It is not built by recursion on u, so opaque definitions are no obstacle, and terms need no restriction. *It is not circular:*
+**The type of a morphism is computed by a total program** (premise P2 of `decidability-new-kernel.md`). At a limit in T, and at an entry that is a cell, the ends are terms u that have to be moved along h. The program moves
+- an entry d by h_d, and a term over Γ by the identity;
+- a composite or a coherence by pasting the cells of its arguments. This is an instance of the coherence rule;
+- everything else, that is S(h), T(h), other formers and opaque definitions, by nat_u(h), one instance of the rule with u displayed.
+
+So terms need no restriction. The first line cannot be replaced by nat_d(h): that these agree is a result of the lemma above, whose proof uses the program. *It is not circular:*
 - For an entry d of Σ, the terms u inside its type are over the earlier part Σ_{<d}. So nat_u(h) uses h only as a morphism of Σ_{<d}, whose type comes earlier.
 - The type of nat_u(h) needs S′(h) and T′(h) for u : S′ → T′. S′ and T′ are entries' types in the cone of the limit T, so they are smaller than T. The terms inside them are treated in the same way.
 - So the program recurses on the pair (length of Σ, size of T), and stops.
@@ -199,16 +220,58 @@ Wanted, by the default to the most general version. The same rule gives them, as
 
 **Is the direction a second rule in disguise?** It is one idea with two instances, and neither gives the other. Signature, structure, morphism and every clause are shared. Only the condition differs, and the two conditions are mirror images: targets preserve limits, or sources preserve colimits. The ambient has no duality that exchanges them, so the direction has to be chosen. (X, s : X → X) meets both conditions, and has the first structure ∅ and the last structure ⊤.
 
-**To be checked before anything changes in the spec**
+**Checked, all at argument level. The rule can go into the spec (2026-12-23)**
 1. (nat) at the last structure. **Read: it holds** (`reviews/first-or-last-structure-check-2026-12-23.md` §§1, 2), with last structures computed pointwise as the limit of a tower. The packages of Theorem R for descent, the full image, (full) and the one coherence rule are written.
-2. (nat-β): the lemma above. **Read twice: it holds,** at entries that are cells too, and the clause is sound (`reviews/first-or-last-structure-check-2026-12-23.md` §7).
+2. (nat-β): the lemma above. Three readings. The first two found no fault. The third found step 2 circular and repaired it by the program for the type of a morphism (`reviews/theorem-r-new-packages-check-2026-12-23.md` §6). The repaired step was read by "Review the conservativity reduction proof" and holds (`reviews/first-or-last-structure-check-2026-12-23.md` §8).
 3. The comparison with BREP. **Read: the rule contains BREP, and BREP with (C3) gives it back** (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6.1). The same review found a second loss without (nat): the type of a morphism has no clause for an opaque definition inside a signature.
 4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
-5. Lemma U and "Composites" above.
+   - *Targets that are not `lim`.* In a presentable model every covariant expression made from the present clauses gives an accessible functor, so the last structure exists. In the gluing used for canonicity it can't be built as the limit of a tower, since such a target need not preserve that limit. The construction there does not use the tower: the C-part is the last structure over G(U_syn), in a slice of the presentable model (`canonicity-new-kernel-assembled.md` §§9.1, 10.4). It needs the comparison T_C(G X) → G(T X), which exists for `lim` targets as an equivalence and for initial models by initiality. That extension to targets that are not `lim` is argued here. **Read 2026-12-23 (`canonicity-new-kernel-assembled.md` §12): it holds.** The comparison exists in this direction for every covariant T, with colimits through their universal property, and T_C is accessible.
+5. Lemma U and "Composites" above. **Read: they hold in both directions** (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.3). Step 2 of Lemma U was corrected after that by another reader, and the author of this section checked the correction.
 6. Whether an object of cells with inverses all the way up, formed as a last structure, clashes with (eqv), where the depth is finite. The argument above says no. Owner: "Prove the whole kernel sound".
-7. Canonicity with (nat), (nat-β) and last structures. **Argued: it holds, in both directions** (`canonicity-new-kernel-assembled.md` §10). Being read by "Prove the whole kernel sound".
+7. Canonicity with (nat), (nat-β) and last structures. **Argued: it holds, in both directions** (`canonicity-new-kernel-assembled.md` §10). **Read: it holds** (`reviews/canonicity-first-last-structures-check-2026-12-23.md`).
 
-**The four comparisons** (§7 there). I take both reductions. A product is the tensor with its mixed cells inverted, for lists of any length, and (A1) and (C1′) are lengths 0 and 2. Img and Core are inverse to each other, which is (img) and (gen).
+**The comparisons** (§7 there, and `one-comparison-principle.md`). What is left is (prod), (img) and (cells).
+- (prod): a product is the tensor with its mixed cells inverted, for lists of any length. (A1) and (C1′) are lengths 0 and 2.
+- (full), that Img and Core are inverse to each other, is split into (img) and (cells), and is then a theorem.
+- (C2) is a theorem from descent, (gen) and (img) (argued there, unread).
+- (cells) takes the place of (gen). The next section has the final form.
+
+### 2.4 The rules about objects and their cells: final form
+
+*2026-12-23, set B of `one-comparison-principle.md`, which has passed one reading. Argued. It goes into the spec when its rows for soundness, canonicity and naturality are done.*
+
+**Two objects, both made by the rule of §2.3.**
+```
+D  :=  first (X over ℕ;   a : ⊤ → X over 0,   s, t : ℕ → X over suc,   c : p ; s → p ; t)          p : X → ℕ the projection
+Cell(X)  :=  last (W;   q : |W| → ℕ,   e : |W| ×_ℕ D → X)
+```
+- *D is the family of all disks.* Over 0 it is a point. Over n + 1 it has two points s, t, and an arrow s → t for each point of Dⁿ, with a cell for each cell of Dⁿ. That is the suspension of Dⁿ. The base is the structure (ℕ; 0, suc, suc, 1) on ℕ. There is no recursion into objects, so no universe is hidden in it: it is one signature with four entries.
+- *Cell(X) is the groupoid of all cells of X*, of every dimension. A map from a groupoid W is a dimension for each w and a cell of X of that dimension. ℕ is a groupoid, so |W| ×_ℕ D is a linear source. Cell(f) : Cell(X) → Cell(Y) is the lift of e ; f.
+
+**The two rules.**
+```
+(img)      g : G → L,   G a groupoid,   i : Inv(G → G ×_{Core(L)} G)            ⟹   Inv( G → Core(Img(g)) )
+(cells)    f : X → Y,   i : Inv(Cell(f))                                       ⟹   Inv(f)
+```
+In words: *a full image has no objects besides the given ones*, and *a map is an equivalence if it is one on cells of every dimension.* Each is one operation symbol for each component of Inv, with a finite arity.
+
+**Is D made from what the kernel has?** Yes: ℕ, D, |–|, fibre products over a groupoid and Cell are all instances of the first-or-last rule. (cells) mentions no numeral and no scheme.
+
+**Does it make another rule redundant?**
+
+| Rule | With (img) and (cells) |
+|---|---|
+| (gen), (full) | theorems (`one-comparison-principle.md` §1) |
+| (img) | no derivation known: (cells) compares objects and can't tell what the objects of an initial model are |
+| (prod), so (A1) and (C1′) | not redundant. In the model 𝒬, (cells) holds and (prod) fails |
+| (eqv) | not redundant: it is about one arrow with given inverses, and (cells) has Inv in its premise |
+| descent | not redundant: it makes new fibrations |
+
+**By the standard for additions** (spec §0.7).
+- *Does it give a wanted result?* Yes, Whitehead's theorem in all dimensions, and full faithfulness with essential surjectivity as a test for equivalence in general.
+- *Is it a special case of something better?* I know of nothing better. It says that an object is made of its cells, which is what an ω-category is.
+- *Is an earlier choice at fault?* The rule is needed because `⋆` has objects whose only elimination is by maps out of them. In CaTT there is one object, and its cells are all there is. So the question doesn't arise there. It arises for any theory with a type of objects.
+- *What it does not say.* A cell with inverses all the way up is not made invertible: Inv(Cell(f)) has finite data.
 
 ## 3. Not of this kind
 

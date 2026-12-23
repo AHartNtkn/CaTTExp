@@ -1,6 +1,6 @@
 # One-object categories, coverings, factorisation, opposites, Freudenthal
 
-*2026-12-23, ledger S106. By "Verify the repaired inner interchange proof". Argument level, **unchecked**. These are the rows that `wanted-results.md` lists as lacking from both lists. (F) and (F⁺) are the entries with source W ×_G A and W ×_P N, see `wanted-rows-derivations.md` §2, where Corollary 2 is too. B(F) is the object of the fibres of a family F → K, `directed-classifier.md`, with its family El. Fun is the function object for ×. §§1, 2 and 4 rest on that note, which is unread.*
+*2026-12-23, ledger S106. By "Verify the repaired inner interchange proof". Argument level. **Checked** (`reviews/wanted-rows-second-batch-check-2026-12-23.md`): §4 and §5.1 hold, with the inputs now named there; §§1–3 read more quickly, no error found. **Unchecked:** §§5.2, 5.3. These are the rows that `wanted-results.md` lists as lacking from both lists. (F) and (F⁺) are the entries with source W ×_G A and W ×_P N, see `wanted-rows-derivations.md` §2, where Corollary 2 is too. B(F) is the object of the fibres of a family F → K, `directed-classifier.md`, with its family El. Fun is the function object for ×. §§1, 2 and 4 rest on that note.*
 
 ## 0. Outcome
 
@@ -11,7 +11,7 @@
 | Connected coverings are subgroups of the fundamental group | **Yes** for every pointed connected groupoid, §2, with the descent along a truncation of §5.1 |
 | Every map to a groupoid factors as n-connected, then n-truncated, and this is computed in the fibres | **Yes**, §3 |
 | The opposite category as an object | **Yes** for every C, §4, reversing the arrows and keeping the higher cells |
-| Families of n-types over X are families over ‖X‖ₙ₊₁; paths in a truncation | **Yes**, §5.1, from the classifiers |
+| (DESC-tr): families of n-categories over a groupoid X, with their maps and cells, are families over ‖X‖ₙ₊₁; paths in a truncation | **Yes**, §5.1, from the classifiers |
 | Freudenthal | §5.3: the book's proof goes through, with descent in the place of the universe [sketch] |
 | πₙ(Sⁿ) ≃ ℤ | needs π₂(S²) as well, not written |
 
@@ -47,7 +47,7 @@ A covering of a groupoid X is a family E → X of sets.
 
 *Proof.* Total objects of families over X are again groupoids.
 - *From a covering.* Let (E, e₀) be one. The loops of E at e₀ are the g in G with g · e₀ ≡ e₀, since the fibres are sets. This is a subgroup H.
-- *From a subgroup.* Let G/H be the quotient, which is effective (`descent-and-what-it-gives.md` §4.10). G acts on it. As in §1 with F := G/H, the family (x₀ ≡ x) ×_G G/H is defined as the effective quotient, over X, of the family (x₀ ≡ x) by H. Its fibre at x₀ is G/H, and it is connected because G acts transitively.
+- *From a subgroup.* Let G/H be the quotient, which is effective (`descent-and-what-it-gives.md` §4.10, used below also with X as a groupoid of parameters). G acts on it. As in §1 with F := G/H, the family (x₀ ≡ x) ×_G G/H is defined as the effective quotient, over X, of the family (x₀ ≡ x) by H. Its fibre at x₀ is G/H, and it is connected because G acts transitively.
 - *Round trips.* The stabiliser of the class of 1 is H, by effectiveness. For E connected, G acts transitively on the fibre at x₀, so the fibre is G/H, and this extends over X because X is connected and the comparison (x₀ ≡ x)/H → E is defined over all of X, by g ↦ g · e₀. ∎
 
 *Example.* X = S¹, G = ℤ. The subgroup nℤ gives the n-fold covering.
@@ -84,24 +84,37 @@ For an object C let F be the family Hom_C(c, c′) over the groupoid K := Core(C
 - *What it gives.* Presheaves on C with values in a family of small things are Fun(Cᵒᵖ, B′). The Yoneda embedding of Cᵒᵖ into Fun(C, B) is the inclusion of the full image, so it is fully faithful by definition. For the embedding of C, apply this to Cᵒᵖ.
 - *What it does not give.* Cᵒᵖ is a construction on objects. A functor f : C → D should give Cᵒᵖ → Dᵒᵖ, by Yoneda again. That (Cᵒᵖ)ᵒᵖ ≃ C, and that ᵒᵖ is compatible with products, have to be proved each time. This is not a duality for proofs.
 
-*To check first:* arrows of Fun(C, B) are pseudo-natural, and so are the maps of fibrations here, by the condition Inv in the definition of a map of fibrations. The two should be the same for families with ω-categories as fibres.
+*Arrows of Fun(C, B)* are maps C × I → B. They are the maps of fibrations because C × I is C ⊗ I with its mixed cells inverted. That is Theorem 1 of `product-comparison.md` §2, so it needs descent, (gen) and (img), and not the rule (C1′).
+
+*Other input:* (F⁺), for Theorem 2 of `directed-classifier.md` at the bases Core(C) × C and C × I, which are not groupoids.
 
 ## 5. Truncation, and Freudenthal
 
 ### 5.1 Families extend along a truncation
 
-> **Theorem 4.** Let X be a groupoid and E → X a family of n-types, n ≥ −1. Then E is the pullback of a family of n-types over ‖X‖ₙ₊₁, unique up to a unique equivalence.
+*This is (DESC-tr) in full: fibres that are n-categories, and maps with all their cells. It replaces the derivation in `archive/truncation-descent-derivation.md`, which was checked, in the old kernel with marks.*
 
-*Proof.* Let B := B(E → X) be the groupoid classifier (`wanted-rows-derivations.md` §5), with the family E itself, over K := X, as the family of fibres. So E is classified by j : X → B. The paths of B are y ≡ y′ ≃ Iso(El_y, El_y′), which is an n-type, since El_y and El_y′ are. So B is an (n+1)-type, and j extends along X → ‖X‖ₙ₊₁. Pull El back along the extension.
-*Uniqueness.* Let E′, E″ be two such families over T := ‖X‖ₙ₊₁, with an equivalence between them over X. The family Iso_T(E′, E″) consists of n-types, so it is (n+1)-truncated over T, and its section over X extends uniquely to T, by the last part of §3. ∎
+> **Theorem 4.** Let X be a groupoid, n ≥ −1, T := ‖X‖ₙ₊₁ and η : X → T. Pullback along η is an equivalence from families over T to families over X, for families whose fibres are n-categories (`trunc n`), with all maps over the base, and their cells of every level, in any context.
 
-This is (DESC-trunc), which `wanted-rows-derivations.md` §6 left without a use. **It is a theorem, and no rule is needed.**
+*Proof.* T is a groupoid: Core(T) is again (n+1)-truncated under X, so T → Core(T) is a section of the monic map Core(T) → T.
+
+*Families.* Let E → X be a family of n-categories. Let B be the object of the fibres of E and the functors between them, `directed-classifier.md` with K := X and F := E. It allows fibres that are ω-categories. By (eqv) and Theorem 1 there, the paths y ≡ y′ in Core(B) are the equivalences El_y ≅ El_y′. They lie monically in Core(Fun(El_y, El_y′)), which is an n-type, since functors into an n-category form an n-category. For n ≥ 0 a monic subobject of an n-type is one, and for n = −1 the paths are propositions. So Core(B) is an (n+1)-type. E is the pullback of El along X → Core(B), which extends to T. Pull El back along the extension.
+
+*Sections.* Let Z → T be a family of n-categories. Restriction from sections over T to sections over X is an equivalence: a section over X lands in Core(Z), since X is a groupoid. Core(Z) → T has n-types as fibres and T is an (n+1)-type, so Core(Z) is an (n+1)-type, and X → Core(Z) extends uniquely to T. The composite T → Z → T is the identity, by uniqueness.
+
+*Maps and cells.* For E′, E″ → T, let Z → T be the family of functors Fun(E′_t, E″_t), an entry of shape (F) over the groupoid T. Its fibres are n-categories, and its sections are the maps E′ → E″ over T. It is compatible with pullback along η. So maps over T are maps over X. A k-cell of maps is a section of the same kind for the family of cotensors by ⟦Dᵏ⟧, and a map with a parameter W is one for functors out of W. ∎
+
+For n = −2 a family with contractible fibres is the base, and there is nothing to prove.
+
+*Inputs:* the classifier of a given family (`directed-classifier.md`, with the point R1 of its check), with its Theorem 1 for all pairs of objects; (eqv); (F), and not (F⁺), because every base here is a groupoid; that every map to a groupoid is a fibration; the universal property of the truncation in every context; and that an object over an (n+1)-type with n-types as fibres is an (n+1)-type. No universe is used.
+
+*What the old derivation still has:* the explicit form of T as the colimit of X → X₁ → X₂ → ⋯, where each stage cones off the spheres of the one before, and Lemma T, that such colimits preserve pullbacks. Nothing live uses these for (DESC-tr) now.
 
 > **Corollary 5.** For n ≥ 0 and x, y in X, ‖x ≡ y‖ₙ₋₁ ≃ (|x| ≡ |y|) in ‖X‖ₙ.
 
 *Proof.* Fix x. Both sides are families of (n−1)-types over y in X. The right side is pulled back from T := ‖X‖ₙ by definition, and by Theorem 4 (at n − 1) the left side is pulled back from a family R → T, with a point r₀ over |x|.
 - Path induction in T gives a map from (|x| ≡ t) to R_t over T, with refl ↦ r₀.
-- Path induction in X, then truncation, gives a map from ‖x ≡ y‖ₙ₋₁ to (|x| ≡ |y|) over X. By the uniqueness in §3, maps between families of (n−1)-types over T are the same as maps between their pullbacks to X. So this is a map R → (|x| ≡ –) over T.
+- Path induction in X, then truncation, gives a map from ‖x ≡ y‖ₙ₋₁ to (|x| ≡ |y|) over X. By the maps part of Theorem 4, maps between families of (n−1)-types over T are the same as maps between their pullbacks to X. So this is a map R → (|x| ≡ –) over T.
 - Both composites fix the base point. On (|x| ≡ –) this makes the composite the identity by path induction in T. On R it does so over X, by path induction in X and truncation, and hence over T. ∎
 
 ### 5.2 The wedge lemma
@@ -133,5 +146,5 @@ No universe is used: Q is one object over A.
 
 | Item | Owner |
 |---|---|
-| Independent reading. Weak points: §1 (arrows of Act), §4 (first check), §2 (the family (x₀ ≡ x)/H), Theorem 4 with K := X, Corollary 5 | requested from the coordinator |
+| Independent reading of §§5.2, 5.3 | after π₂(S²) is written, to be read together: "Verify the repaired inner interchange proof" asks for it |
 | π₂(S²) ≃ ℤ; functors BM → C as monoid maps | "Verify the repaired inner interchange proof" |

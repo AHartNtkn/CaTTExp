@@ -2,6 +2,84 @@
 
 *2026-12-23, by "Build comparison cells for closed binders" (CCB), at the coordinator's request. Ledger S107. It is the companion of `canonicity-without-marks-assembled.md` (S104), which covers today's kernel without marks. This note is a living table. Fill in a row when the rule it waits for is fixed. Nothing here is new mathematics. The part on the coherence rule is `canonicity-one-coherence-rule.md` (**O**), which is argued and unchecked.*
 
+## 0. The theorem, its inputs, and their readings (2026-12-23, CCB)
+
+*This section states the result for the kernel as it will stand. The sections after it keep the history.*
+
+### 0.1 The kernel
+
+The kernel has these rules:
+- **One coherence rule over planar trees** (`one-pasting-rule.md` §1): plain and general forms, contraction (E) including equivalences between objects as edges, and (coh-β). Composition of multimaps is the operation case. (A1) stays an operation.
+- **Invertible cells** t ≡ u, with (eqv) as the one witness of an equivalence (two inverses).
+- **Signatures with ≡-entries** (S105 (f)).
+- **Universal structures**, in one of the two forms still open:
+  - (a) the binder BREP with INIT (§§7–8);
+  - (b) the first-or-last rule of `ad-hoc-primitives.md` §2.3: (form), (lift), (unit), and (nat), (nat-β) for terms of every dimension along morphisms (§10).
+- **Descent**: the one rule (DESC) at → and ≡, with levels for any two fibrations and both variances.
+- **The full image**: Img, the core as a last structure, and (full), with (img) and (gen) as instances.
+- (CEN).
+- No fibration types, no labels, no FULL, no (G-abs).
+- Premises displayed as in `decidability-new-kernel.md` §8 (P1–P6).
+
+### 0.2 The theorem
+
+> **Theorem (canonicity).** For the kernel of §0.1, with either form of universal structures:
+> 1. C5⁺ holds at free shapes;
+> 2. every closed arrow e_Θ w → e_Θ w′ is ≡ to e_Θ v for a CaTT term v;
+> 3. every closed c : e_Θ w ≡ e_Θ w′ is ≡ to a coherence of type w ≡ w′ instantiated at η.
+>
+> In particular, every finite observation of a closed element of a last structure, such as a stream, is canonical at free shapes.
+
+**Proof.** Glue along G = E_D(⊤, –), with Gl = C ↓ G over the inductive C. Every rule has a row in Gl (§0.3), and route (B) handles open terms. Read off at free shapes by fullness at probe objects and Lemma 1.
+
+**Status: argued in every part, read in every part except those marked below. Nothing is machine-checked except the clash script.**
+
+### 0.3 Inputs, and the readings each has had
+
+| Input | Where | Reading |
+|---|---|---|
+| C presents Cat_ω; Campion's Gray tensor | F1 | citation |
+| Gl fibrantly presented; no right maps | F3, F5 | checked (S104) |
+| Theorem R, relative form in Gl^J | F4; §§7–8 for the new formers | checked for today's kernel (S104); §§7–8 read (§5.4) |
+| (B2): transitions of J-points invertible | `kernel-soundness.md` §32 | checked (S104); used essentially in §8 (§5.4) |
+| Span translation of the coherence rule and (coh-β), with R1 and R2 | T1, `coh-beta-span-translation.md` | read (§5.2); R1 and R2 written in and read (§5.3) |
+| Row of (coh) with contraction and (coh-β) | O §§1–4 | argued; check owned by "Prove the whole kernel sound" (S105 (b)) |
+| (eqv) with two inverses; its η | §4, with E1 | read (§5) |
+| Lemma 1 (paths are terms) in the plain form | F2, O Lemma E | argued; with the check of O |
+| Lemma P_𝒞(Π) and Lemma L (Syn-Pair clause 1) | G1-b, `syn-pair-algebraic-gluing.md` §10 | read in every part for today's kernel (S104); **its restatement for the coherence rule (§2.3 rows: Lemma OTS with the conjugate, comp as (coh-β)) is open, owner CCB** |
+| Clash list for the fragment | script, `--coh-beta --assoc` | machine run: 0 open pairs |
+| Descent rows (D1–D3), including any two fibrations and Fib⁻ via X ↓ p | `canonicity-descent-and-image.md` §1, §11.2 | read (§5.3; review §4b) |
+| K1: G commutes with Core, over the inductive C | `canonicity-descent-and-image.md` §2.2 | read (§5.3); needs S105 (f) |
+| (full), (img), (gen) | §11.5 | read (review §4b) |
+| Limits with linear entries, \|W\| and W ×_G A | §8, §11.4 | read (§5.4; review §4b) |
+| Universal structures (a): BREP, INIT | R7, §7 | checked (S104); §7 read (§5.4) |
+| Universal structures (b), first structures | §9.1, §10 | read (review PR 3077) |
+| Universal structures (b), last structures in Gl, without K2 | §9.1, §10.4 | read (review §§1–2) |
+| Apex clause for last structures with source parameters | §9.1 | **unread**, owner "Settle chapter 8's multimap judgment" |
+| Last structures exist in C, with entries that are cells | `ad-hoc-primitives.md` §2.3, item 4 | read for `lim` targets; owner of that note for the rest |
+| (nat) true in C at last structures | `reviews/first-or-last-structure-check-2026-12-23.md` | read |
+| (nat-β) determines nat, at every dimension | §10.2–10.3 | read (review §3; and independently by "Review the conservativity reduction proof") |
+| One pasting rule: no new translation clause; cells at several vertices through the m-ary comparison of Lemma L | §9.2 | read (review §4; "Settle chapter 8's multimap judgment" against the rule text) |
+| "Contracts" covers object equivalences as edges | §9.2 | in the rule text (PR 3097) |
+| Last structures whose targets are not `lim` (e.g. conaturals, X → ⊤ ⊔ X), in Gl | §12 | argued (CCB); the argument in `ad-hoc-primitives.md` §2.3 item 4 read here |
+| (DESC-tr) | §11.3; `wanted-rows-second-batch.md` Theorem 4 | **unread**, owner "Review the checker's new features"; it is derived, so it adds no row |
+| Decidability's displayed premises | §11.6 | read (review §4b) |
+
+### 0.4 What is not claimed
+
+- **K2 is false.** G does not preserve last structures (streams over ⟦D¹⟧). Canonicity does not need it. No rule may state a property of a last structure's C-part that its syntactic part lacks, except the core, where K1 holds.
+- Nothing is claimed in the coinductive model D. K1 needs finite depth.
+- Nothing is machine-checked beyond the clash script.
+
+### 0.5 Open, with owners
+
+1. The restatement of Lemma P_𝒞 for the coherence rule: Lemma OTS with the conjugate by p(u) ≡ p(y), and comp as (coh-β). Owner: CCB.
+2. The apex clause of §9.1, read. Owner: "Settle chapter 8's multimap judgment".
+3. (DESC-tr) Theorem 4 and `directed-classifier.md`, read. Owner: "Review the checker's new features".
+4. The check of O §§1–4. Owner: "Prove the whole kernel sound".
+5. Rule texts: "at every dimension" for (nat) and (nat-β), and "contracts" with object edges. Owner: "Make the kernel uniform in CaTT style".
+6. S105 (f) in the spec. Owner: "Rewrite the kernel summary sheet".
+
 ## 1. The target kernel, and the statement
 
 **The kernel** (S105, `invertible-cells-by-coherence.md` (**C**), `ad-hoc-primitives.md`) has:
@@ -57,11 +135,11 @@ Status in brackets is the status of the *new* argument.
 | R6a | Labels `inv`, `ps`, `mix` in signatures | goes | no labels | — |
 | R6b | FULL | replaced [argued, unchecked] | by the full image with (img) and (gen) (`full-image-and-core-draft.md`), and the core as a limit (`core-and-points-operations.md` §2C). `canonicity-descent-and-image.md` §2: Inv-typed operations are determined by O8, and the rows hold in Gl given **K1** (G commutes with Core, argued through the walking invertible disks J_k) | check of K1 |
 | R7 | BREP, INIT, positive contexts, nested sources, V_d | stays | (LIFT) at ≡: restriction is fully faithful, so pairs (lift, comparison) form a contractible space (O §3 table). This replaces `lift(i)` | — |
-| R8 | Descent: (DESC-po) and (DESC-lax), or (DESC-span) with (DESC-loc) (`descent-from-algebras.md`) | stays, componentwise [argued, unchecked] | `canonicity-descent-and-image.md` §1. The rows in Gl are componentwise: G preserves fibrations given as finite data, and the structure map is glued by level 1 (pseudo maps) after base change. The translation needs no comparison cell. Condition D1: level 1 glues pseudo maps, never lax ones | check of that note |
+| R8 | Descent: (DESC-po) and (DESC-lax), or (DESC-span) with (DESC-loc) (`descent-from-algebras.md`); the one (DESC) rule with levels for any two fibrations and both variances (§11.2) | stays, componentwise [argued, unchecked] | `canonicity-descent-and-image.md` §1. The rows in Gl are componentwise: G preserves fibrations given as finite data, and the structure map is glued by level 1 (pseudo maps) after base change. The translation needs no comparison cell. Condition D1: level 1 glues pseudo maps, never lax ones | check of that note |
 | R9a | Multimaps, shape inputs, planar substitution, (A1), (CEN) | stays | — | — |
 | R9b | (C1′), and (CONN) | goes (probably) | no wanted result uses them (`wanted-results.md`) | — |
 | R10 | (SLOT-coh) heads in Gl | stays | still conditional on G1 | — |
-| R11 | Derived formers (truncation, (T-hom-pt), (DESC-tr), opaque definitions) | simpler | derivations that used ind, comp or path become coherence instances. (T-hom-pt) is taken in its version with families, through (gen) (`wanted-results.md`; `core-and-points-operations.md` §0), so (wh) and (W) are not needed. (DESC-tr) waits with R8 | — |
+| R11 | Derived formers (truncation, (T-hom-pt), (DESC-tr), opaque definitions) | simpler | derivations that used ind, comp or path become coherence instances. (T-hom-pt) is taken in its version with families, through (gen) (`wanted-results.md`; `core-and-points-operations.md` §0), so (wh) and (W) are not needed. (DESC-tr) is derived and adds no row (§11.3); its derivation is to be ported from marks to data | — |
 | **new** | (G-abs) | goes | no wanted result needs it (`wanted-results.md`). Its last use, (T-hom-pt), goes through (gen) | — |
 | R12 | `canonicity-without-marks.md` §8 additions | mostly goes | Proposition 3 at fibration types goes (R5), and motives with `mix` go (R6a). Proposition 3 at multimap types stays: ≡ exists at every entry type, so contexts form a path category directly (O §5) | — |
 
@@ -455,6 +533,12 @@ So the (HR) squares of the slot former stop being an input. They are instances. 
 - **The unit case (⊤ counts as no input).** G preserves ⊤, and C's unit is the point. So the unit of Gl is ⊤_Gl = (⊤, ⊤, iso), and (Φ, ⊤, Φ′ ▸ C) ≃ (Φ, Φ′ ▸ C) holds in Gl componentwise. A closed term of type (⊤ ▸ ⟦Θ⟧) is a point, and it is canonical.
 - **Closed vertices, and c : X ≡ Y as an edge.** Gl interprets them componentwise. No new row.
 
+- **Cells at several vertices (stated condition, after the reading by "Settle chapter 8's multimap judgment").** When several vertices carry shapes, τ_T is a cell whose shape is the Gray tensor ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θ_m⟧. Its factors stand together after g objects, in the order of the word.
+  - *Condition:* Gl represents m adjacent shape inputs by their tensor in word order. That is, Lemma L's comparison holds for an m-fold tensor.
+  - *It holds.* Lemma L gives Gl the multimap structure at every arity, so the m-ary comparison is part of it, and no bracketing is chosen. Equivalently, iterate the binary comparison and use its associativity coherence, which the multimap structure contains.
+  - On the normal-form side, N3 reads Steiner(θ₁ ⊗ … ⊗ θ_m). Steiner's tensor is strictly associative, so the binary case iterates.
+  - No row is false.
+
 **Answer.** Beyond the present planar rows, nothing needs a new translation clause. One condition is needed: "contracts" must be defined for planar contexts with equivalences between objects as edges. **No row is false.**
 
 ### 9.3 Open
@@ -500,6 +584,10 @@ The proof in §2.3 ("Why (nat-β) is needed") works in the **coslice** under σ.
 - A second reading can no longer change nat_c(h) for a map c, since E_τ is a loop on a loop. It changes nat_θ(h) for θ a cell of dimension n − 1 between maps: whisker the (n−1)-cell nat_θ(h) with E_τ.
 - (nat-β) "one level up for cells" excludes this only if it is applied at dimension n − 1. So **(nat) and (nat-β) must be stated at every dimension of c**, and the proof of §10.2 runs at each dimension.
 - Write-in: "one level up for cells" → "at cells of every dimension, each relative to its ends". With that reading, no stray loop is left.
+- *Clarification (2026-12-23, after F1 of `kernel-combination-attack.md`).* "Every dimension" is about **the term c**: c may be a map, or a cell of any dimension and of either type (≡ or directed) between terms. **h stays a morphism of structures.** So the requirement is: (nat) and (nat-β) for terms c of every dimension along morphisms h, plus cells of type ≡ between morphisms of every dimension, which contraction handles.
+  - For a directed cell θ : c ⇒ c′ between terms, nat_θ(h) compares θ[σ] ; T(h) with S(h) ; θ[τ]. Both are whiskerings of θ by maps, so no S(k) is formed and F1 does not arise.
+  - **Directed cells k between morphisms are not needed anywhere in §10.** The stray loops (E and its higher analogues) have type ≡, and the determination lemma (§10.2) applies (nat) only along the morphism g of Σ_σ. So it is enough to state (nat) at directed k only where S and T act on them (every A to the left of X), as F1's repair (b) says.
+  - F2 of the same note is answered by §10.2. In Σ_σ the source of δ is S(A), with A in the context, so S acts on g as the identity, and no restriction along S([σ]) occurs.
 
 **Last structures.** Σ = (X, hd : X → A, tl : X → X, E : 1_X ≡ 1_X).
 - Its last structure exists: the entry E is a map X ⊗ ⟦D¹⟧ → X, whose source is linear.
@@ -542,3 +630,167 @@ P is **not** componentwise: it is not U_C. Canonicity never reads a last structu
 | The review's N1 concerns the earlier proof. The present lemma's proof is direction-free (§10.2) | "Prove the whole kernel sound", to amend N1 |
 | K2 is false (streams over ⟦D¹⟧), and it is not needed. The glued last structure is the last structure over G(U_syn) | "Prove the whole kernel sound", to amend K2 |
 | A reading of §§9–10 | a reader other than CCB |
+
+### 10.6 Targets that are not limits (2026-12-23, reading by "Review the conservativity reduction proof") [argued]
+
+*Asked by the coordinator: does §10.4 cover last structures whose target is not a `lim`, such as T(X) = ⊤ ⊔ X, or the free semilattice on X?* **Yes.** §10.4 says the fibre over G(U_syn) is presentable because colimits are computed on carriers. That gives cocompleteness only. Presentability also needs the fibre to be accessible, and that needs the C-part of the glued target to be an accessible functor of the C-part of X. This is the one missing sentence, and it holds for every target the clauses can build:
+- *The C-part of a glued former.* With the syntactic parts fixed, the C-part of a glued former is a finite limit or colimit of accessible functors of the C-parts. Colimits in the comma C ↓ G are componentwise, so ⊤ ⊔ X has C-part ⊤ ⊔ X_C. A limit has C-part the limit followed by a pullback along G. The internal hom has C-part [A_C, X_C] ×_{[A_C, G X_s]} G[A, X]_s. Core and Img have componentwise C-parts by K1.
+- *Nested μ and ν.* At a parameter P, μ is reached by a chain of length κ when the body is κ-accessible, so P ↦ μ is accessible. For ν, let π be the projection from pairs (P, structure on X over P) to P. A structure over P pushes forward along P → P′, because the targets are covariant. So π has a right adjoint R(P) = (P, ν(P)). Both categories are presentable, so R is accessible, and so is ν = carrier ∘ R.
+- *So by induction on T,* the target's C-part is accessible. The fibre is an inserter of the linear S and the accessible T over the presentable C/G(U_syn), so it is accessible and cocomplete. Hence it is presentable, and its terminal object P exists. (lift) composes a glued structure's morphism to G(V_syn) with G of the syntactic lift. That uses only the functoriality of T, so it holds at any target.
+- The same argument works in Fun(J, C) for Theorem R (`theorem-r-proof.md` §4.1, the lemma on last structures).
+
+**Result.** The item "last structures with non-lim targets in Gl" is closed at argument level. Nothing in it used a limit target. In particular my earlier caveat, that existence in Gl came from the tower and needed T to preserve ω^op-limits, was wrong: the tower is not used. ⊤ ⊔ X gives the conatural numbers, and the free semilattice gives finitely branching trees; both are covered.
+
+## 11. The rows still open: (DESC-tr), the cone shape (F), the general descent row, (full); and decidability's repairs (2026-12-23, CCB) [argued, unchecked]
+
+*Asked by the coordinator. These are the open rows of §5.4 item 4, with the full image and (full), plus a check that the finite indexes and displayed data of `decidability-new-kernel.md` change nothing.*
+
+### 11.1 Result
+
+**All four rows hold, and none adds a new input. No row is false.**
+- (full) is the only one that needs K1, and it needs nothing else.
+- Decidability's repairs P1–P6 and the displayed levels change no canonicity row.
+
+### 11.2 The general descent row: (DESC) of `descent-and-what-it-gives.md` §1
+
+**The rule.** One gluing operation along a cell c of type T ∈ {→, ≡}, with:
+- level 0, glue;
+- levels k ≥ 1 for **any** two fibrations F, F′ : Fib(S), with the cell σ : h_C ∘ tr_c(F) ≡ tr_c(F′) ∘ h_B of type ≡;
+- both variances, Fib and Fib⁻.
+
+`canonicity-descent-and-image.md` §1 treats (DESC-po) and (DESC-lax), which are the cases T = ≡ and T = →. What is new is "any two fibrations" and the cartesian variance.
+
+- **Any two fibrations.** A glued fibration over a glued S is componentwise (§1.1 there), whether or not it was produced by glue. So a level-k datum between glued F and F′ is interpreted the same way:
+  - the semantic level k in C, at the semantic components;
+  - the syntactic level-k term;
+  - a structure cell given by level k + 1 in C. It glues the cells of the pieces h_B, h_C and σ, which are invertible, since glued maps carry invertible cells.
+
+  Condition D1 is met: σ has type ≡ at both T, so only pseudo maps are glued. At T = → the transports are arbitrary maps, but σ is still ≡.
+- **The cartesian variance (corrected after Q1 of `reviews/canonicity-first-last-structures-check-2026-12-23.md`).** The componentwise argument of `canonicity-descent-and-image.md` §1.1 runs verbatim for Fib⁻, with X ↓ p in place of p ↓ X. It needs only that G preserves the lax cotensor in that orientation, which is D2 in its second form. No duality of Gl is used. The syntax is not known to be self-dual: D reverses 1-cells, so it would exchange first and last structures.
+- **Span translation.** Each level is an operation symbol with a fixed finite arity, and k is displayed. So §1.2 there applies at each k: the transition cell is one coherence instance.
+
+**Verdict: stays, componentwise.** The conditions are D1 (met, §5.3), D2 and D3.
+
+### 11.3 (DESC-tr)
+
+*2026-12-23: (DESC-tr) is now Theorem 4 of `wanted-rows-second-batch.md` §5.1 (checked), in the new kernel, from descent and first structures through `directed-classifier.md`. So there is nothing to port. The table below is about the older derivation.*
+
+(DESC-tr) is a lemma (`archive/truncation-descent-derivation.md`, checked). Its derivation uses:
+- finite descent over groupoid bases;
+- INIT with one sort over ℕ;
+- finite limits;
+- the relative filler of `trunc n`;
+- the core rules (CORE-uni), (CORE-cons), (CORE-grpd);
+- (GRPD-intro-rel), (O-colim), and fibrewise homs over ℕ.
+
+So in the new kernel it is a **derived term, and adds no row**, once its derivation is restated without labels. Each ingredient is a row above:
+
+| Used in the derivation | In the new kernel | Its row |
+|---|---|---|
+| DESC at μ = all over groupoid bases | (DESC) at T = ≡, composed over the finite colimits it builds | §11.2 |
+| INIT over ℕ, sources with cotensors X^S_ℕ | first structure, covariant sources | R7, §10 |
+| the cell r marked `inv` | an entry r of type ≡ (S105 (f)) | as K1 |
+| (CORE-uni), (CORE-cons), (CORE-grpd) | derived from the core as a last structure (`canonicity-descent-and-image.md` §2, FI §1) | R6b, K1 |
+| relative filler of `trunc n`, (GRPD-intro-rel) | displayed data (decidability P4) | §11.6 |
+
+**Verdict: goes as a row.** It is derived, so its glued value is the value of its derivation.
+- The port of the derivation from marks to data is not needed, unless the reading of `directed-classifier.md` or of Theorem 4 finds a gap. Owner then: "Verify the repaired inner interchange proof".
+- The port does not touch canonicity, unless some step there turns out to need a mark that has no datum. None of the steps does: r's mark is a ≡-entry, and the `trunc n` filler is a datum.
+
+### 11.4 The cone shape (F): entries with source W ×_G A over a groupoid G
+
+This is a linear source in §2.3's grammar (S ×_G K over a groupoid G).
+- **Span translation:** §8. S acts on maps of apexes by pullback functoriality, and the transitions are β and u(θ) cells. That they are ≡-cells relies on (B2).
+- **The row in Gl.** The limit with such an entry is a last structure with a linear source. G need not preserve it: this is a dependent product over G, and global sections do not preserve exponentials, for the same reason as K2 (§10.4). So it is not componentwise. Its glued value is the last structure over G(U_syn) (§10.4), which exists by presentability, with W ×_G A computed componentwise because G preserves pullbacks. The `grpd_1` datum of G is displayed (P3) and componentwise.
+- **The varying tests of FI §4** (loci over Core(L) with shape (F)) are limits of this shape, so they have glued values. (img) and (gen) do not need them to be componentwise: their rows rest on K1 at the walking invertible disks J_k only (`canonicity-descent-and-image.md` §2.2).
+
+**Verdict: holds, not componentwise, and no new input.**
+
+### 11.5 The full image with (full) (`decidability-new-kernel.md` §5)
+
+(full) is two operation symbols, Inv(k) → Inv(h) and back, with a fixed arity. Each entry has a componentwise row in Gl:
+- p, g, k, and the cell Core(p) ∘ k ≡ ⟨g⟩: maps and a ≡-cell;
+- Inv(c_p) and Inv(G → G ×_{Core L} G): c_p is a fixed limit term, and the diagonal involves Core, which is componentwise by **K1**;
+- Img(g): a first structure, so componentwise;
+- h := rec at the model built from p, k and Inv(c_p): a rec;
+- the `grpd_1` datum of G, displayed by P6.
+
+**The operation in Gl** has:
+- a semantic component: (full) in C;
+- a syntactic component: the (full) term;
+- a structure cell. Both results have type Inv(–), so the cell is determined by O8 (`canonicity-descent-and-image.md` Lemma 2.1, through (eqv) with two inverses). Nothing has to be chosen.
+
+The span translation is a coherence instance at invertible transitions (fixed arity, §1.2 there). (img) and (gen) are (full) at fixed arguments, so their rows are instances.
+
+**Verdict: holds, given K1.** This is the row R6b, now with (full) in place of the separate (img) and (gen).
+
+### 11.6 Decidability's finite indexes and displayed data change nothing
+
+Each repair of `decidability-new-kernel.md` §8 turns a premise the checker would have to find into an argument of the term. For canonicity:
+- **A displayed argument is a term of a type that already has a row.** So the rule's interpretation in Gl is the same, with the argument's glued value passed along. No row changes.
+- **Different displayed choices give different closed terms of the same type.** Examples are two contraction lists for one pattern (P1), or two `grpd_1` data (P3, P6). Canonicity is a statement up to ≡, and both terms have glued values, so nothing is affected. Where the choices lie in a contractible space, such as contraction lists, the two terms are also joined by a coherence. Where they need not, such as two `grpd_1` data for one object, the terms may differ, and the theorem never claims otherwise.
+- **P1's order condition** (Γ₀ ⊢ in the inherited order) accepts fewer terms. Canonicity's witnesses must still be formable:
+  - The CaTT terms v of parts 2–3 are plain coherences over pasting contexts, which P1 does not affect.
+  - Lemma 1 (paths are terms) uses the general form only at contractions that the elaborator writes, and it can choose an order that works.
+
+  So no witness is lost.
+- **P2 with (nat).** The naturality cell inside a morphism type is an instance of (nat). It has a glued value by §10.
+- **Levels k displayed, one symbol per k** (finite indexes). Each row is per symbol, and §11.2 is uniform in k. A finite index adds nothing.
+
+**Verdict: no change.**
+
+### 11.7 Table updates
+
+| Row | New verdict |
+|---|---|
+| R8 descent | stays, componentwise, for the one (DESC) rule: levels for any two fibrations and both variances (§11.2) |
+| R11 (DESC-tr) | goes as a row (derived). Its derivation must be ported from marks to data (§11.3) |
+| (F) | holds, not componentwise, through the last-structure row (§11.4) |
+| R6b | (full), given K1 (§11.5) |
+| decidability P1–P6 | no change (§11.6) |
+
+**What canonicity for the new kernel rests on now:**
+- K1, read in §5.3;
+- S105 (f), signatures with ≡-entries;
+- the gluing over the inductive C;
+- (B2);
+- a reading of §§9–11.
+
+### 11.8 Open
+
+| Item | Owner |
+|---|---|
+| ~~Port of the (DESC-tr) derivation from marks to data~~ replaced by `wanted-rows-second-batch.md` §5.1 | reading: "Review the checker's new features" |
+| A reading of §11 | a reader other than CCB |
+
+## 12. Last structures whose targets are not `lim`, in the gluing (2026-12-23, CCB) [read and argued]
+
+*This is a reading of the end of `ad-hoc-primitives.md` §2.3, check item 4 ("Targets that are not `lim`"). It was the one unread part of the first-or-last rule.*
+
+**Verdict: it holds.** The construction of §§9.1 and 10.4 works for every covariant target, not only `lim` ones.
+- *Example.* The conaturals: X with pred : X → ⊤ ⊔ X.
+- *Why.* The gluing never uses the tower. It needs only a comparison T_C(G X) → G(T X) **in this direction**, and that comparison exists for every covariant expression T.
+
+**The comparison, clause by clause.** Each clause gives a canonical map T_C(G X) → G(T X), natural in X:
+- *a limit:* G preserves limits, so the map is an equivalence;
+- *a colimit, such as ⊔:* colim G(T_i X) → G(colim T_i X), from the universal property of the colimit in C applied to G of the injections. It always exists, and is not invertible: G(⊤ ⊔ ⊤) has more than the two closed points, until canonicity is proved;
+- *a linear expression* (⊗, ×, ×_G, |–|): Lemma L's lax comparison, G preserving the limits, or rec out of |G X|;
+- *nesting:* compose the maps.
+
+The note says the comparison exists "for initial models by initiality". That is the colimit case. The direction is the one the glued structure needs.
+
+**The glued target.** T_Gl(X) := (T_C(X_C), T(X_syn), T_C(x) ; comparison). This is T computed in Gl, because colimits in the comma C ↓ G are componentwise, and limits are componentwise since G preserves them. A glued structure is σ_C, σ_syn and an invertible compatibility cell through T_Gl.
+
+**The glued last structure** is (P, U_syn, x), with P the last C-structure over G(U_syn) (§10.4). It exists when that category of structures is presentable, and it is:
+- colimits are computed on carriers, since the sources are linear and the slice computes colimits in C;
+- T_C is accessible, since it is built from finite limits, colimits and linear expressions.
+
+So by the review's simplification, the terminal object exists. Terminality is checked as in the review's §2.
+
+**Observations.** Let s : ⊤ → coℕ be a closed conatural. Its glued value is a point of P, so pred ∘ s has a C-part in ⊤ ⊔ P. That C-part is one of the two summands, and through the comparison it lies over G(inl) or G(inr) of a syntactic term.
+- So the theorem's reading gives, at each step, a decision "zero or successor", which is canonical. ⊤ ⊔ ⊤ is not a free shape, so the theorem of §0.2 does not claim this, but the same read-off gives it.
+- Finite observations into free shapes are canonical, as in §9.1.
+
+**What it does not give.** There is no claim that a closed conatural is ≡ to a numeral or to ∞. Canonicity speaks of finite observations only.
+
+**Close.** The item in `ad-hoc-primitives.md` §2.3 check item 4 for targets that are not `lim` is read, and it holds, with the comparison in the lax direction as above.

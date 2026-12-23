@@ -1,5 +1,7 @@
 # When do initial algebras give full sub-objects on a set of points?
 
+*Withdrawn 2026-12-23, never sent. If FULL is replaced by the full image with the operation (img) (`full-by-image.md`), this question only asks whether (img) is redundant. Kept as a low-priority ledger row (E32). See `reviews/full-by-image-check-2026-12-23.md`.*
+
 ## 1. Setting
 
 **Conventions.**

@@ -37,7 +37,7 @@ Status in brackets is the status of the *new* argument.
 | F3 | (G-pres′), Gl fibrantly presented | stays | — | — |
 | F4 | Theorem R, relative form in Gl^J | stays | the rows it is applied to change (§2.2) | — |
 | F5 | No right maps (Gl = C ↓ G) | stays | — | — |
-| T1 | Span translation t^J of every former | simpler [argued, unchecked] | (coh-β) is in the rule (PR 2845). `coh-beta-span-translation.md`: the vertex clause is the rule at each vertex. The transition cell is derived ind over the cylinder context, with base (coh-β) · HR_pattern · (coh-β)⁻¹, and the cylinder contracts in solved form. (coh-β) translates to comp of that ind. Circle case: ℓ ≡ ω (Prop. 1.1). Those of refl, ind and comp go | check of that note (§4 there) |
+| T1 | Span translation t^J of every former | simpler [read, argument level] | `coh-beta-span-translation.md`. At each vertex the translation is the rule itself. The transition cell is derived ind over the cylinder context. Its base is (coh-β) · HR_pattern · (coh-β)⁻¹, together with the ends' comparisons (R1). The cylinder contracts by solving for τ_y at every J, including directed J (R2). (coh-β) translates to comp of that ind. Circle case: ℓ ≡ ω. Read in §5.2, with R1 and R2 written in (§5 there) | — |
 | T2 | (HR) cells (`hr-without-a-rule.md` §§2.2–2.6) | simpler | they are built from coherence heads and (CYL-ind) with comp. comp becomes an instance of (coh-β), and (CYL-ind) an instance of (coh). W-1 and W-2 are still to write in | "Settle chapter 8's multimap judgment" |
 | T3 | (CYL-ind) row at motives with (SLOT-coh) heads (S102) | goes | replaced by the row of (coh) at those motives: O §3 Lemma 4, in its planar case over the (SLOT-coh) row. That planar case still rests on G1 | CCB, as part of the planar case of Lemma 4 |
 
@@ -53,9 +53,9 @@ Status in brackets is the status of the *new* argument.
 | **new** | (coh-β) | [argued] | O §3 step 3. Without it, closed loops of the circle are undetermined (O Prop. 1) | rule: "Rebuild invertible cells in CaTT style"; check: of O |
 | R5 | Fibration types, (fib), πᵢ, inst, (FIB-coind), §56 | goes | K §5 and §56 drop out, and nothing coinductive is left (O §5) | — |
 | R6a | Labels `inv`, `ps`, `mix` in signatures | goes | no labels | — |
-| R6b | FULL | simpler [proposal] | replaced by the full image with (img) and (gen) (`full-by-image.md`, `core-and-points-operations.md` §2A; §§1–2A checked). The row is the row of initial models (Img(g) is a μ), plus the rows of two operations. Open: that Img adds no objects in the gluing | "Rebuild invertible cells in CaTT style" |
+| R6b | FULL | replaced [argued, unchecked] | by the full image with (img) and (gen) (`full-image-and-core-draft.md`), and the core as a limit (`core-and-points-operations.md` §2C). `canonicity-descent-and-image.md` §2: Inv-typed operations are determined by O8, and the rows hold in Gl given **K1** (G commutes with Core, argued through the walking invertible disks J_k) | check of K1 |
 | R7 | BREP, INIT, positive contexts, nested sources, V_d | stays | (LIFT) at ≡: restriction is fully faithful, so pairs (lift, comparison) form a contractible space (O §3 table). This replaces `lift(i)` | — |
-| R8 | DESC, Desc^μ, glue^μ, (LOC-fib), Fib(X) | **waits** for finite transport data (S105 (e)) | a rule that takes a fibration as input needs finite data (E, p, α) to make p a cocartesian fibration, in C and in the gluing. If those rules go, the row goes | "Settle the kernel mark judgment" |
+| R8 | Descent: (DESC-po) and (DESC-lax), or (DESC-span) with (DESC-loc) (`descent-from-algebras.md`) | stays, componentwise [argued, unchecked] | `canonicity-descent-and-image.md` §1. The rows in Gl are componentwise: G preserves fibrations given as finite data, and the structure map is glued by level 1 (pseudo maps) after base change. The translation needs no comparison cell. Condition D1: level 1 glues pseudo maps, never lax ones | check of that note |
 | R9a | Multimaps, shape inputs, planar substitution, (A1), (CEN) | stays | — | — |
 | R9b | (C1′), and (CONN) | goes (probably) | no wanted result uses them (`wanted-results.md`) | — |
 | R10 | (SLOT-coh) heads in Gl | stays | still conditional on G1 | — |
@@ -75,7 +75,7 @@ Status in brackets is the status of the *new* argument.
 | — §10.13 | Lemma OTS as the definition of c | stays | it is the one statement left that is not about composites | under reading by "Prove the whole kernel sound" |
 | — row 5 | F(c⁻¹) against F(c)⁻¹ | simpler | a plain coherence for a slot action. For other F, as now | — |
 | — item 8 | Cylinder actions ((CYL-ind) instances) in 𝒞 | goes | coherence instances. 𝒞 gets the plain form, the general form at 𝒞-types, and (coh-β) | "Prove the whole kernel sound" (owner of `probe-fragment.md`) |
-| — script | `scripts/lemma-p/critical_pairs.py --coh-beta` | done | 160 pairs: 146 join, 12 interchanges, 2 open (associativity). The transport pairs are gone (`coh-beta-span-translation.md` §3) | — |
+| — script | `scripts/lemma-p/critical_pairs.py --coh-beta --assoc` | done | 229 pairs: 217 join, 12 interchanges, **0 open** (`canonicity-descent-and-image.md` §3) | — |
 | — rest | N1–N7, Q1, Q3, Q4, the fragment's rows, RC, Campion's site | stays | the step cells have type ≡. Nothing else changes | — |
 
 ## 3. What can be said today
@@ -83,10 +83,10 @@ Status in brackets is the status of the *new* argument.
 - **For today's kernel without marks:** see S104. Lemma P_𝒞 has been argued and read in every part. Only §10.13, the order of recursion, is still being read.
 - **For the target kernel:** no row is settled yet. Every "goes" or "simpler" verdict rests on O, which is argued and unchecked.
 - **The rows that wait on an unsettled rule (updated 2026-12-23):**
-  - (coh-β) is now in the rule. T1 is argued in `coh-beta-span-translation.md`, unchecked. The script is done.
+  - (coh-β) is now in the rule. T1 is argued in `coh-beta-span-translation.md`, and read (§5.2): right, with R1 and R2 to write in. The script is done.
   - FULL goes to (img) and (gen), and (G-abs) and (T-hom-pt) go through (gen). Both are proposals.
   - (CONN) and (C1′) probably go.
-  - Still waiting: R8 and (DESC-tr), on finite transport data, if descent stays at all.
+  - Descent (R8) is argued in `canonicity-descent-and-image.md` §1. (DESC-tr) stays open.
 
 - **Everything else either stays, or gets simpler with its replacement argued in O.**
 
@@ -167,3 +167,102 @@ Choose the leg relative to the legs of A's ends, as a general coh whose type nam
 **E1 (to state).** Point 2's contractibility is an *equivalence of contexts* followed by a contraction. It is not a literal contraction, because l : s ; |refl| ≡ 1 has a composite on both sides. The fibrewise argument needs only contractibility up to equivalence of contexts (K Prop. 3, contexts form a path category). But §4 says "contracts by (E)", and it should name the equivalence (s, l) ↦ (s, u⁻¹ · l), with u the unit coherence, and its two composites.
 
 **Verdict.** Right at argument level, given E1. Adopt S3′ (two inverses), as §4 recommends. Then the row "(eqv) in 𝒞" uses the derived η as its leg, and part 3 of the statement holds at closed eqv-terms. Those two rows no longer wait on an η rule. They rest on this argument, which has now been read once, by CCB.
+
+### 5.2 Reading of `coh-beta-span-translation.md` (row T1) (2026-12-23, "Prove the whole kernel sound") [read, argument level]
+
+**Verdict: the circle case is right, and the general clause is right after two repairs, one of them to §2.4.** I found no obstruction to T1.
+
+**§1, the circle. Right.** q ≡ c over Δ is derived ind with base β: the contracted motive is q[a, refl] ≡ refl_a, which is β's type. So ℓ = q[a, ω] ≡ ω. *Note on naming.* O's own loop, the one its Proposition 1 refutes, is q[a, refl], since its translations send it to refl and to ω. With (coh-β) that one is ≡ refl = ω⁰ directly. Both closed loops are determined, so O's counterexample is closed in both readings. The translation of ℓ, and its κ_ℓ ∈ D at a constant point, are right.
+
+**§2.1, solved form. Right for invertible transitions.** The three contraction steps are valid instances of (E). The last step contracts the cell variable c_{r′} against s_c, which (E) allows, since B may be any type. Two additions:
+- **R1 (literal base type).** HR(A)[κ^{r→r′}] has as its sides the transitions of A's *ends*. When the ends are themselves general instances, those transitions are ind(base′) at κ, which is not literally base′. So the base β_r · HR_pat · β_{r′}⁻¹ has the right boundary only if the composite also takes, as arguments, the comparisons comp = (coh-β) of the ends' ind instances, one dimension down. With them, "formed by `coh` with HR(A)'s ends as its boundary" is literal. Without them it is not. The recursion is on the dimension of A's ends, and it terminates.
+- **B5 points.** The (B5) transitions come as ordinary squares. Turning them into solved form is an equivalence of contexts that moves invertible cells across, of the same kind as E1 in §4. Its cell is a coherence with invertible arguments, so it lies in D, and κ_γ stays in D after composing with it. That answers the first check asked for in §2.1.
+
+**R2 (§2.4, directed J): wrong as written, with a repair.** Along a directed edge of J, the transition τ_y is a directed cell, so τ_u⁻¹ in s_c does not exist. "(B2) transitions are still invertible" holds for the transitions of the invertible data, not for directed edges.
+*Repair, which is uniform and also works for invertible J.* Do not solve for c_{r′}. Contract each copy by its own cell, (y_r, c_r) and (y_{r′}, c_{r′}). Then **solve for the transition of y**: s : τ_y ≡ |c_r|⁻¹ ; τ_u ; |c_{r′}|, with τ_y a variable on the left. That is again an instance of (E), at the cell type of τ_y, and it inverts only the c's, which are always invertible. After contraction τ_y becomes τ_u, up to units. I recommend this form in place of §2.1's at every J. Then §2.4 needs no separate argument, and the (B5) conversion is the same equivalence of contexts.
+
+**§2.2 and §2.3. Right.** The contracted HR type x ≡ conj(refl_s, x, refl_t) is a pure pattern whose ends have equal values. The transition of β is comp of the ind instance, which is again (coh-β), followed by units. So the translation is closed under its own clauses.
+
+**§3, the script.** I did not rerun it. The reported change from 4 open pairs to 2 matches O §4's prediction.
+
+| Item | Owner |
+|---|---|
+| R1 (the base takes the ends' comparisons) and R2 (solve for τ_y, at every J) written into `coh-beta-span-translation.md` | CCB |
+
+## 6. Canonicity without the binder ∀Δ.Φ (2026-12-23, CCB) [argued, unchecked]
+
+*Asked by the coordinator. The form is `rules-from-wanted-results.md` §4.1 with `ad-hoc-primitives.md` §2.2. Limits and initial models remain, each with a universal structure, existence and uniqueness, and with no term over a variable model. β for an open term, rec_σ ∘ c[μΔ, η] ≡ c[σ], is no longer a rule. The form is being checked by "Prove SUB's binder laws".*
+
+### 6.1 The direct argument
+
+The gluing is the same, Gl = C ↓ G with G = E_D(⊤, –), with no right maps. But every rule is now a rule about **closed data and a substitution**, so each one is interpreted in Gl itself. There are no cubes Gl^J, no Theorem R, and no span translation.
+
+| Rule | Its row in Gl | Rests on |
+|---|---|---|
+| (coh), plain and general, and (coh-β) | O §3: Δ → Γ₀ is an equivalence in the gluing, by the clause for ≡ | K §§1–2, O §3 |
+| t ≡ u; (eqv) with two inverses | K §§1–2; §§4–5 here | — |
+| Limits: ∀Φ, π, Λc, β, u(θ) | componentwise: G preserves limits, so (∀Φ_C, ∀Φ_syn, induced) has the universal structure. Existence and uniqueness are componentwise, since every premise is over Γ | G preserves limits, the lax cotensor included |
+| Initial models: μΔ, η, rec_σ, rec's cell, uniqueness | semantic μ in C, syntactic μΔ, and the structure map rec_C into G(μΔ_syn), which carries a C-model of Δ through G(η). Uniqueness is componentwise | **Lemma L**, if Δ has entries that are multimaps or tensors. Otherwise only that G preserves limits |
+| Multimaps, ⊗, I, residuals, planar composites, (SLOT-coh) | Gl carries the slot structure | **Lemma L ⇐ Lemma P_𝒞(Π)**, with Step 1′ (§6.2) |
+| (CEN) | componentwise | as now |
+| Descent | `canonicity-descent-and-image.md` §1 | D1 |
+| Core, Img, (img), (gen) | `canonicity-descent-and-image.md` §2 | K1 |
+
+**The free shapes and the read-off are unchanged.**
+- ⟦Θ⟧ is an initial model, so its glued value (P, ⟦Θ⟧, e_P) comes from the μ row.
+- Parts 2–3 of §1 are read off by fullness at probe objects and Lemma 1 (K §7).
+- Part 1, C5⁺, is the same comparison.
+
+### 6.2 Lemma P without the binder: Step 1′
+
+Lemma P_𝒞 used BREP's Λ twice:
+- at the probe context P_θ⃗ = (X, f), in Step 1 (§9.2 of `syn-pair-algebraic-gluing.md`, second reading L1: "Λ with a list apex");
+- at (Π; a⃗), in Lemma P_𝒞(Π) (`probe-fragment.md` §5).
+
+Both are uses of β at open terms. Replace them as follows.
+- **The maps stay.** t ↦ t[⊗⟦θ⃗⟧, m] is substitution. rec_f : ⊗⟦θ⃗⟧ → X exists over P_θ⃗, because its premise f is over Γ = P_θ⃗. So it is an instance of the new rule, not a term over a variable model.
+- **What is lost is the comparison** rec_f ∘ t[⊗⟦θ⃗⟧, m] ≅ t for all t at once. Prove it for the fragment only:
+
+> **Step 1′.** For every 𝒞-term t over P_θ⃗ (resp. over (Π; a⃗)), there is an `inv` 𝒞-cell ν_t : rec_f ∘ t[⊗⟦θ⃗⟧, m] ≅ t, chosen relative to the ν's of t's boundary.
+
+*Proof, by induction on t.*
+- *At f:* rec_f ∘ m ≡ f, which is rec's own cell, from closed data.
+- *At a former F of 𝒞:* rec_f ∘ F(a⃗[m]) ≅ F(rec_f ∘ a⃗[m]) ≅ F(a⃗), the second step by the ν of the arguments. The first step is F's naturality under postcomposition with a map:
+  - for `coh` and the (SLOT-coh) heads: functoriality and the heads' naturality instances;
+  - for the cut, the residuals, lim and the shape-pair row: the row's uniqueness at closed data, which stays;
+  - for (CEN) and (DES): their cells.
+- *Relative choice:* as in §10.13, where the boundary/substitution lemma L1 makes ν literal on boundaries.
+
+This is `binder-representability.md` Prop. B.3, "for each particular term", made uniform over the explicit fragment 𝒞. It needs no rule beyond the rows of 𝒞. ∎
+
+**With Step 1′ in place of Step 1, the rest of Lemma P_𝒞 is unchanged:**
+- `probe-fragment.md` §§1–5, with "BREP's Λ at (X, f) and (Π; a⃗)" replaced by rec and Step 1′;
+- the normalization §§10–10.14.
+
+The reduction of P_𝒞(Π) to P_𝒞 is then rec at the initial model of the positive context (Π; a⃗), with Step 1′.
+
+### 6.3 What is still needed, and what goes
+
+| Part of the current proof | Without the binder |
+|---|---|
+| Theorem R, relative form in Gl^J (F4) | **goes.** It existed for β at open terms |
+| Gl^J, cubes □_Λ, cube diagrams in (G-pres′) (F3) | **goes.** F3 reduces to Gl being presented, with evaluation a fibration |
+| The span translation t^J (T1), with `coh-beta-span-translation.md` | **goes as an input.** It stays as a method of proof (`rules-from-wanted-results.md` §4.1, last line) |
+| (HR) cells (T2), and (SLOT-coh⊗) admissibility through Claim H | **goes as an input.** It served only the span translation |
+| S102, the (CYL-ind) row at slot heads (T3) | **goes** (it was going already, by the coherence rule) |
+| Closed-binder comparison cells, (REIDX), BREP-β rows (R7 in part) | **go.** They exist because of the binder |
+| BREP's Λ in 𝒞 (N6 of the normalization check) | **replaced** by rec and Step 1′ |
+| Lemma P_𝒞 and P_𝒞(Π), §§10–10.14, `probe-fragment.md` | **stays**, with Step 1′ |
+| Lemma L, (Syn-Pair) clause 1 | **stays**, if multimaps stay. It is needed for Gl to carry the slot structure, and for μ with multimap entries |
+| The rows of limits and initial models | **simpler:** componentwise, closed data only |
+| (coh), (coh-β), ≡, (eqv) | stay, as in §§2, 4–5 |
+| Descent (D1), core and image (K1) | stay, as in `canonicity-descent-and-image.md` |
+| The critical-pair script | stays as evidence for §10's clash list. It never used the binder |
+
+**So the shorter argument is:** componentwise rows in Gl for every rule, Lemma L for the multimap structure, and the read-off at free shapes. Its only non-routine input is Lemma P_𝒞(Π), which is checked at argument level for the present kernel, plus Step 1′, which is new.
+
+### 6.4 To check
+
+1. **Step 1′**, especially the cut and residual cases, where naturality under rec_f is the row's uniqueness. It must be applied to a non-closed W (here P_θ⃗), which the new rule allows because every premise is over Γ.
+2. **The μ row for signatures with multimap entries.** It uses Lemma L in Gl. Lemma L uses P_𝒞(Π), which uses μ of positive contexts in the *syntax* only. So there is no circle, but the order should be stated.
+3. **That no derived rule uses β at an open term.** This is `ad-hoc-primitives.md` §2.2's search by rule names, with its stated risk.

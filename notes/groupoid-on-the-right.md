@@ -1,0 +1,124 @@
+# A groupoid on the right commutes with everything
+
+*2026-12-23, ledger S106 (c). By "Verify the repaired inner interchange proof", at the coordinator's request. Argument level, **unchecked**. I = ⟦D¹⟧. U and C are groupoids in the sense of the datum: the constant map C → [I, C] is an equivalence, where maps W → [I, C] are maps W ⊗ I → C. So the datum speaks about an arrow in the last slot only. I\C is the other object: maps W → I\C are maps I ⊗ W → C. "≡" is a cell of type ≡.*
+
+## 0. Outcome
+
+> **Theorem A.** Let C be a groupoid. Then the constant map C → I\C is an equivalence. (Lemma A1.)
+>
+> **Corollary B.** Every cell (Z, ⟦Dʲ⟧, W ▸ C), j ≥ 1, into a groupoid C is constant along ⟦Dʲ⟧, up to ≡. So C/A is a groupoid for every A, like A\C.
+>
+> **Theorem C.** Let K be a groupoid. Then every t : (W, K ▸ Z) has invertible mixed cells. With (C1′), W ⊗ K → W × K is an equivalence. In particular ⟦D¹⟧ ⊗ K ≃ ⟦D¹⟧ × K. This is (cen).
+
+So both open items close: the source clause of `mix` with the groupoid on the right, and Lemma A1 in the inner position. **(cen) is not needed as a rule.** No test at a point is used, and no (G-abs), (W) or Lemma GM.
+
+*Inputs.* (COLL′) and (coll), which rest on (DESC-lax), (DESC-po), (gen) and (img); that the end fibres of an object over I preserve pushouts; and (eqv). Theorem C also uses (C1′) for its second sentence.
+
+*The idea.* A map I ⊗ U → C is an arrow of the function object C/U. The groupoid C does not say directly that this arrow is constant, because U stands on the wrong side. But it does let us write down an inverse of the arrow, since I ⊗ U is glued from its two ends and its crossing arrows. An arrow with inverses is constant, by (eqv). So completeness of C/U does the work that a point of U did before.
+
+## 1. The ends of I ⊗ U
+
+Let T := I ⊗ U, over I by the projection, with ends i₀, i₁ : U → T and pr : T → U. Let T₀, T₁ be the fibres over 0 and 1. The ends land in them: i_j : U → T_j, and pr ∘ i_j ≡ 1.
+
+> **Lemma 1.** i₁ : U → T₁ and i₀ : U → T₀ are equivalences. (U can be any object here.)
+
+*Proof.* Let [2] := I ⊔_⊤ I, with vertices 0, 1, 2. Since – ⊗ U preserves colimits, [2] ⊗ U is T ⊔_U T, glued along the end 1 of the first copy and the end 0 of the second. Let
+- δ : I → [2] be the composite arrow 0 → 2;
+- σ : [2] → I send 0 ↦ 0 and 1, 2 ↦ 1, so it is constant on the second copy;
+- χ : [2] → I send 0, 1 ↦ 0 and 2 ↦ 1.
+
+Then σ δ ≡ 1 and χ δ ≡ 1.
+
+1. View [2] ⊗ U over I by χ, and take the fibre over 1. Fibres over an end preserve the pushout. The first copy and the middle U lie over 0, so they contribute ∅. The second copy contributes T₁. So the fibre is T₁, included through the second copy.
+2. δ ⊗ U is a map over I, from T to ([2] ⊗ U, χ). On fibres over 1 it is a map φ : T₁ → T₁.
+3. On the second copy, σ ⊗ U is T → U → T, that is, i₁ ∘ pr. So on T₁ the equation (σ ⊗ U)(δ ⊗ U) ≡ 1 reads i₁ ∘ pr ∘ φ ≡ 1, as maps to T. T₁ → T is monic, because the end 1 of I is, so this holds as maps to T₁.
+4. So i₁ has the right inverse pr ∘ φ and the left inverse pr. The end 0 is dual. ∎
+
+## 2. Maps from I ⊗ U to a groupoid
+
+Let H be the object of crossing arrows of T: H := U ×_T [I, T] ×_T U, by Lemma 1. It has s, t : H → U and a universal arrow λ : H ⊗ I → T from i₀ s to i₁ t.
+
+By (COLL′), T is the collage K(H): the pushout of U ⊔ U and H ⊗ I along the ends of H ⊗ I, in which certain cells already present are inverted (`collage-rule.md` §4). Let C be a groupoid. Every cell H ⊗ I → C is constant along I, and everything is inverted in C already. So:
+
+> **(1)** A map T → C is the same as a triple (f, g : U → C, β : f s ≡ g t over H). Cells of type ≡ between two such maps are given in the same way, at every level.
+
+U is a groupoid too, so pr ∘ λ : H ⊗ I → U is a cell **p : s ≡ t**. The map f ∘ pr is the triple (f, f, f p).
+
+*Composites.* Let x, y : V → H be crossing arrows of the first and the second copy of T in [2] ⊗ U with t x ≡ s y by a cell m. Their composite is a crossing arrow of [2] ⊗ U over 0 → 2.
+
+> **(2)** All crossing arrows of [2] ⊗ U over 0 → 2 are such composites: the object of them is H ×_U H, formed with t and s.
+
+*Proof.* This is (coll) for the pushout T ⊔_U T, over I by χ′ : 0 ↦ 0 and 1, 2 ↦ 1. The object V ⊗ I of its §1 is collapsed onto V already, because its arrows lie in the groupoid U. So L = H ×_U (i₀ ↓ T). Restrict the target to the end of the second copy. ∎
+
+## 3. Splitting an arrow
+
+By (2), δ ⊗ U sends the universal crossing arrow h of T to a composite of h′ and h″, with m : t h′ ≡ s h″. All are maps out of H.
+
+> **Lemma 2.** There is a cell e : h′ ≡ h″ of maps H → H with s(e) = m ∘ p_{h′} and t(e) = p_{h″} ∘ m.
+
+*Proof.* A cell k of U from t h to a point v gives a crossing arrow k · h ≡ h, by contraction of k. The cell k · h ≡ h is refl under s and k under t. The same holds on the other side.
+- Apply σ ⊗ U. It fixes the first copy and sends the second copy by i₁ ∘ pr. So h ≡ (p_{h″} ∘ m) · h′. This gives e₁ : h′ ≡ h with s(e₁) = refl and t(e₁) = p_{h″} ∘ m.
+- Apply χ ⊗ U. It fixes the second copy and sends the first by i₀ ∘ pr. So h ≡ h″ · (m ∘ p_{h′}). This gives e₂ : h ≡ h″ with s(e₂) = m ∘ p_{h′} and t(e₂) = refl.
+
+Put e := e₂ ∘ e₁. ∎
+
+## 4. Proof of Theorem A
+
+> **Proposition 3.** Let U and C be groupoids and c : I ⊗ U → C a map, with f := c i₀. Then c ≡ f ∘ pr, by a cell that is refl at the end 0.
+
+*Proof.*
+1. By (1), c is a triple (f, g, β). Define γ : f s ≡ g s as β followed by the inverse of g p. So β = g p ∘ γ.
+2. *The reversed arrow.* Let c⁻ : T → C be the triple (g, f, β⁻), with β⁻ := f p ∘ γ⁻¹ : g s ≡ f t. This is a map by (1). No condition has to be checked, since H is an arbitrary object with two maps to U.
+3. *The composite of c and c⁻.* The maps c and c⁻ agree at the middle U, so they give T ⊔_U T → C, that is, [2] ⊗ U → C. Restrict it along δ. This is the composite arrow in C/U. Its ends are f and f. On h it is, by §3,
+
+       β⁻(h″) ∘ g(m) ∘ β(h′)  =  f(p_{h″}) ∘ γ(h″)⁻¹ ∘ g(m ∘ p_{h′}) ∘ γ(h′).
+
+   By naturality of γ along e, γ(h″)⁻¹ ∘ g(s e) ∘ γ(h′) ≡ f(s e). By Lemma 2, s e = m ∘ p_{h′}. So the value is
+
+       f(p_{h″}) ∘ f(m) ∘ f(p_{h′}).
+
+   This is f applied to the image of h under pr. So the composite is the triple of f ∘ pr. By (1) it is ≡ f ∘ pr, which is the identity arrow of f in C/U.
+4. *The other composite,* c after c⁻, is ≡ g ∘ pr by the same computation. β is g p ∘ γ and β⁻ is f p ∘ γ⁻¹, so the two play the same role with f and g exchanged.
+5. So c, read as an arrow f → g of C/U, that is, as a cell between maps ⊤ → C/U, has a left and a right inverse. This is an element of Inv(c). By (eqv) c is the arrow of a cell f ≡ g. Contract that cell: c is joined to the identity arrow of f, which is f ∘ pr. ∎
+
+*Theorem A.* An arrow of I\C in the last slot is a map I ⊗ V ⊗ I → C, so I ⊗ V → [I, C] ≃ C. So [I, I\C] ≃ I\C, and U := I\C is a groupoid. Apply Proposition 3 to the evaluation c : I ⊗ (I\C) → C. Transposed, it says that the identity of I\C is ≡ to "source, then constant". The other composite, C → I\C → C, is the identity. ∎
+
+## 5. The other statements
+
+*Corollary B.*
+- *j = 1.* Z\C is a groupoid by the argument just given, with Z in place of I. A cell (Z, I, W ▸ C) is a map I ⊗ W → Z\C, that is, W → I\(Z\C) ≃ Z\C. So it is constant along I. This answers the correction in `core-and-points-operations.md` §2A: Z\C is known to be a groupoid on one side only, and Theorem A needs only that side.
+- *j ≥ 2.* ⟦Dʲ⟧ is ⟦Dʲ⁻¹⟧ ⊗ I with its two ends ⟦Dʲ⁻¹⟧ collapsed to points. So a map ⟦Dʲ⟧ ⊗ W → C′, with C′ := Z\C, is a map ⟦Dʲ⁻¹⟧ ⊗ I ⊗ W → C′ with factorisations of its ends through W. By the case j = 1 it is a map ⟦Dʲ⁻¹⟧ ⊗ W → C′ with two such factorisations. By induction such a factorisation exists and is unique. So this is a map W → C′.
+- *C/A.* Maps V ⊗ I → C/A are cells (V, I, A ▸ C). ∎
+
+*Theorem C.* The square of t is □_t = sq(t; ev_W, ev_K), with ev_K : (I, I\K ▸ K) (spec §8.1). By Theorem A, ev_K is joined to I ⊗ (I\K) → I\K → K. So □_t is joined to a square that is degenerate in its second direction, and such a square is invertible. By conj, □_t is invertible. So W × K, which by (C1′) is W ⊗ K with its mixed cells inverted, is W ⊗ K. ∎
+
+## 6. Does the proof go in a circle?
+
+- *The source clause on the right, or Lemma A1.* I looked for a use in (COLL′), (coll), Core and Lemma 0 and found none. They work with arrows in the last slot. In particular (1) and (2) use only [I, C] ≃ C and [I, U] ≃ U.
+- *Both variances.* Lemma 1 at the end 0 uses that the fibre over 0 preserves pushouts, which is descent for cartesian fibrations. (COLL′) already uses both variances.
+- *Not used:* `inner-gap-without-globes.md`, which rests on Lemma A1.
+- *Where the groupoid U is used:* p : s ≡ t, and that V ⊗ I is collapsed in (2). For U = I the statement is false, and there s and t differ: the crossing arrows of I ⊗ I are not all between equal points.
+
+**To check:**
+1. (1): that K(H) inverts only cells that are there already, also in the new form of (COLL′).
+2. (2): (coll) with the collapsed V, and the restriction to the end 2.
+3. Lemma 2, the two equations for e. The proof depends on them: with only h′ ≡ h″ the composite could differ from the identity by a loop of C.
+4. Lemma 1, step 1, in the new kernel: which statement gives "fibres over an end preserve pushouts".
+
+## 7. (C1′)
+
+*Asked by the coordinator: does (C1′) follow from (gen) or the new descent, or does it imply (cen), or the converse?*
+
+- **(C1′) gives (cen).** This is Theorem C. Given Theorem A, (cen) *is* the case of (C1′) in which the right factor is a groupoid, since the mixed cells of W ⊗ K are invertible without any rule.
+- **(cen) does not visibly give (C1′).** (cen) is the case with one factor a groupoid. To go from there to all A and W by (gen), one compares the two objects on their cores and on their homs. The homs are again compared on their cores and homs, one dimension up, and this does not stop for general A and W. The new descent does not help either: it computes the arrows of S ⊗ I, but not of I ⊗ W, for W not a groupoid.
+- **Without (C1′)** I get only Theorem A and Corollary B: groupoids as *targets*. For a general target Z, it is left open whether H → U is an equivalence. Theorem A says that U ⊔_H U → U is one for maps to groupoids, which is weaker.
+
+So (C1′) stays, for the results it is kept for (function objects for ×, and natural transformations given by components). I have not shown that it is independent. **The kernel keeps one rule here, and (cen) is a theorem.**
+
+## 8. Items
+
+| Item | Owner |
+|---|---|
+| Independent reading, the four points of §6 | requested from the coordinator |
+| Text of the source clause in spec §8.1, item *source*, after the reading: "with Q in place of P" holds again | "Rewrite the kernel summary sheet" |
+| (C1′) from the other rules, or a proof that it is independent | "Verify the repaired inner interchange proof" |

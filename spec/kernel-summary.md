@@ -62,7 +62,6 @@ t ≡ u is the type of invertible cells from t to u. The rule for them is the co
 
 **Pattern.** (Θ, A₀), with A₀ a type of cells over Θ, is a pattern if Θ contracts along all its cells of type ≡ to a pasting context Θ₀, its types and A₀ are built from variables and coherences over patterns, and A₀ after contraction satisfies SC over Θ₀ (§2). For a type t ≡ u it has to be the coherence case.
 ```
-(coh)    (Θ, A₀) a pattern,   Γ ⊢ σ : Θ                                   ⟹  coh_{Θ, A₀}[σ] : A₀[σ]
 (coh′)   Δ contracts to Γ₀ by κ,   Δ ⊢ A a type of cells,
          (Θ, A₀) a pattern,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ],   Γ ⊢ σ : Δ     ⟹  coh_{Δ, A; Θ, A₀, ρ}[σ] : A[σ]
 (coh-β)  the same premises,   Γ ⊢ γ : Γ₀          ⟹  a cell  coh_{Δ, A; Θ, A₀, ρ}[κ][γ] ≡ coh_{Θ, A₀}[ρ][γ]
@@ -73,10 +72,11 @@ refl_a := coh at x ≡ x, over one generic cell x : B, at a : B
 |c|    := coh at x → y, over (x, y, c : x ≡ y)
 Inv(t) := (c : a ≡ b, d : |c| ≡ t)             for t : a → b, with d over the arrow type a → b (ends fixed)
 ```
-- (coh) without cells of type ≡ is the rule of §2, and it is (coh′) with Δ = Θ and A = A₀. (coh′) is for types that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
+**Entries that state an inverse.** An entry of a signature, a datum or a cone that says a map or cell t is invertible takes one of three forms: (i) an element of Inv(t); (ii) two one-sided inverses with one cell each, s with t ∘ s ≡ 1 and s′ with s′ ∘ t ≡ 1, as in (eqv); (iii) one inverse s with one cell, when t is already known to be monic, so that the section is unique (the `grpd_k` datum, whose d_C is monic by `collage-rule.md` §5, Proposition 3, step 2). Never one map s with both cells t ∘ s ≡ 1 and s ∘ t ≡ 1: that is not a property, and an initial model then gets a free cell that is not there in the intended object (`notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`, P3). The derived inverse c⁻¹ of (DES-inv) with its two cancellations is not an entry, so it is not affected.
+- (coh′) is the only coherence rule. For Δ = Θ, A = A₀, with nothing listed and ρ the identity, its term is written coh_{Θ, A₀}[σ] : A₀[σ], and this case is called (coh). If Θ has no cells of type ≡, it is the rule of §2. The coherences in a pattern are of this case. The general case is for types A that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
 - **In SC,** a term of type ≡ and its arrow |c| have the value of an identity in 𝔉(Θ₀). A coherence over a context with cells of type ≡ has the value of its contraction.
 - **(eqv)** a and b are objects, arrows, or parallel multimaps, with t in the last gap. l and r have type ≡.
-- (coh′) does not occur inside a pattern. In a positive context (§6) it does not mention a sort.
+- Outside the case (coh), (coh′) does not occur inside a pattern. In a positive context (§6) it does not mention a sort.
 - No rule concludes a ≡ b from infinitely many cells.
 
 Induction along c : a ≡ b, inverses, composites, and closure of invertibility under every operation are derived (§11).
@@ -102,7 +102,7 @@ Index contexts and positive contexts have no variables of type ≡.
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). The kernel has no primitive ones: the opaque definitions below are all of them. (The symbols of descent and transport went with the fibration types, 2026-12-23; ledger S108.)
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: the two descent operations (DESC-po) and (DESC-lax) with their levels (§7), and the opaque definitions below. (The earlier symbols of descent and transport went with the fibration types, 2026-12-23; ledger S108.)
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
@@ -194,18 +194,41 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 
 FULL and (G-abs) were removed on 2026-12-23 (ledger E32). The full sub-object is an initial model, and two operations (§5) say what its objects are.
 ```
-Img(g) := μ( X over L;  j : G → X over g;  d : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d ∘ c ≡ 1 )
+Img(g) := μ( X over L;  j : G → X over g;  d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d′ ∘ c ≡ 1 )
           for g : G → L, G grpd_1;   c is the comparison, so Img(g) → L is fully faithful
 (img)     L : ⋆,  G : ⋆ grpd_1,  g : G → L,  an element of Inv(G → G ×_{Core L} G)   ⟹   Inv( G → Core(Img g) )
 (gen)     B : ⋆                                                                    ⟹   Inv( Img(ι_B) → B )
 ```
-By initiality Img is left adjoint to Core, between monic families of objects and fully faithful maps. (img) says its unit is invertible and (gen) its counit, so together they say that Img and Core are inverse equivalences. The two are independent (`notes/reviews/full-by-image-check-2026-12-23.md` §5). A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
+By initiality Img is left adjoint to Core, between monic families of objects and fully faithful maps. (img) says its unit is invertible and (gen) its counit, so together they say that Img and Core are inverse equivalences. Whether (img) follows from (gen) and the rest is open (`notes/reviews/img-derivability-2026-12-23.md`). A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
 
 Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s ≡ ι gives Inv(f), from (gen); (FULL-uni), maps into Img(g) from maps whose restriction to the core factors through G, from (E′); (FULL-lift), from d; (FULL-pr) over Core(W), from (CORE-uni) and (img); (INV-pt) over the core, a pseudo cell α with α ∘ ι_W invertible is invertible, from (E′). Wanted results: for (img), an object of a full sub-object has the property (an arrow mapped into Inv(Y) gets inverse data over the core); for (gen), (FULL-uni) and (CORE-uni) for a general W.
 
-## 7. Fibrations and descent (removed)
+## 7. Fibrations and descent (ch. 9 §9.2)
 
-The fibration types (Cocart, Cart, Dist, DistPres, CC), their projections and instances, certificates and (fib), descent (DESC₀, DESC_{k+1}, DESC-univ, both variances) and transport along lax cells ((FIB-tr), (tr-mark), (tr-lift)) were removed on 2026-12-23 (ledger S108). They had been added because no finite list of entries could state a cocartesian fibration, and that is not accepted as a reason for a primitive. What is wanted back, about ω-categories, is listed as open questions in `notes/open-issues.md` (S108). The candidate replacement states a cocartesian fibration as finite data: an algebra α : p ↓ X → E over X with α ∘ η ≡ 1 and the canonical cell α · ρ invertible (`descent-from-algebras.md` §1).
+**Fibrations are data, not types.** For p : E → X, the lax comma is T E := E ×_X [⟦D¹⟧, X], with cod : T E → X, η : E → T E (identities), and ρ : 1 ⇒ η ∘ α, the image under Tα of the connection square, corrected by a. These are limit terms (§6). **Fib(X)** is notation for the context
+```
+E : ⋆,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,  a : α ∘ η ≡ 1_E,  t : p ▹ a ≡ (o ▹ η) · β,  i : Inv(α · ρ)
+```
+with β : cod ∘ η ≡ p the cell of the cotensor. Fib(X) is a property of (E, p): any two elements are joined. A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and an element of Inv of the canonical comparison α′ ∘ T_b h ⇒ h ∘ α. A k-cell between maps of fibrations is a map of fibrations into the vertical cotensor X′ ×_{[⟦Dᵏ⟧, X′]} [⟦Dᵏ⟧, E′]. Nothing in this paragraph is a rule. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from it (§11; `notes/descent-from-algebras.md` §2).
+
+**Descent: two operation symbols** (§5). Neither is a universal property of a former. Both are assumptions, which give ΩS¹ ≃ ℤ, disjoint coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs. Their arities are fixed finite contexts. ι_B, ι_C are the legs of the pseudo pushout B ⊔_A C (§6), and i₀, i₁ are the two ends of S ⊗ ⟦D¹⟧.
+```
+(DESC-po)   arity:  A, B, C : ⋆,  j : A → B,  k : A → C,  F_B : Fib(B),  F_C : Fib(C),
+                    e : a map of fibrations j*F_B → k*F_C over A,  Inv(e)
+            type:   glue : Fib(B ⊔_A C);
+                    γ_B : ι_B* glue → F_B,  γ_C : ι_C* glue → F_C,  maps of fibrations, each with Inv;
+                    ζ : k*γ_C ∘ c ≡ e ∘ j*γ_B,  with c the canonical map j*ι_B* glue → k*ι_C* glue over A
+
+(DESC-lax)  arity:  S : ⋆,  F₀, F₁ : Fib(S),  h : E₀ → E₁,  s_h : p₁ ∘ h ≡ p₀          (h any map over S)
+            type:   glue : Fib(S ⊗ ⟦D¹⟧);
+                    γ₀ : i₀* glue → F₀,  γ₁ : i₁* glue → F₁,  maps of fibrations, each with Inv;
+                    ζ : γ₁ ∘ tr_{i} ≡ h ∘ γ₀,  with tr_i the transport along the generating arrow i₀ ⇒ i₁
+```
+- **Levels k ≥ 1.** Each operation has a level for maps and one for cells, for **any** two fibrations F, F′ over B ⊔_A C (resp. S ⊗ ⟦D¹⟧), not only glued ones. A map F → F′ is given by maps of fibrations between the restrictions, together with a cell of type ≡ comparing them with e (resp. with the transports tr_i of F and F′ along the generating arrow). The level for cells is the same, with k-cells as above. The comparisons are cells of type ≡. Encode–decode needs this generality: it maps a glued family to s ↓ C, which is not given as glued (`notes/reviews/homs-of-glued-objects-check-2026-12-23.md`, H1). That every fibration is the glue of its restrictions follows by lifting the identity.
+- **Cartesian fibrations.** The duality that reverses cells of every dimension keeps the order of the factors of ⊗. Its image of each operation is assumed too: (DESC-po)ᶜᵒ and (DESC-lax)ᶜᵒ, for cartesian fibrations, with T E := X ↓ p, the comma of the other variance. (COLL′) uses them (H6). Soundness carries over by the duality.
+- **Orientation.** h gives the cells F₁(s) ∘ h_x ⇒ h_y ∘ F₀(s). These are the kernel's lax naturality cells (§2), so (DESC-lax) is stated over S ⊗ ⟦D¹⟧ as written. The cylinder and the comma use the same – ⊗ I, so this agrees with the orientation of the comma, which is checked on a square in the H review, §1.
+- **Not stated.** (coll) is a lemma of (DESC-lax) (`notes/reviews/coll-vs-desc-cyl-2026-12-23.md`). Two questions are open: whether (DESC-po) reduces to gluing over a span collage plus a localisation statement, and whether truncated families (DESC-tr) and fibrewise localisation need more (ledger S108).
+- **Status.** Argument level. Reviewed twice (`notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`). The comparison cells are being matched to the canonicity proof by "Build comparison cells for closed binders". Soundness in Cat_ω is by straightening (Gepner–Heine arXiv:2608.02592; Loubaton arXiv:2406.05425 Thm 3.2.2.24), and for (∞,ω) at (DESC-lax) it is a sketch.
 
 ## 8. Multimaps and the closed structure (ch. 8)
 

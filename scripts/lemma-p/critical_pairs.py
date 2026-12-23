@@ -15,7 +15,8 @@ together with the rows of the two rules, which gives its kind in §10.3.
 """
 import itertools, sys
 
-COH_BETA = "--coh-beta" in sys.argv   # the kernel with the coherence rule and (coh-beta)
+COH_BETA = "--coh-beta" in sys.argv
+ASSOC = "--assoc" in sys.argv   # orient L's associativity as a rule (a coh step), to close the associativity pairs   # the kernel with the coherence rule and (coh-beta)
 
 # ---- terms: tuples (f, args...) ; variables: strings starting with uppercase
 def is_var(t): return isinstance(t, str)
@@ -154,6 +155,12 @@ for f, row, mk in [("dest", "des", lambda c: T("dest", c)), ("spair", "shape-pai
     rule(f + "-inv", row, mk(T("inv", "C")), T("inv", mk("C")))
 rule("indd-id", "ind", T(IND, T("id"), "E"), T("id"))
 rule("indd-inv", "ind", T(IND, T("inv", "C"), "E"), T("inv", T(IND, "C", "E")))
+
+if ASSOC:
+    rule("assoc", "coh", T("comp", T("comp", "A", "B"), "C"), T("comp", "A", T("comp", "B", "C")))
+    # the inverse laws under a right-associated composite (the completion that associativity needs)
+    rule("des-l2", "des", T("comp", T("inv", "C"), T("comp", "C", "D")), "D")
+    rule("des-r2", "des", T("comp", "C", T("comp", T("inv", "C"), "D")), "D")
 
 ETA = [("res-eta", "res"), ("lim-eta", "lim"), ("shape-pair-eta", "shape-pair"), ("unit-eta", "unit")]
 

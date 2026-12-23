@@ -1,6 +1,6 @@
 # What we want to prove, and what each result needs from the kernel
 
-*2026-12-23, ledger S106. Thread "Verify the repaired inner interchange proof". Argument level. **Checked** (`reviews/wanted-results-and-core-2c-check-2026-12-23.md`): §0.1 stands, Propositions 1 and 2 hold, W3, W4 and W6 applied. Lemma 0 and §5.1 are later or not covered, so unchecked. "The reduced kernel" is the kernel after the removals listed in `ad-hoc-primitives.md`: no fibration types, no descent, no (G-abs). What it still proves is taken from `without-fibration-types.md`. The wanted results are collected from the spec (chapters 5–9), the checker's vignettes, `ordinary-math.md` and `universe-cost.md`.*
+*2026-12-23, ledger S106. Thread "Verify the repaired inner interchange proof". Argument level. **Checked** (`reviews/wanted-results-and-core-2c-check-2026-12-23.md`): §0.1 stands, Propositions 1 and 2 hold, W3, W4 and W6 applied. Lemma 0 and Proposition 3 are checked in `reviews/pushout-homs-s6-and-lemma0-check-2026-12-23.md`. "The reduced kernel" is the kernel after the removals listed in `ad-hoc-primitives.md`: no fibration types, no descent, no (G-abs). What it still proves is taken from `without-fibration-types.md`. The wanted results are collected from the spec (chapters 5–9), the checker's vignettes, `ordinary-math.md` and `universe-cost.md`.*
 
 The test for a rule is Anthony's: it must give a result that we want. This note starts from the results.
 
@@ -143,9 +143,9 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 > **Lemma 0.** The constant map σ* : Y → [⟦D¹⟧, Y] is monic, for every Y.
 
-*Proof.* A point of the kernel pair over any V is a pair c, c′ : V → Y with θ : σ*c ≡ σ*c′. By the lifting rule for the cotensor, θ is the same as its two faces s, t : c ≡ c′ and a filler, which joins s and t up to units. Contract c′ and s by the induction rule for ≡. What is left is t with t ≡ refl, up to units, and that contracts too. So the kernel pair is Y. ∎
+*Proof.* A point of the kernel pair over any V is a pair c, c′ : V → Y with θ : σ*c ≡ σ*c′. By the lifting rule for the cotensor, θ is the same as its two faces s, t : c ≡ c′ and a filler, which joins the arrows |s| and |t| up to units. Contract c′ and s by the induction rule for ≡. What is left is a loop t : c ≡ c with a filler |t| ≡ 1. This is not a contraction, since neither end is a variable. But the pair (t, filler) is joined to (refl, the unit cell) by Lemma E⁺ of `invertible-cells-by-coherence.md` §4: two cells of type ≡ with the same arrow are the same, together with the comparison. That lemma uses (eqv). So the kernel pair is Y. ∎ (Read, and this last step corrected, in `reviews/pushout-homs-s6-and-lemma0-check-2026-12-23.md`.)
 
-This is step 2 of `collage-rule.md` §5, Proposition 3, at k = 1. It uses neither (CONN), (gen), a suspension nor a point. σ* is *not* fully faithful in general: with the lax cotensor, the arrows from σ*c to σ*c′ are pairs of arrows c → c′ with a 2-cell between them. So the lemma has to be proved in this way and not from an adjunction.
+This is step 2 of `collage-rule.md` §5, Proposition 3, at k = 1. It uses (eqv), and it needs it: without completeness such a loop can be non-trivial. It uses neither (CONN), (gen), a suspension nor a point. σ* is *not* fully faithful in general: with the lax cotensor, the arrows from σ*c to σ*c′ are pairs of arrows c → c′ with a 2-cell between them. So the lemma has to be proved in this way and not from an adjunction.
 
 **F: functions between the members of a family.** For families A and C over a groupoid G, the object over G whose fibre at g is the function object from A_g to C_g. The kernel has it when A does not depend on g, and, given descent, when G is a set. The general form is wanted for two reasons:
 - *Isomorphisms between the members of two families.* They are what a map into BAut(F) consists of.
@@ -183,24 +183,22 @@ In words: a groupoid on the right has no direction to interchange with.
 *Proof.* X\C is a groupoid, so take X = ⊤. Let G := ⟦Dʲ⟧\C, with evaluation e : (⟦Dʲ⟧, G ▸ C). An arrow of G is a cell (⟦Dʲ⟧, V, ⟦D¹⟧ ▸ C) in the last slot, so G is a groupoid.
 1. By (cen) at K := G, e comes from a map e′ : ⟦Dʲ⟧ × G → C.
 2. Swap the factors and restrict to (G, ⟦Dʲ⟧ ▸ C). This is a cell in the last slot, so it is invertible, and it is joined to the degenerate cell on its source face.
-3. Maps out of a product are determined by their restriction along κ, so e′ is joined to a map that forgets the top cell of ⟦Dʲ⟧. Hence so is e.
+3. G ⊗ ⟦Dʲ⟧ → G × ⟦Dʲ⟧ is invertible, because the groupoid is on the left (the source clause, which the reduced kernel has). So e′ is joined to a map that forgets the top cell of ⟦Dʲ⟧. Hence so is e.
 4. So the identity of G factors through the degenerate cells, and so does every Y → G. By (S-conj) every cell (⟦Dʲ⟧, Y ▸ C) is invertible.
 
 The converse is the source clause of spec §8.1, whose factor on the side of K is then invertible. ∎
 
-(cen) is true in the reference model and in the model of `without-fibration-types.md` §3. So it may follow from the new descent. In a model the reason is that a groupoid is glued from its points. I have no derivation. No row of §3 needs it, except function objects on the other side, and there a user can take A\C, which has the result. **So (cen) should not be added now.** The kernel can stay without it until a result needs it.
+(cen) is true in the reference model and in the model of `without-fibration-types.md` §3. So it may follow from the new descent. In a model the reason is that a groupoid is glued from its points. **There is now a derivation,** from gluing, (gen), (img) and (C1′): `groupoid-on-the-right.md`, unchecked. No row of §3 needs it, except function objects on the other side, and there a user can take A\C, which has the result. **So (cen) should not be added now.** If the derivation holds, it is a theorem and the question is closed.
 
 ## 6. What to check
 
-1. Lemma 0 and Proposition 3.
-2. That Img(ι) is a legal signature. It has entries of type ≡, which `invertible-cells-by-coherence.md` does not allow in a signature (owner: "Make the kernel uniform in CaTT style").
-3. The rows marked Yes that are not in a vignette: limits and homs of n-categories, functions into a set, and "ℕ is a groupoid" from C.
-4. The claim of §0.1 is a survey and not a theorem. A wanted result that is missing here, and that needs a point, would refute it.
+1. That Img(ι) is a legal signature. Entries u ≡ v between maps are allowed (`invertible-cells-by-coherence.md` §4). The inverse d has to be given as two one-sided inverses (P3 of `reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`), or the signature has extra cells.
+2. The rows marked Yes that are not in a vignette: limits and homs of n-categories, functions into a set, and "ℕ is a groupoid" from C.
+3. The claim of §0.1 is a survey and not a theorem. A wanted result that is missing here, and that needs a point, would refute it.
 
 | Open | Owner |
 |---|---|
 | (gen) from the new transport and descent | "Settle the kernel mark judgment", with this thread |
 | C: the syntactic condition on entries | "Check the strict inner interchange proof" |
-| (cen) from the new descent | this thread, once there is a form of descent |
+| (cen) from the new descent: derived in `groupoid-on-the-right.md`; needs an independent reading | requested from the coordinator |
 | F as a shape of cone for BREP | "Extend classifiers and fibration colimits" |
-| A reading of Lemma 0 and Proposition 3 | requested from "Get the groupoid core by comprehension" |

@@ -21,7 +21,7 @@ A family of objects of L is a map g : G → L from an object G with a `grpd_1` d
 **The full image** is the initial model
 
     Img(g) := μ( X over L by p;   j : G → X over g;
-                 d : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,   with cells c ∘ d ≡ 1 and d ∘ c ≡ 1 )
+                 d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,   with cells c ∘ d ≡ 1 and d′ ∘ c ≡ 1 )
 
 where c : [⟦D¹⟧, X] → (X × X) ×_{L×L} [⟦D¹⟧, L] is the comparison. So Img(g) → L is fully faithful, and it has the objects of g with all the arrows of L between them. This is an ordinary μ, and it needs no rule.
 
@@ -63,7 +63,7 @@ Let Sub(L) be the monic families G → Core(L), and FF(L) the fully faithful map
 
 An adjunction is an equivalence exactly when its unit and its counit are invertible, and **those are (img) and (gen)**. So the one statement is: *Img and Core are inverse equivalences between Sub(L) and FF(L).*
 
-**It cannot be one weaker rule.** The two halves are independent in at least one direction. The model over D¹ satisfies (gen) and refutes (img) (`reviews/full-by-image-check-2026-12-23.md` §5). So any single rule that gives both is their conjunction. Two forms of it:
+**One weaker rule?** Not found. (gen) is "Core is fully faithful" and (img) is "Core is essentially surjective" (`reviews/img-derivability-2026-12-23.md` §1). Their independence is open: the model over D¹ refutes (img), but it is not known to satisfy the closed structure (same note, §4). Two forms of it:
 - *as an iff:* for X in FF(L), g in Sub(L) and k : G → Core(X) over Core(L), the induced map Img(g) → X is invertible exactly when k is. At X := Img(g), k := j this gives (img), and at G := Core(X), k := 1 it gives (gen);
 - *as two operations*, (img) and (gen), as in §1.
 

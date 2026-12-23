@@ -1,6 +1,6 @@
 # Cut goals at levels ≥ 1, from the present rules
 
-*2026-12-23, "Check kernel derivations and decidability", at the coordinator's request. Argument level and unread. Read against `spec/kernel-summary.md` on main after PR 3387. It concerns the item that `chapter8-brep.md` §§3.3 and 7 and `reviews/multimap-interpretation-2026-12-22.md` §2 call S52(b). In the ledger that item now sits inside **S40(e1)**, "goals at levels ≥ 1", owned by "Settle chapter 8's multimap judgment". S52 itself is closed (`closed-issues.md`), and its formal remainder is Rocq R2, R3 and N8.*
+*2026-12-23, "Check kernel derivations and decidability", at the coordinator's request. Argument level. **Read** (`cut-goals-higher-levels-check-2026-12-23.md`): right, with G-1 (a goal gap before the apex, at a cone with a cell entry: use the clause's rewriting into a cotensor) and G-2 (the sphere in Step 3 at n ≥ 2). Read against `spec/kernel-summary.md` on main after PR 3387. It concerns the item that `chapter8-brep.md` §§3.3 and 7 and `reviews/multimap-interpretation-2026-12-22.md` §2 call S52(b). In the ledger that item now sits inside **S40(e1)**, "goals at levels ≥ 1", owned by "Settle chapter 8's multimap judgment". S52 itself is closed (`closed-issues.md`), and its formal remainder is Rocq R2, R3 and N8.*
 
 ## 0. Result
 

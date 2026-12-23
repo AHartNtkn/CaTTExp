@@ -1,9 +1,10 @@
 (* The contexts of Core/FibData.v checked, in a table with the coherence rule
-   for ≡ and the rows of the first-or-last rule at one signature, the lax
-   comma. Core/Structures.v does not have those rows yet, because entry 6 of
-   the signature is a cell. [comma_rows] is written by the same functions as
-   st_rows (gen_sub, mcell), and is a stand-in: once Structures.v accepts the
-   signature, its rows replace it. It has no lift cell at entry 6. *)
+   for ≡ and rows of the last-structure rule at three signatures: the lax comma, and the
+   L and Q of a lift. Core/Structures.v does not have those rows yet, because the
+   signatures have cell entries with composite ends. [stand_in] is written by the same
+   functions as st_rows ([gen_sub], [at_head]), and its rows are replaced by those of
+   Structures.v once it accepts the signatures. The premise of each row is that the signature
+   is a context; the condition of the rule on variance is not checked here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData.
 Import ListNotations.
@@ -11,20 +12,20 @@ Inductive name := n_cell (c : coh_name) | n_st (b : st_name).
 Definition name_eqb a b := match a, b with n_cell c, n_cell d => coh_name_eqb c d | n_st p, n_st q => st_eqb p q | _, _ => false end.
 Lemma name_eqb_sound a b : name_eqb a b = true -> a = b.
 Proof. destruct a, b; cbn [name_eqb]; try discriminate; intros e; f_equal; [now apply coh_name_eqb_sound|now apply st_eqb_sound]. Qed.
-Definition Sg := comma_sig (K := name).
-Definition comma_rows (b : st_name) (ix : Data name) : option (row name) :=
-  let U := at_head n_st s_form false 3 3 Sg (ids 3) in
+(* The signatures of the comma, of L and of Q, with the number of parameters *)
+Definition signatures : list (nat * Ctx name) := [(3, comma_sig); (3, out_sig); (7, below_sig)].
+Definition stand_in (q : nat) (Sg : Ctx name) (b : st_name) : option (row name) :=
+  let U := at_head n_st s_form false q q Sg (ids q) in
   let ok A Ar := Some {| premises := [is_ctx Sg]; arity := Ar; result := A |} in
-  if negb (s_first b) && (Nat.eqb (s_q b) 3 && eqb_data name name_eqb ix (sig_ix Sg)) then
-    match s_kind b, s_i b with
-    | s_form, 3 => ok star (Brep.take 3 Sg)
-    | s_gen, S (S (S (S _))) => match lookup Sg (s_i b) with Some A => ok (subst_ty A (gen_sub n_st false 3 Sg)) (Brep.take 3 Sg) | None => None end
-    | s_lift, 3 => ok (arr star (var 3) U) Sg
-    | s_lift_cell, 4 | s_lift_cell, 5 => match lookup Sg (s_i b) with
-        | Some (arr star Sr Tg) => ok (mcell 3 Sg Sr Tg (ids 7) (gen_sub n_st false 3 Sg) (fun k => at_head n_st s_lift false 3 k Sg (ids 7)) (var (s_i b)) (subst_tm (var (s_i b)) (gen_sub n_st false 3 Sg))) Sg
-        | _ => None end
-    | _, _ => None end
-  else None.
+  match s_kind b with
+  | s_form => if Nat.eqb (s_i b) q then ok star (Brep.take q Sg) else None
+  | s_gen => if Nat.ltb q (s_i b) then match lookup Sg (s_i b) with Some A => ok (subst_ty A (gen_sub n_st false q Sg)) (Brep.take q Sg) | None => None end else None
+  | s_lift => if Nat.eqb (s_i b) q then ok (arr star (var q) U) Sg else None
+  | _ => None end.
+Definition comma_rows (b : st_name) (ix : Data name) : option (row name) :=
+  if s_first b then None else
+  match find (fun e => Nat.eqb (s_q b) (fst e) && eqb_data name name_eqb ix (sig_ix (snd e))) signatures with
+  | Some (q, Sg) => stand_in q Sg b | None => None end.
 Definition rows (k : name) (ix : Data name) : option (row name) :=
   match k with n_cell c => coh_rows n_cell name_eqb c ix | n_st b => comma_rows b ix end.
 Definition T : table name :=
@@ -49,12 +50,15 @@ Proof. intros apart. unfold fib_ctx. rewrite map_instantiate. fold F. now rewrit
 Theorem fib_map_ctx_unfold defs P f : separate T defs -> map_ctx (unfold T defs) (fib_map_ctx n_st n_cell P f) = fib_map_ctx n_st n_cell (map_ctx (unfold T defs) P) (map_sub (unfold T defs) f).
 Proof. intros apart. unfold fib_map_ctx. rewrite map_instantiate. fold M. now rewrite (proj2 (fib_unfold defs apart)). Qed.
 
-(* Refused: a unit the other way round, α ; η → 1, cannot take the place of u in v. *)
-Definition back : Ctx name := let F5 := Brep.take 5 F in
-  let A := fib_u n_st (var 0) (var 1) (var 2) (var 3) in
-  extend (extend F5 (match A with arr B a b => arr B b a | _ => star end)) (fib_v n_st n_cell (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)).
-Example back_refused : checks name T 60 (extend back star) (var 7) star = false. Proof. vm_compute. reflexivity. Qed.
-Example forth_accepted : checks name T 60 (extend (Brep.take 7 F) star) (var 7) star = true. Proof. vm_compute. reflexivity. Qed.
+(* Refused: ℓ the other way round, α → pr, in the type of c; and an inverse of P with
+   c left out, that is, with o in its place *)
+Definition with_l (B : Ty name) : Ctx name := extend (extend (Brep.take 5 F) B) (match lookup F 6 with Some A => A | None => star end).
+Definition l_ty : Ty name := match lookup F 5 with Some A => A | None => star end.
+Example forth_accepted : checks name T 60 (extend (with_l l_ty) star) (var 7) star = true. Proof. vm_compute. reflexivity. Qed.
+Example back_refused : checks name T 60 (extend (with_l (match l_ty with arr B a b => arr B b a | _ => star end)) star) (var 7) star = false. Proof. vm_compute. reflexivity. Qed.
+Definition wrong_c : Ctx name := let X := var 0 in let E := var 1 in let p := var 2 in let al := var 3 in
+  extend (Brep.take 8 F) (lift_inv2 n_st n_cell E X p (comma n_st E X p) (pr n_st E X p) (cod n_st E X p) (uni n_st E X p) al (var 4) (var 5) (var 4) (var 7)).
+Example wrong_c_refused : checks name T 60 (extend wrong_c star) (var 9) star = false. Proof. vm_compute. reflexivity. Qed.
 Print Assumptions fib_over.
 Print Assumptions fib_map_over.
 Print Assumptions fib_map_ctx_unfold.

@@ -196,6 +196,8 @@ Core/StructuresExamples.v
 Core/Telescope.v
 Core/FibData.v
 Core/FibDataExamples.v
+Core/Desc.v
+Core/DescExamples.v
 Core/ConeCells.v
 Core/ConeCellsExamples.v
 Core/PlanarCoh.v

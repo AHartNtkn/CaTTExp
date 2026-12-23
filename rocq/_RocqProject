@@ -303,6 +303,7 @@ Core/PlanarRuleExamples.v
 Core/PlanarTree.v
 Core/PlanarTreeExamples.v
 Core/ContractDualPlanar.v
+Core/ContractDualPlanarCases.v
 Core/ContractDualPlanarExamples.v
 Core/MultimapNatural.v
 Core/PlanarNatural.v

@@ -1,6 +1,6 @@
 # The two forms of descent translate into each other: what carries over
 
-*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request, ledger S109. Argument level; §3 read, and §1 but for the two lines "argued here". K₁ is the kernel with (DESC) and (DESC-maps). K₂ has (universal) and (effective) of `descent-comparison-form.md` §1 in their place, at the cylinder and at ≡, at both variances. K₀ is the common part. It contains the clause of (lift) and (unit) for arrows into a limit (sheet §6, ledger S113), which (C2) uses.*
+*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request, ledger S109. Argument level; §3 and §1 read (`reviews/descent-forms-translation-argued-lines-check-2026-12-23.md`). K₁ is the kernel with (DESC) and (DESC-maps). K₂ has (universal) and (effective) of `descent-comparison-form.md` §1 in their place, at the cylinder and at ≡, at both variances. K₀ is the common part. It contains the clause of (lift) and (unit) for arrows into a limit (sheet §6, ledger S113), which (C2) uses.*
 
 ## 0. Result
 
@@ -25,8 +25,8 @@ A rule here is an operation symbol: a fixed finite arity Δ_c and a type B_c, wh
 | **In K₁, for K₂'s symbols** | | |
 | (universal), at ≡ | (U1) of `universality-new-kernel.md` | checked |
 | (universal), at → | the collage lemma, §5.1 there, with L(t) for the collage by (C2) | §5.1 checked; (C2) read in the present kernel (`reviews/c2-present-kernel-check-2026-12-23.md`). A shorter direct proof is `universal-from-descent.md`, read (`reviews/universal-from-descent-check-2026-12-23.md`) |
-| (effective), the fibration structure and the ends | F := glue of (E₀, E₁, h). By (universal) L(tr_c) ≃ F over S, and L(h) ≃ L(tr_c) by ζ. A fibration structure moves along an equivalence over S. The ends are γ | argued here |
-| **(effective), tr_c ⇒ h invertible** | under L(h) ≃ F the arrows m(e, –) go to the lifts e → tr_c(e), followed by ζ. The comparison of a lift with itself is invertible | argued here |
+| (effective), the fibration structure and the ends | F := glue of (E₀, E₁, h). By (universal) L(tr_c) ≃ F over S, and L(h) ≃ L(tr_c) by ζ. A fibration structure moves along an equivalence over S. The ends are γ | read (W-1) |
+| **(effective), tr_c ⇒ h invertible** | under L(h) ≃ F the arrows m(e, –) go to the lifts e → tr_c(e), followed by ζ. So the comparison is ζ_e, which is invertible | read (W-2) |
 
 The case v = − of each line is its image under the duality that reverses cells of every dimension.
 
@@ -62,5 +62,5 @@ So the interpretation of K₂ in Gl₂ is a section of the projection, and canon
 |---|---|
 | `universal-from-descent.md`, with its Lemma 2, which (C2) needs too | reader requested from the coordinator |
 | A reading of §3 | done, "Build comparison cells for closed binders": it holds, and its remarks are written in (`reviews/descent-forms-translation-step3-check-2026-12-23.md`) |
-| A reading of the lines "argued here" in §1 | requested from the coordinator |
+| A reading of the lines "argued here" in §1 | done, "Review the conservativity reduction proof": both hold, with W-1 (cite Lemma 1's first step for L(h) ≃ L(tr_c)) and W-2 (the comparison is ζ_e), and R-1 for §3 (`reviews/descent-forms-translation-argued-lines-check-2026-12-23.md`) |
 | The form on the sheet, after the rule for cells between structures and Fib(X) | "Make the kernel uniform in CaTT style" |

@@ -84,3 +84,42 @@ which is `inv` like every S_t. So the exchange of two legs at an object is an in
 - **H-2b.** The second translation's square X at a **list** object, S_{e¹_{x₁⊗x₂}}, is the nest-conjugate of the per-object squares, so per-object X's are the rules. This is how t↑ treats list objects (§1 of the note, "list objects and the slot action"), but it should be stated.
 
 With H-1, H-2a, H-2b and H-3, the fallback of Claim H holds for every shape canonicity uses. **Then (SLOT-coh⊗) can leave the kernel, and no researcher prompt is needed for S96.**
+
+## 6. Addendum: `hr-without-a-rule.md` §§2.2–2.5 (PR 2555)
+
+**Verdict.** Claim H for **bare heads at [1]ⁿ** is proved at argument level once one repair is made to the sweep (W-1) and one degree-4 filler is supplied (W-2). §2.5's list of critical branchings is right. What is left is the author's list (directed spine cells, the [2] comparison), plus two small checks (W-3, W-4).
+
+**§2.2 (binary node with a unit).** Correct. B₁ uses e twice, and the bare form allows that. The interchange of the two u's lies inside B₁, and N at p := s_m is typed.
+
+**§2.3, the sweep.**
+- *The step N_i R_i is right* when σ_i exists. N_i is a §2.4 head, because f and f′ are one class and every class occurs. Substituting f ↦ f₁ ∘ ⟪e⟫ and f′ ↦ e ∘ f₀ is typed at the cut, R_i is a bare head, and the comparison of the faces with S_s and S_t by interchange and `nest`-naturality holds.
+- **W-1. The cuts σ_i are substitutions on colours, and they do not exist when a colour sits at two heights.** σ_i must send each object of Π to one copy. Two cases break this:
+  - *A looped node.* Take f : (x ▸ x). Then x is an input of Π, so it goes to copy 0, and it is the output of the unprocessed f, so it goes to copy 1.
+  - *A colour with two producers, processed at different steps.* The same conflict arises.
+
+  So the sweep as written covers Π whose colours each occur at one height of h's forest. That is exactly the "object repeated" case.
+  - *Repair.* Run the sweep over the **edge-linearized** stage contexts. Give each edge of the forest its own colour variable and each node occurrence its own node variable. The stage-i term is then a mixed head over that context, not h[σ_i], and it is substituted into Cyl(Π) edge by edge, which is always possible.
+  - N_i becomes naturality at the occurrences of f_{i+1}, as a §2.4 head over the linear stage context with (f′, p).
+  - The ends are joined to h₁ ◃ e and to e ▹ h₀ by bare heads, B₁ and B₂ as in §2. B₁ and B₂ do not need σ: §2's by-hand case works for f : (x ▸ x) as written.
+  - This uses only that the bare form allows nonlinear contexts, which §2.2 relies on already, and that s₀ and u₀ have equal forests, so occurrences correspond by position.
+- *Every dimension.* Right, with W-1: the recipe one level up uses the same linearized stages.
+
+**§2.4, contraction by (CYL-ind).**
+- It is right: each `inv` cell with a free target is a based path, (CYL-ind) contracts it at one entry, and ind carries the bare head's mark.
+- The list of what contracts is right. The copies, the fillers σ_c and the [2] composite leg contract. The node squares and the directed fillers σ_β do not.
+- **W-3.** The linearity reading in the combined form, which the author flags, needs a decision before directed spine cells are added. Linearity must be read on the collapsed context, as the author proposes, or the contraction can break it.
+- **W-4.** At iterates, the translation of `ind` itself is used. That is (CYL-ind)'s Theorem R case, `kernel-soundness.md` §46.3. As a syntactic operation it should be ind over Γ↑ at the translated motive. That is a rule application over another context, so it is fine, but it should be written next to the sweep.
+
+**§2.5, the critical branchings.** The three kinds are right, and so is the termination order: f_{c+i} > f_c by the corner order, f > e and e^j > e^i. They are filled by (f, j) and (x, j_{ijk}). This agrees with §5 above, which reached the leg squares as `inv` squares of the second translation.
+- **W-2. A node of arity m ≥ 2 has an (m + 1)-fold branching** {s^j_f, q₁, …, q_m} over one 2-face. Its pairs are all filled by the same generator (f, j), which the author says. But the branching also needs a degree-4 filler between the readings of (f, j) that take the q's in different orders. It is not a generator. It is a base head over the disk scheme (Σ : P ⇛ Q, with the interchange cubes of the q's on P), as in §5, and both sides are composites of the same Σ with interchanges. The cross-check by the closed formula confirms strictly that nothing else is needed, but the weak filler is this head.
+- With W-2, the k ≥ 3 argument from the Leibniz formula is right. The faces of (f, j_K) and (x, j_K) are the lower branchings.
+
+**Answer to the question.**
+- **Claim H for bare heads is proved at argument level**, at J = [1]ⁿ, in every dimension, given W-1 and W-2. Then (SLOT-coh⊗) at bare Π is admissible.
+- With §2.4, this extends to Π with `inv` cells.
+- **Left:**
+  1. Directed spine cells (item 11). Their fillers σ_β neither contract nor fall under §2.4, and a combined-form sweep step is needed (W-3 bears on it).
+  2. The [2] comparison: the sweep along e′ ∘ e against the paste of the two sweeps.
+  3. The translation of ind at iterates (W-4).
+  4. Λⁿ. Canonicity uses Λⁿ (`kernel-soundness.md` §20). Λ is two [1]-legs out of one copy, so the system is the union of two [1]-systems on disjoint copies. Λⁿ then works by the same §2.5 argument, but this should be said.
+- If 1 and 2 close, (SLOT-coh⊗) leaves the kernel without Claim H in general, as the author says.

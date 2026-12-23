@@ -4,6 +4,7 @@ Status lines for the problem statements, prompts and answers in this folder, mov
 
 ## Status
 
+- **Withdrawn, never sent (2026-12-23):** `retired/contractible-planar-pair-operads.md` (S103, KS §57.1): it asked for the rectification behind (Syn-Pair) clause 1. Clause 1 is closed by algebraic gluing instead, since Lemma P_𝒞 is checked at argument level (`../../syn-pair-algebraic-gluing.md` §10.14).
 - **Withdrawn, never sent (2026-12-23):** `retired/pointwise-equivalences-over-a-groupoid.md` (E28): it asked whether (W) follows from rules that included the fibration types, which left the kernel. For the remaining rules the answer is no, by the model of `../../without-fibration-types.md` §3.
 - **Answered in house, never sent (2026-12-22):** `retired/semistrict-surface-whisker-distribution.md` (S65). Wide {A, U, D₀} is conservative, at construction level (`../reviews/whisker-distribution-wide-2026-12-22.md`, independently checked in `../reviews/whisker-distribution-check-2026-12-22.md`), so the surface may identify D₀.
 - **Withdrawn, never sent (2026-12-22), nothing in the project depends on them:** `retired/semistrict-surface-gray-kernel-r3.md` (S65), which asked only about the all-cuts reading of unequal-height exchange, while the project uses the immediate reading. `retired/gray-cylinder-naturality.md` (C3a-ng), about cylinders on weak CaTT computads; C3 has had no soundness consumer since decision C2, and the kernel is two-tier L.

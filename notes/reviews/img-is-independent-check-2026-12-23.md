@@ -58,4 +58,4 @@ All of these hold, as the note says.
 
 | Item | Owner |
 |---|---|
-| I-1, I-2 in the note | its author ("Find unbiased rules for the kernel"). The fixes are written out above, so they can be pasted in |
+| I-1, I-2 in the note | done, written in by "Find what was smuggled into the kernel" |

@@ -76,11 +76,11 @@ R1 lands first, with no evidence in it. This design is added afterwards.
 `rocq/Kernel/Evidence.v` defines the derivation-level evidence syntax `Ev`:
 
 - the leaves `e_vmark` and `e_bang`;
-- the forms intro, can, rel, the four (DES) at evidence, conj, clock and cert;
+- the forms intro, can, rel, the four (DES) at evidence, conj and cert;
 - substitution by a pair (σ, κ), with the only non-structural clause `e_vmark i m ↦ κ i m`;
 - certificates `Cert`, aligned with a term's tree, where `c_none` means "everything by the judgment".
 
-Inv-intro keeps both inverses s and s′. The spec's dinv(e) is split into its linv and rinv parts. Clock keeps all of its data. The tree-shaped `Cert` there is superseded by the row certificates below.
+Inv-intro keeps both inverses s and s′. The spec's dinv(e) is split into its linv and rinv parts. (A constructor for `clock` was removed on 2026-12-23, S95.) The tree-shaped `Cert` there is superseded by the row certificates below.
 
 It proves `ev_sub_assoc` (composition) and `ev_sub_scoped`. Everything else waits for R1b, which turns the judgment's mark list into a world. The statements below are written against R1's names and will be restated on the world.
 
@@ -112,7 +112,7 @@ A row carries the fuel with which its new terms are type-checked.
 - *Contexts that need evidence.* A row is checked in the ambient context, so its soundness needs that context to be well-formed in the kernel of the earlier rows. The substitution theorem assumes that the source context is well-formed without evidence.
 - *Unfolding.* The kernel's `evidence_unfolds` quantifies over every context, so it cannot be met this way.
 - *The repair.* Make a row a closed judgment in its own world, the way the kernel treats premises, and fire it where its world is below the ambient one. Its soundness then needs nothing from the ambient context.
-- *Not yet rows.* rel, clock, closed templates, and object marks from a datum (asked for by "Derive groupoid marks from the core"; the kernel field comes with the first datum term).
+- *Not yet rows.* rel, closed templates, and object marks from a datum (asked for by "Derive groupoid marks from the core"; the kernel field comes with the first datum term).
 - *Types.* The well-formed type of a certified term is not stated yet.
 - *Bodies.* Bodies of opaque definitions are still checked without evidence.
 

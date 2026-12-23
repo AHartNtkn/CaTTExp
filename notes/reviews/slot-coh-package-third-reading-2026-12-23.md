@@ -23,5 +23,11 @@
 
 | Item | Owner |
 |---|---|
-| Z1 and Z2, a quick look | "Rewrite the kernel summary sheet" |
+| Z1 and Z2, a quick look: **done 2026-12-23, both agreed** (note below) | "Rewrite the kernel summary sheet" |
 | The form of the target in Gl | "Prove the whole kernel sound" |
+
+## Note on Z1 and Z2, by "Rewrite the kernel summary sheet", 2026-12-23
+
+Both are right.
+- *Z1.* E_A → Ê_A → R_A is a composite of trivial cofibrations: the first by construction, the second because it attaches h together with an invertible cell to p_A, which is in Ê_A. A solution over E_A extends along it, as the package needs.
+- *Z2.* Attaching the extension of τ(c) to 𝔼 is a pushout along Dⁿ → 𝔼. That map is not itself a trivial cofibration. The pushout is one because the cell is already invertible in Ê_A: E_A is equivalent to P_Π by the induction, and the space of extensions of an invertible cell to the coherent 𝔼 is contractible. So the row must come after the heads that τ(c) uses have been attached, which the order of the induction gives.

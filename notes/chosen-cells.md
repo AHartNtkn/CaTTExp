@@ -2,7 +2,7 @@
 
 *Thread "Check the strict inner interchange proof", 2026-12-22. By argument; nothing here is formalized. §3 has a second reading, whose fixes F1–F3 are applied (`archive/reviews/r6-chosen-cells-second-reading-2026-12-22.md`).*
 
-**This table is part of adding a rule.** A PR that adds or changes a rule of `spec/kernel-summary.md` adds or changes its row here. `python3 tools/check_chosen_cells.py` lists the rule names of the summary that this note does not mention. It checks names only, not the argument in a row.
+**This table is part of adding a rule.** A PR that adds or changes a rule of `spec/kernel-summary.md` adds or changes its row here. `python3 tools/check_chosen_cells.py` lists the rule names of the summary that this note does not mention. It checks names only, not the argument in a row. The conditions of a rule's proof have their own list, `rule-conditions.toml` (`tools/check_rule_conditions.py`).
 
 ## 1. What is being tested
 
@@ -87,10 +87,11 @@ The last two are the ones that are easy to write by accident, since they read as
 | Fib(X), (CF-hom) | the dual data on hom maps | the data at x, y : T → E, and those at the generic pair pulled back | (H), **if given at the generic pair only.** Wording repaired: §3.3 |
 | Fib(X), (CF-wh) | marks on comparisons | | (P) |
 | k-cells of Fib(X) | components on the lift data | the mates of the component on E | (D): the unit and counit components fix them |
+| (FIL) | none: the fillers are supplied in a table, which is an index of the shape | the same head filled in another table | a different shape, related by the map τ (`notes/reviews/displayed-fillers-check-2026-12-23.md` §3) |
 | Desc^μ | E_v with one boundary identification | two identifications, one for each face | one only, as stated |
 | (DESC₀) | glue, gp with its Fib data, R_μ(gp e) ≅ e | two gluings of one e | (F) with the next row. The Fib data are determined by gp, by (H) |
 | (DESC_{k+1}) | v, R_μ v ≅ θ | | (F). An `inv` θ meets the cocartesian condition, so the join of two lifts exists at a partial μ too |
-| (DESC-cc), (DESC-univ) | marks | | (P) |
+| (DESC-univ), and `cc` on the filler of (DESC_{k+1}) | marks | | (P) |
 | (DESC-tr) | glued families and maps, with comparisons | the gluing by (DESC₀) when Y is a colimit | (F), **once stated as a lifting rule.** Wording repaired: §3.4. A lemma since 2026-12-22 (`truncation-descent-derivation.md`) |
 | (LOC-fib) | Fib data on q_L; marks; that G → L and Loc(f) are maps of Fib | the pushout's universal property | (H) for the data. The rest are properties of maps that the pushout already gives: (P) |
 | (DJ-cocart_L) | the lift structure of π_a : a ↓ C → C | another lift structure on π_a, for example one built from limits | (F): the data of a cocartesian fibration are unique up to contractible choice, as half-adjoint data at every level |
@@ -103,6 +104,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (SLOT-coh) and (SLOT-coh⊗), all forms (bare, `inv` cells, rewriting and cylinder; `slot-coherence.md` §2.6; tensored form over Π ⊗ J, §2.7, whose (HR) cells are also identities semantically, `kernel-soundness.md` §41.1, joined to any other by (K)) | coherences for planar substitution; over a cylinder, the (HR) comparisons | another (SLOT-coh) head with the same boundary; **a slot-law cell built through BREP's rows (Lemma R) with the same boundary** | (K) against other heads. Against BREP-built cells: **open**. They are not joined by any given rule (`reviews/slot-coh-rewriting-collapse-test-2026-12-22.md` §3; owner "Settle chapter 8's multimap judgment") |
 | (A1), (C1′), (a′) | marks on canonical comparisons | | (P) |
 | Gap marks: (declared), (target), (source), (closure), (cells), (MIX-intro) | marks | | (P) |
+| (CONN) | two marks on fixed terms; no cell is introduced | | (P) |
 | Universal multimaps, rows, (GB-cut), (GB-dcut) | c with ε; d with its comparison | two goals over one b | (F). They are derived from BREP with the marks above. The shape-pair multimap is derived too, and must not also be given |
 
 ### Chapter 9 §9.1: h-levels

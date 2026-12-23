@@ -1,0 +1,40 @@
+-- Vignette 64 (rebuild item 4, slice 3). (arrow), sheet §6, case j = 0: the interval I = ⟦D¹⟧, the lift
+-- dlift(p, q, r) of a cell r : p → q into the slot of I after the inputs before r's gap,
+-- its cells dlift0 : c[0] ≡ p, dlift1 : c[1] ≡ q, dlifti : mv(c[i]; dlift0, dlift1) ≡ r,
+-- and (unit) ArrUnit / ArrUnitB.
+import "62-structures-and-morphisms.ktt"
+let I := Interval()
+check "the arrow of two maps" (A B : *) (p q : A -> B) (r : p -> q) : (A, I |> B) := dlift(p, q, r)
+check "the arrow in the first gap" (A B : *) (p q : A -> B) (r : p ->[0] q) : (I, A |> B) := dlift(p, q, r)
+check "the arrow of two points" (A : *) (p q : ( |> A)) (r : p -> q) : I -> A := dlift(p, q, r)
+check "its end at 0" (A : *) (p q : ( |> A)) (r : p -> q) : mcomp(dlift(p, q, r); ups(I; x0)) == p := dlift0(p, q, r)
+check "its cell" (A : *) (p q : ( |> A)) (r : p -> q) : mv(mcomp(dlift(p, q, r); ups(I; i)), dlift0(p, q, r), dlift1(p, q, r)) == r := dlifti(p, q, r)
+check "unit: any cylinder agrees with the arrow"
+  (A : *) (p q : ( |> A)) (r : p -> q) (c : I -> A) (c0 : mcomp(c; ups(I; x0)) == p) (c1 : mcomp(c; ups(I; x1)) == q)
+  (ci : mv(mcomp(c; ups(I; i)), c0, c1) == r)
+  : dlift(p, q, r) == c
+  := ArrUnit{ p | q, r | [d d0 d1 di => dlift(p, q, r) == d] | c, c0, c1, ci | refl(dlift(p, q, r)) }
+check "unit-β" (A : *) (p q : ( |> A)) (r : p -> q)
+  : ArrUnit{ p | q, r | [d d0 d1 di => dlift(p, q, r) == d] | dlift(p, q, r), dlift0(p, q, r), dlift1(p, q, r), dlifti(p, q, r) | refl(dlift(p, q, r)) } == refl(dlift(p, q, r))
+  := ArrUnitB{ p | q, r | [d d0 d1 di => dlift(p, q, r) == d] | refl(dlift(p, q, r)) }
+fail "r must be a cell p → q" (A : *) (p q : ( |> A)) (r : q -> p) : I -> A := dlift(p, q, r)
+fail "unit: κ₀ must start at c[0]"
+  (A : *) (p q : ( |> A)) (r : p -> q) (c : I -> A) (c0 : mcomp(c; ups(I; x1)) == q) (c1 : mcomp(c; ups(I; x1)) == q)
+  (ci : mv(mcomp(c; ups(I; i)), c0, c1) == r)
+  : dlift(p, q, r) == c
+  := ArrUnit{ p | q, r | [d d0 d1 di => dlift(p, q, r) == d] | c, c0, c1, ci | refl(dlift(p, q, r)) }
+check "the cell of a map arrow" (A B : *) (p q : A -> B) (r : p -> q) : mv(mcomp(dlift(p, q, r); id(A), ups(I; i)), dlift0(p, q, r), dlift1(p, q, r)) == r := dlifti(p, q, r)
+check "the cell in the first gap" (A B : *) (p q : A -> B) (r : p ->[0] q) : mv(mcomp(dlift(p, q, r); ups(I; i), id(A)), dlift0(p, q, r), dlift1(p, q, r)) == r := dlifti(p, q, r)
+check "the arrow of two multimaps" (A B C : *) (p q : (A, B |> C)) (r : p -> q) : (A, B, I |> C) := dlift(p, q, r)
+check "between multimaps, gap 1" (A B C : *) (p q : (A, B |> C)) (r : p ->[1] q) : (A, I, B |> C) := dlift(p, q, r)
+check "unit at maps"
+  (A B : *) (p q : A -> B) (r : p -> q) (c : (A, I |> B)) (c0 : mcomp(c; id(A), ups(I; x0)) == p) (c1 : mcomp(c; id(A), ups(I; x1)) == q)
+  (ci : mv(mcomp(c; id(A), ups(I; i)), c0, c1) == r)
+  : dlift(p, q, r) == c
+  := ArrUnit{ p | q, r | [d d0 d1 di => dlift(p, q, r) == d] | c, c0, c1, ci | refl(dlift(p, q, r)) }
+fail "unit: p_C must sit over the lift"
+  (A : *) (p q : ( |> A)) (r : p -> q) (c : I -> A) (c0 : mcomp(c; ups(I; x0)) == p) (c1 : mcomp(c; ups(I; x1)) == q)
+  (ci : mv(mcomp(c; ups(I; i)), c0, c1) == r) (e : dlift(p, q, r) == c)
+  : c == c
+  := ArrUnit{ p | q, r | [d d0 d1 di => d == d] | c, c0, c1, ci | e }
+fail "a gap is not a slot of I" (A B : *) (p q : A -> B) (r : p -> q) : (I, A |> B) := dlift(p, q, r)

@@ -107,6 +107,10 @@ For `clause_word`, about arrows only (`Core/Words.v`), the generic composites an
 
 So the clause coh_{D,A}[s] ≈ w[s] relates only terms with one value, and the theorem holds with it (`linear_value`, `clauses_sound`).
 
+**Lemma 3b (the condition holds for unbiased boundaries).** Let D be a linear pasting context of dimension n ≥ 1, and let A be its unbiased boundary: the ends are the unbiased composites of ∂⁻D and ∂⁺D (variables if these are disks), and the same for the ends of those. Then w is typed in T_≈, and has the type A there. *On paper only, not in Rocq and not read. The Rocq clause has the typing of w as a premise, and `UnbiasedExamples.v` checks it for its examples.*
+
+*Proof.* By induction on n. Cut D at the lowest dimension k. The source of a composite x ∗_k y is the source of x if n = k + 1, and otherwise x⁻ ∗_k y⁻, where ⁻ replaces an n-cell by its source and leaves a cell of lower dimension. Going down the tree, the source of w is a word of binary composites over ∂⁻D that has each top cell of ∂⁻D once, in order. ∂⁻D is again linear: the cuts along n − 1 disappear, and at the other cuts a factor of dimension k + 1 stays one. So by (A) this source is ≈ the word w⁻ of ∂⁻D, and by induction w⁻ has the type of the unbiased composite of ∂⁻D and is ≈ to it, by the clause. The same holds for the target, and for the faces along which two factors meet, so w is typed. Its type is then ≈ A end by end, and conversion gives the claim. ∎
+
 ## 5. No clause changes the value
 
 For a level n, consider:

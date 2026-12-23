@@ -298,7 +298,7 @@ A normalised oplax functor A ⇝ B is a substitution of A^lax in B, or equivalen
 
 **Which cells exist over A^lax.** Two parallel terms u and v can be joined in several different ways. *Example.* For three composable arrows there are two 2-cells from f ; g ; h to fgh, one through fg and one through gh, and a 3-cell between them. So a cell u → v is given with the set S of simplices that it uses. The condition on S is a finite linear equation, that the sum of the boundaries of the simplices in S is v − u. For each S that satisfies it there is a term **dcoh_S(u, v)**, made with relative coherence (chapter 5, §5.1).
 
-There is no object former A ↦ A^lax for arbitrary objects A.
+For an arbitrary category A and 2-categories as targets, the classifier is a first structure, with one entry for each kind of datum in Bénabou's definition, over the groupoids of chains in A (`notes/literature-rows-written-out.md` §3, unread). It covers monads (A the point) and enriched categories (A indiscrete). For ω-categories as targets no object former A ↦ A^lax is known.
 
 ## 9.9 Filling cells automatically
 

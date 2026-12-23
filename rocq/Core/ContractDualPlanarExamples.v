@@ -1,0 +1,55 @@
+(* Checks of Core/ContractDualPlanar.v: D at the planar rules of Core/PlanarTree.v.
+   Every pattern that PlanarTreeExamples.v accepts is sent to a typed term at the
+   dual type, in the dual context. *)
+From Stdlib Require Import Bool.Bool Lists.List.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Multimap Core.PlanarRule Core.PlanarTree Core.Maps Core.ContractDual Core.ContractDualPlanar Core.PlanarTreeExamples.
+Import ListNotations.
+
+Local Abbreviation K := pname.
+Definition name_of (k : K) : option coh_name := match k with rule c => Some c | _ => None end.
+(* A multimap head goes to itself at the mapped index *)
+Definition mm_terms (k : K) (ix0 ix : Data K) : option (nat * Tm K) := match k with
+  | mmh m => option_map (fun r => (len (arity r), former k ix (ids (len (arity r))))) (mm_rows mmh m ix)
+  | _ => None end.
+Definition D := planar_dual rule tree_table view name_of mm_terms.
+Definition dual_accepts G t A := accepts (map_ctx D G) (map_tm D t) (map_ty D A).
+
+Example composite_dual : dual_accepts fg (c_ fg (hom [0] 2)) (hom [0] 2) = true. Proof. vm_compute. reflexivity. Qed.
+Example identity_dual : dual_accepts (stars 1) (c_ (stars 1) (hom [0] 0)) (hom [0] 0) = true. Proof. vm_compute. reflexivity. Qed.
+Example binary_composite_dual : dual_accepts bin (c_ bin (hom [3; 1] 2)) (hom [3; 1] 2) = true. Proof. vm_compute. reflexivity. Qed.
+Example left_dual : dual_accepts three left (hom [0] 3) = true. Proof. vm_compute. reflexivity. Qed.
+Example associativity_dual : dual_accepts three (c_ three assoc) assoc = true. Proof. vm_compute. reflexivity. Qed.
+Example associativity_eqv_dual : dual_accepts three (c_ three (eqv (hom [0] 3) left right)) (eqv (hom [0] 3) left right) = true. Proof. vm_compute. reflexivity. Qed.
+Example right_unit_dual : dual_accepts f_only (c_ f_only unit_law) unit_law = true. Proof. vm_compute. reflexivity. Qed.
+Example g_first_dual : dual_accepts P g_first (hom [3; 4] 2) = true. Proof. vm_compute. reflexivity. Qed.
+Example interchange_dual : dual_accepts P (c_ P interchange) interchange = true. Proof. vm_compute. reflexivity. Qed.
+(* cells at one vertex: [cell_case] and [vertex_case] *)
+Example whisker_dual : dual_accepts W (c_ W whisker) whisker = true. Proof. vm_compute. reflexivity. Qed.
+Example vertical_whisker_dual : dual_accepts V (c_ V vwhisker) vwhisker = true. Proof. vm_compute. reflexivity. Qed.
+Example nullary_composite_dual : dual_accepts cf (c_ cf (hom [] 1)) (hom [] 1) = true. Proof. vm_compute. reflexivity. Qed.
+Example nullary_in_left_slot_dual : dual_accepts cl (c_ cl (hom [1] 2)) (hom [1] 2) = true. Proof. vm_compute. reflexivity. Qed.
+Example cell3_whisker_dual : dual_accepts H (c_ H hwhisker) hwhisker = true. Proof. vm_compute. reflexivity. Qed.
+(* shapes at the leaves: [leaf_case] *)
+Example cell_at_left_leaf_dual : dual_accepts Dl (c_ Dl Tl) Tl = true. Proof. vm_compute. reflexivity. Qed.
+Example cell_at_right_leaf_dual : dual_accepts Dr (c_ Dr Tr) Tr = true. Proof. vm_compute. reflexivity. Qed.
+(* the total cell of D¹ ⊗ D¹ goes to the total cell of D(D¹) ⊗ D(D¹), in the same order *)
+Example total_cell_dual : dual_accepts Sq (c_ Sq square) square = true. Proof. vm_compute. reflexivity. Qed.
+Example cell_at_leaf_under_root_dual : dual_accepts Da (c_ Da Ta) Ta = true. Proof. vm_compute. reflexivity. Qed.
+Example cell_at_root_over_leaf_dual : dual_accepts Dal (c_ Dal Tal) Tal = true. Proof. vm_compute. reflexivity. Qed.
+Example root_and_leaf_dual : dual_accepts RL (c_ RL root_leaf) root_leaf = true. Proof. vm_compute. reflexivity. Qed.
+
+(* Without the reordering the reading is in the wrong order and the image is
+   refused, at the three patterns that read an order *)
+Definition unordered (k : K) (ix0 ix : Data K) : option (nat * Tm K) := match k with
+  | rule plain_name => match ix0, ix with
+      | d_ctx _ _ (d_ty _ (d_ctx G0 _ _)), d_ctx D' _ (d_ty A' _) =>
+          if mixed_ctx rule pname_eqb G0 then planar_image rule tree_table view name_of mm_terms k ix0 ix
+          else Some (len D', coh_ rule D' A' (ids (len D')))
+      | _, _ => None end
+  | _ => planar_image rule tree_table view name_of mm_terms k ix0 ix end.
+Definition D0 := DualCoh.dual_map unordered.
+Definition unordered_accepts G t A := accepts (map_ctx D0 G) (map_tm D0 t) (map_ty D0 A).
+Example unordered_refused :
+  (unordered_accepts H (c_ H hwhisker) hwhisker, unordered_accepts Sq (c_ Sq square) square, unordered_accepts RL (c_ RL root_leaf) root_leaf,
+   unordered_accepts W (c_ W whisker) whisker) = (false, false, false, true).
+Proof. vm_compute. reflexivity. Qed.

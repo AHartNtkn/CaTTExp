@@ -382,10 +382,10 @@ Derived as terms from the entries of Fib(X), limits and (coh), at argument level
 (tr-cc)         two lifts of one cell are joined by an invertible cell
 (base-change)   f : Y → X,  F : Fib(X)   ⟹   f*F : Fib(Y), with α_f := ⟨cod, α ∘ T_f⟩ and ℓ_f := ⟨the arrow of Y, T_f ◃ ℓ, from c⟩, and f*E → E a map of fibrations over f
 (DJ-cocart_L)   q : Y → X   ⟹   cod : T Y → X is a fibration (the free one); at q := a : ⊤ → C it is a ↓ C → C
-(DJ-sec_L)      r : Fib(C),  e : ⊤ → E over a   ⟹   α_r ∘ T(e) : a ↓ C → E, a map of fibrations sending η to e
-(DJ-uni_L)      every map of fibrations a ↓ C → E is joined to α_r ∘ T(h′ ∘ η) by an invertible cell
+(DJ-sec_L)      q : Y → X,  F : Fib(X),  g : Y → E over q   ⟹   α ∘ T(g) : T Y → E, a map of fibrations over X with α ∘ T(g) ∘ η ≅ g
+(DJ-uni_L)      every map of fibrations h : T Y → E over X is joined to α ∘ T(h ∘ η) by an invertible cell over X
 ```
-Composites of fibrations (§2.4 there) are a sketch at one step, and are not listed.
+In (DJ-sec_L), η : Y → T Y sends y to (y, 1), and α ∘ T(g) sends (y, f) to α(g y, f). The two (DJ) rules together say that restriction along η is an equivalence from the object Fib(T Y, E) of maps of fibrations to the object of maps Y → E over q, also with a parameter W on the left. At q := a : ⊤ → X the latter are the points of E over a. It is false for maps over X that need not preserve lifts. The cartesian form is the same with X ↓ q. The proof is in `notes/fibrations-from-cells.md` §5 (read), and that of composites of fibrations in §3 there.
 
 ### Descent as operations (from §7)
 

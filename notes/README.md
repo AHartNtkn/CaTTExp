@@ -8,6 +8,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [conventions.md](conventions.md): composition order, Gray tensor, lax and oplax. This file wins over any other note.
 - [stated-preferences.md](stated-preferences.md): Anthony's exact words on the design, with dates, conditions and the design in place; which decisions stand, which lapsed, and what rests on them (P1–P14 are in its §3).
 - [spec-status.md](spec-status.md): for each chapter of the spec, what is proved, machine-checked, read or open, and where the arguments are.
+- [spec-chapter-9-details.md](spec-chapter-9-details.md): the proofs, conditions and counterexamples behind chapter 9 of the spec, h-levels to lax functors.
 - [surface-options.md](surface-options.md): the options that were compared for each question about the surface language; the answers are in `spec/10-surface.md`.
 - [kernel-design-history.md](kernel-design-history.md): two cases from which the principles of `spec/00-principles.md` §0.7 were learned.
 - [design-decisions.md](design-decisions.md): the main design choices and the evidence for each.

@@ -24,7 +24,7 @@ lim_Γ[γ]  :=  ∀(Cone(Γ; W)[γ])          with its universal cone  π
 
 ## 6.2 The universal property
 
-The first two parts are instances of rules of sheet §6, and the third is derived from them and from (tensor), sheet §8.
+The first two parts are instances of rules of sheet §6. The third is derived from them and from (tensor), sheet §8: *the tensor of free objects is free on the pairs of their cells* (chapter 8, §8.0).
 
 **Existence, (lift).** A cone c with apex W gives a map Λc : W → lim_Γ[γ], with a cell Λc ; π_x ≡ c_x for each object x, and cells that relate Λc ; π_t to c_t for each cell t of Γ.
 
@@ -128,6 +128,8 @@ The cells of X of all dimensions form one groupoid, Cell(X), and the premise is 
 
 *Why it is needed.* It is the statement that a functor of ω-categories that is bijective on cells is an equivalence. From it follows the most used criterion: a fully faithful map that is surjective on objects is an equivalence.
 
+No derivation of it from the other rules is known.
+
 *Infinite towers.* (cells) does not make a cell invertible that has only an infinite tower of inverses. Cell(X) is a core, so its points are compared by cells of type ≡.
 
 **Derived.**
@@ -154,8 +156,6 @@ The cells of X of all dimensions form one groupoid, Cell(X), and the premise is 
 **Tests at points.** (FULL-uni) and (INV-pt) test a map or a cell on Core(W). They cannot be tested at a generic point ⊤ → W (chapter 3, §3.8).
 
 **Meaning.** In 𝒦, Img(g) for a monic family g is the full sub-ω-category on the objects of G. (img) holds because a monic map into a groupoid is a union of components. (cells) holds because ω-categories are determined by their cells.
-
-**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`, read). (cells) fails in the ω-categories with marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, unread). In each of these models the other rules hold, at argument level.
 
 ## 6.9 The groupoid core
 

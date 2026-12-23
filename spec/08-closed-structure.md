@@ -104,7 +104,7 @@ e^ℓ  : (A, A\C ▸ C)                evaluation, with the argument first
 e^r  : (C/A, A ▸ C)                evaluation, with the argument last
 e^m  : A × A\ᵐC → C                evaluation for pseudo transformations
 tt   : ( ▸ ⊤)                      the point of the unit
-p    : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧)        for pasting contexts Δ and Θ;  derived, §8.4
+p    : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧)        for pasting contexts Δ and Θ
 ```
 The slash is read off the list of inputs: in A\C the argument A stands on the left.
 
@@ -128,7 +128,7 @@ Each line says that composing with a fixed multimap is an equivalence between tw
 
 "Correspond" means up to ≡ and in every dimension: there is a multimap on the left for each one on the right, and cells between two on the left are the same as cells between their images. κ is the multimap with the two projections as components.
 
-**Where they come from.** *Left*, *right*, *pair* and *marked* are the rule for signatures at the definitions of §8.0. For *pair* with nonempty L and R, first pass L and R into the target, by *left* and *right*. *Unit* is (A1), and *product* is (C1′). *Shape pair* is in §8.4.
+**Where they come from.** *Left*, *right*, *pair* and *marked* are the rule for signatures at the definitions of §8.0. For *pair* with nonempty L and R, first pass L and R into the target, by *left* and *right*. *Unit* is (A1), *product* is (C1′), and *shape pair* is (tensor).
 
 **Shape inputs keep their gap.** In the row *left*, a cell in the last gap of a map B → C\D is a multimap (B, ⟦D¹⟧ ▸ C\D). It corresponds to (C, B, ⟦D¹⟧ ▸ D), and C is put before all inputs.
 
@@ -137,8 +137,7 @@ Each line says that composing with a fixed multimap is an equivalence between tw
 ## 8.4 What is derived
 
 - **Function objects of free objects.** [⟦Θ⟧, C], the object of Θ-diagrams of chapter 6, §6.5, and C/⟦Θ⟧ represent the same maps, so there is a canonical κ_Θ : C/⟦Θ⟧ → [⟦Θ⟧, C]. It is invertible. For Θ = Dⁿ one writes an inverse on each side, using the rows *left* and *right*, and applies (eqv).
-- **Tensors of shapes.** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. This is the rule (tensor) of sheet §8, for two pasting contexts. What it assumes are the pairs (D¹, Dʲ), and from there one reaches all pairs of disks and then all pasting contexts. It replaces the former clause about arrows into a limit, which follows from it (chapter 6, §6.2).
-- **Tensors with shapes.** ⟦Δ⟧ ⊗ ⟦Θ⟧ ≃ ⟦Δ ⊗ Θ⟧.
+- **Tensors of shapes.** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. This is (tensor) for two pasting contexts. Only the pairs (D¹, Dʲ) are really assumed. From them one reaches all pairs of disks, and then all pasting contexts.
 - **Associativity.** (A ⊗ B) ⊗ C ≃ A ⊗ (B ⊗ C), and (A\C)/B ≃ A\(C/B), since both sides represent the same multimaps.
 - **Functoriality.** A ⊗ – acts on lax cells and – ⊗ B on oplax cells.
 - **Tensors with groupoids.** If one of A, W is a groupoid, A ⊗ W ≃ A × W, by the lemma on groupoids and (C1′).

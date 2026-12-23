@@ -199,7 +199,7 @@ conditions = [
 [[rule]]
 name = "relative grpd_k and object data of X"
 read = "71071a39dccc"
-proof = "spec/09-ordinary-math.md"
+proof = "notes/spec-chapter-9-details.md"
 proves = "It is constructed for the structure map of a sort that carries it"
 where = ["- `grpd_k` on a sort X over B: the two entries of Inv(ev_k)"]
 conditions = [
@@ -501,7 +501,7 @@ conditions = [
 [[rule]]
 name = "closure of trunc n"
 read = "911556a1edd4"
-proof = "spec/09-ordinary-math.md"
+proof = "notes/spec-chapter-9-details.md"
 proves = "(T-lim)    every object vertex of γ has trunc n"
 where = ["(T-fill), (T-inv), (T-ctr), (TRUNC-intro)"]
 conditions = [
@@ -518,7 +518,7 @@ conditions = [
   { proof = "So a marking is \"lax-admissible\" iff its unmarked variables share one orientation", rule = "all of the lax orientation at the others (INIT-lax)" },
   { proof = "every operation whose source mentions X has a right-strong source (X, X-free, ×, F ⊗ X, pseudo limits, colimits) and a right-strong target (X, ⊤, pseudo limits)", rule = "each operation whose source mentions X has a right-strong source and target" },
   { proof = "or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects)", rule = "or is a cell of type ≡ between right-strong objects (its boundary maps passing only through right-strong objects)" },
-  { proof = "every sort w involves has the datum `grpd_1` (an ∞-groupoid; over bases with that datum, or as vertical cells over a fixed base)", rule = "has only sorts with `grpd_1` (over bases that have it, or with the cells read as vertical over a fixed base)", in = "spec/09-ordinary-math.md" },
+  { proof = "every sort w involves has the datum `grpd_1` (an ∞-groupoid; over bases with that datum, or as vertical cells over a fixed base)", rule = "has only sorts with `grpd_1` (over bases that have it, or with the cells read as vertical over a fixed base)", in = "notes/spec-chapter-9-details.md" },
 ]
 
 # ---- Descent (sheet §7) ----
@@ -643,19 +643,19 @@ conditions = [
 
 [[rule]]
 name = "DJ-sec_L"
-read = "29b9fde3466c"
-proof = "notes/descent-from-algebras.md"
-proves = "**DJ-sec_L.** h := α_r ∘ T(e)"
+read = "429819ad5494"
+proof = "notes/fibrations-from-cells.md"
+proves = "Restriction along s : y ↦ (y, 1) is an equivalence from the maps of fibrations T Y → E over X to the maps Y → E over X."
 conditions = [
-  { proof = "Let r : E → C be a fibration and e : ⊤ → E over a.", rule = "r : Fib(C),  e : ⊤ → E over a" },
+  { proof = "Let q : Y → X, and let E be a cocartesian fibration over X.", rule = "q : Y → X,  F : Fib(X),  g : Y → E over q" },
 ]
 
 [[rule]]
 name = "DJ-uni_L"
-read = "c49c8a8679bf"
-proof = "notes/descent-from-algebras.md"
-proves = "**DJ-uni_L.** Let h′ : a ↓ C → E be any map of fibrations"
+read = "12e6b07a4c4f"
+proof = "notes/fibrations-from-cells.md"
+proves = "4. *Uniqueness.* Let h be a map of fibrations T Y → E."
 conditions = [
-  { proof = "Let h′ : a ↓ C → E be any map of fibrations", rule = "every map of fibrations a ↓ C → E" },
+  { proof = "For all maps T Y → E over X, or for lax cells that need not preserve lifts, the theorem fails.", rule = "every map of fibrations h : T Y → E over X" },
 ]
 

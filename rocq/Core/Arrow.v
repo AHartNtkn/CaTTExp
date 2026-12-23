@@ -20,11 +20,17 @@
    vertex and the point of I at the leaf below it (PlanarTree.v's
    vertex_case), [at_point].
 
+   The term [p, q, r] displays ∂ᵢ as a type D over s, t, p, q, in its index
+   (d_ty D d_nil), as a coherence carries its type (sheet §6, PR 3641).
    Rows: the lift [p, q, r] (ar_lift a c) and its cells at the two points,
    [p, q, r][0] ≡ p and [p, q, r][1] ≡ q (ar_cell a c 0, ar_cell a c 1).
+   Which D are accepted is restricted: the sheet accepts every D for which
+   c[i] : D(s, t; c[0], c[1]) at the generic c is an operation of SC; here
+   only D = the square is accepted ([boundary_ok]), since that check needs
+   the cell c[i] below. So the rows are a subset of the sheet's.
 
    Not here yet:
-   - the cell [p, q, r][i] ≡ r. c[i] is the total cell of c and i, a cell at
+   - the cell [p, q, r][i] ≡ r, and the check of D by SC. c[i] is the total cell of c and i, a cell at
      the vertex and a cell at the leaf below it; PlanarTree.v refuses cells at
      two vertices (PlanarTreeExamples' two_vertices_refused). Its type also
      moves the left side along the two cells before, as ShapeInputs' [move];
@@ -52,21 +58,30 @@ Lemma ar_eqb_refl x : ar_eqb x x = true.
 Proof. destruct x; cbn [ar_eqb]; now rewrite ?Nat.eqb_refl. Qed.
 
 Section Arrow.
-Context {K : Type} (self : ar_name -> K) (st : st_name -> K) (mm : mm_name -> K) (cell : coh_name -> K).
+Context {K : Type} (self : ar_name -> K) (st : st_name -> K) (mm : mm_name -> K) (cell : coh_name -> K) (eqK : K -> K -> bool).
 
 (* s restricted to the entry e of I: 0 and 1 the points, 2 the arrow *)
 Definition rs a c (f : Tm K) (e : nat) : Tm K := restr st mm cell a c 1 f e.
 Definition M a c : Ty K := mty mm a c.
 Definition FI a c : Ty K := fmap st mm 1 a c.
-(* The arity: X⃗, Y⃗ (0 … n−1), A (n), s, t (n+1, n+2), p (n+3), q (n+4), r (n+5) *)
-Definition ar_ctx a c : Ctx K :=
+(* The base of the arity: X⃗, Y⃗ (0 … n−1), A (n), s, t (n+1, n+2), p (n+3), q (n+4) *)
+Definition ar_base a c : Ctx K :=
   let n := a + c in let s := var (n + 1) in let t := var (n + 2) in
   cx (repeat star (S n) ++ [FI a c; FI a c;
       arr (M a c) (rs a c s 0) (rs a c t 0);
-      arr (M a c) (rs a c s 1) (rs a c t 1);
-      arr (arr (M a c) (rs a c s 0) (rs a c t 1))
-          (comp2 (XY mm a c) (var n) (rs a c s 0) (rs a c s 1) (rs a c s 2) (rs a c t 1) (var (n + 4)))
-          (comp2 (XY mm a c) (var n) (rs a c s 0) (rs a c t 0) (var (n + 3)) (rs a c t 1) (rs a c t 2))]).
+      arr (M a c) (rs a c s 1) (rs a c t 1)]).
+(* ∂ᵢ(s, t; p, q) at j = 1: the square s[i] ; q → p ; t[i] *)
+Definition square a c : Ty K :=
+  let n := a + c in let s := var (n + 1) in let t := var (n + 2) in
+  arr (arr (M a c) (rs a c s 0) (rs a c t 1))
+      (comp2 (XY mm a c) (var n) (rs a c s 0) (rs a c s 1) (rs a c s 2) (rs a c t 1) (var (n + 4)))
+      (comp2 (XY mm a c) (var n) (rs a c s 0) (rs a c t 0) (var (n + 3)) (rs a c t 1) (rs a c t 2)).
+(* The arity, with r : D for the displayed type D = ∂ᵢ *)
+Definition ar_ctx a c (D : Ty K) : Ctx K := extend (ar_base a c) D.
+(* Which displayed types are accepted. The sheet: those D for which c[i] : D(s, t; c[0], c[1]),
+   at the generic c, is an operation, which SC checks. That check needs cells at two vertices
+   of a planar tree (above); until it is in, D is accepted only if it is the square. *)
+Definition boundary_ok a c (D : Ty K) : bool := eqb_ty K eqK D (square a c).
 
 (* The tree with a cell at the vertex and a point at the leaf: objects X⃗
    (0 … a−1), D (a), Y⃗ (a+1 … a+c), A (a+c+1), f, g : (X⃗, D, Y⃗ ▸ A)
@@ -85,18 +100,22 @@ Definition at_point a c (f g gamma : Tm K) (e : nat) : Tm K :=
   coh_ cell (vt_ctx a c) (vt_ty a c)
     (sl (outer_objs a c (disk st mm 1) ++ [var (a + c); f; g; gamma; dgen st mm 1 (S e)])).
 
-Definition lift_ar a c : Tm K := former (self (ar_lift a c)) d_nil (ids (len (ar_ctx a c))).
+(* [p, q, r], displaying D *)
+Definition lift_ar a c (D : Ty K) : Tm K := former (self (ar_lift a c)) (d_ty D d_nil) (ids (len (ar_ctx a c D))).
 Definition ar_rows (b : ar_name) (ix : Data K) : option (row K) :=
   let n a c := a + c in
   match b, ix with
-  | ar_lift a c, d_nil =>
-      Some {| premises := []; arity := ar_ctx a c; result := arr (FI a c) (var (n a c + 1)) (var (n a c + 2)) |}
-  | ar_cell a c e, d_nil =>
-      if Nat.ltb e 2 then
+  | ar_lift a c, d_ty D d_nil =>
+      if boundary_ok a c D then
+        Some {| premises := [is_ty (ar_base a c) D]; arity := ar_ctx a c D;
+                result := arr (FI a c) (var (n a c + 1)) (var (n a c + 2)) |}
+      else None
+  | ar_cell a c e, d_ty D d_nil =>
+      if Nat.ltb e 2 && boundary_ok a c D then
         let s := var (n a c + 1) in let t := var (n a c + 2) in
-        Some {| premises := []; arity := ar_ctx a c;
+        Some {| premises := [is_ty (ar_base a c) D]; arity := ar_ctx a c D;
                 result := eqv (arr (M a c) (rs a c s e) (rs a c t e))
-                              (at_point a c s t (lift_ar a c) e) (var (n a c + 3 + e)) |}
+                              (at_point a c s t (lift_ar a c D) e) (var (n a c + 3 + e)) |}
       else None
   | _, _ => None end.
 End Arrow.

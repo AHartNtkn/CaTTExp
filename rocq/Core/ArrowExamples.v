@@ -17,7 +17,7 @@ Definition rows (k : name) (ix : Data name) : option (row name) := match k with
   | n_mm m => mm_rows n_mm m ix
   | n_st b => grpd_rows n_st n_rule name_eqb b ix
   | n_sh b => sh_rows n_st n_mm n_rule n_sh b ix
-  | n_ar b => ar_rows n_ar n_st n_mm n_rule b ix end.
+  | n_ar b => ar_rows n_ar n_st n_mm n_rule name_eqb b ix end.
 Definition T : table name := {|
   term_rows := rows; type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
@@ -26,17 +26,18 @@ Lemma accepted G t A : checks G t A = true -> ok_ctx name T G * ok_tm name T G t
 Proof. apply checks_sound. Qed.
 Definition ctx_ok G := check_ctx name T (check_premises name T 60) G.
 
-Definition G a c := ar_ctx n_st n_mm n_rule a c.
-Definition L a c := lift_ar n_ar n_st n_mm n_rule a c.
+Definition Sq a c := square n_st n_mm n_rule a c.
+Definition G a c := ar_ctx n_st n_mm n_rule a c (Sq a c).
+Definition L a c := lift_ar n_ar n_st n_mm n_rule a c (Sq a c).
 Definition s a c : Tm name := var (a + c + 1).
 Definition t a c : Tm name := var (a + c + 2).
 Definition FI a c := Arrow.FI n_st n_mm a c.
 Definition M a c := Arrow.M n_mm a c.
 Definition rs a c f e := Arrow.rs n_st n_mm n_rule a c f e.
-Definition cell_ a c e := former (n_ar (ar_cell a c e)) d_nil (ids (len (G a c))).
+Definition cell_ a c e := former (n_ar (ar_cell a c e)) (d_ty (Sq a c) d_nil) (ids (len (G a c))).
 Definition at_ a c f g h e := at_point n_st n_mm n_rule a c f g h e.
 
-(* The arity is a context: s, t, p : s[0] → t[0], q : s[1] → t[1], r : s[i] ; q → p ; t[i] *)
+(* The arity is a context: s, t, p : s[0] → t[0], q : s[1] → t[1], r : D with D the square s[i] ; q → p ; t[i] *)
 Example arity_ok : map (fun '(a, c) => ctx_ok (G a c)) [(0, 0); (1, 0); (0, 1); (1, 1)] = [true; true; true; true].
 Proof. vm_compute. reflexivity. Qed.
 (* [p, q, r] : s → t *)
@@ -60,13 +61,17 @@ Example ends_swapped_refused : (checks (G 0 0) (cell_ 0 0 0) (eqv (arr (M 0 0) (
 Proof. vm_compute. reflexivity. Qed.
 Example cell_i_not_yet : infer name T (check_premises name T 60) (G 0 0) (cell_ 0 0 2) = None.
 Proof. vm_compute. reflexivity. Qed.
-Definition back_ctx :=
-  let s := var 1 in let t := var 2 in
-  cx ([star; FI 0 0; FI 0 0; arr (M 0 0) (rs 0 0 s 0) (rs 0 0 t 0); arr (M 0 0) (rs 0 0 s 1) (rs 0 0 t 1);
-       arr (arr (M 0 0) (rs 0 0 s 0) (rs 0 0 t 1))
-           (comp2 (XY n_mm 0 0) (var 0) (rs 0 0 s 0) (rs 0 0 t 0) (var 3) (rs 0 0 t 1) (rs 0 0 t 2))
-           (comp2 (XY n_mm 0 0) (var 0) (rs 0 0 s 0) (rs 0 0 s 1) (rs 0 0 s 2) (rs 0 0 t 1) (var 4))]).
-Example square_back_control : ctx_ok back_ctx = true.
+(* A displayed D other than the square is refused (the square the wrong way), though D is a type there *)
+Definition back a c : Ty name :=
+  let n := a + c in let s := var (n + 1) in let t := var (n + 2) in
+  arr (arr (M a c) (rs a c s 0) (rs a c t 1))
+      (comp2 (XY n_mm a c) (var n) (rs a c s 0) (rs a c t 0) (var (n + 3)) (rs a c t 1) (rs a c t 2))
+      (comp2 (XY n_mm a c) (var n) (rs a c s 0) (rs a c s 1) (rs a c s 2) (rs a c t 1) (var (n + 4))).
+Definition G' := ar_ctx n_st n_mm n_rule 0 0 (back 0 0).
+Example square_back_control : ctx_ok G' = true.
 Proof. vm_compute. reflexivity. Qed.
-Example square_back_refused : checks back_ctx (former (n_ar (ar_lift 0 0)) d_nil (ids 6)) (arr (FI 0 0) (var 1) (var 2)) = false.
+Example square_back_refused : checks G' (lift_ar n_ar n_st n_mm n_rule 0 0 (back 0 0)) (arr (FI 0 0) (var 1) (var 2)) = false.
+Proof. vm_compute. reflexivity. Qed.
+(* nor without the display *)
+Example undisplayed_refused : checks (G 0 0) (former (n_ar (ar_lift 0 0)) d_nil (ids 6)) (arr (FI 0 0) (var 1) (var 2)) = false.
 Proof. vm_compute. reflexivity. Qed.

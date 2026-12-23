@@ -147,7 +147,9 @@ The checker implementation (`checker/src/check.rs`) follows this table:
 - `positive_src` treats an `Opq` that mentions Δ as non-positive.
 - Every other clause falls through on `Opq` to "no mark" or a rejection.
 
-### 4.5 The rules of the present kernel, and the morphism program (2026-12-23) [argued, unread]
+### 4.5 The rules of the present kernel, and the morphism program (2026-12-23) [argued, read]
+
+> **Read 2026-12-23 (`reviews/opaque-unfolding-check-2026-12-23.md`).** Conservativity holds. The moves are needed at operation entries too, when an opaque head is inside a source or target (P2). Unfold the whole telescope at once, and there is one move for each entry, however deep the definitions are nested. The statement for the kernel of the sheet, without marks, is in §3 there.
 
 *Thread "Review the conservativity reduction proof", for the statement in `theorem-r-proof.md` S.6.*
 

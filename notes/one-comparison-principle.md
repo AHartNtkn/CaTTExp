@@ -6,7 +6,7 @@
 
 > **(cells)** A map is an equivalence if it is one on cells of every dimension.
 
-1. It has a finite form (§1), and it is a wanted result in its own right (Whitehead's theorem for ω-categories, now a row of `wanted-results.md`).
+1. It has a finite form (§1), and it is a wanted result in its own right ("an object is its cells", now a row of `wanted-results.md`). It is not Whitehead's theorem: for groupoids the premise in dimension 0 is already the conclusion, and nothing is said about homotopy groups.
 2. **It replaces (gen).** Then (full) is a theorem, and what is left of it as a rule is (img) alone: *the objects of Img(g) are the given ones.*
 3. **It does not make (prod) go away.** It reduces (prod) to one case: B ⊗ K ≃ B × K for a groupoid K and any B, with the unit law (§3). Two groupoids are not enough, as far as I can see.
 4. **I recommend the set B of §2:** (prod) in its general form, (img), and (cells). It has the same size as the present set, each rule says one thing that a user can read, and it proves more.
@@ -53,7 +53,7 @@ That the fibre of D at n is the disk Dⁿ is a theorem (`wanted-rows-derivations
 | objects and cells | half of (full), as (gen) | (cells): Inv(Core[D, f]) gives Inv(f) |
 | operation symbols | (prod) at n = 0, 2; (full) in two directions | (prod) at n = 0, 2; (img); (cells) |
 | theorem in one, rule in the other | (img), (gen) are the two directions of (full) | (gen), by Proposition 1; then (full) |
-| proves Whitehead's theorem | for each given finite dimension | in general |
+| proves that a map bijective on cells of every dimension is an equivalence | for objects of a given finite dimension | in general |
 | what has to exist before the rules | I, Core, Img | also ℕ and D |
 | (C2), (COLL′), full faithfulness on objects | theorems | theorems |
 
@@ -103,11 +103,18 @@ By standard 14 the reason for B is that its extra strength is a result users wan
 - *Last structures* give X → Y inverse data if one can build it corecursively. A map Y → X is not an element of a last structure over ℕ. Only its values on cells are.
 - *(nat)* says that open terms respect maps of structures. It speaks of terms, and the inverse of f is not given by one.
 
-**What a countermodel looks like.** Let P have one object, whose hom P¹ has one object, whose hom P² has one object, and so on. Then P has one cell in each dimension, and ⊤ → P is an equivalence on cells. In Cat_ω this forces P ≃ ⊤. In a world with "cells of dimension ω" it does not. Example of the idea: a commutative monoid without inverses, such as ℕ, placed in dimension ω. Its core is trivial, so parameters in groupoids do not see it either. (gen) is not violated, since ⊤ → P is not fully faithful: the homs of P are P¹, and not ⊤. Sequences of this kind exist as categorical spectra. What is missing is a closed Gray-monoidal world with descent that contains them.
+**A world without (cells), but without ⊗.** Among the 𝒱 with 𝒱 ≃ 𝒱-Cat there is one that refutes (cells). *Argument level, unchecked.* It uses that 𝒱 ↦ 𝒱-Cat preserves sequential colimits of presentable categories, as in [Goldthorpe, arXiv:2307.00442](https://arxiv.org/abs/2307.00442).
+
+1. *The category.* Let 𝒱₀ be presheaves of spaces on the free category with finite products on one object g. A functor 𝒱₀ → 𝒲 that preserves colimits and finite products is a choice of an object of 𝒲. Let φ : 𝒱₀ → 𝒱₀-Cat choose Σg, which has two objects and g as its only hom that is not ⊤ or ∅. Let 𝒱 be the colimit of 𝒱₀ → 𝒱₀-Cat → 𝒱₀-Cat-Cat → …. Then 𝒱 ≃ 𝒱-Cat, and the image G of g satisfies **G ≃ ΣG**: a disk with nothing at the bottom of its dimensions.
+2. *The map.* Let S := colim ∂Dⁿ = colim Σⁿ∅. Then S ≃ ΣS, and ∅ → G gives S → G.
+3. *It is an equivalence on cells,* with parameters in every groupoid K of 𝒱. A map from K to ΣY goes to the two end points. For this let A be the hom of K over 0 → 1. The map A × I → ΣA → K is constant along I, since K is a groupoid, so the end points 0 and 1 agree over A, and A = ∅. Hence a map K × Dⁿ⁺¹ → ΣY is a decomposition of K into three pieces, for the two constant maps and the map 0 → 1, with a map (third piece) × Dⁿ → Y. By induction on n, S and G have the same cells.
+4. *It is not an equivalence.* G is compact, so a section G → S factors through some Σᵏ∅. Maps G ≃ ΣᵏG → Σᵏ∅ are the 2k constant ones, as there is no map G → ∅. The identity of G is not one of them: at every stage it lies in the summand Map(g, g). ∎
+
+(gen) and (img) hold there, since an object is given by its space of objects and its homs. So **(cells) does not follow from (gen), (img), limits, first structures and ×.** What is left open is whether the Gray tensor with descent at → changes this. Then G ⊗ I has to exist, and one would add it in the same way as G.
 
 *A tempting construction that fails.* Take an ultrapower of the compact objects of Cat_ω and complete it under filtered colimits. It has disks of non-standard dimension and the standard ℕ, and ∂D^N → D^N refutes (cells) while (gen) holds. But the loops of S¹ are then the non-standard integers, so ΩS¹ ≃ ℤ fails, and with it descent.
 
-The question is written for researchers, in general form, in `conjectures/outbox/cells-detect-equivalences-fixed-points.md`. It is about the ∞-categories 𝒱 with 𝒱 ≃ 𝒱-Cat ([Goldthorpe, arXiv:2307.00442](https://arxiv.org/abs/2307.00442)), of which the inductive model is the initial one.
+The remaining question, with ⊗, is drafted in `conjectures/cells-detect-equivalences-fixed-points.md`. It is not in the outbox until it has been read by someone without project context.
 
 **So for now (cells) is an assumption.** It holds in every model in use and gives a wanted result.
 
@@ -129,6 +136,6 @@ The question is written for researchers, in general form, in `conjectures/outbox
 | Item | Owner |
 |---|---|
 | Whether B replaces A in the spec | "Make the kernel uniform in CaTT style", after the reading |
-| This note: §1 (the arity), §3 (Theorem 2), §§4, 5 | "Find what was smuggled into the kernel" |
+| If B is adopted: the sentence in spec ch. 3, "no rule concludes a cell of type ≡ from infinitely many cells". It should say: from infinitely many cells of *inverse data* | "Make the kernel uniform in CaTT style" |
 | If B is adopted: the rows of (cells) in the proofs of soundness, canonicity and naturality | the owners of those notes |
-| A proof of (cells) from the other rules, or a model that separates them | researchers (outbox), and this thread |
+| A proof of (cells) from the other rules, or a model that separates them | this thread. The draft question waits for a cold reading |

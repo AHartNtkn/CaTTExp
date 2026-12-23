@@ -56,7 +56,7 @@ For values in C itself, (I) is strict as written.
 - **H6a** (interval). There is a contractible oriented category 𝔼 with two objects, and evaluation 𝒱^{(𝔼)} → 𝒱 at either object is an equivalence. This **holds in every model, C included**, because 𝔼 ≃ pt.
 - **H6b** (cells as paths). Every `inv` cell of the interpretation, with its inverse data, extends to 𝔼, and the space of extensions is contractible.
   - This holds in the coinductively complete model and in Gl (§46.3 step 1), and in C for cells whose evidence uses no tower.
-  - It is used **only** in P10 (ind), in conj (§4.10), and at the `inv` entries of (SLOT-coh)'s contexts (§4.11). That is (S-conj)'s scope (check T6).
+  - It is used **only** in P10 (ind), in conj (§4.10), and at the variables of type ≡ of the coherence rule's pasting contexts, globular or planar (P1 notes). That is (S-conj)'s scope (check T6).
 - **H7** (size). A Grothendieck universe in the metatheory, so that data presheaves are sets. The kernel gets no universe.
 
 ## 1. The cube category
@@ -149,12 +149,14 @@ The relative version starts the induction from D′. Uniqueness is the same indu
 - *(S-contr):* the fibre of the trivial fibration Map(B, Y_J) → Map(A, Y_J).
 - (DES) towers, and evidence towers in general, are chosen level by level as P1 instances (check T7, last point).
 - *The one coherence rule* [added 2026-12-23; repaired after `reviews/theorem-r-new-packages-check-2026-12-23.md` §3].
-  - *Patterns.* Δ contains cells of type ≡, so A ↪ B is not a generator of R_L. Use instead the complex of the (SLOT-coh) package (§4.11). E_A has the generating cells of the entries, with an 𝔼-cell for each entry of type ≡, and one generic solution for each subterm. The contraction gives E_A ≃ Δ₀. The side condition gives a cell over Δ₀, and R_A adds h **with an identification** with that cell. Then E_A → R_A is a trivial cofibration. Without the identification, the fillers form a torsor under loops and not a contractible space. Since t ≡ u is a type read as a path, H6b is not used.
+  - *Patterns.* Δ contains cells of type ≡, so A ↪ B is not a generator of R_L. Use instead the **complex of Δ**, for the one rule over a pasting context Δ that is globular or a planar tree T (spec kernel-summary §8). (SLOT-coh) is gone; its complex survives as this one, and the construction is the one recorded in §4.11 with Π := Δ.
+    - *Reading of Δ.* At a planar tree the lowest cells of each vertex Θ_v are multimaps, read as maps out of the P2 tensor of their inputs (P11). The value is taken in the pair P_Δ = (𝓜, 𝓔) that Δ presents, with the shapes ⟦Θ_v⟧ in the gaps of the input word w(T). The side condition ⟦s⟧ = ⟦t⟧ is computed there, in the Gray tensor of the shapes. A globular Δ is the tree with one input, and then P_Δ is the free ω-category on Δ.
+    - *E_A* has the generating cell of each variable of Δ, with an 𝔼-cell for each variable of type ≡, and one generic solution for each term in T(A): P2 for the tensor of an input word, P11 for τ_T and for composites, P1 for an inner coh and for inverse data, R_{A_k} for a head k[τ]. The contraction gives E_A ≃ Δ₀. The side condition gives a cell over Δ₀, and R_A adds h **with an identification** with that cell. Then E_A → R_A is a trivial cofibration. Without the identification, the fillers form a torsor under loops and not a contractible space. Since t ≡ u is a type read as a path, H6b is not used.
   - *The general form,* where Δ contracts to Γ₀ and the type A may contain any former (for example ind at p : x ≡ y, with A(y, p) the type of a map out of an initial model that depends on y). This is **P10**, not P1. The coordinates of Δ over Γ₀ form an iterated based path space. P10a gives a path ê from κ to σ that is constant at κ, and P10b transports the value of the pattern's coherence along it. (coh-β) is comp: at κ the path is constant. H6a is enough, since these cells are paths.
 - *First and last structures* (`ad-hoc-primitives.md` §2.3) [repaired after the check, §4]. At parameters constant along J, the structures in 𝒱^{(J)} are Fun(J, Struct), so first and last structures are constant diagrams. **At varying parameters this fails for last structures.** *Example:* Σ = (X, K ⊗ X → A). Its last structure is K\A, and in 𝒱^J its value at j is an end over j/J, not K_j\A_j. What Lemma S needs is less, and it holds:
   > **Lemma.** Let Σ be of direction *last*. Its last structure exists in 𝒱^J at every J-point of the parameters, and restriction to an end face and the constant-diagram functor p* preserve it.
   *Proof.* *Existence:* 𝒱^J is presentable, and linear sources preserve colimits there, since colimits and ⊗ are pointwise. So the colimit argument applies in 𝒱^J itself. *End faces U:* U is closed under arrows out of it, so the left adjoint of restriction extends M by ∅ outside U. That extension is a structure in exactly one way: a linear source is ∅ at ∅, and at u ∈ U the value of T depends only on u/J, which lies in U. So the adjunction lifts to structures, and restriction is a right adjoint there, so it preserves the last structure. Along 𝔼, restriction is an equivalence. *Projections:* p* has the left adjoint colim along the factor. S(colim M) ≃ colim S(M) → colim T(M) → T(colim M) makes colim M a structure, and p* commutes with T by Lemma 1.3. ∎
-  So P4 covers both directions, with this lemma for (S-face) and (S-deg). The last structure has to exist **in 𝒱^J**, not only in 𝒱. For models that are not presentable, the tower must be taken in 𝒱^J.
+  So P4 covers both directions, with this lemma for (S-face) and (S-deg). The last structure has to exist **in 𝒱^J**, not only in 𝒱. For the gluing model, which is not presentable, existence is by presentability of the fibre over the syntactic structure, in Fun(J, C) (`canonicity-new-kernel-assembled.md` §§10.4, 10.6). It does not need the tower.
 
 ### 4.2 P2: universal objects
 - *Data:* a finite diagram D in 𝒱^J.
@@ -282,7 +284,7 @@ By (c) and (d), the R_{S_j} are equivalences of categories that commute with u*.
   - *(S-contr):* E_δ(J) is a based path space, contractible by H6b for c and for the q's. The solution space is a path space in it.
   - *Supplied q* (spec §3.9, X4 of PR 2356). At an entry with a property certificate, q is not a coordinate of E_δ: it is the certificate's instance at (conj(c; e), e′). E_δ(J) stays contractible, because the certificate makes the evidence for one cell contractible at every shape (it is a term, so it is natural in J), so forgetting the supplied q is an equivalence onto the based path space of the remaining coordinates. Free q's (at `trunc n`, `linv_p`, gap marks, uncertified schemes) are as before. *(Added by "Prove the whole kernel sound", G1 of `kernel-coverage.md`.)*
   - *Prescribed:* on the data with e = o, which are closed under faces and projections, ê is the constant point. Extend by the relative Lemma S.
-  - **H6b is used here, in conj, and at the `inv` entries of (SLOT-coh)'s contexts (§4.11).**
+  - **H6b is used here, in conj, and at the variables of type ≡ of the coherence rule's pasting contexts (P1 notes).**
 - **P10b.**
   - *Data:* ê, the family of values of A over all shapes, and d.
   - *Solutions:* a section a of ⟦A⟧(ê) over J × 𝔼 with a = d at the first end.
@@ -317,7 +319,7 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - *⊗ and I* are P2 instances (universal objects) at every shape, computed vertexwise. *\ and /* are P2 instances whose solution at shape j is the finite end over j/J (Lemma 1.2), not a vertexwise residual. By Lemmas 1.2 and 1.3, restriction and the constant-diagram functor preserve all four.
 - *Shape inputs and the multimap judgment's universal multimaps (the rows of §8.1):* also P2. Each row is the representing object of a contractible space of universal multimaps.
 
-**(SLOT-coh), (SLOT-coh⊗): a P1 filler over the complex of subterms.** *(2026-12-23: (SLOT-coh⊗) is no longer a kernel rule (S96). Its clause below is kept for the record.)*
+**(SLOT-coh), (SLOT-coh⊗): a P1 filler over the complex of subterms.** *(2026-12-23: (SLOT-coh⊗) is no longer a kernel rule (S96). Its clause below is kept for the record. (SLOT-coh) is gone too: the laws of the slot action are coherences of the one rule over planar trees. This package is now the coherence rule's package at a planar tree, with Π := Δ; see the P1 notes.)*
 *This version is from `reviews/slot-coh-package-second-reading-2026-12-23.md` §§2–4, with Z1 and Z2 of `reviews/slot-coh-package-third-reading-2026-12-23.md`. It replaces two earlier ones.*
 - *Not contractible in 𝒱.* 𝒱's own path spaces are not contractible, so the bare fillers in 𝒱 do not form a contractible space (`slot-coherence.md` §2.6; review A5, `kernel-soundness.md` §19). What is unique is a cell of the pair P_Π = (𝓜, 𝓔) that Π presents (`kernel-soundness.md` §41.1).
 - *Target.* Pair is the ∞-category of a monoidal ∞-category 𝓜 with a left 𝓜-module 𝓔 in oriented categories whose underlying module is 𝓜. It is presentable, so it has a combinatorial simplicial model category (HTT A.3.7.6). 𝒱^{(J)} is the cotensor of the pair 𝒱 by J, so it is functorial in J with all coherence. M_• is a Reedy fibrant diagram for it. It is linked to Y_• by a Reedy fibrant span of trivial fibrations B_•, so values stay in Y_•.
@@ -449,7 +451,7 @@ Limit-preservation and accessibility are **not** assumed. H4 asks for them only 
 - *β and the moved Δ.* β moves with the rest, since it is a value at J × 𝔼 × Λ. μΔ moves because P4 is chosen at J × 𝔼.
 - *Hypotheses.* Only H6a is used, and it holds in every model. ∎
 
-**Where H6b enters.** Not in (Core_J). It enters where an `inv` cylinder is *read as* a path: in P10 (ind), in conj, and at the `inv` entries of a (SLOT-coh) or (SLOT-coh⊗) context. So in C these rules hold for `inv` evidence without a tower. By `kernel-soundness.md` §53.2 (unchecked) no other `inv` evidence is left in the kernel. (Core_J) itself has no restriction.
+**Where H6b enters.** Not in (Core_J). It enters where an `inv` cylinder is *read as* a path: in P10 (ind), in conj, and at the variables of type ≡ of a pasting context of the coherence rule (formerly the `inv` entries of a (SLOT-coh) context). So in C these rules hold for `inv` evidence without a tower. By `kernel-soundness.md` §53.2 (unchecked) no other `inv` evidence is left in the kernel. (Core_J) itself has no restriction.
 
 ## 8. Where the proof needs more than the earlier sketches stated
 

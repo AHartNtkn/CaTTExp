@@ -631,6 +631,16 @@ P is **not** componentwise: it is not U_C. Canonicity never reads a last structu
 | K2 is false (streams over ⟦D¹⟧), and it is not needed. The glued last structure is the last structure over G(U_syn) | "Prove the whole kernel sound", to amend K2 |
 | A reading of §§9–10 | a reader other than CCB |
 
+### 10.6 Targets that are not limits (2026-12-23, reading by "Review the conservativity reduction proof") [argued]
+
+*Asked by the coordinator: does §10.4 cover last structures whose target is not a `lim`, such as T(X) = ⊤ ⊔ X, or the free semilattice on X?* **Yes.** §10.4 says the fibre over G(U_syn) is presentable because colimits are computed on carriers. That gives cocompleteness only. Presentability also needs the fibre to be accessible, and that needs the C-part of the glued target to be an accessible functor of the C-part of X. This is the one missing sentence, and it holds for every target the clauses can build:
+- *The C-part of a glued former.* With the syntactic parts fixed, the C-part of a glued former is a finite limit or colimit of accessible functors of the C-parts. Colimits in the comma C ↓ G are componentwise, so ⊤ ⊔ X has C-part ⊤ ⊔ X_C. A limit has C-part the limit followed by a pullback along G. The internal hom has C-part [A_C, X_C] ×_{[A_C, G X_s]} G[A, X]_s. Core and Img have componentwise C-parts by K1.
+- *Nested μ and ν.* At a parameter P, μ is reached by a chain of length κ when the body is κ-accessible, so P ↦ μ is accessible. For ν, let π be the projection from pairs (P, structure on X over P) to P. A structure over P pushes forward along P → P′, because the targets are covariant. So π has a right adjoint R(P) = (P, ν(P)). Both categories are presentable, so R is accessible, and so is ν = carrier ∘ R.
+- *So by induction on T,* the target's C-part is accessible. The fibre is an inserter of the linear S and the accessible T over the presentable C/G(U_syn), so it is accessible and cocomplete. Hence it is presentable, and its terminal object P exists. (lift) composes a glued structure's morphism to G(V_syn) with G of the syntactic lift. That uses only the functoriality of T, so it holds at any target.
+- The same argument works in Fun(J, C) for Theorem R (`theorem-r-proof.md` §4.1, the lemma on last structures).
+
+**Result.** The item "last structures with non-lim targets in Gl" is closed at argument level. Nothing in it used a limit target. In particular my earlier caveat, that existence in Gl came from the tower and needed T to preserve ω^op-limits, was wrong: the tower is not used. ⊤ ⊔ X gives the conatural numbers, and the free semilattice gives finitely branching trees; both are covered.
+
 ## 11. The rows still open: (DESC-tr), the cone shape (F), the general descent row, (full); and decidability's repairs (2026-12-23, CCB) [argued, unchecked]
 
 *Asked by the coordinator. These are the open rows of §5.4 item 4, with the full image and (full), plus a check that the finite indexes and displayed data of `decidability-new-kernel.md` change nothing.*

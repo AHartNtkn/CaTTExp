@@ -76,7 +76,7 @@ An arrow with an inverse on each side comes from an invertible cell. a and b are
 ### Conditions
 
 - **The value of a term in SC.** SC compares terms in the free device 𝔉(Θ₀). There a term of type t ≡ u has the value of the identity on t, and so has its arrow |c|. A coherence over a context with cells of type ≡ has the value of the coherence over the contracted context.
-- **Multimaps.** In chapter 8 the contexts are planar, and Θ₀ is a planar pasting context with the condition of (SLOT-coh). For cells in a gap between the inputs, one more kind of Θ₀ is accepted: the cells of a single multimap, all in one gap g, with A₀ in the same gap. This gives the identity of a multimap and |c| in every gap.
+- **Multimaps.** In chapter 8 the contexts are planar, and Θ₀ is a planar pasting context, a planar tree with the side condition of kernel-summary §8. For cells in a gap between the inputs, one more kind of Θ₀ is accepted: the cells of a single multimap, all in one gap g, with A₀ in the same gap. This gives the identity of a multimap and |c| in every gap.
 - **Where cells of type ≡ may occur.** In contexts, in patterns, and as entries of signatures and cones (chapter 9, §9.3), between parallel maps or cells. A signature has no entry S ≡ T between objects, since that would give A ≡ B for all A and B. A **label** in the text is an abbreviation for such entries.
 - **Terms of (coh′)** outside the case (coh) are not allowed inside a pattern. In a signature they do not mention a sort.
 - **No infinite towers.** No rule concludes a cell of type ≡ from a certificate or from infinitely many cells. This is also a condition on rules added later. It is why the kernel is sound in the inductive model as well as in the coinductive one (§3.10).

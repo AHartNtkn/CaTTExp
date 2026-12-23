@@ -11,18 +11,18 @@
 | Status | Number | Rows |
 |---|---|---|
 | **Derived, and read by someone else** | 165 | A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, A22, A23, A24, B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17, B18, B19, B20, B21, B22, B26, B27, B28, B29, B30, B31, B32, B33, C1, C2, C3, C4, C5, C7, C8, C10, C11, C12, C13, C14, C16, C20, C21, C22, C23, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D15, D16, D17, D18, D20, D21, D22, D23, D24, D26, D27, D28, D29, D31, D32, D33, D34, E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E17, E18, E20, E21, E22, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F19, F20, G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, G14, G15, G16, H1, H2, H3, H4, H5, H6, H7, H9, H10 |
-| **Derived, unread** | 0 |  |
+| **Derived, unread** | 2 | C6, C17 |
 | **Sketched only** | 0 |  |
 | **Open** | 0 |  |
 | **Not derivable** | 0 |  |
-| **Needs a universe** | 13 | B23, B24, B25, C6, C9, C15, C17, C18, C19, D14, D30, D35, E19 |
+| **Needs a universe** | 11 | B23, B24, B25, C9, C15, C18, C19, D14, D30, D35, E19 |
 | **Outside the language** | 5 | D19, D25, F17, F18, H8 |
 
 - *Derived and read* contains the 49 rows that are on the first list, whose proofs are read (`wanted-results.md` §3.0). It also contains 16 rows that are a definition or one use of a rule, with no proof beyond that: A23, B31, D20, D28, E3, E7, E10, E13, F13, G7, G8, G15, G16, H4, H5, H6. The rest have a proof in a note, named in §4, and a review.
 - *Everything is at argument level.* None of this is checked by a machine, unless the note says so.
 - *F11,* Whitehead's theorem without a truncation, was not derivable until 2026-12-23. It follows from (fill), the present assumption 10 (S137).
 
-**The open rows:** none. D32 and D33 are derived in `iterated-spans-and-morita.md`. D32 is read. D33 is not yet: its operadic Kan extension has a new proof, and three steps on adjoints are sketched.
+**The open rows:** none. D32 and D33 are derived in `iterated-spans-and-morita.md`, and both are read. C6 and C17 were counted under "needs a universe" until 2026-12-23. For one given bicategory or tricategory there is a direct proof (`strictification-without-a-universe.md`).
 
 **Rows counted by their main statement, with a part that is left:**
 
@@ -48,7 +48,7 @@ There are none left. Every row that was only sketched has a written proof in `sk
 
 They were ranked by how many other rows of this list use the row, as far as the sketches show. The numbers are my reading of the sketches.
 
-**Done first** (`sketched-rows-written-out.md`): A11 and A12 (used by B12, B13, E16, E17), B17 (B18, B19, B20, F20), A15 and B22 (B20, F14), F4 (F5, F10), and with them A9, B12, B13, B20, E8. *Second batch:* C1 (C13, C16, E2), C11 (C12, C13), C14 (C11, D13), E1 (E2, E9), G4 (G6, G9), H1 (E21). These 17 rows are read (`reviews/sketched-rows-check-2026-12-23.md`). *Third batch,* read (`reviews/sketched-rows-check-2-2026-12-23.md`, `reviews/sketched-rows-13-15-check-2026-12-23.md`): A16 (F14), B19 (F20), F12 and F16 (F5), H10 (E22, F10), and with them B8, B16, B18, B28, C12, C13, E2, E21, F5, F10, F14, F20, G6, G9, G12, G13, H7, H9. *Fourth batch,* unread: C23 (C16), and A24, C10, C16, C20, D13, D16, D23, E4, E9, E17, E20.
+**Done first** (`sketched-rows-written-out.md`): A11 and A12 (used by B12, B13, E16, E17), B17 (B18, B19, B20, F20), A15 and B22 (B20, F14), F4 (F5, F10), and with them A9, B12, B13, B20, E8. *Second batch:* C1 (C13, C16, E2), C11 (C12, C13), C14 (C11, D13), E1 (E2, E9), G4 (G6, G9), H1 (E21). These 17 rows are read (`reviews/sketched-rows-check-2026-12-23.md`). *Third batch,* read (`reviews/sketched-rows-check-2-2026-12-23.md`, `reviews/sketched-rows-13-15-check-2026-12-23.md`): A16 (F14), B19 (F20), F12 and F16 (F5), H10 (E22, F10), and with them B8, B16, B18, B28, C12, C13, E2, E21, F5, F10, F14, F20, G6, G9, G12, G13, H7, H9. *Fourth batch,* read: C23 (C16), and A24, C10, C16, C20, D13, D16, D23, E4, E9, E17, E20.
 
 ### 0.4 What the comparison shows
 
@@ -58,7 +58,7 @@ They were ranked by how many other rows of this list use the row, as far as the 
    - *Invertibility of 2-cells of an (∞,1)-category in an inner gap.* Uses: lax and pseudo transformations agree when the target is an (∞,1)-category, and lax functors into an n-category form an n-category. The first is derived without it. The second is derived for n = 1, and for all n by Proposition D, read twice (§2.2).
    - *Lax functors out of an arbitrary A.* Use: the lax functor classifier. It is a first structure, once a groupoid of objects of A is chosen, for targets of any dimension if associativity is coherent, and for each n if it is directed (`literature-rows-written-out.md` §3).
 3. **One standard construction was refused by the table, and the sheet has changed:** function objects along an exponentiable functor that is not a fibration. The condition on the extended carrier is gone since S126, and for (∞,1)-categories the construction is derived (§2.3).
-4. **The largest gap is closed.** An object can be made from its objects, its homs and their composition: Theorems A to E of `objects-from-homs.md` and `segal-families-by-modules.md`, read. Only D32 and D33 still have to be written out with them.
+4. **The largest gap is closed.** An object can be made from its objects, its homs and their composition: Theorems A to E of `objects-from-homs.md` and `segal-families-by-modules.md`, read. D32 and D33 are written out with them, and read.
 5. **Whitehead's theorem without a truncation** (F11) was not derivable from the earlier rules (a model, `whitehead-and-cells.md`, read). It is derived from (fill), assumption 10 since S137.
 
 **How much to trust this.** A sketched row has the idea of a proof from results on the sheet or in the notes, and one reader went through the first 94 sketches. That is no proof of any of them. The column "Verdict" in §4 still says "derivable" for sketched and derived rows alike. The status is the one in §0.1.
@@ -249,7 +249,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | B18 | The homotopy category of a stable ∞-category is triangulated | derivable | The homotopy category is the first 1-category under C. The axioms, the octahedron included, are finite pastings of pushout squares. Long, not written Written out: `sketched-rows-written-out.md` §12.2, read |
 | B19 | Spectra as a limit of loop functors, and their universal property | derivable | A limit over ℕ, that is a last structure with source W × ℕ. The universal property among all stable categories needs a universe Written out: `sketched-rows-written-out.md` §12.1, read |
 | B20 | t-structures and their truncations | derivable | Two full subcategories with adjoints, and closure properties Written out: `sketched-rows-written-out.md` §3.2, read |
-| B21 | ∞-categorical Barr–Beck | on the list | The theorem is there, with colimits stated through algebras. The form with split simplicial objects is Theorem 2a of `monads-and-fractions.md`, unread |
+| B21 | ∞-categorical Barr–Beck | on the list | The theorem is there, with colimits stated through algebras. The form with split simplicial objects is Theorem 2a of `monads-and-fractions.md`, read |
 | B22 | Localisations as idempotent monads | derivable | An adjunction with invertible counit. The full image of L gives back the subcategory Written out: `sketched-rows-written-out.md` §2.1, read |
 | B23 | Presheaves as the free cocompletion (**U**) | universe | J2 |
 | B24 | Straightening and unstraightening (**U**) | universe | J3 |
@@ -272,7 +272,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | C3 | Bicategorical pasting theorem | on the list | The coherence rule: a pasting diagram has a composite, unique up to ≡ |
 | C4 | Whitehead theorem for bicategories: biequivalence is local equivalence and essential surjectivity | on the list | The row on objects and homs, at n = 2 |
 | C5 | Bicategorical Yoneda lemma | on the list | The row of the same name |
-| C6 | Every bicategory is biequivalent to a 2-category (**U** in the usual proof) | universe | J7 |
+| C6 | Every bicategory is biequivalent to a 2-category (**U** in the usual proof) | derivable | `strictification-without-a-universe.md`, Theorem 1, unread: for one given bicategory, with lists of arrows as 1-cells. The usual sets of objects and arrows are part of the hypothesis |
 | C7 | Fibrations inside a 2-category, as pseudo-algebras for the slice 2-monad | derivable | `cocart-as-comma-algebras.md` |
 | C8 | The Grothendieck construction is a lax colimit | on the list | The row of the same name |
 | C9 | The Grothendieck construction is a 2-equivalence (**U**) | universe | J3 |
@@ -283,8 +283,8 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | C14 | Weighted bilimits; comma objects, inserters, equifiers; construction from products, inserters, equifiers | derivable | Weighted limits in an object are cones. That products, inserters and equifiers are enough is a comparison of cones Written out: `sketched-rows-written-out.md` §6.2, read |
 | C15 | Yoneda structures and 2-toposes, with a discrete-opfibration classifier (**U**) | universe | J8 |
 | C16 | Biadjunctions and biequivalences improve to coherent ones (swallowtail equations) | derivable | Gurski's proof is a finite calculation with cells, so it is a term. Not written Written out: `sketched-rows-written-out.md` §16.2, read |
-| C17 | Coherence for tricategories: every tricategory is triequivalent to a Gray-category (**U** in the usual proof) | universe | J7 |
-| C18 | Bicat is not triequivalent to Gray (**U**) | universe | J9. No form without a universe is known to me |
+| C17 | Coherence for tricategories: every tricategory is triequivalent to a Gray-category (**U** in the usual proof) | derivable | The same note, Theorem 2, unread |
+| C18 | Bicat is not triequivalent to Gray (**U**) | universe | J9. The theorem compares the tricategories of all bicategories and of all 2-categories. The fact behind it, for two given 2-categories: Proposition 3 of `strictification-without-a-universe.md`, unread |
 | C19 | Bicategories form a tricategory (**U**) | universe | J9. The composition operations for variable objects are coherences and the function objects |
 | C20 | Double categories; framed bicategories (equipments); their equivalences | derivable | As definitions: a category object in categories, that is a family over the opposite of Δ with the Segal condition. For examples see §2.5 Written out: `sketched-rows-written-out.md` §17.3, read |
 | C21 | The framed bicategory of monoids and bimodules, Mod(D) | derivable | The bicategory of algebras and bimodules: `objects-from-homs.md` §2.3, read |
@@ -324,12 +324,12 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | D27 | Eckmann–Hilton in every pair of directions, and the coherences among them | on the list | Coherence |
 | D28 | Naturality for all pasting diagrams: cylinders and cones, composed | derivable | For each diagram a coherence, for terms over a variable structure (nat-c). As a statement about all diagrams it is outside |
 | D29 | Hom ω-categories, suspension, and opposites in each dimension | derivable | Suspension and homs are on the list, with the opposite in dimension 1. Opposites in a dimension k ≥ 2: `opposites-and-stabilisation.md` §2, read |
-| D30 | ω-categories as a terminal coalgebra for iterated enrichment | universe | The object of all ω-categories. What stays is the row "an object is an n-category if its homs are", and (cells) |
+| D30 | ω-categories as a terminal coalgebra for iterated enrichment | universe | J12. The object of all ω-categories. What stays is the row "an object is an n-category if its homs are", and (cells) |
 | D31 | Condensation monads and the n-categorical Karoubi envelope | derivable | For n = 1: `remaining-literature-rows.md` §5, read. For every n: `last-literature-rows.md` §3, read |
 | D32 | (∞,n)-categories of iterated spans | derived, read | `iterated-spans-and-morita.md`: Theorem S, by iterating Theorem C through Theorem F, with duals at the first level (§5) |
 | D33 | Higher Morita categories of E_n-algebras, with duals and adjoints | derived, read | `iterated-spans-and-morita.md`: Theorem M, by iterating Theorem C through Theorem F; duals of objects, and adjoints of k-cells for 1 ≤ k < n (Propositions H, H₁, §5.2), with the half turn from the order construction of `conjectures/answered/rotation-in-iterated-segal-en-analysis-2026-12-23.md` |
 | D34 | Presentation of (∞,2)-categories by squares; the squares functor | derivable | [`objects-from-their-squares.md`](objects-from-their-squares.md), read: the squares functor is fully faithful, its image is the double categories with companions in which each horizontal arrow is the companion of one vertical arrow, and the universal property. By Theorem C of `segal-families-by-modules.md` |
-| D35 | Folk (canonical) model structure on strict ω-categories (**U**) | universe | A model structure on the category of all ω-categories |
+| D35 | Folk (canonical) model structure on strict ω-categories (**U**) | universe | J13. A model structure on the category of all ω-categories |
 
 ### E. Monoidal structure and higher algebra
 
@@ -353,7 +353,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | E16 | A∞-monoids and their modules as internal structure, and relative tensor (bar construction) | derivable | With a monoid read as a category with one object: modules are families over it, and the relative tensor is a coend. That this agrees with an A∞-structure, in groupoids: `remaining-literature-rows.md` §7, read |
 | E17 | Day convolution | derivable | The Kan extension of A11 and B14 along the monoidal product Written out: `sketched-rows-written-out.md` §18.3, read |
 | E18 | Enriched categories, functors, and the enriched Yoneda lemma | derivable | For V a monoidal 1-category: finitely many laws, and the usual proof. For ∞-categories V the definition is in `remaining-literature-rows.md` §7, read; the Yoneda lemma is in `last-literature-rows.md` §2, read |
-| E19 | Enriched categories as a free cocompletion | universe | Quantifies over all enriched categories |
+| E19 | Enriched categories as a free cocompletion | universe | J14. Quantifies over all enriched categories |
 | E20 | Polynomial functors; polynomial comonads are categories | derivable | A polynomial functor acts on families over groupoids by fibre products, function objects over a base and sums. That comonads are categories, for sets, is a finite calculation with §3.2 Written out: `sketched-rows-written-out.md` §18.4, read |
 | E21 | Univalent monoidal categories are identified by monoidal equivalence | derivable | H1 Written out: `sketched-rows-written-out.md` §14.4, read |
 | E22 | Tannaka reconstruction | derivable | [`tannaka-reconstruction.md`](tannaka-reconstruction.md), read: an abelian category with an exact faithful functor to finite dimensional spaces is the category of comodules of the coend, with the monoidal form. No excluded middle, except that elements of k are 0 or invertible. The form for stable ∞-categories is unknown |
@@ -431,11 +431,14 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | J4 | the adjoint exists for a given functor with a given solution set | derivable for 1-categories, as A6. For ∞-categories `remaining-literature-rows.md` §1, read, holds |
 | J5 | descent for a given family | on the list |
 | J6 | a family over ⟦D¹⟧ is a functor between its two fibres | derivable, descent at → |
-| J7 | composites have a normal form, unique up to coherence | derivable for lists (E1). In general outside |
+| J7 | one given bicategory is presented by a strict 2-category, and one given tricategory by a Gray-category | derivable: `strictification-without-a-universe.md`, unread. So C6 and C17 have left the list |
 | J8 | Yoneda for the families that are given | on the list |
-| J9 | the operations on functors and transformations, for variable categories | on the list, function objects and coherence. For C18 there is no such form |
+| J9 | the operations on functors and transformations, for variable categories | on the list, function objects and coherence. For C18: two given 2-categories and a functor between them that is not equivalent to a strict one (the same note, Proposition 3, unread) |
 | J10 | the four variances, one family at a time | derivable, as D7 |
 | J11 | induction–recursion with values in a fixed type | derivable, as G8 |
+| J12 (D30) | an object is an n-category if its homs are (n−1)-categories, and cells of every dimension detect an equivalence | on the list, "an object is an n-category if its homs are", and (cells) |
+| J13 (D35) | for given strict ω-categories, given by sets: a given functor factors as a cofibration followed by a trivial fibration, and as a trivial cofibration followed by a fibration, with the lifts | not written. The first factorisation is an instance of A16 |
+| J14 (E19) | for given categories enriched in V: each is the collage of its homs, and a map out of V into an equipment with collages extends to them | not written. The enriched Yoneda lemma is E18, and modules compose by the bar construction (E16) |
 
 ## 6. Open items
 
@@ -443,12 +446,14 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 |---|---|---|
 | A. Readers | all "derivable" | §§2, 3 and the sketches of §4: done. A full proof is read when it is written (`wanted-results.md` §3.4) |
 | B. The gap D-1 in Proposition D: **done**, `groupoid-on-the-right.md` §9, read twice | D18 | – |
-| C. The free ω-equivalence: **written out**, `literature-rows-written-out.md` §§1, 2. That any two parallel cells are merely joined: `joined-cells-and-orientals.md` §1. Left: a reader | D22, D23, D24, D31 | the coordinator is asked to name the reader |
-| D. An object from its homs: **done**, Theorems A to E. D32 is read. Left: D33 | D33 | "Extend classifiers and fibration colimits" |
+| C. The free ω-equivalence: **written out**, `literature-rows-written-out.md` §§1, 2. That any two parallel cells are merely joined: `joined-cells-and-orientals.md` §1. **Done**, all four rows are read | D22, D23, D24, D31 | – |
+| D. An object from its homs: **done**, Theorems A to E. D32 and D33 are read | D32, D33 | – |
 | E. Exponentiable functors: **done** for (∞,1)-categories (S126). Left: a base with directed 2-cells | B30 | "Make the kernel uniform in CaTT style" |
-| F. The lax functor classifier: **written out**, §3 there: coherent associativity into any target, directed associativity for each n. All n at once, and the homs: `joined-cells-and-orientals.md`. Left: a reader | D1, D2, D3 | the coordinator is asked to name the reader |
+| F. The lax functor classifier: **written out**, §3 there: coherent associativity into any target, directed associativity for each n. All n at once, and the homs: `joined-cells-and-orientals.md`. **Done**, the three rows are read | D1, D2, D3 | – |
 | G. Descent for the two variances that the exchange of the sides of ⊗ does not give | D7, J10 | "Settle the kernel mark judgment" |
-| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, read), and B26, D5, D8, E11, E15 (`filtered-colimits-finality-lax-adjoints.md`, read). D9 is done too (§3.1 there, read). B33 is done for stable categories (`k-theory-additivity.md`, read). D34 is done too (`objects-from-their-squares.md`, read). E22 is done (`tannaka-reconstruction.md`, read). E14 is done for the definition by nested Segal conditions (`en-algebras-and-additivity.md`, read). Left: H3, with the missing step of each in §6 of the second note | those rows | "Check the strict inner interchange proof" |
+| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, read), and B26, D5, D8, E11, E15 (`filtered-colimits-finality-lax-adjoints.md`, read). D9 is done too (§3.1 there, read). B33 is done for stable categories (`k-theory-additivity.md`, read). D34 is done too (`objects-from-their-squares.md`, read). E22 is done (`tannaka-reconstruction.md`, read). E14 is done for the definition by nested Segal conditions (`en-algebras-and-additivity.md`, read). H3 is done and read as well (`opetopic-tower-of-a-category.md`, `opetopic-types-without-truncation.md`) | those rows | "Check the strict inner interchange proof" |
 | J. The rows that nobody owned: **done**, `remaining-literature-rows.md` and `last-literature-rows.md` (both read) | A6, A20, B5, D2, D5, D12, D31, E6, E12, E16, E18, J4 | readers named by the coordinator |
 | K. The rows that were only sketched: **all written**, `sketched-rows-written-out.md` | those rows | "List wanted results from the literature" |
 | I. Whitehead's theorem without truncation: **derived** from (fill), assumption 10 since S137 (`reviews/whitehead-by-coinduction-reading-2026-12-23.md`, read) | F11 | "Check the strict inner interchange proof" |
+| L. Coherence for one bicategory and one tricategory: **written**, `strictification-without-a-universe.md`. Left: a reader | C6, C17 | the coordinator is asked to name the reader |
+| M. The forms J13 and J14 | D35, E19 | "List wanted results from the literature", low priority |

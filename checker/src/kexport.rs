@@ -139,7 +139,7 @@ impl KExport {
         match ck.st.tyv(a) {
             Ty::Star => Ok("P.⋆".into()),
             Ty::Arr(b, t, u) => Ok(format!("(P.arr {} {} {})", self.p_ty(ck, b)?, self.p_tm(ck, t)?, self.p_tm(ck, u)?)),
-            Ty::Multi(..) => Err("multimap type in a diagram".into()),
+            Ty::Multi(..) | Ty::Eqv(..) => Err("multimap or ≡-type in a diagram".into()),
         }
     }
 
@@ -186,6 +186,7 @@ impl KExport {
 
     fn ty(&mut self, ck: &mut Checker, cx: &Cx, a: TyId, sh: u32, loc: u32) -> R<String> {
         match ck.st.tyv(a) {
+            Ty::Eqv(..) => Err("≡-types are not exported".into()),
             Ty::Star => Ok("⋆".into()),
             Ty::Arr(b, t, u) => Ok(format!(
                 "(arr {} {} {})",
@@ -206,6 +207,7 @@ impl KExport {
     /// (X₁ … Xₙ ▸ Z) contributes ⟪X₁ … Xₙ⟫ and Z (S1′).
     fn sphere(&mut self, ck: &mut Checker, cx: &Cx, a: TyId, sh: u32, loc: u32) -> R<Vec<String>> {
         match ck.st.tyv(a) {
+            Ty::Eqv(..) => Err("≡-types are not exported".into()),
             Ty::Star => Ok(vec![]),
             Ty::Arr(b, s, t) => {
                 let mut v = self.sphere(ck, cx, b, sh, loc)?;
@@ -710,6 +712,7 @@ impl KExport {
                     DesKind::R => "rinvK",
                     DesKind::Lam => "unitLK",
                     DesKind::Rho => "unitRK",
+                    DesKind::GivC | DesKind::GivD => return Err("kexport: a pending Inv source".into()),
                 };
                 let s = Self::sub_s(&args);
                 Ok(format!("(bnd (kd (des {k} {n})) 0 ε {s})"))

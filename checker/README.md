@@ -136,6 +136,16 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   `gsq(pJ; …)` (inv), and `gcmp(pJ; …)`, the comparison into the pullback,
   which is inv (`16-desc`).
 
+- **Cells of type ≡ (rebuild item 1, `notes/eqv-checker.md`).** `t == u` at
+  any type. `refl(a)` and `abs(c)` are coherences. A head whose context or
+  type has ≡ is contracted (y := u, c := refl_u) before SC, and for ≡ only
+  the coherence case counts. `coh G (Δ) : A via [c, …] p(ρ)` is (coh′),
+  with its (coh-β) `G_beta`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
+  with two inverses. Planar contexts with ≡-entries and with cells are read
+  by the input word, deciding the last gap only (vignettes 51–55).
+  `--cohinv-audit` builds Inv(t) by the rule for each `inv` mark. The marks
+  stay until the other sources are rebuilt.
+
 Not in the slice: diagrams of dimension ≥ 3 and β/η/Λ on cells over
 2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
 variables over cells, coproducts, ⊗ and cotensors in operation sources,

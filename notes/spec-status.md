@@ -527,6 +527,10 @@ By initiality Img is left adjoint to Core, between the monic families G → Core
 
 (G-abs) was removed on 2026-12-23 (ledger E32). Its uses with a proof are served by (gen) through (E′) (§6.8), and Lemma A1 (chapter 8) is derived without it (`notes/groupoid-on-the-right.md`). No derivation used its data at a generic point (`notes/reviews/full-mark-2026-12-23.md` §7.3). Its former text is in the history of this file.
 
+### 6.8, independence of (img) and (cells)
+
+**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`, read). (cells) fails in the ω-categories with marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, unread). In each of these models the other rules hold, at argument level.
+
 ## Chapter 7. Free objects
 
 ### 7.1 How a universal property is stated
@@ -834,3 +838,6 @@ All of these are derived, none primitive:
 ### 9.9 Filler tactics (admissible, no rule)
 
 **Status.** All three: **Agda-checked** as certified tactics; the graph filler is total in every dimension (`GraphFillerTotal`, `.Higher`), the globular filler succeeds on every parallel pair with the same normal form (`FillTotal.fill-ok`). The marked (pseudo) version is not pursued, because nothing uses it (ledger F4c). Over L: the graph and localised fillers emit only interchange-free coherences (chapter 5, row H1) and hold in every core; the globular filler holds as stated (§9.0 table). **Source:** `notes/ordinary-math.md` §3; ledger F2, F2a–c, F4a, F4c.
+
+The arguments, conditions and counterexamples behind the chapter are in `spec-chapter-9-details.md`.
+

@@ -147,9 +147,10 @@ Proof. vm_compute. reflexivity. Qed.
 
 (* With no inputs, the gap codes 0 and 1 name the same gap (Core/Syntax.v). Both are
    well formed, and a whiskered cell is accepted under both names, whichever its cell
-   carries. But they are two types, and nothing converts between them: a cell
-   a : p ⇒ p′ named 0 and b : p′ ⇒ p″ named 1 between maps ( ▸ X) do not compose
-   (incomplete, not unsound; open-issues S127). X Z = 0 1, m : X → Z (2),
+   carries. They are two types, but the unary coherence over a cell is accepted at
+   either name, so each cell has the other name too, and cells a : p ⇒ p′ named 0
+   and b : p′ ⇒ p″ named 1 between maps ( ▸ X) compose once a is renamed
+   ([rename_then]); they do not compose as they are ([empty_names_do_not_compose]). X Z = 0 1, m : X → Z (2),
    p p′ : ( ▸ X) (3, 4), a (5) in gap ga. *)
 Definition E0 ga := cx (st 2 ++ [hom [0] 1; hom [] 0; hom [] 0; arrg (hom [] 0) (v 3) (v 4) ga]).
 Definition MP := cx (st 2 ++ [hom [0] 1; hom [] 0]).
@@ -162,4 +163,12 @@ Proof. vm_compute. reflexivity. Qed.
 Definition E1 := cx (st 1 ++ [hom [] 0; hom [] 0; hom [] 0; arr (hom [] 0) (v 1) (v 2); arrg (hom [] 0) (v 2) (v 3) 1]).
 Example empty_names_do_not_compose : (ctx_ok E1, map (fun gp => accepts E1 (vthen 0 gp (vs [0]) (v 1) (v 2) (v 3) (v 4) (v 5)) (arrg (hom [] 0) (v 1) (v 3) gp)) [0; 1])
   = (true, [false; false]).
+Proof. vm_compute. reflexivity. Qed.
+(* The unary coherence over a cell named ga, at the name gb: accepted for every pair *)
+Definition Dc ga : Ctx K := cx (st 1 ++ [hom [] 0; hom [] 0; arrg (hom [] 0) (v 1) (v 2) ga]).
+Example rename_cell : map (fun '(ga, gb) => chk (Dc ga) (arrg (hom [] 0) (v 1) (v 2) gb)) [(0, 1); (1, 0); (0, 0); (1, 1)]
+  = [(true, true); (true, true); (true, true); (true, true)].
+Proof. vm_compute. reflexivity. Qed.
+Definition rename01 := cs (Dc 0) (arrg (hom [] 0) (v 1) (v 2) 1) (vs [0; 1; 2; 4]).
+Example rename_then : accepts E1 (vthen 0 1 (vs [0]) (v 1) (v 2) (v 3) rename01 (v 5)) (arrg (hom [] 0) (v 1) (v 3) 1) = true.
 Proof. vm_compute. reflexivity. Qed.

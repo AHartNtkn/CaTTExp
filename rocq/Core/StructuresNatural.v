@@ -34,7 +34,7 @@
    Core/GrpdSeesDefinitions.v. At an index with no data they are the rows here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.CellsNatural Core.ContractShapes Core.ContractDualSide Core.ContractDuality.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Registry Core.Cells Core.CellsTyped Core.ContractInduction Core.Contract Core.ContractNatural Core.ContractTable Core.ContractDeep Core.Brep Core.BrepNatural Core.Multimap Core.MultimapNatural Core.Structures.
+From CaTTExp Require Import Core.Variables Core.ContractRun Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Registry Core.Cells Core.CellsTyped Core.ContractInduction Core.Contract Core.ContractNatural Core.ContractTable Core.ContractDeep Core.Brep Core.BrepNatural Core.Multimap Core.MultimapNatural Core.Structures.
 Import ListNotations.
 
 Section Natural.
@@ -242,8 +242,8 @@ Proof.
     unfold ix. rewrite map_via_ix, mD, mA, mdisk, m_ext, mP, mbase, (proj2 (generic_fixed m kept A)), mpat, m_subx, <- (CellsNatural.map_boundary m kept), mbase, m_var. reflexivity.
   - unfold ix, via_ix. cbn [coh_rows_with]. rewrite con. cbn beta iota zeta. rewrite kap, rho.
     assert (ns : eqb_ty K same A star = false) by reflexivity.
-    assert (lA : last_gaps A = true) by (unfold A; cbn [last_gaps]; exact (ContractDualSide.proper_last R pR)).
-    rewrite (proj1 (proj2 (proj2 (eqb_refl K same same_refl)))), (proj1 (eqb_refl K same same_refl)), ns, lA, isp. reflexivity.
+    pose proof (listed_one (ind_ctx cell P B a A) (S (len P)) B a (var (len P)) (lookup_up _ _ _ _ (lookup_top (extend P B) _))) as lC. change [S (len P)] with (ind_labels P) in lC.
+    rewrite (proj1 (proj2 (proj2 (eqb_refl K same same_refl)))), (proj1 (eqb_refl K same same_refl)), ns, lC, isp. reflexivity.
   - cbn [arity]. unfold ind_ctx, motive_ctx. cbn [len]. rewrite lP. lia.
 Qed.
 (* The generic whiskering at level k is fixed by the map, with its type, which has no → above ≡ *)
@@ -801,7 +801,7 @@ Proof.
     destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _). rewrite et in oh |- *. cbn [subst_tm].
     revert oh. apply (open_head_map st same mm _ _ _ _ (fun t => subst_tm t (tsub q e))); [apply sub_list_compose| |].
     + intros a fa. cbv beta in fa |- *. apply negb_true_iff in fa. apply not_uses_in in fa as ia. unfold tsub. rewrite (subst_extend_ids _ _ _ _ ia). now apply negb_true_iff.
-    + intros a la. destruct a as [k| |]; try discriminate. exact (tcar k la).
+    + intros a _ la. destruct a as [k| |]; try discriminate. exact (tcar k la).
 Qed.
 
 (* Folds over the entries of a signature *)
@@ -977,6 +977,43 @@ Proof.
     (proj2 (Nat.ltb_lt (S d + (k - q)) (S d + (S d - q))) ltac:(lia)). cbn [andb].
   replace (S d + (k - q) - S d + q) with k by lia. unfold sort_at in sk |- *. rewrite lookup_take by lia. rewrite sk. now rewrite orb_true_r.
 Qed.
+(* At a former applied to carriers, (nat) at C := (S(A) ▸ S(B)) over the entries up to its last carrier *)
+Lemma open_covariant q E t : classify st same mm q E t = Some p_open -> q <= len E ->
+  c_covariant st same mm q q q (Brep.take (open_top q E t) E) (arr star t (subst_tm t (tsub q (open_top q E t)))) = true.
+Proof.
+  intros c qe. destruct (classify_open st same mm _ _ _ c) as [_ oh].
+  destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _ & _ & oa). rewrite et in oh |- *.
+  set (j := open_top q E (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s)).
+  assert (qj : q <= j) by apply fold_leaf_top_ge. assert (je : j <= len E) by (apply open_top_le; exact qe).
+  assert (lt : length (sub_list s) = sub_len s) by apply length_sub_list.
+  assert (inj : forall k, In (var k) (sub_list s) -> sort_at q E k = true -> k < j) by (intros k ik so; exact (fold_leaf_top_in q E _ q k ik so)).
+  assert (le : len (Brep.take j E) = j) by (apply BrepNatural.take_len; lia).
+  unfold c_covariant. rewrite le. replace (q + (j - q)) with j by lia. cbn [bottom_of].
+  apply andb_true_iff. split.
+  - apply negb_true_iff. cbn [uses_from]. rewrite sub_uses_list. apply not_true_iff_false. intros u. apply existsb_exists in u as [a [ia ua]].
+    destruct (open_args_in same mm _ _ _ _ _ _ _ lt oa ia) as [fa|la].
+    + apply negb_true_iff in fa. rewrite (uses_more q j a fa qj) in ua. discriminate.
+    + destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la. specialize (inj k ia la). cbn [uses_from] in ua. apply Nat.leb_le in ua. lia.
+  - apply orb_true_iff. right. cbn [subst_tm]. revert oh.
+    apply (open_head_map st same mm _ _ _ _ (fun a => subst_tm a (tsub q j))); [apply sub_list_compose| |].
+    + intros a fa. cbv beta in fa |- *. apply negb_true_iff in fa. apply not_uses_in in fa as ia. unfold tsub. rewrite (subst_extend_ids _ _ _ _ ia). now apply negb_true_iff.
+    + intros a ia la. destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la. specialize (inj k ia la).
+      assert (qk : q <= k) by (unfold sort_at in la; apply andb_true_iff in la as [l _]; now apply Nat.leb_le).
+      unfold tsub. cbn [subst_tm]. rewrite extend_sub_lookup_high; rewrite ids_len; [|lia].
+      unfold tau_carrier. rewrite le. replace (q + (j - q)) with j by lia. rewrite !andb_true_iff. repeat split.
+      * apply Nat.leb_le. lia.
+      * apply Nat.ltb_lt. lia.
+      * replace (j + (k - q) - j + q) with k by lia. unfold sort_at in la |- *. rewrite lookup_take by lia. exact la.
+Qed.
+Lemma open_top_map q E t : classify st same mm q E t = Some p_open -> open_top q (mC E) (mt t) = open_top q E t.
+Proof.
+  intros c. destruct (classify_open st same mm _ _ _ c) as [_ oh].
+  destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & -> & ns & se & oa).
+  rewrite (map_open_former f i E' s ns se). cbn [open_top]. rewrite map_sub_list. apply fold_leaf_top_map. intros a j ia.
+  destruct (open_args_in same mm _ _ _ _ _ _ _ (length_sub_list s) oa ia) as [fa|la].
+  - apply negb_true_iff in fa. rewrite !leaf_top_fixed; [reflexivity|exact fa|now apply (map_uses m to_coherence)].
+  - destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la. rewrite m_var. cbn [leaf_top]. now rewrite la, (map_sort_at m _ _ _ la).
+Qed.
 
 (* Planar substitution into each carrier slot of a list source commutes with the map *)
 Lemma map_nth0 l i : nth i (map mt l) (var 0) = mt (nth i l (var 0)).
@@ -1036,7 +1073,7 @@ Hypothesis hc_map : forall k, q <= k < len E -> lookup E k <> Some star -> mt (h
 Lemma map_shat t : classify st same mm q E t <> None ->
   shat st same mm q (mC E) (mS src) (mS tgt) hm' hc' (mt t) = option_map mt (shat st same mm q E src tgt hm hc t).
 Proof.
-  intros c. unfold shat. destruct (classify st same mm q E t) as [[k|k d| |]|] eqn:e; [| |now rewrite (map_classify _ _ _ _ e)..|easy];
+  intros c. unfold shat. destruct (classify st same mm q E t) as [[k|k d| |]|] eqn:e; [| |now rewrite (map_classify _ _ _ _ e)| |easy];
     rewrite (map_classify _ _ _ _ e); cbn [option_map]; f_equal.
   - symmetry. apply hm_map. exact (proj2 (classify_sort _ _ _ _ e)).
   - destruct (classify_ext st same mm same_sound _ _ _ _ _ e) as (dir & N & P & n & et & _ & _ & _ & sk & kd & qd & l).
@@ -1049,6 +1086,19 @@ Proof.
       now rewrite m_one, map_subst_tm.
     + apply any_signature_take; auto; lia.
     + exact (ext_covariant _ _ _ _ _ e).
+    + rewrite prefix_args_len by lia. rewrite BrepNatural.take_len by lia. lia.
+  - assert (qe : q <= len E) by (unfold any_signature in sg; apply andb_true_iff in sg as [l _]; now apply Nat.leb_le).
+    set (j := open_top q E t). assert (qj : q <= j) by (unfold j; clear -t; destruct t; cbn [open_top]; [lia|lia|apply fold_leaf_top_ge]).
+    assert (je : j <= len E) by (apply open_top_le; exact qe).
+    unfold open_index. rewrite (open_top_map _ _ _ e). fold j. symmetry.
+    change (d_ctx (Brep.take j E) [] (d_ty (arr star t (subst_tm t (tsub q j))) d_nil))
+      with (nat_ix (Brep.take j E) (arr star t (subst_tm t (tsub q j)))).
+    rewrite (map_nat_former q (Brep.take j E)).
+    + unfold nat_ix. rewrite map_take, m_arr, m_star, map_subst_tm, map_tsub.
+      rewrite (map_prefix_args q E src tgt hm hm' hc hc') by (exact sg || exact hm_map || (intros; apply hc_map; [lia|assumption])).
+      now rewrite m_one, map_subst_tm.
+    + apply any_signature_take; auto.
+    + exact (open_covariant _ _ _ e qe).
     + rewrite prefix_args_len by lia. rewrite BrepNatural.take_len by lia. lia.
 Qed.
 Lemma upright_prefix (l1 l2 : list (bool * Tm K * Tm K)) : upright (dirs_of (l1 ++ l2)) = true -> upright (dirs_of l1) = true.
@@ -1177,11 +1227,25 @@ Proof.
   intros k ink. apply in_seq in ink. apply map_one_at; auto. lia.
 Qed.
 
+Lemma map_prod_sig : mC (prod_sig (K := K)) = prod_sig.
+Proof. apply (proj1 (proj2 (proj2 (deep_fixed m kept to_coherence)))). reflexivity. Qed.
+Lemma map_prod_source q E t : classify st same mm q E t = Some p_open -> prod_source st same q E t = true -> prod_source st same q (mC E) (mt t) = true.
+Proof.
+  intros c ps. destruct (classify_open st same mm _ _ _ c) as [_ oh].
+  destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & -> & ns & se & oa).
+  rewrite (map_open_former f i E' s ns se). unfold prod_source in ps |- *. rewrite !andb_true_iff in ps |- *. destruct ps as [[hs es] n1].
+  apply (proj1 (proj2 (proj2 (eqb_sound K same same_sound)))) in es as ->. rewrite map_prod_sig. split; [split; [exact hs|apply (proj1 (proj2 (proj2 (eqb_refl K same same_refl))))]|].
+  rewrite map_sub_list, (filter_leaf_map q E (mC E)); [exact n1|]. intros a ia.
+  destruct (open_args_in same mm _ _ _ _ _ _ _ (length_sub_list s) oa ia) as [fa|la].
+  - apply negb_true_iff in fa. rewrite !carrier_leaf_fixed; [reflexivity|exact fa|now apply (map_uses m to_coherence)].
+  - destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la |- *. rewrite m_var. cbn [carrier_leaf]. now rewrite la, (map_sort_at m _ _ _ la).
+Qed.
 (* The signature that the rows read *)
 Lemma map_ends_ok first q E Sr Tg : ends_ok st same mm first q E Sr Tg = true -> ends_ok st same mm first q (mC E) (mt Sr) (mt Tg) = true.
 Proof.
   unfold ends_ok. destruct (classify st same mm q E Sr) as [p1|] eqn:c1; [|discriminate].
-  destruct (classify st same mm q E Tg) as [p2|] eqn:c2; [|destruct p1; discriminate]. now rewrite (map_classify _ _ _ _ c1), (map_classify _ _ _ _ c2).
+  destruct (classify st same mm q E Tg) as [p2|] eqn:c2; [|destruct p1; discriminate]. rewrite (map_classify _ _ _ _ c1), (map_classify _ _ _ _ c2).
+  destruct p2; try discriminate; destruct first, p1; auto; cbn [negb andb]; intros h; now apply map_prod_source.
 Qed.
 Lemma map_entry_ok first q E A : Structures.entry_ok st same mm first q E A = true -> Structures.entry_ok st same mm first q (mC E) (mT A) = true.
 Proof.

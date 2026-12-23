@@ -114,7 +114,7 @@ Proof.
   exists (former (cell (via_name false)) (via_ix (D zs) (ind_labels P) A (base zs) (disk A) (generic A) (pattern cell A) r) s).
   assert (not_star : eqb_ty K (same_name K T) A star = false) by (now destruct A).
   eapply (by_row T) with (r := {| premises := [is_ty (D zs) A; is_sub (base zs) (kap zs) (D zs); is_sub (base zs) r (disk A); is_tm (disk A) (pattern cell A) (generic A)]; arity := D zs; result := A |}); cbn [arity result premises]; [|exact dA|exact w| |exact args|reflexivity].
-  - apply rows; [|reflexivity]. unfold via_ix, coh_rows. cbn [coh_rows_with]. rewrite found, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))). fold A0. rewrite er, (proj1 (eqb_refl K (same_name K T) name_refl)), not_star, lA, good. reflexivity.
+  - pose proof (listed_one _ _ _ _ _ (later_c P B a zs)) as lC. change [S (len P)] with (ind_labels P) in lC. apply rows; [|reflexivity]. unfold via_ix, coh_rows. cbn [coh_rows_with]. rewrite found, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))). fold A0. rewrite er, (proj1 (eqb_refl K (same_name K T) name_refl)), not_star, lC, good. reflexivity.
   - apply ok_and; [now constructor|]. apply ok_and; [now constructor|]. apply ok_and; [now constructor|]. apply ok_and; [now constructor|constructor].
 Qed.
 End Typed.

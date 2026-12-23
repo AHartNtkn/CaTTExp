@@ -9,8 +9,10 @@
      - is a carrier, or
      - is an operation, or a cell between operations, whose source is a carrier X or a
        carrier extended at an earlier entry x : X → P, N ↓ X or X ↓ N, or (for an
-       operation) a list ⟪K⃗, X, K⃗′⟫ with one carrier X and the K's over the parameters, or
-     - belongs to the pair of entries of grpd_1 or grpd_2 at a carrier.
+       operation) a list ⟪K⃗, X, K⃗′⟫ with one carrier X and the K's over the parameters,
+       or X × K, the product former with one carrier X and the other place over the
+       parameters (X.N at P := ⊤), or
+     - belongs to the pair of entries of grpd_k at a carrier, for any k.
    So no truncation datum is among them, wherever it stands and whatever it is
    combined with: the first entry of trunc n is an operation from ⊤, P₁X, P₂X or
    P₃X, and no operation here starts anywhere but at a carrier
@@ -35,6 +37,9 @@ Definition at_carrier q (E : Ctx K) (S : Tm K) k := @Brep.sort_at K q E k = true
      lookup E d = Some (arr star (var k) P)) \/
    (* a list ⟪T₁ … Tₙ⟫ with the carrier k at one place and the other places over the parameters *)
    (exists s i, S = former (mm (Multimap.mm_list (sub_len s - 2))) d_nil s /\ 2 <= sub_len s /\
+     nth_error (sub_list s) i = Some (var k) /\ forall j t, j <> i -> nth_error (sub_list s) j = Some t -> uses_from q t = false) \/
+   (* X × K: the product former with the carrier k at one place and the other places over the parameters *)
+   (exists s i, S = former (st (mk_st s_form false 2 2)) (d_ctx prod_sig [] d_nil) s /\
      nth_error (sub_list s) i = Some (var k) /\ forall j t, j <> i -> nth_error (sub_list s) j = Some t -> uses_from q t = false)).
 (* A carrier, or an operation or cell whose source is at a carrier (an operation's source may be a list) *)
 Definition from_carrier q (E : Ctx K) (A : Ty K) := A = star \/ exists (S T : Tm K) k, base A = Some (S, T) /\ at_carrier q E S k.
@@ -64,7 +69,17 @@ Proof.
   destruct S as [|D A s|hd ix s]; try discriminate. destruct ix; try discriminate.
   destruct (Nat.leb 2 (sub_len s)) eqn:l; [|discriminate]. destruct (eqK hd _) eqn:e; [|discriminate]. cbn [andb] in h.
   apply eqK_sound in e as ->. apply Nat.leb_le in l.
-  destruct (parts_one _ _ _ _ h o) as (k & i & sk & ei & oth). exists k. split; [exact sk|right; right]. exists s, i. auto.
+  destruct (parts_one _ _ _ _ h o) as (k & i & sk & ei & oth). exists k. split; [exact sk|right; right; left]. exists s, i. auto.
+Qed.
+Lemma one_true (f : Tm K -> bool) l : length (filter f l) = 1 ->
+  exists i a, nth_error l i = Some a /\ f a = true /\ forall j b, j <> i -> nth_error l j = Some b -> f b = false.
+Proof.
+  induction l as [|a l IH]; [discriminate|]. cbn [filter]. destruct (f a) eqn:fa; cbn [length].
+  - intros e. injection e as e. exists 0, a. split; [reflexivity|split; [exact fa|]]. intros [|j] b ji eb; [lia|]. cbn [nth_error] in eb.
+    destruct (f b) eqn:fb; [|reflexivity]. exfalso. apply nth_error_In in eb. destruct (filter f l) eqn:fl; [|discriminate].
+    assert (In b (filter f l)) by (apply filter_In; now split). rewrite fl in H. destruct H.
+  - intros e. destruct (IH e) as (i & a' & e1 & f1 & h). exists (S i), a'. split; [exact e1|split; [exact f1|]].
+    intros [|j] b ji eb; cbn [nth_error] in eb; [injection eb as <-; exact fa|]. apply (h j b); [lia|exact eb].
 Qed.
 Lemma ends_src q (E : Ctx K) S T : ends_ok st eqK mm false q E S T = true -> exists k, at_carrier q E S k.
 Proof. unfold ends_ok. destruct (classify st eqK mm q E S) as [c|] eqn:e; [|discriminate].
@@ -74,7 +89,16 @@ Proof. unfold ends_ok. destruct (classify st eqK mm q E S) as [c|] eqn:e; [|disc
   - destruct (classify_ext st eqK mm eqK_sound _ _ _ _ _ e) as (dir & N & P & n & -> & uN & uP & un & sk & kd & qd & l).
     exists k. split; [exact sk|right; left]. exists dir, N, P, n, d. repeat split; auto.
   - destruct ct; discriminate h.
-  - destruct ct; discriminate h. Qed.
+  - cbn [negb andb] in h. destruct (classify_open st eqK mm _ _ _ e) as [_ oh].
+    destruct (open_head_elim st eqK mm eqK_sound _ _ _ oh) as (f & i & E' & s & -> & _ & _ & oa).
+    assert (h' : prod_source st eqK q E (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = true) by (destruct ct; [exact h|discriminate|exact h|exact h]). clear h. rename h' into h.
+    cbn [prod_source] in h. rewrite !andb_true_iff in h. destruct h as [[hs es] n1]. apply eqK_sound in hs. rewrite hs.
+    apply (proj1 (proj2 (proj2 (eqb_sound K eqK eqK_sound)))) in es as ->.
+    apply Nat.eqb_eq in n1. destruct (one_true _ _ n1) as (i0 & a & ea & la & others). destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la.
+    exists k. split; [exact la|right; right; right]. exists s, i0. split; [reflexivity|split; [exact ea|]].
+    intros j t ji et. specialize (others j t ji et).
+    destruct (open_args_in eqK mm _ _ _ _ _ _ _ (length_sub_list s) oa (nth_error_In _ _ et)) as [fa|fa]; [now apply negb_true_iff|].
+    rewrite others in fa. discriminate. Qed.
 Lemma op_src q (E : Ctx K) S T : op_ends_ok st eqK mm false q E S T = true -> exists k, at_carrier q E S k.
 Proof.
   unfold op_ends_ok. destruct (classify st eqK mm q E S) eqn:c; [apply ends_src|].
@@ -118,7 +142,7 @@ Proof. unfold at_carrier, sort_at. intros [s h]. apply andb_true_iff in s as [qk
     exists dir, N, P, n, d. repeat split; auto. rewrite lookup_app by exact (lookup_lt _ _ _ ld). exact ld. Qed.
 (* The entry j of E belongs to the grpd_k pair of a carrier x of E₀, at l and l + 1 *)
 Definition in_grpd_pair q (E0 E : Ctx K) j := exists x l (A B : Ty K) k, sort_entry q E0 x = true /\ (l = j \/ S l = j) /\ lookup E l = Some A /\ lookup E (S l) = Some B
-  /\ In k (grades_for st cell false (var x) l) /\ eqb_tys eqK [A;B] k = true.
+  /\ eqb_tys eqK [A;B] (grpd_k st cell k (var x) l) = true.
 Lemma data_pairs q E0 D j : data_ok st cell eqK mm false q E0 D = true -> len E0 <= j < len E0 + len D -> in_grpd_pair q E0 (app_ctx E0 D) j.
 Proof. unfold data_ok. rewrite !andb_true_iff, forallb_forall. intros (_ & ev & _ & h) b.
   apply Nat.even_spec in ev as [w ew]. set (m := j - len E0). assert (hm : len E0 + m = j /\ m < 2 * w) by (unfold m; lia). clearbody m.
@@ -126,7 +150,8 @@ Proof. unfold data_ok. rewrite !andb_true_iff, forallb_forall. intros (_ & ev & 
   assert (Nat.div2 m < w) as dlt by (destruct (Nat.odd m); cbn in dm; lia).
   assert (In (Nat.div2 m) (seq 0 w)) as inn by (apply in_seq; split; [apply Nat.le_0_l|exact dlt]). specialize (h _ inn). unfold datum_at in h.
   destruct (lookup _ (len E0 + 2 * Nat.div2 m)) as [A|] eqn:lA; [|discriminate]. destruct (lookup _ (S _)) as [B|] eqn:lB; [|discriminate].
-  apply existsb_exists in h as [x [_ h]]. apply andb_true_iff in h as [s h]. apply existsb_exists in h as [k [i e]].
+  destruct (grade_of A) as [g|]; [|discriminate]. apply andb_true_iff in h as [al h]. destruct g as [k|t]; [|discriminate al].
+  apply existsb_exists in h as [x [_ h]]. apply andb_true_iff in h as [s e].
   exists x, (len E0 + 2 * Nat.div2 m), A, B, k. repeat split; auto. destruct (Nat.odd m); cbn in dm; lia. Qed.
 (* The rows of Core/Structures.v for a last structure: the index is a signature, with
    nothing after it, or with a type C, possibly over a frame, after it at (unit) and (unit-β). (nat) and (nat-β)
@@ -189,8 +214,8 @@ Qed.
 (* So every operation of such a signature starts at a carrier, or at a carrier extended. The second context of an index
    counts when it holds data; it can also be a frame, whose entries are arbitrary. *)
 Lemma pair_no_op q E0 E j S T : in_grpd_pair q E0 E j -> lookup E j = Some (arr star S T) -> False.
-Proof. intros (x & m & A & B & g & _ & w & lA & lB & i0 & e) l.
-  destruct i0 as [<-|[<-|[]]]; cbn [eqb_tys grpd1 grpd2] in e; rewrite !andb_true_iff in e; destruct e as (e1 & e2 & _);
+Proof. intros (x & m & A & B & g & _ & w & lA & lB & e) l.
+  cbn [eqb_tys grpd_k] in e; rewrite !andb_true_iff in e; destruct e as (e1 & e2 & _);
   destruct w as [<-|<-]; rewrite l in *; first [injection lA as <-; discriminate e1|injection lB as <-; discriminate e2]. Qed.
 Corollary last_operations q i kd ix r : grpd_rows st cell eqK mm (mk_st kd false q i) ix = Some r ->
   forall E, (exists rest, ix = d_ctx E [] rest) \/ (exists E0 D rest, ix = d_ctx E0 [] (d_ctx D [] rest) /\ data_ok st cell eqK mm false q E0 D = true /\ E = app_ctx E0 D) ->

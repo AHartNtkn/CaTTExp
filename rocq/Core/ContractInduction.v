@@ -276,8 +276,10 @@ Lemma ind_row co : term_rows K T (cell (via_name co)) (via_ix D (ind_labels P) A
     else {| premises := given; arity := D; result := A |}).
 Proof.
   assert (not_star : eqb_ty K (same_name K T) A star = false) by (now destruct A).
+  assert (at_c : lookup D (S n) = Some (eqv B a (var n))) by (unfold ind_ctx; apply lookup_up; exact (lookup_top (extend P B) _)).
+  pose proof (listed_one _ _ _ _ _ at_c) as lC. change [S n] with (ind_labels P) in lC.
   apply rows; [|reflexivity]. unfold via_ix. cbn [coh_rows coh_rows_with]. rewrite contracted, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), kappa_type, (snd rho_ok),
-    (proj1 (eqb_refl K (same_name K T) name_refl)), not_star, lA, (fst goodA). cbn [andb negb]. unfold ind, Contract.via. rewrite contracted. reflexivity.
+    (proj1 (eqb_refl K (same_name K T) name_refl)), not_star, lC, (fst goodA). cbn [andb negb]. unfold ind, Contract.via. rewrite contracted. reflexivity.
 Qed.
 Lemma given_ok : ok_all K T [is_ty D A; is_sub (extend P base_ty) (sub_extend (start cell P B a) (var n)) D;
   is_sub (extend P base_ty) (sub_extend (boundary base_ty) (var n)) (disk A); is_tm (disk A) (pattern A) (generic A)].

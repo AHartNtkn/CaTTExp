@@ -274,6 +274,7 @@ Core/OverIdentity.v
 Core/Retraction.v
 Core/ConeCells.v
 Core/CarrierData.v
+Core/CarrierDataRows.v
 Core/StructuresGrpd.v
 Core/Kernel.v
 Core/ShapeNatural.v
@@ -313,6 +314,7 @@ Core/PlanarRuleExamples.v
 Core/PlanarTree.v
 Core/PlanarTreeExamples.v
 Core/PlanarWordExamples.v
+Core/GapExamples.v
 Core/PlanarChain.v
 Core/PlanarCellCheck.v
 Core/ContractDualPlanar.v

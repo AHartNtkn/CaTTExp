@@ -40,9 +40,14 @@ So the images exist, with exactly the types that `others` asks for. Each one is 
 
 ## 3. The plan in Rocq
 
-1. Generalise the map lemmas of `Core/StructuresNatural.v` to maps that reverse dimensions ≥ 1. Then D for (form), (gen) and (lift), with images the formers themselves. **Done for an index with no base:** `Core/StructuresDual.v`, `dual_rows`, machine-checked. The index with a base (`based`) is built with `comp_ty`, so it meets the same obstacle as item 3.
+1. Generalise the map lemmas of `Core/StructuresNatural.v` to maps that reverse dimensions ≥ 1. Then D for (form), (gen) and (lift), with images the formers themselves. **Done for an index with no base:** `Core/StructuresDual.v`, `dual_rows`, machine-checked, for the kernel's rows (`kernel_dual_rows`), with extended carriers among the sources: D sends N ↓ X to X ↓ N. The index with a base (`based`) is built with `comp_ty`, so it meets the same obstacle as item 3.
 2. Write (cong) and its transport as rows `via_name` of the kernel's table, and check them in Rocq. **Done:** `Core/FormerAlongEqv.v`. (cong) is one `via_name` coherence, for a former of an object (`cong_ok`) and of a map (`congG_ok`). The transport needs no row of its own: it is the term composed with (cong), or with (cong) whiskered, by coherences of the first form, whose arguments contain F[f], F[f′] and (cong). It is checked for the types F[s] ≡ y (`tr_eqv_ok`), F[s] → y (`tr_arr_ok`) and a cell G[s] ; g ≡ h between maps (`tr_cell_ok`). Each has a test that the untransported type is refused.
-3. The images of the lift cell, (unit), (unit-β), (nat) and (nat-β): the former at the dual index, with the inverse coherence (item 1), `mv` along the joining cells (item 2), and the transport of step 2 (item 3).
+3. The images of the lift cell, (unit), (unit-β), (nat) and (nat-β): the former at the dual index, with the inverse coherence (item 1), `mv` along the joining cells (item 2), and the transport of step 2 (item 3). **Checked at an example** (`Core/StructuresDualExamples.v`): the first structure of (P, X, z : P → X, s : X → X). There D is given these images:
+   - (form), (gen) and (lift) go to themselves;
+   - (nat) goes to itself with each component turned back;
+   - a lift cell goes to itself turned.
+
+   At z the turned cell has the dual type (`lc2_dual`). At s it does not (`lc3_turned_wrong`): its type has (nat) at the component of z, which D turns twice. Composed with (nat) moved along turn(turn(c)) ≡ c, it has the dual type (`lc3_dual`). That cell, `twice`, is a term of the kernel (`Core/TurnTwice.v`), by induction on c from the β-cell of turn. At this example, item 3 of §2 needs no new rule: (cong) and `twice` are both derived. Left: the images in general, where a component's type may itself have (nat) at turned components, so the turning back needs the same repair, by induction on the operations; (unit) and (nat) themselves; and the proof of `others`.
 4. The mirror waits for cells that record their gap (S127).
 
 If they don't check, the duality holds only up to ≡ of types, and the kernel is not closed under D syntactically. That would be a finding about the rows of `Structures.v`, which fix one orientation of each component.

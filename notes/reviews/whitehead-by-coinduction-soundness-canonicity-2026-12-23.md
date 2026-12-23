@@ -133,6 +133,21 @@ Points are the case k = 0: ∂D₀ = ∅, so step 1 is empty, step 2 is the poin
 *The examples above.* At k = 1, step 2 is the free lift together with the two D-lifts at the ends, and step 3 is the composite |θ₀|⁻¹ ; x ; |θ₁|. At k = 2 the "corrections" are the D-lifts of N^∂(1, 1) = 2 inside the gap map. The same clause run on cubes instead of globes gives the face tower that was written there first.
 
 
+### 3.2 Cells of type ≡ (E-1 of `whitehead-by-coinduction-reading-2026-12-23.md`)
+
+*Added 2026-12-23, after (fill) went on the sheet. The sheet's premise is i : Inv(Im(gap(Cube f)) → Lifts(Cube f)). It is (lifting) with the sphere index j as a second coordinate: σ_{k,j} is i⁻¹ at cube dimension k and sphere index j, S₀ = ∅.*
+
+When does c⁻¹ meet a closed cell of type ≡? Closed ≡-cells need no value of their own. They enter only as legs and as entries at contracted variables (`canonicity-algorithm.md`, the fragment's closed cells c : t ≡ u). So c⁻¹ has to produce a cell of type ≡ of X only when one of these occurs in a closed term applied to c⁻¹. Step 3 of §3.1 is such a case, and so is the d-component.
+
+**The clause.** Let θ be a closed cell of type ≡ in B, of dimension m in the groupoid of k-cubes. Its boundary is an (m − 1)-sphere of k-cubes and lower cells of type ≡, and c⁻¹ of it is already computed (recursion on m, as on k in §3.1). This gives:
+- l : S_m ↓ ⊤ → Cube_k(X), the sphere of lifts;
+- h : l ; Cube(f) ≡ the constant sphere at y, where y is a vertex of the boundary in Cube_k(B), and h is assembled from the d-components of the faces together with θ.
+
+So (y, k, m, l, h) is a closed point of Lifts(Cube f). Evaluate σ_{k,m} there: by §3 the value is η(x, m). Its identification with (y, l, h) contains an identification of l with the constant sphere at x, lying over θ. That identification is a filling of l: a cell of type ≡ of dimension m in Cube_k(X), with boundary l up to the identification. Make the boundary exact by the contraction of §3.1 step 3, and return the result.
+- *Paths between points* (k = 0, m = 1) are E-1's first case. b ≡ b′ with lifts e and e′ gives the sphere (e, e′) over b. σ_{0,1} joins e and e′ over the path.
+- *Cost.* One σ call per cell, plus the recursion to the boundary and the contraction. Termination is by (k, m) in lexicographic order. Cubes of paths, that is cells of type ≡ between cubes, use both indices. That is the k and m above.
+- *(detection).* The same clause, with the composite squares Dᵐ Aᵏ f ≼ f in place of σ_{k,m} (§3.1, the base).
+
 ## 5. The second form, (lifting)
 
 (lifting) asks for one premise: σ, an inverse of the image projection of the map gap_n(C_k f) of groupoids over ℕ × ℕ. By Lemma 1 there, gap_n(C_k f) ≃ Dⁿ(C_k f).

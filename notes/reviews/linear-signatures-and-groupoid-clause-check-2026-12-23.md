@@ -23,7 +23,9 @@ All of this is about **maps** out of S(W) and the object that represents them. T
 2. A map θ → G is constant, since G is a constant presheaf: it is a point g of G. So over G the map S → θ lies over the single point g, and its base change is S × A_g → θ × A_g.
 3. That is a local equivalence, because C is cartesian closed. ∎
 
-The same proof works in the coinductive model, since its localisation also preserves finite products and its extra generators have targets on which maps to G are constant.
+*Read by a second reader (2026-12-23, §§1, 2, 4: no error; the precisions are written in below).*
+
+*Asserted, not argued:* the same proof should work in the coinductive model, since its localisation also preserves finite products and its extra generators have targets on which maps to G are constant.
 
 **Relation to D¹ ⊗ U ≃ D¹ × U.** In the model the two have the same reason: G is glued from its points, and the functors on both sides preserve colimits (`vestigial-review.md`, Proposition 9.3, for the tensor). This is a proof about the model. It uses that a groupoid is the colimit of its points, which the kernel does not state. So it gives no derivation of (cen) of `wanted-results.md` §5.1.
 
@@ -31,7 +33,7 @@ The same proof works in the coinductive model, since its localisation also prese
 
 **What needs a better reason.** §2C says that "colimits of algebras are computed on X" and uses a formula for the free algebra. The clean statement is the following. It needs no formula, and it covers operations and cells in the same way.
 
-**Lemma.** Let M be an ∞-category with colimits, U : M → C a functor that preserves them, and F : M → C another functor that preserves them. Let M′ be the ∞-category of pairs (X, s) with X in M and s a map F(X) → U(X), or an extension to F(X) of a map F₀(X) → U(X) that is natural in X, where F₀ → F is natural and F₀ preserves colimits too. Then M′ has colimits, and M′ → M preserves them.
+**Lemma.** Let M be an ∞-category with colimits, U : M → C a functor that preserves them, and F : M → C another functor that preserves them. Let M′ be the ∞-category of pairs (X, s) with X in M and s a map F(X) → U(X), or an extension to F(X) of a map F₀(X) → U(X) that is natural in X, where F₀ → F is natural and F₀ preserves colimits too. Then M′ has colimits, and M′ → M preserves them. If U also preserves limits, so does M′ → M, with no condition on F. If M is presentable and the functors are accessible, M′ is presentable, as a pullback of presentable categories along accessible functors.
 
 *Proof.* Let (X_i, s_i) be a diagram, and X its colimit in M. The structures on X that agree with the s_i are the compatible maps F(X) = colim F(X_i) → U(X) that extend the given one on F₀(X) = colim F₀(X_i). They are determined by s_i followed by U(X_i) → U(X). So there is exactly one, and it has the universal property. ∎
 
@@ -39,7 +41,7 @@ The same proof works in the coinductive model, since its localisation also prese
 1. *Entries with source L(X).* Start with M = C. Each L preserves colimits: ⊗ and A × – because C is biclosed and cartesian closed, – ×_G A by §1. An operation L(X) → X is a pair with F = L. A cell u → v is an extension along L(X) ⊗ ∂I → L(X) ⊗ I, and a cell u ≡ v an extension along the same with the walking equivalence for I. The ends u, v are natural in the models built so far, because maps of models commute with the operations. So the lemma applies one entry at a time.
 2. *Inversions.* They select a full subcategory (§3). It is closed under colimits, because C-colimits of `grpd_k` objects are `grpd_k`, and colimits of models are computed in C by step 1. It is also closed under limits. Let M be the result. Later cells may use the inverses in their ends. These are still natural, so step 1 continues.
 3. *The left adjoint.* M is presentable and U : M → C preserves limits and is accessible, so U has a left adjoint F_M. **Both F_M and U preserve colimits.**
-4. *Entries with source L(W).* The operations L_j(W) → X are one map F_M(∐ L_j(W)) → X in M. Each cell with source K(W) is a pushout in M along F_M(K(W) ⊗ ∂I) → F_M(K(W) ⊗ I). The attaching maps are natural in W. So the initial model is a finite colimit in M of functors of W that preserve colimits, and μΔ(W) is U of it. So W ↦ μΔ(W) preserves colimits. ∎
+4. *Entries with source L(W).* They can all be added after the entries with source L(X). A source contains W or X exactly once, so none contains both, and no entry with source L(X) depends on W. (A source W × X would break this.) The operations L_j(W) → X are one map F_M(∐ L_j(W)) → X in M. Each cell with source K(W) is a pushout in M along F_M(K(W) ⊗ ∂I) → F_M(K(W) ⊗ I). The attaching maps are natural in W. So the initial model is a finite colimit in M of functors of W that preserve colimits, and μΔ(W) is U of it. So W ↦ μΔ(W) preserves colimits. ∎
 
 *Where linearity is used:* only in "L preserves colimits". For X × X step 1 fails, since only sifted colimits are preserved.
 
@@ -75,7 +77,7 @@ Closure holds in C because groupoids are also coreflective, by the core. The sam
 
 1. *Models.* An inverse to [I, X] → X² ×_{L²} [I, L] exists in at most one way. So a model of Img(g) is a factorisation G → X → L of g whose second map is **right orthogonal** to W ⊗ ∂I → W ⊗ I for every W.
 2. *Existence.* It is enough to ask this for W in Θ, since both sides turn colimits in W into limits. That is a small set of maps, so in the presentable C they generate a factorisation system. The factorisation of g through it is the initial such X. So Img(g) exists.
-3. *It is the full image.* Take W = Dⁿ and restrict to cells that are constant on the ends. This gives Hom_X(x, y) ≃ Hom_L(x, y) at the level of n-cells for every n. So X → L is fully faithful at every level. The left class is generated by the maps W ⊗ ∂I → W ⊗ I, which are surjective on objects. Maps that are surjective on objects up to equivalence are closed under pushouts, composites and colimits of arrows. So every object of Img(g) is the image of one of G.
+3. *It is the full image.* Take W = Dⁿ and restrict to cells that are constant on the ends, that is, push out along Dⁿ ⊗ ∂I → ∂I. This gives orthogonality to ∂I → Dⁿ⁺¹. This gives Hom_X(x, y) ≃ Hom_L(x, y) at the level of n-cells for every n. So X → L is fully faithful at every level. (Globes detect equivalences because the presheaves are Segal and complete.) Conversely such maps are in the right class, since the generators are surjective on objects. So Img is the factorisation into essentially surjective and fully faithful. The left class is generated by the maps W ⊗ ∂I → W ⊗ I, which are surjective on objects. Maps that are surjective on objects up to equivalence are closed under pushouts, composites and colimits of arrows. So every object of Img(g) is the image of one of G.
 4. *(gen).* For g = ι_B, the map Img(ι_B) → B is fully faithful at every level and hits every object, so it is an equivalence in C.
 5. *(img).* For G → Core(L) monic, Img(g) is the full subcategory on the image of G, and its core is G. ∎
 

@@ -97,7 +97,7 @@ As on the sheet now (`spec/kernel-summary.md` §6, "The full image"), unchanged.
 ## Open before it goes in
 
 1. The check of `brep-without-higher-cells.md` §§1–2, 4, 5.
-2. "Moved along the earlier ones by a coherence": the exact term, and that a type-checker can compute it from the entry. It depends on the coherence rule in its final form.
+2. *Settled (2026-12-23):* "moved along" is the generic coherence mv of chapter 9 §9.3, "Moving a cell", substituted at the cells named in the entry. The checker reads it off the entry.
 3. The action T(h) of a `lim` expression on a map, at limits with arrows: `brep-without-higher-cells.md` §6. It needs no new rule. Checked in `reviews/lemma-n-check-2026-12-23.md`.
 4. Which derived rules quote the parts left out. A first count by name is in the spec's chapters 6 and 9, and it is done when the change is made.
 5. Sources over the apex and the core are checked by two readers (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`, `reviews/wanted-results-and-core-2c-check-2026-12-23.md`). The core uses (eqv), and its universal property for a general W uses (gen). Soundness is for presentable models. The boundary of a cell uses only the natural maps listed. Whether that list is enough is known for the instances above and for `full-by-image.md` §4.

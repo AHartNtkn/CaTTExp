@@ -1,7 +1,5 @@
 (* The coherence rule over contexts with invertible cells, and the operation (eqv)
-   (spec chapter 3 §3.2, sheet §4, notes/invertible-cells-by-coherence.md). They
-   replace refl, ind and path of Core/Cells.v, which stay until definitions and
-   the duality are done for these rows.
+   (spec chapter 3 §3.2, sheet §4, notes/invertible-cells-by-coherence.md).
 
    A cell c : u ≡ y of a context Δ, with y a variable that u does not mention, is
    contracted by y := u, c := refl_u. What is left is a context Γ₀ and a
@@ -9,11 +7,18 @@
    accepts A[κ] over it, then coh_{Δ,A} is a term of type A over Δ. For
    A = (t ≡ u) only the coherence case counts.
 
+   Only the variables written in u are looked at. The types of u's variables may
+   mention y as well. Then κ is not a substitution, and the premise refuses it.
+   The entries of Γ₀ may be listed in another order than in Δ. So the rule does
+   not depend on the order of Δ, and it is stable under duality, which changes
+   the order of a pasting context.
+
    It is a former. The index has Δ with a label on each cell to contract, A, and
-   the result of the contraction. The row computes the contraction again and
-   compares. That κ is a substitution from Γ₀ to Δ is a premise, so the rule does
-   not rest on a proof about the contraction. Substitution, the checkers and the
-   certificates hold as for every table.
+   the result: Γ₀, A[κ], and the variables of Δ that are left, in the order of Γ₀.
+   The row computes the contraction again and compares. That κ is a substitution
+   from Γ₀ to Δ is a premise, so the rule does not rest on a proof about the
+   contraction. Substitution, the checkers and the certificates hold as for
+   every table.
 
    The second form takes A up to a pattern: A[κ] = A₀[ρ] for (Θ, A₀) accepted by
    the first. A may then contain any former. Its comparison cell, (coh-β), says
@@ -109,6 +114,13 @@ Definition coh_ := coherence refl_.
 Definition arrow_of (B : Ty K) (a b c : Tm K) : Tm K := let G := generic B in let n := len (poles B) in
   coh_ (extend (extend (extend (poles B) G) G) (eqv G (var n) (var (S n)))) (arr G (var n) (var (S n))) (sub_extend (sub_extend (sub_extend (boundary B) a) b) c).
 
+(* The variables that are left are [l] in the order of Δ and [keep] in the order
+   of Γ₀. [reordering] renames the first list to positions in the second. *)
+Fixpoint index_in (y : nat) (l : list nat) : nat := match l with [] => 0 | x :: l => if Nat.eqb x y then 0 else S (index_in y l) end.
+Definition reordering (l keep : Sub K) : Sub K := arguments (map (fun y => var (index_in y (sub_vars keep))) (sub_vars l)).
+Definition reordered (l keep : Sub K) : bool :=
+  eq_sub keep (arguments (map var (sub_vars keep))) && (Nat.eqb (sub_len l) (sub_len keep) && forallb (fun y => is_in y (sub_vars keep)) (sub_vars l)).
+
 (* Terms built from variables and coherences, of both kinds *)
 Definition is_plain (k : K) := same k (cell plain_name).
 (* [extra] names further heads that may occur (for planar contexts: the list
@@ -126,6 +138,13 @@ with mixed_sub (s : Sub K) : bool := match s with sub_empty => true | sub_extend
 Fixpoint mixed_ty (A : Ty K) : bool := match A with
   | star => true | arr B t u | eqv B t u => mixed_ty B && (mixed_tm t && mixed_tm u) | tformer _ _ _ => false end.
 Fixpoint mixed_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => mixed_ctx G && mixed_ty A end.
+
+(* The first form with the entries that are left listed in a given order *)
+Definition coh_in (order : list nat) (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := let ls := labels_for refl_ D in match contraction D ls with
+  | Some (G, k, l) => let keep := arguments (map var order) in let new := reordering l keep in
+      let entry y := match lookup G (index_in y (sub_vars l)) with Some T => subst_ty T new | None => star end in
+      former (cell plain_name) (index D ls A (context (map entry order)) (subst_ty A (compose k new)) keep) s
+  | None => coh empty star s end.
 
 (* The CaTT term whose value the side condition reads: a coherence over Δ is the
    coherence over Γ₀, at the arguments for the entries that are left, and ≡ is
@@ -159,13 +178,17 @@ Definition cell_ix (B : Ty K) : Data K := d_ty (generic B) d_nil.
 (* The pattern (Θ, A₀), as the term coh_{Θ,A₀} at the variables of Θ *)
 Definition is_pattern (P : Ctx K) (b : Tm K) : bool := match b with former c _ s => is_plain c && eq_sub s (ids (len P)) | _ => false end.
 Definition via_ix D ls A G0 P B b r : Data K := d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))).
-(* The condition on (Γ₀, A₀) of the first form, and the heads allowed in Δ
+(* The first form does not compare the types of Γ₀ with those of the contraction:
+   every entry of Γ₀ is the value of κ at one entry of Δ, so the premise on κ
+   fixes its type. *)
+(* The condition on (Γ₀, A₀) of the first form, and the heads allowed in Δ, Γ₀
    and A besides coherences. [coh_rows_with] takes both as parameters, so that a planar context can use its own (Core/PlanarCoh.v);
    [coh_rows] is the globular one. *)
 Definition globular_accept (G0 : Ctx K) (A0 : Ty K) : bool := pure_ctx G0 && (is_pasting G0 && side G0 A0).
 Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : Data K) : option (row K) := match k, ix with
   | plain_name, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))) => do c <- contraction D ls; let '(G, k, l) := c in
-      if eq_ctx G G0 && (eq_ty (subst_ty A k) A0 && (eq_sub l keep && (mixed_ctx_with extra D && (mixed_ty_with extra A && accept G0 A0)))) then
+      let k := compose k (reordering l keep) in
+      if reordered l keep && (Nat.eqb (len G0) (sub_len keep) && (eq_ty (subst_ty A k) A0 && (mixed_ctx_with extra D && (mixed_ctx_with extra G0 && (mixed_ty_with extra A && accept G0 A0))))) then
         Some {| premises := [is_sub G0 k D]; arity := D; result := A |} else None
   | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction D ls; let '(G, k, _) := c in
       if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (of_cells A && (negb (eq_ty A star) && is_pattern P b))) then
@@ -184,6 +207,10 @@ Proof.
   apply (syntax_ind K (fun _ => True) (fun t => mixed_tm_with (fun _ => false) t = mixed_tm t)
     (fun s => mixed_sub_with (fun _ => false) s = mixed_sub s)); cbn; intros; auto; try rewrite orb_false_r; congruence.
 Qed.
+Lemma mixed_none_ty A : mixed_ty_with (fun _ => false) A = mixed_ty A.
+Proof. induction A; cbn; rewrite ?IHA, ?(proj1 mixed_none); reflexivity. Qed.
+Lemma mixed_none_ctx G : mixed_ctx_with (fun _ => false) G = mixed_ctx G.
+Proof. induction G; cbn; rewrite ?IHG, ?mixed_none_ty; reflexivity. Qed.
 Definition coh_rows := coh_rows_with (fun _ => false) globular_accept.
 (* A term of the second form. The pattern is coh_{Θ,A₀}, the labels are given. *)
 Definition via (co : bool) (D : Ctx K) (ls : labels) (A : Ty K) (P : Ctx K) (B : Ty K) (r s : Sub K) : Tm K := match contraction D ls with

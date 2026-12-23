@@ -8,7 +8,7 @@
 
 | Row | Answer |
 |---|---|
-| Quotients of sets are effective | **Correction:** my "yes" in `universality-new-kernel.md` §4 was too broad. (U) computes the total space of a family over the *untruncated* coequaliser C. Effectiveness is a statement about Q = ‖C‖₀. For a decidable relation, `descent-and-what-it-gives.md` §3.9 proves it without descent. For a general R the missing statement is **(DESC-trunc)** (§1), and I have no derivation of it |
+| Quotients of sets are effective | **Yes, for every equivalence relation**, without (DESC-trunc): the family is built together with the quotient, one stage at a time, by descent at ≡ and recursion on ℕ (`descent-and-what-it-gives.md` §4.10, checked in `reviews/homs-of-glued-objects-check-2026-12-23.md` and `reviews/u1-and-effective-quotients-check-2026-12-23.md` §3). My earlier "general: no" is withdrawn; §1 below is kept as the decidable special case. |
 | The Yoneda lemma | **Yes, with no descent.** It is the free-algebra property of a ↓ C, from the data alone (§2) |
 | Left Kan extension is the Kan extension | **Yes, modulo one unwinding** (§3). It uses (U1) at the cartesian variance and localisation as a finite pushout, and nothing at index dimension ≥ 2 |
 

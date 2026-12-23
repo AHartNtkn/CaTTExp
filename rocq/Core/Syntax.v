@@ -2,8 +2,8 @@
 
    Types are ⋆, t →_A u, t ≡_A u (the invertible cells), and types that the
    table declares: tformer k ix s, such as the types of
-   multimaps. Terms are variables, coherences and formers. refl, induction on ≡
-   and (path) are formers (Core/Cells.v).
+   multimaps. Terms are variables, coherences and formers. The
+   coherences over contexts with ≡ are formers (Core/Contract.v).
 
    A former k⟨I⟩[σ] is a closed head applied to a substitution. The index I is
    closed data. Substitution stops at an index, as it stops at the context and

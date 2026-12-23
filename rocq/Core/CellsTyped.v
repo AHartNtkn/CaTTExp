@@ -1,4 +1,5 @@
-(* The rules for ≡ in any context, from the rows of Core/Cells.v *)
+(* The shapes of Core/Cells.v are typed, over any table whose side conditions
+   accept composites and units. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells.
 Import ListNotations.
@@ -38,9 +39,7 @@ Qed.
 End Weaken.
 
 Section Typed.
-Context {K : Type} (cell : cell_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = cell_rows cell (same_name K T) (coherence_case K T) c ix.
-Hypothesis name_refl : forall k, same_name K T k k = true.
+Context {K : Type} (T : table K).
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T).
 Local Notation ok_sub := (ok_sub K T).
 
@@ -101,21 +100,6 @@ Lemma sub_before (s : Sub K) t n : n < sub_len s -> sub_lookup (sub_extend s t) 
 Proof. intros below. cbn [sub_lookup]. destruct (Nat.eqb_spec n (sub_len s)); [lia|reflexivity]. Qed.
 
 (* Γ ⊢ a : A gives refl_a : a ≡ a. *)
-Theorem refl_ok G A a : of_cells A = true -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl cell A a) (eqv A a a).
-Proof.
-  intros cells d da. destruct (sphere_ok G A cells d) as [[[wf ty] args] back]. destruct (generic_shape A) as [e1 [e2 _]].
-  pose proof (proj2 (sub_scope K T _ _ _ args)) as length.
-  eapply by_row.
-  - rewrite rows. cbn [cell_rows]. rewrite e1, e2. now rewrite (proj1 (eqb_refl K (same_name K T) name_refl)).
-  - cbn [arity result]. apply eqv_ok; [now apply has_arrows_generic|now constructor|apply last_ok..].
-  - cbn [arity]. now constructor.
-  - cbn [premises]. repeat constructor; assumption.
-  - cbn [arity]. constructor; [exact args|now rewrite back].
-  - cbn [result subst_ty subst_tm]. rewrite (sub_last _ _ _ length).
-    rewrite (proj1 unused), back; [reflexivity|]. rewrite length. exact (ty_scope K T _ _ ty).
-Qed.
-
-(* Substitutions that begin with the identity *)
 Lemma ids_through n (s : Sub K) : sub_len s = n -> compose (ids n) s = s.
 Proof. intros <-. apply compose_ids. Qed.
 Lemma ids_past n (s : Sub K) t : n <= sub_len s -> compose (ids n) (sub_extend s t) = compose (ids n) s.
@@ -138,76 +122,6 @@ Proof.
   intros cells wf ty da. assert (wf1 : ok_ctx (extend P B)) by now constructor.
   constructor; [exact wf1|]. apply eqv_ok; [exact cells|exact wf1|now apply wk_tm|apply last_ok].
 Qed.
-Lemma at_base_ok P B a A : of_cells B = true -> ok_ctx P -> ok_ty P B -> ok_tm P a B -> ok_ty (motive_ctx P B a) A ->
-  ok_ty P (at_base cell P B a A).
-Proof.
-  intros cells wf ty da motive. eapply ty_subst; [|exact (ctx_scope K T _ (motive_ok _ _ _ cells wf ty da))|exact motive].
-  apply motive_sub; [exact ty|exact da|now apply ids_into| |]; ids_off; [exact da|now apply refl_ok].
-Qed.
-
-(* Induction: d : A[a, refl] gives a term of A[b, c] for every c : a ≡ b. *)
-Theorem ind_ok G P B a A s d b c :
-  is_star A = false -> of_cells B = true -> ok_ctx P -> ok_ty P B -> ok_tm P a B -> ok_ty (motive_ctx P B a) A ->
-  ok_sub G s P -> ok_tm G d (subst_ty (at_base cell P B a A) s) -> ok_tm G b (subst_ty B s) ->
-  ok_tm G c (eqv (subst_ty B s) (subst_tm a s) b) ->
-  ok_tm G (ind cell P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
-Proof.
-  intros proper cells wf ty da motive args dd db dc. pose proof (at_base_ok _ _ _ _ cells wf ty da motive) as base.
-  pose proof (sub_length _ _ _ args) as length. set (H := at_base cell P B a A) in *.
-  pose proof (ty_scope K T _ _ ty) as inB. pose proof (tm_scope K T _ _ _ da) as ina.
-  assert (wf1 : ok_ctx (extend P H)) by now constructor.
-  assert (wf2 : ok_ctx (extend (extend P H) B)) by (constructor; [exact wf1|now apply wk_ty]).
-  assert (wf3 : ok_ctx (extend (extend (extend P H) B) (eqv B a (var (len P + 1))))).
-  { constructor; [exact wf2|]. apply eqv_ok; [exact cells|exact wf2|now apply wk_tm; [|apply wk_tm]|].
-    replace (len P + 1) with (len (extend P H)) by (cbn; lia). apply last_ok. }
-  unfold ind. eapply by_row.
-  - rewrite rows. cbn [cell_rows ind_ix]. now rewrite proper, cells.
-  - cbn [arity result]. eapply ty_subst; [|exact (ctx_scope K T _ (motive_ok _ _ _ cells wf ty da))|exact motive].
-    apply motive_sub; [exact ty|exact da|now apply wk_sub_any, wk_sub_any, wk_sub_any, ids_into| |]; ids_off.
-    + replace (len P + 1) with (len (extend P H)) by (cbn; lia). apply wk_tm; [exact wf2|apply last_ok].
-    + replace (len P + 2) with (len (extend (extend P H) B)) by (cbn; lia). apply last_ok.
-  - exact wf3.
-  - cbn [premises]. constructor; [now constructor|]. constructor; [now constructor|]. constructor; [|constructor].
-    constructor; [now apply motive_ok|exact motive].
-  - cbn [arity]. constructor; [constructor; [constructor; [exact args|exact dd]|]|]; cbn [subst_ty subst_tm].
-    + now rewrite (proj1 unused) by now rewrite length.
-    + rewrite (sub_last _ _ (len P + 1)) by (cbn; lia).
-      rewrite !(proj1 unused), !(proj1 (proj2 unused)); cbn [sub_len]; rewrite ?length; try assumption;
-        now apply (in_more (len P) (S (len P)) (Nat.le_succ_diag_r _)).
-  - cbn [result]. rewrite (proj1 assoc) by (cbn [sub_len]; rewrite ids_len; exact (ty_scope K T _ _ motive)).
-    cbn [compose subst_tm]. rewrite !ids_past by (cbn [sub_len]; lia). rewrite (ids_through _ _ length).
-    rewrite (sub_last _ c (len P + 2)) by (cbn; lia). rewrite sub_before by (cbn; lia).
-    now rewrite (sub_last _ b (len P + 1)) by (cbn; lia).
-Qed.
-(* Its computation cell *)
-Theorem ind_comp_ok G P B a A s d :
-  of_cells A = true -> is_star A = false -> of_cells B = true -> ok_ctx P -> ok_ty P B -> ok_tm P a B -> ok_ty (motive_ctx P B a) A ->
-  ok_sub G s P -> ok_tm G d (subst_ty (at_base cell P B a A) s) ->
-  ok_tm G (ind_comp cell P B a A s d) (eqv (subst_ty (at_base cell P B a A) s)
-    (ind cell P B a A s d (subst_tm a s) (subst_tm (refl cell B a) s)) d).
-Proof.
-  intros cellsA proper cells wf ty da motive args dd. pose proof (at_base_ok _ _ _ _ cells wf ty da motive) as base.
-  pose proof (sub_length _ _ _ args) as length.
-  pose proof (ty_scope K T _ _ ty) as inB. pose proof (tm_scope K T _ _ _ da) as ina.
-  pose proof (refl_ok P B a cells ty da) as dr. pose proof (tm_scope K T _ _ _ dr) as inr.
-  assert (wf1 : ok_ctx (extend P (at_base cell P B a A))) by now constructor.
-  unfold ind_comp. eapply by_row.
-  - rewrite rows. cbn [cell_rows ind_ix]. now rewrite proper, cells, cellsA.
-  - cbn [arity result]. apply eqv_ok; [unfold at_base; now rewrite of_cells_subst|exact wf1| |apply last_ok].
-    replace (at_base cell P B a A) with (subst_ty A (sub_extend (sub_extend (ids (len P)) a) (refl cell B a))) at 2 by reflexivity.
-    apply ind_ok; try assumption; [now apply wk_sub_any, ids_into|..]; ids_off;
-      [apply last_ok|now apply wk_tm|now apply wk_tm].
-  - exact wf1.
-  - cbn [premises]. constructor; [now constructor|]. constructor; [now constructor|]. constructor; [|constructor].
-    constructor; [now apply motive_ok|exact motive].
-  - cbn [arity]. now constructor.
-  - cbn [result subst_ty subst_tm ind compose]. unfold ind. cbn [subst_tm compose].
-    rewrite (sub_last _ _ _ length), ids_past, (ids_through _ _ length) by lia.
-    rewrite (proj1 unused) by (rewrite length; exact (ty_scope K T _ _ base)).
-    rewrite !(proj1 (proj2 unused)) by (rewrite length; assumption). reflexivity.
-Qed.
-
-(* Composites and units, as coherences. The table must accept their shapes. *)
 Fixpoint all_arrows (A : Ty K) : bool := match A with star => true | arr B _ _ => all_arrows B | _ => false end.
 Lemma arrows_below G A : has_arrows A = true -> ok_ty G A -> all_arrows A = true.
 Proof.
@@ -285,33 +199,7 @@ Proof.
   - constructor; [exact args|now rewrite back].
 Qed.
 
-(* |c| : a → b for c : a ≡ b *)
-Lemma bar_ok G A a b c : ok_ctx G -> has_arrows A = true -> ok_ty G A -> ok_tm G a A -> ok_tm G b A -> ok_tm G c (eqv A a b) ->
-  ok_tm G (bar cell A a b c) (arr A a b).
-Proof.
-  intros wfG shape dA da db dc. destruct (parts_ok G A shape dA) as [[[[wf ty] args] back] shapeH].
-  pose proof (bl G A shape dA) as L. pose proof (H_sub G A shape dA) as off.
-  assert (w1 : ok_ctx (extend (poles A) (generic A))) by now constructor.
-  assert (base : ok_tm (extend (poles A) (generic A)) (var (len (poles A))) (generic A)) by by_lookup.
-  assert (motive : ok_ty (motive_ctx (extend (poles A) (generic A)) (generic A) (var (len (poles A))))
-    (arr (generic A) (var (len (poles A))) (var (S (len (poles A)))))).
-  { assert (w := motive_ok _ _ _ (arrows_cells _ shapeH) w1 (wk_ty T _ _ _ wf ty) base). unfold motive_ctx in *.
-    constructor; [exact shapeH|repeat apply wk_ty; auto; now inversion w|by_lookup|by_lookup]. }
-  assert (from : ok_sub G (sub_extend (boundary A) a) (extend (poles A) (generic A))) by (constructor; [exact args|now rewrite back]).
-  assert (full : arr A a b = subst_ty (arr (generic A) (var (len (poles A))) (var (S (len (poles A)))))
-    (sub_extend (sub_extend (sub_extend (boundary A) a) b) c)).
-  { cbn [subst_ty]. rewrite !off by (cbn [sub_len]; lia). rewrite back. now subs L. }
-  rewrite full. unfold bar. apply ind_ok; try assumption; try reflexivity.
-  - now apply arrows_cells.
-  - now apply wk_ty.
-  - replace (subst_ty _ _) with (arr A a a); [now apply unit_ok|]. unfold at_base. cbn [subst_ty len].
-    rewrite !off by (cbn [sub_len ids]; rewrite ?ids_len; lia). cbn [ids]. rewrite off by (rewrite ids_len; lia). ids_off. rewrite off, back by lia.
-    cbn [subst_tm sub_lookup sub_len]. rewrite !ids_len. decide_eqs. cbn [subst_tm sub_lookup]. rewrite L. now decide_eqs.
-  - now rewrite off, back by lia.
-  - rewrite off, back by lia. now subs L.
-Qed.
-
-(* Composites, units and |c| at the generic type, under a substitution that extends A's boundary *)
+(* Composites and units at the generic type, under a substitution that extends A's boundary *)
 Definition over (A : Ty K) (s : Sub K) : Prop := compose (ids (len (poles A))) s = boundary A.
 Lemma over_start G A : has_arrows A = true -> ok_ty G A -> over A (boundary A).
 Proof. intros shape d. apply ids_through. exact (bl G A shape d). Qed.
@@ -324,11 +212,6 @@ Proof.
 Qed.
 Lemma unit_subst A x s : over A s -> subst_tm (unit_ (generic A) x) s = unit_ A (subst_tm x s).
 Proof. intros o. unfold unit_. destruct (generic_shape A) as [-> [-> ->]]. cbn [subst_tm compose]. now rewrite o. Qed.
-Lemma bar_subst A a b c s : over A s -> subst_tm (bar cell (generic A) a b c) s = bar cell A (subst_tm a s) (subst_tm b s) (subst_tm c s).
-Proof.
-  intros o. unfold bar, ind. cbn [subst_tm compose]. rewrite (unit_subst _ _ _ o). destruct (generic_shape A) as [-> [-> ->]]. now rewrite o.
-Qed.
-
 (* The context of inverse data *)
 Section Inverse.
 Context (G : Ctx K) (A : Ty K) (wfG : ok_ctx G) (shape : has_arrows A = true) (dA : ok_ty G A).
@@ -374,75 +257,5 @@ Proof.
   - now rewrite !off by (cbn [sub_len]; lia).
   - cbn [sub_len]. lia.
 Qed.
-(* (path) with inverse data, and its comparison cell |path(t)| ≡ t *)
-Theorem path_ok : ok_tm G (path cell A a b t s s' l r) (eqv A a b).
-Proof.
-  destruct data_ctx_ok as [[[[[w tH] _] ta] tb] _]. destruct data_sub_ok as [[[ds0 o] back] L].
-  destruct (parts_ok G A shape dA) as [[[[wf ty] _] _] shapeH]. destruct (generic_shape A) as [e1 [e2 _]].
-  unfold path. eapply by_row.
-  - rewrite rows. cbn [cell_rows]. rewrite e1, e2, (proj1 (eqb_refl K (same_name K T) name_refl)), shapeH. reflexivity.
-  - cbn [arity result]. apply eqv_ok; [now apply arrows_cells|assumption..].
-  - exact w.
-  - cbn [premises]. repeat constructor; assumption.
-  - exact ds0.
-  - cbn [result subst_ty subst_tm]. rewrite back. pose proof (bl G A shape dA) as L0. unfold data_sub. now subs L0.
-Qed.
 End Inverse.
-Theorem path_co_ok G A a b t s s' l r : ok_ctx G -> has_arrows A = true -> ok_ty G A ->
-  ok_tm G a A -> ok_tm G b A -> ok_tm G t (arr A a b) -> ok_tm G s (arr A b a) -> ok_tm G s' (arr A b a) ->
-  ok_tm G l (eqv (arr A b b) (then_ A b a b s t) (unit_ A b)) -> ok_tm G r (eqv (arr A a a) (then_ A a b a t s') (unit_ A a)) ->
-  ok_tm G (path_co cell A a b t s s' l r) (eqv (arr A a b) (bar cell A a b (path cell A a b t s s' l r)) t).
-Proof.
-  intros wfG shape dA da db dt ds ds' dl dr.
-  destruct (data_ctx_ok G A shape dA) as [[[[[w tH] ln] ta] tb] tt]. destruct (data_sub_ok G A shape dA a b t s s' l r da db dt ds ds' dl dr) as [[[ds0 o] back] L].
-  destruct (parts_ok G A shape dA) as [[[[wf ty] _] _] shapeH]. destruct (generic_shape A) as [e1 [e2 _]].
-  pose proof (bl G A shape dA) as L0. unfold path_co. eapply by_row.
-  - rewrite rows. cbn [cell_rows]. rewrite e1, e2, (proj1 (eqb_refl K (same_name K T) name_refl)), shapeH. reflexivity.
-  - cbn [arity result]. apply eqv_ok; [reflexivity|exact w| |exact tt].
-    apply bar_ok; try assumption. eapply by_row.
-    + rewrite rows. cbn [cell_rows]. rewrite e1, e2, (proj1 (eqb_refl K (same_name K T) name_refl)), shapeH. reflexivity.
-    + cbn [arity result]. apply eqv_ok; [now apply arrows_cells|assumption..].
-    + exact w.
-    + cbn [premises]. repeat constructor; assumption.
-    + cbn [arity]. rewrite <- ln. now apply ids_into.
-    + cbn [result]. apply subst_ids.
-  - exact w.
-  - cbn [premises]. repeat constructor; assumption.
-  - exact ds0.
-  - cbn [result subst_ty]. rewrite back, (bar_subst _ _ _ _ _ o). cbn [subst_tm]. rewrite (ids_through _ _ L).
-    unfold path, data_sub. now subs L0.
-Qed.
-
-(* (path) at a coherence in the coherence case, and its comparison cell *)
-Section Coherence.
-Context (D : Ctx K) (B : Ty K) (u v : Tm K) (ps : pasting K T D = true) (pc : pure_ctx D = true) (pt : pure_ty (arr B u v) = true)
-  (case : coherence_case K T D B u v = true) (wD : ok_ctx D) (dB : ok_ty D (arr B u v)).
-Lemma coh_here : ok_tm D (coh D (arr B u v) (ids (len D))) (arr B u v).
-Proof.
-  rewrite <- (proj1 (subst_ids (len D)) (arr B u v)) at 2. apply ok_coh; try assumption; [now rewrite case|now apply ids_into].
-Qed.
-Theorem coh_path_ok G s : ok_sub G s D -> ok_tm G (coh_path cell D (arr B u v) s) (subst_ty (eqv B u v) s).
-Proof.
-  intros args. inversion dB; subst. pose proof coh_here. unfold coh_path. eapply by_row.
-  - rewrite rows. cbn [cell_rows]. now rewrite case.
-  - cbn [arity result]. apply eqv_ok; [now apply arrows_cells|assumption..].
-  - exact wD.
-  - cbn [premises]. repeat constructor; assumption.
-  - exact args.
-  - reflexivity.
-Qed.
-Theorem coh_path_co_ok G s : ok_sub G s D ->
-  ok_tm G (coh_path_co cell D (arr B u v) s) (subst_ty (eqv (arr B u v) (bar cell B u v (coh_path cell D (arr B u v) (ids (len D))))
-    (coh D (arr B u v) (ids (len D)))) s).
-Proof.
-  intros args. inversion dB; subst. pose proof coh_here. unfold coh_path_co. eapply by_row.
-  - rewrite rows. cbn [cell_rows]. now rewrite case.
-  - cbn [arity result]. apply eqv_ok; [reflexivity|exact wD| |assumption]. apply bar_ok; try assumption.
-    rewrite <- (proj1 (subst_ids (len D)) (eqv B u v)). apply coh_path_ok. now apply ids_into.
-  - exact wD.
-  - cbn [premises]. repeat constructor; assumption.
-  - exact args.
-  - reflexivity.
-Qed.
-End Coherence.
 End Typed.

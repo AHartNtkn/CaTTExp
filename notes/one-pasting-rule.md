@@ -16,7 +16,7 @@
 - its edges are object variables, x : ⋆;
 - a vertex with inputs X₁, …, Xₙ and output Y is a globular pasting context Θ_v, whose lowest cells are multimaps (X₁, …, Xₙ ▸ Y) and whose other cells all stand in one gap g_v, 0 ≤ g_v ≤ n. With Θ_v a point, the vertex is a single multimap and has no gap.
 
-The tree with no vertex is one object x. A context is given as a list of entries. The tree is read off it, as a pasting context is read off a list in CaTT.
+The tree with no vertex is one object x. A context is given as a list of entries. The tree is read off it, as a pasting context is read off a list in CaTT. Every well-formed order of the list is allowed (each entry after the variables its type mentions), as `slot_side` in `rocq/Core/Multimap.v` reads it. Two orders give the same tree, so the choice changes nothing; with one input the rule therefore agrees with chapter 1 up to the order of the list.
 
 **The input word** of T lists its inputs from left to right, where a vertex with cells puts its shape ⟦Θ_v⟧ in its gap. *Example:* f : (x, y ▸ z) with β on f in the last gap and α on g : (w ▸ y) in the last gap has the word x, w, ⟦Θ_g⟧, ⟦Θ_f⟧.
 
@@ -34,7 +34,7 @@ The general rule is then that of `rules-from-wanted-results.md` §4.2 with this 
 - *Values* ⟦t⟧ are computed as in chapter 2. For maps the value is the tree. For cells it is a cell of the Gray tensor of the shapes.
 - *With one input* the tree is a chain of vertices Θ₁, …, Θₙ, all in the last gap. The word is x₀, Θ₁, …, Θₙ, so the shapes always stand together, and Θ₁ ⊗ … ⊗ Θₙ is chapter 2's 𝔉 of ΣΘ₁ ∨ … ∨ ΣΘₙ in its own order. SC is chapter 2's SC.
 - *List objects as targets.* A map into ⟪Y₁, …, Y_k⟫ with k ≥ 2 is a map into the tensor, so its tree has the universal multimap of ⊗ as root. No forests are needed.
-- *Decidable:* one traversal of the tree, then chapter 2's test for ΣΘ₁ ∨ … ∨ ΣΘ_m.
+- *Decidable:* compute the values vertex by vertex, then compare them by chapter 2's test for ΣΘ₁ ∨ … ∨ ΣΘ_m. A coherence nested in s or t has its own tree T′, filled by a substitution ρ. Every vertex of T′ is kept: a vertex without cells counts as one whose shape is the point, standing in the gap where the shapes of its image under ρ stand (they stand together there, since they do in T). Composing such a vertex away before the value is taken would lose a factor. *Example:* over T = (f, f′ : (x, w ▸ z), α : f →₂ f′, k, k′ : (z ▸ u), β : k →₁ k′), the whiskering k ∘ f →₂ k′ ∘ f is a coherence over T′ = (h : (a, b ▸ c), m, m′ : (c ▸ d), β′ : m →₁ m′) at h := f, β′ := β. Its value is the cell (f, β) of ⟦Θ_f⟧ ⊗ ⟦Θ_k⟧, and composing h away first would leave only β (`notes/reviews/decidability-new-kernel-check-2026-12-23.md`, C3).
 
 ## 2. The present conditions, as cases
 

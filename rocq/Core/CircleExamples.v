@@ -8,9 +8,9 @@
    restrictions to the points are F.
 
    Not here: the instance with fibre ℤ and the successor, which gives ΩS¹ ≃ ℤ. The signature of
-   ℤ is accepted ([Z_accepted]). Missing are the data of a fibration for ℤ → ⊤, which need the
-   lift of an invertible cell (Core/InvertibleLift.v) with its inverse, and the map h from the
-   two equivalences, by cases on ⊤ ⊔ ⊤ under a base change. *)
+   ℤ is accepted ([Z_accepted]). The data of a fibration for ℤ → ⊤ are those of
+   Core/TopGroupoid.v at A := ℤ. Missing is the map h from the two equivalences 1 and s, by cases
+   on ⊤ ⊔ ⊤ under a base change. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData Core.Desc Core.DescExamples.

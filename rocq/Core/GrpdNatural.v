@@ -1,6 +1,6 @@
 (* Unfolding definitions carries the kernel's structure rows (Core/StructuresGrpd.v)
    to the rows of the unfolded index: the premise [structures] of [kernel_natural]
-   (Core/Kernel.v), S128. This file: at an index that displays no data, where the
+   (Core/Kernel.v), S128. This file: at an index that displays no data (a frame of (nat) or (unit) is none), where the
    rows are those of Core/Structures.v and [st_natural] applies. The index with
    data, d_ctx E₀ [] (d_ctx D [] rest), is not covered yet. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
@@ -12,15 +12,16 @@ Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a 
 Local Abbreviation H := (head N).
 Local Abbreviation KT := (kernel eq_name eq_sound).
 
-Definition shows_data (ix : Data H) : bool := match ix with d_ctx _ [] (d_ctx _ [] _) => true | _ => false end.
+Definition shows_data (ix : Data H) : bool := match ix with d_ctx _ [] (d_ctx _ [] (d_sub _ _)) => false | d_ctx _ [] (d_ctx _ [] _) => true | _ => false end.
 Lemma map_with_data (m : @table_map H H) ix : shows_data (map_data m ix) = shows_data ix.
-Proof. destruct ix as [|E ls d| | |]; try reflexivity. destruct ls; [|reflexivity]. now destruct d. Qed.
+Proof. destruct ix as [|E ls d| | |]; try reflexivity. destruct ls; [|reflexivity]. destruct d as [|G l d'| | |]; try reflexivity. destruct l; [|reflexivity]. now destruct d'. Qed.
 Lemma grpd_plain b ix : shows_data ix = false -> grpd_rows structure rule (same_head eq_name) b ix = st_rows structure rule (same_head eq_name) b ix.
-Proof. intros h. unfold grpd_rows. destruct ix as [|E ls d| | |]; try reflexivity. destruct ls; [|reflexivity]. destruct d as [|G l d'| | |]; try reflexivity. destruct l; [cbn in h; discriminate h|reflexivity]. Qed.
+Proof. intros h. unfold grpd_rows. destruct ix as [|E ls d| | |]; try reflexivity. destruct ls; [|reflexivity]. destruct d as [|G l d'| | |]; try reflexivity. destruct l; [|reflexivity]. destruct d'; try discriminate h. reflexivity. Qed.
 Lemma st_with_data b ix : shows_data ix = true -> st_rows (K := H) structure rule (same_head eq_name) b ix = None.
 Proof.
   intros h. destruct ix as [|E ls d| | |]; try discriminate. destruct ls; [|discriminate]. destruct d as [| G ls' d'| | |]; try discriminate.
-  destruct ls'; [|discriminate]. unfold st_rows. destruct (s_kind b); reflexivity.
+  destruct ls'; [|discriminate]. unfold st_rows. destruct d'; try discriminate h; destruct (s_kind b); try reflexivity.
+  all: cbn; repeat match goal with |- context [match ?x with _ => _ end] => destruct x; try reflexivity end.
 Qed.
 Lemma whiskL_kcheck dir w x h y f g al : settle_check rule (same_head eq_name) (in_patterns (N := N)) (accept eq_name) (whiskL rule dir w x h y f g al) = true.
 Proof. destruct dir; vm_compute; reflexivity. Qed.

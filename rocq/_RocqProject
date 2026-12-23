@@ -249,6 +249,12 @@ Core/FibData.v
 Core/FibDataExamples.v
 Core/InvertibleLift.v
 Core/CocartesianForm.v
+Core/LastLifts.v
+Core/CocartesianEquiv.v
+Core/FactorisationForm.v
+Core/InvertibleLiftEquiv.v
+Core/GroupoidFibrations.v
+Core/TopGroupoid.v
 Core/Desc.v
 Core/DescExamples.v
 Core/DescUniversalExamples.v

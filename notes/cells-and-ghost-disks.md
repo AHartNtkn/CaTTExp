@@ -74,7 +74,7 @@ So the honest status: the tensor is not an obstacle to a ghost disk, as was fear
 
 | Item | Owner |
 |---|---|
-| The question for researchers, `conjectures/cells-detect-equivalences-fixed-points.md`, revised with §§1, 2. It needs a reader without project context before it goes to the outbox | requested from the coordinator |
+| The question for researchers, `conjectures/cells-detect-equivalences-fixed-points.md`, revised with §§1, 2. Read for terms and claims on 2026-12-23 by "Ask researchers for the smallest kernel", and corrected. **It stays out of the outbox, at low priority:** a counterexample leaves (cells) on the sheet, and a proof for fixed points is a statement about models, so (cells) would stay until someone derives it from the rules. If it is ever sent, someone without project context should read it first | "Find what was smuggled into the kernel", low priority |
 | A reading of §1 | requested from the coordinator |
 | A reading of §3 | done, "Make the kernel uniform in CaTT style": right. In step 3 the identity cell of h, and in step 4 the identity of t, have invertible squares at vertical arrows, so both are among the cells of step 1 |
 | §2: a fixed point with bounded maps, the tensor on it, and descent | this thread |

@@ -1,6 +1,6 @@
 # Blakers–Massey, π₄(S³) and stabilisation, from descent at ≡
 
-*2026-12-23, ledger S125 item H. By "Check the strict inner interchange proof", at the coordinator's request. Argument level. **Read** (`reviews/blakers-massey-and-pi4-check-2026-12-23.md`): it holds given two items, G-1 and G-2, and with the remarks B-1. They are written in: Lemma 2a, the proof that ∪ is commutative, and points 5 and 6 of §1. Lemma 2a is new and **unread**; the argument for G-2 is the reader's. All objects here are groupoids, and f ; g is f first. X ⊔_Z Y is the pseudo pushout. "Family over X" is a map of groupoids into X, and every such map is a fibration.*
+*2026-12-23, ledger S125 item H. By "Check the strict inner interchange proof", at the coordinator's request. Argument level. **Read** (`reviews/blakers-massey-and-pi4-check-2026-12-23.md`): it holds given two items, G-1 and G-2, and with the remarks B-1. They are written in: Lemma 2a, the proof that ∪ is commutative, and points 5 and 6 of §1. Lemma 2a is read, and right (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`); the argument for G-2 is the reader's. All objects here are groupoids, and f ; g is f first. X ⊔_Z Y is the pseudo pushout. "Family over X" is a map of groupoids into X, and every such map is a fibration.*
 
 ## 0. Outcome
 

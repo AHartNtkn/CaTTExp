@@ -36,7 +36,7 @@
 |---|---|
 | A12, C20 | one object with all modules between the members of a given family of categories |
 | G6 | that every continuous function is represented |
-| G12 | the field structure of the reals: Theorem 38a of `sketched-rows-written-out.md` §15.7, repaired and unread. That 0 ≢ 1 in them has a hypothesis, a set of truth values closed under countable joins (G38-2) |
+| G12 | that 0 ≢ 1 in the reals with no hypothesis (G38-2). The rest of "a complete ordered field" is proved and read, Theorem 38a of `sketched-rows-written-out.md` §15.7. 0 ≢ 1 follows if ℕ has a set of covers that refine all others, Theorem 38c |
 | F20 | cohomology of a sum over an infinite set, which needs a form of choice |
 | E2 | (∞,1)-categories, where the structure cells have no finite list |
 | A16 | sources that are not small for sequences, inside a given category |

@@ -136,6 +136,8 @@ Surface/TwoSortsExamples.v
 Surface/TrivialCoherences.v
 Surface/WordTerms.v
 Surface/WordExamples.v
+Surface/Values.v
+Surface/RenameAtoms.v
 Core/Syntax.v
 Core/Typing.v
 Core/Subst.v
@@ -267,6 +269,14 @@ Core/ProductsNatural.v
 Core/KernelCells.v
 Core/KernelContraction.v
 Core/KernelComposites.v
+Core/SurfaceValue.v
+Core/SurfaceSound.v
+Core/SurfaceComposites.v
+Core/SurfaceWords.v
+Core/SurfaceArrows.v
+Core/SurfaceFaithful.v
+Core/KernelFaithful.v
+Core/KernelWordsExample.v
 Core/KernelPlanarExamples.v
 Core/GapDefect.v
 Core/PlanarOrderExamples.v

@@ -57,3 +57,27 @@
 | Item | Owner |
 |---|---|
 | P-1 (localisations propagate, and N_v defined by them); P-2 (cite the collage total at → / (COLL′) in step 2); P-3 | "Extend classifiers and fibration colimits" |
+
+## 6. Addendum: the new §5.1 (the total object over a cylinder is the collage)
+
+*Read after P-2 was applied, at the author's request.*
+
+**The lemma holds, and it closes P-2.** Three precisions:
+
+- **S-1 (compare by a map).** Construct the comparison T′ → T before applying (COLL′).
+  - The map of fibrations (S ⊗ I) ×_S F₀ → F over S ⊗ I is, by level 1 of (DESC), the identity at end 0, h at end 1, and σ = refl. The transport of the product piece is the identity, and that of F is h.
+  - Together with F₁ → F, which agrees with it over F₀-over-1 through h, it gives T′ → T over S ⊗ I.
+  - It then remains to see that this map is invertible on the ends and on the crossings. An equivalence over L × R between two-sided fibrations is automatically one of bimodules.
+  - As written, the proof computes H_T and H_{T′} separately and then identifies them. That needs the identification to respect the actions, and the map gives that for free.
+- **S-2 (the transport along a crossing).**
+  - By K's (3), a crossing is c = (b, 1) ∘ (m ⊗ i) ∘ (a, 0), and c_! = b_! ∘ h ∘ a_!. That is transport in F₀ along the part before the crossing, then h, then transport in F₁ along the part after.
+  - "h followed by transport in F₁ along the S-part" drops a_!. Since h does not commute with transport, the position of the crossing point matters.
+- **S-3 (the computation for T′).**
+  - *Ends.* Fibres of T′ at 0 and at 1 use the fact that the end fibres of an object over I preserve pushouts. That is an input of `groupoid-on-the-right.md`. Cite it.
+  - *Crossings.* These need three inputs:
+    - the homs of a pushout along the cosieve (S × {1}) ×_S F₀, which is (coll) as a lemma;
+    - N3 for the pulled-back fibration;
+    - the co-Yoneda reduction over the 1-end. Along the 1-end, arrows of the F₀ copy are identified with their h-images in F₁, and this is what moves the crossing point. It gives b_! h a_! f → y, which is T's.
+  - "The same computation holds" should name these inputs.
+
+With S-1 to S-3, the item "the collage as total space at →" of `descent-and-what-it-gives.md` §7 is settled at argument level.

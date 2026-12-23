@@ -221,7 +221,5 @@ Core/PlanarNatural.v
 Core/PlanarRigid.v
 Core/PlanarRigidExamples.v
 Core/Cylinders.v
-Core/BrepPhi.v
-Core/BrepPhiExamples.v
 Core/GrpdDatum.v
 Density/CounitUnique.v

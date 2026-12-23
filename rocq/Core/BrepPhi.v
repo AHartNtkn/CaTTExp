@@ -1,7 +1,9 @@
 (* Limits over a cone given as a context, in the kernel without marks
    (notes/port-scope.md, "Kernel without marks", part N8; the earlier kernel's
    version, with a binder ∀Δ, is Kernel/BrepPhi.v). The binder is gone
-   (notes/rules-from-wanted-results.md §4.1): every premise is over Γ.
+   (notes/rules-from-wanted-results.md §4.1): every premise is over Γ. That
+   section is superseded there by §6.2, whose rule also says that open terms are
+   natural. Nothing here states that naturality.
 
    Over a context G and a diagram θ : G → Θ (the targets of the cone):
      ∀      lim_Φ : ⋆ over G;
@@ -9,7 +11,8 @@
      Λ      Λc : W → lim_Φ[v] over a context P with v : P → G, from a cone c
             with apex W over P (premise: c is a substitution into the cone
             context);
-     β      the cells π ∘ Λc → c, one per component (spec §3.2);
+     β      the cells π ∘ Λc → c, one per component. They are arrows, and
+            the spec has π ∘ Λc ≡ c, so β is weaker here (see below);
      η      η_f : Λ(π ∘ f) ≡ f for f : W → lim_Φ[v], uniqueness in the form
             that suffices for limits (notes/brep-without-higher-cells.md §2,
             "When Δ is empty").
@@ -39,8 +42,10 @@
    tools/brep_corrections/ generates them); π ∘ f in η uses the same data.
    β does not read labels: it is a cell between the cones themselves, and the
    index's cone c has its Inv entries after the n components it uses. β is an
-   arrow, as in spec §3.2; its witness `cmp` comes with the witnesses of
-   formers (N2), not here. *)
+   arrow. In the spec it is a cell of type ≡ (kernel-summary.md §6, (BREP-β)),
+   and nothing here gives an inverse of it. So these rows do not yet state the
+   universal property of limits: that β is of type ≡ is still to be added.
+   The data for Θ of dimension ≥ 2 is used by no example in Core/ yet. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Pure Core.Contract Core.Side Core.Cones Core.Fillers Core.Cylinders.
 Import ListNotations.

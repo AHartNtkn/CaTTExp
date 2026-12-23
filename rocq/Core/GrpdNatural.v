@@ -16,7 +16,7 @@
      [structure_natural_data].
    - [structures_natural]: both together, for every structure head. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Registry Core.Kernel Core.ShapeNatural.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Registry Core.Kernel Core.ShapeNatural Core.ProductsNatural.
 Import ListNotations.
 
 (* Over E = E₀ ++ D, where no entry of D is a carrier, the constructions of
@@ -554,7 +554,7 @@ End Natural.
 Section Whole.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Theorem kernel_is_natural : natural (kernel eq_name eq_sound).
-Proof. apply kernel_natural; [exact eq_refl_|intros b; exact (structures_natural eq_name eq_sound eq_refl_ b)|intros b; exact (shape_natural eq_name eq_sound eq_refl_ b)]. Qed.
+Proof. apply kernel_natural; [exact eq_refl_|intros b; exact (structures_natural eq_name eq_sound eq_refl_ b)|intros b; exact (shape_natural eq_name eq_sound eq_refl_ b)|intros p; exact (product_natural eq_name eq_sound eq_refl_ p)]. Qed.
 Definition is_kernel_head (k : head N) : bool := match k with defined _ => false | _ => true end.
 Lemma only_kernel_heads k ix : is_kernel_head k = false -> term_rows (head N) (kernel eq_name eq_sound) k ix = None.
 Proof. now destruct k. Qed.

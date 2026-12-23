@@ -19,9 +19,10 @@
    Built to the shape of a former of the kernel's table (rocq/Core/Kernel.v,
    notes/port-scope.md "What a former provides"): names with a sound
    equality, and rows over any K given the injections of the heads it writes.
-   It is not in Kernel.v yet: it writes multimap heads, which join the kernel
-   with PR 3577; (prod) joins after that. Until then it is checked in its own
-   table, ProductsExamples.v. *)
+   It is the head [product] of Kernel.v; its rows are natural under
+   definitions (ProductsNatural.v, the premise [products] of
+   [kernel_natural]), and ProductsExamples.v checks them in the kernel's
+   table. *)
 From Stdlib Require Import Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Multimap Core.StructureNames Core.Structures.
 Import ListNotations.

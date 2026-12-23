@@ -54,7 +54,7 @@ Lemma cell_image c ix0 ix r : coh_rows_with cell (same_head eq_name) in_patterns
 Proof. intros here. exact (separate_itself KT defs (cell c) ix0 ix r apart here). Qed.
 Lemma extra_fixed k ix r s : in_patterns k = true -> term_rows H T' k ix = Some r -> sub_len s = len (arity r) ->
   map_tm m (former k ix s) = former k ix (map_sub m s).
-Proof. intros e here length. destruct k as [c'|n| | | |]; try discriminate e. exact (mm_image KT multimap (fun _ _ => eq_refl) defs apart n ix r s here length). Qed.
+Proof. intros e here length. destruct k as [c'|n| | | | |]; try discriminate e. exact (mm_image KT multimap (fun _ _ => eq_refl) defs apart n ix r s here length). Qed.
 
 Fixpoint outer_ctx_fixed G (d : ok_ctx H T' G) {struct d} : outer_ctx G -> map_ctx m G = G
 with outer_ty_fixed G A (d : ok_ty H T' G A) {struct d} : outer_ty A -> map_ty m A = A

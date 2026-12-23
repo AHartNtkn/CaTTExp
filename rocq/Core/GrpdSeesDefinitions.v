@@ -27,8 +27,8 @@ Definition defs : definitions := fun k => match k with
   | _ => None end.
 Lemma defs_separate : separate KT defs.
 Proof.
-  split; [intros [c|mm|b|d|b|[|n]] ix r found; try reflexivity; discriminate found|].
-  intros [c|mm|b|d|b|[|n]] dd e; try discriminate e. injection e as <-. reflexivity.
+  split; [intros [c|mm|b|d|b|p|[|n]] ix r found; try reflexivity; discriminate found|].
+  intros [c|mm|b|d|b|p|[|n]] dd e; try discriminate e. injection e as <-. reflexivity.
 Qed.
 Definition Ed : Ctx K := fold_left extend [star; arr star top' (var 0);
   eqv (arr star (var 0) (var 0)) (Brep.comp (var 0) top' (CarrierData.bang structure (var 0)) (var 0) (var 1)) (I (var 0))] empty.

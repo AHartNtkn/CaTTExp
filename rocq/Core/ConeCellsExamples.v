@@ -90,3 +90,23 @@ Example no_beta_at_cell : rows (n_cc (mk_cc 1 1 4)) (cc_ix E) = None.
 Proof. vm_compute. reflexivity. Qed.
 Example no_beta_at_carrier : rows (n_cc (mk_cc 1 1 1)) (cc_ix E) = None.
 Proof. vm_compute. reflexivity. Qed.
+
+(* The clause of the sheet (§6) is narrower than the general rule. Refused:
+   an operation whose source is not the carrier alone. AX stands for A × X: any
+   term built from A and X, here a former applied to both. *)
+Definition AX : Tm name := former (n_st (mk_st s_form false 2 1)) (d_ctx (ctx [star; star]) [] d_nil) (subs [var 0; var 1]).
+Definition Eprod : Ctx name := ctx [star; star; arr star AX (var 0)].
+Example no_source_A_times_X : rows (n_cc (mk_cc 1 1 0)) (cc_ix Eprod) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* a cell entry between maps out of a source other than X *)
+Definition Ecellsrc : Ctx name := ctx [star; star; ar 1 0; arr star AX (var 0); arr star AX (var 0); arr (arr star AX (var 0)) (var 3) (var 4)].
+Example no_cell_from_A_times_X : rows (n_cc (mk_cc 1 1 0)) (cc_ix Ecellsrc) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* an operation out of a parameter, with no source in the carrier *)
+Definition Eparam : Ctx name := ctx [star; star; ar 1 0; ar 0 0].
+Example no_source_parameter : rows (n_cc (mk_cc 1 1 0)) (cc_ix Eparam) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* a groupoid datum on the carrier: an entry into the carrier, as s : C₁X → X would be *)
+Definition Egrpd : Ctx name := ctx [star; star; ar 1 0; ar 1 1].
+Example no_carrier_datum : rows (n_cc (mk_cc 2 1 0)) (cc_ix Egrpd) = None.
+Proof. vm_compute. reflexivity. Qed.

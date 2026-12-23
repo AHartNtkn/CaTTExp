@@ -56,11 +56,20 @@ is the locus where c is degenerate up to an invertible cell. It is a limit, and 
 ## 2. (img) and (gen) as one statement
 
 Let Sub(L) be the monic families G → Core(L), and FF(L) the fully faithful maps X → L.
-- Img : Sub(L) → FF(L), and Core : FF(L) → Sub(L) takes X to Core(X) → Core(L), which is monic because X → L is fully faithful.
-- **Unit**, G → Core(Img g): an equivalence by (img).
-- **Counit**, Img(Core X → L) → X: an equivalence by (gen) at B := X. Since X → L is fully faithful, the full image of Core(X) over L is its full image over X.
 
-So the one statement is: **Core and Img are inverse equivalences between Sub(L) and FF(L).** The two halves are independent. The model over D¹ satisfies the counit and refutes the unit (`reviews/full-by-image-check-2026-12-23.md` §5). The kernel states the two halves as the two operations.
+**The adjunction is free.** Initiality of Img(g) says that maps Img(g) → X over L, for X in FF(L), are the same as maps G → Core(X) over Core(L). So **Img ⊣ Core** between Sub(L) and FF(L), with no rule:
+- the unit is G → Core(Img g);
+- the counit is Img(Core X → L) → X. Since X → L is fully faithful, this is Img(ι_X) → X.
+
+An adjunction is an equivalence exactly when its unit and its counit are invertible, and **those are (img) and (gen)**. So the one statement is: *Img and Core are inverse equivalences between Sub(L) and FF(L).*
+
+**It cannot be one weaker rule.** The two halves are independent in at least one direction. The model over D¹ satisfies (gen) and refutes (img) (`reviews/full-by-image-check-2026-12-23.md` §5). So any single rule that gives both is their conjunction. Two forms of it:
+- *as an iff:* for X in FF(L), g in Sub(L) and k : G → Core(X) over Core(L), the induced map Img(g) → X is invertible exactly when k is. At X := Img(g), k := j this gives (img), and at G := Core(X), k := 1 it gives (gen);
+- *as two operations*, (img) and (gen), as in §1.
+
+I propose the two operations, with the sheet saying that they are the unit and the counit of Img ⊣ Core. That is the same content, and each operation has its own wanted result (§3).
+
+**Not a limit.** One might hope to state the full image by maps *into* it, like the core in `core-and-points-operations.md` §2C. But that would be a cone with an entry whose source is the objects of W, that is W ↦ Core(W). This does not preserve colimits, so it is not an allowed entry. In Cat_ω the full subcategory is the pullback of L along a codiscrete object coDisc(G) → coDisc(L₀). For complete (∞,ω)-categories, coDisc does not exist, since the objects functor does not preserve colimits. This agrees with `full-subobjects.md` Theorem 1. So the full image is stated by maps *out of* it (a μ), and its two equivalences are the operations.
 
 ## 3. Which wanted results need (img) (standard 14)
 
@@ -70,13 +79,13 @@ So the one statement is: **Core and Img are inverse equivalences between Sub(L) 
 - *With (img):* h ∘ ι_W : Core(W) → Inv(Y) factors through Core(Inv Y), by (CORE-uni), and so through G. That gives inverse data for t over Core(W): an inverse at every object of W, uniformly.
 - *Without (img)* no inverse can be obtained. In ω-Cat over D¹, the analogous full image of ⊤ ⊔ ⊤ → I contains the identity section, which is not an end (`primitive-rules.md` §5.5).
 
-**Where the kernel uses it.**
-- The `linv_p` datum. "Every d-cell is invertible" is read off from s_d : [⟦Dᵈ⟧, C] → V_d(C) by exactly this example, at the level of objects of W.
+**Where the kernel uses it.** The example is about any map into Inv(Y), so it does not depend on the `linv_p` datum. If that datum goes when cones become contexts, the example still stands for every use of Inv(Y), Ps(Y) and lim^pt.
+- The `linv_p` datum, while it exists. "Every d-cell is invertible" is read off from s_d : [⟦Dᵈ⟧, C] → V_d(C) by exactly this example, at the level of objects of W.
 - Inv(Y) and Ps(Y) as types of invertible and pseudo arrows.
 - The objects of lim^pt.
 - Generally, using an object of the full sub-object on "commutative monoids in L" as a commutative monoid, which is the reason given in `full-by-image.md` §2.
 
-**A second worked use, from `full-by-image.md` §4: a property of the objects of a free category.** Let L be free on a graph with vertices V, and let a property P hold at each vertex. Then V → G, so V → Img(G → L). The edges lift by full faithfulness, so recursion gives a section L → Img(G → L), and Img(G → L) → L is an equivalence. By (img), Core(L) ≃ G: P holds at every object of L. This is the use of FULL in the homs of free categories (T-graph), and it needs (img).
+**A second worked use, independent of all of these, from `full-by-image.md` §4: a property of the objects of a free category.** Let L be free on a graph with vertices V, and let a property P hold at each vertex. Then V → G, so V → Img(G → L). The edges lift by full faithfulness, so recursion gives a section L → Img(G → L), and Img(G → L) → L is an equivalence. By (img), Core(L) ≃ G: P holds at every object of L. This is the use of FULL in the homs of free categories (T-graph), and it needs (img).
 
 **Where (gen) is used:** every "maps into" statement. (FULL-uni), (CORE-uni) for a general W, and (INV-pt) over the core.
 

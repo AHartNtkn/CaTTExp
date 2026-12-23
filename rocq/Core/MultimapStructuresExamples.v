@@ -190,8 +190,8 @@ Proof. vm_compute. reflexivity. Qed.
 
 (* ---- A last entry from X × K, which is X.N of the sheet at P := ⊤: the shape of Core(Y),
    ν(X; ι : X → Y; k, k′ : X × I → X ⊗ I; e : 1 ≡ 1 on X × I) over Y, with I := ⟦D¹⟧. The
-   cells k ; can ≡ 1 and can ; k′ ≡ 1 of Core need can : X ⊗ I → X × I, which is not a term
-   here yet; the second is read on the multimap, with the list source ⟪X, I⟫, which is
+   cells k ; can ≡ 1 and can ; k′ ≡ 1 of Core need can : X ⊗ I → X × I, which is a term in
+   Core/CoreCan.v, where Core(Y) with both cells is formed; the second is read on the multimap, with the list source ⟪X, I⟫, which is
    accepted (core_list_cell below). e stands for a cell over X × I here, its ends are not
    read. S(h) at X × I is 1⟨h⟩ by (nat) ---- *)
 Definition Eprod := ctx [star; star; star; arr star (var 2) (var 0); arr star (var 2) (var 1)].
@@ -289,7 +289,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example nested_wrong_polarity : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (var 1) (tenAt (hl s_form 1 1 Eact (subs [var 1])) (var 0))]) (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
 (* Core(Y) with its last cell read on the multimap: c′ : ⟪X, I⟫ → X ⊗ I, between η and η here
-   (it stands for η ; can ; k′ ≡ η; can is not a term of Rocq yet, so its ends are not read) *)
+   (it stands for η ; can ; k′ ≡ η, which Core/CoreCan.v checks with can itself; here its ends are stand-ins) *)
 Definition XIl := former (m_mm (mm_list 0)) d_nil (subs [var 1; D1]).
 Definition etaX := hd s_gen 2 3 Eten (subs [var 1; D1]).
 Definition Ecore' := ctx [star; star; arr star (var 1) (var 0); arr star XI (tenAt (var 1) D1); arr star XI (tenAt (var 1) D1);

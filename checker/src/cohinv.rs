@@ -685,10 +685,11 @@ impl Checker {
         Ok(r)
     }
 
-    /// t is a variable that the datum route covers: a cell of level 1 or 2
-    /// in the last gap into a variable with the datum in scope
+    /// t is a cell that the datum route covers: of level 1 or 2 in the last
+    /// gap into a variable with the datum in scope (the route runs before
+    /// the label is read, so no legacy name arises there)
     pub(crate) fn datum_target(&mut self, t: TmId) -> R<bool> {
-        if self.grpd_datum.is_empty() || !matches!(self.st.tmd(t), Tm::Var(_)) {
+        if self.grpd_datum.is_empty() {
             return Ok(false);
         }
         let mut ty = self.infer(t)?;

@@ -1,0 +1,162 @@
+# Canonicity as an algorithm
+
+*2026-12-23, "Build comparison cells for closed binders" (CCB), at the coordinator's request. Argument level, **unchecked**, and nothing here has been run. The question: can the canonicity proof of `canonicity-new-kernel-assembled.md` (§0) be turned into an algorithm? Given a closed term t : ⊤ → ℕ, we want a numeral n and a cell w : t ≡ sⁿ z built from the kernel's own cells.*
+
+## 0. Answer
+
+1. **Yes, for the fragment of coherences, ℕ with recursion, and finite limits** (§2). The algorithm evaluates a closed term to a *value* together with a *witness*, which is a kernel cell from the term to the quoted value. It is a structural recursion on terms in an environment of values. It terminates, and every witness is a composite of:
+   - (coh) and (coh-β) instances;
+   - the β cells of rec and of limits;
+   - the witnesses of subterms.
+2. **The gluing proof as written is not an algorithm,** because its semantic component is a model of Cat_ω. Its constructive core is the part that never looks at that model: the syntactic component, the span translation, and the normalization N/c of Lemma P_𝒞. §1 sorts each step.
+3. **The algorithm is the gluing proof with the semantic component replaced by values.** For the fragment, values form a computable model: numerals, closed points of free shapes, and tuples. This is the usual move from a gluing argument to normalization by evaluation (Coquand's canonicity for cubical type theory, Sterling–Angiuli's synthetic Tait computability). Here the witnesses are cells of type ≡, not equations.
+
+## 1. Which steps are constructive
+
+| Step of the proof | Constructive? | What it uses |
+|---|---|---|
+| Syntactic component of every row (the rules themselves) | yes | syntax |
+| Span translation t^J and Theorem R's syntactic side (route (B)) | yes | structural recursion on terms (T1, §§7–8) |
+| Lemma P_𝒞: normal forms N and the cylinder map c (§10.13, §4, §14) | yes | structural recursion on displayed syntax. Termination is stated in §4 |
+| Clash list | yes, run | `scripts/lemma-p/critical_pairs.py` |
+| Lemma U (contractibility of morphisms out of first structures) | yes | syntactic induction on level |
+| (nat-β) determines nat (§10.2) | yes | a construction of the joining cell |
+| C presents Cat_ω, Campion's Gray tensor (F1) | **no**: classical model-category theory | citation |
+| Gl fibrantly presented (F3) | **no**: fibrant replacement, model structures | classical |
+| Last structures exist in C, and in the slices of §10.4 | **no**: presentability and the adjoint functor theorem, which use large colimits and, in the usual proofs, choice | §6.3 of `rules-from-wanted-results.md` |
+| Descent in C (straightening) | **no** | Loubaton, Gepner–Heine, citation |
+| K1, (cells) in C | **no**: they use completeness of the inductive model at every dimension | classical |
+| Read-off: fullness at probe objects, G(⟦Θ⟧) ≃ ⟦Θ⟧_C | **half**: the inverse direction is N, which is constructive; the claim that N hits everything uses the semantic model | Lemma P_𝒞 |
+
+**The pattern.** Every non-constructive step is about the semantic model C. The witnesses that canonicity produces live on the syntactic side, and they come from the compatibility cells of glued values. In a glued value (v, t, α), α is a cell of G(A_syn), and a cell of G(A_syn) is a closed syntactic cell. So if C is replaced by a model whose objects are computable sets of values, with a quote map into closed terms, the proof computes the witness. For a fragment this replacement exists (§2). In general it needs a constructive model of every rule, which for last structures and descent is open (§3).
+
+## 2. The algorithm for coherences, ℕ with recursion, and finite limits
+
+### 2.1 The fragment
+
+- *Objects:* ⊤, free shapes ⟦Θ⟧, ℕ = first (X; z : ⊤ → X, s : X → X), and finite limits of these (products, pullbacks, and cones with ≡-entries).
+- *Terms:*
+  - variables;
+  - coherences, in plain or general form;
+  - composition, which is a coherence;
+  - z, s, and rec_σ for a structure σ = (σ_z, σ_s) on an object of the fragment;
+  - legs π_i and pairing Λ⟨c_i⟩;
+  - β cells of rec and of limits;
+  - uniqueness cells u(θ), and cells of type ≡.
+- *Not in the fragment:* residuals, exponentials, Core and Img, descent, last structures other than finite limits, and directed cells inside ℕ.
+
+### 2.2 Values and quoting
+
+| Object A | Values V(A) | Quote q_A(v) : ⊤ → A |
+|---|---|---|
+| ⊤ | one value ∗ | 1 |
+| ℕ | n ∈ ℕ | sⁿ ∘ z |
+| ⟦Θ⟧ | the 0-cells of Θ, that is, its object variables | the point η(x) |
+| lim of a diagram (A_i, f_k) with ≡-entries | tuples (v_i) of values with f_k-images equal as values | Λ⟨q(v_i)⟩, with the ≡-entries filled by the witnesses of the f_k-images (§2.4) |
+
+A *map value* X → Y is a function on values, given by the term itself and evaluated pointwise. In this first-order fragment there are no function objects, so a map is never stored as a value.
+
+### 2.3 Evaluation
+
+`eval(t, ρ)` takes a term t : W → A and an environment ρ. The environment gives each variable a value and a witness, and a point of W. It returns a value v ∈ V(A) and a witness w : t[ρ] ≡ q_A(v). Here t[ρ] is t with ρ's quoted values substituted.
+
+```
+eval(x, ρ)                = ρ(x)                                   -- value and witness from the environment
+eval(f ; g, ρ)            = let (v, w) = eval(f, ρ)
+                                (v′, w′) = eval(g, ρ[in := v])
+                            in (v′, (g ∘ w) · w′)                   -- whisker, then compose (coherences)
+eval(z, ρ)                = (0, refl)
+eval(s ∘ t, ρ)            = let (n, w) = eval(t, ρ) in (n + 1, s ∘ w)
+eval(rec_σ ∘ t, ρ)        = let (n, w) = eval(t, ρ)
+                            in iterate n:
+                                 (v₀, w₀) = eval(σ_z, ρ)            -- with β_z : rec ∘ z ≡ σ_z
+                                 (v_{k+1}, w_{k+1}) = eval(σ_s, ρ[in := v_k])
+                               witness: (rec ∘ w) · β_s^{(n)} · (σ_s chain of the w_k)
+eval(π_i ∘ t, ρ)          = let ((v_j), w) = eval(t, ρ) in (v_i, (π_i ∘ w) · β_{π_i})
+eval(Λ⟨c_j⟩ ∘ t, ρ)       = let (u, w) = eval(t, ρ)
+                                (v_j, w_j) = eval(c_j, ρ[in := u])
+                            in ((v_j), u(θ))                         -- θ assembled from β_{π_j} and the w_j
+eval(coh_{Δ,A}[σ], ρ)     = plain form: evaluate σ's components; the value is the operation case's
+                              composite of their values; the witness is the coherence's own
+                              (coh-β) step composed with the components' witnesses
+                            general form: as §4 of canonicity-new-kernel-assembled.md:
+                              the leg T ≡ T_pat as a step, then eval(T_pat, ρ)
+```
+
+`β_s^{(n)}` is the n-fold composite rec ∘ sⁿ ∘ z ≡ σ_sⁿ ∘ σ_z, built from β_s and β_z by whiskering. Every `·` is composition of cells of type ≡, which is a coherence. Every `g ∘ w` is whiskering, also a coherence.
+
+**Termination.**
+- Each clause recurses on displayed subterms, except rec, which recurses n times on σ_s.
+- n is a value already computed, a finite numeral.
+- σ_s is a displayed subterm, so each iteration is a call on a smaller term.
+
+So eval terminates by induction on (term size, then n). This is the first-order Tait argument. No logical relation at function types is needed, because the fragment has no exponentials.
+
+**The answer for ℕ.** For closed t : ⊤ → ℕ, eval(t, ∅) = (n, w), with w : t ≡ sⁿ ∘ z, and w is a composite of kernel cells.
+
+### 2.4 Cells
+
+The fragment's terms include closed cells c : t ≡ u. eval treats them as steps, as in §4 of the assembled note: they never need a value of their own, because they enter only as legs and as entries σ(c) at contracted variables. For a closed c : t ≡ u between closed terms of a free shape, part 3 of canonicity asks for a coherence. The algorithm returns:
+- w_t · κ · w_u⁻¹, where κ is the normal coherence between the quoted values (Lemma P_𝒞's N);
+- the cell c ≡ w_t · κ · w_u⁻¹. It comes from N's normal form for ≡-cells at free shapes, which is the RC `coh` (`tools/rc_oracle.py` computes strict images by Steiner tableaux).
+
+**Not covered: cells in ℕ.** A closed loop c : n ≡ n in ℕ is ≡ to refl only if ℕ is discrete, which in the kernel is a theorem of descent (`descent-and-what-it-gives.md` §4.7). Descent is outside this fragment. So for ℕ the algorithm returns the numeral and the witness, and it says nothing about other cells of ℕ.
+
+### 2.5 Example
+
+Let t := π₁ ∘ Λ⟨rec_{(2, s∘s)} ∘ s ∘ z, z⟩ : ⊤ → ℕ. This is the first component of a pair whose first entry is recursion with base 2 and step +2, at 1.
+- eval(s ∘ z) = (1, refl).
+- rec at 1: v₀ = 2 with witness β_z, then v₁ = 4 with witness β_s whiskered. The witness is rec ∘ s ∘ z ≡ (s ∘ s) ∘ rec ∘ z ≡ (s∘s) ∘ s ∘ s ∘ z.
+- The pair: value (4, 0), witness u(θ).
+- π₁: value 4, witness (π₁ ∘ u(θ)) · β_{π₁}.
+
+Output: 4, with w : t ≡ s⁴ ∘ z. The cell is a composite of β_{π₁}, u(θ), β_s, β_z and associativity coherences.
+
+### 2.6 Extension: residuals (values at function types)
+
+*Added the same day. Argued, unchecked.* Add the residual A\B with its evaluation ev : (A, A\B ▸ B), abstraction curry(c) for c : (A, W ▸ B), and their β cell β_ev : ev ∘ (1, curry c) ≡ c. The other residual B/A is the mirror image.
+
+- **Values.** V(A\B) := closures (c, ρ), where c is a term and ρ an environment of values with witnesses. The quote is q(c, ρ) := curry(c)[q ρ].
+- **New clauses:**
+  ```
+  eval(curry(c), ρ)          = ((c, ρ), refl)
+  eval(ev ∘ (a, f), ρ)       = let (u, w_a) = eval(a, ρ)
+                                   ((c, ρ′), w_f) = eval(f, ρ)
+                                   (v, w) = eval(c, ρ′[in := u])
+                               in (v, ev ∘ (w_a, w_f) · β_ev · w)
+  ```
+- **Witnesses through substitution.** Several clauses need c[t] ≡ c[q v] from w : t ≡ q v, for a term c with a free variable. This is the action of c on the cell w. It is one instance of the general coherence rule: contract (x, y, w : x ≡ y) to x, so it is a coherence and needs no new rule. This also covers the variable clause when a variable's witness is used under a context.
+- **Termination is no longer structural.** rec can now produce functions (higher-order primitive recursion, as in Gödel's T), and ev runs a closure's body. The standard proof is Tait's: define computable values by induction on the object, with closures computable when they send computable arguments to computable results, and show that every term is computable. The proof is constructive, and the evaluator is total on the fragment with residuals. The witnesses add nothing to the termination argument, since they are built alongside the values.
+- **Where (nat) enters.** It does not, for the evaluator. A witness is needed only per application, not as a natural family. (nat) would be needed if a closure value had to be compared with another closure as a value. That is a question about cells at function types, which canonicity does not ask.
+- **Multimaps.** A multimap (X⃗ ▸ Y) is treated like a residual of its last input. Composites are coherences, already covered, and ⊗ values are tuples whose quote is the universal multimap applied to the quoted entries.
+
+## 3. Beyond the fragment
+
+| Former | Value model | Status |
+|---|---|---|
+| residuals, ⊗, multimaps | closures with per-application witnesses (§2.6) | argued; termination by Tait's method; (nat) not needed |
+| Core, Img, (cells), (img) | Inv-typed results are determined by O8, so they need no value. Core needs values of invertible cells | constructive if values of a free shape's cells are given by N |
+| descent, (DESC-tr) | values of fibrations over a glued base | open: needs a constructive straightening for the value model |
+| last structures (streams, conaturals) | values are coinductive (productive) objects. A closed stream's value is a process that computes each observation | each finite observation is computable by running the corecursion; the existence proof of §10.4 is replaced by the corecursion itself |
+| BREP or (nat) at open terms | a value of an open term is its evaluation in an environment, which eval already is | constructive |
+
+**So the obstruction to an algorithm for the whole kernel is descent.** The algorithm needs a constructive interpretation of (DESC) in a model of values. Last structures are not an obstruction for finite observations, since corecursion is productive. Residuals are not one either, since Tait's method covers them.
+
+## 4. For "Build a runnable kernel checker and dogfood proofs"
+
+§2.3 is one recursive function over the checker's term syntax. What it needs from the checker:
+- terms with displayed boundaries;
+- the β cells of rec and of limits as named constants;
+- composition and whiskering of cells as coherence terms;
+- for §2.4, the RC `coh` of `tools/rc_oracle.py`.
+
+The output witness can be checked by the checker itself, as a term of type t ≡ sⁿ ∘ z. That makes the algorithm untrusted: its answers are re-checked, as for the RC generator.
+
+## 5. Open
+
+| Item | Owner |
+|---|---|
+| Implement §2.3 and check its witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" (proposed) |
+| A reading of §§1–2 | a thread other than CCB |
+| ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
+| A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |

@@ -17,4 +17,4 @@
 - An uncontracted cell of type ≡.
 - Two unused objects of the same type.
 
-**Consequence.** Contracting to a planar tree can be a judgment, like ⊢ps. Two lists that both contract all cells of type ≡ to planar trees give the same tree and the same κ, up to the unique renaming. The proof is that of Proposition 1 of `decidability-new-kernel-check-2026-12-23.md`, with this lemma in place of globular rigidity.
+**Consequence.** Contracting to a planar tree can be a judgment, like ⊢ps. Two lists that both contract all cells of type ≡ to planar trees give the same tree and the same κ, up to the unique renaming. The proof is that of Proposition 1 of `decidability-new-kernel-check-2026-12-23.md`, as corrected there (the two lists can contract different cells, and joining repairs this), with this lemma in place of globular rigidity. The correction carries over to planar contexts ([check](contraction-without-display-check-2026-12-23.md), §3).

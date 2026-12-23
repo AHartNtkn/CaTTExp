@@ -1,6 +1,6 @@
 # Are cocartesian fibrations the algebras for the lax comma?
 
-*2026-12-23, thread "Check kernel derivations and research answers", at the coordinator's request. It answers the semantic question that is left when the fibration types are removed. Argument level, unchecked. Results marked [sketch] have a step that is only indicated.*
+*2026-12-23, thread "Check kernel derivations and research answers", at the coordinator's request. It answers the semantic question that is left when the fibration types are removed. Argument level, unchecked. Results marked [sketch] have a step that is only indicated. §3, every dimension, was added later the same day.*
 
 **Question.** Let p : E → X be a map of ω-categories. T(E) := p ↓ X = E ×_X [⟦D¹⟧, X] is the lax comma, with the codomain map to X. η : E → p ↓ X is e ↦ (e, 1_{pe}), and μ composes. Is p a cocartesian fibration in the full sense, with (CF-1), (CF-hom) and (CF-wh) at every level, exactly when there is α : p ↓ X → E over X with α ∘ η ≅ 1 and α ∘ Tα ≅ α ∘ μ? Is α unique? Is "preserves transport" the right notion of map?
 
@@ -13,7 +13,11 @@
    - Conversely every such fibration has an algebra (§2.4), and the algebra is unique up to a unique invertible cell (§2.5). So it is still a property.
    - The hom clause is not extra. It comes from α acting on the cells of p ↓ X whose bottom is a non-invertible 2-cell.
 3. **Maps (§2.6).** Every map over X between algebras has a canonical comparison h α ⇒ α′ T h. The right notion is **pseudo-morphism**: the comparison is invertible *as a cell*, including its naturality cells. That is equivalent to preserving cocartesian 1-cells **and** cartesian 2-cells, which is the sheet's DistPres. Invertibility only at objects means preserving cocartesian 1-cells, and it is strictly weaker [sketch of an example in §2.6].
-4. **Every dimension [conjecture, with an induction plan, §3].** The same holds for ω-categories, with the variance of the hom clause fixed at each level by the orientation of the lax cotensor.
+4. **Every dimension: yes, given one published adjunction (§3, argument level).**
+   - *Fibration ⇒ algebra.* Gepner–Heine (arXiv:2607.18418, Theorem 1.7.3 = 5.1.17) prove that the free fibration on X → S is the oriented pullback, the lax comma here, and that it is left adjoint to the inclusion of fibrations. The counit at a fibration is α, and the triangle identities give the two isomorphisms.
+   - *Algebra ⇒ fibration.* α restricts to an algebra on each hom map, for the comma of the opposite variance. By induction, or by coinduction for the (∞,∞) case, the hom maps are fibrations at every level. That is the level-by-level characterization of Gepner–Heine, Theorem 4.4.3 (= 1.7.1(3)).
+   - *Uniqueness.* α preserves the cocartesian cells of the free fibration, so α = U(β) with β ∘ η ≅ 1, and the adjunction makes β ≅ ε.
+   - The variance alternates from level to level, as in the sheet (Cart on homs of Cocart, and so on).
 5. **For the kernel (§4).** α is the transport along the universal lax cell of p ↓ X. So the algebra form gives (FIB-tr) as well as (CF-1), (CF-hom) and (CF-wh). The sheet says that (FIB-tr) is not derivable from the three clauses. That is a statement about syntax, and it does not contradict §2.4. Semantically α always exists, but building it as one term needs exactly the transport rule.
 
 ## 1. Dimension 1
@@ -102,14 +106,51 @@ Let h : E → E′ be a map over X between (0,1)-fibrations.
 
 So "preserves transport" has to mean the pseudo-morphism condition, at every level. That is DistPres, not only preservation at objects.
 
-## 3. Higher dimensions [conjecture]
+## 3. Every dimension
 
-The plan is an induction on n, for n-categories, and then a passage to ω.
+**Literature.** Gepner–Heine, *Fibrations in oriented category theory* (arXiv:2607.18418), work with (∞,∞)-categories and Gray-enriched oriented categories. Two results are used here.
 
-- *The hom clause.* Hom_{p↓X}((e, f), η e″) over Hom_X(x, pe″) is again a lax comma, now of the hom map Hom_E(e, e″) → Hom_X(pe, pe″), with the variance fixed by the orientation of the lax square one level up. α restricted to it is an algebra for that comma, by functoriality of α on cells. So by induction the hom maps are fibrations of the next variance, at every level. That is (CF-hom) as a tower.
-- *Uniqueness.* By §2.5 at each level. So the structure is a property in every finite dimension.
-- *ω.* An algebra is one map α, so it gives every level at once. Conversely, Cocart in the full sense is a coinductive tower. Building α needs the lifts at all levels to assemble into one map, which is a statement about the model and not a finite argument. In the inductive and coinductive models of (∞,ω)-categories this is expected to hold level by level. It is the point to check first.
-- *What would break it.* The variance alternates with the orientation of the lax cotensor at each level. If the kernel's [⟦D¹⟧, –] has the same orientation at all levels, (CF-hom) must be cartesian at every level, as the sheet has it, and the induction matches. If not, the sheet's (CF-hom) is the wrong variance at the higher levels. That is worth checking against chapter 7.
+- **Theorem 4.4.3 (stated as 1.7.1).** p is a cartesian fibration iff it has cartesian lifts of 1-arrows, every hom map p_{s,t} : Mor(s, t) → Mor(ps, pt) is a cocartesian fibration, and the maps p_{s,t} → p_{s′,t′} induced by arrows are morphisms of cocartesian fibrations. The variance alternates, and the last clause is (CF-wh).
+- **Theorem 1.7.3 (= 5.1.17).** The inclusion of the cartesian fibrations, with maps that preserve cartesian cells, into ∞Cat_{/X} has a left adjoint F. Its value at Y → X is the oriented pullback, the free fibration. In the cocartesian case this is the lax comma p ↓ X of this note, up to the name of the orientation. (Abellán–Haugseng–Martini, Theorem D, is the case n = 2.)
+
+Let U be the inclusion, so that T = UF.
+
+**Theorem [argued].** Let p : E → X be a map of (∞,∞)-categories. The following are equivalent:
+
+- (a) p is a cocartesian fibration, in the sense of Theorem 4.4.3 dualized;
+- (b) there is α : p ↓ X → E over X with α η ≅ 1 and α Tα ≅ α μ.
+
+Moreover:
+
+- α is unique up to a unique invertible cell;
+- a map over X between such p is a pseudo-morphism iff it preserves the cocartesian cells at every level.
+
+**(a) ⇒ (b).** Take α := U(ε_E), where ε is the counit of F ⊣ U at E. The triangle identity gives α η ≅ 1. The naturality of ε, with μ = U ε F, gives α Tα ≅ α μ.
+
+**(b) ⇒ (a).** By the recursion of Theorem 4.4.3.
+
+1. *Cocartesian 1-cells.* ℓ_f := α(1, f, 1) a⁻¹ is cocartesian. This is §2.3 (i), with every hom-category read as a hom ∞-category. The argument uses α as a functor on cells of every level, and nothing else.
+2. *The homs.* Fix e, e′. Then Hom_{p↓X}(η e, η e′) = {u : e → e′, g : pe → pe′, φ : g ⇒ pu}. This is the comma of the opposite variance for the hom map p_{e,e′} : Hom_E(e, e′) → H := Hom_X(pe, pe′): the free *cartesian* fibration on it. The restriction α_{e,e′} : (u, g, φ) ↦ a α(u, g, φ) a⁻¹ lies over H, through g.
+   - *Unit.* α_{e,e′} η ≅ 1 is α η ≅ 1 on 1-cells.
+   - *Associativity.* Both sides send (χ : g′ ⇒ g, (u, g, φ)) to a lift of φ · χ. By §2.3 (ii), read one level up, they are cartesian lifts, so they are joined by a unique invertible cell.
+
+   So α_{e,e′} is an algebra of the dual kind. By the same theorem one dimension down, or by coinduction in the (∞,∞) case, p_{e,e′} is a cartesian fibration at every level.
+3. *Whiskering.* α is a functor, so for an arrow e′ → e″ the whisker map commutes with the α_{e,–} up to invertible cells. It is a pseudo-morphism of hom algebras, so it preserves cartesian cells, by the statement about maps one dimension down. This is the third clause.
+
+**Uniqueness.** The cocartesian cells of the free fibration p ↓ X are the (u, g, φ) with u and φ invertible, and their analogues at every level.
+
+- α sends them to cocartesian cells. At level 1, α(1, g, 1) is ℓ_g at α(e, f), by α Tα ≅ α μ at ((e, f), g) and step 1. At higher levels this follows from step 2 and uniqueness one dimension down.
+- So α = U(β) for a map of fibrations β : F E → E. By the adjunction, β is determined by β η = α η ≅ 1, so β ≅ ε.
+- The two isomorphisms in (b) are therefore enough. No higher coherence is needed, because the structure is unique.
+
+**Maps.** This is §2.6, by the same induction. A pseudo-morphism is a map whose comparison h α ⇒ α′ T h is invertible at every level, which means it preserves cocartesian cells at every level. That is DistPres.
+
+**What to check.**
+
+1. *The orientation.* The kernel's lax cotensor [⟦D¹⟧, X] must give Gepner–Heine's oriented pullback for the cocartesian case and not the antioriented one. If it gives the other, (a) holds for the other variance pattern.
+2. *Step 2, associativity.* It uses the uniqueness of hom-level lifts, which is §2.3 (ii) at every level. Its uniqueness half is a sketch in §2.3.
+3. *Gepner–Heine's setting* is (∞,∞)-categories. For the inductive (∞,ω)-categories the same recursion runs on finite levels, and both theorems are expected to restrict. That should be confirmed.
+4. *Theorem 1.7.3* is used as stated in the paper's introduction. Its maps are those that preserve cartesian cells.
 
 ## 4. For the kernel
 
@@ -126,4 +167,6 @@ The plan is an induction on n, for n-categories, and then a passage to ω.
 - nLab, "fibration in a 2-category": <https://ncatlab.org/nlab/show/fibration+in+a+2-category>.
 - M. Buckley, *Fibred 2-categories and bicategories*, arXiv:1212.6283. The definition of 2-fibration, and its variances.
 - F. Abellán, R. Haugseng, L. Martini, *Free fibrations, lax colimits and Kan extensions for (∞,2)-categories*, arXiv:2602.07604, Theorems A and D.
+- D. Gepner, H. Heine, *Fibrations in oriented category theory*, arXiv:2607.18418, Theorems 1.7.1 = 4.4.3 and 1.7.3 = 5.1.17.
+- F. Loubaton, *Categorical theory of (∞,ω)-categories*, arXiv:2406.05425, Ch. 3 and Theorem 4.1.4.2. Left and right cartesian fibrations, and the lax Grothendieck construction.
 - A. Gagna, Y. Harpaz, E. Lanari, *Fibrations and lax limits of (∞,2)-categories*, arXiv:2012.04537. The four variances.

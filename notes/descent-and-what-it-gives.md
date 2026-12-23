@@ -290,6 +290,6 @@ The remaining wanted results (recursion on ℕ, adjoints from universal arrows, 
 | Write §1, the single rule with levels for any two fibrations and both variances, into the spec | "Settle the kernel mark judgment" |
 | The attaching induction from (DESC) to a finite labelled index | "Settle the kernel mark judgment" |
 | A reading of §5 | "Review the checker's new features" (reading `universality-new-kernel.md` §1, the same argument) |
-| H5 and H7 in `collage-equivalence-new-kernel.md`; the collage as total space at → and (coll) | "Extend classifiers and fibration colimits" |
+| H5 and H7 in `collage-equivalence-new-kernel.md` (done); the collage as total space at →: derived through (COLL′) in `universality-new-kernel.md` §5.1, to be checked; (coll) is a lemma of (DESC-lax) (`reviews/coll-vs-desc-cyl-2026-12-23.md`) | "Extend classifiers and fibration colimits" |
 | Does (COLL′) give (gen)? Nothing needs it | recorded only |
 | An independent reading of Lemma S (§3.1) | "Check kernel derivations and research answers" (owner of this note) |

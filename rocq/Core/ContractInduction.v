@@ -192,7 +192,7 @@ Definition refl_good (A : Ty K) : Type := ok_tm (disk A) (refl_ (generic A) (top
 Definition pattern_good (A : Ty K) : Type := (is_pattern cell (same_name K T) (disk A) (pattern A) = true) * ok_tm (disk A) (pattern A) (generic A).
 
 Lemma generic_dim A : dim (generic A) = @dim K A.
-Proof. unfold generic. induction A as [|B IH t u|B IH t u|]; cbn; [reflexivity| | |reflexivity]; destruct (sphere B) as [[P G] s]; cbn in *; now rewrite IH. Qed.
+Proof. unfold generic. induction A as [|B IH t u|B IH t u]; cbn; [reflexivity|..]; destruct (sphere B) as [[P G] s]; cbn in *; now rewrite IH. Qed.
 Lemma coherence_subst r D A (s q : Sub K) : subst_tm (coherence cell r D A s) q = coherence cell r D A (compose s q).
 Proof. unfold coherence. now destruct (contract r all D) as [[[? ?] ?]|]. Qed.
 Lemma refl_generic A a : compose (ids (len (poles A))) (boundary A) = boundary A -> subst_tm (refl_ (generic A) (top A)) (sub_extend (boundary A) a) = refl_ A a.
@@ -216,13 +216,13 @@ Lemma refl_typed G A a : of_cells A = true -> refl_good A -> ok_ctx G -> ok_ty G
 Proof. intros c g _. now apply refl_typed_at. Qed.
 Lemma sphere_subst A s : poles (subst_ty A s) = @poles K A /\ generic (subst_ty A s) = @generic K A.
 Proof.
-  unfold poles, generic. induction A as [|B IH t u|B IH t u|]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn in *;
+  unfold poles, generic. induction A as [|B IH t u|B IH t u]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn in *;
     destruct IH as [-> ->]; now split.
 Qed.
 
 Lemma boundary_subst (A : Ty K) s : boundary (subst_ty A s) = compose (boundary A) s.
 Proof.
-  unfold boundary. induction A as [|B IH t u|B IH t u|]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn in *; now rewrite IH.
+  unfold boundary. induction A as [|B IH t u|B IH t u]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn in *; now rewrite IH.
 Qed.
 Lemma refl_at_subst f B u s : subst_tm (refl_at cell (S f) B u) s = refl_at cell (S f) (subst_ty B s) (subst_tm u s).
 Proof. cbn [refl_at]. rewrite coherence_subst. destruct (sphere_subst B s) as [-> ->]. now rewrite boundary_subst. Qed.
@@ -322,12 +322,12 @@ Fixpoint arrows (m : nat) : Ty K := match m with 0 => star | S m => arr (arrows 
 Fixpoint shape (m k : nat) : Ty K := match k with 0 => arrows m | S k => eqv (shape m k) (var ((m + k) + (m + k))) (var (S ((m + k) + (m + k)))) end.
 Lemma arrows_shape (A : Ty K) : all_arrows A = true -> exists m, generic A = arrows m /\ dim A = m /\ len (poles A) = m + m.
 Proof.
-  unfold generic, poles. induction A as [|B IH t u|B IH t u|]; cbn [all_arrows]; try discriminate; intros all; [now exists 0|].
+  unfold generic, poles. induction A as [|B IH t u|B IH t u]; cbn [all_arrows]; try discriminate; intros all; [now exists 0|].
   destruct (IH all) as (m & g & d & l). exists (S m). cbn [sphere dim]. destruct (sphere B) as [[P G] s]. cbn [fst snd] in *. cbn [arrows len]. rewrite g, d, l. repeat split. lia.
 Qed.
 Lemma has_shape (T : table K) G (A : Ty K) : of_cells A = true -> ok_ty K T G A -> exists m k, generic A = shape m k /\ dim A = m + k /\ len (poles A) = (m + k) + (m + k).
 Proof.
-  induction A as [|B IH t u|B IH t u|]; cbn [of_cells]; try discriminate; intros cells d.
+  induction A as [|B IH t u|B IH t u]; cbn [of_cells]; try discriminate; intros cells d.
   - now exists 0, 0.
   - destruct (arrows_shape (arr B t u)) as (m & g & e & l); [inversion d; subst; exact (arrows_below T G B ltac:(assumption) ltac:(assumption))|]. exists m, 0. rewrite !Nat.add_0_r. auto.
   - inversion d; subst. destruct IH as (m & k & g & e & l); [now destruct B|assumption|]. exists m, (S k). revert g e l. unfold generic, poles. cbn [sphere dim]. destruct (sphere B) as [[P H] s]. cbn [fst snd].

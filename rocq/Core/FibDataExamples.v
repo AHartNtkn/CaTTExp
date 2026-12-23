@@ -29,7 +29,7 @@ Definition st_or_below {K} (st : st_name -> K) (cell : coh_name -> K) (same : K 
 Definition rows (k : name) (ix : Data name) : option (row name) :=
   match k with n_cell c => coh_rows n_cell name_eqb c ix | n_st b => st_or_below n_st n_cell name_eqb b ix end.
 Definition T : table name :=
-  {| term_rows := rows; type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
+  {| term_rows := rows; same_name := name_eqb; same_name_sound := name_eqb_sound;
      pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Lemma ctx_checked G : checks name T 60 (extend G star) (var (len G)) star = true -> ok_ctx name T G.
 Proof. intros c. apply checks_sound in c as [w _]. now inversion w. Qed.

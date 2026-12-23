@@ -20,7 +20,7 @@ Lemma generic_subst W s : generic (subst_ty W s) = @generic K W. Proof. apply sp
 Lemma poles_subst W s : poles (subst_ty W s) = @poles K W. Proof. apply sphere_subst. Qed.
 Lemma boundary_subst W s : boundary (subst_ty W s) = compose (@boundary K W) s.
 Proof.
-  unfold boundary. induction W as [|B IH t u|B IH t u|]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn [snd compose] in *; now rewrite IH.
+  unfold boundary. induction W as [|B IH t u|B IH t u]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn [snd compose] in *; now rewrite IH.
 Qed.
 Lemma dim_subst W s : dim (subst_ty W s) = @dim K W. Proof. induction W; cbn [subst_ty dim]; congruence. Qed.
 Lemma refl_subst W u s : subst_tm (refl_ W u) s = refl_ (subst_ty W s) (subst_tm u s).

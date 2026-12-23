@@ -145,7 +145,6 @@ Definition shape_of q (E : Ctx K) (A : Ty K) : option shape :=
   | arr star Sr Tg => Some (sh_op Sr Tg)
   | arr B a b => cell_shape q E true B a b
   | eqv B a b => cell_shape q E false B a b
-  | _ => None
   end.
 Definition ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr, classify q E Tg with

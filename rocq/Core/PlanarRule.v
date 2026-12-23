@@ -64,7 +64,7 @@ Definition planar_rows (k : pname) (ix : Data pname) : option (row pname) := mat
   | mmh m => mm_rows mmh m ix end.
 
 Definition planar_table : table pname := {|
-  term_rows := planar_rows; type_rows := fun _ _ => None;
+  term_rows := planar_rows; 
   same_name := pname_eqb; same_name_sound := pname_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 

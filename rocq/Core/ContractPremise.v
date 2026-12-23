@@ -29,7 +29,7 @@ Proof.
 Qed.
 Lemma simple_deep (A : Ty K) : pure_ty A = true -> simple (plain_ty A) = true -> deep_ty A = true.
 Proof.
-  induction A as [|B IH t u|B IH t u|k ix s]; intros p h; try reflexivity; try discriminate. cbn [pure_ty plain_ty simple] in p, h.
+  induction A as [|B IH t u|B IH t u]; intros p h; try reflexivity; try discriminate. cbn [pure_ty plain_ty simple] in p, h.
   apply andb_true_iff in p as [pB p]. apply andb_true_iff in p as [pt pu]. destruct t as [x|? ? ?|? ? ?]; try discriminate. destruct u as [y|? ? ?|? ? ?]; try discriminate.
   cbn [deep_ty deep_tm]. now rewrite IH.
 Qed.

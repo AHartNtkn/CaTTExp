@@ -112,7 +112,7 @@ Proof.
   - intros p s t [B e]. rewrite plain_lookup in e. destruct (lookup G1 p) as [A1|] eqn:e1; [|discriminate]. pose proof (lookup_below _ _ _ e1) as lt. rewrite <- (o_len _ _ o1) in lt.
     destruct (order_entry _ _ p o1 lt) as [A [eA e1']]. rewrite e1 in e1'. injection e1' as ->. pose proof (pure_lookup _ _ _ pu1 e1) as pA. destruct (go G1 G2 xs1 xs2 o1 o2 p lt) as [lq nq].
     destruct (order_entry _ _ _ o2 lq) as [A' [eA' e2]]. rewrite nq, eA in eA'. injection eA' as <-.
-    injection e as e. destruct A as [|C a b|C a b|]; try discriminate. cbn [subst_ty plain_ty pure_ty] in e, pA. apply andb_true_iff in pA as [_ pA]. apply andb_true_iff in pA as [pa pb].
+    injection e as e. destruct A as [|C a b|C a b]; try discriminate. cbn [subst_ty plain_ty pure_ty] in e, pA. apply andb_true_iff in pA as [_ pA]. apply andb_true_iff in pA as [pa pb].
     injection e as _ ea eb. pose proof (lookup_scope _ _ _ iD eA) as sc. cbn [ty_in] in sc. apply andb_true_iff in sc as [_ sc]. apply andb_true_iff in sc as [sa sb].
     assert (one : forall t i, tm_in (len D) t = true -> pure_tm (subst_tm t (through xs1)) = true -> plain_tm (subst_tm t (through xs1)) = Old.var i -> subst_tm t (through xs2) = var (index_in (nth i xs1 0) xs2)).
     { intros t0 i st_ pt h. destruct (subst_tm t0 (through xs1)) as [i'|? ? ?|? ? ?] eqn:e0; try discriminate. injection h as ->. destruct (value_var _ _ _ st_ e0) as [w [lw [ew ->]]].

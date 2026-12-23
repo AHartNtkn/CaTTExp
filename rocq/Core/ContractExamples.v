@@ -13,7 +13,7 @@ Definition table_with (heads : list (Ctx name * Ty name)) : table name := {|
   term_rows := fun k ix => match k, ix with
     | rule_ c, _ => coh_rows rule_ name_eqb c ix
     | head_ n, d_nil => option_map (fun h => {| premises := []; arity := fst h; result := snd h |}) (nth_error heads n) | _, _ => None end;
-  type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
+  same_name := name_eqb; same_name_sound := name_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Definition T := table_with [].
 Notation c_ := (coh_ rule_).

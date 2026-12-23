@@ -27,7 +27,6 @@ Proof.
     + constructor.
     + constructor; [now rewrite has_arrows_subst|apply (ty_move G)|apply (tm_move G)|apply (tm_move G)]; auto; eapply typed_less; try exact h; intros x; rewrite !in_app_iff; tauto.
     + constructor; [now rewrite of_cells_subst|apply (ty_move G)|apply (tm_move G)|apply (tm_move G)]; auto; eapply typed_less; try exact h; intros x; rewrite !in_app_iff; tauto.
-    + econstructor; [eassumption|assumption|]. apply (sub_move G); auto. now apply (ctx_scope K T), (type_row_scope K T).
   - destruct d; cbn [subst_tm tm_vars]; intros h.
     + apply h; [now left|assumption].
     + pose proof (proj2 (sub_scope K T _ _ _ o1)) as length. rewrite (proj1 assoc) by (rewrite length; exact (ty_scope K T _ _ o0)).
@@ -64,13 +63,12 @@ Fixpoint ty_closed G A (d : ok_ty G A) {struct d} : closed G (ty_vars A)
 with tm_closed G t A (d : ok_tm G t A) {struct d} : is_var t = false -> closed G (tm_vars t)
 with sub_closed G r E (d : ok_sub G r E) {struct d} : ctx_in E = true -> closed G (sub_vars r).
 Proof.
-  - destruct d as [G|G A t u hh d1 d2 d3|G A t u hh d1 d2 d3|G k ix r s hh al sb]; cbn [ty_vars].
+  - destruct d as [G|G A t u hh d1 d2 d3|G A t u hh d1 d2 d3]; cbn [ty_vars].
     + intros x B [].
     + pose proof (closed_term G t A d2 (ty_closed G A d1) (tm_closed G t A d2)) as h1. pose proof (closed_term G u A d3 (ty_closed G A d1) (tm_closed G u A d3)) as h2.
       intros x B hx at_ z hz. pose proof (h1 x B) as h1'. pose proof (h2 x B) as h2'. specialize (closed_app G _ _ h1 h2 x B). rewrite !in_app_iff in *. intros f. specialize (f ltac:(tauto) at_ z hz). rewrite !in_app_iff in f. tauto.
     + pose proof (closed_term G t A d2 (ty_closed G A d1) (tm_closed G t A d2)) as h1. pose proof (closed_term G u A d3 (ty_closed G A d1) (tm_closed G u A d3)) as h2.
       intros x B hx at_ z hz. pose proof (h1 x B) as h1'. pose proof (h2 x B) as h2'. specialize (closed_app G _ _ h1 h2 x B). rewrite !in_app_iff in *. intros f. specialize (f ltac:(tauto) at_ z hz). rewrite !in_app_iff in f. tauto.
-    + apply (sub_closed G s _ sb). now apply (ctx_scope K T), (type_row_scope K T).
   - destruct d as [G i A h|G E A t u s h1 h2 h3 h4 wE tE sb|G k ix r s hh al sb]; cbn [tm_vars]; intros v; [discriminate|..].
     + apply (sub_closed G s E sb). now apply (ctx_scope K T).
     + apply (sub_closed G s _ sb). now apply (ctx_scope K T), (row_scope K T r).
@@ -128,7 +126,7 @@ Lemma typed_step s hs c B a b p q y : eliminates s hs -> typed s -> lookup D c =
 Proof.
   intros e [ds [r up]] at_ ends kc py yc yu cu cB. set (u := subst_tm q s) in *. set (B' := subst_ty B s) in *. set (f := step_ y c B' u). set (G := now_ s) in *.
   destruct (elim_scope cell D iD s hs e) as [L [sv _]]. pose proof (lookup_below _ _ _ at_) as lc.
-  assert (dc : ok_ty D (eqv B a b)) by (apply (typed_type K T D (var c)); [exact wD|now constructor]). inversion dc as [| |? ? ? ? cells dB da db|]; subst.
+  assert (dc : ok_ty D (eqv B a b)) by (apply (typed_type K T D (var c)); [exact wD|now constructor]). inversion dc as [| |? ? ? ? cells dB da db]; subst.
   assert (dp : ok_tm D p B * ok_tm D q B) by (destruct ends as [[-> ->]|[-> ->]]; now split). destruct dp as [dp dq].
   assert (dB' : ok_ty G B') by exact (ty_subst K T _ _ _ ds iD _ dB). assert (du : ok_tm G u B') by exact (tm_subst K T _ _ _ ds iD _ _ dq).
   assert (dy : ok_tm G (var y) B') by (rewrite <- py; exact (tm_subst K T _ _ _ ds iD _ _ dp)). assert (aty : lookup G y = Some B') by now inversion dy.
@@ -171,9 +169,9 @@ Qed.
 (* The computation, with its derivation *)
 Lemma take_typed chosen s hs c s' : eliminates s hs -> typed s -> to_go chosen D s c = true -> take refl_ chosen D s c = Some s' -> typed s'.
 Proof.
-  intros e d g t. apply to_go_ok in g as (_ & k & _). unfold take in t. destruct (subst_ty (entry D c) s) as [|B a b|B a b|] eqn:h; try discriminate. destruct (gone_end chosen a b) as [[y u]|] eqn:ge; [|discriminate].
+  intros e d g t. apply to_go_ok in g as (_ & k & _). unfold take in t. destruct (subst_ty (entry D c) s) as [|B a b|B a b] eqn:h; try discriminate. destruct (gone_end chosen a b) as [[y u]|] eqn:ge; [|discriminate].
   destruct (_ || _) eqn:o; [discriminate|]. apply orb_false_iff in o as [o1 o2]. injection t as <-.
-  unfold entry in h. destruct (lookup D c) as [[|B0 a0 b0|B0 a0 b0|]|] eqn:at_; try discriminate. cbn [subst_ty] in h. injection h as <- <- <-.
+  unfold entry in h. destruct (lookup D c) as [[|B0 a0 b0|B0 a0 b0]|] eqn:at_; try discriminate. cbn [subst_ty] in h. injection h as <- <- <-.
   assert (no : forall z l, is_in z l = false -> ~ In z l) by (intros z l f i; apply is_in_ok in i; congruence).
   apply no in o1, o2. cbn [ty_vars] in o2. rewrite !in_app_iff in o2.
   assert (ends : { subst_tm a0 s = var y /\ subst_tm b0 s = u } + { subst_tm b0 s = var y /\ subst_tm a0 s = u }).

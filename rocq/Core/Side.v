@@ -14,7 +14,7 @@ Lemma no_name_refl a : no_name a a = true. Proof. reflexivity. Qed.
 
 (* A former is read as x₀. The rule (coh) excludes this case ([pure_tm]). *)
 Fixpoint plain_ty (A : Ty K) : Old.Ty Empty_set := match A with
-  | star | tformer _ _ _ => Old.star
+  | star => Old.star
   | arr B t u | eqv B t u => Old.arr (plain_ty B) (plain_tm t) (plain_tm u) end
 with plain_tm (t : Tm K) : Old.Tm Empty_set := match t with
   | var i => Old.var i | coh D A s => Old.coh (plain_ctx D) (plain_ty A) (plain_sub s) | former _ _ _ => Old.var 0 end
@@ -34,7 +34,7 @@ Lemma plain_sphere A : all_arrows A = true ->
   plain_ctx (extend (poles A) (generic A)) = DesArity.disk (dim A) /\ plain_ty (generic A) = DesArity.disk_ty (dim A) /\
   len (@poles K A) = dim A + dim A.
 Proof.
-  unfold poles, generic. induction A as [|B IH t u|B IH t u|k ix s]; cbn [all_arrows]; try discriminate; [now repeat split|].
+  unfold poles, generic. induction A as [|B IH t u|B IH t u]; cbn [all_arrows]; try discriminate; [now repeat split|].
   intros below. specialize (IH below). cbn [sphere]. destruct (sphere B) as [[P H] s]. cbn [fst snd dim] in *.
   destruct IH as [e [f l]]. cbn [plain_ctx plain_ty plain_tm len DesArity.disk DesArity.disk_ty] in *. rewrite e, f, l.
   repeat split. lia.

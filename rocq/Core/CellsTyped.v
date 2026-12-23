@@ -46,8 +46,8 @@ Local Notation ok_sub := (ok_sub K T).
 Lemma generic_shape A : generic (generic A) = @generic K A /\ poles (generic A) = @poles K A /\
   boundary (generic A) = @ids K (len (poles A)).
 Proof.
-  unfold generic, poles, boundary. induction A as [|B IH t u|B IH t u|k ix s]; cbn [sphere]; [now repeat split| | |now repeat split].
-  1,2: destruct (sphere B) as [[P G] s] eqn:at_B; cbn [fst snd] in *; cbn [sphere];
+  unfold generic, poles, boundary. induction A as [|B IH t u|B IH t u]; cbn [sphere]; [now repeat split|..];
+    destruct (sphere B) as [[P G] s] eqn:at_B; cbn [fst snd] in *; cbn [sphere];
     destruct (sphere G) as [[P' G'] s'] eqn:at_G; cbn [fst snd] in *; destruct IH as [-> [-> ->]]; now repeat split.
 Qed.
 Lemma poles_step P H s G B t u : ok_ctx P -> ok_ty P H -> ok_sub G s P -> subst_ty H s = B -> ok_tm G t B -> ok_tm G u B ->
@@ -70,14 +70,14 @@ Proof.
   - unfold s2. cbn [sub_lookup sub_len]. now rewrite length, Nat.eqb_refl.
 Qed.
 Lemma has_arrows_generic A : of_cells A = true -> has_arrows (generic A) = @has_arrows K A /\ of_cells (generic A) = true.
-Proof. unfold generic. destruct A as [|B t u|B t u|]; intros; cbn [sphere]; try destruct (sphere B) as [[? ?] ?]; now split. Qed.
+Proof. unfold generic. destruct A as [|B t u|B t u]; intros; cbn [sphere]; try destruct (sphere B) as [[? ?] ?]; now split. Qed.
 Lemma arrows_cells A : has_arrows A = true -> @of_cells K A = true.
 Proof. now destruct A. Qed.
 Lemma sphere_ok G A : of_cells A = true -> ok_ty G A ->
   (ok_ctx (poles A) * ok_ty (poles A) (generic A) * ok_sub G (boundary A) (poles A) * (subst_ty (generic A) (boundary A) = A))%type.
 Proof.
-  induction A as [|B IH t u|B IH t u|k ix s]; intros shape d; [repeat constructor|..|discriminate].
-  1,2: inversion d; subst; assert (cells : of_cells B = true) by (now destruct B);
+  induction A as [|B IH t u|B IH t u]; intros shape d; [repeat constructor|..].
+  all: inversion d; subst; assert (cells : of_cells B = true) by (now destruct B);
     destruct (IH cells ltac:(assumption)) as [[[wf ty] args] back]; destruct (has_arrows_generic B cells) as [same_arrows all_cells];
     unfold poles, generic, boundary in *; cbn [sphere]; destruct (sphere B) as [[P H] s]; cbn [fst snd] in *;
     destruct (poles_step P H s G B t u wf ty args back ltac:(assumption) ltac:(assumption)) as [[[[[[[a b] c] e] f] g] h] i];
@@ -125,11 +125,11 @@ Qed.
 Fixpoint all_arrows (A : Ty K) : bool := match A with star => true | arr B _ _ => all_arrows B | _ => false end.
 Lemma arrows_below G A : has_arrows A = true -> ok_ty G A -> all_arrows A = true.
 Proof.
-  induction A as [|B IH t u|B IH t u|k ix s]; intros shape d; try discriminate; [reflexivity|]. inversion d; subst. cbn. auto.
+  induction A as [|B IH t u|B IH t u]; intros shape d; try discriminate; [reflexivity|]. inversion d; subst. cbn. auto.
 Qed.
 Lemma pure_sphere A : all_arrows A = true -> pure_ctx (@poles K A) = true /\ pure_ty (@generic K A) = true.
 Proof.
-  unfold poles, generic. induction A as [|B IH t u|B IH t u|k ix s]; cbn; try discriminate; [now split|]. intros below.
+  unfold poles, generic. induction A as [|B IH t u|B IH t u]; cbn; try discriminate; [now split|]. intros below.
   specialize (IH below). destruct (sphere B) as [[P H] s]. cbn [fst snd] in *. destruct IH as [a b]. cbn. now rewrite a, b.
 Qed.
 Hypothesis unit_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in

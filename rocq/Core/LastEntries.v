@@ -37,9 +37,9 @@ Proof.
     repeat match type of c with
     | match ?x with _ => _ end = Some _ => destruct x eqn:?; try discriminate c end;
     injection c as <-; cbn; eauto. }
-  destruct A as [|B u v|B u v|]; cbn [shape_of] in e; try discriminate; [now left| |]; right.
+  destruct A as [|B u v|B u v]; cbn [shape_of] in e; try discriminate; [now left| |]; right.
   - assert (Q : exists S T, base (arr B u v) = Some (S,T) /\ ends_ok false q E S T = true).
-    { destruct B; [injection e as <-; cbn; eauto | | |];
+    { destruct B; [injection e as <-; cbn; eauto | |];
       (destruct (C _ _ _ _ e) as (S & T & b & o); exists S, T; split; [exact b|exact o]). }
     destruct Q as (S & T & b & o). destruct (ends_src _ _ _ _ o) as (k & -> & ok). eauto.
   - destruct (C _ _ _ _ e) as (S & T & b & o). destruct (ends_src _ _ _ _ o) as (k & -> & ok). exists T, k. now split.

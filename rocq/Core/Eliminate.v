@@ -312,7 +312,7 @@ Proof. intros h l. destruct (linked_typed _ _ _ _ l) as [d]; [constructor; now c
 Definition cell_left s c : bool := match lookup D c, sub_lookup s c with Some (eqv _ _ _), var d => Nat.eqb d c | _, _ => false end.
 Lemma cell_left_ok s c : cell_left s c = true <-> kept_cell s c.
 Proof.
-  unfold cell_left, kept_cell. destruct (lookup D c) as [[| |B a b|]|]; try (split; [discriminate|now intros (? & ? & ? & [= ] & _)]).
+  unfold cell_left, kept_cell. destruct (lookup D c) as [[| |B a b]|]; try (split; [discriminate|now intros (? & ? & ? & [= ] & _)]).
   destruct (sub_lookup s c) as [d| |]; [|split; [discriminate|intros (? & ? & ? & _ & [= ])]..]. rewrite Nat.eqb_eq. split; [intros ->; now exists B, a, b|intros (? & ? & ? & _ & [= ->]); reflexivity].
 Qed.
 Lemma ready_top s c A : kept_cell s c -> lookup D c = Some A -> (forall d, chosen d = true -> kept_cell s d -> level D d <= level D c) -> ready s c A.
@@ -361,9 +361,9 @@ Qed.
 Lemma types_in_boundary B : of_cells B = true -> inhabited (ok_ty D B) -> incl (ty_vars B) (sub_vars (boundary B)).
 Proof.
   assert (go : forall B, inhabited (ok_ty D B) -> of_cells B = true -> incl (ty_vars B) (sub_vars (boundary B))); [|auto]. clear B.
-  induction B as [|B IH t u|B IH t u|]; intros dB ce; [intros x []|..|discriminate ce]; destruct dB as [d].
-  - inversion d as [|? ? ? ? h1 h2| |]; subst. destruct (sphere_arr B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|destruct B; try discriminate h1; reflexivity|exact h].
-  - inversion d as [| |? ? ? ? h1 h2|]; subst. destruct (sphere_eqv B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h1|exact h].
+  induction B as [|B IH t u|B IH t u]; intros dB ce; [intros x []|..]; destruct dB as [d].
+  - inversion d as [|? ? ? ? h1 h2|]; subst. destruct (sphere_arr B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|destruct B; try discriminate h1; reflexivity|exact h].
+  - inversion d as [| |? ? ? ? h1 h2]; subst. destruct (sphere_eqv B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h1|exact h].
 Qed.
 Lemma refl_weight B u : weights (boundary B) + weight u < weight (refl_ B u).
 Proof. unfold Contract.refl_. cbn [refl_at]. match goal with |- context [coherence cell ?r ?D ?A ?s] => destruct (coherence_form cell r D A s) as [[? [? [? [_ ->]]]]| ->] end; cbn [weight weights]; lia. Qed.

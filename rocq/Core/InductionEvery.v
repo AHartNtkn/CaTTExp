@@ -18,7 +18,7 @@ Lemma arrows_code (A : Ty K) : all_arrows A = true -> generic A = shape (dim A) 
 Proof. intros all. destruct (arrows_shape A all) as (m & g & d & l). rewrite d. now split. Qed.
 Lemma shape_code G A : of_cells A = true -> ok_ty G A -> { mk | generic A = shape (fst mk) (snd mk) /\ dim A = fst mk + snd mk }.
 Proof.
-  intros cells d. induction d as [| |G B t u cB d IH dt du|]; try discriminate.
+  intros cells d. induction d as [| |G B t u cB d IH dt du].
   - now exists (0, 0).
   - exists (dim (arr A t u), 0). cbn [fst snd]. rewrite Nat.add_0_r. split; [|reflexivity]. apply arrows_code. exact (arrows_below T G A ltac:(assumption) ltac:(assumption)).
   - destruct (IH cB) as [[m k] [g e]]. exists (m, S k). cbn [fst snd] in *. pose proof (has_shape T G B cB d) as (m' & k' & g' & e' & l). assert (l' : len (poles B) = (m + k) + (m + k)) by lia. clear m' k' g' e' l.

@@ -55,7 +55,7 @@ Local Abbreviation cell := (@cell K).
 (* The sort of a cell of type A. A declared type is treated like ⋆, as a type of objects.
    The kernel has none. A table with declared types of higher cells would need its own case. *)
 Fixpoint sort (A : Ty K) : nat := match A with
-  | star | tformer _ _ _ => 1 | arr B _ _ => S (S (dim B)) | eqv B _ _ => if has_arrows B then S (dim B) else sort B end.
+  | star => 1 | arr B _ _ => S (S (dim B)) | eqv B _ _ => if has_arrows B then S (dim B) else sort B end.
 Definition join k (c d : cell) : cell :=
   let p := cdim c in let q := cdim d in let m := if p <? q then sort (fst d) else sort (fst c) in let s := glue_sub k (tower c) (tower d) in
   (subst_ty (glued_type rule m k p q) s, composite rule m k p q s).

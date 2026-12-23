@@ -146,7 +146,7 @@ End Mapped.
 Section Rooted.
 Context {K : Type} (T : table K).
 Fixpoint rooted_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => rooted_ty B && (rooted_tm t && rooted_tm u) | tformer _ _ _ => false end
+  | star => true | arr B t u | eqv B t u => rooted_ty B && (rooted_tm t && rooted_tm u) end
 with rooted_tm (t : Tm K) : bool := match t with
   | var _ => true | coh D A s => rooted_ctx D && (rooted_ty A && rooted_sub s)
   | former k ix s => match term_rows K T k ix with Some r => Nat.eqb (sub_len s) (len (arity r)) | None => false end && (rooted_data ix && rooted_sub s) end

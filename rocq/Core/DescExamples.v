@@ -19,7 +19,7 @@ Proof. destruct a, b; cbn [name_eqb]; try discriminate; intros e; f_equal; [now 
 Definition rows (k : name) (ix : Data name) : option (row name) :=
   match k with n_cell c => coh_rows n_cell name_eqb c ix | n_st b => FibDataExamples.st_or_below n_st n_cell name_eqb b ix | n_desc d => desc_rows n_st n_cell n_desc d ix end.
 Definition T : table name :=
-  {| term_rows := rows; type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
+  {| term_rows := rows; same_name := name_eqb; same_name_sound := name_eqb_sound;
      pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Definition ck G t A := checks name T 60 G t A.
 Local Notation v := (@var name).

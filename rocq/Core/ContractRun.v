@@ -19,7 +19,7 @@ Lemma is_left_ok (s : Sub K) x : is_left s x = true <-> sub_lookup s x = var x.
 Proof. unfold is_left. destruct (sub_lookup s x); [rewrite Nat.eqb_eq|..]; split; congruence. Qed.
 Lemma to_go_ok D s c : to_go D s c = true <-> chosen c = true /\ sub_lookup s c = var c /\ exists B a b, lookup D c = Some (eqv B a b).
 Proof.
-  unfold Contract.to_go. rewrite !andb_true_iff, is_left_ok. destruct (lookup D c) as [[|B a b|B a b|]|]; split; intros (h1 & h2 & h3); repeat split; auto; try discriminate; try (destruct h3 as (? & ? & ? & [= ])). now exists B, a, b.
+  unfold Contract.to_go. rewrite !andb_true_iff, is_left_ok. destruct (lookup D c) as [[|B a b|B a b]|]; split; intros (h1 & h2 & h3); repeat split; auto; try discriminate; try (destruct h3 as (? & ? & ? & [= ])). now exists B, a, b.
 Qed.
 Lemma highest_ok (D : Ctx K) cs : match highest D cs with None => cs = [] | Some c => In c cs /\ forall d, In d cs -> level D d <= level D c end.
 Proof.

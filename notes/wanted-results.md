@@ -123,8 +123,8 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | A pseudo-natural transformation is invertible if its components are |  | cells, img, D≡ | §2, Proposition 2 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` |
 | A map to a groupoid with contractible fibres is an equivalence; if there is exactly one y for each x, there is a function x ↦ y | inverses, choosing a limit | last | §1, the family of all fibres | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` |
 | An adjoint from a universal arrow at each object | free monoid on each set | cells, img, D≡, D→, D⁻ | `wanted-rows-derivations.md` §3 | `reviews/wanted-rows-derivations-check-2026-12-23.md` |
-| Adjoints are unique and compose; an adjunction as L ↓ D ≃ C ↓ U; adjoints preserve limits or colimits; a right adjoint is fully faithful iff its counit is invertible | base change, reflective subcategories | last, shape, eqv | `wanted-results-additions.md`, table 1 | **unread** |
-| Mates under adjunctions, for pseudo cells | base change maps | eqv | the same | **unread** |
+| Adjoints are unique and compose; an adjunction as L ↓ D ≃ C ↓ U; adjoints preserve limits or colimits; a right adjoint is fully faithful iff its counit is invertible | base change, reflective subcategories | last, shape, eqv | `wanted-results-additions.md`, table 1 | `reviews/wanted-results-last-rows-check-2026-12-23.md` |
+| Mates under adjunctions, for pseudo cells | base change maps | eqv | the same | `reviews/wanted-results-last-rows-check-2026-12-23.md` |
 
 ### Cores and truncation levels
 
@@ -134,8 +134,8 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | The (∞,k)-core for k ≥ 2 | the (∞,1)-part of an ω-category | last, eqv | `wanted-rows-derivations.md` §7 | `reviews/wanted-rows-derivations-check-2026-12-23.md` |
 | ℕ is a groupoid; colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | first, last, eqv | `lost-results-still-wanted.md` §1. Entries of type → with a parameter also use P(A, Dⁿ) ≃ A × Dⁿ, `one-comparison-principle.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` |
 | ℕ, ℤ, Bool are sets; 0 ≠ 1 |  | first, last, D≡ | `descent-and-what-it-gives.md` §§4.6, 4.7 | `reviews/homs-of-glued-objects-check-2026-12-23.md`, `reviews/lost-results-triage-check-first-half-2026-12-23.md` |
-| Limits of n-categories are n-categories; homs lower the level |  | last | §3.1, Lemma 1 | **unread** (new) |
-| Functions into a set form a set | sequences ℕ → ℚ | cells, img, D≡, D→, D⁻ | §3.1, Lemma 2. For A\C the last rule alone is enough | **unread** (new) |
+| Limits of n-categories are n-categories; homs lower the level |  | last | §3.1, Lemma 1 | `reviews/wanted-results-last-rows-check-2026-12-23.md` |
+| Functions into a set form a set | sequences ℕ → ℚ | cells, img, D≡, D→, D⁻ | §3.1, Lemma 2. For A\C the last rule alone is enough | `reviews/wanted-results-last-rows-check-2026-12-23.md` |
 | Lists and trees over n-categories form an n-category; so do coproducts (n ≥ 0) | lists of integers form a set | cells, img, D≡, D→, D⁻ | `lost-results-still-wanted.md` §3; for groupoids of labels D≡ and Lemma 2, `descent-and-what-it-gives.md` §4.7 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` |
 | An object is an n-category if its homs are (n−1)-categories | ⟦D¹⟧ is a category | cells, img, D≡, D→, D⁻ | `wanted-rows-derivations.md` §4 | `reviews/wanted-rows-derivations-check-2026-12-23.md` |
 | Pasting diagrams of dimension n are n-categories; a free category on a graph is a category |  | cells, img, D≡, D→, D⁻ | `descent-and-what-it-gives.md` §§4.5, 4.8 | `reviews/homs-of-glued-objects-check-2026-12-23.md` |
@@ -156,7 +156,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | Colimits and localisations of families are computed fibre by fibre; the pointwise formula for Lan | the value of Lan_f E at b | D≡, D→, D⁻ | `lost-results-still-wanted.md` §2 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` |
 | The total object of a family is the lax colimit of its fibres | Grothendieck construction | cells, img, D≡, D→, D⁻ | `universality-new-kernel.md` §5 | `reviews/u-lax-check-2026-12-23.md` |
 | Lax, oplax and marked limits and colimits | inserters, collages | first, last, shape | the rule itself | `reviews/sheet-section-6-draft-check-2026-12-23.md` |
-| Homs of a localisation; localisation and products; calculus of fractions | zigzags, sheafification | first, last, D≡ | `wanted-results-additions.md`; fractions: `monads-and-fractions.md` §5 | `reviews/monads-and-fractions-check-2026-12-23.md` (§5 lighter); the rest **unread** |
+| Homs of a localisation; localisation and products; calculus of fractions | zigzags, sheafification | first, last, D≡ | `wanted-results-additions.md`; fractions: `monads-and-fractions.md` §5 | `reviews/monads-and-fractions-check-2026-12-23.md` (§5 lighter); the rest `reviews/wanted-results-last-rows-check-2026-12-23.md` §5 |
 
 ### Objects that classify, and what they give
 
@@ -166,7 +166,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | The object of finite sets, BAut(F) for a groupoid F, classify families over groupoids |  | first, last, D≡ | `wanted-rows-derivations.md` §5 | `reviews/baut-classifier-check-2026-12-23.md` |
 | The category of the fibres of a given family; functors into it are families | the category of finite sets, the simplex category | cells, img, D≡, D→, D⁻ | `directed-classifier.md` | `reviews/directed-classifier-check-2026-12-23.md` |
 | Kleisli object, coherent monads with their algebras, monadicity, coherent adjunctions | monoids; groups over sets | cells, img, D≡, D→, D⁻ | `monads-and-fractions.md` | `reviews/monads-and-fractions-check-2026-12-23.md` (§§4–6 lighter) |
-| Limits and colimits in an object C from a cone for each diagram; pointwise Kan extension into C | products in the category of finite sets | cells, img, D≡, D→, D⁻ | `wanted-results-additions.md`, from the row on adjoints | **unread** |
+| Limits and colimits in an object C from a cone for each diagram; pointwise Kan extension into C | products in the category of finite sets | cells, img, D≡, D→, D⁻ | `wanted-results-additions.md`, from the row on adjoints | `reviews/wanted-results-last-rows-check-2026-12-23.md`, **with a corrected statement for Kan extensions** |
 | BM: a monoid is a category with one object. Functors BM → C are monoid maps, for a 1-category C | the loops of BG are G | cells, img, D≡, D→, D⁻ | `wanted-rows-second-batch.md` §1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` |
 | The opposite category, and the hom functor | presheaves on C | cells, img, D≡, D→, D⁻ | `wanted-rows-second-batch.md` §4 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` |
 | Families of n-categories over a groupoid X live over its (n+1)-truncation; paths in a truncation |  | cells, img, D≡, D→, D⁻ | `wanted-rows-second-batch.md` §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` |
@@ -176,6 +176,8 @@ It is true in the reference model. It is also true in the model of `without-fibr
 *Not wanted from the kernel:* objects of all sets, of all presheaves, or of truth values, since there are no universes. A family by recursion on ℕ whose step uses the family as the source of a function object is not derivable, and is not on the list.
 
 ### 3.1 Two rows that had no written proof
+
+> **Read 2026-12-23 (`reviews/wanted-results-last-rows-check-2026-12-23.md` §§1, 2).** Lemma 1 needs another proof for commas and lax limits, given there. Lemma 2 is right. A shorter proof with (C1′) gives more: functors into an n-category form an n-category.
 
 > **Lemma 1.** A limit of n-categories is an n-category. A\C is one if C is. If C is an n-category, n ≥ 0, then its homs are (n−1)-categories.
 

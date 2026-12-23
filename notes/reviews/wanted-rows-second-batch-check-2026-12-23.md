@@ -1,0 +1,75 @@
+# Check of `wanted-rows-second-batch.md`: §5.1 (Theorem 4, Corollary 5) and §4 (the opposite category)
+
+*2026-12-23, by "Review the checker's new features", at the coordinator's request. By hand, at argument level. §§1–3 were read at lower depth, and §§5.2–5.3 not checked (§4 below). `directed-classifier.md` is taken with R1 of its check (`reviews/directed-classifier-check-2026-12-23.md`), which I confirm.*
+
+## 0. Verdict
+
+- **Theorem 4 (descent along a truncation) holds.** This covers fibres that are n-categories and maps with all their cells, in any context, and it is universe-free. It needs only (F), not (F⁺), because every base in it is a groupoid.
+- **Corollary 5 holds.**
+- **§4, the opposite category, holds**, with Cᵒᵖ reversing the 1-cells only. The note's "to check first" is true, but it rests on two inputs the note does not list: (F⁺), and (C1′), which is an independent rule.
+
+## 1. Theorem 4
+
+- *T is a groupoid* ✓. Core(T) is (n+1)-truncated and receives X, so the universal property gives a section of the monic Core(T) → T.
+- *Families* ✓.
+  - B := B(E) with K := X. Its j : X → B classifies E directly, so Theorem 2 of the classifier is not needed.
+  - Paths y ≡ y′ in Core(B) are the invertible arrows, by (eqv). Through the hom equivalence (Theorem 1, extended to all pairs), these are the equivalences El_y ≅ El_y′, since transport is functorial.
+  - They sit monically in Core(Fun(El_y, El_y′)), which is an n-type because the fibres are n-categories, being merely among the E_x. So Core(B) is an (n+1)-type.
+  - X → B factors through Core(B), extends along η, and El pulls back.
+  - At n = −1 everything is a proposition, and it still holds.
+- *Sections* ✓.
+  - Core(Z) → T has the fibres Core(Z_t), which are n-types (Z → T is a fibration over a groupoid). So Core(Z) is an (n+1)-type.
+  - That step uses the lemma "an object over an (n+1)-type with n-type fibres is an (n+1)-type", via the path spaces of the total. It is standard and should be cited.
+  - Maps from T into Core(Z), and from T into T, are maps from X, in every context. Comparing the fibres over 1_T and over η gives the equivalence on sections.
+- *Maps and cells* ✓.
+  - The family Fun(E′_t, E″_t) over T is an (F)-entry over the groupoid T. It is a fibration by Lemma G0, and it is stable under base change.
+  - Over a groupoid every map over T preserves transport, so its sections are all the maps E′ → E″.
+  - Cotensors by ⟦Dᵏ⟧ and a parameter W give cells and families.
+- *Inputs, to list:*
+  - the classifier (with R1), its Theorem 1 for all pairs, (eqv) and (F);
+  - Lemma G0;
+  - the universal property of ‖–‖ₙ₊₁ in every context;
+  - the truncation lemma above.
+  - Through the classifier it also uses Lemma S.
+
+**Corollary 5** ✓. This is the encode–decode of HoTT Thm 7.3.12, with Theorem 4 at n − 1 supplying R and the comparison of maps.
+- The two composites fix the base point. On (|x| ≡ –) the composite is the identity by path induction in T, since that family is free on refl.
+- On R the composite is the identity over X, by path induction and truncation, and hence over T by the maps clause of Theorem 4.
+- "By the uniqueness in §3" should cite §5.1, the maps clause of Theorem 4.
+
+## 2. §4, the opposite category
+
+- *r : Core(C) → Fun(C, B).*
+  - The family (c, c′) ↦ Hom_C(c, c′) over Core(C) × C is a fibration. It is cocartesian along C, and the groupoid factor needs nothing.
+  - Theorem 2 of the classifier at I = Core(C) × C gives a map Core(C) × C → B, and currying through the × function object gives r.
+  - I = Core(C) × C is not a groupoid, so this uses **(F⁺)**.
+- **"To check first" holds, through (C1′).**
+  - An arrow r(c) → r(c′) of Fun(C, B) is a map C × ⟦D¹⟧ → B. By Theorem 2 at I = C × ⟦D¹⟧, it is a fibration over C × ⟦D¹⟧ with the two free fibrations as its ends.
+  - **(C1′)** makes C × ⟦D¹⟧ the localisation of C ⊗ ⟦D¹⟧ at its mixed cells. A fibration over the localisation is one over C ⊗ ⟦D¹⟧ whose transports along the mixed cells are invertible. That is (DESC) at ≡ for a 2-cell, as in R1's setting and H5.
+  - By (DESC) at →, a fibration over C ⊗ ⟦D¹⟧ is an arbitrary map over C. Invertibility at the mixed cells says that it preserves transport.
+  - So arrows of Fun(C, B) between r(c) and r(c′) are exactly the maps of fibrations c ↓ C → c′ ↓ C. The same holds with ⟦Dᵏ⟧ for the higher cells.
+  - Without (C1′) it holds only when C is a groupoid. `groupoid-on-the-right.md` §7 shows that (C1′) is independent of the other rules. Name it as an input of §4.
+- *Yoneda* ✓. Maps out of the free fibration c ↓ C into c′ ↓ C, with their cells and in every context, are (c′ ↓ C)_c = Hom_C(c′, c).
+  - So Hom_{Cᵒᵖ}(c, c′) ≃ Hom_C(c′, c) as ω-categories. Composition goes in the opposite order, and 2-cells keep their direction.
+  - So Cᵒᵖ is C^{op₁}, as the note says.
+- *r monic* ✓. On paths, (c ≡ c′) ≃ the invertible arrows c → c′ ≃ the invertible maps of free fibrations ≃ (r c ≡ r c′). (img) then gives Core(Cᵒᵖ) ≃ Core(C).
+- "What it does not give" is right. The functoriality of ᵒᵖ and (Cᵒᵖ)ᵒᵖ ≃ C are separate proofs.
+
+## 3. Lower-depth reading of §§1–3
+
+I found no errors.
+- §1 (BM, BG, Proposition 1): Act's entries are (F⁺)-shaped as stated. Proposition 1 uses Theorem 2 at a groupoid I, so only (F).
+- §2: the fibrewise effective quotient over X is §4.10 of `descent-and-what-it-gives.md` with X as a parameter base. Say so.
+- §3: Π_y is an (F)-entry over a groupoid Y, as stated, and the proof of Proposition 3 is right.
+
+## 4. Not checked
+
+- §5.2 (the wedge lemma): step 2's "Lemma 8.6.1 by induction on the level".
+- §5.3 (Freudenthal, a sketch). Step 1 needs the total object of (N ≡ y) over ΣX as a pushout of totals. That is (U1) at a pseudo pushout ✓ in principle. I did not check the rest.
+
+## 5. Open
+
+| Item | Owner |
+|---|---|
+| List the inputs of Theorem 4 (§1 above); fix the citation in Corollary 5; add (F⁺) and (C1′) to the inputs of §4; say that §2 uses the parametrised §4.10 | "Verify the repaired inner interchange proof" |
+| A reading of §§5.2–5.3 | unassigned. I can take it if the coordinator wants. |

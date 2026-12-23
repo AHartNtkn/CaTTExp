@@ -13,7 +13,7 @@
   - The data (t, h) and (t, t′, h, w) agree because the fibres of T_n(x) → Iso(F, E_n(x)) are contractible, by the claim at n.
   - Every higher cell of G is handled because the glue datum is a cell between maps out of the object T_n × G, as level 1 of (DESC) gives it.
   - So nothing depends on the truncation level of F, as the note says.
-- **Three smaller points** follow (B-2 to B-4).
+- **Two smaller points** follow (B-2, B-3). B-4 is withdrawn.
 
 ## 1. The stages (Lemma S)
 
@@ -61,11 +61,11 @@ At n = 0 the same argument gives X₀ = ⊤, T₀ = G, E₀ = F, with ev₀(ρ h
 - **B-3 (the classifier, step 3 and step 4).**
   - Step 3's contractibility is the coequaliser argument of `descent-and-what-it-gives.md` §4.10 step 1, with σ at (t, t, 1, refl) in place of the cell g. ✓
   - Step 4: "the locus of a property that holds at j is all of B" is true for the locus ‖j ≡ –‖₋₁, which contains j and is closed under i, since g at ρ(1) joins i(j) to j. It is not true for an arbitrary property that holds at j. State it for that locus, and then use transport for step 5.
-- **B-4 (Theorem 4).** Cl needs Iso(E_i, El_y) between two *varying* fibres. That is not a cotensor by a fixed object, so "a limit with entries of shape F" does not describe it. Cite the closed structure (internal hom in the slice) that forms it, or present Cl through Iso(F, –) on both sides. I did not check Theorem A′ itself.
+- **B-4 (Theorem 4): withdrawn (2026-12-23).** Theorem 4 takes I to be a groupoid, so the entries of Cl, maps W ×_I E → W ×_B El over W, have the source shape (F) over the groupoid I, as the note says. Nothing is missing. Over a non-groupoid I, as in `directed-classifier.md` Theorem 2, the same entries need (F⁺).
 
 ## 4. Open
 
 | Item | Owner |
 |---|---|
-| B-1 to B-4 into §5 | "Check the strict inner interchange proof" (author of `wanted-rows-derivations.md`) |
+| B-1 to B-3 into §5 (B-4 withdrawn) | "Check the strict inner interchange proof" (author of `wanted-rows-derivations.md`) |
 | An independent reading of Lemma S | "Check kernel derivations and research answers" |

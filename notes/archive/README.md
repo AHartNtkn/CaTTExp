@@ -242,6 +242,7 @@ What each question asked and what the answer showed is in `conjectures/README.md
 - `conjectures/retired/directed-interchange-every-level-r9.md`: Never sent. Uniform L; replaced by `lax-interchange-construction-or-impossibility`.
 - `conjectures/retired/fibration-presentations-characterization-r5.md`: Never sent. Optimizations no rule needs; Proposition W (`design-decisions.md` §2.5) is enough.
 - `conjectures/retired/full-subobjects-as-lax-limits.md`: Never sent. Proved in house (`full-subobjects.md` §1).
+- `conjectures/retired/full-subobjects-on-points.md`: Never sent. Superseded by the full image Img and the rule (full) (spec ch. 6 §6.8).
 - `conjectures/retired/generic-cell-characterization-of-truncation.md`: Never sent. Q1 and Q2 proved in house (`grpd-locality.md` §9.3′); Q3 changes no rule.
 - `conjectures/retired/gray-catt-relative-coherence.md`: Never sent. Answered by relative-coherence r9 Response 1 (`lax-sc-completeness.md` §3.3).
 - `conjectures/retired/gray-closed-scheduling-r8.md`: Never sent. Replaced by the general prompt answered as `gray-biclosed-coherence`.

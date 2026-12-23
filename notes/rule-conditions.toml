@@ -555,10 +555,9 @@ conditions = [
 [[rule]]
 name = "effective"
 read = "b6c20f7de692"
-where = ["**Side.** A cell between maps W → C stands in the gap after W or before it"]
-read = "2ade3c2c4a3c"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 9.** (effective)ᴾ gives (effective)⁺ in the form of the sheet, and conversely."
+where = ["**Side.** A cell between maps W → C stands in the gap after W or before it"]
 conditions = [
   { proof = "glued at the end 1 along any h : E₀ → E₁ over A, in place of L(h)", rule = "**any** h : E₀ → E₁ over A" },
   { proof = "**With P(h) this clause follows from the other two** (§2).", in = "notes/descent-one-rule.md", rule = "Inv of the maps from the given total objects into the restrictions of G_∼(h)" },

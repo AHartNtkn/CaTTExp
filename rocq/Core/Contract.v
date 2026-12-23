@@ -199,7 +199,7 @@ Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k
       if reordered l keep && (Nat.eqb (len G0) (sub_len keep) && (eq_ty (subst_ty A k) A0 && (mixed_ctx_with extra D && (mixed_ctx_with extra G0 && (mixed_ty_with extra A && accept G0 A0))))) then
         Some {| premises := [is_sub G0 k D]; arity := D; result := A |} else None
   | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction (marked ls) D; let '(G, k, _) := c in
-      if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (of_cells A && (negb (eq_ty A star) && is_pattern P b))) then
+      if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (negb (eq_ty A star) && is_pattern P b)) then
         let given := [is_ty D A; is_sub G0 k D; is_sub G0 r P; is_tm P b B] in
         Some (if co then {| premises := given; arity := G0; result := eqv (subst_ty A k) (former (cell (via_name false)) ix k) (subst_tm b r) |}
               else {| premises := given; arity := D; result := A |}) else None

@@ -73,7 +73,7 @@ Lemma mixed_arguments (f : nat -> Tm K) l : (forall i, mixed_tm cell same (f i) 
 Proof. intros all. induction l as [|i l IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite arguments_snoc. change (mixed_sub cell same (arguments (map f l)) && mixed_tm cell same (f i) = true). now rewrite IH, all. Qed.
 Lemma mixed_snoc s t : mixed_sub cell same (sub_extend s t) = mixed_sub cell same s && mixed_tm cell same t. Proof. reflexivity. Qed.
 Lemma mixed_boundary A : mixed_ty cell same A = true -> mixed_sub cell same (boundary A) = true.
-Proof. unfold boundary. induction A as [|B IH t u|B IH t u]; cbn [mixed_ty sphere]; try reflexivity; intros h; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *; 
+Proof. unfold boundary. induction A as [|B IH t u|B IH t u]; cbn [mixed_ty sphere]; try reflexivity; intros h; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *;
   change ((mixed_sub cell same s && mixed_tm cell same t) && mixed_tm cell same u = true); rewrite !andb_true_iff; auto. Qed.
 Lemma mixed_coherence r D A s : mixed_sub cell same s = true -> mixed_tm cell same (coherence cell r D A s) = true.
 Proof. intros h. unfold coherence. destruct (contract r all D) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
@@ -104,7 +104,7 @@ Lemma mixed_arguments_w (f : nat -> Tm K) l : (forall i, mixed_tm_with cell same
 Proof. intros all. induction l as [|i l IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite arguments_snoc. change (mixed_sub_with cell same extra (arguments (map f l)) && mixed_tm_with cell same extra (f i) = true). now rewrite IH, all. Qed.
 Lemma mixed_snoc_w s t : mixed_sub_with cell same extra (sub_extend s t) = mixed_sub_with cell same extra s && mixed_tm_with cell same extra t. Proof. reflexivity. Qed.
 Lemma mixed_boundary_w A : mixed_ty_with cell same extra A = true -> mixed_sub_with cell same extra (boundary A) = true.
-Proof. unfold boundary. induction A as [|B IH t u|B IH t u]; cbn [mixed_ty_with sphere]; try reflexivity; intros h; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *; 
+Proof. unfold boundary. induction A as [|B IH t u|B IH t u]; cbn [mixed_ty_with sphere]; try reflexivity; intros h; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *;
   change ((mixed_sub_with cell same extra s && mixed_tm_with cell same extra t) && mixed_tm_with cell same extra u = true); rewrite !andb_true_iff; auto. Qed.
 Lemma mixed_coherence_w r D A s : mixed_sub_with cell same extra s = true -> mixed_tm_with cell same extra (coherence cell r D A s) = true.
 Proof. intros h. unfold coherence. destruct (contract r all D) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
@@ -184,7 +184,7 @@ Qed.
 Lemma gone_end_map chosen (a b : Tm K) : gone_end chosen (map_tm m a) (map_tm m b) = option_map (fun e => (fst e, map_tm m (snd e))) (gone_end chosen a b).
 Proof.
   pose proof (solid a) as ha. pose proof (solid b) as hb. destruct a as [x| |], b as [z| |];
-    [change (map_tm m (var x)) with (@var K x); change (map_tm m (var z)) with (@var K z); cbn [gone_end]; now destruct (if Bool.eqb _ _ then _ else _)|..]; cbn [gone_end option_map]; 
+    [change (map_tm m (var x)) with (@var K x); change (map_tm m (var z)) with (@var K z); cbn [gone_end]; now destruct (if Bool.eqb _ _ then _ else _)|..]; cbn [gone_end option_map];
     repeat match goal with |- context [map_tm m (var ?x)] => change (map_tm m (var x)) with (@var K x) end; destruct (map_tm m _); try discriminate; try reflexivity; destruct (map_tm m _); try discriminate; reflexivity.
 Qed.
 Lemma step_map n y c B u : fine (refl_ cell (subst_ty B (set_var n y u)) u) -> map_sub m (step (refl_ cell) n y c B u) = step (refl_ cell) n y c (map_ty m B) (map_tm m u).
@@ -285,7 +285,7 @@ with typed_premise p (d : ok_premise K T p) {struct d} : fixed p
 with typed_all hs (d : ok_all K T hs) {struct d} : all_fixed hs.
 Proof.
   - destruct d; cbn [mixed_ctx_with map_ctx]; [reflexivity|]. intros h. parts. f_equal; eauto.
-  - destruct d as [|G A t u ? a b c|G A t u ? a b c]; cbn [mixed_ty_with]; [reflexivity|..]; intros h;
+  - destruct d as [|G A t u ? a b c|G A t u a b c]; cbn [mixed_ty_with]; [reflexivity|..]; intros h;
       apply andb_true_iff in h as [h1 h]; apply andb_true_iff in h as [h2 h3]; [rewrite map_arr|rewrite map_eqv];
       now rewrite (typed_ty _ _ a h1), (typed_tm _ _ _ b h2), (typed_tm _ _ _ c h3).
   - destruct d as [|G D A t u s pas pc pt side wd ty args|G k ix r s found all args]; [reflexivity|..].
@@ -357,8 +357,8 @@ Proof.
   destruct (shape_map B) as [p [g [bo _]]]. unfold arrow_of, coh_. rewrite p, g, bo. intros h. rewrite map_coherence; [reflexivity|exact h|].
   cbn [sub_len len]. now rewrite boundary_len.
 Qed.
-Lemma of_cells_map A : of_cells A = true -> eqb_ty K same A star = false -> of_cells (map_ty m A) = true /\ eqb_ty K same (map_ty m A) star = false.
-Proof. destruct A; try discriminate; intros _ _; [rewrite map_arr|rewrite map_eqv]; now split. Qed.
+Lemma star_map A : eqb_ty K same A star = false -> eqb_ty K same (map_ty m A) star = false.
+Proof. destruct A; try discriminate; intros _; [rewrite map_arr|rewrite map_eqv]; reflexivity. Qed.
 Theorem coh_natural_with (T : table K) (rowsT : forall ix, term_rows K T (cell plain_name) ix = rows plain_name ix)
   (extra_fixed : forall k ix r s, extra k = true -> term_rows K T k ix = Some r -> sub_len s = len (arity r) ->
      map_tm m (former k ix s) = former k ix (map_sub m s)) c ix r :
@@ -368,8 +368,8 @@ Proof.
   - destruct (index_fixed ix r found (typed_all T rowsT extra_fixed _ all)) as [-> ->]. exact found.
   - destruct ix as [|D ls [| |A [|G0 [|? ?] [|P [|? ?] [| |B [| | |b [| | | |q [| | | |]]|]| |]| | |]| | |]| |]| | |]; try discriminate.
     cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found. destruct (contraction cell (marked ls) D) as [[[G k] l]|] eqn:c; [|discriminate].
-    destruct (_ && _) eqn:e; [|discriminate]. apply andb_true_iff in e as [e1 e]. apply andb_true_iff in e as [e2 e]. apply andb_true_iff in e as [e3 e]. apply andb_true_iff in e as [e4 e5].
-    apply (eqb_sound K same name_sound) in e1, e2. subst G. apply negb_true_iff in e4. destruct (of_cells_map A e3 e4) as [f3 f4].
+    destruct (_ && _) eqn:e; [|discriminate]. apply andb_true_iff in e as [e1 e]. apply andb_true_iff in e as [e2 e]. apply andb_true_iff in e as [e4 e5].
+    apply (eqb_sound K same name_sound) in e1, e2. subst G. apply negb_true_iff in e4. pose proof (star_map A e4) as f4.
     assert (parts_ : all_settled k /\ map_tm m b = b /\ sub_len k = len D).
     { assert (four : ok_all K T [is_ty D A; is_sub G0 k D; is_sub G0 q P; is_tm P b B]) by (destruct co; injection found as <-; now inversion all).
       inversion four as [|? ? _ four1]; subst. inversion four1 as [|? ? s1 four2]; subst. inversion four2 as [|? ? _ four3]; subst. inversion four3 as [|? ? s3 _]; subst.
@@ -385,7 +385,7 @@ Proof.
       let given := [is_ty (map_ctx m D) (map_ty m A); is_sub (map_ctx m G0) (map_sub m k) (map_ctx m D); is_sub (map_ctx m G0) (map_sub m q) (map_ctx m P); is_tm (map_ctx m P) (map_tm m b) (map_ty m B)] in
       Some (if co' then {| premises := given; arity := map_ctx m G0; result := eqv (subst_ty (map_ty m A) (map_sub m k)) (former (cell (via_name false)) ix' (map_sub m k)) (subst_tm (map_tm m b) (map_sub m q)) |}
         else {| premises := given; arity := map_ctx m D; result := map_ty m A |})).
-    { intros co'. unfold via_ix. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty. rewrite c', f3, f4, <- !map_subst, e2, (proj1 (proj2 (proj2 (eqb_refl K same name_refl)))), (proj1 (eqb_refl K same name_refl)).
+    { intros co'. unfold via_ix. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty. rewrite c', f4, <- !map_subst, e2, (proj1 (proj2 (proj2 (eqb_refl K same name_refl)))), (proj1 (eqb_refl K same name_refl)).
       assert (still : is_pattern cell same (map_ctx m P) (map_tm m b) = true) by (rewrite fb; unfold is_pattern in *; now rewrite map_len).
       rewrite still. reflexivity. }
     rewrite row. injection found as <-. destruct co; [|reflexivity]. cbn zeta. unfold map_row. cbn [premises arity result map]. rewrite map_eqv, map_subst, map_subst_tm.

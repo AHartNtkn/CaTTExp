@@ -204,7 +204,6 @@ Qed.
 
 Lemma fine_part (r s : Sub K) : all_fine fine (compose r s) -> all_fine fine r.
 Proof. apply all_fine_before. exact fine_before. Qed.
-Lemma proper_cells (A : Ty K) : proper A = true -> of_cells A = true. Proof. now destruct A. Qed.
 Lemma accepted_index D A G0 A0 keep r : coh_rows cell same plain_name (index D A G0 A0 keep) = Some r -> pure_ctx G0 = true /\ is_pasting G0 = true.
 Proof. intros found. destruct (plain_facts_of cell T _ _ _ _ _ _ found) as [_ _ [a [b _]]]. now split. Qed.
 Lemma mixed_index D A G0 A0 keep r : coh_rows cell same plain_name (index D A G0 A0 keep) = Some r -> mixed_ty A = true.
@@ -239,14 +238,14 @@ Proof.
   { unfold given in all, all'. cbn [map map_premise] in all'. rewrite ar, re in all, all'. inversion all' as [|? ? one' _]; subst. inversion one'; subst. inversion all as [|? ? one _]; subst. inversion one; subst. repeat split; assumption. }
   destruct parts_ as [[wD' tA'] tA].
   destruct (refl_shape cell T ix) eqn:e1; [|destruct (arrow_shape cell T ix) eqn:e2].
-  - unfold plain_dual. rewrite e1. 
+  - unfold plain_dual. rewrite e1.
     assert (get : {H | D = extend (poles H) H /\ A = eqv H (var (len (poles H))) (var (len (poles H)))}).
     { destruct D as [|P H]; [exfalso|exists H]; destruct (refl_shape_spec cell T ix e1) as [H' [ls' [rest [e [g f]]]]]; rewrite e0 in e; unfold index in e; injection e; try discriminate. intros _ -> _ -> ->. now split. }
     destruct get as [H [eD eA]]. rewrite e0, eD. unfold index.
     change (ok_tm (D_ctx (extend (poles H) H)) (refl_ (D_ty H) (var (len (D_ctx (poles H))))) (D_ty A)). rewrite eD in wD', tA'. rewrite eA in *. rewrite map_len.
     set (v := var (len (poles H))) in *. assert (e3 : D_ty (eqv H v v) = eqv (D_ty H) v v) by (rewrite step_eqv; now destruct (back _)). rewrite e3 in *. inversion tA'; subst.
-    pose proof (proj2 (proper_dual cell T name_of terms H) pA) as pH. now apply (refl_typed cell T); [apply proper_cells|apply (shape_refl cell T facts)|..].
-  - unfold plain_dual. rewrite e1, e2. 
+    pose proof (proj2 (proper_dual cell T name_of terms H) pA) as pH. now apply (refl_typed cell T); [apply (shape_refl cell T facts)|..].
+  - unfold plain_dual. rewrite e1, e2.
     assert (get : {H | let n := len (poles H) in D = extend (extend (extend (poles H) H) H) (eqv H (var n) (var (S n))) /\ A = arr H (var n) (var (S n))}).
     { destruct D as [|[|[|P H] H1] C]; [exfalso..|exists H]; destruct (arrow_shape_spec cell T ix e2) as [H' [ls' [rest [e [g f]]]]]; rewrite e0 in e; unfold index in e; injection e; try discriminate. intros _ -> _ -> -> -> ->. now split. }
     destruct get as [H [eD eA]]. rewrite e0, eD. unfold index. cbn zeta in eD, eA. set (n := len (poles H)) in *.

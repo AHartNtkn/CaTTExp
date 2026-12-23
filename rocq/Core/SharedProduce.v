@@ -81,6 +81,6 @@ Fixpoint produce_list {K} (base : table K) (es : list (K * definition)) : M (K :
   | [] => ret []
   | (n, d) :: es => bind (produce_list base es) (fun qs => bind (claims_of (same_name K base) (over base es) fuel_ (def_arity d) (def_body d) (def_result d))
       (fun q => ret (qs ++ [(n, q)]))) end.
-Definition produce {K} (base : table K) es G t A : certificate := 
+Definition produce {K} (base : table K) es G t A : certificate :=
   let '((qs, q), m) := bind (produce_list base es) (fun qs => bind (claims_of (same_name K base) (over base es) fuel_ G t A) (fun q => ret (qs, q))) blank in
   {| rows := rev (map fst (made_rows m)); defines := qs; root := q |}.

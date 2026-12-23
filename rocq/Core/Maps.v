@@ -73,8 +73,6 @@ Proof.
 Qed.
 
 Lemma map_arrows A : has_arrows A = true -> has_arrows (map_ty A) = true. Proof. destruct A; cbn; try discriminate; auto. intros _. unfold directed. now destruct (reverse m (dim A)). Qed.
-Lemma map_cells A : of_cells A = true -> of_cells (map_ty A) = true.
-Proof. destruct A; cbn; try discriminate; auto; intros _; unfold directed, directed_eqv; now destruct (reverse m (dim A)). Qed.
 
 Section Typed.
 Context (S : table K) (T : table L).
@@ -95,11 +93,11 @@ with map_ok_premise p (d : ok_premise K S p) {struct d} : ok_premise L T (map_pr
 with map_ok_all ps (d : ok_all K S ps) {struct d} : ok_all L T (map map_premise ps).
 Proof.
   - destruct d; cbn [map_ctx]; constructor; auto.
-  - destruct d as [G|G A t u shape a b c|G A t u shape a b c]; cbn [map_ty].
+  - destruct d as [G|G A t u shape a b c|G A t u a b c]; cbn [map_ty].
     + constructor.
     + pose proof (map_arrows A shape) as shape'. pose proof (map_ok_ty _ _ a) as a'. pose proof (map_ok_tm _ _ _ b) as b'. pose proof (map_ok_tm _ _ _ c) as c'.
       unfold directed. destruct (reverse m (dim A)); now constructor.
-    + pose proof (map_cells A shape) as shape'. pose proof (map_ok_ty _ _ a) as a'. pose proof (map_ok_tm _ _ _ b) as b'. pose proof (map_ok_tm _ _ _ c) as c'.
+    + pose proof (map_ok_ty _ _ a) as a'. pose proof (map_ok_tm _ _ _ b) as b'. pose proof (map_ok_tm _ _ _ c) as c'.
       unfold directed_eqv. destruct (reverse m (dim A)); now constructor.
   - destruct d as [G i A found|G D A t u s ps pc pt side wd ty args|G k ix r s found all args].
     + constructor. now apply map_lookup.

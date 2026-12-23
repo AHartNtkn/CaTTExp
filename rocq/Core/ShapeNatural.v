@@ -63,7 +63,7 @@ with outer_sub_fixed G s D (d : ok_sub H T' G s D) {struct d} : outer_sub s -> m
 Proof.
   - destruct d as [|G A wG wA]; [reflexivity|]. intros [h1 h2]. change (extend (map_ctx m G) (map_ty m A) = extend G A).
     now rewrite (outer_ctx_fixed _ wG h1), (outer_ty_fixed _ _ wA h2).
-  - destruct d as [G|G A t u ? a b c|G A t u ? a b c]; cbn [outer_ty]; [reflexivity|..]; intros (h1 & h2 & h3).
+  - destruct d as [G|G A t u ? a b c|G A t u a b c]; cbn [outer_ty]; [reflexivity|..]; intros (h1 & h2 & h3).
     + change (arr (map_ty m A) (map_tm m t) (map_tm m u) = arr A t u). now rewrite (outer_ty_fixed _ _ a h1), (outer_tm_fixed _ _ _ b h2), (outer_tm_fixed _ _ _ c h3).
     + change (eqv (map_ty m A) (map_tm m t) (map_tm m u) = eqv A t u). now rewrite (outer_ty_fixed _ _ a h1), (outer_tm_fixed _ _ _ b h2), (outer_tm_fixed _ _ _ c h3).
   - destruct d as [|G D A t u s pas pc pt side wd ty args|G k ix r s found all args]; [reflexivity|..].

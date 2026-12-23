@@ -42,7 +42,6 @@ Fixpoint pure_ty (A : Ty K) : bool := match A with
 Fixpoint pure_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => pure_ctx G && pure_ty A end.
 (* t → u is for objects and for cells of → types. t ≡ u is for every type of cells. *)
 Definition has_arrows (A : Ty K) : bool := match A with star | arr _ _ _ => true | _ => false end.
-Definition of_cells (A : Ty K) : bool := match A with star | arr _ _ _ | eqv _ _ _ => true end.
 End Pure.
 
 Section Typing.
@@ -59,7 +58,7 @@ Inductive ok_ctx : Ctx K -> Type :=
 with ok_ty : Ctx K -> Ty K -> Type :=
 | ok_star G : ok_ty G star
 | ok_arr G A t u : has_arrows A = true -> ok_ty G A -> ok_tm G t A -> ok_tm G u A -> ok_ty G (arr A t u)
-| ok_eqv G A t u : of_cells A = true -> ok_ty G A -> ok_tm G t A -> ok_tm G u A -> ok_ty G (eqv A t u)
+| ok_eqv G A t u : ok_ty G A -> ok_tm G t A -> ok_tm G u A -> ok_ty G (eqv A t u)
 with ok_tm : Ctx K -> Tm K -> Ty K -> Type :=
 | ok_var G i A : lookup G i = Some A -> ok_tm G (var i) A
 | ok_coh G D A t u s : pasting K T D = true -> pure_ctx D = true -> pure_ty (arr A t u) = true ->
@@ -102,7 +101,7 @@ Fixpoint check_ctx (G : Ctx K) : bool := match G with empty => true | extend G A
 with check_ty (G : Ctx K) (A : Ty K) {struct A} : bool := match A with
   | star => true
   | arr B t u => has_arrows B && (check_ty G B && (is_type (infer G t) B && is_type (infer G u) B))
-  | eqv B t u => of_cells B && (check_ty G B && (is_type (infer G t) B && is_type (infer G u) B)) end
+  | eqv B t u => check_ty G B && (is_type (infer G t) B && is_type (infer G u) B) end
 with infer (G : Ctx K) (t : Tm K) {struct t} : option (Ty K) := match t with
   | var i => lookup G i
   | coh D A s => match A with
@@ -131,9 +130,9 @@ with check_sub_sound G s D (h : check_sub G s D = true) {struct s} : ok_sub G s 
 Proof.
   - destruct G as [|G A]; [constructor|]. cbn [check_ctx] in h. apply andb_true_iff in h as [a b].
     exact (ok_extend G A (check_ctx_sound G a) (check_ty_sound G A b)).
-  - destruct A as [|B t u|B t u]; cbn [check_ty] in h; [constructor|..];
-      apply andb_true_iff in h as [a h]; apply andb_true_iff in h as [b h]; apply andb_true_iff in h as [c d];
-      apply is_type_sound in c, d; constructor; auto.
+  - destruct A as [|B t u|B t u]; cbn [check_ty] in h; [constructor|..].
+    1: apply andb_true_iff in h as [a h].
+    all: apply andb_true_iff in h as [b h]; apply andb_true_iff in h as [c d]; apply is_type_sound in c, d; constructor; auto.
   - destruct t as [i|D A' s|k ix s]; cbn [infer] in h; [now constructor|..].
     + pose proof (check_ty_sound D A') as tys. pose proof (check_ctx_sound D) as ctxs. pose proof (check_sub_sound G s D) as subs.
       clear check_ctx_sound check_ty_sound infer_sound check_sub_sound. destruct A' as [|B t u|]; try discriminate. match type of h with (if ?c then _ else _) = _ => destruct c eqn:all; [|discriminate] end.

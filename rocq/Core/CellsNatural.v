@@ -47,8 +47,6 @@ Proof.
   1,2: destruct (sphere B) as [[P G] s]; cbn [fst snd] in *; cbn [sphere]; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *;
     destruct IH as [-> ->]; now split.
 Qed.
-Lemma generic_cells A : of_cells (@generic K A) = true.
-Proof. unfold generic. destruct A as [|B t u|B t u]; cbn; try reflexivity; now destruct (sphere B) as [[? ?] ?]. Qed.
 
 Lemma map_then A x y z p q : map_tm m (then_ A x y z p q) =
   then_ (map_ty m A) (map_tm m x) (map_tm m y) (map_tm m z) (map_tm m p) (map_tm m q).

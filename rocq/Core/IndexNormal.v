@@ -48,18 +48,17 @@ Qed.
 Hypothesis lift_typed : forall G D A B t, ok_ctx G -> ok_ctx D -> same_ctx G D -> ok_ty D B -> same_ty G A D B -> ok_tm G t A ->
   ok_tm D (lift D B (value G t)) B * (value D (lift D B (value G t)) = value G t).
 
-Lemma same_shape G D A B : same_ty G A D B -> has_arrows A = has_arrows B /\ of_cells A = of_cells B.
+Lemma same_shape G D A B : same_ty G A D B -> has_arrows A = has_arrows B.
 Proof. destruct A, B; cbn; easy. Qed.
 Lemma nf_ty_ok G D A : ok_ctx G -> ok_ctx D -> same_ctx G D -> ok_ty G A -> ok_ty D (nf_ty D G A) * same_ty G A D (nf_ty D G A).
 Proof.
   intros okG okD same. induction A as [|A IH t u|A IH t u]; intros typed; cbn [nf_ty same_ty].
   - split; [constructor|exact I].
-  - inversion typed as [|? ? ? ? shape a dt du|]; subst. destruct (IH a) as [a' ends]. destruct (same_shape _ _ _ _ ends) as [e _].
+  - inversion typed as [|? ? ? ? shape a dt du|]; subst. destruct (IH a) as [a' ends]. pose proof (same_shape _ _ _ _ ends) as e.
     destruct (lift_typed G D A _ t okG okD same a' ends dt) as [ot vt], (lift_typed G D A _ u okG okD same a' ends du) as [ou vu].
     split; [constructor; auto; congruence|]. now rewrite vt, vu.
-  - inversion typed as [| |? ? ? ? shape a dt du]; subst. destruct (IH a) as [a' ends]. destruct (same_shape _ _ _ _ ends) as [_ e].
-    destruct (lift_typed G D A _ t okG okD same a' ends dt) as [ot vt], (lift_typed G D A _ u okG okD same a' ends du) as [ou vu].
-    split; [constructor; auto; congruence|]. now rewrite vt, vu.
+  - inversion typed as [| |? ? ? ? a dt du]; subst. destruct (IH a) as [a' ends].    destruct (lift_typed G D A _ t okG okD same a' ends dt) as [ot vt], (lift_typed G D A _ u okG okD same a' ends du) as [ou vu].
+    split; [now constructor|]. now rewrite vt, vu.
 Qed.
 Theorem nf_ok G : ok_ctx G -> ok_ctx (nf_ctx G) * same_ctx G (nf_ctx G).
 Proof.

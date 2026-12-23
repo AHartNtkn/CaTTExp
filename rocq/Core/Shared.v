@@ -177,7 +177,7 @@ Definition ends cs c a t u (good : Ty K -> bool) : bool := is_known_ty cs c a &&
 Definition ty_step cs c a : bool := match row_at a with
   | Some r_star => true
   | Some (r_arr b t u) => ends cs c b t u has_arrows
-  | Some (r_eqv b t u) => ends cs c b t u of_cells
+  | Some (r_eqv b t u) => ends cs c b t u (fun _ => true)
   | _ => false end.
 Definition tm_step cs c t (A : Ty K) : bool := match row_at t with
   | Some (r_var i) => match ctx_at st c with Some G => is_type K T (lookup G i) A | None => false end

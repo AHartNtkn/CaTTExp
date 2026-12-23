@@ -69,16 +69,13 @@ Proof.
   - unfold s2. cbn [sub_lookup sub_len]. rewrite length. destruct (Nat.eqb_spec (len P) (S (len P))); [lia|]. now rewrite Nat.eqb_refl.
   - unfold s2. cbn [sub_lookup sub_len]. now rewrite length, Nat.eqb_refl.
 Qed.
-Lemma has_arrows_generic A : of_cells A = true -> has_arrows (generic A) = @has_arrows K A /\ of_cells (generic A) = true.
+Lemma has_arrows_generic A : has_arrows (generic A) = @has_arrows K A.
 Proof. unfold generic. destruct A as [|B t u|B t u]; intros; cbn [sphere]; try destruct (sphere B) as [[? ?] ?]; now split. Qed.
-Lemma arrows_cells A : has_arrows A = true -> @of_cells K A = true.
-Proof. now destruct A. Qed.
-Lemma sphere_ok G A : of_cells A = true -> ok_ty G A ->
+Lemma sphere_ok G A : ok_ty G A ->
   (ok_ctx (poles A) * ok_ty (poles A) (generic A) * ok_sub G (boundary A) (poles A) * (subst_ty (generic A) (boundary A) = A))%type.
 Proof.
-  induction A as [|B IH t u|B IH t u]; intros shape d; [repeat constructor|..].
-  all: inversion d; subst; assert (cells : of_cells B = true) by (now destruct B);
-    destruct (IH cells ltac:(assumption)) as [[[wf ty] args] back]; destruct (has_arrows_generic B cells) as [same_arrows all_cells];
+  induction A as [|B IH t u|B IH t u]; intros d; [repeat constructor|..].
+  all: inversion d; subst; destruct (IH ltac:(assumption)) as [[[wf ty] args] back]; pose proof (has_arrows_generic B) as same_arrows;
     unfold poles, generic, boundary in *; cbn [sphere]; destruct (sphere B) as [[P H] s]; cbn [fst snd] in *;
     destruct (poles_step P H s G B t u wf ty args back ltac:(assumption) ltac:(assumption)) as [[[[[[[a b] c] e] f] g] h] i];
     repeat split; [exact a|constructor; congruence || assumption|exact f|cbn [subst_ty subst_tm]; congruence].
@@ -88,10 +85,10 @@ Qed.
 Lemma by_row G k ix r s A : term_rows K T k ix = Some r -> ok_ty (arity r) (result r) -> ok_ctx (arity r) -> ok_all K T (premises r) ->
   ok_sub G s (arity r) -> subst_ty (result r) s = A -> ok_tm G (former k ix s) A.
 Proof. intros found ty wf all args <-. apply (ok_former K T G k ix r s found); [|exact args]. constructor; [now constructor|exact all]. Qed.
-Lemma eqv_ok G A t u : of_cells A = true -> ok_ctx G -> ok_tm G t A -> ok_tm G u A -> ok_ty G (eqv A t u).
-Proof. intros cells wf a b. constructor; auto. now apply (typed_type K T G t). Qed.
+Lemma eqv_ok G A t u : ok_ctx G -> ok_tm G t A -> ok_tm G u A -> ok_ty G (eqv A t u).
+Proof. intros wf a b. constructor; auto. now apply (typed_type K T G t). Qed.
 Lemma arr_ok G A t u : has_arrows A = true -> ok_ctx G -> ok_tm G t A -> ok_tm G u A -> ok_ty G (arr A t u).
-Proof. intros cells wf a b. constructor; auto. now apply (typed_type K T G t). Qed.
+Proof. intros wf a b. constructor; auto. now apply (typed_type K T G t). Qed.
 Lemma last_ok (G : Ctx K) A : ok_tm (extend G A) (var (len G)) A.
 Proof. constructor. apply lookup_last. Qed.
 Lemma sub_last (s : Sub K) t n : sub_len s = n -> sub_lookup (sub_extend s t) n = t.
@@ -117,10 +114,10 @@ Proof.
   rewrite (proj1 unused) by (rewrite length; exact (ty_scope K T _ _ ty)).
   now rewrite (proj1 (proj2 unused)) by (rewrite length; exact (tm_scope K T _ _ _ da)).
 Qed.
-Lemma motive_ok P B a : of_cells B = true -> ok_ctx P -> ok_ty P B -> ok_tm P a B -> ok_ctx (motive_ctx P B a).
+Lemma motive_ok P B a : ok_ctx P -> ok_ty P B -> ok_tm P a B -> ok_ctx (motive_ctx P B a).
 Proof.
-  intros cells wf ty da. assert (wf1 : ok_ctx (extend P B)) by now constructor.
-  constructor; [exact wf1|]. apply eqv_ok; [exact cells|exact wf1|now apply wk_tm|apply last_ok].
+  intros wf ty da. assert (wf1 : ok_ctx (extend P B)) by now constructor.
+  constructor; [exact wf1|]. apply eqv_ok; [exact wf1|now apply wk_tm|apply last_ok].
 Qed.
 Fixpoint all_arrows (A : Ty K) : bool := match A with star => true | arr B _ _ => all_arrows B | _ => false end.
 Lemma arrows_below G A : has_arrows A = true -> ok_ty G A -> all_arrows A = true.
@@ -137,7 +134,7 @@ Hypothesis unit_shape : forall A, all_arrows A = true -> let n := len (@poles K 
   coherence_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) ||
   operation_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) = true.
 Hypothesis then_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in
-  pasting K T (then_ctx A) = true /\ 
+  pasting K T (then_ctx A) = true /\
   coherence_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) || operation_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
 
 Ltac by_lookup := constructor; cbn [lookup len]; decide_eqs; reflexivity.
@@ -147,8 +144,8 @@ Context (G : Ctx K) (A : Ty K) (wfG : ok_ctx G) (shape : has_arrows A = true) (d
 Local Notation P := (poles A). Local Notation H := (generic A). Local Notation n := (len (@poles K A)).
 Lemma parts_ok : (ok_ctx P * ok_ty P H * ok_sub G (boundary A) P * (subst_ty H (boundary A) = A) * (has_arrows H = true))%type.
 Proof.
-  destruct (sphere_ok G A (arrows_cells A shape) dA) as [[[a b] c] d]. repeat split; auto.
-  destruct (has_arrows_generic A (arrows_cells A shape)) as [-> _]. exact shape.
+  destruct (sphere_ok G A dA) as [[[a b] c] d]. repeat split; auto.
+  now rewrite has_arrows_generic.
 Qed.
 Lemma bl : sub_len (@boundary K A) = n. Proof. exact (sub_length _ _ _ (snd (fst (fst parts_ok)))). Qed.
 Lemma inH k : n <= k -> ty_in k H = true.
@@ -233,11 +230,11 @@ Proof.
   assert (w5 := ok_extend K T _ _ w4 a4). assert (t5 := wk_next T _ _ _ w4 a4 t4).
   match goal with |- context [extend ?E (eqv (arr H (var (n + 1)) (var (n + 1))) ?X ?Y)] =>
     assert (a5 : ok_ty E (eqv (arr H (var (n + 1)) (var (n + 1))) X Y))
-      by (apply eqv_ok; [reflexivity|exact w5|apply then_ok; try assumption; by_lookup|apply unit_ok; try assumption; by_lookup]) end.
+      by (apply eqv_ok; [exact w5|apply then_ok; try assumption; by_lookup|apply unit_ok; try assumption; by_lookup]) end.
   assert (w6 := ok_extend K T _ _ w5 a5). assert (t6 := wk_next T _ _ _ w5 a5 t5).
   match goal with |- context [extend ?E (eqv (arr H (var n) (var n)) ?X ?Y)] =>
     assert (a6 : ok_ty E (eqv (arr H (var n) (var n)) X Y))
-      by (apply eqv_ok; [reflexivity|exact w6|apply then_ok; try assumption; by_lookup|apply unit_ok; try assumption; by_lookup]) end.
+      by (apply eqv_ok; [exact w6|apply then_ok; try assumption; by_lookup|apply unit_ok; try assumption; by_lookup]) end.
   assert (w7 := ok_extend K T _ _ w6 a6). assert (t7 := wk_next T _ _ _ w6 a6 t6).
   repeat split; [exact w7|exact t7|cbn; lia|by_lookup|by_lookup|by_lookup].
 Qed.

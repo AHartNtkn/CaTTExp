@@ -8,7 +8,7 @@ Import ListNotations.
 
 Local Abbreviation K := mm_name.
 Definition mm_table : table K := {|
-  term_rows := mm_rows (fun p => p); 
+  term_rows := mm_rows (fun p => p);
   same_name := mm_eqb; same_name_sound := mm_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Definition accepts := checks K mm_table 3.

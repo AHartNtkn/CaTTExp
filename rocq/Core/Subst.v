@@ -26,8 +26,6 @@ Proof. induction 1; cbn [ctx_in]; [reflexivity|]. rewrite IHX. exact (ty_scope _
 
 Lemma has_arrows_subst A s : has_arrows (subst_ty A s) = @has_arrows K A.
 Proof. now destruct A. Qed.
-Lemma of_cells_subst A s : of_cells (subst_ty A s) = @of_cells K A.
-Proof. now destruct A. Qed.
 Lemma row_scope r : ok_all (given r) -> (ok_ctx (arity r) * ok_ty (arity r) (result r))%type.
 Proof. intros all. inversion all as [|? ? here]; subst. now inversion here. Qed.
 
@@ -47,7 +45,7 @@ Proof.
   - destruct d; cbn [subst_ty].
     + constructor.
     + constructor; [now rewrite has_arrows_subst|eauto..].
-    + constructor; [now rewrite of_cells_subst|eauto..].
+    + constructor; eauto.
   - destruct d; cbn [subst_tm].
     + now apply (var_subst G).
     + pose proof (proj2 (sub_scope _ _ _ o1)) as length. rewrite (proj1 assoc) by (rewrite length; exact (ty_scope _ _ o0)).

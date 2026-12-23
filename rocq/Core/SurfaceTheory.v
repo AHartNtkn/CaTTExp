@@ -101,7 +101,7 @@ Inductive sf_ctx : Ctx K -> Type :=
 with sf_ty : Ctx K -> Ty K -> Type :=
 | sf_star G : sf_ty G star
 | sf_arr G A t u : has_arrows A = true -> sf_ty G A -> sf_tm G t A -> sf_tm G u A -> sf_ty G (arr A t u)
-| sf_eqv G A t u : of_cells A = true -> sf_ty G A -> sf_tm G t A -> sf_tm G u A -> sf_ty G (eqv A t u)
+| sf_eqv G A t u : sf_ty G A -> sf_tm G t A -> sf_tm G u A -> sf_ty G (eqv A t u)
 with sf_tm : Ctx K -> Tm K -> Ty K -> Type :=
 | sf_var G i A : lookup G i = Some A -> sf_tm G (var i) A
 | sf_coh G D A t u s : pasting K T D = true -> pure_ctx D = true -> pure_ty (arr A t u) = true ->
@@ -142,7 +142,7 @@ Fixpoint sf_ty_scope G A (d : sf_ty G A) : ty_in (len G) A = true
 with sf_tm_scope G t A (d : sf_tm G t A) : tm_in (len G) t = true
 with sf_sub_scope G s D (d : sf_sub G s D) : sub_in (len G) s = true /\ sub_len s = len D.
 Proof.
-  - destruct d as [G|G A t u a dA dt du|G A t u a dA dt du]; cbn [ty_in]; [reflexivity|..];
+  - destruct d as [G|G A t u a dA dt du|G A t u dA dt du]; cbn [ty_in]; [reflexivity|..];
       rewrite (sf_ty_scope _ _ dA), (sf_tm_scope _ _ _ dt), (sf_tm_scope _ _ _ du); reflexivity.
   - destruct d as [G i A f|G D A t u s p1 p2 p3 p4 wd ty ds|G k ix r s f all ds|G t A B dt dB ab]; cbn [tm_in].
     + now apply Nat.ltb_lt, (lookup_below G i A).
@@ -169,10 +169,10 @@ Fixpoint sf_ty_subst G D s (good : sf_sub D s G) (inside_G : ctx_in G = true) A 
 with sf_tm_subst G D s (good : sf_sub D s G) (inside_G : ctx_in G = true) t A (d : sf_tm G t A) {struct d} : sf_tm D (subst_tm t s) (subst_ty A s)
 with sf_sub_subst G D s (good : sf_sub D s G) (inside_G : ctx_in G = true) r E (d : sf_sub G r E) (inside : ctx_in E = true) {struct d} : sf_sub D (compose r s) E.
 Proof.
-  - destruct d as [G|G A t u a dA dt du|G A t u a dA dt du]; cbn [subst_ty].
+  - destruct d as [G|G A t u a dA dt du|G A t u dA dt du]; cbn [subst_ty].
     + constructor.
     + constructor; [now rewrite has_arrows_subst|eauto..].
-    + constructor; [now rewrite of_cells_subst|eauto..].
+    + constructor; eauto.
   - destruct d as [G i A f|G E A t u q p1 p2 p3 p4 wd ty dq|G k ix r q f all dq|G t A B dt dB ab].
     + now apply (sf_var_subst G).
     + cbn [subst_tm]. pose proof (proj2 (sf_sub_scope _ _ _ dq)) as length. rewrite (proj1 assoc) by (rewrite length; exact (sf_ty_scope _ _ ty)).

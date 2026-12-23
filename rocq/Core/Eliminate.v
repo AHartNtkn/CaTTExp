@@ -358,12 +358,12 @@ Proof.
   - exfalso. apply (all_gone d (kk c d (lookup_below _ _ _ at_) vd hc)). exists B, a, b. split; [exact (linked_var_type _ _ _ _ at_ j)|]. apply (proj1 (proj2 (elim_scope k hk ek)) c d (lookup_below _ _ _ at_)). rewrite vd. now left.
 Qed.
 
-Lemma types_in_boundary B : of_cells B = true -> inhabited (ok_ty D B) -> incl (ty_vars B) (sub_vars (boundary B)).
+Lemma types_in_boundary B : inhabited (ok_ty D B) -> incl (ty_vars B) (sub_vars (boundary B)).
 Proof.
-  assert (go : forall B, inhabited (ok_ty D B) -> of_cells B = true -> incl (ty_vars B) (sub_vars (boundary B))); [|auto]. clear B.
-  induction B as [|B IH t u|B IH t u]; intros dB ce; [intros x []|..]; destruct dB as [d].
-  - inversion d as [|? ? ? ? h1 h2|]; subst. destruct (sphere_arr B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|destruct B; try discriminate h1; reflexivity|exact h].
-  - inversion d as [| |? ? ? ? h1 h2]; subst. destruct (sphere_eqv B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h1|exact h].
+  assert (go : forall B, inhabited (ok_ty D B) -> incl (ty_vars B) (sub_vars (boundary B))); [|auto]. clear B.
+  induction B as [|B IH t u|B IH t u]; intros dB; [intros x []|..]; destruct dB as [d].
+  - inversion d as [|? ? ? ? h1 h2|]; subst. destruct (sphere_arr B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h].
+  - inversion d as [| |? ? ? ? h1 h2]; subst. destruct (sphere_eqv B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [h|[h|h]]; auto. left. left. apply IH; [now constructor|exact h].
 Qed.
 Lemma refl_weight B u : weights (boundary B) + weight u < weight (refl_ B u).
 Proof. unfold Contract.refl_. cbn [refl_at]. match goal with |- context [coherence cell ?r ?D ?A ?s] => destruct (coherence_form cell r D A s) as [[? [? [? [_ ->]]]]| ->] end; cbn [weight weights]; lia. Qed.
@@ -404,8 +404,8 @@ Proof.
     assert (cu : ~ In c (tm_vars u)) by (intros h; pose proof (proj1 weight_in u k c h); lia).
     assert (cB : ~ In c (ty_vars (subst_ty B s))).
     { intros h. apply (proj1 vars_through) in h as [i [h1 h2]].
-      assert (hB : of_cells B = true /\ inhabited (ok_ty D B)) by (pose proof (typed_type K T _ _ _ wD (ok_var K T D c _ at_)) as d; inversion d; subst; split; [assumption|now constructor]). destruct hB as [hB dB].
-      pose proof (types_in_boundary B hB dB i h1) as h3. pose proof (proj2 weight_in _ k i h3) as l1. rewrite <- boundary_subst in l1.
+      assert (dB : inhabited (ok_ty D B)) by (pose proof (typed_type K T _ _ _ wD (ok_var K T D c _ at_)) as d; inversion d; subst; now constructor).
+      pose proof (types_in_boundary B dB i h1) as h3. pose proof (proj2 weight_in _ k i h3) as l1. rewrite <- boundary_subst in l1.
       assert (li : i < n) by (pose proof (proj1 (proj1 vars_below _ _) sB) as f; rewrite Forall_forall in f; now apply f).
       pose proof (proj1 weight_in _ k c h2) as l2. rewrite (elim_factors s hs k e (follow_solved _ _ F) i li) in l2. lia. }
     assert (yc : y <> c) by (intros ->; rewrite uk in wr_; lia).

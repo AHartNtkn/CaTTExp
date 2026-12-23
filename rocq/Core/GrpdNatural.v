@@ -176,6 +176,7 @@ Proof.
   - exact (k_rowsT defs apart).
   - exact (k_extra_fixed defs apart).
   - reflexivity.
+  - reflexivity.
   - exact (defined_globular eq_name eq_sound defs apart).
   - intros b' ix0 ix' r' here. destruct (shows_data ix') eqn:wd; [now rewrite st_with_data in here|].
     apply (separate_itself KT defs (structure b') ix0 ix' r' apart). cbn [term_rows kernel kernel_rows]. now rewrite grpd_plain.
@@ -249,19 +250,31 @@ Lemma kf_lookup (s : Sub H) i : kfixed_sub s = true -> kfixed_tm (sub_lookup s i
 Proof. induction s as [|s IH t]; cbn [kfixed_sub sub_lookup]; [reflexivity|]. intros h. apply andb_true_iff in h as [a b]. destruct (Nat.eqb i (sub_len s)); auto. Qed.
 Lemma kf_subst_ghom p (s : Sub H) : kfixed_sub s = true -> kfixed_ty (subst_ty (ghom p) s) = true.
 Proof. intros h. induction p as [|p IH]; cbn [ghom subst_ty subst_tm ar2 kfixed_ty]; rewrite ?IH, !kf_lookup by exact h; reflexivity. Qed.
-Lemma kf_sphere (A : Ty H) : kfixed_ctx (poles A) = true /\ kfixed_ty (generic A) = true.
+Lemma kf_ids m : kfixed_sub (@ids H m) = true. Proof. induction m as [|m IH]; [reflexivity|cbn [ids kfixed_sub kfixed_tm]; now rewrite IH]. Qed.
+Lemma kf_stars m : kfixed_ctx (fold_left extend (repeat (@star H) m) empty) = true.
+Proof. apply kf_fold; [reflexivity|]. induction m as [|m IH]; cbn [repeat forallb]; [reflexivity|exact IH]. Qed.
+(* In a middle gap the generic type keeps the former of the source at the identity
+   arguments (Cells.v, sphere_at), and kfits reads only their number *)
+Lemma kf_sphere_at mid (A : Ty H) : kfixed_ty A = true ->
+  kfixed_ctx (fst (fst (sphere_at mid A))) = true /\ kfixed_ty (snd (fst (sphere_at mid A))) = true /\ kfixed_sub (snd (sphere_at mid A)) = true.
 Proof.
-  unfold poles, generic. induction A as [|B IH t u|B IH t u]; [now split|..]; cbn [sphere_at]; revert IH; destruct (sphere B) as [[P G] s]; cbn [fst snd];
-    intros [p g]; cbn [kfixed_ctx kfixed_ty kfixed_tm]; now rewrite p, g.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid h; [now repeat split|..]; cbn [kfixed_ty] in h; apply andb_true_iff in h as [hB h]; apply andb_true_iff in h as [ht hu].
+  - destruct (sphere_arrg_cases mid B t u g) as [(k0 & ix & l & _ & -> & -> & ->) | ->].
+    + cbn [fst snd]. cbn [kfixed_tm] in ht. apply andb_true_iff in ht as [f ht]. apply andb_true_iff in ht as [d ht]. apply andb_true_iff in ht as [sl kf].
+      assert (e : kfits k0 ix (ids (sub_len l)) = kfits k0 ix l) by (unfold kfits; now rewrite sub_len_ids).
+      repeat split; [apply kf_stars|cbn [kfixed_ty kfixed_tm]; now rewrite f, d, kf_ids, e, kf|cbn [kfixed_sub]; now rewrite sl, hu].
+    + specialize (IH (match g with S (S _) => true | _ => mid end) hB). destruct (sphere_at _ B) as [[P G] s]. cbn [fst snd] in *. destruct IH as (p & gg & sb).
+      cbn [kfixed_ctx kfixed_ty kfixed_tm kfixed_sub]. now rewrite p, gg, sb, ht, hu.
+  - specialize (IH mid hB). cbn [sphere_at]. destruct (sphere_at mid B) as [[P G] s]. cbn [fst snd] in *. destruct IH as (p & gg & sb).
+    cbn [kfixed_ctx kfixed_ty kfixed_tm kfixed_sub]. now rewrite p, gg, sb, ht, hu.
 Qed.
+Lemma kf_sphere (A : Ty H) : kfixed_ty A = true -> kfixed_ctx (poles A) = true /\ kfixed_ty (generic A) = true.
+Proof. intros h. destruct (kf_sphere_at false A h) as (p & g & _). now split. Qed.
 Lemma kf_boundary (A : Ty H) : kfixed_ty A = true -> kfixed_sub (boundary A) = true.
-Proof.
-  unfold boundary. induction A as [|B IH t u|B IH t u]; [reflexivity|..]; cbn [sphere_at kfixed_ty]; intros h; apply andb_true_iff in h as [b h]; apply andb_true_iff in h as [ht hu];
-    specialize (IH b); revert IH; destruct (sphere B) as [[P G] s]; cbn [snd kfixed_sub]; intros IH; now rewrite IH, ht, hu.
-Qed.
+Proof. intros h. exact (proj2 (proj2 (kf_sphere_at false A h))). Qed.
 Lemma kf_unit (A : Ty H) x : kfixed_ty A = true -> kfixed_tm x = true -> kfixed_tm (unit_ A x) = true.
 Proof.
-  intros a b. destruct (kf_sphere A) as [p g]. unfold unit_. cbn [kfixed_tm kfixed_ctx kfixed_ty kfixed_sub]. now rewrite p, g, (kf_boundary A a), b.
+  intros a b. destruct (kf_sphere A a) as [p g]. unfold unit_. cbn [kfixed_tm kfixed_ctx kfixed_ty kfixed_sub]. now rewrite p, g, (kf_boundary A a), b.
 Qed.
 Lemma kf_comp a b f c g : kfixed_tm a = true -> kfixed_tm b = true -> kfixed_tm f = true -> kfixed_tm c = true -> kfixed_tm g = true -> kfixed_tm (Brep.comp (K := H) a b f c g) = true.
 Proof. intros ha hb hf hc hg. unfold Brep.comp, composition. cbn [kfixed_tm kfixed_sub]. rewrite ha, hb, hf, hc, hg. reflexivity. Qed.
@@ -334,7 +347,7 @@ Proof.
   pose proof (arrow_ok rule TD rowsG nr D G (var n) (var (S n)) (var (S (S n))) good wD hG
     ltac:(apply (wk_ty TD); assumption) ltac:(apply (wk_tm TD); assumption) ltac:(apply (wk_tm TD); assumption) ltac:(apply (last_ok TD))) as typed.
   pose proof (typed_settled rule (same_head eq_name) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) (accept eq_name) in_patterns m
-    (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cimg TD (k_rowsT defs apart) (k_extra_fixed defs apart) _ _ _ typed) as st.
+    (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cimg TD (k_rowsT defs apart) eq_refl (k_extra_fixed defs apart) _ _ _ typed) as st.
   unfold arrow_of, coh_ in st |- *. rewrite gg, pg in st. unfold G in st. eapply settled_coherence. exact st.
 Qed.
 Lemma aa_ghom p (s : Sub H) : all_arrows (subst_ty (ghom p) s) = true.
@@ -428,7 +441,7 @@ Qed.
 Lemma k_cell_image c ix0 ix' r' : coh_rows_with rule (same_head eq_name) in_patterns (accept eq_name) c ix' = Some r' ->
   tm_image m (rule c) ix0 ix' = Some (len (arity r'), former (rule c) ix' (ids (len (arity r')))).
 Proof. intros here. exact (separate_itself KT defs (rule c) ix0 ix' r' apart here). Qed.
-Local Abbreviation k_comp_ty := (map_comp_ty structure rule (same_head eq_name) (Kernel.multimap (N := N)) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) in_patterns (accept eq_name) m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) k_cell_image (with_definitions KT defs) (k_rowsT defs apart) (k_extra_fixed defs apart) eq_refl (defined_globular eq_name eq_sound defs apart) k_st_image k_mm_image).
+Local Abbreviation k_comp_ty := (map_comp_ty structure rule (same_head eq_name) (Kernel.multimap (N := N)) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) in_patterns (accept eq_name) m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) k_cell_image (with_definitions KT defs) (k_rowsT defs apart) (k_extra_fixed defs apart) eq_refl eq_refl (defined_globular eq_name eq_sound defs apart) k_st_image k_mm_image).
 Lemma ctx_in_app (G D : Ctx H) : ctx_in (app_ctx G D) = true -> ctx_in G = true.
 Proof. induction D as [|D IH A]; [exact (fun x => x)|]. cbn [app_ctx ctx_in]. rewrite andb_true_iff. intros [h _]. exact (IH h). Qed.
 

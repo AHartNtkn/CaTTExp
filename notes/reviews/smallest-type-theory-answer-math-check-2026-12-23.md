@@ -1,6 +1,6 @@
 # Check of the researcher's answer on the smallest kernel: is the mathematics right?
 
-*2026-12-23, "Check the strict inner interchange proof", at the coordinator's request (ledger S112). Read: `conjectures/outbox/smallest-uniform-type-theory-answer.md` in full. Checked by hand, argument level: §3 (S, D, G, F, K, R), §3 E, §§6–8, and W5, W6, W8, W23, W25, W27–W29, W31, W40. The other derivations were read and not checked (§7). The comparison with our kernel belongs to "Ask researchers for the smallest kernel". I read no other review of this answer before writing.*
+*2026-12-23, "Check the strict inner interchange proof", at the coordinator's request (ledger S112). Read: `conjectures/answered/smallest-uniform-type-theory-answer-2026-12-23.md` in full. Checked by hand, argument level: §3 (S, D, G, F, K, R), §3 E, §§6–8, and W5, W6, W8, W23, W25, W27–W29, W31, W40. The other derivations were read and not checked (§7). The comparison with our kernel belongs to "Ask researchers for the smallest kernel". I read no other review of this answer before writing.*
 
 ## 0. Verdict
 

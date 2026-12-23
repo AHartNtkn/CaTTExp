@@ -117,6 +117,7 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 (nat)      Γ, Σ ⊢ c : S ▸ T,  h : σ → τ   ⟹   nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ],    and one level up for cells
 (nat-β)    nat_c(1_σ)  ≡  the coherence cell  c[σ] ; T(1) ≡ S(1) ; c[σ],                 σ any structure, and one level up for cells
 ```
+- *Linear* sources in X are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint.
 - *First:* targets are `lim`. This is the initial model. *Last:* sources are linear. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
 - Uniqueness follows from (nat) at c := [X] and (unit).
 - (nat) does not depend on the direction. It speaks about any signature whose entries are covariant in X.
@@ -174,10 +175,10 @@ Wanted, by the default to the most general version. The same rule gives them, as
 **Is the direction a second rule in disguise?** It is one idea with two instances, and neither gives the other. Signature, structure, morphism and every clause are shared. Only the condition differs, and the two conditions are mirror images: targets preserve limits, or sources preserve colimits. The ambient has no duality that exchanges them, so the direction has to be chosen. (X, s : X → X) meets both conditions, and has the first structure ∅ and the last structure ⊤.
 
 **To be checked before anything changes in the spec**
-1. (nat) at the last structure. The graph of a morphism h is a span of structures for every covariant signature, so the argument of Theorem R should apply unchanged. Its author should read this.
-2. (nat-β): the lemma above, in particular step 2 at entries that are cells, and (nat) for the signature Σ_σ.
+1. (nat) at the last structure. **Read: it holds** (`reviews/first-or-last-structure-check-2026-12-23.md` §§1, 2), with last structures computed pointwise as the limit of a tower. Left there: packages for (full), the one coherence rule and the new descent operations, with "Prove the whole kernel sound".
+2. (nat-β): the lemma above, in particular step 2 at entries that are cells, and (nat) for the signature Σ_σ. The review determines nat_c(h) at last structures by another argument, for `lim` targets. The lemma needs no condition on T.
 3. The comparison with BREP in `rules-from-wanted-results.md` §6.2, with (nat-β) added.
-4. Existence of last structures, with entries that are cells.
+4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). Open for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers. The argument by colimits of structures above doesn't use the form of the target, so it should cover them in presentable models. To be read.
 5. Canonicity with (nat), (nat-β) and last structures.
 
 **The four comparisons** (§7 there). I take both reductions. A product is the tensor with its mixed cells inverted, for lists of any length, and (A1) and (C1′) are lengths 0 and 2. Img and Core are inverse to each other, which is (img) and (gen).

@@ -2,6 +2,8 @@
 
 *2026-12-23, by "Find unbiased rules for the kernel", at the coordinator's request. It reads §§1, 2 and 4. By hand, argument level. I had found the same construction of m⁺ and m⁻ on my own before I read the note, so this is less independent than a reading from outside. I = ⟦D¹⟧. In a square (I, I ▸ X) the first I is the direction of u, and the second is that of the arrows of X. "Pasting along the first I" composes squares as arrows in the first I.*
 
+> **Correction 2026-12-23** (found by the author of the note, its §3a). The proof of the law in §3 below, and of the Lemma in §4, has a gap. Step 4 says that a cell of [I, I] is invertible if its components are. To make the inverse from the components is (lift) at cells, which is S113. So (Q′) is **not** proved from the rules without it. "P_u has a section" and "Z is idempotent" are conditional in the same way. §§1 and 2 are not affected. With (lift) and (unit) at cells everything here is settled: `fibrations-from-cells.md`.
+
 ## 0. Verdict
 
 | | |

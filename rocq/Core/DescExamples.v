@@ -8,7 +8,7 @@
    - [can_ok]: the map of the derived (universal) at ≡ is a map.
    - Refused: at ≡, a map h′ with the inverse of another map h; at →, a map h : E₁ → E₀. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Core.FibDataExamples.
+From CaTTExp Require Core.FibDataExamples Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData Core.Desc.
 Import ListNotations.
 Inductive name := n_cell (c : coh_name) | n_st (b : st_name) | n_desc (d : desc_name).
@@ -79,5 +79,16 @@ Definition arr_part i := former (n_desc (mk_desc t_arr i)) d_nil (ids 19).
 Definition arr_type i := match glued_type n_st n_cell n_desc t_arr i with Some A => A | None => star end.
 Example right_way_accepted : ck (g_ctx (G t_arr)) (arr_part 6) (arr_type 6) = true. Proof. vm_compute. reflexivity. Qed.
 Example wrong_way_refused : closed_ok wrong_way = true /\ ck wrong_way (arr_part 6) (arr_type 6) = false. Proof. vm_compute. split; reflexivity. Qed.
+
+(* The rows are in the kernel's one table (Core/Kernel.v). There the arities are refused, only
+   because Core/Structures.v has no rows for Q yet: the entries of Fib(X) up to the inverse of P : L → Q are accepted.
+   When it has them, these two examples change, and the stand-ins above go. *)
+Definition in_kernel D t A := checks _ Kernel.bare_kernel 60 D t A.
+Example comma_in_kernel : in_kernel (ctx_of [star; star; ob 0 1]) (comma Kernel.structure (var 0) (var 1) (var 2)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example descent_row_in_kernel : exists r, term_rows _ Kernel.bare_kernel (Kernel.descent (mk_desc t_arr 0)) d_nil = Some r. Proof. eexists. reflexivity. Qed.
+Example arity_waits_for_Q : in_kernel (extend (g_ctx (gluing_of Kernel.structure Kernel.rule t_arr)) star) (var 19) star = false
+  /\ in_kernel (extend (take 7 (fib Kernel.structure Kernel.rule)) star) (var 7) star = true.
+Proof. vm_compute. split; reflexivity. Qed.
 Print Assumptions desc_rows_ok.
 Print Assumptions part_at.

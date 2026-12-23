@@ -186,6 +186,7 @@ UnifierCollapse.v
 CylinderMoves.v
 Surface/Words.v
 Surface/NormalForm.v
+Surface/NormalFormSound.v
 Surface/WordExamples.v
 Surface/Equivalence.v
 Surface/Index.v

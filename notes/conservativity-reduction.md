@@ -789,7 +789,7 @@ If this case split is complete, **(G) is not a separate step**. It reduces to st
 
 *Corrected 2026-12-23 (machine-checked, `rocq/Surface/NormalForm.v`, `nf_equal`, honesty review passed; PR 2672).* The first version had whiskers on one side only. Then (θ ∗ⱼ N) ∗ⱼ θ′ and θ ∗ⱼ (N ∗ⱼ θ′) were two normal forms of one cell, by (A). It also had u and v around a whisker block. (D₀) moves them inside, to θ, N and θ′.
 
-**What is proved.** Words over atoms that are equal by (A), (U) and (D₀) have literally the same normal form, in every dimension. The normal form is computed by structural recursion, so this needs no termination measure and no list of critical pairs. Not yet in Rocq: that a word is equal to its normal form, clause (ii), and the connection to raw terms. The sketch below is the older argument by rewriting.
+**What is proved.** Words over atoms that are equal by (A), (U) and (D₀) have literally the same normal form, in every dimension (`nf_equal`). Conversely, two typed words with the same normal form are equal, through typed words only (`rocq/Surface/NormalFormSound.v`, `equal_iff_nf`). A signature is assumed typed and globular up to normal form. The normal form is computed by structural recursion, so this needs no termination measure and no list of critical pairs. Not yet in Rocq: clause (ii), and the connection to raw terms. The sketch below is the older argument by rewriting.
 
 Two normal forms are equal exactly when they are equal as trees, with ≈-equal atoms and ≈-equal whiskers.
 

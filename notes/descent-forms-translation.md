@@ -1,10 +1,10 @@
 # The two forms of descent translate into each other: what carries over
 
-*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request, ledger S109. Argument level, **unread**. K₁ is the kernel with (DESC) and (DESC-maps). K₂ has (universal) and (effective) of `descent-comparison-form.md` §1 in their place, at the cylinder and at ≡, at both variances. K₀ is the common part. Both contain a term for the connection min (ledger S113), without which neither form can be stated.*
+*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request, ledger S109. Argument level, **unread**. K₁ is the kernel with (DESC) and (DESC-maps). K₂ has (universal) and (effective) of `descent-comparison-form.md` §1 in their place, at the cylinder and at ≡, at both variances. K₀ is the common part. It contains the clause of (lift) and (unit) for arrows into a limit (sheet §6, ledger S113), which (C2) uses.*
 
 ## 0. Result
 
-1. **The translation goes both ways, rule by rule** (§1), given the one unread input (C2) in the direction from K₁ to K₂.
+1. **The translation goes both ways, rule by rule** (§1), given one unread lemma in the direction from K₁ to K₂ (`universal-from-descent.md`, Lemma 2).
 2. **Soundness and Theorem R carry over without new proofs** (§2).
 3. **Canonicity carries over, but not by translating the closed proof.** After going to K₁ and back, a term contains the derived terms where it had the rules of K₂, so the proof obtained is about another term. The repair is to run the gluing of K₁ over the syntax of K₂ (§3). No row has to be proved again.
 4. **Naturality needs nothing.** (nat) is a rule of K₀ for every term, and a constant's own type is not changed by it.
@@ -24,7 +24,7 @@ A rule here is an operation symbol: a fixed finite arity Δ_c and a type B_c, wh
 | (DESC-maps), at ≡ and → | the theorem of `descent-comparison-form.md` §3 for the cylinder, and the case ≡. For the span at →, S_T is the cylinder glued along ≡, and Fib(F, F′) is a pullback of three such objects. The term is Inv of the map displayed in B_c, by two-out-of-three | checked |
 | **In K₁, for K₂'s symbols** | | |
 | (universal), at ≡ | (U1) of `universality-new-kernel.md` | checked |
-| (universal), at → | the collage lemma, §5.1 there, with L(t) for the collage by (C2) | §5.1 checked; **(C2), §2 there, not read in the present kernel** |
+| (universal), at → | the collage lemma, §5.1 there, with L(t) for the collage by (C2) | §5.1 checked; (C2) read in the present kernel (`reviews/c2-present-kernel-check-2026-12-23.md`), with one missing lemma supplied there, **unread**. A shorter direct proof: `universal-from-descent.md`, **unread** |
 | (effective), the fibration structure and the ends | F := glue of (E₀, E₁, h). By (universal) L(tr_c) ≃ F over S, and L(h) ≃ L(tr_c) by ζ. A fibration structure moves along an equivalence over S. The ends are γ | argued here |
 | **(effective), tr_c ⇒ h invertible** | under L(h) ≃ F the arrows m(e, –) go to the lifts e → tr_c(e), followed by ζ. The comparison of a lift with itself is invertible | argued here |
 
@@ -60,6 +60,6 @@ So the interpretation of K₂ in Gl₂ is a section of the projection, and canon
 
 | Item | Owner |
 |---|---|
-| A reading of this note, step 3 of §3 above all | done: `reviews/descent-forms-translation-step3-check-2026-12-23.md`. §3 holds; remarks 1–3 (move in order, Lemma P clauses per symbol, the read-off is the only non-rule use) to write in |
-| (C2) in the present kernel (`universality-new-kernel.md` §2) | reader requested from the coordinator |
+| A reading of this note, step 3 of §3 above all | done: `reviews/descent-forms-translation-step3-check-2026-12-23.md`. §3 holds. Remarks 1–3 are still to be written in: move the symbols in order, give each symbol its Lemma P clause, and note that the read-off is the only use of the syntax that is not a rule |
+| `universal-from-descent.md`, with its Lemma 2, which (C2) needs too | reader requested from the coordinator |
 | The form on the sheet, after the rule for cells between structures and Fib(X) | "Make the kernel uniform in CaTT style" |

@@ -165,7 +165,7 @@ conditions = [
 
 [[rule]]
 name = "first signatures"
-read = "6f362a9c9968"
+read = "610b4acc2cfe"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**Theorem.** For every signature Δ over Γ, Mod(Δ) is accessible and has all limits"
 where = ["- Δ is **first** if every target T is `lim`."]

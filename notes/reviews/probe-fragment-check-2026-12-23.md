@@ -71,3 +71,11 @@ The comparison cells here are again (ind) terms at 𝒞-motives, so they are in 
 | §9.1 and §8 of `syn-pair-algebraic-gluing.md`: the strictness claims | CCB |
 | (ind) and BREP's Λ in the normalization | CCB |
 | A reading of §§2–4 here | requested from the coordinator |
+
+## 6. Second look, at the updated note (2026-12-23)
+
+Read: `probe-fragment.md` with §2′, §§3–5 (PR 2768). **It is right, with three small points.**
+- *Objects.* ⊗ should be allowed only between tensors of shapes. (W/⟦θ⟧) ⊗ Y has no normal form (N1 of `lemma-p-normalization-check-2026-12-23.md`). Nothing in the note uses it.
+- *The condition on (Π; a⃗)* is right, and it holds. The entries are object variables, multimaps between them, and multimaps from fixed shapes into them. Each has its target in a sort, and sources that are covariant in the sorts, so they are positive in the sense of (E2) in `chapter8-brep.md` §3.1. The output R is a sort, so only the plain cone rule is used.
+- *A directed cell on the spine* is a node with one more input by the definition of a cell at a shape input (spec §8.1), and not by (CEN), which concerns `inv` cells.
+- *The table in §2* still gives Step 1 to lim's Λ. §2′ item 3 corrects it.

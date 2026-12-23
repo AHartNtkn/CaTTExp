@@ -495,6 +495,48 @@ The witness is the composite of the cells of steps 1–4. Each is a kernel cell,
 
 **Left:** (D¹, D²), the first case with a transport through the collapse. Owner: CCB.
 
+#### 7.6.3 (D¹, D²), through the collapse
+
+*Run by hand at the top letter, from proof notes §4, third bullet. Argued.* This is the first case of (tensor) that is not of the form (k, 1). §4 gets it from (2, 1), the case of §7.6.2, in three moves.
+
+**The body, in three moves.**
+1. *Tensor the attachment on the right by I.*
+   - P := B₁ ⊗ B₁ is ∂P with one 2-cell attached, by (1, 1) (§7.6.1).
+   - P ⊗ I, relative to (∂P ⊗ I) ∪ (P ⊗ ∂I), attaches one 3-cell: the top of the cylinder on that 2-cell. This is the case (2, 1) (§7.6.2), at the attached 2-cell.
+2. *Collapse.* Each end P ⊗ {0}, P ⊗ {1} is sent to its own copy of B₁, by collapsing the second factor B₁ to a vertex. The constant diagram B₁ → B₀ is rec_{B₁} at constant data. The result is B₁ ⊗ B₂, because B₁ ⊗ I with its ends collapsed is B₂. The collapse map ζ : B₁ ⊗ I → B₂ is rec, with the ends sent to the two points and i ⊗ i sent to η₂.
+3. *Contract and unpad.* On maps out, the collapsed ends come with chosen comparisons to constant diagrams. These pairs (end, comparison) are contracted, which is one (coh′) for each pair. A shifted generator i ⊗ i ⊗ i then becomes i ⊗ η₂ with its two ends padded by units, as in §2 of the proof notes. **The padded ends are replaced by the unpadded ones by transport, in dimension order.** These are (coh′) transports along the unit-cancellation cells.
+
+**Evaluation at the top letter m(i, η₂) of B₁ ⊗ B₂.**
+
+| Step | Cell | Kind |
+|---|---|---|
+| 1 | η₂ ≡ ζ(m′(i, i)), with m′ the pairing of B₁ ⊗ I | β of the collapse rec at i ⊗ i |
+| 2 | m(i, ζ(m′(i,i))) ≡ the image of the 3-cell letter i ⊗ i ⊗ i of (B₁ ⊗ B₁) ⊗ I | SC over the generic three factors (the two bracketings have the strict value top ⊗ top ⊗ i), then the collapse |
+| 3 | at i ⊗ i ⊗ i: the inverse at (2, 1) | §7.6.2 at the attached 2-cell, giving the cylinder's top generator with unit letters |
+| 4 | the collapse on the side of the free object | rec at that generator: the shifted generator e_{(i, η₂)} with padded ends |
+| 5 | contract the end comparisons | (coh′), one for each end. At the closed values the comparison cells are the units of the constant diagram, so each is (coh-β) up to a unit coherence |
+| 6 | unpad | (coh′) transports of e_{(i, η₂)} along the cells (padded end) ≡ (unpadded end), in dimension order |
+
+**Value:** e_{(i, η₂)}, the generator i ⊗ η₂ of Ξ, with coherence letters on both sides.
+
+At step 6 the transport cells are not refl, so (coh-β) does not apply directly. Their value comes from the general form of a coherence (§2.3): the leg T ≡ T_pat as a step, then the value of T_pat, which is the generator whiskered by the unit cells. So the word is
+```
+κ_pad · e_{(i, η₂)} · κ_pad′⁻¹
+```
+where κ_pad and κ_pad′ are the coherence letters of the unit cancellations (E2), and nothing is stuck. The witness is the composite of the cells in the table, each a kernel cell.
+
+**What this case shows.**
+- The fourth kind of step of the outline in §7.6 does occur, and only here, through the collapse. Its value at closed arguments is computed by the general form of a coherence, as the outline said.
+- Its letters are units, so the image in a free shape's normal form (§7.3, through the RC `coh`) is the bare generator.
+- *Termination:* (1, 2) calls (2, 1) and (1, 1). In general (k, j + 1) calls (k + j, 1) and (k, j), as the induction of proof notes §4 does, and every (k, 1) calls (shape) at k, which calls E at k − 1. So the calls go down in j, then in k.
+
+**The check of the derived body is therefore complete for the three cases that exercise every kind of step:**
+- (1, 1): recursors and (arrow);
+- (2, 1): padding operations, residual β, and (shape) at 2;
+- (1, 2): the collapse, and (coh′) transports.
+
+The general case is the same induction. It adds no new kind of step: pasting contexts are glued from disks, and lists are tensored one factor at a time, with an SC letter for iterated pairing.
+
 **Arrows into a limit** are derived from (shape) and the residuals (sheet §11). So after unfolding they reach the clauses above. The row of §7.2 for r_k of a limit value is the value of that derived term.
 
 ### 7.7 (nat) by contraction: evaluating p⟨h⟩ at a closed morphism
@@ -648,5 +690,5 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 | Evaluate p⟨h⟩ of (nat) by contraction, with T(h) by the recursion tmap on T (K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`) | §7.7, read (`reviews/canonicity-tmap-check-2026-12-23.md`), T1–T6 written in; implementation with the structure formers, CCB |
 | Evaluate p⦃h⦄ of (unit) by contraction | §7.8, read (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`), V-1 to V-3 written in; a look at the new clause 3, "Settle the kernel mark judgment"; implementation with the structure formers, CCB |
 | Bring the algorithm to S122–S124 | done: §6.00 (descent as (effective)), §7.6 ((arrow), derived (tensor)), §7.7 (one table of places, X.N, carriers over an object), §3 and E4 (Core as a last structure); argued, unread |
-| The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | (D¹, D¹) run by hand to the end in §7.6.1; (D², D¹) run at the top letter in §7.6.2: the padding is an operation, not a transport; next (D¹, D²), the first case with a (coh′) transport through the collapse, CCB |
+| The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | (D¹, D¹) run by hand to the end in §7.6.1; done for the three cases that exercise every kind of step: (1,1) in §7.6.1, (2,1) in §7.6.2, (1,2) in §7.6.3; argued, unread |
 | Transport along c in the glued G_→(h) is h, the cocartesian step (§6.00) | done: it is (glue-tr), sheet §11 (`reviews/canonicity-algorithm-6-00-check-2026-12-23.md`) |

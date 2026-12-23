@@ -7,24 +7,28 @@
    accepts A[κ] over it, then coh_{Δ,A} is a term of type A over Δ. For
    A = (t ≡ u) only the coherence case counts.
 
+   The contraction is computed, and nothing about it is chosen: every cell of type
+   ≡ goes, one of the highest dimension first. This order is no restriction. If some
+   order of steps contracts Δ, this one does, with the same Γ₀ and κ
+   (`accepts_iff` in Core/ContractComplete.v), and a context Δ has at most one coherence
+   of each type A (`contraction_unique` in Core/ContractOrder.v).
+
    Only the variables written in u are looked at. The types of u's variables may
    mention y as well. Then κ is not a substitution, and the premise refuses it.
-   The entries of Γ₀ may be listed in another order than in Δ. This is
-   for the duality D, which changes the order of a pasting context: with it, D
+   What is left is found in the order of Δ, and Γ₀ may list it in another one. The
+   duality D needs that, because it changes the order of a pasting context: with it, D
    sends typed terms to typed terms (`kernel_dual_ok` in Core/ContractDuality.v).
-   The labels and the order choose nothing: over the same Δ and A, every
-   accepted choice leaves the same Γ₀ with the same κ and the same A[κ]
-   (`contraction_unique` in Core/ContractOrder.v).
 
-   It is a former. The index has Δ with a label on each cell to contract, A, and
-   the result: Γ₀, A[κ], and the variables of Δ that are left, in the order of Γ₀.
-   The row computes the contraction again and compares. That κ is a substitution
-   from Γ₀ to Δ is a premise, so the rule does not rest on a proof about the
-   contraction. Substitution, the checkers and the certificates hold as for
-   every table.
+   It is a former. The index has Δ and A, and what is computed from them: Γ₀, A[κ], and
+   the variables of Δ that are left, in the order of Γ₀. They are stored because a
+   term is read by recursion on its index (`read_tm`), and the row compares them
+   with the contraction. That κ is a substitution from Γ₀ to Δ is a premise, so the
+   rule does not rest on a proof about the contraction. Substitution, the checkers
+   and the certificates hold as for every table.
 
    The second form takes A up to a pattern: A[κ] = A₀[ρ] for (Θ, A₀) accepted by
-   the first. A may then contain any former. Its comparison cell, (coh-β), says
+   the first. A may then contain any former. Here Δ has a mark on each cell to
+   contract, because cells of type ≡ may also stay. Its comparison cell, (coh-β), says
    that at κ the term is the pattern's. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side.
@@ -54,57 +58,55 @@ Fixpoint ty_vars (A : Ty K) : list nat := match A with
   | star => [] | arr B t u | eqv B t u => ty_vars B ++ tm_vars t ++ tm_vars u | tformer _ _ s => sub_vars s end.
 Definition is_in (i : nat) (l : list nat) := existsb (Nat.eqb i) l.
 
-(* While contracting, variables keep their levels in Δ. [kept] are the entries
-   that are left, the first first, and [image] is κ so far. *)
-Record state := { kept : list (nat * Ty K); image : Sub K }.
-Definition is_kept (st : state) y := existsb (fun e => Nat.eqb y (fst e)) (kept st).
-Fixpoint place (y : nat) (es : list (nat * Ty K)) : nat := match es with [] => 0 | (x, _) :: es => if Nat.eqb x y then 0 else S (place y es) end.
-(* y := u among n variables *)
+Fixpoint index_in (y : nat) (l : list nat) : nat := match l with [] => 0 | x :: l => if Nat.eqb x y then 0 else S (index_in y l) end.
+(* y := u among n variables, and y := u, c := r *)
 Definition set_var (n y : nat) (u : Tm K) : Sub K := arguments (map (fun i => if Nat.eqb i y then u else var i) (seq 0 n)).
+Definition put (n y c : nat) (u r : Tm K) : Sub K := arguments (map (fun i => if Nat.eqb i c then r else if Nat.eqb i y then u else var i) (seq 0 n)).
+Definition level (D : Ctx K) x := match lookup D x with Some A => dim A | None => 0 end.
+Definition entry (D : Ctx K) x := match lookup D x with Some A => A | None => star end.
 Definition label_at (ls : labels) (c : nat) : option label := option_map snd (find (fun l => Nat.eqb c (fst l)) ls).
 
 (* A coherence, given its index *)
-Definition index (D : Ctx K) (ls : labels) (A : Ty K) (G0 : Ctx K) (A0 : Ty K) (keep : Sub K) : Data K :=
-  d_ctx D ls (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))).
+Definition index (D : Ctx K) (A : Ty K) (G0 : Ctx K) (A0 : Ty K) (keep : Sub K) : Data K :=
+  d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))).
 Section Steps.
-(* refl_u at the type B, for the cells that are contracted *)
-Context (refl_ : Ty K -> Tm K -> Tm K).
-Definition leave (st : state) (c : nat) (T : Ty K) : state := {| kept := kept st ++ [(c, T)]; image := sub_extend (image st) (var c) |}.
-Definition remove (st : state) (c y : nat) (u : Tm K) (B : Ty K) : state := let one := set_var c y u in
-  {| kept := map (fun e => (fst e, subst_ty (snd e) one)) (filter (fun e => negb (Nat.eqb y (fst e))) (kept st));
-     image := sub_extend (compose (image st) one) (refl_ (subst_ty B one) u) |}.
-(* The entry c : T, with its label. gone true is c : u ≡ y with y := u, gone false is c : y ≡ u. *)
-Definition take_entry (st : state) (c : nat) (T : Ty K) (l : option label) : option state :=
-  let go y u B := if is_kept st y && negb (is_in y (tm_vars u)) then Some (remove st c y u B) else None in
-  match l, T with
-  | None, _ => Some (leave st c T)
-  | Some (gone true), eqv B u (var y) => go y u B
-  | Some (gone false), eqv B (var y) u => go y u B
-  | _, _ => None end.
-Fixpoint run (D : Ctx K) (ls : labels) : option state := match D with
-  | empty => Some {| kept := []; image := sub_empty |}
-  | extend D A => do st <- run D ls; take_entry st (len D) (subst_ty A (image st)) (label_at ls (len D)) end.
-(* Γ₀, κ over Γ₀, and the levels in Δ of the variables that are left *)
-Definition contract (D : Ctx K) (ls : labels) : option (Ctx K * Sub K * Sub K) :=
-  do st <- run D ls;
-  let new := arguments (map (fun i => var (place i (kept st))) (seq 0 (len D))) in
-  Some (context (map (fun e => subst_ty (snd e) new) (kept st)), compose (image st) new, arguments (map (fun e => var (fst e)) (kept st))).
-
-(* Labels that contract every cell that can be contracted. A term displays its
-   labels, so the rule does not depend on how they are found. *)
-Definition choose (st : state) (c : nat) (T : Ty K) : option label := match T with
-  | eqv B a b => let ok y u := match y with var i => is_kept st i && negb (is_in i (tm_vars u)) | _ => false end in
-      let at_ y := match y with var i => place i (kept st) | _ => 0 end in
-      if ok b a && negb (ok a b && Nat.ltb (at_ b) (at_ a)) then Some (gone true) else if ok a b then Some (gone false) else None
+(* refl_u at the type B, for the cells that are contracted, and the cells to
+   contract. While contracting, variables keep their levels in Δ, and a
+   substitution s from Δ to its own variables is κ so far. A variable is left
+   when s sends it to itself. *)
+Context (refl_ : Ty K -> Tm K -> Tm K) (chosen : nat -> bool).
+Definition is_left (s : Sub K) x : bool := match sub_lookup s x with var y => Nat.eqb y x | _ => false end.
+Definition to_go (D : Ctx K) (s : Sub K) c : bool := chosen c && (is_left s c && match lookup D c with Some (eqv _ _ _) => true | _ => false end).
+(* The first of the cells of the highest dimension *)
+Fixpoint highest (D : Ctx K) (cs : list nat) : option nat := match cs with [] => None
+  | c :: cs => match highest D cs with Some d => if Nat.ltb (level D c) (level D d) then Some d else Some c | None => Some c end end.
+Definition next (D : Ctx K) (s : Sub K) : option nat := highest D (filter (to_go D s) (seq 0 (len D))).
+(* The end y that goes, and the other one. Of two variables it is the later one,
+   but not a cell that is still to be contracted, if the other is none. *)
+Definition gone_end (a b : Tm K) : option (nat * Tm K) := match a, b with
+  | var x, var y => if (if Bool.eqb (chosen x) (chosen y) then Nat.ltb x y else chosen x) then Some (y, a) else Some (x, b)
+  | _, var y => Some (y, a) | var x, _ => Some (x, b) | _, _ => None end.
+(* The step y := u, c := refl_u *)
+Definition step (n y c : nat) (B : Ty K) (u : Tm K) : Sub K := put n y c u (refl_ (subst_ty B (set_var n y u)) u).
+Definition take (D : Ctx K) (s : Sub K) (c : nat) : option (Sub K) := match subst_ty (entry D c) s with
+  | eqv B a b => do e <- gone_end a b; let '(y, u) := e in
+      if is_in y (tm_vars u) || is_in c (ty_vars (eqv B a b)) then None else Some (compose s (step (len D) y c B u))
   | _ => None end.
-Fixpoint plan (D : Ctx K) : option (state * labels) := match D with
-  | empty => Some ({| kept := []; image := sub_empty |}, [])
-  | extend D A => do r <- plan D; let '(st, ls) := r in let c := len D in let T := subst_ty A (image st) in let l := choose st c T in
-      do st <- take_entry st c T l; Some (st, match l with Some l => ls ++ [(c, l)] | None => ls end) end.
-Definition labels_for (D : Ctx K) : labels := match plan D with Some (_, ls) => ls | None => [] end.
-Definition coherence (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := let ls := labels_for D in
-  match contract D ls with Some (G0, k, keep) => former (cell plain_name) (index D ls A G0 (subst_ty A k) keep) s | None => coh empty star s end.
+Fixpoint reduce (fuel : nat) (D : Ctx K) (s : Sub K) : option (Sub K) := match next D s with
+  | None => Some s
+  | Some c => match fuel with 0 => None | S fuel => do s <- take D s c; reduce fuel D s end end.
+(* The variables that are left, in the order of Δ. If that is no context, the
+   premise on κ refuses it, and Δ can be listed in another order. *)
+Definition left_over (D : Ctx K) (s : Sub K) : list nat := filter (is_left s) (seq 0 (len D)).
+(* Γ₀, κ over Γ₀, and the levels in Δ of the variables that are left *)
+Definition contract (D : Ctx K) : option (Ctx K * Sub K * Sub K) := do s <- reduce (len D) D (ids (len D));
+  let xs := left_over D s in let k := compose s (arguments (map (fun i => var (index_in i xs)) (seq 0 (len D)))) in
+  Some (context (map (fun x => subst_ty (entry D x) k) xs), k, arguments (map var xs)).
 End Steps.
+Definition all (c : nat) : bool := true.
+Definition marked (ls : labels) (c : nat) : bool := match label_at ls c with Some gone => true | _ => false end.
+Definition coherence (refl_ : Ty K -> Tm K -> Tm K) (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := match contract refl_ all D with
+  | Some (G0, k, keep) => former (cell plain_name) (index D A G0 (subst_ty A k) keep) s | None => coh empty star s end.
 (* refl_u is the coherence u ≡ u over the generic cell of the shape of B. The
    contraction of that context needs refl one dimension down. *)
 Fixpoint refl_at (n : nat) (B : Ty K) (u : Tm K) : Tm K := match n with 0 => var 0 | S n =>
@@ -119,7 +121,6 @@ Definition arrow_of (B : Ty K) (a b c : Tm K) : Tm K := let G := generic B in le
 
 (* The variables that are left are [l] in the order of Δ and [keep] in the order
    of Γ₀. [reordering] renames the first list to positions in the second. *)
-Fixpoint index_in (y : nat) (l : list nat) : nat := match l with [] => 0 | x :: l => if Nat.eqb x y then 0 else S (index_in y l) end.
 Definition reordering (l keep : Sub K) : Sub K := arguments (map (fun y => var (index_in y (sub_vars keep))) (sub_vars l)).
 Definition reordered (l keep : Sub K) : bool :=
   eq_sub keep (arguments (map var (sub_vars keep))) && (Nat.eqb (sub_len l) (sub_len keep) && forallb (fun y => is_in y (sub_vars keep)) (sub_vars l)).
@@ -143,10 +144,10 @@ Fixpoint mixed_ty (A : Ty K) : bool := match A with
 Fixpoint mixed_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => mixed_ctx G && mixed_ty A end.
 
 (* The first form with the entries that are left listed in a given order *)
-Definition coh_in (order : list nat) (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := let ls := labels_for refl_ D in match contraction D ls with
+Definition coh_in (order : list nat) (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := match contraction all D with
   | Some (G, k, l) => let keep := arguments (map var order) in let new := reordering l keep in
       let entry y := match lookup G (index_in y (sub_vars l)) with Some T => subst_ty T new | None => star end in
-      former (cell plain_name) (index D ls A (context (map entry order)) (subst_ty A (compose k new)) keep) s
+      former (cell plain_name) (index D A (context (map entry order)) (subst_ty A (compose k new)) keep) s
   | None => coh empty star s end.
 
 (* The CaTT term whose value the side condition reads: a coherence over Δ is the
@@ -189,11 +190,11 @@ Definition via_ix D ls A G0 P B b r : Data K := d_ctx D ls (d_ty A (d_ctx G0 [] 
    [coh_rows] is the globular one. *)
 Definition globular_accept (G0 : Ctx K) (A0 : Ty K) : bool := pure_ctx G0 && (is_pasting G0 && side G0 A0).
 Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : Data K) : option (row K) := match k, ix with
-  | plain_name, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))) => do c <- contraction D ls; let '(G, k, l) := c in
+  | plain_name, d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))) => do c <- contraction all D; let '(G, k, l) := c in
       let k := compose k (reordering l keep) in
       if reordered l keep && (Nat.eqb (len G0) (sub_len keep) && (eq_ty (subst_ty A k) A0 && (mixed_ctx_with extra D && (mixed_ctx_with extra G0 && (mixed_ty_with extra A && accept G0 A0))))) then
         Some {| premises := [is_sub G0 k D]; arity := D; result := A |} else None
-  | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction D ls; let '(G, k, _) := c in
+  | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction (marked ls) D; let '(G, k, _) := c in
       if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (of_cells A && (negb (eq_ty A star) && is_pattern P b))) then
         let given := [is_ty D A; is_sub G0 k D; is_sub G0 r P; is_tm P b B] in
         Some (if co then {| premises := given; arity := G0; result := eqv (subst_ty A k) (former (cell (via_name false)) ix k) (subst_tm b r) |}
@@ -215,9 +216,9 @@ Proof. induction A; cbn; rewrite ?IHA, ?(proj1 mixed_none); reflexivity. Qed.
 Lemma mixed_none_ctx G : mixed_ctx_with (fun _ => false) G = mixed_ctx G.
 Proof. induction G; cbn; rewrite ?IHG, ?mixed_none_ty; reflexivity. Qed.
 Definition coh_rows := coh_rows_with (fun _ => false) globular_accept.
-(* A term of the second form. The pattern is coh_{Θ,A₀}, the labels are given. *)
-Definition via (co : bool) (D : Ctx K) (ls : labels) (A : Ty K) (P : Ctx K) (B : Ty K) (r s : Sub K) : Tm K := match contraction D ls with
-  | Some (G0, _, _) => former (cell (via_name co)) (via_ix D ls A G0 P B (coh_ P B (ids (len P))) r) s | None => var 0 end.
+(* A term of the second form. The pattern is coh_{Θ,A₀}, the marks are given. *)
+Definition via (co : bool) (D : Ctx K) (ls : labels) (A : Ty K) (P : Ctx K) (B : Ty K) (r s : Sub K) : Tm K := match contraction (marked ls) D with
+  | Some (G0, _, _) => former (cell (via_name co)) (via_ix D ls A G0 P B (coh_ P B (ids (len P))) r) s | None => coh empty star s end.
 Definition eqv_of (B : Ty K) (s : Sub K) : Tm K := former (cell (eqv_name false)) (cell_ix B) s.
 Definition eqv_arrow (B : Ty K) (s : Sub K) : Tm K := former (cell (eqv_name true)) (cell_ix B) s.
 End Contract.

@@ -78,7 +78,7 @@ Lemma rows_defined c ix : term_rows K D (cell c) ix = coh_rows cell (same_name K
 Proof.
   cbn [term_rows with_definitions same_name]. destruct (defs (cell c)) as [d|] eqn:here; [|reflexivity].
   assert (some : { ix' & { r | term_rows K T (cell c) ix' = Some r } }) by exact (every_name c).
-  destruct some as [ix' [r found]]. rewrite (apart _ _ _ found) in here. discriminate.
+  destruct some as [ix' [r found]]. rewrite (proj1 apart _ _ _ found) in here. discriminate.
 Qed.
 Theorem defined_induction P B a A : Typing.ok_ctx K D P -> of_cells B = true -> Typing.ok_ty K D P B -> Typing.ok_tm K D P a B -> of_cells A = true -> is_star A = false -> Typing.ok_ty K D (motive_ctx P B a) A ->
   forall G s d b c, Typing.ok_sub K D G s P -> Typing.ok_tm K D G d (subst_ty (at_refl cell P B a A) s) -> Typing.ok_tm K D G b (subst_ty B s) -> Typing.ok_tm K D G c (eqv (subst_ty B s) (subst_tm a s) b) ->

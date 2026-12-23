@@ -3,7 +3,7 @@
    multimap"), at the dimension Core/Multimap.v covers.
 
    A planar context may now have ≡-entries between multimaps. The rule
-   contracts them by step (E) with Core/Contract.v's [contract], at the labels the term displays, and decides
+   contracts them by step (E) with Core/Contract.v's [contract], and decides
    the bare planar side condition [slot_side] of Core/Multimap.v on the
    contracted context Γ₀ and the moved type A[κ].
    - Before contraction D and A must be built from the heads of §8.1 only,
@@ -34,12 +34,12 @@ Section Planar.
 Context {K : Type} (mm : mm_name -> K) (view : K -> option mm_name).
 
 (* The rule's own head, at a context, a type and a substitution *)
-Definition pcoh (D : Ctx K) (ls : labels) (A : Ty K) (s : Sub K) : Tm K := former (mm slot_coh) (d_ctx D ls (d_ty A d_nil)) s.
+Definition pcoh (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := former (mm slot_coh) (d_ctx D [] (d_ty A d_nil)) s.
 (* refl_u at a multimap type B: the planar coherence u ≡ u over the generic
    cell of B, whose context has no ≡-entry *)
 Definition prefl (B : Ty K) (u : Tm K) : Tm K := let n := len (poles B) in
-  pcoh (extend (poles B) (generic B)) [] (eqv (generic B) (var n) (var n)) (sub_extend (boundary B) u).
-Definition pcontract := contract prefl.
+  pcoh (extend (poles B) (generic B)) (eqv (generic B) (var n) (var n)) (sub_extend (boundary B) u).
+Definition pcontract := contract prefl all.
 
 (* (P4): no ≡ between objects *)
 Definition no_object_eqv (D : Ctx K) : bool :=
@@ -52,9 +52,9 @@ Definition pc_ty (A : Ty K) : bool := match A with
   | eqv B t u => mm_ty view B && (mm_tm view t && mm_tm view u) | _ => mm_ty view A end.
 Fixpoint pc_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => pc_ctx G && pc_ty A end.
 
-Definition planar_accept (D : Ctx K) (ls : labels) (A : Ty K) : bool :=
+Definition planar_accept (D : Ctx K) (A : Ty K) : bool :=
   pc_ctx D && pc_ty A && no_object_eqv D &&
-  match pcontract D ls with
+  match pcontract D with
   | Some (D0, kappa, _) =>
       match subst_ty A kappa with
       | arr B s t => slot_side view D0 (arr B s t)
@@ -63,10 +63,10 @@ Definition planar_accept (D : Ctx K) (ls : labels) (A : Ty K) : bool :=
   | None => false end.
 
 Definition planar_rows (p : mm_name) (ix : Data K) : option (row K) := match p, ix with
-  | slot_coh, d_ctx D ls (d_ty A d_nil) =>
-      match pcontract D ls with
+  | slot_coh, d_ctx D [] (d_ty A d_nil) =>
+      match pcontract D with
       | Some (D0, kappa, _) =>
-          if planar_accept D ls A then Some {| premises := [is_ty D A; is_sub D0 kappa D]; arity := D; result := A |} else None
+          if planar_accept D A then Some {| premises := [is_ty D A; is_sub D0 kappa D]; arity := D; result := A |} else None
       | None => None end
   | _, _ => mm_rows mm view p ix end.
 End Planar.
@@ -76,10 +76,10 @@ Section Typed.
 Context {K : Type} (T : table K) (mm : mm_name -> K) (view : K -> option mm_name).
 Hypothesis has_planar : forall p ix, term_rows K T (mm p) ix = planar_rows mm view p ix.
 
-Theorem planar_ok G D ls A D0 kappa keep (s : Sub K) : planar_accept mm view D ls A = true ->
-  pcontract mm D ls = Some (D0, kappa, keep) -> ok_ctx K T D -> ok_ty K T D A ->
+Theorem planar_ok G D A D0 kappa keep (s : Sub K) : planar_accept mm view D A = true ->
+  pcontract mm D = Some (D0, kappa, keep) -> ok_ctx K T D -> ok_ty K T D A ->
   ok_ctx K T D0 -> ok_sub K T D0 kappa D -> ok_sub K T G s D ->
-  ok_tm K T G (pcoh mm D ls A s) (subst_ty A s).
+  ok_tm K T G (pcoh mm D A s) (subst_ty A s).
 Proof.
   intros side contracted wf ty wf0 kap args. unfold pcoh.
   eapply (by_row T G _ _ {| premises := [is_ty D A; is_sub D0 kappa D]; arity := D; result := A |});

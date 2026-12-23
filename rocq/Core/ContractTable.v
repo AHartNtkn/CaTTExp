@@ -34,7 +34,7 @@ Definition is_rule (k : named N) : bool := match k with rule _ => true | defined
 
 (* The rule has a row, refl of an object, so no definition has its name. *)
 Lemma some_row : { ix & { r | term_rows (named N) kernel_table (rule plain_name) ix = Some r } }.
-Proof. exists (index (extend empty star) [] (eqv star (var 0) (var 0)) (extend empty star) (eqv star (var 0) (var 0)) (sub_extend sub_empty (var 0))). eexists. reflexivity. Qed.
+Proof. exists (index (extend empty star) (eqv star (var 0) (var 0)) (extend empty star) (eqv star (var 0) (var 0)) (sub_extend sub_empty (var 0))). eexists. reflexivity. Qed.
 Theorem kernel_table_natural : natural kernel_table.
 Proof.
   constructor.
@@ -42,7 +42,8 @@ Proof.
     apply (coh_natural rule same_named same_named_refl same_named_sound globular_accept (unfold kernel_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions kernel_table defs).
     + intros c' ix0 ix' r' here. exact (separate_itself kernel_table defs (rule c') ix0 ix' r' apart here).
     + intros k iy n A e. discriminate.
-    + intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (apart _ _ _ here).
+    + intros k ix0 iy n t. now apply unfold_solid_image.
+    + intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
     + exact found.
     + exact all.
   - intros defs apart k ix r found. discriminate.

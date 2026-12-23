@@ -54,14 +54,15 @@ Proof. apply ok_unique. Qed.
 Definition family_natural (k : head N) : Type := forall defs, separate kernel defs -> forall ix r, kernel_rows k ix = Some r -> ok_all (head N) (with_definitions kernel defs) (given r) ->
   kernel_rows k (map_data (unfold kernel defs) ix) = Some (map_row (unfold kernel defs) r).
 Lemma some_row : { ix & { r | term_rows (head N) kernel (rule plain_name) ix = Some r } }.
-Proof. exists (index (extend empty star) [] (eqv star (var 0) (var 0)) (extend empty star) (eqv star (var 0) (var 0)) (sub_extend sub_empty (var 0))). eexists. reflexivity. Qed.
+Proof. exists (index (extend empty star) (eqv star (var 0) (var 0)) (extend empty star) (eqv star (var 0) (var 0)) (sub_extend sub_empty (var 0))). eexists. reflexivity. Qed.
 Lemma rule_natural c : family_natural (rule c).
 Proof.
   intros defs apart ix r found all. cbn [kernel_rows] in *.
   apply (coh_natural rule same_head same_head_refl same_head_sound globular_accept (unfold kernel defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions kernel defs).
   - intros c' ix0 ix' r' here. exact (separate_itself kernel defs (rule c') ix0 ix' r' apart here).
   - intros k iy n A e. discriminate.
-  - intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (apart _ _ _ here).
+  - intros k ix0 iy n t. now apply unfold_solid_image.
+  - intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
   - exact found.
   - exact all.
 Qed.

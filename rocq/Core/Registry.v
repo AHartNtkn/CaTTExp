@@ -54,13 +54,14 @@ Fixpoint fresh_all n (es : list (K * definition)) : bool := match es with
   | [] => true | (l, d) :: es => fresh_entry n d && fresh_all n es end.
 Inductive ok_list : list (K * definition) -> Type :=
 | ok_no_definitions : ok_list []
-| ok_definition n d es : ok_list es -> reserved n = false -> fresh_entry n d = true -> fresh_all n es = true ->
+| ok_definition n d es : ok_list es -> reserved n = false -> is_var (def_body d) = false -> fresh_entry n d = true -> fresh_all n es = true ->
     ok_tm K (with_definitions base (registered es)) (def_arity d) (def_body d) (def_result d) -> ok_list ((n, d) :: es).
 
 Lemma registered_apart es : ok_list es -> separate base (registered es).
 Proof.
-  induction 1 as [|n d es all IH free f1 f2 typed]; intros k ix r found; [reflexivity|]. cbn [registered].
-  destruct (same k n) eqn:e; [|exact (IH k ix r found)]. apply (same_name_sound K base) in e. subst. now rewrite unreserved in found.
+  induction 1 as [|n d es all IH free body f1 f2 typed]; [now split|]. split; cbn [registered].
+  - intros k ix r found. destruct (same k n) eqn:e; [|exact (proj1 IH k ix r found)]. apply (same_name_sound K base) in e. subst. now rewrite unreserved in found.
+  - intros k e. destruct (same k n); [|apply (proj2 IH)]. intros [= <-]. cbn [def_body]. now apply unfold_solid.
 Qed.
 Lemma more n d es e : fresh_entry n e = true ->
   entry_ok base (registered es) e -> entry_ok base (registered ((n, d) :: es)) e.
@@ -80,7 +81,7 @@ Proof.
 Qed.
 Theorem registered_ok es : ok_list es -> forall k e, registered es k = Some e -> entry_ok base (registered es) e.
 Proof.
-  induction 1 as [|n d es all IH free f1 f2 typed]; [discriminate|]. intros k e here. cbn [registered] in here.
+  induction 1 as [|n d es all IH free body_ f1 f2 typed]; [discriminate|]. intros k e here. cbn [registered] in here.
   destruct (same k n) eqn:is_n.
   - injection here as <-. unfold entry_ok. cbn [def_arity def_result def_body].
     pose proof (unfold_tm_ok base nat_ (registered es) (registered_apart es all) IH _ _ _ typed) as body.
@@ -101,13 +102,13 @@ Proof. intros all. exact (unfold_tm_ok base nat_ (registered es) (registered_apa
 (* The checker *)
 Fixpoint check_list fuel (es : list (K * definition)) : bool := match es with
   | [] => true
-  | (n, d) :: es => check_list fuel es && (negb (reserved n) && (fresh_entry n d && (fresh_all n es &&
+  | (n, d) :: es => check_list fuel es && (negb (reserved n || is_var (def_body d)) && (fresh_entry n d && (fresh_all n es &&
       checks K (with_definitions base (registered es)) fuel (def_arity d) (def_body d) (def_result d)))) end.
 Theorem check_list_sound fuel es : check_list fuel es = true -> ok_list es.
 Proof.
   induction es as [|[n d] es IH]; [constructor|]. cbn [check_list]. intros all.
   apply andb_true_iff in all as [a all]. apply andb_true_iff in all as [b all]. apply andb_true_iff in all as [c all]. apply andb_true_iff in all as [e f].
-  apply negb_true_iff in b.
+  apply negb_true_iff, orb_false_iff in b as [b1 b2].
   constructor; auto. exact (snd (checks_sound _ _ _ _ _ _ f)).
 Qed.
 End Registry.

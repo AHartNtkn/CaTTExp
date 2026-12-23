@@ -1,6 +1,6 @@
 # Coherences over Δ and A only: the contraction is a judgment, found without search
 
-*Status, 2026-12-23. By "Move the formalization to Rocq". §2 is proved in Rocq (`contraction_unique`, `rocq/Core/ContractOrder.v`). §3–§5 are proofs on paper, not checked by anyone else yet. The Rocq version is the next step (`port-scope.md`, N15).*
+*Status, 2026-12-23. By "Move the formalization to Rocq". §2 and §3 are proved in Rocq (`contraction_unique` in `rocq/Core/ContractOrder.v`, `never_stuck` in `Eliminate.v`, `accepts_iff` in `ContractComplete.v`), and the kernel's rule is the one of §1, with the difference that §5 states. §4 and §5 are proofs on paper, read independently ([check](reviews/contraction-without-display-check-2026-12-23.md)).*
 
 ## 1. The rule
 
@@ -49,7 +49,7 @@ Without "the highest dimension" this is false. In x, y, p : x ≡ y, q : x ≡ y
 
 *Going down.* When no cell of dimension n is left in s, let m be a cell of dimension n that κ contracts. By joining in s, m ~ e through cells that s contracted, which κ solves. A variable that is left is excluded, since it would be a cell of dimension n. If e is a cell that s contracted, it has the type of m, so s solves m too. If e is not a variable, then κ(e) = κ(m) is a refl, so e itself has the head refl. A typed term of type a ≡ b with this head is refl_a, with a and b literally equal. So s(m) = s(e) = refl, and s solves m. ∎
 
-So a checker needs no search and no labels. The number of steps is at most the number of cells of type ≡ in Δ.
+In Rocq the invariant needs less than "the highest dimension": at each step, no cell between cells of the type of c is left (`ready`). So a checker needs no search and no labels. The number of steps is at most the number of cells of type ≡ in Δ.
 
 ## 4. The order of Γ₀
 
@@ -59,15 +59,9 @@ The variables that are left have at most one listing that is a pasting context (
 
 > **Proposition.** Let Δ be a context, κ an elimination that contracts it, and let the entries x : D(x)[κ], for the variables x that are left, form a pasting context Γ₀. Then κ is a substitution from Γ₀ to Δ.
 
-*Proof.* See [the check](reviews/contraction-without-display-check-2026-12-23.md) §1: by induction on the steps, every state s is a substitution Γ_s ⊢ s : Δ for some listing Γ_s of the variables that are left. A step y ← c with other end u first moves the variables of u, with those of their types, in front of y. The proof below was the first attempt, and its measure is not complete.
+*Proof.* See [the check](reviews/contraction-without-display-check-2026-12-23.md) §1: by induction on the steps, every state s is a substitution Γ_s ⊢ s : Δ for some listing Γ_s of the variables that are left. A step y ← c with other end u first moves the variables of u, with those of their types, in front of y. ∎
 
-*Proof.* Order the variables of Δ by elimination. The value of an end y ← c is κ(t), for t the other end of c or, along ~, a term that y is joined to, and a variable in the value of an end is left or removed at a later step. So the relation "y is removed by a cell whose other end contains x" has no cycle. By induction along it, κ(x) has the type D(x)[κ].
-
-- If x is left, this is the definition of Γ₀.
-- If x is contracted, x : a ≡_B b, then κ(x) = refl(κ(a)). It has the type a[κ] ≡ a[κ] if a[κ] has the type B[κ].
-- If x is joined to a term e that is not a variable, then e has the type D(x) over Δ, literally, and κ(x) = e[κ]. A term keeps its type under a substitution that is typed on the variables that occur in the term.
-
-∎ *(In the second case, a may have variables that are declared before x and removed later. The order to use is the one in which κ is computed, not the order of Δ. The Rocq proof has to give one measure for all three cases. This is the least finished step of this note.)*
+**In Rocq** the rule still has the premise that κ is a substitution, so it does not rest on this proposition. Its index also stores Γ₀, A[κ] and the order of Γ₀, because a term is read by recursion on its index. All three are computed from Δ and A and compared, and an accepted index is determined by Δ and A (`contraction_unique`). What an order of steps leaves is a set of variables that depends on the order, but only by the names of the variables in Δ: Γ₀ and κ are the same (`same_left`).
 
 ## 6. What follows
 
@@ -77,6 +71,6 @@ The variables that are left have at most one listing that is a pasting context (
 
 | Open | Owner |
 |---|---|
-| §3, §4, §5 in Rocq, then the row with the index (Δ, A), and D and the examples on it | "Move the formalization to Rocq" |
+| §5 in Rocq, and then the row without its premise on κ | "Move the formalization to Rocq" |
 | An independent reading of §3 and §5 | **done**: §3 correct, §5 true with a shorter proof by induction on the steps, also for planar contexts ([check](reviews/contraction-without-display-check-2026-12-23.md)) |
 | The planar version | "Settle chapter 8's multimap judgment" |

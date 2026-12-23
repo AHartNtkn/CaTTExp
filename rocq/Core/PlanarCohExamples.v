@@ -18,8 +18,7 @@ Definition sl (ts : list (Tm K)) : Sub K := fold_left (@sub_extend K) ts sub_emp
 Definition lst vs : Tm K := objlist (fun p => p) vs.
 Definition hom vs z : Ty K := arr star (lst vs) (var z).
 Definition psub a b c ts : Tm K := former (mm_psub a b c) d_nil (sl ts).
-(* The labels: every cell that can be contracted, as Core/Contract.v chooses them *)
-Definition slot (P : Ctx K) (A : Ty K) : Tm K := former slot_coh (d_ctx P (labels_for (prefl (fun p => p)) P) (d_ty A d_nil)) (ids (len P)).
+Definition slot (P : Ctx K) (A : Ty K) : Tm K := former slot_coh (d_ctx P [] (d_ty A d_nil)) (ids (len P)).
 
 (* x y z = 0 1 2, f : x → y (3), g : y → z (4), h : x → z (5) *)
 Definition base : Ctx K := extend (extend (extend (stars 3) (hom [0] 1)) (hom [1] 2)) (hom [0] 2).
@@ -94,11 +93,11 @@ Definition D' : Ctx K := extend (extend fg loop) (eqv loop u (var 5)).
 Example dropped_end_control : ctx_ok D' = true.
 Proof. vm_compute. reflexivity. Qed.
 Example dropped_end_slot_side :
-  match pcontract (fun p => p) D' (labels_for (prefl (fun p => p)) D') with
+  match pcontract (fun p => p) D' with
   | Some (D0, kappa, _) => slot_side Some D0 (subst_ty loop kappa)
   | None => false end = true.
 Proof. vm_compute. reflexivity. Qed.
-Example dropped_end_refused : planar_accept (fun p => p) Some D' (labels_for (prefl (fun p => p)) D') loop = false.
+Example dropped_end_refused : planar_accept (fun p => p) Some D' loop = false.
 Proof. vm_compute. reflexivity. Qed.
 Example dropped_end_untyped : typed D' (slot D' loop) = None.
 Proof. vm_compute. reflexivity. Qed.

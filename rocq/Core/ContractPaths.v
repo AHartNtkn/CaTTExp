@@ -3,7 +3,7 @@
    identity, so CaTT's condition accepts the cell between them. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax GraySupport GraySupportFacts GrayDual.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractDualSide Core.ContractDualImages Core.ContractDuality.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractDualSide Core.ContractDualImages Core.ContractDuality.
 Import ListNotations.
 Local Notation E := Empty_set.
 

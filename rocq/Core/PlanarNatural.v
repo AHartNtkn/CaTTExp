@@ -15,16 +15,16 @@ Hypothesis apart : separate planar_table defs.
 Local Abbreviation m := (unfold planar_table defs).
 
 Lemma list_free n : defs (mmh (mm_list n)) = None.
-Proof. exact (apart (mmh (mm_list n)) d_nil _ eq_refl). Qed.
+Proof. exact (proj1 apart (mmh (mm_list n)) d_nil _ eq_refl). Qed.
 Lemma psub_free a b c : defs (mmh (mm_psub a b c)) = None.
-Proof. exact (apart (mmh (mm_psub a b c)) d_nil _ eq_refl). Qed.
+Proof. exact (proj1 apart (mmh (mm_psub a b c)) d_nil _ eq_refl). Qed.
 
 (* A head with a row at d_nil is mapped to itself *)
 Lemma map_head k r s : term_rows K planar_table k d_nil = Some r -> sub_len s = len (arity r) ->
   map_tm m (former k d_nil s) = former k d_nil (map_sub m s).
 Proof.
   intros found length. change (map_tm m (former k d_nil s)) with (put_tm (tm_image m k d_nil d_nil) (map_sub m s)).
-  cbn [tm_image unfold]. rewrite (apart k d_nil r found). unfold itself. rewrite found. cbn [option_map put_tm].
+  cbn [tm_image unfold]. rewrite (proj1 apart k d_nil r found). unfold itself. rewrite found. cbn [option_map put_tm].
   rewrite map_sub_len, length, Nat.eqb_refl. cbn [andb tm_in]. rewrite ids_in by lia. cbn [subst_tm].
   rewrite <- length, <- (map_sub_len m s). now rewrite compose_ids.
 Qed.
@@ -50,7 +50,7 @@ Proof. destruct k as [[|[]|[]]|[n|a b c|]]; cbn; rewrite ?Nat.eqb_refl; reflexiv
 (* The rule has a row, so no definition has the name of the plain coherence *)
 Lemma some_row : { ix & { r | term_rows K planar_table (rule plain_name) ix = Some r } }.
 Proof.
-  exists (index (extend empty star) [] (eqv star (var 0) (var 0)) (extend empty star) (eqv star (var 0) (var 0)) (sub_extend sub_empty (var 0))).
+  exists (index (extend empty star) (eqv star (var 0) (var 0)) (extend empty star) (eqv star (var 0) (var 0)) (sub_extend sub_empty (var 0))).
   eexists. vm_compute. reflexivity.
 Qed.
 
@@ -63,7 +63,8 @@ Proof.
         with (T := with_definitions planar_table defs).
       * intros c' ix0 ix' r' here. exact (separate_itself planar_table defs (rule c') ix0 ix' r' apart here).
       * intros k iy n A e. discriminate.
-      * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (apart _ _ _ here).
+      * intros k ix0 iy n t. now apply unfold_solid_image.
+      * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
       * intros k ix' r' s e here length.
         assert (base : term_rows K planar_table k ix' = Some r').
         { destruct k as [c'|[n|a b c'|]]; try discriminate; cbn [term_rows with_definitions] in here;

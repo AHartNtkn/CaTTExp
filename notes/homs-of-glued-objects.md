@@ -111,7 +111,8 @@ It holds with parameters, x and y given as maps from any W. So R → A ×_Q A is
 1. Glue along an arrow by an arbitrary map, with P any object and not only a groupoid (3.4, 3.5).
 2. Glue along a cell of type ≡ by an equivalence (3.1).
 3. Maps of fibrations glue in the same way, up to cells of type ≡. Theorem 2 uses this for each F.
-4. All of it with parameters.
+4. In a glued fibration, the lifts of the squares of P ⊗ I are the comparison cells of the datum. "Commutes with φ up to ≡" is then the same as "preserves lifts". This is a clause of (DESC-lax) for cells, or it follows if the lift given by α is cocartesian (`alpha-lift-cocartesian.md`).
+5. All of it with parameters.
 
 It does not ask for the total object of a glued family, except in the row on pullback-stability.
 

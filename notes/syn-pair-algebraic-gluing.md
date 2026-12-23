@@ -153,6 +153,8 @@ So Σ_{R_i} at a tuple is a combined-form coherence-case head. The N-cells are i
 
 ## 9. After the check: the probe part of clause 1, stated and attacked (2026-12-23)
 
+> **Second reading (2026-12-23, `reviews/syn-pair-lemma-p-second-reading-2026-12-23.md`): Lemma P is not proved yet.** With all terms as site maps it contains C5⁺ at free objects. With the listed formers only, the comparison cells lie outside the class. The statement needed is Lemma P_𝒞 there.
+
 **Accepted.** I reached the same obstruction independently while expanding §4. Every strict operation the syntax has is meta-substitution. Composition of multimaps, the slot action and p are term formers or BREP-derived terms, and their laws are cells (standard 5). So a map out of the Day product of the nerves, which must be strictly natural in the shapes, cannot be written in the syntax as §5 item 1 says. Its coherent form needs E_D's multimaps out of probe lists to compose coherently. **Lemma L therefore rests on the probe part of clause 1.** It is not free.
 
 **Fixes C1–C3.**

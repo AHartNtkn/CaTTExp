@@ -110,6 +110,10 @@ Definition contract (D : Ctx K) : option (Ctx K * Sub K * Sub K) := do s <- redu
 End Steps.
 Definition all (c : nat) : bool := true.
 Definition marked (ls : labels) (c : nat) : bool := existsb (Nat.eqb c) ls.
+(* The set C of the general form, as a list: increasing, and only of entries of type
+   ≡. So a set has one list. *)
+Definition eqv_entry (D : Ctx K) (c : nat) : bool := match lookup D c with Some (eqv _ _ _) => true | _ => false end.
+Definition listed (D : Ctx K) (ls : labels) : bool := labels_eqb ls (filter (fun c => marked ls c && eqv_entry D c) (seq 0 (len D))).
 (* Γ₀ in its order: that of Δ, unless what is left is a pasting context in another
    order, which PasteOrder.v computes. Then it is that one. So Δ determines the order.
    [reordering] renames the variables that are left, from their order in Δ (l) to that in Γ₀ (keep). *)
@@ -201,9 +205,8 @@ Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k
   | plain_name, d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))) => do c <- full_contraction D; let '(G, k, l) := c in
       if eq_sub keep l && (eq_ctx G G0 && (eq_ty (subst_ty A k) A0 && (mixed_ctx_with extra D && (mixed_ctx_with extra G0 && (mixed_ty_with extra A && accept G0 A0))))) then
         Some {| premises := [is_sub G0 k D]; arity := D; result := A |} else None
-  (* J is given for cells in the last gap only (S127 in notes/open-issues.md) *)
   | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction (marked ls) D; let '(G, k, _) := c in
-      if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (negb (eq_ty A star) && (last_gaps A && is_pattern P b))) then
+      if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (negb (eq_ty A star) && (listed D ls && is_pattern P b))) then
         let given := [is_ty D A; is_sub G0 k D; is_sub G0 r P; is_tm P b B] in
         Some (if co then {| premises := given; arity := G0; result := eqv (subst_ty A k) (former (cell (via_name false)) ix k) (subst_tm b r) |}
               else {| premises := given; arity := D; result := A |}) else None

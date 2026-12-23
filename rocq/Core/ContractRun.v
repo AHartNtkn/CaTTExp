@@ -110,3 +110,27 @@ Proof. intros c p. unfold coh_, coherence. change (option_map arranged _) with (
 Lemma full_impure (D : Ctx K) G k l : contraction cell all D = Some (G, k, l) -> pure_ctx G = false -> full_contraction cell D = Some (G, k, l).
 Proof. intros c p. unfold full_contraction. rewrite c. cbn [option_map]. unfold arranged. now rewrite p, orb_true_r. Qed.
 End Full.
+
+(* The set C of the general form, as a list ([listed] of Core/Contract.v) *)
+Lemma labels_eqb_refl ls : labels_eqb ls ls = true.
+Proof. induction ls as [|i ls IH]; cbn; [reflexivity|]. now rewrite Nat.eqb_refl. Qed.
+Lemma filter_one c n : c < n -> filter (Nat.eqb c) (seq 0 n) = [c].
+Proof.
+  intros lt. replace n with (c + S (n - S c)) by lia. rewrite seq_app, filter_app. cbn [plus seq filter]. rewrite Nat.eqb_refl.
+  assert (no : forall l, ~ In c l -> filter (Nat.eqb c) l = []).
+  { induction l as [|x l IH]; [reflexivity|]. intros h. cbn [filter]. destruct (Nat.eqb_spec c x) as [->|_]; [destruct h; now left|]. apply IH. intros i. apply h. now right. }
+  rewrite !no; [reflexivity|rewrite in_seq; lia..].
+Qed.
+Lemma listed_one {K} (D : Ctx K) c B a b : lookup D c = Some (eqv B a b) -> listed D [c] = true.
+Proof.
+  intros at_. unfold listed. rewrite (filter_ext_in _ (Nat.eqb c)); [rewrite filter_one by (now apply lookup_below in at_); apply labels_eqb_refl|].
+  intros x _. cbn [marked existsb]. rewrite orb_false_r, (Nat.eqb_sym x c). destruct (Nat.eqb_spec c x) as [<-|]; [|reflexivity]. unfold eqv_entry. now rewrite at_.
+Qed.
+Lemma listed_same {K K'} (D : Ctx K) (D' : Ctx K') ls : len D = len D' -> (forall c, eqv_entry D c = eqv_entry D' c) -> listed D ls = listed D' ls.
+Proof. intros L same. unfold listed. rewrite L. f_equal. apply filter_ext. intros c. now rewrite same. Qed.
+(* The list is determined by the set of its entries *)
+Lemma listed_set {K} (D : Ctx K) xs ys : listed D xs = true -> listed D ys = true -> (forall c, In c xs <-> In c ys) -> xs = ys.
+Proof.
+  intros h1 h2 same. apply labels_eqb_sound in h1, h2. rewrite h1, h2. apply filter_ext. intros c. f_equal.
+  apply eq_true_iff_eq. unfold marked. rewrite !existsb_exists. split; intros [d [h e]]; exists d; (split; [now apply same|exact e]).
+Qed.

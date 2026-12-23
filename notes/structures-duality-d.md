@@ -44,10 +44,19 @@ So the images exist, with exactly the types that `others` asks for. Each one is 
 2. Write (cong) and its transport as rows `via_name` of the kernel's table, and check them in Rocq. **Done:** `Core/FormerAlongEqv.v`. (cong) is one `via_name` coherence, for a former of an object (`cong_ok`) and of a map (`congG_ok`). The transport needs no row of its own: it is the term composed with (cong), or with (cong) whiskered, by coherences of the first form, whose arguments contain F[f], F[f′] and (cong). It is checked for the types F[s] ≡ y (`tr_eqv_ok`), F[s] → y (`tr_arr_ok`) and a cell G[s] ; g ≡ h between maps (`tr_cell_ok`). Each has a test that the untransported type is refused.
 3. The images of the lift cell, (unit), (unit-β), (nat) and (nat-β): the former at the dual index, with the inverse coherence (item 1), `mv` along the joining cells (item 2), and the transport of step 2 (item 3). **Checked at an example** (`Core/StructuresDualExamples.v`): the first structure of (P, X, z : P → X, s : X → X). There D is given these images:
    - (form), (gen) and (lift) go to themselves;
-   - (nat) goes to itself with each component turned back;
+   - (nat) and (unit) go to themselves with each component turned back;
    - a lift cell goes to itself turned.
 
-   At z the turned cell has the dual type (`lc2_dual`). At s it does not (`lc3_turned_wrong`): its type has (nat) at the component of z, which D turns twice. Composed with (nat) moved along turn(turn(c)) ≡ c, it has the dual type (`lc3_dual`). That cell, `twice`, is a term of the kernel (`Core/TurnTwice.v`), by induction on c from the β-cell of turn. At this example, item 3 of §2 needs no new rule: (cong) and `twice` are both derived. Left: the images in general, where a component's type may itself have (nat) at turned components, so the turning back needs the same repair, by induction on the operations; (unit) and (nat) themselves; and the proof of `others`.
+   At z the turned cell has the dual type (`lc2_dual`). At s it does not (`lc3_turned_wrong`): its type has (nat) at the component of z, which D turns twice. Composed with (nat) moved along turn(turn(c)) ≡ c, it has the dual type (`lc3_dual`). That cell, `twice`, is a term of the kernel (`Core/TurnTwice.v`), by induction on c from the β-cell of turn. At this example, item 3 of §2 needs no new rule: (cong) and `twice` are both derived. (nat) and (unit) also check there (`nat_dual`, `unit_dual`). Their images are the former at the dual index with each component turned back, where the ends of each turn are read after the earlier arguments have been turned. That reading is what makes (unit) work: in its arity the component at s has (nat) at the component at z in its type.
+
+   So at this example the recipe is:
+   - a former goes to itself at the dual index, with its components turned back;
+   - when its result is a cell of type ≡, that cell is turned and then moved, by (cong), along the cells that join each twice-turned component to the original one.
+
+   Left:
+   - (unit-β) and (nat-β). Their results have the (unit) or (nat) former at lift cells, and the image of the lift cell at s is not a turned cell, because it carries its own move. The cell that joins the component back is then expected to be dependent: its type depends on the earlier component's move, so one (cong) along several cells has to contract them in order. This is not checked yet.
+   - The images in general, by induction on the operations.
+   - The proof of `others` for them.
 4. The mirror waits for cells that record their gap (S127).
 
 If they don't check, the duality holds only up to ≡ of types, and the kernel is not closed under D syntactically. That would be a finding about the rows of `Structures.v`, which fix one orientation of each component.

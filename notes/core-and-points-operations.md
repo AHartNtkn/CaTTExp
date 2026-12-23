@@ -210,7 +210,7 @@ One rule covers them: *an entry may have as its source a construction S(W) that 
 
 *Examples.* |W| has one operation W → X and the datum. A × W is given by m with source A ⊗ W, and cells. A ⊔ W is not linear, since the source of A → X does not contain W or X.
 
-*As a judgment.* Clauses 1 and 2 are a condition on occurrences, like the variable conditions of CaTT: in the source of every entry, W or X occurs exactly once, as an input or as the base-changed factor of ×_G. Clause 3 is best read as the type of the sort: X : ⋆, or X : ⋆_k for "`grpd_k` objects". Then the rule is: *sorts have type ⋆ or ⋆_k, and every entry is linear.* All five constructions of the table pass.
+*As a judgment.* Clauses 1 and 2 are a condition on occurrences, like the variable conditions of CaTT: in the source of every entry, W or X occurs exactly once, as an input or as the base-changed factor of ×_G. Clause 3 is best read as the type of the sort: X : ⋆, or X : ⋆_k for "`grpd_k` objects". Then the rule is: *sorts have type ⋆ or ⋆_k, and every entry is linear.* All five constructions of the table pass. (The end of this section replaces ⋆_k by ordinary entries.)
 
 > **Proposition: clause 3 cannot be avoided.** No signature with clauses 1 and 2 only has μΔ(W) ≃ |W| over W, for every W.
 
@@ -221,6 +221,30 @@ One rule covers them: *an entry may have as its source a construction S(W) that 
 If η is an operation W → X, it is interpreted by h. So if μΔ(W) ≃ |W|, every h : W → Y extends along W → |W|. For W = Y = I and h = 1 the walking arrow would be a retract of |I|, which is a groupoid. That is false. ∎ In general η is a term W → μΔ(W) built from the operations, and the same interpretation sends it to h.
 
 So the groupoid sort is a real second ingredient. The wanted results that need it are "the core is a groupoid" and what rests on it, such as "ℕ is a groupoid" and (gen). The other four constructions need only ⋆.
+
+### Is the groupoid sort a mark? The same with ordinary entries
+
+*2026-12-23, argument level, unchecked. A question of the coordinator.*
+
+**No sort ⋆_k and no mark is needed.** "X is a groupoid" can be two ordinary entries over the generic arrow of X:
+
+    (f : x → y in X) ⊢ c_f : x ≡ y,        (f : x → y in X) ⊢ r_f : |c_f| ≡ f.
+
+In words: every arrow of X is a cell of type ≡. As maps, c : [I, X] → [I, X]^≡, where [I, X]^≡ is the object of cells x ≡ y in X, a limit, and r says that c is a section of the map that forgets ≡. For level k use the generic k-cell. So
+
+> |W| := μ( X;  η : W → X;  c;  r )
+
+is an ordinary initial model. Nothing is assigned to X from outside, and to use the entries is to apply c and r. From here on, clause 3 means these two entries.
+
+**What does not go away.** They have the source [I, X]. That is an ordinary source for a signature, but it is not linear. So the condition for cone entries still has a second clause, and here is exactly why.
+
+1. *Linear entries are not enough:* the proposition above.
+2. *Sources [I, X] cannot be allowed in general.* Take one entry (f : x → y in X) ⊢ b_f : y → x, with no law, and S(W) := μ(X; η; b). The walking composite [2] is the pushout of two arrows. S([2]) has a new arrow b_{gf} for the composite. In the pushout of S(I) and S(I) as plain objects, no such arrow is there. So S does not preserve this pushout, and there is no object that represents maps S(W) → Y.
+3. *What makes c, r different:* they are unique. An inverse of g f must be the composite of the inverses. So the structure on a glued object is determined by the pieces, and it exists there. This is the closure of groupoids under colimits.
+
+**Is this closure a theorem?** Inside the kernel, yes, from the core: let Q be a colimit of groupoids X_i. Each X_i → Q factors through Core(Q), compatibly, since ι is monic. So 1_Q factors through Core(Q), Q is a retract of a groupoid, and it is a groupoid. But this uses Core, so it uses the clause. In the other direction, Core(Y) exists for all Y exactly when |–| preserves colimits. So the clause and the closure are the same statement, and the clause cannot be proved from the linear part. That is the price of having cores at all: this clause, or the limit through Y ⊗ I with (susp).
+
+**The condition, final form.** *Every entry of S(W) is linear, except that S(W) may ask that every k-cell of X is a cell of type ≡.* The wanted result behind the exception is that the objects of Y form a groupoid Core(Y).
 
 **Correction to §2A, item 2.** A datum on both sides, [I, C] and I\C, gives Lemma A1 for the two outer positions of an arrow. It does not visibly give the inner position, cells of the form Z ⊗ I ⊗ W → C, since Z\C is again only known to be a groupoid on one side. What is needed there is D¹ ⊗ U ≃ D¹ × U for a groupoid U. Through the core this says that Core([I, T]) → Core(I\T) is an equivalence for every T: the arrows of T, as a groupoid, are the same from either side. Owner: "Verify the repaired inner interchange proof".
 

@@ -126,3 +126,15 @@ The first pass above read §2C before three parts were added. This addendum chec
 - The equaliser argument is unchanged in the new version, and it still rests on "Y → [I, Y] is monic". The sentence "every arrow of |W| is a degenerate one" is still there and still wrong as written.
 - With C3's computation and that lemma, the argument is right.
 - Since everything in §2C runs through mono, **that lemma is the one input that decides whether §2C is free of (susp) and (gen).**
+
+**A6. The final form: inversions over a pasting context, and the spec draft.**
+- *The loop counterexample is correct.* It names the right second condition: every k-cell of a colimit is a composite of k-cells of the pieces, and a loop is not a composite of loops.
+- *The claim "for a pasting context the entry says exactly that every k-cell of X is invertible" holds for CaTT pasting contexts,* with one step to make explicit.
+  - "Put the given cell in one place of t and identities elsewhere" is a map K → Dᵏ that sends one k-generator of t to the top cell and collapses every other generator to an identity. Then t ↦ the top cell, up to unit coherences.
+  - For globular pasting contexts this collapse exists, because sources and targets are variables.
+  - A non-identity k-cell t contains a k-generator, since its top chain is non-zero. The converse holds because t is a k-cell.
+  - *For the Gray shapes of 𝔉,* such as I ⊗ I, the collapse must send a boundary that is a sum of generators to a single generator. I checked that it exists for I ⊗ I, by sending one summand of each side to the boundary arrow and the others to identities. For general Steiner pasting contexts it should be stated as a lemma, or the clause restricted to globular K.
+  - That the cells above k are then invertible too is A2's argument, at level k.
+- *The spec draft is right,* with two additions:
+  - The "Derived" line rests on the lemma of C3/A5, that Y → [I, Y] is monic. Cite it once it is proved.
+  - An inversion is an entry of type ≡ in a signature. That is the conflict of C5 with the condition of `invertible-cells-by-coherence.md`. The spec text should say which signatures may have such entries: inversions, and cells r : u ≡ v between maps out of a linear L.

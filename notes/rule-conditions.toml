@@ -106,7 +106,7 @@ conditions = [
 
 [[rule]]
 name = "relative grpd_k on cells"
-read = "03b5097f987f"
+read = "5a91bb86c2d2"
 proof = "notes/object-marks-as-data.md"
 proves = "**rel(p; e) is derived** [argued]:"
 where = ["If p : S → T has a relative `grpd_k` datum"]
@@ -163,34 +163,34 @@ conditions = [
 
 [[rule]]
 name = "OP"
-read = "85164edc4de2"
+read = "09cf1b10092d"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**(OP).** By naturality of s along !"
 conditions = [
-  { proof = "Let M = lim M_a. As T is `lim`", rule = "(OP)     S acc,  T lim,  d♭ : S[t] → T[t] over Γ" },
+  { proof = "Let M = lim M_a. As T is `lim`", rule = "(OP)     S, T lim,       d♭ : S[t] → T[t] over Γ" },
   { proof = "t_Δ, d♭ and their marks are terms and judgments over Γ", rule = "d♭ : S[t] → T[t] over Γ" },
 ]
 
 [[rule]]
 name = "CELL"
-read = "80a240247d7f"
+read = "4fabfe7ac81d"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**(CELL).** The same, with S ⊗ Dᵏ relative to S ⊗ ∂Dᵏ."
 conditions = [
-  { proof = "As T is `lim`", rule = "(CELL)   S acc,  T lim," },
+  { proof = "As T is `lim`", rule = "(CELL)   S, T lim," },
   { proof = "t_Δ, d♭ and their marks are terms and judgments over Γ", rule = "β♭ : u[t] ⇒ v[t] over Γ" },
 ]
 
 [[rule]]
 name = "labels on entries"
-read = "056cfc1ddd68"
+read = "c8e466d25039"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**(M1), marks that are factorisations.**"
-where = ["| `inv` or `ps` on a (CELL) | none |", "| `mix(P\\|Q)` on a multimap (OP) | none |", "| `linv_p` on a sort over B |", "| `grpd_k` on a unary (OP) p : S → T |"]
+where = ["| `inv` or `ps` on a (CELL) | none |", "| `mix(P\\|Q)` on a multimap (OP) | none |"]
 conditions = [
   { proof = "since A → ⊤ is not `inv` unless A is contractible", rule = "So d : S → T may be labelled `inv` over T[t] = ⊤ only if S[t] → ⊤ is invertible.", in = "spec/09-ordinary-math.md" },
   { proof = "and at t because d♭ is marked", rule = "An entry may carry a label only if its base part does" },
-  { proof = "**(M2), `inv` on an operation.** S and T are `lim`", rule = "| `inv` on a unary (OP) | S `lim` |" },
+  { proof = "**(M2), `inv` on an operation.** S and T are `lim`", rule = "(OP)     S, T lim," },
   { proof = "a sort inside A or d has no polarity", in = "notes/ind-without-marks.md", rule = "Index contexts and positive contexts have no variables of type ≡" },
   { proof = "μ(X, d : A ≡ X, e : B ≡ X) would give A ≡ B for all A and B", in = "notes/reviews/kernel-without-marks-degenerate-instances-2026-12-23.md", rule = "Index contexts and positive contexts have no variables of type ≡" },
   { proof = "The relative `grpd_k` is orthogonality to Dᵐ → Dᵐ⁻¹ for m ≥ k.", rule = "| `grpd_k` or `⋆^{≤n}` on a sort over B | none; read relative to B; stands for entries |" },
@@ -198,9 +198,9 @@ conditions = [
 
 [[rule]]
 name = "relative grpd_k and object data of X"
-read = "b932b4855805"
+read = "d0ba3ba9591e"
 proof = "spec/09-ordinary-math.md"
-proves = "A map p : S → T has a relative `grpd_k` datum when it is declared with one"
+proves = "A map p : S → T has a relative `grpd_k` datum when it is the structure map of a sort that carries it"
 where = ["`grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is."]
 conditions = [
   { proof = "| absolute `grpd` or `trunc` on X over B | the mark is relative |", rule = "X itself, and μΔ, carry an object datum m only when X is unbased or its base carries m.", in = "notes/reviews/signatures-by-construction-2026-12-22.md" },
@@ -498,18 +498,18 @@ conditions = [
 
 [[rule]]
 name = "BREP-label"
-read = "c3b341329aa1"
+read = "11ddb89de571"
 proof = "notes/generic-model-labels.md"
 proves = "This is **(BREP-label)**, a derived rule."
 conditions = [
   { proof = "Let r be a labelled entry of a positive context Δ.", rule = "r a labelled entry of Δ" },
   { proof = "because an entry carries a label only if its base part does", rule = "An entry may carry a label only if its base part does" },
-  { proof = "with S `lim`.** Let e be an inverse of d over Γ, Δ", rule = "| `inv` on a unary (OP) | S `lim` |" },
+  { proof = "with S `lim`.** Let e be an inverse of d over Γ, Δ", rule = "(OP)     S, T lim," },
 ]
 
 [[rule]]
 name = "INIT-lax"
-read = "fd0bddc3886c"
+read = "e9645f1ccbab"
 proof = "notes/marked-init.md"
 proves = "**Theorem L [proved here, sketch;"
 where = ["**The directed universal property of μΔ.**"]
@@ -518,7 +518,6 @@ conditions = [
   { proof = "every operation whose source mentions X has a right-strong source (X, X-free, ×, F ⊗ X, pseudo limits, colimits) and a right-strong target (X, ⊤, pseudo limits)", rule = "each operation whose source mentions X has a right-strong source and target" },
   { proof = "or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects)", rule = "or is a cell labelled `inv` between right-strong objects (its boundary maps passing only through right-strong objects)" },
   { proof = "every sort w involves has the datum `grpd_1` (an ∞-groupoid; over bases with that datum, or as vertical cells over a fixed base)", rule = "has only sorts with `grpd_1` (over bases that have it, or with the cells read as vertical over a fixed base)", in = "spec/09-ordinary-math.md" },
-  { proof = "not the entries of `linv_p`, p ≥ 2", omitted = "The sheet names the two marks whose entries are allowed, and `linv_p` is not one of them.", in = "spec/09-ordinary-math.md" },
 ]
 
 [[rule]]

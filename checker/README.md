@@ -18,8 +18,8 @@ cargo build --release
 ./target/release/kcheck --pseudo-default FILE            # unmarked cells ps, diagram arrows inv (Q3.1 M2 / Q6.3 B, simulated)
 ./target/release/kcheck --section-all FILE               # sections give every item all assumptions
 ./target/release/kcheck --raw-print FILE                 # errors print elaborated heads in full (no folding)
-./target/release/kcheck --unseal FILE                    # unfold every sealed head and re-check (S76)
-./target/release/kcheck --seal-all FILE                  # seal every typed let at once (where do proofs use unfoldings?)
+./target/release/kcheck --unfold-opaque FILE                    # unfold every opaque head and re-check (S76)
+./target/release/kcheck --opaque-all FILE                  # make every typed let opaque at once (where do proofs use unfoldings?)
 ./target/release/kcheck --hole-sweep FILE                # replace each derivable cell by a hole, one at a time (S73(a))
 ./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
@@ -65,6 +65,12 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   premises, (SUB-mark) at θ ▹ ι, and (SUB-grpd); `Sub{ L ; tail }` is the
   core (grpd 1). Not in this slice: ⟨–⟩ on cells above dimension 2, SUB's
   higher clause, ε on cells, a tail above level 1.
+  **Derived η (S83, K27):** the kernel terms are `lift(F; u; u′; α) : u ⇒ u′`
+  for any parallel maps u, u′ into F and α : ι·u ⇒ ι·u′ (FULL-lift; SUB-lift
+  as SUB-cons), and its comparison `liftE(F; u; u′; α) : ι·lift ⇛ α` (inv).
+  `etaf(F; f)` elaborates to lift(⟨f;ι⟩, f, ε_{f;ι}), `uni(F; α)` on a cell to
+  lift(⟨h⟩, ⟨h′⟩, ε_h ; α ; inv_l(ε_{h′})), and `epsinv`, `etafinv` to (DES)'s
+  `inv_l`. There is no primitive η or inverse.
 - **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
   cancellation cells `inv_lam`, `inv_rho`. No equations.
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
@@ -86,17 +92,24 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   `eta`/`eta'`, `cone`/`cone'` (strong model morphisms: one structure cell
   per entry of Δ, a 3-cell at a cell variable), `LamC`. Object marks: (T-lim) for limits (every atom but `linv p`),
   (O-init) and (T-init) for initial models.
+- **BREP: derived η (S83, K27).** `LamCU(B; u; u′; m…) : u ⇒ u′`, Λ on cells
+  between any parallel maps into B (limits: one component per entry, the
+  arrow components κ_u,g ; (m_a ▹ θ_g) ⇛ m_b ; κ_u′,g; initial models: one
+  body under the binder), with its comparison `betaCU(B; u; u′; m…; g | σ)`
+  (inv). `eta(B; f)` elaborates to LamCU(Λ(π∘f), f; β…), and `etaTri(B; f; g | σ)`
+  is its triangle. `beta'`, `betaC'`, `eta'`, `cone'` elaborate to (DES)'s
+  `inv_l` of the forward cell: the kernel has no primitive inverse.
 - **Sharing.** Terms, types, contexts, heads and diagrams are hash-consed;
   syntactic equality is node identity. Definitions (`let`) are kernel-level
   shared nodes: a definition applied to its own parameters is the stored node,
   and parameters are canonical variables, so a chain of lemmas costs its DAG
   size, not its tree size (`notes/kernel-checker.md` §3).
 
-- **Sealed definitions (S76, `notes/opaque-definitions.md`).** `seal S` …
+- **Opaque definitions (S76, `notes/opaque-definitions.md`).** `opaque S` …
   `end S`: the typed `let`s of the block are transparent inside it and
-  become sealed heads at `end S` (term node `Opq`). A sealed head is typed
+  become opaque heads at `end S` (term node `Opq`). An opaque head is typed
   by its interface (rule (op)) and carries the marks its body had
-  ((opq-mark)); the body is never read. `--unseal` unfolds every sealed
+  ((opq-mark)); the body is never read. `--unfold-opaque` unfolds every opaque
   head in each check and re-checks it (`19-opaque`, `20-opaque-refactor`).
 
 - **T₁ (coherence insertion, untrusted producer).** With the line
@@ -137,7 +150,7 @@ let swap (A B : *) : prod(A, B) -> prod(B, A) := Lam(prod(B, A); prod(A, B); pi(
 check "label" (x : *)^{grpd 1} (f : x -> x)^inv : TYPE := TERM
 fail "label" ... := TERM        -- must be rejected
 fail coh name ... : TYPE        -- a head that must be rejected
-seal S                          -- typed lets until `end S` are sealed there
+opaque S                          -- typed lets until `end S` become opaque there
 end S
 ```
 
@@ -190,7 +203,7 @@ end S
   `12-nat-insert`, which is `05-nat` without its hand-written coherences),
   binary trees (`13-trees`), 2-dimensional limit diagrams
   (`14-diagrams`) multimaps (`15-multimaps`), descent (`16-desc`) and the
-  surface producers (`17-producers`: holes, `match`, `fam`), truncation as data (`18-trunc-defined`, S74(a)), sealed definitions (`19-opaque`, and `20-opaque-refactor`, the same client over a second implementation of addition; shared files in `vignettes/opaque/`) and directed rewriting (`21-rewrite`), each with negative controls
+  surface producers (`17-producers`: holes, `match`, `fam`), truncation as data (`18-trunc-defined`, S74(a)), opaque definitions (`19-opaque`, and `20-opaque-refactor`, the same client over a second implementation of addition; shared files in `vignettes/opaque/`) and directed rewriting (`21-rewrite`), each with negative controls
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
 - `agda/`: the Agda library for the generated cross-check module.

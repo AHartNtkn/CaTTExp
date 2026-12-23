@@ -7,6 +7,14 @@ use crate::pasting;
 use crate::syntax::*;
 use std::collections::HashMap;
 
+/// A planar tree of the free planar multicategory on a bare context: a
+/// node variable over its children, or an input object.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum STree {
+    Leaf(TmId),
+    Node(TmId, Vec<STree>),
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct HeadInfo {
     pub coh_case: bool,
@@ -75,6 +83,13 @@ pub struct Checker {
     /// C with grpd_{max(n+1,1)} and the filler variable fill_C (plus ctr_C at
     /// n = −2): C ↦ (n, fill_C, ctr_C)
     pub trunc_fill: HashMap<VarId, (i32, TmId, Option<TmId>)>,
+    /// S74(c′): registered cumulativity lemmas (`-- kcheck: trunc-cum NAME`):
+    /// level d ↦ (C, fill at d, body : fill at d + 1), a checked let whose
+    /// only parameters are C (marked at most grpd_{max(d+1,1)}) and fill_C
+    pub trunc_cum: HashMap<i32, (VarId, VarId, TmId)>,
+    /// (SLOT-coh) heads accepted so far (`notes/slot-coherence.md`): they may
+    /// occur in the types of further (SLOT-coh) heads
+    pub slot_heads: std::collections::HashSet<HeadId>,
     /// the converse: fill_C or ctr_C ↦ (C, n, is ctr)
     pub fill_of: HashMap<VarId, (VarId, i32, bool)>,
     /// the truncation witnesses in the last checked item's term, by
@@ -109,6 +124,8 @@ impl Checker {
             nf_memo: HashMap::new(),
             fill_stats: Default::default(),
             trunc_fill: HashMap::new(),
+            trunc_cum: HashMap::new(),
+            slot_heads: std::collections::HashSet::new(),
             fill_of: HashMap::new(),
             last_trw: [0; 6],
         };
@@ -127,6 +144,12 @@ impl Checker {
         let a = self.st.lvl(2 * k - 2);
         let b = self.st.lvl(2 * k - 1);
         self.st.arr(lower, a, b)
+    }
+    pub fn kcell_ty_pub(&mut self, k: u32) -> TyId {
+        self.kcell_ty(k)
+    }
+    pub fn sphere_pub(&mut self, k: u32) -> Vec<Entry> {
+        self.sphere(k)
     }
     fn sphere(&mut self, k: u32) -> Vec<Entry> {
         let mut es = vec![];
@@ -429,6 +452,8 @@ impl Checker {
                 Cmp::Uni => "uni".into(),
                 Cmp::Eps(i) => if i { "eps'".into() } else { "eps".into() },
                 Cmp::Eta(i) => if i { "eta_f'".into() } else { "eta_f".into() },
+                Cmp::Lift => "lift".into(),
+                Cmp::LiftE => "liftE".into(),
             };
             out.push_str(&name);
             out.push('(');
@@ -486,6 +511,11 @@ impl Checker {
                         out.push(')');
                     }
                 }
+            }
+            Tm::Ev(x, k, _) => {
+                out.push_str("by(");
+                self.pp_into(*x, out, depth + 1);
+                out.push_str(&format!("; {:?})", k).to_lowercase());
             }
             Tm::Var(v) => out.push_str(&self.st.vars[*v as usize].name),
             Tm::Lvl(i) => out.push_str(&format!("#{}", i)),
@@ -548,6 +578,8 @@ impl Checker {
             }
             Tm::Cone(b, i, _, _, _, _) => out.push_str(&format!("cone{}(B{})", if *i { "'" } else { "" }, b)),
             Tm::LamC(b, _, _) => out.push_str(&format!("LamC(B{})", b)),
+            Tm::LamCU(b, _, _, _) => out.push_str(&format!("LamCU(B{})", b)),
+            Tm::BetaCU(b, _, _, _, _, _) => out.push_str(&format!("betaCU(B{})", b)),
             Tm::Opq(o, a) => {
                 let d = &self.st.opqs[*o as usize];
                 out.push_str(&d.name);
@@ -1092,6 +1124,9 @@ impl Checker {
             return Ok(*i);
         }
         let hd = self.st.heads.get(h).clone();
+        if self.slot_shaped(h) {
+            return self.check_slot_head(h);
+        }
         pasting::is_pasting(&self.st, hd.ctx).map_err(|e| format!("not a pasting context: {}", e))?;
         let es = self.st.ctxs.get(hd.ctx).clone();
         for e in &es {
@@ -1143,6 +1178,237 @@ impl Checker {
                 ))
             }
         }
+    }
+
+    // ---------------------------------------------------------------
+    // (SLOT-coh): coherence of planar substitution (notes/slot-coherence.md
+    // §2.1–2.2, the bare form; the cell form §2.3 is not here).
+
+    /// A head goes to (SLOT-coh) when its context has a multimap node or its
+    /// type mentions planar substitution or a list object.
+    fn slot_shaped(&mut self, h: HeadId) -> bool {
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        if es.iter().any(|e| matches!(self.op_parts(e.ty), Some((ins, _)) if ins.len() != 1)) {
+            return true;
+        }
+        let mut seen = std::collections::HashSet::new();
+        self.ty_mentions_mm(hd.ty, &mut seen)
+    }
+
+    fn ty_mentions_mm(&self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+        match self.st.tyd(a).clone() {
+            Ty::Star => false,
+            Ty::Multi(..) => true,
+            Ty::Arr(b, s, t) => self.ty_mentions_mm(b, seen) || self.tm_mentions_mm(s, seen) || self.tm_mentions_mm(t, seen),
+        }
+    }
+
+    fn tm_mentions_mm(&self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+        if !seen.insert(t) {
+            return false;
+        }
+        match self.st.tmd(t).clone() {
+            Tm::MM(Mm::Comp, _) | Tm::MM(Mm::Lst, _) => true,
+            Tm::MM(_, a) | Tm::Coh(_, a) => a.iter().any(|x| self.tm_mentions_mm(*x, seen)),
+            _ => false,
+        }
+    }
+
+    /// The bare (SLOT-coh) side condition: Π is a bare planar pasting
+    /// context (objects, and nodes (x₁, …, xₙ ▸ y) between earlier objects),
+    /// unmarked; the type is a cell type of dimension ≥ 2 built from Π's
+    /// variables, list objects, planar substitution, CaTT coherences and
+    /// accepted (SLOT-coh) heads; and the two lowest maps have the same
+    /// image in the free strict monoidal category on Π (a planar forest)
+    /// and each uses every variable of Π.
+    fn check_slot_head(&mut self, h: HeadId) -> R<HeadInfo> {
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        for (i, e) in es.iter().enumerate() {
+            if !e.marks.is_empty() {
+                return Err("(SLOT-coh): a marked entry (a bare planar context has no marks)".into());
+            }
+            if self.st.tyv(e.ty) == Ty::Star {
+                continue;
+            }
+            let Some((ins, out)) = self.op_parts(e.ty) else {
+                return Err(format!("(SLOT-coh): entry {} is a cell; a bare planar pasting context has objects and nodes only (the cell form, §2.3, is not in this slice)", i + 1));
+            };
+            for x in ins.iter().chain(std::iter::once(&out)) {
+                match self.st.tmd(*x) {
+                    Tm::Lvl(j) if (*j as usize) < i && self.st.tyv(es[*j as usize].ty) == Ty::Star => {}
+                    _ => return Err(format!("(SLOT-coh): node {} must go between earlier object entries", i + 1)),
+                }
+            }
+        }
+        let gens = self.head_gens(h);
+        let ty = self.st.inst_ty(hd.ty, &gens);
+        self.check_ty(ty)?;
+        // allowed heads only
+        let mut seen = std::collections::HashSet::new();
+        self.slot_allowed_ty(ty, &mut seen)?;
+        // the lowest maps
+        let mut a = ty;
+        let (s0, u0) = loop {
+            match self.st.tyv(a) {
+                Ty::Arr(b, s, u) => {
+                    if self.op_parts(b).is_some() && self.st.tyv(b) != Ty::Star {
+                        break (s, u);
+                    }
+                    if self.st.tyv(b) == Ty::Star {
+                        return Err("(SLOT-coh): the type must be a cell type of dimension ≥ 2".into());
+                    }
+                    a = b;
+                }
+                _ => return Err("(SLOT-coh): the type must be a cell type of dimension ≥ 2".into()),
+            }
+        };
+        let fs = self.slot_img(s0)?;
+        let fu = self.slot_img(u0)?;
+        if fs != fu {
+            return Err(format!(
+                "side condition fails for (SLOT-coh): {} and {} have different images in the free planar multicategory on the context",
+                self.pp(s0),
+                self.pp(u0)
+            ));
+        }
+        for (t, f) in [(s0, &fs), (u0, &fu)] {
+            let mut used = std::collections::HashSet::new();
+            Self::forest_vars(f, &mut used);
+            let tt = self.infer(t)?;
+            if let Some((ins, out)) = self.op_parts(tt) {
+                used.extend(ins);
+                used.insert(out);
+            }
+            // a node uses the objects of its type
+            for &g in &gens {
+                if used.contains(&g) {
+                    let tg = self.infer(g)?;
+                    if tg != self.st.star {
+                        if let Some((ins, out)) = self.op_parts(tg) {
+                            used.extend(ins);
+                            used.insert(out);
+                        }
+                    }
+                }
+            }
+            for &g in &gens {
+                if !used.contains(&g) {
+                    return Err(format!("side condition fails for (SLOT-coh): {} does not use the variable {}", self.pp(t), self.pp(g)));
+                }
+            }
+        }
+        self.cnt.heads_checked += 1;
+        let info = HeadInfo { coh_case: true };
+        self.heads.insert(h, info);
+        self.slot_heads.insert(h);
+        Ok(info)
+    }
+
+    fn slot_allowed_ty(&mut self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
+        match self.st.tyd(a).clone() {
+            Ty::Star | Ty::Multi(..) => Ok(()),
+            Ty::Arr(b, s, t) => {
+                self.slot_allowed_ty(b, seen)?;
+                self.slot_allowed_tm(s, seen)?;
+                self.slot_allowed_tm(t, seen)
+            }
+        }
+    }
+
+    fn slot_allowed_tm(&mut self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
+        if !seen.insert(t) {
+            return Ok(());
+        }
+        match self.st.tmd(t).clone() {
+            Tm::Var(_) | Tm::Lvl(_) => Ok(()),
+            Tm::MM(Mm::Comp, a) | Tm::MM(Mm::Lst, a) => a.iter().try_for_each(|x| self.slot_allowed_tm(*x, seen)),
+            Tm::Coh(h2, a) => {
+                if !(self.slot_heads.contains(&h2) || self.pure_head(h2)) {
+                    return Err(format!("(SLOT-coh): the head of {} is not one the former knows (only CaTT coherences, planar substitution, list objects and (SLOT-coh) heads)", self.pp(t)));
+                }
+                a.iter().try_for_each(|x| self.slot_allowed_tm(*x, seen))
+            }
+            _ => Err(format!("(SLOT-coh): {} is not one of the former's terms (only CaTT coherences, planar substitution, list objects and (SLOT-coh) heads)", self.pp(t))),
+        }
+    }
+
+    fn forest_vars(f: &[STree], out: &mut std::collections::HashSet<TmId>) {
+        for t in f {
+            match t {
+                STree::Leaf(x) => {
+                    out.insert(*x);
+                }
+                STree::Node(v, ch) => {
+                    out.insert(*v);
+                    Self::forest_vars(ch, out);
+                }
+            }
+        }
+    }
+
+    /// The image of a map term over a bare planar context in the free
+    /// strict monoidal category on its nodes: a planar forest, one tree
+    /// per output, leaves the inputs in order.
+    fn slot_img(&mut self, t: TmId) -> R<Vec<STree>> {
+        let ty = self.infer(t)?;
+        match self.st.tmd(t).clone() {
+            Tm::Var(_) => {
+                let (ins, _) = self.op_parts(ty).ok_or("(SLOT-coh): a cell where a map is expected")?;
+                Ok(vec![STree::Node(t, ins.into_iter().map(STree::Leaf).collect())])
+            }
+            Tm::MM(Mm::Comp, a) => {
+                let f = self.slot_img(a[0])?;
+                let mut gs = vec![];
+                for &g in &a[1..] {
+                    gs.extend(self.slot_img(g)?);
+                }
+                Self::forest_subst(f, gs)
+            }
+            Tm::Coh(h, args) => {
+                let hd = self.st.heads.get(h).clone();
+                if !matches!(self.st.tyv(hd.ty), Ty::Arr(b, _, _) if b == self.st.star) {
+                    return Err("(SLOT-coh): a cell where a map is expected".into());
+                }
+                let es = self.st.ctxs.get(hd.ctx).clone();
+                if es.iter().all(|e| self.st.tyv(e.ty) == Ty::Star) {
+                    // the identity on an object
+                    return Ok(vec![STree::Leaf(*args.last().ok_or("(SLOT-coh): an empty coherence")?)]);
+                }
+                // a one-dimensional coherence is over a chain: the composite
+                // of its arrows in order
+                let mut acc: Option<Vec<STree>> = None;
+                for (i, e) in es.iter().enumerate() {
+                    if self.st.tyv(e.ty) == Ty::Star {
+                        continue;
+                    }
+                    let fi = self.slot_img(args[i])?;
+                    acc = Some(match acc {
+                        None => fi,
+                        Some(prev) => Self::forest_subst(fi, prev)?,
+                    });
+                }
+                acc.ok_or_else(|| "(SLOT-coh): an empty composite".into())
+            }
+            _ => Err(format!("(SLOT-coh): {} has no image in the free planar multicategory", self.pp(t))),
+        }
+    }
+
+    /// f's leaves, in order, replaced by the trees of gs.
+    fn forest_subst(f: Vec<STree>, gs: Vec<STree>) -> R<Vec<STree>> {
+        fn go(t: STree, gs: &mut std::vec::IntoIter<STree>) -> R<STree> {
+            match t {
+                STree::Leaf(_) => gs.next().ok_or_else(|| "(SLOT-coh): arity mismatch in a composite".to_string()),
+                STree::Node(v, ch) => Ok(STree::Node(v, ch.into_iter().map(|c| go(c, gs)).collect::<R<_>>()?)),
+            }
+        }
+        let mut it = gs.into_iter();
+        let out = f.into_iter().map(|t| go(t, &mut it)).collect::<R<Vec<_>>>()?;
+        if it.next().is_some() {
+            return Err("(SLOT-coh): arity mismatch in a composite".into());
+        }
+        Ok(out)
     }
 
     fn pure_tm(&self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> bool {
@@ -1243,8 +1509,9 @@ impl Checker {
             return Err(format!("substitution has {} terms, context has {} entries", sig.len(), es.len()));
         }
         let names = self.st.ctx_names.get(&c).cloned().unwrap_or_default();
+        let ssig: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
         for (i, e) in es.iter().enumerate() {
-            let exp = self.st.inst_ty(e.ty, sig);
+            let exp = self.st.inst_ty(e.ty, &ssig);
             let got = self.infer(sig[i])?;
             let nm = names.get(i).cloned().unwrap_or(format!("#{}", i));
             if got != exp {
@@ -1306,7 +1573,12 @@ impl Checker {
                 self.check_head(h)?;
                 let hd = self.st.heads.get(h).clone();
                 self.check_sub(hd.ctx, &sig, true)?;
-                Ok(self.st.inst_ty(hd.ty, &sig))
+                let ss: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
+                Ok(self.st.inst_ty(hd.ty, &ss))
+            }
+            Tm::Ev(x, k, a) => self.check_ev(x, k, &a),
+            Tm::Beta(_, true, ..) | Tm::BetaC(_, true, ..) | Tm::BetaCL(_, true, ..) | Tm::Cone(_, true, ..) => {
+                Err("the primitive inverses β⁻, cone⁻ are not kernel rules (S83): use (DES)'s inv_l".into())
             }
             Tm::Des(k, x) => {
                 let tx = self.infer(x)?;
@@ -1338,12 +1610,13 @@ impl Checker {
             }
             Tm::MM(k, a) => self.infer_mm(k, &a),
             Tm::Cm(k, a, b) => self.infer_cm(k, &a, b),
-            // (opq): a sealed definition is an operation head over its
+            // (opq): a opaque definition is an operation head over its
             // closed context; its body is never consulted here
             Tm::Opq(o, sig) => {
                 let d = self.st.opqs[o as usize].clone();
                 self.check_sub(d.ctx, &sig, true)?;
-                Ok(self.st.inst_ty(d.ty, &sig))
+                let ss: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
+                Ok(self.st.inst_ty(d.ty, &ss))
             }
             Tm::Pi(b, m, g) => {
                 self.check_brep(b)?;
@@ -1521,50 +1794,7 @@ impl Checker {
                 }
                 Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
             }
-            Tm::Eta(b, inv, f) => {
-                self.check_brep(b)?;
-                if self.lim_dim2(b) {
-                    return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
-                }
-                let tf = self.infer(f)?;
-                // S77(p): a multimap f : (W₁, …, W_k ▸ ∀Δ) is a map out of the
-                // list object lst(W₁, …, W_k), so its η is η at that apex
-                let (_, w, o) = self.arr_parts(tf, "η's argument")?;
-                if o != self.st.tm(Tm::Obj(b)) {
-                    return Err("η's argument must be a map into the BREP object".into());
-                }
-                let lam = match self.st.breps.get(b).clone() {
-                    Brep::Mu(_) => {
-                        let gens = self.brep_gens[&b].clone();
-                        let gt = self.gens_tm(b)?;
-                        let pv = self.st.tm(Tm::Pi(b, gt, 0));
-                        let c = self.comp(f, pv)?;
-                        let c = self.st.close_tm(c, &gens);
-                        self.st.tm(Tm::Lam(b, w, vec![c]))
-                    }
-                    Brep::Lim(ctx, th) => {
-                        let es = self.st.ctxs.get(ctx).clone();
-                        let mut cone = vec![];
-                        for (j, e) in es.iter().enumerate() {
-                            let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
-                            match self.st.tyv(e.ty) {
-                                Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
-                                Ty::Star => cone.push(self.comp(f, pj)?),
-                                Ty::Arr(_, x, _) => {
-                                    let xi = self.lvl_idx(x)?;
-                                    let px = self.st.tm(Tm::Pi(b, vec![], xi));
-                                    let s1 = self.whisk_l(f, pj)?;
-                                    let s2 = self.assoc_r(f, px, th[j])?;
-                                    cone.push(self.comp(s1, s2)?);
-                                }
-                            }
-                        }
-                        self.st.tm(Tm::Lam(b, w, cone))
-                    }
-                };
-                self.infer(lam)?;
-                Ok(if inv { self.st.arr(tf, f, lam) } else { self.st.arr(tf, lam, f) })
-            }
+            Tm::Eta(..) => Err("η is not a kernel rule (S83, spec §9.3): η_f is Λ on cells from Λ(π ∘ f) to f with the β cells as components; η⁻ is (DES)'s".into()),
             Tm::Cone(b, inv, sg, ta, h, cells) => {
                 self.check_brep(b)?;
                 let delta = match self.st.breps.get(b).clone() {
@@ -1690,7 +1920,7 @@ impl Checker {
                                         Some(Tm::Lam(bbr, sa, comps)) => (bbr, sa, comps),
                                         _ => return Err("internal: no source action at a projection end".into()),
                                     };
-                                    ends.push(self.st.tm(Tm::Beta(bbr, true, vec![], sa, comps, pk)));
+                                    ends.push(self.des_if(true, Tm::Beta(bbr, false, vec![], sa, comps, pk)));
                                 }
                                 None => {
                                     let idx = gt.iter().position(|g| *g == e);
@@ -1768,6 +1998,8 @@ impl Checker {
                 let base = self.map_ty(o, bb);
                 Ok(if inv { self.st.arr(base, pt, l) } else { self.st.arr(base, l, pt) })
             }
+            Tm::LamCU(b, u, u2, m) => self.lamcu_ty(b, u, u2, &m),
+            Tm::BetaCU(b, u, u2, m, sg, g) => self.betacu_ty(b, u, u2, &m, &sg, g),
             Tm::LamC(b, w, c) => {
                 self.check_brep(b)?;
                 if self.lim_dim2(b) {
@@ -1834,7 +2066,7 @@ impl Checker {
         }
     }
 
-    fn lvl_idx(&self, t: TmId) -> R<u32> {
+    pub(crate) fn lvl_idx(&self, t: TmId) -> R<u32> {
         match self.st.tmd(t) {
             Tm::Lvl(i) => Ok(*i),
             _ => Err("diagram boundary must be a variable".into()),
@@ -2004,6 +2236,269 @@ impl Checker {
     }
 
     /// Open a 2-cell body over a Mu and return its two ends, closed.
+    /// The subject of an evidence node.
+    fn ev_subject(&self, t: TmId) -> Option<TmId> {
+        match self.st.tmd(t) {
+            Tm::Ev(x, _, _) => Some(*x),
+            _ => None,
+        }
+    }
+
+    /// Γ ⊢ t inv by e (spec §3.7), structurally. Returns t's type.
+    fn check_ev(&mut self, t: TmId, k: EvK, a: &[TmId]) -> R<TyId> {
+        let ty = self.infer(t)?;
+        let need = |n: usize, w: &str| -> R<()> {
+            if a.len() != n { Err(format!("evidence {}: {} parts expected", w, n)) } else { Ok(()) }
+        };
+        match k {
+            EvK::Bang => {
+                need(0, "!")?;
+                if !self.has_mark(t, MK::Inv)? {
+                    return Err(format!("evidence !: {} is not inv by the judgment", self.pp(t)));
+                }
+            }
+            EvK::Intro => {
+                need(4, "inv(…)")?;
+                let (b, u, v) = self.arr_parts(ty, "inv-intro's cell")?;
+                let back = self.st.arr(b, v, u);
+                for (x, w) in [(a[0], "s"), (a[1], "s′")] {
+                    if self.infer(x)? != back {
+                        return Err(format!("inv-intro: {} = {} must have type {}", w, self.pp(x), self.pp_ty(back)));
+                    }
+                }
+                let (Some(l), Some(r)) = (self.ev_subject(a[2]), self.ev_subject(a[3])) else {
+                    return Err("inv-intro: l and r come with their evidence".into());
+                };
+                self.infer(a[2])?;
+                self.infer(a[3])?;
+                let st = self.comp(a[0], t)?;
+                let iv = self.id(v)?;
+                let tst = self.infer(st)?;
+                let wl = self.st.arr(tst, st, iv);
+                if self.infer(l)? != wl {
+                    return Err(format!("inv-intro: l must have type {}", self.pp_ty(wl)));
+                }
+                let ts = self.comp(t, a[1])?;
+                let iu = self.id(u)?;
+                let tts = self.infer(ts)?;
+                let wr = self.st.arr(tts, ts, iu);
+                if self.infer(r)? != wr {
+                    return Err(format!("inv-intro: r must have type {}", self.pp_ty(wr)));
+                }
+            }
+            EvK::Can => {
+                let Tm::Coh(h, args) = self.st.tmd(t).clone() else {
+                    return Err("evidence can(…) is for a coherence application".into());
+                };
+                need(args.len(), "can(…)")?;
+                for (i, &x) in a.iter().enumerate() {
+                    if x != args[i] && self.ev_subject(x) != Some(args[i]) {
+                        return Err(format!("can(…): part {} is neither the argument nor evidence for it", i));
+                    }
+                    self.infer(x)?;
+                }
+                let up = self.st.tm(Tm::Coh(h, a.to_vec()));
+                if self.infer(up)? != ty {
+                    return Err("internal: can(…) changed the type".into());
+                }
+                if !self.has_mark(up, MK::Inv)? {
+                    return Err(format!("evidence can(…): {} is not inv with the upgraded arguments", self.pp(t)));
+                }
+            }
+            EvK::DInv | EvK::DLam | EvK::DRho => {
+                need(1, "dinv/dλ/dρ")?;
+                let x = a[0];
+                if self.ev_subject(x).is_none() {
+                    return Err("dinv/dλ/dρ take an evidenced cell".into());
+                }
+                self.infer(x)?;
+                let mut ok: Vec<TmId> = vec![];
+                if let Tm::Ev(_, EvK::Intro, p) = self.st.tmd(x).clone() {
+                    match k {
+                        EvK::DInv => ok.extend([p[0], p[1]]),
+                        EvK::DLam => ok.extend(self.ev_subject(p[2])),
+                        _ => ok.extend(self.ev_subject(p[3])),
+                    }
+                }
+                let ks: &[DesKind] = match k {
+                    EvK::DInv => &[DesKind::L, DesKind::R],
+                    EvK::DLam => &[DesKind::Lam],
+                    _ => &[DesKind::Rho],
+                };
+                for &d in ks {
+                    ok.push(self.st.tm(Tm::Des(d, x)));
+                }
+                if !ok.contains(&t) {
+                    return Err(format!("dinv/dλ/dρ: {} is not the inverse datum of the evidenced cell", self.pp(t)));
+                }
+            }
+        }
+        Ok(ty)
+    }
+
+    /// κ_u,g : u;π_b ⇒ (u;π_a);θ_g, u's cone component at an arrow entry g.
+    fn cone_at_arrow(&mut self, b: BrepId, u: TmId, g: u32, xi: u32, th: TmId) -> R<TmId> {
+        let pg = self.st.tm(Tm::Pi(b, vec![], g));
+        let px = self.st.tm(Tm::Pi(b, vec![], xi));
+        let s1 = self.whisk_l(u, pg)?;
+        let s2 = self.assoc_r(u, px, th)?;
+        self.comp(s1, s2)
+    }
+
+    /// (Λ on cells) with arbitrary ends (S83, spec §9.3): u, u′ : W → B
+    /// parallel, the components as in `Tm::LamCU`; type u ⇒ u′.
+    fn lamcu_ty(&mut self, b: BrepId, u: TmId, u2: TmId, m: &[TmId]) -> R<TyId> {
+        self.check_brep(b)?;
+        if self.lim_dim2(b) {
+            return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
+        }
+        let tu = self.infer(u)?;
+        let tu2 = self.infer(u2)?;
+        if tu != tu2 {
+            return Err("Λ on cells: the ends are not parallel".into());
+        }
+        let (b0, w, o) = self.arr_parts(tu, "Λ on cells' end")?;
+        if b0 != self.st.star || o != self.st.tm(Tm::Obj(b)) {
+            return Err("Λ on cells: the ends must be maps into the BREP object".into());
+        }
+        let _ = w;
+        match self.st.breps.get(b).clone() {
+            Brep::Mu(_) => {
+                if m.len() != 1 {
+                    return Err("Λ on cells over an initial model takes one 2-cell body".into());
+                }
+                let gt = self.gens_tm(b)?;
+                let pv = self.st.tm(Tm::Pi(b, gt.clone(), 0));
+                let g = self.st.open_tm(m[0], &gt);
+                let tg = self.infer(g)?;
+                let l = self.comp(u, pv)?;
+                let r = self.comp(u2, pv)?;
+                let tl = self.infer(l)?;
+                let want = self.st.arr(tl, l, r);
+                if tg != want {
+                    return Err(format!("Λ on cells: the body has type {}, expected {}", self.pp_ty(tg), self.pp_ty(want)));
+                }
+            }
+            Brep::Lim(ctx, th) => {
+                let es = self.st.ctxs.get(ctx).clone();
+                if m.len() != es.len() {
+                    return Err("Λ on cells with given ends takes one cell per diagram entry".into());
+                }
+                for (j, e) in es.iter().enumerate() {
+                    let exp = match self.st.tyv(e.ty) {
+                        Ty::Multi(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
+                        Ty::Star => {
+                            let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
+                            let l = self.comp(u, pj)?;
+                            let r = self.comp(u2, pj)?;
+                            let tl = self.infer(l)?;
+                            self.st.arr(tl, l, r)
+                        }
+                        Ty::Arr(_, x, y) => {
+                            let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
+                            let pg = self.st.tm(Tm::Pi(b, vec![], j as u32));
+                            let px = self.st.tm(Tm::Pi(b, vec![], xi));
+                            let s1 = self.whisk_l(u, pg)?;
+                            let s2 = self.assoc_r(u, px, th[j])?;
+                            let s3 = self.whisk_r(m[xi as usize], th[j])?;
+                            let l = self.comp3(s1, s2, s3)?;
+                            let k2 = self.cone_at_arrow(b, u2, j as u32, xi, th[j])?;
+                            let r = self.comp(m[yi as usize], k2)?;
+                            let tl = self.infer(l)?;
+                            self.st.arr(tl, l, r)
+                        }
+                    };
+                    let got = self.infer(m[j])?;
+                    if got != exp {
+                        return Err(format!("Λ on cells: component {} has type {}, expected {}", j, self.pp_ty(got), self.pp_ty(exp)));
+                    }
+                }
+            }
+        }
+        Ok(self.st.arr(tu, u, u2))
+    }
+
+    /// The comparison of Λ on cells with arbitrary ends (inv).
+    fn betacu_ty(&mut self, b: BrepId, u: TmId, u2: TmId, m: &[TmId], sg: &[TmId], g: u32) -> R<TyId> {
+        let lc = self.st.tm(Tm::LamCU(b, u, u2, m.to_vec()));
+        self.infer(lc)?;
+        let (pj, r) = match self.st.breps.get(b).clone() {
+            Brep::Mu(_) => {
+                self.check_model(b, sg)?;
+                (self.st.tm(Tm::Pi(b, sg.to_vec(), 0)), self.st.open_tm(m[0], sg))
+            }
+            Brep::Lim(ctx, _) => {
+                if !sg.is_empty() {
+                    return Err("the comparison of Λ on cells over a limit takes no model".into());
+                }
+                let es = self.st.ctxs.get(ctx).clone();
+                match es.get(g as usize).map(|e| self.st.tyv(e.ty)) {
+                    Some(Ty::Star) => {}
+                    _ => return Err("the comparison of Λ on cells is at an object entry in this slice".into()),
+                }
+                (self.st.tm(Tm::Pi(b, vec![], g)), m[g as usize])
+            }
+        };
+        let l = self.whisk_r(lc, pj)?;
+        let tl = self.infer(l)?;
+        let tr = self.infer(r)?;
+        if tl != tr {
+            return Err(format!("internal: the comparison's ends differ ({} against {})", self.pp_ty(tl), self.pp_ty(tr)));
+        }
+        Ok(self.st.arr(tl, l, r))
+    }
+
+    /// A primitive comparison or (inv) its (DES) inverse inv_l (S83: the
+    /// primitive inverses β⁻, η⁻, cone⁻ are gone).
+    pub fn des_if(&mut self, inv: bool, t: Tm) -> TmId {
+        let t = self.st.tm(t);
+        if inv { self.st.tm(Tm::Des(DesKind::L, t)) } else { t }
+    }
+
+    /// η_f, or (inv) its (DES) inverse.
+    pub fn eta_s(&mut self, b: BrepId, inv: bool, f: TmId) -> R<TmId> {
+        let e = self.brep_eta(b, f)?;
+        Ok(if inv { self.st.tm(Tm::Des(DesKind::L, e)) } else { e })
+    }
+
+    /// η_f := Λ on cells from Λ(π ∘ f) to f, with the β cells of Λ(π ∘ f)
+    /// as components (S83, spec §9.3). Its triangle is the comparison.
+    pub fn brep_eta(&mut self, b: BrepId, f: TmId) -> R<TmId> {
+        let tf = self.infer(f)?;
+        let (_, w, _) = self.arr_parts(tf, "η's argument")?;
+        match self.st.breps.get(b).clone() {
+            Brep::Mu(_) => {
+                let gens = self.brep_gens[&b].clone();
+                let gt = self.gens_tm(b)?;
+                let pv = self.st.tm(Tm::Pi(b, gt.clone(), 0));
+                let c = self.comp(f, pv)?;
+                let c = self.st.close_tm(c, &gens);
+                let lam = self.st.tm(Tm::Lam(b, w, vec![c]));
+                let be = self.st.tm(Tm::Beta(b, false, gt, w, vec![c], 0));
+                let body = self.st.close_tm(be, &gens);
+                Ok(self.st.tm(Tm::LamCU(b, lam, f, vec![body])))
+            }
+            Brep::Lim(ctx, th) => {
+                let es = self.st.ctxs.get(ctx).clone();
+                let mut cone = vec![];
+                for (j, e) in es.iter().enumerate() {
+                    let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
+                    match self.st.tyv(e.ty) {
+                        Ty::Multi(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
+                        Ty::Star => cone.push(self.comp(f, pj)?),
+                        Ty::Arr(_, x, _) => {
+                            let xi = self.lvl_idx(x)?;
+                            cone.push(self.cone_at_arrow(b, f, j as u32, xi, th[j])?);
+                        }
+                    }
+                }
+                let lam = self.st.tm(Tm::Lam(b, w, cone.clone()));
+                let m: Vec<TmId> = (0..es.len()).map(|j| self.st.tm(Tm::Beta(b, false, vec![], w, cone.clone(), j as u32))).collect();
+                Ok(self.st.tm(Tm::LamCU(b, lam, f, m)))
+            }
+        }
+    }
+
     pub fn body_cell_ends(&mut self, b: BrepId, w: TmId, gam: TmId) -> R<(TmId, TmId)> {
         let gens = self.brep_gens[&b].clone();
         let gt = self.gens_tm(b)?;
@@ -2602,7 +3097,7 @@ impl Checker {
     // FULL and SUB (spec §6.8, §6.9; ledger S77(i)).
 
     /// The comprehension object F's data: (L, the former).
-    fn cm_parts(&self, f: TmId) -> R<(TmId, Cmp, Option<TmId>)> {
+    pub(crate) fn cm_parts(&self, f: TmId) -> R<(TmId, Cmp, Option<TmId>)> {
         match self.st.tmd(f).clone() {
             Tm::Cm(k @ (Cmp::Full(_) | Cmp::Sub(..)), a, b) => Ok((a[0], k, b)),
             _ => Err(format!("{} is not a Full or Sub object", self.pp(f))),
@@ -2628,7 +3123,11 @@ impl Checker {
     }
 
     /// FULL-uni's premise at a map h : W → L: Γ, w : ⊤ → W ⊢ c(w ; h) ms.
-    fn full_premise(&mut self, c: TmId, ms: &Marks, h: TmId) -> R<()> {
+    /// FULL-uni's premise c(w ; h) ms at a generic point w. With `ev` (a
+    /// term under the binder w), its inv part is met by evidence (spec
+    /// §3.3 "Evidence at premises", §3.7): ev at w is an evidence node for
+    /// c(w ; h), checked here; the other marks are read as before.
+    fn full_premise(&mut self, c: TmId, ms: &Marks, h: TmId, ev: Option<TmId>) -> R<()> {
         let th = self.infer(h)?;
         let (a, w, _) = self.arr_parts(th, "⟨–⟩'s argument")?;
         if a != self.st.star {
@@ -2641,6 +3140,20 @@ impl Checker {
         let p = self.comp(wtm, h)?;
         let cp = self.st.open_tm(c, &[p]);
         self.infer(cp)?;
+        let mut ms = *ms;
+        if let Some(e) = ev {
+            let eo = self.st.open_tm(e, &[wtm]);
+            match self.st.tmd(eo).clone() {
+                Tm::Ev(x, _, _) if x == cp => {}
+                _ => return Err(format!("FULL-uni by evidence: the evidence must be for {} at the generic point", self.pp(cp))),
+            }
+            self.infer(eo)?;
+            if !ms.inv {
+                return Err("FULL-uni by evidence: the premise has no inv to meet".into());
+            }
+            ms.inv = false;
+        }
+        let ms = &ms;
         if !self.has_marks(cp, ms)? {
             return Err(format!("FULL-uni: {} does not carry [{}] at the generic point w of {}", self.pp(cp), ms.show(), self.pp(w)));
         }
@@ -2689,10 +3202,11 @@ impl Checker {
         Ok(())
     }
 
-    fn cm_premise(&mut self, f: TmId, h: TmId) -> R<()> {
+    fn cm_premise(&mut self, f: TmId, h: TmId, ev: Option<TmId>) -> R<()> {
         let (_, k, b) = self.cm_parts(f)?;
         match k {
-            Cmp::Full(ms) => self.full_premise(b.ok_or("internal: Full without body")?, &ms, h),
+            Cmp::Full(ms) => self.full_premise(b.ok_or("internal: Full without body")?, &ms, h, ev),
+            Cmp::Sub(..) if ev.is_some() => Err("SUB-uni's premises by evidence are not in this slice (S85)".into()),
             Cmp::Sub(n, ms, tl) => self.sub_premise(n, &ms, tl, h),
             _ => unreachable!(),
         }
@@ -2762,10 +3276,15 @@ impl Checker {
                     if t != l {
                         return Err(format!("⟨–⟩: {} is not a map into {}", self.pp(a[1]), self.pp(l)));
                     }
-                    self.cm_premise(a[0], a[1])?;
+                    self.cm_premise(a[0], a[1], b)?;
                     return Ok(self.map_ty(s, a[0]));
                 }
-                // a 2-cell between maps W → L (FULL: ι is full on cells)
+                // ⟨–⟩ on cells is derived (S83, spec §6.8): the elaborator
+                // builds lift(⟨h⟩, ⟨h′⟩, ε_h ; α ; inv_l(ε_{h′}))
+                let _ = kind;
+                if true {
+                    return Err("⟨–⟩ on cells is not a kernel rule (S83, spec §6.8): it is lift(⟨h⟩, ⟨h′⟩, ε_h ; α ; ε_{h′}⁻ˡ)".into());
+                }
                 if !matches!(kind, Cmp::Full(_)) {
                     return Err("⟨–⟩ on cells is for FULL only in this slice (SUB's higher clause is SUB-uni at W ⊗ Dᵏ)".into());
                 }
@@ -2780,9 +3299,55 @@ impl Checker {
                 let mt = self.map_ty(w, a[0]);
                 Ok(self.st.arr(mt, us, ut))
             }
+            Cmp::Eps(true) => Err("ε⁻ is not a kernel rule (S83, spec §6.8): it is (DES)'s inv_l(ε)".into()),
+            Cmp::Eta(_) => Err("η is not a kernel rule (S83, spec §6.8): η_f is lift(⟨f ; ι⟩, f, ε_{f;ι}), η⁻ is (DES)'s".into()),
+            Cmp::Lift | Cmp::LiftE => {
+                arity(4)?;
+                self.cm_used = true;
+                let (l, kind, _) = self.cm_parts(a[0])?;
+                self.infer(a[0])?;
+                let (u, u2, al) = (a[1], a[2], a[3]);
+                let tu = self.infer(u)?;
+                let tu2 = self.infer(u2)?;
+                if tu != tu2 {
+                    return Err("lift: the ends are not parallel".into());
+                }
+                let (b0, w, f) = self.arr_parts(tu, "lift's end")?;
+                if b0 != self.st.star || f != a[0] {
+                    return Err(format!("lift: {} is not a map into {} (higher cells are not in this slice)", self.pp(u), self.pp(a[0])));
+                }
+                let _ = (w, l);
+                let io = self.st.tm(Tm::Cm(Cmp::Iota, vec![a[0]], None));
+                let ui = self.comp(u, io)?;
+                let ui2 = self.comp(u2, io)?;
+                let tui = self.infer(ui)?;
+                let want = self.st.arr(tui, ui, ui2);
+                let ta = self.infer(al)?;
+                if ta != want {
+                    return Err(format!("lift: the cell has type {}, expected {}", self.pp_ty(ta), self.pp_ty(want)));
+                }
+                // SUB-lift's premise, conservatively: SUB-cons (α inv)
+                // whenever the profile asks anything of the cells
+                if let Cmp::Sub(n, ms, tl) = kind {
+                    if (n >= 1 && ms.inv || tl) && !self.has_mark(al, MK::Inv)? {
+                        return Err(format!("SUB-lift: {} must be inv here (the profile's premises; this slice states SUB-cons)", self.pp(al)));
+                    }
+                }
+                let lt = self.st.arr(tu, u, u2);
+                if k == Cmp::Lift {
+                    return Ok(lt);
+                }
+                let lf = self.st.tm(Tm::Cm(Cmp::Lift, a.to_vec(), None));
+                let wl = self.whisk_r(lf, io)?;
+                let twl = self.infer(wl)?;
+                if twl != want {
+                    return Err("internal: ι·lift has the wrong type".into());
+                }
+                Ok(self.st.arr(want, wl, al))
+            }
             Cmp::Eps(inv) => {
                 arity(2)?;
-                let u = self.st.tm(Tm::Cm(Cmp::Uni, vec![a[0], a[1]], None));
+                let u = self.st.tm(Tm::Cm(Cmp::Uni, vec![a[0], a[1]], b));
                 let ut = self.infer(u)?;
                 let (base, _, _) = self.arr_parts(ut, "ε")?;
                 if base != self.st.star {
@@ -2793,22 +3358,58 @@ impl Checker {
                 let ty = self.infer(a[1])?;
                 Ok(if inv { self.st.arr(ty, a[1], l) } else { self.st.arr(ty, l, a[1]) })
             }
-            Cmp::Eta(inv) => {
-                arity(2)?;
-                self.infer(a[0])?;
-                self.cm_parts(a[0])?;
-                let tf = self.infer(a[1])?;
-                let (base, _, t) = self.arr_parts(tf, "η")?;
-                if base != self.st.star || t != a[0] {
-                    return Err(format!("η: {} is not a map into {}", self.pp(a[1]), self.pp(a[0])));
-                }
-                let io = self.st.tm(Tm::Cm(Cmp::Iota, vec![a[0]], None));
-                let fi = self.comp(a[1], io)?;
-                let u = self.st.tm(Tm::Cm(Cmp::Uni, vec![a[0], fi], None));
-                self.infer(u)?;
-                Ok(if inv { self.st.arr(tf, a[1], u) } else { self.st.arr(tf, u, a[1]) })
-            }
         }
+    }
+
+    /// The FULL/SUB surface names (S83, spec §6.8–6.9). ι, ⟨h⟩ on maps, ε,
+    /// lift and its comparison E are kernel terms. The rest is derived:
+    /// η_f := lift(⟨f ; ι⟩, f, ε_{f;ι}) (its triangle ι·η_f ⇛ ε_{f;ι} is
+    /// liftE at the same arguments), ⟨α⟩ on a cell α : h ⇒ h′ :=
+    /// lift(⟨h⟩, ⟨h′⟩, ε_h ; α ; inv_l(ε_{h′})), and ε⁻, η⁻ are (DES)'s inv_l.
+    pub fn cm_surface(&mut self, n: &str, a: Vec<TmId>) -> R<TmId> {
+        let cm = |me: &mut Checker, k: Cmp, a: Vec<TmId>| me.st.tm(Tm::Cm(k, a, None));
+        Ok(match n {
+            "iota" => cm(self, Cmp::Iota, a),
+            "eps" => cm(self, Cmp::Eps(false), a),
+            "lift" => cm(self, Cmp::Lift, a),
+            "liftE" => cm(self, Cmp::LiftE, a),
+            "epsinv" => {
+                let e = cm(self, Cmp::Eps(false), a);
+                self.st.tm(Tm::Des(DesKind::L, e))
+            }
+            "etaf" | "etafinv" => {
+                let e = self.full_eta(a[0], a[1])?;
+                if n == "etaf" { e } else { self.st.tm(Tm::Des(DesKind::L, e)) }
+            }
+            "uni" => {
+                let th = self.infer(a[1])?;
+                match self.st.tyv(th) {
+                    Ty::Arr(b, h, h2) if b != self.st.star => {
+                        let uh = cm(self, Cmp::Uni, vec![a[0], h]);
+                        let uh2 = cm(self, Cmp::Uni, vec![a[0], h2]);
+                        let e1 = cm(self, Cmp::Eps(false), vec![a[0], h]);
+                        let e2 = cm(self, Cmp::Eps(false), vec![a[0], h2]);
+                        self.infer(e1)?;
+                        self.infer(e2)?;
+                        let e2i = self.st.tm(Tm::Des(DesKind::L, e2));
+                        let r = self.comp(a[1], e2i)?;
+                        let al = self.comp(e1, r)?;
+                        cm(self, Cmp::Lift, vec![a[0], uh, uh2, al])
+                    }
+                    _ => cm(self, Cmp::Uni, a),
+                }
+            }
+            _ => return Err(format!("internal: unknown FULL/SUB name {}", n)),
+        })
+    }
+
+    /// η_f := lift(⟨f ; ι⟩, f, ε_{f;ι}) : ⟨f ; ι⟩ ⇒ f (S83).
+    pub fn full_eta(&mut self, fo: TmId, f: TmId) -> R<TmId> {
+        let io = self.st.tm(Tm::Cm(Cmp::Iota, vec![fo], None));
+        let fi = self.comp(f, io)?;
+        let u = self.st.tm(Tm::Cm(Cmp::Uni, vec![fo, fi], None));
+        let e = self.st.tm(Tm::Cm(Cmp::Eps(false), vec![fo, fi], None));
+        Ok(self.st.tm(Tm::Cm(Cmp::Lift, vec![fo, u, f, e], None)))
     }
 
     /// (FULL-mark) as a term hook: t = c(p) for a Full object F occurring in
@@ -3052,7 +3653,7 @@ impl Checker {
                     Marks::default().close_obj()
                 }
             }
-            // (opq-mark): the object marks stored when the definition was sealed
+            // (opq-mark): the object marks stored when the definition was made opaque
             Tm::Opq(o, _) if self.st.opqs[o as usize].obj.is_some() => self.st.opqs[o as usize].obj.unwrap().close_obj(),
             _ => {
                 // (FULL-mark) at object atoms: t = c(p) with c's marks
@@ -3321,6 +3922,8 @@ impl Checker {
                 let (_, f, ct) = self.trunc_fill[&v];
                 (f, if n == -2 { ct } else { None })
             }
+            Some(TrK::Lim) if n <= -1 && self.lim_built(c, n).is_some() => self.lim_built(c, n).unwrap(),
+            Some(k) if n >= 0 && k != TrK::Hyp && self.cum_built(c, n).is_some() => (self.cum_built(c, n).unwrap(), None),
             Some(k) => {
                 let _ = k;
                 let f = self.mm(Mm::TrW(n, false), vec![c]);
@@ -3340,6 +3943,103 @@ impl Checker {
             }
         }
         Ok(r)
+    }
+
+    /// (T-cum) built: the declared filler of a variable C at level d < n,
+    /// carried up level by level by the registered cumulativity lemmas
+    /// (the checked J-replacement, `trunc-definable.md` §3). None when C has
+    /// no declared filler or a level has no lemma (the witness atom stays).
+    fn cum_built(&mut self, c: TmId, n: i32) -> Option<TmId> {
+        let declared = match self.st.tmd(c) {
+            Tm::Var(v) => self.trunc_fill.get(v).copied(),
+            _ => None,
+        };
+        let (d, f) = match declared {
+            Some((d, f, _)) => (d, f),
+            None => {
+                // a derived level below n (a clause, a lemma or a mark at
+                // level d): its own witness at d, carried up
+                let d = self.obj_marks(c).ok()?.trunc?;
+                if d >= n || (d == -2 && n == -1) || self.trunc_cum.is_empty() {
+                    return None;
+                }
+                (d, self.trunc_witness(c, d).ok()?.0)
+            }
+        };
+        let mut w = f;
+        for l in std::cmp::max(d, -1)..n {
+            let (cv, fv, body) = self.trunc_cum.get(&l).copied()?;
+            let mut s = HashMap::new();
+            s.insert(cv, c);
+            s.insert(fv, w);
+            let mut memo = HashMap::new();
+            w = self.st.subst_tm(body, &s, &mut memo);
+        }
+        Some(w)
+    }
+
+    /// (T-lim) built at n = −2, −1 for a limit L of a diagram with object
+    /// entries only (a product, ⊤): fill_L : π_x ⇒ π_y over P₁(L) is
+    /// η⁻¹ ; Λ on cells (m_j) ; η with m_j := β⁻¹ ; (Λ_j ◃ fill_{L_j}) ; β,
+    /// Λ_j := Λ(P₁(L_j); P₁(L); π_x ; π_j, π_y ; π_j), and ctr_L := Λ(ctr_{L_j})
+    /// at n = −2. None (the witness atom stays) for a diagram with arrows,
+    /// whose 3-cell components need fill-uniqueness one level up.
+    fn lim_built(&mut self, c: TmId, n: i32) -> Option<(TmId, Option<TmId>)> {
+        let b = match self.st.tmd(c) {
+            Tm::Obj(b) => *b,
+            _ => return None,
+        };
+        let (ctx, th) = match self.st.breps.get(b).clone() {
+            Brep::Lim(ctx, th) => (ctx, th),
+            _ => return None,
+        };
+        let es = self.st.ctxs.get(ctx).clone();
+        if es.iter().any(|e| e.ty != self.st.star) {
+            return None;
+        }
+        let (p1, u, v) = self.pn(c, 1).ok()?;
+        let mut cu = vec![];
+        let mut cv = vec![];
+        let mut ms = vec![];
+        let mut ctrs = vec![];
+        for j in 0..es.len() {
+            let (fj, ctj) = self.trunc_witness(th[j], n).ok()?;
+            if n == -2 {
+                ctrs.push(ctj?);
+            }
+            let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
+            let uj = self.comp(u, pj).ok()?;
+            let vj = self.comp(v, pj).ok()?;
+            let (pj1, _, _) = self.pn(th[j], 1).ok()?;
+            let bj = match self.st.tmd(pj1) {
+                Tm::Obj(bj) => *bj,
+                _ => return None,
+            };
+            let lamj = self.st.tm(Tm::Lam(bj, p1, vec![uj, vj]));
+            let bx = self.des_if(true, Tm::Beta(bj, false, vec![], p1, vec![uj, vj], 0));
+            let by = self.st.tm(Tm::Beta(bj, false, vec![], p1, vec![uj, vj], 1));
+            let wf = self.whisk_l(lamj, fj).ok()?;
+            let m1 = self.comp(wf, by).ok()?;
+            let m = self.comp(bx, m1).ok()?;
+            cu.push(uj);
+            cv.push(vj);
+            ms.push(m);
+        }
+        let mut args = cu.clone();
+        args.extend(cv);
+        args.extend(ms);
+        let lc = self.st.tm(Tm::LamC(b, p1, args));
+        let e0 = self.eta_s(b, true, u).ok()?;
+        let e1 = self.eta_s(b, false, v).ok()?;
+        let t1 = self.comp(lc, e1).ok()?;
+        let f = self.comp(e0, t1).ok()?;
+        let ct = if n == -2 {
+            let t = self.top_obj();
+            Some(self.st.tm(Tm::Lam(b, t, ctrs)))
+        } else {
+            None
+        };
+        Some((f, ct))
     }
 
     /// hd(t) = dim t − 1, and the 0-target of t.
@@ -3420,7 +4120,9 @@ impl Checker {
                 }
             }
             Tm::Des(_, _) => true, // (DES-inv)
-            // (opq-mark): the marks stored when the definition was sealed
+            // evidence (spec §3.7): checked when the node is typed
+            Tm::Ev(..) => true,
+            // (opq-mark): the marks stored when the definition was made opaque
             Tm::Opq(o, _) => self.st.opqs[o as usize].inv,
             Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
             // ε of (GB-cut_{ρ,0}) is invertible (chapter 8 §8.3)
@@ -3428,7 +4130,9 @@ impl Checker {
             // DESC₀: the square is invertible
             Tm::MM(Mm::Gsq(_), _) => true,
             // FULL's ε/ε⁻ and η/η⁻ are invertible witnesses
-            Tm::Cm(Cmp::Eps(_) | Cmp::Eta(_), _, _) => true,
+            Tm::Cm(Cmp::Eps(_) | Cmp::Eta(_) | Cmp::LiftE, _, _) => true,
+            // (LIFT-inv): the lift of an inv cell is inv
+            Tm::Cm(Cmp::Lift, a, _) => self.has_mark(a[3], MK::Inv)?,
             Tm::Pi(b, _, g) => match self.st.breps.get(b).clone() {
                 Brep::Lim(c, _) => self.st.ctxs.get(c)[g as usize].marks.inv,
                 _ => false,
@@ -3442,6 +4146,26 @@ impl Checker {
                 }
                 self.generic_op_mark(b, &c)?
             }
+            Tm::BetaCU(..) => true,
+            // (LAM-inv) for Λ on cells with arbitrary ends: every component inv
+            Tm::LamCU(b, _, _, m) if self.lam_inv => match self.st.breps.get(b).clone() {
+                Brep::Mu(_) => {
+                    let gt = self.gens_tm(b)?;
+                    let g = self.st.open_tm(m[0], &gt);
+                    self.has_mark(g, MK::Inv)?
+                }
+                Brep::Lim(..) => {
+                    let mut all = true;
+                    for &x in &m {
+                        if !self.has_mark(x, MK::Inv)? {
+                            all = false;
+                            break;
+                        }
+                    }
+                    all
+                }
+            },
+            Tm::LamCU(..) => false,
             // (BREP-mark) at a generic cell Λ(l) for a cell variable l of Δ
             Tm::LamC(b, _, c) => match (self.st.breps.get(b).clone(), c.first().map(|x| self.st.tmd(*x).clone())) {
                 (Brep::Mu(es), Some(Tm::BVar(0, j))) => es.get(j as usize).map_or(false, |e| e.marks.inv),

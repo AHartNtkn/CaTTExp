@@ -75,7 +75,7 @@ From the end 1: ∅ over E₀ and y ↓ E₁ over E₁ give (y, 1) ↓ L(t) in t
 ## 4. The theorem
 
 1. *The arrows of E.* By Lemma 1 and N3, arrows (e, 0) → (y, 1) of E are pairs of u : pe → z and an arrow t(u_!e) → y of E₁. Arrows between points of one end are those of E₀ or E₁, and there are none from 1 to 0. So L(t) → E induces an equivalence on arrows from an end to an end: it sends k ∘ m ∘ λ_u to the same composite.
-2. *It is enough to test arrows between objects.* By `smallest-type-theory-comparison.md` §3.1, a map is an equivalence if it is one on arrows over the core of its source, and the core of its target lifts. The cores of L(t) and of E are those of the ends: for E this is 3, and for L(t) the same argument applies, since {0} → I is a cartesian and {1} → I a cocartesian fibration, so that pulling back to an end preserves the pushouts that make L(t). So 1 is what is needed.
+2. *It is enough to test arrows between objects.* By `smallest-type-theory-comparison.md` §3.1, a map is an equivalence if it is one on arrows over the core of its source, and the core of its target lifts. The cores of L(t) and of E are those of the ends: for E this is 3, and for L(t) the same argument applies, since {0} → I is a cartesian and {1} → I a cocartesian fibration (the first without the cartesian variance of descent: `descent-is-effectivity.md` §4, consequences of Lemma 4), so that pulling back to an end preserves the pushouts that make L(t). So 1 is what is needed.
 3. *Objects.* The core of E lies over Core(S), and S lies over I. By (Ends) and E ×_I {j} = E_j it is Core(E₀) ⊔ Core(E₁), which lifts to L(t).
 4. So L(t) → E is invertible. ∎
 

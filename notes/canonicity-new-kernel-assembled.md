@@ -1106,6 +1106,21 @@ The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.arrow-li
 
 **For the algorithm** (`canonicity-algorithm.md` §7.1, "a limit"). The value of an arrow into U is a pair: the value of κ and the word of m. [κ, m] ; p and [κ, m] ; υ_r are evaluated as projections, and (unit) is used only in witnesses.
 
+**Today's rules (after PR 3488, 2026-12-23).** The sheet replaced the clause at arrows by (tensor), and (nat) by contraction: p⟨h⟩ for p over (σ, 1_σ), with (nat-β) p⟨1⟩ ≡ p. (unit) is now only [υ] ≡ 1, and "inputs beside the carrier" has (shape) at k-cells and a cone of operations on a list. The run drops `--cells` and `--arrow-lift`, and adds two flags:
+
+| Flag | Rules |
+|---|---|
+| `--nat-contract` (in place of nat-beta, nat-comp, nat-inv) | natc(C, H) → tr(unitc(C), H); unitc(C) → id; tr(P, id) → P, which is (nat-β); tr(tr(P, H), K) → tr(P, H ; K) and tr(id, H) → id, both derived by contraction |
+| `--shape` | restr(rlift(A)) → A and rlift(restr(F)) → F, which are (shape)'s (lift) and (unit); projall(llift(S)) → S and llift(projall(F)) → F, for the list case; restr and rlift commute with id, comp and inv |
+
+(tensor) adds no step: its Inv data are an operation's, and the inverse laws are the generic (DES) rules.
+
+| Run | Rules | Pairs | Join | Interchange | Open |
+|---|---|---|---|---|---|
+| `--coh-beta --assoc --first-last --nat-contract --shape` | 80 | 294 | 282 | 12 (the old ones) | **0** |
+
+The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.nat-contract.shape.out`. The first run had 4 open pairs, and all were artefacts of the model. One came from orienting F ; υ_d as a projection: it is written at(D, projall(F)) now. Three came from rlift not commuting with comp, id and inv. That commuting is derived, because restr is invertible with inverse rlift, and it is now entered. The older runs are unchanged.
+
 ### 17.5 The surface
 
 **≈ needs nothing new.**

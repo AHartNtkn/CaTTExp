@@ -112,11 +112,29 @@ Let t := π₁ ∘ Λ⟨rec_{(2, s∘s)} ∘ s ∘ z, z⟩ : ⊤ → ℕ. This i
 
 Output: 4, with w : t ≡ s⁴ ∘ z. The cell is a composite of β_{π₁}, u(θ), β_s, β_z and associativity coherences.
 
+### 2.6 Extension: residuals (values at function types)
+
+*Added the same day. Argued, unchecked.* Add the residual A\B with its evaluation ev : (A, A\B ▸ B), abstraction curry(c) for c : (A, W ▸ B), and their β cell β_ev : ev ∘ (1, curry c) ≡ c. The other residual B/A is the mirror image.
+
+- **Values.** V(A\B) := closures (c, ρ), where c is a term and ρ an environment of values with witnesses. The quote is q(c, ρ) := curry(c)[q ρ].
+- **New clauses:**
+  ```
+  eval(curry(c), ρ)          = ((c, ρ), refl)
+  eval(ev ∘ (a, f), ρ)       = let (u, w_a) = eval(a, ρ)
+                                   ((c, ρ′), w_f) = eval(f, ρ)
+                                   (v, w) = eval(c, ρ′[in := u])
+                               in (v, ev ∘ (w_a, w_f) · β_ev · w)
+  ```
+- **Witnesses through substitution.** Several clauses need c[t] ≡ c[q v] from w : t ≡ q v, for a term c with a free variable. This is the action of c on the cell w. It is one instance of the general coherence rule: contract (x, y, w : x ≡ y) to x, so it is a coherence and needs no new rule. This also covers the variable clause when a variable's witness is used under a context.
+- **Termination is no longer structural.** rec can now produce functions (higher-order primitive recursion, as in Gödel's T), and ev runs a closure's body. The standard proof is Tait's: define computable values by induction on the object, with closures computable when they send computable arguments to computable results, and show that every term is computable. The proof is constructive, and the evaluator is total on the fragment with residuals. The witnesses add nothing to the termination argument, since they are built alongside the values.
+- **Where (nat) enters.** It does not, for the evaluator. A witness is needed only per application, not as a natural family. (nat) would be needed if a closure value had to be compared with another closure as a value. That is a question about cells at function types, which canonicity does not ask.
+- **Multimaps.** A multimap (X⃗ ▸ Y) is treated like a residual of its last input. Composites are coherences, already covered, and ⊗ values are tuples whose quote is the universal multimap applied to the quoted entries.
+
 ## 3. Beyond the fragment
 
 | Former | Value model | Status |
 |---|---|---|
-| residuals, ⊗, multimaps | values of maps become functions with witnesses, which needs Tait's logical relation at function types | the standard construction; witnesses at function types are natural families of cells, which is (nat) |
+| residuals, ⊗, multimaps | closures with per-application witnesses (§2.6) | argued; termination by Tait's method; (nat) not needed |
 | Core, Img, (cells), (img) | Inv-typed results are determined by O8, so they need no value. Core needs values of invertible cells | constructive if values of a free shape's cells are given by N |
 | descent, (DESC-tr) | values of fibrations over a glued base | open: needs a constructive straightening for the value model |
 | last structures (streams, conaturals) | values are coinductive (productive) objects. A closed stream's value is a process that computes each observation | each finite observation is computable by running the corecursion; the existence proof of §10.4 is replaced by the corecursion itself |
@@ -140,5 +158,5 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 |---|---|
 | Implement §2.3 and check its witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" (proposed) |
 | A reading of §§1–2 | a thread other than CCB |
-| Values at function types (residuals) with witnesses through (nat) | CCB, next |
+| ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |

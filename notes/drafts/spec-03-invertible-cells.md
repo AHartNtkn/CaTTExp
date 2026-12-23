@@ -15,7 +15,7 @@ There is one rule for them, and it is the coherence rule of chapter 1. In CaTT, 
 
 One operation, (eqv), turns an arrow with an inverse into an invertible cell. Everything else in this chapter is defined or derived.
 
-**Something has to be primitive.** No finite context of arrows presents an invertible cell: if a cell of a finite context of arrow types is invertible in every model, its image in the free strict ω-category on that context is an identity (`notes/kernel-without-marks.md` Theorem 2.1).
+**Why the type is there.** Every universal property is stated with it: a limit, a free object or a function object has comparison cells, and they are invertible. So are the cells that say two things are the same. That is the wanted result. (Chapter 0, §0.7. The older reason, that no finite context of arrows presents an invertible cell, is true but is no reason to add a rule.)
 
 ## 3.1 Notation
 

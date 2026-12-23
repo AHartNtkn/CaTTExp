@@ -45,7 +45,7 @@ A **witness** says why t is invertible. There is one form for each primitive sou
 | `cmp` | a comparison cell of a former, that is, a cell by which the former states that its universal property holds: β, cone, ε, E and β_t of chapters 6, 7 and 9, and those of (DESC), (FIB-tr) and (LOC-fib). **Not** included, because they are not invertible in general: the lift of (tr-lift) at k = 0, the cell λ_c of (FIB-tr), and the counit of a fibration |
 | `lift(i)` | the lift of θ at a row of (LIFT), at level k ≥ 1, with i : Inv(θ), componentwise if θ is a tuple |
 | `data(s, s′; l, r)` | any arrow t : a → b, with s, s′ : b → a, l : s ; t ≡ 1_b and r : t ; s′ ≡ 1_a |
-| `const` | the maps of (A1), (C1′) and (a′), and the squares of the two connections, (CONN) (chapter 8) |
+| `const` | the maps of (A1) and (C1′), and the squares of the two connections, (CONN) (chapter 8) |
 
 - **(coh≡)** abbreviates path(κ; coh), for a coherence κ : t → u of the coherence case.
 - *Nothing computes.* comp and path° are cells.

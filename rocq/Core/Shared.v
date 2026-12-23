@@ -401,7 +401,7 @@ Proof.
   destruct (accept (over es) st q) as [[[G t] A]|] eqn:typed; [|discriminate].
   destruct (_ && _) eqn:all; [|discriminate]. intros rest ok. apply (IH _ _ rest).
   apply andb_true_iff in all as [a all]. apply andb_true_iff in all as [b c]. apply negb_true_iff in a. apply orb_false_iff in a as [a v].
-  constructor; auto. apply over_registered. exact (snd (accept_sound (over es) st values _ _ _ _ typed)).
+  destruct (accept_sound (over es) st values _ _ _ _ typed). constructor; auto using over_registered, over_registered_ctx.
 Qed.
 Theorem check_certificate_sound c es G t A : check_certificate c = Some (es, (G, t, A)) ->
   ok_list base reserved es * ok_ctx K (with_definitions base (registered base es)) G * ok_tm K (with_definitions base (registered base es)) G t A.

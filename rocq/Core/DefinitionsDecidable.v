@@ -11,20 +11,6 @@ From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Contract Core.ContractTable Core.Maps Core.Definitions Core.Registry Core.CheckerComplete Core.RuleDecidable.
 Import ListNotations.
 
-(* One term is typed exactly when one run finds its type. The context need not be checked. *)
-Section One_term.
-Context (K : Type) (T : table K) (name_refl : forall k, same_name K T k k = true) (rk : K -> Data K -> nat).
-Hypothesis falls : forall k ix r, term_rows K T k ix = Some r -> ok_all K T (given r) ->
-  high_ctx K rk (arity r) < rk k ix /\ high_ty K rk (result r) < rk k ix /\ Forall (fun h => high_premise K rk h < rk k ix) (premises r).
-Definition decide_term (G : Ctx K) (t : Tm K) (A : Ty K) : bool := finds K T G t A (S (high_tm K rk t)).
-Lemma decide_term_iff G t A : decide_term G t A = true <-> inhabited (ok_tm K T G t A).
-Proof.
-  split.
-  - intros e. constructor. apply (infer_sound K T _ (check_premises_sound K T (S (high_tm K rk t)))). now apply found_type.
-  - intros [d]. exact (enough_tm K T name_refl rk falls G t A d _ (le_n _)).
-Qed.
-End One_term.
-
 (* The rank reads the bonuses of the names that occur, and no others. *)
 Section Agree.
 Context {K : Type} (same : K -> K -> bool) (n : K) (cap : nat) (b b' : K -> nat).
@@ -55,7 +41,7 @@ Fixpoint bonus_of (es : list (K * definition)) : K -> nat := match es with
   | (n, d) :: es => fun k => if same k n then Nat.max (h_ctx (bonus_of es) cap (def_arity d)) (h_ty (bonus_of es) cap (def_result d)) else bonus_of es k end.
 Lemma bonus_kept es : ok_list base reserved es -> forall k, reserved k = true -> bonus_of es k = bonus k.
 Proof.
-  induction 1 as [|n d es all IH free _ _ _ _]; intros k own; [reflexivity|]. cbn [bonus_of].
+  induction 1 as [|n d es all IH free _ _ _ _ _]; intros k own; [reflexivity|]. cbn [bonus_of].
   destruct (same k n) eqn:e; [|now apply IH]. apply (same_name_sound K base) in e. subst. congruence.
 Qed.
 Lemma bonus_fresh n d es e : fresh_entry base n e = true ->
@@ -69,7 +55,7 @@ Qed.
 Lemma listed_falls es : ok_list base reserved es -> forall k d, registered base es k = Some d ->
   h_ctx (bonus_of es) cap (def_arity d) <= bonus_of es k /\ h_ty (bonus_of es) cap (def_result d) <= bonus_of es k.
 Proof.
-  induction 1 as [|n d es all IH _ _ own later _]; [discriminate|]. intros k e here. cbn [registered] in here.
+  induction 1 as [|n d es all IH _ _ own later _ _]; [discriminate|]. intros k e here. cbn [registered] in here.
   destruct (same k n) eqn:is_n.
   - injection here as <-. cbn [def_arity def_result]. destruct (bonus_fresh n d es d own) as [-> ->]. cbn [bonus_of]. rewrite is_n. lia.
   - destruct (bonus_fresh n d es e (registered_fresh base n es k e later here)) as [-> ->]. cbn [bonus_of]. rewrite is_n. exact (IH k e here).
@@ -90,19 +76,19 @@ Theorem defined_dec_iff es : ok_list base reserved es -> let T := with_definitio
   forall G t A, defined_dec es G t A = true <-> inhabited (ok_ctx K T G * ok_tm K T G t A).
 Proof. intros all T G t A. apply (decide_iff K T same_refl). exact (defined_falls es all). Qed.
 
-(* Checking a list: each body with the fuel that its own rank gives *)
+(* Checking a list: each arity and body with the fuel that its own rank gives *)
 Fixpoint list_dec (es : list (K * definition)) : bool := match es with
   | [] => true
   | (n, d) :: es => list_dec es && (negb (reserved n || is_var (def_body d)) && (fresh_entry base n d && (fresh_all base n es &&
-      decide_term K (with_definitions base (registered base es)) (rank (bonus_of es) cap) (def_arity d) (def_body d) (def_result d)))) end.
+      decide K (with_definitions base (registered base es)) (rank (bonus_of es) cap) (def_arity d) (def_body d) (def_result d)))) end.
 Theorem list_dec_iff es : list_dec es = true <-> inhabited (ok_list base reserved es).
 Proof.
   induction es as [|[n d] es IH]; [split; [repeat constructor|reflexivity]|]. cbn [list_dec].
   rewrite !andb_true_iff, IH, negb_true_iff, orb_false_iff. split.
   - intros ([all] & (own & body) & f1 & f2 & run).
-    apply (decide_term_iff K (with_definitions base (registered base es)) same_refl (rank (bonus_of es) cap) (defined_falls es all)) in run as [typed]. constructor. now constructor.
-  - intros [all]. inversion all as [|n' d' es' all' own body f1 f2 typed]; subst. repeat split; auto.
-    apply (decide_term_iff K (with_definitions base (registered base es)) same_refl (rank (bonus_of es) cap) (defined_falls es all')). now constructor.
+    apply (decide_iff K (with_definitions base (registered base es)) same_refl (rank (bonus_of es) cap) (defined_falls es all)) in run as [[arity_ typed]]. constructor. now constructor.
+  - intros [all]. inversion all as [|n' d' es' all' own body f1 f2 arity_ typed]; subst. repeat split; auto.
+    apply (decide_iff K (with_definitions base (registered base es)) same_refl (rank (bonus_of es) cap) (defined_falls es all')). now constructor.
 Qed.
 End Listed.
 
@@ -134,6 +120,9 @@ End Rule.
 From CaTTExp Require Import Core.RegistryExamples.
 Local Notation dec := (definitions_dec Nat.eqb same_nat_sound).
 Example lists : (dec listed, dec [(defined 0, sym_def); (defined 1, twice_def)]) = (true, false).
+Proof. vm_compute. reflexivity. Qed.
+(* An arity that is not a context is refused where it is written, also when its body does not use the bad entry. *)
+Example bad_arity_refused : dec [(defined 0, {| def_arity := extend edge (eqv star (var 7) (var 9)); def_result := def_result sym_def; def_body := def_body sym_def |})] = false.
 Proof. vm_compute. reflexivity. Qed.
 Example over_the_list : let t := former (defined 1) d_nil (ids 3) in let d := typed_over Nat.eqb same_nat_sound listed edge t in
   (d (eqv star (var 0) (var 1)), d (eqv star (var 1) (var 0))) = (true, false).

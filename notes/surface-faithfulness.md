@@ -255,7 +255,7 @@ Nothing has become opt-in. The one place where the user sees more than before is
 |---|---|---|
 | 1 | Rocq, over the kernel without marks. Done for arrows: T_≈ with (i), (i′) and (ii), substitution, the collapse lemma (from (P) and Lemma 3′) and Lemma N (from typed lifts), in `rocq/Core/SurfaceTheory.v`, `SurfaceClauses.v`, `Collapse.v` and `IndexNormal.v`. Left: (u), (i≡), (i) for cells of type ≡ and mixed whiskers, and (ii) for coherences u ≡ v with condition 2 and for coherences u → v over contexts with entries of type ≡ | "Verify coherence for homwise Steiner diagrams" |
 | 2 | (β) as a strict law: a proof that identifying the two ends of (coh-β) is faithful, or a reason it is not | SID |
-| 3 | (NF′) for words with cells of type ≡, mixed whiskers, (u) and (i≡), and deciding (ii) with condition 2 | SID. One sort and two rewrites more. `equal_iff_nf` should extend unchanged |
+| 3 | Deciding (ii) with condition 2 | SID. (NF′) for words with cells of type ≡, mixed whiskers, (u) and (i≡) is done for formal words, `equal_iff` in `rocq/Surface/TwoSorts.v`: two words of one sort are ≈ exactly when their arrows have the same normal form. The same words as kernel terms are part of item 1 |
 | 4 | (C1)–(C5) from the derived induction | author of `invertible-cells-by-coherence.md` |
 | 5 | Lemma N and §1.2 for tables and labels as contexts; the BREP-cone condition for signatures as contexts (`drafts/spec-00-surface-signatures.md`) | SID, with the sheet's §6 change |
 | 7 | When the first-or-last rule enters the spec: the row for (nat) in §3.2, drop the BREP-cone exception, and the comparison the elaborator inserts once at each entry (review §4, point 3) | SID |

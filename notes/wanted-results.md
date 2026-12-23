@@ -9,7 +9,7 @@ The test for a rule is Anthony's: it must give a result that we want. This note 
 1. **Every row of the list is derived from the rules on the sheet.** §3 gives the rules, the proof and the reading for each of the 53 rows.
 2. **Every rule that adds strength is needed by some row** (§3.2). (C1′) cannot be avoided for exactly one, and shortens another. Opaque definitions are needed by none, and they add no strength.
 3. **No wanted result needs a rule about a generic point.** Each such rule has a version that speaks of a family of objects instead of one arbitrary object, and that version is enough (§1).
-4. **How well each row is supported** is in the last column of §3, and §3.0 lists what still needs a reader. Of the 53 rows, 9 are a rule or an operation of the sheet and need no proof, 38 have a written proof that someone other than its author read in full, and 6 have a part that is unread or was read only lightly. **None is only a sketch any more:** the sketches are written out in `standard-results-written-out.md`.
+4. **How well each row is supported** is in the last column of §3, and §3.0 lists what still needs a reader. Of the 53 rows, 9 are a rule or an operation of the sheet and need no proof, 40 have a written proof that someone other than its author read in full, and 4 have a part that is unread or was read only lightly. **None is only a sketch any more:** the sketches are written out in `standard-results-written-out.md`.
 5. **20 rows use the clause for arrows into a limit** (sheet §6, "Arrows into a limit"), in full or in part. They are marked lift→. Until 2026-12-23 the clause was missing, and they waited for the lax square (ledger S113, §3.2a). Its canonicity row is written and read (`reviews/canonicity-cells-of-cones-check-2026-12-23.md`).
 
 *§§1, 2, 4 and 5 are older than the final rules. They explain how the rules were chosen. "The new transport and descent" there is what is now (DESC) and (DESC-maps), and (gen) is now a theorem from (cells).*
@@ -113,7 +113,6 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | the same, §7 | homs of a localisation; it is also the first step of fractions | Lemma 10 |
 | the same, §8 | functors into groupoids as colimits of representables (not one of the 53) | step 3 |
 | `recursive-families-and-sequential-colimits.md` | recursion on trees with objects as values; sequential colimits, their families and homs (chapter 9, not among the 53) | Theorem 5, steps 3 and 4 |
-| `wanted-rows-second-batch.md` §§2, 3 | connected and truncated maps; coverings. Freudenthal cites §3 | Proposition 3 |
 | `monads-and-fractions.md` §§4–6 | monadicity, fractions, coherent adjunctions | Theorem 3, step 3 |
 
 ### Composition and constructions
@@ -160,7 +159,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | Lists and trees over n-categories form an n-category; so do coproducts (n ≥ 0) | lists of integers form a set | cells, img, D≡, C1′, lift→ in part | `lost-results-still-wanted.md` §3; for groupoids of labels D≡ and Lemma 2, `descent-and-what-it-gives.md` §4.7 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` | read |
 | An object is an n-category if its homs are (n−1)-categories | ⟦D¹⟧ is a category | cells, img, D≡, C1′, lift→ | `wanted-rows-derivations.md` §4, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-rows-derivations-check-2026-12-23.md` | read |
 | Pasting diagrams of dimension n are n-categories; a free category on a graph is a category |  | cells, img, D≡, D→, C1′, lift→ | `descent-and-what-it-gives.md` §§4.5, 4.8 | `reviews/homs-of-glued-objects-check-2026-12-23.md` | read |
-| Every map to a groupoid factors as an n-connected one followed by an n-truncated one | image of a map | first, last | `wanted-rows-second-batch.md` §3 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` (lighter) | read lightly |
+| Every map to a groupoid factors as an n-connected one followed by an n-truncated one | image of a map | first, last, eqv; lift→ when the source is not a groupoid | `wanted-rows-second-batch.md` §3 | `reviews/coverings-and-connected-maps-check-2026-12-23.md` | read |
 
 ### Families, gluing, homs
 
@@ -191,7 +190,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | BM: a monoid is a category with one object. Functors BM → C are monoid maps, for a 1-category C | the loops of BG are G | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |
 | The opposite category, and the hom functor | presheaves on C | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §4 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |
 | Families of n-categories over a groupoid X live over its (n+1)-truncation; paths in a truncation |  | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |
-| Connected coverings are the subgroups of the fundamental group | coverings of S¹ | first, last, eqv, D≡ | `wanted-rows-second-batch.md` §2. `wanted-rows-second-batch.md` §5.1a replaces §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` (lighter); §5.1a: `reviews/freudenthal-without-lax-square-check-2026-12-23.md` | read lightly; §5.1a: read |
+| Connected coverings are the subgroups of the fundamental group | coverings of S¹ | first, last, eqv, D≡ | `wanted-rows-second-batch.md` §2 | `reviews/coverings-and-connected-maps-check-2026-12-23.md` | read |
 | Freudenthal; πₙ(Sⁿ) ≃ ℤ |  | first, last, eqv, D≡ | `wanted-rows-second-batch.md` §§5.2–5.4. `wanted-rows-second-batch.md` §5.1a replaces §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md`; §5.1a: `reviews/freudenthal-without-lax-square-check-2026-12-23.md` | read |
 
 *Not wanted from the kernel:* objects of all sets, of all presheaves, or of truth values, since there are no universes. A family by recursion on ℕ whose step uses the family as the source of a function object is not derivable, and is not on the list.

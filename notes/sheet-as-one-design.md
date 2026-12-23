@@ -22,7 +22,7 @@ Two rules fit none of the three as they are stated: (shape) and (eqv). (shape) i
 - (lift) allows a list of objects as the carrier for a cone, with no counterpart for first structures. (shape) is the missing counterpart, for free objects only.
 - For a carrier that is a list the sheet doesn't say what gives uniqueness. (nat) at c := [–] speaks of a morphism with one carrier. So the statement [π ∘ f] ≡ f for f : (W₁, …, Wₙ ▸ ∀Φ) has no source in the text.
 
-**The repair: structures in multimaps.**
+**The repair: structures in multimaps.** *(On the sheet it is now stated for disks and for cones of operations only, and the rest is derived: `morphisms-by-contraction.md` §7.)*
 ```
 Δ first, one carrier X, unbased, each operation (S₁, …, Sₙ ▸ X) with the Sᵢ over Γ:
           a structure may be taken in the multimaps (L, –, R ▸ A).    [σ] : (L, U, R ▸ A)
@@ -111,8 +111,9 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 | 6″ | descent is (effective) alone, for cocartesian families, with a plain pushout as the glued object. Two clauses at both types: a fibration, with the given restrictions. (universal), the transport and the cartesian sign are derived | `descent-is-effectivity.md`, `descent-one-rule.md` | read three times (the form of the glued object once), **in the spec** |
 | 7 | cartesian descent as a sign, whatever its form | §4 here | text only. **In the spec** for the present form |
 | 8 | descent in every gap | §5 here | **not adopted**, §5 |
-| 9 | (lift) and (unit) also at an arrow between maps into a limit. This is an addition, and it restores what the published rule has | `cells-of-structures.md` §5 | **in the spec.** Read; Theorem R done; the canonicity row is argued twice, independently (`canonicity-new-kernel-assembled.md` §§17, 18) |
+| 9 | the tensor of free objects is free on the pairs of their cells: (tensor), one Inv of a canonical map, in the form of (prod). What an arrow between maps into a limit is follows. Before, that was a clause of (lift) and (unit) with three exclusions | `arrows-into-limits-as-shapes.md` | **in the spec.** Equivalence and computation read; Theorem R and canonicity went through these maps already |
 | 10 | Fib(X) by its lifts: ℓ, c and Inv(P), with no connection and no unit | `fibrations-by-lifts.md` | read, **in the spec**. It agrees with the older form (`fib-two-forms-agree.md`, read), so the descent proofs stay |
+| 11 | (nat) and (nat-β) in the form of the coherence rule: a generic morphism out of σ is contracted to 1_σ. The program for the type of a morphism goes | `morphisms-by-contraction.md` | read, decidable, **in the spec** |
 | – | (shape) at disks only (§1.5 there) | | not needed with 1, which has no diagram Θ in its statement |
 
 **On (A1).** The two notes agree on the mathematics and differ in where the assumption stands.

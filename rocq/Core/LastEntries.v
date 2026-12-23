@@ -10,7 +10,7 @@
      - is an operation, or a cell between operations, whose source is a carrier X or a
        carrier extended at an earlier entry x : X → P, N ↓ X or X ↓ N, or (for an
        operation) a list ⟪K⃗, X, K⃗′⟫ with one carrier X and the K's over the parameters, or
-     - belongs to the pair of entries of grpd_1 or grpd_2 at a carrier.
+     - belongs to the pair of entries of grpd_k at a carrier, for any k.
    So no truncation datum is among them, wherever it stands and whatever it is
    combined with: the first entry of trunc n is an operation from ⊤, P₁X, P₂X or
    P₃X, and no operation here starts anywhere but at a carrier

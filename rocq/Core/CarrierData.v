@@ -9,22 +9,25 @@
 
    grpd_k: Inv(ev_k) for the universal k-cell of C_k X:
      c : u_k ≡ v_k,   r : |c| ≡ ev_k,
-   with C_k X the last structure of the k-globe signature over X. Here k = 1
-   (C₁, as in Core/StructuresGrpd.v) and k = 2.
+   with C_k X the last structure of the k-globe signature over X, for every
+   k ≥ 1 (`grpd_k`, below; `grpd1`, `grpd2` are the cases k = 1, 2).
 
    trunc n: with m := max(n, 0), P_j X the universal parallel pair of
    (j−1)-cells, and δ_n : C_m X → P_{n+2} X the map to the pair of
    identities (n ≥ 0), the diagonal (n = −1), or the map to ⊤ (n = −2):
      s : P_{n+2} X → C_m X,   ε : δ_n ∘ s ≡ 1,     and at n = −2:   s ∘ ! ≡ 1_X.
-   Here n = −2, −1, 0, 1, so P_0 = ⊤, P_1 = X × X, P_2 the parallel arrows,
-   P_3 the parallel 2-cells. δ_n is the lift of P_{n+2} at a structure on
+   For every n ≥ −2 (`trunc_n` for n ≥ 0, below): P_0 = ⊤, P_1 = X × X,
+   P_2 the parallel arrows, P_3 the parallel 2-cells, and so on. δ_n is the lift of P_{n+2} at a structure on
    C_m X. ∘ is applicative: δ_n ∘ s is s followed by δ_n, and s ∘ ! is !
    followed by s; `comp` writes them in diagrammatic order.
 
    Higher k and n need entries of dimension 4 and more in a last signature,
-   which Core/Structures.v has since S133. They are below, for every k and n
-   (S134): `grpd_k`, `trunc_n`, and `datum` at a grade, read back by `grade_of`.
-   Core/CarrierDataRows.v proves that their signatures have rows at every k. *)
+   which Core/Structures.v has since S133 (S134). `datum` gives the data at a
+   grade, and `grade_of` reads the grade back (`datum_grade` in
+   Core/CarrierDataRows.v). Core/CarrierDataRows.v also proves that the
+   k-globe and parallel-pair signatures have rows at every k. That the data
+   are typed at every grade is checked only in examples
+   (CarrierDataExamples.v, up to k = 3 and n = 2). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures.
 Import ListNotations.
@@ -122,7 +125,7 @@ Definition datum (g : grade) (X : Tm K) (l : nat) : list (Ty K) := match g with
   | g_grpd j => grpd_k j X l
   | g_trunc 0 => trunc_m2 X l | g_trunc 1 => trunc_m1 X l | g_trunc (S (S n)) => trunc_n n X l end.
 (* The grade of a datum, read from its first entry: the dimension of its cells for
-   grpd, the size of the parallel pair for trunc. [datum_grade]: it is read back. *)
+   grpd, the size of the parallel pair for trunc. [datum_grade] (Core/CarrierDataRows.v): it is read back. *)
 Definition grade_of (A : Ty K) : option grade := match A with
   | eqv H _ _ => Some (g_grpd (pred (dim H)))
   | arr star (former _ (d_ctx G _ _) _) _ => Some (g_trunc (if Nat.eqb (len G) 1 then 0 else Nat.div2 (len G - 2)))

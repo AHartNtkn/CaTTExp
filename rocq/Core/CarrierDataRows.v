@@ -114,3 +114,21 @@ Proof.
   - cbn [arity mk_row]; try unfold Epar; rewrite len_cxs, gpre_len; lia.
 Qed.
 End Rows.
+
+(* The grade of a datum is read back from its first entry: so the rows of
+   Core/StructuresGrpd.v, which read the grade with grade_of and then compare
+   the pair with the computed datum, accept every datum (review of PR 3906). *)
+Section Grade.
+Context {K : Type} (st : st_name -> K) (cell : coh_name -> K).
+Lemma dim_ghom p s : dim (subst_ty (ghom (K:=K) p) s) = S p.
+Proof. induction p as [|p IH]; cbn; [reflexivity|]. cbn in IH. now rewrite IH. Qed.
+Lemma datum_grade g X l : grade_of (hd star (datum st cell g X l)) = Some g.
+Proof.
+  destruct g as [j|[|[|n]]]; [|reflexivity|reflexivity|].
+  - cbn [datum grpd_k hd grade_of]. unfold hom_at. now rewrite dim_ghom.
+  - cbn [datum]. unfold trunc_n. destruct (dparts st n X) as [[[W b] ev] H]. cbn [hd].
+    unfold Pj, lh, at_head. cbn [grade_of]. rewrite par_len.
+    replace (2 + 2 * (n + 2)) with (S (S (2 * S (S n)))) by lia. cbn [Nat.eqb].
+    rewrite Nat.sub_succ, Nat.sub_succ, Nat.sub_0_r, Nat.div2_double. reflexivity.
+Qed.
+End Grade.

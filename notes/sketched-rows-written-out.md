@@ -1,6 +1,6 @@
 # Sketched rows of the literature list, written out
 
-*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **§§1 to 9 (Propositions and Theorems 1 to 17) are read** (`reviews/sketched-rows-check-2026-12-23.md`): they hold, with the points R-1, C-1, M-1 and M-2 there written in. **Theorem 13a and §§10 to 12 (Theorems 18 to 24 and Proposition 25) are read too** (`reviews/sketched-rows-check-2-2026-12-23.md`): they hold, with the points S-1 to S-5 there written in, of which Lemma 13b (S-1) is by the reader and unread. §§13 to 15 are **unread**. The rows are those that `wanted-results-literature-compared.md` §0.2 counts as sketched, taken in the order of its §0.3. First batch, §§1–5: A9, A11, A12, A15, B12, B13, B17, B20, B22, E8, F4. Second batch, §§6–9: C1, C11, C14, E1, G4, H1. Third batch, §§10–15: A16, B8, B16, B18, B19, B28, C12, C13, E2, E21, F5, F10, F12, F14, F16, F20, G6, G9, G12, G13, H7, H9, H10.*
+*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **§§1 to 9 (Propositions and Theorems 1 to 17) are read** (`reviews/sketched-rows-check-2026-12-23.md`): they hold, with the points R-1, C-1, M-1 and M-2 there written in. **Theorem 13a and §§10 to 12 (Theorems 18 to 24 and Proposition 25) are read too** (`reviews/sketched-rows-check-2-2026-12-23.md`): they hold, with the points S-1 to S-5 there written in, of which Lemma 13b (S-1) is by the reader. It is read as well, with one step added, and so is the repair of Theorem 23 (`reviews/lemma-13b-and-theorem-23-reading-2026-12-23.md`). **§§13 to 15 are read** (`reviews/sketched-rows-13-15-check-2026-12-23.md`): they hold, and P30-1, P31-1, P38-1 and G12-1 are written in. §§16 to 19 are **unread**. The rows are those that `wanted-results-literature-compared.md` §0.2 counts as sketched, taken in the order of its §0.3. First batch, §§1–5: A9, A11, A12, A15, B12, B13, B17, B20, B22, E8, F4. Second batch, §§6–9: C1, C11, C14, E1, G4, H1. Third batch, §§10–15: A16, B8, B16, B18, B19, B28, C12, C13, E2, E21, F5, F10, F12, F14, F16, F20, G6, G9, G12, G13, H7, H9, H10. Fourth batch, §§16–19: A24, C10, C16, C20, C23, D13, D16, D23, E4, E9, E17, E20.*
 
 No new rule. Categories are (∞,1)-categories. A *family* here has groupoids as fibres, and |X| is X with its arrows inverted. "Representable at each object" means that a family over Zᵒᵖ × C, or the dual, has a first object in each fibre over Z. Then it belongs to a functor of z (`pointwise-kan-extension.md`). This is used throughout.
 
@@ -181,7 +181,8 @@ An **inserter** of p, q : P ⇉ Q is the last I → P with a cell p i ⇒ q i. A
 > **Lemma 13b.** Let k ≥ 0, H an object, and P → Q the pushout of H × ∂D_k → H × D_k along a map H × ∂D_k → P, or the same for a sum of such maps. Then every cell of Q of dimension i < k whose boundary is given in P comes from a cell of P with that boundary.
 
 *Proof* (by the reader). Suppose that P → Q factors as P → I → Q, where P → I has the property claimed, and I → Q has unique fillers for ∂D_k → D_k, in the form [D_k, I] ≃ [∂D_k, I] ×_{[∂D_k, Q]} [D_k, Q]. Then H × D_k → Q lifts to I, so there is s : Q → I under P and over Q. A cell c of Q as in the lemma gives s(c) in I, with boundary from P. So s(c) comes from a cell of P, and that cell goes to c.
-The factorisation exists by induction on k. For k = 0 take I := Q. For k = 1 take the full image. For k ≥ 2 let I have the objects of P, and as homs the factorisations, for k − 1, of Hom_P(x, y) → Hom_Q(f x, f y). The factorisation for k − 1 is unique, as it is the one of Theorem 18 with unique fillers, and it keeps products, as [A, –] keeps unique fillers. So the homs with their composites form a Segal family, and I exists by Theorem C of `segal-families-by-modules.md`. ∎
+The factorisation exists by induction on k. For k = 0 take I := Q. For k = 1 take the full image. For k ≥ 2 let I have the objects of P, and as homs the factorisations, for k − 1, of Hom_P(x, y) → Hom_Q(f x, f y). The factorisation for k − 1 is unique, as it is the one of Theorem 18 with unique fillers, and it keeps products, as [A, –] keeps unique fillers. So the homs with their composites form a Segal family, and I exists by Theorem C of `segal-families-by-modules.md`.
+*Unique fillers with a parameter.* Let T be any object, Z := D_{k−1}, so D_k is ΣZ. By Theorem E there, with vertices Core(T) × {0, 1}, maps T × ΣZ → I are maps of nerves. Level by level the nerves of T × Σ∂Z and T × ΣZ have the same vertices, and differ by T_m × ∂Z → T_m × Z over the chains that go from 0 to 1. And N(I) → N(Q) has, level by level, unique fillers for these with a parameter, by the case k − 1. Maps of families over Δ are an end of the maps between levels, so the fillers are unique for the families too. For k = 1 it is that I → Q is fully faithful. ∎
 
 *For n = 1:* the pullback for k = 0 is a product, for k = 1 an inserter, and for k = 2 an equifier. So this is the 2-category case, for every 2-category J. *Marked lax limits* over a 2-category T, written out as in Proposition 13: the cone data have one more equation, c_u ≡ c_{u′} · D(θ)c_t for each 2-cell θ : u ⇒ u′, which is one more equifier. *Without a bound on the dimension* the same construction gives a sequence W_∞ → W with fillers in every dimension. That such a map is invertible is F11, which is not derivable. So there the theorem holds for the weights that are built from cells, W ≃ W_∞.
 
@@ -325,7 +326,7 @@ A **prespectrum** is a sequence of pointed groupoids with maps X_n → ΩX_{n+1}
 
 The spaces K(M, n), and K(M, n) ≃ ΩK(M, n+1), are Lemma 2a of `blakers-massey-and-pi4.md`, read. So they form a spectrum HM, and Hⁿ(X; M) is the theory of Proposition 25. Its value on S⁰ is M in degree 0, and 0 in the others.
 
-> **Proposition 28.** Let X₀ → X₁ → … → X_N be groupoids with X₀ a finite set and X_n the pushout of X_{n−1} along a map from C_n × S^{n−1} → C_n, for finite sets C_n. Then Hⁿ(X_N; M) is the cohomology of the complex M^{C_0} → M^{C_1} → …, with the coboundary M^{C_n} ≃ H̃ⁿ(X_n/X_{n−1}) → Hⁿ(X_n) → H̃ⁿ⁺¹(X_{n+1}/X_n) ≃ M^{C_{n+1}}.
+> **Proposition 28.** Let X₀ → X₁ → … → X_N be groupoids with X₀ a finite set and X_n the pushout of X_{n−1} ← C_n × S^{n−1} → C_n, for finite sets C_n. Then Hⁿ(X_N; M) is the cohomology of the complex M^{C_0} → M^{C_1} → …, with the coboundary M^{C_n} ≃ H̃ⁿ(X_n/X_{n−1}) → Hⁿ(X_n) → H̃ⁿ⁺¹(X_{n+1}/X_n) ≃ M^{C_{n+1}}.
 
 *Proof.* X_n/X_{n−1} is a wedge of n-spheres over C_n, so its reduced cohomology is M^{C_n} in degree n and 0 elsewhere, by Proposition 25. By the long exact sequences, Hᵏ(X_n) → Hᵏ(X_{n−1}) is invertible for k < n − 1 and injective for k = n − 1, and Hᵏ(X_n) = 0 for k > n. So Hⁿ(X_N) ≃ Hⁿ(X_{n+1}), which is the kernel of Hⁿ(X_n) → M^{C_{n+1}}. And Hⁿ(X_n) is the cokernel of Hⁿ⁻¹(X_{n−1}) → M^{C_n}, on which M^{C_{n−1}} has the same image, because M^{C_{n−1}} → Hⁿ⁻¹(X_{n−1}) is surjective. As the map M^{C_n} → Hⁿ(X_n) is surjective, the kernel is the cohomology at C_n. ∎
 
@@ -333,7 +334,7 @@ The spaces K(M, n), and K(M, n) ≃ ΩK(M, n+1), are Lemma 2a of `blakers-massey
 
 A **higher group** is a pointed connected groupoid BG, with G := ΩBG. By Theorem 10 of `filtered-colimits-finality-lax-adjoints.md` at n = 1 it is the same as a grouplike A∞-monoid. A homomorphism is a pointed map.
 
-> **Proposition 29.** Actions of G on groupoids, that is families over BG, correspond to maps into the classifier of their fibres. For a family X over BG let X_{hG} be its total object and X^{hG} its object of sections. Then maps X_{hG} → Z are the maps of actions from X to the constant Z, and maps from a constant W to X are the maps W → X^{hG}. The action of G on itself has X_{hG} ≃ ⊤. For φ : H → G, families over BH and BG are related by φ_! ⊣ φ* ⊣ φ_*, with X_{hG} and X^{hG} the case G = 1.
+> **Proposition 29.** Actions of G on groupoids, that is families over BG, correspond to maps into the classifier of their fibres. For a family X over BG let X_{hG} be its total object and X^{hG} its object of sections. Then maps X_{hG} → Z are the maps of actions from X to the constant Z, and maps from a constant W to X are the maps W → X^{hG}. The action of G on itself has X_{hG} ≃ ⊤. For φ : H → G, families over BH and BG are related by φ_! ⊣ φ* ⊣ φ_*, with X_{hG} and X^{hG} the case of the map from G to the trivial group.
 
 *Proof.* The classifier: `wanted-rows-derivations.md` §5. The two universal properties are those of total objects and of sections. The action of G on itself is x ↦ (pt ≡ x), whose total object is contractible. The adjoints are pushforward along Bφ, by first and by last structures (Lemma 2a of `wanted-rows-second-batch.md`). ∎
 
@@ -346,8 +347,9 @@ Let (T, η, μ) be a monad on a 2-category K, with T a 2-functor, and λ : T η 
 > **Proposition 30.** μ_x ⊣ η_{T x} with identity counit. A pseudo-algebra structure on x with a η_x ≅ 1 is the same as a left adjoint a of η_x with invertible counit. So it is a property of x.
 
 *Proof.* The unit 1 → η_{T x} μ_x is T μ_x · λ_{T x}. The triangle laws are the two equations for λ, by naturality.
-- *From an algebra.* Put u := (1 ≅ T a · T η_x → T a · η_{T x} = η_x a), by λ_x. Then a u ≅ a · T a · λ_x ≅ a · μ_x · λ_x = 1, and u η_x = T a · λ_x · η_x = 1. So a ⊣ η_x.
-- *From an adjoint.* Let a ⊣ η_x with invertible counit. T a ⊣ T η_x, so a · T a ⊣ T η_x · η_x. And a · μ_x ⊣ η_{T x} · η_x. The two right adjoints are equal by naturality of η. So a · T a ≅ a · μ_x by uniqueness of adjoints. The laws of a pseudo-algebra are equations between cells of left adjoints with the same right adjoints, and mates are unique. ∎
+- *From an algebra.* Put u := (1 ≅ T a · T η_x → T a · η_{T x} = η_x a), by λ_x. Then a u ≅ a · T a · λ_x ≅ a · μ_x · λ_x = 1, and u η_x = T a · λ_x · η_x = 1. That the first composite is exactly the unit cell is the axiom of a pseudo-algebra that relates the associativity cell at T η_x to the unit cell. So a ⊣ η_x.
+- *From an adjoint.* Let a ⊣ η_x with invertible counit. T a ⊣ T η_x, so a · T a ⊣ T η_x · η_x. And a · μ_x ⊣ η_{T x} · η_x. The two right adjoints are equal by naturality of η. So a · T a ≅ a · μ_x by uniqueness of adjoints. The laws of a pseudo-algebra are equations between cells of left adjoints with the same right adjoints, and mates are unique.
+- *The two are inverse.* An adjoint goes to an algebra with the same a and counit, and adjunction data with these are unique. An algebra goes back to one with the same a and unit cell. Its associativity cell is the mate of the identity of the two right adjoints, and so is the given one, by the axiom just used. So the groupoid of structures is that of the reflections of η_x, which is a proposition. ∎
 
 ### 14.2 Distributive laws (C12)
 
@@ -355,13 +357,13 @@ M is the free 2-category on a monad, as in §6.3.
 
 > **Proposition 31.** An object of Mnd(Mnd(K)) is a map M ⊗ M → K, up to the order of the factors. It consists of two monads s, t on one object x with a cell ℓ : s t ⇒ t s that is compatible with both units and both multiplications. Then t s is a monad, with unit η η and multiplication μ μ · t ℓ s. In a 3-category as target, a map M ⊗ M ⊗ M → K has three such cells and a 3-cell between the two composites r s t ⇒ t s r. In a 2-category this is the Yang–Baxter equation.
 
-*Proof.* Mnd(K) is a function object of ⊗, so the first claim is currying. M ⊗ M has one object, the arrows s and t, their cells, the cell ℓ from s ⊗ t, and the cells of dimension 3 from pairs of a generating arrow and a generating 2-cell. In a 2-category these are the four equations. In M ⊗ M the arrow t s with the given cells satisfies the laws: associativity uses the two equations for μ, and associativity of s and t, and the unit laws use the two for η. So there is a map M → M ⊗ M, and it gives the composite monad for every K. The top cell of s ⊗ t ⊗ r is the last claim. ∎
+*Proof.* Mnd(K) is a function object of ⊗, so the first claim is currying. M ⊗ M has one object, the arrows s and t, their cells, the cell ℓ from s ⊗ t, and the cells of dimension 3 from pairs of a generating arrow and a generating 2-cell. In a 2-category these are the four equations. The arrow t s with the given cells satisfies the laws: associativity uses the two equations for μ, and associativity of s and t, and the unit laws use the two for η. The equations hold in the 2-truncation of M ⊗ M, since ⊗ has 3-cells in their place. So there is a map from M to this truncation, and it gives the composite monad for every 2-category K. The top cell of s ⊗ t ⊗ r is the last claim. ∎ In a 3-category K the four compatibilities are directed 3-cells: a map M ⊗ M → K is a lax distributive law, and t s is a monad only with more conditions, such as that these cells are invertible and coherent.
 
 ### 14.3 Monoidal functors and adjoints (E2)
 
 > **Proposition 32.** Let L ⊣ R between monoidal 1-categories. Oplax monoidal structures on L correspond to lax monoidal structures on R. If L is strong, L ⊣ R is an adjunction of lax monoidal functors.
 
-*Proof.* An oplax structure is a pair of cells L ⊗ ⇒ ⊗(L × L) and L 1 ⇒ 1. By Proposition 12, with the adjunctions L × L ⊣ R × R and 1 ⊣ 1, they correspond to cells ⊗(R × R) ⇒ R ⊗ and 1 ⇒ R 1. The laws are equations between pastings of these cells with α, λ, ρ. Mates are compatible with pasting, so the laws correspond. If L is strong, the unit and counit are monoidal, because the structure on R is the mate. ∎ The proof is the same for n-categories with n fixed.
+*Proof.* An oplax structure is a pair of cells L ⊗ ⇒ ⊗(L × L) and L 1 ⇒ 1. By Proposition 12, with the adjunctions L × L ⊣ R × R and 1 ⊣ 1, they correspond to cells ⊗(R × R) ⇒ R ⊗ and 1 ⇒ R 1. The laws are equations between pastings of these cells with α, λ, ρ. Mates are compatible with pasting, so the laws correspond. If L is strong, the unit and counit are monoidal, because the structure on R is the mate. ∎ For monoidal n-categories the structure has more cells than α, λ and ρ. That case is not claimed.
 
 ### 14.4 Monoidal categories up to equivalence (E21)
 
@@ -405,22 +407,166 @@ Let SP(A, B) be the last X with X → μY. ((B × X) ⊔ Fun(A, Y)).
 
 Let 𝒯 be a category with finite products and an object x such that every object is merely a power xⁿ, and homs that are sets. A model in a category C with finite products is a functor that keeps them.
 
-> **Proposition 38.** F(n) := Hom_𝒯(xⁿ, –) is the free model in sets on n generators, and n ↦ F(n) makes 𝒯ᵒᵖ the full subcategory of the free models on finite sets. So 𝒯 is determined by its free models.
+> **Proposition 38.** Let 𝔹 be the object of the maps between the sets Hom_𝒯(xⁿ, xᵐ) (`directed-classifier.md`). It has finite products, as products of these sets are again of this form. F(n) := Hom_𝒯(xⁿ, –) is the free model in 𝔹 on n generators, and n ↦ F(n) makes 𝒯ᵒᵖ the full subcategory of the free models on finite sets. So 𝒯 is determined by its free models.
 
 *Proof.* A representable functor keeps products. Maps of models F(n) → N are N(xⁿ) ≃ N(x)ⁿ by Yoneda. The second claim is that Yoneda is fully faithful. ∎ The correspondence with all finitary monads, as an equivalence of categories, needs a universe.
 
 ### 15.6 The reals and basic algebra (G12, H10)
 
 These rows ask for definitions, and the point is that the signatures are allowed.
-- *Cauchy reals (G12).* Two carriers: R, and N over ℚ₊ × R × R for closeness. Entries: rat : ℚ → R; lim from the object of all x : ℚ₊ → R with N(δ + ε, x_δ, x_ε) for all δ, ε; the four closure rules of N; N(ε, u, v) for all ε gives u ≡ v; and two elements of N(ε, u, v) are joined. The sources are limits of expressions in R and N, which are open places. So this is a first signature. Its recursion principle is the one in the HoTT book, ch. 11. That R is a complete ordered field is not written here.
+- *Cauchy reals (G12).* Two carriers: R, and N over ℚ₊ for closeness, with two first operations π₁, π₂ : N → R. A point of N over ε is read as "π₁ and π₂ are ε-close". (N over ℚ₊ × R × R would not be allowed, as R is a carrier.) Entries: rat : ℚ → R; lim from the object of all x : ℚ₊ → R with, for all δ and ε, a point of N over δ + ε with π₁ ≡ x_δ and π₂ ≡ x_ε; the four closure rules, each an entry into N with two cells of type ≡ that fix π₁ and π₂; closeness for every ε gives u ≡ v; and two points of N with the same image in ℚ₊ × R × R are joined. The sources are limits of the carriers, which are open places. So this is a first signature, and its structures are those of the HoTT book, ch. 11, since a family over ℚ₊ × R × R is a map to it. That R is a complete ordered field is not written here.
 - *Groups, rings, modules (H10)* are sets with finitely many operations and equations, and their categories come from Theorem 6 of `literature-rows-written-out.md`. The tensor product of modules over a commutative ring is the first set with a bilinear map from A × B, and Hom(A ⊗ B, C) ≃ Hom(A, Hom(B, C)) is (lift). Kernels are limits and quotients are effective. So "exact" can be stated and tested on elements, merely.
 
-## 16. Open items
+## 16. Adjunctions and equivalences from part of the data
+
+### 16.1 Adjunction cores (C23)
+
+*Source:* R. Street, [*The core of adjoint functors*](https://arxiv.org/abs/1112.0094), Theorem 2.
+
+> **Proposition 39.** Let A and X be 1-categories, U : Core(A) → Core(X) and F : Core(X) → Core(A) maps, and π : Hom_A(F x, a) ≃ Hom_X(x, U a) over Core(X) × Core(A). Put α_a := π⁻¹(1_{U a}). If
+> (N) π(g f) ≡ π(g α_a) · π(f) for all f : F x → a and g : a → b,
+> then U and F extend to functors with F ⊣ U and π as its equivalence, in exactly one way.
+
+*Proof.* Put U g := π(g α_a). Then U 1 = π(α_a) = 1. By (N) at f := g α_a, U(h g) = π(h g α_a) = π(h α_b) · π(g α_a) = U h · U g. On isomorphisms this is the given U, since π is a map over Core(A). So U is a functor (Theorem 6a of `literature-rows-written-out.md`), and (N) says that π is natural in a. So π⁻¹ makes F x a representing object of Hom_X(x, U –) for each x, and Theorem A of `pointwise-kan-extension.md` extends F. Any extension has U g = π(g α_a) by naturality, so U is unique, and then F is. ∎ By duality it is also enough that π is natural in x. In a poset (N) is empty. For (∞,1)-categories (N) has higher coherences, and the statement is Theorem A itself, for a functor U.
+
+> **Proposition 40.** Let f : x → a, u : a → x, η : 1 → u f and ε : f u → 1 be cells in a 2-category with εf · fη ≡ 1. Then e := uε · ηu is an idempotent on u. If e = i r with r i = 1 through u′, then f ⊣ u′. If e is invertible, f ⊣ u.
+
+*Proof.* By interchange e e = uε · ufuε · ηufu · ηu = uε · uεfu · ufηu · ηu = uε · u(εf · fη)u · ηu = e. With η′ := r f · η and ε′ := ε · f i: ε′f · fη′ = εf · f(e f) · fη. As (e f) · η = uεf · ηuf · η = uεf · ufη · η = η, this is εf · fη = 1. And u′ε′ · η′u′ = r · (uε · ηu) · i = r e i = 1, by naturality of r and i. An invertible idempotent is 1. ∎
+
+### 16.2 Biadjunctions become coherent (C16)
+
+> **Theorem 41.** Let K be a 3-category with f : x → a, g : a → x, η : 1 → g f, ε : f g → 1, and invertible 3-cells s : εf · fη ≅ 1 and t : gε · ηg ≅ 1. Then there is exactly one s′ with the first swallowtail equation for (s′, t). The second one holds for it too. If f is a biequivalence with inverse g, there are such η, ε, s, t with η and ε equivalences.
+
+*Proof.* For p : z → x and q : z → a let Φ : Hom(f p, q) → Hom(p, g q) be φ ↦ gφ · ηp. By s and t it is an equivalence of categories, with inverse ψ ↦ εq · fψ.
+1. *s′.* Φ sends the cells εf · fη → 1_f to the cells gεf · gfη · η → η. One such cell is the interchange gfη · η ≅ ηgf · η followed by t f. Let s′ be the cell that Φ sends to it. That Φ(s′) is this cell is the first swallowtail equation. Since Φ is fully faithful, s′ exists, is unique, and is invertible.
+2. *The second equation.* It compares two cells ε · fgε · fηg → ε: one is ε · f t, and the other is the interchange ε · fgε ≅ ε · εfg followed by ε · s′g. Apply Φ. The source becomes gε · gfgε · gfηg · ηg ≅ T T, for T := gε · ηg, by interchange. The first cell becomes T t. By 1 the second becomes t T. Now t · T t = t · t T by interchange, both being t ∗ t, and t is invertible. So T t = t T, and Φ is faithful.
+3. *Biequivalences.* Let η : 1 → g f and ε₀ : f g → 1 be equivalences. Then Φ is an equivalence, as g on homs and composition with ηp are. Let ε be the arrow with Φ(ε) ≅ 1_g, by a cell t. So ε is an equivalence, since gε · ηg ≅ 1 and g reflects them. And s is the cell that Φ sends to the one in 1. ∎
+
+*For K with cells of all dimensions above 3 that are invertible,* the same argument shows that the data (ε, t, s′, first swallowtail) over (f, g, η) form a contractible groupoid if Φ is an equivalence: each step takes the fibre of an equivalence. Theorem 1 of `last-literature-rows.md` then gives all higher coherence.
+
+### 16.3 Two forms of coinductive invertibility (D23)
+
+A *two-sided system* in Y is as a system of ω-equivalences (`literature-rows-written-out.md` §1), but with one inverse v and cells u v → 1 and v u → 1 in the system.
+
+> **Proposition 42.** An arrow lies in a two-sided system merely iff it lies in a system with a left and a right inverse.
+
+*Proof.* From left to right take g := h := v. For the other direction take the system P of all ω-equivalences of all iterated homs of Y, that is, of all maps from E. Let d be in P, with g, h and l : (d then g) → 1, r : (h then d) → 1 in P. By Proposition 3b of that note g is in P. The cell (g then d) → (h then d then g then d) → (h then d) → 1 uses an inverse of r, then l, then r. All are in P by 3a and 3b, and so are whiskerings and composites. So d has the one inverse g with both cells in P. These choices, merely made at each d, give the property. *A chosen system* needs them as a function of d, and here they are one: the formula above starts from the data g, h, l, r of d and the inverses that 3b constructs. ∎
+
+*As data the two differ.* A map from E is an arrow with left and right inverses, and the data are unique in a complete object. A two-sided system carries more: already in a groupoid, u v ≡ 1 and v u ≡ 1 without a further law add a loop.
+
+## 17. Functor categories, commas, double categories, fibrations
+
+### 17.1 Homs of a functor category (D16)
+
+*Definition.* For f, g : A → C the **lax end** of Hom_C(f –, g –) is the last W with W → Hom_C(f a, g a) at each a, and for each arrow and each cell of A the square of lax naturality. That is, maps Z → W are the maps A → [ΣZ, C] whose ends are f and g. Here ΣZ is the object with two points and one hom Z, so that the fibre of [ΣZ, C] over (c, c′) is the maps Z → Hom_C(c, c′).
+
+> **Proposition 43.** Hom_{[A, C]}(f, g) is the lax end of Hom_C(f –, g –), for the function object whose arrows are lax transformations. For the function object of × and an (∞,1)-category C it is the end.
+
+*Proof.* A map Z → Hom_{[A, C]}(f, g) is a map ΣZ → [A, C] with ends f and g. This is a map A ⊗ ΣZ → C, or ΣZ ⊗ A → C, on the side that belongs to [A, C], with given ends. By the other residual it is a map A → [ΣZ, C]. For × and C an (∞,1)-category, a family of groupoids Hom_C over Cᵒᵖ × C, sections over Tw(A) are natural transformations (§11.3 and Theorem 11 of `literature-rows-written-out.md`). ∎ This is (lift→) with a parameter: an arrow into a limit is given by its legs, on W ⊗ ⟦D¹⟧.
+
+### 17.2 The comma is a functor of lax triangles (D13)
+
+Let C be an object, and 𝔹 the object of functors between the members of a given family of categories (`directed-classifier.md`), to which C belongs. 𝔹 // C has as objects the f : A → C. An arrow from f to f′ is a : A → A′ with φ : f′ a ⇒ f. For g : B → C take b : B → B′ with ψ : g ⇒ g′ b, and call this C ∖ 𝔹.
+
+> **Proposition 44.** If the commas f ↓ g are in 𝔹, there is a functor (𝔹 // C) × (C ∖ 𝔹) → 𝔹 with values f ↓ g. On arrows it sends (x, y, h : f x → g y) to (a x, b y, ψ_y · h · φ_x).
+
+*Proof.* A map Z → f ↓ g is a pair p : Z → A, q : Z → B with a cell κ : f p ⇒ g q. Let M be the family over 𝔹ᵒᵖ × (𝔹 // C) × (C ∖ 𝔹) of these data. An arrow of the last two factors acts by pasting, κ ↦ ψq · κ · φp, and pasting is composition in Hom_𝔹(Z, C). So M is a pullback of composites of representable families, and it is covariant in the last two factors. At each object it is represented by f ↓ g, by (lift). By Theorem A of `pointwise-kan-extension.md`, in the other variance, the representing objects form a functor. The formula is the case of a point Z. ∎ Triangles with φ and ψ in the other direction do not act on commas.
+
+### 17.3 Framed bicategories (C20)
+
+A **double category** is a Segal family X over Δ whose X_n are 1-categories, with V := X₀. It is **framed** if every vertical arrow v has a companion v_* and a conjoint v^*. A conjoint is a companion after the order of the horizontal arrows is reversed: v^* in X₁(y, x) with squares 1_x → v^* over (v, 1) and v^* → 1_y over (1, v), and the two laws.
+
+> **Theorem 45.** Framed double categories are the maps j : V → L, from a 1-category to a 2-category, that hit every object merely and send each arrow to a left adjoint. Maps of them, up to ≡, are the squares from j to j′. So an equivalence of framed double categories is an equivalence V ≃ V′ with one L ≃ L′ over it.
+
+*Proof.* By Theorem 3 of `objects-from-their-squares.md` the double categories with companions are the maps j, with X = Q_V(L) and v_* = j v. Its homs are the X₁(x, y), so L is a 2-category iff X₁ has 1-categories as fibres over V × V. As V is a 1-category, X₁ is one then too. In Q_V(L) a square f → f′ over (v, w) is a cell f · j w → j v · f′ (Lemma 4 there, composition written in the order of the arrows). So the two squares of a conjoint are cells 1_x → j v · v^* and v^* · j v → 1_y, and the two laws are the triangle equations. So a conjoint of v is a right adjoint of j v. The part on maps is Theorem 3. ∎ *Examples:* spans, bimodules and relations, with L from `objects-from-homs.md` and V → L the graph of a map.
+
+### 17.4 Fibred bicategories (C10)
+
+*Source:* M. Buckley, [*Fibred 2-categories and bicategories*](https://arxiv.org/abs/1212.6283), Definition 3.1.5. Its variance is contravariant in arrows and 2-cells. By the dualities of the sheet (§7, *Variance* and *Side*) the four variances are treated alike. The text is for Fib⁺ at ◁, covariant in both.
+
+> **Proposition 46.** Let p : E → B be a map of 2-categories. It is in Fib⁺ iff
+> (a) for each e and f : p e → x there is a cocartesian arrow e → f_! e over f;
+> (b) each E(e, e₁) → B(p e, p e₁) is a cartesian fibration;
+> (c) cartesian 2-cells are closed under whiskering on both sides.
+> For a family F of 1-categories over a groupoid K, such p with fibres merely among the F_k are the functors from B to the 2-category of the F_k.
+
+*Proof.* *From Fib⁺.* (a) is part of the definition. An arrow g : e → e₁ over f is a vertical arrow f_! e → e₁. A 2-cell β : f ⇒ f′ gives β_! : f_! e → f′_! e, since α is a functor on T E. For g′ over f′ the arrow f_! e → f′_! e → e₁ is g with a cartesian cell g ⇒ g′ over β. So a 2-cell over β is cartesian iff it is of this form. This form is kept by composition with h over k, as k_!(β_!) is the transport along k β, and by composition with m : e₀ → e, by naturality of β_! in e. These are (b) and (c).
+
+*To Fib⁺.* Let R be the family over (T E)ᵒᵖ × E whose fibre at ((e, f), e₁) is the category of m : e → e₁ and k : x → p e₁ with p m ≡ k f. An arrow (e₀, f₀) → (e, f) of T E is n : e₀ → e and b : x₀ → x with a cell σ : b f₀ ⇒ f · p n. It sends (m, k) to the arrow over k b f₀ that is the cartesian lift of kσ at m n, and to k b. This exists by (b), and it is functorial by (c). So R is a family. By (a) it is represented at each object of T E by f_! e. By Theorem A of `pointwise-kan-extension.md` there is α : T E → E with α ↓ E ≃ R. The arrow ℓ is the image of 1, and the equivalence says that ℓ is cocartesian.
+
+The last statement is Theorem 2 of `directed-classifier.md`. Its homs are Fun(F_k, F_{k′}), 1-categories, so the classifying object is a 2-category. ∎ That all fibred bicategories over B together form a tricategory equivalent to one of functors needs a universe (J3).
+
+## 18. Monoidal categories, continued
+
+### 18.1 Doubly degenerate tricategories (E4)
+
+> **Theorem 47.** Let T be a 3-category with a point pt such that every object is merely pt and every arrow pt → pt is merely 1. Then V := Hom(1_pt, 1_pt) is a braided monoidal 1-category. This is an equivalence between the groupoid of the (T, pt) with V in a given family and that of the braided monoidal 1-categories.
+
+*Proof.*
+1. (T, pt) is the same as a Segal family over Δ with X₀ = ⊤, X_n = Mⁿ and M := Hom(pt, pt), by Theorems C to E of `segal-families-by-modules.md`. The 2-category M has every object merely the unit.
+2. The same theorem with parameters (Theorem F there, for the base Δ) applies to each Mⁿ with its unit. Its hypothesis holds: the structure maps Mⁿ → Mᵐ keep the unit, so they give maps of nerves. So (T, pt) is a family over Δ × Δ with the values V^{mn} and both Segal conditions. That is a monoidal structure ⊗ on V, with a second one, ⊡, whose functors are strong monoidal for ⊗. Both have the same unit 1, as X_{0,n} = ⊤.
+3. a ⊡ b ≅ (a ⊗ 1) ⊡ (1 ⊗ b) ≅ (a ⊡ 1) ⊗ (1 ⊡ b) ≅ a ⊗ b. This carries ⊡ to ⊗ with its unit cells. So the groupoid of the ⊡ is that of the strong monoidal structures (a ⊗ b) ⊗ (c ⊗ d) ≅ (a ⊗ c) ⊗ (b ⊗ d) on ⊗ that are 1 when b or c does not occur, with associativity. Such a cell is determined by c_{b,c}, its value at a = d = 1. The two hexagons are the compatibility with the associators in the two directions, and conversely a braiding gives such a cell. These are finitely many equations in a 1-category: A. Joyal, R. Street, *Braided tensor categories*, §5. ∎
+
+*The extra structure.* E. Cheng and N. Gurski, [*The periodic table of n-categories II*](https://arxiv.org/abs/0706.2307), find that a doubly degenerate tricategory has more data than a braiding, and that the comparison with braided categories is not faithful. There the one object and the one arrow are not part of what maps must keep, and structure cells at them are free choices. Here pt is a point that maps keep, and "the only arrow is 1" is the property above. Then nothing is left over.
+
+### 18.2 The Int construction (E9)
+
+Let V be a symmetric traced monoidal 1-category, with Tr^v : V(a ⊗ v, b ⊗ v) → V(a, b). Let K := Core(V) × Core(V), and H((a, u), (b, v)) := V(a ⊗ v, b ⊗ u). Symmetries are not written.
+
+> **Theorem 48.** H is the family of homs of a compact closed 1-category Int(V), and a ↦ (a, 1) is a fully faithful strong monoidal functor V → Int(V) that keeps the trace. For a compact closed W, strong monoidal functors Int(V) → W are the traced monoidal functors V → W.
+
+*Proof.* The composite of f in V(a ⊗ v, b ⊗ u) and g in V(b ⊗ w, c ⊗ v) is Tr^v of a ⊗ w ⊗ v → b ⊗ u ⊗ w → c ⊗ v ⊗ u, by f and then g. The unit at (a, u) is 1 on a ⊗ u.
+- *Unit laws:* move the other map out of the trace by naturality. What is left is the trace of a symmetry, which is 1 (yanking).
+- *Associativity:* by superposing and naturality both sides are Tr^w Tr^v and Tr^v Tr^w of the same map, and both are Tr^{v ⊗ w} (vanishing, and sliding for the symmetry).
+
+So Theorem 6 of `literature-rows-written-out.md` gives Int(V), and Theorem 6a gives functors out of it. Put (a, u) ⊗ (b, v) := (a ⊗ b, u ⊗ v), and f ⊗ f′ on arrows. It keeps composites, as Tr^v f ⊗ Tr^{v′} f′ = Tr^{v ⊗ v′}(f ⊗ f′) by superposing and vanishing. Associators and symmetries are those of V.
+- *Duals.* (a, u)* := (u, a). The unit 1 → (a ⊗ u, u ⊗ a) and the counit are symmetries u ⊗ a → a ⊗ u, and the triangle equations are yanking.
+- *V → Int(V).* H((a, 1), (b, 1)) = V(a, b), and composites have a trace over 1, which is nothing. The trace of f : a ⊗ v → b ⊗ v made in Int(V) with the duals is Tr^v f.
+- *Universal property.* Every object is (a, 1) ⊗ (u, 1)*. So a functor G has G(a, u) ≅ G a ⊗ (G u)*, and on arrows it is given by the mates of G f. This defines G from a traced functor V → W: it keeps composites because the trace of W is made from duals. ∎
+
+*Source:* A. Joyal, R. Street, D. Verity, *Traced monoidal categories* (from memory).
+
+### 18.3 Day convolution (E17)
+
+Let V be a monoidal (∞,1)-category. Families are covariant over V, with groupoids as fibres. F ∗ G is the free family on ∫F × ∫G → V × V → V, that is, Lan of F ⊠ G along ⊗.
+
+> **Theorem 49.** (a) Maps F ∗ G → H are the maps F(x) × G(y) → H(x ⊗ y), natural in x and y. (b) (F ∗ G) ∗ K and F ∗ (G ∗ K) are both the free family on ∫F × ∫G × ∫K → V, Hom(1, –) is a unit, and Hom(x, –) ∗ Hom(y, –) ≃ Hom(x ⊗ y, –). (c) If K is a groupoid of families that contains, merely, Hom(1, –) and with F and G also F ∗ G, then there is a monoidal (∞,1)-category with these families as objects, their maps as arrows, and ∗ as product, with all coherence.
+
+*Proof.* (a) is the property of the free family. (b) Fix a point of ∫F over x. Maps G ∗ K → H(x ⊗ –) are the maps from ∫G × ∫K, by (a), and all of this is natural in the point. The unit: the free family on the point 1 is Hom(1, –), so maps from ∫F × ∫Hom(1, –) to H(– ⊗ –) are maps F → H(– ⊗ 1). For representables use the point (x, y).
+
+(c) Let Mul(F₁, …, F_n; H) be the groupoid of maps ∏∫F_i → H over ⊗ : Vⁿ → V. We need one object with these as homs.
+1. For [n] in Δ let Int[n] be the poset of its intervals J, with an arrow J → J′ for J ⊃ J′. A map α : [m] → [n] gives Int[m] → Int[n].
+2. Let 𝔹 be the object of the functors between the products of the ∫F_k and the powers of V (`directed-classifier.md`), and Y → Δᵒᵖ the covariant family with fibres Fun(Int[n], 𝔹). V gives a section 𝒱 of Y, with 𝒱_n(J) := V^J. Along α it has the maps V^{α(J)} → V^J that multiply, from V^⊗.
+3. A list F = (F₁, …, F_n) gives the object J ↦ ∏_{i in J} ∫F_i of Y over [n], with a map to 𝒱_n. Let 𝒫^⊗ be the full image of the lists in the slice Y / 𝒱 over Δᵒᵖ.
+4. *Homs.* An arrow over α from F to G is a map ∏_{α(J)} ∫F_i → ∏_J ∫G_j for each J, over V^{α(J)} → V^J, natural in J. As it commutes with the projections to the one-step intervals, it is the product of its components there. So it is one element of Mul(F_i, i in α(j); G_j) for each j.
+5. So 𝒫^⊗ → Δᵒᵖ has cocartesian lifts of inert maps, by restriction of lists, and it satisfies the Segal condition. It has lifts of active maps, by (a) and (b): the lift is the list of the convolutions of the intervals, and a composite of two lifts is one. So it is a monoidal category. ∎
+
+### 18.4 Polynomial functors and comonads (E20)
+
+A **polynomial** is a map B → A of groupoids, with functor P(X) := Σ_a Fun(B_a, X). In several variables, I ← B → A → J acts on families over I by base change, function objects over A, and sums over J. By Yoneda at the families B_a, maps P → P′ are the pairs of φ : A → A′ and φ♯ : B′_{φ a} → B_a. Composites of polynomials are polynomials, with positions (a, k : B_a → A′) and directions Σ_{b in B_a} B′_{k b}.
+
+> **Theorem 50.** Let A be a set and B_a sets. Comonad structures on P are the category structures with A as the set of objects and B_a as the set of arrows out of a.
+
+*Proof.* A counit P → X is a point 1_a in each B_a. A comultiplication P → P P sends a to (a₀, cod : B_{a₀} → A) with a map comp : Σ_{b in B_{a₀}} B_{cod b} → B_a. The first counit law says a₀ = a and comp(b, 1_{cod b}) = b. The second says cod(1_a) = a and comp(1_a, b) = b. Coassociativity on positions is cod(comp(b, c)) = cod(c), and on directions it is associativity of comp. These are the laws of a category. ∎ Theorem 6 of `literature-rows-written-out.md` makes it an object C with a map A → C that hits every object, with homs {b in B_a : cod b = a′}. Maps of comonads go to pairs (φ, φ♯) that keep units, codomains and composites, which are the cofunctors. *Left:* comonads with coherences on polynomials in groupoids, against Segal families.
+
+## 19. Dold–Kan for 1-categories (A24)
+
+> **Theorem 51.** Let C be an additive 1-category in which idempotents split. Then Fun(Δᵒᵖ, C) is equivalent to the category of chain complexes N₀ ← N₁ ← … in C.
+
+*Proof.* Chain complexes form a limit over ℕ.
+1. *N.* N X_n is the common kernel of d₁, …, d_n on X_n, with ∂ := d₀. It exists: for 0 ≤ j ≤ n let N^j_n be the common kernel of the d_l with l > n − j. For i := n − j ≥ 1 the map s_{i−1} takes N^j_{n−1} to N^j_n, because d_l s_{i−1} = s_{i−1} d_{l−1} for l > i. And d_i s_{i−1} = 1. So N^j_n = N^{j+1}_n ⊕ s_{i−1} N^j_{n−1}, where N^{j+1}_n is split off by the idempotent 1 − s_{i−1} d_i. By induction N^n_n = N X_n exists. ∂∂ = d₀d₀ = d₀d₁ = 0.
+2. *X from N X.* Unfolding the sums in 1, X_n ≅ ⊕ N X_k over the surjections σ : [n] → [k], by the maps σ*. Each surjection occurs once: the largest i with σ(i − 1) = σ(i) is the first s_{i−1} that is used.
+3. *Γ.* For a complex N let Γ(N)_n be the sum of the N_k over the surjections σ : [n] → [k]. For θ : [m] → [n] write σ θ = δ τ, with τ onto and δ : [j] → [k] injective. Send the summand σ to the summand τ, by 1 if δ = 1, by ∂ if δ = d⁰ : [k − 1] → [k], and by 0 otherwise. *It keeps composites:* it is enough to see this for δ δ′. If neither is 1, δ δ′ misses two elements, so the value is 0. One by one the value is 0 too, as it is ∂∂ or contains a 0. So it is a functor Δᵒᵖ → C, by Theorem 6a of `literature-rows-written-out.md` (Δ has sets of arrows).
+4. *Both composites.* In Γ(N)_n the common kernel of d₁, …, d_n is the summand of σ = 1: on it these d_i are 0, and by 2 the other summands are the images of degeneracies, a complement. On it d₀ is ∂. So NΓ ≅ 1. The maps in 2 give Γ(N X) → X. It commutes with θ, because δ* on N X_k is ∂ for δ = d⁰, and is 0 if δ misses an element i ≥ 1. It is invertible by 2. Both are natural. ∎
+
+## 20. Open items
 
 | Item | Owner |
 |---|---|
 | A reading of §§1 to 9 | done (`reviews/sketched-rows-check-2026-12-23.md`) |
-| J-1 of that reading, weights on a 2-category | done: Theorem 13a in §6.2, read (`reviews/sketched-rows-check-2-2026-12-23.md`) |
-| A reading of Lemma 13b in §6.2, and of the invertibility of Ω in Theorem 23, both by the reader | "List wanted results from the literature" |
-| A reading of §§13 to 15. The places to press: Proposition 28; Proposition 30 | "Check kernel derivations and decidability" |
-| The next rows, in the order of `wanted-results-literature-compared.md` §0.3 | "List wanted results from the literature" |
+| J-1 of that reading, weights in a bounded dimension | done: Theorem 13a in §6.2, read (`reviews/sketched-rows-check-2-2026-12-23.md`) |
+| A reading of Lemma 13b and of the repair of Theorem 23 | done (`reviews/lemma-13b-and-theorem-23-reading-2026-12-23.md`) |
+| A reading of §§13 to 15 | done (`reviews/sketched-rows-13-15-check-2026-12-23.md`), points written in |
+| A reading of §§16 to 19. The places to press: Theorem 41, step 2; Proposition 46, the family R; Theorem 47, steps 2 and 3; Theorem 49 (c); Proposition 42 | asked of the coordinator |
+| Polynomial comonads in groupoids, with coherences (§18.4) | "List wanted results from the literature" |
+| Weak bisimulation (§15.2), and the Cauchy reals as a complete ordered field (§15.6) | "List wanted results from the literature" |

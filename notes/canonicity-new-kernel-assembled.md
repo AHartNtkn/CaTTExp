@@ -364,3 +364,25 @@ No lax map is ever glued, and the generality "any two fibrations" is what lets F
 |---|---|
 | D1, D2, D3 | met |
 | K1 | met over C, given S105 (f). It fails to have a reason over D, so the gluing must be over the inductive C |
+
+### 5.4 Reading of §§7–8 (2026-12-23, "Prove the whole kernel sound") [read, argument level]
+
+*K1 and D1 are read in §5.3. Both are met over the inductive C, and K1 needs S105 (f). Here they are taken pointwise in J, and the reading is of §8 and then §7.*
+
+**K1 and D1 pointwise in J: met.** J-points are functors J → Gl, and their maps carry invertible naturality cells ((B2) of `kernel-soundness.md` §32). With pseudo transformations, Fun(J, Gl) computes Core pointwise, and its universal property is pointwise: pseudo maps W^J → Core(Y^J) correspond to pseudo maps |W|^J → Y^J. Level 1 of descent is used pointwise, again with pseudo maps.
+
+**§8: right, and (B2) is essential here, not a convenience.** Core's (LIFT) row at k ≥ 1 admits only ≡-cells, because cells W ⊗ I → Core(Y) are maps |W ⊗ I| ≃ |W| → Y. So the transition of factor(c), u(θ), exists only if θ is a ≡-cell. θ is composed of β-cells, |–|'s functoriality cell, and **the transition of c**. Those are ≡-cells exactly because (B2) makes the transitions of a map-typed J-point invertible, even along directed edges of J. Only the objects' transitions τ_W and τ_Y may be directed.
+- *Without (B2) the row would be false.* Take W = ⊤, Y = ⟦D¹⟧ constant, c₀ = 0, c₁ = 1, with the directed arrow as a "transition". Then factor(c) would need a cell 0 ⇒ 1 in Core(⟦D¹⟧), which is discrete. This is not a J-point under (B2), so it does not arise.
+- §8 should say this in one line: "the transition of c is a ≡-cell by (B2)".
+- The rest is right: |f| by rec, with its cells from uniqueness; Core(τ) := Λ(τ_Y ∘ ε_r), with its transition cell a β-cell in D; the INIT row for |W| pointwise; and the binder form through Theorem R.
+
+**§7: right.** Every row is listed with its status, and the one that §7 left open is now §8. The claim "no row false" is the conclusion of §§5.2–5.4, given:
+- K1, which needs S105 (f) and the gluing over the inductive C;
+- D1, which is met;
+- (B2), which is already part of route (B).
+
+**What canonicity for the new kernel now rests on, in one list.**
+1. S105 (f), signatures with ≡-entries, for the walking invertible disks J_k in K1.
+2. The gluing over the inductive C, not D, for K1. This is a choice, not a gap. State it in §1.
+3. The descent form of `kernel-summary.md` §7 with level 1 for pseudo maps, as written.
+4. The remaining open items of the table: (DESC-tr), the cone shape (F), and the general descent row.

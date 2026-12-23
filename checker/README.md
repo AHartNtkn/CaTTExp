@@ -264,6 +264,13 @@ following, which the kernel does not have (ledger E32; each is owned there):
   Level 3, inner gaps, objects that are formers, `grpd k` for k ≥ 2 and
   `trunc n` still read the label. For `trunc n` the decision only says
   which filler to build; the filler itself must be a term (above).
+- **Limits are partly the sheet's cones** (rebuild item 4, `src/cone.rs`,
+  vignette 75, `notes/checker-lim-mu-retirement.md`). On a `Last{…}` cone
+  whose entries are legs W → A, `pi`, `Lam`, `beta`, `eta` and `LamC` are
+  notation for (lift), (unit), (nat) and (arrow) terms, and Inv of β and η
+  is built. With `KLIM_SHEET` set, a discrete `Lim{…}`, ⊤ and P₁ are such
+  cones; the flag is off until the corpus passes with it (7 vignettes do
+  not yet). Inv of `LamC` with invertible legs still reads (LAM-inv).
 - **A coherence head's `trunc n` parameter.** At each use the checker builds
   the filler term and checks its type, but the head's substitution does not
   keep it: the stored term has the object only.

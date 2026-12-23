@@ -151,7 +151,7 @@ For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms ar
            p : C[σ, 1_σ]                       ⟹  p⟨h⟩ : C            for every τ and h : σ → τ
 (nat-β)    the same C and p                    ⟹  p⟨1_σ⟩ ≡ p
 ```
-C is a type of multimaps, or of cells → or ≡ of any dimension between multimaps. **All its sources are over Γ, and its target is a covariant expression in the carriers B** or a linear one. The terms in the target may mention τ and h, and the ends of C are any terms. In words: *to give a cell for every morphism out of σ, give it for the identity.* This is (coh′) and (coh-β), with (τ, h) contracted to (σ, 1_σ) in place of (y, c) to (u, refl_u). A cell of type ≡ can be contracted in any C. A map can be contracted only if C is covariant. That every term c over Γ, Δ is natural, c[σ] ; T(h) ≡ S⃗(h) ; c[τ], is the case where C is this type (§11).
+C is a type of multimaps, or of cells → or ≡ of any dimension between multimaps. **All its sources are over Γ, and its target is a covariant expression in the carriers B** or a linear one. The terms in the target may mention τ and h, and the ends of C are any terms. In words: *to give a cell for every morphism out of σ, give it for the identity.* This is (coh′) and (coh-β), with (τ, h) contracted to (σ, 1_σ) in place of (y, c) to (u, refl_u). A cell of type ≡ can be contracted in any C. A map can be contracted only if C is covariant, and only because the cells h_e are of type ≡. That every term c over Γ, Δ is natural, c[σ] ; T(h) ≡ S⃗(h) ; c[τ], is the case where C is this type (§11).
 
 A conclusion that is a structure or a morphism stands for one term for each carrier and each entry. Everything is stable under substitution in Γ.
 

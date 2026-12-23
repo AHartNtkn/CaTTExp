@@ -208,7 +208,7 @@ conditions = [
 
 [[rule]]
 name = "form"
-read = "371d77abe903"
+read = "5bde153cbc1f"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "## 0. Verdict"
 conditions = [
@@ -218,7 +218,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "c78c2a465cb2"
+read = "9cb6a0075311"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
@@ -227,6 +227,7 @@ conditions = [
 
 [[rule]]
 name = "unit"
+read = "d3860cdc9cd6"
 proof = "notes/reviews/multimap-structures-contraction-check-2026-12-23.md"
 proves = "**Currying works, and §7 holds.**"
 where = ["**Inputs beside the carrier.** Multimaps have several inputs"]
@@ -238,7 +239,7 @@ conditions = [
 
 [[rule]]
 name = "nat"
-read = "35d6b337ef67"
+read = "5a3dbaec718f"
 proof = "notes/reviews/morphisms-by-contraction-check-2026-12-23.md"
 proves = "**The rule holds, and so do both translations.**"
 conditions = [
@@ -313,7 +314,7 @@ conditions = [
 
 [[rule]]
 name = "tensor"
-read = "3d05bd437400"
+read = "b1a658354a44"
 proof = "notes/arrows-into-limits-as-shapes.md"
 proves = "Its content is the familiar fact that the Gray tensor of two globes is the free polygraph with one top cell."
 conditions = [
@@ -463,7 +464,7 @@ none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
 name = "lift→"
-read = "068e96b85a0a"
+read = "9d6e6f4cc9a8"
 proof = "notes/arrows-into-limits-as-shapes.md"
 proves = "## 3. (pairs) gives the clause"
 conditions = [

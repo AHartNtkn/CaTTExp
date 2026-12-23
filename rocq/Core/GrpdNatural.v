@@ -425,16 +425,16 @@ Hypothesis ok : data_ok structure rule (same_head eq_name) (Kernel.multimap (N :
 Hypothesis fr : framed q (app_ctx E0 D) rest = Some (G, g, prem, C).
 Let E := app_ctx E0 D.
 Let sx := d_ctx E0 [] (d_ctx D [] (@d_nil H)).
-Let L := place q E G g (lift_sub_d structure first q sx E (len E0)).
+Let L := place E G g (lift_sub_d structure first q sx E (len E0)).
 Lemma unit_rows_at : kernel_rows eq_name (structure (mk_st s_unit first q i)) (d_ctx E0 [] (d_ctx D [] rest)) =
-  if Nat.eqb i 0 then Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g (ucx_d structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q sx E (len E0))) (subst_ty C L)) C) else None.
+  if Nat.eqb i 0 then Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g (ucx_d structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q sx E (len E0))) (subst_ty C L)) C) else None.
 Proof.
   revert fr. destruct rest as [|G' ls d'|C' d'|? ?|? ?]; intros fr'; try discriminate fr';
   cbn [kernel_rows]; unfold grpd_rows; cbn [s_first s_q s_i s_kind]; rewrite ok; rewrite fr'; reflexivity.
 Qed.
 Lemma unit_beta_rows_at : kernel_rows eq_name (structure (mk_st s_unit_beta first q i)) (d_ctx E0 [] (d_ctx D [] rest)) =
-  if Nat.eqb i 0 then Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g E) (subst_ty C L))
-    (eqv (subst_ty C L) (former (structure (mk_st s_unit first q 0)) (d_ctx E0 [] (d_ctx D [] rest)) (sub_extend L (var (len G + (len E - q))))) (var (len G + (len E - q))))) else None.
+  if Nat.eqb i 0 then Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g E) (subst_ty C L))
+    (eqv (subst_ty C L) (former (structure (mk_st s_unit first q 0)) (d_ctx E0 [] (d_ctx D [] rest)) (sub_extend L (var (len G + (len E - sub_len g))))) (var (len G + (len E - sub_len g))))) else None.
 Proof.
   revert fr. destruct rest as [|G' ls d'|C' d'|? ?|? ?]; intros fr'; try discriminate fr';
   cbn [kernel_rows]; unfold grpd_rows; cbn [s_first s_q s_i s_kind]; rewrite ok; rewrite fr'; reflexivity.
@@ -653,15 +653,15 @@ Section Unit.
 Variables (rest : Data H) (G : Ctx H) (g : Sub H) (prem : list (premise H)) (C : Ty H).
 Hypothesis fr : framed q E rest = Some (G, g, prem, C).
 Let ixf := d_ctx E0 [] (d_ctx D [] rest).
-Let L := place q E G g (lift_sub_d structure first q ix E (len E0)).
-Let mL := place q mE (map_ctx m G) (map_sub m g) (lift_sub_d structure first q mix mE (len E0)).
-Let U0 := instantiate G q g (ucx_d structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q ix E (len E0)).
-Let nv := len G + (len E - q).
+Let L := place E G g (lift_sub_d structure first q ix E (len E0)).
+Let mL := place mE (map_ctx m G) (map_sub m g) (lift_sub_d structure first q mix mE (len E0)).
+Let U0 := instantiate G (sub_len g) g (ucx_d structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q ix E (len E0)).
+Let nv := len G + (len E - sub_len g).
 Lemma m_fr : framed q mE (map_data m rest) = Some (map_ctx m G, map_sub m g, map (map_premise m) prem, map_ty m C).
 Proof. rewrite <- mE_is. exact (map_framed m _ _ _ _ _ _ _ fr). Qed.
 Lemma mL_is : map_sub m L = mL. Proof. unfold L, mL. now rewrite map_place, m_lift_sub, mE_is. Qed.
 Lemma mixf : map_data m ixf = d_ctx (map_ctx m E0) [] (d_ctx (map_ctx m D) [] (map_data m rest)). Proof. reflexivity. Qed.
-Lemma m_nv : len (map_ctx m G) + (len mE - q) = nv. Proof. unfold nv. now rewrite map_len, lenE. Qed.
+Lemma m_nv : len (map_ctx m G) + (len mE - sub_len (map_sub m g)) = nv. Proof. unfold nv. now rewrite map_len, map_sub_len, lenE. Qed.
 Lemma unit_row : kernel_rows eq_name (structure (mk_st s_unit first q 0)) ixf = Some (mk_row (is_ctx E :: prem) (extend U0 (subst_ty C L)) C).
 Proof. exact (unit_rows_at first q E0 D rest G g prem C 0 ok fr). Qed.
 Lemma unit_row_m : ctx_in E = true -> kernel_rows eq_name (structure (mk_st s_unit first q 0)) (map_data m ixf) =
@@ -671,7 +671,7 @@ Proof.
   rewrite mixf, (unit_rows_at first q _ _ _ _ _ _ _ 0 (map_data_ok _ _ _ _ ok) m_fr). cbn [Nat.eqb].
   unfold map_row, mk_row. cbn [premises arity result map map_premise]. fold mE mix. rewrite len0, mE_is.
   change (map_ctx m (extend U0 (subst_ty C L))) with (extend (map_ctx m U0) (map_ty m (subst_ty C L))). unfold U0.
-  rewrite map_instantiate, mu, map_subst, ml. reflexivity.
+  rewrite map_instantiate, mu, map_subst, ml, map_sub_len. reflexivity.
 Qed.
 Lemma lift_len : sub_len (lift_sub_d structure first q ix E (len E0)) = len (ucx_d structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q ix E (len E0)).
 Proof. unfold lift_sub_d, ucx_d. now rewrite fold_sub_len, fold_ctx_len, ids_len. Qed.
@@ -682,7 +682,7 @@ Theorem data_rows_unit kd i r : kd = s_unit \/ kd = s_unit_beta -> ctx_in E = tr
   kernel_rows eq_name (structure (mk_st kd first q i)) (map_data m ixf) = Some (map_row m r).
 Proof.
   intros kd' sc found. pose proof (unit_row_m sc) as um. pose proof (m_ucx sc) as mu. pose proof mL_is as ml. pose proof m_nv as mn.
-  pose proof q_le as ql. pose proof lift_len as ll. pose proof E_le_ucx as eu. assert (qE : q <= len E) by (unfold E; rewrite len_app; lia).
+  pose proof q_le as ql. pose proof lift_len as ll. pose proof E_le_ucx as eu. assert (qE : q <= len E) by (unfold E; rewrite len_app; lia). pose proof (framed_len _ _ _ _ _ _ _ fr qE) as fl.
   destruct kd' as [->| ->].
   - revert found. unfold ixf. rewrite (unit_rows_at first q E0 D rest G g prem C i ok fr).
     destruct (Nat.eqb_spec i 0) as [->|]; [|discriminate]. intros [= <-]. exact um.
@@ -692,7 +692,7 @@ Proof.
     unfold map_row, mk_row. cbn [premises arity result map map_premise]. rewrite len0, mE_is, mn.
     change (map_ctx m (extend ?G' ?A)) with (extend (map_ctx m G') (map_ty m A)).
     change (map_ty m (eqv ?A ?t ?u)) with (eqv (map_ty m A) (map_tm m t) (map_tm m u)).
-    rewrite map_instantiate, mE_is, map_subst, ml. rewrite (m_st_at _ _ _ _ um).
+    rewrite map_instantiate, mE_is, map_subst, ml, map_sub_len. rewrite (m_st_at _ _ _ _ um).
     + change (map_sub m (sub_extend ?s ?t)) with (sub_extend (map_sub m s) (map_tm m t)). rewrite ml. reflexivity.
     + cbn [sub_len arity map_row mk_row map_ctx len]. rewrite map_len. unfold U0. rewrite instantiate_len by lia. f_equal. unfold L. rewrite place_len, ll. lia.
 Qed.

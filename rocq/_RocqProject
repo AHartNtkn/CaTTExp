@@ -263,6 +263,13 @@ Core/Desc.v
 Core/DescExamples.v
 Core/DescUniversalExamples.v
 Core/CircleExamples.v
+Core/ConstantTargets.v
+Core/Equations.v
+Core/FamilyCases.v
+Core/FamilyMaps.v
+Core/FamilyOver.v
+Core/CircleFamilies.v
+Core/CircleZ.v
 Core/ConeCells.v
 Core/CarrierData.v
 Core/CarrierDataRows.v

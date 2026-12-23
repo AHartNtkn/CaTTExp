@@ -50,8 +50,8 @@
    No other target is accepted, so a target that flips polarity
    (notes/kernel-combination-attack.md §10, as C := (⊤ ▸ B\A)) is refused. So T(h) at
    such a target is 1⟨h⟩, by (nat) itself.
-   C may also be over a frame G with g : G → Γ (`framed`), for (nat) and (unit) alike,
-   since on paper Γ is any context and may have parameters that the signature does not use.
+   C may also be over a frame G (`framed`), for (nat) and (unit) alike, since on paper Γ is any
+   context and may have parameters that the signature does not use, and these may depend on σ.
    A morphism h : σ → τ has a map h_X at each carrier and at each other entry e
    one cell of type ≡
        h_e : (S(1) ; σ_e)⟨h⟩ ≡ S(h) ; τ_e
@@ -737,50 +737,55 @@ Definition usual_cell q (E : Ctx K) e (A : Ty K) (src tgt : Sub K) (hm hc : nat 
       back_eq Sa Tb a b (whisk q E src tgt hm hc A (subst_tm (var e) tgt)) F (hc e)
   | _ => hc e
   end.
-(* The frame of a displayed type C of (nat) or (unit). On paper C is over any Γ, stable under
-   substitution, so it may use parameters that the signature E does not have. Here a frame is a
-   context G with a map g : G → Γ, where Γ is the first q entries of E, and C is over G in the
-   place of Γ, with the entries of σ, τ, h instantiated along g:
-     d_ty C d_nil                               C over Γ itself, G = Γ and g = 1
-     d_ctx G [] (d_sub g (d_ty C d_nil))        C over G *)
+(* The frame of a displayed type C of (nat) or (unit). On paper σ (and τ, in (unit)) is a
+   structure over any Γ, and C is over Γ and the generic part (τ, h). So C may use parameters that
+   the signature E does not have, and these may depend on σ. Here a frame is a context G with a
+   map g from G to the first r entries of E, where r = sub_len g is at least q: to Γ and the first
+   r − q entries of σ. The other entries of σ, and τ, h, are instantiated along g after G.
+     d_ty C d_nil                               C over Γ, σ, τ, h: G = Γ, g = 1, r = q
+     d_ctx G [] (d_sub g (d_ty C d_nil))        C over G, the rest of σ, τ, h
+   At r = len E all of σ is a term over G, as on paper: so p⟨h⟩ ≡ p can be stated for a variable
+   p : S(A) → Z, which is a parameter that depends on σ (Core/ConstantTargets.v). *)
 Definition frame := (Ctx K * Sub K * list (premise K))%type.
 Definition framed q (E : Ctx K) (rest : Data K) : option (frame * Ty K) :=
   match rest with
   | d_ty C d_nil => Some (Brep.take q E, ids q, [], C)
-  | d_ctx G [] (d_sub g (d_ty C d_nil)) => Some (G, g, [is_sub G g (Brep.take q E)], C)
+  | d_ctx G [] (d_sub g (d_ty C d_nil)) =>
+      if Nat.leb q (sub_len g) && Nat.leb (sub_len g) (len E) then Some (G, g, [is_sub G g (Brep.take (sub_len g) E)], C) else None
   | _ => None
   end.
-(* The entries n, n + 1, … of s, which is over E, placed over G and the entries of E after q *)
-Definition place q (E : Ctx K) (G : Ctx K) (g : Sub K) (s : Sub K) : Sub K :=
-  let m := len E - q in let v := extend_sub g (len G) m in
+(* The entries n, n + 1, … of s, which is over E, placed over G and the entries of E after the r in the frame *)
+Definition place (E : Ctx K) (G : Ctx K) (g : Sub K) (s : Sub K) : Sub K :=
+  let m := len E - sub_len g in let v := extend_sub g (len G) m in
   fold_left (fun r j => sub_extend r (subst_tm (sub_lookup s j) v)) (seq (len E) (sub_len s - len E)) (ids (len G + m)).
 (* The target of C is covariant in B: the bottom source is over Γ, σ, and the bottom target
-   is a carrier of τ or over Γ, σ. The frame has p entries. *)
+   is a carrier of τ or over Γ, σ. The frame has p entries, in the place of the first r of E. *)
 Fixpoint bottom_of (A : Ty K) : option (Tm K * Tm K) :=
   match A with
   | arr star s t | eqv star s t => Some (s, t)
   | arr B _ _ | eqv B _ _ => bottom_of B
   | _ => None
   end.
-Definition tau_carrier p q (E : Ctx K) (t : Tm K) : bool :=
-  let n := p + (len E - q) in
+Definition tau_carrier p r q (E : Ctx K) (t : Tm K) : bool :=
+  let n := p + (len E - r) in
   match t with var x => Nat.leb n x && Nat.ltb x (n + (len E - q)) && sort_at q E (x - n + q) | _ => false end.
-Definition c_covariant p q (E : Ctx K) (C : Ty K) : bool :=
-  let n := p + (len E - q) in
+Definition c_covariant p r q (E : Ctx K) (C : Ty K) : bool :=
+  let n := p + (len E - r) in
   match bottom_of C with
   | Some (s, t) =>
       negb (uses_from n s) &&
-      (negb (uses_from n t) || tau_carrier p q E t ||
+      (negb (uses_from n t) || tau_carrier p r q E t ||
        (* N ↓ B or B ↓ N, with B a carrier of τ in its open place and N, P, n over Γ (over the
           frame). The map x : B → P is not read: typing fixes its type, and N ↓ – is covariant in
-          the pair (B, x) for a fixed P over Γ *)
+          the pair (B, x) for a fixed P over Γ. N, P, m are asked to be over the frame, and not to use
+           entries of σ after it, which is stricter than the sheet, where σ is given over Γ *)
        match ext_args t with
-       | Some (N, P, m, X, _) => negb (uses_from p N || uses_from p P || uses_from p m) && tau_carrier p q E X
+       | Some (N, P, m, X, _) => negb (uses_from p N || uses_from p P || uses_from p m) && tau_carrier p r q E X
        | None => false
        end ||
        (* a former of a first or last structure (one level) at carriers of τ in its open
           parameters and terms over Γ (over the frame) in the others *)
-       open_head (tau_carrier p q E) (fun a => negb (uses_from p a)) t)
+       open_head (tau_carrier p r q E) (fun a => negb (uses_from p a)) t)
   | None => false
   end.
 
@@ -886,10 +891,10 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
           match framed q E rest with
           | Some (G, g, prem, C) =>
               if Nat.eqb i 0 then
-                let n := len G + (len E - q) in let L := place q E G g (lift_sub first q sx E) in let C1 := subst_ty C L in
+                let n := len G + (len E - sub_len g) in let L := place E G g (lift_sub first q sx E) in let C1 := subst_ty C L in
                 match s_kind b with
-                | s_unit => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g (ucx first q sx E)) C1) C)
-                | _ => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g E) C1)
+                | s_unit => Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g (ucx first q sx E)) C1) C)
+                | _ => Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g E) C1)
                                (eqv C1 (former (st (mk_st s_unit first q 0)) ix (sub_extend L (var n))) (var n)))
                 end
               else None
@@ -900,11 +905,11 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
   | s_nat, d_ctx E [] rest | s_nat_beta, d_ctx E [] rest =>
       match framed q E rest with
       | Some (G, g, prem, C) =>
-          if any_signature true q E && (c_covariant (len G) q E C && (Nat.eqb i 0 && first)) then
-            let n := len G + (len E - q) in let L := place q E G g (one_sub q E (len E)) in let C1 := subst_ty C L in
+          if any_signature true q E && (c_covariant (len G) (sub_len g) q E C && (Nat.eqb i 0 && first)) then
+            let n := len G + (len E - sub_len g) in let L := place E G g (one_sub q E (len E)) in let C1 := subst_ty C L in
             match s_kind b with
-            | s_nat => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g (ncx q E (len E))) C1) C)
-            | _ => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g E) C1)
+            | s_nat => Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g (ncx q E (len E))) C1) C)
+            | _ => Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g E) C1)
                            (eqv C1 (former (st (mk_st s_nat true q 0)) ix (sub_extend L (var n))) (var n)))
             end
           else None

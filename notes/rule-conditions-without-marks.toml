@@ -3,42 +3,32 @@
 # Check with: python3 tools/check_rule_conditions.py --proposal notes/rule-conditions-without-marks.toml
 # If the design is adopted, the entries move to rule-conditions.toml, with the sheet's words.
 
-rules = "notes/reviews/kernel-without-marks-degenerate-instances-2026-12-23.md"
+rules = "notes/kernel-without-marks.md"
 
 [[rule]]
-name = "coh→"
-proof = "notes/kernel-without-marks.md"
-proves = "All rules of §1.1 for the core hold there, and the reverse interchanger has no value."
-where = ["**(coh→)** operation case."]
+name = "coh"
+proof = "notes/reviews/kernel-without-marks-degenerate-instances-2026-12-23.md"
+proves = "(coh→) | D⁰"
+where = ["**(coh)** The context Δ"]
 conditions = [
-  { proof = "The pasting context Δ of a coherence has only arrow variables", rule = "The context Δ is a pasting context with arrow variables only." },
-  { proof = "The one exception is |κ| for a coherence κ, whose value in 𝔉(Δ) is the identity.", rule = "the one exception is |κ| for a coherence κ" },
-]
-
-[[rule]]
-name = "coh≡"
-proof = "notes/kernel-without-marks.md"
-proves = "All rules of §1.1 for the core hold there, and the reverse interchanger has no value."
-where = ["**(coh≡)** coherence case only"]
-conditions = [
-  { proof = "(coh≡)   coherence case:   ⟦t⟧ = ⟦u⟧, all variables on both sides", rule = "⟦t⟧ = ⟦u⟧ and all variables on both sides" },
-  { proof = "⟦·⟧ is defined on arrow terms", rule = "t and u are over ⋆ or an arrow type", in = "notes/reviews/kernel-without-marks-degenerate-instances-2026-12-23.md" },
+  { proof = "The context Δ is a pasting context with arrow variables only.", rule = "The context Δ is a pasting context with arrow variables only." },
+  { proof = "|path(…)|, |ind(…)| and |c| for a variable have no value in 𝔉(Δ).", rule = "The type of a coherence contains arrow terms built from variables and coherences only." },
 ]
 
 [[rule]]
 name = "refl"
 proof = "notes/kernel-soundness.md"
 proves = "- refl is the identity."
-where = ["**(refl)** is a rule at every type"]
+where = ["(refl)   a : B"]
 none = "The identity is in the core at every type."
 
 [[rule]]
 name = "|·|"
 proof = "notes/kernel-soundness.md"
 proves = "Interpret a ≡ b as the core of Hom(a, b): the invertible cells, with |·| the inclusion."
-where = ["**(|·|)** applies to c : t ≡ u"]
+where = ["|c| := ind(a → b; 1_a; b, c)"]
 conditions = [
-  { proof = "(|·|)    c : t ≡_A u,  A = ⋆ or an arrow type", rule = "over ⋆ or an arrow type, or between multimaps, where it names the gap", in = "notes/kernel-without-marks.md" },
+  { proof = "with |·| the inclusion", rule = "with A = ⋆ or an arrow type, or between multimaps" },
 ]
 
 [[rule]]
@@ -50,38 +40,39 @@ conditions = [
   { proof = "The displayed side is a based path space of C's core.", rule = "b and c are fresh, and a and B do not mention them" },
   { proof = "so a ≡ b over (a, b) must be a fibration", omitted = "A property of the models, true in C, D and Gl. It asks nothing of the user of the rule." },
   { proof = "It needs each former to be natural in its parameters along paths", in = "notes/kernel-without-marks.md", omitted = "A property of the formers' rows (Theorem R), as for (CYL-ind) now." },
-  { proof = "*What A may be:* a cell type, a mark judgment", in = "spec/kernel-summary.md", rule = "is a cell type or the judgment that a term carries a fibration mark" },
+  { proof = "*What A may be:* a cell type, a mark judgment", in = "spec/kernel-summary.md", rule = "is a cell type, a multimap type, or a fibration type" },
 ]
 
 [[rule]]
-name = "inv"
+name = "path"
 proof = "notes/kernel-soundness.md"
 proves = "- The introduction rule asks for λ and ρ as ≡-cells, which the model reads as genuine invertible cells."
-where = ["**(inv)** l and r are ≡-cells"]
+where = ["**(path)** In `data`, l and r are ≡-cells"]
 conditions = [
   { proof = "The introduction rule asks for λ and ρ as ≡-cells", rule = "l and r are ≡-cells" },
   { proof = "a cell with a left and a right inverse up to paths comes from a path", in = "notes/kernel-without-marks.md", rule = "s and s′ need not be equal" },
   { proof = "Glued ≡ is that marked core,** with syntactic side the ≡-terms, if D is **saturated**", omitted = "Saturation is what the rule itself supplies." },
+  { proof = "coherence:* ⟦t⟧ = ⟦u⟧ and Var(t : A) = Var(u : A) = Var(Δ)", in = "spec/kernel-summary.md", rule = "a coherence term in the coherence case" },
 ]
 
 [[rule]]
-name = "LIFT at ≡"
+name = "the witness lift"
 proof = "notes/kernel-soundness.md"
 proves = "3. *Does (LIFT) at ≡ need more than the present (LIFT-inv) row?* No."
-where = ["**(LIFT)** at ≡ holds in every row"]
+where = ["**(LIFT)** The witness `lift(i)`"]
 conditions = [
-  { proof = "the lift of θ : a ≡ b must have |lift| ≡ the lift of |θ|", rule = "its lift agrees with the lift of the underlying arrow" },
-  { proof = "a former's restriction R is an equivalence of homs", rule = "at k ≥ 1, FULL included" },
+  { proof = "the lift of θ : a ≡ b must have |lift| ≡ the lift of |θ|", rule = "so it agrees with the lift of |c|" },
+  { proof = "a former's restriction R is an equivalence of homs", rule = "in every row at k ≥ 1, FULL included" },
 ]
 
 [[rule]]
 name = "FULL"
-proof = "notes/kernel-without-marks.md"
-proves = "The premise z says that Π is a property."
-where = ["**(FULL)** z is one cylinder"]
+proof = "notes/kernel-without-marks-full-and-cores.md"
+proves = "So FULL can be stated at finite lists of Inv(c_i(x))"
+where = ["### 1.2 FULL"]
 conditions = [
-  { proof = "The premise z says that Π is a property.", rule = "the comparison of each entry lies over the comparisons of the earlier entries" },
-  { proof = "q : ⊤ → Full", rule = "x is a point, and so is q in pr(q)" },
+  { proof = "plus certified fibration structures", rule = "Qⱼ fibration types" },
+  { proof = "So the design must keep", rule = "ᾱ : u → u′,  E_α : ι·ᾱ → α" },
 ]
 
 [[rule]]
@@ -102,16 +93,16 @@ where = ["A label ≡ in the index of a limit or colimit"]
 conditions = [
   { proof = "A diagram context may **mark** some of its positive-dimensional variables", rule = "is on a variable of positive dimension" },
   { proof = "so none may occur in Γ", in = "spec/05-derived-constructions.md", rule = "Index contexts have no variable of type ≡." },
-  { proof = "each of which contains the apex block Φ exactly once", in = "spec/09-ordinary-math.md", rule = "A label mix is on a multimap entry of a cone target." },
+  { proof = "each of which contains the apex block Φ exactly once", in = "spec/09-ordinary-math.md", rule = "A label mix is on a multimap entry of a cone target, and is read nowhere else." },
 ]
 
 [[rule]]
 name = "GLB"
 proof = "spec/03-invertibility-markings.md"
 proves = "(GLB)    In the premise of (MIX-intro)"
-where = ["**(GLB)** U, its datum and n are fresh variables."]
+where = ["**(GLB)** U, its datum and A are fresh variables."]
 conditions = [
-  { proof = "instantiate X only at globes with U = ⊤", rule = "**(GLB)** U, its datum and n are fresh variables." },
+  { proof = "instantiate X only at globes with U = ⊤", rule = "**(GLB)** U, its datum and A are fresh variables." },
 ]
 
 [[rule]]

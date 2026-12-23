@@ -240,7 +240,7 @@ Let g′ : y → x be the transpose of g. Under the dualities of x and y the two
 
 *2026-12-23, **unread**. This closes T-2 of the reading. n is a numeral, as in Proposition 11.*
 
-**Definitions.** A k-cell is *once right adjunctible* if it has a right adjoint. It is *n times right adjunctible* if it has a right adjoint and the unit and the counit are n − 1 times right adjunctible. Adjoints are unique, so this is a property, and equivalences on homs preserve and reflect it. An object X is *n-dualisable* if it has a dual and ev_X and coev_X are n − 1 times right adjunctible. The usual definition asks for adjoints on both sides at each level. The two agree by Corollary 7.12 of Johnson-Freyd and Scheimbauer ([arXiv:1502.06526](https://arxiv.org/abs/1502.06526)), which I cite and have not derived.
+**Definitions.** A k-cell is *once right adjunctible* if it has a right adjoint. It is *n times right adjunctible* if it has a right adjoint and the unit and the counit are n − 1 times right adjunctible. Adjoints are unique, so this is a property, and equivalences on homs preserve and reflect it. An object X is *n-dualisable* if it has a dual and ev_X and coev_X are n − 1 times right adjunctible. The usual definition asks for adjoints on both sides at each level. The two agree by Corollary 7.12 of Johnson-Freyd and Scheimbauer ([arXiv:1502.06526](https://arxiv.org/abs/1502.06526)); derived in §5.2.
 
 Let H be an object and P → H ← Q two maps. Let **P ↓ Q** be the pullback P ×_H (⟦D¹⟧\H) ×_H Q. An arrow α of it from u₀ to u₁ has ends p and q and a mixed cell α♯ : p ; u₁ ⇒ u₀ ; q in H.
 
@@ -270,6 +270,25 @@ So by (♯) the data that make ρ a right adjoint of α are the data α♯ ⊣ v
 
 With Proposition 11: the lax twisted field theories on the free object on one n-dualisable generator, between theories with values x and y, are the arrows x → y that are n times adjunctible, on the side that belongs to the kind of transformation. This is Theorem 7.6 of the paper for objects of the arrow category, by the induction that the reading asked for. *Not covered:* their version for k-morphisms ("higher twists", Corollary 7.7).
 
+### 5.2 Adjoints on one side are enough
+
+*2026-12-23, **unread**. This derives the statement cited in §5.1.*
+
+> **Lemma 16.** Let l ⊣ r with unit η : 1 → l ; r and counit ε : r ; l → 1. If η and ε have right adjoints, then r ⊣ l, with unit ε^R : 1 → r ; l and counit η^R : l ; r → 1.
+
+*Proof.* Whiskering is a functor on homs, so it preserves adjunctions, and the right adjoint of a composite is the composite of the right adjoints in the other order. The right adjoint of the triangle (η l) · (l ε) ≡ 1_l is (l ε^R) · (η^R l) ≡ 1_l, and the same for the triangle at r. These are the triangles of r ⊣ l. ∎
+
+> **Proposition 17.** Let X have a dual, with ev and coev m times right adjunctible. Then ev and coev have all iterated left and right adjoints, and so have the units and counits of these, down to level m. So the one-sided and the two-sided definition of (m + 1)-dualisable agree.
+
+*Proof.* Let m ≥ 1. Write d ∼ e if e is d composed with invertible cells, or whiskered with them. These operations are equivalences of homs, so they carry adjoints to adjoints and units to units, up to ∼.
+1. *Level 1.* A dual X\* is a right adjoint X ⊣ X\* in the delooping of C. By Lemma 16, X\* ⊣ X with unit ev^R and counit coev^R. By the symmetry of C, also X\* ⊣ X with unit coev and counit ev, each followed or preceded by the swap. Right adjoints are unique, so there is an invertible S : X → X that carries one to the other. Hence **ev^R ∼ coev and coev^R ∼ ev**.
+2. *Next levels.* Let D₁ := {ev, coev}, and let D_{j+1} be the units and counits η_d, ε_d of the adjunctions d ⊣ d^R for d in D_j, j + 1 ≤ m. Claim: each D_j has an involution d ↦ d′ with d^R ∼ d′. For j = 1 this is 1. Suppose it for D_j, and let j + 1 ≤ m. Then η_d and ε_d have right adjoints, and Lemma 16 gives d^R ⊣ d with unit ε_d^R and counit η_d^R. Under d^R ∼ d′ this is the adjunction d′ ⊣ d′^R, as d′^R ∼ d. Hence ε_d^R ∼ η_{d′} and η_d^R ∼ ε_{d′}. So the involution on D_{j+1} exchanges η_d with ε_{d′} and ε_d with η_{d′}.
+3. *Conclusion.* For d in D_j, j ≤ m, d ∼ d′^R, and this has the left adjoint d′. So d has a left adjoint, which is ∼ d′, with unit and counit ∼ η_{d′} and ε_{d′}, in D_{j+1}. Its right adjoint is ∼ d′ too. So every iterated adjoint of d, on either side, is ∼ d or ∼ d′, and the units and counits are ∼ elements of D_{j+1}. ∎
+
+*For cells in general this fails to be automatic.* Lemma 16 alone gives left adjoints one level less deep than right ones. The symmetry of C is what closes the gap.
+
+*Literature.* This is the content of Corollary 7.12 of [arXiv:1502.06526](https://arxiv.org/abs/1502.06526). The paper also uses the automorphism S. I saw an outline of its Lemma 7.11, and the induction by the sets D_j is written without it.
+
 ## 6. The rows that stay unknown
 
 | Row | State |
@@ -287,6 +306,6 @@ With Proposition 11: the lax twisted field theories on the free object on one n-
 3. §3: (♯), Lemma 8, and the step from Dⁿ to Dⁿ⁺¹ in Theorem 9.
 4. §4, step 1.
 
-§3.3 is **unread**, above all its step 3. §5.1 is **unread**, above all Lemma 8′ (the direction of the two 3-cells) and the form of the homs in Lemma 8″.
+§3.3 is **unread**, above all its step 3. §5.1 is **unread**, above all Lemma 8′ (the direction of the two 3-cells) and the form of the homs in Lemma 8″. §5.2 is **unread**, above all step 2 of Proposition 17.
 
 All of 1 to 4 are read, and so are §3.1, Theorem 12 and part 3 of Theorem 9 (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`).

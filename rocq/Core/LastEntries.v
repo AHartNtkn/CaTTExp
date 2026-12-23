@@ -2,7 +2,8 @@
 
    A last structure exists when the forgetful functor from structures to their
    carriers creates colimits. The rows secure this by the form of the entries:
-   [kernel_last_entries] says that if any row of a last structure fires, then
+   [kernel_last_entries] says that if any row of a last structure fires, other than
+   (nat), (unit) and their β (whose index displays a type C besides the signature), then
    every entry after the parameters
      - is a carrier, or
      - is an operation, or a cell between operations, whose source is a carrier, or
@@ -62,11 +63,11 @@ Lemma prefix_le q E fuel : forall b, prefix_len st cell eqK fuel false q E b <= 
 Proof. induction fuel as [|f IH]; intros b; cbn [prefix_len]; [lia|]. destruct (_ && _); [|lia]. specialize (IH (b-2)). lia. Qed.
 (* Any row of a last structure with a plain index: every entry at or after q is a
    carrier, starts at a carrier, or belongs to a grpd_k pair. *)
-Theorem last_entries q i kd ix r : kd <> s_nat -> kd <> s_nat_beta -> grpd_rows st cell eqK (mk_st kd false q i) ix = Some r ->
+Theorem last_entries q i kd ix r : kd <> s_nat -> kd <> s_nat_beta -> kd <> s_unit -> kd <> s_unit_beta -> grpd_rows st cell eqK (mk_st kd false q i) ix = Some r ->
   exists E, ix = d_ctx E [] d_nil /\ forall j A, q <= j -> lookup E j = Some A ->
     from_carrier q (Brep.take (data_start st cell eqK false q E) E) A \/ in_grpd_pair q E j.
 Proof.
-  intros n1 n2 h.
+  intros n1 n2 n3 n4 h.
   assert (S0 : forall ix, st_rows st cell (mk_st kd false q i) ix = Some r -> exists E, ix = d_ctx E [] d_nil /\ signature false q E = true).
   { clear h. intros iy h. unfold st_rows in h; cbn [s_kind s_first s_q s_i] in h.
     assert (T : exists E, structure_sig st cell false q iy = Some E) by (destruct kd; try congruence; destruct (structure_sig st cell false q iy); eauto; discriminate).
@@ -85,9 +86,9 @@ Proof.
       clear -l. induction G as [|E IH B]; [discriminate|]. cbn in *. destruct (Nat.eqb_spec j (len E)); [lia|]. specialize (IH l). lia.
 Qed.
 (* So every operation of such a signature starts at a carrier. *)
-Corollary last_operations q i kd E r : kd <> s_nat -> kd <> s_nat_beta -> grpd_rows st cell eqK (mk_st kd false q i) (d_ctx E [] d_nil) = Some r ->
+Corollary last_operations q i kd E r : kd <> s_nat -> kd <> s_nat_beta -> kd <> s_unit -> kd <> s_unit_beta -> grpd_rows st cell eqK (mk_st kd false q i) (d_ctx E [] d_nil) = Some r ->
   forall j S T, q <= j -> lookup E j = Some (arr star S T) -> exists k, S = var k.
-Proof. intros a b h j S T qj l. destruct (last_entries _ _ _ _ _ a b h) as (E' & [= <-] & H).
+Proof. intros a b c d h j S T qj l. destruct (last_entries _ _ _ _ _ a b c d h) as (E' & [= <-] & H).
   destruct (H _ _ qj l) as [[?|(T' & k & e & _)]|(x & m & A & B & g & _ & w & lA & lB & i0 & e)]; [discriminate|injection e; eauto|].
   exfalso. destruct i0 as [<-|[<-|[]]]; cbn [eqb_tys grpd1 grpd2] in e; rewrite !andb_true_iff in e; destruct e as (e1 & e2 & _);
   destruct w as [<-|<-]; rewrite l in *; first [injection lA as <-; discriminate e1|injection lB as <-; discriminate e2]. Qed.
@@ -97,11 +98,11 @@ End LastEntries.
 Section InKernel.
 Context {N : Type} (eq_name : N -> N -> bool) (q i : nat) (kd : st_kind).
 Let last := @structure N (mk_st kd false q i).
-Corollary kernel_last_entries ix r : kd <> s_nat -> kd <> s_nat_beta -> kernel_rows eq_name last ix = Some r ->
+Corollary kernel_last_entries ix r : kd <> s_nat -> kd <> s_nat_beta -> kd <> s_unit -> kd <> s_unit_beta -> kernel_rows eq_name last ix = Some r ->
   exists E, ix = d_ctx E [] d_nil /\ forall j A, q <= j -> lookup E j = Some A ->
     from_carrier q (Brep.take (data_start structure rule (same_head eq_name) false q E) E) A \/ in_grpd_pair structure rule (same_head eq_name) q E j.
 Proof. exact (last_entries structure rule (same_head eq_name) q i kd ix r). Qed.
-Corollary kernel_last_operations E r : kd <> s_nat -> kd <> s_nat_beta -> kernel_rows eq_name last (d_ctx E [] d_nil) = Some r ->
+Corollary kernel_last_operations E r : kd <> s_nat -> kd <> s_nat_beta -> kd <> s_unit -> kd <> s_unit_beta -> kernel_rows eq_name last (d_ctx E [] d_nil) = Some r ->
   forall j S T, q <= j -> lookup E j = Some (arr star S T) -> exists k, S = var k.
 Proof. exact (last_operations structure rule (same_head eq_name) q i kd E r). Qed.
 End InKernel.

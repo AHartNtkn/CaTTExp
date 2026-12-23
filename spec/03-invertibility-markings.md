@@ -104,7 +104,7 @@ Constructed objects get their data from library terms, one for each former: limi
 | c⁻¹ · c ≡ refl and c · c⁻¹ ≡ refl | x, y, c | both sides are cells over a point | λ, ρ |
 | \|c · d\| ≡ \|c\| ; \|d\| | x, y, c, z, d | 1 ≡ 1 ; 1 | (OP-inv) |
 | f ; g ≡ f′ ; g | f, f′, c : f ≡ f′, g | f ; g ≡ f ; g | (OP-inv) |
-| the interchanger of c with a directed β, as a cell of type ≡ | c : f ≡ f′, β : g → g′ | f ◁ β on both sides, up to units | (INV-fac) |
+| the interchanger of c with a directed β, as a cell of type ≡ | c : f ≡ f′, β : g → g′ | f ◃ β on both sides, up to units | (INV-fac) |
 | a coherence of the coherence case, as a cell of type ≡ | a pasting context | itself | (COH-inv) |
 | t ≡ t′ and Inv(t) give Inv(t′) | x, y, c, t, d : \|c\| ≡ t, t′, q : t ≡ t′ | x ≡ x, and 1 ≡ 1 | (S-conj) |
 

@@ -191,7 +191,7 @@ That is the same orientation obstruction as F1. So the repair for (nat) "one lev
 |---|---|
 | F1 repair: (nat) one level up, directed cells under (PW), cells of type ≡ always | "Make the kernel uniform in CaTT style" |
 | F2 | closed (§8.1) |
-| The form of the `grpd_1` datum in \|W\|, sheet §6 against the cone-source clause | "Rewrite the kernel summary sheet" |
+| The form of the `grpd_1` datum in \|W\|, sheet §8 against the cone-source clause | "Rewrite the kernel summary sheet" |
 
 ## 9. Second attack, on the sheet as it stands at 2026-12-23 03:30 ("Prove the whole kernel sound")
 

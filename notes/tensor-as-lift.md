@@ -8,7 +8,7 @@
 
 ## 1. The rule
 
-The disks are adjacent: no other input stands between them. For k₁, …, k_m ≥ 1 let Ξ be the finite list of cells of Dᵏ¹ ⊗ … ⊗ Dᵏᵐ, one for each tuple of cells of the disks. It is the list of sheet §8 (tensor), which SC checks.
+The disks are adjacent: no other input stands between them. For k₁, …, k_m ≥ 1 let Ξ be the finite list of cells of Dᵏ¹ ⊗ … ⊗ Dᵏᵐ, one for each tuple of cells of the disks. It is the list of sheet §11 (tensor), which SC checks.
 ```
 (lift)     α a structure of Ξ in the multimaps (X⃗, –, Y⃗ ▸ A)      ⟹   [α] : (X⃗, ⟦Dᵏ¹⟧, …, ⟦Dᵏᵐ⟧, Y⃗ ▸ A),    [α]|_Ξ ≡ α
 (unit)     f : (X⃗, ⟦Dᵏ¹⟧, …, ⟦Dᵏᵐ⟧, Y⃗ ▸ A)  with cells κ : f|_Ξ ≡ α      (f, κ) contracted to [α] with the cells of (lift)

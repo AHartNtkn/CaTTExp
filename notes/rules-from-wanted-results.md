@@ -304,11 +304,33 @@ An open term is one more entry of the signature, and a morphism of structures re
 (lift)     σ : Σ[A]                                   ⟹   [σ] : υ → σ  (first)     [σ] : σ → υ  (last)
 (unit)     [υ] ≡ 1,  as morphisms
 (nat)      Γ, Σ ⊢ c : (S ▸ T), or a cell between such terms,
-           h : σ → τ a morphism of structures         ⟹   c[σ] ; T(h)  ≡  S(h) ; c[τ],   and one level up for a cell
+           h : σ → τ a morphism of structures         ⟹   nat_c(h) : c[σ] ; T(h)  ≡  S(h) ; c[τ],   and one level up for a cell
+(nat-β)    σ a structure                              ⟹   nat_c(1_σ)  ≡  the coherence cell  c[σ] ; T(1) ≡ S(1) ; c[σ]
 ```
 S and T are expressions on which a map acts. c may contain anything, opaque definitions included.
 
 **Uniqueness is derived.** [–] is itself an open term: over the variable structure it is a map U_Σ → X. For any morphism h : υ → σ, (nat) gives [υ] ; h ≡ [σ], and [υ] ≡ 1, so h ≡ [σ]. At the last structure it is the same with the arrows reversed. That this is a cell of morphisms is (nat) for the cells that make up [–].
+
+**Why (nat-β), and why at every structure.** The need for such a clause was found by "Make the kernel uniform in CaTT style" (`ad-hoc-primitives.md` §2.3). That version asks for it only at h = [υ], and this is not enough.
+- *Counterexample.* Let Σ = (X, E : 1_X ≡ 1_X). Its first structure is ∅, because no entry gives a point, so a clause at [υ] says nothing about terms with a source S(X).
+- Give (nat) a second reading: nat′_c(h) is nat_c(h) moved along S(E_τ) ; c[τ]. It is natural in h, because h respects E, and in c, by interchange. The other clauses hold. When S is over Γ it is the old reading.
+- For the circle with its rotation, σ = (S¹, E), the closed cell nat′_{1_X}(1_σ) at the base point is the loop of S¹, where the first reading gives the trivial one. So no rule decides which it is, and canonicity fails.
+- With the clause at every 1_σ the second reading is excluded.
+
+> **Lemma [argued, unchecked].** Suppose the targets of Σ are `lim` expressions, and T is one, and S is one after currying and unfolding. Then (nat-β) determines nat_c(h) for every h.
+
+*Proof.* Two candidates differ by a loop δ(h) at S(h) ; c[τ]. It is a term over the signature Σ^→ of two structures and a morphism h : (A, σ) → (B, τ).
+- Add an entry w : V → S(A), with V over the context, and let (U, υ) be the first structure of (Σ, w). There is a morphism from (U, U, 1) to (A, B, h), given by the two lifts, and its square commutes by uniqueness.
+- w ; δ(h) is a cell with source V, so (nat) one level up gives w ; δ(h) ≡ (w_U ; δ(1)) ; T([τ]). By (nat-β) δ(1) is trivial.
+- Take V := S(A) and w := 1. ∎
+
+- *The direction does not matter.* The proof uses the first structure of (Σ, w), also when the rule is applied to a last structure. It covers limits and streams.
+- *Higher levels* are the same argument at cells.
+- *Sources on the sheet* are of this kind: a ⊗ is curried, and colimits and nested models unfold.
+- *When T is over Γ* S may be anything linear, |X| included, if Σ has a last structure. Use the morphism from (A, B, h) to (U, U, 1), on whose side T acts as 1.
+- *Not covered:* a target such as ⊤ ⊔ X, and the source |X| with a target that contains X.
+
+In particular nat at an entry d is h_d, since h_d is a candidate and is trivial at 1_σ. And nat_c([υ]) is the cell that (unit) gives, by moving (nat-β) at υ along [υ] ≡ 1. So the version at [υ] follows from this one.
 
 > **Proposition.** For the first structure, this rule and BREP at Φ = X with limits give the same.
 
@@ -320,7 +342,8 @@ S and T are expressions on which a map acts. c may contain anything, opaque defi
 *From BREP to this rule.* (unit) and uniqueness are Proposition B.1 of `binder-representability.md`. For (nat):
 - Suppose first that S is over Γ and T = X. Then c[σ] ; h ≡ Λc ; π_σ ; h ≡ Λc ; π_τ ≡ c[τ], by β, (BREP-cone) and β.
 - For T a `lim` expression use BREP with that cone target.
-- For S over the sorts, work over a context with an object V, and add an entry w : V → S to Σ. It is allowed, since S is `lim`. The case before applies to w ; c, which has its source V over the context. Take V := S(σ) and the models (σ, 1) and (τ, S(h)). The result is c[σ] ; T(h) ≡ S(h) ; c[τ]. ∎
+- For S over the sorts, work over a context with an object V, and add an entry w : V → S to Σ. It is allowed, since S is `lim`. The case before applies to w ; c, which has its source V over the context. Take V := S(σ) and the models (σ, 1) and (τ, S(h)). The result is c[σ] ; T(h) ≡ S(h) ; c[τ].
+- (nat-β) is clause (C3) of `binder-representability.md` §2: the cone cell along an identity is the identity. BREP needs that clause too, and there it is stated as a coherence condition of the cone. ∎
 
 So the rule keeps all the strength of the binder, and says apart what BREP says in one breath: the universal structure exists, and every term is natural. One premise is still over a variable structure, that of (nat). That is unavoidable, since the statement is about open terms.
 
@@ -354,7 +377,7 @@ So the rule keeps all the strength of the binder, and says apart what BREP says 
 | Limits and initial models in one rule | yes | no | yes |
 | Naturality of every open term | yes | no | yes |
 | Coinductive objects | no | no | yes |
-| Clauses | form, leg, cone, intro, β, uniqueness | six | form, lift, unit, (nat) |
+| Clauses | form, leg, cone, intro, β, uniqueness | six | form, lift, unit, (nat), (nat-β) |
 
 **I recommend the last one, once two things have been read:** that (nat) is true at sign −, and the soundness argument of §6.3. If (nat) fails at sign −, it can be kept for the first structure only, and the rule is still as strong as BREP.
 

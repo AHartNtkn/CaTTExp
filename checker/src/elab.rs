@@ -219,24 +219,8 @@ impl Elab {
     /// 2-cell between unary maps) as the canonical composite; None when
     /// the arguments are not of that form (left to the multimap rule).
     fn unary_mcomp(&mut self, x: TmId, y: TmId) -> Result<Option<TmId>, String> {
-        let (tx, ty) = match (self.ck.infer(x), self.ck.infer(y)) {
-            (Ok(a), Ok(b)) => (a, b),
-            _ => return Ok(None),
-        };
-        let star = self.ck.st.star;
-        let is_map = |ck: &Checker, t: TyId| matches!(ck.st.tyd(t), Ty::Arr(a, _, _) if *a == star);
-        let is_cell = |ck: &Checker, t: TyId| matches!(ck.st.tyv(t), Ty::Arr(b, _, _) if is_map(ck, b));
-        let (xm, ym) = (is_map(&self.ck, tx), is_map(&self.ck, ty));
-        if xm && ym {
-            return self.ck.comp(y, x).map(Some);
-        }
-        if is_cell(&self.ck, tx) && ym {
-            return self.ck.whisk_l(y, x).map(Some);
-        }
-        if xm && is_cell(&self.ck, ty) {
-            return self.ck.whisk_r(y, x).map(Some);
-        }
-        Ok(None)
+        let t = self.ck.mcomp_canon(vec![x, y])?;
+        Ok(if matches!(self.ck.st.tmd(t), Tm::MM(Mm::Comp, _)) { None } else { Some(t) })
     }
 
     pub fn new(base_dir: std::path::PathBuf) -> Elab {
@@ -529,6 +513,85 @@ impl Elab {
     /// Unit{ Δ | τ⃗ | [k⃗ => C] | h⃗ | p }, UnitB{ Δ | τ⃗ | [k⃗ => C] | p }:
     /// the names bind the generic τ and h of the displayed type C
     fn sg_form(&mut self, kw: &str, d: &Expr, lists: &[Vec<Expr>], binders: &[Vec<String>], cty: &Type) -> R<TmId> {
+        // ArrUnit{ p | q, r | [c k₀ k₁ kᵢ => C] | c′, κ₀, κ₁, κᵢ | p_C }, ArrUnitB{ p | q, r | [… => C] | p_C }
+        // ResUnit{ σ | l | [f k => C] | f′, κ | p_C }, ResUnitB{ σ | l | [f k => C] | p_C } (r for C/A)
+        if kw == "ResUnit" || kw == "ResUnitB" {
+            let unit = kw == "ResUnit";
+            if lists.len() != if unit { 3 } else { 2 } || binders.len() != 1 || binders[0].len() != 2 || lists[0].len() != 1 {
+                return Err(format!("{}{{ σ | l or r | [f k => C] | … }}", kw));
+            }
+            let row = match &lists[0][0] {
+                Expr::Id(r, _) if r == "l" => Row::L,
+                Expr::Id(r, _) if r == "r" => Row::R,
+                _ => return Err(format!("{}{{…}}: the row is l (A\\C) or r (C/A)", kw)),
+            };
+            let s = self.expr(d)?;
+            self.scopes.push(HashMap::new());
+            let res = (|| -> R<TyId> {
+                let vs = self.ck.res_generic(row, s, &binders[0])?;
+                for (n, v) in binders[0].iter().zip(&vs) {
+                    let t = self.ck.st.var(*v);
+                    self.bind(n, t)?;
+                }
+                let c = self.ty(cty)?;
+                Ok(self.ck.st.close_ty(c, &vs))
+            })();
+            self.scopes.pop();
+            let c = res?;
+            let mut args = vec![s];
+            let k = if unit {
+                let h = self.exprs(&lists[1])?;
+                if h.len() != 2 {
+                    return Err("ResUnit{…}: f, κ".into());
+                }
+                args.extend(h);
+                args.extend(self.exprs(&lists[2])?);
+                ResK::U(row, c)
+            } else {
+                args.extend(self.exprs(&lists[1])?);
+                ResK::UB(row, c)
+            };
+            let t = self.ck.st.tm(Tm::Res(k, args));
+            self.ck.infer(t)?;
+            return Ok(t);
+        }
+        if kw == "ArrUnit" || kw == "ArrUnitB" {
+            let unit = kw == "ArrUnit";
+            if lists.len() != if unit { 3 } else { 2 } || binders.len() != 1 || binders[0].len() != 4 || (lists[0].len() != 2 && lists[0].len() != 4) {
+                return Err(format!("{}{{ p | q, r | [c k0 k1 ki => C] | … }}, or {{ s | t, p, q, r | … }} at j = 1", kw));
+            }
+            let mut f = vec![self.expr(d)?];
+            f.extend(self.exprs(&lists[0])?);
+            self.scopes.push(HashMap::new());
+            let res = (|| -> R<TyId> {
+                let vs = if f.len() == 5 { self.ck.arrow_generic1(&f, &binders[0])? } else { self.ck.arrow_generic(f[0], f[1], f[2], &binders[0])? };
+                for (n, v) in binders[0].iter().zip(&vs) {
+                    let t = self.ck.st.var(*v);
+                    self.bind(n, t)?;
+                }
+                let c = self.ty(cty)?;
+                Ok(self.ck.st.close_ty(c, &vs))
+            })();
+            self.scopes.pop();
+            let c = res?;
+            let bi = self.ck.interval()?;
+            let mut args = f;
+            let k = if unit {
+                let h = self.exprs(&lists[1])?;
+                if h.len() != 4 {
+                    return Err("ArrUnit{…}: c, κ₀, κ₁, κᵢ".into());
+                }
+                args.extend(h);
+                args.extend(self.exprs(&lists[2])?);
+                SgK::ArrU(c)
+            } else {
+                args.extend(self.exprs(&lists[1])?);
+                SgK::ArrUB(c)
+            };
+            let t = self.ck.st.tm(Tm::Sg(k, bi, args));
+            self.ck.infer(t)?;
+            return Ok(t);
+        }
         let b = self.brep_of(d)?;
         let (last, es) = self.ck.sig_entries(b)?;
         let n = es.len();
@@ -1065,6 +1128,19 @@ impl Elab {
                     _ => self.ck.desc_comparison(&a, j as usize),
                 };
             }
+            // the residual case of sheet §6: rescell(l; σ) : [σ] ; υ ≡ σ, [σ] = cutc(l; σ)
+            "rescell" => {
+                one(g, 2)?;
+                let row = match &g[0][0] {
+                    Expr::Id(r, _) if r == "l" => Row::L,
+                    Expr::Id(r, _) if r == "r" => Row::R,
+                    _ => return Err("rescell(ROW; σ): ROW is l or r".into()),
+                };
+                let s = self.expr(&g[1][0])?;
+                let t = self.ck.st.tm(Tm::Res(ResK::Cell(row), vec![s]));
+                self.ck.infer(t)?;
+                return Ok(t);
+            }
             "cutc" | "cute" => {
                 one(g, 2)?;
                 let row = match &g[0][0] {
@@ -1072,6 +1148,13 @@ impl Elab {
                     _ => return Err("cutc(ROW; b): ROW is l, r, pairN or unitN".into()),
                 };
                 let b = self.expr(&g[1][0])?;
+                // C-1: at the residual rows, ε is |rescell|, the arrow of the
+                // sheet's ≡ cell [σ] ; υ ≡ σ, not a primitive
+                if n == "cute" && matches!(row, Row::L | Row::R) {
+                    let c = self.ck.st.tm(Tm::Res(ResK::Cell(row), vec![b]));
+                    self.ck.infer(c)?;
+                    return self.ck.coh_abs(c);
+                }
                 let k = if n == "cutc" { Mm::CutC(row) } else { Mm::CutE(row) };
                 return Ok(self.ck.st.tm(Tm::MM(k, vec![b])));
             }
@@ -1138,6 +1221,43 @@ impl Elab {
                 return Ok(t);
             }
             // sheet §6 (lift): liftS(Δ; σ⃗; e) is [σ] at entry e (lift is FULL-lift until item 5)
+            // sheet §6 (arrow), j = 0: dlift(p, q, r) is [p, q, r]; dlift0, dlift1, dlifti its cells
+            "dlift" | "dlift0" | "dlift1" | "dlifti" => {
+                let xs: Vec<Expr> = g.iter().flatten().cloned().collect();
+                if xs.len() != 3 && xs.len() != 5 {
+                    return Err(format!("{}(p, q, r), or {}(s, t, p, q, r) at j = 1", n, n));
+                }
+                let a = self.exprs(&xs)?;
+                let bi = self.ck.interval()?;
+                let k = match n { "dlift" => SgK::ArrL, "dlift0" => SgK::ArrK0, "dlift1" => SgK::ArrK1, _ => SgK::ArrKi };
+                let t = self.ck.st.tm(Tm::Sg(k, bi, a));
+                self.ck.infer(t)?;
+                return Ok(t);
+            }
+            // dmove(s, t, p, q, r; c, κ₀, κ₁): c[i] moved along κ₀ and κ₁, at j = 1
+            "dmove" => {
+                one(g, 2)?;
+                let f = self.exprs(&g[0])?;
+                let c = self.exprs(&g[1])?;
+                if f.len() != 5 || c.len() != 3 {
+                    return Err("dmove(s, t, p, q, r; c, κ₀, κ₁)".into());
+                }
+                return self.ck.arrow_move1(&f, c[0], c[1], c[2]);
+            }
+            // mv(m, k_a, k_b): m : a → b moved along k_a : a ≡ a′ and k_b : b ≡ b′
+            "mv" => {
+                let xs: Vec<Expr> = g.iter().flatten().cloned().collect();
+                if xs.len() != 3 {
+                    return Err("mv(m, k_a, k_b)".into());
+                }
+                let a = self.exprs(&xs)?;
+                return self.ck.mv(a[0], a[1], a[2]);
+            }
+            // the interval I = ⟦D¹⟧ and its entries
+            "Interval" => {
+                let bi = self.ck.interval()?;
+                return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), bi, vec![])));
+            }
             "liftS" => {
                 let b = self.brep_of(&g[0][0])?;
                 if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {

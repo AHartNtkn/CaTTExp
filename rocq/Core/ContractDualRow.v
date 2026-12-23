@@ -95,7 +95,7 @@ Proof.
   rewrite !andb_true_iff. split; [apply up_pure|]. split.
   { unfold is_pasting, dual_ctx. rewrite (proj1 (proj2 (proj2 plain_up))). apply PastingCheck.check_pasting_complete, PasteDual.pcd_pasting. }
   assert (lA' : last_gaps A = true) by (unfold side in h; apply andb_true_iff in h as [l _]; exact l).
-  pose proof (proj1 (reads_dual cell T rows name_refl sides facts name_of name_of_cell terms) A gA lA' _ _ (turned_names G p) (GrayDual.sg_inj _)) as rel.
+  pose proof (proj1 (reads_dual cell T facts name_of name_of_cell terms) A gA lA' _ _ (turned_names G p) (GrayDual.sg_inj _)) as rel.
   unfold side in *. apply andb_true_iff in h as [lA h]. rewrite last_subst, dual_last, lA. cbn [andb]. unfold side_cells in *. rewrite (proj1 (proj2 (proj2 read_plain)) G dG) in h. rewrite dual_reading_ctx.
   destruct A as [|B t u [|g]|B t u]; try discriminate; try (cbn in lA; discriminate).
   - rewrite step_arr in *. destruct (back (dim B)); cbn [subst_ty read_ty] in *; rewrite <- h; now apply GrayDualRaw.gray_side_raw.

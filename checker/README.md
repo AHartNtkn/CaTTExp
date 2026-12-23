@@ -156,8 +156,36 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   (nat-β), (unit), (unit-β) with C displayed; (nat) checks that C's sources
   are over Γ and its target is a carrier or fixed. Not yet: places that are
   first or last structures with carriers in them, carriers over B and X.N,
-  `lim` targets and tensor sources as notation, (arrow) and the residuals at inputs beside the
-  carrier; `Lim{…}` and `Mu{…}` stay until the corpus moves (vignettes 61–62).
+  `lim` targets and tensor sources as notation, and the residuals at inputs
+  beside the carrier; `Lim{…}` and `Mu{…}` stay until the corpus moves
+  (vignettes 61–62).
+- **(arrow), case j = 0 (`src/arrow.rs`).** `Interval()` is U of I = ⟦D¹⟧
+  (entries X, x0, x1, i). For p, q : (X⃗, Y⃗ ▸ A) and r : p → q in the gap
+  after X⃗, `dlift(p, q, r)` : (X⃗, I, Y⃗ ▸ A) is [p, q, r], with
+  `dlift0` : c[0] ≡ p, `dlift1` : c[1] ≡ q and `dlifti` : mv(c[i]; κ₀, κ₁)
+  ≡ r at c = [p, q, r], where c[x] puts υ(x) in the slot of I and
+  `mv(m, k_a, k_b)` moves a cell m : a → b along k_a : a ≡ a′, k_b : b ≡ b′
+  (one coherence). `ArrUnit{ p | q, r | [c k0 k1 ki => C] | c′, κ₀, κ₁, κᵢ |
+  p_C }` and `ArrUnitB{…}` are its (unit) and (unit-β). The residual case:
+  for σ : (A, W⃗ ▸ C), [σ] is `cutc(l; σ)` : (W⃗ ▸ A\C), `rescell(l; σ)` :
+  [σ] ; υ ≡ σ, and `ResUnit{ σ | l | [f k => C] | f′, κ | p_C }` and
+  `ResUnitB{…}` contract (f, κ : f ; υ ≡ σ) to [σ]; row `r` is C/A. At
+  j = 1, `dlift(s, t, p, q, r)` : s → t for s, t : (X⃗, I, Y⃗ ▸ A), p :
+  s[0] → t[0], q : s[1] → t[1], r : ∂ᵢ(s, t; p, q), where ∂ᵢ is
+  s[i] ; q → p ; t[i] for the cell before I (the interchanger does the
+  later shape first). The cell after I is derived on the sheet, so its
+  reverse square is refused as a primitive (review R-1). `dmove(s, t, p,
+  q, r; c, κ₀, κ₁)` is c[i] moved along κ₀, κ₁, one coherence over the
+  generic cylinder checked by the rule; `dlifti` and (unit) use it. Not
+  yet: j ≥ 2, and the cell after I through j = 0 and j = 1 (vignettes
+  64–66).
+- **Places with carriers in them (`src/sig.rs`).** An open place may hold
+  A\F or F/A with A fixed, or F ⊗ G, with carriers in F and G: sources of
+  first entries and targets of last ones. In S⃗(h) such a place S gives
+  S(h) := 1_{S(A)}⟨h⟩, (nat) at (S(A) ▸ S(τ)) over the entries before, as
+  the sheet defines it, and (nat) takes such targets; X\A is refused
+  (vignette 67). Not yet: nested signatures with
+  carriers in them.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

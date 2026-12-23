@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "e6680fe28f28"
+read = "9cc114b2a9d5"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -53,6 +53,7 @@ conditions = [
   { proof = "SC reads syntax, but only of the pattern A₀ over Θ, never of A over Δ.", rule = "(coh′) does not occur inside a pattern." },
   { proof = "so ⋆ is excluded here too", rule = "Δ ⊢ A a type of cells" },
   { proof = "provided that, when both ends of a cell are variables, it does not remove a member of C that has not been taken yet.", rule = "unless it is itself an entry of C that has not been contracted yet", in = "notes/reviews/contraction-and-descent-terms-check-2026-12-23.md" },
+  { proof = "Then every elimination that takes the cells of C in any order succeeds", rule = "If C can be contracted, every such order gives the same result", in = "notes/reviews/contraction-and-descent-terms-check-2026-12-23.md" },
   { proof = "always takes a cell of the highest dimension among the cells of type ≡ that are left", rule = "contract a cell of the highest dimension that is left, until none is left", in = "notes/contraction-without-display.md" },
 ]
 
@@ -186,7 +187,7 @@ conditions = [
 
 [[rule]]
 name = "the type of a morphism"
-read = "778eb6d3270f"
+read = "9409315ab970"
 proof = "notes/morphisms-by-contraction.md"
 proves = "So **(S⃗(1) ; σ_r)⟨h⟩ already has the ends of S⃗(h) ; τ_r."
 where = ["h_e : (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e"]
@@ -217,7 +218,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "d716e2618671"
+read = "46a659ff0fb7"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
@@ -226,14 +227,14 @@ conditions = [
 
 [[rule]]
 name = "unit"
-read = "9793fa08c0bf"
+read = "ce8fd7d20b19"
 proof = "notes/morphisms-by-contraction.md"
 proves = "So the rule says that the morphisms between υ and τ form a contractible space, and no more."
 where = ["**Inputs beside the carrier.** Multimaps have several inputs"]
 conditions = [
   { proof = "Let τ be a structure of Δ over Γ.", rule = "Δ first or last,  τ : Δ[B]" },
   { proof = "Let C be any type over Γ, h, of multimaps or of cells between them.", rule = "There is no condition on C." },
-  { proof = "A multimap f with cells κ_e like those of [α] or [σ] takes the place of h", rule = "with cells  κ₀ : c[0] ≡ p,  κ₁ : c[1] ≡ q,  κᵢ : c[i] ≡ r" },
+  { proof = "A multimap f with cells κ_e like those of [α] or [σ] takes the place of h", rule = "with cells  κ₀ : c[0] ≡ p,  κ₁ : c[1] ≡ q,  κᵢ : mv(c[i]; κ₀, κ₁) ≡ r" },
 ]
 
 [[rule]]
@@ -323,7 +324,7 @@ conditions = [
 
 [[rule]]
 name = "arrow"
-read = "e0d9819e40d7"
+read = "1dafabbb4c78"
 proof = "notes/reviews/free-arrow-check-2026-12-23.md"
 proves = "**(arrow) for all j is equivalent to Rⱼ for all j.**"
 where = ["**Inputs beside the carrier.** Multimaps have several inputs", "The first case is called (arrow)."]

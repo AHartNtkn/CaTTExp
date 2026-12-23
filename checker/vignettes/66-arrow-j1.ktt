@@ -1,0 +1,57 @@
+-- Vignette 66 (rebuild item 4). (arrow) at j = 1, sheet §6: for s, t :
+-- (X⃗, I, Y⃗ ▸ A), p : s[0] → t[0], q : s[1] → t[1] and r : ∂ᵢ(s, t; p, q),
+-- dlift(s, t, p, q, r) : s → t, a cell before I (the gap after X⃗). ∂ᵢ is
+-- s[i] ; q → p ; t[i]: the interchanger does the later shape of the word
+-- first. The cell after I is derived (sheet, "The other side of I"), so
+-- the reverse square is refused as a primitive (review R-1). dlifti is
+-- dmove(…; [p, q, r], κ₀, κ₁) ≡ r, c[i] moved along κ₀, κ₁ (one coherence
+-- over the generic cylinder, checked by the rule), and ArrUnit / ArrUnitB
+-- take { s | t, p, q, r | … }.
+import "prelude.ktt"
+let I := Interval()
+-- s[i] : s[0] → s[1]
+let si (A : *) (s : I -> A) := mcomp(s; ups(I; i))
+check "lift of a square" (A : *) (s t : I -> A) (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp(mcomp(s; ups(I; i)), q) -> vcomp(p, mcomp(t; ups(I; i))))
+  : s ->[0] t := dlift(s, t, p, q, r)
+check "its end at 0" (A : *) (s t : I -> A) (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp(mcomp(s; ups(I; i)), q) -> vcomp(p, mcomp(t; ups(I; i))))
+  : mcomp(dlift(s, t, p, q, r); ups(I; x0)) == p := dlift0(s, t, p, q, r)
+let K1 (A : *) (s t : I -> A) (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp(mcomp(s; ups(I; i)), q) -> vcomp(p, mcomp(t; ups(I; i)))) := dlift1(s, t, p, q, r)
+let Ki (A : *) (s t : I -> A) (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp(mcomp(s; ups(I; i)), q) -> vcomp(p, mcomp(t; ups(I; i)))) := dlifti(s, t, p, q, r)
+fail "the reverse square: the cell after I is not a primitive" (A : *) (s t : I -> A) (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp(p, mcomp(t; ups(I; i))) -> vcomp(mcomp(s; ups(I; i)), q))
+  : s -> t := dlift(s, t, p, q, r)
+check "unit-β" (A : *) (s t : I -> A) (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp(mcomp(s; ups(I; i)), q) -> vcomp(p, mcomp(t; ups(I; i))))
+  : ArrUnit{ s | t, p, q, r | [d d0 d1 di => dlift(s, t, p, q, r) == d] | dlift(s, t, p, q, r), dlift0(s, t, p, q, r), dlift1(s, t, p, q, r), dlifti(s, t, p, q, r) | refl(dlift(s, t, p, q, r)) } == refl(dlift(s, t, p, q, r))
+  := ArrUnitB{ s | t, p, q, r | [d d0 d1 di => dlift(s, t, p, q, r) == d] | refl(dlift(s, t, p, q, r)) }
+fail "r of the wrong square" (A : *) (s t : I -> A) (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp(mcomp(s; ups(I; i)), q) -> vcomp(mcomp(s; ups(I; i)), q))
+  : s ->[0] t := dlift(s, t, p, q, r)
+check "unit: a cell s → t agrees with the lift" (A : *) (s t : I -> A) (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp(mcomp(s; ups(I; i)), q) -> vcomp(p, mcomp(t; ups(I; i))))
+  (c : s ->[0] t) (c0 : mcomp(c; ups(I; x0)) == p) (c1 : mcomp(c; ups(I; x1)) == q)
+  (ci : dmove(s, t, p, q, r; c, c0, c1) == r)
+  : dlift(s, t, p, q, r) == c
+  := ArrUnit{ s | t, p, q, r | [d d0 d1 di => dlift(s, t, p, q, r) == d] | c, c0, c1, ci | refl(dlift(s, t, p, q, r)) }
+check "the lift's cell is the moved one" (A : *) (s t : I -> A) (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp(mcomp(s; ups(I; i)), q) -> vcomp(p, mcomp(t; ups(I; i))))
+  : dmove(s, t, p, q, r; dlift(s, t, p, q, r), dlift0(s, t, p, q, r), dlift1(s, t, p, q, r)) == r := dlifti(s, t, p, q, r)
+check "multimaps, I second" (A B : *) (s t : (B, I |> A)) (p : mcomp(s; id(B), ups(I; x0)) ->[1] mcomp(t; id(B), ups(I; x0))) (q : mcomp(s; id(B), ups(I; x1)) ->[1] mcomp(t; id(B), ups(I; x1)))
+  (r : vcomp(mcomp(s; id(B), ups(I; i)), q) -> vcomp(p, mcomp(t; id(B), ups(I; i))))
+  : dmove(s, t, p, q, r; dlift(s, t, p, q, r), dlift0(s, t, p, q, r), dlift1(s, t, p, q, r)) == r := dlifti(s, t, p, q, r)
+fail "multimaps, I first, the cell after I is not a primitive" (A B : *) (s t : (I, B |> A)) (p : mcomp(s; ups(I; x0), id(B)) ->[0] mcomp(t; ups(I; x0), id(B))) (q : mcomp(s; ups(I; x1), id(B)) ->[0] mcomp(t; ups(I; x1), id(B)))
+  (r : vcomp(p, mcomp(t; ups(I; i), id(B))) -> vcomp(mcomp(s; ups(I; i), id(B)), q))
+  : dmove(s, t, p, q, r; dlift(s, t, p, q, r), dlift0(s, t, p, q, r), dlift1(s, t, p, q, r)) == r := dlifti(s, t, p, q, r)
+fail "q must end at s[1] and t[1]" (A : *) (s t : I -> A) (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0)))
+  (r : vcomp(mcomp(s; ups(I; i)), q) -> vcomp(p, mcomp(t; ups(I; i))))
+  : s ->[0] t := dlift(s, t, p, q, r)
+fail "multimaps, I second, the cell after I is not a primitive" (A B : *) (s t : (B, I |> A)) (p : mcomp(s; id(B), ups(I; x0)) ->[1] mcomp(t; id(B), ups(I; x0))) (q : mcomp(s; id(B), ups(I; x1)) ->[1] mcomp(t; id(B), ups(I; x1)))
+  (r : vcomp(p, mcomp(t; id(B), ups(I; i))) -> vcomp(mcomp(s; id(B), ups(I; i)), q))
+  : s -> t := dlift(s, t, p, q, r)
+check "multimaps, I first, the cell before I" (A B : *) (s t : (I, B |> A)) (p : mcomp(s; ups(I; x0), id(B)) ->[0] mcomp(t; ups(I; x0), id(B))) (q : mcomp(s; ups(I; x1), id(B)) ->[0] mcomp(t; ups(I; x1), id(B)))
+  (r : vcomp(mcomp(s; ups(I; i), id(B)), q) -> vcomp(p, mcomp(t; ups(I; i), id(B))))
+  : s ->[0] t := dlift(s, t, p, q, r)

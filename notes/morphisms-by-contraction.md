@@ -34,7 +34,7 @@ In words: *to give a cell for every morphism out of σ, give it at the identity.
 ```
 h_e : (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e
 ```
-where ⟨h⟩ is the rule for the entries before e. S(h) := h_X at a carrier, S(h) := 1_{S(A)}⟨h⟩ : S(A) → S(B) at any other covariant expression, and at an object over Γ nothing is composed. For cells, S(h) ; τ_e is the whiskering S(h) ◃ τ_e.
+where ⟨h⟩ is the rule for the entries before e. S(h) := h_X at a carrier, S(h) := 1_{S(A)}⟨h⟩ : S(A) → S(B) at any other covariant expression, and at an object over Γ nothing is composed. For cells, S(h) ; τ_e is the whiskering S(h) ◃ τ_e. The rule in S(h) is taken over the shortest initial part of Δ that has all entries S mentions, so S(h) does not depend on e.
 
 *Typing.* 
 - At an operation, C is (S⃗(A) ▸ T(B)).

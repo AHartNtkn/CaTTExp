@@ -364,7 +364,7 @@ impl Checker {
 
     pub fn sphere_args(&self, t: TyId) -> Vec<TmId> {
         match self.st.tyd(t).clone() {
-            Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => vec![],
+            Ty::Multi(..) | Ty::Eqv(..) => vec![],
             Ty::Star => vec![],
             Ty::Arr(a, s, u) | Ty::Gap(_, a, s, u) => {
                 let mut v = self.sphere_args(a);
@@ -607,6 +607,21 @@ impl Checker {
                 out.push(')');
             }
             Tm::Obj(b) => out.push_str(&format!("B{}", b)),
+            Tm::Res(k, a) => {
+                let (r, nm) = match k {
+                    ResK::Cell(r) => (r, "rescell"),
+                    ResK::U(r, _) => (r, "resunit"),
+                    ResK::UB(r, _) => (r, "resunitβ"),
+                };
+                out.push_str(&format!("{}{}(", nm, if *r == Row::L { "L" } else { "R" }));
+                for (i, x) in a.iter().enumerate() {
+                    if i > 0 {
+                        out.push_str(", ");
+                    }
+                    self.pp_into(*x, out, depth + 1);
+                }
+                out.push(')');
+            }
             Tm::Sg(k, b, a) => {
                 let nm = match k {
                     SgK::Car(j) => format!("U{}", j),
@@ -616,6 +631,12 @@ impl Checker {
                     SgK::NatB(_) => "natβ".into(),
                     SgK::Unit(_) => "unit".into(),
                     SgK::UnitB(_) => "unitβ".into(),
+                    SgK::ArrL => "dlift".into(),
+                    SgK::ArrK0 => "dlift0".into(),
+                    SgK::ArrK1 => "dlift1".into(),
+                    SgK::ArrKi => "dlifti".into(),
+                    SgK::ArrU(_) => "arrunit".into(),
+                    SgK::ArrUB(_) => "arrunitβ".into(),
                 };
                 out.push_str(&format!("{}(B{}", nm, b));
                 for x in a {
@@ -840,6 +861,9 @@ impl Checker {
                 let hty = self.st.multi(h_ins.clone(), h_out);
                 if let Mm::CutC(_) = k {
                     return Ok(hty);
+                }
+                if matches!(row, Row::L | Row::R) {
+                    return Err("ε at the residual rows is |rescell(row; σ)| (sheet §6), not a primitive".into());
                 }
                 let c = self.mm(Mm::CutC(row), vec![b]);
                 let rc = self.row_restrict(row, c, &h_ins, h_out, &ins, z)?;
@@ -1180,6 +1204,34 @@ impl Checker {
         }
     }
 
+    /// K-I23: a unary mcomp has one spelling, mcomp(g; f) = comp(f, g),
+    /// mcomp(α; f) = f ◃ α, mcomp(g; α) = α ▹ g, for α a cell in the last
+    /// gap; any other mcomp is itself
+    pub(crate) fn mcomp_canon(&mut self, a: Vec<TmId>) -> R<TmId> {
+        if a.len() == 2 {
+            if let (Ok(tx), Ok(ty)) = (self.infer(a[0]), self.infer(a[1])) {
+                let star = self.st.star;
+                // comp takes points ( ▸ Y) as maps; a whisker is of a cell
+                // between maps X → Y, not between points (a cell between
+                // points is in their one gap, read by the planar rule)
+                let is_map = |ck: &Checker, t: TyId| matches!(ck.st.tyd(t), Ty::Arr(b, _, _) if *b == star);
+                let is_unary = |ck: &Checker, t: TyId| matches!(ck.st.tyv(t), Ty::Arr(b, _, _) if b == star);
+                let is_cell = |ck: &Checker, t: TyId| matches!(ck.st.tyv(t), Ty::Arr(b, _, _) if is_unary(ck, b));
+                let (xm, ym) = (is_map(self, tx), is_map(self, ty));
+                if xm && ym {
+                    return self.comp(a[1], a[0]);
+                }
+                if is_cell(self, tx) && is_unary(self, ty) {
+                    return self.whisk_l(a[1], a[0]);
+                }
+                if is_unary(self, tx) && is_cell(self, ty) {
+                    return self.whisk_r(a[1], a[0]);
+                }
+            }
+        }
+        Ok(self.mm(Mm::Comp, a))
+    }
+
     fn mcomp_cell_ty(&mut self, t: TyId, a: &[TmId], p: usize, opty: TyId, g: u32) -> R<TyId> {
         if self.op_parts(t).is_some() {
             return Ok(opty);
@@ -1193,8 +1245,8 @@ impl Checker {
         sa[p] = s;
         let mut ua = a.to_vec();
         ua[p] = u;
-        let s2 = self.mm(Mm::Comp, sa);
-        let u2 = self.mm(Mm::Comp, ua);
+        let s2 = self.mcomp_canon(sa)?;
+        let u2 = self.mcomp_canon(ua)?;
         if b2 == opty {
             if let Some((ins, _)) = self.op_parts(opty) {
                 if (g as usize) < ins.len() {
@@ -1875,6 +1927,7 @@ impl Checker {
                 }
             }
             Tm::Sg(k, b, a) => self.infer_sg(k, b, &a),
+            Tm::Res(k, a) => self.infer_res(k, &a),
             Tm::Obj(b) => {
                 self.check_brep(b)?;
                 Ok(self.st.star)
@@ -4216,7 +4269,8 @@ impl Checker {
             // (opq-mark): the marks stored when the definition was made opaque
             Tm::Opq(o, _) => self.st.opqs[o as usize].inv,
             Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
-            // ε of (GB-cut_{ρ,0}) is invertible (chapter 8 §8.3)
+            // ε of (GB-cut_{ρ,0}) at the pair and unit rows is invertible (chapter 8
+            // §8.3); at the residual rows ε is |rescell|, refused as a primitive
             Tm::MM(Mm::CutE(_), _) => true,
             // DESC₀: the square is invertible
             Tm::MM(Mm::Gsq(_), _) => true,

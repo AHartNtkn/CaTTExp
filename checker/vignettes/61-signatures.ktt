@@ -34,7 +34,7 @@ fail "two carriers among the inputs of a last entry" : * := Last{ (X : *) (m : (
 fail "no carrier among the inputs of a last entry" (A : *) : * := Last{ (X : *) (a : A -> X) }
 -- no ≡ between objects
 fail "no entry S ≡ T between objects" : * := First{ (X : *) (e : X == X) }
--- a carrier inside another object (not in this slice)
-fail "a carrier inside a tensor" : * := First{ (X : *) (m : tensor(X, X) -> X) }
+-- a carrier inside a tensor, in a source: an open place (vignette 67)
+check "a carrier inside a tensor" : * := First{ (X : *) (m : tensor(X, X) -> X) }
 -- marks are not entries
 fail "no marks on entries" : * := First{ (X : *) (s : X -> X)^inv }

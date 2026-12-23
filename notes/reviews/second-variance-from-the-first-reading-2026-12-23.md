@@ -11,7 +11,7 @@
    - It also uses **the cartesian image of Lemma 2** there: "the other end is the cartesian image". That is (effective)⁻ at → over ⊤, giving that {0} → I is a cartesian fibration. It is used again in §3.3 step 2.
    - So Proposition 2, which proves (universal)⁻ at →, depends on (universal)⁻ at →.
 3. **Proposition B and (universal)⁻ at ≡ are not a problem.** Every use of the cartesian variance at ≡ is covered by `equivalences-without-directed-descent.md` §3 (last structures), which uses no descent. The proof of Proposition B with lifts uses (universal)⁻ only at ≡ (§1b of `reviews/descent-proof-with-lifts-check-2026-12-23.md`), so it is fine.
-4. **The circle looks repairable**, at the two places in item 2, without D⁻ (§3). Until it is repaired, the sign should stay in the rules.
+4. **The circle is closed** by `descent-is-effectivity.md` §4 (PR 3359), read in §5 below. My own plan in §3 is superseded by it.
 
 ## 1. The steps
 
@@ -69,3 +69,32 @@ I have not written these out. They are the next step if the note is to be adopte
 | V1–V4 | the author |
 | A reading of `equivalences-without-directed-descent.md` §§2–4, on which the classifier's "D⁺ only" rests | open; the coordinator |
 | Taking the sign out of (universal) and (effective) | after the circle is closed |
+
+## 5. Addendum: the repair in `descent-is-effectivity.md` §4 (PR 3359)
+
+*Read at the coordinator's request, in place of writing my own repair. It covers the same two places as my §3, and its proofs are better than my plan.*
+
+**Lemma 4 (the end 0) ✓.**
+- Step 1 uses Lemma 4 of `descent-comparison-form.md` with h := η and h := 1. That lemma uses only the end-1 half of Lemma 2, (effective)⁺ and Lemma 3, and Lemma 3 is Proposition B with (universal)⁻ at ≡ only. L(1) ≃ q^*F₀ is (universal)⁺ for the base change q^*F₀. Its transport along c is 1, since q(c) is an identity.
+- Step 2: k₁ and k_t are the identity at the end 0, and points over (y, 0) are points of the end 0, by the ends clause of (effective)⁺. ✓
+- Step 3 needs (x, 0) ↓ S as a fibration. That is S₁, by (lift) at arrows, which is on the sheet. ✓
+- My plan wanted S ×_I {0} ≃ A and could not get it without the circle. Lemma 4 goes around this: it gets the arrows directly from the transport of a free fibration. ✓
+
+**Consequences ✓.**
+- The homs of I come from Lemma 4 at A = ⊤, from the end-1 half of Lemma 2, and from (arr). (arr) uses Lemma 5 of `descent-comparison-form.md`, whose end-0 input is now Lemma 4. So (Ends) holds.
+- {0} → I is a cartesian fibration, which matches the sieve argument of my §3.
+- The core of S: the full image J is monic by Lemma 4. The multimap (ι₀, ι₁, c) into J gives a section, so J ≃ S. ✓
+
+**Lemma 5 (testing a cell) ✓, with one precision.** "The monic map E′ → [I, E′]" has to be the object of *invertible* arrows of E′. That object is ≃ E′ and monic in [I, E′] by Lemma E⁺ (≡-cells form a sub-object of arrows). An arrow of [I, E′] between two invertible arrows lies in it iff its filler is invertible. That is what the proof uses. With that reading the proof is (T). ✓
+
+**§3.3 step 1, replaced ✓.** The arrow (a, b, φ) of J is (1, b, 1) ; (1, 1, φ) ; (a, 1, 1), up to coherence.
+- At (1, b, 1) the square is (tr-comp).
+- (1, 1, φ) has source and target with the same ends p e and s₁, so it stays in one of the three parts, where steps 2 and 3 make θ invertible as a whole. Step 3 says "naturally in w", which is what "as a whole" needs.
+- For (a, 1, 1), the split of a into its lift and a vertical arrow is N3, in families. ✓
+
+**Is the circle closed?** Yes.
+- (DESC-maps)⁺ at → now uses (effective)⁺, (universal)⁺, (universal) at ≡ in both variances (last structures, no descent) and (lift) at arrows. That holds at both types, since the case ≡ uses (effective)⁺ over ⊤ at → only.
+- Lemma 1 of `second-variance-from-the-first.md`, Lemma 2 and §4 of `universal-from-descent.md` ({0} → I is now proved), and the classifier rest on nothing at v = −.
+- **The classifier does not use the open case of localisation.** `directed-classifier.md` §1 localises the *base* X_∞ at the e_n. These are indexed by K × ℕ, a groupoid, and the families descend by (DESC) at ≡. The case left open by the reading of `equivalences-without-directed-descent.md` is the localisation of a *family* at a family of arrows that is not indexed by a groupoid. That is Proposition B′ in general, and the classifier does not use it.
+
+So `second-variance-from-the-first.md` stands as a derivation of D⁻ from D⁺, with V1–V4 above. The sign can leave (universal) and (effective).

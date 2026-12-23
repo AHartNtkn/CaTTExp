@@ -136,8 +136,8 @@ Definition ctx2 q E : Ctx K :=
   let js := entries_after q E in add (add (add (add E (primed_ty q E) js) (one_ty q E 2) js) (one_ty q E 3) js) (two_ty q E) js.
 
 (* The lift of the cone in E's own entries, and of the cone in block 1 *)
-Definition U_of q E : Tm K := at_head st s_form false q q E (ids q).
-Definition lift_at q E (s : Sub K) : Tm K := at_head st s_lift false q q E s.
+Definition U_of q E : Tm K := at_head st s_form false q q (sig_ix E) (ids q).
+Definition lift_at q E (s : Sub K) : Tm K := at_head st s_lift false q q (sig_ix E) s.
 Definition block_sub q E b : Sub K := fold_left (fun s j => sub_extend s (var (blk q E b j))) (entries_after q E) (ids (S q)).
 (* σ, σ′, k in blocks 0, 1, kb, as the arguments of a (lift₁) over E's blocks *)
 Definition cc1_sub q E kb : Sub K :=
@@ -162,8 +162,8 @@ Definition cc_rows (b : cc_name) (ix : Data K) : option (row K) :=
             | Some (arr star _ Tg) =>
                 if op_of q E j && Nat.ltb q j then
                   let G := ctx1 q E in
-                  let pe := at_head st s_gen false q j E (ids q) in
-                  let lc s := at_head st s_lift_cell false q j E s in
+                  let pe := at_head st s_gen false q j (sig_ix E) (ids q) in
+                  let lc s := at_head st s_lift_cell false q j (sig_ix E) s in
                   let lk := former (cc (mk_cc 1 q 0)) (cc_ix E) (ids (len G)) in
                   let a := comp W U l Tg pe in let a' := comp W U l' Tg pe in
                   Some {| premises := [is_ctx G]; arity := G;

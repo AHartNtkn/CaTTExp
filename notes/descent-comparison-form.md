@@ -4,7 +4,7 @@
 
 ## 0. Outcome
 
-> **2026-12-23.** The uses of (universal)⁻ and (effective)⁻ at → in this note (§3.3 step 1, and Lemma 2 at the end 0) can be replaced (`descent-is-effectivity.md` §4, unread). So (DESC) and (DESC-maps) at one sign follow from the rules at that sign.
+> **2026-12-23.** The uses of (universal)⁻ and (effective)⁻ at → in this note (§3.3 step 1, and Lemma 2 at the end 0) can be replaced (`descent-is-effectivity.md` §4, read). So (DESC) and (DESC-maps) at one sign follow from the rules at that sign.
 
 The two comparisons (universal) and (effective), with their cartesian images, give (DESC) and (DESC-maps) at T = →. **Nothing else is assumed.** Two corrections to the statement in the sketch are needed (§1):
 
@@ -24,7 +24,7 @@ with its map to S. This is the Grothendieck construction of h: arrows e → h(e)
 - **(universal)** For F : Fib(S) with ends E₀, E₁ and transport t := tr_c, the map L(t) → E given by the lifts e → t(e) and by E₁ → E is invertible.
 - **(effective)** For any h, L(h) → S has a fibration structure, the maps E_k → ι_k*L(h) are invertible, **and the canonical vertical comparison tr_c ⇒ h is invertible.**
 
-*Why the last clause.* At ≡ the arrows e → h(e) are of type ≡, so they are lifts and nothing has to be said. At → the first two clauses speak only of the ends. The comparison tr_c(e) → h(e) exists, since m(e, –) is an arrow over c, but I see no proof from the other two that it is invertible. Without it (DESC)'s cell ζ is missing. It is again Inv of a map one can write down.
+*Why the last clause.* At ≡ the arrows e → h(e) are of type ≡, so they are lifts and nothing has to be said. At → the first two clauses speak only of the ends. The comparison tr_c(e) → h(e) exists, since m(e, –) is an arrow over c, but I see no proof from the other two alone that it is invertible. (With (universal) at → there is one: `cells-and-ghost-disks.md` §3, read.) Without it (DESC)'s cell ζ is missing. It is again Inv of a map one can write down.
 
 *Why L(h) and not the pullback.* The two are equal by (C2), since (A ⊗ I) ×_A E₀ is E₀ ⊗ I with its vertical squares inverted. But the proofs of (C2) and of (COLL′) use (DESC-maps). With L the statement contains this fact, as the case of a family pulled back from A, where t = 1:
 
@@ -73,7 +73,7 @@ ends at ≡:     the same with the two legs of the pushout
 c := the cell of q at m, read as a cell by (shape) and moved to the form (ℓ ▹ q) ; |o| ≡ φ
 type of the clause:   Inv(P_m),    P_m : L_m → Q_m   as there
 ```
-*The two are equivalent.* The transport of m₀ along φ is a lift of φ too. The comparison v : tr → h ; i₁ is the cell with (lift) ; v ≡ m, and P_m is P of the transport after v. So P_m is invertible iff v is, by the Yoneda argument of `fibrations-by-lifts.md` §2. This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.** *The clause follows from the others and (universal) at → (`cells-and-ghost-disks.md` §3, unread).*
+*The two are equivalent.* The transport of m₀ along φ is a lift of φ too. The comparison v : tr → h ; i₁ is the cell with (lift) ; v ≡ m, and P_m is P of the transport after v. So P_m is invertible iff v is, by the Yoneda argument of `fibrations-by-lifts.md` §2. This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.** *The clause follows from the others and (universal) at → (`cells-and-ghost-disks.md` §3, read), and conversely (universal) at → follows from it (`descent-is-effectivity.md` §3). So one of the two is needed, and the clause is kept.*
 
 **The inverse of sq as a term.** The user, or the elaborator, fills the entry n. For one vertical arrow φ := (vert, 1) : t₀ → t₁ of T E, with strong filler, let x := vert ; ℓ_{t₁} and y := ℓ_{t₀} ; α(φ), and let sq go from x to y (for the other direction exchange the roles in 2 and 3).
 1. w₀ := P⁻¹(x, the base component, its filler), with ε : ℓ_{t₀} ; w₀ ≡ x.
@@ -88,7 +88,7 @@ At v = − all cells between maps are reversed.
 **Lemma 1 (equivalences).** Let F, F′ be fibrations over S, with equivalences g₀, g₁ of their ends over A and a cell t′ g₀ ≡ g₁ t. Then F ≃ F′ over S, inducing these. *Proof.* The data give L(t) ≃ L(t′) over S. Apply (universal) twice. An equivalence over the base is a map of fibrations (`descent-finite-colimits.md` Lemma E). ∎ The same holds over an object glued along ≡, and so over the finite colimits below. (DESC-maps) is not used.
 
 **Lemma 2 (ends).** S ×_I {0} ≃ A by ι₀, and S ×_I {1} ≃ A by ι₁. An arrow of S whose source lies over 1 is an arrow of A at the end 1. An arrow whose target lies over 0 is an arrow of A at the end 0.
-*Proof.* L(∅ → ⊤) over I is ⊤, with the map 1. So by (effective) {1} → I is a fibration, and it is monic, since its fibre over 1 is ⊤. Hence S ×_I {1} → S is a monic fibration with ends ∅ and A, and by (universal) it is L(∅ → A) = A. Transport in a monic fibration shows that an arrow starting in it stays in it. The other end is the cartesian image. ∎
+*Proof.* L(∅ → ⊤) over I is ⊤, with the map 1. So by (effective) {1} → I is a fibration, and it is monic, since its fibre over 1 is ⊤. Hence S ×_I {1} → S is a monic fibration with ends ∅ and A, and by (universal) it is L(∅ → A) = A. Transport in a monic fibration shows that an arrow starting in it stays in it. *The end 0* (corrected 2026-12-23; the earlier text took the cartesian image, which made a circle with `second-variance-from-the-first.md`): this is Lemma 4 of `descent-is-effectivity.md` §4. An arrow w : (x, 0) → (y, 0) satisfies w ≅ ι₀(q(w)), by the transport of the free fibration (x, 0) ↓ S compared with q^*F₀ through Lemma 4 below. That lemma uses only the end 1 here. So S ×_I {0} ≃ A on arrows, and on objects by (Ends). ∎
 
 **Lemma 3 (gluing over a base).** Let G ← D → H be maps of fibrations over S, and P := G ⊔_D H the pushout at ≡ of the total objects. Then P → S is a fibration, and G → P and H → P are maps of fibrations. *Proof.* This is Proposition B of `lost-results-still-wanted.md` for one span (checked, `reviews/colimits-fibre-by-fibre-check-2026-12-23.md`). Its input here is (universal)⁻ at ≡: pullback along [I, S] → S, which is cartesian over the source, preserves this pushout. ∎
 
@@ -119,7 +119,10 @@ For a map h : E₀ → E₁ over A, let T E₀ be the free fibration over A on t
 ### 3.3 The maps preserve transport
 
 Let n := Φ(h₀, h₁, σ), and c_n its comparison cell, over E ×_S [I, S].
-1. *It is enough to test arrows by the end of their source and target.* E ×_S [I, S] → E is cartesian over the source, so by (universal)⁻ it is the collage of its parts over E₀ and E₁. The part over E₀ is the pullback of a fibration over S along the target, so it is again a collage, of the arrows with target at 0 and at 1. A cell between maps out of a collage is invertible iff it is on both ends and its naturality cell at the generating arrows is (R2 of the α-lift check). The ends alone are not enough: take two maps I → Z. The generating arrows here are the cartesian ones, (e, w ∘ c) → (t e, w), and inside the part over E₀ also (e, w) → (e, c ∘ w). At both, the naturality cell of c_n is the coherence of (tr-comp), which is invertible.
+1. *It is enough to test the arrows of J := E ×_S [I, S] between points, with a parameter* (Lemma 5 of `descent-is-effectivity.md` §4: a cell is invertible if its components and its naturality squares at such arrows are). This replaces the earlier step, which cut J into a collage by (universal)⁻ at → and so used the other variance. An arrow (a, b, φ) : (e, w) → (e₁, w₁) of J is the composite of three arrows:
+   - (1, b, 1). Its square is the coherence of (tr-comp), which is invertible.
+   - (1, 1, φ). It stays within one of the parts 0 → 0, 0 → 1 and 1 → 1, where steps 2 and 3 make c_n invertible as a cell, naturally in w.
+   - (a, 1, 1), with a split into its lift and a vertical arrow (N3). At the lift the square is (tr-comp). At the vertical arrow, both points lie in one part.
 2. *Source and target at one end.* By Lemma 2 these are arrows of A, and c_n is the comparison of h₀ or of h₁, which is invertible.
 3. *Crossing arrows.* At a generating arrow c_m, c_n is σ, which is invertible. By Lemma 5 every crossing arrow w is a composite of an arrow at 0, a generating arrow and an arrow at 1, naturally in w. The comparison at a composite is the composite of the comparisons, by (tr-comp). So c_n is invertible at w. ∎
 
@@ -140,7 +143,7 @@ So the comparison form has the same strength with less text.
 
 ## 4a. What the form says about ⊗
 
-*Asked by the coordinator: Cat_ω with × for ⊗ satisfies every rule but descent at →, so a new form has to fail there too, and it should give the lax square.*
+*Asked by the coordinator: Cat_ω with × for ⊗ satisfies every rule but descent at →, so a new form has to fail there too, and it should give the lax square. (Corrected 2026-12-23: in that model (cells) fails, `cells-of-structures.md` §2. Read (∞,1)-categories with ×. The example below consists of categories.)*
 
 **It fails in that model, already in the first clause of (effective).** There L(h) is (E₀ × I) ⊔_{E₀} E₁, for any h over A. Take A = I. Let E₀ := I over I, with one point over each end. Let E₁ have the end ⊤ over 0, the end I over 1, and transport 0 : ⊤ → I. Let h send the point over 1 to 1 ∈ I. Start from the point of E₀ over (0, 0). Lifting first along s and then along A ends at 0 ∈ I. Lifting first along A and then along s ends at 1 ∈ I. The two paths are equal in A × I, and composites of lifts are lifts, so if L(h) → A × I were a fibration the two results would be joined by an invertible arrow over the end. They are not. So "for any h" is what says that ⊗ is not ×, as in (DESC). (universal) does not fail there: the transport of a fibration over A × I is a map of fibrations. ∎
 

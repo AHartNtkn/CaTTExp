@@ -84,7 +84,7 @@ Notation. **Inv(t) := (c : a ≡ b, d : |c| ≡ t)** for t : a → b, and □_t 
 | (FIB-tr), (tr-mark), (tr-lift) | the same. (tr-mark) gives a term of Dist(λ_c). (tr-lift) takes a term e : Dist(χ) | same |
 | (DESC₀), (DESC_{k+1}), (DESC-univ), (LOC-fib) | the same. κ_v and boundary cells come with elements of Inv. gp(e) comes with a term of Cocart(gp(e)) | same |
 | (DESC-cc) | gives elements of Inv for the components | same |
-| the duality D | the same. **D(t ≡ u) := (Dt ≡ Du).** Then refl, (ind), comp go to themselves, and \|c\| to ind(b → a; 1_a; b, c). Only (path) needs a definition, since Dt runs from b to a at dimension ≥ 2: D(path(t; w)) is the inverse of path(Dt; Dw), and D(path°) is derived from path° of Dt. It has no marks to preserve, so that open assumption goes | same |
+| the duality D | the same. **D(t ≡ u) := (Dt ≡ Du)** in this note; the spec reverses ≡ with the arrows (ch. 3 §3.2), which is equivalent. Then refl, (ind), comp go to themselves, and \|c\| to ind(b → a; 1_a; b, c). Only (path) needs a definition, since Dt runs from b to a at dimension ≥ 2: D(path(t; w)) is the inverse of path(Dt; Dw), and D(path°) is derived from path° of Dt. It has no marks to preserve, so that open assumption goes | same |
 | (SLOT-coh), `inv` cells in any slot | the same. `inv` is a label on an arrow variable x of the planar context, and σ comes with an element of Inv(x[σ]) for each. Derivable in part (§4) | stays for now |
 | (SLOT-coh), directed cells in last slots | the same | stays |
 | (SLOT-coh⊗) | no longer a rule (S96, 2026-12-23) | gone, in both kernels |

@@ -1,5 +1,7 @@
 # The comparison (universal) at → from descent, directly
 
+> **Reading path:** Superseded as a route to (universal) by [`descent-is-effectivity.md`](descent-is-effectivity.md) §§1–2, which uses no descent. Kept because Lemma 2 step 1 is the cited proof of (lax-sq) (S113), and Lemma 1 is cited by `second-variance-from-the-first.md`.
+
 *2026-12-23, ledger S109. Thread "Check the strict inner interchange proof", found while reading (C2). Argument level, **read, correct** (`reviews/universal-from-descent-check-2026-12-23.md`), with its precisions U-1 to U-4 written in; §§1, 2 also in `reviews/wanted-rows-against-present-rules-2026-12-23.md` §2. Step 2 of §4 was replaced after that reading. For the sheet of PR 3267: (DESC), (DESC-maps), both variances; (lift) and (unit) at arrows into a limit, so that commas, free fibrations and base changes are fibrations (`fibrations-from-cells.md`); (img), and (cells) for (E′).*
 
 ## 0. Result
@@ -73,7 +75,7 @@ From the end 1: ∅ over E₀ and y ↓ E₁ over E₁ give (y, 1) ↓ L(t) in t
 ## 4. The theorem
 
 1. *The arrows of E.* By Lemma 1 and N3, arrows (e, 0) → (y, 1) of E are pairs of u : pe → z and an arrow t(u_!e) → y of E₁. Arrows between points of one end are those of E₀ or E₁, and there are none from 1 to 0. So L(t) → E induces an equivalence on arrows from an end to an end: it sends k ∘ m ∘ λ_u to the same composite.
-2. *It is enough to test arrows between objects.* By `smallest-type-theory-comparison.md` §3.1, a map is an equivalence if it is one on arrows over the core of its source, and the core of its target lifts. The cores of L(t) and of E are those of the ends: for E this is 3, and for L(t) the same argument applies, since {0} → I is a cartesian and {1} → I a cocartesian fibration, so that pulling back to an end preserves the pushouts that make L(t). So 1 is what is needed.
+2. *It is enough to test arrows between objects.* By `smallest-type-theory-comparison.md` §3.1, a map is an equivalence if it is one on arrows over the core of its source, and the core of its target lifts. The cores of L(t) and of E are those of the ends: for E this is 3, and for L(t) the same argument applies, since {0} → I is a cartesian and {1} → I a cocartesian fibration (the first without the cartesian variance of descent: `descent-is-effectivity.md` §4, consequences of Lemma 4), so that pulling back to an end preserves the pushouts that make L(t). So 1 is what is needed.
 3. *Objects.* The core of E lies over Core(S), and S lies over I. By (Ends) and E ×_I {j} = E_j it is Core(E₀) ⊔ Core(E₁), which lifts to L(t).
 4. So L(t) → E is invertible. ∎
 

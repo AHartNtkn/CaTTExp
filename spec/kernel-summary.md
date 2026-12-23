@@ -9,13 +9,13 @@ The whole kernel on one page: its syntax, its judgments and its rules, with the 
 A, B ::= ⋆ | t →_A u | t ≡_B u
 t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), operation (§5)
        | coh_{Δ,A;C;Θ,A₀,ρ}[σ] | cohβ_{Δ,A;C;Θ,A₀,ρ}[γ] | eqv(t; s, s′; l, r) | eqv°(t; s, s′; l, r)     invertible cells (§4)
-       | U_X(κ) | υ_e(κ) | [σ]_e(κ) | unit_e(κ; f) | nat_c(Δ; h) | natβ_c(Δ; σ)             first and last structures (§6)
+       | U_X(Φ) | υ_e(Φ) | [σ]_e(Φ) | unit_e(Φ; f) | nat_c(Δ; h) | natβ_c(Δ; σ)             first and last structures (§6)
 σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
-κ    ::= μ(Δ; t) | ∀(Δ)                      a signature Δ with its direction, first with a base t, or last (§6)
+Φ    ::= μ(Δ; t) | ∀(Δ)                      a signature Δ with its direction, first with a base t, or last (§6)
 ```
-X is a carrier of Δ, and e a carrier or another entry of Δ. The formers of §6 bind the entries of Δ. f in unit_e is a map out of a first structure or into a last one, by default the identity. A constant is an operation symbol of empty arity.
+X is a carrier of Δ, and e a carrier or another entry of Δ. The formers of §6 bind the entries of Δ. f in unit_e is a map out of a first structure or into a last one, by default the identity. For arrows into a limit (§6), σ is a pair [φ, m] of an arrow and a cell, and f is an arrow. A constant is an operation symbol of empty arity.
 
-**Displayed boundaries.** In raw syntax an expression names the rule that builds it and records every premise as a complete judgment. A part is left out only if it can be computed from the rest without typing. So every term argument of a former is written with its type, unless the arguments beside it fix that type. In coh_{Δ,A}[σ] and h[σ], σ passes every face as an entry. C is the set of entries of Δ that are contracted (§4). ⟨h; π⟩ carries W, the lift ᾱ carries the faces of its argument, eqv carries its arrow with the inverse data, and a projection names its clause. This sheet omits the types that the context gives. The choice concerns the syntax only: types are unique, so terms with and without displayed types correspond one to one (ch. 1, §1.1).
+**Displayed boundaries.** In raw syntax an expression names the rule that builds it and records every premise as a complete judgment. A part is left out only if it can be computed from the rest without typing. So every term argument of a former is written with its type, unless the arguments beside it fix that type. In coh_{Δ,A}[σ] and h[σ], σ passes every face as an entry. C is the set of entries of Δ that are contracted (§4). [σ]_e(Φ) carries the carriers and every entry of σ, [φ, m] carries its two ends, eqv carries its arrow with the inverse data, and a projection names its clause. This sheet omits the types that the context gives. The choice concerns the syntax only: types are unique, so terms with and without displayed types correspond one to one (ch. 1, §1.1).
 
 | Judgment | Reading |
 |---|---|
@@ -83,7 +83,7 @@ Inv(t) := (c : a ≡ b, d : |c| ≡ t)             for t : a → b, with d over 
 
 Induction along c : a ≡ b, inverses, composites, and closure of invertibility under every operation are derived (§11).
 
-**Notation for data.** Nothing here is a rule. A map with a retraction is invertible as soon as it has a section, and any two sections of it are joined. So where a datum below says that such a map is invertible, it is one section s with one cell, and it is a property.
+**Notation for data.** Nothing here is a rule. ⊗, multimaps, the residuals /, \ and evaluation ev_B are those of §8, and [⟦Dʲ⟧, C] is a limit (§6).
 - *Pseudo.* For a cell t between maps B → C with hd(t) := dim t − 1 ≥ 1, let □_t := ev_B ⊗ t be its Gray cell with the universal arrow ev_B of B, over [⟦D¹⟧, B]. t is **pseudo** if □_t is invertible.
 - *Gap.* For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, let □^{P|Q}_t be the square of t ∘ (ev_{⊗P}, ev_{⊗Q}) at the universal arrows, over ⊗P/⟦D¹⟧ and ⟦D¹⟧\⊗Q, with L and R curried into Z. The square of m : (X, ⟦D¹⟧, ⟦D¹⟧, Y ▸ Z) is the Gray cell α ⊗ λ of the arrow α : X → (Z/Y)/⟦D¹⟧ that m curries to and the universal arrow λ of (Z/Y)/⟦D¹⟧ (ch. 8 §8.1). **mix(P|Q)** for t is Inv(□^{P|Q}_t): every mixed cell of ⊗P against ⊗Q is sent to an invertible cell. For a cell at a shape input it is read on the cell itself.
 - *Object data.* With C_jC := [⟦Dʲ⟧, C] and ev_k : u_k → v_k the universal k-cell of C, a cell between maps out of C_kC (k = 1: ev_1 : src → tgt, over [⟦D¹⟧, C]):
@@ -150,13 +150,13 @@ For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms ar
                                                ⟹  nat_c(h) : mv(c[σ] ▹ T(h); h_a, h_b) ≡ S(h) ◃ c[τ]
 (nat-β)    the same c,   σ : Δ[A]              ⟹  nat_c(1_σ) ≡ the unit cell   c[σ] ; T(1) ≡ S(1) ; c[σ],   or its form for a cell c
 ```
-**Arrows into a limit.** (lift) and (unit) also say what an arrow between two maps into a limit is. Let Δ = (Δ₀, r) be a cone (below), without a `grpd_k` datum on its carrier, whose last entry r : u → v or u ≡ v is a cell of dimension j ≥ 1 between multimaps with source X. Put U := ∀Δ and U₀ := ∀Δ₀, and let p : U → U₀ forget r.
+**Arrows into a limit.** (lift) and (unit) also say what an arrow between two maps into a limit is. Let Δ = (Δ₀, r) be a cone (all targets over Γ, see *Notation* below), without a `grpd_k` datum on its carrier, whose last entry r : u → v or u ≡ v is a cell of dimension j ≥ 1 between multimaps with source X. Put U := ∀Δ and U₀ := ∀Δ₀, and let p : U → U₀ forget r.
 ```
-(lift)     f, f′ : W → U,   κ : f ; p → f′ ; p,   m : ∂(κ, r)
-                                               ⟹  [κ, m] : f → f′,     [κ, m] ; p ≡ κ,     mv([κ, m] ; υ_r) ≡ m
+(lift)     f, f′ : W → U,   φ : f ; p → f′ ; p,   m : ∂(φ, r)
+                                               ⟹  [φ, m] : f → f′,     [φ, m] ; p ≡ φ,     mv([φ, m] ; υ_r) ≡ m
 (unit)     λ : f → f′                          ⟹  [λ ; p, mv(λ ; υ_r)] ≡ λ
 ```
-In words: an arrow into U is an arrow κ into U₀ with a cell that fills the square of κ and r. κ stands in the gap after W and r in the gap after X, or both before, so that their shapes stand together. For r : u → v the type ∂(κ, r) is (f ; υ_r) · (κ ; v) → (κ ; u) · (f′ ; υ_r). In general it is A_T[ρ], for the chain T of an arrow and a cell of dimension j (§2, operation case) and ρ given by κ, f ; υ_r, f′ ; υ_r, and u and v at the structure of U₀. The checker computes it and compares syntactically. The faces at f and f′ are moved along the cells h_u : u[υ|Δ₀] ≡ p ; u[υ₀] and h_v, computed as for the type of a morphism from the components of υ|Δ₀ ≡ p ; υ₀. In the conclusions mv is the same move, for [κ, m] ; υ_r also along the cell [κ, m] ; p ≡ κ, so that the result has type ∂. It is one coherence. For r : u ≡ v it has type ≡. W may be a list where the rule for maps allows it. *An operation needs no such clause:* its cells are its values at the source S(W, ⟦Dᵏ⟧), by the rule for maps and (shape). *With the datum* the clause would be false: a square with a cell that is not invertible is no arrow into Core([⟦D¹⟧, A]). Nothing is needed there, since every cell of level ≥ k into such an object is |c| for a cell c of type ≡, and those are given by uniqueness. *A cell entry r : u → v with another source S(X), or in another gap,* has no such clause. If its arrows are wanted, the signature is written with an operation S(X) → [⟦Dʲ⟧, T] in its place and entries of type ≡ for its ends. (With E beside X in the source, the function object is the one for the gap of r.) This clause is an assumption about ⊗: it says that ⟦D¹ ⊗ Dʲ⟧ → ⟦D¹⟧ ⊗ ⟦Dʲ⟧ is invertible, and from this the same follows for all pairs of disks (`notes/cells-of-structures.md` §5).
+In words: an arrow into U is an arrow φ into U₀ with a cell that fills the square of φ and r. φ stands in the gap after W and r in the gap after X, or both before, so that their shapes stand together. For r : u → v the type ∂(φ, r) is (f ; υ_r) · (φ ; v) → (φ ; u) · (f′ ; υ_r). In general it is A_T[ρ], for the chain T of an arrow and a cell of dimension j (§2, operation case) and ρ given by φ, f ; υ_r, f′ ; υ_r, and u and v at the structure of U₀. The checker computes it and compares syntactically. The faces at f and f′ are moved along the cells h_u : u[υ|Δ₀] ≡ p ; u[υ₀] and h_v, computed as for the type of a morphism from the components of υ|Δ₀ ≡ p ; υ₀. In the conclusions mv is the same move, for [φ, m] ; υ_r also along the cell [φ, m] ; p ≡ φ, so that the result has type ∂. It is one coherence. For r : u ≡ v it has type ≡. W may be a list where the rule for maps allows it. An operation needs no such clause, since its cells are its values at the source S(W, ⟦Dᵏ⟧), by the rule for maps and (shape). A carrier with the datum needs none either: a cell of level ≥ k into it is |c| for a cell c of type ≡, and those are given by uniqueness. For a cell entry with another source S(X), or in another gap, the signature is written with an operation S(X) → [⟦Dʲ⟧, T] in its place and entries of type ≡ for its ends. This clause is an assumption about ⊗: it says that ⟦D¹ ⊗ Dʲ⟧ → ⟦D¹⟧ ⊗ ⟦Dʲ⟧ is invertible, and from this the same follows for all pairs of disks (`notes/cells-of-structures.md` §5).
 
 A conclusion that is a structure or a morphism stands for one term for each carrier and each entry. Everything is stable under substitution in Γ. In (nat), S and T are covariant expressions, and c is any term whose context is exactly Γ, Δ. The second line of (nat) is the type that a morphism has at a cell entry r, for any cell c of any dimension. It is a definition and not an assumption: (nat) at c read as a multimap with one more input ⟦Dᵏ⟧ gives this cell (§11). It is written here because h_c in "every other case" is this term. The unit cell in (nat-β) is made from cells T(1) ≡ 1 and S(1) ≡ 1. They are found by recursion on the expression. At a carrier the map is 1. At μΔ′ and ∀Δ′ the structure moved along 1 is joined to the structure itself, by the same cells for the smaller expressions in Δ′ and by (nat-β) for the terms in it, and then (unit) for Δ′ applies.
 
@@ -232,35 +232,31 @@ Q  :=  ∀(W ; t : W → T E,  e : W → E,  a : pr ∘ t → e,  k : cod ∘ t 
 P  :   v  ↦  ( v · (t ◃ ℓ),   (p ▹ v) · |t ◃ o|⁻¹,   σ )
 σ  :   p ▹ (v · (t ◃ ℓ))  ≡  (p ▹ v) · |t ◃ o|⁻¹ · (|t ◃ o| · (t ◃ (p ▹ ℓ)))  ≡  (p ▹ v) · |t ◃ o|⁻¹ · (t ◃ uni),      a coherence, then t ◃ c
 ```
-So j says: to give an arrow out of α(e, f) is to give an arrow out of e and a factorisation of its image through f. In one phrase, ℓ is a *lift* of uni. A lift of any cell φ : p ∘ g → f, for g : T → E and f : T → X, is defined by the same entries with T, g, f, φ in place of T E, pr, cod, uni. Fib(X) is a property of (E, p): any two elements are joined (`notes/fibrations-by-lifts.md` §2). A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and the datum that h ▹ ℓ is a lift of (b ▹ uni) · |s ◃ pr| : p′ ∘ h ∘ pr → b ∘ cod, with o and c given by those of F and s. Equivalently, the comparison c_h : α′ ∘ T_b h → h ∘ α that j′ gives is invertible. The definition uses the first form, since c_h is typed only after a move. Nothing in this paragraph is a rule. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from it (§11, "Transport and fibrations"; `notes/fibrations-by-lifts.md` §§4, 6; `notes/fibrations-from-cells.md` §3).
+So j says: to give an arrow out of α(e, f) is to give an arrow out of e and a factorisation of its image through f. In one phrase, ℓ is a *lift* of uni. A lift of any cell φ : p ∘ g → f, for g : B → E and f : B → X, is defined by the same entries with B, g, f, φ in place of T E, pr, cod, uni. Fib(X) is a property of (E, p): any two elements are joined (`notes/fibrations-by-lifts.md` §2). A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and the datum that h ▹ ℓ is a lift of (b ▹ uni) · |s ◃ pr| : p′ ∘ h ∘ pr → b ∘ cod, with o and c given by those of F and s. Equivalently, the comparison c_h : α′ ∘ T_b h → h ∘ α that j′ gives is invertible. The definition uses the first form, since c_h is typed only after a move. Nothing in this paragraph is a rule. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from it (§11, "Transport and fibrations"; `notes/fibrations-by-lifts.md` §§4, 6; `notes/fibrations-from-cells.md` §3).
 
-*Tests* (`notes/fibrations-by-lifts.md` §3, read). (a) 1_X is a fibration, also with directed 2-cells: α := cod and ℓ := uni. Its naturality cells are the fillers of lax squares, and they may be directed. (b) An endo-transformation over ⊤ that is not invertible is refused as ℓ, by the ⟦D¹⟧-points of P, though P is the identity at points. So j has to be Inv of a map of objects and not of each hom. (c) A second lift over X with p = 1_X is ≡ to uni, since c has type ≡. Forms with a unit u fail one of the three (`notes/fib-as-adjunction.md` §2). *The older form* had α and o with a unit a : α ∘ η ≡ 1 over X (its cell over X is t) and Inv(α · ρ), for a cell ρ made from a connection. The two agree (`notes/fib-two-forms-agree.md`, **unread**), so the proofs written for it carry over. Without a and t they do not agree: the free groupoid on E, over ⊤, has Inv(α · ρ) but not j. Proposition B and the other steps of the proof of descent are also done directly for lifts (`notes/reviews/descent-proof-with-lifts-check-2026-12-23.md`; its §§2, 3 are **unread**).
+Tests of the definition, such as that 1_X is a fibration, are in `notes/fibrations-by-lifts.md` §3.
 
 **Variance.** The definition above is the *cocartesian* one, Fib = Fib^+. The *cartesian* one, Fib^−, has T E := X ↓ p, with dom in place of cod, ℓ : α → pr, L and Q with their cells reversed, and the comparison of a map of fibrations in the other direction. Descent is assumed for Fib^+ only, and the statements for Fib^− are derived (§11). Both variances are needed as definitions: a last structure may have a source N ×_P X for N → P of either one (§6).
 
-**Descent: one rule** (§5), (effective): *families on the pieces of a glued base, with a map between them over the overlap, glue to a family over the base, and its restrictions to the pieces are the given ones.* It is read at the type T ∈ {→, ≡} of the gluing cell. It is an assumption, and it gives ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`), through the operations of §11. The two bases are these. At T = ≡, S := B ⊔_A C is the pseudo pushout (§6) of j : A → B and k : A → C. At T = →, S := A ⊗ I is the Gray cylinder, I := ⟦D¹⟧, with ends ι₀, ι₁ : A → S, defined as its universal multimap at the points 0 and 1 of I, and generating cell c : ι₀ ⇒ ι₁. The general lax pushout B ⊔^→_A C is the pseudo pushout of B ⊔ C ← A ⊔ A → A ⊗ I, so the cylinder is the only base needed at →.
+**Descent: one rule** (§5), (effective): *families on the pieces of a glued base, with a map between them over the overlap, glue to a family over the base, and its restrictions to the pieces are the given ones.* It is read at the type ∼ ∈ {→, ≡} of the gluing cell. It is an assumption, and it gives ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`), through the operations of §11. The two bases are these. At ∼ = ≡, S := B ⊔_A C is the pseudo pushout (§6) of j : A → B and k : A → C. At ∼ = →, S := A ⊗ I is the Gray cylinder, I := ⟦D¹⟧, with ends ι₀, ι₁ : A → S, defined as its universal multimap at the points 0 and 1 of I, and generating cell c : ι₀ ⇒ ι₁. The general lax pushout B ⊔^→_A C is the pseudo pushout of B ⊔ C ← A ⊔ A → A ⊗ I, so the cylinder is the only base needed at →.
 
-The input is a fibration over each piece and a map h over A between their restrictions to the overlap. The glued object G_T(h) → S is a pseudo pushout of the total objects:
+The input is a fibration over each piece and a map h over A between their restrictions to the overlap. The glued object G_∼(h) → S is a pseudo pushout of the total objects:
 
-| T | S | given | G_T(h) |
+| ∼ | S | given | G_∼(h) |
 |---|---|---|---|
 | ≡ | B ⊔_A C | F_B : Fib(B), F_C : Fib(C), h : j*E_B → k*E_C over A **with Inv(h)** | E_B ⊔_{j*E_B} E_C, along h |
 | → | A ⊗ I | F₀, F₁ : Fib(A), **any** h : E₀ → E₁ over A | (A ⊗ I) ×_A E₀ ⊔_{E₀} E₁, along h at the end 1 |
 ```
-(effective)   arity:  T ∈ {→, ≡},  S, the fibrations and h as in the row T
-              type:   a fibration structure on G_T(h) → S;
-                      Inv of the maps from the given total objects into the restrictions of G_T(h)  (E_B → ι_B*G_T(h), and so on), written below
+(effective)   arity:  ∼ ∈ {→, ≡},  S, the fibrations and h as in the row ∼
+              type:   a fibration structure on G_∼(h) → S;
+                      Inv of the maps from the given total objects into the restrictions of G_∼(h)  (E_B → ι_B*G_∼(h), and so on), written below
 ```
 **The maps in the type, as terms** (`notes/descent-comparison-form.md` §1a; `notes/decidability-new-kernel.md` §4.5, P12). The type is a definite expression. f ; g is f first here. For F : Fib(S) and ι : A → S, ι*E := ∀(e : W → E, x : W → A, i : e ; p ≡ x ; ι), with projections e_ι, x_ι, i_ι; at the ends write e_k, x_k, i_k and E_k.
-- *The ends.* With q : G_T(h) → S the structure map, and at → m₀ : E₀ → G_→(h) the leg (A ⊗ I) ×_A E₀ → G_→(h) at the end 0 and i₁ : E₁ → G_→(h) the other leg, the maps are ⟨m₀, p₀, β₀⟩ : E₀ → ι₀*G_→(h) and ⟨i₁, p₁, β₁⟩ : E₁ → ι₁*G_→(h), with β_k the cells of q at m₀ and i₁. At ≡ they are the same with the two legs of the pushout.
-- **Why only this.** That the transport of the glued family along c is h is also a theorem (§11). Descent for ∞-topoi is usually stated in two halves: every family over a glued base is glued from its restrictions, and every gluing datum is realised. *The first half is a theorem here,* at both types and both variances. A last structure may have a source N ×_P X, so the functions out of the members of a family form a family over the same base, and a map out of the total object is a section of it. (lift) at an arrow then gives the case → (`notes/descent-is-effectivity.md` §§1–3, read three times). If the source N ×_P X is ever restricted, the first half has to come back as a rule.
-- **Why two types.** Neither case follows from the other (§8 there). At ≡ the rule gives ΩS¹ ≃ ℤ. At → it gives the arrows of a collage and the classifier of families. "Any map h" at → is what separates ⊗ from ×: with × for ⊗ the first clause fails for h that does not preserve lifts. At ≡ the entry h is an equivalence, which is a map of fibrations, since a fibration structure is a property. This is the marked form of straightening: lax transformations exactly at the unmarked cells (Loubaton arXiv:2406.05425 Thm 4.1.4.2). The clause on the ends is the only text of the kernel that says that ⟦D¹⟧ is not ⊤ (`notes/what-could-still-go.md` §3a).
-- **Why one variance.** The rule for cartesian families is a theorem: the lifts are read off from the glued families of functions out of the members (`notes/descent-is-effectivity.md` §5). Cocartesian is a convention. The duality D that reverses cells of every dimension keeps the order of the factors of ⊗ and exchanges the variances and the ends of c. It sends a derivation to a derivation, with the image of (effective) replaced by the derived term. So self-duality is admissible, and no rule states it.
-- **What it gives.** The operations (DESC), which glues fibrations, and (DESC-maps), which says that the map object between any two fibrations over S_T is the pullback of the map objects of the pieces (§11). Proposition B, on pushouts of fibrations over one base (`notes/lost-results-still-wanted.md` §2), is used at both types. (arr), that ⟦D¹⟧ has one arrow from 0 to 1, is a corollary. Lifting the identity shows that every fibration is the glue of its restrictions.
-- **Every finite colimit.** Fib(colim_Γ[γ]), for a finite labelled index Γ, is glued from the pieces by (DESC) at most twice per variable, with no gluing along a cell of dimension ≥ 2 (`notes/descent-finite-colimits.md`, argument level, read with fixes). A d-cell variable is attached along γX ⊗ ⟦∂Dᵈ⟧ → γX ⊗ ⟦Dᵈ⟧ (⟦Jᵈ⟧, the free invertible d-cell, if labelled) at T = ≡, and γX ⊗ ⟦Dᵈ⟧ is the lax pushout of γX ← γX ⊗ ⟦D^{d−1}⟧ → γX.
-- **Orientation.** At T = → and A = S, h gives the cells F₁(s) ∘ h_x ⇒ h_y ∘ F₀(s). These are the kernel's lax naturality cells (§2), so the cylinder is S ⊗ ⟦D¹⟧ with S on the left. The cylinder and the comma use the same – ⊗ I, which is checked on a square in the H review, §1.
-- **Not stated.** (coll) is a lemma (`notes/reviews/coll-vs-desc-cyl-2026-12-23.md`). Universality over a finite index is a lemma (`notes/universality-new-kernel.md` §§3, 5): with any marking, the total object of a glued family is the lax colimit of the pieces with the mixed cells N inverted, (U-lax); at full marking N is empty and it is the colimit of the pieces, (U). At partial marking the plain lax colimit is not the total object: over one arrow it is F₀ ⊗ I where the total has F₀ × I. The statement is checked (`notes/reviews/u-lax-check-2026-12-23.md`); its inputs (C2) (§2 there) and the collage lemma (§5.1 there) are read, and both are corollaries of `notes/universal-from-descent.md`. The lax square, Inv(⟦D²⟧ → I ⊗ I / ~), is no input here. It comes from (lift) at an arrow (§6). Truncated families (DESC-tr) are open (ledger S108).
-- **Status.** Argument level. The case ≡ is checked (`notes/reviews/descent-comparison-form-check-2026-12-23.md`), and the case → is checked with one repair, made (`notes/reviews/descent-comparison-form-directed-check-2026-12-23.md`). The earlier form, with (DESC) and (DESC-maps) as the rules, was reviewed twice (`notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`, `…-second-check-2026-12-23.md`). The removal of (universal) and of the second variance is read three times (`notes/reviews/descent-is-effectivity-check-2026-12-23.md`, `…-second-check-…`, `…-second-reading-…`), and so is the present form of the glued object once (`notes/reviews/effective-with-pullback-check-2026-12-23.md`). The checks before these are of the form with E₀ ⊗ I in place of (A ⊗ I) ×_A E₀. **Theorem R** is written for (effective) and Fib(X) by lifts (`notes/theorem-r-proof.md` §4.9′). **Canonicity** is written for the earlier form (`notes/canonicity-new-kernel-assembled.md` §15 for (DESC-maps), argued and unread). Both also carry over from it, since the two forms translate into each other (`notes/descent-forms-translation.md`, read). Soundness in Cat_ω is by straightening (Gepner–Heine arXiv:2608.02592; Loubaton arXiv:2406.05425 Cor. 4.1.4.3), with Fun(–, Cat_ω) sending the colimit to the matching limit, lax at T = →.
+- *The ends.* With q : G_∼(h) → S the structure map, and at → m₀ : E₀ → G_→(h) the leg (A ⊗ I) ×_A E₀ → G_→(h) at the end 0 and i₁ : E₁ → G_→(h) the other leg, the maps are ⟨m₀, p₀, β₀⟩ : E₀ → ι₀*G_→(h) and ⟨i₁, p₁, β₁⟩ : E₁ → ι₁*G_→(h), with β_k the cells of q at m₀ and i₁. At ≡ they are the same with the two legs of the pushout.
+
+So h may be any map at →, and is an equivalence at ≡. Neither type follows from the other (`notes/descent-is-effectivity.md` §8). The other half of descent, that every family over a glued base is glued from its restrictions, is derived, and so is the rule for cartesian families (§11, (universal), (effective⁻)). The cylinder is A ⊗ ⟦D¹⟧ with A on the left, as for the lax naturality cells of §2.
+
+*Status:* argument level, read. Reasons, soundness and the list of readings are in `notes/descent-is-effectivity.md` §10.
 
 ## 8. Multimaps and the closed structure (ch. 8)
 
@@ -281,7 +277,7 @@ With one input, T is a chain and this is §2. **f ∘ ⟪L, g, R⟫** is notatio
 (prod)   A₁, …, Aₙ : ⋆      ⟹   Inv( P(A₁, …, Aₙ) → A₁ × … × Aₙ )
          P(A₁, …, Aₙ) := μ(X, m : (A₁, …, Aₙ ▸ X), m has mix(P|Q) at every cut of A₁, …, Aₙ into two parts P, Q that are not empty)
 ```
-So a product is the tensor with its mixed cells inverted. The map is the lift of the projections (A₁, …, Aₙ ▸ Aᵢ), which discard the other inputs by the case n = 0, so the cases are read in order of n. The case n = 0 is called (A1): I → ⊤ is invertible, for I := μ(X, x : ( ▸ X)). The case n = 2 is called (C1′). These two are what is assumed: n = 1 is derivable, and n ≥ 3 follows from n = 2 (`notes/what-could-still-go.md` §3a, read). The rule is stated for every n because it is one statement. Neither case follows from the other rules (the models 𝒢 and 𝒬 there).
+So a product is the tensor with its mixed cells inverted. The map is the lift of the projections (A₁, …, Aₙ ▸ Aᵢ), which discard the other inputs by the case n = 0, so the cases are read in order of n. The case n = 0 is called (A1): the map from the unit μ(X, x : ( ▸ X)) to ⊤ is invertible. The case n = 2 is called (C1′). These two are what is assumed: n = 1 is derivable, and n ≥ 3 follows from n = 2 (`notes/what-could-still-go.md` §3a, read). The rule is stated for every n because it is one statement. Neither case follows from the other rules (the models 𝒢 and 𝒬 there).
 
 **Pairs of shapes (derived).** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible for pasting shapes Δ and Θ. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. It follows from (lift) at an arrow (§6; ch. 8 §8.0 item 3 (iv)).
 
@@ -295,7 +291,7 @@ P_m(C) := lim_{(∂Dᵐ)°}(const C) carries the universal parallel pair of leve
 ```
 s_C : P_{n+2}(C) → C_mC,     ε_C : δ_n ∘ s_C ≡ 1          and at n = −2, where C_mC = C, instead of ε_C:   s_C ∘ ! ≡ 1_C
 ```
-For n ≥ −1 one equation is enough, since δ_n has a retraction. No rule concludes `trunc n`: to show it is to give the datum. The usual cases are derived (§11).
+For n ≥ −1 one equation is enough, since δ_n has a retraction, and a map with a retraction is invertible as soon as it has a section. Any two sections of it are joined, so the datum is a property. No rule concludes `trunc n`: to show it is to give the datum. The usual cases are derived (§11).
 
 ## 10. Chosen cells and the trusted base
 
@@ -318,6 +314,8 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §6: coinductive objects | no | no |
 | §6: Core as a last structure | no | no |
 | §6: Img, (img), (cells) | Img as an initial model; (img), (cells) no | no: the checker still has the former FULL |
+| §6: (lift) and (unit) at an arrow into a limit | no | no |
+| §7: Fib(X), (effective) | no | no |
 | §8: multimaps, composition over two-vertex trees | yes | yes |
 | §8: coherences over planar trees | at dimension 2, with cells of type ≡ contracted, without directed cells or the input word | no |
 | §8: (prod) | no | no |
@@ -374,10 +372,10 @@ So every map W → Y that sends the arrows of W to invertible cells factors thro
 
 ### Transport and fibrations (from the telescope of §7)
 
-Derived as terms from the entries of Fib(X), limits and (coh), at argument level. (DJ-cocart_L) also uses (lift) at an arrow into a limit (§6). The proofs were read twice for the older form of Fib(X), and they carry over (§7) (`notes/descent-from-algebras.md` §2; `notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`). They replace (FIB-tr), (tr-mark), (tr-lift), the base-change certificate and DJ_L of the removed fibration types.
+Derived as terms from the entries of Fib(X), limits and (coh), at argument level. (DJ-cocart_L) also uses (lift) at an arrow into a limit (§6). The proofs are read (`notes/descent-from-algebras.md` §2, with `notes/fib-two-forms-agree.md` for the present form of Fib(X); `notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`). In (tr), ĉ : B → [⟦D¹⟧, X] is the map that names the cell c. In (tr-lift), s : W → c₀*E and s′ : W → c₁*E are maps, for any W, and h is a cell between their maps to B.
 ```
 (tr)            c : c₀ ⇒ c₁ : B → X,  F : Fib(X)   ⟹   tr_c := α ∘ ⟨pr_E, ĉ ∘ pr_B⟩ : c₀*E → c₁*E over B, and its lift λ_c := ⟨pr_E, ĉ ∘ pr_B⟩ ◃ ℓ
-(tr-lift)       a cell u from s to T′ over h ∘ c   ⟹   v : tr_c ∘ s ⇒ T′ over h with v ∘ λ_c ≅ u, unique at every level
+(tr-lift)       a cell u from s to s′ over h ∘ c   ⟹   v : tr_c ∘ s ⇒ s′ over h with v ∘ λ_c ≅ u, unique at every level
 (tr-cc)         two lifts of one cell are joined by an invertible cell
 (base-change)   f : Y → X,  F : Fib(X)   ⟹   f*F : Fib(Y), with α_f := ⟨cod, α ∘ T_f⟩ and ℓ_f := ⟨the arrow of Y, T_f ◃ ℓ, from c⟩, and f*E → E a map of fibrations over f
 (DJ-cocart_L)   q : Y → X   ⟹   cod : T Y → X is a fibration (the free one); at q := a : ⊤ → C it is a ↓ C → C
@@ -386,10 +384,10 @@ Derived as terms from the entries of Fib(X), limits and (coh), at argument level
 ```
 Composites of fibrations (§2.4 there) are a sketch at one step, and are not listed.
 
-### Descent as operations (from (effective) of §7)
+### Descent as operations (from §7)
 
 ```
-(universal)    T ∈ {→, ≡},  v ∈ {+, −},  F : Fib^v(S) for a base S of type T,  t the transport along its cell   ⟹   Inv( G_T(t) → E )
+(universal)    ∼ ∈ {→, ≡},  v ∈ {+, −},  F : Fib^v(S) for a base S of type ∼,  t the transport along its cell   ⟹   Inv( G_∼(t) → E )
 (C2)           h : E₀ → E₁ over A, fibrations of one variance     ⟹   Inv( L(h) → G_→(h) ),     so Inv( L(t) → E )
 (glue-tr)      E₀, E₁, h as in the row →   ⟹   the arrows e → h(e) of G_→(h) are lifts, so h ≅ tr_c
 (effective⁻)   (effective) for cartesian families: the same arity with Fib^− and h in the other direction          ⟹   the same type
@@ -398,7 +396,7 @@ Composites of fibrations (§2.4 there) are a sketch at one step, and are not lis
 ```
 L(h) := μ( X;  i₁ : E₁ → X,  m : (E₀, I ▸ X),  m|₁ ≡ h ; i₁,  and Inv of the square of m at the universal vertical arrow of E₀ )
 ```
-is E₀ ⊗ I with its vertical squares inverted, glued to E₁ along h: the arrows are natural in vertical arrows up to ≡ and lax along A. It uses (effective) (§7 there, read). The notes on descent before this form write L_→(h) for it, and state (universal) and (effective) with it. **(effective⁻)** is §5 there. At v = − all cells between maps are reversed, and the pushout is glued at the end 0.
+is E₀ ⊗ I with its vertical squares inverted, glued to E₁ along h: the arrows are natural in vertical arrows up to ≡ and lax along A. It uses (effective) (§7 there, read). **(effective⁻)** is §5 there. At v = − all cells between maps are reversed, and the pushout is glued at the end 0.
 
 *The canonical map L(t) → E.* Put ĉ := |i₀| ; (x₀ ▹ c), τ := ⟨e₀, x₀ ; ι₁, ĉ⟩ : E₀ → T E, the transport t := ⟨τ ; α, x₀, (τ ◃ o) moved⟩ : E₀ → E₁, and its lift λ := (τ ◃ ℓ) moved : e₀ → t ; e₁, which lies over ĉ by λ_S := (τ ◃ c_F) moved. Let V := [I, E₀] ×_{[I, A]} A be the vertical arrows of E₀, with vert : s → s′ between maps V → E₀, and sq the interchange cell of vert and λ. The map is
   ```
@@ -407,13 +405,13 @@ is E₀ ⊗ I with its vertical squares inverted, glued to E₁ along h: the arr
   ```
   and the type is Inv(can). N_F(sq) is the inverse data of sq written from j by Lemma N (`notes/reviews/descent-proof-with-lifts-check-2026-12-23.md` §2): sq is a naturality cell of ℓ at strong arrows of T E, and the four steps of `descent-comparison-form.md` §1a give s, s′, l and r as P⁻¹ applied at fixed points, moved. It is a fixed term of F, written once in that note; no entry Inv(sq) is needed.
 
-Derived at argument level and read: (DESC) is (effective), with ζ from (glue-tr) at →; (DESC-maps) is the Theorem of `notes/what-could-still-go.md` §2 at T = ≡ and of `notes/descent-comparison-form.md` §3 at T = →, with §4 of `notes/descent-is-effectivity.md` in place of the uses of v = − there, with Corollary 1 there for a general span (readings: `notes/reviews/descent-comparison-form-check-2026-12-23.md`, `notes/reviews/descent-comparison-form-directed-check-2026-12-23.md`). Until 2026-12-23 these two were the rules of §7, and most notes cite them. For T ∈ {→, ≡}, S_T := B ⊔^T_A C glues B and C along one cell c : ι_B ∘ j ⇒ ι_C ∘ k of type T: the pseudo pushout at ≡ and the lax pushout at →.
+Derived at argument level and read: (DESC) is (effective), with ζ from (glue-tr) at →; (DESC-maps) is the Theorem of `notes/what-could-still-go.md` §2 at ∼ = ≡ and of `notes/descent-comparison-form.md` §3 at ∼ = →, with §4 of `notes/descent-is-effectivity.md` in place of the uses of v = − there, and with P(h) read for L(h) throughout (Proposition 9, step 1, of §7 there: P(∅ → ⊤) = ⊤, P(∅ → A) = A, P(t) by (universal), and P(1) = q^*F₀ by definition), with Corollary 1 there for a general span (readings: `notes/reviews/descent-comparison-form-check-2026-12-23.md`, `notes/reviews/descent-comparison-form-directed-check-2026-12-23.md`). At v = − both come from (effective⁻) in the same way, so no cartesian case is assumed. For ∼ ∈ {→, ≡}, S_∼ := B ⊔^∼_A C glues B and C along one cell c : ι_B ∘ j ⇒ ι_C ∘ k of type ∼: the pseudo pushout at ≡ and the lax pushout at →.
 ```
-(DESC)   arity:  T ∈ {→, ≡},  v ∈ {+, −},  A, B, C : ⋆,  j : A → B,  k : A → C,  F_B : Fib^v(B),  F_C : Fib^v(C),
+(DESC)   arity:  ∼ ∈ {→, ≡},  v ∈ {+, −},  A, B, C : ⋆,  j : A → B,  k : A → C,  F_B : Fib^v(B),  F_C : Fib^v(C),
                  v = + :   e : j*E_B → k*E_C,  s_e : k*p_C ∘ e ≡ j*p_B        (e any map over A)
                  v = − :   e : k*E_C → j*E_B,  s_e : j*p_B ∘ e ≡ k*p_C
-                 and, if T is ≡, Inv(e)
-         type:   glue : Fib^v(S_T);
+                 and, if ∼ is ≡, Inv(e)
+         type:   glue : Fib^v(S_∼);
                  γ_B : ι_B* glue → F_B,  γ_C : ι_C* glue → F_C,  maps of fibrations, each with Inv;
                  v = + :   ζ : k*γ_C ∘ tr_c ≡ e ∘ j*γ_B,              tr_c the transport of glue along c, restricted to A
                  v = − :   ζ : j*γ_B ∘ tr_c ≡ e ∘ k*γ_C
@@ -425,20 +423,22 @@ Fib(G, G′)    :=  ∀( m : (W, E ▸ E′),   s : m ; p′ ≡ pr ; p,   c′ 
 ```
 with Tm := (m, pr) : W ⊗ T E → T E′ and c_m : α′ ∘ Tm → m ∘ (W ⊗ α), the cell that j′ gives from the point (m ▹ (W ⊗ ℓ), k, r) of Q′, as for a map of fibrations (§7). The entries c′, r are Inv(c_m) as ≡-entries, so Fib(G, G′) → Map_Y(G, G′) is monic. A W-point of Fib(G, G′) is a map of fibrations at W = ⊤ and a k-cell between such maps at W = ⟦Dᵏ⟧.
 ```
-(DESC-maps)  arity:  T, v, A, B, C, j, k as in (DESC),  F, F′ : Fib^v(S_T)
+(DESC-maps)  arity:  ∼, v, A, B, C, j, k as in (DESC),  F, F′ : Fib^v(S_∼)
              type:   Inv( Fib(F, F′)  →  Fib(F_B, F′_B) ×_P Fib(F_C, F′_C) ),      with F_B := ι_B*F and so on
                      v = + :   P := Map_A(j*E_B, k*E′_C),   legs h_B ↦ tr_c(F′) ∘ j*h_B  and  h_C ↦ k*h_C ∘ tr_c(F)
                      v = − :   P := Map_A(k*E_C, j*E′_B),   legs h_C ↦ tr_c(F′) ∘ k*h_C  and  h_B ↦ j*h_B ∘ tr_c(F)
 ```
-It holds for **any** two fibrations over S_T, not only glued ones (`notes/reviews/homs-of-glued-objects-check-2026-12-23.md`, H1). P is all maps over A, not Fib: at T = → the transports are arbitrary maps, and at T = ≡ the pullback over the monic Fib ⊂ Map is the same. Inv of a map of objects contains uniqueness in every dimension, so no boundary is prescribed and no index k occurs. It is equivalent to levels k ≥ 1 for maps and k-cells, by W := ⟦Dᵏ⟧ one way and by the vertical cotensor V_W(F′) the other (`notes/reviews/descent-maps-finite-form-check-2026-12-23.md`).
+It holds for **any** two fibrations over S_∼, not only glued ones (`notes/reviews/homs-of-glued-objects-check-2026-12-23.md`, H1). P is all maps over A, not Fib: at ∼ = → the transports are arbitrary maps, and at ∼ = ≡ the pullback over the monic Fib ⊂ Map is the same. Inv of a map of objects contains uniqueness in every dimension, so no boundary is prescribed and no index k occurs. It is equivalent to levels k ≥ 1 for maps and k-cells, by W := ⟦Dᵏ⟧ one way and by the vertical cotensor V_W(F′) the other (`notes/reviews/descent-maps-finite-form-check-2026-12-23.md`).
 
 ### Derived again with descent (read)
 
-Proved from (DESC), (DESC-maps) (above, so from (effective)), the telescope of §7 and INIT, at argument level, and read (`notes/reviews/lost-results-triage-check-first-half-2026-12-23.md`, `notes/reviews/lost-results-triage-check-2026-12-23.md`; the table is `notes/lost-results-triage.md` §2).
+Proved from (DESC), (DESC-maps) (above, so from (effective)), the telescope of §7 and first structures (§6), at argument level, and read (`notes/reviews/lost-results-triage-check-first-half-2026-12-23.md`, `notes/reviews/lost-results-triage-check-2026-12-23.md`; the table is `notes/lost-results-triage.md` §2).
 - **Transport:** (tr-comp), (tr-ps), (tr-nat) in the base and along a change of base object, (tr-map) for maps and k-cells, tr on cells between cells, at both variances (`notes/lost-results-triage.md` §5).
+- **Gluing over a finite colimit:** a fibration over colim_Γ[γ], for a finite labelled index Γ, is given by its restrictions to the pieces and maps between them, by (DESC) at most twice for each variable of Γ (`notes/descent-finite-colimits.md`).
+- **The Grothendieck construction:** families over an object glued from a graph (`notes/descent-and-what-it-gives.md` §3), and the arrows of ⟦D¹⟧, exactly one from 0 to 1.
 - **Homs of a suspension:** the transpose Y → Hom_{ΣY}(s, t) of the generating cell is invertible (`notes/descent-and-what-it-gives.md` §4.4). ΩS¹ ≃ ℤ (§4.1 there).
 - **Coproducts:** disjoint, and stable under pullback along any X → A ⊔ B, (U-⊔) (§§4.6, 4.11 there).
-- **Universality** when every index cell is labelled, in every dimension (§5 there; `notes/universality-new-kernel.md` §1). With unlabelled cells the comparison is a localisation, (U-lax), whose inputs (C2) and the collage lemma are read.
+- **Universality** when every index cell is labelled, in every dimension (§5 there; `notes/universality-new-kernel.md` §1). With unlabelled cells the comparison is a localisation, (U-lax): the total object of a glued family is the lax colimit of the pieces with the mixed cells inverted (`notes/universality-new-kernel.md` §5; its inputs are (C2) (above) and the collage lemma, which is (universal) at → (above)).
 - **h-levels:** (T-init) for initial models with operations K × ∏ⱼ [Aⱼ, X], K a `trunc n` groupoid, and for ℤ (§4.7 there); (O-pd) (§4.5 there); (O-init-g) and (O-colim) at k = 1 (`notes/lost-results-still-wanted.md` §1); (T-hom-pt) over the core (`notes/wanted-rows-derivations.md` §4); (EQ-pt) and (INV-pt) over the core (`notes/wanted-results.md` §2).
 - **Families:** (DESC-tr), Theorem 4 of `notes/wanted-rows-second-batch.md` §5.1.
 - **Colimits of fibrations over one base, fibre by fibre:** Proposition B (finite labelled diagrams), B′ (localisation, (LOC-fib)) and the pointwise Kan extension of families (`notes/lost-results-still-wanted.md` §2; read in `notes/reviews/colimits-fibre-by-fibre-check-2026-12-23.md`, with precisions C-1 to C-6).
@@ -447,7 +447,7 @@ Proved from (DESC), (DESC-maps) (above, so from (effective)), the telescope of �
 ### Not derived (open, ledger S108)
 
 No rule or derivation may use these. Each wanted one is an open question in `notes/open-issues.md` (S108).
-- **Wanted, with proofs written and unread** (`notes/lost-results-still-wanted.md`): (O-colim) and (O-init-g) above k = 1.
+- **Wanted, with proofs written and read** (`notes/lost-results-still-wanted.md`; `notes/reviews/colimits-fibre-by-fibre-check-2026-12-23.md`): (O-colim) and (O-init-g) above k = 1.
 - **Not wanted:** tests at a generic point ⊤ → W ((GLB), (EQ-pt), (INV-pt), Lemma GM, Theorem C); Lemmas D⁺, D⁻. Over the core, (EQ-pt) is (E′), and (INV-pt) follows from it (§6).
 - **Gaps:** the target clause, use_k at every gap for k ≥ 2 (S108 (d)).
 
@@ -472,7 +472,7 @@ A source written with a colimit, a ⊗ or a nested initial model can be written 
 
 An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rule of §6: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes is derived from (lift) at an arrow (§8).
 
-From the rules of §§6 and 8: ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must have the gap condition, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
+From the rules of §§6 and 8: ⊗, the unit, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must have the gap condition, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
 
 ### h-levels
 

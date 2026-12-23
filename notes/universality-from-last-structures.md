@@ -1,5 +1,7 @@
 # Universality at ≡ is a last structure
 
+> **Reading path:** (universal) at ≡ is now row 1 of [`descent-is-effectivity.md`](descent-is-effectivity.md) §0, the reference for descent. Kept for its proof, which the sheet (`spec/kernel-summary.md`) and Theorem R cite.
+
 *2026-12-23, ledger S115. By "Ask researchers for the smallest kernel". Found while comparing the researchers' answer with our descent rules (`smallest-type-theory-comparison.md` §3.2). Argument level, **read, right and not circular** (`reviews/universality-from-last-structures-check-2026-12-23.md`). For the sheet with (universal) and (effective) in §7.*
 
 ## 0. Result

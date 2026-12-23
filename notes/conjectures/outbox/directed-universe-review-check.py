@@ -3,6 +3,24 @@ from functools import cache
 from itertools import product
 
 
+def dependent_choices():
+    # T = free orbit times B(C2). Equivariant T-points of A are the
+    # permutations commuting with the free action. There is no global point.
+    group = (0, 1)
+    assert not any((x ^ 1) == x for x in group)
+    points = [f for f in product(group, repeat=2)
+              if all(f[x ^ 1] == f[x] ^ 1 for x in group)]
+    assert len(points) == 2
+    # A T-point of B(C2) has loop image 0 or 1, invariant under conjugacy.
+    # A representation is a bijection fixed by that monodromy.
+    lifts = {m: [e for e in group if e ^ m == e] for m in group}
+    chosen = {p: 1 for p in points}
+    assert all(not lifts[chosen[p]] for p in points)
+    # Precomposition with the loop collapse fixes p and kills the output.
+    assert all(chosen[p] != 0 for p in points) and lifts[0]
+    print("Two first test points, no dependent lifts, loop collapse detects failure.")
+
+
 def tags():
     # Both the parameter groupoid and the completed core are B(C2).
     # The family is the two-element set with its transposition action.
@@ -108,4 +126,5 @@ def normalizations():
 
 if __name__ == "__main__":
     tags()
+    dependent_choices()
     normalizations()

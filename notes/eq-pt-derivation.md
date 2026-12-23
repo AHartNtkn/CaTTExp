@@ -28,6 +28,8 @@ The cotensor must be the lax one: with the pseudo cotensor the statement is fals
 | the certificates of `former-certificates.md` §7 (E1, E2, E3) | certificates in the existing format, listed in spec §9.2 | no |
 | inv-intro, (DES) | primitive | no |
 
+One input is missing from this table (2026-12-23, `reviews/components-test-check-2026-12-23.md` §4): min and max as maps I × I → I. They come from the connections (I, I ▸ I) by (×-out), with mix(I | I) from the target clause at (1, 1). That clause must therefore not be derived through (OBJ-gap).
+
 Not used: (EQ-pt), (INV-pt), invertibility at maps on a full sub-object, (OBJ-k) in an inner gap at k ≥ 2 (which goes through GT′), the k-cores T_k, and (COLL). Both readers checked this list independently.
 
 ## 2. Step 1: a product family that is `inv` at a point is `inv`

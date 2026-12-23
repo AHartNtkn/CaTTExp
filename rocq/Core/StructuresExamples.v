@@ -282,6 +282,49 @@ Proof. vm_compute. reflexivity. Qed.
 Example comma_nat_beta_a : at_row (n_st (mk_st s_nat_beta true 3 0)) (d_ctx El [] (d_tm (var 3) (d_tm (var 0) (d_tm (var 4) d_nil)))) El (ids 7) = true.
 Proof. vm_compute. reflexivity. Qed.
 
+(* Cells between cells. First: (X, a b : P → X, r r' : a ⇒ b, G : r ⇛ r'), which is P ⊗ ⟦D³⟧'s
+   generating 3-cell over a 2-globe *)
+Definition r2 := arr (ar 0 1) (var 2) (var 3).
+Definition E3 := ctx [star; star; ar 0 1; ar 0 1; r2; r2; arr r2 (var 4) (var 5)].
+Definition G3 := arr r2 (var 4) (var 5).
+Example globe_formed : at_row (n_st (mk_st s_form true 1 1)) (d_ctx E3 [] d_nil) P1 (ids 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe_gen_G : at_row (n_st (mk_st s_gen true 1 6)) (d_ctx E3 [] d_nil) P1 (ids 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The lift cell at G: mv(υ_G ▹ [σ]; [σ]_a, [σ]_b, [σ]_r, [σ]_r') ≡ G *)
+Example globe_lift_G : at_row (n_st (mk_st s_lift_cell true 1 6)) (d_ctx E3 [] d_nil) E3 (ids 7) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe_nat_G : at_row (n_st (mk_st s_nat true 1 0)) (d_ctx E3 [] (d_ty G3 (d_tm (var 6) d_nil))) (nat_ctx n_cell 1 E3) (ids 19) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe_nat_beta_G : at_row (n_st (mk_st s_nat_beta true 1 0)) (d_ctx E3 [] (d_ty G3 (d_tm (var 6) d_nil))) E3 (ids 7) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The type of the component at G, by hand *)
+Example globe_nat_G_type : match rows (n_st (mk_st s_nat true 1 0)) (d_ctx E3 [] (d_ty G3 (d_tm (var 6) d_nil))) with
+  | Some r => result r = mcell3 n_cell true true (var 0) (var 0) (var 1) (var 7) None (Some (var 13)) (var 2) (var 3) (var 8) (var 9)
+                (var 14) (var 15) (var 4) (var 5) (var 6) (var 10) (var 11) (var 12) (var 16) (var 17)
+  | None => False end.
+Proof. vm_compute. reflexivity. Qed.
+(* Last, all of type ≡: (W, a b : W → A, r r' : a ≡ b, G : r ≡ r') over A *)
+Definition p2 := eqv (ar 1 0) (var 2) (var 3).
+Definition Ep3 := ctx [star; star; ar 1 0; ar 1 0; p2; p2; eqv p2 (var 4) (var 5)].
+Example pglobe_formed : at_row (n_st (mk_st s_form false 1 1)) (d_ctx Ep3 [] d_nil) P1 (ids 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example pglobe_lift_G : at_row (n_st (mk_st s_lift_cell false 1 6)) (d_ctx Ep3 [] d_nil) Ep3 (ids 7) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example pglobe_nat_G : at_row (n_st (mk_st s_nat true 1 0)) (d_ctx Ep3 [] (d_ty (eqv p2 (var 4) (var 5)) (d_tm (var 6) d_nil))) (nat_ctx n_cell 1 Ep3) (ids 19) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example pglobe_nat_beta_G : at_row (n_st (mk_st s_nat_beta true 1 0)) (d_ctx Ep3 [] (d_ty (eqv p2 (var 4) (var 5)) (d_tm (var 6) d_nil))) Ep3 (ids 7) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Refused: an end of G that is not a cell entry, here G : r ⇛ 1_a with r : a ⇒ a *)
+Definition Eid := ctx [star; star; ar 0 1; arr (ar 0 1) (var 2) (var 2); arr (arr (ar 0 1) (var 2) (var 2)) (var 3) (unit_ (ar 0 1) (var 2))].
+Example no_non_entry_end : rows (n_st (mk_st s_form true 1 1)) (d_ctx Eid [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* The component at G with its sides exchanged is refused *)
+Definition swap_sides (A : Ty name) : Ty name := match A with eqv B t u => eqv B u t | A => A end.
+Example globe_nat_G_sides : match rows (n_st (mk_st s_nat true 1 0)) (d_ctx E3 [] (d_ty G3 (d_tm (var 6) d_nil))) with
+  | Some r => checks (nat_ctx n_cell 1 E3) (former (n_st (mk_st s_nat true 1 0)) (d_ctx E3 [] (d_ty G3 (d_tm (var 6) d_nil))) (ids 19)) (swap_sides (result r)) = false
+  | None => False end.
+Proof. vm_compute. reflexivity. Qed.
 (* A first signature with a base: the disks D of spec §6 without their cell c, over
    Γ = (P, N, zero : P → N, suc : N → N): μ(X; p : X → N; a : P → X; s, t : N → X)
    with base (N; 1; zero; suc, suc). The cell c : p ; s ⇒ p ; t needs the entry of !

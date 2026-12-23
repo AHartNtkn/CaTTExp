@@ -63,8 +63,17 @@
    examples also check that the coherences ▹, ◃, mv and the unit cell are
    accepted.
 
+   Cells between cells: an entry G : r → r′ (or ≡) whose ends r, r′ are cell
+   entries u → v between maps S → T, with u, v as above. Its component along
+   h is mcell3: mv3(G[σ] ▹ T(h); h_u, h_v, h_r, h_r′) ≡ S(h) ◃ G[τ], with the
+   whiskerings ▹, ◃ of G and the move mv3 single coherences, and (nat-β)
+   compares with unit_cell3, one coherence, when u and v are not composites
+   (with composite ends the unit cell is not yet built, and the row's result
+   then fails its check).
+
    Not yet here: cell ends that are other coherences (the clause at
-   coherences) or formers (nat_u(h)), cells of dimension 3 and more,
+   coherences) or formers (nat_u(h)), cells between cells whose ends are
+   not entries, cells of dimension 4 and more,
    multimap entries (several sources, exactly one linear for last), sources
    and targets other than X and K (μΔ′, ∀Δ′, so limits and cotensors; the
    linear N ×_P X), bases of first signatures with cell entries, the grpd_k datum on a
@@ -134,13 +143,31 @@ Fixpoint simple_end q (E : Ctx K) (u : Tm K) : bool :=
   end.
 (* The shape of an entry: a carrier, an operation S → T, or a cell u → v (dir = true) or
    u ≡ v (dir = false) between maps S → T *)
-Inductive shape := sh_sort | sh_op (Sr Tg : Tm K) | sh_cell (dir : bool) (Sr Tg u v : Tm K).
+(* sh_cell3 d1 d2 Sr Tg u v r r′: a cell r → r′ (d2) between two cell entries
+   r, r′ : u → v (d1) between maps S → T *)
+Inductive shape := sh_sort | sh_op (Sr Tg : Tm K) | sh_cell (dir : bool) (Sr Tg u v : Tm K)
+  | sh_cell3 (d1 d2 : bool) (Sr Tg u v r r' : Tm K).
+(* A cell entry of E, as an end of a cell between cells *)
+Definition cell_var q (E : Ctx K) (t : Tm K) : bool :=
+  match t with
+  | var d => Nat.leb q d && match lookup E d with Some (arr (arr star _ _) _ _) | Some (eqv (arr star _ _) _ _) => true | _ => false end
+  | _ => false
+  end.
+Definition cell_shape q (E : Ctx K) (d2 : bool) (B : Ty K) (a b : Tm K) : option shape :=
+  match B with
+  | arr star Sr Tg => if simple_end q E a && simple_end q E b then Some (sh_cell d2 Sr Tg a b) else None
+  | arr (arr star Sr Tg) u v =>
+      if simple_end q E u && simple_end q E v && cell_var q E a && cell_var q E b then Some (sh_cell3 true d2 Sr Tg u v a b) else None
+  | eqv (arr star Sr Tg) u v =>
+      if simple_end q E u && simple_end q E v && cell_var q E a && cell_var q E b then Some (sh_cell3 false d2 Sr Tg u v a b) else None
+  | _ => None
+  end.
 Definition shape_of q (E : Ctx K) (A : Ty K) : option shape :=
   match A with
   | star => Some sh_sort
   | arr star Sr Tg => Some (sh_op Sr Tg)
-  | arr (arr star Sr Tg) u v => if simple_end q E u && simple_end q E v then Some (sh_cell true Sr Tg u v) else None
-  | eqv (arr star Sr Tg) u v => if simple_end q E u && simple_end q E v then Some (sh_cell false Sr Tg u v) else None
+  | arr B a b => cell_shape q E true B a b
+  | eqv B a b => cell_shape q E false B a b
   | _ => None
   end.
 Definition ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
@@ -151,7 +178,7 @@ Definition ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
 Definition entry_ok (first : bool) q (E : Ctx K) (A : Ty K) : bool :=
   match shape_of q E A with
   | Some sh_sort => true
-  | Some (sh_op Sr Tg) | Some (sh_cell _ Sr Tg _ _) => ends_ok first q E Sr Tg
+  | Some (sh_op Sr Tg) | Some (sh_cell _ Sr Tg _ _) | Some (sh_cell3 _ _ Sr Tg _ _ _ _) => ends_ok first q E Sr Tg
   | None => false
   end.
 Definition signature (first : bool) q (E : Ctx K) : bool :=
@@ -163,7 +190,7 @@ Definition covariant_ends q (E : Ctx K) (Sr Tg : Tm K) : bool :=
 Definition covariant_entry q (E : Ctx K) (A : Ty K) : bool :=
   match shape_of q E A with
   | Some sh_sort => true
-  | Some (sh_op Sr Tg) | Some (sh_cell _ Sr Tg _ _) => covariant_ends q E Sr Tg
+  | Some (sh_op Sr Tg) | Some (sh_cell _ Sr Tg _ _) | Some (sh_cell3 _ _ Sr Tg _ _ _ _) => covariant_ends q E Sr Tg
   | None => false
   end.
 Definition any_signature q (E : Ctx K) :=
@@ -228,6 +255,44 @@ Definition mcell2 dir (Sa Sb Ta Tb : Tm K) (hS hT : option (Tm K)) (ua va ub vb 
   let M := mv dir Sa Tb (post Sa Ta ua Tb hT) (pre Sa Sb hS Tb ub) ku (post Sa Ta va Tb hT) (pre Sa Sb hS Tb vb) kv L in
   let R := match hS with Some h => whiskL dir Sa Sb h Tb ub vb rt | None => rt end in
   eqv (rel dir (arr star Sa Tb) (pre Sa Sb hS Tb ub) (pre Sa Sb hS Tb vb)) M R.
+(* At a cell G : al → al′ (d2) between al al′ : f → g (d1): the whiskerings of G, and the
+   move of G along ka, kb and the moves km : mv(m; ka, kb) ≡ n, km′ of its ends *)
+Definition rel2 d1 d2 (x y : nat) (f g al al' : Tm K) : Ty K := rel d2 (rel d1 (obs2 x y) f g) al al'.
+(* x y : ⋆, f g : x → y, al al' : f ⇒ g, G : al ⇛ al', z : ⋆, h : y → z  ⊢  al ▹ h ⇛ al' ▹ h *)
+Definition whiskR3 d1 d2 a b f g al al' G c h : Tm K :=
+  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; rel d1 (obs2 0 1) (var 2) (var 3); rel d1 (obs2 0 1) (var 2) (var 3);
+                 rel2 d1 d2 0 1 (var 2) (var 3) (var 4) (var 5); star; obs2 1 7])
+    (rel2 d1 d2 0 7 (comp (var 0) (var 1) (var 2) (var 7) (var 8)) (comp (var 0) (var 1) (var 3) (var 7) (var 8))
+       (whiskR d1 (var 0) (var 1) (var 2) (var 3) (var 4) (var 7) (var 8)) (whiskR d1 (var 0) (var 1) (var 2) (var 3) (var 5) (var 7) (var 8)))
+    (sb [a; b; f; g; al; al'; G; c; h]).
+(* w x : ⋆, h : w → x, y : ⋆, f g : x → y, al al' : f ⇒ g, G : al ⇛ al'  ⊢  h ◃ al ⇛ h ◃ al' *)
+Definition whiskL3 d1 d2 w x h y f g al al' G : Tm K :=
+  coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; obs2 1 3; rel d1 (obs2 1 3) (var 4) (var 5); rel d1 (obs2 1 3) (var 4) (var 5);
+                 rel2 d1 d2 1 3 (var 4) (var 5) (var 6) (var 7)])
+    (rel2 d1 d2 0 3 (comp (var 0) (var 1) (var 2) (var 3) (var 4)) (comp (var 0) (var 1) (var 2) (var 3) (var 5))
+       (whiskL d1 (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)) (whiskL d1 (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 7)))
+    (sb [w; x; h; y; f; g; al; al'; G]).
+(* x y, a a' ka, b b' kb, m n km : mv(m; ka, kb) ≡ n, m' n' km', G : m ⇛ m'  ⊢  n ⇛ n' *)
+Definition mv3 d1 d2 x y a a' ka b b' kb m n km m' n' km' G : Tm K :=
+  let mvv (k : nat) := mv d1 (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var k) in
+  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; eqv (obs2 0 1) (var 2) (var 3); obs2 0 1; obs2 0 1;
+                 eqv (obs2 0 1) (var 5) (var 6);
+                 rel d1 (obs2 0 1) (var 2) (var 5); rel d1 (obs2 0 1) (var 3) (var 6); eqv (rel d1 (obs2 0 1) (var 3) (var 6)) (mvv 8) (var 9);
+                 rel d1 (obs2 0 1) (var 2) (var 5); rel d1 (obs2 0 1) (var 3) (var 6); eqv (rel d1 (obs2 0 1) (var 3) (var 6)) (mvv 11) (var 12);
+                 rel2 d1 d2 0 1 (var 2) (var 5) (var 8) (var 11)])
+    (rel2 d1 d2 0 1 (var 3) (var 6) (var 9) (var 12)) (sb [x; y; a; a'; ka; b; b'; kb; m; n; km; m'; n'; km'; G]).
+(* The component at G : r ⇛ r′ between cell entries, from the components kr, kr′ at r, r′:
+     mv(G[σ] ▹ T(h); h_u, h_v, kr, kr′)  ≡  S(h) ◃ G[τ] *)
+Definition mcell3 d1 d2 (Sa Sb Ta Tb : Tm K) (hS hT : option (Tm K)) (ua va ub vb ku kv rs rs' Gs rt rt' Gt kr kr' : Tm K) : Ty K :=
+  let L r := match hT with Some h => whiskR d1 Sa Ta ua va r Tb h | None => r end in
+  let R r := match hS with Some h => whiskL d1 Sa Sb h Tb ub vb r | None => r end in
+  let L3 := match hT with Some h => whiskR3 d1 d2 Sa Ta ua va rs rs' Gs Tb h | None => Gs end in
+  let R3 := match hS with Some h => whiskL3 d1 d2 Sa Sb h Tb ub vb rt rt' Gt | None => Gt end in
+  let pu := post Sa Ta ua Tb hT in let qu := pre Sa Sb hS Tb ub in
+  let pv := post Sa Ta va Tb hT in let qv := pre Sa Sb hS Tb vb in
+  eqv (rel d2 (rel d1 (arr star Sa Tb) qu qv) (R rt) (R rt'))
+    (mv3 d1 d2 Sa Tb pu qu ku pv qv kv (L rs) (R rt) kr (L rs') (R rt') kr' L3) R3.
+Definition ent (hent : nat -> Tm K) (t : Tm K) : Tm K := match t with var d => hent d | _ => t end.
 (* The pasting at a composite f ; g, one coherence for each position, from the last
    (reviews/section-6-and-last-structures-check-2026-12-23.md §1). The σ side is
    Sa → Ma → Ta, the τ side Sb → Mb → Tb; kf : f ; M(h) ≡ S(h) ; f', kg : g ; T(h) ≡ M(h) ; g'. *)
@@ -298,6 +363,12 @@ Definition mtype q E (A : Ty K) (src tgt : Sub K) (hmap hent : nat -> Tm K) (rs 
       let Sb := subst_tm Sr tgt in let Tb := subst_tm Tg tgt in
       mcell2 dir Sa Sb Ta Tb (hat q E hmap Sr) (hat q E hmap Tg) (subst_tm u src) (subst_tm v src)
         (subst_tm u tgt) (subst_tm v tgt) (move q E hmap hent src tgt Sr Tg u) (move q E hmap hent src tgt Sr Tg v) rs rt
+  | Some (sh_cell3 d1 d2 Sr Tg u v r r') =>
+      let Sa := subst_tm Sr src in let Ta := subst_tm Tg src in
+      let Sb := subst_tm Sr tgt in let Tb := subst_tm Tg tgt in
+      mcell3 d1 d2 Sa Sb Ta Tb (hat q E hmap Sr) (hat q E hmap Tg) (subst_tm u src) (subst_tm v src)
+        (subst_tm u tgt) (subst_tm v tgt) (move q E hmap hent src tgt Sr Tg u) (move q E hmap hent src tgt Sr Tg v)
+        (subst_tm r src) (subst_tm r' src) rs (subst_tm r tgt) (subst_tm r' tgt) rt (ent hent r) (ent hent r')
   | _ => arr star rs rt
   end.
 
@@ -420,10 +491,22 @@ Definition unit_cell_at q E dir (Sr Tg u v c : Tm K) : Tm K :=
       (congr_mv dir Sr Tg pu qu Ku Iu (end_fix q E Sr Tg u) pv qv Kv Iv (end_fix q E Sr Tg v) L)
       (unit_cell2 dir sS sT Sr Tg u v c)
   else unit_cell2 dir sS sT Sr Tg u v c.
+(* The unit cell at G : r ⇛ r′ between cell entries with ends that are not composites,
+   one coherence over x, y, u, v, r, r′, G *)
+Definition unit_cell3 d1 d2 (sS sT : bool) (Sa Ta u v r r' c : Tm K) : Tm K :=
+  let one_b (b : bool) (k : nat) : option (Tm K) := if b then Some (one (var k)) else None in
+  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; rel d1 (obs2 0 1) (var 2) (var 3); rel d1 (obs2 0 1) (var 2) (var 3);
+                 rel2 d1 d2 0 1 (var 2) (var 3) (var 4) (var 5)])
+    (mcell3 d1 d2 (var 0) (var 0) (var 1) (var 1) (one_b sS 0) (one_b sT 1) (var 2) (var 3) (var 2) (var 3)
+       (id_cell (var 0) (var 1) (var 2) sS sT) (id_cell (var 0) (var 1) (var 3) sS sT)
+       (var 4) (var 5) (var 6) (var 4) (var 5) (var 6)
+       (unit_cell2 d1 sS sT (var 0) (var 1) (var 2) (var 3) (var 4)) (unit_cell2 d1 sS sT (var 0) (var 1) (var 2) (var 3) (var 5)))
+    (sb [Sa; Ta; u; v; r; r'; c]).
 Definition unit_at q (E : Ctx K) (A : Ty K) (c : Tm K) : Tm K :=
   match shape_of q E A with
   | Some (sh_op Sr Tg) => id_cell Sr Tg c (is_sort q E Sr) (is_sort q E Tg)
   | Some (sh_cell dir Sr Tg u v) => unit_cell_at q E dir Sr Tg u v c
+  | Some (sh_cell3 d1 d2 Sr Tg u v r r') => unit_cell3 d1 d2 (is_sort q E Sr) (is_sort q E Tg) Sr Tg u v r r' c
   | _ => one c
   end.
 Definition id_entry q (E : Ctx K) j : Tm K :=
@@ -527,7 +610,7 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
       end
   | s_nat, d_ctx E [] (d_ty A (d_tm c d_nil)) =>
       match shape_of q E A with
-      | Some (sh_cell _ Sr Tg _ _) =>
+      | Some (sh_cell _ Sr Tg _ _) | Some (sh_cell3 _ _ Sr Tg _ _ _ _) =>
           if any_signature q E && (covariant_ends q E Sr Tg && (Nat.eqb i 0 && first)) then
             Some (mk_row [is_ctx E; is_tm E c A] (nat_ctx q E)
                     (mtype q E A (ids (len E)) (tau_sub q E) (h_at q E) (h_at q E) c (subst_tm c (tau_sub q E))))
@@ -536,7 +619,7 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
       end
   | s_nat_beta, d_ctx E [] (d_ty A (d_tm c d_nil)) =>
       match shape_of q E A with
-      | Some (sh_cell _ Sr Tg _ _) =>
+      | Some (sh_cell _ Sr Tg _ _) | Some (sh_cell3 _ _ Sr Tg _ _ _ _) =>
           let N := former (st (mk_st s_nat first q 0)) ix (id_args q E) in
           let At1 := mtype q E A (ids (len E)) (ids (len E)) (fun k => one (var k)) (id_entry q E) c c in
           if any_signature q E && (covariant_ends q E Sr Tg && (Nat.eqb i 0 && first)) then

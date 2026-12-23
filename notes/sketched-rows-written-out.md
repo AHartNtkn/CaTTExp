@@ -1,6 +1,6 @@
 # Sketched rows of the literature list, written out
 
-*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level, **unread**. The rows are those that `wanted-results-literature-compared.md` §0.2 counts as sketched, taken in the order of its §0.3. This is the first batch: A9, A11, A12, A15, B12, B13, B17, B20, B22, E8, F4.*
+*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level, **unread**. The rows are those that `wanted-results-literature-compared.md` §0.2 counts as sketched, taken in the order of its §0.3. First batch, §§1–5: A9, A11, A12, A15, B12, B13, B17, B20, B22, E8, F4. Second batch, §§6–9: C1, C11, C14, E1, G4, H1.*
 
 No new rule. Categories are (∞,1)-categories. A *family* here has groupoids as fibres, and |X| is X with its arrows inverted. "Representable at each object" means that a family over Zᵒᵖ × C, or the dual, has a first object in each fibre over Z. Then it belongs to a functor of z (`pointwise-kan-extension.md`). This is used throughout.
 
@@ -136,9 +136,82 @@ By the first at w := 1, the family (x, z) ↦ Hom(z ⊗ x, 1) over V^d × V, con
 
 *Not covered:* that the comparison (x ⊗ y)* ≃ y* ⊗ x* is coherent, for V not a 1-category.
 
-## 6. Open items
+## 6. In a 2-category
+
+K is a 2-category (`⋆^{≤2}`), so interchange of 2-cells is invertible in K. Composites are written right to left.
+
+### 6.1 Mates (C1)
+
+Let l ⊣ r : x ⇄ y, l′ ⊣ r′ : x′ ⇄ y′, a : x → x′ and b : y → y′. For σ : l′ a ⇒ b l put
+
+    m(σ)  :=  ( a r  →  r′ l′ a r  →  r′ b l r  →  r′ b ) ,          by η′, σ, ε .
+
+> **Proposition 12.** m is a bijection from the cells l′ a ⇒ b l to the cells a r ⇒ r′ b. It sends identity squares to identity squares, and it is compatible with pasting in both directions.
+
+*Proof.*
+- *Bijection.* Hom(l′ a, b l) ≃ Hom(a, r′ b l) by l′ ⊣ r′, and this is Hom(a r, r′ b) by l ⊣ r, as precomposition with r is left adjoint to precomposition with l. The composite is m.
+- *Side by side.* Let l″ ⊣ r″, a′, b′, and τ : l″ a′ ⇒ b′ l′. The pasted square is b′σ · τa. The pasting of the mates is m(τ)b · a′m(σ). Write it out, and move the cells that act on different factors past each other. What is left is r″ applied to (b′ b ε) · (b′ σ r) · (b′ ε′ l′ a r) · (b′ l′ η′ a r) · (τ a r), after η″. The two middle cells cancel by the triangle law of l′. That is m(b′σ · τa).
+- *One above the other.* Let k ⊣ s with k : y → z, and k′ ⊣ s′, and a square ρ : k′ b ⇒ c k. The unit of k l ⊣ r s is (r η_k l) · η_l, and the counit is ε_k · (k ε_l s) (`standard-results-written-out.md` Proposition 3). Put these in the formula for the pasted square ρl · k′σ. The cells of the first and of the second adjunction act on different factors, so the formula splits as (r′ m(ρ)) · (m(σ) s).
+- Identity squares: the triangle law. ∎
+
+*For lax cells between maps* this is false (§4 of the comparison, row C1). There, interchange is directed.
+
+### 6.2 Weighted limits from products, inserters and equifiers (C14)
+
+An **inserter** of p, q : P ⇉ Q is the last I → P with a cell p i ⇒ q i. An **equifier** of two cells α, β : p ⇒ q is the last E → P on which they agree. A product may be indexed by a groupoid that is a 1-type.
+
+> **Proposition 13.** Let T be a 1-category with a locus S of marked arrows, and D : T → K. If K has products indexed by the groupoids of chains of length ≤ 2 of T, inserters and equifiers, then K has the marked lax limit of D. So K has every limit of D : J → K weighted by a functor W from J to 1-categories.
+
+*Proof.*
+1. A marked lax cone with vertex z is a section over T of the family Hom_K(z, D –), with lifts over S. The fibres are 1-categories. So a section consists of an object c_t for each t, an arrow D(u) c_t ⇒ c_{t′} for each u : t → t′, and an equation for each identity and each pair of composable arrows. There is no more, since the next conditions are equations between equations of 2-cells. (T is presented by its nerve, Theorem E of `segal-families-by-modules.md`.)
+2. Let P₀ be the product of the D t. Let P₁ be the inserter of the two maps P₀ ⇉ ∏_u D t′, with components D(u) p_t and p_{t′}. Let P₂ → P₁ be the equifier for the equations at identities and at pairs. For the marked arrows insert a cell p_{t′} ⇒ D(u) p_t as well, and equify its two composites with identities. An inverse is a property, so this only selects the cones with invertible cells over S. By 1 the maps z → P₃ are the marked lax cones.
+3. *Weights.* A cone weighted by W is a map of families W → Hom_K(z, D –) over J, that is, a lax cone on D π for π : ∫W → J, marked at the lifts of ∫W. ∎
+
+*Comma objects* are the case T = (· → · ← ·), with cells in one direction only at one arrow. In a 2-category this is an inserter over a product.
+
+### 6.3 The formal theory of monads (C11)
+
+Let M := ⟦⊤, ⊤⟧ₗ, the free 2-category on a monad (`literature-rows-written-out.md` §3). **Mnd(K)** is the function object of ⊗ from M to K whose arrows are the lax transformations. So an object is a monad (x, t), and an arrow (x, t) → (x′, t′) is f : x → x′ with φ : t′ f ⇒ f t, compatible with the units and the multiplications. A 2-cell is a cell f ⇒ f′ that commutes with φ, φ′. The map M → ⊤ gives inc : K → Mnd(K), x ↦ (x, 1).
+
+> **Proposition 14.** (a) Hom((z, 1), (x, t)) is the category of algebras of the monad t ∘ – on Hom_K(z, x). (b) An Eilenberg–Moore object of (x, t) is the same as a universal arrow from inc to (x, t). So if K has Eilenberg–Moore objects, they form a right adjoint of inc. (c) They exist if K has inserters and equifiers.
+
+*Proof.* (a) An arrow is f : z → x with φ : t f ⇒ f and the two laws of an algebra, and a 2-cell is a map of algebras. (b) An Eilenberg–Moore object is an object x^t with Hom_K(z, x^t) ≃ the category in (a), naturally in z. That is a universal arrow. The adjoint comes from universal arrows at each object. (c) Insert a cell t p ⇒ p for p = 1_x, and equify the two laws. ∎
+
+*For K with more dimensions* M is still the right source: a map M → K is a coherent monad. (a) holds with coherent algebras, and (b) with it. (c) needs infinitely many steps, or `monads-and-fractions.md`.
+
+## 7. Mac Lane's coherence theorem (E1)
+
+Let A be a groupoid. Let F be the first structure of: a 1-category X (`⋆^{≤1}`), a map A → X, a unit, a product on X, and invertible cells α, λ, ρ with the pentagon and the triangle.
+
+> **Theorem 15.** F ≃ List(A). So the homs of F are the paths between lists. If A is a set, every two parallel arrows of F are equal, and every diagram of α, λ, ρ commutes.
+
+*Proof.*
+1. List(A) is a groupoid with a strictly associative and unital product, so it is a structure. This gives a morphism w : F → List(A). (For A not 1-truncated take the 1-truncation of List(A). It is the same for A and its 1-truncation.)
+2. Let n : List(A) → F be given by n([]) = 1 and n(a :: l) = a ⊗ n(l). Then w n = 1 by induction.
+3. *n is monoidal.* Define φ_{l, l′} : n(l) ⊗ n(l′) ≅ n(l l′) by recursion on l: λ for l = [], and (a ⊗ φ_{l, l′}) · α for a :: l. The law for three lists is by induction on the first. For [] it is the law λ_{x ⊗ y} · α = λ_x ⊗ y, which follows from the pentagon and the triangle (Kelly). For a :: l it is the pentagon for a, n(l), n(l′), n(l″), naturality of α, and the case of l. The unit law on the left is the definition. The one on the right is by induction: for [] it is λ₁ = ρ₁, and for a :: l it is ρ_{x ⊗ y} = (x ⊗ ρ_y) · α, both again Kelly's.
+4. So n w : F → F is a morphism of structures, and by uniqueness it is the identity. ∎
+
+## 8. Trees with infinite branches (G4)
+
+Let S be a groupoid and P a family of groupoids over S. A *coalgebra* is a groupoid X with a map X → Σ_{s : S} Fun(P_s, X). Write Φ(X) for the target. The last structure M of this last signature is the M-type. *Indexed:* the same over a groupoid I. It is the last coalgebra by the rule.
+
+> **Proposition 16.** (a) M → Φ(M) is an equivalence. (b) Let R be a coalgebra with two coalgebra maps p, q : R → M. Then p ≡ q, and in one way as coalgebra maps. (c) Bisimilarity is identity: the last relation R → M × M with a lift of the structure, a map R → Φ(R) over Φ(M) × Φ(M), is the diagonal of M.
+
+*Proof.* (a) Φ(M) is a coalgebra by Φ of the structure. The usual argument: the map Φ(M) → M followed by the structure, and the other composite, are coalgebra maps M → M and hence identities. (b) Uniqueness of maps into a last structure. (c) A relation with a lift is a coalgebra R with two coalgebra maps to M. Maps of such relations from R to the diagonal are the cells p ≡ q of coalgebra maps. By (b) there is exactly one. So the diagonal is last. ∎
+
+*Example.* Two streams are equal if there is a relation R that contains the pair and is such that related streams have equal heads and related tails.
+
+## 9. Structures up to isomorphism (H1)
+
+> **Proposition 17.** Let Δ be a signature with one carrier, not necessarily first or last, and σ, τ structures on A and B. Let Iso(σ, τ) consist of an equivalence e : A ≡ B and, for each entry in turn, a cell of type ≡ between σ and τ moved along e. Then every statement or construction C(B, τ, e) in the context of a structure τ and an element e of Iso(σ, τ) follows from its case (A, σ, refl). In particular each property that σ has, τ has.
+
+*Proof.* The context (B, τ, e : Iso(σ, τ)) contracts to σ: first B along e, and then each entry of τ along its cell, since each entry of τ is the free end of a cell of type ≡. So this is induction along ≡, once for each entry (sheet §4). An equivalence A → B given by a user is a cell of type ≡, by (eqv). ∎
+
+*In a given family.* Let (A_k, σ_k) be a family of structures over a groupoid K that is monic, in the sense that paths k ≡ k′ are the elements of Iso(σ_k, σ_{k′}). This can be reached by completing K (`directed-classifier.md`). Then a property of the structures is a locus of K, and isomorphic structures are equal points of K. For algebraic structures on sets, Iso(σ, τ) is the set of isomorphisms in the usual sense, as the cells are equations.
+
+## 10. Open items
 
 | Item | Owner |
 |---|---|
-| A reading of this note. The places to press: Theorem 8, the second map of squares; Theorem 6 | asked of the coordinator |
+| A reading of this note. The places to press: Theorem 8, the second map of squares; Theorem 6; Proposition 13, step 1; Theorem 15, step 3 | asked of the coordinator |
 | The next rows, in the order of `wanted-results-literature-compared.md` §0.3 | "List wanted results from the literature" |

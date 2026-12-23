@@ -42,7 +42,7 @@ In this section C is groupoids: an E_n-algebra is a family of groupoids over (Δ
 2. *Realise the first variable.* p ↦ Z_p is a Segal family of ω-categories with Z₀ = ⊤. By Theorem C there is an object Z := L with one object, merely, and with the hom Z₁. By Theorem D its nerve is the family of the Z_p. As Z₁ is an E_{n−1}-monoid, Z is an E_n-monoid, and Nⁿ(Z) ≃ A.
 3. *Maps.* A map A → A′ is a natural map of functors Δᵒᵖ → B″, where B″ is now made from both families together. By the equivalence of 1 it is a map of the families of the Z_p and Z′_p over Δ. By Theorem 3 of `objects-from-their-squares.md`, with V = V′ = ⊤, it is a pointed map Z → Z′. ∎
 
-*A shorter form* (reading, §2). Step 1 is a case of Theorem F of `segal-families-by-modules.md` §4b (unread): Theorems C to E in families over an (∞,1)-category. With it one realises the last variable over Δ^{n−1}, then the next one, n times in all, and maps are carried along.
+*A shorter form* (reading, §2). Step 1 is a case of Theorem F of `segal-families-by-modules.md` §4b (read): Theorems C to E in families over an (∞,1)-category. Its hypothesis, that transports preserve cartesian arrows of the other variable, holds at each stage, because all families here are cartesian over a product of copies of Δ. With it one realises the last variable over Δ^{n−1}, then the next one, n times in all, and maps are carried along.
 
 > **Corollary 3 (recognition, for the definition of §1).** The grouplike E_n-algebras in groupoids are the A = Nⁿ(Y) for the pointed (n−1)-connected groupoids Y. Their underlying groupoid is ΩⁿY.
 

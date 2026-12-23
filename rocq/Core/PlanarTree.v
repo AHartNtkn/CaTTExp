@@ -22,7 +22,12 @@ From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Contract Core.Multimap Core.PlanarRule.
 Import ListNotations.
 
-Local Abbreviation K := pname.
+(* Stated for any type K of heads, as PlanarRule.v's [accept_with]: [rule_]
+   names the coherence rule's heads, [same] compares heads, [view_] reads the
+   multimap heads. The names at pname follow the section. *)
+Module Generic.
+Section Generic.
+Context {K : Type} (rule_ : coh_name -> K) (same : K -> K -> bool) (view_ : K -> option mm_name).
 Inductive tr := Lf | Nd (n : nat) (cs : list tr).
 
 Fixpoint sub_terms (s : Sub K) : list (Tm K) := match s with sub_empty => [] | sub_extend s t => sub_terms s ++ [t] end.
@@ -32,7 +37,7 @@ Fixpoint all_some {A} (xs : list (option A)) : option (list A) := match xs with
 (* The input objects of a list object *)
 Definition objects (t : Tm K) : option (list nat) := match t with
   | var i => Some [i]
-  | former (mmh (mm_list _)) d_nil s => all_some (map var_of (sub_terms s))
+  | former k d_nil s => match view_ k with Some (mm_list _) => all_some (map var_of (sub_terms s)) | _ => None end
   | _ => None end.
 (* A node (X⃗ ▸ Y) *)
 Definition node_io (B : Ty K) : option (list nat * nat) := match B with
@@ -107,7 +112,7 @@ Fixpoint replace (f : nat -> option tr) (t : tr) : option tr := match t with
       | Some u, Some cs' => match fill u cs' with Some (v, []) => Some v | _ => None end
       | _, _ => None end end.
 
-Definition is_plain (k : K) := match k with rule plain_name => true | _ => false end.
+Definition is_plain (k : K) := same k (rule_ plain_name).
 (* The value of a map term over G: a planar tree whose vertices are G's nodes *)
 Fixpoint value (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option tr := match fuel with 0 => None | S f =>
   match t with
@@ -121,7 +126,7 @@ Fixpoint value (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option tr := 
             replace (fun n => match nth_error args n with Some a => value f G a | None => None end) tree
         | None => None end
       else None
-  | former (mmh (mm_psub a b c)) d_nil s => let args := sub_terms s in
+  | former k0 d_nil s => match view_ k0 with Some (mm_psub a b c) => let args := sub_terms s in
       match nth_error args (a + c + b + 3), nth_error args (a + c + b + 4) with
       | Some ft, Some gt => match value f G ft, value f G gt with
           | Some fv, Some gv =>
@@ -135,6 +140,7 @@ Fixpoint value (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option tr := 
               match nth_leaf a fv with Some (v, _) => Some v | None => None end
           | _, _ => None end
       | _, _ => None end
+      | _ => None end
   | _ => None end end.
 
 Fixpoint tr_eqb (t u : tr) : bool := match t, u with
@@ -181,8 +187,36 @@ Definition tree_side (G0 : Ctx K) (A0 : Ty K) : bool := match A0 with
   | eqv B s t => coh_case G0 B s t
   | _ => false end.
 Definition tree_accept (G0 : Ctx K) (A0 : Ty K) : bool :=
-  globular_half G0 A0 || tree_side G0 A0.
-Definition tree_extra (k : K) : bool := match k with mmh (mm_list _) | mmh (mm_psub _ _ _) => true | _ => false end.
+  globular_half_with rule_ same G0 A0 || tree_side G0 A0.
+Definition tree_extra (k : K) : bool := extra_with view_ k.
+End Generic.
+End Generic.
+Export Generic.
+
+(* At pname *)
+Local Abbreviation K := pname.
+Definition objects := Generic.objects view.
+Definition node_io := Generic.node_io view.
+Definition objs := @Generic.objs pname.
+Definition all_nodes := Generic.all_nodes view.
+Definition cells := Generic.cells view.
+Definition only_trees := Generic.only_trees view.
+Definition nodes := Generic.nodes view.
+Definition producer := Generic.producer view.
+Definition grow := Generic.grow view.
+Definition leaves_of := Generic.leaves_of view.
+Definition all_inputs := Generic.all_inputs view.
+Definition all_outputs := Generic.all_outputs view.
+Definition linear := Generic.linear view.
+Definition total := Generic.total view.
+Definition op_case := Generic.op_case view.
+Definition is_plain := Generic.is_plain rule pname_eqb.
+Definition value := Generic.value rule pname_eqb view.
+Definition coh_case := Generic.coh_case rule pname_eqb view.
+Definition cell_case := Generic.cell_case rule pname_eqb view.
+Definition tree_side := Generic.tree_side rule pname_eqb view.
+Definition tree_accept := Generic.tree_accept rule pname_eqb view.
+Definition tree_extra := Generic.tree_extra view.
 
 Definition tree_rows (k : K) (ix : Data K) : option (row K) := match k with
   | rule c => coh_rows_with rule pname_eqb tree_extra tree_accept c ix

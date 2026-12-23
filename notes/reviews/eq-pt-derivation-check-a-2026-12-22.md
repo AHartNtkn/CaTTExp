@@ -1,6 +1,6 @@
 # Check of the derivation of (EQ-pt) from the other rules (first of two independent checks)
 
-*2026-12-22, by "Verify the repaired inner interchange proof", at the coordinator's request. Checked: `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md` (caec206f), called "the note", against spec §§3.3, 3.9, 6.8–6.10, 8.1 and 9.2 on main. Ledger S90. By hand, argument level. A second check is being made by "Check the strict inner interchange proof". The two have not been compared.*
+*2026-12-22, by "Verify the repaired inner interchange proof", at the coordinator's request. Checked: `conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md` (caec206f), called "the note", against spec §§3.3, 3.9, 6.8–6.10, 8.1 and 9.2 on main. Ledger S90. By hand, argument level. A second check is being made by "Check the strict inner interchange proof". The two have not been compared.*
 
 **Verdict: CORRECT, with precisions E1–E7.** For arbitrary W, a fully faithful v : J → W through which a generic point lifts is invertible, by the remaining rules. I found no use of (EQ-pt), of (INV-pt), or of anything derived from them. So (EQ-pt) is a lemma of the kernel without it. E1 and E2 supply two certificates that the note uses and the spec does not list. Neither is a new kind of rule. No step has been written as a kernel term.
 

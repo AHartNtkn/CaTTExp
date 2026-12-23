@@ -84,7 +84,7 @@ Write P for the scheme of §4. The argument has two halves.
 | (S-coh₁) | refused by (COH₁) |
 | (CYL-ind) at A := "the target carries P", so also (S-conj) | needs the base d, which is P-evidence at the start |
 | (EQ-pt) | concludes `inv` only. The candidate J := Full(E; x. c(x) P) → E, for E the arrows of S, would need P at a generic point |
-| FULL | P has only a ∀-clause into Inv, so it is certified as a property (`property-certificates.md`, (PC-∀)), and Full(⊤; t P) is a legal object [P t]. The first half is a map [P t] → [Inv t], so [P t]\[Inv t] has a point. (FULL-uni) for a map ([P t]\[Inv t]) → [P t] asks for P-evidence again |
+| FULL | P has only a ∀-clause into Inv, so it is certified as a property (`property-certificates.md`, (PC-∀)), and [P t] := Full(⊤; x. (x ; t) P), for t a cell between points ⊤ → Y, is a legal object (its body mentions the point, as FULL-form requires since ledger S93; the constant body of the first version, Full(⊤; t P), is refused and was not needed). The first half is a map [P t] → [Inv t], so [P t]\[Inv t] has a point. (FULL-uni) for a map ([P t]\[Inv t]) → [P t] asks for P-evidence again |
 | (PROP) | concludes that P is a property. It gives no evidence |
 | DESC₀, (LOC-fib), DESC^− | conclude `cocart` and `cart` only |
 

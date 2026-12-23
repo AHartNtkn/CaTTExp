@@ -1,6 +1,6 @@
 # Check of the derivation of (EQ-pt) (first reader)
 
-*2026-12-22, ledger S90. By "Check the strict inner interchange proof". Checks `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md` (caec206f). By hand, at argument level; no raw kernel term was built. Written before any contact with the second reader.*
+*2026-12-22, ledger S90. By "Check the strict inner interchange proof". Checks `conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md` (caec206f). By hand, at argument level; no raw kernel term was built. Written before any contact with the second reader.*
 
 ## Verdict: CORRECT, with four additions to the text (A1–A4)
 

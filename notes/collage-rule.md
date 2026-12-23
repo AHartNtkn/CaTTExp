@@ -1,13 +1,15 @@
 # Objects over an arrow, and equivalences tested at points
 
-*2026-12-22, S90. By "Verify the repaired inner interchange proof", as a proposal. In-house, argument level. **§§2–5 are checked** (`reviews/collage-rule-check-2026-12-22.md`, `reviews/eq-pt-check-2026-12-22.md`; §4.1's source in `reviews/collage-without-sub-check-2026-12-22.md`), and the corrections are applied. §8 is checked and repaired (`reviews/core-without-sub-check-2026-12-22.md`). §6 and §9 are unchecked. Citations are marked. Items 1–8, (EF), (SEG) and (D)^k are those of `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6) and `k-core-by-homs.md`. All constructions are at sketch level.*
+> **Update, 2026-12-23. Neither (COLL) nor (EQ-pt) is a rule.** (EQ-pt) follows from the other rules for every W: `conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md`, found correct by two independent checks (`reviews/eq-pt-derivation-check-first-reader-2026-12-22.md`, `reviews/eq-pt-derivation-check-a-2026-12-22.md`). So (COLL) needs nothing new either (§4.1). §§0, 4, 5 are rewritten to say so, and the comparison of candidate rules is removed.
+
+*2026-12-22, S90. By "Verify the repaired inner interchange proof". In-house, argument level. **§§2–5 are checked** (`reviews/collage-rule-check-2026-12-22.md`, `reviews/eq-pt-check-2026-12-22.md`; §4.1's source in `reviews/collage-without-sub-check-2026-12-22.md`), and the corrections are applied. §8 is checked and repaired (`reviews/core-without-sub-check-2026-12-22.md`). §6 and §9 are unchecked. Citations are marked. Items 1–8, (EF), (SEG) and (D)^k are those of `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md` (r6) and `k-core-by-homs.md`. All constructions are at sketch level.*
 
 ## 0. Outcome
 
 1. **(COLL) is sound**, in the ambient and in the coinductively complete model, in every dimension (§2).
 2. **(COLL) is one more row of the lifting rule**, with a finite premise: two `inv` marks replace "preserves the cartesian and cocartesian cells" (§3). It is equivalent to one statement about terms the kernel already has: every Z → I is the collage of its fibres along its crossing arrows.
-3. **(COLL) is density restated, level by level.** The other rules already compute the homs of that collage, so the canonical map K(Z) → Z is fully faithful and hits every point. (COLL) says that it is then an equivalence. Conversely (COLL) gives that principle for every fully faithful map (§4). With (EQ-pt) in the kernel, (COLL) is a lemma, proved without SUB or a core (§4.1). At each finite level the principle is equivalent to density. For W with no bound on its non-invertible cells, only density ⟹ the principle is known.
-4. **So the rule to take is the principle itself, not (COLL):**
+3. **(COLL) is a lemma of the kernel** (§4.1). The other rules compute the homs of the collage of Z's fibres along its crossing arrows, so the canonical map κ_Z : K(Z) → Z is fully faithful, and a generic point lifts along it. By (EQ-pt), which is a lemma too, κ_Z is `inv`.
+4. **The principle behind it is (EQ-pt),** a fully faithful and essentially surjective functor is an equivalence:
 
 ```
 (EQ-pt)   Γ ⊢ v : J → W,     J, W, v not mentioning w
@@ -16,12 +18,10 @@
           Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w  inv                         (v is essentially surjective)
           ⟹  v inv,  by evidence
 ```
-   A fully faithful and essentially surjective functor is an equivalence. The kernel cannot prove this now: for objects with non-invertible cells above level 1 it is r6's open question.
-5. **What (EQ-pt) buys** (§5): (D)^k at every finite k, so the k-cores without SUB; (COLL); the equivalence between profunctors and objects over I; and (INV-pt), so the clause "(FULL-mark) at maps" can go. The count of primitive assumptions does not rise.
+   It is proved from the other rules in `conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md`. The proof uses (FIB-tr) with (tr-cc), lax DESC, (MIX-intro) with (GLB-Σ), (G-abs) and FULL at points.
+5. **What (EQ-pt) gives** (§5): (D)^k at every finite k, so the k-cores without SUB; (COLL); the equivalence between profunctors and objects over I; and (INV-pt), so invertibility at maps on a full sub-object needs no clause.
 6. **SUB is not needed for the groupoid core either** (§8). (MIX-refl) and (MIX-iso) follow from rules already in the spec, at evidence, without (EQ-pt).
 7. **The adjoint (EXP)** is sound and independent in purpose. It is not needed for the cores. Its real use is mapping objects over an arbitrary groupoid base, (J1) (§6).
-
-**Recommendation.** (EQ-pt) has passed its check. Take it in place of (FULL-mark) at maps, narrow SUB as planned (`groupoid-core.md` §§1.24–1.27), move `grpd_k` to its cotensor datum, and then drop SUB's k-cores. r6 then asks whether (EQ-pt) is derivable, which is a question about redundancy and blocks nothing. It is open; `eq-pt-derivability.md` shows that the missing part is exactly (CF-1) for v.
 
 ## 1. Notation
 
@@ -50,11 +50,13 @@ This uses that the two sides are functors and that straightening is an equivalen
 
 **The coinductive model.** It is a full reflective subcategory of the ambient, closed under limits, and it contains I. So Z₀, Z₁, H_Z and the maps between them are the same in both, and (COLL) restricts. For cells one also needs (L(Z ⊗ Dᵏ))_ε = L(Z_ε ⊗ Dᵏ), with L the completion. X → LX is ∞-surjective, ∞-surjective maps are stable under pullback, (LX)_ε is complete, and L inverts ∞-surjective maps (Ozornova–Rovelli–Walde, arXiv:2603.11005, Lemma 5.28 to Corollary 5.31, as read in the r6 response check §5).
 
-**A second proof of soundness.** `conjectures/outbox/invertibility-cores-exactness-r6-collage.md` proves (COLL) in the coinductive ambient without two-variable straightening. It uses free bimodules, whose crossing object is a double comma, and then the bar resolution. Preservation at the higher levels of (CF-hom) is Lemma C of `reviews/cores-r6-partial-answer-check-2026-12-22.md` §1A: a map of lax commas induced by a morphism of cospans preserves the universal cells over a leg, at every level, when its comparison on that leg is invertible. `coll-ambient-homs.md` has a second reading of Lemma C and another proof of the same step. The remaining inputs are the ambient facts (h), (u), (n) listed there, Haugseng's bimodules over Δ^op_{/[1]}, and monadicity. All of it is at argument level.
+**A second proof of soundness.** `conjectures/answered/invertibility-cores-exactness-r6-collage-2026-12-22.md` proves (COLL) in the coinductive ambient without two-variable straightening. It uses free bimodules, whose crossing object is a double comma, and then the bar resolution. Preservation at the higher levels of (CF-hom) is Lemma C of `reviews/cores-r6-partial-answer-check-2026-12-22.md` §1A: a map of lax commas induced by a morphism of cospans preserves the universal cells over a leg, at every level, when its comparison on that leg is invertible. `coll-ambient-homs.md` has a second reading of Lemma C and another proof of the same step. The remaining inputs are the ambient facts (h), (u), (n) listed there, Haugseng's bimodules over Δ^op_{/[1]}, and monadicity. All of it is at argument level.
 
 *Cells in this proof.* It covers k-cells in the form used above, as maps out of Z ⊗ Dᵏ, with the crossing object of the whole cylinder. It does not show the other statement, marked "not claimed" above, about cells H_Z ⊗ Dᵏ → H_A. That one stays unclaimed, and the rule does not need it.
 
-## 3. (COLL) as a kernel rule
+## 3. (COLL) in the form of a rule
+
+*(COLL) is not a rule. This section gives it the form of a lifting row, which is the most useful way to state the lemma.*
 
 **A finite premise.** φ is a map of bifibrations iff two canonical cells are `inv`:
 - σ_s, between φ(act(a, u)) and act(f₀ a, φ u), as maps Q_s(Z) → H_A;
@@ -80,21 +82,27 @@ A map K(Z) → A over I is exactly a triple, by the colimit's universal property
 
 **Does it need more than DESC over I at both variances?** Yes. DESC over I covers cocartesian and cartesian Z → I. A general Z → I is neither. What DESC does give is the homs of K(Z), which is the next section.
 
-**Canonicity row.** R is an equivalence in the model, natural in (Z, A), and its source and target are limits. So the row has the form of rows 47 and 51 (`kernel-soundness.md` §44): the displayed lift is the inverse of the glued restriction. I did not write it out, because §4 replaces the rule.
+**Canonicity row.** R is an equivalence in the model, natural in (Z, A), and its source and target are limits. So the row has the form of rows 47 and 51 (`kernel-soundness.md` §44): the displayed lift is the inverse of the glued restriction. None is needed, because (COLL) is derived.
 
-## 4. (COLL) is equivalent to "fully faithful and essentially surjective implies invertible"
+## 4. (COLL) and "fully faithful and essentially surjective implies invertible"
 
 **Proposition 1 (homs of the collage, from the existing rules).** K(Z) → I has fibres Z₀ and Z₁, and κ_Z is fully faithful.
 
 *Proof.*
 1. *Fibres.* Maps A → X^◁ over I are maps A₁ → X, where X^◁ is X × I with its end at 0 collapsed (`k-core-by-homs.md` §3, Step 2). So A ↦ A₁ is a left adjoint and preserves every colimit over I. It also gives (H ⊗ I)₁ ≃ H, since the arrows of X^◁ over 0 → 1 are their targets, and (Q ⊗ D²)₁ ≃ Q ≃ (Q ⊗ D²_inv)₁. The fibre over 0 is dual. So the fibres of K(Z) are Z₀ and Z₁. (DESC-univ) alone would not give the fibres of H ⊗ I for a general H (check, §1).
-2. *Representables.* Let a : ⊤ → Z₀. Compare P := κ_Z^*(a ↓ Z) with a ↓ K(Z), both cocartesian over K(Z). The descent data of P are: a ↓ Z₀ over Z₀; the fibre H_a of H_Z over Z₁; and over λ the map (f : a → x, u : x → y) ↦ u ∘ f. Its comparisons at the two inverted families are associativity cells.
-3. *A map θ : P → a ↓ K(Z),* by DESC₁ at the lax marking for cocartesian maps. Over Z₀ it is i₀ on arrows out of a. Over Z₁ it sends u to λ_u. That is cocartesian because λ_{b u} ≅ i₁ b ∘ λ_u, the family inverted over Q_t. The comparison over λ is λ_{u f} ≅ λ_u ∘ i₀ f, the family inverted over Q_s. So exactly the two inverted families are used, naturality cells included. This defines θ over K⁰(Z). It extends to K(Z) because restriction along Q ⊗ D² → Q ⊗ D²_inv is fully faithful on cocartesian maps (Lemma L, `dj-over-l.md` §15), and θ is cocartesian.
-4. *θ is an equivalence.* κ_Z induces a ↓ K(Z) → P. The composite on a ↓ K(Z) is cocartesian and fixes 1_a, so it is the identity by DJ_L. The composite on P is the identity on each piece (f ↦ f and u ↦ κ_Z(λ_u) = u), with its comparisons, so it is the identity by DESC₁.
-5. For a : ⊤ → Z₁ the same proof works with ∅ over Z₀.
-6. *Generic sources.* [I, K(Z)] → (K(Z) × K(Z)) ×_{Z × Z} [I, Z] is a map of cartesian fibrations over the source copy of K(Z). By step 1, points of K(Z) are points of Z₀ or Z₁. So the map is invertible over Core(K(Z)), by (G-abs) and steps 2–5, and then everywhere by Lemma D⁻ (`rule-replacements.md` B.2). ∎
+2. *Full faithfulness* is steps 1–7 of the proof of Proposition 5 (§4.1). They compare the arrows out of a whole fibre Z_j, not out of a point, so no core and no passage from points to maps is needed. ∎
 
-The same proof works for any bifibration H → X × Y in place of H_Z, with P glued by DESC₀ from a ↓ X, H_a and (f, u) ↦ f^*u, where f^* : H_x → H_a for f : a → x. The map a ↓ K(H) → P comes from DJ_L at 1_a. It gives a collage K(H) → I with fibres X, Y and crossing arrows H. This supplies the hom formula that `dj-over-l.md` §16.2 needed for cocartesian t only. No new rule is used.
+*(An earlier proof worked at the points of K(Z) and then used the core and Lemma D⁻. It was correct, `reviews/collage-rule-check-2026-12-22.md` §1, and is replaced because Proposition 5 needs less.)*
+
+**The collage of any bifibration** [rewritten 2026-12-23; checked, `reviews/small-certificates-collage-tr-lift-check-2026-12-23.md` §2, with B1 and B2 applied]. Let H → X × Y be a bifibration, and form K(H) from X, Y and H as K(Z) is formed from Z₀, Z₁ and H_Z. Then K(H) → I has fibres X and Y and crossing arrows H. The fibres are step 1. For the arrows out of X, glue P over K(H) by DESC₀ from [I, X] → X over X, from H over Y, and from the transition (f, u) ↦ f^*u. K(H) also inverts the fillers over Q_s and Q_t, so DESC₀ asks that P's transport be `inv` there:
+- over Q_s, at (a, u): g ↦ g^*(a^*u) against g ↦ (a g)^*u, `inv` because cartesian lifts compose;
+- over Q_t, at (u, b): f ↦ f^*(b_! u) against f ↦ b_!(f^*u), `inv` by the exchange law of the bifibration. This is the only place where H is used as a *bi*fibration.
+
+As in Proposition 5, step 5, there is a preserving map θ : P → i_X ↓ 1_{K(H)}, f ↦ i_X f and u ↦ λ_u. The identity section of P gives a preserving map ψ back, by the free property of i_X ↓ 1_{K(H)}. The cancellations:
+- θψ fixes the identity section of the free fibration, so it is 1, as in step 6 there;
+- ψθ is checked on the pieces, since P is not yet known to be free. Over X it fixes the identity section of [I, X], which is free over X. Over Y, ψθ(u) is the transport of 1_x along λ_u, which is (1_x)^*u ≅ u. The two agree over λ by naturality of that transport, and step 3 there gives ψθ ≅ 1.
+
+So the crossing arrows are the fibre of P over Y, which is H. This supplies the hom formula that `dj-over-l.md` §16.2 needed for cocartesian t only. No new rule is used.
 
 **Proposition 2.** Given the other rules, (COLL) for every Z and (EF) for every W are equivalent, where (EF) is the conclusion of (EQ-pt).
 
@@ -103,19 +111,21 @@ The same proof works for any bifibration H → X × Y in place of H_Z, with P gl
 - *(COLL) gives (SEG).* Let k : A → W lift to J on A₀ and A₁, with v : J → W fully faithful. Put M := A ×_W J. A fully faithful map is monic: full faithfulness lifts γ : v x ≅ v y, its inverse and both cancellations, uniquely (check, §2; no use of (EF)). So M₀ = A₀, M₁ = A₁, and H_M → H_A is an equivalence. Its inverse is a triple, so there is A → M over I. The composite A → M → A restricts to the identity triple, so it is the identity. M → A is monic and has a section, so M ≃ A and k lifts.
 - *(SEG) gives (EF),* by `k-core-by-homs.md` §3, Step 2. That step is stated for every W and uses no induction. ∎
 
+Since (EF) holds for every W (`conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md`), so does (COLL). Proposition 2 is kept because it shows that the two have the same content.
+
 **So, is (COLL) just density restated?** At each finite level, yes:
 - its *presentation* content, that the collage has the expected homs, is already derivable;
-- its *new* content is (EF), and nothing else.
+- the rest is (EF), and nothing else.
 
 Density (D)^k is what (EF) gives by induction through homs at finite k. Conversely (D)_W gives (EF) at W, for every W: v is monic, points lift, and globes of dimension ≥ 1 lift by full faithfulness (check, §3). So (EF)^k ⟺ (D)^k at each finite k. For W with non-invertible cells at every level, (EF) ⟹ (D)_W is open. The cores do not need it.
 
-**(EF) cannot come from the pseudo half of the rules.** r6's countable structure satisfies items 1–6 and all pseudo descent, and there the interval maps to the marked interval by a map that is fully faithful (the markings of the arrow objects agree after pulling back to the ends), bijective on points, and not an equivalence. The status relative to all of items 1–8 is r6's question.
+**(EF) cannot come from the pseudo half of the rules.** r6's countable structure satisfies items 1–6 and all pseudo descent, and there the interval maps to the marked interval by a map that is fully faithful (the markings of the arrow objects agree after pulling back to the ends), bijective on points, and not an equivalence. So a proof of (EF) has to use lax descent, and the derivation does, in its detection step and in its suspension step.
 
 ### 4.1 (COLL) as a lemma of the kernel, without SUB and without a core
 
-*Adapted from the researchers' note `conjectures/outbox/invertibility-cores-exactness-r6-collage-without-sub.md`, checked in `reviews/collage-without-sub-check-2026-12-22.md` (correct at argument level, R1–R6, which are included here).*
+*Adapted from the researchers' note `conjectures/answered/invertibility-cores-exactness-r6-collage-without-sub-2026-12-22.md`, checked in `reviews/collage-without-sub-check-2026-12-22.md` (correct at argument level, R1–R6, which are included here).*
 
-Propositions 1 and 2 use the core at two places: step 6 of Proposition 1 tests over Core(K(Z)), and the points of Z are sorted by Core(I). Neither is needed.
+The points of Z can be sorted into the two fibres without Core(I):
 
 > **Lemma 4 (points over the arrow).** Let q : J → Z be a map with i_j : Z_j → J and q i_j ≅ z_j for the two fibre inclusions z_j. Then a generic w : ⊤ → Z lifts: there is a term ŵ : ⊤ → J with an `inv` cell e_w : q ŵ ⇒ w.
 
@@ -130,7 +140,7 @@ Propositions 1 and 2 use the core at two places: step 6 of Proposition 1 tests o
 
 No map I → ⊤ ⊔ ⊤ is used, and the lift is one term in the context of w.
 
-> **Proposition 5.** κ_Z : K(Z) → Z is `inv` for every Z → I, by one use of (EQ-pt). So (COLL′), and with it (COLL), is a derived rule.
+> **Proposition 5.** κ_Z : K(Z) → Z is `inv` for every Z → I, by one use of the lemma (EQ-pt). So (COLL′), and with it (COLL), is derived.
 
 *Proof.* Lemma 4 at q := κ_Z is the second premise. For the first, consider
 
@@ -151,12 +161,14 @@ over its **source** copy of K. Both sides are lax commas.
 7. So d_A is an equivalence of objects, hence over A. This is the only point where the two variances meet, and it does not depend on either. By step 4, Δ is `inv`. ∎
 
 - *Cells.* For the row's k-cells, apply Proposition 5 to Z ⊗ Dᵏ → Z → I. The crossing object is the one of the whole cylinder.
-- *Evidence.* The instance is eqpt(κ; e₁; w. (ŵ, e_w, e₂)). e₁ contains the preservation evidence of steps 1–2, which is a recursion through all levels. By F4 (§5) it must be a finished certificate, with no open cyclic hypothesis under eqpt. It is, because K, κ and e₁ are built before w, and Δ is not used in its own proof.
-- *Scope.* This instance is in row (II), as (EQ-pt) is: it holds in the coinductive model, and is not claimed in C with tower evidence.
-- *What it rests on.* The meet argument (sketch), Lemma L Step 4 with L3, Lemma C, and the rules named. It does not show that (EQ-pt) is derivable.
+- *Evidence.* This is the lemma (EQ-pt) at κ, with the preservation evidence of the first premise, e₁, and w. (ŵ, e_w, e₂) for the second. e₁ contains the preservation evidence of steps 1–2, which is a recursion through all levels. It must be a finished certificate, with no open cyclic hypothesis, when the lemma is applied to it. It is, because K, κ and e₁ are built before w, and Δ is not used in its own proof.
+- *Scope.* As for every rule that reads `inv` as an equivalence: in C, the kernel without the tower sources (`kernel-soundness.md` §46.2).
+- *What it rests on.* The meet argument (sketch), Lemma L Step 4 with L3, Lemma C, and the rules named. The derivation of (EQ-pt) uses neither this proposition nor Propositions 1 and 2, so there is no circle.
 - *What it changes.* Together with §2 the two results say different things. §2 says that (COLL) is true in the models. Proposition 5 says that the kernel proves it.
 
-## 5. (EQ-pt) as the rule
+## 5. (EQ-pt): its semantics, and what follows from it
+
+*(EQ-pt) is a lemma since 2026-12-23. The soundness proof below is no longer needed for the kernel. It is kept as a direct proof of the statement in the models, and because F1 and F2 say what the statement must not be.*
 
 > **Checked 2026-12-22** (`reviews/eq-pt-check-2026-12-22.md`): the rule holds. Its four additions F1–F4 are in the text below.
 
@@ -166,7 +178,7 @@ over its **source** copy of K. Both sides are lax commas.
 
 *Proof of soundness.* Taking fibres over a pair of points, the first premise says that Hom_J(x, y) → Hom_W(vx, vy) is an equivalence of (∞,ω)-categories. So Map(Dⁿ, J) → Map(Dⁿ, W) is an equivalence for n ≥ 1 once it is one for n = 0. At n = 0 it is an inclusion of components by full faithfulness, and it is surjective on components by the second premise. Globes detect equivalences. In enriched terms this is Rezk completeness (Gepner–Haugseng, arXiv:1312.3178). The second premise is read pointwise, which is allowed because the conclusion is a mark (`kernel-soundness.md` §44.3).
 
-**Substitution, decidability.** Both premises are stable under substitution, since w is discharged. They are derivations that the evidence carries, as for (INV-pt) and FULL-uni. The head is eqpt(v; e₁; w. (j, e, e₂)). **No corecursive instance of a cyclic certificate may occur inside e₁ or e₂** (F4), the condition already imposed on ind (`kernel-soundness.md` §39.6). §9 looks at what happens without it.
+**The evidence.** There is no evidence head. The lemma is a term schema in v, e₁ and w. (j, e, e₂). The condition F4, that no corecursive instance of a cyclic certificate occurs inside e₁ or e₂, was a condition on the head. It now follows from the guardedness of certificates, since the derivation puts e₁ and e₂ under operations that are not template instances. §9 looks at what a corecursive form would say.
 
 **It gives (INV-pt), and with it (FULL-mark) at maps, for cells of every dimension.** Conventions: 𝒦(V, Z) has as k-cells the maps V ⊗ Dᵏ → Z, σ : Dᵏ → Dᵏ⁻¹ is the collapse, and [Dᵏ, Z] is the lax cotensor.
 
@@ -185,6 +197,8 @@ over its **source** copy of K. Both sides are lax commas.
 4. *A generic point lifts*, by step 1 and the hypothesis at w.
 5. (EQ-pt) makes v `inv`. So 1_W lifts to J, and α is `inv` by step 1. ∎
 
+*A shorter proof at k = 1.* If α factors through a product, α : W × I → Z, use §1.1 of the derivation of (EQ-pt): over the identity of ⊤ both 1_{α₀} and α are distinguished families, so (tr-cc) makes α `inv`. The derivation of (EQ-pt) itself uses this case.
+
 > **Corollary.** (FULL-mark) at maps. Let F := Full(L; x. (x ; α) ms) with inv ∈ ms and α ps, and let h = (u ; ι) : V → L. Then (h ; α) is `inv` by evidence.
 
 *Proof.* ι ; α is ps by whiskering. For a generic w : ⊤ → F the point w ; ι ends in ι, so ((w ; ι) ; α) is `inv` by the clause at points. Proposition 3 at W := F gives (ι ; α) inv. Whisker with u, and use (S-conj) along the associativity cells. ∎
@@ -193,50 +207,13 @@ over its **source** copy of K. Both sides are lax commas.
 - *No circle.* The proof uses limits, cotensors, (LIFT-inv), (S-conj), (PS-fac) and (EQ-pt). It uses neither FULL, (INV-pt) nor Lemmas D^±. Proposition 1 above uses them, and nothing here uses Proposition 1.
 - *Correction.* An earlier version did k = 1 with the marked cotensor P of pseudo arrows in place of [I, Z]. That works at k = 1. At k ≥ 2 no marked version is needed: σ* itself is not fully faithful, but its pullback along a ps cell is.
 
-**What changes if the clause is dropped.**
+**No canonicity row is needed.** The former row for (EQ-pt) (row 53 of `kernel-soundness.md` §40.3, from `reviews/eq-pt-check-2026-12-22.md` §3) covered a primitive. A derived statement is glued as its derivation.
 
-| | With the clause at maps | With (EQ-pt) only |
-|---|---|---|
-| (h ; α) inv, h ending in ι | found by the judgment, by a syntactic match | by evidence, a fixed term in the evidence for α ps |
-| (INV-pt) | derived, through FULL | derived, without FULL |
-| Where the kernel assumes that points detect | the clause at maps | (EQ-pt), for maps, and cells follow |
-| FULL | two clauses in (FULL-mark) | the clause at points only |
-| Evidence layer | `can` feeds `ps` evidence to the clause | `can` feeds it to (PS-fac); one new evidence head, for (EQ-pt) |
-| Gluing | row 48 | the row for (EQ-pt) below |
-
-- *The loss* is the automatic mark. Every use of the clause that I found, in the spec and the notes, goes through (INV-pt), which is stated at evidence already (spec §3.3). So no derivation there has to change. In Rocq, a search for (INV-pt) finds only `rocq/Descent/FibTrPointwiseCC.v`, the example that shows ps is needed.
-- *Decidability is not affected.* (EQ-pt) is applied only where the evidence names it, so the mark judgment gets no new search.
-- *The other direction fails as far as I know:* the clause at maps does not give (EQ-pt), which is about 1-cells between objects and yields density.
-
-**Canonicity row** (F3; the full argument is `reviews/eq-pt-check-2026-12-22.md` §3). Mark transfer for `inv`:
-1. *Syntax.* v is `inv` by the rule, so Gv is an equivalence.
-2. *First premise on totals.* G and the totals preserve pullbacks and the **lax** cotensors by disks, so X_J → X_W is fully faithful. G need not preserve the pseudo cotensor.
-3. *Second premise.* A glued point of W̃ is a closed point w, a point x of X_W and a path s(x) ≅ [w]. Every x arises, because every point of GW is joined to a closed term. So X_J → X_W hits every point.
-4. *Conclusion.* It is an equivalence by soundness in C. The glued premises are equivalences and not towers, so F1 does not arise.
-5. *Diagrams.* At a vertex k, restrict to k/J, where k is initial, and use 1–4.
-
-The rule produces only a mark, and its transport is that of `inv`. At a closed point w, v⁻(w) is joined by an `inv` cell to the supplied lift j[w].
-
-This is easier than a row for (COLL), because no lift has to be chosen: `inv` data are unique up to contractible choice.
-
-### Comparison
-
-| | SUB narrowed to the k-cores | (COLL), k-cores derived | (EQ-pt), k-cores derived |
-|---|---|---|---|
-| Kind | former with 4 rules, schematic in k | one LIFT row | one rule concluding a mark |
-| Mark clauses | (SUB-tail), read by (OBJ-k) | the two marks of the premise | none; (FULL-mark) at maps becomes derivable |
-| k-cores | direct, for every k at once | T_k for each numeral k, with nested terms | the same as (COLL) |
-| Density, detection of equivalences | not known | yes | yes, and directly |
-| Profunctors X ⇸ Y as objects over I | K(H) and its homs only | equivalence with objects over I, maps included | the same, through (COLL) |
-| Maps into a cone, a suspension or a collage | not by this rule | yes | yes, through (COLL) |
-| Cost | the rules are already in the spec | a new object of triples in the premise | the T_k become opaque definitions, whose proofs (closure, monicity) are checked sketches |
-
-- *Strength.* (EQ-pt) and (COLL) are equivalent (Proposition 2). Each gives (D)^k, hence the k-cores T_k, at every finite k. **The converse is open:** SUB's k-cores are not known to give (D)^k. r6's equivalence is about the terms T_k, not about SUB's former, which says nothing about a mono J → W. An earlier version claimed equal strength. So replacing SUB's k-cores by (EQ-pt) may strengthen the kernel.
-- *What T_k rests on.* Closure of the k-test and monicity, which are checked sketches, and the groupoid core T_1 (§8).
-- *What has to come first.* `grpd_k` must move to its cotensor datum s : [Dᵏ, X] → [Dᵏ⁻¹, X] (`grpd-datum.md` §7.1.4). T_k(X) is an initial-model term, so it is not a legal target for an operation on an INIT sort. `groupoid-core.md` §1.28 plans this.
-- *Uniformity in k.* SUB takes the k-core of an object for all k by one schematic rule. With T_k each k has its own term. k is an external numeral in both, so this affects size only.
-- *Directed J and dependent elimination.* None of the three gives a directed J. DJ_L already is one, for cocartesian families, and the all-map form is false (`dj-over-l.md` §16.10).
-- *Worked example.* X, Y with a profunctor given by a bifibration H. With any of the rules, K(H) exists and has the right homs. To define a functor from an arbitrary Z → I into K(H) by its values on Z₀, Z₁ and the crossing arrows, one needs Z ≃ K(Z), so (COLL). With SUB alone no way to get this is known, except when Z is itself built as a collage.
+**What depends on this section.**
+- *The mark at maps* on a full sub-object is by evidence, a fixed term in the evidence for α ps. The judgment does not find it by a syntactic match, so the mark judgment gets no new search.
+- *k-cores.* (EQ-pt) gives (D)^k, hence the k-cores T_k, for each numeral k (`k-core-theorem.md`). These are terms, so the kernel without SUB has always had them. What was missing was the proof of their lifting rule.
+- *Worked example.* X, Y with a profunctor given by a bifibration H. K(H) has the right homs by §4. To define a functor from an arbitrary Z → I into K(H) by its values on Z₀, Z₁ and the crossing arrows, one uses Z ≃ K(Z), which is (COLL).
+- *Directed J.* This gives none for all maps. DJ_L already is one, for cocartesian families, and the all-map form is false (`dj-over-l.md` §16.10).
 
 ## 6. The adjoint (EXP)
 
@@ -256,7 +233,10 @@ This is easier than a row for (COLL), because no lift has to be chosen: `inv` da
 
 | Part | Status |
 |---|---|
-| (EQ-pt): soundness, canonicity row, (D)^k | checked, `reviews/eq-pt-check-2026-12-22.md` |
+| (EQ-pt): its derivation | checked twice, `reviews/eq-pt-derivation-check-first-reader-2026-12-22.md` and `reviews/eq-pt-derivation-check-a-2026-12-22.md` |
+| (EQ-pt): soundness in the models, (D)^k | checked, `reviews/eq-pt-check-2026-12-22.md` |
+| §4.1, Lemma 4 and Proposition 5 | checked, `reviews/collage-without-sub-check-2026-12-22.md` |
+| The collage of any bifibration, §4 | checked, `reviews/small-certificates-collage-tr-lift-check-2026-12-23.md` §2 |
 | §2 Step 2, §3's finite premise, Propositions 1–3 | checked, `reviews/collage-rule-check-2026-12-22.md` |
 | (EXP), §6 | unchecked |
 | The groupoid core, §8 | checked, repairs applied and read a second time |
@@ -345,7 +325,7 @@ The related statement that t′ is marked when t is needs no proof: it is the ev
 
 ### 8.4 What this changes, and what it does not
 
-- *K_A of `groupoid-core.md` §1.28 needs no new mark rule.* Its new primitive is (EQ-pt) alone. All of SUB and the clause "(FULL-mark) at maps" go.
+- *K_A of `groupoid-core.md` §1.28 needs no new mark rule,* and since (EQ-pt) is a lemma it has no new primitive at all. All of SUB and the clause "(FULL-mark) at maps" go.
 - *The marks come by evidence,* apart from those read through the object mark of Core(Y). (MIX-refl) and (MIX-iso) themselves do not become clauses of the bare judgment.
 - *No circle.* Used: (×-out), marked evaluation, the mix evidence forms conj and cut, (MIX-intro) in (SUB-uni) only, (LIFT-inv), (S-conj), (LAM-inv), (COH-inv), DESC₀ and DESC₁, (FIB-tr) and DJ-cocart_L at the closed point s. No SUB, FULL, (INV-pt) or (EQ-pt). The order is: rows and marks, Core(Y) with SUB-tail at the last gap, the datum of `grpd_1`, then the inner gaps, which use it through the target clause.
 - *At k ≥ 2 one reading loses its derivation.* (OBJ-k) at a shape input in an inner gap rested on (SUB-tail) at every gap (`grpd-datum.md` §3.3). Without SUB's k-cores it was kept as the clause (OBJ-gap) until derived. **Since derived** at every k by GT′ (`reviews/globe-test-gt-check-2026-12-22.md` §§2–3, second reading PR 2345), and (OBJ-gap) is deleted from the spec (PR 2364). The proof above does not extend, because the target clause then needs p + q ≥ k. Owner: "Derive groupoid marks from the core" (S78).
@@ -362,4 +342,4 @@ If the evidence for the first premise may be (EQ-pt) again, for the comparison o
 - *Gluing.* The argument of §5 does not carry over. Its step 4 applies soundness in C to the totals, and in C an ∞-surjective map need not be invertible. One would need the totals to be coinductively complete, or the kind of argument used for (INV-clock). Open.
 - *Does it remove the bound on k?* Not from the hypotheses as they stand. For a mono v : J → W through which every globe lifts, the generic point of the n-th comparison lifts because the globes of dimension ≤ n do. So the corecursion uses the hypothesis at every n. "Every globe lifts" is one premise for each external numeral n, and a finite certificate can use only finitely many. It would need a hypothesis that is uniform in n and closed under passing to the comparison. For the k-cores k is a numeral, and the finite form is enough.
 
-So I would keep the condition F4 and not add this form unless a use appears.
+So I would not add this form unless a use appears.

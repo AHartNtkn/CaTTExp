@@ -160,7 +160,7 @@ So (GLT), (Cyl) and Lemma B are no longer needed for truncation. For the gluing 
 
 Let b : W × D¹ → Z have `inv` arrows at the points of W, and let M → W be the pullback of Z → Z^{D¹} along the transpose of b. It is a mono, and (P) says M = W.
 
-1. **An object without points is ∅.** Let W have no map ⊤ → W. If the arrow of D¹ is `inv`, every object is a groupoid, and Lemma M at S = ∅ applies. Otherwise let F := Full(⊤; the arrow of D¹ is `inv`). By (FULL-mark) F has no points. F → ⊤ is a mono, so F is `grpd_1`, and Lemma M at S = ∅ gives F = ∅. By (FULL-uni), whose premise is vacuous, W → ⊤ factors through F. So W = ∅.
+1. **An object without points is ∅.** Let W have no map ⊤ → W. If the arrow of D¹ is `inv`, every object is a groupoid, and Lemma M at S = ∅ applies. Otherwise let e : 0 ⇒ 1 be the arrow of D¹, a cell between points ⊤ → ⟦D¹⟧, and F := Full(⊤; y. (y ; e) inv), whose body mentions its point as FULL-form requires (ledger S93). A point p of F gives (p ; e) inv by (FULL-mark), and p ≅ 1_⊤, so e would be `inv` by (S-conj). So F has no points. F → ⊤ is a mono, so F is `grpd_1`, and Lemma M at S = ∅ gives F = ∅. By (FULL-uni), whose premise is vacuous, W → ⊤ factors through F. So W = ∅.
 2. **M meets everything.** If X → W has X ×_W M = ∅, then X has no points, since every point of W lies in M. So X = ∅ by 1.
 3. **M is full in W.** Let c : X ⊗ Dᵏ → W, k ≥ 1, send X ⊗ ∂Dᵏ into M. Transposing X, the map (X ⊗ Dᵏ) × D¹ → Z restricted along X ⊗ (Dᵏ × D¹) is a natural transformation in an object of Cat_ω, with `inv` components at the vertices of Dᵏ. So it is `inv`, and c factors through M.
 

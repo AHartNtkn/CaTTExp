@@ -2,51 +2,74 @@
 
 ## Setting
 
-**Pasting contexts.** A *globular pasting context* P is a finite globular set presented as a context x₁ : A₁, …, x_m : A_m of a globular type theory, built by the usual rules (Finster–Mimram, *A type-theoretical definition of weak ω-categories*, LICS 2017, §3):
-- one object;
-- then repeatedly adding a pair y : u → v, f : u' ⇒ y, where u' is the current *target* cell and v is a parallel cell of the right dimension.
+**Pasting contexts.** Contexts are lists x₁ : A₁, …, x_m : A_m in the globular type theory of Finster–Mimram (*A type-theoretical definition of weak ω-categories*, LICS 2017, §3).
+- Types are ⋆ or s →_A t, with s, t terms of type A.
+- The *dimension* of a variable is the depth of its type.
 
-Equivalently, P is the globular set of a Batanin tree. Write ∂x for the pair (source, target) of a variable x, and write x ≺ y when x is an iterated face of y. A variable is *locally maximal* when it is the face of no other variable.
+A *pasting context* is a context Γ with Γ ⊢ps x : ⋆ for some x, by the rules of that paper:
+- (start) x : ⋆ ⊢ps x : ⋆;
+- (extend) if Γ ⊢ps t : A, then Γ, y : A, f : t →_A y ⊢ps f : t →_A y, with y and f fresh;
+- (step down) if Γ ⊢ps f : t →_A y, then Γ ⊢ps y : A.
 
-**Words.** Fix the signature with these heads:
-- binary composites comp^d_k of two d-cells along their common k-boundary, for 0 ≤ k < d;
-- identities id^d of a (d−1)-cell, d ≥ 1.
+Informally, one starts from an object and repeatedly either adds a new cell parallel to the current cell together with a cell from the current cell to it, or replaces the current cell by its target. Pasting contexts are the globular sets of Batanin trees. In a pasting context every face of a variable is a variable. Write x ≺ y when x is an iterated face of y.
 
-Every head **displays all boundaries** of its arguments as further arguments, as in CaTT with full substitutions. For example, comp¹₀(a, b, c, f, g) displays the objects a, b, c with f : a → b and g : b → c. A *word* over P is a well-typed term built from the variables of P and these heads. It is *full* when every variable of P occurs in it.
+**Words.** The heads are:
+- for every k ≥ 0 and all d, e > k, a binary composite comp^{d,e}_k(a, b) of a d-cell a and an e-cell b with the k-target of a equal to the k-source of b, of dimension max(d, e). When d ≠ e this is a whiskering.
+- for every d ≥ 1, an identity id^d(t) on a (d − 1)-cell t.
 
-Each word w has an image [w] in the free strict ω-category 𝔉(P) on P. Write w ≈ w′ when [w] = [w′]. Equivalently, w and w′ are related by associativity, unit and interchange laws, read as rewrite steps between words.
+Every head **displays all faces of its arguments as further arguments**, in every dimension, as in CaTT with full substitutions. For example, comp^{1,1}_0(a, b, c, f, g) displays the objects a, b, c, with f : a → b and g : b → c. A *word* over P is a well-typed term built from the variables of P and these heads. Well-typed means that every displayed argument is literally the corresponding face of the argument it belongs to. A word is *full* when every variable of P occurs in it.
 
-**Unifiers.** Treat words as first-order terms, with the variables of P as unification variables and the heads, with their displayed arguments, as function symbols. A *unifier* of w and w′ is a substitution π with w[π] = w′[π] **literally**. Robinson's algorithm gives a most general unifier (mgu) when one exists.
+**Semantics.** Each word w over a pasting context P has an image [w] in the free strict ω-category 𝔉(P) on P.
 
-**Pruning** (Finster–Rice–Vicary, *A type theory for strictly unital ∞-categories*, LICS 2022, §4 "pruning"; Rice, PhD thesis, Cambridge 2024). Let x : u → v be locally maximal in a pasting context P, with u and v of dimension d − 1. The pruned context P//x deletes x and v, and replaces v by u in the types of later variables. The *pruning substitution* P → P//x sends x to the identity on u, sends v to u, and is the identity elsewhere.
+**Degenerate terms (syntactic).** A raw term is *degenerate* if:
+- its head is id; or
+- its head is a composite whose two non-displayed arguments are degenerate; or
+- its head is a whiskering whose argument of higher dimension is degenerate.
 
-**Known:** P//x is again a pasting context.
+Over a pasting context, a degenerate word has an identity image. This definition makes sense over any context.
 
-Iterating along a set C of variables that is closed upward under ≺, always pruning a ≺-maximal element first, gives P//C and a pruning substitution p_C. The result is a pasting context.
+**Unification.** Treat raw terms as first-order terms. The variables of P are the unification variables. The heads, together with their displayed arguments, are the function symbols.
+- A *unifier* of w and w′ is a map π from the variables of P to raw terms with w[π] = w′[π] **literally**.
+- Robinson's algorithm gives a most general unifier (mgu) when a unifier exists. It is unique up to renaming.
+- The *target* of an mgu π is the list of variables x with π(x) = x, each with its type substituted by π.
 
-## What is known about the question
+Whether this target is a well-formed context, i.e. whether π is a well-typed substitution, is part of what is asked.
 
-- **Dimension 1** is proved. Let w ≈ w′ be full 1-dimensional words over a chain of arrows, and let π be any unifier. Every arrow variable met at a disagreement goes to a term whose normal form is empty, and objects are identified only across such arrows. The proof is a list argument on the normal form, which is the duplicate-free list of arrows. It also shows that π equals a pruning substitution up to renaming.
-- **Top dimension.** Let n = dim P, and let w ≈ w′ be full words of dimension n. Every n-dimensional variable met at a disagreement goes to a term with empty n-dimensional content, by the same list argument on the list of n-cells. The argument is machine-checked for an arbitrary first-order signature with a designated set of "content" argument positions.
-- **Lower-dimensional variables in whiskering positions** are covered by the same argument whenever some n-cell that survives lies below that position, applied to that n-cell's decoration path.
-- **Not covered:** variables in identity arguments, in displayed boundary slots, and in whiskering words all of whose n-cells below are collapsed. There no surviving content records the position.
-- **Tests, dimension 2.** Every well-typed word was enumerated up to size 20–34 over seven pasting contexts:
-  - a 2-disk with whiskers on one or both sides;
-  - vertical chains of two and three 2-cells;
-  - two 2-cells side by side.
+**Pruning.** Finster–Reutter–Rice–Vicary, *A type theory for strictly unital ∞-categories* (LICS 2022; arXiv:2007.08307, §2.2 and Lemma 11, as we read it), define an operation P//x for a locally maximal variable x : u → v of a pasting context P. It deletes x and v, and replaces v by u in the types of later variables. They show that P//x is again a pasting context.
 
-  This gives about 1,200 unifiable ≈-pairs, with no failure of (a)–(c) below.
-- **The unmoved variables need not form a sub-context.** Take the vertical chain α : f ⇒ f₂, β : f₂ ⇒ f₃, γ : f₃ ⇒ h. The words (α ∘ 1_{f₂}) ∘ (β ∘ γ) and (α ∘ β) ∘ (1_{f₃} ∘ γ) unify by β ↦ 1, which identifies f₂ and f₃. Either orientation leaves a surviving 2-cell with a moved face. So the right target is P//C, not a sub-context of P.
+For a set C of variables, let ~_C be the equivalence relation on the variables outside C generated by u ~ v for z : u → v in C with u, v ∉ C. Suppose C is
+- closed upward (x ∈ C and x ≺ y imply y ∈ C), and
+- such that for z : u → v in C of dimension ≥ 2, u ∈ C iff v ∈ C.
+
+Then put **P//C** := the variables of P outside C, modulo ~_C, with the induced types. Let p_C send each variable outside C to its class, and each z ∈ C to the identity on the class of its source.
+
+## What is known
+
+- **Dimension 1.** Let P be a chain of arrows, w ≈ w′ full words of dimension 1, and π their mgu. Then every arrow variable that π moves goes to a degenerate word, and π identifies objects only across such arrows. The proof is by comparing the duplicate-free lists of arrows in the images.
+  - So the target of π is P//C, and [π(x)] = [p_C(x)] for every x.
+  - π itself need not equal p_C. For P = (a, b, f : a → b), w = comp(f, comp(1_b, 1_b)) and w′ = comp(comp(1_a, 1_a), f), the mgu is b ↦ a and f ↦ comp(1_a, 1_a).
+- **Top dimension.** Let n = dim P and w, w′ full words of dimension n with [w] = [w′]. The same list argument applies to the n-cells, and every n-dimensional variable that the mgu moves goes to a term whose image has no n-cell. The argument does not cover lower-dimensional variables that sit in identity arguments or displayed faces, or in whiskerings all of whose n-cells are collapsed.
+- **Tests.** We searched exhaustively in dimension 2, over twelve small pasting contexts with words up to a fixed size, using composites of 1-cells, vertical composites, whiskerings by 1-cells and identities. Over 1,200 unifiable pairs were found. In every one:
+  - each moved variable was degenerate or sent to a variable;
+  - C was closed upward;
+  - the target was a pasting context.
+
+  Horizontal composites of two 2-cells were not enumerated.
+- **The unmoved variables need not be closed under faces.** Take the vertical chain α : f ⇒ f₂, β : f₂ ⇒ f₃, γ : f₃ ⇒ h. The words (α ∗ 1_{f₂}) ∗ (β ∗ γ) and (α ∗ β) ∗ (1_{f₃} ∗ γ) unify by β ↦ 1 and f₃ ↦ f₂. So the target is P//C and not a sub-context of P.
 
 ## Questions
 
-**Q1 (main).** Let P be a globular pasting context of any dimension n. Let w ≈ w′ be full n-dimensional words over P that have a unifier, and let π be their mgu. Let C be the set of variables x such that [π(x)] is an identity cell. Prove that:
-- (a) every variable moved by π is in C, or is sent to a variable;
-- (b) C is closed upward: if x ∈ C and x ≺ y, then y ∈ C;
-- (c) the identifications of variables made by π are exactly those generated by u ~ v for x : u → v in C.
+For each question, an answer is either a proof or an explicit counterexample (P, w, w′).
 
-Conclude that π equals the pruning substitution p_C up to a renaming of variables, so its target context P//C is a pasting context. Or give a counterexample to (a), (b) or (c).
+**Q1 (main).** Let P be a pasting context of any dimension. Let w, w′ be full words over P, of any dimension, with [w] = [w′], and suppose they have a unifier. Let π be their mgu, and C the set of variables x with π(x) degenerate. Prove that:
+- (a) every variable moved by π is in C or is sent to a variable;
+- (b) C is closed upward, and for z : u → v in C of dimension ≥ 2, u ∈ C iff v ∈ C;
+- (c) for distinct variables x, y outside C, π(x) = π(y) iff x ~_C y.
 
-**Q2 (fallback).** If Q1 fails as stated, is the target context of π, consisting of the unmoved variables with their types substituted by π, always a globular pasting context?
+Conclude that π is well typed, that its target is P//C up to renaming, that P//C is a pasting context, and that [π(x)] = [p_C(x)] in 𝔉(P//C) for every x.
 
-**Q3 (fallback).** Prove Q1 for n = 2, for the heads comp²₁ (vertical), comp²₀ (horizontal), the two whiskerings, comp¹₀ and identities.
+**Q2 (fallback).** In the setting of Q1, is the target of π always a pasting context?
+
+**Q2′ (weakest form).** In the setting of Q1, does every unifier σ of w and w′ factor through some unifier whose target is a pasting context? Equivalently: is the target of π isomorphic to a sub-context of a pasting context, closed under faces? A counterexample is a pair (w, w′) and a unifier σ such that σ factors through no unifier whose target is a pasting context.
+
+**Q3 (fallback).** Prove Q1 when dim P = 2.

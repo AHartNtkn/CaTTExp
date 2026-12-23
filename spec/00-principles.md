@@ -20,15 +20,16 @@ Every model, 𝒦 included, stays **external**: a model is what the judgments ar
 
 ## 0.2 No universes
 
-There is no type of types, no type of small ω-categories, and no rule that turns a judgment into a term. ⋆ is a sort, not a universe: nothing has type "the collection of objects".
+There is no type of types, no type of small ω-categories, and no term that classifies the judgments of a class. ⋆ is a sort, not a universe: nothing has type "the collection of objects".
 
 What this excludes:
 - any object or term that classifies objects, families of objects or presented structures. "The ω-category of ω-categories" is never an object of the theory, and its structure appears only through rules about 𝒦 (limits, free objects, the closed structure);
-- any rule that reflects a judgment into a term, including ⋆ itself or Γ ⊢ C : ⋆.
+- any rule that reflects a class of judgments into a term ranging over them, including ⋆ itself or Γ ⊢ C : ⋆.
 
 What it does not exclude:
 - **Binding formers in Lawvere's style** (§0.1). A rule may bind an object variable in a premise and form an object or a cell from it. Examples are an end ∫_X F(X, X) or a System F-style ∀X. T(X).
-- Such a rule must state its universal property as the existence of cells (§0.3), and it must not make ⋆ or a judgment into a term.
+- Such a rule must state its universal property as the existence of cells (§0.3), and it must not make ⋆ into a term.
+- **One judgment about fixed terms may become an object.** FULL does this: Full(⊤; x. (x ; t) inv) is an object with a point exactly when t is `inv` (chapter 6, §6.8). It is one statement about fixed terms, not an object that classifies statements, so it is not a universe.
 - A binder of this kind ranges over the sort ⋆, as a context variable does. It needs no type of objects, so it is not a universe.
 - The kernel has two such formers for objects. The main one is BREP (chapter 9, §9.3), representability with a bound context. The other is FULL (chapter 6, §6.8), the full sub-object on the points where a term has given marks (FULL-inv is its `inv` case), which binds one point variable. The groupoid core is not a former: it is a limit term with derived rules (chapter 6, §6.9). BREP's object ∀Δ.Φ has as maps in the Φ-shaped cones that are definable over a bound model of a positive context Δ. With Δ empty it is the limit rule of chapter 6. With Φ = X it is the initial model μΔ, read impredicatively as ∀Δ. X with naturality, and INIT's formers are derived from it. It is sound in 𝒦 for its class of contexts. The dual, final models of copositive contexts, is unsound in general and is not a rule.
 
@@ -39,7 +40,7 @@ What it does not exclude:
 ## 0.3 Universal properties are witnessed by cells
 
 The kernel has **no definitional equality** beyond syntactic identity of terms after substitution, as in CaTT. In particular:
-- no β or η rules for any type former or term former;
+- no β or η rules for any type former or term former. The one exception is a projection of a scheme's evidence, which becomes the evidence's own cell when explicit evidence is substituted for a marked variable (chapter 3, §3.9; ledger S92);
 - no computation rules for limits, free objects, internal homs or tensors;
 - a law of the strict theory used to decide a side condition (chapter 2) never becomes a definitional equality. That theory is a decision device for a combinatorial test on pasting contexts, not a model, and its laws only make certain cells derivable.
 
@@ -77,7 +78,7 @@ Specialisation happens only for a concrete, recorded reason. The exceptions are 
 ## 0.5 The kernel and the surface are kept apart
 
 The **kernel** is an explicit, decidable system. It has:
-- no defaults (every mark, every bracketing is written out);
+- no defaults (every mark, every bracketing is written out). The fillers of computed shapes are written out too, as filler tables checked by (FIL) (§5.4.2). The only bracketing fixed by a rule is the leg formula of §5.4.1;
 - no implicit arguments, no notation, no overloading, no computation rules;
 - a checker that decides every judgment. That checker is the system's trusted base (below).
 
@@ -95,8 +96,8 @@ The **surface** is the language a person writes.
 - It cannot change what is derivable, because nothing it produces is accepted until the kernel checker has checked it (below).
 
 **Trust comes from the kernel checker (the de Bruijn criterion).** Every accepted judgment is accepted by one small checker that decides the kernel's rules on the kernel term it is given (`notes/trust-policy.md`, ledger S62).
-- *The trusted base is the checker.* Its soundness and completeness for the kernel's rules are proved in Agda (ledger S3). No optimisation that rests on a further theorem is built in. A derived rule is not implemented: it is a term that a producer writes and the checker checks. The derivable rules that the kernel still has, and what removes each, are listed in `notes/kernel-shortcuts.md`.
-- *Everything that writes kernel terms is an untrusted producer,* in the sense of proof-carrying code: the elaborator, the coherence inserter, mark inference, tactics, the relative-coherence generator, the cone and cylinder generators. Their output is checked by the kernel checker before anything depends on it. A bug in a producer can only produce a rejected term.
+- *The trusted base is the checker,* with the programs its rules call: the cone and cylinder algorithms of chapter 5 where a rule's type mentions their output, and the duality D for the rules at variance v = − (chapter 9, §9.2). No checker covers the whole kernel yet. The table in `kernel-summary.md` §10 says which rules have an implementation. Soundness and completeness are proved for the core (ledger S3) and for the formers in the Rocq table. No optimisation that rests on a further theorem is built in. A derived rule is not implemented: it is a term that a producer writes and the checker checks. The derivable rules that the kernel still has, and what removes each, are listed in `notes/kernel-shortcuts.md`.
+- *Everything that writes kernel terms is an untrusted producer,* in the sense of proof-carrying code: the elaborator, the coherence inserter, mark inference, tactics, the relative-coherence generator, and the cone and cylinder generators where their output is a term the checker reads. Their output is checked by the kernel checker before anything depends on it. A bug in a producer can only produce a rejected term.
 - *Formal proofs about producers are a confidence tool, not the trust base.* A proof that a producer returns well-typed terms, or that a surface feature is conservative, finds bugs and documents the algorithm. It is not required before the producer is used, and the producer's output is checked whether or not such a proof exists.
 - *Sharing is part of the kernel's input, not a definitional equality.* The checker reads terms as hash-consed tables: each node is a variable or an operation symbol applied to earlier nodes, and a named definition is a named node. A node denotes its unfolded tree, judgments are about unfolded terms, and identity of terms is syntactic identity of the unfolded trees, decided on node ids without unfolding (§0.3 is unchanged: there is no conversion rule). Each node is typed once (`notes/dag-certificates.md`, `Dag.Sound`). So re-checking never expands a tree; the cost that made unshared re-checking slow (the Horiz3 answer: 2.6·10¹¹ tree nodes, 0.74M distinct) does not arise.
 - *Certificates for existential judgments.* Where the checker would search (reachability in the side condition, invertibility by evidence, chapter 3, §3.7), a producer may attach a witness that the checker verifies step by step. Universal parts (rejections) are decided by the checker itself.

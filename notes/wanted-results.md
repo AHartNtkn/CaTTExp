@@ -41,7 +41,7 @@ In the cases I looked at, the second proof is the first one written with b : G �
 | (INV-pt): a pseudo cell between maps W → Z that is invertible at every object | it is invertible after restriction to Core(W) | (obj), §2 |
 | (T-hom-pt): C is an n-category if its homs are (n−1)-categories | the homs over Core(C) × Core(C) | (obj), and transport in both directions |
 
-*Limits of this.* The rewriting from the left column to the right is done by the user, or by the surface. It is not automatic in one case: a construction at b that uses functions *out of* an object depending on b (§4). There is also one use inside the kernel's own theory for which I have no version with families: moving an invertible cell past a groupoid on its right (§5).
+*Limits of this.* The rewriting from the left column to the right is done by the user, or by the surface. It is not automatic in one case: a construction at b that uses functions *out of* an object depending on b (§4). There is also one use inside the kernel's own theory for which I have no version with families: moving an invertible cell past a groupoid on its right (§5.1).
 
 ## 2. Objects and all arrows determine an ω-category
 
@@ -113,7 +113,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | ℕ is a groupoid | recursion gives ℕ → Core(ℕ), with composite 1 on ℕ | **C** only |
 | ℕ, ℤ, Bool are sets | 0 ≠ 1 | **T**: descent over ⊤ ⊔ ⊤. In posets ⊤ ⊔ ⊤ is ⊤, so limits and colimits alone do not give it |
 | Limits of n-categories are n-categories; homs lower the level | | Yes |
-| Functions into a set form a set | sequences ℕ → ℚ | Yes for A\C and for ×, since the new cells stay in the last slot. For C/A see §5 |
+| Functions into a set form a set | sequences ℕ → ℚ | Yes for A\C and for ×, since the new cells stay in the last slot. For C/A see §5.1 |
 | An object is an n-category if its homs are (n−1)-categories | ⟦D¹⟧ is a category | for a groupoid, Yes. In general **O** and **T**, both directions |
 | Pasting diagrams of dimension n are n-categories; a free category on a graph is a category | | **T**, and the row above |
 | The (∞,k)-core for k ≥ 2 | the (∞,1)-part of an ω-category | **O** and **T** |
@@ -155,11 +155,34 @@ It is a universal property: maps W → Π over G are maps W ×_G A → C over G.
 | Is (T-hom-pt) needed? | The version with families is. Step 1 of its proof (`rule-replacements.md` B.3), the one that used (G-abs), becomes the premise. Lemmas D⁺ and D⁻ (B.2 there) already assume an inverse over Core(W), and the point test in their step 1 becomes Proposition 2 above |
 | What must the new transport do? | Give the rows marked T: gluing over a finite colimit, transport in both directions, homs of ΣY and of a graph. If it also glues over a lax arrow, try to derive (obj) |
 
-**One use of points that I could not rewrite.** Let U be a groupoid. For U on the left, the comparison U ⊗ D¹ → U × D¹ is invertible by the present rules. For U on the right, D¹ ⊗ U → D¹ × U, the known proof looks at one point of U and then uses Lemma GM. It is wanted for this: functors into a groupoid form a groupoid also for the other function object, C/A. It is true in the model of `without-fibration-types.md` §3, so it may follow from transport. If it does not, it is a statement about all groupoids and can be one operation.
+### 5.1 The one use of points that is left
+
+Let U be a groupoid. For U on the left, the comparison U ⊗ W → U × W is invertible by the present rules. For U on the right, the known proof (Lemma A1 of `reviews/components-test-check-2026-12-23.md` §3) looks at one point of a groupoid and then uses Lemma GM. The version with families does not help here: the family stands on the wrong side of D¹, and moving it across is the claim itself.
+
+*What it is wanted for.* Functors into a groupoid form a groupoid also for the other function object, C/A. More generally, a cell into a groupoid is invertible in every slot, and not only in the last one.
+
+**One operation is enough.**
+```
+(cen)   arity:   W, K : ⋆,  the grpd_1 data of K
+        type:    Inv( κ : W ⊗ K → W × K )
+```
+In words: a groupoid on the right has no direction to interchange with.
+
+> **Proposition 3.** Given (cen), every cell (X, ⟦Dʲ⟧, Y ▸ C) into a groupoid C is invertible, for j ≥ 1. Conversely, this gives (cen).
+
+*Proof.* X\C is a groupoid, so take X = ⊤. Let G := ⟦Dʲ⟧\C, with evaluation e : (⟦Dʲ⟧, G ▸ C). An arrow of G is a cell (⟦Dʲ⟧, V, ⟦D¹⟧ ▸ C) in the last slot, so G is a groupoid.
+1. By (cen) at K := G, e comes from a map e′ : ⟦Dʲ⟧ × G → C.
+2. Swap the factors and restrict to (G, ⟦Dʲ⟧ ▸ C). This is a cell in the last slot, so it is invertible, and it is joined to the degenerate cell on its source face.
+3. Maps out of a product are determined by their restriction along κ, so e′ is joined to a map that forgets the top cell of ⟦Dʲ⟧. Hence so is e.
+4. So the identity of G factors through the degenerate cells, and so does every Y → G. By (S-conj) every cell (⟦Dʲ⟧, Y ▸ C) is invertible.
+
+The converse is the source clause of spec §8.1, whose factor on the side of K is then invertible. ∎
+
+(cen) is true in the reference model and in the model of `without-fibration-types.md` §3. So it may follow from the new descent. In a model the reason is that a groupoid is glued from its points. I have no derivation. No row of §3 needs it, except function objects on the other side.
 
 ## 6. What to check
 
-1. Propositions 1 and 2, and that Img(ι) → W is a legal signature.
+1. Propositions 1 to 3, and that Img(ι) → W is a legal signature.
 2. The rows marked Yes that are not in a vignette: limits and homs of n-categories, functions into a set, and "ℕ is a groupoid" from C.
 3. The claim of §0.1 is a survey and not a theorem. A wanted result that is missing here, and that needs a point, would refute it.
 
@@ -167,6 +190,6 @@ It is a universal property: maps W → Π over G are maps W ×_G A → C over G.
 |---|---|
 | (obj) from the new transport and descent | "Settle the kernel mark judgment", with this thread |
 | C, from less than descent (O2) | "Check the strict inner interchange proof" |
-| D¹ ⊗ U ≃ D¹ × U for a groupoid U without points | this thread |
+| (cen) from the new descent | this thread, once there is a form of descent |
 | F as a shape of cone for BREP | "Extend classifiers and fibration colimits" |
 | An independent check of this note | to be asked from the coordinator |

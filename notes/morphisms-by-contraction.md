@@ -2,7 +2,7 @@
 
 *2026-12-23, "Make the kernel uniform in CaTT style". Question of "Prove SUB's binder laws", from the Rocq port: the clause for h_u at a composite needs a chain of coherences in dimension ≥ 2, so a naturality engine in the trusted text. Can h_u be nat_u(h) in every case? Argument level. §§1–5 are **read** (`reviews/morphisms-by-contraction-check-2026-12-23.md`; decidability: `decidability-new-kernel.md` §4.8) and on the sheet. §7 is read too (`reviews/multimap-structures-contraction-check-2026-12-23.md`, with its addition U1: outside the two lines (unit) is stated at f = 1 only) and on the sheet. Soundness: `reviews/morphisms-by-contraction-soundness-2026-12-23.md`.*
 
-*A second reading of §§0–5 (`reviews/morphisms-by-contraction-reading-2026-12-23.md`) agrees. Its addition P1, composition of morphisms, is §8, written by "Settle the kernel mark judgment", argument level, unread.*
+*A second reading of §§0–5 (`reviews/morphisms-by-contraction-reading-2026-12-23.md`) agrees. Its addition P1, composition of morphisms, is §8, written by "Settle the kernel mark judgment", argument level, read (`reviews/morphisms-composition-check-2026-12-23.md`).*
 
 ## 0. Answer
 
@@ -99,23 +99,21 @@ In 2 and 3 the ends of an entry r : u → v are u and v at the curried structure
 
 ## 8. Composition of morphisms
 
-*Added by "Settle the kernel mark judgment" (P1 of `reviews/morphisms-by-contraction-reading-2026-12-23.md`). Argument level, unread.*
+*Added by "Settle the kernel mark judgment" (P1 of `reviews/morphisms-by-contraction-reading-2026-12-23.md`). Argument level, read and holds (`reviews/morphisms-composition-check-2026-12-23.md`, with its precisions O-1 to O-5 written in by the reader).*
 
 The sheet uses composites of morphisms in three places: "nat_c(f ; h) is the composite of nat_c(f) and nat_c(h)" (§11, Determination), "Change of structure" ([σ] ; h ≡ [τ]), and Lemma U (`ad-hoc-primitives.md` §2.3). With the type of §2, composition is not a definition by a program on terms. It is proved together with two statements about the rule.
 
 **Two tools.** Both are instances of the rule.
 - *Determination up to moves.* Let t : a → b and t′ : a′ → b′ be cells over Δ^τ, with cells k_a : a ≡ a′ and k_b : b ≡ b′ over Δ^τ. If mv(t; k_a, k_b) ≡ t′ at g = 1_τ, then mv(t; k_a, k_b) ≡ t′ at every g. This is the rule at the type mv(t; k_a, k_b) ≡ t′, whose ends are any terms (§2).
-- *Moving along a cell of morphisms.* For a cell ℓ : f ≡ f′ of morphisms σ → τ and p : C[σ, 1_σ], p⟨f′⟩ ≡ mv_ℓ(p⟨f⟩). Here mv_ℓ moves along the cells of the ends of C that ℓ gives. This is (coh′). The statement holds at (f, refl), and the list (f′, ℓ) is made of pairs (y, c : w ≡ y). So it holds at every point of the list, by the remark in Lemma U (`ad-hoc-primitives.md` §2.3, step 2).
+- *Moving along a cell of morphisms.* For a cell ℓ : f ≡ f′ of morphisms σ → τ and p : C[σ, 1_σ], p⟨f′⟩ ≡ mv_ℓ(p⟨f⟩). Here mv_ℓ is transport along ℓ by (coh′) in the type C[τ, –]. It moves the ends of C, and also the target if that mentions h. The statement holds at (f, refl), and the list (f′, ℓ) is made of pairs (y, c : w ≡ y). So it holds at every point of the list, by the remark in Lemma U (`ad-hoc-primitives.md` §2.3, step 2).
 
 **The statement.** Let f : σ → τ and g : τ → ρ, with σ and τ in the context and (ρ, g) generic over Δ^τ. By induction on the entries of Δ, for each prefix Δ_{≤e}:
 - **(a)** f ; g is a morphism, with (f ; g)_X := f_X ; g_X at a carrier.
-- **(b)** p⟨f ; g⟩ ≡ mv((p⟨f⟩)′⟨g⟩) for every C over Δ_{<e}^σ and p : C[σ, 1_σ]. The outer ⟨g⟩ is the rule over Δ_{<e}^τ at the type C_f[ρ, g] := C[ρ, f ; g]. At g = 1_τ its type is C[τ, f ; 1_τ], so (p⟨f⟩)′ is p⟨f⟩ moved there along ℓ : f ≡ f ; 1_τ, which is (c′) below.
+- **(b)** p⟨f ; g⟩ ≡ (p⟨f⟩)′⟨g⟩ for every C over Δ_{<e}^σ and p : C[σ, 1_σ]. The outer ⟨g⟩ is the rule over Δ_{<e}^τ at the type C_f[ρ, g] := C[ρ, f ; g]. At g = 1_τ its type is C[τ, f ; 1_τ], so (p⟨f⟩)′ is p⟨f⟩ moved there along ℓ : f ≡ f ; 1_τ, which is (c′) below.
 - **(c)** S(f ; g) ≡ S(f) ; S(g) for every covariant S, and **(c′)** f ; 1_τ ≡ f, as morphisms on Δ_{≤e}.
 
 *Proof.*
-1. *(c) and (c′) on the prefix.*
-   - Take (c′) first. At a carrier it is f_X ; 1 ≡ f_X. At e it compares (f ; 1)_e with f_e after the move along (c′) on the prefix. (f ; 1)_e is the chain of step 3 at g = 1_τ, and each of its steps is ≡ to a coherence there, by (nat-β) and by (b) and (c) at g = 1_τ. So (f ; 1)_e is f_e up to coherences.
-   - Now (c). S(f ; g) and S(f) ; S(g) are terms of type (S(A) ▸ S(C)) over Δ^τ. At g = 1_τ, S(f ; 1_τ) ≡ S(f) by moving along (c′), and S(f) ; S(1_τ) ≡ S(f) by (nat-β). Determination over Δ^τ gives (c).
+1. *(c) on the prefix.* S(f ; g) and S(f) ; S(g) are terms of type (S(A) ▸ S(C)) over Δ_{<e}^τ. At g = 1_τ, S(f ; 1_τ) ≡ S(f) by moving along (c′), and S(f) ; S(1_τ) ≡ S(f) by (nat-β). Determination gives (c). By (nat-β) the cell (c) at g = 1_τ is this chosen one.
 2. *(b) on the prefix.* Both sides are terms of type C_f over Δ_{<e}^τ. At g = 1_τ, (p⟨f⟩)′⟨1_τ⟩ ≡ (p⟨f⟩)′ by (nat-β). And p⟨f ; 1_τ⟩ ≡ (p⟨f⟩)′ by moving along the cell (c′). Determination over Δ^τ gives (b).
 3. *(a) at e.* (f ; g)_e must have the type (S⃗(1) ; σ_e)⟨f ; g⟩ ≡ S⃗(f ; g) ; ρ_e. It is the chain
    ```
@@ -125,9 +123,10 @@ The sheet uses composites of morphisms in three places: "nat_c(f ; h) is the com
                         ≡  mv( S⃗(f) ; S⃗(g) ; ρ_e )              g_e
                         ≡  S⃗(f ; g) ; ρ_e                       (c) on Δ_{<e}
    ```
-   In the third step both sides are cells over Δ_{<e}^τ. At g = 1_τ, both are S⃗(f) ; τ_e moved by coherences, by (nat-β). ∎
+   In the third step both sides are cells over Δ_{<e}^τ. At g = 1_τ, both are S⃗(f) ; τ_e moved by coherences, by (nat-β). This uses that (c) at 1_τ is the cell chosen in step 1.
+4. *(c′) at e.* At a carrier it is f_X ; 1 ≡ f_X. At an entry it compares the chain of step 3 at g = 1_τ with f_e, moved along (c′) on the prefix. There lines 1, 3, 4 and 5 are the cells given by (nat-β), and line 2 is f_e. (nat-β) is natural in the term, by contraction. So the chain is f_e so moved. ∎
 
-Every step uses the statements only for the entries before e, so the induction is well founded. As in §2, it recurses on the length of Δ, never on the terms u, v, S or T.
+Steps 1 to 3 use the statements only for the entries before e, and step 4 also uses (a) at e, so the induction is well founded. After the last entry, steps 1 and 2 are done once more and give (b) and (c) over the whole of Δ. As in §2, it recurses on the length of Δ, never on the terms u, v, S or T.
 
 **Cell entries with composite ends.** This is the case that the old program handled with h_u, and the case that started the note. Let r : u → v be a cell entry, with u and v composites of earlier entries, of terms over Γ, and of coherences. At a cell entry the chain of step 3 reads as follows. Its terms are cells between cells:
 - the left end is (S⃗(1) ; σ_r)⟨f ; g⟩, from S⃗(f ; g) ; u[ρ] to S⃗(f ; g) ; v[ρ];
@@ -139,12 +138,12 @@ So **u and v occur only as the substituted terms u[ρ] and v[ρ]**. The chain ne
 *Example, dimension 2.* Take Δ = (X, f₀, g₀ : X → X, r : f₀ ; g₀ → g₀ ; f₀), as in §2. The old type of (f ; g)_r pasted h_{f₀ ; g₀}(f ; g), itself a pasting of four cells with an interchange, against h_{g₀ ; f₀}(f ; g). The chain above has five steps, none of which depends on the form of f₀ ; g₀. Steps 1 and 5 are about S⃗ = X, where S(f ; g) = f_X ; g_X syntactically, so (c) is a unit there.
 
 **Consequences.**
-- *nat_c(f ; h) is the composite of nat_c(f) and nat_c(h).* This is (b) at C := (c[σ] ; T(h) ≡ S⃗(h) ; c[τ]). The old proof applies unchanged: fix f, vary h, and the two cells agree at 1_σ.
+- *nat_c(f ; h) is the composite of nat_c(f) and nat_c(h).* The old proof applies unchanged, with (c) for S⃗ and T: fix f : σ → τ, vary h out of τ, and the two cells agree at h = 1_τ.
 - *Change of structure.* [σ] ; h is a morphism by (a), so the uniqueness of morphisms out of υ (first) gives [σ] ; h ≡ [τ]. The case of last structures is the same.
 - *Lemma U.* Its cells k(h) : h ≡ [σ] and their composites are cells between morphisms. They are moved by the second tool, and composed by (a) and (c′).
 
 
-## 8. (unit) by contraction [in the spec; the same form was found independently by "Ask researchers for the smallest kernel"; ledger S117]
+## 9. (unit) by contraction [in the spec; the same form was found independently by "Ask researchers for the smallest kernel"; ledger S117]
 
 *The defect* (`reviews/kernel-summary-newcomer-reading-2026-12-23.md` §2). [υ] ≡ 1_υ is a cell between two morphisms. At a carrier it is [υ]_X ≡ 1. At another entry e the cells [υ]_e and (1_υ)_e have different ends, so a cell between morphisms has to be defined first, by recursion on Δ. If only the carriers are stated, the cell there may be the right one followed by a loop, and nothing decides which.
 

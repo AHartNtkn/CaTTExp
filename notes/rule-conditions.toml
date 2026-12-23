@@ -546,7 +546,7 @@ conditions = [
 
 [[rule]]
 name = "universal"
-read = "7ed43e12eb8e"
+read = "bae9050a64cf"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 2.** P(t) → E is invertible."
 conditions = [
@@ -565,7 +565,7 @@ conditions = [
 
 [[rule]]
 name = "glue-tr"
-read = "0b18c4f795de"
+read = "93bc46ce5907"
 proof = "notes/descent-one-rule.md"
 proves = "> **Proposition.** The arrows M(a, 0, e) → M(a, 1, e) = h(e) are lifts."
 conditions = [

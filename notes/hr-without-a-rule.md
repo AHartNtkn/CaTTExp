@@ -4,7 +4,7 @@
 
 ## 0. Result
 
-> **Settled 2026-12-23.** The span translation builds every (HR) cell it needs from (SLOT-coh)'s bare and combined forms, (CYL-ind) with comp, and CaTT's `coh` (§§2–2.7). This covers the shapes [1], [1]ⁿ, Λ and [2], with `inv` and directed cells in Π. It was checked independently, with repairs W-1, W-2 and X-1, which are written in as §2.7 (`reviews/hr-without-a-rule-check-2026-12-23.md` §§6–7). **(SLOT-coh⊗) is removed from the kernel** (spec §8.1 and the sheet §8). No outbox prompt is needed, and the draft prompt slot-coherence-admissible.md is withdrawn from the outbox. Claim H in general (§3) is a question that nothing depends on.
+> **Settled 2026-12-23.** The span translation builds every (HR) cell it needs from (SLOT-coh)'s bare and combined forms, (CYL-ind) with comp, and CaTT's `coh` (§§2–2.7). This covers the shapes [1], [1]ⁿ, Λ and [2], with `inv` and directed cells in Π. It was checked independently, with repairs W-1, W-2 and X-1, which are written in as §2.7 (`reviews/hr-without-a-rule-check-2026-12-23.md` §§6–7). **(SLOT-coh⊗) is removed from the kernel** (spec §8.1 and the sheet §8). No outbox prompt is needed, and the draft outbox prompt on admissibility of (SLOT-coh) coherence is withdrawn. Claim H in general (§3) is a question that nothing depends on.
 
 The text below was written in the order the work was done. §0's first version said the rule should stay until Claim H was settled. That is superseded.
 
@@ -225,7 +225,7 @@ These are joined by (CYL-ind) once more. Over the generic scheme with c and c′
 ## 4. What changed
 
 - (SLOT-coh⊗) is removed from spec §8.1 and from the sheet. The class 𝒮 and the closed formula stay as facts used by the proof.
-- The draft prompt slot-coherence-admissible.md is withdrawn from the outbox, unsent.
+- The draft outbox prompt on admissibility is withdrawn, unsent.
 - Ledger S96 is closed.
 - The derivation of the §2.4 clause from the bare form by (CYL-ind) (§2.4) is a separate question. It still needs W-3 of the check, linearity read after collapse, before the clause can leave the kernel.
 - The Rocq encoding of (SLOT-coh⊗) is cancelled. A Rocq test of §2's three-head paste remains the first machine check of the sweep.

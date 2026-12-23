@@ -306,3 +306,7 @@ So, going along P, each π(x) and each substituted type mentions only representa
 So no reordering by dependency is needed. Q1's "prove that π is well typed" and Q2 now read correctly, and so does Q2′, whose retract form presupposes this. The dimension-1 statement, p_C and P//C read correctly with the same choice.
 
 **What the scripts tested.** `unifenum_lib.unify` keeps whichever variable Robinson's algorithm keeps. `hunt.py` and `pastecheck.py` test whether the kept variables form a pasting **globular set**: faces are variables, plus the line and segment structure. They do not check declaration order. So they tested the target up to renaming and reordering. That is invariant under the renaming above, so the results stand for the repaired statement.
+
+### 4.12 The lemma without a unifier (2026-12-23) [argued, unread]
+
+*By "Verify coherence for homwise Steiner diagrams".* Follow-up §3.1 holds over every finite pure computad, with loops and compound boundaries. So the lemma can be proved over the computad G of the atoms of σ, and no pasting target is needed: κ[σ] and the identity are raw cells over G with the same boundary and the same value in V_∞G, because every coherence in κ is an identity there by clause (ii). The proof is in `surface-faithfulness.md` §3.1. If a reader confirms it, the sub-case left open in §§4.3 to 4.11, and the pruning question, are no longer needed for faithfulness.

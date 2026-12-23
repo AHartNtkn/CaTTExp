@@ -389,7 +389,7 @@ A canonical cell value of ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ is a word in the letters m(a,
 
 ### 7.7 (nat) by contraction: evaluating p⟨h⟩ at a closed morphism
 
-*Added after the sheet adopted (nat) as a contraction rule (`spec/kernel-summary.md` §6, `notes/morphisms-by-contraction.md`). It writes in K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`. Read once (`reviews/canonicity-tmap-check-2026-12-23.md`): the design holds, and its repairs T1–T6 are written in below.*
+*Added after the sheet adopted (nat) as a contraction rule (`spec/kernel-summary.md` §6, `notes/morphisms-by-contraction.md`). It writes in K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`. **Read** (`reviews/canonicity-tmap-check-2026-12-23.md`; T1–T6 written in and checked again in `reviews/canonicity-unit-evaluation-check-2026-12-23.md`).*
 
 **The point of K-3.** `contraction-nat-metatheory.md` §4 says that the evaluator computes p⟨h⟩ through its old body p ▹ T(h). On the sheet T(h) is 1_{T(σ)}⟨h⟩, the rule itself at C := (T(σ) ▸ T(τ)) with p := 1. So "compute p⟨h⟩ through p ▹ T(h)" is circular unless T(h) has a computation of its own. It has one: the old morphism program, by recursion on T. That program has left the checker's trusted text, but the evaluator still runs it. In the evaluator it is untrusted, because every value it gives comes with a witness that the checker checks. The witness uses ⟨h⟩ only as a kernel term, which is type-checked and never evaluated. So nothing is circular.
 
@@ -465,7 +465,7 @@ In both, the witness should check.
 
 ### 7.8 (unit) by contraction: evaluating p⦃h⦄
 
-*Added after the sheet adopted (unit) as a contraction rule (`morphisms-by-contraction.md` §9, PR 3526). Read once (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`). Its repairs V-1 to V-3 are written in below. Only the new clause 3 still needs a look.*
+*Added after the sheet adopted (unit) as a contraction rule (`morphisms-by-contraction.md` §9, PR 3526). **Read twice** (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`): V-1 to V-3 are written in, and the second look checked the directions throughout. It corrected one direction, at last structures (W-1 there).*
 
 **The setting.** For a first Δ, h : υ → τ, and for a last Δ, h : τ → υ, with τ fixed. The rule gives p⦃h⦄ : C from p : C[[τ]], with (unit-β) p⦃[τ]⦄ ≡ p. The generic comparison is the rule's own cell k(h) := refl⦃h⦄ : [τ] ≡ h, item 2 of §9.
 
@@ -478,7 +478,12 @@ The problem is the same as K-3. k(h) is a ⦃⦄-term, so its values cannot come
                        by the β entry of [τ] at e,  then τ_e(K(h)(x⃗)),  then h_e inverted
   ```
   At closed cells it acts letter by letter on the word (§7.1).
-- *Last Δ* (V-2), cones and coinductive ones alike. Values into υ are given by their destructors' values (E4). So K at a closed point is given at each destructor d by the same three steps, with h_d and the β entry of [τ] at d. A destructor whose target is the carrier, such as tl of a stream, calls K again at the point's tl-value. This is evaluated lazily, one destructor at a time, as values of last structures are (E4).
+- *Last Δ* (V-2), cones and coinductive ones alike. Values into υ are given by their destructors' values (E4). So K at a closed point w is given at each destructor d by three steps, in the order opposite to the first case, since h and [τ] now point into υ:
+  ```
+  υ_d(K(h)(w))  :=  υ_d([τ](w)) ≡ T([τ])(τ_d(w)) ≡ T(h)(τ_d(w)) ≡ υ_d(h(w))
+                    by the β entry of [τ] at d inverted,  then T(K(h)) at τ_d(w),  then h_d
+  ```
+  At a cone T is over Γ, so the middle step is the identity and K_d(h) = [τ]_d⁻¹ · h_d. A destructor whose target is the carrier, such as tl of a stream, calls K again at the point's tl-value. This is evaluated lazily, one destructor at a time, as values of last structures are (E4).
 - *Cell entries e,* in the order of Δ. These are the fillers between h_e and [τ]_e, moved along the K of the earlier entries.
 
 **The witness at a point (V-1, step 3).** k(h)(x) ≡ q(K_X(h)(x)), by induction on the closed value x = υ_e(x⃗). Item 3 of §9 at the entry e says that k(h)'s component at e fits h_e. So k(h)(υ_e(x⃗)) is, up to a coherence:

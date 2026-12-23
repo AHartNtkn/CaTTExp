@@ -418,6 +418,14 @@ impl Checker {
                 _ => None,
             };
             match self.st.tmd(t).clone() {
+                // a map whiskered with a coherence of type x → x (the
+                // identity on x in the free structure) is the identity on
+                // the whiskered map
+                _ if whiskered.is_some() && self.same_end_coh(whiskered.unwrap()) => {
+                    let (_, s0, _) = self.cell_parts(tt, "(planar)")?;
+                    let vs = self.dev_tm(d, s0)?;
+                    self.id(vs)?
+                }
                 _ if whiskered.is_some() => {
                     let cell = whiskered.unwrap();
                     let inner = self.dev_tm(d, cell)?;
@@ -460,10 +468,29 @@ impl Checker {
                             Some((h0, lmap)) if vs != vu => self.dev_slot_l(d, h0, &lmap, &args)?,
                             _ => self.id(vs)?,
                         }
-                    } else if self.is_mixed_head(h) {
+                    } else if let Some(x) = {
+                        // a coherence of type x → x (the same end) is the
+                        // identity on x in the free structure
+                        if self.same_end_head(h) {
+                            let hd = self.st.heads.get(h).clone();
+                            match self.st.tyd(hd.ty).clone() {
+                                Ty::Arr(_, x, _) => Some(self.st.inst_tm1(x, &args)),
+                                _ => None,
+                            }
+                        } else {
+                            None
+                        }
+                    } {
+                        let vx = self.dev_tm(d, x)?;
+                        self.id(vx)?
+                    } else if self.is_mixed_head(h) && self.contract_head(h)?.h0 != h {
+                        // (a head with no ≡ entry left, whose type only
+                        // mentions mixed heads, is its own contraction: it is
+                        // read as a pure head below)
                         let c = self.contract_head(h)?;
                         let s0: Vec<TmId> = c.keep.iter().map(|&i| args[i]).collect();
-                        let t0 = self.st.tm(Tm::Coh(c.h0, s0));
+                        // a unary composite (mv(m, k₀, k₁) contracted) is m
+                        let t0 = self.unary_or(c.h0, s0)?;
                         self.dev_tm(d, t0)?
                     } else if self.pure_head(h) {
                         // S127: across objects in gap 0 of unary maps the
@@ -544,6 +571,33 @@ impl Checker {
                             }
                         }
                         let a2: Vec<TmId> = out.into_iter().map(|x| x.ok_or_else(|| "(planar): a coherence with an object not on the chain".to_string())).collect::<R<_>>()?;
+                        // a contracted head whose type still mentions mixed
+                        // heads at refl (mv(m, refl, refl)): in the free
+                        // structure that is m, so its value is the head with
+                        // those instances read through their contraction
+                        let h = if self.is_mixed_head(h) {
+                            let hd = self.st.heads.get(h).clone();
+                            let t2 = self.simp_refl_ty(hd.ty, &mut HashMap::new())?;
+                            if t2 != hd.ty { self.st.heads.intern(Head { ctx: hd.ctx, ty: t2, disp: 0 }) } else { h }
+                        } else {
+                            h
+                        };
+                        // strict units in the free structure: a binary
+                        // composite with an identity is the other factor
+                        for k in 0..4u32 {
+                            let ck = ["comp0", "comp1", "comp2", "comp3"][k as usize];
+                            if self.canon.get(ck) == Some(&h) && a2.len() == 2 * k as usize + 5 {
+                                let (f, g) = (a2[2 * k as usize + 2], a2[2 * k as usize + 4]);
+                                if self.is_id_val(f) {
+                                    d.val.insert(t, g);
+                                    return Ok(g);
+                                }
+                                if self.is_id_val(g) {
+                                    d.val.insert(t, f);
+                                    return Ok(f);
+                                }
+                            }
+                        }
                         let r = self.st.tm(Tm::Coh(h, a2));
                         self.infer(r).map_err(|e| format!("(planar): the value of {} is not well typed: {}", self.pp(t), e))?;
                         r
@@ -556,6 +610,35 @@ impl Checker {
         };
         d.val.insert(t, r);
         Ok(r)
+    }
+
+    /// c is a coherence of type x → x, possibly once its mixed-head
+    /// instances at refl are read through their contraction (|refl_x|)
+    fn same_end_coh(&mut self, c: TmId) -> bool {
+        let c = self.simp_refl_tm(c, &mut HashMap::new()).unwrap_or(c);
+        match self.st.tmd(c).clone() {
+            Tm::Coh(h, _) => self.same_end_head(h),
+            _ => false,
+        }
+    }
+
+    /// a head of type x → x over a context of lower dimension (the
+    /// coherence case, so its value is the identity on x)
+    fn same_end_head(&self, h: HeadId) -> bool {
+        let hd = self.st.heads.get(h).clone();
+        let Ty::Arr(_, x, y) = self.st.tyd(hd.ty).clone() else { return false };
+        if x != y {
+            return false;
+        }
+        let dt = self.st.ty_dim(hd.ty);
+        self.st.ctxs.get(hd.ctx).iter().all(|e| self.st.ty_dim(e.ty) < dt)
+    }
+
+    fn is_id_val(&self, v: TmId) -> bool {
+        match self.st.tmd(v) {
+            Tm::Coh(h, _) => ["id0", "id1", "id2", "id3"].iter().any(|k| self.canon.get(*k) == Some(h)),
+            _ => false,
+        }
     }
 
     fn low_src(&mut self, t: TmId) -> R<TmId> {
@@ -619,7 +702,9 @@ impl Checker {
             let f = self.slot_img(t)?;
             let o = match &f[..] {
                 [STree::Leaf(o)] => *o,
-                _ => return Err(format!("(planar): a map with no node at a vertex with cells: {}", self.pp(t))),
+                _ => {
+                    return Err(format!("(planar): a map with no node at a vertex with cells: {}", self.pp(t)));
+                }
             };
             return self.chain(d, &[], Some(o));
         }

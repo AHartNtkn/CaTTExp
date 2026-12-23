@@ -76,6 +76,9 @@ pub struct Checker {
     /// (eqv) and eqv° at each dimension of B (primitive heads)
     pub eqv_prims: HashMap<(u32, bool), crate::syntax::OpqId>,
     pub invcoh_memo: HashMap<TmId, (TmId, TmId)>,
+    /// variables whose Inv was derived from the datum and is kept as the
+    /// names c⟨t⟩, d⟨t⟩ (review H-1: only these are typed without a label)
+    pub datum_named: std::collections::HashSet<TmId>,
     /// (built, not built, reasons, largest dag, total dag)
     pub cohinv_audit: Option<(u64, u64, HashMap<String, u64>, usize, u64)>,
     /// S101: the entries c_x, d_x of Inv(x) for a hypothesis x marked inv
@@ -173,6 +176,7 @@ impl Checker {
             cohinv_given: 0,
             eqv_prims: HashMap::new(),
             invcoh_memo: HashMap::new(),
+            datum_named: Default::default(),
             cohinv_audit: None,
             inv_hyp: HashMap::new(),
             eqv_budget: usize::MAX,
@@ -1903,7 +1907,12 @@ impl Checker {
                 let tx = self.infer(x)?;
                 let (b, u, v) = self.arr_parts(tx, "a destructor's argument")?;
                 if matches!(k, DesKind::GivC | DesKind::GivD) {
-                    if !self.obj_k_pub(x)? && !self.inv_raw_pub(x)? {
+                    // review H-1: where the datum is in scope the label is not
+                    // read: the names stand only for a derivation that succeeded
+                    if self.datum_named.contains(&x) {
+                    } else if self.datum_target(x)? {
+                        return Err(format!("Inv of {} is derived from the datum, and that derivation has not been made", self.pp(x)));
+                    } else if !self.obj_k_pub(x)? && !self.inv_raw_pub(x)? {
                         return Err(format!("{} has no label to read Inv from", self.pp(x)));
                     }
                     let ce = self.st.ty(Ty::Eqv(b, u, v));

@@ -30,12 +30,12 @@ use std::collections::HashMap;
 type R<T> = Result<T, String>;
 
 /// a context under construction over fresh variables
-struct Gen {
-    vs: Vec<VarId>,
+pub(crate) struct Gen {
+    pub(crate) vs: Vec<VarId>,
 }
 
 impl Gen {
-    fn v(&mut self, ck: &mut Checker, nm: &str, ty: TyId) -> TmId {
+    pub(crate) fn v(&mut self, ck: &mut Checker, nm: &str, ty: TyId) -> TmId {
         let v = ck.st.fresh_var(nm, ty, Marks::default());
         self.vs.push(v);
         ck.st.var(v)
@@ -44,7 +44,7 @@ impl Gen {
 
 impl Checker {
     /// close a generic context and its type into a head, checked by the rule
-    fn gen_head(&mut self, g: &Gen, ty: TyId, name: &str) -> R<HeadId> {
+    pub(crate) fn gen_head(&mut self, g: &Gen, ty: TyId, name: &str) -> R<HeadId> {
         let map: HashMap<VarId, TmId> = g.vs.iter().enumerate().map(|(i, &v)| (v, self.st.lvl(i as u32))).collect();
         let mut memo = HashMap::new();
         let mut es = vec![];
@@ -59,7 +59,7 @@ impl Checker {
         Ok(h)
     }
 
-    fn coh_at(&mut self, h: HeadId, args: Vec<TmId>) -> R<TmId> {
+    pub(crate) fn coh_at(&mut self, h: HeadId, args: Vec<TmId>) -> R<TmId> {
         let t = self.st.tm(Tm::Coh(h, args));
         self.infer(t)?;
         Ok(t)
@@ -84,7 +84,7 @@ impl Checker {
         Ok(r)
     }
 
-    fn objs_n(&mut self, g: &mut Gen, n: usize, nm: &str) -> Vec<TmId> {
+    pub(crate) fn objs_n(&mut self, g: &mut Gen, n: usize, nm: &str) -> Vec<TmId> {
         let star = self.st.star;
         (0..n).map(|i| g.v(self, &format!("{}{}", nm, i), star)).collect()
     }
@@ -156,7 +156,7 @@ impl Checker {
     }
 
     /// ept: r : a ≡ b over (X⃗, J ▸ C) ⟹ a[p] ≡ b[p] for p : ( ▸ J)
-    fn h_ept(&mut self, n: usize) -> R<HeadId> {
+    pub(crate) fn h_ept(&mut self, n: usize) -> R<HeadId> {
         let mut g = Gen { vs: vec![] };
         let xs = self.objs_n(&mut g, n, "X");
         let star = self.st.star;

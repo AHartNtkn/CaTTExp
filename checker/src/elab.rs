@@ -1517,6 +1517,33 @@ impl Elab {
                 let a = self.exprs(&xs)?;
                 return self.ck.dcyl(a[0]);
             }
+            "gmv" => {
+                let xs: Vec<Expr> = g.iter().flatten().cloned().collect();
+                if xs.len() != 4 {
+                    return Err("gmv(c, e, κ₀, κ₁)".into());
+                }
+                let a = self.exprs(&xs)?;
+                return self.ck.gen_move_c(a[0], a[1], a[2], a[3]);
+            }
+            // dmv(c, κ₀, κ₁): c[i] moved, the frame read off c
+            "dmv" => {
+                let xs: Vec<Expr> = g.iter().flatten().cloned().collect();
+                if xs.len() != 3 {
+                    return Err("dmv(c, κ₀, κ₁)".into());
+                }
+                let a = self.exprs(&xs)?;
+                return self.ck.arrow_move_c(a[0], a[1], a[2]);
+            }
+            // gcyl(x, e) = x[e]: a cell x in the gap before an input J (or a
+            // multimap with input J) and a cell e : a → b of points of J
+            "gcyl" => {
+                let xs: Vec<Expr> = g.iter().flatten().cloned().collect();
+                if xs.len() != 2 {
+                    return Err("gcyl(x, e)".into());
+                }
+                let a = self.exprs(&xs)?;
+                return self.ck.gcyl(a[0], a[1]);
+            }
             // mv(m, k_a, k_b): m : a → b moved along k_a : a ≡ a′ and k_b : b ≡ b′
             "mv" => {
                 let xs: Vec<Expr> = g.iter().flatten().cloned().collect();

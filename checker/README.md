@@ -257,8 +257,12 @@ following, which the kernel does not have (ledger E32; each is owned there):
   argument without one (a former, or an object labelled `trunc n`) is given
   Inv(ev₁) by the old route, which reads the label. A coherence's context
   may not carry `grpd k` (review D-1): a pasting context has no entries for
-  the datum. Higher levels, inner gaps, objects that are formers, `grpd k`
-  for k ≥ 2 and `trunc n` still read the label. For `trunc n` the decision only says
+  the datum. At level 2 (θ : a → b, a, b : f → g into C) Inv is derived
+  from use₁ at level 1 through the cell after I (`src/grpd2.rs`, vignette
+  74, `notes/checker-use1-higher-levels.md`). At a variable the derived
+  entries stay named c⟨t⟩, d⟨t⟩ and are read again after a substitution.
+  Level 3, inner gaps, objects that are formers, `grpd k` for k ≥ 2 and
+  `trunc n` still read the label. For `trunc n` the decision only says
   which filler to build; the filler itself must be a term (above).
 - **A coherence head's `trunc n` parameter.** At each use the checker builds
   the filler term and checks its type, but the head's substitution does not

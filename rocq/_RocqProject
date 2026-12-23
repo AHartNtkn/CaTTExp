@@ -118,6 +118,7 @@ Design/HeadKernel.v
 Design/HeadExamples.v
 Design/HeadReview.v
 Design/InvertibleCells.v
+Design/FibrationTests.v
 Schemes/Tower.v
 Schemes/Declarations.v
 Schemes/EvidenceSubstModel.v
@@ -158,6 +159,8 @@ Core/InductionEvery.v
 Core/ContractLater.v
 Core/ArrowLaws.v
 Core/SameArrow.v
+Core/ContractPair.v
+Core/ArrowProperty.v
 Core/ContractEvery.v
 Core/ContractExamples.v
 Core/DagExamples.v
@@ -190,6 +193,9 @@ Core/BrepNatural.v
 Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/Telescope.v
+Core/FibData.v
+Core/FibDataExamples.v
 Core/ConeCells.v
 Core/ConeCellsExamples.v
 Core/PlanarCoh.v

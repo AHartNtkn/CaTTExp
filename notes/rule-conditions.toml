@@ -477,7 +477,7 @@ conditions = [
 
 [[rule]]
 name = "INIT-lax"
-read = "448a2520ca2d"
+read = "902548b6c955"
 proof = "notes/marked-init.md"
 proves = "**Theorem L [proved here, sketch;"
 where = ["**The directed universal property of μΔ.**"]

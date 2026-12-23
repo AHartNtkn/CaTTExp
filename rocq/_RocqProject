@@ -286,6 +286,8 @@ Core/StructuresNatural.v
 Core/GrpdSeesDefinitions.v
 Core/StructuresDual.v
 Core/FormerAlongEqv.v
+Core/TurnTwice.v
+Core/StructuresDualExamples.v
 Core/GrpdNatural.v
 Core/LastEntries.v
 Core/CarrierDataExamples.v

@@ -186,6 +186,9 @@ Kernel/GlobeTensorGeneral.v
 UnifierCollapse.v
 CylinderMoves.v
 Surface/Words.v
+Surface/Composites.v
+Surface/CompositeSide.v
+Surface/CompositesTyped.v
 Surface/NormalForm.v
 Surface/NormalFormSound.v
 Surface/TrivialCoherences.v

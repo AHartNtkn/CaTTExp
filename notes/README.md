@@ -8,6 +8,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [conventions.md](conventions.md): composition order, Gray tensor, lax and oplax. This file wins over any other note.
 - [stated-preferences.md](stated-preferences.md): Anthony's exact words on the design, with dates, conditions and the design in place; which decisions stand, which lapsed, and what rests on them (P1–P14 are in its §3).
 - [spec-status.md](spec-status.md): for each chapter of the spec, what is proved, machine-checked, read or open, and where the arguments are.
+- [spec-chapter-9-details.md](spec-chapter-9-details.md): the proofs, conditions and counterexamples behind chapter 9 of the spec, h-levels to lax functors.
 - [surface-options.md](surface-options.md): the options that were compared for each question about the surface language; the answers are in `spec/10-surface.md`.
 - [kernel-design-history.md](kernel-design-history.md): two cases from which the principles of `spec/00-principles.md` §0.7 were learned.
 - [design-decisions.md](design-decisions.md): the main design choices and the evidence for each.
@@ -86,7 +87,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked, with Lemma N).
 - [sheet-as-one-design.md](sheet-as-one-design.md): the sheet read as one design: three kinds of rule, what is a case of what, and the excuse for each exception
 - [morphisms-by-contraction.md](morphisms-by-contraction.md): (nat) in the form of the coherence rule, so that the type of a morphism needs no program (argued, unread)
-- [cells-and-ghost-disks.md](cells-and-ghost-disks.md): (cells) does not follow from the other rules, by a model with marked cells (§2.7, unread); weaker models; the last clause of (effective) and (universal) follow from each other (S109)
+- [cells-and-ghost-disks.md](cells-and-ghost-disks.md): (cells) does not follow from the other rules, by a model with marked cells (§2.7, read); weaker models; the last clause of (effective) and (universal) follow from each other (S109)
 - [cells-of-structures.md](cells-of-structures.md): the lax square (S113): a model without it, and (lift) and (unit) at arrows into a limit as the repair, now in the spec. Design review: [reviews/cells-of-structures-design-check-2026-12-23.md](reviews/cells-of-structures-design-check-2026-12-23.md)
 - [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
 - [pointwise-kan-extension.md](pointwise-kan-extension.md): the pointwise formula for Kan extensions into an object, for every target: a marked colimit, which is a last structure; and that a family representable at each object is representable (S114, read once, waits on S113).

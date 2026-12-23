@@ -382,10 +382,10 @@ Derived as terms from the entries of Fib(X), limits and (coh), at argument level
 (tr-cc)         two lifts of one cell are joined by an invertible cell
 (base-change)   f : Y → X,  F : Fib(X)   ⟹   f*F : Fib(Y), with α_f := ⟨cod, α ∘ T_f⟩ and ℓ_f := ⟨the arrow of Y, T_f ◃ ℓ, from c⟩, and f*E → E a map of fibrations over f
 (DJ-cocart_L)   q : Y → X   ⟹   cod : T Y → X is a fibration (the free one); at q := a : ⊤ → C it is a ↓ C → C
-(DJ-sec_L)      r : Fib(C),  e : ⊤ → E over a   ⟹   α_r ∘ T(e) : a ↓ C → E, a map of fibrations sending η to e
-(DJ-uni_L)      every map of fibrations a ↓ C → E is joined to α_r ∘ T(h′ ∘ η) by an invertible cell
+(DJ-sec_L)      q : Y → X,  F : Fib(X),  g : Y → E over q   ⟹   α ∘ T(g) : T Y → E, a map of fibrations over X with α ∘ T(g) ∘ η ≅ g
+(DJ-uni_L)      every map of fibrations h : T Y → E over X is joined to α ∘ T(h ∘ η) by an invertible cell over X
 ```
-Composites of fibrations (§2.4 there) are a sketch at one step, and are not listed.
+In (DJ-sec_L), η : Y → T Y sends y to (y, 1), and α ∘ T(g) sends (y, f) to α(g y, f). The two (DJ) rules together say that restriction along η is an equivalence from the object Fib(T Y, E) of maps of fibrations to the object of maps Y → E over q, also with a parameter W on the left. At q := a : ⊤ → X the latter are the points of E over a. It is false for maps over X that need not preserve lifts. The cartesian form is the same with X ↓ q. The proof is in `notes/fibrations-from-cells.md` §5 (read), and that of composites of fibrations in §3 there.
 
 ### Descent as operations (from §7)
 
@@ -442,17 +442,16 @@ Proved from (DESC), (DESC-maps) (above, so from (effective)), the telescope of �
 - **Homs of a suspension:** the transpose Y → Hom_{ΣY}(s, t) of the generating cell is invertible (`notes/descent-and-what-it-gives.md` §4.4). ΩS¹ ≃ ℤ (§4.1 there).
 - **Coproducts:** disjoint, and stable under pullback along any X → A ⊔ B, (U-⊔) (§§4.6, 4.11 there).
 - **Universality** when every index cell is labelled, in every dimension (§5 there; `notes/universality-new-kernel.md` §1). With unlabelled cells the comparison is a localisation, (U-lax): the total object of a glued family is the lax colimit of the pieces with the mixed cells inverted (`notes/universality-new-kernel.md` §5; its inputs are (C2) (above) and the collage lemma, which is (universal) at → (above)).
-- **h-levels:** (T-init) for initial models with operations K × ∏ⱼ [Aⱼ, X], K a `trunc n` groupoid, and for ℤ (§4.7 there); (O-pd) (§4.5 there); (O-init-g) and (O-colim) at k = 1 (`notes/lost-results-still-wanted.md` §1); (T-hom-pt) over the core (`notes/wanted-rows-derivations.md` §4); (EQ-pt) and (INV-pt) over the core (`notes/wanted-results.md` §2).
-- **Families:** (DESC-tr), families of n-categories over a groupoid X are the families over ‖X‖_{n+1}: Theorem 4 of `notes/wanted-rows-second-batch.md` §5.1. That gluing keeps families n-truncated is argued in `notes/truncated-families-glue.md`, unread.
+- **h-levels:** (T-init) for initial models with operations K × ∏ⱼ [Aⱼ, X], K a `trunc n` groupoid, and for ℤ (§4.7 there); (O-pd) (§4.5 there); (O-init-g) and (O-colim), at every k (`notes/lost-results-still-wanted.md` §1); (T-graph), the free category on a graph of sets is `trunc 1` (`notes/descent-and-what-it-gives.md` §§4.5, 4.8); (T-hom-pt) over the core (`notes/wanted-rows-derivations.md` §4); (EQ-pt) and (INV-pt) over the core (`notes/wanted-results.md` §2).
+- **Families:** (DESC-tr), families of n-categories over a groupoid X are the families over ‖X‖_{n+1}: Theorem 4 of `notes/wanted-rows-second-batch.md` §5.1. Gluing keeps families n-truncated (`notes/truncated-families-glue.md`).
 - **Colimits of fibrations over one base, fibre by fibre:** Proposition B (finite labelled diagrams), B′ (localisation, (LOC-fib)) and the pointwise Kan extension of families (`notes/lost-results-still-wanted.md` §2; read in `notes/reviews/colimits-fibre-by-fibre-check-2026-12-23.md`, with precisions C-1 to C-6).
 - **Gaps:** Lemma A1 at every position and the source clause with the groupoid on the right (`notes/groupoid-on-the-right.md`).
 
-### Not derived (open, ledger S108)
+### Not on the sheet, and not needed by a wanted result (S108, closed)
 
-No rule or derivation may use these. Each wanted one is an open question in `notes/open-issues.md` (S108).
-- **Wanted, with proofs written and read** (`notes/lost-results-still-wanted.md`; `notes/reviews/colimits-fibre-by-fibre-check-2026-12-23.md`): (O-colim) and (O-init-g) above k = 1.
+No rule or derivation may use these.
 - **Not wanted:** tests at a generic point ⊤ → W ((GLB), (EQ-pt), (INV-pt), Lemma GM, Theorem C); Lemmas D⁺, D⁻. Over the core, (EQ-pt) is (E′), and (INV-pt) follows from it (§6).
-- **Gaps:** the target clause, use_k at every gap for k ≥ 2 (S108 (d)).
+- **Not needed by any wanted result:** the graded target clause of `mix`, and use_k at a gap that is not the last for k ≥ 2 (a derivation of the second, unread: `notes/groupoid-on-the-right.md` §9).
 
 ### First and last structures (ch. 9 §9.3, `notes/ad-hoc-primitives.md` §2.3)
 
@@ -465,6 +464,7 @@ No rule or derivation may use these. Each wanted one is an open question in `not
 ```
   Each is p⟨h⟩ for p the unit cell of the type at h = 1_σ, made with T(1) ≡ 1 and S(1) ≡ 1, which are (nat-β).
 - **Determination.** Two terms of a type C as in (nat) that are ≡ at h = 1_σ are ≡ at every h: this is (nat) at the type t ≡ t′. So p⟨h⟩ ≡ p ; T(h) for a multimap p, and h_d is up to a move the usual cell σ_d ; T(h) ≡ S⃗(h) ; τ_d. nat_d(h) ≡ h_d at an entry d, nat_c of a composite is the pasting of the parts, nat_c(f ; h) is the composite of nat_c(f) and nat_c(h), and T(h) is the lift [–] of the structure moved along h when T is μΔ′ or ∀Δ′ (`notes/morphisms-by-contraction.md` §3).
+- **Composition of morphisms.** For f : σ → τ and g : τ → ρ, f ; g is a morphism, p⟨f ; g⟩ ≡ p⟨f⟩⟨g⟩ up to moves, S(f ; g) ≡ S(f) ; S(g), and f ; 1 ≡ f. These are proved together by induction on the entries of Δ, through determination over Δ^τ, and cell entries with composite ends need no further case (`notes/morphisms-by-contraction.md` §8, argument level, unread).
 - **Change of structure.** For h : σ → τ: [σ] ; h ≡ [τ] (first), h ; [τ] ≡ [σ] (last).
 - **Limits.** π ∘ Λc ≡ c. If θ : π ∘ f ≡ π ∘ g, there is u(θ) : f ≡ g with π ∘ u(θ) ≡ θ. Λ(π ∘ f) ≡ f, and Λ is natural in W.
 - **Terms over a variable structure.** Let Δ be first, W an object over Γ, T a `lim` expression, and c : W → T a term over Γ, Δ. Then c[η] ; T(rec_σ) ≡ c[σ] for each σ, and c[η] is the only map with this property. So μΔ is the limit of the carriers of all structures, natural along morphisms.

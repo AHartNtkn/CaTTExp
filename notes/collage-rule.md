@@ -1,8 +1,8 @@
 # Objects over an arrow, and equivalences tested at points
 
-> **Update, 2026-12-23. Neither (COLL) nor (EQ-pt) is a rule.** (EQ-pt) follows from the other rules for every W: `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md`, found correct by two independent checks (`reviews/eq-pt-derivation-check-first-reader-2026-12-22.md`, `reviews/eq-pt-derivation-check-a-2026-12-22.md`). So (COLL) needs nothing new either (§4.1). §§0, 4, 5 are rewritten to say so, and the comparison of candidate rules is removed.
+> **Update, 2026-12-23. Neither (COLL) nor (EQ-pt) is a rule.** (EQ-pt) follows from the other rules for every W: `conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md`, found correct by two independent checks (`reviews/eq-pt-derivation-check-first-reader-2026-12-22.md`, `reviews/eq-pt-derivation-check-a-2026-12-22.md`). So (COLL) needs nothing new either (§4.1). §§0, 4, 5 are rewritten to say so, and the comparison of candidate rules is removed.
 
-*2026-12-22, S90. By "Verify the repaired inner interchange proof". In-house, argument level. **§§2–5 are checked** (`reviews/collage-rule-check-2026-12-22.md`, `reviews/eq-pt-check-2026-12-22.md`; §4.1's source in `reviews/collage-without-sub-check-2026-12-22.md`), and the corrections are applied. §8 is checked and repaired (`reviews/core-without-sub-check-2026-12-22.md`). §6 and §9 are unchecked. Citations are marked. Items 1–8, (EF), (SEG) and (D)^k are those of `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6) and `k-core-by-homs.md`. All constructions are at sketch level.*
+*2026-12-22, S90. By "Verify the repaired inner interchange proof". In-house, argument level. **§§2–5 are checked** (`reviews/collage-rule-check-2026-12-22.md`, `reviews/eq-pt-check-2026-12-22.md`; §4.1's source in `reviews/collage-without-sub-check-2026-12-22.md`), and the corrections are applied. §8 is checked and repaired (`reviews/core-without-sub-check-2026-12-22.md`). §6 and §9 are unchecked. Citations are marked. Items 1–8, (EF), (SEG) and (D)^k are those of `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md` (r6) and `k-core-by-homs.md`. All constructions are at sketch level.*
 
 ## 0. Outcome
 
@@ -18,7 +18,7 @@
           Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w  inv                         (v is essentially surjective)
           ⟹  v inv,  by evidence
 ```
-   It is proved from the other rules in `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md`. The proof uses (FIB-tr) with (tr-cc), lax DESC, (MIX-intro) with (GLB-Σ), (G-abs) and FULL at points.
+   It is proved from the other rules in `conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md`. The proof uses (FIB-tr) with (tr-cc), lax DESC, (MIX-intro) with (GLB-Σ), (G-abs) and FULL at points.
 5. **What (EQ-pt) gives** (§5): (D)^k at every finite k, so the k-cores without SUB; (COLL); the equivalence between profunctors and objects over I; and (INV-pt), so invertibility at maps on a full sub-object needs no clause.
 6. **SUB is not needed for the groupoid core either** (§8). (MIX-refl) and (MIX-iso) follow from rules already in the spec, at evidence, without (EQ-pt).
 7. **The adjoint (EXP)** is sound and independent in purpose. It is not needed for the cores. Its real use is mapping objects over an arbitrary groupoid base, (J1) (§6).
@@ -50,7 +50,7 @@ This uses that the two sides are functors and that straightening is an equivalen
 
 **The coinductive model.** It is a full reflective subcategory of the ambient, closed under limits, and it contains I. So Z₀, Z₁, H_Z and the maps between them are the same in both, and (COLL) restricts. For cells one also needs (L(Z ⊗ Dᵏ))_ε = L(Z_ε ⊗ Dᵏ), with L the completion. X → LX is ∞-surjective, ∞-surjective maps are stable under pullback, (LX)_ε is complete, and L inverts ∞-surjective maps (Ozornova–Rovelli–Walde, arXiv:2603.11005, Lemma 5.28 to Corollary 5.31, as read in the r6 response check §5).
 
-**A second proof of soundness.** `conjectures/outbox/invertibility-cores-exactness-r6-collage.md` proves (COLL) in the coinductive ambient without two-variable straightening. It uses free bimodules, whose crossing object is a double comma, and then the bar resolution. Preservation at the higher levels of (CF-hom) is Lemma C of `reviews/cores-r6-partial-answer-check-2026-12-22.md` §1A: a map of lax commas induced by a morphism of cospans preserves the universal cells over a leg, at every level, when its comparison on that leg is invertible. `coll-ambient-homs.md` has a second reading of Lemma C and another proof of the same step. The remaining inputs are the ambient facts (h), (u), (n) listed there, Haugseng's bimodules over Δ^op_{/[1]}, and monadicity. All of it is at argument level.
+**A second proof of soundness.** `conjectures/answered/invertibility-cores-exactness-r6-collage-2026-12-22.md` proves (COLL) in the coinductive ambient without two-variable straightening. It uses free bimodules, whose crossing object is a double comma, and then the bar resolution. Preservation at the higher levels of (CF-hom) is Lemma C of `reviews/cores-r6-partial-answer-check-2026-12-22.md` §1A: a map of lax commas induced by a morphism of cospans preserves the universal cells over a leg, at every level, when its comparison on that leg is invertible. `coll-ambient-homs.md` has a second reading of Lemma C and another proof of the same step. The remaining inputs are the ambient facts (h), (u), (n) listed there, Haugseng's bimodules over Δ^op_{/[1]}, and monadicity. All of it is at argument level.
 
 *Cells in this proof.* It covers k-cells in the form used above, as maps out of Z ⊗ Dᵏ, with the crossing object of the whole cylinder. It does not show the other statement, marked "not claimed" above, about cells H_Z ⊗ Dᵏ → H_A. That one stays unclaimed, and the rule does not need it.
 
@@ -94,7 +94,15 @@ A map K(Z) → A over I is exactly a triple, by the colimit's universal property
 
 *(An earlier proof worked at the points of K(Z) and then used the core and Lemma D⁻. It was correct, `reviews/collage-rule-check-2026-12-22.md` §1, and is replaced because Proposition 5 needs less.)*
 
-**The collage of any bifibration** [rewritten 2026-12-23, unread in this form]. Let H → X × Y be a bifibration, and form K(H) from X, Y and H as K(Z) is formed from Z₀, Z₁ and H_Z. Then K(H) → I has fibres X and Y and crossing arrows H. The fibres are step 1. For the arrows out of X, glue P over K(H) by DESC₀ from [I, X] → X over X, from H over Y, and from the transition (f, u) ↦ f^*u. As in Proposition 5, step 5, there is a preserving map θ : P → i_X ↓ 1_{K(H)}, f ↦ i_X f and u ↦ λ_u. The identity section of P gives a preserving map back, by the free property of i_X ↓ 1_{K(H)}. The two cancellations are step 6 there. So the crossing arrows are the fibre of P over Y, which is H. This supplies the hom formula that `dj-over-l.md` §16.2 needed for cocartesian t only. No new rule is used.
+**The collage of any bifibration** [rewritten 2026-12-23; checked, `reviews/small-certificates-collage-tr-lift-check-2026-12-23.md` §2, with B1 and B2 applied]. Let H → X × Y be a bifibration, and form K(H) from X, Y and H as K(Z) is formed from Z₀, Z₁ and H_Z. Then K(H) → I has fibres X and Y and crossing arrows H. The fibres are step 1. For the arrows out of X, glue P over K(H) by DESC₀ from [I, X] → X over X, from H over Y, and from the transition (f, u) ↦ f^*u. K(H) also inverts the fillers over Q_s and Q_t, so DESC₀ asks that P's transport be `inv` there:
+- over Q_s, at (a, u): g ↦ g^*(a^*u) against g ↦ (a g)^*u, `inv` because cartesian lifts compose;
+- over Q_t, at (u, b): f ↦ f^*(b_! u) against f ↦ b_!(f^*u), `inv` by the exchange law of the bifibration. This is the only place where H is used as a *bi*fibration.
+
+As in Proposition 5, step 5, there is a preserving map θ : P → i_X ↓ 1_{K(H)}, f ↦ i_X f and u ↦ λ_u. The identity section of P gives a preserving map ψ back, by the free property of i_X ↓ 1_{K(H)}. The cancellations:
+- θψ fixes the identity section of the free fibration, so it is 1, as in step 6 there;
+- ψθ is checked on the pieces, since P is not yet known to be free. Over X it fixes the identity section of [I, X], which is free over X. Over Y, ψθ(u) is the transport of 1_x along λ_u, which is (1_x)^*u ≅ u. The two agree over λ by naturality of that transport, and step 3 there gives ψθ ≅ 1.
+
+So the crossing arrows are the fibre of P over Y, which is H. This supplies the hom formula that `dj-over-l.md` §16.2 needed for cocartesian t only. No new rule is used.
 
 **Proposition 2.** Given the other rules, (COLL) for every Z and (EF) for every W are equivalent, where (EF) is the conclusion of (EQ-pt).
 
@@ -103,7 +111,7 @@ A map K(Z) → A over I is exactly a triple, by the colimit's universal property
 - *(COLL) gives (SEG).* Let k : A → W lift to J on A₀ and A₁, with v : J → W fully faithful. Put M := A ×_W J. A fully faithful map is monic: full faithfulness lifts γ : v x ≅ v y, its inverse and both cancellations, uniquely (check, §2; no use of (EF)). So M₀ = A₀, M₁ = A₁, and H_M → H_A is an equivalence. Its inverse is a triple, so there is A → M over I. The composite A → M → A restricts to the identity triple, so it is the identity. M → A is monic and has a section, so M ≃ A and k lifts.
 - *(SEG) gives (EF),* by `k-core-by-homs.md` §3, Step 2. That step is stated for every W and uses no induction. ∎
 
-Since (EF) holds for every W (`conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md`), so does (COLL). Proposition 2 is kept because it shows that the two have the same content.
+Since (EF) holds for every W (`conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md`), so does (COLL). Proposition 2 is kept because it shows that the two have the same content.
 
 **So, is (COLL) just density restated?** At each finite level, yes:
 - its *presentation* content, that the collage has the expected homs, is already derivable;
@@ -115,7 +123,7 @@ Density (D)^k is what (EF) gives by induction through homs at finite k. Converse
 
 ### 4.1 (COLL) as a lemma of the kernel, without SUB and without a core
 
-*Adapted from the researchers' note `conjectures/outbox/invertibility-cores-exactness-r6-collage-without-sub.md`, checked in `reviews/collage-without-sub-check-2026-12-22.md` (correct at argument level, R1–R6, which are included here).*
+*Adapted from the researchers' note `conjectures/answered/invertibility-cores-exactness-r6-collage-without-sub-2026-12-22.md`, checked in `reviews/collage-without-sub-check-2026-12-22.md` (correct at argument level, R1–R6, which are included here).*
 
 The points of Z can be sorted into the two fibres without Core(I):
 
@@ -228,7 +236,7 @@ over its **source** copy of K. Both sides are lax commas.
 | (EQ-pt): its derivation | checked twice, `reviews/eq-pt-derivation-check-first-reader-2026-12-22.md` and `reviews/eq-pt-derivation-check-a-2026-12-22.md` |
 | (EQ-pt): soundness in the models, (D)^k | checked, `reviews/eq-pt-check-2026-12-22.md` |
 | §4.1, Lemma 4 and Proposition 5 | checked, `reviews/collage-without-sub-check-2026-12-22.md` |
-| The collage of any bifibration, §4 | the pointwise proof was checked; the rewritten one is unread |
+| The collage of any bifibration, §4 | checked, `reviews/small-certificates-collage-tr-lift-check-2026-12-23.md` §2 |
 | §2 Step 2, §3's finite premise, Propositions 1–3 | checked, `reviews/collage-rule-check-2026-12-22.md` |
 | (EXP), §6 | unchecked |
 | The groupoid core, §8 | checked, repairs applied and read a second time |

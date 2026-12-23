@@ -1,6 +1,6 @@
 # The three detection rules: (GLB), (tr-cc), (FIB-tr)
 
-*2026-12-23, ledger E32 (also S90, E25, E27). By "Check the strict inner interchange proof", at the coordinator's request. By hand, argument level, **not independently checked**. (EQ-pt) is now derived from the other rules (`conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md`; first reading `reviews/eq-pt-derivation-check-first-reader-2026-12-22.md`). This note asks what the three rules that carry that proof really assume.*
+*2026-12-23, ledger E32 (also S90, E25, E27). By "Check the strict inner interchange proof", at the coordinator's request. By hand, argument level, **not independently checked**. (EQ-pt) is now derived from the other rules (`conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md`; first reading `reviews/eq-pt-derivation-check-first-reader-2026-12-22.md`). This note asks what the three rules that carry that proof really assume.*
 
 ## 0. Outcome
 

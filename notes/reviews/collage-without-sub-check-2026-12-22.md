@@ -1,6 +1,6 @@
 # Check of "Collage in the kernel without SUB" (r6 follow-up)
 
-*Thread "Check kernel derivations and research answers", 2026-12-22. By hand, argument level. Checked against `conjectures/outbox/invertibility-cores-exactness-r6-collage-without-sub.md` (commit 10d4d26d), spec ch. 3 §3.3 ((EQ-pt) with F1–F4), ch. 6 §6.8 (FULL), ch. 9 §9.2 (DESC, (FIB-tr), (tr-cc)) and `collage-rule.md` §§3–4. Ledger S90.*
+*Thread "Check kernel derivations and research answers", 2026-12-22. By hand, argument level. Checked against `conjectures/answered/invertibility-cores-exactness-r6-collage-without-sub-2026-12-22.md` (commit 10d4d26d), spec ch. 3 §3.3 ((EQ-pt) with F1–F4), ch. 6 §6.8 (FULL), ch. 9 §9.2 (DESC, (FIB-tr), (tr-cc)) and `collage-rule.md` §§3–4. Ledger S90.*
 
 **Verdict: CORRECT at argument level, with precisions R1–R6.** In K_A with (EQ-pt), and without SUB or any core, the comparison κ : K → Z from the presented collage is `inv`, so (COLL) is a derived rule. (EQ-pt) is used once, with first premise e₁ ((3) inv) and second premise §1's generic lift. The note does not claim to derive (EQ-pt), and it does not.
 

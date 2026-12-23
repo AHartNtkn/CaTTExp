@@ -49,6 +49,6 @@ Conclude that π equals the pruning substitution p_C up to a renaming of variabl
 
 **Q2 (fallback).** If Q1 fails as stated, is the target context of π, consisting of the unmoved variables with their types substituted by π, always a globular pasting context?
 
-**Q2′ (weakest form).** For every unifier σ of w and w′, is there a unifier ρ : P → Q with Q a globular pasting context, such that σ factors through ρ? If Q2 holds, take ρ = π. A negative answer to Q2′ gives a pair w, w′ and a unifier σ such that no pasting context lies between them.
+**Q2′ (weakest form).** For every unifier σ of w and w′, is there a unifier ρ : P → Q with Q a globular pasting context, such that σ factors through ρ? *Equivalent form:* the target context of the mgu π is isomorphic to a sub-context of a globular pasting context that is closed under faces. In particular every face in it is a variable. (If ρ = r ∘ π, and σ = π factors as τ ∘ ρ, then τ ∘ r is the identity on the variables of the target. So r sends variables to variables, injectively, and preserves types.) A negative answer to Q2′ gives a pair w, w′ whose mgu has a target in which some variable has a face that is not a variable, or which embeds in no pasting context.
 
 **Q3 (fallback).** Prove Q1 for n = 2, for the heads comp²₁ (vertical), comp²₀ (horizontal), the two whiskerings, comp¹₀ and identities.

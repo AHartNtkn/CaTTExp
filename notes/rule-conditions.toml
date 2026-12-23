@@ -143,7 +143,7 @@ conditions = [
 
 [[rule]]
 name = "use_k and can at a generator"
-read = "ece3fb209a99"
+read = "8477566847d1"
 proof = "notes/object-marks-as-data.md"
 proves = "**(OBJ-k) by evidence.** For a cell θ of hom-dimension ≥ k into C"
 where = ["No clause reads an object mark."]
@@ -154,7 +154,7 @@ conditions = [
 
 [[rule]]
 name = "evidence rel"
-read = "de84e87188a4"
+read = "c531c5267d92"
 proof = "notes/object-marks-as-data.md"
 proves = "**rel(p; e) is derived** [argued]:"
 where = ["`rel` concludes from t ▹ p"]
@@ -177,7 +177,7 @@ conditions = [
 
 [[rule]]
 name = "GLB"
-read = "491a4df641df"
+read = "e4e66d571f49"
 proof = "notes/globe-tests.md"
 proves = "**Soundness of (GLB).**"
 conditions = [
@@ -437,7 +437,7 @@ conditions = [
 
 [[rule]]
 name = "BREP-mark"
-read = "148bc09282b7"
+read = "fa55009d03ff"
 proof = "notes/theorem-r-proof.md"
 proves = "(BREP-mark) holds by Lemma 4.6."
 conditions = [
@@ -448,11 +448,11 @@ conditions = [
 
 [[rule]]
 name = "FULL-form"
-read = "23308f0df36d"
+read = "69b4b261e0b9"
 proof = "notes/marks-soundness.md"
 proves = "Interpret Full(L; x. c ms) as L_S := L_𝔄"
 conditions = [
-  { proof = "**S is replete**, i.e. a union of components of the object space", rule = "each a cell mark, an object mark or a property scheme (§4)" },
+  { proof = "**S is replete**, i.e. a union of components of the object space", rule = "each a cell mark (`inv`, `ps` or a gap mark) or a property scheme (§4)" },
   { proof = "and that x occurs in c (ledger S93", rule = "x occurs in c, and is c's only bound variable", in = "spec/06-limits-representables.md" },
 ]
 
@@ -485,11 +485,11 @@ conditions = [
 
 [[rule]]
 name = "G-abs"
-read = "dca2a79760ca"
+read = "eb3320518b5f"
 proof = "notes/reviews/g-abs-check-2026-12-22.md"
 proves = "Hence Sect(P → Y) ≃ lim_g Sect(P_g → Y_g), and R is an equivalence."
 conditions = [
-  { proof = "**Why grpd_1 is exactly what is needed.**", rule = "(G-abs)   G grpd_1," },
+  { proof = "**Why grpd_1 is exactly what is needed.**", rule = "(G-abs)   G with its grpd_1 datum," },
   { proof = "G, Y and P must not mention g", rule = "(none mentioning g)" },
   { proof = "**Standing constraint.** Any future rule that gives a path between points at a generic point", rule = "Standing constraint: no rule may give a term in a context with a point variable g whose soundness rests on reading g pointwise" },
 ]
@@ -498,7 +498,7 @@ conditions = [
 
 [[rule]]
 name = "FIB-tr"
-read = "774cca366d9c"
+read = "4be2b32c4cbd"
 proof = "notes/kernel-soundness.md"
 proves = "tr_c is the third component, the restriction of the straightened functor along c."
 conditions = [
@@ -525,7 +525,7 @@ conditions = [
 
 [[rule]]
 name = "DESC₀"
-read = "422fe7e3e6fc"
+read = "590ad8497679"
 proof = "notes/desc-by-construction.md"
 proves = "Combining these: Fib(S) ≃ Desc^μ(Γ; γ) by restriction."
 conditions = [
@@ -536,7 +536,7 @@ conditions = [
 
 [[rule]]
 name = "DESC_{k+1}"
-read = "d215cb7f9d38"
+read = "ff99caa102d5"
 proof = "notes/kernel-soundness.md"
 proves = "**DESC₀ and DESC_{k+1} for cocartesian θ.**"
 conditions = [
@@ -556,7 +556,7 @@ conditions = [
 
 [[rule]]
 name = "DESC-univ"
-read = "4a2e43fe9fc2"
+read = "355b4e06b84b"
 proof = "notes/kernel-soundness.md"
 proves = "**DESC-univ.** Base change along a cocartesian fibration preserves pseudo colimits."
 conditions = [
@@ -645,7 +645,7 @@ conditions = [
 
 [[rule]]
 name = "source"
-read = "b0bcf17f0b57"
+read = "3833e8f0922c"
 proof = "notes/object-marks-as-data.md"
 proves = "(source)"
 conditions = [
@@ -671,7 +671,7 @@ none = "It says how the mark is read, and concludes nothing."
 
 [[rule]]
 name = "MIX-intro"
-read = "6a44d1d15435"
+read = "0b0e1d355870"
 proof = "notes/marks-soundness.md"
 proves = "*(MIX-intro)*: two-sided Lemma L"
 conditions = [
@@ -854,14 +854,15 @@ conditions = [
 
 [[rule]]
 name = "FIL"
-read = "fda7b4261ae8"
+read = "aa2377df4ed9"
 proof = "notes/reviews/displayed-fillers-check-2026-12-23.md"
 proves = "No step of Theorem G uses that the kernel computes the fillers."
 conditions = [
-  { proof = "Each Π is a term over Cone(Q; c) of the prescribed type", in = "notes/displayed-fillers.md", rule = "each entry Φ(Q, B) is a term over the shape of its key, of type P_Φ(τc₀) → T_{c₀};" },
+  { proof = "Each Π is a term over Cone(Q; c) of the prescribed type", in = "notes/displayed-fillers.md", rule = "each entry Ξ(Q, B) is a term over the shape of Q, of the type that the shape computed with Ξ gives to the leg over coh_{Q,B};" },
   { proof = "an entry is built from variables and coherences only", rule = "each entry is built from variables and coherences only;" },
-  { proof = "the keys are exactly the heads required by the closure condition", rule = "the keys are exactly the heads that occur in Θ's boundaries and in the entries' types, each once;" },
-  { proof = "the entry is given for the head, as for cones", rule = "a composite face of descent data is read through the entries for its heads" },
+  { proof = "the keys are exactly the heads required by the closure condition", rule = "the keys are exactly the coherence heads that occur in Θ's boundaries and in the entries' types, each once;" },
+  { proof = "the entry is given for the head, as for cones", rule = "a composite face of descent data is read through the entries for its heads, never through an entry for the face" },
+  { proof = "The restriction in `kernel-summary.md` on what the pasting is built from", rule = "a descent entry is built only from the data at variables, interchangers in which one of the two cells is such a datum or a projection p, and cells ≈ 1" },
   { proof = "(F1≈):* if B ≈ B′", omitted = "A condition on the elaborator's global table, not on the kernel (D2). Stated in ch. 5 §5.4.2, surface conditions." },
-  { proof = "the surface uses ≈ inside the values of a shape only if its table passes the syntactic check for (F2)", omitted = "A surface condition (D5), stated in ch. 5 §5.4.2; the sheet says (LF), (N′) and B-3′ are elaborator conditions." },
+  { proof = "the surface uses ≈ inside the values of a shape only if its table passes the syntactic check for (F2)", omitted = "A surface condition (D5), stated in ch. 5 §5.4.2; the sheet §10 says that the choice of fillers is the elaborator's convention." },
 ]

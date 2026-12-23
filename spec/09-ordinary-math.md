@@ -324,6 +324,7 @@ On a k-cell u of Fib(S), R_μ u has components ι_x*u and tr_{ι_v}(u). Naturali
              ⟹  a cell  v : u → u′  over S,  and an invertible cell  R_μ v ≅ θ
 (DESC-univ)  μ marks every positive-dimensional variable of Γ
              ⟹  the comparison  colim_Γ[E] → glue^μ_Γ(e)  induced by the restricted cocone is inv
+             (the cocone colim_Γ[E] has at v the cell E_v precomposed with E_x ⊗ Dᵈ⁻¹ → B_v ×_{γ(x)} E_x, d = dim v)
 (DESC-tr)    a derived rule, not part of the kernel:
              Y a groupoid: base change along the unit  Y → ‖Y‖_{n+1}  is an equivalence
              from families over ‖Y‖_{n+1} with n-truncated fibres to families over Y
@@ -505,9 +506,9 @@ A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morph
 (BREP-η)      derived: η_f := Λ on cells of β at π_{X,Δ} ∘ f, from Λ_Δ(π_{X,Δ} ∘ f) to f  (below)
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with fixed boundary (chapter 6's horn form, §6.2);
               the cells above are coherent at every level (derived; (C1)–(C4) below)
-(BREP-mark)   for Φ = X_i:  each operation of the generic model carries its mark of Δ,
-              and ∀Δ.X_i → B_i carries the relative mark `grpd_k` of a sort X_i over B_i
-              (absolute `grpd_k` and `linv_p` marks are data, below)
+(BREP-mark)   for Φ = X_i:  each operation of the generic model carries its mark of Δ
+              (object marks on sorts, absolute or relative, are entries of Δ, so the generic model
+              has them as operations; "The carrier datum", below)
 ```
 *BREP-η is derived (ledger S66(c), S83; `notes/comparison-triangles.md` §4, checked).* Λ on cells with prescribed boundary Λ_Δ(π_{X,Δ} ∘ f) and f, applied to the `inv` transfor β_{X}(π_{X,Δ} ∘ f), gives η_f, `inv` by (LAM-inv). Its triangle π_{X,Δ} · η_f ≅ β is Λ's comparison over Γ, Δ, and at a model σ it is the substitution instance. With Δ empty this is chapter 6's horn form, where (J2) is the triangle. A primitive η with no triangle would break surface conservativity by the twist of `notes/conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md`. The inverses η⁻, β⁻ and cone⁻ are (DES)'s, with (DES)'s laws. (C2) is needed: it is what makes cone_h a point of a contractible space.
 

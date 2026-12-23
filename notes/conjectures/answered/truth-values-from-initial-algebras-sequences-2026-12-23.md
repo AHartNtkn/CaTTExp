@@ -87,7 +87,8 @@ naturality, and the stated term equations thus give a small essentially
 algebraic presentation. Its category of models is locally presentable,
 hence has an initial object. This uses the small-limit-sketch
 characterization in Adámek and Rosický, *Locally Presentable and
-Accessible Categories*, chapter 3, especially Theorem 3.36
+Accessible Categories*, chapter 3, especially Theorem 3.36;
+for limit sketches, Corollary 1.52
 (<https://www.cambridge.org/core/books/abs/locally-presentable-and-accessible-categories/algebraic-categories/433ABE7FF2240F903A1F052022E3477C>).
 The construction uses external smallness of the site. It assumes no
 internal choice in the topos.

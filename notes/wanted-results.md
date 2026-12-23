@@ -121,7 +121,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | ℕ is a groupoid | recursion gives ℕ → Core(ℕ), with composite 1 on ℕ | Yes, given **C** |
 | ℕ, ℤ, Bool are sets | 0 ≠ 1 | **T**: descent over ⊤ ⊔ ⊤. In posets ⊤ ⊔ ⊤ is ⊤, so limits and colimits alone do not give it |
 | Limits of n-categories are n-categories; homs lower the level | | Yes |
-| Lists and finitely branching trees over n-categories form an n-category; so do coproducts (n ≥ 0) | lists of integers form a set | **T**, **O**. Derived, `lost-results-still-wanted.md` §3 (unread) |
+| Lists and trees over n-categories form an n-category; so do coproducts (n ≥ 0) | lists of integers form a set | **T**. Derived when the labels form a groupoid, `descent-and-what-it-gives.md` §4.7 (read). With labels in a category, **O** too, `lost-results-still-wanted.md` §3 (unread) |
 | Colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | **C** at level k. Derived, `lost-results-still-wanted.md` §1 (unread) |
 | Functions into a set form a set | sequences ℕ → ℚ | Yes for A\C and for ×, since the new cells stay in the last slot. For C/A see §5.1 |
 | An object is an n-category if its homs are (n−1)-categories | ⟦D¹⟧ is a category | for a groupoid, Yes. In general **O**, **T** and **F** over a base that is not a groupoid. Derived, `wanted-rows-derivations.md` §4 (unread) |

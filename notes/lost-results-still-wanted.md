@@ -93,11 +93,14 @@ When the Aᵢ are groupoids this is the Proposition of `descent-and-what-it-give
 4. *The homs.* By §4.6 there, and since homs of a product are products, the homs from i(a, x₁, …, x_k) to i(b, y₁, …, y_k) are Hom(a, b) × ∏ Hom(x_j, y_j), and the homs between different summands are ∅.
 5. Consider the x in J such that Hom_X(x, –), as a family over J, is `trunc (n − 1)`. This is a locus in J, a limit with entries over the groupoid J × J. By 4 it is closed under the operations, because ∅ and products of (n − 1)-categories are (n − 1)-categories for n ≥ 1. So it is J. By 3 and the definition of `trunc n`, X is an n-category. ∎
 
-*Not covered, when the labels are not groupoids:* sorts over a base (vectors of a given length), infinitely branching trees, and several sorts at once. The first and the third should go by the same proof with a locus over each sort.
+**More general signatures.** The same proof covers the following, with n ≥ 1.
+- *Infinite branching:* sources A × [G, X] with G a groupoid and [–, –] the function object for ×. Core([G, X]) ≃ [G, Core(X)], since a map |W| × G → X from a groupoid lands in the core. So J in steps 1–3 is built with the same G. In step 4 the homs from x to y in [G, X] are the sections over g in G of Hom(x_g, y_g). This is a limit of (n − 1)-categories, so it is one.
+- *Several sorts X₁, …, X_m, and sorts over a groupoid B* (vectors, over B = ℕ), with operations over given maps to B. Take all the cores J_i together. In step 2 the locus is over every J_i at once. It is a model over B, because the fibre of D over an operation is again made from the fibres at its arguments. In step 4 the operations over b ∈ B are A_b × ∏ (…), and the homs are taken over B, with a path in B as an extra factor. So they are families over the path objects of B, and the result is that X is `trunc n` over B. It is an n-category outright if B is an n-type too.
+
+*Not covered:* branching over a G that is not a groupoid. There a map |W| × G → X need not land in the core, and step 3 fails as written. No wanted result has this shape.
 
 ## 4. Items
 
 | Item | Owner |
 |---|---|
 | A reading of §§1–3 | requested from the coordinator |
-| Proposition C for sorts over a base, several sorts, and infinite branching | this thread |

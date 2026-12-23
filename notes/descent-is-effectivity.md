@@ -1,6 +1,6 @@
 # Descent is one rule: (effective), for cocartesian fibrations
 
-*2026-12-23, ledger S115, S109. "Verify the repaired inner interchange proof", which has the question whether the sign v can go. By hand, argument level. **Read, holds** (`reviews/descent-is-effectivity-check-2026-12-23.md`, and `reviews/descent-is-effectivity-second-check-2026-12-23.md`; their precisions written in), except for §§7 and 8, which are later and **unread**. It uses `second-variance-from-the-first.md` only for comparison; that note is read in `reviews/second-variance-from-the-first-check-2026-12-23.md`. I = ⟦D¹⟧ with generating arrow c : 0 → 1, S := A ⊗ I, q : S → A the projection, f ; g is f first. w_! is transport of a cocartesian family, w^* of a cartesian one.*
+*2026-12-23, ledger S115, S109. "Verify the repaired inner interchange proof", which has the question whether the sign v can go. By hand, argument level. **Read, holds** (`reviews/descent-is-effectivity-check-2026-12-23.md`, and `reviews/descent-is-effectivity-second-check-2026-12-23.md`; their precisions written in); §§7 and 8 in `reviews/effective-with-pullback-check-2026-12-23.md`. It uses `second-variance-from-the-first.md` only for comparison; that note is read in `reviews/second-variance-from-the-first-check-2026-12-23.md`. I = ⟦D¹⟧ with generating arrow c : 0 → 1, S := A ⊗ I, q : S → A the projection, f ; g is f first. w_! is transport of a cocartesian family, w^* of a cartesian one.*
 
 ## 0. Outcome
 
@@ -201,14 +201,12 @@ There is no Inv clause for squares, no "vertical arrow of E₀" and no multimap 
 
 **→ does not follow from ≡.** In (∞,1)-categories with × in place of ⊗, (effective) holds at ≡ and fails at →, by the example of `descent-comparison-form.md` §4a. (An earlier version named Cat_ω with ×. There (cells) fails.) ∞-groupoids are a simpler model: I is ⊤ there, and (effective) at → would make every h an equivalence.
 
-**≡ does not follow from →.** *The model:* gaunt ω-categories, those in which every invertible cell is an identity, inside Cat_ω. Objects are gaunt, first structures are the gaunt reflections, last structures are those of Cat_ω, and ⊗ is reflected.
+**≡ does not follow from →.** *The model:* gaunt ω-categories, that is, the 0-truncated objects of Cat_ω: those X for which the cells of each dimension form a set. Objects are gaunt, first structures are the gaunt reflections, last structures are those of Cat_ω, and ⊗ is reflected.
 - *The other rules hold.* A last structure with gaunt targets is gaunt. (eqv) holds since cells of type ≡ are identities. (prod): A ⊗ B with its mixed cells inverted is A × B in Cat_ω, which is gaunt already. (img), (cells) and lift→ speak about cells of gaunt objects.
 - *(effective) at → holds.* The glued object formed in Cat_ω is gaunt when A, E₀, E₁ are: its arrows are arrows of E₀, arrows of E₁, and pairs (u : p e → z, an arrow t(u_! e) → y), with no quotient (`universal-from-descent.md` Lemma 3, for the family h). The same holds for A ⊗ I.
 - *(effective) at ≡ fails.* The free object with one invertible loop is ⊤ here. If (effective) held at ≡, its loops would be ℤ.
 
 So both instances are needed, each for a wanted result: ΩS¹ ≃ ℤ at ≡, and the homs of a collage and the classifier at →. **The set of two is minimal.**
-
-*Checked by hand only.* The point to look at is that (effective) at → holds for gaunt data with A of any dimension.
 
 ## 9. What to check
 

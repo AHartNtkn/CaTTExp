@@ -73,7 +73,9 @@ I searched these chapters, and the notes that carry their proofs, for user schem
 
 So the rule stays, limited to the fibration marks:
 
-> **(FIB-coind)** A certificate is a finite set of templates. Each has a generic context, a conclusion "s carries Q" with Q one of `cocart`, `cart`, `dist`, `dist-pres`, `cc`, and a recipe: a term for each cell that Q asks for, ordinary evidence for each `inv` or `ps` it asks for, and for each clause that asks for a fibration mark a member. A member is an instance of a template, evidence from the generic context, or a former applied to members, moved along displayed limit comparisons. Then every instance of a template carries its mark.
+> **(FIB-coind)** A certificate is a finite set of templates. Each has a generic context, a conclusion "s carries Q" with Q one of `cocart`, `cart`, `dist`, `dist-pres`, `cc`, and a recipe: a term for each cell that Q asks for, ordinary evidence for each `inv` or `ps` it asks for, and for each clause that asks for a fibration mark a member. A member is an instance of a template, evidence from the generic context, or a former applied to members, moved along displayed limit comparisons. For a clause "for all δ, s carries R" the recipe gives the evidence in the generic context extended by δ. No clause may be left without it. Then every instance of a template carries its mark.
+
+The sentence about "for all δ" is needed because `dist`, `dist-pres` and `cc` are such clauses. Without it an empty recipe would certify them (F3 in `reviews/proof-versus-spec-conditions-2026-12-23.md`). Spec §3.9 excludes schemes with parametrised clauses as conclusions, and gives `dist-pres` in this way as a clause of `cocart`. Here the same is asked at all three marks. *To check:* that the evidence in the extended context, which is natural in δ, is what Theorem 9.5′ of `mark-schemes.md` needs.
 
 This is the present format with fewer conclusions. It is a coinduction principle, and the sheet should call it one. The facts in the table are then theorems of the library, and the spec does not have to list them as rules.
 
@@ -111,7 +113,7 @@ So the core would have no tower source of `inv`, and the limits on (CYL-ind), (S
 - declarations that satisfy (SCH), the condition on where the declared names occur (`scheme-declarations.md` §1);
 - the generic rules (S-mark), (S-sub), (S-intro), (S-proj) and (S-∀) at declared schemes;
 - (S-coh₁) with the corrected (COH₁), which excludes every ∀-clause;
-- closure, entailment and property certificates, with (PROP), and the comparison of evidence at schemes that are not certified.
+- closure, entailment and property certificates, with the conditions that spec §3.9 states for them (F2 and F3 of the review cited in §3), and (PROP), and the comparison of evidence at schemes that are not certified.
 
 **Its soundness statement.** Let M be a model of the core. If every declaration satisfies (SCH), the towers of each declared block exist in M (`scheme-declarations.md` §3), and the generic rules and certificates are sound for them (`mark-schemes.md` Theorem 9.5, and Theorem 9.5′ for ∀-clauses as natural sections). (S-coh₁) is sound under (COH₁) (`mark-schemes.md` §9.1). Two limits:
 - (CYL-ind) at declared schemes needs a model in which an `inv` cylinder is a path. That is the coinductively complete model or the marked gluing.

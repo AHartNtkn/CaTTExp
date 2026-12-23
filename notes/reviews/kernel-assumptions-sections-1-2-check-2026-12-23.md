@@ -1,6 +1,6 @@
 # Check: §§1–2 of the researcher note "What the kernel can stop assuming"
 
-*2026-12-23, "Check the strict inner interchange proof", at the coordinator's request. Read: `outbox/kernel-assumptions.md` at commit 795d9dc2, §§1 and 2, with §§3 and 4 only for what §2 uses. Against §§4, 6 and 11 of the sheet. The note is owned by "Make the kernel uniform in CaTT style". By hand, argument level.*
+*2026-12-23, "Check the strict inner interchange proof", at the coordinator's request. Read: `conjectures/answered/kernel-assumptions-2026-12-23.md` at commit 795d9dc2, §§1 and 2, with §§3 and 4 only for what §2 uses. Against §§4, 6 and 11 of the sheet. The note is owned by "Make the kernel uniform in CaTT style". By hand, argument level.*
 
 ## Verdict
 

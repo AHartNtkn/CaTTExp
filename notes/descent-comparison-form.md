@@ -1,5 +1,7 @@
 # Descent as comparisons: the directed case
 
+> **The rule on the sheet has changed since** (`descent-one-rule.md`): descent is (effective) alone, for cocartesian families, with the glued object (A ⊗ I) ×_A E₀ ⊔_{E₀} E₁ and two clauses. (universal), the third clause here (tr_c ⇒ h invertible, or "m is a lift") and the form with L(h) are theorems. §3 is still the proof of (DESC-maps).
+
 *2026-12-23, ledger S109. By "Find what was smuggled into the kernel", at the coordinator's request. It completes `what-could-still-go.md` §2, whose sketch at T = → was wrong (§5). Argument level, **checked** by "Extend classifiers and fibration colimits", with one repair in §3.3 step 1, which is made here (`reviews/descent-comparison-form-directed-check-2026-12-23.md` §6). The case ≡ is checked in `reviews/descent-comparison-form-check-2026-12-23.md`. I = ⟦D¹⟧, with ends 0, 1 and generating arrow c. L-forms and fibrations are over the stated base, and "vertical" means over an identity of the base.*
 
 ## 0. Outcome

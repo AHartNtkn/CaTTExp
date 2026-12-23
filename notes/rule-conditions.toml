@@ -524,7 +524,7 @@ conditions = [
 
 [[rule]]
 name = "glue-tr"
-read = "b70d8c2669a3"
+read = "9c9599e6ca20"
 proof = "notes/descent-one-rule.md"
 proves = "> **Proposition.** The arrows M(a, 0, e) → M(a, 1, e) = h(e) are lifts."
 conditions = [

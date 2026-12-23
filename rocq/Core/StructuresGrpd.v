@@ -20,6 +20,8 @@
                   ‖A‖_n only into n-truncated objects);
      (lift cell)  at the operations and cells of E₀, as before, over E;
      (unit)       [υ] ≡ 1, with υ's data among the lift's arguments.
+                  This is the old carrier row; Core/Structures.v now has (unit) by
+                  contraction, which does not yet read signatures with data.
    A morphism has no component at the data: each is a property. (nat) and
    (nat-β) are those of Core/Structures.v, which refuse an index with data.
    An index with no data gets the rows of Core/Structures.v (`st_rows`).

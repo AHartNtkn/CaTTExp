@@ -491,22 +491,78 @@ conditions = [
 # ---- Descent (sheet §7) ----
 
 [[rule]]
-name = "DESC-po"
-read = "57de0cc7fd64"
-proof = "notes/descent-from-algebras.md"
-proves = "**(DESC-po), gluing over a pushout.**"
+name = "DESC"
+read = "faf432b2cb25"
+proof = "notes/descent-and-what-it-gives.md"
+proves = "**(DESC) Gluing along a cell of type T**, for T one of → and ≡."
 conditions = [
-  { proof = "e : a map of fibrations j*E_B → k*E_C over A,  i_e : Inv(e)", rule = "e : a map of fibrations j*F_B → k*F_C over A,  Inv(e)", in = "notes/descent-from-algebras.md" },
-  { proof = "They hold for **any** two fibrations F, F′ over the glued base, not only glued ones", rule = "for **any** two fibrations F, F′ over B ⊔_A C (resp. S ⊗ ⟦D¹⟧), not only glued ones" },
+  { proof = "At T = → the map e is **arbitrary**: no Inv of its comparison.", rule = "(e any map over A)" },
+  { proof = "and, if T is ≡, Inv(e).", rule = "and, if T is ≡, Inv(e)" },
+  { proof = "**Levels k ≥ 1, for any two fibrations.**", rule = "for **any** two fibrations F, F′ over S_T, not only glued ones" },
+  { proof = "The same rule holds for Fib⁻, the cartesian fibrations", rule = "Its image (DESC)ᶜᵒ, for cartesian fibrations with T E := X ↓ p, is assumed too." },
+]
+
+# ---- Transport and fibrations (sheet §11) ----
+
+[[rule]]
+name = "tr"
+read = "580f159c75a0"
+proof = "notes/descent-from-algebras.md"
+proves = "### 2.2 Transport along a lax cell (was (FIB-tr) with (tr-lift))"
+conditions = [
+  { proof = "tr_c : c₀*E → c₁*E over B is (b, e) ↦ α(e, ĉ b)", rule = "c : c₀ ⇒ c₁ : B → X,  F : Fib(X)" },
 ]
 
 [[rule]]
-name = "DESC-lax"
-read = "4a618a973edc"
+name = "tr-lift"
+read = "958435a5036f"
 proof = "notes/descent-from-algebras.md"
-proves = "**(DESC-lax), gluing along a lax arrow**"
+proves = "**Its universal property (tr-lift).**"
 conditions = [
-  { proof = "**h is arbitrary.**", rule = "(h any map over S)" },
-  { proof = "They hold for **any** two fibrations F, F′ over the glued base, not only glued ones", rule = "for **any** two fibrations F, F′ over B ⊔_A C (resp. S ⊗ ⟦D¹⟧), not only glued ones" },
-  { proof = "*orientation, pinned down:*", rule = "These are the kernel's lax naturality cells (§2), so (DESC-lax) is stated over S ⊗ ⟦D¹⟧ as written." },
+  { proof = "Let u be a cell from s to T′ over h ∘ c", rule = "a cell u from s to T′ over h ∘ c" },
+]
+
+[[rule]]
+name = "tr-cc"
+read = "d01b18da0189"
+proof = "notes/descent-from-algebras.md"
+proves = "**(tr-cc).** Two distinguished lifts are joined by the uniqueness just given."
+conditions = [
+  { proof = "Two distinguished lifts are joined", rule = "two lifts of one cell are joined by an invertible cell" },
+]
+
+[[rule]]
+name = "base-change"
+read = "197745237000"
+proof = "notes/descent-from-algebras.md"
+proves = "### 2.3 Base change"
+conditions = [
+  { proof = "Let f : Y → X, and put f*E := Y ×_X E.", rule = "f : Y → X,  F : Fib(X)" },
+]
+
+[[rule]]
+name = "DJ-cocart_L"
+read = "89e1fda079bd"
+proof = "notes/descent-from-algebras.md"
+proves = "### 2.1 The free fibration"
+conditions = [
+  { proof = "For any q : Y → X, T Y → X by cod is a fibration", rule = "q : Y → X   ⟹   cod : T Y → X is a fibration" },
+]
+
+[[rule]]
+name = "DJ-sec_L"
+read = "29b9fde3466c"
+proof = "notes/descent-from-algebras.md"
+proves = "**DJ-sec_L.** h := α_r ∘ T(e)"
+conditions = [
+  { proof = "Let r : E → C be a fibration and e : ⊤ → E over a.", rule = "r : Fib(C),  e : ⊤ → E over a" },
+]
+
+[[rule]]
+name = "DJ-uni_L"
+read = "c49c8a8679bf"
+proof = "notes/descent-from-algebras.md"
+proves = "**DJ-uni_L.** Let h′ : a ↓ C → E be any map of fibrations"
+conditions = [
+  { proof = "Let h′ : a ↓ C → E be any map of fibrations", rule = "every map of fibrations a ↓ C → E" },
 ]

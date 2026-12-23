@@ -269,3 +269,52 @@ proof = "notes/primitive-rules.md"
 "a′" = "The degenerate arrow 𝟙 → [⟦D¹⟧, 𝟙] lifts through κ₁."
 "BREP-intro" = "by the uniqueness of the initial model 𝟙"
 
+
+# ---------------------------------------------------------------- transport and fibrations (sheet §11)
+
+[[rule]]
+name = "tr"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"BREP-intro" = "tr_c : c₀*E → c₁*E over B is (b, e) ↦ α(e, ĉ b), that is, α ∘ ⟨pr_E, ĉ ∘ pr_B⟩"
+"coh" = "It is [⟦D¹⟧, α] ∘ κ ∘ ⟨pr_E, ĉ⟩, followed by a⁻¹ at its source."
+
+[[rule]]
+name = "tr-lift"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"tr" = "(u, h, 1) is a cell of T E. Applying α, then a, gives v : tr_c ∘ s ⇒ T′ over h."
+"coh" = "So the rows of (tr-lift) at every k are terms: lift := α applied to a cell of T E, and cmp := a composite of a, i and (coh)."
+
+[[rule]]
+name = "tr-cc"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"tr-lift" = "Two distinguished lifts are joined by the uniqueness just given."
+
+[[rule]]
+name = "base-change"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"BREP-β" = "a_f is a whiskered with T_f, followed by the β-cells of the pullback (BREP at k = 1)."
+"BREP-intro" = "α_f := ⟨ cod, α ∘ T_f ⟩ : T(f*E) → Y ×_X E"
+
+[[rule]]
+name = "DJ-cocart_L"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"coh" = "All three cells are coherences of the cotensor"
+
+[[rule]]
+name = "DJ-sec_L"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"DJ-cocart_L" = "h := α_r ∘ T(e) : a ↓ C = T(⊤) → T E → E."
+"coh" = "Then h ∘ η_⊤ ≅ α ∘ η ∘ e ≅ e, by naturality of η (coh) and a."
+
+[[rule]]
+name = "DJ-uni_L"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"DJ-sec_L" = "Let h′ : a ↓ C → E be any map of fibrations"
+"coh" = "h′ ≅ h′ ∘ μ_⊤ ∘ T η_⊤   (unit cell of μ)"

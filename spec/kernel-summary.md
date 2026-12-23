@@ -95,7 +95,7 @@ Induction along c : a ≡ b, inverses, composites, and closure of invertibility 
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: the two descent operations (DESC-po) and (DESC-lax) with their levels (§7), and the opaque definitions below. (The earlier symbols of descent and transport went with the fibration types, 2026-12-23; ledger S108.)
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: the descent operation (DESC) with its levels (§7), and the opaque definitions below. (The earlier symbols of descent and transport went with the fibration types, 2026-12-23; ledger S108.)
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
@@ -198,26 +198,24 @@ Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s �
 ```
 E : ⋆,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,  a : α ∘ η ≡ 1_E,  t : p ▹ a ≡ (o ▹ η) · β,  i : Inv(α · ρ)
 ```
-with β : cod ∘ η ≡ p the cell of the cotensor. Fib(X) is a property of (E, p): any two elements are joined. A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and an element of Inv of the canonical comparison α′ ∘ T_b h ⇒ h ∘ α. A k-cell between maps of fibrations is a map of fibrations into the vertical cotensor X′ ×_{[⟦Dᵏ⟧, X′]} [⟦Dᵏ⟧, E′]. Nothing in this paragraph is a rule. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from it (§11; `notes/descent-from-algebras.md` §2).
+with β : cod ∘ η ≡ p the cell of the cotensor. Fib(X) is a property of (E, p): any two elements are joined. A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and an element of Inv of the canonical comparison α′ ∘ T_b h ⇒ h ∘ α. A k-cell between maps of fibrations is a map of fibrations into the vertical cotensor X′ ×_{[⟦Dᵏ⟧, X′]} [⟦Dᵏ⟧, E′]. Nothing in this paragraph is a rule. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from it (§11, "Transport and fibrations"; `notes/descent-from-algebras.md` §2).
 
-**Descent: two operation symbols** (§5). Neither is a universal property of a former. Both are assumptions, which give ΩS¹ ≃ ℤ, disjoint coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs. Their arities are fixed finite contexts. ι_B, ι_C are the legs of the pseudo pushout B ⊔_A C (§6), and i₀, i₁ are the two ends of S ⊗ ⟦D¹⟧.
+**Descent: one operation symbol** (§5), read at the type of its gluing cell. It is not the universal property of a former. It is an assumption, and it gives ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`). Its arity is a fixed finite context. For T one of → and ≡, S_T := B ⊔^T_A C is the colimit (§6) that glues B and C along one cell c : ι_B ∘ j ⇒ ι_C ∘ k of type T between maps A → S_T: the pseudo pushout at T = ≡ and the lax pushout at T = →. The Gray cylinder S ⊗ ⟦D¹⟧ is the lax pushout of S = S = S.
 ```
-(DESC-po)   arity:  A, B, C : ⋆,  j : A → B,  k : A → C,  F_B : Fib(B),  F_C : Fib(C),
-                    e : a map of fibrations j*F_B → k*F_C over A,  Inv(e)
-            type:   glue : Fib(B ⊔_A C);
-                    γ_B : ι_B* glue → F_B,  γ_C : ι_C* glue → F_C,  maps of fibrations, each with Inv;
-                    ζ : k*γ_C ∘ c ≡ e ∘ j*γ_B,  with c the canonical map j*ι_B* glue → k*ι_C* glue over A
-
-(DESC-lax)  arity:  S : ⋆,  F₀, F₁ : Fib(S),  h : E₀ → E₁,  s_h : p₁ ∘ h ≡ p₀          (h any map over S)
-            type:   glue : Fib(S ⊗ ⟦D¹⟧);
-                    γ₀ : i₀* glue → F₀,  γ₁ : i₁* glue → F₁,  maps of fibrations, each with Inv;
-                    ζ : γ₁ ∘ tr_{i} ≡ h ∘ γ₀,  with tr_i the transport along the generating arrow i₀ ⇒ i₁
+(DESC)   arity:  T ∈ {→, ≡},  A, B, C : ⋆,  j : A → B,  k : A → C,  F_B : Fib(B),  F_C : Fib(C),
+                 e : j*E_B → k*E_C,  s_e : k*p_C ∘ e ≡ j*p_B,        (e any map over A)
+                 and, if T is ≡, Inv(e)
+         type:   glue : Fib(S_T);
+                 γ_B : ι_B* glue → F_B,  γ_C : ι_C* glue → F_C,  maps of fibrations, each with Inv;
+                 ζ : k*γ_C ∘ tr_c ≡ e ∘ j*γ_B,  with tr_c the transport of glue along c, restricted to A
 ```
-- **Levels k ≥ 1.** Each operation has a level for maps and one for cells, for **any** two fibrations F, F′ over B ⊔_A C (resp. S ⊗ ⟦D¹⟧), not only glued ones. A map F → F′ is given by maps of fibrations between the restrictions, together with a cell of type ≡ comparing them with e (resp. with the transports tr_i of F and F′ along the generating arrow). The level for cells is the same, with k-cells as above. The comparisons are cells of type ≡. Encode–decode needs this generality: it maps a glued family to s ↓ C, which is not given as glued (`notes/reviews/homs-of-glued-objects-check-2026-12-23.md`, H1). That every fibration is the glue of its restrictions follows by lifting the identity.
-- **Cartesian fibrations.** The duality that reverses cells of every dimension keeps the order of the factors of ⊗. Its image of each operation is assumed too: (DESC-po)ᶜᵒ and (DESC-lax)ᶜᵒ, for cartesian fibrations, with T E := X ↓ p, the comma of the other variance. (COLL′) uses them (H6). Soundness carries over by the duality.
-- **Orientation.** h gives the cells F₁(s) ∘ h_x ⇒ h_y ∘ F₀(s). These are the kernel's lax naturality cells (§2), so (DESC-lax) is stated over S ⊗ ⟦D¹⟧ as written. The cylinder and the comma use the same – ⊗ I, so this agrees with the orientation of the comma, which is checked on a square in the H review, §1.
-- **Not stated.** (coll) is a lemma of (DESC-lax) (`notes/reviews/coll-vs-desc-cyl-2026-12-23.md`). Two questions are open: whether (DESC-po) reduces to gluing over a span collage plus a localisation statement, and whether truncated families (DESC-tr) and fibrewise localisation need more (ledger S108).
-- **Status.** Argument level. Reviewed twice (`notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`). The comparison cells are being matched to the canonicity proof by "Build comparison cells for closed binders". Soundness in Cat_ω is by straightening (Gepner–Heine arXiv:2608.02592; Loubaton arXiv:2406.05425 Thm 3.2.2.24), and for (∞,ω) at (DESC-lax) it is a sketch.
+- **Why one rule.** An arrow and an invertible cell are the two types a cell of an index can have, and the entry asked for is the matching one: any map at →, an equivalence at ≡ (which is a map of fibrations, since a fibration structure is a property). This is the marked form of straightening: lax transformations exactly at the unmarked cells (Loubaton arXiv:2406.05425 Thm 4.1.4.2).
+- **Levels k ≥ 1.** The rule has a level for maps and one for cells, for **any** two fibrations F, F′ over S_T, not only glued ones. A map F → F′ is given by maps of fibrations h_B, h_C between the restrictions with a cell σ : h_C ∘ tr_c(F) ≡ tr_c(F′) ∘ h_B over A, as data. Cells are glued the same way, as k-cells above. The lift of an invertible datum is invertible. Encode–decode needs this generality: it maps a glued family to s ↓ C, which is not given as glued (`notes/reviews/homs-of-glued-objects-check-2026-12-23.md`, H1). That every fibration is the glue of its restrictions follows by lifting the identity.
+- **Every finite colimit.** Fib(colim_Γ[γ]), for a finite labelled index Γ, is glued from the pieces by (DESC) at most twice per variable, with no gluing along a cell of dimension ≥ 2 (`notes/descent-finite-colimits.md`, argument level, unchecked). A d-cell variable is attached along γX ⊗ ⟦∂Dᵈ⟧ → γX ⊗ ⟦Dᵈ⟧ (⟦Jᵈ⟧, the free invertible d-cell, if labelled) at T = ≡, and γX ⊗ ⟦Dᵈ⟧ is the lax pushout of γX ← γX ⊗ ⟦D^{d−1}⟧ → γX.
+- **Cartesian fibrations.** The duality that reverses cells of every dimension keeps the order of the factors of ⊗. Its image (DESC)ᶜᵒ, for cartesian fibrations with T E := X ↓ p, is assumed too. (COLL′) uses it (H6). Soundness carries over by the duality.
+- **Orientation.** At T = → and A = B = C = S, e gives the cells F_C(s) ∘ e_x ⇒ e_y ∘ F_B(s). These are the kernel's lax naturality cells (§2), so the lax pushout is S ⊗ ⟦D¹⟧ with S on the left. The cylinder and the comma use the same – ⊗ I, which is checked on a square in the H review, §1.
+- **Not stated.** (coll) is a lemma (`notes/reviews/coll-vs-desc-cyl-2026-12-23.md`). Universality (the total space of a glue is the pushout of the totals) is a lemma at ≡ (`notes/descent-universality-and-circle.md` §1); at → it waits on (COLL′). Truncated families (DESC-tr) are open (ledger S108).
+- **Status.** Argument level, reviewed twice (`notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`, `…-second-check-2026-12-23.md`). The comparison cells are being matched to the canonicity proof by "Build comparison cells for closed binders". Soundness in Cat_ω is by straightening (Gepner–Heine arXiv:2608.02592; Loubaton arXiv:2406.05425 Cor. 4.1.4.3), with Fun(–, Cat_ω) sending the colimit to the matching limit, lax at T = →.
 
 ## 8. Multimaps and the closed structure (ch. 8)
 
@@ -326,13 +324,27 @@ Core(Y) is the limit of §6, exported as an opaque definition (§5). It satisfie
 ```
 So every map W → Y that sends the arrows of W to invertible cells factors through Core(Y), essentially uniquely. For W a groupoid this is the definition. For a general W it uses (gen).
 
+### Transport and fibrations (from the telescope of §7)
+
+Derived as terms from the entries of Fib(X), limits and (coh), at argument level, and read twice (`notes/descent-from-algebras.md` §2; `notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`). They replace (FIB-tr), (tr-mark), (tr-lift), the base-change certificate and DJ_L of the removed fibration types.
+```
+(tr)            c : c₀ ⇒ c₁ : B → X,  F : Fib(X)   ⟹   tr_c := α ∘ ⟨pr_E, ĉ ∘ pr_B⟩ : c₀*E → c₁*E over B, and its lax lift λ_c
+(tr-lift)       a cell u from s to T′ over h ∘ c   ⟹   v : tr_c ∘ s ⇒ T′ over h with v ∘ λ_c ≅ u, unique at every level
+(tr-cc)         two lifts of one cell are joined by an invertible cell
+(base-change)   f : Y → X,  F : Fib(X)   ⟹   f*F : Fib(Y), with α_f := ⟨cod, α ∘ T_f⟩, and f*E → E a map of fibrations over f
+(DJ-cocart_L)   q : Y → X   ⟹   cod : T Y → X is a fibration (the free one); at q := a : ⊤ → C it is a ↓ C → C
+(DJ-sec_L)      r : Fib(C),  e : ⊤ → E over a   ⟹   α_r ∘ T(e) : a ↓ C → E, a map of fibrations sending η to e
+(DJ-uni_L)      every map of fibrations a ↓ C → E is joined to α_r ∘ T(h′ ∘ η) by an invertible cell
+```
+Composites of fibrations (§2.4 there) are a sketch at one step, and are not listed.
+
 ### Lost with the fibration types (open, ledger S108)
 
-These were derived from the fibration types, (FIB-tr), (tr-lift) or descent, which are gone (§7). They are not derived now, and no rule or derivation may use them. Each wanted one is an open question in `notes/open-issues.md` (S108); `notes/without-fibration-types.md` sorts them by whether a finite notion of transport could give them back.
+These were derived from the fibration types, (FIB-tr), (tr-lift) or the old descent rules, which are gone. They are not derived now, and no rule or derivation may use them. Each wanted one is an open question in `notes/open-issues.md` (S108); `notes/lost-results-triage.md` sorts each of them as derived again, wanted and open, or not wanted.
 - **Tests at points:** (GLB), cells tested at points and arrows; (EQ-pt), equivalences tested at points; (INV-pt); Lemma GM; cells over a groupoid; Theorem C (components at points). Their forms over the core return: (EQ-pt) over the core is (E′), and (INV-pt) over the core follows from it (§6, the full image). Their forms at a generic point ⊤ → W stay lost, and no wanted result needs them.
 - **Homs of a suspension.** (That Core(Y) is a groupoid, and the k-cores, are derived again, §6.)
 - **Gaps:** the source clause with the groupoid in the right block (Lemma A1), the target clause, use_k at every gap for k ≥ 2.
-- **Transport and fibrations:** (tr-cc) and the comparison cells of transport; (transport) from an algebra on the lax comma; (DJ-cocart_L) and directed path induction (DJ-uni, DJ-sec, Lemmas D⁺, D⁻); (LOC-fib) and pushouts of fibrations.
+- **Transport and fibrations:** Lemmas D⁺, D⁻; (LOC-fib) and pushouts of fibrations. (Transport, (tr-cc), base change and DJ_L are derived again, above.)
 - **Descent:** descent for all maps, (DESC-tr), universal coproducts (U-⊔).
 - **h-levels:** (T-init), (T-hom-pt), (O-pd), (O-colim), (O-init-g).
 

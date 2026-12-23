@@ -48,3 +48,31 @@ That is the expected scope of slice 1. But until the datum is in every context t
 | Item | Owner |
 |---|---|
 | D-1: the datum in let, section and coh contexts; remove the legacy route from the label to Inv | "Build a runnable kernel checker and dogfood proofs" (item 2) |
+
+## Addendum: D-1, PR 3965
+
+**D-1 is closed.**
+- A let's and a section's `(C : *)^{grpd 1}` now carries c_C and d_C as implicit parameters. At each use they are filled from the argument's datum.
+- A coh context may not carry `grpd k`.
+- trunc-cum lemmas carry the datum and substitute it.
+
+All vignettes pass on the head. These tests of mine pass as well:
+- two checks and a let inside one section, each using inv_l;
+- a let used at a datum variable;
+- a let used inside another check.
+
+The audit shows `datum 4, legacy 0`.
+
+**The fallback in `grpd1_datum_of` does not leak.** At a variable that has a datum it returns that datum. Otherwise it calls `inv_coh(ev₁)`, which builds only what that route already builds. The datum route (`grpd1_try`) fires only for a variable with a datum, so the fallback is reached only at:
+- a former, or an object labelled trunc n, which go by the label and are counted as legacy;
+- an object with neither, which is refused.
+
+I tested both cases:
+- At an unmarked C: "C has no grpd₁ datum here, and Inv(ev₁) is not reached".
+- At (C : *)^{trunc 0}: accepted as legacy 1, and the next item with C unmarked is refused.
+
+Every term the fallback produces mentions the use site's C, so it cannot be reused in another item.
+
+**The memo clearing around lets is enough.** It follows the same pattern as checks: before the context, after the context and after the body, and also on the context's error path.
+
+What remains of item 2 is the legacy route at formers and at trunc n. Each use of it is counted by the audit, and the checker thread owns it.

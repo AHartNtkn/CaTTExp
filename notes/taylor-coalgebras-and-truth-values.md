@@ -85,6 +85,12 @@ Let K(X) be the set of countable subsets of X with a given enumeration forgotten
 
 It gives canonical codes for the first quotient: the class of a binary sequence d goes to the set {0, d₀, d₁, …}, which depends only on whether d has a 1. So sequences in D₁ do lift to HC, although they do not lift to binary sequences. At the next quotient the same trick fails. A countable set of members of D₁ is not determined by its join, and the set of all members below the join is not countable. So this is a change of the leaves in the lifting criterion, and not a proof.
 
+## 6a. A bound on observations and a test of the proposal
+
+*New arguments, pending independent reading.* The [bound on partial constructions](conjectures/outbox/truth-values-from-initial-algebras-taylor-bounds.md) gives a criterion for rat 0 ≢ rat 1 directly. Take generated families of rounded rational lower cuts under the rational constants and limits of Cauchy approximations. One family of predicates must represent all their rational lower tests, even just up to double negation. A rational margin recovers the exact cut. Inside the object of represented cuts take the least relatively closed part C. Its one-step extension is generated too, so the same bound represents every new limit. This makes C complete. Conversely if rat 0 ≢ rat 1, the rational tests on R give the bound. This uses only the initial premetric structure.
+
+The [reflection argument](conjectures/outbox/truth-values-from-initial-algebras-taylor-reflection.md) distinguishes the three conditions on M listed in question 2 from Taylor's full assumptions. For the three conditions, one fibred instance is equivalent to (∗), and its metric version to (∗∗). The instance fails Assumption 2.1(f) of *Transfinite Iteration* even over sets. Thus the question about the full assumptions in §4 remains open. No additional kernel rule is used.
+
 ## 7. Items
 
 | Item | Owner |

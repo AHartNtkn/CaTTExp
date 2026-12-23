@@ -82,7 +82,7 @@ Here the base point is the generic one, in families over the source, and "for ev
 - no row of either list needs it but F11 itself. Blakers–Massey, Freudenthal and π₄(S³) are about a fixed degree (`blakers-massey-and-pi4.md`);
 - it would remove the models over a topos in which it fails, and with them the reading of the kernel as a language for such a topos.
 
-*Added 2026-12-23* ([`opetopic-types-without-truncation.md`](opetopic-types-without-truncation.md), unread): (W) follows from the convergence of Postnikov towers and does not imply it, and they agree given countable choice. Opetopic types without truncation (row H3) need neither. For a groupoid given by a list of cells, coded by numbers, (W) is derivable (Theorem 7 there).
+*Added 2026-12-23* ([`opetopic-types-without-truncation.md`](opetopic-types-without-truncation.md), read): (W) follows from the convergence of Postnikov towers and does not imply it, and they agree given countable choice. Opetopic types without truncation (row H3) need neither. For a groupoid given by a list of cells, coded by numbers, (W) is derivable (Theorem 7 there).
 
 *Changed 2026-12-23* ([`whitehead-by-coinduction-reading-2026-12-23.md`](reviews/whitehead-by-coinduction-reading-2026-12-23.md)): the second reason above is withdrawn, as a nonstandard model does not count by standard 14. And (W) need not be one more rule. It can come by a better statement of (cubes), with the same number of assumptions. **This is now done:** assumption 10 is (fill), which gives (cubes) and (W) (sheet §8). §§1 to 3 here are about the rules with (cubes) in its place.
 

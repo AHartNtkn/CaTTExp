@@ -1,6 +1,6 @@
 # Is a product a tensor with its mixed cells inverted, by the other rules?
 
-*2026-12-23, ledger S106, S109. By "Verify the repaired inner interchange proof", at the coordinator's request. Argument level, **unchecked**. I = ⟦D¹⟧. The statement is (prod) of `rules-from-wanted-results.md` §7.1: P(A₁, …, Aₙ) → A₁ × … × Aₙ is an equivalence, where P(A₁, …, Aₙ) is the tensor with its mixed cells inverted. n = 0 is (A1) and n = 2 is (C1′). The other rules are the coherence rule, limits, initial models, (eqv), (gen), (img) and descent ((DESC) of `descent-and-what-it-gives.md` §1).*
+*2026-12-23, ledger S106, S109. By "Verify the repaired inner interchange proof", at the coordinator's request. Argument level. Read and holds, with four points to add (`reviews/product-comparison-check-2026-12-23.md`). I = ⟦D¹⟧. The statement is (prod) of `rules-from-wanted-results.md` §7.1: P(A₁, …, Aₙ) → A₁ × … × Aₙ is an equivalence, where P(A₁, …, Aₙ) is the tensor with its mixed cells inverted. n = 0 is (A1) and n = 2 is (C1′). The other rules are the coherence rule, limits, initial models, (eqv), (gen), (img) and descent ((DESC) of `descent-and-what-it-gives.md` §1).*
 
 ## 0. Outcome
 
@@ -74,5 +74,5 @@ So this is an argument at the level of the earlier Theorem 6.4, with descent, (g
 
 | Item | Owner |
 |---|---|
-| Independent reading. Weak points: descent in 𝒬 (§1), and step 2 of Theorem 1 | "Find what was smuggled into the kernel" |
+| The four points of the reading (`reviews/product-comparison-check-2026-12-23.md` §4) | the author, "Verify the repaired inner interchange proof" |
 | (A1) and (C1′) stated as one operation family (prod) | "Make the kernel uniform in CaTT style" |

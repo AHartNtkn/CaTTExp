@@ -28,7 +28,7 @@ def general(ctx, A, theta, A0, rho):
 def beta(t):
     """The type of the comparison cell of t, over the contracted context."""
     ctx, A, _, via = t[1:]
-    base, _ = contract(ctx)
+    base, _ = contract(ctx, *via[3:])
     return infer(dict(base), ("beta", ctx, A, idx(base), via))
 
 # ---- 1. ind as one instance, for arbitrary heads p, q, a, b, u, v over (x, y, c)
@@ -76,6 +76,20 @@ for name, A in [("p -> q", ar(p, q)), ("p = q", eq(p, q)),
          infer(G0, un) == eq(E[3], d, sty(A, AT)))
     refuse = lambda: infer(G0, coh((("x", None), ("d", sty(A, AT))), eq(E[2], d, sty(A, AT)), x, d))
     show("  not available without beta (as a plain coherence)", refused(refuse))
+
+# ---- ind at p = q over (x, y, c), with q0 a variable: d must stay in the context
+q0 = V("q0")
+D1 = (("x", None), ("q0", None), ("d", eq(x, q0)), ("y", None), ("c", eq(x, y)))
+A1 = eq(y, q0)
+th, T, args = disk(eq(x, q0))
+keep = ("c", D1, A1, idx(D1), (tuple(th), T, tuple(args + [d]), ("c",)))
+show("ind at y = q, q a variable, with d kept", infer(dict(D1), keep) == A1)
+b1 = beta(keep)
+show("  its comparison speaks about d", b1[2] != b1[3] and "d" in fv_tm(b1[3]))
+allc = ("c", D1, A1, idx(D1), (tuple(th), T, tuple(args + [d])))
+show("  with d contracted too, that is refused", refused(lambda: infer(dict(D1), allc)))
+loop = (("x", None), ("w", eq(x, x)))
+show("a listed loop is refused", refused(lambda: contract(loop, ("w",))))
 
 # ---- 2. the undetermined instance
 D = (("x", None), ("w", eq(x, x)), ("y", None), ("c", eq(x, y)))

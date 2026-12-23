@@ -49,6 +49,8 @@ It would not give homs of pushouts along maps that are not cosieves or sieves (l
 
 ## 4. Open
 
+*(susp), (J-hom) and (arr-loc): see §6.*
+
 - Whether (J-hom) and (arr-loc) are already derivable, or are themselves instances of (coll). The join is a collage over I of ⊤ and Y with the terminal bimodule, so (J-hom) might come from (coll) applied to the defining pushout of ⊤ ⋆^co Y. That would make (susp) = (coll) + (arr-loc).
 - Whether the same-side clause can be dropped, i.e. derived from χ.
 - Soundness beyond Cat_ω: like (susp), (coll) fails in the Set model, where I is a point.
@@ -74,3 +76,45 @@ It would not give homs of pushouts along maps that are not cosieves or sieves (l
 **Summary.** (coll) gives the rows that are about homs of things glued at their boundary: disjoint coproducts, 0 ≠ 1, sets ℕ/ℤ/Bool, homs of pasting diagrams (with (susp)), collages and cones. It gives no row about families, and nothing about ΩS¹. So **it does not replace transport and descent.** It is a candidate for the hom half of them.
 
 **Lemma or rule?** In the old kernel, collage homs over I followed from transport and descent (`dj-over-l.md` §15). Collage homs over a general χ : A → I needed lax descent along a cosieve (`desc-univ-from-rules.md` §7, (LD-cos)), not just DESC₀. So (coll) is a lemma of the finite transport form if that form includes descent along χ : A → I, meaning families over A given by their restrictions over 0 and 1 and a transport. If it only glues over ⊤ ⊔ ⊤, over finite colimits, and transport along arrows, then collage homs over I come out (the §15 argument), but general (coll) does not. In that case (coll) would be its own rule, needed in addition, for the pasting-diagram and cone rows.
+
+## 6. Do we want (susp), (J-hom) and (arr-loc)? (2026-12-23)
+
+*By "Check the strict inner interchange proof", which took these three over. Argument level, **checked** (`reviews/pushout-homs-s6-and-lemma0-check-2026-12-23.md`), with its points applied. (N1) is descent at one unmarked arrow, `universality-carry-over.md` §2.*
+
+**Outcome.** None of the three should be a rule.
+
+| Statement | Wanted result that uses it | Status |
+|---|---|---|
+| (susp) | the homs of a pasting diagram, so "a pasting diagram of dimension n is an n-category" (`wanted-results.md` §3). The core no longer uses it (`core-and-points-operations.md` §2C) | a lemma, given (N1): §6.1 |
+| (J-hom) | none. It only served to get (susp) from (coll) | drop |
+| (arr-loc) | none on the list. It served (susp), and collages over I | drop as a rule. It is a theorem of the present rules: §6.2 |
+
+*If (N1) is not adopted,* the row on pasting diagrams is the only reason for (susp). It would not be enough alone: the homs of the wedges need (coll), or descent, as well.
+
+### 6.1 (susp) from (N1)
+
+The proof is encode–decode. It uses neither (coll) nor (J-hom) nor (arr-loc). ΣY is Y ⊗ I with its ends collapsed to s and t.
+
+1. *The family.* Define a fibration E over ΣY with E_s := ⊤ and E_t := Y. Over Y ⊗ I it has to restrict to Y → Y at the end 0 (the constant family ⊤) and to Y × Y → Y at the end 1 (the constant family Y). By (N1), such a fibration is given by **any** map over Y between them. Take the diagonal y ↦ (y, y). It does not preserve the lifts, since the lift of y → y′ at (y, z) keeps z fixed. So the form of (N1) with arbitrary maps is needed.
+   In words: the arrow φ_y : s → t of ΣY takes the point of E_s to y in E_t.
+2. *Maps out of E.* Let F be a fibration over ΣY. A map E → F that preserves lifts is, by gluing, a point a of F_s, a map g : Y → F_t, and over Y ⊗ I a cell comparing g(y) with the transport of a along φ_y. The point y of E_t is itself the transport of the point of E_s along φ_y, so preserving lifts makes this cell invertible. So g is determined by a, and maps E → F are the points of F_s.
+3. *Yoneda.* The lax slice s ↓ ΣY is the free fibration on the point s, so maps from it to F are also the points of F_s. Hence E ≃ s ↓ ΣY over ΣY. The fibres at t are Y and Hom_{ΣY}(s, t). The equivalence sends y to φ_y, which is φ̂_Y. ∎
+
+*What it uses:* (N1) for fibrations; the same gluing for maps that preserve lifts (step 2); that the lax slice is the free fibration, which is formal in the new form; and for step 2 that a map preserves lifts as soon as it commutes with the action α. It does not use the collage presentation (N2). Step 2 also needs that in a glued fibration the lifts of the squares and higher cells of Y ⊗ I are the comparison cells of the datum. That is (N3), or a clause of (N1) for cells (P2 of the check).
+
+*The side on which 2-cells act* (P3 of the check). For a map h that does not preserve lifts, the comparison runs from "transport, then h" to "h, then transport". So the square of the cylinder must run from the path that goes along I first to the path that goes along Y first. This gives φ_y ⇒ φ_{y′} for y → y′, and Hom(s, t) ≃ Y covariantly. ΣY is defined from that cylinder. The other cylinder goes with cartesian fibrations.
+
+### 6.2 (arr-loc) is a theorem
+
+Let V := [I, Y] ×_Y [I, Y] be the composable pairs (u, α), let g : V ⊗ I → [I, Y] run from u to α u with the source fixed, and L := [I, Y] ⊔_{V ⊗ I} V. The claim is that the source map gives L ≃ Y.
+
+1. ev₀ is constant along g, so it induces r : L → Y. Constant arrows give c : Y → [I, Y] → L, and r c ≡ 1.
+2. Send u : a → b to the pair (1_a, u) in V. Then g on this pair is an arrow from 1_a to u, natural in u. In L the family g is collapsed along V ⊗ I → V, so the two ends of this arrow agree by a cell of type ≡. So c ∘ ev₀ ≡ the inclusion [I, Y] → L.
+3. To pass from [I, Y] to L, the two maps L → L must also agree on the collapse. A map V ⊗ I → L factors through V in at most one way, because constants L → [I, L] are monic, at every level (Corollary of Lemma E⁺, `invertible-cells-by-coherence.md` §4). So there is nothing more to compare, and c r ≡ 1. ∎
+
+It uses pushouts, cotensors and composition, and no fibrations.
+
+| Item | Owner |
+|---|---|
+| Whether (N1) is in the new descent. It decides (susp), and with it the row on pasting diagrams | "Settle the kernel mark judgment" |
+| (N1) with a clause for cells, or (N3) | "Settle the kernel mark judgment"; (N3) is argued in `alpha-lift-cocartesian.md` |

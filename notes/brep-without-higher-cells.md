@@ -34,7 +34,7 @@ A **cone context** Φ over Γ, Δ, with a variable apex W, has entries
 - u, v are parallel cells of maps W → T, built from the earlier entries by composition with terms over Γ, Δ on the side of T, and by coherences. The apex W does not occur in them in any other way.
 - With multimaps, e may be (A, W, B ▸ T), with A, B over Γ. It may also be e : A × W → T. The second form replaces the label `mix(A|W)`, by (×-out), and is all that A\ᵐC needs.
 - *Over a groupoid.* Let K be an object over Γ with its `grpd_1` datum, and X → K a map over Γ. After an entry k : W → K, an entry e : X ×_K W → T is allowed. A × W is the case K = ⊤. It gives the functions between the members of a family over K.
-- *One form for all of these* (`core-and-points-operations.md` §2C, unchecked). An entry e : S(W) → T is allowed for S(W) = μΔ′(W), where W is a parameter of the signature Δ′ and occurs *linearly*: the source of each entry of Δ′ contains W or the sort exactly once, as an input of a multimap, as the factor of A × –, or as the factor of – ×_K A over a groupoid K. One exception: Δ′ may ask that every k-cell of its sort X comes from a cell of type ≡, by two entries over [⟦Dᵏ⟧, X] with its universal cell f : x → y, namely c : x ≡ y and |c| ≡ f. A map W → K used in S(W) is an earlier entry of the cone. The four sources above are cases, and |W|, the free groupoid on W, is a new one. It gives the core.
+- *One form for all of these* (`core-and-points-operations.md` §2C, unchecked). An entry e : S(W) → T is allowed for S(W) = μΔ′(W), where W is a parameter of the signature Δ′ and occurs *linearly*: the target of each entry of Δ′ is its sort X, and the source contains W or X exactly once, as an input of a multimap, as the factor of A × –, or as the factor of – ×_K A over a groupoid K. One exception: Δ′ may ask that every k-cell of its sort X comes from a cell of type ≡, by two entries over [⟦Dᵏ⟧, X] with its universal cell f : x → y, namely c : x ≡ y and |c| ≡ f. A map W → K used in S(W) is an earlier entry of the cone. The four sources above are cases, and |W|, the free groupoid on W, is a new one. It gives the core.
 - *Boundaries.* With several sources, a boundary u or v may also use maps S(W) → S′(W) that are natural in W, on the side of the apex. *Example:* inverse data for a map m : A → C over a groupoid K (`full-by-image.md` §4) have an entry s : W ×_K C → A, and one of the two cells needs s after W ×_K m : W ×_K A → W ×_K C. The maps needed so far are: S applied to parameters, the projections of ×, and the operations of Δ′, such as η : W → |W|.
 
 *Model.* Φ(–) is represented by a finite limit: start with the product of the T's (with (A \ T) / B, or the exponential, for these forms), and for each r take the pullback of [⟦Dᵏ⟧, T] along (u, v). For r of type ≡ take the object of invertible cells in its place. So no new limits arise. For the entry over K the representing object is the exponential in the slice over K. It exists because every map into a groupoid is exponentiable, so X ×_K – preserves colimits of objects over K.
@@ -131,16 +131,59 @@ Neither has a cell entry, so there is no boundary at all. ℕ, ℤ, lists, trees
 
 ## 5. Signatures over a base
 
-A sort over B with its base parts (d♭, d°, β♭, r°) becomes ordinary entries (S2 of the check):
-- p : X → B;
-- for an operation d : S → T, a cell d ; T(p) ≡ S(p) ; d♭, with d♭ : S[B] → T[B] over Γ;
-- for a cell r : u → v, the same one level up.
+> **Correction (2026-12-23).** An earlier version said that a sort over B is only a way to write entries p : X → B and d ; T(p) ≡ S(p) ; d♭, and that an initial model exists for any entries with `lim` targets. The second claim is false, so the kernel must check the first form.
 
-A model of the extended signature is a model with a model morphism to the base model t, so its initial model is the relative one. The targets T[B] are over Γ, so they are `lim`. T(p) is the action of a `lim` expression on a map, which every former in `lim` has. So the six clauses for base parts leave the rule, and are a way to write entries.
+*Counterexample.* Take Δ = (X, a : ⊤ → X, p : X → Z), with Z over Γ. A model morphism keeps the point a ; p of Z, up to ≡. If Z has two points that are not joined, there is no initial model. The target Z does not depend on X, and a constant target does not preserve limits.
 
-*Correction to an earlier condition.* An entry labelled over a base had to have a labelled base part. Now an entry d ; T(p) ≡ S(p) ; d♭ with d invertible is an entry like any other, whose models may be few. An initial model exists in any case, since every target is `lim`.
+So an entry with an object over Γ in its target needs a value in a fixed model. This is what the base model t is for:
 
-## 6. To be checked
+    sort        X : ⋆,  p : X → B                                    t_X := B
+    operation   d : S → T,  d° : d ; T(!) ≡ S(!) ; t_d               t_d : S[t] → T[t] over Γ
+    cell        r : u → v (or u ≡ v),  r°, the same one level up     t_r of the same kind over Γ
+
+Here ! is the map from the variable model to t. When T[t] is ⊤ nothing is asked. The models are the models of Δ with a morphism to t, that is, a slice, where limits exist and an initial model follows.
+
+What can still go:
+- the condition "a label only if the base part has it", since t_r has the type of r, → or ≡;
+- the free choice of a term s with a cell s[t] ≡ t_d in place of S(!) ; t_d.
+
+**The same point for S(W).** In e : S(W) → T with S(W) = μ(X; Δ′), every entry of Δ′ must have the target X. A target over Γ would need a base model.
+
+## 6. The action of a model morphism on a `lim` expression
+
+A model morphism h : σ → τ, with h_X : A → A′, has cells σ_d ; T(h) ≡ S(h) ; τ_d. So the rules use T(h) for every source and target of an entry. At a sort T(h) is h_X, at an object over Γ it is 1, and at a cotensor it is composition with F(h). At a limit T = ∀().Φ an entry r : u → v of Φ has ends that are built from terms over Δ. So one needs that such a term is natural along h. For a word in the operations this follows from the cells of h. For an arbitrary term it is the following lemma.
+
+> **Lemma N.** Let S and T be `lim` over Δ, t : S → T any term over Γ, Δ, and h : σ → τ a model morphism over Γ, over the base model (§5). Then there is ν_t(h) : t[σ] ; T(h) ≡ S(h) ; t[τ].
+
+Checked in `reviews/lemma-n-check-2026-12-23.md`. The induction below is from there.
+
+*Proof.* Put W := S[σ], an object over Γ, and Δ_W := Δ, s : W → S. This is a signature, since S is `lim`. The base value of s is S(!_σ) : W → S[t_Δ], where !_σ is the map from σ to the base model.
+1. (σ, 1_W) and (τ, S(h)) are models of Δ_W, and h is a morphism from the first to the second, since 1_W ; S(h) ≡ S(h). The base value of s at the second is S(h) ; S(!_τ) ≡ S(!_σ), by h ; !_τ ≡ !_σ and (Fun) below.
+2. s ; t is a map W → T over Γ, Δ_W. By BREP at the cone target T there is Λ := Λ(s ; t) : W → T(G), for the generic model G of Δ_W, with Λ ; T(rec_ρ) ≡ (s ; t)[ρ] at each model ρ (`signatures-reduced.md` §1).
+3. At the two models this gives Λ ; T(rec_σ) ≡ t[σ] and Λ ; T(rec_τ) ≡ S(h) ; t[τ]. By (cone), rec_σ ; h ≡ rec_τ, so T(rec_σ) ; T(h) ≡ T(rec_τ) by (Fun). So
+
+       t[σ] ; T(h)  ≡  Λ ; T(rec_σ) ; T(h)  ≡  Λ ; T(rec_τ)  ≡  S(h) ; t[τ].  ∎
+
+*Cells.* A k-cell between maps S → T over Δ is a map S → T/⟦Dᵏ⟧ by (S), and T/⟦Dᵏ⟧ is `lim`. So its naturality is a case of the lemma. On the ends it is ν of the ends, by the uniqueness of Λ.
+
+**T(h) at a limit.** Let T = ∀().Φ with legs e_i into T_i. Then T(h) := Λ of the cone with
+- e_i ; T_i(h) at a leg;
+- r ▹ K(h) at an entry r : u → v of maps into K. Its ends u ; K(h) and v ; K(h) are moved to the ends that the cone asks for by the cells ν of the terms in u and v.
+
+The cells ν are of type ≡, so they can be used on both sides of an arrow, and r keeps its direction. So a directed entry causes no difficulty: strong morphisms act on lax limits.
+
+**Composites.** The proof uses
+
+    (Fun)   T(f) ; T(h) ≡ T(f ; h)
+    (Mul)   ν_u(f ; h) ≡ (ν_u(f) ; K(h)) followed by (S(f) ; ν_u(h))        for u : S → K
+
+(Fun) at a limit T with an entry r : u → v into K needs (Mul) for u and v. (Mul) needs (Fun) at K, and that it is associative, which is a coherence one level up. So the statement to prove is: *for every m, T(–) is functorial up to coherences of level m, and ν is compatible with them.* T at level m uses its vertices, and its part before the entry, at level m + 1. The expression shrinks each time the level grows, so for each T and m the recursion ends and gives a term.
+
+*No circle.* The recursion is on the length of Δ, and then on the size of T. For a limit T with entries r₁, …, r_n, first come all levels at the vertices, then the partial limits T₁, …, T_n = T in order. ν at an end of r_i goes from T_{i−1} to a vertex. An entry d of Δ has its source and target over the earlier entries.
+
+*In the rules.* No rule is added. For words in the operations the elaborator can compute ν from the cells of h directly. The two agree up to ≡, since rec_σ ; h ≡ rec_τ is a cell of model morphisms.
+
+## 7. To be checked
 
 1. Step 0: that the round trips of (S) are natural in cells of type ≡ for a context Θ with cells of every dimension.
 2. Step 1: "l moved along p is ≡ 1" for n ≥ 2, and that an n-loop of cones is a cone with apex (W, Sⁿ), as terms, for each form of entry. For e : A × W → T the source is A × (W ⊗ Sⁿ), and for e : X ×_K W → T it is X ×_K (W ⊗ Sⁿ), where k is now a map out of W ⊗ Sⁿ.
@@ -148,4 +191,5 @@ A model of the extended signature is a model with a model morphism to the base m
 3. Step 2, in terms: a cell v₀ : u₀ → u₀′ with u₀ ≡ u and u₀′ ≡ u′ is moved to v : u → u′.
 4. Whether (S) follows from the rules of chapter 8 when arrows between multimaps are *defined* as multimaps with an input ⟦D¹⟧.
 5. Derivations that use (higher) with a chosen form of the cell of cones. They now get that cell up to ≡.
-6. §5: that the extended signature has the same initial model when a base part carries an invertible cell.
+6. §5: that a comparison d° and a value t_r of type ≡ give the slice of models over t, at entries of every dimension.
+7. §6, (Mul) at the lowest level as a term, for one directed entry, as a test. Only needed if the binder ∀Δ.Φ stays (`sheet-section-6-two-forms.md`).

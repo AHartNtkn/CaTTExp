@@ -41,7 +41,7 @@ I found no published rules for a binder over a signature (∀Δ.X as an object o
 
     X : ⋆        d : (S₁, …, Sₙ ▸ T)        r : u → v        r : u ≡ v
 
-with u, v parallel terms over the earlier entries. By `signatures-reduced.md` §2 all labels on entries are abbreviations for entries r : u ≡ v, with the one exception below. By §3 there sources need only be `lim`, except for two kinds of signature. No construction in the spec is of either kind (`brep-without-higher-cells.md` §4). A sort over a base becomes the entries p : X → B and d ; T(p) ≡ S(p) ; d♭ (§5 there).
+with u, v parallel terms over the earlier entries. By `signatures-reduced.md` §2 all labels on entries are abbreviations for entries r : u ≡ v, with the one exception below. By §3 there sources need only be `lim`, except for two kinds of signature. No construction in the spec is of either kind (`brep-without-higher-cells.md` §4). A signature keeps its base model, since a target over Γ is unsound without one (§5 there).
 
 **Cones.** Now Φ is a diagram Θ with labels and a filler table, and the cone context Φ(W) is computed from them. Instead let Φ be the cone context itself. Over an apex W its entries are
 

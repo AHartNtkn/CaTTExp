@@ -291,6 +291,7 @@ Core/FormerAlongEqv.v
 Core/TurnTwice.v
 Core/StructuresDualExamples.v
 Core/StructuresDualBeta.v
+Core/StructuresDualNatBeta.v
 Core/GrpdNatural.v
 Core/LastEntries.v
 Core/CarrierDataExamples.v

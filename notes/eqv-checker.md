@@ -64,7 +64,19 @@ Three marks are not built and not needed: the judgment is no longer asked for th
 
 ### inv_l as |c⁻¹|, behind `--unfold-inv`
 
-With `--unfold-inv`, inv_l(t) and inv_r(t) are the definition |c_t⁻¹|, and λ(t) and ρ(t) are coherences over (x, c, d) (heads `sym`, `inv_lam`, `inv_rho`). Inv(|e|) is (e, refl). In the hole filler, coherences over ≡ entries are atoms. Every vignette passes this way except one item: `core` in 39 (and the 23 items of 40 and 41 that import it). Its hole search runs past its leaf budget. At a 4× budget the item still fails, after 65 s and 21.7 million term nodes, against 0.4 million folded. The cause is size: c_t for a large composite t is a coherence over t's whole context, and the unfolded inv_l carries it. So by default inv_l stays a node whose Inv is read from (DES-inv), the 117 labels of §2. The fix to try next is to keep inv_l(t) folded as a defined head whose unfolding is |c_t⁻¹|, so that c_t is built only when Inv(inv_l(t)) is asked.
+With `--unfold-inv`, inv_l(t) and inv_r(t) are the definition |c_t⁻¹|, and λ(t) and ρ(t) are coherences over (x, c, d) (heads `sym`, `inv_lam`, `inv_rho`). Inv(|e|) is (e, refl). In the hole filler, coherences over ≡ entries are atoms, as the (DES) nodes were. Every vignette passes this way except one item, `core` in 39, together with the 23 items of 40 and 41 that import it.
+
+**What the cause is not.**
+- *Sharing.* Terms are hash-consed, so |c⁻¹| is built once per t. Every call that builds it adds fewer than 10⁴ nodes, and the whole of 39 has fewer distinct nodes unfolded than folded (0.35 against 0.43 million).
+- *Term construction.* The 21.7 million nodes seen earlier came from raising the search's leaf budget by 4×, not from building terms.
+
+**Where it fails.** The fine attempt of one-head insertion exceeds its leaf budget on every hole of `core`, folded or not. The coarse attempt then decides the hole. On the third hole of `core` (the step at `insR(Uf, …)`), the coarse attempt succeeds folded. Unfolded, its generalized context contains Uf : p → q and |c_Uf⁻¹| : q → p as separate leaves. That is a loop, not a pasting context. Folded, inv_r(Uf) is a different atom from inv_l(Uf), and the composite with Uf is kept whole.
+
+Two changes to the search did not fix this:
+- coherences over ≡ entries are no longer collected as common subterms;
+- leaves that occur unequally often on the two sides are paired by every choice of occurrences.
+
+Both changes are kept, and the corpus passes with them. The next step is to make the coarse attempt keep the composite Uf ; |c_Uf⁻¹| whole, as it does for the folded node. By default inv_l stays a node whose Inv is read from (DES-inv), the 117 labels of §2.
 
 ## 3. The audit before the switch
 

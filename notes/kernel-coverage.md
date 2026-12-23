@@ -29,7 +29,7 @@
 | (LIFT-inv), k ≥ 1; at (G-abs) and tr too | `ms` §§4.1, 11 | property | row 6, which lists neither (G-abs) nor tr | soundness yes; the two new instances in row 6 no | G2 | same |
 | V_d(T) as a target; the `grpd_k` cotensor datum | `ks` §50; `grpd-k-cotensor.md` | P8, P1 | row 23 (new form), §50 | yes: `rv/kernel-soundness-50-check` §2, second-read in §50; `rv/grpd-k-cotensor-check` | none | same |
 | Core_def and (CORE-…), T_k | derived: `groupoid-core.md`; `k-core-theorem.md` | derived (P2, P4) | derived (§50) | yes: `rv/core-without-sub-check`, `rv/k-core-theorem-check` (K1–K3 applied) | G10 | same: the premise of (CORE-uni) and the levels of (CORE-tail) and T_k |
-| (GLB) in (MIX-intro); (GLB-Σ) | `globe-tests.md` §§1–2 | property | row 49 | yes: `rv/globe-tests-check` | none | **D1, unsound as read on the sheet**: (GLB-Σ) needs both premises, X := U and X := U ⊗ ΣA; the sheet said "or". Restored. The spec: same |
+| (GLB) in (MIX-intro), since 2026-12-23 only in the form (GLB-Σ), on the left parameter | `globe-tests.md` §§1–2 | property | row 49 | yes: `rv/globe-tests-check` | none | **D1, unsound as read on the sheet**: (GLB-Σ) needs both premises, X := U and X := U ⊗ ΣA; the sheet said "or". Restored. The spec: same |
 | (GRPD-intro-rel) | derived: `object-marks-as-data.md` §2.3 | `TR` §4.10 | row 50 | yes: `rv/globe-tests-check` §7 | none | F7: the sheet lacked "S, T, p do not mention X, α". Restored, twice: the S90(o) rewrite had dropped it again |
 | (GRPD-intro), restricted premise included; (OBJ-k) in any gap | derived: `rv/globe-test-gt-check` §§2–3 | derived | derived | yes: `rv/gt-prime-second-reading` | G7 | same |
 | (FIB-tr), (tr-mark), (tr-lift), (tr-cc) (ch. 9) | `ks` §§43, 43.5 | `TR` §4.10 (P2) | row 47 | yes: `rv/fib-tr-lift-form-check` | none | same; (tr-cc), derived since 2026-12-23, at two distinguished cells over one base cell, not pointwise |
@@ -87,7 +87,7 @@
 |---|---|---|---|---|---|---|
 | (CF-1), (CF-hom), (CF-wh) | S-row 13; `dj-over-l.md` | P1, as evidence towers | row 35 | yes: PR 1646, `rv/kernel-soundness-40-check` §3 | none | same |
 | (DESC₀) | `ks` §2, S-row 12; `desc-by-construction.md` | P9 | rows 19, 36, 37 | yes: PRs 1583, 1646, `desc-by-construction` check | none | same |
-| (DESC_{k+1}), (DESC-cc), and (LIFT-inv) at DESC | as above, with `desc-cell-match.md` | P9 | row 37 | part: `desc-cell-match.md` yes (`rv/desc-cell-match-check`: correct with precisions D1–D4; vertical cotensor lemma above degree one checked, V1–V4) | G6 (closed) | same |
+| (DESC_{k+1}), whose filler is a cell of Fib(S) (formerly the clause (DESC-cc)), and (LIFT-inv) at DESC | as above, with `desc-cell-match.md` | P9 | row 37 | part: `desc-cell-match.md` yes (`rv/desc-cell-match-check`: correct with precisions D1–D4; vertical cotensor lemma above degree one checked, V1–V4) | G6 (closed) | same |
 | (DESC-univ) | S-row 12 | P9 | row 37 | yes | none | same |
 | (DESC-tr) | derived: `truncation-descent-derivation.md` | derived | row 38, not independent | yes: `rv/truncation-descent-derivation-check` | G7 | same: base a groupoid |
 | (LOC-fib) | S-row 23, two proofs | `TR` §4.10 | row 39 | yes: PR 1583, `theorem-loc` review | none | same |

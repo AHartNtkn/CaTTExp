@@ -1,4 +1,4 @@
--- Vignette 27. β on cells over a limit at an arrow entry (ledger S74(a′),
+-- Vignette 38. β on cells over a limit at an arrow entry (ledger S74(a′),
 -- S77(e); notes/kernel-checker.md K21). At g : x → y with θ_g = F, cones
 -- c, c′ and a 2-cell m : c ⇒ c′ between them, betaC(L; W; c; c′; m; g) is
 -- the 4-cell path_B ⇛ path_A between two 3-cells Z ⇛ Y, with the fixed

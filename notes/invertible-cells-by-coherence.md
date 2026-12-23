@@ -1,6 +1,10 @@
 # Invertible cells by one coherence rule
 
-*2026-12-23, thread "Rebuild invertible cells in CaTT style". Proposed replacement for §4 of the kernel sheet. **Argument level, not yet checked by another thread. The spec is unchanged.** The examples of §3 and the derivation of §4 in dimensions 1 and 2 are run by a small checker, `tools/contractible-contexts/`. **Second version, same day:** the contraction of inverse data, called (B) in the first version, has left the rule. One operation, (eqv), does its work (§2.1).*
+*2026-12-23, thread "Rebuild invertible cells in CaTT style". Proposed replacement for §4 of the kernel sheet. **Third version.** The rule (§2), the induction rule (§4) and soundness (§6) are checked by other threads, and their repairs are in the text. The comparison cell (coh-β) (§2) is confirmed by both canonicity readings. The spec is unchanged. Draft texts: `drafts/spec-03-invertible-cells.md`, `drafts/sheet-04-invertible-cells.md`. Programs: `tools/contractible-contexts/`.*
+
+*Checks:* `reviews/invertible-cells-by-coherence-s2-s4-check-2026-12-23.md` (the rule and induction), `…-s6-check-…` (soundness), `…-planar-check-…` (multimaps), `…-check-…` and `canonicity-one-coherence-rule.md` (canonicity).
+
+*Changes.* Second version: the contraction of inverse data left the rule, and (eqv) does its work. Third version: (coh-β); (eqv) takes two inverses; a disk in an inner gap is accepted; the conditions of the reviews are written out.
 
 ## 0. Result
 
@@ -32,15 +36,35 @@ c : u ≡_B y   or   c : y ≡_B u,   y a variable on which u does not depend:  
 ```
 This is Brunerie's extension, and the only one. Entries may be permuted when no dependency is broken.
 
+**When it may be done.** "u does not depend on y" is read transitively: no variable in the support of u or of B depends on y, and c does not occur in u or B. y and c are variables. Γ₀ must be a context.
+
 **The rule.**
 ```
-Δ contracts to Γ₀ by κ       Δ ⊢ A,  A a cell type       A[κ] = A₀[ρ]  literally,  ρ : Γ₀ → Θ       (Θ, A₀) is accepted       Γ ⊢ σ : Δ
-──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── (coh)
+Δ contracts to a pasting context Δ₀ by κ       Δ ⊢ A,  A a cell type       A[κ] satisfies SC over Δ₀       Γ ⊢ σ : Δ
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── (coh)
                                              Γ ⊢ coh_{Δ,A}[σ] : A[σ]
 ```
-**(Θ, A₀) is accepted** if Θ contracts to a pasting context Θ₀, A₀ is built from variables and coherences whose own indices are pure in this sense, and A₀ after contraction satisfies the present side condition SC over Θ₀. For a type t ≡ u only the coherence case of SC counts. In a slot of a multimap, Θ₀ is a planar pasting context and SC is that of (SLOT-coh).
+Δ and A are built from variables and coherences whose own indices are of this kind. Such a pair (Δ, A) is called a *pattern*. For a type t ≡ u only the coherence case of SC counts.
+Between objects the coherence case says that Δ₀ is one point and that t and u are that point, since the only objects of a pattern are its variables. It covers x ≡ x and x → x.
 
-The usual case is Γ₀ = Θ and ρ the identity: Δ itself contracts to a pasting context. The general case allows types with other formers in them, because CaTT's condition is only asked of the pattern A₀. The term displays Δ, the contracted entries, A, Θ, A₀ and ρ.
+**The value of a term in SC.** Every term of type ≡, and every arrow |c|, has the value of an identity in 𝔉(Δ₀). A coherence over a mixed context has the value of its contraction. This is no convention:
+
+> **Lemma V.** 𝔉(Δ₀) has no invertible cells but identities. *Proof.* It is the free ω-category on a loop-free complex. The top chain of a cell has coefficients ≥ 0. If x and y compose to an identity, their top chains add to zero, so both are zero. ∎
+
+**Types with other formers in them.** The condition is asked only of a pattern, of which the contracted type is an instance.
+```
+Δ contracts to Γ₀ by κ       Δ ⊢ A,  A a cell type       (Θ, A₀) a pattern,  Γ₀ ⊢ ρ : Θ,  A[κ] = A₀[ρ] literally
+⟹   coh_{Δ,A}[σ] : A[σ]   for Γ ⊢ σ : Δ,          and   (coh-β)   coh_{Δ,A}[κ] ≡ coh_{Θ,A₀}[ρ]   over Γ₀
+```
+In words: what is given when the invertible cells are identities, is given in general, and at identities it is what was given. The term displays Δ, the list of contracted cells, A, Θ, A₀ and ρ. The list matters: in induction at p ≡ q with q a variable, d : p ≡ q could be contracted too, and then the comparison would speak of refl and not of d. A listed cell that cannot be contracted is an error. In a pattern every cell of type ≡ is contracted. The rule (coh) is the case Δ = Θ.
+
+*Why (coh-β).* Every other former has such a comparison cell, and this is the only one here. For patterns it is derivable, as both sides have the same value. For types with other formers it is not. Over x, w : x ≡ x, y, c : x ≡ y the rule gives q : x ≡ y, and nothing says that q is refl at y := x, c := refl. It could be w · c. In the circle that is a closed loop joined to no power of the generator (`canonicity-one-coherence-rule.md` Proposition 1). It also makes induction a single instance (§4), and that is a reason for it apart from canonicity. It adds no strength to the present kernel, since it is comp, stated once for all contexts.
+
+**In a slot of a multimap** (`…-planar-check-…`). Δ₀ is a planar pasting context and SC is that of (SLOT-coh). The heads allowed in a pattern are those of spec §8.1.
+- *Contraction.* c : g ≡ g′ between nodes contracts in any slot. At a composite, c : f ∘ ⟪g⟫ ≡ h contracts for h a node. That is more than the label `inv` gave. A cell between two composites does not contract, so the rewriting form stays out. No entry ≡ between objects is allowed.
+- *Invertible cells are not directed.* Terms of type ≡ and arrows |c| have identity values, so the conditions on directed cells do not see them.
+- *Directed cells.* One condition: after contraction, a directed cell may sit only at a vertex with no input of the composite to its right. Linearity is part of it, since only a linear forest has a composite.
+- *Inner gaps.* Δ₀ may also be a **disk** in one gap g: the inputs X⃗ and the output Z, then parallel cells m₀^±, m₁^±, … of (X⃗ ▸ Z) up to one top cell mₙ, n ≥ 0, all in gap g. A is a type of cells in the same gap over it: the type of mₙ (the composite of one cell), mₙ → mₙ or mₙ ≡ mₙ. There is one vertex, so nothing is interchanged. No composite of two cells is added in an inner gap: that case is had by currying into the last gap. This gives 1_a and |c| in every gap, and lets induction move an arrow in an inner gap.
 
 **Definitions.** None of these is a rule.
 ```
@@ -53,22 +77,26 @@ At a multimap type, |c| is taken in the gap in which it is used.
 ### 2.1 The one operation
 
 ```
-(eqv)   arity:   x, y : B,   t : x → y,   s : y → x,   l : s ; t ≡ 1_y,   r : t ; s ≡ 1_x          (B is ⋆ or an arrow type)
+(eqv)   arity:   x, y : B,   t : x → y,   s, s′ : y → x,   l : s ; t ≡ 1_y,   r : t ; s′ ≡ 1_x
         type:    eqv : x ≡ y,      eqv° : |eqv| ≡ t
 ```
+B is ⋆, an arrow type, or a multimap type with t in the last gap. A user with one inverse gives it twice.
+
 *What it is for.* A user proves that t : A → B is an equivalence, by giving s, l and r. Then t can be used wherever an invertible cell is asked for: a structure on A moves to B by §4, t can label a cocone, and lifts of t are invertible. Without (eqv) a user's equivalence and a cell of type ≡ are two different notions, and every rule has to say which one it takes. That is the wanted result, and I know no other reason for the rule.
 
 *Why it is not derived.* Contraction starts at a cell of type ≡ and never at an arrow. For the bare core, read ≡ as equality in strict ω-categories: every coherence holds, and two isomorphic objects are not equal.
 
-*Why it is not a contraction step.* The first version contracted the group t, s, s′, l, r. That works only with two inverses. With one inverse the group is not contractible, and the rule would be unsound. As an operation, (eqv) says nothing about contractibility, so one inverse is enough, and (coh) stays CaTT and Brunerie.
+*Why it is not a contraction step.* The first version contracted the group t, s, l, s′, r. That is sound only with two inverses, makes the rule harder to state, and is not needed: as an operation, (eqv) leaves (coh) as CaTT and Brunerie have it.
 
-*Nothing is lost.* From (eqv) one gets |eqv⁻¹| ≡ s. The context with t, s, s′, l, r is a retract, up to ≡, of one with c, d : |c| ≡ t and cells |c⁻¹| ≡ s, |c⁻¹| ≡ s′, which contracts. So each instance of the old group is an instance of (coh), moved along this retraction. The step |eqv⁻¹| ≡ s and the round trip are run by `completeness.py`, for s and l.
+*Why two inverses.* Then the data for a given t is a property, and Lemma E needs that. With one inverse r is not determined by the rest.
 
-**Decidable.** κ is computed. The rest is a syntactic comparison and SC. In SC, a term of type ≡ and an arrow |c| have the value of an identity in 𝔉(Θ₀), and a coherence over a mixed context has the value of its contraction. Nothing is searched for, and nothing computes.
+*Nothing is lost.* From (eqv) one gets |eqv⁻¹| ≡ s and |eqv⁻¹| ≡ s′. For c with d : |c| ≡ t, the pair (s, l) is joined to a standard pair (s₀, l₀) that depends on c and d only. The same holds for (s′, r). ✓ All steps are run by `completeness.py`, on both sides.
+
+**Decidable.** κ is computed. The rest is a syntactic comparison and SC. Nothing is searched for, and nothing computes.
 
 ## 3. Examples
 
-Lines marked ✓ are run by `tools/contractible-contexts/examples.py`. That checker uses CaTT's condition on variables, so it does not see the direction of interchange.
+Lines marked ✓ are run by `tools/contractible-contexts/examples.py`. That checker uses CaTT's condition on variables. This agrees with the kernel's condition when at most one hom has cells of dimension ≥ 2, since then nothing can be interchanged. It refuses to decide any other context, so no line marked ✓ rests on the difference.
 
 | What | Context Δ | Type | After contraction | |
 |---|---|---|---|---|
@@ -90,28 +118,26 @@ Lines marked ✓ are run by `tools/contractible-contexts/examples.py`. That chec
 
 **One term where there were many.** The composite of n invertible cells, or a whiskered composite with several invertible cells in it, is one coherence. The present rules need one ind per cell, which gave terms of 10⁵ nodes in the checker's audit.
 
-## 4. The induction rule is derived
+## 4. The induction rule is one instance
 
-> **Proposition.** Let Γ, y : B, c : a ≡_B y ⊢ A be a cell type, with any formers in it, and let d : A[a, refl]. There are ind(d) : A, and comp(d) : ind(d)[a, refl] ≡ d. Both are coherences.
+> **Proposition.** Let Γ, y : B, c : a ≡_B y ⊢ A be a cell type, with any formers in it, and let d : A[a, refl]. Then ind(d) : A is one instance of the rule, and comp(d) : ind(d)[a, refl] ≡ d is (coh-β) followed by one coherence.
 
-*Proof.* Write p₀ for p[a, refl]. The context Γ, y, c contracts to Γ by one step (E). By recursion on dimension, each end p of A gets a cell e_p from p₀, moved to the type of p, to p.
-1. *Dimension 0.* p₀ ≡ p is a type over Γ, y, c. Contracted it is p₀ ≡ p₀, literally an instance of x ≡ x. So the rule gives e_p. Nothing is asked about the formers in p.
-2. *Normalise.* At y := a, e_p is some loop on p₀, not visibly refl. Replace e_p by (e_p[a, refl])⁻¹ · e_p. At y := a this is a loop composed with its inverse, so it is joined to refl by a coherence.
-3. *Next dimension.* For a cell a₁ : p → q, conjugate its value at the start by e_p and e_q. Contracted, "the conjugate of a₁ is a₁" is an instance of a coherence over a mixed context, by step 2. So the rule gives e at a₁. Normalise it against that coherence, and go on.
-4. *The result.* ind(d) is d conjugated by the cells e at the two ends of A. comp(d) says that conjugation by normalised cells gives back d. It is a coherence with d as a variable. ∎
+*Proof.* Take Δ := Γ, d : A[a, refl], y, c. Contracted, A is A[a, refl], the type of d. It is an instance of the pattern "a disk, with the type of its top cell", which is accepted: the term is the composite of one cell. So ρ is d with its ends. By (coh-β), ind(d)[a, refl] is the composite of the one cell d, and that is ≡ d by a coherence. ∎
 
-*Machine check.* `tools/contractible-contexts/induction.py` builds these terms for ends that are arbitrary unknown heads, and types them, comp included. It covers A = (p → q), (p ≡ q), and (a → b), (a ≡ b) for a, b : p → q. From dimension 3 on it is the recursion above, not run. Motives at multimap types use the planar case, not run.
+✓ `canonical.py` runs this for ends that are unknown heads, in dimensions 1 to 3.
 
-*Consequence.* Everything proved from (ind) at cell and multimap types stays proved. The converse holds too for the globular core: contract one entry at a time by (ind). For types that contain earlier instances over mixed contexts, the new rule may be stronger. This is the clause that `kernel-without-marks-rules.md` §4 leaves open for (SLOT-coh), and here it needs no clause.
+*Consequence.* The rule is equivalent to (coh) for patterns together with ind and comp, by contracting one entry at a time. So everything proved from the present rules stays proved.
 
-**Requirements.** Against `/mnt/project-files/invertible-cells-catt-style/requirements.md`: O1–O5, O7 and C5 are single instances. O6 is (eqv). O9 is the proposition. O8 (|c| ≡ |c′| gives c ≡ c′) is Lemma E below. N1, N2 and N4 are the refused examples, together with the present condition that a signature has no entry of type ≡. N3 holds since a context is finite. O10, moving fibration structures, is not covered: see §6.
+*Without (coh-β)* a good ind can still be built, by recursion on the dimension of A, correcting each step by the inverse of its own value at refl. `any_dimension.py` runs this for dimensions 1 to 6. It is not needed now, and it leaves the uncorrected terms undetermined.
+
+**Requirements.** Against `/mnt/project-files/invertible-cells-catt-style/requirements.md`: O1–O5, O7 and C5 are single instances. O6 is (eqv). O9 is the proposition, at multimap types too, since a disk in one gap is accepted. O8 (|c| ≡ |c′| gives c ≡ c′) is Lemma E below. N1, N2 and N4 are the refused examples, together with the present condition that a signature has no entry of type ≡. N3 holds since a context is finite. O10, moving fibration structures, is not covered: see §6.
 
 > **Lemma E.** For c, c′ : a ≡ b, a cell |c| ≡ |c′| gives c ≡ c′.
 
-*Proof.* (eqv) at the identity is a loop, not visibly refl. Let ê(t, D) be (eqv) for t with inverse data D, composed with the inverse of that loop. Then |ê(t, D)| ≡ t, since the loop has arrow ≡ 1.
-1. c ≡ ê(|c|, D_c), for D_c the inverse data that c gives. Contracted this is refl ≡ e⁻¹ · e. ✓ `completeness.py`
-2. Read D with two inverses, s with l and s′ with r. Any two data D, D′ for one t are joined: by the round trip of §2.1, with c := ê(t, D), both (s, l) and the pair from D′ are joined to the one made from |c⁻¹|, and the same for (s′, r).
-3. So |c| ≡ |c′| joins (|c|, D_c) to (|c′|, D_{c′}), and §4 moves ê along this. With step 1 at both ends, c ≡ c′. ∎
+*Proof.* (eqv) at the identity is a loop, not visibly refl. Let ê(t, D) be (eqv) for t with inverse data D = (s, l, s′, r), composed with the inverse of that loop.
+1. c ≡ ê(|c|, D_c), for D_c the inverse data that c gives. Contracted this is refl ≡ e⁻¹ · e. ✓
+2. Any two data D, D′ for one t are joined. Put c := ê(t, D). By §2.1, (s, l) and (s′, r) are joined to the standard pairs of c, and so are the pairs of D′. ✓ (the four joins to the standard pairs)
+3. So |c| ≡ |c′| joins (|c|, D_c) to (|c′|, D_{c′}), and induction moves ê along this. With step 1 at both ends, c ≡ c′. ∎
 
 By (coh) alone this fails, since c and c′ are two unrelated cells. It is a consequence of (eqv), as in type theory (univalence from a section).
 
@@ -119,16 +145,20 @@ By (coh) alone this fails, since c and c′ are two unrelated cells. It is a con
 
 - **Comparison cells have type ≡.** (BREP-β) gives β_σ : π_σ ∘ Λ_Δ c ≡ c, and so for ε_h, E_α, β_t, cone_h, and the comparisons of descent. As an arrow it is |β_σ|. The witness `cmp` goes.
 - **(LIFT) has two forms, → and ≡.** From θ : R u → R u′ it gives an arrow, and from θ : R u ≡ R u′ a cell of type ≡, each with its comparison. The witness `lift` goes. The two agree: R sends |lift θ| and lift |θ| to |θ| up to ≡, so (LIFT) one dimension up joins them.
-- **(A1), (C1′), (CONN)** are operations whose results are the two entries of Inv(t). The witness `const` goes.
+- **(A1), (C1′)** are operations whose results are the two entries of Inv(t). The witness `const` goes. **(CONN)** goes too: no proof that survives uses it (`core-and-points-operations.md` §3).
 - **The label `inv` in planar contexts goes.** An invertible cell in a slot is an entry c : x ≡ y, and it is contracted.
 
 ## 6. What it costs, and what is not covered
 
-- **What the checker does not cover.** It is the globular core with CaTT's condition on variables, not SC. (eqv) is run for objects only.
+- **What the checker does not cover.** It is the globular core, and contexts where two homs have cells of dimension ≥ 2 are refused, not decided (§3). (eqv) is run for objects only.
 - **(eqv) is an assumption** (completeness), kept for the reason in §2.1.
-- **Fibration structures.** The present (ind) also moves elements of Cocart, Cart, Dist, DistPres and CC. (coh) has no counterpart for them, since they are not cell types. "Settle the kernel mark judgment" is replacing them by finite transport data, an ordinary context. Then moving them is §4.
-- **Soundness [argued].** In a model, Δ → Γ₀ is an equivalence: each step adds a contractible space, the cells c : u ≡ y out of a fixed u. (eqv) is completeness of the model. So a term of A over Δ is the same as one of A[κ] over Γ₀, and coh_{Θ,A₀}[ρ] is one. This uses that every former acts on paths of its parameters, which the soundness of (ind) uses already. For (Θ, A₀) with mixed indices in A₀, it uses that parallel cells of the free model on a pasting context with equal values are joined, as for the present (coh), and that this holds for the wider class of terms. **That last step is the one to check first.**
-- **Canonicity.** The row of ind is replaced by the row of (coh) over contracted contexts. Not worked out.
+- **Fibration structures.** The present (ind) also moves elements of Cocart, Cart, Dist, DistPres and CC. (coh) has no counterpart, since they are not cell types. So the change goes in together with the end of those types.
+- **Conditions that name ind** carry over to coherences whose type contains formers. They may occur in the substitution of a pattern and not in its type, and in a positive context they may not mention a sort.
+- **Soundness** (checked, argument level). It is claimed for complete models only. A model that is used for a counterexample must be complete, or (eqv) must be left out.
+  1. *Contraction.* For c : u ≡ y, the pairs (y, c) form a based path space, which is contractible. So Δ → Γ₀ is an equivalence, and a term of A[κ] over Γ₀ extends to one of A over Δ, uniquely up to a contractible choice. (coh-β) holds by this choice. This uses that every former acts on paths of its parameters.
+  2. *Terms of a pattern are cells of the free model W(Δ₀).* A coherence over a mixed context is interpreted by the extension of step 1, which is natural in maps of models. So it is the image of a cell of W(Δ₀), with the value that SC gives it, by Lemma V.
+  3. *Parallel cells of W(Δ₀) with equal values are joined.* This is a statement about all cells of the free model (`pseudo-vs-gray.md` Theorem 2), the one that the present (coh) uses. No new coherence theorem is needed.
+- **Canonicity.** Rows for the rule with (coh-β) and for (eqv): `canonicity-one-coherence-rule.md` §3, and `reviews/invertible-cells-by-coherence-check-2026-12-23.md` §6. Both agree that (coh-β) is needed and enough. The other option, a checker that reads a coherence at identities as its pattern, is a definitional equality in all but name, and is not used (spec §0.3).
 
 ## 7. The rest of the kernel
 
@@ -138,20 +168,19 @@ By (coh) alone this fails, since c and c′ are two unrelated cells. It is a con
 |---|---|---|---|
 | (coh), (SLOT-coh), refl, ind, comp, path, path°, five witnesses | ten or so rules | one rule, (coh) of §2, over globular or planar contexts | this note |
 | comparison cells | arrows with a separate reason | operations of type ≡ | §5 |
-| (A1), (C1′), (CONN) | constants with a witness | operations of fixed arity with result Inv(t). For (CONN) a derivation is waiting for a check | §5, `derive-connections.md` |
+| (A1), (C1′) | constants with a witness | operations of fixed arity with result Inv(t) | §5 |
+| (CONN) | a constant with a witness | goes. Nothing that is wanted uses it | `core-and-points-operations.md` §3 |
 | BREP with a binder and a diagram together, its cells u and w | a rule | derived from limits and initial models | `signatures-reduced.md` §1, checked with repairs |
 | labels on the entries of signatures and cones, filler tables of limits | labels that compute further entries | signatures and cones are contexts whose entries may be cells of type ≡ (never S ≡ T between objects) | `uniform-kernel-from-literature.md` §2, unchecked; first part `signatures-reduced.md` §2, checked |
-| (G-abs) | a binding former | one operation of fixed arity, (wh) | `g-abs-uses.md` §9 |
+| (G-abs) | a binding former | goes. Statements at a generic point are made over the core: (gen) | `core-and-points-operations.md` §2A |
 | five fibration types, (proj), (inst), (fib), certificates, stages | a second type system | finite transport data, an ordinary context | "Settle the kernel mark judgment" |
 | (LIFT) | a schema with five rows | keep. It is the one form of a universal property. Row (G-abs) goes with (G-abs), row tr may go with the fibration types | |
 | limits, initial models | formers with a closed index and a substitution | keep. They have the shape of CaTT's coh_{Δ,A}[σ], and limits are in this form in [arXiv:2412.13310](https://arxiv.org/abs/2412.13310) | |
 | (DESC₀), (DESC_{k+1}) | operations whose arity is computed from Γ | keep the form. Simpler if the fibration types go | |
-| FULL | a former whose premise is at a generic point | **does not fit yet.** Its introduction binds a point w of W. Next step below | open |
-
-*FULL.* The premise "Π holds at a generic point w : ⊤ → W" is a judgment in a longer context, which no CaTT operation has. If Π is Inv of a cell, one can try the premise on W as a whole, Inv(c ▹ h), and Full as the limit that classifies cells with an inverse. That gives the sub-object on invertible *families*, which has fewer directed cells than FULL. So the question is whether the uses need the cells that FULL adds. The other way is to make FULL an instance of BREP, with a cone entry that asks for a property at a generic point (`uniform-kernel-from-literature.md` §2). I take this comparison next.
+| FULL | a former whose premise is at a generic point | the full image, an initial model, with the operations (img) and (gen). Nothing is bound | `full-by-image.md` |
 
 ## 8. Order of work
 
-1. A check of §§2, 4 and 6 by another thread.
-2. The rule in the Rocq kernel in place of refl, ind and path, and in the native checker on its corpus.
-3. Then the spec: chapter 1 (types, the rule), chapter 2, chapter 3, sheet §4. (wh) and the end of (G-abs) go into the same change.
+1. ~~A check of §§2, 4 and 6 by another thread.~~ Done, (coh-β) included (PRs 2838, 2841).
+2. The rule in the Rocq kernel in place of refl, ind and path, and in the native checker on its corpus. In `rocq/Core/Side.v` the coherence case is false between objects. refl at an object needs it.
+3. Then the spec: chapter 1 (types, the rule), chapter 2, chapter 3, sheet §4. The end of the fibration types and of (G-abs) goes into the same change.

@@ -15,7 +15,7 @@ There is one rule for them, and it is the coherence rule of chapter 1. In CaTT, 
 
 One operation, (eqv), turns an arrow with an inverse into an invertible cell. Everything else in this chapter is defined or derived.
 
-**Something has to be primitive.** No finite context of arrows presents an invertible cell: if a cell of a finite context of arrow types is invertible in every model, its image in the free strict ω-category on that context is an identity (`notes/kernel-without-marks.md` Theorem 2.1).
+**Why the type is there.** Every universal property is stated with it: a limit, a free object or a function object has comparison cells, and they are invertible. So are the cells that say two things are the same. That is the wanted result. (Chapter 0, §0.7. The older reason, that no finite context of arrows presents an invertible cell, is true but is no reason to add a rule.)
 
 ## 3.1 Notation
 
@@ -128,7 +128,7 @@ More generally, let t be a coherence of the operation case over a pasting contex
 
 *Proof.* Contract c in the context (Γ, d, y, c). The type A becomes A[a, refl_a], which is the type of d. The type of a generic cell, over that cell and its boundary, is a pattern. So (coh′) applies, with ρ sending the generic cell to d. By (coh-β), ind(A; d)[a, refl_a] is the coherence "x has the type of x" at d, that is, the composite of the single cell d. This is ≡ d by one more coherence. ∎
 
-So induction is a single instance of the rule in every dimension. (Checked by "Decide whether the kernel needs marks". `tools/contractible-contexts/canonical.py` runs dimensions 1 to 3.) Without (coh-β) one can still build an ind and a comp, by recursion on the dimension of A (`notes/invertible-cells-by-coherence.md` §4), but other terms stay undetermined.
+So induction is a single instance of the rule in every dimension. (`tools/contractible-contexts/canonical.py` runs dimensions 1 to 3.) Without (coh-β) one can still build an ind and a comp, by recursion on the dimension of A (`notes/invertible-cells-by-coherence.md` §4), but other terms stay undetermined.
 
 For a multimap type, the pattern is a generic multimap with its own type (not run). Induction into a telescope, and with later variables that depend on y and c, are derived as before (`notes/ind-without-marks.md` §§1.2, 1.3). Later chapters call the general case **(CYL-ind)**.
 
@@ -145,13 +145,4 @@ For a multimap type, the pattern is a generic multimap with its own type (not ru
 
 ---
 
-## Other edits to the chapter
-
-- **§3.3, "Inverses".** "all built from e by (ind)" becomes "all coherences over the entries of e".
-- **§3.3, "Lifts".** (LIFT) has a form for ≡: from θ : R u ≡ R u′ it gives a cell u ≡ u′. This is what was called (LIFT-inv). It is part of the change to chapter 7.
-- **Everywhere.** "(path) with the witness `data`" becomes "(eqv)", "the witness `coh`" becomes "(coh)", "the witness `lift`" becomes "(LIFT) at ≡", and "the witness `cmp`" goes, since comparison cells have type ≡.
-- **§3.4.** No change to the statements. In Proposition 3.4.1, "a coherence over a disk" stays.
-- **§3.7.** Add the comparison with a separate induction rule and list of witnesses (the kernel of 2026-12-23, ledger S101): one rule in place of seven pieces, and one term for a composite with several invertible cells, where the former rules needed one induction for each. The rule with (coh-β) proves the same as its first form together with (ind) and comp (`notes/canonicity-one-coherence-rule.md` Prop. 3).
-- **§3.7, conservativity.** The theorem was proved for the former rules. The new rules derive the former ones, by Proposition 3.3.1 and (eqv), at types of cells and multimap types. The converse is argued only for coherences whose types contain no earlier coherence over a context with cells of type ≡. The rest is open.
-- **§3.10, soundness.** `notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md`: sound in complete models. Canonicity for the rule with (coh-β) is argued in `notes/canonicity-one-coherence-rule.md`, unchecked.
-- **§3.10, Status.** The Rocq files on refl, (ind) and (path) are about the former rules.
+The smaller edits, in the rest of this chapter and in the other files, are in `switch_invertible_cells.py`.

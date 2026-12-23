@@ -21,7 +21,7 @@ A **model** of Δ on carriers A is a substitution σ : Δ[A/X]. A **model morphi
 *Abbreviations.*
 - d invertible, for one input: the further entries s, s′ : T → S, l : s ; d ≡ 1, r : d ; s′ ≡ 1.
 - A sort over B, with a base model t on B: p : X → B, and for each operation d a cell d ; T(p) ≡ S(p) ; t_d.
-- X with a `grpd_k` or `trunc n` datum: the entries of §9.
+- Every k-cell of X is invertible: for the universal k-cell f : x → y over [⟦Dᵏ⟧, X], the entries c : x ≡ y and r : |c| ≡ f. For `trunc n` add the filler of §9.
 
 ### Cones
 
@@ -31,6 +31,7 @@ e : (A, W, B ▸ T)        e : A × W → T          T a `lim` expression over �
 r : u → v,   r : u ≡ v                          u and v parallel, built from the earlier entries by composition with terms over Γ, Δ on the
                                                 side of the target, and by coherences
 ```
+After an entry k : W → K, for K over Γ with its `grpd_1` datum and X → K over Γ, there may also be an entry e : X ×_K W → T. The case K = ⊤ is e : X × W → T.
 The apex occurs nowhere else. Φ(W) is Φ at the apex W, which may be an object or a list of objects. For f : V → W and c : Φ(W), the cone c ∘ f : Φ(V) is c with f substituted.
 
 ### The rules
@@ -94,4 +95,7 @@ A ⊔ B      μ(X, a : A → X, b : B → X)                     A ⊔_C B      
 2. "Moved along the earlier ones by a coherence": the exact term, and that a type-checker can compute it from the entry. It depends on the coherence rule in its final form.
 3. The action T(h) of a `lim` expression on a map: at a limit whose arrows are terms over Δ it needs the cells of h, so T(h) is Λ of a cone built from them. The case of a limit with entries r : u → v is not written out.
 4. Which derived rules quote the parts left out. A first count by name is in the spec's chapters 6 and 9, and it is done when the change is made.
-5. (FULL-lift) at type ≡: whether it follows from the directed case.
+5. One form for the sources of entries: e : S(W) → T with S(W) an initial model that is linear in W, and boundaries that may use maps S(W) → S′(W) natural in W (`brep-without-higher-cells.md` §1, `core-and-points-operations.md` §2C). It replaces the separate forms of e above when it is checked, and gives the core.
+   The entry e : X ×_K W → T: which instances are wanted, and the action of the pullback on the apex, as terms. With "Extend classifiers and fibration colimits".
+6. `full-by-image.md` proposes to replace FULL by the image of a map, with cones of the last form for properties of families. If it holds, the part on FULL goes.
+7. (FULL-lift) at type ≡: whether it follows from the directed case.

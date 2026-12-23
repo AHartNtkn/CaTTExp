@@ -230,3 +230,5 @@ Core/SharedExamples.v
 Core/Contract.v
 Core/ContractInduction.v
 Core/ContractExamples.v
+Core/PlanarCoh.v
+Core/PlanarCohExamples.v

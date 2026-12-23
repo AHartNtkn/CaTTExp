@@ -327,6 +327,7 @@ are listed by decreasing level, as for coherence rows.
 | `Reference.v` | a derivation in the table with only these rows gives a derivation in `Equiv/Rules.v` (`forget`), for any side conditions. The converse is rule by rule, in `CellsTyped.v`; it is not stated as a map of derivations |
 | `Examples.v` | the checker on accepted and refused terms, and a certificate for 1_f carried into a derivation |
 | `Multimap.v`, `MultimapExamples.v` | chapter 8, first part (port N9): the list former ⟪S₁ … Sₙ⟫, planar substitution at a slot, and (SLOT-coh) over planar contexts of objects and nodes at a cell type of dimension 2, as rows; planar substitution and (SLOT-coh) in any context (`psub_ok`, `slot_ok`), with checked and refused instances (interchange, fullness, distinct nodes, list objects as one input, agreement with L's composite). Not yet: labelled cells, directed cells on the spine, higher dimensions, gaps, \|c\| at a gap, mix |
+| `PlanarCoh.v`, `PlanarCohExamples.v` | the planar case of the one coherence rule (spec ch. 8, §8.1): heads of §8.1 checked before contraction, ≡ between objects refused (P4), ≡-entries between multimaps contracted by `contract` at the labels the term displays, then `slot_side` on Γ₀ and A[κ]; the type may be ⇒ or ≡ (equal forests). `planar_ok`: an accepted instance is well typed in every table with these rows. Not yet: the general form and (coh-β), directed cells, dimension 3, gaps |
 
 **Adding a former.** One file per family, `Core/<Family>.v`:
 

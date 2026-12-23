@@ -284,9 +284,50 @@ Example mixed_globe_refused : rows (n_st (mk_st s_form false 1 1)) (d_ctx Em3 []
 Proof. vm_compute. reflexivity. Qed.
 Example mixed_globe_no_context : ctx_ok Em3 = false.
 Proof. vm_compute. reflexivity. Qed.
-Example no_whiskL3_mixed : match whiskL3 (K := name) n_cell false true (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) with
+Example no_whiskN_mixed : match whiskN (K := name) n_cell [false; true] (var 0) (var 1) (var 2) (var 3) [(var 4, var 5); (var 6, var 7)] (var 8) with
   | coh _ _ _ => True | _ => False end.
 Proof. vm_compute. exact I. Qed.
+(* Cells of dimension 4 and 5 (S133). First the globe of dimension 4 in X over P, then of
+   dimension 5: every level is a pair of cells of the level below, and the last cell *)
+Definition r3 := arr r2 (var 4) (var 5).
+Definition r4 := arr r3 (var 6) (var 7).
+Definition E4 := ctx [star; star; ar 0 1; ar 0 1; r2; r2; r3; r3; r4].
+Example globe4_formed : at_row (n_st (mk_st s_form true 1 1)) (d_ctx E4 [] d_nil) P1 (ids 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe4_gen_top : at_row (n_st (mk_st s_gen true 1 8)) (d_ctx E4 [] d_nil) P1 (ids 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe4_lift_top : at_row (n_st (mk_st s_lift_cell true 1 8)) (d_ctx E4 [] d_nil) E4 (ids 9) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe4_context : ctx_ok (ncx 1 E4 9) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe4_nat_beta_top : at_arity (natb 1) (nat_head 1 E4 8 r4) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition r5 := arr r4 (var 8) (var 9).
+Definition E5 := ctx [star; star; ar 0 1; ar 0 1; r2; r2; r3; r3; r4; r4; r5].
+Example globe5_lift_top : at_row (n_st (mk_st s_lift_cell true 1 10)) (d_ctx E5 [] d_nil) E5 (ids 11) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe5_nat_beta_top : at_arity (natb 1) (nat_head 1 E5 10 r5) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The shape of a truncation: directed up to dimension 3, and any two parallel cells of
+   dimension 3 are equal, a cell of type ≡ at dimension 4 *)
+Definition Et4 := ctx [star; star; ar 0 1; ar 0 1; r2; r2; r3; r3; eqv r3 (var 6) (var 7)].
+Example trunc4_formed : at_row (n_st (mk_st s_form true 1 1)) (d_ctx Et4 [] d_nil) P1 (ids 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example trunc4_lift_top : at_row (n_st (mk_st s_lift_cell true 1 8)) (d_ctx Et4 [] d_nil) Et4 (ids 9) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example trunc4_nat_beta_top : at_arity (natb 1) (nat_head 1 Et4 8 (eqv r3 (var 6) (var 7))) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Last, all of type ≡ at dimension 4 *)
+Definition p3 := eqv p2 (var 4) (var 5).
+Definition Ep4 := ctx [star; star; ar 1 0; ar 1 0; p2; p2; p3; p3; eqv p3 (var 6) (var 7)].
+Example pglobe4_formed : at_row (n_st (mk_st s_form false 1 1)) (d_ctx Ep4 [] d_nil) P1 (ids 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example pglobe4_lift_top : at_row (n_st (mk_st s_lift_cell false 1 8)) (d_ctx Ep4 [] d_nil) Ep4 (ids 9) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* → above ≡ is still refused at dimension 4 *)
+Definition Em4 := ctx [star; star; ar 0 1; ar 0 1; r2; r2; eqv r2 (var 4) (var 5); eqv r2 (var 4) (var 5); arr (eqv r2 (var 4) (var 5)) (var 6) (var 7)].
+Example mixed_globe4_refused : rows (n_st (mk_st s_form true 1 1)) (d_ctx Em4 [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
 (* An end of G that is not an entry: G : r ⇛ 1_a with r : a ⇒ a *)
 Definition Eid := ctx [star; star; ar 0 1; arr (ar 0 1) (var 2) (var 2); arr (arr (ar 0 1) (var 2) (var 2)) (var 3) (unit_ (ar 0 1) (var 2))].
 Example identity_end_G : at_row (lc true 1 4) (sig Eid) Eid (ids 5) = true.

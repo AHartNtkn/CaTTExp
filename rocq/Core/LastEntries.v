@@ -85,14 +85,19 @@ Proof.
   destruct (list_parts st eqK mm q E S) as [ps|] eqn:lp; [|discriminate]. destruct (classify st eqK q E T); [|discriminate].
   rewrite andb_true_iff. intros [o _]. exact (list_src _ _ _ _ lp o).
 Qed.
+Lemma tower_base (A : Ty K) ds S T : tower A = Some (ds, S, T) -> base A = Some (S, T).
+Proof.
+  revert ds. induction A as [|B IH u v|B IH u v]; intros ds h; [discriminate| |]; cbn [tower base] in *.
+  - destruct B as [|B' u' v'|B' u' v']; [now injection h as _ -> ->| |]; destruct (tower _) as [[[ds' S'] T']|] eqn:t; try discriminate;
+      injection h as _ <- <-; exact (IH ds' eq_refl).
+  - destruct (tower B) as [[[ds' S'] T']|]; [|discriminate]. injection h as _ <- <-. exact (IH ds' eq_refl).
+Qed.
 Lemma entry_source q (E : Ctx K) A : entry_ok st eqK mm false q E A = true -> from_carrier q E A.
 Proof.
-  unfold entry_ok. intros h.
-  destruct A as [|B u v|B u v]; [now left| |]; right; cbn [cshape_of] in h.
-  all: repeat match type of h with
-    | context [match ?x with _ => _ end] => lazymatch type of x with Ty K => destruct x; try discriminate h end
-    end.
-  all: destruct (ends_src _ _ _ _ h) as (k & ok) || destruct (op_src _ _ _ _ h) as (k & ok); eexists _, _, k; split; [reflexivity|exact ok].
+  unfold entry_ok, cshape_of. intros h. destruct A as [|B u v|B u v]; [now left| |]; right.
+  all: destruct (tower _) as [[[ds S] T]|] eqn:t; [|discriminate h].
+  all: assert (ok : exists k, at_carrier q E S k) by (destruct ds; [exact (op_src _ _ _ _ h)|destruct (upright _); [exact (ends_src _ _ _ _ h)|discriminate h]]).
+  all: destruct ok as (k & ok'); eexists _, _, k; split; [exact (tower_base _ _ _ _ t)|exact ok'].
 Qed.
 Lemma sig_entries q (E : Ctx K) : signature st eqK mm false q E = true -> forall j A, q <= j -> lookup E j = Some A -> from_carrier q E A.
 Proof. unfold signature. rewrite andb_true_iff, forallb_forall. intros [le h] j A qj l.

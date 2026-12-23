@@ -60,6 +60,6 @@ So the interpretation of K₂ in Gl₂ is a section of the projection, and canon
 
 | Item | Owner |
 |---|---|
-| A reading of this note, step 3 of §3 above all | "Build comparison cells for closed binders" |
+| A reading of this note, step 3 of §3 above all | done: `reviews/descent-forms-translation-step3-check-2026-12-23.md`. §3 holds; remarks 1–3 (move in order, Lemma P clauses per symbol, the read-off is the only non-rule use) to write in |
 | (C2) in the present kernel (`universality-new-kernel.md` §2) | reader requested from the coordinator |
 | The form on the sheet, after the rule for cells between structures and Fib(X) | "Make the kernel uniform in CaTT style" |

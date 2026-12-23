@@ -118,7 +118,7 @@ A cone can be ordered with its operations first, since they do not mention cells
 ### 5.6 Proofs
 - *Soundness* [checked for the second version, and this is a case of it]. U is the pullback of U₀ and [⟦Dʲ⟧, T] over [⟦∂Dʲ⟧, T]. An arrow into U over κ is an extension of a multimap from (W, ∂(⟦D¹⟧ ⊗ ⟦Dʲ⟧)) to (W, ⟦D¹⟧ ⊗ ⟦Dʲ⟧), and the Gray tensor of two disks has one top cell.
 - *Theorem R.* The package of `theorem-r-proof.md` §4.13 at a cell entry with source X. Its data no longer contain an earlier solution, since κ is an argument.
-- *Canonicity.* One row in the gluing: the comparison ⟦D¹ ⊗ Dʲ⟧ → ⟦D¹⟧ ⊗ ⟦Dʲ⟧ is invertible if it is in C and in the syntax [sketch].
+- *Canonicity.* One row in the gluing: the comparison ⟦D¹ ⊗ Dʲ⟧ → ⟦D¹⟧ ⊗ ⟦Dʲ⟧ is invertible if it is in C and in the syntax [argued, `canonicity-new-kernel-assembled.md` §17; clash list 0 open].
 - *Decidability.* One computation of a type by SC and one syntactic comparison [checked].
 
 ## 6. To do
@@ -129,5 +129,5 @@ A cone can be ordered with its operations first, since they do not mention cells
 | 2 | A reading of §5 as it is now, and of "k = 1 is enough" (design review §1.2) | "Check kernel derivations and decidability" |
 | 3 | Is the lax square derivable with descent at →? | "Settle chapter 8's multimap judgment" |
 | 4 | Theorem R §4.13 for this version | "Review the conservativity reduction proof" |
-| 5 | The row for canonicity | "Build comparison cells for closed binders" |
+| 5 | The row for canonicity | done: `canonicity-new-kernel-assembled.md` §17 (argued). The comparison is invertible in C and in the syntax, and the clash list stays at 0 open with `--arrow-lift` |
 | 6 | Sheet §6 and chapter 9 | this thread |

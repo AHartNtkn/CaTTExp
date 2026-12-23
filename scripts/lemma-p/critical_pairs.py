@@ -17,6 +17,7 @@ import itertools, sys
 
 COH_BETA = "--coh-beta" in sys.argv
 FIRST_LAST = "--first-last" in sys.argv   # the first-or-last rule: (lift), (unit), (nat), (nat-beta), with nat at [sigma] as the beta atom
+ARROW_LIFT = "--arrow-lift" in sys.argv   # (lift) and (unit) at arrows between structures (cells-of-structures.md §5): [κ, m] with its two projections, the unit, and g ; [κ, m] compared with [g ; κ, g ; m]
 ASSOC = "--assoc" in sys.argv   # orient L's associativity as a rule (a coh step), to close the associativity pairs   # the kernel with the coherence rule and (coh-beta)
 
 # ---- terms: tuples (f, args...) ; variables: strings starting with uppercase
@@ -179,6 +180,16 @@ if FIRST_LAST:
     rule("nat-beta", "first-last", T("natc", "C", T("id")), T("id"))
     rule("nat-comp", "first-last", T("natc", "C", T("comp", "A", "B")), T("comp", T("natc", "C", "A"), T("natc", "C", "B")))
     rule("nat-inv", "first-last", T("natc", "C", T("inv", "A")), T("inv", T("natc", "C", "A")))
+if ARROW_LIFT:
+    # whiskering by a map is post(map, cell), as for (lift) at maps: post(P, X) = X ; P.
+    # pp forgets r, ur projects to r; pre(G, X) = G ; X for a map G into the source W
+    rule("al-p", "arrow-lift", T("post", T("pp"), T("alift", "K", "M")), "K")
+    rule("al-r", "arrow-lift", T("post", T("ur"), T("alift", "K", "M")), "M")
+    rule("al-unit", "arrow-lift", T("alift", T("post", T("pp"), "L"), T("post", T("ur"), "L")), "L")
+    # g ; [κ, m] compared with [g ; κ, g ; m], oriented towards g ; [–], and the
+    # associativity of whiskering G ; L ; P oriented with the precomposition outside
+    rule("al-nat", "arrow-lift", T("alift", T("pre", "G", "K"), T("pre", "G", "M")), T("pre", "G", T("alift", "K", "M")))
+    rule("pre-post", "coh", T("post", "P", T("pre", "G", "L")), T("pre", "G", T("post", "P", "L")))
 
 ETA = [("res-eta", "res"), ("lim-eta", "lim"), ("shape-pair-eta", "shape-pair"), ("unit-eta", "unit")]
 
@@ -212,6 +223,12 @@ def leaves(t):
     if not is_var(t) and t[0] == "comp": return sorted(leaves(t[1]) + leaves(t[2]))
     return [show(t)]
 
+NONINV = {("pp",), ("ur",)}
+def contains_inv_of(t, bad):
+    if is_var(t): return False
+    if t[0] == "inv" and t[1] in bad: return True
+    return any(contains_inv_of(a, bad) for a in t[1:])
+
 pairs = []
 for (n1, r1, l1, rh1), (n2, r2, l2, rh2) in itertools.product(R, R):
     l2r, rh2r = rename(l2, "'"), rename(rh2, "'")
@@ -220,6 +237,8 @@ for (n1, r1, l1, rh1), (n2, r2, l2, rh2) in itertools.product(R, R):
         s = unify(sub, l2r, {})
         if s is None: continue
         peak = subst(l1, s)
+        # inv is formed only at invertible cells; the projections of a cone are not
+        if contains_inv_of(peak, NONINV): continue
         a = subst(rh1, s)
         b = subst(replace(l1, p, rh2r), s)
         na, nb = nf(a), nf(b)

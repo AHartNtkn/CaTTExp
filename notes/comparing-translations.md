@@ -83,7 +83,7 @@ The induction on the depth of the components in `structures-duality-d.md` §3, w
 When R is over a type B whose cells move, T_R⁻¹ is not one coherence over the comparisons f̂ : T_B(f) ≡ f′ and ĝ : T_B(g) ≡ g′ of the ends of R. A cell z : f′ → g′ or z : f′ ≡ g′ becomes a cell between T_B(f) and T_B(g), and no contraction removes it (R: `back2_refused`; found by "Encode BREP β on cells and telescopes"). It is one coherence over comparisons that point the other way, f̃ : T_B⁻¹(f′) ≡ f, where f is the variable that goes (R: `back2_ok`, at → and ≡). The two kinds of comparison determine each other by coherences, and f̂ comes back up to ≡ (R: `orientations`, `hat_comes_back`). So:
 - T_R⁻¹ is the coherence over f̃, g̃, at the f̃, g̃ that come from f̂, ĝ;
 - over f̃, g̃ and z, with f̂, ĝ taken from f̃, g̃, the cell T_R(T_R⁻¹(z)) ≡ z is one coherence (R: `cancel2_ok`, at → and ≡);
-- at the f̃, g̃ that come from the given f̂, ĝ, this cell is about T_R at the f̂ that comes back. It is moved to T_R at f̂ along the cells of `hat_comes_back`, by one use of (coh′) for each end.
+- at the f̃, g̃ that come from the given f̂, ĝ, this cell is about T_R at the f̂ that comes back. It is moved to T_R at f̂ along the cells of `hat_comes_back`, by one use of (coh′) for each end. This last step is argued, not checked.
 
 In every dimension the same is expected, by recursion on R. The checks are at dimension 2.
 

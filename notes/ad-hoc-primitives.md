@@ -137,7 +137,7 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 
 This is the same defect that (coh-β) repairs for the coherence rule, and the repair is the same: say what the new cell is at an identity. The binder needs such a clause too. It is (C3) of `binder-representability.md` §2, that the cone cell along an identity is the identity.
 
-> **Lemma [argued; read by "Prove SUB's binder laws", no fault found].** (nat-β) determines nat_c(h) for every signature Σ, every S and T, and every h.
+> **Lemma [argued; step 2 repaired after two readings, see the list at the end].** (nat-β) determines nat_c(h) for every signature Σ, every S and T, and every h.
 
 *Proof.* Add the second candidate as a second former nat′. Then δ := nat′⁻¹ ; nat is a term, and (nat) applies to it. δ(h) is a loop at S(h) ; c[τ], a map S(A) → T(B), for h : (A, σ) → (B, τ).
 1. Put A and σ into the context. Over it, let Σ_σ be the signature with carrier B and entries τ : Σ[B], h : A → B, and the cells h_d. Then δ is a cell over Σ_σ. Its source S(A) is over the context, and its target is T(B).
@@ -147,7 +147,6 @@ This is the same defect that (coh-β) repairs for the coherence rule, and the re
    - *An earlier version moved τ_d by (nat) and was circular:* it used nat_d(h) ≡ h_d, which is a consequence of the lemma. Found and repaired in `reviews/theorem-r-new-packages-check-2026-12-23.md` §6, where the proof is in full.
 3. (nat) one level up, for δ along this morphism, says that δ(h) is δ(1_σ) ; T(h), up to the squares of its ends. By (nat-β) δ(1_σ) is trivial. A trivial loop moved along cells is trivial. ∎
 
-- **Step 2 is circular at h_d as the type of a morphism is now computed** (`reviews/theorem-r-new-packages-check-2026-12-23.md` §6): it uses that nat at the entry τ_d is h_d. If the program moves an entry by h_d and a composite by pasting, the lemma holds, and nothing else changes.
 - This is the Yoneda argument: a morphism out of σ is reached from 1_σ. No first or last structure is used, so it holds for both directions alike, and there is no condition on S and T beyond that maps act on them. It includes the source |X| and the target ⊤ ⊔ X, which the proof in `rules-from-wanted-results.md` leaves out.
 - It uses (nat) for Σ_σ, which has the entry h : A → X and cells between maps S(A) → T(X). So (nat) must be stated for every covariant signature, and not only for those that have a first or last structure.
 - For a cell c the argument is the same, one dimension up each time. So (nat-β) is needed at cells of every dimension. If it stopped at dimension n − 2, a second reading with an n-cell loop E : 1_X ≡ … on the sphere would come back at c of dimension n − 1 (`canonicity-new-kernel-assembled.md` §10.3).

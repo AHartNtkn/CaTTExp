@@ -68,6 +68,25 @@ Proof.
   now rewrite pure_ctx_fixed, pure_ty_fixed, pure_tm_fixed, IH.
 Qed.
 
+Lemma table_fixed Θ fs : table_ok eqbK Θ fs = true -> map u3 fs = fs.
+Proof. unfold table_ok. rewrite !andb_true_iff. intros [[pure _] _]. now apply pure_fillers_fixed. Qed.
+
+Lemma u_table_premises Θ fs : table_ok eqbK Θ fs = true ->
+  map (unfold_premise sig defs) (table_premises eqbK fs) = table_premises eqbK fs.
+Proof.
+  unfold table_ok, table_premises. rewrite !andb_true_iff. intros [[pure _] cones].
+  assert (go : forall l, pure_fillers l = true ->
+    forallb (fun '(Q, B, _) => pure_ctx (cone_ctx eqbK fs Q) && pure_ty (filler_ty eqbK fs Q B)) l = true ->
+    map (unfold_premise sig defs) (flat_map (entry_premises eqbK fs) l) = flat_map (entry_premises eqbK fs) l).
+  { induction l as [|[[Q B] P] l IH]; [reflexivity|]. cbn [pure_fillers forallb flat_map].
+    rewrite !andb_true_iff. intros [[[q b] p] rest] [[cone type] rest']. fold (pure_fillers l) in rest.
+    rewrite map_app, (IH rest rest'). f_equal. unfold entry_premises. cbn [map unfold_premise].
+    rewrite (u_subst_ty sig defs bodies), (u_coh sig defs), (u_id_sub sig defs), (pure_ctx_fixed _ q),
+      (pure_ty_fixed _ b), (pure_tm_fixed _ p), (pure_ctx_fixed _ cone), (pure_ty_fixed _ type).
+    reflexivity. }
+  now apply go.
+Qed.
+
 (* The tests of the rules hold after unfolding *)
 Lemma u_target_ok q E Θ θ : target_ok q E Θ θ = true -> target_ok q (uctx E) Θ (usub θ) = true.
 Proof.
@@ -235,9 +254,10 @@ Proof.
     apply andb_true_iff in ok as [ok th].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th.
+    rewrite (table_fixed _ _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th.
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
-    rewrite (u_take sig defs), u_phi_ext by exact pc. cbn [unfold_ctx unfold_tm unfold_ty]. now rewrite u_len.
+    rewrite !map_app, (u_table_premises _ _ pf). cbn [map unfold_premise].
+    rewrite (u_take sig defs), u_phi_ext, (pure_ctx_fixed _ pΘ) by exact pc. cbn [unfold_ctx unfold_tm unfold_ty]. now rewrite u_len.
   - (* the legs *)
     destruct ix as [|E ms [|Θ ns [|G1 m1 d1|A1 e1|t1 e1|θ fsd]|A2 e2|t2 e2|s2 e2]|A3 e3|t3 e3|s3 e3]; try discriminate.
     all: try (intros no; discriminate no).
@@ -247,7 +267,7 @@ Proof.
     apply andb_true_iff in ok as [ok lt]. apply andb_true_iff in ok as [ok th].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, lt.
+    rewrite (table_fixed _ _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, lt.
     cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite (u_subst_ty sig defs bodies), (pure_ty_fixed _ (cone_entry_pure _ _ _ pc)), u_phi_sub.
@@ -265,7 +285,7 @@ Proof.
     rewrite !andb_true_iff in ok. destruct ok as [[[[ok th] lp] lv] lc].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th,
+    rewrite (table_fixed _ _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th,
       u_len, !u_sub_len, lp, lv, lc. cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape app map unfold_premise].
     rewrite u_phi_ext by exact pc. rewrite u_compose, (u_model sig defs), (u_instantiate sig defs bodies).
@@ -277,14 +297,14 @@ Proof.
     all: try (intros no; discriminate no).
     rewrite !u_data_sub, !u_data_ctx, !u_data_sub, !u_data_tm, u_data_sub, read_fillers_u.
     destruct (read_fillers fsd) as [fs|] eqn:read; [|discriminate]. cbn [option_map].
-    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns' && low_dim Θ && hi_ok eqbK fs Θ (sub_terms qsd) && pure_sub qsd
+    destruct (phi_decl eqbK q E ms Θ θ fs && theta_ok Θ ns' && hi_ok eqbK fs Θ (sub_terms qsd) && pure_sub qsd
               && t_pure2 eqbK fs Θ (sub_terms qsd) && Nat.eqb p (len P)
               && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K a) (len Θ) && Nat.eqb j (len Θ)) eqn:ok;
       [|discriminate]. intros [= <-].
-    rewrite !andb_true_iff in ok. destruct ok as [[[[[[[[[ok th] low] hi] pq] tp] lp] lv] la] lj].
+    rewrite !andb_true_iff in ok. destruct ok as [[[[[[[[ok th] hi] pq] tp] lp] lv] la] lj].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_sub_fixed _ pq), (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, low, hi, pq, tp,
+    rewrite (pure_sub_fixed _ pq), (table_fixed _ _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, hi, pq, tp,
       u_len, !u_sub_len, lp, lv, la, lj. cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape].
     cbn [app map unfold_premise]. rewrite !map_app, (u_pc_premise _ _ _ hi pc). cbn [app map unfold_premise].
@@ -308,7 +328,7 @@ Proof.
     rewrite !andb_true_iff in ok. destruct ok as [[[[[[[[ok th] hi] pq] tp] lj] lp] lv] lc].
     pose proof ok as ok'. unfold phi_decl in ok'. rewrite !andb_true_iff in ok'.
     destruct ok' as [[[[[_ _] _] pΘ] pf] pc].
-    rewrite (pure_sub_fixed _ pq), (pure_fillers_fixed _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, hi, pq, tp, lj,
+    rewrite (pure_sub_fixed _ pq), (table_fixed _ _ pf), (pure_ctx_fixed _ pΘ), (u_phi_decl _ _ _ _ _ _ ok), th, hi, pq, tp, lj,
       u_len, !u_sub_len, lp, lv, lc. cbn [andb].
     unfold plain_rule, unfold_rule; cbn [parameters premises arity arity_marks result declared is_lift shape].
     cbn [app map unfold_premise]. rewrite !map_app, (u_pc_premise _ _ _ hi pc). cbn [app map unfold_premise].

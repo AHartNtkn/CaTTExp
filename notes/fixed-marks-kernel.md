@@ -17,9 +17,9 @@
 |---|---|---|
 | `inv` | a cell | its clauses (ch. 3 §3.3), inv(t; …), `can`, ind, `eqpt` if kept |
 | `ps` | a cell | (OP-ps), (INV⇒PS), (MIX-intro), ind |
-| `cocart`, `cart` | a map over a base T (T = ⊤ is the absolute case; the same for the three marks below) | (DESC₀), (LOC-fib), certificates, and explicit data for the first level with evidence for the hom maps |
+| `cocart`, `cart` | a map over a base T (T = ⊤ is the absolute case; the same for the three marks below) | (DESC₀), certificates, and explicit data for the first level with evidence for the hom maps |
 | `dist` | a family of cells in a fibration | (tr-mark), certificates |
-| `dist-pres` | a map of fibrations | certificates; (LOC-fib) for its unit; (DESC-cc) at maps; it is a clause of `cocart` |
+| `dist-pres` | a map of fibrations | certificates; the filler of (DESC_{k+1}) at maps; it is a clause of `cocart` |
 | `cc` | a cell over the base between maps of fibrations | certificates; the fillers of (DESC_{k+1}) and (DESC-cc) |
 
 Object marks stand for entries (S90(o)), and gap marks for one `inv` square (E32 (5)). So neither is a scheme here. Gap marks stay a built-in judgment until E32 (5) is adopted. (FULL-mark), (S-conj) and (opq-mark) conclude every mark.

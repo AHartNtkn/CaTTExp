@@ -19,7 +19,7 @@
 I looked at what each proof uses, not only at what it names.
 - *Low cores* (`low-cores-higher-cuts.md`, §1.18). SUB occurs only as SUB-uni into Core(Y), and through `grpd_1`. No k-core with k ≥ 2, no low-level profile, no `linv_p`.
 - *(T-hom-pt)* (`rule-replacements.md` Part B). It uses V := Core(W) in the detection lemma, Core(C) × Core(C) for (G-abs), and SUB-uni at 1_C with profile (∅, …, ∅; inv) for the final `grpd_{n+1}` datum. **So for n ≥ 1 it uses a k-core with k = n + 1 ≥ 2.** The plan keeps these, so there is no circle. But it is a use beyond the plain core, and §1.24's table lists it only as "through (G-abs) or grpd marks".
-- *(DESC-tr)* (`truncation-descent-derivation.md`). It uses SUB-uni and SUB-cons into Core(T), at k = 1 only. A `trunc n` witness carries `grpd_{max(n+1, 1)}`, but here the objects are groupoids, so k = 1 suffices.
+- *(DESC-tr)* (`archive/truncation-descent-derivation.md`). It uses SUB-uni and SUB-cons into Core(T), at k = 1 only. A `trunc n` witness carries `grpd_{max(n+1, 1)}`, but here the objects are groupoids, so k = 1 suffices.
 - *(O-colim), (O-init-g)* (spec §9.1). They compute the `grpd_k` datum by SUB-uni into the k-core, for every k. This matters for any later removal of the k-cores (§5).
 - *The product row.* (×-out) has no premise, and C1′ does not mention `linv_p` or `grpd_k`. So building Core_def from it is not circular.
 

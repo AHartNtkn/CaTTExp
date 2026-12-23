@@ -1,5 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Arith.Compare_dec Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax Pasting GraySupport GraySupportFacts DesArity DesHeads
+From CaTTExp Require Import Syntax Pasting GraySupport GraySupportFacts DesArity
   DesIdentity StrictCell StrictComplex StrictSubstitution StrictTensorRows StrictRowAttachment StrictHomAttachment StrictHomIndex
   StrictIntervals StrictCut StrictPieceUpdate.
 Import ListNotations.

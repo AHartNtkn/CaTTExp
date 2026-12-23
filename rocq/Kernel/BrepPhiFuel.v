@@ -125,6 +125,22 @@ Proof.
   rewrite (proj1 (proj2 (proj2 pure_bound)) _ C), (proj2 (proj2 (proj2 pure_bound)) _ s). reflexivity.
 Qed.
 
+Lemma table_premises_bound Θ fs h n : table_ok eqbK Θ fs = true -> In h (table_premises eqbK fs) ->
+  premise_bound sig rank n h = 0.
+Proof.
+  unfold table_ok, table_premises, pure_fillers. rewrite !andb_true_iff, !forallb_forall. intros [[pure _] cones] inside.
+  apply in_flat_map in inside as ([[Q B] P] & at_key & inside).
+  specialize (pure _ at_key). specialize (cones _ at_key). cbn beta iota in pure, cones. rewrite !andb_true_iff in pure, cones.
+  destruct pure as [qb p], cones as [cone type]. apply andb_true_iff in qb as [q b].
+  assert (id0 : forall m, sb (id_sub_n K m) = 0) by (intros; apply id_sub_bound).
+  assert (B0 : yb (subst_ty B (id_sub_n K (len Q))) = 0).
+  { pose proof (ty_subst_bound sig rank B (id_sub_n K (len Q))) as le. rewrite (pure_ty_bound _ b), id0 in le. cbn in le. lia. }
+  unfold entry_premises in inside. cbn [In] in inside.
+  destruct inside as [<-|[<-|[<-|[]]]]; unfold premise_bound; simpl tm_bound;
+    rewrite ?B0, ?id0, ?(pure_ty_bound _ b), ?(pure_ty_bound _ type), ?(proj1 (proj2 pure_bound) _ p),
+      ?(proj1 (proj2 (proj2 pure_bound)) _ q), ?(proj1 (proj2 (proj2 pure_bound)) _ cone); reflexivity.
+Qed.
+
 Lemma t_cell_bound fs Θ qs t : t_pure eqbK fs Θ qs = true -> t < len Θ -> yb (t_cell eqbK fs Θ qs t) = 0.
 Proof.
   unfold t_pure. rewrite forallb_forall. intros all below. apply pure_ty_bound, all, in_seq. lia.
@@ -188,9 +204,11 @@ Proof.
     destruct (read_fillers fsd) as [fs|]; [|discriminate].
     destruct (_ && _) eqn:ok; [|discriminate]. intros [= <-] h inside.
     apply andb_true_iff in ok as [ok _].
-    unfold phi_decl in ok. rewrite !andb_true_iff in ok. destruct ok as [[[[[_ _] _] _] _] pc].
+    unfold phi_decl in ok. rewrite !andb_true_iff in ok. destruct ok as [[[[[_ _] _] pΘ] pf] pc].
     cbn [plain_rule premises app In] in inside. rewrite ?db_ctx, ?db_sub, ?db_tm.
-    destruct inside as [<-|[<-|[<-|[]]]]; unfold premise_bound; try lia.
+    destruct inside as [<-|[<-|[<-|[<-|inside]]]];
+      [| | | |apply in_app_iff in inside as [inside|[<-|[]]];
+        [rewrite (table_premises_bound _ _ _ _ pf inside); apply Nat.le_0_l|]]; unfold premise_bound; try lia.
     + apply phi_ext_from_le; [exact pc| | |]; bound.
     + bound.
   - (* legs *)
@@ -200,7 +218,8 @@ Proof.
     apply andb_true_iff in ok as [ok _]. apply andb_true_iff in ok as [ok _].
     unfold phi_decl in ok. rewrite !andb_true_iff in ok. destruct ok as [[[[[_ _] _] _] _] pc].
     cbn [plain_rule premises app In] in inside. rewrite ?db_ctx, ?db_sub, ?db_tm.
-    destruct inside as [<-|[<-|[<-|[]]]]; unfold premise_bound; try lia.
+    destruct inside as [<-|[<-|[<-|[<-|[]]]]]; unfold premise_bound; try lia.
+    + bound.
     + apply phi_ext_from_le; [exact pc| | |]; bound.
     + bound.
   - (* Λ *)

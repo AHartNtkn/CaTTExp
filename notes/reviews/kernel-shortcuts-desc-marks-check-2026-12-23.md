@@ -27,7 +27,7 @@ At d ≤ 1, c_v is the identity (B_f = γ(x), P_f = E_x), so there is no gap.
 **Where (DESC-univ) is used.** It is stated only at full μ, so nothing is lost at partial markings by dropping it, and §3 uses (DESC₁) and (DESC₂) only at full μ. Every kernel use I found has an index of dimension ≤ 1:
 - discrete coproducts and Prop. U (dimension 0);
 - pushouts and spans (`dj-cone-collage`, the join formula, (S₁ ⊔_{S₀} S₂) × I in the localisation response, Dᵏ = cone ⊔ point);
-- coequalisers (`groupoid-core.md` §… step 4, `truncation-descent-derivation.md`);
+- coequalisers (`groupoid-core.md` §… step 4, `archive/truncation-descent-derivation.md`);
 - the presentation of a finite B as a colimit of its globes (§16.5, indexed by its cell category).
 
 `desc-cell-match.md` Part 2 is a soundness argument in the model, not a kernel use. So for the current uses, both A and B are fine. The general rule, at Γ of every dimension, needs (L).

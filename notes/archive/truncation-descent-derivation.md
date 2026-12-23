@@ -1,5 +1,7 @@
 # (DESC-tr) from finite descent and initial models
 
+> **Archived 2026-12-23.** Written for the old kernel, with marks. The current proof of (DESC-tr) is `../wanted-rows-second-batch.md` §5.1, Theorem 4, from the classifier of a given family. It rests on `../directed-classifier.md`. If a gap is found there, this derivation is the fallback, and would have to be ported from marks to data.
+
 *2026-12-22, "Verify coherence for homwise Steiner diagrams". Argued by hand. **Independently checked: correct with three fixes** (`reviews/truncation-descent-derivation-check-2026-12-22.md`), F1 in §2, F2 in (U) and F3 in Lemma E, all applied here. No term was run in a checker. In Rocq, `rocq/Descent/TelescopeFibre.v` proves (C1) and the main step of Lemma T, that the fibre of tel(B) → tel(D) at d is colim_j of the fibres at σʲd; this is synthetic, with descent as an axiom. The spec states (DESC-tr) as a lemma (§9.2).*
 
 **Claim.** (DESC-tr) (spec §9.2) follows from finite descent (DESC at μ = all) and INIT, for every n ≥ −2, over every groupoid Y in every context. The two researcher rounds (`conjectures/answered/truncation-descent-2026-12-14.md`, `-r2-`) left essential surjectivity open. They allowed at most initial algebras of *polynomial* functors. The kernel's INIT is stronger: the source of an entry may contain finite limits and colimits of the sorts, and a sort may lie over ℕ. That is what the proof uses.

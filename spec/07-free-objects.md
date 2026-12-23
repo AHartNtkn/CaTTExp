@@ -1,6 +1,6 @@
 # Chapter 7. Free objects
 
-A free object makes a context into an object: ⟦Γ⟧ is the free ω-category on the computad Γ, and maps ⟦Γ⟧ → C are the same as Γ-shaped diagrams in C. The universal property is an equivalence stated as filler rules, one per dimension, with no definitional β or η. ⟦Γ⟧ is not a primitive: it is the initial model μ(Δ_Γ), BREP at Φ = X (chapter 9, §9.3), and the rules of §7.2 are its derived forms.
+A free object makes a context into an object: ⟦Γ⟧ is the free ω-category on the computad Γ, and maps ⟦Γ⟧ → C are the same as Γ-shaped diagrams in C. The universal property is an equivalence stated as filler rules, one per dimension, with no definitional β or η. ⟦Γ⟧ is not a primitive: it is the initial model μ(Δ_Γ) (chapter 9, §9.3), and the rules of §7.2 are its derived forms.
 
 **Notation.** Free objects are ordinary objects. Chapter 8's shapes ⟦Θ⟧ are these same free objects (one sort, §7.5).
 
@@ -15,10 +15,16 @@ A free object makes a context into an object: ⟦Γ⟧ is the free ω-category o
  u, u′ parallel k-cells of X,   θ : R u → R u′  in Y
 ──────────────────────────────────────────────    (LIFT_{k+1})
  a cell v : u → u′ of X,  and an invertible cell  R v ≅ θ  in Y
+
+ u, u′ parallel k-cells of X,   θ : R u ≡ R u′  in Y
+──────────────────────────────────────────────    (LIFT≡_{k+1})
+ a cell v : u ≡ u′ of X,  and an invertible cell  R v ≅ θ  in Y
 ```
+The invertible cells have type ≡. The third form says that R reflects invertible cells. With it, the lift of an invertible θ is invertible.
+
 This is the coinductive definition of equivalence written as filler rules, the same pattern as `uni` (chapter 6). No side conditions beyond well-typedness, and no equations. A former may state the schema for the θ it admits, instead of for all θ.
 
-**Rows.** BREP, FULL, (G-abs), (tr-lift) and DESC are instances of this schema. The table of rows is in `kernel-summary.md` §6: for each former it gives R, the θ that are admitted, and the names of the lift and its comparison. Their mark rule is (LIFT-inv) (chapter 3, §3.3). (`notes/one-lifting-rule.md`.)
+**Rows.** Limits are the instance of this schema; FULL and (G-abs), the former other rows, were removed (ledger E32). For a limit, R sends f to π ∘ f, every θ is admitted, and the lifts are Λ, u and Λ on cells with their comparisons (chapter 9, §9.3). The lift of an invertible θ is invertible, by (LIFT≡) (chapter 3, §3.3). (`notes/one-lifting-rule.md`.)
 
 **Source.** `notes/free-objects.md` §1.3.
 
@@ -43,7 +49,7 @@ At dimension 0:
 ```
 At dimension 1: given F, G : ⟦Γ⟧ → C and a lax transformation of diagrams θ between their restrictions, a transformation ⟨θ⟩ : F → G with an invertible cell relating its restriction to θ. Higher dimensions follow the pattern, with Diag(Γ, C)'s higher cells shaped by the cylinders Γ ⊗ Dᵏ of chapter 5.
 
-**Reading (`notes/design-decisions.md` §7; ledger S23).** ⟦Γ⟧ is the initial model μ(Δ_Γ) = ∀Δ_Γ.X of chapter 9, §9.3, where Δ_Γ is X with Γ placed in 𝒦(⊤, X): an object variable of Γ becomes an element ⊤ → X, a cell variable a cell between composites with target X. Δ_Γ is positive. (FREE) is INIT-form, (GEN) is the generic model, LIFT₀ is INIT-J1 with J2, and LIFT_n is INIT's level n through the cotensor [⟦Dⁿ⟧, C]: a Δ_Γ-model in that cotensor is an n-cell of Diag(Γ, C), shaped by the cylinder Γ ⊗ Dⁿ (`notes/unified-engine.md` Corollary U4.2 and Lemma U4.5, argument level). The rules of this section are the derived forms a user writes. This chapter comes before chapter 9 for exposition only. Agda: `Binder/FreeAsInit` (free objects as INIT terms), and INIT's formers as BREP terms, `Binder/BrepInit`.
+**Reading (`notes/design-decisions.md` §7; ledger S23).** ⟦Γ⟧ is the initial model μ(Δ_Γ) of chapter 9, §9.3, where Δ_Γ is X with Γ placed in 𝒦(⊤, X): an object variable of Γ becomes an element ⊤ → X, a cell variable a cell between composites with target X. Δ_Γ is a first signature. (FREE) is INIT-form, (GEN) is the generic model, LIFT₀ is INIT-J1 with J2, and LIFT_n is INIT's level n through the cotensor [⟦Dⁿ⟧, C]: a Δ_Γ-model in that cotensor is an n-cell of Diag(Γ, C), shaped by the cylinder Γ ⊗ Dⁿ (`notes/unified-engine.md` Corollary U4.2 and Lemma U4.5, argument level). The rules of this section are the derived forms a user writes. This chapter comes before chapter 9 for exposition only. Agda: `Binder/FreeAsInit` (free objects as INIT terms), and INIT's formers as terms of the earlier binder, `Binder/BrepInit`.
 
 **Side condition and decision procedure.** Γ ⊢ (decidable, chapter 1). No free-variable condition: the rule asserts nothing about Γ, it names its free object.
 
@@ -57,7 +63,7 @@ At dimension 1: given F, G : ⟦Γ⟧ → C and a lax transformation of diagrams
 **Status.** Under the reading as an initial model, every LIFT_n is sound in Cat_ω by INIT's soundness theorem (chapter 9, §9.3). The items below concern the direct argument through decomposition of diagrams, and are kept as independent evidence and for the comparison maps they construct.
 - **Decomposition of diagrams** (C3), Diag((Γ, x : A), C) ≃ Diag(Γ, C) ×_{Diag(∂D, C)} Diag(D, C): **proved** as an isomorphism onto the strict pullback at every level for every finite Γ (the cylinder contexts exist by chapter 5). For globular Γ it is an **isomorphism of CaTT models**, compatible on the nose with composition and every higher operation (Proposition D, `notes/free-objects-proofs.md` §2.4). For strong-Steiner Γ the compatibility holds up to coherent invertible cells. For other Γ each operation is compatible separately, and the higher coherences are open (ledger C3, item C3a-ng).
 - **Lifting** (C3 (L)): unconditional at every level.
-- **Invertibility of the lift** (C3 (I)): proved semantically (independently checked). Its kernel form, and with it boundary restriction as an ω-equifibration (C3b), is conditional only on the soundness of the mark clauses (ledger C3, not pursued because nothing uses it; `notes/limits-free-soundness.md` §11.6, §11.9).
+- **Invertibility of the lift** (C3 (I)): proved semantically (independently checked). Its kernel form, and with it boundary restriction as an ω-equifibration (C3b), is conditional only on the soundness of (LIFT≡) (ledger C3, not pursued because nothing uses it; `notes/limits-free-soundness.md` §11.6, §11.9).
 - **Conservativity** (C5), cells of ⟦Γ⟧ between CaTT terms are exactly CaTT terms: non-collapse half **proved** under P (strict cartesian model) and under L (strict Gray model 𝔖, Prop. 5L, argument level, independently checked); weak half by Proposition C5w (argued, independently checked), conditional on the existence table of `notes/limits-free-soundness.md` §3.3 (ledger E11).
 - Agda: cylinder contexts for globular Γ and the depth-2 left-unitor naturality cell (ledger C7).
 
@@ -77,7 +83,7 @@ R : Hom(C[x : a → b], D)  →  Hom(C, D) ×_{Diag(∂Dⁿ, D)} Diag(Dⁿ, D)
 ```
 The initial object 0 is ⟦ε⟧.
 
-**Why A1 is the form.** `notes/free-objects.md` §4.4 compares A1 (one object per context) and A2 (initial object plus one-cell attachment). The comparison turns on one structural fact: **A2 = A1 + pushouts along boundary inclusions**, and with general pseudo pushouts the two are interderivable, A1 being the smaller addition. The kernel has pseudo pushouts: the all-marked colimit of a span (chapter 6, §6.3). R-A in ordinary mathematics (chapter 9) also uses A1's form; there R-A and R-A⁺ are instances of the initial-model rule INIT (§9.3), and every free object ⟦Γ⟧ of A1 is one (§7.2, Reading). So the spec takes A1, itself an INIT instance, as the form and derives ATTACH. Chapter 8's shapes ⟦Δ⟧ are these free objects (§7.5). This is **stated here**, by that argument, and recorded in `notes/free-objects.md` §4.4 (ledger S10).
+**Why A1 is the form.** `notes/free-objects.md` §4.4 compares A1 (one object per context) and A2 (initial object plus one-cell attachment). The comparison turns on one structural fact: **A2 = A1 + pushouts along boundary inclusions**, and with general pseudo pushouts the two are interderivable, A1 being the smaller addition. The kernel has pseudo pushouts: the colimit of a span at the labels `inv` (chapter 6, §6.3). R-A in ordinary mathematics (chapter 9) also uses A1's form; there R-A and R-A⁺ are instances of the initial-model rule INIT (§9.3), and every free object ⟦Γ⟧ of A1 is one (§7.2, Reading). So the spec takes A1, itself an INIT instance, as the form and derives ATTACH. Chapter 8's shapes ⟦Δ⟧ are these free objects (§7.5). This is **stated here**, by that argument, and recorded in `notes/free-objects.md` §4.4 (ledger S10).
 
 **Example.** ℤ in chapter 9 is a localisation of the loop ⟦x, s : x → x⟧, a finite pushout. Under A1 + pushouts it needs no further primitive.
 
@@ -107,4 +113,4 @@ The initial object 0 is ⟦ε⟧.
 **Q7.2. How lifts are written.** LIFT₀ produces ⟨σ⟩ and β_σ; higher LIFT produces cells with invertible comparisons.
 - *Option A: explicit* `lift σ` and `lift-cell σ`. Nothing hidden; every use of a universal property writes both.
 - *Option B: pattern-matching notation* (define a map out of ⟦Γ⟧ by giving its values on generators), elaborated to ⟨σ⟩, with β_σ inserted where a computation needs it. Reads like recursion; every elaborated β_σ is an invertible cell the user did not write, which matters when lax and pseudo comparisons are mixed.
-- **Decision (evidence: `notes/surface-decisions.md`):** Option B (pattern matching, with β inserted); explicit `rec`/`beta` stay writable. Every β is `inv` by BREP's mark clause, including β on a lax cell constructor (`10-surface`, the directed loop), so an inserted β never changes a statement, just as with Q0.3's inserted coherences. Built in `checker/` (`notes/surface-producers.md`): `match B { op => value | … }` elaborates to rec, and computation cells are holes filled by β on paths.
+- **Decision (evidence: `notes/surface-decisions.md`):** Option B (pattern matching, with β inserted); explicit `rec`/`beta` stay writable. Every β has type ≡, including β on a lax cell constructor (`10-surface`, the directed loop), so an inserted β never changes a statement, just as with Q0.3's inserted coherences. Built in `checker/` (`notes/surface-producers.md`): `match B { op => value | … }` elaborates to rec, and computation cells are holes filled by β on paths.

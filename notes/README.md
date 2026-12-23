@@ -18,6 +18,24 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [one-lifting-rule.md](one-lifting-rule.md): one lifting schema with a row per former, in place of about twelve universal-property rules; why Mimram's contractible types do not transfer.
 - [eq-pt-derivation.md](eq-pt-derivation.md): (EQ-pt) is derived from the other rules, for every W (checked twice); it is no longer a kernel rule.
 - [`connection-marks.md`](connection-marks.md): the marks mix(I \| I) of min and max derived, with (GLB-Σ) on both sides (S90(o); unchecked).
+- [`primitive-rules.md`](primitive-rules.md): every rule still primitive in the kernel, each with a derivation, a model, or "unknown"; (GLB) on the left and (A1) derived (E32; unchecked).
+- `g-abs-uses.md`: every use of (G-abs), and what can replace it: a lemma on monic maps to a groupoid, or one mark rule (unchecked).
+- [`without-fibration-types.md`](without-fibration-types.md): which derived rules survive the removal of the fibration types, which are open, and a model that shows which need a test at points (E28; unchecked).
+- [`core-and-points-operations.md`](core-and-points-operations.md): two finite operations, (susp) and (eq), that give back the core as a groupoid, (EQ-pt), (INV-pt) and most of (T-hom-pt) without fibrations (E28; proposals, unchecked).
+- [`pushout-homs-operation.md`](pushout-homs-operation.md): the operation (coll) for homs of a pushout along a cosieve, and why (susp), (J-hom) and (arr-loc) are not rules (unchecked).
+- [`gen-from-cells.md`](gen-from-cells.md): (gen) holds at every cellular object, with no descent; not derived for a variable or a limit; no countermodel (unchecked).
+- [`yoneda-kan-and-quotients.md`](yoneda-kan-and-quotients.md): Yoneda (preserving maps a ↓ C → E ≃ E_a, no descent) and left Kan extension along any f, from the new fibrations; §1 quotients (§§2–3 checked).
+- [`alpha-lift-cocartesian.md`](alpha-lift-cocartesian.md): N3: the α-lift is cocartesian at every level, from the finite fibration data (checked).
+- [`collage-equivalence-new-kernel.md`](collage-equivalence-new-kernel.md): N2: (COLL′) from (DESC-po), (DESC-lax), N3, (gen) and (img); §6 (Ends) in full (checked).
+- [`universality-carry-over.md`](universality-carry-over.md): What of the universality kernel K survives with the new fibrations: inputs N1–N3.
+- [`universality-new-kernel.md`](universality-new-kernel.md): (U1), (C2) and (U) from the two descent operations, and which wanted results need which.
+- [`wanted-rows-derivations.md`](wanted-rows-derivations.md): the remaining wanted results, each with a derivation or a named obstruction: recursion on ℕ, adjoints from universal arrows, n-categories by homs, finite sets, BAut(F), the (∞,k)-core (E28, unchecked).
+- [`directed-classifier.md`](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies (E28, unchecked).
+- [`monads-and-fractions.md`](monads-and-fractions.md): a coherent monad as its Kleisli object, algebras, monadicity, and homs of a localisation by fractions (E28, checked).
+- [`one-comparison-principle.md`](one-comparison-principle.md): the comparison rules with and without (cells), "a map is an equivalence if it is one on cells of every dimension". (cells) can replace (gen), and (full) becomes a theorem from it and (img) (S109, unchecked).
+- [`wanted-results-additions.md`](wanted-results-additions.md): rows proposed for `wanted-results.md`: adjunctions, monads, lax colimits, small families, localisations, each with an answer or a gap (S106, unchecked).
+- [`derive-connections.md`](derive-connections.md): the marks of min and max derived without (CONN) and without (GLB) (E32; unchecked).
+- `g-abs-one-type-fibres.md`: a model where (G-abs) fails for a family of 1-types over ℕ and the other rules hold (unchecked).
 - [eq-pt-derivability.md](eq-pt-derivability.md): can (EQ-pt) be derived? Answered yes by `eq-pt-derivation.md`. Earlier: Checked: it is equivalent to the lifting condition (CF-1) for the map in question, and a counterexample reproduces itself on an explicit limit.
 - [collage-rule.md](collage-rule.md): objects over an arrow are their fibres and crossing arrows (COLL), and what (EQ-pt) gives; both are lemmas of the kernel. Also the groupoid core's rules without SUB (§8), and dependent products along fibrations (EXP, §6).
 - [inner-gap-without-globes.md](inner-gap-without-globes.md): cells in a `grpd_k` object are invertible at every slot, by induction through homs and without the family of all globes (unchecked).
@@ -29,13 +47,22 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [cylinder-contraction.md](cylinder-contraction.md): the cylinder over any finite index is contracted inside the kernel, for (G) at Desc^μ (S66; argued, checked except §3.1).
 - [coh1-and-clock.md](coh1-and-clock.md): (S-coh₁) and `clock` derived from certificates and (CYL-ind) (E32; argued, unchecked).
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked, with Lemma N).
-- [ind-without-marks.md](ind-without-marks.md): the induction rule for the cell type t ≡ u, for every form of its type, and which basic rules it needs (S101; argued, unchecked).
+- [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
+- [wanted-results.md](wanted-results.md): **the results we want to prove, and the least each one needs from the kernel**; no listed result needs a rule about a generic point (S106; checked).
+- [rules-from-wanted-results.md](rules-from-wanted-results.md): **the smallest rule set chosen from the wanted results, and every item of the sheet that it does not have**: derivable, unneeded, or needed for a named result (S109; unchecked).
+- [groupoid-on-the-right.md](groupoid-on-the-right.md): **a groupoid on the right commutes with everything**: D¹ ⊗ U ≃ D¹ × U, and cells into a groupoid are constant in every slot, derived from gluing, (gen), (img) and (C1′), with no test at points (S106; checked).
+- [product-comparison.md](product-comparison.md): **(C1′), that a product is a tensor with its mixed cells inverted, is independent of the other rules**, but the case A × D¹, which natural transformations use, is a theorem; what is lost without the rule (S106, S109; checked).
+- [wanted-rows-second-batch.md](wanted-rows-second-batch.md): **one-object categories BM, coverings, the connected–truncated factorisation, opposite categories as objects**, Freudenthal and πₙ(Sⁿ) ≃ ℤ, derived (S106; Freudenthal, πₙ(Sⁿ) and functors out of BM await a reading).
+- [ad-hoc-primitives.md](ad-hoc-primitives.md): what is in the kernel because "no finite list can say it", because a list grew, or because another rule had to mention it, with what happens to each (S105).
+- [full-by-image.md](full-by-image.md): full sub-objects as full images of a family of objects, an initial model with one operation of fixed arity, in place of FULL (S105; proposal, unchecked).
+- [ind-without-marks.md](ind-without-marks.md): the induction rule for the cell type t ≡ u, for every form of its type, and which basic rules it needs (S101; argued, checked once).
 - [cylinder-induction.md](cylinder-induction.md): (CYL-ind), its coherences (C1)–(C5) in every dimension, opaque definitions, the comparison of evidence, and the rules it makes derivable.
 - [closed-binder-changes-under-binder.md](closed-binder-changes-under-binder.md): comparison cells for changes under a binder: body changes are (CYL-ind) over Γ, Δ followed by LIFT; changes of the bound telescope need a re-indexing rule.
 - [chosen-cells.md](chosen-cells.md): every cell a rule chooses, and what relates it to other cells with the same boundary. Adding a rule adds a row.
 - [comparison-triangles.md](comparison-triangles.md): why two chosen comparisons need a triangle, and the repair.
 - [conservativity-reduction.md](conservativity-reduction.md): surface conservativity for the kernel reduced to one coherence statement (GC). The check found (GC) and the word case false as stated; the repaired form (GC\*) is open. Restricting the relation to ≈ᵣ does not avoid it (check of 2026-12-22).
 - [reviews/kernel-smuggling-review-2026-12-22.md](reviews/kernel-smuggling-review-2026-12-22.md): what got into the kernel without being needed or without being said, worst first, and what should stay (S92–S100).
+- [lost-results-triage.md](lost-results-triage.md): the results lost with the fibration types, sorted, checked in [reviews/lost-results-triage-check-2026-12-23.md](reviews/lost-results-triage-check-2026-12-23.md); [lost-results-still-wanted.md](lost-results-still-wanted.md) proves again the ones first sorted as not wanted (S108).
 - [primitive-audit.md](primitive-audit.md): which primitives a standard definition could replace; new formers are checked against its §4.
 - [vestigial-review.md](vestigial-review.md): which design elements follow from the aims.
 - [no-go-reexamined.md](no-go-reexamined.md): what the "cannot be removed" results really show, and × as ⊗ plus marks.
@@ -46,7 +73,16 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 ## Marks and invertibility
 
 - [kernel-without-marks.md](kernel-without-marks.md): a type of invertible cells in place of every mark on cells, compared with evidence only and with a walking equivalence (S101; key lemmas in Rocq, the rest unchecked).
-- [kernel-without-marks-rules.md](kernel-without-marks-rules.md): the draft that goes with it: what each current rule becomes, fibration structures, (SLOT-coh), conservativity in both directions, and the surface (S101; unchecked).
+- [canonicity-without-marks.md](canonicity-without-marks.md): the gluing rows for that kernel: t ≡ u as paths, one row for (path) at every witness, (ind), the fibration types, and canonicity at closed c : a ≡ b (S101; argued, checked).
+- [canonicity-one-coherence-rule.md](canonicity-one-coherence-rule.md): what the one coherence rule for invertible cells does to canonicity and to Lemma P. The rule needs a comparison cell (coh-β); ind is then one instance (S105; argued, unchecked; run by `tools/contractible-contexts/canonical.py`).
+- [canonicity-without-marks-assembled.md](canonicity-without-marks-assembled.md): the canonicity theorem for that kernel with every input and its status (S104; not proved, Lemma P is open).
+- [kernel-without-marks-rules.md](kernel-without-marks-rules.md): the draft of the spec change, now made: what each current rule becomes, fibration structures, (SLOT-coh), conservativity in both directions, and the surface (S101; unchecked).
+- [gaps-and-invertible-cells.md](gaps-and-invertible-cells.md): the square □_t from primitive formers only, and moving an invertible cell from one gap to another by (path) and (ind) (S101; argued, unchecked).
+- [kernel-sheet-without-marks.md](kernel-sheet-without-marks.md): the kernel sheet with and without marks, compared in size, and the points of the design that the sheet had to settle (S101).
+- [marks-to-equiv.md](marks-to-equiv.md): the translation from the kernel with marks as it stands to the kernel with ≡: three theorems, and the open case of nested binders (S101; argued, checked once).
+- [inverses-for-different-reasons.md](inverses-for-different-reasons.md): whether two inverses of one cell, found for different reasons, may be identified: a collapse if the reasons are, and a conservativity sketch if they are only hidden (S101, S66; unchecked).
+- [kernel-without-marks-soundness.md](kernel-without-marks-soundness.md): soundness in both models and the gluing rows for that kernel, witness by witness (S101; unchecked).
+- [kernel-without-marks-full-and-cores.md](kernel-without-marks-full-and-cores.md): FULL, Inv(Y), Map^cc and the cores in that kernel (S101, S93; unchecked).
 - [invertibility-markings.md](invertibility-markings.md): the mark rules, their soundness, and pseudo as L plus marks.
 - [marks-soundness.md](marks-soundness.md): soundness of the mark judgment in the weak model.
 - [declared-marks-extension.md](declared-marks-extension.md): the rules for marks that a user declares, taken out of the kernel, with their soundness statement (S97).
@@ -101,6 +137,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [chapter8-brep-agda.md](chapter8-brep-agda.md): the Agda encoding of that reading.
 - [residuals-unary.md](residuals-unary.md): the residuals as single-input rules.
 - [slot-coherence.md](slot-coherence.md): (SLOT-coh), the coherence of planar substitution.
+- [one-pasting-rule.md](one-pasting-rule.md): one coherence rule for maps with several inputs: planar trees as pasting contexts, with the ordinary rule as the case of one input.
 - [hr-without-a-rule.md](hr-without-a-rule.md): S96. Can the span translation build its (HR) cells without (SLOT-coh⊗)? Yes at the smallest case; in general this is Claim H.
 - [residual-beta-gap.md](residual-beta-gap.md): the two gaps of the right residual's β, and the proposed primitive (CEN) that derives both.
 
@@ -117,12 +154,12 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [coinductive.md](coinductive.md): which coinductive objects are derivable.
 - [marked-init.md](marked-init.md): INIT with lax model morphisms.
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
+- [u-coprod-and-set-grpd-terms.md](u-coprod-and-set-grpd-terms.md): universality of coproducts, and `grpd_1` for ℕ and ⊤ ⊔ ⊤, as terms (E32).
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
 - [t-init-terms-plan.md](t-init-terms-plan.md): building the term trinit in the native checker, step by step, with owners.
 - [eqv-checker.md](eqv-checker.md): the ≡ layer of the kernel without marks (S101) in the native checker: what is built, and the order of the rest.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
-- [truncation-descent-derivation.md](truncation-descent-derivation.md): descent along truncations (DESC-tr) from finite descent and INIT (checked).
 - `k-core-closure.md`: closure of the k-test under pseudo pushouts without SUB's tail (S64(c⁗)(ix)); proved for k = 1 only, its word quotient fails (`reviews/k-core-closure-check-2026-12-22.md`); k = 2 is proved by gluing marked commas, and closure at k is reduced to the (k − 1)-core (`reviews/k-core-closure-k2-check-and-rel-2026-12-22.md`)
 - `k-core-theorem.md`: the k-core T_k(Y) as a term, for every k ≥ 2: monic, `grpd_k`, with its lifting rule. One induction with (EQ-pt), without SUB (S90; argument level, checked, fixes applied)
 - `k-core-inputs.md`: the fibration lemmas under the k-core theorem: commas of two maps, cells over their ends, limits, composites, FULL and ℕ\(–) on fibrations, colimits of preserving maps in Fib(A), iterates over T (S90; argument level, checked, fixes applied)
@@ -138,11 +175,21 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
-- [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, unchecked).
+- [cocart-as-comma-algebras.md](cocart-as-comma-algebras.md): cocartesian fibrations are the maps with α : p ↓ X → E, a unit cell and Inv(α·ρ), in every dimension (via Gepner–Heine); maps are those with Inv of the canonical comparison (E29; argument level, checked, revised after the check).
+- [decidability-new-kernel.md](decidability-new-kernel.md): decidability of checking and uniqueness of types for the kernel as of 2026-12-23, rule by rule, with six display repairs P1–P6 (S110; argument level, unchecked).
+- [descent-and-what-it-gives.md](descent-and-what-it-gives.md): the descent rule, one gluing operation read at the type of the gluing cell (→: any map; ≡: an equivalence), with levels for any two fibrations and both variances; and what it gives: encode–decode, homs of glued objects, ΩS¹ ≃ ℤ, disjoint and stable coproducts, sets, effective quotients, universality, (COLL′) (E28, S108; argument level, checked except §5).
+- [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).
+- [why-primitive.md](why-primitive.md): for each rule and clause of the kernel, a model that separates it, the open attempt to derive it, or that nobody has tried (E34; new results unchecked).
+- [uniform-kernel-from-literature.md](uniform-kernel-from-literature.md): what the published type theories do for each kind of kernel rule, and four proposals: signatures and cones as contexts without labels, FULL as an instance of BREP, certificates by corecursion, one form for all formers (E34; unchecked).
+- [brep-without-higher-cells.md](brep-without-higher-cells.md): cones as contexts for every limit in the spec, (higher) derived from uniqueness for maps and one statement about shapes, and which uses need `acc` (none found) (E34; unchecked).
+- [signatures-reduced.md](signatures-reduced.md): BREP at a general cone target, and all labels on signature entries but `inv` on cells, are derivable; sources built with colimits and ⊗ unfold, and nested signatures flatten (E34; unchecked).
+- [fibration-types-along-equiv.md](fibration-types-along-equiv.md): certificates that move Cocart, Dist, DistPres and CC along ≡, in place of (ind) at a fibration type (E34; unchecked).
+- [generic-model-labels.md](generic-model-labels.md): (BREP-label) is derived, not a rule: the generic model's invertible cells at labels come from the witnesses `lift` and `data` (E33; checked).
 - [kernel-shortcuts.md](kernel-shortcuts.md): the rules, judgments and evidence forms that the rest of the kernel already gives: which were removed, and what removes the others (E32).
 - [kernel-coverage.md](kernel-coverage.md): for every kernel rule, where its soundness, Theorem R case and canonicity row are proved, who has read them, and the gaps (E11, E31).
 - [rule-conditions.toml](rule-conditions.toml): for every kernel rule, the conditions of its soundness proof, each with the words of the rule that state it. Checked by `tools/check_rule_conditions.py`.
-- [rule-conditions-without-marks.toml](rule-conditions-without-marks.toml): the same for the rules proposed in `kernel-without-marks.md` (S101).
+- [derived-rules.toml](derived-rules.toml): for every derived rule, the rules and derived rules that its proof uses, each with the words of the proof, and the same for proposed removals (E32). `tools/check_derived_rules.py` finds circles and uses of removed rules.
+- [derived-rules-without-marks.md](derived-rules-without-marks.md): what happens to the derived rules when marks leave the kernel (S101): no removed rule comes back; (LOC-fib), (EQ-pt), (INV-pt) and the templates for constructed fibrations restated; (CEN) loses its last use.
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).
 - [strict-omega-soundness.md](strict-omega-soundness.md): CaTT is sound in every strict ω-category.

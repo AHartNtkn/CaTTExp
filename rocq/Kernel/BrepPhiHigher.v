@@ -126,3 +126,4 @@ Example cylinders_covered :
   (has_junk_ctx (beta_cyl kernel_name_eqb [] cellΘ), has_junk_ctx (beta_cyl kernel_name_eqb [] C2),
    has_junk_ctx (beta_cyl kernel_name_eqb [] D3)) = (false, false, false).
 Proof. vm_compute. reflexivity. Qed.
+

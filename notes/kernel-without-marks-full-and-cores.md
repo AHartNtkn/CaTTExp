@@ -37,6 +37,7 @@ h : W → L,   Γ, w : ⊤ → W ⊢ π : Π(w ; h)                             
 | V_d(C) := Full([⟦Dᵈ⟧, C]; θ. (λ ∘ θ) inv) (`linv_p`) | Inv(λ ∘ θ) |
 | object-mark tests (§6.8, PR 2524) | Inv(κ_{C(x)}), Inv(ρ), Inv(ι_{V_d}) |
 | the interval formulas in `eq-pt-derivation.md` §4, V := Full(I × D; (d, f). ρ_d f inv) | Inv(ρ_d f) |
+| (Ends), `collage-rule.md` §4.1 Lemma 4 step 3: F := Full(I; b. c(b) inv), c(b) : (⊤_b ×_I ⊤₀) ⊔ (⊤_b ×_I ⊤₁) → ⊤, a map whose domain depends on b (added 2026-12-23, `reviews/full-mark-2026-12-23.md` §7.4) | Inv(c(b)) |
 | Full(B; b. E_b trunc n) | Inv(κ_{E_b}), Inv(ρ_{E_b}) |
 | FULL at `cocart`, `cart` | the fibration structure, with its property certificate (`property-certificates.md` §4.1, argued) |
 | ⟨–⟩ of gap-marked maps | Inv(□) (Lemma M of `object-mark-certificates.md`) |

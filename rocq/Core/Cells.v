@@ -1,0 +1,44 @@
+(* The shapes of cells, for the rules about t ≡ u (Core/Contract.v): the generic
+   cell of a type with its poles, composites and units of 1-cells of a type as
+   coherences, the context of a cell with a varying end, and the context of
+   inverse data. *)
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst.
+Import ListNotations.
+
+Section Cells.
+Context {K : Type}.
+
+(* The generic type of A's shape, over its generic boundary, and A's boundary as a substitution *)
+Fixpoint sphere (A : Ty K) : Ctx K * Ty K * Sub K := match A with
+  | star | tformer _ _ _ => (empty, star, sub_empty)
+  | arr B t u => let '(P, G, s) := sphere B in
+      (extend (extend P G) G, arr G (var (len P)) (var (S (len P))), sub_extend (sub_extend s t) u)
+  | eqv B t u => let '(P, G, s) := sphere B in
+      (extend (extend P G) G, eqv G (var (len P)) (var (S (len P))), sub_extend (sub_extend s t) u) end.
+Definition poles A := fst (fst (sphere A)).
+Definition generic A := snd (fst (sphere A)).
+Definition boundary A := snd (sphere A).
+
+(* Θ, b : B, c : a ≡ b *)
+Definition motive_ctx (P : Ctx K) (B : Ty K) (a : Tm K) : Ctx K := extend (extend P B) (eqv B a (var (len P))).
+
+(* p ; q for p : x → y and q : y → z, and 1_x, as coherences over the shape of A *)
+Definition then_ctx (A : Ty K) : Ctx K := let G := generic A in let n := len (poles A) in
+  extend (extend (extend (extend (extend (poles A) G) G) (arr G (var n) (var (S n)))) G) (arr G (var (S n)) (var (n + 3))).
+Definition then_ (A : Ty K) (x y z p q : Tm K) : Tm K := let n := len (poles A) in
+  coh (then_ctx A) (arr (generic A) (var n) (var (n + 3)))
+    (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (boundary A) x) y) p) z) q).
+Definition unit_ (A : Ty K) (x : Tm K) : Tm K := let n := len (poles A) in
+  coh (extend (poles A) (generic A)) (arr (generic A) (var n) (var n)) (sub_extend (boundary A) x).
+
+(* a b : A, t : a → b, s s' : b → a, l : s ; t ≡ 1_b, r : t ; s' ≡ 1_a *)
+Definition data_ctx (G : Ty K) : Ctx K := let n := len (poles G) in
+  let a := var n in let b := var (n + 1) in let t := var (n + 2) in
+  extend (extend (extend (extend (extend (extend (extend (poles G) G) G) (arr G a b)) (arr G b a)) (arr G b a))
+    (eqv (arr G b b) (then_ G b a b (var (n + 3)) t) (unit_ G b))) (eqv (arr G a a) (then_ G a b a t (var (n + 4))) (unit_ G a)).
+Definition data_sub A (a b t s s' l r : Tm K) : Sub K :=
+  sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (boundary A) a) b) t) s) s') l) r.
+
+Definition is_star (A : Ty K) := match A with star => true | _ => false end.
+End Cells.

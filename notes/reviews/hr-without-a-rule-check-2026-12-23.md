@@ -173,3 +173,14 @@ Every step consumes a subterm, so the recursion is well founded. The new depende
 - W-1 (bare nonlinear contexts) and W-2 (degree-4 fillers at arity ≥ 2) of §6, written into the note.
 - W-3 matters now only for deriving the §2.4 clause by contraction, not for (HR).
 - An Agda or Rocq test of §2's three-head paste, as the note plans.
+
+## 8. Reading of the write-in, §2.7 of the note (2026-12-23)
+
+*By CCB, the author of W-1, W-2 and X-1 above. This checks only that the write-in says what was meant.*
+
+- *W-1.* §2.7 runs the sweep over edge-linearized stage contexts: wire colours, copies 0 and 1, and mixed heads at the intermediate stages. Each wire has one producer and one consumer, so the stages are well defined. B₁ and B₂ need no σ. This is the repair of §6. ✓
+- *X-1.* A fresh colour for e_y. It is automatic for linear Π, and comes from W-1 otherwise. ✓
+- *W-2.* The (m+1)-fold branching has its degree-4 filler: a base head over the disk scheme, made of disjoint disks over distinct nodes, which §2.4's test accepts. ✓
+- §2.8 (W-3, the §2.4 clause) is not used by the (HR) cells of the span translation, so it is not an input to canonicity.
+
+The write-in is right. Row T2 of `canonicity-without-marks-assembled.md` is closed.

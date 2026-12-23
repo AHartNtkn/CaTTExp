@@ -13,7 +13,9 @@ Import ListNotations.
    The composites are iterated whiskers, one coherence each (whisker below).
    Boundaries may be composite (spec §5.4.2): P(coh_{Q,B}[γ]) is the filler
    Π(Q, B) substituted along Cone(γ). The fillers are data from the index
-   (fillers), so no search enters the kernel; a missing filler gives junk.
+   (fillers), so no search enters the kernel. The table of fillers has exactly
+   the heads that occur (exact_keys below), so none is missing where a rule
+   uses it.
 
    No typing theorem is claimed here. The heads that use a cone carry it in
    a has_ctx premise, so the kernel checks every cone it uses
@@ -115,6 +117,38 @@ Definition ty_of (G : Ctx K) (t : Tm K) : Ty K :=
    They are data, checked by the kernel where the cone is used. *)
 Definition fillers := list (Ctx K * Ty K * Tm K).
 
+(* The coherence heads that occur in a type, a term, a context or a
+   substitution. A head's own Q and B are not entered: they are read when the
+   head's entry is. *)
+Definition key := (Ctx K * Ty K)%type.
+Fixpoint heads_tm (t : Tm K) : list key :=
+  match t with coh Q B γ => (Q, B) :: heads_sub γ | _ => [] end
+with heads_sub (s : Sub K) : list key :=
+  match s with sub_empty => [] | sub_extend s t => heads_sub s ++ heads_tm t end.
+Fixpoint heads_ty (A : Ty K) : list key :=
+  match A with star => [] | arr B s t => heads_ty B ++ heads_tm s ++ heads_tm t end.
+Fixpoint heads_ctx (G : Ctx K) : list key :=
+  match G with empty => [] | extend G A => heads_ctx G ++ heads_ty A end.
+
+(* Clauses 3 and 4 of (FIL). The type of the entry at (Q, B) is the cone's type
+   at coh Q B [id], so the heads in it are those of Q and B. The keys of the
+   table are exactly the heads of Θ and of the keys themselves, each once. The
+   heads in B have smaller dimension than coh Q B, so no key is there only on
+   its own account. A context Q is a pasting context with levels for variables,
+   so equality of keys does not depend on names. *)
+Definition key_eqb (eqbK : K -> K -> bool) (a b : key) : bool :=
+  eqb_ctx K eqbK (fst a) (fst b) && eqb_ty K eqbK (snd a) (snd b).
+Definition needed_keys (Θ : Ctx K) (fs : fillers) : list key :=
+  heads_ctx Θ ++ flat_map (fun '(Q, B, _) => heads_ctx Q ++ heads_ty B) fs.
+Fixpoint distinct_keys (eqbK : K -> K -> bool) (ks : list key) : bool :=
+  match ks with [] => true | k :: rest => negb (existsb (key_eqb eqbK k) rest) && distinct_keys eqbK rest end.
+Definition exact_keys (eqbK : K -> K -> bool) (Θ : Ctx K) (fs : fillers) : bool :=
+  let keys := map fst fs in
+  let needed := needed_keys Θ fs in
+  distinct_keys eqbK keys &&
+  forallb (fun k => existsb (key_eqb eqbK k) keys) needed &&
+  forallb (fun k => existsb (key_eqb eqbK k) needed) keys.
+
 Section Lift.
 Context (eqbK : K -> K -> bool) (fs : fillers) (n : nat).
 
@@ -172,6 +206,20 @@ Definition cone_ctx (Θ : Ctx K) : Ctx K :=
   let n := len Θ in
   let base := extend Θ star in
   fst (fold_left (fun '(C, i) T => (extend C (p_ty C n i T), S i)) (ctx_list Θ) (base, 0)).
+
+(* The table of fillers (premise (FIL) of spec §5.4.2). The entry at the
+   coherence head (Q, B) is a term over Cone(Q; c) of type P(τc₀) → T_{c₀},
+   for c₀ = coh Q B [id]: that is filler_ty. *)
+Definition filler_ty (Q : Ctx K) (B : Ty K) : Ty K :=
+  let n := len Q in
+  let C := cone_ctx Q in
+  let c0 := coh Q B (id_sub_n K n) in
+  match B with
+  | star => star
+  | arr _ _ u =>
+      let pu := lift eqbK fs n u in
+      arr (ty_of C pu) pu (rhs C n B c0 (dim K B) (dim K B) c0)
+  end.
 
 (* Precomposition of a cone with a map (spec 09 §9.3, π_σ ∘ Λc). Over
    PC(Θ) := Cone(Θ; c), c′ : ⋆, f : c′ → c, the generic precomposite is a

@@ -78,7 +78,22 @@ Order the states by inclusion. Every morphism t → t′ of 𝒟^D(ω) shrinks o
 
    - with the cases the check asks for: an identity slot, [∘ b ∘]_j(1_z, W) (E-1), and gaps with two entries.
 
-   This is the next step in this thread.
+   **Done 2026-12-23** (`tools/researcher-checks/higher-whisker-distribution-2026-12-23/dj_fibres.py`, a new script rather than an extension of `drops.py`; it has two cuts, entries, identity slots and Z/2 homology of the order complex). Every case is acyclic, at raw depth 3:
+
+   | ω | trees | reduced homology | control (WD vertices only) |
+   |---|---|---|---|
+   | [∘ b ∘]_j(Z, W) | 20 | 0 | 7 trees, 0 |
+   | [∘ b c ∘]_j(Z, W), two entries in a gap | 16 | 0 | 10 trees, 0 |
+   | [∘ b ∘]_j(Z, w) | 8 | 0 | 5 trees, 0 |
+   | [b ∘]_j(Z) (same at depth 4) | 3 | 0 | 3 trees, 0 |
+   | [b ∘]_j(z ∗_k 1) (E-1) | 24 | 0 | 24 trees, 0 |
+   | [∘ b ∘]_j(Z, 1) (E-1) | 8 | 0 | 7 trees, 0 |
+   | [∘ b ∘]_j(z ∗_k 1, W) (E-1) | 86 | 0 | 35 trees, 0 |
+
+   Here Z, W are two-slot cut-k lists, and homology 0 means that every reduced Betti number over Z/2 is 0.
+   - *Identity slots.* An identity slot must count as part of its vertex, as E-1 says, and not as an input. Read as an input, [b ∘]_j(z ∗_k 1) has a disconnected fibre: 26 trees, with reduced H₀ of rank 8.
+   - *Generalized vertices.* The control without them is acyclic too, in every case. So at these sizes they are not needed for contractibility. The proof in §3 uses them, and nothing here says that it must.
+   - *Limits of the check.* Homology over Z/2 is evidence for contractibility, not a proof of it. Raw depth is bounded at 3; for [b ∘]_j(Z), depth 4 adds nothing. The enumeration prunes by an entry budget, (entries of the normal form) × (leaves), which is not proved. On cases 1 and 4 the pruned fibres are equal to the unpruned ones (`--check-bound`).
 
 ## 5. Interaction with the rest of §11
 

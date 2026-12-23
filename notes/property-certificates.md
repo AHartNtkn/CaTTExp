@@ -23,6 +23,8 @@ Every ζ_i, together with its evidence, is a term or a row of the kernel over th
 
 ## 3. Why it gives a property
 
+> **Superseded by `certificates-give-properties.md` (2026-12-23, S97 (c)).** That note gives the full argument for every mark on the fixed list, in C, D and Gl. It also lifts the restriction to C below: no evidence tower is read as an invertible cell. The sketch is kept for its explanation of uniformity.
+
 This is a sketch. Fix a model and an object T, and write ℰ := Map(T, Ev_P(t)) for the evidence (∞,ω)-category at a point t. The certificate interprets as a cell ζ : pr₀ ⇒ pr₁ between the two projections ℰ ×_t ℰ → ℰ, and it is invertible.
 
 - Suppose ℰ is non-empty, and fix e₀ in ℰ. Then ζ(e₀, −) : const_{e₀} ⇒ id_ℰ is an invertible cell. So id_ℰ factors through the point up to an invertible cell, and ℰ is equivalent to the point.

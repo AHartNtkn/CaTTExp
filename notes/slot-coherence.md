@@ -40,6 +40,8 @@ There is no shape condition: any multigraph of single-output nodes. Chains of un
 
 ### 2.2 The rule and its side condition
 
+*2026-12-23: superseded as a rule by `one-pasting-rule.md` and spec §8.1, where a planar tree is a pasting context of the one coherence rule and composition is a coherence. The device below is restated **hom by hom** there: for a tree T whose shapes stand together in its input word, the hom from the word to the root is the Gray tensor Θ₁ ⊗ … ⊗ Θ_m of the vertices' cell diagrams, in the order of the word, grafted along T. On a tree without cells it is the free strict monoidal category below. On a chain it is 𝔉(ΣΘ₁ ∨ … ∨ ΣΘₙ) of chapter 2, so the two devices are one definition (`reviews/one-pasting-context-check-2026-12-23.md` §2).*
+
 ```
 (SLOT-coh)    Π ⊢ A    SC_mm(Π, A)    Γ ⊢ σ : Π
              ──────────────────────────────────
@@ -71,9 +73,9 @@ This is chapter 2's coherence clause (§2.2), with 𝔉(Γ) replaced by F_mm(Π)
 
 ### 2.3 Cells on the spine (the general form)
 
-To cover ⟪L, α⟫ for a lax α, let a node carry a pasting context of L-cells in its hom, as an L pasting context does. Call a node a **spine node** if it lies in the **last tree of the forest** and every slot on its path to that tree's root is the last slot, so no input stands to its right. Π must also be **linear**: each node and each wire is used once. Only spine nodes may carry directed cells. (Corrected after `archive/reviews/slot-coherence-check-2026-12-22.md` §2: with "the root of any tree" in place of "the last tree", ⟪f, z⟫ ⇒ ⟪f′, z⟫ for a lax α : f ⇒ f′ would be admitted, and it does not exist. Both clauses are needed, `reviews/slot-coherence-cells-check-2026-12-22.md` §2.)
+To cover ⟪L, α⟫ for a lax α, let a node carry a pasting context of L-cells in its hom, as an L pasting context does. Call a node a **spine node** if it lies in the **last tree of the forest** and every slot on its path to that tree's root is the last slot, so no input stands to its right. Π must also be **linear**: each node and each wire is used once, that is, the object variables on the forest's edges are distinct, each the output of at most one node and an input of at most one. The trees, their order and the spine are read off this multigraph, not off the order of the context: with h : (y, w ▸ z) and f : (x ▸ y), f is in the slot of h with w on its right, so it is not a spine node, wherever it is listed. *(Read on the graph whose vertices are the homs' pasting contexts of cells, directed and `inv` together. A node with its cells is one vertex, as ⟪L, α⟫ requires. `hr-without-a-rule.md` §2.8.)* Only spine nodes may carry directed cells. (Corrected after `archive/reviews/slot-coherence-check-2026-12-22.md` §2: with "the root of any tree" in place of "the last tree", ⟪f, z⟫ ⇒ ⟪f′, z⟫ for a lax α : f ⇒ f′ would be admitted, and it does not exist. Both clauses are needed, `reviews/slot-coherence-cells-check-2026-12-22.md` §2.)
 
-The device is then the free Gray-enriched planar multicategory 𝔉_mm(Π). The hom at the total composite is the Gray tensor of the spine nodes' Steiner complexes, in execution order (leaf first), as L's 𝔉(Γ) is for a chain. Both clauses of spec §2.2 apply, coherence and operation.
+The device is then the free Gray-enriched planar multicategory 𝔉_mm(Π). The hom at the total composite is the Gray tensor of the spine nodes' Steiner complexes, in execution order (leaf first), as L's 𝔉(Γ) is for a chain. Both clauses of spec §2.2 apply, coherence and operation. The operation clause needs a forest with a single tree: with several trees there is no total composite.
 
 The restriction to the spine is necessary. A node in a slot with R nonempty would need – ⊗ R on lax cells, which does not exist (spec §8.4; `BrepMMSlot` header). It is the planar form of L's directed interchange across objects. Its instances include:
 - ⟪L, α⟫ (operation case);

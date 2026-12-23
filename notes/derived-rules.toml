@@ -1,0 +1,350 @@
+# What the proof of each derived rule uses (ledger E32).
+#
+# Checked by tools/check_derived_rules.py, which fails on a cycle and on a use of
+# a rule that is neither on the sheet nor derived here. Read its header first.
+#
+# One [[rule]] for each derived rule, or lemma that several of them need:
+#   name     as the notes write it. Names with a remark in brackets are split
+#            nodes: the parts of one result that are proved at different places
+#            in the order.
+#   proof    the file with the proof
+#   uses     name = "words of the proof that show the use". With
+#            { in = FILE, quote = "..." } the words are in another file.
+#            "implicit: ..." marks a use that the proof makes without naming it.
+#   removes  the rule of the sheet that would go. The entry is then a proposal.
+#   adds     rules that a proposal needs and the sheet does not have
+#   adopt    in a [[plan]]: the proposals that go together. The optional `drop`
+#            lists rules that the plan removes without a derivation
+#   circular a proposal that is already known to be a circle, and why
+#
+# When you remove a rule from the sheet: delete `removes` from its entry (or add
+# an entry), read the proof for what it uses, and run the script. When you change
+# a proof, change its entry. Enter what the proof uses, not what its summary says.
+# Left out, since every proof uses them: substitution, (op) and (coh).
+
+# Rules of the sheet that are stated in prose, not in a box: name = words of the sheet.
+[text]
+"identities at every gap" = "so 1_a, |c|, and composites of arrows exist in every gap"
+"signatures" = "A **signature** Δ over Γ is a context that extends Γ by entries"
+
+# Derived rules that the statement of a rule reads.
+[statements]
+# (C1′) and the label mix read the square of a gap. It is a Gray cell built from
+# the right row and (coh) (spec §8.1), so they need no derived rule.
+
+# ---------------------------------------------------------------- invertible cells
+
+[[rule]]
+name = "ind"
+proof = "notes/canonicity-one-coherence-rule.md"
+[rule.uses]
+"coh′" = "Then ind(d) is one instance of (coh)"
+"coh-β" = "comp(d) is (coh-β) followed by one plain coherence"
+
+[[rule]]
+name = "DES-inv"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"ind" = "The closure rules are theorems"
+
+[[rule]]
+name = "S-conj"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"ind" = "| 3.8 | t ≡ t′ carries Inv(t) to Inv(t′) |"
+
+[[rule]]
+name = "DES"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"eqv" = "| 3.4 | Inv(t) holds iff t has finite inverse data |"
+"DES-inv" = "implicit: the inverse data come from c and its inverse"
+"S-conj" = "implicit: the data are moved from |c| to t"
+
+[[rule]]
+name = "COMP"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"ind" = "p · q by ind on q, with |p · q| ≡ |p| ; |q| (3.6)"
+"S-conj" = "implicit: the composite is moved along |p · q| ≡ |p| ; |q|"
+
+[[rule]]
+name = "INV-fac"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"ind" = "Then (t, c) is one entry in the sense of (ind), over the rest of Δ_g, and nothing else moves."
+"S-conj" = { in = "notes/kernel-shortcuts.md", quote = "Both are `inv` by (COH-inv), and (S-conj) along κ moves the mark" }
+
+[[rule]]
+name = "INV-obj"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"COMP" = "implicit: a Gray generator of maps is their composite"
+
+[[rule]]
+name = "OP-inv"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"ind" = "so 3.7 applies at one entry"
+"COMP" = "Then use 3.6."
+"S-conj" = { in = "notes/kernel-shortcuts.md", quote = "Move the mark along the coherence by (S-conj)." }
+
+[[rule]]
+name = "S-conj (cylinders)"
+proof = "notes/cylinder-induction.md"
+[rule.uses]
+"CYL-ind" = "The rule for one entry, with its mark clause, gives the rule and κ for every Π."
+
+[[rule]]
+name = "pseudo cells"
+proof = "notes/kernel-without-marks.md"
+[rule.uses]
+"INV-fac" = "The restriction of □_t along ŷ is invertible, and so is its Gray cell with the top cell of Dᵈ⁻¹, by (INV-fac)."
+"shape-pair row" = "by the shape-pair row (spec §8.4)"
+"ind" = "(ind) carries this through – ⊗ t"
+"S-conj" = "and 3.8 carries invertibility to y ⊗ t"
+
+[[rule]]
+name = "MIX-intro"
+proof = "notes/object-mark-certificates.md"
+[rule.uses]
+"lift" = "A generic a : (X, ⟦D¹⟧ ▸ A) is ev_A cut along a map X → P, up to an `inv` cell"
+"coh" = { in = "notes/gaps-and-invertible-cells.md", quote = "and (h ; α) ⊗ λ is h ▹ (α ⊗ λ) by (coh)" }
+"S-conj (cylinders)" = "It is `inv`, by precomposition and (S-conj)."
+
+[[rule]]
+name = "cut"
+proof = "notes/derived-rules-without-marks.md"
+[rule.uses]
+"lift" = "a is ev_A cut along its transpose, up to ≡"
+"S-conj (cylinders)" = "so sq(t; a, b) is ≡ to a cut of □_t"
+
+[[rule]]
+name = "CYL-ind"
+proof = "notes/cylinder-induction.md"
+[rule.uses]
+"ind" = "The rule for one entry, with its mark clause, gives the rule and κ for every Π."
+"DES-inv" = "The inverses σ⁻, κ⁻ with their cancellations are (DES)"
+"OP-inv" = "The joining cells are `inv` by the mark clause and (OP-inv)."
+
+# ---------------------------------------------------------------- first and last structures
+
+[[rule]]
+name = "nat for cells"
+proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
+[rule.uses]
+"shape" = "By (shape), c is a multimap rec c"
+"nat" = "(nat) for maps gives"
+"nat-β" = "both are the coherence cell, by (nat-β) for rec c and for u"
+
+[[rule]]
+name = "uniqueness of morphisms"
+proof = "notes/ad-hoc-primitives.md"
+[rule.uses]
+"nat" = "(nat) at the terms that make up [–], with (unit), gives for each morphism h a cell k(h) : h ≡ [σ] of morphisms."
+"unit" = "(nat) at the terms that make up [–], with (unit), gives for each morphism h a cell k(h) : h ≡ [σ] of morphisms."
+"lift" = "(nat) at the terms that make up [–], with (unit), gives for each morphism h a cell k(h) : h ≡ [σ] of morphisms."
+"nat-β" = "that these agree is a result of the lemma above"
+
+[[rule]]
+name = "uniq"
+proof = "spec/09-ordinary-math.md"
+[rule.uses]
+"uniqueness of morphisms" = "f and g are both morphisms to υ from the cone π ∘ f, g by θ, and uniqueness joins them as morphisms."
+"lift" = "Λc satisfies π ∘ Λc ≡ c, which is that it is a morphism."
+
+# ---------------------------------------------------------------- multimaps
+
+[[rule]]
+name = "higher"
+proof = "notes/brep-without-higher-cells.md"
+[rule.uses]
+"shape" = "By (S), l is a map l̂ : (W, Sⁿ ▸ L)."
+"lift" = "(intro) and (β) give surjectivity"
+"uniq" = "By (uniq) at the apex (W, Sⁿ), l̂ ≡ f̂."
+
+[[rule]]
+name = "×-out"
+proof = "notes/chapter8-brep.md"
+[rule.uses]
+"C1′" = "(×-out) is C1′ followed by INIT for μ(X, m : (A, W ▸ X) mix)."
+"lift" = "The two evaluation rows are the REP instances themselves"
+"higher" = "and the higher clause gives every n"
+
+[[rule]]
+name = "unit row"
+proof = "notes/chapter8-brep.md"
+[rule.uses]
+"A1" = "**A1:** the map I → lim_ε given by lim_ε's `uni` is invertible"
+"lift" = "The unit row is INIT for μ(X, x : ( ▸ X)) in the same way."
+
+[[rule]]
+name = "marked evaluation"
+proof = "notes/chapter8-brep.md"
+[rule.uses]
+"lift" = "The marked evaluation row is the same with the mark."
+"cut" = "implicit: a cut of the marked evaluation is marked"
+
+[[rule]]
+name = "transport between gaps"
+proof = "notes/gaps-and-invertible-cells.md"
+[rule.uses]
+"ind" = "|c|_g := ind(a →_g b; 1_a; b, c)"
+"identities at every gap" = "starts from the identity 1_a in gap g"
+
+[[rule]]
+name = "a′"
+proof = "notes/residual-beta-gap.md"
+[rule.uses]
+"transport between gaps" = "With (CEN), the chain of `reviews/gap-transport-check-2026-12-22.md` §§3–4 gives λ_n"
+"unit row" = { in = "notes/primitive-rules.md", quote = "That is the unit row at ⊤. So with (CEN), (a′) goes and (A1) stays" }
+"higher" = "INIT's higher clause, lim's β and L's `uni`"
+"lift" = "INIT's higher clause, lim's β and L's `uni`"
+"OP-inv" = "So they have evidence e_l and e_r by (OP-inv) and `can`."
+"eqv" = "implicit: the mark is inv-intro evidence"
+
+[[rule]]
+name = "shape-pair row"
+proof = "notes/chapter8-brep.md"
+[rule.uses]
+"a′" = "at disk pairs GB-probe is derived from the one-index clause (a′)"
+"unit row" = "are derived by transporting along ⟦D⁰⟧ ≃ ⊤ (Lemma EP)"
+"lift" = "by INIT on ⟦Δ ⊗ Θ⟧"
+
+[[rule]]
+name = "SLOT-coh⊗"
+proof = "notes/hr-without-a-rule.md"
+[rule.uses]
+"ind" = "every §2.4 head is ind applied to a bare head"
+"coh" = "Composing B₁, N[τ] and B₂⁻¹ with CaTT's `coh` in the hom gives HR_ρ."
+
+# ---------------------------------------------------------------- object marks
+
+[[rule]]
+name = "GRPD-intro"
+proof = "notes/grpd-k-cotensor.md"
+[rule.uses]
+"higher" = "(LAM-inv) makes κ_C `inv`"
+"INV-fac" = "so it is `inv` by (INV-fac). Read as a cylinder"
+"S-conj (cylinders)" = "So u_C is `inv` by evidence, by (S-conj)."
+
+[[rule]]
+name = "use_k (last gap)"
+proof = "notes/grpd-k-cotensor.md"
+[rule.uses]
+"GRPD-intro" = "Lemma U (a ⇒ b) makes u_C `inv`"
+"INV-fac" = "so the whisker is `inv` by (INV-fac)"
+"S-conj (cylinders)" = "So θ is `inv` by evidence, by (S-conj)."
+
+[[rule]]
+name = "GRPD-intro-rel"
+proof = "notes/object-marks-as-data.md"
+[rule.uses]
+"higher" = "(b ⇒ c): (LAM-inv) for the pullback."
+"INV-fac" = "so they are `inv` by (INV-fac). They join u_V to a degenerate cell"
+"S-conj (cylinders)" = "which is `inv`. Then (S-conj)."
+
+[[rule]]
+name = "independence of evidence (EI)"
+proof = "notes/derived-rules-without-marks.md"
+[rule.uses]
+"ind" = "Dist_{p,e}(θ) gives Dist_{p,e′}(θ) by one use of (ind)"
+
+# ---------------------------------------------------------------- the groupoid core
+
+[[rule]]
+name = "constant map monic"
+proof = "notes/invertible-cells-by-coherence.md"
+[rule.uses]
+"eqv" = "It is a consequence of (eqv), as in type theory (univalence from a section)."
+"ind" = "moves ê along this."
+"uniq" = "by the rule for the limit [⟦D¹⟧, Y]"
+
+[[rule]]
+name = "CORE-cons"
+proof = "spec/06-limits-representables.md"
+[rule.uses]
+"constant map monic" = "because |W| is one and Y → [⟦D¹⟧, Y] is monic"
+"form" = "extends to a section of E → |W|"
+"uniq" = "*(CORE-cons)* is that ι is monic."
+
+[[rule]]
+name = "CORE-η"
+proof = "spec/06-limits-representables.md"
+[rule.uses]
+"CORE-cons" = "((CORE-cons) at ε_{ι∘f})"
+
+[[rule]]
+name = "CORE-uni"
+proof = "spec/06-limits-representables.md"
+[rule.uses]
+"full" = "For a general W it uses (gen) (§6.8)."
+"CORE-cons" = "v is monic."
+"lift" = "*(CORE-uni)* for W a groupoid is the definition."
+
+[[rule]]
+name = "source"
+proof = "spec/08-closed-structure.md"
+[rule.uses]
+"use_k (last gap)" = { in = "notes/eq-pt-derivation.md", quote = "Here U is on the left, so only cells of U in the last gap occur." }
+"INV-fac" = "For P: every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."
+
+# ---------------------------------------------------------------- bounded objects
+
+[[rule]]
+name = "(A1) from (a′)"
+removes = "A1"
+circular = "Since (CEN) is adopted, (a′) is derived, and its derivation uses the unit row at ⊤, which is (A1)."
+proof = "notes/primitive-rules.md"
+[rule.uses]
+"a′" = "The degenerate arrow 𝟙 → [⟦D¹⟧, 𝟙] lifts through κ₁."
+"lift" = "by the uniqueness of the initial model 𝟙"
+
+
+# ---------------------------------------------------------------- transport and fibrations (sheet §11)
+
+[[rule]]
+name = "tr"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"lift" = "tr_c : c₀*E → c₁*E over B is (b, e) ↦ α(e, ĉ b), that is, α ∘ ⟨pr_E, ĉ ∘ pr_B⟩"
+"coh" = "It is [⟦D¹⟧, α] ∘ κ ∘ ⟨pr_E, ĉ⟩, followed by a⁻¹ at its source."
+
+[[rule]]
+name = "tr-lift"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"tr" = "(u, h, 1) is a cell of T E. Applying α, then a, gives v : tr_c ∘ s ⇒ T′ over h."
+"coh" = "So the rows of (tr-lift) at every k are terms: lift := α applied to a cell of T E, and cmp := a composite of a, i and (coh)."
+
+[[rule]]
+name = "tr-cc"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"tr-lift" = "Two distinguished lifts are joined by the uniqueness just given."
+
+[[rule]]
+name = "base-change"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"lift" = "α_f := ⟨ cod, α ∘ T_f ⟩ : T(f*E) → Y ×_X E"
+
+[[rule]]
+name = "DJ-cocart_L"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"coh" = "All three cells are coherences of the cotensor"
+
+[[rule]]
+name = "DJ-sec_L"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"DJ-cocart_L" = "h := α_r ∘ T(e) : a ↓ C = T(⊤) → T E → E."
+"coh" = "Then h ∘ η_⊤ ≅ α ∘ η ∘ e ≅ e, by naturality of η (coh) and a."
+
+[[rule]]
+name = "DJ-uni_L"
+proof = "notes/descent-from-algebras.md"
+[rule.uses]
+"DJ-sec_L" = "Let h′ : a ↓ C → E be any map of fibrations"
+"coh" = "h′ ≅ h′ ∘ μ_⊤ ∘ T η_⊤   (unit cell of μ)"

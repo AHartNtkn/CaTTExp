@@ -1,7 +1,7 @@
 (* The D-image of a lift cell exists, with the type that D asks for, at an example
    (notes/structures-duality-d.md §2 and §3 item 3, S129). For the first structure of
    (P, X, z : P → X, s : X → X) (Core/StructuresExamples.v), D of Core/ContractDual.v with
-   images [img1]: (form), (gen), (lift) go to themselves; (nat) to itself with each
+   images [img1]: (form), (gen), (lift) go to themselves; (nat) and (unit) to themselves with each
    component turned back (its arguments of type ≡ between maps); a lift cell to itself
    turned. Then:
    - at z, the turned lift cell has the dual type ([lc2_dual]);
@@ -18,16 +18,20 @@ Import ListNotations.
 Definition args := arguments (K := name).
 Definition v := @var name.
 Definition name_of (k : name) : option coh_name := match k with rule c => Some c | _ => None end.
-Definition turned_at (G : Ctx name) : Sub name :=
-  let fix go (G : Ctx name) : Sub name := match G with
-    | empty => sub_empty
-    | extend G' (eqv B u w) => if match B with star => true | _ => false end then sub_extend (go G') (var (len G')) else sub_extend (go G') (turn_cell n_cell B w u (var (len G')))
-    | extend G' _ => sub_extend (go G') (var (len G')) end in go G.
+(* The components turned back: an argument of type ≡ between maps is turned, with its ends
+   read after the earlier arguments are turned *)
+Fixpoint turned_at (G : Ctx name) : Sub name := match G with
+  | empty => sub_empty
+  | extend G' A => let s := turned_at G' in
+      match A with
+      | eqv B u w => if match B with star => true | _ => false end then sub_extend s (var (len G'))
+                     else sub_extend s (turn_cell n_cell (subst_ty B s) (subst_tm w s) (subst_tm u s) (var (len G')))
+      | _ => sub_extend s (var (len G')) end end.
 Definition img1 (k : name) (ix0 ix : Data name) : option (nat * Tm name) :=
   match k, term_rows name T k ix with
   | structure b, Some r => let n := len (arity r) in
       match s_kind b, result r with
-      | s_nat, _ => Some (n, former k ix (turned_at (arity r)))
+      | s_nat, _ | s_unit, _ => Some (n, former k ix (turned_at (arity r)))
       | s_lift_cell, eqv B a c => Some (n, turn_cell n_cell B a c (former k ix (ids n)))
       | _, _ => Some (n, former k ix (ids n)) end
   | _, _ => None end.
@@ -81,3 +85,16 @@ Example twice_wrong : checks (tw_D (K := name)) (twice n_cell) (match tw_A (K :=
 Example dual_ctx_ok : ctx_ok (map_ctx D1 (arity r3)) = true. Proof. vm_compute. reflexivity. Qed.
 Example dual_result_is : map_ty D1 (result r3) = eqv R b3 Da. Proof. vm_compute. reflexivity. Qed.
 Example Da_differs : eqb_tm name (same_name name T) Da a3 = false. Proof. vm_compute. reflexivity. Qed.
+
+(* (nat), at the index in the type of the lift cell at s, and (unit), at C := P → X: the former
+   at the dual index with the components turned back has the dual type. In the arity of (unit),
+   the component at s has (nat) at the component at z in its type, so the ends of a turn are
+   read after the earlier turns. *)
+Definition nat_image := match img1 nk nix (map_data D1 nix) with Some (_, t) => t | None => v 0 end.
+Example nat_dual : checks (map_ctx D1 NA) nat_image (map_ty D1 (result nr)) = true. Proof. vm_compute. reflexivity. Qed.
+Definition uk : name := n_st (mk_st s_unit true 1 0).
+Definition uix := cix Enat (arr star (var 0) (var 1)).
+Definition ur := match term_rows name T uk uix with Some r => r | None => r3 end.
+Definition unit_image := match img1 uk uix (map_data D1 uix) with Some (_, t) => t | None => v 0 end.
+Example unit_dual : checks (map_ctx D1 (arity ur)) unit_image (map_ty D1 (result ur)) = true. Proof. vm_compute. reflexivity. Qed.
+Example unit_untouched_wrong : checks (map_ctx D1 (arity ur)) (former uk uix (ids (len (arity ur)))) (map_ty D1 (result ur)) = false. Proof. vm_compute. reflexivity. Qed.

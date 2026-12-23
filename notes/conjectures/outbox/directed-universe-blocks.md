@@ -1,6 +1,6 @@
 # Block comparisons by a common family over the product
 
-S139, first check of [the oriented construction, §4](directed-universe-oriented.md#4-how-much-of-the-coefficient-object-has-to-be-given). This gives a paper derivation of the natural block comparisons using the existing family rules. It does not presuppose a coherent monoidal diagram on Δ. The separate rigidity check is discussed in the companion work.
+S139, first check of [the oriented construction, §4](directed-universe-oriented.md#4-how-much-of-the-coefficient-object-has-to-be-given). This gives a paper derivation of the natural block comparisons using the existing family rules. It does not presuppose a coherent monoidal diagram on Δ. See also [the rigidity argument](directed-universe-rigidity.md).
 
 The issue is naturality **on V**, the underlying (∞,1)-category of small ω-categories. It would be insufficient to exhibit equivalent fibres over Core(V)³. We will compare three families over the whole of V³ by lift-preserving maps.
 

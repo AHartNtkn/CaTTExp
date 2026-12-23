@@ -257,7 +257,7 @@ The route of §4.3 failed because its base, the realisation R₀ of the cores, d
 - **C-2.** The glued family on each piece is right.
 - **C-3.** That glued family is not the restriction of 𝔼(Dec^y), whose fibre over (σ, i) is X₁(σ_n, y) for every i. So Lemma T, as stated, was not an assembly of the pieces.
 
-Whether L_X is the Gray-weighted coend amounts to asking whether the nerve N is fully faithful (end of §4 of the module note). It is: Corollary 8 of [`objects-from-their-squares.md`](objects-from-their-squares.md), unread.
+Whether L_X is the Gray-weighted coend amounts to asking whether the nerve N is fully faithful (end of §4 of the module note). It is: Corollary 8 of [`objects-from-their-squares.md`](objects-from-their-squares.md), read.
 
 - *Also* (`reviews/fibrewise-tensor-check-2026-12-23.md` §3): Lemma 1 of `fibrewise-tensor.md` needs groupoid fibres, so ∫D ⊗ Simp → ∫X ⊗ Simp is not a base change of ∫D → ∫X, and the fibres of 𝔼(D) agree with the glued pieces only after W is inverted. Both confirm that the coend route needed more than §4.5 of the first version said.
 

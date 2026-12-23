@@ -1,6 +1,6 @@
 # An object from a Segal family of ω-categories, by its modules
 
-*2026-12-23, ledger S125 item D. Thread "Find unbiased rules for the kernel", at the coordinator's request, as a way around Lemma T of `objects-from-homs.md` §4.5. Argument level, **read twice** (`reviews/segal-families-by-modules-check-2026-12-23.md`, `reviews/segal-families-by-modules-second-reading-2026-12-23.md`: Theorems C and D hold, with corrections that are written in here). §4a was added later: found by two threads independently, and Corollary 2 there is unread. Theorem C is now the main theorem of `objects-from-homs.md` §4.4. Uses that note's Theorem A and `directed-classifier.md` (B and its Theorem 1). f ; g is f first.*
+*2026-12-23, ledger S125 item D. Thread "Find unbiased rules for the kernel", at the coordinator's request, as a way around Lemma T of `objects-from-homs.md` §4.5. Argument level, **read twice** (`reviews/segal-families-by-modules-check-2026-12-23.md`, `reviews/segal-families-by-modules-second-reading-2026-12-23.md`: Theorems C and D hold, with corrections that are written in here). §4a was added later: found by two threads independently, and Corollary 2 there is read (holds given Proposition 4 of `opposites-and-stabilisation.md`). Theorem C is now the main theorem of `objects-from-homs.md` §4.4. Uses that note's Theorem A and `directed-classifier.md` (B and its Theorem 1). f ; g is f first.*
 
 ## 0. Outcome
 
@@ -149,7 +149,7 @@ This is the case of a groupoid of vertices in **Theorem 3 of `objects-from-their
 3. N(f) ≡ Φ. There it is read off from the chain [p] ⋆ [p] → [p]. I used that the prisms with universal vertical edges form a family T ≃ X (Lemma Q), of which N(f) and Φ are both the other end.
 4. The functor of N(f) is f, by comparing the nerve of the collage of f with K.
 
-So, for a groupoid of vertices, steps 2 to 4 of §4 there are confirmed. This is not a reading of the rest of that note.
+The whole of that note is read since, and holds (`reviews/objects-from-their-squares-check-2026-12-23.md`).
 
 > **Corollary 1 (L_X is the realisation; Corollary 8 there).** For every Segal family X with X₀ a groupoid, and every object C, functors L_X → C are the same as maps X → N(C) over Δ, with vertices of N(C) in Core(C).
 
@@ -176,6 +176,6 @@ Theorem C does not use these points. They matter if the coend is taken up again 
 |---|---|
 | Theorem C, Lemma Y, and §4 without step 3 | read twice, with S-1, S-2, T-1 and the precisions written in |
 | §4 step 3 (T-2): Lemmas P and Q, and T as one family over Δ | read (§8 of the second reading), with its Q-1 and two further points written in |
-| Is the nerve fully faithful? | yes, Theorem 3 of `objects-from-their-squares.md`, whose reading is asked for there |
-| Corollary 2 of §4a, stabilisation on maps | unread, with the reading of `opposites-and-stabilisation.md` |
+| Is the nerve fully faithful? | yes, Theorem 3 of `objects-from-their-squares.md`, read: `reviews/objects-from-their-squares-check-2026-12-23.md` |
+| Corollary 2 of §4a, stabilisation on maps | **read** (`reviews/opposites-and-stabilisation-check-2026-12-23.md` §3a): holds given Proposition 4 there, so it waits on O-3 |
 | C-1 to C-3 | written into `objects-from-homs.md` §4.5 |

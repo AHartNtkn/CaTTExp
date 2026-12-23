@@ -1,15 +1,15 @@
 # Objects from their squares
 
-*2026-12-23, ledger S125 item H, row D34. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, by hand, **unread**. It uses Theorems C and D of [`segal-families-by-modules.md`](segal-families-by-modules.md) and the evaluation family of [`directed-classifier.md`](directed-classifier.md). No new rule. f ; g is f first, I is ⟦D¹⟧.*
+*2026-12-23, ledger S125 item H, row D34. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, by hand, **read** (`reviews/objects-from-their-squares-check-2026-12-23.md`: holds, with R-1 to R-3 written in). It uses Theorems C and D of [`segal-families-by-modules.md`](segal-families-by-modules.md) and the evaluation family of [`directed-classifier.md`](directed-classifier.md). No new rule. f ; g is f first, I is ⟦D¹⟧.*
 
 ## 0. Outcome
 
-A chain of lax squares in C is a cell of [n]\C, the object with entries ([n], W ▸ C).
+A chain of lax squares in C is a cell of C/[n], the object with entries (W, [n] ▸ C). *(Corrected: the first version had [n]\C, with W after the chain. The nerve N(C)_n = [[n], C] of the module note has W first, and its homs are those of C. With W after the chain the homs have their arrows reversed, so everything below would be about C with its 2-cells reversed: O-2 of `reviews/mates-with-modifications-and-span-fibres-check-2026-12-23.md`. The proofs do not depend on the side.)*
 
-> **Theorem 1.** Let C and D be any objects. The maps [–]\C → [–]\D over Δ that preserve cartesian arrows are the maps C → D, by restriction to n = 0.
+> **Theorem 1.** Let C and D be any objects. The maps C/[–] → D/[–] over Δ that preserve cartesian arrows are the maps C → D, by restriction to n = 0.
 
 > **Theorem 2.** Let X be a Segal family of ω-categories over Δ such that X₀ = V is an (∞,1)-category and every arrow of V has a companion (§2). Then there are an object L_X and a map j : V → L_X with X ≃ Q_V(L_X), where
-> Q_V(C)_n := [n]\C ×_{C^{n+1}} V^{n+1}, for a map V → C.
+> Q_V(C)_n := C/[n] ×_{C^{n+1}} V^{n+1}, for a map V → C.
 > Every object of L_X is merely some j(v).
 
 > **Theorem 3.** X ↦ (V → L_X) and (V → C) ↦ Q_V(C) are inverse to each other, between the Segal families of Theorem 2 and the maps V → C that merely hit every object, with V an (∞,1)-category. Maps X → X′ over Δ are the same as squares from V → L_X to V′ → L_{X′}.
@@ -24,11 +24,11 @@ A chain of lax squares in C is a cell of [n]\C, the object with entries ([n], W 
 
 ## 1. Theorem 1
 
-Write M(C)_n := [n]\C, so M(C)₀ = C. Every Φ : C → D gives M(Φ), and M(Φ)₀ = Φ. Let S : M(C) → M(D) be a map over Δ that preserves cartesian arrows, with a groupoid of parameters if wanted, and Φ := S₀. The claim is S ≡ M(Φ).
+Write M(C)_n := C/[n], so M(C)₀ = C. Every Φ : C → D gives M(Φ), and M(Φ)₀ = Φ. Let S : M(C) → M(D) be a map over Δ that preserves cartesian arrows, with a groupoid of parameters if wanted, and Φ := S₀. The claim is S ≡ M(Φ).
 
 **1. A square between S and Φ.** The map max : [n] ⊗ [n] → [n], through [n] × [n], is natural in [n], since monotone maps preserve maxima. Precomposition gives a functor
-M(C)_n → [n]\M(C)_n, σ ↦ (i ↦ σ(max(i, –))).
-Compose with [n]\S_n. The result is a functor σ ↦ τ_σ from M(C)_n to the object of maps [n] ⊗ [n] → D, natural over Δ. As S commutes with restriction:
+M(C)_n → M(C)_n/[n], σ ↦ (i ↦ σ(max(i, –))).
+Compose with S_n/[n]. The result is a functor σ ↦ τ_σ from M(C)_n to the object of maps [n] ⊗ [n] → D, natural over Δ. As S commutes with restriction:
 - the row i = 0 of τ_σ is S(σ);
 - the column j is Φσ(max(–, j)), so the column j = 0 is Φσ.
 
@@ -41,17 +41,17 @@ Compose with [n]\S_n. The result is a functor σ ↦ τ_σ from M(C)_n to the ob
 s_i ⇒ φ_i : i → i + 1.
 It is a 2-category whose homs are posets, and [n] ⊗ [n] → Λ_n is natural in n. So are the two maps s, φ : [n] → Λ_n, as maps between such objects are determined by their values, and the naturality is a property. *(The row i = 0 alone is not natural, since θ(0) need not be 0. In Λ_n it is.)*
 
-So S and M(Φ) are the two restrictions, along s and φ, of one map U : M(C) → [Λ_–]\D over Δ, σ ↦ (β_σ : S(σ) ⇒ Φσ, the identity at the vertices).
+So S and M(Φ) are the two restrictions, along s and φ, of one map U : M(C) → D/Λ_– over Δ, σ ↦ (β_σ : S(σ) ⇒ Φσ, the identity at the vertices).
 
 **3. β is invertible.** Invertibility is asked for each of the n two-cells, so n = 1 is enough. Let f : x → y in C. Use min in place of max. The square S(f(min(i, –))) has row 0 and column 0 constant, column 1 equal to Φf and row 1 equal to S(f). So it is a cell β′ : Φf ⇒ S(f), where for max it was β : S(f) ⇒ Φf.
 - *In the direction i.* The path 1_x → f → 1_y in M(C)₁, first min and then max, composes to i ↦ 1_{f(i)}, a path of degenerate elements. S₁ is a functor, so β′ · β ≡ 1.
 - *In the direction j.* The path in M(C)₂ from (1_x, f) to (f, 1_y) has min and max as its faces, and its long face is the constant path at f. S is a map over Δ, so β · β′ ≡ 1.
 
-**4.** So U lands in the locus where the β are invertible. That locus is [–]\D, and both restrictions to it are the identity. Hence S ≡ M(Φ). ∎
+**4.** So U lands in the locus where the β are invertible. That locus is D/[–], and both restrictions to it are the identity. Hence S ≡ M(Φ). ∎
 
 *What is used:* first and last structures, the family [n] ⊗ [n] over Δ (`fibrewise-tensor.md` §3), and Inv. Neither Theorem A nor Theorem C is used, and C and D are arbitrary.
 
-*Why Theorem 1 is not yet the squares functor.* The squares functor to double (∞,1)-categories keeps the arrows of C as X₀, but not its 2-cells. So it is Q_V(C) with V the underlying (∞,1)-category of C, and S does not act on [n]\M(C)_n. The 2-cells of C have to be recovered from the squares. §§2 to 4 do that.
+*Why Theorem 1 is not yet the squares functor.* The squares functor to double (∞,1)-categories keeps the arrows of C as X₀, but not its 2-cells. So it is Q_V(C) with V the underlying (∞,1)-category of C, and S does not act on M(C)_n/[n]. The 2-cells of C have to be recovered from the squares. §§2 to 4 do that.
 
 ## 2. Companions
 
@@ -80,7 +80,7 @@ Take the modules D^x of the module note: D^x_n = {τ ∈ X_{n+1} : τ_{n+1} = x}
 **2. The object.** Let B be made as in §3 of the module note from the ∫D^x, for x in Core(V), and F_* = ∫X. By 1 and Theorem 2 of `directed-classifier.md` the family ∫D → V with its map to ∫X is a map V → L = Fun(I, B) ×_B {j(*)}, and it lands in L_X := L_S. This is j. On homs it is v ↦ v_*.
 
 **3. Mixed chains.** Let q ≥ 0 and let c be a chain in Q_V(L_X)_q, that is, x₀ → … → x_q in L_X with vertices in V. For p, q ≥ 0 let C(p, q) be the object of the pairs (c, τ ∈ D^{c₀}_p). Put C(p, −1) := X_p and C(−1, q) := Q_V(L_X)_q.
-- *In q.* The pairs (c, τ) are the lax chains [q] → El of transports whose image in B is c. By the lifting property of El → B, which holds for 2-cells and higher cells of B too, such a chain is its image and its first point. In this form restriction in q is restriction of chains. On arrows: let c → c′ be an arrow with u₀, u₁ at the first two vertices. Then a cell τ ∗ u₀_* → τ′ goes to τ ∗ c₀₁ ∗ u₁_* → τ ∗ u₀_* ∗ c′₀₁ → τ′ ∗ c′₀₁, by the 2-cell of the square.
+- *In q.* The pairs (c, τ) are the lax chains [q] → El of transports whose image in B is c. By the lifting property of El → B, which holds for 2-cells and higher cells of B too, such a chain is its image and its first point. ("Of transports" is asked for every cell of the parameter: the maps W ⊗ [q] → El that are transports along [q]. So the mixed cells of El are the transported ones, which is an Inv condition. R-1 of the reading.) In this form restriction in q is restriction of chains. On arrows: let c → c′ be an arrow with u₀, u₁ at the first two vertices. Then a cell τ ∗ u₀_* → τ′ goes to τ ∗ c₀₁ ∗ u₁_* → τ ∗ u₀_* ∗ c′₀₁ → τ′ ∗ c′₀₁, by the 2-cell of the square.
 - *In p.* All families are cartesian over Δ₊ and all maps preserve that.
 
 So C is a cartesian family over Δ/[1], and Ĉ, its total object over Δ, is a Segal family with Ĉ₀ = V ⊔ V.
@@ -114,7 +114,7 @@ Steps 3 and 4 hold with a groupoid of parameters. So S ↦ (Φ_S, S₀) and Φ �
 
 ## 5. The squares functor
 
-For a 2-category C (`grpd_3`) let C₁ → C be its underlying (∞,1)-category, and **Sq(C)** := Q_{C₁}(C). Its elements are the maps [n] ⊗ [m] → C: for fixed n the chains of m arrows in Sq(C)_n. By Theorem B of `objects-from-homs.md`, done over Δ with `localisation-of-families.md`, a family of complete Segal families of groupoids over Δ is the same as a family of (∞,1)-categories over Δ. So the bisimplicial form and the form Sq(C) carry the same data.
+For a 2-category C (`grpd_3`) let C₁ → C be its underlying (∞,1)-category, and **Sq(C)** := Q_{C₁}(C). Its elements are the maps [m] ⊗ [n] → C: for fixed n the chains of m arrows in Sq(C)_n. By Theorem B of `objects-from-homs.md`, done over Δ with `localisation-of-families.md`, a family of complete Segal families of groupoids over Δ is the same as a family of (∞,1)-categories over Δ. So the bisimplicial form and the form Sq(C) carry the same data.
 
 > **Corollary 5 (full faithfulness).** For C and D 2-categories, maps Sq(C) → Sq(D) are the functors C → D.
 
@@ -131,7 +131,7 @@ For an ω-category C the same holds with the object Sq(C) := Q_{C₁}(C), whose 
 > 2. *Horizontal.* If v ↦ v_* is monic on the arrows of Y with a companion (Y is locally complete), maps Sq(C) → Y are the maps from the nerve N(C) to Y whose arrows go to companions.
 
 *Proof.* S sends vertical arrows of Sq(C) to arrows with a companion. These contain the identities and are closed under composition. Let V′ ⊂ V_Y have them as its arrows, by (img), and Y^c be Y with the vertices restricted to V′. S factors through Y^c, uniquely. By Theorem 2, Y^c ≃ Q_{V′}(L) with L := L_{Y^c}. By Theorem 3, maps Sq(C) → Y^c are the squares from C₁ → C to V′ → L.
-1. A map from C placed vertically is a map of the 2-cells of C to the squares of Y^c with degenerate horizontal sides. By Lemma 4 those over v, v′ are the cells v_* → v′_* of L. So such a map is a functor C → L on homs together with a lift of the arrows of C to V′. That is the same square.
+1. A map from C placed vertically is a map of the 2-cells of C to the squares of Y^c with degenerate horizontal sides. By Lemma 4 the squares with left side v and right side v′ are the cells v′_* → v_* of L. So a 2-cell v ⇒ v′ of C is placed as the square with left side v′ and right side v (R-2 of the reading). Now exchange the two directions of the bisimplicial forms (R-3). C placed vertically becomes N(C), with vertices in Core(C). A map from it to Y^c lands in the part with degenerate horizontal arrows. That part is a Segal family with vertices Core(V′) and homs V′(x, y), with the cells of L between the v_*. So it is the nerve of an object P, with a map P → L that is fully faithful on 2-cells. By Corollary 8 below, whose proof does not use this one, such maps are the functors C → P, that is, the functors C → L with a lift C₁ → V′. That is the same square.
 2. A map N(C) → Y is a map to Q_{Core(V_Y)}(L_Y°), where L_Y° is the object of Y with its vertices restricted to the core. By Theorem 3 it is a functor C → L_Y°. Its arrows go to companions iff C₁ → L_Y° factors through V′, and the factorisation is unique as V′ is monic on homs over L_Y°. That is the same square again. ∎
 
 > **Corollary 8 (the nerve).** For X with X₀ a groupoid and any object E, maps X → N(E) over Δ, for N(E) := Q_{Core(E)}(E), are the functors L_X → E.

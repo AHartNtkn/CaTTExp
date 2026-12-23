@@ -21,19 +21,18 @@ Ltac at_place j := decide_eqs; match goal with |- _ = nth ?k _ _ => replace k wi
 Section Cells.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
 Context (name_of : K -> option coh_name).
-Context (terms : K -> Data K -> Data K -> option (nat * Tm K)) (types_ : K -> Data K -> option (nat * Ty K)).
-Hypothesis type_image : forall k ix n A, types_ k ix = Some (n, A) -> exists l iy s, A = tformer l iy s.
-Local Notation dual := (dual cell T name_of terms types_).
+Context (terms : K -> Data K -> Data K -> option (nat * Tm K)).
+Local Notation dual := (dual cell T name_of terms).
 Local Notation D_ty := (map_ty dual). Local Notation D_tm := (map_tm dual). Local Notation D_ctx := (map_ctx dual).
 Local Notation D_sub := (map_sub dual). Local Notation D_data := (map_data dual).
-Local Notation dim_D := (dim_D cell T name_of terms types_ type_image).
+Local Notation dim_D := (dim_D cell T name_of terms).
 
 Lemma poles_len (A : Ty K) : all_arrows A = true -> len (poles A) = dim A + dim A. Proof. apply plain_sphere. Qed.
 Lemma back_pos (A : Ty K) : back (dim A) = true -> 0 < dim A. Proof. destruct (dim A); [discriminate|lia]. Qed.
 Lemma back_zero (A : Ty K) : back (dim A) = false -> dim A = 0. Proof. now destruct (dim A). Qed.
 Lemma generic_back A r : all_arrows A = true -> (forall i, i < dim A + dim A -> sub_lookup r i = var (other i)) -> subst_ty (D_ty (generic A)) r = generic A.
 Proof.
-  induction A as [|B IH t u|B IH t u|]; cbn [all_arrows]; try discriminate; intros all at_; [reflexivity|]. destruct (sphere_arr B t u) as [_ [-> _]]. cbn [dim] in at_.
+  induction A as [|B IH t u|B IH t u]; cbn [all_arrows]; try discriminate; intros all at_; [reflexivity|]. destruct (sphere_arr B t u) as [_ [-> _]]. cbn [dim] in at_.
   rewrite step_arr, !D_var, generic_dim, (poles_len B all). specialize (IH all ltac:(intros i lt; apply at_; lia)).
   destruct (back (dim B)) eqn:e; cbn [subst_ty subst_tm]; rewrite IH, !at_ by lia.
   - apply back_pos in e. now rewrite other_even, other_odd.
@@ -41,9 +40,9 @@ Proof.
 Qed.
 Lemma boundary_back A i : all_arrows A = true -> i < dim A + dim A -> sub_lookup (boundary (D_ty A)) i = sub_lookup (D_sub (boundary A)) (other i).
 Proof.
-  induction A as [|B IH t u|B IH t u|]; cbn [all_arrows dim]; try discriminate; intros all lt; [lia|]. destruct (sphere_arr B t u) as [_ [_ ->]]. rewrite !step_snoc, step_arr.
+  induction A as [|B IH t u|B IH t u]; cbn [all_arrows dim]; try discriminate; intros all lt; [lia|]. destruct (sphere_arr B t u) as [_ [_ ->]]. rewrite !step_snoc, step_arr.
   pose proof (poles_len B all) as L. assert (LB : sub_len (D_sub (boundary B)) = dim B + dim B) by (now rewrite map_sub_len, boundary_len).
-  assert (all' : all_arrows (D_ty B) = true) by (now apply (proper_dual cell T name_of terms types_ B)).
+  assert (all' : all_arrows (D_ty B) = true) by (now apply (proper_dual cell T name_of terms B)).
   assert (LB' : sub_len (boundary (D_ty B)) = dim B + dim B) by (now rewrite boundary_len, (poles_len _ all'), dim_D).
   assert (at_ : forall (r : Sub K) x y m, sub_len r = m -> sub_lookup (sub_extend (sub_extend r x) y) m = x /\ sub_lookup (sub_extend (sub_extend r x) y) (S m) = y).
   { intros r x y m <-. cbn [sub_lookup sub_len]. rewrite !Nat.eqb_refl. split; [|reflexivity]. destruct (Nat.eqb_spec (sub_len r) (S (sub_len r))); [lia|reflexivity]. }
@@ -57,8 +56,8 @@ Proof.
 Qed.
 Lemma coh_type D A s : deep_ty A = true -> D_tm (coh D A s) = coh (dual_ctx D) (subst_ty (D_ty A) (turned D)) (reorder (pcq (plain_ctx D)) (D_sub s)).
 Proof.
-  intros dA. change (D_tm (coh D A s)) with (coh_dual D A (D_sub s)). unfold coh_dual. unfold PasteDual.pct. rewrite up_subst, turned_up. change (D_ty A) with (map_ty (dual_map (dual_image cell T name_of terms) types_) A).
-  now rewrite (proj1 (dual_deep (dual_image cell T name_of terms) types_) A dA).
+  intros dA. change (D_tm (coh D A s)) with (coh_dual D A (D_sub s)). unfold coh_dual. unfold PasteDual.pct. rewrite up_subst, turned_up. change (D_ty A) with (map_ty (dual_map (dual_image cell T name_of terms)) A).
+  now rewrite (proj1 (dual_deep (dual_image cell T name_of terms)) A dA).
 Qed.
 
 Lemma disk_up (A : Ty K) : all_arrows A = true -> extend (poles A) (generic A) = up_ctx (DesArity.disk (dim A)).
@@ -66,7 +65,7 @@ Proof. intros a. rewrite <- (proj1 (plain_sphere A a)). symmetry. apply up_plain
 Lemma same_sphere A B : all_arrows A = true -> all_arrows B = true -> dim A = dim B -> poles A = @poles K B /\ generic A = @generic K B.
 Proof. intros a b e. pose proof (disk_up A a) as h. rewrite e, <- (disk_up B b) in h. now injection h. Qed.
 Lemma dual_same A : all_arrows A = true -> all_arrows (D_ty A) = true /\ poles (D_ty A) = poles A /\ generic (D_ty A) = generic A.
-Proof. intros a. pose proof (proj1 (proper_dual cell T name_of terms types_ A) a) as b. split; [exact b|]. apply same_sphere; auto. apply dim_D. Qed.
+Proof. intros a. pose proof (proj1 (proper_dual cell T name_of terms A) a) as b. split; [exact b|]. apply same_sphere; auto. apply dim_D. Qed.
 Lemma disk_pasting (A : Ty K) : all_arrows A = true -> inhabited (Pasting.pasting (plain_ctx (extend (poles A) (generic A)))).
 Proof. intros a. rewrite (proj1 (plain_sphere A a)). constructor. apply DesArity.disk_pasting. Qed.
 Theorem dual_unit A x : all_arrows A = true -> D_tm (unit_ A x) = unit_ (D_ty A) (D_tm x).

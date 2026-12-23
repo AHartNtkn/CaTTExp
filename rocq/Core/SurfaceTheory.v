@@ -45,7 +45,6 @@ Inductive step_ty : Ty K -> Ty K -> Prop :=
 | step_star : step_ty star star
 | step_arr A B t t' u u' : step_ty A B -> step_tm t t' -> step_tm u u' -> step_ty (arr A t u) (arr B t' u')
 | step_eqv A B t t' u u' : step_ty A B -> step_tm t t' -> step_tm u u' -> step_ty (eqv A t u) (eqv B t' u')
-| step_tformer k ix iy s r : step_data ix iy -> comparable k ix iy -> step_sub s r -> step_ty (tformer k ix s) (tformer k iy r)
 with step_tm : Tm K -> Tm K -> Prop :=
 | step_clause t u : clause t u -> step_tm t u
 | step_back t u : clause t u -> step_tm u t
@@ -102,8 +101,7 @@ Inductive sf_ctx : Ctx K -> Type :=
 with sf_ty : Ctx K -> Ty K -> Type :=
 | sf_star G : sf_ty G star
 | sf_arr G A t u : has_arrows A = true -> sf_ty G A -> sf_tm G t A -> sf_tm G u A -> sf_ty G (arr A t u)
-| sf_eqv G A t u : of_cells A = true -> sf_ty G A -> sf_tm G t A -> sf_tm G u A -> sf_ty G (eqv A t u)
-| sf_tformer G k ix r s : type_rows K T k ix = Some r -> sf_all (type_given r) -> sf_sub G s (type_arity r) -> sf_ty G (tformer k ix s)
+| sf_eqv G A t u : sf_ty G A -> sf_tm G t A -> sf_tm G u A -> sf_ty G (eqv A t u)
 with sf_tm : Ctx K -> Tm K -> Ty K -> Type :=
 | sf_var G i A : lookup G i = Some A -> sf_tm G (var i) A
 | sf_coh G D A t u s : pasting K T D = true -> pure_ctx D = true -> pure_ty (arr A t u) = true ->
@@ -132,7 +130,7 @@ with T_premise h (d : ok_premise K T h) : sf_premise h
 with T_all hs (d : ok_all K T hs) : sf_all hs.
 Proof.
   - destruct d; constructor; auto.
-  - destruct d; [constructor|constructor; auto|constructor; auto|econstructor; eauto].
+  - destruct d; [constructor|constructor; auto|constructor; auto].
   - destruct d; [now constructor|constructor; auto|econstructor; eauto].
   - destruct d; constructor; auto.
   - destruct d; constructor; auto.
@@ -144,9 +142,8 @@ Fixpoint sf_ty_scope G A (d : sf_ty G A) : ty_in (len G) A = true
 with sf_tm_scope G t A (d : sf_tm G t A) : tm_in (len G) t = true
 with sf_sub_scope G s D (d : sf_sub G s D) : sub_in (len G) s = true /\ sub_len s = len D.
 Proof.
-  - destruct d as [G|G A t u a dA dt du|G A t u a dA dt du|G k ix r s f all ds]; cbn [ty_in]; [reflexivity|..].
-    1,2: rewrite (sf_ty_scope _ _ dA), (sf_tm_scope _ _ _ dt), (sf_tm_scope _ _ _ du); reflexivity.
-    exact (proj1 (sf_sub_scope _ _ _ ds)).
+  - destruct d as [G|G A t u a dA dt du|G A t u dA dt du]; cbn [ty_in]; [reflexivity|..];
+      rewrite (sf_ty_scope _ _ dA), (sf_tm_scope _ _ _ dt), (sf_tm_scope _ _ _ du); reflexivity.
   - destruct d as [G i A f|G D A t u s p1 p2 p3 p4 wd ty ds|G k ix r s f all ds|G t A B dt dB ab]; cbn [tm_in].
     + now apply Nat.ltb_lt, (lookup_below G i A).
     + exact (proj1 (sf_sub_scope _ _ _ ds)).
@@ -158,8 +155,6 @@ Qed.
 Lemma sf_ctx_scope G : sf_ctx G -> ctx_in G = true.
 Proof. induction 1 as [|G A w IH a]; cbn [ctx_in]; [reflexivity|]. rewrite IH. exact (sf_ty_scope _ _ a). Qed.
 Lemma sf_row_scope r : sf_all (given r) -> (sf_ctx (arity r) * sf_ty (arity r) (result r))%type.
-Proof. intros all. inversion all as [|? ? here]; subst. now inversion here. Qed.
-Lemma sf_type_row_scope r : sf_all (type_given r) -> sf_ctx (type_arity r).
 Proof. intros all. inversion all as [|? ? here]; subst. now inversion here. Qed.
 Lemma sf_var_subst G D s (good : sf_sub D s G) (inside_G : ctx_in G = true) i A : lookup G i = Some A -> sf_tm D (sub_lookup s i) (subst_ty A s).
 Proof.
@@ -174,11 +169,10 @@ Fixpoint sf_ty_subst G D s (good : sf_sub D s G) (inside_G : ctx_in G = true) A 
 with sf_tm_subst G D s (good : sf_sub D s G) (inside_G : ctx_in G = true) t A (d : sf_tm G t A) {struct d} : sf_tm D (subst_tm t s) (subst_ty A s)
 with sf_sub_subst G D s (good : sf_sub D s G) (inside_G : ctx_in G = true) r E (d : sf_sub G r E) (inside : ctx_in E = true) {struct d} : sf_sub D (compose r s) E.
 Proof.
-  - destruct d as [G|G A t u a dA dt du|G A t u a dA dt du|G k ix r q f all dq]; cbn [subst_ty].
+  - destruct d as [G|G A t u a dA dt du|G A t u dA dt du]; cbn [subst_ty].
     + constructor.
     + constructor; [now rewrite has_arrows_subst|eauto..].
-    + constructor; [now rewrite of_cells_subst|eauto..].
-    + econstructor; [eassumption|assumption|]. apply (sf_sub_subst G); [assumption..|]. now apply sf_ctx_scope, sf_type_row_scope.
+    + constructor; eauto.
   - destruct d as [G i A f|G E A t u q p1 p2 p3 p4 wd ty dq|G k ix r q f all dq|G t A B dt dB ab].
     + now apply (sf_var_subst G).
     + cbn [subst_tm]. pose proof (proj2 (sf_sub_scope _ _ _ dq)) as length. rewrite (proj1 assoc) by (rewrite length; exact (sf_ty_scope _ _ ty)).

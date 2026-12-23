@@ -8,7 +8,7 @@
 2. For C with finite limits, |Span(Ar C)| ≃ |Span(C)| × |Span(C)|, by source and target (§2).
 3. So for a stable C, with K(C) := Ω|Span(C)|, **additivity holds**: K(F) ≡ K(F′) + K(F″) for a cofibre sequence F′ → F → F″ of exact functors. And K(B) ≃ K(A) × K(C) for a split sequence A → B → C (§3).
 4. **Localisation holds:** for a Verdier sequence A → B → C of stable categories, K(A) → K(B) → K(C) is a fibre sequence (§4, read; the repair A-1 it asked for is in step 5 of Theorem 1b, read).
-5. *Unknown:* Waldhausen categories in general.
+5. **Waldhausen categories:** additivity holds, and an exact functor A → B gives a fibre sequence with a third term made from chains (§4a, **unread**). *Unknown:* the third term for a class of weak equivalences.
 
 *Correction.* `filtered-colimits-finality-lax-adjoints.md` §6 planned to work with simplicial groupoids. That is not needed: Span(C) is an object, by [`objects-from-homs.md`](objects-from-homs.md) with the repair in §2.2 of `reviews/objects-from-homs-check-2026-12-23.md`. Here Span(C) is its (∞,1)-core, so the homs are groupoids: a map x → y is an object with maps x ← w → y.
 
@@ -30,16 +30,16 @@ For C with pullbacks, Span(C) is L_S for L := Fun(C, B), g x := (z ↦ C/(z, x))
 
 *Proof.* As g is monic, L_S → L is monic: on objects it is g, up to completion, and on homs it is a full inclusion. So a lift of L′_{S′} → L′ → L to L_S is a property, and by (cells) it holds if every cell lifts, which is the hypothesis. The lift is an equivalence on homs and merely surjective on objects. ∎
 
-> **Theorem 1b.** Let T be a category whose homs are sets, and in which an endomorphism σ with a τ such that τ ; σ ≡ 1 is an identity (as in Δ, Δ × [1] and every poset). Let M → T a contravariant family of categories M_t with pullbacks, whose transports preserve pullbacks. Then there is a covariant family N → Tᵒᵖ with the fibres Span(M_t). For θ : t′ → t its transport Span(M_t) → Span(M_t′) sends x to θ\*x and x ← w → y to θ\*x ← θ\*w → θ\*y.
+> **Theorem 1b.** Let T be a category whose homs are sets, and in which every invertible endomorphism is an identity (as in Δ, Δ × [1] and every poset). Let M → T a contravariant family of categories M_t with pullbacks, whose transports preserve pullbacks. Then there is a covariant family N → Tᵒᵖ with the fibres Span(M_t). For θ : t′ → t its transport Span(M_t) → Span(M_t′) sends x to θ\*x and x ← w → y to θ\*x ← θ\*w → θ\*y.
 
 *Proof.*
 1. *Vertical arrows and pullbacks.* Call an arrow of M vertical if it lies over an identity. Let v : w → x be vertical and u → x an arrow over θ. Then w ×_x u exists: it is the pullback θ\*w ×_{θ\*x} u in the fibre of u. Its map to u is vertical.
 2. *The arrows of N.* An arrow from x to d is a span x ← u → d in M with **u → d vertical**. For x ← u → d ← u′ → d′ the composite has the apex u ×_d u′, which exists by 1, and its map to d′ is u ×_d u′ → u′ → d′, a composite of vertical arrows. The identities are of this kind.
 3. *The object L.* For x in Core(M) and z in M let M/ᵛ(z, x) be the category of the z ← t → x with **t → x vertical**, covariant in z by composition. Put L := Fun(M, B) × Tᵒᵖ, with B the category of the fibres of this family, and g x := (z ↦ M/ᵛ(z, x), and the point under x). A span s as in 2, with x ← u over θ, gives s ∘ – : M/ᵛ(z, x) → M/ᵛ(z, d), t ↦ t ×_x u, by 1, together with θ.
 4. *Its transformations are maps of spans.* The proof of the Proposition cited above applies: g x corresponds to the free covariant fibration on (M_t)/x → M, for x over t. So a transformation s ∘ – → s′ ∘ – is a family of maps t ×_x u → t ×_x u′ over t and d, natural in t in (M_t)/x. This category has the last object x, so it is a map u → u′ over x and d. As the homs of T are sets, θ adds no data: it is the arrow under u → x. So the spans of 2 are a locus S of arrows of L, and N := L_S has them as its arrows. It has a map to Tᵒᵖ.
-5. *The fibres* (rewritten after A-1 of the reading, read: `reviews/mates-with-modifications-and-span-fibres-check-2026-12-23.md`, with S-1 to write in). The fibre of N at t is L′_{S′} for L′ := Fun(M, B), with the x over t, and with the spans in which both legs are vertical, that is, the spans in M_t. *Restriction along i : M_t → M is not the way to compare:* it sends M/ᵛ(–, x) to a sum over the endomorphisms σ of t, since the first leg of a span z ← u → x may lie over any σ. Use i_! instead.
+5. *The fibres* (rewritten after A-1 of the reading, read: `reviews/mates-with-modifications-and-span-fibres-check-2026-12-23.md`, S-1 written in). The fibre of N at t is L′_{S′} for L′ := Fun(M, B), with the x over t, and with the spans in which both legs are vertical, that is, the spans in M_t. *Restriction along i : M_t → M is not the way to compare:* it sends M/ᵛ(–, x) to a sum over the endomorphisms σ of t, since the first leg of a span z ← u → x may lie over any σ. Use i_! instead.
    - *The functor i_!.* Let L″ be the full image in Fun(M_t, B) of the x ↦ M_t/(–, x). Over L″ × M_t there is the evaluation family. The free covariant family on it along 1 × i is a family over L″ × M. It takes M_t/(–, x), which is free on (M_t)/x → M_t, to the family free on (M_t)/x → M, and that is M/ᵛ(–, x) by 4. So its fibres are among those of B, and by Theorem 2 of `directed-classifier.md` it is a map i_! : L″ → Fun(M, B). It sends s ∘ – to s ∘ –, and by 4 and the Proposition the transformations are maps of spans on both sides.
-   - *x ↦ M/ᵛ(–, x) is monic.* Let φ : M/ᵛ(–, x) ≃ M/ᵛ(–, x′) over M, with inverse ψ, and let φ(1_x) be x ← b → x′ with b → x over σ. It is the transport of (b = b → x′) along b → x. Let ψ(b = b → x′) be b ← c → x with c → b over τ. Then ψ φ(1_x) is x ← c → x, and it is 1_x. So τ ; σ ≡ 1, and σ is an identity. For u → x vertical, (u = u → x) transported along u → x has a map to 1_x. Maps of spans and transport along vertical arrows do not change the arrow of T under the first leg. So φ keeps the spans with both legs vertical, and so does ψ. These are M_t/(–, x) and M_t/(–, x′). So M_t/x ≃ M_t/x′ over M_t, which is a path x ≡ x′. The loops of x are found in the same way.
+   - *x ↦ M/ᵛ(–, x) is monic.* Let φ : M/ᵛ(–, x) ≃ M/ᵛ(–, x′) over M, with inverse ψ. Let e := (u = u → x), with u → x vertical, and let φ(e) be u ← b → x′ with first leg σ. It is the transport of e′ := (b = b → x′) along σ. Let ψ(e′) be b ← c → x with first leg τ. Then ψ φ(e) is u ← c → x with first leg τ ; σ, and it is e, so τ ; σ is invertible. Read through c ≅ u, φ ψ(e′) has first leg σ ; τ up to that isomorphism, and it is e′. So σ is invertible in M. The arrow of T under it is an invertible endomorphism of t, so an identity. So φ restricts to an equivalence M_t/x ≃ M_t/x′ over M_t, from which it arises. It takes the last object to the last object, so it is a path x ≡ x′. The loops of x are found in the same way.
    - By Lemma R, with f := i_!, the fibre is Span(M_t).
 6. *Transport.* The lift of θ at x is ℓ := (x ← θ\*x = θ\*x). Composing with ℓ sends a span θ\*x ← u → d over an identity to x ← u → d, and every span over θ is of this form in one way, since u → x over θ is a vertical arrow u → θ\*x. The same holds with θ′ ; θ in place of θ. Maps of spans, the 2-cells of N, correspond in the same way: a map u → u′ over x and d lies over an identity, so it is one over θ\*x. So ℓ is cocartesian.
 7. *On arrows.* x ← w → y in M_t followed by the lift at y has the apex w ×_y θ\*y = θ\*w. This is the lift at x followed by θ\*x ← θ\*w → θ\*y. ∎
@@ -147,9 +147,52 @@ Now take B := A, so that C = 0 and |Span(0)| = ⊤. Then (1) says that **|Span(A
 
 *Karoubi sequences.* If A → B → C is exact only up to retracts, C is not the localisation, and objects of C need not lift. Not covered.
 
-## 4a. What is left
+## 4a. Waldhausen categories
 
-*Waldhausen categories*, where only some arrows have cofibres. Not tried. Owner: "Check the strict inner interchange proof", ledger S125.
+*2026-12-23, **unread**. This replaces "What is left", which had Waldhausen categories as not tried.*
+
+**Setting.** C is an (∞,1)-category with a zero object and a class of arrows, the *cofibrations*, written ↣. They contain the equivalences and all 0 → x, are closed under composition, and have pushouts along every arrow, which are cofibrations again. Every category with finite colimits and a zero object is an example, with all arrows as cofibrations. **S_n C** is the category of the diagrams a on the pairs i ≤ j in [n] with a_{ii} = 0, a_{ij} ↣ a_{ik}, and a_{jk} the quotient of a_{ik} by a_{ij}. Restriction along maps of Δ makes the cores Core(S_n C) a contravariant family of groupoids over Δ, written S_•C. For such a family X let |X| be its realisation, the free groupoid on the total object of the covariant form. Put **K(C) := Ω|S_•C|**.
+
+**E(C)** has as objects the cofibre sequences a ↣ e ↠ c. An arrow is a cofibration if a → a′, c → c′ and e ∪_a a′ → e′ are cofibrations. It is a category of the same kind, with exact functors s, t, q to C, the values a, e, c.
+
+> **Theorem 10 (additivity).** (s, q) : |S_•E(C)| → |S_•C| × |S_•C| is an equivalence.
+
+*Proof.*
+1. *Pieces.* For a simplex a in S_m C let G_a be the simplicial groupoid with
+   (G_a)_n = { θ : [n] → [m], e in S_n E(C), s(e) ≅ θ\*a },
+   the pullback of S_•E(C) along a : Δ[m] → S_•C. So q gives a map G_a → S_•C.
+2. *A push-out.* If θ ≤ θ′ : [n] → [m], there is a natural map θ\*a → θ′\*a in S_n C. Put e′ := e ∪_{θ\*a} θ′\*a, formed at each pair i ≤ j. It exists since a ↣ e at each place, and its quotient is q(e) again. It lies in S_n E(C):
+   - quotients commute with pushouts;
+   - for j ≤ k, along the first row, the arrow e′_j ∪_{a′_j} a′_k → e′_k is the pushout of e_j ∪_{a_j} a_k → e_k, so a cofibration. And e′_j → e′_j ∪_{a′_j} a′_k is a pushout of a′_j ↣ a′_k.
+3. *A homotopy.* For φ : [n] → [1] let θ^φ(j) be θ(j) if φ(j) = 0, and m if φ(j) = 1. Then θ ≤ θ^φ, and this is natural in n. So by 2, (φ, θ, e) ↦ (θ^φ, e ∪_{θ\*a} (θ^φ)\*a) is a map Δ[1] × G_a → G_a over q. At φ = 0 it is the identity. At φ = 1 the diagram (θ^φ)\*a is constant at the vertex m, so it is 0, and the result is q(e). So it is i ∘ q, with i : S_•C → G_a the inclusion of the sequences 0 ↣ c = c over the vertex m. Also q ∘ i ≡ 1. Hence
+   **|q| : |G_a| → |S_•C| is an equivalence, for every a.**
+4. *Gluing.* S_•C is the colimit of the Δ[m] over its simplices a, and colimits are universal. So S_•E(C) is the colimit of the G_a, and S_•C × S_•C that of the Δ[m] × S_•C. Realisation preserves colimits and finite products. As |Δ[m]| ≃ ⊤, the map |G_a| → |Δ[m] × S_•C| ≃ |S_•C| is |q|, which is an equivalence by 3. So the map of colimits is an equivalence. ∎
+
+*What is not used:* Theorem B, Span, limits in C, or that C is stable. So for a stable C this is a second proof of additivity, given that |S_•C| and |Span(C)| agree (below).
+
+*In terms of families* step 4 says this. Let T be the object of the (a, θ, e) as in 1, over all m and n. For fixed e the pairs (a, θ) with θ\*a ≅ s(e) have an initial one, (s(e), 1). So |T| ≃ |S_•E(C)|, by Quillen's Theorem A. For fixed a the realisation in n is |G_a|. That realisation preserves products is that Δᵒᵖ is sifted, for which see Lemma 7 for the same argument with the diagonal.
+
+> **Corollary 11.** For exact functors F′ ↣ F ↠ F″ : D → C that form a sequence in E(C), K(F) ≡ K(F′) + K(F″). A split sequence of exact functors A → B → C as in Corollary 5 gives K(B) ≃ K(A) × K(C).
+
+*Proof.* As for Theorem 4 from its step 2 on, with (a, c) ↦ (a ↣ a ∨ c ↠ c) as the section of (s, q). ∎
+
+> **Theorem 12 (localisation, general form).** Let F : A → B be exact. Let S_n(F) be the category of the chains b₀ ↣ … ↣ b_n in B with an object of S_n A whose image is their quotients b_j/b_i. Then
+> |S_•A| → |S_•B| → |S_•S_•(F)|
+> is a fibre sequence, where the third term is realised in both variables. So K(A) → K(B) → Ω|S_•S_•(F)| is one too.
+
+*Proof.* As steps 3 and 4 of §4.
+- B → S_n(F) → S_n A, the constant chains and the quotients, is split by b₀ and by a ↦ (0 ↣ a₁ ↣ … ↣ a_n), with b₀ ↣ b_j ↠ b_j/b₀ as the sequence of functors. By Corollary 11 and since the three realisations are connected, |S_•B| → |S_•S_n(F)| → |S_•S_n A| is a fibre sequence.
+- For θ in Δ the map on the fibres is the identity of |S_•B|. By (effective) at ≡ and (universal), the colimit over n gives a fibre sequence |S_•B| → |S_•S_•(F)| → |S_•S_•A|.
+- For F = 1_A the chains b₀ ↣ … ↣ b_n with their quotients are S_{n+1} A, by adding 0 at the start, natural in n. This is a family with an extra degeneracy, so its realisation is S₀ A = 0. So |S_•A| ≃ Ω|S_•S_•A|.
+- F gives a map from the sequence for 1_A to that for F, with the identity on |S_•S_•A|. So the fibre of |S_•B| → |S_•S_•(F)|, which is Ω|S_•S_•A|, is |S_•A|, by F. ∎
+
+*For a Verdier sequence of stable categories* the third term is the one for C, by the argument of Lemmas 7 to 9. That is Theorem 6.
+
+*Literature.* Additivity for Waldhausen categories is a theorem of Waldhausen, and the short simplicial proof is due to McCarthy. I wrote steps 2 and 3 from memory of the idea of a push-out homotopy, not from a source. Theorem 12 is Waldhausen's sequence for an exact functor.
+
+**What is left.** Owner: "Check the strict inner interchange proof", ledger S125.
+1. To identify the third term of Theorem 12 when a second class of weak equivalences is given (Waldhausen's fibration theorem). This needs that a weak equivalence can be replaced by a cofibration.
+2. |S_•C| ≃ |Span(C)| for a stable C, by the subdivision [n] ↦ [n]ᵒᵖ ⋆ [n]. No statement here uses both forms.
 
 ## 5. To be read
 
@@ -158,3 +201,5 @@ Now take B := A, so that C = 0 and |Span(0)| = ⊤. Then (1) says that **|Span(A
 3. The input that Span(C) is an object for every C with pullbacks.
 
 1 to 3 are read. §1a and §4 are read too (`reviews/k-theory-span-families-and-localisation-reading-2026-12-23.md`), with repairs A-1 to A-4. The repairs are made. Step 5 of Theorem 1b is read again and holds (`reviews/mates-with-modifications-and-span-fibres-check-2026-12-23.md`).
+
+§4a is **unread**: first Theorem 10, steps 2 and 3, then step 4.

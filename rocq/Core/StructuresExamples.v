@@ -357,8 +357,7 @@ Example disks_c_formed : at_row (n_st (mk_st s_form true 4 4)) dcix Gd (ids 4) =
 Proof. vm_compute. reflexivity. Qed.
 Example disks_c_lift_cell_c : at_row (n_st (mk_st s_lift_cell true 4 9)) dcix Ebdc (ids (len Ebdc)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example disks_c_lift_cell_bang_c : at_row (n_st (mk_st s_lift_cell true 4 (len Ebdc - 1))) dcix Ebdc (ids (len Ebdc)) = true.
-Proof. vm_cast_no_check (eq_refl true). Qed.
+(* The cell of (lift) at the last entry takes minutes: Core/StructuresSlowExamples.v *)
 
 (* The cells of (lift) in their usual form, derived by determination *)
 Definition usual first q i ix := usual_lift_cell (K := name) n_st n_cell first q i ix.

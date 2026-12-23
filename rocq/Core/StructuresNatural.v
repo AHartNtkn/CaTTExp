@@ -207,9 +207,9 @@ Proof.
 Qed.
 Lemma map_bottom_of C a b : bottom_of C = Some (a, b) -> bottom_of (mT C) = Some (mt a, mt b).
 Proof.
-  induction C as [|B IH u v|B IH u v|k ix r]; try discriminate; [rewrite m_arr|rewrite m_eqv];
-    (destruct B as [|B' u' v'|B' u' v'|k ix r]; [rewrite m_star; cbn [bottom_of]; now intros [= <- <-]
-      |rewrite m_arr in IH |- *|rewrite m_eqv in IH |- *|discriminate]); cbn [bottom_of] in IH |- *; exact IH.
+  induction C as [|B IH u v|B IH u v]; try discriminate; [rewrite m_arr|rewrite m_eqv];
+    (destruct B as [|B' u' v'|B' u' v']; [rewrite m_star; cbn [bottom_of]; now intros [= <- <-]
+      |rewrite m_arr in IH |- *|rewrite m_eqv in IH |- *]); cbn [bottom_of] in IH |- *; exact IH.
 Qed.
 
 (* The guards of (nat) and (nat-β) hold of mapped data *)
@@ -420,7 +420,7 @@ Lemma lookup_map_star q E k B : any_signature q E = true -> q <= k -> lookup E k
   lookup (mC E) k = Some (mT B) /\ (B = star <-> mT B = star).
 Proof.
   intros sg qk l. split; [exact (map_lookup m E k B l)|]. split; [now intros ->|]. intros h.
-  destruct (B) eqn:eB; [reflexivity| | |]; subst; exfalso; refine (map_not_star q E _ (entry_covariant_at _ _ _ _ sg qk l) _ h); discriminate.
+  destruct (B) eqn:eB; [reflexivity| |]; subst; exfalso; refine (map_not_star q E _ (entry_covariant_at _ _ _ _ sg qk l) _ h); discriminate.
 Qed.
 
 Section Morphism.
@@ -439,7 +439,6 @@ Proof.
   - intros k ink. apply in_seq in ink. destruct (lookup E k) as [B|] eqn:l.
     + destruct (lookup_map_star q E k B sg ltac:(lia) l) as [-> iff]. destruct B eqn:eB.
       * rewrite (proj1 iff eq_refl). apply hm_map. unfold sort_at. rewrite l. now rewrite (proj2 (Nat.leb_le q k) ltac:(lia)).
-      * destruct (mT _) eqn:mB; [discriminate (proj2 iff eq_refl)|..]; (apply hc_map; [lia|rewrite l; discriminate]).
       * destruct (mT _) eqn:mB; [discriminate (proj2 iff eq_refl)|..]; (apply hc_map; [lia|rewrite l; discriminate]).
       * destruct (mT _) eqn:mB; [discriminate (proj2 iff eq_refl)|..]; (apply hc_map; [lia|rewrite l; discriminate]).
     + rewrite lookup_map, l. cbn [option_map]. apply hc_map; [lia|]. rewrite l. discriminate.
@@ -759,7 +758,7 @@ Hypothesis cell_image : forall c ix0 ix r, coh_rows_with cell same extra accept 
 Local Notation rows := (coh_rows_with cell same extra accept plain_name).
 Definition row_fits (ix : Data K) (s : Sub K) : bool := match rows ix with Some r => Nat.eqb (sub_len s) (len (arity r)) | None => false end.
 Fixpoint rowed_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => rowed_ty B && (rowed_tm t && rowed_tm u) | tformer _ _ _ => false end
+  | star => true | arr B t u | eqv B t u => rowed_ty B && (rowed_tm t && rowed_tm u) end
 with rowed_tm (t : Tm K) : bool := match t with
   | var _ => true | coh D A s => rowed_ctx D && (rowed_ty A && rowed_sub s)
   | former k ix s => plain_head cell same k && (rowed_data ix && (rowed_sub s && row_fits ix s)) end
@@ -809,7 +808,7 @@ Lemma same_snamed_refl a : same_snamed a a = true.
 Proof. destruct a as [c|b|n]; cbn; [now destruct c as [|[]|[]]| |apply eq_refl_]. destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl. Qed.
 Definition st_table : table (snamed N) := {|
   term_rows := fun k ix => match k with srule c => coh_rows srule same_snamed c ix | sstruct b => st_rows sstruct srule b ix | sdefined _ => None end;
-  type_rows := fun _ _ => None; same_name := same_snamed; same_name_sound := same_snamed_sound;
+  same_name := same_snamed; same_name_sound := same_snamed_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Definition is_rule (k : snamed N) : bool := match k with sdefined _ => false | _ => true end.
 
@@ -831,7 +830,6 @@ Proof.
   - intros defs apart [c|b|n] ix r found all; [| |discriminate]; cbn [term_rows st_table] in *.
     + apply (coh_natural srule same_snamed same_snamed_refl same_snamed_sound globular_accept (unfold st_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions st_table defs).
       * intros c' ix0 ix' r' here. exact (separate_itself st_table defs (srule c') ix0 ix' r' apart here).
-      * intros k iy n A e. discriminate.
       * intros k ix0 iy n t. now apply unfold_solid_image.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
       * exact found.
@@ -845,7 +843,6 @@ Proof.
       * intros b' ix0 ix' r' here. exact (separate_itself st_table defs (sstruct b') ix0 ix' r' apart here).
       * exact found.
       * intros D inD. exact (premise_in _ _ D all (or_intror inD)).
-  - intros defs apart k ix r found. discriminate.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty A a), (tm t b), (tm u d).

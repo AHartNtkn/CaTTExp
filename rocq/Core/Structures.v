@@ -777,7 +777,8 @@ Definition c_covariant p r q (E : Ctx K) (C : Ty K) : bool :=
       (negb (uses_from n t) || tau_carrier p r q E t ||
        (* N ↓ B or B ↓ N, with B a carrier of τ in its open place and N, P, n over Γ (over the
           frame). The map x : B → P is not read: typing fixes its type, and N ↓ – is covariant in
-          the pair (B, x) for a fixed P over Γ *)
+          the pair (B, x) for a fixed P over Γ. N, P, m are asked to be over the frame, and not to use
+           entries of σ after it, which is stricter than the sheet, where σ is given over Γ *)
        match ext_args t with
        | Some (N, P, m, X, _) => negb (uses_from p N || uses_from p P || uses_from p m) && tau_carrier p r q E X
        | None => false

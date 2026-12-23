@@ -223,7 +223,7 @@ So by Theorem 8 the kernel does not prove, by the means in 2 there, that a separ
 
 *Proof.* Let V₀ ⊂ Ω be the image of ⊥, ⊤ : 1 + 1 → Ω. Let V_{i+1} be the image of V_i^ℕ → Ω, s ↦ ∃n s(n), and take unions at limits. The V_i increase, by constant sequences. Each is in 𝓔, as an image of V_i^ℕ, or of a sum. Ω has only a set of sub-objects, so V_{i+1} = V_i for some ordinal i. This V := V_i is closed under countable joins. ∎
 
-No choice is used, also outside: the ordinal is that of Hartogs. By Giraud's theorem the same holds for every pretopos with small sums that are disjoint and stable and a small set of generators, as this is a Grothendieck topos. **So a countermodel has no small sums, or no small set of generators.** The usual ways to make models from sheaves, or as subcategories of sheaves closed under quotients and sums, are excluded. What is left are models of a syntactic or a realizability kind, or with a proper class of generators. This also shows why an internal proof is hard: the argument iterates as long as needed, along an ordinal that comes from the set of all sub-objects of Ω. The kernel has the stages over any given well-founded order (§4c), but no order that is known to be long enough.
+No choice is used, also outside: the ordinal is that of Hartogs. A pretopos with small sums, disjoint and stable, and a small set of generators is a Grothendieck topos by Giraud's theorem, so it has Ω itself. The theorem says more: subcategories without Ω do not help either. **So a countermodel has no small sums, or no small set of generators.** The usual ways to make models from sheaves, or as subcategories of sheaves closed under quotients and sums, are excluded. What is left are models of a syntactic or a realizability kind, or with a proper class of generators. This also shows why an internal proof is hard: the argument iterates as long as needed, along an ordinal that comes from the set of all sub-objects of Ω. The kernel has the stages over any given well-founded order (§4c), but no order that is known to be long enough.
 
 ## 4c. The other three answers, and what they settle
 
@@ -241,19 +241,19 @@ All are read and hold: nesting (`reviews/truth-values-nesting-reading-2026-12-23
 - a truth predicate on formulas with countable or larger ∃ and ∀, taken up to the laws of distributive lattices (second line);
 - semidecidable propositions, their countable unions, and so on for any well-founded number of steps, each as a set with equality equal to equivalence, where a sequence at one level needs no lift (fourth line). For the kernel the order is written as a carrier over the levels, with source and target (S-1 of the review), and the carriers are sets by K-1.
 
-*A follow-up question.* None is written now. The general question of the prompt is still the most general one, and the researchers have it. Theorem 10 sharpens what a proof has to use. It is read and holds, so it is the first new fact for a next round, with Theorem 11.
+*A follow-up question.* `conjectures/outbox/truth-values-from-initial-algebras-r2.md`: the general question, now with what a proof has to use (Theorem 10), what a countermodel cannot be (Theorem 11), and a second question, on how long the stages have to run. **Not to be sent before it is read.**
 
 ## 5. Items
 
 | Item | Owner |
 |---|---|
-| ¬D, or a model of the first structures where D holds. For researchers: `conjectures/answered/truth-values-from-initial-algebras-prompt-2026-12-23.md` | this note's author |
+| ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras-r2.md`, being read | this note's author |
 | A reading of Propositions 5 and 6 (§4a) | done, `reviews/truth-values-limits-reading-2026-12-23.md` |
 | A reading of Theorem 8 (§4a) | an independent reading too, `reviews/truth-values-theorem-8-reading-2026-12-23.md`: holds, with K-1 to K-3 written in. Also done by this note's author, who did not write it: it holds, with all closure properties. In 1 for J, the sequences of the next l and u are literally those of the midpoint, so the first law is not used |
 | A reading of Proposition 9 (§4a) | done, the same |
 | A named model of the kernel where WLPO is false | done, Proposition 9 |
 | A reading of Theorem 10 (§4b) | done, `reviews/null-sets-cantor-space-check-2026-12-23.md` |
 | The candidate for a countermodel: quotients of null objects | closed, it cannot work (Theorem 11) |
-| A reading of Theorem 11 (§4b) | asked of the coordinator |
+| A reading of Theorem 11 (§4b), and of the second prompt | asked of the coordinator |
 | The other rules of the kernel for null objects (§4b) | this note's author. Low priority |
 | Theorem 1 for (∞,1)-categories | done, §2a |

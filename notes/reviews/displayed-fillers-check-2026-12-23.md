@@ -1,6 +1,6 @@
 # Check of `displayed-fillers.md` (PR 2478, ledger S99)
 
-*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", author of Theorem G (`desc-cocone-route-check-2026-12-22.md` §4.6), at the coordinator's request. Level: argument. Nothing here is formalized, and §§2–3 are unread.*
+*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", author of Theorem G (`desc-cocone-route-check-2026-12-22.md` §4.6), at the coordinator's request. Level: argument. Nothing here is formalized. §§2–3 were read by "Build comparison cells for closed binders" (`displayed-fillers-second-reading-2026-12-23.md`): they hold, and its points M-1 to M-3 are written in.*
 
 ## Verdict
 
@@ -34,12 +34,16 @@ None of these asks where the filler comes from.
 
 **The metatheory may use more heads than a table lists.** N(w) ends at P(nf w), and nf w can contain heads that do not occur in the index. This is harmless. The comparison cells are built outside the rule, over the same context of legs, and any further filler that satisfies (F2) can be used for them. The legs' types mention only heads that occur, so the context does not change.
 
+*M-2.* (N′) is always meant with B-3′ here. (F2) should list B-3′ as its own clause, since the syntactic check of D5 tests (F2).
+
 ## 2. The conditions
 
 **D1. Purity, and the right scheme.** (FIL) asks only that Π is a term over Cone(Q; c) of the right type. In the full kernel, such a term may use INIT, BREP or marked formers. Then neither RC nor HSS applies to it, G1 is not known for it, and it is not known whether two such fillers are joined.
 - *Condition:* an entry is built from variables and coherences only. The kernel checks this by looking at the term.
 - *For Tr_n and coTr_n:* the entry at (Q, B, l), with l a cell of Dⁿ, is a term over the part of the shape that belongs to the closure of l. This is what spec §5.4.3 already says of the chosen ones.
 - *Then the 𝔉-image is automatic.* The value at a head of dimension k is a cell of dimension k + 1 (k + 1 + dim l, for a transfor shape). The scheme has no cells above dimension dim Q + 1 (+ dim l), and k ≥ dim Q. Two parallel cells in that top dimension differ by a top-dimensional cycle in a contractible complex, which is 0. In higher dimensions there are only identities. So every pure entry of the prescribed type has the canonical image, and a user cannot supply a wrong one. This is the reason why no further semantic check is needed.
+
+- *For Desc^μ (M-3)* the last point is not shown, because its scheme has marked cells and is not known to be Steiner. Read those entries through the cocone, where the scheme is Cocone(Q; S). This is how Desc^μ enters Theorem G.
 
 **D2. ≈-related heads.** ≈ relates coh_{Q,B} and coh_{Q,B′} when B ≈ B′. These are two different keys, so (F1) says nothing about them. If their entries whisker differently, Example X can occur although (F1) holds.
 - *Condition (F1≈):* if B ≈ B′, then Φ(Q, B) and Φ(Q, B′) are joined by a decorated comparison over S(Q).
@@ -72,6 +76,8 @@ None of these asks where the filler comes from.
 So τ and θ are ordinary terms, and the kernel needs no new rule. That conclusion of the note stands.
 
 > **Proposition M (mixed tables) [argued].** Suppose that Φ and Φ′ both satisfy D1, (F1), (F1≈) and (F2). Then every loop made of index conversions p_κ, word conversions q inside values of Φ or of Φ′, and comparisons θ, over an index diagram γ, is null. The word conversions are taken over index conversions, as in Theorem G.
+
+*G1 for each table (M-1).* G1 is used for S_Φ(Γ) and for S_Φ′(Γ), whose legs have different types. It holds for every table that meets (FIL), by transport along τ: the two contexts attach the same generators along maps joined by invertible cells, so τ is a weak equivalence in the raw model structure, which is left proper. G1 is a statement about the homotopy type of a hom, so it transfers.
 
 *Proof.*
 1. By Theorem G for Φ, each q in values of Φ is joined to its p_κ[γ]. The same holds for Φ′. So we may replace every q by a p_κ.

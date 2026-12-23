@@ -275,3 +275,38 @@ An outside reader of the outbox prompt found four errors in how (a)–(c) were s
 4. **P//C needs more than upward closure.** It also needs: for z : u → v in C of dimension ≥ 2, u ∈ C iff v ∈ C. P//C is now defined directly, as a quotient by ~_C.
 
 The searches of §§4.4–4.8 tested three things: the kinds of moved variables, which is (a); upward closure; and whether the target is pasting. They did not test (c) in its old literal form, which is why item 2 did not show up. Every finding of §§4.7–4.8 holds with the corrected statement, because the three routes and Q2′ concern only (a), (b) and the target. The corrected statement is the prompt's Q1.
+
+### 4.10 Second cold read (2026-12-23)
+
+Applied after checking each point.
+- **P//C and p_C** are now defined with C free of objects, and p_C by induction on dimension. The old definition gave no class to u in z : u → v when u ∈ C.
+- **Q2′.** The equivalence in §4.8 ("embeds, closed under faces") is only **necessary**. A map out of a sub-context need not extend. The correct form: π factors through a well-typed unifier τ with a pasting target, equivalently the target of π is a retract of a pasting context. The consequence that Q2′ implies (N) still holds.
+- **Top dimension.** The list argument needs the two words to list their n-cells in the same order. For n ≥ 2, interchange can reorder them. U1_top2 is proved under that hypothesis, so the top-dimensional claim is observed, not proved, in general. §4.1's dimension-1 claims are unaffected.
+- **Other fixes:** the citation (pruning is a pasting context by construction, and Lemma 11 gives the factorisation), faces of composite words, an idempotent mgu, "prove also that π is well typed", and notation.
+
+The prompt is now frozen.
+
+### 4.11 An ordering fault in the frozen prompt, found by Anthony (2026-12-23)
+
+**The fault.** The target was "the kept variables, with substituted types", in the order of P. An idempotent mgu may keep the **later** of two identified variables. Then an earlier declaration refers to a later variable. On a, b, f : a → b, c, g : b → c, an mgu that identifies b with c and keeps c gives f : a → c before c. So "π is well typed" was false as worded for a valid mgu, and Q2 and Q2′ inherited this.
+
+**The repair.** Take the mgu that keeps the first variable of P in each class. This is a renaming, so no unifier is lost. P//C uses the same representatives and order.
+
+**Why this alone gives an ordered context, when π is well typed.** A well-typed degenerate term has equal source and target, and its variables are those of its source. By induction on the head:
+- id(t) has type t → t;
+- a composite of two degenerate cells along their top cut has the common face as its middle, and that face equals both ends;
+- a higher composite's faces are composites of the arguments' faces;
+- a whiskering d ∗_k u, with d degenerate, has u inside its faces.
+
+So, going along P, each π(x) and each substituted type mentions only representatives of earlier variables:
+- an identified x goes to the first variable of its class;
+- a collapsed x goes to a degenerate term whose variables are those of π applied to its source, which is earlier than x;
+- a kept x has faces that are earlier.
+
+So no reordering by dependency is needed. Q1's "prove that π is well typed" and Q2 now read correctly, and so does Q2′, whose retract form presupposes this. The dimension-1 statement, p_C and P//C read correctly with the same choice.
+
+**What the scripts tested.** `unifenum_lib.unify` keeps whichever variable Robinson's algorithm keeps. `hunt.py` and `pastecheck.py` test whether the kept variables form a pasting **globular set**: faces are variables, plus the line and segment structure. They do not check declaration order. So they tested the target up to renaming and reordering. That is invariant under the renaming above, so the results stand for the repaired statement.
+
+### 4.12 The lemma without a unifier (2026-12-23) [argued, unread]
+
+*By "Verify coherence for homwise Steiner diagrams".* Follow-up §3.1 holds over every finite pure computad, with loops and compound boundaries. So the lemma can be proved over the computad G of the atoms of σ, and no pasting target is needed: κ[σ] and the identity are raw cells over G with the same boundary and the same value in V_∞G, because every coherence in κ is an identity there by clause (ii). The proof is in `surface-faithfulness.md` §3.1. If a reader confirms it, the sub-case left open in §§4.3 to 4.11, and the pruning question, are no longer needed for faithfulness.

@@ -10,7 +10,8 @@
 # Two pull requests that each build alone may not build together, so the build
 # has to see main as it is at the merge. The build is incremental: make rebuilds
 # the files that changed on either side and everything that depends on them. If
-# main moved during the build, the script starts again. It stops at a merge
+# rocq/ on main moved during the build, the script starts again; other changes on
+# main are merged without a build. It stops at a merge
 # conflict and at the first error. It does not run slow-checks.sh.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -30,10 +31,12 @@ for attempt in 1 2 3 4 5; do
   make -s -j"$jobs" -f Makefile.rocq > "$log" 2>&1 ||
     { grep -A12 '^File .*' "$log" | tail -40; echo "the branch does not build with main at $main; log in $log"; exit 1; }
   git fetch -q origin main
-  [ "$(git rev-parse FETCH_HEAD)" = "$main" ] || { echo "main moved during the build; again"; continue; }
+  new=$(git rev-parse FETCH_HEAD)
+  git diff --quiet "$main" "$new" -- . || { echo "rocq/ on main moved during the build; again"; continue; }
+  git merge --no-edit "$new" || { echo "resolve the conflict, commit, and run this again"; exit 1; }
   git push -q origin "HEAD:$branch"
-  echo "builds with main at $main; pushed $branch. Merge the pull request now, before main moves"
+  echo "builds with main at $new; pushed $branch. Merge the pull request now, before main moves"
   exit 0
 done
-echo "main moved during five builds; try again later"
+echo "rocq/ on main moved during five builds; try again later"
 exit 1

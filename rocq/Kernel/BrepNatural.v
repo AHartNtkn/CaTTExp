@@ -310,6 +310,57 @@ Proof.
       cbn [before_base]; rewrite (sort_base_low j (free_var S0 j sok ltac:(discriminate) us)); reflexivity
     end.
 Qed.
+Lemma u_lwhisker a b h c f g al :
+  utm (lwhisker a b h c f g al) = lwhisker (utm a) (utm b) (utm h) (utm c) (utm f) (utm g) (utm al).
+Proof. reflexivity. Qed.
+Lemma u_before_cell S B ab bb be : source_ok q E S = true ->
+  utm (before_cell q E S B ab bb be) = before_cell q (uctx E) (utm S) (utm B) (utm ab) (utm bb) (utm be).
+Proof.
+  intros sok. destruct S as [j|D0 A0 r0|k0|k0 ix0 r0].
+  1: { change (utm (var j)) with (@var K j). unfold before_cell. rewrite sort_base_stable.
+    destruct (sort_base q E j) as [t|] eqn:sb; [|reflexivity].
+    destruct (sort_base_var j t sb) as [b ->]. apply u_lwhisker. }
+  all: unfold before_cell at 1; cbv iota;
+    match goal with |- context [utm ?S0] =>
+      destruct (utm S0) as [j| | |] eqn:us; try reflexivity;
+      cbn [before_cell]; rewrite (sort_base_low j (free_var S0 j sok ltac:(discriminate) us)); reflexivity
+    end.
+Qed.
+Lemma u_src_base S : source_ok q E S = true -> utm (src_base q E S) = src_base q (uctx E) (utm S).
+Proof.
+  intros sok. destruct S as [j|D0 A0 r0|k0|k0 ix0 r0].
+  1: { change (utm (var j)) with (@var K j). unfold src_base. rewrite sort_base_stable.
+    destruct (sort_base q E j) as [t|] eqn:sb; [|reflexivity].
+    destruct (sort_base_var j t sb) as [b ->]. reflexivity. }
+  all: unfold src_base at 1; cbv iota;
+    match goal with |- context [utm ?S0] =>
+      destruct (utm S0) as [j| | |] eqn:us; try reflexivity;
+      cbn [src_base]; rewrite (sort_base_low j (free_var S0 j sok ltac:(discriminate) us)); reflexivity
+    end.
+Qed.
+Lemma base_before_cell (E' : Ctx K) S B ab bb be : base_cell q E' S (before_cell q E' S B ab bb be) = be.
+Proof.
+  destruct S as [j| | |]; try reflexivity. unfold base_cell, before_cell.
+  destruct (sort_base q E' j); reflexivity.
+Qed.
+Lemma at_base_not_unbased src : source_ok q E src = true -> at_base q E src <> Some None ->
+  at_base q (uctx E) (utm src) <> Some None.
+Proof.
+  intros sok nu. destruct src as [j|D0 A0 r0|k0|k0 ix0 r0].
+  1: { change (utm (var j)) with (@var K j). now rewrite at_base_var. }
+  all: match goal with |- at_base _ _ (utm ?S0) <> _ =>
+         destruct (utm S0) as [j| | |] eqn:us; try discriminate;
+         pose proof (free_var S0 j sok ltac:(discriminate) us) as lt end.
+  all: unfold at_base, sort_at; replace (Nat.leb q j) with false by (symmetry; now apply Nat.leb_gt);
+       cbn [andb]; replace (Nat.ltb j q) with true by (symmetry; now apply Nat.ltb_lt); discriminate.
+Qed.
+Lemma not_unbased t : unbased q E t = false -> at_base q E t <> Some None.
+Proof. unfold unbased. intros h e. now rewrite e in h. Qed.
+Lemma u_not_unbased t : source_ok q E t = true -> unbased q E t = false -> unbased q (uctx E) (utm t) = false.
+Proof.
+  intros sok h. pose proof (at_base_not_unbased t sok (not_unbased t h)) as n. unfold unbased.
+  destruct (at_base q (uctx E) (utm t)) as [[|]|]; [reflexivity|now destruct n|reflexivity].
+Qed.
 Lemma u_after S k B f : utm (after_base q E S (var k) B f) = after_base q (uctx E) (utm S) (var k) (utm B) (utm f).
 Proof. unfold after_base. rewrite u_sort_at. destruct (sort_at q E k); [apply u_comp|reflexivity]. Qed.
 Lemma u_companion_ty e S k B db : source_ok q E S = true ->
@@ -409,15 +460,18 @@ Qed.
 Lemma u_cell_after Sx k B ia ib e :
   utm (cell_after q E Sx (var k) B ia ib e) = cell_after q (uctx E) (utm Sx) (var k) (utm B) ia ib e.
 Proof. unfold cell_after. rewrite u_sort_at. destruct (sort_at q E k); [apply u_whisker|reflexivity]. Qed.
-Lemma u_cell_companion_ty e Sx k B ia ib ab bb beta :
+Lemma u_cell_companion_ty e Sx k B ia ib ab bb beta : source_ok q E Sx = true ->
   uty (cell_companion_ty q E e Sx (var k) B ia ib ab bb beta) =
   cell_companion_ty q (uctx E) e (utm Sx) (var k) (utm B) ia ib (utm ab) (utm bb) (utm beta).
-Proof. unfold cell_companion_ty. rewrite !u_arr_ty, !u_comp2, !u_after, u_cell_after. reflexivity. Qed.
+Proof.
+  intros sok. unfold cell_companion_ty.
+  rewrite !u_arr_ty, !u_comp2, !u_after, u_cell_after, !u_before, u_before_cell by exact sok. reflexivity.
+Qed.
 
 Lemma cell_parts e : cell_companion_ok eqk q E ms e = true ->
   exists Sx k b ia ib ab bb beta,
     cell_base q E e = Some (Sx, var k, var b, ia, ib, ab, bb, beta) /\ q <= e /\
-    lookup E e = Some (arr (arr star Sx (var k)) (var ia) (var ib)) /\ uses_from q Sx = false /\
+    lookup E e = Some (arr (arr star Sx (var k)) (var ia) (var ib)) /\ source_ok q E Sx = true /\ unbased q E Sx = false /\
     lookup E (S e) = Some (cell_companion_ty q E e Sx (var k) (var b) ia ib ab bb beta) /\
     at_base q E (var k) = Some (Some (var b)) /\ negb (uses_from q beta) = true /\ marked_inv ms (S e) = true /\
     companion_ok eqk q E ms ia = true /\ companion_ok eqk q E ms ib = true /\
@@ -431,7 +485,8 @@ Proof.
   destruct (lookup E e) as [[|[|[|] Sx0 T0] u0 v0]|] eqn:fe; try discriminate.
   destruct u0 as [ia0| | |]; try discriminate. destruct v0 as [ib0| | |]; try discriminate.
   rewrite fc in cb0. unfold cell_companion_ty in cb0. cbv zeta in cb0.
-  destruct (uses_from q Sx0) eqn:us; [discriminate|].
+  destruct (negb (source_ok q E Sx0) || unbased q E Sx0) eqn:us; [discriminate|].
+  apply orb_false_iff in us as [us nu]. apply negb_false_iff in us.
   destruct (at_base q E T0) as [[B0|]|] eqn:abt; try discriminate.
   destruct (op_base q E ia0) as [[[[S1 T1] B1] ab0]|] eqn:oa; [|discriminate].
   destruct (op_base q E ib0) as [[[[S2 T2] B2] bb0]|] eqn:ob; [|discriminate].
@@ -451,7 +506,7 @@ Proof.
   destruct (after_base q E Sx (var k) B (var d)) as [ia| | |]; try reflexivity.
   destruct (before_base q E Sx B db) as [ib| | |] eqn:eb; try reflexivity.
   destruct (lookup E (S (S d))) as [[|? ? ?]|]; try reflexivity.
-  destruct (uses_from q Sx); [reflexivity|]. rewrite (op_base_low E q ib (low ib eq_refl)).
+  destruct (negb (source_ok q E Sx) || unbased q E Sx); [reflexivity|]. rewrite (op_base_low E q ib (low ib eq_refl)).
   destruct (at_base q E B) as [[|]|]; [destruct (op_base q E ia) as [[[[? ?] ?] ?]|]|..]; reflexivity.
 Qed.
 
@@ -460,25 +515,26 @@ Lemma u_cell_base e : cell_companion_ok eqk q E ms e = true ->
   cell_base q (uctx E) e = Some (utm Sx, var k, var b, ia, ib, utm ab, utm bb, utm beta).
 Proof.
   intros cok Sx0 k0 b0 ia0 ib0 ab0 bb0 beta0 cb0.
-  destruct (cell_parts e cok) as (Sx & k & b & ia & ib & ab & bb & beta & cb & qe & fe & us & fc & abk & _ & _ & ca & cbb & (S1 & T1 & B1 & oa) & (S2 & T2 & B2 & ob)).
+  destruct (cell_parts e cok) as (Sx & k & b & ia & ib & ab & bb & beta & cb & qe & fe & sok & nu & fc & abk & _ & _ & ca & cbb & (S1 & T1 & B1 & oa) & (S2 & T2 & B2 & ob)).
   rewrite cb in cb0. injection cb0 as e1 e2 e3 e4 e5 e6 e7 e8. subst Sx0 k0 b0 ia0 ib0 ab0 bb0 beta0.
   destruct (companion_parts ia ca) as (Sa & ka & Ba & da & oa' & _).
   rewrite oa in oa'. injection oa' as -> -> -> ->.
   destruct (companion_parts ib cbb) as (Sb & kb & Bb & dbb & ob' & _).
   rewrite ob in ob'. injection ob' as -> -> -> ->.
   unfold cell_base. replace (negb (Nat.leb q e)) with false by (symmetry; now apply negb_false_iff, Nat.leb_le).
-  rewrite !u_lookup, fe, fc. cbn [option_map]. rewrite u_cell_companion_ty.
+  rewrite !u_lookup, fe, fc. cbn [option_map]. rewrite (u_cell_companion_ty _ _ _ _ _ _ _ _ _ sok).
   change (uty (arr (arr star Sx (var k)) (var ia) (var ib))) with (arr (arr star (utm Sx) (@var K k)) (@var K ia) (@var K ib)).
-  unfold cell_companion_ty. cbv zeta. rewrite (free_unfold q Sx us), at_base_var, abk.
-  rewrite (u_op_base_companion ia _ _ _ _ ca oa), (u_op_base_companion ib _ _ _ _ cbb ob). reflexivity.
+  unfold cell_companion_ty. cbv zeta. rewrite (u_source_ok q E Sx sok), (u_not_unbased Sx sok nu), at_base_var, abk.
+  rewrite (u_op_base_companion ia _ _ _ _ ca oa), (u_op_base_companion ib _ _ _ _ cbb ob).
+  cbn [orb negb last_arg comp2 composition]. rewrite base_before_cell. reflexivity.
 Qed.
 
 Lemma u_cell_companion_ok e : cell_companion_ok eqk q E ms e = true -> cell_companion_ok eqk q (uctx E) ms e = true.
 Proof.
   intros cok.
-  destruct (cell_parts e cok) as (Sx & k & b & ia & ib & ab & bb & beta & cb & qe & fe & us & fc & abk & free & mk & ca & cbb & _ & _).
+  destruct (cell_parts e cok) as (Sx & k & b & ia & ib & ab & bb & beta & cb & qe & fe & sok & nu & fc & abk & free & mk & ca & cbb & _ & _).
   unfold cell_companion_ok. rewrite (u_cell_base e cok _ _ _ _ _ _ _ _ cb), u_lookup, fc. cbn [option_map].
-  rewrite (u_cell_companion_ty e Sx k (var b)). change (utm (var b)) with (@var K b).
+  rewrite (u_cell_companion_ty e Sx k (var b) _ _ _ _ _ sok). change (utm (var b)) with (@var K b).
   rewrite eqb_ty_refl, mk, (u_companion_ok ia ca), (u_companion_ok ib cbb).
   apply negb_true_iff in free. rewrite (free_unfold q beta free). reflexivity.
 Qed.
@@ -496,17 +552,6 @@ Lemma is_companion_star e Sx T : lookup E e = Some (arr star Sx T) -> is_compani
 Proof.
   intros fe.
   exact (not_companion_star q E ms e Sx T fe).
-Qed.
-Lemma at_base_not_unbased src : source_ok q E src = true -> at_base q E src <> Some None ->
-  at_base q (uctx E) (utm src) <> Some None.
-Proof.
-  intros sok nu. destruct src as [j|D0 A0 r0|k0|k0 ix0 r0].
-  1: { change (utm (var j)) with (@var K j). now rewrite at_base_var. }
-  all: match goal with |- at_base _ _ (utm ?S0) <> _ =>
-         destruct (utm S0) as [j| | |] eqn:us; try discriminate;
-         pose proof (free_var S0 j sok ltac:(discriminate) us) as lt end.
-  all: unfold at_base, sort_at; replace (Nat.leb q j) with false by (symmetry; now apply Nat.leb_gt);
-       cbn [andb]; replace (Nat.ltb j q) with true by (symmetry; now apply Nat.ltb_lt); discriminate.
 Qed.
 Lemma u_unbased t : unbased q E t = true -> unbased q (uctx E) (utm t) = true.
 Proof.
@@ -639,12 +684,12 @@ Proof.
   destruct (is_companion eqk q E ms i) eqn:c.
   { exfalso. destruct i as [|d]; [discriminate|]. cbn [is_companion] in c. apply orb_true_iff in c as [c|c].
     - rewrite (op_comp_no_cell d c) in cb. discriminate.
-    - destruct (cell_parts d c) as (? & ? & ? & ? & ? & ? & ? & ? & _ & _ & _ & _ & fc & _).
+    - destruct (cell_parts d c) as (? & ? & ? & ? & ? & ? & ? & ? & _ & _ & _ & _ & _ & fc & _).
       rewrite fe in fc. unfold cell_companion_ty in fc. discriminate. }
   cbn [orb] in entry. cbv beta iota in entry.
   destruct (at_base q E T0) as [[|]|] eqn:abt; [exact entry| |discriminate].
   exfalso. revert cb0. destruct (lookup E (S i)) as [[|? ? ?]|]; try discriminate.
-  destruct (uses_from q Sx0); discriminate.
+  destruct (negb (source_ok q E Sx0) || unbased q E Sx0); discriminate.
 Qed.
 Lemma cell_base_none i : q <= i -> cell_base q E i = None -> cell_base q (uctx E) i = None.
 Proof.
@@ -669,26 +714,28 @@ Proof.
         1: { subst v0. unfold comp, composition in uv. discriminate. }
         all: subst v0; destruct (Nat.ltb ib q) eqn:l; [now apply Nat.ltb_lt|];
              apply Nat.ltb_ge in l; rewrite (uses_var q db ib uv l) in free; discriminate. }
-      revert cu. destruct C as [|? ? ?]; [discriminate|]. destruct (uses_from q (utm Sx0)); [discriminate|].
+      revert cu. destruct C as [|? ? ?]; [discriminate|]. destruct (negb (source_ok q (uctx E) (utm Sx0)) || unbased q (uctx E) (utm Sx0)); [discriminate|].
       rewrite (op_base_low (uctx E) q ib low).
       destruct (at_base q (uctx E) (utm T0)) as [[|]|]; [destruct (op_base q (uctx E) ia) as [[[[? ?] ?] ?]|]|..]; discriminate.
-    - destruct (cell_parts d c) as (? & ? & ? & ? & ? & ? & ? & ? & _ & _ & _ & _ & fd & _).
+    - destruct (cell_parts d c) as (? & ? & ? & ? & ? & ? & ? & ? & _ & _ & _ & _ & _ & fd & _).
       rewrite fe in fd. unfold cell_companion_ty in fd. discriminate. }
   cbn [orb] in entry. cbv beta iota in entry.
   destruct (at_base q E T0) as [x0|] eqn:abt; [|discriminate].
   destruct (at_base_is_var T0 x0 abt) as [k ->]. change (utm (var k)) with (@var K k) in cu.
   rewrite at_base_var, abt in cu. destruct x0 as [Bt|].
   - destruct (cell_parts i entry) as (? & ? & ? & ? & ? & ? & ? & ? & cb' & _). rewrite cb in cb'. discriminate.
-  - revert cu. destruct C as [|? ? ?]; [discriminate|]. destruct (uses_from q (utm Sx0)); discriminate.
+  - revert cu. destruct C as [|? ? ?]; [discriminate|]. destruct (negb (source_ok q (uctx E) (utm Sx0)) || unbased q (uctx E) (utm Sx0)); discriminate.
 Qed.
 
 Lemma u_cell_base_premises : map (unfold_premise sig defs) (flat_map (fun '(i, m) =>
     match m, cell_base q E i with
-    | inv, Some (Sx, T, B, ia, ib, ab, bb, beta) => [has_tm (take q E) (below q ms) beta (arr (arr star Sx B) ab bb) [inv]]
+    | inv, Some (Sx, T, B, ia, ib, ab, bb, beta) =>
+        [has_tm (take q E) (below q ms) beta (arr (arr star (src_base q E Sx) B) ab bb) [inv]]
     | _, _ => []
     end) ms) = flat_map (fun '(i, m) =>
     match m, cell_base q (uctx E) i with
-    | inv, Some (Sx, T, B, ia, ib, ab, bb, beta) => [has_tm (take q (uctx E)) (below q ms) beta (arr (arr star Sx B) ab bb) [inv]]
+    | inv, Some (Sx, T, B, ia, ib, ab, bb, beta) =>
+        [has_tm (take q (uctx E)) (below q ms) beta (arr (arr star (src_base q (uctx E) Sx) B) ab bb) [inv]]
     | _, _ => []
     end) ms.
 Proof.
@@ -699,10 +746,10 @@ Proof.
   destruct (cell_base q E i) as [x|] eqn:cb.
   2: { now rewrite (cell_base_none i qi cb). }
   pose proof (cell_base_ok i x cb) as cok.
-  destruct (cell_parts i cok) as (Sx & k & b & ia & ib & ab & bb & beta & cb' & _).
+  destruct (cell_parts i cok) as (Sx & k & b & ia & ib & ab & bb & beta & cb' & _ & _ & sok & _).
   rewrite cb in cb'. injection cb' as ->.
   rewrite (u_cell_base i cok _ _ _ _ _ _ _ _ cb).
-  cbn [map unfold_premise]. rewrite u_take, !u_arr_ty. reflexivity.
+  cbn [map unfold_premise]. rewrite u_take, !u_arr_ty, (u_src_base Sx sok). reflexivity.
 Qed.
 
 Lemma u_base_premises : marks_ok q E ms = true ->

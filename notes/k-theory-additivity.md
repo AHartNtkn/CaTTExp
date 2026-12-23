@@ -8,7 +8,7 @@
 2. For C with finite limits, |Span(Ar C)| ≃ |Span(C)| × |Span(C)|, by source and target (§2).
 3. So for a stable C, with K(C) := Ω|Span(C)|, **additivity holds**: K(F) ≡ K(F′) + K(F″) for a cofibre sequence F′ → F → F″ of exact functors. And K(B) ≃ K(A) × K(C) for a split sequence A → B → C (§3).
 4. **Localisation holds:** for a Verdier sequence A → B → C of stable categories, K(A) → K(B) → K(C) is a fibre sequence (§4, read; the repair A-1 it asked for is in step 5 of Theorem 1b, read).
-5. **Waldhausen categories:** additivity holds, and an exact functor A → B gives a fibre sequence with a third term made from chains (§4a, **unread**). *Unknown:* the third term for a class of weak equivalences.
+5. **Waldhausen categories:** additivity holds, and an exact functor A → B gives a fibre sequence with a third term made from chains (§4a, **unread**). The fibration theorem for weak equivalences with cylinders holds too.
 
 *Correction.* `filtered-colimits-finality-lax-adjoints.md` §6 planned to work with simplicial groupoids. That is not needed: Span(C) is an object, by [`objects-from-homs.md`](objects-from-homs.md) with the repair in §2.2 of `reviews/objects-from-homs-check-2026-12-23.md`. Here Span(C) is its (∞,1)-core, so the homs are groupoids: a map x → y is an object with maps x ← w → y.
 
@@ -168,7 +168,7 @@ Now take B := A, so that C = 0 and |Span(0)| = ⊤. Then (1) says that **|Span(A
    **|q| : |G_a| → |S_•C| is an equivalence, for every a.**
 4. *Gluing.* S_•C is the colimit of the Δ[m] over its simplices a, and colimits are universal. So S_•E(C) is the colimit of the G_a, and S_•C × S_•C that of the Δ[m] × S_•C. Realisation preserves colimits and finite products. As |Δ[m]| ≃ ⊤, the map |G_a| → |Δ[m] × S_•C| ≃ |S_•C| is |q|, which is an equivalence by 3. So the map of colimits is an equivalence. ∎
 
-*What is not used:* Theorem B, Span, limits in C, or that C is stable. So for a stable C this is a second proof of additivity, given that |S_•C| and |Span(C)| agree (below).
+*What is not used:* Theorem B, Span, limits in C, or that C is stable. So for a stable C this is a second proof of additivity, as |S_•C| and |Span(C)| agree (Proposition 14).
 
 *In terms of families* step 4 says this. Let T be the object of the (a, θ, e) as in 1, over all m and n. For fixed e the pairs (a, θ) with θ\*a ≅ s(e) have an initial one, (s(e), 1). So |T| ≃ |S_•E(C)|, by Quillen's Theorem A. For fixed a the realisation in n is |G_a|. That realisation preserves products is that Δᵒᵖ is sifted, for which see Lemma 7 for the same argument with the diagonal.
 
@@ -190,9 +190,25 @@ Now take B := A, so that C = 0 and |Span(0)| = ⊤. Then (1) says that **|Span(A
 
 *Literature.* Additivity for Waldhausen categories is a theorem of Waldhausen, and the short simplicial proof is due to McCarthy. I wrote steps 2 and 3 from memory of the idea of a push-out homotopy, not from a source. Theorem 12 is Waldhausen's sequence for an exact functor.
 
-**What is left.** Owner: "Check the strict inner interchange proof", ledger S125.
-1. To identify the third term of Theorem 12 when a second class of weak equivalences is given (Waldhausen's fibration theorem). This needs that a weak equivalence can be replaced by a cofibration.
-2. |S_•C| ≃ |Span(C)| for a stable C, by the subdivision [n] ↦ [n]ᵒᵖ ⋆ [n]. No statement here uses both forms.
+**Weak equivalences.** Let W be a class of arrows of C that contains the equivalences, is closed under composition, and such that
+- a cofibration is in W iff its quotient is in the full sub-category A := C^W of the c with 0 → c in W;
+- there are cylinders: an exact functor T : Ar C → C with natural arrows x ↣ T(f) ↢ y and T(f) → y, for f : x → y, which compose to f and to 1_y. If f is in W, then x ↣ T(f) and y ↣ T(f) are in W. If x ↣ x′ is a cofibration in W over y, so is T(x → y) → T(x′ → y).
+
+Let W_n S_m C be the chains of n arrows of S_m C that are in W at each place.
+
+> **Theorem 13 (fibration theorem).** |S_•A| → |S_•C| → |W_•S_•C| is a fibre sequence.
+
+*Proof.* By Theorem 12 for A ⊂ C it is enough to compare the third terms. S_n(A ⊂ C) consists of the chains b₀ ↣ … ↣ b_n in C with quotients in A, which are the chains of cofibrations in W. So S_m S_n(A ⊂ C) consists of the chains of n arrows of D := S_m C that are cofibrations and in W. Let D_{cW} ⊂ D_W be the categories with these arrows, and with all arrows in W. The claim is that |D_{cW}| → |D_W| is an equivalence, for each m. By Quillen's Theorem A (Corollary 9 of `literature-rows-written-out.md`, the other variance) it is enough that the category of the x → y in W, with the arrows of D_{cW} over y, has |–| ≃ ⊤, for each y in D. T acts on S_m C place by place, as it is exact. The arrows x ↣ T(x → y) ↢ y are over y and in D_{cW}, and natural. So the identity functor is joined to the functor T and T to the constant functor at y = y. Natural arrows are paths after |–|, so |–| ≃ ⊤. ∎
+
+*For ordinary Waldhausen categories*, where S_n C has weak equivalences that are not invertible, this is Waldhausen's form: his K(C, W) is Ω|W_•S_•C|. That |W_•S_•C| is |S_•(C[W⁻¹])| is a separate statement. For stable C it is Lemma 9.
+
+> **Proposition 14 (the two constructions agree).** For a stable C, |S_•C| ≃ |Span(C)|.
+
+*Proof.*
+1. For every simplicial groupoid X let X^e_n be X at [n]ᵒᵖ ⋆ [n]. The map X^e → X from [n] ⊂ [n]ᵒᵖ ⋆ [n] is an equivalence after |–|. Both sides preserve colimits in X, so take X = Δ[m]. Then X^e is the nerve of the poset of the pairs i ≤ j in [m], and this has the extreme element (0, m). So both sides are ⊤.
+2. Write n′ < … < 0′ < 0 < … < n for [n]ᵒᵖ ⋆ [n]. For a in S_{2n+1} C put x_{ij} := a_{j′i} for i ≤ j. For n = 1 this is the span a_{0′0} ← a_{1′0} → a_{1′1}. In general it is a chain of n spans with its composites, since the squares of a are bicartesian. This is natural in n. It is an equivalence, since a is determined by its first row, which can be read off from x: a_{n′i} = x_{in}, and a_{n′j′} is the fibre of x_{0n} → x_{0j}. So (S_•C)^e is the nerve of Span(C), whose realisation is |Span(C)|. ∎
+
+**What is left.** Nothing in this row, but the readings.
 
 ## 5. To be read
 
@@ -202,4 +218,4 @@ Now take B := A, so that C = 0 and |Span(0)| = ⊤. Then (1) says that **|Span(A
 
 1 to 3 are read. §1a and §4 are read too (`reviews/k-theory-span-families-and-localisation-reading-2026-12-23.md`), with repairs A-1 to A-4. The repairs are made. Step 5 of Theorem 1b is read again and holds (`reviews/mates-with-modifications-and-span-fibres-check-2026-12-23.md`).
 
-§4a is **unread**: first Theorem 10, steps 2 and 3, then step 4.
+§4a is **unread**: first Theorem 10, steps 2 and 3, then step 4, then Theorem 13.

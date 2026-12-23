@@ -328,7 +328,8 @@ Proof. vm_compute. reflexivity. Qed.
 (* A first signature with a base: the disks D of spec §6 without their cell c, over
    Γ = (P, N, zero : P → N, suc : N → N): μ(X; p : X → N; a : P → X; s, t : N → X)
    with base (N; 1; zero; suc, suc). The cell c : p ; s ⇒ p ; t needs the entry of !
-   at c, a cell of type ≡ between 2-cells, and entries of dimension 3 are not in yet. *)
+   at c, a cell of type ≡ between 2-cells whose ends are the coherences mv(…) and
+   S(!) ◃ c_t, not entries; cells between cells are in only with entries as ends. *)
 Definition Gd := ctx [star; star; ar 0 1; ar 1 1].
 Definition Ed := ctx [star; star; ar 0 1; ar 1 1; star; ar 4 1; ar 0 4; ar 1 4; ar 1 4].
 Definition one1 := one (var 1).

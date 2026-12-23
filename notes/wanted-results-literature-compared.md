@@ -7,8 +7,8 @@
 | Verdict on the 183 rows | Number |
 |---|---|
 | on the first list, or a rule | 49 |
-| new, derivable (sketch; the 94 first ones are read as sketches, `reviews/literature-rows-check-2026-12-23.md`) | 102 |
-| new, unknown | 13 |
+| new, derivable (sketch; the 94 first ones are read as sketches, `reviews/literature-rows-check-2026-12-23.md`) | 103 |
+| new, unknown | 12 |
 | new, not derivable | 1 (F11) |
 | needs a universe | 13 |
 | outside the language | 5 |
@@ -266,7 +266,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | D6 | A lax colimit is computed from the fibration by inverting cocartesian arrows | on the list | The Grothendieck construction and the marked colimit |
 | D7 | Four variances of fibration over a 2-category, with arrows and 2-cells lifted in independent directions | derivable | All four are definitions: cocartesian or cartesian, with the comma's cylinder on either side of ⊗. Since 2026-12-23 the sheet states (effective) for both sides, and the sign is derived on each (`descent-four-variances.md`, `descent-two-sides-judged.md`) |
 | D8 | A lax transformation has an adjoint exactly when its components do and the mates are invertible | derivable | `filtered-colimits-finality-lax-adjoints.md` §3, for a 2-category as target. A pseudo transformation into any object has the adjoint if its components do |
-| D9 | Lax transformations of right adjoints ≃ oplax transformations of left adjoints | **unknown** | The sketch was C1 for lax cells, which fails. Into a 2-category the mates of single squares agree. Missing is one map between the object of lax squares of right adjoints and that of oplax squares of left adjoints. D8 is proved without it |
+| D9 | Lax transformations of right adjoints ≃ oplax transformations of left adjoints | derivable | `filtered-colimits-finality-lax-adjoints.md` §3.1 (unread), for a 2-category as target: one object maps to both kinds of square, and both maps are equivalences. C1 for lax cells is not used |
 | D10 | Functor categories with lax transformations are closed under Gray tensor: Fun(A⊗B,C) ≃ Fun(A,Fun(B,C)^lax), up to the lax/oplax convention | on the list | The function objects of ⊗. That lax and pseudo agree when C is an (∞,1)-category: §2.2 |
 | D11 | The Gray tensor product on ω-categories is associative and biclosed | on the list | The rule for multimaps |
 | D12 | Join and slices of ω-categories; the slice as a Gray functor | derivable | The join is the first X with A → X, B → X and a multimap (A, I, B ▸ X) with the given ends, and slices are limits. *Corrected:* the arrow stands between A and B, not after them. Associativity of the join and the Gray functor of slices are unknown |
@@ -411,5 +411,5 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | E. Exponentiable functors: **done** for (∞,1)-categories (S126). Left: a base with directed 2-cells | B30 | "Make the kernel uniform in CaTT style" |
 | F. The lax functor classifier: **written out**, §3 there: coherent associativity into any target, directed associativity for each n. Left: all n at once | D1, D2, D3 | this thread |
 | G. Descent for the two variances that the exchange of the sides of ⊗ does not give | D7, J10 | "Settle the kernel mark judgment" |
-| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, read), and B26, D5, D8, E11, E15 (`filtered-colimits-finality-lax-adjoints.md`, read). Left: B33, D9, D34, E14, E22, H3, with the missing step of each in §6 of the second note | those rows | "Check the strict inner interchange proof" |
+| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, read), and B26, D5, D8, E11, E15 (`filtered-colimits-finality-lax-adjoints.md`, read). D9 is done too (§3.1 there, unread). Left: B33, D34, E14, E22, H3, with the missing step of each in §6 of the second note | those rows | "Check the strict inner interchange proof" |
 | I. Whitehead's theorem without truncation: **not derivable**, by a model (`whitehead-and-cells.md`, unread) | F11 | "Check the strict inner interchange proof" |

@@ -344,7 +344,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | Rules | Rocq | Native |
 |---|---|---|
 | §§1–2: syntax, (coh) | yes | yes |
-| §4: refl, (ind), (path) | no: the closure facts of §11 are checked over an abstract interface (`rocq/Design/InvertibleCells.v`) | no |
+| §4: refl, (ind), (path) | in the new kernel `rocq/Core/`, without the other formers yet; (path) at inverse data and at coherences | no |
 | §4: object data | no | no |
 | §5: opaque definitions | yes | yes |
 | §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |

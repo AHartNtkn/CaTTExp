@@ -388,7 +388,7 @@ So s(m(a₁, …, aₙ)) reduces, without the inverse data l, by:
 1. the β of the recursor of ⊗ at m;
 2. the residual β, only when there are side inputs to curry away (at (D¹, D¹) with no sides it does not occur, §7.6.1);
 3. at each aᵢ, the β of (shape) at the generator, which by induction on dim aᵢ is the (arrow) β at i;
-4. the transports.
+4. coherence letters from the padding of proof notes §2 (operations, from (D², D¹) on, §7.6.2), and (coh′) transports, which enter only through the collapse of §4 there, from (D¹, D²) on.
 
 The value is e_a⃗, together with the coherence letters of the padding (E2).
 
@@ -455,6 +455,45 @@ The witness is the composite of the cells of steps 1–4. Each is a kernel cell,
 **What the check shows.**
 - At (D¹, D¹) the inverse needs only the three β rules of (arrow) and the β of the recursor of ⊗. The earlier clause (the one that used l) is not needed.
 - The step-by-step check of the outline is complete for this case. For larger cases, the pad/top transports of proof notes §2 enter at (shape) at j ≥ 2. The disk induction of §4 there adds one such transport for each shifted generator, "in dimension order". These are (coh′) instances over the subglobe, whose value at closed arguments is the value of the operation at the padded ends (§2.3, general form), followed by the coherence. Their termination is by dimension. *These have not been run by hand.* The next case to run is (D², D¹), the first with a transport, then (D¹, D²) through the collapse.
+
+#### 7.6.2 The next case: (D², D¹), with the derived (shape) at 2
+
+*Run by hand at the top letter, from proof notes §§2–4. Argued.*
+
+**The objects.**
+- B₂ := ⟦D²⟧, with generic globe η₂ : η₂⁻ ⇒ η₂⁺ between 1-cells of 0 → 1.
+- T := B₂ ⊗ I = μ(X, m : (B₂, I ▸ X)).
+- Q := ⟦Q₂⟧, the cylinder D² ⊗ D¹. Its top generator e := η₂ ⊗ i is a 3-cell.
+- T₁ := I ⊗ I, with pairing m₁. This is the T of §7.6.1, now used with one side input.
+
+**The body.** d := rec_T(σ), where σ : (B₂, I ▸ Q) is built in three steps.
+1. *R₂ inverted.* (arrow) at j = 2, with X⃗ and Y⃗ empty, gives α := [p, q, r] : s → t. This is a 2-cell between multimaps (I ▸ Q). Its ends s, t are 1-cells built by (arrow) at j = 1 from Q's cells, and r := e.
+2. *S₂ inverted, in the gap before I.* This is the derived (shape) at 2, proof notes §3. Its inverse is x ↦ u*(E₁⁻¹(pad x)), with:
+   - **pad** (proof notes §2, j = 1): it turns the 2-cell x = α into a labelling of the cylinder D¹ ⊗ D¹ in M := M(–, I; Q). End 0 gets the source point x⁻₀ and an identity. End 1 gets x⁺₀ and an identity. The edges 0⊗i and 1⊗i get the two 1-cells x⁻₁ and x⁺₁. The square i⊗i gets the **operation** Op(α) : x⁻₁ ; 1 → 1 ; x⁺₁, whose value is α. top(pad x) ≡ x is a coherence (the units cancel).
+   - **E₁⁻¹, with the side input I on the right.** This is the body of §7.6.1, valued in multimaps with one more input: rec_{T₁} of [[…], […], [p_y, q_y, r_y]], with y := pad α and r_y := Op(α). The side input is handled by "structures in multimaps" (sheet §11): curry I away into the residual Q/I, take rec_{T₁}, and evaluate. **So the residual β occurs here**, as §7.6 says it does when there are side inputs.
+   - **u : B₂ → T₁**, which classifies top(E⁰(1_{T₁})) by the first property of B₂. So u(η₂) is the top label m₁(i, i), with faces m₁(0,i) ; m₁(i,1) and m₁(i,0) ; m₁(1,i).
+3. *Plug m inverted.* rec_T, as before.
+
+**Evaluation at the top letter m(η₂, i).**
+
+| Step | Cell | Kind |
+|---|---|---|
+| 1 | d ◃ m(η₂, i) ≡ σ at (η₂, i) | β of rec_T |
+| 2 | σ at (η₂, i) ≡ E₁⁻¹(pad α) at (u(η₂), i) | definition of u*, plugging |
+| 3 | u(η₂) ≡ m₁(i, i) | β of rec_{B₂} at η₂, then the top comparison, a coherence |
+| 4 | E₁⁻¹(pad α) at (m₁(i,i), i) ≡ the residual evaluation of rec_{T₁}(…) at m₁(i,i), applied to i | residual β, rec_{T₁} β |
+| 5 | … ≡ r_y at i = Op(α) with i plugged | (arrow) β at j = 0 and j = 1, as in §7.6.1, with a congruence for the side slot |
+| 6 | Op(α) at i ≡ κ(α[i]) | the operation's general form (§2.3): its value is α with units padded, so κ is a unit coherence |
+| 7 | α[i] ≡ r = e | (arrow) β at j = 2 |
+
+**Value:** κ(e), the generator e = η₂ ⊗ i with unit coherence letters from the padding (E2). The SC letters for total cell versus iterated plugging enter at steps 2 and 5, as in §7.6.1. Every cell is a kernel cell. The letters on the boundary (η₂⁻ ⊗ i and the others) go the same way through u's face comparisons. They lie one dimension lower, so they are the computation of §7.6.1 with a side input.
+
+**What this case shows, against the outline of §7.6.**
+- *The padding is an operation, not a transport.* It enters as Op(α) and as the coherence top(pad x) ≡ x. Its value is read by the general form of a coherence (§2.3). So at (D², D¹) the evaluator meets coherence letters, the residual β, three recursors (T, T₁, B₂) and (arrow) at j = 0, 1, 2. It meets no (coh′) transport.
+- *(coh′) transports enter only through the collapse* of proof notes §4, for (k, j + 1) with j ≥ 1. That is where padded ends are replaced by unpadded ones, "invertible by transport, in dimension order". So the first case that has them is (D¹, D²), which is obtained from (D², D¹) by collapsing. The outline's fourth kind of step is corrected to say this.
+- *Termination.* The recursion follows the derivation. (shape) at j calls E at j − 1, and (tensor) at (k, j + 1) calls (k + j, 1). Both go down in j, and the letters are evaluated by the measure of §7.2.
+
+**Left:** (D¹, D²), the first case with a transport through the collapse. Owner: CCB.
 
 **Arrows into a limit** are derived from (shape) and the residuals (sheet §11). So after unfolding they reach the clauses above. The row of §7.2 for r_k of a limit value is the value of that derived term.
 
@@ -609,5 +648,5 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 | Evaluate p⟨h⟩ of (nat) by contraction, with T(h) by the recursion tmap on T (K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`) | §7.7, read (`reviews/canonicity-tmap-check-2026-12-23.md`), T1–T6 written in; implementation with the structure formers, CCB |
 | Evaluate p⦃h⦄ of (unit) by contraction | §7.8, read (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`), V-1 to V-3 written in; a look at the new clause 3, "Settle the kernel mark judgment"; implementation with the structure formers, CCB |
 | Bring the algorithm to S122–S124 | done: §6.00 (descent as (effective)), §7.6 ((arrow), derived (tensor)), §7.7 (one table of places, X.N, carriers over an object), §3 and E4 (Core as a last structure); argued, unread |
-| The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | (D¹, D¹) run by hand to the end in §7.6.1; next (D², D¹), the first case with a pad/top transport, then (D¹, D²), CCB |
+| The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | (D¹, D¹) run by hand to the end in §7.6.1; (D², D¹) run at the top letter in §7.6.2: the padding is an operation, not a transport; next (D¹, D²), the first case with a (coh′) transport through the collapse, CCB |
 | Transport along c in the glued G_→(h) is h, the cocartesian step (§6.00) | done: it is (glue-tr), sheet §11 (`reviews/canonicity-algorithm-6-00-check-2026-12-23.md`) |

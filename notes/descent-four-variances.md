@@ -88,6 +88,8 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 | V-2: the source X.N at both sides (§6) | this thread: stated in §6; the sheet change goes with the decision below |
 | Decide whether descent, and with it the source X.N and (ext), are stated for both w | "Make the kernel uniform in CaTT style" |
 | A derivation of (effective) at w = ▷ from the kernel, or a separating model (§4) | this thread, still open. No route is known |
+| A reading of §7 (V-3, V-5) | this thread asks the coordinator for a reader |
+| The mirror of the coherence rule | "Find what was smuggled into the kernel" |
 
 ## 6. After the reading: the source X.N, and the separating model again
 
@@ -100,3 +102,25 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 - Any model with an anti-monoidal involution, an equivalence C ≃ C^M, satisfies both sides. Ω-categories with the Gray tensor have one, co. So do n-categories, (∞,n)-categories and groupoids with the restricted tensor, since co preserves each of those classes.
 - So a separating C has to be built from a tensor with no such involution: for example a reflective subcategory of ω-categories closed under A ↦ A ⊗ ⟦D¹⟧ and not under A ↦ ⟦D¹⟧ ⊗ A, or a skew-monoidal variant of the Gray tensor. For such a C one would still have to check every rule of K, and the residuals on both sides and the pasting rule in every gap are strong constraints. I have not found one that passes.
 - This is a question about the kernel's own rules, so it cannot be posed to an outside researcher without stating the whole kernel. It stays here, owned by this thread.
+
+## 7. The mirror of (cells), (img), `grpd_k` and `trunc n` (V-3, V-5)
+
+*At the coordinator's request, after the second reading (V-3 to V-5). Argument level, unread.* These four have one-sided definitions in their types: the disks D are built with a cell after the object, and Img and `grpd_k` use the cotensor at ◁. Their mirror images follow from the present forms and Lemma 3 of `literature-rows-written-out.md` §1. No new rule is needed.
+
+**V-3a. The mirror disks are the disks.** Let D^M be D with its cell c in the gap before the object, so that D^M_{n+1} is ⟦D¹⟧ ⊗ D^M_n with ⟦D¹⟧ ⊗ ∂D^M_n collapsed.
+1. *A map.* Lemma 3 says that D_{n+1} is the quotient of ⟦D¹⟧ ⊗ D_n by the same collapse, by a map of families over ℕ. So D with that map is a structure of the mirror signature, and the first structure D^M has a morphism r : D^M → D over ℕ. It is the identity at 0 and keeps a, s, t.
+2. *It is invertible at every n.* The locus over ℕ where r is invertible is a monic family. It contains 0. If it contains n, it contains n + 1, because r at n + 1 is the quotient of ⟦D¹⟧ ⊗ (r at n) followed by the map of Lemma 3, and both are invertible. ℕ is the first object with 0 and suc, so the locus is all of ℕ.
+3. Since r keeps s and t, it keeps the boundaries ∂D. So r is an equivalence of the families of disks with their boundaries.
+
+**V-3b. (cells) at ▷.** Cell^M(X) := Core([D^M, X]) is equivalent to Cell(X) by restriction along r, naturally in X. So "Inv(Cell^M(f)) ⟹ Inv(f)", the mirror of (cells), is (cells) after this equivalence.
+
+**V-3c. (img) at ▷.** Img uses the cotensor at ◁ to say that X → L is fully faithful. At ▷ the comparison is the one for the cotensor at ▷.
+1. *The two hom objects have the same cells.* A k-cell of the hom at ◁ from x to y is a map out of ⟦D¹⟧-after-D_k with its two ends collapsed to x and y. That is a (k+1)-cell of X, by the definition of D. At ▷ it is a map out of ⟦D¹⟧-before-D_k with the same collapse. That is again a (k+1)-cell of X, by Lemma 3. With parameters, over X × X, this gives Cell(Hom^◁) ≃ Cell(Hom^▷), compatible with the maps to L's homs.
+2. *Full faithfulness is the same at both sides.* By (cells), the comparison at ◁ is invertible iff it is on Cell, and by step 1 that holds iff the comparison at ▷ is invertible on Cell. By (cells) again, that holds iff it is invertible.
+3. So the two signatures of Img have the same structures, since their extra data are properties that coincide by step 2. Their first objects agree: Img^M(g) ≃ Img(g) over L. The mirror of (img) is (img) after this equivalence.
+
+**V-5. The one-sided forms of `grpd_k` and `trunc n` agree.**
+- *`grpd_k`* is Inv(ev_k), for the universal level-k cell. At ▷ the universal level-k cell is a map out of the mirror disk. By V-3a it is the same cell of X, since r is the identity on the boundary. Whether a cell is invertible does not depend on the side: inverse data are cells of type ≡, and these stand in no gap. So the two data are equivalent. For k = 1 this is the groupoid case that `groupoid-on-the-right.md` already treats.
+- *`trunc n`* is about δ_n : C_mC → P_{n+2}(C), and both are built from the disks and their boundaries. By V-3a, replacing D by D^M gives equivalent objects and the same δ_n. So the two forms of the datum are equivalent.
+
+**What is left of closure under M.** With §§3 and 6, V-3 and V-5, every clause of the sheet has its mirror as a rule or a derived one, except one step that has not been re-derived. That step is the coherence rule: its interchanger has one direction, and closure needs SC to order the factors by gap, so that the mirrored interchanger is the oplax one for cells in the first gap. "Find what was smuggled into the kernel" is checking it.

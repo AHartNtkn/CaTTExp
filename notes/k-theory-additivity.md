@@ -1,6 +1,6 @@
 # Additivity in K-theory, from Quillen's Theorem B
 
-*2026-12-23, ledger S125 item H, row B33. By "Check the strict inner interchange proof". Argument level, **unread**. All categories are (∞,1)-categories, and "fibration" for a functor of these means the usual notion.*
+*2026-12-23, ledger S125 item H, row B33. By "Check the strict inner interchange proof". Argument level, **read** (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`): it holds, given that Span(F) exists for functors F. That was missing, and §5 of the review has a repair, which is unread (K-1). All categories are (∞,1)-categories, and "fibration" for a functor of these means the usual notion.*
 
 ## 0. Outcome
 

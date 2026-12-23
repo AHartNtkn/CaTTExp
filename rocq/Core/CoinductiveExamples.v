@@ -23,10 +23,10 @@ Example corec_typed : checks Es corec (arr star (var 1) StrE) = true.
 Proof. vm_compute. reflexivity. Qed.
 Definition headE := hd s_gen false 1 2 Es (subs [var 0]).
 Definition tailE := hd s_gen false 1 3 Es (subs [var 0]).
-Example corec_head : checks Es (hd s_lift_cell false 1 2 Es (ids 4))
+Example corec_head : checks Es (usual false 1 2 (sig Es))
   (eqv (ar 1 0) (var 2) (comp (var 1) StrE corec (var 0) headE)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example corec_tail : checks Es (hd s_lift_cell false 1 3 Es (ids 4))
+Example corec_tail : checks Es (usual false 1 3 (sig Es))
   (eqv (arr star (var 1) StrE) (comp (var 1) (var 1) (var 3) StrE corec) (comp (var 1) StrE corec StrE tailE)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit): the corecursor at the universal coalgebra is the identity *)

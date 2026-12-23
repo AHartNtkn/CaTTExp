@@ -140,3 +140,40 @@ Proof. vm_compute. reflexivity. Qed.
 (* Not with c's input kept: (x, y ▸ z) is not what the tree pastes to *)
 Example nullary_slot_kept_refused : accepts cl (c_ cl (hom [0; 1] 2)) (hom [0; 1] 2) = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(* Higher cells at one vertex ([vertex_case]). x y z w = 0 … 3, f f' : (x, y ▸ z) (4, 5),
+   α β : f ⇒ f' (6, 7), Γ : α ⇛ β (8), g : (w ▸ x) (9): Γ whiskered by g, between the
+   whiskerings of α and β, which are themselves coherences of the tree W above *)
+Definition H : Ctx K := extend (extend (extend (extend (extend (extend (stars 4) (hom [0; 1] 2)) (hom [0; 1] 2))
+  (arr (hom [0; 1] 2) (var 4) (var 5))) (arr (hom [0; 1] 2) (var 4) (var 5)))
+  (arr (arr (hom [0; 1] 2) (var 4) (var 5)) (var 6) (var 7))) (hom [3] 0).
+Definition wh (a : nat) := cs W whisker [var 0; var 1; var 2; var 3; var 4; var 5; var a; var 9].
+Definition fg_ty : Ty K := arr (hom [3; 1] 2) (in_left 0 1 2 3 (var 4) (var 9)) (in_left 0 1 2 3 (var 5) (var 9)).
+Definition hwhisker : Ty K := arr fg_ty (wh 6) (wh 7).
+Example cell3_whisker_control : ty_ok H hwhisker = true.
+Proof. vm_compute. reflexivity. Qed.
+Example cell3_whisker : accepts H (c_ H hwhisker) hwhisker = true.
+Proof. vm_compute. reflexivity. Qed.
+(* not backwards *)
+Definition hback : Ty K := arr fg_ty (wh 7) (wh 6).
+Example cell3_back_control : ty_ok H hback = true.
+Proof. vm_compute. reflexivity. Qed.
+Example cell3_back_refused : accepts H (c_ H hback) hback = false.
+Proof. vm_compute. reflexivity. Qed.
+(* Γ unused: α ⇛ α *)
+Definition hloop : Ty K := arr fg_ty (wh 6) (wh 6).
+Example cell3_unused_refused : accepts H (c_ H hloop) hloop = false.
+Proof. vm_compute. reflexivity. Qed.
+(* the type of Γ as ≡ is a different cell: Γ : α ⇛ β does not give α ≡ β *)
+Definition heqv : Ty K := eqv fg_ty (wh 6) (wh 7).
+Example cell3_eqv_refused : accepts H (c_ H heqv) heqv = false.
+Proof. vm_compute. reflexivity. Qed.
+(* A cell at each of two vertices, α : f ⇒ f' and γ : g ⇒ g', is not one vertex: refused (the interchanger, not yet) *)
+Definition TwoV : Ctx K := extend (extend (extend (extend (extend (stars 4) (hom [0; 1] 2)) (hom [0; 1] 2))
+  (arr (hom [0; 1] 2) (var 4) (var 5))) (hom [3] 0)) (hom [3] 0).
+Definition TwoV' : Ctx K := extend TwoV (arr (hom [3] 0) (var 7) (var 8)).
+Definition both : Ty K := arr (hom [3; 1] 2) (in_left 0 1 2 3 (var 4) (var 7)) (in_left 0 1 2 3 (var 5) (var 8)).
+Example two_vertices_control : ty_ok TwoV' both = true.
+Proof. vm_compute. reflexivity. Qed.
+Example two_vertices_refused : accepts TwoV' (c_ TwoV' both) both = false.
+Proof. vm_compute. reflexivity. Qed.

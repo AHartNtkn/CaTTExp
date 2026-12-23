@@ -196,6 +196,8 @@ Core/ContractComplete.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/ShapeInputs.v
+Core/ConeLists.v
+Core/ConeListsExamples.v
 Core/MultimapStructures.v
 Core/MultimapStructuresExamples.v
 Core/Cones.v
@@ -225,10 +227,10 @@ Core/Desc.v
 Core/DescExamples.v
 Core/CircleExamples.v
 Core/ConeCells.v
+Core/StructuresGrpd.v
 Core/Kernel.v
 Core/KernelCells.v
 Core/KernelPlanarExamples.v
-Core/StructuresGrpd.v
 Core/StructuresGrpdExamples.v
 Core/ConeCellsExamples.v
 Core/PlanarRule.v

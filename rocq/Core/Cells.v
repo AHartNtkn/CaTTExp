@@ -49,6 +49,11 @@ Proof.
   induction G as [|G IH B]; cbn; [discriminate|]. intros h. apply andb_true_iff in h as [h b].
   destruct (Nat.eqb x (len G)); [now intros [= <-]|auto].
 Qed.
+(* Low gaps at the chosen cells of type ≡ only: the cells that a contraction puts refl at *)
+Definition low_at (chosen : nat -> bool) (D : Ctx K) : Prop :=
+  forall c B a b, chosen c = true -> lookup D c = Some (eqv B a b) -> low_gaps B = true.
+Lemma low_ctx_at chosen D : low_ctx D = true -> low_at chosen D.
+Proof. intros h c B a b _ e. exact (low_lookup D c _ h e). Qed.
 Lemma last_ctx_low G : last_ctx G = true -> low_ctx G = true.
 Proof. induction G as [|G IH B]; cbn; [reflexivity|]. intros h. apply andb_true_iff in h as [h b]. now rewrite IH, last_low. Qed.
 Lemma last_subst A s : last_gaps (subst_ty A s) = last_gaps A.

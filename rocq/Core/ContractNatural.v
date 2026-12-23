@@ -219,17 +219,18 @@ Proof.
 Qed.
 Lemma take_len r chosen (D : Ctx K) s c s' : take r chosen D s c = Some s' -> sub_len s' = sub_len s.
 Proof. intros t. apply take_parts in t as (B & a & b & y & u & _ & _ & _ & _ & ->). apply compose_len. Qed.
-Lemma reduce_map chosen D fuel : (forall c, good (entry D c)) -> forall s s', sub_len s = len D -> reduce (refl_ cell) chosen fuel D s = Some s' -> all_fine s' ->
+Lemma reduce_map chosen D fuel : (forall c B a b, chosen c = true -> lookup D c = Some (eqv B a b) -> good (eqv B a b)) -> forall s s', sub_len s = len D -> reduce (refl_ cell) chosen fuel D s = Some s' -> all_fine s' ->
   all_fine s /\ reduce (refl_ cell) chosen fuel (map_ctx m D) (map_sub m s) = Some (map_sub m s').
 Proof.
   intros gD. induction fuel as [|fuel IH]; intros s s' L; cbn [reduce]; rewrite next_map; pose proof (next_ok chosen D s) as nx; destruct (next chosen D s) as [c|]; try discriminate; try (intros [= <-] f; now split).
   destruct (take _ _ _ _ _) as [s1|] eqn:t; [|discriminate]. intros h f. destruct (IH s1 s' ltac:(now rewrite (take_len _ _ _ _ _ _ t)) h f) as [f1 h1]. split.
   - pose proof t as t'. apply take_parts in t' as (B & a & b & y & u & _ & _ & _ & _ & ->). exact (all_fine_before _ _ f1).
-  - destruct nx as [lc [gc _]]. apply to_go_ok in gc as [_ [sc _]]. now rewrite (take_map chosen D s c s1 (gD c) L lc sc t f1).
+  - destruct nx as [lc [gc _]]. apply to_go_ok in gc as [ch [sc (B0 & a0 & b0 & lk)]].
+    assert (ge : good (entry D c)) by (unfold entry; rewrite lk; exact (gD c B0 a0 b0 ch lk)). now rewrite (take_map chosen D s c s1 ge L lc sc t f1).
 Qed.
 Lemma map_ids n : map_sub m (ids n) = ids n.
 Proof. induction n as [|n IH]; [reflexivity|]. change (sub_extend (map_sub m (ids n)) (var n) = sub_extend (ids n) (var n)). now rewrite IH. Qed.
-Theorem contraction_commutes chosen D G k l : (forall c, good (entry D c)) -> contraction cell chosen D = Some (G, k, l) -> all_fine k ->
+Theorem contraction_commutes chosen D G k l : (forall c B a b, chosen c = true -> lookup D c = Some (eqv B a b) -> good (eqv B a b)) -> contraction cell chosen D = Some (G, k, l) -> all_fine k ->
   contraction cell chosen (map_ctx m D) = Some (map_ctx m G, map_sub m k, l).
 Proof.
   intros gD. unfold contraction, contract. destruct (reduce _ _ _ D _) as [s|] eqn:r; [|discriminate]. intros [= <- <- <-] ok. apply all_fine_before in ok.
@@ -378,9 +379,9 @@ Qed.
 Theorem contraction_map chosen D G k l : contraction cell chosen D = Some (G, k, l) -> all_settled k ->
   contraction cell chosen (map_ctx m D) = Some (map_ctx m G, map_sub m k, l).
 Proof.
-  apply (contraction_commutes m (proj1 (map_vars m to_coherence)) (map_ty_vars m to_coherence) solid settled settled_before (fun _ => True) (fun _ _ _ => I) (fun _ _ _ _ => I)); [|intros _].
+  apply (contraction_commutes m (proj1 (map_vars m to_coherence)) (map_ty_vars m to_coherence) solid settled settled_before (fun _ => True) (fun _ _ _ => I) (fun _ _ _ _ => I)).
   - intros B u _. apply map_refl.
-  - exact I.
+  - intros; exact I.
 Qed.
 
 Lemma map_arrow_of B a b c : settled (arrow_of cell B a b c) -> map_tm m (arrow_of cell B a b c) = arrow_of cell (map_ty m B) (map_tm m a) (map_tm m b) (map_tm m c).

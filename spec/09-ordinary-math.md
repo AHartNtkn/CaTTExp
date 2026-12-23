@@ -122,11 +122,13 @@ Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/v
            ⟹  μΔ m         (read off Δ; S36; a shortcut for the generic model's datum, §9.3 "The carrier
            datum" and "The low-cell datum", S78(a3), S82). For any other sort X over B, only the
            relative mark of μΔ → B follows (§9.3, Marks)
-(O-colim)  every object vertex of γ grpd_k; every positive-dimensional variable of Γ marked by μ
-           or inv  ⟹  colim^μ_Γ[γ] grpd_k;  likewise the pseudo colimit over an object I
+(O-colim)  every object vertex of γ grpd_k; the cocone cell of every positive-dimensional variable of Γ
+           marked inv (the variable marked by μ, or declared inv in Γ, which counts as marked, ch. 6 §6.1)
+           ⟹  colim^μ_Γ[γ] grpd_k;  likewise the pseudo colimit over an object I
            of a family with grpd_k fibres, for any I       (S36, object-marks.md §7)
 (O-pd)     Γ′ a pasting context of dimension n  ⟹  ⟦Γ′⟧ trunc n   (a lemma, from (T-hom-pt))
-(O-init-g) Δ as in T-init, X unmarked (none of these constructors), fixed objects of the sources grpd_k, ⊗ only at k = 1
+(O-init-g) Δ as in T-init, X unmarked (none of these constructors), fixed objects of the sources grpd_k, ⊗ only at k = 1,
+           every capped sort that X depends on, directly or through other sorts, carrying grpd_k
            ⟹  μΔ grpd_k                                    (S36, object-marks.md §7)
            ((O-colim) and (O-init-g) are lemmas. (O-colim) over a finite Γ: the closure theorem (k-core-theorem.md §2)
            at h := 1 gives (GRPD-intro)'s premise. (O-colim) over an object I, and (O-init-g): the lifting rule of T_k

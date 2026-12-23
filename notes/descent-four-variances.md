@@ -298,7 +298,7 @@ To go on, one would unfold r along I′. But r is in the gap after A and I′ st
 
 This is a composite of two cells in the same gap, so the coherence rule gives it, and it is natural in B because B is only whiskered. Its faces are: at i′ = 0, 1 · n_AB = n_AB, and at i′ = 1, n_AC · 1 = n_AC. So it is a pattern-2 datum. By Yoneda this gives a map A ⋆ (B ⋆ C) → (A ⋆ B) ⋆ C under A, B and C, for all A, B, C.
 
-**Its inverse** *(derived since, for all A, B, C, by another route: `last-literature-rows.md` Theorem 12, unread).* The inverse would reparametrise r′ by the other connection, (i, i′) ↦ (max(i, i′), i′). That mixes I and I′ across B, which no rule does. Equivalently, every r′ out of a factors uniquely as ρ · r, a lifting property along I′ for a cell that is not next to I′. Two ways to try it:
+**Its inverse** *(derived since, for all A, B, C, by another route: `last-literature-rows.md` Theorem 12, read).* The inverse would reparametrise r′ by the other connection, (i, i′) ↦ (max(i, i′), i′). That mixes I and I′ across B, which no rule does. Equivalently, every r′ out of a factors uniquely as ρ · r, a lifting property along I′ for a cell that is not next to I′. Two ways to try it:
 - *By homs.* Show the map invertible by (cubes) or by homs, with the homs of a join. Those are derived for cellular B (`descent-in-any-gap.md` §3), so this would give associativity for cellular B. For a variable B the homs of the join need the gap rule, which is open.
 - *By a rule.* A rule that unfolds a cell along a free arrow across an input would give both this and Lemma G. §9.1 shows that it has no form as one cell. A form as a lifting property, "ρ is cocartesian for the restriction to the faces of I′", would be the thing to state. It is not written.
 
@@ -315,3 +315,23 @@ This is a composite of two cells in the same gap, so the coherence rule gives it
 3. **Circularity.** The construction uses Theorems C and D of `segal-families-by-modules.md` and `directed-classifier.md`. Both use (effective) for cocartesian families at ◁ (and (img)). So using opposites to get ▷ would not be circular. It just does not reach far enough.
 
 **A point for the reader of that note.** Theorem 2 says that f^{op k} is a fibration of the same variance as f, for k ≥ 2, and checks this on homs, arrow by arrow. The kernel's Fib asks the cocartesian condition for whole objects W of arrows and their cells, and that condition is stated with cells in a gap, so it involves ⊗. Since op k, for k ≥ 2 and not part of co, is not compatible with ⊗, the check on homs may not give Fib in the kernel's sense, and the side of the result should be stated. I have not decided whether the claim holds.
+
+## 13. Does the method of the join give Lemma G?
+
+*At the coordinator's request, after Theorem 12 of `last-literature-rows.md` (PR 3805), which proves the comparison κ of §11 invertible. Argument level, unread.*
+
+**The method.** Curry the middle input: a multimap (I, B, I′ ▸ X) is a map B → I\X/I′, and the faces are equations. So κ becomes a map κ* : P₁(X) → P₂(X) between two objects that do not mention B. B is good iff maps out of B do not tell P₁ and P₂ apart. That holds for disks, by induction on the cone, and then κ* is invertible by (cells). So the method has two parts: **a map κ* that exists for every X**, and a check of it on disks.
+
+**Lemma G in the same form.** Curry V in the same way:
+- the left side of Lemma G is the object P₁(Z) := Hom^◁_{Hom^▷_Z(a,b)}(f, g), whose W-points are the multimaps (I₁, W, I₂ ▸ Z) with the ends of I₁ at a, b and those of I₂ at f, g;
+- the right side is P₂(Z) := Hom^▷_{Hom^◁_Z(a,b)}(g, f), whose W-points are the multimaps (I₂, W, I₁ ▸ Z) with the same ends, those of I₂ exchanged.
+
+So Lemma G says P₁(Z) ≃ P₂(Z). The check on disks holds: at W = Dₖ the two free arrows and the disk are shapes, and (arrow) with (shape) unfolds both sides into the same cells of Z. That is Lemma G at points, one dimension at a time.
+
+**What is missing is the first part, the map.** For the join, κ was built by composing two cells in the *same* gap (§11), and the input list (A, I, B, I′, C) was the same on both sides. In Lemma G the two free arrows stand in the *opposite order* around W. A map P₁(Z) → P₂(Z) is a multimap (I₂, P₁(Z), I₁ ▸ Z) with these ends, and the only multimap we have on P₁(Z) is its evaluation (I₁, P₁(Z), I₂ ▸ Z). Turning one into the other moves a free arrow across P₁(Z), which is Lemma G at the generic point. Composing in one gap, which is what made κ, never changes the order of the inputs. So there is no candidate map for (cells) to make invertible, and checking on disks does not help.
+
+In the model the map exists, but only through V ↦ V°, which reverses the cells of a variable object (§8.1). So the obstacle is the same one as before, now stated sharply: **Lemma G is the construction of one map P₁(Z) → P₂(Z), natural in Z.** Once one is given, (cells) and the check on disks would show it invertible, as for the join.
+
+**(effective) at ▷.** The method needs a comparison map in the same way. Here the statements to prove are invertibility statements: the candidate total object P(h), glued along ⟦D¹⟧ ⊗ A, has to be a fibration at ▷, so certain maps χ(a) have to be invertible, and those maps exist. But the lifts themselves have to be given first, as a cell on the whole comma at ▷, P ×_S [⟦D¹⟧, S]_▷. Computing maps out of that comma over the glued base S is itself a gluing statement at ▷. So here too the first part, the data to be checked, is what is missing, and §2's observation that every internal construction keeps the side is the reason.
+
+**Status.** Lemma G is reduced to constructing one map P₁(Z) → P₂(Z). It stays at low priority, since closure no longer needs it. The square case of §10 is next for (effective).

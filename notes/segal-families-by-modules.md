@@ -161,6 +161,30 @@ The whole of that note is read since, and holds (`reviews/objects-from-their-squ
 
 *What is not claimed.* Theorem E is about groupoids of maps. A directed cell between maps of nerves over Δ fixes the vertices, so it is not a general natural transformation. Those are functors out of A × I, to which Theorem E applies with vertices X₀ × {0, 1}.
 
+## 4b. In families over an (∞,1)-category
+
+*2026-12-23, later. **Read** (`reviews/segal-families-theorem-f-check-2026-12-23.md`: holds, with F-1 to F-3, written in here).* Theorems C to E hold with a groupoid of parameters. The parameters may also form a category.
+
+> **Theorem F.** Let T be an (∞,1)-category, and X → T × Δ a family over T, of either variance, such that each X_t → Δ is a Segal family with a groupoid X_{t,0} of vertices, **and the transports along arrows of T preserve arrows cartesian over Δ**. Then there is a family 𝓛 over T, of the same variance, with a map of families X_{–,0} → 𝓛, such that X is the fibrewise nerve of 𝓛 with vertices in X_{–,0}. In particular 𝓛_t ≃ L_{X_t}. Maps X → X′ over T × Δ that preserve transport over T and cartesian arrows over Δ are the same as maps 𝓛 → 𝓛′ of families over T with maps of the vertices.
+
+*The hypothesis on transports* does not follow from the others (F-1). For T = [1], glue X₀ and X₁ along any map φ : X₀ → X₁ over Δ. The result is cartesian over Δ, but φ need not preserve cartesian arrows. The hypothesis holds if X is a family over T × Δ that is cartesian over the product, or a functor of both variables: then the two kinds of transport commute.
+
+*Proof.* Let K := Core(T).
+- B″ is the (∞,1)-category with objects t in K and with the maps X_t → X_{t′} over Δ that preserve cartesian arrows. It is made from the family of the X_t over K as in §3, steps 1, 2 and 4, and then cut down to its underlying (∞,1)-category.
+- B′ is the (∞,1)-category with objects t in K and with the functors with vertices from (L_{X_t}, X_{t,0}) to (L_{X_{t′}}, X_{t′,0}). It is made from the family of the maps X_{t,0} → L_{X_t} over K, which is Theorem C with K as parameters: classify the sources and the targets, and take the full image of these maps in Fun(I, B), with Fun for ×. It is also cut down to its underlying (∞,1)-category (F-2), since Theorem E is about groupoids of maps.
+- The nerve, formed fibrewise in the evaluation family over B′, is a functor B′ → B″. It is fully faithful by Theorem E and hits every object by Theorem D. So it is an equivalence.
+
+*X is a map T → B″* (F-3). Let L be the slice of the classifier over Δ, and S the class of the maps that preserve cartesian arrows, so that B″ is the underlying (∞,1)-category of L_S.
+- By Theorem 2 of `directed-classifier.md`, X with its map to Δ is a map T → L.
+- L_S → L is monic. On homs it is, by Theorem A. On cores it is because every invertible map over Δ preserves cartesian arrows, so L_S and L have the same invertible arrows between the objects of L_S. (That K → Core(L) is not monic does not matter: Core(L_S) is its image.)
+- So T ×_L L_S → T is monic. By the hypothesis every arrow of T lifts to it, every object does, and the higher cells do because S is full on them. So it is invertible, by (cells), and X factors through L_S.
+
+The nerve functor B′ → B″ exists for the same reason: N(f) preserves cartesian arrows.
+
+The lift of X to B′ is 𝓛 with its vertices. For cartesian families over T the classifiers are taken with (effective⁻) in place of (effective). For maps, take B′ and B″ for the family over K ⊔ K of the fibres of X and of X′. ∎
+
+T is an (∞,1)-category because Theorem E is about groupoids of maps. The first use is `en-algebras-and-additivity.md`, Theorem 2.
+
 ## 5. On §4.5 of `objects-from-homs.md`
 
 Theorem C does not use these points. They matter if the coend is taken up again for its universal property.
@@ -177,5 +201,6 @@ Theorem C does not use these points. They matter if the coend is taken up again 
 | Theorem C, Lemma Y, and §4 without step 3 | read twice, with S-1, S-2, T-1 and the precisions written in |
 | §4 step 3 (T-2): Lemmas P and Q, and T as one family over Δ | read (§8 of the second reading), with its Q-1 and two further points written in |
 | Is the nerve fully faithful? | yes, Theorem 3 of `objects-from-their-squares.md`, read: `reviews/objects-from-their-squares-check-2026-12-23.md` |
-| Corollary 2 of §4a, stabilisation on maps | **read** (`reviews/opposites-and-stabilisation-check-2026-12-23.md` §3a): holds given Proposition 4 there, so it waits on O-3 |
+| Theorem F of §4b, families over an (∞,1)-category | read, with F-1 to F-3 written in. F-3 is by a shorter argument than the reader's, that L_S → L is monic |
+| Corollary 2 of §4a, stabilisation on maps | **read** (`reviews/opposites-and-stabilisation-check-2026-12-23.md` §3a): holds, with Proposition 4 there read in its new form (§5 of that review) |
 | C-1 to C-3 | written into `objects-from-homs.md` §4.5 |

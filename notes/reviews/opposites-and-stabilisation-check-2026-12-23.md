@@ -84,3 +84,23 @@ A route: first replace Y by its k-connected cover Y′ (Theorem A_k). Both Z's a
 - `opposites-and-stabilisation.md`: header marked read. §5 gets O-1 to O-3, and Theorem 2's last clause is restricted as in O-2.
 - `open-issues.md`: a row S125-O, with O-1 and O-3 assigned to the author, "List wanted results from the literature".
 - `segal-families-by-modules.md` §6: Corollary 2 marked read (§3a above).
+
+## 5. Second reading: the new proofs of step 4 and Proposition 4 (PR 3808)
+
+**Both hold. O-1 and O-3 are closed, and with them Theorem 5 and Corollary 2 of `segal-families-by-modules.md` §4a.**
+
+**Theorem 2, step 4, through Theorem E.**
+- *k = 2.* A map X → X′ of families over T that preserves cocartesian arrows is a family over T × I with ends X and X′. One sentence should say why: glue along T ⊗ I by (effective) at →. The mixed cells act invertibly because the map preserves cocartesian arrows, so the family comes from T × I.
+  - T × I is an (∞,1)-category, so the k = 1 construction applies to it.
+  - That construction is made of a function object along the family and a full image of the representables, which is a property of objects. Both are stable under restriction to T × {ε}. ✓
+- *k ≥ 3.* The functor part at k − 1 applies to ∫X → ∫X′, and keeps the triangle over T, since by Theorem E it keeps composites. Cocartesian arrows are found by the arrow-level criterion of step 5. Over T, whose homs are groupoids, that criterion is the whole condition (O-2), and op(k − 1) keeps the arrows. So the map preserves them. ✓
+- Theorem E needs the families of step 1 to be nerves, with vertices in X₀, which is Theorem D. Then the map of nerves is f^{op k}. ✓
+
+**Proposition 4, without a family over Z₂.**
+- *Step 2.* 𝓛_V is the object of pairs (y′, a map V × D_k → Y constant at 1_{y′} on V × ∂D_k), and its fibre over y′ is Fun(V, Ωᵏ(Y, y′)). By currying, V-points of Ωᵏ(Fun(Z₂, Y), u) over α are pointed maps Z₂ → (𝓛_V, α) over u. Yoneda in V reduces the claim to unique lifts. ✓
+- *Step 3.* Z₂'s cells below k are merely identities, so both maps land in k-covers. A lift exists uniquely if the k-cover of 𝓛_V maps to Y′ by an equivalence, which by step 1 is a statement on Ωᵏ. ✓
+- *Step 4.* U-points of Ωᵏ(𝓛_V, α) over β are maps D_k × D_k → Fun(U × V, Y), with α on ∂D_k × D_k and β on D_k × ∂D_k, in the orientation of the note. D_k ⊗ D_k is free on the atoms a ⊗ b (Steiner, loop-free), so it is its boundary with the one top atom of dimension 2k attached. Inverting the mixed cells commutes with this pushout, so in D_k × D_k the top cell is an invertible 2k-cell between two given parallel (2k − 1)-cells. ✓
+- *Step 5.* In an (n + k)-category, cells of dimension ≥ n + k + 1 are identities, and parallel ones are equal (`trunc`, sheet §9). Fun(U × V, Y) is one too. 2k − 1 ≥ n + k + 1 ⟺ k ≥ n + 2. So the two (2k − 1)-cells are the same identity, and the invertible 2k-cells between them form ⊤. ✓
+- **The bound now has a clear reading.** For k = n + 1 the 2k-cell lies at level n + k + 1 between (n + k)-cells, so it is an equation that can fail. That is the braiding of a braided monoidal category that is not symmetric, which matches Baez and Dolan. At k = 2 and n = 0 the proof covers commutative monoids directly.
+
+**What changes.** O-1 and O-3 are closed in the note's §5. S125-O is closed. Corollary 2 of `segal-families-by-modules.md` §4a is read and no longer waits.

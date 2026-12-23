@@ -1,13 +1,20 @@
 (* Computing a contraction (Core/Contract.v): what is left when no cell is to go,
    and one step. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables.
+From CaTTExp Require PasteOrder.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.Variables.
 Import ListNotations.
 Local Ltac parts := repeat match goal with h : _ && _ = true |- _ => apply andb_true_iff in h as [? ?] end.
 
 Lemma index_seq n i : i < n -> index_in i (seq 0 n) = i.
 Proof.
   intros lt. pose proof (index_nth (seq 0 n) i (seq_NoDup n 0) ltac:(now rewrite length_seq)) as h. now rewrite seq_nth in h by exact lt.
+Qed.
+
+Lemma context_nth {K} (As : list (Ty K)) i : i < length As -> lookup (context As) i = Some (nth i As star).
+Proof.
+  induction As as [|A As IH] using rev_ind; cbn [length]; [lia|]. rewrite length_app. cbn [length]. intros lt. rewrite context_snoc. cbn [lookup]. rewrite context_len.
+  destruct (Nat.eqb_spec i (length As)) as [->|]; [now rewrite app_nth2, Nat.sub_diag by lia|]. rewrite app_nth1 by lia. apply IH. lia.
 Qed.
 
 Section Run.
@@ -59,4 +66,47 @@ Proof.
   rewrite (contract_result D (ids n) (seq 0 n)); [|apply reduce_done, next_none, h|exact f].
   cbn zeta. fold n. rewrite new, (proj2 (proj2 (subst_ids n))). rewrite (map_ext _ (entry D)) by (intros x; apply (subst_ids n)). unfold n. now rewrite context_entries, arguments_ids by reflexivity.
 Qed.
+(* The order of Γ₀ *)
+Lemma reordering_vars ys xs : reordering (arguments (map (var (K := K)) ys)) (arguments (map var xs)) = arguments (map (fun y => var (index_in y xs)) ys).
+Proof. unfold reordering. now rewrite !vars_arguments. Qed.
+Lemma reordering_same ys : NoDup ys -> reordering (arguments (map (var (K := K)) ys)) (arguments (map var ys)) = ids (length ys).
+Proof. intros nd. rewrite reordering_vars, <- (map_map (fun y => index_in y ys) var), index_in_seq by exact nd. now apply arguments_ids. Qed.
+Lemma plain_length G : Old.len (plain_ctx G) = len G. Proof. induction G; cbn; auto. Qed.
+Definition laid_out D k (l keep : Sub K) xs : Ctx K := context (map (fun y => subst_ty (subst_ty (entry D y) k) (reordering l keep)) xs).
+Lemma arranged_pasting G k l : is_pasting G = true -> arranged (G, k, l) = (G, k, l). Proof. intros h. unfold arranged. now rewrite h. Qed.
+Lemma arranged_ok D G k l G0 k0 keep : contract D = Some (G, k, l) -> arranged (G, k, l) = (G0, k0, keep) ->
+  k0 = compose k (reordering l keep) /\ exists ys xs, l = arguments (map (var (K := K)) ys) /\ NoDup ys /\ (forall y, In y ys -> y < len D) /\
+    keep = arguments (map var xs) /\ length xs = length ys /\ length xs = len G0 /\ NoDup xs /\ incl ys xs /\ incl xs ys /\ G0 = laid_out D k l keep xs.
+Proof.
+  intros c. destruct (contract_names _ _ _ _ c) as (s & ys & _ & el & nd & left_ & _ & eG). assert (lG : len G = length ys) by (now rewrite eG, context_len, length_map).
+  assert (below : forall y, In y ys -> y < len D) by (intros y h; now apply left_ in h). unfold arranged. destruct (is_pasting G || negb (pure_ctx G)).
+  - intros [= <- <- <-]. assert (r_ : reordering l l = ids (length ys)) by (rewrite el; now apply reordering_same). rewrite r_. split; [symmetry; apply subst_ids|].
+    exists ys, ys. repeat split; auto using incl_refl. rewrite eG at 1. unfold laid_out. rewrite r_. f_equal. apply map_ext. intros y. symmetry. apply subst_ids.
+  - set (order := PasteOrder.canonical no_name (plain_ctx G)). pose proof (PasteOrder.canonical_lists no_name (plain_ctx G)) as all_. apply PasteOrder.lists_all_spec in all_ as [lo [no io]]. fold order in lo, no, io. rewrite plain_length, lG in lo, io.
+    set (xs := map (fun i => nth i ys 0) order). assert (ek : arguments (map (sub_lookup l) order) = arguments (map (var (K := K)) xs)).
+    { f_equal. unfold xs. rewrite map_map. apply map_ext_in. intros i ii. rewrite el. apply lookup_arguments. now apply io. }
+    rewrite ek. cbn zeta. rewrite vars_arguments. intros [= <- <- <-]. split; [reflexivity|].
+    assert (lx : length xs = length ys) by (unfold xs; now rewrite length_map).
+    assert (i1 : incl ys xs) by (intros y h; destruct (In_nth _ _ 0 h) as [i [li e]]; unfold xs; rewrite <- e; apply (in_map (fun i => nth i ys 0)); now apply io).
+    exists ys, xs. split; [exact el|]. split; [exact nd|]. split; [exact below|]. split; [reflexivity|]. split; [exact lx|]. split; [now rewrite context_len, length_map|].
+    split; [apply (NoDup_incl_NoDup nd); [lia|exact i1]|]. split; [exact i1|]. assert (i2 : incl xs ys) by (apply NoDup_length_incl; [exact nd|lia|exact i1]). split; [exact i2|].
+    unfold laid_out. f_equal. apply map_ext_in. intros y h. apply i2 in h. rewrite el at 1. rewrite vars_arguments. destruct (In_nth _ _ 0 h) as [i [li e]]. rewrite <- e, index_nth by assumption.
+    rewrite eG, context_nth by (now rewrite length_map). now rewrite (nth_indep _ star (subst_ty (entry D 0) k)), (map_nth (fun x => subst_ty (entry D x) k)) by (now rewrite length_map).
+Qed.
 End Run.
+
+(* The contraction of the first form, whose Γ₀ is in its order *)
+Section Full.
+Context {K : Type} (cell : coh_name -> K).
+Lemma full_ok (D : Ctx K) G0 k0 keep : full_contraction cell D = Some (G0, k0, keep) -> exists G k l, contraction cell all D = Some (G, k, l) /\ k0 = compose k (reordering l keep) /\
+  exists ys xs, l = arguments (map (var (K := K)) ys) /\ NoDup ys /\ (forall y, In y ys -> y < len D) /\
+    keep = arguments (map var xs) /\ length xs = length ys /\ length xs = len G0 /\ NoDup xs /\ incl ys xs /\ incl xs ys /\ G0 = laid_out D k l keep xs.
+Proof. unfold full_contraction. destruct (contraction cell all D) as [[[G k] l]|] eqn:c; [|discriminate]. cbn [option_map]. intros [= e]. exists G, k, l. split; [reflexivity|]. exact (arranged_ok _ _ _ _ _ _ _ _ _ c e). Qed.
+Lemma full_pasting (D : Ctx K) G k l : contraction cell all D = Some (G, k, l) -> is_pasting G = true -> full_contraction cell D = Some (G, k, l).
+Proof. intros c p. unfold full_contraction. rewrite c. cbn [option_map]. now rewrite arranged_pasting. Qed.
+Lemma coh_pasting (D : Ctx K) G k l A s : contraction cell all D = Some (G, k, l) -> is_pasting G = true -> coh_ cell D A s = former (cell plain_name) (index D A G (subst_ty A k) l) s.
+Proof. intros c p. unfold coh_, coherence. change (option_map arranged _) with (full_contraction cell D). now rewrite (full_pasting D G k l c p). Qed.
+(* A context with multimaps keeps the order of Δ. *)
+Lemma full_impure (D : Ctx K) G k l : contraction cell all D = Some (G, k, l) -> pure_ctx G = false -> full_contraction cell D = Some (G, k, l).
+Proof. intros c p. unfold full_contraction. rewrite c. cbn [option_map]. unfold arranged. now rewrite p, orb_true_r. Qed.
+End Full.

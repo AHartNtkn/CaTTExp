@@ -162,6 +162,7 @@ Core/Variables.v
 Core/ContractRun.v
 Core/ContractDeep.v
 Core/ContractSteps.v
+Core/ContractArrange.v
 Core/ContractInduction.v
 Core/ContractInverse.v
 Core/ContractNatural.v
@@ -273,6 +274,7 @@ Core/StructuresGrpdExamples.v
 Core/StructuresNatural.v
 Core/GrpdSeesDefinitions.v
 Core/StructuresDual.v
+Core/FormerAlongEqv.v
 Core/LastEntries.v
 Core/CarrierDataExamples.v
 Core/ConeCellsExamples.v

@@ -1,7 +1,7 @@
 (* Core/Contract.v on the examples of notes/invertible-cells-by-coherence.md §3,
    with the Gray side condition in place of CaTT's condition on variables. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractInduction Core.ContractInverse.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractRun Core.ContractInduction Core.ContractInverse.
 Import ListNotations.
 
 (* The coherence rule and heads about which nothing is known but their arity and type *)
@@ -132,26 +132,31 @@ Definition moved P B r := via rule_ false Mv [(4, gone)] (o (v 3) (v 1)) P B r (
 Example second_form_moves : in_ Mv (moved F1 H (ids 3)) (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 (* Refused: 1_x : x → x over a point, taken at z and at x. The type has to be x → z. *)
 Example wrong_instance : map (fun i => in_ Mv (moved (ctx [star]) (o (v 0) (v 0)) (args [v i])) (o (v 3) (v 1))) [0; 1] = [false; false]. Proof. vm_compute. reflexivity. Qed.
-(* The entries that are left may be taken in another order. x, z, h : x → z, y, f, g, c : f ; g ≡ h
-   leaves x, z, y, f, g, a pasting context in the order x, y, f, z, g. *)
-Definition in_order order D A := checks name T 40 D (coh_in rule_ order D A (ids (len D))) A.
+(* What is left is listed in the order in which it is a pasting context, if there is one, whatever
+   its order in Δ. x, z, h : x → z, y, f, g, c : f ; g ≡ h leaves x, z, y, f, g, a pasting context in
+   the order x, y, f, z, g. [listed_as order] is the coherence with what is left in a given order:
+   only the one that is computed is accepted (contraction_unique). *)
+Definition listed_as order D A := match contraction rule_ all D with
+  | Some (_, k, l) => let keep := args (map v order) in former (rule_ plain_name) (index D A (laid_out D k l keep order) (subst_ty A (compose k (reordering l keep))) keep) (ids (len D))
+  | None => v 0 end.
+Definition in_order order D A := checks name T 40 D (listed_as order D A) A.
 Definition Late := ctx [star; star; H; star; o (v 0) (v 3); o (v 3) (v 1); eqv H (comp (v 0) (v 3) (v 1) (v 4) (v 5)) (v 2)].
-Example late : map (fun order => in_order order Late H) [[0; 1; 3; 4; 5]; [0; 3; 4; 1; 5]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
+Example late : (accepted Late H, map (fun order => in_order order Late H) [[0; 1; 3; 4; 5]; [0; 3; 4; 1; 5]]) = (true, [false; true]). Proof. vm_compute. reflexivity. Qed.
 (* Refused: an entry left out, listed twice, or one that was contracted *)
 Example late_wrong : map (fun order => in_order order Late H) [[0; 3; 4; 1]; [0; 3; 4; 1; 1]; [0; 2; 4; 1; 5]; [0; 3; 4; 1; 5; 5]] = [false; false; false; false]. Proof. vm_compute. reflexivity. Qed.
 (* A cell between two variables removes the later one (the examples of the two ends,
    notes/contraction-without-display.md). In Ends1, x, z, f : x → z, y, c : y ≡ x,
    that is y, and what is left is a pasting context. In Ends2, x, z, y, f : x → y, w,
-   g : y → w, c : z ≡ w, it is w, and what is left has to be listed as x, y, f, z, g. *)
+   g : y → w, c : z ≡ w, it is w, and what is left is listed as x, y, f, z, g. *)
 Definition Ends1 := ctx [star; star; H; star; e (v 3) (v 0)].
 Definition Ends2 := ctx [star; star; star; o (v 0) (v 2); star; o (v 2) (v 4); e (v 1) (v 4)].
 Example ends_typed : typed Ends1 (o (v 3) (v 1)) && typed Ends2 H = true. Proof. vm_compute. reflexivity. Qed.
-Example ends_1 : in_order [0; 1; 2] Ends1 (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
-Example ends_2 : map (fun order => in_order order Ends2 H) [[0; 1; 2; 3; 5]; [0; 2; 3; 1; 5]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
+Example ends_1 : accepted Ends1 (o (v 3) (v 1)) && in_order [0; 1; 2] Ends1 (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+Example ends_2 : (accepted Ends2 H, map (fun order => in_order order Ends2 H) [[0; 1; 2; 3; 5]; [0; 2; 3; 1; 5]]) = (true, [false; true]). Proof. vm_compute. reflexivity. Qed.
 (* The dual of a composite of two 2-cells: x, y, f, g, a : g → f, h, b : h → g *)
 Definition Down := ctx [star; star; H; H; arr H (v 3) (v 2); H; arr H (v 5) (v 3)].
 Definition down := then_ H (v 5) (v 3) (v 2) (v 6) (v 4).
-Example dual_composite : map (fun order => in_order order Down (eqv (arr H (v 5) (v 2)) down down)) [[0; 1; 2; 3; 4; 5; 6]; [0; 1; 5; 3; 6; 2; 4]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
+Example dual_composite : let A := eqv (arr H (v 5) (v 2)) down down in (accepted Down A, map (fun order => in_order order Down A) [[0; 1; 2; 3; 4; 5; 6]; [0; 1; 5; 3; 6; 2; 4]]) = (true, [false; true]). Proof. vm_compute. reflexivity. Qed.
 
 (* The two closed facts that induction needs of a shape (Core/ContractInduction.v),
    up to dimension 6, over any heads *)

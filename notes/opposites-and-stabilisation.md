@@ -1,6 +1,6 @@
 # Opposites in every dimension, and stabilisation for n-categories
 
-*2026-12-23, ledger S125, rows D29 and E5. "List wanted results from the literature". By hand, argument level. **Read**: `reviews/opposites-and-stabilisation-check-2026-12-23.md`. The objects C^{op k} and stabilisation are right. The variance clause holds over bases with groupoid homs only (O-2). Functors (step 4, O-1) and Proposition 4 (O-3) had gaps. **Both have new proofs since, which are unread.** Both use Theorems C and D of `segal-families-by-modules.md` (read once): an object from a Segal family of ω-categories.*
+*2026-12-23, ledger S125, rows D29 and E5. "List wanted results from the literature". By hand, argument level. **Read**: `reviews/opposites-and-stabilisation-check-2026-12-23.md`. The objects C^{op k} and stabilisation are right. The variance clause holds over bases with groupoid homs only (O-2). Functors (step 4, O-1) and Proposition 4 (O-3) had gaps. **Both have new proofs since, read in the same review (§5): they hold.** So everything in the note is read. Both use Theorems C and D of `segal-families-by-modules.md` (read once): an object from a Segal family of ω-categories.*
 
 ## 0. Outcome
 
@@ -24,7 +24,7 @@ Cᵒᵖ = C^{op 1} is `wanted-rows-second-batch.md` §4. Its homs are those of C
 
 **Fibre by fibre, k = 1.** Let T be an (∞,1)-category and E → T a family. The family E^{op/T} → T has as fibres the (E_t)ᵒᵖ. *Construction:* let B classify the homs of the fibres of E, and let H → T be the contravariant family with fibres Fun(E_t, B), by composition with transport. It is the function object along E → T. An arrow of H over θ : t → t′ from F to F′ is a map F → F′ ∘ θ_!. Take the full image in H of the objects c ↓ E_t, for c in Core(E_t). Its arrows over θ from c to c′ are the maps Hom(c, –) → Hom(c′, θ_! –), so by Yoneda the points of Hom_{E_{t′}}(c′, θ_! c). For θ = 1 this is Hom in the opposite, and θ_! c with the identity is a cocartesian arrow. So it is a covariant family with the right fibres. ∎
 
-> **Theorem 2.** For every external k ≥ 1 there is a construction C ↦ C^{op k} with Core unchanged and, for k ≥ 2, Hom_{C^{op k}}(x, y) ≃ Hom_C(x, y)^{op (k−1)}, with the composition of C. A functor f : C → D gives f^{op k}, and f^{op k} is a fibration of the same variance, at either side of ⊗, if f is one over a base whose homs are groupoids and k ≥ 2. *[Restricted after the reading, O-2: over a general base the check of step 5 is the arrow-level condition only. The functor part rests on step 4, which has the gap O-1.]*
+> **Theorem 2.** For every external k ≥ 1 there is a construction C ↦ C^{op k} with Core unchanged and, for k ≥ 2, Hom_{C^{op k}}(x, y) ≃ Hom_C(x, y)^{op (k−1)}, with the composition of C. A functor f : C → D gives f^{op k}, and f^{op k} is a fibration of the same variance, at either side of ⊗, if f is one over a base whose homs are groupoids and k ≥ 2. *[Restricted after the reading, O-2: over a general base the check of step 5 is the arrow-level condition only. The functor part is step 4, read in its new form (O-1 closed).]*
 
 *Proof.* Induction on k, with k = 1 given. Let k ≥ 2 and X := N(C), read as a covariant family over T := Δᵒᵖ. The fibres are products of homs over the groupoid X₀.
 1. *Reverse the fibres.* For k = 2 take X^{op/T}. For k ≥ 3 take the total object (∫X)^{op (k−1)}, which lies over T^{op (k−1)}. T has only invertible cells above dimension 1, so this is T: reversing cells of type ≡ changes nothing up to ≡. By the last clause for k − 1 it is a family over T, and its homs say that its fibres are (X_n)^{op (k−1)}.
@@ -82,6 +82,6 @@ For Z″ the nerve with vertices the point has to be used in Lemma 1 and not the
 
 | Item | Owner |
 |---|---|
-| O-1: functors f^{op k}. Step 4 of Theorem 2 has a new proof, through Theorem E | second reading asked of the coordinator |
-| O-3: Proposition 4 has a new proof, with no family over Z₂ | second reading asked of the coordinator |
-| Maps in Theorem 5 | done, Corollary 2 of `segal-families-by-modules.md` §4a, read (holds given Proposition 4) |
+| O-1: functors f^{op k}. Step 4 of Theorem 2 has a new proof, through Theorem E | **closed**: holds (`reviews/opposites-and-stabilisation-check-2026-12-23.md` §5) |
+| O-3: Proposition 4 has a new proof, with no family over Z₂ | **closed**: holds (`reviews/opposites-and-stabilisation-check-2026-12-23.md` §5) |
+| Maps in Theorem 5 | done, Corollary 2 of `segal-families-by-modules.md` §4a, read, and it holds now that Proposition 4 holds |

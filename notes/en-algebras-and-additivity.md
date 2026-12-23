@@ -1,12 +1,12 @@
 # E_n-algebras by nested Segal conditions, additivity, and deloopings
 
-*2026-12-23, ledger S125 item H, rows E14 and E15. Thread "Check the strict inner interchange proof". Argument level, by hand, **unread**. No new rule. It uses Theorem C of [`segal-families-by-modules.md`](segal-families-by-modules.md) and Theorem 3 of [`objects-from-their-squares.md`](objects-from-their-squares.md).*
+*2026-12-23, ledger S125 item H, rows E14 and E15. Thread "Check the strict inner interchange proof". Argument level, by hand, **read** (`reviews/en-algebras-and-additivity-check-2026-12-23.md`: holds, with E-1 to E-3 written in). No new rule. It uses Theorem C of [`segal-families-by-modules.md`](segal-families-by-modules.md) and Theorem 3 of [`objects-from-their-squares.md`](objects-from-their-squares.md).*
 
 ## 0. Outcome
 
 1. E_n-algebras in any (∞,1)-category C with finite products have a finite definition with all coherence: n nested Segal conditions (§1).
-2. **Additivity:** E_m-algebras in the category of E_n-algebras in C are the E_{m+n}-algebras in C (§2).
-3. **In groupoids, E_n-algebras are the same as pointed (∞,n)-categories with one k-cell for each k < n** (§3). This was the definition by deloopings in `filtered-colimits-finality-lax-adjoints.md` §4. So recognition holds for E_n-algebras too: the grouplike ones are the n-fold loop groupoids.
+2. **Additivity:** E_m-algebras in the category of E_n-algebras in C are the E_{m+n}-algebras in C (§2). For this definition that is currying. The theorem of Dunn and Lurie, for the operads of cubes, is not derived (item 4).
+3. **In groupoids, E_n-algebras are the same as pointed (∞,n)-categories with one k-cell for each k < n** (§3). This was the definition by deloopings in `filtered-colimits-finality-lax-adjoints.md` §4. So recognition holds for the E_n-algebras of §1 too: the grouplike ones are the n-fold loop groupoids.
 4. *Not derived:* that these are the algebras of the little n-cubes operad (§4).
 
 ## 1. The definition
@@ -38,11 +38,13 @@ In this section C is groupoids: an E_n-algebra is a family of groupoids over (Δ
 > **Theorem 2.** Every E_n-algebra in groupoids is Nⁿ(Z) for an E_n-monoid Z, and pointed maps Z → Z′ are the same as maps Nⁿ(Z) → Nⁿ(Z′). The same holds with a groupoid of parameters.
 
 *Proof.* Induction on n. For n = 0 both are groupoids. *(E₀ is taken here without a point. For n = 1 the point of the hom is the unit, which comes from the degeneracy.)* Let the statement hold for n − 1, and let A be an E_n-algebra.
-1. *Realise the last n − 1 variables.* For each p, A(p, –) is an E_{n−1}-algebra, so it is N^{n−1}(Z_p), with Z_p ≃ Z₁^p. The Z_p have to be one family over Δ. Let B′ be the (∞,1)-category of the fibres of the family p ↦ Z₁^p over ℕ, with maps that preserve the point (`directed-classifier.md`, with Theorem A of `objects-from-homs.md`). Let B″ be the one of the fibres of the family p ↦ A(1, –)^p, as families over Δ^{n−1}, with the maps of such families. N^{n−1} is a functor B′ → B″. It is fully faithful by the hypothesis and hits every object. So it is an equivalence. A is a functor Δᵒᵖ → B″ in its first variable. Its lift to B′ is the family of the Z_p.
+1. *Realise the last n − 1 variables.* For each p, A(p, –) is an E_{n−1}-algebra, so it is N^{n−1}(Z_p), with Z_p ≃ Z₁^p. The Z_p have to be one family over Δ. Let B′ be the (∞,1)-category of the fibres of the family p ↦ Z₁^p over ℕ, with maps that preserve the point. A pointed map carries a cell, so B′ is made from the arrows out of ⊤ in the classifier, as L is in §3 step 2 of `segal-families-by-modules.md`, and not as a sub-object on a class of arrows (E-1 of the reading). Let B″ be the one of the fibres of the family p ↦ A(1, –)^p, as families over Δ^{n−1}, with the maps of such families: the slice over Δ^{n−1}, and then Theorem A of `objects-from-homs.md` for "preserves cartesian arrows". Both are taken in the form that classifies cartesian families, since Theorem C asks for one (E-2). N^{n−1} is a functor B′ → B″. It is fully faithful by the hypothesis and hits every object. So it is an equivalence. A is a functor Δᵒᵖ → B″ in its first variable. Its lift to B′ is the family of the Z_p.
 2. *Realise the first variable.* p ↦ Z_p is a Segal family of ω-categories with Z₀ = ⊤. By Theorem C there is an object Z := L with one object, merely, and with the hom Z₁. By Theorem D its nerve is the family of the Z_p. As Z₁ is an E_{n−1}-monoid, Z is an E_n-monoid, and Nⁿ(Z) ≃ A.
 3. *Maps.* A map A → A′ is a natural map of functors Δᵒᵖ → B″, where B″ is now made from both families together. By the equivalence of 1 it is a map of the families of the Z_p and Z′_p over Δ. By Theorem 3 of `objects-from-their-squares.md`, with V = V′ = ⊤, it is a pointed map Z → Z′. ∎
 
-> **Corollary 3 (recognition).** The grouplike E_n-algebras in groupoids are the A = Nⁿ(Y) for the pointed (n−1)-connected groupoids Y. Their underlying groupoid is ΩⁿY.
+*A shorter form* (reading, §2). Step 1 is a case of Theorem F of `segal-families-by-modules.md` §4b (read): Theorems C to E in families over an (∞,1)-category. Its hypothesis, that transports preserve cartesian arrows of the other variable, holds at each stage, because all families here are cartesian over a product of copies of Δ. With it one realises the last variable over Δ^{n−1}, then the next one, n times in all, and maps are carried along.
+
+> **Corollary 3 (recognition, for the definition of §1).** The grouplike E_n-algebras in groupoids are the A = Nⁿ(Y) for the pointed (n−1)-connected groupoids Y. Their underlying groupoid is ΩⁿY.
 
 *Proof.* Theorem 2 and Theorem 10 of `filtered-colimits-finality-lax-adjoints.md`. ∎
 

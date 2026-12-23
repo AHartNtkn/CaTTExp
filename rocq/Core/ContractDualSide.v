@@ -5,7 +5,7 @@
    variables renamed. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax TypingWith Pasting PastingCheck GraySupport Duality PasteDual GrayDual GrayDualRaw DualShapes Pure.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractDual.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractArrange Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractDual.
 Import ListNotations.
 Local Notation E := Empty_set.
 Local Notation seteq := GrayDual.seteq.
@@ -47,21 +47,15 @@ Local Notation D_sub := (map_sub dual). Local Notation D_data := (map_data dual)
 Record plain_facts D A G0 A0 keep (r : row K) : Prop := {
   pf_row : exists G k l ys, contraction cell all D = Some (G, k, l) /\ l = arguments (map (var (K := K)) ys) /\ NoDup ys /\ Forall (fun y => y < len D) ys /\
     exists xs, keep = arguments (map (var (K := K)) xs) /\ length xs = length ys /\ length xs = len G0 /\ incl ys xs /\ A0 = subst_ty A (compose k (reordering l keep)) /\
-    r = {| premises := [is_sub G0 (compose k (reordering l keep)) D]; arity := D; result := A |};
+    r = {| premises := [is_sub G0 (compose k (reordering l keep)) D]; arity := D; result := A |} /\ G0 = laid_out D k l keep xs;
   pf_mixed : mixed_ctx cell same D = true /\ mixed_ctx cell same G0 = true /\ mixed_ty cell same A = true;
   pf_accept : pure_ctx G0 = true /\ is_pasting G0 = true /\ side G0 A0 = true }.
 Lemma plain_facts_of D A G0 A0 keep r : coh_rows cell same plain_name (index D A G0 A0 keep) = Some r -> plain_facts D A G0 A0 keep r.
 Proof.
-  unfold index, coh_rows. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty. destruct (contraction cell all D) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _) eqn:e; [|discriminate]. intros [= <-].
-  unfold globular_accept in e. apply andb_true_iff in e as [h0 e]. apply andb_true_iff in e as [h4 e]. apply andb_true_iff in e as [h5 e]. apply andb_true_iff in e as [m1 e]. apply andb_true_iff in e as [m2 e].
-  apply andb_true_iff in e as [m3 e]. apply andb_true_iff in e as [a1 e]. apply andb_true_iff in e as [a2 a3].
-  constructor; auto. unfold contraction in c. destruct (contract_names _ _ _ _ _ _ c) as (st & ys & _ & el & nd & left_ & _ & eG). exists G, k, l, ys.
-  unfold reordered in h0. apply andb_true_iff in h0 as [h1 h2]. apply andb_true_iff in h2 as [h2 h3]. apply (eqb_sound K same (same_name_sound K T)) in h1, h5. apply Nat.eqb_eq in h2, h4.
-  split; [exact c|]. split; [exact el|]. split; [exact nd|]. split; [apply Forall_forall; intros y iy; now apply left_|].
-  exists (sub_vars keep). split; [exact h1|]. assert (l1 : sub_len keep = length (sub_vars keep)) by (rewrite h1 at 1; now rewrite arguments_length, length_map).
-  assert (names_ : sub_vars l = ys) by (rewrite el; apply vars_arguments).
-  split; [rewrite <- l1, <- h2, el, !arguments_length, length_map; reflexivity|]. split; [congruence|]. split; [|split; [now symmetry|reflexivity]].
-  rewrite names_ in h3. intros y here. rewrite forallb_forall in h3. specialize (h3 y here). unfold is_in in h3. apply existsb_exists in h3 as [x [inx e']]. apply Nat.eqb_eq in e' as ->. exact inx.
+  unfold index, coh_rows. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty. destruct (full_contraction cell D) as [[[G1 k0] keep1]|] eqn:f; [|discriminate]. destruct (_ && _) eqn:e; [|discriminate]. intros [= <-].
+  unfold globular_accept in e. rewrite !andb_true_iff in e. destruct e as (e1 & e2 & e3 & m1 & m2 & m3 & a1 & a2 & a3). apply (eqb_sound K same (same_name_sound K T)) in e1, e2, e3. subst keep1 G1.
+  destruct (full_ok cell D _ _ _ f) as (G & k & l & c & -> & ys & xs & el & nd & below & ek & l1 & l2 & _ & inc & _ & e0). constructor; auto. exists G, k, l, ys.
+  split; [exact c|]. split; [exact el|]. split; [exact nd|]. split; [now apply Forall_forall|]. exists xs. repeat split; auto.
 Qed.
 Lemma pf_perm D A G0 A0 keep r (p : plain_facts D A G0 A0 keep r) : exists xs, keep = arguments (map (var (K := K)) xs) /\ length xs = len G0 /\ NoDup xs /\ Forall (fun y => y < len D) xs.
 Proof.
@@ -118,7 +112,7 @@ Proof.
       split; [exact dc|]. split; [exact dt|]. split; [destruct sides as [e _]; now rewrite e in pas|]. split; [exact gA|]. split; [exact (sub_length T _ _ _ args)|exact (typed_good_sub _ _ _ args h)].
     + intros h. change (is_plain cell same k && mixed_sub cell same s = true) in h. apply andb_true_iff in h as [n h]. unfold is_plain in n. apply (same_name_sound K T) in n. subst k. rewrite rows in found.
       assert (shape : exists D A G0 A0 keep, ix = index D A G0 A0 keep) by (destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found; repeat eexists).
-      destruct shape as [D [A [G0 [A0 [keep ->]]]]]. pose proof (plain_facts_of _ _ _ _ _ _ found) as pf. pose proof pf as [(G1 & k & l & ys & c & el & _ & _ & xs & ek & _ & _ & _ & eA & er) [m1 [m2 m3]] [a1 a3]]. subst r.
+      destruct shape as [D [A [G0 [A0 [keep ->]]]]]. pose proof (plain_facts_of _ _ _ _ _ _ found) as pf. pose proof pf as [(G1 & k & l & ys & c & el & _ & _ & xs & ek & _ & _ & _ & eA & er & _) [m1 [m2 m3]] [a1 a3]]. subst r.
       pose proof (typed_good_all _ all) as [gA [gk _]]. pose proof (sub_length T _ _ _ args) as L. cbn [good_premise arity result] in *.
       assert (mk : mixed_sub cell same (compose k (reordering l keep)) = true) by (apply (mixed_subst cell same); [exact (mixed_contraction cell same name_refl _ _ _ _ _ m1 c)|unfold reordering; apply mixed_arguments; intros; reflexivity]).
       split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split.
@@ -255,7 +249,7 @@ Lemma refl_former A u : proper A = true -> exists ix s0, refl_ A u = former (cel
 Proof.
   intros shape. pose proof (shape_refl cell T facts A shape) as typed. unfold refl_good in typed. revert typed. unfold Contract.refl_. rewrite generic_dim. cbn [refl_at]. destruct (generic_shape A) as [-> [-> ->]].
   set (D := extend (poles A) (generic A)). set (v := var (len (poles A))). unfold coherence.
-  destruct (contract (refl_at cell (dim A)) all D) as [[[G0 k] l]|].
+  destruct (option_map arranged (contract (refl_at cell (dim A)) all D)) as [[[G0 k] l]|].
   - intros _. eexists. eexists. split; [reflexivity|]. intros q o. reflexivity.
   - intros typed. exfalso. inversion typed; subst.
 Qed.

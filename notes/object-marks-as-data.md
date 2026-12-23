@@ -129,7 +129,27 @@ Its soundness is the present one (Theorem 1.3 of the gray-cartesian locality ans
 
 *Not a shortcut.* The form does not compute a datum. It is the rule itself, with its premises made explicit.
 
-*Possible further step.* A GT′-style derivation of the clause from (MIX-intro) at higher (p, q) would remove the form. Not attempted here.
+### 2.4′ Can the target clause be derived from Lemma M and the target's datum? [second pass, 2026-12-22; partial]
+
+The coordinator asked whether the certificate of `object-mark-certificates.md` §5 removes `tgt`. By Lemma M, t mix(A | W) iff □_t := sq(t; ev_A, ev_W) : (A/⟦D¹⟧, ⟦D²⟧, ⟦D¹⟧\W ▸ Z) is `inv`. So the target clause asks for one cell to be `inv`: a 2-cell into Z with lax parameters on both sides. Here is how far that goes.
+
+**What holds.**
+1. *(p, q) = (1, 1), also relatively.* Let π : Z → B carry the relative datum of `grpd_2`, and let π ∘ t have mix(A | W). The squares sq(t; a, b) of (MIX-intro) are vertical 2-cells, so they are `inv` by rel at level 2, in any gap (GT′, which is relative). (MIX-intro) gives t mix(A | W). This is the spec's derived case, read relatively.
+2. *At points, for p + q ≥ 3.* At a generic point x of A/⟦D¹⟧, a 1-cell of A, the cell □_t is t ∘ (x, ev_W). If p ≥ 2, x is `inv`, because A's 1-cells are `inv`: that is `linv_2`'s datum at the point. So □_t is `inv` at x, by (INV-fac) with the right parameter curried into the target (P7 of `reviews/gt-prime-second-reading-2026-12-22.md`). If q ≥ 2, the same holds with W.
+3. *The level drops on arrow objects.* As in GT's step: I\Z → T := (Z × Z) ×_{B × B} I\B carries the relative `grpd_{p+q−1}` datum. Hom_A(a, a′) carries `linv_{p−1}`: a (d − 1)-cell of the hom is a d-cell of A with constant ends, as in P5. The mixed cells of t at a d-cell x of A, d ≥ 2, are mixed cells of the induced τ_{a,a′} : (Hom_A(a, a′), W ▸ I\Z), and they are vertical over T.
+
+**The plan.** Generalise the clause to relative targets, Claim(p, q): A `linv_p`, W `linv_q`, π : Z → B relatively `grpd_{p+q}`, π ∘ t mix ⟹ t mix. Then induct on p + q:
+- the base case is item 1;
+- for p ≥ 2, the step goes to (p − 1, q) at τ_{a,a′} by item 3;
+- the 1-cells of A are handled by item 2, with (MIX-iso) for t(x, –) at an `inv` x.
+
+**Where it stops: a hom-wise test for mix.** The step needs this. If, at generic points a, a′, t(x, –) has mix(⟦D¹⟧ | W) for generic x : a → a′, and τ_{a,a′} has mix(Hom_A(a, a′) | W), then t has mix(A | W). That is a hom-wise test for mix, the analogue of T1.
+- T1's proof does not carry over. (Det) needs the predicate to be stable under cocartesian transport over A × A. The mix condition at a composite x ; f also involves the square at f, so it is not stable. The test therefore has to go through points, as GT′ steps 3–5 do, with (EQ-pt) and FULL in place of (Det).
+- The same issue is behind (S1). Point-level facts (`linv` is read on 𝒦(⊤, A) only) have to become facts about lax families of cells. (INV-pt) does that only for cells already known to be `ps`.
+
+**Status.** The derivation is not complete. `tgt` stays as the only primitive about object data until the hom-wise test for mix is proved. It is a research item of this thread: a GT′-style proof, by points, of the hom-wise test. If that stalls, it goes to the outbox as one general question (standard 12).
+
+*What `tgt` costs meanwhile.* It is a rule about data, of the same kind as the evidence for (FULL-uni). It decides nothing, so it is not a shortcut. It is still one primitive. Its uses beyond (p, q) = (1, 1) are the graded (×-out) and L-× (spec §9.6) for inputs with invertible low cells and a target in Cat_{p+q−1}, which most-general reasoning keeps (standard 4).
 
 ### 2.5 Rules whose premise is a mark on a fixed object
 
@@ -186,6 +206,6 @@ Its soundness is the present one (Theorem 1.3 of the gray-cartesian locality ans
 |---|---|
 | Independent check of this note: §2.1 (the `can` extension, `use_k`), §2.2 (the relative datum, relative Lemma U, rel derived), §2.3 (no remaining use of the (GLB) form), §2.4 | coordinator to assign |
 | After the check: the spec change of §5 | this thread |
-| A derivation of the mix target clause at higher (p, q), which would remove `tgt` | this thread, after the check |
+| A derivation of the mix target clause at higher (p, q), which would remove `tgt`: base case and point step done (§2.4′); missing the hom-wise test for mix, by a GT′-style proof by points | this thread (research; outbox if it stalls) |
 | The relative globe test at k = 1, (S1) | "Verify coherence for homwise Steiner diagrams" (research, no longer a kernel obligation) |
 | Rocq: remove object marks from Marks.v; add generator evidence to `Ev`; rewrite the examples | this thread, after the spec change |

@@ -30,3 +30,4 @@ check "the leg given by p has no cell" (B : *) (b0 : top -> B) : * := First{ (X 
 check "the lift of the expanded signature" (A B : *) (b : (A, B |> B)) : First{ (X : *) (d : X -> lres(A, X)) } -> B := liftS(First{ (X : *) (d : X -> lres(A, X)) }; B, b; X)
 fail "a cell into a residual names no term here (review L-2)" (A : *) : * := First{ (X : *) (z : top -> X) (d : X -> lres(A, X)) (n : d -> d) (m : n == id2(d)) }
 fail "a cell into a last Δ′ names no term here (review L-3)" : * := First{ (X : *) (z : top -> X) (u : X -> P(X)) (v : X -> P(X)) (c : u -> v) (m : c == c) }
+fail "n may not shadow an outer n (review L-4)" (A B : *) (f : A -> B) (n : f -> f) : * := First{ (X : *) (z : top -> X) (d : X -> lres(A, X)) (n : d -> d) (m : n == n) }

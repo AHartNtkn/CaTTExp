@@ -277,6 +277,14 @@ impl Elab {
         None
     }
 
+    /// a name that is bound to nothing still may not shadow (Q1.1)
+    fn no_shadow(&self, n: &str) -> R<()> {
+        if self.lookup(n).is_some() || self.notation.contains_key(n) {
+            return Err(format!("name '{}' is already in scope (no shadowing, Q1.1)", n));
+        }
+        Ok(())
+    }
+
     fn bind(&mut self, n: &str, t: TmId) -> R<()> {
         if self.lookup(n).is_some() {
             return Err(format!("name '{}' is already in scope (no shadowing, Q1.1)", n));
@@ -559,6 +567,7 @@ impl Elab {
             }
             // n itself names no term here: its legs n_e are the entries
             let legs: Vec<String> = (1..es2.len()).map(|i| format!("{}_{}", n, nm2.get(i).cloned().unwrap_or(format!("{}", i)))).collect();
+            self.no_shadow(n)?;
             self.notation.insert(n.to_string(), format!("'{}' is notation for the cells {} (one for each leg); the cell into the limit made from them is not in this slice", n, legs.join(", ")));
             return Ok(Some(None));
         }
@@ -611,6 +620,7 @@ impl Elab {
         // review L-2: mv(n_arr[i]; n_0, n_1) is u′ → v′, the transpose of
         // the declared u → v; the cell back into the residual is not here
         let _ = ci;
+        self.no_shadow(n)?;
         self.notation.insert(n.to_string(), format!("'{}' is notation for the entries {n}_arr, {n}_0 and {n}_1; mv({n}_arr[i]; {n}_0, {n}_1) is its transpose, and the cell into the residual is not in this slice", n, n = n));
         Ok(Some(None))
     }
@@ -1066,6 +1076,9 @@ impl Elab {
                 if let Some(t) = self.lookup(n) {
                     return Ok(t);
                 }
+                if let Some(m) = self.notation.get(n) {
+                    return Err(format!("line {}: {}", line, m));
+                }
                 match self.defs.get(n) {
                     Some(Def::Let { params, body, .. }) if params.is_empty() => {
                         let b = *body;
@@ -1160,6 +1173,9 @@ impl Elab {
                 Ok(self.ck.st.tm(Tm::Obj(b)))
             }
             Expr::Sub(n, args, line) => {
+                if let Some(m) = self.notation.get(n) {
+                    return Err(format!("line {}: {}", line, m));
+                }
                 let args = self.exprs(args)?;
                 match self.defs.get(n) {
                     Some(Def::Head { head, .. }) => Ok(self.ck.st.tm(Tm::Coh(*head, args))),

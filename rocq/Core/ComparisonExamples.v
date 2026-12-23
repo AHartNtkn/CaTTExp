@@ -143,7 +143,7 @@ Example former_wrong : (check_ty name TG (check_premises name TG 40) DH goal', c
    entries (notes/comparing-translations.md §5). At the diagonal T(y) ≡ y for every
    y : F X → X, since the comparison of F is refl there up to (coh-β) ([V_]). So a cell
    h ≡ h′ gives T(H(X, h)) ≡ H(X, h′), by contracting it ([kept_at]). At h′ := T h this is the
-   value. No step looks at what H is, so any term over (X, h) can stand in its place. *)
+   value. No step looks at what H is: it is only an argument. *)
 Definition Fhb x := via rule_ true P0 [2] (e (ob (v 0)) (ob (v 1))) (ctx [star]) (e (v 0) (v 0)) (args [ob (v 0)]) (args [x]).
 Definition Loops := ctx [star; e (v 0) (v 0); eqv (e (v 0) (v 0)) (v 1) (rf star (v 0)); star; e (v 3) (v 3); eqv (e (v 3) (v 3)) (v 4) (rf star (v 3)); o (v 0) (v 3)].
 Definition V_ x y := c_ Loops (eqv (o (v 0) (v 3)) (tr1 (v 0) (v 0) (v 1) (v 3) (v 3) (v 4) (v 6)) (v 6))
@@ -163,3 +163,24 @@ Example kept_ok : chk DH (kept H_) (kept_ty H_) = true. Proof. vm_compute. refle
 Example kept_twice : let u x h := H_ x (H_ x h) in chk DH (kept u) (kept_ty u) = true. Proof. vm_compute. reflexivity. Qed.
 (* refused when the sides are different terms *)
 Example kept_wrong : chk DH (kept H_) (kept_ty (fun x h => H_ x (H_ x h))) = false. Proof. vm_compute. reflexivity. Qed.
+
+(* Trading f̂ : T f ≡ f′ for w : f ≡ f′, also under a later entry that mentions f̂ (step 2 of
+   §5; from the review by "Review the Rocq port"). θ : T f ≡ f is the unit cell. Over w, f̂,
+   r : θ ; w ≡ f̂ and a later entry z, both r and w are contracted ([trade_later]). Every f̂
+   gives such a w := θ⁻¹ ; f̂ ([trade_back]), and r ([trade_returns]). *)
+Definition C3 := ctx [star; star; H01; H01; H01; eqv H01 (v 2) (v 3); eqv H01 (v 3) (v 4)].
+Definition ecomp a b f g h p q := c_ C3 (eqv H01 (v 2) (v 4)) (args [a; b; f; g; h; p; q]).
+Definition theta := eta (v 0) (v 1) (v 2).
+Definition hatT := eqv H01 (t1 (v 0) (v 1) (v 2)) (v 3).
+Definition theta_then w := ecomp (v 0) (v 1) (t1 (v 0) (v 1) (v 2)) (v 2) (v 3) theta w.
+Definition Trade z := ctx [star; star; H01; H01; eqv H01 (v 2) (v 3); hatT; eqv hatT (theta_then (v 4)) (v 5); z].
+Definition S5 := ctx [star; star; H01; H01; eqv H01 (v 2) (v 3); eqv H01 (v 2) (v 3); eqv (eqv H01 (v 2) (v 3)) (v 4) (v 5)].
+Definition later := eqv hatT (v 5) (v 5).
+Definition trade := let t := ecomp (v 0) (v 1) (t1 (v 0) (v 1) (v 2)) (v 2) (v 2) theta (rf H01 (v 2)) in
+  via rule_ false (Trade later) [4; 6] later S5 (eqv (eqv H01 (v 2) (v 3)) (v 4) (v 5)) (args [v 0; v 1; t1 (v 0) (v 1) (v 2); v 2; t; t; v 3]) (ids 8).
+Example trade_later : chk (Trade later) trade later = true. Proof. vm_compute. reflexivity. Qed.
+Definition Ghat := ctx [star; star; H01; H01; hatT].
+Definition Two_from := ctx [star; star; H01; H01; H01; eqv H01 (v 3) (v 2); eqv H01 (v 3) (v 4)].
+Definition w_of := c_ Two_from (eqv H01 (v 2) (v 4)) (args [v 0; v 1; v 2; t1 (v 0) (v 1) (v 2); v 3; theta; v 4]).
+Example trade_back : chk Ghat w_of (eqv H01 (v 2) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
+Example trade_returns : accepted Ghat (eqv hatT (theta_then w_of) (v 4)) = true. Proof. vm_compute. reflexivity. Qed.

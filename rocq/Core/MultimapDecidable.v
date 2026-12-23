@@ -2,13 +2,14 @@
    decidable, over any list of definitions, and so are cones of operations on a list.
 
    The table is the part of the kernel's one table (Core/Kernel.v) that has the rows of the
-   coherence rule, of the list former and of the cones of Core/ConeLists.v. Its names, its conditions on patterns and its
-   gaps are the kernel's. A cell in a middle gap of a map has a list as its source, and
-   refl of such a cell keeps that list in its index. Every list has rank 1, so the bound
-   [cap] of Core/RuleDecidable.v is 1 here. *)
+   coherence rule, of the list former and planar substitution (Core/Multimap.v), and of the
+   cones of Core/ConeLists.v. Its names, its conditions on patterns and its gaps are the
+   kernel's. A cell in a middle gap of a map has a list as its source, and refl of such a
+   cell keeps that list in its index. Every list has rank 1, so the bound [cap] of
+   Core/RuleDecidable.v is 1 here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Contract Core.ContractTable Core.Maps Core.Definitions Core.Registry Core.Multimap Core.CheckerComplete Core.RuleDecidable Core.DefinitionsDecidable Core.ConeListsDecidable Core.Kernel.
-From CaTTExp Require Core.ConeLists.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Contract Core.ContractTable Core.Maps Core.Definitions Core.Registry Core.Multimap Core.CheckerComplete Core.RuleDecidable Core.DefinitionsDecidable Core.ConeListsDecidable Core.Shared Core.Kernel.
+From CaTTExp Require Core.ConeLists Core.Products.
 Import ListNotations.
 
 (* Typed types are calm when a source with two inputs or more has rank at most cap. *)
@@ -65,12 +66,36 @@ Proof.
 Qed.
 End Rows.
 
+(* A table with more rows has more derivations. *)
+Section More.
+Context {K : Type} (T T' : table K) (terms : forall k ix r, term_rows K T k ix = Some r -> term_rows K T' k ix = Some r)
+  (past : forall D, pasting K T D = pasting K T' D)
+  (side : forall D A t u, coherence_case K T D A t u || operation_case K T D A t u = coherence_case K T' D A t u || operation_case K T' D A t u)
+  (widths : width K T = width K T').
+Fixpoint more_ctx G (d : ok_ctx K T G) {struct d} : ok_ctx K T' G
+with more_ty G A (d : ok_ty K T G A) {struct d} : ok_ty K T' G A
+with more_tm G t A (d : ok_tm K T G t A) {struct d} : ok_tm K T' G t A
+with more_sub G s D (d : ok_sub K T G s D) {struct d} : ok_sub K T' G s D
+with more_premise h (d : ok_premise K T h) {struct d} : ok_premise K T' h
+with more_all hs (d : ok_all K T hs) {struct d} : ok_all K T' hs.
+Proof.
+  - destruct d; constructor; auto.
+  - destruct d; [constructor|constructor; auto|constructor; auto|rewrite widths in e; constructor; auto].
+  - destruct d; [now constructor|..]. + rewrite past in e. rewrite side in e2. constructor; auto. + apply terms in e. apply (ok_former K T' _ _ _ _ _ e); auto.
+  - destruct d; constructor; auto.
+  - destruct d; constructor; auto.
+  - destruct d; constructor; auto.
+Qed.
+End More.
+
 (* The part of the kernel's table *)
 Section Part.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Notation K := (head N).
 Local Notation KT := (kernel eq_name eq_sound).
 Definition in_part (k : K) : bool := match k with rule _ | multimap _ | cone_list _ => true | _ => false end.
+(* The names that a definition cannot take: those of every former of the kernel *)
+Definition own_name (k : K) : bool := match k with defined _ => false | _ => true end.
 Definition planar_part : table K := {|
   term_rows := fun k ix => if in_part k then term_rows K KT k ix else None;
   same_name := same_name K KT; same_name_sound := same_name_sound K KT;
@@ -78,9 +103,9 @@ Definition planar_part : table K := {|
   width := width K KT; width_subst := width_subst K KT; width_former := width_former K KT |}.
 Definition part_bonus (k : K) : nat := match k with
   | rule (via_name true) => 1 | rule (eqv_name co) => if co then 3 else 2 | multimap (mm_psub _ _ _) => 1 | cone_list b => cl_bonus b | _ => 0 end.
-Lemma part_unreserved k ix : in_part k = false -> term_rows K planar_part k ix = None.
-Proof. intros e. cbn [term_rows planar_part]. now rewrite e. Qed.
-Lemma part_falls : forall defs b, (forall k, in_part k = true -> b k = part_bonus k) ->
+Lemma part_unreserved k ix : own_name k = false -> term_rows K planar_part k ix = None.
+Proof. now destruct k. Qed.
+Lemma part_falls : forall defs b, (forall k, own_name k = true -> b k = part_bonus k) ->
   forall k ix r, term_rows K planar_part k ix = Some r -> ok_all K (with_definitions planar_part defs) (given r) -> falls_at b 1 k ix r.
 Proof.
   intros defs b own k ix r found all. destruct k as [c|m|?|?|?|?|?|?]; try discriminate found.
@@ -93,28 +118,27 @@ Proof.
   - apply (lists_fall multimap b 1); [intros n; now rewrite own|now rewrite own|intros a' b' c'; now rewrite own|exact found].
   - apply (cones_fall multimap as_multimap rule cone_list b 1); [intros n; now rewrite own|now rewrite own|now rewrite own|intros b'; now rewrite own|apply le_n|exact found].
 Qed.
-Definition planar_list_dec := list_dec planar_part in_part part_bonus 1.
+Definition planar_list_dec := list_dec planar_part own_name part_bonus 1.
 Definition planar_dec := defined_dec planar_part part_bonus 1.
-Theorem planar_lists_decided es : planar_list_dec es = true <-> inhabited (ok_list planar_part in_part es).
-Proof. exact (list_dec_iff planar_part in_part part_bonus 1 (same_head_refl eq_name eq_refl_) part_falls es). Qed.
+Theorem planar_lists_decided es : planar_list_dec es = true <-> inhabited (ok_list planar_part own_name es).
+Proof. exact (list_dec_iff planar_part own_name part_bonus 1 (same_head_refl eq_name eq_refl_) part_falls es). Qed.
 Theorem planar_typing_decided es : planar_list_dec es = true -> let D := with_definitions planar_part (registered planar_part es) in
   forall G t A, planar_dec es G t A = true <-> inhabited (ok_ctx K D G * ok_tm K D G t A).
-Proof. intros all. apply planar_lists_decided in all as [all]. exact (defined_dec_iff planar_part in_part part_bonus 1 (same_head_refl eq_name eq_refl_) part_falls es all). Qed.
-(* What is typed in the part is typed in the kernel's table. *)
-Fixpoint part_ctx G (d : ok_ctx K planar_part G) {struct d} : ok_ctx K KT G
-with part_ty G A (d : ok_ty K planar_part G A) {struct d} : ok_ty K KT G A
-with part_tm G t A (d : ok_tm K planar_part G t A) {struct d} : ok_tm K KT G t A
-with part_sub G s D (d : ok_sub K planar_part G s D) {struct d} : ok_sub K KT G s D
-with part_premise h (d : ok_premise K planar_part h) {struct d} : ok_premise K KT h
-with part_all hs (d : ok_all K planar_part hs) {struct d} : ok_all K KT hs.
+Proof. intros all. apply planar_lists_decided in all as [all]. exact (defined_dec_iff planar_part own_name part_bonus 1 (same_head_refl eq_name eq_refl_) part_falls es all). Qed.
+(* What is typed over a list in the part is typed over it in the kernel's table, and a list
+   checked over the part is a list checked over the kernel. *)
+Lemma part_rows es k ix r : term_rows K (with_definitions planar_part (registered planar_part es)) k ix = Some r ->
+  term_rows K (with_definitions KT (registered KT es)) k ix = Some r.
 Proof.
-  - destruct d; constructor; auto.
-  - destruct d; constructor; auto.
-  - destruct d as [| |G k ix r s row_ all sub_]; [now constructor|constructor; auto|]. cbn [term_rows planar_part] in row_. destruct (in_part k); [|discriminate].
-    exact (ok_former K KT G k ix r s row_ (part_all _ all) (part_sub _ _ _ sub_)).
-  - destruct d; constructor; auto.
-  - destruct d; constructor; auto.
-  - destruct d; constructor; auto.
+  rewrite <- !stated_rows. cbn [term_rows with_definitions]. change (stated planar_part es) with (stated KT es).
+  destruct (stated KT es k); [auto|]. cbn [term_rows planar_part]. destruct (in_part k); [auto|discriminate].
+Qed.
+Definition part_ctx es := more_ctx (with_definitions planar_part (registered planar_part es)) (with_definitions KT (registered KT es)) (part_rows es) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) eq_refl.
+Definition part_tm es := more_tm (with_definitions planar_part (registered planar_part es)) (with_definitions KT (registered KT es)) (part_rows es) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) eq_refl.
+Theorem part_list es : ok_list planar_part own_name es -> ok_list KT own_name es.
+Proof.
+  induction 1 as [|n d es all IH free body f1 f2 arity_ typed]; [constructor|].
+  constructor; [exact IH|exact free|exact body|exact f1|exact f2|exact (part_ctx es _ arity_)|exact (part_tm es _ _ _ typed)].
 Qed.
 End Part.
 
@@ -148,13 +172,14 @@ Example residual_refused : (dec two ev (ev_ty [var 1; form]), dec two (former (c
 Proof. vm_compute. reflexivity. Qed.
 End Runs.
 (* Definitions over the part: planar substitution of a map with two inputs into one with one
-   input, under a name, and a second name that uses it. The second is refused alone. *)
+   input, under a name, and a second name that uses it. The second is refused alone, and
+   so is the name of a former of the kernel that is not in the part. *)
 Section Listed_runs.
 Local Notation K := (head nat).
 Let sound a b : Nat.eqb a b = true -> a = b := proj1 (Nat.eqb_eq a b).
 Let graft (body : Tm K) : definition := {| def_arity := psub_arity multimap 0 1 0; def_result := psub_result multimap 0 1 0; def_body := body |}.
 Let first := graft (former (multimap (mm_psub 0 1 0)) d_nil (ids 6)).
 Let second := graft (former (defined 0) d_nil (ids 6)).
-Example named_graft : map (planar_list_dec Nat.eqb sound) [[(defined 1, second); (defined 0, first)]; [(defined 1, second)]] = [true; false].
+Example named_graft : map (planar_list_dec Nat.eqb sound) [[(defined 1, second); (defined 0, first)]; [(defined 1, second)]; [(product (Products.pr_eqv 1), first)]] = [true; false; false].
 Proof. vm_compute. reflexivity. Qed.
 End Listed_runs.

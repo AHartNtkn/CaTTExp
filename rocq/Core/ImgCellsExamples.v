@@ -27,8 +27,8 @@ Definition img L G g := hd 2 [L; G; g].
 Definition pb L G g0 := hd 3 [L; G; g0].
 Definition diag L G g0 := hd 4 [L; G; g0].
 Definition fact L G g0 := hd 5 [L; G; g0].
-Definition cellobj X := hd 6 [X].
-Definition cellmap X Y f := hd 7 [X; Y; f].
+Definition cubeobj X := hd 6 [X].
+Definition cubemap X Y f := hd 7 [X; Y; f].
 Definition oo (x y : Tm nm) : Ty nm := arr star x y.
 Definition three := ctx [star; star; oo (v 1) (core (v 0))].
 Definition heads : list (Ctx nm * Ty nm) := [
@@ -39,20 +39,20 @@ Definition heads : list (Ctx nm * Ty nm) := [
   (three, oo (v 1) (pb (v 0) (v 1) (v 2)));
   (three, oo (v 1) (core (img (v 0) (v 1) (then_ star (v 1) (core (v 0)) (v 0) (v 2) (iota (v 0))))));
   (ctx [star], star);
-  (ctx [star; star; oo (v 0) (v 1)], oo (cellobj (v 0)) (cellobj (v 1)))].
+  (ctx [star; star; oo (v 0) (v 1)], oo (cubeobj (v 0)) (cubeobj (v 1)))].
 
 Definition T : table nm := {|
   term_rows := fun k ix => match k, ix with
     | rule_ c, _ => coh_rows rule_ nm_eqb c ix
     | head_ n, d_nil => option_map (fun h => {| premises := []; arity := fst h; result := snd h |}) (nth_error heads n)
-    | op_ o, _ => op_rows rule_ op_ core iota img pb diag fact cellobj cellmap o ix
+    | op_ o, _ => op_rows rule_ op_ core iota img pb diag fact cubeobj cubemap o ix
     | _, _ => None end;
   same_name := nm_eqb; same_name_sound := nm_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Definition accepts := checks nm T 40.
 
 Definition img_ar := img_arity rule_ core pb diag.
-Definition cells_ar := cells_arity rule_ cellobj cellmap.
+Definition cells_ar := cells_arity rule_ cubeobj cubemap.
 Definition sym k := former (op_ k) d_nil (ids 5).
 Definition img_c_type := img_c_ty core iota img.
 Definition img_d_type := img_d_ty rule_ op_ core iota img fact.
@@ -69,24 +69,24 @@ Proof. exact (snd (checks_sound _ _ 40 _ _ _ cells_d_ok)). Qed.
 Lemma img_d_wf : ok_tm nm T img_ar (sym img_d) img_d_type.
 Proof. exact (snd (checks_sound _ _ 40 _ _ _ img_d_ok)). Qed.
 
-(* A use: (cells) at a map with Inv(Cell(f)) in a larger context, Z first *)
-Definition use_ctx := ctx [star; star; star; oo (v 1) (v 2); eqv star (cellobj (v 1)) (cellobj (v 2));
-  eqv (oo (cellobj (v 1)) (cellobj (v 2))) (arrow_of rule_ star (cellobj (v 1)) (cellobj (v 2)) (v 4)) (cellmap (v 1) (v 2) (v 3))].
+(* A use: (cells) at a map with Inv(Cube(f)) in a larger context, Z first *)
+Definition use_ctx := ctx [star; star; star; oo (v 1) (v 2); eqv star (cubeobj (v 1)) (cubeobj (v 2));
+  eqv (oo (cubeobj (v 1)) (cubeobj (v 2))) (arrow_of rule_ star (cubeobj (v 1)) (cubeobj (v 2)) (v 4)) (cubemap (v 1) (v 2) (v 3))].
 Example cells_used : accepts use_ctx (former (op_ cells_c) d_nil (arguments [v 1; v 2; v 3; v 4; v 5])) (eqv star (v 1) (v 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Refused *)
-(* (cells) from Inv(f) itself, not Inv(Cell(f)): refused because the premise of (cells)
-   is Inv(Cell(f)). (Inv(f) from Inv(f) would be harmless; the point is only that the
+(* (cells) from Inv(f) itself, not Inv(Cube(f)): refused because the premise of (cells)
+   is Inv(Cube(f)). (Inv(f) from Inv(f) would be harmless; the point is only that the
    row reads the premise it states.) *)
 Definition inv_f_ctx := ctx [star; star; oo (v 0) (v 1); eqv star (v 0) (v 1);
   eqv (oo (v 0) (v 1)) (arrow_of rule_ star (v 0) (v 1) (v 3)) (v 2)].
 Definition inv_f_typed := check_ctx nm T (check_premises nm T 40) inv_f_ctx.
 Example cells_from_inv_f_refused : (inv_f_typed, accepts inv_f_ctx (sym cells_c) cells_c_type) = (true, false).
 Proof. vm_compute. reflexivity. Qed.
-(* (cells) with an arrow Cell(X) → Cell(Y) where c : Cell(X) ≡ Cell(Y) is asked *)
-Definition arrow_c_ctx := ctx [star; star; oo (v 0) (v 1); oo (cellobj (v 0)) (cellobj (v 1));
-  eqv (oo (cellobj (v 0)) (cellobj (v 1))) (v 3) (cellmap (v 0) (v 1) (v 2))].
+(* (cells) with an arrow Cube(X) → Cube(Y) where c : Cube(X) ≡ Cube(Y) is asked *)
+Definition arrow_c_ctx := ctx [star; star; oo (v 0) (v 1); oo (cubeobj (v 0)) (cubeobj (v 1));
+  eqv (oo (cubeobj (v 0)) (cubeobj (v 1))) (v 3) (cubemap (v 0) (v 1) (v 2))].
 Example cells_arrow_refused :
   (check_ctx nm T (check_premises nm T 40) arrow_c_ctx, accepts arrow_c_ctx (sym cells_c) cells_c_type) = (true, false).
 Proof. vm_compute. reflexivity. Qed.

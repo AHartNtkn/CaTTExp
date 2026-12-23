@@ -3,7 +3,12 @@
    marks (port items N16 and N17 of notes/port-scope.md).
 
      (img)    L, G : ⋆,  g₀ : G → Core(L),  i : Inv(G → G ×_{Core L} G)   ⟹   Inv(G → Core(Img(ι ∘ g₀)))
-     (cells)  X, Y : ⋆,  f : X → Y,  i : Inv(Cell(f))                     ⟹   Inv(f)
+     (cells)  X, Y : ⋆,  f : X → Y,  i : Inv(Cube(f))                     ⟹   Inv(f)
+
+   (cells) is stated with cubes, as the sheet now has it (notes/cubes-in-place-of-disks.md,
+   S131, read): Cube(X) := Core([Q, X]), with Q the family of cubes Q₀ = ⊤,
+   Q_{k+1} = Q_k ⊗ I. Cubes have no side of ⊗, so the rule needs none. With disks it was
+   Inv(Cell(f)); the two forms follow from each other over the rest of the sheet.
 
    Inv(t) for t : a → b is the pair c : a ≡ b, d : |c| ≡ t, with |c| the
    arrow coherence `arrow_of` of Core/Contract.v. Each rule is one operation
@@ -15,12 +20,13 @@
    first symbol applied to that arity.
 
    The formers that the arities mention (Core, ι, Img, the fibre product
-   G ×_{Core L} G with its diagonal, the map G → Core(Img(ι ∘ g₀)), and Cell
+   G ×_{Core L} G with its diagonal, the map G → Core(Img(ι ∘ g₀)), and Cube
    on objects and on maps) are parameters here: functions from their
-   arguments to terms. They are not yet in Core. Core(–) and Cell(–) wait on
-   the groupoid datum on a last carrier in Core/Structures.v, Img on limit
-   sources and targets there, and ×_{Core L} on the linear source N ×_P X
-   (port items N16, N17, N19). ImgCellsExamples.v instantiates them with opaque heads, whose arities and types the checker
+   arguments to terms. They are not yet in Core. Core(–) waits on last entries
+   whose source is the list (X, I) (sheet §8, S122), Cube(–) on Q, a first structure over ℕ
+   with the multimap entry m : (X, I ▸ X), and on [Q, X], Img on limit sources and targets
+   in Core/Structures.v, and ×_{Core L} on the linear source N ×_P X (port items N16, N17,
+   N19). ImgCellsExamples.v instantiates them with opaque heads, whose arities and types the checker
    checks, so the arities of the four symbols are checked against the real
    rules for ≡ and only the formers are stand-ins.
 
@@ -47,8 +53,8 @@ Variables (core : Tm K -> Tm K)                       (* Core(L) *)
           (pb : Tm K -> Tm K -> Tm K -> Tm K)         (* G ×_{Core L} G for L, G, g₀ *)
           (diag : Tm K -> Tm K -> Tm K -> Tm K)       (* G → G ×_{Core L} G *)
           (fact : Tm K -> Tm K -> Tm K -> Tm K)       (* G → Core(Img(ι ∘ g₀)) *)
-          (cellobj : Tm K -> Tm K)                    (* Cell(X) *)
-          (cellmap : Tm K -> Tm K -> Tm K -> Tm K).   (* Cell(f) : Cell(X) → Cell(Y) *)
+          (cubeobj : Tm K -> Tm K)                    (* Cube(X) := Core([Q, X]) *)
+          (cubemap : Tm K -> Tm K -> Tm K -> Tm K).   (* Cube(f) : Cube(X) → Cube(Y) *)
 
 Definition ctx_of (As : list (Ty K)) : Ctx K := fold_left extend As empty.
 Definition o (x y : Tm K) : Ty K := arr star x y.
@@ -70,8 +76,8 @@ Definition img_d_ty : Ty K :=
 (* (cells): X = 0, Y = 1, f = 2, c = 3, d = 4 *)
 Definition cells_arity : Ctx K :=
   let X := var 0 in let Y := var 1 in let f := var 2 in
-  ctx_of [star; star; o X Y; e (cellobj X) (cellobj Y);
-          eqv (o (cellobj X) (cellobj Y)) (bar_ (cellobj X) (cellobj Y) (var 3)) (cellmap X Y f)].
+  ctx_of [star; star; o X Y; e (cubeobj X) (cubeobj Y);
+          eqv (o (cubeobj X) (cubeobj Y)) (bar_ (cubeobj X) (cubeobj Y) (var 3)) (cubemap X Y f)].
 Definition cells_c_ty : Ty K := e (var 0) (var 1).
 Definition cells_c_tm : Tm K := former (op cells_c) d_nil (ids 5).
 Definition cells_d_ty : Ty K := eqv (o (var 0) (var 1)) (bar_ (var 0) (var 1) cells_c_tm) (var 2).

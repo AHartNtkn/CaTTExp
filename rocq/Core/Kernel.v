@@ -8,10 +8,11 @@
    hold for the kernel with nothing to prove per former: [kernel_subst],
    [kernel_type], [kernel_unique].
 
-   In the table: the coherence rule with (eqv), Structures.v, and definitions. Not
-   yet: the planar condition of the coherence rule and the multimap heads
-   (PlanarRule.v, PlanarTree.v), (img) and (cells) (ImgCells.v), (tensor), (nat) by
-   contraction (StructuresContraction.v). The limits of BrepPhi.v and Cones.v are an
+   In the table: the coherence rule with (eqv), whose patterns meet the globular
+   or the planar condition (PlanarTree.v); the list former and planar
+   substitution (Multimap.v); Structures.v; (shape) with inputs beside the shape
+   (ShapeInputs.v); descent (Desc.v); and definitions. Not yet: (img) and (cells)
+   (ImgCells.v), (tensor), (nat) by contraction (StructuresContraction.v). The limits of BrepPhi.v and Cones.v are an
    older form and will not join (notes/port-scope.md N20 to N25).
 
    What a former must provide:
@@ -33,28 +34,38 @@
    type ([type_rows] is empty). One that does brings a second function, for its
    types, and [kernel] gets it as [type_rows]. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.Structures Core.StructuresGrpd Core.Telescope Core.FibData Core.Desc.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.ContractDeep Core.Multimap Core.MultimapNatural Core.PlanarTree Core.Structures Core.CarrierData Core.StructuresGrpd Core.Telescope Core.FibData Core.Desc Core.ShapeInputs.
 Import ListNotations.
 
-Inductive head {N : Type} := rule (c : coh_name) | structure (b : st_name) | descent (d : desc_name) | defined (n : N).
+Inductive head {N : Type} := rule (c : coh_name) | multimap (m : mm_name) | structure (b : st_name) | descent (d : desc_name) | shape (b : sh_name) | defined (n : N).
 Arguments head : clear implicits.
 
 Section Kernel.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Definition same_head (a b : head N) : bool := match a, b with
   | rule c, rule d => coh_name_eqb c d
+  | multimap c, multimap d => mm_eqb c d
   | structure c, structure d => st_eqb c d
   | descent c, descent d => desc_eqb c d
+  | shape c, shape d => sh_eqb c d
   | defined n, defined l => eq_name n l
   | _, _ => false end.
 Lemma same_head_sound a b : same_head a b = true -> a = b.
-Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound, st_eqb_sound, desc_eqb_sound. Qed.
+Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound, mm_eqb_sound, st_eqb_sound, desc_eqb_sound, sh_eqb_sound. Qed.
 Lemma same_head_refl a : same_head a a = true.
-Proof. destruct a as [c|b|d|n]; cbn; [now destruct c as [|[]|[]]| | |apply eq_refl_]; [destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl|destruct d as [[] i]; unfold desc_eqb; cbn; apply Nat.eqb_refl]. Qed.
+Proof. destruct a as [c|m|b|d|b|n]; cbn; [now destruct c as [|[]|[]]|destruct m; cbn; now rewrite ?Nat.eqb_refl| | |apply sh_eqb_refl|apply eq_refl_]; [destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl|destruct d as [[] i]; unfold desc_eqb; cbn; apply Nat.eqb_refl]. Qed.
+(* The coherence rule reads the multimap heads through [as_multimap]: they may
+   occur in its patterns, and a pattern may meet the planar condition in place of
+   the globular one (PlanarTree.v). *)
+Definition as_multimap (k : head N) : option mm_name := match k with multimap m => Some m | _ => None end.
+Definition in_patterns : head N -> bool := Generic.tree_extra as_multimap.
+Definition accept : Ctx (head N) -> Ty (head N) -> bool := Generic.tree_accept rule same_head as_multimap.
 Definition kernel_rows (k : head N) (ix : Data (head N)) : option (row (head N)) := match k with
-  | rule c => coh_rows rule same_head c ix
-  | structure b => grpd_rows structure rule b ix
+  | rule c => coh_rows_with rule same_head in_patterns accept c ix
+  | multimap m => mm_rows multimap m ix
+  | structure b => grpd_rows structure rule same_head b ix
   | descent d => desc_rows structure rule descent d ix
+  | shape b => sh_rows structure multimap rule shape b ix
   | defined _ => None end.
 Definition kernel : table (head N) := {|
   term_rows := kernel_rows; type_rows := fun _ _ => None; same_name := same_head; same_name_sound := same_head_sound;
@@ -76,26 +87,48 @@ Proof. exists (index (extend empty star) (eqv star (var 0) (var 0)) (extend empt
 Lemma rule_natural c : family_natural (rule c).
 Proof.
   intros defs apart ix r found all. cbn [kernel_rows] in *.
-  apply (coh_natural rule same_head same_head_refl same_head_sound globular_accept (unfold kernel defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions kernel defs).
+  apply (coh_natural_with rule same_head same_head_refl same_head_sound accept in_patterns (unfold kernel defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions kernel defs).
   - intros c' ix0 ix' r' here. exact (separate_itself kernel defs (rule c') ix0 ix' r' apart here).
   - intros k iy n A e. discriminate.
   - intros k ix0 iy n t. now apply unfold_solid_image.
   - intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
+  - intros k ix' r' s e here length. destruct k as [c'|n| | | |]; try discriminate e. exact (mm_image kernel multimap (fun _ _ => eq_refl) defs apart n ix' r' s here length).
   - exact found.
   - exact all.
 Qed.
+Lemma multimap_natural m : family_natural (multimap m).
+Proof. intros defs apart ix r found _. exact (mm_natural kernel multimap (fun _ _ => eq_refl) defs apart m ix r found). Qed.
 (* For descent it is a computation: every head in Fib(X) and in the two gluings has a row. That
    fails while Core/Structures.v refuses Q. Core/DescExamples.v has it with the stand-in rows. *)
 Lemma descent_natural d : rooted_ctx kernel (fib structure rule) = true -> whole structure rule descent kernel (d_glue d) = true -> family_natural (descent d).
 Proof. intros f w defs apart ix r found _. exact (desc_natural structure rule descent kernel (fun _ => eq_refl) defs d ix r f w apart found). Qed.
-Theorem kernel_natural (structures : forall b, family_natural (structure b)) (descents : forall d, family_natural (descent d)) : natural kernel.
+Theorem kernel_natural (structures : forall b, family_natural (structure b)) (descents : forall d, family_natural (descent d))
+  (shapes : forall b, family_natural (shape b)) : natural kernel.
 Proof.
   constructor.
-  - intros defs apart [c|b|d|n] ix r found all; [now apply rule_natural|now apply structures|now apply descents|discriminate].
+  - intros defs apart [c|m|b|d|b|n] ix r found all; [now apply rule_natural|now apply multimap_natural|now apply structures|now apply descents|now apply shapes|discriminate].
   - intros defs apart k ix r found. discriminate.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty A a), (tm t b), (tm u d).
+Qed.
+(* The rows of the globular rule are rows of the kernel, at every index whose
+   coherences hold only coherences. This is all that the results about cells of
+   type ≡ ask of a table (ContractInduction.v to InductionEvery.v), so they hold
+   here, and the same with definitions; KernelCells.v states the main ones. *)
+Lemma accept_wider G A : pdeep_ctx rule same_head G = true -> pdeep_ty rule same_head A = true -> globular_accept G A = true -> accept G A = true.
+Proof. intros a b c. unfold accept, Generic.tree_accept, PlanarRule.globular_half_with. now rewrite a, b, c. Qed.
+Theorem kernel_globular c ix r : coh_rows rule same_head c ix = Some r -> deep_index rule same_head c ix = true -> term_rows (head N) kernel (rule c) ix = Some r.
+Proof. exact (wider_rows rule same_head in_patterns accept accept_wider c ix r). Qed.
+Lemma rule_has_row c : { ix & { r | term_rows (head N) kernel (rule c) ix = Some r } }.
+Proof.
+  set (P := @extend (head N) empty star). set (B := @eqv (head N) star (var 0) (var 0)). set (s := @sub_extend (head N) sub_empty (var 0)).
+  destruct c as [|co|co]; [exact some_row|exists (via_ix P nil B P P B (coh_ rule P B s) s)|exists (d_ty star d_nil)]; destruct co; eexists; reflexivity.
+Qed.
+Theorem defined_globular defs (apart : separate kernel defs) c ix r : coh_rows rule same_head c ix = Some r -> deep_index rule same_head c ix = true ->
+  term_rows (head N) (with_definitions kernel defs) (rule c) ix = Some r.
+Proof.
+  intros e d. cbn [term_rows with_definitions]. destruct (rule_has_row c) as [iy [r' found]]. rewrite (proj1 apart _ _ _ found). now apply kernel_globular.
 Qed.
 End Kernel.
 (* The kernel with no definitions *)

@@ -360,7 +360,7 @@ That thread is adding the slot-action coherence and Λ/β/η on cells for the re
 - **(G3) The clauses** of spec §8.1, each a rule of the mark judgment on such maps:
   - *declared:* a marked context entry, which a substitution must certify;
   - *target:* graded, reading `linv_p`, `linv_q` and `grpd_{p+q}`;
-  - *source:* an input of either block is `grpd_1`;
+  - *source:* every input of one of the two blocks is `grpd_1`;
   - *closure:* under the act at L, R, P or Q, where a cut into P enlarges the block;
   - *cells:* read on the cell;
   - *(MIX-intro):* with the generic square sq(t; a, b) built from the act and the probe comparison.

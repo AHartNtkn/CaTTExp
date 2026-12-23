@@ -94,6 +94,18 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
 - **Missing:** T5, that is, H3 and H5 for Gl^J restated for this list, with the existence claims above as the proof. Owner: "Prove the whole kernel sound" (T5 has been theirs since rev. 3).
 - With opaque definitions, the corollary of `kernel-soundness.md` §33 unfolds first, so it also inherits the repair of item 1.
 
+### S.6′ If the core becomes the last groupoid (`what-could-still-go.md` §§1.2–1.3) [checked here 2026-12-23; argued]
+
+The proposal is Core(Y) := ∀(e : X → Y; the datum Inv(ev_k) on the carrier), with |W| no longer a source, and linear sources reduced to X and N ×_P X. **Theorem R goes through, with one clause added to the lemma on last structures.**
+- *The issue.* The datum's entries are cells of type ≡ between maps [⟦D¹⟧, X] → X, or [⟦Dᵏ⟧, X] → X. Their source is a cotensor, which is not linear. The lemma on last structures (P1 notes) used linearity three times: for existence (colimits on carriers), at end faces (a linear source is ∅ at ∅), and at projections (S(colim M) ≃ colim S(M)).
+- *The clause.* The datum is a **property** of the carrier, because Inv is a proposition. So Str(Δ) is the full subcategory of Str(Δ₀), with Δ₀ the operations alone, on the structures whose carrier is a k-groupoid. k-groupoids are coreflective in 𝒱 (the k-core), so they are closed under colimits, ∅ included. That holds in 𝒱^J pointwise, and in D as well, since the core of a complete object is complete. So Str(Δ) is closed under the colimits of Str(Δ₀), and it is accessible. All three uses go through: existence by presentability, end faces by extension by ∅ (∅ is a groupoid), and projections by colim (a colimit of groupoids is a groupoid).
+- *State it as:* a last signature may carry, besides its linear operations, the datum Inv(ev_k) on a carrier, or more generally ≡-entries that state a property of the carrier closed under colimits. Without such a condition a non-linear cell source would break existence.
+- *(nat), (nat-β).* H4′ asks for no linearity. [⟦Dᵏ⟧, X] is a `lim` expression, so it is pointwise, and src, tgt and ev are terms. So Lemma 4.6′ and Corollary 5.0 apply unchanged. The cells of a morphism at the datum's entries lie in a proposition, so they are unique, and the determination lemma is unaffected.
+- *First side.* |W| := μ(Y; η : W → Y; the datum) is a first structure whose cell entries have `lim` targets. That is P4, with H5 because groupoids are closed under limits too.
+- *Cell(X)* becomes ∀(W; datum; q : W → ℕ, e : W ×_ℕ D → X), whose sources are X and N ×_P X with N = D over P = ℕ. P8′'s argument is unchanged: Cell(X) ≃ Core[D, X]_ℕ, computed pointwise.
+- *H4′(b)'s list* loses |X|. The nested case loses nothing that a wanted row uses.
+- *Nothing else in S.3 changes.*
+
 ### S.7 Open, with owners
 
 | Item | Owner |

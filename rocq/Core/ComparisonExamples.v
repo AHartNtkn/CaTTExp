@@ -10,6 +10,11 @@ Import ListNotations.
 (* T for a 1-cell: a, a′, â, b, b′, b̂, f ⊢ a′ → b′ *)
 Definition Tc := ctx [star; star; e (v 0) (v 1); star; star; e (v 3) (v 4); o (v 0) (v 3)].
 Definition tr1 a a' p b b' q f := c_ Tc (o (v 1) (v 4)) (args [a; a'; p; b; b'; q; f]).
+(* and back: g : a′ → b′ gives a → b, and T of that is g up to ≡ *)
+Definition Tb := ctx [star; star; e (v 0) (v 1); star; star; e (v 3) (v 4); o (v 1) (v 4)].
+Definition back1 a a' p b b' q g := c_ Tb (o (v 0) (v 3)) (args [a; a'; p; b; b'; q; g]).
+Example back_ok : accepted Tb (o (v 0) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
+Example cancel_ok : accepted Tb (eqv (o (v 1) (v 4)) (tr1 (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (back1 (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))) (v 6)) = true. Proof. vm_compute. reflexivity. Qed.
 (* at refl it is the identity up to ≡ *)
 Example transport_ok : accepted Tc (o (v 1) (v 4)) = true. Proof. vm_compute. reflexivity. Qed.
 Example transport_backwards : accepted Tc (o (v 4) (v 1)) = false. Proof. vm_compute. reflexivity. Qed.

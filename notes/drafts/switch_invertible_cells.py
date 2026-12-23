@@ -14,7 +14,8 @@ claude/spec8-one-rule-1797990351). Merge that branch first.
 "By (ind)" and "by (CYL-ind)" stay in the text: both are derived rules now.
 
 After --apply:
-  1. python3 tools/check_derived_rules.py
+  1. python3 tools/check_derived_rules.py. It names the entries that use (CONN),
+     which this script removes. They rest on the fibration types and go with them.
   2. compare each changed rule with its proof, then
      python3 tools/check_rule_conditions.py --accept NAME ...
   3. delete notes/drafts/spec-03-*, sheet-04-* and this file.
@@ -42,7 +43,8 @@ def part(name, start, end):
 
 D3, D4 = "spec-03-invertible-cells.md", "sheet-04-invertible-cells.md"
 
-# (file, first words of the old text, first words after it, new text)
+# (file, first words of the old text, first words after it, new text).
+# The two are equal where the new text is inserted.
 SECTIONS = [
     (CH[3], "The lax core makes every interchanger", "## 3.1 Notation", part(D3, "The lax core makes every interchanger", "## 3.1 Notation")),
     (CH[3], "## 3.2 The type", "### Objects with data", part(D3, "## 3.2 The type", "### Objects with data")),
@@ -107,7 +109,11 @@ proof = "notes/canonicity-one-coherence-rule.md"
 """),
 ]
 
-SECTIONS.append((DERIVED, '[[rule]]\nname = "(A1) from (a′)"', '[[rule]]\nname = "(DESC-univ) from descent for all maps"', ""))
+# (CONN) goes: no wanted result uses min and max (notes/core-and-points-operations.md section 3).
+SECTIONS += [
+    (CONDITIONS, '[[rule]]\nname = "CONN"', '[[rule]]\n', ""),
+    (DERIVED, '[[rule]]\nname = "(CONN) from (GLB) on the right"', '[[rule]]\n', ""),
+]
 
 # (file, old words, new words, how often the old words occur). Made first.
 REPEATED = [
@@ -206,28 +212,18 @@ The invertible cells have type ≡. The third form says that R reflects invertib
             "A planar pasting context has objects, single-output multimaps, and cells of two kinds.\n- *Cells of type ≡* between multimaps or cells, never between objects. They are contracted first (§4). The condition then asks for equal forests, with every node and every object on both sides. A term of type ≡, and |c| at any gap, has the value of an identity and does not count as a directed cell."),
     (SHEET, "- *Directed cells*, in last slots of the last tree, in a linear context, that is, one where each vertex and each wire is used once (the object variables on the forest's edges are distinct), a vertex being a hom's multimaps with all the cells between them. Trees and spine are read off this multigraph, not off the order of the context.",
             "- *Directed cells.* After contraction, one may sit only at a vertex with no input of the composite to its right, in a linear context, that is, one where each vertex and each wire is used once (the object variables on the forest's edges are distinct), a vertex being a hom's multimaps with all the cells between them. Trees and their order are read off this multigraph, not off the order of the context."),
-    (SHEET, "The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh).",
-            "*Unit clause.* A type whose multimaps have target ⟪⟫, the empty list, is accepted whatever its faces, also at dimension 1. So every list L has a map !_L : (L ▸ ⟪⟫), and any two are joined.\n\nThe type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh)."),
-    (SHEET, "(A1)     I → ⊤ is invertible,                                                I := μ(X, x : ( ▸ X))\n", ""),
-    (SHEET, "From BREP and the rules of §8: ⊗, I, A\\C,", """```
-(A1)     I → ⊤ is invertible,                                                I := μ(X, x : ( ▸ X))
-```
-It follows from the unit clause and (eqv).
-
-From BREP and the rules of §8: ⊗, I, A\\C,"""),
-    (DERIVED, '[[rule]]\nname = "transport between gaps"', """[[rule]]
-name = "A1"
-proof = "notes/reviews/invertible-cells-by-coherence-planar-check-2026-12-23.md"
-[rule.uses]
-"SLOT-coh" = "⟪⟫ is terminal by clause 3, with the maps of clause 2."
-"eqv" = "That is Inv(I → ⊤) by the (eqv) operation of PR 2813"
-
-[[rule]]
-name = "transport between gaps\""""),
     (CONDITIONS, 'rule = "in last slots of the last tree" }', 'rule = "one may sit only at a vertex with no input of the composite to its right" }'),
     (SHEET, "All arrows in Π and in the type of (SLOT-coh) are in the last gap, and so is its result. In addition, the identity 1_a of a multimap a is a term in every gap. The type a ≡ b has no gap, so |c| exists in every gap, and invertible cells are central (§11).",
             "All arrows in Π and in the type of (SLOT-coh) are in the last gap, and so is its result, with one exception: after contraction, Π may be the cells of a single multimap, all in one gap g, with the type in the same gap. So the identity 1_a of a multimap a, and |c|, are terms in every gap. The type a ≡ b has no gap, so invertible cells are central (§11)."),
-    (SHEET, "**Invertible canonical maps** (witness `const`).", "**Invertible canonical maps.** Each rule gives an element of Inv."),
+    (SHEET, "**Invertible canonical maps** (witness `const`).", "**Invertible canonical maps.** Each is an operation that gives an element of Inv of its map."),
+    (SHEET, "\n(CONN)   □_min and □_max are invertible,                                     min, max : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧) the two connections", ""),
+    (SHEET, "min and max are the maps of free objects that send the generating square to an identity, with (0, –) and (–, 0) at 0 for min, (1, –) and (–, 1) at 1 for max, and the other two sides the identity.\n\n", "\n"),
+    (SHEET, "| §8: (A1), (C1′), (CONN) |", "| §8: (A1), (C1′) |"),
+    (SHEET, " (a label `mix` that has the apex as a block needs it nonempty, or the unit as its one input)", ""),
+    # ---- the marked residual is a residual out of a product, so its label goes
+    (SHEET, "A\\ᵐC := the same with e mix(A|Φ)", "A\\ᵐC := ∀().(e : (A × Φ ▸ C))"),
+    (SHEET, "| `mix(A\\|Φ)` | the entry of the cone target of A\\ᵐC (§6) | Inv(□_e) at the apex |\n", ""),
+    (CONDITIONS, """, "| `mix(A\\\\|Φ)` | the entry of the cone target"]""", "]"),
     (SHEET, "| §4: refl, (ind), (path) | in the new kernel `rocq/Core/`, without the other formers yet; (path) at inverse data and at coherences. (ind) without the list Q of fibration types and without multimap motives; no closed constants in a coherence | no |",
             "| §4: (coh′), (coh-β), (eqv) | no. The rules before them, refl, (ind) and (path), are in `rocq/Core/`, without the other formers | no |"),
     (SHEET, "**Closure.** From (refl), (ind) and (path):\n```\n",
@@ -275,6 +271,7 @@ EDITS += [(DERIVED, f'"path" = {quote}', f'"LIFT" = {quote}') for quote in (
     '"a cell into a product with `inv` components is `inv` by (LAM-inv)"',
     '"DESC₂, with (LIFT-inv), gives `inv` cells"',
     '"The tuple is `inv` by (LIFT-inv) for the product"',
+    '"an invertible cell gives an identification of its two sides"',
 )]
 
 
@@ -288,7 +285,7 @@ def main():
         texts[name] = texts[name].replace(old, new)
     for name, start, end, new in SECTIONS:
         i = texts[name].find(start)
-        j = texts[name].find(end, i)
+        j = i if start == end else texts[name].find(end, i + 1)
         if min(i, j) < 0:
             failures.append(f"{name}: no section from {start!r} to {end!r}")
             continue

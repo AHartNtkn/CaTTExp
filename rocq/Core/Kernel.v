@@ -33,7 +33,7 @@
    type ([type_rows] is empty). One that does brings a second function, for its
    types, and [kernel] gets it as [type_rows]. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.Structures Core.Desc.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.Structures Core.StructuresGrpd Core.Desc.
 Import ListNotations.
 
 Inductive head {N : Type} := rule (c : coh_name) | structure (b : st_name) | descent (d : desc_name) | defined (n : N).
@@ -53,7 +53,7 @@ Lemma same_head_refl a : same_head a a = true.
 Proof. destruct a as [c|b|d|n]; cbn; [now destruct c as [|[]|[]]| | |apply eq_refl_]; [destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl|destruct d as [[] i]; unfold desc_eqb; cbn; apply Nat.eqb_refl]. Qed.
 Definition kernel_rows (k : head N) (ix : Data (head N)) : option (row (head N)) := match k with
   | rule c => coh_rows rule same_head c ix
-  | structure b => st_rows structure rule b ix
+  | structure b => grpd_rows structure rule b ix
   | descent d => desc_rows structure rule descent d ix
   | defined _ => None end.
 Definition kernel : table (head N) := {|

@@ -73,7 +73,7 @@ impl Checker {
     fn tm_split(&self, t: TmId) -> (Tm, Vec<TmId>) {
         let z = |v: &Vec<TmId>| vec![SK; v.len()];
         match self.st.tmd(t).clone() {
-            n @ (Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) | Tm::Obj(_) | Tm::Cm(..)) => (n, vec![]),
+            n @ (Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) | Tm::Obj(_) | Tm::Cm(..) | Tm::Refl(_) | Tm::EqInd(..) | Tm::Path(..)) => (n, vec![]),
             Tm::Coh(h, s) => (Tm::Coh(h, z(&s)), s),
             Tm::Des(k, x) => (Tm::Des(k, SK), vec![x]),
             Tm::Ev(x, k, a) => {

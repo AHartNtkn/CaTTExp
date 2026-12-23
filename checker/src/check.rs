@@ -303,7 +303,7 @@ impl Checker {
 
     pub fn sphere_args(&self, t: TyId) -> Vec<TmId> {
         match self.st.tyd(t).clone() {
-            Ty::Multi(..) => vec![],
+            Ty::Multi(..) | Ty::Eqv(..) => vec![],
             Ty::Star => vec![],
             Ty::Arr(a, s, u) => {
                 let mut v = self.sphere_args(a);
@@ -393,6 +393,7 @@ impl Checker {
             Ty::Multi(..) => Err(format!("{}: expected an arrow type, got a multimap type", what)),
             Ty::Arr(a, s, u) => Ok((*a, *s, *u)),
             Ty::Star => Err(format!("{}: expected an arrow type, got ⋆", what)),
+            Ty::Eqv(..) => Err(format!("{}: expected an arrow type, got an ≡-type", what)),
         }
     }
     pub(crate) fn map_ty(&mut self, a: TmId, b: TmId) -> TyId {
@@ -471,6 +472,39 @@ impl Checker {
         }
         match self.st.tmd(t) {
             Tm::Cm(..) => unreachable!(),
+            Tm::Refl(a) => { out.push_str("refl("); self.pp_into(*a, out, depth + 1); out.push(')'); }
+            Tm::EqInd(m, k, d, b0, c0) => {
+                let (m, k, d, b0, c0) = (*m, *k, *d, *b0, *c0);
+                out.push_str(if k { "comp{" } else { "ind{" });
+                out.push_str(&format!("{} : {} | ", self.st.vars[m.bv as usize].name, self.pp_ty(m.bty)));
+                out.push_str(&self.pp_ty(m.ty));
+                out.push_str("}(");
+                self.pp_into(d, out, depth + 1);
+                if !k {
+                    out.push_str(", ");
+                    self.pp_into(b0, out, depth + 1);
+                    out.push_str(", ");
+                    self.pp_into(c0, out, depth + 1);
+                }
+                out.push(')');
+            }
+            Tm::Path(x, w, o) => {
+                let (x, w, o) = (*x, *w, *o);
+                out.push_str(if o { "pathO(" } else { "path(" });
+                self.pp_into(x, out, depth + 1);
+                match w {
+                    Wit::Coh => out.push_str("; coh"),
+                    Wit::Cmp => out.push_str("; cmp"),
+                    Wit::Data(a, b, c, e) => {
+                        out.push_str("; data ");
+                        for (i, y) in [a, b, c, e].into_iter().enumerate() {
+                            if i > 0 { out.push_str(", "); }
+                            self.pp_into(y, out, depth + 1);
+                        }
+                    }
+                }
+                out.push(')');
+            }
             Tm::MM(k, a) => {
                 let a = a.clone();
                 let mut p = |i: usize, out: &mut String| self.pp_into(a[i], out, depth + 1);
@@ -1093,6 +1127,7 @@ impl Checker {
             Ty::Multi(ins, out) => { let xs: Vec<String> = ins.iter().map(|x| self.pp(*x)).collect(); format!("({} |> {})", xs.join(", "), self.pp(*out)) }
             Ty::Star => "*".into(),
             Ty::Arr(_, s, u) => format!("{} -> {}", self.pp(*s), self.pp(*u)),
+            Ty::Eqv(_, s, u) => format!("{} == {}", self.pp(*s), self.pp(*u)),
         }
     }
 
@@ -1180,7 +1215,7 @@ impl Checker {
         match self.st.tyd(a).clone() {
             Ty::Star => false,
             Ty::Multi(..) => true,
-            Ty::Arr(b, s, t) => self.ty_mentions_mm(b, seen) || self.tm_mentions_mm(s, seen) || self.tm_mentions_mm(t, seen),
+            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => self.ty_mentions_mm(b, seen) || self.tm_mentions_mm(s, seen) || self.tm_mentions_mm(t, seen),
         }
     }
 
@@ -1289,7 +1324,7 @@ impl Checker {
     fn slot_allowed_ty(&mut self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
         match self.st.tyd(a).clone() {
             Ty::Star | Ty::Multi(..) => Ok(()),
-            Ty::Arr(b, s, t) => {
+            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => {
                 self.slot_allowed_ty(b, seen)?;
                 self.slot_allowed_tm(s, seen)?;
                 self.slot_allowed_tm(t, seen)
@@ -1410,7 +1445,7 @@ impl Checker {
         match self.st.tyd(a) {
             Ty::Multi(..) => false,
             Ty::Star => true,
-            Ty::Arr(b, s, t) => {
+            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => {
                 let (b, s, t) = (*b, *s, *t);
                 self.pure_ty(b, seen) && self.pure_tm(s, seen) && self.pure_tm(t, seen)
             }
@@ -1478,7 +1513,158 @@ impl Checker {
                 }
                 Ok(())
             }
+            // S101: t ≡_B u for any type B
+            Ty::Eqv(a, s, u) => {
+                self.check_ty(a)?;
+                for x in [s, u] {
+                    let tx = self.infer(x)?;
+                    if tx != a {
+                        return Err(format!("{} has type {}, expected {} (≡-type)", self.pp(x), self.pp_ty(tx), self.pp_ty(a)));
+                    }
+                }
+                Ok(())
+            }
         }
+    }
+
+    // ---------------------------------------------------------------
+    // S101 (kernel-without-marks.md §1.1): the ≡ layer. Experimental; it
+    // sits beside the marks and nothing reads it yet.
+
+    /// |c| := ind(a → b; 1_a; b, c) for c : a ≡_B b.
+    pub fn eqv_abs(&mut self, c: TmId) -> R<TmId> {
+        let tc = self.infer(c)?;
+        let (bty, a, b) = match self.st.tyd(tc).clone() {
+            Ty::Eqv(bt, a, b) => (bt, a, b),
+            _ => return Err(format!("|{}|: expected a term of an ≡-type, got {}", self.pp(c), self.pp_ty(tc))),
+        };
+        let bv = self.st.fresh_var("b", bty, Marks::default());
+        let bvt = self.st.var(bv);
+        let ct = self.st.ty(Ty::Eqv(bty, a, bvt));
+        let cv = self.st.fresh_var("c", ct, Marks::default());
+        let mty = self.st.arr(bty, a, bvt);
+        let d = self.id(a)?;
+        Ok(self.st.eq_ind(EqMot { a, bty, bv, cv, ty: mty }, false, d, b, c))
+    }
+
+    /// The motive's instance A[b₀, c₀].
+    fn eqv_mot_at(&mut self, m: &EqMot, b0: TmId, c0: TmId) -> TyId {
+        let mut sub = HashMap::new();
+        sub.insert(m.bv, b0);
+        sub.insert(m.cv, c0);
+        let mut memo = HashMap::new();
+        self.st.subst_ty(m.ty, &sub, &mut memo)
+    }
+
+    fn eqv_ind(&mut self, m: EqMot, comp: bool, d: TmId, b0: TmId, c0: TmId) -> R<TyId> {
+        // the motive: b : B, c : a ≡_B b ⊢ A, with b and c fresh
+        self.check_ty(m.bty)?;
+        let ta = self.infer(m.a)?;
+        if ta != m.bty {
+            return Err(format!("ind: {} has type {}, expected {}", self.pp(m.a), self.pp_ty(ta), self.pp_ty(m.bty)));
+        }
+        let bvt = self.st.var(m.bv);
+        let ct = self.st.ty(Ty::Eqv(m.bty, m.a, bvt));
+        if self.st.vars[m.bv as usize].ty != m.bty || self.st.vars[m.cv as usize].ty != ct {
+            return Err("ind: the motive's variables have the wrong types".into());
+        }
+        let bc = [m.bv, m.cv];
+        if self.st.mentions_var(m.a, &bc) || self.ty_mentions(m.bty, &bc) {
+            return Err("ind: a and B may not mention the motive's variables".into());
+        }
+        for x in [d, b0, c0] {
+            if self.st.mentions_var(x, &bc) {
+                return Err(format!("ind: {} mentions the motive's variables", self.pp(x)));
+            }
+        }
+        if m.ty == self.st.star {
+            return Err("ind: the motive may not be ⋆ (kernel-without-marks.md §1.1)".into());
+        }
+        self.check_ty(m.ty)?;
+        let refl = self.st.tm(Tm::Refl(m.a));
+        let ad = self.eqv_mot_at(&m, m.a, refl);
+        let td = self.infer(d)?;
+        if td != ad {
+            return Err(format!("ind: {} has type {}, expected {}", self.pp(d), self.pp_ty(td), self.pp_ty(ad)));
+        }
+        if comp {
+            // comp(A; d) : ind(A; d; a, refl_a) ≡ d
+            let i = self.st.eq_ind(m, false, d, m.a, refl);
+            return Ok(self.st.ty(Ty::Eqv(ad, i, d)));
+        }
+        let tb = self.infer(b0)?;
+        if tb != m.bty {
+            return Err(format!("ind: {} has type {}, expected {}", self.pp(b0), self.pp_ty(tb), self.pp_ty(m.bty)));
+        }
+        let tc = self.infer(c0)?;
+        let want = self.st.ty(Ty::Eqv(m.bty, m.a, b0));
+        if tc != want {
+            return Err(format!("ind: {} has type {}, expected {}", self.pp(c0), self.pp_ty(tc), self.pp_ty(want)));
+        }
+        Ok(self.eqv_mot_at(&m, b0, c0))
+    }
+
+    /// Is `t` a comparison cell (β, η, ε, cone, the descent square, …)?
+    fn eqv_cmp_cell(&self, t: TmId) -> bool {
+        matches!(
+            self.st.tmd(t),
+            Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..)
+                | Tm::Des(..) | Tm::MM(Mm::CutE(_) | Mm::Gsq(_), _)
+                | Tm::Cm(Cmp::Eps(_) | Cmp::Eta(_) | Cmp::LiftE, _, _)
+        )
+    }
+
+    fn eqv_path(&mut self, t: TmId, w: Wit, back: bool) -> R<TyId> {
+        let tt = self.infer(t)?;
+        let (bty, a, b) = match self.st.tyd(tt).clone() {
+            Ty::Arr(bt, a, b) => (bt, a, b),
+            _ => return Err(format!("path: {} must have an arrow type, got {}", self.pp(t), self.pp_ty(tt))),
+        };
+        match w {
+            Wit::Coh => {
+                let ok = match self.st.tmd(t).clone() {
+                    Tm::Coh(h, _) => self.check_head(h)?.coh_case,
+                    _ => false,
+                };
+                if !ok {
+                    return Err(format!("path(coh): {} is not a coherence-case term", self.pp(t)));
+                }
+            }
+            Wit::Cmp => {
+                if !self.eqv_cmp_cell(t) {
+                    return Err(format!("path(cmp): {} is not a comparison cell", self.pp(t)));
+                }
+            }
+            Wit::Data(s1, s2, l, r) => {
+                // s, s′ : b → a, l : s;t ≡ 1_b, r : t;s′ ≡ 1_a
+                let back_ty = self.st.arr(bty, b, a);
+                for x in [s1, s2] {
+                    let tx = self.infer(x)?;
+                    if tx != back_ty {
+                        return Err(format!("path(data): {} has type {}, expected {}", self.pp(x), self.pp_ty(tx), self.pp_ty(back_ty)));
+                    }
+                }
+                let st = self.comp(s1, t)?;
+                let ib = self.id(b)?;
+                let ts2 = self.comp(t, s2)?;
+                let ia = self.id(a)?;
+                for (x, lhs, rhs) in [(l, st, ib), (r, ts2, ia)] {
+                    let tl = self.infer(lhs)?;
+                    let want = self.st.ty(Ty::Eqv(tl, lhs, rhs));
+                    let tx = self.infer(x)?;
+                    if tx != want {
+                        return Err(format!("path(data): {} has type {}, expected {}", self.pp(x), self.pp_ty(tx), self.pp_ty(want)));
+                    }
+                }
+            }
+        }
+        if !back {
+            return Ok(self.st.ty(Ty::Eqv(bty, a, b)));
+        }
+        // path°(t; w) : |path(t; w)| ≡ t
+        let p = self.st.tm(Tm::Path(t, w, false));
+        let ap = self.eqv_abs(p)?;
+        Ok(self.st.ty(Ty::Eqv(tt, ap, t)))
     }
 
     /// Check a substitution into a closed context. With `marks`, it must
@@ -1549,6 +1735,12 @@ impl Checker {
         match node {
             Tm::Var(v) => Ok(self.st.vars[v as usize].ty),
             Tm::Lvl(_) | Tm::BVar(_, _) => Err("unbound variable".into()),
+            Tm::Refl(a) => {
+                let ta = self.infer(a)?;
+                Ok(self.st.ty(Ty::Eqv(ta, a, a)))
+            }
+            Tm::EqInd(m, k, d, b0, c0) => self.eqv_ind(m, k, d, b0, c0),
+            Tm::Path(t, w, o) => self.eqv_path(t, w, o),
             Tm::Coh(h, sig) => {
                 self.check_head(h)?;
                 let hd = self.st.heads.get(h).clone();
@@ -1613,7 +1805,7 @@ impl Checker {
                         let es = self.st.ctxs.get(c).clone();
                         let e = es.get(g as usize).ok_or("leg index out of range")?;
                         match self.st.tyv(e.ty) {
-                            Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                            Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                             Ty::Star => Ok(self.map_ty(o, th[g as usize])),
                             Ty::Arr(a, u, v) if a != self.st.star => {
                                 let x = match self.st.tyv(a) {
@@ -1677,7 +1869,7 @@ impl Checker {
                         let es = self.st.ctxs.get(ctx).clone();
                         let e = es.get(g as usize).ok_or("β component out of range")?;
                         match self.st.tyv(e.ty) {
-                            Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                            Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                             Ty::Star => {
                                 let px = self.st.tm(Tm::Pi(b, vec![], g));
                                 let l = self.comp(lam, px)?;
@@ -1841,6 +2033,7 @@ impl Checker {
                         }
                         Ty::Arr(ba, x, y) => (ba, x, y),
                         Ty::Star => return Err("cone: Δ has one sort".into()),
+                        Ty::Eqv(..) => return Err("cone: an ≡-type operation of Δ is not in this slice".into()),
                     };
                     let got = self.infer(cells[j - 1])?;
                     let exp = if ba == self.st.star {
@@ -2015,7 +2208,7 @@ impl Checker {
                         for (j, e) in es.iter().enumerate() {
                             let got = self.infer(m[j])?;
                             let exp = match self.st.tyv(e.ty) {
-                                Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                                Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                                 Ty::Star => {
                                     let base = self.map_ty(w, th[j]);
                                     self.st.arr(base, c1[j], c2[j])
@@ -2149,7 +2342,7 @@ impl Checker {
         };
         for (j, e) in es.iter().enumerate() {
             match self.st.tyv(e.ty) {
-                Ty::Multi(..) => {}
+                Ty::Multi(..) | Ty::Eqv(..) => {}
                 Ty::Star => n[0] += 1,
                 Ty::Arr(a, u, v) => {
                     if a == self.st.star {
@@ -2184,7 +2377,7 @@ impl Checker {
     fn lim_dim2(&self, b: BrepId) -> bool {
         match self.st.breps.get(b) {
             Brep::Lim(c, _) => self.st.ctxs.get(*c).iter().any(|e| match self.st.tyd(e.ty) {
-                Ty::Multi(..) => false,
+                Ty::Multi(..) | Ty::Eqv(..) => false,
                 Ty::Arr(a, _, _) => *a != self.st.star,
                 Ty::Star => false,
             }),
@@ -2366,7 +2559,7 @@ impl Checker {
                 }
                 for (j, e) in es.iter().enumerate() {
                     let exp = match self.st.tyv(e.ty) {
-                        Ty::Multi(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
+                        Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
                         Ty::Star => {
                             let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
                             let l = self.comp(u, pj)?;
@@ -2464,7 +2657,7 @@ impl Checker {
                 for (j, e) in es.iter().enumerate() {
                     let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
                     match self.st.tyv(e.ty) {
-                        Ty::Multi(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
+                        Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
                         Ty::Star => cone.push(self.comp(f, pj)?),
                         Ty::Arr(_, x, _) => {
                             let xi = self.lvl_idx(x)?;
@@ -2502,7 +2695,7 @@ impl Checker {
         }
         for (j, e) in es.iter().enumerate() {
             let exp = match self.st.tyv(e.ty) {
-                Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                 Ty::Star => self.map_ty(w, th[j]),
                 Ty::Arr(a, u, v) if a != self.st.star => {
                     let x = match self.st.tyv(a) {
@@ -2541,7 +2734,7 @@ impl Checker {
                 let es = self.st.ctxs.get(c).clone();
                 for e in &es {
                     match self.st.tyv(e.ty) {
-                        Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
+                        Ty::Multi(..) | Ty::Eqv(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                         Ty::Star => {
                             if !e.marks.is_empty() {
                                 return Err("diagram objects carry no marks".into());
@@ -2788,6 +2981,7 @@ impl Checker {
                 }
                 Err("a cell variable of Δ must lie over a map S → X with S a source (spec §9.3)".into())
             }
+            Ty::Eqv(..) => Err("an ≡-type entry of Δ is not in this slice".into()),
             Ty::Star => Err("only the first entry of Δ is a sort in this slice".into()),
         }
     }
@@ -2796,7 +2990,7 @@ impl Checker {
     fn ty_mentions(&mut self, t: TyId, vs: &[VarId]) -> bool {
         match self.st.tyv(t) {
             Ty::Star => false,
-            Ty::Arr(b, x, y) => self.ty_mentions(b, vs) || self.st.mentions_var(x, vs) || self.st.mentions_var(y, vs),
+            Ty::Arr(b, x, y) | Ty::Eqv(b, x, y) => self.ty_mentions(b, vs) || self.st.mentions_var(x, vs) || self.st.mentions_var(y, vs),
             Ty::Multi(ins, out) => ins.iter().any(|&i| self.st.mentions_var(i, vs)) || self.st.mentions_var(out, vs),
         }
     }

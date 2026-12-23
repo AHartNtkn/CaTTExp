@@ -140,7 +140,7 @@ impl Checker {
     fn nf_atom(&mut self, a: TmId) -> R<Pt> {
         let ty = self.infer(a)?;
         match self.st.tyv(ty) {
-            Ty::Star | Ty::Multi(..) => Ok(Pt::leaf(a)),
+            Ty::Star | Ty::Multi(..) | Ty::Eqv(..) => Ok(Pt::leaf(a)),
             Ty::Arr(b, s, u) => {
                 let d = self.st.ty_dim(b);
                 let ns = self.nf(s)?;

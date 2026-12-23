@@ -105,6 +105,9 @@ pub enum Ty {
     /// is an ordinary map X → Z; `Store::multi` normalizes). A cell over it
     /// (`Arr` with this base) has its time slot in the rightmost gap.
     Multi(Vec<TmId>, TmId),
+    /// S101 (experimental, `--eqv`): t ≡_B u, the type of invertible cells
+    /// (notes/kernel-without-marks.md §1.1). B is any type.
+    Eqv(TyId, TmId, TmId),
 }
 
 /// The rows of chapter 8 §8.3 that the checker implements (n = 0 goals).
@@ -205,6 +208,26 @@ pub enum EvK {
     DRho,
 }
 
+/// S101: the witness of (path), one per primitive source of invertible
+/// cells (kernel-without-marks.md §1.1). `Data` is (s, s′, l, r).
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Wit {
+    Coh,
+    Cmp,
+    Data(TmId, TmId, TmId, TmId),
+}
+
+/// S101: the motive of (ind): Γ, b : B, c : a ≡_B b ⊢ A. `bv`, `cv` are
+/// the bound variables (fresh); A mentions them as variables.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub struct EqMot {
+    pub a: TmId,
+    pub bty: TyId,
+    pub bv: VarId,
+    pub cv: VarId,
+    pub ty: TyId,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum DesKind {
     L,
@@ -267,6 +290,12 @@ pub enum Tm {
     /// rule is (opq): Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. It is not identical
     /// to its body (notes/opaque-definitions.md).
     Opq(OpqId, Vec<TmId>),
+    /// S101 (experimental, `--eqv`): refl_a : a ≡ a
+    Refl(TmId),
+    /// ind(A; d; b₀, c₀) (false) or comp(A; d) (true, d only)
+    EqInd(EqMot, bool, TmId, TmId, TmId),
+    /// path(t; w) : a ≡ b (false) or path°(t; w) : |path(t; w)| ≡ t (true)
+    Path(TmId, Wit, bool),
 }
 
 /// A opaque definition: an operation head whose context, type and marks
@@ -367,6 +396,9 @@ pub struct Store {
     pub strip_ev: bool,
     /// some evidence node exists (else strip_ev is the identity)
     pub any_ev: bool,
+    /// S101: canonical motive variables of (ind), by (level, B, a)
+    pub eq_canon: HashMap<(u32, TyId, TmId), (VarId, VarId)>,
+    pub eq_level: HashMap<VarId, u32>,
 }
 
 impl Store {
@@ -388,6 +420,8 @@ impl Store {
             opqs: vec![],
             strip_ev: false,
             any_ev: false,
+            eq_canon: HashMap::new(),
+            eq_level: HashMap::new(),
         }
     }
     /// Record a naming of a closed context (the first one is for display).
@@ -463,6 +497,8 @@ impl Store {
             Ty::Star => 0,
             Ty::Arr(a, _, _) => 1 + self.ty_dim(*a),
             Ty::Multi(..) => 1,
+            // S101: t ≡_B u sits one level above B, as t → u does
+            Ty::Eqv(a, _, _) => 1 + self.ty_dim(*a),
         }
     }
     /// (X₁, …, Xₙ ▸ Z), an ordinary map type when n = 1.
@@ -624,6 +660,38 @@ impl Store {
             }
             // the leaf function sees the node with its arguments already
             // mapped (used by `unfold`; the variable maps return None)
+            // S101: the motive's b, c are fresh named variables, so a
+            // variable map passes through them unchanged.
+            Tm::Refl(a) => {
+                let a2 = self.map_tm(*a, depth, f, memo);
+                self.tm(Tm::Refl(a2))
+            }
+            Tm::EqInd(m, k, d, b0, c0) => {
+                let m2 = EqMot {
+                    a: self.map_tm(m.a, depth, f, memo),
+                    bty: self.map_ty(m.bty, depth, f, memo),
+                    bv: m.bv,
+                    cv: m.cv,
+                    ty: self.map_ty(m.ty, depth, f, memo),
+                };
+                let d2 = self.map_tm(*d, depth, f, memo);
+                let b2 = self.map_tm(*b0, depth, f, memo);
+                let c2 = self.map_tm(*c0, depth, f, memo);
+                self.tm(Tm::EqInd(m2, *k, d2, b2, c2))
+            }
+            Tm::Path(t, w, o) => {
+                let t2 = self.map_tm(*t, depth, f, memo);
+                let w2 = match w {
+                    Wit::Data(a, b, c, d) => Wit::Data(
+                        self.map_tm(*a, depth, f, memo),
+                        self.map_tm(*b, depth, f, memo),
+                        self.map_tm(*c, depth, f, memo),
+                        self.map_tm(*d, depth, f, memo),
+                    ),
+                    w => *w,
+                };
+                self.tm(Tm::Path(t2, w2, *o))
+            }
             Tm::Opq(o, a) => {
                 let a2 = self.map_vec(a, depth, f, memo);
                 let n2 = Tm::Opq(*o, a2.clone());
@@ -669,6 +737,12 @@ impl Store {
                 let s2 = self.map_tm(s, depth, f, memo);
                 let u2 = self.map_tm(u, depth, f, memo);
                 self.arr(a2, s2, u2)
+            }
+            Ty::Eqv(a, s, u) => {
+                let a2 = self.map_ty(a, depth, f, memo);
+                let s2 = self.map_tm(s, depth, f, memo);
+                let u2 = self.map_tm(u, depth, f, memo);
+                self.ty(Ty::Eqv(a2, s2, u2))
             }
             Ty::Multi(ins, out) => {
                 let i2 = self.map_vec(&ins, depth, f, memo);
@@ -782,6 +856,63 @@ impl Store {
         }, &mut memo);
         found
     }
+    /// Every variable in t (bound motive variables included).
+    pub fn vars_in(&mut self, t: TmId, out: &mut Vec<VarId>) {
+        let mut memo = HashMap::new();
+        self.map_tm(t, 0, &mut |_, n, _| {
+            if let Tm::Var(v) = n {
+                out.push(*v);
+            }
+            None
+        }, &mut memo);
+    }
+    pub fn vars_in_ty(&mut self, t: TyId, out: &mut Vec<VarId>) {
+        let mut memo = HashMap::new();
+        self.map_ty(t, 0, &mut |_, n, _| {
+            if let Tm::Var(v) = n {
+                out.push(*v);
+            }
+            None
+        }, &mut memo);
+    }
+
+    /// S101: an (ind) node with its motive's variables b, c replaced by
+    /// canonical ones, so that α-equivalent nodes are one node. The level is
+    /// 1 + the highest level of a canonical motive variable anywhere in the
+    /// node, so the new b, c occur nowhere in a, B, d, b₀, c₀, and are
+    /// distinct from every motive variable free in A.
+    pub fn eq_ind(&mut self, m: EqMot, comp: bool, d: TmId, b0: TmId, c0: TmId) -> TmId {
+        let mut vs = vec![];
+        for x in [m.a, d, b0, c0] {
+            self.vars_in(x, &mut vs);
+        }
+        self.vars_in_ty(m.bty, &mut vs);
+        self.vars_in_ty(m.ty, &mut vs);
+        // the node's own b, c do not count (rebuilding is idempotent)
+        let lvl = 1 + vs.iter().filter(|v| **v != m.bv && **v != m.cv).filter_map(|v| self.eq_level.get(v)).copied().max().unwrap_or(0);
+        let key = (lvl, m.bty, m.a);
+        let (bv, cv) = match self.eq_canon.get(&key) {
+            Some(&p) => p,
+            None => {
+                let bv = self.fresh_var(&format!("b{}", lvl), m.bty, Marks::default());
+                let bt = self.var(bv);
+                let ct = self.ty(Ty::Eqv(m.bty, m.a, bt));
+                let cv = self.fresh_var(&format!("c{}", lvl), ct, Marks::default());
+                self.eq_level.insert(bv, lvl);
+                self.eq_level.insert(cv, lvl);
+                self.eq_canon.insert(key, (bv, cv));
+                (bv, cv)
+            }
+        };
+        let mut sub = HashMap::new();
+        let (bt, ct) = (self.var(bv), self.var(cv));
+        sub.insert(m.bv, bt);
+        sub.insert(m.cv, ct);
+        let mut memo = HashMap::new();
+        let ty = self.subst_ty(m.ty, &sub, &mut memo);
+        self.tm(Tm::EqInd(EqMot { a: m.a, bty: m.bty, bv, cv, ty }, comp, d, b0, c0))
+    }
+
     pub fn mentions_var(&mut self, t: TmId, vs: &[VarId]) -> bool {
         let mut found = false;
         let mut memo = HashMap::new();
@@ -830,6 +961,12 @@ impl Store {
                 let s2 = self.unfold_tm(s);
                 let u2 = self.unfold_tm(u);
                 self.arr(a2, s2, u2)
+            }
+            Ty::Eqv(a, s, u) => {
+                let a2 = self.unfold_ty(a);
+                let s2 = self.unfold_tm(s);
+                let u2 = self.unfold_tm(u);
+                self.ty(Ty::Eqv(a2, s2, u2))
             }
             Ty::Multi(ins, out) => {
                 let i2: Vec<TmId> = ins.iter().map(|&x| self.unfold_tm(x)).collect();

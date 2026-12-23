@@ -422,6 +422,54 @@ impl Elab {
         res
     }
 
+    /// S101: `ind{ (b : B) (c : a == b) | A }(d; b₀, c₀)`, `comp{ … }(d)`.
+    /// The motive's variables are fresh (not canonical).
+    fn eqv_ind(&mut self, ctx: &[Binder], a: &Type, g: &[Vec<Expr>], comp: bool) -> R<TmId> {
+        let names: Vec<&String> = ctx.iter().flat_map(|b| b.names.iter()).collect();
+        if names.len() != 2 || ctx.iter().any(|b| !b.marks.is_empty()) {
+            return Err("ind: the motive binds two unmarked variables (b : B) (c : a == b)".into());
+        }
+        let b_ty = &ctx[0].ty;
+        let c_ty = &ctx[ctx.len() - 1].ty;
+        self.scopes.push(HashMap::new());
+        let m = self.eqv_motive(names[0], names[1], b_ty, c_ty, a);
+        self.scopes.pop();
+        let m = m?;
+        // the arguments are outside the motive's scope
+        let want = if comp { 1 } else { 3 };
+        let args: Vec<&Expr> = g.iter().flatten().collect();
+        if args.len() != want {
+            return Err(format!("{} takes {} argument(s)", if comp { "comp" } else { "ind" }, want));
+        }
+        let d = self.expr(args[0])?;
+        let (b0, c0) = if comp {
+            (m.a, self.ck.st.tm(Tm::Refl(m.a)))
+        } else {
+            (self.expr(args[1])?, self.expr(args[2])?)
+        };
+        let t = self.ck.st.eq_ind(m, comp, d, b0, c0);
+        self.ck.infer(t)?;
+        Ok(t)
+    }
+
+    fn eqv_motive(&mut self, bn: &str, cn: &str, b_ty: &Type, c_ty: &Type, a: &Type) -> R<EqMot> {
+        let bty = self.ty(b_ty)?;
+        self.ck.check_ty(bty)?;
+        let bv = self.ck.st.fresh_var(bn, bty, Marks::default());
+        let bt = self.ck.st.var(bv);
+        self.bind(bn, bt)?;
+        let ct = self.ty(c_ty)?;
+        let av = match self.ck.st.tyd(ct).clone() {
+            Ty::Eqv(b2, x, y) if b2 == bty && y == bt => x,
+            _ => return Err(format!("ind: {} must have type a == {}", cn, bn)),
+        };
+        let cv = self.ck.st.fresh_var(cn, ct, Marks::default());
+        let cvt = self.ck.st.var(cv);
+        self.bind(cn, cvt)?;
+        let aty = self.ty(a)?;
+        Ok(EqMot { a: av, bty, bv, cv, ty: aty })
+    }
+
     fn ty(&mut self, t: &Type) -> R<TyId> {
         match t {
             Type::Star => Ok(self.ck.st.star),
@@ -430,6 +478,14 @@ impl Elab {
                 let u = self.expr(b)?;
                 let ts = self.ck.infer(s)?;
                 Ok(self.ck.st.arr(ts, s, u))
+            }
+            Type::Eqv(a, b) => {
+                let s = self.expr(a)?;
+                let u = self.expr(b)?;
+                let ts = self.ck.infer(s)?;
+                let t = self.ck.st.ty(Ty::Eqv(ts, s, u));
+                self.ck.check_ty(t)?;
+                Ok(t)
             }
             Type::Multi(xs, z) => {
                 let ins = self.exprs(xs)?;
@@ -493,7 +549,7 @@ impl Elab {
             let mut want = None;
             if needs_want(e) && j < es.len() && j < th.len() {
                 match self.ck.st.tyv(es[j].ty) {
-                    Ty::Multi(..) => {}
+                    Ty::Multi(..) | Ty::Eqv(..) => {}
                     Ty::Star => {
                         let s = self.ck.st.star;
                         want = Some(self.ck.st.arr(s, w, th[j]));
@@ -699,6 +755,7 @@ impl Elab {
             )),
             Expr::Match(_, _, line) => Err(format!("line {}: match needs the type of the map (B -> A): give it", line)),
             Expr::App(n, _, line) if n == "rw" => Err(format!("line {}: rw needs its goal: put it where the type is given (a check, a let with a type, an argument whose type the others fix)", line)),
+            Expr::EqInd(ctx, a, g, comp, line) => self.eqv_ind(ctx, a, g, *comp).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) }),
             Expr::Fam(b, cl, line) => self.fam(b, cl).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) }),
             Expr::App(n, g, line) if matches!(n.as_str(), "famp" | "famin" | "famsq" | "famfib") => {
                 self.fam_access(n, g).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) })
@@ -742,6 +799,33 @@ impl Elab {
                     });
                 }
                 return Ok(self.ck.st.tm(Tm::Des(k, x)));
+            }
+            // S101 (experimental): refl(a), path(t; w), pathO(t; w), abs(c),
+            // w ::= coh | cmp | s, s′, l, r
+            "refl" | "abs" => {
+                one(g, 1)?;
+                let x = self.expr(&g[0][0])?;
+                if n == "abs" {
+                    return self.ck.eqv_abs(x);
+                }
+                let t = self.ck.st.tm(Tm::Refl(x));
+                self.ck.infer(t)?;
+                return Ok(t);
+            }
+            "path" | "pathO" => {
+                if g.len() != 2 || g[0].len() != 1 {
+                    return Err(format!("{}(t; w): t, then a witness coh, cmp or s, s', l, r", n));
+                }
+                let t = self.expr(&g[0][0])?;
+                let w = match &g[1][..] {
+                    [Expr::Id(k, _)] if k == "coh" => Wit::Coh,
+                    [Expr::Id(k, _)] if k == "cmp" => Wit::Cmp,
+                    [a, b, c, d] => Wit::Data(self.expr(a)?, self.expr(b)?, self.expr(c)?, self.expr(d)?),
+                    _ => return Err(format!("{}: the witness is coh, cmp or s, s', l, r", n)),
+                };
+                let p = self.ck.st.tm(Tm::Path(t, w, n == "pathO"));
+                self.ck.infer(p)?;
+                return Ok(p);
             }
             // FULL-uni with its inv premise met by evidence (spec §3.3, S85):
             // uniby(F; h; e) and epsby(F; h; e), e evidence for c(w ; h) at
@@ -1341,7 +1425,7 @@ impl Elab {
     fn ty_mentions(&mut self, t: TyId, vs: &[VarId]) -> bool {
         match self.ck.st.tyv(t) {
             Ty::Star | Ty::Multi(..) => false,
-            Ty::Arr(b, s, u) => self.ck.st.mentions_var(s, vs) || self.ck.st.mentions_var(u, vs) || self.ty_mentions(b, vs),
+            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) => self.ck.st.mentions_var(s, vs) || self.ck.st.mentions_var(u, vs) || self.ty_mentions(b, vs),
         }
     }
 

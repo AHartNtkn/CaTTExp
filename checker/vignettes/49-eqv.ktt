@@ -1,0 +1,51 @@
+-- Vignette 49. The ≡ layer of a kernel without marks (S101,
+-- notes/kernel-without-marks.md §1.1), an experimental slice beside the
+-- marks: nothing reads ≡ yet. A type t == u of invertible cells, with
+--   (refl)  refl(a) : a == a
+--   (ind)   ind{ (b : B) (c : a == b) | A }(d; b₀, c₀) : A[b₀, c₀], for
+--           d : A[a, refl(a)], b and c fresh, A not ⋆
+--           comp{ … | A }(d) : ind{ … }(d; a, refl(a)) == d
+--   (path)  path(t; w) : x == y and pathO(t; w) : abs(path(t; w)) == t, for
+--           t : x -> y and a witness w: coh (a coherence-case term), cmp
+--           (a comparison cell) or s, s', l, r (two-sided inverse data, with
+--           l : comp(s, t) == id(y), r : comp(t, s') == id(x))
+--   abs(c) := ind{ (b : B) (k : a == b) | a -> b }(id(a); b, c)
+import "prelude.ktt"
+
+check "refl" (x : *) : x == x := refl(x)
+check "refl at a map" (x y : *) (f : x -> y) : f == f := refl(f)
+check "abs" (x y : *) (c : x == y) : x -> y := abs(c)
+check "path of a coherence" (x y : *) (f : x -> y) : comp(id(x), f) == f := path(lu(f); coh)
+check "pathO of a coherence" (x y : *) (f : x -> y) : abs(path(lu(f); coh)) == lu(f) := pathO(lu(f); coh)
+check "path from inverse data" (x y : *) (f : x -> y) (s s2 : y -> x)
+    (l : comp(s, f) == id(y)) (r : comp(f, s2) == id(x)) : x == y
+  := path(f; s, s2, l, r)
+check "symmetry by ind" (x y : *) (c : x == y) : y == x
+  := ind{ (b : *) (k : x == b) | b == x }(refl(x); y, c)
+check "comp of symmetry" (x : *)
+  : ind{ (b : *) (k : x == b) | b == x }(refl(x); x, refl(x)) == refl(x)
+  := comp{ (b : *) (k : x == b) | b == x }(refl(x))
+check "transport a map along c" (x y z : *) (c : x == y) (f : x -> z) : y -> z
+  := ind{ (b : *) (k : x == b) | b -> z }(f; y, c)
+-- motive variables are canonical, so α-equivalent terms are one term
+check "α-equivalent motives agree" (x y : *) (c : x == y)
+  : ind{ (b : *) (k : x == b) | b == x }(refl(x); y, c) == ind{ (b2 : *) (k2 : x == b2) | b2 == x }(refl(x); y, c)
+  := refl(ind{ (b : *) (k : x == b) | b == x }(refl(x); y, c))
+check "a motive with an ind inside" (x y : *) (c : x == y) : abs(c) == abs(c)
+  := ind{ (b : *) (k : x == b) | abs(k) == abs(k) }(refl(abs(refl(x))); y, c)
+check "≡ at ≡" (x y : *) (c : x == y) : c == c := refl(c)
+
+fail "a variable is not a coherence-case term" (x y : *) (f : x -> y) : x == y := path(f; coh)
+fail "a composite is not a coherence-case term" (x y z : *) (f : x -> y) (g : y -> z) : x == z
+  := path(comp(f, g); coh)
+fail "a variable is not a comparison cell" (x y : *) (f : x -> y) : x == y := path(f; cmp)
+fail "the motive may not be *" (x y : *) (c : x == y) : *
+  := ind{ (b : *) (k : x == b) | * }(x; y, c)
+fail "c₀ must be a path from a" (x y z : *) (c : z == y) (f : x -> z) : y -> z
+  := ind{ (b : *) (k : x == b) | b -> z }(f; y, c)
+fail "d must be at refl" (x y z : *) (c : x == y) (f : y -> z) : y -> z
+  := ind{ (b : *) (k : x == b) | b -> z }(f; y, c)
+fail "inverse data at the wrong side" (x y : *) (f : x -> y) (s s2 : y -> x)
+    (l : comp(f, s2) == id(x)) (r : comp(f, s2) == id(x)) : x == y
+  := path(f; s, s2, l, r)
+fail "a path is not an arrow" (x y : *) (c : x == y) : x -> y := c

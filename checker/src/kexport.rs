@@ -139,7 +139,7 @@ impl KExport {
         match ck.st.tyv(a) {
             Ty::Star => Ok("P.⋆".into()),
             Ty::Arr(b, t, u) => Ok(format!("(P.arr {} {} {})", self.p_ty(ck, b)?, self.p_tm(ck, t)?, self.p_tm(ck, u)?)),
-            Ty::Multi(..) => Err("multimap type in a diagram".into()),
+            Ty::Multi(..) | Ty::Eqv(..) => Err("multimap or ≡-type in a diagram".into()),
         }
     }
 
@@ -186,6 +186,7 @@ impl KExport {
 
     fn ty(&mut self, ck: &mut Checker, cx: &Cx, a: TyId, sh: u32, loc: u32) -> R<String> {
         match ck.st.tyv(a) {
+            Ty::Eqv(..) => Err("≡-types are not exported".into()),
             Ty::Star => Ok("⋆".into()),
             Ty::Arr(b, t, u) => Ok(format!(
                 "(arr {} {} {})",
@@ -206,6 +207,7 @@ impl KExport {
     /// (X₁ … Xₙ ▸ Z) contributes ⟪X₁ … Xₙ⟫ and Z (S1′).
     fn sphere(&mut self, ck: &mut Checker, cx: &Cx, a: TyId, sh: u32, loc: u32) -> R<Vec<String>> {
         match ck.st.tyv(a) {
+            Ty::Eqv(..) => Err("≡-types are not exported".into()),
             Ty::Star => Ok(vec![]),
             Ty::Arr(b, s, t) => {
                 let mut v = self.sphere(ck, cx, b, sh, loc)?;
@@ -687,6 +689,7 @@ impl KExport {
         match ck.st.tmd(t).clone() {
             Tm::Var(v) => cx.map.get(&v).map(|i| format!("(var {})", i)).ok_or_else(|| "a free variable outside the check's context".to_string()),
             Tm::Lvl(i) => Ok(format!("(var {})", i)),
+            Tm::Refl(..) | Tm::EqInd(..) | Tm::Path(..) => Err("≡-terms (S101) are not exported".into()),
             Tm::BVar(e, j) => Ok(format!("(bvar {} {})", if e >= loc { e + sh } else { e }, j)),
             Tm::Coh(h, args) => {
                 if ck.slot_heads.contains(&h) {

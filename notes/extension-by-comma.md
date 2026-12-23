@@ -1,6 +1,6 @@
 # The extended carrier X.N without fibrations, and exponentiable functors
 
-*2026-12-23, ledger S126. By "Make the kernel uniform in CaTT style", after `wanted-results-literature-compared.md` §2.3 (row B30). Argument level, **unread**. The sheet is not changed. f ; g is f first.*
+*2026-12-23, ledger S126. By "Make the kernel uniform in CaTT style", after `wanted-results-literature-compared.md` §2.3 (row B30). Argument level. **§§1 and 2 are read and hold** (`reviews/extension-by-comma-check-2026-12-23.md`), and the clause of §1 is on the sheet, §6, with §2 as (ext) in §11. In what follows "now" and "the present clause" mean the sheet before that change. §3 is read and holds given the lemma on initial functors. That lemma is Theorem 7 of `literature-rows-written-out.md`, unread. f ; g is f first.*
 
 ## 0. Result
 
@@ -44,6 +44,8 @@ t is a limit of terms in α. η ; t ≡ 1, since the lift of an identity is inve
 
 > **Theorem.** For every T, precomposition with t is an equivalence from maps e₀ : N ×_P X → T to maps e : N ↓ X → T with the datum Inv(u ▹ e). The same holds with fixed inputs K⃗, K⃗′ beside the source.
 
+In other words, t is left adjoint to η with unit u, and η ; t ≡ 1. So N ×_P X is a reflective part of N ↓ X, and this is the universal property of a reflection.
+
 *Proof.* For e := t ; e₀ the cell u ▹ e is (u ▹ t) ▹ e₀, which is invertible by the lemma. In the other direction send e to η ; e.
 - From e₀: η ; t ; e₀ ≡ e₀.
 - From e: u ▹ e is a cell e → t ; η ; e, and it is invertible, so e ≡ t ; (η ; e).
@@ -56,9 +58,31 @@ Inv(u ▹ e) is a property, so nothing more has to be compared. With other input
 
 *Cartesian fibrations.* The same with X ↓ N, cells reversed: t : X ↓ N → X ×_P N, and u : t ; η → 1.
 
+### The rows for Theorem R, canonicity and decidability
+
+No new row is needed. Let Δ be a last signature with sources N ↓ X, and let Δ° have (N ↓ P) ×_P X in place of each. N ↓ P is ∀(W ; a, f, r : a ; n → f), and the pairing N ↓ X → (N ↓ P) ×_P X is an equivalence, natural in X, by the universal properties of limits. So structures of Δ and Δ° agree with their morphisms, and Δ° was allowed before, at the free fibration cod : N ↓ P → P.
+- *Soundness, Theorem R, canonicity:* the last structure of Δ is that of Δ°, with entries composed with the pairing. In each of the three models the pairing is an equivalence, since the models interpret limits as limits. The row for X.N is used at one fibration only, the free one, whose data are fixed terms. (Its argument used data that a user displays. That part is no longer needed.)
+- *Decidability:* the source is three displayed terms n, P, x. Nothing is searched for or checked besides their types, so item P7 of `decidability-new-kernel.md` goes.
+- *The evaluation of S⃗(h)* at such a source, which `canonicity-algorithm.md` writes as a clause: tmap(N ↓ X, h) is the lift with components a, b ; h_X, and r followed by the cell of h at x. It is a map into a limit, like every clause for a limit.
+
 ### What uses the present clause
 
-(universal) at ≡, the classifiers, functions between the members of a family and Kan extensions use sources N ×_P X for fibrations. They use the theorem of this section in its place, and their proofs do not change. There is no circle: the theorem uses (arrow), limits, and the data of the fibration. It does not use (universal), (effective), (cells) or (img).
+I went through the notes that name a source N ×_P X. (*Added later on 2026-12-23.*)
+
+| Use | Entries with the extended source | Over which P | With the clause derived |
+|---|---|---|---|
+| (universal) at ≡, by Π_Z (`universality-from-last-structures.md`) | one operation e : E ×_S X → Z | the glued base S, any object | the theorem gives maps X → Π_Z as pairs (q, e). The proof uses nothing else |
+| (universal) at → (`descent-is-effectivity.md` §§1 to 3) | the same Π_Z | S | the same. That Π_Z → S is a fibration of the other variance is proved from its maps |
+| Kan extension and colimits of families, Cl of `directed-classifier.md` | operations, and Inv of cells between them | any object | the same, with the interchange cells of u for the cells |
+| Marked cocones M in `pointwise-kan-extension.md` | m : E ×_B W → C and Inv of its square at ρ | any B | a cell entry of type →, whose interchange cell with u has to be inverted too. This is the one place where the second part of the theorem is used in earnest |
+| Algebras of a monad, M-sets, M-actions | A × X | ⊤ | nothing changes: N ↓ X is A × X |
+| Cell(X) in (cells), the core and full images | D ×_ℕ W | ℕ, or another groupoid | N ↓ X ≃ N ×_P X, with the datum that P is a groupoid. Today the clause uses the same datum, to say that D → ℕ is a fibration |
+| Function objects over a groupoid base | E ×_G X | a groupoid | the same |
+| Π in §3 | U ↓ X | any B | it is the clause itself |
+
+So no proof has to be done again. Where a proof says "the last structure with source N ×_P X", read: the one that the theorem gives. An arrow into such an object is described in the same way as before (`fibrations-from-cells.md` §1: a value at the apex (W, ⟦D¹⟧)), since that description uses only its maps.
+
+*There is no circle.* The theorem uses (arrow), limits, and the data of the fibration. It does not use (universal), (effective), (cells) or (img). Fib(X) itself is defined with sources W only.
 
 ## 3. Exponentiable functors, from the present rules
 
@@ -89,7 +113,13 @@ Let p : U → B be a functor of (∞,1)-categories and C an (∞,1)-category. Wa
 3. *From a map W → Z to G.* A map F : U ↓ W → P has fibres F_φ at each w. At f = 1 the index of F_φ has the initial point a = 1, so F_φ(u, 1) = C(–, φ(u)). So j ; F has its values in C ⊂ P, and it is a functor W ×_B U → C.
 4. *The two are inverse.* From G: at f = 1 and g, a = 1 the index N has an initial point, so j ; F_G ≡ G. From F: with G := j ; F there is a map F → F_G, by the universal property of the limit. On the fibre at each w it is the identity of F_φ, by 2. A map of functors that is invertible at each point is invertible. ∎
 
-*What it uses.* cells, img, D≡, D→, C1′ and tensor, through the classifier and the opposite category. The initiality criterion in 2 is about limits of values in S, so it is about limits of categories. It is the statement that a functor with contractible commas does not change limits, which I take from the rows on Kan extension of families. **That step is to be read first.**
+*What it uses.* The classifier and the opposite category, so cells, img, D≡, D→, C1′ and tensor, and the next lemma, which steps 2 to 4 use for i : A → N the inclusion of the points with g = 1, or of an initial point.
+
+> **Lemma (initial functors).** If every comma i ↓ n becomes ⊤ when its arrows are inverted, then restriction along i is an equivalence on the sections of a family of groupoids over N.
+
+*Proof.* This is Theorem 7 of `literature-rows-written-out.md` §5, with a parameter on the left. (I had written the same proof here. That note has it as a result of its own, so there is one proof, and it is to be read there.) ∎
+
+*Where it applies.* The limit over N of the groupoids C(c, G(w′, u′)) is the object of sections of the family over N with these fibres. C is an (∞,1)-category, so they are groupoids. A map of functors is tested at the points of Core. The lemma uses Proposition B′, so descent at →, which the classifier uses already.
 
 *Example.* Every p : U → ⟦D¹⟧ satisfies the condition, since one of f, g is an identity in each composable pair. Z has the functors U₀ → C and U₁ → C as objects, and an arrow φ → ψ is an extension to U.
 
@@ -103,5 +133,3 @@ Let p : U → B be a functor of (∞,1)-categories and C an (∞,1)-category. Wa
 ## 5. Judgment
 
 The present clause looked as if it needed fibrations. The reason was that it insisted on an ordinary pullback. The lax pullback is the notion that fits a directed kernel, as in the definition of T E, and with it the condition disappears. No strength is added or lost, one condition and the display of the fibration data go, and the variance is visible in the source and not in a mark.
-
-If the reading confirms §2, the sheet's §6 changes in the paragraph on X.N and in the sentence on variance in §7, which no longer has to say that both variances are needed for sources.

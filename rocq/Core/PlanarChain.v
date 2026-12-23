@@ -131,3 +131,52 @@ Proof.
   - unfold swap_cell at 1. cbn [src fst snd]. rewrite map_map. change (map (fun x => src (swap_cell x)) cs) with (tgts cs). apply U2, ie.
 Qed.
 End Path.
+
+(* ---- With sources unique, a node that is the target of two cells makes the
+   end of the full chain one of its earlier nodes (end_repeats) ---- *)
+Lemma count_le_by {A} (g h : A -> nat) l c : (forall x y, In x l -> In y l -> g x = g y -> h x = h y) -> In c l -> count (g c) (map g l) <= count (h c) (map h l).
+Proof.
+  intros H ic. assert (gen : forall l', incl l' l -> count (g c) (map g l') <= count (h c) (map h l')).
+  { induction l' as [|x l' IH]; intros inc; [cbn; lia|]. cbn [map count]. specialize (IH (fun z i => inc z (or_intror i))).
+    destruct (Nat.eqb_spec (g c) (g x)) as [e|ne]; [|destruct (Nat.eqb (h c) (h x)); lia]. pose proof (H c x ic (inc x (or_introl eq_refl)) e) as eh. destruct (Nat.eqb_spec (h c) (h x)); [lia|contradiction]. }
+  apply gen. intros z i; exact i.
+Qed.
+Section Twice.
+Variable cs : list (nat * (nat * nat)).
+Variable n0 : nat.
+Let f := length cs.
+Let p := chain f cs n0.
+Hypothesis L : length p = S f.
+Hypothesis U1 : forall e, In e cs -> count (src e) (srcs cs) <= 1.
+Lemma step_det i j : i < f -> j < f -> nth i p 0 = nth j p 0 -> nth (S i) p 0 = nth (S j) p 0.
+Proof.
+  intros li lj e. destruct (chain_steps f cs n0 L i li) as [ei [ii [si ti]]]. destruct (chain_steps f cs n0 L j lj) as [ej [ij [sj tj]]]. fold p in si, ti, sj, tj.
+  assert (ee : ei = ej) by (apply (count_one src cs (src ei) ei ej); [apply U1, ii|exact ii|exact ij|reflexivity|rewrite si, sj; symmetry; exact e]).
+  subst ej. rewrite <- ti, <- tj. reflexivity.
+Qed.
+(* If the end of the chain is new, no node repeats *)
+Hypothesis fresh_end : forall j, j < f -> nth f p 0 <> nth j p 0.
+Lemma path_distinct i j : i < j <= f -> nth i p 0 <> nth j p 0.
+Proof.
+  intros lt e. assert (go : forall k, k <= f - j -> nth (i + k) p 0 = nth (j + k) p 0).
+  { induction k as [|k IH]; intros le; [rewrite !Nat.add_0_r; exact e|]. rewrite !Nat.add_succ_r. apply step_det; [lia|lia|]. apply IH. lia. }
+  specialize (go (f - j) (le_n _)). replace (j + (f - j)) with f in go by lia. apply (fresh_end (i + (f - j))); [lia|]. symmetry. exact go.
+Qed.
+Lemma srcs_in e : In e cs -> exists j, j < f /\ src e = nth j p 0.
+Proof.
+  intros ie. apply (path_at cs n0 L). refine (NoDup_length_incl _ _ _ (src e) (in_map src cs e ie)).
+  - apply (NoDup_nth (firstn f p) 0). intros i j li lj eq. rewrite length_firstn in li, lj. rewrite !nth_firstn in eq. destruct (Nat.ltb_spec i f), (Nat.ltb_spec j f); try lia.
+    destruct (Nat.lt_trichotomy i j) as [lt|[eqij|lt]]; [exfalso; exact (path_distinct i j ltac:(lia) eq)|exact eqij|exfalso; exact (path_distinct j i ltac:(lia) (eq_sym eq))].
+  - unfold srcs. rewrite length_map, length_firstn. pose proof L as L0. unfold p, f in *. lia.
+  - intros x i. destruct (path_at cs n0 L x i) as [j [lt ->]]. destruct (chain_steps f cs n0 L j lt) as [c [ic [sc _]]]. apply in_map_iff. exists c. split; [exact sc|exact ic].
+Qed.
+Theorem targets_once : forall e, In e cs -> count (tgt e) (tgts cs) <= 1.
+Proof.
+  intros e ie. eapply Nat.le_trans; [apply (count_le_by tgt src cs e); [|exact ie]|apply U1, ie].
+  intros x y ix iy ex. destruct (srcs_in x ix) as [i [li si]]. destruct (srcs_in y iy) as [j [lj sj]].
+  destruct (chain_steps f cs n0 L i li) as [ei [ii [si' ti]]]. destruct (chain_steps f cs n0 L j lj) as [ej [ij [sj' tj]]]. fold p in si', ti, sj', tj.
+  assert (xe : x = ei) by (apply (count_one src cs (src x) x ei); [apply U1, ix|exact ix|exact ii|reflexivity|rewrite si, si'; reflexivity]).
+  assert (ye : y = ej) by (apply (count_one src cs (src y) y ej); [apply U1, iy|exact iy|exact ij|reflexivity|rewrite sj, sj'; reflexivity]).
+  subst x y. rewrite ti, tj in ex. destruct (Nat.lt_trichotomy i j) as [lt|[->|lt]]; [exfalso; exact (path_distinct (S i) (S j) ltac:(lia) ex)|rewrite si, sj; reflexivity|exfalso; exact (path_distinct (S j) (S i) ltac:(lia) (eq_sym ex))].
+Qed.
+End Twice.

@@ -1,6 +1,6 @@
 # Limits and initial models with cones as contexts, and without a rule for higher cells
 
-*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet", for "Rebuild invertible cells in CaTT style". Argument level, **unchecked**, except §1, whose statement is checked in `reviews/uniform-kernel-s2-1-2-check-2026-12-23.md`. Continues `uniform-kernel-from-literature.md` §2.1. Nothing in the spec is changed by this note.*
+*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet", for "Rebuild invertible cells in CaTT style". Argument level. §1's statement is checked in `reviews/uniform-kernel-s2-1-2-check-2026-12-23.md`. §§1–2, 4 and 5 were read by "Encode BREP β on cells and telescopes" (2026-12-23): they hold, with three gaps in §2, which are filled below. §6 is checked in `reviews/lemma-n-check-2026-12-23.md`. Continues `uniform-kernel-from-literature.md` §2.1. Nothing in the spec is changed by this note.*
 
 ## 0. Result
 
@@ -15,7 +15,7 @@ BREP can be stated without the rule (higher), without labels on an index, and wi
 
 π is the leg at the variable model, and the apex W is an object or a list of objects. So a cone gives a map, and two maps with equal cones are equal. This is the universal property of a limit as it is stated in a 1-category, with ≡ for equality.
 
-One statement about shapes carries the directed cells for all formers at once. For a finite context Θ of points and cells, of type → or ≡, let a *Θ-diagram* in the multimaps (A, –, B ▸ T) be a multimap for each point and a cell for each cell.
+One statement about shapes carries the directed cells for all formers at once. Let Θ be a finite list of points and cells, of type → or ≡, where the boundary of a cell is a pair of parallel *terms* over the earlier entries: variables, identities, refl, composites. Let a *Θ-diagram* in the multimaps (A, –, B ▸ T) be a multimap for each point and a cell for each cell, with the boundary that these terms take on the earlier values. (Variables alone are not enough: the free object on an n-loop, n ≥ 2, is Sⁿ = (x, c : refl ≡ refl), with refl at level n − 1.)
 
     (S)       ϑ a Θ-diagram in the multimaps (A, –, B ▸ T)  ⟹   rec ϑ : (A, ⟦Θ⟧, B ▸ T),  whose restriction to Θ is ≡ ϑ
               f : (A, ⟦Θ⟧, B ▸ T)                           ⟹   rec(the restriction of f) ≡ f
@@ -75,9 +75,13 @@ Fix Δ and Φ, and put L := ∀Δ.Φ. For each apex W let R_W : 𝒦(W, L) → �
 
 **Step 0. (S) is an equivalence of spaces**, from the multimaps (A, ⟦Θ⟧, B ▸ T) to the Θ-diagrams. The two maps are operations over Γ, and nothing is bound, so they act on cells of type ≡ between their parameters, and the cells of (S) are natural in them. So they are inverse equivalences.
 
+*Two forms that are used below.*
+- *Composites.* rec(ϑ) ; h ≡ rec(ϑ ; h), for h : T → T′. Both sides restrict to ϑ ; h, so this is the second line of (S).
+- *Cones.* A cone also has cell entries r : u → v, whose ends are composed with terms over Γ, Δ. A cell of dimension j into K is a multimap with one more input ⟦Dʲ⟧, by (S). So a Θ-diagram of cones is a Θ-diagram for each entry, with ⟦Dʲ⟧ among the inputs A at a cell entry, and by *Composites* its ends are the ones asked for. So (S) holds for cones in place of multimaps.
+
 **Step 1. |R_W| is an equivalence of spaces, for every W.** Step 0's argument does not apply, since Λ binds Δ.
 - *Components.* (intro) and (β) give surjectivity, (uniq) gives injectivity.
-- *Injectivity on π_n, n ≥ 1.* Let l be an n-loop at f in |𝒦(W, L)| with R l ≡ 1. Let Sⁿ be the free object on an n-loop of type ≡. By (S), l is a map l̂ : (W, Sⁿ ▸ L). Let f̂ be the constant one. By Step 0, R l̂ ≡ R f̂. By (uniq) at the apex (W, Sⁿ), l̂ ≡ f̂. Restricted to the generators this is a cell p : f ≡ f such that l, moved along p, is ≡ 1. So l ≡ 1.
+- *Injectivity on π_n, n ≥ 1.* Let l be an n-loop at f in |𝒦(W, L)| with R l ≡ 1. Let Sⁿ := ⟦x, c : refl ≡ refl⟧ be the free object on an n-loop of type ≡. By (S), l is a map l̂ : (W, Sⁿ ▸ L). Let f̂ be the constant one. By Step 0 for cones, R l̂ ≡ R f̂. By (uniq) at the apex (W, Sⁿ), l̂ ≡ f̂. Restricted to the generators this is a cell p : f ≡ f such that l, moved along p, is ≡ 1. So l ≡ 1.
 - *Surjectivity on π_n.* Let m be an n-loop at R f in |Φ(W)|, and m̂ the cone with apex (W, Sⁿ). By (intro) and (β) there is g with R g ≡ m̂. At the base point this is a cell θ₀ : R g₀ ≡ R f. By (uniq) there is q : g₀ ≡ f with R q ≡ θ₀. Move the loop of g along q to a loop l at f. Then R l is the loop of R g moved along θ₀, which is m.
 
 The second part of (uniq), π ∘ u(θ) ≡ θ, is used in the last item. A bijection on free homotopy classes of loops would not be enough.
@@ -88,11 +92,11 @@ The second part of (uniq), π ∘ u(θ) ≡ θ, is used in the last item. A bije
           ↓                    ↓
     |(W, ⟦∂Dᵏ⟧ ▸ L)|  →  |Φ(W, ⟦∂Dᵏ⟧)|
 
-whose horizontal maps are equivalences, by Step 1. So the map between the fibres over (u, u′) and (R u, R u′) is an equivalence. By (S), the fibre on the left is the space of k-cells u → u′. The fibre on the right is the space of k-cells of cones, by definition. For ≡ use Step 1 for the paths from u to u′. ∎
+whose horizontal maps are equivalences, by Step 1. So the map between the fibres over (u, u′) and (R u, R u′) is an equivalence. By (S), the fibre on the left is the space of k-cells u → u′. The fibre on the right is the space of k-cells of cones, by definition. (These are homotopy fibres: the cell found first has ends ≡ u and ≡ u′, and it is moved along these two cells.) For ≡ use Step 1 for the paths from u to u′. ∎
 
-*As terms.* For each k and n the proof is a finite construction from (S), (intro), (β), (uniq) at finitely many apexes, and cells of type ≡.
+*As terms.* For existence, the proof is for each k a finite construction from (S), (intro), (β), (uniq) at finitely many apexes, and cells of type ≡. Uniqueness of (v, R v ≡ θ) at all levels uses injectivity on π_n for every n, one construction for each n.
 
-*No circle.* Sⁿ and ⟦Dᵏ⟧ are used only through (S), which is assumed for them at every target.
+*No circle.* Sⁿ and ⟦Dᵏ⟧ are used only through (S), which is assumed for them at every target. In particular they are objects given by (S), and not by an initial model whose signature has an entry of type ≡.
 
 *When Δ is empty* nothing is bound, and Step 0's argument gives Step 1. So for limits (uniq) can be replaced by the simpler η : Λ(π ∘ f) ≡ f.
 
@@ -185,11 +189,11 @@ The cells ν are of type ≡, so they can be used on both sides of an arrow, and
 
 ## 7. To be checked
 
-1. Step 0: that the round trips of (S) are natural in cells of type ≡ for a context Θ with cells of every dimension.
-2. Step 1: "l moved along p is ≡ 1" for n ≥ 2, and that an n-loop of cones is a cone with apex (W, Sⁿ), as terms, for each form of entry. For e : A × W → T the source is A × (W ⊗ Sⁿ), and for e : X ×_K W → T it is X ×_K (W ⊗ Sⁿ), where k is now a map out of W ⊗ Sⁿ.
+1. *Done:* Step 0.
+2. Step 1 is checked, and for the sources that are `lim` objects or lists also as terms. For the other sources: that an n-loop of cones is a cone with apex (W, Sⁿ), as terms, for each form of entry. For e : A × W → T the source is A × (W ⊗ Sⁿ), and for e : X ×_K W → T it is X ×_K (W ⊗ Sⁿ), where k is now a map out of W ⊗ Sⁿ.
    For e : S(W) → T in general it is S(W ⊗ Sⁿ), and one needs S(W) ⊗ Sⁿ ≃ S(W ⊗ Sⁿ), as terms. For S(W) = |W| this says that |W| ⊗ Sⁿ is the free groupoid on W ⊗ Sⁿ, and `core-and-points-operations.md` §2C, "Higher cells", derives it (unchecked), using the core for maps only.
-3. Step 2, in terms: a cell v₀ : u₀ → u₀′ with u₀ ≡ u and u₀′ ≡ u′ is moved to v : u → u′.
+3. *Done:* Step 2.
 4. Whether (S) follows from the rules of chapter 8 when arrows between multimaps are *defined* as multimaps with an input ⟦D¹⟧.
 5. Derivations that use (higher) with a chosen form of the cell of cones. They now get that cell up to ≡.
-6. §5: that a comparison d° and a value t_r of type ≡ give the slice of models over t, at entries of every dimension.
+6. *Done:* §5.
 7. §6, (Mul) at the lowest level as a term, for one directed entry, as a test. Only needed if the binder ∀Δ.Φ stays (`sheet-section-6-first-or-last.md`).

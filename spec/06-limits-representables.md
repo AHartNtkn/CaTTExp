@@ -230,5 +230,5 @@ So a map W → Core(Y) is a map |W| → Y. *Example.* For Y = ⟦D¹⟧ the core
 
 ## 6.10 Abstraction over the points of a groupoid (removed)
 
-(G-abs) was removed on 2026-12-23 (ledger E32). Its uses with a proof are served by (gen) through (E′) (§6.8), except Lemma A1 (chapter 8), which stays **not derived**. Its two outer positions are argued without (G-abs) in `notes/core-and-points-operations.md` §2C, and the inner one is open. No derivation used its data at a generic point (`notes/reviews/full-mark-2026-12-23.md` §7.3). Its former text is in the history of this file.
+(G-abs) was removed on 2026-12-23 (ledger E32). Its uses with a proof are served by (gen) through (E′) (§6.8), and Lemma A1 (chapter 8) is derived without it (`notes/groupoid-on-the-right.md`). No derivation used its data at a generic point (`notes/reviews/full-mark-2026-12-23.md` §7.3). Its former text is in the history of this file.
 

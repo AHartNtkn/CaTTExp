@@ -25,9 +25,12 @@
    where each of S and T is a carrier or an object over Γ. This is the
    grammar of covariant expressions cut down to X | K; nothing else is
    accepted, so covariance is a grammar here, not a property that is checked.
-     - first: every target is a carrier. A target K over Γ is `lim`, but it
-       needs the displayed base t with ! : σ → t, which is not encoded, so it
-       is refused.
+     - first: every target is a carrier, or the index displays a base
+       t : E over Γ, `d_ctx E [] (d_sub t d_nil)`, and then targets may also be
+       over Γ. With a base the rows read E followed by the entries of
+       ! : σ → t (`based`), so structures come with ! and morphisms are over t.
+       The base of a cell entry gives an entry of dimension 3, which is not in
+       yet, so a based signature with cell entries is refused.
      - last: the one source is a carrier, the linear case with one input.
    (nat) and (nat-β) are for every signature of the fragment, whatever the
    direction and with no universal structure, at maps c : S → T and at cells
@@ -62,7 +65,7 @@
    coherences) or formers (nat_u(h)), cells of dimension 3 and more,
    multimap entries (several sources, exactly one linear for last), sources
    and targets other than X and K (μΔ′, ∀Δ′, so limits and cotensors; the
-   linear N ×_P X), the base t of a first signature, the grpd_k datum on a
+   linear N ×_P X), bases of first signatures with cell entries, the grpd_k datum on a
    carrier of a last signature, opaque definitions and other formers inside a
    signature, (unit) with f ≠ 1 and at the lift cells, structures in
    multimaps and (shape), operations with no source, stability under
@@ -171,14 +174,16 @@ Definition op_entry q (E : Ctx K) d :=
 
 (* The universal structure, over the parameters *)
 Definition sig_ix (E : Ctx K) : Data K := d_ctx E [] d_nil.
-Definition at_head k first q i (E : Ctx K) (s : Sub K) : Tm K := former (st (mk_st k first q i)) (sig_ix E) s.
-Definition gen_term first q (E : Ctx K) j : Tm K :=
+(* A head at the signature given by the index ix: d_ctx E [] d_nil, or a first
+   signature with its base, d_ctx E [] (d_sub t d_nil) *)
+Definition at_head k first q i (ix : Data K) (s : Sub K) : Tm K := former (st (mk_st k first q i)) ix s.
+Definition gen_term first q (ix : Data K) (E : Ctx K) j : Tm K :=
   match lookup E j with
-  | Some star => at_head s_form first q j E (ids q)
-  | _ => at_head s_gen first q j E (ids q)
+  | Some star => at_head s_form first q j ix (ids q)
+  | _ => at_head s_gen first q j ix (ids q)
   end.
-Definition gen_sub first q (E : Ctx K) : Sub K :=
-  fold_left (fun s j => sub_extend s (gen_term first q E j)) (seq q (len E - q)) (ids q).
+Definition gen_sub first q (ix : Data K) (E : Ctx K) : Sub K :=
+  fold_left (fun s j => sub_extend s (gen_term first q ix E j)) (seq q (len E - q)) (ids q).
 
 (* The cell of a morphism at an operation f : Sr → Tg (source side) and g (target side):
      f ; T(h)  ≡  S(h) ; g
@@ -429,40 +434,86 @@ Definition nat_ix (E : Ctx K) Sr Tg c : Data K := d_ctx E [] (d_tm Sr (d_tm Tg (
 
 Definition mk_row ps ar res : row K := {| premises := ps; arity := ar; result := res |}.
 
+(* A first signature with its base t : E over Γ (spec/kernel-summary.md §6). A
+   structure comes with a morphism ! : σ → t, and morphisms are over t; the
+   entries of ! count as entries. So the signature that the rows read is E
+   followed by the entries of ! : E → t: for a carrier X its map !_X : X → t_X,
+   and for an operation or cell e its cell, as for the type of a morphism. Its
+   targets may then be over Γ. *)
+Definition bang q (E : Ctx K) k : Tm K := var (len E + (k - q)).
+Definition bang_entry q (E : Ctx K) (t : Sub K) j : Ty K :=
+  match lookup E j with
+  | Some A => mtype q E A (ids (len E)) t (bang q E) (bang q E) (var j) (sub_lookup t j)
+  | None => star
+  end.
+Definition based q (E : Ctx K) (t : Sub K) : Ctx K :=
+  fold_left (fun G j => extend G (bang_entry q E t j)) (seq q (len E - q)) E.
+Definition base_ok q (E : Ctx K) (t : Sub K) : bool :=
+  Nat.eqb (sub_len t) (len E) &&
+  (forallb (fun j => match sub_lookup t j with var k => Nat.eqb j k | _ => false end) (seq 0 q) &&
+   forallb (fun j => negb (uses_from q (sub_lookup t j))) (seq q (len E - q))).
+(* The signature that the rows of a first or last structure read, if the index is one *)
+Definition structure_sig first q (ix : Data K) : option (Ctx K) :=
+  match ix with
+  | d_ctx E [] d_nil => if signature first q E then Some E else None
+  | d_ctx E [] (d_sub t d_nil) =>
+      if first && (base_ok q E t && any_signature q (based q E t)) then Some (based q E t) else None
+  | _ => None
+  end.
+
 Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
   let first := s_first b in let q := s_q b in let i := s_i b in
   match s_kind b, ix with
-  | s_form, d_ctx E [] d_nil =>
-      if signature first q E && sort_entry q E i then Some (mk_row [is_ctx E] (Brep.take q E) star) else None
-  | s_gen, d_ctx E [] d_nil =>
-      match lookup E i with
-      | Some A => if signature first q E && op_entry q E i then
-                    Some (mk_row [is_ctx E] (Brep.take q E) (subst_ty A (gen_sub first q E))) else None
+  | s_form, _ =>
+      match structure_sig first q ix with
+      | Some E => if sort_entry q E i then Some (mk_row [is_ctx E] (Brep.take q E) star) else None
       | None => None
       end
-  | s_lift, d_ctx E [] d_nil =>
-      let U := at_head s_form first q i E (ids q) in
-      if signature first q E && sort_entry q E i then
-        Some (mk_row [is_ctx E] E (if first then arr star U (var i) else arr star (var i) U)) else None
-  | s_lift_cell, d_ctx E [] d_nil =>
-      match lookup E i with
-      | Some A =>
-          let lift k := at_head s_lift first q k E (ids (len E)) in
-          let lcell d := at_head s_lift_cell first q d E (ids (len E)) in
-          let gs := gen_sub first q E in
-          if signature first q E && op_entry q E i then
-            Some (mk_row [is_ctx E] E
-                    (if first then mtype q E A gs (ids (len E)) lift lcell (subst_tm (var i) gs) (var i)
-                     else mtype q E A (ids (len E)) gs lift lcell (var i) (subst_tm (var i) gs)))
+  | s_gen, _ =>
+      match structure_sig first q ix with
+      | Some E =>
+          match lookup E i with
+          | Some A => if op_entry q E i then
+                        Some (mk_row [is_ctx E] (Brep.take q E) (subst_ty A (gen_sub first q ix E))) else None
+          | None => None
+          end
+      | None => None
+      end
+  | s_lift, _ =>
+      match structure_sig first q ix with
+      | Some E =>
+          let U := at_head s_form first q i ix (ids q) in
+          if sort_entry q E i then
+            Some (mk_row [is_ctx E] E (if first then arr star U (var i) else arr star (var i) U)) else None
+      | None => None
+      end
+  | s_lift_cell, _ =>
+      match structure_sig first q ix with
+      | Some E =>
+          match lookup E i with
+          | Some A =>
+              let lift k := at_head s_lift first q k ix (ids (len E)) in
+              let lcell d := at_head s_lift_cell first q d ix (ids (len E)) in
+              let gs := gen_sub first q ix E in
+              if op_entry q E i then
+                Some (mk_row [is_ctx E] E
+                        (if first then mtype q E A gs (ids (len E)) lift lcell (subst_tm (var i) gs) (var i)
+                         else mtype q E A (ids (len E)) gs lift lcell (var i) (subst_tm (var i) gs)))
+              else None
+          | None => None
+          end
+      | None => None
+      end
+  | s_unit, _ =>
+      match structure_sig first q ix with
+      | Some E =>
+          let U := at_head s_form first q i ix (ids q) in
+          if sort_entry q E i then
+            Some (mk_row [is_ctx E] (Brep.take q E)
+                    (eqv (arr star U U) (at_head s_lift first q i ix (gen_sub first q ix E)) (one U)))
           else None
       | None => None
       end
-  | s_unit, d_ctx E [] d_nil =>
-      let U := at_head s_form first q i E (ids q) in
-      if signature first q E && sort_entry q E i then
-        Some (mk_row [is_ctx E] (Brep.take q E)
-                (eqv (arr star U U) (at_head s_lift first q i E (gen_sub first q E)) (one U)))
-      else None
   | s_nat, d_ctx E [] (d_tm Sr (d_tm Tg (d_tm c d_nil))) =>
       match classify q E Sr, classify q E Tg with
       | Some _, Some _ =>

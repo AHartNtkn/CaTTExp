@@ -1,6 +1,6 @@
 # Check of `surface-faithfulness.md` §3.1 as rewritten, and of `drafts/spec-00-surface-signatures.md`
 
-*2026-12-23, "Find what was smuggled into the kernel", at the coordinator's request. Read at main 945667bb9: the note, the draft, `reviews/surface-faithfulness-new-kernel-check-2026-12-23.md`, sheet §§2, 4, 6, chapter 2 (example (a)), `sheet-section-6-first-or-last.md`. Argument level.*
+*2026-12-23, "Find what was smuggled into the kernel", at the coordinator's request. Read at main 945667bb9: the note, the draft, `reviews/surface-faithfulness-new-kernel-check-2026-12-23.md`, sheet §§2, 4, 6, chapter 2 (example (a)), `archive/sheet-section-6-first-or-last.md`. Argument level.*
 
 ## 0. Verdict
 
@@ -74,7 +74,7 @@ The claim is that the entries of ρ[σ], after (coh-β), have smaller depth than
 **Is the exception needed?** Three points.
 1. *(D₀), with ν computed by recursion:* yes. f ◃ (α ∗ β) gives one interchanger with h_f and the split form gives two, and ≈ does not relate them. But §1, point 8 of the main note says that they "must not be identified (§0)". §0 forbids something else, making an interchanger trivial. That one interchanger with a composite agrees with the composite of two is true up to a cell. Whether it could be strict is not known. "Are not identified" is what is shown.
 2. *(ii) is broader than needed.* The draft says that the naturality of a coherence is not ≈ 1 by any clause. The naturality of an associator or a unitor compares two pastings of the same cells h_f, h_g, h_k that differ by (A) and (U). It can be taken as a composite of plain coherences and mixed whiskers between ≈ words, and then (ii) makes it trivial. Only a coherence that uses (D₀) has the problem of point 1. So the exception can be narrowed to (D₀), and to (ii) at coherences whose ends differ by a step (D₀), if chapter 9 fixes ν at a coherence in this way.
-3. **With the first-or-last rule the exception disappears.** There ν_u is not computed by recursion. It is the cell of (nat), a former with u as an argument (`sheet-section-6-first-or-last.md`, "Signatures and structures"). ≈ is a congruence for every former, so u ≈ u′ gives nat_u(h) ≈ nat_{u′}(h), for (D₀) and (ii) too.
+3. **With the first-or-last rule the exception disappears.** There ν_u is not computed by recursion. It is the cell of (nat), a former with u as an argument (`archive/sheet-section-6-first-or-last.md`, "Signatures and structures"). ≈ is a congruence for every former, so u ≈ u′ gives nat_u(h) ≈ nat_{u′}(h), for (D₀) and (ii) too.
    - *Faithful:* the row for this former is "a change of the body along ≡". Existence is (nat) one level up. A loop acts trivially because it is already trivial over Σ, by the collapse lemma.
    - *Nothing forbidden follows.* The composites with one and with two interchangers are both ≡ to the (nat) cell, by the lemma that (nat-β) determines it (`rules-from-wanted-results.md` §6.2). They do not become ≈.
    - *What it costs.* The naturality of a composite is then ≡, and no longer ≈, to the composite of h's cells. A user who proves that a map preserves an entry r will write the latter. The elaborator should insert the comparison once at each entry. It depends on the entry as written and on h, and not on the proof. This is the device of §1.2 for legs of a limit.

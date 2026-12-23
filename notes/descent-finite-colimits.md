@@ -75,11 +75,11 @@ By induction on the length of Γ, with Lemma P at each step.
 
 **Corollary (the old row).** The old DESC₀ over colim^μ_Γ[γ] asked for a fibration over each γX, a map between the pullbacks at each unlabelled 1-cell, an equivalence at each labelled one, and higher data at higher cells. §§2–3 give exactly that, with the higher data read as cells of maps of fibrations by §2. The old DESC_{k+1} is the levels. So every former use of DESC₀ and DESC_{k+1} at a finite index goes through the one rule.
 
-**Corollary (universality), corrected (F8).** Lemma U of `descent-universality-and-circle.md` §1 (the total space of a fibration over a pseudo pushout is the pushout of the totals) extends by this induction only when every cell of Γ is labelled and of dimension ≤ 1. For d ≥ 2 the pieces over γX ⊗ ⟦Jᵈ⟧ and γX ⊗ ⟦∂Dᵈ⟧ are lax pushouts, labelled cell or not (Lemma S), and their total spaces need the lax analogue of Lemma U, the cartesian collage (E₀ × ⟦D¹⟧) ⊔_{E₀ × {1}} E₁ of h. That is (COLL′), open in house ("Extend classifiers and fibration colimits"). So (DESC-univ) is derived at indices whose cells are labelled and 1-dimensional, and elsewhere waits on (COLL′).
+**Corollary (universality), corrected twice.** Lemma U (`descent-and-what-it-gives.md` §5: the total space of a fibration over a pseudo pushout is the pushout of the totals) extends by induction to every Γ in which **all cells are labelled, in every dimension**. Then the boundary of each cell is labelled too, so the attaching map factors through γX × (∂Dᵈ)_inv, and the step is the pseudo pushout along γX × (∂Dᵈ)_inv → γX, because the invertible globe is contractible (U-4 of `reviews/u1-and-effective-quotients-check-2026-12-23.md`; `reviews/lost-results-triage-check-2026-12-23.md` §1). When a cell in the boundary is unlabelled, F8 applies: the piece is a lax pushout. The comparison is then not invertible but a localisation, (U-lax) of `universality-new-kernel.md` §5, which uses (COLL′), now derived. Its statement is checked; its inputs (C2) and the collage lemma §5.1 wait on a reading.
 
 ## 4. Open
 
 | Item | Owner |
 |---|---|
-| (DESC-univ) at unlabelled cells, through (COLL′) | "Extend classifiers and fibration colimits" |
+| (DESC-univ) at unlabelled cells | done: it is a localisation, `universality-new-kernel.md` §5, checked |
 | Writing Lemma P with the boundary map a as a term | this thread, after the reading |

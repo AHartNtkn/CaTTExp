@@ -178,7 +178,7 @@ This is the usual argument that a type with a centre and a contraction is contra
 
 **The type of a morphism is computed by a total program** (premise P2 of `decidability-new-kernel.md`). At a limit in T, and at an entry that is a cell, the ends are terms u that have to be moved along h. The program moves
 - an entry d by h_d, and a term over Γ by the identity;
-- a composite or a coherence by pasting the cells of its arguments. This is an instance of the coherence rule;
+- a composite or a coherence by pasting the cells of its arguments. One instance of the coherence rule for each argument, one after the other (`reviews/section-6-and-last-structures-check-2026-12-23.md` §1), when all object arguments are covariant; otherwise by the next line (A1 there);
 - everything else, that is S(h), T(h), other formers and opaque definitions, by nat_u(h), one instance of the rule with u displayed.
 
 So terms need no restriction. The first line cannot be replaced by nat_d(h): that these agree is a result of the lemma above, whose proof uses the program. *It is not circular:*

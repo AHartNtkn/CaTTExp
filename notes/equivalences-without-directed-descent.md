@@ -56,7 +56,7 @@ So Corollary 2, Theorem 3 (n-categories by their homs) and the theorem on adjoin
 *Proof.* Let Z be any object and Π := ∀( k : W → S,  e : W ×_S E → Z ). This is a last structure of the sheet: its second source is N ×_P X with N := E and P := S. A map E → Z is a map S → Π over S. By the universal property of S it is a pair of maps B → Π and C → Π over S with a cell of type ≡ on A. So it is a pair of maps E_B → Z and E_C → Z with a cell of type ≡ on E_A. This is natural in Z, at every parameter. ∎
 
 - *This is not a proof from nothing.* The sheet's condition that N → P is a fibration makes – ×_P N preserve colimits, and that is universality. So the assumption is made there. Stating (universal) at ≡ as well assumes it twice.
-- *At T = → too, (universal) follows,* with (A ⊗ I) ×_A E₀ for the cylinder. An earlier text said that the proposition gives nothing there, since a map A ⊗ I → Π over S is by definition a map out of E. But Π → S is a fibration of the other variance, and its lifts turn such a map into a pair of maps with a vertical arrow (`descent-is-effectivity.md` §2, unread).
+- *At T = → too, (universal) follows,* with (A ⊗ I) ×_A E₀ for the cylinder. An earlier text said that the proposition gives nothing there, since a map A ⊗ I → Π over S is by definition a map out of E. But Π → S is a fibration of the other variance, and its lifts turn such a map into a pair of maps with a vertical arrow (`descent-is-effectivity.md` §2, read).
 - *The wider form* of the proposition, for an entry of type →, keeps the restriction to the cylinder whole.
 - *(effective) at ≡ is not touched.* It says that families can be made, and this proposition speaks of a given one.
 - *Which of the two should stay* is a question for the design. The source N ×_P X is also used for the classifier (Cl), for algebras of a monad and M-sets, and for the marked cocones of `pointwise-kan-extension.md`. So I would keep it and drop the case ≡ of (universal).
@@ -93,7 +93,7 @@ So Corollary 2, Theorem 3 (n-categories by their homs) and the theorem on adjoin
 
 *What this means for the design.*
 - D→ is still needed, for homs of glued objects and for the classifier with everything after it.
-- **D⁻ can go.** It follows from the covariant rules, for every base and map: `second-variance-from-the-first.md` (read) and, without a classifier, `descent-is-effectivity.md` §5 (unread).
+- **D⁻ can go.** It follows from the covariant rules, for every base and map: `second-variance-from-the-first.md` (read) and, without a classifier, `descent-is-effectivity.md` §5 (read).
 - In the idea (fibres) of `smallest-type-theory-comparison.md` §3.2, the first obstacle was full faithfulness by directed descent. That part is gone.
 
 ## 5. Items

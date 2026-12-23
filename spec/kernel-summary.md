@@ -47,7 +47,7 @@ A substitution must preserve marks: x[σ] has every mark of x, by the judgment o
 ────────────────────────────────────────────────────────────────────────────────────── (coh)
                  Γ ⊢ coh_{Δ, t →_A u}[σ] : (t →_A u)[σ]
 ```
-- **Operation-free.** No operation symbol of positive arity and no binding former occurs in Δ or in t →_A u, at any depth. The one exception is the projections t⁻ˡ, t⁻ʳ, λ_t, ρ_t of an `inv` cell (§4), which are read through their cell argument. Anything may occur in σ.
+- **Operation-free.** No operation symbol of positive arity and no binding former occurs in Δ or in t →_A u, at any depth. The one exception is the projections t⁻ˡ, t⁻ʳ, λ_t, ρ_t of an `inv` cell (§4), which are read through their cell argument. The entries of Δ carry no marks. Anything may occur in σ.
 - **Decision device.** 𝔉(Δ) is the free Gray-enriched category on Δ. For Δ = ΣΘ₁ ∨ … ∨ ΣΘₙ with objects a₀, …, aₙ, its homs are 𝔉(Δ)(aᵢ, aⱼ) = ν(λΘᵢ₊₁ ⊗ … ⊗ λΘⱼ). ⟦t⟧ is the cell of 𝔉(Δ) that t names, and τ_Δ is the total cell.
 - **SC** holds in either of two cases:
   - *coherence:* ⟦t⟧ = ⟦u⟧ and Var(t : A) = Var(u : A) = Var(Δ);
@@ -107,7 +107,7 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 (GLB)            in (MIX-intro) (§8) and (GRPD-intro-rel), a generic X : ⋆ may be
                  U ⊗ 𝔻_n with U grpd_1, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)
 (GRPD-intro-rel) Γ, X : ⋆, α a generic level-k cell of 𝒦(X, S), β : (fp ⇒ gp)^{inv}, γ : (α ▹ p ⇛ β)^{inv} ⊢ inverse data for α
-                 ⟹  p : S → T grpd_k (relatively)
+                 ⟹  p : S → T grpd_k (relatively)          (S, T, p not mentioning X, α, β, γ)
 ```
 - (LIFT-inv) covers five kinds of lift: BREP's Λ on cells, FULL's ᾱ, the fillers of (DESC_{k+1}), and the lifts of (G-abs) and (tr-lift) at k ≥ 1. If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
@@ -119,7 +119,7 @@ inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | rel(p; e)
 ps:    ! | inv(e) | ind(…)
 mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above, and evidence for α ps to (PS-fac). `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell, at fixed inputs and output. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
+`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above, and evidence for α ps to (PS-fac). `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6) and hd(t) ≥ k. `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell, at fixed inputs and output. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
 
 **Schemes.** A scheme P is a finite list of clauses about one generic cell t and its faces. It is written inline in the mark and read coinductively. A clause has one of two forms:
 - an *∃-clause* asks for a cell, whose type may mention t and the earlier clause cells, and which may itself carry a scheme;
@@ -137,12 +137,16 @@ mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
 - *Generic check:* P has no ∀-clause at all (none with parameters, and no parameter-free mark clause), and neither has any scheme that its clauses name, inside formers included; and at t = 1_u over the globe Dⁿ⁻¹, every clause cell can be chosen as a coherence of the coherence case.
 - *Certificates.* A certificate is a finite set of templates. A template has a generic context Θ with its marks, a conclusion "s carries Q" for a term s over Θ, and a recipe: a term over Θ for each ∃-clause of Q, and a member for the mark of each clause. A member is an instance of a template of the certificate (possibly suspended), a cell of the coherence case, a clause cell of a generic cell, or a former applied to members and conjugated along named limit comparisons. The templates may cite each other, and the certified family is their greatest fixed point. Checking a certificate is type checking and the mark judgment in finite contexts. A scheme gets a closure rule ("these composites of P-cells carry P") or an entailment rule ("Q implies P") only with a checked certificate. A user cannot add any other mark rule.
+  - *What Q may be:* no ∀-clause of Q has parameters, because a recipe proves nothing for one. A parameter-free mark clause of Q needs a member, as an ∃-clause's mark does. At `cocart` and `cart` the recipe also gives `dist-pres`, as a member over Θ and that clause's parameters.
+  - *Guardedness:* an instance of a template that the certificate is defining occurs only as a member itself. It never occurs inside other evidence: not in the evidence of a substitution, and not under `ind` or a derived rule. A finished certificate may be used anywhere.
 - *Projections.* πᵢ(t; e) is a new term only at *neutral* evidence, such as that of a marked variable. At (S-intro), at an instance of a certificate and at coh₁(u) it is defined as the cell that e supplies. At ind evidence it is ind at the clause, with base πᵢ(d) (below), and likewise for inst. At a rule that concludes `cocart` or `cart` it is the output of that rule.
 - *Property schemes.* P is a property if any two pieces of P-evidence for one cell are joined by an `inv` cylinder, given uniformly. ≈_P is the scheme on pairs (e, e′) of P-evidence whose ∃-clauses are the cells ζᵢ of a cylinder from e to e′, each marked `inv`. One rule reads this from a certificate:
 ```
 (PROP)      a certificate with one template:  Θ a generic cell with two generic pieces e, e′ of P-evidence,
-            conclusion "(e, e′) carries ≈_P",  recipe the ζᵢ, with inv members      ⟹  P is a property
+            conclusion "(e, e′) carries ≈_P",  recipe the ζᵢ, with inv members;
+            every scheme that marks an ∃-clause of P, or is the R of a ∀-clause of P, is a property      ⟹  P is a property
 ```
+  The last condition is read as a greatest fixed point over mutually declared schemes. Without it, a P whose only clause is "t carries R" would pass with an empty recipe for every R.
   It adds no term. Every built-in mark is a property: `inv` and `ps` by their own rules, and `grpd_k`, `linv_p`, `trunc n` and the gap marks by certificates. FULL (§6) admits a scheme only if it is a property, and cylinder induction uses the certificate to compare evidence.
 
 **Cylinder induction.** A term or a mark that is given at a can be moved along any invertible cell a → b.
@@ -344,7 +348,7 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
 ```
 (SLOT-coh)   coh over a planar pasting context, at a cell type s ⇒ t of dimension ≥ 2, with the side condition of §2 decided in the free planar multicategory on the context
 ```
-A planar pasting context has objects, single-output multimaps, and cells of one of two kinds: `inv` cells in any slot; directed cells in last slots of the last tree, in a linear context. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
+A planar pasting context has objects, single-output multimaps, and cells of one of two kinds: `inv` cells in any slot, where the cells over the multimaps of one hom form a pasting context, which is collapsed to one node; directed cells in last slots of the last tree, in a linear context. Its objects and multimaps are unmarked. With `inv` cells, the condition asks for equal forests after collapsing, with every class and every object on both sides. The type is built only from variables, list objects, slot actions, `coh`, (SLOT-coh) and, over `inv` cells, destructors. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
 ```
 (SLOT-coh⊗)   coh over Π ⊗ J at a cell type s ⇒ t of dimension ≥ 2, for Π a planar pasting context and J a shape with a derivation in 𝒮, which the rule checks
 ```
@@ -361,7 +365,7 @@ A planar pasting context has objects, single-output multimaps, and cells of one 
 ```
 (declared)    a hypothesis may carry the mark, and a substitution must certify it
 (target)      every input of P linv_p, every input of Q linv_q,  Z grpd_{p+q}          ⟹  t mix(P|Q)
-(source)      some input of P, or some input of Q, is grpd_1                            ⟹  t mix(P|Q)
+(source)      every input of P is grpd_1, or every input of Q is grpd_1                 ⟹  t mix(P|Q)
 (closure)     t mix(P|Q)                                                                ⟹  so does every cut into L, P, Q or R
 (cells)       for a cell at a shape input, the mark is read on the cell itself
 (MIX-intro)   inverse data for the square t ∘ (a, b), for generic a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W)   ⟹  t mix(A|W)

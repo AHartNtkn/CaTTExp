@@ -39,7 +39,7 @@
 
 ## What "the clause can leave" covers
 
-- **G-1, relative carriers.** The sheet also allows `grpd_k` on a *sort over B*, the vertical datum (`spec/kernel-summary.md` §6, *Abbreviations*). In a last signature this would be a vertical k-core of p : Y → B. The theorem is about the absolute T_k(Y). Either show that no last signature uses the relative datum for k ≥ 2, or run the same proof over B. In that version C and H are relative to B, the classifier is taken over the core of B, and the induction stays on k. I see no step that fails over a base, but I have not written it. Owner: the note's author.
+- **G-1, relative carriers.** The sheet also allows `grpd_k` on a *sort over B*, the vertical datum (`spec/kernel-summary.md` §6, *Abbreviations*). In a last signature this would be a vertical k-core of p : Y → B. The theorem is about the absolute T_k(Y). Either show that no last signature uses the relative datum for k ≥ 2, or run the same proof over B. In that version C and H are relative to B, the classifier is taken over the core of B, and the induction stays on k. I see no step that fails over a base, but I have not written it. Owner: the note's author. *(Answered in §4.1 of the note: no last signature uses the relative datum, and over a general base the last structure does not exist. The step that fails is composition, in "if" of Proposition 2.)*
 - **G-2, k = 1.** The induction starts at T_1 = Core(Y), which is still ∀(e : X → Y, X `grpd_1`). That is the clause at k = 1. So the clause leaves the sheet entirely only together with `signature-places.md` §3 (Core without an exception, Theorem 1). With this note alone, it stays at k = 1.
 
 ## Which proof of S122 is better

@@ -63,10 +63,11 @@ So KS §46.2 has no case here. Its counterexamples start from an arrow that carr
 
 **Fibration types.** ⟦Cocart(p)⟧ is the space of towers of KS §56, with the entries η, τ and n read by §1. πᵢ and inst are the projections of the tower. fib_j(𝒞; σ) is the map to the final coalgebra, by the row of (FIB-coind). A recipe's cells that were `inv` by complete evidence are now terms of ≡ over Θ. They are genuine by Claim 2, so the C column of §56 applies. In the model the projection of fib_j(𝒞; σ) equals the recipe's cell. No rule says so, and Claim 3.1 of `kernel-without-marks-rules.md` derives a cell between them.
 
-**Points where the text matters.**
+**Points where the text matters** (1–3), **and a condition that may go** (4).
 1. *`cmp` must name a fixed list.* It covers cmp θ of (LIFT) at every row and every k, the legs' comparison cells, and β. It does not cover the lift at k = 0 of (tr-lift), the cell λ_c of (FIB-tr), or the counit ε of a fibration. None of these is invertible in general. The text of §1.1 says "a comparison cell of a former", which is right if read so. I have listed the exclusions in §5 as a wording item, since the rules are held still.
 2. *The lift of a ≡-cell c* is path(lift |c|; lift(c, refl)). Its coercion is joined to lift |c| by path°, and R of it to |c| by cmp. So the agreement that KS §55.3 asked for needs no rule.
 3. *One label, one meaning.* A label `inv`, μ or mix adds entries Inv(…) to a context. By §1 this adds a property and no data. So the label never makes a former depend on a choice.
+4. *The label mix in the motive of (ind)* [unchecked]. (ind) needs ⟦A⟧ to be a family over Σ_b ⟦a ≡ b⟧, so each former in A must act on paths of its parameters. For A(b)\ᵐC(b) := ∀().(e : (A(b), Φ ▸ C(b)) mix(A|Φ)) the label is read once, when the context of cones Φ(W) is computed: it puts the entries Inv(□_e) there. So A\ᵐC is the former ∀().Φ at the context (e, Inv(□_e)), and nothing else in its rules sees the label. That context is built from A, C, W by multimaps, the cotensors A/⟦D¹⟧ and ⟦D¹⟧\W, sq, and ≡. Each acts on paths of A and C, by its own row, and ∀().Φ acts on paths of Φ as for A\C. In a cube J the same holds vertex by vertex and leg by leg, since Φ^J is computed from the entries, and Inv is a property at each vertex. So (Core_J) holds for A\ᵐC with the row of A\C, and the condition is not needed for soundness. In the present kernel the reason for the condition was that a gap mark had no datum to move. Lemma M gives it one, so the condition can go there too, given Lemma M.
 
 ## 4. The gluing
 

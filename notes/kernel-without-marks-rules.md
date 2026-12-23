@@ -118,6 +118,8 @@ Cart is the D-image. In η : 1 ≡ r^♮ ∘ ℓ and in τ the type ≡ is betwe
 
 These types have elements but no ≡ between elements. Two elements are compared through their projections, which are cells. *Why not ≡:* it would need rules that say what a cell between two elements is. Nothing uses it, because each type is a property (`property-certificates.md` §§4.1–4.2).
 
+*In contexts.* An entry of a fibration type, bound contexts included, is about a **variable** declared before it: e : Cocart(p) with p a variable. Every use has this form. An entry at a composite term would not be the image of a marked variable, and Theorem 5.1 would fail to commute with substitution (C2 of `reviews/kernel-without-marks-conservativity-check-2026-12-23.md`). Terms of type Cocart(t) at any t are allowed, as before.
+
 *(ind) at these types.* A may be a fibration type, so evidence moves along ≡. An entry may be a map p together with an element of Cocart(p). Then (ind) needs the clause of N §1.1: d is given at one element over the base, and the conclusion holds at any element over the end. Moving p alone does not give this, since there is no ≡ between the element that was carried and the given one.
 
 ### 3.2 (FIB-coind)
@@ -191,9 +193,11 @@ Let **(M_e)** be (M) with evidence displayed in every term that depends on it (t
 
 ### 5.2 Between (P) and (M_e)
 
-> **Theorem 5.1 [argued].** Assume:
+> **Theorem 5.1 [argued; checked, `reviews/kernel-without-marks-conservativity-check-2026-12-23.md`].** Assume:
 > - (P) has the `inv` form of (SLOT-coh) as a rule, with labels, and not the wider reading of §4;
 > - no coherence of (M_e) has a destructor t⁻ˡ, t⁻ʳ, λ, ρ in its **type**.
+> - the motive of (ind) has no label mix that depends on the entry (N §1.1), as in (M_e);
+> - entries of fibration types are about variables (§3).
 >
 > Then (P) and (M_e) are conservative over each other for statements that are plain, and for statements that are plain over marks.
 
@@ -226,13 +230,7 @@ Let **(M_e)** be (M) with evidence displayed in every term that depends on it (t
 ### 5.3 Between (P) and (M) as it stands
 
 - **From (P) to (M):** F followed by the map from (M_e) to (M) that forgets displayed evidence where the judgment gives it, and computes projections. Forgetting and computing only identify terms, so typing is preserved. A plain statement proved in (P) is proved in (M).
-- **From (M) to (P):** *open*, for two reasons.
-  1. *t⁻ˡ depends on t only.* If t is `inv` by the judgment, t⁻ˡ does not record why. G has to choose a reason, and the choice can change under a substitution. In g = x₁ ⊗ x₂ with x₂ marked, the reason is x₂. If a marked cell is substituted for x₁ there are two.
-  2. *Projections compute in (M).* A derivation may use that linv(inv(t; s, …)) **is** s.
-
-  *An approach.* For each distinct term t whose inverse occurs in a derivation, take a variable for bi-inverse data of t, in an order in which each depends on earlier ones only. This telescope Θ is contractible, since bi-inverse data is a property (3.1) and each t has some. Translate the derivation over Θ, with t⁻ˡ read from the variable of t. The two problems are then two points of Θ: the reason chosen before a substitution and the one chosen after it, or the supplied s and the projected one. Two points of a contractible telescope are joined, and every term acts along the join. "Settle the kernel mark judgment" proposes the same with a comparison cylinder for each substitution.
-
-  *What is missing.* The type of a translated term is then right only up to such a join, so the translation inserts transports. A substitution into a term that already contains transports has to be compared with the transport of the substituted term, and so on for iterated substitutions. All of these comparisons live over contractible telescopes, so they should exist, but I have no proof that the recursion closes. "Verify the repaired inner interchange proof" is working on this direction. For a plain statement A the translated type is A itself, so a proof would give conservativity in full.
+- **From (M) to (P):** `marks-to-equiv.md`, checked with repairs K1–K5 in `reviews/marks-to-equiv-check-2026-12-23.md`. The difficulty is that t⁻ˡ depends on t only: G has to choose a reason why t is invertible, and the choice can change under a substitution. The idea there is to take a *variable* for the reason of each term used as marked, and to fill in the reasons at the end. This proves the direction for derivations without binders, for reasons under binders that agree, and for one layer of binders. A body that contains an output of a binder at which the reasons disagree is **open**, and is stated there as (H). (H) compares (M) with displayed evidence, and is not specific to ≡.
 
   I know no plain statement that (M) proves and (P) does not.
 
@@ -298,15 +296,16 @@ The kernel gets f : a → b, c : a ≡ b, d : |c| ≡ f. `conj` is a composite o
 
 | Item | Owner |
 |---|---|
-| Independent check of this note, first Theorem 5.1 and §3; and of the repairs in N | to be assigned by the coordinator |
+| Independent check of this note, now §§1–4 and 6 (Theorem 5.1 is checked) | "Find what was smuggled into the kernel" |
 | Second check of N (strength) | "Find what was smuggled into the kernel" |
 | Encode N §1.1 in the syntax of the Rocq kernel, in `rocq/Equiv/` | "Settle the kernel mark judgment", started |
 | N Prop. 4.1 step 3 without (SLOT-coh⊗): written 2026-12-23 | to be read with N §§1.1–1.2 by "Settle the kernel mark judgment" |
 | The step of §55.3 named in §8 | "Prove the whole kernel sound" |
 | the reading of `ind` in the side condition (§4): soundness and canonicity | "Prove the whole kernel sound", with "Settle chapter 8's multimap judgment" |
 | Claim 3.1: check, with `property-certificates.md` §4.1 | "Find what was smuggled into the kernel" |
-| (M) as it stands to (P) (§5.3) | "Verify the repaired inner interchange proof"; this thread checks it |
-| The revised basic rules of N §1.1, first (path) with its witnesses, refl, and \|·\| as a definition | to be assigned by the coordinator |
+| (M) as it stands to (P) (§5.3): checked, repairs K1–K5 to apply; then (H), which the spec change does not wait for | "Verify the repaired inner interchange proof" |
+| (Core) at A\ᵐC, so that the condition on the label mix in motives can go (C1) | "Prove the whole kernel sound"; an argument is in `kernel-without-marks-soundness.md` §3, point 4 |
+| The revised basic rules of N §1.1: checked, hold (`reviews/kernel-without-marks-revised-check-2026-12-23.md`) | done |
 | (ind) with motive ⋆: definable, so no rule and no row (`canonicity-without-marks.md` Prop. 4), to be read | the reader of that note |
 | conversion at two elements of Inv(f) (§6) | "Settle what the surface may identify" |
 | the label of §7.1 in E32 (5) | "Settle the kernel mark judgment" |

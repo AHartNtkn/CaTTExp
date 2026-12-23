@@ -247,7 +247,7 @@ All are read and hold: nesting (`reviews/truth-values-nesting-reading-2026-12-23
 
 **Length, new, unread.** The [common finite stage condition](conjectures/answered/truth-values-from-initial-algebras-length-2026-12-23.md) in Known 4 of the second prompt fails for I = ℕ, starting with the two constants. One Grothendieck topos has an increasing sequence of finite-stage values without a common finite bound even locally. The first stationary stage there is ω₁. At every countable stage, the quotient taking a tuple to its existential join fails to remain a cover on taking the countable power. Varying the model rules out every fixed external well-founded set of stages. Even using the internal W-type of countably branching trees can fail. Its quotient forgetting the stage need not lift sequences (§7). This leaves open the existence of a sufficient index object in each pretopos of the question.
 
-*A follow-up question.* `conjectures/outbox/truth-values-from-initial-algebras-r2.md`. It was rewritten after the five notes of §4d. **Not to be sent before those are read, and the new version too.**
+*A follow-up question.* `conjectures/outbox/truth-values-from-initial-algebras-r2.md`. It was rewritten after the five notes of §4d. These and the new version are read, and it is **ready to send** (`reviews/taylor-and-second-prompt-reading-2026-12-23.md`).
 
 ## 4d. Five more notes on the first prompt
 
@@ -283,13 +283,13 @@ So the lower bounds on length hold also where Bool is null, and "no object given
 
 *For countermodels* point 4 is a warning. A category of sets where D holds does not at once give a model of the kernel. One also needs groupoids over it with countable products, whose sets of components stay in the category. Question 3 of the new prompt asks for this.
 
-*Taylor's well-founded coalgebras* give a formulation without indices: (∗) holds iff one functor has a greatest extensional well-founded coalgebra. His axiom of extensional reflections is derivable for it and not enough (`taylor-coalgebras-and-truth-values.md`, unread).
+*Taylor's well-founded coalgebras* give a formulation without indices: (∗) holds iff one functor has a greatest extensional well-founded coalgebra. His axiom of extensional reflections is derivable for it and not enough (`taylor-coalgebras-and-truth-values.md`, read).
 
 ## 5. Items
 
 | Item | Owner |
 |---|---|
-| ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras-r2.md`, rewritten, being read | this note's author |
+| ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras-r2.md`, read, ready to send | this note's author |
 | A reading of Propositions 5 and 6 (§4a) | done, `reviews/truth-values-limits-reading-2026-12-23.md` |
 | A reading of Theorem 8 (§4a) | an independent reading too, `reviews/truth-values-theorem-8-reading-2026-12-23.md`: holds, with K-1 to K-3 written in. Also done by this note's author, who did not write it: it holds, with all closure properties. In 1 for J, the sequences of the next l and u are literally those of the midpoint, so the first law is not used |
 | A reading of Proposition 9 (§4a) | done, the same |
@@ -300,6 +300,6 @@ So the lower bounds on length hold also where Bool is null, and "no object given
 | The other rules of the kernel for null objects (§4b) | this note's author. Low priority |
 | Readings of the five notes of §4d | done; L-1 to L-4, Q-1 (null quotients) written in; L-2 answered by Proposition 12 |
 | A reading of §4d with Proposition 12 | done, `reviews/truth-values-proposition-12-reading-2026-12-23.md`; P-1 written in |
-| A reading of `taylor-coalgebras-and-truth-values.md`, and of the rewritten second prompt | asked of the coordinator |
+| A reading of `taylor-coalgebras-and-truth-values.md`, and of the rewritten second prompt | done: `reviews/truth-values-proposition-12-reading-2026-12-23.md` and `reviews/taylor-and-second-prompt-reading-2026-12-23.md` |
 | Whether sets of components of countable products of connected groupoids (§4d, 4) give an ω-poset | this note's author |
 | Theorem 1 for (∞,1)-categories | done, §2a |

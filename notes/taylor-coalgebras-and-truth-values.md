@@ -1,6 +1,6 @@
 # Taylor's well-founded coalgebras and the missing truth values (S125-R)
 
-*2026-12-23, written for Anthony's question whether [Paul Taylor's work on ordinals](https://www.paultaylor.eu/ordinals/) helps with 0 ≢ 1 in the reals. Unread: §§2 to 5 have short proofs by hand that nobody else has checked. The background is `truth-values-without-a-universe.md`.*
+*2026-12-23, written for Anthony's question whether [Paul Taylor's work on ordinals](https://www.paultaylor.eu/ordinals/) helps with 0 ≢ 1 in the reals. **Read** (`reviews/taylor-and-second-prompt-reading-2026-12-23.md`): Propositions 1 to 4 hold, and what is said of Taylor's papers agrees with them. The points T-1 to T-5 there are written in. The background is `truth-values-without-a-universe.md`.*
 
 ## 1. Answer
 
@@ -14,7 +14,7 @@
 | The axiom, for a coarser factorisation system | can be made equivalent to the wanted statement, but then his assumption on the functor fails (Proposition 3) |
 | Pataraia's fixed point theorem | needs a poset with all directed joins. A nontrivial one already classifies the ¬¬-stable propositions (Proposition 4) |
 
-What I read: *Transfinite iteration of functors* (9 September 2026), §§1 to 4; *Replacement as an adjoint functor theorem* (19 October 2026), all; *Well founded coalgebras and recursion,* parts of §7; *Ordinals as coalgebras,* the introduction. The first two are drafts, by their own description.
+What I read: *Transfinite iteration of functors* (9 September 2026), §§1 to 4; *Replacement as an adjoint functor theorem* (19 October 2026), all; *Well founded coalgebras and recursion* (13 December 2026), parts of §7; *Ordinals as coalgebras* (26 June 2024), the introduction. By their own description the first is an incomplete draft, the second a discussion document, and the last work in progress.
 
 His setting is an elementary topos, where the wanted poset exists because of Ω. He says himself that versions with polynomial functors in place of powersets "will need to take account of possibly different forms of induction and recursion". So nothing below contradicts him.
 
@@ -40,14 +40,16 @@ Any other list of symbols, with ∀ too, can replace ⋁ here. The coalgebra str
 
 **Proposition 2.** These are equivalent: (a) there is a greatest ensemble; (b) T has an initial algebra; (c) there is a separated pair with ⊥, ⊤ and countable ⋁ that compute truth, which is (∗).
 
+(a) ⟺ (b) is his: a greatest ensemble is the initial algebra, if either exists, and T has an initial algebra iff there is a set of all ensembles (*Well founded coalgebras and recursion,* Theorems 7.9 and 7.22 (f)). What is added here is (c), and that no fixed point theorem is needed.
+
 *Proof.*
 - *(a) ⇒ (c).* If E is an ensemble, so is T(E). It is separated. A subset of T(E) that is closed contains the image of E, since its preimage in E is closed, and so contains every class of a sequence in E. If E is greatest, T(E) embeds in E strictly. So every sequence in E has a join of truth in E.
 - *(c) ⇒ (a), (b).* Let V' be the least subset of the given V that contains ⊥, ⊤ and is closed under ⋁. It is an ensemble. For another ensemble A, the a that have the truth of some v in V' form a closed subset: for a sequence each v_n is unique, so no choice is needed. So A embeds in V'. For an algebra θ : T(X) → X take the least relation G on V' × X that contains (⋁ s, θ[⋁ t]) whenever G(s_n, t_n) for all n, and likewise for ⊥ and ⊤. Related elements have the same truth, so θ[⋁ t] depends only on the truth of ⋁ s, and G is a function on V'. It is the only map of algebras.
 - *(b) ⇒ (c).* By Lambek's lemma the initial algebra X is isomorphic to T(X), so it is separated and closed. ∎
 
-*Where the trees stand.* By Proposition 1 the reflection of the trees is the set of trees modulo truth. It is closed under ⋁ if sequences of classes lift to trees. The converse is false (the finite-fibre model of `reviews/truth-values-sequences-reading-2026-12-23.md`). In the two models read there it is only the first quotient D₁, and in one of them D₁ is not closed. The union of the stages along the trees is a larger ensemble, and by the note on length not always the greatest either.
+*Where the trees stand.* By Proposition 1 the reflection of the trees is the set of trees modulo truth. It is closed under ⋁ if sequences of classes lift to trees. The converse is false (the finite-fibre model of `reviews/truth-values-sequences-reading-2026-12-23.md`). It is always the first quotient D₁: a tree is true iff some finite path in it ends at ⊤, which is a countable ∃ of decidable conditions on the tree. In one of the two models read there D₁ is not closed. The union of the stages along the trees is a larger ensemble, and by the note on length not always the greatest either.
 
-*Where Σ stands.* Every ensemble A has one map v to Σ with: v(a) ≤ z iff (a true implies z = ⊤). It is built along the generation of A. Under (∗) Σ is the greatest ensemble. Without (∗) it is not an ensemble with truth "x = ⊤", or its joins do not compute truth.
+*Where Σ stands.* Every ensemble A has one map v to Σ with: v(a) ≤ z iff (a true implies z = ⊤). It is built along the generation of A. Under (∗) Σ is the greatest ensemble. If its joins compute the truth "x = ⊤", and ⊥ ≠ ⊤, then (∗) holds.
 
 *T may fail to preserve covers.* This does no harm to Proposition 1. It is exactly why the reflection of the trees need not be closed.
 
@@ -61,7 +63,7 @@ His axiom gets its strength from other factorisation systems, where the left cla
 
 *Proof.* Factor a map through the closure of its image, an inductively defined subset. For orthogonality, the q that land in X form a closed subset. If A → T(A) is in M, its image contains every ⋁ of a sequence in A, so A ≅ T(A). The least algebra V' of Proposition 2 is the reflection of ∅. ∎
 
-This is (∗) said again, and not a use of his theory: T does not preserve M, which he requires (Assumption 2.3 (b)). **What is open:** whether an instance that meets his assumptions, for a functor the kernel has, implies (∗). It would have to produce a greatest ensemble from given data.
+This is (∗) said again, and not a use of his theory. He requires that M contains every map ∅ → X (*Transfinite iteration,* Assumption 2.1 (c)), and here ∅ → X is in M only if no element of X has the truth of ⊥ or ⊤. He also requires that T preserves M (Assumption 2.3 (b)), and here it need not: a join of joins is one join only if sequences of classes lift. **What is open:** whether an instance that meets his assumptions, for a functor the kernel has, implies (∗). It would have to produce a greatest ensemble from given data.
 
 *As a rule.* I do not propose one. For T the axiom is either derivable or the wanted statement itself (standard 14).
 
@@ -73,13 +75,13 @@ His theorem composes inflationary monotone maps, and so avoids ordinals. The ker
 
 *Proof.* For a proposition φ let δ(φ) be the join of the directed family consisting of ⊥, and of ⊤ if φ holds. If φ then δ(φ) = ⊤. If δ(φ) = ⊤ then ¬¬φ. So a stable φ holds iff δ(φ) = ⊤. Take the x in P for which "x = ⊤" is stable, modulo having the same truth. ∎
 
-This is a small case of the theorem of de Jong and Escardó on small complete posets. Such a P would give the kernel classical second-order arithmetic through ¬¬. I expect that to be more than the kernel has, but have not proved it. So Pataraia's theorem cannot be applied to an object we can expect to have. Joins of sequences alone are too few for it, as there are more endomaps than sequences.
+This is a small case of the theorem of de Jong and Escardó on small complete posets (arXiv:2102.08812). They also show that Pataraia's lemma itself implies a form of resizing. Such a P would give the kernel classical second-order arithmetic through ¬¬. I expect that to be more than the kernel has, but have not proved it. So Pataraia's theorem cannot be applied to an object we can expect to have. Joins of sequences alone are too few for it, as there are more endomaps than sequences.
 
 *What survives of the idea.* Theorem 3 of `truth-values-without-a-universe.md` already uses it: endomaps are joined by composing them, and this gives a set-level poset from any category with colimits of sequences.
 
 ## 6. A by-product: hereditarily countable sets
 
-Let K(X) be the set of countable subsets of X with a given enumeration forgotten: X^ℕ modulo "same image", plus the empty set. A K-algebra is the same as an algebra for a signature with flat equations, so K has an initial algebra HC. By Lambek's lemma HC ≅ K(HC). So **the kernel has a set of hereditarily countable sets, where two sets are equal iff they have the same elements,** with no universe. This is the settled flat case, seen from his side.
+Let K(X) be the set of countable subsets of X with a given enumeration forgotten: X^ℕ modulo "same image", plus the empty set. A K-algebra is the same as an algebra for a signature with a constant, an operation X^ℕ → X, and the equation op(s) = op(t) for s and t with the same image. "Same image" is a premise, so this is not one of the flat equations of the prompt. It is written with an auxiliary sort N over X^ℕ × X, a proposition generated by N(s, s_n), and premises N(t, s_n) and N(s, t_n) for all n. This is the usual form of the cumulative hierarchy as a higher inductive type. So K has an initial algebra HC. By Lambek's lemma HC ≅ K(HC). So **the kernel has a set of hereditarily countable sets, where two sets are equal iff they have the same elements,** with no universe. No clause for truth is asked of it, so it is outside the question.
 
 It gives canonical codes for the first quotient: the class of a binary sequence d goes to the set {0, d₀, d₁, …}, which depends only on whether d has a 1. So sequences in D₁ do lift to HC, although they do not lift to binary sequences. At the next quotient the same trick fails. A countable set of members of D₁ is not determined by its join, and the set of all members below the join is not countable. So this is a change of the leaves in the lifting criterion, and not a proof.
 
@@ -87,6 +89,6 @@ It gives canonical codes for the first quotient: the class of a binary sequence 
 
 | Item | Owner |
 |---|---|
-| Reading of this note | asked of the coordinator |
+| Reading of this note | done, `reviews/taylor-and-second-prompt-reading-2026-12-23.md` |
 | Whether an instance of his axiom that meets his assumptions gives (∗) (§4) | "List wanted results from the literature"; it is also in question 2 of the second prompt |
 | ¬D and (∗) themselves | S125-R, same owner |

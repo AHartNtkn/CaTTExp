@@ -131,3 +131,356 @@ impl Checker {
         self.checked(t)
     }
 }
+
+/// An element of Inv(t) := (c : a ≡ b, d : |c| ≡ t).
+pub type InvEl = (TmId, TmId);
+
+impl Checker {
+    /// ap_F(refl_x) ≡ refl_{F x}, the computation of ap
+    pub fn eq_ap_refl(&mut self, x: TmId, bty: TyId, f: &mut dyn FnMut(&mut Checker, TmId) -> R<TmId>) -> R<TmId> {
+        let fx = f(self, x)?;
+        let tfx = self.infer(fx)?;
+        let m = self.eq_mot(bty, x, &mut |ck, bt, _| {
+            let fb = f(ck, bt)?;
+            Ok(ck.st.ty(Ty::Eqv(tfx, fx, fb)))
+        })?;
+        let r = self.st.tm(Tm::Refl(fx));
+        let rx = self.st.tm(Tm::Refl(x));
+        let t = self.st.eq_ind(m, true, r, x, rx);
+        self.checked(t)
+    }
+
+    fn inv_check(&mut self, t: TmId, el: InvEl) -> R<InvEl> {
+        let tt = self.infer(t)?;
+        let (b, x, y) = match self.st.tyd(tt).clone() {
+            Ty::Arr(b, x, y) => (b, x, y),
+            _ => return Err("Inv: not an arrow".into()),
+        };
+        let wc = self.st.ty(Ty::Eqv(b, x, y));
+        let tc = self.infer(el.0)?;
+        let ac = self.eqv_abs(el.0)?;
+        let wd = self.st.ty(Ty::Eqv(tt, ac, t));
+        let td = self.infer(el.1)?;
+        if tc != wc || td != wd {
+            return Err(format!("internal: the element of Inv({}) has the wrong type", self.pp(t)));
+        }
+        Ok(el)
+    }
+
+    /// Inv(t ; u) from Inv(t), Inv(u): c ; e, and |c ; e| ≡ |c| ; |e| ≡ t ; |e| ≡ t ; u
+    pub fn inv_comp(&mut self, t: TmId, it: InvEl, u: TmId, iu: InvEl) -> R<InvEl> {
+        let (c, d) = it;
+        let (e, d2) = iu;
+        let ce = self.eq_trans(c, e)?;
+        let s1 = self.abs_trans(c, e)?;
+        let ae = self.eqv_abs(e)?;
+        let s2 = self.eq_ap(d, &mut |ck, x| ck.comp(x, ae))?;
+        let s3 = self.eq_ap(d2, &mut |ck, x| ck.comp(t, x))?;
+        let dd = self.eq_trans(s1, s2)?;
+        let dd = self.eq_trans(dd, s3)?;
+        let tu = self.comp(t, u)?;
+        self.inv_check(tu, (ce, dd))
+    }
+
+    /// Inv(Φ₁(t)) from Inv(t), for an operation Φ₁ on cells t : g → g′ with
+    /// Φ₁(t) : Φ₀(g) → Φ₀(g′) and a coherence 1_{Φ₀ g} ≡ Φ₁(1_g) (a whisker).
+    /// c′ := ap_Φ₀(c), and |ap_Φ₀(k)| ≡ Φ₁(|k|) by ind on k.
+    pub fn inv_functor(
+        &mut self,
+        t: TmId,
+        it: InvEl,
+        f0: &mut dyn FnMut(&mut Checker, TmId) -> R<TmId>,
+        f1: &mut dyn FnMut(&mut Checker, TmId) -> R<TmId>,
+    ) -> R<InvEl> {
+        let (c, d) = it;
+        let (b, g, g2) = self.eqv_parts(c, "Inv")?;
+        let c2 = self.eq_ap(c, f0)?;
+        // the motive: |ap_Φ₀(k)| ≡ Φ₁(|k|)
+        let m = self.eq_mot(b, g, &mut |ck, _, k| {
+            let ap = ck.eq_ap(k, f0)?;
+            let l = ck.eqv_abs(ap)?;
+            let ak = ck.eqv_abs(k)?;
+            let r = f1(ck, ak)?;
+            let tl = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(tl, l, r)))
+        })?;
+        // the base: |ap(refl)| ≡ |refl| ≡ 1 ≡ Φ₁(1) ≡ Φ₁(|refl|)
+        let s0 = self.eq_ap_refl(g, b, f0)?;
+        let s1 = self.eq_ap(s0, &mut |ck, x| ck.eqv_abs(x))?;
+        let fg = f0(self, g)?;
+        let s2 = self.abs_refl(fg)?;
+        let ifg = self.id(fg)?;
+        let ig = self.id(g)?;
+        let f1i = f1(self, ig)?;
+        let s3 = self.eq_coh(ifg, f1i)?;
+        let ar = self.abs_refl(g)?;
+        let ar = self.eq_sym(ar)?;
+        let s4 = self.eq_ap(ar, f1)?;
+        let base = self.eq_trans(s1, s2)?;
+        let base = self.eq_trans(base, s3)?;
+        let base = self.eq_trans(base, s4)?;
+        let l = self.st.eq_ind(m, false, base, g2, c);
+        let l = self.checked(l)?;
+        let s5 = self.eq_ap(d, f1)?;
+        let dd = self.eq_trans(l, s5)?;
+        let ft = f1(self, t)?;
+        self.inv_check(ft, (c2, dd))
+    }
+
+    /// The element of Inv(t) behind an inv mark, for the cases built so far
+    /// (notes/eqv-checker.md §2 item 3). Err names the case that is missing.
+    pub fn inv_ev(&mut self, t: TmId) -> R<InvEl> {
+        if self.st.tms.len() > self.eqv_budget {
+            return Err("over the audit's node budget".into());
+        }
+        let node = self.st.tmd(t).clone();
+        match node {
+            Tm::Var(v) => {
+                if !self.st.vars[v as usize].marks.inv {
+                    return Err("var: not marked inv".into());
+                }
+                if let Some(&el) = self.inv_hyp.get(&v) {
+                    return Ok(el);
+                }
+                let tt = self.infer(t)?;
+                let (b, x, y) = match self.st.tyd(tt).clone() {
+                    Ty::Arr(b, x, y) => (b, x, y),
+                    _ => return Err("var: not an arrow".into()),
+                };
+                let ct = self.st.ty(Ty::Eqv(b, x, y));
+                let name = self.st.vars[v as usize].name.clone();
+                let cv = self.st.fresh_var(&format!("c_{}", name), ct, Marks::default());
+                let c = self.st.var(cv);
+                let ac = self.eqv_abs(c)?;
+                let dt = self.st.ty(Ty::Eqv(tt, ac, t));
+                let dv = self.st.fresh_var(&format!("d_{}", name), dt, Marks::default());
+                let d = self.st.var(dv);
+                self.inv_hyp.insert(v, (c, d));
+                Ok((c, d))
+            }
+            Tm::Coh(h, g) => {
+                let info = self.check_head(h)?;
+                if info.coh_case {
+                    let c = self.st.tm(Tm::Path(t, Wit::Coh, false));
+                    let d = self.st.tm(Tm::Path(t, Wit::Coh, true));
+                    self.infer(c)?;
+                    self.infer(d)?;
+                    return Ok((c, d));
+                }
+                let name = self.st.head_names.get(&h).cloned().unwrap_or_default();
+                let n = g.len();
+                let is = |ck: &Checker, k: &str| ck.canon.get(k) == Some(&h);
+                if ["comp0", "comp1", "comp2", "comp3"].iter().any(|k| is(self, k)) {
+                    let (t1, t2) = (g[n - 3], g[n - 1]);
+                    let i1 = self.inv_ev(t1);
+                    let i2 = self.inv_ev(t2);
+                    return match (i1, i2) {
+                        (Ok(a), Ok(b)) => self.inv_comp(t1, a, t2, b),
+                        (Err(e), _) | (_, Err(e)) => Err(e),
+                    };
+                }
+                if is(self, "whiskL") {
+                    // whiskL(f, α), α : g → h
+                    let (f, al) = (g[2], g[6]);
+                    let ia = self.inv_ev(al)?;
+                    return self.inv_functor(al, ia, &mut |ck, x| ck.comp(f, x), &mut |ck, x| ck.whisk_l(f, x));
+                }
+                if is(self, "whiskR") {
+                    let (al, hh) = (g[4], g[6]);
+                    let ia = self.inv_ev(al)?;
+                    return self.inv_functor(al, ia, &mut |ck, x| ck.comp(x, hh), &mut |ck, x| ck.whisk_r(x, hh));
+                }
+                self.inv_op(t).map_err(|e| format!("op-case head {}: {}", name, e))
+            }
+            _ if self.eqv_cmp_cell_pub(t) => {
+                let c = self.st.tm(Tm::Path(t, Wit::Cmp, false));
+                let d = self.st.tm(Tm::Path(t, Wit::Cmp, true));
+                self.infer(c)?;
+                self.infer(d)?;
+                Ok((c, d))
+            }
+            Tm::Cm(Cmp::Lift, a, _) => {
+                let i = self.inv_ev(a[3])?;
+                let w = Wit::Lift(i.0, i.1);
+                let c = self.st.tm(Tm::Path(t, w, false));
+                let d = self.st.tm(Tm::Path(t, w, true));
+                self.infer(c)?;
+                self.infer(d)?;
+                Ok((c, d))
+            }
+            Tm::Des(..) => Err("an inverse projection (gone: |c⁻¹| replaces it)".into()),
+            Tm::Opq(..) => Err("an opaque head (opq-mark: an opaque definition exports Inv)".into()),
+            Tm::Ev(..) => Err("evidence (gone: terms of type Inv replace it)".into()),
+            _ => Err("another former".into()),
+        }
+    }
+
+    /// Audit hook: called where an inv mark has been found.
+    pub fn eqv_audit_inv(&mut self, t: TmId) {
+        // no audit inside the audit
+        let Some(mut a) = self.eqv_audit.take() else { return };
+        self.eqv_budget = self.st.tms.len() + 200_000;
+        let r = self.inv_ev(t);
+        self.eqv_budget = usize::MAX;
+        let a = &mut a;
+        match r {
+            Ok(_) => a.0 += 1,
+            Err(e) => {
+                a.1 += 1;
+                let key: String = e.chars().take(90).collect();
+                *a.2.entry(key).or_insert(0) += 1;
+            }
+        }
+        self.eqv_audit = Some(std::mem::take(a));
+    }
+}
+
+impl Checker {
+    /// u : P(x) moved along p : x ≡ y to P(y), by ind on p
+    pub fn eq_transport(&mut self, p: TmId, fam: &mut dyn FnMut(&mut Checker, TmId) -> R<TyId>, u: TmId) -> R<TmId> {
+        let (b, x, y) = self.eqv_parts(p, "transport")?;
+        let m = self.eq_mot(b, x, &mut |ck, bt, _| fam(ck, bt))?;
+        let t = self.st.eq_ind(m, false, u, y, p);
+        self.checked(t)
+    }
+
+    fn is_identity(&self, t: TmId) -> bool {
+        match self.st.tmd(t) {
+            Tm::Coh(h, _) => ["id0", "id1", "id2", "id3"].iter().any(|k| self.canon.get(k) == Some(h)),
+            _ => false,
+        }
+    }
+
+    /// (OP-inv) for an operation-case coherence h[σ] whose top cells are
+    /// invertible or identities, by induction on one top cell at a time
+    /// (ind into the telescope Inv, N §1.1). The top cell x : g → g′ taken
+    /// is the last one whose value is not an identity; g′ must occur in no
+    /// other entry. At refl, x is replaced by 1_g and the rest is the same
+    /// procedure; with every top an identity, h[σ] is joined to the
+    /// coherence κ : S → T by a coherence.
+    pub fn inv_op(&mut self, t: TmId) -> R<InvEl> {
+        let (h, sig) = match self.st.tmd(t).clone() {
+            Tm::Coh(h, s) => (h, s),
+            _ => return Err("inv_op: not a coherence".into()),
+        };
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let n = es.len();
+        // locally maximal entries of positive dimension
+        let mut used = vec![false; n];
+        for e in &es {
+            let mut vs = vec![];
+            self.lvls_in_ty(e.ty, &mut vs);
+            for v in vs {
+                if (v as usize) < n {
+                    used[v as usize] = true;
+                }
+            }
+        }
+        // only the top cells of the result's dimension: a lower one is
+        // whiskered, and stays as it is (INV-fac)
+        let dim = self.st.ty_dim(hd.ty);
+        let tops: Vec<usize> = (0..n).filter(|&i| !used[i] && self.st.ty_dim(es[i].ty) == dim).collect();
+        let pick = tops.iter().rev().copied().find(|&i| !self.is_identity(sig[i]));
+        let tt = self.infer(t)?;
+        let (tb, s_, t_) = self.arr_parts(tt, "OP-inv")?;
+        let Some(i) = pick else {
+            // every top an identity: κ : S → T, and κ ≡ h[σ]
+            let k = self.fill(tt)?;
+            let c = self.st.tm(Tm::Path(k, Wit::Coh, false));
+            self.infer(c).map_err(|e| format!("OP-inv base: {}", e))?;
+            let po = self.st.tm(Tm::Path(k, Wit::Coh, true));
+            let kh = self.eq_coh(k, t).map_err(|e| format!("OP-inv base: {}", e))?;
+            let d = self.eq_trans(po, kh)?;
+            let _ = (tb, s_, t_);
+            return self.inv_check(t, (c, d));
+        };
+        let (gs, gt) = match self.st.tyd(es[i].ty).clone() {
+            Ty::Arr(_, a, b) => match (self.st.tmd(a).clone(), self.st.tmd(b).clone()) {
+                (Tm::Lvl(a), Tm::Lvl(b)) => (a as usize, b as usize),
+                _ => return Err("OP-inv: a top cell with a non-variable boundary".into()),
+            },
+            _ => return Err("OP-inv: a top cell that is not an arrow".into()),
+        };
+        for (j, e) in es.iter().enumerate() {
+            if j == i {
+                continue;
+            }
+            let mut vs = vec![];
+            self.lvls_in_ty(e.ty, &mut vs);
+            if vs.contains(&(gt as u32)) {
+                return Err(format!("OP-inv: the target of top cell {} occurs in entry {} (telescope ind not built)", i, j));
+            }
+        }
+        let (cx, dx) = self.inv_ev(sig[i])?;
+        let g = sig[gs];
+        let bty = self.infer(g)?;
+        let sig0 = sig.clone();
+        let mut hb = move |ck: &mut Checker, b: TmId, al: TmId| -> R<TmId> {
+            let mut s = sig0.clone();
+            s[gt] = b;
+            s[i] = al;
+            let r = ck.st.tm(Tm::Coh(h, s));
+            ck.infer(r)?;
+            Ok(r)
+        };
+        // the base at (g, refl_g), from Inv(h[σ; g′ ↦ g, x ↦ 1_g])
+        let ig = self.id(g)?;
+        let t0 = hb(self, g, ig)?;
+        let (c0, d0) = self.inv_ev(t0)?;
+        let ar = self.abs_refl(g)?;
+        let ar = self.eq_sym(ar)?;
+        let s1 = self.eq_ap(ar, &mut |ck, a| hb(ck, g, a))?;
+        let d2 = self.eq_trans(d0, s1)?;
+        // A₁(b, k) := S ≡ T(b)
+        let mut a1 = |ck: &mut Checker, b: TmId, k: TmId| -> R<TyId> {
+            let ak = ck.eqv_abs(k)?;
+            let hk = hb(ck, b, ak)?;
+            let th = ck.infer(hk)?;
+            let (bb, s, u) = ck.arr_parts(th, "OP-inv")?;
+            Ok(ck.st.ty(Ty::Eqv(bb, s, u)))
+        };
+        let m1 = self.eq_mot(bty, g, &mut a1)?;
+        let x1 = self.st.eq_ind(m1, false, c0, sig[gt], cx);
+        let x1 = self.checked(x1)?;
+        // A₂(b, k) := |ind(A₁; c₀; b, k)| ≡ h[σ; g′ ↦ b, x ↦ |k|]
+        let mut a2 = |ck: &mut Checker, b: TmId, k: TmId| -> R<TyId> {
+            let i1 = ck.st.eq_ind(m1, false, c0, b, k);
+            let l = ck.eqv_abs(i1)?;
+            let ak = ck.eqv_abs(k)?;
+            let r = hb(ck, b, ak)?;
+            let tl = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(tl, l, r)))
+        };
+        let m2 = self.eq_mot(bty, g, &mut a2)?;
+        // its base: d2 moved along comp(A₁; c₀)⁻¹
+        let rg = self.st.tm(Tm::Refl(g));
+        let cm = self.st.eq_ind(m1, true, c0, g, rg);
+        let cm = self.checked(cm)?;
+        let cm = self.eq_sym(cm)?;
+        let arg = self.eqv_abs(rg)?;
+        let target = hb(self, g, arg)?;
+        let e = self.eq_transport(cm, &mut |ck, a| {
+            let l = ck.eqv_abs(a)?;
+            let tl = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(tl, l, target)))
+        }, d2)?;
+        let x2 = self.st.eq_ind(m2, false, e, sig[gt], cx);
+        let x2 = self.checked(x2)?;
+        // move x along d_x : |c_x| ≡ σ(x)
+        let gtv = sig[gt];
+        let s2 = self.eq_ap(dx, &mut |ck, a| hb(ck, gtv, a))?;
+        let d = self.eq_trans(x2, s2)?;
+        self.inv_check(t, (x1, d))
+    }
+
+    fn lvls_in_ty(&mut self, t: TyId, out: &mut Vec<u32>) {
+        let mut memo = std::collections::HashMap::new();
+        self.st.map_ty(t, 0, &mut |_, n, _| {
+            if let Tm::Lvl(v) = n {
+                out.push(*v);
+            }
+            None
+        }, &mut memo);
+    }
+}

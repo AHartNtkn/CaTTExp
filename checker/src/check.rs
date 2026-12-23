@@ -54,6 +54,14 @@ pub struct Checker {
     pub mark_memo: HashMap<(TmId, MK), bool>,
     /// some ι of a Full/Sub object was inferred (enables the FULL/SUB-mark hooks)
     pub cm_used: bool,
+    /// S101: the entries c_x, d_x of Inv(x) for a hypothesis x marked inv
+    /// (three entries, rules note §1), made on first use
+    pub inv_hyp: HashMap<VarId, (TmId, TmId)>,
+    /// S101 audit: a node budget per audited mark
+    pub eqv_budget: usize,
+    /// S101 audit (`--eqv-audit`): each inv mark found is also built as an
+    /// element of Inv(t); (built, not built) and the first reasons
+    pub eqv_audit: Option<(u64, u64, HashMap<String, u64>)>,
     pub obj_memo: HashMap<TmId, Marks>,
     pub brep_gens: HashMap<BrepId, Vec<VarId>>,
     /// the proposed clause (LAM-inv), ledger S67(a)
@@ -109,6 +117,9 @@ impl Checker {
             ty_memo: HashMap::new(),
             mark_memo: HashMap::new(),
             cm_used: false,
+            inv_hyp: HashMap::new(),
+            eqv_budget: usize::MAX,
+            eqv_audit: None,
             obj_memo: HashMap::new(),
             brep_gens: HashMap::new(),
             lam_inv: true,
@@ -388,7 +399,7 @@ impl Checker {
         Ok(self.st.tm(Tm::Coh(hd, vec![x, y, f, z, g, w, h])))
     }
 
-    fn arr_parts(&self, t: TyId, what: &str) -> R<(TyId, TmId, TmId)> {
+    pub(crate) fn arr_parts(&self, t: TyId, what: &str) -> R<(TyId, TmId, TmId)> {
         match self.st.tyd(t) {
             Ty::Multi(..) => Err(format!("{}: expected an arrow type, got a multimap type", what)),
             Ty::Arr(a, s, u) => Ok((*a, *s, *u)),
@@ -1598,6 +1609,9 @@ impl Checker {
     }
 
     /// Is `t` a comparison cell (β, η, ε, cone, the descent square, …)?
+    pub fn eqv_cmp_cell_pub(&self, t: TmId) -> bool {
+        self.eqv_cmp_cell(t)
+    }
     fn eqv_cmp_cell(&self, t: TmId) -> bool {
         matches!(
             self.st.tmd(t),
@@ -4050,6 +4064,9 @@ impl Checker {
             };
         }
         self.mark_memo.insert((t, k), r);
+        if r && k == MK::Inv && self.eqv_audit.is_some() {
+            self.eqv_audit_inv(t);
+        }
         Ok(r)
     }
 

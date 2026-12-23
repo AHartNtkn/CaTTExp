@@ -64,6 +64,9 @@ fn real_main() -> i32 {
         el.section_all = args.iter().any(|a| a == "--section-all");
         el.ck.raw_print = args.iter().any(|a| a == "--raw-print");
         el.goals = args.iter().any(|a| a == "--goals");
+        if args.iter().any(|a| a == "--eqv-audit") {
+            el.ck.eqv_audit = Some((0, 0, Default::default()));
+        }
         el.rw_sweep = args.iter().any(|a| a == "--rw-sweep");
         el.unfold_opaque = args.iter().any(|a| a == "--unfold-opaque");
         el.opaque_all = args.iter().any(|a| a == "--opaque-all");
@@ -184,6 +187,14 @@ fn real_main() -> i32 {
             }
             if !r.msg.is_empty() && (!r.ok || r.expect_fail) {
                 println!("    └ {}", r.msg);
+            }
+        }
+        if let Some((ok, no, why)) = &el.ck.eqv_audit {
+            println!("eqv-audit: {} inv marks built as elements of Inv(t), {} not", ok, no);
+            let mut w: Vec<_> = why.iter().collect();
+            w.sort_by(|a, b| b.1.cmp(a.1));
+            for (k, n) in w.iter().take(8) {
+                println!("    └ {} × {}", n, k);
             }
         }
         println!(

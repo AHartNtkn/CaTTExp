@@ -1,6 +1,8 @@
 (* (shape) with inputs beside the shape: the first of the sheet's two lines for
    inputs beside the carrier (spec/kernel-summary.md §6, "Inputs beside the
-   carrier"), at k = 0 and k = 1.
+   carrier"), at every k. The examples check k = 0, 1, 2; at k ≥ 3 the free
+   object ⟦Dᵏ⟧ has a cell of dimension k + 1 ≥ 4, which Structures.v's
+   fragment does not form yet, so those rows have no well-formed instance.
 
      (lift)     α a k-cell between multimaps (X⃗, Y⃗ ▸ A)
                                      ⟹  [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A),   [α]|_{Dᵏ} ≡ α
@@ -10,14 +12,17 @@
      (unit-β)                       ⟹  p⦃[α], the cells of (lift)⦄ ≡ p
 
    ⟦Dᵏ⟧ is the free object of Core/MultimapStructures.v, the first structure of
-   (X; a : ( ▸ X)) at k = 0 and of (X; a, b : ( ▸ X); g : a → b) at k = 1, a
-   closed term. f|_{Dᵏ} is read cell by cell:
-     - at a point a of Dᵏ, f ∘ ⟪X⃗, a, Y⃗⟫, the coherence over the planar tree
-       with the two vertices f and a (Core/PlanarTree.v);
-     - at the cell g : a → b (k = 1), the coherence over the tree with the
-       vertex f and the cell g at the vertex below it, f ∘ ⟪X⃗, a, Y⃗⟫ →
-       f ∘ ⟪X⃗, b, Y⃗⟫, moved along the cells at a and b by one coherence (mv of
-       Core/Structures.v).
+   the globe of dimension k placed in ( ▸ X): s₀, t₀ : ( ▸ X), s_i, t_i :
+   s_{i−1} → t_{i−1} for i < k, and the top cell; a closed term. f|_{Dᵏ} is
+   read cell by cell:
+     - at a point p of Dᵏ, f ∘ ⟪X⃗, p, Y⃗⟫, the coherence over the planar tree
+       with the two vertices f and p (Core/PlanarTree.v);
+     - at a cell c of dimension j ≥ 1, the coherence over the tree with the
+       vertex f and the globe of c at the vertex below it (PlanarTree.v's
+       vertex_case), between the restrictions at the two ends of c, moved
+       along the cells κ at the boundary of c by one coherence [move j], over
+       x, y and, at each level i < j, p_i, p′_i, MV_i(p_i) ≡ p′_i and the same
+       for q. At j = 1 that is mv of Core/Structures.v.
    So κ has one cell for each cell of Dᵏ. (unit) has the form of (coh′): the
    generic (f, κ) is contracted to ([α], the cells of (lift)), and C is any
    type over them, as the sheet has it (no condition on C).
@@ -26,10 +31,10 @@
    (unit-β), whose index carries C (d_ty C d_nil), as a coherence carries
    its type.
 
-   Not here yet: k ≥ 2; α of type ≡ at k = 1 (only u → v); gaps, so the
+   Not here yet: k ≥ 3 (above); α and its boundary of type ≡ (only →); gaps, so the
    sheet's "in the gap after X⃗" is not read (Core has no gaps); the second
    line (a cone of operations on a list); and naturality under definitions.
-   The examples check (unit) and (unit-β) at k = 1 only. *)
+   The examples check (unit) and (unit-β) at k = 0, 1, 2. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Multimap Core.StructureNames Core.Structures.
 Import ListNotations.

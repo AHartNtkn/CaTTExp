@@ -1,6 +1,6 @@
 # Canonicity for the kernel without marks
 
-*2026-12-23, ledger S101. By "Find unbiased rules for the kernel". Object: the rules of `kernel-without-marks.md` (**N**) §1.1–1.2 as revised, and `kernel-without-marks-rules.md` (**R**) §3. This continues `kernel-soundness.md` §55.3, which sketches the argument for the earlier form of the rules. Argument level, **unchecked**. It is relative to what the present canonicity proof is relative to (§7).*
+*2026-12-23, ledger S101. By "Find unbiased rules for the kernel". Object: the rules of `kernel-without-marks.md` (**N**) §1.1–1.2 as revised, and `kernel-without-marks-rules.md` (**R**) §3. This continues `kernel-soundness.md` §55.3, which sketches the argument for the earlier form of the rules. Argument level. **Checked 2026-12-23** (`reviews/canonicity-without-marks-check-2026-12-23.md`): it stands. The points of that check are applied below. It is relative to what the present canonicity proof is relative to (§7).*
 
 ## 0. Result
 
@@ -43,6 +43,10 @@ So Part I applies as it stands and gives the presentation E_D: its cells at give
 - *Surjective on components.* A cell s of D has (c, d) : Inv(s), so |c| ≡ s.
 - *On paths.* Inv(s) is a property (N 3.2). So |·| has fibres that are properties, and c ≡ c′ → |c| ≡ |c′| is an equivalence (N 3.3 and the same argument one level up). A path from |c| to |c′| is, by the first step one dimension up, a term of |c| ≡ |c′|. ∎
 
+*As a statement about spaces.* The levelwise statements are about one map: Φ₀ := id, Φ_{k+1}(e) := |ap_{Φ_k}(e)|. It is globular by construction, and ap and |·| respect refl and composition up to ≡, by (ind). So Φ is a map of ∞-groupoids from the terms of t ≡ u (§4.2) to the paths of E_D. By the proof above it is an isomorphism on all homotopy groups at all base points, hence an equivalence.
+
+*Saturation.* The equivalences of E_D are exactly the cells of D. Let t be an equivalence of E_D. An equivalence in the inductive sense has a well-founded witness: an inverse g and 2-cells α, β that are equivalences at an earlier stage. All of these are represented by terms. By induction α and β are in D, so they come from ≡-cells. Then (path) at `data` puts t in D.
+
 This is where the rule (path) is needed for canonicity. Without `data`, D would not be saturated, and there would be paths in E_D that no term names.
 
 *At objects* the lemma reads the same, with A = ⋆ and N 3.4 for maps. *At t ≡ u over a type ≡* there are no directed cells, and the lemma is not needed: iterated paths are iterated terms by definition.
@@ -69,14 +73,16 @@ A glued object is a triple (S, X, s : S → GX). A glued cell t is a term t° wi
 
 > **Lemma 2.** Let t be a glued cell from a to b, and (c°, d°) : Inv(t°) a syntactic element. The space of glued elements of Inv(t) over (c°, d°) is contractible if t′ is an equivalence of S (over the equivalence t°), and empty otherwise.
 
-*Proof.* Glued Inv(t) is the fibre over t of the map from paths to cells, in the glued space of cells from a to b. Homs of the gluing are pullbacks of complete ∞-categories, so they are complete, and that map is the inclusion of the equivalences. So the fibre is contractible or empty. The same holds in the syntax by Lemma 1. A map between contractible spaces has contractible fibres. An equivalence of the gluing is an equivalence in both components, since inverse data are formed by limits. ∎
+*Proof.* Glued Inv(t) is the fibre over t of the map from paths to cells, in the glued space of cells from a to b. Homs of the gluing are pullbacks of complete ∞-categories, so they are complete, and that map is the inclusion of the equivalences. So the fibre is contractible or empty. The same holds in the syntax by Lemma 1. A map between contractible spaces has contractible fibres.
+
+It remains that t is an equivalence of the gluing iff t° ∈ D and t′ is an equivalence. (⇒) The projections preserve equivalences. (⇐) The core is a right adjoint, so it preserves the pullbacks that form the homs of the gluing. So two invertible components, with the identification between them, give an invertible cell. ∎
 
 So for each witness w, one thing has to be shown: **the displayed cell t′ is an equivalence.** Then path(t; w) and path°(t; w) are interpreted together, by the point of the fibre over (path(t°; w), path°(t°; w)). No choice is involved beyond a contractible one, and Lemma S makes it strict.
 
 | Witness | Why t′ is an equivalence | Present row |
 |---|---|---|
-| `coh` | in the displayed object, as in any model, a coherence of the coherence case is sent to an equivalence, because its two sides have the same value in the pasting shape, whose spaces of cells are sets | P1 of `theorem-r-proof.md` |
-| `cmp` | it is the comparison of a universal property, solved upstairs over the syntactic one | P2, P3, P8, P9; the row of each former |
+| `coh` | in the displayed object, as in any model, a coherence of the coherence case is sent to an equivalence, because its two sides have the same value in the pasting shape, whose spaces of cells are sets | P1 of `theorem-r-proof.md`. At a (SLOT-coh) head: `kernel-soundness.md` §57, which rests on (Syn-Pair) clause 1 |
+| `cmp` | it is a comparison that the universal property states to be an equivalence, under that property's premises, solved upstairs over the syntactic one. Not covered: the units and counits of (CF-1), the arrow of (tr-lift) at k = 0, λ_c of (FIB-tr), lax legs (`reviews/kernel-without-marks-soundness-read-2026-12-23.md` §2) | P2, P3, P8, P9; the row of each former |
 | `lift(i)` | the restriction functor of the row is fully faithful upstairs over the syntactic one, so it reflects equivalences. θ′ is one, by the value of i | (LIFT-inv) |
 | `data(s, s′; l, r)` | the values of l and r are paths, so t′ has a left and a right inverse up to paths | bi-inverse lemma, `kernel-soundness.md` §38.7 |
 | `const` | an equivalence of tensors, or the square of a constant map | (A1), (C1′), (CONN) |
@@ -157,7 +163,7 @@ The value of fib_j(𝒞; σ) is this property, over the term itself. The conditi
 ## 6. The other formers
 
 - **FULL.** Π(x) is a list of Inv(cᵢ(x)) and fibration types. The test at a displayed point z over q is that Π has a glued element at z over pr(q). By Lemma 2 and clause (Q) this is a property, and it is invariant under paths by §4. So the displayed Full is a union of components, as now. pr(q) is the point of the contractible fibre. In a diagram the test is over j/J, as now (P8).
-- **Entries of type ≡ in signatures, (CELL≡).** A displayed algebra carries a path between two displayed maps S′ → T′. This is a limit condition on the target, like a cell, so Lemma P applies. β♭ and r° are paths over the syntactic ones, from initiality.
+- **Marked entries in signatures.** The rules have no entry of type ≡ (PR 2650). An entry is an arrow with a label `inv`, `ps` or `mix`, and the bound context is computed to contain the entries of Inv. So this is the present row for marked entries. A displayed algebra satisfies the condition on the displayed cell, and by Lemma 2 the Inv-entries then have a contractible space of values.
 - **Labels** in μ, on A\ᵐC, and on planar contexts say where Inv-data are present. The displayed cones and labellings carry the values of these data.
 - **The reading of ind in the side condition of (coh)** (R §4, not adopted). Upstairs nothing changes. Contract the ≡-entries of Δ, and the filler is then P1's over a shape whose spaces of cells are sets. So this choice does not depend on canonicity, only on the soundness of the reading.
 
@@ -169,7 +175,7 @@ The value of fib_j(𝒞; σ) is this property, over the term itself. The conditi
 
 *Proof.* The free shape is interpreted by the triple (P, ⟦Θ⟧, e_P), where P is the pasting shape.
 1. As in the present proof. The joining path in E_D is a term by Lemma 1.
-2. The value of c is a path c′ in P between the charts of w and w′, over γ(c). P is gaunt, so its spaces of cells are sets. So the charts are equal and c′ is constant. The charts are the strict values. A term and its strict value have the same support, which is a pasting context, so the side condition of the coherence case holds and κ exists. path(κ; coh)[η] has a value over γ of itself, and it is constant too. So γ(c) and γ(path(κ; coh)[η]) are images of one path of P, and they are joined at fixed ends. By Lemma 1 they are joined by a term. ∎
+2. The value of c is a path c′ in P between the charts of w and w′, over γ(c). P is gaunt, so its spaces of cells are sets. So the charts are equal and c′ is constant. The charts are the strict values. A term and its strict value have the same support, which is a pasting context, so the side condition of the coherence case holds and κ exists. path(κ; coh)[η] has a value over γ of itself, and it is constant too. So γ(c) and γ(path(κ; coh)[η]) are images of one path of P, and they are joined at fixed ends. By Lemma 1 they are joined by a term. (In other words, e_P sends a constant path of P to refl.) ∎
 
 For w, w′ objects, w = w′ and c ≡ refl. **So in ⟦Θ⟧ the kernel proves nothing invertible beyond the coherences.** Every other closed c : a ≡ b is joined to path(|c|; data(…)) with data from (ind) (§55.3).
 
@@ -199,17 +205,17 @@ In the present proof the comparison s : S → GX of a glued object is a *right* 
 | INIT | the initial algebra for displayed sources and targets in the slice C/G(M₀). The slice is presentable, and S′ is the plain functor |
 | descent (Part III §2) | the displayed base is the colimit S₀ itself. Over S₀ the data are already "exactly a strong arrow into the restriction of P". The step that extends them along the left map S₀ → S is not needed, nor is the condition on the fibre maps d_z. Pseudo universality is the ordinary one over S₀ |
 | (LOC-fib) (Part III §3) | the fibrewise localization in C with its map to the syntactic one. The factorization step goes |
+| the displayed part of a (SLOT-coh) head (`kernel-soundness.md` §57 step 5), a lift of ω along s | no lift. Keep the displayed cell d(p_A)′ and paste G(ω) into the comparison square. ω is invertible, so the square stays invertible |
 | the fibration structures | §5: finite levels |
 
 What Part III §1 does on the syntactic side is unchanged. ∎
 
 By `kernel-soundness.md` §53.2 the present kernel has no tower source of `inv` either. So the same simplification should hold for it, if (FIB-coind) is read as in §5 and not through the tower test. This also makes the pair structure on the gluing the standard one in §57.1 (W3), but (Syn-Pair) clause 1 is still needed.
 
-## 8. What a check should read first
+## 8. After the check
 
-1. Lemma 1 as a statement about **spaces**. The proof is level by level. It uses that the ∞-groupoid of closed terms from the path category and the one from Part I are the same, naturally in the type. Both are built from the same globular sets of terms, but I have not written the comparison.
-2. Proposition 3: van den Berg's theorem assumes that contexts can be handled by the length of their display maps. The fibration types with trivial identity types, and multimap types, are not in the paper.
-3. §5, the induction on n across the stages, for a certificate with ∀-clauses.
-4. §4.3 at path: that the witness may be forgotten also when it contains bound variables.
-5. Lemma 2 at multimap types and at A = ⋆.
-6. Proposition 6, first the rows for INIT and descent.
+Closed: Lemma 1 for spaces, the direction (⇐) of Lemma 2, saturation, the missing row of Proposition 6. The theorem number in §4.2 was compared with the text of the paper.
+
+Left:
+1. Proposition 3 at the fibration types (with trivial identity types) and at multimap types, which are not in van den Berg's paper.
+2. A motive that mentions the label `mix` through A\ᵐC (I1′ of `reviews/ind-without-marks-check-2026-12-23.md`). The label selects, among cones, those with the entries of Inv(□_e). This condition is invariant under paths, so A(b)\ᵐC(b) is a family over the path space as in step 2 of §4.1. [argued, new]

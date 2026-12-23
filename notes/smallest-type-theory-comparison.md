@@ -8,7 +8,7 @@
 2. **⋆ is a universe in it** (§2). The type of all small spaces can be written down, with a univalence rule. So the design as a whole is excluded by "no universes", although it meets the wording of the prompt.
 3. **Canonicity is false for its rules as written.** I found this independently of the check, by the same example. The repair is our (nat-β).
 4. **One proof step shortens our own proofs now.** Full faithfulness tested on objects follows from (cells) and gluing over groupoids. Our proof used directed gluing, both variances and, for commas, the lax square (§3.1).
-5. **One idea could make our kernel smaller:** take the object of the fibres of given families as the rule, and derive gluing. It can be stated without ⋆ as a type. It reaches the results over groupoids that I tried. For directed bases I don't have it (§3.2).
+5. **One idea looked as if it could replace both gluing rules, and it can't** (§3.2): take the object of the fibres of given families as the rule. It needs no universe, but it does not determine families over a directed cell without a further assumption, and (img) would stay as well. Working on it gave something else: **half of (universal) follows from the rule for last structures** (`universality-from-last-structures.md`, unread).
 6. The other two candidates give nothing smaller (§§3.3, 3.4). Several of our rules turn up again in the answer, found independently (§4).
 
 **The first reading of the answer** (dependent types of small spaces beside rules for Cat_ω, no claim of minimality, canonicity resting on two unproved hypotheses) **is right, with one correction.** The two hypotheses are not just unproved: they can't both hold. Of the 24 rows in its table of deletion arguments, 13 are marked "estimate".
@@ -28,7 +28,7 @@
 | Truncations and k-cores | Tⁿ; Kᵏ; and that the right globe cotensor of an n-category is an n-category | 3 | instances of first and last structures; the third is derived | 0 |
 | ⊗ against × | inverting the mixed cells, with the family b_rs of maps D(r+s) → D(r) ⊗ D(s); the converse | 2 | (prod) | 1 |
 | Cells detect equivalences | constant probes S ≃ M(D(r), iS); detection | 2 | (cells) | 1 |
-| Directed families and gluing | Fam with restriction and evaluation; Fam over a space; Edge; the action on homs with its laws; full image in C; full image of a list of fibres | 6 | (DESC); (DESC-maps); (img). The first two are read at → and ≡ and at two variances | 3 |
+| Directed families and gluing | Fam with restriction and evaluation; Fam over a space; Edge; the action on homs with its laws; full image in C; full image of a list of fibres | 6 | (universal); (effective); (img). The first two are read at → and ≡ and at two variances | 3 |
 | Kan extension of families | existence; the value on a representable | 2 | derived | 0 |
 | Homs of an arrow object | the square rule R, with its pasting laws | 1 | not on the sheet as a rule. Its derivation is being looked at (the check, §8) | 0 |
 | Reversal | Aᵒ on objects, maps and globes | 1 | the sign v in descent. Opposites of categories are derived | 0 |
@@ -37,7 +37,7 @@
 
 **What our own table hides**, by the same standard:
 - A signature has two classes of expressions, covariant and linear, and `grpd_k` is allowed on the carrier of a last structure as an exception. These are conditions of one rule, but they are clauses.
-- (DESC) and (DESC-maps) are eight statements: two operations, two types of cell, two variances.
+- (universal) and (effective), which give (DESC) and (DESC-maps), are eight statements: two comparisons, two types of cell, two variances. (universal) at ≡ is derivable (§3.2), which leaves six.
 - Every use of a directed family rests on the telescope Fib(X), seven entries with a law. It was short of a term until the clause of S113. The answer has no such telescope. Its families are a judgment, and it never needs a comma to be a fibration.
 
 **Where the answer breaks the conditions of the question.**
@@ -72,7 +72,7 @@ In the same way F : Fam(A) is a term that ranges over functors A → Cat_ω. Our
 | Idea | Universe-free? | No list of cases? | No definitional equality? | Verdict |
 |---|---|---|---|---|
 | An equivalence tested on objects and on homs between objects, from (cells) (§3.1) | yes | yes | yes | **use it now:** a shorter proof, no new rule |
-| The object of the fibres as the rule, gluing derived (§3.2) | **yes,** stated for given families over groupoids. In the answer it goes through Fam and S → ⋆ | yes | yes | **work it out** |
+| The object of the fibres as the rule, gluing derived (§3.2) | **yes,** stated for given families over groupoids. In the answer it goes through Fam and S → ⋆ | yes | yes | **no** (the directed case, §3.2). It led to a proof of (universal) at ≡ |
 | Descent for maps by putting both diagrams in one image (§3.2) | yes, once the image exists | yes | yes | right, for pseudo maps. Part of the previous row |
 | First and last structures from sequences (§3.3) | **no** as written: it iterates objects and arrows in ⋆ | no | yes | not a replacement |
 | Naturality read off spans (§3.4) | yes | yes | yes | it is our proof of soundness, not a smaller rule |
@@ -80,7 +80,9 @@ In the same way F : Fam(A) is a term that ranges over functors A → Cat_ω. Our
 | Reversal as an operation on objects | yes | yes | yes | larger: six clauses in place of a sign |
 | Truncations and k-cores as rows | yes | no | yes | larger: ours are instances |
 
-### 3.1 Full faithfulness tested on objects, without directed gluing [new, unread]
+### 3.1 Full faithfulness tested on objects, without directed gluing [read]
+
+*Read (`reviews/full-faithfulness-on-objects-check-2026-12-23.md`): it holds. The argument for step 2 is written out there.*
 
 The answer derives W5 by applying detection to homs over pairs of *objects*. The same argument works for us.
 
@@ -123,12 +125,18 @@ In words: *given objects can be made the objects of one ω-category, with functo
 2. *ΩS¹ ≃ ℤ.* Take the fibre ℤ. The shift is an invertible arrow of B, so by (eqv) a cell of type ≡. Recursion gives S¹ → B, and the comma from ∗ is the cover. The inverse map is a section, over the groupoid S¹, of the family of functions from the cover to the paths, given by recursion on S¹.
 3. *Gluing of families that are given as maps into B,* and of the pseudo maps between them: Hom in [S, B] is the pullback of the homs in [B₁, B] and [B₂, B] over [A, B], since – × I preserves the pushout S. This is "both diagrams in one image".
 
-**What stands in the way.**
-1. *Families over a directed base.* A fibration over X that is not given as a map X → B must first be classified. Our proof of that is Theorem 2 of `directed-classifier.md`. It uses full faithfulness on objects, now perhaps free of descent (§3.1), and that the entries are fibrations. For representables a ↓ C the answer *assumes* the result (row K). This suggests that (fibres) alone does not reach Yoneda and Kan extension over directed bases.
-2. *Lax cells between maps of families.* (DESC-maps) covers them, and (fibres) sees pseudo cells only. The wanted results ask for pseudo ones. Whether a proof of ours uses the lax ones has to be checked.
-3. *Descent at →* says what families over A ⊗ I are, by arbitrary maps over A. (fibres) gives this for A a point only.
+**The directed case decides it, against the rule.** The question is whether a fibration E → X over a directed X, with fibres among the given ones, comes from a map X → B.
+1. *What works.* Let Cl be the universal object of triples (x in X, y in B, E_x ≃ the fibre at y). By §3.1 it is enough that Cl → X is fully faithful on objects. For *arrows* of X this asks that a fibration over W ⊗ I, W a groupoid, is determined by its ends E₀, E₁ and its transport t. That can be shown without descent. The fibration is the last X over W × I with a map a : X₀ → E₀, a map b : X → E₁ over W and t ∘ a ≡ b on X₀, where X₀ is the part of X over 0. This is a limit and not a gluing, and it can be compared with E by §3.1 [sketch].
+2. *Where it stops.* For the *2-cells* of X the base is a suspension ΣY with Y directed. One needs
 
-**What it would save.** If 1 can be done, one operation without variance, without the choice of → or ≡ and without Fib in its statement replaces (DESC) and (DESC-maps). If it can't, it could still be a better form of the part over groupoids, but then it would stand *beside* a directed rule, and the kernel would not get smaller. So the step to take first is 1, and I recommend no change of the sheet before it.
+   > **(susp)** a fibration over ΣY with fibres F and F′ is a map Y → Fun(F, F′).
+
+   The limit of step 1 is wrong here. Along an arrow u of Y the transport of the ends commutes with t only up to a directed cell, and that limit has the arrows u_!(t e) → y where E has t(u_! e) → y. The colimit form, with E₀ ⊗ I, is right, and that it is E is (universal) at →.
+3. So (fibres) would need (susp) beside it, which is a case of (universal) at →. I have no derivation of (susp) from (fibres), and no model that separates them. In the answer this never shows, since there a family *is* a map into B by the rule: row F assumes the classification for every base, and row K assumes it for representables.
+
+**Verdict.** The rule is worth having only if both descent rules and (img) go. (img) stays, since (fibres) says nothing about the objects of a full image in a given L. And of descent, (universal) at → would stay at least in the case (susp). So I recommend against it. It remains a theorem of our kernel (`directed-classifier.md`), where it is useful.
+
+**What came out of it.** Descent is now stated as (universal) and (effective). The answer computes maps out of a glued family by putting functions into one object over the base. Done with our last structures, this proves (universal) at ≡: `universality-from-last-structures.md`. So the sheet can drop that case.
 
 **"One operation for a list of objects of C and for a list of fibres."** In the answer this is one name for two rules. Membership is tested differently, and full faithfulness is a separate clause for each target. For us the first is Img, which exists already as a first structure, with (img). The second is (fibres). They have the same sentence, "the full image has the given objects and all arrows", but one speaks of arrows of C and the other of functors, which are not the arrows of any object. So they stay two.
 
@@ -164,7 +172,8 @@ The last row bears on S113. The answer had a free choice of rules and still need
 | | Item | Owner |
 |---|---|---|
 | (a) | A reading of §3.1, step 2 first. Then go through the rows of `wanted-results.md` that cite Corollary 2 and update what they need | reading: "Check the strict inner interchange proof", which has W8 and the square rule in hand; rows: "Verify the repaired inner interchange proof" |
-| (b) | (fibres): can fibrations over a directed base be classified from it, above all a ↓ C? If yes, write the replacement of (DESC) and (DESC-maps); if no, a reason | this thread |
-| (c) | Is there a wanted result whose proof uses (DESC-maps) at lax cells? | this thread, with (b) |
+| (b) | A reading of `universality-from-last-structures.md`; then (universal) at ≡ leaves the sheet and chapter 9 | reading requested from the coordinator; sheet: "Make the kernel uniform in CaTT style" |
+
+*Closed:* (fibres) as a rule (§3.2, against). With it goes the question whether a wanted result uses (DESC-maps) at lax cells, which mattered only for that rule.
 
 No follow-up goes to the researchers. The two defects of the answer, the missing law at the identity and the missing laws of b_rs, belong to rules that we would not take over.

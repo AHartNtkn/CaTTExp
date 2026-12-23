@@ -1,6 +1,6 @@
 # Two parts of BREP that the kernel does not need
 
-*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". Argument level, unchecked. Rule names are those of the kernel sheet. The table of all rules is `why-primitive.md`.*
+*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". Argument level. Checked in `reviews/signatures-reduced-check-2026-12-23.md`: §1 holds with the repairs A1 and B1, which are made below. §2 and §3 hold, except that (T-init) with the new entries and the shapes of §3.1 at k ≥ 3 are not checked. Rule names are those of the kernel sheet. The table of all rules is `why-primitive.md`.*
 
 ## 0. Result
 
@@ -19,15 +19,15 @@ Let L be the carriers ∀Δ.X_i, G the generic model on them, and rec_σ : L →
 2. *At the variable model.* In Γ, Δ the triple (X, C, 1_C) is a model of Δ⁺. Let r_X : C′ → C be the leg at it. Then r_X ∘ y_L ≅ 1, so r_X ≅ y_L⁻¹, which is over Γ.
 3. The map y ∘ c : W → Y over Γ, Δ⁺ has a sort as its target. Put d := Λ(y ∘ c) : W → C′. By β at (X, C, 1_C), r_X ∘ d ≅ 1_C ∘ c. So c ≅ y_L⁻¹ ∘ d =: c₀.
 
-For cells use Λ on cells in step 3, and correct the ends by the cells of step 2. The lift of an invertible cell is Λ of an invertible cell, whiskered. ∎
+For cells use Λ on cells in step 3. The ends are over Γ, and they must be corrected over Γ. For c over Γ, the map y_L ∘ c satisfies the equation that determines Λ(y ∘ c), so Λ(y ∘ c) ≅ y_L ∘ c over Γ by uniqueness. Hence c ≅ y_L⁻¹ ∘ Λ(y ∘ c) over Γ. At level k the same is used for the ends, by induction. The lift of an invertible cell is Λ of an invertible cell, whiskered. ∎
 
 In words: a term over a signature with values in a fixed object does not depend on the signature. *Example:* over (X, x : ⊤ → X), a point c of ℕ is joined to a point over Γ.
 
 > **Lemma B.** For every `lim` object expression F over Δ, the map R_F : 𝒦(W, F(L)) over Γ → 𝒦(W, F(X)) over Γ, Δ, f ↦ F(rec_X) ∘ f, satisfies (LIFT) at every k.
 
-*Proof.* By induction on F.
+*Proof.* By induction on the size of F, together with the Theorem: at a limit, the Theorem is used for the vertices.
 - *Sorts:* BREP at Φ = X_i. *Fixed objects:* Lemma A.
-- *Finite limits, cotensors by objects over Γ:* maps and cells into F are families of maps and cells into the parts, by the row for limits. Lift them in the order of the diagram. An arrow of the diagram is a term over Δ, and rec_X commutes with it up to an invertible cell, since it is a model morphism.
+- *Finite limits, cotensors by objects over Γ:* maps and cells into F are families of maps and cells into the parts, by the row for limits. Lift them in the order of the diagram. An arrow of the diagram is any term over Δ between vertices, which are smaller expressions. The cells u and w of the Theorem at these vertices make rec_X commute with it up to an invertible cell. The cells of the diagram are treated in the same way.
 - *Homs at points:* the points x, y : ⊤ → F(X) lift by the hypothesis at W = ⊤. A map into the hom is then a cell with these ends.
 - *V_d(F):* lift the underlying map. (FULL-uni) asks for an element of Inv at a generic point w, for a cell of F(L) over Γ, w. Its image is invertible, and lifts of invertible cells are invertible. Cells lift by (FULL-lift). ∎
 
@@ -44,7 +44,7 @@ In words: a term over a signature with values in a fixed object does not depend 
 
 *Consequence for `generic-model-labels.md`.* Lemma 0 there has a hypothesis: the image in the base is joined to a cell over Γ. By Lemma B it always holds. It cannot be dropped there, because that lemma is used inside the construction of G, before INIT.
 
-*No circle.* The order is: BREP at sorts and limits; the generic model, with `generic-model-labels.md`; INIT for all Δ; Lemma A; Lemma B; the theorem.
+*No circle.* The order is: BREP at sorts and limits; the generic model, with `generic-model-labels.md`; INIT for all Δ; Lemma A; then, for each Φ in order of size, Lemma B at Φ with the theorem at its vertices, and the theorem at Φ.
 
 ## 2. Labels
 
@@ -118,6 +118,6 @@ where F is the carrier of the recursor, and in F every E(X) is replaced by L. If
 2. Lemma A for cells: the correction of the ends, at every k.
 3. Lemma B at limits: naturality of rec_X at the higher cells of a diagram, and at a filler table.
 4. §2, `ps`: that ∂^±□_r are parallel (k−1)-cells of the form that (CELL) asks for, when u and v are themselves entries.
-5. §2: that every rule that reads a label, (PW) and (T-init) among them, can read the replacement.
+5. §2: that every rule that reads a label can read the replacement. FULL and (CYL-ind) can. **(T-init)** is open: its recursion on heights then sees two more entries for a `ps`, one dimension up.
 6. §3.1: the transfor shape for a k-cell out of a colimit at every k, in the presence of parameters L and R on both sides.
 7. §3.2, step 5: that k is ≅ 1 on A₀ as a morphism of Δ-models, and step 6, β at the variable model.

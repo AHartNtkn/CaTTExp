@@ -1,6 +1,6 @@
 # Two finite operations that give back the core and the tests at points
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level, **unchecked**. Proposals, not rules. They answer O2–O4 of `without-fibration-types.md` §5. I = ⟦D¹⟧, [I, X] is the lax cotensor.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. §§1, 2, 2A are checked (`reviews/core-and-points-operations-s1-2-check-2026-12-23.md`, `reviews/full-by-image-check-2026-12-23.md`), §§2B, 2C **unchecked**. Proposals, not rules. They answer O2–O4 of `without-fibration-types.md` §5. I = ⟦D¹⟧, [I, X] is the lax cotensor.*
 
 ## 0. Outcome
 
@@ -210,7 +210,17 @@ One rule covers them: *an entry may have as its source a construction S(W) that 
 
 *Examples.* |W| has one operation W → X and the datum. A × W is given by m with source A ⊗ W, and cells. A ⊔ W is not linear, since the source of A → X does not contain W or X.
 
-*Why the datum is a clause of its own.* Written as an operation, the datum has the source [I, X], which is not linear: [I, –] does not preserve pushouts. The closure of groupoids under colimits is a theorem about the datum as a whole, and not about its entries.
+*As a judgment.* Clauses 1 and 2 are a condition on occurrences, like the variable conditions of CaTT: in the source of every entry, W or X occurs exactly once, as an input or as the base-changed factor of ×_G. Clause 3 is best read as the type of the sort: X : ⋆, or X : ⋆_k for "`grpd_k` objects". Then the rule is: *sorts have type ⋆ or ⋆_k, and every entry is linear.* All five constructions of the table pass.
+
+> **Proposition: clause 3 cannot be avoided.** No signature with clauses 1 and 2 only has μΔ(W) ≃ |W| over W, for every W.
+
+*Proof.* Let h : W → Y be any map. Make Y a model of Δ(W).
+- Each linear L(X) has a projection L(X) → X, which forgets the A's, and L(W) has one to W. Interpret d : L(X) → X by the projection, and d : L(W) → X by the projection followed by h.
+- Then every map L → X written with these operations is the projection from L, or the projection followed by h if L contains W. So the two ends u, v of each cell agree, and r is an identity.
+
+If η is an operation W → X, it is interpreted by h. So if μΔ(W) ≃ |W|, every h : W → Y extends along W → |W|. For W = Y = I and h = 1 the walking arrow would be a retract of |I|, which is a groupoid. That is false. ∎ In general η is a term W → μΔ(W) built from the operations, and the same interpretation sends it to h.
+
+So the groupoid sort is a real second ingredient. The wanted results that need it are "the core is a groupoid" and what rests on it, such as "ℕ is a groupoid" and (gen). The other four constructions need only ⋆.
 
 **Correction to §2A, item 2.** A datum on both sides, [I, C] and I\C, gives Lemma A1 for the two outer positions of an arrow. It does not visibly give the inner position, cells of the form Z ⊗ I ⊗ W → C, since Z\C is again only known to be a groupoid on one side. What is needed there is D¹ ⊗ U ≃ D¹ × U for a groupoid U. Through the core this says that Core([I, T]) → Core(I\T) is an equivalence for every T: the arrows of T, as a groupoid, are the same from either side. Owner: "Verify the repaired inner interchange proof".
 

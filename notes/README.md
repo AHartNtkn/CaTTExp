@@ -32,6 +32,7 @@ Read in this order. The first five are the present rules and what follows from t
 9. [equivalences-without-directed-descent.md](equivalences-without-directed-descent.md): full faithfulness and maps of fibrations tested on objects, and which wanted rows still need directed descent (S115, S109; read).
 
 - [objects-from-homs.md](objects-from-homs.md): a sub-object with chosen arrows, or with any monic family of homs, is derived (Theorems A, A′, A_k); relations, spans for every (∞,1)-category with pullbacks, bimodules; the realisation of a Segal family of groupoids has the right homs (Theorem B); homs that are ω-categories are open (S125 D; read).
+- [segal-families-by-modules.md](segal-families-by-modules.md): a Segal family X of ω-categories with a groupoid of objects gives an object with homs X₁(x, y) (Theorem C), by the Yoneda lemma for its modules and Theorem A; X is its nerve (Theorem D); no realisation is used; three points on the Gray coend of objects-from-homs.md §4.5. Unread.
 
 - [truncated-families-glue.md](truncated-families-glue.md): (DESC-tr) is derived (Theorem 4), and gluing preserves truncation, over every base at ≡ and over the cylinder (S108; unread).
 
@@ -122,6 +123,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [blakers-massey-and-pi4.md](blakers-massey-and-pi4.md): **Blakers–Massey for any stable factorisation, π₄(S³) ≃ ℤ/2, and stabilisation for groupoids,** from descent at ≡ and first structures, without a universe; the rows of S125 that stay unknown (read).
 - [filtered-colimits-finality-lax-adjoints.md](filtered-colimits-finality-lax-adjoints.md): filtered colimits commute with finite limits, finality for lax and marked colimits, adjoints of lax transformations, recognition of n-fold loop objects; what is left of S125 item H (read: [first check](reviews/filtered-colimits-finality-lax-adjoints-check-2026-12-23.md), [second check](reviews/k-theory-additivity-and-repairs-check-2026-12-23.md), [third check](reviews/mates-as-an-equivalence-check-2026-12-23.md)).
 - [k-theory-additivity.md](k-theory-additivity.md): additivity and localisation in K-theory of stable categories, with Span(C) as an object and Span as a functor (S125; §§1 to 3 read, §1a and §4 unread).
+- [fibrewise-tensor.md](fibrewise-tensor.md): the family with fibres U_s ⊗ V_s′ for two families over bases whose homs are groupoids, and the pullback of a tensor along one factor; closes N-1 of Theorem 14 (S125, unread).
 - [whitehead-and-cells.md](whitehead-and-cells.md): Whitehead's theorem without truncation is not derivable (ω-categories in the topos of parametrised spectra), and it and (cells) are independent of each other. Read.
 - [ad-hoc-primitives.md](ad-hoc-primitives.md): what is in the kernel because "no finite list can say it", because a list grew, or because another rule had to mention it, with what happens to each (S105).
 - [full-by-image.md](full-by-image.md): full sub-objects as full images of a family of objects, an initial model with one operation of fixed arity, in place of FULL (S105; proposal, unchecked).
@@ -262,6 +264,7 @@ Read in this order. The first five are the present rules and what follows from t
 ## Soundness and models
 
 - [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
+- [structures-duality-d.md](structures-duality-d.md): the duality D on the rows of `Core/Structures.v`, a plan for Rocq; the lift cell, (unit) and (nat) need (nat) along ≡.
 - [t5-rows-for-new-rules.md](t5-rows-for-new-rules.md): the rows of T5 (kernel-soundness §62) for the clause at k-cells of cones, the ℓ-form Fib(X), and (universal) and (effective) in the gluing.
 - [arrows-into-limits-as-shapes.md](arrows-into-limits-as-shapes.md): the clause for arrows into a limit is equivalent to Inv of ⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧; proofs both ways, the restrictions come out by themselves, and a comparison of the two forms.
 - [tensor-rule-independence.md](tensor-rule-independence.md): models in which (tensor) fails from a given dimension on and every other rule holds (cells as families over an acyclic space); (tensor), (prod) and (cells) do not reduce to fewer; the wanted result behind each rule.

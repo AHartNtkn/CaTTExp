@@ -1,6 +1,6 @@
 # The comparison (universal) at → from descent, directly
 
-*2026-12-23, ledger S109. Thread "Check the strict inner interchange proof", found while reading (C2). Argument level, **unread**. For the sheet of PR 3267: (DESC), (DESC-maps), both variances; (lift) and (unit) at arrows into a limit, so that commas, free fibrations and base changes are fibrations (`fibrations-from-cells.md`); (img), and (cells) for (E′).*
+*2026-12-23, ledger S109. Thread "Check the strict inner interchange proof", found while reading (C2). Argument level, **§§1, 2 read and hold** (`reviews/wanted-rows-against-present-rules-2026-12-23.md` §2), the rest unread. For the sheet of PR 3267: (DESC), (DESC-maps), both variances; (lift) and (unit) at arrows into a limit, so that commas, free fibrations and base changes are fibrations (`fibrations-from-cells.md`); (img), and (cells) for (E′).*
 
 ## 0. Result
 

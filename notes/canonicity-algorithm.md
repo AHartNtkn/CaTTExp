@@ -181,6 +181,6 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 | ~~B1–B5~~ | written in |
 | An evaluator for cells at free shapes (B5) | CCB |
 | Computing with descent: transport in glued families, with the winding number as the test | CCB, next |
-| A reading of §§1 and 3 | a thread other than CCB |
+| A reading of §§1 and 3 | **done**: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md` (K1 restate the pattern, K2 inverse clauses, K4 the obstruction is evaluating closed arrows of glued bases); write-in owned by CCB |
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |

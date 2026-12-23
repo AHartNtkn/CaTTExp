@@ -192,3 +192,50 @@ That is the same orientation obstruction as F1. So the repair for (nat) "one lev
 | F1 repair: (nat) one level up, directed cells under (PW), cells of type ≡ always | "Make the kernel uniform in CaTT style" |
 | F2 | closed (§8.1) |
 | The form of the `grpd_1` datum in \|W\|, sheet §6 against the cone-source clause | "Rewrite the kernel summary sheet" |
+
+## 9. Second attack, on the sheet as it stands at 2026-12-23 03:30 ("Prove the whole kernel sound")
+
+*The coordinator asked for this after four rules were found unsound or too weak today, each in a small case. The pieces attacked: (lift) at arrows (sheet §6, "Arrows into a limit"); operations of source A × X and N ×_P X; the core; nested structures; Fib(X) by lifts (§7); (universal) and (effective) at →; (img); (cells); (nat) against (lift) at arrows. The test objects are the ones that caught today's faults: ΣM with M = {1, x}, x ⊗ x = x, End(x) = {id, z} with z idempotent and absorbing; 1_X with a directed 2-cell; Core([I, A]); streams. Argument level. Readings are left to others.*
+
+### 9.0 Outcome
+
+- **Nothing false was derived.** Each attempt stops at a side condition of the sheet, or gives the value that C has. The attempts are listed in 9.1.
+- **Two points of reading** have to be held fixed. If either is read the other way, a false result follows (9.2).
+  - (R-1) *Inv over a parameter* means invertibility in the lax hom, naturality cells included. (prod) needs this reading, and L_→ is harmless under it.
+  - (R-2) The phrase "invertibility is detected at objects" in the (prod) reading of PR 3243 is about the **cartesian** hom [A₁, Z]. In the lax hom it is false: the transformation γ on ΣM has identity components and is not invertible.
+
+### 9.1 Attempts
+
+| # | Combination | Small case | What happens |
+|---|---|---|---|
+| 1 | (lift) at arrows, last cell entry r : u → v with source X, whose ends use an earlier operation of source A × X: u := ⟨a₀ ∘ !, 1⟩ ; e, v := ⟨a₁ ∘ !, 1⟩ ; e | e : A × X → C, A = I | The arrow value of e is A × (W ⊗ I) → C, pseudo in A, by "values at S(W, ⟦D¹⟧)". κ ; u is its restriction at a₀. ∂(κ, r) is the square of the restrictions at a₀ and a₁ with sides r_f, r_{f′}. In C an arrow into U is exactly this. **Holds** |
+| 2 | The same with an operation of source N ×_P X, and a cell entry whose ends go through a section s : X → N over P | N → P with directed cells in P | The arrow value of the operation has source N ×_P (W ⊗ I) along the arrow value of b : X → P. κ ; u = ⟨s_κ, 1⟩ ; d_κ is typed. **Holds.** This is the case that `fibrations-from-cells.md` §1 corrected |
+| 3 | A cone whose sources are all X, read two ways: as a structure on the list (W, ⟦D¹⟧), and by the arrow clause | Δ = (a, b : X → A, r : a → b), U = [I, A] | On the list, r is a cell between multimaps (W, ⟦D¹⟧ ▸ A). That is a multimap (W, ⟦D¹⟧, ⟦D¹⟧ ▸ A), with the r-shape after the κ-shape. Its four sides are κ ; a, κ ; b, r_f and r_{f′}, which are the data of m. The direction is the sheet's interchanger with α = κ, β = r. **The two agree** |
+| 4 | Arrows into the core from the arrow clause, with the datum | Core([I, A]) | The clause excludes a carrier with the datum, and rightly: a square with a non-invertible filler is no arrow into Core([I, A]). Arrows into it are \|c\| for c of type ≡, and those come from ι being monic. **Nothing stronger is derivable** |
+| 5 | A cone that forces its carrier to be a groupoid without the datum | targets that are groupoids | Then U is a groupoid, and every arrow into it is \|c\| already. The clause gives no non-invertible arrow. **Holds** |
+| 6 | Streams through the cone A^ℕ = ∀(e : ℕ × X → A) | arrows const_a → const_a | Str ≅ A^ℕ by (lift) both ways and uniqueness at k = 0. Arrows into A^ℕ are maps ℕ × (W ⊗ I) → A, that is all sequences (f_n). That is the value in C, and it agrees with the review of PR 3289. No clause for coinductive objects is used. **Holds** |
+| 7 | A false uniqueness for cells into streams, from (lift) at k = 0 with carrier ⊤ ⊗ I | λ = (f_n) | λ is a morphism from a structure on I only if its tail is λ ∘ tl, for tl ∈ {1, 0, 1}. So only constant sequences, or sequences of identities, come from structures on I. (unit) for a coinductive object has only f = 1. **No false uniqueness** |
+| 8 | (universal) at → for the identity fibration over ΣM ⊗ I | F = 1_S, S = ΣM ⊗ I, t = 1 | L_→(1) inverts the squares of m at the universal *vertical* arrow of ΣM over ΣM. That parameter is ≅ ΣM, through the identity arrows. Its naturality cells along a parameter arrow (w, w, unit) are degenerate 3-cells, not m(w ⊗ i). So L = ΣM ⊗ I, and Inv(L → E) holds. If the clause also inverted m(w ⊗ i), it would give ΣM × I ≅ ΣM ⊗ I, which is false, since x ⊗ i is not invertible. **Holds, under (R-1)** |
+| 9 | (effective) at → over ⊤ with E₀ = ΣM | h = ! : ΣM → ⊤, and h = 1 | Every arrow is vertical. Inv over the parameter inverts x ⊗ i and, through the naturality 3-cell, z ⊗ i. So the ⊗ becomes × ((prod) at n = 2). L is the collage of h, the cocartesian fibration over I that h classifies. The transport is h. **Holds** |
+| 10 | (effective) at → over A with a directed 2-cell φ, with E₀ = E₁ = 1_A | h = 1, and h any map over A | h ≅ 1, since both projections are identities. The vertical arrows are identities, so L = A ⊗ I, and its fibration structure is that of 1_{A⊗I}. **Holds** |
+| 11 | Fib by lifts: a non-invertible endo-transformation as ℓ over ⊤, through the arrow clause | ΣM → ⊤, γ_x = z | P at the ⟦D¹⟧-points composes the fillers with z, and z ∘ – is not injective. So Inv(P) fails and γ is refused (sheet §7, test (b)). The arrow clause and (lift) at arrows give no other way to state P. **Holds** |
+| 12 | (nat) at a morphism h, for c a lift [κ, m] built from entries of Δ | Δ containing κ and m | The targets are over Γ, so T(h) is absent. nat_c(h) is [κ, m] ≡ [κ′, m′], given κ ≡ κ′ and m ≡ m′. That is uniqueness in the arrow clause. **No new strength.** (nat) speaks only of ≡-morphisms, and F1 of §3 stays the restriction for directed cells |
+| 13 | (cells) with arrows into [D, X] | [D, X] = ∀(q : W → ℕ, e : D ×_ℕ W → X) | D → ℕ is a fibration, since ℕ is a groupoid. The arrow value is D ×_ℕ (W ⊗ I) → X, so Dⁿ × I → X: pseudo, as Cell(X) = ∐ Map(Dⁿ, X) needs. **Holds** |
+| 14 | (img) at a point of ΣM | g₀ : ⊤ → Core(ΣM) = ⊤ | Img = ΣM. Core(ΣM) = ⊤ ≅ G, since the only invertible object of M is 1, with End(1) = {id}. **Holds** |
+| 15 | (prod) at n = 2 with a 2-cell in a factor | D² ⊗ I against D² × I | If Inv(□) were read on the components of □ only, the 3-cell z ⊗ i would not be inverted, and P(D², I) ≠ D² × I. Take a map to D³ that sends z ⊗ i to the non-invertible 3-cell. Under (R-1), the naturality 3-cell of □ along the parameter arrow (1, 1, z) of [I, D²] is z ⊗ i, and it is inverted. **Holds, under (R-1)** |
+| 16 | (lift) at arrows with r : u ≡ v, where the type of m is ≡ | U the pseudo-equalizer | In C, i ⊗ j is invertible when j is (the free invertible arrow). So the square has an invertible filler, as the sheet types it. **Holds** |
+
+### 9.2 The two readings
+
+- **(R-1).** §4's "Inv(□)" and the `grpd_k` and vertical-square data mean invertibility of a cell between maps out of the parameter object, in the lax hom. That includes its naturality cells of every dimension. Attempts 8, 9 and 15 test it from both sides.
+  - (prod) is false without it (15).
+  - L_→ does not over-invert under it (8). The naturality cells along the parameter arrows of the *vertical* parameter are degenerate.
+  - *Ask for the sheet:* §4 should say this once: "Inv of a cell over a parameter object is invertibility in its lax hom".
+- **(R-2).** In `reviews/kernel-soundness-prod-and-pullback-check-2026-12-23.md`, the step "invertibility in [A₁, Z] is detected at objects" is about the cartesian hom, the right adjoint of A₁ × –. There it is true. It must not be quoted for lax homs, where ΣM's γ is a counterexample.
+
+### 9.3 Items
+
+| Item | Owner |
+|---|---|
+| (R-1) as one sentence in sheet §4 | "Make the kernel uniform in CaTT style" |
+| (R-2), a wording note in the (prod) review | its author, "Review the conservativity reduction proof" |

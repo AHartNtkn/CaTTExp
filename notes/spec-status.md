@@ -624,7 +624,7 @@ What the chapter adds beyond that rule:
    - (i) β at gap 2 as |c|₂, for the ≡-cell c of β₁, so the right residual has one native β;
    - (ii) the transport (GT) at every A;
    - (iii) the inverse λ_n of κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C), with cancellations l, r of type ≡, and hence an element of Inv(κ_n), by the operation **(eqv)** at κ_n with λ_n as both inverses, eqv(κ_n; λ_n, λ_n; l, r) (chapter 3, §3.2). κ_n is the level-0 shape-input reading of e^r : (C/⟦Dⁿ⟧, ⟦Dⁿ⟧ ▸ C), followed by lim's Λ. The right residual by a disk is chapter 6's lax cotensor;
-   - (iv) the mixed cells where two shape inputs meet: the multimap p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) with the shape-pair row (GB-probe). They follow from (lift) at an arrow (chapter 9, §9.3), which gives every pair (D¹, Dʲ), and from these every pair of disks (`notes/cells-of-structures.md` §5; `notes/reviews/cells-of-structures-ch8-uses-2026-12-23.md` §4). `notes/chapter8-brep.md` §7.9 is the older proof, with Λ on cells of cones given in transfor form. General pasting shapes reduce to disk pairs by Prop. P.
+   - (iv) the mixed cells where two shape inputs meet: the multimap p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) with the shape-pair row (GB-probe). They follow from (tensor) (chapter 8, §8.0; until PR 3488 from its earlier form, (lift) at an arrow), which gives every pair (D¹, Dʲ), and from these every pair of disks (`notes/cells-of-structures.md` §5; `notes/reviews/cells-of-structures-ch8-uses-2026-12-23.md` §4). `notes/chapter8-brep.md` §7.9 is the older proof, with Λ on cells of cones given in transfor form. General pasting shapes reduce to disk pairs by Prop. P.
      - §7.9 uses κ_j only through its inverse data (Lemma EP), which (iii) supplies (and not through the element of Inv) (`notes/residual-beta-gap.md` §3.3).
      - In §7.9 the context comparison sits in the one hom 𝒦(⊤, C), where both contexts are strong Steiner one-cut extensions (R1 Thm 6.6). Each goal gap is reached by currying both data inputs away with the row that keeps it. (iv) and (lhom) are equivalent (§8.3).
      - Argument level, independently checked (`notes/archive/reviews/chapter8-brep-2026-12-16.md` Addendum 3), relative to chapter 6's horn form at every level (S77(e)), INIT's and the rows' higher clauses (S52(b)) and R1 Part VII.
@@ -830,7 +830,7 @@ All of these are derived, none primitive:
 
 ### 9.7 Colimits indexed by objects
 
-**Status.** The constructions are finite: **proved**. The fibres of R-U and sequential colimits are to be redone from (DESC) (ledger S108). **Source:** `notes/ordinary-math.md` §6; `notes/universe-free-principles.md` §4.3, §6b; ledger F5, F5a–d, F10c.
+**Status.** The constructions are finite: **proved**. The fibres of R-U and sequential colimits are derived again and read (`notes/recursive-families-and-sequential-colimits.md`, `notes/reviews/recursive-families-check-2026-12-23.md`). **Source:** `notes/ordinary-math.md` §6; `notes/universe-free-principles.md` §4.3, §6b; ledger F5, F5a–d, F10c.
 
 ### 9.8 Lax functors
 

@@ -8,7 +8,9 @@ There are two sources.
 - **First and last structures** (§9.3). A *signature* is a list of operations and cells on a variable object. One rule gives its first structure, the one with a map to every other structure, and its last one, the one with a map from every other. Limits, function objects, streams and the groupoid core are last structures. Colimits, free objects, ℕ, truncations and higher inductive objects are first structures. The notation is ∀Δ for the last structure and μΔ for the first one, as in chapter 6.
 - **Descent** (§9.2). A family of ω-categories over a glued object is the same as families over the pieces that agree on the overlap. This does not follow from the first rule.
 
-Neither needs a universe. Induction, for example, comes from the universal property of ℕ, and a family over B is a map into B.
+The other assumptions are about single objects and maps: (img) and (cells) in chapter 6, §6.8, and (prod) and (tensor) in chapter 8, §8.0. Some results below use them too.
+
+None of this needs a universe. Induction, for example, comes from the universal property of ℕ, and a family over B is a map into B.
 
 | Construction | How | Section |
 |---|---|---|
@@ -32,9 +34,9 @@ Neither needs a universe. Induction, for example, comes from the universal prope
 - n = 0: C is a set;
 - n = 1: C is a category, with sets of arrows; and so on.
 
-**The definition as data.** Let m := max(n, 0). Let P_m(C) be the object of parallel pairs of cells of level m − 1 in C, with P₁(C) = C × C and P₀(C) = ⊤. There is a map δ_n : C_mC → P_{n+2}(C) that sends a cell x to the pair (1_x, 1_x), or to (x, x) for n = −1, and that is the map to ⊤ for n = −2. C is n-truncated if δ_n is invertible: *every parallel pair of cells of level n + 1 is a pair of equal identities.* The datum for this is one section s_C of δ_n (sheet §9).
+**The definition as data.** Let m := max(n, 0). Let P_m(C) be the object of parallel pairs of cells of level m − 1 in C, with P₁(C) = C × C and P₀(C) = ⊤. There is a map δ_n : C_mC → P_{n+2}(C) that sends a cell x to the pair (1_x, 1_x), or to (x, x) for n = −1, and that is the map to ⊤ for n = −2. C is n-truncated if δ_n is invertible: *every parallel pair of cells of level n + 1 is a pair of equal identities.* The datum for this is a section s_C of δ_n, with its cell δ_n ∘ s_C ≡ 1. For n = −2 it is a point s_C with s_C ∘ ! ≡ 1 (sheet §9).
 
-*Why this is one finite datum.* The pair in P_{n+2}(C) is the universal one, and every other pair is a restriction of it. One equation is enough because δ_n has a retraction, a source map. The datum is a property.
+*Why this is one finite datum.* The pair in P_{n+2}(C) is the universal one, and every other pair is a restriction of it. For n ≥ −1 one equation is enough because δ_n has a retraction, a source map. The datum is a property.
 
 **Use.** Let C be `trunc n`.
 ```
@@ -52,13 +54,16 @@ C also has the `grpd_{max(n+1,1)}` datum of chapter 3. The converse fails: `grpd
 (T-lim)    a limit of n-truncated objects, with any marking, is n-truncated
 (T-hom)    C trunc n  ⟹  Hom_C(a, b) trunc (n − 1),   n ≥ −1
 (T-exp)    B trunc n  ⟹  A\B and B/A are trunc n,  for every A
-(O-init)   a first structure whose signature gives its carrier the datum has it;  so (T-trunc): ‖A‖_n is trunc n
-(T-init)   first structures with operations K × ∏ⱼ[Aⱼ, X] → X,  K an n-truncated groupoid, are trunc n;  also ℤ
+(O-init)   a first structure whose signature gives its carrier the datum has it, if the carrier is unbased
+           or its base has the datum;  so (T-trunc): ‖A‖_n is trunc n
+(T-init)   first structures with operations K × ∏ⱼ[Aⱼ, X] → X,  K an n-truncated groupoid,
+           are trunc n,  n ≥ 0;  also ℤ
 (T-coprod) coproducts of n-truncated objects are n-truncated, n ≥ 0
-(O-colim)  a colimit of grpd_k objects is grpd_k
+(O-colim)  a pseudo colimit of grpd_k objects is grpd_k;  directed cells of dimension < k, indexed by groupoids,
+           may be added
 (T-hom-pt) C is trunc n if its homs between points, taken over the core of C, are trunc (n − 1), n ≥ 1
 ```
-(T-init), (T-coprod), (O-colim) and (T-hom-pt) use descent. *Examples.* ⊤ ⊔ ⊤ is a set by (T-coprod), ℕ and the trees with finite branching by (T-init).
+(T-init), (T-coprod) and (T-hom-pt) use descent. *Why the carrier's base matters in (O-init).* Let X be over ⟦D¹⟧, with the condition that every arrow of X over an identity is invertible, and with a section ⟦D¹⟧ → X. The first structure is ⟦D¹⟧ itself, and it is not a groupoid. *Why (O-colim) is about pseudo colimits.* ⟦D²⟧ is made from points by attaching directed cells, and its 2-cell is not invertible. *Examples.* ⊤ ⊔ ⊤ is a set by (T-coprod), ℕ and the trees with finite branching by (T-init).
 
 **Truncation is not closed under colimits.** The circle is a colimit of points. So there is no general rule for first structures.
 
@@ -92,7 +97,7 @@ A family of ω-categories that varies functorially over X is a map p : E → X i
 
 **(effective)** (sheet §7). *Families over the pieces of a glued base, with a map between them over the overlap, glue to a family over the base whose restrictions are the given ones.* There are two cases.
 - **≡.** The base is a pushout B ⊔_A C. Given are fibrations E_B over B and E_C over C, and an equivalence h over A between their restrictions. The glued family is the pushout of the total objects along h.
-- **→.** The base is the cylinder A ⊗ ⟦D¹⟧. Given are fibrations E₀ and E₁ over A, and any map h : E₀ → E₁ over A. The glued family is the cylinder on E₀, with E₁ attached at the end 1 along h.
+- **→.** The base is the cylinder A ⊗ ⟦D¹⟧. Given are fibrations E₀ and E₁ over A, and any map h : E₀ → E₁ over A. The glued family is (A ⊗ ⟦D¹⟧) ×_A E₀, which is E₀ pulled back to the cylinder, with E₁ attached at the end 1 along h.
 
 The rule says that the glued map is a fibration, and that the maps from the given families into its restrictions are invertible.
 
@@ -221,7 +226,7 @@ The other cases follow, by passing the other inputs into the target (sheet §11,
 
 **Directed path induction** is the corresponding statement for arrows out of a point (§9.2).
 
-**Families over a graph.** Let C be the free object on a graph with an object V of vertices and an object P → V × V of edges. By descent, a fibration over C is a family F over V with a map F_v → F_w for each edge v → w. If an edge is declared invertible, its map is an equivalence. The total object is the lax colimit of the diagram F. This is the Grothendieck construction, for diagrams on a graph.
+**Families over a graph.** Let C be the free object on a graph with a groupoid V of vertices, for example a set, and an object P → V × V of edges. By descent, a fibration over C is a family F over V with a map F_v → F_w for each edge v → w. If an edge is declared invertible, its map is an equivalence. The total object is the lax colimit of the diagram F. This is the Grothendieck construction, for diagrams on a graph.
 
 **Homs of a free object.** Let s be a vertex. The family c ↦ Hom_C(s, c) is a fibration over C, so it is given by a family over V with maps for the edges. It is the first such family with a point over s. So Hom_C(s, c) consists of the paths of edges from s to c. This is called *encode–decode*. With one vertex and one edge it gives ℕ, and with an invertible edge ℤ.
 
@@ -253,9 +258,9 @@ The function object A\ᵐB of chapter 8 has as points the functors A → B, and 
 - For f : I → J, the left Kan extension has over a point b of J the object E ×_I (f ↓ b), with the lifts over arrows of f ↓ b made invertible.
 - A sequence E₀ → E₁ → … is a fibration over the free object on the graph 0 → 1 → 2 → …, and its colimit is computed in this way. Homs and fibres of sequential colimits are computed step by step.
 
-**Families by recursion (R-U).** There is no universe, so "define an object U_t for each tree t by recursion on t" is not a map into an object of objects. It is a first structure over the object Θ₀ of trees: U := μ(X over Θ₀; a : Φ(X) → X over Θ₀), where Φ(X) has over the tree node(t₁, …, tₙ) the object that is to be built from X_{t₁}, …, X_{tₙ}. Its fibres are then as wanted, because node is injective. *Example.* The family of all pasting shapes ⟦Θ⟧, over the set of pasting contexts, is defined like this.
+**Families by recursion (R-U).** There is no universe, so "define an object U_t for each tree t by recursion on t" is not a map into an object of objects. It is a first structure over the object Θ₀ of trees: U := μ(X over Θ₀; a : Φ(X) → X over Θ₀), where Φ(X) has over the tree node(t₁, …, tₙ) the object that is to be built from X_{t₁}, …, X_{tₙ}. Its fibres are then as wanted, because a : Φ(U) → U and node are equivalences. *Example.* The family of all pasting shapes ⟦Θ⟧, over the set of pasting contexts, is defined like this.
 
-*What cannot be done.* The object that is built at a node has to be given by one expression in the earlier ones that preserves limits or is a source as in §9.3. A recursion such as T_{n+1} = T_n → T_n is not of this form (chapter 0, §0.2).
+*What cannot be done.* The object that is built at a node has to be given by one covariant expression in the earlier ones (§9.3). A recursion such as T_{n+1} = T_n → T_n is not of this form (chapter 0, §0.2).
 
 **Function objects over a base (R-cot⁺).** For a fibration U → I and an object B, there is an object over I whose maps from W over I are the maps U ×_I W → B. It is ∀(X over I; e : U ×_I X → B), and its fibre at i is [U_i, B]. If I is a groupoid, U → I can be any map.
 

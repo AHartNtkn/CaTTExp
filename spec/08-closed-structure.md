@@ -95,6 +95,8 @@ If there are more inputs, t : (L, P, Q, R ▸ Z) with blocks P and Q that are no
 
 For a transformation, that is t : (B, ⟦D¹⟧ ▸ C), t mix(B|⟦D¹⟧) says that t is pseudo.
 
+For a cell between multimaps, mix(P|Q) is asked of the cell itself, read as a multimap with one more input. It is not enough that its two ends have it: a transformation between functors on A × W that is given on (A, W) can have directed mixed cells of its own.
+
 ## 8.2 The universal multimaps
 
 The objects of this chapter come with the multimaps of their signatures:
@@ -126,7 +128,7 @@ Each line says that composing with a fixed multimap is an equivalence between tw
 | marked | (Φ ▸ A\ᵐC) | (A, Φ ▸ C) with mix(A\|Φ) | e^m |
 | shape pair | (L, ⟦Δ ⊗ Θ⟧, R ▸ Z) | (L, ⟦Δ⟧, ⟦Θ⟧, R ▸ Z) | p |
 
-"Correspond" means up to ≡ and in every dimension: there is a multimap on the left for each one on the right, and cells between two on the left are the same as cells between their images. κ is the multimap with the two projections as components.
+"Correspond" means up to ≡ and in every dimension: there is a multimap on the left for each one on the right, and cells between two on the left are the same as cells between their images. In the rows with mix, these cells have mix too (§8.1). κ is the multimap with the two projections as components.
 
 **Where they come from.** *Left*, *right*, *pair* and *marked* are the rule for signatures at the definitions of §8.0. For *pair* with nonempty L and R, first pass L and R into the target, by *left* and *right*. *Unit* is (A1), *product* is (C1′), and *shape pair* is (tensor).
 
@@ -167,6 +169,6 @@ A derivation can be transported along a symmetry. These are statements about der
 
 ## 8.8 One sort of objects
 
-Shapes, free objects and all other objects are of one sort, and any object may stand in any place of a multimap. So the following hold by definition: a point ( ▸ C) is a map ⊤ → C, by (A1); a map out of ⟦Θ⟧ is a Θ-diagram; and an input can be discarded, by the row *unit*.
+Shapes, free objects and all other objects are of one sort, and any object may stand in any place of a multimap. So the following hold with no further rule: a point ( ▸ C) is a map ⊤ → C, by (A1); a map out of ⟦Θ⟧ is a Θ-diagram; and an input can be discarded, by the row *unit*.
 
 *Why.* With a separate sort for shapes, one would need a second terminal object, a rule for every shape that connects the two sorts, and a condition on contexts.

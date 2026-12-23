@@ -200,8 +200,6 @@ Core/FibData.v
 Core/FibDataExamples.v
 Core/ConeCells.v
 Core/ConeCellsExamples.v
-Core/PlanarCoh.v
-Core/PlanarCohExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v

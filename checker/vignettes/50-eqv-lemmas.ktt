@@ -1,0 +1,46 @@
+-- Vignette 50. Inverses from ≡ (kernel-without-marks.md §3, S101): the
+-- groupoid laws of ≡ and the inverse of |c|, built by (ind) alone. The
+-- kernel has no mark judgment here: invertibility of |c| is the term
+-- unit_abs below, a ≡-cell. Experimental slice (vignette 49).
+import "prelude.ktt"
+
+-- groupoid structure of ≡ on objects
+let sym {x y : *} (c : x == y) : y == x
+  := ind{ (b : *) (k : x == b) | b == x }(refl(x); y, c)
+let trans {x y z : *} (c : x == y) (e : y == z) : x == z
+  := ind{ (b : *) (k : y == b) | x == b }(c; z, e)
+-- … and on maps
+let trans1 {x y : *} {f g h : x -> y} (c : f == g) (e : g == h) : f == h
+  := ind{ (b : x -> y) (k : g == b) | f == b }(c; h, e)
+let sym1 {x y : *} {f g : x -> y} (c : f == g) : g == f
+  := ind{ (b : x -> y) (k : f == b) | b == f }(refl(f); g, c)
+
+-- computation at refl
+let sym_refl (x : *) : sym(refl(x)) == refl(x)
+  := comp{ (b : *) (k : x == b) | b == x }(refl(x))
+let abs_refl (x : *) : abs(refl(x)) == id(x)
+  := comp{ (b : *) (k : x == b) | x -> b }(id(x))
+
+-- congruence of comp in each argument, by ind
+let ap_compL {x y z : *} {f f' : x -> y} (c : f == f') (g : y -> z) : comp(f, g) == comp(f', g)
+  := ind{ (b : x -> y) (k : f == b) | comp(f, g) == comp(b, g) }(refl(comp(f, g)); f', c)
+let ap_compR {x y z : *} (f : x -> y) {g g' : y -> z} (c : g == g') : comp(f, g) == comp(f, g')
+  := ind{ (b : y -> z) (k : g == b) | comp(f, g) == comp(f, b) }(refl(comp(f, g)); g', c)
+
+-- the inverse of |c| and its unit: |c| ; |c⁻¹| ≡ 1_x, by ind on c. At
+-- refl: |refl| ; |refl⁻¹| ≡ 1 ; 1 ≡ 1.
+coh lu_id (x : *) : comp(id(x), id(x)) -> id(x)
+let unit_refl (x : *) : comp(abs(refl(x)), abs(sym(refl(x)))) == id(x)
+  := trans1(ap_compL(abs_refl(x), abs(sym(refl(x)))),
+       trans1(ap_compR(id(x), trans1(ind{ (b : x == x) (k : sym(refl(x)) == b) | abs(sym(refl(x))) == abs(b) }(refl(abs(sym(refl(x)))); refl(x), sym_refl(x)), abs_refl(x))),
+         path(lu_id(x); coh)))
+let unit_abs {x y : *} (c : x == y) : comp(abs(c), abs(sym(c))) == id(x)
+  := ind{ (b : *) (k : x == b) | comp(abs(k), abs(sym(k))) == id(x) }(unit_refl(x); y, c)
+
+check "unit of |c| at refl" (x : *) : comp(abs(refl(x)), abs(sym(refl(x)))) == id(x) := unit_refl(x)
+check "unit of |c|" (x y : *) (c : x == y) : comp(abs(c), abs(sym(c))) == id(x) := unit_abs(c)
+check "the unit's comparison" (x : *)
+  : unit_abs(refl(x)) == unit_refl(x)
+  := comp{ (b : *) (k : x == b) | comp(abs(k), abs(sym(k))) == id(x) }(unit_refl(x))
+fail "no unit for an arbitrary map" (x y : *) (f g : x -> y) (h : y -> x) : comp(f, h) == id(x)
+  := path(comp(f, h); coh)

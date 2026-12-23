@@ -217,14 +217,13 @@ pub enum Wit {
     Data(TmId, TmId, TmId, TmId),
 }
 
-/// S101: the motive of (ind): Γ, b : B, c : a ≡_B b ⊢ A. `bv`, `cv` are
-/// the bound variables (fresh); A mentions them as variables.
+/// S101: the motive of (ind): Γ, b : B, c : a ≡_B b ⊢ A. A is stored
+/// closed over b, c, which are BVar(0, 0) and BVar(0, 1) in it (one binder
+/// level), so α-equivalent motives are one node and b, c are fresh.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub struct EqMot {
     pub a: TmId,
     pub bty: TyId,
-    pub bv: VarId,
-    pub cv: VarId,
     pub ty: TyId,
 }
 
@@ -396,9 +395,6 @@ pub struct Store {
     pub strip_ev: bool,
     /// some evidence node exists (else strip_ev is the identity)
     pub any_ev: bool,
-    /// S101: canonical motive variables of (ind), by (level, B, a)
-    pub eq_canon: HashMap<(u32, TyId, TmId), (VarId, VarId)>,
-    pub eq_level: HashMap<VarId, u32>,
 }
 
 impl Store {
@@ -420,8 +416,6 @@ impl Store {
             opqs: vec![],
             strip_ev: false,
             any_ev: false,
-            eq_canon: HashMap::new(),
-            eq_level: HashMap::new(),
         }
     }
     /// Record a naming of a closed context (the first one is for display).
@@ -660,8 +654,7 @@ impl Store {
             }
             // the leaf function sees the node with its arguments already
             // mapped (used by `unfold`; the variable maps return None)
-            // S101: the motive's b, c are fresh named variables, so a
-            // variable map passes through them unchanged.
+            // S101: the motive A sits under one binder level (b, c)
             Tm::Refl(a) => {
                 let a2 = self.map_tm(*a, depth, f, memo);
                 self.tm(Tm::Refl(a2))
@@ -670,9 +663,7 @@ impl Store {
                 let m2 = EqMot {
                     a: self.map_tm(m.a, depth, f, memo),
                     bty: self.map_ty(m.bty, depth, f, memo),
-                    bv: m.bv,
-                    cv: m.cv,
-                    ty: self.map_ty(m.ty, depth, f, memo),
+                    ty: self.map_ty(m.ty, depth + 1, f, memo),
                 };
                 let d2 = self.map_tm(*d, depth, f, memo);
                 let b2 = self.map_tm(*b0, depth, f, memo);
@@ -876,41 +867,9 @@ impl Store {
         }, &mut memo);
     }
 
-    /// S101: an (ind) node with its motive's variables b, c replaced by
-    /// canonical ones, so that α-equivalent nodes are one node. The level is
-    /// 1 + the highest level of a canonical motive variable anywhere in the
-    /// node, so the new b, c occur nowhere in a, B, d, b₀, c₀, and are
-    /// distinct from every motive variable free in A.
+    /// S101: an (ind) node; the motive is already closed.
     pub fn eq_ind(&mut self, m: EqMot, comp: bool, d: TmId, b0: TmId, c0: TmId) -> TmId {
-        let mut vs = vec![];
-        for x in [m.a, d, b0, c0] {
-            self.vars_in(x, &mut vs);
-        }
-        self.vars_in_ty(m.bty, &mut vs);
-        self.vars_in_ty(m.ty, &mut vs);
-        // the node's own b, c do not count (rebuilding is idempotent)
-        let lvl = 1 + vs.iter().filter(|v| **v != m.bv && **v != m.cv).filter_map(|v| self.eq_level.get(v)).copied().max().unwrap_or(0);
-        let key = (lvl, m.bty, m.a);
-        let (bv, cv) = match self.eq_canon.get(&key) {
-            Some(&p) => p,
-            None => {
-                let bv = self.fresh_var(&format!("b{}", lvl), m.bty, Marks::default());
-                let bt = self.var(bv);
-                let ct = self.ty(Ty::Eqv(m.bty, m.a, bt));
-                let cv = self.fresh_var(&format!("c{}", lvl), ct, Marks::default());
-                self.eq_level.insert(bv, lvl);
-                self.eq_level.insert(cv, lvl);
-                self.eq_canon.insert(key, (bv, cv));
-                (bv, cv)
-            }
-        };
-        let mut sub = HashMap::new();
-        let (bt, ct) = (self.var(bv), self.var(cv));
-        sub.insert(m.bv, bt);
-        sub.insert(m.cv, ct);
-        let mut memo = HashMap::new();
-        let ty = self.subst_ty(m.ty, &sub, &mut memo);
-        self.tm(Tm::EqInd(EqMot { a: m.a, bty: m.bty, bv, cv, ty }, comp, d, b0, c0))
+        self.tm(Tm::EqInd(m, comp, d, b0, c0))
     }
 
     pub fn mentions_var(&mut self, t: TmId, vs: &[VarId]) -> bool {

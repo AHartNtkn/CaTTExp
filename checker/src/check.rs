@@ -476,7 +476,7 @@ impl Checker {
             Tm::EqInd(m, k, d, b0, c0) => {
                 let (m, k, d, b0, c0) = (*m, *k, *d, *b0, *c0);
                 out.push_str(if k { "comp{" } else { "ind{" });
-                out.push_str(&format!("{} : {} | ", self.st.vars[m.bv as usize].name, self.pp_ty(m.bty)));
+                out.push_str(&format!("{} from {} | ", self.pp_ty(m.bty), self.pp(m.a)));
                 out.push_str(&self.pp_ty(m.ty));
                 out.push_str("}(");
                 self.pp_into(d, out, depth + 1);
@@ -1538,22 +1538,15 @@ impl Checker {
             Ty::Eqv(bt, a, b) => (bt, a, b),
             _ => return Err(format!("|{}|: expected a term of an ≡-type, got {}", self.pp(c), self.pp_ty(tc))),
         };
-        let bv = self.st.fresh_var("b", bty, Marks::default());
-        let bvt = self.st.var(bv);
-        let ct = self.st.ty(Ty::Eqv(bty, a, bvt));
-        let cv = self.st.fresh_var("c", ct, Marks::default());
+        let bvt = self.st.tm(Tm::BVar(0, 0));
         let mty = self.st.arr(bty, a, bvt);
         let d = self.id(a)?;
-        Ok(self.st.eq_ind(EqMot { a, bty, bv, cv, ty: mty }, false, d, b, c))
+        Ok(self.st.eq_ind(EqMot { a, bty, ty: mty }, false, d, b, c))
     }
 
     /// The motive's instance A[b₀, c₀].
     fn eqv_mot_at(&mut self, m: &EqMot, b0: TmId, c0: TmId) -> TyId {
-        let mut sub = HashMap::new();
-        sub.insert(m.bv, b0);
-        sub.insert(m.cv, c0);
-        let mut memo = HashMap::new();
-        self.st.subst_ty(m.ty, &sub, &mut memo)
+        self.st.open_ty(m.ty, &[b0, c0])
     }
 
     fn eqv_ind(&mut self, m: EqMot, comp: bool, d: TmId, b0: TmId, c0: TmId) -> R<TyId> {
@@ -1563,24 +1556,18 @@ impl Checker {
         if ta != m.bty {
             return Err(format!("ind: {} has type {}, expected {}", self.pp(m.a), self.pp_ty(ta), self.pp_ty(m.bty)));
         }
-        let bvt = self.st.var(m.bv);
-        let ct = self.st.ty(Ty::Eqv(m.bty, m.a, bvt));
-        if self.st.vars[m.bv as usize].ty != m.bty || self.st.vars[m.cv as usize].ty != ct {
-            return Err("ind: the motive's variables have the wrong types".into());
-        }
-        let bc = [m.bv, m.cv];
-        if self.st.mentions_var(m.a, &bc) || self.ty_mentions(m.bty, &bc) {
-            return Err("ind: a and B may not mention the motive's variables".into());
-        }
-        for x in [d, b0, c0] {
-            if self.st.mentions_var(x, &bc) {
-                return Err(format!("ind: {} mentions the motive's variables", self.pp(x)));
-            }
-        }
+        // b, c are bound in A only (de Bruijn), so they are fresh and a,
+        // B, d, b₀, c₀ cannot mention them; check A at fresh variables
         if m.ty == self.st.star {
             return Err("ind: the motive may not be ⋆ (kernel-without-marks.md §1.1)".into());
         }
-        self.check_ty(m.ty)?;
+        let bv = self.st.fresh_var("b", m.bty, Marks::default());
+        let bvt = self.st.var(bv);
+        let ct = self.st.ty(Ty::Eqv(m.bty, m.a, bvt));
+        let cv = self.st.fresh_var("c", ct, Marks::default());
+        let cvt = self.st.var(cv);
+        let open = self.eqv_mot_at(&m, bvt, cvt);
+        self.check_ty(open)?;
         let refl = self.st.tm(Tm::Refl(m.a));
         let ad = self.eqv_mot_at(&m, m.a, refl);
         let td = self.infer(d)?;

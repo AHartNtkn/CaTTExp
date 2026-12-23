@@ -467,7 +467,8 @@ impl Elab {
         let cvt = self.ck.st.var(cv);
         self.bind(cn, cvt)?;
         let aty = self.ty(a)?;
-        Ok(EqMot { a: av, bty, bv, cv, ty: aty })
+        let ty = self.ck.st.close_ty(aty, &[bv, cv]);
+        Ok(EqMot { a: av, bty, ty })
     }
 
     fn ty(&mut self, t: &Type) -> R<TyId> {
@@ -2019,6 +2020,11 @@ impl Elab {
                 self.match_tm(pt, at, metas, sol)?;
                 self.match_ty(pa, aa, metas, sol)
             }
+            (Ty::Eqv(pa, ps, pt), Ty::Eqv(aa, as_, at)) => {
+                self.match_tm(ps, as_, metas, sol)?;
+                self.match_tm(pt, at, metas, sol)?;
+                self.match_ty(pa, aa, metas, sol)
+            }
             _ => Err(format!("type mismatch: {} against {}", self.ck.pp_ty(p), self.ck.pp_ty(a))),
         }
     }
@@ -2045,6 +2051,28 @@ impl Elab {
                 Ok(())
             }
             (Tm::Des(k1, x), Tm::Des(k2, y)) if k1 == k2 => self.match_tm(*x, *y, metas, sol),
+            (Tm::Refl(x), Tm::Refl(y)) => self.match_tm(*x, *y, metas, sol),
+            (Tm::EqInd(m1, k1, d1, b1, c1), Tm::EqInd(m2, k2, d2, b2, c2)) if k1 == k2 => {
+                let (m1, m2) = (*m1, *m2);
+                for (x, y) in [(m1.a, m2.a), (*d1, *d2), (*b1, *b2), (*c1, *c2)] {
+                    self.match_tm(x, y, metas, sol)?;
+                }
+                self.match_ty(m1.bty, m2.bty, metas, sol)?;
+                self.match_ty(m1.ty, m2.ty, metas, sol)
+            }
+            (Tm::Path(x, w1, o1), Tm::Path(y, w2, o2)) if o1 == o2 => {
+                self.match_tm(*x, *y, metas, sol)?;
+                match (w1, w2) {
+                    (Wit::Data(a1, b1, c1, d1), Wit::Data(a2, b2, c2, d2)) => {
+                        for (p, q) in [(*a1, *a2), (*b1, *b2), (*c1, *c2), (*d1, *d2)] {
+                            self.match_tm(p, q, metas, sol)?;
+                        }
+                        Ok(())
+                    }
+                    (a, b) if a == b => Ok(()),
+                    _ => Err("cannot match two paths with different witnesses".into()),
+                }
+            }
             (Tm::Opq(o1, s1), Tm::Opq(o2, s2)) if o1 == o2 => {
                 for (x, y) in s1.iter().zip(s2.iter()) {
                     self.match_tm(*x, *y, metas, sol)?;

@@ -176,7 +176,7 @@ So Core(Y) is an instance of the rule for limits, if an entry may have the sourc
 3. *factor.* For G a groupoid, h : G → Y is a map |G| → Y, so a map G → Core(Y).
 4. *grpd.* Maps W ⊗ I → Core(Y) are maps |W ⊗ I| → Y. And |W ⊗ I| ≃ |W|: both have the same maps to every groupoid Z, since maps W ⊗ I → Z are maps W → [I, Z] ≃ Z. So [I, Core(Y)] ≃ Core(Y). The other side, I ⊗ W, is the same if the datum has it.
 5. *mono.* Let f, g : |W| → Y agree on W by a cell t. Their equaliser E := |W| ×_{Y×Y} Y, with a cell of type ≡, is a groupoid:
-   [I, E] ≃ [I, |W|] ×_{[I,Y]²} [I, Y] ≃ |W| ×_{[I,Y]²} [I, Y] ≃ |W| ×_{Y²} Y = E. The first step is that cotensors preserve limits, the second that |W| is a groupoid, the third that the constant map Y → [I, Y] is monic. That lemma is proved in `wanted-results.md` §4, Lemma 0, and in `invertible-cells-by-coherence.md` §4 (both unchecked, neither uses (CONN), (susp), (gen) or a point).
+   [I, E] ≃ [I, |W|] ×_{[I,Y]²} [I, Y] ≃ |W| ×_{[I,Y]²} [I, Y] ≃ |W| ×_{Y²} Y = E. The first step is that cotensors preserve limits, the second that |W| is a groupoid, the third that the constant map Y → [I, Y] is monic. That lemma is the Corollary of Lemma E⁺ in `invertible-cells-by-coherence.md` §4. It uses (eqv), and it must: in a model that is not complete the constant map need not be monic. It uses neither (CONN), (susp), (gen) nor a point. (The proof of Lemma 0 in `wanted-results.md` §4 has a gap: it contracts a loop.)
    So (η, t) : W → E extends to |W| → E. This is a section of E → |W|, and it gives f ≡ g, agreeing on W with t. ∎ The last clause is what gives the inverse of the diagonal Core(Y) → Core(Y) ×_Y Core(Y).
 
 So the four operations of §2B are theorems, and neither (susp) nor (gen) is used. The k-core T_k(Y) is the same with |W|_k, the free `grpd_k` object.
@@ -276,7 +276,7 @@ Both are conditions on contexts of the kind CaTT has.
 >
 > **Groupoids.** G is a groupoid if it has the entries (f : x → y in G) ⊢ c_f : x ≡ y, r_f : |c_f| ≡ f. The free groupoid on W is |W| := μ(X; η : W → X; c; r).
 >
-> **The core.** Core(Y) := ∀(). (e : |W| → Y), with ι := e ∘ η. *Derived:* Core(Y) is a groupoid; ι is monic; every map from a groupoid to Y factors through ι, uniquely up to ≡. With k-cells in place of arrows this gives the k-core.
+> **The core.** Core(Y) := ∀(). (e : |W| → Y), with ι := e ∘ η. *Derived:* Core(Y) is a groupoid; ι is monic; every map from a groupoid to Y factors through ι, uniquely up to ≡ (by the Corollary of Lemma E⁺, that Y → [⟦D¹⟧, Y] is monic). With k-cells in place of arrows this gives the k-core.
 >
 > *Example.* For Y = ⟦D¹⟧ the core has the two ends and no arrow between them. A map |W| → ⟦D¹⟧ sends every arrow of W to an identity.
 

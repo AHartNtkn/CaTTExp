@@ -27,16 +27,18 @@ A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow typ
 
 ### Contraction
 
-Let Δ be a context, and let c : u ≡_B y or c : y ≡_B u be an entry of it, where y is a variable and u does not mention y. **Contracting** c removes y and c from Δ, and puts u for y and refl_u for c in the later entries. A context is contracted along a list of its cells, one after the other. The term displays the list, and if a listed cell cannot be contracted, there is no term. The result is a context Γ₀ and a substitution κ from Γ₀ to Δ.
+Let Δ be a context, and let c : u ≡_B y or c : y ≡_B u be an entry of it, where y is a variable and u does not mention y. **Contracting** c removes y and c from Δ, and puts u for y and refl_u for c in the later entries. A context is contracted along a list of its cells, one after the other. The term displays the list, with the end each cell removes, and if a listed cell cannot be contracted, there is no term. The result is a context Γ₀ and a substitution κ from Γ₀ to Δ. Γ₀ must be well formed in the order it inherits from Δ.
 
 *Example.* Take f, f′ : x → y, c : f ≡ f′ and g : y → z. Contracting c gives f : x → y and g : y → z.
+
+*Example (objects in a planar context).* In a planar context (chapter 8, §8.1) the cell may be an equivalence c : x ≡ y between objects, with y an edge of the tree. Contracting it puts x for y in every later entry, including the input lists and outputs of multimap types. Take x, z, y, c : x ≡ y, w, f : (y, w ▸ z). Contracting c, removing y, gives x, z, w, f : (x, w ▸ z). This is the contraction that the cylinder of a tree context uses (T_r, T_{r′}, e_x : x_r ≡ x_{r′} contracts to T).
 
 A loop c : x ≡ x cannot be contracted, since both ends are the same variable.
 
 ### The rule
 
 Call Θ, with a type A₀ of cells over it, a **pattern** if
-1. Θ contracts, along all its cells of type ≡, to a pasting context Θ₀: a globular one (chapter 1, §1.3), or a planar tree (chapter 8, §8.1);
+1. Θ contracts, along all its cells of type ≡, to a pasting context Θ₀: a globular one (chapter 1, §1.3), or a planar tree (chapter 8, §8.1). The contraction is **displayed**, as it is for Δ: the term lists the cells in order, each with the end it removes, and Θ₀ must be a well-formed context in the order it inherits from Θ. The choice can matter: in (x, z, f : x → z, y, c : y ≡ x), removing y leaves a pasting context, but removing x would leave f before its source. So the checker finds nothing (`notes/decidability-new-kernel.md` §2, P1);
 2. the types in Θ and A₀ are built from variables and from coherences whose own contexts and types are patterns;
 3. A₀, after contraction, satisfies the side condition SC of chapter 1 over Θ₀ (for a tree, the side condition of chapter 8, §8.1, which is chapter 2's when every vertex has one input). If A₀ is a type t ≡ u, it has to be the coherence case.
 

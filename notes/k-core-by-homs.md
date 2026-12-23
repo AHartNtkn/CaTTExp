@@ -47,7 +47,7 @@ The identity 1_W passes H_k, by the assumption on W. So the lifting rule for T a
 
 **Only W with invertible cells at levels ≥ k are needed.** For general W, first collapse its globes at levels ≥ k by a pseudo pushout W → W′. Then h factors through W′, and closure at k, applied to 1 : W′ → W′, makes the cells of W′ at levels ≥ k invertible (check, §2).
 
-What stays separate is "t passes H_k" (the closure step, `reviews/k-core-closure-check-2026-12-22.md` §3 and its k = 2 check) and "t is monic". For the second, at every k, I expect Hom_T(q x, q y) ≃ K(x, y), with K the (k−1)-core of the hom of Y, by interleaving Hom_{X_n} → K → Hom_{X_{n+1}} as in `truncation-descent-derivation.md`. That is not written out. For k ≥ 3, K is not a groupoid, so the map K → Hom_{X_{n+1}} has to come from the rule at k − 1, and monicity belongs in the induction on k.
+What stays separate is "t passes H_k" (the closure step, `reviews/k-core-closure-check-2026-12-22.md` §3 and its k = 2 check) and "t is monic". For the second, at every k, I expect Hom_T(q x, q y) ≃ K(x, y), with K the (k−1)-core of the hom of Y, by interleaving Hom_{X_n} → K → Hom_{X_{n+1}} as in `archive/truncation-descent-derivation.md`. That is not written out. For k ≥ 3, K is not a groupoid, so the map K → Hom_{X_{n+1}} has to come from the rule at k − 1, and monicity belongs in the induction on k.
 
 ## 3. Towards density [sketch]
 

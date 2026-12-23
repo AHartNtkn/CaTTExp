@@ -1,6 +1,6 @@
 # Is a product a tensor with its mixed cells inverted, by the other rules?
 
-*2026-12-23, ledger S106, S109. By "Verify the repaired inner interchange proof", at the coordinator's request. Argument level, **unchecked**. I = ⟦D¹⟧. The statement is (prod) of `rules-from-wanted-results.md` §7.1: P(A₁, …, Aₙ) → A₁ × … × Aₙ is an equivalence, where P(A₁, …, Aₙ) is the tensor with its mixed cells inverted. n = 0 is (A1) and n = 2 is (C1′). The other rules are the coherence rule, limits, initial models, (eqv), (gen), (img) and descent ((DESC) of `descent-and-what-it-gives.md` §1).*
+*2026-12-23, ledger S106, S109. By "Verify the repaired inner interchange proof", at the coordinator's request. Argument level. Read and holds, with four points to add (`reviews/product-comparison-check-2026-12-23.md`). I = ⟦D¹⟧. The statement is (prod) of `rules-from-wanted-results.md` §7.1: P(A₁, …, Aₙ) → A₁ × … × Aₙ is an equivalence, where P(A₁, …, Aₙ) is the tensor with its mixed cells inverted. n = 0 is (A1) and n = 2 is (C1′). The other rules are the coherence rule, limits, initial models, (eqv), (gen), (img) and descent ((DESC) of `descent-and-what-it-gives.md` §1).*
 
 ## 0. Outcome
 
@@ -20,9 +20,10 @@ There are no mixed cells to invert, so P(y(1), y(1)) = y(2), and (C1′) fails. 
 - *The tensor with a shape is pointwise.* If Y is constant, (X ⊗ Y)_m = X_m ⊗ Y. So [I, X], commas, cells of type ≡, Inv and full faithfulness are pointwise. Hence (eqv) holds.
 - *Groupoids and Core.* X → [I, X] is an equivalence iff it is so in each degree. So groupoids are the sequences of groupoids, Core is computed in each degree, and so is |W|.
 - *(gen) and (img).* A map X → L is fully faithful iff it is so in each degree. The full image in each degree is a sequence, since maps carry images to images, and it is the initial one. So (gen) and (img) hold because they hold in Cat_ω.
-- *Descent.* A fibration over S is a sequence of fibrations E_m → S_m, whose maps E_m → E_{m+1} are maps of fibrations over S_m → S_{m+1}. The glued object S is computed in each degree, also for →, since A ⊗ I is. In each degree, descent is an equivalence between fibrations over S_m with their maps and gluing data with their maps, and it is natural in S_m. The maps of gluing data are pairs h_B, h_C with the cell σ, which is what (DESC) asks at level 1. So the equivalences pass to sequences.
+- *Descent.* A fibration over S is a sequence of fibrations E_m → S_m, whose maps E_m → E_{m+1} are maps of fibrations over S_m → S_{m+1}. The glued object S is computed in each degree, also for →, since A ⊗ I is. In each degree, descent is an equivalence between fibrations over S_m with their maps and gluing data with their maps, and it is natural in S_m. The maps of gluing data are pairs h_B, h_C with the cell σ, which is what (DESC) asks at level 1. So the equivalences pass to sequences. This uses that (DESC) at level 1 is stated for any two fibrations, not only for glued ones.
 - *Linear sources.* 𝒬 is presentable, biclosed and cartesian closed, and base change along a fibration is pointwise. So they preserve colimits.
-- *The coherence rule over planar contexts* holds in every representable multicategory of this kind.
+- *The coherence rule over planar contexts and trees* holds in every representable multicategory of this kind.
+- *First and last structures, with (nat),* hold too, by the check.
 
 So this is an argument at the level of the earlier Theorem 6.4, with descent, (gen) and (img) added.
 
@@ -32,18 +33,18 @@ So this is an argument at the level of the earlier Theorem 6.4, with descent, (g
 
 ## 2. The case W = I
 
-> **Theorem 1.** For every A, P(A, I) → A × I is an equivalence. In words: a map A ⊗ I → Z whose mixed cells are invertible is the same as a map A × I → Z.
+> **Theorem 1.** For every A, P(A, I) → A × I is an equivalence. The proof uses descent and, through (COLL′), (gen) and (img). In words: a map A ⊗ I → Z whose mixed cells are invertible is the same as a map A × I → Z.
 
 *Proof.* Let P := P(A, I). It is A ⊗ I with its naturality squares inverted: one family of 2-cells, over the arrows of A, with its parameter on the left. View P and A × I over I.
 
 1. *Ends.* Fibres over an end preserve pushouts (`collage-rule.md` §4, Proposition 1), so both ends of P are A. The same holds for A × I.
-2. *Crossing arrows of P.* Let i₀ : A → P be the end 0. By descent, a fibration over P is a pair F₀, F₁ of fibrations over A with a map h : F₀ → F₁ over A, by (DESC) at →. Over the inverted squares it says that h commutes with transport, that is, h is a map of fibrations.
-   Let E be given by F₀ = F₁ = [I, A], with the target as projection, and h = 1. Let e : A → E be the constant arrows, over i₀. For a fibration F over P, a map of fibrations E → F is a pair h₀, h₁ with h₁ ≡ tr ∘ h₀. So it is a map of fibrations h₀ : [I, A] → i₀*F over A. [I, A] is the free fibration on 1_A, so h₀ is the same as a map A → i₀*F over A. This is the hypothesis of Lemma 1 of `descent-and-what-it-gives.md` §2, for a family of sources. So i₀ ↓ P ≃ E, and the crossing arrows of P are the fibre of E over the end 1, which is [I, A].
+2. *Crossing arrows of P.* Let i₀ : A → P be the end 0. By descent, a fibration over P is a pair F₀, F₁ of fibrations over A with a map h : F₀ → F₁ over A, by (DESC) at →. Inverting the squares is a pseudo pushout: the two paths of length 2 around a square, A₁ → A ⊗ I with A₁ := [I, A], are glued along their composites. So (DESC) at ≡ applies, and it says that h commutes with transport, that is, h is a map of fibrations.
+   Let E be given by F₀ = F₁ = [I, A], with the target as projection, and h = 1. Let e : A → E be the constant arrows, over i₀. For a fibration F over P, a map of fibrations E → F is a pair h₀, h₁ with h₁ ≡ tr ∘ h₀. Here tr ∘ h₀ is a map of fibrations because tr is one, and tr is one because F lives over P and not only over A ⊗ I. This is where the inversion is used. So the pair is a map of fibrations h₀ : [I, A] → i₀*F over A. [I, A] is the free fibration on 1_A, so h₀ is the same as a map A → i₀*F over A. This is the hypothesis of Lemma 1 of `descent-and-what-it-gives.md` §2, for a family of sources. So i₀ ↓ P ≃ E, and the crossing arrows of P are the fibre of E over the end 1, which is [I, A].
 3. *Crossing arrows of A × I* over 0 → 1 are also [I, A]. The map P → A × I respects this: both sides send u : a → a′ to the composite of the arrow over I at a with u.
 4. By (COLL′) an object over I is the collage of its ends and its crossing arrows. So a map over I that is an equivalence on these three is an equivalence. ∎
 
 *Consequences.*
-- *Natural transformations.* An arrow f → g of the function object A\ᵐB is a map A × I → B. By Theorem 1 it is a map A ⊗ I → B with invertible squares: components f a → g a with invertible naturality cells. For a family of transformations over a groupoid V, take A × V for A and use V ⊗ I ≃ V × I, the next item.
+- *Natural transformations.* An arrow f → g of the function object A\ᵐB is a map A × I → B. By Theorem 1 it is a map A ⊗ I → B with invertible squares: components f a → g a with invertible naturality cells. For a family of transformations over a groupoid V, take A × V for A and use V ⊗ I ≃ V × I, the next item. This needs the function object to be defined by the entry A × W → B. Defined by multimaps with a pseudo gap, it would need (C1′) again.
 - *K ⊗ I ≃ K × I* for a groupoid K, since its mixed cells are invertible.
 - *I × I* is I ⊗ I with its square inverted. So a pseudo square is a square with a cell of type ≡. `wanted-rows-derivations.md` §3, step 3, cites (C1′) for this, and Theorem 1 at A = I is enough.
 
@@ -74,5 +75,5 @@ So this is an argument at the level of the earlier Theorem 6.4, with descent, (g
 
 | Item | Owner |
 |---|---|
-| Independent reading. Weak points: descent in 𝒬 (§1), and step 2 of Theorem 1 | "Find what was smuggled into the kernel" |
+| The four points of the reading (`reviews/product-comparison-check-2026-12-23.md` §4) | the author, "Verify the repaired inner interchange proof" |
 | (A1) and (C1′) stated as one operation family (prod) | "Make the kernel uniform in CaTT style" |

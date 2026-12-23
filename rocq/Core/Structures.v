@@ -334,7 +334,7 @@ Definition c_covariant p q (E : Ctx K) (C : Ty K) : bool :=
   | Some (s, t) =>
       negb (uses_from n s) &&
       (negb (uses_from n t) ||
-       match t with var x => Nat.leb n x && Nat.ltb x (n + (n - q)) && sort_at q E (x - n + q) | _ => false end)
+       match t with var x => Nat.leb n x && Nat.ltb x (n + (len E - q)) && sort_at q E (x - n + q) | _ => false end)
   | None => false
   end.
 

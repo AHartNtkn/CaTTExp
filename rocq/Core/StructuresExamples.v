@@ -118,6 +118,10 @@ Example nat_framed_moving_source : rows (nat_ 1) (framed_ix [var 0] (arr star (v
 Proof. vm_compute. reflexivity. Qed.
 Example nat_wrong_frame : at_arity (nat_ 1) (framed_ix [unit_ star (var 0)] (arr star (var 1) (var 5))) = false.
 Proof. vm_compute. reflexivity. Qed.
+(* A frame (Y) with fewer entries than Γ = (P, P′), at g = (Y, Y): both carriers of τ may be the
+   target of C *)
+Example nat_small_frame : map (fun i => at_arity (nat_ 2) (d_ctx (ctx [star; star; star; star]) [] (d_ctx (ctx [star]) [] (d_sub (subs [var 0; var 0]) (d_ty (arr star (var i) (var (i + 2))) d_nil))))) [1; 2] = [true; true].
+Proof. vm_compute. reflexivity. Qed.
 (* (nat) has one name: the flag is `first` *)
 Example nat_one_name : rows (n_st (mk_st s_nat false 1 0)) (cix Enat CPB) = None.
 Proof. vm_compute. reflexivity. Qed.

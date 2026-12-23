@@ -1,8 +1,7 @@
 (* The comparison `move` : R(ℓ) → Q of Core/CocartesianForm.v is invertible (spec/kernel-summary.md
    §7; notes/fib-by-a-cocartesian-arrow.md §3), and χ(ℓ) ; move ≡ P. So a lift is cocartesian,
    which is an inverse of χ(ℓ), exactly when the map P : L → Q of factorisations through f has
-   an inverse. That last step, closure of invertible maps under composites and cancellation, is
-   not here.
+   an inverse (Core/FactorisationForm.v).
 
    Everything is over generic E, X, p, T, g, f, φ, α, o, ℓ, c ([Par]), and checked in the
    kernel's table. Each composite is computed in three steps:

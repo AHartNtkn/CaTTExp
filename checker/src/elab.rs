@@ -29,6 +29,9 @@ pub struct Elab {
     /// `via` declarations whose contracted context was permuted: the order used
     pub gcoh_orders: HashMap<String, Vec<String>>,
     item_note: Option<String>,
+    /// names of `lim`-target cell entries that stand for other entries and
+    /// name no term here: the message to give at a use
+    notation: HashMap<String, String>,
     pub defs: HashMap<String, Def>,
     scopes: Vec<HashMap<String, TmId>>,
     pub results: Vec<stats::ItemResult>,
@@ -228,6 +231,7 @@ impl Elab {
             ck: Checker::new(),
             gcoh_orders: HashMap::new(),
             item_note: None,
+            notation: HashMap::new(),
             defs: HashMap::new(),
             scopes: vec![],
             results: vec![],
@@ -553,7 +557,9 @@ impl Elab {
                     }
                 }
             }
-            // n itself names no term: its legs n_e are the entries
+            // n itself names no term here: its legs n_e are the entries
+            let legs: Vec<String> = (1..es2.len()).map(|i| format!("{}_{}", n, nm2.get(i).cloned().unwrap_or(format!("{}", i)))).collect();
+            self.notation.insert(n.to_string(), format!("'{}' is notation for the cells {} (one for each leg); the cell into the limit made from them is not in this slice", n, legs.join(", ")));
             return Ok(Some(None));
         }
         let mut peeled = false;
@@ -602,8 +608,11 @@ impl Elab {
         self.bind(&format!("{}_0", n), k0)?;
         let k1 = push(self, &format!("{}_1", n), t1, es, names, vs);
         self.bind(&format!("{}_1", n), k1)?;
-        let t = self.ck.mv(ci, k0, k1)?;
-        Ok(Some(Some(t)))
+        // review L-2: mv(n_arr[i]; n_0, n_1) is u′ → v′, the transpose of
+        // the declared u → v; the cell back into the residual is not here
+        let _ = ci;
+        self.notation.insert(n.to_string(), format!("'{}' is notation for the entries {n}_arr, {n}_0 and {n}_1; mv({n}_arr[i]; {n}_0, {n}_1) is its transpose, and the cell into the residual is not in this slice", n, n = n));
+        Ok(Some(None))
     }
 
     fn closed_ctx(&mut self, ctx: &[Binder], lim: bool) -> R<(Vec<Entry>, Vec<String>, HashMap<VarId, TmId>)> {
@@ -1067,7 +1076,10 @@ impl Elab {
                         Err(format!("line {}: empty head", line))
                     }
                     Some(_) => Err(format!("line {}: '{}' needs arguments", line, n)),
-                    None => Err(format!("line {}: unknown name '{}'", line, n)),
+                    None => Err(match self.notation.get(n) {
+                        Some(m) => format!("line {}: {}", line, m),
+                        None => format!("line {}: unknown name '{}'", line, n),
+                    }),
                 }
             }
             Expr::Lim(ctx, args) => {
@@ -1080,6 +1092,7 @@ impl Elab {
             }
             Expr::Sig(last, ctx) => {
                 self.scopes.push(HashMap::new());
+                let saved_notation = self.notation.clone();
                 let res = (|| -> R<(Vec<Entry>, Vec<String>)> {
                     let mut es = vec![];
                     let mut names = vec![];
@@ -1108,6 +1121,7 @@ impl Elab {
                     }
                     Ok((es, names))
                 })();
+                self.notation = saved_notation;
                 self.scopes.pop();
                 let (es, names) = res?;
                 let star = self.ck.st.star;
@@ -1166,7 +1180,10 @@ impl Elab {
                         }
                         Ok(r)
                     }
-                    None => Err(format!("line {}: unknown name '{}'", line, n)),
+                    None => Err(match self.notation.get(n) {
+                        Some(m) => format!("line {}: {}", line, m),
+                        None => format!("line {}: unknown name '{}'", line, n),
+                    }),
                 }
             }
             Expr::Hole(line) => Err(format!(
@@ -1761,7 +1778,10 @@ impl Elab {
                 self.ck.fold.entry(r).or_insert((n.to_string(), args));
                 Ok(r)
             }
-            None => Err(format!("unknown name '{}'", n)),
+            None => Err(match self.notation.get(n) {
+                Some(m) => m.clone(),
+                None => format!("unknown name '{}'", n),
+            }),
         }
     }
 

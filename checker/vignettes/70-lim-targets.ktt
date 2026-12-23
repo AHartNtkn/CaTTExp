@@ -6,6 +6,7 @@
 -- object over Γ is no entry: it is the display p (review L-1). A cell
 -- between maps into a residual is the free arrow n_arr with I := ⟦D¹⟧ in
 -- its gap and the ends n_0, n_1; into a last Δ′, a cell n_e for each leg.
+-- n itself names no term in this slice (reviews L-2, L-3).
 import "prelude.ktt"
 let top := Lim{ | }
 check "a map into A\\X is an entry (A, S ▸ X)" (A : *) : * := First{ (X : *) (z : top -> X) (d : X -> lres(A, X)) }
@@ -27,3 +28,5 @@ check "nested residuals" (A B : *) : * := First{ (X : *) (z : top -> X) (u : X -
 check "a cell between maps into a last Δ′: a cell for each leg" : * := First{ (X : *) (z : top -> X) (u : X -> P(X)) (v : X -> P(X)) (c : u -> v) (e : c_l == c_l) }
 check "the leg given by p has no cell" (B : *) (b0 : top -> B) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (u : X -> Last{ (W : *) (l : W -> B) (r : W -> X) }) (ou : comp(u_r, p) == p) (v : X -> Last{ (W : *) (l : W -> B) (r : W -> X) }) (ov : comp(v_r, p) == p) (c : u -> v) (oc : mv(whiskR(c_r, p), ou, ov) == id2(p)) }
 check "the lift of the expanded signature" (A B : *) (b : (A, B |> B)) : First{ (X : *) (d : X -> lres(A, X)) } -> B := liftS(First{ (X : *) (d : X -> lres(A, X)) }; B, b; X)
+fail "a cell into a residual names no term here (review L-2)" (A : *) : * := First{ (X : *) (z : top -> X) (d : X -> lres(A, X)) (n : d -> d) (m : n == id2(d)) }
+fail "a cell into a last Δ′ names no term here (review L-3)" : * := First{ (X : *) (z : top -> X) (u : X -> P(X)) (v : X -> P(X)) (c : u -> v) (m : c == c) }

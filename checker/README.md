@@ -199,8 +199,9 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   or the lift. A leg into an object over Γ is no entry: it is the display
   p of a carrier over that object. A cell between maps into a residual is
   the free arrow `n_arr` with I := ⟦D¹⟧ in its gap and its ends `n_0`,
-  `n_1` (n is the moved cell); into a last Δ′ of operations it is a cell
-  `n_e` for each leg not given by p (vignette 70). Not yet: cells over X whose
+  `n_1`; into a last Δ′ of operations it is a cell `n_e` for each leg not
+  given by p. For a cell entry, n itself names no term yet: the cell back
+  into the residual or the limit is not built (vignette 70). Not yet: cells over X whose
   ends are composites, the surface `X : * over B`, and cells between maps
   into a last Δ′ that has cells.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between

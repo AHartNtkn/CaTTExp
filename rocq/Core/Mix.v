@@ -18,13 +18,20 @@
        (PlanarTree.v's vertex_case), and so is λ, at the evaluation of C;
      - α ⊗ λ is the directed interchange coherence (ContractExamples.v,
        `interchange_directed`), from (f ◃ λ) ; (α ▹ g′) to (α ▹ g) ; (f′ ◃ λ).
-   mix(A|B) for t is Inv(□): s, s′ in the other direction, l : s ; □ ≡ 1 and
-   r : □ ; s′ ≡ 1 ([mix_entries]).
+   mix(A|B) for t is given here as the inverse data of (eqv) for □: s, s′ in
+   the other direction, l : s ; □ ≡ 1 and r : □ ; s′ ≡ 1 ([mix_entries]).
+   The sheet's label stands for the two entries of Inv(□), c : P ≡ Q and
+   |c| ≡ □. The four entries give them by (eqv), as eqv(□; s, s′; l, r) and
+   eqv°, and the converse is derived. The two forms are not compared in Rocq
+   here.
 
    Not here yet: blocks of several objects (which need ⊗P), mix as an entry
    of a signature such as P(A, B) := μ(X; m : (A, B ▸ X); mix) (Structures.v
    does not take cell entries of dimension 3 and 4 with these ends), and
-   (MIX-intro), (source), (cut). *)
+   (MIX-intro), (source), (cut); mix for a cell at a shape input (the sheet
+   reads it on the cell itself); and any check beyond typing: the examples
+   check that □ and the mix entries are well typed, and that □ is directed.
+   That □ is the sheet's square rests on the construction above. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Multimap Core.StructureNames Core.ShapeInputs Core.ConeLists.
 Import ListNotations.

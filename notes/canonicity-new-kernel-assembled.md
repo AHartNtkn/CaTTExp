@@ -188,3 +188,81 @@ Choose the leg relative to the legs of A's ends, as a general coh whose type nam
 | Item | Owner |
 |---|---|
 | R1 (the base takes the ends' comparisons) and R2 (solve for τ_y, at every J) written into `coh-beta-span-translation.md` | CCB |
+
+## 6. Canonicity without the binder ∀Δ.Φ (2026-12-23, CCB) [argued, unchecked]
+
+*Asked by the coordinator. The form is `rules-from-wanted-results.md` §4.1 with `ad-hoc-primitives.md` §2.2. Limits and initial models remain, each with a universal structure, existence and uniqueness, and with no term over a variable model. β for an open term, rec_σ ∘ c[μΔ, η] ≡ c[σ], is no longer a rule. The form is being checked by "Prove SUB's binder laws".*
+
+### 6.1 The direct argument
+
+The gluing is the same, Gl = C ↓ G with G = E_D(⊤, –), with no right maps. But every rule is now a rule about **closed data and a substitution**, so each one is interpreted in Gl itself. There are no cubes Gl^J, no Theorem R, and no span translation.
+
+| Rule | Its row in Gl | Rests on |
+|---|---|---|
+| (coh), plain and general, and (coh-β) | O §3: Δ → Γ₀ is an equivalence in the gluing, by the clause for ≡ | K §§1–2, O §3 |
+| t ≡ u; (eqv) with two inverses | K §§1–2; §§4–5 here | — |
+| Limits: ∀Φ, π, Λc, β, u(θ) | componentwise: G preserves limits, so (∀Φ_C, ∀Φ_syn, induced) has the universal structure. Existence and uniqueness are componentwise, since every premise is over Γ | G preserves limits, the lax cotensor included |
+| Initial models: μΔ, η, rec_σ, rec's cell, uniqueness | semantic μ in C, syntactic μΔ, and the structure map rec_C into G(μΔ_syn), which carries a C-model of Δ through G(η). Uniqueness is componentwise | **Lemma L**, if Δ has entries that are multimaps or tensors. Otherwise only that G preserves limits |
+| Multimaps, ⊗, I, residuals, planar composites, (SLOT-coh) | Gl carries the slot structure | **Lemma L ⇐ Lemma P_𝒞(Π)**, with Step 1′ (§6.2) |
+| (CEN) | componentwise | as now |
+| Descent | `canonicity-descent-and-image.md` §1 | D1 |
+| Core, Img, (img), (gen) | `canonicity-descent-and-image.md` §2 | K1 |
+
+**The free shapes and the read-off are unchanged.**
+- ⟦Θ⟧ is an initial model, so its glued value (P, ⟦Θ⟧, e_P) comes from the μ row.
+- Parts 2–3 of §1 are read off by fullness at probe objects and Lemma 1 (K §7).
+- Part 1, C5⁺, is the same comparison.
+
+### 6.2 Lemma P without the binder: Step 1′
+
+Lemma P_𝒞 used BREP's Λ twice:
+- at the probe context P_θ⃗ = (X, f), in Step 1 (§9.2 of `syn-pair-algebraic-gluing.md`, second reading L1: "Λ with a list apex");
+- at (Π; a⃗), in Lemma P_𝒞(Π) (`probe-fragment.md` §5).
+
+Both are uses of β at open terms. Replace them as follows.
+- **The maps stay.** t ↦ t[⊗⟦θ⃗⟧, m] is substitution. rec_f : ⊗⟦θ⃗⟧ → X exists over P_θ⃗, because its premise f is over Γ = P_θ⃗. So it is an instance of the new rule, not a term over a variable model.
+- **What is lost is the comparison** rec_f ∘ t[⊗⟦θ⃗⟧, m] ≅ t for all t at once. Prove it for the fragment only:
+
+> **Step 1′.** For every 𝒞-term t over P_θ⃗ (resp. over (Π; a⃗)), there is an `inv` 𝒞-cell ν_t : rec_f ∘ t[⊗⟦θ⃗⟧, m] ≅ t, chosen relative to the ν's of t's boundary.
+
+*Proof, by induction on t.*
+- *At f:* rec_f ∘ m ≡ f, which is rec's own cell, from closed data.
+- *At a former F of 𝒞:* rec_f ∘ F(a⃗[m]) ≅ F(rec_f ∘ a⃗[m]) ≅ F(a⃗), the second step by the ν of the arguments. The first step is F's naturality under postcomposition with a map:
+  - for `coh` and the (SLOT-coh) heads: functoriality and the heads' naturality instances;
+  - for the cut, the residuals, lim and the shape-pair row: the row's uniqueness at closed data, which stays;
+  - for (CEN) and (DES): their cells.
+- *Relative choice:* as in §10.13, where the boundary/substitution lemma L1 makes ν literal on boundaries.
+
+This is `binder-representability.md` Prop. B.3, "for each particular term", made uniform over the explicit fragment 𝒞. It needs no rule beyond the rows of 𝒞. ∎
+
+**With Step 1′ in place of Step 1, the rest of Lemma P_𝒞 is unchanged:**
+- `probe-fragment.md` §§1–5, with "BREP's Λ at (X, f) and (Π; a⃗)" replaced by rec and Step 1′;
+- the normalization §§10–10.14.
+
+The reduction of P_𝒞(Π) to P_𝒞 is then rec at the initial model of the positive context (Π; a⃗), with Step 1′.
+
+### 6.3 What is still needed, and what goes
+
+| Part of the current proof | Without the binder |
+|---|---|
+| Theorem R, relative form in Gl^J (F4) | **goes.** It existed for β at open terms |
+| Gl^J, cubes □_Λ, cube diagrams in (G-pres′) (F3) | **goes.** F3 reduces to Gl being presented, with evaluation a fibration |
+| The span translation t^J (T1), with `coh-beta-span-translation.md` | **goes as an input.** It stays as a method of proof (`rules-from-wanted-results.md` §4.1, last line) |
+| (HR) cells (T2), and (SLOT-coh⊗) admissibility through Claim H | **goes as an input.** It served only the span translation |
+| S102, the (CYL-ind) row at slot heads (T3) | **goes** (it was going already, by the coherence rule) |
+| Closed-binder comparison cells, (REIDX), BREP-β rows (R7 in part) | **go.** They exist because of the binder |
+| BREP's Λ in 𝒞 (N6 of the normalization check) | **replaced** by rec and Step 1′ |
+| Lemma P_𝒞 and P_𝒞(Π), §§10–10.14, `probe-fragment.md` | **stays**, with Step 1′ |
+| Lemma L, (Syn-Pair) clause 1 | **stays**, if multimaps stay. It is needed for Gl to carry the slot structure, and for μ with multimap entries |
+| The rows of limits and initial models | **simpler:** componentwise, closed data only |
+| (coh), (coh-β), ≡, (eqv) | stay, as in §§2, 4–5 |
+| Descent (D1), core and image (K1) | stay, as in `canonicity-descent-and-image.md` |
+| The critical-pair script | stays as evidence for §10's clash list. It never used the binder |
+
+**So the shorter argument is:** componentwise rows in Gl for every rule, Lemma L for the multimap structure, and the read-off at free shapes. Its only non-routine input is Lemma P_𝒞(Π), which is checked at argument level for the present kernel, plus Step 1′, which is new.
+
+### 6.4 To check
+
+1. **Step 1′**, especially the cut and residual cases, where naturality under rec_f is the row's uniqueness. It must be applied to a non-closed W (here P_θ⃗), which the new rule allows because every premise is over Γ.
+2. **The μ row for signatures with multimap entries.** It uses Lemma L in Gl. Lemma L uses P_𝒞(Π), which uses μ of positive contexts in the *syntax* only. So there is no circle, but the order should be stated.
+3. **That no derived rule uses β at an open term.** This is `ad-hoc-primitives.md` §2.2's search by rule names, with its stated risk.

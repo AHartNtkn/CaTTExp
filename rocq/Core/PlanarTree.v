@@ -13,8 +13,11 @@
    case asks for equal values, every node used on both sides, and every
    object used.
 
-   Not here yet: cells at the vertices and the input word (gaps), and
-   dimension above 2. *)
+   Cells at one vertex ([cell_case]): a chain of 2-cells between nodes of
+   the same type, so whiskering a cell (or a vertical composite of cells) by
+   the rest of the tree is the operation case at s ⇒ t. Not here yet: cells
+   at several vertices (the input word, with gaps and the Gray tensor), the
+   coherence case between cells, and dimension above 2. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Contract Core.Multimap Core.PlanarRule.
 Import ListNotations.
@@ -39,14 +42,24 @@ Definition node_io (B : Ty K) : option (list nat * nat) := match B with
 Definition mem (x : nat) (xs : list nat) := existsb (Nat.eqb x) xs.
 Fixpoint count (x : nat) (xs : list nat) : nat := match xs with [] => 0 | y :: ys => (if Nat.eqb x y then 1 else 0) + count x ys end.
 
+Definition es (G : Ctx K) := Multimap.entries G.
+Definition objs (G : Ctx K) := map fst (filter (fun '(_, B) => match B with star => true | _ => false end) (es G)).
+Definition all_nodes (G : Ctx K) : list (nat * (list nat * nat)) :=
+  flat_map (fun '(i, B) => match node_io B with Some io => [(i, io)] | None => [] end) (es G).
+(* A cell between two nodes of the same type *)
+Definition cells (G : Ctx K) : list (nat * (nat * nat)) :=
+  flat_map (fun '(i, B) => match B with
+    | arr C (var a) (var b) => match node_io C with Some _ => [(i, (a, b))] | None => [] end
+    | _ => [] end) (es G).
+(* Every entry is an object or a node *)
+Definition only_trees (G : Ctx K) := Nat.eqb (length (objs G) + length (all_nodes G)) (length (es G)).
+
+(* The tree of G with the nodes in [drop] left out *)
 Section Tree.
 Variable G : Ctx K.
-Definition es := Multimap.entries G.
-Definition objs := map fst (filter (fun '(_, B) => match B with star => true | _ => false end) es).
-Definition nodes : list (nat * (list nat * nat)) :=
-  flat_map (fun '(i, B) => match node_io B with Some io => [(i, io)] | None => [] end) es.
-(* Every entry is an object or a node *)
-Definition only_trees := Nat.eqb (length objs + length nodes) (length es).
+Variable drop : list nat.
+Definition nodes := filter (fun '(i, _) => negb (mem i drop)) (all_nodes G).
+Let objs := objs G.
 Definition producer (x : nat) := find (fun '(_, (_, y)) => Nat.eqb x y) nodes.
 Fixpoint grow (fuel : nat) (x : nat) : option tr := match fuel with 0 => None | S f =>
   match producer x with
@@ -60,7 +73,7 @@ Definition all_outputs := map (fun '(_, (_, y)) => y) nodes.
 Definition linear := forallb (fun x => Nat.leb (count x all_inputs) 1 && Nat.leb (count x all_outputs) 1) objs.
 (* The tree, its leaves and its root *)
 Definition total : option (tr * list nat * nat) :=
-  if negb (only_trees && linear) then None else
+  if negb linear then None else
   match filter (fun x => negb (mem x all_inputs)) objs with
   | [z] => let f := S (length nodes) in
       match grow f z with
@@ -75,7 +88,7 @@ End Tree.
 Fixpoint list_eqb (xs ys : list nat) : bool := match xs, ys with
   | [], [] => true | x :: xs, y :: ys => Nat.eqb x y && list_eqb xs ys | _, _ => false end.
 (* The operation case at the type (X⃗ ▸ Z) *)
-Definition op_case (G0 : Ctx K) (A0 : Ty K) : bool := match node_io A0, total G0 with
+Definition op_case (G0 : Ctx K) (A0 : Ty K) : bool := only_trees G0 && match node_io A0, total G0 [] with
   | Some (xs, z), Some (_, ls, root) => list_eqb xs ls && Nat.eqb z root
   | _, _ => false end.
 
@@ -103,7 +116,7 @@ Fixpoint value (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option tr := 
       | None => None end
   | former k (d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil))))) s =>
       if is_plain k && op_case D A then
-        match total D with
+        match total D [] with
         | Some (tree, _, _) => let args := sub_terms s in
             replace (fun n => match nth_error args n with Some a => value f G a | None => None end) tree
         | None => None end
@@ -135,14 +148,37 @@ Fixpoint tr_eqb (t u : tr) : bool := match t, u with
 Definition coh_case (G0 : Ctx K) (B : Ty K) (s t : Tm K) : bool :=
   match B, value 50 G0 s, value 50 G0 t with
   | arr star _ _, Some v, Some w =>
-      tr_eqb v w &&
-      forallb (fun '(n, _) => mem n (tr_nodes v) && mem n (tr_nodes w)) (nodes G0) &&
-      forallb (fun x => mem x (flat_map (fun '(_, (xs, y)) => y :: xs) (nodes G0)) || mem x (match node_io B with Some (xs, y) => y :: xs | None => [] end)) (objs G0)
+      only_trees G0 && tr_eqb v w &&
+      forallb (fun '(n, _) => mem n (tr_nodes v) && mem n (tr_nodes w)) (all_nodes G0) &&
+      forallb (fun x => mem x (flat_map (fun '(_, (xs, y)) => y :: xs) (all_nodes G0)) || mem x (match node_io B with Some (xs, y) => y :: xs | None => [] end)) (objs G0)
   | _, _, _ => false end.
+
+(* Cells at one vertex: a chain c₁ : n₀ ⇒ n₁, …, c_k : n_{k-1} ⇒ n_k of cells
+   between nodes (a globular pasting context of 2-cells at that vertex). The
+   operation case at s ⇒ t asks that s be the tree with n₀ at the vertex and t
+   the tree with n_k there, every entry used. *)
+Fixpoint chain (fuel : nat) (cs : list (nat * (nat * nat))) (n : nat) : list nat := match fuel with 0 => [n] | S f =>
+  match find (fun '(_, (a, _)) => Nat.eqb a n) cs with
+  | Some (_, (_, b)) => n :: chain f cs b
+  | None => [n] end end.
+Definition cell_case (G0 : Ctx K) (B : Ty K) (s t : Tm K) : bool :=
+  let cs := cells G0 in
+  let starts := filter (fun '(_, (a, _)) => negb (existsb (fun '(_, (_, b)) => Nat.eqb a b) cs)) cs in
+  match cs, starts with
+  | _ :: _, [(_, (n0, _))] =>
+      let path := chain (length cs) cs n0 in
+      Nat.eqb (length path) (S (length cs)) &&
+      Nat.eqb (length (objs G0) + length (all_nodes G0) + length cs) (length (es G0)) &&
+      match node_io B, total G0 (tl path), total G0 (removelast path), value 50 G0 s, value 50 G0 t with
+      | Some (xs, z), Some (ts, ls, r), Some (tg, ls', r'), Some v, Some w =>
+          list_eqb xs ls && list_eqb xs ls' && Nat.eqb z r && Nat.eqb z r' && tr_eqb v ts && tr_eqb w tg
+      | _, _, _, _, _ => false end
+  | _, _ => false end.
 
 Definition tree_side (G0 : Ctx K) (A0 : Ty K) : bool := match A0 with
   | arr star _ _ => op_case G0 A0
-  | arr B s t | eqv B s t => coh_case G0 B s t
+  | arr B s t => coh_case G0 B s t || cell_case G0 B s t
+  | eqv B s t => coh_case G0 B s t
   | _ => false end.
 Definition tree_accept (G0 : Ctx K) (A0 : Ty K) : bool :=
   globular_half G0 A0 || tree_side G0 A0.

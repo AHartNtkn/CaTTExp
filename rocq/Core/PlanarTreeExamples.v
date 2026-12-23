@@ -90,3 +90,38 @@ Proof. vm_compute. reflexivity. Qed.
 Definition interchange : Ty K := arr (hom [3; 4] 2) g_first h_first.
 Example interchange_as_coherences : accepts P (c_ P interchange) interchange = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(* Cells at one vertex. x y z w = 0 … 3, f f' : (x, y ▸ z) (4, 5),
+   α : f ⇒ f' (6), g : (w ▸ x) (7): whiskering α by g. *)
+Definition W : Ctx K := extend (extend (extend (extend (stars 4) (hom [0; 1] 2)) (hom [0; 1] 2)) (arr (hom [0; 1] 2) (var 4) (var 5))) (hom [3] 0).
+Definition whisker : Ty K := arr (hom [3; 1] 2) (in_left 0 1 2 3 (var 4) (var 7)) (in_left 0 1 2 3 (var 5) (var 7)).
+Example whisker_accepted : accepts W (c_ W whisker) whisker = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition backwards : Ty K := arr (hom [3; 1] 2) (in_left 0 1 2 3 (var 5) (var 7)) (in_left 0 1 2 3 (var 4) (var 7)).
+Example backwards_control : ty_ok W backwards = true.
+Proof. vm_compute. reflexivity. Qed.
+Example backwards_refused : accepts W (c_ W backwards) backwards = false.
+Proof. vm_compute. reflexivity. Qed.
+(* Without g in the target *)
+Definition lost : Ty K := arr (hom [3; 1] 2) (in_left 0 1 2 3 (var 4) (var 7)) (in_left 0 1 2 3 (var 4) (var 7)).
+Example lost_control : ty_ok W lost = true.
+Proof. vm_compute. reflexivity. Qed.
+Example lost_refused : accepts W (c_ W lost) lost = false.
+Proof. vm_compute. reflexivity. Qed.
+(* A vertical pair α : f ⇒ f', β : f' ⇒ f'' at one vertex, whiskered by g *)
+Definition V : Ctx K := extend (extend (extend (extend (extend (extend (stars 4) (hom [0; 1] 2)) (hom [0; 1] 2)) (arr (hom [0; 1] 2) (var 4) (var 5))) (hom [0; 1] 2)) (arr (hom [0; 1] 2) (var 5) (var 7))) (hom [3] 0).
+Definition vwhisker : Ty K := arr (hom [3; 1] 2) (in_left 0 1 2 3 (var 4) (var 9)) (in_left 0 1 2 3 (var 7) (var 9)).
+Example vertical_whisker : accepts V (c_ V vwhisker) vwhisker = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition vhalf : Ty K := arr (hom [3; 1] 2) (in_left 0 1 2 3 (var 4) (var 9)) (in_left 0 1 2 3 (var 5) (var 9)).
+Example vertical_half_control : ty_ok V vhalf = true.
+Proof. vm_compute. reflexivity. Qed.
+Example vertical_half_refused : accepts V (c_ V vhalf) vhalf = false.
+Proof. vm_compute. reflexivity. Qed.
+(* An unused cell is refused: α : f ⇒ f, and f ⇒ f *)
+Definition loop : Ctx K := extend (extend (stars 2) (hom [0] 1)) (arr (hom [0] 1) (var 2) (var 2)).
+Definition ff : Ty K := arr (hom [0] 1) (var 2) (var 2).
+Example loop_control : ty_ok loop ff = true.
+Proof. vm_compute. reflexivity. Qed.
+Example loop_refused : accepts loop (c_ loop ff) ff = false.
+Proof. vm_compute. reflexivity. Qed.

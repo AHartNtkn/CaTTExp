@@ -1,7 +1,9 @@
 (* BREP at Φ = X_i (spec 06 and 09 §9.3) as rows of a table, in the kernel
    without marks. This is the port of Kernel/Brep.v at signatures without
    labels: the names and the index computations are the same, and nothing here
-   uses the rules for ≡ (Core/Contract.v).
+   uses ≡. The kernel's ≡ is now the coherence rule of Core/Contract.v, with
+   |c| as arrow_of (Core/Contract.v); refl, ind and path are no longer
+   primitive rules (ind is derived in Core/ContractInduction.v).
 
    A signature is an index context `d_ctx E []`, whose first q entries are
    parameters, any context, and whose other entries are a positive context Δ:
@@ -14,12 +16,14 @@
    reads it (the premise that a base part d♭ or β♭ is invertible, the
    invertibility of the generic model's operation at a labelled entry, and
    of Λα when α is), and the witness rows that say that β and the other
-   comparison cells are invertible. A version with labels and witness rows,
-   written against the former rules for ≡ (refl, ind, path), is kept outside
-   the repository.
+   comparison cells are invertible. These are left to the shared signatures,
+   structures and morphisms of first and last structures
+   (notes/ad-hoc-primitives.md §2.3), which take entries of type ≡ and
+   replace the positivity and op_parts below.
 
    Substitution is admissible for every table (Core/Subst.v), so nothing here
-   needs the stability proofs of Kernel/BrepNatural.v. *)
+   needs the stability proofs of Kernel/BrepNatural.v. The rows do not see
+   definitions (Core/BrepNatural.v). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing.
 Import ListNotations.
@@ -179,14 +183,17 @@ Definition op_parts (P : Ctx K) q (v : Sub K) E d : option (Tm K * Tm K * nat) :
   let p := len P in
   if negb (Nat.leb q d) then None else
   match lookup E d with
-  | Some (arr star (var j) (var k)) =>
+  | Some (arr star src (var k)) =>
       if negb (sort_at q E k) then None else
-      if sort_at q E j then
-        Some (forall_at E q j v,
-              comp (forall_at E q j v) (var (p + (j - q))) (leg_at E q j (model P q v E))
-                   (var (p + (k - q))) (var (p + (d - q))), k)
-      else Some (subst_tm (var j) v, var (p + (d - q)), k)
-  | Some (arr star src (var k)) => if sort_at q E k then Some (subst_tm src v, var (p + (d - q)), k) else None
+      match src with
+      | var j =>
+          if sort_at q E j then
+            Some (forall_at E q j v,
+                  comp (forall_at E q j v) (var (p + (j - q))) (leg_at E q j (model P q v E))
+                       (var (p + (k - q))) (var (p + (d - q))), k)
+          else Some (subst_tm src v, var (p + (d - q)), k)
+      | _ => Some (subst_tm src v, var (p + (d - q)), k)
+      end
   | _ => None
   end.
 

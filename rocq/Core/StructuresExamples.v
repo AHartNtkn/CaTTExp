@@ -278,9 +278,11 @@ Proof. vm_compute. reflexivity. Qed.
 Example pglobe_nat_beta_G : at_arity (natb 1) (nat_head 1 Ep3 6 (eqv p2 (var 4) (var 5))) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* A directed cell between cells of type ≡, (W, a b : W → A, r r' : a ≡ b, G : r ⇛ r′), is refused
-   (S130): the whiskering h ◃ G that a morphism needs is no coherence *)
+   (S130): → over ≡ is no type of the kernel, so this is no context *)
 Definition Em3 := ctx [star; star; ar 1 0; ar 1 0; p2; p2; arr p2 (var 4) (var 5)].
 Example mixed_globe_refused : rows (n_st (mk_st s_form false 1 1)) (d_ctx Em3 [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example mixed_globe_no_context : ctx_ok Em3 = false.
 Proof. vm_compute. reflexivity. Qed.
 Example no_whiskL3_mixed : match whiskL3 (K := name) n_cell false true (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) with
   | coh _ _ _ => True | _ => False end.

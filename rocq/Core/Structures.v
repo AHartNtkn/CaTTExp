@@ -175,10 +175,8 @@ Definition cshape_of (A : Ty K) : option cshape :=
   | arr (arr star Sr Tg) u v => Some (c_cell true Sr Tg u v)
   | eqv (arr star Sr Tg) u v => Some (c_cell false Sr Tg u v)
   | arr (arr (arr star Sr Tg) u v) r r' => Some (c_cell3 true true Sr Tg u v r r')
-  (* A directed cell between cells of type ≡ is refused (S130). No coherence has such a cell
-     over cells of type ≡ that stay: contracting one of r, r' : u ≡ v leaves the other a loop
-     u ≡ u, which does not contract, so h ◃ G (whiskL3) does not exist and no morphism of the
-     signature could be typed. *)
+  (* A directed cell between cells of type ≡ is no type of the kernel (`has_arrows` in
+     Core/Typing.v: → is for objects and for cells of → types), so this shape is no entry (S130) *)
   | arr (eqv (arr star Sr Tg) u v) r r' => None
   | eqv (arr (arr star Sr Tg) u v) r r' => Some (c_cell3 true false Sr Tg u v r r')
   | eqv (eqv (arr star Sr Tg) u v) r r' => Some (c_cell3 false false Sr Tg u v r r')
@@ -243,7 +241,8 @@ Definition mv dir x y a a' ka b b' kb m : Tm K :=
                  eqv (obs2 0 1) (var 5) (var 6); rel dir (obs2 0 1) (var 2) (var 5)])
     (rel dir (obs2 0 1) (var 3) (var 6)) (sb [x; y; a; a'; ka; b; b'; kb; m]).
 (* w x : ⋆, h : w → x, y : ⋆, f g : x → y, al al′ : f ⇒ g, G : al ⇛ al′  ⊢  h ◃ al ⇛ h ◃ al′.
-   At d1 = false, d2 = true it is no coherence (S130), and [cshape_of] refuses that shape. *)
+   At d1 = false, d2 = true its context is no context, since G would be → over ≡ (S130), and
+   [cshape_of] refuses that shape. *)
 Definition rel2 d1 d2 (x y : nat) (f g al al' : Tm K) : Ty K := rel d2 (rel d1 (obs2 x y) f g) al al'.
 Definition whiskL3 d1 d2 w x h y f g al al' G : Tm K :=
   coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; obs2 1 3; rel d1 (obs2 1 3) (var 4) (var 5); rel d1 (obs2 1 3) (var 4) (var 5);

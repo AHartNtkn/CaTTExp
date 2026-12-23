@@ -12,6 +12,8 @@
   - first, Hom_{L_S}(y, y′) ≃ (maps El_y → El_{y′} over Δ that preserve cartesian arrows) for all y, y′. Theorem A gives this at the j(t), and the locus argument of `directed-classifier.md` §2, *Homs between any two objects*, gives it everywhere;
   - then Cl, the object of triples (u in T, y in L_S, an equivalence X_u ≅ El_y over Δ preserving cartesian arrows), is fully faithful over T, by exactly F-1, and it hits every object. So (E′) gives T → L_S.
 
+  *Correction (after PR 3827).* The sentence "so L_S → L is not monic" above is wrong, and the author's answer in §4b is right. A map is monic when it is monic on homs and on cores. On homs, L_S → L is the locally full inclusion of Theorem A. On cores it is monic too. An invertible arrow of L between objects of L_S is an equivalence over Δ, and an equivalence preserves cartesian arrows, so it lies in S, and so does its inverse. So Core(L_S) is the image of g in Core(L), the union of the components it meets. It is not K, and that is why g failing to be monic does not matter. Then T ×_L L_S → T is monic, and every cell of T lifts: arrows by F-1, objects merely, and higher cells because S is full on them. So it is invertible by (cells), as in Lemma G of `objects-from-homs.md` §1.4. This is a cleaner proof of F-3 than the one sketched here, and it replaces it.
+
   The nerve functor B′ → B″ is made in the same way, from the fibrewise nerve over B′. Its transports N(f) preserve cartesian arrows. This should be said in a sentence. It is the same argument, with S in place of all functors.
 
 ## 1. Other steps (they hold)
@@ -28,4 +30,4 @@
 |---|---|
 | F-1: state the hypothesis as transports that preserve cartesian arrows over Δ | "Find unbiased rules for the kernel" (author) |
 | F-2: cut B′ down to its (∞,1)-core | the author |
-| F-3: one sentence that Theorem 2 carries over to L_S, through its homs at all objects | the author |
+| F-3: done in §4b (PR 3827) by the monic L_S → L; see the correction in F-3 | done |

@@ -36,14 +36,17 @@
        source has exactly one carrier and fixed objects at its other places
        (spec/kernel-summary.md §6, (K⃗, X, K⃗′ ▸ F)). For first every place is open.
      - a former U of a first or last structure (μΔ′, ∀Δ′ of the grammar) applied to
-       carriers at its open parameters and to objects over Γ at the others (`open_head`,
-       `p_open`): X ⊗ V, X × V, ℕ over X. A parameter of Δ′ is open if it is in no
+       leaves at its open parameters and to objects over Γ at the others (`open_head`,
+       `p_open`): X ⊗ V, X × V, ℕ over X. A leaf is a carrier or again such a former applied
+       to leaves, to any depth (`oleaf`, `open_leaf`): X ⊗ (X ⊗ V). A parameter of Δ′ is open if it is in no
        parameter's type and occurs only in the sources of a first Δ′, or only in the targets
-       of a last Δ′. One level: Δ′ is in the simplest form (`nested_sig`, a signature by
+       of a last Δ′. Δ′ itself is in the simplest form (`nested_sig`, a signature by
        `nested_signature`). Such a former may be the target of a last entry, the source of a
        first entry, and the source of a last entry when it is X × K (`prod_source`: the
-       product ∀(Z; p₁ : Z → A, p₂ : Z → B) with one carrier, X.N of the sheet at P := ⊤).
-       S(h) at it is 1⟨h⟩ by (nat) over the entries up to its last carrier (`open_index`).
+       product ∀(Z; p₁ : Z → A, p₂ : Z → B) with one carrier and an object over Γ, X.N of the
+       sheet at P := ⊤).
+       S(h) at it is 1⟨h⟩ by (nat) over the entries up to its last carrier, anywhere inside
+       (`open_index`, `open_top`).
        It may also be a place of a list of a first entry, where its map 1⟨h⟩ is put into the
        slot by planar substitution like h_X at a carrier (`carries`, `lmaps`); in a last
        entry the places beside the carrier stay fixed. The lift cell there is the raw one.
@@ -52,7 +55,8 @@
    generic morphism h : σ → τ of structures of E. Their index displays C:
    `d_ctx E [] (d_ty C d_nil)`. The side condition is a syntactic scan: the
    bottom source of C is over Γ, σ, and its bottom target is a carrier of τ or
-   over Γ, σ, or a former applied to carriers of τ at its open parameters (as above).
+   over Γ, σ, or a former applied to leaves over τ at its open parameters (carriers of τ,
+   or such formers again, as above).
    No other target is accepted, so a target that flips polarity
    (notes/kernel-combination-attack.md §10, as C := (⊤ ▸ B\A)) is refused. So T(h) at
    such a target is 1⟨h⟩, by (nat) itself.
@@ -152,8 +156,8 @@ Definition sort_entry q (E : Ctx K) i := Nat.leb q i && match lookup E i with So
    former U of a first or last structure of a signature E′ with q′ parameters, at arguments
    that are objects over Γ, or carriers at the open parameters of E′. A parameter j is open
    if it is in no parameter's type and, in each entry of E′, occurs only in the sources of a
-   first E′ or only in the targets of a last E′, as itself or as a place of a list. One level:
-   E′ is a signature in the simplest form ([nested_sig]): its sources and targets are
+   first E′ or only in the targets of a last E′, as itself or as a place of a list. E′ itself
+   is a signature in the simplest form ([nested_sig]): its sources and targets are
    carriers, objects over its parameters, or (sources of operations) lists of those. *)
 Definition mentions (j : nat) (t : Tm K) : bool := existsb (Nat.eqb j) (tm_vars t).
 Definition ty_mentions (j : nat) (A : Ty K) : bool := existsb (Nat.eqb j) (ty_vars A).
@@ -217,17 +221,33 @@ Definition open_head (leaf fixed : Tm K -> bool) (t : Tm K) : bool :=
         open_args leaf fixed f' q' E' (sub_list s)) [true; false]
   | _ => false
   end.
+(* Formers applied to formers: an argument at an open parameter is a leaf (a carrier) or
+   again a former applied to leaves at its open parameters, X ⊗ (X ⊗ V), to any depth
+   (spec/kernel-summary.md §6, "Δ′ first or last, with F's in its open places") *)
+Fixpoint oleaf (leaf fixed : Tm K -> bool) (t : Tm K) {struct t} : bool :=
+  match t with
+  | var _ => leaf t
+  | former h (d_ctx E' [] d_nil) s =>
+      let q' := sub_len s in
+      existsb (fun f' => nested_sig f' q' E' &&
+        existsb (fun i' => sort_entry q' E' i' && same h (st (mk_st s_form f' q' i'))) (seq q' (len E' - q')) &&
+        (fix go (r : Sub K) : bool := match r with
+           | sub_empty => true
+           | sub_extend r' a => go r' && (fixed a || (param_open f' q' E' (sub_len r') && oleaf leaf fixed a)) end) s) [true; false]
+  | _ => false
+  end.
 (* A source or target of an operation: a carrier k, the carrier k extended at an entry
    d : k → P along n : N → P with N, P, n over the parameters, an object over the
    parameters (comma objects over the parameters included), or a former applied to
-   carriers at open parameters (p_open, above) *)
+   leaves (carriers, or such formers again) at open parameters (p_open, above) *)
 Definition carrier_leaf q (E : Ctx K) (a : Tm K) : bool := match a with var k => sort_at q E k | _ => false end.
+Definition open_leaf q (E : Ctx K) : Tm K -> bool := oleaf (carrier_leaf q E) (fun a => negb (uses_from q a)).
 Definition classify q (E : Ctx K) (t : Tm K) : option part :=
   match t with
   | var j => if sort_at q E j then Some (p_sort j) else if Nat.ltb j q then Some p_const else None
   | _ =>
       if negb (uses_from q t) then Some p_const else
-      if open_head (carrier_leaf q E) (fun a => negb (uses_from q a)) t then Some p_open else
+      if open_head (open_leaf q E) (fun a => negb (uses_from q a)) t then Some p_open else
       match ext_args t with
       | Some (N, P, n, var k, var d) =>
           if negb (uses_from q N || uses_from q P || uses_from q n) && sort_at q E k && Nat.ltb k d && Nat.leb q d
@@ -297,7 +317,7 @@ Proof.
   rewrite pf in o. cbn [andb] in o. discriminate o. right; right; right; now left. Qed.
 (* A former applied to carriers: its head, index and arguments *)
 Lemma classify_open q E t : classify q E t = Some p_open ->
-  uses_from q t = true /\ open_head (carrier_leaf q E) (fun a => negb (uses_from q a)) t = true.
+  uses_from q t = true /\ open_head (open_leaf q E) (fun a => negb (uses_from q a)) t = true.
 Proof. unfold classify. destruct t as [j|D A s|f ix s].
   - destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb j q); discriminate.
   - destruct (negb _); [discriminate|]. cbn. discriminate.
@@ -312,7 +332,8 @@ Definition prod_sig : Ctx K := fold_left extend [star; star; star; arr star (var
 Definition prod_source q (E : Ctx K) (t : Tm K) : bool :=
   match t with
   | former h (d_ctx E' [] d_nil) s =>
-      same h (st (mk_st s_form false 2 2)) && eqb_ctx K same E' prod_sig && Nat.eqb (length (filter (carrier_leaf q E) (sub_list s))) 1
+      same h (st (mk_st s_form false 2 2)) && eqb_ctx K same E' prod_sig && Nat.eqb (length (filter (carrier_leaf q E) (sub_list s))) 1 &&
+      forallb (fun a => carrier_leaf q E a || negb (uses_from q a)) (sub_list s)
   | _ => false
   end.
 (* A former applied to carriers is a source of any first entry, and of a last entry when it is
@@ -474,6 +495,147 @@ Proof.
   intros il qi ns se oa. unfold open_head. apply existsb_exists. exists f. split; [destruct f; cbn; auto|].
   rewrite ns, oa, andb_true_r. cbn [andb]. apply existsb_exists. exists i. split; [apply in_seq; lia|]. now rewrite se, refl.
 Qed.
+Lemma combine_app_l {A B : Type} (l1 l2 : list A) (m1 m2 : list B) : length l1 = length m1 ->
+  combine (l1 ++ l2) (m1 ++ m2) = combine l1 m1 ++ combine l2 m2.
+Proof. revert m1. induction l1 as [|a l1 IH]; intros [|b m1] e; try discriminate; [reflexivity|]. cbn. f_equal. apply IH. now injection e. Qed.
+Lemma oleaf_go leaf fixed f' q' E' s :
+  (fix go (r : Sub K) : bool := match r with
+     | sub_empty => true
+     | sub_extend r' a => go r' && (fixed a || (param_open f' q' E' (sub_len r') && oleaf leaf fixed a)) end) s =
+  forallb (fun ja => fixed (snd ja) || (param_open f' q' E' (fst ja) && oleaf leaf fixed (snd ja))) (combine (seq 0 (sub_len s)) (sub_list s)).
+Proof.
+  induction s as [|r IH a]; [reflexivity|]. cbn [sub_len sub_list]. rewrite IH, seq_S, combine_app_l by (rewrite length_seq, length_sub_list; reflexivity).
+  rewrite forallb_app. cbn [combine forallb fst snd Nat.add]. now rewrite andb_true_r.
+Qed.
+(* oleaf at a former is open_head with oleaf at its arguments *)
+Lemma oleaf_eq leaf fixed t : oleaf leaf fixed t = match t with var _ => leaf t | _ => open_head (oleaf leaf fixed) fixed t end.
+Proof.
+  destruct t as [k|D A r|h ix r]; [reflexivity..|]. destruct ix as [|E' [|] [| | | |]| | |]; try reflexivity.
+  unfold open_head, open_args. cbn [oleaf existsb]. rewrite !oleaf_go. reflexivity.
+Qed.
+Lemma oleaf_former leaf fixed h ix r : oleaf leaf fixed (former h ix r) = open_head (oleaf leaf fixed) fixed (former h ix r).
+Proof. apply oleaf_eq. Qed.
+Lemma oleaf_var leaf fixed k : oleaf leaf fixed (var k) = leaf (var k).
+Proof. reflexivity. Qed.
+(* Induction over the leaves *)
+Lemma oleaf_ind leaf fixed (P : Tm K -> Prop) :
+  (forall k, leaf (var k) = true -> P (var k)) ->
+  (forall h E' r, open_head (oleaf leaf fixed) fixed (former h (d_ctx E' [] d_nil) r) = true ->
+     (forall a, In a (sub_list r) -> oleaf leaf fixed a = true -> P a) -> P (former h (d_ctx E' [] d_nil) r)) ->
+  forall t, oleaf leaf fixed t = true -> P t.
+Proof.
+  intros hv hf. apply (Tm_ind_mut K (fun _ => True) (fun t => oleaf leaf fixed t = true -> P t) (fun _ => True)
+    (fun r => forall a, In a (sub_list r) -> oleaf leaf fixed a = true -> P a) (fun _ => True)); auto.
+  - intros D _ A _ r _ e. discriminate e.
+  - intros h ix _ r IH e. rewrite oleaf_former in e. destruct ix as [|E' [|] [| | | |]| | |]; try discriminate. exact (hf h E' r e IH).
+  - intros a i. destruct i.
+  - intros r IH a IHa b i. cbn [sub_list] in i. apply in_app_or in i as [i|[<-|[]]]; [now apply IH|exact IHa].
+Qed.
+Lemma sub_vars_list (r : Sub K) k : In k (sub_vars r) -> exists a, In a (sub_list r) /\ In k (tm_vars a).
+Proof.
+  induction r as [|r IH a]; [intros []|]. cbn [sub_vars sub_list]. intros i. apply in_app_or in i as [i|i].
+  - destruct (IH i) as (b & ib & kb). exists b. split; [apply in_or_app; now left|exact kb].
+  - exists a. split; [apply in_or_app; right; now left|exact i].
+Qed.
+Lemma sub_list_vars (r : Sub K) b k : In b (sub_list r) -> In k (tm_vars b) -> In k (sub_vars r).
+Proof.
+  induction r as [|r IH a]; [intros []|]. cbn [sub_vars sub_list]. intros i kb. apply in_or_app.
+  apply in_app_or in i as [i|[<-|[]]]; [left; exact (IH i kb)|right; exact kb].
+Qed.
+Lemma open_head_args leaf fixed h E' r : open_head leaf fixed (former h (d_ctx E' [] d_nil) r) = true ->
+  exists f, open_args leaf fixed f (sub_len r) E' (sub_list r) = true.
+Proof.
+  unfold open_head. intros e. apply existsb_exists in e as [f [_ e]]. rewrite !andb_true_iff in e. destruct e as [_ oa]. now exists f.
+Qed.
+(* An open_head with oleaf at the arguments: every variable of it is a leaf or in a fixed argument *)
+Lemma oleaf_vars leaf fixed (V : nat -> Prop) : (forall k, leaf (var k) = true -> V k) -> (forall a k, fixed a = true -> In k (tm_vars a) -> V k) ->
+  forall t, oleaf leaf fixed t = true -> forall k, In k (tm_vars t) -> V k.
+Proof.
+  intros hv hfx. apply (oleaf_ind leaf fixed (fun t => forall k, In k (tm_vars t) -> V k)).
+  - intros k l j [<-|[]]. now apply hv.
+  - intros h E' r oh IH k ik. cbn [tm_vars] in ik. destruct (open_head_args _ _ _ _ _ oh) as (f & oa).
+    apply sub_vars_list in ik as (a & ia & ka).
+    destruct (open_args_in (oleaf leaf fixed) fixed f (sub_len r) E' (sub_list r) a (length_sub_list r) oa ia) as [fa|la];
+      [exact (hfx a k fa ka)|exact (IH a ia la k ka)].
+Qed.
+(* oleaf reads the leaf test at the variables of t only *)
+Lemma oleaf_ext leaf leaf' fixed t : (forall k, In k (tm_vars t) -> leaf (var k) = leaf' (var k)) -> oleaf leaf fixed t = oleaf leaf' fixed t.
+Proof.
+  revert t. apply (Tm_ind_mut K (fun _ => True) (fun t => (forall k, In k (tm_vars t) -> leaf (var k) = leaf' (var k)) -> oleaf leaf fixed t = oleaf leaf' fixed t)
+    (fun _ => True) (fun r => forall a, In a (sub_list r) -> (forall k, In k (tm_vars a) -> leaf (var k) = leaf' (var k)) -> oleaf leaf fixed a = oleaf leaf' fixed a)
+    (fun _ => True)); auto.
+  - intros k h. exact (h k (or_introl eq_refl)).
+  - intros h ix _ r IH ag. rewrite !oleaf_former. apply open_head_ext. intros a ia. apply IH; [exact ia|].
+    intros k ka. apply ag. cbn [tm_vars]. exact (sub_list_vars r a k ia ka).
+  - intros a [].
+  - intros r IH a IHa b i. cbn [sub_list] in i. apply in_app_or in i as [i|[<-|[]]]; [now apply IH|exact IHa].
+Qed.
+Lemma oleaf_mono leaf fixed leaf' fixed' : (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' a = true) ->
+  forall t, oleaf leaf fixed t = true -> oleaf leaf' fixed' t = true.
+Proof.
+  intros hv hf. apply (oleaf_ind leaf fixed (fun t => oleaf leaf' fixed' t = true)); [exact hv|].
+  intros h E' r oh IH. rewrite oleaf_former. revert oh. apply (open_head_map _ _ _ _ (fun t => t)); [symmetry; apply map_id|exact hf|exact IH].
+Qed.
+(* under a substitution that sends the leaves to leaves and the fixed arguments to fixed ones *)
+Lemma oleaf_subst leaf fixed leaf' fixed' (sg : Sub K) : (forall k, leaf (var k) = true -> oleaf leaf' fixed' (subst_tm (var k) sg) = true) ->
+  (forall a, fixed a = true -> fixed' (subst_tm a sg) = true) ->
+  forall t, oleaf leaf fixed t = true -> oleaf leaf' fixed' (subst_tm t sg) = true.
+Proof.
+  intros hv hf. apply (oleaf_ind leaf fixed (fun t => oleaf leaf' fixed' (subst_tm t sg) = true)); [exact hv|].
+  intros h E' r oh IH. cbn [subst_tm]. rewrite oleaf_former. revert oh.
+  apply (open_head_map _ _ _ _ (fun t => subst_tm t sg)); [apply sub_list_compose|exact hf|exact IH].
+Qed.
+(* A map g of terms that keeps variables and the formers of nested signatures, with their
+   arguments mapped (the map of a table of definitions, and D) *)
+Section OleafMap.
+Context (sound : forall a b, same a b = true -> a = b) (refl : forall a, same a a = true).
+Context (g : Tm K -> Tm K) (gC : Ctx K -> Ctx K) (gv : forall k, g (var k) = var k).
+Context (gf : forall f i E' s, nested_sig f (sub_len s) E' = true -> sort_entry (sub_len s) E' i = true ->
+  exists s', g (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = former (st (mk_st s_form f (sub_len s) i)) (d_ctx (gC E') [] d_nil) s' /\
+    sub_list s' = map g (sub_list s)).
+Context (gn : forall f q' E', nested_sig f q' E' = true -> nested_sig f q' (gC E') = true)
+  (gp : forall f q' E' j, param_open f q' E' j = true -> param_open f q' (gC E') j = true)
+  (gs : forall q' E' i, sort_entry q' E' i = true -> sort_entry q' (gC E') i = true) (gl : forall E', len (gC E') = len E').
+Lemma g_open_head leaf fixed leaf' fixed' t : open_head leaf fixed t = true ->
+  (forall a, fixed a = true -> fixed' (g a) = true) ->
+  (forall a, In a (match t with former _ _ r => sub_list r | _ => [] end) -> leaf a = true -> leaf' (g a) = true) ->
+  open_head leaf' fixed' (g t) = true.
+Proof.
+  intros oh hf hl. destruct (open_head_elim sound _ _ _ oh) as (f & i & E' & r & -> & ns & se & oa).
+  destruct (gf f i E' r ns se) as (r' & -> & lr). assert (ll : sub_len r' = sub_len r) by (rewrite <- !length_sub_list, lr; apply length_map).
+  assert (se0 := se). unfold sort_entry in se0. apply andb_true_iff in se0 as [qi li].
+  assert (il : i < len E') by (destruct (lookup E' i) eqn:e; [now apply lookup_below in e|discriminate]).
+  rewrite <- ll. apply open_head_intro; [exact refl|rewrite gl; exact il|rewrite ll; now apply Nat.leb_le|rewrite ll; now apply gn|rewrite ll; now apply gs|].
+  rewrite ll, lr. apply open_args_iff; [now rewrite length_map, length_sub_list|]. intros j a e.
+  rewrite nth_error_map in e. destruct (nth_error (sub_list r) j) as [a0|] eqn:e0; [|discriminate]. injection e as <-.
+  destruct (proj1 (open_args_iff _ _ _ _ _ _ (length_sub_list r)) oa j a0 e0) as [fa|[po la]];
+    [left; now apply hf|right; split; [now apply gp|apply hl; [exact (nth_error_In _ _ e0)|exact la]]].
+Qed.
+Lemma g_oleaf leaf fixed leaf' fixed' : (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' (g a) = true) ->
+  forall t, oleaf leaf fixed t = true -> oleaf leaf' fixed' (g t) = true.
+Proof.
+  intros hv hf. apply (oleaf_ind leaf fixed (fun t => oleaf leaf' fixed' (g t) = true)).
+  - intros k l. rewrite gv. exact (hv k l).
+  - intros h E' r oh IH. destruct (open_head_elim sound _ _ _ oh) as (f & i & E'' & r' & e & ns & se & _). rewrite e in oh |- *.
+    destruct (gf f i E'' r' ns se) as (r'' & ge & _). pose proof (g_open_head _ _ (oleaf leaf' fixed') fixed' _ oh hf) as G.
+    rewrite ge in G |- *. rewrite oleaf_former. apply G. injection e as _ _ <-. exact IH.
+Qed.
+(* the leaves of t are variables of g t *)
+Lemma g_oleaf_vars leaf fixed (apart : forall a k, fixed a = true -> In k (tm_vars a) -> leaf (var k) = false) t :
+  oleaf leaf fixed t = true -> forall k, In k (tm_vars t) -> leaf (var k) = true -> In k (tm_vars (g t)).
+Proof.
+  revert t. apply (oleaf_ind leaf fixed (fun t => forall k, In k (tm_vars t) -> leaf (var k) = true -> In k (tm_vars (g t)))).
+  - intros k _ j [<-|[]] _. rewrite gv. now left.
+  - intros h E' r oh IH k ik lk. destruct (open_head_elim sound _ _ _ oh) as (f & i & E'' & r' & e & ns & se & oa).
+    injection e as -> -> ->. destruct (gf f i E'' r' ns se) as (r'' & -> & lr). cbn [tm_vars] in ik |- *.
+    apply sub_vars_list in ik as (a & ia & ka).
+    destruct (open_args_in _ _ _ _ _ _ a (length_sub_list r') oa ia) as [fa|la].
+    + rewrite (apart a k fa ka) in lk. discriminate.
+    + apply sub_list_vars with (g a); [rewrite lr; now apply in_map|exact (IH a ia la k ka lk)].
+Qed.
+End OleafMap.
+
+
 Lemma nbasic_const q' E' t : uses_from q' t = false -> nbasic q' E' t = Some p_const.
 Proof.
   destruct t as [j| |]; cbn [nbasic]; intros u; [|now rewrite u..].
@@ -684,10 +846,8 @@ Definition prefix_args q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) (
 Definition ext_index q (E : Ctx K) d (Sr : Tm K) : Data K :=
   let j := S d in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
 (* At a former applied to carriers, over the entries up to its last carrier *)
-Definition leaf_top q (E : Ctx K) (j : nat) (a : Tm K) : nat :=
-  match a with var k => if sort_at q E k then Nat.max j (S k) else j | _ => j end.
-Definition open_top q (E : Ctx K) (t : Tm K) : nat :=
-  match t with former _ _ s => fold_left (leaf_top q E) (sub_list s) q | _ => q end.
+Definition vtop q (E : Ctx K) (j k : nat) : nat := if sort_at q E k then Nat.max j (S k) else j.
+Definition open_top q (E : Ctx K) (t : Tm K) : nat := fold_left (vtop q E) (tm_vars t) q.
 Definition open_index q (E : Ctx K) (Sr : Tm K) : Data K :=
   let j := open_top q E Sr in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
 Definition shat q E (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : option (Tm K) :=
@@ -709,35 +869,34 @@ Proof.
   induction l as [|a l IH]; intros h; [reflexivity|]. cbn [map filter]. rewrite (h a (or_introl eq_refl)).
   destruct (carrier_leaf q E a); cbn [length]; rewrite IH; auto; intros b i; exact (h b (or_intror i)).
 Qed.
-Lemma leaf_top_fixed q E j a : uses_from q a = false -> leaf_top q E j a = j.
-Proof.
-  destruct a as [k| |]; [|reflexivity..]. cbn [uses_from leaf_top]. intros u. unfold sort_at. now rewrite u.
-Qed.
-Lemma fold_leaf_top_map q E E' (g : Tm K -> Tm K) l j : (forall a j, In a l -> leaf_top q E' j (g a) = leaf_top q E j a) ->
-  fold_left (leaf_top q E') (map g l) j = fold_left (leaf_top q E) l j.
-Proof.
-  revert j. induction l as [|a l IH]; intros j h; [reflexivity|]. cbn [map fold_left]. rewrite (h a j (or_introl eq_refl)).
-  apply IH. intros b j' i. exact (h b j' (or_intror i)).
-Qed.
-Lemma fold_leaf_top_ge q E l j : j <= fold_left (leaf_top q E) l j.
+Lemma fold_vtop_ge q E l j : j <= fold_left (vtop q E) l j.
 Proof.
   revert j. induction l as [|a l IH]; intros j; [reflexivity|]. cbn [fold_left]. etransitivity; [|apply IH].
-  destruct a as [k| |]; cbn [leaf_top]; [destruct (sort_at q E k)|..]; lia.
+  unfold vtop. destruct (sort_at q E a); lia.
 Qed.
-Lemma fold_leaf_top_in q E l j k : In (var k) l -> sort_at q E k = true -> k < fold_left (leaf_top q E) l j.
+Lemma fold_vtop_in q E l j k : In k l -> sort_at q E k = true -> k < fold_left (vtop q E) l j.
 Proof.
   revert j. induction l as [|a l IH]; intros j i so; [destruct i|]. cbn [fold_left]. destruct i as [->|i]; [|now apply IH].
-  eapply Nat.lt_le_trans; [|apply fold_leaf_top_ge]. cbn [leaf_top]. rewrite so. lia.
+  eapply Nat.lt_le_trans; [|apply fold_vtop_ge]. unfold vtop. rewrite so. lia.
 Qed.
-Lemma fold_leaf_top_le q E l j n : j <= n -> (forall k, sort_at q E k = true -> k < n) -> fold_left (leaf_top q E) l j <= n.
+Lemma fold_vtop_le q E l j n : j <= n -> (forall k, In k l -> sort_at q E k = true -> k < n) -> fold_left (vtop q E) l j <= n.
 Proof.
-  revert j. induction l as [|a l IH]; intros j jn h; [exact jn|]. cbn [fold_left]. apply IH; [|exact h].
-  destruct a as [k| |]; cbn [leaf_top]; [destruct (sort_at q E k) eqn:so; [specialize (h k so); lia|]|..]; exact jn.
+  revert j. induction l as [|a l IH]; intros j jn h; [exact jn|]. cbn [fold_left]. apply IH; [|intros k i; apply h; now right].
+  unfold vtop. destruct (sort_at q E a) eqn:so; [specialize (h a (or_introl eq_refl) so); lia|exact jn].
 Qed.
 Lemma sort_at_len q (E : Ctx K) k : sort_at q E k = true -> k < len E.
 Proof. unfold sort_at. destruct (lookup E k) eqn:l; [intros _; exact (lookup_below _ _ _ l)|now rewrite andb_false_r]. Qed.
 Lemma open_top_le q (E : Ctx K) t : q <= len E -> open_top q E t <= len E.
-Proof. intros qe. destruct t as [| |h ix s]; cbn [open_top]; [exact qe..|]. apply fold_leaf_top_le; [exact qe|apply sort_at_len]. Qed.
+Proof. intros qe. apply fold_vtop_le; [exact qe|]. intros k _. apply sort_at_len. Qed.
+Lemma open_top_ge q (E : Ctx K) t : q <= open_top q E t.
+Proof. apply fold_vtop_ge. Qed.
+Lemma open_top_in q (E : Ctx K) t k : In k (tm_vars t) -> sort_at q E k = true -> k < open_top q E t.
+Proof. apply fold_vtop_in. Qed.
+Lemma open_top_lub q (E E' : Ctx K) t t' : (forall k, In k (tm_vars t) -> sort_at q E k = true -> In k (tm_vars t') /\ sort_at q E' k = true) ->
+  open_top q E t <= open_top q E' t'.
+Proof.
+  intros h. apply fold_vtop_le; [apply open_top_ge|]. intros k ik so. destruct (h k ik so) as [ik' so']. exact (open_top_in _ _ _ _ ik' so').
+Qed.
 (* The maps at the slots of a list ts: S(h) at each place *)
 Definition lmaps q E (src tgt : Sub K) (hm hc : nat -> Tm K) (ts : list (Tm K)) (i : nat) : Tm K :=
   match shat q E src tgt hm hc (nth i ts (var 0)) with Some h => h | None => var 0 end.
@@ -917,9 +1076,9 @@ Definition c_covariant p r q (E : Ctx K) (C : Ty K) : bool :=
        | Some (N, P, m, X, _) => negb (uses_from p N || uses_from p P || uses_from p m) && tau_carrier p r q E X
        | None => false
        end ||
-       (* a former of a first or last structure (one level) at carriers of τ in its open
+       (* a former of a first or last structure at leaves (carriers of τ, or such formers) in its open
           parameters and terms over Γ (over the frame) in the others *)
-       open_head (tau_carrier p r q E) (fun a => negb (uses_from p a)) t)
+       open_head (oleaf (tau_carrier p r q E) (fun a => negb (uses_from p a))) (fun a => negb (uses_from p a)) t)
   | None => false
   end.
 

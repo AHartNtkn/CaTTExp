@@ -1,6 +1,6 @@
 # The literature rows that were unknown and had no owner
 
-*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **§1 and §5 are read** (`reviews/remaining-literature-rows-check-1-and-5-2026-12-23.md`): Theorem 1 and Corollary 2 hold, Proposition 5 holds with a repair to its step 4 (P-1, P-2), and Theorem 6 with two steps to write in (K-1, K-2). **The rest is read** (`reviews/remaining-literature-rows-check-2026-12-23.md`), with L-1 to L-10 written in. The rows are those of `wanted-results-literature-compared.md`. Not here: E11, E14, E15, E22, D34, H3 and K-theory of Waldhausen categories ("Check the strict inner interchange proof"), and D32, D33 above n = 1 and homs that are ω-categories ("Extend classifiers and fibration colimits").*
+*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **§1 and §5 are read** (`reviews/remaining-literature-rows-check-1-and-5-2026-12-23.md`): Theorem 1 and Corollary 2 hold, Proposition 5 and Theorem 6 hold, with P-1, P-2, K-1 and K-2 now written in. Proposition 5a (P-3) is read too and holds (second reading there, with U-1 and U-2 to write in). **The rest is read** (`reviews/remaining-literature-rows-check-2026-12-23.md`), with L-1 to L-10 written in. The rows are those of `wanted-results-literature-compared.md`. Not here: E11, E14, E15, E22, D34, H3 and K-theory of Waldhausen categories ("Check the strict inner interchange proof"), and D32, D33 above n = 1 and homs that are ω-categories ("Extend classifiers and fibration colimits").*
 
 ## 0. Outcome
 
@@ -17,7 +17,8 @@
 | E18 | categories enriched in an ∞-category V | the definition is **derived**, for any groupoid of objects, §7. Yoneda is left |
 | A19, C21, C22 | objects made from chosen arrows | already derived in `objects-from-homs.md` §2. The table was out of date |
 | A24 | the stable Dold–Kan correspondence | **derived**, `stable-dold-kan.md` |
-| A16, B5, D12, D29, E5, E18, G6 | see §8 | **left**, with the missing step of each |
+| D29, E5 | opposites in dimension k ≥ 2; stabilisation for n-categories | **derived**, `opposites-and-stabilisation.md` |
+| A16, B5, D12, E18, G6 | see §8 | **left**, with the missing step of each |
 
 No new rule. One construction is used twice and may be of use elsewhere: *the homs of an object can be replaced by a reflection of them* (Proposition 5).
 
@@ -29,7 +30,7 @@ E is an (∞,1)-category and S a groupoid with a map to Core(E). Call S *weakly 
 
 *Proof.*
 1. *Each E_S ↓ e has one component and no higher cells, after inverting its arrows.* Consider the diagram on E_S ↓ e, with an end point added, that sends (s, u) to s and the end point to e. Let ℓ be its limit. S is weakly initial, so there is merely an arrow s₀ → ℓ with s₀ in S. Its composite with the limit cone is a cone from s₀ over the diagram. Read in E_S ↓ e, it is an object (s₀, v) with a natural arrow from it to every object: a transformation from a constant map to the identity of E_S ↓ e. After inverting arrows, the identity of |E_S ↓ e| is constant, so |E_S ↓ e| ≃ ⊤. This is a property, so "merely" is enough.
-2. *The limit is initial.* By 1 and Theorem 7 of `literature-rows-written-out.md`, in the dual form, limits over E of any functor agree with limits over E_S of its restriction. The limit of 1_E over E is an initial object: its cone c_e : i → e is natural, so c_e ∘ c_i ≡ c_e for all e. Both c_i and 1_i are maps i → i with the same composites with the cone, so c_i ≡ 1_i. For u : i → e naturality gives u ≡ u ∘ c_i ≡ c_e, and these cells are the naturality cells, so Hom(i, e) ≃ ⊤ for each e. ∎
+2. *The limit is initial.* By 1 and Theorem 7 of `literature-rows-written-out.md`, limits over E of any functor agree with limits over E_S of its restriction. The limit of 1_E over E is an initial object: its cone c_e : i → e is natural, so c_e ∘ c_i ≡ c_e for all e. Both c_i and 1_i are maps i → i with the same composites with the cone, so c_i ≡ 1_i. For u : i → e naturality gives u ≡ u ∘ c_i ≡ c_e, and these cells are the naturality cells, so Hom(i, e) ≃ ⊤ for each e. ∎
 
 > **Corollary 2.** Let U : D → C be a functor of (∞,1)-categories, and for each c in Core(C) let a weakly initial family S_c of c ↓ U be given. If D has the limits of the shapes in Theorem 1 for E := c ↓ U, and U keeps them, then U has a left adjoint.
 
@@ -37,7 +38,7 @@ E is an (∞,1)-category and S a groupoid with a map to Core(E). Call S *weakly 
 
 The converse is immediate: a left adjoint gives an initial object of each c ↓ U, which is a weakly initial family with one member (L-1).
 
-The proof avoids Whitehead's theorem, which the kernel does not have in this generality (F11). The usual proof fills spheres one dimension after another. Here one limit does it for all dimensions. The shapes are given objects, so no quantifier over all small shapes is needed. In the literature: H. K. Nguyen, G. Raptis, C. Schrade, [*Adjoint functor theorems for ∞-categories*](https://arxiv.org/abs/1803.01664).
+The proof avoids Whitehead's theorem, which the kernel does not have in this generality (F11). The argument of the paper below (its Proposition 2.3.2) treats every shape K → E_S ↓ e. Here it is used only for K := E_S ↓ e, where one limit gives everything. The shapes are given objects, so no quantifier over all small shapes is needed. In the literature: H. K. Nguyen, G. Raptis, C. Schrade, [*Adjoint functor theorems for ∞-categories*](https://arxiv.org/abs/1803.01664).
 
 ## 2. Normalisation for the free cartesian closed category (A20)
 
@@ -86,15 +87,23 @@ So the universe in the usual proof is replaced by a classifier of the fibres of 
 1. *R is computed fibre by fibre.* For Z with the datum and c in Core(C), let Z^c be the family over C with fibre Fun(Hom_C(y, c), Z) at y. It is covariant in y. Its fibres have the datum. Maps of families E → Z^c are the maps E_c → Z. So maps R_C(E)_c → Z are the maps E_c → Z.
 2. Put F(x, –) := R_C(Hom_C(x, –)) for x in Core(C). Let B be the classifier of all these fibres, F(x, y) over Core(C) × Core(C). F(x, –) is a point of Fun(C, B).
 3. Arrows F(x, –) → F(x′, –) of Fun(C, B) are the maps of families. The target has the datum, so they are the maps Hom_C(x, –) → F(x′, –), that is the points of F(x′, x) ≃ R(Hom_C(x′, x)). The same holds for higher cells.
-4. Let C_R be the opposite of the full image of Core(C) in Fun(C, B). To give q as a functor, take the family over C (first variable, contravariant) and C (second) that R makes from the hom family, in the same way. ∎
+4. *As a functor (P-1, P-2 of the reading).* Assume the hypothesis for families over every base. Let F := R(Hom_C) over Cᵒᵖ × C, and q : C → Fun(Cᵒᵖ, B), y ↦ F(–, y). **C_R is the full image of q.** By step 1, F(x, y) ≃ R(Hom_C(x, y)), and F(–, y) is the reflection of Hom_C(–, y) over Cᵒᵖ. So Hom(q y, q y′) ≃ F(y, y′), as in step 3 for Cᵒᵖ, and q is the unit of R on homs. ∎
 
-*The step "opposite"* is for the first dimension only, which the kernel has (list, row D29).
+> **Proposition 5a (P-3).** If the homs of D carry the datum, every functor G : C → D extends along q to C_R, in exactly one way.
+
+*Proof.* Call a family over Cᵒᵖ or C_Rᵒᵖ *local* if its fibres carry the datum.
+1. *Local families over C_Rᵒᵖ are determined by their restriction to Cᵒᵖ.* Let G′ be one. G′(q y) is the object of maps of families Hom_{C_R}(–, q y) → G′. Restricted to Cᵒᵖ these are maps F(–, y) → q*G′, which are the points of q*G′ at y, as q*G′ is local. So restriction is an equivalence on these, and G′(z) ≃ Hom(z, q*G′) for all z in C_R, seen in Fun(Cᵒᵖ, B⁺) for a classifier B⁺ with the fibres of q*G′ added.
+2. *Existence.* Let M(d) be the family c ↦ Hom_D(G c, d) over Cᵒᵖ. It is local. Take (z, d) ↦ Hom(z, M(d)) over C_Rᵒᵖ × D. At z = q y it is M(d)(y) = Hom_D(G y, d), so for each z it is representable, as every z is merely some q y and representability is a property. So it belongs to a functor H : C_R → D, with H q ≡ G.
+3. *Uniqueness.* If H q ≡ G, then z ↦ Hom_D(H z, d) is local and restricts to M(d). By 1 it is the family in 2, naturally in d. ∎
 
 > **Theorem 6.** Let C be an (∞,1)-category. There is C → Kar(C), fully faithful, in which every object is a retract of one of C and all coherent idempotents split. Functors from C to a category in which they split extend uniquely.
 
-*Proof.* Let K be the groupoid of coherent idempotents of C, the maps ⟦Idem⟧ → C, with x and e its object and arrow. For such an idempotent let F_e be the colimit of the sequence Hom(x, –) → Hom(x, –) → … along e, a family over C. It is the splitting of e on Hom(x, –), and its fibres are sequential colimits of the homs. Let B classify the fibres of all F_e, and let Kar(C)ᵒᵖ be the full image of K in Fun(C, B). For the identities F_e is Hom(x, –), so C → Kar(C) is fully faithful by the Yoneda lemma. F_e is a retract of Hom(x, –). An idempotent on a retract of x is one on x, so it splits. The universal property: a functor G : C → D into a category with split idempotents is extended by its right Kan extension along the inclusion. The slices are those of a retract of a representable, so the limit is the splitting of G(e), and exists. ∎
+*Proof.* Let K be the groupoid of coherent idempotents of C, the maps ⟦Idem⟧ → C, with x and e its object and arrow. For such an idempotent let F_e be the colimit of the sequence Hom(–, x) → Hom(–, x) → … along e, a family over Cᵒᵖ. Let B classify the fibres of all F_e, and let **Kar(C) be the full image of K in Fun(Cᵒᵖ, B)**. For the identities F_e is Hom(–, x), so C → Kar(C) is fully faithful by the Yoneda lemma.
+1. *F_e is the splitting of e on Hom(–, x)* (K-1 of the reading). Let Idem have the arrows 1 and e, and Ret ⊃ Idem the free retraction, with r : ∗ → y. The functor ω → Idem that sends each step to e is final: in the slice at ∗ the objects (n, e) form a copy of ω, and each (n, 1) has one arrow to each (m, e) with m > n and no others, so it is attached along something contractible. So the colimit over Idem is F_e. The slice of Idem over y is Idem again. So the left Kan extension to Ret has the value F_e at y, and it is a retraction with idempotent e.
+2. *Coherent idempotents split in Kar(C)* (K-2). Let a be one on F_e. By 1 it splits in families, as the colimit G along a, with B enlarged by its fibres. G is a retract of F_e, so of Hom(–, x). The retraction is a map from Ret, and its restriction to Idem is a coherent idempotent on Hom(–, x), that is one e′ on x. G and F_{e′} both split e′, so G ≃ F_{e′}.
+3. *The universal property.* A functor G : C → D into a category with split idempotents is extended by its right Kan extension. For x the slice has a first object and the limit is G(x), so for F_e it is the retract of G(x) cut out by G(e), which exists. For any H : Kar(C) → D the comparison of H at F_e with the limit is a retract of the one at x, which is invertible. So H is the extension of its restriction. ∎
 
-**Condensations.** For an n-category C whose homs are already complete, take K to be the groupoid of condensation monads (x, e, …), a finite signature for fixed n, and F_e the family of e-modules in Hom(x, –). Maps F_e → F_{e′} are the bimodules, which are the arrows of the envelope of D. Gaiotto and T. Johnson-Freyd, [*Condensations in higher categories*](https://arxiv.org/abs/1905.09566). So the full image is the envelope. The homs are made complete first by Proposition 5, with R the envelope one dimension lower. *Not checked:* that this R satisfies the hypothesis on Fun(A, Z) for n ≥ 2, and that maps F_e → F_{e′} are bimodules in every dimension. So D31 is done for n = 1 and reduced to these two points for n ≥ 2.
+**Condensations.** For an n-category C whose homs are already complete, take K to be the groupoid of condensation monads (x, e, …), a finite signature for fixed n, and F_e the family of e-modules in Hom(x, –). Maps F_e → F_{e′} are the bimodules, which are the arrows of the envelope of D. Gaiotto and T. Johnson-Freyd, [*Condensations in higher categories*](https://arxiv.org/abs/1905.09566). So the full image is the envelope. The homs are made complete first by Proposition 5, with R the envelope one dimension lower. The hypothesis on Fun(A, Z) follows from "the envelope keeps products", which is part of their Theorem 2.3.11 (K-3 of the reading). *Not checked:* that maps F_e → F_{e′} are bimodules in every dimension, where the condensation monads have no unit. So D31 is done for n = 1 and reduced to this point for n ≥ 2.
 
 ## 6. The centre of an E_n-algebra (E6)
 
@@ -119,8 +128,6 @@ Let an E_n-monoid be given as A ≃ Ωⁿ(𝔅, b), for a pointed object 𝔅 wi
 | A16, small object argument in a given category for sources that are not small for sequences | Iteration along a longer order. The colimits taken at each stage are in the given category C, and there one needs C to have colimits over the trees that index the stages, naturally in the tree | Not tried further. No row on the first list uses it |
 | B5, the homs of the free adjunction | For the free adjunction *as a 2-category* the homs can be computed as in Theorem 8 of `joined-cells-and-orientals.md`. That the free adjunction without truncation is already a 2-category is the theorem of Riehl and Verity ([arXiv:1310.8279](https://arxiv.org/abs/1310.8279)). It needs that a family with a coherent monad action is given by finitely many data | Open here. Uniqueness of the extension, which is what is used, is derived |
 | D12, the join is associative | Both sides are quotients of A ⊗ I ⊗ B ⊗ I ⊗ C, by different faces: one forgets B on the face s = 0, and the other forgets B on r = 1. A map between the two quotients is needed that is natural in B in an inner place. For A = B = ⊤ the connection gives it | Open. Repeated cones, the case used for the orientals, do not need it |
-| D29, opposites in dimension k ≥ 2 as objects | The object with the opposite homs. Its homs are not a reflection of the given ones, so Proposition 5 does not apply, and no family over C has them as fibres with the right variance | It is an instance of the open case of homs that are ω-categories (`objects-from-homs.md` §4) |
-| E5, stabilisation for n-categories | From a k-fold monoidal n-category with k ≥ n + 2 to its next delooping: an object with one point and a given ω-category as its hom | The same instance |
 | E18, the enriched Yoneda lemma | V-valued presheaves as an object. For V with colimits they are modules over the lax functor, and the lemma is that the free module on a point is the hom | Open. The first thing to try is modules as transformations into 𝕍, with the lemma as encode–decode |
 | G6, every continuous function is represented | For f : A^ℕ → B^ℕ continuous in the pointwise sense, a well-founded tree of questions. That is bar induction. It holds in the reference model, where the groupoids are the classical ones. The kernel has neither excluded middle nor dependent choice | No derivation is to be expected from the present rules. With "continuous" defined by such trees it is true by definition |
 
@@ -128,8 +135,6 @@ Let an E_n-monoid be given as A ≃ Ωⁿ(𝔅, b), for a pointed object 𝔅 wi
 
 | Item | Owner |
 |---|---|
-| Writing in P-1, P-2, K-1, K-2 of the reading of §§1 and 5 | "List wanted results from the literature" |
-| B5, D12, E18 (Yoneda), the two points of §5 for n ≥ 2 | "List wanted results from the literature" |
+| B5, D12, E18 (Yoneda), the point of §5 for n ≥ 2 | "List wanted results from the literature" |
 | *Low priority:* that the two definitions of §7 (E18) agree for a 1-truncated S; the bar construction (E16) | "List wanted results from the literature" |
-| D29, E5 | with homs that are ω-categories: "Extend classifiers and fibration colimits" |
 | A16 for long iterations, G6 | no work planned: no consumer for the first, and not expected to be derivable for the second |

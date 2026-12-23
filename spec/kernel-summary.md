@@ -269,25 +269,30 @@ Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s �
 
 ## 7. Fibrations and descent (ch. 9 §9.2)
 
-**Fibrations are data, not types.** For p : E → X, the lax comma is T E := E ×_X [⟦D¹⟧, X], with pr : T E → E, cod : T E → X and uni : p ∘ pr → cod, the cell of the cotensor. These are limit terms (§6). A point of T E is an object e of E with an arrow f out of p(e). **Fib(X)** is notation for the context
+**Fibrations are data, not types.** A family over X is a map p : E → X with, for every arrow f out of p(e), a cocartesian arrow out of e over f.
+
+*Cocartesian.* Let p : E → X, and let a : u → v be a cell between maps T → E, for any T. **a is cocartesian** for p := Inv(χ(a)), where χ(a) : L(v) → R(a) is a map between two last structures:
+```
+L(v)  :=  ∀(W ; t : W → T,  e : W → E,  w : v ∘ t → e)
+R(a)  :=  ∀(W ; t : W → T,  e : W → E,  m : u ∘ t → e,  k : p ∘ v ∘ t → p ∘ e,  r : p ▹ m ≡ k · (t ◃ (p ▹ a)))
+χ(a)  :   w  ↦  ( w · (t ◃ a),   p ▹ w,   a coherence )
+```
+So an arrow out of v is an arrow m out of u with a factorisation of its image through the image of a. The apex W is an entry, so this is said of whole objects: of arrows, and of all cells between them. Read at single points the condition would be weaker (`notes/fib-by-a-cocartesian-arrow.md` §2).
+
+*Families.* The lax comma is T E := E ×_X [⟦D¹⟧, X], with pr : T E → E, cod : T E → X and uni : p ∘ pr → cod, the cell of the cotensor. These are limit terms (§6). A point of T E is an object e of E with an arrow f out of p(e). **Fib(X)** is notation for the context
 ```
 E : ⋆,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,
-ℓ : pr → α,                    the lift, a lax cell between maps T E → E
-c : |o| · (p ▹ ℓ) ≡ uni,       the lift of f lies over f
-j : Inv(P)
+ℓ : pr → α,                    the chosen arrow out of e
+c : |o| · (p ▹ ℓ) ≡ uni,       it lies over f
+j : ℓ is cocartesian
 ```
-where P : L → Q is a map between two last structures over T E × E:
-```
-L  :=  ∀(W ; t : W → T E,  e : W → E,  v : α ∘ t → e)
-Q  :=  ∀(W ; t : W → T E,  e : W → E,  a : pr ∘ t → e,  k : cod ∘ t → p ∘ e,  r : p ▹ a ≡ k · (t ◃ uni))
-P  :   v  ↦  ( v · (t ◃ ℓ),   (p ▹ v) · |t ◃ o|⁻¹,   σ )
-σ  :   p ▹ (v · (t ◃ ℓ))  ≡  (p ▹ v) · |t ◃ o|⁻¹ · (|t ◃ o| · (t ◃ (p ▹ ℓ)))  ≡  (p ▹ v) · |t ◃ o|⁻¹ · (t ◃ uni),      a coherence, then t ◃ c
-```
-So j says: to give an arrow out of α(e, f) is to give an arrow out of e and a factorisation of its image through f. In one phrase, ℓ is a *lift* of uni. A lift of any cell φ : p ∘ g → f, for g : B → E and f : B → X, is defined by the same entries with B, g, f, φ in place of T E, pr, cod, uni. Fib(X) is a property of (E, p): any two elements are joined (`notes/fibrations-by-lifts.md` §2). A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and the datum that h ▹ ℓ is a lift of (b ▹ uni) · |s ◃ pr| : p′ ∘ h ∘ pr → b ∘ cod, with o and c given by those of F and s. Equivalently, the comparison c_h : α′ ∘ T_b h → h ∘ α that j′ gives is invertible. The definition uses the first form, since c_h is typed only after a move. Nothing in this paragraph is a rule. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from it (§11, "Transport and fibrations"; `notes/fibrations-by-lifts.md` §§4, 6; `notes/fibrations-from-cells.md` §3).
+The first six entries choose an arrow out of e over f, and j is a property of that arrow. A **lift** of a cell φ : p ∘ g → f, for g : B → E and f : B → X, is α, o, ℓ, c, j with B, g, f, φ in place of T E, pr, cod, uni. Fib(X) is a property of (E, p): any two elements are joined (`notes/fib-by-a-cocartesian-arrow.md` §3, with `notes/fibrations-by-lifts.md` §2). A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and the datum that h ▹ ℓ is cocartesian for p′. Equivalently, the comparison c_h : α′ ∘ T_b h → h ∘ α that j′ gives is invertible. Nothing in this paragraph is a rule.
+
+*Factorisations through f.* In R(ℓ), k starts at p ∘ α and r speaks of p ▹ ℓ. In practice one has a factorisation through f, that is k : cod ∘ t → p ∘ e and r : p ▹ m ≡ k · (t ◃ uni). The two are the same data, moved along o and c. The invertible map between them is called `move`, and (tr-lift), c_h and the naturality of ℓ use it. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from the definition (§11, "Transport and fibrations").
 
 Tests of the definition, such as that 1_X is a fibration, are in `notes/fibrations-by-lifts.md` §3.
 
-**Variance.** The definition above is the *cocartesian* one, Fib = Fib^+. The *cartesian* one, Fib^−, has T E := X ↓ p, with dom in place of cod, ℓ : α → pr, L and Q with their cells reversed, and the comparison of a map of fibrations in the other direction. Descent is assumed for Fib^+ only, and the statements for Fib^− are derived (§11). Both variances are needed as definitions: a last structure may have a source N ×_P X for N → P of either one (§6).
+**Variance.** The definition above is the *cocartesian* one, Fib = Fib^+. The *cartesian* one, Fib^−, has T E := X ↓ p, with dom in place of cod, ℓ : α → pr, L and R with their cells reversed (ℓ is cartesian), and the comparison of a map of fibrations in the other direction. Descent is assumed for Fib^+ only, and the statements for Fib^− are derived (§11). Both variances are needed as definitions: a last structure may have a source N ×_P X for N → P of either one (§6).
 
 **Descent: one rule** (§5), (effective): *families on the pieces of a glued base, with a map between them over the overlap, glue to a family over the base, and its restrictions to the pieces are the given ones.* It is read at the type ∼ ∈ {→, ≡} of the gluing cell. It is an assumption, and it gives ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`), through the operations of §11. The two bases are these. At ∼ = ≡, S := B ⊔_A C is the pseudo pushout (§6) of j : A → B and k : A → C. At ∼ = →, S := A ⊗ I is the Gray cylinder, I := ⟦D¹⟧, with ends ι₀, ι₁ : A → S, defined as its universal multimap at the points 0 and 1 of I, and generating cell c : ι₀ ⇒ ι₁. The general lax pushout B ⊔^→_A C is the pseudo pushout of B ⊔ C ← A ⊔ A → A ⊗ I, so the cylinder is the only base needed at →.
 
@@ -444,6 +449,8 @@ Derived as terms from the entries of Fib(X), limits and (coh), at argument level
 (DJ-sec_L)      q : Y → X,  F : Fib(X),  g : Y → E over q   ⟹   α ∘ T(g) : T Y → E, a map of fibrations over X with α ∘ T(g) ∘ η ≅ g
 (DJ-uni_L)      every map of fibrations h : T Y → E over X is joined to α ∘ T(h ∘ η) by an invertible cell over X
 ```
+- **Cocartesian arrows** (`notes/reviews/fib-by-a-cocartesian-arrow-check-2026-12-23.md` §3). They restrict along maps U → T. Invertible cells are cocartesian. If a is cocartesian, a′ is iff the composite a ; a′ is. An arrow of f*E is cocartesian over Y if its part in E is over X. If a is cocartesian for p and p ▹ a is for q, then a is for q ∘ p. The condition j for base change and for composites follows from these at once.
+
 In (DJ-sec_L), η : Y → T Y sends y to (y, 1), and α ∘ T(g) sends (y, f) to α(g y, f). The two (DJ) rules together say that restriction along η is an equivalence from the object Fib(T Y, E) of maps of fibrations to the object of maps Y → E over q, also with a parameter W on the left. At q := a : ⊤ → X the latter are the points of E over a. It is false for maps over X that need not preserve lifts. The cartesian form is the same with X ↓ q. The proof is in `notes/fibrations-from-cells.md` §5 (read), and that of composites of fibrations in §3 there.
 
 ### Descent as operations (from §7)
@@ -465,7 +472,7 @@ is E₀ ⊗ I with its vertical squares inverted, glued to E₁ along h: the arr
   can  :=  rec( X := E over S by p;  i₁ := e₁;  m := λ read as (E₀, I ▸ E) by (shape), over S by λ_S;
                 the cell at the end 1 := the restriction cell of (shape);  the inverse of the square := N_F(sq) )
   ```
-  and the type is Inv(can). N_F(sq) is the inverse data of sq written from j by Lemma N (`notes/reviews/descent-proof-with-lifts-check-2026-12-23.md` §2): sq is a naturality cell of ℓ at strong arrows of T E, and the four steps of `descent-comparison-form.md` §1a give s, s′, l and r as P⁻¹ applied at fixed points, moved. It is a fixed term of F, written once in that note; no entry Inv(sq) is needed.
+  and the type is Inv(can). N_F(sq) is the inverse data of sq written from j by Lemma N (`notes/reviews/descent-proof-with-lifts-check-2026-12-23.md` §2): sq is a naturality cell of ℓ at strong arrows of T E, and the four steps of `descent-comparison-form.md` §1a give s, s′, l and r as the inverse in j applied, after `move`, at fixed points, moved. It is a fixed term of F, written once in that note; no entry Inv(sq) is needed.
 
 Derived at argument level and read: (DESC) is (effective), with ζ from (glue-tr) at →; (DESC-maps) is the Theorem of `notes/what-could-still-go.md` §2 at ∼ = ≡ and of `notes/descent-comparison-form.md` §3 at ∼ = →, with §4 of `notes/descent-is-effectivity.md` in place of the uses of v = − there, and with P(h) read for L(h) throughout (Proposition 9, step 1, of §7 there: P(∅ → ⊤) = ⊤, P(∅ → A) = A, P(t) by (universal), and P(1) = q^*F₀ by definition), with Corollary 1 there for a general span (readings: `notes/reviews/descent-comparison-form-check-2026-12-23.md`, `notes/reviews/descent-comparison-form-directed-check-2026-12-23.md`). At v = − both come from (effective⁻) in the same way, so no cartesian case is assumed. For ∼ ∈ {→, ≡}, S_∼ := B ⊔^∼_A C glues B and C along one cell c : ι_B ∘ j ⇒ ι_C ∘ k of type ∼: the pseudo pushout at ≡ and the lax pushout at →.
 ```
@@ -483,7 +490,7 @@ For fibrations G, G′ over Y and an object W, the **map objects** are limits (�
 Map_Y(G, G′)  :=  ∀( m : (W, E ▸ E′),   s : m ; p′ ≡ pr ; p )                                   maps over Y
 Fib(G, G′)    :=  ∀( m : (W, E ▸ E′),   s : m ; p′ ≡ pr ; p,   c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α),   r : |c′| ≡ c_m )
 ```
-with Tm := (m, pr) : W ⊗ T E → T E′ and c_m : α′ ∘ Tm → m ∘ (W ⊗ α), the cell that j′ gives from the point (m ▹ (W ⊗ ℓ), k, r) of Q′, as for a map of fibrations (§7). The entries c′, r are Inv(c_m) as ≡-entries, so Fib(G, G′) → Map_Y(G, G′) is monic. A W-point of Fib(G, G′) is a map of fibrations at W = ⊤ and a k-cell between such maps at W = ⟦Dᵏ⟧.
+with Tm := (m, pr) : W ⊗ T E → T E′ and c_m : α′ ∘ Tm → m ∘ (W ⊗ α), the cell that j′ gives, after `move`, from the point (m ▹ (W ⊗ ℓ), k, r), as for a map of fibrations (§7). The entries c′, r are Inv(c_m) as ≡-entries, so Fib(G, G′) → Map_Y(G, G′) is monic. A W-point of Fib(G, G′) is a map of fibrations at W = ⊤ and a k-cell between such maps at W = ⟦Dᵏ⟧.
 ```
 (DESC-maps)  arity:  ∼, v, A, B, C, j, k as in (DESC),  F, F′ : Fib^v(S_∼)
              type:   Inv( Fib(F, F′)  →  Fib(F_B, F′_B) ×_P Fib(F_C, F′_C) ),      with F_B := ι_B*F and so on

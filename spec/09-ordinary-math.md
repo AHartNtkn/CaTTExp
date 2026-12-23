@@ -78,9 +78,13 @@ A family of ω-categories that varies functorially over X is a map p : E → X i
 **As data** (sheet §7, Fib(X)). As with groupoids, it is enough to lift one arrow, the universal one. Let T E := E ×_X [⟦D¹⟧, X] be the object of pairs (e, f) with f an arrow out of p(e). The data are
 - α : T E → E, which sends (e, f) to f_!(e), with p ∘ α ≡ the target of f;
 - ℓ : pr → α, the arrow e → f_!(e), lying over f;
-- the statement that ℓ is a lift: an arrow v out of f_!(e) is the same as an arrow a out of e together with a factorisation of p(a) through f. The arrows of both kinds form two last structures L and Q over T E × E. There is a map P : L → Q, composition with ℓ, and the datum is Inv(P).
+- the statement that ℓ is *cocartesian*.
 
-*Why this is enough in every dimension.* L and Q are objects, so Inv(P) speaks about arrows and all higher cells between them. No infinite list of clauses is needed. The datum is a property of p.
+An arrow a : u → v of E is **cocartesian** if every arrow m out of u whose image factors through p(a) factors through a, in one way: an arrow w out of v is the same as an arrow m out of u together with a factorisation of p(m) through p(a). The arrows of the two kinds form two last structures L(v) and R(a). There is a map χ(a) : L(v) → R(a), composition with a, and the statement is Inv(χ(a)). Here u and v may be maps T → E, as they are for ℓ, with T = T E.
+
+*Why this is enough in every dimension.* L(v) and R(a) are objects, so Inv(χ(a)) speaks about arrows and all higher cells between them. No infinite list of clauses is needed. The datum is a property of p.
+
+*A detail for use.* The arrow ℓ lies over f only up to the cells o and c. So a factorisation through f is moved along o and c before the condition is applied (sheet §7, `move`).
 
 *Examples.* 1_X and X × F → X are fibrations. The free fibration on a point a of C is a ↓ C → C, whose points are the arrows out of a. Every map to a groupoid is a fibration.
 
@@ -89,7 +93,7 @@ A family of ω-categories that varies functorially over X is a map p : E → X i
 - *Base change* along any map, and *composites*.
 - *Directed path induction.* A map of fibrations from a ↓ C to E is the same as a point of E over a. One gives a function on all arrows out of a by its value on the identity. The same holds for the free fibration on any map q : Y → C, whose points are pairs of a point y and an arrow out of q(y): maps of fibrations out of it are maps Y → E over q. It is false for maps that need not preserve lifts.
 
-**A map of fibrations** is a map over the base that sends lifts to lifts.
+**A map of fibrations** is a map over the base that sends the arrows ℓ to cocartesian arrows. It then sends every cocartesian arrow to one.
 
 **Two variances.** In a *cartesian* fibration arrows are lifted at their target. It is obtained by reversing the cells above the maps (chapter 2, §2.7). Fib^+ and Fib^− denote the two.
 

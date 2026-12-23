@@ -493,7 +493,7 @@ conditions = [
 
 [[rule]]
 name = "universal"
-read = "940e673f155e"
+read = "a9969ae6d871"
 proof = "notes/descent-comparison-form.md"
 proves = "- **(universal)** For F : Fib(S) with ends E₀, E₁ and transport t := tr_c, the map L(t) → E given by the lifts e → t(e) and by E₁ → E is invertible."
 conditions = [
@@ -511,6 +511,16 @@ conditions = [
   { proof = "For fibrations E₀, E₁ over A and **any** map h : E₀ → E₁ over A put", rule = "and **any** map h : E₀ → E₁ over A" },
   { proof = "This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.**", rule = "at T = → :  m is a lift,  Inv(P_m)" },
   { proof = "For data F_B, F_C, e as in (DESC), let E be that colimit of the totals.", in = "notes/what-could-still-go.md", rule = "h : j*E_B → k*E_C over A, with Inv(h)" },
+]
+
+[[rule]]
+name = "universal-≡"
+read = "f626cec4cc2b"
+proof = "notes/universality-from-last-structures.md"
+proves = "> **Theorem.** (universal) at T = ≡, at both variances, follows from the rule for last structures."
+conditions = [
+  { proof = "a last structure may have an entry with source N ×_P X, for a fibration N → P (sheet §6, \"linear\")", rule = "From last structures with an entry of source N ×_P X" },
+  { proof = "Let S := B ⊔_A C be the pseudo pushout of j and k", rule = "S := B ⊔_A C the pseudo pushout" },
 ]
 
 [[rule]]

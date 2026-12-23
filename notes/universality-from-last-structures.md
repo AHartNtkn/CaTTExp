@@ -1,6 +1,6 @@
 # Universality at ≡ is a last structure
 
-*2026-12-23, ledger S115. By "Ask researchers for the smallest kernel". Found while comparing the researchers' answer with our descent rules (`smallest-type-theory-comparison.md` §3.2). Argument level, **read, right and not circular** (PR 3329). For the sheet with (universal) and (effective) in §7.*
+*2026-12-23, ledger S115. By "Ask researchers for the smallest kernel". Found while comparing the researchers' answer with our descent rules (`smallest-type-theory-comparison.md` §3.2). Argument level, **read, right and not circular** (`reviews/universality-from-last-structures-check-2026-12-23.md`). For the sheet with (universal) and (effective) in §7.*
 
 ## 0. Result
 
@@ -40,7 +40,7 @@ For S = A ⊗ I the same steps describe maps E → Z as arrows A ⊗ I → Π_Z 
 - It moves no assumption: the entry N ×_P X is on the sheet for its own results (functions between the members of a family, classifiers). Its soundness rests on the theorem that base change along a fibration preserves colimits, which is also the reason (universal) at ≡ is true.
 - *A warning in the other direction.* Someone who wants to remove the entry N ×_P X for general P has to put (universal) at ≡ back.
 
-## 4. Checked (PR 3329)
+## 4. Checked (`reviews/universality-from-last-structures-check-2026-12-23.md`)
 
 Both points hold. The same proof is in `equivalences-without-directed-descent.md` §3.
 

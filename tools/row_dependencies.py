@@ -26,10 +26,11 @@ RULES = {
     'first': ('first', 4), 'arr0': ('arrow₀', 4), 'arr1': ('arrow₊', 4),
     'last': ('last', 5), 'nat': ('(nat)', 6), 'natb': ('(nat-β)', 7),
     'A1': ('prod₀', 8), 'C1': ('prod₂', 8), 'img': ('(img)', 9),
-    'cubes': ('(cubes)', 10), 'D=': ('D≡', 11), 'D>': ('D→', 11),
+    # (cubes) is derived from (fill). Most rows use (fill) only through it.
+    'fill': ('(fill)', 10), 'cubes': ('(cubes)', 10), 'D=': ('D≡', 11), 'D>': ('D→', 11),
 }
 ASSUMPTIONS = ['(coh′)', '(coh-β)', '(eqv)', 'First structures, with (arrow)', 'Last structures',
-               '(nat)', '(nat-β)', '(prod)', '(img)', '(cubes)', '(effective)']
+               '(nat)', '(nat-β)', '(prod)', '(img)', '(fill)', '(effective)']
 
 
 def with_statement(rules):
@@ -37,7 +38,7 @@ def with_statement(rules):
     r = set(rules) | {'coh'}
     if r & {'D=', 'D>'}:
         r |= {'A1', 'first', 'last', 'arr0', 'eqv'}
-    if r & {'img', 'cubes', 'arr1', 'C1'}:
+    if r & {'img', 'fill', 'cubes', 'arr1', 'C1'}:
         r |= {'first', 'last', 'arr0', 'eqv'}
     if r & {'first', 'last', 'arr0'}:
         r |= {'nat', 'natb', 'cohb'}
@@ -249,6 +250,7 @@ ROWS = {
     'F8': ('`blakers-massey-and-pi4.md` §2', '', 'desc univ conn freu'),
     'F9': ('`blakers-massey-and-pi4.md` §4', '', 'em freu desc univ'),
     'F10': (S + '13.3', '', 'em trd conn'),
+    'F11': ('`reviews/whitehead-by-coinduction-reading-2026-12-23.md` §3', 'fill', 'induct prop conn'),
     'F12': (S + '13.4', '', 'deloop baut conn univ'),
     'F13': (C, '', 'desc descl univ stage'),
     'F14': (S + '10.2', 'first last', 'induct rehom'),
@@ -336,7 +338,7 @@ class Data:
         self.rank = sorted(LEMMAS, key=lambda x: (-len(self.uses[x]), -len(self.direct[x]), LEMMAS[x][0]))
 
 
-SHOWN = ['arr1', 'C1', 'img', 'cubes', 'D=', 'D>']
+SHOWN = ['arr1', 'C1', 'img', 'fill', 'cubes', 'D=', 'D>']
 
 
 def show_rules(d, r):
@@ -400,7 +402,7 @@ STEPS = [
     ('(arrow) at j ≥ 1', 'arr1'),
     ('(effective) at ≡, with (prod) for no factors', 'D= A1'),
     ('(prod) for two factors', 'C1'),
-    ('(effective) at →, (img) and (cubes)', 'D> img cubes'),
+    ('(effective) at →, (img) and (fill)', 'D> img fill cubes'),
 ]
 
 

@@ -494,6 +494,12 @@ proof = "notes/extension-by-comma.md"
 # ---------------------------------------------------------------- equivalences on cells
 
 [[rule]]
+name = "cubes"
+proof = "notes/reviews/lifting-form-of-detection-reading-2026-12-23.md"
+[rule.uses]
+"fill" = "Then every gap_n(C_k f) is an equivalence, since it is a map from G to a pullback of equivalences, and in particular a cover."
+
+[[rule]]
 name = "cells"
 proof = "notes/cubes-in-place-of-disks.md"
 [rule.uses]

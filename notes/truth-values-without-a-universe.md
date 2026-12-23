@@ -31,7 +31,7 @@ An **ω-poset** is a poset with suprema of increasing sequences, as an operation
 | "merely", in the definition of ∼_ε | (−1)-truncation, a first structure |
 | Disjoint 0 and 1 in the decidable order of ℚ | (effective) at ≡ |
 
-No universe, no classifier, and neither (img) nor (cubes). With Theorem 38a this gives:
+No universe, no classifier, and neither (img) nor (fill). With Theorem 38a this gives:
 
 > **Corollary.** If there is an ω-poset with x ≤ y and x ≢ y, then R is a complete Archimedean ordered field.
 

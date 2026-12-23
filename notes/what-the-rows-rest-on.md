@@ -1,10 +1,10 @@
 # What the derived results rest on
 
-*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. For the 163 derived rows of [`wanted-results-literature-compared.md`](wanted-results-literature-compared.md): the rules and shared lemmas each proof uses (§4), the lemmas by number of rows (§1), what the machine check of the twelve most used ones needs (§2), and the assumptions by number of rows (§3). The tables are computed by `tools/row_dependencies.py` from data that I read off the proofs by hand. **Read** (`reviews/what-the-rows-rest-on-check-2026-12-23.md`): the ten rows drawn at random agree, and the changes asked for there are made (R-1 to R-6, the rows E21, G9, G12, G13, and the wording).*
+*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. For the 164 derived rows of [`wanted-results-literature-compared.md`](wanted-results-literature-compared.md): the rules and shared lemmas each proof uses (§4), the lemmas by number of rows (§1), what the machine check of the twelve most used ones needs (§2), and the assumptions by number of rows (§3). The tables are computed by `tools/row_dependencies.py` from data that I read off the proofs by hand. **Read** (`reviews/what-the-rows-rest-on-check-2026-12-23.md`): the ten rows drawn at random agree, and the changes asked for there are made (R-1 to R-6, the rows E21, G9, G12, G13, and the wording).*
 
 ## 0. Outcome
 
-1. **No assumption is without a use.** Each of the eleven is used by at least 93 of the 163 rows (§3). The same holds for the separate cases of (arrow), (prod) and (effective).
+1. **No assumption is without a use.** Each of the eleven is used by at least 93 of the 164 rows (§3). The same holds for the separate cases of (arrow), (prod) and (effective).
 2. **A few lemmas carry most of the list.** Eighteen of the 59 shared lemmas are under 76 rows or more each. The first twelve are under 93 or more. All twelve are read.
 3. **Encode first:** the gap in the types of cells, then (arrow) for cells of dimension ≥ 1, then the extended carrier X.N (§2.3).
 4. **A correction to `wanted-results.md` §3.** Its column "Rules" left out (tensor) in ten rows of that table and D→ in one (§3.3). It is corrected there. No assumption is added to the list as a whole.
@@ -21,19 +21,19 @@
 
 | | Lemma | Proof | Rows, in all | Rows, directly | Lemmas it uses directly |
 |---|---|---|---|---|---|
-| L1 | Induction along ≡ | `invertible-cells-by-coherence.md` §4 | 135 | 1 | – |
-| L2 | Arrows into a limit, (lift→), and (tensor) | sheet §11 | 132 | 4 | L1 |
-| L3 | Commas, free families, base changes and composites are fibrations | `fibrations-from-cells.md` §3 | 129 | 6 | L2 |
-| L4 | A family over a pushout is the pushout of its restrictions | `universality-from-last-structures.md` | 112 | 7 | L2, L3 |
+| L1 | Induction along ≡ | `invertible-cells-by-coherence.md` §4 | 136 | 1 | – |
+| L2 | Arrows into a limit, (lift→), and (tensor) | sheet §11 | 133 | 4 | L1 |
+| L3 | Commas, free families, base changes and composites are fibrations | `fibrations-from-cells.md` §3 | 130 | 6 | L2 |
+| L4 | A family over a pushout is the pushout of its restrictions | `universality-from-last-structures.md` | 113 | 7 | L2, L3 |
 | L5 | Yoneda for families | `fibrations-from-cells.md` §5 | 111 | 24 | L2, L3 |
 | L6 | Gluing families and their maps at ≡, over a groupoid or a coproduct | `wanted-rows-by-the-single-rule.md` §§1, 2 | 110 | 7 | L4 |
-| L7 | Inverse data are a property | `invertible-cells-by-coherence.md` §§3, 4, Lemmas E, E⁺ | 108 | 5 | L1 |
+| L7 | Inverse data are a property | `invertible-cells-by-coherence.md` §§3, 4, Lemmas E, E⁺ | 109 | 6 | L1 |
 | L8 | Core(Y) is a groupoid | `signature-places.md` §3; sheet §11, (core-grpd) | 97 | 4 | L3, L7, L9 |
 | L9 | A groupoid on the left has invertible mixed cells | `groupoid-on-the-left.md`, Theorem C′, first part | 97 | 0 | L1 |
 | L10 | Fully faithful, and every object lifts: an equivalence | `wanted-results.md` §2, Proposition 1; `cubes-in-place-of-disks.md` §3, Proposition 2 | 96 | 3 | L6, L8, L11 |
 | L11 | For a groupoid K, K ⊗ W is K × W | `groupoid-on-the-left.md`, Theorem C′, second part | 96 | 0 | L9 |
 | L12 | Equivalences of families, and full faithfulness, are tested on objects | `equivalences-without-directed-descent.md` §§1, 2; `wanted-rows-derivations.md` §2 | 93 | 3 | L2, L3, L6, L10, L11 |
-| L13 | Induction on a first structure | `standard-results-written-out.md` §6, Theorem 9 | 89 | 14 | – |
+| L13 | Induction on a first structure | `standard-results-written-out.md` §6, Theorem 9 | 90 | 15 | – |
 | L14 | A first structure in stages over ℕ | `descent-and-what-it-gives.md` §3.1, Lemma S; `recursive-families-and-sequential-colimits.md` §1 | 83 | 3 | L6, L13 |
 | L15 | Gluing families and their maps at →, and at ≡ over any base | sheet §11, (DESC), (DESC-maps), (universal), (C2) | 83 | 3 | L2, L3, L6, L12, L16 |
 | L16 | Left Kan extension and colimits of families | `yoneda-kan-and-quotients.md` §3; `lost-results-still-wanted.md` §2.2 | 83 | 2 | L3, L4, L5 |
@@ -50,7 +50,7 @@
 | L27 | The (∞,k)-core, k ≥ 2 | `k-core-by-classifier.md` | 19 | 2 | L2, L8, L9, L10, L18, L19 |
 | L28 | An adjoint from a universal arrow at each object | `wanted-rows-derivations.md` §3 | 18 | 11 | L12, L18 |
 | L29 | The category Δ | `directed-classifier.md` §0 | 18 | 5 | L19, L27 |
-| L30 | Connected and truncated maps | `wanted-rows-second-batch.md` §3 | 15 | 7 | L2, L4 |
+| L30 | Connected and truncated maps | `wanted-rows-second-batch.md` §3 | 16 | 8 | L2, L4 |
 | L31 | The opposite category | `wanted-rows-second-batch.md` §4 | 14 | 12 | L5, L18, L19 |
 | L32 | An object from a Segal family, and the nerve | `segal-families-by-modules.md`, Theorems C to F | 13 | 11 | L5, L12, L18, L19, L23, L25, L29 |
 | L33 | Limits of n-categories, and functors into one | `wanted-results.md` §3.1, Lemmas 1, 2 | 12 | 1 | L2 |
@@ -166,11 +166,11 @@ The next table counts the rows for which every rule is there after each step. It
 | 3 | (arrow) at j ≥ 1 | 47 | 16: A1, A2, A22, B2, B4, B9, B10, C1, C5, C7, C13, C16, D7, D15, E2, F3 |
 | 4 | (effective) at ≡, with (prod) for no factors | 58 | 11: D22, D23, E1, F1, F4, F7, F15, G9, G10, G12, H4 |
 | 5 | (prod) for two factors | 63 | 5: A4, C12, D1, F6, F8 |
-| 6 | (effective) at →, (img) and (cubes) | 163 | 100 |
+| 6 | (effective) at →, (img) and (fill) | 164 | 101 |
 
 <!-- end: steps -->
 
-So about a third of the list, 58 rows, uses neither (img), (cubes), (effective) at → nor (prod) for two factors. Among these are Yoneda, adjunctions, mates, induction, ΩS¹ and van Kampen.
+So about a third of the list, 58 rows, uses neither (img), (fill), (effective) at → nor (prod) for two factors. Among these are Yoneda, adjunctions, mates, induction, ΩS¹ and van Kampen.
 
 **A trap in L2, L4 and L6.** These are schemes over all signatures, not single terms. A checker verifies instances. A proof for every signature is a theorem about the table, like `contraction_unique`. For a first check of L3 to L12, five instances of L2 are enough: T Y, the pullback, the map objects, the comma s ↓ t, and Π(E, Z) of the proof of L4.
 
@@ -184,17 +184,17 @@ The numbers are those of the sheet's list. Where the last column would name more
 
 | | Assumption | Rows whose proof uses it | Rows whose proof does not |
 |---|---|---|---|
-| 1 | (coh′) | 163 | – |
-| 2 | (coh-β) | 159 | 4: B1, C3, D27, F2 |
-| 3 | (eqv) | 134 | 29: A3, B1, B7, C3, D4, D10, D11, D27, D28, E3, E7, E10, E13, F2, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
-| 4 | First structures, with (arrow) | 152 | 11: B1, C2, C3, D10, D27, F2, G5, G16, H5, H6, H9 |
-| 5 | Last structures | 151 | 12: B1, C2, C3, D27, E10, E13, F2, G7, G8, G11, G14, G15 |
-| 6 | (nat) | 158 | 5: B1, C2, C3, D27, F2 |
-| 7 | (nat-β) | 158 | 5: B1, C2, C3, D27, F2 |
-| 8 | (prod) | 114 | 49: A1, A2, A3, A22, B1, B2, B4, B7, B9, B10, C1, C2, C3, C5, C7, C13, C16, D4, D7, D8, D10, D11, D15, D27, D28, E2, E3, E7, E10, E13, E15, E21, F2, F3, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
-| 9 | (img) | 93 | 70 |
-| 10 | (cubes) | 99 | 64 |
-| 11 | (effective) | 111 | 52: A1, A2, A3, A4, A22, B1, B2, B4, B7, B9, B10, C1, C2, C3, C5, C7, C12, C13, C16, D1, D4, D7, D8, D10, D11, D15, D27, D28, E2, E3, E7, E10, E13, E15, E21, F2, F3, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
+| 1 | (coh′) | 164 | – |
+| 2 | (coh-β) | 160 | 4: B1, C3, D27, F2 |
+| 3 | (eqv) | 135 | 29: A3, B1, B7, C3, D4, D10, D11, D27, D28, E3, E7, E10, E13, F2, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
+| 4 | First structures, with (arrow) | 153 | 11: B1, C2, C3, D10, D27, F2, G5, G16, H5, H6, H9 |
+| 5 | Last structures | 152 | 12: B1, C2, C3, D27, E10, E13, F2, G7, G8, G11, G14, G15 |
+| 6 | (nat) | 159 | 5: B1, C2, C3, D27, F2 |
+| 7 | (nat-β) | 159 | 5: B1, C2, C3, D27, F2 |
+| 8 | (prod) | 114 | 50: A1, A2, A3, A22, B1, B2, B4, B7, B9, B10, C1, C2, C3, C5, C7, C13, C16, D4, D7, D8, D10, D11, D15, D27, D28, E2, E3, E7, E10, E13, E15, E21, F2, F3, F11, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
+| 9 | (img) | 93 | 71 |
+| 10 | (fill) | 100 | 64 |
+| 11 | (effective) | 111 | 53: A1, A2, A3, A4, A22, B1, B2, B4, B7, B9, B10, C1, C2, C3, C5, C7, C12, C13, C16, D1, D4, D7, D8, D10, D11, D15, D27, D28, E2, E3, E7, E10, E13, E15, E21, F2, F3, F11, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
 
 <!-- end: assumptions -->
 
@@ -206,8 +206,8 @@ The cases that are independent of each other:
 
 | Case | Rows | Of these, only through "Core(Y) is a groupoid" |
 |---|---|---|
-| (arrow) at j = 0 | 136 | 1: G4 |
-| (arrow) at j ≥ 1 | 132 | 1: G4 |
+| (arrow) at j = 0 | 137 | 1: G4 |
+| (arrow) at j ≥ 1 | 133 | 1: G4 |
 | (prod), no factors | 111 | 1: G4 |
 | (prod), two factors | 101 | – |
 | (effective) at ≡ | 110 | – |
@@ -232,7 +232,7 @@ Use is not yet need. The third column names a model where the other rules hold a
 | 8 | (prod), no factors | 𝒢 | B27 cannot be stated: the type of (effective) has map objects, which discard a parameter |
 | | (prod), two factors | 𝒬 | functions of two arguments are functions on pairs, a row of the first list (`wanted-results.md` §3.2, finding 2). For the 99 rows here it is a short way, and no model shows that one of them needs it |
 | 9 | (img) | idempotents split (`img-is-independent.md`) | full subcategories have only the given objects: A13, B6 |
-| 10 | (cubes) | 𝒩 (`cells-and-ghost-disks.md` §2.7) | C4, fully faithful and surjective gives an equivalence |
+| 10 | (fill) | 𝒩 (`cells-and-ghost-disks.md` §2.7), and parametrised spectra (`whitehead-and-cells.md`) | C4, fully faithful and surjective gives an equivalence; F11, Whitehead's theorem |
 | 11 | (effective) at ≡ | M3, gaunt ω-categories | F1, ΩS¹ ≃ ℤ |
 | | (effective) at → | M5, spaces | B27, homs of a glued category |
 
@@ -240,7 +240,7 @@ Use is not yet need. The third column names a model where the other rules hold a
 
 **Opaque definitions** (sheet §10) are used by no row. They are not among the eleven assumptions, since they prove nothing new (`definitions_conservative` in Rocq).
 
-**(cells) and (cubes)** are equivalent, so one is an assumption. The rows use whichever is shorter.
+**(cells) and (cubes)** are equivalent, and derived from assumption 10, (fill). The rows use whichever is shorter. Only F11 uses (fill) itself.
 
 ### 3.3 Where this differs from the table in `wanted-results.md`
 
@@ -387,6 +387,7 @@ Use is not yet need. The third column names a model where the other rules hold a
 | F8 | `blakers-massey-and-pi4.md` §2 | arrow₊, prod₂, D≡ | L4, L6, L30, L43 |
 | F9 | `blakers-massey-and-pi4.md` §4 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L4, L6, L43, L54 |
 | F10 | `sketched-rows-written-out.md` §13.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L30, L40, L54 |
+| F11 | `reviews/whitehead-by-coinduction-reading-2026-12-23.md` §3 | arrow₊, (fill) | L7, L13, L30 |
 | F12 | `sketched-rows-written-out.md` §13.4 | arrow₊, (cubes), D≡ | L4, L30, L39, L46 |
 | F13 | `wanted-results-literature-compared.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L4, L6, L14, L15 |
 | F14 | `sketched-rows-written-out.md` §10.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L13, L49 |

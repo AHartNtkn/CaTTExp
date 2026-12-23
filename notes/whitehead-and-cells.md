@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger S125 item I. By "Check the strict inner interchange proof", at the coordinator's request. Argument level. **Read, and it holds** (`reviews/whitehead-and-cells-check-2026-12-23.md`, with W-1 to W-4 written in).*
 
+> **Since S137 this is about the earlier rules.** Assumption 10 is now (fill), which gives (cubes) and (W). "The rules" below are those with (cells) or (cubes) in its place. The model of §1 is no model of (fill).
+
 ## 0. Outcome
 
 > **(W)** If f : X → Y is a map of groupoids and ‖f‖ₙ is invertible, in families over Y, for every n : ℕ, then f is invertible.
@@ -82,6 +84,6 @@ Here the base point is the generic one, in families over the source, and "for ev
 
 *Added 2026-12-23* ([`opetopic-types-without-truncation.md`](opetopic-types-without-truncation.md), unread): (W) follows from the convergence of Postnikov towers and does not imply it, and they agree given countable choice. Opetopic types without truncation (row H3) need neither. For a groupoid given by a list of cells, coded by numbers, (W) is derivable (Theorem 7 there).
 
-*Changed 2026-12-23* ([`whitehead-by-coinduction-reading-2026-12-23.md`](reviews/whitehead-by-coinduction-reading-2026-12-23.md)): the second reason above is withdrawn, as a nonstandard model does not count by standard 14. And (W) need not be one more rule. It can come by a better statement of (cubes), with the same number of assumptions. That is recommended if evaluation can be settled. As a separate rule it is still not proposed.
+*Changed 2026-12-23* ([`whitehead-by-coinduction-reading-2026-12-23.md`](reviews/whitehead-by-coinduction-reading-2026-12-23.md)): the second reason above is withdrawn, as a nonstandard model does not count by standard 14. And (W) need not be one more rule. It can come by a better statement of (cubes), with the same number of assumptions. **This is now done:** assumption 10 is (fill), which gives (cubes) and (W) (sheet §8). §§1 to 3 here are about the rules with (cubes) in its place.
 
-Until then, by standard 14, it stays off the sheet, as a true statement that is not derivable. A user who needs it can take it as a hypothesis on a given object: "X is the limit of its truncations" is Inv of one map.
+*The earlier conclusion, now superseded:* by standard 14 it stays off the sheet, as a true statement that is not derivable. A user who needs it can take it as a hypothesis on a given object: "X is the limit of its truncations" is Inv of one map.

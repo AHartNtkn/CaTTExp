@@ -1,6 +1,6 @@
 # The extended carrier X.N without fibrations, and exponentiable functors
 
-*2026-12-23, ledger S126. By "Make the kernel uniform in CaTT style", after `wanted-results-literature-compared.md` §2.3 (row B30). Argument level. **§§1 and 2 are read and hold** (`reviews/extension-by-comma-check-2026-12-23.md`), and the clause of §1 is on the sheet, §6, with §2 as (ext) in §11. In what follows "now" and "the present clause" mean the sheet before that change. §3 is read and holds given the lemma on initial functors. The lemma was added after the reading and is unread. f ; g is f first.*
+*2026-12-23, ledger S126. By "Make the kernel uniform in CaTT style", after `wanted-results-literature-compared.md` §2.3 (row B30). Argument level. **§§1 and 2 are read and hold** (`reviews/extension-by-comma-check-2026-12-23.md`), and the clause of §1 is on the sheet, §6, with §2 as (ext) in §11. In what follows "now" and "the present clause" mean the sheet before that change. §3 is read and holds given the lemma on initial functors. That lemma is Theorem 7 of `literature-rows-written-out.md`, unread. f ; g is f first.*
 
 ## 0. Result
 
@@ -58,6 +58,13 @@ Inv(u ▹ e) is a property, so nothing more has to be compared. With other input
 
 *Cartesian fibrations.* The same with X ↓ N, cells reversed: t : X ↓ N → X ×_P N, and u : t ; η → 1.
 
+### The rows for Theorem R, canonicity and decidability
+
+No new row is needed. Let Δ be a last signature with sources N ↓ X, and let Δ° have (N ↓ P) ×_P X in place of each. N ↓ P is ∀(W ; a, f, r : a ; n → f), and the pairing N ↓ X → (N ↓ P) ×_P X is an equivalence, natural in X, by the universal properties of limits. So structures of Δ and Δ° agree with their morphisms, and Δ° was allowed before, at the free fibration cod : N ↓ P → P.
+- *Soundness, Theorem R, canonicity:* the last structure of Δ is that of Δ°, with entries composed with the pairing. In each of the three models the pairing is an equivalence, since the models interpret limits as limits. The row for X.N is used at one fibration only, the free one, whose data are fixed terms. (Its argument used data that a user displays. That part is no longer needed.)
+- *Decidability:* the source is three displayed terms n, P, x. Nothing is searched for or checked besides their types, so item P7 of `decidability-new-kernel.md` goes.
+- *The evaluation of S⃗(h)* at such a source, which `canonicity-algorithm.md` writes as a clause: tmap(N ↓ X, h) is the lift with components a, b ; h_X, and r followed by the cell of h at x. It is a map into a limit, like every clause for a limit.
+
 ### What uses the present clause
 
 I went through the notes that name a source N ×_P X. (*Added later on 2026-12-23.*)
@@ -108,15 +115,11 @@ Let p : U → B be a functor of (∞,1)-categories and C an (∞,1)-category. Wa
 
 *What it uses.* The classifier and the opposite category, so cells, img, D≡, D→, C1′ and tensor, and the next lemma, which steps 2 to 4 use for i : A → N the inclusion of the points with g = 1, or of an initial point.
 
-> **Lemma (initial functors).** Let i : A → N be a map, and suppose that for every point n of N the comma i ↓ n becomes ⊤ when all its arrows are inverted. Let E → N be a cocartesian fibration whose fibres are groupoids. Then restriction along i is an equivalence from the sections of E to the maps A → E over i.
+> **Lemma (initial functors).** If every comma i ↓ n becomes ⊤ when its arrows are inverted, then restriction along i is an equivalence on the sections of a family of groupoids over N.
 
-*Proof.*
-1. In E every arrow is a lift: it is a lift followed by a vertical arrow, and vertical arrows are invertible. So every map over N from a fibration to E is a map of fibrations. In particular the sections of E are the maps of fibrations from 1_N : N → N to E.
-2. Let F := A ×_N [I, N] → N be the free cocartesian fibration on i. Its fibre at n is i ↓ n. By (DJ-sec_L) and (DJ-uni_L), maps A → E over i are the maps of fibrations F → E, by restriction along η.
-3. Let L be F with all vertical arrows inverted: the localisation at the universal vertical arrow, V ⊗ I → F over N, with V the object of vertical arrows. Transport sends vertical arrows to vertical arrows. So by Proposition B′ of `lost-results-still-wanted.md` L → N is a fibration, and its fibre at n is i ↓ n with all arrows inverted, which is ⊤ by assumption. A map of fibrations that is an equivalence on the fibre at each point of Core(N) is an equivalence, so L ≃ N over N.
-4. A map F → E over N sends vertical arrows to vertical arrows of E, and these are invertible. So maps of fibrations F → E are those out of L, that is out of N. The composite A → F → L ≃ N is i, so the equivalence is restriction along i. ∎
+*Proof.* This is Theorem 7 of `literature-rows-written-out.md` §5, with a parameter that is a groupoid: each use here is at a point (w, u, f), and step 4 compares at points (W-2 of `reviews/initial-functors-and-quillen-check-2026-12-23.md`, which reads it: holds). (I had written the same proof here. That note has it as a result of its own, so there is one proof, and it is to be read there.) ∎
 
-*Where it applies.* The limit over N of the groupoids C(c, G(w′, u′)) is the object of sections of the family over N with these fibres. C is an (∞,1)-category, so they are groupoids. The lemma is stable under a parameter that is a groupoid, and a map of functors is tested at the points of Core. *It uses* B′, so descent at →, which the classifier uses already. (*Added 2026-12-23 after the reading, whose item Q-1 asked for it. Unread.*)
+*Where it applies.* The limit over N of the groupoids C(c, G(w′, u′)) is the object of sections of the family over N with these fibres. C is an (∞,1)-category, so they are groupoids. A map of functors is tested at the points of Core. The lemma uses Proposition B′, so descent at →, which the classifier uses already.
 
 *Example.* Every p : U → ⟦D¹⟧ satisfies the condition, since one of f, g is an identity in each composable pair. Z has the functors U₀ → C and U₁ → C as objects, and an arrow φ → ψ is an extension to U.
 

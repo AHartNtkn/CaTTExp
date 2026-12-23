@@ -7,7 +7,7 @@
 | Result | Where | New rule |
 |---|---|---|
 | The free ω-equivalence E is a first structure with **finitely many** entries, and no family over ℕ | §1 | none |
-| A cell extends to a map from E if and only if it lies in a system of cells with left and right inverses. So E represents the coinductive notion | §1, Theorems 1 and 2 | none |
+| A cell extends to a map from E if and only if it lies in a system of cells with left and right inverses. So E represents the coinductive notion. Composites of ω-equivalences are ω-equivalences | §1, Theorems 1 and 2, Proposition 3a | none |
 | A first entry with a coinductive target can be unfolded when the target is represented by a fixed object. This covers streams, trees with fixed branching, and ω-equivalences | §2 | none |
 | Lax functors from any category A to 2-categories are the maps out of one object, with monads and enriched categories as cases. Normalised ones into n-categories: a plan | §3 | none |
 | An object from a groupoid of objects and sets of arrows | §4 | none |
@@ -62,7 +62,16 @@ This is a proof for all n at once, by Theorem 1 of `recursive-families-and-seque
 
 **E is not a point, and should not be.** If E → ⊤ were an equivalence, d would be |c| for a cell c of type ≡, and so every ω-equivalence would be one. That is false in the reference model (spec ch. 3, §3.2). "The walking ω-equivalence is contractible" (D24) is true for strict ω-categories up to ω-equivalence. Here it says only that E is contractible as seen by ω-equivalences: that a, and the constant map at a, are joined to 1_E by them. I have not proved that.
 
-**Closure under composites (D22).** To show that composites of ω-equivalences are ω-equivalences, one gives a system that contains them. The composite of d and d′ has the left inverse (g′ then g), and its witness is a composite of whiskerings of the witnesses of d′ and d. So the system has to be closed under composites and whiskering. *Not written:* it is a first structure P on the cells named by E, with these operations.
+**Closure (D22).**
+
+> **Proposition 3a.** (1) Every |c|, for c of type ≡, is an ω-equivalence. (2) Maps Y → Z send ω-equivalences to ω-equivalences, and so do whiskerings by fixed cells. (3) The composite of two ω-equivalences is one.
+
+*Proof.*
+1. Contract c. The identity of x is the map E → ⊤ → Y.
+2. Compose with E → Y. Whiskering by fixed cells is a map between homs of Y.
+3. Let P_n be the groupoid of composable pairs (φ, φ′) of maps from E to n-fold homs of Y, that is of maps out of two copies of E glued at b and a′. We make P a system, where the cell named by (φ, φ′) is the composite (d then d′). Its inverses are (g′ then g) and (h′ then h). The left witness has to go from (d then d′ then g′ then g) to 1. By 2, whiskering the map λ′ of φ′ with d and g gives a map from E whose arrow goes from (d then d′ then g′ then g) to (d then g). The map λ of φ has an arrow from (d then g) to 1. The ends are moved along associativity and unit cells, which have type ≡. So this is again a composable pair, one dimension up. Call it l(φ, φ′), and define r in the same way with h, h′, ρ, ρ′. The witness is the composite that l(φ, φ′) names, as the definition of a system asks. By Theorem 2 every composite extends to a map from E. ∎
+
+The point is that whiskerings do not have to be put into the system, because they are maps. *Not written:* that the inverses g and h are ω-equivalences too, and two out of three.
 
 ## 2. Which coinductive targets unfold
 
@@ -133,30 +142,32 @@ In the last lines m(1 then f) is moved to m(f) along the cell of type ≡ betwee
 
 ## 5. Initial functors, and Quillen's theorems
 
+*§5 is **read and holds**, with W-1 to W-6 written in (`reviews/initial-functors-and-quillen-check-2026-12-23.md`). Its remarks G-1 (any cocartesian fibration, cocartesian sections) and G-2 (the converse) give the general form for row B15.*
+
 In this section A and B are (∞,1)-categories and f : A → B is a map. f ↓ B is the comma object of arrows f(a) → b. With its map to B it is the free fibration on f (sheet §11, (DJ-cocart_L)), and its fibre over b is f ↓ b. |X| is the free groupoid on X.
 
 *The fibrewise groupoid.* Let L(f) → B be f ↓ B localised at all its vertical arrows. By Proposition B′ of `lost-results-still-wanted.md` §2.3 (with `localisation-of-families.md` §1) it is a fibration, and its fibres are |f ↓ b|. They are groupoids since the fibres f ↓ b are (∞,1)-categories. B′ applies because the vertical arrows are closed under transport.
 
-> **Theorem 7.** Suppose |f ↓ b| ≃ ⊤ for all b in Core(B). Let M → B be a fibration whose fibres are groupoids. Then restriction along f is an equivalence from sections of M over B to sections of M over A, that is, maps A → M over f. The same with a parameter W on the left.
+> **Theorem 7.** Suppose |f ↓ b| ≃ ⊤ for all b in Core(B). Let M → B be a fibration whose fibres are groupoids. Then restriction along f is an equivalence from sections of M over B to sections of M over A, that is, maps A → M over f. The same with a parameter W that is a groupoid. (W-2: for a directed W the statement would need a family of mixed variance. Every use tests at points, so a groupoid parameter is enough.)
 
-*Proof.* Maps A → M over B are the maps of fibrations f ↓ B → M, by (DJ-sec) and (DJ-uni). M inverts vertical arrows, since its fibres are groupoids. So they are the maps of fibrations L(f) → M. The map L(f) → B is an equivalence over Core(B) by hypothesis, so it is one, by Theorem 1 of `wanted-rows-derivations.md` §2. So they are maps of fibrations B → M over B. Every section is one: the arrows of M are all lifts, as its fibres are groupoids. Going through the equivalences, the section s goes to f then s. ∎
+*Proof.* Maps A → M over B are the maps of fibrations f ↓ B → M, by (DJ-sec) and (DJ-uni). M inverts vertical arrows, since its fibres are groupoids. So they are the maps of fibrations L(f) → M. (Every map over B into M is a map of fibrations: an arrow of M is a lift followed by a vertical arrow, which is invertible, so every arrow of M is a lift. W-1.) The map L(f) → B is an equivalence over Core(B) by hypothesis, so it is one, by Theorem 1 of `wanted-rows-derivations.md` §2. So they are maps of fibrations B → M over B. Every section is one: the arrows of M are all lifts, as its fibres are groupoids. Going through the equivalences, the section s goes to f then s. ∎
 
 > **Corollary 8 (limits).** Under the same hypothesis let t : B → Z be a diagram in an (∞,1)-category. The cones on t with vertex z and on t ∘ f with vertex z are the same. So one has a limit if and only if the other has, with the same vertex.
 
 *Proof.* A cone with vertex z is a section of the pullback of z ↓ Z → Z along t, whose fibres are the groupoids Hom_Z(z, t b). For z use a variable vertex, as a parameter W. ∎
 
-For colimits and *final* functors use b ↓ f and the other variance.
+For colimits and *final* functors use b ↓ f and the other variance. This is the total dual (sheet §3), so B′ and Theorem 1 hold for it too (W-5).
 
 > **Corollary 9 (Quillen A).** Under the same hypothesis |f| : |A| → |B| is an equivalence.
 
-*Proof.* Take M := B × G for a groupoid G. Sections are maps B → G, that is maps |B| → G. So restriction along f gives maps(|B|, G) ≃ maps(|A|, G) for every groupoid G, with parameters. ∎
+*Proof.* Take M := B × G for a groupoid G. Sections are maps B → G, that is maps |B| → G. So restriction along f gives maps(|B|, G) ≃ maps(|A|, G) for every groupoid G. It is precomposition with |f|, so it is natural in G, and Yoneda among groupoids (G := |A| and G := |B|) gives the inverse of |f| (W-3). ∎
 
-- *An adjoint.* If f has a right adjoint R, then f ↓ b is A ↓ R b, which has a last object. If X has a last object x, the arrows y → x are a cell from 1_X to the constant map at x, which is inverted in |X|. So |X| ≃ ⊤, and |f| is an equivalence.
+- *An adjoint.* If f has a right adjoint R, then f ↓ b is A ↓ R b, which has a last object. If X has a last object x, the arrows y → x are a cell from 1_X to the constant map at x, which is inverted in |X|, because maps from X into a groupoid form a groupoid (W-6). So |X| ≃ ⊤, and |f| is an equivalence.
 
 > **Theorem 10 (Quillen B).** Suppose that each arrow b → b′ induces an equivalence |f ↓ b| → |f ↓ b′|. Then the fibre of |A| → |B| over b is |f ↓ b|.
 
 *Proof.*
-1. All transports of L := L(f) are equivalences. |B| is the pushout of B ← V ⊗ ⟦D¹⟧ → V, where V := Core([⟦D¹⟧, B]) is the groupoid of the arrows of B. By (DESC) at ≡ there is a family L′ over |B| that restricts to L. Its fibres are |f ↓ b|.
+1. All transports of L := L(f) are equivalences. |B| is the pushout of B ← V ⊗ ⟦D¹⟧ → V, where V := Core([⟦D¹⟧, B]) is the groupoid of the arrows of B. By (DESC) at →, the restriction of L to V ⊗ ⟦D¹⟧ is the map of families over V given by transport, and it is an equivalence, so this restriction is the constant family on ev₀*L (W-4). So by (DESC) at ≡ there is a family L′ over |B| that restricts to L. Its fibres are |f ↓ b|.
 2. L′ is a groupoid, as a family of groupoids over one.
 3. L → L′ is the localisation at all arrows, by universality of the same gluing (sheet §11, (universal) at ≡): pulling the presentation of |B| back along L′ → |B| presents L′ from L, by inverting the lifts of the arrows of B. The vertical arrows of L are invertible already.
 4. So L′ ≃ |L| ≃ |f ↓ B|, as L is a localisation of f ↓ B. The projection f ↓ B → A has the left adjoint a ↦ (a, 1_{f a}), so |f ↓ B| ≃ |A|. The map to |B| corresponds to |f|, since the arrow f(a) → b is inverted in |B|. ∎
@@ -179,13 +190,13 @@ So for ordinary categories and (∞,1)-categories as targets a user need not cho
 
 *Proof.* Replace C by X\C, which has the datum, so take X = ⊤. By Theorem 11, used twice, multimaps (⟦Dʲ⟧, Y ▸ C), maps ⟦Dʲ⟧ × Y → C, maps Y × ⟦Dʲ⟧ → C and multimaps (Y, ⟦Dʲ⟧ ▸ C) are the same. The same holds for ⟦Dʲ⟧ with its top cell inverted in place of ⟦Dʲ⟧, and restriction is compatible with this. In (Y, ⟦Dʲ⟧ ▸ C) the top cell is invertible by the datum. So every such multimap extends to the disk with its top cell inverted. ∎
 
-For k ≥ 3 the argument stops, since ⊗ and × no longer have the same maps into C. That case is with the author of `groupoid-on-the-right.md` (gap D-1).
+For k ≥ 3 the argument stops, since ⊗ and × no longer have the same maps into C. For all k there is a proof by induction on cubes in `groupoid-on-the-right.md` §9 (unread).
 
 ## 7. Open items
 
 | Item | Owner |
 |---|---|
-| A reader for §§1 to 6, first §1 (Theorem 2 with Lemma 3), Theorem 5, Theorem 10 and §6 | "Review the conservativity reduction proof" |
-| Composites of ω-equivalences by a system (end of §1); in what sense E is contractible (D24) | "List wanted results from the literature" |
+| A reader for §§1 to 6, first §1 (Theorem 2 with Lemma 3, Proposition 3a), Theorem 5, Theorem 10 and §6 | "Review the conservativity reduction proof" |
+| Inverses of ω-equivalences and two out of three (end of §1); in what sense E is contractible (D24) | "List wanted results from the literature" |
 | The normalised classifier for n ≥ 3, and the orientals as a family over ℕ (§3, D21) | "List wanted results from the literature" |
 | Functors out of the category of Theorem 6, for general K | "List wanted results from the literature" |

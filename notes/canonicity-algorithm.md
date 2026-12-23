@@ -388,7 +388,7 @@ So s(m(a₁, …, aₙ)) reduces, without the inverse data l, by:
 1. the β of the recursor of ⊗ at m;
 2. the residual β, only when there are side inputs to curry away (at (D¹, D¹) with no sides it does not occur, §7.6.1);
 3. at each aᵢ, the β of (shape) at the generator, which by induction on dim aᵢ is the (arrow) β at i;
-4. coherence letters from the padding of proof notes §2 (operations, from (D², D¹) on, §7.6.2), and (coh′) transports, which enter only through the collapse of §4 there, from (D¹, D²) on.
+4. coherence letters from the padding of proof notes §2 (operations, from (D², D¹) on, §7.6.2), and (coh′) transports: face moves along β cells in every case from (D¹, D¹) on, and unit-cancellation transports, which enter only through the collapse of §4 there, from (D¹, D²) on (V-1).
 
 The value is e_a⃗, together with the coherence letters of the padding (E2).
 
@@ -417,14 +417,17 @@ The value is e_a⃗, together with the coherence letters of the padding (E2).
 
 So
 ```
-d  :=  rec_T( [ [(0,0), (0,1), 0⊗i],  [(1,0), (1,1), 1⊗i],  [i⊗0, i⊗1, i⊗i] ] )
+d  :=  rec_T( [ [(0,0), (0,1), 0⊗i],  [(1,0), (1,1), 1⊗i],  [p̃, q̃, r̃] ] )
+p̃ := mv(i⊗0; (b⁰_s)⁻¹, (b⁰_t)⁻¹),   q̃ := mv(i⊗1; (b¹_s)⁻¹, (b¹_t)⁻¹),   r̃ := i⊗i moved along the composite face cells
 ```
-The types check:
+*Repair V-1 of `reviews/tensor-inverse-hand-evaluation-check-2026-12-23.md`.* The (arrow) premises at j ≥ 1 must have the literal types s[0] → t[0], s[1] → t[1] and ∂ᵢ(s, t; p, q). The generators of Q have the types (0,0) → (1,0) and so on, which are joined to the literal ones only by the lower β cells b⁰_s : s[0] ≡ (0,0), etc. So the labels are the generators moved along those cells. Each move is a (coh′) transport, and its value at closed arguments comes from the general form of §2.3, with identity letters. So the values below stand.
+
+Up to these moves, the types check:
 - s and t are maps I → Q;
 - α's type needs p : s[0] → t[0], which is (0,0) → (1,0), and q : s[1] → t[1], which is (0,1) → (1,1). Both hold.
 - r : s[i] ; q → p ; t[i] is (0⊗i) ; (i⊗1) → (i⊗0) ; (1⊗i). This is the type of i⊗i.
 
-*There is no padding and no transport at (1, 1).* The pad/top step of §2 there enters only from (shape) at j ≥ 2. So the fourth kind of step in the outline above, the (coh′) transports, first occurs at (D², D¹), where E⁰ uses the derived (shape) at 2, and then at (D¹, D²), which §4 there gets from (D², D¹) by the collapse. It does not occur here.
+*There is no padding at (1, 1),* since the pad/top step of §2 there enters only from (shape) at j ≥ 2. **There are (coh′) transports, though** (V-1): the face moves of p̃, q̃ and r̃ above, and, in the evaluation below, the moved β cells. The (lift) and rec β cells at higher generators are moved cells too, for example mv([p, q, r][i]; …) ≡ r. These have identity letters. The unit-cancellation transports are the only ones that come from the collapse (§7.6.3).
 
 **Evaluation at the closed values.** Every closed cell of T is a word in m-letters at the cells of the two I's, with coherence letters (E2). The nine letters are as follows. The β of rec_T at m comes first throughout. "σ at (x, y)" means σ with x in the first slot and y in the second.
 
@@ -444,7 +447,7 @@ The value at m(i, i) is the generator e_{(i,i)} = i⊗i, as the outline claimed.
 1. *The β of rec_T at m.* This gives d ◃ m(i, i) ≡ σ at (i, i).
 2. *Total cell versus iterated plugging.* "σ at (i, i)" in the term is the total cell of the tree with σ over the two vertices i, i. The steps use "first i into slot 1, then i into slot 2". The two are joined by SC over the generic tree, in face order (proof notes §2, the first compatibility, and §4 for c). This is a coherence letter.
 3. *The (arrow) β at i, in slot 1.* [s, t, α][i] ≡ α, plugged with i in slot 2. Plugging carries paths by congruence (proof notes §2, end of "A compatibility used below"), so this is one congruence instance, built as `canon_ap` builds it.
-4. *The (arrow) β at i, for α at j = 1.* α[i] ≡ r = i⊗i.
+4. *The (arrow) β at i, for α at j = 1.* mv(α[i]; …) ≡ r̃, then r̃ ≡ i⊗i by the face moves (V-1), whose letters are identities.
 
 The witness is the composite of the cells of steps 1–4. Each is a kernel cell, and nothing in it is evaluated. Every lower letter has the same witness, without step 2's 2-dimensional part, since its total cell is of dimension ≤ 1.
 
@@ -480,7 +483,7 @@ The witness is the composite of the cells of steps 1–4. Each is a kernel cell,
 |---|---|---|
 | 1 | d ◃ m(η₂, i) ≡ σ at (η₂, i) | β of rec_T |
 | 2 | σ at (η₂, i) ≡ E₁⁻¹(pad α) at (u(η₂), i) | definition of u*, plugging |
-| 3 | u(η₂) ≡ m₁(i, i) | β of rec_{B₂} at η₂, then the top comparison, a coherence |
+| 3 | u(η₂) ≡ m₁(i, i), after face moves (V-1) | β of rec_{B₂} at η₂, moved, then the top comparison, a coherence |
 | 4 | E₁⁻¹(pad α) at (m₁(i,i), i) ≡ the residual evaluation of rec_{T₁}(…) at m₁(i,i), applied to i | residual β, rec_{T₁} β |
 | 5 | … ≡ r_y at i = Op(α) with i plugged | (arrow) β at j = 0 and j = 1, as in §7.6.1, with a congruence for the side slot |
 | 6 | Op(α) at i ≡ κ(α[i]) | the operation's general form (§2.3): its value is α with units padded, so κ is a unit coherence |
@@ -489,8 +492,8 @@ The witness is the composite of the cells of steps 1–4. Each is a kernel cell,
 **Value:** κ(e), the generator e = η₂ ⊗ i with unit coherence letters from the padding (E2). The SC letters for total cell versus iterated plugging enter at steps 2 and 5, as in §7.6.1. Every cell is a kernel cell. The letters on the boundary (η₂⁻ ⊗ i and the others) go the same way through u's face comparisons. They lie one dimension lower, so they are the computation of §7.6.1 with a side input.
 
 **What this case shows, against the outline of §7.6.**
-- *The padding is an operation, not a transport.* It enters as Op(α) and as the coherence top(pad x) ≡ x. Its value is read by the general form of a coherence (§2.3). So at (D², D¹) the evaluator meets coherence letters, the residual β, three recursors (T, T₁, B₂) and (arrow) at j = 0, 1, 2. It meets no (coh′) transport.
-- *(coh′) transports enter only through the collapse* of proof notes §4, for (k, j + 1) with j ≥ 1. That is where padded ends are replaced by unpadded ones, "invertible by transport, in dimension order". So the first case that has them is (D¹, D²), which is obtained from (D², D¹) by collapsing. The outline's fourth kind of step is corrected to say this.
+- *The padding is an operation, not a transport.* It enters as Op(α) and as the coherence top(pad x) ≡ x. Its value is read by the general form of a coherence (§2.3). So at (D², D¹) the evaluator meets coherence letters, the residual β, three recursors (T, T₁, B₂) and (arrow) at j = 0, 1, 2. It meets no unit-cancellation transport. Face moves it does meet, as at (1, 1).
+- *Two kinds of (coh′) transports (V-1).* Face moves occur in every case from (1, 1) on: in the (arrow) premises, in the moved β cells, and in u(η₂) ≡ m₁(i, i) after its face moves. They have identity letters. The **unit-cancellation** transports, which replace padded ends by unpadded ones "in dimension order", come only from the collapse of proof notes §4, for (k, j + 1) with j ≥ 1. The first case with them is (D¹, D²).
 - *Termination.* The recursion follows the derivation. (shape) at j calls E at j − 1, and (tensor) at (k, j + 1) calls (k + j, 1). Both go down in j, and the letters are evaluated by the measure of §7.2.
 
 **Left:** (D¹, D²), the first case with a transport through the collapse. Owner: CCB.
@@ -503,18 +506,18 @@ The witness is the composite of the cells of steps 1–4. Each is a kernel cell,
 1. *Tensor the attachment on the right by I.*
    - P := B₁ ⊗ B₁ is ∂P with one 2-cell attached, by (1, 1) (§7.6.1).
    - P ⊗ I, relative to (∂P ⊗ I) ∪ (P ⊗ ∂I), attaches one 3-cell: the top of the cylinder on that 2-cell. This is the case (2, 1) (§7.6.2), at the attached 2-cell.
-2. *Collapse.* Each end P ⊗ {0}, P ⊗ {1} is sent to its own copy of B₁, by collapsing the second factor B₁ to a vertex. The constant diagram B₁ → B₀ is rec_{B₁} at constant data. The result is B₁ ⊗ B₂, because B₁ ⊗ I with its ends collapsed is B₂. The collapse map ζ : B₁ ⊗ I → B₂ is rec, with the ends sent to the two points and i ⊗ i sent to η₂.
+2. *Collapse.* Each end P ⊗ {0}, P ⊗ {1} is sent to its own copy of B₁, by collapsing the second factor B₁ to a vertex. The constant diagram B₁ → B₀ is rec_{B₁} at constant data. The result is B₁ ⊗ B₂, because B₁ ⊗ I with its ends collapsed is B₂. The collapse map ζ : B₁ ⊗ I → B₂ is rec, with the ends sent to the two points. *Repair V-2:* ζ(i ⊗ i) cannot be η₂, because the faces of i ⊗ i go to η₂⁻ ; 1 and 1 ; η₂⁺. So ζ(i ⊗ i) := Op(η₂), the padded operation, and ζ is the map v of proof notes §3.
 3. *Contract and unpad.* On maps out, the collapsed ends come with chosen comparisons to constant diagrams. These pairs (end, comparison) are contracted, which is one (coh′) for each pair. A shifted generator i ⊗ i ⊗ i then becomes i ⊗ η₂ with its two ends padded by units, as in §2 of the proof notes. **The padded ends are replaced by the unpadded ones by transport, in dimension order.** These are (coh′) transports along the unit-cancellation cells.
 
 **Evaluation at the top letter m(i, η₂) of B₁ ⊗ B₂.**
 
 | Step | Cell | Kind |
 |---|---|---|
-| 1 | η₂ ≡ ζ(m′(i, i)), with m′ the pairing of B₁ ⊗ I | β of the collapse rec at i ⊗ i |
+| 1 | η₂ ≡ mv(ζ(m′(i, i)); λ, ρ), with m′ the pairing of B₁ ⊗ I (V-2) | β of the collapse rec at i ⊗ i, giving Op(η₂), then a unit-cancellation transport along the unit cells λ, ρ |
 | 2 | m(i, ζ(m′(i,i))) ≡ the image of the 3-cell letter i ⊗ i ⊗ i of (B₁ ⊗ B₁) ⊗ I | SC over the generic three factors (the two bracketings have the strict value top ⊗ top ⊗ i), then the collapse |
 | 3 | at i ⊗ i ⊗ i: the inverse at (2, 1) | §7.6.2 at the attached 2-cell, giving the cylinder's top generator with unit letters |
 | 4 | the collapse on the side of the free object | rec at that generator: the shifted generator e_{(i, η₂)} with padded ends |
-| 5 | contract the end comparisons | (coh′), one for each end. At the closed values the comparison cells are the units of the constant diagram, so each is (coh-β) up to a unit coherence |
+| 5 | contract the end comparisons | (coh′), one for each end. The comparison cells are the β cells of rec at constant data, not refl (V-3), so each goes by the general form of §2.3, with identity letters |
 | 6 | unpad | (coh′) transports of e_{(i, η₂)} along the cells (padded end) ≡ (unpadded end), in dimension order |
 
 **Value:** e_{(i, η₂)}, the generator i ⊗ η₂ of Ξ, with coherence letters on both sides.
@@ -523,17 +526,19 @@ At step 6 the transport cells are not refl, so (coh-β) does not apply directly.
 ```
 κ_pad · e_{(i, η₂)} · κ_pad′⁻¹
 ```
-where κ_pad and κ_pad′ are the coherence letters of the unit cancellations (E2), and nothing is stuck. The witness is the composite of the cells in the table, each a kernel cell.
+where κ_pad := |k|⁻¹ for the cell k : padded ≡ unpadded of the unit cancellation, and κ_pad′ the same at the other end (V-4). These are coherence letters (E2), and nothing is stuck. The witness is the composite of the cells in the table, each a kernel cell.
 
 **What this case shows.**
 - The fourth kind of step of the outline in §7.6 does occur, and only here, through the collapse. Its value at closed arguments is computed by the general form of a coherence, as the outline said.
 - Its letters are units, so the image in a free shape's normal form (§7.3, through the RC `coh`) is the bare generator.
-- *Termination:* (1, 2) calls (2, 1) and (1, 1). In general (k, j + 1) calls (k + j, 1) and (k, j), as the induction of proof notes §4 does, and every (k, 1) calls (shape) at k, which calls E at k − 1. So the calls go down in j, then in k.
+- *Termination* (repaired after the reading). (1, 2) calls (2, 1) and (1, 1). In general (k, j + 1) calls (k + j, 1), and, from its faces, (k′, j + 1) for k′ < k and (k, j′) for j′ ≤ j. Every (k, 1) calls (shape) at k, which calls E at k − 1. So the order is lexicographic in (j, k) for the tensor cases, with (shape) ordered by k below them. It is well founded.
 
 **The check of the derived body is therefore complete for the three cases that exercise every kind of step:**
 - (1, 1): recursors and (arrow);
 - (2, 1): padding operations, residual β, and (shape) at 2;
-- (1, 2): the collapse, and (coh′) transports.
+- (1, 2): the collapse, and unit-cancellation transports.
+
+Face moves occur in all three (V-1). *Read* (`reviews/tensor-inverse-hand-evaluation-check-2026-12-23.md`): all three values hold, and V-1 to V-4 are written in.
 
 The general case is the same induction. It adds no new kind of step: pasting contexts are glued from disks, and lists are tensored one factor at a time, with an SC letter for iterated pairing.
 
@@ -573,11 +578,7 @@ tmap(μΔ′, h)          = [σ′_h] : μΔ′[A] → μΔ′[B],  where σ′_
 tmap(∀Δ′, h)          = [ρ′_h] : ∀Δ′[A] → ∀Δ′[B],  where ρ′_h is the Δ′[B]-structure with carrier ∀Δ′[A]
                           and entries υ′_e[A] ; tmap(T′_e, h), with the cell entries moved as for μ
 ```
-- *X.N (T6, since S122).* An extension X.N := N ×_P X occurs only as the source of a last entry, at the carrier X of that last signature, and never as a target T. Inside μΔ′ or ∀Δ′ it is read with that carrier held fixed, by the clause for Y. For the outer Δ itself, S⃗(h) at such a source needs one clause, which T6 asked for:
-  ```
-  tmap(X.N, h)  =  the pairing of the leg to N with (leg to X) ; h_X, over P, with the filler
-                   the pullback cell composed with h's component σ_p ≡ h_X ; τ_p at the entry X → P
-  ```
+- *X.N (T6; shortened after S126).* X.N is now a lax pullback, N ↓ X := ∀(W; a : W → N, b : W → X, r : a ; n → b ; x), or X ↓ N, along any n : N → P. That is a cone, with N fixed and the carrier X only in a target. So **it is the case ∀Δ′ above, and needs no clause of its own.** tmap(N ↓ X, h) is [ρ′_h], whose entries are a, b ; h_X, and r with its end b ; x moved along h's component x[A] ≡ h_X ; x[B] at the entry x : X → P. This is what the earlier special clause wrote out by hand. The old source N ×_P X, for a fibration, is the derived (ext) of sheet §11. An entry e₀ with that source is a body built from e and the transport t, so the evaluator reduces it through e, and no case for it is needed either.
   The places beside the carrier in a last entry are fixed objects K, where tmap is 1.
 - *Carriers over an object (S122).* In a first Δ′, a carrier declared over B has the map p and the cells o_d : d ; p ≡ w as entries that end in B, which is over Γ. In σ′_h they are moved like any cell entry, with tmap(B, h) = 1_B.
 - Δ′ need not be a cone (T1). In a stream ∀(W, hd : W → X, tl : W → W), tl's target W is read at the apex ∀Δ′[A], by the clause for Y.

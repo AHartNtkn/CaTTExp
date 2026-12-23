@@ -98,7 +98,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 "**cells, img, D≡**" is the cost of (gen): the proof lifts cells dimension by dimension over ℕ, and the step from n to n + 1 splits ℕ into 0 and the successors, which is stability of coproducts. (A1) is needed wherever a D occurs, because the map objects in (DESC-maps) discard the parameter W.
 
-**What the rows owe to the cores** (2026-12-23). "Core(Y) is a groupoid" was a clause of the rule for last structures. It is now a theorem, (core-grpd) of sheet §11, from (effective) at → and (tensor). So the rows with (gen) or (img) rest on **D→ and tensor** as well, through this one theorem. Seven rows have D→ for this reason only, and their column "Rules" names what the proof uses *besides* (core-grpd). "ℕ is a groupoid" and "a pushout of groupoids is a groupoid" were proved with the core too. They have proofs from D≡ and tensor (`groupoids-without-directed-descent.md`, unread), so ΩS¹, the sets ℕ and ℤ, effective quotients, BAut(F), coverings and Freudenthal do not need D→. The full recount is in §5 there. No result is lost.
+**What the rows owe to the cores** (2026-12-23). "Core(Y) is a groupoid" was a clause of the rule for last structures. It is now a theorem, (core-grpd) of sheet §11, from (effective) at → and (tensor). So the rows with (gen) or (img) rest on **D→ and tensor** as well, through this one theorem. Seven rows have D→ for this reason only, and their column "Rules" names what the proof uses *besides* (core-grpd). "ℕ is a groupoid" and "a pushout of groupoids is a groupoid" were proved with the core too. They have proofs from D≡ and tensor (`groupoids-without-directed-descent.md`, read), so ΩS¹, the sets ℕ and ℤ, effective quotients, BAut(F), coverings and Freudenthal do not need D→. The full recount is in §5 there. No result is lost.
 
 ### 3.0 Support
 
@@ -145,7 +145,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 |---|---|---|---|---|---|
 | Core(Y) exists, is a groupoid, and has the maps from groupoids to Y |  | last, eqv, tensor, D→ | `signature-places.md` §3; §4, Lemma 0 (ι monic) | `reviews/signature-places-check-2026-12-23.md`, `reviews/wanted-results-and-core-2c-check-2026-12-23.md` | read |
 | The (∞,k)-core for k ≥ 2 | the (∞,1)-part of an ω-category | cells, img, D≡, D→, C1′, tensor | `k-core-by-classifier.md` | `reviews/k-core-by-classifier-check-2026-12-23.md` | read |
-| ℕ is a groupoid; colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | k = 0 (ℕ, colimits of groupoids): first, last, eqv, tensor, D≡. k ≥ 1: as in the row above | k = 0: `groupoids-without-directed-descent.md` (unread; a read proof with D→ is by recursion into the core). k ≥ 1: `lost-results-still-wanted.md` §1. Entries of type → with a parameter also use P(A, Dⁿ) ≃ A × Dⁿ, `one-comparison-principle.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` | read |
+| ℕ is a groupoid; colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | k = 0 (ℕ, colimits of groupoids): first, last, eqv, tensor, D≡. k ≥ 1: as in the row above | k = 0: `groupoids-without-directed-descent.md` (read). k ≥ 1: `lost-results-still-wanted.md` §1. Entries of type → with a parameter also use P(A, Dⁿ) ≃ A × Dⁿ, `one-comparison-principle.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` | read |
 | ℕ, ℤ, Bool are sets; 0 ≠ 1 |  | first, last, D≡ | `descent-and-what-it-gives.md` §§4.6, 4.7 | `reviews/homs-of-glued-objects-check-2026-12-23.md`, `reviews/lost-results-triage-check-first-half-2026-12-23.md` | read |
 | Limits of n-categories are n-categories, commas and lax limits included; homs lower the level | the comma of two functors of categories | last, tensor in part | §3.1, Lemma 1 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §1; `reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §1 | read |
 | Functors into an n-category form an n-category; functions into a set form a set | functors C → D between categories; sequences ℕ → ℚ | last, eqv, C1′ | §3.1, Lemma 2. Lemma 3 is a second proof; with (effective) as it is on the sheet now it uses (C1′) as well (`wanted-rows-by-the-single-rule.md` §4) | `reviews/wanted-results-last-rows-check-2026-12-23.md` §2; `reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §§2, 3 | read |
@@ -177,7 +177,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 |---|---|---|---|---|---|
 | Full subcategory on the objects with a property | commutative monoids | cells, img, D≡ | `full-by-image.md` §§3, 4 | `reviews/full-by-image-check-2026-12-23.md` | read |
 | The object of finite sets, BAut(F) for a groupoid F, classify families over groupoids |  | first, last, D≡ | `wanted-rows-derivations.md` §5 | `reviews/baut-classifier-check-2026-12-23.md` | read |
-| The category of the fibres of a given family; functors into it are families | the category of finite sets, the simplex category | cells, img, D≡, D→, C1′, tensor | `directed-classifier.md` | `reviews/directed-classifier-check-2026-12-23.md` | read |
+| The category of the fibres of a given family; functors into it are families | the category of finite sets; the simplex category, as the (∞,1)-core of the object for the ordinals | cells, img, D≡, D→, C1′, tensor | `directed-classifier.md` | `reviews/directed-classifier-check-2026-12-23.md` | read |
 | Kleisli object, coherent monads with their algebras, monadicity, coherent adjunctions | monoids; groups over sets | cells, img, D≡, D→, C1′, tensor | `monads-and-fractions.md`, with `second-variance-from-the-first.md` §§3, 4 for contravariant families | `reviews/monads-and-fractions-check-2026-12-23.md`, `reviews/monads-and-fractions-4-6-check-2026-12-23.md`, `reviews/monads-and-fractions-lemma-m-theorem-3-check-2026-12-23.md` | read |
 | Limits and colimits in an object C from a cone for each diagram; pointwise Kan extension into C along f : A → B, when the homs of B are groupoids | products in the category of finite sets | cells, img, D≡, C1′, tensor | limits and colimits: `standard-results-written-out.md` §5; Kan extension: `wanted-results-additions.md` §B, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §4; read again by this thread; limits and colimits: `reviews/standard-results-5-8-check-2026-12-23.md` §1 | read |
 | BM: a monoid is a category with one object. Functors BM → C are monoid maps, for a 1-category C | the loops of BG are G | cells, img, D≡, D→, C1′, tensor | `wanted-rows-second-batch.md` §1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |
@@ -232,7 +232,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | … with source N ×_P W, P a groupoid | loci in ℕ, functions between members of a family | | not known |
 | … with source N ×_P W, P any object | Kan extensions and colimits of families, the classifiers. It contains (universal) at ≡ (`equivalences-without-directed-descent.md` §3) | | not known |
 | … with the carrier in a target | streams, trees, automata | | streams and fixed branching: yes (`coinductive.md` §§1, 2). Label-dependent branching: not without coproducts being stable |
-| (nat) | the two rows on naturality. The types of morphisms are written with it, so (unit) needs it too. Uniqueness is (unit) now | naturality of opaque terms | not for opaque terms: a model of the other rules with one unknown term refutes it (`naturality-independence.md` §1, unread). For visible terms instance by instance (§3 there, a sketch) |
+| (nat) | the two rows on naturality. The types of morphisms are written with it, so (unit) needs it too. Uniqueness is (unit) now | naturality of opaque terms | not for opaque terms: a model of the other rules with one unknown term refutes it (`naturality-independence.md` §1, read). For visible terms instance by instance (`naturality-from-bodies.md`, unread) |
 | (nat-β) | all rows with first or last structures: the morphism 1_σ is written with its cell, and (unit) and (nat) speak of 1_σ (finding 3) | (unit) cannot be stated. Nothing says which cell (nat) gives, and a closed loop in the circle can fail to be a power of ℓ (`ad-hoc-primitives.md` §2.3) | not in this form of the rule |
 | (arrow) at j = 0 | commas, free objects beside other inputs, transport, so all rows with a D | directed cells and maps out of ⟦D¹⟧ are unrelated | no |
 | (cells) | 19: its own row, all rows with (gen), and all rows with D→ | full faithfulness and surjectivity give no inverse | no: the model 𝒩 of `cells-and-ghost-disks.md` §2.7 satisfies all other rules, (tensor) and descent included (`reviews/tensor-rule-independence-second-check-2026-12-23.md` §5) |
@@ -307,6 +307,17 @@ So every row stays whose families live over groupoids: ΩS¹, free groups, van K
 | `universality-new-kernel.md` §5 | (C1′) for F₀ ⊗ I with its mixed cells inverted | the same Theorem 1 |
 | `descent-and-what-it-gives.md` | "levels k ≥ 1" of (DESC) | (DESC-maps): level 1 is its value at W = ⊤, and level k + 1 at W = ⟦Dᵏ⟧ |
 | `coinductive.md` §§1, 2 | rows of the old chapter 8 and an INIT rule | kept as a second construction. Streams are now last structures |
+
+### 3.4 Rows from the literature
+
+There is one list of wanted results, and it is §3. `wanted-results-literature.md` is a source for it, and stays as it was committed. `wanted-results-literature-compared.md` keeps the verdict on each of its rows.
+
+- **A row enters §3 when it has a written proof that someone else read in full.** It then has the same columns as the others, and its row in the comparison becomes "on the list".
+- Until then it is only in the comparison, as derivable (with a sketch), unknown or refused. A sketch that was read is still a sketch.
+- A literature row that repeats a row of §3 points to it and is not entered twice.
+- A row that is refused or unknown counts as evidence about the rules all the same (§5 and `open-issues.md`, S125).
+
+*Next to enter,* when their proofs in `literature-rows-written-out.md` are read: the free ω-equivalence (§1), the lax functor classifier for 2-categories (§3), a category from its sets of arrows (§4), Quillen's Theorems A and B (§5), lax and pseudo into an (∞,1)-category (§6).
 
 ## 4. The two smaller needs
 

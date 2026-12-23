@@ -123,7 +123,7 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
   ```
   "X" is any carrier of Σ, and "only in" speaks of the types of the entries. The terms inside are free. The action of h on μΣ′ and ∀Σ′ is the lift of the structure that h moves. ⊤, limits and A\F, F/A, A\ᵐF are cases of ∀Σ′. Tensors, products with K, |X|, coproducts and pushouts are cases of μΣ′. ∀Σ′ may itself be coinductive, as in streams of X.
 - *`lim`* expressions are those without μΣ′. *Linear* expressions are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint.
-- *First:* every target is `lim`, and a **base** t, a structure over Γ, is displayed. Structures come with a morphism to t, and morphisms are over t. When no object over Γ occurs in a target, t is ⊤ and is left out. *Without t the rule is false:* (X, z : ⊤ → X, p : X → A) has no first structure when A has two elements, since p(z) is preserved. A constant target does not preserve the empty limit.
+- *First:* every target is `lim`, and a **base** t, a structure over Γ, is displayed. Structures come with a morphism to t, and morphisms are over t. The structure map p : X → t may be used in the types of entries, as in (SORT) of the sheet. At the base itself p is 1, and in the type of a morphism p is moved by the cell that says the morphism is over t. When no object over Γ occurs in a target, t is ⊤ and is left out. *Without t the rule is false:* (X, z : ⊤ → X, p : X → A) has no first structure when A has two elements, since p(z) is preserved. A constant target does not preserve the empty limit.
 - *Last:* in each entry **exactly one** source is linear, and the other sources are over Γ. Targets are covariant. *Without "exactly one" the rule is false:* (X, m : (X, X ▸ A)) has no last structure, already for sets.
 - There is no condition on the terms inside Σ, which may use opaque definitions. With `lim` targets only, *last* would give the same polynomial examples in another form: the conatural numbers, X → ⊤ ⊔ X, are also a : X → {zero, succ} with b : X ×_A E → X. What would be lost are targets that are not polynomial, such as finite sets of elements of X, as in transition systems with finite branching.
 - *First* is the initial model. *Last* is the following. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
@@ -238,7 +238,7 @@ Wanted, by the default to the most general version. The same rule gives them, as
 
 ### 2.4 The rules about objects and their cells: final form
 
-*2026-12-23, set B of `one-comparison-principle.md`, which has passed one reading. Argued. The three rows are done:*
+*2026-12-23, set B of `one-comparison-principle.md`, which has passed one reading. Argued. The signature of D, its orientation, and Cell(X) are **read, and hold** (`reviews/disks-and-cell-object-check-2026-12-23.md`). The three rows are done:*
 - *soundness, also in a context, and that the fibre of D over n is the n-globe:* `reviews/cells-rule-soundness-2026-12-23.md`;
 - *canonicity:* `canonicity-new-kernel-assembled.md` §§13, 13.1. It does not need G to preserve Cell;
 - *naturality:* `theorem-r-proof.md` P8′. Cell is computed pointwise, since ℕ and D are constant.
@@ -273,7 +273,7 @@ In words: *a full image has no objects besides the given ones*, and *a map is an
 | descent | not redundant: it makes new fibrations |
 
 **By the standard for additions** (spec §0.7).
-- *Does it give a wanted result?* Yes, Whitehead's theorem in all dimensions, and full faithfulness with essential surjectivity as a test for equivalence in general.
+- *Does it give a wanted result?* Yes: a map that is bijective on cells of every dimension is an equivalence, and full faithfulness with essential surjectivity as a test for equivalence in general.
 - *Is it a special case of something better?* I know of nothing better. It says that an object is made of its cells, which is what an ω-category is.
 - *Is an earlier choice at fault?* The rule is needed because `⋆` has objects whose only elimination is by maps out of them. In CaTT there is one object, and its cells are all there is. So the question doesn't arise there. It arises for any theory with a type of objects.
 - *What it does not say.* A cell with inverses all the way up is not made invertible: Inv(Cell(f)) has finite data.

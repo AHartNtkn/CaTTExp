@@ -324,6 +324,7 @@ On a k-cell u of Fib(S), R_μ u has components ι_x*u and tr_{ι_v}(u). Naturali
              ⟹  a cell  v : u → u′  over S,  and an invertible cell  R_μ v ≅ θ
 (DESC-univ)  μ marks every positive-dimensional variable of Γ
              ⟹  the comparison  colim_Γ[E] → glue^μ_Γ(e)  induced by the restricted cocone is inv
+             (the cocone colim_Γ[E] has at v the cell E_v precomposed with E_x ⊗ Dᵈ⁻¹ → B_v ×_{γ(x)} E_x, d = dim v)
 (DESC-tr)    a derived rule, not part of the kernel:
              Y a groupoid: base change along the unit  Y → ‖Y‖_{n+1}  is an equivalence
              from families over ‖Y‖_{n+1} with n-truncated fibres to families over Y
@@ -505,9 +506,9 @@ A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morph
 (BREP-η)      derived: η_f := Λ on cells of β at π_{X,Δ} ∘ f, from Λ_Δ(π_{X,Δ} ∘ f) to f  (below)
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with fixed boundary (chapter 6's horn form, §6.2);
               the cells above are coherent at every level (derived; (C1)–(C4) below)
-(BREP-mark)   for Φ = X_i:  each operation of the generic model carries its mark of Δ,
-              and ∀Δ.X_i → B_i carries the relative mark `grpd_k` of a sort X_i over B_i
-              (absolute `grpd_k` and `linv_p` marks are data, below)
+(BREP-mark)   for Φ = X_i:  each operation of the generic model carries its mark of Δ
+              (object marks on sorts, absolute or relative, are entries of Δ, so the generic model
+              has them as operations; "The carrier datum", below)
 ```
 *BREP-η is derived (ledger S66(c), S83; `notes/comparison-triangles.md` §4, checked).* Λ on cells with prescribed boundary Λ_Δ(π_{X,Δ} ∘ f) and f, applied to the `inv` transfor β_{X}(π_{X,Δ} ∘ f), gives η_f, `inv` by (LAM-inv). Its triangle π_{X,Δ} · η_f ≅ β is Λ's comparison over Γ, Δ, and at a model σ it is the substitution instance. With Δ empty this is chapter 6's horn form, where (J2) is the triangle. A primitive η with no triangle would break surface conservativity by the twist of `notes/conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md`. The inverses η⁻, β⁻ and cone⁻ are (DES)'s, with (DES)'s laws. (C2) is needed: it is what makes cone_h a point of a contractible space.
 
@@ -624,6 +625,8 @@ So rec_N is an initial object of the lax hom (a terminal one for the oplax orien
 - *DJ-uni_L:* for strongly cocartesian h, h′ over C (h commutes with ℓ up to invertible cell, [⟦D¹⟧, h] ℓ ≅ ℓ (h ↓ C), i.e. h preserves cocartesian families along lax squares too, which is automatic for maps into a comma), any cell ρ : h(ι) → h'(ι) over a extends to a cell κ : h ⇒ h' over C whose square against the universal cell φ̃ : ι ! ⇒ 1 is pseudo, uniquely up to invertible cell among such κ; κ is invertible iff ρ is; higher levels by the marked cotensors fibrewise.
 
 Under P these are Riehl–Verity's DJ. Over L the P statements fail: DJ-cocart's "every cell of a ↓ C is π_a-cocartesian" fails in the lax slice of the walking 2-cell, and DJ-uni's "extends uniquely to a transformation" fails for lax transformations, which are not unique (**Agda-checked**, `Descent/DJLaxCounterexamples`, Parts 2 and 3; `notes/dj-over-l.md` §3–4). The hypothesis "strongly cocartesian" cannot be weakened to preservation of cocartesian cells as defined in §9.2: over D² there is a CF-L fibration E and two such maps 0 ↓ D² → E that agree at ι, with no lax transformation between them extending the identity (exhaustive check, `scripts/s58/dj_uni_lax_counterexample.py`; review `notes/archive/reviews/dj-over-l-2026-12-16.md` §3). Nothing in this chapter needs the P forms.
+
+At every level DJ-sec_L and DJ-uni_L also follow directly from (FIB-tr), (tr-mark), (tr-lift) and (tr-cc) of §9.2, with the hypothesis on h read as "hφ̃ is distinguished" (`notes/dj-from-transport.md`, argued, unchecked).
 
 DJ_L follows from the limit rules (commas, lax and marked cotensors by ⟦D¹⟧, pullbacks, ⊤) and CF-L, by Riehl–Verity's proof of Yoneda (FYL §6.2, Lemmas 6.2.9 and 6.2.12) run on the marked cotensors: h is the target of the cocartesian lift of the comma cell, and h preserves cocartesian cells because ℓ^♮ sends the universal cocartesian cell of a ↓ C (identity filler) to a pseudo square, followed by left cancellation. Every interchange used has an invertible factor (INV-fac). This makes h cocartesian-preserving along pseudo squares. h is also *strongly* cocartesian, which DJ-uni_L needs when it is applied to h with a target that is not a comma: the counit's naturality cell along h of a lax square is invertible because ℓ is monotone on a 2-cell of the comma and precomposition with a cocartesian cell is injective by (♮) (`notes/dj-over-l.md` §5.1; proved when the ambient is locally posetal, sketched in general). DJ-uni_L itself follows from the lax adjunction (existence) and (♮) (uniqueness). The middle-four interchange with an arbitrary τ that P's proof uses is not needed, since the cells τ with non-invertible filler are not cocartesian (`notes/dj-over-l.md` §4.2, §5, sketch, independently checked with the repair above; ledger S58). It is not a rule.
 

@@ -459,6 +459,8 @@ This is the strict case (kernel ω-categories). In Cat_ω it is Gepner–Heine C
 
 ### 12.4 F1 in house: r_d is an equivalence, by coinduction on homs (sketch, 2026-12-22)
 
+*2026-12-23: this argument is not a kernel derivation, because it would need a cyclic certificate for `inv`. `dj-from-transport.md` derives DJ_L at every level from (tr-lift) instead [argued, unchecked].*
+
 §12.3's plan lifts cells one dimension at a time and then has to assemble them (its gap (1)). The argument below avoids the assembly. It shows r_d is an equivalence using the coinductive definition of equivalence (chapter 7, the `uni` pattern): r_d is essentially surjective on objects, and on every hom object it is again an r_d, of a hom fibration, one level down.
 
 **Setting.** p : E → X satisfies CF-1, CF-hom and CF-wh. B_d ⊂ [⟦D¹⟧, E] is the sub-object whose objects are the cocartesian arrows and whose (n+1)-cells are those with distinguished filler at every level. CF-wh makes B_d closed under composition and whiskering. r_d : B_d → p ↓ X sends γ̃ : e → ℓ to (e, pγ̃). p ↓ X is the lax comma: a morphism (e, γ) → (e′, γ′) is (u : e → e′, v : x → x′, σ : v γ ⇒ γ′ · pu), with σ in Hom_X(pe, x′).

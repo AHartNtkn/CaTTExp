@@ -2970,6 +2970,12 @@ The rest is right. The map of pairs P_{Π⊗J} → E_D uses clause 1. The parts 
 | (img) | the core of the full subcategory spanned by a monic family G → Core(L) is G. This is immediate from the pullback description | the monicity condition as stated (Inv(G → G ×_{Core L} G)) is the ∞-categorical monomorphism of spaces |
 | (DESC-po), with levels k ≥ 1 (`descent-from-algebras.md` §3.2) | straightening as an equivalence of (∞,ω)-categories (Loubaton arXiv:2406.05425, Thm 4.1.4.2; Gepner–Heine arXiv:2608.02592). LCart^c sends colimits to limits (Loubaton Cor. 4.1.2.17) | — (provided the kernel's pseudo pushout is the colimit in C, which is BREP's row) |
 | (DESC-lax), with levels k ≥ 1 | **Loubaton arXiv:2406.05425, Prop. 4.1.3.28 and Cor. 4.1.3.30**, at n = 1 and I = B♭. Functors B ⊗ [1] → ω are *arbitrary* maps over B, in the variance and orientation of S ⊗ ⟦D¹⟧ with the end 0 as source, as read in the paper in `reviews/desc0-unmarked-check-2026-12-23.md` §4. Prop. 4.1.3.28 at maximal marking gives the maps between glued data, as squares with an invertible comparison. Thm 4.1.4.2 gives cells, with a product F × Dⁿ⁻¹, which matches the vertical cells of D3 | — (the step I had called ours is this citation: `reviews/descent-from-algebras-second-reading-2026-12-23.md` §5) |
+| One pasting rule (`one-pasting-rule.md`), operation case | Steiner's tensor of loop-free complexes. Campion's strict Gray tensor of shapes in C | — |
+| … coherence case, trees without cells | *Higher Algebra* §2.1: composites along a tree in the ∞-operad of a monoidal ∞-category are contractible. Campion's monoidal Gray tensor | — |
+| … coherence case, trees with cells | the ordinary rule | **Proposition 1 with Lemma 2, (higher) and (shape)** (`brep-without-higher-cells.md` §2, unchecked) |
+| … c : X ≡ Y between objects in contexts | completeness of C | — |
+| (nat), (nat-β) (`ad-hoc-primitives.md` §2.3) | an ∞-natural transformation has identity naturality cells at identities | parametricity of terms over a variable structure (Theorem R's argument). For canonicity, (nat-β) determines nat_c(h) only for **first** structures (`reviews/one-pasting-rule-and-nat-soundness-2026-12-23.md` N1) |
+| Last structures (coinductive objects) | presentability of structure categories for accessible functors, and existence of terminal objects | linear sources preserve colimits (§2C's claim). For canonicity, **K2**: G preserves last structures (N2 there) |
 
 ### Where a rule holds in C only by an argument of ours
 

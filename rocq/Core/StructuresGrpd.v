@@ -1,7 +1,7 @@
-(* Graded carriers of a last signature (spec/kernel-summary.md §§4, 9; port
+(* Graded carriers of a first or last signature (spec/kernel-summary.md §§4, 9; port
    items N11, N18 and N19 of notes/port-scope.md).
 
-   A last signature E may end with data at its carriers: after the entries
+   A first or last signature E may end with data at its carriers: after the entries
    that Core/Structures.v reads (its prefix E₀), pairs of entries, each equal
    to the datum of a grade at a carrier X_j of E₀, as Core/CarrierData.v
    computes it:
@@ -14,14 +14,22 @@
    The rows read E₀ for the shape of the signature, and E for arities:
      (form)       U_i at a carrier of E₀, as before;
      (gen)        υ at every entry of E, so also υ's own data;
-     (lift)       σ gives every entry of E, so also its data;
+     (lift)       σ gives every entry of E, so also its data: for a last
+                  signature the data of the source, for a first one the
+                  data of the target (so |W| maps only into groupoids, and
+                  ‖A‖_n only into n-truncated objects);
      (lift cell)  at the operations and cells of E₀, as before, over E;
      (unit)       [υ] ≡ 1, with υ's data among the lift's arguments.
    A morphism has no component at the data: each is a property. (nat) and
    (nat-β) are those of Core/Structures.v, which refuse an index with data.
    An index with no data gets the rows of Core/Structures.v (`st_rows`).
 
-   Refused: data on a first signature, data at an entry that is not a carrier
+   For a first signature with data, U is the free graded object: the free
+   groupoid |W| (notes/core-and-points-operations.md §2C) and the truncation
+   ‖A‖_n. That the initial model exists is the soundness claim of §2C for
+   linear signatures with the datum, at argument level, not proved here.
+
+   Refused: data on a first signature with a base, data at an entry that is not a carrier
    of E₀, and a pair of entries that is no grade's datum (it is then not in
    the fragment at all). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
@@ -52,28 +60,31 @@ Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
       let n0 := data_start q E in
       if Nat.eqb n0 (len E) then st_rows st cell b ix else
       let E0 := Brep.take n0 E in
-      if negb first && signature false q E0 then
-        let gs := gen_sub st false q ix E in
-        let U := at_head st s_form false q i ix (ids q) in
+      if signature first q E0 then
+        let gs := gen_sub st first q ix E in
+        let U := at_head st s_form first q i ix (ids q) in
         match s_kind b with
         | s_form => if sort_entry q E0 i then Some (mk_row [is_ctx E] (Brep.take q E) star) else None
         | s_gen =>
             match lookup E i with
             | Some A => if op_entry q E i then Some (mk_row [is_ctx E] (Brep.take q E) (subst_ty A gs)) else None
             | None => None end
-        | s_lift => if sort_entry q E0 i then Some (mk_row [is_ctx E] E (arr star (var i) U)) else None
+        | s_lift => if sort_entry q E0 i then
+                      Some (mk_row [is_ctx E] E (if first then arr star U (var i) else arr star (var i) U)) else None
         | s_lift_cell =>
             match lookup E0 i with
             | Some A =>
-                let lift k := at_head st s_lift false q k ix (ids (len E)) in
-                let lcell d := at_head st s_lift_cell false q d ix (ids (len E)) in
+                let lift k := at_head st s_lift first q k ix (ids (len E)) in
+                let lcell d := at_head st s_lift_cell first q d ix (ids (len E)) in
                 if op_entry q E0 i then
-                  Some (mk_row [is_ctx E] E (mtype cell q E0 A (ids (len E0)) gs lift lcell (var i) (subst_tm (var i) gs)))
+                  Some (mk_row [is_ctx E] E
+                    (if first then mtype cell q E0 A gs (ids (len E0)) lift lcell (subst_tm (var i) gs) (var i)
+                     else mtype cell q E0 A (ids (len E0)) gs lift lcell (var i) (subst_tm (var i) gs)))
                 else None
             | None => None end
         | s_unit =>
             if sort_entry q E0 i then
-              Some (mk_row [is_ctx E] (Brep.take q E) (eqv (arr star U U) (at_head st s_lift false q i ix gs) (one U)))
+              Some (mk_row [is_ctx E] (Brep.take q E) (eqv (arr star U U) (at_head st s_lift first q i ix gs) (one U)))
             else None
         | _ => None end
       else None

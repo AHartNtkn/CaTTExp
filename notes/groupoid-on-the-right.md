@@ -119,7 +119,7 @@ Put e := e₂ ∘ e₁. ∎
 - **(cen) does not visibly give (C1′).** (cen) is the case with one factor a groupoid. To go from there to all A and W by (gen), one compares the two objects on their cores and on their homs. The homs are again compared on their cores and homs, one dimension up, and this does not stop for general A and W. The new descent does not help either: it computes the arrows of S ⊗ I, but not of I ⊗ W, for W not a groupoid.
 - **Without (C1′)** I get only Theorem A and Corollary B: groupoids as *targets*. For a general target Z, it is left open whether H → U is an equivalence. Theorem A says that U ⊔_H U → U is one for maps to groupoids, which is weaker.
 
-So (C1′) stays, for the results it is kept for (function objects for ×, and natural transformations given by components). **It is independent:** `product-comparison.md` §1 has a model of the other rules, descent included, in which (C1′) and (cen) fail for sets. The same note derives the case of (C1′) with the right factor ⟦D¹⟧, and asks whether the general case is wanted.
+So (C1′) stays, for the results it is kept for (function objects for ×, and natural transformations given by components). **It is independent:** `product-comparison.md` §1 has a model of the other rules, descent included, in which (C1′) and (cen) fail for sets. The same note derives the case of (C1′) with the right factor ⟦D¹⟧, and names the result that needs the general case: functions of two arguments are functions on pairs.
 
 ## 8. Items
 
@@ -127,4 +127,3 @@ So (C1′) stays, for the results it is kept for (function objects for ×, and n
 |---|---|
 | Reading of Lemma 4, short. It also closes E5 of `reviews/collage-equivalence-new-kernel-check-2026-12-23.md` | "Extend classifiers and fibration colimits", which uses it in (COLL′) |
 | Text of the source clause in spec §8.1, item *source*: "with Q in place of P" holds again | "Rewrite the kernel summary sheet" |
-| Whether (C1′) is wanted, `product-comparison.md` §3 | "Make the kernel uniform in CaTT style", after a reading |

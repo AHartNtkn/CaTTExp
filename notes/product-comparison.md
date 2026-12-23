@@ -6,7 +6,7 @@
 
 1. **(C1′) does not follow from the other rules** (§1). A model satisfies all of them, (A1) included, and refutes (C1′) for two *sets*. So descent and (gen) do not help. (cen) fails there too.
 2. **The case W = I is a theorem** (§2): P(A, I) ≃ A × I for every A. So "a natural transformation is given by its components and invertible squares" does not need (C1′).
-3. With `groupoid-on-the-right.md`, both uses that kept (C1′) in the kernel (`full-by-image.md` §5) are covered without it. **I know of no row of `wanted-results.md` that needs (C1′) now.** §3 says what is lost without it.
+3. With `groupoid-on-the-right.md`, both uses that kept (C1′) in the kernel (`full-by-image.md` §5) are covered without it. **(C1′) stays for another result:** functions of two arguments are functions on pairs, already for two sets (§3).
 
 ## 1. A model without (C1′)
 
@@ -47,22 +47,26 @@ So this is an argument at the level of the earlier Theorem 6.4, with descent, (g
 - *K ⊗ I ≃ K × I* for a groupoid K, since its mixed cells are invertible.
 - *I × I* is I ⊗ I with its square inverted. So a pseudo square is a square with a cell of type ≡. `wanted-rows-derivations.md` §3, step 3, cites (C1′) for this, and Theorem 1 at A = I is enough.
 
-## 3. What (C1′) is still for
+## 3. What (C1′) is for
 
-For general A and W it says that a function of two inputs, given as a multimap f : (A, W ▸ C) with invertible mixed cells, is a function on pairs A × W → C. *Without it:*
+**Decision (2026-12-23, coordinator): (C1′) stays,** with (A1), as the one product statement (prod) for n objects. It gives a result that is wanted and that was missing from the list:
 
-| | Without (C1′) |
-|---|---|
-| Ordinary functions A × W → C, currying them, function objects | Work. The function object has the entry A × W → C |
-| x ↦ g(x, x) for g : A × A → C | Works |
-| x ↦ f(x, x) for a multimap f : (A, A ▸ C), A = ℕ | Works. ℕ ⊗ ℕ ≃ ℕ × ℕ: both have the recursion principle of ℕ in the first input, with parameters in the second [sketch] |
-| The same for a set A that is a variable | **Lost.** In 𝒬 there is no map A → A ⊗ A in general |
-| A\C and A\ᵐC are the same for a set A | **Lost** for a variable set A |
-| W ⊗ K ≃ W × K for a groupoid K, as objects | **Lost.** Groupoids as targets are not affected |
+> Functions of two arguments are functions on pairs: for sets A, W, a multimap (A, W ▸ C) is a map A × W → C. The same holds for groupoids. For any two objects it holds for the multimaps with invertible mixed cells: a functor of two variables is a functor on the product.
 
-In each lost row a user can state the result with × from the start, and then has it. So the question is whether one wants to pass from ⊗ to × for *unknown* sets. The list has no such row. By standard 14 that is a reason to take (C1′) out, unless a use is found.
+*Examples.* x ↦ f(x, x) for f : (A, A ▸ C) and a set A. A monoidal product, given as a functor of two variables, is a functor C × C → C.
 
-*Before it goes, check:* the row (×-out) of spec §8.3, which is the only entry of `derived-rules.toml` that uses it; the surface, where a multimap with a pseudo gap may be written as a function on pairs (`surface-faithfulness.md`); and that A × L is allowed as a source on its own account. It is in the grammar of `core-and-points-operations.md` §2C.
+| | From the other rules | Needs (C1′) |
+|---|---|---|
+| Ordinary functions A × W → C, currying them, function objects | Yes. The function object has the entry A × W → C | |
+| ℕ ⊗ W ≃ ℕ × W, for any W | Yes, below | |
+| A ⊗ ⟦D¹⟧ with its mixed cells inverted is A × ⟦D¹⟧ | Yes, §2 | |
+| A ⊗ W ≃ A × W for sets or groupoids that are variables, so f(x, x) for f : (A, A ▸ C) | | **Yes** |
+| A\C and A\ᵐC are the same for a set A | | **Yes** |
+| A functor of two variables is a functor on the product, for any A and W | | **Yes** |
+
+*Sets are not covered by `groupoid-on-the-right.md`.* That note shows without (C1′) that the mixed cells of W ⊗ K are invertible for a groupoid K, and that arrows into a groupoid are constant. To pass from there to W ⊗ K ≃ W × K it uses (C1′). In the model of §1, y(1) ⊗ y(1) has no mixed cells at all, and it is still not the product. So the rule is needed already for two sets, and not only when there are mixed cells to invert.
+
+*ℕ ⊗ W ≃ ℕ × W.* The tensor preserves colimits in each input, so a map ℕ ⊗ W → X with X carrying z : W → X and s : X → X is given by recursion, and ℕ ⊗ W is the initial (X, z, s). For ℕ × W: maps ℕ × W → X are maps ℕ → [W → X], with the function object for ×. Those that commute with z and s are given by recursion with the point z and the step s ∘ –, so there is exactly one. Hence ℕ × W is initial too. ∎ The same works for lists and for every object with a recursion that has one recursive input.
 
 (A1) is different. Without it nothing can be discarded, and evaluating a multimap at a point ⊤ → A is lost.
 
@@ -70,6 +74,5 @@ In each lost row a user can state the result with × from the start, and then ha
 
 | Item | Owner |
 |---|---|
-| Independent reading. Weak points: descent in 𝒬 (§1), and step 2 of Theorem 1 | requested from the coordinator |
-| Whether (C1′) leaves the kernel, after the reading | "Make the kernel uniform in CaTT style" |
-| ℕ ⊗ ℕ ≃ ℕ × ℕ written out | "Verify the repaired inner interchange proof" |
+| Independent reading. Weak points: descent in 𝒬 (§1), and step 2 of Theorem 1 | "Find what was smuggled into the kernel" |
+| (A1) and (C1′) stated as one operation family (prod) | "Make the kernel uniform in CaTT style" |

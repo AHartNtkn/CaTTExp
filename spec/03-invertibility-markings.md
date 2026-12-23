@@ -99,7 +99,7 @@ An arrow with an inverse on each side comes from an invertible cell. a and b are
 
 There are two standard kinds of data on an object. Each is a telescope of ordinary entries, and the notation (C : ⋆)^{…} stands for it.
 - `(C : ⋆)^{grpd_k}` (k ≥ 1) is `C : ⋆, s_C : C_kC → C_{k−1}C, ε_C : d_C ∘ s_C ≡ 1_{C_kC}`. Here C_jC := [⟦Dʲ⟧, C] is the lax cotensor, and d_C := C(σ_k) : C_{k−1}C → C_kC sends a cell to its degenerate cell, with σ_k : Dᵏ → Dᵏ⁻¹ the collapse. At k = 1 it reads s_C : [⟦D¹⟧, C] → C (`notes/grpd-k-cotensor.md` §§1, 9). It says that every cell of hom-dimension ≥ k into C is invertible.
-- `⋆^{≤n}` (`trunc n`, n ≥ −2) is a `grpd` datum with a filler (chapter 9, §9.1). It is the telescope `(C : ⋆)^{grpd_{max(n+1,1)}}, fill_C`, plus a point at n = −2 (`notes/trunc-definable.md`).
+- `⋆^{≤n}` (`trunc n`, n ≥ −2) is the datum that the map δ_n, from n-cells to parallel pairs of (n+1)-cells, is invertible (chapter 9, §9.1). It gives the `grpd_{max(n+1,1)}` datum and a filler.
 
 *In a signature* the same entries are used, over the sort (chapter 9, §9.3).
 

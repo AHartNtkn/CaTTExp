@@ -267,12 +267,12 @@ conditions = [
 ]
 
 [[rule]]
-name = "higher"
-read = "fcf953c12783"
-proof = "notes/theorem-r-proof.md"
-proves = "k = 0 is (BREP-intro); k ≥ 1 is Λ on cells."
+name = "shape"
+read = "329959e9ed4c"
+proof = "notes/brep-without-higher-cells.md"
+proves = "**Step 0. (S) is an equivalence of spaces**"
 conditions = [
-  { proof = "k ≥ 1 is Λ on cells", rule = "is a cone with apex (W, ⟦Dᵏ⟧) whose restrictions to the ends" },
+  { proof = "where the boundary of a cell is a pair of parallel *terms* over the earlier entries", rule = "whose boundaries are parallel terms over the earlier ones" },
 ]
 
 # ---- The full image (chapter 6 §6.8) ----
@@ -464,8 +464,18 @@ proves = "(CORE-cons) and (CORE-η) are mono."
 none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
+name = "higher"
+read = "d4bbdbd06520"
+proof = "notes/brep-without-higher-cells.md"
+proves = "Then there is v : u → u′ with R v ≡ θ."
+conditions = [
+  { proof = "A *k-cell of cones* from c to c′ is a cone with apex (W, ⟦Dᵏ⟧) and with the given ends.", rule = "is a cone with apex (W, ⟦Dᵏ⟧) whose restrictions to the ends" },
+  { proof = "let u, u′ be parallel (k−1)-cells of 𝒦(W, L)", rule = "Let u, u′ be parallel (k−1)-cells of maps W → ∀Δ.Φ, k ≥ 1." },
+]
+
+[[rule]]
 name = "closure of trunc n"
-read = "ab5029338933"
+read = "911556a1edd4"
 proof = "spec/09-ordinary-math.md"
 proves = "(T-lim)    every object vertex of γ has trunc n"
 where = ["(T-fill), (T-inv), (T-ctr), (TRUNC-intro)"]

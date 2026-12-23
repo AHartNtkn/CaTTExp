@@ -14,11 +14,12 @@
 //! There is no entry S ≡ T between objects.
 //!
 //! This slice has (form): U at each carrier (`car(Δ; X)`) and υ at each
-//! other entry (`ups(Δ; e)`). An open place may also be A\F, F/A (A fixed)
-//! or F ⊗ G with carriers in F, G (`covariant`, `place_action`). Not yet
-//! here: carriers over
-//! an object (X : ⋆ over B) and extended carriers X.N, `lim` targets as
-//! notation, morphisms, (lift), (unit), (nat) and (arrow).
+//! other entry (`ups(Δ; e)`), with (lift), (unit), (nat) and morphisms. An
+//! open place may also be A\F, F/A (A fixed), F ⊗ G, or a nested signature,
+//! with carriers in its open places (`covariant`), and S(h) there is 1⟨h⟩
+//! (`place_nat`). A last entry may start from X.N (`extended_carrier`).
+//! Not yet here: carriers over an object (X : ⋆ over B), `lim` targets as
+//! notation.
 
 use crate::check::Checker;
 use crate::syntax::*;

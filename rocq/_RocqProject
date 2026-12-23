@@ -245,6 +245,8 @@ Core/PlanarCoh.v
 Core/PlanarCohExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v
+Core/PlanarTree.v
+Core/PlanarTreeExamples.v
 Core/Cylinders.v
 Core/BrepPhi.v
 Core/BrepPhiExamples.v

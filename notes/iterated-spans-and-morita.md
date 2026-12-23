@@ -1,6 +1,6 @@
 # Iterated spans and higher Morita categories
 
-*2026-12-23, ledger S125, rows D32 and D33 of `wanted-results-literature-compared.md`. Thread "Extend classifiers and fibration colimits", at the coordinator's request. Argument level, **read** (`reviews/iterated-spans-and-morita-check-2026-12-23.md`): Theorem S holds, with L-1 and S-2; Theorem M holds as mathematics, and its kernel derivation needed M-1 (relative left Kan extension) and M-2. **All five points, L-1, M-1, M-2, S-1 and S-2, are written in**: Lemma P by one functor, Lemma K (relative and operadic left Kan extension of sections, **unread**), Proposition I for a sequence of classes, the spans Sp(x, y), and the tensor Span_n(×). §5.2, the adjoints in Mor_n(S), is new and **unread**. *Later:* the lemma (Glue) of the operadic form of Lemma K was false as stated. Step 4 has a new proof without it, by "List wanted results from the literature", **read, holds** (`reviews/lemma-k-step-4-check-2026-12-23.md`). *Later still:* Proposition H₁ is rewritten on the researchers' answer to `conjectures/answered/rotation-in-iterated-segal-en-prompt-2026-12-23.md`, with a check of what the kernel needs for it (§5.2, **unread**). It uses:*
+*2026-12-23, ledger S125, rows D32 and D33 of `wanted-results-literature-compared.md`. Thread "Extend classifiers and fibration colimits", at the coordinator's request. Argument level, **read** (`reviews/iterated-spans-and-morita-check-2026-12-23.md`): Theorem S holds, with L-1 and S-2; Theorem M holds as mathematics, and its kernel derivation needed M-1 (relative left Kan extension) and M-2. **All five points, L-1, M-1, M-2, S-1 and S-2, are written in**: Lemma P by one functor, Lemma K (relative and operadic left Kan extension of sections, **unread**), Proposition I for a sequence of classes, the spans Sp(x, y), and the tensor Span_n(×). §5.2, the adjoints in Mor_n(S), is new and **unread**. *Later:* the lemma (Glue) of the operadic form of Lemma K was false as stated. Step 4 has a new proof without it, by "List wanted results from the literature", **read, holds** (`reviews/lemma-k-step-4-check-2026-12-23.md`). *Closed, 2026-12-23:* §§5.2 and 5.3 are read (`reviews/rotation-adjoints-reading-2026-12-23.md`, `reviews/rotation-units-and-cuts-second-reading-2026-12-23.md`), so D33 is derived and read. *Earlier:* Proposition H₁ is rewritten on the researchers' answer to `conjectures/answered/rotation-in-iterated-segal-en-prompt-2026-12-23.md`, with a check of what the kernel needs for it (§5.2, **unread**). It uses:*
 - *Theorems C, E and F of `segal-families-by-modules.md` (read);*
 - *Theorem 1 of `en-algebras-and-additivity.md` (read);*
 - *the row on pointwise Kan extension in `wanted-results.md` §3, in the general form of Theorem B of `pointwise-kan-extension.md` (read).*
@@ -217,46 +217,62 @@ This is Gwilliam–Scheimbauer, Theorem 5.1 (2), for symmetric monoidal T, whose
 
 ### 5.3 Units and cuts in the half turn (G-1)
 
-The order construction (`conjectures/answered/rotation-in-iterated-segal-en-analysis-2026-12-23.md` §2) evaluates an E_1^{⊗m}-algebra X on *supported strings*. It puts units in the unoccupied cells and cuts a string into its components. The answer describes the coherence of these two steps as a strict diagram, but only sketches it (G-1 of `reviews/rotation-answer-check-2026-12-23.md`). Here it is in full. The point is that every comparison is X applied to an arrow of (Δ^op)^m, and that all units come from one place, the initial object [0]^m of (Δ^op)^m, where X is ⊤. So nothing is chosen, and the coherence is the functoriality of X and of limits.
+The order construction (`conjectures/answered/rotation-in-iterated-segal-en-analysis-2026-12-23.md` §2) evaluates an E_1^{⊗m}-algebra X on *supported strings*. It puts units in the unoccupied cells and cuts a string into its components. The answer describes the coherence of these two steps as a strict diagram, but only sketches it (G-1 of `reviews/rotation-answer-check-2026-12-23.md`). This section writes it out.
 
-**Data.** Write a grid as G = ([r_1], …, [r_m]) in (Δ^op)^m, with r_i ranks (edges) in axis i. Its cells are the tuples of ranks. A *supported string* σ of length n is:
-- grids G_0, …, G_n and active arrows α_t : G_{t−1} → G_t of (Δ^op)^m. On ranks, α_t is a tuple of weakly monotone maps d_t from the ranks of G_{t−1} to those of G_t;
-- sets S_t of cells of G_t, the letters, with every rank of G_t used by a letter, such that d_t maps S_{t−1} into S_t.
+*History.* A first version (Lemma U, PR 4065) used root rectangles and compression maps. The reading (`reviews/rotation-units-and-cuts-check-2026-12-23.md`) found that its part (1) holds and its part (2) does not, for three reasons:
+- (a) for coarsenings and cuts the index functors cannot commute with Φ;
+- (b) a coarsening arrow exists only for saturated rectangles;
+- (c) coarsening changes root rectangles by spare cells. Example: m = 2, letters at (1,1) and (2,2), and the first two ranks of axis 1 tied.
 
-So the letter map is the restriction of d_t, and α_{s,t} := α_t ∘ ⋯ ∘ α_{s+1}. For a cell or rectangle Q of G_t (a product of intervals of ranks), its *inverse rectangle* at s ≤ t is α_{s,t}^{-1}(Q), the product of the preimage intervals. It is a rectangle, possibly with empty sides. Inverse images compose: α_{r,s}^{-1}(α_{s,t}^{-1} Q) = α_{r,t}^{-1} Q, as sets of cells, with no comparison.
+The repair below avoids all three. It replaces root rectangles by a region that avoids the other letters, and replaces compression by a canonical counting map in the other direction. It then checks the identities between these maps by counting. Every comparison is X applied to a vertex map, so nothing is chosen.
 
-**Two facts on cells.** Both are immediate from "d_t maps letters to letters".
-1. If a cell c of G_t is not a letter, every cell of its inverse rectangles is not a letter.
-2. The inverse rectangles at s of distinct cells of G_t are disjoint, and those of the letters of G_t cover the letters of G_s.
+**Data.** A *grid* G = ([r_1], …, [r_m]) is an object of Δ^m. Ranks are its edges and cells are tuples of ranks. A *rectangle* is a product of vertex intervals [a_i, b_i] ⊆ [r_i], so an empty side has a position (U-2 of the reading). A *supported grid* (G, S) has a set S of cells, the letters, using every rank. A *supported string* is (G_0, S_0), …, (G_n, S_n) with arrows α_t : G_{t−1} → G_t of (Δ^op)^m given on ranks by weakly monotone maps d_t with d_t(S_{t−1}) ⊆ S_t. Its vertex map is α_t^v(j) = #{r : d_t(r) ≤ j}. For a vertex map f and a rectangle Q, the *hull* f⟨Q⟩ is the rectangle of the images of the end points. Hulls compose: f⟨g⟨Q⟩⟩ = (fg)⟨Q⟩. The square of the inclusion of Q, f, the inclusion of f⟨Q⟩ and the restriction of f commutes in Δ^m on the nose.
 
-**The index category.** Let K_σ have as objects the pairs (s, Q), with s in [n] and Q a rectangle of G_s of one of three kinds: the whole grid G_s; a single cell; or the inverse rectangle at s of a cell of some G_t with t ≥ s. Its arrows are generated by:
-- *restriction*, (s, Q) → (s, Q′) for Q′ ⊆ Q, sent to the inert arrow of (Δ^op)^m;
-- *time*, (s, α_{s,t}^{-1} Q) → (t, Q), sent to the active arrow that α_{s,t} induces between the two rectangles;
-- *unit*, u → (s, Q), for Q with no letter, where u is a new object sent to [0]^m, and the arrow to the unique arrow [0]^m → Q of (Δ^op)^m. In Δ^m it is the degeneracy Q → [0]^m, and [0]^m is initial in (Δ^op)^m.
+**The value.** For (G, S) let 𝒰(G, S) be the poset of rectangles with no letter, empty-sided ones included, under inclusion. Put
 
-with the relations that hold in (Δ^op)^m. Let Φ_σ : K_σ → (Δ^op)^m be the functor just described, with u ↦ [0]^m. In (Δ^op)^m a restriction followed by an active arrow is an active arrow followed by a restriction, exactly when the rectangles are inverse images. This is the square used in time arrows, and it commutes on the nose in Δ^m.
+  E(G, S) := X(G) ×_{lim_{Q ∈ 𝒰} X(Q)} ⊤,
 
-**The value.** E(σ) is the limit of X ∘ Φ_σ, whose objects with no arrows into them are (0, G_0) and u. Concretely, X(u) = X([0]^m) ≃ ⊤, so E(σ) is X(G_0) together with, for every non-letter rectangle Q in K_σ, a path from the restriction of the point to Q to the unit X(!)(⊤). This is a finite limit: finite products and pullbacks.
+with the limit taken over restrictions, and ⊤ → lim given by the units X([0]^m) → X(Q). This is a finite limit.
 
-> **Lemma U.** (1) E(σ) → ∏_{c ∈ S_0} X([1]^m), restriction to the letter cells of G_0, is an equivalence. (2) Every map of supported strings f : σ′ → σ of the four kinds below gives a functor K_f : K_{σ′} → K_σ with Φ_σ ∘ K_f = Φ_{σ′} as functors, and K_{f g} = K_g ∘ K_f. So σ ↦ E(σ) is a functor, with E(f) the map of limits induced by K_f.
+> **Lemma U1.** E(G, S) ≃ ∏_{c ∈ S} X([1]^m), by restriction to the letter cells.
 
-The four kinds of map:
-- *a simplex map* θ : [n′] → [n], σ′ = σθ (faces and degeneracies; degeneracies insert identities). K_θ(s, Q) = (θ(s), Q). Inverse rectangles of composites are iterated ones, so this lands in K_σ, and composition is strict.
-- *a coarsening* γ : σ′ → σ, ties of adjacent ranks at each level, commuting with the d_t, mapping letters bijectively. On rectangles it is the image under the coarsening, which is again an arrow of (Δ^op)^m (active), and K_γ adds these arrows. The commuting squares of rank maps are squares of (Δ^op)^m.
-- *a cut* at a level, splitting σ into its components (the trees of letters below each letter of the last level) and compressing the unused ranks. The compression of a rectangle R with spare ranks to the grid R̄ on its used ranks is a degeneracy R → R̄ in each axis of Δ^m, so an arrow R̄ → R of (Δ^op)^m, and X(R̄) → X(R) inserts units at the spare ranks. K_cut sends the objects of each component to the inverse rectangles of its root, by fact 2, and adds the compression arrows.
-- *forgetting the earliest level*, which is the face d_0, a special case of the first kind.
+*Proof* (U-1 of the reading). By the Segal conditions X(Q) ≃ ∏_{cells of Q} X([1]^m), with restrictions as projections, and X(Q) ≃ ⊤ for an empty-sided Q. So Q ↦ X(Q) on 𝒰 is right Kan extended from the cells in 𝒰. Every cell of a rectangle in 𝒰 is in 𝒰, so its limit is ∏ over the letter-free cells. By the Segal conditions on G, E(G, S) is X(G) with the letter-free cells set to units, which is the product over the letters. ∎
 
-*Proof of Lemma U.*
-1. *Equivalence.* By the Segal conditions, X(G_0) → ∏_{cells} X([1]^m) is an equivalence, and so is X(Q) → ∏_{cells of Q} X([1]^m) for each rectangle. The unit point of X(Q) restricts to the unit of each cell, since the arrow [0]^m → Q followed by the restriction to the cell is the arrow [0]^m → cell. So a path at each non-letter rectangle is the same as a path at each of its cells, and the paths at a rectangle are fixed by those at its cells, uniquely, through the Segal equivalence. By fact 1 the non-letter rectangles at later times have only non-letter inverse rectangles, and their paths are fixed by the time arrows and the functoriality of X. So the limit is X(G_0) with a path at each non-letter cell of G_0, that is ∏_{letters} X([1]^m) × ∏_{non-letters} ⊤.
-2. *Functoriality.* In each case K_f is defined on generators and keeps the relations, since they are relations of (Δ^op)^m and Φ_{σ′} = Φ_σ K_f holds on generators by construction. For composites, K_{fg} and K_g K_f agree on generators: for simplex maps by the composition of inverse images; for coarsenings because coarsening commutes with inverse images (the d_t are compatible); for cuts because the root rectangle of a root under a later cut is the inverse rectangle of the later root, which is fact 2 applied twice, as sets. Mixed composites (a cut after a coarsening, and so on) reduce to these: a coarsening does not change which letter a root is, so the root rectangles before and after correspond. These equalities are of sets of cells, so they are strict. A map of diagrams over a strictly commuting triangle of index functors induces maps of limits that compose strictly. ∎
+**Maps.** A *letter map* f : (G′, S′) → (G, S) is a vertex map f : G′ → G of Δ^m, an arrow G → G′ of (Δ^op)^m, such that f⟨Q′⟩ is letter-free for every letter-free Q′. It gives E(f) : E(G, S) → E(G′, S′): X(f) on X(G), and Q′ ↦ f⟨Q′⟩ on 𝒰, with the restricted maps X(f⟨Q′⟩) → X(Q′). Since hulls compose and the squares commute on the nose, E is a strict functor on supported grids and letter maps. Three kinds of letter maps occur.
+1. *Steps.* α_t^v : (G_t, S_t) → (G_{t−1}, S_{t−1}). The hull of a letter-free Q is its inverse rectangle, which is letter-free because d_t takes letters to letters. So t ↦ E(G_t, S_t) is a functor [n] → 𝒞, the value of the string, with E(G_t, S_t) ≃ ∏_{S_t} X([1]^m) by Lemma U1. Composing steps is composing vertex maps, so inner faces and degeneracies of strings are strict.
+2. *Coarsenings.* A coarsening ties adjacent ranks at each level, compatibly with the d_t, and is a bijection on letters. Its vertex map γ^v from the coarse grid to the fine one is a letter map. Coarsenings compose as vertex maps. By Lemma U1, E(γ) is an equivalence, the identity on the letters.
+3. *Counting maps, for cuts.* Cutting at a later level k splits the letters of level t into components c: the letters below one letter of level k. Two things replace the root rectangle and the compression:
+   - the poset 𝒱_c(G, S) of rectangles that contain no letter outside c. It contains 𝒰. Put E_c(G, S) := lim_{𝒱_c} X(Q) ×_{lim_𝒰 X(Q)} ⊤. Restriction from X(G) gives E(G, S) → E_c(G, S). By Lemma U1's argument, E_c(G, S) ≃ ∏_{c} X([1]^m).
+   - the *counting map* w_c : G → Ḡ_c, w_c(j) = #{ranks ≤ j used by c} in each axis, where Ḡ_c is the grid on the ranks used by c. It is canonical, a degeneracy in each axis. It takes rectangles of 𝒱_c to rectangles of Ḡ_c and letter-free ones to letter-free or empty-sided ones. So it gives E(Ḡ_c, c) → E_c(G, S), an equivalence by Lemma U1 on both sides, the identity on the letters of c.
 
-*The four kinds of map are equivalences on E where the answer says so.* Coarsenings: one letter per occupied output and units beside it, so by (1) both sides are the product over the letters. Compressions: by (1) on both sides, as the spare ranks carry only units. These are the "objectwise invertible" maps of the analysis.
+   The face that cuts is then the strictly natural span
+   E(G_t, S_t) → ∏_c E_c(G_t, S_t) ← ∏_c E(Ḡ_{c,t}, c),
+   whose second leg is an equivalence.
 
-**What this replaces.** The answer's flags of cuts, with the pulled-back root rectangles of the last grid, are the objects of K_σ for a composite of cuts, and its remark that "flags give compatible diagrams of equivalences, not choices of homotopies for individual squares" is Lemma U (2). The one place where the answer warns that projection from a whole grid need not commute on spare ranks is avoided here, because K_σ never projects a grid onto a rectangle containing spare ranks except through the compression arrows, which are arrows of (Δ^op)^m.
+> **Lemma U2 (the identities).** In Δ^m, on the nose:
+> 1. w_{c,t−1} ∘ α_t^v = ᾱ_t^v ∘ w_{c,t}, where ᾱ_t is the step of the compressed component;
+> 2. w_c^{fine} ∘ γ^v = γ̄^v ∘ w_c^{coarse}, where γ̄ is the induced coarsening of the compressed grids, which is the identity unless γ ties two ranks used by c;
+> 3. for nested cuts the counting maps compose. The grid on the ranks used by c′ inside Ḡ_c is the grid on the ranks used by c′ inside G, so cutting a cut gives literally the same compressed grids.
 
-*In the kernel.* K_σ is a finite category given by a list; Φ_σ and the K_f are functors defined on generators, with the relations of Δ^m, which are decidable on finite ordinals; E(σ) is a finite limit; and the strictness of K_{fg} = K_g K_f is an equality of finite sets. Nothing beyond the present rules is used. A finite search over small grids would only recheck facts 1 and 2, which hold by the definition of a supported string, so none is added.
+*Proof.* (1) For a vertex j, the left side counts the ranks r used by c at level t − 1 with d_t(r) ≤ j. The right side counts those with d̄_t(r) ≤ w_{c,t}(j). Here d_t takes ranks used by c to ranks used by c, because a component is closed under the steps. For such r, d_t(r) ≤ j exactly when the index of d_t(r) among the ranks used by c is at most the number of those ranks ≤ j. (2) The same count, with the tie map in place of d_t. A tie maps used ranks to used ranks, and is monotone. (3) Counting used ranks is transitive. ∎
 
-**Status.** Written out by this thread, **unread**: asked of "Check kernel derivations and decidability".
+So all comparisons (steps, coarsenings, cuts, and their composites in any order) are X of vertex maps, and the identities between them hold in Δ^m. This answers the three failures of the first version:
+- (a) no index functor has to commute with Φ: E is a functor of the supported grid, and maps are vertex maps;
+- (b) hulls always exist;
+- (c) in the example, 𝒱_c for the letter at (1,1) contains the rectangle of the cells (1,1) and (2,1) in both the fine and the coarse grid. The counting maps give the same 1 × 1 grid on both routes, as Lemma U2 (2) says.
+
+*Finite check.* `tools/check_units_and_cuts.py` tests, on random supported strings with m = 2 and up to three ranks per axis:
+- that hulls of letter-free rectangles under steps are letter-free;
+- Lemma U2 (1) for every component;
+- Lemma U2 (2) for every admissible tie, including ties that merge two ranks of a component.
+
+56,805 checks pass.
+
+**From strict spans to a map of simplicial spaces.** For a string x, the cuts at the later levels give one span as above for each level k. Their comparison maps compose literally by Lemma U2 (3), and each wrong-way leg is an equivalence. So x ↦ (the value of x, with all these spans) is a strict functor on the category of strings, coarsenings and simplicial operators, with values in finite diagrams whose wrong-way legs are equivalences. This is a map of simplicial spaces once the equivalences are inverted. Inverting the wrong-way legs of a natural diagram is functorial, since the space of inverses of an equivalence is contractible (descent along an equivalence, as in the analysis §3). This is the sense of the analysis's "flags give compatible diagrams of equivalences".
+
+*In the kernel.* Supported grids, hulls and counting maps are finite data with decidable equalities, and Lemma U2 is an identity of finite maps. E is a finite limit (finite products and pullbacks). The inversion uses only that an equivalence has a contractible space of inverses. Nothing beyond the present rules is used.
+
+**Status.** Written out by this thread, **read twice, holds** (`reviews/rotation-units-and-cuts-second-reading-2026-12-23.md`).
 
 ## 6. Items
 
@@ -266,5 +282,5 @@ The four kinds of map:
 | The researchers' answer to the rotation prompt: `-analysis.md` and `-braids.md` | "Check kernel derivations and decidability" |
 | The same: `-adjoints.md` | done, holds: `reviews/rotation-adjoints-reading-2026-12-23.md` |
 | A reading of the new proof of Proposition H₁ and of "what the kernel needs" in §5.2: done (`reviews/rotation-adjoints-reading-2026-12-23.md` §6); the reader's three additions are checked by this thread and hold, with the envelope stated as in HA Construction 2.2.4.1 | done |
-| A reading of §5.3 (G-1, units and cuts in the half turn) | "Check kernel derivations and decidability" |
-| Then: close D33, add its row to `tools/row_dependencies.py` (the prompt is moved to `conjectures/answered/`) | this thread |
+| A reading of §5.3 (G-1, units and cuts in the half turn) | done: `reviews/rotation-units-and-cuts-check-2026-12-23.md` and `reviews/rotation-units-and-cuts-second-reading-2026-12-23.md`; holds |
+| Close D33, add its row to `tools/row_dependencies.py` | done |

@@ -148,11 +148,11 @@ It is true in the reference model. It is also true in the model of `without-fibr
 |---|---|---|
 | Adjoints are unique and compose; an adjunction as L ↓ D ≃ C ↓ U; adjoints preserve limits or colimits; pointwise Kan extension; a right adjoint is fully faithful iff its counit is invertible | base change, reflective subcategories | Derived |
 | Mates under adjunctions | base change maps | Derived for **pseudo** cells. For a lax α : L′ f ⇒ g L the round trip meets the naturality square of α at the unit, which is not invertible, so it gives only a comparison |
-| Algebras of a monad with their adjunction; the Kleisli object | monoids | Derived. Monads with all higher coherence, and monadicity: gaps |
+| Algebras of a monad with their adjunction; the Kleisli object | monoids | Derived. Coherent monads with their algebras, monadicity, and coherent adjunctions: `monads-and-fractions.md` (unread), which lists what is left |
 | Lax, oplax and marked limits and colimits; homs of a collage | join of two categories | Derived |
 | The total object of a family is the lax colimit of its fibres | Grothendieck construction | Over an arrow or a groupoid: derived. In general: being read |
 | The category of the fibres of a given family; functors into it are families; their limits and colimits | the category of finite sets, the simplex category | `directed-classifier.md`. It is stronger than the row on finite sets above |
-| Homs of a localisation, also at a reflective subcategory; localisation and products | zigzags, sheafification | Derived. Calculus of fractions: gap |
+| Homs of a localisation, also at a reflective subcategory; localisation and products | zigzags, sheafification | Derived. Calculus of fractions: `monads-and-fractions.md` (unread) |
 
 *Rows that both lists lacked:*
 
@@ -160,11 +160,12 @@ It is true in the reference model. It is also true in the model of `without-fibr
 |---|---|---|
 | A monoid is a category with one object, a group is a groupoid with one object: BM exists, with Hom(∗, ∗) ≃ M | the loops of BG are G; a group action is a family over BG | Derived for M a set, `wanted-rows-second-batch.md` §1 (unread), as a full image in M-sets |
 | Paths in a pushout (van Kampen) | π₁ of a figure eight | Derived as an initial model, `descent-and-what-it-gives.md` §3, for objects glued from a graph |
-| Connected coverings of X are the subgroups of its fundamental group | coverings of S¹ | Derived for a connected 1-type X, `wanted-rows-second-batch.md` §2 (unread). For other X: descent along the 1-truncation, open |
+| Connected coverings of X are the subgroups of its fundamental group | coverings of S¹ | Derived for every pointed connected groupoid, `wanted-rows-second-batch.md` §§2, 5.1 (unread) |
+| A family of n-types over X is one over the (n+1)-truncation of X; paths in a truncation are truncated paths | families of sets over X depend on π₀ and π₁ only | Derived from the classifiers, `wanted-rows-second-batch.md` §5.1 (unread) |
 | Every map factors as an n-connected one followed by an n-truncated one | image of a map | Derived for maps to a groupoid, with the fibres computed, `wanted-rows-second-batch.md` §3 (unread) |
 | If there is exactly one y for each x, there is a function x ↦ y | inverses, choosing a limit | Yes: a map with contractible fibres, with the fibres as a family |
 | The opposite category, and the hom functor in both variables | presheaves on C | Contravariant families are cartesian fibrations, and the hom functor is the comma over C × C. The object Cᵒᵖ is derived for every C, `wanted-rows-second-batch.md` §4 (unread): the full image of c ↦ c ↓ C in the functors from C to the category of the homs of C |
-| Freudenthal, πₙ(Sⁿ) ≃ ℤ | | Expected, not written, `wanted-rows-second-batch.md` §5. The first step is the wedge lemma |
+| Freudenthal, πₙ(Sⁿ) ≃ ℤ | | Freudenthal: sketched, `wanted-rows-second-batch.md` §5.3, the book's proof with descent for the universe. πₙ(Sⁿ): needs π₂(S²), not written |
 
 *Not wanted from the kernel:* objects of all sets, of all presheaves, or of truth values. There are no universes.
 
@@ -234,5 +235,5 @@ The converse is the source clause of spec §8.1, whose factor on the side of K i
 | (gen) from the new transport and descent | "Settle the kernel mark judgment", with this thread |
 | C: the syntactic condition on entries | "Check the strict inner interchange proof" |
 | (A1) and (C1′) as one product statement | "Make the kernel uniform in CaTT style" |
-| Freudenthal; coverings of a groupoid that is not a 1-type | this thread |
+| π₂(S²) ≃ ℤ, and with it πₙ(Sⁿ) | this thread |
 | F as a shape of cone for BREP | "Extend classifiers and fibration colimits" |

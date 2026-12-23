@@ -145,7 +145,7 @@ The sources are limits of the sorts. The cell w is a cell between maps F → E_n
 
 ## 6. Descent along a truncation
 
-(DESC-trunc) of `yoneda-kan-and-quotients.md` §1 was wanted for effective quotients and for BAut(F). Neither uses it now. I know of no other row that does.
+(DESC-trunc) of `yoneda-kan-and-quotients.md` §1 was wanted for effective quotients and for BAut(F). Neither uses it now. I know of no other row that does. *2026-12-23:* coverings of a general groupoid use it, and it is a theorem: `wanted-rows-second-batch.md` §5.1.
 
 ## 7. The (∞,k)-core
 

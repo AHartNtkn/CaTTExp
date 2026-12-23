@@ -49,7 +49,7 @@ Both points hold. The same proof is in `equivalences-without-directed-descent.md
 
 ## 5. The proof with N ↓ X, for Rocq
 
-*2026-12-23, "Decide whether the kernel needs marks". Argument level, not read. The rows of `rocq/Core/Structures.v` have the source N ↓ X and not N ×_P X. Going from one to the other by §2 of [`extension-by-comma.md`](extension-by-comma.md) brings in the datum Inv(u ▹ e). For (universal) at ≡ that can be avoided.*
+*2026-12-23, "Decide whether the kernel needs marks". Argument level, not read, except where a file is named. The rows of `rocq/Core/Structures.v` have the source N ↓ X and not N ×_P X. Going from one to the other by §2 of [`extension-by-comma.md`](extension-by-comma.md) brings in the datum Inv(u ▹ e). For (universal) at ≡ that can be avoided.*
 
 Let p : E → S be cocartesian, S := B ⊔_A C, and L the object glued from the restrictions, with can : L → E.
 ```
@@ -65,5 +65,7 @@ The one property used is **η ; t ≡ 1**, over p. For x : X → S write E ↓ X
 5. *back ; can ≡ 1.* Since η ; t ≡ 1, it is enough that (the map of 3) ; can ≡ t as maps E ↓ S → E. By 1 it is enough to compare on E ↓ B, E ↓ C and over A, and on E ↓ B both are t_B ; e_B.
 
 *η ; t ≡ 1 from the data of Fib(S).* η ◃ ℓ is a cocartesian arrow over a cell that is ≡ an identity, so it has to be shown invertible. Its inverse factors the identity, and that the second composite is an identity is uniqueness of factorisations. In terms of the datum, χ(ℓ) : L(α) → R(ℓ) is |d| for an element d of type ≡ between two objects. Induction on d reduces both statements to the case where χ(ℓ) is an identity, so the ends t, e of a point need no separate comparison.
+
+This paragraph is checked in Rocq (2026-12-23). `rocq/Core/OverIdentity.v`: for a cocartesian a : u → v and any point t with t ◃ a over an identity, t ◃ a is |ā| for some ā : t ; u ≡ t ; v. `rocq/Core/Retraction.v`: η ; t ≡ 1, over the data of Fib(X) for every X. The proof there does not use induction on d. It gets the two one-sided inverses of t ◃ a from χ and its inverse. Steps 1 to 5 are not in Rocq yet.
 
 *Where the work is.* Steps 4 and 5 compare cells over A, so they need the cell that (lift) gives for a cell entry of a first structure and not only the ones for its maps. In `FamilyCases.v` there was no such entry.

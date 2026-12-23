@@ -133,3 +133,5 @@ Qed.
 End Kernel.
 (* The kernel with no definitions *)
 Definition bare_kernel : table (head Empty_set) := kernel (fun a : Empty_set => match a with end) (fun a : Empty_set => match a with end).
+(* Its test for equal heads, which the structure rows are given *)
+Definition bare_same : head Empty_set -> head Empty_set -> bool := same_head (fun a : Empty_set => match a with end).

@@ -3,7 +3,7 @@
    with inputs beside the shape (Core/ShapeInputs.v); points put into the
    inputs of a multimap. *)
 From Stdlib Require Import Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.ShapeInputs Core.MultimapStructures.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.ShapeInputs Core.MultimapStructures Core.Kernel.
 Import ListNotations.
 
 Local Abbreviation K := mhead.
@@ -34,11 +34,11 @@ Proof. vm_compute. reflexivity. Qed.
 Definition rec := hd s_lift 2 2 Eten (ids 4).
 Example rec_typed : checks Eten rec (arr star ten (var 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example rec_cell : checks Eten (usual_lift_cell m_st m_rule true 2 3 (d_ctx Eten [] d_nil))
+Example rec_cell : checks Eten (usual_lift_cell m_st m_rule bare_same true 2 3 (d_ctx Eten [] d_nil))
   (eqv (arr star UV (var 2)) (comp UV ten eta (var 2) rec) (var 3)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit): rec at the universal multimap is the identity *)
-Example tensor_unit : checks G2 (usual_unit m_st m_rule true 2 2 (d_ctx Eten [] d_nil))
+Example tensor_unit : checks G2 (usual_unit m_st m_rule bare_same true 2 2 (d_ctx Eten [] d_nil))
   (eqv (arr star ten ten) (hd s_lift 2 2 Eten (subs [var 0; var 1; ten; eta])) (one ten)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* A multimap with a carrier among several sources is not in the fragment: (X, X ▸ X) *)
@@ -65,14 +65,14 @@ Proof. vm_compute. reflexivity. Qed.
 Definition shape1 := hd s_lift 0 0 ED1 (ids 4).
 Example shape1_typed : checks ED1 shape1 (arr star D1 (var 0)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example shape1_ends : checks ED1 (usual_lift_cell m_st m_rule true 0 1 (d_ctx ED1 [] d_nil))
+Example shape1_ends : checks ED1 (usual_lift_cell m_st m_rule bare_same true 0 1 (d_ctx ED1 [] d_nil))
   (eqv (arr star nil_ (var 0)) (comp nil_ D1 src1 (var 0) shape1) (var 1)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* not the other end: the cell at a is not one at b *)
 Example shape1_wrong_end_refused : checks ED1 (hd s_lift_cell 0 1 ED1 (ids 4))
   (eqv (arr star nil_ (var 0)) (comp nil_ D1 tgt1 (var 0) shape1) (var 1)) = false.
 Proof. vm_compute. reflexivity. Qed.
-Example disk1_unit : checks empty (usual_unit m_st m_rule true 0 0 (d_ctx ED1 [] d_nil))
+Example disk1_unit : checks empty (usual_unit m_st m_rule bare_same true 0 0 (d_ctx ED1 [] d_nil))
   (eqv (arr star D1 D1) (hd s_lift 0 0 ED1 (subs [D1; src1; tgt1; hd s_gen 0 3 ED1 sub_empty])) (one D1)) = true.
 Proof. vm_compute. reflexivity. Qed.
 

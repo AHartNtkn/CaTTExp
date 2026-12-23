@@ -23,7 +23,7 @@ Qed.
 Definition rows (k : name) (ix : Data name) : option (row name) :=
   match k with
   | n_cell c => coh_rows n_cell name_eqb c ix
-  | n_st b => st_rows n_st n_cell b ix
+  | n_st b => st_rows n_st n_cell name_eqb b ix
   | n_cc b => cc_rows n_st n_cell n_cc b ix
   end.
 Definition T : table name :=

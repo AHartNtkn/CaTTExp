@@ -151,13 +151,19 @@ Let Δ be a signature, possibly empty, and Φ a cone over Γ, Δ.
 (BREP-intro)  Γ, Δ ⊢ c : Φ(W),  W over Γ alone             ⟹  Λ_Δ c : W → ∀Δ.Φ
 (BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≡ c[A/X, σ]
 (uniq)        f, g : W → ∀Δ.Φ,  Γ, Δ ⊢ θ : π ∘ f ≡ π ∘ g   ⟹  u(θ) : f ≡ g,   π ∘ u(θ) ≡ θ
-(higher)      u, u′ parallel (k−1)-cells of maps W → ∀Δ.Φ,  k ≥ 1,  Γ, Δ ⊢ θ a k-cell of cones from π ∘ u to π ∘ u′
-                                                           ⟹  Λ_Δ θ : u → u′,   π ∘ Λ_Δ θ ≡ θ
-              the same with ≡ :   θ : π ∘ u ≡ π ∘ u′       ⟹  Λ_Δ θ : u ≡ u′,   π ∘ Λ_Δ θ ≡ θ
 ```
-π without an index is the leg at the variable model. (uniq) is the last line at k = 1. A lift has the direction of θ, so no reverse of a lax cell arises, and the lift of an invertible θ is invertible. A cell written ≅ is of type ≡.
+π without an index is the leg at the variable model. A cell written ≅ is of type ≡.
 
-*Derived.* η_f : Λ_Δ(π ∘ f) ≡ f is (uniq) at β. Naturality of Λ in W, and the laws of the cone cells for composites and identities, are derived in the same way. For Φ not an X_i the cone cells cone_h : Φ(h)·π_σ ≡ π_τ are derived too: a map W → Φ(X) over Γ, Δ lifts through Φ(rec_X) : Φ(G) → Φ(X) to a map over Γ, where G is the generic model on the carriers ∀Δ.X_i and rec_X : G → X is the leg over Γ, Δ. A derivation of (higher) from the other rules is under check (`notes/brep-without-higher-cells.md`).
+**Shapes.** Let Θ be a finite list of points and cells, of type → or ≡, whose boundaries are parallel terms over the earlier ones. A **Θ-diagram** in the multimaps (A, –, B ▸ T), with A and B lists of objects, gives a multimap (A, B ▸ T) for each point and a cell for each cell, with the boundary that these terms take on the earlier values. ⟦Θ⟧ is the free object on Θ, and f|_Θ is the restriction of f to its generators.
+```
+(shape)       ϑ a Θ-diagram in (A, –, B ▸ T)               ⟹  rec ϑ : (A, ⟦Θ⟧, B ▸ T),   (rec ϑ)|_Θ ≡ ϑ
+              f : (A, ⟦Θ⟧, B ▸ T)                          ⟹  rec(f|_Θ) ≡ f
+```
+So a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧.
+
+With it, (uniq) gives the universal property for cells of every dimension, directed ones included: (higher), §11.
+
+*Derived.* η_f : Λ_Δ(π ∘ f) ≡ f is (uniq) at β. Naturality of Λ in W, and the laws of the cone cells for composites and identities, are derived in the same way. For Φ not an X_i the cone cells cone_h : Φ(h)·π_σ ≡ π_τ are derived too: a map W → Φ(X) over Γ, Δ lifts through Φ(rec_X) : Φ(G) → Φ(X) to a map over Γ, where G is the generic model on the carriers ∀Δ.X_i and rec_X : G → X is the leg over Γ, Δ.
 
 **Instances.** With Δ empty, ∀().Φ is a limit (ch. 6). With Φ = X, μΔ := ∀Δ.X is the initial model, with its generic model η, its recursor rec_σ := π_σ and its uniqueness (INIT). The other universal objects are instances of these two:
 ```
@@ -241,12 +247,15 @@ With one input, T is a chain and this is §2. **f ∘ ⟪L, g, R⟫** is notatio
 
 ## 9. h-levels (ch. 9 §9.1)
 
-P_m(C) := lim_{(∂Dᵐ)°}(const C) carries the universal parallel pair u₀, v₀ of level-(m−1) cells into C. `C : ⋆^{≤n}` is the telescope
+P_m(C) := lim_{(∂Dᵐ)°}(const C) carries the universal parallel pair of level-(m−1) cells into C, with P₁(C) = C × C and P₀(C) := ⊤. With C_jC := [⟦Dʲ⟧, C] and m := max(n, 0), let
 ```
-n ≥ −1:   C : ⋆ with its grpd_{max(n+1,1)} datum,   fill_C : u₀ → v₀ over P_{n+2}(C)
-n = −2:   C : ⋆ with its grpd_1 datum,   fill_C : π₁ → π₂ over C × C,   ctr_C : ⊤ → C
+δ_n : C_mC → P_{n+2}(C),     x ↦ (1_x, 1_x)  (n ≥ 0),     x ↦ (x, x)  (n = −1),     the map to ⊤  (n = −2)
 ```
-No rule concludes `trunc n`: to show it is to give the telescope. The usual cases are derived (§11).
+**C is `trunc n`** when δ_n is invertible: every parallel pair of cells of level n + 1 is a pair of equal identities. Its datum, which is also what `X : ⋆^{≤n}` adds to a signature, is
+```
+s_C : P_{n+2}(C) → C_mC,     ε_C : δ_n ∘ s_C ≡ 1          and at n = −2, where C_mC = C, instead of ε_C:   s_C ∘ ! ≡ 1_C
+```
+For n ≥ −1 one equation is enough, since δ_n has a retraction. No rule concludes `trunc n`: to show it is to give the datum. The usual cases are derived (§11).
 
 ## 10. Chosen cells and the trusted base
 
@@ -271,7 +280,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: multimaps, composition over two-vertex trees | yes | yes |
 | §8: coherences over planar trees | at dimension 2, with cells of type ≡ contracted, without directed cells or the input word | no |
 | §8: (A1), (C1′) | no | no |
-| §9: `trunc n` | no | a filler term at every use: the declared one, or one built from it (T-lim at n ≤ −1, T-cum from registered lemmas); every other derived case is refused. A coherence head's substitution does not keep the filler |
+| §9: `trunc n` | no | no. It uses a `grpd_{n+1}` mark with a filler instead, and asks for a filler term at every use: the declared one, or one built from it (T-lim at n ≤ −1, T-cum from registered lemmas); every other derived case is refused. A coherence head's substitution does not keep the filler |
 
 Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), drops a coherence head's `trunc n` filler from its substitution, still has the former FULL, which was replaced by the full image (ledger E32), and accepts (DESC₀) over discrete colimits of groupoids, which was removed from the kernel with the fibration types (ledger S108), and the label `linv_p` and sources that are colimits or nested initial models, which left on the same day (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
 
@@ -332,6 +341,15 @@ No rule or derivation may use these. Each wanted one is an open question in `not
 - **Descent:** descent for all maps, (DESC-tr), universal coproducts (U-⊔).
 - **h-levels:** (T-init), (T-hom-pt), (O-pd), (O-colim), (O-init-g).
 
+### Cells of cones
+
+Let u, u′ be parallel (k−1)-cells of maps W → ∀Δ.Φ, k ≥ 1. From (BREP-intro), (BREP-β), (uniq) and (shape) (`notes/brep-without-higher-cells.md` §2, checked):
+```
+(higher)      Γ, Δ ⊢ θ a k-cell of cones from π ∘ u to π ∘ u′   ⟹  Λ_Δ θ : u → u′,   π ∘ Λ_Δ θ ≡ θ
+              the same with ≡ :   θ : π ∘ u ≡ π ∘ u′            ⟹  Λ_Δ θ : u ≡ u′,   π ∘ Λ_Δ θ ≡ θ
+```
+The pair is unique up to ≡. A lift has the direction of θ, so no reverse of a lax cell arises, and the lift of an invertible θ is invertible.
+
 ### Multimaps
 
 An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rules of BREP: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes follows from it, and its derivation may not use that row.
@@ -340,7 +358,7 @@ From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal
 
 ### h-levels
 
-(T-fill), (T-inv), (T-ctr), (TRUNC-intro), the truncation ‖A‖_n := μ(X : ⋆^{≤n}, A → X), closure of `trunc n` under limits, homs and residuals. (T-fill) also holds at a shape input in any gap.
+(T-fill), (T-inv), (T-ctr), (TRUNC-intro), the datum `grpd_{max(n+1,1)}`, the truncation ‖A‖_n := μ(X : ⋆^{≤n}, A → X), closure of `trunc n` under limits, homs and residuals. (T-fill) also holds at a shape input in any gap.
 
 ### Constructions
 

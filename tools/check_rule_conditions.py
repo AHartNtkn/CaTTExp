@@ -11,6 +11,9 @@ one, each with the words of the sheet that state it. This script checks that
 
 After reading a changed rule against its proof and correcting its entry:
     python3 tools/check_rule_conditions.py --accept NAME [NAME ...]
+To check the conditions of a proposed set of rules, which is not on the sheet
+(only point 2 is checked; the file names the text of the rules in `rules`):
+    python3 tools/check_rule_conditions.py --proposal FILE
 It cannot tell whether a list of conditions is complete. That is for the reader.
 Exit status 1 if anything fails.
 """
@@ -65,7 +68,7 @@ def rules(sheet):
     return found
 
 
-def check_entry(entry, statement, files):
+def check_entry(entry, statement, files, sheet=SHEET):
     """Return (problems, fingerprint) for one entry."""
     problems, seen = [], [statement]
 
@@ -78,7 +81,7 @@ def check_entry(entry, statement, files):
     proof = entry.get("proof", "")
     quote(proof, entry.get("proves", "\0"), "the proof's statement")
     for text in entry.get("where", []):
-        quote(SHEET, text, "the rule's text")
+        quote(sheet, text, "the rule's text")
     if not statement and not entry.get("where"):
         problems.append("not a rule of the sheet, and no `where` says which text it is about")
     conditions = entry.get("conditions", [])
@@ -90,7 +93,7 @@ def check_entry(entry, statement, files):
             continue
         quote(condition.get("in", proof), condition["proof"], "a condition of the proof")
         if "rule" in condition:
-            quote(condition.get("at", SHEET), condition["rule"], "a condition of the rule")
+            quote(condition.get("at", sheet), condition["rule"], "a condition of the rule")
         elif not condition.get("omitted"):
             problems.append(f"the rule does not state {condition['proof']!r}, and no `omitted` says why")
     return problems, hashlib.sha256("\n".join(seen).encode()).hexdigest()[:12]
@@ -105,7 +108,18 @@ def accept(text, name, fingerprint):
     return text
 
 
+def check_proposal(path):
+    """Check the quotes of a list of conditions for rules that are not on the sheet."""
+    proposal, files = tomllib.loads((ROOT / path).read_text(encoding="utf-8")), Files(ROOT)
+    failures = [f"{entry['name']}: {problem}" for entry in proposal["rule"]
+                for problem in check_entry(entry, "", files, proposal["rules"])[0]]
+    print("\n".join(failures + [f"{len(proposal['rule'])} entries, {len(failures)} problems"]))
+    return 1 if failures else 0
+
+
 def main(args):
+    if len(args) == 2 and args[0] == "--proposal":
+        return check_proposal(args[1])
     accepted = set()
     if args:
         if args[0] != "--accept" or len(args) < 2:

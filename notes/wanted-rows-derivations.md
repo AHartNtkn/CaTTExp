@@ -1,19 +1,19 @@
 # The remaining wanted results: a derivation or a named obstruction for each
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. Input: (DESC-po) and (DESC-lax) in both variances and for arbitrary fibrations (H1 and H6 of `reviews/homs-of-glued-objects-check-2026-12-23.md`), (gen), (img), (eqv), and the finite telescope of a fibration (`descent-from-algebras.md` §1).*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. Input: the one descent rule (DESC) of `descent-and-what-it-gives.md` §1, called (DESC-po) at ≡ and (DESC-lax) at → below, (gen), (img), (eqv), and the finite telescope of a fibration (`descent-from-algebras.md` §1).*
 
 ## 0. Outcome
 
 | Row of `wanted-results.md` §3 | Answer |
 |---|---|
-| Coproducts stable under pullback; a family over a colimit piece by piece | **Yes**: descent, and (U1) of `universality-new-kernel.md` |
-| Quotients of sets are effective | **Yes, for every equivalence relation**: `homs-of-glued-objects.md` §3.10, checked. (DESC-trunc) is not needed |
+| Coproducts stable under pullback; a family over a colimit piece by piece | **Yes**: `descent-and-what-it-gives.md` §§1, 4.11 and 5 |
+| Quotients of sets are effective | **Yes, for every equivalence relation**: `descent-and-what-it-gives.md` §4.10, checked. (DESC-trunc) is not needed |
 | Families by recursion on ℕ | **Yes** when the step is positive, as for Aⁿ (§1). For other steps, such as E ↦ functions from E to Bool, **not derivable**, by a countermodel |
 | A right adjoint from a universal arrow at each object | **Yes** (§3), given (F⁺) of §2 |
 | An object is an n-category if its homs are (n−1)-categories | **Yes** (§4), given (F⁺) |
 | The object of finite sets; BAut(F) for a set F | **Yes** (§5), with no truncation and no (J2) |
-| BAut(F) for an n-type F, n ≥ 1 | **Obstruction named** (§6): coherent actions of the group of F, or (DESC-trunc) |
-| The (∞,k)-core, k ≥ 2 | the object: **Yes**. That it is a sub-object: one lemma is missing (§7) |
+| BAut(F) for an n-type F, n ≥ 1 | n = 1: **Yes** (§6). n ≥ 2: the same for each numeral n, by a finite signature whose cells I describe but have not written out |
+| The (∞,k)-core, k ≥ 2 | **Yes**, for every k (§7) |
 | Yoneda; Kan extension | `yoneda-kan-and-quotients.md` |
 
 **One change to a rule is proposed**, and no new rule. (F) is the entry of a cone with source W ×_G A over a groupoid G. In (F⁺) the base G is arbitrary and A → G is a fibration. (F) is the special case, since every map to a groupoid is a fibration.
@@ -98,7 +98,7 @@ The converse holds too: restrict to the core. This closes the open filler statem
 
 ## 5. Finite sets, and BAut(F) for a set F
 
-Let F be a set and G := Iso(F, F). G is a set. The construction is that of `homs-of-glued-objects.md` §3.10, with "x is related to a" replaced by "an isomorphism from F to the fibre at x". It replaces `universe-classifiers.md` Theorem A, whose proof used descent along a truncation.
+Let F be a set and G := Iso(F, F). G is a set. The construction is that of `descent-and-what-it-gives.md` §4.10, with "x is related to a" replaced by "an isomorphism from F to the fibre at x". It replaces `universe-classifiers.md` Theorem A, whose proof used descent along a truncation.
 
 **The signature.** Sorts X over ℕ, and T and E over X with sets as fibres. Read T_n(x) as Iso(F, E_n(x)). For every n:
 - j : ⊤ → X_n and i : X_n → X_{n+1};
@@ -130,21 +130,45 @@ Let F be a set and G := Iso(F, F). G is a set. The construction is that of `homs
 
 ## 6. BAut(F) for a type F that is not a set
 
-The construction of §5 fails at one place. The operation t·h must be associative to define T_{n+1}. For a set that is one equation. For a 1-type it is a cell, and that cell must satisfy the pentagon in T_{n+1} again. In general the signature needs a coherent action of G on T.
+The construction of §5 fails at one place. To define T_{n+1}, the operation t·h must be associative. For a set that is one equation, part of the Claim. For a 1-type it is a cell, and then its pentagon is the equation. So the action has to be part of the signature up to the level where it becomes an equation.
 
-> **Obstruction.** An initial-model signature for "T is a family of n-types with a coherent action of G". For a fixed numeral n it should be finite, since the cells above level n + 2 hold by themselves. I have not written it for n = 1.
+**F a 1-type.** G := Iso(F, F) is a 1-type. Its composition is associative by coherence cells of the kernel, with their pentagon. The fibres of T and E are now 1-types. Add to the signature of §5, for t in T_n(x):
+- cells a_{t,h,k} : (t·h)·k ≡ t·(h k) and e_{t,h,b} : (t·h)(b) ≡ t(h b), given on the generators ρ(l) and i_T(t) by the ones of G and by those of stage n;
+- over the glue σ_{t,h} : ρ(h) ≡ i_T(t·h), two relations. One says that σ_{t,h}·k is σ_{t, hk}, up to a_{t,h,k}. The other says that evaluating σ_{t,h} at b is the glue of E at h b, up to e_{t,h,b}.
 
-Two other ways, each with its own gap:
-- *Finite joins.* For each numeral k, the stages A₀, …, A_k can be built one after the other, with T_k := Iso(F, E_k) by (F). No action is needed, and the researchers' proof of (J2) applies (`conjectures/answered/universe-free-deloopings-analysis-2026-12-22.md`). But only A_{n+2} truncated classifies, and E_{n+2} must be carried to the truncation. That is (DESC-trunc) of `yoneda-kan-and-quotients.md` §1: a family of n-types over C extends to ‖C‖_{n+1}.
-- *All stages at once* need a recursion on ℕ whose step uses functions out of E_k. By §1 this is not an initial model. The countermodel there does not show that this case is impossible.
+> **Claim.** As in §5, with (a) replaced by: a satisfies the pentagon, and a and e are compatible.
 
-*Is it wanted?* The list has the row for n-types. Its examples, finite sets and structures on sets, are covered by §5. I propose no rule for the rest.
+*The induction step.* Glue T_{n+1} from T_n and G along h ↦ t·h, as before.
+1. The operation t·h is defined on the pieces, and a_{t,h,k} makes it agree over the glue.
+2. The cell a is defined on the pieces. Over the glue it has to agree in one way more, and that is the pentagon at t, h, k, l, which holds at stage n.
+3. The pentagon at stage n + 1 holds on both pieces. Over the glue nothing is asked, since the fibres are 1-types. The same steps give E and e.
+4. A map from the glued family to another model is a map on both pieces with a cell over σ. The two relations are exactly what makes it respect the operations. So the glued family has the universal property. ∎
+
+*The unit is not needed in the signature.* The map t ↦ t·1 is an equivalence, by (b), and it is idempotent by a. So it is joined to the identity, naturally in t. This is what step 1 of "The classifier" uses.
+
+Steps 1–4 of "The classifier" and Theorem 4 hold with no change. So **BAut(F) classifies for every 1-type F.** Examples: groupoids merely equivalent to a given one.
+
+**F an n-type, n ≥ 2.** The same with the coherence cells of an action by j = 2, …, n + 1 letters as entries, and the one with n + 2 letters as the equation. For each numeral n this is a finite list.
+
+> **What is missing.** One uniform text for these cells, and the induction step for general n. I expect the entry for j letters to need exactly the cell for j + 1 letters over the glue, as in steps 1 and 2.
+
+(DESC-trunc) of `yoneda-kan-and-quotients.md` §1 would give the result for all n through finite joins. It would be a new assumption, and the row can be reached without it at n ≤ 1. So I do not propose it.
 
 ## 7. The (∞,k)-core
 
-*The object.* Core_k(Y) is the limit with one entry |W|_k → Y, where |W|_k is W with inverses added for all cells above dimension k: the inversion clause of `core-and-points-operations.md` §2C, for the generic (k+1)-cell. It needs no descent. That Core_k(Y) has only invertible cells above dimension k is immediate, as for k = 1 there.
+*The object.* Core_k(Y) is the limit with one entry |W|_k → Y, where |W|_k is W with every cell of dimension k + 1 made of type ≡: the inversion clause of `core-and-points-operations.md` §2C for the generic (k+1)-cell. It needs no descent. That it has only invertible cells above dimension k is immediate, as for k = 0 there (the groupoid core).
 
-*What is missing for k ≥ 2.* That Core_k(Y) → Y is monic. For the core this used Lemma 0, "a cell is inverted in at most one way", at the generic arrow. The lemma it rests on, E⁺ of `invertible-cells-by-coherence.md` §4, is about two cells of type ≡ with the same arrow. It should apply with a (k+1)-cell in place of an arrow, since a cell of any level is an arrow of 𝒦(W ⊗ Dᵏ, Y) relative to its boundary. I have not written out the part "relative to its boundary".
+*It is a sub-object of Y.* The proof is item 5 of `core-and-points-operations.md` §2C. It needs one lemma in place of "the constant map Y → [I, Y] is monic":
+
+> **Lemma 0ₖ.** The map [Dᵏ, Y] → [Dᵏ⁺¹, Y] that sends a cell to its identity is monic.
+
+*Proof.* Let a, b : W → [Dᵏ, Y].
+1. A cell of type ≡ between 1_a and 1_b is a family of cells of type ≡ on the boundary of Dᵏ, two cells c₀, c₁ : a ≡ b over it, and a filler |c₀| ≡ |c₁| up to units.
+2. The boundary of b is made of variables, since b is a generic k-cell. So the family on the boundary can be contracted, from the lowest dimension up. After that a and b have the same boundary, and c₀, c₁ : a ≡_B b for a cell type B.
+3. Lemma E⁺ of `invertible-cells-by-coherence.md` §4 is stated for every cell type B, since (coh) and (eqv) are. So (c₁, filler) is joined to (c₀, refl).
+4. What is left is one cell a ≡ b. ∎
+
+Then the equaliser E of two extensions |W|_k → Y has [Dᵏ, E] → [Dᵏ⁺¹, E] an equivalence, as in item 5 there. So E is a model, the two extensions agree, and Core_k(Y) → Y is monic. ∎
 
 ## 8. To check, and owners
 
@@ -153,6 +177,6 @@ Two other ways, each with its own gap:
 | (F⁺): soundness, and its wording with the condition on sources of `core-and-points-operations.md` §2C | reader requested from the coordinator |
 | Theorem 1, step 2, and Corollary 2 | the same |
 | §3, step 3; §4, the case n = −1 | the same |
-| §5: the induction, and that the signature is legal | the same |
-| §7: Lemma 0 for higher cells | this thread, next |
-| §6: the signature for n = 1 | this thread, after §7 |
+| §5 and §6: the induction, and that the signatures are legal | the same |
+| §7: step 2 of Lemma 0ₖ | the same |
+| §6: the uniform signature for n ≥ 2 | this thread |

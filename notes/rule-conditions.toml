@@ -675,7 +675,7 @@ conditions = [
 
 [[rule]]
 name = "EQ-pt"
-read = "763744cdbfa0"
+read = "4033df8b3d6b"
 proof = "notes/eq-pt-derivation.md"
 proves = "**Lemma (EQ-pt).** Let Γ ⊢ v : J → W"
 conditions = [

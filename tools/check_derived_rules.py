@@ -24,6 +24,9 @@ proof: enter what the proof uses, not what its summary says.
     python3 tools/check_derived_rules.py              check
     python3 tools/check_derived_rules.py --uses NAME  everything NAME rests on
     python3 tools/check_derived_rules.py --used-by NAME
+    python3 tools/check_derived_rules.py --without-marks   the same derived rules
+        in the proposed kernel of notes/kernel-without-marks.md, with the statuses
+        and replacements of notes/derived-rules-without-marks.toml
 Exit status 1 if anything fails.
 """
 import itertools
@@ -35,6 +38,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from check_rule_conditions import ROOT, SHEET, Files, rules  # noqa: E402
 
 LIST = ROOT / "notes" / "derived-rules.toml"
+WITHOUT_MARKS = ROOT / "notes" / "derived-rules-without-marks.toml"
+PROPOSED_KERNEL = "notes/kernel-without-marks.md"
 DERIVED_SECTION = "\n## 11."
 
 
@@ -154,8 +159,61 @@ def check(table, sheet, files):
     return failures, remarks
 
 
+def check_without_marks(table, new, sheet, files):
+    """The failures of the derived rules in the kernel without marks."""
+    kernel = set(rules(sheet.split(DERIVED_SECTION, 1)[0]))
+    entries = {entry["name"]: entry for entry in table["rule"] if "removes" not in entry}
+    restated = {entry["name"]: entry for entry in new["restate"]}
+    gone = [entry["name"] for entry in new["gone"]]
+    lemmas, replace = {entry["name"]: entry for entry in new["lemma"]}, new["replace"]
+    primitive = [*new["kept"], *new["new"]]
+    statuses = [*new["same"], *restated, *gone]
+
+    failures = [f"{name}: no status" for name in entries if name not in statuses]
+    failures += [f"{name}: a status, but no derived entry" for name in statuses if name not in entries]
+    failures += [f"{name}: two statuses" for name in sorted(set(statuses)) if statuses.count(name) > 1]
+    failures += [f"{name}: derived now, and a rule again without marks" for name in primitive if name in entries]
+    failures += [f"{name}: kept, but not a rule of the sheet" for name in new["kept"] if name not in kernel]
+    for name, text in new["new"].items():
+        file, text = (text["in"], text["quote"]) if isinstance(text, dict) else (PROPOSED_KERNEL, text)
+        if not files.quoted_lines(file, text):
+            failures.append(f"{name}: not found in {file}: {text!r}")
+    for entry in [*new["lemma"], *new["restate"], *new["gone"]]:
+        if not files.quoted_lines(entry["proof"], entry["states"]):
+            failures.append(f"{entry['name']}: not found in {entry['proof']}: {entry['states']!r}")
+
+    def translate(used):
+        return [name for old in used for name in replace.get(old, [old])]
+
+    graph = {name: entry["uses"] for name, entry in lemmas.items()}
+    for rule, used in table.get("statements", {}).items():
+        if rule in new["kept"]:
+            graph[rule] = translate(used)
+    for name in entries:
+        if name in gone:
+            continue
+        change = restated.get(name, {})
+        failures += [f"{name}: drops {used}, which it does not use"
+                     for used in change.get("drop", []) if used not in entries[name]["uses"]]
+        graph[name] = translate(used for used in entries[name]["uses"] if used not in change.get("drop", []))
+        graph[name] += change.get("add", [])
+    for name, used in graph.items():
+        failures += [f"{name}: uses {other}, which is neither a rule without marks nor derived"
+                     for other in used if other not in graph and other not in primitive]
+    cycle = find_cycle(graph)
+    if cycle:
+        failures.append("cycle: " + " -> ".join(cycle))
+    return failures
+
+
 def main(args):
     table = tomllib.loads(LIST.read_text(encoding="utf-8"))
+    if args == ["--without-marks"]:
+        new = tomllib.loads(WITHOUT_MARKS.read_text(encoding="utf-8"))
+        failures = check_without_marks(table, new, (ROOT / SHEET).read_text(encoding="utf-8"), Files(ROOT))
+        print("\n".join(failures + [f"{len(new['same'])} the same, {len(new['restate'])} restated, "
+                                    f"{len(new['gone'])} gone, {len(failures)} problems"]))
+        return 1 if failures else 0
     if args:
         if len(args) != 2 or args[0] not in ("--uses", "--used-by"):
             sys.exit(__doc__)

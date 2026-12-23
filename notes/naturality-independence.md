@@ -1,6 +1,6 @@
 # Does (nat) follow from the other rules?
 
-*2026-12-23, "Find what was smuggled into the kernel", at the coordinator's request, ledger S109. Argument level, **unread**. Rules as on `spec/kernel-summary.md` §6. "Review V-1" is `reviews/what-could-still-go-3a-present-rules-check-2026-12-23.md` V-1. "The researcher's note" is `conjectures/answered/kernel-assumptions-2026-12-23.md`.*
+*2026-12-23, "Find what was smuggled into the kernel", at the coordinator's request, ledger S109. Argument level. **§§1 and 2 are read** (`reviews/naturality-independence-1-2-check-2026-12-23.md`), §3 is unread, and so are the additions from that check, the remark on K⁺ in §1 and §2.4. Rules as on `spec/kernel-summary.md` §6. "Review V-1" is `reviews/what-could-still-go-3a-present-rules-check-2026-12-23.md` V-1. "The researcher's note" is `conjectures/answered/kernel-assumptions-2026-12-23.md`.*
 
 ## 0. Answer
 
@@ -12,7 +12,7 @@
    ```
    The second line of the researcher's §4, about a bare carrier, is not needed, if the type of a morphism is written out for one simple kind of entry (§2.1). That was the open question there.
 
-*What to do with the rule.* It stays, as the rule for unknown terms. The reason is not only one of form: by 1 it is an assumption that the other rules don't give. The wanted result is the row "a construction for an arbitrary model commutes with maps of models".
+*What to do with the rule.* It stays, as the rule for unknown terms. By 1 it is an assumption that the other rules don't give for terms whose body is hidden, and signatures with such terms could not be stated without it. The wanted result is the row "a construction for an arbitrary model commutes with maps of models".
 
 ## 1. A model without (nat)
 
@@ -29,8 +29,9 @@
 
 *Remarks.*
 - The same u refutes the bare-carrier line of the researcher's §4, since this is an instance of it.
-- *Why the restriction on signatures is needed.* If u could be applied to a carrier in a signature, the model would fail at (form). Let v(X, x, y) be x if X has exactly three points and y otherwise. The signature (X; x, y : ⊤ → X; r : v ≡ y) has as structures the sets of three points with any x, y, and the other sets with x ≡ y. The first structure would map to ⊤ and to a three-point set with x ≢ y. So it would have three points, and its third point can go anywhere. So there is none. Hence *first structures for all signatures* already contain some naturality of all terms, and (nat) is the way the sheet says so.
-- So the question "is (nat) independent of the other rules *as they are on the sheet*" has no clear meaning, since they cannot be stated without it. The answer above is for the closest set of rules that can be.
+- *Why the restriction on signatures is needed.* If u could be applied to a carrier in a signature, the model would fail at (form). Let v(X, x, y) be x if X has exactly three points and y otherwise. The signature (X; x, y : ⊤ → X; r : v ≡ x) has as structures the sets of three points with any x, y, and the other sets with x ≡ y. The first structure would map to ⊤ and to a three-point set with x ≢ y. So it would have three points, and its third point can go anywhere. So there is none. Hence *first structures for all signatures* already contain some naturality of all terms, and (nat) is the way the sheet says so.
+- **For the sheet as it is** (from the check). Let K⁺ be the sheet with all its rules, and with one side condition on (nat) and on the ends of entries: a symbol without a known body is not applied to anything that mentions B, τ, h, or the entries of the signature. The model above is a model of K⁺, since u is then a constant wherever something varies. So (nat) for an unknown term does not follow from the other rules together with (nat) for all known terms.
+- *What this does not say.* A user can only add opaque definitions, and they have bodies. By §3 the naturality of each can be proved from its body and exported. (nat) is needed as a rule so that signatures with opaque terms in their ends, and their morphisms, can be stated.
 
 ## 2. One line is enough
 
@@ -79,7 +80,17 @@ No ⟨h⟩ occurs. "Simple" is stable under substitution in Γ, in both directio
 
 *Order.* The type of h_e uses ⟨h⟩ over the entries before e. There it is the expression above, made with (act) for this shorter signature. The auxiliary signatures ⊤, D and the last one have simple ends, so their morphisms use no ⟨h⟩. So the recursion ends.
 
-*What it costs.* The terms grow, and the type of a morphism gets a clause. What the sheet has now is one uniform rule for every C. So this is a statement about strength: **the assumption in (nat) is that covariant objects act.** I don't propose to change the sheet for it.
+### 2.4 A shorter proof, for all types at once
+
+*From the check (`reviews/naturality-independence-1-2-check-2026-12-23.md` §2.2). It replaces §§2.2 and 2.3. In §2.3 the sentence "(act) at this object agrees with postcomposition" has a gap, and this proof does not need it.*
+
+Curry the fixed inputs away, so that the ends of C(b) are cells between maps ⊤ → H(b). If C is a type of multimaps, put p⟨h⟩ := p ; F_b. If C(b) is x(b) → y(b) or x(b) ≡ y(b), of any dimension, put
+```
+E(b) := ∀( W;   a : W → ⊤;   r : a ◃ x(b) → a ◃ y(b) )              or with ≡
+```
+E has simple ends and is covariant in b, so (act) applies to it. Let s : ⊤ → E(0) be the lift of (⊤, 1, p). Then p⟨h⟩ is r restricted along s ; E⟨h⟩, with its ends moved along s ; E⟨h⟩ ; a ≡ 1. At b = 0, ε removes E⟨1⟩, and the type of the lift s at r, which is written out in §2.1, says that r along s is p. The two ways to move the ends agree, since any two cells of type ≡ between maps into ⊤ are joined, by (unit) and contraction. ∎
+
+*What it costs.* The type of a morphism gets a clause, and (nat) loses the form that it shares with (coh′) and (unit). What the sheet has now is one uniform rule for every C. So this is a statement about strength: **the assumption in (nat) is that covariant objects act.** I don't propose to change the sheet for it.
 
 ## 3. Instance by instance
 
@@ -121,6 +132,6 @@ So X\X goes to the pairs of maps with a map between the relations, and that is w
 
 | Item | Owner |
 |---|---|
-| A reading of §§1 and 2 | to be named by the coordinator |
-| Whether the sheet should state (nat) as (act). I recommend no change | "Make the kernel uniform in CaTT style" |
+| A reading of the remark on K⁺ in §1 and of §2.4 | to be named by the coordinator |
+| Whether the sheet should state (nat) as (act). No change, by the author and the check | decided |
 | §3 written out in full: *low priority*, no rule and no wanted result waits on it | "Find what was smuggled into the kernel" |

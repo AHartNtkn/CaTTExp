@@ -66,7 +66,7 @@ Let p : U → B be a functor of (∞,1)-categories and C an (∞,1)-category. Wa
 
   maps W → Z over B  ≃  maps W ×_B U → C, for every W → B.
 
-**Conduché's condition as one datum.** Let G be the groupoid of all (f : p(u) → b, g : b → b′, a : u → u′ over f ; g). Over G there is the family Fact of the factorisations a ≡ a₁ ; a₂ with a₁ over f and a₂ over g. The condition is Inv(‖Fact‖ → G), where ‖Fact‖ is Fact with all its arrows inverted. This is a first structure. For (∞,1)-categories this is the condition of Ayala and Francis (*Fibrations of ∞-categories*, arXiv:1702.02681), cited from memory for the exact form.
+**Conduché's condition as one datum.** Let G be the groupoid of all (f : p(u) → b, g : b → b′, a : u → u′ over f ; g). Over G there is the family Fact of the factorisations a ≡ a₁ ; a₂ with a₁ over f and a₂ over g. The condition is Inv(‖Fact‖ → G), where ‖Fact‖ is Fact with all its arrows inverted. This is a first structure. For (∞,1)-categories this is condition (6) of Ayala and Francis, *Fibrations of ∞-categories*, arXiv:1702.02681, Lemma 1.11, where it is equivalent to exponentiability.
 
 **The idea.** Pull back to U ↓ B, which is a fibration over B, and extend functors from U to it by limits. Fibre by fibre this can always be done. Conduché's condition says that the fibrewise extension is compatible with the arrows of B.
 

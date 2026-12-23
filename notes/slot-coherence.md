@@ -40,6 +40,8 @@ There is no shape condition: any multigraph of single-output nodes. Chains of un
 
 ### 2.2 The rule and its side condition
 
+*2026-12-23: superseded as a rule by `one-pasting-rule.md` and spec §8.1, where a planar tree is a pasting context of the one coherence rule and composition is a coherence. The device below is restated **hom by hom** there: for a tree T whose shapes stand together in its input word, the hom from the word to the root is the Gray tensor Θ₁ ⊗ … ⊗ Θ_m of the vertices' cell diagrams, in the order of the word, grafted along T. On a tree without cells it is the free strict monoidal category below. On a chain it is 𝔉(ΣΘ₁ ∨ … ∨ ΣΘₙ) of chapter 2, so the two devices are one definition (`reviews/one-pasting-context-check-2026-12-23.md` §2).*
+
 ```
 (SLOT-coh)    Π ⊢ A    SC_mm(Π, A)    Γ ⊢ σ : Π
              ──────────────────────────────────

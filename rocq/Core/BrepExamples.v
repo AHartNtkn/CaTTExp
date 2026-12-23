@@ -5,25 +5,25 @@
    proof that no derivation exists: its row is missing, a premise of its row
    fails, or it has another type (ok_unique). *)
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Brep.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Brep.
 Import ListNotations.
 
-Inductive name := n_cell (c : cell_name) | n_brep (b : brep_name).
+Inductive name := n_cell (c : coh_name) | n_brep (b : brep_name).
 Definition name_eqb a b :=
   match a, b with
-  | n_cell c, n_cell d => cell_name_eqb c d
+  | n_cell c, n_cell d => coh_name_eqb c d
   | n_brep p, n_brep q => brep_eqb p q
   | _, _ => false
   end.
 Lemma name_eqb_sound a b : name_eqb a b = true -> a = b.
 Proof.
   destruct a, b; cbn [name_eqb]; try discriminate; intros e; f_equal.
-  - now apply cell_name_eqb_sound.
+  - now apply coh_name_eqb_sound.
   - now apply brep_eqb_sound.
 Qed.
 Definition rows (k : name) (ix : Data name) : option (row name) :=
   match k with
-  | n_cell c => cell_rows n_cell name_eqb gray_coherence c ix
+  | n_cell c => coh_rows n_cell name_eqb c ix
   | n_brep b => brep_rows n_brep b ix
   end.
 Definition T : table name :=

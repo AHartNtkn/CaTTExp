@@ -78,11 +78,11 @@ The variables that are left have at most one listing that is a pasting context (
 
 ## 7. The set C of (coh′)
 
-*2026-12-23, argument level, not read by another thread. For ledger S132.*
+*2026-12-23, argument level, read by "Review the Rocq port" (the renaming in the proof is from that reading). For ledger S132.*
 
 **One entry at a time is enough.** Every term that (coh′) gives with a set C, and its cell (coh-β), can be derived from instances in which C has at most one entry.
 
-*Proof.* Let c₁, …, c_m be the cells that a contraction of C takes, in this order, so that κ is κ₁ ; … ; κ_m, with κᵢ : Γᵢ → Γᵢ₋₁, Γ₀ = Δ, and Γ_m the context that is left. (If Γᵢ is not a context in the order it inherits, write Δ in another order, as §5 allows.) Let d_m := coh_{Θ,A₀}[ρ] : A[κ]. Suppose that dᵢ : A[κ₁ ; … ; κᵢ] over Γᵢ is given. Over Γᵢ₋₁, take (coh′) at the type A′ := A[κ₁ ; … ; κᵢ₋₁], with C = {cᵢ}, with the generic cell of the shape of A′ as pattern, and with ρ given by the boundary of A′[κᵢ] and dᵢ. This is a term dᵢ₋₁ : A′. (coh-β) and the unit coherence of the generic cell give dᵢ₋₁[κᵢ] ≡ dᵢ. The last term, d₀ : A over Δ, has d₀[κ] ≡ d_m: compose these cells, each at the later κ's. ∎
+*Proof.* Let c₁, …, c_m be the cells that a contraction of C takes, in this order, so that κ is κ₁ ; … ; κ_m, with κᵢ : Γᵢ → Γᵢ₋₁, Γ₀ = Δ, and Γ_m the context that is left. (If Γᵢ is not a context in the order it inherits, write Δ in another order, as §5 allows.) Let d_m := coh_{Θ,A₀}[ρ] : A[κ]. Suppose that dᵢ : A[κ₁ ; … ; κᵢ] over Γᵢ is given. Over Γᵢ₋₁, take (coh′) at the type A′ := A[κ₁ ; … ; κᵢ₋₁], with C = {cᵢ}, with the generic cell of the shape of A′ as pattern, and with ρ given by the boundary of A′[κᵢ] and dᵢ. This is a term dᵢ₋₁ : A′. (coh-β) and the unit coherence of the generic cell give dᵢ₋₁[κᵢ] ≡ dᵢ. The last term, d₀ : A over Δ, has d₀[κ] ≡ d_m: compose these cells, each at the later κ's. One detail: when both ends of cᵢ are variables, a marked one stays, so contracting {cᵢ} alone may remove the other one than C does. The two contexts left then differ by a renaming, and the terms are read through it. ∎
 
 So a longer list is a convenience and adds no strength. In particular the different sets with the same κ (over c, c′ : a ≡ b, d : c ≡ c′ they are {c, d}, {c′, d} and {c, c′, d}) give terms that are joined by a cell: two terms of A over Δ that are ≡ after κ are ≡ over Δ, by the same induction at the type t ≡ t′.
 

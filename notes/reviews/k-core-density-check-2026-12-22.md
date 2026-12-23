@@ -1,6 +1,6 @@
 # Independent check of `k-core-by-homs.md` §§1–3
 
-*2026-12-22, ledger S64(c⁗)(ix). By "Verify the repaired inner interchange proof". Subject: PR 2146. By hand, argument level. (D)_W, H_k, T and items 1–8 as in the note and in r6 (`conjectures/outbox/invertibility-cores-exactness-r6.md`).*
+*2026-12-22, ledger S64(c⁗)(ix). By "Verify the repaired inner interchange proof". Subject: PR 2146. By hand, argument level. (D)_W, H_k, T and items 1–8 as in the note and in r6 (`conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`).*
 
 ## Verdict
 

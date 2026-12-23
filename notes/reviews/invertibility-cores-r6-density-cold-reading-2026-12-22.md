@@ -1,6 +1,6 @@
 # Cold reading of the cores prompt r6, density version (2026-12-22)
 
-*Text read: `conjectures/outbox/invertibility-cores-exactness-r6.md` as of PR 2198, read alone. The reader had read an earlier version (PR 2076), so this is a fresh read of the text and not a first contact with the topic. The mathematics of the sketches was not checked.*
+*Text read: `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md` as of PR 2198, read alone. The reader had read an earlier version (PR 2076), so this is a fresh read of the text and not a first contact with the topic. The mathematics of the sketches was not checked.*
 
 **Verdict.** A researcher could start from the file. Findings 1–4 should be settled before it is sent.
 

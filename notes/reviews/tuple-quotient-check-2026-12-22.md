@@ -54,4 +54,4 @@ Notation as there: Λ over A, G := L_A(K° → A), M := core_m(Λ_a), s : M → 
 ## 4. Open items
 
 1. The write-up of closure for every k, with §2 here, the step 4 fix for k = 2, and PR 2143 §3: "Get the groupoid core by comprehension".
-2. The comparisons for the k-core term, the only remaining gap for the k-cores: same owner, and the request `conjectures/outbox/invertibility-cores-exactness-r6.md`.
+2. The comparisons for the k-core term, the only remaining gap for the k-cores: same owner, and the request `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`.

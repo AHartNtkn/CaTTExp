@@ -249,3 +249,19 @@ Dimension 1, the top dimension and the whisker slots with a surviving generator 
 3. *Stepwise collapse, as in Theorem G's R1.* Split κ into single steps κ_i over their own head schemes Q_i. Under σ, each U-step whose argument becomes a unit is a coherence over Q_i//X_i, which is pasting by the FRV pruning lemma (Lemma U is the same mechanism). This joins each κ_i[σ] to something over a pasting scheme. The composite still lives over the common target of σ, so joining it to 1 needs contractibility there, which brings back the original question. The route works only if there is a chain from w to w′ through words that all become literally equal after σ. Example: comp(f, 1_b) → f → comp(1_a, f) at f ↦ 1_a passes through f[σ] = 1_a ≠ comp(1_a, 1_a). So that is not available in general either.
 
 **Where this leaves it.** The three routes reduce the open sub-case to the same statement: π is a pruning, conditions (a)–(c). None of them proves it. The outbox prompt `conjectures/outbox/unifiers-of-coherence-words-are-prunings.md` states it, and its fallback Q2 asks only for Γ′ to be pasting. A weaker statement would also suffice for the lemma: σ factors through some unifier with a pasting target. I have added it to the prompt as Q2′.
+
+### 4.8 Q2′, reformulated and tested (2026-12-23)
+
+**Q2′ is a statement about the target of π alone.** Suppose σ = π factors as τ ∘ ρ with ρ = r ∘ π and Q pasting. Then τ ∘ r fixes every variable of Γ′. A word whose substitution is a variable is a variable, so r sends variables to variables, injectively. It also preserves types, so the faces of Γ′ are variables, because those of Q are. So:
+- Q2′ holds iff Γ′ is isomorphic to a face-closed sub-context of a pasting context.
+- In particular Q2′ implies (N). An unmoved variable with a collapsed face would have a unit word as a face.
+- Q2′ is strictly weaker than "Γ′ is pasting". For example, two parallel 1-cells without the 2-cell between them is not pasting, but it embeds.
+
+**Test.** `hunt2.py` adds three dimension-2 contexts:
+- a chain of two 2-cells beside a third 2-cell;
+- two disks joined by a bare 1-cell;
+- a chain of two 2-cells whiskered on both sides.
+
+Up to word size 28 it finds 219 + 44 + 179 unifiable pairs. None has an (N) violation, so none is a counterexample to Q2′. Every image is even pasting.
+
+**A route to try next: rigidity of displayed slots.** At a displayed boundary slot of a head applied to a variable argument, the slot holds that variable's face literally, because typing in a CaTT-style syntax is syntactic. So a disagreement at a boundary slot between a face of y and a unit word forces a disagreement at the neighbouring **argument** slot, between y and an argument with a unit-word face. If that argument is compound, y goes to a compound word, so by (a) y is collapsed. If it is a variable, the same step applies to its face, which is lower. This is an induction on dimension that would give (N) from (a) at argument slots. It needs the mgu to be well typed, which is the point left open in §4.2. Not written out yet.

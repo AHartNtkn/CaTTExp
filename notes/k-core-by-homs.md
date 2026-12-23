@@ -1,6 +1,6 @@
 # The k-cores (k ≥ 2) and density are one question
 
-Status: 2026-12-22, S64(c⁗)(ix). In-house sketches, checked by a second reader. The corrections are applied. §1 is a short proof. §2 is a proof from stated hypotheses. §3 is a sketch with one named gap. Items 1–8, the candidate term T and the k-test H_k are those of `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6).
+Status: 2026-12-22, S64(c⁗)(ix). In-house sketches, checked by a second reader. The corrections are applied. §1 is a short proof. §2 is a proof from stated hypotheses. §3 is a sketch with one named gap. Items 1–8, the candidate term T and the k-test H_k are those of `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md` (r6).
 
 > **§4 checked 2026-12-22 (`reviews/density-infinity-one-check-2026-12-22.md`): correct, with Step 4 replaced.** The union over N of the joins is a recursion into fibrations, which items 1–8 do not give. One pushout does the work: A ≃ C ⊔_P A₁ (§2 there), and this holds for every k. A is an (∞,1)-object by its homs, not as a limit of (∞,1)-objects. The chain to the 2-core holds at sketch level, for the term with points Core(Y) and one pseudo arrow constructor. **(CONE), an earlier form of the statement in §5, is false for m ≥ 2, already in the ambient** (§6 there): the mixed cells of higher distinguished cells of P have to be inverted too. (CONE′) there replaces it and is equivalent to density. Prop. 3 and "the k-cores need only density" hold. The corrections the first check asked for are applied below.
 >

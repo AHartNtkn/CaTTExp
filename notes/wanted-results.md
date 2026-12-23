@@ -9,7 +9,7 @@ The test for a rule is Anthony's: it must give a result that we want. This note 
 1. **Every row of the list is derived from the rules on the sheet.** §3 gives the rules, the proof and the reading for each of the 53 rows.
 2. **Every rule that adds strength is needed by some row** (§3.2). (C1′) cannot be avoided for exactly one, and shortens another. Opaque definitions are needed by none, and they add no strength.
 3. **No wanted result needs a rule about a generic point.** Each such rule has a version that speaks of a family of objects instead of one arbitrary object, and that version is enough (§1).
-4. Every row has been read by someone other than its author. Unread are only Lemma 3 of §3.1 for n ≥ 1, which is a second proof, and the shorter proof for coverings and Freudenthal (`wanted-rows-second-batch.md` §5.1a). **20 rows wait in full or in part for the lax square, ledger S113 (§3.2a).** Also, the rows that say "lighter" had a lighter reading.
+4. Every row has been read by someone other than its author. **20 rows waited in full or in part for the lax square, ledger S113 (§3.2a).** Since 2026-12-23 the main rule has the clause for arrows into a limit, which gives it, so "S113" in a row now means that the row uses this clause. The canonicity row of the clause is still to be written. Also, the rows that say "lighter" had a lighter reading.
 
 *§§1, 2, 4 and 5 are older than the final rules. They explain how the rules were chosen. "The new transport and descent" there is what is now (DESC) and (DESC-maps), and (gen) is now a theorem from (cells) and (img).*
 
@@ -134,8 +134,8 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | The (∞,k)-core for k ≥ 2 | the (∞,1)-part of an ω-category | last, eqv | `wanted-rows-derivations.md` §7 | `reviews/wanted-rows-derivations-check-2026-12-23.md` |
 | ℕ is a groupoid; colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | first, last, eqv, **S113 in part** | `lost-results-still-wanted.md` §1. Entries of type → with a parameter also use P(A, Dⁿ) ≃ A × Dⁿ, `one-comparison-principle.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` |
 | ℕ, ℤ, Bool are sets; 0 ≠ 1 |  | first, last, D≡ | `descent-and-what-it-gives.md` §§4.6, 4.7 | `reviews/homs-of-glued-objects-check-2026-12-23.md`, `reviews/lost-results-triage-check-first-half-2026-12-23.md` |
-| Limits of n-categories are n-categories, commas and lax limits included; homs lower the level | the comma of two functors of categories | last, **S113 in part** | §3.1, Lemma 1 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §1 |
-| Functors into an n-category form an n-category; functions into a set form a set | functors C → D between categories; sequences ℕ → ℚ | last, eqv, C1′ | §3.1, Lemma 2. Without (C1′): cells, img, D≡, D→, D⁻, Lemma 3 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §2; Lemma 3 for n ≥ 1 **unread** |
+| Limits of n-categories are n-categories, commas and lax limits included; homs lower the level | the comma of two functors of categories | last, **S113 in part** | §3.1, Lemma 1 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §1; `reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §1 |
+| Functors into an n-category form an n-category; functions into a set form a set | functors C → D between categories; sequences ℕ → ℚ | last, eqv, C1′ | §3.1, Lemma 2. Without (C1′): cells, img, D≡, D→, D⁻, Lemma 3 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §2; `reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §§2, 3 |
 | Lists and trees over n-categories form an n-category; so do coproducts (n ≥ 0) | lists of integers form a set | cells, img, D≡, D→, D⁻, **S113 in part** | `lost-results-still-wanted.md` §3; for groupoids of labels D≡ and Lemma 2, `descent-and-what-it-gives.md` §4.7 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` |
 | An object is an n-category if its homs are (n−1)-categories | ⟦D¹⟧ is a category | cells, img, D≡, D→, D⁻, **S113** | `wanted-rows-derivations.md` §4 | `reviews/wanted-rows-derivations-check-2026-12-23.md` |
 | Pasting diagrams of dimension n are n-categories; a free category on a graph is a category |  | cells, img, D≡, D→, D⁻, **S113** | `descent-and-what-it-gives.md` §§4.5, 4.8 | `reviews/homs-of-glued-objects-check-2026-12-23.md` |
@@ -170,8 +170,8 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | BM: a monoid is a category with one object. Functors BM → C are monoid maps, for a 1-category C | the loops of BG are G | cells, img, D≡, D→, D⁻, **S113** | `wanted-rows-second-batch.md` §1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` |
 | The opposite category, and the hom functor | presheaves on C | cells, img, D≡, D→, D⁻, **S113** | `wanted-rows-second-batch.md` §4 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` |
 | Families of n-categories over a groupoid X live over its (n+1)-truncation; paths in a truncation |  | cells, img, D≡, D→, D⁻, **S113** | `wanted-rows-second-batch.md` §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` |
-| Connected coverings are the subgroups of the fundamental group | coverings of S¹ | first, last, eqv, D≡ | `wanted-rows-second-batch.md` §2. `wanted-rows-second-batch.md` §5.1a replaces §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` (lighter); §5.1a **unread** |
-| Freudenthal; πₙ(Sⁿ) ≃ ℤ |  | first, last, eqv, D≡ | `wanted-rows-second-batch.md` §§5.2–5.4. `wanted-rows-second-batch.md` §5.1a replaces §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md`; §5.1a **unread** |
+| Connected coverings are the subgroups of the fundamental group | coverings of S¹ | first, last, eqv, D≡ | `wanted-rows-second-batch.md` §2. `wanted-rows-second-batch.md` §5.1a replaces §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` (lighter); §5.1a: `reviews/freudenthal-without-lax-square-check-2026-12-23.md` |
+| Freudenthal; πₙ(Sⁿ) ≃ ℤ |  | first, last, eqv, D≡ | `wanted-rows-second-batch.md` §§5.2–5.4. `wanted-rows-second-batch.md` §5.1a replaces §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md`; §5.1a: `reviews/freudenthal-without-lax-square-check-2026-12-23.md` |
 
 *Not wanted from the kernel:* objects of all sets, of all presheaves, or of truth values, since there are no universes. A family by recursion on ℕ whose step uses the family as the source of a function object is not derivable, and is not on the list.
 
@@ -183,8 +183,8 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 *Proof.* C is `trunc n` when δ_n : C_mC → P_{n+2}(C) is invertible. Both sides are limits built from C by cotensors with fixed shapes on the right.
 - *Entries of type ≡, and A\C.* The two sides commute with these limits and with A\–, since maps A ⊗ (W ⊗ ⟦Dʲ⟧) → C are maps (A ⊗ W) ⊗ ⟦Dʲ⟧ → C.
-- *Entries of type →.* It is enough that [I, C] is an n-category. This is not covered by the first case, since a k-cell of [I, C] is a map W ⊗ ⟦Dᵏ⟧ ⊗ I → C, with the I on the other side. Let n ≥ 0 and let φ be an (n+1)-cell of [I, C]. Its two ends are cells of level n + 1 of C, so they are identities. Its source and target are maps Dⁿ ⊗ I → C that agree on ∂Dⁿ ⊗ I and at the ends. Their top generators are parallel cells of level n + 1, so they are equal identities. The top generator of φ then fills a pair of equal identities and is unique. So the (n+1)-cells are identities of n-cells, and δ_n is invertible. At n = −1 every two maps into C are joined, uniquely.
-- *Homs.* For n ≥ 1, the map δ_{n−1} of Hom_C(x, y) is the part of δ_n over the pair (x, y) of objects. For n = 0, the map δ₀ over (x, y) is an equivalence from the object of cells x ≡ y to Hom_C(x, y)², and it factors through the diagonal δ₋₁ of Hom_C(x, y). So the diagonal has a right inverse. It also has a retraction, so it is invertible. ∎
+- *Entries of type →.* It is enough that [I, C] is an n-category. It is C/I, since both have the maps W ⊗ I → C as W-points, and `trunc n` is closed under residuals (sheet §11, by (T-fill) at a shape input: an (n+1)-cell of C/I over W is a multimap (W, ⟦Dⁿ⁺¹⟧, I ▸ C), and its middle input is a shape). At n = −1, [I, –] preserves C × C. (This proof is R1 of `reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md`. The earlier one here built squares.)
+- *Homs, for n ≥ 1 given S113.* For n ≥ 1, the map δ_{n−1} of Hom_C(x, y) is the part of δ_n over the pair (x, y) of objects. For n = 0, the map δ₀ over (x, y) is an equivalence from the object of cells x ≡ y to Hom_C(x, y)², and it factors through the diagonal δ₋₁ of Hom_C(x, y). So the diagonal has a right inverse. It also has a retraction, so it is invertible. ∎
 
 > **Lemma 2.** If C is an n-category, n ≥ −1, then so is Fun(A, C), the function object for ×. If S is a groupoid, so is Fun(A, S).
 
@@ -194,15 +194,15 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 *Remark.* For a groupoid S the map Fun(A, S) → A\S is even an equivalence. This says more than the lemma. The mixed cells have a parameter on their right, so that they are invertible in S is Corollary B of `groupoid-on-the-right.md`, not the datum of S alone.
 
-> **Lemma 3.** Lemma 2 also holds without (C1′), with (cells) and descent.
+> **Lemma 3 (given S113).** Lemma 2 also holds without (C1′), with (cells), (img) and descent.
 
 *Proof.* Let P(X, K) be X ⊗ K with its mixed cells inverted.
-1. P(X, K) ≃ X × K implies P(X, K ⊗ I) ≃ X × (K ⊗ I), by (C2) at the projection X × K → K (`one-comparison-principle.md` §3, Theorem 2, step 1). Both sides preserve pushouts in K. So the comparison holds for every K built from ⊤ by – ⊗ I and pushouts, and for the family over ℕ of the K_j := ⟦Dʲ⟧ ⊗ L, with L such a shape.
-2. Let F := Fun(A, C). By (cells), δ_n of F is invertible if it is on j-cells over every groupoid V, uniformly in j. These are maps A × V × K → C with K = ⟦Dʲ⟧ ⊗ L, where L is ⟦Dⁿ⟧ or the shape of a parallel pair of (n+1)-cells. (V ⊗ K ≃ V × K by `groupoid-on-the-left.md` and 1.)
+1. P(X, K) ≃ X × K implies P(X, K ⊗ I) ≃ X × (K ⊗ I), by (C2) at the projection X × K → K (`one-comparison-principle.md` §3, Theorem 2, step 1). Both sides preserve pushouts in K. It holds at ∅, since X × – has a right adjoint. So the comparison holds for every K built from ∅ and ⊤ by – ⊗ I and pushouts, and for the family over ℕ of the K_j := ⟦Dʲ⟧ ⊗ L, with L such a shape.
+2. Let F := Fun(A, C). By (cells), δ_n of F is invertible if it is on j-cells over every groupoid V, uniformly in j. (A family of j-cells over V → ℕ has the source D ×_ℕ V, the part of V ⊗ D over the diagonal, as in step 3 of Theorem 2 there.) These are maps A × V × K → C with K = ⟦Dʲ⟧ ⊗ L, where L is ⟦Dⁿ⟧ or the shape of a parallel pair of (n+1)-cells. (V ⊗ K ≃ V × K by `groupoid-on-the-left.md` and 1.)
 3. By 1 these are the maps (A × V) ⊗ K → C with invertible mixed cells, a monic part of the maps K → (A × V)\C, natural in K. As (A × V)\C is an n-category, a pair (f, g) in the part is joined to (1_x, 1_x), and x is a restriction of f, so it is in the part too. So δ_n is invertible on j-cells.
 4. For a groupoid S use the shapes L = ⟦D⁰⟧ and ⟦D¹⟧ in the same way, with (A × V)\S a groupoid. ∎
 
-So the row does not depend on (C1′). With it the proof is short, and without it the proof uses descent. *For sets this was read* (`reviews/wanted-results-last-rows-check-2026-12-23.md` §2).
+*Where S113 enters.* `trunc n` speaks of the free disks ⟦Dⁿ⟧, and step 1 reaches them as ⟦Dⁿ⁻¹⟧ ⊗ I with collapsed ends. *Read* (`reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §3): it holds, with these points. So, given S113, the row does not depend on (C1′). With (C1′) the proof is short and needs neither descent nor S113, since Lemma 2 uses Lemma 1 only for A\C.
 
 ## 3.2 The list, by rule
 
@@ -228,12 +228,12 @@ So the row does not depend on (C1′). With it the proof is short, and without i
 | D→ | 16: homs of suspensions, graphs and localisations, total objects, families tested on objects | | not known to follow from D≡ |
 | D⁻ | 13: Kan extension and colimits of families, and everything that tests full faithfulness on objects | | not known to follow from D≡ and D→ |
 | (A1) | the row on pairs, and every row with a D (27) | an argument cannot be discarded, so (DESC-maps) cannot be stated | **yes: it is (shape) at the diagram with one point** (`what-could-still-go.md` §1.1, read in `reviews/a1-from-shape-check-2026-12-23.md`). The model 𝒢 refutes both |
-| (C1′) | **2:** functions of two arguments are functions on pairs; functors into an n-category form an n-category | the first row. The second keeps a longer proof (§3.1, Lemma 3) | no: the model 𝒬 (`product-comparison.md` §1) |
+| (C1′) | **2:** functions of two arguments are functions on pairs; functors into an n-category form an n-category | the first row. The second keeps a longer proof, given S113 (§3.1, Lemma 3) | no: the model 𝒬 (`product-comparison.md` §1) |
 | opaque definitions | **none** | no result. A body can be replaced without checking its uses again | unfolding removes them |
 
 **Findings.**
 1. **Every rule that adds strength is needed by a row,** but (A1) is a case of (shape). Opaque definitions are the only item with no row. They add no strength and are kept for a practical reason, which the sheet should say.
-2. **(C1′) is indispensable for a single row.** It also shortens the proof that functors into an n-category form one. Four proofs cited it for something else, and none of them needs it. They are corrected (§3.3). So the case for (C1′) is functions on pairs, and the model 𝒬 shows that the row cannot be had without it.
+2. **(C1′) is indispensable for a single row, given S113.** Until S113 is settled it is needed for two. It also shortens the proof that functors into an n-category form one. Four proofs cited it for something else, and none of them needs it. They are corrected (§3.3). So the case for (C1′) is functions on pairs, and the model 𝒬 shows that the row cannot be had without it.
 3. **(nat-β) is needed to compute, not to prove a row.** The same can be said of no other clause: (coh-β) is used in proofs. The reason for (nat-β) is canonicity, that closed terms reduce to what they should be. That is a property of the kernel and not a row. I think the reason is good, but by standard 14 it has to be stated.
 4. **Some generality in the clauses has no row.**
    - *Targets of last structures that contain a colimit.* Streams, trees and automata have `lim` targets. Finitely branching transition systems would need more, and nobody has asked for them.
@@ -271,13 +271,15 @@ So every row stays whose families live over groupoids: ΩS¹, free groups, van K
 |---|---|---|
 | equivalence on cells of every dimension | that "cells" there are the n-cells of CaTT, n ≥ 2. The rule speaks of iterated cylinders with collapsed ends | the rule, and its use for (gen) |
 | colimits of (∞,k)-categories | entries of type →, since the proof uses that ⟦Dʲ⟧ is an (∞,j)-category: lax pushouts, free categories | ℕ is a groupoid; pushouts, coequalisers and localisations, whose entries are of type ≡ |
-| limits of n-categories; homs lower the level | commas and lax limits; homs, for n ≥ 1 | limits with entries of type ≡, A\C, function objects, and the case n = 0 |
+| limits of n-categories; homs lower the level | homs, for n ≥ 1 | all limits, commas and lax limits included, A\C, function objects, and homs for n = 0 |
 | lists, trees, coproducts | n ≥ 1, since the last step tests the homs | n = 0, and labels in a groupoid |
 | a family over a colimit, piece by piece | pieces that are not groupoids, and directed cells of dimension ≥ 2 in the index | (DESC) itself; pieces that are groupoids |
 | homs of glued objects | arrows: graphs, suspensions, collages, lax pushouts | paths in a pushout of groupoids |
 | localisations | homs in general; fractions | products; a reflective subcategory |
 
-*What would settle it.* The comparison ⟦D¹ ⊗ D¹⟧ → ⟦D¹⟧ ⊗ ⟦D¹⟧ is invertible: then every row that waits for item 1 is free. Without it, `connections-from-descent.md` gets the squares of item 1 from (DESC) at → (unread), but not the cancellation laws that commas also need (§3a there). For item 2 in dimensions above 2, the pairs (⟦D¹⟧, ⟦Dᵏ⟧) are needed, or a proof that they follow.
+*What settles it.* `cells-of-structures.md` §5 corrects the definition of a cell between cones, so that (lift) and (unit) hold for cells of every dimension. Then a square is the same as its sides with a 2-cell, 2-cells are arrows of homs, and ⟦Δ ⊗ Θ⟧ ≃ ⟦Δ⟧ ⊗ ⟦Θ⟧ for disks. **All 20 rows are then free,** with no other new assumption. It is read twice (`reviews/cells-of-structures-check-2026-12-23.md`, `reviews/cells-of-structures-second-reading-2026-12-23.md`), with two corrections to the definition that no row here depends on. Commas, free fibrations and Yoneda are in `fibrations-from-cells.md` (unread). It is not on the sheet yet, so the rows stay marked. Without it I know no derivation (`connections-from-descent.md` §§0a, 3a).
+
+*With the definition of Fib by ℓ, c and Inv(P)* (`fib-as-adjunction.md` §3), 1_X and base changes are fibrations without any square. Comma projections and the free fibration still need the fold and its laws.
 
 ### 3.3 Proofs corrected on 2026-12-23
 
@@ -352,7 +354,6 @@ The converse is the source clause of spec §8.1, whose factor on the side of K i
 
 | Open | Owner |
 |---|---|
-| A reading of Lemma 3 of §3.1, a second proof | requested from the coordinator by this thread |
 | Pointwise Kan extension along f : A → B when B has directed 2-cells: `wanted-results-additions.md` §B | "Find unbiased rules for the kernel", S114: argued in `pointwise-kan-extension.md`, needs a reader |
 | Does (cells) follow from the other rules when ⊗ is present? | "Check the strict inner interchange proof" |
 | The clauses in finding 4 of §3.2, and the reasons to write on the sheet for (nat-β) and opaque definitions | "Find what was smuggled into the kernel" |

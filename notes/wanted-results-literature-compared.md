@@ -319,7 +319,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | E19 | Enriched categories as a free cocompletion | universe | Quantifies over all enriched categories |
 | E20 | Polynomial functors; polynomial comonads are categories | derivable | A polynomial functor acts on families over groupoids by fibre products, function objects over a base and sums. That comonads are categories, for sets, is a finite calculation with §3.2 |
 | E21 | Univalent monoidal categories are identified by monoidal equivalence | derivable | H1 |
-| E22 | Tannaka reconstruction | derivable | [`tannaka-reconstruction.md`](tannaka-reconstruction.md), unread: an abelian category with an exact faithful functor to finite dimensional spaces is the category of comodules of the coend, with the monoidal form. Classical, with excluded middle for the data as a hypothesis. The form for stable ∞-categories is unknown |
+| E22 | Tannaka reconstruction | derivable | [`tannaka-reconstruction.md`](tannaka-reconstruction.md), read: an abelian category with an exact faithful functor to finite dimensional spaces is the category of comodules of the coend, with the monoidal form. No excluded middle, except that elements of k are 0 or invertible. The form for stable ∞-categories is unknown |
 
 ### F. Homotopy theory
 

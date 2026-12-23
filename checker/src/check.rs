@@ -356,9 +356,9 @@ impl Checker {
 
     pub fn sphere_args(&self, t: TyId) -> Vec<TmId> {
         match self.st.tyd(t).clone() {
-            Ty::Multi(..) | Ty::Eqv(..) => vec![],
+            Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => vec![],
             Ty::Star => vec![],
-            Ty::Arr(a, s, u) => {
+            Ty::Arr(a, s, u) | Ty::Gap(_, a, s, u) => {
                 let mut v = self.sphere_args(a);
                 v.push(s);
                 v.push(u);
@@ -447,6 +447,14 @@ impl Checker {
             Ty::Arr(a, s, u) => Ok((*a, *s, *u)),
             Ty::Star => Err(format!("{}: expected an arrow type, got ⋆", what)),
             Ty::Eqv(..) => Err(format!("{}: expected an arrow type, got an ≡-type", what)),
+            Ty::Gap(g, ..) => Err(format!("{}: expected an arrow type in the last gap, got a cell in gap {}", what, g)),
+        }
+    }
+    /// the parts of an arrow type in any gap
+    pub(crate) fn cell_parts(&self, t: TyId, what: &str) -> R<(TyId, TmId, TmId)> {
+        match self.st.tyd(t) {
+            Ty::Gap(_, a, s, u) => Ok((*a, *s, *u)),
+            _ => self.arr_parts(t, what),
         }
     }
     pub(crate) fn map_ty(&mut self, a: TmId, b: TmId) -> TyId {
@@ -1084,7 +1092,7 @@ impl Checker {
                     return Ok(t);
                 }
                 match ck.st.tyd(t) {
-                    Ty::Arr(b, _, _) => t = *b,
+                    Ty::Arr(b, _, _) | Ty::Gap(_, b, _, _) => t = *b,
                     _ => return Err("mcomp: arguments are operations or cells of operations".into()),
                 }
             }
@@ -1113,25 +1121,61 @@ impl Checker {
         }
         let opty = self.st.multi(ins, fout);
         let Some(&p) = cells.first() else { return Ok(opty) };
-        if p >= 1 && parts[p + 1..].iter().any(|(i, _)| !i.is_empty()) {
-            return Err("mcomp: this whiskering puts the time slot in an inner gap (cells in inner gaps are not in this slice)".into());
-        }
+        // the gap of the whiskered cell (sheet §8): a cell in gap g of f
+        // stands after the inputs of f's first g arguments; a cell in gap g
+        // of argument p stands after the inputs of the arguments before p
+        // and the first g of its own
+        let g_in = self.cell_gap(tys[p])?;
+        let g_out = if p == 0 {
+            parts[1..1 + g_in as usize].iter().map(|(i, _)| i.len() as u32).sum::<u32>()
+        } else {
+            parts[1..p].iter().map(|(i, _)| i.len() as u32).sum::<u32>() + g_in
+        };
         // rebuild the cell type level by level
-        self.mcomp_cell_ty(tys[p], a, p, opty)
+        self.mcomp_cell_ty(tys[p], a, p, opty, g_out)
     }
 
-    fn mcomp_cell_ty(&mut self, t: TyId, a: &[TmId], p: usize, opty: TyId) -> R<TyId> {
+    /// the gap of a cell type over a map or multimap: `g` for `->[g]`, the
+    /// number of inputs for the last gap
+    pub(crate) fn cell_gap(&self, mut t: TyId) -> R<u32> {
+        loop {
+            match self.st.tyd(t).clone() {
+                Ty::Gap(g, _, _, _) => return Ok(g),
+                Ty::Arr(b, _, _) | Ty::Eqv(b, _, _) => {
+                    if let Some((ins, _)) = self.op_parts(b) {
+                        if b != self.st.star {
+                            return Ok(ins.len() as u32);
+                        }
+                    }
+                    t = b;
+                }
+                _ => return Err("not a cell type over a map".into()),
+            }
+        }
+    }
+
+    fn mcomp_cell_ty(&mut self, t: TyId, a: &[TmId], p: usize, opty: TyId, g: u32) -> R<TyId> {
         if self.op_parts(t).is_some() {
             return Ok(opty);
         }
-        let (b, s, u) = self.arr_parts(t, "mcomp")?;
-        let b2 = self.mcomp_cell_ty(b, a, p, opty)?;
+        let (b, s, u) = match self.st.tyv(t) {
+            Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) => (b, s, u),
+            _ => return Err("mcomp: arguments are operations or cells of operations".into()),
+        };
+        let b2 = self.mcomp_cell_ty(b, a, p, opty, g)?;
         let mut sa = a.to_vec();
         sa[p] = s;
         let mut ua = a.to_vec();
         ua[p] = u;
         let s2 = self.mm(Mm::Comp, sa);
         let u2 = self.mm(Mm::Comp, ua);
+        if b2 == opty {
+            if let Some((ins, _)) = self.op_parts(opty) {
+                if (g as usize) < ins.len() {
+                    return Ok(self.st.ty(Ty::Gap(g, b2, s2, u2)));
+                }
+            }
+        }
         Ok(self.st.arr(b2, s2, u2))
     }
 
@@ -1148,6 +1192,7 @@ impl Checker {
             Ty::Star => "*".into(),
             Ty::Arr(_, s, u) => format!("{} -> {}", self.pp(*s), self.pp(*u)),
             Ty::Eqv(_, s, u) => format!("{} == {}", self.pp(*s), self.pp(*u)),
+            Ty::Gap(g, _, s, u) => format!("{} ->[{}] {}", self.pp(*s), g, self.pp(*u)),
         }
     }
 
@@ -1230,15 +1275,27 @@ impl Checker {
         if es.iter().any(|e| matches!(self.op_parts(e.ty), Some((ins, _)) if ins.len() != 1)) {
             return true;
         }
+        // a cell in an inner gap is planar even over unary maps
+        if es.iter().any(|e| self.ty_has_gap(e.ty)) || self.ty_has_gap(hd.ty) {
+            return true;
+        }
         let mut seen = std::collections::HashSet::new();
         self.ty_mentions_mm(hd.ty, &mut seen)
+    }
+
+    pub(crate) fn ty_has_gap(&self, a: TyId) -> bool {
+        match self.st.tyd(a) {
+            Ty::Gap(..) => true,
+            Ty::Arr(b, _, _) | Ty::Eqv(b, _, _) => self.ty_has_gap(*b),
+            _ => false,
+        }
     }
 
     fn ty_mentions_mm(&self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> bool {
         match self.st.tyd(a).clone() {
             Ty::Star => false,
             Ty::Multi(..) => true,
-            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => self.ty_mentions_mm(b, seen) || self.tm_mentions_mm(s, seen) || self.tm_mentions_mm(t, seen),
+            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) | Ty::Gap(_, b, s, t) => self.ty_mentions_mm(b, seen) || self.tm_mentions_mm(s, seen) || self.tm_mentions_mm(t, seen),
         }
     }
 
@@ -1294,7 +1351,8 @@ impl Checker {
         let mut a = ty;
         let (s0, u0) = loop {
             match self.st.tyv(a) {
-                Ty::Arr(b, s, u) => {
+                // a tree with no shape is a cell in every gap (sheet §8 Gaps)
+                Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) => {
                     if self.op_parts(b).is_some() && self.st.tyv(b) != Ty::Star {
                         break (s, u);
                     }
@@ -1351,7 +1409,7 @@ impl Checker {
     pub(crate) fn slot_allowed_ty(&mut self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
         match self.st.tyd(a).clone() {
             Ty::Star | Ty::Multi(..) => Ok(()),
-            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => {
+            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) | Ty::Gap(_, b, s, t) => {
                 self.slot_allowed_ty(b, seen)?;
                 self.slot_allowed_tm(s, seen)?;
                 self.slot_allowed_tm(t, seen)
@@ -1472,7 +1530,7 @@ impl Checker {
         match self.st.tyd(a) {
             Ty::Multi(..) => false,
             Ty::Star => true,
-            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => {
+            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) | Ty::Gap(_, b, s, t) => {
                 let (b, s, t) = (*b, *s, *t);
                 self.pure_ty(b, seen) && self.pure_tm(s, seen) && self.pure_tm(t, seen)
             }
@@ -1554,6 +1612,27 @@ impl Checker {
                 }
                 Ok(())
             }
+            // a cell in an inner gap g of a multimap type with n inputs: g < n
+            // (g = n is the last gap, an `Arr`)
+            Ty::Gap(g, a, s, u) => {
+                let n = match self.st.tyv(a) {
+                    Ty::Multi(ins, _) => ins.len() as u32,
+                    // a map X → Z: its gaps are 0 (before X, oplax) and 1
+                    Ty::Arr(b, _, _) if b == self.st.star => 1,
+                    _ => return Err("a gap is a position between the inputs of a multimap type".into()),
+                };
+                if g >= n {
+                    return Err(format!("gap {} of a multimap with {} inputs: the last gap is written ->", g, n));
+                }
+                self.check_ty(a)?;
+                for x in [s, u] {
+                    let tx = self.infer(x)?;
+                    if tx != a {
+                        return Err(format!("{} has type {}, expected {}", self.pp(x), self.pp_ty(tx), self.pp_ty(a)));
+                    }
+                }
+                Ok(())
+            }
         }
     }
 
@@ -1577,6 +1656,62 @@ impl Checker {
 
     /// Check a substitution into a closed context. With `marks`, it must
     /// preserve the context's marks (spec §3.2).
+    /// A globular context (no multimap or gap types of its own) instantiated
+    /// with cells in an inner gap g: the cells between multimaps with fixed
+    /// inputs and output in gap g form an ω-category, and the instance
+    /// stands in it. Returns g when some argument is such a cell.
+    fn sub_gap(&mut self, c: CtxId, sig: &[TmId]) -> R<Option<u32>> {
+        let es = self.st.ctxs.get(c).clone();
+        if !es.iter().all(|e| self.ty_globular(e.ty)) {
+            return Ok(None);
+        }
+        let mut gap = None;
+        for &x in sig {
+            let tx = self.infer(x)?;
+            if self.ty_has_gap(tx) {
+                let g = self.cell_gap(tx)?;
+                match gap {
+                    Some(g0) if g0 != g => return Err(format!("cells in gaps {} and {} in one instance of a globular coherence", g0, g)),
+                    _ => gap = Some(g),
+                }
+            }
+        }
+        Ok(gap)
+    }
+
+    fn ty_globular(&self, a: TyId) -> bool {
+        match self.st.tyd(a) {
+            Ty::Star => true,
+            Ty::Multi(..) | Ty::Gap(..) => false,
+            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) => {
+                !matches!(self.st.tmd(*s), Tm::MM(..)) && !matches!(self.st.tmd(*u), Tm::MM(..)) && self.ty_globular(*b)
+            }
+        }
+    }
+
+    /// put the level of a cell type over a multimap type in gap g
+    pub(crate) fn regap(&mut self, a: TyId, g: u32) -> TyId {
+        match self.st.tyv(a) {
+            Ty::Arr(b, s, u) => {
+                if b != self.st.star {
+                    if let Some((ins, _)) = self.op_parts(b) {
+                        return if (g as usize) < ins.len() { self.st.ty(Ty::Gap(g, b, s, u)) } else { a };
+                    }
+                }
+                if b == self.st.star {
+                    return a;
+                }
+                let b2 = self.regap(b, g);
+                self.st.arr(b2, s, u)
+            }
+            Ty::Eqv(b, s, u) => {
+                let b2 = self.regap(b, g);
+                self.st.ty(Ty::Eqv(b2, s, u))
+            }
+            _ => a,
+        }
+    }
+
     pub fn check_sub(&mut self, c: CtxId, sig: &[TmId], marks: bool) -> R<()> {
         let es = self.st.ctxs.get(c).clone();
         if es.len() != sig.len() {
@@ -1584,8 +1719,10 @@ impl Checker {
         }
         let names = self.st.ctx_names.get(&c).cloned().unwrap_or_default();
         let ssig: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
+        let gap = self.sub_gap(c, sig)?;
         for (i, e) in es.iter().enumerate() {
             let exp = self.st.inst_ty(e.ty, &ssig);
+            let exp = match gap { Some(g) => self.regap(exp, g), None => exp };
             let got = self.infer(sig[i])?;
             let nm = names.get(i).cloned().unwrap_or(format!("#{}", i));
             if got != exp {
@@ -1648,7 +1785,8 @@ impl Checker {
                 let hd = self.st.heads.get(h).clone();
                 self.check_sub(hd.ctx, &sig, true)?;
                 let ss: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
-                Ok(self.st.inst_ty(hd.ty, &ss))
+                let ty = self.st.inst_ty(hd.ty, &ss);
+                Ok(match self.sub_gap(hd.ctx, &sig)? { Some(g) => self.regap(ty, g), None => ty })
             }
             Tm::Ev(x, k, a) => self.check_ev(x, k, &a),
             Tm::Beta(_, true, ..) | Tm::BetaC(_, true, ..) | Tm::BetaCL(_, true, ..) | Tm::Cone(_, true, ..) => {
@@ -1724,7 +1862,7 @@ impl Checker {
                         let es = self.st.ctxs.get(c).clone();
                         let e = es.get(g as usize).ok_or("leg index out of range")?;
                         match self.st.tyv(e.ty) {
-                            Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                            Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                             Ty::Star => Ok(self.map_ty(o, th[g as usize])),
                             Ty::Arr(a, u, v) if a != self.st.star => {
                                 let x = match self.st.tyv(a) {
@@ -1788,7 +1926,7 @@ impl Checker {
                         let es = self.st.ctxs.get(ctx).clone();
                         let e = es.get(g as usize).ok_or("β component out of range")?;
                         match self.st.tyv(e.ty) {
-                            Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                            Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                             Ty::Star => {
                                 let px = self.st.tm(Tm::Pi(b, vec![], g));
                                 let l = self.comp(lam, px)?;
@@ -1952,7 +2090,7 @@ impl Checker {
                         }
                         Ty::Arr(ba, x, y) => (ba, x, y),
                         Ty::Star => return Err("cone: Δ has one sort".into()),
-                        Ty::Eqv(..) => return Err("cone: an ≡-type operation of Δ is not in this slice".into()),
+                        Ty::Eqv(..) | Ty::Gap(..) => return Err("cone: an ≡-type operation of Δ is not in this slice".into()),
                     };
                     let got = self.infer(cells[j - 1])?;
                     let exp = if ba == self.st.star {
@@ -2127,7 +2265,7 @@ impl Checker {
                         for (j, e) in es.iter().enumerate() {
                             let got = self.infer(m[j])?;
                             let exp = match self.st.tyv(e.ty) {
-                                Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                                Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                                 Ty::Star => {
                                     let base = self.map_ty(w, th[j]);
                                     self.st.arr(base, c1[j], c2[j])
@@ -2261,7 +2399,7 @@ impl Checker {
         };
         for (j, e) in es.iter().enumerate() {
             match self.st.tyv(e.ty) {
-                Ty::Multi(..) | Ty::Eqv(..) => {}
+                Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => {}
                 Ty::Star => n[0] += 1,
                 Ty::Arr(a, u, v) => {
                     if a == self.st.star {
@@ -2296,7 +2434,7 @@ impl Checker {
     fn lim_dim2(&self, b: BrepId) -> bool {
         match self.st.breps.get(b) {
             Brep::Lim(c, _) => self.st.ctxs.get(*c).iter().any(|e| match self.st.tyd(e.ty) {
-                Ty::Multi(..) | Ty::Eqv(..) => false,
+                Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => false,
                 Ty::Arr(a, _, _) => *a != self.st.star,
                 Ty::Star => false,
             }),
@@ -2478,7 +2616,7 @@ impl Checker {
                 }
                 for (j, e) in es.iter().enumerate() {
                     let exp = match self.st.tyv(e.ty) {
-                        Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
+                        Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
                         Ty::Star => {
                             let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
                             let l = self.comp(u, pj)?;
@@ -2576,7 +2714,7 @@ impl Checker {
                 for (j, e) in es.iter().enumerate() {
                     let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
                     match self.st.tyv(e.ty) {
-                        Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
+                        Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
                         Ty::Star => cone.push(self.comp(f, pj)?),
                         Ty::Arr(_, x, _) => {
                             let xi = self.lvl_idx(x)?;
@@ -2614,7 +2752,7 @@ impl Checker {
         }
         for (j, e) in es.iter().enumerate() {
             let exp = match self.st.tyv(e.ty) {
-                Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                 Ty::Star => self.map_ty(w, th[j]),
                 Ty::Arr(a, u, v) if a != self.st.star => {
                     let x = match self.st.tyv(a) {
@@ -2653,7 +2791,7 @@ impl Checker {
                 let es = self.st.ctxs.get(c).clone();
                 for e in &es {
                     match self.st.tyv(e.ty) {
-                        Ty::Multi(..) | Ty::Eqv(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
+                        Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                         Ty::Star => {
                             if !e.marks.is_empty() {
                                 return Err("diagram objects carry no marks".into());
@@ -2900,7 +3038,7 @@ impl Checker {
                 }
                 Err("a cell variable of Δ must lie over a map S → X with S a source (spec §9.3)".into())
             }
-            Ty::Eqv(..) => Err("an ≡-type entry of Δ is not in this slice".into()),
+            Ty::Eqv(..) | Ty::Gap(..) => Err("an ≡-type entry of Δ is not in this slice".into()),
             Ty::Star => Err("only the first entry of Δ is a sort in this slice".into()),
         }
     }
@@ -2909,7 +3047,7 @@ impl Checker {
     fn ty_mentions(&mut self, t: TyId, vs: &[VarId]) -> bool {
         match self.st.tyv(t) {
             Ty::Star => false,
-            Ty::Arr(b, x, y) | Ty::Eqv(b, x, y) => self.ty_mentions(b, vs) || self.st.mentions_var(x, vs) || self.st.mentions_var(y, vs),
+            Ty::Arr(b, x, y) | Ty::Eqv(b, x, y) | Ty::Gap(_, b, x, y) => self.ty_mentions(b, vs) || self.st.mentions_var(x, vs) || self.st.mentions_var(y, vs),
             Ty::Multi(ins, out) => ins.iter().any(|&i| self.st.mentions_var(i, vs)) || self.st.mentions_var(out, vs),
         }
     }

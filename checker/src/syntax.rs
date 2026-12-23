@@ -108,6 +108,10 @@ pub enum Ty {
     /// S101 (experimental, `--eqv`): t ≡_B u, the type of invertible cells
     /// (notes/kernel-without-marks.md §1.1). B is any type.
     Eqv(TyId, TmId, TmId),
+    /// An arrow s →_g t between multimaps s, t of the type B = (X₁, …, Xₙ ▸ Z)
+    /// standing in the inner gap g < n: after the first g inputs (sheet §8,
+    /// Gaps). The last gap g = n is `Arr`. Cells over it stand in the same gap.
+    Gap(u32, TyId, TmId, TmId),
 }
 
 /// The rows of chapter 8 §8.3 that the checker implements (n = 0 goals).
@@ -493,6 +497,7 @@ impl Store {
             Ty::Multi(..) => 1,
             // S101: t ≡_B u sits one level above B, as t → u does
             Ty::Eqv(a, _, _) => 1 + self.ty_dim(*a),
+            Ty::Gap(_, a, _, _) => 1 + self.ty_dim(*a),
         }
     }
     /// (X₁, …, Xₙ ▸ Z), an ordinary map type when n = 1.
@@ -706,6 +711,12 @@ impl Store {
                 let u2 = self.map_tm(u, depth, f, memo);
                 self.ty(Ty::Eqv(a2, s2, u2))
             }
+            Ty::Gap(g, a, s, u) => {
+                let a2 = self.map_ty(a, depth, f, memo);
+                let s2 = self.map_tm(s, depth, f, memo);
+                let u2 = self.map_tm(u, depth, f, memo);
+                self.ty(Ty::Gap(g, a2, s2, u2))
+            }
             Ty::Multi(ins, out) => {
                 let i2 = self.map_vec(&ins, depth, f, memo);
                 let o2 = self.map_tm(out, depth, f, memo);
@@ -897,6 +908,12 @@ impl Store {
                 let s2 = self.unfold_tm(s);
                 let u2 = self.unfold_tm(u);
                 self.ty(Ty::Eqv(a2, s2, u2))
+            }
+            Ty::Gap(g, a, s, u) => {
+                let a2 = self.unfold_ty(a);
+                let s2 = self.unfold_tm(s);
+                let u2 = self.unfold_tm(u);
+                self.ty(Ty::Gap(g, a2, s2, u2))
             }
             Ty::Multi(ins, out) => {
                 let i2: Vec<TmId> = ins.iter().map(|&x| self.unfold_tm(x)).collect();

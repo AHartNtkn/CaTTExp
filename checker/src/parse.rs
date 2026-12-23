@@ -107,6 +107,8 @@ pub enum Type {
     Multi(Vec<Expr>, Expr),
     /// S101 (experimental): t == u
     Eqv(Expr, Expr),
+    /// s ->[g] t: an arrow between multimaps in gap g (sheet §8)
+    ArrG(Expr, Expr, u32),
 }
 
 #[derive(Clone, Debug)]
@@ -414,6 +416,17 @@ impl Parser {
             return Ok(Type::Eqv(a, b));
         }
         self.expect("->")?;
+        if self.is_sym("[") {
+            self.pos += 1;
+            let line = self.line();
+            let g = match self.next() {
+                Some(Tok::Num(n)) if n >= 0 => n as u32,
+                _ => return Err(format!("line {}: ->[g] needs a gap number g ≥ 0", line)),
+            };
+            self.expect("]")?;
+            let b = self.expr()?;
+            return Ok(Type::ArrG(a, b, g));
+        }
         let b = self.expr()?;
         Ok(Type::Arr(a, b))
     }
@@ -607,7 +620,7 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
 
 pub fn idents_ty(t: &Type, out: &mut Vec<String>) {
     match t {
-        Type::Arr(a, b) | Type::Eqv(a, b) => {
+        Type::Arr(a, b) | Type::Eqv(a, b) | Type::ArrG(a, b, _) => {
             idents_expr(a, out);
             idents_expr(b, out);
         }

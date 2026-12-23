@@ -51,6 +51,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 - [kernel-without-marks.md](kernel-without-marks.md): a type of invertible cells in place of every mark on cells, compared with evidence only and with a walking equivalence (S101; key lemmas in Rocq, the rest unchecked).
 - [canonicity-without-marks.md](canonicity-without-marks.md): the gluing rows for that kernel: t ≡ u as paths, one row for (path) at every witness, (ind), the fibration types, and canonicity at closed c : a ≡ b (S101; argued, checked).
+- [canonicity-without-marks-assembled.md](canonicity-without-marks-assembled.md): the canonicity theorem for that kernel with every input and its status (S104; not proved, Lemma P is open).
 - [kernel-without-marks-rules.md](kernel-without-marks-rules.md): the draft of the spec change, now made: what each current rule becomes, fibration structures, (SLOT-coh), conservativity in both directions, and the surface (S101; unchecked).
 - [gaps-and-invertible-cells.md](gaps-and-invertible-cells.md): the square □_t from primitive formers only, and moving an invertible cell from one gap to another by (path) and (ind) (S101; argued, unchecked).
 - [kernel-sheet-without-marks.md](kernel-sheet-without-marks.md): the kernel sheet with and without marks, compared in size, and the points of the design that the sheet had to settle (S101).
@@ -149,7 +150,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
 - [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).
-- [generic-model-labels.md](generic-model-labels.md): (BREP-label) is not needed: the generic model's invertible cells at labels are derived with the witnesses `lift` and `data` (E33; unchecked).
+- [generic-model-labels.md](generic-model-labels.md): (BREP-label) is derived, not a rule: the generic model's invertible cells at labels come from the witnesses `lift` and `data` (E33; checked).
 - [kernel-shortcuts.md](kernel-shortcuts.md): the rules, judgments and evidence forms that the rest of the kernel already gives: which were removed, and what removes the others (E32).
 - [kernel-coverage.md](kernel-coverage.md): for every kernel rule, where its soundness, Theorem R case and canonicity row are proved, who has read them, and the gaps (E11, E31).
 - [rule-conditions.toml](rule-conditions.toml): for every kernel rule, the conditions of its soundness proof, each with the words of the rule that state it. Checked by `tools/check_rule_conditions.py`.

@@ -6,7 +6,7 @@
    pure-CaTT certificate checker is the certificate checker of the core, and no
    mark table is read. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Syntax Pasting PastingCheck GraySupport TypingWith DerivedWithBase Pure DagTable DagIndexed DagSchedule DagGray.
+From CaTTExp Require Syntax Pasting PastingCheck GraySupport TypingWith DerivedWithBase CaTTExp.Pure DagTable DagIndexed DagSchedule DagGray.
 Module Old := CaTTExp.Syntax.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Side.
 
@@ -90,10 +90,10 @@ Hypothesis T_coherence : forall D A t u, coherence_case K T D A t u = gray_coher
 Hypothesis T_operation : forall D A t u, operation_case K T D A t u = gray_operation D A t u.
 
 Local Notation side := (GraySupport.gray_side (K:=Empty_set)).
-Local Notation wf_ctx := (TypingWith.wf_ctx Pure.pure side).
-Local Notation wf_ty := (TypingWith.wf_ty Pure.pure side).
-Local Notation wf_tm := (TypingWith.wf_tm Pure.pure side).
-Local Notation wf_sub := (TypingWith.wf_sub Pure.pure side).
+Local Notation wf_ctx := (TypingWith.wf_ctx CaTTExp.Pure.pure side).
+Local Notation wf_ty := (TypingWith.wf_ty CaTTExp.Pure.pure side).
+Local Notation wf_tm := (TypingWith.wf_tm CaTTExp.Pure.pure side).
+Local Notation wf_sub := (TypingWith.wf_sub CaTTExp.Pure.pure side).
 
 (* The context of a term is carried first, and given to the rest. *)
 Fixpoint carry_ctx G (d : wf_ctx G) {struct d} : ok_ctx K T (lift_ctx G)
@@ -109,7 +109,7 @@ Proof.
     + pose proof (carry_tm _ _ _ dt cG) as ct.
       apply (ok_arr K T); [exact (proj2 (proj1 lift_pure A))|exact (Core.Subst.typed_type K T _ _ _ cG ct)|exact ct|exact (carry_tm _ _ _ du cG)].
   - intros cG. destruct d as [G i A dG found|G D A t u s pD dD dA sd ds|G k _ _].
-    + apply (ok_var K T). rewrite lift_lookup. change (TypingWith.constants Pure.pure) with Empty_set in found. now rewrite found.
+    + apply (ok_var K T). rewrite lift_lookup. change (TypingWith.constants CaTTExp.Pure.pure) with Empty_set in found. now rewrite found.
     + rewrite (proj1 lift_subst). cbn [lift_ty lift_tm].
       pose proof (carry_ctx _ dD) as cD.
       apply (ok_coh K T); [| | | |exact cD|exact (carry_ty _ _ dA cD)|exact (carry_sub _ _ _ ds cG)].

@@ -128,11 +128,11 @@ Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
             | Some (G, g, prem, C) =>
                 if Nat.eqb i 0 then
                   let sx := d_ctx E0 [] (d_ctx D [] d_nil) in
-                  let L := place q E G g (lift_sub_d first q sx E n0) in let C1 := subst_ty C L in
+                  let L := place E G g (lift_sub_d first q sx E n0) in let C1 := subst_ty C L in
                   match s_kind b with
-                  | s_unit => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g (ucx_d first q sx E n0)) C1) C)
-                  | _ => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g E) C1)
-                                 (eqv C1 (former (st (mk_st s_unit first q 0)) ix (sub_extend L (var (len G + (n - q))))) (var (len G + (n - q)))))
+                  | s_unit => Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g (ucx_d first q sx E n0)) C1) C)
+                  | _ => Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g E) C1)
+                                 (eqv C1 (former (st (mk_st s_unit first q 0)) ix (sub_extend L (var (len G + (n - sub_len g))))) (var (len G + (n - sub_len g)))))
                   end
                 else None
             | None => None end

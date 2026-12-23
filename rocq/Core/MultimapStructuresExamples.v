@@ -114,6 +114,45 @@ Definition Eco := ctx [star; arr star (var 0) (lst [0; 0])].
 Example list_target_refused : checks empty (hd s_form 0 0 Eco sub_empty) star = false /\ checks empty (hl s_form 0 0 Eco sub_empty) star = false.
 Proof. split; vm_compute; reflexivity. Qed.
 
+(* ---- Formers applied to carriers (spec/kernel-summary.md §6, F ::= μΔ′ | ∀Δ′) ----
+   A last entry c : X → X ⊗ V, whose target is the tensor former at the carrier X in its open
+   place U and the parameter V in the other: ν(X; c : X → X ⊗ V) over V *)
+Definition tenAt (u v : Tm K) : Tm K := hd s_form 2 2 Eten (subs [u; v]).
+Definition Ecoal := ctx [star; star; arr star (var 1) (tenAt (var 1) (var 0))].
+Definition Coal := hl s_form 1 1 Ecoal (ids 1).
+Example coal_formed : checks (ctx [star]) Coal star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example coal_c_typed : checks (ctx [star]) (hl s_gen 1 2 Ecoal (ids 1)) (arr star Coal (tenAt Coal (var 0))) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* at σ : X → X ⊗ V (context V, X, σ): [σ] : X → ν *)
+Example coal_lift_typed : checks Ecoal (hl s_lift 1 1 Ecoal (ids 3)) (arr star (var 1) Coal) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example coal_cell : match st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell false 1 2) (d_ctx Ecoal [] d_nil) with
+  | Some r => checks (arity r) (usual_lift_cell m_st m_rule bare_same Kernel.multimap false 1 2 (d_ctx Ecoal [] d_nil)) (result r)
+  | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The context of morphisms σ → τ is well formed: h_X : X → B and h_c, whose type is built
+   with (nat) at C := (X ▸ B ⊗ V) (comp_ty), so T(h) = 1⟨h⟩ is not a new rule *)
+Example coal_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ecoal 3) (unit_ star (var 0)) (arr star (var 0) (var 0)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* both places of the tensor are open: ν(X; c : X → X ⊗ X) *)
+Example comonoid_formed : checks empty (hl s_form 0 0 (ctx [star; arr star (var 0) (tenAt (var 0) (var 0))]) sub_empty) star = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Refused: the former at a parameter that is not open (I of ν(X; m : (X, I ▸ X)) is in a
+   source of a last entry, so Act is contravariant in it); such a target in a first
+   signature; the former as a source, first or last (S(h) at it is not built); and a second
+   level: Ecoal, whose target is itself a former applied to a carrier, is not read as a
+   nested signature (its parameter V, inside that target, is not open either) *)
+Example open_wrong_polarity : checks empty (hl s_form 0 0 (ctx [star; arr star (var 0) (hl s_form 1 1 Eact (subs [var 0]))]) sub_empty) star = false.
+Proof. vm_compute. reflexivity. Qed.
+Example open_target_first_refused : checks (ctx [star]) (hd s_form 1 1 Ecoal (ids 1)) star = false.
+Proof. vm_compute. reflexivity. Qed.
+Example open_source_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (tenAt (var 1) (var 0)) (var 1)]) (ids 1)) star = false /\
+  checks (ctx [star]) (hd s_form 1 1 (ctx [star; star; arr star (tenAt (var 1) (var 0)) (var 1)]) (ids 1)) star = false.
+Proof. split; vm_compute; reflexivity. Qed.
+Example open_two_levels_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (var 1) (hl s_form 1 1 Ecoal (subs [var 1]))]) (ids 1)) star = false.
+Proof. vm_compute. reflexivity. Qed.
+
 (* ---- ⟦D¹⟧ := μ(X; a, b : ( ▸ X); f : a → b) ---- *)
 Definition nil_ := lst [].
 Definition ED1 := ctx [star; mh [] 0; mh [] 0; arr (mh [] 0) (var 1) (var 2)].

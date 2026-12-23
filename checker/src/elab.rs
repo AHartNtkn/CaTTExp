@@ -1177,15 +1177,15 @@ impl Elab {
                 return Ok(t);
             }
             // sheet §6 (lift): liftS(Δ; σ⃗; e) is [σ] at entry e (lift is FULL-lift until item 5)
-            // sheet §6 (arrow), j = 0: arr(p, q, r) is [p, q, r]; arr0, arr1, arri its cells
-            "arr" | "arr0" | "arr1" | "arri" => {
+            // sheet §6 (arrow), j = 0: dlift(p, q, r) is [p, q, r]; dlift0, dlift1, dlifti its cells
+            "dlift" | "dlift0" | "dlift1" | "dlifti" => {
                 let xs: Vec<Expr> = g.iter().flatten().cloned().collect();
                 if xs.len() != 3 {
                     return Err(format!("{}(p, q, r)", n));
                 }
                 let a = self.exprs(&xs)?;
                 let bi = self.ck.interval()?;
-                let k = match n { "arr" => SgK::ArrL, "arr0" => SgK::ArrK0, "arr1" => SgK::ArrK1, _ => SgK::ArrKi };
+                let k = match n { "dlift" => SgK::ArrL, "dlift0" => SgK::ArrK0, "dlift1" => SgK::ArrK1, _ => SgK::ArrKi };
                 let t = self.ck.st.tm(Tm::Sg(k, bi, a));
                 self.ck.infer(t)?;
                 return Ok(t);

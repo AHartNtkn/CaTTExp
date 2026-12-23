@@ -9,11 +9,34 @@ Import ListNotations.
 Section Cells.
 Context {K : Type}.
 
+(* A map whose cells stand in a middle gap (code g ≥ 2) has a list of inputs
+   ⟪S₁ … S_m⟫ as its source: [middle_source] reads it, as the list's head and
+   entries. In the generic type the entries are variables, and the head stays. *)
+Definition middle_pair (B : Ty K) (t : Tm K) : option (K * Sub K) :=
+  match B, t with star, former k d_nil s => Some (k, s) | _, _ => None end.
+Notation middle_source B t g := (match g with 0 | 1 => None | S (S _) => middle_pair B t end) (only parsing).
+Lemma middle_low (B : Ty K) (t : Tm K) g : Nat.leb g 1 = true -> middle_source B t g = None.
+Proof. intros l. destruct g as [|[|g]]; [reflexivity|reflexivity|discriminate]. Qed.
+Lemma middle_var (B : Ty K) i g : middle_source B (var i) g = None.
+Proof. destruct g as [|[|g]]; [reflexivity|reflexivity|destruct B; reflexivity]. Qed.
+Lemma middle_some (B : Ty K) (t : Tm K) g (k : K) l : middle_source B t g = Some (k, l) -> B = star /\ t = former k d_nil l /\ Nat.leb 2 g = true.
+Proof. destruct g as [|[|g]]; try discriminate. unfold middle_pair. destruct B, t as [| |k' [] l']; try discriminate. now intros [= <- <-]. Qed.
+Lemma middle_at k l (u : Tm K) g : Nat.leb 2 g = true -> middle_source star (former k d_nil l) g = Some (k, l).
+Proof. destruct g as [|[|g]]; [discriminate|discriminate|reflexivity]. Qed.
+Lemma len_fold_stars m : len (fold_left extend (repeat (@star K) m) empty) = m.
+Proof.
+  enough (e : forall G, len (fold_left extend (repeat (@star K) m) G) = len G + m) by (rewrite e; reflexivity).
+  induction m as [|m IH]; intros G; cbn; [lia|]. rewrite IH. cbn. lia.
+Qed.
+Lemma sub_len_ids m : sub_len (@ids K m) = m. Proof. induction m; cbn; auto. Qed.
 (* The generic type of A's shape, over its generic boundary, and A's boundary as a substitution *)
 Fixpoint sphere (A : Ty K) : Ctx K * Ty K * Sub K := match A with
   | star => (empty, star, sub_empty)
-  | arrg B t u g => let '(P, G, s) := sphere B in
-      (extend (extend P G) G, arrg G (var (len P)) (var (S (len P))) g, sub_extend (sub_extend s t) u)
+  | arrg B t u g => match middle_source B t g with
+      | Some (k, l) => let m := sub_len l in
+          (fold_left extend (repeat star (S m)) empty, arrg star (former k d_nil (ids m)) (var m) g, sub_extend l u)
+      | None => let '(P, G, s) := sphere B in
+      (extend (extend P G) G, arrg G (var (len P)) (var (S (len P))) g, sub_extend (sub_extend s t) u) end
   | eqv B t u => let '(P, G, s) := sphere B in
       (extend (extend P G) G, eqv G (var (len P)) (var (S (len P))), sub_extend (sub_extend s t) u) end.
 (* The generic type replaces the source of a map by a variable, so it has a type only
@@ -42,13 +65,19 @@ Definition generic A := snd (fst (sphere A)).
 Definition boundary A := snd (sphere A).
 Lemma last_generic A : last_gaps (generic A) = last_gaps A.
 Proof.
-  unfold generic. induction A as [|B IH t u g|B IH t u]; [reflexivity|..]; cbn [sphere last_gaps];
-    destruct (sphere B) as [[P G] r]; cbn [fst snd last_gaps] in *; now rewrite IH.
+  unfold generic. induction A as [|B IH t u g|B IH t u]; [reflexivity|..]; cbn [sphere last_gaps].
+  - destruct (middle_source B t g) as [[k l]|] eqn:ms.
+    + now apply middle_some in ms as (-> & -> & lg).
+    + destruct (sphere B) as [[P G] r]; cbn [fst snd last_gaps] in *; now rewrite IH.
+  - destruct (sphere B) as [[P G] r]; cbn [fst snd last_gaps] in *; now rewrite IH.
 Qed.
 Lemma low_generic A : low_gaps (generic A) = low_gaps A.
 Proof.
-  unfold generic. induction A as [|B IH t u g|B IH t u]; [reflexivity|..]; cbn [sphere low_gaps];
-    destruct (sphere B) as [[P G] r]; cbn [fst snd low_gaps] in *; now rewrite IH.
+  unfold generic. induction A as [|B IH t u g|B IH t u]; [reflexivity|..]; cbn [sphere low_gaps].
+  - destruct (middle_source B t g) as [[k l]|] eqn:ms.
+    + now apply middle_some in ms as (-> & -> & lg).
+    + destruct (sphere B) as [[P G] r]; cbn [fst snd low_gaps] in *; now rewrite IH.
+  - destruct (sphere B) as [[P G] r]; cbn [fst snd low_gaps] in *; now rewrite IH.
 Qed.
 
 (* Θ, b : B, c : a ≡ b *)
@@ -73,3 +102,4 @@ Definition data_sub A (a b t s s' l r : Tm K) : Sub K :=
 
 Definition is_star (A : Ty K) := match A with star => true | _ => false end.
 End Cells.
+Notation middle_source B t g := (match g with 0 | 1 => None | S (S _) => middle_pair B t end) (only parsing).

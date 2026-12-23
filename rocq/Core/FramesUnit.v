@@ -78,21 +78,23 @@ Proof.
   cbn [subst_ty]. fold P. f_equal. rewrite AU_subst. unfold model, E, q. cbn [len]. rewrite len_diff. cbn [extend_sub subst_tm]. rewrite Nat.add_0_r. fold up. fold q. rewrite low_g.
   unfold AUg. f_equal. unfold up. cbn [sub_lookup]. now rewrite lg, Nat.eqb_refl.
 Qed.
-Lemma lift_over : place q E G g (lift_sub structure first q sx E) = sub_extend (ids (S n)) (L up).
+Lemma lift_over : place E G g (lift_sub structure first q sx E) = sub_extend (ids (S n)) (L up).
 Proof.
-  rewrite lift_E. unfold place, E, q. cbn [len sub_len]. rewrite ids_len, len_diff. replace (S (S (len Γ)) - S (len Γ)) with 1 by lia. cbn [seq fold_left extend_sub]. rewrite Nat.add_0_r, Nat.add_1_r. fold up q.
+  rewrite lift_E. unfold place. rewrite lg. unfold E, q. cbn [len sub_len]. rewrite ids_len, len_diff. replace (S (S (len Γ)) - S (len Γ)) with 1 by lia. cbn [seq fold_left extend_sub]. rewrite Nat.add_0_r, Nat.add_1_r. fold up q.
   f_equal. rewrite sub_last by now rewrite ids_len. unfold L, at_head. cbn [subst_tm]. f_equal. replace (S q) with (sub_len up) by (unfold up; cbn; now rewrite lg).
   apply compose_ids.
 Qed.
 Definition C1 C : Ty H := subst_ty C (sub_extend (ids (S n)) (L up)).
+Lemma frame_fits : Nat.leb q (sub_len g) && Nat.leb (sub_len g) (len E) = true.
+Proof. rewrite lg. unfold E. cbn [len]. fold q. rewrite Nat.leb_refl. apply Nat.leb_le. lia. Qed.
 Lemma frame_row C : rows unit_ (frame_ix G g C) = Some (mk_row [is_ctx E; is_sub G g (Brep.take q E)] (extend (extend P AUg) (C1 C)) C).
-Proof. unfold unit_, frame_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed unit_parts structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. fold sx. now rewrite ucx_over, lift_over. Qed.
+Proof. unfold unit_, frame_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed unit_parts structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. rewrite frame_fits, lg. fold sx. now rewrite ucx_over, lift_over. Qed.
 End Over.
 Lemma take_E : Brep.take q E = Γ.
 Proof. unfold E. rewrite take_snoc by (unfold q; lia). now apply StructuresNatural.take_all. Qed.
 Lemma plain_row C : rows unit_ (plain_ix C) = Some (mk_row [is_ctx E] (extend (extend E (AU (ids q) (var q))) (subst_ty C (sub_extend (ids (S q)) (L (ids (S q)))))) C).
 Proof.
-  unfold unit_, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed unit_parts structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. fold sx. rewrite take_E.
+  unfold unit_, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed unit_parts structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. fold sx. rewrite take_E, ids_len.
   pose proof (ucx_over Γ (ids q) (ids_len q)) as a. pose proof (lift_over Γ (ids q) (ids_len q)) as b. fold q in a, b. now rewrite a, b.
 Qed.
 Lemma U_ok D s : ok_ctx Γ -> ok_sub D s Γ -> ok_tm D (U s) star.
@@ -177,15 +179,10 @@ Proof. intros w wD d x dh. apply unit_at_C0; auto. apply (refl_ok cell T globula
 Definition unframed G g C s X h p : Tm H :=
   if is_star C then p else J cell (P G) (AUg G g) (L (up G g)) C (sub_extend s X) p h (same_lift (compose g s) X h).
 (* The arguments of (unit) with a frame are s : G, a carrier X, the map h and p *)
-Theorem unit_frame_derived G g C D s A : ok_tm D (former unit_ (frame_ix G g C) s) A -> ok_ctx D ->
+Theorem unit_frame_derived G g C D s A : sub_len g = q -> ok_tm D (former unit_ (frame_ix G g C) s) A -> ok_ctx D ->
   { s0 & { X & { h & { p & ((s = sub_extend (sub_extend (sub_extend s0 X) h) p) * ok_tm D (unframed G g C s0 X h p) A)%type }}}}.
 Proof.
-  intros d wD. inversion d as [| |? ? ? r ? found all args]; subst. change (rows unit_ (frame_ix G g C) = Some r) in found.
-  assert (lg : sub_len g = q).
-  { pose proof found as f. unfold unit_, frame_ix in f. cbn [kernel_rows grpd_rows] in f. unfold st_rows in f. cbn [s_kind s_first s_q s_i framed unit_parts structure_sig] in f.
-    rewrite sig_E in f. cbn [framed Nat.eqb] in f. injection f as <-. cbn [mk_row given premises] in all.
-    inversion all as [|? ? _ all1]; subst. inversion all1 as [|? ? _ all2]; subst. inversion all2 as [|? ? h3 _]; subst. inversion h3 as [| | |? ? ? _ x]; subst.
-    pose proof (sub_length _ _ _ _ x) as l. change (sub_len g = len (Brep.take q E)) in l. now rewrite take_E in l. }
+  intros lg d wD. inversion d as [| |? ? ? r ? found all args]; subst. change (rows unit_ (frame_ix G g C) = Some r) in found.
   rewrite (frame_row G g lg C) in found. injection found as <-. cbn [mk_row given premises arity result] in *.
   inversion all as [|? ? h1 all1]; subst. inversion h1 as [|? ? wR dC| |]; subst. inversion all1 as [|? ? h2 all2]; subst. inversion h2 as [? wE| | |]; subst.
   inversion all2 as [|? ? h3 all3]; subst. inversion h3 as [| | |? ? ? wG dg]; subst. change (ok_sub G g (Brep.take q E)) in dg. rewrite take_E in dg.
@@ -224,7 +221,7 @@ Qed.
 Lemma plain_beta_row C : rows unitb (plain_ix C) = Some (mk_row [is_ctx E] (extend E (subst_ty C (sub_extend (ids (S q)) (L (ids (S q))))))
   (eqv (subst_ty C (sub_extend (ids (S q)) (L (ids (S q))))) (former unit_ (plain_ix C) (sub_extend (sub_extend (ids (S q)) (L (ids (S q)))) (var (S q)))) (var (S q)))).
 Proof.
-  unfold unitb, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed unit_parts structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. fold sx. rewrite take_E.
+  unfold unitb, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed unit_parts structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. fold sx. rewrite take_E, ids_len.
   pose proof (lift_over Γ (ids q) (ids_len q)) as b. fold q in b. rewrite b.
   replace (instantiate Γ q (ids q) E) with E.
   2: { unfold E. rewrite instantiate_snoc by (unfold q; lia). rewrite instantiate_nothing by (unfold q; lia). reflexivity. }

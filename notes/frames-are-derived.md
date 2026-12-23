@@ -4,6 +4,8 @@
 
 On the sheet (`spec/kernel-summary.md` §6), the type C of (nat) and (unit) is over any Γ, stable under substitution. So for a signature Δ over Γ and a map g : G → Γ, C may be over G, σ, τ, h and use entries of G that Δ does not mention. In Rocq this is a *frame* (`framed` in `rocq/Core/Structures.v`). The heads stay those of Δ over Γ, and only C sees G.
 
+*Scope (2026-12-23).* On the sheet Γ is any context, σ is given over it, and C is over Γ, σ, τ, h. So a parameter in C may also depend on σ (in (unit), on τ), for example the p of "p⟨h⟩ ≡ p if the target of p is over Γ, σ". That is a frame g : G → (Γ, σ), or to an initial part of σ, and Rocq has had it since the same day (`framed`, `rocq/Core/ConstantTargets.v`). This note, and its check in Rocq, are only about frames over Γ. For (unit), §2 does not use that G is over Γ, so it should apply as it stands; that is not read or checked. For (nat) with a frame over σ, the argument of §1 does not apply, because Δ[g] is a signature over G only if G does not contain σ. Whether such a term has one without a frame is open. It is not needed: the sheet's rule has these parameters.
+
 **Claim.** Each term of (nat) and (unit) with a frame has a frame-free term of the same type, and (nat-β) and (unit-β) hold for that term, up to ≡. This is about one term at a time. It is not shown that frames can be removed from a whole derivation, where a term with a frame also occurs inside the types of other terms (§4).
 
 Write Δ[g] for the signature over G with the same entries. (nat) and (unit) without a frame may be used at Δ over Γ and at Δ[g] over G.

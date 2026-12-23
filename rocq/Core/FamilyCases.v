@@ -111,11 +111,11 @@ Definition inj (O : Tm name) (i : nat) : map_ := mp O (Two O) (at_head n_st s_ge
 Definition copair (f0 f1 : map_) : map_ := mp (Two (dom f0)) (cod_ f0) (at_head n_st s_lift true 1 1 (sig_ix two_sig) (list_sub [dom f0; cod_ f0; tm f0; tm f1])).
 Definition copair_at (f0 f1 : map_) i : eq_ := let f := if Nat.eqb i 0 then f0 else f1 in
   eqn (dom f0) (cod_ f0) (tm (cmp (inj (dom f0) i) (copair f0 f1))) (tm f)
-    (usual_lift_cell_at n_st n_cell Kernel.bare_same true 1 (2 + i) (sig_ix two_sig) (list_sub [dom f0; cod_ f0; tm f0; tm f1])).
+    (usual_lift_cell_at n_st n_cell Kernel.bare_same Kernel.multimap true 1 (2 + i) (sig_ix two_sig) (list_sub [dom f0; cod_ f0; tm f0; tm f1])).
 (* The component at the point i of h : O ⊔ O → X, from ι_i ; h ≡ t_i *)
 Definition mkp (h : map_) (O : Tm name) (i : nat) (t : list (Tm name)) (hs : list (Tm name)) (a : eq_) : Tm name :=
   let E0 := Brep.take (2 + i) two_sig in let X := Two O in let pts := firstn i [tm (inj O 0)] in
-  let ones := one1 X :: firstn i [subst_tm (one_at n_st n_cell Kernel.bare_same 1 two_sig 2) (list_sub [O; X; tm (inj O 0)])] in
+  let ones := one1 X :: firstn i [subst_tm (one_at n_st n_cell Kernel.bare_same Kernel.multimap 1 two_sig 2) (list_sub [O; X; tm (inj O 0)])] in
   let sg := [O; X] ++ pts in let ta := cod_ h :: firstn i t in
   let c := eqn O (cod_ h) (along n_st 1 E0 (into_tau 1 E0 (v 0) 1) sg ta (tm h :: hs) (tm (inj O i))) (tm (cmp (inj O i) h))
     (carried n_st n_cell 1 E0 (v 0) 1 sg ta (tm h :: hs) (tm (inj O i)) ones) in

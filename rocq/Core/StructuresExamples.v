@@ -33,7 +33,7 @@ Definition cix (E : Ctx name) C : Data name := d_ctx E [] (d_ty C d_nil).
 Definition lc first q i : name := n_st (mk_st s_lift_cell first q i).
 Definition nat_ q : name := n_st (mk_st s_nat true q 0).
 Definition natb q : name := n_st (mk_st s_nat_beta true q 0).
-Definition ncx := ncx (K := name) n_st n_cell bare_same.
+Definition ncx := ncx (K := name) n_st n_cell bare_same Kernel.multimap.
 Definition nat_head := nat_head (K := name) n_st n_cell bare_same.
 Definition swap (A : Ty name) : Ty name := match A with eqv B t u => eqv B u t | A => A end.
 Definition swapped (k : name) (ix : Data name) (G : Ctx name) : Prop :=
@@ -68,7 +68,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* (unit): the lift at the universal structure is the identity, as (unit) at
    C := ([τ]_X ≡ h_X) with p := refl, at h := 1_υ *)
 Definition gens := subs [var 0; U; zero; succ].
-Definition uunit := usual_unit (K := name) n_st n_cell bare_same.
+Definition uunit := usual_unit (K := name) n_st n_cell bare_same Kernel.multimap.
 Example unit_typed : checks P1 (uunit true 1 1 (sig Enat))
   (eqv (arr star U U) (hd s_lift true 1 1 Enat gens) (one U)) = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -284,9 +284,50 @@ Example mixed_globe_refused : rows (n_st (mk_st s_form false 1 1)) (d_ctx Em3 []
 Proof. vm_compute. reflexivity. Qed.
 Example mixed_globe_no_context : ctx_ok Em3 = false.
 Proof. vm_compute. reflexivity. Qed.
-Example no_whiskL3_mixed : match whiskL3 (K := name) n_cell false true (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) with
+Example no_whiskN_mixed : match whiskN (K := name) n_cell [false; true] (var 0) (var 1) (var 2) (var 3) [(var 4, var 5); (var 6, var 7)] (var 8) with
   | coh _ _ _ => True | _ => False end.
 Proof. vm_compute. exact I. Qed.
+(* Cells of dimension 4 and 5 (S133). First the globe of dimension 4 in X over P, then of
+   dimension 5: every level is a pair of cells of the level below, and the last cell *)
+Definition r3 := arr r2 (var 4) (var 5).
+Definition r4 := arr r3 (var 6) (var 7).
+Definition E4 := ctx [star; star; ar 0 1; ar 0 1; r2; r2; r3; r3; r4].
+Example globe4_formed : at_row (n_st (mk_st s_form true 1 1)) (d_ctx E4 [] d_nil) P1 (ids 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe4_gen_top : at_row (n_st (mk_st s_gen true 1 8)) (d_ctx E4 [] d_nil) P1 (ids 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe4_lift_top : at_row (n_st (mk_st s_lift_cell true 1 8)) (d_ctx E4 [] d_nil) E4 (ids 9) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe4_context : ctx_ok (ncx 1 E4 9) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe4_nat_beta_top : at_arity (natb 1) (nat_head 1 E4 8 r4) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition r5 := arr r4 (var 8) (var 9).
+Definition E5 := ctx [star; star; ar 0 1; ar 0 1; r2; r2; r3; r3; r4; r4; r5].
+Example globe5_lift_top : at_row (n_st (mk_st s_lift_cell true 1 10)) (d_ctx E5 [] d_nil) E5 (ids 11) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example globe5_nat_beta_top : at_arity (natb 1) (nat_head 1 E5 10 r5) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The shape of a truncation: directed up to dimension 3, and any two parallel cells of
+   dimension 3 are equal, a cell of type ≡ at dimension 4 *)
+Definition Et4 := ctx [star; star; ar 0 1; ar 0 1; r2; r2; r3; r3; eqv r3 (var 6) (var 7)].
+Example trunc4_formed : at_row (n_st (mk_st s_form true 1 1)) (d_ctx Et4 [] d_nil) P1 (ids 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example trunc4_lift_top : at_row (n_st (mk_st s_lift_cell true 1 8)) (d_ctx Et4 [] d_nil) Et4 (ids 9) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example trunc4_nat_beta_top : at_arity (natb 1) (nat_head 1 Et4 8 (eqv r3 (var 6) (var 7))) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Last, all of type ≡ at dimension 4 *)
+Definition p3 := eqv p2 (var 4) (var 5).
+Definition Ep4 := ctx [star; star; ar 1 0; ar 1 0; p2; p2; p3; p3; eqv p3 (var 6) (var 7)].
+Example pglobe4_formed : at_row (n_st (mk_st s_form false 1 1)) (d_ctx Ep4 [] d_nil) P1 (ids 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example pglobe4_lift_top : at_row (n_st (mk_st s_lift_cell false 1 8)) (d_ctx Ep4 [] d_nil) Ep4 (ids 9) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* → above ≡ is still refused at dimension 4 *)
+Definition Em4 := ctx [star; star; ar 0 1; ar 0 1; r2; r2; eqv r2 (var 4) (var 5); eqv r2 (var 4) (var 5); arr (eqv r2 (var 4) (var 5)) (var 6) (var 7)].
+Example mixed_globe4_refused : rows (n_st (mk_st s_form true 1 1)) (d_ctx Em4 [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
 (* An end of G that is not an entry: G : r ⇛ 1_a with r : a ⇒ a *)
 Definition Eid := ctx [star; star; ar 0 1; arr (ar 0 1) (var 2) (var 2); arr (arr (ar 0 1) (var 2) (var 2)) (var 3) (unit_ (ar 0 1) (var 2))].
 Example identity_end_G : at_row (lc true 1 4) (sig Eid) Eid (ids 5) = true.
@@ -307,7 +348,7 @@ Proof. vm_compute. reflexivity. Qed.
    (W, t, e, m : t ; u → e, k : (t ; v) ; p → e ; p, r : m ▹ p ≡ ((t ◃ a) ▹ p) ; k) *)
 Definition Q : Ctx name := FibData.cocart_sig (K := name).
 Definition rQ : Ty name := match lookup Q 12 with Some A => A | None => star end.
-Example Q_signature : signature n_st bare_same false 7 Q = true.
+Example Q_signature : signature n_st bare_same Kernel.multimap false 7 Q = true.
 Proof. vm_compute. reflexivity. Qed.
 Example Q_context : ctx_ok (ncx 7 Q 13) = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -324,7 +365,7 @@ Definition Ed := ctx [star; star; ar 0 1; ar 1 1; star; ar 4 1; ar 0 4; ar 1 4; 
 Definition one1 := one (var 1).
 Definition base_d := subs [var 0; var 1; var 2; var 3; var 1; one1; var 2; var 3; var 3].
 Definition dix := d_ctx Ed [] (d_sub base_d d_nil).
-Definition Ebd := based n_st n_cell bare_same 4 Ed base_d.
+Definition Ebd := based n_st n_cell bare_same Kernel.multimap 4 Ed base_d.
 Example disks_formed : at_row (n_st (mk_st s_form true 4 4)) dix Gd (ids 4) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example disks_gen_s : at_row (n_st (mk_st s_gen true 4 7)) dix Gd (ids 4) = true.
@@ -366,7 +407,7 @@ Definition Edc := ctx [star; star; ar 0 1; ar 1 1; star; ar 4 1; ar 0 4; ar 1 4;
                        arr (ar 4 4) (comp (var 4) (var 1) (var 5) (var 4) (var 7)) (comp (var 4) (var 1) (var 5) (var 4) (var 8))].
 Definition base_dc := subs [var 0; var 1; var 2; var 3; var 1; one1; var 2; var 3; var 3; unit_ (ar 1 1) one_suc].
 Definition dcix := d_ctx Edc [] (d_sub base_dc d_nil).
-Definition Ebdc := based n_st n_cell bare_same 4 Edc base_dc.
+Definition Ebdc := based n_st n_cell bare_same Kernel.multimap 4 Edc base_dc.
 Example disks_c_formed : at_row (n_st (mk_st s_form true 4 4)) dcix Gd (ids 4) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example disks_c_lift_cell_c : at_row (n_st (mk_st s_lift_cell true 4 9)) dcix Ebdc (ids (len Ebdc)) = true.
@@ -374,7 +415,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* The cell of (lift) at the last entry takes minutes: Core/StructuresSlowExamples.v *)
 
 (* The cells of (lift) in their usual form, derived by determination *)
-Definition usual first q i ix := usual_lift_cell (K := name) n_st n_cell bare_same first q i ix.
+Definition usual first q i ix := usual_lift_cell (K := name) n_st n_cell bare_same Kernel.multimap first q i ix.
 Example usual_zero : checks Enat (usual true 1 2 (sig Enat))
   (eqv (arr star (var 0) (var 1)) (comp (var 0) U zero (var 1) lift) (var 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -394,7 +435,7 @@ Example unit_beta_row : at_arity (n_st (mk_st s_unit_beta true 1 0)) uix = true.
 Proof. vm_compute. reflexivity. Qed.
 (* at an entry: [τ]_s⦃h⦄ ≡ h_s, from C := ([τ]_s moved) — here the cell type at s, whose
    two ends are h_s's and which (unit) inhabits from the lift cell *)
-Definition Cs : Ty name := match lookup (ucx (K := name) n_st n_cell bare_same true 1 (sig Enat) Enat) 6 with Some A => A | None => star end.
+Definition Cs : Ty name := match lookup (ucx (K := name) n_st n_cell bare_same Kernel.multimap true 1 (sig Enat) Enat) 6 with Some A => A | None => star end.
 Example unit_at_s : at_arity (n_st (mk_st s_unit true 1 0)) (d_ctx Enat [] (d_ty Cs d_nil)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* last: A × B, C := h_X ≡ [τ]_X *)

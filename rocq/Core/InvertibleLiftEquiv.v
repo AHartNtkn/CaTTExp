@@ -50,7 +50,7 @@ Definition PL1 : Ctx name := instantiate Par1 3 (list_sub gL1) out_sig.
 Definition cb2 := let Psi w := to_L1 [v 5; v 6; v 7; w] in let H := hom (v 5) L_ in
   ind n_cell PL1 (arr (hom (v 5) (v 0)) tg5 (v 7)) (v 8) (eqv H (Psi (v 8)) (Psi (v 9))) false
     (list_sub (map v (seq 0 9) ++ [nt (chi_e gen4) 3; jm am; refl_ n_cell H (Psi (v 8))])).
-Definition chi_back := join n_cell L_ L_ (comp L_ Ro_ chi_ L_ back_) (to_L1 (back_e (chi_e L1_all))) (to_L1 L1_all) (unit_ star L_) cb1 (at5 L1_all cb2) (last_unit n_st n_cell Kernel.bare_same 3 out_sig gL1).
+Definition chi_back := join n_cell L_ L_ (comp L_ Ro_ chi_ L_ back_) (to_L1 (back_e (chi_e L1_all))) (to_L1 L1_all) (unit_ star L_) cb1 (at5 L1_all cb2) (last_unit n_st n_cell Kernel.bare_same Kernel.multimap 3 out_sig gL1).
 
 (* back ; χ ≡ [t, e, (t ◃ 1) ; m, m ▹ p, –] *)
 Definition bc1 := natural n_st n_cell 3 out_sig Par1 (list_sub gL1) Ro_ (fun l => to_R1 (chi_e l)) (back_e R1_all) L1_all (last_lifts n_st 3 out_sig gL1 (back_e R1_all)).
@@ -92,7 +92,7 @@ Definition bc4 := ind n_cell PL1 Bm (v 8) (eqv H1 (Ps (v 8) r_2) (Ps (v 9) (Rk (
 Definition bc5 := chg_r m1 r_3 r_4 (rho2 am).
 Definition tr (x y z q r : Tm name) := trans_eq n_cell (v 5) Ro_ x y z q r.
 Definition bc6 := tr (to_R1 gen6) (Ps (v 8) r_1) (Ps m1 r_4) bc2 (tr (Ps (v 8) r_1) (Ps (v 8) r_2) (Ps m1 r_4) bc3 (tr (Ps (v 8) r_2) (Ps m1 r_3) (Ps m1 r_4) bc4 bc5)).
-Definition back_chi := join n_cell Ro_ Ro_ (comp Ro_ L_ back_ Ro_ chi_) (to_R1 (chi_e (back_e R1_all))) (to_R1 R1_all) (unit_ star Ro_) bc1 (at5 R1_all bc6) (last_unit n_st n_cell Kernel.bare_same 7 cocart_sig gR1).
+Definition back_chi := join n_cell Ro_ Ro_ (comp Ro_ L_ back_ Ro_ chi_) (to_R1 (chi_e (back_e R1_all))) (to_R1 R1_all) (unit_ star Ro_) bc1 (at5 R1_all bc6) (last_unit n_st n_cell Kernel.bare_same Kernel.multimap 7 cocart_sig gR1).
 Local Ltac computed := apply ck_tm; vm_cast_no_check (eq_refl true).
 Definition inv_l := inverse_of n_cell L_ Ro_ chi_ back_ back_chi chi_back.
 Definition inv_a := inverse_arrow n_cell L_ Ro_ chi_ back_ back_chi chi_back.

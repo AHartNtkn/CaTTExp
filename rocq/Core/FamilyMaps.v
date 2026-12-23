@@ -39,7 +39,7 @@ Definition is_into (h : map_) (X Y a b c : Tm name) (ua ub : eq_) : eq_ :=
   let ka := legc sg h 6 (ty_at 6) X [tm h] [L_] ua in let kb := legc sg h 7 (ty_at 7) Y [tm h; ka] [L_; leg 6] ub in
   (* `comp_ty` reads the parameters as the first five variables *)
   let gen i := at_head n_st (if Nat.eqb i 5 then s_form else s_gen) false 5 i (sig_ix E0) (list_sub (Row 0 5)) in let hc k := v (k + 4) in
-  let kc := match subst_ty (comp_ty n_st n_cell Kernel.bare_same 5 E0 8 (ty_at 8) (ids 9) (list_sub (Row 0 5 ++ map gen [5; 6; 7; 8])) hc hc) (list_sub (g ++ sg ++ [tm h; ka; kb])) with
+  let kc := match subst_ty (comp_ty n_st n_cell Kernel.bare_same Kernel.multimap 5 E0 8 (ty_at 8) (ids 9) (list_sub (Row 0 5 ++ map gen [5; 6; 7; 8])) hc hc) (list_sub (g ++ sg ++ [tm h; ka; kb])) with
     | eqv (eqv _ s t) x y | eqv (arr _ s t) x y => join_last V s t x y | _ => v 0 end in
   eqn V L_ (tm h) (tm l) (former (n_st (mk_st s_unit false 5 0)) (d_ctx E0 [] (d_ty into_C d_nil)) (list_sub (g ++ sg ++ [tm h; ka; kb; kc; refl_ n_cell (hom V L_) (tm l)]))).
 (* so maps into L are equal if their two legs are *)
@@ -82,7 +82,7 @@ Definition lift_leg (arrow : bool) a (f g : map_) (second : bool) : eq_ (K := na
   let k := if second then g else f in let lg := if second then cd_ a else pr_ a in
   eqn (dom f) (cod_ k) (tm (cmp (lift_ arrow a f g) lg)) (tm k)
     (pf (turn (eqn (dom f) (cod_ k) (tm k) (tm (cmp (lift_ arrow a f g) lg))
-      (usual_lift_cell_at n_st n_cell Kernel.bare_same false 5 (if second then 7 else 6) (sig_ix E0) (list_sub (sl a ++ [dom f; tm f; tm g; c])))))).
+      (usual_lift_cell_at n_st n_cell Kernel.bare_same Kernel.multimap false 5 (if second then 7 else 6) (sig_ix E0) (list_sub (sl a ++ [dom f; tm f; tm g; c])))))).
 End Objects.
 Definition legs_by (legs : eq_) a (h h' : map_) (ua ub : eq_) : eq_ :=
   eqn (dom h) (cod_ h) (tm h) (tm h') (subst_tm (pf legs) (list_sub [sE a; sp a; sD a; sx a; dom h; tm h; tm h'; pf ua; pf ub])).

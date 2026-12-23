@@ -17,7 +17,9 @@
    one vertex in a chain ([cell_case_free]): the cells are permuted too, and
    the chain is found the same way because Core/PlanarTree.v's cell_case now
    refuses a node that is the source of two cells (before, [find] picked one of
-   them by the order of the cells).
+   them by the order of the cells). Its check that no node is the target of two
+   cells (which makes the case its own dual, Core/ContractDualPlanarCases.v) is
+   kept the same way ([uniqt_free]).
 
    Not here: that the reordering of Γ₀ the rule does (by keep, with the variables
    renamed) gives the hypotheses of these theorems (the objects, nodes and cells
@@ -478,6 +480,12 @@ Proof.
   intros p. unfold uniq. rewrite (forallb_perm _ _ _ p), forallb_map_. apply forallb_ext. intros [i [a b]]. cbn.
   rewrite (count_perm (f a) (srcs cs') (srcs (map mapc cs)) (Permutation_map _ p)), srcs_map. now rewrite count_map.
 Qed.
+Definition uniqt (cs : list (nat * (nat * nat))) := forallb (fun '(_, (_, b)) => Nat.leb (count b (tgts cs)) 1) cs.
+Lemma uniqt_free cs cs' : Permutation cs' (map mapc cs) -> uniqt cs' = uniqt cs.
+Proof.
+  intros p. unfold uniqt. rewrite (forallb_perm _ _ _ p), forallb_map_. apply forallb_ext. intros [i [a b]]. cbn.
+  rewrite (count_perm (f b) (tgts cs') (tgts (map mapc cs)) (Permutation_map _ p)), tgts_map. now rewrite count_map.
+Qed.
 Lemma tl_map (l : list nat) : tl (map f l) = map f (tl l). Proof. now destruct l. Qed.
 Theorem cell_case_free B s t : Generic.cell_case rule_ same view_ G' (subst_ty B sg) (subst_tm s sg) (subst_tm t sg) = Generic.cell_case rule_ same view_ G B s t.
 Proof.
@@ -490,7 +498,11 @@ Proof.
   destruct st as [|[i [n0 b0]] [|e2 st]].
   - cbn in ps. apply Permutation_sym, Permutation_nil in ps. now subst.
   - cbn in ps. apply Permutation_sym, Permutation_length_1_inv in ps. subst st'. cbn [mapc].
-    change (forallb _ (c0' :: r')) with (uniq (c0' :: r')). change (forallb _ (c0 :: r)) with (uniq (c0 :: r)). rewrite uf, lc.
+    change (forallb (fun '(_, (a, _)) => Nat.leb (count a (map (fun '(_, (a', _)) => a') (c0' :: r'))) 1) (c0' :: r')) with (uniq (c0' :: r')).
+    change (forallb (fun '(_, (a, _)) => Nat.leb (count a (map (fun '(_, (a', _)) => a') (c0 :: r))) 1) (c0 :: r)) with (uniq (c0 :: r)).
+    change (forallb (fun '(_, (_, b)) => Nat.leb (count b (map (fun '(_, (_, b')) => b') (c0' :: r'))) 1) (c0' :: r')) with (uniqt (c0' :: r')).
+    change (forallb (fun '(_, (_, b)) => Nat.leb (count b (map (fun '(_, (_, b')) => b') (c0 :: r))) 1) (c0 :: r)) with (uniqt (c0 :: r)).
+    rewrite uf, lc, (uniqt_free _ _ pc).
     destruct (uniq (c0 :: r)) eqn:u; [|now rewrite !andb_false_r, !andb_false_l].
     rewrite (chain_free _ _ u pc), length_map, tl_map, removelast_map, !total_d_free, node_io_ren, !value_free.
     rewrite (Permutation_length po), (Permutation_length pn), !length_map, les. apply f_equal.

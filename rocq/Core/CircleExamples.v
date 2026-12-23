@@ -48,6 +48,6 @@ Proof. vm_compute. reflexivity. Qed.
 (* ℤ over a parameter: a point and a map s with a left and a right inverse *)
 Definition Z_sig : Ctx name := ctx_of [star; star; ob 0 1; ob 1 1; ob 1 1; ob 1 1;
   eqv (ob 1 1) (comp (v 1) (v 1) (v 4) (v 1) (v 3)) (unit_ star (v 1)); eqv (ob 1 1) (comp (v 1) (v 1) (v 3) (v 1) (v 5)) (unit_ star (v 1))].
-Example Z_accepted : closed_ok Z_sig = true /\ signature n_st Kernel.bare_same true 1 Z_sig = true.
+Example Z_accepted : closed_ok Z_sig = true /\ signature n_st Kernel.bare_same Kernel.multimap true 1 Z_sig = true.
 Proof. vm_compute. split; reflexivity. Qed.
 Print Assumptions circle_part.

@@ -7,7 +7,8 @@
    - at an index with no base, d_ctx E [] d_nil, the rows (form), (gen) and
      (lift) at the mapped index are the mapped rows ([r_rows], [dual_rows]),
      when (form) and (gen) at such indexes go to the formers at the mapped
-     index (nothing is assumed about the images elsewhere).
+     index and the list formers ⟪…⟫ of Core/Multimap.v go to themselves (nothing is
+     assumed about the images elsewhere).
    - so the premise [others] of Core/ContractDuality.v holds at those rows, with the
      formers at the dual index as images ([kernel_others_plain]).
    For any sound and reflexive test of equal heads ([same]), so for the kernel's
@@ -15,6 +16,8 @@
    (notes/extension-by-comma.md) among the sources: the map sends N ↓ X to X ↓ N where it
    reverses cells between maps ([ext_image]), which D does when it sends the former of
    N ↓ X to the former at the dual index ([D_ext_image], [ext_sig_dual]).
+   Operations with a list source ⟪…⟫ keep it, when the map sends the list formers of
+   Core/Multimap.v to themselves ([list_image], for D [mm_list_image]).
    Not here: the index with a base, d_ctx E [] (d_sub t d_nil), whose signature
    [based] is built with [comp_ty], whose D-image is not [comp_ty] at the
    dual entries (the obstacle of the note, §2), and the lift cell, (unit), (unit-β), (nat) and
@@ -27,13 +30,16 @@ Section Reversing.
 Context {K : Type} (m : @table_map K K) (st : st_name -> K).
 (* The table's test of equal heads, and what the map does to an extended carrier:
    N ↓ X goes to X ↓ N where the map reverses cells between maps *)
-Context (same : K -> K -> bool).
+Context (same : K -> K -> bool) (mm : Multimap.mm_name -> K).
 Hypothesis same_sound : forall a b, same a b = true -> a = b.
 Hypothesis same_refl : forall a, same a a = true.
 Hypothesis rev0 : reverse m 0 = false.
 Hypothesis ext_image : forall dir N P n X x, map_tm m (ext_head st dir N P n X x) =
   ext_head st (if reverse m 1 then negb dir else dir) (map_tm m N) (map_tm m P) (map_tm m n) (map_tm m X) (map_tm m x).
 Hypothesis coh_vars : forall D0 A0 D A s, incl (tm_vars (coh_image m D0 A0 D A s)) (sub_vars s).
+(* The list former ⟪…⟫ of an operation's list source goes to itself *)
+Hypothesis list_image : forall n s, sub_len s = S (S n) ->
+  map_tm m (former (mm (Multimap.mm_list n)) d_nil s) = former (mm (Multimap.mm_list n)) d_nil (map_sub m s).
 Implicit Types (E D : Ctx K) (t a c : Tm K) (A B C : Ty K) (s : Sub K).
 Local Notation mt := (map_tm m). Local Notation mT := (map_ty m). Local Notation mC := (map_ctx m). Local Notation mS := (map_sub m).
 
@@ -97,40 +103,153 @@ Proof.
       cbn [negb] in c. destruct (ext_args st same (former f ix r)) as [[[[[? ?] ?] [| |]] [| |]]|]; try discriminate. destruct (_ && _); discriminate.
 Qed.
 
+(* List sources ⟪T₁ … Tₙ⟫ *)
+Lemma r_sub_list s : sub_list (mS s) = map mt (sub_list s).
+Proof. induction s as [|s IH t]; [reflexivity|]. change (mS (sub_extend s t)) with (sub_extend (mS s) (mt t)). cbn [sub_list]. now rewrite IH, map_app. Qed.
+Lemma r_list_args t ts : list_args same mm t = Some ts -> list_args same mm (mt t) = Some (map mt ts).
+Proof.
+  destruct t as [|D A s|h ix s]; try discriminate. destruct ix; try discriminate. unfold list_args.
+  destruct (Nat.leb 2 (sub_len s)) eqn:l; [|discriminate]. destruct (same h _) eqn:e; [|discriminate]. cbn [andb].
+  apply same_sound in e as ->. intros [= <-]. apply Nat.leb_le in l.
+  rewrite (list_image (sub_len s - 2) s ltac:(lia)), map_sub_len, (proj2 (Nat.leb_le _ _) l), same_refl. cbn [andb]. now rewrite r_sub_list.
+Qed.
+Lemma r_all_parts q E ts ps : all_parts st same q E ts = Some ps -> all_parts st same q (mC E) (map mt ts) = Some ps.
+Proof.
+  revert ps. induction ts as [|t ts IH]; intros ps h; [exact h|]. cbn [all_parts map] in h |- *.
+  destruct (classify st same q E t) as [p|] eqn:c; [|discriminate]. rewrite (r_classify _ _ _ _ c).
+  destruct p; try discriminate; (destruct (all_parts st same q E ts) as [ps'|] eqn:a; [|discriminate]); injection h as <-; now rewrite (IH _ eq_refl).
+Qed.
+Lemma r_list_parts q E t ps : list_parts st same mm q E t = Some ps -> list_parts st same mm q (mC E) (mt t) = Some ps.
+Proof.
+  unfold list_parts. destruct (list_args same mm t) as [ts|] eqn:la; [|discriminate]. intros h. rewrite (r_list_args _ _ la). now apply r_all_parts.
+Qed.
+(* A list that uses the carriers is not classified (no comma object is a list), and its image
+   still uses them, since the entries that use them are carriers, which the map keeps *)
+Lemma sub_uses_list q s : sub_uses q s = existsb (uses_from q) (sub_list s).
+Proof. induction s as [|s IH t]; [reflexivity|]. cbn [sub_uses sub_list]. rewrite existsb_app, IH. cbn [existsb]. now rewrite orb_false_r. Qed.
+Lemma const_uses q E t : classify st same q E t = Some p_const -> uses_from q t = false.
+Proof.
+  unfold classify. destruct t as [j|D A r|h ix r].
+  - destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb_spec j q); [|discriminate]. intros _. cbn [uses_from]. now apply Nat.leb_gt.
+  - destruct (uses_from q _); [|reflexivity]. cbn [negb]. destruct (ext_args st same _) as [[[[[? ?] ?] [| |]] [| |]]|]; try discriminate. destruct (_ && _); discriminate.
+  - destruct (uses_from q _); [|reflexivity]. cbn [negb]. destruct (ext_args st same _) as [[[[[? ?] ?] [| |]] [| |]]|]; try discriminate. destruct (_ && _); discriminate.
+Qed.
+Lemma parts_var q E ts ps t : all_parts st same q E ts = Some ps -> In t ts -> uses_from q t = true -> exists k, t = var k.
+Proof.
+  revert ps. induction ts as [|t' ts IH]; intros ps h i u; [destruct i|]. cbn [all_parts] in h.
+  destruct (classify st same q E t') as [[k|k d|]|] eqn:c; try discriminate; destruct (all_parts st same q E ts) eqn:a; try discriminate.
+  - destruct i as [<-|i]; [exists k; exact (proj1 (classify_sort st same _ _ _ _ c))|exact (IH _ eq_refl i u)].
+  - destruct i as [<-|i]; [rewrite (const_uses _ _ _ c) in u; discriminate|exact (IH _ eq_refl i u)].
+Qed.
+Lemma r_classify_none q E t ps : list_parts st same mm q E t = Some ps -> classify st same q E t = None -> classify st same q (mC E) (mt t) = None.
+Proof.
+  unfold list_parts. destruct (list_args same mm t) as [ts|] eqn:la; [|discriminate]. intros ap c.
+  destruct t as [|D A s|hd ix s]; try discriminate. destruct ix; try discriminate. unfold list_args in la.
+  destruct (Nat.leb 2 (sub_len s)) eqn:l; [|discriminate]. destruct (same hd _) eqn:e; [|discriminate]. apply same_sound in e as ->. apply Nat.leb_le in l.
+  injection la as <-. rewrite (list_image (sub_len s - 2) s ltac:(lia)). unfold classify in c |- *.
+  destruct (uses_from q (former _ d_nil s)) eqn:u; [|discriminate]. cbn [uses_from] in u |- *. rewrite sub_uses_list in u |- *.
+  apply existsb_exists in u as [x [ix ux]]. destruct (parts_var _ _ _ _ _ ap ix ux) as [k ->].
+  assert (existsb (uses_from q) (sub_list (mS s)) = true) as ->; [|reflexivity].
+  apply existsb_exists. exists (var k). split; [|exact ux]. rewrite r_sub_list. change (var k) with (mt (var k)). now apply in_map.
+Qed.
+
 (* Shapes of entries: D keeps the shape and swaps the ends of cells of
    dimension ≥ 2 exactly where [reverse] says *)
 Definition swap_if (b : bool) (u v : Tm K) : Tm K * Tm K := if b then (v, u) else (u, v).
+(* Level i of a tower is a cell of dimension i + 1, whose ends D swaps when it reverses
+   that dimension *)
+Fixpoint r_levels (i : nat) (ds : list (bool * Tm K * Tm K)) : list (bool * Tm K * Tm K) := match ds with
+  | [] => [] | (d, u, v) :: ds => (let '(u', v') := swap_if (reverse m (S i)) (mt u) (mt v) in (d, u', v')) :: r_levels (S i) ds end.
 Definition r_cshape (sh : cshape) : cshape := match sh with
   | c_sort => c_sort | c_op Sr Tg => c_op (mt Sr) (mt Tg)
-  | c_cell d Sr Tg u v => let '(u', v') := swap_if (reverse m 1) (mt u) (mt v) in c_cell d (mt Sr) (mt Tg) u' v'
-  | c_cell3 d1 d2 Sr Tg u v r r' => let '(u', v') := swap_if (reverse m 1) (mt u) (mt v) in
-      let '(r1, r1') := swap_if (reverse m 2) (mt r) (mt r') in c_cell3 d1 d2 (mt Sr) (mt Tg) u' v' r1 r1' end.
+  | c_cells ds Sr Tg => c_cells (r_levels 0 ds) (mt Sr) (mt Tg) end.
+Lemma r_levels_app i ds x : r_levels i (ds ++ [x]) = r_levels i ds ++ r_levels (i + length ds) [x].
+Proof. revert i. induction ds as [|[[d u] v] ds IH]; intros i; cbn [app r_levels length]; [now rewrite Nat.add_0_r|]. rewrite IH. now replace (S i + length ds) with (i + S (length ds)) by lia. Qed.
+Lemma r_levels_dirs i ds : map (fun '(d, _, _) => d) (r_levels i ds) = map (fun '(d, _, _) => d) ds.
+Proof. revert i. induction ds as [|[[d u] v] ds IH]; intros i; cbn; [reflexivity|]. destruct (reverse m (S i)); cbn; now rewrite IH. Qed.
+Lemma Ty_eq_star (B : Ty K) : {B = star} + {B <> star}.
+Proof. destruct B; [now left|right; discriminate|right; discriminate]. Qed.
+Lemma tower_arr (B : Ty K) u v : B <> star -> tower (arr B u v) = option_map (fun '(ds, Sr, Tg) => (ds ++ [(true, u, v)], Sr, Tg)) (tower B).
+Proof. destruct B; [intros h; now contradiction h|reflexivity|reflexivity]. Qed.
+Lemma tower_eqv (B : Ty K) u v : tower (eqv B u v) = option_map (fun '(ds, Sr, Tg) => (ds ++ [(false, u, v)], Sr, Tg)) (tower B).
+Proof. reflexivity. Qed.
+Lemma tower_dim A ds Sr Tg : tower A = Some (ds, Sr, Tg) -> dim A = S (length ds).
+Proof.
+  revert ds Sr Tg. induction A as [|B IH u v|B IH u v]; intros ds Sr Tg h; [discriminate| |].
+  - destruct (Ty_eq_star B) as [->|nb]; [now injection h as <- _ _|]. rewrite (tower_arr _ _ _ nb) in h.
+    destruct (tower B) as [[[ds' S'] T']|]; [|discriminate]. injection h as <- _ _. cbn [dim]. rewrite (IH ds' S' T' eq_refl), length_app. cbn. lia.
+  - rewrite tower_eqv in h. destruct (tower B) as [[[ds' S'] T']|]; [|discriminate]. injection h as <- _ _. cbn [dim]. rewrite (IH ds' S' T' eq_refl), length_app. cbn. lia.
+Qed.
+Lemma m_not_star (B : Ty K) : B <> star -> mT B <> star.
+Proof. destruct B as [|B t u|B t u]; [intros h; now contradiction h| |]; intros _ e; cbn [map_ty] in e; unfold directed, directed_eqv in e; destruct (reverse m (dim B)); discriminate e. Qed.
+Lemma r_tower A ds Sr Tg : tower A = Some (ds, Sr, Tg) -> tower (mT A) = Some (r_levels 0 ds, mt Sr, mt Tg).
+Proof.
+  revert ds Sr Tg. induction A as [|B IH u v|B IH u v]; intros ds Sr Tg h; [discriminate| |].
+  - destruct (Ty_eq_star B) as [->|nb].
+    + injection h as <- <- <-. cbn [map_ty dim]. unfold directed. rewrite rev0. reflexivity.
+    + rewrite (tower_arr _ _ _ nb) in h. destruct (tower B) as [[[ds' S'] T']|] eqn:t; [|discriminate]. injection h as <- <- <-.
+      change (mT (arr B u v)) with (directed (reverse m (dim B)) (mT B) (mt u) (mt v)). rewrite (tower_dim _ _ _ _ t), r_levels_app, Nat.add_0_l. cbn [r_levels].
+      unfold directed. destruct (reverse m (S (length ds'))); cbn [swap_if]; rewrite (tower_arr _ _ _ (m_not_star _ nb)), (IH ds' S' T' eq_refl); reflexivity.
+  - rewrite tower_eqv in h. destruct (tower B) as [[[ds' S'] T']|] eqn:t; [|discriminate]. injection h as <- <- <-.
+    change (mT (eqv B u v)) with (directed_eqv (reverse m (dim B)) (mT B) (mt u) (mt v)). rewrite (tower_dim _ _ _ _ t), r_levels_app, Nat.add_0_l. cbn [r_levels].
+    unfold directed_eqv. destruct (reverse m (S (length ds'))); cbn [swap_if]; rewrite tower_eqv, (IH ds' S' T' eq_refl); reflexivity.
+Qed.
 Lemma r_cshape_of A sh : cshape_of A = Some sh -> cshape_of (mT A) = Some (r_cshape sh).
 Proof.
-  intros h. unfold cshape_of in h.
-  repeat match type of h with context [match ?X with _ => _ end] => is_var X; destruct X end; try discriminate h;
-  injection h as <-; cbn [map_ty dim r_cshape swap_if]; unfold directed, directed_eqv; rewrite ?rev0;
-  destruct (reverse m 1), (reverse m 2); reflexivity.
+  intros h. destruct (Ty_eq_star A) as [->|na]; [now injection h as <-|].
+  assert (gen : forall X, X <> star -> cshape_of X = match tower X with
+      | Some ([], Sr, Tg) => Some (c_op (K := K) Sr Tg)
+      | Some (ds, Sr, Tg) => if upright (map (fun '(d, _, _) => d) ds) then Some (c_cells (K := K) ds Sr Tg) else None
+      | None => None end) by (intros X nx; destruct X; [now destruct nx|reflexivity|reflexivity]).
+  rewrite (gen A na) in h. rewrite (gen _ (m_not_star _ na)).
+  destruct (tower A) as [[[ds Sr] Tg]|] eqn:t; [|discriminate]. rewrite (r_tower _ _ _ _ t).
+  destruct ds as [|x ds]; [now injection h as <-|]. destruct x as [[d a] b]. cbn [r_levels].
+  assert (rl : r_levels 0 ((d, a, b) :: ds) = (let '(u', v') := swap_if (reverse m 1) (mt a) (mt b) in (d, u', v')) :: r_levels 1 ds) by reflexivity.
+  destruct (swap_if (reverse m 1) (mt a) (mt b)) as [a' b'].
+  pose proof (r_levels_dirs 0 ((d, a, b) :: ds)) as dirs. rewrite rl in dirs. rewrite dirs.
+  destruct (upright _); [|discriminate]. injection h as <-. cbn [r_cshape]. now rewrite rl.
 Qed.
 (* The checks read only the ends Sr, Tg of the shape, which D maps as terms *)
-Lemma r_entry_ok first q E A : Structures.entry_ok st same first q E A = true -> Structures.entry_ok st same first q (mC E) (mT A) = true.
+Lemma r_ends_ok first q E Sr Tg : ends_ok st same first q E Sr Tg = true -> ends_ok st same first q (mC E) (mt Sr) (mt Tg) = true.
 Proof.
-  unfold Structures.entry_ok, ends_ok. destruct (cshape_of A) as [sh|] eqn:e; [|discriminate]. rewrite (r_cshape_of _ _ e). pose proof (r_classify q E) as rc.
-  destruct sh; cbn [r_cshape]; destruct (reverse m 1), (reverse m 2); cbn [swap_if]; try reflexivity; destruct (classify st same q E Sr) eqn:c1; try discriminate;
-    destruct (classify st same q E Tg) eqn:c2; try discriminate; pose proof (rc _ _ c1) as k1; pose proof (rc _ _ c2) as k2; rewrite ?k1, ?k2; exact (fun x => x).
+  unfold ends_ok. destruct (classify st same q E Sr) eqn:c1; try discriminate;
+    destruct (classify st same q E Tg) eqn:c2; try discriminate; now rewrite (r_classify _ _ _ _ c1), (r_classify _ _ _ _ c2).
 Qed.
-Theorem r_signature first q E : signature st same first q E = true -> signature st same first q (mC E) = true.
+Lemma r_op_ends_ok first q E Sr Tg : op_ends_ok st same mm first q E Sr Tg = true -> op_ends_ok st same mm first q (mC E) (mt Sr) (mt Tg) = true.
+Proof.
+  unfold op_ends_ok. destruct (classify st same q E Sr) as [p1|] eqn:c1.
+  - rewrite (r_classify _ _ _ _ c1). apply r_ends_ok.
+  - destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [|discriminate]. rewrite (r_classify_none _ _ _ _ lp c1), (r_list_parts _ _ _ _ lp).
+    destruct (classify st same q E Tg) as [p2|] eqn:c2; [|discriminate]. now rewrite (r_classify _ _ _ _ c2).
+Qed.
+Lemma r_covariant_ends ext q E Sr Tg : covariant_ends st same ext q E Sr Tg = true -> covariant_ends st same ext q (mC E) (mt Sr) (mt Tg) = true.
+Proof.
+  unfold covariant_ends. destruct (classify st same q E Sr) eqn:c1; [|destruct (classify st same q E Tg) as [[]|]; discriminate].
+  destruct (classify st same q E Tg) eqn:c2; [now rewrite (r_classify _ _ _ _ c1), (r_classify _ _ _ _ c2)|destruct p; discriminate].
+Qed.
+Lemma r_op_covariant_ends ext q E Sr Tg : op_covariant_ends st same mm ext q E Sr Tg = true -> op_covariant_ends st same mm ext q (mC E) (mt Sr) (mt Tg) = true.
+Proof.
+  unfold op_covariant_ends. destruct (classify st same q E Sr) as [p1|] eqn:c1.
+  - rewrite (r_classify _ _ _ _ c1). apply r_covariant_ends.
+  - destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [|discriminate]. rewrite (r_classify_none _ _ _ _ lp c1), (r_list_parts _ _ _ _ lp).
+    destruct (classify st same q E Tg) as [p2|] eqn:c2; [|discriminate]. now rewrite (r_classify _ _ _ _ c2).
+Qed.
+Lemma r_entry_ok first q E A : Structures.entry_ok st same mm first q E A = true -> Structures.entry_ok st same mm first q (mC E) (mT A) = true.
+Proof.
+  unfold Structures.entry_ok. destruct (cshape_of A) as [sh|] eqn:e; [|discriminate]. rewrite (r_cshape_of _ _ e).
+  destruct sh as [|Sr Tg|ds Sr Tg]; cbn [r_cshape]; [reflexivity|apply r_op_ends_ok|apply r_ends_ok].
+Qed.
+Theorem r_signature first q E : signature st same mm first q E = true -> signature st same mm first q (mC E) = true.
 Proof.
   unfold signature. rewrite map_len, !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|].
   intros j inj. specialize (h j inj). rewrite r_lookup. destruct (lookup E j); [|discriminate]. now apply r_entry_ok.
 Qed.
-Lemma r_covariant_entry q E A : covariant_entry st same true q E A = true -> covariant_entry st same true q (mC E) (mT A) = true.
+Lemma r_covariant_entry q E A : covariant_entry st same mm true q E A = true -> covariant_entry st same mm true q (mC E) (mT A) = true.
 Proof.
-  unfold covariant_entry, covariant_ends. destruct (cshape_of A) as [sh|] eqn:e; [|discriminate]. rewrite (r_cshape_of _ _ e). pose proof (r_classify q E) as rc.
-  destruct sh; cbn [r_cshape]; destruct (reverse m 1), (reverse m 2); cbn [swap_if]; try reflexivity; destruct (classify st same q E Sr) eqn:c1; try discriminate;
-    destruct (classify st same q E Tg) eqn:c2; try (destruct p; discriminate); pose proof (rc _ _ c1) as k1; pose proof (rc _ _ c2) as k2; rewrite ?k1, ?k2; exact (fun x => x).
+  unfold covariant_entry. destruct (cshape_of A) as [sh|] eqn:e; [|discriminate]. rewrite (r_cshape_of _ _ e).
+  destruct sh as [|Sr Tg|ds Sr Tg]; cbn [r_cshape]; [reflexivity|apply r_op_covariant_ends|apply r_covariant_ends].
 Qed.
-Theorem r_any_signature q E : any_signature st same true q E = true -> any_signature st same true q (mC E) = true.
+Theorem r_any_signature q E : any_signature st same mm true q E = true -> any_signature st same mm true q (mC E) = true.
 Proof.
   unfold any_signature. rewrite map_len, !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|].
   intros j inj. specialize (h j inj). rewrite r_lookup. destruct (lookup E j); [|discriminate]. now apply r_covariant_entry.
@@ -140,9 +259,9 @@ Qed.
 Context (cell : coh_name -> K).
 (* Only (form) and (gen), and only at indexes with no base, are read *)
 Hypothesis st_image : forall (b : st_name) ix0 E r, s_kind b = s_form \/ s_kind b = s_gen ->
-  st_rows st cell same b (d_ctx E [] d_nil) = Some r ->
+  st_rows st cell same mm b (d_ctx E [] d_nil) = Some r ->
   tm_image m (st b) ix0 (d_ctx E [] d_nil) = Some (len (arity r), former (st b) (d_ctx E [] d_nil) (ids (len (arity r)))).
-Local Notation rows := (st_rows st cell same).
+Local Notation rows := (st_rows st cell same mm).
 Lemma r_st (b : st_name) E s r : s_kind b = s_form \/ s_kind b = s_gen -> rows b (map_data m (d_ctx E [] d_nil)) = Some r -> sub_len s = len (arity r) ->
   mt (former (st b) (d_ctx E [] d_nil) s) = former (st b) (map_data m (d_ctx E [] d_nil)) (mS s).
 Proof.
@@ -158,9 +277,9 @@ Proof.
   revert s0. induction l as [|j l IH]; intros s0 fg; [reflexivity|]. cbn [fold_left]. rewrite IH by (intros; apply fg; now right).
   change (mS (sub_extend s0 (f j))) with (sub_extend (mS s0) (mt (f j))). now rewrite (fg j (or_introl eq_refl)).
 Qed.
-Lemma sig_len first q E : signature st same first q E = true -> q <= len E.
+Lemma sig_len first q E : signature st same mm first q E = true -> q <= len E.
 Proof. unfold signature. rewrite andb_true_iff. intros [l _]. now apply Nat.leb_le. Qed.
-Lemma sig_entry first q E j B : signature st same first q E = true -> q <= j -> lookup E j = Some B -> exists sh, cshape_of B = Some sh.
+Lemma sig_entry first q E j B : signature st same mm first q E = true -> q <= j -> lookup E j = Some B -> exists sh, cshape_of B = Some sh.
 Proof.
   unfold signature. rewrite andb_true_iff, forallb_forall. intros [l h] qj lk. assert (j < len E) as jl.
   { clear -lk. revert j lk. induction E as [|G IH A]; cbn; intros j lk; [discriminate|]. destruct (Nat.eqb_spec j (len G)); [lia|]. specialize (IH j lk). lia. }
@@ -176,11 +295,11 @@ Proof.
 Qed.
 Section Plain.
 Context (first : bool) (q : nat) (E : Ctx K).
-Hypothesis sg : signature st same first q E = true.
+Hypothesis sg : signature st same mm first q E = true.
 Let ix := d_ctx E [] d_nil.
-Lemma r_plain : structure_sig st cell same first q (map_data m ix) = Some (mC E).
+Lemma r_plain : structure_sig st cell same mm first q (map_data m ix) = Some (mC E).
 Proof. change (map_data m ix) with (d_ctx (mC E) [] (@d_nil K)). cbn [structure_sig]. now rewrite (r_signature _ _ _ sg). Qed.
-Lemma plain_sig : structure_sig st cell same first q ix = Some E.
+Lemma plain_sig : structure_sig st cell same mm first q ix = Some E.
 Proof. unfold ix. cbn [structure_sig]. now rewrite sg. Qed.
 Lemma r_op_entry k : op_entry q E k = true -> op_entry q (mC E) k = true.
 Proof.
@@ -263,12 +382,12 @@ Proof. cbn [coh_image dual_map coh_dual tm_vars]. apply reorder_vars. Qed.
 Lemma ext_sig_dual dir : map_ctx D (ext_sig (K := K) dir) = ext_sig (negb dir).
 Proof. destruct dir; vm_compute; reflexivity. Qed.
 Section Images.
-Context (st : st_name -> K) (cell : coh_name -> K).
+Context (st : st_name -> K) (cell : coh_name -> K) (mm : Multimap.mm_name -> K).
 Hypothesis st_image : forall (b : st_name) ix0 E r, s_kind b = s_form \/ s_kind b = s_gen ->
-  st_rows st cell same b (d_ctx E [] d_nil) = Some r ->
+  st_rows st cell same mm b (d_ctx E [] d_nil) = Some r ->
   tms (st b) ix0 (d_ctx E [] d_nil) = Some (len (arity r), former (st b) (d_ctx E [] d_nil) (ids (len (arity r)))).
 (* the former of N ↓ X has a row, with five arguments *)
-Lemma ext_row dir : exists r, st_rows st cell same (mk_st s_form false 5 5) (d_ctx (ext_sig dir) [] d_nil) = Some r /\ len (arity r) = 5.
+Lemma ext_row dir : exists r, st_rows st cell same mm (mk_st s_form false 5 5) (d_ctx (ext_sig dir) [] d_nil) = Some r /\ len (arity r) = 5.
 Proof. destruct dir; eexists; split; [vm_compute; reflexivity|reflexivity|vm_compute; reflexivity|reflexivity]. Qed.
 Lemma D_ext_image dir N P n X x : map_tm D (ext_head st dir N P n X x) =
   ext_head st (if reverse D 1 then negb dir else dir) (map_tm D N) (map_tm D P) (map_tm D n) (map_tm D X) (map_tm D x).
@@ -283,14 +402,24 @@ Proof.
     with (map_sub D (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty N) P) n) X) x)).
   cbn [compose subst_tm sub_lookup sub_len Nat.eqb]. reflexivity.
 Qed.
+(* the list formers ⟪…⟫ go to themselves, when their images are the formers *)
+Hypothesis mm_list_image : forall n ix0, tms (mm (Multimap.mm_list n)) ix0 d_nil =
+  Some (S (S n), former (mm (Multimap.mm_list n)) d_nil (ids (S (S n)))).
+Lemma D_list_image n s : sub_len s = S (S n) ->
+  map_tm D (former (mm (Multimap.mm_list n)) d_nil s) = former (mm (Multimap.mm_list n)) d_nil (map_sub D s).
+Proof.
+  intros length. change (map_tm D (former (mm (Multimap.mm_list n)) d_nil s)) with (put_tm (tms (mm (Multimap.mm_list n)) d_nil d_nil) (map_sub D s)).
+  rewrite mm_list_image. cbn [put_tm]. rewrite map_sub_len, length, Nat.eqb_refl.
+  cbn [andb tm_in]. rewrite ids_in by lia. cbn [subst_tm]. rewrite <- length, <- (map_sub_len D). now rewrite compose_ids.
+Qed.
 (* D carries (form), (gen) and (lift) at a signature E to the same rows at D E,
    when it sends the structure formers to the formers at the dual index, for any sound and
    reflexive test of heads: the kernel's [same_head] included, and so extended carriers *)
-Theorem dual_rows first q E (b : st_name) r : signature st same first q E = true ->
+Theorem dual_rows first q E (b : st_name) r : signature st same mm first q E = true ->
   s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift -> s_first b = first -> s_q b = q ->
-  st_rows st cell same b (d_ctx E [] d_nil) = Some r ->
-  st_rows st cell same b (map_data D (d_ctx E [] d_nil)) = Some (map_row D r).
-Proof. intros sg. exact (r_rows D st same same_sound same_refl D_rev0 D_ext_image D_coh_vars cell st_image first q E sg b r). Qed.
+  st_rows st cell same mm b (d_ctx E [] d_nil) = Some r ->
+  st_rows st cell same mm b (map_data D (d_ctx E [] d_nil)) = Some (map_row D r).
+Proof. intros sg. exact (r_rows D st same mm same_sound same_refl D_rev0 D_ext_image D_coh_vars D_list_image cell st_image first q E sg b r). Qed.
 End Images.
 End D.
 
@@ -299,35 +428,38 @@ Section KernelRows.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Context (tms : head N -> Data (head N) -> Data (head N) -> option (nat * Tm (head N))).
 Hypothesis st_image : forall (b : st_name) ix0 E r, s_kind b = s_form \/ s_kind b = s_gen ->
-  st_rows structure rule (same_head eq_name) b (d_ctx E [] d_nil) = Some r ->
+  st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil) = Some r ->
   tms (structure b) ix0 (d_ctx E [] d_nil) = Some (len (arity r), former (structure b) (d_ctx E [] d_nil) (ids (len (arity r)))).
+Hypothesis mm_list_image : forall n ix0, tms (Kernel.multimap (Multimap.mm_list n)) ix0 d_nil =
+  Some (S (S n), former (Kernel.multimap (Multimap.mm_list n)) d_nil (ids (S (S n)))).
 (* at an index with no base the kernel's rows are these *)
-Lemma kernel_rows_plain b E : kernel_rows eq_name (structure b) (d_ctx E [] d_nil) = st_rows structure rule (same_head eq_name) b (d_ctx E [] d_nil).
+Lemma kernel_rows_plain b E : kernel_rows eq_name (structure b) (d_ctx E [] d_nil) = st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil).
 Proof. reflexivity. Qed.
-Theorem kernel_dual_rows first q E (b : st_name) r : signature structure (same_head eq_name) first q E = true ->
+Theorem kernel_dual_rows first q E (b : st_name) r : signature structure (same_head eq_name) Kernel.multimap first q E = true ->
   s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift -> s_first b = first -> s_q b = q ->
-  st_rows structure rule (same_head eq_name) b (d_ctx E [] d_nil) = Some r ->
-  st_rows structure rule (same_head eq_name) b (map_data (dual_map tms) (d_ctx E [] d_nil)) = Some (map_row (dual_map tms) r).
-Proof. exact (dual_rows tms (same_head eq_name) (same_head_sound eq_name eq_sound) (same_head_refl eq_name eq_refl_) structure rule st_image first q E b r). Qed.
+  st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil) = Some r ->
+  st_rows structure rule (same_head eq_name) Kernel.multimap b (map_data (dual_map tms) (d_ctx E [] d_nil)) = Some (map_row (dual_map tms) r).
+Proof. exact (dual_rows tms (same_head eq_name) (same_head_sound eq_name eq_sound) (same_head_refl eq_name eq_refl_) structure rule Kernel.multimap st_image mm_list_image first q E b r). Qed.
 (* So the premise [others] of Core/ContractDuality.v holds at these rows, when the images of
-   (form), (gen) and (lift) at an index with no base are the formers there *)
+   (form), (gen) and (lift) at an index with no base are the formers there, and those of the
+   list formers are the list formers ([mm_list_image], above) *)
 Hypothesis lift_image : forall (b : st_name) ix0 E r, s_kind b = s_lift ->
-  st_rows structure rule (same_head eq_name) b (d_ctx E [] d_nil) = Some r ->
+  st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil) = Some r ->
   tms (structure b) ix0 (d_ctx E [] d_nil) = Some (len (arity r), former (structure b) (d_ctx E [] d_nil) (ids (len (arity r)))).
 Local Notation KT := (kernel eq_name eq_sound).
 Local Notation D := (dual_map tms).
 Lemma plain_signature b E r : s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift ->
-  st_rows structure rule (same_head eq_name) b (d_ctx E [] d_nil) = Some r -> signature structure (same_head eq_name) (s_first b) (s_q b) E = true.
+  st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil) = Some r -> signature structure (same_head eq_name) Kernel.multimap (s_first b) (s_q b) E = true.
 Proof.
   intros kd found. destruct b as [k f q i]; cbn [s_kind s_first s_q] in *. unfold st_rows in found. cbn [s_kind s_first s_q s_i] in found.
-  destruct kd as [->|[->| ->]]; unfold structure_sig in found; destruct (signature structure (same_head eq_name) f q E); now try discriminate found.
+  destruct kd as [->|[->| ->]]; unfold structure_sig in found; destruct (signature structure (same_head eq_name) Kernel.multimap f q E); now try discriminate found.
 Qed.
 Theorem kernel_others_plain b E r : s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift ->
   term_rows (head N) KT (structure b) (d_ctx E [] d_nil) = Some r -> ok_all (head N) KT (map (map_premise D) (given r)) ->
   { t & (tms (structure b) (d_ctx E [] d_nil) (map_data D (d_ctx E [] d_nil)) = Some (len (arity r), t)) *
         ok_tm (head N) KT (map_ctx D (arity r)) t (map_ty D (result r)) }%type.
 Proof.
-  intros kd found all'. change (term_rows (head N) KT (structure b) (d_ctx E [] d_nil)) with (st_rows structure rule (same_head eq_name) b (d_ctx E [] d_nil)) in found.
+  intros kd found all'. change (term_rows (head N) KT (structure b) (d_ctx E [] d_nil)) with (st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil)) in found.
   pose proof (plain_signature b E r kd found) as sg.
   pose proof (kernel_dual_rows (s_first b) (s_q b) E b r sg kd eq_refl eq_refl found) as dr.
   change (map_data D (d_ctx E [] d_nil)) with (d_ctx (map_ctx D E) [] (@d_nil (head N))) in dr |- *.
@@ -340,7 +472,7 @@ Proof.
     destruct (row_scope (head N) KT (map_row D r)) as [wc _]; [now rewrite given_is|].
     rewrite <- (proj1 (subst_ids (len (arity r))) (map_ty D (result r))).
     change (map_ty D (result r)) with (result (map_row D r)). change (map_ctx D (arity r)) with (arity (map_row D r)).
-    apply (ok_former (head N) KT); [change (term_rows (head N) KT (structure b) (d_ctx (map_ctx D E) [] d_nil)) with (st_rows structure rule (same_head eq_name) b (d_ctx (map_ctx D E) [] d_nil)); exact dr|now rewrite given_is|].
+    apply (ok_former (head N) KT); [change (term_rows (head N) KT (structure b) (d_ctx (map_ctx D E) [] d_nil)) with (st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx (map_ctx D E) [] d_nil)); exact dr|now rewrite given_is|].
     rewrite <- (map_len D (arity r)). change (map_ctx D (arity r)) with (arity (map_row D r)). now apply ids_into.
 Qed.
 End KernelRows.

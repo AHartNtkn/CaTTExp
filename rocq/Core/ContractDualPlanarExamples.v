@@ -2,7 +2,7 @@
    Every pattern that PlanarTreeExamples.v accepts is sent to a typed term at the
    dual type, in the dual context. *)
 From Stdlib Require Import Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Multimap Core.PlanarRule Core.PlanarTree Core.Maps Core.ContractDual Core.ContractDualPlanar Core.PlanarTreeExamples.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Multimap Core.PlanarRule Core.PlanarTree Core.Maps Core.ContractDual Core.ContractDualPlanar Core.ContractDualPlanarCases Core.PlanarTreeExamples.
 Import ListNotations.
 
 Local Abbreviation K := pname.
@@ -56,3 +56,16 @@ Example unordered_refused :
    unordered_accepts Da (c_ Da Ta) Ta; unordered_accepts Dal (c_ Dal Tal) Tal; unordered_accepts RL (c_ RL root_leaf) root_leaf]
   = [true; true; false; true; true; false; true; true; false].
 Proof. vm_compute. reflexivity. Qed.
+
+(* The hypotheses of Core/ContractDualPlanarCases.v hold at this table, so its
+   theorems apply here: D keeps the operation case and the coherence case. *)
+Lemma tree_view_sound k p : view k = Some p -> k = mmh p. Proof. destruct k; cbn; [discriminate|now intros [= ->]]. Qed.
+Lemma tree_unnamed k m : view k = Some m -> name_of k = None. Proof. now destruct k. Qed.
+Lemma tree_self k m r : view k = Some m -> term_rows K tree_table k d_nil = Some r -> mm_terms k d_nil d_nil = Some (len (arity r), former k d_nil (ids (len (arity r)))).
+Proof. destruct k; [discriminate|]. intros [= ->] row. unfold mm_terms. change (term_rows K tree_table (mmh m) d_nil) with (mm_rows mmh m d_nil) in row. now rewrite row. Qed.
+Lemma tree_refl k : same_name K tree_table k k = true. Proof. destruct k as [[|[]|[]]|m]; cbn; [reflexivity..|apply mm_eqb_refl]. Qed.
+Definition tree_op_side := dual_op_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self.
+Definition tree_coh_side := dual_coh_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self
+  (fun _ => eq_refl) tree_extra tree_accept (fun _ _ => eq_refl) tree_refl.
+Definition tree_cell_side := dual_cell_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self
+  (fun _ => eq_refl) tree_extra tree_accept (fun _ _ => eq_refl) tree_refl.

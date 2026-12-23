@@ -1,8 +1,8 @@
 (* (shape) with inputs beside the shape: the first of the sheet's two lines for
    inputs beside the carrier (spec/kernel-summary.md §6, "Inputs beside the
-   carrier"), at every k. The examples check k = 0, 1, 2; at k ≥ 3 the free
-   object ⟦Dᵏ⟧ has a cell of dimension k + 1 ≥ 4, which Structures.v's
-   fragment does not form yet, so those rows have no well-formed instance.
+   carrier"), at every k. The examples check k = 0, 1, 2, and at k = 3 the
+   free object ⟦D³⟧ (a cell of dimension 4) with the lift and its cells
+   (`disk3_formed`, `shape3_cells` in Core/MultimapStructuresExamples.v).
 
      (lift)     α a k-cell between multimaps (X⃗, Y⃗ ▸ A)
                                      ⟹  [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A),   [α]|_{Dᵏ} ≡ α
@@ -31,8 +31,7 @@
    (unit-β), whose index carries C (d_ty C d_nil), as a coherence carries
    its type.
 
-   Not here yet: k ≥ 3 (above; `disk3_not_formed_yet` in the examples fails as
-   soon as Structures.v forms ⟦D³⟧, and a k = 3 example goes there then); α and its boundary of type ≡ (only →); gaps, so the
+   Not here yet: α and its boundary of type ≡ (only →); gaps, so the
    sheet's "in the gap after X⃗" is not read (Core has no gaps); the second
    line (a cone of operations on a list, Core/ConeLists.v, outside this table). Naturality under
    definitions is Core/ShapeNatural.v. Since the sheet's clause was made smaller (PR 3601), (shape) at

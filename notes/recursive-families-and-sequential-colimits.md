@@ -8,7 +8,7 @@
 |---|---|---|
 | A family by recursion over any inductive index has the fibres that its step says | §1, Theorem 1 | first structures only, **no descent** |
 | Rose trees: U over node(t₁, …, t_k) is the chain of the suspensions of the U over the t_j | §2 | §1; U≡ and E≡ to split lists by length |
-| A sequence of objects is a family over ω, and its colimit is glued by e ≡ s e | §3 | E→, E≡, (K2) |
+| A sequence of objects is a family over ω, and its colimit is glued by e ≡ s e | §3 | E→, E≡, (K2′) |
 | Families over a sequential colimit; their total objects; sequences of families, fibre by fibre | §4 | E≡, U≡, M≡ |
 | Homs of a sequential colimit are the sequential colimits of the homs | §5, Theorem 5 | the same, and the Yoneda lemma |
 | A sequential colimit of n-categories is an n-category, n ≥ −1 | §5, Corollary 6 | that, and (gen), (img) |
@@ -56,7 +56,17 @@ Here p : X → Θ₀ is the structure map. (l, l′) is a cut of the list l ++ l
 
 So the part is the pushout of ΣU_t and Φ(U)_ts at one point, with parameters in Θ₀ × L. The last sentence of the theorem follows by repeating this k times. ∎
 
-*At one tree.* The theorem is about families over Θ₀ × L. For the fibre at a point, or at a map K → Θ₀ × L from a groupoid K, one pulls back. Pushouts are kept, by U≡. (W ⊗ I) pulled back to K is (W pulled back) ⊗ I by (C2), since the squares that (C2) inverts have a side in a groupoid.
+*At one tree.* The theorem is about families over Θ₀ × L. For the fibre at a point, or at a map K → Θ₀ × L from a groupoid K, one pulls back. Pushouts are kept, by U≡. (W ⊗ I) pulled back to K is (W pulled back) ⊗ I. This is the following lemma.
+
+> **Lemma F** (added by "Settle the kernel mark judgment"). Let B be a set, W → B any map, k : K → B with K a groupoid, and W_K := W ×_B K. Then (W ⊗ I) ×_B K ≃ W_K ⊗ I, where W ⊗ I → B is the projection to W followed by W → B.
+
+*Proof.*
+1. W_K → W is a fibration of both variances, as the base change of K → B, a map to a groupoid.
+2. Pasting pullbacks, (W ⊗ I) ×_B K ≃ (W ⊗ I) ×_W W_K. This is (A ⊗ I) ×_A E₀ for A := W and E₀ := W_K, so it is G_→(1_{E₀}), because a pushout along an identity changes nothing.
+3. By (C2) (sheet §11), L(1) → G_→(1) is invertible. L(1) is E₀ ⊗ I with its squares inverted at the vertical arrows of E₀.
+4. A vertical arrow of W_K → W is an arrow of K over an identity of the set B, so it is invertible. The square of a lax transformation at an invertible arrow is already invertible. So L(1) ≃ E₀ ⊗ I. ∎
+
+At a point, K = ⊤, W_K → W is monic and its only vertical arrows are identities.
 
 *Suspensions with invertible cells.* With ≡ in place of → for the cell e the same proof gives chains of ordinary suspensions.
 
@@ -68,9 +78,9 @@ A **sequence** is an object E → ℕ with a map s : E → E over suc. Write E_n
 
 the pseudo coequaliser of 1 and s. Let ω be the first structure with v : ℕ → ω and an arrow v → suc ; v.
 
-> **Proposition 3.** Families over ω are the same as sequences. The localisation of the total object at the transport arrows is Q.
+> **Proposition 3.** Families over ω are the same as sequences. The localisation of the total object at the transport cells of every dimension is Q.
 
-*Proof.* ω is ℕ ⊗ I with its ends glued to ℕ along 1 and suc. By E→ on the cylinder and E≡ at the ends, a family over ω is a family E over ℕ with any map E → suc*E over ℕ. Every map to ℕ is a fibration. This is a sequence. By U→ and U≡ the total object is E with (ℕ ⊗ I) ×_ℕ E glued on, along 1 and s. Its transport arrows are those in the direction of I. Inverting them turns (ℕ ⊗ I) ×_ℕ E into E, by (K2) of `localisation-of-families.md` §1. What is left is E with a cell 1 ≡ s glued on, so Q. ∎
+*Proof.* ω is ℕ ⊗ I with its ends glued to ℕ along 1 and suc. By E→ on the cylinder and E≡ at the ends, a family over ω is a family E over ℕ with any map E → suc*E over ℕ. Every map to ℕ is a fibration. This is a sequence. By U→ and U≡ the total object is E with (ℕ ⊗ I) ×_ℕ E glued on, along 1 and s. Its transport cells are those in the direction of I with E as a parameter: the cells y ⊗ c, for y a cell of E of any dimension. Inverting them turns (ℕ ⊗ I) ×_ℕ E into E, by (K2′) of `localisation-of-families.md` §1. A localisation of a pushout at cells that lie in one piece is the pushout with that piece localised, since both have the same maps out. *(Corrected by "Settle the kernel mark judgment": inverting only the arrows (x, 0) → (x, 1) does not suffice. ℕ is discrete, so by (C2)⁻ the squares at the arrows of E are already inverted, but the higher cells y ⊗ c at 2-cells y of E are not. See L-2 of `reviews/localisation-of-families-check-2026-12-23.md`.)* What is left is E with a cell 1 ≡ s glued on, so Q. ∎
 
 So Q is the colimit of the family over the object ω, in the sense of spec §9.7.
 
@@ -116,7 +126,14 @@ For x at a later stage, drop the stages before it (the swap lemma).
 
 *What it is used for.* A union of a chain of groups, rings or categories. The homs of a localisation of a 1-category in `monads-and-fractions.md` §5: the remark there, that a filtered colimit of sets is a set, is this corollary for chains.
 
-## 6. Items
+## 6. A second derivation, compared
+
+"Settle the kernel mark judgment" derived §2 and §3 independently, before this note was merged.
+- **Rose trees.** That derivation puts the family over L and uses entries st (a start point), i (the tail chain inside the longer one) and one cell σ from st(cons(t, ts)) to i(t, st(ts)) for each x over unnode(t). It then takes fibres by Proposition B over the set L and Lemma F. It gives the same recursive statement as Theorem 2. The cut-and-place signature here is more uniform, since it has no entry that refers to another. So the version here is kept. The step "At one tree" of the other version is Lemma F, now written out above.
+- **Sequences.** The argument is the same as in Proposition 3, through the graph theorem of `descent-and-what-it-gives.md` §3 with V := ℕ, P := ℕ, (a, b) := (1, succ). It differs only in the localisation, which is now corrected above.
+- Neither version checks §1, §4 or §5 of this note. So the reading below is still needed.
+
+## 7. Items
 
 | Item | Owner |
 |---|---|

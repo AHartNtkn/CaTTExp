@@ -21,15 +21,15 @@ t ≡ u is formed for t and u of the same type of cells, and for parallel maps, 
 
 ### Contraction
 
-Let c : u ≡ y or c : y ≡ u be an entry of a context Δ, where y is a variable that does not occur in u. **Contracting** c removes y and c, and puts u for y and refl_u for c in the later entries. A set C of such entries is contracted one after the other. If both ends of c are variables, the later one is removed, unless it is a member of C that is still to be contracted; then the other one is. The result is a context Γ₀ of the variables that are left, in the order of Δ as far as their types allow, and a substitution κ : Γ₀ → Δ.
+Let c : u ≡ y or c : y ≡ u be an entry of a context Δ, where y is a variable that does not occur in u. **Contracting** c removes y and c, and puts u for y and refl_u for c in the later entries. A set C of such entries is contracted one after the other. If both ends of c are variables, the later one is removed, unless it is a member of C that is still to be contracted; then the other one is. The result is a context Γ₀ of the variables that are left, in the order of Δ, and a substitution κ : Γ₀ → Δ. If a variable that is left stands before a variable of u that its type now mentions, Γ₀ is not a context, and the entries of Δ have to be written in another order first.
 
-*The order does not matter.* Contracting solves the equations u = y and c = refl_u, and κ is their most general solution.
+*The order of the steps does not matter.* Contracting solves the equations u = y and c = refl_u, and κ is their most general solution.
 
 *Example.* Take x, y, z, arrows f, f′ : x → y, c : f ≡ f′ and g : y → z. Contracting c leaves x, y, f, z, g. κ sends f′ to f and c to refl_f.
 
 A loop c : x ≡ x cannot be contracted, since both ends are the same variable.
 
-**Θ ⊢ct Θ₀** says that Θ contracts until no cell of type ≡ is left, and that the rest is the pasting context Θ₀. It is a judgment on Θ, as ⊢ps is. Θ₀ is determined by Θ, because a pasting context has no symmetries. It is decided without search: contract any cell of the highest dimension, and repeat.
+**Θ ⊢ct Θ₀** says that Θ contracts until no cell of type ≡ is left, and that the rest, in some order, is the pasting context Θ₀. It is a judgment on Θ, as ⊢ps is. Θ₀ is determined by Θ, because a pasting context has no symmetries. It is decided without search: contract any cell of the highest dimension, and repeat.
 
 ### The rule
 

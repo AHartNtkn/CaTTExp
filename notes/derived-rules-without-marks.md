@@ -1,6 +1,6 @@
 # The derived rules in the kernel without marks
 
-*2026-12-23, ledger S101 and E32. By "Review the Rocq port". Argument level, **unchecked**. Compared with the sheet and `derived-rules.toml` as they are since marks left the spec (PR 2690). (M) is the kernel with marks, (P) the one without, N is `kernel-without-marks.md`. The question: which derivations survive the change, and does a rule that was removed come back?*
+*2026-12-23, ledger S101 and E32. By "Review the Rocq port". Argument level. **§§2–5 checked 2026-12-23** (`reviews/derived-rules-without-marks-check-2026-12-23.md`): they hold with repairs D1 (the target of q varies too) and D2 (the identity at a gap must be kept when the clause of (CEN) goes), not yet applied here. Compared with the sheet and `derived-rules.toml` as they are since marks left the spec (PR 2690). (M) is the kernel with marks, (P) the one without, N is `kernel-without-marks.md`. The question: which derivations survive the change, and does a rule that was removed come back?*
 
 ## 0. Outcome
 

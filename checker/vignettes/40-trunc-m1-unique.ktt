@@ -1,4 +1,4 @@
--- Vignette 29. Truncation at m = 1 decoded (ledger S74(a′); notes/kernel-checker.md K23).
+-- Vignette 40. Truncation at m = 1 decoded (ledger S74(a′); notes/kernel-checker.md K23).
 -- C trunc 0 is (C : *)^{grpd 1} with fill_C = fl : π_f ⇛ π_g over P₂(C) (vignette 18,
 -- Part 2). This vignette derives from fl that any two parallel 3-cells P, Q : b ⇛ b′
 -- of W → C are joined by a 4-cell (`uniq`): §3's J-replacement one dimension up.
@@ -16,7 +16,7 @@
 -- cannot reach as a top-level hole are typed lemma lets with a hole body.
 -- Controls: the decoding needs the grpd mark (FL1 must be inverted), and core alone
 -- does not join P and Q (its right-hand side still depends on P).
-import "28-trunc-m1.ktt"
+import "39-trunc-m1.ktt"
 coh l3 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(id2(f), a) -> a
 coh r3' (x y : *) (f g : x -> y) (a : f -> g) : a -> vcomp(a, id2(g))
 coh rnat (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) : vcomp2(whiskR3(m, id2(g)), r3(b)) -> vcomp2(r3(a), m)

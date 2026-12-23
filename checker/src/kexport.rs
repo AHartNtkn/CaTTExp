@@ -38,7 +38,12 @@ type R<T> = Result<T, String>;
 
 /// Negative controls that native rejects by a rule the Agda kernel does
 /// not have (label suffix, reason). Claimed accepted in Agda.
+/// Each pin is claimed `checks … ≡ true`, so it fails loudly once Agda
+/// gains the rule and must then be removed.
 const KNOWN_ACCEPTED: &[(&str, &str)] = &[
+    // K-I33: Agda's freshness check for a companion's own variables
+    // (freshC) is PR 1561; native rejects it for want of based sorts.
+    ("27-inv-operations.ktt:40", "a self-mentioning companion: Agda's freshC is PR 1561 (K-I33)"),
 ];
 
 pub struct KExport {
@@ -514,6 +519,7 @@ impl KExport {
                     Some(n) => format!("(bnd (ks Su.sIota) {n} {tel} ⟨⟩)"),
                 })
             }
+            Cmp::Lift | Cmp::LiftE => Err("a FULL/SUB lift (S83; the Agda Binder/Full lift is not in CaTTExp.Kernel's signature yet)".into()),
             Cmp::Uni | Cmp::Eps(_) | Cmp::Eta(_) => {
                 let (tel, sub) = self.cm_tel(ck, cx, a[0])?;
                 let h = a[1];
@@ -715,10 +721,14 @@ impl KExport {
             Tm::Lvl(i) => Ok(format!("(var {})", i)),
             Tm::BVar(e, j) => Ok(format!("(bvar {} {})", if e >= loc { e + sh } else { e }, j)),
             Tm::Coh(h, args) => {
+                if ck.slot_heads.contains(&h) {
+                    return Err("a (SLOT-coh) head (Agda's pc is not in CaTTExp.Kernel's signature yet)".into());
+                }
                 let n = self.head(ck, &cx.prefix, h)?;
                 let s = self.sub(ck, cx, &args, sh, loc)?;
                 Ok(format!("(coh {n}-Θ {n}-A {s})"))
             }
+            Tm::Ev(..) => Err("evidence (S85: no evidence layer in CaTTExp.Kernel yet)".into()),
             Tm::Des(k, x) => {
                 if ck.st.has_dangling_bvar(x) {
                     return Err("a destructor under a binder (its type is not computed here)".into());
@@ -760,6 +770,7 @@ impl KExport {
                 let s = self.sub(ck, cx, &m, sh, loc)?;
                 Ok(Self::bndb(ck, b, "kLam", &theta, 0, &tel, &s))
             }
+            Tm::LamCU(..) | Tm::BetaCU(..) => Err("Λ on cells with arbitrary ends or its comparison (S83: derived η; Agda's Brep Λ on cells has cone ends only)".into()),
             Tm::LamC(b, w, c) => {
                 if !matches!(ck.st.breps.get(b), Brep::Mu(_)) {
                     // Λ on cells over a limit (S77(e)): the two cones and
@@ -820,7 +831,7 @@ impl KExport {
                 let tel = self.body_tel(ck, cx, b, w, &c, false, sh, loc)?;
                 Ok(Self::bnd(if inv { "kBetaCI" } else { "kBetaC" }, &theta, g, &tel, "⟨⟩"))
             }
-            Tm::Opq(..) => Err("a sealed head (S76: no sealed heads in the Agda kernel)".into()),
+            Tm::Opq(..) => Err("an opaque head (S76: no opaque heads in the Agda kernel)".into()),
             Tm::BetaC(b, inv, m, w, gam) => {
                 let tel = self.body_tel(ck, cx, b, w, &[gam], true, sh, loc)?;
                 let s = self.sub(ck, cx, &m, sh, loc)?;
@@ -861,6 +872,9 @@ impl KExport {
                 let s = self.sub(ck, cx, &args, sh, loc)?;
                 Ok(Self::bnd(if inv { "kConeI" } else { "kCone" }, &theta, 0, &tel, &s))
             }
+            // uniby/epsby carry their evidence in the slot; exporting them
+            // without it would drop a premise (review of PR 1772)
+            Tm::Cm(Cmp::Uni | Cmp::Eps(_), _, Some(_)) => Err("evidence (S85: no evidence layer in CaTTExp.Kernel yet)".into()),
             Tm::Cm(k, a, _) => self.cm_tm(ck, cx, t, k, &a),
             Tm::MM(k, a) => match k {
                 Mm::Glue | Mm::Gp | Mm::Gin(_) | Mm::Gsq(_) => {

@@ -40,6 +40,12 @@ Two such crossings in one atom ('kk', X) need a tie-break for the order of
 their two chi's when both go last (T-1 of the 2026-12-23 review); the rule
 "inside-out, then left-first" fixes it, and the control flips it by occurrence.
 
+Heads with ~-related types.  ('k', X, b) carries the syntax b in {"B1", "B2"}
+of K's type; B1 ~ B2 (they differ by (A) in the type's words), so the two
+heads are ~ by congruence, though they are different schemes (Q, B).  A rule
+that depends on b is per scheme but not per ~-class; (CL) of
+notes/matching-of-chosen-cells.md chooses one middle part per ~-class.
+
 Tagged separators are not compared: at regrouped instances they
 go to the comparison over S_h ((b) of PR 2473).
 """
@@ -56,8 +62,9 @@ def words(depth):
     for _ in range(depth):
         new = set()
         for X in allw:
-            new.add(("k", X))
-            new.add(("kk", X))
+            for b in ("B1", "B2"):
+                new.add(("k", X, b))
+                new.add(("kk", X, b))
             for j, ls in LETTERS.items():
                 for n in (1, 2):
                     for u in itertools.product(ls, repeat=n):
@@ -86,7 +93,7 @@ def norm(w):
     if w[0] == "c":
         return norm(w[1]) + norm(w[2])
     if w[0] in ("k", "kk"):
-        return ((w[0], norm(w[1])),)  # an atom: ~ only by congruence
+        return ((w[0], norm(w[1])),)  # an atom: ~ by congruence, B1 ~ B2
     j, u, X = w[1], w[2], norm(w[3])
     if j == 0:
         return tuple(add_whisker(b, 0, u) for b in X)
@@ -150,6 +157,12 @@ RULES = {
     "late (per scheme)": lambda w, d: "late",
     "early (per scheme)": lambda w, d: "early",
     "late at j=0, early at j=1 (per scheme)": lambda w, d: "late" if w[1] == 0 else "early",
+    "(CL) at coherence heads, early at word heads":
+        lambda w, d: "late" if w[0] in ("k", "kk") else "early",
+    "(CL) at coherence heads, mixed at word heads":
+        lambda w, d: "late" if w[0] in ("k", "kk") or w[1] == 0 else "early",
+    "control: per scheme (Q, B), not per ~-class":
+        lambda w, d: ("late" if w[2] == "B1" else "early") if w[0] in ("k", "kk") else "late",
     "control: by depth of occurrence": lambda w, d: "late" if d % 2 == 0 else "early",
     "control: by whether the argument is a composite": lambda w, d: "early" if w[-1][0] == "c" else "late",
 }

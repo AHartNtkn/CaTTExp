@@ -4,7 +4,7 @@ This is the project's first formalization. It is kept as a record, and nothing i
 
 It formalizes earlier forms of the kernel, with marks and with rules that were removed later. A statement here is evidence about today's rules only where a note says so. The notes that describe the encoding are in `notes/archive/` (`archive/integrated-kernel.md`, `archive/operation-heads.md`, `archive/agda-gray-findings.md` and others).
 
-**Last commit with the code in `src/`:** LASTCOMMIT. The code last changed in 98da361b. BUILDNOTE
+**Last commit with the code in `src/`:** 34ea26c5 on `main`. The code last changed in 98da361b. On 2026-12-23 `Core.agda` type-checked in full from that code, with Agda 2.7.0.1 and no interface files to start from (exit 0). `Checks.agda` and the rest of `Everything.agda` were last measured on 2026-12-16 and were not checked again to the end before the move.
 
 ## Building
 

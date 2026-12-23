@@ -1,6 +1,6 @@
 # Words that are ≈ have one normal form
 
-Status: argued in full on paper and read once (`reviews/surface-normal-form-converse-check-2026-12-23.md`: the theorem holds, and the two gaps it found are closed here). Not machine-checked. It closes the part of `surface-faithfulness.md` §6 item 1 that is left on paper. With `read_equal` in `rocq/Core/SortedSurface.v` it says that comparing normal forms decides ≈ between typed words of one sort. So a refusal by comparing normal forms is then right as well.
+Status: argued in full on paper and read once (`reviews/surface-normal-form-converse-check-2026-12-23.md`), and proved in Rocq over the kernel's table with definitions, assuming (V) below (`kernel_surface_words` in `rocq/Core/KernelFaithful.v`; §8 says where the two differ). With `kernel_read_equal` it says that comparing normal forms decides ≈ between typed words over variables (`kernel_words_iff`). So a refusal by comparing normal forms is then right as well.
 
 > **Theorem.** Let Γ be a context of T_≈, and v, w words over Γ (`word` in `Core/SortedWords.v`). If v ≈ w in T_≈, then v and w have the same normal form.
 
@@ -154,10 +154,18 @@ The faces of the variables of Γ need not be words. The other direction, `read_e
 
 ## 8. The Rocq proof
 
-One file for each step, so that each can be reviewed alone:
-1. X and its operations, over `NormalForm.v` and `NormalFormSound.v`, with a decidable equality.
-2. Evaluation, being at home, and Lemmas 1 and 2.
-3. Lemmas 3 and 4: the generic composites.
-4. Clause (i) with (u) and (i≡): Lemma 5. 
-5. Clause (ii) in its three forms, and (i′) from the hypothesis (V).
-6. (S_n), (T_n) and the theorem.
+| File in `rocq/` | Contents |
+|---|---|
+| `Surface/Values.v`, `Surface/RenameAtoms.v` | §1: normal forms with a written-out boundary, identities, composites and the laws; renaming atoms |
+| `Core/SurfaceValue.v` | §2, §3: evaluation, being at home, Lemmas 1 and 2 |
+| `Core/SurfaceSound.v` | §5: (S_n) and (T_n) for any clauses that keep the value |
+| `Core/SurfaceComposites.v` | Lemma 3 |
+| `Core/SurfaceWords.v`, `Core/SurfaceArrows.v` | Lemmas 4 and 5, for words of both sorts and for the clause about words of arrows |
+| `Core/SurfaceFaithful.v`, `Core/KernelFaithful.v` | §5, the clauses; §6, for any table with the rows of the coherence rule, and for the kernel's |
+
+Differences from the text above:
+1. *Atoms carry their dimension, not their sphere.* A cell keeps its boundary beside its top value, so nothing is lost: two fillers of different spheres are different cells. Values are compared only as cells.
+2. *No typing of formal words.* A cell is `good` when each value has the dimension of its place and the faces of an identity are right. This is enough for the laws.
+3. *Lemma 5 does not assume that the factors of a law are words.* The top arguments of a word are variables or terms of the coherence rule (`wordy`), and that is what gives each factor one home.
+4. *The theorem* is for words of `Surface/TwoSorts.v` over the variables of Γ whose composites have dimensions ≥ 1, each typed in T_≈ at the type that is written.
+5. *(V)* is the hypothesis `respects_values`. It also asks that the context is one of T, since `clause_value` does not say so.

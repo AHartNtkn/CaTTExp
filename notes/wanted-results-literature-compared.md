@@ -10,17 +10,17 @@
 
 | Status | Number | Rows |
 |---|---|---|
-| **Derived, and read by someone else** | 161 | A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, A22, A23, A24, B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17, B18, B19, B20, B21, B22, B26, B27, B28, B29, B30, B31, B32, B33, C1, C2, C3, C4, C5, C7, C8, C10, C11, C12, C13, C14, C16, C20, C21, C22, C23, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D15, D16, D17, D18, D20, D21, D22, D23, D24, D26, D27, D28, D29, D31, D34, E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E17, E18, E20, E21, E22, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F12, F13, F14, F15, F16, F19, F20, G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, G14, G15, G16, H1, H2, H4, H5, H6, H7, H9, H10 |
-| **Derived, unread** | 3 | H3, D32, D33 |
+| **Derived, and read by someone else** | 163 | A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, A22, A23, A24, B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17, B18, B19, B20, B21, B22, B26, B27, B28, B29, B30, B31, B32, B33, C1, C2, C3, C4, C5, C7, C8, C10, C11, C12, C13, C14, C16, C20, C21, C22, C23, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D15, D16, D17, D18, D20, D21, D22, D23, D24, D26, D27, D28, D29, D31, D34, E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E17, E18, E20, E21, E22, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F19, F20, G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, G14, G15, G16, H1, H2, H3, H4, H5, H6, H7, H9, H10 |
+| **Derived, unread** | 2 | D32, D33 |
 | **Sketched only** | 0 |  |
 | **Open** | 0 |  |
-| **Not derivable** | 1 | F11 |
+| **Not derivable** | 0 |  |
 | **Needs a universe** | 13 | B23, B24, B25, C6, C9, C15, C17, C18, C19, D14, D30, D35, E19 |
 | **Outside the language** | 5 | D19, D25, F17, F18, H8 |
 
 - *Derived and read* contains the 49 rows that are on the first list, whose proofs are read (`wanted-results.md` §3.0). It also contains 16 rows that are a definition or one use of a rule, with no proof beyond that: A23, B31, D20, D28, E3, E7, E10, E13, F13, G7, G8, G15, G16, H4, H5, H6. The rest have a proof in a note, named in §4, and a review.
 - *Everything is at argument level.* None of this is checked by a machine, unless the note says so.
-- *Not derivable:* F11, Whitehead's theorem without a truncation. The model is ω-categories in the topos of parametrised spectra (`whitehead-and-cells.md`, read). With a truncation it is derived.
+- *F11,* Whitehead's theorem without a truncation, was not derivable until 2026-12-23. It follows from (fill), the present assumption 10 (S137).
 
 **The open rows:** none. D32 and D33 are derived in `iterated-spans-and-morita.md` (unread).
 
@@ -30,7 +30,7 @@
 |---|---|
 | A12, C20 | one object with all modules between the members of a given family of categories |
 | G6 | that every continuous function is represented |
-| G12 | that 0 ≢ 1 in the reals with no hypothesis (G38-2). The rest of "a complete ordered field" is proved and read, Theorem 38a of `sketched-rows-written-out.md` §15.7. 0 ≢ 1 follows if ℕ has a set of covers that refine all others, Theorem 38c |
+| G12 | that 0 ≢ 1 in the reals with no hypothesis (G38-2). The rest of "a complete ordered field" is proved and read, Theorem 38a of `sketched-rows-written-out.md` §15.7. 0 ≢ 1 follows from one poset with suprema of increasing sequences that is not discrete, Corollary 38d |
 | F20 | cohomology of a sum over an infinite set, which needs a form of choice |
 | E2 | (∞,1)-categories, where the structure cells have no finite list |
 | A16 | sources that are not small for sequences, inside a given category |
@@ -59,7 +59,7 @@ They were ranked by how many other rows of this list use the row, as far as the 
    - *Lax functors out of an arbitrary A.* Use: the lax functor classifier. It is a first structure, once a groupoid of objects of A is chosen, for targets of any dimension if associativity is coherent, and for each n if it is directed (`literature-rows-written-out.md` §3).
 3. **One standard construction was refused by the table, and the sheet has changed:** function objects along an exponentiable functor that is not a fibration. The condition on the extended carrier is gone since S126, and for (∞,1)-categories the construction is derived (§2.3).
 4. **The largest gap is closed.** An object can be made from its objects, its homs and their composition: Theorems A to E of `objects-from-homs.md` and `segal-families-by-modules.md`, read. Only D32 and D33 still have to be written out with them.
-5. **One classical theorem is not derivable:** Whitehead's theorem without a truncation (F11; a model, `whitehead-and-cells.md`, read). It is true in the reference model.
+5. **Whitehead's theorem without a truncation** (F11) was not derivable from the earlier rules (a model, `whitehead-and-cells.md`, read). It is derived from (fill), assumption 10 since S137.
 
 **How much to trust this.** A sketched row has the idea of a proof from results on the sheet or in the notes, and one reader went through the first 94 sketches. That is no proof of any of them. The column "Verdict" in §4 still says "derivable" for sketched and derived rows alike. The status is the one in §0.1.
 
@@ -372,7 +372,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | F8 | Blakers–Massey, for any modality | derivable | `blakers-massey-and-pi4.md` §2, from (effective) at ≡ and first structures: the two families of codes are glued along one object that maps to both |
 | F9 | π₄(S³) = ℤ/2 and the James construction | derivable | π₄(S³) ≃ ℤ/2 in `blakers-massey-and-pi4.md` §4, by the 3-connected cover of S³. The James construction is a first structure or a sequential colimit; it is not used there |
 | F10 | Eilenberg–Mac Lane spaces; ordinary and cellular cohomology | derivable | Truncated iterated suspensions, with F6 for the homotopy groups. Cohomology is a truncated function object *Corrected:* F6 gives the groups from dimension 2 on. The step π₂(ΣK(G,1)) = G is not in the range of Freudenthal. It uses that K(G,1) has a multiplication for G abelian, by the argument for the Hopf fibration Written out: `sketched-rows-written-out.md` §13.3, read |
-| F11 | Whitehead's theorem, for truncated types, and its failure in general | **refused** | For truncated groupoids derivable. Without truncation it is not derivable, by a model: `whitehead-and-cells.md`. It and (cells) are independent of each other. It is true in the reference model |
+| F11 | Whitehead's theorem, for truncated types, and its failure in general | derivable | From (fill), sheet §§8, 11 (`reviews/whitehead-by-coinduction-reading-2026-12-23.md` §3, read). With (cubes) in place of (fill) it is derivable for truncated groupoids only, by a model: `whitehead-and-cells.md` |
 | F12 | Higher groups: G ≃ ΩBG; actions as families over BG; orbits and fixed points | derivable | BG is on the list for sets. For G := the loops of a pointed connected groupoid it is a definition. Orbits are total objects and fixed points are sections Written out: `sketched-rows-written-out.md` §13.4, read |
 | F13 | Mather's cube theorems; descent and flattening for pushouts and sequential colimits | derivable | Descent |
 | F14 | Modalities, localisation at a map, separated types | derivable | For a given map: a first structure with [S, X] and [T, X] in the sources. A theorem about all modalities needs a universe Written out: `sketched-rows-written-out.md` §10.2, read |
@@ -410,7 +410,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 |---|---|---|---|
 | H1 | Structure identity principle: isomorphic structures satisfy the same statements | derivable | For one kind of structure at a time: induction along ≡, and descent for the family of structures Written out: `sketched-rows-written-out.md` §9, read |
 | H2 | Semisimplicial types, and Segal-type definitions of ∞-categories inside the theory | derivable | The definition is a family over the opposite of Δ (A23). A Segal family comes from exactly one object, and maps of such families are functors: Theorems C, D and E of `segal-families-by-modules.md`, read |
-| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | derivable | [`opetopic-types-in-the-kernel.md`](opetopic-types-in-the-kernel.md), read: a category-like opetopic type with truncated homs gives a Segal family, so a category. [`free-operads-and-slices.md`](free-operads-and-slices.md), unread: the free operads this uses, and the converse. In spaces the two notions are equivalent ([`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md), read). Homs that are not truncated: [`opetopic-types-without-truncation.md`](opetopic-types-without-truncation.md), unread |
+| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | derivable | [`opetopic-types-in-the-kernel.md`](opetopic-types-in-the-kernel.md), read: a category-like opetopic type with truncated homs gives a Segal family, so a category. [`free-operads-and-slices.md`](free-operads-and-slices.md), read: the free operads this uses, and the converse. In spaces the two notions are equivalent ([`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md), read). Homs that are not truncated: [`opetopic-types-without-truncation.md`](opetopic-types-without-truncation.md), read |
 | H4 | Homotopy-coherent diagrams of any finite or infinite shape | derivable | Maps out of the free object on the shape. An infinite shape is a family of cells over ℕ |
 | H5 | Models of a theory in a category; categorical semantics of type theory (CwFs, comprehension categories) | derivable | As definitions, for a given category |
 | H6 | Comprehension bicategories: semantics of directed type theory | derivable | As definitions, in dimension 2 |
@@ -451,4 +451,4 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, read), and B26, D5, D8, E11, E15 (`filtered-colimits-finality-lax-adjoints.md`, read). D9 is done too (§3.1 there, read). B33 is done for stable categories (`k-theory-additivity.md`, read). D34 is done too (`objects-from-their-squares.md`, read). E22 is done (`tannaka-reconstruction.md`, read). E14 is done for the definition by nested Segal conditions (`en-algebras-and-additivity.md`, read). Left: H3, with the missing step of each in §6 of the second note | those rows | "Check the strict inner interchange proof" |
 | J. The rows that nobody owned: **done**, `remaining-literature-rows.md` and `last-literature-rows.md` (both read) | A6, A20, B5, D2, D5, D12, D31, E6, E12, E16, E18, J4 | readers named by the coordinator |
 | K. The rows that were only sketched: **all written**, `sketched-rows-written-out.md` | those rows | "List wanted results from the literature" |
-| I. Whitehead's theorem without truncation: **not derivable**, by a model (`whitehead-and-cells.md`, read) | F11 | "Check the strict inner interchange proof" |
+| I. Whitehead's theorem without truncation: **derived** from (fill), assumption 10 since S137 (`reviews/whitehead-by-coinduction-reading-2026-12-23.md`, read) | F11 | "Check the strict inner interchange proof" |

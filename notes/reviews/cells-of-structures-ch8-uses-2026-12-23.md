@@ -55,3 +55,36 @@ What is not checked:
 - **What descent says.** Descent gives Hom_{ΣI}(s, t) ≃ I (`descent-and-what-it-gives.md` §4.4), and Fib(ΣI) by gluing. It says nothing about the homs of ⟦D²⟧, or about Fib(⟦D²⟧) apart from Lemma S, which assumes the answer.
 - **(cells).** (cells) would decide whether q is invertible if the tensor disks could be mapped into ⟦D²⟧. That is again the question.
 - **No countermodel.** The model of `cells-of-structures.md` §3 refutes descent. So the derivability of p from descent at → stays open.
+
+## 4. Against the rewritten §5 (PR 3239)
+
+*Added the same day. §§1–3 above read the earlier version of §5, which had two cases. The rewritten §5.1 gives, at each entry e of dimension j, a component k_e with the type of the interchange cell of κ with e, for every k and j. Here I check it on the disk pairs by writing out the types.*
+
+**Verdict: every disk pair comes out, and so do Lemma C and chapter 8's uses, with one wording point.**
+- §2's reduction and conjecture are no longer needed.
+- §3 still stands, for descent alone.
+
+*Which pair is which.* By (shape), a k-cell between maps W → U is a multimap (W, ⟦Dᵏ⟧ ▸ U). Take U := ∀Φ_j, the cone of a j-cell, whose structures on W are the multimaps (W, ⟦Dʲ⟧ ▸ A). Then k-cells of cones on W = ⊤ are multimaps (⟦Dᵏ⟧, ⟦Dʲ⟧ ▸ A). The word order puts κ first, so the tensor is Dᵏ ⊗ Dʲ, as in §5.1's table. So:
+- p_{Dᵐ,Dⁿ} is the rule at k = m with Φ = Φ_n, at the generic target;
+- Lemma C at (m, j) is the rule at k = m with Φ = Φ_j;
+- every ordered pair is covered;
+- W carries the other inputs.
+
+*Orientation, (1, 1).* Steiner's tensor gives d(κ ⊗ r) = (κ⁺ − κ⁻) ⊗ r − κ ⊗ (r⁺ − r⁻). So the source of the top cell is κ⁻ ⊗ r followed by κ ⊗ r⁺, that is, c_r · (v ◃ κ). The target is κ ⊗ r⁻ followed by κ⁺ ⊗ r, that is, (u ◃ κ) · c′_r. This is §5.1's row, with κ first. ✓
+
+*(2, 1).* Φ = (a, b, r : a → b), and K : k ⇒ k′ is a 2-cell of cones between 1-cells k, k′ : c → c′. The components are:
+- K_a : k_a ⇒ k′_a and K_b : k_b ⇒ k′_b, which are 2-cells between the values;
+- K_r, a 3-cell from (c_r ◃ K_b) ; k′_r to k_r ; (K_a ▹ c′_r). Both sides are 2-cells from c_r · k_b to k′_a · c′_r.
+
+This is the top cell of D² ⊗ D¹. The data are c, c′, k, k′ and K, each with components at a, b and r. That is 15 cells, the Steiner basis of D² ⊗ D¹, {s₀, t₀, s₁, t₁, α} × {a, b, r}. Their types are the Steiner faces. ✓
+
+*(1, 2).* Φ = (a, b, f, g : a → b, α : f → g), and k : c → c′ is a 1-cell of cones. The components are:
+- k_a and k_b, which are 1-cells;
+- the lax squares k_f : c_f · k_b → k_a · c′_f and k_g : c_g · k_b → k_a · c′_g;
+- k_α, a 3-cell from (c_α ◃ k_b) ; k_g to k_f ; (k_a ▹ c′_α). Both sides are 2-cells from c_f · k_b to k_a · c′_g.
+
+This is the top cell of D¹ ⊗ D², and again there are 15 cells, {0, 1, κ} × {a, b, f, g, α}. ✓
+
+*All (k, j).* The recursion of §5.1 is on Φ for the entries and on the ends for the lower cells of Dᵏ. It produces one component for each pair of a basis cell of Dᵏ and a basis cell of Dʲ, each with the type of its Steiner face. (lift) and (unit) say that this description and the multimap (⟦Dᵏ⟧, ⟦Dʲ⟧ ▸ A) agree, which gives p and its inverse at every pair. With Prop. P this covers every pair of pasting shapes. So chapter 8 §8.0 item 3 (iv) is derived again, and so are §7.9's Lemma C and `mix`, once the rule is adopted.
+
+*The wording point.* §5.1 says that the faces of r at the ends of κ are moved along υ₀ ∘ [c₀] ≡ c₀. The side faces need the same. In the type of k_α, the faces f ⊗ κ and g ⊗ κ are interchange coherences of f[υ₀] with κ = [k₀]. The diagram needs the components k_f and k_g there. The two agree by the cell υ₀ ∘ [k₀] ≡ k₀ of (lift) at Φ₀, whose component at f is exactly that interchange cell. So the text should say "the faces of r, at the ends of κ and along κ, are moved along the cells of (lift) at Φ₀". The alternative is to write the type with k_f and k_g directly. Neither changes what is accepted. Both make the assembled data a (Dᵏ ⊗ Dʲ)-diagram only up to these ≡ moves, which is how §7.9 reads it.

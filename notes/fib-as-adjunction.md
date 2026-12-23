@@ -46,6 +46,7 @@ Fix (E, p). By j at W-points for each W, the pair (α ▹ t, ℓ ▹ t) represen
 - **v**: pins the X-component of u to ≡ 1.
 - **u is lax, not pseudo**, by test (a).
 - **a, t, i, i₁, i₂** are not entries: they are derived, or implied by j.
+- **u rather than only its E-component ℓ.** The candidate of "Decide whether the kernel needs marks" (ℓ : pr → α lax, c : (ℓ ▹ p);|o| ≡ uni, Inv(P)) passes the same three tests, and it is this form without u's comma component. That component is not redundant in use. It is a square from f to 1_{cod f} in [⟦D¹⟧, X], and it is what lets (DESC) at → over points *return* the two connections of ⟦D¹⟧ (`connections-from-descent.md` §1, unread). With ℓ alone, (DESC) returns no square, and S113's connections would have to be assumed again. It adds no freedom: given ℓ and v, the pairs (filler φ_t, ℓ_t) with φ_t invertible are cocartesian lifts with an identification, which j makes contractible (§2 at the 2-cells). So **keep u, v and j₀**, and take the candidate's P, with W on the left, as j.
 
 ## 4. Open
 

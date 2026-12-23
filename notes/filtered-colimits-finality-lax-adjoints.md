@@ -240,7 +240,7 @@ Let g′ : y → x be the transpose of g. Under the dualities of x and y the two
 
 ### 5.1 Every n
 
-*2026-12-23, **unread**. This closes T-2 of the reading. n is a numeral, as in Proposition 11.*
+*2026-12-23, **read** with §5.2 (`reviews/lax-arrows-n-dualisable-reading-2026-12-23.md`): Lemmas 8′, 8″ and Theorem 12′ hold, with the sides right, and Theorem 12′ is JFS Theorem 7.6 at j = 1 (⟦D¹⟧\C is their C→). Part 2 should cite Proposition 17 in its left-handed form (L-1). This closes T-2 of the reading. n is a numeral, as in Proposition 11.*
 
 **Definitions.** A k-cell is *once right adjunctible* if it has a right adjoint. It is *n times right adjunctible* if it has a right adjoint and the unit and the counit are n − 1 times right adjunctible. Adjoints are unique, so this is a property, and equivalences on homs preserve and reflect it. An object X is *n-dualisable* if it has a dual and ev_X and coev_X are n − 1 times right adjunctible. The usual definition asks for adjoints on both sides at each level. The two agree by Corollary 7.12 of Johnson-Freyd and Scheimbauer ([arXiv:1502.06526](https://arxiv.org/abs/1502.06526)); derived in §5.2.
 
@@ -274,7 +274,7 @@ With Proposition 11: the lax twisted field theories on the free object on one n-
 
 ### 5.2 Adjoints on one side are enough
 
-*2026-12-23, **unread**. This derives the statement cited in §5.1.*
+*2026-12-23, **read** (`reviews/lax-arrows-n-dualisable-reading-2026-12-23.md`): holds; its left-handed form holds by the same proof. This derives the statement cited in §5.1.*
 
 > **Lemma 16.** Let l ⊣ r with unit η : 1 → l ; r and counit ε : r ; l → 1. If η and ε have right adjoints, then r ⊣ l, with unit ε^R : 1 → r ; l and counit η^R : l ; r → 1.
 
@@ -298,7 +298,7 @@ With Proposition 11: the lax twisted field theories on the free object on one n-
 | B33, additivity and localisation in K-theory | *Correction to [`blakers-massey-and-pi4.md`](blakers-massey-and-pi4.md) §6:* this does not wait for item D. A simplicial groupoid is a family over the opposite of the simplex category, and its realisation is the free groupoid on the total object. Realisation commutes with products by Corollary 4, once the simplex category is shown to be sifted. The known proofs of additivity use Theorem A for such families, which is at hand. *Since then:* additivity is derived in another way, with Span(C) as an object, and localisation too ([`k-theory-additivity.md`](k-theory-additivity.md)) |
 | D34, squares | **Derived since**, by Theorem C of `segal-families-by-modules.md`: [`objects-from-their-squares.md`](objects-from-their-squares.md), read. Theorem B of `objects-from-homs.md` was not enough, since the homs are categories |
 | E14, additivity | for the definition of §4 it says nothing: an E_{m+n}-monoid is an m-fold delooping of an n-fold one by definition. The content is the comparison with the operad, which has no finite definition here |
-| E22, Tannaka | *A case.* If U : M → Z is represented by an object m of M, then the endomorphisms of U are U(m), by Yoneda. So a ring is recovered from the forgetful functor on any full category of its modules that contains the ring. *Missing:* the case of finite dimensional comodules, where U is not represented and one needs that a comodule is a filtered union of finite ones (Theorem 1 is what that uses), and the recognition theorem |
+| E22, Tannaka | **Derived since** for abelian categories: [`tannaka-reconstruction.md`](tannaka-reconstruction.md), unread. If U : M → Z is represented by an object m of M, the endomorphisms of U are U(m), by Yoneda. The missing step was to reduce to this case one object at a time |
 | H3, opetopic types | Theorem B of `objects-from-homs.md` starts from a Segal family over Δ. What is missing here comes before that: *to make a Segal family from an opetopic one*, that is, to choose the simplices from the opetopic cells with all their coherence. One search found no proof of this in the literature. [arXiv:2105.00024](https://arxiv.org/abs/2105.00024v1) shows that every type is an ∞-groupoid in this sense in one way, and its abstract claims no comparison for categories. The opetopic models of [arXiv:2001.07924](https://arxiv.org/pdf/2001.07924) are presheaves on free algebras, which for categories are the simplices themselves. After that step Theorem B gives the category. The object of all opetopic types needs a universe |
 
 ## 7. To be read
@@ -308,6 +308,6 @@ With Proposition 11: the lax twisted field theories on the free object on one n-
 3. §3: (♯), Lemma 8, and the step from Dⁿ to Dⁿ⁺¹ in Theorem 9.
 4. §4, step 1.
 
-§3.3 is **unread**, above all its step 3. §5.1 is **unread**, above all Lemma 8′ (the direction of the two 3-cells) and the form of the homs in Lemma 8″. §5.2 is **unread**, above all step 2 of Proposition 17.
+§3.3 is **unread**, above all its step 3. §§5.1 and 5.2 are **read** (`reviews/lax-arrows-n-dualisable-reading-2026-12-23.md`): they hold, including the direction of the two 3-cells in Lemma 8′, the form of the homs in Lemma 8″ and step 2 of Proposition 17.
 
 All of 1 to 4 are read, and so are §3.1, Theorem 12 and part 3 of Theorem 9 (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`).

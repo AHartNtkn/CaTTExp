@@ -1,6 +1,6 @@
 # Contracting a cylinder over an arbitrary finite index, in the kernel
 
-*2026-12-22, thread "Find unbiased rules for the kernel", ledger S66. It carries out the plan of `reviews/hss-quotient-cylinders-2026-12-22.md` §5.2 for cylinders of cells. [argued; checked in `reviews/cylinder-contraction-check-2026-12-22.md`, correct with one gap in Step 2 and two precisions, all applied here. The gap is closed in a different way from the review (Lemma R⁺), and that part is unchecked]*
+*2026-12-22, thread "Find unbiased rules for the kernel", ledger S66. It carries out the plan of `reviews/hss-quotient-cylinders-2026-12-22.md` §5.2 for cylinders of cells. [argued; checked in `reviews/cylinder-contraction-check-2026-12-22.md`, correct with one gap in Step 2 and two precisions, all applied here. The gap is closed in a different way from the review (Lemma R⁺). That part was read in §5 of the same check and holds; its precisions R-1 to R-3 are in the text. §3.1 is not covered by the check]*
 
 ## 0. Result
 
@@ -24,7 +24,7 @@ S_v and T_v contain the values P(∂v), so the type contains N_h(P(∂v)). This 
 
 ## 2. The construction
 
-**(Pasting input).** For a pasting context R, two parallel invertible comparisons in the homs of S(R) from end 0 to end 1 are joined, in every dimension, also relative to a boundary. This is (HSS^μ), with its direct proof in `hss-quotient-cylinders` §3, which does not use (E).
+**(Pasting input).** For a pasting context R, two parallel invertible comparisons in the homs of S(R) from end 0 to end 1 are joined, in every dimension, also relative to a boundary. This is (HSS^μ), with its direct proof in `hss-quotient-cylinders` §3, which does not use (E). "Comparison" means a term over S(R) that is pure, with inverses of `inv` cells: coherences, the Φ's, lids along the standard components, and inverses of these. Theorem P's direct proof covers these terms, because the invertible cells of the free category are identities once the Φ's are inverted (R-1).
 
 **Step 1: standard components over disks.** Over S(Dᵈ) there are cells D_d of the type of h(Φ_d), where the lower components are the D's of the faces. They exist by induction on d: both sides of the type are invertible comparisons with the same ends, so they are joined, by the pasting input at R = Dᵈ. At the end 1, the identity cylinder is the standard component. D_d is a term with Φ_d and its faces as variables. Write D(X) for its value at a cell X of the same shape as Φ_d.
 
@@ -32,8 +32,8 @@ S_v and T_v contain the values P(∂v), so the type contains N_h(P(∂v)). This 
 
 *Proof.* The faces of a variable of a pasting context are variables. So the pairs can be removed one at a time, a v of highest dimension first, since no other declaration mentions a_v or c_v.
 - a_v lies over the a's of the faces, and D(Φ_v) over the D's. Let L_v be the lid of D(Φ_v) along the c's of the faces, and l_v : D(Φ_v) ⇝ L_v its filler. Both are pure, and they mention only lower pairs. Let ρ be the substitution a_v ↦ L_v, c_v ↦ l_v, the identity elsewhere.
-- There is an `inv` cylinder κ from ρ to the identity. Its component at a_v is the cell L_v ≅ a_v obtained from l_v⁻ and c_v. At c_v it is the cancellation cell for l_v, and elsewhere it is an identity.
-- Given a sphere (s, t), the sphere (ρs, ρt) does not contain the pair v. It has a filler F by induction. Then N_κ(s)⁻ ; F ; N_κ(t), with the pads of the lid, is a filler of (s, t) itself. All of this is pure.
+- There is an `inv` cylinder κ from ρ to the identity. Its component at a_v is l_v⁻ ; c_v, with the cancellation cells c_f⁻ ; c_f ≅ 1 of the faces f of v as pads (Lemma F), so that it lies over the identity at the faces (R-3). At c_v it is the cancellation cell for l_v, and elsewhere it is an identity.
+- Given a sphere (s, t), the sphere (ρs, ρt) does not contain the pair v. It has a filler F by induction. Then N_κ(s)⁻ ; F ; N_κ(t), with the pads of the lid, is a filler of (s, t) itself. All of this is pure. At a head coh_{R″,A}[σ] the cell N_κ, like N_{h_a} below, is the standard naturality cell over the cylinder on R″, at κσ. The pasting input at S(R″) fills it. So the input is used at every head context R″ of s and t, not only at R (R-2).
 - When no pair is left, the sphere is pure over S(R), and the pasting input fills it. ∎
 
 **Step 2: a comparison for every term.** For a pasting context R let R⁺ be S(R) extended, at each variable v of dimension ≥ 1, by
@@ -100,7 +100,7 @@ So **(T_R) can be replaced by the statement in (c)**, about given terms and not 
 
 ## 4. What a check should look at
 
-1. *(The check settled items 1 to 4. New: Lemma R⁺, that κ is an `inv` cylinder with the stated components and that the filler obtained by conjugation has the boundary (s, t) literally.)* The pasting input is used relative to a boundary, and only for cells from end 0 to end 1.
+1. *(The check settled items 1 to 4 and Lemma R⁺. Item 5 is open.)* The pasting input is used relative to a boundary, and only for cells from end 0 to end 1.
 2. In Step 2, the claim that N, P and D commute with substitution literally, so that the boundary of C_t is C of the boundary. For P this needs the values P(w) to be defined by structural recursion. If the convention (C) of spec §9.2 allows another choice, compare the two choices first, over the scheme of each head.
 3. N at a lax cylinder with these components: the mixed Gray cells it inverts have an `inv` factor (spec §5.0, (H3)).
 4. In Step 3, that the boundary of h(Φ_v) contains nothing except components already covered by C.

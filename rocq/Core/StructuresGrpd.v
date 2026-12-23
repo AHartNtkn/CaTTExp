@@ -71,9 +71,9 @@ Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
   match ix with
   | d_ctx E [] d_nil =>
       let n0 := data_start first q E in
-      if Nat.eqb n0 (len E) then st_rows st cell b ix else
+      if Nat.eqb n0 (len E) then st_rows st cell eqK b ix else
       let E0 := Brep.take n0 E in
-      if signature first q E0 then
+      if signature st eqK first q E0 then
         let gs := gen_sub st first q ix E in
         let U := at_head st s_form first q i ix (ids q) in
         match s_kind b with
@@ -91,8 +91,8 @@ Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
                 let lcell d := at_head st s_lift_cell first q d ix (ids (len E)) in
                 if op_entry q E0 i then
                   Some (mk_row [is_ctx E] E
-                    (if first then comp_ty st cell q E0 i A gs (ids (len E0)) lift lcell
-                     else comp_ty st cell q E0 i A (ids (len E0)) gs lift lcell))
+                    (if first then comp_ty st cell eqK q E0 i A gs (ids (len E0)) lift lcell
+                     else comp_ty st cell eqK q E0 i A (ids (len E0)) gs lift lcell))
                 else None
             | None => None end
         | s_unit =>
@@ -101,6 +101,6 @@ Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
             else None
         | _ => None end
       else None
-  | _ => st_rows st cell b ix
+  | _ => st_rows st cell eqK b ix
   end.
 End Grpd.

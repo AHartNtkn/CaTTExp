@@ -50,6 +50,6 @@ Proof. vm_compute. reflexivity. Qed.
 Definition Z_sig : Ctx name := ctx_of [star; star; ob 0 1; ob 1 1; ob 1 1; ob 1 1;
   eqv (ob 1 1) (comp (v 1) (v 1) (v 4) (v 1) (v 3)) (unit_ star (v 1)); eqv (ob 1 1) (comp (v 1) (v 1) (v 3) (v 1) (v 5)) (unit_ star (v 1))].
 (* Accepted now that ends are any terms; the name stays until the owner renames it *)
-Example Z_refused : closed_ok Z_sig = true /\ signature true 1 Z_sig = true.
+Example Z_refused : closed_ok Z_sig = true /\ signature n_st name_eqb true 1 Z_sig = true.
 Proof. vm_compute. split; reflexivity. Qed.
 Print Assumptions circle_part.

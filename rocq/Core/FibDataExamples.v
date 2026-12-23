@@ -21,7 +21,7 @@ Definition stand_in {K} (st : st_name -> K) (b : st_name) : option (row K) :=
   | s_lift => if Nat.eqb (s_i b) q then ok (arr star (var q) (at_head st s_form false q q (sig_ix Sg) (ids q))) Sg else None
   | _ => None end.
 Definition st_or_below {K} (st : st_name -> K) (cell : coh_name -> K) (same : K -> K -> bool) (b : st_name) (ix : Data K) : option (row K) :=
-  match st_rows st cell b ix with
+  match st_rows st cell same b ix with
   | Some r => Some r
   | None => if negb (s_first b) && Nat.eqb (s_q b) 7 && eqb_data K same ix (sig_ix below_sig) then stand_in st b else None end.
 Definition rows (k : name) (ix : Data name) : option (row name) :=
@@ -31,10 +31,10 @@ Definition T : table name :=
      pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Lemma ctx_checked G : checks name T 60 (extend G star) (var (len G)) star = true -> ok_ctx name T G.
 Proof. intros c. apply checks_sound in c as [w _]. now inversion w. Qed.
-Example comma_covered : signature (K := name) false 3 comma_sig = true. Proof. reflexivity. Qed.
-Example out_covered : signature (K := name) false 3 out_sig = true. Proof. reflexivity. Qed.
+Example comma_covered : signature n_st name_eqb false 3 comma_sig = true. Proof. reflexivity. Qed.
+Example out_covered : signature n_st name_eqb false 3 out_sig = true. Proof. reflexivity. Qed.
 (* Accepted now that ends are any terms; the stand-in rows go next *)
-Example below_not_covered : signature (K := name) false 7 below_sig = true. Proof. reflexivity. Qed.
+Example below_not_covered : signature n_st name_eqb false 7 below_sig = true. Proof. reflexivity. Qed.
 Definition F := fib n_st n_cell.
 Definition M := fib_map n_st n_cell.
 Theorem fib_ok : ok_ctx name T F. Proof. apply ctx_checked. vm_compute. reflexivity. Qed.

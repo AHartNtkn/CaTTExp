@@ -13,7 +13,7 @@ Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_n
 Definition view (k : name) : option mm_name := match k with n_mm m => Some m | _ => None end.
 Definition rows (k : name) (ix : Data name) : option (row name) := match k with
   | n_rule c => coh_rows_with n_rule name_eqb (Generic.tree_extra view) (Generic.tree_accept n_rule name_eqb view) c ix
-  | n_st b => st_rows n_st n_rule b ix
+  | n_st b => st_rows n_st n_rule name_eqb b ix
   | n_mm m => mm_rows n_mm m ix
   | n_pr p => prod_rows n_pr n_st n_rule n_mm p ix end.
 Definition T : table name := {|

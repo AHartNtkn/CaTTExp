@@ -362,7 +362,9 @@ with wtm (fuel : nat) (G : Ctx K) (env : wenv) (t : Tm K) {struct fuel} : option
                   let ordered := flat_map (fun j => match find (fun '(a, _, _) => Nat.eqb a j) inside with Some c => [c] | None => [] end) (seq 0 (e_m env)) in
                   let fix tiles (j : nat) (xs : list (nat * nat * nat)) : bool := match xs with
                     | [] => Nat.eqb j (e_m env) | (a, b, _) :: xs => Nat.eqb a j && Nat.ltb a b && tiles b xs end in
-                  if tiles 0 ordered && Nat.eqb (length ordered) (length inside) then
+                  if tiles 0 ordered && Nat.eqb (length ordered) (length inside) &&
+                     (* as in word_reading: a vertex of D outside the columns has one node *)
+                     forallb (fun '(y, sp) => match sp with Some _ => true | None => Nat.eqb (length (in_vertex D y)) 1 end) sps then
                     let colsD := map (fun '(_, _, y) => y) ordered in
                     let starts := map (fun '(a, _, _) => a) ordered in
                     let envD := make_env D pD colsD in
@@ -442,7 +444,11 @@ Definition word_reading (G0 : Ctx K) (A0 : Ty K) : option (Ctx K * Ty K * list (
           first_some (fun asg =>
             match wcolumns G0 p asg with
             | Some (cols, after, n) =>
-                if match wgap A0 with Some g => gap_valid n g && Nat.eqb (gap_pos n g) after | None => true end then
+                (* a vertex outside the columns is not read, so it has one node: the
+                   node that the tree keeps. Two parallel nodes there, g and g', would be
+                   read as one, and f ; g ⇒ f' ; g' would be typed from f ⇒ f' (S136). *)
+                if forallb (fun y => mem y cols || Nat.eqb (length (in_vertex G0 y)) 1) (w_outs p) &&
+                   match wgap A0 with Some g => gap_valid n g && Nat.eqb (gap_pos n g) after | None => true end then
                   let env := make_env G0 p cols in
                   let l := wlayout G0 cols in
                   match all_some (map (fun sl => match sl with

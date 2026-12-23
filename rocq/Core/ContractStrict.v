@@ -1,8 +1,10 @@
 (* Terms whose heads are coherences, also in the Δ and A of every coherence's
    index ([strict]), or only along the term ([lax], which is mixed_tm). The
    duality D at the kernel's rows reads a typed coherence back as a globular one
-   when its Δ and A have coherence heads only (notes/open-issues.md S129), so
-   the proofs of Core/ContractDualSide.v ask the strict form there; at a table
+   when its Δ and A have coherence heads only and no cell in another gap than
+   the last (notes/open-issues.md S129: a cell in the first gap is read by the
+   planar rule and not by the globular one), so the strict form also refuses
+   those; the proofs of Core/ContractDualSide.v ask the strict form there; at a table
    whose rows are the globular ones the lax form is enough. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Contract Core.Variables Core.ContractRun Core.ContractInduction Core.ContractNatural.
@@ -10,14 +12,19 @@ Import ListNotations.
 
 Section Strict.
 Context {K : Type} (cell : coh_name -> K) (same : K -> K -> bool) (name_refl : forall k, same k k = true) (strict : bool).
+(* Types whose terms are variables, with no cell in another gap than the last *)
+Fixpoint v_ty (A : Ty K) : bool := match A with
+  | star => true | arrg B t u 0 | eqv B t u => v_ty B && (is_var t && is_var u) | arrg _ _ _ (S _) => false end.
+Fixpoint v_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => v_ctx G && v_ty A end.
 Fixpoint wm_ty (A : Ty K) : bool := match A with
-  | star => true | arrg B t u _ | eqv B t u => wm_ty B && (wm_tm t && wm_tm u) end
+  | star => true | arrg B t u 0 | eqv B t u => wm_ty B && (wm_tm t && wm_tm u)
+  | arrg B t u (S _) => negb strict && (wm_ty B && (wm_tm t && wm_tm u)) end
 with wm_tm (t : Tm K) : bool := match t with
   | var _ => true | coh _ _ s => wm_sub s
   | former k ix s => is_plain cell same k && (wm_sub s && (negb strict || wm_data ix)) end
 with wm_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => wm_ctx G && wm_ty A end
 with wm_sub (s : Sub K) : bool := match s with sub_empty => true | sub_extend s t => wm_sub s && wm_tm t end
-with wm_data (d : Data K) : bool := match d with d_ctx G _ (d_ty A _) => wm_ctx G && wm_ty A | _ => true end.
+with wm_data (d : Data K) : bool := match d with d_ctx G _ (d_ty A _) => (if strict then v_ctx G else wm_ctx G) && wm_ty A | _ => true end.
 
 Lemma wm_lax : strict = false -> (forall A, wm_ty A = mixed_ty cell same A) /\ (forall t, wm_tm t = mixed_tm cell same t) /\ (forall s, wm_sub s = mixed_sub cell same s).
 Proof. intros e. apply syntax_ind; intros; gap_cases; simpl; rewrite ?e; simpl; rewrite ?andb_true_r; repeat match goal with h : _ = _ |- _ => rewrite h; clear h end; reflexivity. Qed.
@@ -41,17 +48,40 @@ Lemma wm_ids n : wm_sub (ids n) = true. Proof. induction n as [|n IH]; [reflexiv
 Lemma wm_boundary A : wm_ty A = true -> wm_sub (boundary A) = true.
 Proof. unfold boundary. induction A as [|B IH t u [|g]|B IH t u]; cbn [wm_ty sphere]; try reflexivity; intros h; try discriminate; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *;
   change ((wm_sub s && wm_tm t) && wm_tm u = true); rewrite !andb_true_iff; auto. Qed.
-Lemma wm_coherence r D A s : wm_ctx D = true -> wm_ty A = true -> wm_sub s = true -> wm_tm (coherence cell r D A s) = true.
-Proof. intros d a h. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. rewrite name_refl, h, d, a. now destruct strict. Qed.
-(* the poles and the generic cell of a type have variables only *)
-Lemma wm_sphere B : wm_ctx (poles B) = true /\ wm_ty (generic B) = true.
+Lemma v_wm_ty A : v_ty A = true -> wm_ty A = true.
 Proof.
-  unfold poles, generic. induction B as [|B IH t u g|B IH t u]; [now split|..]; cbn [sphere]; destruct (sphere B) as [[P G] r]; cbn [fst snd wm_ctx wm_ty wm_tm] in *;
-    destruct IH as [-> ->]; now split.
+  induction A as [|B IH t u [|g]|B IH t u]; cbn [v_ty]; intros h; parts; try discriminate; [reflexivity|..];
+    destruct t; try discriminate; destruct u; try discriminate; cbn [wm_ty wm_tm]; now rewrite IH.
+Qed.
+Lemma v_wm_ctx G : v_ctx G = true -> wm_ctx G = true.
+Proof. induction G as [|G IH A]; [reflexivity|]. cbn [v_ctx wm_ctx]. intros h. parts. now rewrite IH, v_wm_ty. Qed.
+(* The Δ of a coherence: variables only at the strict test *)
+Definition wm_base (D : Ctx K) : bool := if strict then v_ctx D else wm_ctx D.
+Lemma wm_base_ctx D : wm_base D = true -> wm_ctx D = true.
+Proof. unfold wm_base. destruct strict; [apply v_wm_ctx|exact (fun h => h)]. Qed.
+Lemma wm_coherence r D A s : wm_base D = true -> wm_ty A = true -> wm_sub s = true -> wm_tm (coherence cell r D A s) = true.
+Proof. intros d a h. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. unfold wm_base in d. rewrite name_refl, h, d, a. now destruct strict. Qed.
+Lemma v_sphere B : strict = true -> wm_ty B = true -> v_ctx (poles B) = true /\ v_ty (generic B) = true.
+Proof.
+  intros es. unfold poles, generic. induction B as [|B IH t u [|g]|B IH t u]; intros hB; [now split|..]; cbn [sphere wm_ty] in *; destruct (sphere B) as [[P G] r]; cbn [fst snd v_ctx v_ty is_var] in *;
+    parts; try (rewrite es in *; discriminate); destruct (IH ltac:(assumption)) as [-> ->]; now split.
+Qed.
+Lemma lax_sphere B : strict = false -> wm_ctx (poles B) = true /\ wm_ty (generic B) = true.
+Proof.
+  intros es. unfold poles, generic. induction B as [|B IH t u [|g]|B IH t u]; [now split|..]; cbn [sphere]; destruct (sphere B) as [[P G] r]; cbn [fst snd wm_ctx wm_ty wm_tm] in *;
+    destruct IH as [-> ->]; rewrite ?es; now split.
+Qed.
+Lemma wm_sphere B : wm_ty B = true -> wm_base (extend (poles B) (generic B)) = true /\ wm_ty (generic B) = true.
+Proof.
+  intros hB. unfold wm_base. destruct strict eqn:es.
+  - destruct (v_sphere B es hB) as [p g]. cbn [v_ctx]. rewrite p, g. split; [reflexivity|now apply v_wm_ty].
+  - destruct (lax_sphere B es) as [p g]. cbn [wm_ctx]. now rewrite p, g.
 Qed.
 Lemma wm_refl B u : wm_ty B = true -> wm_tm u = true -> wm_tm (refl_ cell B u) = true.
 Proof.
-  intros b h. unfold refl_. cbn [refl_at]. destruct (wm_sphere B) as [p g]. apply wm_coherence; cbn [wm_ctx wm_ty wm_tm wm_sub]; rewrite ?p, ?g, ?h, ?wm_boundary by exact b; reflexivity.
+  intros b h. unfold refl_. cbn [refl_at]. destruct (wm_sphere B b) as [p g]. apply wm_coherence; [exact p|..].
+  - cbn [wm_ty wm_tm]. now rewrite g.
+  - change (wm_sub (boundary B) && wm_tm u = true). now rewrite wm_boundary, h.
 Qed.
 Lemma wm_set n y u : wm_tm u = true -> wm_sub (set_var n y u) = true.
 Proof. intros h. apply wm_arguments. intros i. destruct (Nat.eqb i y); [exact h|reflexivity]. Qed.

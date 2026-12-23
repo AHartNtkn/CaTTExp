@@ -505,6 +505,38 @@ impl Checker {
         }
     }
 
+    /// why a cell into a grpd_k object did not get Inv from a datum
+    fn grpd1_why(&mut self, t: TmId) -> String {
+        let Ok(tt) = self.infer(t) else { return "?".into() };
+        let (lvl, tgt) = match self.hd_and_target(t) { Ok(x) => x, Err(_) => return "?".into() };
+        let Some(c) = tgt else { return "no target".into() };
+        let datum = matches!(self.st.tmd(c), Tm::Var(v) if self.grpd_datum.contains_key(v));
+        let k = self.obj_marks(c).ok().and_then(|m| m.grpd);
+        let obj = match self.st.tmd(c) { Tm::Var(_) => "var", _ => "former" };
+        let gap = matches!(self.st.tyd(tt), Ty::Gap(..));
+        format!("{} grpd {:?}, level {}, {}{}", obj, k, lvl, if datum { "datum" } else { "no datum" }, if gap { ", inner gap" } else { "" })
+    }
+
+    fn grpd1_try(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
+        if self.grpd_datum.is_empty() {
+            return Ok(None);
+        }
+        let tt = self.infer(t)?;
+        let Ty::Arr(b, _, _) = self.st.tyd(tt).clone() else { return Ok(None) };
+        if b == self.st.star {
+            return Ok(None);
+        }
+        let Some((ins, c)) = self.op_parts(b) else { return Ok(None) };
+        let Tm::Var(cv) = self.st.tmd(c).clone() else { return Ok(None) };
+        let Some((cc, dc)) = self.grpd_datum.get(&cv).copied() else { return Ok(None) };
+        if ins.is_empty() {
+            return Ok(None);
+        }
+        let r = self.grpd1_inv(t, cc, dc)?;
+        self.cohinv_datum += 1;
+        Ok(Some(r))
+    }
+
     fn inv_coh_raw(&mut self, t: TmId) -> R<(TmId, TmId)> {
         let r = self.inv_coh_raw0(t);
         if r.is_ok() {
@@ -553,9 +585,14 @@ impl Checker {
                 }
             }
         }
+        // item 2: a cell into an object with the grpd₁ datum, at level 1
+        // in the last gap: use₁, derived from the datum (grpd.rs)
+        if let Some(r) = self.grpd1_try(t)? {
+            return Ok(r);
+        }
         if self.legacy_inv(t)? {
             self.cohinv_legacy += 1;
-            let k = if self.obj_k_pub(t)? { "grpd_k object".to_string() } else { format!("{:?}", self.st.tmd(t)).split(|c: char| !c.is_alphanumeric()).next().unwrap_or("").to_string() };
+            let k = if self.obj_k_pub(t)? { format!("grpd_k object ({})", self.grpd1_why(t)) } else { format!("{:?}", self.st.tmd(t)).split(|c: char| !c.is_alphanumeric()).next().unwrap_or("").to_string() };
             *self.cohinv_legacy_kinds.entry(k).or_insert(0) += 1;
             return self.given_entries(t);
         }

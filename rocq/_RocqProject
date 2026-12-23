@@ -202,6 +202,7 @@ DualShapes.v
 GrayDualRaw.v
 Core/ContractDual.v
 Core/ContractDualSide.v
+Core/ContractDualDeep.v
 Core/ContractDualRow.v
 Core/ContractDualCells.v
 Core/ContractDualImages.v
@@ -222,6 +223,7 @@ Core/ShapeInputs.v
 Core/Arrow.v
 Core/ConeLists.v
 Core/ConeListsExamples.v
+Core/ConeListsKernelExamples.v
 Core/Mix.v
 Core/MixExamples.v
 Core/MultimapStructures.v
@@ -291,6 +293,7 @@ Core/StructuresGrpd.v
 Core/Kernel.v
 Core/ShapeNatural.v
 Core/ProductsNatural.v
+Core/ConeListsNatural.v
 Core/KernelCells.v
 Core/KernelContraction.v
 Core/KernelComposites.v
@@ -342,3 +345,5 @@ Core/PlanarRigidExamples.v
 Core/Cylinders.v
 Core/GrpdDatum.v
 Density/CounitUnique.v
+Core/KernelDual.v
+Core/KernelDualExamples.v

@@ -20,10 +20,12 @@
    the entry q the carrier W, and every later entry an operation
    ⟪L⃗, W, R⃗⟫ → T (or W → T), with L⃗, R⃗ and T terms over Γ.
 
-   Not here yet: cells in the cone, (nat) for these signatures, sources with
-   the carrier inside a nested list, and naturality under definitions. The
-   rows are not yet in MultimapStructures.v's mtable or in Kernel.v's table;
-   the examples use tables of their own (ConeListsExamples.v, MixExamples.v). *)
+   The rows are in Kernel.v's table as the head [cone_list], and unfolding
+   definitions carries them to the rows of the unfolded index
+   (ConeListsNatural.v); ConeListsKernelExamples.v checks I/I there. Not here
+   yet: cells in the cone, (nat) for these signatures, and sources with the
+   carrier inside a nested list. ConeListsExamples.v and MixExamples.v keep
+   tables of their own. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Brep Core.Multimap.
 Import ListNotations.

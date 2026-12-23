@@ -176,16 +176,41 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   later shape first). The cell after I is derived on the sheet, so its
   reverse square is refused as a primitive (review R-1). `dmove(s, t, p,
   q, r; c, κ₀, κ₁)` is c[i] moved along κ₀, κ₁, one coherence over the
-  generic cylinder checked by the rule; `dlifti` and (unit) use it. Not
-  yet: j ≥ 2, and the cell after I through j = 0 and j = 1 (vignettes
-  64–66).
+  generic cylinder checked by the rule; `dlifti` and (unit) use it. The
+  same holds at every j ≥ 1 with s, t parallel (j−1)-cells before I: ∂ᵢ
+  is read off the lax Gray cylinder, ∂^ε(c ⊗ i) = ∂^ε c ⊗ i ∪ c ⊗
+  ∂^{(−1)^j ε} i, as s_{j−1}[i] ; P(c[z⁻]) → P(c[z⁺]) ; t_{j−1}[i], where
+  P whiskers by the lower cells' cylinders. At j = 2 it is s[i] ; (p ▹
+  v[i]) → (u[i] ◃ q) ; t[i]. Each c[i] is one coherence head checked by
+  the planar rule, which reads a nested cylinder through its own reading
+  over the chain (`slot_l`), and the rule refuses the reversed head.
+  `dcyl(x)` is x[i] for a cell x before I. Not yet: the cell after I
+  through j = 0 and j = 1 (vignettes 64–66, 71).
 - **Places with carriers in them (`src/sig.rs`).** An open place may hold
   A\F or F/A with A fixed, or F ⊗ G, with carriers in F and G: sources of
   first entries and targets of last ones. In S⃗(h) such a place S gives
   S(h) := 1_{S(A)}⟨h⟩, (nat) at (S(A) ▸ S(τ)) over the entries before, as
   the sheet defines it, and (nat) takes such targets; X\A is refused
-  (vignette 67). Not yet: nested signatures with
-  carriers in them.
+  (vignette 67). A nested signature is such a place when the carriers
+  stand only in its open places. A last entry may start from X.N, the lax
+  pullback N ↓ X or X ↓ N along any n : N → P over Γ and an earlier entry
+  x : X → P, with r in either gap, written as the nested `Last{…}`; it
+  counts as the entry's carrier (S126, vignette 68). In a first
+  signature, p : X → B right after the carrier X (B over Γ) makes X a
+  carrier over B: each later entry d ending in X is followed by o_d :
+  d ; p ≡ w, and a cell r : u → v between such entries by o_r :
+  mv(r ▹ p; o_u, o_v) ≡ ω (vignette 69). An entry of a first signature
+  whose target is `lim` and not a carrier is notation: A\F gives an entry
+  (A, S⃗ ▸ F), F/A gives (S⃗, A ▸ F), and a last Δ′ with one source gives
+  its entries at W := S, named `n_e`; n itself is bound to the curried map
+  or the lift. A leg into an object over Γ is no entry: it is the display
+  p of a carrier over that object. A cell between maps into a residual is
+  the free arrow `n_arr` with I := ⟦D¹⟧ in its gap and its ends `n_0`,
+  `n_1`; into a last Δ′ of operations it is a cell `n_e` for each leg not
+  given by p. For a cell entry, n itself names no term yet: the cell back
+  into the residual or the limit is not built (vignette 70). Not yet: cells over X whose
+  ends are composites, the surface `X : * over B`, and cells between maps
+  into a last Δ′ that has cells.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in
@@ -221,9 +246,20 @@ following, which the kernel does not have (ledger E32; each is owned there):
   decides them: from declarations, the entailments, the meet of a limit's
   factors (T-lim for grpd/linv), the sort marks of a μ (O-init), an opaque
   head's stored marks and (FULL-mark) at object atoms, and it reads them in
-  (OBJ-k) and (OBJ-seg) without building the datum (s_C, ε_C) or using
-  use_k. For `trunc n` the decision only says which filler to build; the
-  filler itself must be a term (above).
+  (OBJ-k) and (OBJ-seg) without building the datum or using use_k, except
+  in the first slice of rebuild item 2 (`src/grpd.rs`, vignette 72): in a
+  check's, a let's or a section's context an object `(C : *)^{grpd 1}` gets
+  the datum Inv(ev₁) as two implicit entries c_C : υ[x₀] ≡ υ[x₁] and d_C :
+  |c_C| ≡ υ[i], for υ : (C/I, I ▸ C), and Inv of a cell of level 1 in the
+  last gap into C is derived from them (use₁: the transpose cutc(r; [f, g,
+  θ]), its residual cell, and coherences whose ≡ entries contract). A let's
+  datum parameters are filled at each use by the argument's datum; an
+  argument without one (a former, or an object labelled `trunc n`) is given
+  Inv(ev₁) by the old route, which reads the label. A coherence's context
+  may not carry `grpd k` (review D-1): a pasting context has no entries for
+  the datum. Higher levels, inner gaps, objects that are formers, `grpd k`
+  for k ≥ 2 and `trunc n` still read the label. For `trunc n` the decision only says
+  which filler to build; the filler itself must be a term (above).
 - **A coherence head's `trunc n` parameter.** At each use the checker builds
   the filler term and checks its type, but the head's substitution does not
   keep it: the stored term has the object only.

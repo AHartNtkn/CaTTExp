@@ -190,9 +190,10 @@ Proof. vm_compute. reflexivity. Qed.
 
 (* ---- A last entry from X × K, which is X.N of the sheet at P := ⊤: the shape of Core(Y),
    ν(X; ι : X → Y; k, k′ : X × I → X ⊗ I; e : 1 ≡ 1 on X × I) over Y, with I := ⟦D¹⟧. The
-   cells k ; can ≡ 1 and can ; k′ ≡ 1 of Core need can : X ⊗ I → X × I and, for the second,
-   a source that is a list after the universal multimap (S127); e stands for a cell over
-   X × I here, its ends are not read. S(h) at X × I is 1⟨h⟩ by (nat) ---- *)
+   cells k ; can ≡ 1 and can ; k′ ≡ 1 of Core need can : X ⊗ I → X × I, which is not a term
+   here yet; the second is read on the multimap, with the list source ⟪X, I⟫, which is
+   accepted (core_list_cell below). e stands for a cell over X × I here, its ends are not
+   read. S(h) at X × I is 1⟨h⟩ by (nat) ---- *)
 Definition Eprod := ctx [star; star; star; arr star (var 2) (var 0); arr star (var 2) (var 1)].
 Definition prodAt (a b : Tm K) : Tm K := hl s_form 2 2 Eprod (subs [a; b]).
 Definition XI := prodAt (var 1) D1.
@@ -210,6 +211,65 @@ Proof. vm_compute. reflexivity. Qed.
 (* Refused: X × X, two carriers, as the source of a last entry *)
 Example core_two_carriers_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (prodAt (var 1) (var 1)) (var 1)]) (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(* ---- Cells of type ≡ between maps with a list source (Structures.v, [lwhisk]): every level
+   is of type ≡, S(h) ◃ – is planar substitution at level 0 and induction on ≡ above it.
+   ν(X; f, g : ⟪Y, X⟫ → Y; c : f ≡ g) over Y, with one and two levels, μ(X; m, m′ : ⟪X, X⟫ → X;
+   c : m ≡ m′), and their contexts of morphisms, whose types are those of the components ---- *)
+Definition Elc := ctx [star; star; mh [0; 1] 0; mh [0; 1] 0; eqv (mh [0; 1] 0) (var 2) (var 3)].
+Definition Elc2 := ctx [star; star; mh [0; 1] 0; mh [0; 1] 0; eqv (mh [0; 1] 0) (var 2) (var 3); eqv (mh [0; 1] 0) (var 2) (var 3);
+  eqv (eqv (mh [0; 1] 0) (var 2) (var 3)) (var 4) (var 5)].
+Definition Efc := ctx [star; mh [0; 0] 0; mh [0; 0] 0; eqv (mh [0; 0] 0) (var 1) (var 2)].
+Definition ncx_ok q E j := check_ctx K T (check_premises K T 60) (ncx m_st m_rule bare_same Kernel.multimap q E j).
+Example list_cell_last : checks (ctx [star]) (hl s_form 1 1 Elc (ids 1)) star = true /\ ncx_ok 1 Elc 5 = true.
+Proof. split; vm_compute; reflexivity. Qed.
+Example list_cell_last_typed : checks (ctx [star]) (hl s_gen 1 4 Elc (ids 1))
+  (eqv (arr star (former (m_mm (mm_list 0)) d_nil (subs [var 0; hl s_form 1 1 Elc (ids 1)])) (var 0)) (hl s_gen 1 2 Elc (ids 1)) (hl s_gen 1 3 Elc (ids 1))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example list_cell_two_levels : checks (ctx [star]) (hl s_form 1 1 Elc2 (ids 1)) star = true /\ ncx_ok 1 Elc2 7 = true.
+Proof. split; vm_compute; reflexivity. Qed.
+Example list_cell_first : checks empty (hd s_form 0 0 Efc sub_empty) star = true /\ ncx_ok 0 Efc 4 = true.
+Proof. split; vm_compute; reflexivity. Qed.
+(* the component at c: S(h) ◃ c, whose level 0 puts h into the slot of X by planar
+   substitution (mm_psub 1 0 0), then induction on ≡ *)
+Example list_cell_component : exists B x, mor_ty m_st m_rule bare_same Kernel.multimap 1 Elc 5 4 =
+  eqv B x (lwhisk m_rule Kernel.multimap [p_const; p_sort 1] [var 0; var 1] [var 0; var 5] (hv 1 5) (var 0) [(var 6, var 7)] (var 8)).
+Proof. do 2 eexists. vm_compute. reflexivity. Qed.
+(* refused: a level of → over a list source, which would be a cell in the gap of a slot *)
+Example list_cell_arrow_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; mh [0; 1] 0; mh [0; 1] 0; arr (mh [0; 1] 0) (var 2) (var 3)]) (ids 1)) star = false.
+Proof. vm_compute. reflexivity. Qed.
+(* ---- Formers applied to carriers as places of a list, in a first entry: μ(X; a : ⟪X ⊗ V, X⟫ → X)
+   over V. At such a place S(h) is 1⟨h⟩ (by (nat), [lmaps]), put into its slot by planar
+   substitution like h at a carrier; with a cell of type ≡ too, μ(X; a, a′ : ⟪X ⊗ V, X⟫ → X; c : a ≡ a′).
+   The contexts of morphisms, whose types are built that way, are well formed ---- *)
+Definition L2 (a b : Tm K) := former (m_mm (mm_list 0)) d_nil (subs [a; b]).
+Definition hX (k : nat) : Tm K := var (10 + k).
+Definition Elf := ctx [star; star; arr star (L2 (tenAt (var 1) (var 0)) (var 1)) (var 1)].
+Definition Elf2 := ctx [star; star; arr star (L2 (tenAt (var 1) (var 0)) (var 1)) (var 1); arr star (L2 (tenAt (var 1) (var 0)) (var 1)) (var 1);
+  eqv (arr star (L2 (tenAt (var 1) (var 0)) (var 1)) (var 1)) (var 2) (var 3)].
+Example list_former_first : checks (ctx [star]) (hd s_form 1 1 Elf (ids 1)) star = true /\ ncx_ok 1 Elf 3 = true /\
+  checks Elf (hd s_lift 1 1 Elf (ids 3)) (arr star (hd s_form 1 1 Elf (ids 1)) (var 1)) = true.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+Example list_former_cell : checks (ctx [star]) (hd s_form 1 1 Elf2 (ids 1)) star = true /\ ncx_ok 1 Elf2 5 = true.
+Proof. split; vm_compute; reflexivity. Qed.
+(* the maps of the places of a's source: (nat) at X ⊗ V, and h_X itself at X *)
+Example list_former_slots : (exists D s, lmaps m_st bare_same Kernel.multimap 1 Elf (ids 3) (ids 3) hX hX [tenAt (var 1) (var 0); var 1] 0 =
+    former (m_st (mk_st s_nat true 1 0)) D s) /\
+  lmaps m_st bare_same Kernel.multimap 1 Elf (ids 3) (ids 3) hX hX [tenAt (var 1) (var 0); var 1] 1 = var 11.
+Proof. split; [do 2 eexists|]; vm_compute; reflexivity. Qed.
+(* Refused: such a place in a last entry's list (its one carrier must be a place by itself),
+   ν(X; f : ⟪X, X ⊗ V⟫ → V) *)
+Example list_former_last_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (L2 (var 1) (tenAt (var 1) (var 0))) (var 0)]) (ids 1)) star = false.
+Proof. vm_compute. reflexivity. Qed.
+(* Core(Y) with its last cell read on the multimap: c′ : ⟪X, I⟫ → X ⊗ I, between η and η here
+   (it stands for η ; can ; k′ ≡ η; can is not a term of Rocq yet, so its ends are not read) *)
+Definition XIl := former (m_mm (mm_list 0)) d_nil (subs [var 1; D1]).
+Definition etaX := hd s_gen 2 3 Eten (subs [var 1; D1]).
+Definition Ecore' := ctx [star; star; arr star (var 1) (var 0); arr star XI (tenAt (var 1) D1); arr star XI (tenAt (var 1) D1);
+  eqv (arr star XI XI) (one XI) (one XI); eqv (arr star XIl (tenAt (var 1) D1)) etaX etaX].
+Example core_list_cell : checks (ctx [star]) (hl s_form 1 1 Ecore' (ids 1)) star = true /\ ncx_ok 1 Ecore' 7 = true /\
+  checks Ecore' (hl s_lift 1 1 Ecore' (ids 7)) (arr star (var 1) (hl s_form 1 1 Ecore' (ids 1))) = true.
+Proof. repeat split; vm_compute; reflexivity. Qed.
 
 (* ---- ⟦D²⟧ := μ(X; a, b : ( ▸ X); f, g : a → b; α : f → g) ---- *)
 Definition ED2 := ctx [star; mh [] 0; mh [] 0; arr (mh [] 0) (var 1) (var 2); arr (mh [] 0) (var 1) (var 2);

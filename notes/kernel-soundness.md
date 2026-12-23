@@ -107,7 +107,7 @@ Semantically it is X ↦ X°, the dual of (∞,ω)-categories that reverses cell
 **Where the syntax is one-sided: the mirror.** The other two dualities that are compatible with ⊗ are op (odd dimensions) and co (even dimensions). Each **reverses** the order of ⊗, so on the syntax it reflects input words and moves cells from the last gap to the first.
 - *(coh′) over trees, (A1), (C1′), cones and residuals.* Closed under the mirror: the rule speaks about every gap, and A\– is exchanged with –/A.
 - *(full).* Closed. Full faithfulness at every level is the same property for either lax cotensor.
-- ***Descent* is where it breaks.** (DESC-lax) glues over S ⊗ ⟦D¹⟧ with S on the left, and Fib uses the lax comma E ×_X [⟦D¹⟧, X] built from that side. The mirror image is gluing over ⟦D¹⟧ ⊗ S for fibrations with respect to the other comma. That is not a rule, and no derivation of it is known.
+- ***Descent* is where it breaks.** (DESC-lax) glues over S ⊗ ⟦D¹⟧ with S on the left, and Fib uses the lax comma E ×_X [⟦D¹⟧, X] built from that side. The mirror image is gluing over ⟦D¹⟧ ⊗ S for fibrations with respect to the other comma. That is not a rule, and no derivation of it is known. *[Since 2026-12-23 it is: the sheet states (effective) and the extended carrier for both sides, `descent-two-sides-judged.md`. So the kernel is closed under the mirror too, and the recommendation at the end of this section is replaced.]*
 - *Tensor orientation.* So the tensor's orientation is invisible to D, and it is fixed only by descent.
 
 **The test: is anything wanted lost on the other side?** (At the coordinator's request.)

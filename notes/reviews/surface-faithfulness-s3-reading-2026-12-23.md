@@ -133,3 +133,138 @@ The condition, Δ = Δ₀[a] and Δ′ = Δ₀[a′] with a ≈ a′ over Γ, is
 ### Effect on my dimension-3 search
 
 If §1.1 stands with the user writing splittings, or with restricted insertion, Theorem G and its inputs are not used, and neither are (CL), (LF), (LF-χ) and T-1. The search is then moot for Theorem F. It still checks a coherent choice for an elaborator that does insert splittings without restriction (N1). It is with "Settle what the surface may identify", who can pause it.
+
+## Addendum 2: (P)'s hypotheses against the round-6 follow-up, and the templates j⁺ against (FIB-coind)
+
+*2026-12-23, same reader, at the coordinator's request.*
+
+### (P) as the follow-up states it (`conjectures/answered/semistrict-surface-heads-r6-followup-2026-12-22.md`, §1 and §3.1)
+
+| What the note needs | What the follow-up says | Match |
+|---|---|---|
+| any finite pure computad, with loops, identity boundaries and compound boundaries | "Let D be **any** finite raw pure computad, with its actual attaching terms" (§1). Raw substitutions "including a map to a context with compound attachments" (§3.1) | ✓ |
+| marked variables | "A mark on a variable may be forgotten here" (§1). "Forgetting input marks … is safe in that direction. Restoring them preserves the evidence" (§3.2) | ✓, which is P1 as written in PR 2590 |
+| two raw cells with the same quotient and fixed boundary are joined | "A raw tuple with exactly the prescribed quotient has the constant decoration. Two such configurations can be joined, and every prescribed boundary of joins can be filled" (§3.1) | ✓, which is exactly the collapse lemma's step 3 |
+| substitution carries joins | "the tuple, its path and all its joins reindex together" (§3.1) | ✓ |
+| **unconditional** | "**conditional on** the arity, model structure and chart resolution inputs" (§0, item 1), that is AU and WD, with the correction for action on constants | **the note must say "conditional on AU and WD"** (§4 row 1 lists them as inputs, but §3.1 quotes (P) without them) |
+| V_∞'s equality is that of ≈ | "These are auxiliary theories. Their equations include the required pure equations. **Equality in them need not be the least R6 relation**" (§1) | **only the direction ≈ ⇒ equal value holds.** See H1 |
+| a statement about joins, not literal identities | "**Scope.** This is a homotopy-fibre version … It does not prove that e_∞ is a trivial fibration … Nor may one transport an arbitrary unlabelled loop as though it had that square" | ✓ for the collapse lemma: κ[σ₀] has literally the value 1, so its decoration is constant, not an unlabelled loop |
+
+**H1. Lemma N uses the converse direction.**
+- Lemma N says each boundary of nf Θ is **≈** to Θ's. But L(w) is only known to have the same V_∞-value as w, and the follow-up warns that V_∞ may identify more than ≈ (identity prescription, padding, changes of a generic type).
+- **Repairs**, either of them:
+  - weaken to "has the same V_∞-value", and let the elaborator insert the decorated comparison, given by (P), for θ's entries. This is one more insertion, contractible, and it does not touch legs;
+  - show that the extra identifications of V_r on pure terms are instances of (U) and (A). Then V_∞-equality on pure terms is ≈.
+- The collapse lemma, Theorem F part 1, and §3.4 step 2 use only ≈ ⇒ equal value, which holds. **So §3.1 stands, quoted with "conditional on AU and WD".**
+
+### The templates j⁺ against (FIB-coind) (spec §3.9)
+
+The grammar is checked clause by clause.
+- **Context:** (Θ_j, s″, c) with c marked `inv`. Hypothesis marks are allowed. ✓
+- **Conclusion:** "s″ carries Q", a fibration mark, never `inv`. So "No Inv templates" holds. ✓
+- **Cells:** j's recipe cells moved by lids along c. These are terms with no instance of a template being defined, because j's have none, and lids add only (CYL-ind) and comp. ✓
+- **`inv`/`ps` evidence:** moved by conj. Conj of complete evidence is complete. ✓
+- **Members `inst k⁺ (σ, s′, c′)`:**
+  - the conclusion is at s′, the cell the clause names, as written ✓;
+  - the arguments, including c′, are complete evidence, built from the variable c and pure comparisons ✓;
+  - k⁺ is a template of the same certificate, which a member may instantiate ✓;
+  - the stage is k's stage ✓.
+- **`plain e` members:** `plain (conj(c; e))`. ✓
+- **The set stays finite** (one j⁺ for each j), and the stages are unchanged. ✓
+- **Joins:** (S-conj), as PR 2590 now says. ✓
+
+**So j⁺ passes the checker's grammar wherever j does**, with two precisions to write in:
+- **C1. Members of ∀-clauses.** "δ is moved back along c first" must produce a member `inst k⁺ (σ(δ₀), s′, ĉ)`, with ĉ : δ₀ ⇝ δ the cylinder over c. It must not be j's member at δ₀ moved to δ: the grammar allows moving a member only along a *displayed limit comparison*, and a cylinder c is not one. This is the same pattern as `inst(ind(…))` in spec §3.9.
+- **C2. The base.** If the conversion also changes the base T of Q, c must be a cylinder of the pair (s, T), and j⁺'s context must carry the moved base. Otherwise "s″ carries Q over T" is ill-typed.
+
+| Item | Owner |
+|---|---|
+| "conditional on AU and WD" in §3.1; H1; C1; C2 | "Verify coherence for homwise Steiner diagrams" (author) |
+
+## Addendum 3: where AU and WD stand, §1.2, and a final reading (version a1c335e7)
+
+*2026-12-23, same reader, at the coordinator's request.*
+
+### 3.1 The inputs of (P), with their readings
+
+The round-6 follow-up proves (P) **conditional on** the following inputs. Each was traced to the note that proves it and the thread that read it.
+
+| Input | Proved in | Read | Status |
+|---|---|---|---|
+| AU: the rank operad, subdivisions, the action, strict evaluation and return (§§3–8) | `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`, Part AU | "Check the semistrict surface answers independently" (`archive/reviews/semistrict-surface-answers-2026-12-22.md` §2), at argument level. It does **not** use the unverified R3.2–R3.4 | argued, read |
+| WD: the D₀ resolution, with (K1)–(K4) | `whisker-distribution-resolution.md` | this thread (`reviews/whisker-distribution-resolution-recheck-2026-12-22.md`), with a brute-force test with a control | argued, read |
+| The follow-up's relative steps (§§1–2: sections, rectification under points, return) | the follow-up | "Verify the repaired inner interchange proof" (`reviews/semistrict-surface-heads-r6-response-check-2026-12-22.md`) | argued, read |
+| Raw model structure for the variable rule | `raw-homotopy-variable-form.md` | PR 980, independent check | argued, read. It rests on fullness, `lax-sc-completeness.md` Theorem 1: on paper, from Steiner and published results, **modulo Lemma 1.3 of `surface-conservativity.md`, argued** |
+| **Left properness** | unit-condition r6, "Properness and comparison of model structures" (`archive/conjectures/answered/catt-models-unit-condition-r6-2026-11-20.md`) | **read here for the first time, at argument level (§3.2)**. Earlier only its hypotheses had been checked | argued, read |
+| Berger–Moerdijk; properness of simplicial presheaves | published | – | published |
+
+**So every input of (P) has now been read by a thread other than its author.** None is machine-checked. The one input with an *argued but unread* lemma under it is fullness: Lemma 1.3 of `surface-conservativity.md`. I have not read it here; owner below.
+
+### 3.2 Left properness (unit-condition r6), read
+
+The claim is that chart realization E takes a pushout D = B ⊔_A C along a raw cofibration to a homotopy pushout. With preservation and detection of weak equivalences by E, that gives left properness.
+1. *The cylinder K and the collapse k : K → ND.* It suffices that k induces an equivalence on derived maps into every local arity presheaf H. ✓
+2. *Relative rectification.* A presheaf separated on globes has its derived maps to H represented by S → T ← H, with T strict and with fibrant matching maps.
+   - The cellular replacement M is separated, because restriction to the generating globes keeps the tags and a substitution is determined by its values on generators.
+   - The double mapping cylinder is separated by its time coordinate.
+   - Heads are extended by lifting against matching fibrations. ✓
+3. *The disks S_r.*
+   - A derived map S_r → H becomes B- and C-families with an A-homotopy, strict on ∂Δ^r.
+   - T(B) → T(A) is a Kan fibration, since A → B is a cofibration and T has fibrant matching maps. So the A-homotopy lifts relative to ∂Δ^r.
+   - At the far end the restrictions agree, so the strict pushout T(D) = T(B) ×_{T(A)} T(C) gives a D-family.
+   - The homotopy back, by max(s, t), is relative to the boundary. ✓
+   - Every relative disk problem along k is solved up to homotopy, so k is an equivalence on derived maps. ✓
+4. *For the variable rule.* The argument uses only that the raw algebras are presented by free heads, which gives separation, and that T(–) turns pushouts of algebras into pullbacks, which holds for any algebraic theory. Both hold for the variable form. ✓
+
+**Verdict: correct, at argument level.**
+
+### 3.3 §1.2 (cone entries typed against the written index): I could not break it
+
+The author asked whether congruence of ≈ in θ or c, at one fixed Θ, ever needs N_Θ to commute with a word conversion that exists only for this γ.
+- **Changes of c at fixed Θ.**
+  - An entry c_τ : X, with X ≈ P(w)[c] by a conversion q that exists only for this c, is elaborated as q° ; c_τ.
+  - Then N_Θ[c] at τ is s_τ[c] ∘ q°(c_τ), where s_τ is N_Θ's generic cell, fixed per Θ.
+  - Two elaborations differ only in q°. Both are decorated comparisons over the computad of c's atoms with the same ends and values, so they are joined by (P), relative to the boundary.
+  - The loop is s_τ[c] ; (q° ; q′°⁻¹) ; s_τ[c]⁻¹, a conjugate of a null loop. **No p_κ occurs**: the only shape-level cell is s_τ, and it is the same on both sides.
+- **Changes of θ at fixed Θ.** N_Θ is a substitution, so it acts on the cylinder of θ, which is an instance of Cyl. Naturality holds on the nose. ✓
+- **Typed congruence.** c ≈ c′ entrywise gives N_Θ[c] ≈ N_Θ[c′] by congruence, with types P(w)[c] ≈ P(w)[c′]. ✓
+- **The cases that would break it** are excluded by the definition. An entry is typed directly against nf Θ when X ≈ P(L w)[c] for this c. Or ≈ relates Λ^Θ c to Λ^{Θ′} c′. Neither happens.
+
+**Three precisions.**
+- **S1.** Put N_Θ := id when Θ is already normal. Otherwise a kernel expression over a normal index is not read as itself, and Theorem F part 3 ("an expression of T is an elaboration of itself") fails there.
+- **S2.** Say how the surface reads a kernel form over a **non-normal** index that the user writes as such. Either it is read as lim_{nf Θ}, and then part 3 holds with "joined by the weak identity lim_Θ ≃ lim_{nf Θ} (`r222-full-kernel.md` §4.8), and N_Θ at the legs" in place of "is itself". Or it is read literally, and then §1.1's convention applies only to surface forms. The note says both: "kernel terms over an index that is not normal are still expressions of T_≈" and "the surface forms … stand for the kernel forms over nf Θ".
+- **S3.** N_Θ⁻¹ is not a literal inverse. The β and η of Λ^Θ and ℓ^Θ hold up to the fixed cell N_Θ⁻¹ ∘ N_Θ ≃ 1, chosen with N_Θ. Since it is fixed per Θ, it creates no loops. Say so in the definition.
+
+### 3.4 Final reading of the rest
+
+- **(i′)** (≈ on pure terms is equality in V_∞) is sound for Theorem F, because (P) is about V_∞. Two consequences should be stated:
+  - ≈ is now **at least** the R6 relation on pure terms, and possibly larger (the follow-up's identity prescription and padding);
+  - "Interchange is never identified" now needs that V_∞ does not identify an interchange. It does not: AU's list model satisfies all of V_∞'s equations and separates E(a, a) from the identity (`semistrict-surface-answers` §2, "Consistency"). Cite that.
+- **§3.1 still quotes (P) without its condition.** Add "conditional on AU, WD and the inputs of §4 row 1", and expand row 1 as in §3.1 above.
+- **§6** should list Lemma 1.3 of `surface-conservativity.md`, under fullness, as the one argued input that has not been read.
+- **§4, row 9 (Lemma N)** now uses (i′), and is right with it.
+- **§§2, 3.2–3.6 and 5:** no new findings. Rows 5, 9, 11 and 12 of §4 are this thread's readings, and they are recorded correctly.
+
+**What the ledger can say.** Theorem F is **argued, and every part has been read**, relative to:
+- the published results of §3.1;
+- AU, WD, the follow-up's relative steps and left properness, all on paper and read;
+- fullness, on paper, with one argued and unread lemma (Lemma 1.3 of `surface-conservativity.md`).
+
+Only the unfolding of opaque definitions is machine-checked.
+
+| Item | Owner |
+|---|---|
+| S1–S3; (i′)'s two consequences; the condition in §3.1 and row 1; §6's new row | "Verify coherence for homwise Steiner diagrams" (author) |
+| A reading of `surface-conservativity.md` Lemma 1.3 | this thread, next |
+
+### 3.5 Lemma 1.3 of `surface-conservativity.md`, read
+
+The proof for two-tier L in the variable form is R2 and R4 of `reviews/strict-surface-two-tier-2026-12-16.md`. They were written by the checker, "Check strict surface conservativity", and no one had read them since. I read them now.
+- **R2, the partial evaluation relation R.**
+  - Fact 1: on typed terms, ⟦t⟧_v = v_*⟦t⟧, so R coincides with ≡_𝔉. ✓
+  - Fact 2: R is a congruence for `coh`. The head's value depends on A only through its generic images over Δ, and on the arguments only through their values, including the condition that they form a Δ-diagram. ✓
+  - Fact 3: ⟦t[σ]⟧_v ≃ ⟦t⟧_{⟦σ⟧_v}. Evaluation is strict only in the variables that occur, and a coherence needs all of Δ's variables. So definedness agrees on both sides, and well-typed σ sends valuations to valuations. ✓
+  - Fact 4 follows. ✓
+- **R4, Var = closed support for surface-typed terms.** The induction is the kernel one, plus the case (conv). In that case Var(t : B) = Var(t) ∪ Var(B), and Var(B) = Var(A), because ⟦A⟧ = ⟦B⟧ have the same boundary cells and the induction hypothesis applies to the boundary terms. ✓
+
+**Verdict: correct, at argument level.** So the fullness input of (P) has **no unread argued lemma left**. With §3.1 above, **every input of Theorem F has been read by a thread other than its author.** Not formalized: the partial evaluation of R2 and the (conv) case of R4.

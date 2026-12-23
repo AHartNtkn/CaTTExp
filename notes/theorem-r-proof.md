@@ -278,7 +278,7 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - *⊗ and I* are P2 instances (universal objects) at every shape, computed vertexwise. *\ and /* are P2 instances whose solution at shape j is the finite end over j/J (Lemma 1.2), not a vertexwise residual. By Lemmas 1.2 and 1.3, restriction and the constant-diagram functor preserve all four.
 - *Shape inputs and the multimap judgment's universal multimaps (the rows of §8.1):* also P2. Each row is the representing object of a contractible space of universal multimaps.
 
-**(SLOT-coh), (SLOT-coh⊗): a P1 filler over the complex of subterms.**
+**(SLOT-coh), (SLOT-coh⊗): a P1 filler over the complex of subterms.** *(2026-12-23: (SLOT-coh⊗) is no longer a kernel rule (S96). Its clause below is kept for the record.)*
 *This version is from `reviews/slot-coh-package-second-reading-2026-12-23.md` §§2–4, with Z1 and Z2 of `reviews/slot-coh-package-third-reading-2026-12-23.md`. It replaces two earlier ones.*
 - *Not contractible in 𝒱.* 𝒱's own path spaces are not contractible, so the bare fillers in 𝒱 do not form a contractible space (`slot-coherence.md` §2.6; review A5, `kernel-soundness.md` §19). What is unique is a cell of the pair P_Π = (𝓜, 𝓔) that Π presents (`kernel-soundness.md` §41.1).
 - *Target.* Pair is the ∞-category of a monoidal ∞-category 𝓜 with a left 𝓜-module 𝓔 in oriented categories whose underlying module is 𝓜. It is presentable, so it has a combinatorial simplicial model category (HTT A.3.7.6). 𝒱^{(J)} is the cotensor of the pair 𝒱 by J, so it is functorial in J with all coherence. M_• is a Reedy fibrant diagram for it. It is linked to Y_• by a Reedy fibrant span of trivial fibrations B_•, so values stay in Y_•.

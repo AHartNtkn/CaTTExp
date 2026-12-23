@@ -121,7 +121,7 @@ This also gives `two-tier-redecisions.md` §1.5 (iii): the general oplax-directi
 
 2.4 **Chapter 8.**
 - *Multimaps.* They are invariant, with shape inputs keeping their gap. A lax slot stays lax: this is the difference from the mirror K ∈ {odd, even} of spec §8.7.
-- *(SLOT-coh) and (SLOT-coh⊗).*
+- *(SLOT-coh) and (SLOT-coh⊗).* *(SLOT-coh⊗) is removed from the kernel (2026-12-23, S96).*
   - The free planar multicategory's strict device is acted on by K = all, which commutes with the tensor (D1). So the side condition is invariant.
   - 𝒮 is closed under J ↦ J^∘ by induction on its generators: pt and [1] are self-dual, gluing along an object is preserved, and so is filling a path with an arrow and an `inv` 2-cell. Leibniz products are preserved by D1.
   - J^∘ realizes to the opposite poset.
@@ -169,6 +169,9 @@ So part (i) holds. Items 1–4 were read independently (`reviews/kernel-duality-
 So "D extends to DESC" says exactly that DESC^∘ := D(§9.2 block) is derivable.
 
 4.2 **What is derivable.**
+
+> **2026-12-23.** "Universality" and "Maps at μ = all" below go through LOC-fib, which is now itself derived from DESC₀^∘, DESC_{k+1}^∘ and DESC-univ^∘ (`localisation-from-descent.md`). So these are kernel rules at both variances, and the two items below may not be used to remove them.
+
 - **(DESC-tr).** Over a groupoid Y, Fib(Y) and Fib^∘(Y) coincide. For a groupoid base, the swap of [⟦D¹⟧, Y]^♮ is built from inverses: W × D¹ → Y factors through W × J, and J has the swap. Under the swap, (p ↓ Y)^♮ ≅ (Y ↓ p)^♮, and the two (CF-1)'s correspond. So (DESC-tr)^∘ is (DESC-tr). [sketch]
 - **Universality at μ = all.** DESC-univ^∘ says that base change along a cartesian fibration preserves pseudo colimits. It follows from the cocartesian rules by the retract argument of `truncation-from-homs.md` §8.4, item 2 [argued there, not checked]:
   - U_j ×_S X is a retract of (u_j ↓ S) ×_S X;

@@ -238,10 +238,10 @@ conditions = [
 
 [[rule]]
 name = "FIB-coind"
-read = "e5379896f5ed"
+read = "9241ba7334bd"
 proof = "notes/reviews/fixed-marks-kernel-check-2026-12-23.md"
 proves = "The repaired rule is sound wherever Theorem 9.5′"
-where = ["- *Certificates.* A certificate is a finite set of templates.", "- *Members.* A member has as its conclusion", "- *Complete* evidence, and every term, contains no instance", "They are read in stages:"]
+where = ["- *Certificates.* A certificate is a finite set of templates.", "- *Members.* A member has as its conclusion", "- Evidence, and every term, is *complete at stage n*", "They are read in stages:"]
 conditions = [
   { proof = "with Q one of `cocart`, `cart`, `dist`, `dist-pres`, `cc` over a base T, and a recipe", rule = "Q one of cocart, cart, dist, dist-pres, cc" },
   { proof = "for each cell that Q asks for, a term over Θ", rule = "a term over Θ for each cell that Q asks for" },
@@ -254,7 +254,8 @@ conditions = [
   { proof = "κ is a displayed limit comparison *with complete evidence*", rule = "a member moved along a displayed limit comparison that has complete evidence", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
   { proof = "The marks are read in three stages", rule = "`cocart` and `cart` without (CF-wh); `dist`; then `dist-pres`, (CF-wh) and `cc`" },
   { proof = "A clause type may mention evidence of an earlier stage only.", rule = "No mark of a stage occurs in a parameter Π of its own ∀-clauses." },
-  { proof = "instances of templates of an earlier stage count as finished in later stages", rule = "Instances of templates of an earlier stage count as finished in later stages.", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
+  { proof = "instances of templates of an earlier stage count as finished in later stages", rule = "so finished instances of an earlier stage may occur in later stages", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
+  { proof = "**P4. Completeness goes by stages.**", rule = "Stages are certified in order, each stage's block finished before the next", in = "notes/reviews/former-certificates-s9-check-2026-12-23.md" },
   { proof = "a definition may be used only after it is checked", rule = "one in an opaque definition only after the definition is checked", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
 ]
 
@@ -534,19 +535,30 @@ conditions = [
 
 [[rule]]
 name = "LOC-fib"
-read = "590d90c2b875"
-proof = "notes/universe-classifiers-higher.md"
-proves = "**Theorem LOC.** Let q : G → C be a cocartesian fibration."
+read = "3071cd8c56d3"
+proof = "notes/localisation-from-descent.md"
+proves = "> **Theorem.** All four follow from the other rules"
 conditions = [
-  { proof = "each lying over an identity of C, and stable under cocartesian transport", rule = "w : W → [⟦D¹⟧, G]^♮ vertical and stable under transport" },
-  { proof = "base change along **every** a : X → C commuting with localisation", rule = "is inv for every X → C", in = "notes/kernel-soundness.md" },
+  { proof = "that is vertical (ν) and stable under transport (τ)", rule = "w : W → [⟦D¹⟧, G]^♮ vertical and stable under transport" },
+  { proof = "is `inv` for every a : X → C", rule = "is inv for every X → C" },
+  { proof = "a preserving map f : G → G′ with f ∘ w ≅ w′ ∘ g", rule = "a map of Fib(C) that preserves the markings" },
+]
+
+[[rule]]
+name = "transport"
+read = "ace39ef9e1da"
+proof = "notes/localisation-from-descent.md"
+proves = "> **Lemma A.**"
+conditions = [
+  { proof = "a : α ∘ Tα ≅ α ∘ μ.", rule = "inv cells α ∘ η ≅ 1 and α ∘ Tα ≅ α ∘ μ over X" },
+  { proof = "an `inv` cell f ∘ α ≅ α′ ∘ Tf over X′", rule = "with an inv cell f ∘ α ≅ α′ ∘ Tf over X′" },
 ]
 
 # ---- Multimaps and gap marks (chapter 8) ----
 
 [[rule]]
 name = "SLOT-coh"
-read = "7864d8d6fcec"
+read = "421502c2b951"
 proof = "notes/slot-coherence.md"
 proves = "**Status of §2.3.** It is stated here, with the corrected condition"
 conditions = [
@@ -555,22 +567,9 @@ conditions = [
   { proof = "the two lowest maps of A have equal forests after collapsing, and every class and every object of Π occurs in both", rule = "the condition asks for equal forests after collapsing, with every class and every object on both sides" },
   { proof = "Only spine nodes may carry directed cells.", rule = "directed cells in last slots of the last tree" },
   { proof = "Π must also be **linear**: each node and each wire is used once.", rule = "in a linear context" },
+  { proof = "A node with its cells is one vertex", rule = "a vertex being a hom's multimaps with all the cells between them" },
   { proof = "with objects and nodes unmarked", rule = "Its objects and multimaps are unmarked." },
   { proof = "No other head is allowed.", rule = "The type is built only from variables, list objects, slot actions, `coh`, (SLOT-coh) and, over `inv` cells, destructors." },
-]
-
-[[rule]]
-name = "SLOT-coh⊗"
-read = "50feda516205"
-proof = "notes/slot-coherence.md"
-proves = "SC⊗(Π, J, A) :⟺"
-conditions = [
-  { proof = "A is a cell type of dimension ≥ 2, A = (s ⇒ t) with s, t parallel terms", rule = "coh over Π ⊗ J at a cell type s ⇒ t of dimension ≥ 2" },
-  { proof = "J is given with a derivation in 𝒮, which is checked structurally", rule = "J's derivation in 𝒮 is checked" },
-  { proof = "The test is applied to Π alone, never to Π ⊗ J.", rule = "Π alone passes a base test (bare, directed spine, `inv` cells, or `inv` node cells with directed spine cells)" },
-  { proof = "A's heads are allowed (§2.2), including (SLOT-coh⊗) heads over sub-tensors", rule = "the type's heads are allowed, (SLOT-coh⊗) heads over sub-tensors included" },
-  { proof = "the two top faces of π_J(A) have equal images in Π's strict device", rule = "the two top faces of the type's projection to Π have equal images in Π's strict device" },
-  { proof = "Π is the least subcontext of itself that contains the variables of π_J(A)", rule = "Π is the least subcontext containing the variables of that projection" },
 ]
 
 [[rule]]
@@ -588,11 +587,17 @@ proves = "**C1′** (the gap-marked tensor → A × W inv)."
 none = "It holds for all A and W."
 
 [[rule]]
-name = "a′"
-read = "2f8437d00a0e"
-proof = "notes/marks-soundness.md"
-proves = "(κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) inv)"
-none = "It holds for all n and C."
+name = "CEN"
+read = "8548ee8cdb55"
+proof = "notes/residual-beta-gap.md"
+proves = "soundness is Theorem A plus (Q)"
+where = ["**(CEN)** (spec §8.0 item 3, adopted 2026-12-23 in place of the former clause (a′))."]
+conditions = [
+  { proof = "fully invertible, at any gap, counts as the cell entry", rule = "a fully invertible cell between multimaps counts as a cell entry at any gap" },
+  { proof = "runs on the node part **together with these entries**", rule = "The pasting test includes these entries" },
+  { proof = "A head may be placed at any gap g′", rule = "an `inv` head may be placed at any gap" },
+  { proof = "A directed cell, or a cell whose boundary has a directed cell", rule = "directed cells are refused" },
+]
 
 [[rule]]
 name = "declared"

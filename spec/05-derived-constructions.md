@@ -165,6 +165,8 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
 
 A missing, impure or ill-typed entry makes the premise fail. Since Θ is closed and keys do not change under substitution, P_Φ is stable under substitution. Two tables give different shapes. They are related by a map of shapes τ, with comparisons θ_w : P_Φ(w) ⇝ P_Φ′(w)[τ], built by recursion on dimension from pure comparisons over S(Q). These are ordinary terms. *Kernel reading of §0.5:* the kernel chooses nothing beyond the formula of §5.4.1 for the type of a leg, which fixes the bracketing of its whiskers once and for all.
 
+*Not required since 2026-12-23.* With indexes in normal form and written forms (ch. 0, Q0.3; `notes/surface-faithfulness.md` §§1.1–1.2), the faithfulness theorem asks nothing of a table beyond (FIL). The conditions below were needed only for Theorem G, under the older reading of ≈ on indexes. They are kept as one admissible way of choosing fillers, and as the record of that argument.
+
 **(Fill), for either chooser** (`notes/reviews/g-loops-all-shapes-2026-12-22.md` §8, PR 2516). Every filler inserted for coh_{Q,B}, whether by the elaborator into a table or by any other producer, is a **function of (Q, B) alone**. It is used by substitution and never chosen per occurrence. Within it:
 - (LF): intra-hom side-by-side pastings are left-first;
 - (Late) = (LF-χ): each across-object interchanger stands after every layer it can pass;
@@ -185,6 +187,8 @@ Cocone, which is defined by O, reads these through O. With displayed fillers, (F
 Mixed tables meeting these conditions give only null loops (Proposition M of the check, argued; second reading in PR 2508, which holds with M-1 to M-3).
 
 **Example.** τ : f ∗₀ g ⇒ h: the cone needs P(f ∗₀ g), which is Π(composite) applied to p_f, p_g. Machine-checked.
+
+*Not required since 2026-12-23 (see above): (LF) and its clauses are one admissible choice.*
 
 **Whiskering convention (LF)** (ledger S66; `notes/reviews/g-loops-lemma-o-2026-12-22.md` Proposition C and Example X; `notes/conservativity-reduction.md` §11).
 - *Cells of Cone(Q; c).* (Red) needs only the weaker description (N′) of `notes/reviews/desc-cocone-route-check-2026-12-22.md` §4.5: in Π(h), the leg p_X occurs once, whiskered, and the other factors before and after it depend only on h. **Condition (B-3′)** (`notes/reviews/g-loops-structure-check-2026-12-22.md` B-3, as weakened in `notes/reviews/g-loops-all-shapes-2026-12-22.md` §5.2): each factor of Π(h) other than p_X is either *h-local*, a coherence over the scheme of h determined by the instance of h alone, or has its partner's leg among its arguments. The left-first choice of §11 meets B-3′ but not B-3 as first worded. Its boundary coherences ι_S and ι_T are h-local, and in index dimension ≥ 3 they can have only index cells as arguments. The same condition, with shape generators as tags, is (N′_S) for Tr_n and coTr_n (same note, §5.3). That convention can always be met, and it is compatible with (LF) (`notes/conservativity-reduction.md` §11). So (LF) itself is not strengthened. *An admissible instance, not required: the compositional clauses (LF-P).* One choice of Π that meets (N′), with an empty prefix and a one-factor suffix, is this composite over the generic scheme, in every dimension j ≥ 0 of the whisker:

@@ -56,7 +56,7 @@ Between objects the coherence case says that Δ₀ is one point and that t and u
 Δ contracts to Γ₀ by κ       Δ ⊢ A,  A a cell type       (Θ, A₀) a pattern,  Γ₀ ⊢ ρ : Θ,  A[κ] = A₀[ρ] literally
 ⟹   coh_{Δ,A}[σ] : A[σ]   for Γ ⊢ σ : Δ,          and   (coh-β)   coh_{Δ,A}[κ] ≡ coh_{Θ,A₀}[ρ]   over Γ₀
 ```
-In words: what is given when the invertible cells are identities, is given in general, and at identities it is what was given. The term displays Δ, the contracted entries, A, Θ, A₀ and ρ. The rule (coh) is the case Δ = Θ.
+In words: what is given when the invertible cells are identities, is given in general, and at identities it is what was given. The term displays Δ, the list of contracted cells, A, Θ, A₀ and ρ. The list matters: in induction at p ≡ q with q a variable, d : p ≡ q could be contracted too, and then the comparison would speak of refl and not of d. A listed cell that cannot be contracted is an error. In a pattern every cell of type ≡ is contracted. The rule (coh) is the case Δ = Θ.
 
 *Why (coh-β).* Every other former has such a comparison cell, and this is the only one here. For patterns it is derivable, as both sides have the same value. For types with other formers it is not. Over x, w : x ≡ x, y, c : x ≡ y the rule gives q : x ≡ y, and nothing says that q is refl at y := x, c := refl. It could be w · c. In the circle that is a closed loop joined to no power of the generator (`canonicity-one-coherence-rule.md` Proposition 1). It also makes induction a single instance (§4), and that is a reason for it apart from canonicity. It adds no strength to the present kernel, since it is comp, stated once for all contexts.
 

@@ -44,7 +44,10 @@ check "a ternary product of propositions" (A B D : *)^{trunc -1}
 check "a product of contractibles has a centre: T-lim built" (A B : *)^{trunc -2} : top -> prod(A, B) := ctrfill(prod(A, B))
 check "a product of propositions is a set: T-lim built, then T-cum" (A B : *)^{trunc -1}
   : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := setfill(prod(A, B))
-check "a product of sets is a 1-type: T-lim's witness at level 0, then T-cum" (A B : *)^{trunc 0}
+-- S94 (kernel-align): (T-lim) at level 0 is derived (spec sheet §9, §11) and
+-- its filler is not built, so the checker refuses it; a development takes the
+-- filler as a hypothesis
+fail "a product of sets is a 1-type: T-lim's witness at level 0, then T-cum" (A B : *)^{trunc 0}
   : pi(P3(prod(A, B)); a) -> pi(P3(prod(A, B)); b) := gpdfill(prod(A, B))
 fail "a product with a set factor is not a proposition" (A : *)^{trunc -1} (B : *)^{trunc 0}
   : pi(prod(prod(A, B), prod(A, B)); a) -> pi(prod(prod(A, B), prod(A, B)); b) := propfill(prod(A, B))

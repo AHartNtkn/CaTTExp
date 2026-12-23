@@ -1,15 +1,15 @@
 # A more uniform kernel, with ideas from the published type theories
 
-*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet", for "Make the kernel uniform in CaTT style". The papers in §1 were read for this note, for the parts named there. The proposals in §2 are argument level and unchecked. Invertible cells (§4 of the sheet) are treated by the other thread, so here is only what they share with the rest.*
+*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet", for "Make the kernel uniform in CaTT style". The papers in §1 were read for this note, for the parts named there. The proposals in §2 are argument level. §§2.1–2.2 are checked in `reviews/uniform-kernel-s2-1-2-check-2026-12-23.md`: §2.1 holds, with S1–S3, applied here and in `brep-without-higher-cells.md`, and §2.2 is dropped. Invertible cells (§4 of the sheet) are treated by the other thread, so here is only what they share with the rest.*
 
 ## 0. Proposals
 
-1. **Signatures and cones are contexts.** An entry is an operation, an arrow, or a cell of type ≡. The labels on entries go away, and limits need no filler table (§2.1).
-2. **FULL is an instance of BREP.** A cone may have an entry that asks for a property at each point of the apex. Then FULL and limits have one rule (§2.2).
-3. **Certificates are one rule with a condition on variables.** The recursive calls are variables in a context, as in the corecursor of ICaTT. The stages and "complete" terms go away (§2.3).
+1. **Signatures and cones are contexts.** An entry is an operation, an arrow, or a cell of type ≡. The labels on entries go away, and limits need no filler table (§2.1). Descent data keep theirs. The rule for higher cells of cones is derivable (`brep-without-higher-cells.md`).
+2. *Dropped:* FULL as an instance of BREP (§2.2).
+3. **Fibrations are not built in.** §2.3 collects how others state them. The work is in "Settle the kernel mark judgment".
 4. **Every former has the form of (coh):** closed data, a condition that is decided on the closed data, and a substitution (§2.4).
 
-After this the kernel has these kinds of rule: coherences; one rule for objects with a universal property; fibration types with one corecursion rule; transport and descent; planar composition.
+After this the kernel has these kinds of rule: coherences; one rule for objects with a universal property; FULL; transport and descent; planar composition.
 
 ## 1. What the papers do
 
@@ -41,7 +41,7 @@ I found no published rules for a binder over a signature (∀Δ.X as an object o
 
     X : ⋆        d : (S₁, …, Sₙ ▸ T)        r : u → v        r : u ≡ v
 
-with u, v parallel terms over the earlier entries. By `signatures-reduced.md` §2 all labels on entries are abbreviations for entries r : u ≡ v, with the one exception below. By §3 there sources need only be `lim`.
+with u, v parallel terms over the earlier entries. By `signatures-reduced.md` §2 all labels on entries are abbreviations for entries r : u ≡ v, with the one exception below. By §3 there sources need only be `lim`, except for two kinds of signature. No construction in the spec is of either kind (`brep-without-higher-cells.md` §4). A signature keeps its base model, since a target over Γ is unsound without one (§5 there).
 
 **Cones.** Now Φ is a diagram Θ with labels and a filler table, and the cone context Φ(W) is computed from them. Instead let Φ be the cone context itself. Over an apex W its entries are
 
@@ -50,7 +50,7 @@ with u, v parallel terms over the earlier entries. By `signatures-reduced.md` §
 where T is `lim` over Δ, and u, v are built from the earlier entries by composing with terms T → T′ over Γ, Δ, and by coherences.
 - *Every such Φ is a limit.* An entry e is a factor T of a product. An entry r : u → v between maps into T is the pullback of [⟦D¹⟧, T] → T × T along (u, v), and the same with ⟦Dᵏ⟧ for a k-cell. For ≡ the marked cotensor takes the place of the cotensor. So semantically this adds finite limits only.
 - *Every labelled limit is such a Φ.* A lax limit has arrows at the variables of the index, and a pseudo limit has cells of type ≡. The labels of the index are now visible in the types.
-- *The filler table is no longer needed.* It chose cells to write a boundary such as p_{g∘f}. Here that boundary is written out as a term by the user or the elaborator. (higher) needs no table either: it is the same Φ with W ⊗ Dᵏ in place of W and prescribed ends.
+- *The filler table is no longer needed.* It chose cells to write a boundary such as p_{g∘f}. Here that boundary is written out as a term by the user or the elaborator. (higher) needs no table either: it is the same Φ with W ⊗ Dᵏ in place of W and prescribed ends. It is derivable from the case of maps and one statement about shapes (`brep-without-higher-cells.md` §2).
 - This is the method of CaTT_lim, where K is a context that is recognised, with a wider condition.
 
 *Example.* The pseudo pullback of f : A → C ← B : g is ∀().(a : W → A, b : W → B, r : a ; f ≡ b ; g). The comma object has r : a ; f → b ; g.
@@ -58,10 +58,12 @@ where T is `lim` over Δ, and u, v are built from the earlier entries by composi
 Colimits are signatures already, so the same holds for them: the pseudo pushout is μ(X, a : A → X, b : B → X, r : f ; a ≡ g ; b).
 
 *What is left of labels.*
-- `mix(A|Φ)` in the entry of A\ᵐC, and `mix` with sorts in the second block. Both ask that the exchange of two blocks is invertible.
-- Descent data are still computed from an index, with a filler table. Kaposi–Kovács compute the type of families over an algebra by recursion on the signature. A version of that for fibrations would give descent for a signature with one sort, straight from its entries. The step to work out is the value at a boundary that is a composite.
+- `mix(A|Φ)` in the entry of A\ᵐC. It goes if the entry is written e : A × W → C, by (×-out).
+- **Descent keeps its filler table.** Descent data are still computed from an index, with a filler table. Kaposi–Kovács compute the type of families over an algebra by recursion on the signature. A version of that for fibrations would give descent for a signature with one sort, straight from its entries. The step to work out is the value at a boundary that is a composite.
 
 ### 2.2 FULL as an instance of BREP
+
+> **Not proposed any more.** The check (`reviews/uniform-kernel-s2-1-2-check-2026-12-23.md`, F1, F2) shows that an entry π needs its own rule for cells, and its own restriction in `lim`. So the complexity moves and does not shrink. FULL stays a former of its own.
 
 Allow one more kind of entry in a cone:
 
@@ -80,35 +82,19 @@ where e : W → L is an earlier entry, and Π(x) is a list of types Inv(…) and
 
 So the row FULL of (LIFT) is the row BREP, and `lim` need not mention V_d(F) as a separate case. The strength is the same as now. The open attempt to derive FULL is not affected.
 
-### 2.3 Certificates by corecursion
+### 2.3 Fibrations
 
-ICaTT writes a corecursive definition by adding the recursive calls to the context as variables. This works for all fibration types.
+Fibration types and certificates leave the kernel ("Settle the kernel mark judgment"), so no better form for them is proposed here. The published ways to state fibrations without a built-in notion:
 
-**First split the types**, so that no stages are needed:
+| Source | Statement | Cells of dimension > 1 |
+|---|---|---|
+| Buchholtz–Weinberger; Gepner–Heine, Cor. 3.2.11 | the restriction Fun(D¹, E) → p ↓ X has a fully faithful left adjoint | not covered: p is only 1-cocartesian |
+| Gepner–Heine, Cor. 4.2.2 | an arrow f is cartesian iff one map of oplax slices is invertible | the arrow is of dimension 1 |
+| Gepner–Heine, Cor. 4.3.15 | the oplax arrow object of cocartesian cells maps to the oplax comma by an equivalence | covered, but the source uses cocartesian cells of all dimensions |
+| Gepner–Heine, Prop. 4.5.4, §4.5 | the oplax comma is the free fibration, and a fibration E has a map ρ from its comma back to E, natural in E | the direction "ρ gives a fibration" is not stated |
+| Loubaton, Thm 3.2.2.24 | unique lifting against marked cells of all dimensions | covered, by infinitely many conditions |
 
-    Cocart¹(p):   ℓ, η, ε, n, τ of (CF-1),   h : Cart¹(Hom_E → Hom_X)
-    Dist_e(χ), DistPres_{e,e′}(h), CC_{e,e′}(θ)     for elements e, e′ of Cocart¹ or Cart¹
-    Wh(e):        w : DistPres(composition), for the elements π_h(e),   h : Wh(π_h(e))
-    Cocart(p) :=  e : Cocart¹(p),  Wh(e)
-
-Each line mentions only types from the lines above and itself.
-
-**The rule.** A certificate 𝒞 is closed data, a finite list of templates. Template j has
-- a context Θ_j and a fibration type Q_j over Θ_j;
-- a list of calls: for each call c, a template i_c and a substitution σ_c : Θ_{i_c}, over Θ_j, or over Θ_j, δ for a clause "for every δ";
-- a recipe: one term for each clause of Q_j, over Θ_j extended by variables h_c : Q_{i_c}[σ_c].
-
-*Condition:* a variable h_c occurs in the recipe only as the whole term given for a clause.
-
-    (fib)   𝒞 a certificate,  j a template,  σ : Θ_j    ⟹   fib_j(𝒞; σ) : Q_j[σ]
-
-The substitutions σ_c are over Θ_j, so they contain no h. Finished certificates may be used anywhere. The condition looks only at closed data, as the condition of (coh) does. It replaces the notion of a complete term. Every sequence of projections reaches a clause that is given by a term without h, so the recipe defines each piece of data.
-
-*Example.* The identity 1_X has a Cocart¹ structure: Θ = (X), all cells of (CF-1) are coherences, and there is one call at the hom, whose template is the map Hom_X(x, y) → Hom_X(x, y).
-
-*What this uses.* In the present rule a member may be moved along a cell of type ≡. That is replaced by the templates (M) and (D) of `fibration-types-along-equiv.md`, which are unchecked. If they fail, the condition becomes: h_c occurs only as a whole clause, or under one transport.
-
-*Difference to ICaTT.* There the projections of `corec` compute by definition, and rewriting does not terminate in general. Here they do not compute, and are joined to the recipe by derived cells.
+The finite candidate is an action α : p ↓ X → E of the **lax** comma, as in the derived rule (transport) of the sheet. The open question is whether it gives the condition on homs. Every form that uses the marked comma sees only the first level.
 
 ### 2.4 One form for all formers
 
@@ -118,7 +104,6 @@ The substitutions σ_c are over Θ_j, so they contain no h. Finished certificate
 |---|---|---|---|
 | coherence | pasting context, type | variables | of the pasting context |
 | ∀, its legs, Λ, β, (higher) | parameters P, signature Δ, cone Φ | positions of the sorts and of W | of P, and of the model or cone |
-| fib_j | certificate | h_c only as a whole clause | of Θ_j |
 | tr, λ, and fillers | parameters, a diagram of maps | none | of the parameters |
 | glue, gp, and fillers | parameters, index with table | (FIL) | of the descent data |
 | planar composites, (SLOT-coh) | planar context, type | variables | of the planar context |
@@ -127,9 +112,8 @@ The rows ∀, tr and glue all have the rule (LIFT): a cell in the image of a res
 
 ## 3. To be checked or worked out
 
-1. §2.1: that the condition on Φ gives (higher) at every k, and that each use of labelled limits in the spec has its cone context. Then what the elaborator must write for a diagram with composite boundaries.
+1. §2.1: the cone contexts for the uses in the spec, (higher) at every k, and sorts over a base are in `brep-without-higher-cells.md`, with its list of what to check.
 2. §2.1: signatures with entries of type ≡ under model morphisms: that the cell of a model morphism at r : u ≡ v is determined.
-3. §2.2: the entry π in a cone together with other entries, and Π with fibration types.
-4. §2.3: every certificate of `former-certificates.md` in the new form. In particular the types of the clause w mention π_h(e), which is finished in the new order.
-5. Descent from the entries of a signature (§2.1, end).
-6. Whether (DESC₀) follows from the case of groupoid fibres, as in Sattler–Wärn.
+3. §2.3: whether an action of the lax comma gives the condition on homs.
+4. Descent from the entries of a signature (§2.1, end).
+5. Whether (DESC₀) follows from the case of groupoid fibres, as in Sattler–Wärn.

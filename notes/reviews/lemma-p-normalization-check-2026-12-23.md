@@ -77,4 +77,57 @@ No kind in §10.3 covers this. The slots are disjoint, but the two steps are not
 | Item | Owner |
 |---|---|
 | N1–N7 written into §10 | CCB |
-| A reading of the result, with §§2–3 here, by someone other than CCB and me | requested from the coordinator |
+| A reading of the result, with §§2–3 here, by someone other than CCB and me | "Prove the whole kernel sound" (reading them now) |
+
+## 7. Second look: §§10.8–10.10 (2026-12-23, PR 2785)
+
+**With N1–N7 written in, I find no gap left in the proof of Lemma P_𝒞, apart from two cases to write (M1, M2).** Both are short, and given here. The repairs N2 and N3 are my own arguments, so my reading does not count as an independent check of §10.9 and of rows 3 and 4 of the completed list. Those need another reader before Lemma P_𝒞 is recorded as checked.
+
+**M1. Inverses and paths as terms.** Clause 4 treats an inverse composed with its cell. It does not treat T = c⁻¹ alone, nor path(t; w), path° and |q|.
+- *T = c⁻¹,* with c : S ≅ S′. Let N(T) be the `coh` cell from N(S′) to N(S) that RC gives. The square c(c) has top c and bottom κ. Composing it with c⁻¹ and κ⁻¹ and using the inverse laws gives the square with top c⁻¹ and bottom κ⁻¹, and κ⁻¹ is joined to N(T) by RC.
+- *A path q : a ≡ b.* Put N(q) := path(κ; coh), for the `coh` cell κ from N(a) to N(b). |q| is an `inv` cell, so it has its square to κ. path° turns that into a square of paths (saturation, Lemma 1 of `canonicity-without-marks.md`). |path(t; w)| ≡ t is a step fired by clause 4.
+
+**M2. The other motives of (ind).** §10.9 treats a cell type.
+- *Multimap type:* objects do not depend on terms, so the type does not depend on (b, c), and T ≡ d by (ind). N(T) := N(d).
+- *Path type:* the same as a cell type, with paths in place of cells, and M1 for the normal form.
+
+**§10.9 is right as I meant it.** One detail to add in step 4. The recursion on u meets a redex whose outer former is in u and whose inner former is in a or b, for example ev(b, η) with b = Λt. There the needed square is the test of c(e). It exists, because c at a residual output is defined by its tests (N5).
+
+**The machine test.** I read the script and ran it: 131 pairs, 115 join, 12 interchanges, 4 open, as reported. Its limits are stated correctly. Two comments.
+- *Limit 1 is not a gap.* c is a function defined by recursion on terms, and every filler is itself a term with its own clause. So each critical square has to *have* a filler, and different fillers do not have to agree. No overlap of three steps has to be examined.
+- *What it supports.* It is evidence that no first-order overlap was forgotten. It does not show that the fillers exist: that rests on the arguments for each row.
+
+- *Head against rebracketing.* The script does not exercise it. I went through it again by hand. With one directed argument x, the filler's context has one directed node, on the spine, and both ends have the same forest, so the (SLOT-coh) test passes. With two directed arguments, curry first, as in N3, so that only one is on the spine at a time. No further case appears.
+- *Directions in the Gray tensor.* The script compares multisets of pieces, which is not enough in general: f ∘ (c, 1) followed by f ∘ (1, c′) is not equal to the other order, but joined to it by a directed cell. The pairs in question do not compare these two orders. They compare two ways of splitting the one cell f ∘ (c, c′), which has the whole Gray product as its image. The slot order is fixed, so only one direction of the tensor occurs. This is N3's argument, and the script does not check it.
+
+*Row 5* (a map applied to an inverse) is right, and I had missed it. The filler is uniqueness of inverses, as said.
+
+| Item | Owner |
+|---|---|
+| M1, M2 and the detail in §10.9 step 4 | CCB |
+| Independent reading of §10.9 and of rows 3, 4 and 5 of §10.8's list, with M1 and M2 | "Prove the whole kernel sound" (reading them now) |
+
+## 8. Clause 1 and the measure, as of §10.12 (2026-12-23, PR 2812)
+
+*First, a correction of §7:* nested steps are filled by Lemma OTS and not by `coh` (second reading, M1). I had missed this. The names M1 and M2 in §7 are not those of the second reading.
+
+**Clause 1 is right, but its list of heads is short.** Also needed, each lowering the residual depth or the size:
+- ev(S, g) into a residual: push into the head of S;
+- a slot action: the uncurried action at (·, η);
+- ind(d; e): it goes to ind(test of d; e), joined by (ind);
+- a lim-tuple (its component), and the (DES) inverses (the inverse of the test).
+
+**The measure does not decrease in two cases.** Neither is an obstruction, since a different recursion covers both.
+1. *An argument into a residual, used at a face.* Let a : ⊤ → W/⟦D¹⟧ and let g be an end of ⟦D¹⟧. Then ev(a, g) is an object, of uncurried dimension 0, and a has uncurried dimension 1. "Arguments first" calls N on a, which is larger.
+2. *A path argument of higher dimension than the term.* In ind(d; e) the motive need not use the moved variable, and then e can have any dimension. c(e) is still needed.
+
+**Repair: no measure.** Make Lemma OTS the definition, not a lemma after it. Define the square of an open term u in an environment of normalized cylinders, by recursion on the syntax of u, indices of coherences included. Put c(T) := the square of T in the empty environment.
+- *At a tensor of shapes,* a normalized cylinder is what it is now.
+- *At a residual or a lim,* a normalized cylinder is the family of its tests, at every generic cell and every face. This is by recursion on the object. So Λt in an environment is the family of the squares of t in the extended environments, and ev is application. Case 1 disappears.
+- *Arguments* are proper subterms, whatever their dimension. Case 2 disappears.
+- *Boundaries.* The boundary of coh_{Δ,A}[σ] is evaluated as the terms of A in the environment given by σ. These terms are parts of the index, so the recursion decreases. It agrees literally with the square of the substituted boundary, because the evaluation is compositional.
+- *At a composite argument* coh[g⃗], the body is evaluated once at each g_i. Each evaluation is on the same, smaller body.
+
+This is the usual proof by computability. The clauses, the critical pairs and their fillers stay as they are; only the order of recursion changes.
+
+**Verdict.** With this order of recursion and the longer list of heads, clause 1 is right, and I know of no gap in Lemma P_𝒞. The order of recursion is again my own argument. It should be read once by someone else, when it is written in (CCB).

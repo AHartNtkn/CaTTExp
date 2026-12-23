@@ -1,5 +1,5 @@
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import TypingWith CheckWith Pure Surface.Words Surface.NormalForm.
+From CaTTExp Require Import TypingWith CheckWith Pure Surface.Words Surface.NormalForm Surface.NormalFormSound Surface.TrivialCoherences.
 Import ListNotations.
 
 (* ** The composites of Words.v are typed terms, for the small cases below
@@ -51,3 +51,75 @@ Example through_whisker : nf (f * (α * Φ)) = nf ((f * α) * (f * Φ)). Proof. 
 Example interchange : nf ((α * g) * (f' * β)) <> nf ((f * β) * (α * g')). Proof. discriminate. Qed.
 (* A 2-cell whisker does not distribute *)
 Example no_distribution_2 : nf (α * (Φ * Ψ)) <> nf ((α * Φ) * (α * Ψ)). Proof. discriminate. Qed.
+
+(* ** The hypotheses of NormalFormSound.v hold for a signature
+
+   Points i, 1-cells i → i + 1, and one cell from each cell of dimension ≥ 1 to itself. *)
+Definition chain_face (last : bool) (x : nat * nat) := match x with
+  | (1, i) => atom 0 (if last then S i else i)
+  | (d, i) => atom (pred d) i
+  end.
+Lemma chain_dim l x : edim fst (chain_face l x) = pred (fst x).
+Proof. now destruct x as [[|[|d]] i]. Qed.
+Lemma chain_typed l x : 1 <= fst x -> NormalFormSound.typed fst chain_face (chain_face l x).
+Proof. now destruct x as [[|[|d]] i]. Qed.
+Lemma chain_globular l x : 2 <= fst x ->
+  nf (face fst chain_face l (chain_face true x)) = nf (face fst chain_face l (chain_face false x)).
+Proof. destruct x as [[|[|d]] i]; [easy|cbn; intros big|reflexivity]. now apply PeanoNat.Nat.nle_succ_diag_l in big. Qed.
+
+Definition chain_equal a b := equal_iff_nf fst chain_face chain_dim chain_typed chain_globular a b.
+Example chain_distributes :
+  NormalFormSound.equal fst chain_face (atom 1 0 * (atom 2 1 * atom 2 1)) ((atom 1 0 * atom 2 1) * (atom 1 0 * atom 2 1)).
+Proof. apply chain_equal; [cbn; repeat split; auto|cbn; repeat split; auto|reflexivity]. Qed.
+(* 1-cells that do not meet *)
+Example chain_untyped : ~ NormalFormSound.typed fst chain_face (atom 1 0 * atom 1 2).
+Proof. cbn. now intros (_ & _ & _ & _ & meet). Qed.
+
+(* A signature with composite faces. One point, 1-cells F G H, 2-cells
+   A : 1 ∗ (F ∗ G) → H and A′ : F ∗ (G ∗ 1) → H, and a 3-cell M : A → A′. The sources
+   of A and A′ are different words with one normal form, so M is globular only up
+   to normal form. *)
+Inductive named := P | F | G | H | A | A' | M.
+Definition named_dim x := match x with P => 0 | F | G | H => 1 | A | A' => 2 | M => 3 end.
+Definition named_face (last : bool) x := match x, last with
+  | A, false => One (Leaf P) * (Leaf F * Leaf G)
+  | A', false => Leaf F * (Leaf G * One (Leaf P))
+  | A, true | A', true => Leaf H
+  | M, false => Leaf A | M, true => Leaf A'
+  | _, _ => Leaf P
+  end.
+Lemma named_faces_dim l x : edim named_dim (named_face l x) = pred (named_dim x).
+Proof. now destruct x, l. Qed.
+Lemma named_typed l x : 1 <= named_dim x -> NormalFormSound.typed named_dim named_face (named_face l x).
+Proof. intros _. destruct x, l; cbn; repeat split; auto. Qed.
+Lemma named_globular l x : 2 <= named_dim x ->
+  NormalForm.nf named_dim (face named_dim named_face l (named_face true x)) =
+  NormalForm.nf named_dim (face named_dim named_face l (named_face false x)).
+Proof. destruct x, l; cbn; intros big; try reflexivity; now apply le_S_n in big. Qed.
+Example named_sources : NormalFormSound.equal named_dim named_face (named_face false A) (named_face false A').
+Proof. apply (equal_iff_nf _ _ named_faces_dim named_typed named_globular); try apply named_typed; cbn; auto. Qed.
+
+(* Trivial coherences: R : K ∗ 1 → K goes between equal words, and T : R → 1 goes
+   between words that are equal only once R is known to be an identity. L : K → K is
+   a loop that is not a coherence, so it is not trivial. *)
+Inductive unitor := O | K | R | T | L.
+Definition unitor_dim x := match x with O => 0 | K => 1 | R | L => 2 | T => 3 end.
+Definition unitor_face (last : bool) x := match x, last with
+  | R, false => Leaf K * One (Leaf O)
+  | R, true | L, _ => Leaf K
+  | T, false => Leaf R
+  | T, true => One (Leaf K)
+  | _, _ => Leaf O
+  end.
+Definition unitor_trivial x := match x with R | T => true | _ => false end.
+Definition unitor_equal a b := equal_iff_clean unitor_dim unitor_face unitor_trivial
+  ltac:(now intros [] []) ltac:(intros []; cbn; auto; discriminate)
+  ltac:(intros [] []; cbn; repeat split; auto)
+  ltac:(intros [] []; cbn; intros big; try reflexivity; now apply le_S_n in big)
+  ltac:(now intros []) a b.
+Example trivial_twice : TrivialCoherences.equal unitor_dim unitor_face unitor_trivial (Leaf T) (One (One (Leaf K))).
+Proof. now apply unitor_equal. Qed.
+Example whiskered_trivial : TrivialCoherences.equal unitor_dim unitor_face unitor_trivial (Leaf R * Leaf L) (Leaf L).
+Proof. apply unitor_equal; [cbn; repeat split; auto|exact I|reflexivity]. Qed.
+Example loop_stays : ~ TrivialCoherences.equal unitor_dim unitor_face unitor_trivial (Leaf L) (One (Leaf K)).
+Proof. rewrite unitor_equal; [discriminate|exact I|exact I]. Qed.

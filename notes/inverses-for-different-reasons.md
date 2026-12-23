@@ -1,5 +1,7 @@
 # May two inverses of the same cell be identified?
 
+> **Status 2026-12-23: §§3–4 are no longer needed.** With the kernel's coherence rule for invertible cells (`invertible-cells-by-coherence.md`), every inverse the surface writes is |c⁻¹| for a reason c that can be seen in the term, also for reasons that come from lemmas (`surface-after-coherence-rule.md` §7; draft spec text `drafts/spec-00-surface-inverses.md`). So box, Claim 3 and Theorem 4 are not used by the surface. They stay as an argued result about the kernel with box. **§§0–2 stay in use:** Propositions 1–2 are why two reasons, or their cancellation cells, are never identified.
+
 *2026-12-23, ledger S101 and S66. By "Verify the repaired inner interchange proof", which also takes this question from "Settle what the surface may identify". [§§1–2 argued with explicit terms; §3 argued at the same level, through two facts H1, H2 about the syntax and a condition (f). All unchecked.]*
 
 Kernel: the one with ≡ (`kernel-without-marks.md` §1.1). Inv(t) = (c : a ≡ b, d : |c| ≡ t). A *reason* for t is an element of Inv(t). For e : Inv(t) write linv(e) for the inverse and λ(e) : linv(e) ; t ≡ 1 for its cancellation cell.
@@ -41,7 +43,7 @@ So box(t)[σ] = box(t[σ]), whatever the reasons. There is no equation between b
 
 > **Claim 3 [argued, unchecked; from Theorem 4 with H1, H2, (f), (g)].** (P□) is conservative over (P): if A is a type of (P) over Γ and has a term in (P□), it has one in (P).
 
-*Revised 2026-12-23.* The five open steps (a)–(e) of the first version are worked through below. The plan holds, with one change (step 3), and Claim 3 follows from two statements about the syntax of (P), H1 and H2, and two side conditions, (f) and (g). All are argued below. *Step 3, (f) and a first version of step 2 were read on 2026-12-23 (`reviews/inverses-for-different-reasons-reading-2026-12-23.md`); S-1, S-2 and H-1 there are applied. Lemma P and (g) are new and unread.* [argued, unchecked]
+*Revised 2026-12-23.* The five open steps (a)–(e) of the first version are worked through below. The plan holds, with one change (step 3), and Claim 3 follows from two statements about the syntax of (P), H1 and H2, and two side conditions, (f) and (g). All are argued below. *Read on 2026-12-23 (`reviews/inverses-for-different-reasons-reading-2026-12-23.md`, parts 2 and 3): step 2, step 3, H1, (f), Lemma P and (g) hold. S-1, S-2, H-1 and P-1 to P-3 are applied. The two precisions G-1 and G-2 to (g) are not written in yet: certificates are leaving the kernel, so (g) is rewritten or dropped once the new spec is in.* [argued, unchecked]
 
 **What the claim depends on.** It is false for a binder that does not respect ≡. *Example:* let F take a cell c over Γ, z and return an object, with no rule about it. Let z ⊗ t be invertible for two reasons e, e′ that differ under the binder. In (P□) the objects F(z. linv(box(z ⊗ t))) for both reasons are one term. In (P) F(z. linv(e)) and F(z. linv(e′)) are unrelated, and an arrow between them would be new. So the universal property of every binding former has to be used, and a rule added later without one can break the claim.
 
@@ -75,10 +77,10 @@ So box(t)[σ] = box(t[σ]), whatever the reasons. There is no equation between b
 > **Lemma P (pullbacks of the tower).** (i) Let b : Θ → ∂Dᵗ be a type of (P), with extension Θ.b. Then y(Θ.b) → y(Θ) ×_{Cell_{∂t}} Cell_t is a local equivalence. (ii) Let X′ → X be a local equivalence over Cell_{∂t}, X and X′ arbitrary. Then X′ ×_{Cell_{∂t}} Cell_t → X ×_{Cell_{∂t}} Cell_t is one.
 
 *Proof of (i).* Cell_t → Cell_{∂t} is a fibration between local fibrant objects, so it is an injective fibration. So the strict pullback is, at each Ω ∈ C and σ : Ω → Θ, the homotopy fibre of Map(Ω, Dᵗ) → Map(Ω, ∂Dᵗ) over b σ, with Map the mapping spaces of the localization of C. By H1 this is the fibre of Map(Ω, Θ.b) → Map(Ω, Θ) over σ, since pullbacks along fibrations are preserved.
-- Choose a semi-simplicial Reedy fibrant frame Θ_• with an equivalence Θ → Θ_•, and a frame (Θ.b)_• → Θ_• that is a Reedy fibration. Every object of a path category is cofibrant, so Map(Ω, –) is computed by the maps from Ω into a frame.
-- Put Δₙ := Θ ×_{Θₙ} (Θ.b)ₙ. It is a fibration over Θ, and the fibre over σ is the semi-simplicial set n ↦ Hom_{/Θ}(Ω, Δₙ).
+- Choose a semi-simplicial Reedy fibrant frame Θ_• with an equivalence Θ → Θ_•, and a frame (Θ.b)_• → Θ_• that is a Reedy fibration. In a fibration category, Map(Ω, –) is computed by the maps into a frame from all trivial fibrations Ω′ → Ω. In a path category every trivial fibration has a section (van den Berg and Moerdijk, *Exact completion of path categories and algebraic set theory*). So Ω itself is enough: at π₀ by the section, and at the higher groups by sections of the relative trivial fibrations at each level of the frame. The general model is Kapulkin and Szumiło's frames (*Quasicategories of frames of cofibration categories*), dualized.
+- Put Δₙ := Θ ×_{Θₙ} (Θ.b)ₙ. It is a fibration over Θ, and the fibre over σ is the semi-simplicial set n ↦ Hom_{/Θ}(Ω, Δₙ). This is strictly natural in Ω, because the frames are chosen once. The comparison with Map is natural up to coherent homotopy, through the frame model.
 - Δₙ → (Θ.b)ₙ is an equivalence, as the pullback of one along a fibration. So all maps Δₘ → Δₙ are equivalences, and Δ₀ ≃ Θ.b.
-- So the strict pullback is, object by object, the homotopy colimit of the y(Δₙ) over the semi-simplicial index category. Locally all the y(Δₙ) agree, and the index category is contractible. So it is locally y(Θ.b). ∎
+- So the strict pullback is, object by object, the homotopy colimit of the y(Δₙ) over the semi-simplicial index category. The index category is contractible: Δ_inj^op → Δ^op is cofinal (Lurie, *Higher Topos Theory*, 6.5.3.7), and Δ^op has an initial object. Locally all the maps y(Δₘ) → y(Δₙ) are equivalences, so the homotopy colimit is locally y(Δ₀) ≃ y(Θ.b). ∎
 
 *Proof of (ii).* The functor X ↦ X ×_{Cell_{∂t}} Cell_t preserves colimits, and homotopy colimits, because the pullback is along an injective fibration and colimits of presheaves are universal. So the maps over Cell_{∂t} that it sends to local equivalences are closed under homotopy colimits and have two-out-of-three. Since Cell_{∂t} is local, the local equivalences over it are generated by the maps y(Θ′) → y(Θ) with Θ′ → Θ an equivalence of C. Each map y(Θ) → Cell_{∂t} is joined to a syntactic type b. By (i) the map in question is then y(Θ′.b) → y(Θ.b), and Θ′.b → Θ.b is an equivalence, again as a pullback along a fibration. ∎
 
@@ -128,7 +130,7 @@ The full text of spec §9.3 has the same conditions. The clauses read: the class
 With it, a certificate of (P□) gives one of (P): the complete terms of a recipe have model values that do not depend on the instances being defined. By step 2, over the template's context Θ_j, they are joined to terms of (P). The members are instances at substitutions σ, which are joined to substitutions of (P), and a member may be moved along a complete cell of type ≡. So the operation `fib` has a value on every certificate of (P□). For the surface: when the elaborator writes `f⁻¹` inside a certificate, it has to keep the reason until the certificate is checked. ∎
 
 *What to check hardest.*
-1. Lemma P, that semi-simplicial frames compute mapping spaces in a path category.
+1. Lemma P, that semi-simplicial frames compute mapping spaces in a path category. *(Read; the reason is corrected.)*
 2. Step 3, that a leg, β or lift at a pair (body in S, syntactic element) is prescribed consistently with the value chosen before it.
 3. H1 for a list of types that is not that of a type theory, multimap types included.
 4. (g), that joined certificates satisfy the guard.

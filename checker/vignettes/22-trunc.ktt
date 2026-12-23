@@ -3,9 +3,10 @@
 -- fill_C : u₀ → v₀, the filler of the universal parallel pair of level n + 1
 -- over P_{n+2}(C) := lim over ∂D^{n+2} of const C (plus ctr_C : ⊤ → C at
 -- n = −2). fill_C is an implicit parameter in scope by that name; a use of a
--- definition supplies it from the argument (the trunc witness producer). For
--- a constructed object the checker accepts that witness on the word of its own
--- decision procedure; it is not a term that is checked (ledger S94).
+-- definition supplies it from the argument: the declared filler, or a filler
+-- term the producer builds (T-lim at n ≤ −1, T-cum from registered lemmas),
+-- whose type the kernel checks. Every other derived truncation (T-init, the
+-- squash's own sq, T-lim at n ≥ 0) is refused (S94): there is no witness atom.
 import "prelude.ktt"
 
 let top := Lim{ | }
@@ -40,7 +41,8 @@ check "the filler is invertible" (W C : *)^{trunc -1} (u v : W -> C)
 fail "an arbitrary object has no filler" (W C : *)^{grpd 1} (u v : W -> C)
   : u -> v := pfill(C, u, v)
 
--- the witness producer at uses: a declared filler, (T-init), (T-lim)
+-- the witness producer at uses: a declared filler or a built T-lim/T-cum
+-- filler; (T-init) and the rest are refused (K33)
 let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
 let zero : top -> N := Lam(N; top; z)
 let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
@@ -51,14 +53,26 @@ check "a declared filler is passed on" (C : *)^{trunc 0}
   : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
 check "(−2) gives (−1) with the same filler" (C : *)^{trunc -2}
   : pi(P1(C); x) -> pi(P1(C); y) := propfill(C)
-check "ℕ is a set: the witness is the (T-init) clause" : pi(P2(N); f) -> pi(P2(N); g) := setfill(N)
-check "a product of sets is a set: the (T-lim) lemma" (A B : *)^{trunc 0}
+-- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
+-- is not built, so the checker refuses it; a development takes the filler as a
+-- hypothesis
+fail "ℕ is a set: the witness is the (T-init) clause" : pi(P2(N); f) -> pi(P2(N); g) := setfill(N)
+-- S94 (kernel-align): (T-lim) above level −1 is derived (spec sheet §9, §11)
+-- and its filler is not built, so the checker refuses it; a development takes
+-- the filler as a hypothesis
+fail "a product of sets is a set: the (T-lim) lemma" (A B : *)^{trunc 0}
   : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := setfill(prod(A, B))
-check "a proposition is a set: the (T-cum) lemma" (C : *)^{trunc -1}
+-- S94 (kernel-align): (T-cum) with no registered lemma is derived (spec sheet
+-- §9, §11) and its filler is not built, so the checker refuses it; a
+-- development takes the filler as a hypothesis
+fail "a proposition is a set: the (T-cum) lemma" (C : *)^{trunc -1}
   : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
 -- nested: the inner use gets the outer filler, the outer use the clause
 let setfill2 (C : *)^{trunc 0} : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
-check "nested uses" : pi(P2(N); f) -> pi(P2(N); g) := setfill2(N)
+-- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
+-- is not built, so the checker refuses it; a development takes the filler as a
+-- hypothesis
+fail "nested uses" : pi(P2(N); f) -> pi(P2(N); g) := setfill2(N)
 fail "ℕ is not a proposition" : pi(P1(N); x) -> pi(P1(N); y) := propfill(N)
 fail "the directed circle is not a set" : pi(P2(S); f) -> pi(P2(S); g) := setfill(S)
 fail "a product with a non-set factor" (A B : *)^{trunc 0} (C : *)
@@ -66,10 +80,14 @@ fail "a product with a non-set factor" (A B : *)^{trunc 0} (C : *)
 -- (T-fill) at n = −1 needs a proposition, and ℕ is only a set
 fail "two points of ℕ are not related" (u v : top -> N) : u -> v := pfill(N, u, v)
 
--- coherence heads over a `trunc n` context: the telescope parameter is
--- supplied at each use, on the word of the decision procedure (ledger S94)
+-- coherence heads over a `trunc n` context: the filler is built and its type
+-- checked at each use, but the head's substitution does not keep it (README,
+-- "beyond the kernel")
 coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
-check "a head at ℕ (T-init)" (m : top -> N) : m -> m := setid(m)
+-- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
+-- is not built, so the checker refuses it; a development takes the filler as a
+-- hypothesis
+fail "a head at ℕ (T-init)" (m : top -> N) : m -> m := setid(m)
 check "a head at a declared set" (C : *)^{trunc 0} (m : top -> C) : m -> m := setid(m)
 fail "a head at the directed circle" (m : top -> S) : m -> m := setid(m)
 
@@ -103,7 +121,10 @@ fail "the sq component reversed" (A : *) (C D : *)^{trunc -1} (g : A -> C) (k : 
   := cone(sqA(A); C, g, propfill(C); D, k, propfill(D); h; ci, d)
 -- the squash is a proposition: its witness is its own sq (the generic
 -- model's constructor; its transport to a closed term is not built)
-check "the squash is a proposition" (A : *) : pi(P1(sqA(A)); x) -> pi(P1(sqA(A)); y) := propfill(sqA(A))
+-- S94 (kernel-align): the squash filler is derived (spec sheet §9, §11) and its
+-- filler is not built, so the checker refuses it; a development takes the
+-- filler as a hypothesis
+fail "the squash is a proposition" (A : *) : pi(P1(sqA(A)); x) -> pi(P1(sqA(A)); y) := propfill(sqA(A))
 fail "without grpd 1 on the sort it is the walking idempotent, not a proposition" (A : *)
   : pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); x)
     -> pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); y)
@@ -132,9 +153,11 @@ coh myid (y x : *) (f : y -> x) : f -> f
 check "the same leg after a head with swapped names" {A B : *} (F : A -> B) : arrow(F) -> A := pi(arrow(F); x)
 -- M1: the provenance of a witness is computed from the final term: here
 -- T-lim at level −1, then T-cum to 0
-let q (C : *)^{trunc -1} : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
-check "a witness after instantiation" (A B : *)^{trunc -1}
-  : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := q(prod(A, B))
+-- S94 (kernel-align): (T-cum) with no registered lemma (after T-lim at −1) is
+-- derived (spec sheet §9, §11) and its filler is not built, so the checker
+-- refuses it; a development takes the filler as a hypothesis
+fail "a witness after instantiation" (A B : *)^{trunc -1}
+  : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := setfill(prod(A, B))
 
 -- ‖A‖₀ and ‖A‖₁: the hub-and-spoke constructor one and two levels up, a
 -- recursive 3-cell (4-cell) constructor between the two top projections of
@@ -145,8 +168,14 @@ let tr1 (A : *) := Mu{ (X : *)^{grpd 2} (i : A -> X) (sq : pi(P3(X); a) -> pi(P3
 let gpdfill (C : *)^{trunc 1} : pi(P3(C); a) -> pi(P3(C); b) := fill_C
 check "recursion from ‖A‖₀ into a set" (A : *) (C : *)^{trunc 0} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
 check "recursion from ‖A‖₁ into a 1-type" (A : *) (C : *)^{trunc 1} (g : A -> C) : tr1(A) -> C := rec(tr1(A); C, g, gpdfill(C))
-check "‖A‖₀ is a set" (A : *) : pi(P2(tr0(A)); f) -> pi(P2(tr0(A)); g) := setfill(tr0(A))
-check "‖A‖₁ is a 1-type" (A : *) : pi(P3(tr1(A)); a) -> pi(P3(tr1(A)); b) := gpdfill(tr1(A))
+-- S94 (kernel-align): the trunc of ‖A‖₀ from its sq is derived (spec sheet §9,
+-- §11) and its filler is not built, so the checker refuses it; a development
+-- takes the filler as a hypothesis
+fail "‖A‖₀ is a set" (A : *) : pi(P2(tr0(A)); f) -> pi(P2(tr0(A)); g) := setfill(tr0(A))
+-- S94 (kernel-align): the trunc of ‖A‖₁ from its sq is derived (spec sheet §9,
+-- §11) and its filler is not built, so the checker refuses it; a development
+-- takes the filler as a hypothesis
+fail "‖A‖₁ is a 1-type" (A : *) : pi(P3(tr1(A)); a) -> pi(P3(tr1(A)); b) := gpdfill(tr1(A))
 fail "‖A‖₁ is not known to be a set" (A : *) : pi(P2(tr1(A)); f) -> pi(P2(tr1(A)); g) := setfill(tr1(A))
 fail "recursion from ‖A‖₀ needs a set" (A : *) (C : *)^{trunc 1} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
 -- uniqueness (the cone rule) at these sq is not in this slice: P₂(X)'s

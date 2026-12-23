@@ -42,13 +42,16 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   full-support clause (review `notes/archive/reviews/kernel-checker-2026-12-16.md`,
   K-R1). `src/gray.rs` follows `Gray/Support.agda` otherwise.
 - **Marks** (spec §3.2–3.3). Cell marks `inv`, `ps`; object marks
-  `grpd k`, `trunc n`, `linv p` with their entailments. `trunc n` is
-  defined (S74, spec §9.1): a declared `(C : *)^{trunc n}` also binds
-  `fill_C : u₀ → v₀` over P_{n+2}(C) (and `ctr_C` at n = −2), and every
-  accepted trunc claim comes with a witness atom. The atom is accepted on
-  the word of the decision procedure `trunc_kind`: its type is computed by
-  asking that procedure again, so a wrong clause there is not caught
-  (ledger S94; `notes/kernel-checker.md` K16; n ≤ 1). Clauses (COH-inv),
+  `grpd k`, `trunc n`, `linv p` with their entailments, decided as a
+  judgment (see "What the checker accepts beyond the kernel"). `trunc n` is
+  defined (S74, spec §9): a declared `(C : *)^{trunc n}` also binds
+  `fill_C : u₀ → v₀` over P_{n+2}(C) (and `ctr_C` at n = −2). Every use of a
+  `trunc n` entry needs a filler term: the declared one, or one the producer
+  builds from it (T-lim at n = −2, −1 for object-only diagrams; T-cum from
+  registered lemmas, K24), and the kernel checks that term's type. No other
+  derived truncation is accepted: (T-init), (T-hom-pt), the squash filler of
+  ‖A‖_n and T-lim at n ≥ 0 are refused with that reason (S94, K33), and a
+  development takes the filler as a hypothesis. Clauses (COH-inv),
   (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (OBJ-k), (OBJ-seg),
   (INV⇒PS), (DES-inv), (LAM-inv). Substitution must preserve marks. The
   pure-term verdicts are cross-checked against `Gray/MarksG ∅ ccV`.
@@ -57,19 +60,15 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   colimits (initial models μ(Y, …) with X a parameter, operations into Y),
   ⊗ (with fixed objects or X ⊗ X), and cotensors `lres(P, S)`, `rres(S, P)`
   by Δ-free P; the cone rule uses each source's action S(h).
-- **FULL and SUB** (spec §6.8, §6.9; `notes/kernel-checker.md` K18).
+- **FULL** (spec §6; `notes/kernel-checker.md` K18).
   `Full{ L ; x => c ; ^ms }` with `iota(F)`, `uni(F; h)` (FULL-uni: c(w ; h)
   must carry ms at a generic point w : ⊤ → W; also on a 2-cell between maps
-  into L, ι full on cells), `eps`/`epsinv(F; h)`, `etaf`/`etafinv(F; f)`
-  (all inv), and (FULL-mark): c(p) carries ms at a point p that factors
-  through ι. `Sub{ L ; ^ms₁ ; tail }` at one level (n ≤ 1, ms₁ = inv only;
-  other profiles need a closure certificate) with SUB-uni's generic-cell
-  premises, (SUB-mark) at θ ▹ ι, and (SUB-grpd); `Sub{ L ; tail }` is the
-  core (grpd 1). Not in this slice: ⟨–⟩ on cells above dimension 2, SUB's
-  higher clause, ε on cells, a tail above level 1.
+  into L, ι full on cells), `eps(F; h)` (inv), and (FULL-mark): c(p) carries
+  ms at a point p that factors through ι. Not in this slice: ⟨–⟩ on cells
+  above dimension 2, ε on cells. SUB is not a kernel former (the spec's
+  Core(Y) is a derived limit term) and the checker refuses `Sub{…}` (K33).
   **Derived η (S83, K27):** the kernel terms are `lift(F; u; u′; α) : u ⇒ u′`
-  for any parallel maps u, u′ into F and α : ι·u ⇒ ι·u′ (FULL-lift; SUB-lift
-  as SUB-cons), and its comparison `liftE(F; u; u′; α) : ι·lift ⇛ α` (inv).
+  for any parallel maps u, u′ into F and α : ι·u ⇒ ι·u′ (FULL-lift), and its comparison `liftE(F; u; u′; α) : ι·lift ⇛ α` (inv).
   `etaf(F; f)` elaborates to lift(⟨f;ι⟩, f, ε_{f;ι}), `uni(F; α)` on a cell to
   lift(⟨h⟩, ⟨h′⟩, ε_h ; α ; inv_l(ε_{h′})), and `epsinv`, `etafinv` to (DES)'s
   `inv_l`. There is no primitive η or inverse.
@@ -140,7 +139,44 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 Not in the slice: diagrams of dimension ≥ 3 and β/η/Λ on cells over
 2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
 variables over cells, coproducts, ⊗ and cotensors in operation sources,
-chapter 8's inner-gap cells, probe pair row, gap marks and n ≥ 1 cuts, DESC beyond discrete colimits with groupoid pieces (and DESC_{k≥1}, DESC-univ, DESC-tr), the evidence layer and (INV-clock).
+chapter 8's inner-gap cells, probe pair row, gap marks and n ≥ 1 cuts, DESC beyond discrete colimits with groupoid pieces (and DESC_{k≥1}, DESC-univ, DESC-tr), the evidence forms `rel` and `clock`, schemes and certificates (the evidence layer is a first slice, K28), and (INV-clock).
+
+## What the checker accepts beyond the kernel
+
+The kernel is `spec/kernel-summary.md` §§1–9. The checker still accepts the
+following, which the kernel does not have (ledger E32; each is owned there):
+
+- **Object marks as a judgment.** The kernel has no judgment for object marks:
+  `grpd_k`, `linv_p` and `trunc n` are data (spec §4, S90(o)). The checker
+  decides them: from declarations, the entailments, the meet of a limit's
+  factors (T-lim for grpd/linv), the sort marks of a μ (O-init), an opaque
+  head's stored marks and (FULL-mark) at object atoms, and it reads them in
+  (OBJ-k) and (OBJ-seg) without building the datum (s_C, ε_C) or using
+  use_k. For `trunc n` the decision only says which filler to build; the
+  filler itself must be a term (above).
+- **A coherence head's `trunc n` parameter.** At each use the checker builds
+  the filler term and checks its type, but the head's substitution does not
+  keep it: the stored term has the object only.
+- **DESC₀'s pieces are `cocart` on the checker's word** (E32 (9c)). Over a
+  discrete colimit of `grpd_1` objects, each p_j : E_j → A_j is taken as
+  cocartesian by Lemma G0, a derived lemma, without its structure.
+- **The evidence layer is a first slice** (K28, S85). `by(t; e)` carries
+  evidence that t is `inv`, checked structurally: `!`, inv-intro
+  (`inv(t; s, s′, l, r; e_l, e_r)`), `can` for coherence applications, `dinv`,
+  `dλ`, `dρ`, and FULL's ⟨–⟩ and ε by evidence (`uniby`, `epsby`). Not in it:
+  `rel`, `clock`, `ind`, `conj`, schemes and certificates. Where a premise
+  needs a form that is missing, the checker refuses: this makes it weaker,
+  not stronger. The object-mark judgment above is the exception: it stands in
+  for the use_k evidence of a `grpd_k` datum (for example vignettes 24 and 29,
+  where (OBJ-k) reads K's `grpd_k` mark).
+
+Gone since the alignment with the current spec (K27, K33): SUB and its
+core; primitive η, ε⁻, η⁻, β⁻, βC⁻ and cone inverses (the surface names
+elaborate to (DES)'s `inv_l`); the native (T-init) clause and the squash's
+trunc mark; truncation witness atoms (`fill_w`/`ctr_w`), which the kernel
+used to accept on the decision procedure's word. (EQ-pt) and (INV-pt) are
+derived (spec §11) and the checker has neither. (CYL-ind) is not in this
+checker (an experimental prototype is on a separate branch, K32).
 
 ## Input syntax
 
@@ -164,8 +200,8 @@ end S
 - Distinct names, no shadowing (Q1.1). Composition is diagrammatic (Q0.1).
 - Former arguments are grouped with `;`, e.g. `beta(N; N, m, succ; top; z)`
   is β of the initial model N at the model (N, m, succ), apex top, body z.
-- Surface producers (S73(a), `notes/surface-producers.md`; untrusted, their
-  output is re-checked by the kernel):
+- Surface producers (S73(a), `notes/surface-producers.md`; untrusted: the
+  kernel type-checks the term each one outputs):
   - `?` is a hole, filled at its type (Q5.1 C, Q9.4 B) by one coherence head,
     by β on paths for 2-cells between maps, by `inv_l` of a reversed fill when
     the marks allow it, or by a named coherence whose type is an instance of

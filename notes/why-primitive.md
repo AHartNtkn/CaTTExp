@@ -1,12 +1,43 @@
 # Why each rule of the kernel is primitive
 
-*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". It goes through `spec/kernel-summary.md` §§1–9, rule by rule and clause by clause. It continues the list in `primitive-rules.md` §1. Argument level. The results marked **new** are unchecked.*
+*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". It goes through `spec/kernel-summary.md` §§1–9, rule by rule and clause by clause. It continues the list in `primitive-rules.md` §1. Argument level. The results marked **new** are unchecked, except those of `signatures-reduced.md` §§1–2 and §3.1 here, which are checked with repairs made. The models of §3 are checked in `reviews/why-primitive-s3-models-check-2026-12-23.md`.*
 
-How to read the second column:
+**A model in which a rule fails is not a reason to keep the rule.** It only shows that the rule adds strength. The reason to keep a rule is a result that is wanted and needs it. §0 lists those results, and the rules for which I found none.
+
+How to read the second column of §§1–3:
 - **model:** there is an interpretation in which this rule fails and the others that are named hold, so it cannot be derived from them;
 - **open attempt:** a named thread is working on it, or a derivation is waiting for a check;
 - **untried:** no model and no attempt is known;
+- **leaving the kernel, being replaced:** another thread is removing or redesigning it. **Open question**, then, how much of its behaviour the new rules give;
 - **not an assumption:** a definition, a condition or a program, which adds no strength.
+
+## 0. What each rule is wanted for
+
+*Wanted* means: in the table of constructions at the head of spec chapter 9, or one of the aims of chapter 0. A use by another derived rule counts only if that rule leads to one of these. The uses are read from the spec and the notes. "I found none" is a statement about that search.
+
+| Rule or clause | Wanted result that needs it |
+|---|---|
+| (coh) | the theory itself |
+| t ≡ u and its rules | every universal property, since it is stated with ≡. Function sets, quotients and ℤ mention invertible cells in their definition |
+| inverse data give ≡ (witness `data`, or group (B)) | every equivalence shown by two maps that are inverse, such as encode–decode for Hom_{⟦Γ⟧}(a, b) |
+| limits | homs, commas, pullbacks, h-levels |
+| initial models | ℕ, ℤ, lists, truncations, colimits, free objects |
+| BREP with Δ and Φ both present | none, and none is needed: it is one rule in place of the last two |
+| (uniq) for maps | induction on ℕ and shapes (chapter 9 §9.4) |
+| (higher) for directed cells | that a lax limit classifies lax cones with their directed cells, an aim of chapters 0 and 6. Derivable, unchecked (`brep-without-higher-cells.md`) |
+| sorts over a base | families over a set and their total objects (§9.4), R-U, images. The base model is needed for soundness (`brep-without-higher-cells.md` §5) |
+| nested signatures | rose trees and R-U. Derivable for these (§4 there) |
+| `grpd_k`, `⋆^{≤n}` on a sort | truncations, quotient sets |
+| `inv` on an operation or a cell | ℤ, localisations, pseudo colimits |
+| (img) | an object of a full sub-object has the property that defines it (chapter 6 §6.8) |
+| (gen) | (E′), and so (FULL-uni), and (CORE-uni) for a general W (chapter 6 §6.8) |
+| multimaps, planar composites, (SLOT-coh) at invertible cells | ⊗, the closed structure, function sets |
+| (SLOT-coh) at directed cells | A\C on directed cells: naturality of evaluation and the cuts of cells (chapter 8 §8.3) |
+| (A1) | projections out of ⊗, so weakening |
+| (C1′) | function sets as they are derived now. If a cone may have an entry e : A × W → C, they need no comparison of ⊗ with ×, and the remaining uses are in Core and (EQ-pt). "Rebuild invertible cells in CaTT style" is going through them |
+| filler tables, (FIL) | for limits none (`brep-without-higher-cells.md` §1). For descent data, while these are computed from an index |
+
+**Out of the kernel since 2026-12-23**, and no longer in these tables: the fibration types with transport and descent, at both variances (what is wanted back is listed under S108 in `open-issues.md`), FULL and (G-abs), (CONN), `linv_p` on sorts with V_d(F), `grpd_k` on operations, and the class `acc`. The models of §3 stay as information.
 
 ## 1. Core and invertible cells
 
@@ -14,14 +45,11 @@ How to read the second column:
 |---|---|---|
 | structural rules, (op) | not an assumption | |
 | (coh), both cases of the side condition | the theory | |
-| t ≡ u with (refl), (ind), comp | model | no finite context of arrows says that a cell is invertible (`kernel-without-marks.md` Theorem 2.1). This is for the group, not for comp alone |
-| (ind), the list Q(b) of fibration types | open attempt, this thread | admissible motive by motive, not known as one term (`fibration-types-along-equiv.md` §3, **new**) |
-| (ind), a fibration type as the motive | **derivable, new** | a certificate moves the structure (`fibration-types-along-equiv.md` §§1, 2) |
+| t ≡ u with (refl), (ind), comp | being replaced | "Make the kernel uniform in CaTT style". The earlier reason, that no finite context of arrows says that a cell is invertible, says something about contexts of arrows. It is not a reason to add a type with an induction rule |
 | witness `data` | model, for the core rules only | read ≡ as paths in ω-categories that are not complete. An equivalence is then not always a path. Not checked against (C1′) and DESC |
 | witness `coh` | untried, given the rest | strict equality for ≡ in weak ω-categories refutes it for the core rules only |
-| witness `lift` | model | §3.2, **new**, for the schema (LIFT) at limits |
-| witness `cmp` | model | the same, with cmp replaced by a cell that is invertible only by an infinite tower |
-| … `cmp` at u, w of (BREP-cone) | **derivable, new** | `signatures-reduced.md` §1 |
+| witness `lift` | untried for the whole kernel | §3.2 is a model of the schema (LIFT) at one limit only |
+| witness `cmp` | untried for the whole kernel | the same, with cmp replaced by a cell that is invertible only by an infinite tower |
 | witness `const` | see (A1), (C1′), (CONN) | |
 | opaque definitions | not an assumption | unfolding removes them |
 
@@ -32,50 +60,40 @@ How to read the second column:
 | (LIFT) | a schema | its strength is in its rows |
 | BREP with Δ empty: limits | model | CaTT alone has models without limits |
 | BREP with Φ a sort: initial models | model | the same |
-| **BREP at other Φ, with the second line of (BREP-cone)** | **derivable, new** | `signatures-reduced.md` §1 |
+| BREP at other Φ | **derivable**, checked | `signatures-reduced.md` §1. Its cone cells have left the kernel. The rule itself is kept, since the restriction to pure cases would be an extra condition |
 | (BREP-cone), first line | model | terms of System F (`binder-representability.md` Proposition B.2), for the fragment there |
-| (higher) | model | §3.2, **new** |
+| (higher) | **derivable, new**, from (uniq) for maps and one statement about shapes | `brep-without-higher-cells.md` §2. §3.2 is a model of a schema without (uniq), at one limit only |
 | (SORT), bases and base parts | not an assumption | conditions on a signature |
 | labels `ps`, `mix` and `inv` on operations | **derivable, new** | `signatures-reduced.md` §2 |
-| label `inv` on a (CELL) | model | Theorem 2.1, as above |
+| label `inv` on a (CELL) | follows the choice for invertible cells | an entry that is an invertible cell |
 | (PAR), nested signatures | **derivable, new**, for boundaries that use the nested object through its recursor | `signatures-reduced.md` §3.2. Other boundaries: open attempt, this thread |
 | `acc`: colimits and ⊗ | **derivable, new** | they unfold into entries out of `lim` objects (`signatures-reduced.md` §3.1) |
-| `acc`: × | **derivable, new**, but for P × (U ⊗ V) | the same. That case needs × in `acc` or a label `mix` with sorts in the second block |
+| `acc`: × | **derivable, new**, but for P × (U ⊗ V) | the same. No use of that case was found (§0) |
 | `acc`: homs and cotensors of the above | **derivable, new**, with the condition of (PAR) | `signatures-reduced.md` §3.2 |
-| `lim`: V_d(F) | needed for `linv_p` on sorts only | |
-| labels of indexes | needed to state pseudo limits | the marked cotensor uses them |
+| labels of indexes | **derivable**, checked | entries of type ≡ in a cone (`brep-without-higher-cells.md` §1) |
 | filler tables, (FIL) | not an assumption | conditions |
-| (FULL-form), (FULL-pr), (FULL-uni), (FULL-lift) | open attempt | "Review the conservativity reduction proof", "Check the strict inner interchange proof" (`primitive-rules.md` §5) |
-| (G-abs) | model, and an open attempt at a weaker rule | parametrized spectra (`g-abs-uses.md` §6). "Check the strict inner interchange proof" |
 
-## 3. Fibrations, descent, multimaps
+## 3. Multimaps and full images
 
 | Rule or clause | Status | Reason |
 |---|---|---|
-| fibration types with (CF-1), (CF-hom), (CF-wh), Dist, DistPres, CC; (proj), (inst) | not an assumption | a definition, read off by projections |
-| (fib) | model | §3.1, **new** |
-| (fib), recursion through templates | model | the same |
-| (DESC₀) | model | `descent-vs-init.md` §3 |
-| (DESC_{k+1}) | open attempt | "Extend classifiers and fibration colimits" (S59) |
-| (DESC-univ) | open attempt | the same |
-| (FIB-tr) with (tr-mark) | model | modules over (ℤ, ≤) (`detection-rules.md` §3), against the clauses of Cocart, limits and colimits |
-| (tr-lift) | model | against the clauses and transport over ⊤ (`kernel-shortcuts.md` §4) |
-| the rules at v = − | untried | D is a symmetry of the rules (`kernel-duality.md`). Whether v = − follows from v = + is not known. See §4 |
 | multimaps, planar composites | model | no unary statement gives A\C (`chapter8-brep.md` Theorem N) |
 | (SLOT-coh), each kind of cell | open attempt | "Settle chapter 8's multimap judgment" |
 | (A1) | model | Day convolution over a discrete monoid (`primitive-rules.md` §3) |
 | (C1′) | open attempt | "Check the strict inner interchange proof", at W = ⟦D¹⟧ first |
-| (CONN) | open attempt | a derivation is written, `derive-connections.md`, and waits for a check |
+| (img), (gen) | independent of each other | `reviews/full-by-image-check-2026-12-23.md` §5 |
 | `trunc n`, `grpd_k`, `linv_p` | not an assumption | telescopes |
 
 ### 3.1 (fib) is independent [new]
 
-*The model.* Take any model of the kernel. Keep everything except the fibration types, and read them as follows. Cocart_T(p) and Cart_T(p), for p : E → X, have an element iff E is the empty object ∅, and then exactly one. Dist, DistPres and CC keep their meaning, over such e.
+*The fibration types have left the kernel. This model is kept as information about the old rules.*
+
+*The model.* Take C, the inductive (∞,ω)-categories. (Another model will do if in it the points with empty fibre form a full sub-object, which FULL needs, M1 of the check.) Its initial object ∅ is strict: a map into ∅ is invertible. Keep everything except the fibration types, and read them as follows. Cocart_T(p) and Cart_T(p), for p : E → X, have an element iff E is the empty object ∅, and then exactly one. Dist, DistPres and CC keep their meaning, over such e.
 
 - *(proj), (inst).* Let E ≃ ∅. Every clause has a value. The cells and the elements of Inv are between maps out of, or into, objects with a map to ∅, and such objects are ≃ ∅. The hom map of (CF-hom) has the total object Hom_E(x, y) over E × E ≃ ∅, so it is empty and has Cart. DistPres of a map out of ∅ holds, since a family in ∅ is indexed by ∅.
 - *(ind), FULL.* The types are properties and are invariant under ≡.
 - *(FIB-tr), (tr-mark), (tr-lift).* They hold for E ≃ ∅ in the given model.
-- *(DESC₀).* A datum has E_x ≃ ∅ at every object variable. The glued object is a colimit of the total objects, so it is ≃ ∅. *(DESC_{k+1}), (DESC-univ)* hold as before, at fewer data.
+- *(DESC₀).* A datum has E_x ≃ ∅ at every object variable. The map ∅ → S restricts to the same datum. So the identity of the datum gives, by (DESC₁), a map from the glued object to ∅, and the glued object is ≃ ∅. This holds at every μ. *(DESC_{k+1}), (DESC-univ)* hold as before, at fewer data.
 - *Both variances.* D(∅) ≃ ∅.
 - *(fib) fails.* The kernel has a certificate for the identity of ⊤, and ⊤ is not empty.
 
@@ -83,7 +101,7 @@ A certificate without recursion adds nothing: it gives each clause by terms that
 
 *What it shows.* (fib) is the only source of fibrations that are not empty. All of §7 of the sheet says nothing without it.
 
-### 3.2 `lift` and (higher) are independent at limits [new]
+### 3.2 `lift` and (higher) do not follow from the rest of the schema at one limit
 
 Let the given model be C, the inductive (∞,ω)-categories, and let ℰ be an object with two points 0 and 1 in which every parallel pair of cells is filled, and in which 0 and 1 are not joined by a path. The coinductive walking equivalence is such an object: in C nothing makes it contractible.
 
@@ -98,6 +116,5 @@ In the order in which I take them, narrowest first.
 
 | Item | First step |
 |---|---|
-| v = − from v = + | a cartesian fibration q over X should be the hom of a cocartesian fibration over ΣX, whose fibre over 1 is the collage of q. If the collage can be built without descent at v = −, then (DESC₀)^− would follow from v = + |
 | `coh`, given the rest | ask whether the rows of BREP at free objects ⟦Δ⟧ already join two coherences |
 | `data`, given DESC and chapter 8 | a model in ω-categories that are not complete |

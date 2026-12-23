@@ -1,0 +1,58 @@
+-- Vignette 48. The lid lemma at m = 2 as kernel terms (grpd-datum.md §4.1 (b);
+-- notes/t-init-terms-plan.md step T4). In a hom 𝒦(W, C): parallel pairs
+-- A⁻, A⁺ : a ⇒ b and B⁻, B⁺ : a′ ⇒ b′ joined by a cylinder over ∂D² whose
+-- cells are inv (e_a : a ⇒ a′, e_b : b ⇒ b′, and c^± : A^± ; e_b ⇛ e_a ; B^±).
+-- Then every 3-cell F : A⁻ ⇛ A⁺ gives F′ : B⁻ ⇛ B⁺. This is the step that
+-- moves a filler along an equivalence (Lemma Tr (b)), and the last step T4 of
+-- Theorem T's filler. Two steps, as in the proof's induction:
+--   G := c⁻⁻¹ ; (F ▹ e_b) ; c⁺ : e_a ; B⁻ ⇛ e_a ; B⁺   (m = 1 in the hom a → b′)
+--   F′ := K⁻⁻¹ ; (e_a⁻ ◃ G) ; K⁺, with K^± : e_a⁻ ; (e_a ; B^±) ⇛ B^± from λ
+import "prelude.ktt"
+
+coh va' (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+  : vcomp(a, vcomp(b, c)) -> vcomp(vcomp(a, b), c)
+coh lun2 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(id2(f), a) -> a
+
+-- K^±: e⁻ ; (e ; B) ⇛ B, inv by (INV-fac) and (COH-inv)
+let Kc {W C : *} {a a' b' : W -> C} (ea : a -> a')^inv (B : a' -> b')
+  : vcomp(inv_l(ea), vcomp(ea, B)) -> B
+  := vcomp2(va'(inv_l(ea), ea, B), vcomp2(whiskR3(inv_lam(ea), B), lun2(B)))
+check "K is inv" {W C : *} {a a' b' : W -> C} (ea : a -> a')^inv (B : a' -> b')
+  : B -> vcomp(inv_l(ea), vcomp(ea, B)) := inv_l(Kc(ea, B))
+
+let lid2 {W C : *} {a b a' b' : W -> C} {Am Ap : a -> b} {Bm Bp : a' -> b'}
+    (ea : a -> a')^inv (eb : b -> b')^inv
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm))^inv (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
+    (F : Am -> Ap)
+  : Bm -> Bp
+  := vcomp2(vcomp2(inv_l(Kc(ea, Bm)),
+                   whiskL3(inv_l(ea), vcomp2(vcomp2(inv_l(cm), whiskR3(F, eb)), cp))),
+            Kc(ea, Bp))
+
+check "the lid at m = 2" (W C : *) (a b a' b' : W -> C) (Am Ap : a -> b) (Bm Bp : a' -> b')
+    (ea : a -> a')^inv (eb : b -> b')^inv
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm))^inv (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
+    (F : Am -> Ap)
+  : Bm -> Bp := lid2(ea, eb, cm, cp, F)
+-- the lid is inv when F is (INV-fac, COH-inv, DES-inv)
+check "an inv F gives an inv lid" (W C : *) (a b a' b' : W -> C) (Am Ap : a -> b) (Bm Bp : a' -> b')
+    (ea : a -> a')^inv (eb : b -> b')^inv
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm))^inv (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
+    (F : Am -> Ap)^inv
+  : Bp -> Bm := inv_l(lid2(ea, eb, cm, cp, F))
+-- negative controls: the cylinder must be inv
+fail "e_a must be inv" (W C : *) (a b a' b' : W -> C) (Am Ap : a -> b) (Bm Bp : a' -> b')
+    (ea : a -> a') (eb : b -> b')^inv
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm))^inv (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
+    (F : Am -> Ap)
+  : Bm -> Bp := lid2(ea, eb, cm, cp, F)
+fail "c⁻ must be inv" (W C : *) (a b a' b' : W -> C) (Am Ap : a -> b) (Bm Bp : a' -> b')
+    (ea : a -> a')^inv (eb : b -> b')^inv
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm)) (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
+    (F : Am -> Ap)
+  : Bm -> Bp := lid2(ea, eb, cm, cp, F)
+fail "a non-inv F gives no inverse" (W C : *) (a b a' b' : W -> C) (Am Ap : a -> b) (Bm Bp : a' -> b')
+    (ea : a -> a')^inv (eb : b -> b')^inv
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm))^inv (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
+    (F : Am -> Ap)
+  : Bp -> Bm := inv_l(lid2(ea, eb, cm, cp, F))

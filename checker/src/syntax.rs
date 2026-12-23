@@ -54,6 +54,8 @@ impl Marks {
         let s = self.close_obj();
         req.linv.map_or(true, |p| s.linv.map_or(false, |q| p <= q))
             && req.grpd.map_or(true, |k| s.grpd.map_or(false, |g| g <= k))
+            // the decision only: every use of a trunc entry asks
+            // `trunc_witness` for the filler term (S94)
             && req.trunc.map_or(true, |n| s.trunc.map_or(false, |m| m <= n))
     }
     /// Meet of two closed object markings (what holds of both).
@@ -145,12 +147,6 @@ pub enum Mm {
     Gp,
     Gin(u32),
     Gsq(u32),
-    /// S74: a truncation witness that is not a variable: args [C]. The
-    /// filler fill_C : u₀ → v₀ over P_{n+2}(C) (or, with `true`, the point
-    /// ctr_C : ⊤ → C at n = −2) of "C is n-truncated". Its provenance (TrK)
-    /// is not stored: it is computed from C wherever it is reported, so it
-    /// cannot go stale under substitution.
-    TrW(i32, bool),
 }
 
 /// Provenance of a truncation witness (spec §9.1 after S74), computed from
@@ -181,9 +177,6 @@ pub enum Cmp {
     /// Full(L; x. c ms): args [L], body c under one binder (x : ⊤ → L is
     /// BVar(depth, 0))
     Full(Marks),
-    /// Sub(L; ms₁, …, ms_n; τ): args [L]; `n` ≤ 1 levels in this slice,
-    /// the level marks, and the tail (true: inv above level n)
-    Sub(u8, Marks, bool),
     /// ι : F → L, args [F]
     Iota,
     /// ⟨h⟩, args [F, h]: h a map W → L (or, for FULL, a 2-cell between

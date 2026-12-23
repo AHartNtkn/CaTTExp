@@ -1,0 +1,190 @@
+# Canonicity for the kernel we are moving to: what of the proof stays
+
+*2026-12-23, by "Build comparison cells for closed binders" (CCB), at the coordinator's request. Ledger S107. It is the companion of `canonicity-without-marks-assembled.md` (S104), which covers today's kernel without marks. This note is a living table. Fill in a row when the rule it waits for is fixed. Nothing here is new mathematics. The part on the coherence rule is `canonicity-one-coherence-rule.md` (**O**), which is argued and unchecked.*
+
+## 1. The target kernel, and the statement
+
+**The kernel** (S105, `invertible-cells-by-coherence.md` (**C**), `ad-hoc-primitives.md`) has:
+- CaTT's coherence rule in its plain and general forms, over contexts that contract to a pasting context, with the comparison cell (coh-β) (O §1). These replace refl, (ind), comp, (path), path° and the witnesses;
+- invertible cells t ≡ u, with (eqv) as the one witness of an equivalence;
+- the multimap judgment, BREP, INIT, lim, (CEN) and the (SLOT-coh) heads, as now;
+- no fibration types, and no labels (`inv`, `ps`, `mix`);
+- FULL and (G-abs) not in their present form. Their replacements are proposals: (img) of `full-by-image.md`, and (wh) or (W) of `g-abs-uses.md` §9.
+
+**The statement** is the same theorem as S104 §1:
+1. C5⁺ at free shapes;
+2. closed arrows e_Θ w → e_Θ w′ are ≡ to e_Θ v for a CaTT term v;
+3. closed c : e_Θ w ≡ e_Θ w′ is ≡ to a coherence of type w ≡ w′ instantiated at η (O §3, Theorem 5 reworded).
+
+The proof is the same gluing along G = E_D(⊤, –).
+
+## 2. The table
+
+Each row is one input of `canonicity-without-marks-assembled.md` §2, with the same number, or a new input, marked **new**. Its verdict is one of:
+- **stays**: unchanged;
+- **simpler**: still needed, with less to prove;
+- **goes**: not needed;
+- **waits**: depends on a rule that is not settled; the row names that rule and its owner.
+
+Status in brackets is the status of the *new* argument.
+
+### 2.1 Frame and syntactic side
+
+| # | Input | Verdict | What changes | Owner of what is left |
+|---|---|---|---|---|
+| F1 | 𝒱 = C presents Cat_ω, Campion's Gray tensor | stays | — | — |
+| F2 | Core presentation; Lemma 1 (paths are terms) | simpler | Lemma 1 uses the plain form in place of the witness `coh`, and (eqv) in place of `data`. That Inv(t) is a property is Lemma E of C (O §3) [argued] | "Find unbiased rules" (check of O) |
+| F3 | (G-pres′), Gl fibrantly presented | stays | — | — |
+| F4 | Theorem R, relative form in Gl^J | stays | the rows it is applied to change (§2.2) | — |
+| F5 | No right maps (Gl = C ↓ G) | stays | — | — |
+| T1 | Span translation t^J of every former | simpler [argued, unchecked] | (coh-β) is in the rule (PR 2845). `coh-beta-span-translation.md`: the vertex clause is the rule at each vertex. The transition cell is derived ind over the cylinder context, with base (coh-β) · HR_pattern · (coh-β)⁻¹, and the cylinder contracts in solved form. (coh-β) translates to comp of that ind. Circle case: ℓ ≡ ω (Prop. 1.1). Those of refl, ind and comp go | check of that note (§4 there) |
+| T2 | (HR) cells (`hr-without-a-rule.md` §§2.2–2.6) | simpler | they are built from coherence heads and (CYL-ind) with comp. comp becomes an instance of (coh-β), and (CYL-ind) an instance of (coh). W-1 and W-2 are still to write in | "Settle chapter 8's multimap judgment" |
+| T3 | (CYL-ind) row at motives with (SLOT-coh) heads (S102) | goes | replaced by the row of (coh) at those motives: O §3 Lemma 4, in its planar case over the (SLOT-coh) row. That planar case still rests on G1 | CCB, as part of the planar case of Lemma 4 |
+
+### 2.2 The rows
+
+| # | Rule | Verdict | What changes | Owner of what is left |
+|---|---|---|---|---|
+| R1 | Structural rules, (coh), contexts, operation symbols | simpler | (coh) gets its general form and (coh-β). Its row is O §3 (steps 1–4, Lemma 4) [argued, unchecked] | "Prove the whole kernel sound" (check of O §§1–4, S105 (b)) |
+| R2 | t ≡ u, refl | simpler | the clause for ≡ stays (K §§1–2). refl is a plain coherence | — |
+| R3 | (path) at six witnesses | goes | plain coherences, and (eqv) | — |
+| R4 | (ind), comp, at cubes and under binders | goes | ind is one instance of (coh), and comp is (coh-β) followed by a plain coherence (O Prop. 2). At cubes, K §4.3 applies to the contracted telescope | — |
+| **new** | (eqv) | [argued] | K Lemma 2 (O §3 table) | check of O |
+| **new** | (coh-β) | [argued] | O §3 step 3. Without it, closed loops of the circle are undetermined (O Prop. 1) | rule: "Rebuild invertible cells in CaTT style"; check: of O |
+| R5 | Fibration types, (fib), πᵢ, inst, (FIB-coind), §56 | goes | K §5 and §56 drop out, and nothing coinductive is left (O §5) | — |
+| R6a | Labels `inv`, `ps`, `mix` in signatures | goes | no labels | — |
+| R6b | FULL | simpler [proposal] | replaced by the full image with (img) and (gen) (`full-by-image.md`, `core-and-points-operations.md` §2A; §§1–2A checked). The row is the row of initial models (Img(g) is a μ), plus the rows of two operations. Open: that Img adds no objects in the gluing | "Rebuild invertible cells in CaTT style" |
+| R7 | BREP, INIT, positive contexts, nested sources, V_d | stays | (LIFT) at ≡: restriction is fully faithful, so pairs (lift, comparison) form a contractible space (O §3 table). This replaces `lift(i)` | — |
+| R8 | DESC, Desc^μ, glue^μ, (LOC-fib), Fib(X) | **waits** for finite transport data (S105 (e)) | a rule that takes a fibration as input needs finite data (E, p, α) to make p a cocartesian fibration, in C and in the gluing. If those rules go, the row goes | "Settle the kernel mark judgment" |
+| R9a | Multimaps, shape inputs, planar substitution, (A1), (CEN) | stays | — | — |
+| R9b | (C1′), and (CONN) | goes (probably) | no wanted result uses them (`wanted-results.md`) | — |
+| R10 | (SLOT-coh) heads in Gl | stays | still conditional on G1 | — |
+| R11 | Derived formers (truncation, (T-hom-pt), (DESC-tr), opaque definitions) | simpler | derivations that used ind, comp or path become coherence instances. (T-hom-pt) is taken in its version with families, through (gen) (`wanted-results.md`; `core-and-points-operations.md` §0), so (wh) and (W) are not needed. (DESC-tr) waits with R8 | — |
+| **new** | (G-abs) | goes | no wanted result needs it (`wanted-results.md`). Its last use, (T-hom-pt), goes through (gen) | — |
+| R12 | `canonicity-without-marks.md` §8 additions | mostly goes | Proposition 3 at fibration types goes (R5), and motives with `mix` go (R6a). Proposition 3 at multimap types stays: ≡ exists at every entry type, so contexts form a path category directly (O §5) | — |
+
+### 2.3 (Syn-Pair) clause 1
+
+| # | Input | Verdict | What changes | Owner of what is left |
+|---|---|---|---|---|
+| G1-a | Rectification route | stays | — | "Prove the whole kernel sound" (outbox prompt) |
+| G1-b | Lemma P_𝒞 (`probe-fragment.md`; `syn-pair-algebraic-gluing.md` §10) | simpler | see the next rows (O §4) | CCB |
+| — §10.11 | c⁻¹ alone, paths, path°, \|q\| | goes | plain coherences, covered by clause 2, with O Lemma 4 over strong Steiner contexts | — |
+| — §10.9 | (ind) at paths other than refl | mostly goes | motives with only `coh` and slot heads: gone. Motives with a cut, ev, Λ or a leg: they stay as Lemma OTS, with the conjugate by p(u) ≡ p(y) | CCB |
+| — Q2 | comp as an atom | simpler | it is (coh-β) as an atom. Lemma OTS at a constant cylinder, then the unit coherence | CCB |
+| — §10.13 | Lemma OTS as the definition of c | stays | it is the one statement left that is not about composites | under reading by "Prove the whole kernel sound" |
+| — row 5 | F(c⁻¹) against F(c)⁻¹ | simpler | a plain coherence for a slot action. For other F, as now | — |
+| — item 8 | Cylinder actions ((CYL-ind) instances) in 𝒞 | goes | coherence instances. 𝒞 gets the plain form, the general form at 𝒞-types, and (coh-β) | "Prove the whole kernel sound" (owner of `probe-fragment.md`) |
+| — script | `scripts/lemma-p/critical_pairs.py --coh-beta` | done | 160 pairs: 146 join, 12 interchanges, 2 open (associativity). The transport pairs are gone (`coh-beta-span-translation.md` §3) | — |
+| — rest | N1–N7, Q1, Q3, Q4, the fragment's rows, RC, Campion's site | stays | the step cells have type ≡. Nothing else changes | — |
+
+## 3. What can be said today
+
+- **For today's kernel without marks:** see S104. Lemma P_𝒞 has been argued and read in every part. Only §10.13, the order of recursion, is still being read.
+- **For the target kernel:** no row is settled yet. Every "goes" or "simpler" verdict rests on O, which is argued and unchecked.
+- **The rows that wait on an unsettled rule (updated 2026-12-23):**
+  - (coh-β) is now in the rule. T1 is argued in `coh-beta-span-translation.md`, and read (§5.2): right, with R1 and R2 to write in. The script is done.
+  - FULL goes to (img) and (gen), and (G-abs) and (T-hom-pt) go through (gen). Both are proposals.
+  - (CONN) and (C1′) probably go.
+  - Still waiting: R8 and (DESC-tr), on finite transport data, if descent stays at all.
+
+- **Everything else either stays, or gets simpler with its replacement argued in O.**
+
+When a rule is fixed, update its row here, and S107 in the ledger.
+
+## 4. The recursion of §10.13 in the new kernel (2026-12-23, "Prove the whole kernel sound") [argued]
+
+*This answers: which cases of the open-term recursion (`syn-pair-algebraic-gluing.md` §10.13, with L1–L3 of `reviews/lemma-p-ots-recursion-reading-2026-12-23.md`) change once invertible cells come from the one coherence rule with (coh-β), and whether the recursion still terminates under contraction.*
+
+**Cases that go:**
+- ind(d; e) (§10.9);
+- the (CYL-ind) instances (item 8);
+- c⁻¹, path, path° and |q| (§10.11).
+
+All of these are now coh instances, so the coh case handles them.
+
+**The plain coh case stays** as in §10.13, over a context that is itself a pasting context, or a strong Steiner context in 𝒞.
+
+**The general coh case is new.** Let T = coh_{Δ,A}[σ], where Δ contracts to Γ₀ by κ, and the pattern (Θ, A₀, ρ) is displayed in the term. Define ⟦T⟧ρ_env as the composite of two pieces.
+1. *The leg.* This is a cell T ≡ T_pat, where T_pat := coh_{Θ,A₀}[ρ ∘ σ₀] conjugated by the cells σ(c) at the contracted entries, and σ₀ is σ restricted to Γ₀. The leg is itself an instance of the general rule. After contraction its type is p ≡ p, a refl pattern, accepted by the plain form, or by R of `canonicity-one-coherence-rule-check-2026-12-23.md` §3. **The leg is used as a step only. Its own square is not computed here.** It is computed only if the leg occurs as an atom in some other term, and then by this same case, whose leg is a step again. So there is no regress.
+2. *The pattern's square.* This is ⟦coh_{Θ,A₀}[ρ]⟧ in the environment that gives each variable v of Γ₀ the cylinder ⟦σ_v⟧ρ_env. It is computed by the plain coh case.
+
+At σ(c) = refl, the leg is (coh-β), or under R it is a refl instance. This is the old Q2 (comp as an atom).
+
+**L1 still holds in this case,** and the reason is the rule's own premise. The sides of the composite have two parts:
+- the pattern's sides, which are the squares of A₀'s ends at ρ, and A₀[ρ] = A[κ] literally;
+- the leg's sides.
+
+Choose the leg relative to the legs of A's ends, as a general coh whose type names those boundary legs. Then the sides are literally ⟦∂T⟧. So the boundary lemma goes through, and the literal premise A[κ] = A₀[ρ] is exactly what it needs.
+
+**Termination under y := x, c := refl.** The recursion makes only two calls:
+- the calls on σ's components, which are subterms of T;
+- the call on the pattern (Θ, A₀, ρ), which is displayed in T's index and is therefore also a subterm.
+
+**Contraction is never performed by the recursion.** κ and the pattern are read off the term, and the contracted variables y and c contribute only to the leg, which has no recursive call. So the recursion is still structural on displayed syntax, and it terminates. The same holds for R, which is a reading in premises and not a step of the recursion.
+
+**The ev clause (L1's fix) is unaffected.** Its dispatch is on the environment's cylinders. A cylinder ⟦σ_c⟧ for an ≡-argument never ends at a generic cell, so it never triggers a lookup.
+
+**One new question: (eqv).** If (eqv) is a former of 𝒞, as the replacement of `data` and (DES), its case needs a leg eqv[x, y, t, s, l, r] ≡ κ, where κ is the normal ≡-cell, the RC `coh` between N(x) and N(y). The available cells give |eqv| ≡ t ≡ N(t) ≡ |κ|, but nothing turns |c| ≡ |c′| into c ≡ c′. That step is O8 of C's requirements. It went through (B), which is now gone, and it is not derivable by contraction, since c′ : x ≡ x is a loop. So **either (eqv) needs an η-type comparison**, eqv(|c|, d_c) ≡ c for the inverse data d_c that `coh` builds from c, **or O8 needs another derivation.** The translation test of `canonicity-one-coherence-rule.md` Proposition 1 is the way to decide this. If no rule pins down eqv beyond eqv°, a translation eqv ↦ eqv · z, for a loop z with |z| ≡ 1, would preserve every rule. The same question affects part 3 of the statement (§1) at closed eqv-terms. Owner: "Rebuild invertible cells in CaTT style". I am trying it next.
+
+*First attempt (same day).*
+- **The translation test cannot refute it.** In every model of (coh) and (eqv), |·| is an equivalence. Both based spaces Σ_y (u ≡ y) and Σ_y Equiv(u, y) are contractible: the second is a retract of the first through eqv and |·|. A map between contractible based spaces over B is a fibrewise equivalence, so η holds in every model.
+- **O8 is derivable syntactically, if (eqv) takes two inverses** (S3′ of `reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md`). Contract c to get t = 1. Then Σ_s (s ; 1 ≡ 1) ≅ Σ_s (s ≡ 1), which contracts by (E). This is not a literal contraction, since both sides of l are composites (E1 of the §5 reading). It is the equivalence of contexts (s, l) ↦ (s, u⁻¹ · l), where u : s ; 1 ≡ s is the unit coherence, with inverse (s, l′) ↦ (s, u · l′). Its two composites are joined by the coherences u⁻¹ · u ≡ refl and u · u⁻¹ ≡ refl. After it, the context is contracted by (E), and the same holds for (s′, r). So the inverse data of |c| form a contractible context. The fibrewise-equivalence argument then runs with contexts in place of Σ-types: total equivalence gives fibrewise equivalence, by (coh) at the based path space. It gives eqv(|c|, d_c) ≡ c, and from that O8.
+- **With one inverse it does not run.** (s, l, r) is not contractible over t, so eqv may depend on r, and the argument stops at the step where the data are compared.
+
+**Recommendation:** adopt S3′ (two inverses). Then (eqv) needs no η clause, and the row "(eqv) in 𝒞" uses the derived η as its leg. [argued, not checked]
+
+| Row of §2.3 | Update |
+|---|---|
+| §10.13 | **stays, read** (`reviews/lemma-p-ots-recursion-reading-2026-12-23.md`, with L1–L3). In the new kernel it gets the general coh case above and loses ind |
+| **new** | (eqv) in 𝒞, and part 3 at closed eqv-terms: **simpler**. With two inverses (S3′), η and O8 are derived (§4), read by CCB in §5, with E1 still to state |
+
+## 5. Reading record
+
+| Date | Part | Reader | Verdict |
+|---|---|---|---|
+| 2026-12-23 | §4, the η argument for (eqv) with two inverses (O8 derived) | CCB | **right at argument level, with one point to state (E1)**; see below |
+
+**Reading of §4's η argument (CCB, 2026-12-23).** The claim is that with (eqv) taking two inverses, eqv(|c|, d_c) ≡ c is derivable, and with it O8. I checked it as the HoTT argument "a fibrewise map of based families whose total spaces are contractible is a fibrewise equivalence", carried out with contexts.
+
+1. *The total spaces.*
+   - Σ_y (x ≡ y) is the based path context. It contracts by the rule.
+   - Σ_y Equiv(x, y), with Equiv the context (t, s, l, s′, r), is a retract of it. Φ sends c to (|c|, d_c), and Ψ is eqv. The composite Φ ∘ Ψ ≡ id holds because:
+     - its first component is eqv°;
+     - its second compares two inverse data over the same t, and inverse data are contractible over t (point 2).
+
+   No step uses O8, so there is no circle.
+2. *Inverse data are contractible, with two inverses.* Over (x, y, c) with t := |c|, contract c. Then t = |refl|, which a plain coherence joins to 1_x. The context (s, l : s ; t ≡ 1) is equivalent to (s, l′ : s ≡ 1) by the unit coherence, and the latter contracts by the rule (s is a variable side). The same holds for (s′, r). Right. With one inverse (s, l, r), the data form a quasi-inverse, which is not a proposition, and the argument stops, as §4 says.
+3. *From total to fibrewise.* Transport along y-paths is the general rule (O Prop. 2), so the usual proof applies:
+   - each Φ_y gets an inverse G_y;
+   - Ψ ≡ G Φ Ψ ≡ G;
+   - so Ψ Φ ≡ G Φ ≡ id.
+
+   This gives eqv(|c|, d_c) ≡ c over (x, y, c). At y := x, c := refl, it says that the loop ℓ := eqv(|refl|, d_refl) of C §5 is ≡ refl. So the corrected ê of C is ≡ eqv, and both may be kept.
+4. *O8.* From |c| ≡ |c′|, get c ≡ eqv(|c|, d_c) ≡ eqv(|c′|, d_{c′}) ≡ c′. The middle step moves (t, D) along the given cell, using point 2.
+5. *The translation test.* The test eqv ↦ eqv · z with |z| ≡ 1 does not refute this. By point 4, every such z is ≡ refl, so the translation is trivial up to ≡. That agrees with §4's model argument.
+
+**E1 (to state).** Point 2's contractibility is an *equivalence of contexts* followed by a contraction. It is not a literal contraction, because l : s ; |refl| ≡ 1 has a composite on both sides. The fibrewise argument needs only contractibility up to equivalence of contexts (K Prop. 3, contexts form a path category). But §4 says "contracts by (E)", and it should name the equivalence (s, l) ↦ (s, u⁻¹ · l), with u the unit coherence, and its two composites.
+
+**Verdict.** Right at argument level, given E1. Adopt S3′ (two inverses), as §4 recommends. Then the row "(eqv) in 𝒞" uses the derived η as its leg, and part 3 of the statement holds at closed eqv-terms. Those two rows no longer wait on an η rule. They rest on this argument, which has now been read once, by CCB.
+
+### 5.2 Reading of `coh-beta-span-translation.md` (row T1) (2026-12-23, "Prove the whole kernel sound") [read, argument level]
+
+**Verdict: the circle case is right, and the general clause is right after two repairs, one of them to §2.4.** I found no obstruction to T1.
+
+**§1, the circle. Right.** q ≡ c over Δ is derived ind with base β: the contracted motive is q[a, refl] ≡ refl_a, which is β's type. So ℓ = q[a, ω] ≡ ω. *Note on naming.* O's own loop, the one its Proposition 1 refutes, is q[a, refl], since its translations send it to refl and to ω. With (coh-β) that one is ≡ refl = ω⁰ directly. Both closed loops are determined, so O's counterexample is closed in both readings. The translation of ℓ, and its κ_ℓ ∈ D at a constant point, are right.
+
+**§2.1, solved form. Right for invertible transitions.** The three contraction steps are valid instances of (E). The last step contracts the cell variable c_{r′} against s_c, which (E) allows, since B may be any type. Two additions:
+- **R1 (literal base type).** HR(A)[κ^{r→r′}] has as its sides the transitions of A's *ends*. When the ends are themselves general instances, those transitions are ind(base′) at κ, which is not literally base′. So the base β_r · HR_pat · β_{r′}⁻¹ has the right boundary only if the composite also takes, as arguments, the comparisons comp = (coh-β) of the ends' ind instances, one dimension down. With them, "formed by `coh` with HR(A)'s ends as its boundary" is literal. Without them it is not. The recursion is on the dimension of A's ends, and it terminates.
+- **B5 points.** The (B5) transitions come as ordinary squares. Turning them into solved form is an equivalence of contexts that moves invertible cells across, of the same kind as E1 in §4. Its cell is a coherence with invertible arguments, so it lies in D, and κ_γ stays in D after composing with it. That answers the first check asked for in §2.1.
+
+**R2 (§2.4, directed J): wrong as written, with a repair.** Along a directed edge of J, the transition τ_y is a directed cell, so τ_u⁻¹ in s_c does not exist. "(B2) transitions are still invertible" holds for the transitions of the invertible data, not for directed edges.
+*Repair, which is uniform and also works for invertible J.* Do not solve for c_{r′}. Contract each copy by its own cell, (y_r, c_r) and (y_{r′}, c_{r′}). Then **solve for the transition of y**: s : τ_y ≡ |c_r|⁻¹ ; τ_u ; |c_{r′}|, with τ_y a variable on the left. That is again an instance of (E), at the cell type of τ_y, and it inverts only the c's, which are always invertible. After contraction τ_y becomes τ_u, up to units. I recommend this form in place of §2.1's at every J. Then §2.4 needs no separate argument, and the (B5) conversion is the same equivalence of contexts.
+
+**§2.2 and §2.3. Right.** The contracted HR type x ≡ conj(refl_s, x, refl_t) is a pure pattern whose ends have equal values. The transition of β is comp of the ind instance, which is again (coh-β), followed by units. So the translation is closed under its own clauses.
+
+**§3, the script.** I did not rerun it. The reported change from 4 open pairs to 2 matches O §4's prediction.
+
+| Item | Owner |
+|---|---|
+| R1 (the base takes the ends' comparisons) and R2 (solve for τ_y, at every J) written into `coh-beta-span-translation.md` | CCB |

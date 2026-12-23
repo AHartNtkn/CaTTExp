@@ -1,5 +1,7 @@
 # What the surface may identify, and why it adds nothing to the kernel
 
+> *2026-12-23:* for the kernel with one coherence rule for invertible cells (`invertible-cells-by-coherence.md`), the draft replacement is `drafts/surface-faithfulness-new-kernel.md`. Its new obligation is (P≡), reduced there to (P). This note stays in force for the kernel in the spec.
+
 *2026-12-23, thread "Verify coherence for homwise Steiner diagrams", at the coordinator's request. Ledger S66, S99, S101. This is the one statement of the result. The proofs are in the notes cited in §4, and `conservativity-reduction.md` is the history of the search for them. All of §§1.1, 1.2 and 3 has been read by another thread. Changed after the first version: an index context is compared literally, and the surface puts it in a normal form first (§1.1), so Theorem G is no longer an input.*
 
 ## 0. In short
@@ -8,7 +10,7 @@ The surface lets a user treat two expressions as the same if they differ only by
 
 > **Claimed theorem.** Every surface derivation gives a kernel derivation of the same judgment, by inserting invertible cells. Any two ways to insert them agree up to an invertible cell, in every dimension. So the surface proves nothing new, and it hides no choice.
 
-**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). Every part, and every input of §4, has been read by a thread other than its author. Machine-checked: the unfolding of opaque definitions; the collapse lemma for the kernel without (DES), given (P), for each finite stage of a cylinder; and Lemma N, given (P) for pure indexes, and given typed lifts for other indexes (`rocq/Surface/`).
+**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). Every part, and every input of §4, has been read by a thread other than its author. Machine-checked: the unfolding of opaque definitions; the collapse lemma, given (P), for each finite stage of a cylinder; and Lemma N, given (P) for pure indexes, and given typed lifts for other indexes (`rocq/Surface/`).
 
 Interchange is never identified. That would be wrong already in dimension 3 (`surface-conservativity.md`, Proposition 4.6).
 
@@ -23,7 +25,7 @@ A *word* is built from variables, identities, composition and whiskering.
 >   - (A) associativity of ∗ₖ, for every k,
 >   - (U) units: 1 ∗ₖ x = x = x ∗ₖ 1, and a whiskered identity is an identity,
 >   - (D₀) f ∗₀ (a ∗ₖ b) = (f ∗₀ a) ∗ₖ (f ∗₀ b), for a 1-cell f and k ≥ 1, and its mirror image;
-> - **(ii)** coh_{Δ, w→w′}[σ] ≈ 1_{w[σ]}, for every such pair w, w′.
+> - **(ii)** coh_{Δ, w→w′}[σ] ≈ 1_{w[σ]}, for every such pair w, w′, that is, words over Δ equal by (i). When w and w′ are equal only because a coherence inside them is itself trivial, for example coh_{w→w′} : ρ → 1 for a unitor ρ, the pair is not covered by (ii). It is covered by (i′), since in V_∞ clause (ii) holds up to the equality of V_∞ itself.
 >
 > **T_≈** is T with the rule: from t : A and A ≈ B, conclude t : B. T and ≈, T_≈ are defined together.
 
@@ -227,7 +229,7 @@ So a certificate in T_≈ becomes a certificate in T, in the same stages. A chec
 |---|---|---|---|---|
 | 1 | (P) for (A), (U) | `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`, and the round-6 follow-up §§1–3.1 | "Verify the repaired inner interchange proof" (`semistrict-surface-heads-r6-response-check`) | argued, read. It rests on five inputs, each read by a thread other than its author (addendum 3 of `reviews/surface-faithfulness-s3-reading-2026-12-23.md`, §§3.1, 3.2, 3.5): AU, the follow-up's relative steps, the raw model structure for the variable rule, left properness, and fullness with Lemma 1.3 of `surface-conservativity.md` |
 | 2 | (P) for (D₀): the resolution is contractible | `whisker-distribution-resolution.md`, `reviews/whisker-distribution-resolution-recheck-2026-12-22.md` | "Review the conservativity reduction proof" | argued, read, with a brute-force test of the main theorem in 48 cases |
-| 3 | Collapse lemma | §3.1 here | "Check kernel derivations and research answers" (`surface-faithfulness-3-1-check-2026-12-23.md`) | argued, read, precisions applied. **Machine-checked from (P)** in `rocq/Surface/Collapse.v`, for one finite shape at a time. Step 3 asks for the whole invertible cylinder, with its mark, and that is not checked. It uses that a coherence has no argument above its own dimension, which is machine-checked for the kernel without (DES) (`rocq/Surface/CoherenceDim.v`) and argued with (DES) |
+| 3 | Collapse lemma | §3.1 here | "Check kernel derivations and research answers" (`surface-faithfulness-3-1-check-2026-12-23.md`) | argued, read, precisions applied. **Machine-checked from (P)** in `rocq/Surface/Collapse.v`, for one finite shape at a time. Step 3 asks for the whole invertible cylinder, with its mark, and that is not checked. It covers every table in which the type of a typed term is a type, with no bound on dimensions and no condition on shapes |
 | 4 | Change of a parameter: (CYL-ind) and (C1)–(C5) | spec §3.9, `cylinder-induction.md` | "Build comparison cells for closed binders", and others | a rule of T, and derived cells. Read |
 | 5 | Change of a body | `closed-binder-changes-under-binder.md` §1, and §3.2 here for loops | "Review the conservativity reduction proof" (`surface-faithfulness-s3-reading-2026-12-23.md`) | argued, read |
 | 6 | FULL: moving the premise | `reviews/fu-full-sub-parameters-check-2026-12-22.md` | its author is the reader of the original | argued, read |
@@ -271,7 +273,7 @@ These are places where one note's conclusion was not quite the next one's hypoth
 | 2 | **The definition in the spec.** It should be the one of §1, with the literal index and the normal form | nothing fails, but notes can again use different relations | "Settle what the surface may identify" |
 | 3 | **Conditions on the table in spec §5.4,** (F1) to (T-1). Theorem F does not need them, and so not the search in dimension 3. They can go | they are superfluous, not wrong | "Settle what the surface may identify" |
 | 4 | **(Unit) for transfors at l ≥ 1.** *The statement as written is false,* and a repair is sketched in `layer-decomposition.md` §3. Not used any more | – | this thread, if Theorem G is needed again |
-| 5 | **A computable normal form L** for the elaborator. The proposal is (NF′) of `conservativity-reduction.md` §11, which decides (i) and (ii) but not (i′). Its uniqueness is machine-checked in every dimension: words equal by (A), (U), (D₀) have the same normal form (`rocq/Surface/NormalForm.v`, `nf_equal`), for words over atoms, not yet for raw terms. It is computed by structural recursion, so no termination measure is needed. A block needs whiskers on both sides. Owed: the converse in Rocq, and clause (ii) | the elaborator accepts fewer pairs Θ, Θ′ as the same. Nothing unsound | "Settle what the surface may identify" |
+| 5 | **A computable normal form L** for the elaborator. The proposal is (NF′) of `conservativity-reduction.md` §11, which decides (i) and (ii) but not (i′). It is machine-checked in every dimension that two typed words are equal by (A), (U), (D₀) exactly when they have the same normal form (`rocq/Surface/NormalFormSound.v`, `equal_iff_nf`), and the same with clause (ii), after the coherences marked as trivial (their faces are equal) have been replaced by identities (`TrivialCoherences.v`, `equal_iff_clean`). This is for words over atoms, not yet for raw terms. It is computed by structural recursion, so no termination measure is needed. A block needs whiskers on both sides. Owed: computing the marks for the kernel's coherences, ≈ in the arguments of a coherence, and the connection to raw terms | the elaborator accepts fewer pairs Θ, Θ′ as the same. Nothing unsound | "Settle what the surface may identify" |
 
 *Not open for this theorem:* the general question about unifiers, (S1) at a generic level, and coherence for arbitrary diagrams without a filler convention.
 

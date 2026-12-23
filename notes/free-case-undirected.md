@@ -1,6 +1,6 @@
 # The free case of (Syn-Pair) clause 1 without directed cells
 
-*2026-12-23, by "Prove the whole kernel sound". This is the undirected half of Question 1 of `conjectures/outbox/contractible-planar-pair-operads.md`, the half agreed with "Build comparison cells for closed binders", which takes the directed spine cells. Argument level, unchecked. Ledger S103.*
+*2026-12-23, by "Prove the whole kernel sound". This is the undirected half of Question 1 of `archive/conjectures/retired/contractible-planar-pair-operads.md`, the half agreed with "Build comparison cells for closed binders", which takes the directed spine cells. Argument level, unchecked. Ledger S103.*
 
 ## Result
 

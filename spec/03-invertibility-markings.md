@@ -1,10 +1,15 @@
 # Chapter 3. Invertible cells
 
-The lax core makes every interchanger across objects directed. Pseudo transformations, groupoids and equivalences need a notion of *invertible* cell. The kernel has a type for it. Beside the arrow type t → u there is **t ≡ u**, the type of invertible cells from t to u, with an induction rule. "t is invertible" is then a short piece of ordinary data about t, and the kernel has **no judgment for marks**.
+The lax core makes every interchanger across objects directed. Pseudo transformations, groupoids and equivalences need invertible cells. So beside the arrow type t → u there is a type **t ≡ u** of invertible cells from t to u.
 
-*Changed 2026-12-23 (ledger S101).* Until then invertibility was a mark judgment `t inv` with closure rules, evidence and projections. The old text is `notes/archive/spec-chapter-3-marks-2026-12-23.md`, and notes that cite its rules by name mean that text. §3.3 lists what became of each name. The comparison of designs is `notes/kernel-without-marks.md`, and the rule-by-rule translation with the conservativity theorem is `notes/kernel-without-marks-rules.md`.
+There is one rule for them, and it is the coherence rule of chapter 1. In CaTT, a coherence is a term over a pasting context. Here the context may also contain invertible cells. An invertible cell c : u ≡ y says that y is another name for u. So replace y by u and c by an identity. If the coherence rule accepts what is left, it accepts the original.
 
-**Something has to be primitive.** No finite context of arrows presents an invertible cell: if a cell of a finite context of arrow types is invertible in every model, its image in the free strict ω-category on that context is an identity (`notes/kernel-without-marks.md` Theorem 2.1). As a context of arrows, the walking equivalence is an infinite tower.
+- With no invertible cells in the context, this is CaTT's rule.
+- With only invertible cells, it is Brunerie's rule for weak ω-groupoids.
+
+One operation, (eqv), turns an arrow with an inverse into an invertible cell. Everything else in this chapter is defined or derived.
+
+**Why the type is there.** Every universal property is stated with it: a limit, a free object or a function object has comparison cells, and they are invertible. So are the cells that say two things are the same. That is the wanted result. (Chapter 0, §0.7. The older reason, that no finite context of arrows presents an invertible cell, is true but is no reason to add a rule.)
 
 ## 3.1 Notation
 
@@ -15,130 +20,148 @@ The lax core makes every interchanger across objects directed. Pseudo transforma
 
 ## 3.2 The type of invertible cells
 
-### Rules
-
 ```
 A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow type.
-                                         For ≡, B is ⋆, an arrow type or a type ≡, or t and u are parallel multimaps.
-
-(refl)   a : B                                                       ⟹  refl_a : a ≡_B a
-(ind)    Γ, b : B, q : Q(b), c : a ≡_B b ⊢ A,   q₁ : Q(a),   d : A[a, q₁, refl_a],
-         b₀ : B,   q₀ : Q(b₀),   c₀ : a ≡_B b₀                       ⟹  ind(A; d; b₀, q₀, c₀) : A[b₀, q₀, c₀],
-                                                                         comp(A; d) : ind(A; d; a, q₁, refl_a) ≡ d
-(path)   t : a → b,   w a witness for t                              ⟹  path(t; w) : a ≡ b,    path°(t; w) : |path(t; w)| ≡ t
+                                         For ≡, B is any type of cells, or t and u are parallel multimaps.
 ```
 
-**Two definitions.**
+### Contraction
+
+Let Δ be a context, and let c : u ≡_B y or c : y ≡_B u be an entry of it, where y is a variable and u does not mention y. **Contracting** c removes y and c from Δ, and puts u for y and refl_u for c in the later entries. A context is contracted along a list of its cells, one after the other. The term displays the list, and if a listed cell cannot be contracted, there is no term. The result is a context Γ₀ and a substitution κ from Γ₀ to Δ.
+
+*Example.* Take f, f′ : x → y, c : f ≡ f′ and g : y → z. Contracting c gives f : x → y and g : y → z.
+
+A loop c : x ≡ x cannot be contracted, since both ends are the same variable.
+
+### The rule
+
+Call Θ, with a type A₀ of cells over it, a **pattern** if
+1. Θ contracts, along all its cells of type ≡, to a pasting context Θ₀;
+2. the types in Θ and A₀ are built from variables and from coherences whose own contexts and types are patterns;
+3. A₀, after contraction, satisfies the side condition SC of chapter 1 over Θ₀. If A₀ is a type t ≡ u, it has to be the coherence case.
+
 ```
-|c|    := ind(a → b; 1_a; b, c)              for c : a ≡ b between objects, arrows or multimaps
-Inv(t) := (c : a ≡ b, d : |c| ≡ t)           for t : a → b
+(coh)    (Θ, A₀) a pattern,   Γ ⊢ σ : Θ                               ⟹  coh_{Θ, A₀}[σ] : A₀[σ]
 ```
-|c| is the arrow that underlies c, and 1_a is CaTT's identity coherence. Between multimaps the arrow and the identity are taken at a gap g, and |c|_g is defined at every g (chapter 8, §8.1). An element of Inv(t) says that t is invertible. It is a telescope of two entries.
 
-**How invertibility is written in this spec.** "t is `inv`", "t inv" and "t inv by e" mean that an element e of Inv(t) is given. An entry (x : a → b)^{inv} of a context stands for three entries: x : a → b, c : a ≡ b, d : |c| ≡ x. A substitution into such an entry supplies a term t **and** an element of Inv(t). A comparison cell written t ≅ u, or "t → u `inv`", is an arrow with an element of Inv, or a cell of type ≡, whichever the place asks for. The two are interchangeable by |·| and (path).
+*Example.* From the context above, f ; g ≡ f′ ; g. After contraction it says f ; g ≡ f ; g, which is in the coherence case. So whiskering takes invertible cells to invertible cells.
 
-A **witness** says why t is invertible. There is one form for each primitive source of invertible cells. Composites, inverses and whiskers have none, because their invertibility is a theorem (§3.3).
+**Types with other formers.** The type of a coherence in CaTT contains only variables and coherences. Moving a cell along c : a ≡ b needs more, since its type may contain any former of the kernel. So the rule has a second form. The pattern is asked for only after the contraction, up to a substitution:
+```
+(coh′)   Δ contracts to Γ₀ by κ,   Δ ⊢ A a type of cells,
+         (Θ, A₀) a pattern,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ],   Γ ⊢ σ : Δ     ⟹  coh_{Δ, A; Θ, A₀, ρ}[σ] : A[σ]
+(coh-β)  the same premises,   Γ ⊢ γ : Γ₀                                  ⟹  a cell  coh_{Δ, A; Θ, A₀, ρ}[κ][γ] ≡ coh_{Θ, A₀}[ρ][γ]
+```
+Here A[κ] and A₀[ρ] are the same expression, so both sides of (coh-β) have the same type. (coh-β) says that the new term is the pattern's term when the contracted cells are identities. The first form is the case Δ = Θ, A = A₀, with nothing contracted. Cells of type ≡ that are not listed stay in Γ₀, where they are treated like any other entry. The list is needed: to move a cell d : p ≡ q along c, with q a variable, contract c and not d. If d were contracted too, (coh-β) would say nothing about d.
 
-| Witness | For t |
-|---|---|
-| `coh` | a coherence κ : t → u of the coherence case (chapter 2), (SLOT-coh) of chapter 8 included |
-| `cmp` | a comparison cell of a former, that is, a cell by which the former states that its universal property holds: the comparison cmp θ of (LIFT) at every row and level (β, ε, E and β_t among them; chapter 7, §7.1), the cells cone_h, u and w of BREP (chapter 9, §9.3), and the comparisons of (DESC₀) and (DESC-univ), under the premises of those rules (chapter 9, §9.2). **Not** included, because they are not invertible in general: the lift of (tr-lift) at k = 0, the cell λ_c of (FIB-tr), and the counit of a fibration |
-| `lift(i)` | the lift of θ at a row of (LIFT), at level k ≥ 1, with i : Inv(θ), componentwise if θ is a tuple |
-| `data(s, s′; l, r)` | any arrow t : a → b, with s, s′ : b → a, l : s ; t ≡ 1_b and r : t ; s′ ≡ 1_a, over the arrow types of the composites. Between multimaps, t is an arrow in the last gap; the other gaps are derived (chapter 8, §8.1) |
-| `const` | the maps of (A1) and (C1′), and the squares of the two connections, (CONN) (chapter 8) |
+*Example.* Let L(y) be an object built from y by any formers, and c : x ≡ y. The type L(x) ≡ L(y) contracts to L(x) ≡ L(x). That is z ≡ z with z := L(x). So L(x) ≡ L(y) has a term, and at y := x, c := refl it is joined to refl.
 
-- **(coh≡)** abbreviates path(κ; coh), for a coherence κ : t → u of the coherence case.
-- *Nothing computes.* comp and path° are cells.
+**Why (coh-β) is there.** Take a loop w : x ≡ x and a cell c : x ≡ y. Contracting c shows that x ≡ y has a term. Without (coh-β) that term could be c, or w · c, and no rule would say which. So a circle would have closed loops that are not joined to any power of its generator (`notes/canonicity-one-coherence-rule.md` §1). The first form needs no such cell, since there it is itself a coherence.
+
+### Definitions
+```
+refl_a   :=  the coherence x ≡ x over one generic cell x : B, at a : B
+|c|      :=  the coherence x → y over (x, y, c : x ≡ y)
+Inv(t)   :=  (c : a ≡ b,  d : |c| ≡ t)                                    for t : a → b
+```
+|c| is the arrow that underlies c. An element of Inv(t) says that t is invertible. It is two entries, not one.
+
+### The operation (eqv)
+```
+(eqv)    t : a → b,   s, s′ : b → a,   l : s ; t ≡ 1_b,   r : t ; s′ ≡ 1_a      ⟹  eqv(t; s, s′; l, r) : a ≡ b
+                                                                                   eqv°(t; s, s′; l, r) : |eqv(t; s, s′; l, r)| ≡ t
+```
+An arrow with an inverse on each side comes from an invertible cell. a and b are objects, arrows, or parallel multimaps, with t in the last gap. A user who has proved that t is an equivalence can then use it wherever an invertible cell is asked for. The rule is an assumption. It does not follow from (coh), because contraction starts from a cell of type ≡ and never from an arrow. l and r have type ≡. With arrows in their place, every adjunction would be an equivalence.
 
 ### Conditions
 
-- **(coh)** is chapter 1's rule, at arrow types only. The context Δ has arrow variables only, and no ≡, refl, ind, comp or path occurs in its type.
-- **(ind)** b, q and c are fresh, and a and B do not mention them. With both ends fixed, every c : a ≡ a would be refl. ind binds b and c in A. Like the other binding formers it may occur in the substitution of a coherence, and never in its context or type.
-- **The motive A** is a cell type (→ or ≡), a multimap type, or a fibration type (§3.9). It is not ⋆. Nothing is lost by that: the constant object d with comp := refl satisfies the rule at ⋆, and any other value would be ≡ to d (`notes/canonicity-without-marks.md` Prop. 4).
-- **Formers with labels in the motive** are allowed. Maps W → A\ᵐC are the maps z with □_z invertible, naturally in W, and that test is invariant under equivalence (`notes/reviews/core-at-label-mix-check-2026-12-23.md`).
-- **Entries with a fibration structure.** Q(b) is a list of fibration types about b (§3.9). It is usually empty, and then we write ind(A; d; b₀, c₀). If b carries elements of fibration types, they move with it: the premise gives d at one choice q₁ of them, and ind gives the conclusion at any choice q₀ at the end b₀. This clause is primitive. It says that the five fibration types are properties, and it rests on Theorem P (§3.9). When A is a fibration type there is no comp, since its type cannot be written.
-- **(path)** In `data`, l and r are ≡-cells, and s and s′ need not be equal. With arrows in their place every adjunction would be an equivalence.
-- **Labels, not types, in signatures and indices.** No entry of a signature (chapter 9, §9.3), of an index (chapter 6) or of a pasting context has type ≡. An entry that should be invertible is an arrow with a **label** `inv`, `ps` or `mix`, at the places that the rule in question allows. The context that the former works in is *computed* to contain the entries of Inv(x), Inv(□_x) or Inv(□_x) at the gap (§3.4, chapter 8). In an index, labels are on variables of positive dimension: on an object variable a label would make any two objects ≡. In a signature an entry S ≡ T between objects would give A ≡ B for all A and B.
-- **One labelled context is read by a side condition.** In the planar pasting contexts of (SLOT-coh) a cell variable may have the label `inv`, and the side condition collapses it (chapter 8, §8.1). A substitution supplies an element of Inv(x[σ]) for each such x. This is the only place where a rule reads a label about a variable.
-- **No coinduction.** No rule concludes a cell of type ≡ from a certificate, and no rule presents the walking ≡-cell by an infinite tower. This is also a condition on every rule added later. It is why the kernel is sound in the inductive model as well as in the coinductive one (§3.10).
+- **The value of a term in SC.** SC compares terms in the free device 𝔉(Θ₀). There a term of type t ≡ u has the value of the identity on t, and so has its arrow |c|. A coherence over a context with cells of type ≡ has the value of the coherence over the contracted context.
+- **Multimaps.** In chapter 8 the contexts are planar, and Θ₀ is a planar pasting context with the condition of (SLOT-coh). For cells in a gap between the inputs, one more kind of Θ₀ is accepted: the cells of a single multimap, all in one gap g, with A₀ in the same gap. This gives the identity of a multimap and |c| in every gap.
+- **Where cells of type ≡ may occur.** In contexts and in patterns. Not in a signature (chapter 9, §9.3) or an index (chapter 6). There, an arrow that should be invertible has a **label**, and the context that the former computes contains the entries of Inv. A signature with an entry S ≡ T between objects would give A ≡ B for all A and B.
+- **Terms of the second form,** (coh′), are not allowed inside a pattern. In a positive context they do not mention a sort.
+- **No infinite towers.** No rule concludes a cell of type ≡ from a certificate or from infinitely many cells. This is also a condition on rules added later. It is why the kernel is sound in the inductive model as well as in the coinductive one (§3.10).
 
-**Decidability.** Checking is structural. Every term displays the reason why a cell is invertible, and nothing is searched for.
+**Decidability.** A term displays Δ, the cells to contract, A, Θ, A₀ and ρ. The checker computes κ, compares two expressions, and decides SC. It searches for nothing, and nothing computes.
 
-**The duality.** D(t ≡ u) := (Dt ≡ Du). Then refl, (ind) and comp go to themselves, and |c| to ind(b → a; 1_a; b, c). D(path(t; w)) is the inverse of path(Dt; Dw) at dimension ≥ 2.
+**What is refused.** These have no term, as they should:
+
+| Type | Reason |
+|---|---|
+| y → x from an arrow f : x → y | SC fails |
+| x ≡ y from an arrow f : x → y | SC fails |
+| c ≡ refl for a loop c : x ≡ x | nothing to contract |
+| c ≡ d for c, d : x ≡ y | after contracting c, d is a loop |
+| the reverse interchanger of two directed cells | its sides have different values in 𝔉 |
+
+**The duality.** D(t ≡ u) := (Dt ≡ Du), and D of a coherence is the coherence over the dual context and type. D(eqv(t; …)) is the inverse of eqv(Dt; …) where D reverses t.
+
+**How invertibility is written in this spec.** "t is `inv`" means that an element of Inv(t) is given. An entry (x : a → b)^{inv} of a context stands for three entries: x : a → b, c : a ≡ b, d : |c| ≡ x. A substitution into such an entry supplies a term t and an element of Inv(t). A cell written t ≅ u is one of type t ≡ u, or its arrow, whichever the place asks for.
 
 ### Objects with data
 
-There are three standard kinds of data on an object. Each is a telescope of ordinary entries, and the notation (C : ⋆)^{…} stands for it.
+There are two standard kinds of data on an object. Each is a telescope of ordinary entries, and the notation (C : ⋆)^{…} stands for it.
 - `(C : ⋆)^{grpd_k}` (k ≥ 1) is `C : ⋆, s_C : C_kC → C_{k−1}C, ε_C : d_C ∘ s_C ≡ 1_{C_kC}`. Here C_jC := [⟦Dʲ⟧, C] is the lax cotensor, and d_C := C(σ_k) : C_{k−1}C → C_kC sends a cell to its degenerate cell, with σ_k : Dᵏ → Dᵏ⁻¹ the collapse. At k = 1 it reads s_C : [⟦D¹⟧, C] → C (`notes/grpd-k-cotensor.md` §§1, 9). It says that every cell of hom-dimension ≥ k into C is invertible.
-- `(C : ⋆)^{linv_p}` (p ≥ 1) says that every cell of C of dimension d with 1 ≤ d < p is invertible. It is, for each such d, `s_d : [⟦Dᵈ⟧, C] → V_d(C), ε_d : ι ∘ s_d ≡ 1`, over the full sub-object V_d(C) := Full([⟦Dᵈ⟧, C]; θ. Inv(λ ∘ θ)) of the invertible d-cells (chapter 6, §6.8). It is read on C's own cells and not on every hom 𝒦(X, C), because lax homs raise dimensions.
 - `⋆^{≤n}` (`trunc n`, n ≥ −2) is a `grpd` datum with a filler (chapter 9, §9.1). It is the telescope `(C : ⋆)^{grpd_{max(n+1,1)}}, fill_C`, plus a point at n = −2 (`notes/trunc-definable.md`).
 
 *In a signature or an index* the cell ε is an arrow with the label `inv`, by the condition on labels.
 
-- **Property.** The `grpd_k` and `linv_p` data exist exactly when C ∈ Cat_{k−1}, resp. when C's cells of dimension < p are invertible, and any two data for C are joined (`notes/grpd-datum.md` §5, sketch; `notes/object-mark-certificates.md`).
-- **Data for constructed objects** are given by library definitions, one per former: (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit), (T-coprod), (T-hom-pt), (T-init), (O-init), (O-init-g), (O-colim), the shape case, (GRPD-intro), (CORE-grpd) and T_k(Y)'s (tail) (`notes/grpd-datum.md` §4, `notes/grpd-k-cotensor.md` §§3–7, 9). So are the passages between them: grpd_k to grpd_{k′} for k ≤ k′, grpd_1 to linv_p, linv_p to linv_{p′} for p′ ≤ p, trunc n to trunc n′ for n ≤ n′, and trunc n to grpd_k. The elaborator writes these terms, and the kernel checks them.
-- **As one cell.** Where a single invertible cell has to express it, "C is `grpd_k`" is Inv(κ_C) (Lemma U (c) of `notes/grpd-k-cotensor.md` §2). For `linv_p` and `trunc n` see chapter 6, §6.8.
+- **Property.** The `grpd_k` datum exists exactly when C ∈ Cat_{k−1}, and any two data for C are joined (`notes/grpd-datum.md` §5, sketch; `notes/object-mark-certificates.md`).
+- **Data for constructed objects** are given by library definitions, one per former: (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit), (O-init), the shape case and (GRPD-intro) (`notes/grpd-datum.md` §4, `notes/grpd-k-cotensor.md` §§3–7, 9). So are the passages between them: grpd_k to grpd_{k′} for k ≤ k′, trunc n to trunc n′ for n ≤ n′, and trunc n to grpd_k. The elaborator writes these terms, and the kernel checks them. (T-coprod), (T-hom-pt), (T-init), (O-init-g), (O-colim), (CORE-grpd) and the k-cores' data are not derived since the removal of the fibration types (ledger S108).
+- **As one cell.** Where a single invertible cell has to express it, "C is `grpd_k`" is Inv(κ_C) (Lemma U (c) of `notes/grpd-k-cotensor.md` §2). For `trunc n` see chapter 6, §6.8.
 
 ## 3.3 What is derived
 
-The lemmas in this table are proved in `rocq/Design/InvertibleCells.v` from the rules above, over one level of cells with units and associativity up to ≡. Two steps from there to the kernel are made by hand (`notes/kernel-without-marks.md` §3).
+Each line of the first table is one coherence. The context is given, and the type after contraction shows why it is accepted.
 
-| Statement | Rocq | Old name |
-|---|---|---|
-| Finite inverse data for t, and Inv(t), are properties: any two elements are joined | `data_prop`, `Inv_prop` | comparison of evidence |
-| \|p\| ≡ \|q\| lifts to p ≡ q | `co_lift_full` | |
-| Inv(t) has an element iff t has finite inverse data | `Inv_of_data`, `data_of_Inv` | inv-intro, (DES) |
-| An inverse is invertible | `Inv_inverse` | (DES-inv) |
-| A composite of invertible cells is invertible: an operation-case coherence is, if g[γ] is for every top generator g | `Inv_comp` | (OP-inv) |
-| A Gray cell g[γ] is invertible if some factor of positive dimension is, or if all factors have dimension 0 and all of them are | `Inv_factor` | (INV-fac), (INV-obj) |
-| t ≡ t′ carries Inv(t) to Inv(t′) | `Inv_conj` | (S-conj) |
-| An inverse that was supplied is ≡ to the derived one | `supplied_inverse` | the computation of projections |
+| Statement | Context | After contraction | Old name |
+|---|---|---|---|
+| the inverse c⁻¹ : y ≡ x | x, y, c : x ≡ y | x ≡ x | (DES) |
+| the composite c · d : x ≡ z | x, y, c, z, d : y ≡ z | x ≡ x | |
+| c⁻¹ · c ≡ refl, and c · c⁻¹ ≡ refl | x, y, c | both sides are cells over a point | λ, ρ |
+| \|c · d\| ≡ \|c\| ; \|d\| | x, y, c, z, d | 1 ≡ 1 ; 1 | (OP-inv) |
+| f ; g ≡ f′ ; g | f, f′, c : f ≡ f′, g | f ; g ≡ f ; g | (OP-inv), whiskering |
+| the interchanger of c with a directed β, as a cell of type ≡ | c : f ≡ f′, β : g → g′ | f ▷ β on both sides, up to units | (INV-fac) |
+| a coherence of the coherence case, as a cell of type ≡ | a pasting context | itself | (COH-inv) |
+| t ≡ t′ and Inv(t) give Inv(t′) | x, y, c, t, d : \|c\| ≡ t, t′, q : t ≡ t′ | x ≡ x, and 1 ≡ 1 | (S-conj) |
 
-- **Inverses.** For e : Inv(t) we write t⁻ˡ, t⁻ʳ for the inverses, and λ_t : t⁻ˡ ; t ≡ 1, ρ_t : t ; t⁻ʳ ≡ 1 for the cancellations, all built from e by (ind). They depend on e. At two elements of Inv(t) they are joined by a cell, and they are not the same term.
+More generally, let t be a coherence of the operation case over a pasting context, with cells of type ≡ among its top cells. If all top cells are of type ≡, contraction gives an identity, so t comes from a cell of type ≡.
+
+**Induction.** Moving structure along an invertible cell is a theorem, for every type of cells.
+
+> **Proposition 3.3.1.** Let Γ, y : B, c : a ≡_B y ⊢ A be a type of cells, with any formers in it, and d : A[a, refl_a]. There are terms
+> ind(A; d) : A over Γ, y, c, and comp(A; d) : ind(A; d)[a, refl_a] ≡ d.
+
+*Proof.* Contract c in the context (Γ, d, y, c). The type A becomes A[a, refl_a], which is the type of d. The type of a generic cell, over that cell and its boundary, is a pattern. So (coh′) applies, with ρ sending the generic cell to d. By (coh-β), ind(A; d)[a, refl_a] is the coherence "x has the type of x" at d, that is, the composite of the single cell d. This is ≡ d by one more coherence. ∎
+
+So induction is a single instance of the rule in every dimension. (`tools/contractible-contexts/canonical.py` runs dimensions 1 to 3.) Without (coh-β) one can still build an ind and a comp, by recursion on the dimension of A (`notes/invertible-cells-by-coherence.md` §4), but other terms stay undetermined.
+
+For a multimap type, the pattern is a generic multimap with its own type (not run). Induction into a telescope, and with later variables that depend on y and c, are derived as before (`notes/ind-without-marks.md` §§1.2, 1.3). Later chapters call the general case **(CYL-ind)**.
+
+**What needs (eqv).** Let ê be (eqv) corrected so that ê at an identity is joined to refl.
+
+| Statement | Old name |
+|---|---|
+| Inv(t) has an element iff t has an inverse on each side | inv-intro |
+| the inverse of eqv(t; s, s′; l, r) is joined to s and to s′ | computation of projections |
+| \|c\| ≡ \|c′\| gives c ≡ c′ (Lemma E of `notes/invertible-cells-by-coherence.md`) | |
+| Inv(t), and the data of (eqv) for t, are properties: any two elements are joined | comparison of evidence |
+
+- **Inverses.** For e : Inv(t) we write t⁻ˡ, t⁻ʳ for the inverses, and λ_t : t⁻ˡ ; t ≡ 1, ρ_t : t ; t⁻ʳ ≡ 1 for the cancellations, all of them coherences over the entries of e. They depend on e. At two elements of Inv(t) they are joined by a cell, and they are not the same term.
+- **Entries that state an inverse.** An entry of a signature, a datum or a cone that says a map or cell t is invertible takes one of three forms: (i) an element of Inv(t); (ii) two one-sided inverses with one cell each, s with t ∘ s ≡ 1 and s′ with s′ ∘ t ≡ 1, as in (eqv); (iii) one inverse s with one cell, when t is already known to be monic, so that the section is unique (the `grpd_k` datum, whose d_C is monic by `collage-rule.md` §5, Proposition 3, step 2). Never one map s with both cells t ∘ s ≡ 1 and s ∘ t ≡ 1: that is not a property, and an initial model then gets a free cell that is not there in the intended object (`notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`, P3). The derived inverse c⁻¹ of (DES-inv) with its two cancellations is not an entry, so it is not affected.
 - **The names in the table stay in use** in this spec for the lemmas. So "by (OP-inv)" means that the element of Inv is the one that this lemma builds.
 - **Induction into a telescope, and with later variables.** For A = (A₁, A₂) take ind for A₁. Its value at refl is joined to d₁ by comp. Move d₂ along that cell, and take ind for A₂. Goals with further variables that depend on b and c, and entries that are telescopes, are derived too (`notes/ind-without-marks.md` §§1.2–1.4, Prop. 1; `notes/cylinder-induction.md` Proposition 0). So the rule needs one entry only. Moving any term along a ≡-cylinder of its parameters δ ⇝ δ′ is the case used most, and it is called **(CYL-ind)** in later chapters.
-- **Lifts.** The witness `lift(i)` is what was called (LIFT-inv), and (LAM-inv) at BREP. The rows of (LIFT) are those of chapter 7, §7.1: BREP's Λ on cells, FULL's ᾱ, the fillers of DESC_{k+1} at every μ, the lifts of (G-abs) at levels ≥ 1, and the fillers of (tr-lift) at levels ≥ 1. If θ is a cell of a category of cones, of diagrams or of descent data, it is a tuple, and i gives an element for every component, naturality components included. *Lifts of ≡-cells* are derived: the lift of c is path(lift |c|; lift(c, refl)).
+- **Lifts.** (LIFT≡) of chapter 7, §7.1, is what was called (LIFT-inv), and (LAM-inv) at BREP. It gives the lift of an invertible cell θ as an invertible cell. The rows of (LIFT) are those of chapter 7, §7.1: BREP's Λ on cells. (FULL and (G-abs), whose lifts were rows too, were removed, ledger E32.) If θ is a cell of a category of cones or of diagrams, it is a tuple, with a cell of type ≡ for every component, naturality components included.
 
-  *Soundness.* `notes/marks-soundness.md` §§11, 12. If the comparison R is an equivalence on homs (BREP, FULL, DESC at full μ), an inverse of θ and its witnesses lift. If R is an equivalence followed by a replete sub-object (DESC at partial μ), the inverse data lie in the sub-object. A cell of a category of cones is invertible iff its components at the entries are, naturality components included (`notes/conjectures/answered/lax-functor-invertibility-2026-12-14.md`, Q1).
+  *Soundness.* `notes/marks-soundness.md` §§11, 12. If the comparison R is an equivalence on homs (BREP), an inverse of θ and its witnesses lift. A cell of a category of cones is invertible iff its components at the entries are, naturality components included (`notes/conjectures/answered/lax-functor-invertibility-2026-12-14.md`, Q1).
 
   *Examples* (ledger S67(a)). With Δ empty, swap ; swap ⇒ id on A × B is η⁻ ; Λ(β-composites) ; η, which is invertible because each part is. For a cell variable c : h ⇒ k of maps out of ℕ there is no element of Inv(Λc).
 
 **use_k(C; s_C, ε_C; θ)**, a library lemma: a cell θ of hom-dimension ≥ k whose 0-target is C is `inv`, given the `grpd_k` datum of C.
-- At level k it is θ ≅ u_C ∘ (θ̂ ⊗ 1) by lim's β, with u_C invertible by Lemma U (a ⇒ b), whiskering and (S-conj). At levels above k it is T0 (`notes/k-core-theorem.md` §1). In a gap of a multimap with left inputs or a free shape on the right it is `notes/grpd-k-cotensor.md` §4. In a gap with a general object on the right it is GT′ and its corollary (`notes/reviews/globe-test-gt-check-2026-12-22.md` §2, second reading `notes/reviews/gt-prime-second-reading-2026-12-22.md`).
+- At level k it is θ ≅ u_C ∘ (θ̂ ⊗ 1) by lim's β, with u_C invertible by Lemma U (a ⇒ b), whiskering and (S-conj). At levels above k it was T0 (`notes/k-core-theorem.md` §1), which used the k-cores and is **not derived** now (ledger S108). In a gap of a multimap with left inputs or a free shape on the right it is `notes/grpd-k-cotensor.md` §4. In a gap with a general object on the right it was GT′ and its corollary (`notes/reviews/globe-test-gt-check-2026-12-22.md` §2), whose proof used (EQ-pt), so it is **not derived** now (ledger S108). At k = 1 it is the statement D¹ ⊗ U ≃ D¹ × U for a groupoid U.
 - *A segment into a groupoid.* If a generator g = x₁ ⊗ … ⊗ xₙ has a segment x_{p+1}, …, x_m of total dimension ≥ k into a `grpd_k` object, then g[γ] is invertible: regroup it as x₁ ⊗ … ⊗ y ⊗ … with y := x_{p+1} ⊗ … ⊗ x_m by a coherence, take y by use_k, the coarse Gray cell by (INV-fac), and finish by (S-conj). For example α ⊗ β ⊗ δ with middle object `grpd_2` is invertible.
 - *Soundness.* C ∈ Cat_{k−1} implies C/Z′ ∈ Cat_{k−1}, since τ_{k−1}(X ⊗ Z′) ≃ τX ⊗ τZ′ (Campion Thm 3.14; ledger S51(b)(2)).
 
-**Pointwise detection.** A pseudo cell between maps is `inv` when it is `inv` at a generic point. This is a derived rule:
-```
-(INV-pt)    α : f ⇒ g a k-cell of 𝒦(W, Z), k ≥ 1, as a cell between maps, with W, Z, α not mentioning w;
-            α ps;   Γ, w : ⊤ → W ⊢ (w ; α) inv                               ⇒  α inv
-```
-It comes from (EQ-pt) below, without FULL (`notes/collage-rule.md` §5, Proposition 3; checked in `notes/reviews/collage-rule-check-2026-12-22.md` §6). Write α̂ : W → [Dᵏ, Z] for the transpose and σ* : [Dᵏ⁻¹, Z] → [Dᵏ, Z] for the degenerate cells, and put v : J := W ×_{[Dᵏ, Z]} [Dᵏ⁻¹, Z] → W.
-- A map h : V → W lifts to J exactly when h ; α is `inv` (by (S-conj) one way, by (LIFT-inv) the other).
-- v is monic, since σ* is.
-- v is fully faithful: at the generic arrow a of Q := (J × J) ×_{W × W} [⟦D¹⟧, W], the cell ã ; α is `inv` by (LIFT-inv), because its restrictions are a₀ ; α and a₁ ; α, `inv` since the ends lie in J, and the interchanger a ⊗ α, `inv` by (PS-fac) since α is ps. This is the only use of α ps. So ã lifts to J, which gives a section of the comparison [⟦D¹⟧, J] → Q. The comparison is monic, since v and Q → [⟦D¹⟧, W] are, so it is `inv`.
-- A generic point lifts, by the hypothesis.
-- (EQ-pt) makes v `inv`, so 1_W lifts to J and α is `inv`.
-The faces of α may be lax. The derivation uses limits, cotensors, (LIFT-inv), (S-conj), (PS-fac) and (EQ-pt), and neither FULL nor Lemmas D^±.
-
-**Equivalences tested at points (EQ-pt), a derived rule** (ledger S90; derivation `notes/eq-pt-derivation.md`, from the researchers' answer `notes/conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md`, checked twice: `notes/reviews/eq-pt-derivation-check-first-reader-2026-12-22.md`, `notes/reviews/eq-pt-derivation-check-a-2026-12-22.md`). It was a primitive rule until 2026-12-23 (`notes/collage-rule.md` §§0, 5; `notes/reviews/eq-pt-check-2026-12-22.md`).
-```
-(EQ-pt)   Γ ⊢ v : J → W,     J, W, v not mentioning w
-          Γ ⊢ the comparison [⟦D¹⟧, J] → (J × J) ×_{W × W} [⟦D¹⟧, W]  inv     (v fully faithful; LAX cotensor)
-          Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w  inv                     (a generic point lifts)
-          ⟹  v inv,  by the inverse data that `notes/eq-pt-derivation.md` builds
-```
-A fully faithful functor through which a generic point lifts is an equivalence. This is a lemma, not a rule: the checker does not implement it.
-- *The cotensor is the lax one (F2).* With the pseudo cotensor [⟦D¹⟧, –]^♮ in the first premise the rule is false: ∂D² → D² is pseudo fully faithful, and every point lifts. In the lax cotensor the 2-cell of D² is an arrow with constant ends that does not lift.
-- *Soundness.* It follows from the rules the derivation uses. It holds in the coinductive model and in C, as do the rules it uses. A rule that concluded invertibility from an infinite tower would make it fail in C (the walking coinductive isomorphism, Ozornova–Rovelli–Walde arXiv:2603.11005, Def. 5.14, at {0} → ℰ). The kernel has none (§3.2, *No coinduction*).
-- *Canonicity.* That of the rules the derivation uses; no row of its own.
-- *What it gives.* The term is (path) with the witness `data`, at the inverse a : W → J that the derivation builds.
-- *What the inverse computes to.* v⁻ is a (the derivation's a), with v a ≅ 1_W by transport along the lax cell of ΣW, and a v ≅ 1_J by monicity of v. At a closed point the lift is unique up to contractible choice, since v is fully faithful. This is a cell, not a reduction rule.
-- *One point variable suffices.* A groupoid-parametrised lift is obtained by substituting the moving point for w and Lemma GM of `notes/eq-pt-derivation.md` §2.1 (a monic map to a groupoid that lifts a generic point is `inv`).
-- *What follows from it.* (INV-pt) above, and with it invertibility at maps on a full sub-object (chapter 6 §6.8). It also gives density (D)^k for every finite k, and with the (k − 1)-core it gives the k-cores as terms, by `notes/k-core-theorem.md` (chapter 6, §6.9, "k-cores from (EQ-pt)").
-- **How it is derived** (`notes/eq-pt-derivation.md`). (i) A product family B × I → Y that is `inv` at a generic point is `inv`, by (tr-lift) over ⊤ and the derived (tr-cc); this replaces (INV-pt), which is derived from (EQ-pt). (ii) A fully faithful map is stable under pullback, is monic, and extends to pseudo arrows by (MIX-intro) and reflection; a groupoid-parametrised point lifts by Lemma GM, without (G-abs). (iii) Three interval formulas, by DESC₀ and DESC₁ over I (also at v = −, which is legitimate since I has no cells of dimension ≥ 2), FULL at points and (FULL-lift). (iv) A fully faithful cocartesian map that lifts points is invertible, by (tr-cc), pseudo pushouts and DESC. (v) Lifting over A → I with groupoidal lower fibre, by a cut at the target. (vi) For W, a cocartesian family over ΣW, pulled back along J^◁ → W^◁, and (FIB-tr) along the lax cell of ΣW give the inverse. No step uses (EQ-pt), (INV-pt), invertibility at maps on a full sub-object, (OBJ-k) in an inner gap at k ≥ 2, the k-cores, or (COLL). It uses three certificates of (fib): a map over T to a base that is relatively `grpd_1` over T is `cocart` and `cart` (Y → ⊤ among them), the same for invertible maps, and invertible cells are `dist` for families over such bases (`notes/former-certificates.md` §7). (CONN) is an input of this derivation: min and max on I come from it by (×-out). (GLB) is not used.
-
-The pseudo premise of (INV-pt) is necessary: without it, a lax cell with identity components would be invertible (`Descent/FibTrPointwiseCC`). When W is presented by points and cells (μΔ, INIT), the conclusion of (INV-pt) already follows by (LIFT) with the witness `lift` (`notes/rule-replacements.md` Part A; ledger E26).
+**Tests at points (not derived).** (INV-pt), a pseudo cell between maps that is `inv` at a generic point is `inv`, and (EQ-pt), a fully faithful map through which a generic point lifts is invertible, were derived from transport, (tr-cc) and descent (`notes/eq-pt-derivation.md`, `notes/collage-rule.md` §5). They are **not derived** since the removal of the fibration types, and they cannot come back from the remaining rules: in the model of `notes/without-fibration-types.md` §3 (functors X₀ → X₁, points taken in X₀) both fail (checked, `notes/reviews/without-fibration-types-check-2026-12-23.md`). Whether the kernel should have a test at points is an open question (ledger S108). When W is presented by points and cells (μΔ, INIT), the conclusion of (INV-pt) still follows by (LIFT≡) (`notes/rule-replacements.md` Part A; ledger E26).
 
 **Example: a ring object.** R with + and ·, and its equation witnesses as 2-cells between maps R³ → R. Declaring `(R : ⋆)^{grpd_1}` makes every equation witness, every naturality cell landing in a hom 𝒦(X, R) and every higher cell into R invertible by use_1, with no declaration per witness.
 
@@ -198,6 +221,7 @@ Interchange inside an object is an equation of the strict device in L already (c
 - *A mark judgment* needs about ten closure rules, a grammar of evidence, and projections that compute. It cannot be decidable, sound and closed under inverse data at once (`notes/marking-alternatives.md` Theorem 3.3, by reduction from the unit problem of finitely presented monoids).
 - *Displayed evidence* works, and is this design with evidence that is not a cell. It needs a rule to compare two pieces of evidence, and a condition against infinite towers.
 - *A walking equivalence* built from other formers is circular, because their universal properties are stated with invertible cells. As a primitive it is the type ≡.
+- *The type ≡ with its own rules* (the kernel of 2026-12-23, ledger S101): reflexivity, induction with a comparison cell, and cells from a list of five witnesses. That is seven pieces where the coherence rule and (eqv) are two, and the list grew with every former. A composite with several invertible cells needed one induction for each, and is now one coherence. The first form of the rule, with (ind) and comp added, proves the same as the rule with (coh-β) (`notes/canonicity-one-coherence-rule.md` Prop. 3).
 
 **Nothing is gained or lost for statements without invertibility.** The kernel with ≡ and the kernel in which marks display their evidence prove the same plain statements, and the same statements over marked hypotheses (`notes/kernel-without-marks-rules.md` Theorem 5.1, checked). Against the former kernel, where t⁻ˡ depended on t only: nothing new is provable, and nothing is lost by derivations without a nested binder in which two reasons for one invertible cell disagree (`notes/marks-to-equiv.md`, with `notes/reviews/marks-to-equiv-check-2026-12-23.md`). That last case is open. It is a question about t⁻ˡ, and it arises for marks with displayed evidence too.
 
@@ -228,7 +252,7 @@ Interchange inside an object is an equation of the strict device in L already (c
 - *Option B: no abbreviation; the user writes `ps` on each variable.* Nothing hidden. Worked example: a pseudo modification m : β ⇛ β′ between lax transformations is declared `ps` in either option, and its naturality cells α ⊗ m are derivably invertible (ledger S47). Under A, `pseudo` on m would also mark β and β′, which is a stronger hypothesis and a weaker theorem.
 - **Decision (evidence: `notes/surface-decisions.md`):** Option B (no abbreviation). No vignette needs boundary marks beside a top `ps`, and the lemmas read `ps` on the top cell only (S47), so A would only weaken statements.
 
-**Q3.3. How object marks are supplied.** The object marks are `grpd_k`, `trunc n` and `linv_p`. Whatever the surface does, the kernel context it produces has the data of every mark as entries, so a mark is always a hypothesis of the statement proved. Files carry no meaning, so no option is a per-file default (chapter 0, §0.1).
+**Q3.3. How object marks are supplied.** The object marks are `grpd_k` and `trunc n`. Whatever the surface does, the kernel context it produces has the data of every mark as entries, so a mark is always a hypothesis of the statement proved. Files carry no meaning, so no option is a per-file default (chapter 0, §0.1).
 - *Option A: per object declaration* (`(C : ⋆)^{grpd_1}`). Precise.
 - *Option B: the surface infers the weakest marks a proof needs* (§0.5 allows inferring marks). It writes each inferred mark into the elaborated context, and the user can ask to see it. Nothing is assumed that the proof does not use. Inference has to be decidable; it needs no conservativity proof, since the kernel checks the declaration in the elaborated context with the inferred marks (§0.5). An error appears only when a needed mark contradicts a declared one.
 - *Option D: sections.* A delimited block `begin S … end S` declares assumptions (variables with their marks) once. Each declaration inside is elaborated with those assumptions prepended to its context, and after `end S` it is stated with them as ordinary hypotheses. A section is explicit syntax with a visible scope, so it is compatible with files carrying no meaning (§0.1), and its elaboration is context extension, so conservativity is immediate. Design point: whether a declaration receives every section assumption or only those its statement and proof use (the Coq-style choice, more general by §0.4). With used-only scoping, D composes with B, which can further weaken the marks of the variables used.
@@ -237,56 +261,9 @@ Interchange inside an object is an equation of the strict device in L already (c
 - *What B needs.* The object marks form a lattice ordered by the passages of §3.2, and every lemma is monotone in the marks, so the assignments that make a proof check form an up-closed set and its minimal elements are computable, though naively exponential in the number of objects.
 - **Decision (evidence: `notes/surface-decisions.md`):** A plus D with used-only scoping, with B used only as a lint and an on-request report, not as inference. Measured with `kcheck --infer-marks`: 15 of the 20 vignette checks that need marks have between 2 and 6 incomparable minimal assignments, so there is no weakest marking for B to infer, and the choice among them would be the author's theorem. `kcheck --lint-marks` finds no written mark in the vignettes that can be dropped or weakened. Sections are implemented in the checker (`section S (…) … end S`).
 
-## 3.9 Fibration structures as types, and the rule for them
+## 3.9 Fibration structures (removed)
 
-An invertible cell has finite data. A cartesian or cocartesian fibration does not: it has a clause at every level of homs. The kernel has five types for such structures, and one rule that introduces their elements by coinduction.
-
-### The five types
-
-```
-Cocart_T(p)   Cart_T(p)       p : E → X over a base T (T = ⊤ is the absolute case)
-Dist_{p,e}(χ)                 χ a cell of E, or a family of cells; e : Cocart¹_T(p) or its hom clause at the level of χ. An element of Cocart gives one of Cocart¹
-DistPres_{e,e′}(h)            h a map between the total spaces of e and e′
-CC_{e,e′}(θ)                  θ a cell between such maps
-```
-Their clauses are in chapter 9, §9.2: (CF-1), (CF-hom) and (CF-wh) for `Cocart`, and those of `dist`, `dist-pres` and `cc`. In outline, with r^♮ : [⟦D¹⟧, E]^♮ → (p ↓ X)^♮:
-```
-Cocart_T(p):   ℓ : (p ↓ X)^♮ → [⟦D¹⟧, E]^♮,   η : 1 ≡ r^♮ ∘ ℓ,
-               ε : ℓ ∘ r^♮ → 1  with an element of Inv(□_ε),   τ : εℓ ∘ ℓ|η| ≡ 1
-               h : Cart(Hom_E(x, y) → Hom_X(px, py))              at the generic pair
-               w : DistPres(whiskering)                           at the generic triple
-Dist(χ):       Inv(the comparison of χ with the lift, at each point), and Dist of the naturality cell at every cell of the base
-DistPres(h):   for every χ with Dist(χ):  Dist(h ∘ χ)
-CC(θ):         for every cell e with Dist(e), of every level:  Inv(the mixed cell of θ at e)
-```
-`Cart` is the D-image. The invertible entries are cells of type ≡, so the only cell of (CF-1) that stays directed is the counit. The lift that Dist compares with is π_ℓ(e), so e is part of the type. This spec writes `p cocart`, `χ dist` and so on when an element is given, and omits e where the context fixes it. An entry (p : E → X)^{cocart} of a context stands for p and e : Cocart(p). In particular Fib(X) := (E : ⋆, p : E → X, e : Cocart(p)).
-
-- **Projections and instances.** πᵢ(e) is the i-th clause cell of e. For a clause "for every δ : Π", inst(e; δ) is its value at δ. They do not compute, not even at a certificate. The projection of a certificate instance is joined to the cell that the recipe gave, by a term (`notes/kernel-without-marks-rules.md` Claim 3.1, checked).
-- **No ≡ between elements.** B in t ≡_B u is never a fibration type. Two elements are compared through their projections.
-- **Where the types may occur.** An entry of a context, bound contexts included, that has a fibration type is about a *variable* declared before it. A term of type Cocart(t) is allowed at any t. No entry of a signature, of an index or of a pasting context has a fibration type: an entry e : Cocart(p) over a sort would ask for an initial object among fibrations, and no soundness argument covers that.
-- **Stages.** Cocart¹ and Cart¹, which are Cocart and Cart without (CF-wh) at every level, come first, then Dist, defined from their ε, then DistPres, (CF-wh) and CC. No type of a stage occurs in the parameters of its own clauses. Without this order the structures need not exist (condition S1 of `notes/reviews/mark-schemes-9-5-prime-items-3-6-check-2026-12-22.md`; `notes/kernel-soundness.md` §45).
-- **They are about a map.** The clause types of Cocart and Cart apply the kernel's formers to E and X (limits, cotensors, commas, homs), and have no meaning on a cell between maps W → E.
-- **The list is fixed** (ledger S97; `notes/fixed-marks-kernel.md`). Structures that a user declares are an extension of the kernel with its own soundness statement, `notes/declared-marks-extension.md`.
-
-**The five types are properties.** Any two elements of one of them are joined, uniformly in the pair. For Dist, DistPres and CC this holds because their clauses end in elements of Inv. For Cocart and Cart it is Theorem P of `notes/certificates-give-properties.md`: in C, in the coinductive model and in the gluing, the space of elements of one of the five types is contractible or empty, as a family over its subjects (argument level, checked in `notes/reviews/certificates-give-properties-check-2026-12-23.md`; ledger S97 (c)). FULL (chapter 6, §6.8) at a fibration type and the clause of (ind) for entries with a fibration structure (§3.2) rest on it.
-
-### The introduction rule
-
-> **(fib)** A certificate 𝒞 is a finite set of templates j, each with a context Θ_j, a fibration type Q_j over Θ_j, and a recipe. A term is **free of 𝒞** if no fib_i(𝒞; –) occurs in it, for any i. The recipe gives
-> - for each cell clause of Q_j, a term over Θ_j that is free of 𝒞;
-> - for each clause that asks for a fibration type, a **member** of that type over Θ_j;
-> - for each clause "for every δ : Π", the same over Θ_j, δ.
->
-> A member is a term of the fibration type that is free of 𝒞, or fib_i(𝒞; σ) with σ free of 𝒞, or such a member moved by (ind) along a displayed cell of type ≡ that is free of 𝒞. The motive of the move is the fibration type of the moved map, with no structure on the entry. The clauses are read in the order of the stages, and an instance of an earlier stage counts as free of 𝒞 in a later one. Then a substitution σ into Θ_j gives fib_j(𝒞; σ) : Q_j[σ].
-
-- *The guard is needed at cell clauses too.* Without it a template for a generic map p could take ℓ := π_ℓ(fib(𝒞; id)), and likewise for the other clauses, and every map would be `cocart` (R1 of `notes/reviews/kernel-without-marks-second-check-2026-12-23.md`). It is needed at members for a similar reason: a template that concludes DistPres(u) and applies inst to its own instance would make every arrow invertible. A former may read one level more than it gives, as the lax cotensor does. If a recipe needs the base change of an instance, the template carries a generic base map (`notes/reviews/fixed-marks-kernel-check-2026-12-23.md` §§2, 3).
-- *≡ is never a conclusion,* because it is not a fibration type. So no invertibility comes from an infinite tower.
-- *Finished certificates* may occur anywhere. A certificate in an opaque definition can be used only after the definition is checked.
-- *One template, with no recursion,* is the ordinary introduction rule: give every clause.
-- *Checking* is type checking over finite contexts.
-- *Other elements.* (DESC₀) and (tr-mark) of chapter 9 also give elements of these types, such as the one for gp(e). They are interpreted row by row (`notes/kernel-soundness.md` §45).
-- *What is derived with (fib):* base change, groupoids, commas, equivalences, composites, pullbacks, sections over a groupoid, and the closure facts about `dist` and `cc` (`notes/former-certificates.md`, `notes/k-core-inputs.md`). They are library facts, not rules.
-- *Soundness.* The element is the unique map from the coalgebra of instances to the final coalgebra of the clauses, in the coinductively complete model, in the marked gluing and in C (`notes/reviews/fib-coind-check-2026-12-23.md`; `notes/kernel-soundness.md` §56; `notes/kernel-without-marks-soundness.md` §3).
+The five fibration types (Cocart, Cart, Dist, DistPres, CC), their projections πᵢ and instances inst, and the certificate rule (fib) were removed on 2026-12-23, with the clause of (ind) that moved fibration structures along ≡ and the fibration types in FULL's list (ledger S108). They had been added because a cocartesian fibration has a clause at every level of homs and no finite list of entries states it. That is not accepted as a reason for a primitive: the open question is a finite definition. The candidate states p : E → X cocartesian by an algebra α : p ↓ X → E over X, with α ∘ η ≡ 1 and the canonical cell α · ρ invertible (`descent-from-algebras.md` §1). The former text is `git show ace1cb4a:spec/03-invertibility-markings.md`.
 
 ### Data tested at a generic cell
 
@@ -304,12 +281,11 @@ CC(θ):         for every cell e with Dist(e), of every level:  Inv(the mixed ce
 - r_C := C(∂⁻) takes source faces. (GRPD-intro) is the substitution X := C_kC, α := u_C, the universal level-k cell, followed by Lemma U of `notes/grpd-k-cotensor.md` §2. (GRPD-intro-rel) is X := V, α := u_V in the relative Lemma U, with V := C_kS ×_{C_kT} C_{k−1}T (`notes/object-marks-as-data.md`). (TRUNC-intro) takes the filler of the universal parallel pair (`notes/trunc-definable.md`; chapter 9, §9.1).
 - *Collapse is avoided:* p := D² → D¹ collapsing the 2-cell has no relative datum at k = 1. The absolute datum follows from the relative one only when the base has it, so ledger S82 D3 does not return.
 
-**A family tested at points and arrows** (formerly the primitive rule (GLB)). Let θ be an n-cell between maps W → Z. If θ ▹ a is invertible for a generic a : ⊤ → W, and for a generic a : ΣA → W with A : ⋆ generic, then θ is invertible. This is a lemma (`notes/primitive-rules.md` §2, checked in `notes/reviews/primitive-rules-s2-4-check-2026-12-23.md`). It uses (tr-lift), (tr-cc), FULL, (fib) and (CONN) (`notes/g-abs-uses.md` §5, Corollary 3). It needs moving ends, so it does not follow from (LIFT) alone. (EQ-pt) does not use it. For the right-hand parameter of a gap the primitive form is (CONN) of chapter 8 (`notes/connection-marks.md`).
+**A family tested at points and arrows** (formerly the primitive rule (GLB), then a lemma). If θ ▹ a is invertible for a generic a : ⊤ → W and for a generic a : ΣA → W, then θ is invertible. Its proof used (tr-lift), (tr-cc) and (fib), so it is **not derived** now, and the model of `notes/without-fibration-types.md` §3 refutes it from the remaining rules (ledger S108).
 
 ## 3.10 Soundness and canonicity
 
-- **Soundness in the two models: argued, independently checked** (`notes/kernel-without-marks-soundness.md` §§1–3; `notes/reviews/kernel-without-marks-soundness-check-2026-12-23.md`). t ≡ u is read as the space of paths from t to u in the space of cells, both in the coinductively complete model and in C, the inductive (∞,ω)-categories. Then refl, ind and comp are path induction, and (path) at a witness is sound because the cell t is genuinely invertible. The models are complete at every level, so a path is the same thing as an invertible cell. There is one statement for both models, because no rule concludes ≡ from an infinite tower.
-- **Canonicity: argued, independently checked** (`notes/canonicity-without-marks.md`; `notes/reviews/canonicity-without-marks-check-2026-12-23.md`). Every closed cell of ⟦Θ⟧ between CaTT terms is joined by a cell of type ≡ to a CaTT term. **Dependency:** the proof is conditional on (Syn-Pair) clause 1, the open step about (SLOT-coh) in the gluing (`notes/kernel-soundness.md` §57; ledger S102, S103). The proof for the kernel with marks had the same condition. A second route, algebraic gluing (`notes/syn-pair-algebraic-gluing.md`), reduces it to its case of free probes and does not remove it.
-- **Fibration structures as types** rest on Theorem P (§3.9; ledger S97 (c)): the clause of (ind) for entries with a fibration structure and FULL at a fibration type are sound because the five types are properties. The theorem is argued and checked. Nothing else in this chapter uses it.
+- **Soundness in the two models: argued, independently checked** (`notes/kernel-without-marks-soundness.md` §§1–3; `notes/reviews/kernel-without-marks-soundness-check-2026-12-23.md`). t ≡ u is read as the space of paths from t to u in the space of cells, both in the coinductively complete model and in C, the inductive (∞,ω)-categories. Then contracting an invertible cell is restriction along an equivalence, since a based path space is contractible. SC is sound over what is left, as in chapter 2. (eqv) is sound because the models are complete (`notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md`). The first two references are about the rules of ledger S101, which the present ones derive. The models are complete at every level, so a path is the same thing as an invertible cell. There is one statement for both models, because no rule concludes ≡ from an infinite tower.
+- **Canonicity: argued** (`notes/canonicity-one-coherence-rule.md`, on top of `notes/canonicity-without-marks.md` for the rules of ledger S101). The older proof is checked, and so is the step that is new, that (coh-β) is sound and enough (`notes/reviews/canonicity-one-coherence-rule-check-2026-12-23.md`). Every closed cell of ⟦Θ⟧ between CaTT terms is joined by a cell of type ≡ to a CaTT term. **Dependency:** the proof is conditional on (Syn-Pair) clause 1, the open step about (SLOT-coh) in the gluing (`notes/kernel-soundness.md` §57; ledger S102, S103). The proof for the kernel with marks had the same condition. A second route, algebraic gluing (`notes/syn-pair-algebraic-gluing.md`), reduces it to its case of free probes and does not remove it.
 
-**Status.** Rocq: the lemmas of §3.3 (`rocq/Design/InvertibleCells.v`, no axioms). The core rules, (coh) at arrows, refl, (ind) with comp, (path) with the witnesses `coh` and `data`, are encoded in `rocq/Equiv/` with a checker that is proved sound (on the branch of "Settle the kernel mark judgment", not merged yet). The Agda and Rocq developments of the mark judgment (`Gray/Marks*`, `Schemes/*`, `Binder/LamInvMark`, `rocq/Kernel/Evidence.v` and others) are about the former kernel. The propagation lemmas they check, such as the exactness of the clauses for `inv` at 𝔉, are statements about which elements of Inv the elaborator can find. **Source:** `notes/kernel-without-marks.md`, `notes/kernel-without-marks-rules.md`, `notes/ind-without-marks.md`.
+**Status.** Rocq: the lemmas of §3.3, over one level of cells and from the rules of ledger S101 (`rocq/Design/InvertibleCells.v`, no axioms). The present rules (coh), (coh-β) and (eqv) are being added to `rocq/Core/`, and induction in every dimension is not proved there yet (ledger S105). The rules of ledger S101, that is, (coh) at arrows, refl, (ind) with comp, (path) with the witnesses `coh` and `data`, are encoded in `rocq/Equiv/` with a checker that is proved sound (on the branch of "Settle the kernel mark judgment", not merged yet). The Agda and Rocq developments of the mark judgment (`Gray/Marks*`, `Schemes/*`, `Binder/LamInvMark`, `rocq/Kernel/Evidence.v` and others) are about the former kernel. The propagation lemmas they check, such as the exactness of the clauses for `inv` at 𝔉, are statements about which elements of Inv the elaborator can find. **Source:** `notes/invertible-cells-by-coherence.md` and `notes/canonicity-one-coherence-rule.md` for the rule; `notes/kernel-without-marks.md`, `notes/kernel-without-marks-rules.md` and `notes/ind-without-marks.md` for the type ≡ and the earlier rules.

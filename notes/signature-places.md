@@ -20,10 +20,13 @@ What this is worth: the known counterexamples are refused by the one condition (
 ```
 F ::= K | X | μΔ′ | ∀Δ′              K over Γ,  X a carrier,  Δ′ a first or last signature whose open places may hold F's
 
+entry           (F₁, …, Fₙ ▸ F)                every place open, for a signature of any kind
 first entry     (F₁, …, Fₙ ▸ Y)                Y a carrier of the signature
 last entry      (K⃗, Y, K⃗′ ▸ F)                Y a carrier of the signature, possibly extended (§1.3)
 type C in (nat) (K⃗ ▸ F)                        F in the carriers B
 ```
+(form), (lift) and (unit) are for a signature whose entries are all first, or all last. (nat) is for any signature.
+
 A cell entry r : u → v or u ≡ v has the shape of its ends, u and v any terms. K always means "over Γ": no carrier of the signature, and none of a signature around it.
 
 The table that all conditions are read from:
@@ -53,11 +56,13 @@ The sheet allows a first entry S → T with T `lim`. Then T is a carrier, an obj
 | Hom_X(x, y) | a cell ! ; x → ! ; y between maps S → X |
 | Core(X) | \|S\| → X |
 
+For a *directed* cell between maps S → [K, X] the disk stands beside S, so it is (S, ⟦D¹⟧, K ▸ X), an operation with two cells of type ≡ for its ends. It is no cell between multimaps (S, K ▸ X).
+
 Each ends in a carrier, after repeating the step. An arrow part that ends in an object over Γ is given by the display of §2, and otherwise it is determined ("an operation into a fixed A adds nothing", `reviews/signatures-by-construction-2026-12-22.md` §3). An entry d : S → T with T `lim` stays as *notation* for these.
 
 *What is lost:* a target ∀Δ′ that is coinductive, such as Stream(X). For Stream(X) itself the transpose is ℕ × S → X, but I have no general statement. I know of no use.
 
-*Examples.* The entry "every arrow of X is a cell of type ≡" is c : src ≡ tgt, |c| ≡ ev, between maps [I, X] → X. It ends in X. "d : S → T invertible" adds s, s′ : T → S, so S has to be a carrier or `lim`, as now. The truncation datum is a map P_{n+2}(X) → C_mX with a cell, so entries (P_{n+2}(X), ⟦Dᵐ⟧ ▸ X).
+*Examples.* The entry "every arrow of X is a cell of type ≡" is c : src ≡ tgt, |c| ≡ ev, between maps [I, X] → X. It ends in X. "d : S → T invertible" adds s, s′ : T → S, so S has to be a carrier or `lim`, as now. Dually, in a last signature T has to start from the carrier too. The truncation datum is a map P_{n+2}(X) → C_mX with a cell, so entries (P_{n+2}(X), ⟦Dᵐ⟧ ▸ X).
 
 ### 1.3 The extension of a carrier
 
@@ -65,7 +70,9 @@ For an earlier entry q : Y → P and a fibration N → P over Γ, a last entry m
 ```
 Y.N := N ×_P Y          "a y : Y, and an n in the member N_{q y}"
 ```
-It is a context extension: the carrier, then a variable of a fixed family over it. A × Y is the case P = ⊤. So the side inputs K⃗ are fixed objects put beside Y by the Gray tensor, and N is a fixed family put over Y. Both are "fixed", and the condition that N → P is over Γ is the same condition as for K. The *form* is still one clause more than (K⃗, Y, K⃗′). It is needed for functions between members, the loci, [D, X], and (universal) at ≡.
+It is a context extension: the carrier, then a variable of a fixed family over it. A × Y is the case P = ⊤. So the side inputs K⃗ are fixed objects put beside Y by the Gray tensor, and N is a fixed family put over Y. Both are "fixed", and the condition that N → P is over Γ is the same condition as for K. The *form* is still one clause more than (K⃗, Y, K⃗′). It is needed for functions between members, the loci, [D, X], and (universal) at ≡, and at least ten constructions use it.
+
+*Why just these two fixed parts.* (K, Y ▸ F) is Y ▸ K\F, and Y.N → F is Y → Π(N, F). They are the two ways to move a fixed thing to the open side: put beside Y, and put over Y. This is the dual of §1.2. *Repeated extension:* (Y.N).N′ is Y.N′ when N′ is a fibration over N. If N′ lies over an object that Y.N reaches only by an entry, curry it: Y.N → Π(N′, F).
 
 ## 2. A carrier over an object, without a displayed base
 
@@ -153,6 +160,7 @@ The last-but-one line is a cost for the table of which rule each row needs. It i
 **No form like §3 was found.** The condition "every (k+1)-cell of X is invertible" has to be said by entries that start from X. Tests of the form "S(X) → S′(X) is invertible", with S and S′ made from X by fixed objects, see a cell a of X through a ⊗ (a cell of a shape).
 - X ⊗ Dʲ → X × Dʲ sees all cells a of dimension ≥ 1. It cannot leave out the arrows.
 - "X ⊗ I with a ⊗ I inverted for dim a ≥ 2" has the source C₂X, which is not a carrier.
+- "If the squares at the arrows are inverted, then all squares are" starts from X, but it is too weak: the one-object 2-category of finite-dimensional vector spaces with ⊕ passes and has non-invertible 2-cells (`reviews/signature-places-uses-check-2026-12-23.md` §3).
 - "X ⊗ I is an (∞, k+1)-category" is a correct test, but writing it needs the free (∞, k+1)-category as a source, which is the construction W ↦ |W|_k that was removed earlier the same day.
 
 **The other construction.** `k-core-theorem.md` builds T_k(Y) from Core(Y), T_{k−1} of an object of arrows, and first structures, and proves that it is the k-core: only invertible cells at levels ≥ k, monic, and with the factorisation. It was checked for an earlier kernel ((EQ-pt), FULL). Its uses there have counterparts now: (E′) and (FULL-uni) of sheet §6, descent, (INV-pt) over the core. (k is an external numeral in both.) I have not gone through the proof with them.
@@ -199,7 +207,7 @@ The second entry makes X → Y monic. A map from an (∞,k)-category to Y factor
 | streams, trees with branching | yes |
 | Core | yes, by §3 |
 
-I have not gone through every signature that is written inside the proofs of the 53 wanted results. That is part of the reading.
+*The signatures inside the proofs of the 53 wanted results* have been gone through in `reviews/signature-places-uses-check-2026-12-23.md`. All are allowed but the present form of the (∞,k)-core for k ≥ 2, and no first signature has a coinductive target.
 
 ## 6. What would change on the sheet
 
@@ -210,6 +218,4 @@ I have not gone through every signature that is written inside the proofs of the
 
 ## 7. To be read
 
-1. Done: §§2 and 3.
-2. §1.2, for the signatures inside the proofs of the 53 rows.
-3. `k-core-by-classifier.md` (§4).
+Done for §§1 to 3. Left: `k-core-by-classifier.md` (§4).

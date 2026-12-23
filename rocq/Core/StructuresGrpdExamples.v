@@ -1,19 +1,13 @@
-(* Examples for Core/StructuresGrpd.v. The table is the kernel's (Core/Kernel.v)
-   with the structure rows read through grpd_rows: one line differs. The
+(* Examples for Core/StructuresGrpd.v, in the kernel's table (Core/Kernel.v),
+   whose structure rows are grpd_rows. The
    example is the core Core(Y) := last(W groupoid; e : W → Y). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Desc Core.Kernel Core.StructuresGrpd.
 Import ListNotations.
 
 Abbreviation name := (head Empty_set).
-Definition no_def (a b : Empty_set) : bool := match a with end.
-Definition rows (k : name) (ix : Data name) : option (row name) := match k with
-  | structure b => grpd_rows structure rule b ix
-  | _ => kernel_rows no_def k ix end.
-Definition T : table name := {|
-  term_rows := rows; type_rows := fun _ _ => None; same_name := same_head no_def;
-  same_name_sound := same_head_sound no_def (fun a => match a with end);
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+Definition T : table name := bare_kernel.
+Definition rows := term_rows name T.
 Definition checks (G : Ctx name) t A := Typing.checks name T 60 G t A.
 Definition ctx_ok (G : Ctx name) := check_ctx name T (check_premises name T 60) G.
 

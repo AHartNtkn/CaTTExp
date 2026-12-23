@@ -4,7 +4,10 @@
    term, not into the indexes of its coherences. The globular condition reads
    those too ([read_tm]), and it cannot read a multimap. So a rule that also takes
    planar patterns asks for more before it uses the globular condition: that every
-   index inside holds coherences only. Contraction and substitution keep to this. *)
+   index inside holds coherences only. Contraction and substitution keep to this.
+   Lemmas on one coherence ([clean_ok], [tower_coherence], [over_disk]) ask it of
+   the type, which is more than the heads check that they asked for before; the
+   results that use them need nothing more. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Pure Core.Contract Core.Variables Core.ContractRun.
 Import ListNotations.

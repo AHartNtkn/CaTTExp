@@ -75,8 +75,8 @@ That note's models 𝒱ₙ keep the Gray tensor and satisfy every rule except de
 
 **Why it matters.** It decides whether the rule can be one closed statement. If ⊠ₙ fails one of these rules, that rule implies (1, n) from lower cases. That would be a real derivation, and it would show which rule carries the higher tensors.
 
-*Answered by another model, 2026-12-23:* `tensor-rule-independence.md` §1a (unread) satisfies every other rule, descent at ≡ included, and (k, j) iff k + j ≤ n. An earlier one, §2 there (read), keeps the Gray tensor and gives the cells of dimension > n a second copy. There (k, j) holds iff k + j ≤ n, and every rule but descent at ≡ holds.
+*Answered by another model, 2026-12-23:* `tensor-rule-independence.md` §1a (read) satisfies every other rule, descent at ≡ included, and (k, j) iff k + j ≤ n. An earlier one, §2 there (read), keeps the Gray tensor and gives the cells of dimension > n a second copy. There (k, j) holds iff k + j ≤ n, and every rule but descent at ≡ holds.
 
-## 4. Owner
+## 4. Status
 
-S118 in `open-issues.md`, owned by this thread.
+S118 is closed: no. 𝒦ₙ of `tensor-rule-independence.md` §1a was read in `reviews/tensor-rule-independence-1a-check-2026-12-23.md`. ⊠ₙ (§3) is not pursued further.

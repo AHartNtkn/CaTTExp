@@ -28,8 +28,8 @@ It is a **category-like** structure if only the opetopic structure over M/X₀ i
 
 ## What is known
 
-- Allioux, Finster and Sozeau, *Types are internal ∞-groupoids* (<https://arxiv.org/abs/2105.00024>): in a type theory extended with a universe of polynomial monads, for M = Id the fibrant opetopic structures are equivalent to types. They define (∞,1)-categories as the category-like structures over Id. I know of no proof there that these are equivalent to Segal spaces.
-- Gepner, Haugseng and Kock, *∞-Operads as analytic monads* (<https://arxiv.org/abs/1712.06469>): polynomial monads on spaces, and their algebras by Segal conditions on trees.
+- Allioux, Finster and Sozeau, *Types are internal ∞-groupoids* (<https://arxiv.org/abs/2105.00024>): in a type theory extended with a universe of polynomial monads, for M = Id the fibrant opetopic structures are equivalent to types. They define pre-∞-categories as the category-like structures over Id, and note that completeness is a further axiom. They call fibrant structures over M their definition of infinitely coherent M-algebras. I found no comparison there with Segal spaces, or with another definition of coherent algebras.
+- Gepner, Haugseng and Kock, *∞-Operads as analytic monads* (<https://arxiv.org/abs/1712.06469>): ∞-operads as analytic monads, and an equivalence of these with dendroidal Segal spaces.
 - Realising a Segal space as a category is understood, so it is enough to reach a Segal space.
 
 ## Questions

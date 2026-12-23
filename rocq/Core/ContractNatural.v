@@ -158,8 +158,6 @@ Lemma gap_map A t u g : map_ty m (arrg A t u (S g)) = if reverse m (dim A) then 
 Proof. reflexivity. Qed.
 Lemma dim_kept A : dim (map_ty m A) = dim A.
 Proof. induction A as [|B IH t u [|g]|B IH t u]; [reflexivity|..]; [rewrite arr_map|rewrite gap_map|rewrite eqv_map]; destruct (reverse m (dim B)); cbn [dim]; now rewrite IH. Qed.
-Lemma last_kept A : last_gaps (map_ty m A) = last_gaps A.
-Proof. induction A as [|B IH t u [|g]|B IH t u]; [reflexivity|..]; [rewrite arr_map|rewrite gap_map|rewrite eqv_map]; destruct (reverse m (dim B)); cbn [last_gaps]; now rewrite IH. Qed.
 Lemma eqv_kept A : is_eqv (map_ty m A) = is_eqv A.
 Proof.
   destruct A as [|B t u [|g]|B t u]; [reflexivity|rewrite arr_map|rewrite gap_map|rewrite eqv_map]; now destruct (reverse m (dim B)).
@@ -375,7 +373,7 @@ Proof.
   - destruct (index_fixed ix r found (typed_all T rowsT extra_fixed _ all)) as [-> ->]. exact found.
   - destruct ix as [|D ls [| |A [|G0 [|? ?] [|P [|? ?] [| |B [| | |b [| | | |q [| | | |]]|]| |]| | |]| | |]| |]| | |]; try discriminate.
     cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found. destruct (contraction cell (marked ls) D) as [[[G k] l]|] eqn:c; [|discriminate].
-    destruct (_ && _) eqn:e; [|discriminate]. apply andb_true_iff in e as [e1 e]. apply andb_true_iff in e as [e2 e]. apply andb_true_iff in e as [e4 e5]. apply andb_true_iff in e5 as [lA e5].
+    destruct (_ && _) eqn:e; [|discriminate]. apply andb_true_iff in e as [e1 e]. apply andb_true_iff in e as [e2 e]. apply andb_true_iff in e as [e4 e5]. apply andb_true_iff in e5 as [lC e5].
     apply (eqb_sound K same name_sound) in e1, e2. subst G. apply negb_true_iff in e4. pose proof (star_map A e4) as f4.
     assert (parts_ : all_settled k /\ map_tm m b = b /\ sub_len k = len D).
     { assert (four : ok_all K T [is_ty D A; is_sub G0 k D; is_sub G0 q P; is_tm P b B]) by (destruct co; injection found as <-; now inversion all).
@@ -394,7 +392,9 @@ Proof.
         else {| premises := given; arity := map_ctx m D; result := map_ty m A |})).
     { intros co'. unfold via_ix. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty. rewrite c', f4, <- !map_subst, e2, (proj1 (proj2 (proj2 (eqb_refl K same name_refl)))), (proj1 (eqb_refl K same name_refl)).
       assert (still : is_pattern cell same (map_ctx m P) (map_tm m b) = true) by (rewrite fb; unfold is_pattern in *; now rewrite map_len).
-      rewrite last_kept, lA, still. reflexivity. }
+      assert (lC' : listed (map_ctx m D) ls = true).
+      { rewrite <- lC. apply listed_same; [apply map_len|]. intros x. unfold eqv_entry. rewrite lookup_map. destruct (lookup D x) as [[| |]|]; cbn [option_map]; rewrite ?map_arrg, ?map_eqv; reflexivity. }
+      rewrite lC', still. reflexivity. }
     rewrite row. injection found as <-. destruct co; [|reflexivity]. cbn zeta. unfold map_row. cbn [premises arity result map]. rewrite map_eqv, map_subst, map_subst_tm.
     erewrite (map_row_former (via_name false)); [reflexivity|exact (row false)|]. cbn [arity]. now rewrite map_len.
   - destruct ix as [| |G [| | | |]| |]; try discriminate. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found. destruct (_ && _) eqn:e; [|discriminate]. injection found as <-.

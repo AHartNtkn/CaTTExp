@@ -83,7 +83,7 @@ Only `coh` requires Δ ⊢ps. A diagram over any other well-formed Γ is a subst
 
 t ≡ u is the type of invertible cells from t to u. The rule for them is the coherence rule, with cells of type ≡ allowed in its context.
 
-**Contraction.** For an entry c : u ≡_B y or c : y ≡_B u, with y a variable that u does not mention: remove y and c, and put u for y and refl_u for c. A set C of entries of Δ of type ≡ is contracted by doing this for each of them, in any order. If both ends of a cell are variables, the one declared later is removed, unless it is itself an entry of C that has not been contracted yet; then the other one is. If C can be contracted, every order gives the same result: a substitution κ : Γ₀ → Δ, where Γ₀ lists the variables that are left in the order of Δ. If some entry of C cannot be contracted, or if Γ₀ in this order is not a context, the rule does not apply. The second case loses nothing. It arises when a variable that is left stands before a variable of the u that it now mentions, and then Δ can be written with its entries in another order.
+**Contraction.** For an entry c : u ≡_B y or c : y ≡_B u, with y a variable that u does not mention: remove y and c, and put u for y and refl_u for c. A set C of entries of Δ of type ≡ is contracted by doing this for each of them, in any order that succeeds. An entry of C that another contraction has removed counts as done. If both ends of a cell are variables, the one declared later is removed, unless it is itself an entry of C that has not been contracted yet; then the other one is. If C can be contracted, every such order gives the same result: a substitution κ : Γ₀ → Δ, where Γ₀ lists the variables that are left in the order of Δ. If no order contracts all of C, or if Γ₀ in this order is not a context, the rule does not apply. The second case loses nothing. It arises when a variable that is left stands before a variable of the u that it now mentions, and then Δ can be written with its entries in another order.
 
 **Θ ⊢ct Θ₀** says that Θ contracts to the pasting context Θ₀: some contraction leaves no entry of type ≡, and what is left is Θ₀, in some order. Θ₀ and κ do not depend on the contraction. So this is a property of Θ, like ⊢ps, and for Θ without entries of type ≡ it is ⊢ps. It is decided without search: contract a cell of the highest dimension that is left, until none is left.
 
@@ -389,13 +389,13 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 
 **What is implemented.** No program checks the whole kernel yet. *Rocq* is `rocq/Core/`. "Yes" means that the rule is in its one table, `Core/Kernel.v`, for which substitution and uniqueness of types are proved. "Own table" means that a file states the rule over a table of its own, which is not joined yet. *Native* is `checker/`, which is not proved. The status of every rule, with the owner of what is left, is in `notes/rocq-kernel-against-sheet.md` and ledger S86 for Rocq, and in ledger S94 for the native checker.
 
-The types of `rocq/Core/` do not record the gap of a cell between multimaps, so its table accepts the interchange of §5 in both directions, which is false in Cat_ω (ledger S127). The kernel on this sheet records the gap.
+The types of `rocq/Core/` record the gap of a cell between multimaps, as here (§5). Some rules are given at the last gap only (ledger S127 lists them).
 
 | Rules | Rocq | Native |
 |---|---|---|
 | §§1–2: syntax, (coh) | yes; the index of a coherence also stores Γ₀, its order and A₀, which (Δ, A) determine | yes |
-| §4: (coh′), (coh-β), (eqv) | yes; (eqv) between objects, cells and multimaps, not in a gap | yes |
-| §5: multimaps, coherences over planar trees | yes at dimension 2, without gaps or the input word; a multimap is a map out of a list of objects, and planar substitution is still a head of its own | cells in every gap |
+| §4: (coh′), (coh-β), (eqv) | yes; (eqv) between objects, cells and multimaps, in the last gap | yes |
+| §5: multimaps, coherences over planar trees | yes: maps in every dimension of the trees, and cells in every gap by the input word, one gap at each vertex; not yet a context where two vertices share an object; a multimap is a map out of a list of objects, and planar substitution is still a head of its own | cells in every gap |
 | §6: signatures, (form), (lift) | yes, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; sources N ↓ X and X ↓ N, with the arrow not in a planar gap; the test on places is an earlier form | first slices |
 | §6: (unit), (unit-β), (nat), (nat-β) | yes, by contraction, for these signatures; (nat) for first structures, with a syntactic test on C | first slices |
 | §6: coinductive objects | one example, streams | no |

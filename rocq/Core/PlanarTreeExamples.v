@@ -1,0 +1,92 @@
+(* Checks of Core/PlanarTree.v: composition of multimaps as a coherence *)
+From Stdlib Require Import Bool.Bool Lists.List.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Multimap Core.PlanarRule Core.PlanarTree.
+Import ListNotations.
+
+Local Abbreviation K := pname.
+Local Abbreviation T := tree_table.
+Definition accepts G t A := checks K T 40 G t A.
+Definition ctx_ok G := check_ctx K T (check_premises K T 40) G.
+Definition ty_ok G A := andb (ctx_ok G) (check_ty K T (check_premises K T 40) G A).
+Definition sl (ts : list (Tm K)) : Sub K := fold_left (@sub_extend K) ts sub_empty.
+Definition c_ D A := coh_ rule D A (ids (len D)).
+Definition cs D A ts := coh_ rule D A (sl ts).
+Definition hom vs z : Ty K := arr star (objlist mmh vs) (var z).
+
+(* The composite of f : x → y and g : y → z is a coherence over the tree (x, y, z, f, g) *)
+Definition fg : Ctx K := extend (extend (stars 3) (hom [0] 1)) (hom [1] 2).
+Example composite : accepts fg (c_ fg (hom [0] 2)) (hom [0] 2) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The identity is the tree with no vertex *)
+Example identity : accepts (stars 1) (c_ (stars 1) (hom [0] 0)) (hom [0] 0) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Not the reverse, and not with an unused object *)
+Example reverse_refused : accepts fg (c_ fg (hom [2] 0)) (hom [2] 0) = false.
+Proof. vm_compute. reflexivity. Qed.
+Definition fg' : Ctx K := extend fg star.
+Example unused_control : ty_ok fg' (hom [0] 2) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example unused_refused : accepts fg' (c_ fg' (hom [0] 2)) (hom [0] 2) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Two inputs: f : (x, y ▸ z), g : (w ▸ x) compose to (w, y ▸ z) *)
+Definition bin : Ctx K := extend (extend (stars 4) (hom [0; 1] 2)) (hom [3] 0).
+Example binary_composite : accepts bin (c_ bin (hom [3; 1] 2)) (hom [3; 1] 2) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example binary_wrong_order_control : ty_ok bin (hom [1; 3] 2) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example binary_wrong_order_refused : accepts bin (c_ bin (hom [1; 3] 2)) (hom [1; 3] 2) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Associativity, with every composite a coherence. a b c d = 0 … 3,
+   f : a → b (4), g : b → c (5), h : c → d (6) *)
+Definition three : Ctx K := extend (extend (extend (stars 4) (hom [0] 1)) (hom [1] 2)) (hom [2] 3).
+Definition comp x y z f g := cs fg (hom [0] 2) [var x; var y; var z; f; g].
+Definition gf := comp 0 1 2 (var 4) (var 5).
+Definition hg := comp 1 2 3 (var 5) (var 6).
+Definition left := comp 0 2 3 gf (var 6).
+Definition right := comp 0 1 3 (var 4) hg.
+Example left_typed : accepts three left (hom [0] 3) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition assoc : Ty K := arr (hom [0] 3) left right.
+Example associativity : accepts three (c_ three assoc) assoc = true.
+Proof. vm_compute. reflexivity. Qed.
+Example associativity_eqv : accepts three (c_ three (eqv (hom [0] 3) left right)) (eqv (hom [0] 3) left right) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* A unit law: f ; 1 ⇒ f *)
+Definition idt x := cs (stars 1) (hom [0] 0) [var x].
+Definition unit_law : Ty K := arr (hom [0] 1) (comp 0 1 1 (var 2) (idt 1)) (var 2).
+Definition f_only : Ctx K := extend (stars 2) (hom [0] 1).
+Example right_unit : accepts f_only (c_ f_only unit_law) unit_law = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Two different composites are not joined: g ∘ f against h ∘ f with g ≠ h *)
+Definition two_g : Ctx K := extend (extend (extend (stars 3) (hom [0] 1)) (hom [1] 2)) (hom [1] 2).
+Definition bad : Ty K := arr (hom [0] 2) (comp 0 1 2 (var 3) (var 4)) (comp 0 1 2 (var 3) (var 5)).
+Example distinct_control : ty_ok two_g bad = true.
+Proof. vm_compute. reflexivity. Qed.
+Example distinct_refused : accepts two_g (c_ two_g bad) bad = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* The one-input cases above are also the ordinary rule. The tree reading
+   decides them on its own too: *)
+Example associativity_by_trees : tree_side three assoc = true.
+Proof. vm_compute. reflexivity. Qed.
+Example distinct_by_trees : tree_side two_g bad = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Interchange of disjoint slots, with both composites written as coherences
+   of two-vertex trees. X Y Z A B = 0 … 4, f : ⟪X, Y⟫ → Z (5), g : A → X (6),
+   h : B → Y (7). [in_left] composes into the first input, [in_right] into
+   the second. *)
+Definition P : Ctx K := extend (extend (extend (stars 5) (hom [0; 1] 2)) (hom [3] 0)) (hom [4] 1).
+(* trees: x y z w, f : (x, y ▸ z), g : (w ▸ x)  and  x y z w, f : (x, y ▸ z), g : (w ▸ y) *)
+Definition binR : Ctx K := extend (extend (stars 4) (hom [0; 1] 2)) (hom [3] 1).
+Definition in_left x y z w f g := cs bin (hom [3; 1] 2) [var x; var y; var z; var w; f; g].
+Definition in_right x y z w f g := cs binR (hom [0; 3] 2) [var x; var y; var z; var w; f; g].
+Definition g_first := in_right 3 1 2 4 (in_left 0 1 2 3 (var 5) (var 6)) (var 7).
+Definition h_first := in_left 0 4 2 3 (in_right 0 1 2 4 (var 5) (var 7)) (var 6).
+Example g_first_typed : accepts P g_first (hom [3; 4] 2) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition interchange : Ty K := arr (hom [3; 4] 2) g_first h_first.
+Example interchange_as_coherences : accepts P (c_ P interchange) interchange = true.
+Proof. vm_compute. reflexivity. Qed.

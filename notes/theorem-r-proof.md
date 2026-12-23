@@ -269,10 +269,17 @@ By (c) and (d), the R_{S_j} are equivalences of categories that commute with u*.
 - *Solutions:* glue ∈ Fib_J(S), with Inv maps of fibrations from its restrictions to F_B and F_C, and a cell of type ≡ between its restricted transport along c and e. Following the convention of §0, the identifications are part of the solution. So is a **comma object** C of p with α′ : C → E. The kernel's p ↓ S is a chosen limit that this package cannot know, so the value of α is α′ after the canonical equivalence from the chosen p ↓ S to C, a P3 value. The same applies to every operation whose result is a telescope (check §1).
 - *(S-contr):* a point of the fibre of R_{S,J} over (F_B, F_C, e) is a fibration E with a path from R(E) to the datum. By completeness, a path is an equivalence in Desc: h_B and h_C invertible maps of fibrations, and σ : h_C ∘ tr_c(E) ≡ e ∘ h_B. That is the list of solutions. So the solution space is the fibre of an equivalence, which is contractible. ✓
 
-**Levels k ≥ 1, for any two fibrations.**
-- *Data:* F, F′ ∈ Fib_J(S), maps of fibrations h_B, h_C between the restrictions, and σ : h_C ∘ tr_c(F) ≡ tr_c(F′) ∘ h_B over A. For k ≥ 2, the prescribed boundary as well.
-- *Solutions:* a map (or k-cell) of fibrations F → F′ with its comparison to (h_B, h_C, σ).
-- *(S-contr):* the hom-spaces of Fib_J(S) map to those of Desc_{T,J} by an equivalence, since R_{S,J} is one. The solution space is a fibre of it, with the boundary as in P3. ✓
+**Maps and cells: two finite operations** [rewritten 2026-12-23 for the finite form, `reviews/descent-maps-finite-form-check-2026-12-23.md`, with D1-a, D1-b and P = all maps over A]. The families at every level are replaced by (DESC-po, maps) and (DESC-lax, maps). Each states Inv of one comparison of map objects, with the parameter on the left:
+- Fib(F, F′) := ∀(m : (W, E ▸ E′), s : m ; p′ ≡ pr ; p, c′, r), with (c′, r) the ≡-pair for Inv(c_m) (D1-b), and Map_A(G, G′) is the same cone without (c′, r).
+- (DESC-po, maps): Fib(F, F′) → Fib(F_B, F′_B) ×_{Map_A(j*F_B, k*F′_C)} Fib(F_C, F′_C), with the legs given through c_F and c_{F′}.
+- (DESC-lax, maps): Fib(F, F′) → {(h₀, h₁, σ)}, with σ an ≡ in Map_S(i₀*F, i₁*F′).
+
+**The package for each.**
+- *Data:* F, F′ ∈ Fib_J(S), with their restrictions and transports, all values of the arity at J.
+- *Solutions:* an element of Inv(comparison) in 𝒱^J. This is a proposition, so (S-contr) holds once it is inhabited. Faces and projections preserve it, since each is a value.
+- *It is inhabited.* By Yoneda, it is enough that the comparison is an equivalence on W-points for every W in 𝒱^J. By D1-a, a W-point of Fib(F, F′) is a map of fibrations F → V_W(F′), where V_W is the right adjoint of W ⊗ –. V_W(F′) is again a fibration, with its algebra given pointwise (check §1). The same holds for the target, piece by piece, because V_W commutes with base change. So on W-points the comparison is the action of R_{S,J} on the hom from F to V_W(F′). R_{S,J} is an equivalence of categories (above), so this action is an equivalence, naturally in W. ✓
+- *No pointwise claim is used.* The map objects need not be pointwise in 𝒱^J, since E varies with j and Fib(F, F′) is an internal hom out of it. The argument goes through W-points only.
+- *Directed cells* are W = ⟦Dᵏ⟧ points. They need no separate clause, and no prescribed boundary: "Inv of a map of objects" contains uniqueness in every dimension.
 
 **Both variances.** The duality that reverses cells of every dimension keeps the order of ⊗, exchanges the ends of ⟦D¹⟧, and sends Fib to Fib⁻. It acts on 𝒱^J shape by shape, so the package for Fib⁻ is the image of this one.
 
@@ -406,6 +413,11 @@ Limit-preservation and accessibility are **not** assumed. H4 asks for them only 
 - X ×_K E over a groupoid K, with the map to K an earlier entry: a pullback, so pointwise.
 - |X|: the localisation of X at all its cells, a colimit, so pointwise.
 - A constant source A, as in Σ_σ's entry h : A → X: trivially pointwise.
+- *Nested first and last structures* (spec, the first-or-last rule; ledger S111) [added 2026-12-23; argued]. These are μΔ′ with X only in the sources of a first Δ′, and ∀Δ′ (last) with X only in the targets of a last Δ′. Both are pointwise: evaluation at a vertex j preserves them.
+  - *Last Δ′, X in targets.* Evaluation ev_j has a left adjoint Lan_j, with (Lan_j N)_k the copower of N by J(j, k). The sources of Δ′ are linear, so they preserve colimits and are pointwise, and they commute with Lan_j even when they have constant factors (A ⊗ –, – ×_K E over a constant groupoid, |–|). A Δ′-structure N over X_j gives one on Lan_j N: a map Lan_j S(N) → T(X, Lan_j N) is the adjunct of S(N) → T(X_j, N) → T(X_j, (Lan_j N)_j). This uses only that T is covariant and pointwise in its arguments, so X and other parameters may vary in the targets. The adjunction lifts to structures, so ev_j is a right adjoint there and preserves the last structure.
+  - *First Δ′, X in sources.* Dually, ev_j has the right adjoint Ran_j, with (Ran_j N)_k the cotensor of N by J(k, j). A structure on N over X_j gives one on Ran_j N by the adjunct of S(X, Ran_j N)_j = S(X_j, (Ran_j N)_j) → S(X_j, N) → T(N). The sources are pointwise and covariant in the carrier, so they may contain X. A target is a `lim` expression, and Ran_j preserves limits. A target with a constant factor c, such as "over ℕ", is handled by the relative right adjoint N ↦ c ×_{Ran_j c} Ran_j N on the slice, as in the relative Lemma 1.2. So ev_j is a left adjoint on structures and preserves the first structure.
+  - *Where it fails,* and why the grammar excludes it. This is X in a source of a last Δ′, as in K\A with K varying: K_k ⊗ (Lan_j N)_k is not Lan_j(K_j ⊗ N). Dually, it is X in a target of a first Δ′ that is not reached by Ran_j.
+  - By induction on the nesting, every covariant expression of the rule satisfies (b).
 
 **Lemma 4.6′ (graph lemma for Σ).** Under H4′, Str_{J×Λ}(Σ) ≃ Fun(Λ, Str_J(Σ)^{str}) at points constant along Λ, naturally in J. *Proof.* The proof of Lemma 4.6, entry by entry along the telescope. It uses only (a) and (b) of H4′, together with the clause for cell entries. ∎
 
@@ -440,7 +452,7 @@ Limit-preservation and accessibility are **not** assumed. H4 asks for them only 
 | shape dimension (Λ and 𝔼 factors) | the section induction | Lemma S at every degree; Lemmas 2.1 and 2.3 |
 | cell dimension k of a body | Λ on cells, β at cells, (C4) | P3 at k; §5, repair T3 |
 | dimension of Δ's operations | the graph lemma | the telescope, with the clause for cell entries (H4) |
-| coherence above 2-cells in J-diagrams | DESC and models | strong naturality; DESC at every level (P9) |
+| coherence above 2-cells in J-diagrams | DESC and models | strong naturality; the two finite operations for maps (P9) |
 | general finite Φ, with arbitrary arrows | legs, β, u, w | graphs (§4.5), transports and their comparisons (§4.7); no functoriality of Φ |
 | nested binders | inner BREP, FULL, ind | recursion on terms, at all shapes at once |
 | marks | (BREP-mark), (LAM-inv) | pointwise marks |

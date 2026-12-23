@@ -204,7 +204,7 @@ These are joined by (CYL-ind) once more. Over the generic scheme with c and c′
 - That filler is a base head over the disk scheme: the disk Σ standing for (f, j), and the interchange cubes of the q's at disjoint inputs. Its cells are disjoint disks over distinct nodes, so §2.4's test accepts it, or the bare test after contraction.
 - The other higher fillers of §2.5 are unchanged.
 
-## 2.8 The §2.4 clause ("`inv` cells in any slot") is derivable, for every type
+## 2.8 The §2.4 clause ("`inv` cells in any slot"): derivable when its heads sit at cell variables, and not shown at coherences
 
 This settles W-3 of the check and extends `kernel-without-marks-rules.md` Claim 4.1 beyond types with bare heads.
 
@@ -226,7 +226,18 @@ The result has type A†, not A. That is enough, because in the derived system t
 
 **Why the reading of `ind` in the side condition is not needed.** Claim 4.1 needed the device to read `ind` because it contracted A with the inner heads still in place. Step 3 removes the identity cylinders by transport *before* the bare rule is applied. So the bare rule only ever sees bare heads. The pentagon worry there, that κ′ might differ from W(α), does not arise: no step needs κ′ and W(α) to be joined. W(α) is itself derived, and the outer type mentions the derived term.
 
-**Status.** Argument level, by hand, unchecked. If a check confirms it, the §2.4 clause can leave the kernel as a primitive, and (SLOT-coh) keeps the bare form and the directed form. The `inv` form's soundness argument (T1) is then a lemma, not a rule's justification. For the kernel without marks, the clause is derivable for every type, not only for types with bare heads.
+**Correction (2026-12-23, after "Decide whether the kernel needs marks"): step 3 does not cover every type.** Step 3 removes an inner derived term only where step 2 turned its cylinder into an identity, that is, where the inner head sits at a *cell variable* of the outer Π.
+- The side condition also allows an inner §2.4 head at a *coherence*. The pentagon is an example: W(a) = f ∘ ⟪L, a, R⟫ with a an associator in a slot that is not the last.
+- There the outer Π may be bare, so nothing is contracted. The inner term stays ind(A_W; d_W; u′, a) at a non-identity cylinder, and the bare rule would have to read `ind`.
+- The alternatives fail:
+  - translating W[p := a] to a bare coherence κ′ with the same ends breaks strict substitution stability;
+  - generalizing a to a fresh cell q : s_a ⇒ v needs v free, but the other associators of the pentagon have v's bracketing as a source.
+
+**What is shown.** The clause is derivable for types in which every §2.4-form head, at any depth, sits at cell variables of the context it is substituted into. That extends Claim 4.1 to nested heads. For heads at coherences, either:
+- the §2.4 clause stays a rule, or
+- the side condition reads ind(A; d; b, c) as d (`kernel-without-marks-rules.md` §4, "the reading"), and then §2.8 is not needed.
+
+The clause stays for now. Argument level, by hand, unchecked.
 
 ## 3. Claim H
 

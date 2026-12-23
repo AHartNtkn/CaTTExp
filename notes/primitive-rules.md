@@ -82,7 +82,7 @@ I is the unit, with u : ( ▸ I), and tt : ( ▸ ⊤) is the image of u under I 
 
 So (A1) is not a separate assumption beside (a′). In words: if arrows between maps are maps out of a cylinder, then an input ⊤ can be discarded, and so ⊤ is the unit.
 
-**Which one stays: (A1).** The derivation of (a′) from (CEN) uses (A1). It builds the inverse of κ_n from a map ⟦Dⁿ⟧ → L\\C, by INIT. The data of ⟦Dⁿ⟧ are points ⊤ → X, so INIT asks for (L, ⊤ ▸ C) where a map (L ▸ C) is given. That is the unit row at ⊤. So with (CEN), (a′) goes and (A1) stays, and one cannot remove both this way.
+**Which one stays: (A1).** The derivation of (a′) from (CEN) uses (A1). It builds the inverse of κ_n from a map ⟦Dⁿ⟧ → L\C, by INIT. The data of ⟦Dⁿ⟧ are points ⊤ → X, so INIT asks for (L, ⊤ ▸ C) where a map (L ▸ C) is given. That is the unit row at ⊤. So with (CEN), (a′) goes and (A1) stays, and one cannot remove both this way.
 
 *(A1) alone is a real assumption.* Take families of ω-categories indexed by a non-trivial discrete monoid M, with the Day convolution of the Gray tensor. The unit is concentrated at the neutral element, and ⊤ is not. With shapes built on the unit, the closed structure and its coherences hold, and (A1) fails.
 

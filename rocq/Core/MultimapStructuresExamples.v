@@ -149,9 +149,9 @@ Example alg_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ealg
 Proof. vm_compute. reflexivity. Qed.
 (* Refused: the former at a parameter that is not open (I of ν(X; m : (X, I ▸ X)) is in a
    source of a last entry, so Act is contravariant in it); such a target in a first
-   signature; a source of a last entry other than X × K (here X ⊗ V); and a second
-   level: Ecoal, whose target is itself a former applied to a carrier, is not read as a
-   nested signature (its parameter V, inside that target, is not open either) *)
+   signature; a source of a last entry other than X × K (here X ⊗ V); and a Δ′ not in
+   the simplest form: Ecoal, whose own entry's target is a former applied to a carrier, is not
+   read as a nested signature (formers applied to formers at open places are accepted, below) (its parameter V, inside that target, is not open either) *)
 Example open_wrong_polarity : checks empty (hl s_form 0 0 (ctx [star; arr star (var 0) (hl s_form 1 1 Eact (subs [var 0]))]) sub_empty) star = false.
 Proof. vm_compute. reflexivity. Qed.
 Example open_target_first_refused : checks (ctx [star]) (hd s_form 1 1 Ecoal (ids 1)) star = false.
@@ -260,6 +260,33 @@ Proof. split; [do 2 eexists|]; vm_compute; reflexivity. Qed.
 (* Refused: such a place in a last entry's list (its one carrier must be a place by itself),
    ν(X; f : ⟪X, X ⊗ V⟫ → V) *)
 Example list_former_last_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (L2 (var 1) (tenAt (var 1) (var 0))) (var 0)]) (ids 1)) star = false.
+Proof. vm_compute. reflexivity. Qed.
+(* ---- Formers applied to formers (spec/kernel-summary.md §6, "with F's in its open places"):
+   an argument at an open place may itself be a former applied to carriers, to any depth.
+   μ(X; a : X ⊗ (X ⊗ V) → X), ν(X; c : X → (X ⊗ V) ⊗ V), three levels, and a place of a list.
+   S(h) there is 1⟨h⟩ by (nat), over the entries up to the last carrier anywhere inside, so the
+   contexts of morphisms are well formed ---- *)
+Definition Enest := ctx [star; star; arr star (tenAt (var 1) (tenAt (var 1) (var 0))) (var 1)].
+Example nested_source : checks (ctx [star]) (hd s_form 1 1 Enest (ids 1)) star = true /\ ncx_ok 1 Enest 3 = true /\
+  checks Enest (hd s_lift 1 1 Enest (ids 3)) (arr star (hd s_form 1 1 Enest (ids 1)) (var 1)) = true.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+Definition Enestc := ctx [star; star; arr star (var 1) (tenAt (tenAt (var 1) (var 0)) (var 0))].
+Example nested_target : checks (ctx [star]) (hl s_form 1 1 Enestc (ids 1)) star = true /\ ncx_ok 1 Enestc 3 = true /\
+  checks Enestc (hl s_lift 1 1 Enestc (ids 3)) (arr star (var 1) (hl s_form 1 1 Enestc (ids 1))) = true.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+Definition Enest3 := ctx [star; star; arr star (tenAt (tenAt (tenAt (var 1) (var 0)) (var 1)) (var 0)) (var 1)].
+Example nested_three : checks (ctx [star]) (hd s_form 1 1 Enest3 (ids 1)) star = true /\ ncx_ok 1 Enest3 3 = true.
+Proof. split; vm_compute; reflexivity. Qed.
+Definition Enestl := ctx [star; star; arr star (L2 (tenAt (var 1) (tenAt (var 1) (var 0))) (var 1)) (var 1)].
+Example nested_list_place : checks (ctx [star]) (hd s_form 1 1 Enestl (ids 1)) star = true /\ ncx_ok 1 Enestl 3 = true.
+Proof. split; vm_compute; reflexivity. Qed.
+(* Refused: X × (X ⊗ V) as a last source (its other place is not fixed), and an inner former at a
+   place that is not open (the I of (X, I ▸ X) in Act) *)
+Definition Enestp := ctx [star; star; arr star (hl s_form 2 2 (ctx [star; star; star; arr star (var 2) (var 0); arr star (var 2) (var 1)])
+  (subs [var 1; tenAt (var 1) (var 0)])) (var 1)].
+Example nested_prod_refused : checks (ctx [star]) (hl s_form 1 1 Enestp (ids 1)) star = false.
+Proof. vm_compute. reflexivity. Qed.
+Example nested_wrong_polarity : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (var 1) (tenAt (hl s_form 1 1 Eact (subs [var 1])) (var 0))]) (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
 (* Core(Y) with its last cell read on the multimap: c′ : ⟪X, I⟫ → X ⊗ I, between η and η here
    (it stands for η ; can ; k′ ≡ η; can is not a term of Rocq yet, so its ends are not read) *)

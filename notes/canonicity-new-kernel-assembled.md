@@ -129,6 +129,13 @@ Choose the leg relative to the legs of A's ends, as a general coh whose type nam
 
 **One new question: (eqv).** If (eqv) is a former of 𝒞, as the replacement of `data` and (DES), its case needs a leg eqv[x, y, t, s, l, r] ≡ κ, where κ is the normal ≡-cell, the RC `coh` between N(x) and N(y). The available cells give |eqv| ≡ t ≡ N(t) ≡ |κ|, but nothing turns |c| ≡ |c′| into c ≡ c′. That step is O8 of C's requirements. It went through (B), which is now gone, and it is not derivable by contraction, since c′ : x ≡ x is a loop. So **either (eqv) needs an η-type comparison**, eqv(|c|, d_c) ≡ c for the inverse data d_c that `coh` builds from c, **or O8 needs another derivation.** The translation test of `canonicity-one-coherence-rule.md` Proposition 1 is the way to decide this. If no rule pins down eqv beyond eqv°, a translation eqv ↦ eqv · z, for a loop z with |z| ≡ 1, would preserve every rule. The same question affects part 3 of the statement (§1) at closed eqv-terms. Owner: "Rebuild invertible cells in CaTT style". I am trying it next.
 
+*First attempt (same day).*
+- **The translation test cannot refute it.** In every model of (coh) and (eqv), |·| is an equivalence. Both based spaces Σ_y (u ≡ y) and Σ_y Equiv(u, y) are contractible: the second is a retract of the first through eqv and |·|. A map between contractible based spaces over B is a fibrewise equivalence, so η holds in every model.
+- **O8 is derivable syntactically, if (eqv) takes two inverses** (S3′ of `reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md`). Contract c to get t = 1. Then Σ_s (s ; 1 ≡ 1) ≅ Σ_s (s ≡ 1), which contracts by (E), and the same holds for (s′, r). So the inverse data of |c| form a contractible context. The fibrewise-equivalence argument then runs with contexts in place of Σ-types: total equivalence gives fibrewise equivalence, by (coh) at the based path space. It gives eqv(|c|, d_c) ≡ c, and from that O8.
+- **With one inverse it does not run.** (s, l, r) is not contractible over t, so eqv may depend on r, and the argument stops at the step where the data are compared.
+
+**Recommendation:** adopt S3′ (two inverses). Then (eqv) needs no η clause, and the row "(eqv) in 𝒞" uses the derived η as its leg. [argued, not checked]
+
 | Row of §2.3 | Update |
 |---|---|
 | §10.13 | **stays, read** (`reviews/lemma-p-ots-recursion-reading-2026-12-23.md`, with L1–L3). In the new kernel it gets the general coh case above and loses ind |

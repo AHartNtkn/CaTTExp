@@ -364,7 +364,7 @@ impl Checker {
 
     pub fn sphere_args(&self, t: TyId) -> Vec<TmId> {
         match self.st.tyd(t).clone() {
-            Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => vec![],
+            Ty::Multi(..) | Ty::Eqv(..) => vec![],
             Ty::Star => vec![],
             Ty::Arr(a, s, u) | Ty::Gap(_, a, s, u) => {
                 let mut v = self.sphere_args(a);
@@ -1204,6 +1204,34 @@ impl Checker {
         }
     }
 
+    /// K-I23: a unary mcomp has one spelling, mcomp(g; f) = comp(f, g),
+    /// mcomp(α; f) = f ◃ α, mcomp(g; α) = α ▹ g, for α a cell in the last
+    /// gap; any other mcomp is itself
+    pub(crate) fn mcomp_canon(&mut self, a: Vec<TmId>) -> R<TmId> {
+        if a.len() == 2 {
+            if let (Ok(tx), Ok(ty)) = (self.infer(a[0]), self.infer(a[1])) {
+                let star = self.st.star;
+                // comp takes points ( ▸ Y) as maps; a whisker is of a cell
+                // between maps X → Y, not between points (a cell between
+                // points is in their one gap, read by the planar rule)
+                let is_map = |ck: &Checker, t: TyId| matches!(ck.st.tyd(t), Ty::Arr(b, _, _) if *b == star);
+                let is_unary = |ck: &Checker, t: TyId| matches!(ck.st.tyv(t), Ty::Arr(b, _, _) if b == star);
+                let is_cell = |ck: &Checker, t: TyId| matches!(ck.st.tyv(t), Ty::Arr(b, _, _) if is_unary(ck, b));
+                let (xm, ym) = (is_map(self, tx), is_map(self, ty));
+                if xm && ym {
+                    return self.comp(a[1], a[0]);
+                }
+                if is_cell(self, tx) && is_unary(self, ty) {
+                    return self.whisk_l(a[1], a[0]);
+                }
+                if is_unary(self, tx) && is_cell(self, ty) {
+                    return self.whisk_r(a[1], a[0]);
+                }
+            }
+        }
+        Ok(self.mm(Mm::Comp, a))
+    }
+
     fn mcomp_cell_ty(&mut self, t: TyId, a: &[TmId], p: usize, opty: TyId, g: u32) -> R<TyId> {
         if self.op_parts(t).is_some() {
             return Ok(opty);
@@ -1217,8 +1245,8 @@ impl Checker {
         sa[p] = s;
         let mut ua = a.to_vec();
         ua[p] = u;
-        let s2 = self.mm(Mm::Comp, sa);
-        let u2 = self.mm(Mm::Comp, ua);
+        let s2 = self.mcomp_canon(sa)?;
+        let u2 = self.mcomp_canon(ua)?;
         if b2 == opty {
             if let Some((ins, _)) = self.op_parts(opty) {
                 if (g as usize) < ins.len() {

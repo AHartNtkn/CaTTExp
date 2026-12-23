@@ -219,24 +219,8 @@ impl Elab {
     /// 2-cell between unary maps) as the canonical composite; None when
     /// the arguments are not of that form (left to the multimap rule).
     fn unary_mcomp(&mut self, x: TmId, y: TmId) -> Result<Option<TmId>, String> {
-        let (tx, ty) = match (self.ck.infer(x), self.ck.infer(y)) {
-            (Ok(a), Ok(b)) => (a, b),
-            _ => return Ok(None),
-        };
-        let star = self.ck.st.star;
-        let is_map = |ck: &Checker, t: TyId| matches!(ck.st.tyd(t), Ty::Arr(a, _, _) if *a == star);
-        let is_cell = |ck: &Checker, t: TyId| matches!(ck.st.tyv(t), Ty::Arr(b, _, _) if is_map(ck, b));
-        let (xm, ym) = (is_map(&self.ck, tx), is_map(&self.ck, ty));
-        if xm && ym {
-            return self.ck.comp(y, x).map(Some);
-        }
-        if is_cell(&self.ck, tx) && ym {
-            return self.ck.whisk_l(y, x).map(Some);
-        }
-        if xm && is_cell(&self.ck, ty) {
-            return self.ck.whisk_r(y, x).map(Some);
-        }
-        Ok(None)
+        let t = self.ck.mcomp_canon(vec![x, y])?;
+        Ok(if matches!(self.ck.st.tmd(t), Tm::MM(Mm::Comp, _)) { None } else { Some(t) })
     }
 
     pub fn new(base_dir: std::path::PathBuf) -> Elab {
@@ -573,15 +557,14 @@ impl Elab {
         }
         if kw == "ArrUnit" || kw == "ArrUnitB" {
             let unit = kw == "ArrUnit";
-            if lists.len() != if unit { 3 } else { 2 } || binders.len() != 1 || binders[0].len() != 4 || lists[0].len() != 2 {
-                return Err(format!("{}{{ p | q, r | [c k0 k1 ki => C] | … }}", kw));
+            if lists.len() != if unit { 3 } else { 2 } || binders.len() != 1 || binders[0].len() != 4 || (lists[0].len() != 2 && lists[0].len() != 4) {
+                return Err(format!("{}{{ p | q, r | [c k0 k1 ki => C] | … }}, or {{ s | t, p, q, r | … }} at j = 1", kw));
             }
-            let p = self.expr(d)?;
-            let q = self.expr(&lists[0][0])?;
-            let r = self.expr(&lists[0][1])?;
+            let mut f = vec![self.expr(d)?];
+            f.extend(self.exprs(&lists[0])?);
             self.scopes.push(HashMap::new());
             let res = (|| -> R<TyId> {
-                let vs = self.ck.arrow_generic(p, q, r, &binders[0])?;
+                let vs = if f.len() == 5 { self.ck.arrow_generic1(&f, &binders[0])? } else { self.ck.arrow_generic(f[0], f[1], f[2], &binders[0])? };
                 for (n, v) in binders[0].iter().zip(&vs) {
                     let t = self.ck.st.var(*v);
                     self.bind(n, t)?;
@@ -592,7 +575,7 @@ impl Elab {
             self.scopes.pop();
             let c = res?;
             let bi = self.ck.interval()?;
-            let mut args = vec![p, q, r];
+            let mut args = f;
             let k = if unit {
                 let h = self.exprs(&lists[1])?;
                 if h.len() != 4 {
@@ -1241,8 +1224,8 @@ impl Elab {
             // sheet §6 (arrow), j = 0: dlift(p, q, r) is [p, q, r]; dlift0, dlift1, dlifti its cells
             "dlift" | "dlift0" | "dlift1" | "dlifti" => {
                 let xs: Vec<Expr> = g.iter().flatten().cloned().collect();
-                if xs.len() != 3 {
-                    return Err(format!("{}(p, q, r)", n));
+                if xs.len() != 3 && xs.len() != 5 {
+                    return Err(format!("{}(p, q, r), or {}(s, t, p, q, r) at j = 1", n, n));
                 }
                 let a = self.exprs(&xs)?;
                 let bi = self.ck.interval()?;
@@ -1250,6 +1233,16 @@ impl Elab {
                 let t = self.ck.st.tm(Tm::Sg(k, bi, a));
                 self.ck.infer(t)?;
                 return Ok(t);
+            }
+            // dmove(s, t, p, q, r; c, κ₀, κ₁): c[i] moved along κ₀ and κ₁, at j = 1
+            "dmove" => {
+                one(g, 2)?;
+                let f = self.exprs(&g[0])?;
+                let c = self.exprs(&g[1])?;
+                if f.len() != 5 || c.len() != 3 {
+                    return Err("dmove(s, t, p, q, r; c, κ₀, κ₁)".into());
+                }
+                return self.ck.arrow_move1(&f, c[0], c[1], c[2]);
             }
             // mv(m, k_a, k_b): m : a → b moved along k_a : a ≡ a′ and k_b : b ≡ b′
             "mv" => {

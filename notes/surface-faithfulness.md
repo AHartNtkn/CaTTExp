@@ -1,5 +1,7 @@
 # What the surface may identify, and why it adds nothing to the kernel
 
+> *2026-12-23:* for the kernel with one coherence rule for invertible cells (`invertible-cells-by-coherence.md`), the draft replacement is `drafts/surface-faithfulness-new-kernel.md`. Its new obligation is (P≡), reduced there to (P). This note stays in force for the kernel in the spec.
+
 *2026-12-23, thread "Verify coherence for homwise Steiner diagrams", at the coordinator's request. Ledger S66, S99, S101. This is the one statement of the result. The proofs are in the notes cited in §4, and `conservativity-reduction.md` is the history of the search for them. All of §§1.1, 1.2 and 3 has been read by another thread. Changed after the first version: an index context is compared literally, and the surface puts it in a normal form first (§1.1), so Theorem G is no longer an input.*
 
 ## 0. In short

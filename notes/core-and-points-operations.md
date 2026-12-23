@@ -113,7 +113,7 @@ In words: an object is given by its collection of objects and the arrows between
 - K is `trunc (−2)` over U when K → U is an equivalence;
 - K is `trunc n` over U when (Core(K) ×_U Core(K)) ×_{K × K} [I, K]_U is `trunc (n−1)` over Core(K) ×_U Core(K), where [I, K]_U is the vertical cotensor.
 
-Then (T-hom-pt), over the core, is the definition. What has to be proved instead is the filler: two parallel (n+1)-cells of K with any parameters agree. I have not proved it. Which of the two a wanted result needs decides the definition.
+Then (T-hom-pt), over the core, is the definition. What has to be proved instead is the filler: two parallel (n+1)-cells of K with any parameters agree. *Update:* it is proved in `wanted-rows-derivations.md` §4, given the entry (F⁺) of §2 there. (E″) of item 3 is Corollary 2 there. Both unchecked.
 
 ## 2B. The core by its universal property
 

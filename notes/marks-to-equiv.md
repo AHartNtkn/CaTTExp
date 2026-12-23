@@ -91,7 +91,7 @@ This has the form of (GC\*) in `conservativity-reduction.md`. It should be much 
 
 The first one is enough to stop it: every use of an inverse in the body of a Λ is of that kind.
 
-*A second route.* `inverses-for-different-reasons.md` §3 sketches a proof of the general case by a model in which strict choices exist, in place of (H). It also shows that one may not go further and identify the reasons themselves: that collapses.
+*A second route.* `inverses-for-different-reasons.md` §3 argues the general case by a model in which strict choices exist, in place of (H) (unchecked, 2026-12-23). It also shows that one may not go further and identify the reasons themselves: that collapses.
 
 *It is the elimination of one definitional equality.* (M) is (M_e) with the equation t⁻ˡ(e) = t⁻ˡ(e′). Removing such an equation is Hofmann's theorem for extensional type theory, whose proof uses uniqueness of identity proofs to identify two transports along the same equation. Contractibility of Inv(t) plays that part here, but only up to cells.
 

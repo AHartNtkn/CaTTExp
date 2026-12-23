@@ -21,7 +21,7 @@
    To add one: a constructor of [head], a line of [same_head] and of
    [kernel_rows], and a premise of [kernel_natural]. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.Structures Core.Desc.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.Structures Core.Telescope Core.FibData Core.Desc.
 Import ListNotations.
 
 Inductive head {N : Type} := rule (c : coh_name) | structure (b : st_name) | descent (d : desc_name) | defined (n : N).
@@ -71,6 +71,10 @@ Proof.
   - exact found.
   - exact all.
 Qed.
+(* For descent it is a computation: every head in Fib(X) and in the two gluings has a row. That
+   fails while Core/Structures.v refuses Q. Core/DescExamples.v has it with the stand-in rows. *)
+Lemma descent_natural d : rooted_ctx kernel (fib structure rule) = true -> whole structure rule descent kernel (d_glue d) = true -> family_natural (descent d).
+Proof. intros f w defs apart ix r found _. exact (desc_natural structure rule descent kernel (fun _ => eq_refl) defs d ix r f w apart found). Qed.
 Theorem kernel_natural (structures : forall b, family_natural (structure b)) (descents : forall d, family_natural (descent d)) : natural kernel.
 Proof.
   constructor.

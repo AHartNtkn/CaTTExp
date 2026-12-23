@@ -320,6 +320,7 @@ are listed by decreasing level, as for coherence rows.
 | `Cones.v`, `Fillers.v`, `FillersExamples.v` | the context of cones over a pure diagram, and the premise (FIL) of spec §5.4.2 for composite boundaries: `table_ok` (purity, and exactly the heads that occur, each once) with `table_premises` (each entry typed over its own cone), and that unfolding definitions keeps them (`premises_kept`). The diagram has no labels yet. No theorem says that a cone context is typed; a rule has it as a premise, and the examples check it |
 | `Reference.v` | a derivation in the table with only these rows gives a derivation in `Equiv/Rules.v` (`forget`), for any side conditions. The converse is rule by rule, in `CellsTyped.v`; it is not stated as a map of derivations |
 | `Examples.v` | the checker on accepted and refused terms |
+| `Multimap.v`, `MultimapExamples.v` | chapter 8, first part (port N9): the list former ⟪S₁ … Sₙ⟫, planar substitution at a slot, and (SLOT-coh) over planar contexts of objects and nodes at a cell type of dimension 2, as rows; planar substitution and (SLOT-coh) in any context (`psub_ok`, `slot_ok`), with checked and refused instances (interchange, fullness, distinct nodes, list objects as one input, agreement with L's composite). Not yet: labelled cells, directed cells on the spine, higher dimensions, gaps, \|c\| at a gap, mix |
 
 **Adding a former.** One file per family, `Core/<Family>.v`:
 

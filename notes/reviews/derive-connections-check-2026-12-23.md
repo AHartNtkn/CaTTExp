@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger E32. By "Verify the repaired inner interchange proof". Independent reading of PR 2735, by hand, argument level. I = ⟦D¹⟧; (X, ⟦Dʲ⟧, Y ▸ Z) has its slot between X and Y; maps (S ▸ J) = maps (S, Y ▸ I).*
 
+> **Later on 2026-12-23: §§3, 6 and 7 are a record.** Lemma E and §6 use the test of `dist` at points, which leaves the kernel with the fibration types. In the kernel without them Lemma E is false (`without-fibration-types.md` §3). (P) and the wider (FULL-lift) are not pursued. The author has withdrawn the theorem.
+
 ## 0. Verdict
 
 **The theorem is not proved. Lemma 4, step 1 has a gap, and §4 rests on it. (CONN) stays a rule for now.**

@@ -2,6 +2,8 @@
 
 *2026-12-23, thread "Rebuild invertible cells in CaTT style" (S105). Anthony: everything added on a "no finite list can say it" justification is to be removed, and reproducing its behaviour becomes an open question. This is the list for the whole sheet. The reasons are read from the notes and the spec. Nothing is removed from the spec by this note.*
 
+**The test for keeping a rule** (Anthony, same day): it gives a result that we want. That a model refutes a rule shows only that it is not derivable, and is no reason to keep it.
+
 **Kinds.**
 - **N**: the stated reason is that no finite data, or no finite list, can express it.
 - **L**: a closed list that grew one item at a time.
@@ -22,20 +24,22 @@
 | labels `ps`, `mix`, and `inv` on operations; their table of conditions | L | each came with a use | derived from the row above | the same |
 | label `inv` in planar contexts | L | "an exception for \|c\|" | an entry c : x ≡ y | this thread |
 | labels μ on an index | S | they say which entries of a cone are invertible | the cone is given as a context, with entries of type ≡ | "Rewrite the kernel summary sheet" |
-| label `mix(A\|Φ)` in A\ᵐC | S | the square has the apex inside a cotensor, so it is not a cone entry | not solved | state A\ᵐC as (A × –) ⊣. This thread |
+| label `mix(A\|Φ)` in A\ᵐC | S | the square has the apex inside a cotensor, so it is not a cone entry | removed with (C1′), see §2 | this thread |
 | V_d(F) among the `lim` objects, label `linv_p` on a sort | S | V_d is allowed only for `linv_p` on sorts (`why-primitive.md` §2) | removed from signatures | which uses of `linv_p` on a carrier remain (T-init, F_k)? This thread |
 | the class `acc`, (PAR) | L | formation classes extended case by case: colimits, ⊗, ×, homs, nested μ | sources are `lim` objects or lists of them | derived for colimits and ⊗; open for P × (U ⊗ V) and some nested signatures. "Rewrite the kernel summary sheet" |
 | filler tables of limits | S | the leg over a composite needs a filler, because the cone is computed from Θ | not needed if the cone is given as a context | tables for descent data stay open. The same thread |
 | (G-abs) | S | its only use left is (T-hom-pt) | one operation of fixed arity, or nothing | is (wh) derivable? "Check the strict inner interchange proof" |
-| (CONN) | L | two particular maps added to `const` on 2026-12-22 | removed if `derive-connections.md` holds | that note needs a reader. The same thread |
+| (CONN) | L | two particular maps added to `const` on 2026-12-22 | open: the derivation in `derive-connections.md` has a failed step (`reviews/derive-connections-check-2026-12-23.md`) | which wanted result needs it, and a derivation. The same thread |
 | the closed list of operation symbols in §5 | L | it lists what §7 needs | after the removals only the operations of descent are left | – |
 
 ## 2. Not of this kind, but not uniform yet
 
 | Item | What it is | What to do |
 |---|---|---|
-| FULL | the sub-object on the points with a given property. The reason was a use (points of a groupoid, k-cores), not "no finite list". Its introduction rule binds a point, which no CaTT operation does | can BREP or a limit give it? This thread |
-| (A1), (C1′) | two facts relating ⊗ to ⊤ and to ×. Each has content: there is a model without (A1). They were added one at a time | keep as operations. (C1′) at W = ⟦D¹⟧ is the first case to derive. "Check the strict inner interchange proof" |
+| FULL | the sub-object on the points with a given property. Wanted: the full subcategory of objects with a property, with all arrows between them. Its introduction rule binds a point, which no CaTT operation does | the full image of a family of objects, an initial model, and one operation: `full-by-image.md`. This thread |
+| (A1) | the empty list of inputs is ⊤. Wanted: evaluating a two-input map at a point ⊤ → A | keep the statement. It would be better as part of (SLOT-coh): an input ⊤ may be dropped. "Settle chapter 8's multimap judgment" |
+| (C1′), with the label `mix(A\|Φ)` | × is ⊗ with its mixed cells inverted. Wanted: function objects, that is, currying for ×. For that alone neither is needed: let a cone have an entry e : A × W → C, and A\ᵐC is its universal object | remove both, if no wanted result needs the comparison of ⊗ with × itself. Find those uses (Core, (EQ-pt)). This thread |
+| (eqv) | an arrow with an inverse is an invertible cell. Wanted: using an equivalence that a user has proved | keep, as one operation: `invertible-cells-by-coherence.md` §2.1 |
 | (SLOT-coh): invertible cells anywhere, directed cells only in last slots | the condition was extended case by case. After the change the first half is the contraction | one condition for directed cells is open. "Settle chapter 8's multimap judgment" |
 | (DESC-univ) beside (DESC_{k+1}) | descent along the base, and for maps. One of them may follow from the other | open, S59. "Extend classifiers and fibration colimits" |
 | the rules at v = −, by the duality D | every rule of §7 is there twice, through a program | shrinks with §7. Whether v = − follows from v = + is open |

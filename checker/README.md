@@ -143,7 +143,22 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   with its (coh-β) `G_beta`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
   with two inverses. Planar contexts with ≡-entries and with cells are read
   by the input word (vignettes 51–55).
-- **Gaps (rebuild item 3, sheet §8).** `s ->[g] t` is an arrow between
+- **Signatures (rebuild item 4, sheet §6, `src/sig.rs`).** `First{ Δ }` and
+  `Last{ Δ }` are a signature of carriers, operations and cells, checked by
+  the table of places (a first entry ends in a carrier; a last entry starts
+  from one carrier with fixed objects beside it; no ≡ between objects).
+  `car(Δ; X)` and `ups(Δ; e)` are (form)'s U and υ; `First{…}` itself is U
+  at its first carrier. `liftS(Δ; σ⃗; e)` is (lift)'s [σ] at entry e. A
+  morphism h : σ → τ has h_X : A → B at carriers and h_e :
+  (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e elsewhere, written as the binder
+  `(h₁ … hₙ : Mor{ Δ | σ⃗ | τ⃗ })`. `Nat{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | τ⃗ | h⃗ | p }`,
+  `NatB{…}`, `Unit{ Δ | τ⃗ | [k⃗ => C] | h⃗ | p }` and `UnitB{…}` are (nat),
+  (nat-β), (unit), (unit-β) with C displayed; (nat) checks that C's sources
+  are over Γ and its target is a carrier or fixed. Not yet: places that are
+  first or last structures with carriers in them, carriers over B and X.N,
+  `lim` targets and tensor sources as notation, (arrow) and the residuals at inputs beside the
+  carrier; `Lim{…}` and `Mu{…}` stay until the corpus moves (vignettes 61–62).
+- **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in
   the word after the subwords of its first g_v inputs, and the tree pastes
@@ -151,7 +166,11 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   with no shape is a cell in every gap. mcomp shifts a whiskered cell's
   gap by the inputs before it. A globular coherence (vcomp, id, …) whose
   arguments are cells in gap g is an instance in gap g; cells of two gaps
-  do not compose (vignette 56).
+  do not compose (vignette 56). The interchanger does the cell of the later
+  shape of the word first: with one input, `β` first in the last gap and
+  `α` first in the first gap. In the first gap whiskers of maps X → Y are read only
+  when they are `whiskR` and `whiskL` (or `mcomp`); another coherence that
+  whiskers a first-gap cell by maps is refused inside a planar type.
   `--cohinv-audit` builds Inv(t) by the rule for each `inv` mark. The marks
   stay until the other sources are rebuilt.
 

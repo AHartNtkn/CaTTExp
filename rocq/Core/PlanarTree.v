@@ -323,10 +323,15 @@ Definition leafy (G : Ctx K) : option leaf_data :=
              forallb (fun '(_, io) => io_eqb io (xs, z)) others then
             let rg := map fst (filter (fun '(_, B) => match B with star => false | _ =>
                          match base_io B with Some io => io_eqb io (xs, z) | None => false end end) (es G)) in
+            (* a root group with more than the root only when one leaf fills the last
+               input: elsewhere its cells stand in a gap before an open input, which
+               the types do not record yet (S127) *)
+            if Nat.leb (length rg) 1 || (Nat.eqb r 1 && Nat.eqb (i + r) (length xs)) then
             let gs := map (fun k => map fst (filter (fun '(e, B) =>
                          negb (Nat.eqb e m) && match B with star => false | _ => match group_of xs i G B with Some g => Nat.eqb g k | None => false end end)
                          (es G))) (seq 0 r) in
             Some {| l_root := m; l_ins := xs; l_out := z; l_i := i; l_r := r; l_groups := gs; l_rgroup := rg |}
+            else None
           else None
       | [] => None end
   | _ => None end.

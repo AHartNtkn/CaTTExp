@@ -391,6 +391,7 @@ proof = "notes/fibrations-from-cells.md"
 name = "universal-≡"
 proof = "notes/universality-from-last-structures.md"
 [rule.uses]
+"ext" = "The source of e is linear, with N := E and P := S."
 "lift" = "So maps X → Π_Z are pairs (q, e), and cells of type ≡ between them are pairs of such cells."
 "unit" = "it holds for cells of type ≡ too, by uniqueness in both rules."
 "tr-lift" = "by transport along the invertible cell from A ⊗ {0} (j at that point)"
@@ -480,3 +481,12 @@ proof = "notes/k-core-by-classifier.md"
 "img" = "By (img), C → Core(T) is invertible."
 "prod" = "(img), (cells), (prod), descent at ≡ and →"
 "effective" = "| Lemma P | descent at ≡ and →, (img), encode–decode |"
+
+[[rule]]
+name = "ext"
+proof = "notes/extension-by-comma.md"
+[rule.uses]
+"lift" = "t is a limit of terms in α."
+"lift→" = "It is a term made from ℓ and c with (lift→)"
+"tr-cc" = "By j there is one such arrow, and it is the lift of 1."
+"shape" = "a j-cell is a multimap with one more input ⟦Dʲ⟧, by (shape)."

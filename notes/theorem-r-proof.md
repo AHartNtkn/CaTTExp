@@ -1,4 +1,111 @@
-# Theorem R for BREP with an open body: the full proof, and (Core_J)
+# Theorem R: every term is strictly natural in diagram models
+
+## S. The statement, for the kernel as it now stands (2026-12-23) [argument level; supersedes §0 and §9 for the current rules]
+
+*Thread "Review the conservativity reduction proof", at the coordinator's request. This section is the statement. §§0–9 below are the working record, kept because other notes cite them by number. Packages for rules that are gone have been removed from it (S.5). A row of the record that names a gone rule is not part of the statement.*
+
+### S.1 The kernel and the models
+
+**Kernel.** `spec/kernel-summary.md` §§1–9, with §6 the first-or-last rule, and with set B of `ad-hoc-primitives.md` §2.4 in the slot of (full) if it is adopted.
+
+**Models.** 𝒱 is C, Loubaton's inductive (∞,ω)-categories, or D, the coinductively complete ones. The diagram models are 𝒱^{(J)} for J in the cube category □ of §1, with Λ and 𝔼 factors, and strong naturality (H2(b)). The gluing Gl is covered only in the relative form of §0, and only once T5 holds (S.6, item 2).
+
+> **Theorem R.** Fix the sections s_h of Lemma S for the packages of S.3, in the order of §4. By structural recursion on terms, every term t over Γ has an interpretation ⟦t⟧, a map of presheaves on □ from points of Γ to values in Y_•. It satisfies:
+> - **(E)** ⟦t⟧ commutes strictly with every end face;
+> - **(I)** ⟦t⟧ commutes strictly with every projection;
+> - **(S)** ⟦t[σ]⟧ = ⟦t⟧ ∘ ⟦σ⟧, strictly.
+>
+> Every rule's conclusion is the chosen solution of its package, so every rule is sound in every 𝒱^{(J)}. In particular **(nat) and (nat-β) are sound** (Corollary 5.0), and **(Core_J)** holds for every head (Theorem 7.1). This holds in C and in D, and in C with no restriction.
+
+*Proof.* §5 "Definition, (E), (I), (S)": a head is interpreted by s_h at the datum built from its arguments, and a datum contains only values. A term over a signature, the c of (nat), is read as a body: its values over all shapes, which the recursion supplies. Each package is (S-face), (S-deg) by Lemmas 1.2 and 1.3, and (S-contr) as in its row. ∎
+
+*What it is for.* Theorem R is the reason that a term over a signature is natural. It is the soundness of (nat) and (nat-β), and of every rule in diagram models. Diagram models are used by the canonicity proof (in Gl^J, relative form) and by (Core_J).
+
+### S.2 What changed
+
+The old theorem was about BREP with an open body, and its main clause was (B), β at open terms. BREP is gone. Its job is now done by (lift) and (unit), which are rules about closed data and a substitution, so they are P4 and P3, and by **(nat)**, which is the clause about open terms. So (B), P5, P7's cells u and w, and Corollary 5.1 are removed (S.5), and Corollary 5.0 takes their place.
+
+### S.3 Each rule, with its package and its readers
+
+| Sheet | Rule | Package (where) | Readers |
+|---|---|---|---|
+| §1 | structural rules, substitution, (op) | §5 definition: data are values, so (S) is literal | rev. 3 check (PR 2284); second reading (PR 2344) |
+| §2 | (coh′) over a globular pasting context, without ≡-variables | P1 (§4.1) | rev. 3 check; second reading |
+| §2, §4 | (coh′) with ≡-variables, contracted: patterns | the complex of Δ with an identification (P1 notes) | design: `reviews/theorem-r-new-packages-check-2026-12-23.md` §3. Restatement for planar Δ (PR 3107): **unread** |
+| §2, §4 | (coh′), general form (A with any former) | P10a, P10b (§4.10), with d the pattern's coherence | the same check §3 |
+| §4 | (coh-β) | comp of P10: the path is constant at κ | the same check §3 |
+| §4 | (eqv), (eqv°), two inverses; entry forms (i)–(iii) | the type is a proposition, pointwise; the solution space is contractible once inhabited, and inhabited by soundness in 𝒱 | argued here; no separate reading |
+| §5 | opaque definitions | their bodies (§4.10) | — |
+| §6 | (form), (lift), (unit): **first** | P4, with H5 in 𝒱^J by the relative Ran of Lemma 1.2 (T7) | rev. 3 check |
+| §6 | (form), (lift), (unit): **last** | P4 with the lemma on last structures (P1 notes); (lift) at cells is P3 | lemma: the check's §4, written in (PR 3089), **unread** as written |
+| §6 | (nat), (nat-β), terms of every dimension along morphisms | §5.0: H4′, Lemma 4.6′, Corollary 5.0, the (nat) package with Gr(1_σ) prescribed | §5.0 read by the check (§5 gave the package, written in, PR 3089). Nested first/last expressions in H4′(b) (PR 3146): **unread** |
+| §6 | (shape) | P4 at ⟦Θ⟧, a first structure at constant parameters | rev. 3 check (as INIT) |
+| §6 | \|W\|, Core | P4, P8′: pointwise | the check §2 |
+| §6 | Img, (full) both directions | P4 and P8′: Img pointwise by Ran_j; (full) a proposition, pointwise | the check §2 |
+| §6, set B | D, Cell, (img), (cells) | P8′: Cell pointwise because its sources use only the constant ℕ and D | PR 3115, **unread** |
+| §7 | Fib(X), maps of fibrations, map objects | limits, P2; the map objects are last structures with the parameter on the left | — |
+| §7 | (DESC) at → and ≡, level 0 | P9: sections over J, R_{S,J} an equivalence of categories, the comma in the solution | the check §1, written in (PR 3089) |
+| §7 | (DESC-maps) at → and ≡ | P9, finite form: Inv of the comparison, inhabited through W-points with V_W | PR 3146; its C and D rows read in `reviews/kernel-soundness-61-check-2026-12-23.md` (with Q0′ repaired there through ∞-surjective units) |
+| §7 | (DESC)ᶜᵒ, (DESC-maps)ᶜᵒ | P9 in the dual model 𝒱°, applied pointwise; the duality keeps W on the left | argued here |
+| §8 | planar trees in (coh′); composition of multimaps | P11 for composites, P2 for ⊗ and the residuals, the complex of Δ for coherences | §4.11 agreed with `kernel-soundness.md` §52 and read there (R1–R3) |
+| §8 | (A1), (C1′) | Inv data: propositions, pointwise | `kernel-soundness.md` §52 |
+| §9 | `trunc n`, `grpd_k` | entries of signatures; nothing to interpret | — |
+| — | (Core_J), for every head | Theorem 7.1, with H6a only | rev. 3 check |
+
+### S.4 The exact inputs
+
+- **H1** (presentation by an algebraically fibrant Y; Theorem L for the coherence fragment).
+- **H2** (a) 𝓜_or, combinatorial, left proper, simplicial, with completeness; (b) J ↦ 𝒱^{(J)} with strong naturality, an ∞-functor with the product law. *(b) is sketched* (the ⊠J right adjoint).
+- **H3**, restated for this kernel. In 𝒱^J:
+  - limits, colimits, ⊗ and the residuals exist and are pointwise (P2);
+  - first structures exist (H5), and last structures exist (presentability of 𝒱^J and linear sources, P1 notes);
+  - Img exists and is pointwise (P8′);
+  - descent row 12: R_S an equivalence of categories in 𝒱, natural in base change (§4.9 (c), (d); in C by Loubaton Thm 4.1.4.2, Cor. 4.1.4.3, Prop. 4.1.3.28, Cor. 4.1.3.30; in D by `kernel-soundness.md` §61.3).
+- **H4′** (§5.0): each source and target is a functor of the structure so far on strong morphisms, and pointwise in 𝒱^{(J)}. This replaces H4. Accessibility is used only for existence (H3, H5).
+- **H5**: initial models in Mod_J(Δ) with contractible mapping spaces.
+- **H6a** (the interval 𝔼), true in every model. **H6b** (an ≡-cell extends to 𝔼), used only in P10 and at the ≡-variables of the coherence rule. It holds in D and in Gl, and in C for every ≡-cell, since t ≡ u is a type read as a path.
+- **H7**: a Grothendieck universe in the metatheory only.
+- The section lemma (§3), the cube category (§1), Lemmas 1.2, 1.3, 2.1, 2.3, the graph lemma 4.6′.
+
+### S.5 Removed packages (their rules are gone)
+
+- **P5** (the BREP object and its legs), **P7's** cells u, w and cone_h, **(B)** with its cell-body repair T3, and **Corollary 5.1**: BREP's binder is gone. The transport T_h and the packages Gr_n of §4.7 stay, because the (nat) package reads T(h) through them.
+- **P8** (FULL, SUB), **P8 at a certified scheme**, **P12** ((EQ-pt), (MIX-intro)), the mark and evidence rows of §4.10 and §4.11, **(G-abs)**, and the (SLOT-coh) and (SLOT-coh⊗) package: the rules are gone. The planar coherence uses the complex of Δ (P1 notes).
+- **P10 as (CYL-ind)** and **conj**: ind and the witnesses are gone. P10a and P10b stay as the package of the general coherence rule.
+
+### S.6 The two consequences a user relies on
+
+**1. Opaque definitions add no power** (`opaque-definitions.md` §4.1: unfolding |–| sends every derivation of 𝕊 + o to one of 𝕊). The proof is syntactic: induction on derivations, with facts 1–3 of §4.2. Theorem R gives only the semantic half, ⟦o⟧ := ⟦b_o⟧ (§4.10). **For the changed rules it still holds, with one repair.**
+- *Stable without change.* Each new rule passes the audit of §4.3. That is: the planar coherence rule, contraction, (coh-β), (eqv) and the entry forms, the signature grammar, the first and last classification, (form), (lift), (unit), (nat), (nat-β), (shape), Img, (full), (img), (cells), (DESC), (DESC-maps), (A1), (C1′) and `trunc n`.
+  - Their syntactic premises are typing premises, or tests on head-free data, or matches against formers, which an opaque head fails (rejection only).
+  - The classification of an expression as K reads only "an object over Γ, free of carriers". Unfolding never adds a variable, so K stays K even if the body of o uses μ.
+- **Not stable: the program that types a morphism.** For an operation symbol applied to entries, u = o[w], the program gives h_u := nat_u(h), since u is neither an entry, nor over Γ, nor a composite or coherence. After unfolding, |u| = b_o[|w|] may be a coherence or a composite, and then the program gives the pasting P(|u|). So the unfolding of a morphism type is not the morphism type of the unfolded signature. The cells h_r of a morphism have different types on the two sides whenever a cell entry of a signature has an opaque head applied to entries in its boundary.
+- **Repair (argued here).** The determination lemma, repaired as in `reviews/theorem-r-new-packages-check-2026-12-23.md` §6, gives a cell nat_c(h) ≡ P(c) for every term c over Γ, Δ. Both are solutions of the type of nat_c(h) that reduce to the coherence cell at 1_σ, and (nat-β) determines such a solution (`canonicity-new-kernel-assembled.md` §10.2). So |–| is a translation that inserts, at each morphism, the transport of its h_r along these cells. Families are invariant along ≡, so every rule is preserved. The theorem then holds as stated for judgments that do not mention morphism types of such signatures, and up to this transport for the rest. Conservativity (o-free J) is unchanged.
+- **Written:** `opaque-definitions.md` §4.5 states the translation with the transports and adds the row for the morphism program. It is argued and **unread**.
+
+**2. The new kernel is conservative over CaTT** (canonicity, `canonicity-new-kernel-assembled.md` §0.2). Every closed k-cell e_Θ w → e_Θ w′ is ≡ to e_Θ v for a CaTT term v, and two CaTT terms joined by ≡ are joined in CaTT. This is claimed at free shapes, for closed cells, in C, and it is not claimed in D. Theorem R enters through its relative form in Gl^J, for (nat) and for every rule read at open terms. **It still follows for the changed rules, relative to one input that is not yet written: T5 for the new H3.**
+- *What Theorem R must supply in Gl^J, rule by rule:*
+  - first structures: initial models in Gl (canonicity §9.1), with the relative Ran in Gl^J. Gl has the finite limits this needs.
+  - last structures: they exist by presentability of the fibre over G(U_syn) in Fun(J, C) (canonicity §§10.4, 10.6, 12). Restriction to faces and projections needs Lan_j, a finite copower, which the syntax has as a coproduct.
+  - (nat): H4′(b) in Gl^J. Limits, linear sources and the nested expressions are pointwise by the same adjoints, all finite.
+  - Core, Img, (full): K1 at each vertex (canonicity §2.2 and line 418). (cells): canonicity §13, argued, **unread**.
+  - descent: the descent rows D1–D3 in Gl (read), and the two finite map operations (canonicity §15, argued, **unread**).
+  - the coherence rule: the span translation and O §§1–4 (check owned by "Prove the whole kernel sound").
+- **Missing:** T5, that is, H3 and H5 for Gl^J restated for this list, with the existence claims above as the proof. Owner: "Prove the whole kernel sound" (T5 has been theirs since rev. 3).
+- With opaque definitions, the corollary of `kernel-soundness.md` §33 unfolds first, so it also inherits the repair of item 1.
+
+### S.7 Open, with owners
+
+| Item | Owner |
+|---|---|
+| A reading of S.3's unread rows: the planar complex of Δ, last structures in 𝒱^J, nested expressions in H4′(b), (cells), and the package (as opposed to the C and D rows) of (DESC-maps) | a thread other than this one |
+| H2(b) written out beyond the sketch | this thread |
+| T5 for the new H3 (S.6, item 2) | "Prove the whole kernel sound" |
+| The opaque unfolding with transports at morphisms (S.6, item 1) | this thread: written, `opaque-definitions.md` §4.5, **unread** |
+
+---
+
+*The working record follows. Its §0 is revision 4's statement for the kernel with BREP.*
 
 *2026-12-22, thread "Review the conservativity reduction proof", ledger E11. The split was agreed with "Prove the whole kernel sound": this file proves the theorem, and that thread updates `kernel-soundness.md` §§14–21, §46.4 and the E11 row.*
 
@@ -178,15 +285,7 @@ The relative version starts the induction from D′. Uniqueness is the same indu
 
 ### 4.5 P5: the BREP object, and its legs through graphs (repair T1)
 
-Let γ be a J-point of Γ and μ := μΔ_J(γ).
-- *∀Δ.Φ.* The objects and arrows of θ are proper subterms, so they have values at every shape. Φ_J(μ) is the diagram of those values at (γ, μ). ∀Δ.Φ is its P2 limit (L, λ).
-- *The legs.* Let σ be a J-model and G := Gr(rec_σ) (P6). The values of θ's objects and arrows at the (J × Λ)-point (p*γ, G) form a diagram Φ_{J×Λ}(G) in Y_{J×Λ}.
-  - Its ends are Φ_J(μ) and Φ_J(σ), by (E).
-  - Read it by P6′ as a span of diagrams, Φ_J(μ) ←a₋– Φ_r –a₊→ Φ_J(σ), with its identifications.
-  - **a₋ is an equivalence.** On each object of θ, a `lim` over Δ, the leg is the action of the equivalence l : G_r → μ, because limits are pointwise along Λ (H4). An equivalence of diagrams is detected objectwise.
-- **Definition.** π_σ := a₊ ∘ a₋⁻¹ ∘ λ, where a₋⁻¹ is the (DES) inverse (P1).
-- *At Φ = X_i* this is ρ ∘ l⁻¹, which is joined to the P4 recursor rec_σ by ω (P6). Both are points of the contractible Map_Mod(μ, σ). The kernel's recursor is π_σ, so it is ρ l⁻¹, which is a model morphism.
-- *No functoriality of Φ is used.* The only facts used are the value of θ at a graph and the invertibility of a₋.
+*Removed 2026-12-23: BREP's binder is gone (S.5). The text is in the history of this file.*
 
 ### 4.6 P6 and P6′: graphs and readings (repair T2)
 
@@ -226,15 +325,7 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
   - The earlier text took ι from ω. That is not enough: ω compares the legs only at the sorts, and Φ is not a functor.
   - *Compatibility with c_{1,1}.* Gr_2 of the chain (1_σ, 1_σ) is identified with m₂*(1, 1) = p*σ over J × Λ², by a path that extends the paths on its faces. The values of θ along it join c_{1,1} to the comparison at the constant model, which is the identity by D′. So c_{1,1} = T_1 ι.
   - With associativity, c_{h,1} and c_{1,h} are T_h ι and ι T_h, by the usual argument for units. That argument needs exactly this compatibility.
-- **u** : T_{rec_X} ∘ π_G ≅ π_{X,Δ} at (γ, σ). It is the composite c_{rec_X, rec_G}, then T along a path rec_X ∘ rec_G ⇝ rec_σ in the contractible Map_Mod(μ, σ).
-  - *Solutions:* the path, together with the composite. These form a contractible space.
-- **w** : u[G] ≅ Φ(κ)·π_G (second reading §1.2, checked here).
-  - Both sides are composites of c, ι and T applied to paths in Map_Mod(μ, σ), between the same ends.
-  - By associativity, the unit laws and naturality of c in paths (Gr_2 at J × 𝔼), each side is T applied to a single path.
-  - Those two paths have the same ends in a contractible space, so they are joined, and T of the join is w.
-  - *Solutions:* the 2-path, together with its image.
-  - The earlier "one map of cubical sets" argument does not cover pastings of values at different shapes, which this one does.
-- *cone_h at general Φ* is notation for a composite of these.
+- *u, w and cone_h* were BREP's cells. *Removed 2026-12-23 (S.5).* T_h, its paths, Gr_n and ι stay: the (nat) package uses them.
 
 ### 4.8 P8: FULL and SUB (removed), and P8′: the full image and (full)
 
@@ -307,17 +398,7 @@ By (c) and (d), the R_{S_j} are equivalences of categories that commute with u*.
 - *Marks:* `inv` and `ps` are invariant along 𝔼, so ind has the marks of d.
 - This contains the diagram case of ind (§46.3 step 5).
 
-**conj** (S-conj) is P10 at A := the evidence of the target.
-
-**The other heads.**
-
-| Heads | Package |
-|---|---|
-| (S-∀), (S-proj) and the evidence forms | evidence is a presheaf value like any other, so a neutral instance is a natural section over the shapes; towers by P1, level by level |
-| certificates | their recipes are terms |
-| (G-abs) | data: the body over all shapes with 𝔼 factors, i.e. on paths of G. Solutions: a map out of G realizing it, by the realization remark in §4.7. Contractible: a fibre of the equivalence Map(G, –) ≃ maps of cubical diagrams on G's points and paths |
-| (LOC-fib), (FIB-tr), the Trunc fillers, (GRPD-intro-rel) | unique up to contractible choice (`kernel-soundness.md` §44.3 (b)), so P2-type |
-| opaque definitions | their bodies |
+*2026-12-23: (CYL-ind) and ind are gone. P10a and P10b are now the package of the general form of the coherence rule (P1 notes), with d the pattern's coherence. conj, the evidence forms, certificates, (G-abs), (LOC-fib), (FIB-tr), the Trunc fillers and (GRPD-intro-rel) are gone. **Opaque definitions** are interpreted by their bodies.*
 
 ### 4.11 Chapter 8, (EQ-pt), (MIX-intro) and FULL at certified schemes (kernel-coverage G3) [packages agreed with "Prove the whole kernel sound", `kernel-soundness.md` §52]
 
@@ -332,42 +413,9 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - *⊗ and I* are P2 instances (universal objects) at every shape, computed vertexwise. *\ and /* are P2 instances whose solution at shape j is the finite end over j/J (Lemma 1.2), not a vertexwise residual. By Lemmas 1.2 and 1.3, restriction and the constant-diagram functor preserve all four.
 - *Shape inputs and the multimap judgment's universal multimaps (the rows of §8.1):* also P2. Each row is the representing object of a contractible space of universal multimaps.
 
-**(SLOT-coh), (SLOT-coh⊗): a P1 filler over the complex of subterms.** *(2026-12-23: (SLOT-coh⊗) is no longer a kernel rule (S96). Its clause below is kept for the record. (SLOT-coh) is gone too: the laws of the slot action are coherences of the one rule over planar trees. This package is now the coherence rule's package at a planar tree, with Π := Δ; see the P1 notes.)*
-*This version is from `reviews/slot-coh-package-second-reading-2026-12-23.md` §§2–4, with Z1 and Z2 of `reviews/slot-coh-package-third-reading-2026-12-23.md`. It replaces two earlier ones.*
-- *Not contractible in 𝒱.* 𝒱's own path spaces are not contractible, so the bare fillers in 𝒱 do not form a contractible space (`slot-coherence.md` §2.6; review A5, `kernel-soundness.md` §19). What is unique is a cell of the pair P_Π = (𝓜, 𝓔) that Π presents (`kernel-soundness.md` §41.1).
-- *Target.* Pair is the ∞-category of a monoidal ∞-category 𝓜 with a left 𝓜-module 𝓔 in oriented categories whose underlying module is 𝓜. It is presentable, so it has a combinatorial simplicial model category (HTT A.3.7.6). 𝒱^{(J)} is the cotensor of the pair 𝒱 by J, so it is functorial in J with all coherence. M_• is a Reedy fibrant diagram for it. It is linked to Y_• by a Reedy fibrant span of trivial fibrations B_•, so values stay in Y_•.
-- *The complex E_A.* T(A) is the finite set of terms needed for A: its subterms, those of the boundaries of Π's cells, and, for each head k[τ] in it, the subterms of τ and the terms of k's own type at τ. E_A attaches the generating cell of each entry of Π, and for each term the generic solution of its package: P2 for a list object, P11 for a slot action or composite, P1 for a coh and for inverse data, R_{A_k} for a head k[τ], and the extension to 𝔼 for a term put in for an `inv` entry. All but the entries are trivial cofibrations, so E_A ≃ P_Π.
-- *R_A.* The side condition gives a cell p of P_Π from s to u, unique with its boundary. Fix p_A over it in a fibrant replacement of E_A, once for each (Π, A). R_A adds a cell h with an identification of h with p_A. So E_A → R_A is a trivial cofibration.
-- *Data:* the map E_A → M_J given by the values of Π's entries and the recorded solutions of the terms of T(A). They are functions of the values, so (S) is strict.
-- *Solutions:* extensions to R_A, with h in Y_J.
-- *(S-contr):* a fibre of the trivial fibration Map(R_A, M_J) → Map(E_A, M_J). Lemma S then makes the "one coherent choice" left open as (S2′) in `slot-coherence.md` §4 and `kernel-soundness.md` §34.9.
-- *`inv` entries of Π* use H6b: before the data map, the value of the entry is extended to 𝔼.
-- *(SLOT-coh⊗)* over Π ⊗ K, K ∈ 𝒮, is the same with P_{Π⊗K} ≃ P_Π × |K|^⊔ (`kernel-soundness.md` §41.3), where |K| is a poset. K is the rule's shape, not the diagram shape J. Nothing else in this file uses this rule: naturality along J is (E). If the rule is dropped (S96), only this bullet goes.
+**(A1), (C1′).** Their types are Inv of a canonical map, a proposition, and Inv is pointwise. So the solution space is contractible once inhabited, and soundness in 𝒱 inhabits it.
 
-**(A1), (C1′), (a′) and the gap marks (declared, target, source, closure, cells).**
-- *Marks are properties.* Each is a mark on a value. It is equivalence-invariant and tested pointwise, so faces and projections preserve it, and so does the 𝔼 direction.
-- *Evidence* is a presheaf value, and its towers are chosen level by level as P1.
-- *Evidence intro* is P1. *conj* is P10 at the evidence of □_t: by Lemma M of `object-mark-certificates.md`, t mix(P|Q) is interderivable with "□_t `inv`", and conj(θ; e_θ; m) is (S-conj) along the square of θ (spec §3.9). So nothing is excluded, and in particular gap marks need no separate argument (R3). *cut* is a composite (P11, or composition in the hom).
-- *(a′)* gives the shape-pair multimap and the inclusions p of Δ ⊗ Θ (spec §8.0 item 3). These are P2 values of the Gray tensor of contexts (chapter 5, §5.3).
-
-**P12: rules with a premise at a generic point: (EQ-pt) and (MIX-intro).**
-- Both have a premise judged in an extended context: generic points for (EQ-pt), and Γ, X, Y, a, b generic for (MIX-intro).
-- *Data:* the premise as a binder body, that is, its values over all shapes. This is the same as for any binder (§5, "Definition").
-- *Solutions:* the conclusion's evidence. This hands the eqpt head a chosen value.
-- *(S-contr):* the conclusion is a mark, and marks are properties, so the evidence space is contractible when it is non-empty. The premise makes it non-empty, by the rule's soundness (`reviews/eq-pt-check-2026-12-22.md` §1, with F1–F4; for (MIX-intro), spec §8.1).
-- *(GLB)* inside (MIX-intro) is a property, as in row 49.
-- *Why the premise must be at every shape.* (E) and (I) need the evidence at J to restrict to the evidence at the faces. That holds because the premise's values form a presheaf over all shapes.
-
-**P8 at a certified user scheme.** Here ms is a user scheme with a certificate (`former-certificates.md`; `reviews/property-certificates-check`).
-*Corrected (R1 of `reviews/kernel-soundness-51-52-check-2026-12-22.md`, checked here).* The test is **the existence of P-evidence over the whole of j/J**, not a vertexwise test, and not the value of the certificate's recipe. The recipe compares two given pieces of evidence; it produces none.
-- *Why not vertexwise.* For `cocart`, take E → X over Λ = (e⁻ ← r → e⁺) with X constant at [1], E(r) = E(e⁻) = [1] with p the identity, E(e⁺) = [1] × [1] with p the first projection, and the transition r → e⁺ the diagonal. p is cocartesian at every vertex. The lift of 0 → 1 at 0 goes under the diagonal to (0,0) → (1,1), while the lift at (0,0) is (0,0) → (1,0). So the lifts do not commute with the transition, and p has no `cocart` evidence in 𝒱^Λ. *(Checked: p∘h = id, so this is a diagram over Λ.)*
-- *The test.* S_j := the points x ∈ L(j) such that ⟦c⟧, at the extension of x to j/J, has P-evidence in 𝒱^{j/J}.
-- *Proposition.* The evidence over j/J is contractible when inhabited, because the recipe is a term and so has a value over j/J (row 54).
-- *Replete:* evidence moves along `inv` cylinders over j/J (P10, H6b). This is the equivalence-invariance that (E) and (S-contr) need, and it comes from P10, not from the certificate.
-- *Functorial and (E):* for j → j′, j′/J is an end face of j/J, so evidence restricts and S_j goes into S_{j′}. For j in an end face U, j/U = j/J, so S_j does not change.
-- *(FULL-mark):* every shape J of □ has a vertex j₀ with j₀/J = J, up to H6a at the 𝔼 factors. So a J-point of Full is determined by its value in S_{j₀}, which is evidence over J, chosen by Lemma S since it is contractible.
-- *(FULL-uni):* if c ∘ h carries P at the generic point, extending x ∈ W(j) to j/J and substituting gives evidence over j/J, so h(j) lands in S_j. The rest is `kernel-coverage.md` §5.
-- *Without the property clause* (an uncertified, proof-relevant scheme), FULL is not covered here. The kernel does not allow it ((PROP), row 54).
+*Removed 2026-12-23 (S.5): the (SLOT-coh) and (SLOT-coh⊗) package (its complex survives as the complex of Δ, P1 notes), the marks and evidence, (a′), P12 for (EQ-pt) and (MIX-intro), and P8 at a certified scheme. The texts are in the history of this file.*
 
 ## 5. Theorem R
 
@@ -383,19 +431,7 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - (E) and (I): s_h and the data are presheaf maps.
 - (S): the datum of t[σ] at γ is literally that of t at ⟦σ⟧γ, because data contain only values.
 
-**(B), with body c : Φ(W) over Γ, Δ.** Let G := Gr(rec_σ). By (I), Δ(p*γ) = p*Δ(γ) and ⟦W⟧(p*γ) = p*⟦W⟧(γ).
-1. ν := ⟦c⟧(p*γ, G) is a map in Y_{J×Λ} from p*W to Φ_{J×Λ}(G). Read it by P6′. The source is constant, so its reading is the identity span (§4.6). The target's reading is (a₋, a₊) of §4.5. This gives ν_r and cells θ₋ : a₋ ν_r ≅ ν_{e⁻} and θ₊ : a₊ ν_r ≅ ν_{e⁺}.
-2. By (E), ν_{e⁻} = ⟦c⟧(γ, μ) and ν_{e⁺} = ⟦c⟧(γ, σ).
-3. Λ_Δ c := the P3 solution (f, χ : λ f ≅ ν_{e⁻}).
-4. **β (repair T1).**
-   π_σ ∘ f = a₊ a₋⁻¹ λ f ≅[χ] a₊ a₋⁻¹ ν_{e⁻} ≅[θ₋⁻¹] a₊ ν_r ≅[θ₊] ν_{e⁺} = ⟦c⟧(γ, σ).
-   It is a P1 composite of chosen cells, so it is a value of ⟦–⟧.
-
-**Cell bodies (repair T3).** Let α : π_{X,Δ} ∘ f₀ ⇒ π_{X,Δ} ∘ f₁ be a body at W ⊗ Dᵏ (k ≥ 1), with Λ(α) from P3 at k.
-- *The issue.* The kernel's β_σ for α must go from Λ(α) ▹ π_σ to α[σ], both of which have boundary π_σ ∘ f₀ ⇒ π_σ ∘ f₁ *on the nose*. The composite of step 4 at α has on its boundary the step 4 composites for the bodies π_{X,Δ} ∘ f_i. Those are self-equivalences ℓ_i of π_σ ∘ f_i, not identities.
-- *Why ℓ_i is trivial.* The body π_{X,Δ} at G is the leg at G, so it comes from rec_G : p*μ → G in Mod_{J×Λ}. Its parts at e⁻, r and e⁺ are maps μ → μ, μ → G_r and μ → σ compatible with l and ρ. So ℓ_i is the image of a loop at rec_σ in Map_Mod(μ, σ), which is contractible.
-- *Package.* The null-homotopies of ℓ_i form a contractible space (paths in a contractible space). Choose them by induction on k, compatibly on ∂Dᵏ, using the relative Lemma S. At general Φ the image is taken through the values of θ at J × Λ × 𝔼, as in §4.7.
-- β at α is then the step 4 composite corrected on its boundary by these null-homotopies. It is strict on ∂Dᵏ, and it is a value of ⟦–⟧. ∎
+*(B) and its cell-body repair T3 are removed 2026-12-23 with BREP (S.5). The clause about open terms is now (nat), §5.0.*
 
 ### 5.0 (nat) and (nat-β) for any signature whose entries act on maps [added 2026-12-23, thread "Review the conservativity reduction proof"; argued, unchecked]
 
@@ -437,13 +473,7 @@ Limit-preservation and accessibility are **not** assumed. H4 asks for them only 
 
 **What is not needed.** The category of Σ-structures need be neither presentable nor complete. Existence of a universal structure is a separate question, asked only of signatures that are of first or last type: H5 for the first, and §4.1's note on first and last structures for the last. Σ_σ is of neither type, and nothing asks it to have a universal structure.
 
-**Corollary 5.1 (the BREP rules at every shape).**
-- (BREP-form), (BREP-leg), (BREP-intro) and (higher) are P5 and P3.
-- (BREP-β) is (B), at every k.
-- (BREP-cone) at Φ = X_i is a P4 cell, so (C2) holds by construction.
-- u and w at general Φ are P7.
-- (BREP-mark) holds by Lemma 4.6.
-- η, (C1), (C3) and (C4) are derived in the kernel (`chosen-cells.md` §3), from BREP-β, Λ on cells and (DES) only. ∎
+*Corollary 5.1 (the BREP rules) is removed 2026-12-23 (S.5). (lift) and (unit) are P4 and P3, (nat) and (nat-β) are Corollary 5.0.*
 
 ## 6. Every dimension, and general Φ: what is used where
 
@@ -457,7 +487,7 @@ Limit-preservation and accessibility are **not** assumed. H4 asks for them only 
 | nested binders | inner BREP, FULL, ind | recursion on terms, at all shapes at once |
 | marks | (BREP-mark), (LAM-inv) | pointwise marks |
 
-## 7. (Core_J) for BREP with an open body
+## 7. (Core_J) for every head
 
 **Statement (§46.3).** For every J, the interpretation in J-diagrams is natural on the core of its parameters, evidence and binder bodies included, compatibly with (E) and (I).
 
@@ -482,7 +512,7 @@ Limit-preservation and accessibility are **not** assumed. H4 asks for them only 
 7. *Gl:* H3 and H5 for Gl^J are not covered (T5, owned by "Prove the whole kernel sound").
 8. *Nothing failed.*
 
-## 9. Summary of status
+## 9. Summary of status (revision 4; superseded by S.3 and S.7)
 
 | Item | Status |
 |---|---|

@@ -63,7 +63,7 @@ none = "It has the premises of (coh′)."
 
 [[rule]]
 name = "eqv"
-read = "eaca00c31933"
+read = "436134b0983b"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "(eqv) is sound in complete models."
 where = ["a and b are objects, arrows, or parallel multimaps"]
@@ -216,7 +216,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "9ce887996544"
+read = "ca207a284573"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
@@ -226,7 +226,7 @@ conditions = [
 
 [[rule]]
 name = "unit"
-read = "ca5e83112167"
+read = "1b7bb6cf8faa"
 proof = "notes/reviews/sheet-as-one-design-s2-check-2026-12-23.md"
 proves = "The clause [f ; υ] ≡ f does, and it is enough."
 where = ["**Structures in multimaps.** In two cases a structure σ may be taken in multimaps"]
@@ -502,12 +502,12 @@ conditions = [
 
 [[rule]]
 name = "effective"
-read = "c03ff60fc4c8"
+read = "3ae6f3e925d0"
 proof = "notes/descent-comparison-form.md"
 proves = "- **(effective)** For any h, L(h) → S has a fibration structure, the maps E_k → ι_k*L(h) are invertible, **and the canonical vertical comparison tr_c ⇒ h is invertible.**"
 conditions = [
   { proof = "For fibrations E₀, E₁ over A and **any** map h : E₀ → E₁ over A put", rule = "and **any** map h : E₀ → E₁ over A" },
-  { proof = "1. (effective) also says that the transport of the glued family is the given map.", rule = "at T = → :  Inv of the canonical vertical comparison tr_c ⇒ h" },
+  { proof = "This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.**", rule = "at T = → :  m is a lift,  Inv(P_m)" },
   { proof = "For data F_B, F_C, e as in (DESC), let E be that colimit of the totals.", in = "notes/what-could-still-go.md", rule = "h : j*E_B → k*E_C over A, with Inv(h)" },
 ]
 
@@ -537,7 +537,7 @@ conditions = [
 
 [[rule]]
 name = "tr"
-read = "580f159c75a0"
+read = "bfa38a5189ef"
 proof = "notes/descent-from-algebras.md"
 proves = "### 2.2 Transport along a lax cell (was (FIB-tr) with (tr-lift))"
 conditions = [
@@ -564,7 +564,7 @@ conditions = [
 
 [[rule]]
 name = "base-change"
-read = "197745237000"
+read = "d65019e7bc68"
 proof = "notes/descent-from-algebras.md"
 proves = "### 2.3 Base change"
 conditions = [

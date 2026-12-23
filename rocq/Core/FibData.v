@@ -20,10 +20,10 @@
    give: h takes lifts to lifts ([im_o], [im_l], [im_c]).
 
    That these are properties of (E, p) and of (h, s) is argued in the note and not
-   proved here. The three signatures (the comma, L and Q) have cell entries, which
-   Core/Structures.v does not have yet (stage 2 there). Core/FibDataExamples.v checks
-   the contexts in a table that adds the rows used here: formation, the entries of the last
-   structure, and its lift. No row for a lift cell is used. Design/FibrationTests.v has the
+   proved here. The entry r of Q is a cell of type ≡ between cells between maps,
+   which Core/Structures.v does not have; the comma and L are signatures there.
+   Core/FibDataExamples.v checks the contexts in a table that adds rows for Q: formation, the
+   entries of the last structure, and its lift. No row for a lift cell is used. Design/FibrationTests.v has the
    tests of the definition in bicategories. Not here: cells of maps of fibrations and the
    map objects, which need multimap entries, and the descent rules. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.

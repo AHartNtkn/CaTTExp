@@ -1,10 +1,11 @@
-(* The contexts of Core/FibData.v checked, in a table with the coherence rule
-   for ≡ and rows of the last-structure rule at three signatures: the lax comma, and the
-   L and Q of a lift. Core/Structures.v does not have those rows yet, because the
-   signatures have cell entries with composite ends. [stand_in] is written by the same
-   functions as st_rows ([gen_sub], [at_head]), and its rows are replaced by those of
-   Structures.v once it accepts the signatures. The premise of each row is that the signature
-   is a context; the condition of the rule on variance is not checked here. *)
+(* The contexts of Core/FibData.v checked, in a table with the coherence rule for ≡
+   and the rows of Core/Structures.v. Three last structures occur: the lax comma, and the L
+   and Q of a lift. The rows of Structures.v cover the comma and L ([comma_covered],
+   [out_covered]). They do not cover Q ([below_not_covered]), because its entry r is a cell of
+   type ≡ between cells between maps, and Structures.v has entries only up to cells between
+   maps. So Q has stand-in rows, written by the same functions as st_rows ([gen_sub],
+   [at_head]). The premise of each is that the signature is a context; the condition of the
+   rule on variance is not checked for Q. They go once Structures.v accepts such entries. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData.
 Import ListNotations.
@@ -12,27 +13,29 @@ Inductive name := n_cell (c : coh_name) | n_st (b : st_name).
 Definition name_eqb a b := match a, b with n_cell c, n_cell d => coh_name_eqb c d | n_st p, n_st q => st_eqb p q | _, _ => false end.
 Lemma name_eqb_sound a b : name_eqb a b = true -> a = b.
 Proof. destruct a, b; cbn [name_eqb]; try discriminate; intros e; f_equal; [now apply coh_name_eqb_sound|now apply st_eqb_sound]. Qed.
-(* The signatures of the comma, of L and of Q, with the number of parameters *)
-Definition signatures : list (nat * Ctx name) := [(3, comma_sig); (3, out_sig); (7, below_sig)].
-Definition stand_in (q : nat) (Sg : Ctx name) (b : st_name) : option (row name) :=
-  let U := at_head n_st s_form false q q Sg (ids q) in
+(* Q, with its number of parameters *)
+Definition stand_in (b : st_name) : option (row name) :=
+  let Sg : Ctx name := below_sig in let q := 7 in
   let ok A Ar := Some {| premises := [is_ctx Sg]; arity := Ar; result := A |} in
   match s_kind b with
   | s_form => if Nat.eqb (s_i b) q then ok star (Brep.take q Sg) else None
   | s_gen => if Nat.ltb q (s_i b) then match lookup Sg (s_i b) with Some A => ok (subst_ty A (gen_sub n_st false q Sg)) (Brep.take q Sg) | None => None end else None
-  | s_lift => if Nat.eqb (s_i b) q then ok (arr star (var q) U) Sg else None
+  | s_lift => if Nat.eqb (s_i b) q then ok (arr star (var q) (at_head n_st s_form false q q Sg (ids q))) Sg else None
   | _ => None end.
-Definition comma_rows (b : st_name) (ix : Data name) : option (row name) :=
-  if s_first b then None else
-  match find (fun e => Nat.eqb (s_q b) (fst e) && eqb_data name name_eqb ix (sig_ix (snd e))) signatures with
-  | Some (q, Sg) => stand_in q Sg b | None => None end.
+Definition st_or_below (b : st_name) (ix : Data name) : option (row name) :=
+  match st_rows n_st n_cell b ix with
+  | Some r => Some r
+  | None => if negb (s_first b) && Nat.eqb (s_q b) 7 && eqb_data name name_eqb ix (sig_ix below_sig) then stand_in b else None end.
 Definition rows (k : name) (ix : Data name) : option (row name) :=
-  match k with n_cell c => coh_rows n_cell name_eqb c ix | n_st b => comma_rows b ix end.
+  match k with n_cell c => coh_rows n_cell name_eqb c ix | n_st b => st_or_below b ix end.
 Definition T : table name :=
   {| term_rows := rows; type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
      pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Lemma ctx_checked G : checks name T 60 (extend G star) (var (len G)) star = true -> ok_ctx name T G.
 Proof. intros c. apply checks_sound in c as [w _]. now inversion w. Qed.
+Example comma_covered : signature (K := name) false 3 comma_sig = true. Proof. reflexivity. Qed.
+Example out_covered : signature (K := name) false 3 out_sig = true. Proof. reflexivity. Qed.
+Example below_not_covered : signature (K := name) false 7 below_sig = false. Proof. reflexivity. Qed.
 Definition F := fib n_st n_cell.
 Definition M := fib_map n_st n_cell.
 Theorem fib_ok : ok_ctx name T F. Proof. apply ctx_checked. vm_compute. reflexivity. Qed.

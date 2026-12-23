@@ -247,7 +247,37 @@ Example nat_beta_p_cell_typed : checks Ep2 (former (n_st (mk_st s_nat_beta true 
      (unit_cell2 n_cell false true false (var 1) (var 0) (var 2) (var 3) (var 4))) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* Refused for now: a cell entry with a composite end, which needs the pasting clause *)
-Definition Ecomp := ctx [star; star; ar 0 1; ar 1 1; ar 0 1; arr (ar 0 1) (comp (var 0) (var 1) (var 2) (var 1) (var 3)) (var 4)].
-Example no_composite_end : rows (n_st (mk_st s_form true 1 1)) (d_ctx Ecomp [] d_nil) = None.
+(* Refused for now: a cell entry with an end that is a coherence other than a binary composite,
+   here 1_X ⇒ s, which needs nat_u(h) or the clause at coherences *)
+Definition Eunit := ctx [star; star; ar 0 1; ar 1 1; arr (ar 1 1) (one (var 1)) (var 3)].
+Example no_coherence_end : rows (n_st (mk_st s_form true 1 1)) (d_ctx Eunit [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Composite ends. A former term at its row's own result: the premises, the arity and
+   that the result is a type are all checked. *)
+Definition at_row (k : name) (ix : Data name) (G : Ctx name) (s : Sub name) : bool :=
+  match rows k ix with Some r => checks G (former k ix s) (subst_ty (result r) s) | None => false end.
+(* First: (X, z : P → X, s : X → X, r : z ; s ⇒ z) *)
+Definition Ec := ctx [star; star; ar 0 1; ar 1 1; arr (ar 0 1) (comp (var 0) (var 1) (var 2) (var 1) (var 3)) (var 2)].
+Definition rEc := arr (ar 0 1) (comp (var 0) (var 1) (var 2) (var 1) (var 3)) (var 2).
+Example composite_end_lift_cell : at_row (n_st (mk_st s_lift_cell true 1 4)) (d_ctx Ec [] d_nil) Ec (ids 5) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example composite_end_nat : at_row (n_st (mk_st s_nat true 1 0)) (d_ctx Ec [] (d_ty rEc (d_tm (var 4) d_nil)))
+  (nat_ctx n_cell 1 Ec) (ids 13) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example composite_end_nat_beta : at_row (n_st (mk_st s_nat_beta true 1 0)) (d_ctx Ec [] (d_ty rEc (d_tm (var 4) d_nil))) Ec (ids 5) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Last: the lax comma of p : E → X, (W, a : W → E, b : W → X, r : a ; p ⇒ b) over E, X, p *)
+Definition El := ctx [star; star; ar 0 1; star; ar 3 0; ar 3 1; arr (ar 3 1) (comp (var 3) (var 0) (var 4) (var 1) (var 2)) (var 5)].
+Definition rEl := arr (ar 3 1) (comp (var 3) (var 0) (var 4) (var 1) (var 2)) (var 5).
+Example comma_formed : at_row (n_st (mk_st s_form false 3 3)) (d_ctx El [] d_nil) (ctx [star; star; ar 0 1]) (ids 3) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example comma_lift_cell : at_row (n_st (mk_st s_lift_cell false 3 6)) (d_ctx El [] d_nil) El (ids 7) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example comma_nat_r : at_row (n_st (mk_st s_nat true 3 0)) (d_ctx El [] (d_ty rEl (d_tm (var 6) d_nil))) (nat_ctx n_cell 3 El) (ids 15) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example comma_nat_beta_r : at_row (n_st (mk_st s_nat_beta true 3 0)) (d_ctx El [] (d_ty rEl (d_tm (var 6) d_nil))) El (ids 7) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* (nat-β) at a map over a signature with a composite end: the identity morphism has the unit cell at r *)
+Example comma_nat_beta_a : at_row (n_st (mk_st s_nat_beta true 3 0)) (d_ctx El [] (d_tm (var 3) (d_tm (var 0) (d_tm (var 4) d_nil)))) El (ids 7) = true.
 Proof. vm_compute. reflexivity. Qed.

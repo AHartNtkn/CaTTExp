@@ -867,7 +867,7 @@ Definition id5 := ids 5 : Sub name.
 Definition ixL2 : Data name :=
   d_ctx P2 [] (d_ctx cellΘ [] (d_ctx cellΘ [] (d_sub id5 (d_sub id5 (d_tm (var 5)
     (d_sub (subs [var 6; var 7; var 8; var 9; var 10]) d_nil)))))).
-Definition beta2 (qs : list (Tm name)) j := former (np (mk_phi g_beta 11 5 j)) (d_sub (subs qs) ixL2) (ids 11).
+Definition beta2 (qs : list (Tm name)) j := former (np (mk_phi g_beta 11 j)) (d_sub (subs qs) ixL2) (ids 11).
 Example beta_higher : map (fun j => option_map (@dim name) (typed P2 (beta2 qs_cell j))) [0; 1; 2; 3; 4] =
   [Some 2; Some 2; Some 3; Some 3; Some 4].
 Proof. vm_compute. reflexivity. Qed.
@@ -876,7 +876,7 @@ Proof. vm_compute. reflexivity. Qed.
 
 (* β at the degenerate map d₂ : C₁C → C₂C (Core/BrepPhiExamples.v), with the
    same correction: its components have dimensions 2, 2, 3, 3, 4 *)
-Definition beta_d2 j := former (np (mk_phi g_beta 1 1 j)) (d_sub (subs qs_cell) (lam2_ix cone2)) (subs [var 0]).
+Definition beta_d2 j := former (np (mk_phi g_beta 1 j)) (d_sub (subs qs_cell) (lam2_ix cone2)) (subs [var 0]).
 Example beta_d2_dims : map (fun j => option_map (@dim name) (typed Cx (beta_d2 j))) [0; 1; 2; 3; 4] =
   [Some 2; Some 2; Some 3; Some 3; Some 4].
 Proof. vm_compute. reflexivity. Qed.

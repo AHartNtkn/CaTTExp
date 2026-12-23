@@ -1,14 +1,18 @@
-(* BREP at a general diagram Φ = (Θ, θ), in the kernel without marks
+(* Limits over a cone given as a context, in the kernel without marks
    (notes/port-scope.md, "Kernel without marks", part N8; the earlier kernel's
-   version is Kernel/BrepPhi.v).
+   version, with a binder ∀Δ, is Kernel/BrepPhi.v). The binder is gone
+   (notes/rules-from-wanted-results.md §4.1): every premise is over Γ.
 
-   Over a declaration Δ = E whose first q entries are parameters, and a diagram
-   θ : Θ → E:
-     ∀      lim_Φ : ⋆ over the parameters;
-     leg j  the j-th entry of the universal cone, over E;
-     Λ      Λc : W → lim_Φ over a parameter context P, from a cone c with
-            apex W over the instance D of E (premise: c is a substitution into
-            the cone context).
+   Over a context G and a diagram θ : G → Θ (the targets of the cone):
+     ∀      lim_Φ : ⋆ over G;
+     leg j  the j-th entry of the universal cone π, over G;
+     Λ      Λc : W → lim_Φ[v] over a context P with v : P → G, from a cone c
+            with apex W over P (premise: c is a substitution into the cone
+            context);
+     β      the cells π ∘ Λc → c, one per component (spec §3.2);
+     η      η_f : Λ(π ∘ f) ≡ f for f : W → lim_Φ[v], uniqueness in the form
+            that suffices for limits (notes/brep-without-higher-cells.md §2,
+            "When Δ is empty").
 
    Labels. The diagram Θ carries labels: an entry t of positive dimension with
    the label inv makes the cone partially lax. Its component p_t : a → b is
@@ -23,36 +27,34 @@
    cone contexts are checked by is_ctx, so no theorem about cones is assumed.
 
    Restrictions against the spec, which only remove instances:
-   - the declaration E has no labels, and its entries after the parameters
-     are sorts (⋆): operations of Δ wait for Core/Brep.v, which has the
-     declaration check of BREP (thread "Encode BREP β on cells and telescopes");
-   - θ sends each object of Θ to a sort of E or to a term over the parameters;
+   - G and P have no labels;
    - Θ and its fillers are made of variables and coherences;
-   - P has no labels.
-   β and Λ on cells are the cylinder of the cone context with the components
-   selected (Core/Cylinders.v, which runs Naturality/ on the earlier syntax);
-   their premises check every context and substitution that they compute.
-   For Θ of dimension ≥ 2 the components of the precomposite at entries of
-   dimension ≥ 2 are data from the index, as in Kernel/BrepPhi.v (`hi_ok`;
-   tools/brep_corrections/ generates them). Λ on cells refuses labels on Θ
-   for now. β does not read them: it is a cell between the cones themselves,
-   and the index's cone c has its Inv entries after the n components it uses.
-   β is an arrow, as in spec §3.2; its witness `cmp` comes with the witnesses
-   of formers (N2), not here. *)
+   - η refuses labels on Θ for now (π ∘ f at an Inv entry needs the
+     whiskering of a cell of type ≡).
+   β is the cylinder of the cone context with the components selected
+   (Core/Cylinders.v, which runs Naturality/ on the earlier syntax); its
+   premises check every context and substitution that it computes. For Θ of
+   dimension ≥ 2 the components of the precomposite at entries of dimension
+   ≥ 2 are data from the index, as in Kernel/BrepPhi.v (`hi_ok`;
+   tools/brep_corrections/ generates them); π ∘ f in η uses the same data.
+   β does not read labels: it is a cell between the cones themselves, and the
+   index's cone c has its Inv entries after the n components it uses. β is an
+   arrow, as in spec §3.2; its witness `cmp` comes with the witnesses of
+   formers (N2), not here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Pure Core.Cells Core.Side Core.Cones Core.Fillers Core.Cylinders.
 Import ListNotations.
 
-Inductive phi_kind := g_all | g_leg | g_lam | g_lam_cell | g_beta.
-Record phi_name := mk_phi { g_kind : phi_kind; g_p : nat; g_q : nat; g_j : nat }.
-Definition phi_kind_number k := match k with g_all => 0 | g_leg => 1 | g_lam => 2 | g_lam_cell => 3 | g_beta => 4 end.
+Inductive phi_kind := g_all | g_leg | g_lam | g_eta | g_beta.
+Record phi_name := mk_phi { g_kind : phi_kind; g_p : nat; g_j : nat }.
+Definition phi_kind_number k := match k with g_all => 0 | g_leg => 1 | g_lam => 2 | g_eta => 3 | g_beta => 4 end.
 Definition phi_eqb a b :=
   Nat.eqb (phi_kind_number (g_kind a)) (phi_kind_number (g_kind b)) &&
-  (Nat.eqb (g_p a) (g_p b) && (Nat.eqb (g_q a) (g_q b) && Nat.eqb (g_j a) (g_j b))).
+  (Nat.eqb (g_p a) (g_p b) && Nat.eqb (g_j a) (g_j b)).
 Lemma phi_eqb_sound a b : phi_eqb a b = true -> a = b.
 Proof.
-  destruct a as [k p q j], b as [l o r i]; unfold phi_eqb; cbn [g_kind g_p g_q g_j].
-  rewrite !andb_true_iff, !Nat.eqb_eq. intros (same & -> & -> & ->).
+  destruct a as [k p j], b as [l o i]; unfold phi_eqb; cbn [g_kind g_p g_j].
+  rewrite !andb_true_iff, !Nat.eqb_eq. intros (same & -> & ->).
   destruct k, l; try discriminate; reflexivity.
 Qed.
 Lemma phi_eqb_refl a : phi_eqb a a = true.
@@ -60,36 +62,6 @@ Proof. unfold phi_eqb. now rewrite !Nat.eqb_refl. Qed.
 
 Section BrepPhi.
 Context {K : Type} (phi : phi_name -> K) (cell : cell_name -> K) (eqbK : K -> K -> bool).
-
-(* ---- Declarations, instances *)
-Fixpoint extend_sub (s : Sub K) n m : Sub K :=
-  match m with 0 => s | S m => sub_extend (extend_sub s n m) (var (n + m)) end.
-(* P followed by the entries of E after its first q, instantiated along v : P → E|q *)
-Fixpoint instantiate (P : Ctx K) q (v : Sub K) (E : Ctx K) : Ctx K :=
-  match E with
-  | empty => P
-  | extend E' A =>
-      if Nat.leb (len (extend E' A)) q then P
-      else extend (instantiate P q v E') (subst_ty A (extend_sub v (len P) (len E' - q)))
-  end.
-Definition model (P : Ctx K) q (v : Sub K) (E : Ctx K) := extend_sub v (len P) (len E - q).
-Fixpoint take n (G : Ctx K) : Ctx K :=
-  match G with empty => empty | extend G' _ => if Nat.leb (len G) n then G else take n G' end.
-
-Definition is_star (A : Ty K) := match A with star => true | _ => false end.
-Definition sort_at q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some A => is_star A | None => false end.
-Definition sort_var q (E : Ctx K) (t : Tm K) := match t with var i => sort_at q E i | _ => false end.
-(* E: q parameters, then sorts *)
-Definition decl_ok q (E : Ctx K) : bool :=
-  Nat.leb q (len E) && forallb (fun i => match lookup E i with Some A => is_star A | None => false end)
-    (seq q (len E - q)).
-Fixpoint target_ok q (E : Ctx K) (Θ : Ctx K) (θ : Sub K) : bool :=
-  match Θ, θ with
-  | empty, sub_empty => true
-  | extend Θ' A, sub_extend θ' t =>
-      target_ok q E Θ' θ' && (if is_star A then sort_var q E t || tm_in q t else true)
-  | _, _ => false
-  end.
 
 (* ---- Fillers: the index lists them; the table is checked by Core/Fillers.v *)
 Fixpoint read_fillers (d : Data K) : option (fillers (K:=K)) :=
@@ -137,28 +109,28 @@ Fixpoint phi_ext_from fs Θ tm (θ' : Sub K) (W : Tm K) (D : Ctx K) (j fuel : na
   end.
 Definition phi_ext fs Θ tm θ' W D := phi_ext_from fs Θ tm θ' W D 0 (ncomp fs Θ tm).
 
-Definition phi_ok q (E : Ctx K) (ms : labels) (Θ : Ctx K) (tm : labels) (θ : Sub K) (fs : fillers) :=
-  decl_ok q E && match ms with [] => true | _ => false end && Nat.eqb (sub_len θ) (len Θ) && target_ok q E Θ θ
-  && table_ok eqbK Θ fs && theta_ok Θ tm.
+Definition phi_ok (ms : labels) (Θ : Ctx K) (tm : labels) (θ : Sub K) (fs : fillers) :=
+  match ms with [] => true | _ => false end && Nat.eqb (sub_len θ) (len Θ) && table_ok eqbK Θ fs && theta_ok Θ tm.
 
 (* The first j of n heads, padded: the types that use the list read only these. *)
 Definition upto (j : nat) (f : nat -> Tm K) (n : nat) : list (Tm K) :=
   map (fun t => if Nat.ltb t j then f t else var 0) (seq 0 n).
 
 Definition all_ix E ms Θ tm θ fsd : Data K := d_ctx E ms (d_ctx Θ tm (d_sub θ fsd)).
-Definition all_phi E ms Θ tm θ fsd q (s : Sub K) : Tm K := former (phi (mk_phi g_all 0 q 0)) (all_ix E ms Θ tm θ fsd) s.
-Definition leg_phi E ms Θ tm θ fsd q j (s : Sub K) : Tm K := former (phi (mk_phi g_leg 0 q j)) (all_ix E ms Θ tm θ fsd) s.
+Definition all_phi E ms Θ tm θ fsd (s : Sub K) : Tm K := former (phi (mk_phi g_all 0 0)) (all_ix E ms Θ tm θ fsd) s.
+Definition leg_phi E ms Θ tm θ fsd j (s : Sub K) : Tm K := former (phi (mk_phi g_leg 0 j)) (all_ix E ms Θ tm θ fsd) s.
+Definition lam_ix P E ms Θ tm θ v W c fsd : Data K := d_ctx P [] (d_ctx E ms (d_ctx Θ tm (d_sub θ (d_sub v (d_tm W (d_sub c fsd)))))).
 
 Definition phi_rows (b : phi_name) (ix : Data K) : option (row K) :=
-  let q := g_q b in let p := g_p b in let j := g_j b in
+  let p := g_p b in let j := g_j b in
   match g_kind b, ix with
   | g_all, d_ctx E ms (d_ctx Θ tm (d_sub θ fsd)) =>
       match read_fillers fsd with
       | Some fs =>
-          if phi_ok q E ms Θ tm θ fs && Nat.eqb p 0 && Nat.eqb j 0 then
+          if phi_ok ms Θ tm θ fs && Nat.eqb p 0 && Nat.eqb j 0 then
             Some {| premises := [is_ctx E; is_ctx Θ; is_sub E θ Θ;
                                  is_ctx (phi_ext fs Θ tm θ (var (len E)) (extend E star))] ++ table_premises eqbK Θ fs;
-                    arity := take q E; result := star |}
+                    arity := E; result := star |}
           else None
       | None => None
       end
@@ -166,9 +138,9 @@ Definition phi_rows (b : phi_name) (ix : Data K) : option (row K) :=
       match read_fillers fsd with
       | Some fs =>
           let m := ncomp fs Θ tm in
-          if phi_ok q E ms Θ tm θ fs && Nat.eqb p 0 && Nat.ltb j m then
-            let U := all_phi E ms Θ tm θ fsd q (ids q) in
-            let legs := upto j (fun j' => leg_phi E ms Θ tm θ fsd q j' (ids (len E))) m in
+          if phi_ok ms Θ tm θ fs && Nat.eqb p 0 && Nat.ltb j m then
+            let U := all_phi E ms Θ tm θ fsd (ids (len E)) in
+            let legs := upto j (fun j' => leg_phi E ms Θ tm θ fsd j' (ids (len E))) m in
             Some {| premises := [is_ctx E; is_tm E U star; is_ctx (phi_ext fs Θ tm θ U E)];
                     arity := E; result := subst_ty (cone_entry fs Θ tm j) (phi_sub θ U legs) |}
           else None
@@ -177,14 +149,12 @@ Definition phi_rows (b : phi_name) (ix : Data K) : option (row K) :=
   | g_lam, d_ctx P [] (d_ctx E ms (d_ctx Θ tm (d_sub θ (d_sub v (d_tm W (d_sub c fsd)))))) =>
       match read_fillers fsd with
       | Some fs =>
-          let D := instantiate P q v E in
-          let θ' := compose θ (model P q v E) in
-          let U := all_phi E ms Θ tm θ fsd q v in
-          let F := phi_ext fs Θ tm θ' W D in
-          if phi_ok q E ms Θ tm θ fs && Nat.eqb p (len P) && Nat.eqb (sub_len v) q
+          let U := all_phi E ms Θ tm θ fsd v in
+          let F := phi_ext fs Θ tm (compose θ v) W P in
+          if phi_ok ms Θ tm θ fs && Nat.eqb p (len P) && Nat.eqb (sub_len v) (len E)
              && Nat.eqb (sub_len c) (ncomp fs Θ tm) && Nat.eqb j 0 then
             Some {| premises := [is_ctx P; is_tm P U star; is_tm P W star; is_ctx F;
-                                 is_sub D (sub_of_list (sub_terms c) (ids (len D))) F];
+                                 is_sub P (sub_of_list (sub_terms c) (ids (len P))) F];
                     arity := P; result := arr star W U |}
           else None
       | None => None
@@ -192,7 +162,7 @@ Definition phi_rows (b : phi_name) (ix : Data K) : option (row K) :=
   | _, _ => None
   end.
 
-(* ---- β and Λ on cells *)
+(* ---- β and η *)
 Definition sel_cone (n : nat) : list bool := repeat false (S n) ++ repeat true n.
 Definition beta_cyl (fs : fillers) (Θ : Ctx K) : Ctx K := cylinder Θ (cone_ctx eqbK fs Θ) (sel_cone (len Θ)).
 Definition cyl_entry fs Θ k : Ty K := match lookup (beta_cyl fs Θ) k with Some T => T | None => star end.
@@ -281,9 +251,9 @@ Definition t_cyl_sub_with (plus : nat -> Tm K) : Sub K :=
   subs_of (map var (seq 0 (S n)) ++ flat_map (fun t => [t_minus t; plus t; var (3 * n + 3 + t)]) (seq 0 n)).
 Definition t_cell_with plus (t : nat) : Ty K := subst_ty (cyl_entry fs Θ (n + 3 + 3 * t)) (t_cyl_sub_with plus).
 Definition t_cell := t_cell_with (fun t => var (2 * n + 3 + t)).
-Definition t_cell2 := t_cell_with (t_minus_at (4 * n + 3)).
 Definition t_pure : bool := forallb (fun t => deep_ty (t_cell t)) (seq 0 n).
-Definition t_pure2 : bool := forallb (fun t => deep_ty (t_cell2 t)) (seq 0 n).
+(* π ∘ f, for η: f at level n+2 *)
+Definition t_eta_pure : bool := forallb (fun t => deep_tm (t_minus t)) (seq 0 n).
 End Template.
 
 Definition beta_args (θs : list (Tm K)) (W U L : Tm K) (legs cs ups : list (Tm K)) : Sub K :=
@@ -296,30 +266,26 @@ Fixpoint beta_ext_from (cellty : nat -> Ty K) n (args : list (Tm K) -> Sub K) (D
       beta_ext_from cellty n args (extend D (subst_ty (cellty t) (args ups))) (S t) fuel'
   end.
 Definition beta_ext fs Θ qs args D m := beta_ext_from (t_cell fs Θ qs) (len Θ) args D 0 m.
-Definition cell_ext fs Θ qs args D := beta_ext_from (t_cell2 fs Θ qs) (len Θ) args D 0 (len Θ).
-Definition lam_cell_args (θs : list (Tm K)) (W U f g : Tm K) (legs ups : list (Tm K)) : Sub K :=
-  subs_of (θs ++ [W; U; f] ++ legs ++ repeat W (length legs) ++ ups ++ [g]).
+Definition eta_args (θs : list (Tm K)) (W U f : Tm K) (legs : list (Tm K)) : Sub K := subs_of (θs ++ [W; U; f] ++ legs).
 
 Definition cell_rows_phi (b : phi_name) (ix : Data K) : option (row K) :=
-  let q := g_q b in let p := g_p b in let j := g_j b in
+  let p := g_p b in let j := g_j b in
   match g_kind b, ix with
-  | g_lam_cell, d_sub qsd (d_ctx P [] (d_ctx E ms (d_ctx Θ [] (d_sub θ (d_sub v (d_tm W (d_tm f (d_tm g (d_sub a fsd))))))))) =>
+  | g_eta, d_sub qsd (d_ctx P [] (d_ctx E ms (d_ctx Θ [] (d_sub θ (d_sub v (d_tm W (d_tm f fsd))))))) =>
       match read_fillers fsd with
       | Some fs =>
           let qs := sub_terms qsd in
           let n := len Θ in
-          let D := instantiate P q v E in
-          let md := model P q v E in
-          let U := all_phi E ms Θ [] θ fsd q v in
-          let legs := upto n (fun t => leg_phi E ms Θ [] θ fsd q t md) n in
-          let args := lam_cell_args (sub_terms (compose θ md)) W U f g legs in
-          if phi_ok q E ms Θ [] θ fs && hi_ok fs Θ qs && deep_sub qsd && t_pure2 fs Θ qs && Nat.eqb p (len P)
-             && Nat.eqb (sub_len v) q && Nat.eqb (sub_len a) n && Nat.eqb j n then
-            Some {| premises := [is_ctx P; is_tm P U star; is_tm P W star;
-                                 is_tm P f (arr star W U); is_tm P g (arr star W U)]
-                                ++ pc_premise fs Θ qs ++
-                                [is_sub D (sub_of_list (sub_terms a) (ids (len D))) (cell_ext fs Θ qs args D)];
-                    arity := P; result := arr (arr star W U) f g |}
+          let U := all_phi E ms Θ [] θ fsd v in
+          let legs := upto n (fun t => leg_phi E ms Θ [] θ fsd t v) n in
+          let args := eta_args (sub_terms (compose θ v)) W U f legs in
+          let c := subs_of (map (fun t => subst_tm (t_minus fs Θ qs t) args) (seq 0 n)) in
+          let L := former (phi (mk_phi g_lam p 0)) (lam_ix P E ms Θ [] θ v W c fsd) (ids p) in
+          if phi_ok ms Θ [] θ fs && hi_ok fs Θ qs && deep_sub qsd && t_eta_pure fs Θ qs && Nat.eqb p (len P)
+             && Nat.eqb (sub_len v) (len E) && Nat.eqb (ncomp fs Θ []) n && Nat.eqb j 0 then
+            Some {| premises := [is_ctx P; is_tm P f (arr star W U)] ++ pc_premise fs Θ qs ++
+                                [is_tm P L (arr star W U)];
+                    arity := P; result := eqv (arr star W U) L f |}
           else None
       | None => None
       end
@@ -327,20 +293,18 @@ Definition cell_rows_phi (b : phi_name) (ix : Data K) : option (row K) :=
       match read_fillers fsd with
       | Some fs =>
           let qs := sub_terms qsd in
-          let ixL := d_ctx P [] (d_ctx E ms (d_ctx Θ tm (d_sub θ (d_sub v (d_tm W (d_sub c fsd)))))) in
+          let ixL := lam_ix P E ms Θ tm θ v W c fsd in
           let n := len Θ in
-          let D := instantiate P q v E in
-          let md := model P q v E in
-          let U := all_phi E ms Θ tm θ fsd q v in
-          let L := former (phi (mk_phi g_lam p q 0)) ixL (ids p) in
-          let legs := upto (S j) (fun t => leg_phi E ms Θ tm θ fsd q t md) n in
-          let args := beta_args (sub_terms (compose θ md)) W U L legs (firstn n (sub_terms c)) in
-          let βs := upto j (fun t => former (phi (mk_phi g_beta p q t)) ix (ids (len D))) n in
-          if phi_ok q E ms Θ tm θ fs && hi_ok fs Θ qs && deep_sub qsd && t_pure fs Θ qs && Nat.ltb j n
-             && Nat.eqb p (len P) && Nat.eqb (sub_len v) q && Nat.eqb (sub_len c) (ncomp fs Θ tm) then
+          let U := all_phi E ms Θ tm θ fsd v in
+          let L := former (phi (mk_phi g_lam p 0)) ixL (ids p) in
+          let legs := upto (S j) (fun t => leg_phi E ms Θ tm θ fsd t v) n in
+          let args := beta_args (sub_terms (compose θ v)) W U L legs (firstn n (sub_terms c)) in
+          let βs := upto j (fun t => former (phi (mk_phi g_beta p t)) ix (ids (len P))) n in
+          if phi_ok ms Θ tm θ fs && hi_ok fs Θ qs && deep_sub qsd && t_pure fs Θ qs && Nat.ltb j n
+             && Nat.eqb p (len P) && Nat.eqb (sub_len v) (len E) && Nat.eqb (sub_len c) (ncomp fs Θ tm) then
             Some {| premises := [is_ctx P; is_tm P L (arr star W U)] ++ pc_premise fs Θ qs ++
-                                [is_ctx (beta_ext fs Θ qs args D (S j))];
-                    arity := D; result := subst_ty (t_cell fs Θ qs j) (args βs) |}
+                                [is_ctx (beta_ext fs Θ qs args P (S j))];
+                    arity := P; result := subst_ty (t_cell fs Θ qs j) (args βs) |}
           else None
       | None => None
       end
@@ -348,5 +312,5 @@ Definition cell_rows_phi (b : phi_name) (ix : Data K) : option (row K) :=
   end.
 
 (* ⊤, the limit of the empty diagram over the empty declaration *)
-Definition top_tm : Tm K := all_phi empty [] empty [] sub_empty d_nil 0 sub_empty.
+Definition top_tm : Tm K := all_phi empty [] empty [] sub_empty d_nil sub_empty.
 End BrepPhi.

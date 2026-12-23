@@ -34,8 +34,8 @@ Definition Cx := ctx [star].
 Definition arrowΘ := ctx [star; star; obs 0 1].
 Definition idx : Tm name := coh (ctx [star]) (obs 0 0) (subs [var 0]).
 Definition θ1 := subs [var 0; var 0; idx].
-Definition C1 := all_phi np Cx [] arrowΘ [] θ1 d_nil 1 (subs [var 0]).
-Definition leg1 j := leg_phi np Cx [] arrowΘ [] θ1 d_nil 1 j (subs [var 0]).
+Definition C1 := all_phi np Cx [] arrowΘ [] θ1 d_nil (subs [var 0]).
+Definition leg1 j := leg_phi np Cx [] arrowΘ [] θ1 d_nil j (subs [var 0]).
 Example cotensor_formed : accepts Cx C1 star = true.
 Proof. vm_compute. reflexivity. Qed.
 Example ends_typed : (accepts Cx (leg1 0) (arr star C1 (var 0)), accepts Cx (leg1 1) (arr star C1 (var 0))) = (true, true).
@@ -52,7 +52,7 @@ Definition wh00 (a b : Tm name) := whisker 0 0 (obs 0 0) a (obs 0 0) b.
 Definition lunit : Tm name := coh (ctx [star]) (arr (obs 0 0) idx (wh00 idx idx)) (subs [var 0]).
 Definition lam_ix c : Data name :=
   d_ctx Cx [] (d_ctx Cx [] (d_ctx arrowΘ [] (d_sub θ1 (d_sub (subs [var 0]) (d_tm (var 0) (d_sub c d_nil)))))).
-Definition d1 c := former (np (mk_phi g_lam 1 1 0)) (lam_ix c) (subs [var 0]).
+Definition d1 c := former (np (mk_phi g_lam 1 0)) (lam_ix c) (subs [var 0]).
 Example degenerate_typed : accepts Cx (d1 (subs [idx; idx; lunit])) (arr star (var 0) C1) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* refused: a cone with a component missing, and one whose cell has the wrong type *)
@@ -66,15 +66,15 @@ Proof. vm_compute. reflexivity. Qed.
    context has e_f : p_y ≡ p_x ∗₀ id and d_f : |e_f| ≡ u. The legs 3 and 4 are
    these ≡-cells. This is the object of invertible arrows of C. *)
 Definition finv : labels := [(2, inv)].
-Definition C1i := all_phi np Cx [] arrowΘ finv θ1 d_nil 1 (subs [var 0]).
-Definition leg1i j := leg_phi np Cx [] arrowΘ finv θ1 d_nil 1 j (subs [var 0]).
+Definition C1i := all_phi np Cx [] arrowΘ finv θ1 d_nil (subs [var 0]).
+Definition leg1i j := leg_phi np Cx [] arrowΘ finv θ1 d_nil j (subs [var 0]).
 Definition is_eqv (o : option (Ty name)) := match o with Some (eqv _ _ _) => true | _ => false end.
 Example labelled_formed : accepts Cx C1i star = true.
 Proof. vm_compute. reflexivity. Qed.
 Example labelled_legs : (is_eqv (typed Cx (leg1i 3)), is_eqv (typed Cx (leg1i 4)), typed Cx (leg1i 5)) = (true, true, None).
 Proof. vm_compute. reflexivity. Qed.
 (* refused labels: inv on an object, a label other than inv, a label twice *)
-Definition all_with tm := all_phi np Cx [] arrowΘ tm θ1 d_nil 1 (subs [var 0]).
+Definition all_with tm := all_phi np Cx [] arrowΘ tm θ1 d_nil (subs [var 0]).
 Example bad_labels :
   (accepts Cx (all_with [(0, inv)]) star, accepts Cx (all_with [(2, ps)]) star,
    accepts Cx (all_with [(2, inv); (2, inv)]) star) = (false, false, false).
@@ -84,7 +84,7 @@ Proof. vm_compute. reflexivity. Qed.
    coherence in the coherence case, so (path) with the witness coh gives it. *)
 Definition lam_ix_i c : Data name :=
   d_ctx Cx [] (d_ctx Cx [] (d_ctx arrowΘ finv (d_sub θ1 (d_sub (subs [var 0]) (d_tm (var 0) (d_sub c d_nil)))))).
-Definition d1i c := former (np (mk_phi g_lam 1 1 0)) (lam_ix_i c) (subs [var 0]).
+Definition d1i c := former (np (mk_phi g_lam 1 0)) (lam_ix_i c) (subs [var 0]).
 Definition lunit_ty : Ty name := arr (obs 0 0) idx (wh00 idx idx).
 Definition e_lunit := coh_path nc (ctx [star]) lunit_ty (subs [var 0]).
 Definition d_lunit := coh_path_co nc (ctx [star]) lunit_ty (subs [var 0]).
@@ -99,7 +99,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* ---- β: the cell of cones π ∘ Λc ⇛ c, one component per entry of Θ. At
    the degenerate arrow, ζ := β₀ : d ∗₀ r ⇒ 1_C (notes/grpd-k-cotensor.md). *)
 Definition c1 := subs [idx; idx; lunit].
-Definition beta1 j := former (np (mk_phi g_beta 1 1 j)) (d_sub sub_empty (lam_ix c1)) (subs [var 0]).
+Definition beta1 j := former (np (mk_phi g_beta 1 j)) (d_sub sub_empty (lam_ix c1)) (subs [var 0]).
 Example zeta_typed :
   accepts Cx (beta1 0) (arr (obs 0 0) (whisker 0 0 (arr star (var 0) C1) (d1 c1) (arr star C1 (var 0)) (leg1 0)) idx) = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -107,40 +107,47 @@ Example beta_dims : map (fun j => option_map (@dim name) (typed Cx (beta1 j))) [
 Proof. vm_compute. reflexivity. Qed.
 (* refused: a correction where none is due *)
 Example beta_no_correction :
-  typed Cx (former (np (mk_phi g_beta 1 1 0)) (d_sub (subs [idx]) (lam_ix c1)) (subs [var 0])) = None.
+  typed Cx (former (np (mk_phi g_beta 1 0)) (d_sub (subs [idx]) (lam_ix c1)) (subs [var 0])) = None.
 Proof. vm_compute. reflexivity. Qed.
 (* β at the labelled limit: the same cells, from the cone with its Inv data *)
-Definition beta1i j := former (np (mk_phi g_beta 1 1 j))
+Definition beta1i j := former (np (mk_phi g_beta 1 j))
   (d_sub sub_empty (lam_ix_i (subs [idx; idx; lunit; e_lunit; d_lunit]))) (subs [var 0]).
 Example labelled_beta : map (fun j => option_map (@dim name) (typed Cx (beta1i j))) [0; 1; 2] = [Some 2; Some 2; Some 3].
 Proof. vm_compute. reflexivity. Qed.
 
-(* ---- Λ on cells: from a cell of cones α : f ; π ⇛ g ; π, a cell Λα : f ⇒ g.
-   Over P = (C, f, g : C → C₁C) and the cells of a cell of cones (generic), with
-   At the product A × B, with f = g = ⟨f, g⟩ and α the identity cells. *)
+(* ---- Products, and η : Λ(π ∘ f) ≡ f, uniqueness of the maps into a limit.
+   Over P = (A, B, W, f : W → A × B): Λ(f ∗₀ π₀, f ∗₀ π₁) ≡ f. *)
 Definition AB := ctx [star; star].
 Definition two := ctx [star; star].
-Definition prod a b := all_phi np AB [] two [] (subs [var 0; var 1]) d_nil 2 (subs [a; b]).
+Definition prod a b := all_phi np AB [] two [] (subs [var 0; var 1]) d_nil (subs [a; b]).
 Definition PW := ctx [star; star; star; obs 2 0; obs 2 1].
-Definition lam_gen P E Θ θ q v W c := former (np (mk_phi g_lam (len P) q 0))
+Definition lam_gen P E Θ θ v W c := former (np (mk_phi g_lam (len P) 0))
   (d_ctx P [] (d_ctx E [] (d_ctx Θ [] (d_sub θ (d_sub v (d_tm W (d_sub c d_nil))))))) (ids (len P)).
-Definition pairing := lam_gen PW AB two (subs [var 0; var 1]) 2 (subs [var 0; var 1]) (var 2) (subs [var 3; var 4]).
+Definition pairing := lam_gen PW AB two (subs [var 0; var 1]) (subs [var 0; var 1]) (var 2) (subs [var 3; var 4]).
 Definition prodU := prod (var 0) (var 1).
 Example pairing_typed : accepts PW pairing (arr star (var 2) prodU) = true.
 Proof. vm_compute. reflexivity. Qed.
-Definition legP j := leg_phi np AB [] two [] (subs [var 0; var 1]) d_nil 2 j (model PW 2 (subs [var 0; var 1]) AB).
-Definition idcell (X Y u : Tm name) := coh (ctx [star; star; obs 0 1]) (arr (obs 0 1) (var 2) (var 2)) (subs [X; Y; u]).
-Definition pfst := whisker 0 0 (arr star (var 2) prodU) pairing (arr star prodU (var 0)) (legP 0).
-Definition psnd := whisker 0 0 (arr star (var 2) prodU) pairing (arr star prodU (var 1)) (legP 1).
-Definition lamc a := former (np (mk_phi g_lam_cell 5 2 2))
-  (d_sub sub_empty (d_ctx PW [] (d_ctx AB [] (d_ctx two [] (d_sub (subs [var 0; var 1]) (d_sub (subs [var 0; var 1])
-    (d_tm (var 2) (d_tm pairing (d_tm pairing (d_sub a d_nil)))))))))) (ids 5).
-Example lam_cell_typed :
-  accepts PW (lamc (subs [idcell (var 2) (var 0) pfst; idcell (var 2) (var 1) psnd])) (arr (arr star (var 2) prodU) pairing pairing) = true.
+Definition eta_gen P E Θ tm θ v W f qs := former (np (mk_phi g_eta (len P) 0))
+  (d_sub qs (d_ctx P [] (d_ctx E [] (d_ctx Θ tm (d_sub θ (d_sub v (d_tm W (d_tm f d_nil)))))))) (ids (len P)).
+Definition Pf := ctx [star; star; star; arr star (var 2) prodU].
+Definition eta_prod := eta_gen Pf AB two [] (subs [var 0; var 1]) (subs [var 0; var 1]) (var 2) (var 3) sub_empty.
+Definition legP j := leg_phi np AB [] two [] (subs [var 0; var 1]) d_nil j (subs [var 0; var 1]).
+Definition pi_f j := whisker 0 0 (arr star (var 2) prodU) (var 3) (arr star prodU (var j)) (legP j).
+Example eta_prod_typed :
+  accepts Pf eta_prod (eqv (arr star (var 2) prodU)
+    (lam_gen Pf AB two (subs [var 0; var 1]) (subs [var 0; var 1]) (var 2) (subs [pi_f 0; pi_f 1])) (var 3)) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* refused: the components in the wrong order are not a cell of cones *)
-Example lam_cell_swapped :
-  typed PW (lamc (subs [idcell (var 2) (var 1) psnd; idcell (var 2) (var 0) pfst])) = None.
+(* η at C₁C, whose cone has a cell: over (C, W, f : W → C₁C) *)
+Definition Pc := ctx [star; star; arr star (var 1) C1].
+Definition eta_c1 tm := eta_gen Pc Cx arrowΘ tm θ1 (subs [var 0]) (var 1) (var 2) sub_empty.
+Example eta_c1_typed : is_eqv (typed Pc (eta_c1 [])) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* refused: labels on Θ; f into another object; a correction where none is due *)
+Example eta_refused :
+  (typed Pc (eta_c1 finv),
+   typed Pf (eta_gen Pf AB two [] (subs [var 0; var 1]) (subs [var 1; var 0]) (var 2) (var 3) sub_empty),
+   typed Pf (eta_gen Pf AB two [] (subs [var 0; var 1]) (subs [var 0; var 1]) (var 2) (var 3) (subs [var 0])))
+  = (None, None, None).
 Proof. vm_compute. reflexivity. Qed.
 
 (* ---- C₂C: the object of 2-cells of C, the limit of 1_{1_C} over the 2-cell
@@ -148,11 +155,11 @@ Proof. vm_compute. reflexivity. Qed.
 Definition cellΘ := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3)].
 Definition id1 : Tm name := coh (ctx [star; star; obs 0 1]) (arr (obs 0 1) (var 2) (var 2)) (subs [var 0; var 0; idx]).
 Definition θ2 := subs [var 0; var 0; idx; idx; id1].
-Definition C2 := all_phi np Cx [] cellΘ [] θ2 d_nil 1 (subs [var 0]).
+Definition C2 := all_phi np Cx [] cellΘ [] θ2 d_nil (subs [var 0]).
 Example cotensor2_formed : accepts Cx C2 star = true.
 Proof. vm_compute. reflexivity. Qed.
 Example cotensor2_legs :
-  map (fun j => option_map (@dim name) (typed Cx (leg_phi np Cx [] cellΘ [] θ2 d_nil 1 j (subs [var 0])))) [0; 1; 2; 3; 4; 5] =
+  map (fun j => option_map (@dim name) (typed Cx (leg_phi np Cx [] cellΘ [] θ2 d_nil j (subs [var 0])))) [0; 1; 2; 3; 4; 5] =
   [Some 1; Some 1; Some 2; Some 2; Some 3; None].
 Proof. vm_compute. reflexivity. Qed.
 
@@ -196,11 +203,11 @@ Definition κ2 := subst_tm pα2 (subs [var 0; C1; leg1 0; leg1 1; leg1 2]).
 Definition cone2 := subs [leg1 0; leg1 1; leg1 2; leg1 2; κ2].
 Definition lam2_ix c : Data name :=
   d_ctx Cx [] (d_ctx Cx [] (d_ctx cellΘ [] (d_sub θ2 (d_sub (subs [var 0]) (d_tm C1 (d_sub c d_nil)))))).
-Definition d2 := former (np (mk_phi g_lam 1 1 0)) (lam2_ix cone2) (subs [var 0]).
+Definition d2 := former (np (mk_phi g_lam 1 0)) (lam2_ix cone2) (subs [var 0]).
 Example degenerate2_typed : accepts Cx d2 (arr star C1 C2) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* refused: 1_{u₁}-shaped data in place of κ (the wrong type) *)
-Example degenerate2_refused : typed Cx (former (np (mk_phi g_lam 1 1 0)) (lam2_ix (subs [leg1 0; leg1 1; leg1 2; leg1 2; leg1 2])) (subs [var 0])) = None.
+Example degenerate2_refused : typed Cx (former (np (mk_phi g_lam 1 0)) (lam2_ix (subs [leg1 0; leg1 1; leg1 2; leg1 2; leg1 2])) (subs [var 0])) = None.
 Proof. vm_compute. reflexivity. Qed.
 
 (* ⊤ *)

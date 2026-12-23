@@ -19,6 +19,7 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.ContractDualSide Core.ContractDuality.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Registry Core.Kernel Core.ShapeNatural Core.ProductsNatural Core.Cells Core.CellsTyped Core.ContractInduction Core.ContractInverse Core.CarrierDataRows Core.MultimapNatural.
+From CaTTExp Require Core.ConeListsNatural.
 Import ListNotations.
 
 (* Over E = E₀ ++ D, where no entry of D is a carrier or an operation from a variable, the
@@ -170,7 +171,7 @@ Lemma k_rowsT defs (apart : separate KT defs) ix : term_rows H (with_definitions
 Proof. destruct (Kernel.some_row eq_name eq_sound) as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here). Qed.
 Lemma k_extra_fixed defs (apart : separate KT defs) k ix r s : in_patterns k = true -> term_rows H (with_definitions KT defs) k ix = Some r -> sub_len s = len (arity r) ->
   map_tm (unfold KT defs) (former k ix s) = former k ix (map_sub (unfold KT defs) s).
-Proof. intros e here length. destruct k as [c'|n| | | | |]; try discriminate e. exact (mm_image KT multimap (fun _ _ => eq_refl) defs apart n ix r s here length). Qed.
+Proof. intros e here length. destruct k as [c'|n| | | | | |]; try discriminate e. exact (mm_image KT multimap (fun _ _ => eq_refl) defs apart n ix r s here length). Qed.
 
 Theorem structure_natural_plain b : forall defs, separate KT defs -> forall ix r, shows_data ix = false ->
   kernel_rows eq_name (structure b) ix = Some r -> ok_all H (with_definitions KT defs) (given r) ->
@@ -783,7 +784,7 @@ End Natural.
 Section Whole.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Theorem kernel_is_natural : natural (kernel eq_name eq_sound).
-Proof. apply kernel_natural; [exact eq_refl_|intros b; exact (structures_natural eq_name eq_sound eq_refl_ b)|intros b; exact (shape_natural eq_name eq_sound eq_refl_ b)|intros p; exact (product_natural eq_name eq_sound eq_refl_ p)]. Qed.
+Proof. apply kernel_natural; [exact eq_refl_|intros b; exact (structures_natural eq_name eq_sound eq_refl_ b)|intros b; exact (shape_natural eq_name eq_sound eq_refl_ b)|intros p; exact (product_natural eq_name eq_sound eq_refl_ p)|intros b; exact (ConeListsNatural.cone_natural eq_name eq_sound eq_refl_ b)]. Qed.
 Definition is_kernel_head (k : head N) : bool := match k with defined _ => false | _ => true end.
 Lemma only_kernel_heads k ix : is_kernel_head k = false -> term_rows (head N) (kernel eq_name eq_sound) k ix = None.
 Proof. now destruct k. Qed.

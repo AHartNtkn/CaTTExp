@@ -223,6 +223,7 @@ Core/ShapeInputs.v
 Core/Arrow.v
 Core/ConeLists.v
 Core/ConeListsExamples.v
+Core/ConeListsKernelExamples.v
 Core/Mix.v
 Core/MixExamples.v
 Core/MultimapStructures.v
@@ -284,6 +285,7 @@ Core/StructuresGrpd.v
 Core/Kernel.v
 Core/ShapeNatural.v
 Core/ProductsNatural.v
+Core/ConeListsNatural.v
 Core/KernelCells.v
 Core/KernelContraction.v
 Core/KernelComposites.v

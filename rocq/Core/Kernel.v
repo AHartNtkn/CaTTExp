@@ -12,7 +12,8 @@
    or the planar condition (PlanarTree.v); the list former and planar
    substitution (Multimap.v); Structures.v; (shape) with inputs beside the shape
    (ShapeInputs.v; its rows are natural in ShapeNatural.v); (prod) at n = 0, (A1)
-   (Products.v; natural in ProductsNatural.v); descent (Desc.v); and definitions. Not yet: (img) and (cells)
+   (Products.v; natural in ProductsNatural.v); cones of operations on a list
+   (ConeLists.v; natural in ConeListsNatural.v); descent (Desc.v); and definitions. Not yet: (img) and (cells)
    (ImgCells.v), (tensor). The limits of BrepPhi.v and Cones.v are an
    older form and will not join (notes/port-scope.md N20 to N25).
 
@@ -32,9 +33,10 @@
    adds a type: the types are ⋆, → and ≡. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.ContractDeep Core.Multimap Core.MultimapNatural Core.PlanarTree Core.Structures Core.CarrierData Core.StructuresGrpd Core.Telescope Core.FibData Core.Desc Core.ShapeInputs Core.Products.
+From CaTTExp Require Core.ConeLists.
 Import ListNotations.
 
-Inductive head {N : Type} := rule (c : coh_name) | multimap (m : mm_name) | structure (b : st_name) | descent (d : desc_name) | shape (b : sh_name) | product (p : prod_name) | defined (n : N).
+Inductive head {N : Type} := rule (c : coh_name) | multimap (m : mm_name) | structure (b : st_name) | descent (d : desc_name) | shape (b : sh_name) | product (p : prod_name) | cone_list (b : ConeLists.cl_name) | defined (n : N).
 Arguments head : clear implicits.
 
 Section Kernel.
@@ -46,12 +48,13 @@ Definition same_head (a b : head N) : bool := match a, b with
   | descent c, descent d => desc_eqb c d
   | shape c, shape d => sh_eqb c d
   | product c, product d => prod_eqb c d
+  | cone_list c, cone_list d => ConeLists.cl_eqb c d
   | defined n, defined l => eq_name n l
   | _, _ => false end.
 Lemma same_head_sound a b : same_head a b = true -> a = b.
-Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound, mm_eqb_sound, st_eqb_sound, desc_eqb_sound, sh_eqb_sound, prod_eqb_sound. Qed.
+Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound, mm_eqb_sound, st_eqb_sound, desc_eqb_sound, sh_eqb_sound, prod_eqb_sound, ConeLists.cl_eqb_sound. Qed.
 Lemma same_head_refl a : same_head a a = true.
-Proof. destruct a as [c|m|b|d|b|p|n]; cbn; [now destruct c as [|[]|[]]|destruct m; cbn; now rewrite ?Nat.eqb_refl| | |apply sh_eqb_refl|destruct p; apply Nat.eqb_refl|apply eq_refl_]; [destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl|destruct d as [[] i]; unfold desc_eqb; cbn; apply Nat.eqb_refl]. Qed.
+Proof. destruct a as [c|m|b|d|b|p|b|n]; cbn; [now destruct c as [|[]|[]]|destruct m; cbn; now rewrite ?Nat.eqb_refl| | |apply sh_eqb_refl|destruct p; apply Nat.eqb_refl|apply ConeLists.cl_eqb_refl|apply eq_refl_]; [destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl|destruct d as [[] i]; unfold desc_eqb; cbn; apply Nat.eqb_refl]. Qed.
 (* The coherence rule reads the multimap heads through [as_multimap]: they may
    occur in its patterns, and a pattern may meet the planar condition in place of
    the globular one (PlanarTree.v). *)
@@ -65,6 +68,7 @@ Definition kernel_rows (k : head N) (ix : Data (head N)) : option (row (head N))
   | descent d => desc_rows structure rule descent d ix
   | shape b => sh_rows structure multimap rule shape b ix
   | product p => prod_rows product structure rule multimap p ix
+  | cone_list b => ConeLists.cl_rows multimap as_multimap rule cone_list b ix
   | defined _ => None end.
 Definition kernel : table (head N) := {|
   term_rows := kernel_rows; same_name := same_head; same_name_sound := same_head_sound;
@@ -90,7 +94,7 @@ Proof.
   - intros c' ix0 ix' r' here. exact (separate_itself kernel defs (rule c') ix0 ix' r' apart here).
   - intros k ix0 iy n t. now apply unfold_solid_image.
   - intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
-  - intros k ix' r' s e here length. destruct k as [c'|n| | | | |]; try discriminate e. exact (mm_image kernel multimap (fun _ _ => eq_refl) defs apart n ix' r' s here length).
+  - intros k ix' r' s e here length. destruct k as [c'|n| | | | | |]; try discriminate e. exact (mm_image kernel multimap (fun _ _ => eq_refl) defs apart n ix' r' s here length).
   - exact found.
   - exact all.
 Qed.
@@ -104,10 +108,11 @@ Proof.
   intros defs apart ix r found _. exact (desc_natural structure rule descent kernel (fun _ => eq_refl) defs d ix r f w apart found).
 Qed.
 Theorem kernel_natural (structures : forall b, family_natural (structure b)) 
-  (shapes : forall b, family_natural (shape b)) (products : forall p, family_natural (product p)) : natural kernel.
+  (shapes : forall b, family_natural (shape b)) (products : forall p, family_natural (product p))
+  (cones : forall b, family_natural (cone_list b)) : natural kernel.
 Proof.
   constructor.
-  - intros defs apart [c|m|b|d|b|p|n] ix r found all; [now apply rule_natural|now apply multimap_natural|now apply structures|now apply descent_natural|now apply shapes|now apply products|discriminate].
+  - intros defs apart [c|m|b|d|b|p|b|n] ix r found all; [now apply rule_natural|now apply multimap_natural|now apply structures|now apply descent_natural|now apply shapes|now apply products|now apply cones|discriminate].
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty A a), (tm t b), (tm u d).

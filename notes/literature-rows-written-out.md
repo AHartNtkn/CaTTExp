@@ -7,7 +7,7 @@
 | Result | Where | New rule |
 |---|---|---|
 | The free ω-equivalence E is a first structure with **finitely many** entries, and no family over ℕ | §1 | none |
-| A cell extends to a map from E if and only if it lies in a system of cells with left and right inverses. So E represents the coinductive notion | §1, Theorems 1 and 2 | none |
+| A cell extends to a map from E if and only if it lies in a system of cells with left and right inverses. So E represents the coinductive notion. Composites of ω-equivalences are ω-equivalences | §1, Theorems 1 and 2, Proposition 3a | none |
 | A first entry with a coinductive target can be unfolded when the target is represented by a fixed object. This covers streams, trees with fixed branching, and ω-equivalences | §2 | none |
 | Lax functors from any category A to 2-categories are the maps out of one object, with monads and enriched categories as cases. Normalised ones into n-categories: a plan | §3 | none |
 | An object from a groupoid of objects and sets of arrows | §4 | none |
@@ -62,7 +62,16 @@ This is a proof for all n at once, by Theorem 1 of `recursive-families-and-seque
 
 **E is not a point, and should not be.** If E → ⊤ were an equivalence, d would be |c| for a cell c of type ≡, and so every ω-equivalence would be one. That is false in the reference model (spec ch. 3, §3.2). "The walking ω-equivalence is contractible" (D24) is true for strict ω-categories up to ω-equivalence. Here it says only that E is contractible as seen by ω-equivalences: that a, and the constant map at a, are joined to 1_E by them. I have not proved that.
 
-**Closure under composites (D22).** To show that composites of ω-equivalences are ω-equivalences, one gives a system that contains them. The composite of d and d′ has the left inverse (g′ then g), and its witness is a composite of whiskerings of the witnesses of d′ and d. So the system has to be closed under composites and whiskering. *Not written:* it is a first structure P on the cells named by E, with these operations.
+**Closure (D22).**
+
+> **Proposition 3a.** (1) Every |c|, for c of type ≡, is an ω-equivalence. (2) Maps Y → Z send ω-equivalences to ω-equivalences, and so do whiskerings by fixed cells. (3) The composite of two ω-equivalences is one.
+
+*Proof.*
+1. Contract c. The identity of x is the map E → ⊤ → Y.
+2. Compose with E → Y. Whiskering by fixed cells is a map between homs of Y.
+3. Let P_n be the groupoid of composable pairs (φ, φ′) of maps from E to n-fold homs of Y, that is of maps out of two copies of E glued at b and a′. We make P a system, where the cell named by (φ, φ′) is the composite (d then d′). Its inverses are (g′ then g) and (h′ then h). The left witness has to go from (d then d′ then g′ then g) to 1. By 2, whiskering the map λ′ of φ′ with d and g gives a map from E whose arrow goes from (d then d′ then g′ then g) to (d then g). The map λ of φ has an arrow from (d then g) to 1. The ends are moved along associativity and unit cells, which have type ≡. So this is again a composable pair, one dimension up. Call it l(φ, φ′), and define r in the same way with h, h′, ρ, ρ′. The witness is the composite that l(φ, φ′) names, as the definition of a system asks. By Theorem 2 every composite extends to a map from E. ∎
+
+The point is that whiskerings do not have to be put into the system, because they are maps. *Not written:* that the inverses g and h are ω-equivalences too, and two out of three.
 
 ## 2. Which coinductive targets unfold
 
@@ -185,7 +194,7 @@ For k ≥ 3 the argument stops, since ⊗ and × no longer have the same maps in
 
 | Item | Owner |
 |---|---|
-| A reader for §§1 to 6, first §1 (Theorem 2 with Lemma 3), Theorem 5, Theorem 10 and §6 | "Review the conservativity reduction proof" |
-| Composites of ω-equivalences by a system (end of §1); in what sense E is contractible (D24) | "List wanted results from the literature" |
+| A reader for §§1 to 6, first §1 (Theorem 2 with Lemma 3, Proposition 3a), Theorem 5, Theorem 10 and §6 | "Review the conservativity reduction proof" |
+| Inverses of ω-equivalences and two out of three (end of §1); in what sense E is contractible (D24) | "List wanted results from the literature" |
 | The normalised classifier for n ≥ 3, and the orientals as a family over ℕ (§3, D21) | "List wanted results from the literature" |
 | Functors out of the category of Theorem 6, for general K | "List wanted results from the literature" |

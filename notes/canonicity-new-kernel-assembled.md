@@ -500,6 +500,10 @@ The proof in §2.3 ("Why (nat-β) is needed") works in the **coslice** under σ.
 - A second reading can no longer change nat_c(h) for a map c, since E_τ is a loop on a loop. It changes nat_θ(h) for θ a cell of dimension n − 1 between maps: whisker the (n−1)-cell nat_θ(h) with E_τ.
 - (nat-β) "one level up for cells" excludes this only if it is applied at dimension n − 1. So **(nat) and (nat-β) must be stated at every dimension of c**, and the proof of §10.2 runs at each dimension.
 - Write-in: "one level up for cells" → "at cells of every dimension, each relative to its ends". With that reading, no stray loop is left.
+- *Clarification (2026-12-23, after F1 of `kernel-combination-attack.md`).* "Every dimension" is about **the term c**: c may be a map, or a cell of any dimension and of either type (≡ or directed) between terms. **h stays a morphism of structures.** So the requirement is: (nat) and (nat-β) for terms c of every dimension along morphisms h, plus cells of type ≡ between morphisms of every dimension, which contraction handles.
+  - For a directed cell θ : c ⇒ c′ between terms, nat_θ(h) compares θ[σ] ; T(h) with S(h) ; θ[τ]. Both are whiskerings of θ by maps, so no S(k) is formed and F1 does not arise.
+  - **Directed cells k between morphisms are not needed anywhere in §10.** The stray loops (E and its higher analogues) have type ≡, and the determination lemma (§10.2) applies (nat) only along the morphism g of Σ_σ. So it is enough to state (nat) at directed k only where S and T act on them (every A to the left of X), as F1's repair (b) says.
+  - F2 of the same note is answered by §10.2. In Σ_σ the source of δ is S(A), with A in the context, so S acts on g as the identity, and no restriction along S([σ]) occurs.
 
 **Last structures.** Σ = (X, hd : X → A, tl : X → X, E : 1_X ≡ 1_X).
 - Its last structure exists: the entry E is a map X ⊗ ⟦D¹⟧ → X, whose source is linear.

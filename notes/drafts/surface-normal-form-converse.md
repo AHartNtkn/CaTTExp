@@ -1,6 +1,6 @@
 # Words that are ≈ have one normal form
 
-Status: argued in full on paper and read once (`reviews/surface-normal-form-converse-check-2026-12-23.md`), and proved in Rocq over the kernel's table with definitions, assuming (V) below (`kernel_surface_words` in `rocq/Core/KernelFaithful.v`; §8 says where the two differ). With `kernel_read_equal` it says that comparing normal forms decides ≈ between typed words of one sort, in a context in which the ends of each variable are, up to ≈, typed words over the variables (`kernel_words_iff`; `rocq/Core/KernelWordsExample.v` meets all its hypotheses for x and c, d : x ≡ x). The theorem below, from ≈ to normal forms, needs neither condition. So a refusal by comparing normal forms is then right as well.
+Status: argued in full on paper and read once (`reviews/surface-normal-form-converse-check-2026-12-23.md`), and proved in Rocq over the kernel's table with definitions, with (V) below proved for the equality of V_∞ (`kernel_surface_words`, `free_respects` and `kernel_words_free` in `rocq/Core/KernelFaithful.v`; §8 says where the two differ). With `kernel_read_equal` it says that comparing normal forms decides ≈ between typed words of one sort, in a context in which the ends of each variable are, up to ≈, typed words over the variables (`kernel_words_iff`; `rocq/Core/KernelWordsExample.v` meets all its hypotheses for x and c, d : x ≡ x). The theorem below, from ≈ to normal forms, needs neither condition. So a refusal by comparing normal forms is then right as well.
 
 > **Theorem.** Let Γ be a context of T_≈, and v, w words over Γ (`word` in `Core/SortedWords.v`). If v ≈ w in T_≈, then v and w have the same normal form.
 
@@ -161,6 +161,7 @@ The faces of the variables of Γ need not be words. The other direction, `read_e
 | `Core/SurfaceSound.v` | §5: (S_n) and (T_n) for any clauses that keep the value |
 | `Core/SurfaceComposites.v` | Lemma 3 |
 | `Core/SurfaceWords.v`, `Core/SurfaceArrows.v` | Lemmas 4 and 5, for words of both sorts and for the clause about words of arrows |
+| `Core/FreeValue.v` | (V), for the equality of V_∞ |
 | `Core/SurfaceFaithful.v`, `Core/KernelFaithful.v` | §5, the clauses; §6, for any table with the rows of the coherence rule, and for the kernel's |
 
 Differences from the text above:
@@ -168,4 +169,4 @@ Differences from the text above:
 2. *No typing of formal words.* A cell is `good` when each value has the dimension of its place and the faces of an identity are right. This is enough for the laws.
 3. *Lemma 5 does not assume that the factors of a law are words.* The top arguments of a word are variables or terms of the coherence rule (`wordy`), and that is what gives each factor one home.
 4. *The theorem* is for words of `Surface/TwoSorts.v` over the variables of Γ whose composites have dimensions ≥ 1, each typed in T_≈ at the type that is written.
-5. *(V)* is the hypothesis `respects_values`. It also asks that the context is one of T, since `clause_value` does not say so.
+5. *(V)* is the hypothesis `respects_values`. It also asks that the context is one of T, since `clause_value` does not say so. It is proved in `rocq/Core/FreeValue.v` for the equality of V_∞, defined as the least typed congruence on the terms of CaTT over a computad that has (A), (U), (D₀) and (ii). The proof is shorter than the one by freeness above: terms that are equal in V_∞ are ≈ in T_≈ without clause (i′), and §5 applies to that theory. A larger theory for the pure part, with further equations, is not covered.

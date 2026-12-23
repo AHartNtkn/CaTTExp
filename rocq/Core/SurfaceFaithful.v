@@ -8,7 +8,7 @@
 
    Clause (i′) has the equality of V_∞ as a parameter, [same_value]. What is asked of it is
    [same_value_sound]: it relates terms over contexts of T, with the same value in every
-   environment that fits. *)
+   environment that fits. Core/FreeValue.v proves this for the equality of V_∞. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractDeep Core.ContractOrder Core.Collapse Core.Words Core.SortedWords Core.SurfaceTheory Core.SurfaceClauses Core.SortedForms.
 From CaTTExp Require Surface.Words Surface.TwoSorts Surface.WordTerms Surface.NormalForm Surface.NormalFormSound.

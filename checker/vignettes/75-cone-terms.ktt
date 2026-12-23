@@ -1,0 +1,67 @@
+-- Vignette 75 (rebuild item 4, slices 0, 1 and 3). The old cone formers as
+-- the sheet's terms, at a last signature whose entries after the carrier
+-- are legs a_v : W → A_v (`notes/checker-lim-mu-retirement.md`).
+--
+--   pi(L; v)          ups(L; a_v)
+--   Lam(L; V; c⃗)      liftS(L; V, c⃗; W)
+--   beta(L; V; c⃗; v)  |e_v|, e_v := [c⃗] ; π_v ≡ c_v from (lift)'s cell, (nat) and a unit law
+--   eta(L; h)         |u|, u : [h ; π⃗] ≡ h by (unit) at C := ([τ] ≡ h_W), p := refl
+--   LamC(L; V; c⃗; c⃗′; m⃗)   (lift→): the arrow c[i] of (lift) in (V, I ▸ –),
+--                     moved along κ_z : c[z] ≡ [c⃗] (z = x₀), [c⃗′] (z = x₁)
+--
+-- With KLIM_SHEET set, a discrete Lim{…}, ⊤ and P₁ are such cones. Every
+-- Inv below except the last check's is built; none reads a label. The
+-- probes in project-files/scratch-checker write the same terms in the
+-- surface (lim-beta-eta-probe.ktt, lim-arrow-into-product-probe.ktt).
+import "prelude.ktt"
+
+let Pr (A B : *) := Last{ (W : *) (a : W -> A) (b : W -> B) }
+let P3 (A B C : *) := Last{ (W : *) (a : W -> A) (b : W -> B) (c : W -> C) }
+let T0 := Last{ (W : *) }
+
+-- β and η by the new formers, and as the old names
+check "β at a" (A B V : *) (f : V -> A) (g : V -> B)
+  : comp(liftS(Pr(A, B); V, f, g; W), ups(Pr(A, B); a)) -> f := betaS(Pr(A, B); V, f, g; a)
+check "β' at b" (A B V : *) (f : V -> A) (g : V -> B)
+  : g -> comp(liftS(Pr(A, B); V, f, g; W), ups(Pr(A, B); b)) := betaS'(Pr(A, B); V, f, g; b)
+check "β at the third leg" (A B C V : *) (f : V -> A) (g : V -> B) (h : V -> C)
+  : comp(liftS(P3(A, B, C); V, f, g, h; W), ups(P3(A, B, C); c)) -> h := betaS(P3(A, B, C); V, f, g, h; c)
+check "β under its old name" (A B V : *) (f : V -> A) (g : V -> B)
+  : comp(Lam(Pr(A, B); V; f, g), pi(Pr(A, B); a)) -> f := beta(Pr(A, B); V; f, g; a)
+check "η" (A B V : *) (h : V -> Pr(A, B))
+  : Lam(Pr(A, B); V; comp(h, pi(Pr(A, B); a)), comp(h, pi(Pr(A, B); b))) -> h := eta(Pr(A, B); h)
+check "η at ⊤" (V : *) (h : V -> T0) : Lam(T0; V; ) -> h := etaS(T0; h)
+check "β is invertible" (A B V : *) (f : V -> A) (g : V -> B)
+  : f -> comp(Lam(Pr(A, B); V; f, g), pi(Pr(A, B); a)) := inv_l(beta(Pr(A, B); V; f, g; a))
+check "η is invertible" (A B V : *) (h : V -> Pr(A, B))
+  : h -> Lam(Pr(A, B); V; comp(h, pi(Pr(A, B); a)), comp(h, pi(Pr(A, B); b))) := inv_l(eta(Pr(A, B); h))
+
+-- Λ on cells: an arrow [c⃗] → [c⃗′] from its legs
+check "Λ on cells into a product" (A B V : *) (f f2 : V -> A) (g g2 : V -> B) (x : f -> f2) (y : g -> g2)
+  : Lam(Pr(A, B); V; f, g) -> Lam(Pr(A, B); V; f2, g2) := LamC(Pr(A, B); V; f, g; f2, g2; x, y)
+fail "a leg of the wrong type" (A B V : *) (f f2 : V -> A) (g g2 : V -> B) (x : f -> f2) (y : g2 -> g)
+  : Lam(Pr(A, B); V; f, g) -> Lam(Pr(A, B); V; f2, g2) := LamC(Pr(A, B); V; f, g; f2, g2; x, y)
+
+-- swap ; swap ⇒ id, as in vignette 4, on the sheet's terms
+let swap (A B : *) : Pr(A, B) -> Pr(B, A) := Lam(Pr(B, A); Pr(A, B); pi(Pr(A, B); b), pi(Pr(A, B); a))
+let swap2 (A B : *) : comp(swap(A, B), swap(B, A)) -> id(Pr(A, B))
+  := vcomp3(
+       eta'(Pr(A, B); comp(swap(A, B), swap(B, A))),
+       LamC(Pr(A, B); Pr(A, B);
+         comp(comp(swap(A, B), swap(B, A)), pi(Pr(A, B); a)), comp(comp(swap(A, B), swap(B, A)), pi(Pr(A, B); b));
+         comp(id(Pr(A, B)), pi(Pr(A, B); a)), comp(id(Pr(A, B)), pi(Pr(A, B); b));
+         vcomp3(assoc(swap(A, B), swap(B, A), pi(Pr(A, B); a)),
+                whiskL(swap(A, B), beta(Pr(A, B); Pr(B, A); pi(Pr(B, A); b), pi(Pr(B, A); a); a)),
+                vcomp(beta(Pr(B, A); Pr(A, B); pi(Pr(A, B); b), pi(Pr(A, B); a); b), lu'(pi(Pr(A, B); a)))),
+         vcomp3(assoc(swap(A, B), swap(B, A), pi(Pr(A, B); b)),
+                whiskL(swap(A, B), beta(Pr(A, B); Pr(B, A); pi(Pr(B, A); b), pi(Pr(B, A); a); b)),
+                vcomp(beta(Pr(B, A); Pr(A, B); pi(Pr(A, B); b), pi(Pr(A, B); a); a), lu'(pi(Pr(A, B); b))))),
+       eta(Pr(A, B); id(Pr(A, B))))
+
+-- Inv of Λ on cells with invertible legs is still (LAM-inv), a read
+-- (audit kind "LamC (cone)") until slice 6
+check "swap2 is invertible" (A B : *) : id(Pr(A, B)) -> comp(swap(A, B), swap(B, A)) := inv_l(swap2(A, B))
+
+-- review K-1: without KLIM_SHEET a Last{…} cone gains notation only, not
+-- the limit's (T-lim) decision
+fail "no (T-lim) at a cone by default" (A B : *)^{grpd 1} (W : *) (f g : W -> Pr(A, B)) (t : f -> g) : g -> f := inv_l(t)

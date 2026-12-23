@@ -1,6 +1,6 @@
 # Retiring `Lim{…}` and `Mu{…}` in the native checker: a plan
 
-*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23. This is a plan for rebuild item 4's last part (ledger S94). Nothing in it is built yet. Slice 0 was added after a probe of `liftS`. Read in `reviews/checker-lim-mu-retirement-plan-check-2026-12-23.md`: sound, and E-1 to E-3 are applied.*
+*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23. This is a plan for rebuild item 4's last part (ledger S94). Slices 0, 1 and part of 3 are built behind `KLIM_SHEET` (see "Status" at the end). Slice 0 was added after a probe of `liftS`. Read in `reviews/checker-lim-mu-retirement-plan-check-2026-12-23.md`: sound, and E-1 to E-3 are applied.*
 
 ## Why this is next
 
@@ -53,3 +53,28 @@ The slices are not independent. `LamC` reads `Lam`'s structure, so `Lam` cannot 
 - **Syntactic type equality.** The corpus states many types in terms of the old formers. Translating at elaboration keeps a stated type and the term built for it in one form, because both are elaborated the same way. A type that mentions a β cell's ends, though, now has (lift)'s cell, whose ends are written by (nat). For a cone, (lift)'s cell at a is (1 ; f)⟨h⟩ ≡ [σ] ; π_a. So β also needs the ≡ p⟨h⟩ ≡ p for a target over Γ, which the sheet gets from (nat) at that type, and a unit law. That can differ syntactically from what the old former wrote. Each slice runs the whole corpus before it lands.
 - **Lax versus pseudo.** The old `Lim` decides from the arrow's mark whether a cone cell is → or ≡. The sheet decides from the entry's type. These agree, but the mark is read in one more place: (T-lim) concludes `grpd` for the limit. That stays a read until slice 6.
 - **2-dimensional diagrams.** The old checker refuses β, η and Λ on cells over a 2-dimensional diagram (K8). Slice 4 is the first place where those would exist.
+
+## Status (slices 0, 1 and part of 3)
+
+Built in `checker/src/cone.rs`, for a last signature whose entries after the carrier W are legs a_v : W → A_v (a *discrete cone*). Every cell is (lift), (unit), (nat), (nat-β), (arrow) or a coherence.
+
+| Term | Built as |
+|---|---|
+| det_j | (nat) at C′(τ⃗, h⃗) := (p⟨h⟩ ≡ p), p := 1 ; σ_j, with (nat-β) as its value at 1_σ. With the target a carrier, C′ := (p⟨h⟩ ≡ h_X ∘ p), and its value at 1_σ is (nat-β) followed by a unit law. |
+| e_v : [σ] ; π_v ≡ σ_v | esym([σ]_v) ; det_v ; λ |
+| uniq(σ, k, e⃗) : [σ] ≡ k | (unit) at C := ([σ]_W ≡ h_W), p := refl. It is given e_v : k ; π_v ≡ σ_v at each leg, and h_v := det_v ; λ ; e_v⁻¹. |
+| η(h) | uniq(h ; π⃗, h, refl⃗) |
+| (lift→), `LamC` | p_v := [c_v, c′_v, m_v] by (arrow) at j = 0, then T := First{ (X : *) (m : (V, I ▸ X)) } and σ := [T; [A_v, p_v]⃗]_W ∘ υ_m. Next, κ_z := uniq(…, σ[z], E⃗(z))⁻¹ for z = x₀, x₁, where E_v(z) : σ[z] ; π_v ≡ c_v is two associativity coherences, β of the cone, β of T at m and κ_z of (arrow). The result is mv(σ[i], κ₀, κ₁). |
+
+The surface has `betaS`, `betaS'`, `betaSE`, `etaS` and `etaSE` for these terms. On a `Last{…}` cone, `pi`, `Lam`, `beta`, `beta'`, `eta`, `eta'` and `LamC` are notation for them in every mode (vignette 75). With `KLIM_SHEET` set, a discrete `Lim{…}`, the checker's ⊤ and P₁(C) are elaborated as such cones. Then (T-lim), the source conditions of initial models, the action S(h) of a source and the cone rule at a projection end all read the cone as the limit it stands for. Without the flag, these five readings are off, and a cone has no object marks, so a `Last{…}` cone gains only the notation (review K-1). The audit names (T-lim) at a cone "(T-lim) at a cone".
+
+Inv of β and η is built by the rule. Inv of `LamC` with invertible legs is still (LAM-inv), a read of the legs' Inv. The audit names it "LamC (cone)", and slice 6 has to derive it.
+
+With `KLIM_SHEET` set, 65 of the 72 vignettes pass. The `Beta` reads in the corpus go from 144 to 118, and the rest of them are over diagrams with arrows (slice 2). The flag stays off until the corpus passes. These are left:
+
+1. **β of Λ on cells (`betaC`) at a cone** (vignettes 18, 25, and 41 through its import). Write Φ := LamC(m⃗) = mv(σ[i], κ₀, κ₁). Then Φ ▹ π_v ≡ mv(σ[i] ▹ π_v, κ₀ ▹ π_v, κ₁ ▹ π_v), and mv(σ[i] ▹ π_v, E_v(x₀), E_v(x₁)) ≡ m_v. The second follows from the coherences of E_v at the cell i and from (arrow)'s cell κᵢ. What is missing is the lemma (uniq(σ, k, e⃗) ▹ π_v) ; e_v ≡ e_v(σ). It comes from (unit) at the type of that ≡, and its value at [σ] is (unit-β).
+2. **`LamCU`, `betaCU` and `etaTri` at a cone** (vignette 45). These are the same construction with given ends u, u′, where κ_z goes on through uniq(u ; π⃗, u, refl⃗).
+3. **A list apex** (vignette 25). When V = ⟪A, B⟫, the arrow's multimap is (A, B, I ▸ C), so T's entry and the coherences take the list's inputs one by one.
+4. **`rw` inside a leg of `Lam`** (vignette 21) and **insertion under `LamC`** (vignette 44). Both need the rewriting and insertion steps to know `liftS`.
+5. **Holes in `LamC`'s ends** (vignette 17).
+

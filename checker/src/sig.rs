@@ -177,6 +177,10 @@ impl Checker {
 
     /// t : u ≡ v between multimaps (O⃗ ▸ Z), with maps f_i : S_i → O_i in its
     /// slots: (f⃗ ; u) ≡ (f⃗ ; v), one coherence over (O⃗, Z, S⃗, f⃗, u, v, t)
+    pub(crate) fn eqv_whisk_pub(&mut self, t: TmId, args: &[TmId]) -> R<TmId> {
+        self.eqv_whisk(t, args)
+    }
+
     fn eqv_whisk(&mut self, t: TmId, args: &[TmId]) -> R<TmId> {
         let star = self.st.star;
         let m0 = Marks::default();

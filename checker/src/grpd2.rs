@@ -103,7 +103,7 @@ impl Checker {
         self.gen_head(&g, ty, "esym")
     }
 
-    fn esym1(&mut self, k: TmId) -> R<TmId> {
+    pub(crate) fn esym1(&mut self, k: TmId) -> R<TmId> {
         let (mt, a, b) = self.eq_ends(k)?;
         let (ins, out) = self.io(mt)?;
         let h = self.h_esym1(ins.len())?;
@@ -786,7 +786,7 @@ impl Checker {
         self.gen_head(&g, r, "etr")
     }
 
-    fn etr_any(&mut self, k: TmId, l: TmId) -> R<TmId> {
+    pub(crate) fn etr_any(&mut self, k: TmId, l: TmId) -> R<TmId> {
         let (ty, x, y) = self.eq_ends(k)?;
         let (_, _, z) = self.eq_ends(l)?;
         let (base, pairs) = self.hsphere(ty).ok_or("internal: etr over a cell type")?;

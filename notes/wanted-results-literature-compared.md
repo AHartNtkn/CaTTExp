@@ -65,7 +65,7 @@ Many "derivable" rows have a part that is unknown or outside. The row says which
 
 *The result.* For p : U → B, base change along p has a right adjoint if and only if p satisfies the condition of Conduché. Each fibration does. So does every p over ⟦D¹⟧, which need not be a fibration.
 
-> **Update, 2026-12-23** (`extension-by-comma.md`, unread): for (∞,1)-categories the adjoint is a full image that the present rules form (§3 there). The condition on X.N can go altogether, with the lax pullback N ↓ X as the source (§§1, 2 there).
+> **Update, 2026-12-23** (`extension-by-comma.md`, §§1 and 2 read and on the sheet): for (∞,1)-categories the adjoint is a full image that the present rules form (§3 there). The condition on X.N can go altogether, with the lax pullback N ↓ X as the source (§§1, 2 there).
 
 *What stops it.* The right adjoint would be the last structure with a carrier X over B and an entry X ×_B U → C. A last entry may start from X.N only if N → P is a fibration (sheet §6). For p that is not one the entry is refused. The comparison test as it is written has the same restriction.
 

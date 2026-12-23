@@ -154,7 +154,10 @@ streams      (X;  hd : X → A;  tl : X → X)                     last
 
 *Why these conditions are right.* For a first structure to exist, one has to be able to form limits of structures, and for a last structure, colimits. An entry e : S(X) → X on each X_i gives one on lim X_i, by restricting along S. An entry e : (K, X ▸ F(X)) on each X_i gives one on colim X_i, since ⊗ with a fixed K preserves colimits.
 
-**Extending a carrier.** A last entry may also start from X.N := N ×_P X. Here N → P is a fibration over Γ, and X → P an earlier entry. A point of X.N is a point x of X with a point of the member of N at the image of x. *Example:* A × X, with P a point. Pullback along a fibration preserves colimits, and pullback along other maps need not.
+**Extending a carrier.** A last entry may also start from X.N. Here N → P is any map over Γ, and X → P an earlier entry. A point of X.N is a point x of X, a point of N, and an arrow of P between their images. The arrow may go from N to X, written N ↓ X, or from X to N, written X ↓ N.
+- *Examples.* For P a point this is A × X. For P a groupoid it is the pullback N ×_P X, since every arrow of P is invertible.
+- *Families.* Let N → P be a fibration. A map out of N ×_P X is the same as a map out of N ↓ X that inverts the lifts of N. So entries with source N ×_P X may be used as well (sheet §11, (ext)). They give functions between the members of a family.
+- *Other maps.* For a map N → P that is not a fibration, a source N ×_P X is refused. *Why:* the arrow 0 → 2 of [2] is a composite, and pulling back along {0 < 2} → [2] destroys the point 1 at which it is composed. So this pullback does not preserve colimits, and the last structure does not exist. In N ↓ X nothing is destroyed, because the arrow of P is part of the point.
 
 **Sources that are tensors.** In a last signature, a map or cell out of K ⊗ X ⊗ K′, with K and K′ over Γ, is notation for the entry from the list (K, X, K′), and the condition is applied to that entry. *Example:* the last cell of Core(Y), between maps X ⊗ I → X ⊗ I.
 

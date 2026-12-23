@@ -55,7 +55,8 @@
    generic morphism h : σ → τ of structures of E. Their index displays C:
    `d_ctx E [] (d_ty C d_nil)`. The side condition is a syntactic scan: the
    bottom source of C is over Γ, σ, and its bottom target is a carrier of τ or
-   over Γ, σ, or a former applied to carriers of τ at its open parameters (as above).
+   over Γ, σ, or a former applied to leaves over τ at its open parameters (carriers of τ,
+   or such formers again, as above).
    No other target is accepted, so a target that flips polarity
    (notes/kernel-combination-attack.md §10, as C := (⊤ ▸ B\A)) is refused. So T(h) at
    such a target is 1⟨h⟩, by (nat) itself.
@@ -238,7 +239,7 @@ Fixpoint oleaf (leaf fixed : Tm K -> bool) (t : Tm K) {struct t} : bool :=
 (* A source or target of an operation: a carrier k, the carrier k extended at an entry
    d : k → P along n : N → P with N, P, n over the parameters, an object over the
    parameters (comma objects over the parameters included), or a former applied to
-   carriers at open parameters (p_open, above) *)
+   leaves (carriers, or such formers again) at open parameters (p_open, above) *)
 Definition carrier_leaf q (E : Ctx K) (a : Tm K) : bool := match a with var k => sort_at q E k | _ => false end.
 Definition open_leaf q (E : Ctx K) : Tm K -> bool := oleaf (carrier_leaf q E) (fun a => negb (uses_from q a)).
 Definition classify q (E : Ctx K) (t : Tm K) : option part :=

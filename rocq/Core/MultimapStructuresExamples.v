@@ -149,9 +149,9 @@ Example alg_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ealg
 Proof. vm_compute. reflexivity. Qed.
 (* Refused: the former at a parameter that is not open (I of ν(X; m : (X, I ▸ X)) is in a
    source of a last entry, so Act is contravariant in it); such a target in a first
-   signature; a source of a last entry other than X × K (here X ⊗ V); and a second
-   level: Ecoal, whose target is itself a former applied to a carrier, is not read as a
-   nested signature (its parameter V, inside that target, is not open either) *)
+   signature; a source of a last entry other than X × K (here X ⊗ V); and a Δ′ not in
+   the simplest form: Ecoal, whose own entry's target is a former applied to a carrier, is not
+   read as a nested signature (formers applied to formers at open places are accepted, below) (its parameter V, inside that target, is not open either) *)
 Example open_wrong_polarity : checks empty (hl s_form 0 0 (ctx [star; arr star (var 0) (hl s_form 1 1 Eact (subs [var 0]))]) sub_empty) star = false.
 Proof. vm_compute. reflexivity. Qed.
 Example open_target_first_refused : checks (ctx [star]) (hd s_form 1 1 Ecoal (ids 1)) star = false.

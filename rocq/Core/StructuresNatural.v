@@ -1200,7 +1200,6 @@ Proof.
     (proj2 (Nat.ltb_lt (S d + (k - q)) (S d + (S d - q))) ltac:(lia)). cbn [andb].
   replace (S d + (k - q) - S d + q) with k by lia. unfold sort_at in sk |- *. rewrite lookup_take by lia. rewrite sk. now rewrite orb_true_r.
 Qed.
-(* At a former applied to carriers, (nat) at C := (S(A) ▸ S(B)) over the entries up to its last carrier *)
 (* The variables of a former applied to carriers: the carriers, and parameters in fixed arguments *)
 Lemma open_vars q E t : classify st same mm q E t = Some p_open -> forall k, In k (tm_vars t) -> k < q \/ sort_at q E k = true.
 Proof.

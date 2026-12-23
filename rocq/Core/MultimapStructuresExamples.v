@@ -404,6 +404,12 @@ Example shape3_cells : checks (actx 3 0 0) (sh_ 3 0 0) (fmap m_st m_mm 3 0 0) = 
   forallb (fun e => checks (actx 3 0 0) (shc 3 0 0 e)
                       (kappa_ty m_st m_mm m_rule 3 0 0 (sh_ 3 0 0) e (map (shc 3 0 0) (seq 0 e)))) (seq 0 7) = true.
 Proof. split; vm_compute; reflexivity. Qed.
+(* k = 3 with inputs beside the disk, before it and after it *)
+Example shape3_inputs : forall a c, In (a, c) [(1, 0); (0, 1); (1, 1)] ->
+  checks (actx 3 a c) (sh_ 3 a c) (fmap m_st m_mm 3 a c) = true /\
+  forallb (fun e => checks (actx 3 a c) (shc 3 a c e)
+                      (kappa_ty m_st m_mm m_rule 3 a c (sh_ 3 a c) e (map (shc 3 a c) (seq 0 e)))) (seq 0 7) = true.
+Proof. intros a c [e|[e|[e|[]]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
 (* There is no cell past the last one *)
 Example shape1_no_fourth : checks (actx 1 1 1) (shc 1 1 1 3) star = false.
 Proof. vm_compute. reflexivity. Qed.

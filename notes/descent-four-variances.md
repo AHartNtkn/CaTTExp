@@ -1,6 +1,6 @@
 # Descent in the four variances of fibration
 
-*2026-12-23, "Settle the kernel mark judgment", item G of S125 (`wanted-results-literature-compared.md` §6, rows D7 and J10). Argument level, unread.*
+*2026-12-23, "Settle the kernel mark judgment", item G of S125 (`wanted-results-literature-compared.md` §6, rows D7 and J10). Argument level. Read once: `reviews/descent-four-variances-reading-2026-12-23.md` (holds, with repairs V-1 and V-2, made in §§1 and 6).*
 
 ## 0. Answer
 
@@ -24,7 +24,7 @@
 - x ↓ B → B (w = ◁, v = +), fibre Hom(x, c) over c. It is covariant in arrows, and in 2-cells: a 2-cell α : f ⇒ g gives f ∘ – ⇒ g ∘ –.
 - B ↓ x → B (w = ◁, v = −), fibre Hom(c, x). Contravariant in arrows, covariant in 2-cells: – ∘ f ⇒ – ∘ g.
 
-So at w = ◁ both signs are covariant in 2-cells. These are the functors B → Cat and B^op → Cat of [GHL-fib] Thm 1. The mirror M (the duality co at dimension 2, which keeps arrows, reverses 2-cells and reverses the order of ⊗) sends a family at w = ◁ over B^co to a family at w = ▷ over B. So at w = ▷ the families are B^co → Cat and B^coop → Cat: **the two missing variances of D7 are exactly w = ▷.**
+So at w = ◁ both signs are covariant in 2-cells. These are the functors B → Cat and B^op → Cat of [GHL-fib] Thm 1. The mirror M is the duality co of Ara–Maltsiniotis, which reverses the cells of every even dimension, keeps arrows, and reverses the order of ⊗: (A ⊗ B)^co ≅ B^co ⊗ A^co, while (A ⊗ B)^op ≅ B^op ⊗ A^op and (A ⊗ B)° ≅ A° ⊗ B°. So D = ° changes v and keeps w, M changes w, and op = D ∘ M. *[V-1: an earlier version said "co at dimension 2". Reversing dimension 2 alone does not interact with ⊗.]* M sends a family at w = ◁ over B^co to a family at w = ▷ over B. So at w = ▷ the families are B^co → Cat and B^coop → Cat: **the two missing variances of D7 are exactly w = ▷.**
 
 **Over a 1-dimensional base the choice of w is invisible.** If X has only invertible cells above dimension 1, lax and oplax squares into X are the same, so the two cotensors of X agree. A family over the point or over ⟦D¹⟧ is the same thing at both w: over ⟦D¹⟧ the total space is ⟦D¹⟧ × E₀ ⊔_{E₀} E₁ either way, because the naturality squares of lifts are invertible. The difference first appears over a base with a 2-cell, and among the bases of descent that is the cylinder A ⊗ ⟦D¹⟧ on an A with an arrow, first the square ⟦D¹⟧ ⊗ ⟦D¹⟧.
 
@@ -84,6 +84,19 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 
 | Item | Owner |
 |---|---|
-| A reading of §§1–3, in particular the dictionary of §1 and the claim that Π keeps w | this thread asks the coordinator for a reader |
-| Decide whether descent is stated for both w | "Make the kernel uniform in CaTT style" |
+| A reading of §§1–3 | **done**, `reviews/descent-four-variances-reading-2026-12-23.md` |
+| V-2: the source X.N at both sides (§6) | this thread: stated in §6; the sheet change goes with the decision below |
+| Decide whether descent, and with it the source X.N and (ext), are stated for both w | "Make the kernel uniform in CaTT style" |
 | A derivation of (effective) at w = ▷ from the kernel, or a separating model (§4) | this thread, still open. No route is known |
+
+## 6. After the reading: the source X.N, and the separating model again
+
+**V-2, checked against today's sheet.** The reading says that closure under M also needs the source X.N at both sides, because the clause took N in Fib at one side. Since PR 3679 the sheet (§5, "X.N") starts an entry from N ↓ X or X ↓ N along any map n : N → P, with no Fib condition. So half of V-2 is met: the clause no longer names Fib.
+- **The other half is not.** In N ↓ X the arrow r : a ; n → b ; x is a cell between maps W → P, so it is a map W ⊗ ⟦D¹⟧ → P, in the last gap. N ↓ X and X ↓ N differ in the direction of r, which is the sign v, not the side w. M sends N ↓ X to the lax pullback whose cell is ⟦D¹⟧ ⊗ W → P, in the first gap, and the sheet does not list it.
+- *(ext)* (§11 of the sheet) turns an entry from N ↓ X into one from N ×_P X when N → P is a cocartesian fibration, and X ↓ N for a cartesian one. Both are at w = ◁. Its mirror is the same statement for fibrations at w = ▷ with the mirrored commas.
+- **The repair.** Read X.N as one of four lax pullbacks: the two directions of r, each with r in the last or the first gap. Over a groupoid P the four agree. (ext) is read at both w, with the proof mirrored, which needs nothing new once (effective_w) is a schema. So V-2 is a change of text in the clause, not a new rule, and it belongs with the decision of §5. `descent-two-sides-judged.md` §3 reaches the same point for X.N.
+
+**The separating model, by the reading's restatement.** K ⊬ (effective)_▷ exactly when some model C of K has a mirror C^M that fails (effective)_◁, that is, C fails descent along ⟦D¹⟧ ⊗ A while it has it along A ⊗ ⟦D¹⟧. This rules out every model I know:
+- Any model with an anti-monoidal involution, an equivalence C ≃ C^M, satisfies both sides. Ω-categories with the Gray tensor have one, co. So do n-categories, (∞,n)-categories and groupoids with the restricted tensor, since co preserves each of those classes.
+- So a separating C has to be built from a tensor with no such involution: for example a reflective subcategory of ω-categories closed under A ↦ A ⊗ ⟦D¹⟧ and not under A ↦ ⟦D¹⟧ ⊗ A, or a skew-monoidal variant of the Gray tensor. For such a C one would still have to check every rule of K, and the residuals on both sides and the pasting rule in every gap are strong constraints. I have not found one that passes.
+- This is a question about the kernel's own rules, so it cannot be posed to an outside researcher without stating the whole kernel. It stays here, owned by this thread.

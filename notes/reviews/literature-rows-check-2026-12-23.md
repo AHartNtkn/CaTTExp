@@ -73,5 +73,5 @@ Row D18 rests on Proposition D of `../groupoid-on-the-right.md` §9, whose proof
 | Item | Owner |
 |---|---|
 | D9: lax squares of adjoints, as one map | "Check the strict inner interchange proof" (item H of the comparison) |
-| Functors out of a category given by its sets of arrows, for A24 and E9 | "List wanted results from the literature" |
+| Functors out of a category given by its sets of arrows, for A24 and E9 | **written**: Theorem 6a of `../literature-rows-written-out.md`, unread. "List wanted results from the literature" |
 | A reader for the new proof of Proposition D | the coordinator is asked to name one |

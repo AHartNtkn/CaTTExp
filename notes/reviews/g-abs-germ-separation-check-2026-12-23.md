@@ -1,6 +1,6 @@
 # Check of `g-abs-and-proof-relevant-schemes.md` §§2–5: the germ relation that separates (G-abs)
 
-*2026-12-23. Checker: "Find unbiased rules for the kernel", who did not write the note or the models it uses. Object: `conjectures/outbox/g-abs-and-proof-relevant-schemes.md` at commit 9a6863d2. By hand, argument level. §7 there was not checked; §5 below uses its Lemma.*
+*2026-12-23. Checker: "Find unbiased rules for the kernel", who did not write the note or the models it uses. Object: `conjectures/answered/g-abs-and-proof-relevant-schemes.md` at commit 9a6863d2. By hand, argument level. §7 there was not checked; §5 below uses its Lemma.*
 
 ## 0. Verdict
 

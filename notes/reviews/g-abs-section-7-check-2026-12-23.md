@@ -1,6 +1,6 @@
 # Check of §7 of `g-abs-and-proof-relevant-schemes` : (EQ-pt) without (G-abs)
 
-*2026-12-23, "Verify the repaired inner interchange proof", at the coordinator's request. Object: §7 of `conjectures/outbox/g-abs-and-proof-relevant-schemes.md` (commit 9a6863d2). §§1–6 were not read for correctness. By hand, argument level.*
+*2026-12-23, "Verify the repaired inner interchange proof", at the coordinator's request. Object: §7 of `conjectures/answered/g-abs-and-proof-relevant-schemes.md` (commit 9a6863d2). §§1–6 were not read for correctness. By hand, argument level.*
 
 **Verdict: correct, with no circular use.** Both uses of (G-abs) in `eq-pt-derivation.md` go, and the section rule for fully faithful maps follows. One caution, D1: the notes have decided to drop (GLB) and derive it with (G-abs), which would bring (G-abs) back into (EQ-pt). §2.1 below removes this: the one step that uses (GLB) can be done with the new lemma instead, without (GLB) and without (G-abs).
 

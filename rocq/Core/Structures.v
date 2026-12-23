@@ -46,7 +46,8 @@
    1 at a carrier, nothing over Γ. S(h) ; – is composition at an operation and
    the whiskering ◃ (a coherence of Core/Contract.v) at a cell. So C_e is
    S(A) → T(B) at an operation, S(h) ; u[τ] → S(h) ; v[τ] at a cell r : u → v,
-   and S(h) ◃ r[τ] ⇛ S(h) ◃ r′[τ] at a cell G : r ⇛ r′. The identity 1_σ is 1
+   and S(h) ◃ r[τ] ⇛ S(h) ◃ r′[τ] at a cell G : r ⇛ r′, and so on up the tower of a
+   cell of any dimension, each level of → or ≡ ([whiskN]). The identity 1_σ is 1
    at carriers and the (nat-β) cell at e. Everything recurses on the length of
    the signature only, and no end is moved. h is always a morphism, never a
    cell between morphisms (F1 of notes/kernel-combination-attack.md). The two
@@ -56,7 +57,7 @@
    Every row's result is checked as a type (Typing.v, `given`), so the examples
    also check that each C_e is the type of (nat) at the prefix.
 
-   Not yet here: cells of dimension 4 and more, multimap entries (several
+   Not yet here: multimap entries (several
    sources, exactly one linear for last), sources and targets other than X and
    K (μΔ′, ∀Δ′, so limits and cotensors; the linear N ×_P X), the grpd_k datum
    on a carrier of a last signature, opaque definitions as carriers or sources,

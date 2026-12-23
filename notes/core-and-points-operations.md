@@ -11,6 +11,8 @@
 
 Both are operations over a context. They bind nothing, have no computation rule, and mention no fibration. With them, neither (G-abs) nor (wh) is needed.
 
+**Better than (eq), added 2026-12-23: §2A.** An operation **(gen)** with one object as its whole arity, "every object is the full image of its core". It has no premise at a generic point and does not use FULL. It gives (EQ-pt), (INV-pt) and (FULL-uni) with "at a generic point" replaced by "over the core". I propose (gen) in place of (eq). §2 stays for comparison.
+
 ## 1. (susp)
 
 Let ΣY be Y ⊗ I with its ends collapsed to s and t, a finite initial model. Let φ̂_Y : Y → {s} ×_{ΣY} [I, ΣY] ×_{ΣY} {t} be the transpose of Y ⊗ I → ΣY.
@@ -66,6 +68,39 @@ If FULL changes, (E) can be stated with its two premises at generic points inste
 
 **What it does not give:** Lemmas D⁺ and D⁻, tests of cells over a groupoid, and what rests on them: the k-cores for k ≥ 2 and the inner gaps for k ≥ 2.
 
+## 2A. (gen): the same without points and without FULL
+
+**The operation.** Let ι : Core(B) → B, and let Img(g) be the full image of a family g, the initial model of `full-by-image.md` §1: it has the objects of g and all arrows between them.
+
+```
+(gen)   arity:  B : ⋆        type:  Inv( Img(ι_B) → B )
+```
+In words: an object is given by its collection of objects and the arrows between them. It stands next to the operation (img) of `full-by-image.md`, Inv(G → Core(Img(g))) for G → Core(L) monic. (img) says that taking the image adds no objects. (gen) says that the core misses none.
+
+> **(E′)** Let f : P → B be fully faithful, that is, [I, P] → P² ×_{B²} [I, B] is an equivalence. Let s : Core(B) → P with f s ≡ ι. Then f is an equivalence.
+
+*(gen) gives (E′).* P is over B, with the map s from Core(B), and it has all arrows of B between its objects, because f is fully faithful. So it is a model of the signature of Img(ι_B), and initiality gives Img(ι_B) → P over B. With (gen) this is a section of f. f is monic, being fully faithful, and a monic map with a section is an equivalence. ∎
+*(E′) gives (gen),* applied to Img(ι_B) → B with s := j. So the two are equivalent.
+
+**What it gives.** Each statement has "at a generic point w of W" replaced by "over ι : Core(W) → W".
+- *(EQ-pt):* a fully faithful v : J → W such that ι : Core(W) → W lifts to J is an equivalence. This is (E′).
+- *(INV-pt):* let α be a k-cell of 𝒦(W, Z) that is ps, with ι_W ; α invertible. Then α is invertible. Steps 1–3 of `collage-rule.md` §5, Proposition 3, give a fully faithful v : J → W through which a map h lifts iff h ; α is invertible. So ι_W lifts, and (E′) applies. ∎
+- *(FULL-uni)* for the full image of a monic g : G → Core(L): if h ∘ ι_W factors through G, then h : W → L factors through Img(g). The pullback of Img(g) → L along h is fully faithful, and ι_W lifts to it. This is the argument of `full-by-image.md` §3 with (E′) for (EQ-pt), so it does not need (Ends).
+- *Lemma GM* has no content in this form, since Core(U) ≃ U for a groupoid U: a monic map with a section is an equivalence.
+
+**Sound.** In Cat_ω, an ω-category is its space of objects with its homs. This also holds at each stage of a presheaf model, where Core is computed stagewise. So (gen) is true in the model of `without-fibration-types.md` §3, where the statements at points fail. So (gen) does not give those, and the model does not show that (gen) is underivable. I have no derivation of it.
+
+**What it does not give.**
+1. *Statements at a generic point ⊤ → W.* A user checks the cell once, at the object ι of W with parameter in Core(W), and not at a point. I know of no wanted result that needs the version at points.
+2. *Lemma A1.* It says that for a groupoid C the constant map C → I\C is an equivalence, when the datum of C gives this for [I, C]. The premise "over the core" is here the claim itself. **Proposal:** put both sides in the datum: C is a groupoid when C → [I, C] and C → I\C are equivalences. Then (CORE-grpd) has to give both, from (susp) and its mirror image. To be checked.
+3. *Full faithfulness tested on pairs of objects.* (E′) asks for it on all of P². The version (E″) asks only for Core(P)² ×_{P²} [I, P] → Core(P)² ×_{B²} [I, B]. (T-hom-pt) needs (E″), and also the hom formula of `inner-gap-without-globes.md` Lemma 2, whose proof uses descent over I and max. So the finite computation of §2 is not only a computation: with a generic object in the middle, I ⊗ W ⊗ I is not a finite shape.
+
+**Truncation without (T-hom-pt).** A use of (T-hom-pt) needs "C is `trunc n`" from "its homs are `trunc (n−1)`". This can be the definition, by recursion on the numeral n, for a map K → U with U a groupoid:
+- K is `trunc (−2)` over U when K → U is an equivalence;
+- K is `trunc n` over U when (Core(K) ×_U Core(K)) ×_{K × K} [I, K]_U is `trunc (n−1)` over Core(K) ×_U Core(K), where [I, K]_U is the vertical cotensor.
+
+Then (T-hom-pt), over the core, is the definition. What has to be proved instead is the filler: two parallel (n+1)-cells of K with any parameters agree. I have not proved it. Which of the two a wanted result needs decides the definition.
+
 ## 3. (CONN)
 
 No result that keeps its proof uses (CONN). Its uses were the certificate for Y → ⊤, (EQ-pt), Lemma GM in its old proof, the k-cores and the inner gaps for k ≥ 2. So for now it serves nothing that is proved.
@@ -80,5 +115,7 @@ No result that keeps its proof uses (CONN). Its uses were the certificate for Y 
 |---|---|
 | Independent reading of §§1–2 | requested from the coordinator |
 | The computation in step 2 of (T-hom-pt) | this thread |
-| The form of (E) and its place next to FULL | this thread, with "Make the kernel uniform in CaTT style" |
+| (gen) and (img) as the two operations for full images, in place of FULL and (EQ-pt) | this thread, with "Make the kernel uniform in CaTT style" |
+| The groupoid datum on both sides, and (CORE-grpd) for it (§2A item 2) | this thread |
+| Truncation by recursion, or (E″) with the hom formula (§2A) | this thread, after `wanted-results.md` |
 | Is min : I × I → I wanted? If so, (CONN) or a derivation of it | "Make the kernel uniform in CaTT style" |

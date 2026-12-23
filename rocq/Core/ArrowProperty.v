@@ -4,7 +4,7 @@
    c ≡ c′ to |c| ≡ |c′| has an inverse on both sides, so that the joins are joined too, is in
    Core/ArrowInverse.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery Core.ContractLater Core.ArrowLaws Core.SameArrow Core.ContractPair.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractDeep Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery Core.ContractLater Core.ArrowLaws Core.SameArrow Core.ContractPair.
 Import ListNotations.
 
 (* The image of p : c ≡ c′ under |·|, by induction on p. It commutes with every substitution. *)
@@ -17,7 +17,7 @@ Definition image_ty (W : Ty K) : Ty K := let G := generic W in let n := len (pol
 Definition arrow_cell (W : Ty K) (x y c c' p : Tm K) : Tm K := let G := generic W in let n := len (poles W) in
   J cell (image_ctx W) (eqv G (var n) (var (S n))) (var (n + 2)) (image_ty W) (sub_extend (sub_extend (sub_extend (boundary W) x) y) c) (refl_ (arr W x y) (arrow_of cell W x y c)) c' p.
 Context (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Context (G : Ctx K) (W : Ty K) (hW : has_arrows W = true) (dW : ok_ty G W).
@@ -73,7 +73,7 @@ End Image.
 
 Section Every.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Hypothesis unit_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (extend (poles A) (generic A)) = true /\

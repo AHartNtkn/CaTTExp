@@ -59,10 +59,21 @@ Proof.
   - rewrite step_eqv. pose proof (proj1 dual_vars t). pose proof (proj1 dual_vars u). intros x. destruct (back _); cbn [ty_vars]; rewrite !in_app_iff; intuition.
 Qed.
 Hypothesis solid_terms : forall k ix0 ix n t, terms k ix0 ix = Some (n, t) -> is_var t = false.
-Theorem contraction_dual chosen D G k l : contraction cell chosen D = Some (G, k, l) -> all_fine fine k ->
+(* Duality is taken over sources of one input (ContractDual.v, dual_sphere) *)
+Hypothesis narrow : forall t, width K T t <= 1.
+Lemma ctx_low D : ok_ctx D -> forall c, low_gaps (entry D c) = true.
+Proof.
+  induction 1 as [|G A wG IH dA]; intros c; unfold entry; cbn [lookup]; [reflexivity|].
+  destruct (Nat.eqb c (len G)); [exact (typed_low T narrow G A dA)|exact (IH c)].
+Qed.
+(* over contexts with every gap the first or the last (ContractDual.v, dual_sphere) *)
+Theorem contraction_dual chosen D G k l : (forall c, low_gaps (entry D c) = true) -> contraction cell chosen D = Some (G, k, l) -> all_fine fine k ->
   contraction cell chosen (D_ctx D) = Some (D_ctx G, D_sub k, l).
 Proof.
-  apply (contraction_commutes cell dual (proj1 dual_vars) dual_ty_vars (dual_solid cell T name_of terms solid_terms) fine fine_before). intros B u. apply dual_refl; auto.
+  apply (contraction_commutes cell dual (proj1 dual_vars) dual_ty_vars (dual_solid cell T name_of terms solid_terms) fine fine_before (fun B => low_gaps B = true)).
+  - intros B s h. now rewrite low_subst.
+  - intros B a b h. exact h.
+  - intros B u low. apply dual_refl; auto.
 Qed.
 
 (* The entries that are left, in the order of the dual context *)
@@ -130,10 +141,10 @@ Proof.
     destruct good as [-> [-> [-> [-> [pA [[row pf] [dc [gA0 [L gq]]]]]]]]]. specialize (Is gq). change (d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil))))) with (index D A G0 A0 keep) in *. set (ix := index D A G0 A0 keep) in *.
     destruct (refl_shape cell T ix) eqn:e1; [|destruct (arrow_shape cell T ix) eqn:e2].
     + destruct (refl_shape_spec cell T ix e1) as [H [ls' [rest [e [g f]]]]]. pose proof e as e'. unfold ix, index in e'. injection e' as eD _ eA _. assert (pH : proper H = true) by (rewrite eA in pA; exact pA).
-      rewrite e in e1 |- *. rewrite eD in L. rewrite (refl_image cell T name_of name_of_cell terms H ls' _ s e1 g L).
+      rewrite e in e1 |- *. rewrite eD in L. rewrite (refl_image cell T name_of name_of_cell terms H ls' _ s (proper_low H pH) e1 g L).
       apply (proj1 (proj2 (mixed_subst cell same))); [|exact Is]. apply (mixed_refl cell same name_refl); [|reflexivity]. rewrite <- g. now apply mixed_generic.
     + destruct (arrow_shape_spec cell T ix e2) as [H [ls' [rest [e [g f]]]]]. pose proof e as e'. unfold ix, index in e'. injection e' as eD _ eA _. assert (pH : all_arrows H = true) by (rewrite eA in pA; exact pA).
-      rewrite e in e1, e2 |- *. rewrite eD in L. rewrite (arrow_image cell T name_of name_of_cell terms H _ ls' _ s e1 e2 g L).
+      rewrite e in e1, e2 |- *. rewrite eD in L. rewrite (arrow_image cell T name_of name_of_cell terms H _ ls' _ s (last_low _ (all_last H pH)) e1 e2 g L).
       apply (proj1 (proj2 (mixed_subst cell same))); [|exact Is]. assert (mH : mixed_ty (D_ty H) = true) by (rewrite <- g; now apply mixed_generic, proper_arrows).
       unfold turned_arrow. destruct (back _); unfold Contract.arrow_of, coh_; apply (mixed_coherence cell same name_refl); rewrite !mixed_snoc, (mixed_boundary cell same) by exact mH; reflexivity.
     + pose proof (general_image cell T name_of name_of_cell terms _ _ _ _ _ _ e1 e2 L) as im. fold ix in im. rewrite im. cbn. unfold is_plain. now rewrite name_refl.
@@ -203,7 +214,7 @@ Proof.
     apply (proj1 vars_below) in sx. rewrite Forall_forall in sx. now apply sx. }
   assert (inx' : incl xs' ys) by (intros z hz; apply back_; refine (NoDup_length_incl ndx _ inc' z hz); lia).
   assert (full : full_contraction cell (D_ctx D) = Some (dual_ctx G0, compose (D_sub k) (reordering l (arguments (map var xs'))), arguments (map var xs'))).
-  { pose proof (arranged_found cell (D_ctx D) iD' (D_ctx G) (D_sub k) l ys xs' (contraction_dual _ _ _ _ _ c (kfine _ _ _ c)) el nd' inx' ltac:(lia)) as h. cbv zeta in h. rewrite laid in h.
+  { pose proof (arranged_found cell (D_ctx D) iD' (D_ctx G) (D_sub k) l ys xs' (contraction_dual _ _ _ _ _ (ctx_low D wD) c (kfine _ _ _ c)) el nd' inx' ltac:(lia)) as h. cbv zeta in h. rewrite laid in h.
     unfold globular_accept in acc. rewrite !andb_true_iff in acc. now apply h. }
   assert (same_k : compose (D_sub (compose k (reordering l keep))) (turned G0) = compose (D_sub k) (reordering l (arguments (map var xs')))).
   { rewrite map_compose, fixed_, <- whole'. apply assoc. rewrite Lr. apply vars_below. apply Forall_forall. intros z hz. apply (proj2 dual_vars) in hz. apply (proj2 (proj2 vars_below)) in sk. rewrite Forall_forall in sk. now apply sk. }

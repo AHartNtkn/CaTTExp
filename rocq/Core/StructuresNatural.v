@@ -229,7 +229,7 @@ Proof.
   assert (kap : subst_ty A (sub_extend (start cell P B a) (var (len P))) = base).
   { unfold base. rewrite (proj1 unused); [reflexivity|]. unfold start. cbn [sub_len]. rewrite ids_len. exact inA. }
   assert (rho : subst_ty (generic A) (sub_extend (boundary base) (var (len P))) = base).
-  { destruct (sphere_subst A (start cell P B a)) as [ep eg]. fold base in ep, eg. rewrite <- eg. destruct (sphere_facts base) as (l & g & b).
+  { destruct (sphere_subst A (start cell P B a) ltac:(lists_tac)) as [ep eg]. fold base in ep, eg. rewrite <- eg. destruct (sphere_facts base) as (l & g & b).
     rewrite (proj1 unused); [exact b|]. now rewrite l. }
   pose proof (typed_settled cell same same_refl same_sound accept extra m kept to_coherence cell_image T rowsT extra_fixed _ _ _ dp) as sp.
   exists (via_name false). eexists. split; [reflexivity|]. split; [|split].

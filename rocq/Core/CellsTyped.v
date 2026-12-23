@@ -98,6 +98,16 @@ Proof.
       * cbn [gap_ok] in e. apply Nat.eqb_eq in e. subst g'. cbn [mid_srcs_at]. exact (l1 g (gB g eq_refl)).
   - assert (dB : ok_ty G B) by (inversion d; assumption). destruct (IH G dB) as [l0 l1]. split; [exact l0|]. intros g e. discriminate.
 Qed.
+(* With one input to every source, every gap is the first or the last *)
+Lemma typed_low (narrow : forall t, width K T t <= 1) G A : ok_ty G A -> low_gaps A = true.
+Proof.
+  revert G. induction A as [|B IH t u g|B IH t u]; intros G d; [reflexivity| |inversion d; subst; cbn; eauto].
+  assert (dB : ok_ty G B) by (inversion d; assumption). pose proof (IH G dB) as lB. cbn [low_gaps]. rewrite lB, andb_true_r.
+  destruct g as [|[|g]]; [reflexivity|reflexivity|exfalso]. inversion d as [| | |? ? ? ? ? gB]; subst.
+  destruct B as [|B0 t0 u0 g0|B0 t0 u0]; cbn [gap_ok] in gB; try discriminate.
+  destruct B0; [apply Nat.leb_le in gB; pose proof (narrow t0); lia|..];
+    apply Nat.eqb_eq in gB; subst g0; cbn [low_gaps] in lB; apply andb_true_iff in lB as [l _]; discriminate.
+Qed.
 Lemma typed_lists G A : ok_ty G A -> lists_at false A = true. Proof. intros d. exact (proj1 (typed_lists_at G A d)). Qed.
 Lemma low_of_arrows G A : has_arrows A = true -> ok_ty G A -> low_gaps A = true.
 Proof.

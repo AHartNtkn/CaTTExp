@@ -7,8 +7,8 @@
 | Verdict on the 183 rows | Number |
 |---|---|
 | on the first list, or a rule | 49 |
-| new, derivable (sketch, unread) | 94 |
-| new, unknown | 20 |
+| new, derivable (sketch, unread) | 97 |
+| new, unknown | 17 |
 | new, refused or not expected to follow | 2 (B30, F11) |
 | needs a universe | 13 |
 | outside the language | 5 |
@@ -22,7 +22,7 @@ Many "derivable" rows have a part that is unknown or outside. The row says which
    - *Lax functors out of an arbitrary A.* Use: the lax functor classifier. For 2-categories as targets it is a first structure. For n-categories there is a plan (§§2.6, 3.3).
 3. **One standard construction is refused by the table:** function objects along an exponentiable functor that is not a fibration (§2.3).
 4. **The largest gap is of another kind.** No general construction makes an object out of its objects, its homs and their composition when the homs are not sets. Spans, bimodules, Morita categories, relations and Segal objects all ask for it (§2.5). It is not known whether the present rules give it.
-5. **One classical theorem is not expected to be derivable:** Whitehead's theorem without a truncation (F11). It is true in the reference model.
+5. **One classical theorem is not derivable:** Whitehead's theorem without a truncation (F11; a model, `whitehead-and-cells.md`, unread). It is true in the reference model.
 
 **How much to trust this.** "Derivable" means that I have the idea of a proof from results that are on the sheet or in the notes. The sketches are short, and nobody has read them. "Unknown" means only that I have no sketch.
 
@@ -300,7 +300,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | E2 | Lax, oplax and strong monoidal functors; lax monoidal right adjoint ↔ oplax monoidal left adjoint | derivable | Doctrinal adjunction is C1 applied to the structure cells. For Gray monoids see §2.4 |
 | E3 | Braided, sylleptic and symmetric monoidal bicategories | derivable | Finite signatures |
 | E4 | Degenerate cases: a doubly degenerate tricategory is a braided monoidal category (and extra structure) | derivable | From the tricategory to the braiding: Eckmann–Hilton. The converse builds an object from its homs, §2.5 |
-| E5 | Stabilisation: k-fold monoidal n-categories stabilise at k = n+2 | **unknown** | For groupoids the proof of Buchholtz, van Doorn and Rijke should work with descent in place of the universe. For n-categories nothing is known here |
+| E5 | Stabilisation: k-fold monoidal n-categories stabilise at k = n+2 | derivable | For groupoids: `blakers-massey-and-pi4.md` §5. For n-categories unknown |
 | E6 | Drinfeld centre of a monoidal category is braided; the E_n-centre and its universal property | derivable | For a monoidal 1-category or 2-category: the last W with W → V and half braidings W × V → V. The centre of an E_n-algebra is unknown |
 | E7 | Rigid, pivotal, ribbon, traced and compact closed monoidal categories, with string diagrams | derivable | Definitions. The theorem on string diagrams is outside |
 | E8 | Duals are unique, and duality is functorial | derivable | Dual data are a property, as for adjoints |
@@ -330,10 +330,10 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | F5 | Hopf fibration, π₃(S²) = ℤ | derivable | The fibration is glued over S² by descent at ≡, with multiplication of S¹ on the overlap. Its total object is S¹ * S¹, by descent. Then S³, F4 and πₙ(Sⁿ) |
 | F6 | Freudenthal suspension; πₙ(Sⁿ) = ℤ | on the list | The row of the same name |
 | F7 | Seifert–van Kampen, for homotopy pushouts | on the list | The row of the same name |
-| F8 | Blakers–Massey, for any modality | **unknown** | The proof in the HoTT book uses a family of codes, which descent should give. Not written |
-| F9 | π₄(S³) = ℤ/2 and the James construction | **unknown** | The James construction is a first structure or a sequential colimit. The calculation is not written |
+| F8 | Blakers–Massey, for any modality | derivable | `blakers-massey-and-pi4.md` §2, from (effective) at ≡ and first structures: the two families of codes are glued along one object that maps to both |
+| F9 | π₄(S³) = ℤ/2 and the James construction | derivable | π₄(S³) ≃ ℤ/2 in `blakers-massey-and-pi4.md` §4, by the 3-connected cover of S³. The James construction is a first structure or a sequential colimit; it is not used there |
 | F10 | Eilenberg–Mac Lane spaces; ordinary and cellular cohomology | derivable | Truncated iterated suspensions, with F6 for the homotopy groups. Cohomology is a truncated function object |
-| F11 | Whitehead's theorem, for truncated types, and its failure in general | **refused** | For truncated groupoids derivable by induction. Without truncation no rule gives it: (cells) at a groupoid says nothing new, since its cells of dimension 0 are the groupoid itself. It is true in the reference model and fails in some ∞-toposes, so an underivability proof is expected (not made) |
+| F11 | Whitehead's theorem, for truncated types, and its failure in general | **refused** | For truncated groupoids derivable. Without truncation it is not derivable, by a model: `whitehead-and-cells.md`. It and (cells) are independent of each other. It is true in the reference model |
 | F12 | Higher groups: G ≃ ΩBG; actions as families over BG; orbits and fixed points | derivable | BG is on the list for sets. For G := the loops of a pointed connected groupoid it is a definition. Orbits are total objects and fixed points are sections |
 | F13 | Mather's cube theorems; descent and flattening for pushouts and sequential colimits | derivable | Descent |
 | F14 | Modalities, localisation at a map, separated types | derivable | For a given map: a first structure with [S, X] and [T, X] in the sources. A theorem about all modalities needs a universe |
@@ -409,5 +409,5 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | E. Exponentiable functors: derive the right adjoint, or show that it needs a wider clause | B30 | "Make the kernel uniform in CaTT style" |
 | F. The lax functor classifier: **written out** for 2-categories as targets, §3 there, and in ch. 9. Left: n ≥ 3 | D1, D2, D3 | this thread |
 | G. Descent for the two variances that the exchange of the sides of ⊗ does not give | D7, J10 | "Settle the kernel mark judgment" |
-| H. The other unknown rows: B26, B33, D5, D8, D34, E5, E11, E14, E15, E22, F8, F9, H3. F8 and F9 are nearest | those rows | "Check the strict inner interchange proof" |
-| I. Whether Whitehead's theorem without truncation is underivable, by a model | F11 | "Check the strict inner interchange proof" |
+| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, unread). Left: B26, B33, D5, D8, D34, E11, E14, E15, E22, H3, with the missing step of each in §6 there | those rows | "Check the strict inner interchange proof" |
+| I. Whitehead's theorem without truncation: **not derivable**, by a model (`whitehead-and-cells.md`, unread) | F11 | "Check the strict inner interchange proof" |

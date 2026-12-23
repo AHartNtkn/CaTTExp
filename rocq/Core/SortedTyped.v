@@ -5,7 +5,7 @@
    for arrows, for cells of type ≡, and for whiskers of cells of type ≡ by arrows. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Pasting PastingCheck GraySupport Surface.Words Surface.Composites Surface.CompositeSide.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Dag Core.Contract Core.Variables Core.ContractSteps Core.ContractInverse Core.PairContexts Core.Raise Core.Words Core.SortedWords Core.SortedComposites.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Dag Core.Contract Core.ContractDeep Core.ContractOrder Core.Variables Core.ContractSteps Core.ContractInverse Core.PairContexts Core.Raise Core.Words Core.SortedWords Core.SortedComposites.
 Import ListNotations.
 Local Abbreviation E := Empty_set.
 Local Abbreviation id := (fun i : nat => i).
@@ -47,7 +47,8 @@ End Shapes.
 
 Section Typed.
 Context {K : Type} (rule : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (rule c) ix = coh_rows rule (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows rule (same_name K T) c ix = Some r -> deep_index rule (same_name K T) c ix = true -> term_rows K T (rule c) ix = Some r.
+Hypothesis plain : plain_reads rule T.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Hypothesis T_pasting : forall D, pasting K T D = is_pasting D.
 Hypothesis T_coherence : forall D A t u, coherence_case K T D A t u = gray_coherence D A t u.
@@ -59,7 +60,7 @@ Lemma composite_accepts M fuel k p q A t u : k < p -> k < q -> p = S k \/ q = S 
   accepts rule (S M) (W.glued k p q) (Old.arr A t u) = true.
 Proof.
   intros lt lt' thin enough eq. pose proof (W.dim_composite (K := E) fuel k p q lt lt' enough) as d. rewrite <- eq. unfold accepts. rewrite d. destruct (Nat.leb_spec (S M) (Nat.max p q)) as [big|small].
-  - destruct (glued_pairs rule M T rows name_refl k p q lt lt') as [s [pr vals]]. destruct (contraction_pairs rule T rows name_refl _ _ _ pr) as [l [c _]]. rewrite c.
+  - destruct (glued_pairs rule M T rows name_refl k p q lt lt') as [s [pr vals]]. destruct (contraction_pairs rule T rows plain name_refl _ _ _ pr) as [l [c _]]. rewrite c.
     destruct (composite_accepted rule M fuel k p q s lt lt' thin enough big vals) as (C & a & b & e & sided & _). rewrite e. now apply left_accept.
   - rewrite (lift_composite rule M fuel k p q), (lift_glued rule M) by lia. rewrite lift_pure_ctx, (proj1 (proj1 lift_pure _)). unfold is_pasting. rewrite (proj1 (proj2 (proj2 plain_lift))).
     rewrite (PastingCheck.check_pasting_complete Side.no_name _ (C.glued_pasting k p q lt)). cbn [andb]. rewrite eq. cbn [lift_ty]. unfold gray_coherence, gray_operation.
@@ -73,7 +74,7 @@ Proof.
   - intros G A t u. now apply Raise.is_arr.
   - intros G i A wG here. assert (d : ok_tm (up_ctx rule (S M) G) (var i) (up_ty rule (S M) A)) by (constructor; now rewrite up_lookup, here).
     split; [exact (typed_type K T _ _ _ wG d)|exact d].
-  - intros G D A t u s pD dA sided ds. apply (Raise.is_coh rule (S M) T rows name_refl T_pasting T_coherence T_operation); auto.
+  - intros G D A t u s pD dA sided ds. apply (Raise.is_coh rule (S M) T rows plain name_refl T_pasting T_coherence T_operation); auto.
   - intros G wG. constructor.
   - intros G s D t A ds [_ dt]. rewrite (proj1 (up_subst rule (S M))) in dt. now constructor.
   - intros fuel k' p' q' A t u. apply composite_accepts.
@@ -84,7 +85,7 @@ Theorem composite_typed m k p q G s : 0 < m -> k < p -> k < q -> p = S k \/ q = 
 Proof.
   intros pos lt lt' thin ds. destruct (type_typed m k p q pos lt lt' thin) as [_ dA]. destruct m as [|M]; [lia|]. unfold composite, head. rewrite (raised_glued rule), raised_type in * by assumption.
   pose proof (W.dim_composite (K := E) (p + q) k p q lt lt' (le_n _)) as d. fold (W.glued_type (K := E) k p q) in d. rewrite <- d.
-  apply (raised_coh rule (S M) T rows name_refl T_pasting T_coherence T_operation); auto; [now apply C.glued_pasting|].
+  apply (raised_coh rule (S M) T rows plain name_refl T_pasting T_coherence T_operation); auto; [now apply C.glued_pasting|].
   unfold W.glued_type in *. destruct (W.composite_type (p + q) k p q) as [|B t u] eqn:e; [cbn in d; lia|]. now apply (composite_accepts M (p + q)).
 Qed.
 

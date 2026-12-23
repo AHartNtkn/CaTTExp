@@ -12,7 +12,7 @@
      arrows, and it uses every variable of the glued disks ([composite_full]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Subst Pasting PastingCheck GraySupport GraySupportFacts StrictFaces StrictReach StrictComplex Surface.Words Surface.Composites Surface.CompositeSide Surface.CompositeFull.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Dag Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.ContractPaths Core.PairContexts Core.Raise.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Dag Core.Contract Core.ContractDeep Core.ContractOrder Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.ContractPaths Core.PairContexts Core.Raise.
 Import ListNotations.
 Module C := CaTTExp.Surface.Composites.
 Module CS := CaTTExp.Surface.CompositeSide.
@@ -84,7 +84,8 @@ Qed.
 
 Section Typed.
 Context (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (rule c) ix = coh_rows rule (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows rule (same_name K T) c ix = Some r -> deep_index rule (same_name K T) c ix = true -> term_rows K T (rule c) ix = Some r.
+Hypothesis plain : plain_reads rule T.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Hypothesis T_pasting : forall D, pasting K T D = is_pasting D.
 Hypothesis T_coherence : forall D A t u, coherence_case K T D A t u = gray_coherence D A t u.

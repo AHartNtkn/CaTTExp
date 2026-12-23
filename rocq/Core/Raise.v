@@ -12,7 +12,7 @@
    that for composites. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Pasting PastingCheck Surface.Words Surface.Composites.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Dag Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.PairContexts.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Dag Core.Contract Core.ContractDeep Core.ContractOrder Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.PairContexts.
 Import ListNotations.
 Module W := CaTTExp.Surface.Words.
 Local Abbreviation E := Empty_set.
@@ -60,23 +60,24 @@ Qed.
 (* ** Typing *)
 Section Typed.
 Context (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (rule c) ix = coh_rows rule (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows rule (same_name K T) c ix = Some r -> deep_index rule (same_name K T) c ix = true -> term_rows K T (rule c) ix = Some r.
+Hypothesis plain : plain_reads rule T.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Hypothesis T_pasting : forall D, pasting K T D = is_pasting D.
 Hypothesis T_coherence : forall D A t u, coherence_case K T D A t u = gray_coherence D A t u.
 Hypothesis T_operation : forall D A t u, operation_case K T D A t u = gray_operation D A t u.
 Local Abbreviation ok_ctx := (ok_ctx K T). Local Abbreviation ok_ty := (ok_ty K T). Local Abbreviation ok_tm := (ok_tm K T). Local Abbreviation ok_sub := (ok_sub K T).
-Local Abbreviation mixed_ty := (mixed_ty rule (same_name K T)). Local Abbreviation mixed_tm := (mixed_tm rule (same_name K T)).
-Local Abbreviation mixed_ctx := (mixed_ctx rule (same_name K T)). Local Abbreviation mixed_sub := (mixed_sub rule (same_name K T)).
+Local Abbreviation pdeep_ty := (pdeep_ty rule (same_name K T)). Local Abbreviation pdeep_tm := (pdeep_tm rule (same_name K T)).
+Local Abbreviation pdeep_ctx := (pdeep_ctx rule (same_name K T)). Local Abbreviation pdeep_sub := (pdeep_sub rule (same_name K T)).
 
-Lemma level_mixed j A t u : mixed_ty (level_ty j A t u) = mixed_ty A && (mixed_tm t && mixed_tm u).
+Lemma level_deep j A t u : pdeep_ty (level_ty j A t u) = pdeep_ty A && (pdeep_tm t && pdeep_tm u).
 Proof. unfold level_ty. now destruct (m <=? j). Qed.
-Lemma up_mixed : (forall A, mixed_ty (up_ty A) = true) /\ (forall t, mixed_tm (up_tm t) = true) /\ (forall G, mixed_ctx (up_ctx G) = true) /\ (forall s, mixed_sub (up_sub s) = true).
+Lemma up_deep : (forall A, pdeep_ty (up_ty A) = true) /\ (forall t, pdeep_tm (up_tm t) = true) /\ (forall G, pdeep_ctx (up_ctx G) = true) /\ (forall s, pdeep_sub (up_sub s) = true).
 Proof.
-  pose proof (Old.syntax_data_ind E (fun A => mixed_ty (up_ty A) = true) (fun t => mixed_tm (up_tm t) = true) (fun G => mixed_ctx (up_ctx G) = true) (fun s => mixed_sub (up_sub s) = true) (fun _ => True)) as all.
+  pose proof (Old.syntax_data_ind E (fun A => pdeep_ty (up_ty A) = true) (fun t => pdeep_tm (up_tm t) = true) (fun G => pdeep_ctx (up_ctx G) = true) (fun s => pdeep_sub (up_sub s) = true) (fun _ => True)) as all.
   repeat split; apply all; cbn [up_ty up_tm up_ctx up_sub]; intros; try exact I; try match goal with k : E |- _ => destruct k end; auto.
-  all: try (rewrite level_mixed, !andb_true_iff; auto; fail); try (cbn; rewrite andb_true_iff; auto; fail).
-  all: unfold coh_at; destruct (m <=? _); [now apply mixed_coherence|assumption].
+  all: try (rewrite level_deep, !andb_true_iff; auto; fail); try (cbn; rewrite andb_true_iff; auto; fail).
+  all: unfold coh_at; destruct (m <=? _); [now apply (pdeep_coh rule (same_name K T) name_refl)|rewrite pdeep_plain, !andb_true_iff; auto].
 Qed.
 Lemma up_cells A : of_cells (up_ty A) = true. Proof. destruct A; [reflexivity|]. cbn. unfold level_ty. now destruct (m <=? _). Qed.
 Lemma up_arrows A : Old.dim _ A < m -> has_arrows (up_ty A) = true.
@@ -120,8 +121,8 @@ Theorem raised_coh D A G s : Pasting.pasting D -> ok_ty (up_ctx D) (up_ty A) -> 
 Proof.
   intros pD dA ac ds. unfold accepts, coh_at in *. destruct (m <=? Old.dim _ A).
   - destruct (raised_pairs D pD) as [G0 [k q]].
-    assert (c : exists l, contraction rule all (up_ctx D) = Some (G0, k, l)) by (destruct (contraction_pairs rule T rows name_refl _ _ _ q) as [l [c _]]; eauto).
-    apply (pairs_coherence rule T rows name_refl _ G0 k); auto; [apply up_mixed|apply up_mixed|]. destruct c as [l c]. now rewrite c in ac.
+    assert (c : exists l, contraction rule all (up_ctx D) = Some (G0, k, l)) by (destruct (contraction_pairs rule T rows plain name_refl _ _ _ q) as [l [c _]]; eauto).
+    apply (pairs_coherence rule T rows plain name_refl _ G0 k); auto; [apply up_deep|apply up_deep|]. destruct c as [l c]. now rewrite c in ac.
   - apply andb_true_iff in ac as [a1 ac]. apply andb_true_iff in ac as [a2 ac]. apply andb_true_iff in ac as [a3 ac]. destruct (up_ty A) as [|B t u| |]; try discriminate.
     apply (ok_coh K T); auto; [now rewrite T_pasting|now rewrite T_coherence, T_operation|now apply raised_ctx].
 Qed.

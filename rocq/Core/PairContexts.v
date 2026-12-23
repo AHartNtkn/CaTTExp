@@ -7,12 +7,13 @@
    ([contraction_pairs]), and a coherence over such a context is typed as soon as the
    side condition holds for A[κ] over Γ₀ ([pairs_coherence]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.Eliminate Core.ContractComplete Core.ArrowLaws Core.InductionEvery.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractDeep Core.ContractOrder Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.Eliminate Core.ContractComplete Core.ArrowLaws Core.InductionEvery.
 Import ListNotations.
 
 Section Pairs.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
+Hypothesis plain : plain_reads cell T.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Abbreviation ok_ctx := (ok_ctx K T). Local Abbreviation ok_ty := (ok_ty K T). Local Abbreviation ok_tm := (ok_tm K T). Local Abbreviation ok_sub := (ok_sub K T).
 Local Abbreviation refl_ := (refl_ cell).
@@ -49,7 +50,7 @@ Proof.
     assert (w : ok_ctx (extend D X)) by now constructor. pose proof (sub_length T _ _ _ dk) as L. repeat split; [|exact wG|].
     + constructor; [exact w|]. constructor; [exact h|now apply wk_ty|now apply wk_tm|constructor; apply lookup_last].
     + apply pair_sub; auto. cbn [subst_ty subst_tm]. rewrite (proj1 unused), (proj1 (proj2 unused)), sub_last by (rewrite ?L; first [exact (ty_scope K T _ _ dX)|exact (tm_scope K T _ _ _ da)|reflexivity|auto]).
-      apply (refl_ok cell T); auto; [intros; now rewrite rows|now rewrite of_cells_subst].
+      apply (refl_ok cell T); auto; now rewrite of_cells_subst.
 Qed.
 
 (* ** The contraction *)
@@ -184,7 +185,7 @@ Qed.
 Theorem contraction_pairs D G k : pairs D G k -> exists l, contraction cell all D = Some (G, k, l) /\ sub_len l = len G.
 Proof.
   intros p. destruct (contracts D G k p) as [s [[hs e] no dn nm lf]]. destruct (pairs_typed _ _ _ p) as [[wD _] _].
-  destruct (computed cell T rows D wD s hs e no) as (r & hr & run & er & nr & sr & rs). exists (arguments (map var (left_over D r))).
+  destruct (computed cell T plain D wD s hs e no) as (r & hr & run & er & nr & sr & rs). exists (arguments (map var (left_over D r))).
   assert (dr : down D r) by (refine (reduce_down D _ _ _ (ids_len _) _ run); intros i x _; rewrite ids_lookup; intros [= ->]; lia).
   destruct (same_left cell T D wD r s hr hs er e sr rs (left_over D s) (left_over_lists D s)) as [ll [same_ _]].
   assert (fix_ : map (name_in r) (left_over D s) = left_over D s).
@@ -198,15 +199,15 @@ Proof.
 Qed.
 
 (* ** Coherences over a context that is built from pairs *)
-Theorem pairs_coherence D G k A H s : pairs D G k -> mixed_ctx cell (same_name K T) D = true -> mixed_ty cell (same_name K T) A = true -> globular_accept G (subst_ty A k) = true ->
+Theorem pairs_coherence D G k A H s : pairs D G k -> pdeep_ctx cell (same_name K T) D = true -> pdeep_ty cell (same_name K T) A = true -> globular_accept G (subst_ty A k) = true ->
   ok_ty D A -> ok_sub H s D -> ok_tm H (coh_ cell D A s) (subst_ty A s).
 Proof.
-  intros p mD mA ac dA ds. destruct (pairs_typed _ _ _ p) as [[wD wG] dk]. assert (found : { l | contraction cell all D = Some (G, k, l) }).
+  intros p pD pA ac dA ds. destruct (pdeep_mixed cell (same_name K T)) as [mt _]. pose proof (mt _ pA) as mA. assert (mD : mixed_ctx cell (same_name K T) D = true) by (clear - pD mt; induction D as [|D IH B]; [reflexivity|]; rewrite pdeep_extend in pD; apply andb_true_iff in pD as [d b]; cbn [mixed_ctx]; now rewrite (IH d), (mt _ b)). destruct (pairs_typed _ _ _ p) as [[wD wG] dk]. assert (found : { l | contraction cell all D = Some (G, k, l) }).
   { destruct (contraction cell all D) as [[[G' k'] l]|] eqn:c; [exists l|exfalso]; destruct (contraction_pairs D G k p) as [l' [c' _]]; rewrite c in c'; [congruence|discriminate]. }
   destruct found as [l c].
   assert (mG : mixed_ctx cell (same_name K T) G = true) by (apply andb_true_iff in ac as [ac _]; now apply pure_mixed_ctx).
   unfold coh_, coherence. unfold contraction in c. rewrite c. eapply (by_row T).
-  - rewrite rows. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ c), mD, mG, mA, ac. reflexivity.
+  - apply rows; [|cbn [deep_index index]; destruct (pdeep_contraction cell (same_name K T) name_refl _ _ _ _ _ pD c) as [pG pk]; now rewrite pG, (proj1 (pdeep_subst cell (same_name K T)) _ _ pA pk)]. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ c), mD, mG, mA, ac. reflexivity.
   - exact dA.
   - exact wD.
   - cbn [premises]. constructor; [|constructor]. constructor; [exact wG|exact dk].

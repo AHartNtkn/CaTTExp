@@ -1,6 +1,6 @@
 (* Core/SortedWords.v in small dimensions, in the table of ContractExamples.v *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.SortedWords Core.SortedTyped Core.ContractExamples.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractOrder Core.SortedWords Core.SortedTyped Core.ContractExamples.
 Import ListNotations.
 Local Abbreviation K := name.
 
@@ -18,7 +18,12 @@ Proof. vm_compute. reflexivity. Qed.
 (* SortedTyped.v at this table: every composite with typed arguments is typed, for all dimensions and sorts *)
 Theorem every_composite m k p q G s : 0 < m -> k < p -> k < q -> p = S k \/ q = S k -> ok_sub K T G s (glued m k p q) ->
   ok_tm K T G (composite rule_ m k p q s) (subst_ty (glued_type rule_ m k p q) s).
-Proof. apply composite_typed; try reflexivity. intros [[|[]|[]]|n]; try reflexivity. exact (Nat.eqb_refl n). Qed.
+Proof.
+  apply composite_typed; try reflexivity.
+  - intros c ix r e _. exact e.
+  - exact (with_reads rule_ T _ _ (fun _ => eq_refl)).
+  - intros [[|[]|[]]|n]; try reflexivity. exact (Nat.eqb_refl n).
+Qed.
 
 (* (i≡): for a composite c of type ≡ between arrows, |c| is joined to the composite of the
    arrows of its factors. So |c · d| ≡ |c| ; |d|, and |·| commutes with whiskers. The two have literally the same type. *)

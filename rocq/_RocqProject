@@ -250,6 +250,7 @@ Core/Kernel.v
 Core/ShapeNatural.v
 Core/KernelCells.v
 Core/KernelContraction.v
+Core/KernelComposites.v
 Core/KernelPlanarExamples.v
 Core/StructuresGrpdExamples.v
 Core/CarrierDataExamples.v

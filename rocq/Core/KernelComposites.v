@@ -1,0 +1,25 @@
+(* The composites of SortedWords.v in the kernel's one table, with definitions: the composite
+   of two typed cells that meet is typed, in every dimension, for arrows, for cells of type ≡, and for
+   whiskers of cells of type ≡ by arrows. *)
+From Stdlib Require Import Lia.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Definitions Core.Words Core.SortedWords Core.SortedTyped Core.Kernel Core.KernelContraction.
+Section Composites.
+Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
+Local Abbreviation K := (head N).
+Context (defs : @definitions K) (apart : separate (kernel eq_name eq_sound) defs).
+Local Abbreviation T := (with_definitions (kernel eq_name eq_sound) defs).
+Local Abbreviation rule := (@Kernel.rule N).
+Theorem kernel_composite m k p q G s : 0 < m -> k < p -> k < q -> p = S k \/ q = S k -> ok_sub K T G s (glued m k p q) ->
+  ok_tm K T G (composite rule m k p q s) (subst_ty (glued_type rule m k p q) s).
+Proof.
+  apply (composite_typed rule T (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_)); reflexivity.
+Qed.
+Theorem kernel_join G k (c d : @cell K) : ok_ctx K T G -> SortedWords.composable k c d -> sorted (join_sort c d) (fst c) = true -> sorted (join_sort c d) (fst d) = true ->
+  ok_ty K T G (fst c) -> ok_tm K T G (snd c) (fst c) -> ok_ty K T G (fst d) -> ok_tm K T G (snd d) (fst d) -> meet k c d ->
+  ok_tm K T G (snd (join rule k c d)) (fst (join rule k c d)).
+Proof.
+  apply (join_typed rule T (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_)); reflexivity.
+Qed.
+End Composites.
+Print Assumptions kernel_composite.
+Print Assumptions kernel_join.

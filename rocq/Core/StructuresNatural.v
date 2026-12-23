@@ -656,12 +656,18 @@ Lemma classify_list q E t ts : list_args same mm t = Some ts -> classify st same
 Proof. intros h. destruct (list_args_form _ _ h) as (s & -> & _ & _). unfold classify. now destruct (uses_from q _). Qed.
 Lemma classify_const_uses q E t : classify st same mm q E t = Some p_const -> uses_from q t = false.
 Proof. exact (Structures.classify_const_uses st same mm q E t). Qed.
-Lemma all_parts_var q E ts ps t : all_parts st same mm q E ts = Some ps -> In t ts -> uses_from q t = true -> exists k, t = var k.
+Lemma open_uses q E t : classify st same mm q E t = Some p_open -> uses_from q t = true.
 Proof.
-  revert ps. induction ts as [|t' ts IH]; intros ps h i u; [destruct i|]. cbn [all_parts] in h.
-  destruct (classify st same mm q E t') as [[k|k d| |]|] eqn:c; try discriminate; destruct (all_parts st same mm q E ts) eqn:a; try discriminate.
-  - destruct i as [<-|i]; [exists k; exact (proj1 (classify_sort _ _ _ _ c))|exact (IH _ eq_refl i u)].
-  - destruct i as [<-|i]; [rewrite (classify_const_uses _ _ _ c) in u; discriminate|exact (IH _ eq_refl i u)].
+  destruct t as [j| |]; cbn [classify]; [destruct (sort_at q E j); [discriminate|destruct (Nat.ltb j q); discriminate]|..];
+    destruct (uses_from q _); [reflexivity|discriminate|reflexivity|discriminate].
+Qed.
+Lemma all_parts_in q E ts ps t : all_parts st same mm q E ts = Some ps -> In t ts ->
+  exists p, classify st same mm q E t = Some p /\ forall k d, p <> p_ext k d.
+Proof.
+  revert ps. induction ts as [|t' ts IH]; intros ps h i; [destruct i|]. cbn [all_parts] in h.
+  destruct (classify st same mm q E t') as [p|] eqn:c; [|discriminate]. destruct (all_parts st same mm q E ts) eqn:a; [|destruct p; discriminate].
+  destruct i as [<-|i]; [exists p; split; [exact c|]; destruct p; try discriminate; intros ? ? [=]|].
+  destruct p; try discriminate; exact (IH _ eq_refl i).
 Qed.
 Lemma map_classify_none q E t ps : list_parts st same mm q E t = Some ps -> classify st same mm q E t = None -> classify st same mm q (mC E) (mt t) = None.
 Proof.
@@ -670,9 +676,13 @@ Proof.
   destruct (uses_from q t) eqn:u; [|discriminate]. destruct (list_args_form _ _ h) as (s & et & _ & ets). destruct (list_args_form _ _ h') as (s' & et' & _ & ets').
   assert (uses_from q (mt t) = true) as ->; [|reflexivity].
   rewrite et in u. cbn [uses_from] in u. rewrite sub_uses_list, existsb_exists in u. destruct u as [x [ix ux]]. rewrite <- ets in ix.
-  destruct (all_parts_var _ _ _ _ _ ap ix ux) as [k ->].
-  rewrite et'. cbn [uses_from]. rewrite sub_uses_list, existsb_exists. exists (var k). split; [|exact ux].
-  rewrite <- ets'. apply (in_map mt) in ix. exact ix.
+  destruct (all_parts_in _ _ _ _ _ ap ix) as [p [cx ne]]. pose proof (map_classify _ _ _ _ cx) as cx'.
+  rewrite et'. cbn [uses_from]. rewrite sub_uses_list, existsb_exists. exists (mt x). split; [rewrite <- ets'; now apply in_map|].
+  destruct p as [k|k d| |].
+  - destruct (classify_sort _ _ _ _ cx') as [-> so]. cbn [uses_from]. apply Nat.leb_le. unfold sort_at in so. apply andb_true_iff in so as [l _]. now apply Nat.leb_le.
+  - now destruct (ne k d).
+  - rewrite (classify_const_uses _ _ _ cx) in ux. discriminate.
+  - exact (open_uses _ _ _ cx').
 Qed.
 Lemma map_hat q E (hmap hmap' : nat -> Tm K) t : classify st same mm q E t <> None ->
   (forall k, sort_at q E k = true -> mt (hmap k) = hmap' k) ->
@@ -933,12 +943,12 @@ Proof.
   - rewrite (list_lgen _ _ la). unfold lgen. cbn [subst_tm]. rewrite !compose_sb, <- lp. fold n. f_equal. f_equal.
     transitivity (map (fun i => nth i sa (var 0)) (seq 0 n)); [|rewrite <- lsa; apply seq_nth_map].
     unfold lsrc. rewrite map_map. fold n. apply map_ext_in. intros i ii. apply in_seq in ii.
-    assert (lA : length (map (fun i => match nth i ps p_const with p_sort _ => nth i (map (fun t => subst_tm t tgt) ts) (var 0) | _ => nth i sa (var 0) end) (seq 0 n)) = n)
+    assert (lA : length (map (fun i => if carries (nth i ps p_const) then nth i (map (fun t => subst_tm t tgt) ts) (var 0) else nth i sa (var 0)) (seq 0 n)) = n)
       by now rewrite length_map, length_seq.
-    destruct (nth i ps p_const) eqn:pi; cbn [subst_tm]; rewrite sb_lookup by lia; rewrite lL by lia; unfold linst; fold n.
+    destruct (carries (nth i ps p_const)) eqn:pi; cbn [subst_tm]; rewrite sb_lookup by lia; rewrite lL by lia; unfold linst; fold n.
     1: { rewrite app_nth2 by lia. rewrite lA. replace (n + i - n) with i by lia. rewrite app_nth1 by (rewrite length_map, length_seq; lia).
       now rewrite nth_map_seq by lia. }
-    all: rewrite app_nth1 by lia; rewrite nth_map_seq by lia; now rewrite pi.
+    rewrite app_nth1 by lia; rewrite nth_map_seq by lia; now rewrite pi.
   - cbn [subst_tm]. rewrite sb_lookup by lia. rewrite lL by lia. unfold linst. fold n.
     rewrite !app_nth2 by (rewrite ?length_map, ?length_seq; lia). rewrite !length_map, !length_seq. replace (3 * n - n - n - n) with 0 by lia. reflexivity.
 Qed.
@@ -1207,20 +1217,20 @@ Proof.
   - rewrite sb_len. cbn [arity Multimap.psub_arity len]. rewrite Multimap.stars_len. unfold Multimap.psub_objects.
     rewrite !length_app, length_firstn, length_skipn. cbn [length]. lia.
 Qed.
-Lemma map_lpre ps sa sb_ hm hm' Z g : (forall i k, nth i ps p_const = p_sort k -> mt (hm k) = hm' k) -> length sb_ = length ps ->
-  mt (lpre mm ps sa sb_ hm Z g) = lpre mm ps (map mt sa) (map mt sb_) hm' (mt Z) (mt g).
+Lemma map_lpre ps sa sb_ hs hs' Z g : (forall i, carries (nth i ps p_const) = true -> mt (hs i) = hs' i) -> length sb_ = length ps ->
+  mt (lpre mm ps sa sb_ hs Z g) = lpre mm ps (map mt sa) (map mt sb_) hs' (mt Z) (mt g).
 Proof.
   intros hmap l. unfold lpre. set (n := length ps) in *.
   assert (forall xs cur f, length cur = n -> (forall i, In i xs -> i < n) ->
-    let r := fold_left (fun (cf : list (Tm K) * Tm K) i => let '(cur, f) := cf in match nth i ps p_const with
-         | p_sort k => (firstn i cur ++ [nth i sa (var 0)] ++ skipn (S i) cur, psub_at mm i n cur sa Z f (hm k))
-         | _ => (cur, f) end) xs (cur, f) in
-    (map mt (fst r), mt (snd r)) = fold_left (fun (cf : list (Tm K) * Tm K) i => let '(cur, f) := cf in match nth i ps p_const with
-         | p_sort k => (firstn i cur ++ [nth i (map mt sa) (var 0)] ++ skipn (S i) cur, psub_at mm i n cur (map mt sa) (mt Z) f (hm' k))
-         | _ => (cur, f) end) xs (map mt cur, mt f)) as gen.
+    let r := fold_left (fun (cf : list (Tm K) * Tm K) i => let '(cur, f) := cf in
+         if carries (nth i ps p_const) then (firstn i cur ++ [nth i sa (var 0)] ++ skipn (S i) cur, psub_at mm i n cur sa Z f (hs i))
+         else (cur, f)) xs (cur, f) in
+    (map mt (fst r), mt (snd r)) = fold_left (fun (cf : list (Tm K) * Tm K) i => let '(cur, f) := cf in
+         if carries (nth i ps p_const) then (firstn i cur ++ [nth i (map mt sa) (var 0)] ++ skipn (S i) cur, psub_at mm i n cur (map mt sa) (mt Z) f (hs' i))
+         else (cur, f)) xs (map mt cur, mt f)) as gen.
   { induction xs as [|i xs IH]; intros cur f lc below; [reflexivity|]. cbn [fold_left].
-    destruct (nth i ps p_const) as [k|k d| |] eqn:pi; [|apply IH; [exact lc|intros; apply below; now right]..].
-    rewrite <- (hmap _ _ pi), <- (map_psub_at _ _ _ _ _ _ _ lc (below i (or_introl eq_refl))).
+    destruct (carries (nth i ps p_const)) eqn:pi; [|apply IH; [exact lc|intros; apply below; now right]].
+    rewrite <- (hmap _ pi), <- (map_psub_at _ _ _ _ _ _ _ lc (below i (or_introl eq_refl))).
     replace (firstn i (map mt cur) ++ [nth i (map mt sa) (var 0)] ++ skipn (S i) (map mt cur))
       with (map mt (firstn i cur ++ [nth i sa (var 0)] ++ skipn (S i) cur))
       by (rewrite !map_app, firstn_map, skipn_map; cbn [map]; now rewrite map_nth0).
@@ -1233,8 +1243,8 @@ Qed.
 Lemma all_parts_sort q E ts ps i k : all_parts st same mm q E ts = Some ps -> nth i ps p_const = p_sort k -> sort_at q E k = true.
 Proof.
   revert ps i. induction ts as [|t ts IH]; intros ps i h; cbn [all_parts] in h; [injection h as <-; now destruct i|].
-  destruct (classify st same mm q E t) as [[k'|k' d| |]|] eqn:c; try discriminate; destruct (all_parts st same mm q E ts) eqn:a; try discriminate;
-    injection h as <-; (destruct i as [|i]; cbn [nth]; [|exact (IH _ _ eq_refl)]); [|discriminate].
+  destruct (classify st same mm q E t) as [p|] eqn:c; [|discriminate]; destruct (all_parts st same mm q E ts) eqn:a; [|destruct p; discriminate].
+  destruct p as [k'|k' d| |]; try discriminate; injection h as <-; (destruct i as [|i]; cbn [nth]; [|exact (IH _ _ eq_refl)]); try discriminate.
   intros [= <-]. exact (proj2 (classify_sort _ _ _ _ c)).
 Qed.
 
@@ -1268,14 +1278,14 @@ Proof.
 Qed.
 Lemma lslots_len n : length (lslots (K := K) n) = S (3 * n).
 Proof. unfold lslots. rewrite !length_app, !repeat_length, length_map, length_seq. cbn [length]. lia. Qed.
-Lemma lpre_in ps sa sb_ hm Z g n0 : length sa = length ps -> length sb_ = length ps -> forallb (tm_in n0) sa = true -> forallb (tm_in n0) sb_ = true ->
-  tm_in n0 Z = true -> (forall i k, nth i ps p_const = p_sort k -> tm_in n0 (hm k) = true) -> tm_in n0 g = true -> tm_in n0 (lpre mm ps sa sb_ hm Z g) = true.
+Lemma lpre_in ps sa sb_ hs Z g n0 : length sa = length ps -> length sb_ = length ps -> forallb (tm_in n0) sa = true -> forallb (tm_in n0) sb_ = true ->
+  tm_in n0 Z = true -> (forall i, carries (nth i ps p_const) = true -> tm_in n0 (hs i) = true) -> tm_in n0 g = true -> tm_in n0 (lpre mm ps sa sb_ hs Z g) = true.
 Proof.
   intros la lb ia ib iZ ih ig. unfold lpre. set (n := length ps) in *.
   assert (forall xs cur f, length cur = n -> forallb (tm_in n0) cur = true -> tm_in n0 f = true -> (forall i, In i xs -> i < n) ->
-    let r := fold_left (fun (cf : list (Tm K) * Tm K) i => let '(cur, f) := cf in match nth i ps p_const with
-         | p_sort k => (firstn i cur ++ [nth i sa (var 0)] ++ skipn (S i) cur, psub_at mm i n cur sa Z f (hm k))
-         | _ => (cur, f) end) xs (cur, f) in tm_in n0 (snd r) = true) as gen.
+    let r := fold_left (fun (cf : list (Tm K) * Tm K) i => let '(cur, f) := cf in
+         if carries (nth i ps p_const) then (firstn i cur ++ [nth i sa (var 0)] ++ skipn (S i) cur, psub_at mm i n cur sa Z f (hs i))
+         else (cur, f)) xs (cur, f) in tm_in n0 (snd r) = true) as gen.
   { induction xs as [|i xs IH]; intros cur f lc ic iff below; [exact iff|]. cbn [fold_left].
     pose proof (below i (or_introl eq_refl)) as il.
     assert (ina : tm_in n0 (nth i sa (var 0)) = true) by (rewrite forallb_forall in ia; apply ia, nth_In; lia).
@@ -1283,10 +1293,10 @@ Proof.
     assert (ifs : forallb (tm_in n0) (firstn i cur) = true /\ forallb (tm_in n0) (skipn (S i) cur) = true).
     { split; apply forallb_forall; intros x hx; apply (proj1 (forallb_forall _ _) ic);
         [rewrite <- (firstn_skipn i cur); apply in_or_app; now left|rewrite <- (firstn_skipn (S i) cur); apply in_or_app; now right]. }
-    destruct (nth i ps p_const) as [k|k d| |] eqn:pi; [|apply IH; auto; intros; apply below; now right..].
+    destruct (carries (nth i ps p_const)) eqn:pi; [|apply IH; auto; intros; apply below; now right].
     apply IH; [rewrite !length_app, length_firstn, length_skipn; cbn [length]; lia| | |intros; apply below; now right].
     - rewrite !forallb_app. cbn [forallb]. now rewrite (proj1 ifs), (proj2 ifs), ina.
-    - unfold psub_at. cbn [tm_in]. rewrite sb_in, !forallb_app. cbn [forallb]. rewrite (proj1 ifs), (proj2 ifs), inc, ina, iZ, iff, (ih _ _ pi). reflexivity. }
+    - unfold psub_at. cbn [tm_in]. rewrite sb_in, !forallb_app. cbn [forallb]. rewrite (proj1 ifs), (proj2 ifs), inc, ina, iZ, iff, (ih _ pi). reflexivity. }
   apply (gen (seq 0 n) sb_ g lb ib ig). intros i ii. apply in_seq in ii. lia.
 Qed.
 Section Lbase.
@@ -1300,12 +1310,11 @@ Proof. unfold lsrc. rewrite map_map. apply map_ext. intros i. now destruct (nth 
 Lemma lsrc_in : forallb (tm_in (2 * n)) (lsrc (K := K) ps) = true.
 Proof.
   apply forallb_forall. intros x hx. unfold lsrc in hx. apply in_map_iff in hx as (i & <- & hi). apply in_seq in hi.
-  destruct (nth i ps p_const); apply Nat.ltb_lt; lia.
+  destruct (carries (nth i ps p_const)); apply Nat.ltb_lt; lia.
 Qed.
-Lemma gparts_sort i k : nth i (gparts ps) p_const = p_sort k -> k = i /\ i < n.
+Lemma gparts_carries i : carries (nth i (gparts ps) p_const) = true -> i < n.
 Proof.
-  unfold gparts. destruct (Nat.lt_ge_cases i n) as [l|g]; [|rewrite nth_overflow by (rewrite length_map, length_seq; lia); discriminate].
-  rewrite nth_map_seq by exact l. destruct (nth i ps p_const); [now intros [= ->]|discriminate..].
+  unfold gparts. destruct (Nat.lt_ge_cases i n) as [l|g]; [easy|rewrite nth_overflow by (rewrite length_map, length_seq; lia); discriminate].
 Qed.
 Lemma fixed_llvl k :
   proper (fst (llvl cell mm ps k)) = true /\ mT (fst (llvl cell mm ps k)) = fst (llvl cell mm ps k) /\
@@ -1333,28 +1342,28 @@ Proof.
     + apply forallb_forall. intros x hx. apply (proj1 (proj2 (in_more (2 * n) n0 ltac:(lia)))). exact (proj1 (forallb_forall _ _) lsrc_in x hx).
     + apply vars_in. lia.
     + apply Nat.ltb_lt. lia.
-    + intros i k0 pi. destruct (gparts_sort _ _ pi) as [-> il]. apply Nat.ltb_lt. lia. }
+    + intros i pi. pose proof (gparts_carries _ pi). apply Nat.ltb_lt. lia. }
   destruct (fixed_elvl (lslots (K := K) n) B0 R0 W0 (lslots_in n) (lslots_fixed n) iB mB eq_refl eq_refl mR mW iR iW k) as (pR & mR' & mW' & iR' & _).
   split; [exact pR|split; [exact mR'|split; [exact mW'|exact iR']]].
 Qed.
-Lemma map_linst (sa sb_ : list (Tm K)) hm hm' Z : (forall i k, nth i ps p_const = p_sort k -> mt (hm k) = hm' k) ->
-  map mt (linst ps sa sb_ hm Z) = linst ps (map mt sa) (map mt sb_) hm' (mt Z).
+Lemma map_linst (sa sb_ : list (Tm K)) hs hs' Z : (forall i, carries (nth i ps p_const) = true -> mt (hs i) = hs' i) ->
+  map mt (linst ps sa sb_ hs Z) = linst ps (map mt sa) (map mt sb_) hs' (mt Z).
 Proof.
   intros hmap. unfold linst. rewrite !map_app, !map_map. cbn [map]. f_equal; [|f_equal; [|f_equal]].
-  - apply map_ext. intros i. destruct (nth i ps p_const); now rewrite map_nth0.
+  - apply map_ext. intros i. destruct (carries (nth i ps p_const)); now rewrite map_nth0.
   - apply map_ext. intros i. now rewrite map_nth0.
-  - apply map_ext. intros i. destruct (nth i ps p_const) eqn:pi; [now apply hmap with i|..];
-      rewrite map_nth0; change (unit_ star (nth i sa (var 0))) with (Structures.one (nth i sa (var 0))); now rewrite m_one.
+  - apply map_ext. intros i. destruct (carries (nth i ps p_const)) eqn:pi; [now apply hmap|].
+    rewrite map_nth0; change (unit_ star (nth i sa (var 0))) with (Structures.one (nth i sa (var 0))); now rewrite m_one.
 Qed.
 Lemma map_flat_pairs (uvs : list (Tm K * Tm K)) : map mt (flat_map (fun '(u, v) => [u; v]) uvs) = flat_map (fun '(u, v) => [u; v]) (map map_pair uvs).
 Proof. induction uvs as [|[u v] uvs IH]; [reflexivity|]. cbn [flat_map map map_pair app]. now rewrite IH. Qed.
-Lemma map_lwhisk sa sb_ hm hm' Z uvs c : (forall i k, nth i ps p_const = p_sort k -> mt (hm k) = hm' k) ->
+Lemma map_lwhisk sa sb_ hm hm' Z uvs c : (forall i, carries (nth i ps p_const) = true -> mt (hm i) = hm' i) ->
   mt (lwhisk cell mm ps sa sb_ hm Z uvs c) = lwhisk cell mm ps (map mt sa) (map mt sb_) hm' (mt Z) (map map_pair uvs) (mt c).
 Proof.
   intros hmap. unfold lwhisk. rewrite map_subst_tm, (proj1 (proj2 (proj2 (fixed_llvl (length uvs))))), m_var, map_sb, length_map.
   f_equal. f_equal. rewrite !map_app, (map_linst _ _ _ hm'), map_flat_pairs by exact hmap. reflexivity.
 Qed.
-Lemma map_ltype sa sb_ hm hm' Z uvs : (forall i k, nth i ps p_const = p_sort k -> mt (hm k) = hm' k) ->
+Lemma map_ltype sa sb_ hm hm' Z uvs : (forall i, carries (nth i ps p_const) = true -> mt (hm i) = hm' i) ->
   mT (ltype cell mm ps sa sb_ hm Z uvs) = ltype cell mm ps (map mt sa) (map mt sb_) hm' (mt Z) (map map_pair uvs).
 Proof.
   intros hmap. unfold ltype. rewrite map_subst, (proj1 (proj2 (fixed_llvl (length uvs)))), map_sb, length_map.
@@ -1399,6 +1408,15 @@ Proof.
     + exact (open_covariant _ _ _ e qe).
     + rewrite prefix_args_len by lia. rewrite BrepNatural.take_len by lia. lia.
 Qed.
+Lemma map_lmaps ts ps i : all_parts st same mm q E ts = Some ps -> carries (nth i ps p_const) = true ->
+  mt (lmaps st same mm q E src tgt hm hc ts i) = lmaps st same mm q (mC E) (mS src) (mS tgt) hm' hc' (map mt ts) i.
+Proof.
+  intros a ci. destruct (Nat.lt_ge_cases i (length ps)) as [l|g]; [|rewrite nth_overflow in ci by exact g; discriminate].
+  rewrite (all_parts_len _ _ _ _ a) in l.
+  destruct (all_parts_in _ _ _ _ _ a (nth_In ts (var 0) l)) as (p & cp & _).
+  unfold lmaps. rewrite map_nth0, map_shat by (rewrite cp; discriminate).
+  destruct (shat st same mm q E src tgt hm hc (nth i ts (var 0))); cbn [option_map]; [reflexivity|apply m_var].
+Qed.
 Lemma upright_prefix (l1 l2 : list (bool * Tm K * Tm K)) : upright (dirs_of (l1 ++ l2)) = true -> upright (dirs_of l1) = true.
 Proof.
   unfold dirs_of. rewrite map_app. induction l1 as [|[[x ?] ?] l1 IH]; [reflexivity|]. cbn [map app upright].
@@ -1427,9 +1445,9 @@ Proof.
     + destruct cS as [cS|cS]; [easy|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [clear cS|easy].
       rewrite (map_classify_none _ _ _ _ lp c1), (map_list_parts _ _ _ _ lp).
       unfold list_parts in lp. destruct (list_args same mm Sr) as [ts|] eqn:la; [|discriminate].
-      rewrite (proj1 (map_list_args _ _ la)). rewrite (map_lpre _ _ _ _ hm').
+      rewrite (proj1 (map_list_args _ _ la)). rewrite (map_lpre _ _ _ _ (lmaps st same mm q (mC E) (mS src) (mS tgt) hm' hc' (map mt ts))).
       * rewrite !map_map, map_subst_tm. f_equal; apply map_ext; intros; now rewrite map_subst_tm.
-      * intros i k pi. apply hm_map. exact (all_parts_sort _ _ _ _ _ _ lp pi).
+      * intros i pi. exact (map_lmaps _ _ _ lp pi).
       * rewrite length_map. symmetry. exact (all_parts_len _ _ _ _ lp).
   - assert (ends : map map_pair (ends_of (at_tgt tgt ds)) = ends_of (at_tgt (mS tgt) (map_levels ds))).
     { unfold ends_of, at_tgt, map_levels. rewrite !map_map. apply map_ext. intros [[d a] b]. cbn. now rewrite !map_subst_tm. }
@@ -1443,7 +1461,7 @@ Proof.
       assert (lps := lp). unfold list_parts in lps. destruct (list_args same mm Sr) as [ts|] eqn:la; [|discriminate].
       rewrite (proj1 (map_list_args _ _ la)).
       assert (two : 2 <= length ps) by (rewrite (all_parts_len _ _ _ _ lps); destruct (list_args_form _ _ la) as (s0 & _ & l2 & ->); now rewrite length_sub_list).
-      rewrite (map_lwhisk ps two _ _ _ hm') by (intros i k pi; apply hm_map; exact (all_parts_sort _ _ _ _ _ _ lps pi)).
+      rewrite (map_lwhisk ps two _ _ _ (lmaps st same mm q (mC E) (mS src) (mS tgt) hm' hc' (map mt ts))) by (intros i pi; exact (map_lmaps _ _ _ lps pi)).
       rewrite ends, !map_map, map_subst_tm. f_equal; apply map_ext; intros; now rewrite map_subst_tm.
 Qed.
 Lemma map_ctype A : covariant_entry st same mm true q E A = true ->
@@ -1463,7 +1481,7 @@ Proof.
       assert (lps := lp). unfold list_parts in lps. destruct (list_args same mm Sr) as [ts|] eqn:la; [|discriminate].
       rewrite (proj1 (map_list_args _ _ la)). cbv zeta.
       assert (two : 2 <= length ps) by (rewrite (all_parts_len _ _ _ _ lps); destruct (list_args_form _ _ la) as (s0 & _ & l2 & ->); now rewrite length_sub_list).
-      rewrite (map_ltype ps two _ _ _ hm') by (intros i k pi; apply hm_map; exact (all_parts_sort _ _ _ _ _ _ lps pi)).
+      rewrite (map_ltype ps two _ _ _ (lmaps st same mm q (mC E) (mS src) (mS tgt) hm' hc' (map mt ts))) by (intros i pi; exact (map_lmaps _ _ _ lps pi)).
       rewrite !map_map, map_subst_tm. f_equal; try (apply map_ext; intros; now rewrite map_subst_tm).
       unfold ends_of, at_tgt, map_levels. rewrite !map_map. apply map_ext. intros [[d a] b]. cbn. now rewrite !map_subst_tm.
 Qed.

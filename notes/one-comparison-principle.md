@@ -1,6 +1,6 @@
 # Is there one statement behind the comparison rules?
 
-*2026-12-23, ledger S109. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. It continues `rules-from-wanted-results.md` §7. (prod) and (full) are as there: P(A₁, …, Aₙ) ≃ A₁ × … × Aₙ, and "Core and full image are inverse", with its halves (img) and (gen). (C2) is in `universality-new-kernel.md`. D is the family of the disks Dⁿ over ℕ.*
+*2026-12-23, ledger S109. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level. Read (`reviews/one-comparison-principle-check-2026-12-23.md`): §1 holds, Theorem 2 has a gap in step 1, and a changed proof is given there. It continues `rules-from-wanted-results.md` §7. (prod) and (full) are as there: P(A₁, …, Aₙ) ≃ A₁ × … × Aₙ, and "Core and full image are inverse", with its halves (img) and (gen). (C2) is in `universality-new-kernel.md`. D is the family of the disks Dⁿ over ℕ.*
 
 ## 0. Answer
 

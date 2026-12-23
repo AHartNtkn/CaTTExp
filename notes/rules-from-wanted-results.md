@@ -443,7 +443,7 @@ For groups that are not trivial, the first structure of Σ_Γ has Γ as the loop
 
 **A common reason exists, but it is not finite.** In ω-categories all four hold because a map is invertible if it is so on cells of every shape Dⁿ. That principle has a premise for each n. (*Later:* with the disks as one family over ℕ it is one premise, `one-comparison-principle.md`.) Its finite part for objects and arrows is (gen).
 
-**The two are about different things.** (prod) compares two ways to combine objects. (full) compares an object with its objects and arrows. The models 𝒢 and 𝒬 of Theorem 6.4 change only the tensor, and limits, colimits, Core and Img are computed in each degree. So (img) and (gen) hold there [argued], while (prod) fails at n = 0 in 𝒢 and at n = 2 in 𝒬. So (full) does not give (prod). That (prod) does not give (full) I have not shown. Whether (C1′) follows from (gen) *together with descent* is a different question and stays open (§5).
+**The two are about different things.** (prod) compares two ways to combine objects. (full) compares an object with its objects and arrows. The models 𝒢 and 𝒬 of Theorem 6.4 change only the tensor, and limits, colimits, Core and Img are computed in each degree. So (img) and (gen) hold there [argued], while (prod) fails at n = 0 in 𝒢 and at n = 2 in 𝒬. So (full) does not give (prod). That (prod) does not give (full) I have not shown. (C1′) does not follow from (gen) together with descent either (`product-comparison.md` §1, checked). Splitting (full) into (img) and (cells), "an object is its cells", would be stronger than (full): `reviews/one-comparison-principle-check-2026-12-23.md` §3.
 
 ## 8. The set after this
 

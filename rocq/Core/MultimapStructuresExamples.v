@@ -127,9 +127,22 @@ Proof. vm_compute. reflexivity. Qed.
 (* at σ : X → X ⊗ V (context V, X, σ): [σ] : X → ν *)
 Example coal_lift_typed : checks Ecoal (hl s_lift 1 1 Ecoal (ids 3)) (arr star (var 1) Coal) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example coal_cell : match st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell false 1 2) (d_ctx Ecoal [] d_nil) with
-  | Some r => checks (arity r) (usual_lift_cell m_st m_rule bare_same Kernel.multimap false 1 2 (d_ctx Ecoal [] d_nil)) (result r)
-  | None => false end = true.
+(* The cell of (lift) in its usual form, σ_c ; T([σ]) ≡ [σ] ; c_ν, with T([σ]) = [σ] ⊗ V := 1⟨[σ]⟩
+   by (nat) at the target X ⊗ V ([shat]), derived from the cell of (lift) by (nat-β) at T's index *)
+Definition uc f q i E := usual_lift_cell m_st m_rule bare_same Kernel.multimap f q i (d_ctx E [] d_nil).
+Definition ar f q i E := match st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell f q i) (d_ctx E [] d_nil) with Some r => arity r | None => empty end.
+Definition th f q E (src tgt : Sub K) (t : Tm K) := match shat m_st bare_same Kernel.multimap q E src tgt
+  (fun k => former (m_st (mk_st s_lift f q k)) (d_ctx E [] d_nil) (ids (len E))) (fun d => former (m_st (mk_st s_lift_cell f q d)) (d_ctx E [] d_nil) (ids (len E))) t
+  with Some h => h | None => var 0 end.
+Definition coalT := th false 1 Ecoal (ids 3) (gen_sub m_st false 1 (d_ctx Ecoal [] d_nil) Ecoal) (tenAt (var 1) (var 0)).
+Definition clift := hl s_lift 1 1 Ecoal (ids 3).
+Example coal_cell_not_raw : match st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell false 1 2) (d_ctx Ecoal [] d_nil) with
+  | Some r => checks (arity r) (uc false 1 2 Ecoal) (result r) | None => true end = false.
+Proof. vm_compute. reflexivity. Qed.
+Example coalT_typed : checks (ar false 1 2 Ecoal) coalT (arr star (tenAt (var 1) (var 0)) (tenAt Coal (var 0))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example coal_cell : checks (ar false 1 2 Ecoal) (uc false 1 2 Ecoal) (eqv (arr star (var 1) (tenAt Coal (var 0)))
+  (comp (var 1) (tenAt (var 1) (var 0)) (var 2) (tenAt Coal (var 0)) coalT) (comp (var 1) Coal clift (tenAt Coal (var 0)) (hl s_gen 1 2 Ecoal (ids 1)))) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* The context of morphisms σ → τ is well formed: h_X : X → B and h_c, whose type is built
    with (nat) at C := (X ▸ B ⊗ V) (comp_ty), so T(h) = 1⟨h⟩ is not a new rule *)
@@ -144,6 +157,15 @@ Definition Ealg := ctx [star; star; arr star (tenAt (var 1) (var 0)) (var 1)].
 Example alg_formed : checks (ctx [star]) (hd s_form 1 1 Ealg (ids 1)) star = true.
 Proof. vm_compute. reflexivity. Qed.
 Example alg_lift_typed : checks Ealg (hd s_lift 1 1 Ealg (ids 3)) (arr star (hd s_form 1 1 Ealg (subs [var 0])) (var 1)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* its cell of (lift) in the usual form a_μ ; [σ] ≡ S([σ]) ; σ_a, with S([σ]) = [σ] ⊗ V := 1⟨[σ]⟩ *)
+Definition algS := th true 1 Ealg (gen_sub m_st true 1 (d_ctx Ealg [] d_nil) Ealg) (ids 3) (tenAt (var 1) (var 0)).
+Definition Alg := hd s_form 1 1 Ealg (ids 1).
+Example algS_typed : checks (ar true 1 2 Ealg) algS (arr star (tenAt Alg (var 0)) (tenAt (var 1) (var 0))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example alg_cell : checks (ar true 1 2 Ealg) (uc true 1 2 Ealg) (eqv (arr star (tenAt Alg (var 0)) (var 1))
+  (comp (tenAt Alg (var 0)) Alg (hd s_gen 1 2 Ealg (ids 1)) (var 1) (hd s_lift 1 1 Ealg (ids 3)))
+  (comp (tenAt Alg (var 0)) (tenAt (var 1) (var 0)) algS (var 1) (var 2))) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example alg_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ealg 3) (unit_ star (var 0)) (arr star (var 0) (var 0)) = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -387,16 +409,15 @@ Example shape2_cells : forall a c, In (a, c) [(1, 0); (2, 0)] ->
   forallb (fun e => checks (actx 2 a c) (shc 2 a c e)
                       (kappa_ty m_st m_mm m_rule 2 a c (sh_ 2 a c) e (map (shc 2 a c) (seq 0 e)))) (seq 0 5) = true.
 Proof. intros a c [e|[e|[]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
-(* In another gap (c ≥ 1) the cells below the top are accepted, and the top cell is
-   refused: its move, at level 2 over maps with an input after the gap, is a coherence
-   over cells of type ≡ in that gap, which neither contraction (last gap only) nor the
-   input word (it does not read a coherence with cells inside a type) accepts yet
-   (open-issues S127) *)
-Example shape2_other_gap : forall a c, In (a, c) [(1, 1); (0, 1)] ->
+(* In another gap (c ≥ 1) too: the top cell's move, at level 2 over maps with an input
+   after the gap, is a coherence over cells of type ≡ in that gap. The input word reads
+   it as an inner coherence whose Δ the globular rule contracts (PlanarTree.v,
+   [contracted_accept]; S127 (ii)) *)
+Example shape2_other_gap : forall a c, In (a, c) [(1, 1); (0, 1); (0, 2); (1, 2); (2, 1)] ->
   checks (actx 2 a c) (sh_ 2 a c) (fmap m_st m_mm 2 a c) = true /\
-  map (fun e => checks (actx 2 a c) (shc 2 a c e)
-                      (kappa_ty m_st m_mm m_rule 2 a c (sh_ 2 a c) e (map (shc 2 a c) (seq 0 e)))) (seq 0 5) = [true; true; true; true; false].
-Proof. intros a c [e|[e|[]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
+  forallb (fun e => checks (actx 2 a c) (shc 2 a c e)
+                      (kappa_ty m_st m_mm m_rule 2 a c (sh_ 2 a c) e (map (shc 2 a c) (seq 0 e)))) (seq 0 5) = true.
+Proof. intros a c [e|[e|[e|[e|[e|[]]]]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
 (* k = 3: the globe of dimension 3 in ( ▸ X) has a cell of dimension 4, which the
    entries of Core/Structures.v have at every dimension, so ⟦D³⟧ is formed *)
 Example disk3_formed : checks empty (disk m_st m_mm 3) star = true.
@@ -405,6 +426,12 @@ Example shape3_cells : checks (actx 3 0 0) (sh_ 3 0 0) (fmap m_st m_mm 3 0 0) = 
   forallb (fun e => checks (actx 3 0 0) (shc 3 0 0 e)
                       (kappa_ty m_st m_mm m_rule 3 0 0 (sh_ 3 0 0) e (map (shc 3 0 0) (seq 0 e)))) (seq 0 7) = true.
 Proof. split; vm_compute; reflexivity. Qed.
+(* k = 3 with inputs beside the disk, before it and after it *)
+Example shape3_inputs : forall a c, In (a, c) [(1, 0); (0, 1); (1, 1)] ->
+  checks (actx 3 a c) (sh_ 3 a c) (fmap m_st m_mm 3 a c) = true /\
+  forallb (fun e => checks (actx 3 a c) (shc 3 a c e)
+                      (kappa_ty m_st m_mm m_rule 3 a c (sh_ 3 a c) e (map (shc 3 a c) (seq 0 e)))) (seq 0 7) = true.
+Proof. intros a c [e|[e|[e|[]]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
 (* There is no cell past the last one *)
 Example shape1_no_fourth : checks (actx 1 1 1) (shc 1 1 1 3) star = false.
 Proof. vm_compute. reflexivity. Qed.

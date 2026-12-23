@@ -307,6 +307,10 @@ Definition sorted_reading (Th : Ctx K) (A : Ty K) : Ctx K * Ty K * list nat :=
   let xs := PasteOrder.canonical no_name (plain_ctx Th) in
   let ren := arguments (map (fun i => var (index_in i xs)) (seq 0 (len Th))) in
   (context (map (fun x => subst_ty (entry Th x) ren) xs), subst_ty A ren, xs).
+(* An inner coherence's Δ may hold cells ≡, as the Δ of the move MV_l does; the
+   globular rule judges its contraction, as for an outer coherence *)
+Definition contracted_accept (Th : Ctx K) (A : Ty K) : bool :=
+  match full_contraction rule_ Th with Some (G, k, _) => globular_accept G (subst_ty A k) | None => false end.
 Fixpoint wty (fuel : nat) (G : Ctx K) (env : wenv) (B : Ty K) {struct fuel} : option (Ty K) :=
   match fuel with 0 => None | S f =>
   match B with
@@ -379,7 +383,7 @@ with wtm (fuel : nat) (G : Ctx K) (env : wenv) (t : Tm K) {struct fuel} : option
                              | ws_entry e => match nth_error args e with Some a => wtm f G env a | None => None end end) lD) with
                     | Some Ts, Some A', Some args' =>
                         let '(Th, A'', xs) := sorted_reading (fold_left extend Ts empty) A' in
-                        if globular_accept Th A'' then
+                        if globular_accept Th A'' || contracted_accept Th A'' then
                           Some (coh_ rule_ Th A'' (arguments (map (fun x => match nth_error args' x with Some a => a | None => var 0 end) xs)))
                         else None
                     | _, _, _ => None end

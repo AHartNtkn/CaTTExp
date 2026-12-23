@@ -1,6 +1,6 @@
 (* Examples for the comma sources of Core/Structures.v (notes/extension-by-comma.md §1),
    in the kernel's table. *)
-From Stdlib Require Import Lists.List.
+From Stdlib Require Import Lists.List Bool.Bool.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.StructureNames Core.Structures Core.Kernel Core.StructuresExamples Core.Multimap.
 Import ListNotations.
 Local Abbreviation rows := (term_rows name T).
@@ -70,3 +70,18 @@ Definition Ecm_list_plain := ctx [star; star; ar 0 1; star; star; ar 4 1;
 Example ext_in_list_refused : ctx_ok Ecm_list = true /\ rows (n_st (mk_st s_form false 4 4)) (sig Ecm_list) = None /\
   ctx_ok Ecm_list_plain = true /\ at_arity (n_st (mk_st s_form false 4 4)) (sig Ecm_list_plain) = true.
 Proof. vm_compute. repeat split; reflexivity. Qed.
+(* The lift cell in its usual form at the source N ↓ W: e_σ ; 1 ≡ S([σ]) ; e_ν over T fixed,
+   with S([σ]) the (nat) former at N ↓ W ([shat]), moved from S(1) to 1 by (nat-β) at its
+   index; it is no longer the raw cell of (lift) *)
+Definition gs_cm := gen_sub (K := name) n_st false 4 (sig (Ecm true)) (Ecm true).
+Definition NWnu : Tm name := subst_tm (NW true) gs_cm.
+Definition S_cm : Tm name := match shat (K := name) n_st bare_same Kernel.multimap 4 (Ecm true) (ids 7) gs_cm
+  (fun k => at_head n_st s_lift false 4 k (sig (Ecm true)) (ids 7)) (fun d => at_head n_st s_lift_cell false 4 d (sig (Ecm true)) (ids 7)) (NW true)
+  with Some h => h | None => var 0 end.
+Example ext_usual_cell : match rows (lc false 4 6) (sig (Ecm true)) with
+  | Some r => (checks (arity r) S_cm (arr star (NW true) NWnu) &&
+      checks (arity r) (usual false 4 6 (sig (Ecm true)))
+        (eqv (arr star (NW true) (var 3)) (var 6) (comp (NW true) NWnu S_cm (var 3) (subst_tm (var 6) gs_cm))) &&
+      negb (checks (arity r) (usual false 4 6 (sig (Ecm true))) (result r)))%bool
+  | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.

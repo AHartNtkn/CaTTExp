@@ -425,6 +425,7 @@ So each solution space is a proposition and is inhabited, which gives (S-contr).
 - *The last clause.* Inv(P_m) holds iff the comparison tr_c ⇒ h is invertible, by the Yoneda argument of `fibrations-by-lifts.md` §2. Inv(P_m) is also a proposition of the same kind: P_m is a map of comma objects, so it is pointwise.
 
 So (c) holds for the sheet's form with G_T(h) for L(h), and the R-steps are unchanged.
+- *The two-clause form (PR 3395).* The sheet's (effective) now has only two clauses: the fibration structure and Inv of the ends. That the transport is h is a theorem (sheet §11). This removes the third output of (c), and with it its R-4 paragraph. R-1 step 1 used the third output only as a fact in 𝒱, where it is still true, being a theorem there. The plain pushout is the G_T(h) above. So §4.9′ covers the sheet as it stands, with one case fewer.
 
 **(d) What changes above.** At level 0, P9 is now the value of the body of glue, which is the pushout of total objects at ≡ and L(e) at →. The two computations agree, since both are fibres of R_{S,J}. The finite form for maps is the theorem of `descent-comparison-form.md` §3 read in 𝒱^J. Its input, maps out of L(h), is P4. So the check through W-points above is no longer needed, but it remains correct.
 

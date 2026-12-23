@@ -105,6 +105,7 @@ Kernel/SubResults.v
 Kernel/SubFuel.v
 Kernel/SubExamples.v
 Kernel/DualIndex.v
+Kernel/DualMarks.v
 Kernel/GAbs.v
 Kernel/GAbsNatural.v
 Kernel/GAbsResults.v

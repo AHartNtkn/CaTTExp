@@ -2,7 +2,7 @@
 -- §9.3; notes/comparison-triangles.md §4). A primitive η chosen apart from
 -- ε (or β) can be twisted by a central automorphism on one substitution
 -- component, which breaks surface conservativity. So η is now a lift:
---   FULL, SUB: η_f := lift(⟨f ; ι⟩, f, ε_{f;ι}), and its triangle
+--   FULL: η_f := lift(⟨f ; ι⟩, f, ε_{f;ι}), and its triangle
 --     ι·η_f ⇛ ε_{f;ι} is the lift's comparison liftE.
 --   BREP: η_f := Λ on cells from Λ(π ∘ f) to f with the β cells of
 --     Λ(π ∘ f) as components (LamCU), and its triangle η_f ▹ π ⇛ β is the
@@ -36,12 +36,6 @@ fail "FULL: the lift of a non-inv cell is not inv" (W A : *) (e : A -> A) (th : 
 fail "FULL: lift's cell must lie over the ends" (W A : *) (e : A -> A) (th : id(A) -> e) (u v : W -> Fu(A, e, th))
   (al : comp(v, iota(Fu(A, e, th))) -> comp(u, iota(Fu(A, e, th))))
   : u -> v := lift(Fu(A, e, th); u; v; al)
-
--- SUB: the same, with SUB-cons's premise (ε is inv, so η needs none)
-let Si (A : *) := Sub{ A ; ^inv }
-check "SUB: the triangle ι·η_f ⇛ ε_{f;ι}" (W A : *) (f : W -> Si(A))
-  : whiskR(etaf(Si(A); f), iota(Si(A))) -> eps(Si(A); comp(f, iota(Si(A))))
-  := liftE(Si(A); uni(Si(A); comp(f, iota(Si(A)))); f; eps(Si(A); comp(f, iota(Si(A)))))
 
 -- BREP at a limit: η_f is Λ on cells with the β cells as components
 let prod (A B : *) := Lim{ (a b : *) | A, B }

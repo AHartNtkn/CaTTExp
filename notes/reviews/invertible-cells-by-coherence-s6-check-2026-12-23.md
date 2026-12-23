@@ -1,10 +1,10 @@
 # Soundness of `invertible-cells-by-coherence.md` (PR 2789), §6, with §2's rule
 
-*2026-12-23, by "Get the groupoid core by comprehension", at the coordinator's request. Argument level. Read against `pseudo-vs-gray.md` Theorem 2 (the soundness of the present (coh), row 2 of `kernel-soundness.md`), `mark-schemes.md` 8b (formers act on paths), and `inverses-for-different-reasons.md` §3. "Decide whether the kernel needs marks" reads §§2 and 4.*
+*2026-12-23 (S3 updated for the second version of the note, PR 2813), by "Get the groupoid core by comprehension", at the coordinator's request. Argument level. Read against `pseudo-vs-gray.md` Theorem 2 (the soundness of the present (coh), row 2 of `kernel-soundness.md`), `mark-schemes.md` 8b (formers act on paths), and `inverses-for-different-reasons.md` §3. "Decide whether the kernel needs marks" reads §§2 and 4.*
 
-## Verdict: sound, in complete models, with S1–S5
+## Verdict: sound, in complete models, with S1–S5 and one repair (S3′)
 
-The argued soundness of §6 holds. The step the author flags holds, but by a different and simpler route than "the wider class of terms": the present (coh) is sound by a statement about **all** cells of the free model, and that statement covers the new terms once two small facts are stated (S1). The contraction steps (E) and (B) need one side condition each made explicit, and (B) needs complete models (S2, S3). Path-functoriality is the input already used by (ind) and (CYL-ind) (S4). The rule gives no inverse of a directed cell or of the interchanger (S5).
+The argued soundness of §6 holds. The step the author flags holds, but by a different and simpler route than "the wider class of terms": the present (coh) is sound by a statement about **all** cells of the free model, and that statement covers the new terms once two small facts are stated (S1). (E) needs its side condition made explicit (S2). (eqv) is sound in complete models (S3). Lemma E has a gap between steps 2 and 3, and making (eqv)'s arity take two inverses repairs it (S3′). Path-functoriality is the input already used by (ind) and (CYL-ind) (S4). The rule gives no inverse of a directed cell or of the interchanger (S5).
 
 ## S1. Parallel cells with equal values, for the wider class (the flagged step)
 
@@ -24,11 +24,19 @@ For c : u ≡_B y, the space of pairs (y : B, c : u ≡ y) is the based path spa
 
 The refused loop c : x ≡ x fails the first point, as it should.
 
-## S3. (B): Δ → Γ₀ is an equivalence, in complete models
+## S3. (eqv), in complete models (second version; it replaces the old (B))
 
-Given t : u → y, the data (s, l : s ; t ≡ 1_y) form the fibre over 1_y of – ; t on the core of Hom(y, u). If t is an equivalence, – ; t is an equivalence of homs, so this fibre is contractible. Likewise (s′, r). So the space of (y, t, s, s′, l, r) is equivalent to the space of (y, an equivalence u ≃ y). That space is contractible **if equivalences are the invertible cells**, which is completeness. Gepner–Heine oriented (∞, ω)-categories, and ∞Cat with lax transformations, are complete. So **(B) is sound in the intended models.** Two additions:
-- (B) needs the same side condition as (E): u does not depend on y, transitively, and t, s, s′, l, r are distinct variables not in u.
-- Soundness is claimed only for complete models. Any argument that uses a non-complete model must check (B) separately: an independence model, a strict ω-category model, or a model of `kernel-without-marks.md` Theorem 2.1. In a strict model an arrow with inverse data need not be an invertible cell of the model's ≡, depending on how ≡ is read. State this in §6, since earlier notes used strict models for counterexamples.
+*The first version of this review checked the contraction (B). The second version of the note, PR 2813, drops (B), and this section now checks (eqv) instead.*
+
+(eqv) is sound in complete models. Let t be an arrow with s, l : s ; t ≡ 1 and r : t ; s ≡ 1. Then t is an equivalence. By completeness, t is |e| for an invertible cell e : x ≡ y, unique up to contractible choice. So setting eqv := e and eqv° := the given cell is a legal choice, made uniformly in the arity. The note's reason for making (eqv) an operation instead of a contraction is correct. With a single s, the space of (s, l, r) over an equivalence t is not contractible: once (s, l) is fixed, r ranges over a space equivalent to the loops on 1_x. So contracting that group would be unsound. As an operation, (eqv) only picks a cell, and that needs no contractibility.
+
+The caveat on models stays. Any model used for counterexamples must be complete, or (eqv) must be dropped there. That includes strict ω-categories with ≡ read as equality, independence models, and the models of `kernel-without-marks.md` Theorem 2.1. The note says this for the bare core. State it in §6 too.
+
+## S3′. Lemma E, step 2 → 3: a gap, with a one-line repair
+
+Step 2 joins two data D, D′ for one t only in the reading with two inverses, (s, l) and (s′, r), each of which is contractible. But ê takes (eqv)'s single-s data (s, l, r). As shown in S3, r is not determined by (t, s, l) up to ≡. So two single-s data for one t need not be joined. Step 3 moves ê along a path of single-s data, and step 2 does not give such a path. The conclusion is still true in complete models, because |–| from ≡ to the core of → is an equivalence. But the derivation as written does not reach it.
+
+**Repair (recommended):** give (eqv) the arity with two inverses: x, y, t, s, l : s ; t ≡ 1_y, s′, r : t ; s′ ≡ 1_x. It is just as sound, since this space is contractible over equivalences. Then step 2 gives a path in the arity space itself, and step 3 goes through as written. *Alternative:* define ê on data with two inverses, as (eqv) at (t, s, l, r̃), where r̃ is r moved along s ≡ s′ (s ≡ s ; t ; s′ ≡ s′). Either way, `completeness.py` should run step 2 with the two-inverse data.
 
 ## S4. Every former acts on paths of its parameters
 

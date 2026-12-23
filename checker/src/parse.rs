@@ -425,7 +425,8 @@ impl Parser {
             return Ok(if is_fam { Expr::Fam(Box::new(b), cl, line) } else { Expr::Match(Box::new(b), cl, line) });
         }
         // FULL and SUB (spec §6.8, §6.9): `Full{ L ; x => c ; ^ms }`,
-        // `Sub{ L }`, `Sub{ L ; tail }`, `Sub{ L ; ^ms₁ }`, `Sub{ L ; ^ms₁ ; tail }`.
+        // `Sub{ … }` is still parsed so that the elaborator can refuse it with a
+        // reason (SUB is not a kernel former).
         // Encoded as App("Full#"/"Sub#") with marks as `#`-identifiers.
         if self.is_id("Full") || self.is_id("Sub") {
             let full = self.is_id("Full");

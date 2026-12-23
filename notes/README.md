@@ -21,6 +21,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`primitive-rules.md`](primitive-rules.md): every rule still primitive in the kernel, each with a derivation, a model, or "unknown"; (GLB) on the left and (A1) derived (E32; unchecked).
 - `g-abs-uses.md`: every use of (G-abs), and what can replace it: a lemma on monic maps to a groupoid, or one mark rule (unchecked).
 - [`without-fibration-types.md`](without-fibration-types.md): which derived rules survive the removal of the fibration types, which are open, and a model that shows which need a test at points (E28; unchecked).
+- [`core-and-points-operations.md`](core-and-points-operations.md): two finite operations, (susp) and (eq), that give back the core as a groupoid, (EQ-pt), (INV-pt) and most of (T-hom-pt) without fibrations (E28; proposals, unchecked).
 - [`derive-connections.md`](derive-connections.md): the marks of min and max derived without (CONN) and without (GLB) (E32; unchecked).
 - `g-abs-one-type-fibres.md`: a model where (G-abs) fails for a family of 1-types over ℕ and the other rules hold (unchecked).
 - [eq-pt-derivability.md](eq-pt-derivability.md): can (EQ-pt) be derived? Answered yes by `eq-pt-derivation.md`. Earlier: Checked: it is equivalent to the lifting condition (CF-1) for the map in question, and a counterexample reproduces itself on an explicit limit.
@@ -136,6 +137,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
 - [u-coprod-and-set-grpd-terms.md](u-coprod-and-set-grpd-terms.md): universality of coproducts, and `grpd_1` for ℕ and ⊤ ⊔ ⊤, as terms (E32).
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
+- [t-init-terms-plan.md](t-init-terms-plan.md): building the term trinit in the native checker, step by step, with owners.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
 - [truncation-descent-derivation.md](truncation-descent-derivation.md): descent along truncations (DESC-tr) from finite descent and INIT (checked).
@@ -157,6 +159,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).
 - [why-primitive.md](why-primitive.md): for each rule and clause of the kernel, a model that separates it, the open attempt to derive it, or that nobody has tried (E34; new results unchecked).
 - [uniform-kernel-from-literature.md](uniform-kernel-from-literature.md): what the published type theories do for each kind of kernel rule, and four proposals: signatures and cones as contexts without labels, FULL as an instance of BREP, certificates by corecursion, one form for all formers (E34; unchecked).
+- [brep-without-higher-cells.md](brep-without-higher-cells.md): cones as contexts for every limit in the spec, (higher) derived from uniqueness for maps and one statement about shapes, and which uses need `acc` (none found) (E34; unchecked).
+- [sheet-section-6-draft.md](sheet-section-6-draft.md): draft of the kernel sheet's §6 after the redesign: signatures and cones as contexts, six rules, no labels or tables (E34; waits for checks).
 - [signatures-reduced.md](signatures-reduced.md): BREP at a general cone target, and all labels on signature entries but `inv` on cells, are derivable; sources built with colimits and ⊗ unfold, and nested signatures flatten (E34; unchecked).
 - [fibration-types-along-equiv.md](fibration-types-along-equiv.md): certificates that move Cocart, Dist, DistPres and CC along ≡, in place of (ind) at a fibration type (E34; unchecked).
 - [generic-model-labels.md](generic-model-labels.md): (BREP-label) is derived, not a rule: the generic model's invertible cells at labels come from the witnesses `lift` and `data` (E33; checked).

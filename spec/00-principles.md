@@ -18,15 +18,15 @@ Models are a tool. A rule is explained by reading it in a model and checked by p
 
 **One system.** Every development is checked by the same rules, and no switch changes them. An assumption is a variable of the context. That a cell is invertible, or that an object is a groupoid, is also assumed by variables (chapter 3, §3.2). A file is only a container: nothing that affects the meaning of a statement is attached to it.
 
-## 0.2 No universes
+## 0.2 No universe yet
 
-There is no type of types. ⋆ is a sort: nothing has type "the collection of objects", and no term classifies objects, families or judgments.
+The kernel has no universe, and there is no type of types. ⋆ is a sort: nothing has type "the collection of objects", and no term classifies objects, families or judgments.
 
-*Why.* A universe would be an object of 𝒦 that classifies the objects of 𝒦, which needs a hierarchy of sizes. The constructions that universes are used for can be had without one.
+*Why.* The right notion of a universe for this kernel is not known. It would be an object of 𝒦 whose points are small objects and whose arrows are functors, and it needs a notion of size. Finding it is a research goal (S139 in `notes/open-issues.md`). No universe rule enters the kernel until there is a definition in the style of the kernel, with proofs that it is sound and that closed terms still compute. One difficulty is already visible: a rule that gives a code for an arbitrary object variable contradicts (nat). Many constructions that universes are used for can be had without one.
 
 **What is allowed.** A rule may bind an object variable, as in Lawvere's treatment of quantifiers, if its universal property is stated by cells. The kernel has one such rule, for the first and the last structure of a signature (chapter 9, §9.3). For a signature Δ on a variable object X, a map out of the initial model μΔ is given by a structure of Δ on the target. The rule binds X, as a context does, and forms one object.
 
-**What this costs.** Induction, families, the Yoneda lemma and Kan extensions are obtained from initial models, limits and fibrations (chapter 9). Small collections are objects: the groupoid of finite sets is a coproduct of classifying objects BΣₙ. What is lost is the use of a large collection as an object: the category of all sets, presheaf categories P(C), the Yoneda embedding as a map C → P(C). Recursion whose steps grow without bound, such as T_{n+1} = T_n → T_n, is lost too (`notes/universe-cost.md`, `notes/full-subobjects.md` §§5, 6).
+**What the lack of one costs.** Induction, families, the Yoneda lemma and Kan extensions are obtained from initial models, limits and fibrations (chapter 9). Small collections are objects: the groupoid of finite sets is a coproduct of classifying objects BΣₙ. What is lost is the use of a large collection as an object: the category of all sets, presheaf categories P(C), the Yoneda embedding as a map C → P(C). Recursion whose steps grow without bound, such as T_{n+1} = T_n → T_n, is lost too (`notes/universe-cost.md`, `notes/full-subobjects.md` §§5, 6).
 
 ## 0.3 Universal properties are witnessed by cells
 

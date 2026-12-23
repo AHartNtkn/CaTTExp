@@ -21,7 +21,7 @@
 CaTTExp designs a CaTT-style proof assistant whose reference reading is 𝒦, the ω-category of ω-categories with lax transformations (§0.1). It is one system, with no choice of model class (S31, S32); models justify rules and are not targets. Its commitments:
 - **A1.** CaTT-style rule classes with published precedents (§0.3).
 - **A2.** The most general version by derivability (§0.4): uniform L, with less general systems recovered by marks (lax / pseudo / strict).
-- **A3.** No universes (§0.2).
+- **A3.** No universe in the kernel (§0.2; a universe has been a research goal since 2026-12-23 (S139)).
 - **A4.** No definitional equalities; universal properties are cells (§0.3).
 - **A5.** A minimal, decidable kernel, with conveniences and fast paths above it, proved conservative (§0.5, §0.6, the ⊢hpol precedent).
 - **A6.** Enough ordinary mathematics (chapter 9 criterion).

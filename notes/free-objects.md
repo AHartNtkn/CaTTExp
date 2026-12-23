@@ -14,7 +14,7 @@ These come from Anthony's review of the first pass (2026-11-18). The words behin
 
 1. **The ambient stays external.** ωCat is never an object of the theory. Quantifying over all categories happens at the meta-level, through context variables `C : ⋆`, as in core CaTT.
    - Particular objects that support it may still have **Lawvere-style internal quantifiers**, given as adjoints to reindexing. Those are universal properties of those objects, not the mechanism for meta-level quantification.
-2. **No universes, ever.** There is no object classifying ω-categories, families, or presented objects. This includes the "object of finitely presented ω-categories" floated in the first pass.
+2. **No universe.** (The rule was "no universes, ever" when this was written; a universe has been a research goal since 2026-12-23 (S139).) There is no object classifying ω-categories, families, or presented objects. This includes the "object of finitely presented ω-categories" floated in the first pass.
 3. **No definitional β-rules for universal properties.** A universal property produces *cells*: a lifted map together with an invertible cell relating it to the data it was built from. It never produces a definitional equation.
 4. **Invertibility means invertibility in CaTT's models**, the coinductive notion that ICaTT internalises. It is not a parameter of the design.
 

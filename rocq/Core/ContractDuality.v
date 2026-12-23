@@ -43,7 +43,8 @@ Context (name_of : K -> option coh_name) (name_of_cell : forall c, name_of (cell
 Context (terms : K -> Data K -> Data K -> option (nat * Tm K)).
 (* No other former is sent to a variable. *)
 Hypothesis solid_terms : forall k ix0 ix n t, terms k ix0 ix = Some (n, t) -> is_var t = false.
-(* Duality is read over one-input sources (S127 (iii)) *)
+(* Duality is read over one-input sources: at a middle gap the generic type keeps a
+   list former, which the images do not read yet (S127 (i)) *)
 Hypothesis narrow : forall t, width K T t <= 1.
 Local Notation D := (dual cell T name_of terms).
 Hypothesis others : forall k ix r, name_of k = None -> term_rows K T k ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise D) (given r)) ->

@@ -167,6 +167,116 @@ Lemma sub_length G s D : ok_sub G s D -> sub_len s = len D.
 Proof. intros d. exact (proj2 (sub_scope K T _ _ _ d)). Qed.
 Ltac ids_off := rewrite ?(proj1 (subst_ids _)), ?(proj1 (proj2 (subst_ids _))).
 
+(* A cell in a middle gap (Cells.v, sphere_at): its generic type keeps the source's
+   former at the inputs X₁ … X_m. The type is typed when the rows of the formers
+   with two inputs or more take m objects, as the lists of maps do. *)
+Definition wide_rows : Prop := forall k ix r l, term_rows K T k ix = Some r -> 2 <= width K T (former k ix l) ->
+  arity r = fold_left extend (repeat star (len (arity r))) empty.
+(* and the number of inputs is the former's own, not its arguments' *)
+Definition wide_keep : Prop := forall k ix l, 2 <= width K T (former k ix l) -> width K T (former k ix l) <= width K T (former k ix (ids (sub_len l))).
+Definition wide_lists : Prop := wide_rows /\ wide_keep.
+Lemma fold_stars_S n (G : Ctx K) : fold_left extend (repeat star (S n)) G = extend (fold_left extend (repeat star n) G) star.
+Proof.
+  revert G. induction n as [|n IH]; intros G; [reflexivity|].
+  change (fold_left extend (repeat star (S (S n))) G) with (fold_left extend (repeat star (S n)) (extend G star)). rewrite IH. reflexivity.
+Qed.
+Lemma stars_ok n : ok_ctx (fold_left extend (repeat star n) empty).
+Proof. induction n as [|n IH]; [constructor|]. rewrite fold_stars_S. constructor; [exact IH|constructor]. Qed.
+Lemma gap_ok_arrg B t u g' g : gap_ok (width K T) (arrg B t u g') g = if is_star B then Nat.leb g (Nat.max 1 (width K T t)) else Nat.eqb g g'.
+Proof. destruct B; reflexivity. Qed.
+Lemma is_star_generic mid (B : Ty K) : is_star (snd (fst (sphere_at mid B))) = is_star B.
+Proof.
+  destruct B as [|B t u g|B t u]; [reflexivity| |cbn [sphere_at]; destruct (sphere_at mid B) as [[P H] s]; reflexivity].
+  destruct (sphere_arrg_cases mid B t u g) as [(k & ix & l & _ & _ & _ & ->) | ->]; [reflexivity|]. destruct (sphere_at _ B) as [[P H] s]. reflexivity.
+Qed.
+(* The sources read as lists keep their inputs in the generic type *)
+Lemma gap_generic_at mid (B : Ty K) g : wide_keep -> (match g with S (S _) => mid = true | _ => True end) -> gap_ok (width K T) B g = true ->
+  gap_ok (width K T) (snd (fst (sphere_at mid B))) g = true.
+Proof.
+  intros keep mg. destruct B as [|B t u g'|B t u]; [auto| |cbn [sphere_at]; destruct (sphere_at mid B) as [[P H] s]; auto].
+  destruct (mid && is_star B) eqn:ms.
+  - apply andb_true_iff in ms as [-> sB]. destruct B; try discriminate. cbn [gap_ok]. intros e. apply Nat.leb_le in e.
+    destruct t as [i|D A0 r|k ix l]; cbn [sphere_at fst snd gap_ok]; apply Nat.leb_le.
+    1,2: destruct (Nat.le_gt_cases 2 (width K T (var i))) as [w2|w1] || destruct (Nat.le_gt_cases 2 (width K T (coh D A0 r))) as [w2|w1];
+      [pose proof (width_former K T _ w2) as f; contradiction|lia].
+    destruct (Nat.le_gt_cases 2 (width K T (former k ix l))) as [w2|w1]; [pose proof (keep k ix l w2)|]; lia.
+  - assert (step : sphere_at mid (arrg B t u g') = let '(P, G0, s) := sphere_at (match g' with S (S _) => true | _ => mid end) B in
+      (extend (extend P G0) G0, arrg G0 (var (len P)) (var (S (len P))) g', sub_extend (sub_extend s t) u)) by (destruct mid, B; try discriminate; reflexivity).
+    rewrite step. pose proof (is_star_generic (match g' with S (S _) => true | _ => mid end) B) as hs. destruct (sphere_at _ B) as [[P H] s]. cbn [fst snd] in *.
+    rewrite !gap_ok_arrg, hs. destruct (is_star B) eqn:sB; [|auto]. intros e. apply Nat.leb_le in e. apply Nat.leb_le.
+    destruct g as [|[|g]]; try lia. subst mid. discriminate.
+Qed.
+Lemma sphere_mid_ok G k ix l u g : wide_lists -> ok_ty G (arrg star (former k ix l) u g) -> 2 <= width K T (former k ix l) ->
+  let m := sub_len l in let P := fold_left extend (repeat star (S m)) empty in let H := arrg star (former k ix (ids m)) (var m) g in
+  (ok_ctx P * ok_ty P H * ok_sub G (sub_extend l u) P * (subst_ty H (sub_extend l u) = arrg star (former k ix l) u g))%type.
+Proof.
+  intros wl d w m P H.
+  assert (parts : ((g = 0) * (has_arrows (@star K) = true) * ok_tm G (former k ix l) star * ok_tm G u star)%type) by (inversion d; subst; [auto|discriminate]).
+  destruct parts as [[[-> sh] dt] du].
+  inversion dt as [| |G0 k0 ix0 r s0 found all args e0 e1 e2]; subst.
+  assert (res : result r = star) by (destruct (result r); try discriminate; reflexivity).
+  pose proof (proj1 wl k ix r l found w) as ar. pose proof (sub_length _ _ _ args) as L. fold m in L.
+  assert (wS : ok_sub (fold_left extend (repeat star (S m)) empty) (ids m) (arity r)).
+  { rewrite ar. replace (len (arity r)) with m by (unfold m; lia). rewrite fold_stars_S.
+    replace (ids m) with (@ids K (len (fold_left extend (repeat (@star K) m) empty))) by (now rewrite len_fold_stars).
+    apply ids_into; [intros i A0; apply lookup_wk|apply stars_ok]. }
+  assert (dF : ok_tm P (former k ix (ids m)) star).
+  { replace (@star K) with (subst_ty (result r) (ids m)) by (now rewrite res). exact (ok_former K T _ k ix r _ found all wS). }
+  assert (dV : ok_tm P (var m) star).
+  { constructor. unfold P. rewrite fold_stars_S.
+    replace (lookup _ m) with (lookup (extend (fold_left extend (repeat (@star K) m) empty) star) (len (fold_left extend (repeat (@star K) m) empty))) by (now rewrite len_fold_stars).
+    apply lookup_last. }
+  repeat split.
+  - apply stars_ok.
+  - constructor; [exact sh|constructor|exact dF|exact dV].
+  - unfold P. rewrite fold_stars_S. constructor; [|exact du]. rewrite ar, <- L in args. exact args.
+  - unfold H, m. cbn [subst_ty subst_tm sub_lookup]. rewrite Nat.eqb_refl, ids_past, ids_through by lia. rewrite ?res. reflexivity.
+Qed.
+(* Every typed type has a typed generic type at the shared reading *)
+Lemma sphere_ok_at mid G (A : Ty K) : wide_lists -> ok_ty G A -> (mid = true -> {g | gap_ok (width K T) A (S (S g)) = true}) ->
+  let '(P, H, s) := sphere_at mid A in (ok_ctx P * ok_ty P H * ok_sub G s P * (subst_ty H s = A))%type.
+Proof.
+  intros wl. revert mid. induction A as [|B IH t u gg|B IH t u]; intros mid d pm; [repeat constructor|..].
+  - assert (parts : (ok_ty G B * ok_tm G t B * ok_tm G u B)%type) by (inversion d; subst; auto).
+    destruct parts as [[dB dt] du].
+    destruct (mid && is_star B) eqn:ms.
+    + apply andb_true_iff in ms as [-> sB]. destruct B; try discriminate.
+      destruct (pm eq_refl) as [g0 e]. cbn [gap_ok] in e. apply Nat.leb_le in e.
+      assert (w2 : 2 <= width K T t) by lia. pose proof (width_former K T t w2) as f. destruct t as [| |k ix l]; try contradiction.
+      exact (sphere_mid_ok G k ix l u gg wl d w2).
+    + assert (step : sphere_at mid (arrg B t u gg) = let '(P, G0, s) := sphere_at (match gg with S (S _) => true | _ => mid end) B in
+        (extend (extend P G0) G0, arrg G0 (var (len P)) (var (S (len P))) gg, sub_extend (sub_extend s t) u)) by (destruct mid, B; try discriminate; reflexivity).
+      rewrite step. set (mid' := match gg with S (S _) => true | _ => mid end).
+      assert (top : ((gg = 0 /\ has_arrows B = true) + (gap_ok (width K T) B gg = true))%type) by (inversion d; subst; [left; auto|right; auto]).
+      assert (pm' : mid' = true -> {g | gap_ok (width K T) B (S (S g)) = true}).
+      { unfold mid'. destruct gg as [|[|g0]]; [| |intros _; exists g0; destruct top as [[e _]|gp]; [discriminate|exact gp]];
+          intros hm; destruct (pm hm) as [g1 e]; rewrite gap_ok_arrg in e; destruct (is_star B) eqn:sB;
+          try (subst mid; discriminate); discriminate. }
+      assert (mg : match gg with S (S _) => mid' = true | _ => True end) by (unfold mid'; destruct gg as [|[|]]; auto).
+      pose proof (gap_generic_at mid' B gg (proj2 wl) mg) as gG. pose proof (IH mid' dB pm') as hB.
+      assert (sa : forall mm, has_arrows (snd (fst (sphere_at mm B))) = has_arrows B).
+      { intros mm. destruct B as [|B0 t0 u0 [|g0]|B0 t0 u0]; try reflexivity.
+        - destruct (sphere_arrg_cases mm B0 t0 u0 0) as [(? & ? & ? & _ & _ & _ & ->) | ->]; [reflexivity|]. destruct (sphere_at _ B0) as [[? ?] ?]; reflexivity.
+        - destruct (sphere_arrg_cases mm B0 t0 u0 (S g0)) as [(? & ? & ? & _ & _ & _ & ->) | ->]; [reflexivity|]. destruct (sphere_at _ B0) as [[? ?] ?]; reflexivity.
+        - cbn [sphere_at]. destruct (sphere_at mm B0) as [[? ?] ?]; reflexivity. }
+      specialize (sa mid'). destruct (sphere_at mid' B) as [[P H] s]. cbn [fst snd] in *. destruct hB as [[[wf ty] args] back].
+      destruct (poles_step P H s G B t u wf ty args back dt du) as [[[[[[[a b] c] e] f] g7] h] i].
+      refine (((a, _), f), _); [|cbn [subst_ty subst_tm]; congruence].
+      destruct top as [[-> sh]|gp].
+      * constructor; [congruence|assumption..].
+      * destruct gg as [|g]; [|constructor; [now apply gG|assumption..]].
+        inversion d; subst. constructor; [congruence|assumption..].
+  - assert (parts : (ok_ty G B * ok_tm G t B * ok_tm G u B)%type) by (inversion d; subst; auto).
+    destruct parts as [[dB dt] du].
+    assert (pm' : mid = true -> {g | gap_ok (width K T) B (S (S g)) = true}) by (intros hm; destruct (pm hm) as [g e]; discriminate).
+    pose proof (IH mid dB pm') as hB. cbn [sphere_at]. destruct (sphere_at mid B) as [[P H] s]. destruct hB as [[[wf ty] args] back].
+    destruct (poles_step P H s G B t u wf ty args back dt du) as [[[[[[[a b] c] e] f] g7] h] i].
+    refine (((a, _), f), _); [|cbn [subst_ty subst_tm]; congruence]. now constructor.
+Qed.
+Lemma sphere_ok_wide G (A : Ty K) : wide_lists -> ok_ty G A ->
+  (ok_ctx (poles A) * ok_ty (poles A) (generic A) * ok_sub G (boundary A) (poles A) * (subst_ty (generic A) (boundary A) = A))%type.
+Proof. intros wl d. pose proof (sphere_ok_at false G A wl d ltac:(discriminate)) as h. unfold poles, generic, boundary. destruct (sphere A) as [[P H] s]. exact h. Qed.
+
 (* A substitution into Θ, b : B, c : a ≡ b *)
 Lemma motive_sub G P B a s b c : ok_ty P B -> ok_tm P a B -> ok_sub G s P -> ok_tm G b (subst_ty B s) ->
   ok_tm G c (eqv (subst_ty B s) (subst_tm a s) b) -> ok_sub G (sub_extend (sub_extend s b) c) (motive_ctx P B a).

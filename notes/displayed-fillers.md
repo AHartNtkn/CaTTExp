@@ -1,0 +1,73 @@
+# Displayed fillers: kernel rules that choose nothing (S99)
+
+*2026-12-23, thread "Settle what the surface may identify", ledger S99, from `reviews/kernel-smuggling-review-2026-12-22.md` item 8. [in-house, argued, unchecked]*
+
+## 0. The problem and the proposal
+
+For computed shapes, the kernel currently picks some cells itself:
+- Cone(Θ; c) and its fillers Π(Q, B), spec §5.4.2;
+- Tr_n's N fillers, and coTr_n's decorations H_{Q,B,l}, §5.4.3;
+- Desc^μ's composite faces, "read as the pasting of its data" (chapter 9, §9.2, convention (C)).
+
+So the algorithms of chapter 5 are in the trusted base, against §0.5 ("every bracketing is written out").
+
+**Proposal.** The fillers become part of the rule's **index**, and the kernel only type-checks them, as `rocq/Kernel/Cones.v` already does. The convention (LF) moves to the elaborator.
+
+## 1. The rules with displayed fillers
+
+**Filler tables.** A *filler table* Φ is a finite list of entries ((Q, B) ↦ Π). Each entry is keyed by a coherence head coh_{Q,B}.
+
+**Well-formedness (FIL).** The kernel checks the table Φ for Θ by the ordinary typing judgement. There are three conditions:
+1. *Typing.* Each Π is a term over Cone(Q; c) of the prescribed type P_Φ(τc₀) → T_{c₀}, for c₀ = coh_{Q,B}[id]. Here P_Φ is the recursion of §5.4.2, run with Φ in place of RC:
+
+     P_Φ(coh_{Q,B}[γ]) := Φ(Q, B)[Cone(γ)].
+2. *Closure.* Every head that occurs in the boundaries of Θ has an entry. So does every head that occurs in the boundaries of an entry's own type. The second clause is what the recursion through P_Φ(τc₀) needs.
+3. *Function.* No two entries have the same key. `Cones.v` currently takes the first match. The spec should require distinct keys, so that the table is a function of the head.
+
+**The rules.** Each shape rule takes Φ as an extra index argument and computes its type with P_Φ:
+- Cone_Φ(Θ; c);
+- Tr_{n,Φ} and coTr_{n,Φ}, whose tables also carry the N fillers and the H_{Q,B,l};
+- Desc^μ_Φ, where Φ also lists, for each composite face, the pasting term that is to be read as that face, checked against the face's type.
+
+A missing or ill-typed entry makes the rule's premise fail. Nothing is searched for and nothing is chosen. The kernel contains no algorithm of chapter 5, and §0.5 holds as written.
+
+**Stable under substitution, for free.** Substitution along γ never changes (Q, B), so Φ(Q, B) is looked up by the same key before and after. P_Φ(t[γ]) = P_Φ(t)[Cone(γ)] then holds by the same induction as now, with Φ in place of the RC call.
+
+**Different tables.** Cone_Φ(Θ) and Cone_Φ′(Θ) are different types, and the kernel does not identify them, because there are no definitional equalities. They are joined by a pure comparison: Φ(Q, B) and Φ′(Q, B) are parallel over Cone(Q; c), so RC joins them, in every dimension (ledger B19). The comparison is an ordinary term, which the elaborator can emit. The kernel needs no new rule.
+
+## 2. What the faithfulness argument then assumes
+
+The surface argument (Proposition C, (G), Lemma T and (Red)) uses only three properties of the fillers:
+- **(F1) One filler per head.** The same head gets the same filler at every occurrence.
+- **(F2) Shape.** Every entry satisfies (LF), inside one hom, and (N′) of `reviews/desc-cocone-route-check-2026-12-22.md` §4.5. Across an object the form is forced by the type (§11 of `conservativity-reduction.md`, (U)).
+- **(F3) Substitution stability.**
+
+With displayed fillers:
+- (F3) is automatic, as shown above.
+- (F1) is kernel-checked **within one term**, by condition 3 of (FIL). Across a development it becomes an **elaborator invariant**: the elaborator keeps one global table, memoized by (Q, B), and emits its restriction in every index. A linter can check it, by testing that all tables in a development agree on common keys.
+- (F2) is a syntactic property of each entry. The elaborator produces it with the construction Π(h) := ι_S ; F_LF ; ι_T (§11), and the syntactic check in spec §5.4.2 can verify it.
+
+**(G) survives** when the elaborator picks the convention and the kernel only checks it. (G), Lemma T and (Red) read the value P(w) through the recursion P(coh_{Q,B}[γ]) = Π(Q, B)[Cone(γ)], and use only (F1)–(F3) about Π. None of them uses the fact that Π was computed inside the kernel. So each proof goes through verbatim with Φ in place of RC.
+
+**Mixed tables.** Suppose a surface term meets kernel terms elaborated with another table Φ′, for example a library built by another elaborator version. Then the loops λ = p_κ ; q⁻¹ also contain comparisons Φ(Q, B) ⇝ Φ′(Q, B).
+- Each such comparison is a pure cell over the generic scheme Cone(Q; c). Two such comparisons are joined there by RC, and the joining survives substitution along Cone(γ), since a cell substitutes to a cell.
+- So (G) for mixed tables reduces to (G) for one table, together with these generic joins.
+- *To check:* that the reduction commutes with the telescoping of (N1)–(N3). That is, the comparison cells must be inserted at the ends of a chain, not inside a single step.
+- If a foreign table violates (F2), the surface does not elaborate through it. It uses the comparison to its own table, so (G) is never applied to a non-(LF) table.
+
+## 3. Costs and what changes in the spec
+
+- **Larger indices.** The table holds one entry per head that occurs, closed under boundaries. The elaborator can bind entries as transparent abbreviations, so the printed size stays small.
+- **Spec changes, to be made after a check:**
+  - §0.5 becomes true again: the kernel chooses nothing.
+  - §5.4.2, §5.4.3 and chapter 9 §9.2 (C): the shape rules take Φ, with premise (FIL).
+  - (LF) and (LF-P) move to the elaborator's section, with (F1)–(F3).
+  - `Cones.v`: require distinct keys (condition 3 of (FIL)).
+- **Kernel summary (§10 (LF)):** the kernel sheet's (LF) line becomes "(FIL): the displayed fillers are type-checked". The convention leaves the trusted base.
+
+## 4. What a check should test
+
+1. That the closure condition 2 of (FIL) is finite and computable: the heads in boundaries of entries' types are of lower dimension, so the closure terminates.
+2. That Tr_n's N fillers and Desc^μ's composite faces fit the same table format, keyed by data that substitution does not change.
+3. That (G), Lemma T and (Red) use nothing about Π beyond (F1)–(F3).
+4. The mixed-table reduction of §2, against (N1)–(N3).

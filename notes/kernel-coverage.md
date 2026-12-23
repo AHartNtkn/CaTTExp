@@ -7,99 +7,100 @@
 - **Theorem R case.** P1–P10 are the packages of `TR` §4. "Property" means that the rule only concludes a mark that holds at every diagram shape, so it needs no package. "Derived" means that the rule is a derivation, so it has the cases of the rules it uses.
 - **Read** says whether someone other than the author has read the cited places: *yes*, *part*, or *no*.
 - **Gap** points to the list in §2.
+- **Conditions: proof against spec** (2026-12-23, `reviews/proof-versus-spec-conditions-2026-12-23.md`) compares the rule's statement in the spec and on the sheet with the statement its soundness proof proves. *Same* means that every condition of the proof is in the spec. F1–F10 are the findings of that note, now restored.
 
 ## 1. The table
 
 ### New rules (2026-12-22)
 
-| Rule | Soundness | Theorem R case | Canonicity | Read | Gap |
-|---|---|---|---|---|---|
-| (EQ-pt), evidence eqpt (ch. 3) | `rv/eq-pt-check` §1; in C without the tower sources (`ks` §46.2) | P12 (`TR` §4.11), `ks` §52 item 6 | row 53 | yes: `rv/eq-pt-check`, `rv/kernel-soundness-50-check` §1, `rv/kernel-soundness-51-52-check` | none |
-| (INV-pt) | derived from (EQ-pt), `collage-rule.md` §5 | derived | derived | yes: `rv/collage-rule-check` §6 | none |
-| (G-abs) (ch. 6) | `rv/g-abs-check`; `ks` §44 | `TR` §4.10 | row 51 | yes: `rv/g-abs-row-51-check` | none |
-| (CYL-ind) at one entry, with comp (ch. 3 §3.9) | `rv/cyl-ind-check` §1, `ks` §46.3 | P10a, P10b, relative to H6b | `ks` §46.3, §50 row | yes: `rv/cyl-ind-check`, `rv/cyl-ind-final-text-check`, `rv/kernel-soundness-46-check`, PR 2355 | G1 |
-| (CYL-ind) for a telescope without gap marks | derived: `cylinder-induction.md` Prop. 0 | derived | derived | yes: `rv/cylinder-induction-prop0-second-check` (schemes with a free q); the lines on certified entries and object marks no | G9 |
-| (CYL-ind) for a telescope with a gap mark (part of the rule) | `ks` §46.3, stated for every Π | P10a, P10b | `ks` §46.3 | yes, as for one entry; nobody has read it for gap marks in particular | G9 |
-| Comparison e ≈_c e′, refl; supplied q at certified entries | `rv/prop-exemption-check` §2; Theorem 9.5′ item 8 | in P10a as part of E_δ, for free q only | `ks` §46.3 step 2, for free q only | part: the supplied case is read semantically in `rv/prop-exemption-check` | G1 |
-| (S-conj), conj evidence | derived from (CYL-ind) | P10 | row 15 | yes: PR 1741, `rv/kernel-soundness-39-7-check` | none |
-| (PROP) | `property-certificates.md`; `rv/property-certificates-check`, `rv/prop-exemption-check` | no line needed. It adds no term | row 54 | yes: `rv/kernel-soundness-51-52-check` §4 | none |
-| Certificates: closure, entailment, property; former templates; mutual greatest fixed point | `former-certificates.md`; `mark-schemes.md` Thm 9.5, 9.5′ item 6′ | `TR` §4.10 ("their recipes are terms") | row 14, written before former templates and mutual cycles | yes: `rv/former-certificates-check` (R1, W1, W2 applied); item 6′: `rv/mark-schemes-9-5-prime-items-3-6-check` (S2, S3 to apply) | G2, G8 |
-| The one lifting rule (LIFT): BREP, FULL, (G-abs), tr, DESC | `one-lifting-rule.md`; each instance as its own row | each instance | rows 28, 33, 51, 47, 37 | yes, instance by instance | none |
-| (LIFT-inv), k ≥ 1; at (G-abs) and tr too | `ms` §§4.1, 11 | property | row 6, which lists neither (G-abs) nor tr | soundness yes; the two new instances in row 6 no | G2 |
-| V_d(T) as a target; the `grpd_k` cotensor datum | `ks` §50; `grpd-k-cotensor.md` | P8, P1 | row 23 (new form), §50 | yes: `rv/kernel-soundness-50-check` §2, second-read in §50; `rv/grpd-k-cotensor-check` | none |
-| Core_def and (CORE-…), T_k | derived: `groupoid-core.md`; `k-core-theorem.md` | derived (P2, P4) | derived (§50) | yes: `rv/core-without-sub-check`, `rv/k-core-theorem-check` (K1–K3 applied) | G10 |
-| (GLB) in (MIX-intro); (GLB-Σ) | `globe-tests.md` §§1–2 | property | row 49 | yes: `rv/globe-tests-check` | none |
-| (GRPD-intro-rel) | `globe-tests.md` §2 | `TR` §4.10 | row 50 | yes: `rv/globe-tests-check` §7 | none |
-| (GRPD-intro), restricted premise included; (OBJ-k) in any gap | derived: `rv/globe-test-gt-check` §§2–3 | derived | derived | yes: `rv/gt-prime-second-reading` | G7 |
-| (FIB-tr), (tr-mark), (tr-lift), (tr-cc) (ch. 9) | `ks` §§43, 43.5 | `TR` §4.10 (P2) | row 47 | yes: `rv/fib-tr-lift-form-check` | none |
-| `cocart`/`cart`, `dist`, `dist-pres`, `cc` as schemes; Fib(X) as a finite context | `ks` §45 with Thm 9.5 | P1, level by level | rows 35, 14; `ks` §45 | yes: `rv/fib-finite-form-check` (repairs applied) | none |
-| Variance v = − (ch. 9) | `kernel-duality.md` | by the symmetry | row 52 | yes: `rv/kernel-duality-check` | none |
-| (SLOT-coh), (SLOT-coh⊗) (ch. 8) | `slot-coherence.md` §§2, 4 | `TR` §4.11, `ks` §52 item 3 | row 41; `ks` §§41–41.3 | yes: `rv/slot-tensor-check`, `rv/kernel-soundness-40-second-reading` §1; the Theorem R case with fix R2 | G3 |
+| Rule | Soundness | Theorem R case | Canonicity | Read | Gap | Conditions: proof against spec |
+|---|---|---|---|---|---|---|
+| (EQ-pt) (ch. 3), a lemma since 2026-12-23 | derived: `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md` | derived | derived | yes, twice: `rv/eq-pt-derivation-check-first-reader`, `rv/eq-pt-derivation-check-a`; the certificates it uses (`former-certificates.md` §7) no | none | same; derived now |
+| (INV-pt) | derived from (EQ-pt), `collage-rule.md` §5 | derived | derived | yes: `rv/collage-rule-check` §6 | none | same |
+| (G-abs) (ch. 6) | `rv/g-abs-check`; `ks` §44 | `TR` §4.10 | row 51 | yes: `rv/g-abs-row-51-check` | none | same (R1–R3 of its check are in the spec) |
+| (CYL-ind) at one entry, with comp (ch. 3 §3.9) | `rv/cyl-ind-check` §1, `ks` §46.3 | P10a, P10b, relative to H6b | `ks` §46.3, §50 row | yes: `rv/cyl-ind-check`, `rv/cyl-ind-final-text-check`, `rv/kernel-soundness-46-check`, PR 2355 | G1 | same in the spec |
+| (CYL-ind) for a telescope without gap marks | derived: `cylinder-induction.md` Prop. 0 | derived | derived | yes: `rv/cylinder-induction-prop0-second-check` (schemes with a free q); the lines on certified entries and object marks no | G9 | same |
+| (CYL-ind) for a telescope with a gap mark (part of the rule) | `ks` §46.3, stated for every Π | P10a, P10b | `ks` §46.3 | yes, as for one entry; nobody has read it for gap marks in particular | G9 | same |
+| Comparison e ≈_c e′, refl; supplied q at certified entries | `rv/prop-exemption-check` §2; Theorem 9.5′ item 8 | in P10a as part of E_δ, for free q only | `ks` §46.3 step 2, for free q only | part: the supplied case is read semantically in `rv/prop-exemption-check` | G1 | same |
+| (S-conj), conj evidence | derived from (CYL-ind) | P10 | row 15 | yes: PR 1741, `rv/kernel-soundness-39-7-check` | none | same |
+| (PROP) | `property-certificates.md`; `rv/property-certificates-check`, `rv/prop-exemption-check` | no line needed. It adds no term | row 54 | yes: `rv/kernel-soundness-51-52-check` §4 | none | **F2, unsound as written**: every clause mark, and every R of a ∀-clause, must be a property. Restored |
+| Certificates: closure, entailment, property; former templates; mutual greatest fixed point | `former-certificates.md`; `mark-schemes.md` Thm 9.5, 9.5′ item 6′ | `TR` §4.10 ("their recipes are terms") | row 14, written before former templates and mutual cycles | yes: `rv/former-certificates-check` (R1, W1, W2 applied); item 6′: `rv/mark-schemes-9-5-prime-items-3-6-check` (S2, S3 to apply) | G2, G8 | **F3, unsound as written**: no ∀-clause of the conclusion Q may have parameters. Restored. F4: the sheet lacked guardedness. Restored |
+| The one lifting rule (LIFT): BREP, FULL, (G-abs), tr, DESC | `one-lifting-rule.md`; each instance as its own row | each instance | rows 28, 33, 51, 47, 37 | yes, instance by instance | none | same |
+| (LIFT-inv), k ≥ 1; at (G-abs) and tr too | `ms` §§4.1, 11 | property | row 6, which lists neither (G-abs) nor tr | soundness yes; the two new instances in row 6 no | G2 | same |
+| V_d(T) as a target; the `grpd_k` cotensor datum | `ks` §50; `grpd-k-cotensor.md` | P8, P1 | row 23 (new form), §50 | yes: `rv/kernel-soundness-50-check` §2, second-read in §50; `rv/grpd-k-cotensor-check` | none | same |
+| Core_def and (CORE-…), T_k | derived: `groupoid-core.md`; `k-core-theorem.md` | derived (P2, P4) | derived (§50) | yes: `rv/core-without-sub-check`, `rv/k-core-theorem-check` (K1–K3 applied) | G10 | not compared: derived |
+| (GLB) in (MIX-intro); (GLB-Σ) | `globe-tests.md` §§1–2 | property | row 49 | yes: `rv/globe-tests-check` | none | same |
+| (GRPD-intro-rel) | `globe-tests.md` §2 | `TR` §4.10 | row 50 | yes: `rv/globe-tests-check` §7 | none | F7: the sheet lacked "S, T, p do not mention X, α". Restored |
+| (GRPD-intro), restricted premise included; (OBJ-k) in any gap | derived: `rv/globe-test-gt-check` §§2–3 | derived | derived | yes: `rv/gt-prime-second-reading` | G7 | same |
+| (FIB-tr), (tr-mark), (tr-lift), (tr-cc) (ch. 9) | `ks` §§43, 43.5 | `TR` §4.10 (P2) | row 47 | yes: `rv/fib-tr-lift-form-check` | none | same; (tr-cc) at a distinguished cell, not pointwise |
+| `cocart`/`cart`, `dist`, `dist-pres`, `cc` as schemes; Fib(X) as a finite context | `ks` §45 with Thm 9.5 | P1, level by level | rows 35, 14; `ks` §45 | yes: `rv/fib-finite-form-check` (repairs applied) | none | same |
+| Variance v = − (ch. 9) | `kernel-duality.md` | by the symmetry | row 52 | yes: `rv/kernel-duality-check` | none | same, by D |
+| (SLOT-coh), (SLOT-coh⊗) (ch. 8) | `slot-coherence.md` §§2, 4 | `TR` §4.11, `ks` §52 item 3 | row 41; `ks` §§41–41.3 | yes: `rv/slot-tensor-check`, `rv/kernel-soundness-40-second-reading` §1; the Theorem R case with fix R2 | G3 | F9: the sheet lacked the pasting condition on `inv` cells (unsound without it); spec and sheet left "allowed heads only" implicit, and the spec lacked the last condition of (SLOT-coh⊗). Restored |
 
 ### Chapters 1, 2 and 4: core syntax, coherence, bases
 
-| Rule | Soundness | Theorem R case | Canonicity | Read | Gap |
-|---|---|---|---|---|---|
-| (ε), (ext), (⋆), (→), (var), (const), (op), (⟨⟩), (ext-sub), (pss), (pse), (psd), (ps) | S-row 1 | H1 (`TR` §0) | row 1 | yes: PRs 1579, 1583, 1595 | none |
-| (coh), full and two-tier side condition | S-row 2 | P1 | row 2 | yes: PRs 1579, 1583 | none |
-| (coh) with destructors in its type, the one exception to "operation-free" | `limits-free-soundness.md` §11.9 (a destructor is a cell of a cofibrant extension) | P1 | row 2 with row 16 | part: §11.9 was read before the exception was written, so nobody has read it for this use | G11 |
-| Opaque definitions, (opq-mark) | S-row 16; by unfolding | `TR` §4.10 | row 20 | yes: `rv/kernel-soundness-40-check` §2 | none |
-| Contexts as bases, ⊢hpol | S-row 3 | P2 | row 3 | yes: PR 1583 | none |
+| Rule | Soundness | Theorem R case | Canonicity | Read | Gap | Conditions: proof against spec |
+|---|---|---|---|---|---|---|
+| (ε), (ext), (⋆), (→), (var), (const), (op), (⟨⟩), (ext-sub), (pss), (pse), (psd), (ps) | S-row 1 | H1 (`TR` §0) | row 1 | yes: PRs 1579, 1583, 1595 | none | same |
+| (coh), full and two-tier side condition | S-row 2 | P1 | row 2 | yes: PRs 1579, 1583 | none | same |
+| (coh) with destructors in its type, the one exception to "operation-free" | `limits-free-soundness.md` §11.9 (a destructor is a cell of a cofibrant extension) | P1 | row 2 with row 16 | part: §11.9 was read before the exception was written, so nobody has read it for this use | G11 | F10: the spec and the sheet did not say that the entries of a coherence context carry no marks. Said |
+| Opaque definitions, (opq-mark) | S-row 16; by unfolding | `TR` §4.10 | row 20 | yes: `rv/kernel-soundness-40-check` §2 | none | same: the proof is unfolding |
+| Contexts as bases, ⊢hpol | S-row 3 | P2 | row 3 | yes: PR 1583 | none | same |
 
 ### Chapter 3: marks
 
-| Rule | Soundness | Theorem R case | Canonicity | Read | Gap |
-|---|---|---|---|---|---|
-| (mark), (DES), (DES-inv) | `ms` Theorem M; S-row 4 | P1 | rows 4, 16 | yes: PRs 1583, 1675 | none |
-| (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS) | `ms` Theorem M | property | row 4, row 48 for (INV⇒PS) at evidence | yes: PRs 1583, 1675, 1712 | none |
-| (OBJ-k) at the last gap, (OBJ-seg) | `ms` §4.3 (the cotensor datum's meaning, no SUB); `grpd-k-cotensor.md` §4 | property | row 5 | yes: PR 1675, `rv/grpd-k-cotensor-check` | none (G7 closed) |
-| Object marks of each former; `linv_p`; entailments | S-row 21; `ks` §50; `ms` §4.3 | property | rows 25–27, 46 | yes: PRs 1669, 1675, 1677, 1738 | none (G7 closed) |
-| `trunc n` as a telescope; (TRUNC-intro) | `ks` §13 | `TR` §4.10 | row 44 | yes: row 44, Lemma Tr, `ks` §13 (`rv/kernel-soundness-13-check`) | none |
-| Evidence inv, can, clock, rel, dinv, dλ, dρ | `ms` Theorem M; `ks` §§39.2, 40.2 | `TR` §4.10 ("evidence forms") | rows 8–11 | yes: PRs 1579, 1583, 1677, `rv/kernel-soundness-40-check` | none |
-| Evidence intro, conj, cut for gap marks | `ms` §4.6 | `TR` §4.11, `ks` §52 item 5 | row 13 | yes: `rv/mix-evidence`, `rv/kernel-soundness-51-52-check` (R3, wording) | none |
-| (S-mark), (S-proj), (S-intro), (S-sub) | `mark-schemes.md` Thm 9.5 | `TR` §4.10 | row 14 | yes: PRs 1675, 1725 | none |
-| (S-∀), at computed evidence | Thm 9.5′ items 3′ and 9 | `TR` §4.10 (natural section) | row 14, `ks` §46.4 | part: item 9 read in `rv/cyl-ind-final-text-check` §4; item 3′: `rv/mark-schemes-9-5-prime-items-3-6-check`, right given S1 | G8 |
-| (S-coh₁) | `cylinder-induction.md` Thm 9 | derived with conj | row 14 names (S-coh′) | yes: `rv/cylinder-induction-s89f-check` | G2 |
+| Rule | Soundness | Theorem R case | Canonicity | Read | Gap | Conditions: proof against spec |
+|---|---|---|---|---|---|---|
+| (mark), (DES), (DES-inv) | `ms` Theorem M; S-row 4 | P1 | rows 4, 16 | yes: PRs 1583, 1675 | none | same |
+| (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS) | `ms` Theorem M | property | row 4, row 48 for (INV⇒PS) at evidence | yes: PRs 1583, 1675, 1712 | none | same |
+| (OBJ-k) at the last gap, (OBJ-seg) | `ms` §4.3 (the cotensor datum's meaning, no SUB); `grpd-k-cotensor.md` §4 | property | row 5 | yes: PR 1675, `rv/grpd-k-cotensor-check` | none (G7 closed) | same |
+| Object marks of each former; `linv_p`; entailments | S-row 21; `ks` §50; `ms` §4.3 | property | rows 25–27, 46 | yes: PRs 1669, 1675, 1677, 1738 | none (G7 closed) | same, except (O-colim) and (O-init-g) below |
+| `trunc n` as a telescope; (TRUNC-intro) | `ks` §13 | `TR` §4.10 | row 44 | yes: row 44, Lemma Tr, `ks` §13 (`rv/kernel-soundness-13-check`) | none | same |
+| Evidence inv, can, rel, dinv, dλ, dρ | `ms` Theorem M; `ks` §§39.2, 40.2 | `TR` §4.10 ("evidence forms") | rows 8–11 | yes: PRs 1579, 1583, 1677, `rv/kernel-soundness-40-check` | none | F7: the sheet's `rel` lacked hd(t) ≥ k. Restored |
+| Evidence intro, conj, cut for gap marks | `ms` §4.6 | `TR` §4.11, `ks` §52 item 5 | row 13 | yes: `rv/mix-evidence`, `rv/kernel-soundness-51-52-check` (R3, wording) | none | same |
+| (S-mark), (S-proj), (S-intro), (S-sub) | `mark-schemes.md` Thm 9.5 | `TR` §4.10 | row 14 | yes: PRs 1675, 1725 | none | F7: the spec's (S-intro) line did not say "no ∀-clause with parameters". Restored |
+| (S-∀), at computed evidence | Thm 9.5′ items 3′ and 9 | `TR` §4.10 (natural section) | row 14, `ks` §46.4 | part: item 9 read in `rv/cyl-ind-final-text-check` §4; item 3′: `rv/mark-schemes-9-5-prime-items-3-6-check`, right given S1 | G8 | same (S1 is in the spec) |
+| (S-coh₁) | `cylinder-induction.md` Thm 9 | derived with conj | row 14 names (S-coh′) | yes: `rv/cylinder-induction-s89f-check` | G2 | **unsound as written until 2026-12-22/23**: no ∀-clause at all, (COH₁). Restored by PRs 2437 and 2457 |
 
 ### Chapters 6 and 7: limits, FULL, free objects
 
-| Rule | Soundness | Theorem R case | Canonicity | Read | Gap |
-|---|---|---|---|---|---|
-| lim and cone rules | S-row 9 | P2, P3 | rows 28, 45 | yes: PRs 1550, 1583, 1595 | none |
-| FULL: form, mark, uni, lift | `ms` §10.2, for D only; `ms` §10.6 relative to (E_FULL) | P8, relative to (E_FULL) in 𝒱^J | row 33 | yes for D and Gl; (E_FULL) in C and 𝒱^J: §5, checked (`rv/e-full-c-diagrams-check`: correct with precisions P1–P6; C relative to the owed Θ-space citation P1) | G4 (closed relative to P1) |
-| FULL at a certified user scheme | `rv/property-certificates-check` | `TR` §4.11, `ks` §52 item 7 | rows 33, 54 | yes, **wrong as argued**; repair in `rv/kernel-soundness-51-52-check` R1 | G3 |
-| (LIFT₀), (LIFT_{k+1}), (FREE), (GEN), (ATTACH) | derived from BREP; S-rows 3, 9 | derived | row 45 | yes | none |
+| Rule | Soundness | Theorem R case | Canonicity | Read | Gap | Conditions: proof against spec |
+|---|---|---|---|---|---|---|
+| lim and cone rules | S-row 9 | P2, P3 | rows 28, 45 | yes: PRs 1550, 1583, 1595 | none | same |
+| FULL: form, mark, uni, lift | `ms` §10.2, for D only; `ms` §10.6 relative to (E_FULL) | P8, relative to (E_FULL) in 𝒱^J | row 33 | yes for D and Gl; (E_FULL) in C and 𝒱^J: §5, checked (`rv/e-full-c-diagrams-check`: correct with precisions P1–P6; C relative to the owed Θ-space citation P1) | G4 (closed relative to P1) | same: (FULL-mark) only at domain ⊤ |
+| FULL at a certified user scheme | `rv/property-certificates-check` | `TR` §4.11, `ks` §52 item 7 | rows 33, 54 | yes, **wrong as argued**; repair in `rv/kernel-soundness-51-52-check` R1 | G3 | relies on (PROP), F2 |
+| (LIFT₀), (LIFT_{k+1}), (FREE), (GEN), (ATTACH) | derived from BREP; S-rows 3, 9 | derived | row 45 | yes | none | not compared: derived |
 
 ### Chapter 8: closed structure
 
-| Rule | Soundness | Theorem R case | Canonicity | Read | Gap |
-|---|---|---|---|---|---|
-| Multimap judgment, slot action, planar substitution | `rv/multimap-interpretation` (S-row 14) | P11 (`TR` §4.11), `ks` §52 item 1 | row 40 | yes: PR 1583, `rv/kernel-soundness-51-52-check` | none |
-| ⊗, I, \ and / | S-row 9 | P2 with P11 (`TR` §4.11), `ks` §52 items 1, 2 | rows 32, 45 | yes: PR 1583, `rv/kernel-soundness-51-52-check` | none |
-| (A1), (C1′), (a′) | `ms` §4; S-row 15 | property (`TR` §4.11), `ks` §52 item 4 | row 42 | yes: PRs 1583, 1675, `rv/kernel-soundness-51-52-check` | none |
-| Gap marks: declared, target, source, closure, cells | `ms` §§4.6, 12 | property (`TR` §4.11), `ks` §52 item 5 | row 43 | yes: PR 1675, `rv/kernel-soundness-51-52-check` | none |
-| (MIX-intro) | `ms` §4.6; `no-go-reexamined.md` §1.6; in C relative to the owed citation of S53 | P12 (`TR` §4.11), `ks` §52 item 6 | row 43 | yes: PR 1675, `rv/kernel-soundness-51-52-check` | none |
-| Rows of §8.3; (GB-cut), (GB-dcut), (×-out), marked evaluation, (MIX-refl), (MIX-iso) | derived; (×-out) from (C1′) | derived | row 45, `ks` §39.4 | yes: `no-go-reexamined.md` §4.1, `rv/core-without-sub-check` | none |
+| Rule | Soundness | Theorem R case | Canonicity | Read | Gap | Conditions: proof against spec |
+|---|---|---|---|---|---|---|
+| Multimap judgment, slot action, planar substitution | `rv/multimap-interpretation` (S-row 14) | P11 (`TR` §4.11), `ks` §52 item 1 | row 40 | yes: PR 1583, `rv/kernel-soundness-51-52-check` | none | same |
+| ⊗, I, \ and / | S-row 9 | P2 with P11 (`TR` §4.11), `ks` §52 items 1, 2 | rows 32, 45 | yes: PR 1583, `rv/kernel-soundness-51-52-check` | none | same |
+| (A1), (C1′), (a′) | `ms` §4; S-row 15 | property (`TR` §4.11), `ks` §52 item 4 | row 42 | yes: PRs 1583, 1675, `rv/kernel-soundness-51-52-check` | none | same |
+| Gap marks: declared, target, source, closure, cells | `ms` §§4.6, 12 | property (`TR` §4.11), `ks` §52 item 5 | row 43 | yes: PR 1675, `rv/kernel-soundness-51-52-check` | none | **(source): F1, unsound as written**: every input of one block must be `grpd_1`, not some input. Restored. F8: a cut that empties a block concludes nothing. Said. The other clauses: same |
+| (MIX-intro) | `ms` §4.6; `no-go-reexamined.md` §1.6; in C relative to the owed citation of S53 | P12 (`TR` §4.11), `ks` §52 item 6 | row 43 | yes: PR 1675, `rv/kernel-soundness-51-52-check` | none | same |
+| Rows of §8.3; (GB-cut), (GB-dcut), (×-out), marked evaluation, (MIX-refl), (MIX-iso) | derived; (×-out) from (C1′) | derived | row 45, `ks` §39.4 | yes: `no-go-reexamined.md` §4.1, `rv/core-without-sub-check` | none | not compared: derived |
 
 ### Chapter 9: ordinary mathematics
 
-| Rule | Soundness | Theorem R case | Canonicity | Read | Gap |
-|---|---|---|---|---|---|
-| (CF-1), (CF-hom), (CF-wh) | S-row 13; `dj-over-l.md` | P1, as evidence towers | row 35 | yes: PR 1646, `rv/kernel-soundness-40-check` §3 | none |
-| (DESC₀) | `ks` §2, S-row 12; `desc-by-construction.md` | P9 | rows 19, 36, 37 | yes: PRs 1583, 1646, `desc-by-construction` check | none |
-| (DESC_{k+1}), (DESC-cc), and (LIFT-inv) at DESC | as above, with `desc-cell-match.md` | P9 | row 37 | part: `desc-cell-match.md` yes (`rv/desc-cell-match-check`: correct with precisions D1–D4; vertical cotensor lemma above degree one checked, V1–V4) | G6 (closed) |
-| (DESC-univ) | S-row 12 | P9 | row 37 | yes | none |
-| (DESC-tr) | derived: `truncation-descent-derivation.md` | derived | row 38, not independent | yes: `rv/truncation-descent-derivation-check` | G7 |
-| (LOC-fib) | S-row 23, two proofs | `TR` §4.10 | row 39 | yes: PR 1583, `theorem-loc` review | none |
-| Positive contexts (SORT), (OP), (CELL), entry marks, nested sources, list apices | S-rows 8, 11, 19, 20 | P4 | rows 21–27, 32 | yes: PRs 1583, 1669, 1675 | none |
-| BREP: form, leg, cone (u, w), intro, β, η, higher, mark | S-row 8 | P4–P7 | rows 28–31 | yes: PRs 1550, 1583, 1595, `rv/kernel-soundness-40-check` §1 | none |
-| INIT, (INIT-lax) under (PW) | derived from BREP; S-row 11 | derived | row 45 | yes | none |
-| (T-init), (T-hom-pt), (O-pd) | derived: `truncation-of-initial-models.md`, `rule-replacements.md` Part B | derived | rows 17, 18 | yes: Theorem T twice, `rv/t-hom-pt-lemma-check` | G7 |
-| (O-colim) over a finite context | derived: the closure theorem, `k-core-theorem.md` §2, which repeats `k-test-closure.md` with J1–J4 applied | derived | row 46 | yes: `rv/k-test-closure-assembled-check`, `rv/k-core-theorem-check` | G10 |
-| (O-colim) over an object, (O-init-g) | derived: `k-core-theorem.md` | derived | row 46 | yes: `rv/k-core-theorem-check` | G10 |
-| (T-fill) at levels ≥ n + 2 | derived: `trunc-definable.md` §3, sketch | derived | row 44 | part: the algebraic step is in Agda; Lemma Tr checked | G11 |
-| (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit), (T-coprod) as lemmas | semantically S-row 21; the witnesses are a sketch (`grpd-locality.md` §9.2) | derived | row 44 | no for the witnesses | G11 |
-| (T-graph), (T-loc) | derived (sketch, spec §9.1) | derived | row 44 | no | G11 |
+| Rule | Soundness | Theorem R case | Canonicity | Read | Gap | Conditions: proof against spec |
+|---|---|---|---|---|---|---|
+| (CF-1), (CF-hom), (CF-wh) | S-row 13; `dj-over-l.md` | P1, as evidence towers | row 35 | yes: PR 1646, `rv/kernel-soundness-40-check` §3 | none | same |
+| (DESC₀) | `ks` §2, S-row 12; `desc-by-construction.md` | P9 | rows 19, 36, 37 | yes: PRs 1583, 1646, `desc-by-construction` check | none | same |
+| (DESC_{k+1}), (DESC-cc), and (LIFT-inv) at DESC | as above, with `desc-cell-match.md` | P9 | row 37 | part: `desc-cell-match.md` yes (`rv/desc-cell-match-check`: correct with precisions D1–D4; vertical cotensor lemma above degree one checked, V1–V4) | G6 (closed) | same |
+| (DESC-univ) | S-row 12 | P9 | row 37 | yes | none | same |
+| (DESC-tr) | derived: `truncation-descent-derivation.md` | derived | row 38, not independent | yes: `rv/truncation-descent-derivation-check` | G7 | same: base a groupoid |
+| (LOC-fib) | S-row 23, two proofs | `TR` §4.10 | row 39 | yes: PR 1583, `theorem-loc` review | none | same |
+| Positive contexts (SORT), (OP), (CELL), entry marks, nested sources, list apices | S-rows 8, 11, 19, 20 | P4 | rows 21–27, 32 | yes: PRs 1583, 1669, 1675 | none | same |
+| BREP: form, leg, cone (u, w), intro, β, η, higher, mark | S-row 8 | P4–P7 | rows 28–31 | yes: PRs 1550, 1583, 1595, `rv/kernel-soundness-40-check` §1 | none | same |
+| INIT, (INIT-lax) under (PW) | derived from BREP; S-row 11 | derived | row 45 | yes | none | not compared: derived |
+| (T-init), (T-hom-pt), (O-pd) | derived: `truncation-of-initial-models.md`, `rule-replacements.md` Part B | derived | rows 17, 18 | yes: Theorem T twice, `rv/t-hom-pt-lemma-check` | G7 | same as Theorem T |
+| (O-colim) over a finite context | derived: the closure theorem, `k-core-theorem.md` §2, which repeats `k-test-closure.md` with J1–J4 applied | derived | row 46 | yes: `rv/k-test-closure-assembled-check`, `rv/k-core-theorem-check` | G10 | F6, wording: the cocone cell of every variable of Γ must be `inv`. Said |
+| (O-colim) over an object, (O-init-g) | derived: `k-core-theorem.md` | derived | row 46 | yes: `rv/k-core-theorem-check` | G10 | **(O-init-g): F5, unsound as written with several sorts**: the capped sorts X depends on must be `grpd_k`. Restored |
+| (T-fill) at levels ≥ n + 2 | derived: `trunc-definable.md` §3, sketch | derived | row 44 | part: the algebraic step is in Agda; Lemma Tr checked | G11 | not compared: derived |
+| (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit), (T-coprod) as lemmas | semantically S-row 21; the witnesses are a sketch (`grpd-locality.md` §9.2) | derived | row 44 | no for the witnesses | G11 | same |
+| (T-graph), (T-loc) | derived (sketch, spec §9.1) | derived | row 44 | no | G11 | not compared: derived |
 
 Chapter 5 has no rules of its own. Its algorithms produce derivations.
 
@@ -107,7 +108,7 @@ Chapter 5 has no rules of its own. Its algorithms produce derivations.
 
 *Taken 2026-12-22 by "Prove the whole kernel sound":* G5 → `kernel-soundness.md` §51 (Theorem K for the kernel on main, with assumptions A1–A5); G3 gluing side → §52; G2 → row 54 for (PROP), rows 6, 14, 33 updated; G1 → §46.3 step 2, `mark-schemes.md` item 8, `theorem-r-proof.md` P10a; §3's rows deleted or reduced; §4's withdrawn citation in §40.1 fixed. G8: closed by PR 2409 with S1–S3 applied (spec §3.9 parameter condition, kernel sheet, `mark-schemes.md` §9.5 setting and item 6′, `ks` §§39.4, 45, 51). G11: read in `reviews/g11-small-steps-reading-2026-12-22.md` (items 1, 3–5 hold; §13 rewritten and read, `rv/kernel-soundness-13-check`; (T-graph)/(T-loc) already had a reading).
 
-No gap below is a known unsoundness. Ordered by weight.
+No gap below is a known unsoundness. (The column on conditions found four rules that were unsound as written although their proofs are right: F1, F2, F3 and F5, and (S-coh₁) before them. All are restored.) Ordered by weight.
 
 - **G6. [Closed 2026-12-22: `desc-cell-match.md`, read in `rv/desc-cell-match-check`, precisions applied.]** The cell match was an unlisted assumption. (DESC_{k+1}), (DESC-cc) and (LIFT-inv) at DESC assumed that the kernel's componentwise k-cells of Fib(S) and Desc^μ are the cells of the cited theorems, and `ks` §40.1 did not list this. It is listed there now as (G-e). `desc-cell-match.md` proves what the rules need. It rests on the vertical cotensor lemma of the lax-straightening answer, whose induction above degree one nobody has checked independently. **Checked 2026-12-22** (`reviews/desc-cell-match-check-2026-12-22.md`): correct with precisions D1–D4. The vertical cotensor lemma's induction above degree one was checked in full: correct with precisions V1–V4, and the handedness of the connecting factor does not matter.
 - **G4. (E_FULL) is proved only for D.** FULL's soundness in C, and Theorem R's P8 in diagrams, assume that the full sub-object exists. §5 below proves both. **Checked 2026-12-22** (`reviews/e-full-c-diagrams-check-2026-12-22.md`): correct with precisions P1–P6. In C it holds relative to the citation that the Segal-and-completeness Θ-spaces present C (P1, the same citation as S53).

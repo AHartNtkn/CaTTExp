@@ -37,6 +37,10 @@ Definition object_ok w h t := existsb (fun g => Nat.leb g h) (grades w t).
 (* A scheme mark: from the context's marks only, for now. *)
 Definition scheme_ok (w : world) (t : Tm K) n : bool :=
   match t with var x => has_mark (is_scheme n) (given w) x | _ => false end.
+(* A gap mark: from the context's marks only, for now (chapter 8's source and
+   closure clauses are Kernel/Gap.v, not yet part of the judgment). *)
+Definition mix_ok (w : world) (t : Tm K) lo gap hi : bool :=
+  match t with var x => has_mark (is_mix lo gap hi) (given w) x | _ => false end.
 
 (* (OBJ-k): a cell of dimension at least k over an object that is grpd_k *)
 Definition object_rule w (A : Ty K) : bool :=
@@ -175,6 +179,7 @@ Definition satisfies_mark w G t tag : bool :=
   | ps_mark => jps (kernel_judge w G t)
   | grpd h => object_ok w h t
   | scheme n => scheme_ok w t n
+  | mix lo gap hi => mix_ok w t lo gap hi
   end.
 
 Definition satisfies_marks w G (s : Sub K) (ns : marks) : bool :=
@@ -470,6 +475,11 @@ Lemma scheme_ok_le w w' t n : world_le w w' -> scheme_ok sig w t n = true -> sch
 Proof.
   intros le. destruct t; cbn [scheme_ok]; try discriminate.
   exact (granted_mono _ _ _ (scheme n) (given_le _ _ le)).
+Qed.
+Lemma mix_ok_le w w' t lo gap hi : world_le w w' -> mix_ok sig w t lo gap hi = true -> mix_ok sig w' t lo gap hi = true.
+Proof.
+  intros le. destruct t; cbn [mix_ok]; try discriminate.
+  exact (granted_mono _ _ _ (mix lo gap hi) (given_le _ _ le)).
 Qed.
 
 Context (stable : hook_stable (hook kit)).

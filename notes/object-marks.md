@@ -215,7 +215,7 @@ A left-orthogonal class on mapping spaces is closed under every colimit whose ma
 
 ```
 (O-colim)   every object vertex of γ carries grpd_k, and every positive-dimensional variable
-            of Γ is marked by μ or marked inv in Γ
+            of Γ is marked by μ or marked inv in Γ, so that its cocone cell is inv
             ⟹  colim^μ_Γ[γ]  grpd_k                                     (any k ≥ 1)
 (O-colimI)  E → I a cocartesian fibration (a diagram indexed by the object I, §9.7),
             every fibre grpd_k
@@ -223,13 +223,14 @@ A left-orthogonal class on mapping spaces is closed under every colimit whose ma
 (O-init-g)  Δ positive in X (§9.3), no cell variables except inv marks given by
             bi-invertibility data; every fixed object in the sources of Δ's operations
             carries grpd_k; the sources use finite limits, colimits, ×, cotensors by
-            fixed objects, and ⊗ only if k = 1; X carries no mark in Δ
+            fixed objects, and ⊗ only if k = 1; X carries no mark in Δ;
+            every capped sort that X depends on carries grpd_k
             ⟹  μΔ  grpd_k
 ```
 
-**Proof of (O-colim) and (O-colimI) [proved, modulo standard facts].** A pseudo cocone F ⇒ ΔY has components F(i) → Y and invertible naturality cells. Since each F(i) is `grpd_k`, each component factors through core_k Y. Each naturality cell is an invertible cell of the Gray hom [F(i), Y], so all its constituent cells are invertible cells of Y, and those of dimension < k lie in core_k Y anyway. So pseudo cocones into Y and into core_k Y agree, naturally in Y, and the colimit is left orthogonal to the counits, hence `grpd_k` by 7.1(2). In (O-colim), a variable marked `inv` in Γ has a lax cocone cell that is invertible (a lax transformation's naturality cell over an invertible cell is invertible, by its unit and composition laws), so the colimit is pseudo there too. Coproducts are the case Γ discrete, which settles the "`grpd_k` for coproducts" bullet of §6(c).
+**Proof of (O-colim) and (O-colimI) [proved, modulo standard facts].** A pseudo cocone F ⇒ ΔY has components F(i) → Y and invertible naturality cells. Since each F(i) is `grpd_k`, each component factors through core_k Y. Each naturality cell is an invertible cell of the Gray hom [F(i), Y], so all its constituent cells are invertible cells of Y, and those of dimension < k lie in core_k Y anyway. So pseudo cocones into Y and into core_k Y agree, naturally in Y, and the colimit is left orthogonal to the counits, hence `grpd_k` by 7.1(2). In (O-colim), a variable marked `inv` in Γ gets a cocone cell marked `inv` (spec §§6.1, 6.3), so the colimit is pseudo there too. *(Corrected 2026-12-23. The earlier reason, that a lax cocone cell over an invertible arrow is invertible by the unit and composition laws, does not apply to the finite cocone context, which has no such laws: the cocone from ⊤ → ⊤ along an `inv` f with an unmarked cell gives ⟦D¹⟧.)* Coproducts are the case Γ discrete, which settles the "`grpd_k` for coproducts" bullet of §6(c).
 
-**Proof of (O-init-g) [proved, sketch].** μΔ is the colimit of the Adámek tower ∅ → F∅ → F²∅ → … (transfinite, as in T-init's soundness, spec §9.1), where F is the source functor read off Δ. F preserves `grpd_k` when its fixed objects do:
+**Proof of (O-init-g) [proved, sketch].** *(The proof is for one sort. With several sorts, the capped sorts are reflected into ⋆^{≤m} and need `grpd_k` as a hypothesis: Y : ⋆^{≤1}, p : ⊤ → Y, l : p ⇒ p, c : Y → X gives Y = X = BN. `reviews/proof-versus-spec-conditions-2026-12-23.md` F5.)* μΔ is the colimit of the Adámek tower ∅ → F∅ → F²∅ → … (transfinite, as in T-init's soundness, spec §9.1), where F is the source functor read off Δ. F preserves `grpd_k` when its fixed objects do:
 - finite limits by (O-lim); colimits by (O-colim);
 - × with a fixed `grpd_k` object by (O-lim);
 - a cotensor [A, X] with X `grpd_k` is `grpd_k`, for any A. A j-cell of [A, X] has components j-cells of X and coherence cells of dimension ≥ j; for j ≥ k all of these are invertible, so the j-cell is;

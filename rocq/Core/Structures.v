@@ -19,16 +19,21 @@
    parameters (Γ), as in Core/Brep.v. The fragment encoded here: the entries
    after q are
      - carriers X : ⋆,
-     - operations d : S → T with one source,
+     - operations d : S → T with one source, or d : ⟪S₁ … Sₙ⟫ → T with a list
+       source (Core/Multimap.v, n ≥ 2: the multimap (S₁, …, Sₙ ▸ T)),
      - cells r : u → v and r : u ≡ v between maps S → T,
      - cells G : r → r′ and G : r ≡ r′ between such cells,
-   where each of S and T is a carrier or an object over Γ, and the ends u, v, r,
-   r′ are any terms: nothing reads them.
+   where each of S, T and the Sᵢ is a carrier or an object over Γ, and the ends u, v, r,
+   r′ are any terms: nothing reads them. A list is read place by place, left to right
+   (`list_parts`); an extended carrier is not a place of a list, and a list is never a
+   target. The ends of cells are maps with one source.
      - first: every target is a carrier, or the index displays a base
        t : E over Γ, `d_ctx E [] (d_sub t d_nil)`, and then targets may also be
        over Γ. With a base the rows read E followed by the entries of
        ! : σ → t (`based`), so structures come with ! and morphisms are over t.
-     - last: the one source is a carrier, the linear case with one input.
+     - last: the one source is a carrier, the linear case with one input; a list
+       source has exactly one carrier and fixed objects at its other places
+       (spec/kernel-summary.md §6, (K⃗, X, K⃗′ ▸ F)). For first every place is open.
 
    Morphisms. (nat) and (nat-β) are over the context of (nat), Γ, σ, τ, h, a
    generic morphism h : σ → τ of structures of E. Their index displays C:
@@ -43,7 +48,9 @@
        h_e : (S(1) ; σ_e)⟨h⟩ ≡ S(h) ; τ_e
    where ⟨h⟩ is (nat) over the prefix of the signature before e at
    C_e := the type of S(h) ; τ_e, and S(1) is the literal substitution of 1_σ:
-   1 at a carrier, nothing over Γ. S(h) ; – is composition at an operation and
+   1 at a carrier, nothing over Γ. S(h) ; – is composition at an operation (at a
+   list source, h put into each place that holds a carrier by planar substitution
+   mm_psub, from left to right, `lpre`) and
    the whiskering ◃ (a coherence of Core/Contract.v) at a cell. So C_e is
    S(A) → T(B) at an operation, S(h) ; u[τ] → S(h) ; v[τ] at a cell r : u → v,
    and S(h) ◃ r[τ] ⇛ S(h) ◃ r′[τ] at a cell G : r ⇛ r′, and so on up the tower of a
@@ -57,8 +64,8 @@
    Every row's result is checked as a type (Typing.v, `given`), so the examples
    also check that each C_e is the type of (nat) at the prefix.
 
-   Not yet here: multimap entries (several
-   sources, exactly one linear for last), sources and targets other than X and
+   Not yet here: cells between maps with a list source (they need the gap of a cell,
+   S127), sources and targets other than X and
    K (μΔ′, ∀Δ′, so limits and cotensors; the linear N ×_P X), the grpd_k datum
    on a carrier of a last signature, opaque definitions as carriers or sources,
    structures in
@@ -67,11 +74,14 @@
    the note §3.1, nat_d(h) ≡ h_d, uniqueness). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractInduction Core.Brep.
+From CaTTExp Require Core.Multimap.
 From CaTTExp Require Export Core.StructureNames.
 Import ListNotations.
 
 Section Structures.
 Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (same : K -> K -> bool).
+(* The multimap heads of Core/Multimap.v: the list former ⟪…⟫ of a source, and planar substitution *)
+Context (mm : Multimap.mm_name -> K).
 (* A carrier extended by a fixed family (spec/kernel-summary.md §6, notes/extension-by-comma.md):
    the lax pullback N ↓ X := ∀(W; a : W → N, b : W → X, r : a ; n → b ; x) (dir = true) or
    X ↓ N, with r : b ; x → a ; n (dir = false), along n : N → P over Γ and an earlier
@@ -165,6 +175,48 @@ Definition covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   | Some _, Some _ => true
   | _, _ => false
   end.
+(* A source that is a list ⟪S₁ … Sₙ⟫, n ≥ 2, of Core/Multimap.v: an entry (S₁, …, Sₙ ▸ T) with
+   several inputs, read left to right (the first gap is before S₁). Each Sᵢ is a carrier or an
+   object over Γ. For first every place is open; for last exactly one is a carrier and the others
+   are fixed (spec/kernel-summary.md §6, last entry (K⃗, X, K⃗′ ▸ F)). Only operations have such
+   a source here, not yet cells. *)
+Fixpoint sub_list (s : Sub K) : list (Tm K) := match s with sub_empty => [] | sub_extend r t => sub_list r ++ [t] end.
+Definition list_args (t : Tm K) : option (list (Tm K)) :=
+  match t with
+  | former h d_nil s => if Nat.leb 2 (sub_len s) && same h (mm (Multimap.mm_list (sub_len s - 2))) then Some (sub_list s) else None
+  | _ => None
+  end.
+Fixpoint all_parts q (E : Ctx K) (ts : list (Tm K)) : option (list part) :=
+  match ts with
+  | [] => Some []
+  | t :: ts => match classify q E t, all_parts q E ts with
+               | Some (p_ext _ _), _ => None
+               | Some p, Some ps => Some (p :: ps)
+               | _, _ => None end
+  end.
+Definition list_parts q (E : Ctx K) (t : Tm K) : option (list part) :=
+  match list_args t with Some ts => all_parts q E ts | None => None end.
+Definition is_sort (p : part) : bool := match p with p_sort _ => true | _ => false end.
+Definition list_ok (first : bool) (ps : list part) : bool := first || Nat.eqb (length (filter is_sort ps)) 1.
+Definition op_ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
+  match classify q E Sr with
+  | Some _ => ends_ok first q E Sr Tg
+  | None =>
+      match list_parts q E Sr, classify q E Tg with
+      | Some ps, Some ct => list_ok first ps && match ct with p_sort _ => true | p_ext _ _ => false | p_const => negb first end
+      | _, _ => false
+      end
+  end.
+Definition op_covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
+  match classify q E Sr with
+  | Some _ => covariant_ends ext q E Sr Tg
+  | None =>
+      match list_parts q E Sr, classify q E Tg with
+      | Some _, Some (p_ext _ _) => false
+      | Some _, Some _ => true
+      | _, _ => false
+      end
+  end.
 (* The entries: carriers, operations S → T, and cells of any dimension over maps
    S → T, with ends that are any terms. A cell's type is a tower over S → T: its
    levels (d, u, v), lowest first, each u, v : the level below, of type → (d) or ≡. *)
@@ -191,7 +243,8 @@ Definition cshape_of (A : Ty K) : option cshape :=
 Definition entry_ok (first : bool) q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
-  | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => ends_ok first q E Sr Tg
+  | Some (c_op Sr Tg) => op_ends_ok first q E Sr Tg
+  | Some (c_cells _ Sr Tg) => ends_ok first q E Sr Tg
   | None => false
   end.
 Definition signature (first : bool) q (E : Ctx K) : bool :=
@@ -200,7 +253,8 @@ Definition signature (first : bool) q (E : Ctx K) : bool :=
 Definition covariant_entry ext q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
-  | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => covariant_ends ext q E Sr Tg
+  | Some (c_op Sr Tg) => op_covariant_ends ext q E Sr Tg
+  | Some (c_cells _ Sr Tg) => covariant_ends ext q E Sr Tg
   | None => false
   end.
 Definition any_signature ext q (E : Ctx K) : bool :=
@@ -230,6 +284,18 @@ Definition rel (dir : bool) (B : Ty K) (a b : Tm K) : Ty K := if dir then arr B 
 Definition obs2 (x y : nat) : Ty K := arr star (var x) (var y).
 Definition cx (As : list (Ty K)) : Ctx K := fold_left extend As empty.
 Definition sb (ts : list (Tm K)) : Sub K := fold_left sub_extend ts sub_empty.
+(* S(h) ; g at an operation g : ⟪T₁ … Tₙ⟫ → Z with a list source: h_X put into each slot that
+   holds a carrier, by planar substitution (mm_psub i 0 (n − 1 − i)), from left to right. cur
+   is the list as it stands, sa the list over σ. *)
+Definition psub_at (i n : nat) (cur sa : list (Tm K)) (Z f g : Tm K) : Tm K :=
+  former (mm (Multimap.mm_psub i 0 (n - S i))) d_nil
+    (sb (firstn i cur ++ [nth i cur (var 0)] ++ skipn (S i) cur ++ [nth i sa (var 0); Z; f; g])).
+Definition lpre (ps : list part) (sa sb_ : list (Tm K)) (hm : nat -> Tm K) (Z g : Tm K) : Tm K :=
+  let n := length ps in
+  snd (fold_left (fun (cf : list (Tm K) * Tm K) i => let '(cur, f) := cf in
+         match nth i ps p_const with
+         | p_sort k => (firstn i cur ++ [nth i sa (var 0)] ++ skipn (S i) cur, psub_at i n cur sa Z f (hm k))
+         | _ => (cur, f) end) (seq 0 n) (sb_, g)).
 (* x y : ⋆, f g : x → y, al : f ⇒ g, z : ⋆, h : y → z  ⊢  f ; h ⇒ g ; h *)
 Definition whiskR dir a b f g al c h : Tm K :=
   coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; rel dir (obs2 0 1) (var 2) (var 3); star; obs2 1 5])
@@ -311,7 +377,10 @@ Definition shat q E (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : option 
 Definition whisk q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) (c : Tm K) : Tm K :=
   match cshape_of A with
   | Some (c_op Sr Tg) =>
-      pre (subst_tm Sr src) (subst_tm Sr tgt) (shat q E src tgt hm hc Sr) (subst_tm Tg tgt) c
+      match classify q E Sr, list_parts q E Sr, list_args Sr with
+      | None, Some ps, Some ts => lpre ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) hm (subst_tm Tg tgt) c
+      | _, _, _ => pre (subst_tm Sr src) (subst_tm Sr tgt) (shat q E src tgt hm hc Sr) (subst_tm Tg tgt) c
+      end
   | Some (c_cells ds Sr Tg) =>
       match shat q E src tgt hm hc Sr with
       | Some h => whiskN (dirs_of ds) (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
@@ -378,7 +447,8 @@ Definition one_sub q (E : Ctx K) j : Sub K :=
        σ_e ; T(h)  ≡  S(h) ; τ_e,
    derived from h_e by determination (spec/kernel-summary.md §6: p⟨h⟩ ≡ p ; T(h)). It is
    h_e moved along F : (S(1) ; σ_e)⟨h⟩ ≡ σ_e ; T(h), which is (nat) over the entries up to
-   e at the type of F, given at 1_σ by (nat-β) and a unit coherence S(1) ; σ_e ≡ σ_e ; T(1). *)
+   e at the type of F, given at 1_σ by (nat-β) and a unit coherence S(1) ; σ_e ≡ σ_e ; T(1).
+   At a source that is an extended carrier or a list it is h_e itself. *)
 Definition post (Sa Ta f Tb : Tm K) (hT : option (Tm K)) : Tm K :=
   match hT with Some h => comp Sa Ta f Tb h | None => f end.
 (* x y : ⋆, a b c : x → y, α : a ≡ b, β : b ≡ c  ⊢  a ≡ c *)
@@ -408,7 +478,7 @@ Definition usual_index q (E : Ctx K) e (A : Ty K) : Data K :=
 Definition usual_cell q (E : Ctx K) e (A : Ty K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Tm K :=
   match A with
   | arr star Sr Tg =>
-      if match classify q E Sr with Some (p_ext _ _) => true | _ => false end then hc e else
+      if match classify q E Sr with Some (p_ext _ _) | None => true | _ => false end then hc e else
       let n := S e in let Ee := Brep.take n E in
       let p := whisk q Ee (ids n) (ids n) (fun k => one (var k)) (one_at q Ee) A (var e) in
       let sS := match classify q E Sr with Some (p_sort _) => true | _ => false end in
@@ -599,7 +669,9 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
 (* At an entry that is not an operation it is the cell of (lift) itself, and var 0 when the
    index is not a signature (no row answers there).
    The cell of (lift) at an operation in its usual form: υ_e ; T([σ]) ≡ S([σ]) ; σ_e (first)
-   or σ_e ; T([σ]) ≡ S([σ]) ; υ_e (last), over the signature that the rows read *)
+   or σ_e ; T([σ]) ≡ S([σ]) ; υ_e (last), over the signature that the rows read. At an
+   operation whose source is an extended carrier or a list it is the cell of (lift) itself,
+   of type (S(1) ; σ_e)⟨[σ]⟩ ≡ S([σ]) ; σ_e: no usual form is derived there ([usual_cell]) *)
 Definition usual_lift_cell first q i (ix : Data K) : Tm K :=
   match structure_sig first q ix with
   | Some E =>

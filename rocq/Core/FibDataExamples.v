@@ -14,9 +14,9 @@ Proof. intros c. apply checks_sound in c as [w _]. now inversion w. Qed.
 Definition ck G t A := checks name T 60 G t A.
 Lemma ck_tm G t A : ck G t A = true -> ok_tm name T G t A.
 Proof. intros c. apply checks_sound in c as [_ d]. exact d. Qed.
-Example comma_covered : signature (K := name) n_st Kernel.bare_same false 3 comma_sig = true. Proof. reflexivity. Qed.
-Example out_covered : signature (K := name) n_st Kernel.bare_same false 3 out_sig = true. Proof. reflexivity. Qed.
-Example cocart_covered : signature (K := name) n_st Kernel.bare_same false 7 cocart_sig = true. Proof. reflexivity. Qed.
+Example comma_covered : signature (K := name) n_st Kernel.bare_same Kernel.multimap false 3 comma_sig = true. Proof. reflexivity. Qed.
+Example out_covered : signature (K := name) n_st Kernel.bare_same Kernel.multimap false 3 out_sig = true. Proof. reflexivity. Qed.
+Example cocart_covered : signature (K := name) n_st Kernel.bare_same Kernel.multimap false 7 cocart_sig = true. Proof. reflexivity. Qed.
 Definition F := fib n_st n_cell.
 Definition M := fib_map n_st n_cell.
 Theorem fib_ok : ok_ctx name T F. Proof. apply ctx_checked. vm_compute. reflexivity. Qed.

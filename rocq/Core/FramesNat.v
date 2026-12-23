@@ -34,7 +34,7 @@ Lemma stars_ok G m : ok_ctx H T G -> ok_ctx H T (stars G m).
 Proof. intros w. induction m; cbn [stars]; [exact w|]. constructor; [assumption|constructor]. Qed.
 Lemma stars_instantiate Γ G g m : instantiate G (len Γ) g (stars Γ m) = stars G m.
 Proof. induction m as [|m IH]; cbn [stars]; [now apply instantiate_nothing|]. rewrite instantiate_snoc by (rewrite stars_len; lia). now rewrite IH. Qed.
-Lemma stars_any G m : any_signature structure (same_head eq_name) true (len G) (stars G m) = true.
+Lemma stars_any G m : any_signature structure (same_head eq_name) (Kernel.multimap (N := N)) true (len G) (stars G m) = true.
 Proof. unfold any_signature. rewrite stars_len. apply andb_true_iff. split; [apply Nat.leb_le; lia|]. apply forallb_forall. intros j inj. apply in_seq in inj. now rewrite stars_at by lia. Qed.
 
 (* Two copies of the carriers and the maps between them *)
@@ -43,11 +43,11 @@ Lemma maps_len E q j m : len (maps E q j m) = len E + m.
 Proof. induction m; cbn; lia. Qed.
 Lemma fold_stars G m (f : nat -> Ty H) : (forall k, k < m -> f (len G + k) = star) -> forall X, X = G -> fold_left (fun G k => extend G (f k)) (seq (len G) m) X = stars G m.
 Proof. intros h X ->. induction m as [|m IH]; [reflexivity|]. rewrite seq_S, fold_left_app. cbn [fold_left stars]. rewrite IH by (intros; apply h; lia). now rewrite h by lia. Qed.
-Lemma ncx_stars G m : ncx structure rule (same_head eq_name) (len G) (stars G m) (len G + m) = maps (stars (stars G m) m) (len G) (len G + m) m.
+Lemma ncx_stars G m : ncx structure rule (same_head eq_name) (Kernel.multimap (N := N)) (len G) (stars G m) (len G + m) = maps (stars (stars G m) m) (len G) (len G + m) m.
 Proof.
   unfold ncx. rewrite StructuresNatural.take_all by (rewrite stars_len; lia). replace (len G + m - len G) with m by lia.
   replace (instantiate (stars G m) (len G) (ids (len G)) (stars G m)) with (stars (stars G m) m) by (symmetry; apply stars_instantiate).
-  assert (h : forall k, k <= m -> fold_left (fun X i => extend X (mor_ty structure rule (same_head eq_name) (len G) (stars G m) (len G + m) i)) (seq (len G) k) (stars (stars G m) m) = maps (stars (stars G m) m) (len G) (len G + m) k); [|now apply h].
+  assert (h : forall k, k <= m -> fold_left (fun X i => extend X (mor_ty structure rule (same_head eq_name) (Kernel.multimap (N := N)) (len G) (stars G m) (len G + m) i)) (seq (len G) k) (stars (stars G m) m) = maps (stars (stars G m) m) (len G) (len G + m) k); [|now apply h].
   induction k as [|k IH]; [reflexivity|]. intros le. rewrite seq_S, fold_left_app. cbn [fold_left maps]. rewrite IH by lia. f_equal.
   unfold mor_ty. rewrite stars_at by lia. repeat f_equal; lia.
 Qed.
@@ -63,18 +63,18 @@ Proof.
     replace (len Γ + m + k) with (len Γ + (m + k)) by lia. rewrite !at_ by lia. do 2 f_equal. lia.
 Qed.
 (* 1_σ *)
-Lemma one_stars G m : one_sub structure rule (same_head eq_name) (len G) (stars G m) (len G + m) =
+Lemma one_stars G m : one_sub structure rule (same_head eq_name) (Kernel.multimap (N := N)) (len G) (stars G m) (len G + m) =
   fold_left (fun s k => sub_extend s (one (var k))) (seq (len G) m) (extend_sub (ids (len G + m)) (len G) m).
 Proof.
   unfold one_sub. replace (len G + m - len G) with m by lia.
   assert (e : forall k X, k <= m -> fold_left (fun (s : Sub H) i => sub_extend s (var i)) (seq (len G) k) X = extend_sub X (len G) k).
   { intros k X. induction k as [|k IH]; [reflexivity|]. intros le. rewrite seq_S, fold_left_app, IH by lia. reflexivity. }
   rewrite e by lia. set (X := extend_sub (ids (len G + m)) (len G) m). clearbody X.
-  assert (h : forall k, k <= m -> fold_left (fun s i => sub_extend s (one_at structure rule (same_head eq_name) (len G) (stars G m) i)) (seq (len G) k) X = fold_left (fun (s : Sub H) i => sub_extend s (one (var i))) (seq (len G) k) X); [|now apply h].
+  assert (h : forall k, k <= m -> fold_left (fun s i => sub_extend s (one_at structure rule (same_head eq_name) (Kernel.multimap (N := N)) (len G) (stars G m) i)) (seq (len G) k) X = fold_left (fun (s : Sub H) i => sub_extend s (one (var i))) (seq (len G) k) X); [|now apply h].
   induction k as [|k IH]; [reflexivity|]. intros le. rewrite !seq_S, !fold_left_app, IH by lia. cbn [fold_left]. unfold one_at. cbn [one_f]. now rewrite stars_at by lia.
 Qed.
 Lemma place_one Γ G g m : sub_len g = len Γ ->
-  place (len Γ) (stars Γ m) G g (one_sub structure rule (same_head eq_name) (len Γ) (stars Γ m) (len Γ + m)) = one_sub structure rule (same_head eq_name) (len G) (stars G m) (len G + m).
+  place (len Γ) (stars Γ m) G g (one_sub structure rule (same_head eq_name) (Kernel.multimap (N := N)) (len Γ) (stars Γ m) (len Γ + m)) = one_sub structure rule (same_head eq_name) (Kernel.multimap (N := N)) (len G) (stars G m) (len G + m).
 Proof.
   intros lg. rewrite !one_stars. unfold place. rewrite stars_len. replace (len Γ + m - len Γ) with m by lia.
   set (v := extend_sub g (len G) m).

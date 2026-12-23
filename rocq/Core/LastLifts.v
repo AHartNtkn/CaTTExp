@@ -20,7 +20,7 @@ Import ListNotations.
 Section Lifts.
 Context {K : Type} (st : st_name -> K) (cell : coh_name -> K).
 (* The table's test of equal heads, which (unit) reads through the signature check *)
-Context (same : K -> K -> bool).
+Context (same : K -> K -> bool) (mm : Multimap.mm_name -> K).
 Local Notation Tm := (Tm K). Local Notation Ty := (Ty K). Local Notation Ctx := (Ctx K). Local Notation v := (@var K).
 Local Notation under := (FibData.under cell).
 Definition list_sub (l : list Tm) : Sub K := fold_left sub_extend l sub_empty.
@@ -85,7 +85,7 @@ End Change.
 Definition join (a b x y z w p q r : Tm) : Tm :=
   under [star; star; ob 0 1; ob 0 1; ob 0 1; ob 0 1; eqv (ob 0 1) (v 2) (v 3); eqv (ob 0 1) (v 4) (v 3); eqv (ob 0 1) (v 4) (v 5)] (ob 0 1) (v 2) (v 5) [a; b; x; y; z; w; p; q; r].
 (* υ as a lift is the identity *)
-Definition last_unit (q : nat) (E : Ctx) (g : list Tm) : Tm := usual_unit_at st cell same false q q (sig_ix E) (list_sub g).
+Definition last_unit (q : nat) (E : Ctx) (g : list Tm) : Tm := usual_unit_at st cell same mm false q q (sig_ix E) (list_sub g).
 (* An element of a ≡ b from t : a → b with inverse data, and the cell |·| ≡ t *)
 Definition inverse_of (a b t s l r : Tm) : Tm := eqv_of cell star (list_sub [a; b; t; s; s; l; r]).
 Definition inverse_arrow (a b t s l r : Tm) : Tm := eqv_arrow cell star (list_sub [a; b; t; s; s; l; r]).

@@ -71,7 +71,6 @@ Definition set_var (n y : nat) (u : Tm K) : Sub K := arguments (map (fun i => if
 Definition put (n y c : nat) (u r : Tm K) : Sub K := arguments (map (fun i => if Nat.eqb i c then r else if Nat.eqb i y then u else var i) (seq 0 n)).
 Definition level (D : Ctx K) x := match lookup D x with Some A => dim A | None => 0 end.
 Definition entry (D : Ctx K) x := match lookup D x with Some A => A | None => star end.
-Definition label_at (ls : labels) (c : nat) : option label := option_map snd (find (fun l => Nat.eqb c (fst l)) ls).
 
 (* A coherence, given its index *)
 Definition index (D : Ctx K) (A : Ty K) (G0 : Ctx K) (A0 : Ty K) (keep : Sub K) : Data K :=
@@ -110,7 +109,7 @@ Definition contract (D : Ctx K) : option (Ctx K * Sub K * Sub K) := do s <- redu
   Some (context (map (fun x => subst_ty (entry D x) k) xs), k, arguments (map var xs)).
 End Steps.
 Definition all (c : nat) : bool := true.
-Definition marked (ls : labels) (c : nat) : bool := match label_at ls c with Some gone => true | _ => false end.
+Definition marked (ls : labels) (c : nat) : bool := existsb (Nat.eqb c) ls.
 (* Γ₀ in its order: that of Δ, unless what is left is a pasting context in another
    order, which PasteOrder.v computes. Then it is that one. So Δ determines the order.
    [reordering] renames the variables that are left, from their order in Δ (l) to that in Γ₀ (keep). *)

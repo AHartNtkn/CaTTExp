@@ -1,4 +1,4 @@
-(* The clauses of ≈ for the → fragment, over the kernel without marks
+(* The clauses of ≈ over the kernel without marks
    (notes/surface-faithfulness.md §1), and the theory T_≈ that they give.
 
    Clause (ii) makes a coherence u → v the identity when u ≈ v. So its condition uses
@@ -16,18 +16,19 @@
    - (ii) a coherence u → v of T with u ≈ v over its context, and the identity of u;
    - (i′) two pure terms with the same value in V_∞. V_∞ is not formalized, so
      [same_value] is a parameter.
+   - (i), (u) and (i≡) for words of both sorts, with refl and |·| ([Core/SortedWords.v]);
+   - (ii) for the coherence rule over contexts with entries of type ≡, at u → v (then it is
+     1) and at u ≡ v (then it is refl), in both forms of the rule. The second form has a
+     pattern, and there the ends of the pattern are asked to be related too.
+   |coh_{u ≡ v}| ≈ 1 is no clause: it follows from (ii) in the argument of |·|, and (u).
+
    Some of this is wider than the note. Each clause is taken with every substitution of
    the right length, where the note takes those typed in T_≈, and (i) does not ask that G
-   is a context. In (ii) the ends are any pure terms, where the note asks for words. With
-   the true V_∞ in (i′) this should add nothing, but [same_value] is a parameter, so it
-   is not proved.
-
-   Not here are the clauses about cells of type ≡: (u), (i≡), the rest of (i), and (ii)
-   for coherences u ≡ v with its condition on the pattern. Clause (ii) for coherences
-   u → v over a context with entries of type ≡ is not here either. Those are formers of
-   the coherence rule and not [coh], so [clause_unit] does not reach them. *)
+   is a context. In every form of (ii) the ends are any terms that the rule allows, where
+   the note asks for words. For pure ends and the true V_∞ in (i′) this should add
+   nothing, but [same_value] is a parameter, so it is not proved. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Words Core.SurfaceTheory.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Words Core.SurfaceTheory Core.Contract Core.ArrowLaws Core.SortedWords.
 Import ListNotations.
 
 (* ** A larger relation gives a larger theory *)
@@ -149,11 +150,16 @@ End Compact.
 
 (* ** The clauses *)
 Section Clauses.
-Context (K : Type) (T : table K) (comparable : K -> Data K -> Data K -> Prop) (same_value : Ctx K -> Tm K -> Tm K -> Prop).
+Context (K : Type) (T : table K) (comparable : K -> Data K -> Data K -> Prop) (same_value : Ctx K -> Tm K -> Tm K -> Prop) (rule : coh_name -> K).
 Local Abbreviation in_T G t A := (inhabited (ok_tm K T G t A)).
 (* Equality of words over the variables of G by (A), (U) and (D₀), through words that satisfy [typed] *)
 Definition equal_over (typed : Ctx K -> Tm K -> Ty K -> Prop) G (c d : @cell K) : Prop :=
   W.word_eq (W.variable (in_ctx G)) (fun x => exists c, x = in_cell c /\ typed G (snd c) (fst c)) (in_cell c) (in_cell d).
+(* The same for words of both sorts, with refl and |·|, and with (u) and (i≡) *)
+Definition sorted_over (typed : Ctx K -> Tm K -> Ty K -> Prop) G (c d : @cell K) : Prop := word_eq rule G (fun c => typed G (snd c) (fst c)) c d.
+(* A sphere filled at the type → or ≡, and the trivial filler of (l, l): 1 or refl *)
+Definition between (arrow : bool) (A : Ty K) l r : Ty K := if arrow then arr A l r else eqv A l r.
+Definition trivial (arrow : bool) (A : Ty K) l s : Tm K := if arrow then subst_tm (snd (one (A, l))) s else refl_ rule (subst_ty A s) (subst_tm l s).
 Inductive clauses (typed : Ctx K -> Tm K -> Ty K -> Prop) (rel : Ctx K -> Ty K -> Tm K -> Tm K -> Prop) : Tm K -> Tm K -> Prop :=
 (* (i) *)
 | clause_word G c d s : equal_over typed G c d -> sub_len s = len G -> clauses typed rel (subst_tm (snd c) s) (subst_tm (snd d) s)
@@ -162,7 +168,20 @@ Inductive clauses (typed : Ctx K -> Tm K -> Ty K -> Prop) (rel : Ctx K -> Ty K -
     clauses typed rel (coh D (arr A l r) s) (subst_tm (snd (one (A, l))) s)
 (* (i′) *)
 | clause_value G A B l r s : pure_ctx G = true -> pure_tm l = true -> pure_tm r = true -> in_T G l A -> in_T G r B -> same_value G l r -> sub_len s = len G ->
-    clauses typed rel (subst_tm l s) (subst_tm r s).
+    clauses typed rel (subst_tm l s) (subst_tm r s)
+(* (i), (u) and (i≡) for words of both sorts *)
+| clause_sorted G c d s : sorted_over typed G c d -> sub_len s = len G -> clauses typed rel (subst_tm (snd c) s) (subst_tm (snd d) s)
+(* (ii) for the coherence rule over contexts with entries of type ≡, first form. The
+   context contracts by κ, so l ≈ r gives l[κ] ≈ r[κ], and the condition on the pattern
+   follows from the one on the ends. *)
+| clause_plain b D ls A l r G0 A0 keep s : let k := index D ls (between b A l r) G0 A0 keep in inhabited (ok_ctx K T D) ->
+    in_T D (former (rule plain_name) k (ids (len D))) (between b A l r) -> rel D A l r -> sub_len s = len D ->
+    clauses typed rel (former (rule plain_name) k s) (trivial b A l s)
+(* (ii) for the second form, through the pattern (P, B). The ends of the pattern are
+   asked to be related over P as well. *)
+| clause_via b D ls A l r G0 P B l0 r0 p q s : let k := via_ix D ls (between b A l r) G0 P (between b B l0 r0) p q in inhabited (ok_ctx K T D) ->
+    in_T D (former (rule (via_name false)) k (ids (len D))) (between b A l r) -> rel D A l r -> rel P B l0 r0 -> sub_len s = len D ->
+    clauses typed rel (former (rule (via_name false)) k s) (trivial b A l s).
 
 Definition typed_with P G t A : Prop := inhabited (sf_tm K T P comparable G t A).
 Fixpoint level n : Tm K -> Tm K -> Prop := match n with
@@ -177,10 +196,13 @@ Qed.
 Lemma clauses_mono (typed typed' : Ctx K -> Tm K -> Ty K -> Prop) (rel rel' : Ctx K -> Ty K -> Tm K -> Tm K -> Prop) t u : (forall G t A, typed G t A -> typed' G t A) -> (forall G A t u, rel G A t u -> rel' G A t u) ->
   clauses typed rel t u -> clauses typed' rel' t u.
 Proof.
-  intros one two [G c d s e size|D A l r s x e size|G A B l r s p pl pr dl dr v size].
+  intros one two [G c d s e size|D A l r s x e size|G A B l r s p pl pr dl dr v size|G c d s e size|b D ls A l r G0 A0 keep s k g x e size|b D ls A l r G0 P B l0 r0 p q s k g x e e0 size].
   - apply (clause_word _ _ G); [|exact size]. revert e. apply word_eq_mono. intros x [c' [ex h]]. exists c'. auto.
   - apply clause_unit; auto.
   - now apply (clause_value _ _ G A B).
+  - apply (clause_sorted _ _ G); [|exact size]. revert e. apply SortedWords.word_eq_mono. auto.
+  - apply clause_plain; auto.
+  - apply clause_via; auto.
 Qed.
 Lemma with_mono (P Q : Tm K -> Tm K -> Prop) t u : (forall t u, P t u -> Q t u) ->
   clauses (typed_with P) (approx K T P comparable) t u -> clauses (typed_with Q) (approx K T Q comparable) t u.
@@ -216,10 +238,18 @@ Theorem surface_fixed t u : surface t u <-> clauses (typed_with surface) (approx
 Proof.
   split.
   - intros [[|n] h]; [destruct h|]. revert h. apply with_mono. intros v w at_n. now exists n.
-  - intros [G c d s e size|D A l r s x e size|G A B l r s p pl pr dl dr v size].
+  - intros [G c d s e size|D A l r s x e size|G A B l r s p pl pr dl dr v size|G c d s e size|b D ls A l r G0 A0 keep s k g x e size|b D ls A l r G0 P B l0 r0 p q s k g x e e0 size].
     + apply words_compact in e as [n e]. exists (S n). now apply (clause_word _ _ G).
     + apply (approx_compact K T comparable level level_up) in e as [n e]. exists (S n). now apply clause_unit.
     + exists 1. now apply (clause_value _ _ G A B).
+    + assert (h : exists n, sorted_over (typed_with (level n)) G c d).
+      { apply (word_eq_compact rule G (fun n c => typed_with (level n) G (snd c) (fst c))).
+        - intros n m x le [y]. constructor. revert y. now apply (later_tm K T comparable level level_up).
+        - revert e. apply SortedWords.word_eq_mono. intros x [y]. now apply (compact_tm K T comparable level level_up). }
+      destruct h as [n h]. exists (S n). now apply (clause_sorted _ _ G).
+    + apply (approx_compact K T comparable level level_up) in e as [n e]. exists (S n). now apply clause_plain.
+    + apply (approx_compact K T comparable level level_up) in e as [n e], e0 as [m e0]. exists (S (n + m)).
+      apply clause_via; auto; [revert e|revert e0]; apply approx_mono; intros t0 u0; apply (chain_le K level level_up); lia.
 Qed.
 Theorem surface_least (Q : Tm K -> Tm K -> Prop) : (forall t u, clauses (typed_with Q) (approx K T Q comparable) t u -> Q t u) -> forall t u, surface t u -> Q t u.
 Proof.
@@ -239,9 +269,20 @@ Proof.
 Qed.
 Lemma coh_type G D A s B0 : ok_tm K T G (coh D A s) B0 -> ok_ty K T D A.
 Proof. intros d. remember (coh D A s) as t eqn:e. destruct d; try discriminate. injection e; intros; subst; assumption. Qed.
+Lemma between_scope b D t A l r : inhabited (ok_ctx K T D) -> in_T D t (between b A l r) -> ty_in (len D) A = true /\ tm_in (len D) l = true.
+Proof.
+  intros [g] [d]. pose proof (ty_scope K T _ _ (typed_type K T D t _ g d)) as sc. destruct b; cbn [between ty_in] in sc; now parts.
+Qed.
+Lemma trivial_subst b (D : Ctx K) (A : Ty K) l r s : sub_len r = len D -> ty_in (len D) A = true /\ tm_in (len D) l = true ->
+  subst_tm (trivial b A l r) s = trivial b A l (compose r s).
+Proof.
+  intros size [a h]. destruct b; cbn [trivial].
+  - rewrite (proj1 (proj2 assoc)) by (rewrite size; now apply identity_scope). reflexivity.
+  - rewrite refl_subst, (proj1 assoc), (proj1 (proj2 assoc)) by now rewrite size. reflexivity.
+Qed.
 Theorem clauses_subst P t u s : clauses (typed_with P) (approx K T P comparable) t u -> clauses (typed_with P) (approx K T P comparable) (subst_tm t s) (subst_tm u s).
 Proof.
-  intros [G c d r e size|D A l q r x e size|G A B l q r p pl pr [dl] [dr] v size].
+  intros [G c d r e size|D A l q r x e size|G A B l q r p pl pr [dl] [dr] v size|G c d r e size|b D ls A l q G0 A0 keep r k g x e size|b D ls A l q G0 Th B l0 r0 p q0 r k g x e e0 size].
   - destruct (W.word_eq_ends _ _ _ _ e) as [[_ [c' [ec [dc]]]] [_ [d' [ed [dd]]]]]. apply in_cell_injective in ec, ed. subst c' d'.
     apply sf_tm_scope in dc, dd. rewrite !(proj1 (proj2 assoc)) by now rewrite size.
     apply (clause_word _ _ G); [exact e|now rewrite compose_len].
@@ -251,11 +292,16 @@ Proof.
     apply clause_unit; [exact x|exact e|now rewrite compose_len].
   - rewrite !(proj1 (proj2 assoc)) by (rewrite size; eapply tm_scope; eassumption).
     apply (clause_value _ _ G A B); auto; try (now constructor). now rewrite compose_len.
+  - destruct (SortedWords.word_eq_ends _ _ _ _ _ e) as [[_ [dc]] [_ [dd]]].
+    apply sf_tm_scope in dc, dd. rewrite !(proj1 (proj2 assoc)) by now rewrite size.
+    apply (clause_sorted _ _ G); [exact e|now rewrite compose_len].
+  - rewrite (trivial_subst b D A l r s) by eauto using between_scope. apply clause_plain; auto. now rewrite compose_len.
+  - rewrite (trivial_subst b D A l r s) by eauto using between_scope. apply clause_via; auto. now rewrite compose_len.
 Qed.
 Theorem surface_subst t u s : surface t u -> surface (subst_tm t s) (subst_tm u s).
 Proof. intros h. apply surface_fixed, clauses_subst, surface_fixed, h. Qed.
 
-(* ** T_≈ of the → fragment: substitution preserves its typing *)
+(* ** Substitution preserves typing in T_≈ *)
 Hypothesis comparable_refl : forall k ix, comparable k ix ix.
 Corollary surface_tm_subst G D s t A : typed_with surface G t A -> sf_ctx K T surface comparable G -> sf_sub K T surface comparable D s G ->
   typed_with surface D (subst_tm t s) (subst_ty A s).

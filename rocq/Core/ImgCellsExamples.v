@@ -52,43 +52,43 @@ Definition T : table nm := {|
 Definition accepts := checks nm T 40.
 
 Definition img_ar := img_arity rule_ core pb diag.
-Definition cells_ar := cells_arity rule_ cubeobj cubemap.
+Definition cubes_ar := cubes_arity rule_ cubeobj cubemap.
 Definition sym k := former (op_ k) d_nil (ids 5).
 Definition img_c_type := img_c_ty core iota img.
 Definition img_d_type := img_d_ty rule_ op_ core iota img fact.
-Definition cells_c_type : Ty nm := cells_c_ty.
-Definition cells_d_type := cells_d_ty rule_ op_.
+Definition cubes_c_type : Ty nm := cubes_c_ty.
+Definition cubes_d_type := cubes_d_ty rule_ op_.
 
 (* The four symbols at their arities *)
 Example img_c_ok : accepts img_ar (sym img_c) img_c_type = true. Proof. vm_compute. reflexivity. Qed.
 Example img_d_ok : accepts img_ar (sym img_d) img_d_type = true. Proof. vm_compute. reflexivity. Qed.
-Example cells_c_ok : accepts cells_ar (sym cells_c) cells_c_type = true. Proof. vm_compute. reflexivity. Qed.
-Example cells_d_ok : accepts cells_ar (sym cells_d) cells_d_type = true. Proof. vm_compute. reflexivity. Qed.
-Lemma cells_d_wf : ok_tm nm T cells_ar (sym cells_d) cells_d_type.
-Proof. exact (snd (checks_sound _ _ 40 _ _ _ cells_d_ok)). Qed.
+Example cubes_c_ok : accepts cubes_ar (sym cubes_c) cubes_c_type = true. Proof. vm_compute. reflexivity. Qed.
+Example cubes_d_ok : accepts cubes_ar (sym cubes_d) cubes_d_type = true. Proof. vm_compute. reflexivity. Qed.
+Lemma cubes_d_wf : ok_tm nm T cubes_ar (sym cubes_d) cubes_d_type.
+Proof. exact (snd (checks_sound _ _ 40 _ _ _ cubes_d_ok)). Qed.
 Lemma img_d_wf : ok_tm nm T img_ar (sym img_d) img_d_type.
 Proof. exact (snd (checks_sound _ _ 40 _ _ _ img_d_ok)). Qed.
 
-(* A use: (cells) at a map with Inv(Cube(f)) in a larger context, Z first *)
+(* A use: (cubes) at a map with Inv(Cube(f)) in a larger context, Z first *)
 Definition use_ctx := ctx [star; star; star; oo (v 1) (v 2); eqv star (cubeobj (v 1)) (cubeobj (v 2));
   eqv (oo (cubeobj (v 1)) (cubeobj (v 2))) (arrow_of rule_ star (cubeobj (v 1)) (cubeobj (v 2)) (v 4)) (cubemap (v 1) (v 2) (v 3))].
-Example cells_used : accepts use_ctx (former (op_ cells_c) d_nil (arguments [v 1; v 2; v 3; v 4; v 5])) (eqv star (v 1) (v 2)) = true.
+Example cubes_used : accepts use_ctx (former (op_ cubes_c) d_nil (arguments [v 1; v 2; v 3; v 4; v 5])) (eqv star (v 1) (v 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Refused *)
-(* (cells) from Inv(f) itself, not Inv(Cube(f)): refused because the premise of (cells)
+(* (cubes) from Inv(f) itself, not Inv(Cube(f)): refused because the premise of (cubes)
    is Inv(Cube(f)). (Inv(f) from Inv(f) would be harmless; the point is only that the
    row reads the premise it states.) *)
 Definition inv_f_ctx := ctx [star; star; oo (v 0) (v 1); eqv star (v 0) (v 1);
   eqv (oo (v 0) (v 1)) (arrow_of rule_ star (v 0) (v 1) (v 3)) (v 2)].
 Definition inv_f_typed := check_ctx nm T (check_premises nm T 40) inv_f_ctx.
-Example cells_from_inv_f_refused : (inv_f_typed, accepts inv_f_ctx (sym cells_c) cells_c_type) = (true, false).
+Example cubes_from_inv_f_refused : (inv_f_typed, accepts inv_f_ctx (sym cubes_c) cubes_c_type) = (true, false).
 Proof. vm_compute. reflexivity. Qed.
-(* (cells) with an arrow Cube(X) → Cube(Y) where c : Cube(X) ≡ Cube(Y) is asked *)
+(* (cubes) with an arrow Cube(X) → Cube(Y) where c : Cube(X) ≡ Cube(Y) is asked *)
 Definition arrow_c_ctx := ctx [star; star; oo (v 0) (v 1); oo (cubeobj (v 0)) (cubeobj (v 1));
   eqv (oo (cubeobj (v 0)) (cubeobj (v 1))) (v 3) (cubemap (v 0) (v 1) (v 2))].
-Example cells_arrow_refused :
-  (check_ctx nm T (check_premises nm T 40) arrow_c_ctx, accepts arrow_c_ctx (sym cells_c) cells_c_type) = (true, false).
+Example cubes_arrow_refused :
+  (check_ctx nm T (check_premises nm T 40) arrow_c_ctx, accepts arrow_c_ctx (sym cubes_c) cubes_c_type) = (true, false).
 Proof. vm_compute. reflexivity. Qed.
 (* (img) at g : G → L, not g₀ : G → Core(L). The refusal is already at the
    context: the fibre product G ×_{Core L} G needs g₀ into Core(L). *)

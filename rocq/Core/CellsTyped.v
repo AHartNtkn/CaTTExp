@@ -71,14 +71,46 @@ Proof.
 Qed.
 Lemma has_arrows_generic A : has_arrows (generic A) = @has_arrows K A.
 Proof. unfold generic. destruct A as [|B t u|B t u]; intros; cbn [sphere]; try destruct (sphere B) as [[? ?] ?]; now split. Qed.
-Lemma sphere_ok G A : ok_ty G A ->
+Lemma gap_generic B g : Nat.leb g 1 = true -> gap_ok (width K T) B g = true -> gap_ok (width K T) (generic B) g = true.
+Proof.
+  intros low. unfold generic. destruct B as [|B t u g'|B t u]; cbn [sphere fst snd]; auto.
+  - destruct B as [|B0 t0 u0 g0|B0 t0 u0]; cbn [sphere fst snd gap_ok].
+    + intros _. apply Nat.leb_le in low. apply Nat.leb_le. lia.
+    + destruct (sphere B0) as [[? ?] ?]. cbn [fst snd gap_ok]. auto.
+    + destruct (sphere B0) as [[? ?] ?]. cbn [fst snd gap_ok]. auto.
+  - destruct (sphere B) as [[? ?] ?]. cbn [fst snd gap_ok]. auto.
+Qed.
+(* With arrows in the last gap, every gap is the last *)
+Lemma low_of_arrows G A : has_arrows A = true -> ok_ty G A -> low_gaps A = true.
+Proof.
+  induction A as [|B IH t u g|B IH t u]; intros sh d; [reflexivity| |discriminate].
+  destruct g; [|discriminate]. inversion d; subst. cbn [low_gaps]. now apply IH.
+Qed.
+Lemma sphere_ok G A : ok_ty G A -> low_gaps A = true ->
   (ok_ctx (poles A) * ok_ty (poles A) (generic A) * ok_sub G (boundary A) (poles A) * (subst_ty (generic A) (boundary A) = A))%type.
 Proof.
-  induction A as [|B IH t u|B IH t u]; intros d; [repeat constructor|..].
-  all: inversion d; subst; destruct (IH ltac:(assumption)) as [[[wf ty] args] back]; pose proof (has_arrows_generic B) as same_arrows;
-    unfold poles, generic, boundary in *; cbn [sphere]; destruct (sphere B) as [[P H] s]; cbn [fst snd] in *;
-    destruct (poles_step P H s G B t u wf ty args back ltac:(assumption) ltac:(assumption)) as [[[[[[[a b] c] e] f] g] h] i];
-    repeat split; [exact a|constructor; congruence || assumption|exact f|cbn [subst_ty subst_tm]; congruence].
+  induction A as [|B IH t u gg|B IH t u]; intros d low; [repeat constructor|..]; cbn [low_gaps] in low.
+  - apply andb_true_iff in low as [glow low].
+    assert (parts : (ok_ty G B * ok_tm G t B * ok_tm G u B)%type) by (inversion d; subst; auto).
+    destruct parts as [[dB dt] du].
+    assert (top : ((gg = 0 /\ has_arrows B = true) + (gap_ok (width K T) B gg = true))%type) by (inversion d; subst; [left; auto|right; auto]).
+    destruct (IH dB low) as [[[wf ty] args] back]. pose proof (has_arrows_generic B) as same_arrows.
+    assert (gH : ((gg = 0 /\ has_arrows (generic B) = true) + (gap_ok (width K T) (generic B) gg = true))%type).
+    { destruct top as [[-> sh]|gp]; [left; split; [reflexivity|congruence]|right; now apply gap_generic]. }
+    unfold poles, generic, boundary in *; cbn [sphere]; destruct (sphere B) as [[P H] s]; cbn [fst snd] in *.
+    destruct (poles_step P H s G B t u wf ty args back dt du) as [[[[[[[a b] c] e] f] g7] h] i].
+    refine (((a, _), f), _); [|cbn [subst_ty subst_tm]; congruence].
+    destruct gH as [[-> sh]|gp].
+    + constructor; assumption.
+    + destruct gg as [|g]; [|now constructor].
+      destruct top as [[_ sh]|_]; [constructor; congruence || assumption|].
+      inversion d; subst. constructor; congruence || assumption.
+  - assert (parts : (ok_ty G B * ok_tm G t B * ok_tm G u B)%type) by (inversion d; subst; auto).
+    destruct parts as [[dB dt] du].
+    destruct (IH dB low) as [[[wf ty] args] back].
+    unfold poles, generic, boundary in *; cbn [sphere]; destruct (sphere B) as [[P H] s]; cbn [fst snd] in *.
+    destruct (poles_step P H s G B t u wf ty args back dt du) as [[[[[[[a b] c] e] f] g7] h] i].
+    refine (((a, _), f), _); [|cbn [subst_ty subst_tm]; congruence]. now constructor.
 Qed.
 
 (* What a row needs at its generic arguments: that its arity and result are typed *)
@@ -120,13 +152,15 @@ Proof.
   constructor; [exact wf1|]. apply eqv_ok; [exact wf1|now apply wk_tm|apply last_ok].
 Qed.
 Fixpoint all_arrows (A : Ty K) : bool := match A with star => true | arr B _ _ => all_arrows B | _ => false end.
+Lemma all_last A : all_arrows A = true -> last_gaps A = true.
+Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn; auto; discriminate. Qed.
 Lemma arrows_below G A : has_arrows A = true -> ok_ty G A -> all_arrows A = true.
 Proof.
-  induction A as [|B IH t u|B IH t u]; intros shape d; try discriminate; [reflexivity|]. inversion d; subst. cbn. auto.
+  induction A as [|B IH t u [|g]|B IH t u]; intros shape d; try discriminate; [reflexivity|]. inversion d; subst. cbn. auto.
 Qed.
 Lemma pure_sphere A : all_arrows A = true -> pure_ctx (@poles K A) = true /\ pure_ty (@generic K A) = true.
 Proof.
-  unfold poles, generic. induction A as [|B IH t u|B IH t u]; cbn; try discriminate; [now split|]. intros below.
+  unfold poles, generic. induction A as [|B IH t u [|n]|B IH t u]; cbn; try discriminate; try (intros; discriminate); [now split|]. intros below.
   specialize (IH below). destruct (sphere B) as [[P H] s]. cbn [fst snd] in *. destruct IH as [a b]. cbn. now rewrite a, b.
 Qed.
 Hypothesis unit_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in
@@ -141,10 +175,11 @@ Ltac by_lookup := constructor; cbn [lookup len]; decide_eqs; reflexivity.
 
 Section Shape.
 Context (G : Ctx K) (A : Ty K) (wfG : ok_ctx G) (shape : has_arrows A = true) (dA : ok_ty G A).
+Local Notation lowA := (low_of_arrows G A shape dA).
 Local Notation P := (poles A). Local Notation H := (generic A). Local Notation n := (len (@poles K A)).
 Lemma parts_ok : (ok_ctx P * ok_ty P H * ok_sub G (boundary A) P * (subst_ty H (boundary A) = A) * (has_arrows H = true))%type.
 Proof.
-  destruct (sphere_ok G A dA) as [[[a b] c] d]. repeat split; auto.
+  destruct (sphere_ok G A dA lowA) as [[[a b] c] d]. repeat split; auto.
   now rewrite has_arrows_generic.
 Qed.
 Lemma bl : sub_len (@boundary K A) = n. Proof. exact (sub_length _ _ _ (snd (fst (fst parts_ok)))). Qed.
@@ -212,6 +247,7 @@ Proof. intros o. unfold unit_. destruct (generic_shape A) as [-> [-> ->]]. cbn [
 (* The context of inverse data *)
 Section Inverse.
 Context (G : Ctx K) (A : Ty K) (wfG : ok_ctx G) (shape : has_arrows A = true) (dA : ok_ty G A).
+Local Notation lowA := (low_of_arrows G A shape dA).
 Local Notation H := (generic A). Local Notation n := (len (@poles K A)).
 Lemma data_ctx_ok : (ok_ctx (data_ctx H) * ok_ty (data_ctx H) H * (len (data_ctx H) = (n + 7)%nat) *
   ok_tm (data_ctx H) (var n) H * ok_tm (data_ctx H) (var (n + 1)%nat) H *
@@ -256,3 +292,8 @@ Proof.
 Qed.
 End Inverse.
 End Typed.
+
+(* a cell type built from a type with arrows is in the last gap *)
+Ltac solve_last := match goal with |- last_gaps ?A = true => assert_fails (is_evar A); try (has_evar A; fail 2) end;
+  repeat match goal with |- context [last_gaps ?X] => is_var X; unfold X end; rewrite ?last_subst, ?last_generic; cbn [last_gaps Nat.eqb andb]; rewrite ?last_subst, ?last_generic;
+  first [assumption | reflexivity | match goal with h : has_arrows ?W = true, d : Typing.ok_ty _ _ _ ?W |- last_gaps ?W = true => exact (all_last W (arrows_below _ _ W h d)) end].

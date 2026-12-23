@@ -23,7 +23,7 @@ Inductive pairs : Ctx K -> Ctx K -> Sub K -> Type :=
 | pair_arrow D G k X a : pairs D G k -> ok_ty D X -> ok_tm D a X -> has_arrows X = true ->
     pairs (extend (extend D X) (arr X a (var (len D)))) (extend (extend G (subst_ty X k)) (arr (subst_ty X k) (subst_tm a k) (var (len G))))
       (sub_extend (sub_extend k (var (len G))) (var (S (len G))))
-| pair_cell D G k X a : pairs D G k -> ok_ty D X -> ok_tm D a X ->
+| pair_cell D G k X a : pairs D G k -> ok_ty D X -> ok_tm D a X -> last_gaps X = true ->
     pairs (extend (extend D X) (eqv X a (var (len D)))) G (sub_extend (sub_extend k (subst_tm a k)) (refl_ (subst_ty X k) (subst_tm a k))).
 
 (* ** Typing *)
@@ -35,7 +35,7 @@ Lemma pair_sub H D k X p q B : ok_sub H k D -> ok_ctx D -> ok_ty D X -> ok_tm H 
 Proof. intros. constructor; [now constructor|assumption]. Qed.
 Lemma pairs_typed D G k : pairs D G k -> ok_ctx D * ok_ctx G * ok_sub G k D.
 Proof.
-  induction 1 as [|D G k X a _ [[wD wG] dk] dX da h|D G k X a _ [[wD wG] dk] dX da].
+  induction 1 as [|D G k X a _ [[wD wG] dk] dX da h|D G k X a _ [[wD wG] dk] dX da lX].
   - assert (w : ok_ctx (extend empty star)) by (repeat constructor). repeat split; auto. exact (ids_into K T _ _ (fun _ _ h => h) w).
   - assert (iD : ctx_in D = true) by exact (ctx_scope K T D wD). pose proof (ty_subst K T _ _ _ dk iD _ dX) as X'. pose proof (tm_subst K T _ _ _ dk iD _ _ da) as a'.
     assert (one : forall P (Y : Ty K) b, ok_ctx P -> ok_ty P Y -> ok_tm P b Y -> has_arrows Y = true -> ok_ctx (extend P Y) * ok_ctx (extend (extend P Y) (arr Y b (var (len P))))).
@@ -50,7 +50,7 @@ Proof.
     assert (w : ok_ctx (extend D X)) by now constructor. pose proof (sub_length T _ _ _ dk) as L. repeat split; [|exact wG|].
     + constructor; [exact w|]. constructor; [now apply wk_ty|now apply wk_tm|constructor; apply lookup_last].
     + apply pair_sub; auto. cbn [subst_ty subst_tm]. rewrite (proj1 unused), (proj1 (proj2 unused)), sub_last by (rewrite ?L; first [exact (ty_scope K T _ _ dX)|exact (tm_scope K T _ _ _ da)|reflexivity|auto]).
-      apply (refl_ok cell T); auto.
+      apply (refl_ok cell T); auto. now rewrite last_subst.
 Qed.
 
 (* ** The contraction *)
@@ -103,7 +103,7 @@ Record contracted (D G : Ctx K) (k s : Sub K) : Prop := {
   c_left : context (map (fun x => subst_ty (entry D x) k) (left_over D s)) = G }.
 Lemma contracts D G k : pairs D G k -> exists s, contracted D G k s.
 Proof.
-  induction 1 as [|D G k X a p [s [[hs e] no dn nm lf]] dX da h|D G k X a p [s [[hs e] no dn nm lf]] dX da h].
+  induction 1 as [|D G k X a p [s [[hs e] no dn nm lf]] dX da h|D G k X a p [s [[hs e] no dn nm lf]] dX da h lX].
   - exists (ids 1). constructor.
     + exists []. exact (starts cell (extend empty star)).
     + intros c (B & b & b' & at_ & _). cbn [lookup len] in at_. now destruct (Nat.eqb c 0).

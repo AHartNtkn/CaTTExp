@@ -28,8 +28,8 @@ Example coherences : forallb (fun p => both (fst p) (snd p)) [
 Proof. vm_compute. reflexivity. Qed.
 Example interchange_dual : both (Ich eqv) (ich eqv (way_1 arrow_2) (way_2 arrow_2)) = true. Proof. vm_compute. reflexivity. Qed.
 (* The directed interchange and its dual are accepted, in the one direction that D gives, and the other direction is refused. *)
-Example interchange_reversed : let G := map_ctx D (Ich arr) in let A := map_ty D (ich arr (way_2 (v 4)) (way_1 (v 4))) in let B := map_ty D (ich arr (way_1 (v 4)) (way_2 (v 4))) in
-  (both (Ich arr) (ich arr (way_2 (v 4)) (way_1 (v 4))), accepted G A && in_order [0; 1; 3; 2; 4; 5; 7; 6; 8] G A, accepted G B) = (true, true, false).
+Example interchange_reversed : let G := map_ctx D (Ich arr_last) in let A := map_ty D (ich arr_last (way_2 (v 4)) (way_1 (v 4))) in let B := map_ty D (ich arr_last (way_1 (v 4)) (way_2 (v 4))) in
+  (both (Ich arr_last) (ich arr_last (way_2 (v 4)) (way_1 (v 4))), accepted G A && in_order [0; 1; 3; 2; 4; 5; 7; 6; 8] G A, accepted G B) = (true, true, false).
 Proof. vm_compute. reflexivity. Qed.
 (* The composite of two 2-cells with itself: the dual is the coherence over the dual context, where the rule lists what is left in the dual order. *)
 Definition Up := ctx [star; star; H; H; arr H (v 2) (v 3); H; arr H (v 3) (v 5)].

@@ -35,7 +35,7 @@ Proof. intros e. apply (f_equal sub_vars) in e. now rewrite !vars_arguments in e
 Lemma pure_ren (l : list nat) : let r := arguments (map (var (K := K)) l) in
   (forall A, pure_ty (subst_ty A r) = true -> pure_ty A = true) /\ (forall t, pure_tm (subst_tm t r) = true -> pure_tm t = true) /\ (forall s, pure_sub (compose s r) = true -> pure_sub s = true).
 Proof.
-  intros r. apply syntax_ind; intros; cbn [subst_ty subst_tm compose pure_ty pure_tm pure_sub] in *; auto; rewrite ?andb_true_iff in *; intuition auto.
+  intros r. apply syntax_ind; intros; gap_cases; cbn [subst_ty subst_tm compose pure_ty pure_tm pure_sub] in *; auto; rewrite ?andb_true_iff in *; intuition auto.
 Qed.
 Lemma index_map (f : nat -> nat) y xs : (forall x, In x xs -> f x = f y -> x = y) -> index_in (f y) (map f xs) = index_in y xs.
 Proof.
@@ -81,7 +81,7 @@ Proof.
     assert (iA : ty_in (len G) A = true).
     { rewrite eG, context_lookup in e1. apply nth_error_In in e1. apply in_map_iff in e1 as [x [<- h]]. unfold B. apply left_ in h as [lx _]. apply subst_in; [|now rewrite lG, <- (length_map (var (K := K))), <- (arguments_length (map var ys)), <- el].
       rewrite Lk. unfold entry. destruct (lookup D x) as [A|] eqn:e2; [exact (lookup_scope D x A iD e2)|reflexivity]. }
-    assert (pA : pure_ty A = true) by (exact (pure_lookup _ _ _ pG e1)). destruct A as [|C u v|]; try discriminate. cbn [plain_ty pure_ty ty_in] in *. apply andb_true_iff in pA as [_ pA]. apply andb_true_iff in pA as [pa pb]. apply andb_true_iff in iA as [_ iA]. apply andb_true_iff in iA as [ia ib].
+    assert (pA : pure_ty A = true) by (exact (pure_lookup _ _ _ pG e1)). destruct A as [|C u v []|]; try discriminate. cbn [plain_ty pure_ty ty_in] in *. apply andb_true_iff in pA as [_ pA]. apply andb_true_iff in pA as [pa pb]. apply andb_true_iff in iA as [_ iA]. apply andb_true_iff in iA as [ia ib].
     destruct u; try discriminate. destruct v; try discriminate. cbn [plain_tm tm_in] in *. injection e as <- <-. now apply Nat.ltb_lt in ia, ib. }
   assert (can : PasteOrder.canonical no_name (plain_ctx G) = o).
   { apply PasteOrder.canonical_found; [intros []|exact below|exact all_|]. now rewrite sorted. }

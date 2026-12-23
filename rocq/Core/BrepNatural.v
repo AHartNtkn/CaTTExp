@@ -28,7 +28,7 @@ Lemma deep_fixed :
 Proof.
   pose proof (syntax_data_ind K (fun A => deep_ty A = true -> map_ty m A = A) (fun t => deep_tm t = true -> map_tm m t = t)
     (fun G => deep_ctx G = true -> map_ctx m G = G) (fun s => deep_sub s = true -> map_sub m s = s) (fun _ => True)) as all.
-  destruct all as [a [b [c [d _]]]]; [..|repeat split; assumption]; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *;
+  destruct all as [a [b [c [d _]]]]; [..|repeat split; assumption]; intros; gap_cases; cbn [deep_ty deep_tm deep_ctx deep_sub] in *;
     try discriminate; try exact I; parts; rewrite ?m_arr, ?m_coh; cbn [map_ctx map_sub map_tm map_ty]; f_equal; auto.
 Qed.
 Lemma deep_subst_all : (forall A : Ty K, True) /\
@@ -42,7 +42,7 @@ Lemma deep_subst_tm t s : deep_tm t = true -> deep_sub s = true -> @deep_tm K (s
 Proof. apply deep_subst_all. Qed.
 Lemma deep_subst_ty A s : deep_ty A = true -> deep_sub s = true -> @deep_ty K (subst_ty A s) = true.
 Proof.
-  induction A as [|B IH t u|B IH t u]; cbn; intros; try discriminate; auto. parts.
+  induction A as [|B IH t u [|g]|B IH t u]; cbn; intros; try discriminate; auto. parts.
   rewrite IH, !deep_subst_tm by auto. reflexivity.
 Qed.
 
@@ -74,13 +74,13 @@ Proof.
 Qed.
 Lemma map_bottom A s t : bottom A = Some (s, t) -> bottom (map_ty m A) = Some (map_tm m s, map_tm m t).
 Proof.
-  induction A as [|B IH u v|B IH u v]; cbn [bottom]; try discriminate. rewrite m_arr.
-  destruct B as [|B' a b|B' a b]; cbn [bottom map_ty]; [now intros [= <- <-]|..]; try discriminate.
+  induction A as [|B IH u v [|g]|B IH u v]; cbn [bottom]; try discriminate; [|destruct B; discriminate]. rewrite m_arr.
+  destruct B as [|B' a b [|g']|B' a b]; cbn [bottom map_ty]; [now intros [= <- <-]|..]; try discriminate; try (intros e; destruct B'; discriminate e).
   rewrite kept. cbn [bottom]. intros e. specialize (IH e). rewrite m_arr in IH. exact IH.
 Qed.
 Lemma map_entry q E A : entry_ok q E A = true -> entry_ok q (map_ctx m E) (map_ty m A) = true.
 Proof.
-  unfold entry_ok. destruct A as [|B u v|]; try discriminate; [reflexivity|]. rewrite m_arr.
+  unfold entry_ok. destruct A as [|B u v [|g]|]; try discriminate; [reflexivity|]. rewrite m_arr.
   destruct (bottom (arr B u v)) as [[s t]|] eqn:e; [|discriminate]. rewrite <- m_arr, (map_bottom _ _ _ e). intros h. parts.
   now rewrite map_source, map_sort_var.
 Qed.
@@ -221,7 +221,7 @@ Proof.
   intros pos len_v. unfold op_parts. rewrite map_len. destruct (Nat.leb_spec q d) as [le|]; [|discriminate]. cbn [negb].
   destruct (lookup E d) as [A|] eqn:look; [|discriminate]. rewrite (map_lookup m E d A look).
   assert (ok : entry_ok q E A = true) by (unfold positive in pos; parts; exact (entry_at q E E d A H0 le look)).
-  destruct A as [|B src t|]; try discriminate. destruct B; try discriminate. destruct t as [k'| |]; try discriminate.
+  destruct A as [|B src t [|g]|]; try discriminate; try (destruct B; discriminate). destruct B; try discriminate. destruct t as [k'| |]; try discriminate.
   rewrite m_arr, m_star, m_var. destruct (sort_at q E k') eqn:sk; [|discriminate]. rewrite (map_sort_at _ _ _ sk). cbn [negb].
   assert (dE : forall j, sort_at q E j = true -> declaration q j E = true) by (intros j h; unfold declaration; now rewrite pos, h).
   assert (lE : q <= len E) by (unfold positive in pos; parts; now apply Nat.leb_le).
@@ -258,7 +258,7 @@ Lemma op_parts_decl P q (v : Sub K) E d W c k : positive q E = true ->
 Proof.
   intros pos. unfold op_parts. destruct (negb (Nat.leb q d)); [discriminate|].
   destruct (lookup E d) as [T|]; [|discriminate].
-  destruct T as [|A src tg|]; try discriminate. destruct A; try discriminate.
+  destruct T as [|A src tg [|g]|]; try discriminate; try (destruct A, tg; discriminate). destruct A; try discriminate.
   destruct tg as [k'| |]; try discriminate.
   destruct (sort_at q E k') eqn:so; cbn [negb]; [|discriminate].
   intros h. assert (k' = k) as <-.
@@ -316,7 +316,7 @@ Qed.
 Definition brep_table : table (named N) := {|
   term_rows := fun k ix => match k with rule c => coh_rows rule same_named c ix | rep b => brep_rows rep b ix | defined _ => None end;
   same_name := same_named; same_name_sound := same_named_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
 Definition is_rule (k : named N) : bool := match k with defined _ => false | _ => true end.
 
 Lemma some_row : { ix & { r | term_rows (named N) brep_table (rule plain_name) ix = Some r } }.
@@ -336,6 +336,7 @@ Proof.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty A a), (tm t b), (tm u d).
+  - intros. apply le_n.
 Qed.
 Lemma only_rules k ix : is_rule k = false -> term_rows (named N) brep_table k ix = None.
 Proof. now destruct k. Qed.

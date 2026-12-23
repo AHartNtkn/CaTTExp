@@ -14,7 +14,7 @@ Definition def_row (d : definition) : row K := {| premises := []; arity := def_a
 Definition with_definitions (defs : definitions) : table K := {|
   term_rows := fun k ix => match defs k with Some d => match ix with d_nil => Some (def_row d) | _ => None end | None => term_rows K base k ix end;
   same_name := same_name K base; same_name_sound := same_name_sound K base;
-  pasting := pasting K base; coherence_case := coherence_case K base; operation_case := operation_case K base |}.
+  pasting := pasting K base; coherence_case := coherence_case K base; operation_case := operation_case K base; width := width K base; width_subst := width_subst K base |}.
 
 (* The body of a definition is stored with earlier definitions unfolded. *)
 Definition unfold (defs : definitions) : table_map := {|
@@ -46,7 +46,10 @@ Record natural : Type := {
   pasting_natural : forall defs D, let m := unfold defs in deep_ctx D = true -> pasting K base (map_ctx m D) = pasting K base D;
   side_natural : forall defs D A t u, let m := unfold defs in deep_ctx D = true -> deep_ty (arr A t u) = true ->
     coherence_case K base (map_ctx m D) (map_ty m A) (map_tm m t) (map_tm m u) = coherence_case K base D A t u /\
-    operation_case K base (map_ctx m D) (map_ty m A) (map_tm m t) (map_tm m u) = operation_case K base D A t u }.
+    operation_case K base (map_ctx m D) (map_ty m A) (map_tm m t) (map_tm m u) = operation_case K base D A t u;
+  (* an object keeps its inputs, so a cell's gap stays a gap (Typing.v, gap_ok) *)
+  width_natural : forall defs, separate defs -> forall G t, ok_tm K (with_definitions defs) G t star ->
+    Nat.max 1 (width K base t) <= Nat.max 1 (width K base (map_tm (unfold defs) t)) }.
 Context (nat_ : natural).
 
 Definition entry_ok (defs : definitions) (d : definition) : Type :=
@@ -69,9 +72,18 @@ Proof.
     destruct (itself_ok base k _ _ found' all') as [t [image typed]]. exists t. cbn [arity map_row] in image. rewrite map_len in image. now split.
 Qed.
 
+Lemma unfold_gaps G A g : ok_ty K (with_definitions defs) G A -> gap_ok (width K (with_definitions defs)) A (S g) = true ->
+  gap_ok (width K base) (map_ty (unfold defs) A) (S g) = true.
+Proof.
+  intros d. destruct A as [|B t u [|g']|B t u]; cbn [gap_ok]; try discriminate;
+    (destruct B as [|B' t' u' [|g'']|B' t' u']; [|intros e; exact e..]); cbn [width with_definitions map_ty directed directed_gap reverse unfold gap_ok];
+    intros e; apply Nat.leb_le in e; apply Nat.leb_le; (eapply Nat.le_trans; [exact e|]); apply (width_natural nat_ defs apart G);
+    inversion d; subst; assumption.
+Qed.
+
 (* Definitions are conservative. *)
-Definition unfold_tm_ok := map_ok_tm (unfold defs) (with_definitions defs) base unfold_coherences unfold_images.
-Definition unfold_ty_ok := map_ok_ty (unfold defs) (with_definitions defs) base unfold_coherences unfold_images.
-Definition unfold_ctx_ok := map_ok_ctx (unfold defs) (with_definitions defs) base unfold_coherences unfold_images.
+Definition unfold_tm_ok := map_ok_tm (unfold defs) (with_definitions defs) base unfold_coherences unfold_gaps unfold_images.
+Definition unfold_ty_ok := map_ok_ty (unfold defs) (with_definitions defs) base unfold_coherences unfold_gaps unfold_images.
+Definition unfold_ctx_ok := map_ok_ctx (unfold defs) (with_definitions defs) base unfold_coherences unfold_gaps unfold_images.
 End Conservative.
 End Definitions.

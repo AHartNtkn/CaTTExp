@@ -63,7 +63,7 @@ Definition arguments (ts : list (Tm K)) : Sub K := fold_left sub_extend ts sub_e
 Fixpoint tm_vars (t : Tm K) : list nat := match t with var i => [i] | coh _ _ s | former _ _ s => sub_vars s end
 with sub_vars (s : Sub K) : list nat := match s with sub_empty => [] | sub_extend s t => sub_vars s ++ tm_vars t end.
 Fixpoint ty_vars (A : Ty K) : list nat := match A with
-  | star => [] | arr B t u | eqv B t u => ty_vars B ++ tm_vars t ++ tm_vars u end.
+  | star => [] | arrg B t u _ | eqv B t u => ty_vars B ++ tm_vars t ++ tm_vars u end.
 Definition is_in (i : nat) (l : list nat) := existsb (Nat.eqb i) l.
 
 (* y := u among n variables, and y := u, c := r *)
@@ -143,13 +143,13 @@ Context (extra : K -> bool).
 Fixpoint mixed_tm_with (t : Tm K) : bool := match t with var _ => true | coh _ _ s => mixed_sub_with s | former k _ s => (is_plain k || extra k) && mixed_sub_with s end
 with mixed_sub_with (s : Sub K) : bool := match s with sub_empty => true | sub_extend s t => mixed_sub_with s && mixed_tm_with t end.
 Fixpoint mixed_ty_with (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => mixed_ty_with B && (mixed_tm_with t && mixed_tm_with u) end.
+  | star => true | arrg B t u _ | eqv B t u => mixed_ty_with B && (mixed_tm_with t && mixed_tm_with u) end.
 Fixpoint mixed_ctx_with (G : Ctx K) : bool := match G with empty => true | extend G A => mixed_ctx_with G && mixed_ty_with A end.
 End Mixed.
 Fixpoint mixed_tm (t : Tm K) : bool := match t with var _ => true | coh _ _ s => mixed_sub s | former k _ s => is_plain k && mixed_sub s end
 with mixed_sub (s : Sub K) : bool := match s with sub_empty => true | sub_extend s t => mixed_sub s && mixed_tm t end.
 Fixpoint mixed_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => mixed_ty B && (mixed_tm t && mixed_tm u) end.
+  | star => true | arrg B t u _ | eqv B t u => mixed_ty B && (mixed_tm t && mixed_tm u) end.
 Fixpoint mixed_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => mixed_ctx G && mixed_ty A end.
 
 (* The CaTT term whose value the side condition reads: a coherence over Δ is the
@@ -160,7 +160,10 @@ Fixpoint pick (keep : Sub K) (s : Old.Sub Empty_set) : Old.Sub Empty_set := matc
   | sub_empty => Old.sub_empty | sub_extend l t => Old.sub_extend (pick l s) (match t with var i => Old.sub_lookup _ s i | _ => Old.var 0 end) end.
 Fixpoint read_ty (A : Ty K) : Old.Ty Empty_set := match A with
   | star => Old.star
-  | arr B t u | eqv B t u => Old.arr (read_ty B) (read_tm t) (read_tm u) end
+  | arr B t u | eqv B t u => Old.arr (read_ty B) (read_tm t) (read_tm u)
+  (* a cell in another gap than the last has no CaTT reading (S127): an object,
+     which the side condition does not accept in its place *)
+  | arrg _ _ _ (S _) => Old.star end
 with read_tm (t : Tm K) : Old.Tm Empty_set := match t with
   | var i => Old.var i | coh D A s => Old.coh (read_ctx D) (read_ty A) (read_sub s)
   | former _ (d_ctx _ _ (d_ty _ (d_ctx G0 _ (d_ty A0 (d_sub keep _))))) s => Old.coh (read_ctx G0) (read_ty A0) (pick keep (read_sub s))
@@ -172,11 +175,14 @@ with read_sub (s : Sub K) : Old.Sub Empty_set := match s with
 
 (* CaTT's condition on A₀ over Γ₀. GraySupport.v has no coherence case between
    objects; there the condition says that Γ₀ is a point. *)
-Definition side (G : Ctx K) (A : Ty K) : bool := let D := read_ctx G in match A with
+Definition side_cells (G : Ctx K) (A : Ty K) : bool := let D := read_ctx G in match A with
   | arr B t u => GraySupport.gray_side D (read_ty B) (read_tm t) (read_tm u)
   | eqv star t u => Nat.eqb (len G) 1
   | eqv B t u => GraySupport.gray_coherence D (read_ty B) (read_tm t) (read_tm u)
   | _ => false end.
+(* The globular rule knows the last gap only (S127): a type with a cell in another
+   gap is refused, also inside, where read_ty cannot show it *)
+Definition side (G : Ctx K) (A : Ty K) : bool := last_gaps A && side_cells G A.
 
 (* The arity of (eqv): the poles of B, a b : B, t : a → b, s s' : b → a, l : s ; t ≡ 1_b, r : t ; s' ≡ 1_a *)
 Definition inverse_ctx (G : Ty K) : Ctx K := data_ctx G.
@@ -195,8 +201,9 @@ Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k
   | plain_name, d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))) => do c <- full_contraction D; let '(G, k, l) := c in
       if eq_sub keep l && (eq_ctx G G0 && (eq_ty (subst_ty A k) A0 && (mixed_ctx_with extra D && (mixed_ctx_with extra G0 && (mixed_ty_with extra A && accept G0 A0))))) then
         Some {| premises := [is_sub G0 k D]; arity := D; result := A |} else None
+  (* J is given for cells in the last gap only (S127 in notes/open-issues.md) *)
   | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction (marked ls) D; let '(G, k, _) := c in
-      if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (negb (eq_ty A star) && is_pattern P b)) then
+      if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (negb (eq_ty A star) && (last_gaps A && is_pattern P b))) then
         let given := [is_ty D A; is_sub G0 k D; is_sub G0 r P; is_tm P b B] in
         Some (if co then {| premises := given; arity := G0; result := eqv (subst_ty A k) (former (cell (via_name false)) ix k) (subst_tm b r) |}
               else {| premises := given; arity := D; result := A |}) else None

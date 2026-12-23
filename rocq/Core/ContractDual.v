@@ -83,14 +83,17 @@ Local Notation D_sub := (map_sub dual). Local Notation D_data := (map_data dual)
 
 (* One step of D *)
 Lemma step_arr A t u : D_ty (arr A t u) = if back (dim A) then arr (D_ty A) (D_tm u) (D_tm t) else arr (D_ty A) (D_tm t) (D_tm u). Proof. reflexivity. Qed.
+Lemma step_gap A t u g : D_ty (arrg A t u (S g)) = if back (dim A) then arrg (D_ty A) (D_tm u) (D_tm t) (S g) else arrg (D_ty A) (D_tm t) (D_tm u) (S g). Proof. reflexivity. Qed.
 Lemma step_eqv A t u : D_ty (eqv A t u) = if back (dim A) then eqv (D_ty A) (D_tm u) (D_tm t) else eqv (D_ty A) (D_tm t) (D_tm u). Proof. reflexivity. Qed.
+Lemma dual_last A : last_gaps (D_ty A) = last_gaps A.
+Proof. induction A as [|B IH t u [|g]|B IH t u]; [reflexivity|rewrite step_arr|rewrite step_gap|rewrite step_eqv]; destruct (back (dim B)); cbn [last_gaps]; now rewrite IH. Qed.
 Lemma step_former k ix s : D_tm (former k ix s) = put_tm (dual_image k ix (D_data ix)) (D_sub s). Proof. reflexivity. Qed.
 Lemma step_snoc s t : D_sub (sub_extend s t) = sub_extend (D_sub s) (D_tm t). Proof. reflexivity. Qed.
 Lemma step_ctx G A : D_ctx (extend G A) = extend (D_ctx G) (D_ty A). Proof. reflexivity. Qed.
 Lemma dual_dim_ A : dim (D_ty A) = dim A.
 Proof.
-  induction A as [|B IH t u|B IH t u]; [reflexivity|..].
-  1: rewrite step_arr. 2: rewrite step_eqv. 1,2: destruct (back (dim B)); cbn [dim]; f_equal; exact IH.
+  induction A as [|B IH t u [|g]|B IH t u]; [reflexivity|..].
+  1: rewrite step_arr. 2: rewrite step_gap. 3: rewrite step_eqv. 1,2,3: destruct (back (dim B)); cbn [dim]; f_equal; exact IH.
 Qed.
 
 Lemma D_var i : D_tm (var i) = var i. Proof. reflexivity. Qed.
@@ -111,7 +114,7 @@ Proof.
     - rewrite !(proj2 (proj2 unused)); [exact b|rewrite L; exact s1|cbn [sub_len]; rewrite L; refine (proj2 (proj2 (in_more _ _ _)) _ s1); lia].
     - refine (proj2 (proj2 (in_more _ _ _)) _ s1); lia.
     - refine (proj1 (in_more _ _ _) _ s2); lia. }
-  induction A as [|B IH t u|B IH t u].
+  induction A as [|B IH t u [|gg]|B IH t u].
   - constructor; try reflexivity. split; reflexivity.
   - destruct (sphere_arr B t u) as [p [g b]]. destruct (weak B B (D_tm t) (D_tm u) IH) as [w1 [w2 w3]]. destruct IH as [i1 i2 i3 i4 i5].
     assert (L : sub_len (D_sub (boundary B)) = len (poles B)) by (rewrite map_sub_len; apply boundary_len). destruct (below _ (D_tm t) (D_tm u) _ L) as [at1 at2].
@@ -119,6 +122,13 @@ Proof.
     constructor; rewrite ?p, ?b, ?g, !step_arr, ?generic_dim, ?step_snoc; destruct (back (dim B));
       match goal with |- context [arr (D_ty (generic B)) ?x ?y] => destruct (sphere_arr (D_ty (generic B)) x y) as [q1 [q2 q3]]; rewrite ?q1, ?q2, ?q3 | _ => idtac end;
       try match goal with |- context [arr (D_ty B) ?x ?y] => destruct (sphere_arr (D_ty B) x y) as [r1 [r2 r3]]; rewrite ?r1, ?r2, ?r3 end;
+      rewrite ?i1, ?i2, ?D_var; cbn [len compose subst_tm sub_in ty_in tm_in]; rewrite ?i3, ?at1, ?at2, ?w1, ?w2, ?w3, ?v1, ?v2; try reflexivity; now split.
+  - destruct (sphere_arrg B t u (S gg)) as [p [g b]]. destruct (weak B B (D_tm t) (D_tm u) IH) as [w1 [w2 w3]]. destruct IH as [i1 i2 i3 i4 i5].
+    assert (L : sub_len (D_sub (boundary B)) = len (poles B)) by (rewrite map_sub_len; apply boundary_len). destruct (below _ (D_tm t) (D_tm u) _ L) as [at1 at2].
+    assert (v1 : Nat.ltb (len (poles B)) (S (S (len (poles B)))) = true) by (apply Nat.ltb_lt; lia). assert (v2 : Nat.ltb (S (len (poles B))) (S (S (len (poles B)))) = true) by (apply Nat.ltb_lt; lia).
+    constructor; rewrite ?p, ?b, ?g, !step_gap, ?generic_dim, ?step_snoc; destruct (back (dim B));
+      match goal with |- context [arrg (D_ty (generic B)) ?x ?y _] => destruct (sphere_arrg (D_ty (generic B)) x y (S gg)) as [q1 [q2 q3]]; rewrite ?q1, ?q2, ?q3 | _ => idtac end;
+      try match goal with |- context [arrg (D_ty B) ?x ?y _] => destruct (sphere_arrg (D_ty B) x y (S gg)) as [r1 [r2 r3]]; rewrite ?r1, ?r2, ?r3 end;
       rewrite ?i1, ?i2, ?D_var; cbn [len compose subst_tm sub_in ty_in tm_in]; rewrite ?i3, ?at1, ?at2, ?w1, ?w2, ?w3, ?v1, ?v2; try reflexivity; now split.
   - destruct (sphere_eqv B t u) as [p [g b]]. destruct (weak B B (D_tm t) (D_tm u) IH) as [w1 [w2 w3]]. destruct IH as [i1 i2 i3 i4 i5].
     assert (L : sub_len (D_sub (boundary B)) = len (poles B)) by (rewrite map_sub_len; apply boundary_len). destruct (below _ (D_tm t) (D_tm u) _ L) as [at1 at2].

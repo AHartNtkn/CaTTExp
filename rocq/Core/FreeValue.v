@@ -27,7 +27,7 @@ Section Free.
 Context {K : Type} (T : table K).
 (* CaTT with the coherences of T, and no formers *)
 Definition pure : table K := {| term_rows := fun _ _ => None; same_name := same_name K T; same_name_sound := same_name_sound K T;
-  pasting := pasting K T; coherence_case := coherence_case K T; operation_case := operation_case K T |}.
+  pasting := pasting K T; coherence_case := coherence_case K T; operation_case := operation_case K T; width := width K T; width_subst := width_subst K T |}.
 Local Abbreviation none := (fun (_ : K) (_ _ : Data K) => False).
 
 (* ** The equality of V_∞ *)

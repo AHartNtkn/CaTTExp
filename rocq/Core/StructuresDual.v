@@ -175,16 +175,18 @@ Lemma tower_eqv (B : Ty K) u v : tower (eqv B u v) = option_map (fun '(ds, Sr, T
 Proof. reflexivity. Qed.
 Lemma tower_dim A ds Sr Tg : tower A = Some (ds, Sr, Tg) -> dim A = S (length ds).
 Proof.
-  revert ds Sr Tg. induction A as [|B IH u v|B IH u v]; intros ds Sr Tg h; [discriminate| |].
+  revert ds Sr Tg. induction A as [|B IH u v [|g]|B IH u v]; intros ds Sr Tg h; [discriminate| | |].
   - destruct (Ty_eq_star B) as [->|nb]; [now injection h as <- _ _|]. rewrite (tower_arr _ _ _ nb) in h.
     destruct (tower B) as [[[ds' S'] T']|]; [|discriminate]. injection h as <- _ _. cbn [dim]. rewrite (IH ds' S' T' eq_refl), length_app. cbn. lia.
+  - destruct B; discriminate h.
   - rewrite tower_eqv in h. destruct (tower B) as [[[ds' S'] T']|]; [|discriminate]. injection h as <- _ _. cbn [dim]. rewrite (IH ds' S' T' eq_refl), length_app. cbn. lia.
 Qed.
 Lemma m_not_star (B : Ty K) : B <> star -> mT B <> star.
-Proof. destruct B as [|B t u|B t u]; [intros h; now contradiction h| |]; intros _ e; cbn [map_ty] in e; unfold directed, directed_eqv in e; destruct (reverse m (dim B)); discriminate e. Qed.
+Proof. destruct B as [|B t u [|g]|B t u]; [intros h; now contradiction h| | |]; intros _ e; cbn [map_ty] in e; unfold directed, directed_gap, directed_eqv in e; destruct (reverse m (dim B)); discriminate e. Qed.
 Lemma r_tower A ds Sr Tg : tower A = Some (ds, Sr, Tg) -> tower (mT A) = Some (r_levels 0 ds, mt Sr, mt Tg).
 Proof.
-  revert ds Sr Tg. induction A as [|B IH u v|B IH u v]; intros ds Sr Tg h; [discriminate| |].
+  revert ds Sr Tg. induction A as [|B IH u v [|g]|B IH u v]; intros ds Sr Tg h; [discriminate| | |].
+  2: destruct B; discriminate h.
   - destruct (Ty_eq_star B) as [->|nb].
     + injection h as <- <- <-. cbn [map_ty dim]. unfold directed. rewrite rev0. reflexivity.
     + rewrite (tower_arr _ _ _ nb) in h. destruct (tower B) as [[[ds' S'] T']|] eqn:t; [|discriminate]. injection h as <- <- <-.
@@ -288,8 +290,9 @@ Proof.
 Qed.
 Lemma r_not_star B sh : cshape_of B = Some sh -> (mT B = star <-> B = star).
 Proof.
-  intros e. split; [|now intros ->]. destruct B as [|B t u|B t u]; cbn [map_ty]; unfold directed, directed_eqv; intros h.
+  intros e. split; [|now intros ->]. destruct B as [|B t u [|g]|B t u]; cbn [map_ty]; unfold directed, directed_gap, directed_eqv; intros h.
   - reflexivity.
+  - destruct (reverse m (dim B)); discriminate.
   - destruct (reverse m (dim B)); discriminate.
   - destruct (reverse m (dim B)); discriminate.
 Qed.

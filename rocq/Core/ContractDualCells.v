@@ -32,7 +32,7 @@ Lemma back_pos (A : Ty K) : back (dim A) = true -> 0 < dim A. Proof. destruct (d
 Lemma back_zero (A : Ty K) : back (dim A) = false -> dim A = 0. Proof. now destruct (dim A). Qed.
 Lemma generic_back A r : all_arrows A = true -> (forall i, i < dim A + dim A -> sub_lookup r i = var (other i)) -> subst_ty (D_ty (generic A)) r = generic A.
 Proof.
-  induction A as [|B IH t u|B IH t u]; cbn [all_arrows]; try discriminate; intros all at_; [reflexivity|]. destruct (sphere_arr B t u) as [_ [-> _]]. cbn [dim] in at_.
+  induction A as [|B IH t u [|g]|B IH t u]; cbn [all_arrows]; try discriminate; intros all at_; [reflexivity|]. destruct (sphere_arr B t u) as [_ [-> _]]. cbn [dim] in at_.
   rewrite step_arr, !D_var, generic_dim, (poles_len B all). specialize (IH all ltac:(intros i lt; apply at_; lia)).
   destruct (back (dim B)) eqn:e; cbn [subst_ty subst_tm]; rewrite IH, !at_ by lia.
   - apply back_pos in e. now rewrite other_even, other_odd.
@@ -40,7 +40,7 @@ Proof.
 Qed.
 Lemma boundary_back A i : all_arrows A = true -> i < dim A + dim A -> sub_lookup (boundary (D_ty A)) i = sub_lookup (D_sub (boundary A)) (other i).
 Proof.
-  induction A as [|B IH t u|B IH t u]; cbn [all_arrows dim]; try discriminate; intros all lt; [lia|]. destruct (sphere_arr B t u) as [_ [_ ->]]. rewrite !step_snoc, step_arr.
+  induction A as [|B IH t u [|g]|B IH t u]; cbn [all_arrows dim]; try discriminate; intros all lt; [lia|]. destruct (sphere_arr B t u) as [_ [_ ->]]. rewrite !step_snoc, step_arr.
   pose proof (poles_len B all) as L. assert (LB : sub_len (D_sub (boundary B)) = dim B + dim B) by (now rewrite map_sub_len, boundary_len).
   assert (all' : all_arrows (D_ty B) = true) by (now apply (proper_dual cell T name_of terms B)).
   assert (LB' : sub_len (boundary (D_ty B)) = dim B + dim B) by (now rewrite boundary_len, (poles_len _ all'), dim_D).

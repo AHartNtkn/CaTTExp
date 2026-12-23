@@ -13,8 +13,9 @@ Module W := CaTTExp.Surface.Words.
 Module WT := CaTTExp.Surface.WordTerms.
 
 (* ** The core's raw syntax inside that of Syntax.v *)
-Inductive name (K : Type) := eqv_name | term_name (k : K) (ix : Data K).
-Arguments eqv_name {K}. Arguments term_name {K}.
+(* gap_name g marks the source of a cell in the gap S g, as eqv_name marks one of type ≡ *)
+Inductive name (K : Type) := eqv_name | term_name (k : K) (ix : Data K) | gap_name (g : nat).
+Arguments eqv_name {K}. Arguments term_name {K}. Arguments gap_name {K}.
 Section Reading.
 Context {K : Type}.
 Local Abbreviation N := (name K).
@@ -23,6 +24,7 @@ Local Abbreviation marked k s := (Old.former (k : N) Old.d_nil s).
 Fixpoint in_ty (A : Ty K) : Old.Ty N := match A with
   | star => Old.star
   | arr B t u => Old.arr (in_ty B) (in_tm t) (in_tm u)
+  | arrg B t u (S g) => Old.arr (in_ty B) (marked (gap_name g) (Old.sub_extend Old.sub_empty (in_tm t))) (in_tm u)
   | eqv B t u => Old.arr (in_ty B) (marked eqv_name (Old.sub_extend Old.sub_empty (in_tm t))) (in_tm u) end
 with in_tm (t : Tm K) : Old.Tm N := match t with
   | var i => Old.var i
@@ -36,13 +38,19 @@ Lemma in_injective :
   (forall G D, in_ctx G = in_ctx D -> G = D) /\ (forall s r, in_sub s = in_sub r -> s = r) /\ (forall d : Data K, True).
 Proof.
   apply syntax_data_ind; try (intros; exact I).
-  - intros [|B t u|B t u]; cbn; easy.
-  - intros A IA t It u Iu [|B t' u'|B t' u']; cbn; intros e; try discriminate.
-    + injection e as a b c. now rewrite (IA _ a), (It _ b), (Iu _ c).
-    + injection e as a b c. now destruct t.
-  - intros A IA t It u Iu [|B t' u'|B t' u']; cbn; intros e; try discriminate.
-    + injection e as a b c. now destruct t'.
-    + injection e as a b c. now rewrite (IA _ a), (It _ b), (Iu _ c).
+  - intros [|B t u []|B t u]; cbn; easy.
+  - intros A IA t It u Iu g [|B t' u' g'|B t' u'] e.
+    + destruct g; discriminate e.
+    + destruct g as [|g], g' as [|g']; cbn in e; injection e as a b c.
+      * now rewrite (IA _ a), (It _ b), (Iu _ c).
+      * destruct t; discriminate b.
+      * destruct t'; discriminate b.
+      * subst. f_equal; auto.
+    + destruct g as [|g]; cbn in e; injection e as a b c; [destruct t; discriminate b|discriminate b].
+  - intros A IA t It u Iu [|B t' u' g'|B t' u'] e.
+    + discriminate e.
+    + destruct g' as [|g']; cbn in e; injection e as a b c; [destruct t'; discriminate b|discriminate b].
+    + cbn in e. injection e as a b c. now rewrite (IA _ a), (It _ b), (Iu _ c).
   - intros i [j|D A s|k ix s]; cbn; try discriminate. now intros [= ->].
   - intros D ID A IA s Is [j|E B r|k ix r]; cbn; try discriminate. intros e. injection e as a b c. now rewrite (ID _ a), (IA _ b), (Is _ c).
   - intros k ix _ s Is [j|E B r|l iy r]; cbn; try discriminate. intros e. injection e as a b c. subst. now rewrite (Is _ c).
@@ -63,14 +71,15 @@ Lemma in_subst :
   (forall A s, in_ty (subst_ty A s) = Old.subst_ty (in_ty A) (in_sub s)) /\ (forall t s, in_tm (subst_tm t s) = Old.subst_tm _ (in_tm t) (in_sub s)) /\
   (forall r s, in_sub (compose r s) = Old.compose _ (in_sub r) (in_sub s)).
 Proof.
-  apply syntax_ind; intros; cbn [subst_ty subst_tm compose in_ty in_tm in_sub Old.subst_ty Old.subst_tm Old.compose]; try congruence.
+  apply syntax_ind; intros; gap_cases;
+    cbn [subst_ty subst_tm compose in_ty in_tm in_sub Old.subst_ty Old.subst_tm Old.compose]; try congruence.
   symmetry. apply in_sub_lookup.
 Qed.
 
 (* ** Cells, their composites and identities, in the core *)
 Definition cell : Type := Ty K * Tm K.
 Definition cdim (c : cell) := dim (fst c).
-Fixpoint boundary (A : Ty K) : list (Tm K) := match A with star => [] | arr B t u | eqv B t u => boundary B ++ [t; u] end.
+Fixpoint boundary (A : Ty K) : list (Tm K) := match A with star => [] | arrg B t u _ | eqv B t u => boundary B ++ [t; u] end.
 Definition tower (c : cell) : list (Tm K) := boundary (fst c) ++ [snd c].
 Fixpoint of_list (ts : list (Tm K)) (s : Sub K) : Sub K := match ts with [] => s | t :: ts => of_list ts (sub_extend s t) end.
 Definition glue_sub k (xs ys : list (Tm K)) : Sub K := of_list (xs ++ skipn (2 * k + 1) ys) sub_empty.
@@ -125,11 +134,11 @@ Proof.
     rewrite !(over_glued _ _ _ : in_ctx (lift_ctx _) = _), !(over_face _ _ _ _ : in_sub (lift_sub _) = _), over_face, same. reflexivity.
 Qed.
 Lemma in_all_dim A : all_arrows A = true -> Old.dim _ (in_ty A) = dim A.
-Proof. induction A; cbn; try discriminate; auto. Qed.
+Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn; try discriminate; auto. Qed.
 Lemma in_list ts s : in_sub (of_list ts s) = W.of_list (map in_tm ts) (in_sub s).
 Proof. revert s. induction ts as [|t ts IH]; intros s; [reflexivity|]. exact (IH (sub_extend s t)). Qed.
 Lemma in_boundary A : all_arrows A = true -> W.boundary (in_ty A) = map in_tm (boundary A).
-Proof. induction A as [|B IH t u|]; cbn; try discriminate; [reflexivity|]. intros all. now rewrite (IH all), map_app. Qed.
+Proof. induction A as [|B IH t u [|g]|]; cbn; try discriminate; [reflexivity|]. intros all. now rewrite (IH all), map_app. Qed.
 Lemma in_tower c : all_arrows (fst c) = true -> W.tower (in_cell c) = map in_tm (tower c).
 Proof. intros all. unfold W.tower, tower. cbn. now rewrite map_app, in_boundary. Qed.
 Theorem in_comp k c d : all_arrows (fst c) = true -> all_arrows (fst d) = true -> in_cell (comp k c d) = W.comp k (in_cell c) (in_cell d).
@@ -200,10 +209,10 @@ Proof.
   exists (sub_extend s' t'). split; [reflexivity|]. constructor; [exact ds'|]. rewrite <- (proj1 in_subst) in eA. apply in_injective in eA. now rewrite eA.
 Qed.
 Lemma ty_arrows A : ok_ty G A -> has_arrows A = true -> all_arrows A = true.
-Proof. induction A as [|B IH t u|]; cbn; try discriminate; auto. intros d _. inversion d; subst. auto. Qed.
+Proof. induction A as [|B IH t u [|g]|]; cbn; try discriminate; try (intros; discriminate); auto. intros d _. inversion d; subst. auto. Qed.
 Lemma is_boundary A : ok_ty G A -> all_arrows A = true -> Composites.typed_boundary (fun _ => is_tm) Old.empty (in_ty A).
 Proof.
-  induction A as [|B IH t u|]; cbn; try discriminate; [intros; exact tt|]. intros d all. inversion d; subst.
+  induction A as [|B IH t u [|g]|]; cbn; try discriminate; try (intros; discriminate); [intros; exact tt|]. intros d all. inversion d; subst.
   repeat split; [now apply IH|exists t, B|exists u, B]; auto.
 Qed.
 Lemma is_cell (c : cell) : ok_ty G (fst c) -> all_arrows (fst c) = true -> ok_tm G (snd c) (fst c) -> Composites.typed_cell (fun _ => is_tm) Old.empty (in_cell c).
@@ -276,11 +285,11 @@ Definition edge (last : bool) (c : cell) : cell := match fst c with arr B t u =>
 Fixpoint edges last n (c : cell) : cell := match n with 0 => c | S n => edges last n (edge last c) end.
 Implicit Types (c d : cell).
 Lemma edge_arrows l c : all_arrows (fst c) = true -> all_arrows (fst (edge l c)) = true.
-Proof. destruct c as [[|B t u|] x]; cbn; try discriminate; auto. Qed.
+Proof. destruct c as [[|B t u [|g]|] x]; cbn; try discriminate; auto. Qed.
 Lemma edges_arrows l n c : all_arrows (fst c) = true -> all_arrows (fst (edges l n c)) = true.
 Proof. revert c. induction n as [|n IH]; intros c a; [exact a|]. apply IH. now apply edge_arrows. Qed.
 Lemma in_edge l c : all_arrows (fst c) = true -> in_cell (edge l c) = WT.edge l (in_cell c).
-Proof. destruct c as [[|B t u|] x]; cbn; try discriminate; auto. intros _. now destruct l. Qed.
+Proof. destruct c as [[|B t u [|g]|] x]; cbn; try discriminate; auto. intros _. now destruct l. Qed.
 Lemma in_edges l n c : all_arrows (fst c) = true -> in_cell (edges l n c) = WT.edges l n (in_cell c).
 Proof. revert c. induction n as [|n IH]; intros c a; [reflexivity|]. cbn. rewrite IH by now apply edge_arrows. now rewrite in_edge. Qed.
 Lemma in_cell_injective (c d : cell) : in_cell c = in_cell d -> c = d.
@@ -288,7 +297,7 @@ Proof. destruct c, d. intros [= a b]. apply in_injective in a, b. now subst. Qed
 Lemma lift_arrows A : all_arrows (lift_ty (K := K) A) = true.
 Proof. induction A; cbn; auto. Qed.
 Lemma subst_arrows A s : all_arrows (subst_ty A s) = @all_arrows K A.
-Proof. induction A; cbn; auto. Qed.
+Proof. induction A as [|B IH t u [|g]|]; cbn; auto. Qed.
 Lemma comp_arrows k c d : all_arrows (fst (comp k c d)) = true.
 Proof. unfold comp. cbn. rewrite subst_arrows. apply lift_arrows. Qed.
 Lemma one_arrows c : all_arrows (fst (one c)) = true.
@@ -337,9 +346,10 @@ Lemma no_mark k s A : is_tm G (Old.former k Old.d_nil s) A -> exists k0 ix, k = 
 Proof. intros [t [B [[e _] _]]]. destruct t as [| |k0 ix r]; try discriminate. injection e as -> _. eauto. Qed.
 Lemma boundary_ok A : Composites.typed_boundary (fun _ => is_tm G) Old.empty (in_ty A) -> ok_ty G A * (all_arrows A = true).
 Proof.
-  induction A as [|B IH t u|B IH t u]; cbn.
+  induction A as [|B IH t u [|g]|B IH t u]; cbn.
   - intros _. split; [constructor|reflexivity].
-  - intros [[low dt] du]. destruct (IH low) as [b all]. apply is_core in dt, du. split; [|exact all]. constructor; auto. now destruct B.
+  - intros [[low dt] du]. destruct (IH low) as [b all]. apply is_core in dt, du. split; [|exact all]. constructor; auto. destruct B as [|? ? ? []|]; easy.
+  - intros [[_ dt] _]. exfalso. apply no_mark in dt as (k0 & ix & e). discriminate.
   - intros [[_ dt] _]. exfalso. apply no_mark in dt as (k0 & ix & e). discriminate.
 Qed.
 Lemma cell_ok (c : @W.cell N) : typed c -> { c' & ((c = in_cell c') * ok_ty G (fst c') * (all_arrows (fst c') = true) * ok_tm G (snd c') (fst c'))%type }.
@@ -347,7 +357,7 @@ Proof.
   destruct c as [A t]. intros [low [t' [A' [[et eA] d]]]]. cbn [fst snd] in *. subst. destruct (boundary_ok A' low) as [a all].
   now exists (A', t').
 Qed.
-Lemma arrows_has A : @all_arrows K A = true -> has_arrows A = true. Proof. now destruct A. Qed.
+Lemma arrows_has A : @all_arrows K A = true -> has_arrows A = true. Proof. destruct A as [|? ? ? []|]; easy. Qed.
 Lemma comp_is k (c d : @W.cell N) : W.composable k c d -> typed c -> typed d -> Composites.meet k c d -> is_tm G (snd (W.comp k c d)) (fst (W.comp k c d)).
 Proof.
   intros (lt & lt' & thin) tc td fits. destruct (cell_ok c tc) as [c' [[[-> ac] lc] dc]], (cell_ok d td) as [d' [[[-> ad] ld] dd]].

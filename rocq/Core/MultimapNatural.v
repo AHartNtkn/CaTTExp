@@ -53,4 +53,13 @@ Lemma mm_image n ix r s : term_rows K (with_definitions T defs) (mmh n) ix = Som
 Proof.
   cbn [term_rows with_definitions]. rewrite mm_free. intros e. pose proof e as found. rewrite has in found. destruct n; destruct ix; try discriminate found; exact (map_head _ _ _ e).
 Qed.
+(* Unfolding keeps the inputs of an object (Definitions.v, width_natural) *)
+Lemma mm_width_natural (view : K -> option mm_name) (view_sound : forall k p, view k = Some p -> k = mmh p) G t :
+  ok_tm K (with_definitions T defs) G t star -> Nat.max 1 (mm_width view t) <= Nat.max 1 (mm_width view (map_tm m t)).
+Proof.
+  intros d. destruct t as [i|D A s|k ix s]; [apply le_n|apply Nat.le_max_l|].
+  destruct ix; try apply Nat.le_max_l. cbn [mm_width]. destruct (view k) as [p|] eqn:v; [|apply Nat.le_max_l].
+  pose proof v as e. apply view_sound in e as ->. inversion d as [| |? ? ? r ? found _ args]; subst.
+  rewrite (mm_image p d_nil r s found (proj2 (sub_scope K _ _ _ _ args))). cbn [mm_width]. rewrite v. apply le_n.
+Qed.
 End Rows.

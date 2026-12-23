@@ -32,7 +32,10 @@ Definition do_ (s : step) : M unit := fun m => (tt, {| made_rows := made_rows m;
 Fixpoint put_ty (A : Ty K) : M ref := match A with
   | star => row r_star
   | arr B t u => b <- put_ty B ;; x <- put_tm t ;; y <- put_tm u ;; row (r_arr b x y)
-  | eqv B t u => b <- put_ty B ;; x <- put_tm t ;; y <- put_tm u ;; row (r_eqv b x y) end
+  | eqv B t u => b <- put_ty B ;; x <- put_tm t ;; y <- put_tm u ;; row (r_eqv b x y)
+  (* the store has no row for a cell in another gap than the last (S127): what is
+     written is ⋆, and the claim it is part of is then refused *)
+  | arrg _ _ _ (S _) => row r_star end
 with put_tm (t : Tm K) : M ref := match t with
   | var i => row (r_var i)
   | coh D A s => c <- put_ctx D ;; a <- put_ty A ;; h <- row (r_coh c a) ;; r <- put_sub s ;; row (r_app h r)
@@ -61,7 +64,7 @@ Fixpoint check (fuel : nat) (j : job) : M unit := match fuel with 0 => ret tt | 
   | j_ctx G => c <- put_ctx G ;; once (s_ctx c) match G with empty => ret tt | extend G A => _ <- check fuel (j_ctx G) ;; check fuel (j_ty G A) end
   | j_ty G A => c <- put_ctx G ;; a <- put_ty A ;; once (s_ty c a) match A with
       | star => ret tt
-      | arr B t u | eqv B t u => _ <- check fuel (j_ty G B) ;; _ <- check fuel (j_tm G t) ;; check fuel (j_tm G u) end
+      | arrg B t u _ | eqv B t u => _ <- check fuel (j_ty G B) ;; _ <- check fuel (j_tm G t) ;; check fuel (j_tm G u) end
   | j_tm G t => match candidate K T G t with None => ret tt | Some A =>
       c <- put_ctx G ;; x <- put_tm t ;; a <- put_ty A ;; once (s_tm c x a) match t with
       | var _ => ret tt

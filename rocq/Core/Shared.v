@@ -291,7 +291,7 @@ Proof.
   - apply andb_true_iff in all as [k all]. destruct (at_ st h) as [e|] eqn:head; [|discriminate]. pose proof (sound_head cs S _ _ k head) as good.
     destruct e as [| | |D B|k' d]; try discriminate.
     + destruct (args_for cs c ts D) as [s|] eqn:args; [|discriminate]. rewrite (args_value _ _ _ _ args) in value. injection value as <-.
-      apply eq_sound in all as <-. destruct B; try destruct good. repeat match goal with p : (_ * _)%type |- _ => destruct p end.
+      apply eq_sound in all as <-. destruct B as [|? ? ? []|]; try destruct good. repeat match goal with p : (_ * _)%type |- _ => destruct p end.
       constructor; auto. exact (args_sound _ _ _ cx _ _ args).
     + destruct (term_rows K T k' d) as [r|] eqn:found; [|discriminate]. destruct (args_for cs c ts (arity r)) as [s|] eqn:args; [|discriminate].
       rewrite (args_value _ _ _ _ args) in value. injection value as <-. apply eq_sound in all as <-. destruct good as [r' [found' given_]].
@@ -301,7 +301,7 @@ Lemma head_step_sound h vs e : head_step cs h vs = true -> at_ st h = Some e -> 
 Proof.
   unfold head_step. destruct (row_at h) as [r|] eqn:row; intros all head; rewrite head in all; [pose proof (row_value _ _ _ row head) as value|unfold row_at, at_ in *; destruct (PositiveMap.find h st); discriminate].
   destruct e as [| | |D B|k d]; try (destruct r; discriminate); cbn [good_head].
-  - destruct r; try discriminate. destruct B as [|B t u|]; try discriminate. cbn [eval] in value.
+  - destruct r; try discriminate. destruct B as [|B t u []|]; try discriminate. cbn [eval] in value.
     destruct (ctx_at st c) as [H|] eqn:cx; [|discriminate]. destruct (ty_at st a) as [A|] eqn:ty; [|discriminate]. injection value as -> ->.
     repeat (apply andb_true_iff in all as [? all]). repeat split; auto; [exact (sound_ctx cs S _ _ H cx)|exact (sound_ty cs S _ _ _ _ H0 cx ty)].
   - assert (all' : match term_rows K T k d with Some r => show_all cs vs (given r) | None => false end = true) by (destruct r; exact all).
@@ -349,7 +349,8 @@ End Run.
 Section Same.
 Context {K : Type} (T T' : table K) (terms : forall k ix, term_rows K T k ix = term_rows K T' k ix)
   (past : forall D, pasting K T D = pasting K T' D)
-  (side : forall D A t u, coherence_case K T D A t u || operation_case K T D A t u = coherence_case K T' D A t u || operation_case K T' D A t u).
+  (side : forall D A t u, coherence_case K T D A t u || operation_case K T D A t u = coherence_case K T' D A t u || operation_case K T' D A t u)
+  (widths : width K T = width K T').
 Fixpoint same_ctx G (d : ok_ctx K T G) {struct d} : ok_ctx K T' G
 with same_ty G A (d : ok_ty K T G A) {struct d} : ok_ty K T' G A
 with same_tm G t A (d : ok_tm K T G t A) {struct d} : ok_tm K T' G t A
@@ -358,7 +359,7 @@ with same_premise h (d : ok_premise K T h) {struct d} : ok_premise K T' h
 with same_all hs (d : ok_all K T hs) {struct d} : ok_all K T' hs.
 Proof.
   - destruct d; constructor; auto.
-  - destruct d; [constructor|constructor; auto|constructor; auto].
+  - destruct d; [constructor|constructor; auto|constructor; auto|rewrite widths in e; constructor; auto].
   - destruct d; [now constructor|..]. + rewrite past in e. rewrite side in e2. constructor; auto. + rewrite terms in e. apply (ok_former K T' _ _ _ _ _ e); auto.
   - destruct d; constructor; auto.
   - destruct d; constructor; auto.
@@ -381,9 +382,9 @@ Proof.
 Qed.
 Definition over es := with_definitions base (stated es).
 Definition over_registered es G t A (d : ok_tm K (over es) G t A) : ok_tm K (with_definitions base (registered base es)) G t A :=
-  same_tm (over es) _ (stated_rows es) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) G t A d.
+  same_tm (over es) _ (stated_rows es) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) eq_refl G t A d.
 Definition over_registered_ctx es G (d : ok_ctx K (over es) G) : ok_ctx K (with_definitions base (registered base es)) G :=
-  same_ctx (over es) _ (stated_rows es) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) G d.
+  same_ctx (over es) _ (stated_rows es) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) eq_refl G d.
 
 Record certificate := { rows : list (row_ K); defines : list (K * claim); root : claim }.
 Fixpoint define st (es : list (K * definition)) (qs : list (K * claim)) : option (list (K * definition)) := match qs with

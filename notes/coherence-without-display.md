@@ -52,7 +52,7 @@ So Δ keeps its list. It plays the part of the variable that an induction is on.
 
 **Chapter 2 does not mention the display.** Its rule is the case without cells of type ≡, and nothing changes there. **Chapter 8 §8.1** says "Cells of type ≡ are contracted first", which stays true and needs the planar case of §3.
 
-**Arrows into a limit** (sheet §6; chapter 9). The type of m is A_T[ρ], for the chain T of an arrow and a cell of dimension j. T is fixed by the dimension j and the gap of the entry r, and ρ by κ, f, f′ and r. So [κ, m] displays κ, m, f and f′ and no T or ρ, and the type is computed. The only point to check is that the faces at f and f′ are moved by a fixed coherence, so that the computed type is one expression and not one up to a choice. Both threads have to agree on this. The clause is owned by "Make the kernel uniform in CaTT style".
+**Arrows into a limit** (sheet §6; chapter 9) need no change. [κ, m] displays the signature, f, f′, κ and m. The type of m is A_T[ρ], and it is computed: T is fixed by the dimension j and the gap of the last entry r : u → v, and ρ by κ, f, f′ and r. The faces at f and f′ are moved along the cells h_u and h_v at the ends of r, which the program for the type of a morphism computes from u and v. For each j and gap the move is one fixed coherence, applied to these cells and, for j ≥ 2, to those at the lower ends. So the type is one expression. Confirmed by "Make the kernel uniform in CaTT style"; the wording is on the sheet.
 
 ## 3. What has to be proved first
 

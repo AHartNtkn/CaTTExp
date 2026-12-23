@@ -171,7 +171,7 @@ A **morphism** h : σ → τ has a map h_X : A → B for each carrier, and for e
 ```
 h_e : (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e
 ```
-Both sides say how τ_e looks from σ. On the right it is τ_e itself after S⃗(h), for a cell S⃗(h) ◃ τ_e. On the left σ_e is carried along h by (nat) below, over the entries before e. So a map preserves e if the two agree. S(h) : S(A) → S(B) is h_X at a carrier X, 1_{S(A)}⟨h⟩ at any other covariant expression, and is left out at an object over Γ. S(1) is S(h) at h = 1_σ, literally. The morphism 1_σ has 1_A at the carriers and the cell of (nat-β) at the other entries.
+Both sides say how τ_e looks from σ. On the right it is τ_e itself after S⃗(h), for a cell S⃗(h) ◃ τ_e. On the left σ_e is carried along h by (nat) below, over the entries before e. So a map preserves e if the two agree. S(h) : S(A) → S(B) is h_X at a carrier X, 1_{S(A)}⟨h⟩ at any other covariant expression, and is left out at an object over Γ. Here ⟨h⟩ is (nat) at C := (S(A) ▸ S(B)), over the shortest initial part of Δ that has all entries S mentions. S(1) is S(h) at h = 1_σ, literally. The morphism 1_σ has 1_A at the carriers and the cell of (nat-β) at the other entries.
 
 *Typing.* At an operation both sides are multimaps (S⃗(A) ▸ T(B)). At a cell r : u → v both are cells S⃗(h) ; u[τ] → S⃗(h) ; v[τ], whatever the terms u and v are, and the same with ≡. The type of h_e uses only h at the entries before e, so it is given by recursion on the length of Δ.
 

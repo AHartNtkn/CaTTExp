@@ -156,7 +156,6 @@ An entry may carry a label only if its base part does, an omitted base part incl
 
 `grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is. On a sort X over B, with p the structure map, it stands for two entries, s_X : C_kX ×_{C_kB} C_{k−1}B → C_{k−1}X and ε_X : d_X ∘ s_X ⇒ π₁ labelled `inv`, over the vertical cells (the homotopy pullback). On a sort whose base has the `grpd_k` datum, and so on every unbased sort, these are the absolute entries s_X : C_kX → C_{k−1}X and ε_X : d_X ∘ s_X ⇒ 1 labelled `inv`, of §4. A map has a relative datum if it is the structure map of a sort that carries it, is invertible, has a `grpd_k` source, or is a composite of such maps.
 
-
 X itself, and μΔ, carry an object datum m only when X is unbased or its base carries m.
 
 A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morphism** is a map of carriers with an invertible cell for each entry.
@@ -281,7 +280,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: (A1), (C1′), (CONN) | no | no |
 | §9: `trunc n` | no | a filler term at every use: the declared one, or one built from it (T-lim at n ≤ −1, T-cum from registered lemmas); every other derived case is refused. A coherence head's substitution does not keep the filler |
 
-Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), drops a coherence head's `trunc n` filler from its substitution, and accepts (DESC₀) over discrete colimits of groupoids, which was removed from the kernel with the fibration types (ledger S108) (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
+Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), drops a coherence head's `trunc n` filler from its substitution, and accepts (DESC₀) over discrete colimits of groupoids, which was removed from the kernel with the fibration types (ledger S108), and the label `linv_p` and sources that are colimits or nested initial models, which left on the same day (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
 
 ## 11. Derived rules and definitions (not part of the kernel)
 

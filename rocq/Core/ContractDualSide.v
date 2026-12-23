@@ -106,7 +106,7 @@ Qed.
    indices whose Δ and A have coherence heads all the way down at a strict one. *)
 Section Typed.
 Context (strict : bool).
-Hypothesis reads : forall ix r, negb strict || wm_data cell same strict ix = true -> term_rows K T (cell plain_name) ix = Some r -> coh_rows cell same plain_name ix = Some r.
+Hypothesis reads : forall ix r, negb strict || wm_data cell same strict ix = true -> term_rows K T (cell plain_name) ix = Some r -> ok_all K T (given r) -> coh_rows cell same plain_name ix = Some r.
 Local Notation wty := (wm_ty cell same strict). Local Notation wtm := (wm_tm cell same strict). Local Notation wsub := (wm_sub cell same strict). Local Notation wctx := (wm_ctx cell same strict).
 Definition good_premise_w (p : premise K) : Prop := match p with
   | is_ctx _ => True | is_ty _ A => wty A = true -> good_ty A | is_tm _ t _ => wtm t = true -> good_tm t
@@ -131,7 +131,7 @@ Proof.
     + intros h. pose proof (deep_ok_ctx T D wd pc) as dc. pose proof (deep_ok_ty T D _ ty pt) as dt. pose proof (typed_wm_ty _ _ ty (proj1 (wm_deep cell same strict) _ dt)) as gA.
       split; [exact dc|]. split; [exact dt|]. split; [destruct sides as [e _]; now rewrite e in pas|]. split; [exact gA|]. split; [exact (sub_length T _ _ _ args)|exact (typed_wm_sub _ _ _ args h)].
     + intros h. change (is_plain cell same k && (wsub s && (negb strict || wm_data cell same strict ix)) = true) in h. apply andb_true_iff in h as [n h]. apply andb_true_iff in h as [h hd].
-      unfold is_plain in n. apply (same_name_sound K T) in n. subst k. apply (reads _ _ hd) in found.
+      unfold is_plain in n. apply (same_name_sound K T) in n. subst k. apply (reads _ _ hd) in found; [|exact all].
       assert (shape : exists D A G0 A0 keep, ix = index D A G0 A0 keep) by (destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found; repeat eexists).
       destruct shape as [D [A [G0 [A0 [keep ->]]]]]. pose proof (plain_facts_of _ _ _ _ _ _ found) as pf. pose proof pf as [(G1 & k & l & ys & c & el & _ & _ & xs & ek & _ & _ & _ & eA & er & _) [m1 [m2 m3]] [a1 a3]]. subst r.
       destruct (wm_index _ _ _ _ _ hd m1 m3) as [w1 w3].
@@ -150,8 +150,8 @@ Proof.
 Qed.
 End Typed.
 (* At a table whose rows are the globular ones, the lax reading *)
-Lemma reads_rows ix r : negb false || wm_data cell same false ix = true -> term_rows K T (cell plain_name) ix = Some r -> coh_rows cell same plain_name ix = Some r.
-Proof. intros _. now rewrite rows. Qed.
+Lemma reads_rows ix r : negb false || wm_data cell same false ix = true -> term_rows K T (cell plain_name) ix = Some r -> ok_all K T (given r) -> coh_rows cell same plain_name ix = Some r.
+Proof. intros _ e _. now rewrite <- rows. Qed.
 Lemma typed_good_ty G A (d : ok_ty G A) : mixed_ty cell same A = true -> good_ty A.
 Proof. rewrite <- (proj1 (wm_lax cell same false eq_refl)). exact (typed_wm_ty false reads_rows G A d). Qed.
 Lemma typed_good_tm G t A (d : ok_tm G t A) : mixed_tm cell same t = true -> good_tm t.

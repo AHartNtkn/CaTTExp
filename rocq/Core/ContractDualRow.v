@@ -223,7 +223,7 @@ Proof. intros found. now destruct (plain_facts_of cell T _ _ _ _ _ _ found) as [
    gives) and at the indices [wide] names, which D keeps ([wide_dual]). *)
 Section Wide.
 Context (strict : bool).
-Hypothesis reads : forall ix r, negb strict || wm_data cell same strict ix = true -> term_rows K T (cell plain_name) ix = Some r -> coh_rows cell same plain_name ix = Some r.
+Hypothesis reads : forall ix r, negb strict || wm_data cell same strict ix = true -> term_rows K T (cell plain_name) ix = Some r -> ok_all K T (given r) -> coh_rows cell same plain_name ix = Some r.
 Hypothesis writes : forall c ix r, coh_rows cell same c ix = Some r -> deep_index cell same c ix = true -> term_rows K T (cell c) ix = Some r.
 Context (wide : Data K -> bool).
 Hypothesis writes_wide : forall ix r, coh_rows cell same plain_name ix = Some r -> wide ix = true -> term_rows K T (cell plain_name) ix = Some r.
@@ -236,7 +236,7 @@ Qed.
 Theorem plain_image_w ix r : term_rows K T (cell plain_name) ix = Some r -> negb strict || wm_data cell same strict ix = true -> wide ix = true -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell plain_name) ix (D_data ix) = Some (len (arity r), plain_dual cell T ix (D_data ix))) * ok_tm (D_ctx (arity r)) (plain_dual cell T ix (D_data ix)) (D_ty (result r)).
 Proof.
-  intros typed hd wi all all'. pose proof (reads _ _ hd typed) as found.
+  intros typed hd wi all all'. pose proof (reads _ _ hd typed all) as found.
   assert (shape : exists D A G0 A0 keep, ix = index D A G0 A0 keep) by (destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found; repeat eexists).
   assert (wA : ok_ctx (arity r)) by (inversion all as [|? ? one _]; subst; now inversion one).
   assert (good : good_tm cell T (former (cell plain_name) ix (ids (len (arity r))))).

@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". Argument level. Checked in `reviews/fibration-types-along-equiv-check-2026-12-23.md`. The repairs F1–F3 are made below. The new part of (M), with domain and base, is not checked again. Table of all rules: `why-primitive.md`.*
 
+> **Superseded.** Fibration types and certificates leave the kernel, by Anthony's decision of 2026-12-23. This note is about the old rules.
+
 ## 0. Result
 
 The rule (ind) has two clauses about the five fibration types: such a type may be the motive, and the moved entry b may carry a list Q(b) of them.

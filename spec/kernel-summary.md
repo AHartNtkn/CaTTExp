@@ -78,7 +78,7 @@ Inv(t) := (c : a ≡ b, d : |c| ≡ t)        for t : a → b, with d over the a
 | `coh` | a coherence of the coherence case, over a pasting context (§2) or a planar one (§8) |
 | `data(s, s′; l, r)` | any t : a → b, in the last gap if a and b are multimaps, with s, s′ : b → a, l : s ; t ≡ 1_b and r : t ; s′ ≡ 1_a |
 | `lift(i)` | the lift of θ at a row of (LIFT), k ≥ 1 (§6), with i an element of Inv(θ), for each component if θ is a tuple |
-| `cmp` | cmp θ of (LIFT) at every row and level; β_σ, cone_h and the cells u, w of (BREP-cone); the comparisons of (DESC₀) and (DESC-univ), under the premises of those rules (§§6, 7) |
+| `cmp` | cmp θ of (LIFT) at every row and level; β_σ and cone_h of BREP; the comparisons of (DESC₀) and (DESC-univ), under the premises of those rules (§§6, 7) |
 | `const` | the maps of (A1) and (C1′), and the squares of the two connections (CONN) (§8) |
 
   Not covered by `cmp`: the filler of (tr-lift) at k = 0, λ_c, and the counit ε of a fibration. They are not invertible in general.
@@ -194,14 +194,13 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 (BREP-form)   ∀Δ.Φ : ⋆
 (BREP-leg)    σ : Δ[A/X]                                   ⟹  π_σ : Φ(∀Δ.Φ)[A/X, σ]
 (BREP-cone)   h : σ → τ a model morphism,  Φ = X_i         ⟹  cone_h : h ∘ π_σ ≅ π_τ,  a cell of model morphisms
-              Φ not an X_i                                 ⟹  u : Φ(rec_X)·π_G ≅ π_{X,Δ}  over Γ, Δ,   w : u[G] ≅ Φ(κ)·π_G
 (BREP-intro)  Γ, Δ ⊢ c : Φ(W),  W over Γ alone             ⟹  Λ_Δ c : W → ∀Δ.Φ
 (BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with prescribed boundary maps and cells into ∀Δ.Φ
 ```
 If an entry of Φ has a label, Φ(W) contains the entries of Inv that it adds, so (BREP-leg) gives them for the leg. If an entry of Δ has a label, Γ, Δ and every model of Δ contain the entries that it adds.
 
-Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W is derived in the same way, and so are the laws of the cone cells for composites and identities. In (BREP-cone), G is the generic model on the carriers ∀Δ.X_i, rec_X : G → X is the leg over Γ, Δ, and κ : rec_G ≅ 1 is derived from the case X_i. For Φ not an X_i, cone_h : Φ(h)·π_σ ≅ π_τ is notation for the composite of Φ(h) at the inverse of u_σ, Φ at the cell cone_h of the case X_i, and u_τ.
+Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W is derived in the same way, and so are the laws of the cone cells for composites and identities. For Φ not an X_i the cone cells cone_h : Φ(h)·π_σ ≅ π_τ are derived too: a map W → Φ(X) over Γ, Δ lifts through Φ(rec_X) : Φ(G) → Φ(X) to a map over Γ, where G is the generic model on the carriers ∀Δ.X_i and rec_X : G → X is the leg over Γ, Δ.
 
 The apex may be a list of objects, possibly empty (a label `mix` that has the apex as a block needs it nonempty, or the unit as its one input), and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
 

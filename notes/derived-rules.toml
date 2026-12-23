@@ -26,7 +26,6 @@
 # Rules of the sheet that are stated in prose, not in a box: name = words of the sheet.
 [text]
 "planar substitution" = "**Planar substitution.** f ∘ ⟪L, g, R⟫ is a term former"
-"conj" = "`conj` moves a gap mark along an invertible cell"
 "CEN" = "**(CEN)** (spec §8.0 item 3, adopted 2026-12-23 in place of the former clause (a′))"
 "positive contexts" = "A positive context Δ over Γ has sorts"
 
@@ -58,6 +57,13 @@ name = "S-conj"
 proof = "spec/kernel-summary.md"
 [rule.uses]
 "CYL-ind on telescopes" = "If t P by e and c : t ⇝ t′ is a cylinder, then t′ P by conj(c; e), which is ind"
+
+[[rule]]
+name = "conj"
+proof = "notes/reviews/core-at-label-mix-check-2026-12-23.md"
+[rule.uses]
+"Lemma M" = "mix → □ `inv` → (CYL-ind) at `inv` → □ `inv` → mix, by Lemma M"
+"CYL-ind on telescopes" = "mix → □ `inv` → (CYL-ind) at `inv` → □ `inv` → mix, by Lemma M"
 
 [[rule]]
 name = "Lemma M"

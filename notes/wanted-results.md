@@ -158,13 +158,13 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 | Result | Example | Answer |
 |---|---|---|
-| A monoid is a category with one object, a group is a groupoid with one object: BM exists, with Hom(∗, ∗) ≃ M | the loops of BG are G; a group action is a family over BG | Expected from encode–decode with (DESC), for M a set: BM is one point, an arrow for each m, and the relations. Not written |
+| A monoid is a category with one object, a group is a groupoid with one object: BM exists, with Hom(∗, ∗) ≃ M | the loops of BG are G; a group action is a family over BG | Derived for M a set, `wanted-rows-second-batch.md` §1 (unread), as a full image in M-sets |
 | Paths in a pushout (van Kampen) | π₁ of a figure eight | Derived as an initial model, `descent-and-what-it-gives.md` §3, for objects glued from a graph |
-| Connected coverings of X are the subgroups of its fundamental group | coverings of S¹ | From BG above and functors into small sets. Not written |
-| Every map factors as an n-connected one followed by an n-truncated one | image of a map | The object: Yes, a truncation over a base. That its fibres are the truncated fibres: not written |
+| Connected coverings of X are the subgroups of its fundamental group | coverings of S¹ | Derived for a connected 1-type X, `wanted-rows-second-batch.md` §2 (unread). For other X: descent along the 1-truncation, open |
+| Every map factors as an n-connected one followed by an n-truncated one | image of a map | Derived for maps to a groupoid, with the fibres computed, `wanted-rows-second-batch.md` §3 (unread) |
 | If there is exactly one y for each x, there is a function x ↦ y | inverses, choosing a limit | Yes: a map with contractible fibres, with the fibres as a family |
-| The opposite category, and the hom functor in both variables | presheaves on C | Contravariant families are cartesian fibrations, and the hom functor is the comma over C × C. An **object** Cᵒᵖ for a variable C is not in the kernel, and I do not know whether it can be described |
-| Freudenthal, πₙ(Sⁿ) ≃ ℤ | | Not studied with the present rules. It needs connectivity estimates for pushouts |
+| The opposite category, and the hom functor in both variables | presheaves on C | Contravariant families are cartesian fibrations, and the hom functor is the comma over C × C. The object Cᵒᵖ is derived for every C, `wanted-rows-second-batch.md` §4 (unread): the full image of c ↦ c ↓ C in the functors from C to the category of the homs of C |
+| Freudenthal, πₙ(Sⁿ) ≃ ℤ | | Expected, not written, `wanted-rows-second-batch.md` §5. The first step is the wedge lemma |
 
 *Not wanted from the kernel:* objects of all sets, of all presheaves, or of truth values. There are no universes.
 
@@ -234,5 +234,5 @@ The converse is the source clause of spec §8.1, whose factor on the side of K i
 | (gen) from the new transport and descent | "Settle the kernel mark judgment", with this thread |
 | C: the syntactic condition on entries | "Check the strict inner interchange proof" |
 | (A1) and (C1′) as one product statement | "Make the kernel uniform in CaTT style" |
-| The rows of "both lists lacked" that are not written: BM, coverings, factorisation, Cᵒᵖ, Freudenthal | this thread |
+| Freudenthal; coverings of a groupoid that is not a 1-type | this thread |
 | F as a shape of cone for BREP | "Extend classifiers and fibration colimits" |

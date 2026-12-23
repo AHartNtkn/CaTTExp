@@ -159,14 +159,14 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 | Result | Example | Answer |
 |---|---|---|
-| A monoid is a category with one object, a group is a groupoid with one object: BM exists, with Hom(∗, ∗) ≃ M | the loops of BG are G; a group action is a family over BG | Derived for M a set, `wanted-rows-second-batch.md` §1 (checked), as a full image in M-sets |
+| A monoid is a category with one object, a group is a groupoid with one object: BM exists, with Hom(∗, ∗) ≃ M | the loops of BG are G; a group action is a family over BG | Derived for M a set, `wanted-rows-second-batch.md` §1 (checked), as a full image in M-sets. Functors BM → C, for a 1-category C, are monoid maps: Proposition 1a there (not yet read) |
 | Paths in a pushout (van Kampen) | π₁ of a figure eight | Derived as an initial model, `descent-and-what-it-gives.md` §3, for objects glued from a graph |
 | Connected coverings of X are the subgroups of its fundamental group | coverings of S¹ | Derived for every pointed connected groupoid, `wanted-rows-second-batch.md` §§2, 5.1 (checked) |
 | A family of n-categories over a groupoid X is one over the (n+1)-truncation of X; paths in a truncation are truncated paths | families of sets over X depend on π₀ and π₁ only | Derived from the classifiers, `wanted-rows-second-batch.md` §5.1 (checked) |
 | Every map factors as an n-connected one followed by an n-truncated one | image of a map | Derived for maps to a groupoid, with the fibres computed, `wanted-rows-second-batch.md` §3 (checked) |
 | If there is exactly one y for each x, there is a function x ↦ y | inverses, choosing a limit | Yes: a map with contractible fibres, with the fibres as a family |
 | The opposite category, and the hom functor in both variables | presheaves on C | Contravariant families are cartesian fibrations, and the hom functor is the comma over C × C. The object Cᵒᵖ is derived for every C, `wanted-rows-second-batch.md` §4 (checked): the full image of c ↦ c ↓ C in the functors from C to the category of the homs of C |
-| Freudenthal, πₙ(Sⁿ) ≃ ℤ | | Freudenthal: sketched, `wanted-rows-second-batch.md` §5.3, the book's proof with descent for the universe. πₙ(Sⁿ): needs π₂(S²), not written |
+| Freudenthal, πₙ(Sⁿ) ≃ ℤ | | Derived, `wanted-rows-second-batch.md` §§5.2–5.4 (not yet read independently): the book's proof of Freudenthal with descent for the universe, and π₂(S²) from a family of circles over S² |
 
 *Not wanted from the kernel:* objects of all sets, of all presheaves, or of truth values. There are no universes.
 
@@ -236,5 +236,5 @@ The converse is the source clause of spec §8.1, whose factor on the side of K i
 | (gen) from the new transport and descent | "Settle the kernel mark judgment", with this thread |
 | C: the syntactic condition on entries | "Check the strict inner interchange proof" |
 | (A1) and (C1′) as one product statement | "Make the kernel uniform in CaTT style" |
-| π₂(S²) ≃ ℤ, and with it πₙ(Sⁿ) | this thread |
+| An independent reading of Freudenthal and πₙ(Sⁿ) ≃ ℤ | this thread has asked for a reader |
 | F as a shape of cone for BREP | "Extend classifiers and fibration colimits" |

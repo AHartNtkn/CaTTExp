@@ -322,7 +322,7 @@ conditions = [
 
 [[rule]]
 name = "arrow"
-read = "f44142ed1c8a"
+read = "e0d9819e40d7"
 proof = "notes/reviews/free-arrow-check-2026-12-23.md"
 proves = "**(arrow) for all j is equivalent to Rⱼ for all j.**"
 where = ["**Inputs beside the carrier.** Multimaps have several inputs", "The first case is called (arrow)."]

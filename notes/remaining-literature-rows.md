@@ -1,6 +1,6 @@
 # The literature rows that were unknown and had no owner
 
-*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level, **unread**. The rows are those of `wanted-results-literature-compared.md`. Not here: E11, E14, E15, E22, D34, H3 and K-theory of Waldhausen categories ("Check the strict inner interchange proof"), and D32, D33 above n = 1 and homs that are ω-categories ("Extend classifiers and fibration colimits").*
+*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **§1 and §5 are read** (`reviews/remaining-literature-rows-check-1-and-5-2026-12-23.md`): Theorem 1 and Corollary 2 hold, Proposition 5 holds with a repair to its step 4 (P-1, P-2), and Theorem 6 with two steps to write in (K-1, K-2). The rest is unread. The rows are those of `wanted-results-literature-compared.md`. Not here: E11, E14, E15, E22, D34, H3 and K-theory of Waldhausen categories ("Check the strict inner interchange proof"), and D32, D33 above n = 1 and homs that are ω-categories ("Extend classifiers and fibration colimits").*
 
 ## 0. Outcome
 

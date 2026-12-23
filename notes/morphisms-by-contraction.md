@@ -23,6 +23,11 @@ Let Δ be a signature over Γ and σ a structure of Δ over Γ, with carriers A.
 ```
 In words: *to give a cell for every morphism out of σ, give it at the identity.* This is (coh′) and (coh-β), with the pair (τ, h) contracted to (σ, 1_σ) in place of (y, c) to (u, refl_u). The side condition is new: contraction along a cell of type ≡ allows any C, and contraction along a map needs C to be covariant. The ends of C are any terms.
 
+*Three precisions* (from `decidability-new-kernel.md` §4.8, which finds the rule decidable, with unique types).
+- C is displayed in the term, like the type of a coherence. The type of p does not say which occurrences of A and σ become B and τ.
+- S⃗(1) below is the substitution instance S⃗(h)[1_σ], which is 1_{S(A)}⟨1_σ⟩ and not an identity, except at a carrier.
+- The target T is an expression F of the grammar of sheet §6 over Δ, or a linear expression N ×_P X, read at (B, τ). So it may mention τ where that grammar allows terms over Δ. It may not mention h. The test is syntactic.
+
 **Morphisms.** h : σ → τ has a map h_X : A → B for each carrier, and for each entry e with sources S⃗, *operation or cell, of any dimension*, one cell
 ```
 h_e : (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e

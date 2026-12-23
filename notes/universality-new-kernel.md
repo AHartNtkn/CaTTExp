@@ -2,7 +2,7 @@
 
 > **Reading path:** (U1) is now (universal) at ≡, from last structures, and (C2) is Corollary 3 of [`descent-is-effectivity.md`](descent-is-effectivity.md), the reference for descent. Kept for the derivations of the wanted results cited from here.
 
-*2026-12-23, "Extend classifiers and fibration colimits". Argument level. §§1, 4 checked (`reviews/u1-and-effective-quotients-check-2026-12-23.md`, U-1–U-5 applied), unchecked as a whole; the parts reused are checked (below). §1 is also in `descent-and-what-it-gives.md` §5, together with the other consequences of descent; §§2–4 are only here.*
+*2026-12-23, "Extend classifiers and fibration colimits". Argument level. §§1, 4 checked (`reviews/u1-and-effective-quotients-check-2026-12-23.md`, U-1–U-5 applied), unchecked as a whole; the parts reused are checked (below). §1 is also in `descent-and-what-it-gives.md` §5, together with the other consequences of descent; §§2–4 are only here. *(DESC-po), (DESC-lax) and their levels are now the derived operations (DESC), (DESC-maps) of sheet §11, at both variances, and the Lemma of §5.1 is (universal) at → in the form of `descent-is-effectivity.md` Proposition 2, which needs no descent.*
 
 **Sources.**
 - K = `conjectures/answered/universality-from-descent-kernel-2026-12-23.md`, checked in `reviews/universality-from-descent-kernel-check-2026-12-23.md` (§§1, 3, 4, 6, 7 hold, with F3–F6).

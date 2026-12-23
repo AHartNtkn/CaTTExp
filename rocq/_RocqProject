@@ -70,8 +70,6 @@ StrictHomAttachment.v
 DesComposition.v
 DesInterfaces.v
 Kernel/Rules.v
-Closing/Abstract.v
-Closing/Reading.v
 Kernel/Worlds.v
 Kernel/Marks.v
 Kernel/Typing.v
@@ -97,7 +95,6 @@ Kernel/SubMark.v
 Kernel/Ind.v
 Kernel/Embed.v
 Kernel/Names.v
-Kernel/Library.v
 DagOperations.v
 Kernel/Shared.v
 Naturality/Glue.v
@@ -105,14 +102,7 @@ Naturality/Cylinder.v
 Naturality/DimOne.v
 Naturality/GlueTest.v
 Naturality/Cells.v
-Naturality/Lid.v
-Naturality/Triangle.v
-Naturality/LidTwo.v
 Naturality/TopFillerCore.v
-Naturality/TopFiller.v
-Naturality/TopFillerTest.v
-Naturality/Named.v
-Naturality/LidThree.v
 Naturality/DimOneTest.v
 Kernel/Cones.v
 Kernel/BrepPhi.v
@@ -128,6 +118,7 @@ Design/HeadKernel.v
 Design/HeadExamples.v
 Design/HeadReview.v
 Design/InvertibleCells.v
+Design/FibrationTests.v
 Schemes/Tower.v
 Schemes/Declarations.v
 Schemes/EvidenceSubstModel.v
@@ -140,6 +131,7 @@ Surface/CompositesTyped.v
 Surface/NormalForm.v
 Surface/NormalFormSound.v
 Surface/TrivialCoherences.v
+Surface/WordTerms.v
 Surface/WordExamples.v
 Surface/Equivalence.v
 Surface/Index.v
@@ -147,6 +139,7 @@ Surface/Collapse.v
 Core/Syntax.v
 Core/Typing.v
 Core/Subst.v
+Core/SurfaceTheory.v
 Core/Cells.v
 Core/CellsTyped.v
 Core/Side.v
@@ -168,6 +161,8 @@ Core/InductionEvery.v
 Core/ContractLater.v
 Core/ArrowLaws.v
 Core/SameArrow.v
+Core/ContractPair.v
+Core/ArrowProperty.v
 Core/ContractEvery.v
 Core/ContractExamples.v
 Core/DagExamples.v
@@ -200,6 +195,9 @@ Core/BrepNatural.v
 Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/Telescope.v
+Core/FibData.v
+Core/FibDataExamples.v
 Core/ConeCells.v
 Core/ConeCellsExamples.v
 Core/PlanarCoh.v

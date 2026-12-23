@@ -50,6 +50,8 @@ Notes from each thread on what it learned in Agda are in the project folder `roc
 
 ## Coverage of the spec's rules by the kernel's table (S94)
 
+*Superseded for `rocq/Core/` by [rocq-kernel-against-sheet.md](rocq-kernel-against-sheet.md) (2026-12-23): every rule of `spec/kernel-summary.md` against its Core file, whether it is exact, restricted, an older form or missing, and its owner. The table below is about `rocq/Kernel/`.*
+
 *2026-12-23, read against main at the commit that adds this section. The rules are those of [kernel-coverage.md](kernel-coverage.md) §1.*
 
 The kernel's table is `primitive_kit` in `rocq/Kernel/Names.v`, with the judgment of `Kernel/Typing.v` and `Kernel/Marks.v`. Its `hook` is `None` and its `evidence` is `no_evidence`. The third column says what is true of the rule today:

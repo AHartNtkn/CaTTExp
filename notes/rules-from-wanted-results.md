@@ -52,8 +52,8 @@
 **Anthony's suspicion is right.** Most of what my set does not have was added so that some other rule could be stated or proved. About half of it is already planned to go. The comparison adds these, all unchecked:
 
 1. **The binder of BREP is not needed** (§4.1). Limits and initial models are enough. The binder was chosen on 2026-12-15 because it makes one schema out of two. Its price is a premise over a variable model, the cone rule, and a β rule that says every open term is natural in models. I found no wanted result that uses this. It is the largest accumulation left.
-2. **(coh′) and (coh) are one rule**, and its pattern can always be taken over a plain pasting context (§4.2).
-3. **The conditions on directed cells in (SLOT-coh) can go** (§4.3). Those instances come from the ordinary coherence rule by currying.
+2. **(coh′) and (coh) are one rule** (§4.2, corrected).
+3. **The conditions on directed cells in (SLOT-coh) are no extra clause** (§4.3). Those instances come from the ordinary coherence rule by currying, and the condition is part of one definition of pasting context.
 4. **`trunc n` is one statement for all n**: a diagonal is invertible (§4.4).
 5. **Planar substitution is an instance of coherence** and needs no term former of its own (§4.5).
 6. **Bases are needed only where a source or a boundary uses the map to the base** (§4.6), and an apex that is a list is derivable (§4.7).
@@ -99,7 +99,7 @@
 | **§8** | | |
 | f ∘ ⟪L, g, R⟫ as a former | an instance of coherence | §4.5. **New** |
 | (SLOT-coh) as a rule | the same rule as (coh), over planar contexts | already said in chapter 8. The sheet still displays two |
-| directed cells only at a vertex with nothing to its right; linearity for them | unneeded | §4.3. **New** |
+| directed cells only at a vertex with nothing to its right; linearity for them | part of one definition of pasting context | §4.3. **New** |
 | "all arrows in the last gap", with the exception for one multimap | needed only for identities | §4.3 |
 | no entry ≡ between objects in a planar context | needed | contracting it would identify two objects |
 | (A1) | needed | projections out of A ⊗ W, so ignoring an argument. In a closed monoidal theory whose unit is not terminal this fails |
@@ -143,14 +143,11 @@ The two have the same form: a universal structure, existence, uniqueness. Nothin
 
 ```
 Δ contracts to Γ₀ by κ,   Δ ⊢ A a type of cells,
-Θ ⊢ps,   A₀ a type over Θ with SC,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ]           ⟹   coh_{Δ,A;Θ,A₀,ρ}[σ] : A[σ],   and (coh-β)
+(Θ, A₀) a pattern,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ]           ⟹   coh_{Δ,A;Θ,A₀,ρ}[σ] : A[σ],   and (coh-β)
 ```
-Against the present (coh′), Θ is an ordinary pasting context with no cell of type ≡. A₀ is built from variables and coherences, which may themselves be over contexts with cells of type ≡, provided their own types are again of this kind.
-- *CaTT's rule* is Δ = Θ with nothing contracted.
-- *The present (coh) at a pattern* (Θ, A₀) with cells of type ≡, contracting to Θ₀ by κ: take Δ := Θ, A := A₀, the pasting context Θ₀, the type A₀[κ], and ρ the identity.
-- *The present (coh′) at a pattern Θ with cells of type ≡:* put d := coh_{Θ,A₀}[ρ] : A[κ] over Γ₀, from the case before. Moving d along the contraction is induction, which uses the pattern "a disk, with the type of its top cell" (`invertible-cells-by-coherence.md` §4). That pattern has no cell of type ≡. The comparison cell is (coh-β) followed by "the composite of one cell is that cell".
+This is the present (coh′). The present (coh) is the case Δ = Θ, A = A₀, with ρ the contraction. So there is one term former, one rule and one comparison cell. CaTT's rule is the case where nothing is contracted. For planar contexts the same holds.
 
-So there is one term former, one rule and one comparison cell. For planar contexts the same holds with "planar pasting context" for Θ.
+> **Correction (2026-12-23).** The first version said that Θ can always be a plain pasting context. That is false. "Make the kernel uniform in CaTT style" gave the counterexample: move a cell d : P ≡ Q along c, where P and Q are terms with other formers. Only c is contracted, so A[κ] is P ≡ Q over a context that contains d. The pattern is "p, q, d : p ≡ q, with the type p ≡ q". Over a plain pasting context p ≡ q is accepted only if p and q have the same value, and here they are two variables. My argument covered only an arrow d. So Θ is a pattern: a context that *contracts* to a pasting context.
 
 ### 4.3 Directed cells among multimaps
 
@@ -165,6 +162,8 @@ Suppose (SLOT-coh) is kept only for equal forests, so for cells of type ≡ and 
 *This explains the condition.* "Nothing to the right" says that the Lᵢ can be curried away on one side, so that the vertices form one composable chain. It is a condition on when the derivation works, and it had been written into the rule.
 
 *What stays.* The identity 1_a and |c| at an inner gap are coherences over the multimap a alone, with no directed cell in the context. The exception for a disk in an inner gap also lets induction move a directed cell there. By §4.2 that needs the pattern "a disk in gap g". It follows by currying to the last gap, moving there, and currying back, but (coh-β) for it would then hold only up to a composite.
+
+*How to state it (2026-12-23).* "Make the kernel uniform in CaTT style" proposes to keep the directed cells and to use one notion of pasting context: a linear tree with a pasting diagram at each vertex that has nothing to its right. A tree that is a chain is then CaTT's context, and the argument above becomes the proof of soundness. I agree. It gives one kind of context, as in §1, where dropping the cells would leave two. The condition is then the definition of a pasting context, not an extra clause of a rule.
 
 *Not checked:* that currying acts on diagrams of every dimension by cells with the expected ends (it uses the derived (higher) for A\C), and step 4 in dimensions above 2.
 

@@ -1,6 +1,6 @@
 # Opetopic structures are coherent algebras
 
-*2026-12-23, ledger S125 item H, row H3. Thread "Ask researchers for the smallest kernel". Found while reviewing a draft question on this for external researchers. Argument level, by hand, **read** ([`reviews/opetopic-structures-are-algebras-reading-2026-12-23.md`](reviews/opetopic-structures-are-algebras-reading-2026-12-23.md)): it holds. One citation is open (completeness of the outermost M, §2). It is about spaces, not yet about the kernel (§5).*
+*2026-12-23, ledger S125 item H, row H3. Thread "Ask researchers for the smallest kernel". Found while reviewing a draft question on this for external researchers. Argument level, by hand, **read** ([`reviews/opetopic-structures-are-algebras-reading-2026-12-23.md`](reviews/opetopic-structures-are-algebras-reading-2026-12-23.md)): it holds. The point it left open, an outermost M that is not complete, is closed by Lemma 3a (§2), **a new proof, unread**. It is about spaces, not yet about the kernel (§5).*
 
 ## 0. Outcome
 
@@ -10,7 +10,7 @@ The draft asked whether a fibrant opetopic structure over a polynomial monad M i
 
 > **Corollary 2.** Category-like opetopic structures over Id are equivalent to Segal spaces, with the same objects and the same spaces of arrows. No further condition is missing.
 
-The proof uses one published theorem for each of two facts, an induction on the truncation of X₀, and Postnikov towers. I found no statement of the theorem in the literature, after four searches on 2026-12-23. *So the question is not sent.* What is left is to do the argument in the kernel.
+The proof uses the theory of analytic monads of Gepner, Haugseng and Kock, an induction on the truncation of X₀, and Postnikov towers. I found no statement of the theorem in the literature, after four searches on 2026-12-23. *So the question is not sent.* What is left is to do the argument in the kernel.
 
 ## 1. The definitions
 
@@ -29,9 +29,18 @@ These are the fibrant opetopic types of Allioux, Finster and Sozeau ([arXiv:2105
 
 *Proof.* Let M_X be the monad M pulled back to the colours X₀: its operations are the (y, f, x).
 1. *Algebras of M/X₀ are the analytic monads on X₀ over M_X.* A family over the colours of M/X₀ is an analytic endofunctor on X₀ with a cartesian map to M_X. Analytic monads on X₀ are monadic over analytic endofunctors on X₀ (Corollary 5.1.5 there), and the free monad is given by trees (Theorem 5.2.4). For a monad T and a T-algebra A, algebras over A are the algebras of T on the slice over A. For A = M_X that is the monad of trees over their composite, which is M/X₀.
-2. *Contr picks out the M-algebras.* A monad N on X₀ over M_X is a map of ∞-operads N → M that on colours is X₀ → I. Contr(Y₀) says that an operation f with a lift x of its inputs has exactly one lift. So N → M is a left fibration of ∞-operads. Left fibrations over M are the M-algebras in spaces (Pratali, [arXiv:2501.05263](https://arxiv.org/abs/2501.05263), Theorem 5.1), with the fibres as underlying family. ∎
+2. *Contr picks out the M-algebras.* This is Lemma 3a, with h : X₀ → I. ∎
 
-*Completeness in step 2 (open citation, reading O-1).* Pratali's operads are complete, and M need not be. Every slice M/X is complete, since its unary operations are the one-vertex trees, so this concerns only the outermost M. The algebra side does not change under completion, since an M-algebra is a map into the complete operad of spaces. The other side needs left fibrations not to change under pulling back along M → M̂. For Segal spaces that is Rasekh's invariance of the covariant model structure. The dendroidal case still needs a citation or a proof. The example M = G × (–) agrees.
+> **Lemma 3a.** Let M be an analytic monad on spaces over I, and h : X → I a map of spaces. M-algebra structures on X are the same as analytic monads N on X with a cartesian map of monads N → M_X that satisfies Contr. To an algebra A on X belongs the monad M/A whose algebras are the M-algebras over A.
+
+*Proof.* Write S/X for the spaces over X, h_! : S/X → S/I for composition with h, and h\* for pullback. So M_X = h\* M h_!. By Theorem A.5.3 of Gepner, Haugseng and Kock (from Haugseng), a monad is the same as its monadic right adjoint Alg → S/X, and a map N → h\* M h_! of monads, that is, N h\* → h\* M, is the same as a functor H : Alg(M) → Alg(N) over h\*.
+- *What Contr says.* The map N → M_X has a mate φ : h_! N → M h_!. It is cartesian, so it is an equivalence if it is one at the last object X → X of S/X. There it goes from the operations of N to the pairs (f, x) of an operation of M with its inputs lifted to X. So φ is an equivalence iff each (f, x) has exactly one lift. That is Contr.
+- *Contr in terms of H.* H preserves limits and filtered colimits between presentable categories, so it has a left adjoint G. On free algebras G is free on h_!. So the comparison h_! U_N → U_M G is φ on free algebras. Both sides preserve sifted colimits, since N and M do, and every algebra is a sifted colimit of free ones. So φ is an equivalence iff G : Alg(N) → Alg(M) lies over h_!.
+- *From N to an algebra.* Let φ be an equivalence. Alg(N) has a last object 1, on X → X. So A := G(1) is an M-algebra on h_!(X) = X. G factors through a functor Alg(N) → Alg(M)/A over (S/I)/X = S/X. Both sides are monadic over S/X (for the second see below), with the same free algebras, by φ. So the functor is an equivalence.
+- *From an algebra to N.* Let A be an M-algebra on X. The forgetful functor Alg(M)/A → (S/I)/X = S/X has a left adjoint: it sends B → X to the free algebra on h_! B with its map to A. It is conservative and makes the same split colimits as U_M, so it is monadic. Its monad sends B to M(h_! B) → M(X) → X. This is M/A, with the pairs (f, x) as operations, whose output is the composite of x along f in A. So it is analytic, with a cartesian map to M_X. Its mate φ is the identity. G is the functor Alg(M)/A → Alg(M) that forgets the map to A, with the right adjoint H = (–) × A.
+- *The two are inverse.* From A one gets back G(1) = A, the last object of Alg(M)/A. From N one gets Alg(M)/A ≃ Alg(N) over S/X, with G, and so with its right adjoint H. By Theorem A.5.3 that is N with its map to M_X. Maps A → B of algebras give functors Alg(M)/A → Alg(M)/B, so the correspondence is one of categories. ∎
+
+*M need not be complete here, and no straightening for ∞-operads is used.* For complete M the lemma agrees with Pratali's theorem that left fibrations over an ∞-operad are its algebras in spaces ([arXiv:2501.05263](https://arxiv.org/abs/2501.05263), Theorem 5.1), which an earlier version cited. *It also gives the fact asked for in O-1 of the reading:* algebras do not change under the completion M → M̂, so by the lemma the left fibrations over M are those over M̂, by pullback along the map.
 
 By Lemma 3, and since Fib is the last solution, there is a map Alg(M) → Fib(M), natural in the equation.
 
@@ -59,7 +68,7 @@ For n = 0 the map M → N₀ is the identity. For the step, Contr says that Xₙ
 
 > **Lemma 6.** Fib(M) ≃ lim_k Fib_k(M), along the truncations of Lemma 5. The same holds for Alg(M).
 
-*Proof.* From a compatible system Zᵏ make X₀ := lim_k Z₀ᵏ and Xₙ := lim_k Zₙᵏ, taken over the images of each colour. Decorations are finite products, and Σ over a limit of a limit is the limit of the Σ. So Contr holds for X, as a limit of contractible spaces is contractible. In spaces a Postnikov tower has its limit as total space, and the k-truncation of the limit is the k-th stage. So X₀ → Z₀ᵏ is the k-truncation, and by Lemma 5 the two constructions are inverse to each other. For algebras: M preserves k-connected maps, as Σ and finite products do. So M(X) → M(τ_k X) is k-connected, and τ_k ∘ μ, with its coherences, extends in exactly one way to an algebra structure on τ_k X. The forgetful functor from algebras creates limits. The comparison Alg(M) → Fib(M) is a functor, not only a map of spaces, because GHK's slicing and Pratali's straightening are functors. So it sends A → τ_k A to a map of structures, and by the uniqueness in Lemma 5 it commutes with the truncations. ∎
+*Proof.* From a compatible system Zᵏ make X₀ := lim_k Z₀ᵏ and Xₙ := lim_k Zₙᵏ, taken over the images of each colour. Decorations are finite products, and Σ over a limit of a limit is the limit of the Σ. So Contr holds for X, as a limit of contractible spaces is contractible. In spaces a Postnikov tower has its limit as total space, and the k-truncation of the limit is the k-th stage. So X₀ → Z₀ᵏ is the k-truncation, and by Lemma 5 the two constructions are inverse to each other. For algebras: M preserves k-connected maps, as Σ and finite products do. So M(X) → M(τ_k X) is k-connected, and τ_k ∘ μ, with its coherences, extends in exactly one way to an algebra structure on τ_k X. The forgetful functor from algebras creates limits. The comparison Alg(M) → Fib(M) is a functor, not only a map of spaces, because the slicing of step 1 and the correspondence of Lemma 3a are functors. So it sends A → τ_k A to a map of structures, and by the uniqueness in Lemma 5 it commutes with the truncations. ∎
 
 *Theorem 1* follows from Proposition 4 and Lemma 6. *Corollary 2:* by the theorem for Id/X₀, category-like structures are pairs of X₀ and an (Id/X₀)-algebra. By step 1 of Lemma 3 these are the monads on X₀ with one input for each operation. The theorem of Gepner, Haugseng and Kock (5.3.4) is an equivalence of ∞-categories, so it restricts to slices. Monads with one input for each operation are those with a cartesian map to Id, and the map is unique. N(Id) is a point on linear trees and empty elsewhere, so AnMnd_{/Id} ≃ P_Seg(Ω)_{/N(Id)} ≃ P_Seg(Δ). These are the Segal spaces with objects X₀. ∎
 
@@ -72,4 +81,4 @@ For n = 0 the map M → N₀ is the identity. For the step, Contr says that Xₙ
 
 ## 6. Read
 
-Read on 2026-12-23 ([`reviews/opetopic-structures-are-algebras-reading-2026-12-23.md`](reviews/opetopic-structures-are-algebras-reading-2026-12-23.md)). Lemma 5 and Lemma 6 hold, with the repairs above. Lemma 3 step 2 holds for complete M. For an M that is not complete it needs the citation in §2.
+Read on 2026-12-23 ([`reviews/opetopic-structures-are-algebras-reading-2026-12-23.md`](reviews/opetopic-structures-are-algebras-reading-2026-12-23.md)). Lemma 5 and Lemma 6 hold, with the repairs above. Lemma 3 step 2 was read with Pratali's theorem in place of Lemma 3a, which covers complete M. *To be read:* Lemma 3a.

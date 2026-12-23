@@ -52,6 +52,8 @@ End Sorted.
 Section Words.
 Context {K : Type} (rule : coh_name -> K).
 Local Abbreviation cell := (@cell K).
+(* The sort of a cell of type A. A declared type is treated like ⋆, as a type of objects.
+   The kernel has none. A table with declared types of higher cells would need its own case. *)
 Fixpoint sort (A : Ty K) : nat := match A with
   | star | tformer _ _ _ => 1 | arr B _ _ => S (S (dim B)) | eqv B _ _ => if has_arrows B then S (dim B) else sort B end.
 Definition join k (c d : cell) : cell :=

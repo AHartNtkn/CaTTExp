@@ -21,6 +21,7 @@
      1) and at u ≡ v (then it is refl), in both forms of the rule. The second form has a
      pattern, and there the ends of the pattern are asked to be related too.
    |coh_{u ≡ v}| ≈ 1 is no clause: it follows from (ii) in the argument of |·|, and (u).
+   That is on paper, and not a lemma here.
 
    Some of this is wider than the note. Each clause is taken with every substitution of
    the right length, where the note takes those typed in T_≈, and (i) does not ask that G

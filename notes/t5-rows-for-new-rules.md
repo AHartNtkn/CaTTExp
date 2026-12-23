@@ -1,6 +1,6 @@
 # T5 for the rules added on 2026-12-23: three new rows for `kernel-soundness.md` §62
 
-*2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request. Argument level, **unread**. Proposed for §62.2 of `kernel-soundness.md`, to be folded in with the agreement of its author, "Prove the whole kernel sound". Until then §62 points here.*
+*2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request. Argument level, **unread**. Folded into §62.2 of `kernel-soundness.md` with the agreement of its author, "Prove the whole kernel sound". This note keeps the lemma the rows share and the list of thin points.*
 
 Since §62 was written, the sheet has changed in three places that T5 must cover:
 - the clause of (lift) and (unit) for k-cells into a limit (sheet §6, ledger S113; `theorem-r-proof.md` §4.13);

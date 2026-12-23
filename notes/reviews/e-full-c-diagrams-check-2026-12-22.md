@@ -39,3 +39,16 @@ I did not re-check §5's last line, which says that row 33 and `ks` §47.1 alrea
 ## 3. Consequence
 
 Given P1, G4 is closed. FULL is sound in C (Proposition 10.6 with (E_FULL)), and TR's P8 holds in 𝒱^J for 𝒱 = C or D. So E31's dependence on FULL through row 33 now holds in both models, relative to P1.
+
+## 4. Addendum: P1 discharged by `kernel-soundness.md` §51 A9 (2026-12-22, same reader)
+
+A9 proves (E_FULL) in C with no Θ-space presentation of C. Its argument is **right**. My verdict stands with P1 removed, and P2–P6 are unchanged.
+
+**What A9 argues.** C is the limit of the (∞,n)-categories along the truncations that keep the objects and replace the top homs by their cores (Loubaton). These are the right adjoints of the inclusions, so the limit is the inductive theory, which is C. At each finite n, the full sub-object (τ_n L)_S exists by the standard finite-n presentations (Rezk; Bergner–Rezk). Truncation commutes with taking it, because τ_n acts only on homs and keeps objects.
+
+**Three precisions.**
+- **A9-a (compatibility is a property).** A full sub-object is (−1)-truncated over L. So the family ((τ_n L)_S)_n needs no coherence data to be an object of the limit, and ι is a levelwise mono.
+- **A9-b (the enriched form).** The levelwise universal property gives Map(X, L_S) = the maps X → L that send every object into S, for **every** X. Take X = W ⊗ Dᵏ, whose objects are the pairs (v, ε). Then a level-k cell of 𝒱(W, L) lies in the image iff its two end functors send the objects of W into S. So ι ∘ – is fully faithful with the stated essential image. This replaces §10.2's use of F3 by the description of the objects of W ⊗ Dᵏ alone.
+- **A9-c.** S must still be replete. That is P2, Lemma R1 in its inductive form, and it is unchanged.
+
+So the C half of §1 now has two proofs. The finite-n route of A9 needs no ω-presentation of C. The Θ-space route of §1 needs P1. I did not read PR 2426 (F1⁻ for (MIX-intro) and (GRPD-intro)), so A9's first sentence is not covered by this check.

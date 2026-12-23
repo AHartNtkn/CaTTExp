@@ -2,6 +2,8 @@
 
 *2026-12-22, ledger S90. By "Verify the repaired inner interchange proof", at the coordinator's request. In-house, by hand. **Theorem 1 is checked** (`reviews/eq-pt-derivability-theorem1-check-2026-12-22.md`: correct, with precisions P1–P4, applied here). "Items 1–8", (EF), (SEG), (CF-1), (CF-hom), (CF-wh), detection and "structure" are as in `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6). (EQ-pt) is the rule of `collage-rule.md` §0.*
 
+> **Update, 2026-12-22.** A derivation of (EQ-pt) for arbitrary W has been given in `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md`. It builds (CF-1) for a pullback of v over the interval, by cutting at the target. Two independent checks find it correct (`reviews/eq-pt-derivation-check-a-2026-12-22.md`, `reviews/eq-pt-derivation-check-first-reader-2026-12-22.md`). So (EQ-pt) is a lemma, §§0 and 4 below are superseded, and Theorem 1 stands.
+
 ## 0. Outcome
 
 **Not settled.** I have neither a derivation of (EQ-pt) from the other rules nor a structure where it fails. The two-point case with crossing hom I is still open, so (EQ-pt) stays a rule.

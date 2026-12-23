@@ -39,7 +39,7 @@ What it does not exclude:
 ## 0.3 Universal properties are witnessed by cells
 
 The kernel has **no definitional equality** beyond syntactic identity of terms after substitution, as in CaTT. In particular:
-- no β or η rules for any type former or term former;
+- no β or η rules for any type former or term former. The one exception is a projection of a scheme's evidence, which becomes the evidence's own cell when explicit evidence is substituted for a marked variable (chapter 3, §3.9; ledger S92);
 - no computation rules for limits, free objects, internal homs or tensors;
 - a law of the strict theory used to decide a side condition (chapter 2) never becomes a definitional equality. That theory is a decision device for a combinatorial test on pasting contexts, not a model, and its laws only make certain cells derivable.
 
@@ -95,8 +95,8 @@ The **surface** is the language a person writes.
 - It cannot change what is derivable, because nothing it produces is accepted until the kernel checker has checked it (below).
 
 **Trust comes from the kernel checker (the de Bruijn criterion).** Every accepted judgment is accepted by one small checker that decides the kernel's rules on the kernel term it is given (`notes/trust-policy.md`, ledger S62).
-- *The trusted base is the checker.* Its soundness and completeness for the kernel's rules are proved in Agda (ledger S3). A checker optimisation that changes what is computed but not what is accepted (for example the fast path `⊢hpol`, chapter 4, §4.4) is part of the trusted base and is enabled only with a formalized correctness proof.
-- *Everything that writes kernel terms is an untrusted producer,* in the sense of proof-carrying code: the elaborator, the coherence inserter, mark inference, tactics, the relative-coherence generator, the cone and cylinder generators. Their output is checked by the kernel checker before anything depends on it. A bug in a producer can only produce a rejected term.
+- *The trusted base is the checker,* with the programs its rules call: the cone and cylinder algorithms of chapter 5 where a rule's type mentions their output, and the duality D for the rules at variance v = − (chapter 9, §9.2). No checker covers the whole kernel yet. The table in `kernel-summary.md` §10 says which rules have an implementation. Soundness and completeness are proved for the core (ledger S3) and for the formers in the Rocq table. No optimisation that rests on a further theorem is built in. A derived rule is not implemented: it is a term that a producer writes and the checker checks. The derivable rules that the kernel still has, and what removes each, are listed in `notes/kernel-shortcuts.md`.
+- *Everything that writes kernel terms is an untrusted producer,* in the sense of proof-carrying code: the elaborator, the coherence inserter, mark inference, tactics, the relative-coherence generator, and the cone and cylinder generators where their output is a term the checker reads. Their output is checked by the kernel checker before anything depends on it. A bug in a producer can only produce a rejected term.
 - *Formal proofs about producers are a confidence tool, not the trust base.* A proof that a producer returns well-typed terms, or that a surface feature is conservative, finds bugs and documents the algorithm. It is not required before the producer is used, and the producer's output is checked whether or not such a proof exists.
 - *Sharing is part of the kernel's input, not a definitional equality.* The checker reads terms as hash-consed tables: each node is a variable or an operation symbol applied to earlier nodes, and a named definition is a named node. A node denotes its unfolded tree, judgments are about unfolded terms, and identity of terms is syntactic identity of the unfolded trees, decided on node ids without unfolding (§0.3 is unchanged: there is no conversion rule). Each node is typed once (`notes/dag-certificates.md`, `Dag.Sound`). So re-checking never expands a tree; the cost that made unshared re-checking slow (the Horiz3 answer: 2.6·10¹¹ tree nodes, 0.74M distinct) does not arise.
 - *Certificates for existential judgments.* Where the checker would search (reachability in the side condition, invertibility by evidence, chapter 3, §3.7), a producer may attach a witness that the checker verifies step by step. Universal parts (rejections) are decided by the checker itself.
@@ -108,7 +108,7 @@ This spec fixes the kernel. Each chapter lists its surface questions, with optio
 
 ## 0.6 Decidability of checking
 
-Every kernel judgment is decidable. Where a property of interest is undecidable (homotopicality of polygraphs, chapter 4), the kernel does not check it: it reads the construct in a way that does not need it. A decidable sufficient test that only speeds checking up (`⊢hpol`, chapter 4, §4.4) is not a kernel rule: a kernel without it derives the same judgments. It is an optimisation inside the kernel checker, so it is part of the trusted base and each of its base rules is enabled only with a formalized proof that it is correct (§0.5).
+Every kernel judgment is decidable. Where a property of interest is undecidable (homotopicality of polygraphs, chapter 4), the kernel does not check it: it reads the construct in a way that does not need it. The test `⊢hpol` (chapter 4, §4.4), which recognises some homotopical bases, is not part of the kernel or of its checker.
 
 Decidability is not the same as efficiency. Several side conditions are decidable but expensive (chapter 2, §2.6). Efficiency is an implementation question and never changes the rules.
 

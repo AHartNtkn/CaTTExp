@@ -30,7 +30,7 @@ Nothing depends on the variance, since N → P may have either.
 
 ## 2. Why it does not reach →
 
-> **2026-12-23: it does reach →,** with (A ⊗ I) ×_A E₀ for the cylinder (`descent-is-effectivity.md` §§1, 2, unread). The step missing below is that Π_Z → S is a fibration of the other variance. By its lifts, an arrow over the generating cell is a vertical arrow, which is a map out of (A ⊗ I) ×_A E₀.
+> **2026-12-23: it does reach →,** with (A ⊗ I) ×_A E₀ for the cylinder (`descent-is-effectivity.md` §§1, 2, read). The step missing below is that Π_Z → S is a fibration of the other variance. By its lifts, an arrow over the generating cell is a vertical arrow, which is a map out of (A ⊗ I) ×_A E₀.
 
 For S = A ⊗ I the same steps describe maps E → Z as arrows A ⊗ I → Π_Z over the generating cell. By the definition of Π_Z such an arrow is a map out of E ×_S (A ⊗ I), which is E again. So nothing is gained: S is presented here by one cell, and the question is what a fibration over that cell looks like.
 

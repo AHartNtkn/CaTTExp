@@ -129,7 +129,7 @@ conditions = [
 
 [[rule]]
 name = "covariant expressions"
-read = "4a80ab34ff87"
+read = "f28640349481"
 proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
 proves = "**Covariance has to be a grammar.**"
 where = ["F ::= K | X | μΔ′ | ∀Δ′"]
@@ -141,7 +141,7 @@ conditions = [
 
 [[rule]]
 name = "entries of type ≡"
-read = "8a047fbaea91"
+read = "d96e917b9f67"
 proof = "notes/invertible-cells-by-coherence.md"
 proves = "**An entry r : u ≡ v is allowed in a signature under the condition for r : u → v.**"
 where = ["There is no entry S ≡ T between objects."]
@@ -217,7 +217,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "098fee473fba"
+read = "d716e2618671"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
@@ -226,7 +226,7 @@ conditions = [
 
 [[rule]]
 name = "unit"
-read = "372fa62bc865"
+read = "9793fa08c0bf"
 proof = "notes/morphisms-by-contraction.md"
 proves = "So the rule says that the morphisms between υ and τ form a contractible space, and no more."
 where = ["**Inputs beside the carrier.** Multimaps have several inputs"]
@@ -322,7 +322,7 @@ conditions = [
 
 [[rule]]
 name = "arrow"
-read = "2ab386b78b23"
+read = "f44142ed1c8a"
 proof = "notes/reviews/free-arrow-check-2026-12-23.md"
 proves = "**(arrow) for all j is equivalent to Rⱼ for all j.**"
 where = ["**Inputs beside the carrier.** Multimaps have several inputs", "The first case is called (arrow)."]
@@ -493,7 +493,7 @@ none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
 name = "lift→"
-read = "1fc6d2a3cd04"
+read = "9ff70b66974f"
 proof = "notes/arrows-into-limits-as-shapes.md"
 proves = "## 3. (pairs) gives the clause"
 conditions = [
@@ -519,7 +519,7 @@ none = "It is (nat) at one type, whose sources are over Γ and whose target is T
 
 [[rule]]
 name = "higher"
-read = "424966bc1fbb"
+read = "83b4e0cde8de"
 proof = "notes/higher-from-lemma-u.md"
 proves = "Then there is v : u → u′ with π ∘ v ≡ θ, relative to b."
 conditions = [

@@ -6,9 +6,14 @@
 
      (form)     U_i : ⋆ for each sort i,   υ : Σ[U]
      (lift)     σ : Σ[A]   ⟹   [σ] : υ → σ (first)   or   [σ] : σ → υ (last), a morphism
-     (unit)     [υ] ≡ 1
+     (unit)     p : C[[τ]]      ⟹   p⦃h⦄ : C          h : υ → τ (first) or τ → υ (last)
+     (unit-β)   p⦃[τ]⦄ ≡ p
      (nat)      p : C[σ, 1_σ]   ⟹   p⟨h⟩ : C
      (nat-β)    p⟨1_σ⟩ ≡ p
+
+   (unit) has no condition on C, which is displayed like (nat)'s; the old row
+   [υ]_X ≡ 1 is the instance C := ([τ]_X ≡ h_X), p := refl, at h := 1_υ
+   (`usual_unit`).
 
    A signature is an index context `d_ctx E []` whose first q entries are
    parameters (Γ), as in Core/Brep.v. The fragment encoded here: the entries
@@ -53,7 +58,7 @@
    sources, exactly one linear for last), sources and targets other than X and
    K (μΔ′, ∀Δ′, so limits and cotensors; the linear N ×_P X), the grpd_k datum
    on a carrier of a last signature, opaque definitions as carriers or sources,
-   (unit) by contraction (notes/morphisms-by-contraction.md §8), structures in
+   structures in
    multimaps and (shape), operations with no source, stability under
    substitution in Γ, and the derived results (the old nat_c(h) at a map, as in
    the note §3.1, nat_d(h) ≡ h_d, uniqueness). *)
@@ -342,6 +347,33 @@ Definition structure_sig first q (ix : Data K) : option (Ctx K) :=
   | _ => None
   end.
 
+(* (unit) and (unit-β) (spec/kernel-summary.md §6): over Γ, a structure τ on B (E itself),
+   and a generic morphism h : υ → τ (first) or τ → υ (last), with h at level n + (k − q):
+     (unit)     p : C[[τ]]  ⟹  p⦃h⦄ : C          (unit-β)  p⦃[τ]⦄ ≡ p
+   C is any type over that context, displayed: `d_ctx E [] (d_ty C d_nil)`, or with a base
+   `d_ctx E [] (d_sub t (d_ty C d_nil))`. *)
+Definition unit_parts (rest : Data K) : option (Data K * Ty K) :=
+  match rest with
+  | d_ty C d_nil => Some (d_nil, C)
+  | d_sub t (d_ty C d_nil) => Some (d_sub t d_nil, C)
+  | _ => None
+  end.
+Definition uh (E : Ctx K) q k : Tm K := var (len E + (k - q)).
+Definition ucx first q (sx : Data K) (E : Ctx K) : Ctx K :=
+  let gs := gen_sub first q sx E in let n := len E in
+  let ent k := match lookup E k with
+    | Some star => let U := at_head st s_form first q k sx (ids q) in
+                   if first then arr star U (var k) else arr star (var k) U
+    | Some A => if first then comp_ty q E k A gs (ids n) (uh E q) (uh E q) else comp_ty q E k A (ids n) gs (uh E q) (uh E q)
+    | None => star end in
+  fold_left (fun G k => extend G (ent k)) (seq q (n - q)) E.
+(* h := [τ], the lift *)
+Definition lift_sub first q (sx : Data K) (E : Ctx K) : Sub K :=
+  let n := len E in
+  fold_left (fun s k => sub_extend s (match lookup E k with
+      | Some star => at_head st s_lift first q k sx (ids n)
+      | _ => at_head st s_lift_cell first q k sx (ids n) end)) (seq q (n - q)) (ids n).
+
 Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
   let first := s_first b in let q := s_q b in let i := s_i b in
   match s_kind b, ix with
@@ -385,14 +417,22 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
           end
       | None => None
       end
-  | s_unit, _ =>
-      match structure_sig first q ix with
-      | Some E =>
-          let U := at_head st s_form first q i ix (ids q) in
-          if sort_entry q E i then
-            Some (mk_row [is_ctx E] (Brep.take q E)
-                    (eqv (arr star U U) (at_head st s_lift first q i ix (gen_sub first q ix E)) (one U)))
-          else None
+  | s_unit, d_ctx E0 [] rest | s_unit_beta, d_ctx E0 [] rest =>
+      match unit_parts rest with
+      | Some (base, C) =>
+          let sx := d_ctx E0 [] base in
+          match structure_sig first q sx with
+          | Some E =>
+              if Nat.eqb i 0 then
+                let n := len E in let L := lift_sub first q sx E in let C1 := subst_ty C L in
+                match s_kind b with
+                | s_unit => Some (mk_row [is_ctx E] (extend (ucx first q sx E) C1) C)
+                | _ => Some (mk_row [is_ctx E] (extend E C1)
+                               (eqv C1 (former (st (mk_st s_unit first q 0)) ix (sub_extend L (var n))) (var n)))
+                end
+              else None
+          | None => None
+          end
       | None => None
       end
   | s_nat, d_ctx E [] (d_ty C d_nil) =>
@@ -426,4 +466,21 @@ Definition usual_lift_cell first q i (ix : Data K) : Tm K :=
   | None => var 0
   end.
 Definition usual_lift_cell_at first q i (ix : Data K) (s : Sub K) : Tm K := subst_tm (usual_lift_cell first q i ix) s.
+(* The old (unit) at a carrier, [υ]_X ≡ 1, as (unit) at C := ([τ]_X ≡ h_X) with p := refl,
+   at τ := υ and h := 1_υ *)
+Definition usual_unit first q i (sx : Data K) : Tm K :=
+  match structure_sig first q sx, sx with
+  | Some E, d_ctx E0 [] base =>
+      let n := len E in let gs := gen_sub first q sx E in
+      let U := at_head st s_form first q i sx (ids q) in
+      let AU := if first then arr star U (var i) else arr star (var i) U in
+      let C := eqv AU (at_head st s_lift first q i sx (ids n)) (uh E q i) in
+      let ix := d_ctx E0 [] (match base with d_sub t _ => d_sub t (d_ty C d_nil) | _ => d_ty C d_nil end) in
+      let one_k k := match lookup E k with Some star => one (at_head st s_form first q k sx (ids q)) | _ => subst_tm (one_at q E k) gs end in
+      let args := fold_left (fun s k => sub_extend s (one_k k)) (seq q (n - q)) gs in
+      let lu := at_head st s_lift first q i sx gs in
+      former (st (mk_st s_unit first q 0)) ix (sub_extend args (refl_ cell (arr star U U) lu))
+  | _, _ => var 0
+  end.
+Definition usual_unit_at first q i (sx : Data K) (s : Sub K) : Tm K := subst_tm (usual_unit first q i sx) s.
 End Structures.

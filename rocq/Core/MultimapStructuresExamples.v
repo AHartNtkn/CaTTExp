@@ -38,7 +38,7 @@ Example rec_cell : checks Eten (usual_lift_cell m_st m_rule true 2 3 (d_ctx Eten
   (eqv (arr star UV (var 2)) (comp UV ten eta (var 2) rec) (var 3)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit): rec at the universal multimap is the identity *)
-Example tensor_unit : checks G2 (hd s_unit 2 2 Eten (ids 2))
+Example tensor_unit : checks G2 (usual_unit m_st m_rule true 2 2 (d_ctx Eten [] d_nil))
   (eqv (arr star ten ten) (hd s_lift 2 2 Eten (subs [var 0; var 1; ten; eta])) (one ten)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* A multimap with a carrier among several sources is not in the fragment: (X, X ▸ X) *)
@@ -72,7 +72,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example shape1_wrong_end_refused : checks ED1 (hd s_lift_cell 0 1 ED1 (ids 4))
   (eqv (arr star nil_ (var 0)) (comp nil_ D1 tgt1 (var 0) shape1) (var 1)) = false.
 Proof. vm_compute. reflexivity. Qed.
-Example disk1_unit : checks empty (hd s_unit 0 0 ED1 sub_empty)
+Example disk1_unit : checks empty (usual_unit m_st m_rule true 0 0 (d_ctx ED1 [] d_nil))
   (eqv (arr star D1 D1) (hd s_lift 0 0 ED1 (subs [D1; src1; tgt1; hd s_gen 0 3 ED1 sub_empty])) (one D1)) = true.
 Proof. vm_compute. reflexivity. Qed.
 

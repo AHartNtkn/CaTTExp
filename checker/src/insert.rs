@@ -83,7 +83,8 @@ impl Checker {
 
     fn au_tm(&mut self, au: &mut AU, t: TmId, lm: Option<usize>) -> R<TmId> {
         match self.st.tmd(t).clone() {
-            Tm::Coh(h, args) if !au.opaque.contains(&t) => {
+            // a coherence over ≡ entries (|c|, c⁻¹, λ, ρ) is a leaf
+            Tm::Coh(h, args) if !au.opaque.contains(&t) && !self.is_mixed_head(h) => {
                 let lmp = self.lm_positions(h);
                 let mut ga = vec![];
                 for (j, a) in args.iter().enumerate() {
@@ -420,7 +421,7 @@ impl Checker {
                 continue;
             }
             match self.st.tmd(t).clone() {
-                Tm::Coh(_, a) if !common.contains(&t) => st.extend(a),
+                Tm::Coh(h, a) if !common.contains(&t) && !self.is_mixed_head(h) => st.extend(a),
                 _ => leaves.push(t),
             }
         }

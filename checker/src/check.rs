@@ -60,6 +60,10 @@ pub struct Checker {
     pub plain_heads: std::collections::HashSet<HeadId>,
     pub inv_hyp2: HashMap<VarId, (TmId, TmId)>,
     pub old_inv: bool,
+    pub unfold_inv: bool,
+    pub inv_bound: std::collections::HashSet<VarId>,
+    pub inv_param_of: HashMap<VarId, (VarId, bool)>,
+    pub inv_unbound: Vec<VarId>,
     pub cohinv_legacy: usize,
     pub cohinv_legacy_kinds: HashMap<String, usize>,
     pub eqv_sizes: (usize, u64),
@@ -137,6 +141,10 @@ impl Checker {
             plain_heads: Default::default(),
             inv_hyp2: HashMap::new(),
             old_inv: false,
+            unfold_inv: false,
+            inv_bound: Default::default(),
+            inv_param_of: HashMap::new(),
+            inv_unbound: vec![],
             cohinv_legacy: 0,
             cohinv_legacy_kinds: HashMap::new(),
             eqv_sizes: (0, 0),
@@ -572,7 +580,7 @@ impl Checker {
                 out.push(']');
             }
             Tm::Des(k, x) => {
-                out.push_str(match k { DesKind::L => "inv_l(", DesKind::R => "inv_r(", DesKind::Lam => "inv_lam(", DesKind::Rho => "inv_rho(" });
+                out.push_str(match k { DesKind::L => "inv_l(", DesKind::R => "inv_r(", DesKind::Lam => "inv_lam(", DesKind::Rho => "inv_rho(", DesKind::GivC => "c⟨", DesKind::GivD => "d⟨" });
                 self.pp_into(*x, out, depth + 1);
                 out.push(')');
             }
@@ -1006,7 +1014,7 @@ impl Checker {
         let p = a[2 + 2 * j];
         let pi = self.comp(p, iota)?;
         let sq = self.mm(Mm::Gsq(j as u32), a.to_vec());
-        let sqi = self.st.tm(Tm::Des(DesKind::L, sq));
+        let sqi = self.des(DesKind::L, sq)?;
         let idc = self.id(pi)?;
         let e = a[1 + 2 * j];
         let lam = self.st.tm(Tm::Lam(pb, e, vec![gin, pi, p, sqi, idc]));
@@ -1643,25 +1651,42 @@ impl Checker {
             Tm::Des(k, x) => {
                 let tx = self.infer(x)?;
                 let (b, u, v) = self.arr_parts(tx, "a destructor's argument")?;
+                if matches!(k, DesKind::GivC | DesKind::GivD) {
+                    if !self.obj_k_pub(x)? && !self.inv_raw_pub(x)? {
+                        return Err(format!("{} has no label to read Inv from", self.pp(x)));
+                    }
+                    let ce = self.st.ty(Ty::Eqv(b, u, v));
+                    if k == DesKind::GivC {
+                        return Ok(ce);
+                    }
+                    // types strip evidence (spec §3.7), the c in d's type too
+                    let c = self.des(DesKind::GivC, x)?;
+                    let c = self.st.strip_ev(c);
+                    let ce = self.st.ty(Ty::Eqv(b, u, v));
+                    let ac = self.coh_abs_at(c, ce)?;
+                    let xs = self.st.strip_ev(x);
+                    return Ok(self.st.ty(Ty::Eqv(tx, ac, xs)));
+                }
                 if !self.has_mark(x, MK::Inv)? {
                     return Err(format!("(DES) needs {} inv", self.pp(x)));
                 }
                 match k {
                     DesKind::L | DesKind::R => Ok(self.st.arr(b, v, u)),
                     DesKind::Lam => {
-                        let l = self.st.tm(Tm::Des(DesKind::L, x));
+                        let l = self.des(DesKind::L, x)?;
                         let c = self.comp(l, x)?;
                         let i = self.id(v)?;
                         let vv = self.st.arr(b, v, v);
                         Ok(self.st.arr(vv, c, i))
                     }
                     DesKind::Rho => {
-                        let r = self.st.tm(Tm::Des(DesKind::R, x));
+                        let r = self.des(DesKind::R, x)?;
                         let c = self.comp(x, r)?;
                         let i = self.id(u)?;
                         let uu = self.st.arr(b, u, u);
                         Ok(self.st.arr(uu, c, i))
                     }
+                    DesKind::GivC | DesKind::GivD => unreachable!(),
                 }
             }
             Tm::Obj(b) => {
@@ -2387,7 +2412,7 @@ impl Checker {
                     _ => &[DesKind::Rho],
                 };
                 for &d in ks {
-                    ok.push(self.st.tm(Tm::Des(d, x)));
+                    ok.push(self.des(d, x)?);
                 }
                 if !ok.contains(&t) {
                     return Err(format!("dinv/dλ/dρ: {} is not the inverse datum of the evidenced cell", self.pp(t)));
@@ -2513,13 +2538,13 @@ impl Checker {
     /// primitive inverses β⁻, η⁻, cone⁻ are gone).
     pub fn des_if(&mut self, inv: bool, t: Tm) -> TmId {
         let t = self.st.tm(t);
-        if inv { self.st.tm(Tm::Des(DesKind::L, t)) } else { t }
+        if inv { self.des(DesKind::L, t).unwrap_or_else(|_| self.st.tm(Tm::Des(DesKind::L, t))) } else { t }
     }
 
     /// η_f, or (inv) its (DES) inverse.
     pub fn eta_s(&mut self, b: BrepId, inv: bool, f: TmId) -> R<TmId> {
         let e = self.brep_eta(b, f)?;
-        Ok(if inv { self.st.tm(Tm::Des(DesKind::L, e)) } else { e })
+        Ok(if inv { self.des(DesKind::L, e)? } else { e })
     }
 
     /// η_f := Λ on cells from Λ(π ∘ f) to f, with the β cells of Λ(π ∘ f)
@@ -3376,11 +3401,11 @@ impl Checker {
             "liftE" => cm(self, Cmp::LiftE, a),
             "epsinv" => {
                 let e = cm(self, Cmp::Eps(false), a);
-                self.st.tm(Tm::Des(DesKind::L, e))
+                self.des(DesKind::L, e)?
             }
             "etaf" | "etafinv" => {
                 let e = self.full_eta(a[0], a[1])?;
-                if n == "etaf" { e } else { self.st.tm(Tm::Des(DesKind::L, e)) }
+                if n == "etaf" { e } else { self.des(DesKind::L, e)? }
             }
             "uni" => {
                 let th = self.infer(a[1])?;
@@ -3392,7 +3417,7 @@ impl Checker {
                         let e2 = cm(self, Cmp::Eps(false), vec![a[0], h2]);
                         self.infer(e1)?;
                         self.infer(e2)?;
-                        let e2i = self.st.tm(Tm::Des(DesKind::L, e2));
+                        let e2i = self.des(DesKind::L, e2)?;
                         let r = self.comp(a[1], e2i)?;
                         let al = self.comp(e1, r)?;
                         cm(self, Cmp::Lift, vec![a[0], uh, uh2, al])

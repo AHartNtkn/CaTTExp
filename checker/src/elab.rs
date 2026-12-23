@@ -376,6 +376,47 @@ impl Elab {
                     }
                     self.ck.trunc_fill.insert(v, (tn, got[0], got.get(1).copied()));
                 }
+                // the label inv on x : a → b stands for the entries
+                // c_x : a ≡ b and d_x : |c_x| ≡ x (spec §4), implicit, filled
+                // at each use by Inv of the argument
+                if !is_obj && m.inv {
+                    let (b, a0, b0) = match self.ck.st.tyv(ty) {
+                        Ty::Arr(b, a0, b0) => (b, a0, b0),
+                        _ => return Err(format!("{} is labelled inv but is not an arrow", n)),
+                    };
+                    let cty = self.ck.st.ty(Ty::Eqv(b, a0, b0));
+                    let ckey = (vs.clone(), cty, Marks::default(), format!("c_{}", n));
+                    let cv = match self.canon.get(&ckey) {
+                        Some(&cv) => cv,
+                        None => {
+                            let cv = self.ck.st.fresh_var(&format!("c_{}", n), cty, Marks::default());
+                            self.canon.insert(ckey, cv);
+                            cv
+                        }
+                    };
+                    let ct = self.ck.st.var(cv);
+                    vs.push(cv);
+                    imp.push(true);
+                    let ac = self.ck.coh_abs(ct)?;
+                    let dty = self.ck.st.ty(Ty::Eqv(ty, ac, t));
+                    let dkey = (vs.clone(), dty, Marks::default(), format!("d_{}", n));
+                    let dv = match self.canon.get(&dkey) {
+                        Some(&dv) => dv,
+                        None => {
+                            let dv = self.ck.st.fresh_var(&format!("d_{}", n), dty, Marks::default());
+                            self.canon.insert(dkey, dv);
+                            dv
+                        }
+                    };
+                    let dt = self.ck.st.var(dv);
+                    vs.push(dv);
+                    imp.push(true);
+                    self.ck.inv_hyp2.insert(v, (ct, dt));
+                    self.ck.inv_bound.insert(cv);
+                    self.ck.inv_bound.insert(dv);
+                    self.ck.inv_param_of.insert(cv, (v, false));
+                    self.ck.inv_param_of.insert(dv, (v, true));
+                }
             }
         }
         Ok((vs, imp))
@@ -752,9 +793,10 @@ impl Elab {
                         DesKind::R => p[1],
                         DesKind::Lam => sub(self, p[2]),
                         DesKind::Rho => sub(self, p[3]),
+                        DesKind::GivC | DesKind::GivD => return Err("c⟨…⟩ and d⟨…⟩ are not surface syntax".into()),
                     });
                 }
-                return Ok(self.ck.st.tm(Tm::Des(k, x)));
+                return Ok(self.ck.des(k, x)?);
             }
             // refl(a) and |c| = abs(c): definitions, each a coherence
             // (notes/invertible-cells-by-coherence.md §2)
@@ -1379,6 +1421,13 @@ impl Elab {
             if qsol.contains_key(&copy[i]) {
                 continue;
             }
+            if let Some((y, is_d)) = self.ck.inv_param_of.get(&params[i]).copied() {
+                let Some(j) = params.iter().position(|p| *p == y) else { continue };
+                let Some(&yt) = qsol.get(&copy[j]) else { continue };
+                let (c, d) = self.ck.inv_coh(yt).map_err(|e| format!("{} needs Inv of its argument {}: {}", self.ck.st.vars[y as usize].name, self.ck.pp(yt), e))?;
+                qsol.insert(copy[i], if is_d { d } else { c });
+                continue;
+            }
             if let Some((y, tn, is_ctr)) = self.ck.fill_of.get(&params[i]).copied() {
                 let Some(j) = params.iter().position(|p| *p == y) else { continue };
                 let Some(&yt) = qsol.get(&copy[j]) else { continue };
@@ -1447,7 +1496,7 @@ impl Elab {
                 };
                 let x = self.expr_want(&g[0][0], Some(rev))?;
                 let k = if n == "inv_l" { DesKind::L } else { DesKind::R };
-                Ok(self.ck.st.tm(Tm::Des(k, x)))
+                Ok(self.ck.des(k, x)?)
             }
             (Expr::App(n, g, _), Some(w)) if (n == "eta" || n == "eta'") && g.len() == 2 && g[1].len() == 1 && needs_want(&g[1][0]) => {
                 // eta'(B; f) : f -> Λ(…) and eta(B; f) : Λ(…) -> f, so the

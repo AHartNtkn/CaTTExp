@@ -118,6 +118,15 @@ impl Checker {
                 None => Err("a term under a binder has no normal form here".into()),
             },
             Tm::BVar(_, _) => Err("a term under a binder has no normal form here".into()),
+            // a coherence over a context with ≡ entries (|c|, c⁻¹, λ, ρ of
+            // an inverse) is an atom of the strict normal form: its value
+            // depends on the ≡ cells it is given, which are not identities
+            Tm::Coh(h, _) if self.is_mixed_head(h) => {
+                if env.is_some() {
+                    return Err("a coherence type mentions a coherence over ≡ entries".into());
+                }
+                self.nf_atom(t)
+            }
             Tm::Coh(h, sig) => {
                 let mut args = vec![];
                 for &s in &sig {
@@ -407,7 +416,7 @@ impl Checker {
             }
         }
         if let Ok(r) = self.insert_head(b, v, u) {
-            let t = self.st.tm(Tm::Des(DesKind::L, r));
+            let t = self.des(DesKind::L, r)?;
             match self.infer(t) {
                 Ok(_) => {
                     self.fill_stats.inverted += 1;

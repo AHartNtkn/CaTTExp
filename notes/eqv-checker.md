@@ -58,6 +58,14 @@ All vignettes pass under the rule. `--cohinv-audit` reports, over all of them, 1
 
 Three marks are not built and not needed: the judgment is no longer asked for them.
 
+### Labels in contexts are entries
+
+`(x : a -> b)^inv` in the context of a `check` or `let` now elaborates to three entries: x, c_x : a ≡ b and d_x : |c_x| ≡ x. The last two are implicit. At each use of a `let`, they are filled by Inv of the argument, built by the rule. A coherence head's context still reads the label. For a former that the rebuild has not reached, Inv is the pair c⟨t⟩, d⟨t⟩ (`DesKind::GivC`, `GivD`). This is a term node, so substitution acts on it, and its type is checked against the former's label.
+
+### inv_l as |c⁻¹|, behind `--unfold-inv`
+
+With `--unfold-inv`, inv_l(t) and inv_r(t) are the definition |c_t⁻¹|, and λ(t) and ρ(t) are coherences over (x, c, d) (heads `sym`, `inv_lam`, `inv_rho`). Inv(|e|) is (e, refl). In the hole filler, coherences over ≡ entries are atoms. Every vignette passes this way except one item: `core` in 39 (and the 23 items of 40 and 41 that import it). Its hole search runs past its leaf budget. At a 4× budget the item still fails, after 65 s and 21.7 million term nodes, against 0.4 million folded. The cause is size: c_t for a large composite t is a coherence over t's whole context, and the unfolded inv_l carries it. So by default inv_l stays a node whose Inv is read from (DES-inv), the 117 labels of §2. The fix to try next is to keep inv_l(t) folded as a defined head whose unfolding is |c_t⁻¹|, so that c_t is built only when Inv(inv_l(t)) is asked.
+
 ## 3. The audit before the switch
 
 `--cohinv-audit` builds, for each `inv` mark the mark judgment finds, one element (c, d) of Inv(t) by the rule:

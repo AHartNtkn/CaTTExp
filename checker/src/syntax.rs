@@ -214,6 +214,10 @@ pub enum DesKind {
     R,
     Lam,
     Rho,
+    /// the two entries of Inv(t) for a former whose rebuild is pending:
+    /// c⟨t⟩ : u ≡ v and d⟨t⟩ : |c⟨t⟩| ≡ t, read off its label
+    GivC,
+    GivD,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]

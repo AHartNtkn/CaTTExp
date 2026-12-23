@@ -60,6 +60,7 @@ fn real_main() -> i32 {
         let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
         el.ck.lam_inv = lam_inv;
         el.ck.old_inv = args.iter().any(|a| a == "--old-inv");
+        el.ck.unfold_inv = args.iter().any(|a| a == "--unfold-inv");
         el.pseudo_default = args.iter().any(|a| a == "--pseudo-default");
         el.lint = args.iter().any(|a| a == "--lint-marks");
         el.infer = args.iter().any(|a| a == "--infer-marks");

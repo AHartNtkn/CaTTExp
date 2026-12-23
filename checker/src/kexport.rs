@@ -712,6 +712,7 @@ impl KExport {
                     DesKind::R => "rinvK",
                     DesKind::Lam => "unitLK",
                     DesKind::Rho => "unitRK",
+                    DesKind::GivC | DesKind::GivD => return Err("kexport: a pending Inv source".into()),
                 };
                 let s = Self::sub_s(&args);
                 Ok(format!("(bnd (kd (des {k} {n})) 0 ε {s})"))

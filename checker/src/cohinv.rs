@@ -373,6 +373,13 @@ impl Checker {
     /// |c| := coh over (x, y, c : x ≡ y) at x → y, at the dimension of B
     pub fn coh_abs(&mut self, c: TmId) -> R<TmId> {
         let tc = self.infer(c)?;
+        let t = self.coh_abs_at(c, tc)?;
+        self.infer(t)?;
+        Ok(t)
+    }
+
+    /// |c| for c of the given type, built without inferring c
+    pub fn coh_abs_at(&mut self, c: TmId, tc: TyId) -> R<TmId> {
         let (b, x, y) = match self.st.tyd(tc).clone() {
             Ty::Eqv(b, x, y) => (b, x, y),
             _ => return Err("|c|: not a cell of type ≡".into()),
@@ -398,7 +405,6 @@ impl Checker {
         let mut sig = self.sphere_args(b);
         sig.extend([x, y, c]);
         let t = self.st.tm(Tm::Coh(h, sig));
-        self.infer(t)?;
         Ok(t)
     }
 
@@ -446,17 +452,8 @@ impl Checker {
 
     /// fresh entries c, d : |c| ≡ t for a cell whose Inv is given
     fn given_entries(&mut self, t: TmId) -> R<(TmId, TmId)> {
-        let tt = self.infer(t)?;
-        let (b, x, y) = self.arr_parts(tt, "Inv")?;
-        let ct = self.st.ty(Ty::Eqv(b, x, y));
-        let cv = self.st.fresh_var("c_given", ct, Marks::default());
-        let c = self.st.var(cv);
-        let ac = self.coh_abs(c)?;
-        // evidence is not part of the term: d is about the plain cell
-        let ts = self.st.strip_ev(t);
-        let dt = self.st.ty(Ty::Eqv(tt, ac, ts));
-        let dv = self.st.fresh_var("d_given", dt, Marks::default());
-        let d = self.st.var(dv);
+        let c = self.st.tm(Tm::Des(DesKind::GivC, t));
+        let d = self.st.tm(Tm::Des(DesKind::GivD, t));
         Ok((c, d))
     }
 
@@ -464,6 +461,10 @@ impl Checker {
     /// 4–7 of the rebuild list): objects with grpd_k, Λ, cones, β/η, lifts,
     /// opaque heads, evidence, FULL's witnesses. Its two entries are taken as
     /// given, on the strength of the former's own label.
+    pub(crate) fn legacy_inv_pub(&mut self, t: TmId) -> R<bool> {
+        self.legacy_inv(t)
+    }
+
     fn legacy_inv(&mut self, t: TmId) -> R<bool> {
         if self.obj_k_pub(t)? {
             return Ok(true);
@@ -526,14 +527,22 @@ impl Checker {
                 let dt = self.st.ty(Ty::Eqv(tt, ac, t));
                 let dv = self.st.fresh_var(&format!("d_{}", name), dt, Marks::default());
                 let d = self.st.var(dv);
+                self.inv_unbound.push(cv);
+                self.inv_unbound.push(dv);
                 self.inv_hyp2.insert(v, (c, d));
                 Ok((c, d))
             }
+            // |e| for e of type ≡: Inv(|e|) = (e, refl_{|e|})
+            Tm::Coh(h, sig) if self.st.head_names.get(&h).map_or(false, |n| n == "abs") => {
+                let e = *sig.last().ok_or("abs: no argument")?;
+                let r = self.refl(t)?;
+                Ok((e, r))
+            }
             Tm::Coh(h, sig) => {
-                if self.is_mixed_head(h) {
-                    return Err("a coherence over a mixed context of arrow type (not in the audit)".into());
-                }
                 let info = self.check_head(h)?;
+                if self.is_mixed_head(h) && !info.coh_case {
+                    return Err("an operation over a mixed context".into());
+                }
                 let hd = self.st.heads.get(h).clone();
                 let es = self.st.ctxs.get(hd.ctx).clone();
                 let n = es.len();
@@ -797,5 +806,141 @@ impl Checker {
         self.st.opqs.push(crate::syntax::OpqDef { name: nm.into(), ctx: c, ty: tyl, body: dummy, inv: false, ps: false, obj: None, explicit, prim: true });
         self.eqv_prims.insert((k, second), o);
         Ok(o)
+    }
+}
+
+impl Checker {
+    /// c⁻¹ : v ≡ u for c : u ≡ v, the coherence over (u, v, c) at v ≡ u
+    pub fn eqv_sym(&mut self, c: TmId) -> R<TmId> {
+        let tc = self.infer(c)?;
+        let (b, x, y) = match self.st.tyd(tc).clone() {
+            Ty::Eqv(b, x, y) => (b, x, y),
+            _ => return Err("c⁻¹: not a cell of type ≡".into()),
+        };
+        let k = self.st.ty_dim(b);
+        let name: &'static str = Box::leak(format!("sym{}", k).into_boxed_str());
+        let h = match self.canon.get(name) {
+            Some(&h) => h,
+            None => {
+                let mut es = self.sphere(k);
+                let tk = self.kcell_ty(k);
+                let (a, bb) = (self.st.lvl(2 * k), self.st.lvl(2 * k + 1));
+                let e = self.st.ty(Ty::Eqv(tk, a, bb));
+                es.push(Entry { ty: tk, marks: Marks::default() });
+                es.push(Entry { ty: tk, marks: Marks::default() });
+                es.push(Entry { ty: e, marks: Marks::default() });
+                let ty = self.st.ty(Ty::Eqv(tk, bb, a));
+                let h = self.mk_head(es, ty, "sym");
+                self.canon.insert(name, h);
+                h
+            }
+        };
+        let mut sig = self.sphere_args(b);
+        sig.extend([x, y, c]);
+        let t = self.st.tm(Tm::Coh(h, sig));
+        self.infer(t)?;
+        Ok(t)
+    }
+
+    /// The head of λ or ρ at dimension k: over the sphere, u, v : the k-cell
+    /// type, x : u → v, c : u ≡ v, d : |c| ≡ x, at
+    /// |c⁻¹| ; x → id(v) (λ) or x ; |c⁻¹| → id(u) (ρ).
+    fn des_head(&mut self, k: u32, lam: bool) -> R<HeadId> {
+        let name: &'static str = Box::leak(format!("{}{}", if lam { "inv_lam" } else { "inv_rho" }, k).into_boxed_str());
+        if let Some(&h) = self.canon.get(name) {
+            return Ok(h);
+        }
+        let mut es = self.sphere(k);
+        let tk = self.kcell_ty(k);
+        es.push(Entry { ty: tk, marks: Marks::default() });
+        es.push(Entry { ty: tk, marks: Marks::default() });
+        // generic variables for the sphere, u and v
+        let mut vs: Vec<VarId> = vec![];
+        let mut tms: Vec<TmId> = vec![];
+        for (i, e) in es.iter().enumerate() {
+            let ty = self.st.inst_ty(e.ty, &tms);
+            let v = self.st.fresh_var(&format!("g{}", i), ty, Marks::default());
+            vs.push(v);
+            tms.push(self.st.var(v));
+        }
+        let n = tms.len();
+        let (u, v) = (tms[n - 2], tms[n - 1]);
+        let b = self.st.inst_ty(tk, &tms[..n - 2]);
+        let xt = self.st.arr(b, u, v);
+        let xv = self.st.fresh_var("x", xt, Marks::default());
+        let x = self.st.var(xv);
+        let ct = self.st.ty(Ty::Eqv(b, u, v));
+        let cv = self.st.fresh_var("c", ct, Marks::default());
+        let c = self.st.var(cv);
+        let ac = self.coh_abs(c)?;
+        let dt = self.st.ty(Ty::Eqv(xt, ac, x));
+        let dv = self.st.fresh_var("d", dt, Marks::default());
+        vs.extend([xv, cv, dv]);
+        let ci = self.eqv_sym(c)?;
+        let l = self.coh_abs(ci)?;
+        let ty = if lam {
+            let cmp = self.comp(l, x)?;
+            let i = self.id(v)?;
+            let vv = self.st.arr(b, v, v);
+            self.st.arr(vv, cmp, i)
+        } else {
+            let cmp = self.comp(x, l)?;
+            let i = self.id(u)?;
+            let uu = self.st.arr(b, u, u);
+            self.st.arr(uu, cmp, i)
+        };
+        let mut sub: HashMap<VarId, TmId> = HashMap::new();
+        for (i, &w) in vs.iter().enumerate() {
+            sub.insert(w, self.st.lvl(i as u32));
+        }
+        let mut entries = vec![];
+        for &w in &vs {
+            let wt = self.st.vars[w as usize].ty;
+            let mut memo = HashMap::new();
+            let lt = self.st.subst_ty(wt, &sub, &mut memo);
+            entries.push(Entry { ty: lt, marks: Marks::default() });
+        }
+        let mut memo = HashMap::new();
+        let lty = self.st.subst_ty(ty, &sub, &mut memo);
+        let h = self.mk_head(entries, lty, if lam { "inv_lam" } else { "inv_rho" });
+        self.check_head(h).map_err(|e| format!("{}: {}", name, e))?;
+        self.canon.insert(name, h);
+        Ok(h)
+    }
+
+    /// inv_l, inv_r, λ, ρ of x as definitions from Inv(x) = (c, d):
+    /// inv_l(x) = inv_r(x) := |c⁻¹|, λ and ρ are coherences over (x, c, d).
+    /// When Inv(x) is not built, or its entries are not in scope, the
+    /// projection stays a (DES) node.
+    pub fn des(&mut self, k: DesKind, x: TmId) -> R<TmId> {
+        let raw = self.st.tm(Tm::Des(k, x));
+        if self.old_inv || !self.unfold_inv || matches!(k, DesKind::GivC | DesKind::GivD) {
+            return Ok(raw);
+        }
+        let Ok((c, d)) = self.inv_coh(x) else { return Ok(raw) };
+        if !self.inv_unbound.is_empty() {
+            let ub = self.inv_unbound.clone();
+            if self.st.mentions_var(c, &ub) || self.st.mentions_var(d, &ub) {
+                return Ok(raw);
+            }
+        }
+        let tx = self.infer(x)?;
+        let (b, u, v) = self.arr_parts(tx, "a destructor's argument")?;
+        match k {
+            DesKind::L | DesKind::R => {
+                let ci = self.eqv_sym(c)?;
+                self.coh_abs(ci)
+            }
+            DesKind::Lam | DesKind::Rho => {
+                let kd = self.st.ty_dim(b);
+                let h = self.des_head(kd, k == DesKind::Lam)?;
+                let mut sig = self.sphere_args(b);
+                sig.extend([u, v, self.st.strip_ev(x), c, d]);
+                let t = self.st.tm(Tm::Coh(h, sig));
+                self.infer(t)?;
+                Ok(t)
+            }
+            _ => Ok(raw),
+        }
     }
 }

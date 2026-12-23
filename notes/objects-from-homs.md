@@ -259,6 +259,9 @@ The route of §4.3 failed because its base, the realisation R₀ of the cores, d
 
 Whether L_X is the Gray-weighted coend amounts to asking whether the nerve N is fully faithful (end of §4 of the module note). No row uses it.
 
+- *Also* (`reviews/fibrewise-tensor-check-2026-12-23.md` §3): Lemma 1 of `fibrewise-tensor.md` needs groupoid fibres, so ∫D ⊗ Simp → ∫X ⊗ Simp is not a base change of ∫D → ∫X, and the fibres of 𝔼(D) agree with the glued pieces only after W is inverted. Both confirm that the coend route needed more than §4.5 of the first version said.
+
+
 ## 5. Standard 14
 
 - **Statement 1** is a theorem: Theorems A, A′ and A_k (§1). The sheet stays as it is. The line in §2.5 of the comparison, "a full image has too many arrows", is right, and the answer is the staged construction, not a rule.

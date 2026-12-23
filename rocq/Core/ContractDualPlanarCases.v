@@ -13,11 +13,13 @@
      term (value_dual);
    - the coherence case: D swaps the two sides s, t of the type, and the check
      is symmetric (dual_coh_case, dual_coh_side).
-   The theorems hold for any table whose coherence rows are coh_rows_with with
-   any extra heads and any condition; ContractDualPlanarExamples.v
+   The theorems hold for any table whose multimap rows are mm_rows, whose
+   multimap heads are no coherences and go to themselves at the index d_nil,
+   and whose coherence rows are coh_rows_with with any extra heads and any
+   condition; ContractDualPlanarExamples.v
    instantiates them at tree_table.
 
-   Not yet here: the cell case (D reverses the chain of cells), the vertex and
+   Not yet here: the globular half of tree_accept at these rows, the cell case (D reverses the chain of cells), the vertex and
    leaf cases (the reading of Δ* is the dual pasting context of the reading),
    and then the rows (Core/ContractDuality.v at coh_rows_with in_patterns
    accept). *)

@@ -158,7 +158,7 @@ So the cells of Fib(X) are closed under the operations, and (DESC_{k+1}) may be 
 
 **What to check hardest.** In 8.1, that p k is `inv` and that the endomap (1, l k) goes to an identity under r^♮. In 8.3, the use of (CF-wh) for the pair of N_θ with a constant family.
 
-## 9. `dist` read from arbitrary evidence [2026-12-23, argument level, **unchecked**]
+## 9. `dist` read from arbitrary evidence [2026-12-23, argument level; **checked** in `reviews/former-certificates-s9-check-2026-12-23.md`: holds, with precisions P1–P4 to apply]
 
 *By "Verify the repaired inner interchange proof" (R1 of `reviews/s92-projection-rule-check-2026-12-23.md`). It is needed when projections of evidence are heads (S92), and it is right with either reading.*
 

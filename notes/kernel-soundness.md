@@ -2259,6 +2259,8 @@ The criterion is A §1 for a head with a universal property stated by LIFT, as f
 
 ### 44.3 The standing constraint, and a check of the existing rules
 
+*This section is the one statement of the constraint. It is a condition on the rules of the kernel, to be met by the soundness proof of every rule that produces a term. It is not a condition on terms, no checker tests it, and the spec and the kernel sheet do not list it as part of (G-abs). A proof for a new term rule must say which of (a), (b) below it meets.*
+
 (G-abs) fixes the reading of a **term** judgment in Γ, g as a family functorial along the paths of G (step 3). That is the reading every term former already has: terms are maps out of the context object, and substitution of a moving point w := p must be sound. The pointwise reading is used only for **mark** premises at point variables: FULL-uni (and through it (INV-pt)), and the (GLB) premises. Marks are properties, so there the two readings agree on what they conclude.
 
 So the constraint is: **no rule may produce a term in a context with a point variable g whose soundness rests only on the pointwise reading.** The standard example is a path b → g at a generic point of a connected G. Over BZ, with (G-abs), it would give a section of the universal cover.
@@ -2275,7 +2277,7 @@ Every former, classified (check §3):
 
 (T-fill) at n = −1 and (T-ctr) are safe because their output is unique up to contractible choice at each instantiation. Families over G need not be constant.
 
-No existing rule violates the constraint. It is recorded beside the rule (spec §6.10) and in ledger E28.
+No existing rule violates the constraint. Ledger E28 points here.
 
 **(EQ-pt) against the criterion** *(history: (EQ-pt) is a lemma since 2026-12-23, row 53)* (row 53; `reviews/eq-pt-check-2026-12-22.md` §4). (EQ-pt) concludes a mark. The terms it makes available, v⁻ by (DES) and its cells, are unique up to contractible choice, since v is fully faithful and so the space of lifts (j, e) at each point is empty or contractible. That is clause (b). Its inputs j and e are terms at a generic point w, so they are already families along the paths of Core(W), as (G-abs)'s step 3 reads terms. At the test case BZ the rule produces no path b → w: its first premise fails there (Hom_⊤ = ⊤, Hom_{BZ}(b, b) = ℤ). Like (INV-pt), it moves information from Core(W) to W, and the full-faithfulness premise is what makes that sound. v⁻(w) is joined to the supplied lift j[w] by w ; v⁻ ≅ j[w] ; v ; v⁻ ≅ j[w], an `inv` cell, not a reduction.
 
@@ -2755,6 +2757,8 @@ A kernel object 𝔼 has an arrow ι : ⟦D¹⟧ → 𝔼. `t inv` means that t 
 
 ### 55.3 (C) A second cell type t ≡ u, with no mark judgment [added 2026-12-23]
 
+*Note.* S101's introduction rule takes a left inverse s and a right inverse s′. Saturation follows with s = s′.
+
 *The design.* Beside the directed cells there is a sort a ≡ b of invertible cells at every dimension, with:
 - refl;
 - cylinder induction as the eliminator, with comp as a cell and no β;
@@ -2779,7 +2783,7 @@ There is no tower source. Every closed ≡-term is built from refl, finite intro
   - The syntactic side is contractible by cylinder induction itself. This is a derivation in the syntax, so it is not circular (R1 there).
   - The displayed side is a based path space of C's core.
   - The comparison e ≈_c e′ is not needed, because ≡ is the path type and has no evidence of its own to compare.
-- **Two terms c, c′ : a ≡ b with the same |c|** need no extra rule. Contractibility of Σ_b joins (b, c) and (b, c′) as points of Σ_b. The design should still say whether ≡-cells between ≡-cells are defined to be |c| ≡ |c′| one level up. In the models they are, because the core's paths are the invertible 2-cells. If that is a separate sort, the models still interpret it that way, but the kernel would need a rule identifying the two. I recommend making it a definition.
+- **Two terms c, c′ : a ≡ b with the same |c|** *(corrected 2026-12-23, on the reading by "Decide whether the kernel needs marks")*. Contractibility of Σ_b (a ≡ b) does not join them over a fixed b: the joining cell may move b along a loop. They are joined because |·| is an embedding, which uses the introduction rule (`co_lift_full`, `rocq/Design/InvertibleCells.v`, PR 2534). In the models |·| is the inclusion of the core, which is mono, so the rule is sound. In Gl it holds componentwise. S101 keeps c ≡ c′ as its own type, because defining it as |c| ≡ |c′| would make induction on such a cell need a second rule. The models read the two the same way, so this changes no row.
 
 **Contexts that declare variables of type ≡.**
 - *Semantically:* the variable is a point of the core, so a ≡ b over (a, b) must be a fibration. It is one in C and D, since the core of the hom is fibred over the end points. In Gl it is a right map, being the marked core over the glued pair.
@@ -2790,6 +2794,10 @@ There is no tower source. Every closed ≡-term is built from refl, finite intro
 1. *Is (ind) path induction and (inv) completeness in C and D, so that §46.2's table is empty for `inv`?* Yes. ≡ is read as the core, (ind) as induction on its based path spaces (H6b, true in C and D), and (inv) as saturation and completeness. There is no source of an ≡-cell other than finite data, so no rule of §46.2 meets a tower, and the table has no `inv` rows. It keeps no other rows either, since every row there is about `inv` read absolutely.
 2. *Is the gluing row for ≡ the ind case of §46.3, and do the mark-transfer rows at `inv` and `ps` go?* Yes to the first: with E_δ := Σ_b (a ≡ b), and with no comparison q, since ≡ has no evidence of its own. Yes to the second. Transfer (d) of §39.4 at `inv` was needed because a mark is a judgment that the displayed side must reproduce. A variable or term of type ≡ is displayed directly as a point of the marked core. `ps` becomes data, Inv(x ⊗ t) for the generic x, so its row is the row of the former that builds x ⊗ t together with the ≡ row. Item (h) and §39.6 go as well, for `inv`.
 3. *Does (LIFT) at ≡ need more than the present (LIFT-inv) row?* No. (LIFT-inv) says that the lift of an `inv` θ is `inv`. At ≡ the statement is that a former's restriction R is an equivalence of homs, so it restricts to an equivalence of cores, and an ≡-cell θ lifts to an ≡-cell. In C, D and Gl this is the same inverse of R restricted to cores. Its glued form is the row of each former (A §1), read on cores. Cores of a pseudo comma are taken componentwise (§46.3 step 1). One point to state: the lift of θ : a ≡ b must have |lift| ≡ the lift of |θ|. That is the uniqueness of lifts at k = 1, which every row already has.
+
+**Two further rows for S101.**
+1. *May the side conditions of (coh) and (SLOT-coh) read ind(A; d; b, c) as the value of d?* Yes, with one condition. The side conditions are decided in the free strict model 𝔉(Δ) on a pasting context, whose only invertible cells are identities. So there c is an identity, b is a, and ind(A; d; b, c) is d. For this to be sound in the weak models, the decision in the quotient must agree with a derivation. Take the ≡-entries of Δ one at a time, each with an end b that is a variable of Δ, and contract it by (ind) along Σ_b (a ≡ b): set b := a and c := refl. Over the contracted context the side condition is the strict one, which gives the head there. Its ind-transport back along (b, c) is the head over Δ. **So the reading is sound, and the `inv`-cell form of (SLOT-coh) is derived, for contexts whose ≡-entries can be contracted in this way.** In pasting contexts every entry has variable ends, so they all can. An ≡-entry between two composites has no free end, and is not covered. There the free model on Δ does have non-identity invertible cells.
+2. *The fibration structures as types introduced by (FIB-coind), with projections that do not compute:* the draft (`kernel-without-marks-rules.md` §§3, 4, 8) is not on main yet. When it is, the rows are §56 for (FIB-coind) and §53.1 step 3 for the projections, since every fibration mark is a property. A type in place of a mark changes the gluing only in that the displayed point is part of the interpretation of the type, as for ≡ above. I'll read it when it lands.
 
 **Verdict on (C).** Soundness in C and D is the easiest of the three designs: no side condition, and no tower source to exclude. Canonicity is the marked gluing with D := the image of |·|. The one thing to check is that D is saturated, and the introduction rule supplies it. Compared with (A), (C) moves the evidence into a path type with an eliminator, so S92 and the comparison ≈ disappear. Compared with (B), it needs no object 𝔼, because the walking equivalence enters only as the realization of an ≡-variable, as it does today for an `inv` variable.
 
@@ -2831,7 +2839,9 @@ For `reviews/slot-coh-package-second-reading-2026-12-23.md` §3, last paragraph.
 
 No model structure on Gl's pairs is used. That Gl is not presentable is irrelevant, because nothing is solved for in Gl: the syntactic side is fixed, the displayed side is a lift along s, and the only solving happens in 𝒱.
 
-## 58. Does canonicity still need the span translation, and so (SLOT-coh⊗)? [in-house, 2026-12-23, argument level, unchecked]
+## 58. Does canonicity still need the span translation, and so (SLOT-coh⊗)? [in-house, 2026-12-23, argument level, unchecked; **corrected the same day, see the box**]
+
+> **Correction (after `hr-without-a-rule.md` §2.6, PR 2571).** The translation is still needed at J ≠ pt. But the step below that "(CYL-ind) cannot supply the square, because it transports only along `inv` cylinders" is wrong. The legs e are directed, but the translation's squares s_f are `inv`. So the naturality cells N_i are (CYL-ind) on the telescope δ ⇝ δ′, whose cells are the `inv` squares, substituted afterwards. The remaining cells R_i, B₁, B₂ are coherence-case (SLOT-coh) heads over Π with a unary node inserted, directed spine cells included. So every (HR) cell the translation uses is built from bare and combined-form (SLOT-coh) heads, (CYL-ind) with comp, and CaTT's `coh`, at [1], [1]ⁿ, Λ and [2]. **(SLOT-coh⊗) is then not needed by canonicity, and Claim H is not needed for that.** Both are argued and await the check of §§2.3–2.6 by "Build comparison cells for closed binders". What stays true below: J = pt needs nothing, and J ≠ pt needs the translation. The new dependency is (CYL-ind)'s own row at cube shapes (§46.3 step 5).
 
 **Answer: at J = pt no, at J ≠ pt yes.** So (SLOT-coh⊗) can leave once Claim H of `hr-without-a-rule.md` holds, and not before. The marked gluing alone does not cover chapter 8 inside binder bodies.
 
@@ -2856,6 +2866,8 @@ No model structure on Gl's pairs is used. That Gl is not presentable is irreleva
    - The head's glued value is a lift along E_A → R_A against π_• over the syntactic value k[τ]. It exists and is unique up to contractible choice.
 3. **The comparison ω (W4).** It is made in E_D. By the second clause of (Syn-Pair), the syntactic component of d at p_A is joined to k[τ] by a cell ω of D. G(ω) is invertible, and it is lifted along s relative to the boundary. ω is not made in 𝒱, because G is only lax monoidal.
 4. *(S), (E), (I)* are as in §57, with the extension to Ê_A recorded. At `inv` entries of a nested head, the extension to 𝔼 is recorded too (Z2).
+
+*Does `hr-without-a-rule.md` §2.6 give clause 1?* No, but it gives part of what clause 1 needs. It builds each comparison cell that the translation uses as a term, directed spine cells included. So the operations of the directed action exist as combined-form heads with (CYL-ind). Clause 1 asks for more than operations: a coherent pair structure at all levels, that is, rectification of the algebra over 𝒪. §2.6 constructs finitely many cells at each shape and does not produce that coherence. Even with Claim H, which would make every coherence over an aspherical context a term, the rectification step stays. Nor can clause 1 be avoided for Gl in this way. The extension of d along E_A → Ê_A (W2) produces a filler that is not a paste of existing terms, and the syntactic paste realizing p would be k[τ] itself. So Gl needs a pair target, which W3 item 3 gets from clause 1. The outbox prompt `conjectures/outbox/contractible-planar-pair-operads.md` is therefore still the open step. §2.6 supplies the operations it assumes.
 
 **(Syn-Pair) [owned here; slot side with "Settle chapter 8's multimap judgment"].** *Clause 1:* E_D, with its chosen ⊗, slot action and directed cells, is an object of Pair. *Clause 2:* for Π planar and closed τ, the map P_Π → E_D sends p to a cell joined to k[τ] by a derivable invertible cell, relative to its boundary.
 
@@ -2886,5 +2898,5 @@ No model structure on Gl's pairs is used. That Gl is not presentable is irreleva
 - The one-arrow obstruction of `oriented-descent-without-straightening-2026-12-22/response-analysis.md` §1 is about DJ's universal property for all slice maps. DJ was restricted to cocartesian maps after it. DESC₀'s "any map" is the classified datum, not a universal property of a slice.
 
 *What remains.*
-- The citation of row 1(a) has been checked as a reading, not as a proof. The independent check that the round-2 verification flagged is still owed. Owner: this thread.
-- Spec §9.2 step 2 and §9.0 row G⁺ should cite row 1(a) with Loubaton Thm 4.1.4.2 and Cor. 4.1.3.30, not "proved over B = D¹ for (∞,1)-fibres, by citation in general". The in-house proof over D¹ remains a second route for (∞,1)-fibres.
+- **Checked 2026-12-23** (`reviews/desc0-unmarked-check-2026-12-23.md`): the statements read in the paper, with the marking and the variance; a second argument over every globe; and no counterexample found. The exact statement is Loubaton Cor. 4.1.3.30 at n = 1, I = B♭. His proofs were not checked line by line.
+- Done: spec §9.2 step 2 and §9.0 row G⁺ cite row 1(a) with Loubaton Thm 4.1.4.2 and Cor. 4.1.3.30, not "proved over B = D¹ for (∞,1)-fibres, by citation in general". The in-house proof over D¹ remains a second route for (∞,1)-fibres.

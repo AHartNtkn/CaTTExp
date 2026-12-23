@@ -30,7 +30,7 @@ A coherence is **plain** if it is accepted through a pattern whose context has n
 A **word** is built from:
 - variables;
 - arrows |c| of cells c of type ≡, which count as atoms unless c is itself a word;
-- identities, composition and whiskering of arrows, and **unbiased composites over linear pasting contexts**, read as any bracketing of binary composites, which are all equal by (A). A pasting context is *linear* if every composite along dimension d in it has at most one factor above dimension d + 1. So comp3 and vcomp3 are words. The horizontal composite of two 2-cells is not, because identifying it with either layering would be interchange (decided 2026-12-23, S135);
+- identities, composition and whiskering of arrows, and **unbiased composites over linear pasting contexts**, read as any bracketing of binary composites, which are all equal by (A). A pasting context is *linear* if every composite along dimension d in it has at most one factor above dimension d + 1. So comp3 and vcomp3 are words. The horizontal composite of two 2-cells is not, because identifying it with either layering would be interchange (decided 2026-12-23, S135). In the kernel itself that composite is refused as one 2-cell, by the Gray side condition. The first unbiased composite there that is not linear is that of two 3-cells side by side along an arrow (`rocq/Core/UnbiasedExamples.v`);
 - **the same for cells of type ≡**: refl, the composite c · d, and the **mixed whiskers** f ▷ c and c ◁ g of invertible cells by arrows.
 
 The **sort** of an n-cell is the first level of its type that is ≡, or n + 1 if it is an arrow. In a word of sort m, a factor of dimension p has the sort min(m, p + 1). So an arrow can whisker a cell of type ≡, while a cell c of type ≡ must first become |c| to whisker an arrow.
@@ -283,4 +283,4 @@ Nothing has become opt-in. The one place where the user sees more than before is
 | 4 | (C1)–(C5) from the derived induction | author of `invertible-cells-by-coherence.md` |
 | 5 | Lemma N and §1.2 for tables and labels as contexts; the BREP-cone condition for signatures as contexts (`drafts/spec-00-surface-signatures.md`) | SID, with the sheet's §6 change |
 | 7 | When the first-or-last rule enters the spec: the row for (nat) in §3.2, drop the BREP-cone exception, and the comparison the elaborator inserts once at each entry (review §4, point 3) | SID |
-| 6 | n-fold composites as words. The single coherence x ≡ w over (c, d, e) is not ≈ c · d · e. Add them to the words if wanted, for both sorts | SID, if a use appears |
+| 6 | n-fold composites as words, for both sorts. **Done** (S135): every unbiased composite over a linear pasting context is ≈ its word of binary composites, `clause_linear` in `rocq/Core/SurfaceClauses.v`, and `SurfaceLinear.v`, `UnbiasedExamples.v` | – |

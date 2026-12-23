@@ -143,6 +143,7 @@ Core/Typing.v
 Core/Subst.v
 Core/SurfaceTheory.v
 Core/SortedWords.v
+Core/PastingTree.v
 Core/SurfaceClauses.v
 Core/IndexNormal.v
 Core/Cells.v
@@ -284,11 +285,13 @@ Core/SurfaceValue.v
 Core/SurfaceSound.v
 Core/SurfaceComposites.v
 Core/SurfaceWords.v
+Core/SurfaceLinear.v
 Core/SurfaceArrows.v
 Core/SurfaceFaithful.v
 Core/FreeValue.v
 Core/KernelFaithful.v
 Core/KernelWordsExample.v
+Core/UnbiasedExamples.v
 Core/KernelPlanarExamples.v
 Core/GapDefect.v
 Core/PlanarOrderExamples.v

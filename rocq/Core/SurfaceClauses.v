@@ -17,6 +17,8 @@
    - (i′) two pure terms with the same value in V_∞. Its equality is defined in Core/FreeValue.v. Here
      [same_value] is a parameter.
    - (i), (u) and (i≡) for words of both sorts, with refl and |·| ([Core/SortedWords.v]);
+   - (i) for unbiased composites over linear pasting contexts, each equal to one bracketing of binary
+     composites ([Core/PastingTree.v]);
    - (ii) for the coherence rule over contexts with entries of type ≡, at u → v (then it is
      1) and at u ≡ v (then it is refl), in both forms of the rule. The second form has a
      pattern, and there the ends of the pattern are asked to be related too.
@@ -29,7 +31,7 @@
    the note asks for words. For pure ends and the true V_∞ in (i′) this should add
    nothing, but [same_value] is a parameter, so it is not proved. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Words Core.SurfaceTheory Core.Contract Core.ArrowLaws Core.SortedWords.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Words Core.SurfaceTheory Core.Contract Core.ArrowLaws Core.SortedWords Core.PastingTree.
 Import ListNotations.
 
 (* ** A larger relation gives a larger theory *)
@@ -160,6 +162,11 @@ Definition sorted_over (typed : Ctx K -> Tm K -> Ty K -> Prop) G (c d : @cell K)
 (* A sphere filled at the type → or ≡, and the trivial filler of (l, l): 1 or refl *)
 Definition between (arrow : bool) (A : Ty K) l r : Ty K := if arrow then arr A l r else eqv A l r.
 Definition trivial (arrow : bool) (A : Ty K) l s : Tm K := if arrow then subst_tm (snd (one (A, l))) s else refl_ rule (subst_ty A s) (subst_tm l s).
+(* A tree of composites over D as a word, with the variables of D at the leaves *)
+Fixpoint tree_word (D : Ctx K) (t : tree) : @cell K := match t with
+  | Leaf i => (match lookup D i with Some A => A | None => star end, var i) | Join k a b => SortedWords.join rule k (tree_word D a) (tree_word D b) end.
+(* The generic term of the coherence rule over D at A: CaTT's rule, or the first form over contexts with entries of type ≡ *)
+Definition over D (A : Ty K) (t : Tm K) : Prop := t = coh D A (ids (len D)) \/ exists G0 A0 keep, t = former (rule plain_name) (index D A G0 A0 keep) (ids (len D)).
 Inductive clauses (context : Ctx K -> Prop) (typed : Ctx K -> Tm K -> Ty K -> Prop) (rel : Ctx K -> Ty K -> Tm K -> Tm K -> Prop) : Tm K -> Tm K -> Prop :=
 (* (i) *)
 | clause_word G c d s : context G -> equal_over typed G c d -> sub_len s = len G -> clauses context typed rel (subst_tm (snd c) s) (subst_tm (snd d) s)
@@ -171,6 +178,11 @@ Inductive clauses (context : Ctx K -> Prop) (typed : Ctx K -> Tm K -> Ty K -> Pr
     clauses context typed rel (subst_tm l s) (subst_tm r s)
 (* (i), (u) and (i≡) for words of both sorts *)
 | clause_sorted G c d s : context G -> sorted_over typed G c d -> sub_len s = len G -> clauses context typed rel (subst_tm (snd c) s) (subst_tm (snd d) s)
+(* (i) for unbiased composites. Over a linear pasting context, a coherence is the word of binary composites of the
+   top cells, when that word has the type of the coherence. *)
+| clause_linear D A t s : linear D = true -> inhabited (ok_ctx K T D) -> over D A t -> in_T D t A ->
+    typed D (snd (tree_word D (tree_of (dims D)))) (fst (tree_word D (tree_of (dims D)))) -> typed D (snd (tree_word D (tree_of (dims D)))) A ->
+    sub_len s = len D -> clauses context typed rel (subst_tm t s) (subst_tm (snd (tree_word D (tree_of (dims D)))) s)
 (* (ii) for the coherence rule over contexts with entries of type ≡, first form. The
    context contracts by κ, so l ≈ r gives l[κ] ≈ r[κ], and the condition on the pattern
    follows from the one on the ends. *)
@@ -197,11 +209,12 @@ Qed.
 Lemma clauses_mono (context context' : Ctx K -> Prop) (typed typed' : Ctx K -> Tm K -> Ty K -> Prop) (rel rel' : Ctx K -> Ty K -> Tm K -> Tm K -> Prop) t u : (forall G, context G -> context' G) -> (forall G t A, typed G t A -> typed' G t A) -> (forall G A t u, rel G A t u -> rel' G A t u) ->
   clauses context typed rel t u -> clauses context' typed' rel' t u.
 Proof.
-  intros three one two [G c d s g e size|D A l r s x e size|G A B l r s p pl pr dl dr v size|G c d s g e size|b D A l r G0 A0 keep s k g x e size|b D ls A l r G0 P B l0 r0 p q s k g x e e0 size].
+  intros three one two [G c d s g e size|D A l r s x e size|G A B l r s p pl pr dl dr v size|G c d s g e size|D A h s lin wD o x tw tw' size|b D A l r G0 A0 keep s k g x e size|b D ls A l r G0 P B l0 r0 p q s k g x e e0 size].
   - apply (clause_word _ _ _ G); [auto| |exact size]. revert e. apply word_eq_mono. intros x [c' [ex h]]. exists c'. auto.
   - apply clause_unit; auto.
   - now apply (clause_value _ _ _ G A B).
   - apply (clause_sorted _ _ _ G); [auto| |exact size]. revert e. apply SortedWords.word_eq_mono. auto.
+  - apply (clause_linear _ _ _ D A); auto.
   - apply clause_plain; auto.
   - apply clause_via; auto.
 Qed.
@@ -239,7 +252,7 @@ Theorem surface_fixed t u : surface t u <-> clauses (context_with surface) (type
 Proof.
   split.
   - intros [[|n] h]; [destruct h|]. revert h. apply with_mono. intros v w at_n. now exists n.
-  - intros [G c d s [g] e size|D A l r s x e size|G A B l r s p pl pr dl dr v size|G c d s [g] e size|b D A l r G0 A0 keep s k g x e size|b D ls A l r G0 P B l0 r0 p q s k g x e e0 size].
+  - intros [G c d s [g] e size|D A l r s x e size|G A B l r s p pl pr dl dr v size|G c d s [g] e size|D A h s lin wD o x [tw] [tw'] size|b D A l r G0 A0 keep s k g x e size|b D ls A l r G0 P B l0 r0 p q s k g x e e0 size].
     + apply words_compact in e as [n e]. apply (compact_ctx K T comparable level level_up) in g as [m [g]]. exists (S (n + m)). apply (clause_word _ _ _ G); [|revert e; apply word_eq_mono|exact size].
       * constructor. revert g. apply (later_ctx K T comparable level level_up). lia.
       * intros x [c' [ex [h]]]. exists c'. split; [exact ex|]. constructor. revert h. apply (later_tm K T comparable level level_up). lia.
@@ -252,6 +265,8 @@ Proof.
       destruct h as [n h]. apply (compact_ctx K T comparable level level_up) in g as [m [g]]. exists (S (n + m)). apply (clause_sorted _ _ _ G); [|revert h; apply SortedWords.word_eq_mono|exact size].
       * constructor. revert g. apply (later_ctx K T comparable level level_up). lia.
       * intros x [y]. constructor. revert y. apply (later_tm K T comparable level level_up). lia.
+    + apply (compact_tm K T comparable level level_up) in tw as [n [tw]], tw' as [m [tw']]. exists (S (n + m)).
+      apply (clause_linear _ _ _ D A); auto; constructor; [revert tw|revert tw']; apply (later_tm K T comparable level level_up); lia.
     + apply (approx_compact K T comparable level level_up) in e as [n e]. exists (S n). now apply clause_plain.
     + apply (approx_compact K T comparable level level_up) in e as [n e], e0 as [m e0]. exists (S (n + m)).
       apply clause_via; auto; [revert e|revert e0]; apply approx_mono; intros t0 u0; apply (chain_le K level level_up); lia.
@@ -287,7 +302,7 @@ Proof.
 Qed.
 Theorem clauses_subst P t u s : clauses (context_with P) (typed_with P) (approx K T P comparable) t u -> clauses (context_with P) (typed_with P) (approx K T P comparable) (subst_tm t s) (subst_tm u s).
 Proof.
-  intros [G c d r g e size|D A l q r x e size|G A B l q r p pl pr [dl] [dr] v size|G c d r g e size|b D A l q G0 A0 keep r k g x e size|b D ls A l q G0 Th B l0 r0 p q0 r k g x e e0 size].
+  intros [G c d r g e size|D A l q r x e size|G A B l q r p pl pr [dl] [dr] v size|G c d r g e size|D A h r lin wD o [x] [tw] tw' size|b D A l q G0 A0 keep r k g x e size|b D ls A l q G0 Th B l0 r0 p q0 r k g x e e0 size].
   - destruct (W.word_eq_ends _ _ _ _ e) as [[_ [c' [ec [dc]]]] [_ [d' [ed [dd]]]]]. apply in_cell_injective in ec, ed. subst c' d'.
     apply sf_tm_scope in dc, dd. rewrite !(proj1 (proj2 assoc)) by now rewrite size.
     apply (clause_word _ _ _ G); [exact g|exact e|now rewrite compose_len].
@@ -300,6 +315,8 @@ Proof.
   - destruct (SortedWords.word_eq_ends _ _ _ _ _ e) as [[_ [dc]] [_ [dd]]].
     apply sf_tm_scope in dc, dd. rewrite !(proj1 (proj2 assoc)) by now rewrite size.
     apply (clause_sorted _ _ _ G); [exact g|exact e|now rewrite compose_len].
+  - pose proof (sf_tm_scope _ _ _ _ _ _ _ tw) as sc. pose proof (tm_scope _ _ _ _ _ x) as sc'. rewrite !(proj1 (proj2 assoc)) by now rewrite size.
+    apply (clause_linear _ _ _ D A); auto; try (now constructor). now rewrite compose_len.
   - rewrite (trivial_subst b D A l r s) by eauto using between_scope. apply clause_plain; auto. now rewrite compose_len.
   - rewrite (trivial_subst b D A l r s) by eauto using between_scope. apply clause_via; auto. now rewrite compose_len.
 Qed.

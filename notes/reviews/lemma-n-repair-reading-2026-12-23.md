@@ -12,6 +12,8 @@ The text says that the ends of A at L(v⃗) are "words over the atoms L(vᵢ)". 
 
 ## 2. Example
 
+*Later the same day (S135):* h below is an unbiased composite over a linear pasting context, and these are now words. Take ⊙[x₁ ∗₀ ŵ, ε] instead, with ⊙ the unbiased composite of two 2-cells side by side and ε a 2-cell on an arrow after ŵ. The argument is about the first argument only and does not change. In the kernel, whose side condition is that of the Gray tensor, two 2-cells side by side along an object have no unbiased composite (`horizontal_refused` in `rocq/Core/UnbiasedExamples.v`), so read everything there one dimension up, with ⊙ the composite of two 3-cells side by side along an arrow (`horizontal_typed`). I have not gone through that version step by step.
+
 *Setting.* D has a path of arrows p, q, k, w, an arrow r parallel to p·q, a variable f : p·q ⇒ r, and variables b : r·k ⇒ s, c : s ⇒ s′. Say that L brackets words of arrows to the right. (If it brackets to the left, take the mirror image, with arrows on the left of f.)
 - L(f ∗₀ k) starts at p·(q·k). So it is α ∗₁ (f ∗₀ k), with α : p·(q·k) ⇒ (p·q)·k the coherence over the path at (p, q, k).
 - L((f ∗₀ k) ∗₀ w) starts at p·(q·(k·w)). So it is λ ∗₁ (f ∗₀ (k·w)), up to a coherence at the target, with λ the coherence over the path at (p, q, k·w).

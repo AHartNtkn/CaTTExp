@@ -91,6 +91,14 @@ It gives canonical codes for the first quotient: the class of a binary sequence 
 
 The [reflection argument](conjectures/outbox/truth-values-from-initial-algebras-taylor-reflection.md) distinguishes the three conditions on M listed in question 2 from Taylor's full assumptions. For the three conditions, one fibred instance is equivalent to (∗), and its metric version to (∗∗). The instance fails Assumption 2.1(f) of *Transfinite Iteration* even over sets. Thus the question about the full assumptions in §4 remains open. No additional kernel rule is used.
 
+## 6b. How large must a bound be?
+
+*New, pending independent reading.* The [collapse example](conjectures/outbox/truth-values-from-initial-algebras-cauchy-collapse.md) is a locally cartesian closed pretopos with effective quotients, ℕ, W-types and stable initial Σ and R. Both initial objects are singletons. Every individual countable stage of the Cauchy construction exists, but no object represents the lower tests of all generated fragments even up to double negation. This answers a **weakening** of the question. Section 6 of that analysis exhibits a finite signature indexed by the countable ordinals for which there is no initial algebra.
+
+The proof starts in [sheaf models with real coordinates of different ranks](conjectures/outbox/truth-values-from-initial-algebras-cauchy-ranks.md). For every external ordinal θ there is a model where θ+1 steps of taking Cauchy limits give a new value. At θ+2 even local tests coded by the θ-th family fail. The [closure estimates](conjectures/outbox/truth-values-from-initial-algebras-cauchy-constructions.md) also exclude a fixed construction from discrete sets by limits, function objects, dependent products, ordinary W-types and effective quotients in any fixed order. A quotient of a recursively generated sort is outside that argument.
+
+In the other direction, with the full initiality hypothesis a [small generating family and one sufficiently large copower of 1](conjectures/outbox/truth-values-from-initial-algebras-cauchy-generators.md) imply (∗) and (∗∗). Only a set of observations on the generators is needed to bound the stages externally. This explains the particular failure of indexed initiality in the collapse example.
+
 ## 7. Items
 
 | Item | Owner |

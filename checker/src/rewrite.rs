@@ -70,7 +70,7 @@ const SK: TmId = 0;
 
 impl Checker {
     /// A node with its term children zeroed, and those children.
-    fn tm_split(&self, t: TmId) -> (Tm, Vec<TmId>) {
+    pub(crate) fn tm_split(&self, t: TmId) -> (Tm, Vec<TmId>) {
         let z = |v: &Vec<TmId>| vec![SK; v.len()];
         match self.st.tmd(t).clone() {
             n @ (Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) | Tm::Obj(_) | Tm::Cm(..)) => (n, vec![]),

@@ -1411,6 +1411,10 @@ impl Elab {
         }
         let mut memo = HashMap::new();
         let r = self.ck.st.subst_tm(body, &sol, &mut memo);
+        if self.ck.unfold_inv {
+            let mut m2 = HashMap::new();
+            return self.ck.renorm_inv(r, &mut m2).map_err(at);
+        }
         Ok(r)
     }
 

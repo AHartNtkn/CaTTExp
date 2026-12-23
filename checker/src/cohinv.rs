@@ -982,3 +982,50 @@ impl Checker {
         }
     }
 }
+
+impl Checker {
+    /// After a substitution: the definitions that read Inv of their argument
+    /// (inv_l, inv_r, λ, ρ, and c⟨t⟩, d⟨t⟩ of a pending former) are read
+    /// again at the substituted argument, so that a definition used through
+    /// a `let` and the same definition written directly are one term.
+    pub fn renorm_inv(&mut self, t: TmId, memo: &mut HashMap<TmId, TmId>) -> R<TmId> {
+        if let Some(&r) = memo.get(&t) {
+            return Ok(r);
+        }
+        let r = match self.st.tmd(t).clone() {
+            Tm::Coh(h, s) => {
+                let mut s2 = Vec::with_capacity(s.len());
+                for &x in &s {
+                    s2.push(self.renorm_inv(x, memo)?);
+                }
+                if s2 == s { t } else { self.st.tm(Tm::Coh(h, s2)) }
+            }
+            Tm::Opq(o, s) => {
+                let mut s2 = Vec::with_capacity(s.len());
+                for &x in &s {
+                    s2.push(self.renorm_inv(x, memo)?);
+                }
+                if s2 == s { t } else { self.st.tm(Tm::Opq(o, s2)) }
+            }
+            Tm::Des(k, x) => {
+                let x2 = self.renorm_inv(x, memo)?;
+                match k {
+                    DesKind::GivC | DesKind::GivD => {
+                        if self.legacy_inv(x2)? {
+                            if x2 == x { t } else { self.st.tm(Tm::Des(k, x2)) }
+                        } else {
+                            match self.inv_coh(x2) {
+                                Ok((c, d)) => if k == DesKind::GivC { c } else { d },
+                                Err(_) => self.st.tm(Tm::Des(k, x2)),
+                            }
+                        }
+                    }
+                    _ => self.des(k, x2)?,
+                }
+            }
+            _ => t,
+        };
+        memo.insert(t, r);
+        Ok(r)
+    }
+}

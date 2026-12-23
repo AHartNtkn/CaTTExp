@@ -7,7 +7,7 @@
 1. **Every arrow built here is of one of the two kinds that the rule allows** (§1): a filled square at a cell entry with source X, or a map out of (W, I). An earlier text of the rule was unsound at sources N ×_P X. That is corrected.
 2. With Fib(X) in the ℓ-form, these are fibrations, with ℓ and c as terms: 1_X, the free fibration T Y, comma projections of both variances, base changes, composites, and the family of cocones M of `pointwise-kan-extension.md` (§§3, 4).
 3. **Yoneda** follows, for every parameter (§5).
-4. So no row of `wanted-results.md` §3.2a waits for item 1 there. Item 2 is §5.3 of `cells-of-structures.md` (§6).
+4. So no row of `wanted-results.md` §3.2a waits for item 1 there. Item 2 is §5.4 of `cells-of-structures.md` (§6).
 
 ## 1. Which arrows the rule gives
 
@@ -124,7 +124,7 @@ The lifts over C have b constant and those over B have c constant, and g ∘ (v_
 
 ## 6. What this frees
 
-*Where "a fibration over an object that is not a groupoid" was needed,* the instances in `wanted-results.md` §3.2a are 1_X, comma projections, the free fibration and base changes. All are in §3. So item 1 there is settled, given the rule. Item 2 (disks, homs) is `cells-of-structures.md` §5.3: its entries have source X, so the new clause applies to it.
+*Where "a fibration over an object that is not a groupoid" was needed,* the instances in `wanted-results.md` §3.2a are 1_X, comma projections, the free fibration and base changes. All are in §3. So item 1 there is settled, given the rule. Item 2 (disks, homs) is `cells-of-structures.md` §5.4: its entries have source X, so the new clause applies to it.
 
 | Freed by | Rows |
 |---|---|

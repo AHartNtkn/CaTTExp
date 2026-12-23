@@ -82,10 +82,34 @@ That derivation uses only (lift) at arrows, last structures, (cells), (img), (eq
 
 If the reading fails, keep the sign. Then the symmetry form holds by E1–E4.
 
+## E6. Descent as one rule, with the pullback
+
+*Added 2026-12-23 at the coordinator's request, for the sheet's present §7: (effective) for cocartesian families only, at ≡ and →, with G_→(h) := ((A ⊗ I) ×_A E₀) ⊔_{E₀} E₁ glued at the end 1 (`descent-is-effectivity.md` §7), and two clauses at both types (`descent-one-rule.md` §2, read in `reviews/descent-one-rule-s2-check-2026-12-23.md`).*
+
+**The D-image is (effective)⁻ with P⁻, exactly.**
+- *At →.* D keeps limits, colimits and the order of ⊗. It exchanges the ends of I, and it sends Fib⁺ to Fib⁻ (E2). So
+  ```
+  D G_→(h)  =  ((DA ⊗ I) ×_{DA} DE₀) ⊔_{DE₀} DE₁,   glued at the end 0 along Dh : DE₀ → DE₁
+  ```
+  Put E₁′ := DE₀, E₀′ := DE₁ and t := Dh : E₁′ → E₀′. Then this is P⁻(t) := ((A′ ⊗ I) ×_{A′} E₁′) ⊔_{E₁′} E₀′, glued at the end 0, of `descent-is-effectivity.md` Proposition 2. The image of the type, a Fib⁻ structure with Inv of the maps from E₀′ and E₁′ into the ends, is the type of Corollary 8 there with P⁻(t). The match is on the nose, as it was for L (E3), and Corollary 8 is stated with P⁻ first.
+- *At ≡.* The pseudo pushout goes to the pseudo pushout of DB ← DA → DC, with Inv(Dh), and Fib⁺ to Fib⁻. That is Corollary 8 at ≡.
+- *The clause on lifts,* if it were kept, goes to its cartesian form (E2). It is not kept, since it is derived. Its derivation dualises too: Proposition 2 holds for both variances, and the proof of `descent-one-rule.md` §2 uses only Proposition 2, the pushout and the two clauses.
+
+**So E5 applies, with a shorter replacement.**
+- The sign has left (sheet §7), so self-duality is admissibility, not a symmetry of the rules.
+- Each image of an (effective)⁺ instance is replaced by one instance of the derived (effective⁻) (sheet §11; `descent-is-effectivity.md` §5, Corollary 8, checked in `reviews/descent-is-effectivity-check-2026-12-23.md` §5). Before, the replacement was the whole of `second-variance-from-the-first.md`.
+- §5's construction uses (effective)⁺, (DESC-maps)⁺, last structures and (lift) at an arrow. Their D-images are derivable in K⁺: (effective)⁺ by the same replacement, the others because they are self-dual (E1, E4). The replacement is applied once per instance, so there is no circularity.
+- *Types.* The conclusions are a fibration structure and Inv entries, which are properties. So the derived term and the image have the same type, not just equivalent ones.
+
+**What changes from E5.**
+- Point 2 of E5 (an unread note) is gone. The replacement rests on §5, which is checked, and on Proposition 2, which uses no descent.
+- Point 1 stays in a smaller form. The Rocq translation of derivations needs (effective⁻) as a lemma, not the classifier of the second-variance note.
+- The sheet's sentence (§7, *Why one variance*) already says this: "It sends a derivation to a derivation, with the image of (effective) replaced by the derived term. So self-duality is admissible, and no rule states it." ✓ S.3 should cite Corollary 8 as that derived term.
+
 ## Open
 
 | Item | Owner |
 |---|---|
 | A reading of `second-variance-from-the-first.md` (its §7) | its author, "Check the strict inner interchange proof", to arrange; this review does not read it |
-| S.3 and the sheet: E1–E4 (rule by rule), and the admissibility wording of E5 if the sign goes | "Make the kernel uniform in CaTT style" |
+| S.3 and the sheet: E1–E4 (rule by rule), and the admissibility wording of E5 if the sign goes. Since E6 the sheet has the wording; S.3 should cite Corollary 8 of `descent-is-effectivity.md` as the derived term | "Make the kernel uniform in CaTT style" |
 | Rocq: E1–E4 on today's rules; if the sign goes, the second-variance theorem as the lemma for the D⁺ case | "Verify the repaired inner interchange proof" (as asked), with "Move the formalization to Rocq" |

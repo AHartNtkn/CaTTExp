@@ -125,7 +125,7 @@ They are read in stages: `inv` and `ps`; `cocart` and `cart` without (CF-wh); `d
 At `cocart` and `cart`, (S-intro) counts (CF-wh) as a parameter-free mark clause, with evidence for `dist-pres`.
 - *Certificates.* A certificate is a finite set of templates. A template has a generic context Θ with its marks, a conclusion "s carries Q" for a term s over Θ, and a recipe. The recipe gives a term over Θ for each cell that Q asks for, complete evidence for each `inv` or `ps`, a member for each fibration mark, and for each clause "∀ δ : Π, …" the same over Θ extended by δ, with δ's marks as hypotheses. No clause is left unfilled.
 - *Members.* A member has as its conclusion the mark that the clause asks for, at the cell that the clause names, as written. A member is `plain e`, with e complete evidence; or `inst j σ`, an instance of template j with complete evidence in σ; or a member moved along a displayed limit comparison that has complete evidence.
-- *Complete* evidence, and every term, contains no instance of a template of the same certificate, so no projection, (S-∀) or former is applied to one. Instances of templates of an earlier stage count as finished in later stages. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
+- Evidence, and every term, is *complete at stage n* if it contains no instance of a template of stage n or later of the same certificate, so no projection, (S-∀) or former is applied to one. Stages are certified in order, each stage's block finished before the next, so finished instances of an earlier stage may occur in later stages. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
 - *Projections.* πᵢ(t; e) is a new term only at *neutral* evidence, such as that of a marked variable. At (S-intro) and at an instance of a certificate it is defined as the cell that e supplies. At ind evidence it is ind at the clause, with base πᵢ(d) (below), and likewise for inst. At a rule that concludes `cocart` or `cart` it is the output of that rule.
 
 **Cylinder induction.** A term or a mark that is given at a can be moved along any invertible cell a → b.
@@ -340,12 +340,7 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
 (SLOT-coh)   coh over a planar pasting context, at a cell type s ⇒ t of dimension ≥ 2, with the side condition of §2 decided in the free planar multicategory on the context
 ```
 A planar pasting context has objects, single-output multimaps, and cells of one of two kinds: `inv` cells in any slot, where the cells over the multimaps of one hom form a pasting context, which is collapsed to one node; directed cells in last slots of the last tree, in a linear context. Its objects and multimaps are unmarked. With `inv` cells, the condition asks for equal forests after collapsing, with every class and every object on both sides. The type is built only from variables, list objects, slot actions, `coh`, (SLOT-coh) and, over `inv` cells, destructors. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
-```
-(SLOT-coh⊗)   coh over Π ⊗ J at a cell type s ⇒ t of dimension ≥ 2, for Π a planar pasting context and J a shape with a derivation in 𝒮, which the rule checks
-```
-𝒮 is generated from pt and [1] by gluing along one object, filling a path with a new arrow and an `inv` 2-cell, and Leibniz (Gray) products, which have a generator for every pair of generators. Every J in 𝒮 realizes to a poset. Π ⊗ J is built entry by entry. Its generators (c, j) are `inv` once j is not an object and c is not one, directed when c is directed and j is an object, and the legs are unmarked. The side condition: J's derivation in 𝒮 is checked; Π alone passes a base test (bare, directed spine, `inv` cells, or `inv` node cells with directed spine cells); the type's heads are allowed, (SLOT-coh⊗) heads over sub-tensors included; the two top faces of the type's projection to Π have equal images in Π's strict device; and Π is the least subcontext containing the variables of that projection.
-
-*S96 (2026-12-23):* (SLOT-coh⊗) is used only by the canonicity proof, for the (HR) cells of the span translation. At J = pt it is (SLOT-coh). It is **removable once Claim H holds** (`notes/hr-without-a-rule.md` §3): then the translation builds (HR) as a meta-operation from base heads, as the smallest case already does by hand.
+(SLOT-coh⊗), the tensored form over Π ⊗ J, is **not a kernel rule** (removed 2026-12-23, S96). The span translation builds every (HR) cell it needs from (SLOT-coh), (CYL-ind) with comp, and `coh` (`notes/hr-without-a-rule.md`, checked).
 
 **Marks on canonical comparisons.**
 ```
@@ -404,7 +399,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: multimaps, planar substitution | yes | yes |
 | §8: (SLOT-coh) | at dimension 2, without cells in the context | no |
 | §8: gap marks | only as declared marks; no rule concludes one | no |
-| §8: (SLOT-coh⊗), (A1), (C1′), (a′) | no | no |
+| §8: (A1), (C1′), (a′) | no | no |
 | §9: `trunc n` | no | accepted from its own decision procedure, without a term |
 
 The native checker also accepts formers and cells that are not in the kernel: sub-objects on invertible cells (SUB), and separate inverses and η for some comparison cells.
@@ -531,4 +526,4 @@ Initial models and objects with truncated homs. Each derivation builds the fille
 
 ### An extension that is not adopted
 
-(SLOT-coh) could admit a third kind of cell, `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form), also accepted as a base test of (SLOT-coh⊗). It is sound at argument level by Claim D, the planar-operad Squier theorem, which is proved and checked (spec §8.1; `notes/slot-coherence.md` §§2.6, 2.8).
+(SLOT-coh) could admit a third kind of cell, `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form). It is sound at argument level by Claim D, the planar-operad Squier theorem, which is proved and checked (spec §8.1; `notes/slot-coherence.md` §§2.6, 2.8).

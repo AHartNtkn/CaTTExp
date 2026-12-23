@@ -573,7 +573,7 @@ So the only places are opaque definitions and neutral eliminations of user schem
 **Erased boundaries (2026-12-22, from the answer to the revised r7) [counterexample checked correct at argument level, `reviews/semistrict-surface-heads-r7-revised-analysis-check-2026-12-22.md`].**
 
 *The fact.* The researchers' answer is filed as `conjectures/answered/semistrict-surface-heads-r7-revised-analysis-2026-12-22.md`. It refutes Q1 again in dimension 1, for ≈ and for ≈_{AU}, using only the right unit law at one arrow. No two distinct rigid applications are identified. The construction:
-- A rigid application O[⊤, F_a, j, j, 1_j; b] depends on a 2-cell a only through the body of F_a = Full(⊤; y. a H).
+- A rigid application O[⊤, F_a, j, j, 1_j; b] depends on a 2-cell a only through the body of F_a = Full(⊤; y. a H). *(Since ledger S93 FULL-form requires y to occur in the body. The construction needs the body to be y ; a for a between points; whether the counterexample survives is for "Settle what the surface may identify".)*
 - A FULL body's type is inferred, not written, so the a in that body carries no record of its faces.
 - A universal clause with telescope Π = (i, k, u : i → k, a : (u ⇒ u)^H) is instantiated at a₀ : f ; 1_y ⇒ f, which has type u ⇒ u only by conversion.
 - Its result Z(a₀, e₀) no longer mentions u. So the result is a T-type, and its rigid arguments match literally, although the substitution that produced it is illegal in T.

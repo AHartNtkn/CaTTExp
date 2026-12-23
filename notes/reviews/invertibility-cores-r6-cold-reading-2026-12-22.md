@@ -1,6 +1,6 @@
 # Cold reading of the revised round-six cores prompt
 
-*2026-12-22, thread "Rewrite the kernel summary sheet", at the coordinator's request. The object is `conjectures/outbox/invertibility-cores-exactness-r6.md` as of PR 2071, by "Get the groupoid core by comprehension". By hand. I compared the known results with their checks and did not reprove them.*
+*2026-12-22, thread "Rewrite the kernel summary sheet", at the coordinator's request. The object is `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md` as of PR 2071, by "Get the groupoid core by comprehension". By hand. I compared the known results with their checks and did not reprove them.*
 
 **Verdict: ready to send, with the edits below.** The lead question is general and well posed: every cut d ≥ 2, then the general form for every graded sequence, then the k-cores. The prompt is self-contained. The known results are stated at the strength of their checks.
 

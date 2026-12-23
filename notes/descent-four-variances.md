@@ -89,7 +89,7 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 | Decide whether descent, and with it the source X.N and (ext), are stated for both w | "Make the kernel uniform in CaTT style" |
 | A derivation of (effective) at w = ▷ from the kernel, or a separating model (§4) | this thread, still open. No route is known |
 | A reading of §7 (V-3, V-5) | **done**, `reviews/mirror-cells-img-check-2026-12-23.md`. M-1 and M-2 repaired in V-3a (Lemma R) |
-| A reading of Lemma R | this thread asks the coordinator for a reader |
+| A reading of Lemma R | **read**, `reviews/lemma-r-mirror-disks-check-2026-12-23.md`: open at Lemma G (Hom^◁ of Hom^▷ is Hom^▷ of Hom^◁, ends exchanged), used in the construction and in κ. Routes (a) derive Lemma G for disks, (b) a Cell without a side. Owner: this thread |
 | The mirror of the coherence rule | **done**, `reviews/coherence-rule-mirror-check-2026-12-23.md` (read) |
 
 ## 6. After the reading: the source X.N, and the separating model again

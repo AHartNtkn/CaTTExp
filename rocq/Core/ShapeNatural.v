@@ -143,7 +143,7 @@ Lemma outer_dgen k j : outer_tm (dgen st mm k j). Proof. apply outer_st. Qed.
 
 (* Coherences *)
 Lemma outer_coh D A s : outer_sub s -> outer_tm (coh_ cell D A s).
-Proof. intros h. unfold coh_, coherence. destruct (contract _ _ D) as [[[G k] l]|]; cbn; [split; [left; reflexivity|]|]; exact h. Qed.
+Proof. intros h. unfold coh_, coherence. destruct (option_map _ (contract _ _ D)) as [[[G k] l]|]; cbn; [split; [left; reflexivity|]|]; exact h. Qed.
 Lemma outer_restr a c k f e : outer_tm f -> outer_tm (restr st mm cell a c k f e).
 Proof.
   intros hf. apply outer_coh, outer_sl. unfold outer_objs, gens_at.

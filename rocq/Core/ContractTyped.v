@@ -9,7 +9,7 @@
    dependency. In place of an order there is a rank on the variables, which goes
    up from the variables of a type to the variable that has it. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractDeep Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.InductionEvery.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractDeep Core.Variables Core.ContractRun Core.ContractSteps Core.ContractArrange Core.ContractInduction Core.InductionEvery.
 Import ListNotations.
 
 Section Moved.
@@ -92,12 +92,6 @@ Local Notation eliminates := (eliminates cell D).
 Local Notation step_ := (step refl_ n).
 Implicit Types (s : Sub K) (x y z c : nat).
 Definition now_ s : Ctx K := context (map (fun x => subst_ty (entry D x) s) (seq 0 n)).
-Lemma context_lookup (As : list (Ty K)) x : lookup (context As) x = nth_error As x.
-Proof.
-  induction As as [|A As IH] using rev_ind; [now destruct x|]. rewrite context_snoc. cbn [lookup]. rewrite context_len. destruct (Nat.eqb_spec x (length As)) as [->|ne].
-  - rewrite nth_error_app2 by lia. now rewrite Nat.sub_diag.
-  - rewrite IH. destruct (Nat.lt_ge_cases x (length As)); [now rewrite nth_error_app1|]. rewrite !(proj2 (nth_error_None _ _)); [reflexivity|rewrite length_app; cbn; lia|lia].
-Qed.
 Lemma now_at s x : x < n -> lookup (now_ s) x = Some (subst_ty (entry D x) s).
 Proof. intros lx. unfold now_. rewrite context_lookup, nth_error_map, nth_error_seq. destruct (Nat.ltb_spec x n); [reflexivity|lia]. Qed.
 Lemma now_some s x A : lookup (now_ s) x = Some A -> x < n /\ A = subst_ty (entry D x) s.

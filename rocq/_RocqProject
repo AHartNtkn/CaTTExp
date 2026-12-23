@@ -162,6 +162,7 @@ Core/Variables.v
 Core/ContractRun.v
 Core/ContractDeep.v
 Core/ContractSteps.v
+Core/ContractArrange.v
 Core/ContractInduction.v
 Core/ContractInverse.v
 Core/ContractNatural.v

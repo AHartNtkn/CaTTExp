@@ -133,7 +133,7 @@ Lemma glued_starts m k p n : ok_ctx K T (glued_from m k p n) -> ok_ctx K T (disk
 Proof. induction n as [|n IH]; cbn [glued_from]; intros w; [exact w|]. inversion w as [|? ? w1 _]; subst. inversion w1; subst. auto. Qed.
 Lemma composite_at m k p q s : composite rule m k p q s = subst_tm (composite rule m k p q (ids (sub_len s))) s.
 Proof.
-  unfold composite, head, coh_, coherence. destruct (m <=? Nat.max p q); [destruct (contract _ _ _) as [[[G0 k0] l]|]|]; cbn [subst_tm]; now rewrite compose_ids.
+  unfold composite, head, coh_, coherence. destruct (m <=? Nat.max p q); [destruct (option_map _ (contract _ _ _)) as [[[G0 k0] l]|]|]; cbn [subst_tm]; now rewrite compose_ids.
 Qed.
 Theorem sf_composite m k p q G s : 0 < m -> k < p -> k < q -> p = S k \/ q = S k -> sf_sub G s (glued m k p q) ->
   sf_tm G (composite rule m k p q s) (subst_ty (glued_type rule m k p q) s).

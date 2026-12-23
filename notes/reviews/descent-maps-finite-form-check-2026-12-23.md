@@ -34,3 +34,14 @@
 
 - The reader's note about the terms ι_B*, tr_i and c is right: the sheet has to name the place where they are written out, since an operation's type must be a definite term.
 - "Sound, by straightening" holds in Cat_ω at every W, naturally in W, provided D1-a is applied.
+
+## 5. Addendum: P as all maps over A
+
+*The refinement from "Settle the kernel mark judgment", relayed by the coordinator: P := Map_A(j*E_B, k*E′_C), all maps over A, and likewise the σ of (DESC-lax, maps) lives in all maps over S.*
+
+**Right, and needed for (DESC-lax).**
+- *(DESC-lax, maps).* tr_i(F) : i₀*F → i₁*F is the arbitrary map h of the gluing, so h₁ ∘ tr_i(F) and tr_i(F′) ∘ h₀ are maps over S that need not preserve transport. So σ has to be an ≡ in Map_S(i₀*F, i₁*F′) = ∀(m : (W, i₀*E ▸ i₁*E′), s : over S). In Fib(–, –) it would not be well typed. With all maps it is.
+- *(DESC-po, maps).* Over the ≡ the pullback is the same either way. Fib(G, G′) → Map_A(G, G′) is monic, because Inv(c_m) is a property (D1-b). Both legs into P land in Fib, being restrictions of preserving maps along an invertible c_F. A pullback over a monic sub-object equals the pullback over the larger object. So taking P = Map_A changes nothing, and it makes the two rows uniform.
+- *Existence.* Map_A(–, –) is the slice hom, the cone without the Inv entry, so it is a limit as well. D1-a applies to it in the same way (parameter on the left).
+
+Verdict unchanged: right, with D1-a and D1-b.

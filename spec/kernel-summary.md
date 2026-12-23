@@ -76,7 +76,7 @@ Inv(t) := (c : a ≡ b, d : |c| ≡ t)             for t : a → b, with d over 
 - (coh′) is the only coherence rule. For Δ = Θ, A = A₀, with nothing listed and ρ the identity, its term is written coh_{Θ, A₀}[σ] : A₀[σ], and this case is called (coh). If Θ has no cells of type ≡, it is the rule of §2. The coherences in a pattern are of this case. The general case is for types A that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
 - **In SC,** a term of type ≡ and its arrow |c| have the value of an identity in 𝔉(Θ₀). A coherence over a context with cells of type ≡ has the value of its contraction.
 - **(eqv)** a and b are objects, arrows, or parallel multimaps, with t in any gap. l and r have type ≡.
-- Outside the case (coh), (coh′) does not occur inside a pattern. In a signature (§6) it does not mention a sort.
+- Outside the case (coh), (coh′) does not occur inside a pattern. In a signature (§6) it may occur, and may mention a sort: the cell that moves it along a morphism is a case of (nat).
 - No rule concludes a ≡ b from infinitely many cells.
 
 Induction along c : a ≡ b, inverses, composites, and closure of invertibility under every operation are derived (§11).
@@ -95,7 +95,7 @@ Induction along c : a ≡ b, inverses, composites, and closure of invertibility 
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: the two directions of (full) (§6), the descent operation (DESC) with its levels, and its image (DESC)ᶜᵒ for cartesian fibrations (§7), the inverse data of (A1) and of (C1′) (§8), and the opaque definitions below.
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: (img) and (cells) (§6), the descent operations (DESC) and (DESC-maps), and their images for cartesian fibrations (§7), the inverse data of (A1) and of (C1′) (§8), and the opaque definitions below.
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
@@ -117,7 +117,7 @@ F ::= K | X | μΔ′ | ∀Δ′                        K an object over Γ,  X 
                                                Δ′ first, with the carriers of Δ in its sources only and its base over Γ
                                                Δ′ last, with the carriers of Δ in its targets only
 ```
-"In its sources only" speaks of the types of the entries of Δ′. The terms u and v, and those inside Δ′, are any terms. There is no entry S ≡ T between objects. ⊤, limits, homs at points and the cotensors A\F, F/A, A\ᵐF by an object A over Γ are cases of ∀Δ′. Tensors, products with K, coproducts and pushouts are cases of μΔ′. An expression is **`lim`** if μΔ′ is not used in it.
+"In its sources only" speaks of the types of the entries of Δ′. The terms u and v, and those inside Δ′, are any terms. There is no entry S ≡ T between objects. ⊤, limits, homs at points and the cotensors A\F, F/A, A\ᵐF by an object A over Γ are cases of ∀Δ′. Tensors, products with K, coproducts and pushouts are cases of μΔ′. An expression is **`lim`** if no carrier of Δ occurs in it inside a μΔ′.
 
 A **linear** expression is S = μ(Y; Δ′), where every entry of Δ′ has the target Y, in one of two forms. X itself is one.
 - *An operation* whose source is built from exactly one occurrence of X or Y by A ⊗ –, – ⊗ A, A × –, and N ×_P – over an object P, with A, N, P over Γ and N → P a fibration, of either variance (§7). For N ×_P –, the source displays the fibration data of N → P, and X is an object over P by an earlier entry X → P of Δ. When the factor is Y, Y is over P. Every map to a groupoid is a fibration.
@@ -133,11 +133,11 @@ When Δ′ has only the operation that makes S one of X, (A, X, B), A × X, N ×
 A **structure** of Δ on A, also called a **model**, is a substitution σ : Δ[A/X].
 
 A **morphism** h : σ → τ has a map h_X for each carrier, a cell h_d : σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d for each operation, and for each cell r : u → v or u ≡ v a cell of type ≡ between mv(σ_r ▹ T(h); h_u, h_v) and S(h) ◃ τ_r. Three things are used here.
-- *T(h)* is the action of T on h: h_X at a carrier, 1 at an object over Γ, and at μΔ′ or ∀Δ′ the lift [–] of the structure of Δ′ moved along h. At a cotensor this is composition with F(h), and at a limit it is given by the legs e_i ; T_i(h).
+- *T(h)* is the action of T on h: h_X at a carrier, and at μΔ′ or ∀Δ′ the lift [–] of the structure of Δ′ moved along h. At an object over Γ it is absent, and nothing is composed there. At a cotensor this is composition with F(h), and at a limit it is given by the legs e_i ; T_i(h).
 - *mv(m; k_a, k_b)* : a′ → b′ is m : a → b moved along k_a : a ≡ a′ and k_b : b ≡ b′. It is one coherence over the variables (a, a′, b, b′, k_a, k_b, m), which contracts along k_a and k_b, and in higher dimensions also along the cells at all lower ends. The same for m : a ≡ b.
-- *h_u* : u[σ] ; T(h) ≡ S(h) ; u[τ] moves a term u over the earlier entries. It is h_d at an entry d, and an identity at a term over Γ. At a composite or a coherence it is the pasting of the cells of the arguments. In every other case it is nat_u(h), below.
+- *h_u* : u[σ] ; T(h) ≡ S(h) ; u[τ] moves a term u over the earlier entries. It is h_d at an entry d, and an identity at a term over Γ. At a composite or a coherence whose object arguments are all covariant expressions, it is the composite of the cells of the arguments, put in one after the other, each by one coherence that contracts along it. In every other case it is nat_u(h), below.
 
-For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms are over t. "X over B" means that the carrier of t at X is B. When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and is left out, and X is called unbased. *Without t the rule would be false:* (X, z : ⊤ → X, p : X → A) has no first structure if A has two points, since a morphism preserves p(z).
+For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms are over t. The entries of ! count as entries of Δ, so υ has them too, and a term over Δ may use them. "X over B" means that the carrier of t at X is B. Its map p : X → B may be used in the types of entries. At t itself p is 1. When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and is left out, and X is called unbased. *Without t the rule would be false:* (X, z : ⊤ → X, p : X → A) has no first structure if A has two points, since a morphism preserves p(z).
 
 ### The rule
 
@@ -147,9 +147,9 @@ For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms ar
 (unit)                                         ⟹  [υ] ≡ 1_υ
 (nat)      Δ any signature,   Γ, Δ ⊢ c : (S₁, …, Sₙ ▸ T),   h : σ → τ
                                                ⟹  nat_c(h) : c[σ] ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; c[τ]
-(nat-β)    the same c,   σ : Δ[A]              ⟹  nat_c(1_σ) ≡ the coherence cell   c[σ] ; T(1) ≡ S(1) ; c[σ]
+(nat-β)    the same c,   σ : Δ[A]              ⟹  nat_c(1_σ) ≡ the unit cell   c[σ] ; T(1) ≡ S(1) ; c[σ]
 ```
-A conclusion that is a structure or a morphism stands for one term for each carrier and each entry. Everything is stable under substitution in Γ. In (nat), S and T are covariant expressions, and c is any term whose context is exactly Γ, Δ.
+A conclusion that is a structure or a morphism stands for one term for each carrier and each entry. Everything is stable under substitution in Γ. In (nat), S and T are covariant expressions, and c is any term whose context is exactly Γ, Δ. The unit cell in (nat-β) is made from cells T(1) ≡ 1 and S(1) ≡ 1. They are found by recursion on the expression. At a carrier the map is 1. At μΔ′ and ∀Δ′ the structure moved along 1 is joined to the structure itself, by the same cells for the smaller expressions in Δ′ and by (nat-β) for the terms in it, and then (unit) for Δ′ applies.
 
 **Notation.** The first structure is μΔ, with υ written η and [σ] written rec_σ. It is the **initial model**. The last structure is ∀Δ. If all targets of Δ are over Γ, Δ is called a **cone**. Its carrier is written W and is called the apex, ∀Δ is its **limit**, υ is written π and [c] is written Λc. The carrier W of a structure of a cone may also be a list of objects, and Λc is then a multimap out of the list. For f : V → W, c ∘ f is the cone c with f put before it. A last structure with the carrier in a target is a **coinductive object**. A cell written ≅ is of type ≡.
 
@@ -193,15 +193,16 @@ Core(Y) := ∀(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
 
 ### The full image (ch. 6 §6.8)
 
-The full sub-object is an initial model, and one rule (full), two operation symbols (§5), says what its objects are.
+The full sub-object is an initial model. (img) says what its objects are, and (cells) says when a map is an equivalence. Both are operation symbols (§5).
 ```
 Img(g) := μ( X over L;  j : G → X over g;  d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d′ ∘ c ≡ 1 )
-          for g : G → L, G grpd_1;   c is the comparison, so Img(g) → L is fully faithful
-(full)    L, X : ⋆,  p : X → L with Inv(c_p),  G : ⋆ with s_G, ε_G (its grpd_1 datum),  g : G → L with Inv(G → G ×_{Core L} G),
-          k : G → Core(X) with Core(p) ∘ k ≡ ⟨g⟩;   h : Img(g) → X its map by initiality      ⟹   Inv(k) ⟺ Inv(h)
-          instances: (img) Inv(G → Core(Img g)), at X := Img(g);   (gen) Inv(Img(ι_B) → B), at X := L := B, G := Core(B)
+          for g : G → L;   c is the comparison, so Img(g) → L is fully faithful
+D        := μ(X;  p : X → ℕ;  a : ⊤ → X;  s, t : ℕ → X;  c : p ; s → p ; t),   base (ℕ; 1; 0; suc, suc; 1)          all disks, over ℕ
+[D, X]   := ∀(q : W → ℕ,  e : D ×_ℕ W → X),       Cell(X) := Core([D, X])                                        the cells of X of all dimensions
+(img)     L, G : ⋆,  g₀ : G → Core(L),  i : Inv(G → G ×_{Core L} G)                                    ⟹   Inv(G → Core(Img(ι ∘ g₀)))
+(cells)   X, Y : ⋆,  f : X → Y,  i : Inv(Cell(f))                                                      ⟹   Inv(f)
 ```
-By initiality Img is left adjoint to Core, between monic families of objects and fully faithful maps. (full) says that they are inverse equivalences: (img), its direction ⇐, is the unit and (gen), its direction ⇒, the counit, and the two give (full) back. Whether (img) follows from (gen) and the rest is open (`notes/reviews/img-derivability-2026-12-23.md`). A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
+The premise i says that g₀ is monic, and it makes G a groupoid, which the map G → Core(Img(ι ∘ g₀)) needs (ch. 6 §6.8). In words: a full image has no objects besides the given ones, and a map is an equivalence if it is one on cells of every dimension. *Derived:* (gen), Inv(Img(ι_B) → B), from (cells). (full), for X → L fully faithful and G monic, a map k : G → Core(X) over Core(L) is invertible iff h : Img(g) → X is. So Img and Core are inverse equivalences between monic families of objects and fully faithful maps. A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
 
 Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s ≡ ι gives Inv(f), from (gen); (FULL-uni), maps into Img(g) from maps whose restriction to the core factors through G, from (E′); (FULL-lift), from d; (FULL-pr) over Core(W), from (CORE-uni) and (img); (INV-pt) over the core, a pseudo cell α with α ∘ ι_W invertible is invertible, from (E′). Wanted results: for (img), an object of a full sub-object has the property (an arrow mapped into Inv(Y) gets inverse data over the core); for (gen), (FULL-uni) and (CORE-uni) for a general W.
 
@@ -211,9 +212,9 @@ Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s �
 ```
 E : ⋆,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,  a : α ∘ η ≡ 1_E,  t : p ▹ a ≡ (o ▹ η) · β,  i : Inv(α · ρ)
 ```
-with β : cod ∘ η ≡ p the cell of the cotensor. Fib(X) is a property of (E, p): any two elements are joined. A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and an element of Inv of the canonical comparison α′ ∘ T_b h ⇒ h ∘ α. A k-cell between maps of fibrations is a map of fibrations into the vertical cotensor X′ ×_{[⟦Dᵏ⟧, X′]} [⟦Dᵏ⟧, E′]. Nothing in this paragraph is a rule. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from it (§11, "Transport and fibrations"; `notes/descent-from-algebras.md` §2).
+with β : cod ∘ η ≡ p the cell of the cotensor. Fib(X) is a property of (E, p): any two elements are joined. A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and an element of Inv of the canonical comparison α′ ∘ T_b h ⇒ h ∘ α. Nothing in this paragraph is a rule. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from it (§11, "Transport and fibrations"; `notes/descent-from-algebras.md` §2).
 
-**Descent: two operation symbols** (§5), (DESC), which glues fibrations, and (DESC-maps), which compares their map objects, each read at the type of its gluing cell. It is not the universal property of a former. It is an assumption, and it gives ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`). Its arity is a fixed finite context. For T one of → and ≡, S_T := B ⊔^T_A C is the colimit (§6) that glues B and C along one cell c : ι_B ∘ j ⇒ ι_C ∘ k of type T between maps A → S_T: the pseudo pushout at T = ≡ and the lax pushout at T = →. The Gray cylinder S ⊗ ⟦D¹⟧ is the lax pushout of S = S = S.
+**Descent: two operation symbols** (§5), (DESC), which glues fibrations, and (DESC-maps), which compares their map objects, each read at the type of its gluing cell. Neither is the universal property of a former. They are assumptions, and they give ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`). Their arities are fixed finite contexts. For T one of → and ≡, S_T := B ⊔^T_A C is the colimit (§6) that glues B and C along one cell c : ι_B ∘ j ⇒ ι_C ∘ k of type T between maps A → S_T: the pseudo pushout at T = ≡ and the lax pushout at T = →. The Gray cylinder S ⊗ ⟦D¹⟧ is the lax pushout of S = S = S.
 ```
 (DESC)   arity:  T ∈ {→, ≡},  A, B, C : ⋆,  j : A → B,  k : A → C,  F_B : Fib(B),  F_C : Fib(C),
                  e : j*E_B → k*E_C,  s_e : k*p_C ∘ e ≡ j*p_B,        (e any map over A)
@@ -239,7 +240,7 @@ with β : cod ∘ η ≡ p the cell of the cotensor. Fib(X) is a property of (E,
 - **Cartesian fibrations.** The duality that reverses cells of every dimension keeps the order of the factors of ⊗. Its images (DESC)ᶜᵒ and (DESC-maps)ᶜᵒ, for cartesian fibrations with T E := X ↓ p, are assumed too; the duality keeps the parameter W on the left. (COLL′) uses it (H6). Soundness carries over by the duality.
 - **Orientation.** At T = → and A = B = C = S, e gives the cells F_C(s) ∘ e_x ⇒ e_y ∘ F_B(s). These are the kernel's lax naturality cells (§2), so the lax pushout is S ⊗ ⟦D¹⟧ with S on the left. The cylinder and the comma use the same – ⊗ I, which is checked on a square in the H review, §1.
 - **Not stated.** (coll) is a lemma (`notes/reviews/coll-vs-desc-cyl-2026-12-23.md`). Universality is a lemma (`notes/universality-new-kernel.md` §§3, 5). Over a finite index with any marking, the total object of a glued family is the lax colimit of the pieces with the mixed cells N inverted, (U-lax); at full marking N is empty and it is the colimit of the pieces, (U). At partial marking the plain lax colimit is not the total object: over one arrow it is F₀ ⊗ I where the total has F₀ × I. The statement is checked (`notes/reviews/u-lax-check-2026-12-23.md`); its inputs (C2) (§2 there) and the collage lemma (§5.1 there) wait on a reading. Truncated families (DESC-tr) are open (ledger S108).
-- **Status.** Argument level, reviewed twice (`notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`, `…-second-check-2026-12-23.md`). The comparison cells are being matched to the canonicity proof by "Build comparison cells for closed binders". Soundness in Cat_ω is by straightening (Gepner–Heine arXiv:2608.02592; Loubaton arXiv:2406.05425 Cor. 4.1.4.3), with Fun(–, Cat_ω) sending the colimit to the matching limit, lax at T = →.
+- **Status.** Argument level, reviewed twice (`notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`, `…-second-check-2026-12-23.md`). Canonicity for (DESC-maps): `notes/canonicity-new-kernel-assembled.md` §15, argued and unread. Soundness in Cat_ω is by straightening (Gepner–Heine arXiv:2608.02592; Loubaton arXiv:2406.05425 Cor. 4.1.4.3), with Fun(–, Cat_ω) sending the colimit to the matching limit, lax at T = →.
 
 ## 8. Multimaps and the closed structure (ch. 8)
 
@@ -293,7 +294,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §6: signatures as contexts with entries of type ≡ | no: labels, and cones computed from an index with filler tables | no: labels, diagrams of dimension ≤ 2, with its own fillers |
 | §6: coinductive objects | no | no |
 | §6: Core as a limit over the source \|W\| | no | no |
-| §6: Img, (full) | Img as an initial model; (full) no | no: the checker still has the former FULL |
+| §6: Img, (img), (cells) | Img as an initial model; (img), (cells) no | no: the checker still has the former FULL |
 | §8: multimaps, composition over two-vertex trees | yes | yes |
 | §8: coherences over planar trees | at dimension 2, with cells of type ≡ contracted, without directed cells or the input word | no |
 | §8: (A1), (C1′) | no | no |
@@ -362,15 +363,23 @@ Derived as terms from the entries of Fib(X), limits and (coh), at argument level
 ```
 Composites of fibrations (§2.4 there) are a sketch at one step, and are not listed.
 
+### Derived again with descent (read)
+
+Proved from (DESC), (DESC-maps), the telescope of §7 and INIT, at argument level, and read (`notes/reviews/lost-results-triage-check-first-half-2026-12-23.md`, `notes/reviews/lost-results-triage-check-2026-12-23.md`; the table is `notes/lost-results-triage.md` §2).
+- **Transport:** (tr-comp), (tr-ps), (tr-nat) in the base and along a change of base object, (tr-map) for maps and k-cells, tr on cells between cells, at both variances (`notes/lost-results-triage.md` §5).
+- **Homs of a suspension:** the transpose Y → Hom_{ΣY}(s, t) of the generating cell is invertible (`notes/descent-and-what-it-gives.md` §4.4). ΩS¹ ≃ ℤ (§4.1 there).
+- **Coproducts:** disjoint, and stable under pullback along any X → A ⊔ B, (U-⊔) (§§4.6, 4.11 there).
+- **Universality** when every index cell is labelled, in every dimension (§5 there; `notes/universality-new-kernel.md` §1). With unlabelled cells the comparison is a localisation, (U-lax), whose inputs (C2) and the collage lemma wait on a reading.
+- **h-levels:** (T-init) for initial models with operations K × ∏ⱼ [Aⱼ, X], K a `trunc n` groupoid, and for ℤ (§4.7 there); (O-pd) (§4.5 there); (O-init-g) and (O-colim) at k = 1 (`notes/lost-results-still-wanted.md` §1); (T-hom-pt) over the core (`notes/wanted-rows-derivations.md` §4); (EQ-pt) and (INV-pt) over the core (`notes/wanted-results.md` §2).
+- **Families:** (DESC-tr), Theorem 4 of `notes/wanted-rows-second-batch.md` §5.1.
+- **Gaps:** Lemma A1 at every position and the source clause with the groupoid on the right (`notes/groupoid-on-the-right.md`).
+
 ### Not derived (open, ledger S108)
 
-No rule or derivation may use these. Each wanted one is an open question in `notes/open-issues.md` (S108); `notes/lost-results-triage.md` sorts each lost entry as derived again, wanted and open, or not wanted.
-- **Tests at points:** (GLB), cells tested at points and arrows; (EQ-pt), equivalences tested at points; (INV-pt); Lemma GM; Theorem C (components at points). Over the core, (EQ-pt) is (E′), and (INV-pt) follows from it (§6, the full image). No wanted result needs the forms at a generic point ⊤ → W.
-- **Homs of a suspension.**
-- **Gaps:** the target clause, use_k at every gap for k ≥ 2.
-- **Transport and fibrations:** Lemmas D⁺, D⁻; (LOC-fib) and pushouts of fibrations. (Transport, (tr-cc), base change and DJ_L are derived again, above.)
-- **Descent:** descent for all maps, (DESC-tr), universal coproducts (U-⊔).
-- **h-levels:** (T-init), (T-hom-pt), (O-pd), (O-colim), (O-init-g).
+No rule or derivation may use these. Each wanted one is an open question in `notes/open-issues.md` (S108).
+- **Wanted, with proofs written and unread** (`notes/lost-results-still-wanted.md`): (O-colim) and (O-init-g) above k = 1; (LOC-fib) and pushouts of fibrations, computed fibre by fibre.
+- **Not wanted:** tests at a generic point ⊤ → W ((GLB), (EQ-pt), (INV-pt), Lemma GM, Theorem C); Lemmas D⁺, D⁻. Over the core, (EQ-pt) is (E′), and (INV-pt) follows from it (§6).
+- **Gaps:** the target clause, use_k at every gap for k ≥ 2 (S108 (d)).
 
 ### First and last structures (ch. 9 §9.3, `notes/ad-hoc-primitives.md` §2.3)
 

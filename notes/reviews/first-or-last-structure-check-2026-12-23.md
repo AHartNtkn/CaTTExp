@@ -31,6 +31,8 @@ Theorem R needs a package for each head (§4 there). The heads added since then:
 
 ## 2. Last structures are pointwise: the tower
 
+> **Superseded 2026-12-23** by `section-6-and-last-structures-check-2026-12-23.md` §4. The tower works for `lim` targets, but not for every covariant target. Accessibility covers all of them, in both directions.
+
 Let the sources be linear, that is, left adjoints in X: X ⊗ K, K ⊗ X, K × X, X ×_G K over a groupoid G, and |X|. Then each entry d : S(X) → T(X) transposes to X → S^♯T(X), where S^♯ is the right adjoint: [K, –], Π along K → G, or Core for |–|. S^♯T is a `lim` expression in X if T is. Cell entries transpose the same way through S(X) ⊗ ⟦Dᵏ⟧, and their ends are earlier entries, which gives an equaliser or inserter. So a structure is a coalgebra X → F(X) of one functor F that preserves limits, cut down by limit conditions.
 
 The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …. F preserves this limit, so the limit is an F-coalgebra, and it is the last one. That is Adámek's construction, dualised. Everything in it is a limit, so in 𝒱^J it is pointwise, and it restricts to end faces. It needs only ω^op-limits, so it also applies to models that are not presentable, such as the gluing Gl, once F is known to be pointwise there.

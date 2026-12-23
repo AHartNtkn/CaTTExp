@@ -1172,6 +1172,25 @@ impl Elab {
                         None => return Err(format!("cannot infer parameter {} of {}", self.ck.st.vars[*p as usize].name, n)),
                     }
                 }
+                if self.insert {
+                    // T₁ at a let's explicit argument whose type matched only
+                    // up to ≈ (surface) or not at its top boundary: coerce it
+                    // to the parameter's type under the solution
+                    for (i, p) in params.iter().enumerate() {
+                        if !explicit[i] {
+                            continue;
+                        }
+                        let a = sol[p];
+                        let pt = self.ck.st.vars[*p as usize].ty;
+                        let mut memo = HashMap::new();
+                        let want = self.ck.st.subst_ty(pt, &sol, &mut memo);
+                        let got = self.ck.infer(a)?;
+                        if got != want {
+                            let a2 = self.ck.coerce(a, got, want)?;
+                            sol.insert(*p, a2);
+                        }
+                    }
+                }
                 let r = if params.iter().all(|p| sol.get(p) == Some(&self.ck.st.var(*p))) {
                     body
                 } else {
@@ -2037,6 +2056,9 @@ impl Elab {
                     Ok(())
                 }
                 Some(&x) if x == a => Ok(()),
+                // surface: a second occurrence that is ≈ to the first keeps the
+                // first; the gap is closed where the body uses it
+                Some(&x) if self.ck.surface && self.ck.ax_eq(x, a).unwrap_or(false) => Ok(()),
                 Some(&x) => Err(format!("cannot match: {} is both {} and {}", self.ck.st.vars[*v as usize].name, self.ck.pp(x), self.ck.pp(a))),
             },
             (Tm::Coh(h1, s1), Tm::Coh(h2, s2)) if h1 == h2 => {
@@ -2075,7 +2097,9 @@ impl Elab {
         let dir = path.parent().map(|p| p.to_path_buf()).unwrap_or_default();
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
         let saved_insert = self.insert;
-        self.insert = src.lines().any(|l| l.trim() == "-- kcheck: insert");
+        let saved_surface = self.ck.surface;
+        self.ck.surface = src.lines().any(|l| l.trim() == "-- kcheck: surface");
+        self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
         let saved_explicit = self.ck.rw_explicit;
         // S75(b): backwards only when written rev(c), unless the file or the
         // command line asks for automatic inversion
@@ -2140,6 +2164,7 @@ impl Elab {
             return Err(format!("opaque {} is not closed", n));
         }
         self.insert = saved_insert;
+        self.ck.surface = saved_surface;
         self.ck.rw_explicit = saved_explicit;
         if let Some((n, _)) = self.sections.last() {
             return Err(format!("section {} is not closed", n));

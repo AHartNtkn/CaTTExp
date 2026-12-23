@@ -6,6 +6,11 @@
 
 ## 0. Answer
 
+- **Update: (gen) is derived once (cells) is in the spec** (`reviews/cells-rule-soundness-2026-12-23.md`: a map that is an equivalence on cells of every dimension is an equivalence). For m : Img(ι_B) → B:
+  - on objects, Core(Img(ι_B)) ≃ Core(B) by (img) applied to the identity of Core(B);
+  - on n-cells for n ≥ 1, maps Dⁿ → B lift uniquely along the fully faithful m, by the Proposition of §2, since Dⁿ ∈ 𝒞.
+  - So Inv(Cell(m)) holds, and (cells) gives Inv(m). The rest of this note explains why (gen) is not derived *without* (cells), and it stays as the account of that question.
+
 - **(gen) holds at every *cellular* object B, with no descent at all** (§2). Here cellular means B is in the least class 𝒞 that contains the groupoids and is closed under X ↦ X ⊗ I, pseudo pushouts and retracts. This class covers ⊤, I, every Dⁿ, finite cell complexes and suspensions of cellular objects. It also covers everything glued by (DESC-po) from cellular pieces, and localisations along V ⊗ I → V.
 - **For a variable B, or a limit such as [I, X] or a function object, (gen) is not derived.** §3 names the obstruction. The kernel reaches maps *out of* an object only through that object's own universal property. For a limit or a variable that property is about maps *in*. Descent does not help, because it is about fibrations over glued bases (§3.2).
 - **No countermodel.** (gen) holds in every model of the form "ω-categories internal to an ∞-topos 𝒳 with the constant interval", since there every object is a colimit of cellular ones (§4). A countermodel has to be a 𝒦 that is not generated under colimits by groupoids and cells. I have none.

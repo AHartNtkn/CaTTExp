@@ -1,6 +1,6 @@
 # One-object categories, coverings, factorisation, opposites, Freudenthal, πₙ(Sⁿ)
 
-*2026-12-23, ledger S106. By "Verify the repaired inner interchange proof". Argument level. **Checked** (`reviews/wanted-rows-second-batch-check-2026-12-23.md`): §4 and §5.1 hold, with the inputs now named there; §§1–3 read more quickly, no error found. **Unchecked:** Proposition 1a of §1, and §§5.2–5.4. These are the rows that `wanted-results.md` lists as lacking from both lists. (F) and (F⁺) are the entries with source W ×_G A and W ×_P N, see `wanted-rows-derivations.md` §2, where Corollary 2 is too. B(F) is the object of the fibres of a family F → K, `directed-classifier.md`, with its family El. Fun is the function object for ×. §§1, 2 and 4 rest on that note.*
+*2026-12-23, ledger S106. By "Verify the repaired inner interchange proof". Argument level. **Checked** (`reviews/wanted-rows-second-batch-check-2026-12-23.md`): §4 and §5.1 hold, with the inputs now named there; §§1–3 read more quickly, no error found; its addenda read §§5.2–5.4 and Proposition 1a, which hold. The points of all three readings are applied. These are the rows that `wanted-results.md` lists as lacking from both lists. (F) and (F⁺) are the entries with source W ×_G A and W ×_P N, see `wanted-rows-derivations.md` §2, where Corollary 2 is too. B(F) is the object of the fibres of a family F → K, `directed-classifier.md`, with its family El. Fun is the function object for ×. §§1, 2 and 4 rest on that note.*
 
 ## 0. Outcome
 
@@ -34,7 +34,7 @@ Let M be a monoid that is a set. Take the family M → ⊤ and its object B := B
 
 > **Proposition 1.** Let X be a groupoid with trivial higher loops (a 1-type), x₀ : ⊤ → X, and X connected, that is, ‖⊤‖₋₁ over X along x₀ is X. Then X ≃ BG, with G the loops at x₀.
 
-*Proof.* The family (x₀ ≡ x) over X has sets as fibres, merely equivalent to G, and G acts by composition. By Theorem 2 of `directed-classifier.md` this is a map X → Act, and its values are merely equivalent to ∗, so it lands in BG. It is an equivalence on homs at x₀: G → G is the identity. By connectedness it is so at every pair. It hits every object, again by connectedness. So it is an equivalence by (E′). ∎
+*Proof.* The family (x₀ ≡ x) over X has sets as fibres, merely equivalent to G, and G acts by composition. By Theorem 2 of `directed-classifier.md` this is a map X → Act, and its values are merely equivalent to ∗, so it lands in BG. It is an equivalence on homs at x₀: G → G is the identity. By connectedness it is so at every pair. On cores it is fully faithful, and merely surjective by connectedness, so its fibres are propositions with a mere point and it is invertible on cores. That gives the section (E′) asks for. ∎
 
 *Functors out of BM.* Let Q be the initial 1-category with an object ∗, arrows [m] : ∗ → ∗ for m in M, and cells [m] ; [n] ≡ [mn] and [1] ≡ 1. By its universal property, a map from Q to a 1-category C is an object c with a monoid map M → Hom_C(c, c).
 
@@ -43,10 +43,10 @@ Let M be a monoid that is a set. Take the family M → ⊤ and its object B := B
 *Proof.*
 1. *Codes.* B(M) is a 1-category, since its homs Fun(M, M) are sets. So M with its right multiplications is a map Q → B(M). Pulling El back gives a fibration E over Q with E_∗ = M, where transport along [m] is n ↦ nm.
 2. *Encode.* ∗ ↓ Q → E is the map of fibrations that sends 1_∗ to 1. At ∗ it sends [m] to 1 · m = m.
-3. *Decode.* Let G := ∗ ↓ Q, whose fibres are sets, and let B′ be the classifier of the fibres of E and G together. It is a 1-category, and so is Fun(I, B′). A map E → G over Q is given by a map Q → Fun(I, B′) whose ends classify E and G. By the universal property of Q that is a map h : M → Hom_Q(∗, ∗) with h(nm) ≡ h(n) ; [m] for all m. The laws hold because the homs of Fun(I, B′) are sets. Take h(n) := [n].
+3. *Decode.* Let G := ∗ ↓ Q, whose fibres are sets, and let B′ be the classifier of the fibres of E and G together. It is a 1-category, and so is Fun(I, B′). Here Fun(I, –) is the cotensor [⟦D¹⟧, –]; the 2-cells of B′ are invertible, so its lax squares commute. A map E → G over Q is a section over Q of the family P, the pullback of [⟦D¹⟧, B′] → B′ × B′ along the maps that classify E and G. P is a 1-category, and its homs over a fixed arrow of Q are propositions. So P is a model of Q's signature as soon as it has a point over ∗, that is a map h : M → Hom_Q(∗, ∗), and arrows over the [m], that is h(nm) ≡ h(n) ; [m]. The cells lift, since the homs are propositions. Take h(n) := [n]. Initiality gives Q → P, and Q → P → Q is the identity by uniqueness.
 4. *Cancellation.* Decode after encode fixes 1_∗, so it is 1 by the freeness of ∗ ↓ Q. Encode after decode is the identity of M at ∗. So Hom_Q(∗, ∗) ≃ M, as monoids.
 5. *Every object of Q is merely ∗.* Let G₀ → Core(Q) be the (−1)-truncation of ∗ over Core(Q). Img(G₀ → Q) is a 1-category that contains ∗ and its arrows, so it is a model, and Q maps to it by a section of its inclusion. So Core(Q) = G₀ by (img).
-6. The map Q → Act given by ∗ with its left action lands in BM. It is an equivalence on homs at ∗, by 4, so on all homs, by 5. It hits every object merely. So it is an equivalence by (E′), as in Proposition 1.
+6. The map Q → Act given by ∗ with its left action lands in BM. It is an equivalence on homs at ∗, by 4, so on all homs, by 5. It hits every object merely. So it is invertible on cores, and an equivalence by (E′), as in Proposition 1.
 
 For transformations apply the result to Fun(I, C), which is again a 1-category. ∎
 
@@ -132,16 +132,22 @@ For n = −2 a family with contractible fibres is the base, and there is nothing
 
 ### 5.2 The wedge lemma
 
-> **Lemma 6.** Let A be pointed and m-connected, B pointed and k-connected, and P → A × B a family of (m + k)-types. Then sections of P over A × {b₀} and {a₀} × B that agree at (a₀, b₀) extend to a section over A × B.
+> **Lemma 6.** Let m, k ≥ 0. Let A and B be pointed groupoids, A m-connected and B k-connected, and P → A × B a family of (m + k)-types. Then sections f of P over A × {b₀} and g over {a₀} × B that agree at (a₀, b₀) extend to a section h over A × B, with paths h(a, b₀) ≡ f(a) and h(a₀, b) ≡ g(b).
 
 *Proof.* As in the HoTT book, Lemma 8.6.2.
-1. If A is m-connected, then a₀ : ⊤ → A is (m−1)-connected: its fibre truncated is ‖a₀ ≡ a‖ₘ₋₁ ≃ (|a₀| ≡ |a|) in ‖A‖ₘ ≃ ⊤, by Corollary 5. So for a family of (m−1)-types over A, a point over a₀ extends to a section.
-2. For a in A let Q(a) be the object of sections of P(a, –) over B with a given value at b₀. It is a family over A, with entries of shape (F). The restriction along a (k−1)-connected map ⊤ → B has (m + k − (k − 1) − 2) = (m−1)-truncated fibres on sections of (m+k)-types. This is the book's Lemma 8.6.1, by induction on the level. So Q is a family of (m−1)-types.
-3. Q has a point over a₀, so a section, by 1. ∎
+1. If A is m-connected, then a₀ : ⊤ → A is (m−1)-connected: its fibre truncated is ‖a₀ ≡ a‖ₘ₋₁ ≃ (|a₀| ≡ |a|) in ‖A‖ₘ ≃ ⊤, by Corollary 5. So for a family of (m−1)-types over A, a point over a₀ extends to a section, by transport along a₀ ≡ a and the universal property of ‖a₀ ≡ a‖ₘ₋₁ in context a. The value at a₀ is the given point.
+2. For a in A let Q(a) be the object of sections of P(a, –) over B with a path from their value at b₀ to f(a). It is a family over A, with entries of shape (F). The restriction along a (k−1)-connected map ⊤ → B has (m + k − (k − 1) − 2) = (m−1)-truncated fibres on sections of (m+k)-types. This is the book's Lemma 8.6.1 in context a, by induction on the level: the base case is step 1 for B, and for the step, paths in a fibre of the restriction are a fibre of the restriction for the family of path objects, because paths between sections are pointwise. So Q is a family of (m−1)-types.
+3. Q has the point g over a₀, so a section, by 1. Its first component is h. Its second component is the path h(a, b₀) ≡ f(a), and its value at a₀ gives h(a₀, –) ≡ g. ∎
 
 No universe is used: Q is one object over A.
 
 ### 5.3 Freudenthal
+
+> **Lemma 6a.** If X is a groupoid, so is ΣX, the pseudo pushout ⊤ ⊔_X ⊤. S¹ is a groupoid.
+
+*Proof.* The cocone of ΣX consists of maps from groupoids and cells of type ≡, so it factors through Core(ΣX) → ΣX. By initiality this map has a section, and it is monic, so it is invertible. The same holds for S¹, with its point and its cell x ≡ x. ∎
+
+So the path families over ΣX below are families over a groupoid, and truncations and connectedness make sense for it.
 
 Write N, S for the poles of ΣX, the pseudo pushout ⊤ ⊔_X ⊤, and mer(x) : N ≡ S. Paths are composed in the order they are written. Fix a base point x₀ of X, and let σ(x) := mer(x) · mer(x₀)⁻¹.
 
@@ -153,19 +159,19 @@ Write N, S for the poles of ΣX, the pseudo pushout ⊤ ⊔_X ⊤, and mer(x) : 
    - code_N(p) := ‖{x₂ : σ(x₂) ≡ p}‖₂ₙ over P_N;
    - code_S(q) := ‖{x : mer(x) ≡ q}‖₂ₙ over P_S;
    - e_{x₁,p} : code_N(p) → code_S(p · mer(x₁)), defined in step 3.
-3. *The map e.* Its target is a 2n-type, so it is enough to define it at (x₂, r), and by path induction on r at p = σ(x₂). So we need, for x₁ and x₂ in X, a point of
+3. *The map e.* Its target is a 2n-type, so it is enough to define it at (x₂, r), with r : σ(x₂) ≡ p, and by path induction on r at p = σ(x₂). So we need, for x₁ and x₂ in X, a point of
 
        D(x₁, x₂) := ‖{x : mer(x) ≡ mer(x₂) · mer(x₀)⁻¹ · mer(x₁)}‖₂ₙ.
 
    By Lemma 6 at A = B = X and m = k = n it is enough to give it at x₁ = x₀, where we take x := x₂, and at x₂ = x₀, where we take x := x₁. In both the path is a cancellation. At x₁ = x₂ = x₀ the two choices agree, because the two ways to cancel q · q⁻¹ · q to q are joined by a coherence.
-4. *e is an equivalence.* At x₁ = x₀ it is the truncation of the equivalence between {x : σ(x) ≡ p} and {x : mer(x) ≡ p · mer(x₀)}. Being an equivalence is a proposition, and X is connected, so it holds for every x₁.
-5. *The centre.* T is contractible, so the family code has a section z with z(N, refl) = |x₀, –|, the cancellation of σ(x₀). A section over a glued object commutes with the glue, so z(S, p · mer(x₁)) = e_{x₁,p}(z(N, p)). At p = refl, step 3 at x₂ = x₀ gives
+4. *e is an equivalence.* At x₁ = x₀, by the restriction clause of Lemma 6, it is the truncation of the equivalence between {x : σ(x) ≡ p} and {x : mer(x) ≡ p · mer(x₀)}. Being an equivalence is a proposition, and X is connected, so it holds for every x₁.
+5. *The centre.* T is contractible, so the family code has a section z with z(N, refl) = |x₀, –|, the cancellation of σ(x₀). A section over a glued object commutes with the glue, so z(S, p · mer(x₁)) = e_{x₁,p}(z(N, p)). This is the level for maps in (DESC), for the map from the family with fibres ⊤ to code. At p = refl, the clause of Lemma 6 at x₂ = x₀ gives, up to a coherence between cancellations,
 
        z(S, mer(x₁)) = |x₁, refl|.
 
 6. *Contractibility.* Every point of code_S(q) is z(S, q): the claim is a family of (2n−1)-types over code_S(q), so it is enough at |x₁, r|, and by path induction on r at q = mer(x₁), which is step 5. So the fibres of mer are 2n-connected. ∎
 
-*What replaced the universe:* descent in step 2, and nothing else. *What is shorter than in the book:* the transport in the family of codes is not computed. The section z exists because T is contractible, and its value at S is read off from the glue.
+*What replaced the universe:* descent, for the family in step 2 and for its section in step 5. *What is shorter than in the book:* the transport in the family of codes is not computed. The section z exists because T is contractible, and its value at S is read off from the glue.
 
 > **Corollary 8.** ‖X‖₂ₙ ≃ ‖ΩΣX‖₂ₙ. So π_k(X) ≃ π_{k+1}(ΣX) for k ≤ 2n, as groups for k ≥ 1.
 
@@ -184,17 +190,15 @@ S^{n+1} := ΣSⁿ, starting from the circle. For n = 1 this is the object with a
 2. *A multiplication on the circle.* Let λ : 1 ≡ 1 be the cell between maps S¹ → S¹ that is ℓ at x, and at ℓ the identity cell of ℓ · ℓ. By recursion there is a map S¹ → [S¹, S¹], y ↦ (y · –), that sends x to 1 and ℓ to λ. Then
    - y · x ≡ y for every y: both sides send x to x and ℓ to ℓ;
    - y · – is an equivalence for every y: it is at y = x, and S¹ is connected.
-3. *A family of circles over S².* By (DESC) at ≡, glue H from S¹ over N, S¹ over S, and the equivalence (y, z) ↦ (y, y · z) over S¹. Transport of the point x in H along loops is a map τ : ΩS² → S¹. Along mer(y) it sends x to y · x ≡ y, and mer(x)⁻¹ acts as the identity. So **τ ∘ σ ≡ 1**.
-4. *Injective.* By 3, π₁(σ) has a left inverse. An injective and surjective map of sets is an equivalence, and σ respects composition. π₁(S¹) ≃ ℤ is `descent-and-what-it-gives.md` §4.1. ∎
+3. *A family of circles over S².* By (DESC) at ≡, glue H from S¹ over N, S¹ over S, and the map (y, z) ↦ (y, y · z) over S¹. It is invertible, because it is so on every fibre and S¹ is a groupoid. Transport of the point x in H along loops is a map τ : ΩS² → S¹. Along mer(y) it is the gluing map, by (DESC), so it sends x to y · x ≡ y, and mer(x)⁻¹ acts as the identity. So **τ ∘ σ ≡ 1**.
+4. *Injective.* By 3, π₁(τ) ∘ π₁(σ) is conjugation by a path from τσ(x) to x, so π₁(σ) is injective. An injective and surjective map of sets is an equivalence, and σ respects composition. π₁(S¹) ≃ ℤ is `descent-and-what-it-gives.md` §4.1. ∎
 
 > **Theorem 10.** πₙ(Sⁿ) ≃ ℤ for every n ≥ 1, generated by the identity of Sⁿ.
 
-*Proof.* n = 1 is §4.1 there, and n = 2 is Proposition 9. For n ≥ 2, Sⁿ is (n−1)-connected and n ≤ 2(n−1), so Corollary 8 gives πₙ(Sⁿ) ≃ π_{n+1}(S^{n+1}). The isomorphism is σ, which sends the class of f to the class of Σf, up to the choice of base points. So it sends the class of the identity to the class of the identity. ∎
+*Proof.* A map Sⁿ → Y that preserves base points is a point of ΩⁿY, by the universal property of the pushout ΣX used n − 1 times (Σ ⊣ Ω). So the identity of Sⁿ has a class in πₙ(Sⁿ). n = 1 is §4.1 there, and n = 2 is Proposition 9. For n ≥ 2, Sⁿ is (n−1)-connected and n ≤ 2(n−1), so Corollary 8 gives πₙ(Sⁿ) ≃ π_{n+1}(S^{n+1}). The isomorphism is σ, which sends the class of f to the class of Σf, up to the choice of base points. So it sends the class of the identity to the class of the identity. ∎
 
 *Remark.* H is the Hopf family. Neither its total object, which is S³, nor the long exact sequence of a family is used: the section x of H at N and the equation τ ∘ σ ≡ 1 are enough.
 
 ## 6. Items
 
-| Item | Owner |
-|---|---|
-| Independent reading of Proposition 1a and §§5.2–5.4 | "Verify the repaired inner interchange proof" has asked the coordinator for a reader |
+None open. The readings are in `reviews/wanted-rows-second-batch-check-2026-12-23.md`.

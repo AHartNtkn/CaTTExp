@@ -95,6 +95,9 @@ pub struct Checker {
     pub inserted_heads: std::collections::HashSet<HeadId>,
     /// strict normal forms (fill.rs)
     pub nf_memo: HashMap<TmId, crate::fill::Pt>,
+    /// the surface relation ≈ (approx.rs) and its gate on insertion
+    pub ax: crate::approx::ApproxState,
+    pub surface: bool,
     pub fill_stats: crate::fill::FillStats,
     /// S74: a declared `(C : *)^{trunc n}` of an open context elaborates to
     /// C with grpd_{max(n+1,1)} and the filler variable fill_C (plus ctr_C at
@@ -150,6 +153,8 @@ impl Checker {
             rw_explicit: false,
             inserted_heads: Default::default(),
             nf_memo: HashMap::new(),
+            ax: Default::default(),
+            surface: false,
             fill_stats: Default::default(),
             trunc_fill: HashMap::new(),
             trunc_cum: HashMap::new(),

@@ -308,6 +308,35 @@ impl Checker {
     /// One-head insertion: a kernel term of type u → u′ (over the type a of
     /// u and u′), or the reason there is none of this shape.
     pub fn insert_head(&mut self, a: TyId, u: TmId, u2: TmId) -> R<TmId> {
+        if self.surface {
+            let (nu, nu2) = (self.ax_nf(u)?, self.ax_nf(u2)?);
+            if nu != nu2 {
+                self.ax.refused += 1;
+                return Err(format!(
+                    "not ≈ (surface): {} has normal form {} and {} has {}; the gap is not associativity, units or whisker distribution",
+                    self.pp(u), self.ax_show(&nu), self.pp(u2), self.ax_show(&nu2)
+                ));
+            }
+            self.ax.closed += 1;
+        }
+        // a change of a body (row (b)): Λ(W; c) ⇝ Λ(W; c′) over an initial
+        // model is Λ on cells of the cell c ⇝ c′ at the generic model
+        if let (Tm::Lam(b, w, c1), Tm::Lam(b2, w2, c2)) = (self.st.tmd(u).clone(), self.st.tmd(u2).clone()) {
+            if b == b2 && w == w2 && c1.len() == 1 && c2.len() == 1 && matches!(self.st.breps.get(b), Brep::Mu(_)) {
+                let gens = self.brep_gens.get(&b).cloned().unwrap_or_default();
+                let gt = self.gens_tm(b)?;
+                let e1 = self.st.open_tm(c1[0], &gt);
+                let e2 = self.st.open_tm(c2[0], &gt);
+                let te = self.infer(e1)?;
+                if let Ty::Arr(..) | Ty::Star = self.st.tyv(te) {
+                    let cell = self.insert_head(te, e1, e2)?;
+                    let body = self.st.close_tm(cell, &gens);
+                    let r = self.st.tm(Tm::LamC(b, w, vec![body]));
+                    self.infer(r)?;
+                    return Ok(r);
+                }
+            }
+        }
         // fine generalisation first (every maximal non-coherence subterm a
         // variable); if that fails (support not pasting, or too many leaf
         // occurrences), retry with the maximal subterms common to both sides

@@ -12,11 +12,11 @@ The chapter also has the h-levels, defined as data (§9.1), with their closure c
 
 | Construction | Obtained as | Status | Over L (§9.0) |
 |---|---|---|---|
-| Disjoint, universal coproducts (T-coprod) | formerly a theorem of DESC or DJ | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) | — |
-| Effective quotients (EX) | formerly a theorem of DESC or DJ | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) | — |
+| Disjoint, universal coproducts (T-coprod) | a theorem of (DESC) | **derived**, read (`notes/descent-and-what-it-gives.md` §§4.6, 4.11) | — |
+| Effective quotients (EX) | a theorem of (DESC) | **derived**, read, for any equivalence relation (`notes/descent-and-what-it-gives.md` §4.10) | — |
 | Lax colimits as Grothendieck constructions (G) | formerly a theorem of DESC or DJ | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) | — |
 | G⁺ (object-labelled edges) | formerly a theorem of DESC or DJ | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) | — |
-| Directed J (DJ) | formerly a theorem of DESC or DJ | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) | — |
+| Directed J (DJ) | terms from the telescope Fib(X) | **derived**, read: (DJ-sec_L), (DJ-uni_L) (`kernel-summary.md` §11) | — |
 | Truncations ‖X‖_n | instance of INIT with the `trunc n` datum on the sort (`⋆^{≤n}` unfolded, §9.1) | proved, given INIT | same |
 | Free objects on graphs and object-labelled graphs (R-A, R-A⁺) | instances of INIT | proved | same |
 | ℕ, lists, finitary W-types | instances of INIT | proved | same |
@@ -53,17 +53,19 @@ Inside an object, interchange is an equation in both, as in 𝒦 (chapter 2).
 | 9.1 | T-hom | verbatim: Hom_C(a, b) is the pullback of the lax cotensor, a marked limit, so (M) applies at its legs | as stated (proof reads only the horn shapes of §6.2, shared by P and L, and (M)) |
 | 9.1 | T-unit, T-exp as closure of the data | native (S36, S51) | as stated |
 | 9.1 | T-hom⁻ at n = −1 | verbatim (T-hom⁻ already uses the lax cotensor) | paper only, sound in Cat_ω, as stated |
-| 9.1 | (O-colim), (O-pd), (O-init-g), T-init, (T-hom-pt), T-hom⁻ at n ≥ 1 | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
-| 9.1 | T-coprod | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
+| 9.1 | (O-pd), T-init, (O-colim) and (O-init-g) at k = 1, (T-hom-pt) over the core | from (DESC) and INIT | **derived**, read (`kernel-summary.md` §11, "Derived again with descent") |
+| 9.1 | (O-colim), (O-init-g) above k = 1 | verbatim | written, unread (`notes/lost-results-still-wanted.md` §1) |
+| 9.1 | T-hom⁻ at n ≥ 1 | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
+| 9.1 | T-coprod | from (DESC) | **derived**, read (`notes/descent-and-what-it-gives.md` §§4.6, 4.11) |
 | 9.1 | T-trunc | native (the carrier datum of ‖A‖_n) | as stated |
 | 9.1 | T-graph, T-loc | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
 | 9.3 | first and last structures, INIT, INIT-lax | native: lax cotensors, W ⊗ Dᵏ, strong morphisms; INIT-lax is marked-lax | as stated |
 | 9.3 | examples: ℕ, List, W-types, ‖A‖_n, R-A⁺, HITs, addition | native. Cell constructors are read lax (filler (X × X) ⊗ ⟦D¹⟧ → X); the pseudo reading of `sq` (walking idempotent, Thm S) is the P reading | as stated. "μΔ is the free (∞,ω)-category on …" is the reading in Cat_ω |
-| 9.3 | the span translation (Props. B.3, B.4) | **holds over L** (`notes/reviews/c5plus-gluing-fourth-reading-2026-12-22.md` §2). (HR) is proved for every coherence of L (`diagram-parametricity-r6`), and it uses SSC only as a theorem about ordinary CaTT terms in single homs. Relative coherence across objects, which fails in L (S37(e′)), is not used. The full image is an initial model, so it is covered; (full) is two operations | not needed for any rule (the rule of §9.3 is stated without it) |
+| 9.3 | the span translation (Props. B.3, B.4) | **holds over L** (`notes/reviews/c5plus-gluing-fourth-reading-2026-12-22.md` §2). (HR) is proved for every coherence of L (`diagram-parametricity-r6`), and it uses SSC only as a theorem about ordinary CaTT terms in single homs. Relative coherence across objects, which fails in L (S37(e′)), is not used. The full image is an initial model, so it is covered; (img) and (cells) are operations | not needed for any rule (the rule of §9.3 is stated without it) |
 | 9.4 | families, sections, dependent elimination (AGS; Theorem 4.1 of the note) | verbatim, with marked (pseudo) cylinders, since θ and ρ are invertible | as stated |
 | 9.5 | ℤ := μ(X, z, s inv); ‖X‖_n; quotient sets | native (INIT) | as stated |
-| 9.5 | ℤ ≃ Hom(x, x) in the localised loop | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
-| 9.5 | EX | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
+| 9.5 | ℤ ≃ Hom(x, x) in the localised loop | from (DESC) by encode–decode | **derived**, read (`notes/descent-and-what-it-gives.md` §4.1) |
+| 9.5 | EX | from (DESC) | **derived**, read (`notes/descent-and-what-it-gives.md` §4.10) |
 | 9.6 | (unit), (×-out), the lemmas for `mix`, F8 derived | native: rows of chapter 8's biclosed kernel, stated over L; "under P, F8 is derived the same way" | as stated |
 | 9.7 | object-indexed colimits (lax colimit as total space, pseudo colimit as localisation, Kan extensions, sequential colimits) | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
 | 9.7 | R-U, R-cot⁺ over a set base | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
@@ -111,7 +113,7 @@ Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/v
 - **one principle for every atom.** (T-var) and (O-init) read declared data; every clause below is a library definition of a datum, applied by the elaborator and checked by the kernel as a term (chapter 3, §3.2; ledger S90(o)). (T-cum) and the other entailments are inclusions of locality classes. (T-lim) is one clause for every atom and for every marking. For `trunc n` and `grpd_k` it is also one proof: each is the kill or invert mark of a contextual condition stable under the cone-entry operations, and the transfor entry lemma closes every such mark under genuine lax limits (`notes/vestigial-review.md` §8.2);
 - **closure lemmas of particular data:** (T-unit), (T-hom), (T-hom⁻) at n = −1. These are library definitions of data (chapter 3, §3.2); none is primitive. Read `trunc n` and `grpd_k` as locality for a generator table. Then (T-hom), (T-hom⁻) (with exactly its stated exceptions), (T-lim) at these atoms and the ⊤ half of (T-unit) are its finitary introduction rules, all justified by one argument (`notes/grpd-locality.md` §5.2; Agda `Locality/HomClauses.agda`, relative to the locality definition read as an iff; ledger S51(b)). With the witnessed intros (GRPD-intro) and (TRUNC-intro) (chapter 3, §3.9), (T-unit) at ⊤, (T-lim), (T-hom), (T-hom⁻) and left (T-exp) are admissible (sketch), and are kept as syntax-directed shortcuts. Without those intros they are not derivable (the n-truncated-groupoid reading below refutes (T-hom⁻)). (T-exp), both residuals: `B trunc n ⟹ A\B trunc n, B/A trunc n` and the same for `grpd_k`, is a lemma of this kind too. Its datum comes from (GRPD-intro) and (TRUNC-intro), whose premises are the uses use_k and (T-fill) at A\B and B/A, derived below (F8; the right residual via the any-gap reading of chapter 8, §8.1). (T-lim), and a substitution into a variable with the datum, need the datum itself. Its soundness is the same closure argument (`notes/vestigial-review.md` §10). Each is a theorem about one class, not about all of them. Truncation is not closed under colimits, for example (the circle is a colimit of points), so no general colimit or INIT clause exists;
 - **derived:** (T-trunc), below.
-- **not derived since the removal of the fibration types (ledger S108):** (O-colim) at k ≥ 2 (k = 1: chapter 6, §6.9), (O-pd), (O-init-g), (T-hom-pt), (T-init), (T-hom⁻) at n ≥ 1, (T-coprod), (T-graph), (T-loc). Their derivations used descent, transport, (EQ-pt) or the k-cores. Their statements are kept in `notes/rule-replacements.md`, `notes/truncation-of-initial-models.md` and `git show ace1cb4a:spec/09-ordinary-math.md`; they are open questions in the ledger.
+- **derived again from (DESC) and INIT, and read (ledger S108):** (O-pd), (T-init) for initial models with operations K × ∏ⱼ [Aⱼ, X] and for ℤ, (O-colim) and (O-init-g) at k = 1, (T-hom-pt) over the core, (T-coprod) (`kernel-summary.md` §11, "Derived again with descent"). **Written, unread:** (O-colim) and (O-init-g) above k = 1 (`notes/lost-results-still-wanted.md` §1). **Not derived:** (T-hom⁻) at n ≥ 1, (T-graph), (T-loc). Their former statements are in `notes/rule-replacements.md`, `notes/truncation-of-initial-models.md` and `git show ace1cb4a:spec/09-ordinary-math.md`.
 ```
 (T-var)    declarations may carry a truncation  C : ⋆^{≤n};  substitutions must certify it
 (T-cum)    C trunc n  ⟹  C trunc (n+1)
@@ -156,7 +158,7 @@ Descent is a genuine assumption. Limits and INIT hold in Set with discrete homs,
 
 ## 9.3 Objects with a universal property: the first and the last structure of a signature
 
-The kernel has one universal-construction schema. A **signature** is a list of operations and cells on a variable object. The rule gives the *first* structure of a signature, the one with a map to every other, or the *last* one, the one with a map from every other. Limits are last structures (chapter 6). Initial models are first structures, and colimits and free objects are among them (chapter 6, §6.3; chapter 7, §7.2). Coinductive objects are last structures too. A second part of the rule, (nat), says that every term over a variable structure is natural. Descent (§9.2) and the full image's rule (full) (§6.8) are separate.
+The kernel has one universal-construction schema. A **signature** is a list of operations and cells on a variable object. The rule gives the *first* structure of a signature, the one with a map to every other, or the *last* one, the one with a map from every other. Limits are last structures (chapter 6). Initial models are first structures, and colimits and free objects are among them (chapter 6, §6.3; chapter 7, §7.2). Coinductive objects are last structures too. A second part of the rule, (nat), says that every term over a variable structure is natural. Descent (§9.2) and the rules (img) and (cells) (§6.8) are separate.
 
 ### Signatures
 
@@ -173,7 +175,7 @@ F ::= K | X | μΔ′ | ∀Δ′            K an object over Γ,  X a carrier of
                                    Δ′ last, with the carriers of Δ in its targets only
 ```
 "In its sources only" speaks of the types of the entries of Δ′. The terms u, v and those inside Δ′ are any terms, so opaque definitions may occur in them. ⊤, limits, homs at points and the cotensors A\F, F/A, A\ᵐF by an object A over Γ are cases of ∀Δ′. Tensors, products with K, |X|, coproducts and pushouts are cases of μΔ′.
-- An expression is a **`lim` expression** if μΔ′ is not used in it. The "target condition" elsewhere in the spec means `lim`.
+- An expression is a **`lim` expression** if no carrier of Δ occurs in it inside a μΔ′. So Core(X) = ∀(e : |W| → X) is one: the μ in it does not contain X. The "target condition" elsewhere in the spec means `lim`.
 - An expression is **linear** if it is a source over a carrier, defined under "Linear sources" below. It contains one carrier, exactly once.
 
 A signature is
@@ -191,7 +193,7 @@ A signature is
 ```
 d° : d ; T(!) ≡ S(!) ; t_d          r° : r ▹ T(!) ≡ S(!) ◃ t_r,   moved along the d° of the ends
 ```
-p, d° and r° count as entries of Δ. When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and all of this is left out. A sort with B = ⊤ is **unbased**. An object over Γ in a target is constant, and a constant does not preserve limits. With the base, the structures are those of a slice, where limits exist (`notes/brep-without-higher-cells.md` §5).
+p, d° and r° count as entries of Δ. So υ has them, a term c in (nat) may use them, and p may be used in the types of later entries. At the base itself p is 1, and in the type of a morphism h the cell between p and h ; p moves it. *Example:* the entry c : p ; s → p ; t of the family of all disks (chapter 6, §6.8). When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and all of this is left out. A sort with B = ⊤ is **unbased**. An object over Γ in a target is constant, and a constant does not preserve limits. With the base, the structures are those of a slice, where limits exist (`notes/brep-without-higher-cells.md` §5).
 
 **Labels** are abbreviations for entries. They are used in the text and are no part of a signature.
 
@@ -237,12 +239,12 @@ When Δ′ has only the operation that makes S(W) one of W, (A, W, B), A × W, N
 ```
 for each operation d, and for each cell r a cell of type ≡ between mv(σ_r ▹ T(h); h_u, h_v) and S(h) ◃ τ_r, where u and v are the ends of r and h_u, h_v the cells that move them along h. So morphisms are strong. A cell of type ≡ between two morphisms is a cell for each carrier, and one level up for each entry. *Examples.* For z : ⊤ → X, s : X → X, h preserves z and s. For a : W → A, b : W → B, h satisfies σ_a ≡ h ; τ_a and σ_b ≡ h ; τ_b, so it is a map of cones.
 
-*The action T(h)* of a covariant expression is h_X at a carrier and 1 at an object over Γ. At ∀Δ′ and μΔ′ it is the map that (lift) gives for the structure of Δ′ moved along h. So at a cotensor it is composition with F(h), and at a limit it is given by the cone with the legs e_i ; T_i(h) and the cells of the limit applied to h, with their ends moved along h.
+*The action T(h)* of a covariant expression is h_X at a carrier. At an object over Γ it is absent, and nothing is composed there. At ∀Δ′ and μΔ′ it is the map that (lift) gives for the structure of Δ′ moved along h. So at a cotensor it is composition with F(h), and at a limit it is given by the cone with the legs e_i ; T_i(h) and the cells of the limit applied to h, with their ends moved along h.
 
 *The cell h_u : u[σ] ; T(h) ≡ S(h) ; u[τ]* that moves a term u over the earlier entries along h is computed from u:
 - at an entry d it is h_d, and at a term over Γ the identity;
-- at a coherence or a composite it is the pasting of the cells of its arguments. This is an instance of the coherence rule, after the composites at the ends are named by variables;
-- in every other case, that is at S(h), T(h), another former and an opaque definition, it is nat_u(h), below.
+- at a coherence or a composite whose object arguments are all covariant expressions, it is the composite of the cells of its arguments, put in one after the other, from the last to the first. Each step is one instance of the coherence rule. For u = f₁ ; … ; f_n, step i has the cell κ : f_i ; h_i ≡ q in its context, with q a variable. The rule contracts along κ, and q is then substituted by h_{i−1} ; f_i[τ]. One instance for all steps would not do, since κ_{i+1} ends in a composite that contains h_i. In higher dimensions the lower ends are moved by mv, and at a multimap the steps are done for each input (`notes/reviews/section-6-and-last-structures-check-2026-12-23.md` §1);
+- in every other case it is nat_u(h), below: at S(h), T(h), another former, an opaque definition, and a composite that passes through an object that is not covariant. *Example of the last:* ev ∘ (X, ⌜s⌝) : X → X for ⌜s⌝ : ⊤ → X\X the name of s. There is no h_{X\X}, so ev and ⌜s⌝ have no cells of their own, but the composite has.
 
 The terms u inside the type of an entry are over the entries before it. So the program recurses on the length of Δ and then on the size of T, and it stops (`notes/ad-hoc-primitives.md` §2.3). (nat) is not used at an entry d: that it gives h_d there is a consequence of (nat-β), whose proof needs a morphism whose type already moves d by h_d (`notes/reviews/theorem-r-new-packages-check-2026-12-23.md` §6).
 
@@ -254,10 +256,11 @@ The terms u inside the type of an entry are over the entries before it. So the p
 (unit)                                              ⟹   [υ] ≡ 1_υ
 (nat)      Δ any signature,   Γ, Δ ⊢ c : (S₁, …, Sₙ ▸ T),   h : σ → τ a morphism
                                                     ⟹   nat_c(h) : c[σ] ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; c[τ]
-(nat-β)    the same c,   σ : Δ[A]                   ⟹   nat_c(1_σ) ≡ the coherence cell   c[σ] ; T(1) ≡ S(1) ; c[σ]
+(nat-β)    the same c,   σ : Δ[A]                   ⟹   nat_c(1_σ) ≡ the unit cell   c[σ] ; T(1) ≡ S(1) ; c[σ]
 ```
 A conclusion that is a structure or a morphism stands for one operation symbol for each carrier and each entry. All of it is stable under substitution in Γ. A signature can be both first and last, so the direction is part of the term.
 - **(nat) and (nat-β)** are stated for every signature with covariant sources and targets, whether or not it is first or last. S and T are covariant expressions. The context of c is exactly Γ, Δ, and c is any term.
+- **The unit cell.** It is the cell c[σ] ; T(1) ≡ S(1) ; c[σ] in (nat-β). It is made from cells T(1) ≡ 1 and S(1) ≡ 1. They are found by recursion on the expression. At a carrier the map is 1. At μΔ′ and ∀Δ′ the structure moved along 1 is joined to the structure itself, by the same cells for the smaller expressions in Δ′ and by (nat-β) for the terms in it, and then (unit) for Δ′ applies. The recursion is the one that computes the type of a morphism.
 - **What (nat-β) is for.** Without it nothing says which cell (nat) gives, and canonicity fails. It is the same clause as (coh-β) for the coherence rule: it says what the new cell is at an identity. It determines nat_c(h) for every c and h (`notes/ad-hoc-primitives.md` §2.3, Lemma).
 - **Lists.** For a last signature with all targets over Γ, the carrier of a structure may also be a list of objects, with shape inputs ⟦Dᵏ⟧ among them. Then [σ] is a multimap out of the list. Below, "W" includes this case.
 
@@ -388,9 +391,9 @@ A last structure whose targets contain the carrier is a coinductive object.
 **Semantics.** Sound in Cat_ω for limit-preserving accessible targets, accessible sources and strong morphisms: the forgetful functor from models creates limits and is accessible, so an initial model exists (Adámek–Rosický; Kerodon 9.4.9, 9.5.1–9.5.2), extended to finite contexts with cells. The target class is maximal among uniform ones: for a constant source A, having initial models for every A is a left adjoint to the target, which forces the target to preserve limits. For a last signature, linear sources preserve colimits, so colimits of structures are formed on the carriers, the structures form a presentable category, and it has a last object. Without the condition on sources the rule is unsound: the right adjoint to base change along the non-exponentiable {0<2} → [2] does not exist. (nat) is parametricity along the graph of a morphism (`notes/theorem-r-proof.md`). Some coinductive objects are also derivable from initial models and chapter 8 alone: streams ℕ\B, and more generally SnocList(E)\A as the final coalgebra of A × (E\–) for any A and E, (Agda-checked, 1-truncated: `CaTTExp.Coinductive.Streams`, `ConstArity`). Dependent-arity M-types: the coalgebra form for inductively given P needs no descent; the terminal-dialgebra form is not derivable without universality of finite coproducts, which DESC gives for finite copowers (Prop. U, §9.2; `notes/coinductive.md` §4–5, F12c).
 
 **Status.**
-- **The rule is argued and read, and not machine-checked.** Soundness, last structures included: `notes/theorem-r-proof.md`, `notes/reviews/first-or-last-structure-check-2026-12-23.md`. It gives everything that the binder ∀Δ.Φ gave: `notes/reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6. (nat-β) determines (nat), Lemma U, "Composites": the same review, `notes/reviews/theorem-r-new-packages-check-2026-12-23.md` §6 and `notes/reviews/first-or-last-structure-check-2026-12-23.md` §8. Canonicity: `notes/canonicity-new-kernel-assembled.md` §10, `notes/reviews/canonicity-first-last-structures-check-2026-12-23.md`.
+- **The rule is argued and read, and not machine-checked.** Soundness, last structures included: `notes/theorem-r-proof.md`, `notes/reviews/section-6-and-last-structures-check-2026-12-23.md` §4 (existence, for every allowed target), `notes/reviews/first-or-last-structure-check-2026-12-23.md`. It gives everything that the binder ∀Δ.Φ gave: `notes/reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6. (nat-β) determines (nat), Lemma U, "Composites": the same review, `notes/reviews/theorem-r-new-packages-check-2026-12-23.md` §6 and `notes/reviews/first-or-last-structure-check-2026-12-23.md` §8. Canonicity: `notes/canonicity-new-kernel-assembled.md` §10, `notes/reviews/canonicity-first-last-structures-check-2026-12-23.md`.
 - Last structures with a target that is not `lim`, such as ⊤ ⊔ X, in the gluing that the canonicity proof uses: argued and read (`notes/canonicity-new-kernel-assembled.md` §12).
-- **Unread:** the derivation of naturality of cells from (nat) for maps, in the review that proposed it (`notes/reviews/sheet-section-6-draft-check-2026-12-23.md` §2).
+- Naturality of cells from (nat) for maps: argued and read (`notes/reviews/sheet-section-6-draft-check-2026-12-23.md` §2).
 - *Machine-checked, for the earlier form with a binder:* INIT from it, 1-truncated over an abstract interface, `CaTTExp.HIT.LimFormInit`; binder kernel, `Binder/Brep`, `Binder/BrepCoh`, and INIT's formers on examples (`Binder/BrepInit`, `BrepInitExamples`, `BrepInitCohExamples`, `BrepInitCohComposite`).
 - The widest sound decidable condition on signatures: not pursued (ledger S52(a): no design element needs a wider one).
 - Soundness and maximality: **proved** (verified researcher answer). The answer states the theorem for any presentable category of carriers, "such as C, a slice, or the intersection of the specified marks", which covers several sorts over bases.

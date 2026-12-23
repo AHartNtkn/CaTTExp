@@ -1,3 +1,4 @@
+mod approx;
 mod betacl;
 mod check;
 mod cyl;

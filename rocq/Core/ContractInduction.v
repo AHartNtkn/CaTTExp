@@ -119,12 +119,16 @@ Proof.
   - rewrite <- (map_map (fun y => index_in y xs) var), index_in_seq by exact nd. rewrite arguments_ids by reflexivity. apply (subst_ids (length xs)).
   - now rewrite e, arguments_length, length_map.
 Qed.
-Lemma plain_row same (name_refl : forall k, same k k = true) accept D ls A G k l : contraction cell D ls = Some (G, k, l) ->
-  coh_rows_with cell same accept plain_name (index D ls A G (subst_ty A k) l) =
-  if mixed_ctx cell same D && (mixed_ctx cell same G && (mixed_ty cell same A && accept G (subst_ty A k))) then Some {| premises := [is_sub G k D]; arity := D; result := A |} else None.
+Lemma plain_row_with same (name_refl : forall k, same k k = true) extra accept D ls A G k l : contraction cell D ls = Some (G, k, l) ->
+  coh_rows_with cell same extra accept plain_name (index D ls A G (subst_ty A k) l) =
+  if mixed_ctx_with cell same extra D && (mixed_ctx_with cell same extra G && (mixed_ty_with cell same extra A && accept G (subst_ty A k))) then Some {| premises := [is_sub G k D]; arity := D; result := A |} else None.
 Proof.
   intros c. destruct (same_order same name_refl _ _ _ _ _ c) as [e1 [e2 e3]]. unfold index. cbn [coh_rows_with]. rewrite c, e1, e2, e3, Nat.eqb_refl, (proj1 (eqb_refl K same name_refl)). reflexivity.
 Qed.
+Lemma plain_row same (name_refl : forall k, same k k = true) accept D ls A G k l : contraction cell D ls = Some (G, k, l) ->
+  coh_rows_with cell same (fun _ => false) accept plain_name (index D ls A G (subst_ty A k) l) =
+  if mixed_ctx cell same D && (mixed_ctx cell same G && (mixed_ty cell same A && accept G (subst_ty A k))) then Some {| premises := [is_sub G k D]; arity := D; result := A |} else None.
+Proof. intros c. rewrite (plain_row_with same name_refl _ _ _ _ _ _ _ _ c), !mixed_none_ctx, mixed_none_ty. reflexivity. Qed.
 
 (* Θ, y : B, c : a ≡ y, d : A[a, refl] *)
 Definition start (P : Ctx K) (B : Ty K) (a : Tm K) : Sub K := sub_extend (sub_extend (ids (len P)) a) (refl_ B a).

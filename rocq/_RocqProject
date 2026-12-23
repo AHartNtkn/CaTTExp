@@ -239,6 +239,7 @@ Core/ConeCells.v
 Core/CarrierData.v
 Core/StructuresGrpd.v
 Core/Kernel.v
+Core/ShapeNatural.v
 Core/KernelCells.v
 Core/KernelPlanarExamples.v
 Core/StructuresGrpdExamples.v

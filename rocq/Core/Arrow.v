@@ -40,14 +40,10 @@
    first two cells: one use of the general form of the coherence rule (via,
    (coh′)) with both cells contracted ([move_sq]), in the gap g0. The
    composites are coherences over the n objects of the maps ([thn]).
-   j = 0 is accepted at every c. j = 1 is accepted when g0 is the first or the
-   last gap: c = 0 (no inputs after I), or a = 0 (I the first input), at every c.
-   With a, c ≥ 1, g0 is a middle gap, and [boundary_ok] refuses: the base,
-   c[0], c[1] and the interchanger c[i] are typed there (ArrowExamples'
-   base_inputs_after, points_inputs_after, interchange_inputs_after), but the
-   contraction in the move puts refl for a cell in a middle gap, and refl is a
-   coherence over Core/Cells.v's generic type, which turns the list of inputs
-   into one variable and so has no type in a middle gap (open-issues S127 (i)).
+   j = 0 is accepted at every c, and j = 1 at every a and c. With a, c ≥ 1, g0 is
+   a middle gap, and the contraction in the move puts refl for a cell there,
+   which is typed since the middle-gap reading of Core/Cells.v (sphere_at keeps
+   the list of inputs; open-issues S127 (i); ArrowExamples' middle_gap_typed).
    Which D are accepted is restricted: the sheet accepts every D for which
    c[i] : D(s, t; c[0], c[1]) at the generic c is an operation of SC; here
    only D = the square above is accepted ([boundary_ok]), which is the type
@@ -128,8 +124,9 @@ Definition square a c : Ty K :=
 Definition ar_ctx a c (D : Ty K) : Ctx K := extend (ar_base a c) D.
 (* Which displayed types are accepted. The sheet: those D for which c[i] : D(s, t; c[0], c[1]),
    at the generic c, is an operation, which SC checks. That check needs cells at two vertices
-   of a planar tree (above); until it is in, D is accepted only if it is the square. *)
-Definition boundary_ok a c (D : Ty K) : bool := Nat.leb (g0 a c) 1 && eqb_ty K eqK D (square a c).
+   of a planar tree (above); until it is in, D is accepted only if it is the square, in
+   every gap g0 (a middle one when a, c ≥ 1). *)
+Definition boundary_ok a c (D : Ty K) : bool := eqb_ty K eqK D (square a c).
 
 (* The tree with a cell at the vertex and a point at the leaf: objects X⃗
    (0 … a−1), D (a), Y⃗ (a+1 … a+c), A (a+c+1), f, g : (X⃗, D, Y⃗ ▸ A)

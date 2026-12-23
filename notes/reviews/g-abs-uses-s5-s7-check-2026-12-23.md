@@ -9,7 +9,7 @@
 - The sketch of the monic case needs its induction hypothesis restated (W2). With that, it goes through.
 - The argument that no countermodel is an ∞-topos model read at global points is correct (W3).
 
-**For the spec change.** The evidence supports one change: replace (G-abs) by (INV-grpd) as a mark rule in its form for maps, which is (W_G), and derive the form for cells by §5. It does not yet support replacing (G-abs) by (W) alone. That needs a positive answer to question 2 of `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md`, which already asks it.
+**For the spec change.** The evidence supports one change: replace (G-abs) by (INV-grpd) as a mark rule in its form for maps, which is (W_G), and derive the form for cells by §5. It does not yet support replacing (G-abs) by (W) alone. That needs a positive answer to question 2 of `archive/conjectures/retired/pointwise-equivalences-over-a-groupoid.md`, which already asks it.
 
 ## 1. §5, Theorem 1
 

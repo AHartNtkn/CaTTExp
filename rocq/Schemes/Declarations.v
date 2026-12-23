@@ -1,4 +1,5 @@
-(** Which scheme declarations are allowed (spec ch. 3 §3.9; notes/scheme-declarations.md).
+(** Which scheme declarations are allowed, in the extension of the kernel by
+    user-declared marks (notes/declared-marks-extension.md; notes/scheme-declarations.md).
 
     A block of schemes is declared at once. A name of the block may be the
     mark of an ∃-clause or the conclusion of a ∀-clause. It may occur nowhere
@@ -8,8 +9,9 @@
     ([no_self_marking]: such a scheme has no towers), and the check that a
     scheme needs before (S-coh₁) may be used ([coh1_ok]).
 
-    The kernel has no scheme declarations yet ([scheme n] in Syntax.v is only
-    a name), so nothing here is wired into the judgment. *)
+    The kernel itself has a fixed list of marks (spec ch. 3 §3.9, ledger S97) and
+    no declarations: [scheme n] in Syntax.v is only a name, and nothing here is
+    wired into the judgment. *)
 
 From Stdlib Require Import Bool.Bool Lists.List PArith.BinPos.
 From CaTTExp Require Import Syntax.
@@ -63,6 +65,10 @@ Definition all_ok p c :=
   forallb (fun '(A, ms) => negb (ty_mentions p A || marks_mention p ms)) (params c) &&
   negb (tm_mentions p (subject c)).
 Definition decl_ok p d := forallb (ex_ok p) (exs d) && forallb (all_ok p) (alls d).
+(** A block is a strongly connected component of the declarations, given whole:
+    [block_ok] looks for the names of the block only and does not check that other
+    names were declared earlier. Mutual schemes split over two calls would pass.
+    Finding the components and the scope of names belong to the declaration checker. *)
 Definition block_ok (b : list (positive * decl)) : bool :=
   forallb (fun '(_, d) => decl_ok (in_block (map fst b)) d) b.
 
@@ -148,7 +154,11 @@ Proof. reflexivity. Qed.
 Definition collapse : decl := mk_decl [] [all [(star, []); (arr star (var 1) (var 3), [])] (var 4) inv].
 Example collapse_declared : ok [(1%positive, collapse)] = true. Proof. reflexivity. Qed.
 Example collapse_no_coh1 : coh1 [] [(1%positive, collapse)] = false. Proof. reflexivity. Qed.
-Example names_collapse : coh1 [] [(2%positive, asks)] = false. Proof. reflexivity. Qed.
+(* [asks] names scheme 1. It is refused while 1 is not accepted, as when 1 is [collapse],
+   and passes once it is. *)
+Example names_not_accepted : coh1 [] [(2%positive, asks)] = false. Proof. reflexivity. Qed.
+Example names_accepted : coh1 [1%positive] [(2%positive, asks)] = true. Proof. reflexivity. Qed.
+Example names_collapse : coh1 [] [(1%positive, collapse); (2%positive, asks)] = false. Proof. reflexivity. Qed.
 (* The same collapse without parameters, over the 2-disc (x y : ⋆) (u v : x → y)
    (t : u → v) = levels 0 to 4: "the source u of t is inv". At t = 1_u it holds
    for every arrow u, so (S-coh₁) would make every arrow invertible. (The note
@@ -171,24 +181,29 @@ End Examples.
 (** * Why: the declaration [curry] has no towers *)
 
 (** Whatever family [X] interprets P, if P-evidence for t is the same thing as
-    a function from the instances (y, c, p) of the parameters to evidence that
-    t is [Good], then every cell is Good. Only the logical equivalence is used,
+    a function from the instances (y, c, e, p) of the parameters, with e : [Inv2 c]
+    the mark `inv` on c, to evidence that t is [Good], then every cell is Good.
+    [move] carries Good along marked cells only. Only the logical equivalence is used,
     so this covers the product reading and the natural one. *)
-Theorem no_self_marking (Cell : Type) (R : Cell -> Cell -> Type) (Good : Cell -> Type)
-  (refl : forall t, R t t) (move : forall y t, R y t -> Good y -> Good t)
+Theorem no_self_marking (Cell : Type) (R : Cell -> Cell -> Type)
+  (Inv2 : forall y t, R y t -> Type) (Good : Cell -> Type)
+  (refl : forall t, R t t) (refl_inv : forall t, Inv2 t t (refl t))
+  (move : forall y t (c : R y t), Inv2 y t c -> Good y -> Good t)
   (X : Cell -> Type)
-  (out : forall t, X t -> forall y, X y -> R y t -> Good t)
-  (into : forall t, (forall y, X y -> R y t -> Good t) -> X t) :
+  (out : forall t, X t -> forall y, X y -> forall c : R y t, Inv2 y t c -> Good t)
+  (into : forall t, (forall y, X y -> forall c : R y t, Inv2 y t c -> Good t) -> X t) :
   forall t, Good t.
 Proof.
   intros t.
-  assert (good : forall y, X y -> Good y) by (intros y p; exact (out y p y p (refl y))).
-  exact (good t (into t (fun y p c => move y t c (good y p)))).
+  assert (good : forall y, X y -> Good y) by (intros y p; exact (out y p y p (refl y) (refl_inv y))).
+  exact (good t (into t (fun y p c e => move y t c e (good y p)))).
 Qed.
 
 (** One direction is harmless: with [out] alone, the empty family is a model.
     The kernel has only [out] ((S-∀)), since ∀-clauses with parameters have no
     introduction rule. *)
-Example only_out_is_harmless (Cell : Type) (R : Cell -> Cell -> Type) (Good : Cell -> Type) :
-  let X := fun _ : Cell => Empty_set in forall t, X t -> forall y, X y -> R y t -> Good t.
+Example only_out_is_harmless (Cell : Type) (R : Cell -> Cell -> Type)
+  (Inv2 : forall y t, R y t -> Type) (Good : Cell -> Type) :
+  let X := fun _ : Cell => Empty_set in
+  forall t, X t -> forall y, X y -> forall c : R y t, Inv2 y t c -> Good t.
 Proof. intros X t []. Qed.

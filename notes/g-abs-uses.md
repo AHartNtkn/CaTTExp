@@ -1,6 +1,6 @@
 # What (G-abs) is still needed for
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. It starts from the researchers' note `conjectures/answered/g-abs-and-proof-relevant-schemes.md` (the Note). The Note is checked: §§2–5 in `reviews/g-abs-germ-separation-check-2026-12-23.md`, §7 in `reviews/g-abs-section-7-check-2026-12-23.md`. **§§2–4 here are checked** (`reviews/g-abs-uses-check-2026-12-23.md`, N1–N4 applied). **§6 is checked** (`reviews/g-abs-uses-s6-check-2026-12-23.md`). **§§5 and 7 are new and unchecked.***
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. It starts from the researchers' note `conjectures/answered/g-abs-and-proof-relevant-schemes.md` (the Note). The Note is checked: §§2–5 in `reviews/g-abs-germ-separation-check-2026-12-23.md`, §7 in `reviews/g-abs-section-7-check-2026-12-23.md`. **§§2–4 here are checked** (`reviews/g-abs-uses-check-2026-12-23.md`, N1–N4 applied). **§6 is checked** (`reviews/g-abs-uses-s6-check-2026-12-23.md`). **§§5 and 7 are checked** (`reviews/g-abs-uses-s5-s7-check-2026-12-23.md`): §5 holds with P1–P3; in §7 the reduction to (W) in §0 item 5 is not shown (W1, the remaining uses need (W_G)), and the monic case needs W2.*
 
 ## 0. Outcome
 

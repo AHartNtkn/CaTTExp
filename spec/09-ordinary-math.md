@@ -62,7 +62,7 @@ C also has the `grpd_{max(n+1,1)}` datum of chapter 3. The converse fails: `grpd
 
 **Truncation is not closed under colimits.** The circle is a colimit of points. So there is no general rule for first structures.
 
-**Open.** Is the free category on a graph of sets 1-truncated? This is true in the model, and no proof in the system is known (T-graph, T-loc).
+**Free categories.** The free category on a graph of sets is 1-truncated (T-graph). By descent its arrows are the paths in the graph (§9.4), and these form a set.
 
 ## 9.2 Fibrations and descent
 
@@ -151,7 +151,7 @@ The conditions are checked by reading the syntax. *Why there is no exact conditi
 
 ### Structures and their maps
 
-A **structure** of Δ on A, or **model**, gives a value to each entry, with A for the carriers. A **morphism** h : σ → τ has a map h_X for each carrier, and it preserves each operation and each cell up to a cell of type ≡.
+A **structure** of Δ on A, or **model**, gives a value to each entry, with A for the carriers. A **morphism** h : σ → τ has a map h_X for each carrier, and for each other entry e, an operation or a cell, a cell h_e of type ≡, which says that h preserves e.
 
 *Example.* For (X; z; s), a morphism is a map h with z ; h ≡ z′ and s ; h ≡ h ; s′. For a cone, it is a map that commutes with the legs.
 

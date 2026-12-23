@@ -80,3 +80,31 @@ Coherence of e is used in 1 and 2. For an e that is only merely idempotent the c
 | K-1, K-2: write in the two steps, and the sentence on uniqueness | the same |
 | K-3: say so in the paragraph on condensations | the same |
 | §1: the sentence on "the usual proof", "in the dual form", and "only if" | the same |
+
+## Second reading: Proposition 5a, and the repairs
+
+*The same day, after PRs 3778 and 3782.*
+
+**P-1, P-2, K-1 and K-2 are written in as asked, and right. Proposition 5a holds.** Two additions, U-1 and U-2, make "in exactly one way" as strong as it should be. Neither changes the argument.
+
+*Step 1* ✓.
+- For z in C_R, a full sub-object of Fun(Cᵒᵖ, B), the restriction of Hom_{C_R}(–, z) to Cᵒᵖ is z itself: at c it is the object of maps F(–, c) → z, which is z(c) as z is local. *This is used for "for all z" and should be said.*
+- So restriction is a map G′(z) → Hom(z, q\*G′), natural in z. At z = q y both sides are G′(q y), and the map corresponds to the identity at 1_y. So it is invertible there, and everywhere, as every z is merely some q y. ✓
+
+*Step 2* ✓. B⁺ has to contain the fibres Hom_D(G c, d), over the groupoid Core(C) × Core(D). B is full in it. Representability in d is the existence of a first object, so it is a property. The family over C_Rᵒᵖ × D is contravariant in z and covariant in d, so H is covariant. ✓ H q ≡ G by Yoneda in d.
+
+*Step 3* ✓ for the existence of a cell H ≡ H′ over G.
+
+**U-1. "Local" is a property.** Step 2 needs the family Hom(z, M(d)) to be local at every z, and it is known only for z merely some q y. For a datum that is a structure this would not follow. Under the hypothesis on R it does: Z carries the datum iff its unit Z → R(Z) is invertible. If Z has the datum, 1_Z factors as Z → R(Z) → Z, and the other composite R(Z) → R(Z) agrees with 1 after the unit, so it is 1. The converse is clear. One sentence. The same argument shows that Z is local iff maps R(E) → Z and E → Z agree for all E, so **local objects are closed under limits.**
+
+**U-2. One way, with all higher cells.** Step 3 gives a cell between two extensions. The statement wanted is that Fun(C_R, D) → Fun(C, D) is an equivalence.
+1. *Points.* Run steps 1 to 3 over a base with a further factor V, a groupoid. With V the groupoid of all pairs of an H and a cell H q ≡ G, the generic pair is equal to the constant one. So V ≃ ⊤.
+2. *Cells of dimension k.* Use Fun(⟦Dᵏ⟧, D) in place of D. Its homs are finite limits of homs of D, so they are local by U-1. By (cells) this is enough.
+
+*Test cases.* R the truncation to sets: C_R is the homotopy category, and functors to a category with set homs factor through it uniquely. R = |–| on an object with ω-categories as homs: C_R is the (∞,1)-category with all cells above dimension 1 inverted. Both are right.
+
+So D31 for n ≥ 2 has what it needs from here. What is left there is the point on bimodules.
+
+| Item | Owner |
+|---|---|
+| U-1, U-2, and the sentence in step 1: write in | "List wanted results from the literature" |

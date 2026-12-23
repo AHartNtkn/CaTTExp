@@ -84,6 +84,8 @@ For E cartesian, Π(E, Z) is cocartesian. Use arrows c_! g₀ = t ; g₀ → g�
 
 The sheet uses L(h): E₀ ⊗ I with its vertical squares inverted, glued to E₁ along h.
 
+*Note (2026-12-23, "Settle the kernel mark judgment"): the proof below uses (effective) in the earlier form, with L(t) and its clause on lifts. With the rule of the sheet (two clauses, P(h)) the same results come from Proposition 9 of §7, whose step 2 goes through `universal-from-descent.md`, and from (glue-tr) (`descent-one-rule.md` §2).*
+
 > **Corollary 3.** (effective)⁺ at → gives (universal)⁺ at →, and (C2)⁺: (A ⊗ I) ×_A E₀ is E₀ ⊗ I with its vertical squares inverted.
 
 *Proof.* Let E be as in §2. By (effective), L(t) → S is a cocartesian fibration with ends E₀, E₁ and transport t. By Proposition 2, for L(t) and for E, both are P(t). Let ψ be the equivalence E ≃ P(t) → L(t). The canonical map L(t) → E followed by ψ is 1, by the universal property of L(t): it is the identity on E₁, and it sends the arrows m to the lifts e → t(e) and these to lifts of L(t), which are the arrows m by (effective). So the canonical map is the inverse of ψ, up to ≡. (C2) is the case E := q^*E₀. ∎
@@ -98,7 +100,7 @@ The proof in `descent-comparison-form.md` §3 uses v = − at → twice: in §3.
 
 > **Lemma 4 (the end 0).** Let F be a cocartesian fibration over S, f in F₀ over x, and w an arrow (x, 0) → (y, 0) of S. Then w_! f ≅ q(w)_! f. So the arrows of S from the end 0 to the end 0 are those of A.
 
-*Proof.* F is L(t), for its transport t. Let η : F₀ → T F₀ be the unit of the free fibration over A.
+*Proof.* F is L(t), for its transport t. Let η : F₀ → T F₀ be the unit of the free fibration over A. *(With the rule of the sheet read P for L throughout: F is P(t) by Proposition 2, and P(1) = q^*F₀ by definition, so no (C2) is needed.)*
 1. By Lemma 4 of that note there are maps of fibrations over S, k_t : L(η) → L(t) and k₁ : L(η) → L(1) ≃ q^*F₀. Both are the identity at the end 0.
 2. In q^*F₀ the transport along w is q(w)_!. So this is so in L(η), and then in F.
 3. Take F := (x, 0) ↓ S and f := 1. Then w ≅ ι₀(q(w)). As q ι₀ = 1, the claim about arrows follows. ∎

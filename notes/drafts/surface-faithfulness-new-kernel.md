@@ -123,7 +123,7 @@ None of them states (K≡). The reduction above is in-house.
 Its step "c ↦ eqv(t; …) is an equivalence in V_∞" has no citation that covers it as it stands. It is not needed if route K holds.
 
 **Collapse lemma** [unchanged]. Its proof uses (P) relative to a boundary and nothing else. With (P≡) it holds as stated, with atoms of type ≡ replaced by variables of type ≡ in step 1.
-- *`rocq/Surface/CoherenceDim.v`.* Its hypothesis, that a coherence has no argument above its own dimension, may fail: the new rule has no condition that every entry of Δ is used, so a contracted entry can lie higher. Either the kernel adds that condition, or `Collapse.v` asks the bound only for the entries that survive contraction. To be checked with the owner of `rocq/Surface/` (owner of the check: "Verify coherence for homwise Steiner diagrams").
+- *The bound on dimensions (settled 2026-12-23).* The old hypothesis, that a coherence has no argument above its own dimension, fails under the new rule. `Collapse.v` no longer uses it, and `CoherenceDim.v` is removed (`reviews/surface-after-coherence-rule-check-2026-12-23.md` §2). For the new rule, the pure types have to include ≡-types, and a coherence is pure when Δ, A, Θ, A₀ and ρ are.
 
 ### 3.2 Atoms: what each former must supply
 
@@ -168,7 +168,7 @@ Steps 1–4 are unchanged, with (P≡) for (P). *Step 5 changes:* there are no m
 |---|---|---|
 | 1 | old (P) for (A), (U), (D₀), finite directed computads, also for e_∞ | argued, read (old §4 rows 1–2) |
 | 2 | (P≡) by the old rank induction (§3.1, route K), with (R≡) and (K≡) | **argued here, unread.** The main obligation. (K≡) reduces to the old profilewise equivalence by contraction and (coh-β) |
-| 3 | collapse lemma | from 2. Rocq: `Collapse.v` from (P), and `CoherenceDim.v` to be re-checked (§3.1) |
+| 3 | collapse lemma | from 2. Rocq: `Collapse.v` from (P), with no bound on dimensions (§3.1) |
 | 4 | change of a parameter | derived induction (kernel note §4, checked); (C1)–(C5) to be derived from it (author of the kernel note) |
 | 5 | change of a body | as before, with (LIFT) at ≡ |
 | 6 | FULL: moving the premise | open with FULL |
@@ -200,7 +200,7 @@ Nothing has become opt-in. The one place where the user sees more than before is
 | # | Item | Owner |
 |---|---|---|
 | 1 | (R≡) against AU, (K≡) of §3.1, and a reading of route K | SID. “Find unbiased rules for the kernel” is reading the draft. Outbox only if both route K and route T stall |
-| 2 | CoherenceDim under the new rule | "Verify coherence for homwise Steiner diagrams", with the owner of `rocq/Surface/` |
+| 2 | `Collapse.v` for the new coherence rule: pure types with ≡, and the wider meaning of a pure coherence | "Verify coherence for homwise Steiner diagrams", once the Rocq kernel has the new rule |
 | 3 | (NF′) for words with cells of type ≡ and (i≡), and deciding (ii) | SID. Words in ≡-cells and the \|·\| law add one sort and one rewrite. `equal_iff_nf` should extend unchanged, by step 0 |
 | 4 | (C1)–(C5) from the derived induction | author of `invertible-cells-by-coherence.md` |
 | 5 | Lemma N and §1.2 for tables and labels as contexts | SID, once the uniform-kernel proposal is checked |

@@ -5,7 +5,7 @@ Reader: thread "Verify coherence for homwise Steiner diagrams", 2026-12-23. Read
 **Verdict.**
 - **§2 is CORRECT.** Deciding ≈ after contraction is unsound. Precisions K1–K3 complete the argument.
 - **§3 has one error, K4.** |refl_t| ≈ 1_t does not follow from (ii). It has to be a clause of its own.
-- **The dimension bound fails under the new rule, and nothing needs it.** The collapse lemma is now machine-checked without any bound, for every table of formers (§2 below).
+- **The dimension bound fails under the new rule, and nothing needs it.** The collapse lemma is now machine-checked without any bound, for every table in which the type of a typed term is a type (§2 below).
 
 ## 1. The counterexample
 
@@ -33,7 +33,7 @@ Reader: thread "Verify coherence for homwise Steiner diagrams", 2026-12-23. Read
 
 **The bound is not needed.** It was used only to show that the list of atoms of a substitution is finite. There is a direct argument. Let σ : P → Γ with P pure. The type of an entry of σ is a pure type of P after the entries before it, so its atoms are listed already. The same holds for the arguments of a coherence whose context and type are pure. So recursion on σ is enough.
 
-*Machine-checked:* `rocq/Surface/Collapse.v`, `list_exists`, no axioms. `collapse_cell` and `collapse_shape` no longer have the hypothesis `coherence_dim`, so they hold for every table of formers, with (DES) or without. `CoherenceDim.v` had no other use and is removed. The proof reads no side condition, so it carries over to the new rule, with a coherence called pure when Δ, A, Θ, A₀ and ρ are all pure. That last step is argued, since the Rocq kernel does not have the new rule.
+*Machine-checked:* `rocq/Surface/Collapse.v`, `list_exists`, no axioms. `collapse_cell` and `collapse_shape` no longer have the hypothesis `coherence_dim`, so they hold for every table in which the type of a typed term is a type (`presupposed`), with no bound on dimensions and no condition on shapes. Tables with (DES) are covered when they meet that condition, as the kernel's do (`rocq/Kernel/Presupposition.v`). `CoherenceDim.v` had no other use and is removed. The proof reads no side condition, so it carries over to the new rule, with a coherence called pure when Δ, A, Θ, A₀ and ρ are all pure. Two definitions change with it. Δ may contain ≡, so the pure types have to include ≡-types. The atoms are the terms that are not pure coherences, so `find_coh` has to use the wider meaning of pure too. That last step is argued, since the Rocq kernel does not have the new rule.
 
 ## 3. (NF′) and `rocq/Surface/`
 

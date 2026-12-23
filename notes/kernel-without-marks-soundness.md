@@ -7,7 +7,7 @@
 - **Soundness in C and D** (§§1–3). ≡ is read as the path type of the spaces of cells. Then refl, ind and comp are path induction. (path) needs one fact for each witness: the arrow t is genuinely invertible. For each witness this is a row that the present kernel already has.
 - **Nothing depends on which witness is given.** Completeness makes the paths over an invertible t a contractible space.
 - **No new condition on the rules was found.** Three points depend on their exact text (§3).
-- **Gluing** (§4). The rows for refl, ind and ≡ are the present (CYL-ind) row. (path) is a row of contractible choices. One input is not yet written: how ≡-terms sit in the marked realization (§4.1).
+- **Gluing** (§4). The rows for refl, ind and ≡ are the present (CYL-ind) row. (path) is a row of contractible choices. ≡-terms compute the path spaces of the marked realization, at every level (Proposition 3). `canonicity-without-marks.md` has the full gluing argument, by "Find unbiased rules for the kernel".
 
 ## 1. The reading
 
@@ -78,7 +78,30 @@ Gl is the marked gluing over the syntax of the new kernel (KS §§38, 46.3). Let
 
 - *D is as KS needs it.* It contains the identities, by refl. It is closed under composition, whiskering and inverses, and under `inv` cylinders, by `kernel-without-marks.md` §3. It is saturated, by the witness `data`. These are derivations in the syntax.
 - *A term c : a ≡ b gives a point.* |c| is in D, so 𝓛N(|c|) is an equivalence, and by completeness of 𝓛N a path.
-- *What this uses.* That c ↦ 𝓛N(|c|) respects ≡ between ≡-terms. By `co_lift_full`, |·| is an embedding in the syntax: c ≡ c′ is equivalent to |c| ≡ |c′|. So ≡-terms add nothing to the cells of D up to ≡. **This is argued one level at a time, from the Rocq lemma, which is itself about one level. That the realization of the syntax with ≡-types is the marked realization of the syntax with D, at all levels together, is not written.** It is the input I would check first. KS §55.3 asserts it.
+- *What this uses.* The terms of the ≡-types compute the path spaces of the realization, in every dimension. That is Proposition 3.
+
+**Setting.** H is the algebra of the arrow terms over the context at hand, with marks D. Y := F_D H is its marked realization, and u : H → Y the strict unit (Part I of the marked-gluing answer, `conjectures/answered/homotopy-canonicity-marked-gluing-presentation-2026-12-22.md`). H is computad-cofibrant for the reason it is now (KS §23.1): two terms are equal only if they are identical, so H is free on the terms whose head is not a core head. The terms ind(…) of arrow type are among these generators.
+
+*D satisfies the conventions of Part I §1.* Two inverse candidates with marked laws: `data_of_Inv`. Finite bi-inverse introduction: `data`. Structural coherences: `coh`. Propagation: `kernel-without-marks.md` §3. The chosen opposites are marked: `Inv_inverse`.
+
+**Iterated coercion.** Let r be an iterated ≡-term over an arrow type, ⋆ or a multimap type B. Put ‖a‖ := a for a : B, and ‖e‖ := |ap_{‖·‖}(e)| : ‖p‖ → ‖q‖ for e : p ≡ q. So ‖c‖ is |c| at the first level. The ends match literally, because ap of a function goes between its values. ‖e‖ is in D.
+
+> **Lemma 2′.** At every level ‖·‖ is an embedding. So for parallel p, q and t : ‖p‖ → ‖q‖ in D there is e : p ≡ q with ‖e‖ ≡ t.
+
+*Proof.* By induction on the level. At level 0, ‖·‖ is the identity. At the next level ‖·‖ on p ≡ q is ap_{‖·‖} : (p ≡ q) → (‖p‖ ≡ ‖q‖) followed by |·|. The first is an equivalence, since ‖·‖ is an embedding one level down. The second is an embedding, since its fibres Inv(t) are properties (Theorem 3.2). For the last claim, t in D gives t̂ : ‖p‖ ≡ ‖q‖ with |t̂| ≡ t, and t̂ lifts to e along the equivalence. ∎
+
+> **Proposition 3.** There is a function θ from iterated ≡-terms to iterated paths in Y, over u and compatible with ends, such that every path in Y between θ(p) and θ(q) is θ(e) for some e : p ≡ q, up to a path. This holds at every level. At the bottom, every point of the space of cells of Y with ends in u(H) is u(t), up to a path, by the chart property.
+
+*Proof.* In Y, let ‖·‖_Y be the same iterated map from paths to cells, with Fact 1's j for |·|. It is an embedding whose image is the invertible cells, by the proof of Lemma 2′ in spaces. Define θ by induction on the level. For e : p ≡ q, the cell u(‖e‖) is invertible, since u sends D to equivalences. Its ends are u(‖p‖) and u(‖q‖), which are joined to ‖θp‖_Y and ‖θq‖_Y by the choices made before. So the space of paths from θ(p) to θ(q) with a path from ‖·‖_Y to u(‖e‖) is contractible. Choose a point of it.
+For surjectivity, let γ be a path from θ(p) to θ(q). ‖γ‖_Y is an invertible cell with ends u(‖p‖), u(‖q‖). By the chart property of Part I §§1–2 it is u(t), up to a path, for a cell t : ‖p‖ → ‖q‖ of H, and t is in D since u reflects marks. Lemma 2′ gives e with ‖e‖ ≡ t. So θ(e) and γ have the same image under the embedding ‖·‖_Y, up to a path. ∎
+
+*Why one level at a time is enough.* Path spaces are spaces, and a map of spaces is an equivalence if it is surjective relative to each sphere, for each finite n. There is no infinite tower to realize at once. This is where the statement differs from the one for directed cells, where C and D disagree.
+
+**Consequences for the rows.**
+1. A path in Y from (a, refl) to a point (b, c) comes from an ≡-term, so ind's syntactic value is a section over the based path space, as step 4 of KS §46.3 asks. That space is contractible, as every based path space is.
+2. A closed c : a ≡ b has a glued value over θ(c), and its displayed part is a path over it.
+
+**What is left here.** θ is a function on terms, with contractible choices. The interpretation into Gl must also be strict in the heads refl, ind and path. This is treated in `canonicity-without-marks.md` §§3–4 (2026-12-23), which was written at the same time and proves Proposition 3 in its own way (Lemma 1 there). For the gluing, that note is the one to follow, and this section is a second proof of its Lemma 1. Lemma 2′ also uses Theorem 3.2 and embeddings inside the kernel. Its motives contain sums and functions, and the encoding in `rocq/Equiv/` tests whether the bare (ind) covers them (N4 of `reviews/kernel-without-marks-revised-check-2026-12-23.md`).
 
 ### 4.2 The other rows
 
@@ -100,7 +123,7 @@ Gl is the marked gluing over the syntax of the new kernel (KS §§38, 46.3). Let
 
 | Item | Owner |
 |---|---|
-| §4.1: the realization of the syntax with ≡ is the marked realization at D, at all levels | this thread to write; it feeds canonicity ("Find unbiased rules for the kernel") |
+| §4.1: Proposition 3, and `canonicity-without-marks.md` Lemma 1, to read | the reader of either note |
 | §2.1: `cmp`, former by former, against the list of comparison cells in the spec | the reader of this note |
 | The entry clause of (ind) at fibration types: that the five are properties in C, with (CF-wh) at every level | the reader; source `property-certificates.md` §4 |
 | Wording: name the exclusions of §3, point 1, in `kernel-without-marks.md` §1.1 | this thread, when the rules are next changed |

@@ -184,6 +184,8 @@ Core/ContractPaths.v
 Core/ContractOrder.v
 Core/Multimap.v
 Core/MultimapExamples.v
+Core/MultimapStructures.v
+Core/MultimapStructuresExamples.v
 Core/Cones.v
 Core/CoreLimit.v
 Core/CoreLimitExamples.v

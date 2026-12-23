@@ -1,5 +1,5 @@
 (* The coherence rule over contexts with invertible cells
-   (notes/invertible-cells-by-coherence.md §2, second version), as rows of a
+   (notes/invertible-cells-by-coherence.md §2, third version), as rows of a
    table: (coh) over a context that contracts (Core/Contract.v), its general
    form through a pattern (Θ, A₀) and ρ with its comparison (coh-β), and the
    operation (eqv).
@@ -92,9 +92,20 @@ Definition side_after (equiv : bool) (G : Old.Ctx Empty_set) (B : Old.Ty Empty_s
   else GraySupport.gray_side G B t u.
 Definition is_cell (A : Ty K) : option bool := match A with arr _ _ _ => Some false | eqv _ _ _ => Some true | _ => None end.
 
+(* §2: a pattern is built from variables and coherences only. A former other
+   than (coh) itself is refused here, even in an argument that contraction
+   drops, and so is the general form. *)
+Fixpoint pattern_tm (t : Tm K) : bool := match t with
+  | var _ => true | coh _ _ s => pattern_sub s
+  | former k _ s => match which k with Some mcoh_name => pattern_sub s | _ => false end end
+with pattern_sub (s : Sub K) : bool := match s with sub_empty => true | sub_extend s t => pattern_sub s && pattern_tm t end.
+Fixpoint pattern_ty (A : Ty K) : bool := match A with
+  | star => true | arr B t u | eqv B t u => pattern_ty B && (pattern_tm t && pattern_tm u) | tformer _ _ _ => false end.
+Fixpoint pattern_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => pattern_ctx G && pattern_ty A end.
+
 Context (fuel : nat).
 Definition accept (D : Ctx K) (A : Ty K) : bool :=
-  match is_cell A, contract D with
+  pattern_ctx D && pattern_ty A && match is_cell A, contract D with
   | Some equiv, Some (D0, kappa, _) =>
       match read_ctx fuel D0, read_ty fuel (subst_ty A kappa) with
       | Some G, Some (Old.arr B t u) => PastingCheck.check_pasting no_name G && side_after equiv G B t u
@@ -110,16 +121,20 @@ Definition eqv_ctx (G : Ty K) : Ctx K := data_ctx G.
 Context (eq_name : K -> K -> bool) (acc : Ctx K -> Ty K -> bool).
 Definition coh_rows (k : coh_name) (ix : Data K) : option (row K) := match k, ix with
   | mcoh_name, d_ctx D [] (d_ty A d_nil) =>
-      if acc D A then Some {| premises := [is_ctx D]; arity := D; result := A |} else None
+      (* κ is typed: a premise, since no theorem says it yet *)
+      match contract D with
+      | Some (D0, kappa, _) =>
+          if acc D A then Some {| premises := [is_ctx D; is_sub D0 kappa D]; arity := D; result := A |} else None
+      | None => None end
   | via_name beta, d_ctx D [] (d_ty A (d_ctx Th [] (d_ty A0 (d_sub rho d_nil)))) =>
       match is_cell A, contract D with
       | Some _, Some (D0, kappa, _) =>
           if eqb_ty K eq_name (subst_ty A kappa) (subst_ty A0 rho) && acc Th A0
           then Some (if beta then
             (* (coh-β): over Γ₀, the term at κ is the pattern at ρ *)
-            {| premises := [is_ctx D; is_ty Th A0; is_sub D0 rho Th]; arity := D0;
+            {| premises := [is_ctx D; is_sub D0 kappa D; is_ty Th A0; is_sub D0 rho Th]; arity := D0;
                result := eqv (subst_ty A kappa) (via D A Th A0 rho kappa) (mcoh Th A0 rho) |}
-            else {| premises := [is_ctx D; is_ty Th A0; is_sub D0 rho Th]; arity := D; result := A |}) else None
+            else {| premises := [is_ctx D; is_sub D0 kappa D; is_ty Th A0; is_sub D0 rho Th]; arity := D; result := A |}) else None
       | _, _ => None end
   | eqv_name co, d_ty G d_nil => let n := len (poles G) in let x := var n in let y := var (n + 1) in
       if eqb_ty K eq_name (generic G) G && has_arrows G then

@@ -210,6 +210,7 @@ Equiv/GrpdExamples.v
 Core/Syntax.v
 Core/Typing.v
 Core/Subst.v
+Core/SurfaceTheory.v
 Core/Cells.v
 Core/CellsTyped.v
 Core/Side.v

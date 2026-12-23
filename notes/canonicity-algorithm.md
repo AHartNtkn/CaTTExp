@@ -370,7 +370,13 @@ A canonical cell value of ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ is a word in the letters m(a,
 
 **Entries of type ≡** (§3.3 there). I ⊗ ⟦Jʲ⟧ has the generator (c, top), which is invertible by (INV-fac). Its inverse letter is evaluated through the term that (INV-fac)'s derivation builds, unfolded as for any derived rule (B4). This is no new clause, but it needs (INV-fac) to be a term and not a mark.
 
-**Verdict.** Nothing gets stuck, provided two things hold: canonical values of ⊗ are m-words, and (INV-fac) is a term. The inverse s has no reduction rule of its own in the kernel. The evaluator reduces it by l and the β of c, which are kernel cells.
+**Verdict.** Nothing gets stuck. The inverse s has no reduction rule of its own in the kernel. The evaluator reduces it by l and the β of c, which are kernel cells. **The two conditions hold, with proofs on file:**
+- *Values of ⊗ are m-words.* ⊗ is defined on the sheet as a first structure, U ⊗ V := μ(X, m : (U, V ▸ X)) (`spec/kernel-summary.md` §6, the table of definitions). So the two parts of the claim are already on file:
+  - points: the gluing row for μ with multimap entries (`canonicity-new-kernel-assembled.md`, the table row "Initial models", through Lemma L, read) gives closed points ≡ m(u, v);
+  - cells: §7.1's row for first structures, with E4, gives cell values as words in the cell letters of Δ at values. For Δ = (m), a multimap entry, these letters are m at cell values of its inputs, and m(a, b) at two positive cells is the action of m on two shape inputs.
+
+  No new proof is needed. The status is that of §7: argued and read once.
+- *(INV-fac) is a term.* It is derived on the sheet (§11, "Invertible cells"), as one instance of (ind) and (coh≡) over the context of the generator. One factor is taken as |c|, and at c := refl the two ends are joined by a coherence (`kernel-without-marks.md` §3, item 3.7; its key lemmas are machine-checked in `rocq/Design/InvertibleCells.v`). The checker builds the same terms (`Checker::inv_coh`). The evaluator keeps its inverse letter as a letter, and it reduces it by (coh-β) only when c's value is refl.
 
 ## 4. For "Build a runnable kernel checker and dogfood proofs"
 

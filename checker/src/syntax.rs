@@ -105,6 +105,9 @@ pub enum Ty {
     /// is an ordinary map X → Z; `Store::multi` normalizes). A cell over it
     /// (`Arr` with this base) has its time slot in the rightmost gap.
     Multi(Vec<TmId>, TmId),
+    /// S101 (experimental, `--eqv`): t ≡_B u, the type of invertible cells
+    /// (notes/kernel-without-marks.md §1.1). B is any type.
+    Eqv(TyId, TmId, TmId),
 }
 
 /// The rows of chapter 8 §8.3 that the checker implements (n = 0 goals).
@@ -211,6 +214,10 @@ pub enum DesKind {
     R,
     Lam,
     Rho,
+    /// the two entries of Inv(t) for a former whose rebuild is pending:
+    /// c⟨t⟩ : u ≡ v and d⟨t⟩ : |c⟨t⟩| ≡ t, read off its label
+    GivC,
+    GivD,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -288,6 +295,9 @@ pub struct OpqDef {
     pub obj: Option<Marks>,
     /// explicit parameters, for printing
     pub explicit: Vec<bool>,
+    /// a primitive with no body: a coherence over a type with other
+    /// formers (`via`), or its (coh-β). Never unfolded.
+    pub prim: bool,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -300,6 +310,19 @@ pub struct Entry {
 pub struct Head {
     pub ctx: CtxId,
     pub ty: TyId,
+    /// the displayed contraction of an index with ≡-entries (spec §4,
+    /// "Displayed boundaries"): an entry of `Store::disps`; 0 is the empty
+    /// display (no step, the inherited order)
+    pub disp: u32,
+}
+
+/// A displayed contraction: the steps in order, each (c, y) the ≡-entry c
+/// and the end y it removes (entry indices of Δ), and the order of the
+/// entries left (empty: the inherited order). The kernel verifies it.
+#[derive(Clone, PartialEq, Eq, Hash, Debug, Default)]
+pub struct Disp {
+    pub steps: Vec<(u32, u32)>,
+    pub order: Vec<u32>,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -351,6 +374,7 @@ pub struct Store {
     pub tys: Interner<Ty>,
     pub ctxs: Interner<Vec<Entry>>,
     pub heads: Interner<Head>,
+    pub disps: Interner<Disp>,
     pub breps: Interner<Brep>,
     pub vars: Vec<VarInfo>,
     pub star: TyId,
@@ -367,6 +391,8 @@ pub struct Store {
     pub strip_ev: bool,
     /// some evidence node exists (else strip_ev is the identity)
     pub any_ev: bool,
+    /// experimental (cohinv.rs): a mixed head's contraction h₀ and kept positions
+    pub mixed: HashMap<HeadId, (HeadId, Vec<usize>)>,
 }
 
 impl Store {
@@ -378,6 +404,7 @@ impl Store {
             tys,
             ctxs: Interner::new(),
             heads: Interner::new(),
+            disps: { let mut d = Interner::new(); d.intern(Disp::default()); d },
             breps: Interner::new(),
             vars: vec![],
             star,
@@ -388,6 +415,7 @@ impl Store {
             opqs: vec![],
             strip_ev: false,
             any_ev: false,
+            mixed: HashMap::new(),
         }
     }
     /// Record a naming of a closed context (the first one is for display).
@@ -463,6 +491,8 @@ impl Store {
             Ty::Star => 0,
             Ty::Arr(a, _, _) => 1 + self.ty_dim(*a),
             Ty::Multi(..) => 1,
+            // S101: t ≡_B u sits one level above B, as t → u does
+            Ty::Eqv(a, _, _) => 1 + self.ty_dim(*a),
         }
     }
     /// (X₁, …, Xₙ ▸ Z), an ordinary map type when n = 1.
@@ -670,6 +700,12 @@ impl Store {
                 let u2 = self.map_tm(u, depth, f, memo);
                 self.arr(a2, s2, u2)
             }
+            Ty::Eqv(a, s, u) => {
+                let a2 = self.map_ty(a, depth, f, memo);
+                let s2 = self.map_tm(s, depth, f, memo);
+                let u2 = self.map_tm(u, depth, f, memo);
+                self.ty(Ty::Eqv(a2, s2, u2))
+            }
             Ty::Multi(ins, out) => {
                 let i2 = self.map_vec(&ins, depth, f, memo);
                 let o2 = self.map_tm(out, depth, f, memo);
@@ -782,6 +818,28 @@ impl Store {
         }, &mut memo);
         found
     }
+    /// Every variable in t (bound motive variables included).
+    pub fn vars_in(&mut self, t: TmId, out: &mut Vec<VarId>) {
+        let mut memo = HashMap::new();
+        self.map_tm(t, 0, &mut |_, n, _| {
+            if let Tm::Var(v) = n {
+                out.push(*v);
+            }
+            None
+        }, &mut memo);
+    }
+    pub fn vars_in_ty(&mut self, t: TyId, out: &mut Vec<VarId>) {
+        let mut memo = HashMap::new();
+        self.map_ty(t, 0, &mut |_, n, _| {
+            if let Tm::Var(v) = n {
+                out.push(*v);
+            }
+            None
+        }, &mut memo);
+    }
+
+    /// S101: an (ind) node; the motive is already closed.
+
     pub fn mentions_var(&mut self, t: TmId, vs: &[VarId]) -> bool {
         let mut found = false;
         let mut memo = HashMap::new();
@@ -809,6 +867,9 @@ impl Store {
             let mut any = false;
             let next = self.map_tm(cur, 0, &mut |st, n, _| {
                 if let Tm::Opq(o, a) = n {
+                    if st.opqs[*o as usize].prim {
+                        return None;
+                    }
                     any = true;
                     let b = st.opqs[*o as usize].body;
                     Some(st.inst_tm1(b, a))
@@ -830,6 +891,12 @@ impl Store {
                 let s2 = self.unfold_tm(s);
                 let u2 = self.unfold_tm(u);
                 self.arr(a2, s2, u2)
+            }
+            Ty::Eqv(a, s, u) => {
+                let a2 = self.unfold_ty(a);
+                let s2 = self.unfold_tm(s);
+                let u2 = self.unfold_tm(u);
+                self.ty(Ty::Eqv(a2, s2, u2))
             }
             Ty::Multi(ins, out) => {
                 let i2: Vec<TmId> = ins.iter().map(|&x| self.unfold_tm(x)).collect();

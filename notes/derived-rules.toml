@@ -100,7 +100,7 @@ name = "pseudo cells"
 proof = "notes/kernel-without-marks.md"
 [rule.uses]
 "INV-fac" = "The restriction of □_t along ŷ is invertible, and so is its Gray cell with the top cell of Dᵈ⁻¹, by (INV-fac)."
-"shape-pair row" = "by the shape-pair row (spec §8.4)"
+"tensor" = "by the shape-pair row (spec §8.4)"
 "ind" = "(ind) carries this through – ⊗ t"
 "S-conj" = "and 3.8 carries invertibility to y ⊗ t"
 
@@ -130,12 +130,11 @@ proof = "notes/cylinder-induction.md"
 # ---------------------------------------------------------------- first and last structures
 
 [[rule]]
-name = "nat for cells"
-proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
+name = "nat-c"
+proof = "notes/morphisms-by-contraction.md"
 [rule.uses]
-"shape" = "By (shape), c is a multimap rec c"
-"nat" = "(nat) for maps gives"
-"nat-β" = "both are the coherence cell, by (nat-β) for rec c and for u"
+"nat" = "1. **The old (nat).** For c : (S⃗ ▸ T) over Γ, Δ, take C := (c[σ] ; T(h) ≡ S⃗(h) ; c[τ])."
+"nat-β" = "contracted along T(1) ≡ 1 and S(1) ≡ 1, which are (nat-β)"
 
 [[rule]]
 name = "shape"
@@ -155,7 +154,7 @@ proof = "notes/ad-hoc-primitives.md"
 
 [[rule]]
 name = "uniq"
-proof = "spec/09-ordinary-math.md"
+proof = "notes/spec-chapter-9-details.md"
 [rule.uses]
 "uniqueness of morphisms" = "f and g are both morphisms to υ from the cone π ∘ f, g by θ, and uniqueness joins them as morphisms."
 "lift" = "Λc satisfies π ∘ Λc ≡ c, which is that it is a morphism."
@@ -171,12 +170,19 @@ proof = "notes/higher-from-lemma-u.md"
 "uniqueness of morphisms" = "By Lemma U for the structure θ|_∂, the two morphisms are joined by a cell of type ≡ of morphisms."
 
 [[rule]]
-name = "shape-pair row"
-proof = "notes/cells-of-structures.md"
+name = "lift→"
+proof = "notes/arrows-into-limits-as-shapes.md"
 [rule.uses]
-"lift" = "is invertible for all k and j, through k = 1"
-"unit" = "[λ ; p, mv(λ ; υ_r)] ≡ λ"
-"shape" = "Then a k-cell between maps W → U₀ is a map out of (W, ⟦Dᵏ⟧), by (shape)"
+"tensor" = "By Inv(c_{1,j}), maps I ⊗ ⟦Dʲ⟧ → H are maps ⟦Q_{1,j}⟧ → H"
+"shape" = "By (shape), an arrow f → f′ is a multimap (W, I ▸ U)"
+"lift" = "By (lift) for maps on the list (W, I)"
+
+[[rule]]
+name = "unit→"
+proof = "notes/arrows-into-limits-as-shapes.md"
+[rule.uses]
+"tensor" = "together with c_{1,j} ; c_{1,j}⁻¹ ≡ 1"
+"unit" = "is (unit) for maps on (W, I)"
 
 [[rule]]
 name = "×-out"
@@ -269,7 +275,7 @@ proof = "notes/invertible-cells-by-coherence.md"
 
 [[rule]]
 name = "CORE-cons"
-proof = "spec/06-limits-representables.md"
+proof = "notes/spec-status.md"
 [rule.uses]
 "constant map monic" = "because |V| is one and Y → [⟦D¹⟧, Y] is monic"
 "form" = "extends to a section of E → |V|"
@@ -277,13 +283,13 @@ proof = "spec/06-limits-representables.md"
 
 [[rule]]
 name = "CORE-η"
-proof = "spec/06-limits-representables.md"
+proof = "notes/spec-status.md"
 [rule.uses]
 "CORE-cons" = "((CORE-cons) at ε_{ι∘f})"
 
 [[rule]]
 name = "CORE-uni"
-proof = "spec/06-limits-representables.md"
+proof = "notes/spec-status.md"
 [rule.uses]
 "cells" = "For a general W it uses (gen) (§6.8)."
 "CORE-cons" = "v is monic."
@@ -291,7 +297,7 @@ proof = "spec/06-limits-representables.md"
 
 [[rule]]
 name = "source"
-proof = "spec/08-closed-structure.md"
+proof = "notes/spec-status.md"
 [rule.uses]
 "use_k (last gap)" = { in = "notes/eq-pt-derivation.md", quote = "Here U is on the left, so only cells of U in the last gap occur." }
 "INV-fac" = "For P: every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."
@@ -344,17 +350,18 @@ proof = "notes/descent-from-algebras.md"
 
 [[rule]]
 name = "DJ-sec_L"
-proof = "notes/descent-from-algebras.md"
+proof = "notes/fibrations-from-cells.md"
 [rule.uses]
-"DJ-cocart_L" = "h := α_r ∘ T(e) : a ↓ C = T(⊤) → T E → E."
-"coh" = "Then h ∘ η_⊤ ≅ α ∘ η ∘ e ≅ e, by naturality of η (coh) and a."
+"DJ-cocart_L" = "**Proposition 1.** T Y → X is a cocartesian fibration, with"
+"tr-cc" = "By Lemma 2 and uniqueness, α(w) is the lift of f′ at α(g y, f), up to an invertible cell."
+"coh" = "has a coherence as 2-cell."
 
 [[rule]]
 name = "DJ-uni_L"
-proof = "notes/descent-from-algebras.md"
+proof = "notes/fibrations-from-cells.md"
 [rule.uses]
-"DJ-sec_L" = "Let h′ : a ↓ C → E be any map of fibrations"
-"coh" = "h′ ≅ h′ ∘ μ_⊤ ∘ T η_⊤   (unit cell of μ)"
+"DJ-sec_L" = "So h ≡ (h ∘ s)^."
+"tr-cc" = "this cell is invertible, since both have the property."
 
 # ---------------------------------------------------------------- descent as operations (sheet §11)
 

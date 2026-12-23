@@ -149,6 +149,8 @@ The checker implementation (`checker/src/check.rs`) follows this table:
 
 ### 4.5 The rules of the present kernel, and the morphism program (2026-12-23) [argued, read]
 
+> **Simpler since 2026-12-23** (`morphisms-by-contraction.md` §3). The type of a morphism does not read the form of a term any more, so it commutes literally with unfolding. The row below that is not stable is gone, and so are the moves ϑ: ‖–‖ is plain unfolding.
+
 > **Read 2026-12-23 (`reviews/opaque-unfolding-check-2026-12-23.md`).** Conservativity holds. The moves are needed at operation entries too, when an opaque head is inside a source or target (P2). Unfold the whole telescope at once, and there is one move for each entry, however deep the definitions are nested. The statement for the kernel of the sheet, without marks, is in §3 there.
 
 *Thread "Review the conservativity reduction proof", for the statement in `theorem-r-proof.md` S.6.*

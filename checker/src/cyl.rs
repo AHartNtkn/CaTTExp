@@ -301,7 +301,7 @@ impl Checker {
             };
         }
         // c = coh Q B id; ac, bc
-        let h = self.st.heads.intern(Head { ctx, ty });
+        let h = self.st.heads.intern(Head { ctx, ty, disp: 0 });
         let mut cmm = vec![];
         let mut cpp = vec![];
         for i in 0..es.len() {

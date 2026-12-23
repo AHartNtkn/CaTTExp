@@ -1,6 +1,6 @@
 # r7: one general condition on raw syntax (2026-12-22)
 
-*Second reading of `conjectures/outbox/semistrict-surface-heads-r7.md` as of PR 2110, by the thread that owns the kernel's raw syntax (spec §1.1). By hand, not machine-checked. Ledger S66(c).*
+*Second reading of `archive/conjectures/retired/semistrict-surface-heads-r7.md` as of PR 2110, by the thread that owns the kernel's raw syntax (spec §1.1). By hand, not machine-checked. Ledger S66(c).*
 
 **Verdict.** The changed parts of PR 2110 are right. The list of displayed parts still had one gap that gives a counterexample (§2). The list is replaced by one condition, (D) (§3). I found no counterexample to the text with (D) (§4).
 

@@ -61,7 +61,7 @@ impl Export {
 
     fn ty(&mut self, ck: &mut Checker, prefix: &str, a: TyId) -> Result<String, String> {
         match ck.st.tyv(a) {
-            Ty::Multi(..) => Err("multimap types are not exported".into()),
+            Ty::Multi(..) | Ty::Eqv(..) => Err("multimap and ≡-types are not exported".into()),
             Ty::Star => Ok("⋆".into()),
             Ty::Arr(b, t, u) => {
                 let b = self.ty(ck, prefix, b)?;

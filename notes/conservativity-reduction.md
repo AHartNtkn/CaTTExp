@@ -433,7 +433,7 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
 2. Attempt (MIX-body) through follow-up §3.3.
 3. If (MIX-body) does not clearly progress, write r7: one general prompt for conservativity of T_≈ over the whole two-tier kernel, reduced to (MIX-body) and stated generally for binders with template result types.
 
-*Done (2026-12-22).* r7 (`conjectures/outbox/semistrict-surface-heads-r7.md`) is now that prompt, revised once after both tests. It states the whole kernel inline, with opaque arguments rigid. Following `kernel-soundness.md` §42.3 (Proposition M), (MIX-body) reduces to (FU) for each former, plus one compatibility: the check (PR 1917 §2) found that p and q need lifts with the same ends, which is (B′) above. So the remaining steps r7 names are (FU) where unknown (BREP at changes of Δ, companions, nested μ, FULL and SUB at changes of parameters, planar substitution), (B′), and (G) over looped indices.
+*Done (2026-12-22).* r7 (`archive/conjectures/retired/semistrict-surface-heads-r7.md`) is now that prompt, revised once after both tests. It states the whole kernel inline, with opaque arguments rigid. Following `kernel-soundness.md` §42.3 (Proposition M), (MIX-body) reduces to (FU) for each former, plus one compatibility: the check (PR 1917 §2) found that p and q need lifts with the same ends, which is (B′) above. So the remaining steps r7 names are (FU) where unknown (BREP at changes of Δ, companions, nested μ, FULL and SUB at changes of parameters, planar substitution), (B′), and (G) over looped indices.
 
 (I2) and repairs (c)/(d) continue in parallel, since they bear on (E)'s "everywhere".
 

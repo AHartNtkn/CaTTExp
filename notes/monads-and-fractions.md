@@ -1,6 +1,6 @@
 # Monads with all higher coherence, monadicity, and fractions
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. **§§1–3 are read and hold; §§4–6 had a lighter reading** (`reviews/monads-and-fractions-check-2026-12-23.md`, points applied). It closes the gaps of `wanted-results-additions.md`. Uses `directed-classifier.md`, `wanted-rows-derivations.md` §§2–3, and the encode–decode lemma of `descent-and-what-it-gives.md` §2.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. **§§1–3 are read and hold; §§4–6 read against the sheet of 2026-12-23 in `reviews/monads-and-fractions-4-6-check-2026-12-23.md`: they hold, and its points M-1 to M-4 are written in.** Lemma M and the proof of Theorem 3 are new text, **unread**. (First check: `reviews/monads-and-fractions-check-2026-12-23.md`, points applied.) It closes the gaps of `wanted-results-additions.md`. Uses `directed-classifier.md`, `wanted-rows-derivations.md` §§2–3, and the encode–decode lemma of `descent-and-what-it-gives.md` §2.*
 
 ## 0. Outcome
 
@@ -66,12 +66,16 @@ So a monad is recovered from its algebras.
 
 Let L ⊣ R with L : C → E, and let D ⊂ E be its monad, with inclusion ι. The comparison κ : E → EM sends e to the family Hom_E(ι –, e). Its carrier is R e.
 
+> **Lemma M (test on the objects j c).** Let m : F → G be a map of fibrations over D, of either variance. If the pullback of m along Core(C) → D is an equivalence, then m is an equivalence.
+
+*Proof.* Let O be the locus of the d in Core(D) at which m is an equivalence: the last structure over Core(D) with inverse data for m on the fibre. It is monic. Let M be the full sub-object of D on O. By hypothesis Core(C) → Core(D) factors through O. D is the full image of Core(C) (§1), so D → D factors through M by (FULL-uni). Hence M ≃ D, and by (img) O ≃ Core(D). So m is an equivalence over Core(D), and then everywhere, by Theorem 1 of `equivalences-without-directed-descent.md` §2. That theorem holds over any base, with directed arrows, because m commutes with transport. ∎
+
 > **Theorem 2.** κ is an equivalence if and only if
 > 1. R reflects equivalences;
 > 2. for each algebra P the colimit of ι weighted by P, written |P|, exists in E, and the map x → R|P| from the carrier of P is an equivalence.
 
-*Proof.* Suppose 1 and 2. By the definition of a weighted colimit, Hom_E(|P|, e) ≃ Hom_EM(P, κ e). So κ has the left adjoint P ↦ |P|, by `wanted-rows-derivations.md` §3. Its unit P → κ|P| is a map of families over D. At j c it is Hom_C(c, x) → Hom_C(c, R|P|), an equivalence by 2. Every object of D is some j c, so the unit is an equivalence. By the triangle law κ sends the counit |κ e| → e to an equivalence, and so does R = U κ. By 1 the counit is an equivalence.
-Conversely, let κ be an equivalence. Then |P| := κ⁻¹ P. And U reflects equivalences: a map of families over D is one if it is one at each j c. ∎
+*Proof.* Suppose 1 and 2. By the definition of a weighted colimit, Hom_E(|P|, e) ≃ Hom_EM(P, κ e). So κ has the left adjoint P ↦ |P|, by `wanted-rows-derivations.md` §3. Its unit P → κ|P| is a map of families over D. At j c it is Hom_C(c, x) → Hom_C(c, R|P|), an equivalence by 2. So the unit is an equivalence, by Lemma M. By the triangle law κ sends the counit |κ e| → e to an equivalence, and so does R = U κ. By 1 the counit is an equivalence.
+Conversely, let κ be an equivalence. Then |P| := κ⁻¹ P. And U reflects equivalences: this is Lemma M again. ∎
 
 *Compared with Beck's theorem.* There the colimits are split coequalisers, or split simplicial objects. For a 1-category |P| is the coequaliser of L T x ⇉ L x, and it is split after R, so Theorem 2 gives Beck's theorem. For ω-categories |P| is the colimit of the simplicial object L Tⁿ x. That is a statement about infinite diagrams, not needed for the theorem, and not done.
 
@@ -83,16 +87,20 @@ Let W be a family of arrows of C. An arrow c → y of C[W⁻¹] should be a clas
 
 **Data for c:** an object N with a map s : N → C such that s sends all arrows of N to arrows that become invertible in C[W⁻¹], |N| ≃ ⊤, and N has a point over c. *Example:* N is the category of all w : c′ → c in W, with the arrows v of C over c between them. From w v ≡ w′ one sees that v becomes invertible. N has the terminal object 1_c.
 
-**The family.** Let H be the fibration over C that is free on s ↓ C with its vertical cells (n, f s(v)) → (n′, f), for v : n → n′ in N, made invertible. It is an initial model with transport data. Its elements over y are the pairs (n, s(n) → y), up to arrows of N.
+**The family.** Let H be the fibration over C that is free on s ↓ C with its vertical cells (n, f s(v)) → (n′, f), for v : n → n′ in N, made invertible, that is, the localisation of the family s ↓ C at these arrows. The arrows are vertical, and transport along g : y → y′ sends the one at (v, f) to the one at (v, f ; g). So by Proposition B′ of `lost-results-still-wanted.md` §2.3 (with `localisation-of-families.md` §1, since the parameter (v, f) runs over an object with directed arrows), H is a fibration, s ↓ C → H preserves transport, and H has the universal property among fibrations over C. Its elements over y are the pairs (n, s(n) → y), up to arrows of N.
 
 > **Theorem 3.** If the transports of H along W are equivalences, then Hom_{C[W⁻¹]}(c, y) ≃ H_y.
 
-*Proof.* By the hypothesis and (DESC) at ≡, H comes from a fibration over C[W⁻¹]. By the encode–decode lemma it is enough that maps H → F′, for a fibration F′ over C whose transports along W are equivalences, are the points of F′_c.
-1. s ↓ C is free on s, so maps s ↓ C → F′ are maps z : N → F′ over s.
-2. Such a map makes the vertical cells invertible exactly when z_{n′} ≡ s(v)·z_n for all v : n → n′ in N.
-3. The pullback of F′ to N has invertible transports, since s sends arrows to arrows that F′ inverts. By (DESC) at ≡ it comes from |N| ≃ ⊤. So it is the constant family F′_c, and the z of step 2 are the constant ones, that is, the points of F′_c. ∎
+*Proof.* Theorem 11 of `standard-results-written-out.md` §7 reduces this to one property of H, with the point u := (n₀, 1), where n₀ is the point of N over c: *for every fibration F over C that inverts W, the maps H → F that preserve transport are the points of F_c, by their value at u.* That theorem rests on Lemma 10 there: C[W⁻¹] is the pushout of G ← G ⊗ I → C for the family w : G ⊗ I → C, G any object, and pullback along γ : C → C[W⁻¹] is an equivalence from families over C[W⁻¹] to families over C that invert W, with their maps.
+1. *Maps out of s ↓ C.* By the Yoneda theorem at a general map (`fibrations-from-cells.md` §5, at q := s), they are the maps z : N → F over s, and z gives (n, f) ↦ f_! z(n).
+2. *Maps out of H.* The map of z inverts the arrow at (v, f) iff f_! inverts the comparison s(v)_! z(n) → z(n′). This holds for all f iff it holds for f = 1. So maps H → F are the z that send every arrow of N to a lift, that is, the maps of fibrations 1_N → s*F over N.
+3. *These are the points of F_c.* F ≃ γ*F̄ by Lemma 10. s sends every arrow of N to one that is invertible in C[W⁻¹], so s*F inverts every arrow of N. The free groupoid |N| is the localisation of N at the family of all its arrows, ev : [I, N] ⊗ I → N. So Lemma 10, at N and G := [I, N], says that s*F is the pullback of a family F″ over |N|, and that maps 1_N → s*F are maps 1 → F″ over |N| ≃ ⊤. These are the points of F″, by their value at any point of N. At n₀ this is F_c. ∎
 
-This is the form of the calculus of fractions in Cisinski's book *Higher Categories and Homotopical Algebra*, §7.2 ("Calculus of fractions"). As I remember it, the condition there is also that the colimit formula sends W to equivalences.
+*|N| ≃ ⊤ if N has a terminal object t.* The arrows to t are a cell from 1_N to the constant map at t. In the groupoid |N| it is of type ≡. So η : N → |N| is ≡ to a constant map, and by the universal property so is 1 on |N|.
+
+This is the form of the calculus of fractions in Cisinski's book *Higher Categories and Homotopical Algebra*, §7.2 (read in the author's online version of July 30, 2026). His Theorem 7.2.8 is this statement for (∞,1)-categories: colim over s : z → x of Hom_C(z, y) ≃ Hom_{C[W⁻¹]}(γ x, γ y).
+- *The condition is the same.* His Definition 7.2.6 asks that W(x) → C is W-local, which means that the functor y ↦ colim Hom_C(z, y) sends the maps of W to invertible ones (7.2.7). That is our hypothesis on H.
+- *The data for c are a little more general here.* His W(x) has a final object over x, and the maps to it lie over W (Definition 7.2.2). So all its arrows become invertible in C[W⁻¹], and |W(x)| ≃ ⊤. Theorem 3 uses only these two facts and a point over c.
 
 **The Ore conditions give the hypothesis, for 1-categories.** Let C be a 1-category, and take C[W⁻¹] as a 1-category too, so that only families of sets F′ occur. Suppose W contains identities and composites, and:
 - (O1) for t : y → y′ in W and h : c′ → y′ there are v : c″ → c′ in W and k : c″ → y with t k ≡ h v;
@@ -106,16 +114,16 @@ A map of sets that is injective and surjective is an equivalence, with effective
 
 *Not covered:* that the same H computes the homs of C[W⁻¹] as an (∞,1)-category. This is true, and it needs that a filtered colimit of sets is a set.
 
-*That H_y is the localisation of the fibre of s ↓ C at y* is fibrewise localisation, `universe-classifiers-higher.md` §3.2. Theorem 3 does not use it. A user who computes H_y does.
+*That H_y is the localisation of the fibre of s ↓ C at y* is the second half of Proposition B′. Theorem 3 does not use it. A user who computes H_y does.
 
 ## 6. Coherent adjunctions
 
-An adjunction, given as an equivalence L ↓ D ≃ C ↓ R over C × D, has all coherence, since it is one equivalence of families. The data (unit, counit, two triangle laws) give that equivalence. Two such data for the same L that give the same equivalence can still differ in the second triangle cell. So a user who wants "the" adjunction uses the equivalence, or the unit alone with the property that it is universal. With this the row has an answer, and the free adjunction is not needed.
+An adjunction, given as an equivalence L ↓ E ≃ C ↓ R over C × E, has all coherence, since it is one equivalence of families. The data (unit, counit, two triangle laws) give that equivalence. Two such data for the same L that give the same equivalence can still differ in the second triangle cell. So a user who wants "the" adjunction uses the equivalence, or the unit alone with the property that it is universal. With this the row has an answer, and the free adjunction is not needed.
 
 ## 7. To check
 
 | Point | Why |
 |---|---|
-| Theorem 3, step 3 | that |N| ≃ ⊤ gives constancy |
-| The condition in Cisinski §7.2, as §5 states it | from memory. The section is the right one, its text was not read |
+| Lemma M, and the proof of Theorem 3 | rewritten 2026-12-23, unread |
+| The condition in Cisinski §7.2 | checked in the source 2026-12-23: Definitions 7.2.2 and 7.2.6, Theorem 7.2.8 |
 | *Not done, and no row needs it:* Beck's theorem through split simplicial objects. The functor n ↦ L Tⁿ x on the simplex category has infinitely many coherences, and it has to come from a universal property | recorded here |

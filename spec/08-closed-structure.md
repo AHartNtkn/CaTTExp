@@ -1,243 +1,172 @@
-# Chapter 8. Closed structure: the Gray biclosed rules
+# Chapter 8. Maps with several inputs, the tensor and function objects
 
-The ambient's Gray tensor and its two internal homs become object formers: A ⊗ B, A\C = Hom_lax(A, C) and C/A = Hom_oplax(A, C), for arbitrary objects. They are instances of the rule of chapter 9, §9.3, read in the **multimap** judgment, the kernel's judgment of maps out of a list of objects, of which unary maps are the arity-1 case (§8.0). Nothing here adds a definitional equation or a universe, and the rules never change L's coherences (§8.6).
+For ω-categories A and C there are two function objects. In both, the objects are the functors A → C. In one the arrows are the lax transformations, and in the other the oplax ones. This chapter explains how they are obtained. The kernel needs three things for it: maps with several inputs, a coherence rule for them, and two assumptions, about products and about tensors of shapes. The rules are in sheet §8.
 
-Names follow `notes/conventions.md` §3.2: A\C has evaluation (A, A\C ▸ C), taking the argument first; the "lax hom" [Θ, C] of earlier notes is C/⟦Θ⟧.
+**Notation.** ⊗ is the Gray tensor. A\C is the lax function object, and C/A the oplax one. The names follow the position of the argument in the list of inputs (§8.2). A\ᵐC is the function object whose arrows are the pseudo transformations.
 
-## 8.0 What this chapter adds to the rule of §9.3
+## 8.0 Why there are maps with several inputs
 
-**Statement (ledger S40; `notes/chapter8-brep.md` §3, §7).** The rule of chapter 9, §9.3 is read in the multimap judgment (lists as carriers of a structure of a cone, and multimap entries). Then:
-- ⊗ and the unit I are initial models, U ⊗ V := μ(X, m : (U, V ▸ X)) and I := μ(X, x : ( ▸ X)); \, / and \ᵐ are last structures, with lists as apices (they represent multimaps with one fixed input; they are not limits, and their content is Gray closedness), A\C := ∀(e : (A, Φ ▸ C)), C/A := ∀(e : (Φ, A ▸ C)), A\ᵐC := ∀(e : (A × ⟪Φ⟫ ▸ C));
-- the universal multimaps m, tt, e^ℓ, e^r, e^m (§8.2) are their generic models and legs;
-- every row of §8.3 at every slot except the shape-pair row, with its (GB-cut) and (GB-dcut) goals, is derived from the universal property at empty L and R, curried through \ and / (Lemma R of the note, argument level); the unit row at ⊤ uses A1 and (×-out) uses C1′. A shape input to the left of the row's input is curried into the target, and its directed goal is a factorization with prescribed faces, corrected by the boundary comparisons of §8.3.
+**What is wanted.** A map W → A\C should be a map out of "W and A together". Together in which sense? For the product W × A one gets the pseudo function object, because a map out of a product makes all naturality squares invertible. To get lax transformations one needs the Gray tensor. For example, ⟦D¹⟧ ⊗ ⟦D¹⟧ is a square that commutes up to a directed cell, and ⟦D¹⟧ × ⟦D¹⟧ is a square that commutes up to an invertible one.
 
-What the chapter adds beyond that rule:
-1. the multimap judgment, with planar trees as a second kind of pasting context of the one coherence rule, so that composition of multimaps is a coherence (§8.1), and shape inputs (§8.1). Some primitive with a two-argument universal property is necessary: no object built without chapter 8 can be A\C, and no unary cone-shaped representability statement can define it (Theorem N of the note, argument level, relative to weak soundness of L; an (exp)-style unary rule for A\ᵐC is not excluded);
-2. one operation for products. For objects A₁, …, Aₙ, n ≥ 0, let P(A₁, …, Aₙ) := μ(X, m : (A₁, …, Aₙ ▸ X)), where m has `mix(P|Q)` at every cut of the list into two parts that are not empty.
-   ```
-   (prod)    A₁, …, Aₙ : ⋆      ⟹    Inv( P(A₁, …, Aₙ) → A₁ × … × Aₙ )
-   ```
-   So a product is the tensor with its mixed cells inverted. The map is the lift of the projections (A₁, …, Aₙ ▸ Aᵢ), which discard the other inputs by the case n = 0, so the cases are read in order of n. **A1** is the case n = 0, the map I → lim_ε = ⊤ (the unit is terminal). **C1′** is the case n = 2, the map μ(X, m : (A, W ▸ X) mix(A|W)) → A × W (the product row (×-out)). The case n = 1 is derivable. The results are the two entries of Inv of the map. In C1′, mix(A|W) on m stands for the two entries of Inv(□_m). The witness `const` of chapter 3 is gone. C1′ is kept because two wanted results use it: the arrows of A\ᵐB are the natural transformations given by components with invertible naturality squares, and functors into a groupoid form a groupoid, through U ⊗ ⟦D¹⟧ ≃ U × ⟦D¹⟧ (`notes/full-by-image.md` §5);
-3. **Invertible cells are central. This is derived, not a rule.** The type a ≡ b between parallel multimaps has no gap. For c : a ≡ b and any gap g, |c|_g is the instance of (coh) over (x, y, c : x ≡ y) at x →_g y: (E) contracts y := x, c := refl_x, and the type becomes x →_g x, whose value is an identity (§8.1). So an invertible cell θ in gap g, with (c, d) : Inv(θ), has the cell |c|_{g′} in every other gap g′. *Until 2026-12-23 this was a clause of (SLOT-coh), called (CEN). It then followed from the identity of a multimap at every gap. Under the one coherence rule it is the definition of |c| at a gap.* In the kernel with marks it was needed, because a mark says nothing about other gaps (`notes/residual-beta-gap.md`).
-   - *What it needs:* that ≡-terms and |refl|_g at every gap have the value of an identity in the side condition (§8.1).
-   - *Directed cells are not central.* Moving them would move a directed boundary (§8.3, B = C = D¹).
-   - *Soundness:* for an ∞-groupoid K, X ⊗ K ≃ X × K ≃ K ⊗ X naturally and relative to sub-spaces ((Q), `notes/residual-beta-gap.md` §3.1). So a fully invertible cell at any gap is the same path in the core of the multimap object.
-
-   *What it derives, in this order:*
-   - (i) β at gap 2 as |c|₂, for the ≡-cell c of β₁, so the right residual has one native β;
-   - (ii) the transport (GT) at every A;
-   - (iii) the inverse λ_n of κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C), with cancellations l, r of type ≡, and hence an element of Inv(κ_n), by the operation **(eqv)** at κ_n with λ_n as both inverses, eqv(κ_n; λ_n, λ_n; l, r) (chapter 3, §3.2). κ_n is the level-0 shape-input reading of e^r : (C/⟦Dⁿ⟧, ⟦Dⁿ⟧ ▸ C), followed by lim's Λ. The right residual by a disk is chapter 6's lax cotensor;
-   - (iv) the mixed cells where two shape inputs meet: the multimap p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) with the shape-pair row (GB-probe). They follow from (lift) at an arrow (chapter 9, §9.3), which gives every pair (D¹, Dʲ), and from these every pair of disks (`notes/cells-of-structures.md` §5; `notes/reviews/cells-of-structures-ch8-uses-2026-12-23.md` §4). `notes/chapter8-brep.md` §7.9 is the older proof, with Λ on cells of cones given in transfor form. General pasting shapes reduce to disk pairs by Prop. P.
-     - §7.9 uses κ_j only through its inverse data (Lemma EP), which (iii) supplies (and not through the element of Inv) (`notes/residual-beta-gap.md` §3.3).
-     - In §7.9 the context comparison sits in the one hom 𝒦(⊤, C), where both contexts are strong Steiner one-cut extensions (R1 Thm 6.6). Each goal gap is reached by currying both data inputs away with the row that keeps it. (iv) and (lhom) are equivalent (§8.3).
-     - Argument level, independently checked (`notes/archive/reviews/chapter8-brep-2026-12-16.md` Addendum 3), relative to chapter 6's horn form at every level (S77(e)), INIT's and the rows' higher clauses (S52(b)) and R1 Part VII.
-
-   **No circularity.** The proof of (iii) uses only the item-1 rows: the right row's β₁, the left row, the right row's cut (GB-cut_{r,1}), INIT's higher clause, lim's β and L's `uni`, together with (ind) (derived from (coh)) and |–|_g at every gap. It never uses (iv). The order is: the item-1 rows, then κ_n's inverse data, then the shape-pair row and (GB-probe). **The derivation of κ_n's inverse must never depend on the shape-pair row or on (GB-probe).** If a row used by (iii) is ever re-derived through them, that derivation becomes circular.
-
-   **What this replaces.** (a′) was an axiom that one family of canonical maps is invertible, and (CEN), which replaced it, was a clause of a side condition. Both are gone, and so are the label `inv` and the witnesses `data` and `const`. Now κ_n's inverse, the second gap's β (formerly a separate chosen cell, Agda's `betaTy`, with a tie law), the transport (GT) at every A and the shape-pair row are derived from the type ≡ and the other rows. Every use of κ_n's invertibility (§8.3's (lhom), closure under operations, FULL) takes the derived element of Inv(κ_n) (`notes/kernel-shortcuts.md` row 6).
-4. pseudo gaps, `mix`, which are a definition (§8.1). The former primitive input, the two connections (CONN), is dropped (§8.1).
-
-§8.2–8.3 state the universal multimaps, rows and templates in the form a checker uses, as chapter 6 does for limits.
-
-**Status.** Argument level. Items 2–3 and the planar pasting contexts of §8.1 are stated under the one coherence rule of chapter 3, §3.2 (sources `notes/invertible-cells-by-coherence.md`, `notes/one-pasting-rule.md`; checked in `notes/reviews/invertible-cells-by-coherence-planar-check-2026-12-23.md` and `notes/reviews/one-pasting-context-check-2026-12-23.md`). The statement above and Lemma R: independently checked, amendments (M1)–(M4) applied (`notes/archive/reviews/chapter8-brep-2026-12-16.md` §2). Theorem N: re-checked at argument level in the model of ∞-groupoids (review, Addendum A.1). The derivation of p and the shape-pair row (item 3 (iv), note §7.9): independently checked; since 2026-12-23 it takes κ_j's inverse from item 3 (iii) instead of the former clause (a′). Derivability of the cut goals at levels ≥ 1 rests on "Cells of maps into a limit" of §9.3 (ledger S52(b)); their soundness does not (§8.3). Agda: the templates of §8.3 (`Gray/Biclosed`); the translation of the universal multimaps and goals into the terms of the earlier binder (`Binder/Brep`) is open (ledger S40(e)).
-
-## 8.1 Judgments
-
-**Rule.**
+**Why a new judgment.** The Gray tensor is not a limit, so the maps into it cannot be described by cones. Nor can A\C be defined by a cone whose entries are maps with one input: without the notions of this chapter, no object has its universal property (`notes/chapter8-brep.md`, Theorem N). So the kernel has the judgment
 ```
-(GB-form)   Γ ⊢ A : ⋆    Γ ⊢ B : ⋆   ⟹   Γ ⊢ A ⊗ B : ⋆,   Γ ⊢ A\B : ⋆,   Γ ⊢ B/A : ⋆,   Γ ⊢ A\ᵐB : ⋆
-Γ ⊢ t : (X₁, …, Xₙ ▸ Z)        n ≥ 0; a map X₁ ⊗ … ⊗ Xₙ → Z, the list never bracketed
+Γ ⊢ t : (X₁, …, Xₙ ▸ Z)          n ≥ 0
 ```
-- With n = 1 a multimap is an ambient 1-cell. With one shape input it is a **shape diagram**: (⟦Δ⟧ ▸ C) is a map out of chapter 7's free object ⟦Δ⟧ = μ(Δ_Δ), i.e. a Δ-shaped diagram in C. A point ( ▸ C) is a map out of the unit, which is ⊤ = lim_ε, i.e. an element ⊤ → C of chapter 6.
-- A **shape input** is an input position holding a representable ⟦Θ⟧, i.e. the free object on a pasting context Θ (chapter 7). The notes and rule labels also call it a time slot or a probe. (B, ⟦Dᵏ⟧ ▸ C) is a lax k-cell between maps B → C; (⟦Dᵏ⟧, B ▸ C) is an oplax one; a slot between two data inputs gives mixed cells. Faces are restrictions along ⟦s⟧, ⟦t⟧ : ⟦Dᵏ⁻¹⟧ → ⟦Dᵏ⟧.
-- **Invertible cells.** The type t ≡ u of chapter 3 is formed at parallel multimaps too. It has no gap. An *arrow* t →_g u between parallel multimaps (X₁, …, Xₙ ▸ Z) has one: it is a cell at a shape input ⟦D¹⟧ in a gap g. As in chapter 3, §3.2, refl, |–| and Inv are definitions, not rules: refl_a is the instance of (coh) over the generic multimap a at a ≡ a; for c : t ≡ u and a gap g, **|c|_g** is the instance over (x, y, c : x ≡ y) at x →_g y; and Inv(θ) for θ in gap g is (c : t ≡ u, d : |c|_g ≡ θ). **The identity 1_a of a multimap a in gap g is |refl_a|_g**, a term in every gap. It is the coherence case over the tree with the one vertex a, since an identity mentions no gap. Its value is that of an identity, which exists in every model. The operation **(eqv)** of chapter 3, §3.2, turns inverse data, s with l : s ; θ ≡ 1 and s′ with r : θ ; s′ ≡ 1, into an element of Inv(θ). It is stated in **every gap**: s ; θ in gap g is the operation-case coherence of a tree with two cells in gap g (below). (Until the planar trees, composites of two directed arrows existed only in the last gap, and an inner-gap θ was reached through its currying, `notes/gaps-and-invertible-cells.md` §2. That lemma still holds, and is no longer needed.) The other operations whose results are entries of Inv apply in the gap in which their rule makes the cell. An invertible cell between multimaps can be moved between gaps: if (c, d) is an element of Inv(θ) for θ in gap g, then |c|_{g′} is the cell in gap g′.
-  - *Two types over the same two cells.* Let α, β : t →_g u be arrows with the same ends. They are also multimaps (L, ⟦D¹⟧, R ▸ Z). α ≡ β over the arrow type t →_g u keeps the ends fixed. α ≡ β over the multimap type lets them move. These are different types: in the circle the loop and the identity are joined in the second sense, since the space of arrows [⟦D¹⟧, S¹] is connected, and not in the first. The index of ≡ says which is meant. Inv(θ), and every ≡ between arrows for which no index is written, is over the arrow type of θ, with fixed ends.
-  - *Which cells change their gap.* An arrow between multimaps changes its gap as above. A higher cell keeps the gap of its boundary, until the boundary is moved.
-  - *Use at a gap.* In the rightmost gap an invertible cell is the same as an extra slot all of whose cells are invertible. use_k and (T-fill) read the slot in any gap: a cell at a shape input whose output is C, with C's `grpd_k` datum (resp. its `trunc n` datum) and hom-dimension ≥ k (resp. level ≥ n + 1), is `inv` (resp. has fillers). The reading is admissible from the `grpd_k` cotensor datum at the last gap, for inputs on the left of the slot, for free shapes on its right, and at k ≤ 2; with a general object on the right it is derived through GT′ (chapter 3, §3.3), and it is sound because Cat_{k−1} is an exponential ideal for both Gray homs (`notes/grpd-k-cotensor.md` §4; `notes/collage-rule.md` §8.3 for the core). Ledger S49(f), S51(b)(2); `notes/vestigial-review.md` §10.
-- **Pseudo gaps, `mix`** (ledger S53; `notes/no-go-reexamined.md` §1). Let t : (L, P, Q, R ▸ Z), where P and Q are consecutive nonempty **blocks** of inputs. Curry L and R into Z and merge the blocks by the pair row, so that t : (A, W ▸ Z). With the evaluations ev_A : (A/⟦D¹⟧, ⟦D¹⟧ ▸ A) and ev_W : (⟦D¹⟧, ⟦D¹⟧\W ▸ W), put
+"t is a map from X₁, …, Xₙ to Z". It is read as a map X₁ ⊗ … ⊗ Xₙ → Z. Such a t is called a **multimap**. The list is not bracketed, and its order matters. A map X → Z is the case n = 1.
 
-      □_t := sq(t; ev_A, ev_W),      the generating square of t ∘ (ev_A, ev_W) : (A/⟦D¹⟧, ⟦D¹⟧, ⟦D¹⟧, ⟦D¹⟧\W ▸ Z).
+**The objects.** With multimaps, the rule for signatures (chapter 9, §9.3) defines
+```
+U ⊗ V  :=  μ(X;  m : (U, V ▸ X))                  the first object with a multimap from U, V
+A\C    :=  ∀(W;  e : (A, W ▸ C))                  the last object with a multimap from A and itself to C
+C/A    :=  ∀(W;  e : (W, A ▸ C))
+A\ᵐC   :=  ∀(W;  e : A × W → C)
+```
+So no rule is added for ⊗ or for function objects.
 
-  *The square of two adjacent shape inputs.* Let m : (X, ⟦D¹⟧, ⟦D¹⟧, Y ▸ Z), with X one object. Put Z′ := Z/Y and curry Y and the second ⟦D¹⟧ by the right row, which gives m̂ : (X, ⟦D¹⟧ ▸ Z′/⟦D¹⟧). With the generating arrow η : 0 ⇒ 1 of ⟦D¹⟧ in the last slot, m̂ and the evaluation e^r : (Z′/⟦D¹⟧, ⟦D¹⟧ ▸ Z′) give two arrows between maps,
+**The assumption about products.** (prod) of sheet §8 says how ⊗ and × are related: *a product is the tensor with its mixed cells inverted*. Let P(A₁, …, Aₙ) be the first object X with a multimap m : (A₁, …, Aₙ ▸ X) that inverts all mixed cells (§8.1, "Pseudo gaps"). Then the canonical map P(A₁, …, Aₙ) → A₁ × … × Aₙ is invertible. It is stated for all n, and two cases carry the content:
+- **(A1)**, n = 0: the unit of the tensor, the first object with a multimap ( ▸ X), is ⊤. *Why it is needed:* an input can then be discarded, and there are projections (A, B ▸ A) and A ⊗ B → A.
+- **(C1′)**, n = 2: a map out of A × B is the same as a multimap (A, B ▸ Z) that inverts the mixed cells. *Why it is needed:* it gives that the arrows of A\ᵐB are natural transformations with invertible naturality squares, given by components, and that functors into a groupoid form a groupoid.
 
-      α := m̂ ∘ ⟪X, η⟫ : m̂₀ ⇒ m̂₁ : X → Z′/⟦D¹⟧,        λ := e^r ∘ ⟪Z′/⟦D¹⟧, η⟫ : e₀ ⇒ e₁ : Z′/⟦D¹⟧ → Z′.
+Neither case follows from the other rules. The case n = 1 does, and n ≥ 3 follows from n = 2.
 
-  The square of m is the Gray cell **α ⊗ λ** of chapter 2, an interchanger between maps X → Z′. For m := t ∘ (a, b) it is written sq(t; a, b). This uses the right row and (coh) only. It does not use the shape-pair row, which is derived later, so the statements of (C1′) and the label `mix` rest on primitive formers only (`notes/gaps-and-invertible-cells.md` §1). **t mix(P|Q)** means that an element of Inv(□_t) is given. It is a definition, not a judgment. It says that t inverts every mixed cell: the image of u_p ⊗ u_q along every pair of maps Dᵖ → ⊗P, D^q → ⊗Q with p, q ≥ 1. At a gap where the later block is a shape, it is `ps` of chapter 3, §3.4. A gap entry of a context stands for t and the two entries of Inv(□_t).
+**The tensor of shapes.** A second assumption of the same form, (tensor) of sheet §8, says what ⊗ is on cells: *the tensor of free objects is free on the pairs of their cells*. For pasting contexts Θ₁, …, Θₙ let Ξ have one cell for each tuple of cells (a₁, …, aₙ), of dimension the sum of theirs. Then the canonical map ⟦Ξ⟧ → ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧ is invertible. For two arrows, ⟦D¹⟧ ⊗ ⟦D¹⟧ is the free object on a square with one directed cell in it. *Why it is needed:* an arrow between maps into a limit is then given by its components and the cells that fill their squares, and a lax transformation is given by its components.
 
-  *Lemma M* (`notes/object-mark-certificates.md` §5, checked). An element of Inv(□_t) gives one of Inv(sq(t; a, b)) for every a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W), because a and b are the evaluations cut along maps X → A/⟦D¹⟧ and Y → ⟦D¹⟧\W. So the rules for gaps are lemmas:
-  - *(MIX-intro):* if sq(t; a, b) is `inv` for generic X, Y, a, b that t, A, W and Z do not mention, then t mix(A|W). It is the substitution of the evaluations for a and b;
-  - *closure:* `mix` survives every cut into L, R, P or Q (a multi-input cut into a slot of P enlarges the block P; a nullary cut that would empty a block concludes nothing), and every cut along κ (below) has it;
-  - *conj:* t mix(P|Q) and t ≡ t′ give t′ mix(P|Q), by (ind). The cell t ≡ t′ may sit at a shape input in any gap;
-  - *cells:* for a k-cell α at a shape input, `mix` is Inv(□_α), read on the cell itself, with its slot inside the curried target, never on its endpoints alone. Pseudo endpoints do not give a pseudo cell: the hom is not locally full (C1″, `notes/conjectures/gray-vs-cartesian.md` researcher §7);
-  - *source:* if every input of P has a `grpd_1` datum, then t mix(P|Q), and the same with Q in place of P. For P: every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac). For Q: a map C → [I, C] that is an equivalence speaks about an arrow in the last slot only, so this is a theorem (`notes/groupoid-on-the-right.md`, checked in `notes/reviews/groupoid-on-the-right-check-2026-12-23.md`). It says that for a groupoid C the constant map C → ⟦D¹⟧\C is an equivalence too, and it follows from (COLL′) and (coll), which rest on (full) and descent, and from (eqv). One step, that the ends of ⟦D¹⟧ are monic, is a sketch (`notes/truncation-of-initial-models.md` §5.2). One `grpd_1` input in a longer block is not enough: with ⊤ in the block (⊤, A), closure at the point of ⊤ would make the universal (A, W ▸ A ⊗ W) pseudo, and every interchanger would be `inv` (`notes/reviews/proof-versus-spec-conditions-2026-12-23.md` §2, F1);
+## 8.1 Multimaps and their cells
 
-  **(CONN) is dropped.** It made the squares □_min and □_max of the two connections min, max : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧) invertible. No wanted result uses min and max (`notes/wanted-results.md`). The target clause, which rested on (EQ-pt), is dropped with L-× of chapter 9, §9.6: no wanted result uses it (`notes/ad-hoc-primitives.md` §2.1). `mix` is an abbreviation for the two entries of Inv(□_t), not a rule, and closure, conj, (MIX-intro) and source are lemmas, each a substitution or one coherence.
+**Shape inputs.** An input may be a free object ⟦Θ⟧ on a pasting context Θ (chapter 7). It is then called a **shape input**.
+- (⟦Θ⟧ ▸ C) is a Θ-diagram in C. ( ▸ C) is a point of C.
+- (B, ⟦Dᵏ⟧ ▸ C) is a lax k-cell between maps B → C. For k = 1 it is a lax transformation.
+- (⟦Dᵏ⟧, B ▸ C) is an oplax k-cell.
 
-  *Soundness.* Inv(□_t) is read as chapter 3 reads Inv. That it says "t inverts every mixed cell" is the two-sided Lemma L with the collapses q_{k,1}, q_{1,k} and C1′. Completeness of the two Campion models (invertible iff the cell factors through σ_k), shared with (GRPD-intro), is cited: ORW arXiv:2603.11005 Lemma 5.23 for the coinductive one, and Remark 2.19 there with Gepner–Haugseng arXiv:1312.3178 Cor. 5.2.10 for the inductive one (`notes/marks-soundness.md` §2, F1 and F1⁻). `notes/no-go-reexamined.md` §1.6, independent check §4.5; `notes/reviews/mix-evidence-2026-12-22.md` for `conj` and *cells*. Agda: `Gray/Biclosed/MixIntro.agda` (the former rule with generic a, b, over an abstract interface, independently reviewed) and `Binder/GapMark` (the former gap mark).
-- **Planar pasting contexts, and composition as a coherence** (`notes/one-pasting-rule.md` §§1–3; ledger S40(e1)). The coherence rule is chapter 3's, unchanged: Δ contracts along its listed cells of type ≡ to Γ₀, A[κ] = A₀[ρ] for a pattern (Θ, A₀), and (coh-β). This chapter adds a second kind of pasting context Θ₀ for the pattern, and the side condition over it. Chapter 1's pasting contexts are the case with one input.
-  - *Planar pasting context.* A planar tree T, each vertex and each edge used once. Its edges are object variables x : ⋆. A vertex with inputs X₁, …, Xₙ and output Y is a globular pasting context Θ_v whose lowest cells are multimaps (X₁, …, Xₙ ▸ Y) and whose other cells all stand in one gap g_v, 0 ≤ g_v ≤ n. If Θ_v is a point, the vertex is one multimap and has no gap. The tree with no vertex is one object. The tree is read off the list of entries, as chapter 1 reads a pasting context off a list. Every well-formed order of the list is allowed (each entry after the variables its type mentions), as `slot_side` in `rocq/Core/Multimap.v` reads it. Two orders give the same tree, so the choice changes nothing; with one input the rule therefore agrees with chapter 1 up to the order of the list. A context that uses one variable on two vertices, as f does in f ; f, is not a tree: its coherences are instances, through ρ, of those over the tree with the copies named apart.
-  - *The input word* w(T) lists T's inputs from left to right, where each vertex with cells puts its shape ⟦Θ_v⟧ in its gap. *Example:* f : (x, y ▸ z) with a cell β in its last gap, and g : (w ▸ y) with a cell α in its last gap, give x, w, ⟦Θ_g⟧, ⟦Θ_f⟧.
-  - *What T pastes to.* τ_T composes the vertices, each read as a multimap with its shape as an input. When the shapes stand next to each other in w(T), after g objects, their tensor is one shape and τ_T is a **cell in gap g**, whose boundary is that of the total cell of Θ₁ ⊗ … ⊗ Θ_m, in the order of the word (chapter 2's Gray tensor). When there is no shape, τ_T is a multimap (X⃗ ▸ Z).
-  - *The side condition over T.* **(operation)** A is the type of τ_T: (X⃗ ▸ Z), or s →_g t with ⟦s⟧ = ∂⁻τ_T and ⟦t⟧ = ∂⁺τ_T. **(coherence)** A is s ≡ t, or s →_g t with ⟦s⟧ = ⟦t⟧, and s and t each use every variable of T. Values are computed as in chapter 2: a map has a planar tree as its value, obtained by grafting, and a cell has a cell of the Gray tensor of the shapes. A term of type ≡ and an arrow |c| have the value of an identity, since cells of type ≡ are contracted before the tree is read (chapter 3, §3.2). *Decidable:* compute the values vertex by vertex, then compare them by chapter 2's test for ΣΘ₁ ∨ … ∨ ΣΘ_m. A coherence nested in s or t has its own tree T′, filled by a substitution ρ. Every vertex of T′ is kept: a vertex without cells counts as one whose shape is the point, standing in the gap where the shapes of its image under ρ stand (they stand together there, since they do in T). Composing such a vertex away before the value is taken would lose a factor. *Example:* over T = (f, f′ : (x, w ▸ z), α : f →₂ f′, k, k′ : (z ▸ u), β : k →₁ k′), the whiskering k ∘ f →₂ k′ ∘ f is a coherence over T′ = (h : (a, b ▸ c), m, m′ : (c ▸ d), β′ : m →₁ m′) at h := f, β′ := β. Its value is the cell (f, β) of ⟦Θ_f⟧ ⊗ ⟦Θ_k⟧, and composing h away first would leave only β (`notes/reviews/decidability-new-kernel-check-2026-12-23.md`, C3).
-  - *One input.* The tree is a chain of vertices Θ₁, …, Θₙ, all in the last gap. The word is x₀, ⟦Θ₁⟧, …, ⟦Θₙ⟧, so the shapes always stand together, and Θ₁ ⊗ … ⊗ Θₙ is 𝔉(ΣΘ₁ ∨ … ∨ ΣΘₙ) in its own order. So the side condition is chapter 2's, and the rule is the ordinary one, literally when the list is in chapter 1's order and up to that order otherwise.
-  - *Composition is a coherence.* For f : (L₁, X, L₂ ▸ Z) and g : (Φ ▸ X), **f ∘ ⟪L₁, g, L₂⟫** is the operation-case coherence of the tree with the two vertices f and g, at the type (L₁, Φ, L₂ ▸ Z). ⟪L, g, R⟫ is notation and not a former. The identity of x is the operation case of the tree x. The terms of a pattern are variables and coherences, as in chapter 3, so no list of allowed heads is needed. A map into ⟪Y₁, …, Y_k⟫ with k ≥ 2 is a map into the tensor, so its tree has the universal multimap of ⊗ (§8.2) as its root.
-  - *Object types.* X → Z between objects is the multimap type (X ▸ Z). An arrow t → u between cells is a separate case, the cell type of chapter 1. (X₁, …, Xₙ ▸ Z) is a type former of its own.
-  - *Cells of type ≡ between objects* are allowed in a planar context and are contracted as in chapter 1, as in x, y, c : x ≡ y ⊢ y ≡ x: the pair (Y, c) ranges over a contractible space also when Y is an input of a multimap. They stay excluded from signatures and cones.
-  - *The former conditions are cases.* "A directed cell only at a vertex with no input to its right" is the type in the last gap. "Linear" is that a tree uses each vertex and edge once. "The operation case needs a single tree" is that a tree has one root. The exception for the cells of one multimap in an inner gap is a tree with one vertex. The identity 1_a and |c|_g in every gap are the coherence case, which mentions no gap. A script compared the rule with the former conditions on 35 839 contexts: everything the former conditions accepted is accepted, in the same gap (`tools/planar-pasting/reading_word.py`).
-  - *What is new:* total cells in inner gaps, such as the composite of α : a →_g b and β : b →_g c in any gap g. What stays refused: exchange of inputs, an unused variable, the reverse interchanger, two parallel directed cells, a loop left after contraction, and shapes that do not stand together, for example an oplax cell followed by a lax one.
-  - *It adds no strength* (`notes/one-pasting-rule.md` §3, Proposition 1; argued, read in `notes/reviews/one-pasting-context-check-2026-12-23.md`). The instances with directed cells follow by currying from the rule with one input, the instances over trees without cells, the left and right rows with the rule for maps, (shape), induction with (coh-β), and (A1). Curry away the objects before the shapes with A\– and those after them with –/A. The vertices then form a chain of one-input maps, in the order of the word, with each Θ_v in the last gap. Subtrees without cells are composed into their vertex first. The ends are moved all at once along the β cells, since the entries are variables. A cell of maps into a residual is a map out of (W, ⟦Dᵏ⟧) by (shape), with its ends corrected by uniqueness, which uses no directed planar instance (`notes/higher-from-lemma-u.md`). It uses (shape) with boundaries that are terms, since the prescribed ends of each curried cell are the curried variables made before it.
-  - *The unit.* (A1) stays a closed operation (§8.0 item 2), as the length-0 case of "a product is the tensor with its mixed cells inverted". So the side condition mentions no limit. The alternative, a unit case in which an input ⊤ counts as no input and the empty context pastes to ( ▸ ⊤), is `notes/one-pasting-rule.md` §4. It is not adopted, since no law of weakening is known that has to stand inside a pattern.
-  - **Optional extension, not in the kernel: cells of type ≡ between composites (the rewriting form).** An entry with both ends composites, such as the square c_f : eₓ ; f₁ ≡ f₀ ; e_y of a cylinder, is not contracted. The extension reads such entries as rules between planar trees, oriented by the lexicographic path order with no critical pairs, and asks for equal normal forms. Its soundness rests on Claim D, a homotopical Squier theorem for planar operads, proved at argument level (`notes/conjectures/answered/planar-operad-squier-{comparison,branchings}-2026-12-22.md`) and checked (`notes/reviews/planar-operad-squier-{comparison,branchings}-check-2026-12-22.md`). Its uses, the cylinder and (HR), are built from the kernel forms (S96). The three-head paste of (HR) still applies, with N an instance at p : a ≡ b (`notes/reviews/invertible-cells-by-coherence-planar-check-2026-12-23.md` §4).
+So cells between multimaps are multimaps, with one more input.
 
-`nest`, `unit`, `swap`, their reverses, their inverse laws and every higher coherence between them are coherences over trees without cells. ⟪L, |c|, R⟫ for c : α ≡ α′, with its functoriality and the naturality of the laws in α, is a coherence after contracting c. A directed α in any slot is a cell in the gap in which its shape stands in the word.
+**Gaps.** An arrow between multimaps (X₁, …, Xₙ ▸ Z) is a cell at an input ⟦D¹⟧. This input can stand before X₁, between two inputs, or after Xₙ. Its place is called its **gap**, and gap g is the place after the first g inputs. The type of arrows in gap g is written a →_g b. With one input, gap 1 gives lax and gap 0 gives oplax transformations. A higher cell has the gap of its boundary.
 
-**What is derivable.** Every instance over a context with cells of type ≡ is, after contraction, an instance over a tree, with identity values for those cells. This covers the heads at coherences that the label `inv` was formerly kept for: the pentagon with W(α) in a slot, α an associator, has the value of W at an identity (`notes/reviews/invertible-cells-by-coherence-planar-check-2026-12-23.md` §3).
+**Invertible cells have no gap.** The type a ≡ b between parallel multimaps does not mention one. For c : a ≡ b there is an arrow |c|_g : a →_g b in every gap, by the coherence rule: after contracting c, it is the identity of a. So an invertible cell can be moved to another gap. A directed cell cannot, since a lax transformation is not an oplax one.
 
-*Soundness.* Over a tree without cells: the operad presented by the tree has discrete operation spaces, by L's argument with the free planar multicategory as the device, checked in `notes/archive/reviews/slot-coherence-check-2026-12-22.md` and `slot-coherence-cells-check-2026-12-22.md`. With cells: by the currying above, from chapter 2's soundness. Contraction is an equivalence of contexts. The extension's rewriting test implies it by Claim D, a homotopical Squier theorem for planar operads, proved at argument level (`notes/slot-coherence.md` §2.6; `notes/conjectures/answered/planar-operad-squier-prompt-2026-12-22.md`). **Cylinders and spans are not a rule.** *(Removed 2026-12-23, ledger S96.)* The tensored form (SLOT-coh⊗) over Π ⊗ J, formerly here, was used only by the canonicity proof, for the comparison cells (HR) of the span translation. Every such cell, at every shape the translation uses, is built by the translation itself. It uses only coherences over trees, (CYL-ind) with comp, and `coh`, by a sweep over the nodes. The argument is checked independently (`notes/hr-without-a-rule.md` §§2–2.7; `notes/reviews/hr-without-a-rule-check-2026-12-23.md`). The class 𝒮 of shapes and the closed formula P ⊗ J ≃ P × |J|^⊔ stay as facts about the proof (`notes/slot-coherence.md` §2.7, `notes/kernel-soundness.md` §41.3). Sources: `notes/one-pasting-rule.md`, `notes/slot-coherence.md`. Agda (of the rule before planar trees): the bare form and the `inv`-cell form, with `nest`, `unit`, `swap` and `sc` (R nonempty) checked as instances (`Binder/SlotCohSide`, `Binder/BrepMMSlotCohExamples`), and the former in `CaTTExp.Kernel`. The rewriting form is in Agda too, with the cylinder checked in the binder and in the kernel (`BrepMMSlotCohExamples` §6, `KernelSlotCohExamples.cyl-kernel`). Rocq: trees without cells, with contraction, in `rocq/Core/Multimap.v`, `PlanarCoh.v` and their examples, with planar substitution still a former; the input word and cells in gaps are not yet ported. The directed form, and cylinders of contexts with cells (which need 3-cell fillers of critical pairs), are not (ledger S40(e1)). Both checkers already work this way (`Gray/Biclosed`'s `comp`, `Binder/BrepMMSlot`). A judgmental planar substitution, as opposed to a coherence, would force a strictly associative model of the Gray multicategory (`notes/reviews/multimap-interpretation-2026-12-22.md` §1) and is not used. An L substitution σ : Θ′ → Θ restricts a shape input along ⟦σ⟧, so composition inside a one-hole hom is L's coherence with its side condition (computed in 𝔉, chapter 2, §2.2).
-- **One sort of objects (`notes/design-decisions.md` §10; ledger S40).** The shapes ⟦Θ⟧ in multimap types are chapter 7's free objects, not a separate shape sort. Any object, a free object included, may stand in any input or output position, and context entries are unrestricted. The unit of the tensor is ⊤ = lim_ε, which is terminal (A1, §8.0: the comparison I → ⊤ from the unit I = μ(X, x : ( ▸ X)) is `inv`, so every multimap space into the unit is contractible because ⊤ has `uni`), and ⟦D⁰⟧ ≃ ⊤ by Yoneda. No bridge rule between shapes and objects is needed (§8.8).
+*Which type a cell of type ≡ has.* Let α, β : a →_g b. "α ≡ β" can be formed over the type a →_g b, with the ends fixed. It can also be formed for α and β as multimaps with an input ⟦D¹⟧, and then the ends may move. These differ: a loop and an identity can be joined in the second sense and not in the first. Unless something else is said, the ends are fixed.
 
-**Status.** **Agda-checked** (`src/CaTTExp/Gray/Biclosed/Syntax`, `Typing`: formulas, multimap types, cell types with a gap and a mode, a checker; the boundary-comparison term `glue` has a stated typing rule standing for an L composite not derived in Agda; its boundary comparisons must sit at the gap of the level they are glued to; Theorem S holds in Agda with inv read as strictly invertible, `Gray/Biclosed/Inv/Soundness`). One sort in Agda: `Gray/Biclosed/OneSort` (kernel instances with no sort condition, closed under substitutions whose object part is shp-free; the step-4′ instance accepted; A1's carrier fact in the poset model: the unit is the one-point poset), and the here-node check of the operation symbols mm and mmc does not ask for data-sortedness (`Binder/Multimap`); shapes in their types are Agda-checked on instances (ledger S26m (3); that every admitted ⟦Θ⟧ is typed ⋆, and the presupposition law of that signature, are open: S26m (3b), S77), for the shapes generated from the disks by Θ ⊠ D⁰, D⁰ ⊠ Θ, Θ ⊠ D¹ and D¹ ⊠ Θ (iterated) whenever the Gray cylinder construction returns a context: in `Binder/OneSignature` the type of mmc may mention such a ⟦Θ⟧, read as INIT's free object μ(Δ_⟨Θ⟩) on the shape's pure context (`Binder/MultimapCells`' `CellsConstruction` is parametric in which shapes are admitted and their objects); the data of ⟦D⁰⟧ ≃ ⊤ is checked there (both maps and both 2-cells well typed: e ; ! ⇒ id by `uni`, id ⇒ ! ; e by INIT's uni_0; that the 2-cells are invertible is not checked); a tensor Θ ⊠ Θ′ in which neither factor is D⁰ or D¹ (e.g. D² ⊠ D²) waits on a pure context for it (ledger D3). `SortDisc` and `ShapeRow` encode a two-sort variant and are not used by the kernel. **Source:** `notes/closed-structure.md` F.7.4 §1.
+**Contraction, |–|, Inv and (eqv)** are as in chapter 3, for multimaps and in every gap.
+
+### Composition is a coherence
+
+Multimaps compose like the nodes of a tree. For f : (L, X, R ▸ Z) and g : (Φ ▸ X) there is a composite (L, Φ, R ▸ Z), and it is associative up to coherent invertible cells. No rule is added for this. The coherence rule stays as it is, and there are more pasting contexts.
+
+A **planar pasting context** is a planar tree T.
+- Its edges are object variables. Every vertex and every edge is used once.
+- A vertex with inputs X₁, …, Xₙ and output Y is a pasting context Θ_v of cells, whose lowest cells are multimaps (X₁, …, Xₙ ▸ Y). All its other cells stand in one gap g_v. If Θ_v is a point, the vertex is one multimap.
+
+A context is read as a tree from its entries, and any order of the entries is allowed in which each one follows the variables that its type mentions.
+
+*Example.* f : (x, y ▸ z) and g : (w ▸ y) form a tree. Its composite is a multimap (x, w ▸ z).
+
+**What a tree pastes to.** Go through the inputs of the tree from left to right, and put the shape ⟦Θ_v⟧ of each vertex that has cells into its gap. This list is the **input word** of T. If there are no shapes, the tree pastes to one multimap. If the shapes stand next to each other, after g objects, their tensor is one shape, and the tree pastes to a **cell in gap g**. Its boundary is that of the total cell of Θ₁ ⊗ … ⊗ Θₘ, in the order of the word. If the shapes do not stand together, there is no composite.
+
+*Example.* Take f, f′ : (x, y ▸ z) with β : f → f′ in the last gap, and g, g′ : (w ▸ y) with α : g → g′ in the last gap. The word is x, w, ⟦D¹⟧, ⟦D¹⟧, with α before β. So the tree pastes to the interchanger of α and β, a cell in gap 2.
+
+**The side condition** is that of chapter 2, with this total cell: a type is accepted if its two sides are the source and the target of the total cell, or if they have the same value and both use every variable. It is decided in the same way. Over a tree the value of a map is the tree that one gets by grafting. A vertex without cells counts as a vertex whose shape is a point.
+
+*With one input,* a tree is a chain, all cells stand in the last gap, and this is the rule of chapter 2.
+
+**What it gives.** f ∘ ⟪L, g, R⟫ is notation for the composite of f and g. Its associativity, its units, the interchange of g and g′ in different inputs of f, and all higher coherences between these, are coherences over trees.
+
+**What is refused.** Exchanging inputs, leaving out a variable, the reverse interchanger, and composites of cells whose shapes do not stand together, such as an oplax cell followed by a lax one.
+
+**No strength is added for directed cells.** By passing inputs into the target, Z to X\Z or Z/X, a tree with cells becomes a chain of maps with one input. So the instances with directed cells follow from the rule with one input, and from the instances over trees without cells (`notes/one-pasting-rule.md` §3).
+
+### Pseudo gaps
+
+A multimap t : (A, W ▸ Z) has a square for each arrow of A and each arrow of W. The square commutes up to a directed cell. We want to say that these cells are invertible. As in chapter 3, §3.4, it is enough to say it for one square, the one of the two universal arrows
+```
+ev_A : (A/⟦D¹⟧, ⟦D¹⟧ ▸ A)            ev_W : (⟦D¹⟧, ⟦D¹⟧\W ▸ W)
+```
+Composing gives t ∘ (ev_A, ev_W), with two adjacent inputs ⟦D¹⟧. Such a multimap gives a square, in this way. Pass the second ⟦D¹⟧, and what stands after it, into the target. What is left is a map with an arrow in its last gap, and evaluation at the passed ⟦D¹⟧ is another arrow. The interchanger of the two is the cell of the square. For t ∘ (a, b) it is written sq(t; a, b), and **□_t** := sq(t; ev_A, ev_W).
+
+**Definition.** **t mix(A|W)** means that an element of Inv(□_t) is given.
+
+If there are more inputs, t : (L, P, Q, R ▸ Z) with blocks P and Q that are not empty, then t mix(P|Q) is defined in the same way: pass L and R into the target, and replace P and Q by their tensors.
+
+**Lemmas.** Each is a substitution or one coherence.
+- *(MIX-intro).* If sq(t; a, b) is invertible for generic a and b, then t mix(A|W). Take the universal arrows for a and b.
+- *All squares.* If t mix(A|W), then sq(t; a, b) is invertible for all a and b, and so are the mixed cells in higher dimensions.
+- *Composites.* mix is preserved by putting multimaps into the inputs of t, as long as no block becomes empty.
+- *Change along ≡.* t ≡ t′ and t mix(P|Q) give t′ mix(P|Q).
+- *Groupoids.* If every input of P is a groupoid, or every input of Q is, then t mix(P|Q). The first case is immediate, since the arrows of P are invertible. The second is a theorem (`notes/groupoid-on-the-right.md`). It is not enough that one input of a block is a groupoid.
+
+For a transformation, that is t : (B, ⟦D¹⟧ ▸ C), t mix(B|⟦D¹⟧) says that t is pseudo.
 
 ## 8.2 The universal multimaps
 
-These are the multimaps through which the objects of this chapter have their universal properties: the pairing into ⊗, the evaluations out of the residuals, and the point of the unit.
-
-**Rule.**
+The objects of this chapter come with the multimaps of their signatures:
 ```
-(GB-pair)   (U V : ⋆)  ⊢  m_{U,V} : (U, V ▸ U ⊗ V)
-(GB-evℓ)    (A C : ⋆)  ⊢  e^ℓ_{A,C} : (A, A\C ▸ C)
-(GB-evr)    (A C : ⋆)  ⊢  e^r_{A,C} : (C/A, A ▸ C)
-(GB-probe)  ⊢  p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧)      for pasting shapes Δ, Θ   [open, §8.0 item 3 (iv)]
-(GB-unit)   ⊢  tt : ( ▸ ⊤)       (the image of I's generic point under I → ⊤, `inv` by A1)
-(GB-evm)    (A C : ⋆)  ⊢  e^m_{A,C} : (A × A\ᵐC ▸ C);   the marked evaluation (A, A\ᵐC ▸ C) is e^m after the pairing (A, A\ᵐC ▸ A × A\ᵐC)
+m    : (U, V ▸ U ⊗ V)              pairing
+e^ℓ  : (A, A\C ▸ C)                evaluation, with the argument first
+e^r  : (C/A, A ▸ C)                evaluation, with the argument last
+e^m  : A × A\ᵐC → C                evaluation for pseudo transformations
+tt   : ( ▸ ⊤)                      the point of the unit
+p    : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧)        for pasting contexts Δ and Θ
 ```
-A\ᵐC is the **marked residual**, the left residual restricted to the multimaps with a pseudo gap. Its cone entry is e : (A × ⟪Φ⟫ ▸ C), out of the product, so it carries no label. By C1′ a map out of A × W is a multimap (A, W ▸ C) with an element of Inv of its square, so this is the same object as the former one with the label `mix(A|Φ)` at the gap, and the marked evaluation inverts the mixed cells. In Cat_ω it is the cartesian Fun(A, C), a sub-object of A\C that is not locally full (C1″).
-Δ ⊗ Θ in (GB-probe) is the Gray tensor of contexts (chapter 5, §5.3), and p is its pair of inclusions. p and the shape-pair row are not rules of the kernel, and they are derived in §8.0 item 3 (iv). The derivation of κ_n's inverse never uses them. They are listed here because the other rows and (MIX-intro) use them.
-tt is the unit's point: ⊤ is the unit (§8.1), and a row removes an input by precomposing with a nullary multimap, so some nullary multimap into the unit is needed. The point of ⟦D⁰⟧ is derived as pt := η_x ∘ tt : ( ▸ ⟦D⁰⟧), and the unit row at ⟦D⁰⟧ is derived from the unit row at ⊤ by transport along ⟦D⁰⟧ ≃ ⊤ (`notes/chapter8-brep.md` Prop. U, Lemma EP with §7.3; independently checked, ledger S49(f)). The Agda `Gray/Biclosed` encodes the unit's multimap as pt at ⟦D⁰⟧, equivalent by that derivation.
+The slash is read off the list of inputs: in A\C the argument A stands on the left.
 
-## 8.3 Rows, cuts and directed cuts
+**Which one is lax.** An arrow in A\C, at the last gap of a map W → A\C, is a multimap (A, W, ⟦D¹⟧ ▸ C). At W = ⊤ it is (A, ⟦D¹⟧ ▸ C), a lax transformation. So the arrows of A\C are the lax transformations, and those of C/A the oplax ones.
 
-**Rows.** Each row of this table states one universal property: the restriction r : H → B between multimap types, which composes with a fixed multimap of §8.2, is an equivalence. "The pair row" is the universal property of ⊗, and so on.
+**A\ᵐC.** By (C1′) a map W → A\ᵐC is a multimap (A, W ▸ C) with mix(A|W). Its objects are all functors A → C, and its arrows are the pseudo transformations. It is a part of A\C, but not a full one.
 
-| Row | H | B | r(x) |
+## 8.3 The universal properties as rows
+
+Each line says that composing with a fixed multimap is an equivalence between two types of multimaps. L and R are any lists of inputs.
+
+| Name | Multimaps | correspond to | by composing with |
 |---|---|---|---|
-| pair at slot i | (L, U⊗V, R ▸ Z) | (L, U, V, R ▸ Z) | x ∘ᵢ m_{U,V} |
-| shape pair at slot i | (L, ⟦Δ⊗Θ⟧, R ▸ Z) | (L, ⟦Δ⟧, ⟦Θ⟧, R ▸ Z) | x ∘ᵢ p_{Δ,Θ} |
-| unit at slot i | (L, ⊤, R ▸ Z) | (L, R ▸ Z) | x ∘ᵢ tt |
-| left evaluation | (Φ ▸ A\C) | (A, Φ ▸ C) | e^ℓ ∘ (1_A, x) |
-| right evaluation | (Φ ▸ C/A) | (Φ, A ▸ C) | e^r ∘ (x, 1_A) |
-| product at slot i (×-out) | (L, A × W, R ▸ Z) | (L, A, W, R ▸ Z) with mix(A\|W) | x ∘ᵢ κ_{A,W} |
-| marked evaluation | (Φ ▸ A\ᵐC) | (A, Φ ▸ C) with mix(A\|Φ) | e^m ∘ (1_A, x) |
+| pair | (L, U ⊗ V, R ▸ Z) | (L, U, V, R ▸ Z) | m |
+| unit | (L, ⊤, R ▸ Z) | (L, R ▸ Z) | tt |
+| left | (Φ ▸ A\C) | (A, Φ ▸ C) | e^ℓ |
+| right | (Φ ▸ C/A) | (Φ, A ▸ C) | e^r |
+| product (×-out) | (L, A × W, R ▸ Z) | (L, A, W, R ▸ Z) with mix(A\|W) | κ : (A, W ▸ A × W) |
+| marked | (Φ ▸ A\ᵐC) | (A, Φ ▸ C) with mix(A\|Φ) | e^m |
+| shape pair | (L, ⟦Δ ⊗ Θ⟧, R ▸ Z) | (L, ⟦Δ⟧, ⟦Θ⟧, R ▸ Z) | p |
 
-For the last two rows, B is the space of multimaps with a pseudo gap: the ball b of (GB-cut) and the cell b of (GB-dcut) come with an element of Inv(□_b), read on b itself (§8.1, *cells*). κ_{A,W} : (A, W ▸ A × W) is the comparison of §9.6, given by ×'s `uni` from the projections. (×-out) has no premise on A, W or Z.
+"Correspond" means up to ≡ and in every dimension: there is a multimap on the left for each one on the right, and cells between two on the left are the same as cells between their images. κ is the multimap with the two projections as components.
 
-A shape input in Φ stays in its gap: a cut never moves a directed shape input past the bound object.
+**Where they come from.** *Left*, *right*, *pair* and *marked* are the rule for signatures at the definitions of §8.0. For *pair* with nonempty L and R, first pass L and R into the target, by *left* and *right*. *Unit* is (A1), *product* is (C1′), and *shape pair* is (tensor).
 
-**(GB-cut_{ρ,n}), for a row ρ and n ≥ 0.** The generic context Ctx(ρ, n) has a fresh object variable per formula of the row; b, an invertible n-ball of operations of type B; u, an (n−1)-sphere of type H (empty for n = 0); and a, the boundary comparison r(u) ⊨ b|_∂ (empty for n = 0). Admissible goals:
-- **c_{ρ,n}**: the n-ball of type H with boundary u;
-- **ε_{ρ,n}**: the invertible (n+1)-cell of type B from r(c_{ρ,n}) to b, pasted with the boundary comparison a.
+**Shape inputs keep their gap.** In the row *left*, a cell in the last gap of a map B → C\D is a multimap (B, ⟦D¹⟧ ▸ C\D). It corresponds to (C, B, ⟦D¹⟧ ▸ D), and C is put before all inputs.
 
-At n = 0, c is currying (or factorization) and ε : r(c) ⊨ b. At n = 1 with b constant, the rule connects two lifts of the same b, which is uniqueness.
+*Example.* It is tempting to say that a transformation between maps B ⊗ C → D is the same as one between maps B → C\D. The first is (B, C, ⟦D¹⟧ ▸ D) and the second (C, B, ⟦D¹⟧ ▸ D). The order of B and C differs, so there is no such rule. With C/ in place of C\ one has (B, ⟦D¹⟧ ▸ D/C), which is (B, ⟦D¹⟧, C ▸ D), and there the shape stands in another gap. For B = C = ⟦D¹⟧ the statement is false in the model.
 
-**(GB-dcut_{ρ,k}), for k ≥ 1 and a shape input ⟦Dᵏ⟧ at a fixed gap.** The generic context has the row's object variables; parallel u⁻, u⁺ of type H at ⟦Dᵏ⁻¹⟧ in that gap; b of type B at ⟦Dᵏ⟧ in the same gap; boundary comparisons a^± : r(u^±) ⊨ b|_{∂^±} agreeing on the common boundary. Goals: d of type H at ⟦Dᵏ⟧ from u⁻ to u⁺, and an invertible comparison r(d) ⊨ b relative to a^±.
+## 8.4 What is derived
 
-**Orientation.** The only directed goal is d, and its direction is inherited from the hypothesis b. No template has a directed goal oriented otherwise, so the rules admit no reverse cells.
+- **Function objects of free objects.** [⟦Θ⟧, C], the object of Θ-diagrams of chapter 6, §6.5, and C/⟦Θ⟧ represent the same maps, so there is a canonical κ_Θ : C/⟦Θ⟧ → [⟦Θ⟧, C]. It is invertible. For Θ = Dⁿ one writes an inverse on each side, using the rows *left* and *right*, and applies (eqv).
+- **Tensors of shapes.** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. This is (tensor) for two pasting contexts. Only the pairs (D¹, Dʲ) are really assumed. From them one reaches all pairs of disks, and then all pasting contexts.
+- **Associativity.** (A ⊗ B) ⊗ C ≃ A ⊗ (B ⊗ C), and (A\C)/B ≃ A\(C/B), since both sides represent the same multimaps.
+- **Functoriality.** A ⊗ – acts on lax cells and – ⊗ B on oplax cells.
+- **Tensors with groupoids.** If one of A, W is a groupoid, A ⊗ W ≃ A × W, by the lemma on groupoids and (C1′).
 
-**Side condition and decision procedure.** A goal is admissible iff, up to renaming of context variables, its context and type are one of the templates. Lemma GB-dec: the templates form finitely many families indexed by (row, slot, gap, n or k), bounded by the goal's size; matching is a finite comparison up to a bijection of variables; ε and comparison goals are tested by building r(c), with no search; restrictions along ⟦σ⟧ call L's side condition, decidable in every setting. Deciding whether an arbitrary sequent has *some* derivation is undecidable (r3 item 38), and the kernel never asks it.
+## 8.5 Conservativity
 
-**Example.**
-- Fun^lax(C, D) for C the walking span is C\D, with evaluation (C, C\D ▸ D). A lax transformation α between F, G : B → C\D is (B, ⟦D¹⟧ ▸ C\D), which corresponds by the left row to (C, B, ⟦D¹⟧ ▸ D).
-- The naive bijection (B ⊗ C, ⟦D¹⟧ ▸ D) ≅ (B, ⟦D¹⟧ ▸ C\D) is **not** derivable: the left row keeps the shape input after C. This matches the counterexample at B = C = D¹ that makes the naive all-levels rule unsound.
-- In the context (h : (Q, X ▸ Z)), no template has the reverse of a square at a shape input as its goal.
+**The question.** Do the rules of this chapter give new operations on cells of an ω-category?
 
-**Semantics.** In Cat_ω, ⊗ is Campion's Gray tensor and \, / are its two closures (arXiv 2311.00205); the shape base is the Gray maps between pasting shapes. Every template is sound by Response 2's extension lemma (a row is an equivalence iff every relative disk lifts). **Exactness:** the free model is initial among models under the lax-grid shape base, with one sort and the terminal unit (Response 2, theorem (3), re-run for one sort in `notes/one-sort-closed-structure.md` Theorem S40(a)′ with amendment A1, independently checked); naming c and ε is that reflection.
+A *pure* multimap is one from shapes ⟦Δ₁⟧, …, ⟦Δₖ⟧ to a shape ⟦Θ⟧, with no hypotheses. The answer is that pure multimaps are exactly the Δ₁ ⊗ … ⊗ Δₖ-diagrams in the free ω-category on Θ, up to invertible cells. So one gets what CaTT gives in one hom, and nothing else. It is proved under the assumption that every cell of ⟦Θ⟧ comes from CaTT (chapter 3, §3.10).
 
-**Status.**
-- Soundness and exactness: **proved** (verified researcher answer, `notes/conjectures/answered/gray-biclosed-coherence-r3-2026-11-20.md`, Response 2). Lemma GB-ext (element generators, shapes as bound arguments, the L shape base through its interpretation): **proved** at argument level and independently checked (D7c, closed). Soundness of the combination depends on L's soundness in Cat_ω (E11).
-- Lemma GB-dec, the templates, `admit?` sound and complete, `no-reverse` and `dir-needs-dir` for the template relation: **Agda-checked** (`Gray/Biclosed/Templates`). Every row, gap, mode and n gives well-formed contexts and goals: **Agda-checked** (`TemplatesTyped`, D7f). Closure under substitution: **Agda-checked** (`Subst`, `Instances`, D7e; for one-sort kernel instances under shp-free substitution `OneSort.oinst-subst`; a two-sort variant in `SortDisc`). Soundness in every model of the abstract interface, with a nontrivial poset model: **Agda-checked** (`Soundness`, `PosetModel`). No reverse cell for the generic directed contexts: **Agda-checked** (`D7g`).
-- Not pursued: no reverse cell for directed **instances** in Agda beyond the generic `d7g` (D7g, D7g-link, C5b′; nothing uses it); the ∞-categorical initiality stays on paper. The main checker (`checker/`) implements a slice of the multimap judgment: types, universal multimaps, planar substitution, and the n = 0 goals of the left, right, pair and unit rows (`notes/kernel-checker.md` K14). The rest of the judgment is ledger S73(c).
+*A point to note.* These diagrams are more than the substitutions of the kernel's contexts. In ⟦D² ∨ D²⟧, with the two 2-cells composed along an object of this ω-category, interchange holds in both directions, since we are inside one object (chapter 2, §2.3 (c)).
 
-**Source.** `notes/closed-structure.md` F.7.4 §2–4, §7; `notes/design-decisions.md` §3; ledger D7, D7c–D7g.
+With hypotheses the answer can change, as one expects: a hypothesis x : ( ▸ ⟦D¹⟧ ⊗ A) gives a new point of ⟦D¹⟧. There is an exact and decidable criterion for which hypotheses do this (`notes/one-sort-closed-structure.md` §7.5).
 
-**The product rows (chapter 9, §9.6; ledger S53).** (×-out) and the marked evaluation are rows like the others. They hold because × is ⊗ with its mixed cells inverted (C1′), so maps out of A × W are the multimaps (A, W ▸ Z) with a pseudo gap. Weakening, (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z), is the unit row itself, since the unit is ⊤ (one sort, §8.1). With these rows, function sets are A\ᵐB and F8 is derived at every pair (§9.6). Without them the kernel has no projection out of ⊗ (graded countermodel, `notes/ordinary-math.md` Theorem 6.4).
+## 8.6 What does not change
 
-**Semantics of the product rows.** (×-out) at every gap: by the left and right rows, (L, A × W, R ▸ Z) ≃ (A × W ▸ L\(Z/R)), and C1′ with target L\(Z/R) says maps A × W → X are exactly the maps A ⊗ W → X that invert the mixed cells (`notes/conjectures/gray-vs-cartesian.md`, researcher proof verified). The marked evaluation: representing the marked multimaps gives Map(X, A\ᵐC) ≃ Map(A × X, C), so A\ᵐC is the cartesian Fun(A, C) by Yoneda, and its r-cells are the strong ones of C1″ (the mark tests boundary faces too). **Model scope:** C1′ is proved for the inductive Cat_ω and every finite n (Campion's cube density), and holds in the coinductively complete model by transfer through its reflector (Campion Thm 3.14, Cor. 3.15).
-
-**Status.** Soundness: **proved** relative to C1′ (verified answer) and the locality-classes answer (verified); independent check passed (`notes/no-go-reexamined.md` §4.1). Agda: `Gray/Biclosed/ProdMarked.agda` (binary, L and R empty, no shape input, 1-truncated, independently reviewed): (×-out) as `MixRow`, the graded clauses, the derivation of FunSetsLoc's graded row (`clauses⇒graded`), and F8 at every pair from the marked residual (`ExpMix`). Block gaps, cuts at every gap and the cell-level reading are not in Agda (ledger S64(c⁗)(v)).
-
-## 8.4 Derived rules
-
-All of these are derived, none primitive:
-- **(lhom):** [Θ, C] := C/⟦Θ⟧, the lax cotensor for shape diagrams. `notes/internal-hom.md` §5.1 states (lhom) for maps out of free objects (Δ ⊳ C), and chapter 6, §6.5 defines a lax cotensor as a limit. Both agree with C/⟦Θ⟧: at level 0 (maps W → –) by derivation, since under one sort (§8.1) all three represent the same functor on maps; at higher levels because the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is `inv`, by the inverse data of §8.0 item 3 (iii), which is equivalent to the shape-pair row, the kernel's mechanism for mixed cells (two shape inputs meeting), and derives it (`notes/chapter8-brep.md` §7.8–7.9; ledger S49(f)). Abstraction restricts φ : (⟦Δ⊗Θ⟧ ▸ C) by the shape-pair row to (⟦Δ⟧, ⟦Θ⟧ ▸ C) and applies c of the right row at n = 0; β is ε at n = 0; η is c at n = 1; naturality in Δ and C are n = 1 instances.
-- **B ⊗ ⟦Θ⟧** (`notes/closed-structure.md` E.2; Θ is a free object): u_B := c_{right,0}(m_{B,⟦Θ⟧}), h♯ := c_{pair,0}(e^r ∘ (h, 1)), and its uniqueness is the n = 1 pair row. ⟦Δ⟧ ⊗ Θ ≃ ⟦Δ ⊗ Θ⟧ because both represent the same operation space.
-- **Shape absorption** and **E.1's warning:** (B⊗C, ⟦Dᵏ⟧ ▸ D) ≃ (B, C, ⟦Dᵏ⟧ ▸ D) by the pair row, and the right row curries C together with the shape input, giving (B ▸ D/(C ⊗ ⟦Dᵏ⟧)).
-- **(A\C)/B ≃ A\(C/B):** canonical but not literal; both represent (A, Φ, B ▸ C).
-- 2-functoriality of A ⊗ – on lax cells and of – ⊗ B on oplax cells.
-
-## 8.5 Conservativity over L
-
-A **pure judgment** is (⟦Δ₁⟧, …, ⟦Δₖ⟧ ▸ ⟦Θ⟧) in a context with no hypotheses into a free object.
-
-**Statement (one sort, Proposition S40.1 of `notes/one-sort-closed-structure.md`).** Assume C5⁺: for every pasting context Θ, the comparison F(Θ) → N⟦Θ⟧ is an ω-weak equivalence, where F(Θ) is the free CaTT model on Θ and N⟦Θ⟧ the CaTT model of closed derivable cells of the hom 𝒦(⊤, ⟦Θ⟧) (ledger C5, for chapters 1–9). In dimension 0 this says that the maps ⊤ → ⟦Θ⟧ are the images of CaTT terms over Θ up to invertible cells. In higher dimensions it cannot be put that way, because the ends of a cell need not be of the form t[η] (`notes/reviews/kernel-soundness-desc-gluing-2026-12-22.md` §3). With L-terms in place of CaTT terms it is false at Θ = D² ∨₀ D² (`notes/reviews/kernel-soundness-2026-12-22.md` §7). (C5⁺ is not a corollary of soundness and needs a gluing argument, `notes/kernel-soundness.md` §15). Then every pure judgment is connected by an invertible cell to the image of a CaTT substitution in the single hom: Σ_oΘ ⊢ σ : Σ_o(Δ₁ ⊗ … ⊗ Δₖ), fixing o and the carrier (Σ_o as in `notes/chapter8-brep.md` §7.9 step 1; the tensor's declared boundaries are chapter 5's templates read in that hom). The same holds for cells between pure judgments. So the pure judgments are exactly CaTT's in one hom, up to equivalence. They are **not** L substitutions Θ ⊢ σ : Δ₁ ⊗ … ⊗ Δₖ in general: for k = 1 and Δ₁ = D², the reverse interchanger is a map ⟦D²⟧ → ⟦D² ∨₀ D²⟧ and is not one (`notes/one-sort-closed-structure.md` §2).
-- Semantic form, without C5⁺: for a signature whose generators all have outputs in 𝒜 (atoms, and X\T, T/X with T ∈ 𝒜), the free model's pure operation spaces are the shape base's (Theorem S40(a)′ part 3, by gluing along the nerve). This covers every pure context.
-- **Hypothetical contexts (exact criterion, `notes/one-sort-closed-structure.md` §7.5, verified researcher answer).** For a context with hypotheses Σ, the pure operation spaces are the shape base's iff no hypothesis x : (F₁, …, F_k ▸ F) whose inputs are all derivable from Σ with shapes erased to I (Lambek calculus with unit and weakening) has a non-unit shape ⟦Θ⟧ in a positive position of F reached only through residual domains X that are themselves derivable. This is decidable for finite Σ. When it fails, the context derives a new point ⊤ → ⟦D¹⟧, as a hypothesis into a shape should (§7.4's x : ( ▸ ⟦D¹⟧ ⊗ A)). In particular every hypothesis with no positive non-unit shape in its output keeps the pure judgments L's (Theorem B there).
-
-**Status.** **Proved** at argument level, relative to C5⁺, whose non-collapse half is proved under L (𝔖) and whose weak half is open. Soundness of the whole kernel (E11) gives only that a derivable cell between two terms over Θ comes from a term. That every derivable cell of ⟦Θ⟧ is connected to a term by a derivable invertible cell needs a gluing argument for the whole kernel, of the kind used for chapter 8 alone in the semantic form above (`notes/reviews/kernel-soundness-2026-12-22.md` §7). The semantic form is independently checked (`notes/one-sort-closed-structure.md` §7.3). **Source:** `notes/one-sort-closed-structure.md` §2, §7.
-
-## 8.6 What the closed structure does not change
-
-L's coherence rule and its side condition (chapter 2, §2.2); the type ≡ of chapter 3. The pseudo (cartesian) hom of `notes/internal-hom.md` §5.4–5.5 is A\ᵐC (§8.2), so it is not a separate construction.
+The side condition of chapter 2 and the type ≡ of chapter 3 are the same as before. A multimap with one input is a map, and all that earlier chapters say about maps still holds.
 
 ## 8.7 Dualities
 
-The object duality (–)^K and the ambient duality D_J act differently on the biclosed rules.
+A duality D_J reverses the cells whose dimension is in J (chapter 2, §2.7).
+- **Reversing maps** has no meaning for multimaps, since a map with several inputs becomes one with several outputs. So 1 ∉ J, and only the ω-categories themselves are dualised. Let X^K be X with the cells of dimension in K reversed.
+- **The mirror.** For K the odd or the even dimensions, (X ⊗ Y)^K ≅ Y^K ⊗ X^K. The mirror sends (X₁, …, Xₙ ▸ Z) to (Xₙ^K, …, X₁^K ▸ Z^K). It exchanges A\C with C^K/A^K, and lax with oplax. For odd K, the usual op, it is a symmetry of the rules.
+- **The total dual** reverses all cells and keeps the order: (X ⊗ Y)° ≅ X° ⊗ Y°. It sends A\C to A°\C° and keeps lax cells lax. It is a symmetry of the rules, and it exchanges the two kinds of fibration (chapter 9, §9.2).
 
-**Rule.** None. The dualities are meta-operations on derivations, not rules.
+A derivation can be transported along a symmetry. These are statements about derivations and not rules.
 
-**Statement.**
-- **Ambient dualities with 1 ∈ J do not act.** A multimap (X₁, …, Xₙ ▸ Z) is an ambient 1-cell. Reversing it gives a map from Z to a tensor, which is not a multimap for n ≠ 1.
-- **The mirror.** For K ∈ {odd, even}, (X ⊗ Y)^K ≅ Y^K ⊗ X^K. The mirror acts as follows:
-  - a multimap (X₁, …, Xₙ ▸ Z) goes to (Xₙ^K, …, X₁^K ▸ Z^K);
-  - A\C goes to C^K/A^K, and C/A goes to A^K\C^K;
-  - m, e^ℓ, e^r and p_{Δ,Θ} go to m with swapped arguments, e^r, e^ℓ and p_{Θ^K,Δ^K};
-  - a shape input at gap g goes to gap n − g, so a lax slot becomes an oplax one;
-  - ⟦Dᵏ⟧ keeps its shape, with source and target swapped iff k ∈ K.
+## 8.8 One sort of objects
 
-  The mirror maps the row table of §8.3 to itself, the vertex types H and B to their mirrors, and the restriction r to its mirror. Directed cuts go to directed cuts. Boundary comparisons go to boundary comparisons after inverting the reversed ones.
-- **What breaks the symmetry is L.** A shape restriction along ⟦σ⟧ mirrors to the restriction along ⟦D_K σ⟧. That is a kernel restriction for every σ iff D_K is a symmetry of the core.
-  - op is a core symmetry of L (chapter 2, §2.7), so the op mirror is a symmetry of L + biclosed rules.
-  - (Under the studied uniform core only K = ∅ would be a symmetry; `notes/archive/uniform-l-alternative.md`.)
-- **The total dual.** For K = all, written X°, (X ⊗ Y)° ≅ X° ⊗ Y° with the order kept (Ara–Maltsiniotis, Prop. A.20). It is the ambient duality with J = {2, 3, …}, which reverses cells of every dimension and keeps maps. A multimap (X₁, …, Xₙ ▸ Z) goes to (X₁°, …, Xₙ° ▸ Z°), A\C to A°\C°, and C/A to C°/A°. A shape input stays in its gap, so lax stays lax, and J is a symmetry of the core (chapter 2, §2.7). So the total dual is a symmetry of L + biclosed rules (`notes/kernel-soundness.md` S.3). It exchanges the two variances of fibrations (`kernel-summary.md` §7).
-- **Other K** turn ⊗ into the twisted tensor ⊗_ε, which is not a formula. They have no action on the biclosed rules.
+Shapes, free objects and all other objects are of one sort, and any object may stand in any place of a multimap. So the following hold by definition: a point ( ▸ C) is a map ⊤ → C, by (A1); a map out of ⟦Θ⟧ is a Θ-diagram; and an input can be discarded, by the row *unit*.
 
-**Example.** Over L, the right curry of a lax transformation α : (B, ⟦D¹⟧ ▸ C) mirrors to the left curry of an oplax transformation of opposites, with the same derivation.
-
-**Status.** The mirror's action on the rows: **Agda-checked** (`src/CaTTExp/Gray/Biclosed/Mirror.agda`: `mirRow-invol`, `H-mir`, `B-mir`, `rmap-mir`, `rowsOf-mir`, no postulates). The action on directed cuts, boundary comparisons and shape restrictions: **stated** (argued in the note). The core classification it relies on: chapter 2, §2.7. **Source.** `notes/closed-structure.md` §D.5; ledger D8.
-
-## 8.8 Free objects and shapes: one sort
-
-**One sort (`notes/design-decisions.md` §10; ledger S40).** The shapes ⟦Θ⟧ of this chapter are chapter 7's free objects, and the unit is ⊤ = lim_ε. There is no bridge rule between shapes and objects. (A rule of that kind, GB-shape, option K2 of `notes/design-decisions.md` §4, would have the identity as its multimap ι_Θ and the identity restriction as its row.)
-
-**What this gives.** The following hold by definition: elements ⊤ → C are points ( ▸ C); maps out of ⟦Θ⟧ are shape diagrams (⟦Θ⟧ ▸ C); weakening is the unit row at ⊤; the projections out of ⊗ and the comparison κ_{A,W} come from it (chapter 9, §9.6); chapter 6's lax cotensor lim_{Θ°}(const C) and C/⟦Θ⟧ represent the same functor on maps (at higher levels through the shape-pair row, §8.4); and ⟦Δ⟧ ⊗ ⟦Θ⟧ ≃ ⟦Δ ⊗ Θ⟧ by the pair and shape-pair rows.
-
-**Why.** A separate shape sort would duplicate every pasting shape and need a bridge rule per shape, a sort discipline on context entries, and a second ⊤ (ledger S26m). One sort keeps decidability (Lemma GB-dec: ⟦Θ⟧ is a syntactically recognisable form) and soundness in Cat_ω (shapes and free objects are both Θ there). Conservativity holds in the form of §8.5 relative to C5⁺, which a two-sort design would need anyway for its data copies of the shapes. Exactness is proved for one sort and independently checked, with amendment A1: the unit is terminal.
-
-**Status.** Soundness: **proved** (Cat_ω). Exactness for one sort: **proved** at argument level, independently checked (`notes/one-sort-closed-structure.md` §7.2–7.3). Conservativity: §8.5. Agda: `Gray/Biclosed/OneSort` (one sort); a single ⊤ that is lim_ε, recognised by INIT: `Binder/OneTop`.
-
-## 8.9 Open surface questions
-
-**Q8.1. How multimaps are written.**
-- *Option A: as in the kernel,* `t : (X₁, …, Xₙ ▸ Z)`. Exact; unfamiliar.
-- *Option B: curried function types* `X₁ → … → Xₙ → Z`, elaborated by the rows. Familiar; hides that the inputs are tensored, not producted, and that the order of inputs is the order of time.
-- *Worked example.* A lax transformation between F, G : B → C is `α : (B, ⟦D¹⟧ ▸ C)` in A, and `α : B → ⟦D¹⟧ → C` in B; in B the user must learn that swapping the two arguments gives an oplax transformation.
-- **Decision (evidence: `notes/surface-decisions.md`):** Option A (`(X₁, …, Xₙ ▸ Z)`), by Q0.1's principle (align the surface with the kernel). B makes swapping two arguments silently turn lax into oplax. Tested in `checker/vignettes/15-multimaps.ktt`: `(B, D1 |> C)` and `(D1, B |> C)` are distinct types; the rows curry the lax one to `D1 -> B\C` or `B -> C/D1`, and asking for it at `D1 -> C/B` is a type error naming both types (`notes/kernel-checker.md` K14).
-
-**Q8.2. Which residual names the user sees.**
-- *Option A: A\C and C/A* (kernel). Short; the side of the slash encodes lax versus oplax, which is easy to misremember (the hazard of `notes/conventions.md` §3.2).
-- *Option B: `Fun^lax(A, C)` and `Fun^oplax(A, C)`.* Self-describing; longer.
-- **Decision (evidence: `notes/surface-decisions.md`):** Option A (`A\C`, `C/A`). Under Q8.1 A the slash is read off the input list (A leftmost or rightmost), so it encodes position, not orientation. Users may define `Fun^lax(A, C) := A\C`. Tested: the checker prints residuals positionally in every error, so a lax/oplax mix-up shows as `B -> (C/D1) against D1 -> (C/B)` (`15-multimaps`).
-
-**Q8.3. Whether currying is explicit.** `c` and `ε` of the rows are explicit terms.
-- *Option A: explicit* `curry`, `uncurry`. Every use is visible.
-- *Option B: implicit,* inserted by the elaborator at type mismatches between (Φ ▸ A\C) and (A, Φ ▸ C). Convenient; every inserted ε is an invertible cell the user did not write.
-- **Decision (evidence: `notes/surface-decisions.md`):** Option B (implicit), with `curry`/`uncurry` still writable. The inserted cells are invertible: with (LAM-inv) the η/Λ pattern is derivably `inv` (`09-lam-inv`), so this is the same kind of insertion as Q0.3. The insertion point is fixed by the types. Tested: implicit currying runs in the checker as an untrusted producer (c or r(x), several steps when needed, each re-checked) and never moves a shape input past an input (`15-multimaps`, negative controls; `notes/kernel-checker.md` K14).
+*Why.* With a separate sort for shapes, one would need a second terminal object, a rule for every shape that connects the two sorts, and a condition on contexts.

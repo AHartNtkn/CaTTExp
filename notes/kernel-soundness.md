@@ -8,7 +8,7 @@
 
 ### S.1 The kernel and the model
 
-**Kernel.** `spec/kernel-summary.md` §§1–9, with §6 replaced by the first-or-last rule (`sheet-section-6-first-or-last.md`, which waits only on the reading of the repaired morphism type).
+**Kernel.** `spec/kernel-summary.md` §§1–9, with §6 replaced by the first-or-last rule (`sheet-section-6-first-or-last.md`; its morphism type is read, S.4).
 
 **Model C.** Loubaton's inductive (∞,ω)-categories (arXiv:2307.11931). The reading is as follows:
 - an object is an (∞,ω)-category and a map is a functor;
@@ -159,8 +159,9 @@ Semantically it is X ↦ X°, the dual of (∞,ω)-categories that reverses cell
 | The last structure as a tower | — | **withdrawn**: replaced by accessibility, `reviews/section-6-and-last-structures-check-2026-12-23.md` §4. The transposition and the cell entries were right. The preservation of the limit fails for some targets ; the accessibility lemma that replaces it is read twice (`reviews/accessibility-lemma-second-reading-2026-12-23.md`). One citation to pin: the ∞-version of Adámek–Rosický 2.47 for the first direction |
 | Theorem R's packages for descent, the full image, (full), the planar coherence rule and first-or-last structures | **written** (`theorem-r-proof.md`, PRs 3036, 3089, 3107, 3115), and read by "Find unbiased rules for the kernel" | — |
 | (A ⊗ B)° ≅ A° ⊗ B° in C, as a citation | S.3, D1 | pinned: Ara–Maltsiniotis Prop. A.20 via Loubaton (1.2.2.3), with density |
+| T5: H3 and H5 for Gl^J, the input of conservativity | §62 | a reader other than this thread and "Review the conservativity reduction proof" |
 | The self-duality theorem | S.3 | read (PR 3160), D1–D4 written in. The mirror's soundness needs the op formula, which is in Ara–Maltsiniotis and not in Loubaton |
-| The repaired morphism type | `sheet-section-6-first-or-last.md` | "Prove SUB's binder laws", with its author |
+| The repaired morphism type | `sheet-section-6-first-or-last.md` | **read**: the program tested (`reviews/theorem-r-new-packages-check-2026-12-23.md` §8), the case of cells read by "Prove SUB's binder laws", and the sheet compared with Rocq by "Find unbiased rules for the kernel". Its open point, composites through an object that is not covariant (A1 of `reviews/section-6-and-last-structures-check-2026-12-23.md`), is fixed on the sheet: h_u is the pasting only "at a composite or a coherence whose object arguments are all covariant expressions", and nat_u(h) otherwise (`spec/kernel-summary.md` §6, "h_u") |
 
 
 ---
@@ -3222,3 +3223,55 @@ D ⊂ C is the full subcategory of coinductively complete objects, with reflecti
 | (DESC-loc) | standard | argument (localisations in D are Q of those in C) |
 
 So H3 row 12 of `theorem-r-proof.md` §4.9 holds in C. It holds in D at argument level (Q0′ in item 4). Not covered: the gluing Gl (T5); the general row over a finite labelled index, which reduces to iterated use of (DESC) and still has to be written out (`descent-from-algebras.md` §3.2); and (DESC-tr). The independent reading is `reviews/kernel-soundness-61-check-2026-12-23.md`.
+
+## 62. T5: H3 and H5 for Gl^J, for the present kernel [in-house, 2026-12-23, argument level, unchecked; "Prove the whole kernel sound"]
+
+*This is the input that `theorem-r-proof.md` §S.6 item 2 names as missing for conservativity over CaTT. The list is that of its S.4 H3 and H5: limits, colimits, ⊗ and the residuals; first and last structures; Img; descent as an equivalence of categories. It adds H4′(b) and the coherence rule's fillers, which Theorem R also reads in Gl^J. The form is the one S.6 sketches.*
+
+### 62.1 The setting
+
+Gl = C ↓ G, with G : 𝒮 → C, G = 𝒮(⊤, –) on the syntactic category 𝒮. 𝒮 has the finite limits, finite colimits, ⊗ and residuals that the rules build, and **no infinite limits**, so Gl is not presentable. For J in □ put
+  Gl^{(J)} := C^{(J)} ↓ G^{(J)},   G^{(J)} := G pointwise : 𝒮^{(J)} → C^{(J)}.
+- This is (C ↓ G)^{(J)}, because the strong-naturality power is a limit construction (the right adjoint of – ⊠ J, H2(b)) and the comma is a pullback, and limits commute.
+- 𝒮^{(J)} is the external ∞-category of J-diagrams in the syntax with strong naturality. J is finite, so every limit over u/J that a former needs is finite, and 𝒮 has it.
+
+**Two facts used throughout.**
+- (G1) G preserves finite limits, the lax cotensors and fibrations given by finite data (`kernel-soundness.md` §32; canonicity §11.2).
+- (G2) There is the lax comparison G A ⊗ G B → G(A ⊗ B) (Lemma L).
+
+### 62.2 H3, row by row
+
+| Former in Gl^{(J)} | How it exists | Pointwise in J, and preserved by faces and projections |
+|---|---|---|
+| finite limits | componentwise, by (G1) | yes: componentwise, and pointwise in C^{(J)} and in 𝒮^{(J)} |
+| colimits (first structures without other entries) | componentwise. The projection C ↓ G → C × 𝒮 creates every colimit that exists in 𝒮, with structure map colim X_C → colim G X_syn → G(colim X_syn) | yes, as in C^{(J)}, and in 𝒮^{(J)} by the finite Lan of Lemma 1.3 |
+| ⊗ | componentwise, with structure map x ⊗ y followed by (G2) | yes |
+| residuals A\C, C/A | not componentwise. (A_C\C_C) ×_{A_C\G C_syn} G(A_syn\C_syn), the Artin-gluing exponential, a finite pullback of objects that exist | faces and projections preserve each of the three pieces: Lemmas 1.2 and 1.3 in C, and in 𝒮^{(J)}, where the limits over u/J are finite. So they preserve the pullback |
+| first structures (H5) | componentwise: (I_C, I_syn, the unique structure map I_C → G I_syn). **The relative Ran:** I_syn in 𝒮^{(J)} is pointwise μΔ, by Lemma 1.2's right adjoint N ↦ Ran_U N ×_{Ran_U(B\|U)} B, which needs only the finite limits over u/J. Mapping spaces: Map_Gl is the pullback Map_C(I_C, Y_C) ×_{Map_C(I_C, G Y_syn)} Map_𝒮(I_syn, Y_syn) of structure maps, and all three are contractible | yes, by the same adjoint (faces) and by lim along the factor (projections), both finite |
+| last structures | (P, U_syn, x). U_syn is the syntactic last structure, pointwise in 𝒮^{(J)}. P is the terminal C^{(J)}-structure over G^{(J)}(U_syn) across the glued parameters. It exists because that slice category is presentable (the accessibility lemma, `reviews/section-6-and-last-structures-check-2026-12-23.md` §4, run in C^{(J)}/G^{(J)}U_syn; canonicity §§10.4, 10.6, 12) | faces: restriction j* has the left adjoint j_! (extension by ∅ along a cosieve, a finite copower), which lifts to structures. So j* preserves terminal objects. 𝔼: H6a. Projections: as in `theorem-r-proof.md` after P4 |
+| Core | a last structure, so the row above. By **K1** at each vertex, its C-part agrees with Core of the C-part at the points that K1 compares. Core is pointwise in C^{(J)} (Theorem R, P2 "Core") | yes |
+| Img and (full) | Img is a first structure, so componentwise. (full) has an Inv-typed result, so its cell is determined by O8. K1 at each vertex (canonicity §2.2, §11.5) | yes, as P8′ |
+| (cells), if adopted | canonicity §13.1, at each vertex: P_X ≃ Cell_C(X_C) by fibres, with no canonicity used | yes, through the last-structure row |
+| descent, R_S an equivalence (row 12) | a glued fibration is componentwise (canonicity-descent §1.1). glue is level 0 with ψ_glue. The two map operations are canonicity §15: the comparison is a map of cospans (semantic hom, **mixed hom**, G of the syntactic hom), each invertible. The mixed leg is (DESC-maps) in C^{(J)} for (F_C, φ′* G F′_syn), which holds for any two fibrations (§61.2). So R_S is essentially surjective (glue) and fully faithful (maps), hence an equivalence | natural in base change, because every piece is: pullback in C^{(J)}, in 𝒮^{(J)} and along G |
+
+### 62.3 H4′(b) and the coherence rule in Gl^{(J)}
+
+- **H4′(b).** Each source and target is a functor of the structure so far on strong morphisms, pointwise in Gl^{(J)}.
+  - Limits and linear sources (X, N ×_P X, and ⊗ with an object over Γ) are finite and componentwise, or componentwise with (G2), so they are pointwise.
+  - A nested first expression is componentwise by the first-structure row.
+  - A nested last expression is pointwise by the last-structure row. Its C-part P is computed in the slice over G^{(J)}U_syn, and j* preserves it.
+  - Functoriality on strong morphisms is that of each component, with the structure maps natural by (G1) and (G2).
+- **The coherence rule (P1 in Gl^{(J)}).** The filler space of a pasting context in Gl^{(J)} is the fibre of the C^{(J)}-filler space over G of the syntactic filler. The syntactic filler is the coherence term, which exists by the rule. The C^{(J)}-filler space is contractible relative to it, by P1 in C^{(J)}, relative form. So the space is contractible. At ≡-variables H6b is used, and it holds in Gl (§46.3 step 1).
+
+### 62.4 H5 and the result
+
+- **H5 holds in Gl^{(J)}**: initial models exist, with contractible mapping spaces (§62.2, first structures).
+- **H3 holds in Gl^{(J)}** for the present list (§62.2), with H4′(b) and P1 (§62.3).
+- So the relative form of Theorem R in Gl (`theorem-r-proof.md` §0) applies to the present kernel. With canonicity §§1–15 (read in `reviews/canonicity-first-last-structures-check-2026-12-23.md`), conservativity over CaTT (`theorem-r-proof.md` §S.6 item 2) has no input left that is unwritten.
+
+**Where the argument is thinnest, for a reader.**
+1. Last structures in Gl^{(J)}: that j_! lifts to structures. The sources are linear, so S commutes with j_! up to the finite copower, but this should be written once.
+2. Residuals in Gl^{(J)}: that the three-piece pullback is the residual, that is, terminal among maps with an input of the given side. That is the standard Artin-gluing argument for exponentials, with Gray-closedness on the matching side.
+3. Descent: that the mixed leg's (DESC-maps) in C^{(J)} is natural in J. It is, by Theorem R's row 12 in C^{(J)} (§4.9 (c), (d)), but that row is cited at the level of C^{(J)}, not re-proved here.
+
+**Next:** a reader other than this thread and "Review the conservativity reduction proof".

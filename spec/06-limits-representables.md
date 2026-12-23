@@ -131,7 +131,9 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 
 **What is wanted, and why no limit gives it.** A full sub-object of L is the full subcategory on some of its objects: it has all the arrows of L between them, in every dimension. No limit of this chapter is one. The full sub-object of the lax arrow object [⟦D¹⟧, Y] on the invertible arrows is not a marked cotensor of Y, for any shape (`notes/full-subobjects.md` §1, Theorem 1; **Agda-checked**, `Descent/InvNotMarkedCotensor`). Nor can it be stated by maps into it, as the core is (§6.9). That would need a cone entry with source the objects of the apex, W ↦ Core(W), which does not preserve colimits. So the full sub-object is given by maps **out of** it, an initial model, together with a rule, (img), that says what its objects are. A second rule, (cells), says when a map is an equivalence.
 
-**Families of objects.** A family of objects of L is a map g : G → L, with a `grpd_1` datum on G. It is **monic** if G → Core(L) is, that is, with an element of Inv(G → G ×_{Core L} G).
+**Families of objects.** A family of objects of L is a map g₀ : G → Core(L), and g := ι ∘ g₀ : G → L. It is **monic** if g₀ is, that is, with an element of Inv(G → G ×_{Core L} G). A map g : G → L from a groupoid G is a family, by (CORE-uni).
+
+*A monic family is a groupoid.* Let a : x → y be the universal arrow of G. Core(L) is a groupoid, so g₀ ▹ a is the arrow of some c : g₀x ≡ g₀y. g₀ is monic, so c lifts to c′ : x ≡ y. Contract c′. Then a and the constant arrow at x are two maps [⟦D¹⟧, G] ⊗ ⟦D¹⟧ → G that agree after g₀, so they are joined, and a is invertible (`notes/reviews/img-without-datum-check-2026-12-23.md`). So the datum of G is no premise of the rule.
 
 **The full image** is an initial model (chapter 9, §9.3), with no new rule:
 
@@ -142,7 +144,7 @@ Here c : [⟦D¹⟧, X] → (X × X) ×_{L×L} [⟦D¹⟧, L] is the comparison.
 
 **The rule (img).** *A full image has no objects besides the given ones.*
 ```
-(img)     L : ⋆,   G : ⋆ with a grpd_1 datum,   g : G → L,   i : Inv(G → G ×_{Core L} G)       ⟹   Inv( ⟨j⟩ : G → Core(Img g) )
+(img)     L, G : ⋆,   g₀ : G → Core(L),   i : Inv(G → G ×_{Core L} G)       ⟹   Inv( ⟨j⟩ : G → Core(Img(ι ∘ g₀)) )
 ```
 **The rule (cells).** *A map is an equivalence if it is one on cells of every dimension.*
 ```

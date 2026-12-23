@@ -39,16 +39,16 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
 | §6 | (form), (lift), (unit): **first** | P4, with H5 in 𝒱^J by the relative Ran of Lemma 1.2 (T7) | rev. 3 check |
 | §6 | (form), (lift), (unit): **last** | P4 with the lemma on last structures (P1 notes); (lift) at cells is P3 | lemma: the check's §4, written in (PR 3089), **unread** as written |
 | §6 | (nat), (nat-β), terms of every dimension along morphisms | §5.0: H4′, Lemma 4.6′, Corollary 5.0, the (nat) package with Gr(1_σ) prescribed | §5.0 read by the check (§5 gave the package, written in, PR 3089). Nested first/last expressions in H4′(b) (PR 3146): **unread** |
-| §6 | (shape) | P4 at ⟦Θ⟧, a first structure at constant parameters | rev. 3 check (as INIT) |
+| §6 | (shape); structures in multimaps, (lift) and (unit) with inputs beside the carrier | §4.12 (a): currying into the residual, then P4/P3; (nat) through Lemma 4.6′ | argued here (2026-12-23), **unread** |
 | §6 | \|W\|, Core | P4, P8′: pointwise | the check §2 |
 | §6 | Img, (full) both directions | P4 and P8′: Img pointwise by Ran_j; (full) a proposition, pointwise | the check §2 |
 | §6, set B | D, Cell, (img), (cells) | P8′: Cell pointwise because its sources use only the constant ℕ and D | PR 3115, **unread** |
 | §7 | Fib(X), maps of fibrations, map objects | limits, P2; the map objects are last structures with the parameter on the left | — |
 | §7 | (DESC) at → and ≡, level 0 | P9: sections over J, R_{S,J} an equivalence of categories, the comma in the solution | the check §1, written in (PR 3089) |
 | §7 | (DESC-maps) at → and ≡ | P9, finite form: Inv of the comparison, inhabited through W-points with V_W | PR 3146; its C and D rows read in `reviews/kernel-soundness-61-check-2026-12-23.md` (with Q0′ repaired there through ∞-surjective units) |
-| §7 | (DESC)ᶜᵒ, (DESC-maps)ᶜᵒ | P9 in the dual model 𝒱°, applied pointwise; the duality keeps W on the left | argued here |
+| §7 | (DESC), (DESC-maps) at the sign v = − | §4.12 (c): P9 conjugated by the total dual, applied pointwise | argued here, **unread** |
 | §8 | planar trees in (coh′); composition of multimaps | P11 for composites, P2 for ⊗ and the residuals, the complex of Δ for coherences | §4.11 agreed with `kernel-soundness.md` §52 and read there (R1–R3) |
-| §8 | (A1), (C1′) | Inv data: propositions, pointwise | `kernel-soundness.md` §52 |
+| §8 | (prod) at every n, with (A1) at n = 0 and (C1′) at n = 2 | §4.12 (b): P(A⃗) pointwise by Ran_j; Inv of the canonical map is a proposition, pointwise | n = 0, 2: `kernel-soundness.md` §52. General n: argued here, **unread** |
 | §9 | `trunc n`, `grpd_k` | entries of signatures; nothing to interpret | — |
 | — | (Core_J), for every head | Theorem 7.1, with H6a only | rev. 3 check |
 
@@ -428,6 +428,20 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 **(A1), (C1′).** Their types are Inv of a canonical map, a proposition, and Inv is pointwise. So the solution space is contractible once inhabited, and soundness in 𝒱 inhabits it.
 
 *Removed 2026-12-23 (S.5): the (SLOT-coh) and (SLOT-coh⊗) package (its complex survives as the complex of Δ, P1 notes), the marks and evidence, (a′), P12 for (EQ-pt) and (MIX-intro), and P8 at a certified scheme. The texts are in the history of this file.*
+
+### 4.12 Structures in multimaps, (prod) at every n, and descent with the sign v [added 2026-12-23; argued, unread]
+
+*For the sheet after PRs 3201, 3203 and 3204. These were the three gaps that `kernel-soundness.md` S.4 listed for Theorem R's packages.*
+
+**(a) Structures in multimaps.** The sheet's (lift) and (unit) allow inputs A, B beside the carrier, and (shape) is the case of a free shape ⟦Θ⟧. A structure in the multimaps (A, –, B ▸ T) is, by currying, a structure in maps into A\T/B. In 𝒱^J the residuals are P2 values: at a vertex j, an end over j/J (§4.11, P11). Currying is the adjunction ⊗ ⊣ \, /, which holds in 𝒱^J by P2's definition, naturally in J. So the solution space of (lift) for the multimap structure is equivalent to that of the curried structure, which is P4 for first and P3 with the last-structure lemma for last. The equivalence is natural in faces and projections, by Lemmas 1.2 and 1.3. So (S-face), (S-deg) and (S-contr) transfer. (unit) likewise.
+- *(nat) at such structures.* The residual is not vertexwise in 𝒱^J, so H4′(b) does not hold literally. What Lemma 4.6′ uses along a factor Λ, at points constant along Λ, is commutation with p* and with the end faces, and residuals have it by Lemmas 1.2 and 1.3. So the graph lemma, and with it Corollary 5.0, holds for these sources and targets. H4′(b) should be read in that form: "commutes with restriction to end faces and with projections".
+
+**(b) (prod) at every n.** The type is Inv(P(A₁, …, Aₙ) → A₁ × … × Aₙ).
+- *P is pointwise.* P(A⃗) = μ(X, m : (A₁, …, Aₙ ▸ X), mix at every cut) is a first structure whose parameters, the Aᵢ, stand only in sources. Its mix entries are Inv-data, a property. So it is the nested first case of H4′(b): evaluation at j has the right adjoint Ran_j, and the Gray tensor of the inputs is vertexwise (P2). So P(A⃗)_j ≃ P(A⃗_j). × is a limit, so it is pointwise, and the canonical map is the lift of the projections, so it is pointwise too.
+- *The package.* Data: the Aᵢ. Solution: an element of Inv of the canonical map, a proposition, so contractible once inhabited. It is inhabited because the map is invertible at each j by (prod) in 𝒱 (`kernel-soundness.md` S.2, row (prod); read in `reviews/kernel-soundness-prod-and-pullback-check-2026-12-23.md`), and maps of 𝒱^J are strongly natural.
+- (nat) and (nat-β) are trivial here, since the type is a proposition.
+
+**(c) Descent with the sign v.** At v = +, P9. At v = −, the sheet defines the rule as the image of v = + under the total dual D (S.3 of `kernel-soundness.md`). D is an automorphism of 𝒱, covariant on maps. It acts on 𝒱^J by postcomposition, so it commutes with faces and projections, and it keeps strong naturality squares. The package at v = − is P9 conjugated by D: data D(datum), solutions D(solutions). D is an equivalence of the solution spaces, so (S-contr) transfers, and so does the finite form for maps. The parameter W stays on the left, because D keeps the order of ⊗.
 
 ## 5. Theorem R
 

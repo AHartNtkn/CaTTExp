@@ -97,4 +97,4 @@ D sends the cocartesian families of an instance of (effective) to cartesian ones
 | Item | Owner |
 |---|---|
 | A reading of §§1–4 | requested from the coordinator |
-| Q0′ in D (§61.3 item 4, argued there) is an input of §1 in D | unchanged, as in S.4 |
+| Q0′ in D (§61.3 item 4) is an input of §1 in D | **read** (`reviews/cells-soundness-and-q0-prime-check-2026-12-23.md` §2) |

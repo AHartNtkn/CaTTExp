@@ -74,7 +74,7 @@ Inv(t) := (c : a ≡ b, d : |c| ≡ t)             for t : a → b, with d over 
 - A *type of cells* is any type but ⋆. The types X → Z and (X₁, …, Xₙ ▸ Z) of maps are included.
 - (coh′) is the only coherence rule. For Δ = Θ, A = A₀, with nothing listed and ρ the identity, its term is written coh_{Θ, A₀}[σ] : A₀[σ], and this case is called (coh). If Θ has no cells of type ≡, it is the rule of §2. The coherences in a pattern are of this case. The general case is for types A that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
 - **In SC,** a term of type ≡ and its arrow |c| have the value of an identity in 𝔉(Θ₀). A coherence over a context with cells of type ≡ has the value of its contraction.
-- **(eqv)** a and b are objects, arrows, or parallel multimaps, with t in any gap. l and r have type ≡.
+- **(eqv)** a and b are objects, arrows, or parallel multimaps, with t in any gap. l and r have type ≡. If a and b are maps out of an object P, then s and s′ are cells between maps out of P too. So Inv(t) says that t is invertible as a lax cell, with its naturality cells of every dimension. Invertible components of t are not enough: there is a lax endo-transformation with identity components that is not invertible (γ on ΣM, `notes/kernel-combination-attack.md` §9).
 - Outside the case (coh), (coh′) does not occur inside a pattern. In a signature (§6) it may occur, and may mention a sort: the cell that moves it along a morphism is a case of (nat).
 - No rule concludes a ≡ b from infinitely many cells.
 

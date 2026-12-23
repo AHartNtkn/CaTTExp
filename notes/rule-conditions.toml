@@ -63,7 +63,7 @@ none = "It has the premises of (coh′)."
 
 [[rule]]
 name = "eqv"
-read = "eaca00c31933"
+read = "436134b0983b"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "(eqv) is sound in complete models."
 where = ["a and b are objects, arrows, or parallel multimaps"]

@@ -82,25 +82,28 @@ P : α ↓ E  →  M := { (t = (e, f), e″, h : e → e″, b : cod f → p e�
 ```
 P is a map of whole objects, so Inv(P) is read at a generic parameter W.
 
-> **Theorem 2.** For p : E → X in C, the object of data (α, o, ℓ, c, i : Inv(P)) is contractible if p is a cocartesian fibration (Gepner–Heine arXiv:2607.18418 Thm 4.5.6: a normal pseudo-algebra for the lax comma T). It is empty otherwise. At v = − the same holds for cartesian fibrations, by the total dual D (S.3).
+> **Theorem 2.** For p : E → X in C, the object of data (α, o, ℓ, c, i : Inv(P)) is contractible if p is a cocartesian fibration in the sense of Gepner–Heine arXiv:2607.18418 Def. 3.2.9 (cocartesian lifts, with cartesian fibrations on homs). It is empty otherwise. At v = − the same holds for cartesian fibrations, by the total dual D (S.3), which keeps W on the left.
 
-*Proof.*
-1. **Uniqueness.**
-   - α ↓ E has the section s : t ↦ (t, α t, 1). The fibre over t is the coslice (α t)/E, and (α t, 1) is initial in it.
-   - P carries s to σ_ℓ : t ↦ (t, α t, ℓ_t, |o_t|, c_t), which is therefore fibrewise initial in M → T E.
-   - Let M^in ⊂ M be the full sub-object on the fibrewise initial points. P identifies it with {(t, e″, g) : g invertible}, which is T E after contracting g. So M^in → T E is invertible, and its sections form a contractible space.
-   - The data are recovered from σ_ℓ: α as its E-part, ℓ and c as its h- and θ-parts, and o from b, with Inv(b) a property. Inv(P) is a property.
-   - So any two elements are joined. The ΣM example (F1 of `reviews/fib-as-adjunction-check-2026-12-23.md`) and the example over ⊤ are excluded. Over ⊤, P at the parameter I makes ℓ pseudo-natural (Lemma 1 of `fibrations-from-cells.md`), and P at ⊤ makes ℓ_e invertible. So ℓ is invertible, and (α, ℓ) is joined to (1, 1).
+*Proof (repaired 2026-12-23 after `reviews/fib-l-form-soundness-check-2026-12-23.md`, PR 3306; the first version had three errors, T-1 to T-3 there).*
+1. **Uniqueness, by Yoneda at the parameter T E.**
+   - Let K be the (∞,1)-category of maps T E → E, with arrows T E ⊗ I → E, and K′ the same for maps into X.
+   - For e in K put Q(e) := K(pr, e) ×_{K′(p pr, p e)} K′(cod, p e).
+   - The data (α, o, ℓ, c) are an object α of K and a point y of Q(α). By Yoneda, y is a natural map K(α, –) → Q, and that map is P at t = 1. Inv(P) makes (α, y) a representing pair, and the space of those is empty or contractible.
+   - Inv(o) and Inv(P) are properties.
+   - *Withdrawn:* my first argument, that (α t, 1) is initial in the coslice. It is false when E has directed 2-cells, already for 1_X.
 2. **Data ⇒ cocartesian.**
-   - *a : α ∘ η ≡ 1.* At t = η e, P with b = 1 makes ℓ_{ηe} initial in e/E, so it is invertible.
-   - *α ∘ Tα ≅ α ∘ μ.* Over T T E, both sides carry fibrewise initial sections of the same M-object: by Lemma 2 there (composition), ℓ ; ℓ has the property P. So they are joined by step 1.
-   - *The higher coherences* follow from the same contractibility. So (E, p, α) is a normal pseudo-algebra for T, and p is cocartesian by GH Thm 4.5.6.
-3. **Cocartesian ⇒ data.**
-   - *α.* GH gives the algebra α, the cocartesian transport, with a.
-   - *ℓ.* Put ℓ := (a⁻¹ ▹ pr) ; (α ▹ κ), with κ : η ∘ pr ⇒ 1_{TE} the canonical cell: at (e, f) it is (1_e, f, the unit filler). κ exists in C. That κ, which is min, has no syntactic term was the open point S113, and in the ℓ-form ℓ is an entry, so the kernel does not need one.
-   - *c.* From o and the cod-component of κ, which is uni.
-   - *Inv(P) at the parameter ⊤.* This is the cocartesianness of the transport arrows (GH, Prop. 3.2.12).
-   - *Inv(P) at a parameter W.* T commutes with the cotensor –/W, since both are limits, so T(E/W) ≅ (T E)/W over X/W. So p/W is again a T-algebra, hence cocartesian, with transport α/W and lift ℓ/W. P at the parameter W is P for p/W at ⊤. ∎
+   - *a.* ℓ_{ηe} lies over an identity and has the property P, so it is invertible.
+   - *ρ.* Lemma 1 of `fibrations-from-cells.md` at κ_t gives ℓ_{η pr t} ; α(κ_t) ≡ ℓ_t. So ρ has the components ℓ_t and |o|⁻¹, with an invertible 2-cell.
+   - *Inv(α · ρ).* Lemma 1 at ρ_t, together with P at the parameter T E, joins α(ρ_t) to ℓ_{ηαt}, which is invertible.
+   - Then `cocart-as-comma-algebras.md` §3 gives the conclusion, for (α, a, Inv(α · ρ)), with no higher coherence.
+   - *Withdrawn:* the citation of GH Thm 4.5.6, which is not about algebras, and the claim about higher coherences.
+3. **Cocartesian ⇒ data, at every parameter.**
+   - *At ⊤.* α is the transport, ℓ := (a⁻¹ ▹ pr) ; (α ▹ κ), and Inv(P) at ⊤ is GH Def. 3.2.2 (1).
+   - *At a parameter W.* Use the cotensor **W\E**, with W on the left: T(W\E) ≅ W\(T E) by (L\T)/R ≅ L\(T/R), and W\– carries cells. So W\p is cocartesian with lift W\ℓ, and P at W is P for W\p at ⊤.
+   - *Withdrawn:* E/W, and the reason "both are limits". Two lax cotensors on the same side do not commute, so the reason is that W and I stand on different sides.
+   - W on the left goes with [I, X] = X/I in T E.
+
+*Tests* (in the review, §4): 1_X with a directed 2-cell; {0} → I; a non-fibration where α fails (the hom clause); a non-fibration over I where every datum except Inv(P) exists, so Inv(P) is needed; ΣM → ⊤. ∎
 
 *What this needs from the write-up of "Decide whether the kernel needs marks":*
 - the same P, from α ↓ E to M, with θ of type ≡;

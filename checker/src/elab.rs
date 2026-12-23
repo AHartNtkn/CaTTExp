@@ -26,6 +26,9 @@ pub enum Def {
 
 pub struct Elab {
     pub ck: Checker,
+    /// `via` declarations whose contracted context was permuted: the order used
+    pub gcoh_orders: HashMap<String, Vec<String>>,
+    item_note: Option<String>,
     pub defs: HashMap<String, Def>,
     scopes: Vec<HashMap<String, TmId>>,
     pub results: Vec<stats::ItemResult>,
@@ -239,6 +242,8 @@ impl Elab {
     pub fn new(base_dir: std::path::PathBuf) -> Elab {
         Elab {
             ck: Checker::new(),
+            gcoh_orders: HashMap::new(),
+            item_note: None,
             defs: HashMap::new(),
             scopes: vec![],
             results: vec![],
@@ -2351,9 +2356,10 @@ impl Elab {
         }
         let elapsed = t0.elapsed();
         let (ok, msg, term, ty) = match res {
-            Ok((t, ty)) => (!expect_fail, if expect_fail { "accepted, but expected to fail".to_string() } else { String::new() }, t, ty),
+            Ok((t, ty)) => (!expect_fail, if expect_fail { "accepted, but expected to fail".to_string() } else { self.item_note.take().unwrap_or_default() }, t, ty),
             Err(e) => (expect_fail, e, None, None),
         };
+        self.item_note = None;
         if std::env::var("KCHECK_TRACE").is_ok() {
             eprintln!("{} {} nodes={} tys={}", line, name, self.ck.st.tms.len(), self.ck.st.tys.len());
         }
@@ -2741,7 +2747,13 @@ impl Elab {
 
     fn item_inner(&mut self, it: &Item) -> R<(Option<TmId>, Option<TyId>)> {
         match it {
-            Item::Coh { name, ctx, ty, via: Some((list, pat)), .. } => self.gcoh(name, ctx, ty, list, pat),
+            Item::Coh { name, ctx, ty, via: Some((list, pat)), .. } => {
+                let r = self.gcoh(name, ctx, ty, list, pat)?;
+                if let Some(o) = self.gcoh_orders.get(name) {
+                    self.item_note = Some(format!("contracted context in the order {} (displayed in {}_beta)", o.join(", "), name));
+                }
+                Ok(r)
+            }
             Item::Coh { name, ctx, ty, .. } => {
                 let (es, names, map) = self.closed_ctx(ctx, false)?;
                 // the type, over the context's variables, then in level form
@@ -2880,7 +2892,7 @@ impl Elab {
     /// notes/invertible-cells-by-coherence.md §2, "Types with other
     /// formers": `coh G (Δ) : A via [c₁, …] p(ρ)`. The listed cells are
     /// contracted in order (y := u, c := refl_u); what is left is Γ₀ with
-    /// κ : Γ₀ → Δ. The pattern p(ρ) is elaborated over Γ₀, p must be a
+    /// κ : Γ₀ → Δ, Γ₀ in the order it inherits. The pattern p(ρ) is elaborated over Γ₀, p must be a
     /// pattern (a checked head built from variables and coherences), and
     /// A[κ] = A₀[ρ] literally. Then G[σ] : A[σ] for σ : Δ, and
     /// G_beta[τ] : G[κ][τ] ≡ p(ρ)[τ] for τ : Γ₀ (coh-β). Both are
@@ -2952,9 +2964,10 @@ impl Elab {
                 self.ck.st.vars_in(u, &mut ws);
                 self.ck.st.vars_in_ty(b, &mut ws);
                 let bad = ws.iter().any(|w| *w == vs[j] || vs.iter().position(|z| z == w).map_or(false, |p| dep[p]));
-                if !bad {
+                // of the two directions, contract the later variable, so
+                // that what is left keeps its order where it can
+                if !bad && step.map_or(true, |(i0, _)| i > i0) {
                     step = Some((i, u));
-                    break;
                 }
             }
             let Some((i, u)) = step else {
@@ -2972,12 +2985,14 @@ impl Elab {
             alive[i] = false;
             alive[j] = false;
         }
-        // Γ₀: the entries left, ordered by dependency (entries may be
-        // permuted when no dependency is broken)
-        let mut placed: Vec<usize> = vec![];
+        // Γ₀: the entries left, in the order they inherit; where that is
+        // not well formed, permuted so that no dependency breaks (chapter 3
+        // §3.2, PR 3122). The order used is part of the term: it is the
+        // context of G_beta, shown with the declaration.
         let mut newv: HashMap<VarId, TmId> = HashMap::new();
         let mut g0: Vec<VarId> = vec![];
         let kept: Vec<usize> = (0..n).filter(|&j| alive[j]).collect();
+        let mut placed: Vec<usize> = vec![];
         while placed.len() < kept.len() {
             let mut progressed = false;
             for &j in &kept {
@@ -3003,8 +3018,13 @@ impl Elab {
                 }
             }
             if !progressed {
-                return Err("after contraction the entries left do not form a context".into());
+                return Err("after contraction the entries left do not form a context in any order".into());
             }
+        }
+        let permuted = placed.windows(2).any(|w| w[0] > w[1]);
+        if permuted {
+            let ord: Vec<String> = placed.iter().map(|&j| names[j].clone()).collect();
+            self.gcoh_orders.insert(name.to_string(), ord);
         }
         // κ : Γ₀ → Δ, and A[κ]
         let mut kappa = vec![];

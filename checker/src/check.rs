@@ -1279,6 +1279,10 @@ impl Checker {
     /// image in the free strict monoidal category on Π (a planar forest)
     /// and each uses every variable of Π.
     fn check_slot_head(&mut self, h: HeadId) -> R<HeadInfo> {
+        // directed cells on the spine (spec §8.1 (P3))
+        if self.has_cell_entries(h) {
+            return self.check_slot_cell_head(h);
+        }
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
         for (i, e) in es.iter().enumerate() {
@@ -1362,7 +1366,7 @@ impl Checker {
         Ok(info)
     }
 
-    fn slot_allowed_ty(&mut self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
+    pub(crate) fn slot_allowed_ty(&mut self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
         match self.st.tyd(a).clone() {
             Ty::Star | Ty::Multi(..) => Ok(()),
             Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => {
@@ -1390,7 +1394,7 @@ impl Checker {
         }
     }
 
-    fn forest_vars(f: &[STree], out: &mut std::collections::HashSet<TmId>) {
+    pub(crate) fn forest_vars(f: &[STree], out: &mut std::collections::HashSet<TmId>) {
         for t in f {
             match t {
                 STree::Leaf(x) => {
@@ -1407,7 +1411,7 @@ impl Checker {
     /// The image of a map term over a bare planar context in the free
     /// strict monoidal category on its nodes: a planar forest, one tree
     /// per output, leaves the inputs in order.
-    fn slot_img(&mut self, t: TmId) -> R<Vec<STree>> {
+    pub(crate) fn slot_img(&mut self, t: TmId) -> R<Vec<STree>> {
         let ty = self.infer(t)?;
         match self.st.tmd(t).clone() {
             Tm::Var(_) => {

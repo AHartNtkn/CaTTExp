@@ -1,9 +1,8 @@
 -- Vignette 54 (experimental, local branch). The planar case of (coh) with
 -- ≡-entries (spec §8.1 under the one rule, PR 2843): an entry c : u ≡ y
 -- with y a node is contracted by (E), also when u is a composite; then
--- the bare (SLOT-coh) condition is asked. (P4): no ≡ between objects.
--- Directed cells (P3) and inner gaps need the cell form of the former,
--- which this checker does not have.
+-- the bare (SLOT-coh) condition is asked. An entry ≡ between objects is
+-- contracted too (notes/one-pasting-rule.md §5: the ban (P4) goes).
 import "43-slot-coh.ktt"
 -- unit up to a cell c : f ≡ g between nodes
 coh uc (A B C : *) (f g : (A, B |> C)) (c : f == g) : mcomp(f; id(A), id(B)) == g
@@ -12,8 +11,8 @@ coh nc2 (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D)
   : mcomp(h; k, id(E), id(B)) == mcomp(f; mcomp(g; k, id(E)), id(B))
 -- its arrow
 coh ucd (A B C : *) (f g : (A, B |> C)) (c : f == g) : mcomp(f; id(A), id(B)) -> g
--- refused: (P4)
-fail coh p4 (A B : *) (c : A == B) (f : (A, B |> B)) : mcomp(f; id(A), id(B)) -> f
+-- c : A ≡ B between objects: B := A, and f is a node (A, A ▸ A)
+coh p4 (A B : *) (c : A == B) (f : (A, B |> B)) : mcomp(f; id(A), id(B)) -> f
 -- refused: two cells, and a loop
 fail coh twoN (A B C : *) (f g : (A, B |> C)) (c d : f == g) : c == d
 fail coh loopN (A B C : *) (f : (A, B |> C)) (c : f == f) : c == refl(f)

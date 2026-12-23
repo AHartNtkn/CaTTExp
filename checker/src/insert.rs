@@ -816,7 +816,7 @@ impl Checker {
     /// c) by a (k+1)-cell w along the k-boundary: on the left (w : p′ → p)
     /// or on the right (w : q → q′). The head is the whisker over its
     /// pasting context (operation case), checked by the kernel like any head.
-    fn whisk_low(&mut self, c: TyId, w: TmId, t: TmId, left: bool) -> R<TmId> {
+    pub(crate) fn whisk_low(&mut self, c: TyId, w: TmId, t: TmId, left: bool) -> R<TmId> {
         let k = self.st.ty_dim(c);
         // t's tower down to p → q
         let mut tow = vec![];

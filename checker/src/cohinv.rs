@@ -199,6 +199,12 @@ impl Checker {
             if let Ty::Eqv(..) = self.st.tyd(ty) {
                 return Err(format!("entry {} of type ≡ cannot be contracted (its end is not a free variable)", j));
             }
+            // Γ₀ keeps the order it inherits (chapter 3 §3.2)
+            let mut ws = vec![];
+            self.st.vars_in_ty(ty, &mut ws);
+            if ws.iter().any(|w| vids.contains(w) && !lv.contains_key(w)) {
+                return Err(format!("after contraction entry {} mentions a later entry: the entries left are not well formed in the order they inherit", j));
+            }
             let mut memo = HashMap::new();
             let lty = self.st.subst_ty(ty, &lv, &mut memo);
             es0.push(Entry { ty: lty, marks: es[j].marks });
@@ -236,18 +242,6 @@ impl Checker {
         let eqv = matches!(self.st.tyd(hd.ty), Ty::Eqv(..));
         if matches!(self.st.tyd(ty), Ty::Star) {
             return Err("a coherence's type must be a cell type".into());
-        }
-        // (P4), planar case: ≡-entries are between multimaps or cells, never
-        // between objects, since (E) at c : X ≡ Y would identify objects
-        if self.slot_shaped(h) {
-            let es = self.st.ctxs.get(hd.ctx).clone();
-            for (i, e) in es.iter().enumerate() {
-                if let Ty::Eqv(b, _, _) = self.st.tyd(e.ty).clone() {
-                    if b == self.st.star {
-                        return Err(format!("(P4): entry {} of a planar context is ≡ between objects", i));
-                    }
-                }
-            }
         }
         let c = self.contract_head(h)?;
         // at objects, the coherence case of x → x over the point (the

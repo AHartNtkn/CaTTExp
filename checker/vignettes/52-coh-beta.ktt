@@ -52,5 +52,11 @@ fail coh wrong (x z : *) (y : *) (c : x == y) (h : y -> z) (d : Fo(h) -> Fo(h)) 
 fail coh notpat (x z : *) (f : x -> z) : x -> z via [] Fo(f)
 -- … and a pattern: J has an opaque head in its type
 fail coh notpat2 (x z : *) (h : x -> z) (d : Fo(h) -> Fo(h)) : Fo(h) -> Fo(h) via [] J(refl(x), d)
+-- the entries left may be permuted when the inherited order breaks a
+-- dependency: a : h → h becomes a cell over comp(f, g), so it moves after
+-- f and g. The order is displayed (the context of order_beta)
+coh idm (a b : *) (u v : a -> b) (m : u -> v) : m -> m
+coh order (x z : *) (h : x -> z) (a : h -> h) (y : *) (f : x -> y) (g : y -> z) (c : comp(f, g) == h)
+  : a -> a via [c] idm(a)
 -- c is in the other end
 fail coh dep (x : *) (y : *) (c : x == y) (e : y == y) : x == y via [e] rfl(y)

@@ -13,6 +13,7 @@ mod insert;
 mod fill;
 mod eqv;
 mod cohinv;
+mod slotcell;
 mod rewrite;
 mod syntax;
 
@@ -189,7 +190,7 @@ fn real_main() -> i32 {
             for rep in &r.reports {
                 println!("    └ {}", rep);
             }
-            if !r.msg.is_empty() && (!r.ok || r.expect_fail) {
+            if !r.msg.is_empty() && (!r.ok || r.expect_fail || r.msg.starts_with("contracted context in the order")) {
                 println!("    └ {}", r.msg);
             }
         }

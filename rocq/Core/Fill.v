@@ -13,7 +13,9 @@
    Core/Structures.v does not take the source M ×_H M, a pullback with the carrier twice (port item N16;
    Img needs the same). So Im's entries (form) and (gen) are symbols of their own, im_rows, with the types
    that this signature gives them, over the kernel's real pullback. Its (lift), (unit) and (nat) are not here.
-   What is derived in Core/FillCubes.v uses the entries only.
+   What is derived in Core/FillCubes.v uses the entries only, so it holds for the real Im too. But without
+   Im's (lift) and (unit) the premise of (fill) can hardly be proved for maps other than those whose gap map
+   has a section, so the rule here is weaker in use than the sheet's (S138).
 
    Not here: a validity test beyond typing, soundness (argument level, S137), and D. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.

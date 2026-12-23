@@ -1,5 +1,6 @@
 (* Refused premises of (fill) (Core/Fill.v). The point of the first two is the cell h of
-   Lifts(g): a filling has to lie over the given point, with its sphere. *)
+   Lifts(g): a filling has to lie over the given point, with its sphere. A refusal says that the rule does not take
+   that premise as it is. It does not say that Inv(f) cannot be derived from it in another way. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures Core.MultimapStructures Core.Kernel Core.Desc Core.FibData Core.Equations Core.LastLifts Core.MultimapStructuresExamples Core.Fill.
 From CaTTExp Require Core.FillFormers Core.FillGap.

@@ -149,11 +149,11 @@ The state of Rocq is that of `rocq-kernel-against-sheet.md`. The native checker 
 | (prod) with no factors in the table (N23) | "Encode BREP at general diagrams and its inverse laws" | L6 |
 | Last entries from (X, I); the present Core (N19) | "Derive groupoid marks from the core" | L8 |
 | (prod) for two factors: cells of dimension 4 in signatures (N23) | "Encode BREP at general diagrams and its inverse laws" | L11 |
-| Img, Q and Cube as formers (N16, N17) | "Derive groupoid marks from the core" | L10, then L12 |
+| Img as a former (N16), and Im as a former (N17; Q and Cube are done) | "Derive groupoid marks from the core" (Img), "Move the formalization to Rocq" (Im) | L10, then L12 |
 
 ### 2.3 The order I recommend
 
-1. Gaps. 2. (arrow) with (unit) at every j, and L2. 3. X.N. 4. L3, L5 and L9 as first checks. 5. L4, and L6 over a groupoid or a coproduct. 6. The present Core and L8. 7. (prod) for two factors and L11. 8. Img, Q, Cube, then L10 and L12. *Step 7 comes before step 8 only for the proofs of L10 and L12.* The formers Img, Q and Cube can be written and checked without (prod) for two factors, so their encoding need not wait for it. The maps of families at ≡ over any base come after these, with L14.
+1. Gaps. 2. (arrow) with (unit) at every j, and L2. 3. X.N. 4. L3, L5 and L9 as first checks. 5. L4, and L6 over a groupoid or a coproduct. 6. The present Core and L8. 7. (prod) for two factors and L11. 8. Img, then L10 and L12. *Step 7 comes before step 8 only for the proofs of L10 and L12.* Q and Cube are written (N17). The former Img can be written and checked without (prod) for two factors, so its encoding need not wait for it. The maps of families at ≡ over any base come after these, with L14.
 
 The next table counts the rows for which every rule is there after each step. It counts rules only. The proofs still have to be written.
 

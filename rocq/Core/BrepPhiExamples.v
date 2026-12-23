@@ -143,6 +143,19 @@ Example lam_cell_swapped :
   typed PW (lamc (subs [idcell (var 2) (var 1) psnd; idcell (var 2) (var 0) pfst])) = None.
 Proof. vm_compute. reflexivity. Qed.
 
+(* ---- C₂C: the object of 2-cells of C, the limit of 1_{1_C} over the 2-cell
+   diagram (x, y, f, g, α : f ⇒ g); its legs have dimensions 1, 1, 2, 2, 3. *)
+Definition cellΘ := ctx [star; star; obs 0 1; obs 0 1; arr (obs 0 1) (var 2) (var 3)].
+Definition id1 : Tm name := coh (ctx [star; star; obs 0 1]) (arr (obs 0 1) (var 2) (var 2)) (subs [var 0; var 0; idx]).
+Definition θ2 := subs [var 0; var 0; idx; idx; id1].
+Definition C2 := all_phi np Cx [] cellΘ [] θ2 d_nil 1 (subs [var 0]).
+Example cotensor2_formed : accepts Cx C2 star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example cotensor2_legs :
+  map (fun j => option_map (@dim name) (typed Cx (leg_phi np Cx [] cellΘ [] θ2 d_nil 1 j (subs [var 0])))) [0; 1; 2; 3; 4; 5] =
+  [Some 1; Some 1; Some 2; Some 2; Some 3; None].
+Proof. vm_compute. reflexivity. Qed.
+
 (* ⊤ *)
 Example top_formed : accepts empty (top_tm np) star = true.
 Proof. vm_compute. reflexivity. Qed.

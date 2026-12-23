@@ -95,7 +95,7 @@ impl Checker {
     }
 
     /// λ : comp(id(x), f) ≡ f, for f : x → y
-    fn cone_lueq(&mut self, f: TmId) -> R<TmId> {
+    pub(crate) fn cone_lueq(&mut self, f: TmId) -> R<TmId> {
         let ty = self.infer(f)?;
         let (_, x, y) = self.arr_parts(ty, "cone")?;
         let h = match self.cone_lueq_head {
@@ -299,7 +299,7 @@ impl Checker {
     //       σ[z] ; π_j ≡ υ_m[z] ; ([â⃗] ; π_j) ≡ υ_m[z] ; â_j ≡ (â_j ∘ υ_m)[z] ≡ p_j[z] ≡ c_j
     //   result := mv(σ[i], κ₀, κ₁)
 
-    fn cone_gen_head(&mut self, key: &str, build: &mut dyn FnMut(&mut Checker, &mut Gen) -> R<TyId>) -> R<HeadId> {
+    pub(crate) fn cone_gen_head(&mut self, key: &str, build: &mut dyn FnMut(&mut Checker, &mut Gen) -> R<TyId>) -> R<HeadId> {
         if let Some(&h) = self.cone_heads.get(key) {
             return Ok(h);
         }

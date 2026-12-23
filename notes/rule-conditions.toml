@@ -261,13 +261,13 @@ conditions = [
 
 [[rule]]
 name = "CYL-ind"
-read = "1f9996c9cad1"
+read = "ba9a8ad3cc8f"
 proof = "notes/kernel-soundness.md"
 proves = "4. *ind(d) is the transport.*"
 conditions = [
   { proof = "*Every cell of c is an equivalence of Gl.*", rule = "Here c is an `inv` cylinder over the identity of the boundary of B" },
   { proof = "every mark is a property, so nothing is compared", rule = "No comparison of the evidence at b with that at a is asked, because every mark is a property.", in = "notes/fixed-marks-kernel.md" },
-  { proof = "Gap marks and the bare atom are excluded by the scan.", rule = "No part of A that depends on b or c may be a gap mark" },
+  { proof = "(ind) and (CYL-ind) need no condition on gap marks or on labels.", rule = "There is no side condition: (Core) holds at a diagram with the label mix", in = "notes/reviews/core-at-label-mix-check-2026-12-23.md" },
 ]
 
 [[rule]]
@@ -283,7 +283,7 @@ conditions = [
 
 [[rule]]
 name = "S-conj"
-read = "b0a7de3d326d"
+read = "c626a906eac8"
 proof = "notes/cylinder-induction.md"
 proves = "where every cell of c is marked `inv`"
 where = ["If t P by e and c : t ⇝ t′ is a cylinder"]

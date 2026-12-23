@@ -91,15 +91,27 @@ Built in `checker/src/mufirst.rs`. On any first structure, `rec`, `Lam`, `beta`,
 | `cone(N; σ; τ; h; c⃗)` | \|U⁻¹\|, U : [τ]_X ≡ [σ]_X ; h by (unit) at the morphism k : υ → τ with k_X := [σ]_X ; h and k_e := det_e(k) ; associators ; (β_e(σ) ▹ h) ; c_e's ≡ (from its Inv), whiskered by [σ] at a source X. This is any σ (review N-2; vignette 76 checks it between two arbitrary models). |
 | `LamC(N; W; γ)` | γ at υ |
 
-A body outside the grammar is refused with a reason (vignette 76's last `fail`); no label is read for it. The default corpus is unchanged. Under `KMU_SHEET` the corpus passes except five vignettes, and label reads over the corpus go from 386 to 269 (the five failing vignettes have fewer items checked, so this overstates the gain a little).
+A body outside the grammar is refused with a reason (vignette 76's `fail` on comp3); no label is read for it. Review: `notes/reviews/checker-mu-first-step1-check-2026-12-23.md` (no findings).
 
-**Step 2: what the five vignettes still need.**
-- `match` and `fam` over a first structure (vignette 17): `match` is rec at a model built from its clauses; `fam` over a colimit is DESC₀'s family.
-- DESC₀ at a first structure (vignette 16).
-- Hole filling and `rw` over lifts (vignette 21): β on paths in `fill.rs` (as for cones), and `rw` with a cell e : m → m′ inside a model's entry, which on the sheet is a cell [σ] → [σ′] between lifts. When e is invertible this is `cone` at h := 1; a lax e needs the arrow version of (lift).
-- `etaTri` (vignette 45).
-- Colimit sources (vignette 24): an old `Mu{…}` whose operation's source is a first structure with X a parameter. This goes away when the outer Δ is on the sheet too, which is N-1.
-- Then N-1's clauses, marked Δ (`^inv` operations, cell entries, `grpd k` carriers), and `betaC`, `LamCU` and `betaCU` over a first structure.
+## Status (slice 5, step 2)
+
+The class is now on by default (`KMU_LEGACY` turns the old former back on, for comparison). The whole corpus passes in both modes, and label reads over the corpus go from 386 to 279. Step 2 added:
+
+| Piece | Built as |
+|---|---|
+| `etaTri(N; f; σ)` | one coherence over G generalised (u : N → N, G : u ≡ 1_N): (\|f ◃ G ; ρ\| ▹ L) ≡ \|α ; f ◃ ((G ▹ L) ; λ)\|, at G and L := [σ]_X |
+| β on paths (hole filling) | υ_j ; [σ]_X ⇒ S([σ]) ; σ_j and [υ]_X ; [σ]_X ⇒ [σ]_X, as two-atom redexes |
+| `rw` inside a model | a step in entry k of σ gives [σ] → [τ] as the sheet's `cone` at h := 1, with coherences at the other entries (invertible steps only, as before) |
+| `match` | rec at the model of the clauses |
+| `fam`, DESC₀ | over a first structure whose operations have fixed sources; the colimit's leg at j is υ_j |
+| a colimit source | an old `Mu{…}` may have a first structure M(X) as a source: positivity reads its operations, and M(h) is [M(B), S_j(h) ; o_j]_Y with o_j M(B)'s operation at υ |
+| `LamC(N; W; ?)` | a hole at the expected type itself |
+
+**What still reads the old initial-model formers** (Beta 55, LamC 9, Lam 5, LamCU 4, Cone 4, Pi 2 over the corpus):
+- marked Δ: `^inv` operations (vignettes 6, 10), cell entries such as l : b → b (vignettes 7, 21), and `grpd k` carriers (vignettes 16, 22);
+- operations whose source is a limit, a tensor or a cotensor of X (vignettes 13, 24, review N-1), and multimap entries (vignette 25);
+- `betaC`, `LamCU` and `betaCU` over an initial model (vignette 9).
+BetaCL (32) and the Beta reads of vignettes 4 and 39–41 belong to limits with arrows (slice 2).
 
 ## Risks
 

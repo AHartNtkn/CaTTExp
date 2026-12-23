@@ -1760,6 +1760,14 @@ impl Elab {
                 // comparison betaCU(B; u; u′; m…; σ… | g), and η's triangle
                 // etaTri(B; f; σ… | g), the comparison of η_f's Λ on cells
                 let b = self.brep_of(&g[0][0])?;
+                if self.is_first(b) && n == "etaTri" {
+                    if g.len() != 3 || g[1].len() != 1 {
+                        return Err("etaTri(N; f; σ)".into());
+                    }
+                    let f = self.expr(&g[1][0])?;
+                    let m = self.exprs(&g[2])?;
+                    return self.ck.mf_etatri(b, f, &m);
+                }
                 if self.is_cone(b) {
                     // item 4: Λ on cells between any maps into a cone, its β
                     // and η's triangle, from (lift→) and (unit)
@@ -2316,6 +2324,12 @@ impl Elab {
                 // c : c₁ -> c₂ under the binder, so the body's type is read
                 // off the expected ends (S73(a))
                 let b = self.brep_of(&g[0][0])?;
+                if self.is_first(b) && matches!(g[2][0], Expr::Hole(_)) {
+                    // over a first structure LamC(N; W; γ) is γ at υ, so a
+                    // hole for γ is a hole at the expected type itself
+                    self.expr(&g[1][0])?;
+                    return self.expr_want(&g[2][0], Some(w));
+                }
                 if !self.is_mu(b) {
                     return self.expr(e);
                 }
@@ -2406,10 +2420,11 @@ impl Elab {
         let bt = self.expr(b)?;
         let bb = match self.ck.st.tmd(bt) {
             Tm::Obj(x) if self.is_mu(*x) => *x,
+            Tm::Sg(SgK::Car(0), x, a) if a.is_empty() && self.is_first(*x) => *x,
             _ => return Err(format!("fam is over a colimit Mu{{…}}; {} is not one", self.ck.pp(bt))),
         };
         let es = match self.ck.st.breps.get(bb).clone() {
-            Brep::Mu(es) => es,
+            Brep::Mu(es) | Brep::Sig(false, es) => es,
             _ => unreachable!(),
         };
         let names = self.op_names(b, bb);
@@ -2484,11 +2499,11 @@ impl Elab {
         };
         let Some(op) = op else { return Ok(self.ck.st.tm(Tm::MM(Mm::Gp, a))) };
         let bb = match self.ck.st.tmd(a[0]) {
-            Tm::Obj(x) => *x,
+            Tm::Obj(x) | Tm::Sg(SgK::Car(0), x, _) => *x,
             _ => unreachable!(),
         };
         let es = match self.ck.st.breps.get(bb).clone() {
-            Brep::Mu(es) => es,
+            Brep::Mu(es) | Brep::Sig(false, es) => es,
             _ => return Err("not a colimit".into()),
         };
         let opn = match op {
@@ -2520,6 +2535,7 @@ impl Elab {
         let bt = self.expr(b)?;
         let bb = match self.ck.st.tmd(bt) {
             Tm::Obj(x) if self.is_mu(*x) => *x,
+            Tm::Sg(SgK::Car(0), x, a) if a.is_empty() && self.is_first(*x) => *x,
             _ => return Err(format!("match is over an initial model Mu{{…}}; {} is not one", self.ck.pp(bt))),
         };
         let (src, carrier) = match self.ck.st.tyv(want) {
@@ -2530,7 +2546,7 @@ impl Elab {
             return Err(format!("match over {} at a map out of {}", self.ck.pp(bt), self.ck.pp(src)));
         }
         let es = match self.ck.st.breps.get(bb).clone() {
-            Brep::Mu(es) => es,
+            Brep::Mu(es) | Brep::Sig(false, es) => es,
             _ => unreachable!(),
         };
         let names = self.op_names(b, bb);
@@ -2557,7 +2573,7 @@ impl Elab {
             let t = self.expr_want(ex, Some(exp))?;
             model.push(t);
         }
-        let r = self.ck.st.tm(Tm::Pi(bb, model, 0));
+        let r = if self.is_first(bb) { self.ck.mf_rec(bb, &model)? } else { self.ck.st.tm(Tm::Pi(bb, model, 0)) };
         self.ck.cnt.lifts += 1;
         Ok(r)
     }

@@ -299,6 +299,15 @@ Core/CoverData.v
 Core/CoverArgs.v
 Core/CoverTotal.v
 Core/CircleLoops.v
+Core/BaseChangeArrow.v
+Core/CircleMap.v
+Core/PullLiftLoops.v
+Core/PointValues.v
+Core/LoopOverCover.v
+Core/GluedCellOver.v
+Core/CoverOverLoop.v
+Core/CircleSuccessor.v
+Core/CircleZero.v
 Core/ConeCells.v
 Core/CarrierData.v
 Core/CarrierDataRows.v

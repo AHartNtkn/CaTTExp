@@ -308,7 +308,7 @@ Steps 1 to 4 are for dim X ≥ 2, and step 5 is for dim X = 1.
 | Follow-up §3.1, decorated comparisons are contractible | researchers' answer | checked relative to its inputs by "Verify the repaired inner interchange proof" (`semistrict-surface-heads-r6-response-check-2026-12-22.md` §2 lists them). For (D₀) it uses the resolution rechecked in `whisker-distribution-resolution-recheck-2026-12-22.md` |
 | (CYL-ind) | spec §3.9 | a kernel rule. Its soundness rests on Theorem R (`theorem-r-proof.md`), checked line by line, with the gluing model left to "Prove the whole kernel sound" |
 
-So every input is argued. What is left is a reading of Lemma 3 of `layer-decomposition.md`, and the typing of (Unit) for Tr_n over cells of Dⁿ of positive dimension.
+So every input is argued. What is left is a reading of Lemma 3 of `layer-decomposition.md`. **Correction 2026-12-23:** (Unit) is false as written for Tr_n and coTr_n over cells of Dⁿ of positive dimension, and Theorem G there needs the repair in `layer-decomposition.md` §3. Cones and cocones are not affected. The surface no longer uses Theorem G, if `surface-faithfulness.md` §1.1 holds.
 
 *h-local interchangers.* The review of (LF-χ) says that an interchanger with a γ-unit argument is removed by u. In the revised §4.6 this is so for partner factors only. h-local ones stay, on both sides. When χ has a leg over a lower face of X among its arguments, it counts as h-local, and then it is told apart from the partner factors by its place in Π(h), not by the absence of legs (compare `g-loops-structure-check` §9, point 1).
 

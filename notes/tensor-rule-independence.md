@@ -1,6 +1,6 @@
 # (tensor) is independent, case by case, and the four comparison rules do not merge
 
-*2026-12-23, ledger S109, S113′, S118. By "Find what was smuggled into the kernel", at the coordinator's request: the audit of `what-could-still-go.md` §3a done again for the two rules that are new on the sheet, (tensor) and (nat) by contraction. Argument level, **unread**. I = ⟦D¹⟧. (k, j) is the case (Dᵏ, Dʲ) of (tensor): Inv(⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧).*
+*2026-12-23, ledger S109, S113′, S118. By "Find what was smuggled into the kernel", at the coordinator's request: the audit of `what-could-still-go.md` §3a done again for the two rules that are new on the sheet, (tensor) and (nat) by contraction. Argument level. §§1–2 **read** (`reviews/tensor-rule-independence-check-2026-12-23.md`): they hold with P1 ((D) as 0-truncatedness of mapping spaces), P3 (the enrichment stated), P4 (⟦Θ⟧ = 𝓛Φ(Θ) for directed Θ), and P2: §2 shows that no finite set of cases is enough, not that each (1, j) is independent. I = ⟦D¹⟧. (k, j) is the case (Dᵏ, Dʲ) of (tensor): Inv(⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧).*
 
 ## 0. Outcome
 

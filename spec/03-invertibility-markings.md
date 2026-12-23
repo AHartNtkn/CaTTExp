@@ -224,9 +224,9 @@ In both cases, conjugation by the boundary comparison cells preserves invertibil
 
 **Status.** Sound: proved on paper. Agda:
 - (LAM-inv) is encoded (`Binder/LamInvMark`).
-- FULL's ⟨α⟩ (and the former SUB's ⟨β⟩) on cells are marked inv when β, α are, in the integrated kernel's own judgment (`Gray/MarksBGL` with a skip selector `lamSkip`; instance in `Kernel.agda`; examples `KernelLiftExamples`, including SUB's cases outside `consCase` (component form, or no premise), which `Binder/Sub` does not mark). The selected cell is judged by the whole judgment in its telescope context, and substitution and renaming stability are re-proved (`MarksBGLSubst`, `MarksBGLKernel`). Independently reviewed.
+- FULL's ⟨α⟩ on cells is marked inv when α is, in the integrated kernel's own judgment (`Gray/MarksBGL` with a skip selector `lamSkip`; instance in `Kernel.agda`; examples `KernelLiftExamples`). The selected cell is judged by the whole judgment in its telescope context, and substitution and renaming stability are re-proved (`MarksBGLSubst`, `MarksBGLKernel`). Independently reviewed.
 - (FULL-inv) is **Agda-checked** with (LAM-inv) in one judgment (`Binder/LiftInvMark`, a generalisation of `LamInvMark` with MarkVar, MarkRen and MarkSub; instance and examples over BREP + FULL in `Binder/LiftInvMarkExamples`). Independently reviewed. Like `LamInvMark`, it is a HeadMark-level judgment, without (FULL-mark) or the Gray coh rules.
-- DESC is open (owner T1M). The SUB cases concern a former the kernel no longer has.
+- DESC is open (owner T1M).
 
 ## 3.4 Recursive pseudo
 

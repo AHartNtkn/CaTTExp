@@ -1,6 +1,6 @@
 # Draft: the surface's inverses, for the kernel with one coherence rule
 
-*2026-12-23, thread "Settle what the surface may identify", ledger S66, S101, S105. Draft text for `spec/00-principles.md`. It goes in together with `drafts/spec-03-invertible-cells.md` (the coherence rule for invertible cells), not before. The spec is unchanged. Sources: `notes/surface-after-coherence-rule.md` §§1, 2, 7. It replaces the bullet "Inverses: what `f⁻¹` means" of Q0.3, and the line on t⁻ˡ in the list of §0.2. The last section lists what other chapters have to drop.*
+*2026-12-23, thread "Settle what the surface may identify", ledger S66, S101, S105. Draft text for `spec/00-principles.md`. It can go in now: the coherence rule for invertible cells is in the spec since 2026-12-23 (chapter 3, §3.2). Sources: `notes/surface-after-coherence-rule.md` §§1, 2, 7. It replaces the bullet "Inverses: what `f⁻¹` means" of Q0.3, and the line on t⁻ˡ in the list of §0.2. The last section lists what other chapters have to drop.*
 
 ---
 
@@ -36,5 +36,5 @@
 | Q0.3, "No named inverse" (box(f), t⁻ˡ) | goes; it is the recursion r above |
 | Q0.3, "What depends on Claim 3" | goes. Claim 3 and Theorem 4 are no longer used by the surface |
 | Q0.3, "Where two reasons meet … `marks-to-equiv.md` Theorems 1–3" | the joining cell is a coherence or comes from Lemma E. The citation goes |
-| chapter 3 §3.2, "t⁻ˡ, t⁻ʳ … built from e by (ind)" | owned by the kernel draft (`drafts/spec-03-invertible-cells.md`), which defines c⁻¹ as a coherence. Check that it says f⁻¹ := \|c⁻¹\| for e = (c, d) |
+| chapter 3 §3.2, "t⁻ˡ, t⁻ʳ … built from e by (ind)" | done: chapter 3 §3.3, which defines c⁻¹ as a coherence. Check that it says f⁻¹ := \|c⁻¹\| for e = (c, d) |
 | `notes/inverses-for-different-reasons.md` §§3–4, `reviews/inverses-for-different-reasons-reading-2026-12-23.md` | marked as no longer needed by the surface (header of the note). Propositions 1–2 stay in use |

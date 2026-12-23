@@ -246,6 +246,17 @@ is an ordinary initial model. Nothing is assigned to X from outside, and to use 
 
 **The condition, final form.** *Every entry of S(W) is linear, except that S(W) may ask that every k-cell of X is a cell of type ≡.* The wanted result behind the exception is that the objects of Y form a groupoid Core(Y).
 
+### Higher cells: |W| ⊗ S ≃ |W ⊗ S|
+
+*2026-12-23, argument level, unchecked. Asked by "Rewrite the kernel summary sheet". S = Sⁿ is the free object on an n-loop of type ≡. The derivation of the higher cells of a cone (`brep-without-higher-cells.md` §2) needs this for the entry |W|. It uses the rule for limits for maps only, with uniqueness up to ≡.*
+
+1. *Core for maps.* The derivations 1–5 of §2C (reflection, ι, factor, grpd, mono) use maps W → Core(Y) and their uniqueness up to ≡, and no higher cells of cones. For mono as a statement about Core(Y) → Core(Y) ×_Y Core(Y): its two projections to Core(Y) agree after ι, so they agree, and the diagonal has an inverse. So cells of type ≡ lift along ι at every level.
+2. *G ⊗ S is a groupoid when G is.* Put Q := G ⊗ S, that is, G with one n-loop of type ≡ glued on, with parameters in G. The map G → Q factors through Core(Q), because G is a groupoid. The loop is a cell of type ≡, so it lifts along ι by 1. This gives s : Q → Core(Q) with ι s ≡ 1, by the uniqueness for maps out of Q. So Q is a retract of a groupoid, and a groupoid: the retract of an equivalence is an equivalence.
+3. *[S, Z] is a groupoid when Z is.* Maps V → [S, Z] are maps V → Z with an n-loop of type ≡. That is a limit of copies of Z, and limits of groupoids are groupoids.
+4. *The comparison.* W ⊗ S → |W| ⊗ S has a groupoid as target by 2, so it extends to |W ⊗ S| → |W| ⊗ S. In the other direction, W ⊗ S → |W ⊗ S| is a map W → [S, |W ⊗ S|] into a groupoid by 3, so it extends to |W|, and gives |W| ⊗ S → |W ⊗ S|. The composites agree with the identities on W ⊗ S, so they are identities by initiality, and by 3 for the one on |W| ⊗ S. ∎
+
+*No circle:* Core is used for maps only, and the result gives the higher cells.
+
 **Correction to §2A, item 2.** A datum on both sides, [I, C] and I\C, gives Lemma A1 for the two outer positions of an arrow. It does not visibly give the inner position, cells of the form Z ⊗ I ⊗ W → C, since Z\C is again only known to be a groupoid on one side. What is needed there is D¹ ⊗ U ≃ D¹ × U for a groupoid U. Through the core this says that Core([I, T]) → Core(I\T) is an equivalence for every T: the arrows of T, as a groupoid, are the same from either side. Owner: "Verify the repaired inner interchange proof".
 
 ## 3. (CONN)

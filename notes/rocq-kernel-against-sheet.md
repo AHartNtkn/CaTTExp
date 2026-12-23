@@ -46,7 +46,7 @@ No file of `Core/` imports `Kernel/`. `Side.v` imports `DesArity`, `DesIdentity`
 | §4 | refl, \|c\|, Inv(t) as notation | `Contract.v` : `refl_`, `arrow_of`; `ContractEvery.v` | exact, in every dimension | yes | — | |
 | §4 | derived: induction, Lemma E | `InductionEvery.v`, `SameArrow.v`, `ContractEvery.v` | exact for types of cells. Lemma E⁺ is `ArrowProperty.v`, and `PropertyEvery.v` has Inv(t) as a property at every level. Multimap types are open | yes | — | "Decide whether the kernel needs marks" (S105) |
 | §4 | object data `grpd_k` = Inv(ev_k) | `StructuresGrpd.v` (PR 3535): the label (j, inv) on a carrier of a last signature adds c_j : a ≡ b and r_j : \|c_j\| ≡ u at C₁(X_j); the lift's arity includes them. Also `GrpdDatum.v` | restricted: k = 1. `GrpdDatum.v` is over `BrepPhi`'s cotensor. The header now names Inv(ev_1) as the sheet's datum and the section form as the earlier one (PR 3431). The file only checks that both telescopes are well formed | no | — | "Derive groupoid marks from the core" (N11) |
-| §4 | `trunc n` | — | missing | no | — | "Derive groupoid marks from the core" (N18) |
+| §4 | `trunc n` | see the §9 row | restricted | yes | — | "Derive groupoid marks from the core" (N18) |
 | §5 | opaque definitions as operation symbols | `Definitions.v`, `Registry.v`, `ContractTable.v` : `with_definitions`, `definitions_conservative` | exact | yes | — | |
 | §5 | operation symbols (img), (cells) | `ImgCells.v` : `op_rows` (img_c, img_d, cells_c, cells_d) | restricted: the symbols are rows, and they are checked at **stand-in formers**. Core, ι, Img, the fibre product, its diagonal, the factorisation, Cell and Cell(f) are section variables, and in `ImgCellsExamples.v` they are opaque heads with an arity and a type only. So it is not shown that the premise is read at the sheet's diagonal or factorisation map. Validity beyond typing and soundness are open | no (own table) | — | "Derive groupoid marks from the core" (N16, N17) |
 | §5 | (prod), (tensor) | see the §8 row | (A1) only; the rest missing | no | — | "Encode BREP at general diagrams and its inverse laws" (N23); "Encode limits as last structures in Rocq" (N24) |
@@ -68,7 +68,7 @@ No file of `Core/` imports `Kernel/`. `Side.v` imports `DesArity`, `DesIdentity`
 | §8 | gaps, shape inputs, mix(P\|Q) | — | missing | no | — | "Settle chapter 8's multimap judgment" (N9) |
 | §8 | (prod), with (A1) and (C1′); (tensor) | `Products.v` : `prod_rows` (pr_eqv 0, pr_cell 0) | (A1) only: e : I ≡ ⊤ and d : \|e\| ≡ !, checked in `ProductsExamples.v`. (C1′) waits on mix(P\|Q); (tensor) waits on cells at several vertices of a planar tree | no (own table; joins `Kernel.v` after PR 3577) | — | N23, N24 |
 | §8 | derived: rigidity of planar trees | `PlanarRigid.v` : `rigid`, `rigid_cells` | restricted. Root to root is a hypothesis, and coverage is checked on the examples only | no | coverage (review of PR 3324) | "Settle chapter 8's multimap judgment" |
-| §9 | `trunc n` datum | — | missing | no | — | "Derive groupoid marks from the core" (N18) |
+| §9 | `trunc n` datum | `CarrierData.v`, `StructuresGrpd.v` (PRs 3584, 3587) | restricted: n = −2 … 1, displayed after a carrier of a **first** signature only (‖A‖_n). On a last carrier it is refused, as §6 says (S120: accepting it was unsound) | yes | — | "Derive groupoid marks from the core" (N18) |
 | §10 | "What is implemented" | — | the sheet's table follows this note | — | — | "Rewrite the kernel summary sheet" |
 
 ## Mismatches without an owner

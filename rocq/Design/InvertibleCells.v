@@ -17,8 +17,9 @@
    (some c with co c ≡ t) is a property (Inv_prop); it holds exactly when t
    has inverse data (Inv_of_data, data_of_Inv); the coercion is an embedding
    whose lifts come with their comparison (co_lift, co_lift_co); a supplied
-   inverse is joined to the derived one (supplied_inverse), and it is the
-   coercion read backwards (co'_path). *)
+   inverse is joined to the derived one (supplied_inverse), and when the same
+   inverse is supplied on both sides it is the coercion read backwards
+   (co'_path). *)
 Set Implicit Arguments.
 Unset Strict Implicit.
 

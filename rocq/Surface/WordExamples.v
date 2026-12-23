@@ -1,5 +1,5 @@
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import TypingWith CheckWith Pure Surface.Words Surface.NormalForm Surface.NormalFormSound Surface.TrivialCoherences.
+From CaTTExp Require Import TypingWith CheckWith GraySupport Pure Surface.Words Surface.NormalForm Surface.NormalFormSound Surface.TrivialCoherences Surface.WordTerms.
 Import ListNotations.
 
 (* ** The composites of Words.v are typed terms, for the small cases below
@@ -123,3 +123,44 @@ Example whiskered_trivial : TrivialCoherences.equal unitor_dim unitor_face unito
 Proof. apply unitor_equal; [cbn; repeat split; auto|exact I|reflexivity]. Qed.
 Example loop_stays : ~ TrivialCoherences.equal unitor_dim unitor_face unitor_trivial (Leaf L) (One (Leaf K)).
 Proof. rewrite unitor_equal; [discriminate|exact I|exact I]. Qed.
+
+(* ** A context whose types are words
+
+   x, y, f : x → y, z, g : y → z, h : x → z, a : f ; g → h. Its variables are the atoms,
+   and the source of a is a composite. *)
+Inductive tri := Tx | Ty | Tf | Tz | Tg | Th | Ta.
+Definition tri_face (last : bool) t := match t, last with
+  | Tf, false | Th, false => Leaf Tx | Tf, true | Tg, false => Leaf Ty | Tg, true | Th, true => Leaf Tz
+  | Ta, false => Comp (Leaf Tf) (Leaf Tg) | Ta, true => Leaf Th | t, _ => Leaf t end.
+Definition tri_cell t : @cell Empty_set := match t with
+  | Tx => (star, var 0) | Ty => (star, var 1) | Tz => (star, var 3)
+  | Tf => (arr star (var 0) (var 1), var 2) | Tg => (arr star (var 1) (var 3), var 4) | Th => (arr star (var 0) (var 3), var 5)
+  | Ta => (arr (arr star (var 0) (var 3)) (snd (comp 0 (arr star (var 0) (var 1), var 2) (arr star (var 1) (var 3), var 4))) (var 5), var 6) end.
+Definition tri_ctx : Ctx Empty_set := fold_left extend (map (fun t => fst (tri_cell t)) [Tx; Ty; Tf; Tz; Tg; Th; Ta]%list) empty.
+Lemma tri_words : word_context tri_ctx tri_cell tri_face.
+Proof.
+  split.
+  - intros []; eexists; split; reflexivity.
+  - intros i A found. do 7 (destruct i as [|i]; [injection found as <-; first [now exists Tx|now exists Ty|now exists Tf|now exists Tz|now exists Tg|now exists Th|now exists Ta]|]). discriminate.
+  - intros [] []; cbn; congruence.
+  - intros [] []; cbn; repeat split; auto.
+Qed.
+Lemma tri_wf : wf_ctx pure gray_side tri_ctx.
+Proof. apply check_ctx_sound. vm_compute. reflexivity. Qed.
+(* 1_x ; f = f holds in T, and the two words have one normal form. *)
+Example tri_unit : word_eq tri_ctx (in_sig pure tri_ctx) (raw tri_cell (One (Leaf Tx) * Leaf Tf)) (raw tri_cell (Leaf Tf)).
+Proof.
+  assert (typed : forall e, NormalFormSound.composites (adim tri_cell) e -> exact tri_cell e -> in_sig pure tri_ctx (raw tri_cell e)).
+  { intros e c. apply (words_wf pure ltac:(intros []) ltac:(intros []) tri_cell tri_face tri_ctx tri_wf); auto; [apply tri_words|]. intros []; (apply wf_var; [apply tri_wf|reflexivity]). }
+  apply word_law.
+  - apply word_comp; [unfold composable; cbn; auto|apply word_one|]; now apply word_var.
+  - now apply word_var.
+  - apply typed; cbn; auto.
+  - apply typed; cbn; auto.
+  - apply (law_unit_left 0 (tri_cell Tf)). unfold composable. cbn. auto.
+Qed.
+(* f ; g and h are different: no law joins them. *)
+Example tri_apart : ~ word_eq tri_ctx (in_sig pure tri_ctx) (raw tri_cell (Leaf Tf * Leaf Tg)) (raw tri_cell (Leaf Th)).
+Proof.
+  intros e. apply (equal_words pure ltac:(intros []) ltac:(intros []) tri_cell tri_face tri_ctx tri_wf tri_words) in e; [discriminate e|cbn; auto|exact I].
+Qed.

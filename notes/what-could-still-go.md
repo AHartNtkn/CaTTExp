@@ -178,8 +178,8 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | (effective) at ≡ | stays | model M3, gaunt ω-categories |
 | (effective) at → | stays | model M4, (∞,1)-categories with × |
 | its clause on the ends | stays. **It is the only place where the kernel says that ⟦D¹⟧ is not ⊤** | model M5, spaces |
-| its clause "m is a lift" | **goes, while (universal) at → is a rule** | `cells-and-ghost-disks.md` §3 |
-| (universal) at → | open. Reduced to one cell | below |
+| its clause "m is a lift" | **stays, and (universal) at → goes.** Each follows from the other | `cells-and-ghost-disks.md` §3, `descent-is-effectivity.md` §3 |
+| (universal) at → | **goes.** Derived from (effective) with its last clause | `descent-is-effectivity.md` §3 |
 | (eqv), (shape), the base t, coinductive objects, the datum on a carrier | stay, as in §3 | §3 |
 
 So the audit removes two pieces of text and no strength. The operation symbols are then: (prod) at no object and at two, (img), (cells), (universal), (effective).
@@ -222,6 +222,16 @@ So they are needed to compute, and that is their reason (`rules-from-wanted-resu
 - *(universal) at ≡ holds.* Let S′ be a pushout in Cat_ω, S := L(S′) its reflection, and p : E → S a fibration with E gaunt. In Cat_ω, E ×_S S′ is the pushout of the pullbacks. So what is needed is **L(E ×_S S′) ≃ E.** Pullback along the fibration p preserves colimits, so it has a right adjoint Π_p. For a gaunt Z let Q := Π_p(E × Z → E), over S. A map Dⁿ → Q is an n-cell t of S with a map t*E → Z. These form a set, since the n-cells of S do and maps into a gaunt object do. So Q is gaunt. Then Map(E ×_S S′, Z) = Map_S(S′, Q) = Map_S(S, Q) = Map(E, Z), the middle step because Q and S are gaunt. ∎
 - *Descent at → holds.* If A is gaunt, so is A ⊗ I. Its ends are A, and by Lemma 5 of `descent-comparison-form.md` its crossing arrows from x to y are pairs x → m → y, so a pullback of gaunt objects. A fibration with gaunt base and gaunt fibres has a gaunt total object. So L(h) is the one of Cat_ω, and (universal) and (effective) at → hold because they hold there.
 - (eqv), (lift) at arrows (the objects ⟦D¹ ⊗ Dʲ⟧ are gaunt), (img) and (cells) hold.
+- *(universal) at ≡ holds.* [Added by "Prove the whole kernel sound"; G-1 of `reviews/what-could-still-go-3a-check-2026-12-23.md`.] Let S′ be the Cat_ω pushout and η : S′ → S := L(S′) the unit, and let p : E → S be a fibration in M3. By descent in Cat_ω, E′ := E ×_S S′ is the Cat_ω pushout of the restrictions of E, and those restrictions are the same as for E. So L_≡(t) = L(E′), and it suffices that E′ → E is an L-equivalence.
+  > **Lemma G.** Let S be gaunt, p : E → S a fibration, and η : S′ → S an L-equivalence. Then E ×_S S′ → E is an L-equivalence.
+
+  *Proof.*
+  1. p is exponentiable, since pullback along a fibration has a right adjoint (Loubaton arXiv:2406.05425 Thm 3.2.3.15, read in PR 3243).
+  2. For Z gaunt, let R := Π_p(E × Z → E) → S. So maps X → R over S are the maps E ×_S X → Z.
+  3. *R is gaunt.* Map(Dⁿ, R) → Map(Dⁿ, S) has a discrete base, and its fibre over σ is Map(E ×_S Dⁿ, Z). That fibre is discrete, since an invertible cell between maps into a gaunt object has identity components and identity naturality cells.
+  4. So Map(E ×_S S′, Z) = Map_S(S′, R) = Map(S′, R) ×_{Map(S′, S)} {η}. Since R and S are gaunt and η is an L-equivalence, this is Map(S, R) ×_{Map(S, S)} {1} = Map(E, Z). ∎
+
+  Only exponentiability of p and gauntness of S and Z are used.
 - *(effective) at ≡ fails.* The pushout of ⊤ ← ⊤ ⊔ ⊤ → ⊤ is S¹, and here it is ⊤. Glue the set {0, 1} with itself by the identity and the swap. The pushout L of the totals is ⊤, over ⊤. It is a fibration, but its fibre is not {0, 1}. ∎
 
 This is the expected place: it is the rule that gives ΩS¹ ≃ ℤ. The model shows that nothing at → gives it, although A ⊔^≡ is a localisation of A ⊔^→.
@@ -242,7 +252,7 @@ So the clause on the ends is what says that there are arrows with two different 
 - *The world without (cells)* there has an object G ≃ ΣG, a disk without a bottom dimension, and no ⊗. The clause says nothing about such a G, since it speaks of the finite disks only. To make it a model of the kernel one has to build G ⊗ I. The formula for the cylinder of a suspension gives an equation for it, G ⊗ I in terms of Σ(G ⊗ I), and one would add a solution as G was added. That this gives a closed tensor with descent is not shown.
 - So the status is as before: an assumption, with a wanted result, and I expect a model without it. *Since then:* what (cells) excludes is made precise, and there is a candidate with a closed Gray tensor, where descent is not checked (`cells-and-ghost-disks.md`).
 
-**(universal) at →, from the other rules.** Let F → A ⊗ I be a fibration with transport t. By (effective), L(t) is a fibration with the same ends, and can : L(t) → E is an equivalence on the ends. A map of fibrations that is an equivalence on fibres is an equivalence, by (img) and (cells). So what is missing is that can preserves transport along crossing arrows. For the free fibration (x, 0) ↓ S this says that every crossing arrow w is joined to the arrow j(w) that L(t) assigns to it. The rules give a directed cell w → j(w), and j(j(w)) ≅ j(w), but I see no inverse. At A = ⊤ the question is whether Hom_I(0, 1) is ⊤, where one gets that c is both first and last in it.
+**(universal) at →, from the other rules.** *(Settled since: it is derived in `descent-is-effectivity.md` §3. What stands here is the first attempt.)* Let F → A ⊗ I be a fibration with transport t. By (effective), L(t) is a fibration with the same ends, and can : L(t) → E is an equivalence on the ends. A map of fibrations that is an equivalence on fibres is an equivalence, by (img) and (cells). So what is missing is that can preserves transport along crossing arrows. For the free fibration (x, 0) ↓ S this says that every crossing arrow w is joined to the arrow j(w) that L(t) assigns to it. The rules give a directed cell w → j(w), and j(j(w)) ≅ j(w), but I see no inverse. At A = ⊤ the question is whether Hom_I(0, 1) is ⊤, where one gets that c is both first and last in it.
 
 **"m is a lift", from the other clauses of (effective).** *(Settled since: it follows, with (universal) at →, `cells-and-ghost-disks.md` §3. What stands here is the first attempt.)* Let v : t(e) → h(e) be the comparison, so m ≅ ℓ ; v. The map ρ : L(h) → E₁ that is h on E₀, 1 on E₁ and an identity on m gives w := ρ(ℓ) : h(e) → t(e) with w ; v ≅ 1. For the other composite, the cell 1 → i₁ ∘ ρ on L(h) gives a *directed* 2-cell between 1 and v ; w. So if 2-cells are invertible, v is invertible and the clause follows. In general a directed 2-cell is left over.
 
@@ -257,5 +267,4 @@ So the clause on the ends is what says that there are arrows with two different 
 | §2 at T = →: a reading of `descent-comparison-form.md` | done, "Extend classifiers and fibration colimits" |
 | §3a: a reading | done. The new proof of (universal) at ≡ in M3: "Prove the whole kernel sound" |
 | §3a: (prod) stated for two objects, (nat) at cells as a definition, on the sheet and in chapters 6, 8 and 9 | "Make the kernel uniform in CaTT style", after the reading |
-| §3a: (universal) at → from the other rules, or a model without it | "Ask researchers for the smallest kernel"; "Extend classifiers and fibration colimits" |
 | §3a: (cells) with ⊗ and descent | this thread (`cells-and-ghost-disks.md`) |

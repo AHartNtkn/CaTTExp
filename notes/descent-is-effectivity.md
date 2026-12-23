@@ -1,6 +1,6 @@
 # Descent is one rule: (effective), for cocartesian fibrations
 
-*2026-12-23, ledger S115, S109. "Verify the repaired inner interchange proof", which has the question whether the sign v can go. By hand, argument level, **unread**. It uses `second-variance-from-the-first.md` only for comparison; that note is read in `reviews/second-variance-from-the-first-check-2026-12-23.md`. I = ⟦D¹⟧ with generating arrow c : 0 → 1, S := A ⊗ I, q : S → A the projection, f ; g is f first. w_! is transport of a cocartesian family, w^* of a cartesian one.*
+*2026-12-23, ledger S115, S109. "Verify the repaired inner interchange proof", which has the question whether the sign v can go. By hand, argument level. **Read, holds** (`reviews/descent-is-effectivity-check-2026-12-23.md`, and `reviews/descent-is-effectivity-second-check-2026-12-23.md`; their precisions written in), except for §§7 and 8, which are later and **unread**. It uses `second-variance-from-the-first.md` only for comparison; that note is read in `reviews/second-variance-from-the-first-check-2026-12-23.md`. I = ⟦D¹⟧ with generating arrow c : 0 → 1, S := A ⊗ I, q : S → A the projection, f ; g is f first. w_! is transport of a cocartesian family, w^* of a cartesian one.*
 
 ## 0. Outcome
 
@@ -29,7 +29,7 @@ the functions out of the members. It is a family of the other variance: w acts b
 > **Lemma 1.** If E → S is cocartesian, then Π(E, Z) → S is cartesian, with w^* g := w_! ; g. If E is cartesian, Π(E, Z) is cocartesian, with w_! g := w^* ; g. No descent is used.
 
 *Proof.* This is Proposition 5 of `fibrations-from-cells.md` with fewer entries. Let E be cocartesian and v : W ⊗ I → S an arrow from b′ to b.
-- *Lift.* ℓ at g : E_b → Z is R_v ; g : E ×_S (W ⊗ I) → Z, where R_v is transport of E along the cell (v, 1) from v̂ to b ∘ q. That cell is a square with an invertible filler, from lift→. The ends of R_v ; g are v_! ; g and g.
+- *Lift.* ℓ at g : E_b → Z is R_v ; g : E ×_S (W ⊗ I) → Z, where R_v is transport of E along the cell (v, 1) from v̂ to b ∘ q. That cell is W ⊗ – of the max square I ⊗ I → I, with sides c, 1, c, 1 and the unit coherence as filler. It is an arrow of [I, I], given by lift→. R_v uses the lifts of E along it as a whole, so Inv(P) at a general point t and not only at t = 1. The ends of R_v ; g are v_! ; g and g.
 - *Inverse of P.* An arrow V₀ over (w ; v) with end g goes to τ ; V₀ over w, where τ is transport of E along (1, v).
 - *The two composites* are compared over W ⊗ ⟦[2]⟧. There E ×_S (W ⊗ ⟦[2]⟧) is the pushout of the parts over the two edges, which is (universal) at ≡. The computation is the one written there, and it does not look at the other entries.
 
@@ -63,7 +63,7 @@ The sheet uses L(h): E₀ ⊗ I with its vertical squares inverted, glued to E�
 
 > **Corollary 3.** (effective)⁺ at → gives (universal)⁺ at →, and (C2)⁺: (A ⊗ I) ×_A E₀ is E₀ ⊗ I with its vertical squares inverted.
 
-*Proof.* Let E be as in §2. By (effective), L(t) → S is a cocartesian fibration with ends E₀, E₁ and transport t. By Proposition 2, for L(t) and for E, both are P(t). The canonical map L(t) → E respects this: it is the identity on E₁, and it sends the arrows m, which are lifts by (effective), to the lifts e → t(e). (C2) is the case E := q^*E₀. ∎
+*Proof.* Let E be as in §2. By (effective), L(t) → S is a cocartesian fibration with ends E₀, E₁ and transport t. By Proposition 2, for L(t) and for E, both are P(t). Let ψ be the equivalence E ≃ P(t) → L(t). The canonical map L(t) → E followed by ψ is 1, by the universal property of L(t): it is the identity on E₁, and it sends the arrows m to the lifts e → t(e) and these to lifts of L(t), which are the arrows m by (effective). So the canonical map is the inverse of ψ, up to ≡. (C2) is the case E := q^*E₀. ∎
 
 So (universal) is not an assumption at any T or v. The content of the choice of L(h) over P(h), that is (C2), sits in (effective).
 
@@ -87,7 +87,7 @@ The proof in `descent-comparison-form.md` §3 uses v = − at → twice: in §3.
 
 > **Lemma 5 (testing a cell).** Let n, n′ : J → E′ and let θ : n → n′ be a cell. θ is invertible if its components over Core(J) are, and its naturality squares at the arrows of J between points of Core(J) are, with any parameter.
 
-*Proof.* θ is a map J → [I, E′]. Let J′ be its pullback along the monic map E′ → [I, E′]. By lift→ an arrow of [I, E′] is two components and a filler, and it lies in E′ iff its ends do and the filler is invertible. So J′ → J is an equivalence on homs over the core and on the core. Use `smallest-type-theory-comparison.md` §3.1. ∎
+*Proof.* θ is a map J → [I, E′]. Let J′ be its pullback along the monic map E′ → [I, E′]. By lift→ an arrow of [I, E′] is two components and a filler, and it lies in E′ iff its ends do and the filler is invertible. So J′ → J is an equivalence on homs over the core and on the core. Use `smallest-type-theory-comparison.md` §3.1, which is read twice (`reviews/full-faithfulness-on-objects-check-2026-12-23.md`; `equivalences-without-directed-descent.md` §1, with step 2). ∎
 
 *§3.3 step 1, replaced.* Let n := Φ(h₀, h₁, σ), and let θ : w_! n(e) → n(w_! e) be its comparison, over J := E ×_S [I, S] with points (e, w : p e → s). Its components are invertible by steps 2 and 3 there. An arrow (e, w) → (e₁, w₁) of J is (a : e → e₁, b : s → s₁, φ : w ; b → p a ; w₁). It is a composite of
 - (1, b, 1), from w to w ; b. The square is the coherence (tr-comp), invertible;
@@ -114,7 +114,7 @@ This is (effective)⁺. At → any map over A is allowed, and h ; – preserves 
 - *(E1)* If y → y′ is one of the given lifts of P over v (a lift in a piece, or the generating arrow h(y) → y), then ev of its lift is the identity g(v^*y′) → (v_! g)(y′).
 
 *The section of inclusions.* inc : S → G_P has the value P_s → P at s. On the pieces it is the inclusion. At → the arrow over c is, by lifts in G, a vertical arrow h ; inc₀ → inc₁, that is a map (A ⊗ I) ×_A E₁ → P with these ends: the structure map of P⁻(h).
-- *(E2)* ev(y, inc(p y)) = y, natural in y.
+- *(E2)* ev(y, inc(p y)) = y, natural in y. On the cylinder piece: inc(a, i) carried to the end 1 is y ↦ (a, i, y), because the arrow of inc over c was defined by the structure map of P⁻(h).
 - Let κ_w : w_!(inc_x) → inc_s be the comparison of the section inc at w : x → s. It is an arrow of functions P_s → P.
 
 **The lift.** For w : x → s and y in P_s put
@@ -128,7 +128,7 @@ Since p_*(inc_s) is the constant function s, and constants are preserved, w^*y l
 *Proof.* Let End P be the object of (z, an arrow z → z). The left side gives a map [I, S] → G_{End P} over S, w ↦ (w_! inc_x, ε_w) with ε_w(y) := ev(ℓ_w(y), inc_x).
 1. *It is a map of fibrations out of the free fibration* [I, S] → S. By (DESC-maps)⁺ this can be checked for v : s → s′ in a piece or the generating arrow. There ℓ_{w;v}(y) is ℓ_w(v^*y) followed by the given lift v^*y → y, because κ_{w;v} is v_! κ_w followed by κ_v. By (E1) the second factor contributes 1. So ε_{w;v}(y) ≡ ε_w(v^*y), which is transport in G_{End P}.
 2. At w = 1 it is (inc_x, 1).
-3. The map w ↦ w_!(inc_x, 1) = (w_! inc_x, 1) is also a map of fibrations with this value at 1. The first family is free on 1_x, so the two agree. ∎
+3. The map w ↦ w_!(inc_x, 1) = (w_! inc_x, 1) is also a map of fibrations with this value at 1. The first family is free on 1_x, so the two agree, by a cell that is the identity at 1_x. Its part in G_P is then the identity too, so ε ≡ 1 and not only a conjugate of 1. ∎
 
 > **Theorem 7.** P → S is a cartesian fibration with the lifts ℓ. Its restrictions to the pieces are the given ones, and its transport is h.
 

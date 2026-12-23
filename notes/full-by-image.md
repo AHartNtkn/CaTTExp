@@ -15,7 +15,9 @@ Together: an object is a groupoid of objects with arrows between them, and a ful
 
 ## 1. The full image
 
-    Img(g) := μ( X over L by p;   j : G → X over g;   d : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X],  inverse to the comparison )
+    Img(g) := μ( X over L by p;   j : G → X over g;   d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X],  c ∘ d ≡ 1,  d′ ∘ c ≡ 1 )
+
+where c : [⟦D¹⟧, X] → (X × X) ×_{L×L} [⟦D¹⟧, L] is the comparison. Two one-sided inverses are needed. With one map d on both sides the data is not a property, and the initial model gets a free cell c ≡ c (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` P3).
 
 So X has the objects of G and all arrows of L between them. This is the object J of `primitive-rules.md` §5.
 - *Lifting arrows,* (FULL-lift): d.

@@ -134,18 +134,24 @@ Lines marked ✓ are run by `tools/contractible-contexts/examples.py`. That chec
 
 > **Lemma E.** For c, c′ : a ≡ b, a cell |c| ≡ |c′| gives c ≡ c′.
 
-*Proof.* (eqv) at the identity is a loop, not visibly refl. Let ê(t, D) be (eqv) for t with inverse data D = (s, l, s′, r), composed with the inverse of that loop.
+*Proof.* "(eqv) at the identity" means (eqv) at t = |refl_a| with the inverse data D_{refl_a} that refl_a gives. It does not mean 1_a with units, which is another term and would leave two unrelated loops. It is a loop, not visibly refl. Let ê(t, D) be (eqv) for t with inverse data D = (s, l, s′, r), composed with the inverse of that loop.
 1. c ≡ ê(|c|, D_c), for D_c the inverse data that c gives. Contracted this is refl ≡ e⁻¹ · e. ✓
 2. Any two data D, D′ for one t are joined. Put c := ê(t, D). By §2.1, (s, l) and (s′, r) are joined to the standard pairs of c, and so are the pairs of D′. ✓ (the four joins to the standard pairs)
 3. So |c| ≡ |c′| joins (|c|, D_c) to (|c′|, D_{c′}), and induction moves ê along this. With step 1 at both ends, c ≡ c′. ∎
 
 By (coh) alone this fails, since c and c′ are two unrelated cells. It is a consequence of (eqv), as in type theory (univalence from a section).
 
-> **Lemma E⁺** [argued, unchecked]. Given q : |c| ≡ |c′|, the pair (c′, q) is joined to (c, refl). So c ≡ c′ can be chosen with q as its image, and Inv(t) is a property together with its comparison.
+> **Lemma E⁺** [checked, `reviews/pushout-homs-s6-and-lemma0-check-2026-12-23.md` L2]. Given q : |c| ≡ |c′|, the pair (c′, q) is joined to (c, refl). So c ≡ c′ can be chosen with q as its image, and Inv(t) is a property together with its comparison.
 
-*Proof.* Carry the comparison through the proof above. Let ℓ be the loop (eqv) at the identity, with d₀ : |ℓ| ≡ 1. Then ê(t, D) = ℓ⁻¹ · eqv(t, D) has a comparison ê° : |ê| ≡ t, from eqv° and d₀. The only new point is step 1, that at t = 1 this comparison is the cancellation |ℓ⁻¹ · ℓ| ≡ 1. The cell |ℓ⁻¹| ≡ 1 is made from d₀ by cancelling ℓ, so the two agree by interchange of ≡-cells. ∎
+*Proof.* Carry the comparison through the proof above. Let ℓ be the loop (eqv) at (|refl_a|, D_{refl_a}), with d₀ : |ℓ| ≡ |refl_a| from eqv°, and write 1 for |refl_a|, to which 1_a is joined by a coherence. Then ê(t, D) = ℓ⁻¹ · eqv(t, D) has a comparison ê° : |ê| ≡ t, from eqv° and d₀. The only new point is step 1, that at t = 1 this comparison is the cancellation b : |ℓ⁻¹ · ℓ| ≡ 1.
 
-> **Corollary** [argued, unchecked]. The constant map Y → [⟦D¹⟧, Y] is monic. The proof uses neither (CONN) nor a test at points.
+It is one coherence, but the ends must be named by variables first, since the loop ℓ itself cannot be contracted. Take
+
+    p, x,   h : p → x,   g : x → x,  d₀ : g ≡ 1_x,   k : p → x,  a : k ≡ h ; g,   w : p → x,  b : k ≡ w.
+
+Contracting g, k and w leaves h : p → x, a pasting context. From d₀, a and b one gets β : h ≡ w, through h ≡ h ; 1 ≡ h ; g ≡ k ≡ w. The claim is that the composite k ≡ h ; g ≡ w ; 1 ≡ w, by a, then β and d₀, then the unit, is joined to b. After contraction both sides have the value of an identity on h, so this is accepted. Now put p := x, h := |ℓ⁻¹|, g := |ℓ|, k := |ℓ⁻¹ · ℓ| and w := 1. ∎
+
+> **Corollary** [checked, `reviews/pushout-homs-s6-and-lemma0-check-2026-12-23.md` L2]. The constant map Y → [⟦D¹⟧, Y] is monic. The proof uses neither (CONN) nor a test at points.
 
 *Proof.* Work with maps a, b : W → Y for any W. A cell of type ≡ between the constant arrows on a and b is, by the rule for the limit [⟦D¹⟧, Y], a pair c₀, c₁ : a ≡ b with a filler, which is a cell |c₀| ≡ |c₁| up to units. By Lemma E⁺ the pair (c₁, filler) is joined to (c₀, refl). What is left is one cell c₀ : a ≡ b, and it is sent to the constant one. So cells a ≡ b and cells between the constant arrows correspond, naturally in W, and the diagonal Y → Y ×_{[⟦D¹⟧, Y]} Y is invertible. ∎
 

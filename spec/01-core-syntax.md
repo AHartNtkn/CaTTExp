@@ -36,17 +36,9 @@ Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, 
 - Bound variables are **locally nameless**: inside a binder, the sorts and Δ's variables form a separate syntactic class (`bvar d j`: entry j of the binder d levels out), while free variables stay de Bruijn levels. Substitution acts on the parameters only, `∀(β; Φ)[τ] = ∀(β[τ]; Φ[τ])`, with no shift and no possible capture, and likewise for the other formers. Λ's body lives over the surrounding context and Δ; in Agda it is passed as tag entries of the binder's telescope, so the kernel's telescope premise types it. Checking a binder opens Δ with fresh free variables. Extending a context still never renames.
 - Equality of terms stays syntactic identity. Positivity of Δ in its sorts and the target condition on Φ (§9.3) are typing side conditions, not part of the grammar.
 
-**Binders (FULL).** The second binding former, FULL (chapter 6, §6.8), forms the full sub-object of an object on the points where a given term has a given property, that is, where each type of a finite list Π has an element. The types are Inv(c). Its premise binds one point variable.
-```
-Terms   t, u ::= … | Full(L; x. Π) | ι | pr(q) | ⟨h : W → L; π⟩ | ε_h | ᾱ | E_α
-```
+**The full image** is not a binder. Img(g) is an initial model (chapter 6, §6.8), and (img) and (gen) are operation symbols h[σ] with finite arities. The binding formers FULL and (G-abs) were removed on 2026-12-23 (ledger E32).
 
 **The groupoid core** is not a binder. Core(Y) is a limit term, an opaque definition (chapter 6, §6.9), and its ⟨h⟩, ε_h and ē are derived terms.
-
-**Binders (G-abs).** The third binding former, (G-abs) (chapter 6, §6.10), extends a section over a generic point g of a groupoid G to a section over G. Its term premises bind g.
-```
-Terms   t, u ::= … | abs(G, q, r; g. t : A) | β_t        and their (LIFT) analogues at higher levels
-```
 
 **Invertible cells** (chapter 3, §3.2). The type t ≡ u stands beside t → u. Its rule is the coherence rule, and it binds nothing new.
 ```
@@ -63,10 +55,6 @@ The index of coh also lists the cells of Δ that are contracted. refl, (ind), co
 | ∀(β; Φ), and the entries of a positive context | θ; the sources, targets and base parts of the entries | θ is a substitution into Θ. In an (OP) entry, S, T, d♭ : S[t] → T[t] and s : S → T[t] are written, and in a (CELL) entry S, T, u, v, β♭ : u[t] ⇒ v[t] and the cell β over it. The cells s[t] ≅ d♭ and β[t] ≅ β♭ are written with both ends (§9.3) |
 | π_g(β; Φ; A, σ), β_σ, cone_h | (β; Φ; A, σ); for β_σ also W and c; for cone_h the models σ, τ and h | σ is a substitution into Δ[A/X], and h is a substitution into the arrow context Δ^→, which lists both models |
 | Λ(β; Φ; W, c) | W and c; for Λ on cells also the prescribed boundary maps or cells into ∀Δ.Φ | c is a substitution into the cone context Φ(W), or into its cylinder relative to that boundary |
-| Full(L; x. Π) | L and Π | Π names each term c and its type, over Γ, x : ⊤ → L |
-| ι, pr(q), ⟨h : W → L; π⟩, ε_h of FULL | the data of the sub-object; q; W, h and π | L is part of the data, and W is written |
-| ᾱ, E_α of (FULL-lift) | the data of the sub-object, W, the parallel cells u, u′ with their iterated faces, and the cell lifted | u and u′ fix the type of the cell lifted |
-| abs, β_t of (G-abs), and their (LIFT) analogues | G, q : Y → G, r : P → Y; the section t over Γ, g and, at higher levels, the two sections of P → Y that are joined | the type of t over Γ, g, and the two sections with their types |
 | coh_{Δ, A; Θ, A₀, ρ}[σ], cohβ_{…}[γ] | Δ with the cells to contract, A, Θ, A₀, ρ; σ : Δ, or γ : Γ₀ | the context Γ₀ and κ are computed from Δ and the list of cells |
 | eqv, eqv° | t, s, s′, l, r | t is written with its type a → b, and l and r with theirs |
 | f ∘ ⟪L, g, R⟫ | L, R, f : (L, Y, R ▸ Z), g : (P ▸ Y) | the blocks L, P, R and the objects Y, Z are written. For cells, so are their faces (chapter 8, §8.1) |
@@ -189,7 +177,7 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 
 A signature 𝕊 is a set of operation symbols with decidable equality, an arity context Γ_h and a type A_h over it for each, and a decidable validity predicate `Valid(h)`. Constants are the operation symbols with empty arity. Pure CaTT is the empty signature.
 
-Later chapters extend the kernel by adding operation symbols, families of them indexed by syntax, inductive judgments in the style of `⊢ps`, one kind of type (t ≡ u, §3.2), and three binding formers: BREP (§9.3), FULL (§6.8, full sub-objects on a property of points) and (G-abs) (§6.10, sections over a groupoid). They add no new definitional equalities. They add no primitive operation symbols: the symbols of descent and transport (`glue`, `gp`, `tr_c` and their fillers) were removed with the fibration types (ledger S108).
+Later chapters extend the kernel by adding operation symbols, families of them indexed by syntax, inductive judgments in the style of `⊢ps`, one kind of type (t ≡ u, §3.2), and one binding former, BREP (§9.3). They add no new definitional equalities. The only primitive operation symbols are (img) and (gen) of the full image (§6.8), which replaced the binding formers FULL and (G-abs) (ledger E32). The symbols of descent and transport (`glue`, `gp`, `tr_c` and their fillers) were removed with the fibration types (ledger S108).
 
 **Limits, initial models and free objects are BREP terms, not operation symbols.** Chapter 6's `lim_Γ`, the universal cone `λ_{Γ,g}` and the fillers `uni^w_{Γ,n}`, `uni^y_{Γ,n}` (over the generic horn H_n(Γ): Γ, an apex c : ⋆, and the horn variables of Horn_n(Γ, id; c)) are BREP with an empty bound part: ∀, its legs, and Λ, β, η in horn form (chapter 6, §6.1; `Binder/BrepLim`). Chapter 9's μΔ and its formers are BREP at Φ = X (§1.1, derived notation). Chapter 7's ⟦Γ⟧, η_{Γ,x} and ⟨–⟩_Γ with its LIFT fillers are the instance ⟦Γ⟧ := μ(Δ_Γ): η_{Γ,x} is the generic model at x, and ⟨σ⟩ with its LIFT_n cells is rec with level n (chapter 7, §7.2; ledger S23, S49(c)). All of these are notation for BREP terms, not kernel formers. The Agda binder kernel also has them as operation symbols (`Binder/LimHeads`, `UniHeads`, `Init`, `FreeObj`), which translate into BREP terms (`Binder/BrepLim`, `BrepInit`). The colimits of chapter 6 are the instance colim_Γ[γ] := μ(Cocone(Γ; X)[γ]): the cocone components are the generic model, and couni at level n is INIT's level n (chapter 6, §6.3).
 
@@ -197,7 +185,7 @@ Lax functors (§9.8) need no operation symbol and no new context entry: they are
 
 A use such as Θ ⊢ uni^w_{Γ,n}[σ] with σ : Horn_n(Γ, γ; c) in chapter 6 is h[σ′] with σ′ = (γ, c, σ) : H_n(Γ), the diagram and the horn data packed into one substitution.
 
-The last kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds variables in a premise and forms a term from it, with its universal property witnessed by cells. The kernel has three: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ, FULL (chapter 6, §6.8), which binds one point variable, and (G-abs) (chapter 6, §6.10), which binds a point variable of a `grpd_1` object in a term premise. Their syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
+The last kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds variables in a premise and forms a term from it, with its universal property witnessed by cells. The kernel has one: BREP (chapter 9, §9.3), whose object ∀Δ.Φ binds the sorts and variables of a positive context Δ. FULL and (G-abs) were replaced by the full image (chapter 6, §6.8; ledger E32). Their syntax is given in §1.1 (binders), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
 
 The signature is closed to users' assumptions. Every operation symbol is either a kernel former, which comes with its rules and an interpretation in the reference model 𝒦, or an opaque definition (below), which comes with a checked body. So a user cannot assert that something exists. A development's assumptions are context variables: a derivation in Γ is a hypothetical statement, valid for every instance of Γ, and asserts nothing (ledger S28).
 

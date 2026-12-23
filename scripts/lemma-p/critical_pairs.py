@@ -15,6 +15,8 @@ together with the rows of the two rules, which gives its kind in §10.3.
 """
 import itertools, sys
 
+COH_BETA = "--coh-beta" in sys.argv   # the kernel with the coherence rule and (coh-beta)
+
 # ---- terms: tuples (f, args...) ; variables: strings starting with uppercase
 def is_var(t): return isinstance(t, str)
 
@@ -99,7 +101,11 @@ rule("kappa-cen", "cen", T("kappa", T("cen", "X")), "X")
 rule("des-l", "des", T("comp", T("inv", "C"), "C"), T("id"))
 rule("des-r", "des", T("comp", "C", T("inv", "C")), T("id"))
 # comp of (ind)
-rule("ind-comp", "ind", T("ind", "D", T("refl")), "D")
+if COH_BETA:
+    # ind is an instance of the coherence rule (cohg); comp is (coh-beta) followed by a unit coherence
+    rule("coh-beta", "coh-beta", T("cohg", "D", T("refl")), "D")
+else:
+    rule("ind-comp", "ind", T("ind", "D", T("refl")), "D")
 # (SLOT-coh) head at generic data: slot action on a generic cell is the head's output
 rule("head", "head", T("slot", "F", T("gen", "I")), T("headout", "F", "I"))
 # functoriality (clause 5): maps applied to composites
@@ -111,8 +117,10 @@ rule("p-fun2", "pair", T("p", "X", T("comp", "A", "B")), T("comp", T("p", "X", "
 rule("happ-fun1", "pair", T("happ", "H", T("comp", "A", "B"), "Y"), T("comp", T("happ", "H", "A", "Y"), T("happ", "H", "B", "Y")))
 rule("happ-fun2", "pair", T("happ", "H", "X", T("comp", "A", "B")), T("comp", T("happ", "H", "X", "A"), T("happ", "H", "X", "B")))
 rule("app-fun", "res", T("app", "B", T("comp", "X", "Y")), T("comp", T("app", "B", "X"), T("app", "B", "Y")))
-# transport along a composite is the composite of transports
-rule("ind-fun", "ind", T("ind", "D", T("comp", "A", "B")), T("ind", T("ind", "D", "A"), "B"))
+if not COH_BETA:
+    # transport along a composite is the composite of transports
+    rule("ind-fun", "ind", T("ind", "D", T("comp", "A", "B")), T("ind", T("ind", "D", "A"), "B"))
+# with (coh-beta) there is no such step: cohg(D, e) at a non-refl e is normalized by Lemma OTS (conjugation), not rewritten
 # identities are preserved (unit case of functoriality, §9.5 degeneracies)
 for f, row, pat in [("cutap", "pair", T("cutap", "H", T("id"))), ("ev", "res", T("ev", "F", T("id"))),
                     ("slot", "head", T("slot", "F", T("id"))), ("app", "res", T("app", "B", T("id"))),
@@ -124,7 +132,8 @@ rule("refl-id", "ind", T("refl"), T("id"))
 
 # rules found missing by the first run (see the note, §10.8)
 rule("inv-id", "des", T("inv", T("id")), T("id"))
-rule("ind-id", "ind", T("ind", "D", T("id")), "D")
+IND = "cohg" if COH_BETA else "ind"
+rule(IND + "-id", "coh-beta" if COH_BETA else "ind", T(IND, "D", T("id")), "D")
 rule("cut-gen", "pair", T("cutap", "H", T("g", "I", "J")), T("happ", "H", T("gen", "I"), T("gen", "J")))
 for f, row, mk in [("cutap", "pair", lambda c: T("cutap", "H", c)), ("ev", "res", lambda c: T("ev", "F", c)),
                    ("slot", "head", lambda c: T("slot", "F", c)), ("app", "res", lambda c: T("app", "B", c)),
@@ -139,12 +148,12 @@ rule("des-fun", "des", T("dest", T("comp", "A", "B")), T("comp", T("dest", "A"),
 rule("des-beta", "des", T("dest", T("gen", "I")), T("destout", "I"))
 rule("sp-fun", "shape-pair", T("spair", T("comp", "A", "B")), T("comp", T("spair", "A"), T("spair", "B")))
 rule("sp-beta", "shape-pair", T("spair", T("g", "I", "J")), T("gen", T("tens", "I", "J")))
-rule("indd-fun", "ind", T("ind", T("comp", "A", "B"), "E"), T("comp", T("ind", "A", "E"), T("ind", "B", "E")))
+rule("indd-fun", "ind", T(IND, T("comp", "A", "B"), "E"), T("comp", T(IND, "A", "E"), T(IND, "B", "E")))
 for f, row, mk in [("dest", "des", lambda c: T("dest", c)), ("spair", "shape-pair", lambda c: T("spair", c))]:
     rule(f + "-id", row, mk(T("id")), T("id"))
     rule(f + "-inv", row, mk(T("inv", "C")), T("inv", mk("C")))
-rule("indd-id", "ind", T("ind", T("id"), "E"), T("id"))
-rule("indd-inv", "ind", T("ind", T("inv", "C"), "E"), T("inv", T("ind", "C", "E")))
+rule("indd-id", "ind", T(IND, T("id"), "E"), T("id"))
+rule("indd-inv", "ind", T(IND, T("inv", "C"), "E"), T("inv", T(IND, "C", "E")))
 
 ETA = [("res-eta", "res"), ("lim-eta", "lim"), ("shape-pair-eta", "shape-pair"), ("unit-eta", "unit")]
 

@@ -24,6 +24,11 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`core-and-points-operations.md`](core-and-points-operations.md): two finite operations, (susp) and (eq), that give back the core as a groupoid, (EQ-pt), (INV-pt) and most of (T-hom-pt) without fibrations (E28; proposals, unchecked).
 - [`pushout-homs-operation.md`](pushout-homs-operation.md): the operation (coll) for homs of a pushout along a cosieve, and why (susp), (J-hom) and (arr-loc) are not rules (unchecked).
 - [`homs-of-glued-objects.md`](homs-of-glued-objects.md): one encode–decode lemma, "the homs of a glued object are an initial model", and the wanted results it covers (E28, unchecked).
+- [`yoneda-kan-and-quotients.md`](yoneda-kan-and-quotients.md): Yoneda (preserving maps a ↓ C → E ≃ E_a, no descent) and left Kan extension along any f, from the new fibrations; §1 quotients (§§2–3 checked).
+- [`alpha-lift-cocartesian.md`](alpha-lift-cocartesian.md): N3: the α-lift is cocartesian at every level, from the finite fibration data (checked).
+- [`collage-equivalence-new-kernel.md`](collage-equivalence-new-kernel.md): N2: (COLL′) from (DESC-po), (DESC-lax), N3, (gen) and (img); §6 (Ends) in full (checked).
+- [`universality-carry-over.md`](universality-carry-over.md): What of the universality kernel K survives with the new fibrations: inputs N1–N3.
+- [`universality-new-kernel.md`](universality-new-kernel.md): (U1), (C2) and (U) from the two descent operations, and which wanted results need which.
 - [`derive-connections.md`](derive-connections.md): the marks of min and max derived without (CONN) and without (GLB) (E32; unchecked).
 - `g-abs-one-type-fibres.md`: a model where (G-abs) fails for a family of 1-types over ℕ and the other rules hold (unchecked).
 - [eq-pt-derivability.md](eq-pt-derivability.md): can (EQ-pt) be derived? Answered yes by `eq-pt-derivation.md`. Earlier: Checked: it is equivalent to the lifting condition (CF-1) for the map in question, and a counterexample reproduces itself on an explicit limit.

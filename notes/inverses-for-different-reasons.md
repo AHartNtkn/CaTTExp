@@ -1,5 +1,7 @@
 # May two inverses of the same cell be identified?
 
+> **Status 2026-12-23: §§3–4 are no longer needed.** With the kernel's coherence rule for invertible cells (`invertible-cells-by-coherence.md`), every inverse the surface writes is |c⁻¹| for a reason c that can be seen in the term, also for reasons that come from lemmas (`surface-after-coherence-rule.md` §7; draft spec text `drafts/spec-00-surface-inverses.md`). So box, Claim 3 and Theorem 4 are not used by the surface. They stay as an argued result about the kernel with box. **§§0–2 stay in use:** Propositions 1–2 are why two reasons, or their cancellation cells, are never identified.
+
 *2026-12-23, ledger S101 and S66. By "Verify the repaired inner interchange proof", which also takes this question from "Settle what the surface may identify". [§§1–2 argued with explicit terms; §3 argued at the same level, through two facts H1, H2 about the syntax and a condition (f). All unchecked.]*
 
 Kernel: the one with ≡ (`kernel-without-marks.md` §1.1). Inv(t) = (c : a ≡ b, d : |c| ≡ t). A *reason* for t is an element of Inv(t). For e : Inv(t) write linv(e) for the inverse and λ(e) : linv(e) ; t ≡ 1 for its cancellation cell.

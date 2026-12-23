@@ -45,6 +45,7 @@ This is Brunerie's extension, and the only one. Entries may be permuted when no 
                                              Γ ⊢ coh_{Δ,A}[σ] : A[σ]
 ```
 Δ and A are built from variables and coherences whose own indices are of this kind. Such a pair (Δ, A) is called a *pattern*. For a type t ≡ u only the coherence case of SC counts.
+Between objects the coherence case says that Δ₀ is one point and that t and u are that point, since the only objects of a pattern are its variables. It covers x ≡ x and x → x.
 
 **The value of a term in SC.** Every term of type ≡, and every arrow |c|, has the value of an identity in 𝔉(Δ₀). A coherence over a mixed context has the value of its contraction. This is no convention:
 
@@ -55,7 +56,7 @@ This is Brunerie's extension, and the only one. Entries may be permuted when no 
 Δ contracts to Γ₀ by κ       Δ ⊢ A,  A a cell type       (Θ, A₀) a pattern,  Γ₀ ⊢ ρ : Θ,  A[κ] = A₀[ρ] literally
 ⟹   coh_{Δ,A}[σ] : A[σ]   for Γ ⊢ σ : Δ,          and   (coh-β)   coh_{Δ,A}[κ] ≡ coh_{Θ,A₀}[ρ]   over Γ₀
 ```
-In words: what is given when the invertible cells are identities, is given in general, and at identities it is what was given. The term displays Δ, the contracted entries, A, Θ, A₀ and ρ. The rule (coh) is the case Δ = Θ.
+In words: what is given when the invertible cells are identities, is given in general, and at identities it is what was given. The term displays Δ, the list of contracted cells, A, Θ, A₀ and ρ. The list matters: in induction at p ≡ q with q a variable, d : p ≡ q could be contracted too, and then the comparison would speak of refl and not of d. A listed cell that cannot be contracted is an error. In a pattern every cell of type ≡ is contracted. The rule (coh) is the case Δ = Θ.
 
 *Why (coh-β).* Every other former has such a comparison cell, and this is the only one here. For patterns it is derivable, as both sides have the same value. For types with other formers it is not. Over x, w : x ≡ x, y, c : x ≡ y the rule gives q : x ≡ y, and nothing says that q is refl at y := x, c := refl. It could be w · c. In the circle that is a closed loop joined to no power of the generator (`canonicity-one-coherence-rule.md` Proposition 1). It also makes induction a single instance (§4), and that is a reason for it apart from canonicity. It adds no strength to the present kernel, since it is comp, stated once for all contexts.
 
@@ -63,7 +64,7 @@ In words: what is given when the invertible cells are identities, is given in ge
 - *Contraction.* c : g ≡ g′ between nodes contracts in any slot. At a composite, c : f ∘ ⟪g⟫ ≡ h contracts for h a node. That is more than the label `inv` gave. A cell between two composites does not contract, so the rewriting form stays out. No entry ≡ between objects is allowed.
 - *Invertible cells are not directed.* Terms of type ≡ and arrows |c| have identity values, so the conditions on directed cells do not see them.
 - *Directed cells.* One condition: after contraction, a directed cell may sit only at a vertex with no input of the composite to its right. Linearity is part of it, since only a linear forest has a composite.
-- *Inner gaps.* Δ₀ may also be the cells of **one** multimap, all in one gap g, with A in the same gap. There is one vertex, so nothing is interchanged. This gives 1_a and |c| in every gap, and lets induction move an arrow in an inner gap.
+- *Inner gaps.* Δ₀ may also be a **disk** in one gap g: the inputs X⃗ and the output Z, then parallel cells m₀^±, m₁^±, … of (X⃗ ▸ Z) up to one top cell mₙ, n ≥ 0, all in gap g. A is a type of cells in the same gap over it: the type of mₙ (the composite of one cell), mₙ → mₙ or mₙ ≡ mₙ. There is one vertex, so nothing is interchanged. No composite of two cells is added in an inner gap: that case is had by currying into the last gap. This gives 1_a and |c| in every gap, and lets induction move an arrow in an inner gap.
 
 **Definitions.** None of these is a rule.
 ```
@@ -149,7 +150,13 @@ By (coh) alone this fails, since c and c′ are two unrelated cells. It is a con
 
 ## 6. What it costs, and what is not covered
 
-- **What the checker does not cover.** It is the globular core, and contexts where two homs have cells of dimension ≥ 2 are refused, not decided (§3). (eqv) is run for objects only.
+- **Trial on the whole corpus** (2026-12-23, by "Build a runnable kernel checker and dogfood proofs", with the kernel's own Gray side condition; pattern case Θ = Δ only). For each `inv` mark on a cell t the native checker tried to build c : S ≡ T and d : |c| ≡ t.
+  - *Built:* 2265 of 2506 marks, of which 623 are comparison cells, lifts and chosen inverses whose element is given directly. Without vignette 41, which the old rules could not finish for lack of memory, it is 1478 of 1678, against 1461 with refl, ind and path.
+  - *Not built:* 241. They are Λ on cells, opaque heads, objects with `grpd_k`, `ps` factors and evidence nodes, plus 3 that the old rules did build. Of the 3, two are contractions refused by the transitive dependency check, and one is a (SLOT-coh) head inside a contracted type. Whether these 3 are a limit of the rule or of the trial is open.
+  - *Size:* final terms are about a third smaller. No mark reached the node limit, where about 50 did before.
+  - *Interchange:* with one invertible factor it is a coherence of type ≡. With two directed factors the ≡ form is refused, and the → form is accepted in one direction only.
+  - *Not tried:* (coh-β), Θ ≠ Δ, the planar case, (eqv).
+- **What `tools/contractible-contexts/` does not cover.** It is the globular core, and contexts where two homs have cells of dimension ≥ 2 are refused, not decided (§3). (eqv) is run for objects only.
 - **(eqv) is an assumption** (completeness), kept for the reason in §2.1.
 - **Fibration structures.** The present (ind) also moves elements of Cocart, Cart, Dist, DistPres and CC. (coh) has no counterpart, since they are not cell types. So the change goes in together with the end of those types.
 - **Conditions that name ind** carry over to coherences whose type contains formers. They may occur in the substitution of a pattern and not in its type, and in a positive context they may not mention a sort.

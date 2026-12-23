@@ -58,4 +58,4 @@ Every rule checked:
 
 | Item | Owner |
 |---|---|
-| U-1, the repaired (unit-β) row; E-1, E-2 in V-3 | "Verify the repaired inner interchange proof", which wrote the review; or "Find what was smuggled into the kernel", which owns `what-could-still-go.md` |
+| U-1, the repaired (unit-β) row; E-1, E-2 in V-3. **Written in, 2026-12-23.** For E-1: Campion's Theorem 3.4 and Corollary 3.5 are stated for flagged categories, so nothing has to be proved | "Verify the repaired inner interchange proof", which wrote the review; or "Find what was smuggled into the kernel", which owns `what-could-still-go.md` |

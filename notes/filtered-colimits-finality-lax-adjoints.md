@@ -12,7 +12,7 @@
 | D9, right adjoints against left adjoints | **derived** for a 2-category as target, §3.1 (read) |
 | E15, recognition | **derived for the definition by deloopings**, §4. This is weaker than the theorem about algebras over an operad, which is unknown with E14 |
 | E11, lax twisted field theories | **derived**, §5, for a free F as in E10 and C an N-category, N ≥ n + 1: they are the n-dualisable objects of the object of lax arrows. That these are the arrows that are n times adjunctible is derived for n = 1 |
-| B33, D34, E14, E22, H3 | unknown, §6. Corrected there: B33 does not wait for "an object from its homs" |
+| B33, D34, E14, E22, H3 | unknown when this was written, §6. B33 and D34 are derived since ([`k-theory-additivity.md`](k-theory-additivity.md), [`objects-from-their-squares.md`](objects-from-their-squares.md)). Corrected there: B33 does not wait for "an object from its homs" |
 
 No rule is added.
 
@@ -160,7 +160,7 @@ The full sub-objects have the cells of dimension 1 and 2 of the whole objects. S
 
 ### 3.2 The same for whole objects
 
-*Read (`reviews/mates-as-an-equivalence-check-2026-12-23.md`): it holds, given that the E_m of step 2 form one family over Δ (N-1 there). That is [`fibrewise-tensor.md`](fibrewise-tensor.md) §3, by its Theorem T, **unread**.* C is a 2-category and A any object. Let **Lax(A, C)ʳ** have the maps A → C as objects and the lax transformations whose components are right adjoints as arrows, and let **Oplax(A, C)ˡ** have the oplax transformations whose components are left adjoints. Here both are (∞,1)-categories: their 2-cells are the invertible modifications.
+*Read (`reviews/mates-as-an-equivalence-check-2026-12-23.md`): it holds, given that the E_m of step 2 form one family over Δ (N-1 there). That is [`fibrewise-tensor.md`](fibrewise-tensor.md) §3, by its Theorem T, read (`reviews/fibrewise-tensor-check-2026-12-23.md`).* C is a 2-category and A any object. Let **Lax(A, C)ʳ** have the maps A → C as objects and the lax transformations whose components are right adjoints as arrows, and let **Oplax(A, C)ˡ** have the oplax transformations whose components are left adjoints. Here both are (∞,1)-categories: their 2-cells are the invertible modifications.
 
 > **Theorem 14.** Lax(A, C)ʳ ≃ (Oplax(A, C)ˡ)ᵒᵖ, by the identity on objects and the adjoint of each component on arrows.
 
@@ -178,7 +178,24 @@ The full sub-objects have the cells of dimension 1 and 2 of the whole objects. S
 4. *E_• is Segal.* For m = 2, [2] ⊗ W ⊗ [2]ᵒᵖ is glued from four squares over W. Two of them are the squares of units of the two adjunctions. In the third all arrows in j are inverted, and in the fourth all arrows in i. A cell that is inverted in one direction is a map out of ⟦D¹⟧ ⊗ W, or W ⊗ ⟦D¹⟧, so these two are determined by an edge that they share with a square of units. The condition on the pair 0 < 2 holds then: its square is the pasting of the two units, which is the unit of the composite adjunction. So E₂ ≃ E₁ ×_C E₁, and in the same way for every m.
 5. *Conclusion.* E_m → L_m and E_m → R_m are equivalences for m = 0, where all three are C, and for m = 1, by Theorem 13. All three are Segal, so they are equivalences for every m. Taking maps out of A gives the equivalence of the families of chains, and Theorem B the equivalence of the categories. The groupoid of objects is that of the maps A → C on both sides: an invertible lax transformation is |c| for a cell c : F ≡ G, and its components are adjoints, so X₀ is complete already. ∎
 
-*What is left.* Both sides exist with **all** modifications as 2-cells, by Theorem A of `objects-from-homs.md`: Lax(A, C)ʳ is L_S for L := A\C and S the arrows whose components are right adjoints, and Oplax(A, C)ˡ is L_S for L := C/A. What is not derived is their equivalence, which reverses arrows and 2-cells and is Theorem 4.3.6 of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971). It waits for homs that are categories (`objects-from-homs.md` §4).
+*With all modifications as 2-cells:* §3.3.
+
+### 3.3 With all modifications as 2-cells
+
+*2026-12-23, **unread**. This is Theorem 4.3.6 of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971).* C is a 2-category and A any object. Now Lax(A, C)ʳ is L_S for L := A\C and S the arrows whose components are right adjoints, and Oplax(A, C)ˡ is L_S for L := C/A and S the arrows whose components are left adjoints (Theorem A of `objects-from-homs.md`). Their 2-cells are all modifications.
+
+**The dual that reverses 1-cells and 2-cells.** For a 2-category P let P^♯ be the object of the Segal family n ↦ P/[n]ᵒᵖ with the vertices in Core(P), by Theorem C of [`segal-families-by-modules.md`](segal-families-by-modules.md). A map W → P/[n]ᵒᵖ is a map from W ⊗ [n]ᵒᵖ, with W *before* the chain. So P^♯(x, y) consists of the arrows y → x, and as the square of W ⊗ I runs against that of I ⊗ W, its 2-cells are those of P backwards. No object of opposites of categories is needed for this.
+
+> **Theorem 15.** (Lax(A, C)ʳ)^♯ ≃ Oplax(A, C)ˡ, by the identity on objects, the adjoint of each component on arrows, and mates on modifications.
+
+*Proof.* Let G be the groupoid of maps A → C. By Theorems C and D of the module note it is enough to give an equivalence of the two nerves over Δ, with vertices in G. Take L_n, R_n and E_n as in §3.2.
+1. *The nerve of Oplax(A, C)ˡ.* A map W → [n]\(C/A) is a map [n] ⊗ W ⊗ A → C, that is W ⊗ A → [n]\C. So the W-points of the nerve over (F₀, …, F_n) in Gⁿ⁺¹ are the maps W ⊗ A → L_n over (F_i) : A → Cⁿ⁺¹.
+2. *The nerve of (Lax(A, C)ʳ)^♯.* A map W → (A\C)/[n]ᵒᵖ is a map A ⊗ W ⊗ [n]ᵒᵖ → C, that is A ⊗ W → C/[n]ᵒᵖ. So the W-points over (F_i) are the maps A ⊗ W → R_n over (F_i).
+3. *The order of A and W does not matter here.* In 1 and 2 the mixed cells of W and A lie over degenerate cells of Cⁿ⁺¹. A 2-cell of [n]\C over a pair of 2-cells of the vertices is a path between 2-cells of C, since C is a 2-category. So a 2-cell of L_n over invertible 2-cells is invertible, and all cells of dimension 3 or more are invertible anyway. The same holds for R_n. So the mixed cells are inverted, and by (prod) the points of 1 are the maps W × A → L_n over (F_i), and those of 2 are the maps A × W → R_n over (F_i).
+4. *Comparison.* By §3.2, L_n ← E_n → R_n are equivalences over Cⁿ⁺¹ and natural over Δ. So the families of 1 and 2 are equivalent over Δ, both to W ↦ {maps A × W → E_n over (F_i)}. ∎
+
+- *Why Theorem 13 already had the 2-cells.* Its equivalences E° → L° and E° → R° are of objects. A vertical arrow of L° over fixed ends is a cell l′ → l and one of R° is a cell r → r′. So the reversal of modifications is in the step from I ⊗ W to W ⊗ I.
+- *Without adjoints* the same steps 1 to 3 say what Lax(A, C)^♯ is: its homs are the modifications read in C/I and not in I\C.
 
 ## 4. Recognition
 
@@ -223,7 +240,7 @@ Let g′ : y → x be the transpose of g. Under the dualities of x and y the two
 | Row | State |
 |---|---|
 | B33, additivity and localisation in K-theory | *Correction to [`blakers-massey-and-pi4.md`](blakers-massey-and-pi4.md) §6:* this does not wait for item D. A simplicial groupoid is a family over the opposite of the simplex category, and its realisation is the free groupoid on the total object. Realisation commutes with products by Corollary 4, once the simplex category is shown to be sifted. The known proofs of additivity use Theorem A for such families, which is at hand. *Since then:* additivity is derived in another way, with Span(C) as an object, and localisation too ([`k-theory-additivity.md`](k-theory-additivity.md)) |
-| D34, squares | Looked at again with Theorem B of `objects-from-homs.md`: **not enough.** That a functor is the same as a map of families of squares says that C is the colimit of its squares ⟦Dᵐ⟧ ⊗ ⟦Dⁿ⟧ → C, and one has to compute the homs of that colimit. They are categories and not groupoids. The characterisation of the families that are squares of an object needs the same. So it waits for §4 of that note |
+| D34, squares | **Derived since**, by Theorem C of `segal-families-by-modules.md`: [`objects-from-their-squares.md`](objects-from-their-squares.md), unread. Theorem B of `objects-from-homs.md` was not enough, since the homs are categories |
 | E14, additivity | for the definition of §4 it says nothing: an E_{m+n}-monoid is an m-fold delooping of an n-fold one by definition. The content is the comparison with the operad, which has no finite definition here |
 | E22, Tannaka | *A case.* If U : M → Z is represented by an object m of M, then the endomorphisms of U are U(m), by Yoneda. So a ring is recovered from the forgetful functor on any full category of its modules that contains the ring. *Missing:* the case of finite dimensional comodules, where U is not represented and one needs that a comodule is a filtered union of finite ones (Theorem 1 is what that uses), and the recognition theorem |
 | H3, opetopic types | Theorem B of `objects-from-homs.md` starts from a Segal family over Δ. What is missing here comes before that: *to make a Segal family from an opetopic one*, that is, to choose the simplices from the opetopic cells with all their coherence. One search found no proof of this in the literature. [arXiv:2105.00024](https://arxiv.org/abs/2105.00024v1) shows that every type is an ∞-groupoid in this sense in one way, and its abstract claims no comparison for categories. The opetopic models of [arXiv:2001.07924](https://arxiv.org/pdf/2001.07924) are presheaves on free algebras, which for categories are the simplices themselves. After that step Theorem B gives the category. The object of all opetopic types needs a universe |
@@ -235,4 +252,6 @@ Let g′ : y → x be the transpose of g. Under the dualities of x and y the two
 3. §3: (♯), Lemma 8, and the step from Dⁿ to Dⁿ⁺¹ in Theorem 9.
 4. §4, step 1.
 
-All of these are read, and so are §3.1, Theorem 12 and part 3 of Theorem 9 (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`).
+§3.3 is **unread**, above all its step 3.
+
+All of 1 to 4 are read, and so are §3.1, Theorem 12 and part 3 of Theorem 9 (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`).

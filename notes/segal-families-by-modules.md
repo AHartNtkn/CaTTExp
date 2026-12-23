@@ -134,7 +134,7 @@ The condition on the edges {i} × [1] is a condition on each side, so T_{k+1} �
 
 So T₁ is the object of pairs (f, F) with f ≡ F(1_x). Its projection to F is invertible, and its projection to f is invertible by Lemma Y. ∎
 
-**What stays open.** Is L_X the Gray-weighted coend of X? By Theorem D this asks whether functors A → A′ are the maps N(A) → N(A′) over Δ, for objects A and A′ with chosen groupoids of objects. It is a question about nerves only, and nothing in this note or in the rows C20, D32, D33 uses it.
+**What stays open.** Is L_X the Gray-weighted coend of X? By Theorem D this asks whether functors A → A′ are the maps N(A) → N(A′) over Δ, for objects A and A′ with chosen groupoids of objects. It is a question about nerves only, and nothing in this note or in the rows C20, D32, D33 uses it. *Answered since, yes:* Corollary 8 of [`objects-from-their-squares.md`](objects-from-their-squares.md), unread.
 
 ## 5. On §4.5 of `objects-from-homs.md`
 
@@ -151,5 +151,5 @@ Theorem C does not use these points. They matter if the coend is taken up again 
 |---|---|
 | Theorem C, Lemma Y, and §4 without step 3 | read twice, with S-1, S-2, T-1 and the precisions written in |
 | §4 step 3 (T-2): Lemmas P and Q, and T as one family over Δ | written, unread. A look is asked of "Check kernel derivations and decidability", who raised it |
-| Is the nerve fully faithful (end of §4)? Then L_X is the coend | "Find unbiased rules for the kernel", low priority |
+| Is the nerve fully faithful (end of §4)? Then L_X is the coend | derived, `objects-from-their-squares.md` Corollary 8, unread |
 | C-1 to C-3 | written into `objects-from-homs.md` §4.5 |

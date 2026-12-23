@@ -1,6 +1,6 @@
 # A groupoid on the right commutes with everything
 
-*2026-12-23, ledger S106 (c). By "Verify the repaired inner interchange proof", at the coordinator's request. Argument level, **unchecked**. I = ⟦D¹⟧. U and C are groupoids in the sense of the datum: the constant map C → [I, C] is an equivalence, where maps W → [I, C] are maps W ⊗ I → C. So the datum speaks about an arrow in the last slot only. I\C is the other object: maps W → I\C are maps I ⊗ W → C. "≡" is a cell of type ≡.*
+*2026-12-23, ledger S106 (c). By "Verify the repaired inner interchange proof", at the coordinator's request. Argument level, **checked** (`reviews/groupoid-on-the-right-check-2026-12-23.md`: correct), relative to the monic ends of I (§6, point 4). I = ⟦D¹⟧. U and C are groupoids in the sense of the datum: the constant map C → [I, C] is an equivalence, where maps W → [I, C] are maps W ⊗ I → C. So the datum speaks about an arrow in the last slot only. I\C is the other object: maps W → I\C are maps I ⊗ W → C. "≡" is a cell of type ≡.*
 
 ## 0. Outcome
 
@@ -99,11 +99,11 @@ Put e := e₂ ∘ e₁. ∎
 - *Not used:* `inner-gap-without-globes.md`, which rests on Lemma A1.
 - *Where the groupoid U is used:* p : s ≡ t, and that V ⊗ I is collapsed in (2). For U = I the statement is false, and there s and t differ: the crossing arrows of I ⊗ I are not all between equal points.
 
-**To check:**
-1. (1): that K(H) inverts only cells that are there already, also in the new form of (COLL′).
-2. (2): (coll) with the collapsed V, and the restriction to the end 2.
-3. Lemma 2, the two equations for e. The proof depends on them: with only h′ ≡ h″ the composite could differ from the identity by a loop of C.
-4. Lemma 1, step 1, in the new kernel: which statement gives "fibres over an end preserve pushouts".
+**Checked** (`reviews/groupoid-on-the-right-check-2026-12-23.md`), with these points:
+1. *(1).* K(H) inverts only families Q ⊗ D² → Q ⊗ D²_inv, with the parameter on the left. A groupoid C inverts all of these already. **Condition:** any new form of (COLL′) has to keep the parameter on the left. A family I ⊗ Q would make this argument circular.
+2. *(2).* The object V of (coll) contracts because its arrows lie in T₁ ≃ U, by [I, U] ≃ U.
+3. *Lemma 2.* Both equations hold. σ δ ≡ 1 and χ δ ≡ 1 have refl at the ends, so s(e₁) and t(e₂) are refl exactly. Proposition 3 uses only s(e).
+4. *Lemma 1, step 1* is step 1 of `collage-rule.md` §4, Proposition 1. *Step 3* uses that the ends of I are monic. For that there is only a sketch, the meet argument of `truncation-of-initial-models.md` §5.2. (COLL′) needs the same fact. Owner: "Extend classifiers and fibration colimits" (E5 of `reviews/collage-equivalence-new-kernel-check-2026-12-23.md`).
 
 ## 7. (C1′)
 
@@ -119,6 +119,6 @@ So (C1′) stays, for the results it is kept for (function objects for ×, and n
 
 | Item | Owner |
 |---|---|
-| Independent reading, the four points of §6 | requested from the coordinator |
-| Text of the source clause in spec §8.1, item *source*, after the reading: "with Q in place of P" holds again | "Rewrite the kernel summary sheet" |
+| The ends of I are monic, in full | "Extend classifiers and fibration colimits" |
+| Text of the source clause in spec §8.1, item *source*: "with Q in place of P" holds again | "Rewrite the kernel summary sheet" |
 | (C1′) from the other rules, or a proof that it is independent | "Verify the repaired inner interchange proof" |

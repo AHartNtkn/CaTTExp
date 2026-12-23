@@ -123,7 +123,7 @@ Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/v
            datum" and "The low-cell datum", S78(a3), S82). For any other sort X over B, only the
            relative datum of μΔ → B follows (§9.3, Labels)
 (O-colim)  every object vertex of γ grpd_k; the cocone cell of every positive-dimensional variable of Γ
-           marked inv (the variable marked by μ, or declared inv in Γ, which counts as marked, ch. 6 §6.1)
+           marked inv (the variable has the label μ, ch. 6 §6.1)
            ⟹  colim^μ_Γ[γ] grpd_k;  likewise the pseudo colimit over an object I
            of a family with grpd_k fibres, for any I       (S36, object-marks.md §7)
 (O-pd)     Γ′ a pasting context of dimension n  ⟹  ⟦Γ′⟧ trunc n   (a lemma, from (T-hom-pt))
@@ -216,7 +216,7 @@ A k-cell of E is *distinguished* if it is in the essential image of the lift str
 
 *Why the marked clause.* Over L a left adjoint in the ambient is a lax adjunction, which gives hom-wise adjunctions, not equivalences, and does not determine ℓ: in strict 2-categories with lax transformations, E → ⊤ for a four-arrow E has two non-isomorphic left adjoints of r with invertible unit, one of which lifts an identity to a non-invertible arrow, so DJ-sec fails for it already over ⊤ (**Agda-checked**, `Descent/DJLaxCounterexamples`, Part 1; `notes/dj-over-l.md` §2). The marked clause gives the classical universal property of cocartesian arrows against pseudo squares, which determines them, and it holds in Cat_ω (Loubaton's cocartesian arrows have it). Under P the two clauses coincide. Ledger S58.
 
-*The descent-data shape (ledger S59 (E); `notes/desc-by-construction.md`).* Let Γ be a finite context with a marking μ of some of its positive-dimensional variables, where a variable declared `inv` in Γ counts as marked (ch. 6 §6.1; otherwise DESC₀ is unsound, `notes/reviews/proof-versus-spec-second-reading-2026-12-23.md` §4), γ a diagram over Γ, and S := colim^μ_Γ[γ] the partially lax colimit of chapter 6, lax along the unmarked variables. For a variable v of dimension d ≥ 1 with 0-source x and 0-target y, write **B_v := γ(x) ⊗ Dᵈ⁻¹** (so B_f = γ(x) at d = 1), π_v : B_v → γ(x) for the projection, and read γ(v) as a map B_v → γ(y): a d-cell between maps γ(x) → γ(y) is a map γ(x) ⊗ Dᵈ⁻¹ → γ(y) (§9.0, item 1). The face inclusions Dᵈ⁻² ⇉ Dᵈ⁻¹ give B_w, B_{w′} → B_v for the boundary v : w ⇒ w′, along which γ(v) restricts to γ(w) and γ(w′).
+*The descent-data shape (ledger S59 (E); `notes/desc-by-construction.md`).* Let Γ be a finite context with a marking μ of some of its positive-dimensional variables, which are the labels of an index in the sense of ch. 6 §6.1 (a variable whose value is to be invertible needs the label: without it DESC₀ is unsound, `notes/reviews/proof-versus-spec-second-reading-2026-12-23.md` §4), γ a diagram over Γ, and S := colim^μ_Γ[γ] the partially lax colimit of chapter 6, lax along the unmarked variables. For a variable v of dimension d ≥ 1 with 0-source x and 0-target y, write **B_v := γ(x) ⊗ Dᵈ⁻¹** (so B_f = γ(x) at d = 1), π_v : B_v → γ(x) for the projection, and read γ(v) as a map B_v → γ(y): a d-cell between maps γ(x) → γ(y) is a map γ(x) ⊗ Dᵈ⁻¹ → γ(y) (§9.0, item 1). The face inclusions Dᵈ⁻² ⇉ Dᵈ⁻¹ give B_w, B_{w′} → B_v for the boundary v : w ⇒ w′, along which γ(v) restricts to γ(w) and γ(w′).
 
 **Definition.** Desc^μ(Γ; γ) is the context with one block of entries per variable of Γ:
 - for each object variable x, a cocartesian fibration (E_x, p_x : E_x → γ(x) cocart) : Fib(γ(x));

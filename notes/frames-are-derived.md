@@ -40,6 +40,6 @@ The argument has no condition on C, and is the same for Δ first and last.
 ## 3. What Rocq checks
 
 - `rocq/Core/FramesNat.v`: for Γ, G, g, C any, and Δ any number of carriers, the row of (nat) with the frame equals the row without it at Δ[g]. The row of (nat-β) does too, except for the name of the head in its result. So each typed term with the frame is typed without it, at the same arguments and type.
-- `rocq/Core/FramesUnit.v`: for Γ, G, g, C any, and Δ one carrier, first or last, each typed term of (unit) with a frame has a term of the same type from (unit) without one.
-- Not checked: Δ with operations or cells, (unit) at several carriers, and (unit-β) with a frame.
+- `rocq/Core/FramesUnit.v`: for Γ, G, g, C any, and Δ one carrier, first or last, each typed term of (unit) with a frame has a term of the same type from (unit) without one, and at h := [τ] it is joined to p.
+- Not checked: Δ with operations or cells, and (unit) at several carriers.
 - A detail that the second file needs: C is displayed over a context that also contains p. A type C that mentions p is refused, because then C[[τ]] mentions an entry that does not exist.

@@ -28,7 +28,7 @@ A *word* is built from variables, identities, composition and whiskering.
 > **T_≈** is T with the rule: from t : A and A ≈ B, conclude t : B. T and ≈, T_≈ are defined together.
 
 Four points that the older texts leave open or state differently:
-1. *Congruence is for every former, without exception.* It includes the bodies of binders, their bound telescopes, their index contexts, and evidence. The relation of `semistrict-surface-heads-r7.md` §3 has rigid formers and is smaller. A smaller relation gives fewer derivations, so the theorem here implies conservativity for that one.
+1. *Congruence is for every former, without exception.* It includes the bodies of binders, their bound telescopes, their index contexts, and evidence. The relation of `conjectures/outbox/semistrict-surface-heads-r7.md` §3 has rigid formers and is smaller. A smaller relation gives fewer derivations, so the theorem here implies conservativity for that one.
 2. *Filler tables.* Since S99 the index of a limit or a colimit carries a table Φ of chosen cells. The definition has to say when two tables are identified. **Two tables are ≈ if both are restrictions of one table that meets the conditions (F) below.** Otherwise they are compared literally. The elaborator uses one such table.
 3. *Marks.* No clause of ≈ reads a mark.
 4. *Displayed premises.* Expressions record the premises of the rule that builds them (spec §1.1). This is needed for raw expressions to determine their types.

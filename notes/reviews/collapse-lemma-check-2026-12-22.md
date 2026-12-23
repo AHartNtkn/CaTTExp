@@ -286,6 +286,27 @@ Applied after checking each point.
 
 The prompt is now frozen.
 
-### 4.11 The lemma without a unifier (2026-12-23) [argued, unread]
+### 4.11 An ordering fault in the frozen prompt, found by Anthony (2026-12-23)
 
-*By "Verify coherence for homwise Steiner diagrams".* Follow-up §3.1 holds over every finite pure computad, with loops and compound boundaries. So the lemma can be proved over the computad G of the atoms of σ, and no pasting target is needed: κ[σ] and the identity are raw cells over G with the same boundary and the same value in V_∞G, because every coherence in κ is an identity there by clause (ii). The proof is in `surface-faithfulness.md` §3.1. If a reader confirms it, the sub-case left open in §§4.3 to 4.10, and the pruning question, are no longer needed for faithfulness.
+**The fault.** The target was "the kept variables, with substituted types", in the order of P. An idempotent mgu may keep the **later** of two identified variables. Then an earlier declaration refers to a later variable. On a, b, f : a → b, c, g : b → c, an mgu that identifies b with c and keeps c gives f : a → c before c. So "π is well typed" was false as worded for a valid mgu, and Q2 and Q2′ inherited this.
+
+**The repair.** Take the mgu that keeps the first variable of P in each class. This is a renaming, so no unifier is lost. P//C uses the same representatives and order.
+
+**Why this alone gives an ordered context, when π is well typed.** A well-typed degenerate term has equal source and target, and its variables are those of its source. By induction on the head:
+- id(t) has type t → t;
+- a composite of two degenerate cells along their top cut has the common face as its middle, and that face equals both ends;
+- a higher composite's faces are composites of the arguments' faces;
+- a whiskering d ∗_k u, with d degenerate, has u inside its faces.
+
+So, going along P, each π(x) and each substituted type mentions only representatives of earlier variables:
+- an identified x goes to the first variable of its class;
+- a collapsed x goes to a degenerate term whose variables are those of π applied to its source, which is earlier than x;
+- a kept x has faces that are earlier.
+
+So no reordering by dependency is needed. Q1's "prove that π is well typed" and Q2 now read correctly, and so does Q2′, whose retract form presupposes this. The dimension-1 statement, p_C and P//C read correctly with the same choice.
+
+**What the scripts tested.** `unifenum_lib.unify` keeps whichever variable Robinson's algorithm keeps. `hunt.py` and `pastecheck.py` test whether the kept variables form a pasting **globular set**: faces are variables, plus the line and segment structure. They do not check declaration order. So they tested the target up to renaming and reordering. That is invariant under the renaming above, so the results stand for the repaired statement.
+
+### 4.12 The lemma without a unifier (2026-12-23) [argued, unread]
+
+*By "Verify coherence for homwise Steiner diagrams".* Follow-up §3.1 holds over every finite pure computad, with loops and compound boundaries. So the lemma can be proved over the computad G of the atoms of σ, and no pasting target is needed: κ[σ] and the identity are raw cells over G with the same boundary and the same value in V_∞G, because every coherence in κ is an identity there by clause (ii). The proof is in `surface-faithfulness.md` §3.1. If a reader confirms it, the sub-case left open in §§4.3 to 4.11, and the pruning question, are no longer needed for faithfulness.

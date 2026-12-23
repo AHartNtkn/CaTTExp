@@ -47,6 +47,14 @@ Under order B, spec §8.1's derivation of (1,1) from (MIX-intro) stays valid, as
 
 The dependency-order writer ("Check the strict inner interchange proof") should also trace the use of the target clause in `collage-rule.md` (components-test.md line 64). Under order B it must be (G₁), or come after D4.
 
+## 3′. Correction after `reviews/components-test-check-2026-12-23.md` (PR 2541)
+
+Order B above is incomplete in one point, and its primitive can be smaller.
+- **(EQ-pt) needs mix(I | I) for the connections** min, max : I × I → I. That mark came from `tgt` at (1,1). D3 uses (EQ-pt), so under order B the connections need a source of their own. (G₁) does not give it, because I is not a groupoid.
+- **(G₁) is derived.** Lemma A1 of that check gives use_1 at every gap from (G-abs) alone. So (G₁) needs no rule, and the question at the end of §3 about S100's duality is closed.
+
+So order B becomes: **the two closed marks mix(I | I) on min and max** (primitive), then (EQ-pt), then A1 (so (G₁)), then D3, then D4. That gives `tgt` at every (p, q), (1,1) included, for an absolute target. The check's §4 records the alternatives. One is `tgt` at (1,1) itself. The other is (GLB) with globes on the right, from which `tgt` at (1,1) follows before (EQ-pt), by Lemmas 1–2 of GT′. Of the three, the two closed marks are the smallest primitive: two facts about one fixed map each, with no parameter. That is my recommendation. Its cost is in the check's §5: with the right-hand globes gone, rel at inner gaps holds only for a source that is `grpd_N` for some N.
+
 ## 4. The `cart` certificate, §4.2
 
 Every composite was checked against its type.
@@ -72,5 +80,4 @@ Interchange is used only at u or u′ (`inv` naturality cells), or with c or c�
 | Apply I1, I2 to inner-gap-without-globes.md, and I3: state the base as (G₁) | "Verify the repaired inner interchange proof" |
 | Spec: order B; (GLB) cut to (GLB-Σ), 𝔻 → ℕ out of the rules, (G₁) primitive, `tgt` derived (after the reading of components-test.md) | "Rewrite the kernel summary sheet" |
 | One dependency order for (EQ-pt), (OBJ-gap), (G₁) and `tgt`, with `collage-rule.md`'s use traced | "Check the strict inner interchange proof" |
-| Whether S100's duality derives (G₁) from Lemma U | "Derive groupoid marks from the core" |
 | Spec §9.2: the second triangle for ρ^♮ stated as derived (C1) | "Rewrite the kernel summary sheet" |

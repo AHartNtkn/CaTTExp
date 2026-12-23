@@ -1,11 +1,11 @@
 # (tensor) is independent, no finite part of it is enough, and the four comparison rules do not merge
 
-*2026-12-23, ledger S109, S113′, S118. By "Find what was smuggled into the kernel", at the coordinator's request: the audit of `what-could-still-go.md` §3a done again for the two rules that are new on the sheet, (tensor) and (nat) by contraction. Argument level. §§1–2 **read** (`reviews/tensor-rule-independence-check-2026-12-23.md`): they hold with P1 ((D) as 0-truncatedness of mapping spaces), P3 (the enrichment stated), P4 (⟦Θ⟧ = 𝓛Φ(Θ) for directed Θ), and P2: §2 shows that no finite set of cases is enough, not that each (1, j) is independent. I = ⟦D¹⟧. (k, j) is the case (Dᵏ, Dʲ) of (tensor): Inv(⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧).*
+*2026-12-23, ledger S109, S113′, S118. By "Find what was smuggled into the kernel", at the coordinator's request: the audit of `what-could-still-go.md` §3a done again for the two rules that are new on the sheet, (tensor) and (nat) by contraction. Argument level. **§§1, 2 are read and hold** (`reviews/tensor-rule-independence-check-2026-12-23.md`; its P1 to P4 are written in). The Proposition at the end of §2, and §§3 to 5, are unread. I = ⟦D¹⟧. (k, j) is the case (Dᵏ, Dʲ) of (tensor): Inv(⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧).*
 
 ## 0. Outcome
 
 1. **(tensor) does not follow from the other rules without descent at ≡** (§1). There is a model 𝒱₁ in which descent at →, (cells), (img) and (prod) hold and (1, 1) fails. This answers S113′: descent at → does not give the lax square. *Open:* whether descent at ≡ helps. 𝒱₁ violates it, for a reason that has nothing to do with squares.
-2. **No finite number of cases of (tensor) gives the others** (§2), with the same proviso. For each n a model 𝒱ₙ satisfies (k, j) for k + j ≤ n and refutes (k, j) for k, j ≥ 1 with k + j > n. So the rule has to stay a family.
+2. **No finite number of cases of (tensor) gives the others** (§2), with the same proviso. The cases form a chain: each follows from the next one. For each n a model 𝒱ₙ satisfies (k, j) for k + j ≤ n and refutes (k, j) for k, j ≥ 1 with k + j > n. So the rule has to stay a family.
 3. (tensor) and (nat) by contraction **hold in each earlier counter-model** in which their predecessors held (§3). So every verdict of the audit stands.
 4. **(tensor), "inputs beside the carrier" at disks, (prod) and (cells) are three statements, not two** (§4): one about shapes, one about products, one about equivalences. The first two of the list are one sentence.
 5. **Every rule has a wanted result** (§5). The weakest case is (prod) at two objects, which one row needs and which no other row is known to need.
@@ -15,19 +15,19 @@
 **Idea.** `cells-of-structures.md` §3 let a 2-cell carry an extra datum. It had to cut off at dimension 3, because the interchange with a 1-cell respects the datum only up to a directed 4-cell. Here the datum is a second 2-cell, in a second ω-category. Interchange acts on each separately, and nothing has to commute.
 
 **Objects.** An object Z is a retract of ω-categories, i : Z_V → Z_X and r : Z_X → Z_V with r i ≡ 1, such that
-> (D) r is 0-truncated: the cells of Z_X of each dimension over a given cell of Z_V form a set.
+> (D) r is 0-truncated: for every T the map of spaces Map(T, Z_X) → Map(T, Z_V) has discrete fibres. In particular an invertible cell of Z_X over an identity is an identity.
 
 Maps are maps of such diagrams. Without (D) this is 𝒯 := Fun(Ret, Cat_ω), where everything is computed at the two places V and X. An ω-category C is the constant diagram (C, C). I, ⊤ and ℕ are constant.
 
 **Closed structure.** ⊗ and × on 𝒯 are taken at each place. If r_Z is 0-truncated, so is that of the residuals A\Z, Z/A and of the function objects, since lifts along a 0-truncated map form a set. So 𝒱₁ ⊂ 𝒯 is reflective, with reflection 𝓛 compatible with ⊗ and ×, and it is presentable and closed. For constant A, A\Z is taken at each place. In particular [I, Z] is.
 
-**Cells.** Objects and arrows are as in 𝒯: maps ⊤ → Z and I → Z, so those of Z_V. **For k ≥ 2 a k-cell of Z is a k-cell of Z_X whose boundary of dimension ≤ 1 is in Z_V.** This is represented. For a polygraph W let Φ(W) be the diagram with V-part W and X-part two copies of W glued along the 1-skeleton. The first copy is i, and r is the fold. Then ⟦Θ⟧ = 𝓛Φ(Θ), and ⟦D⁰⟧, ⟦D¹⟧ are ⊤ and I. A 2-cell between maps f, g : A ⊗ I → Z is a pair t = (t°, t_x): a 2-cell t° of 𝒱₁, and a second 2-cell t_x : f_X → g_X with the same image in Z_V.
+**Cells.** Objects and arrows are as in 𝒯: maps ⊤ → Z and I → Z, so those of Z_V. **For k ≥ 2 a k-cell of Z is a k-cell of Z_X whose boundary of dimension ≤ 1 is in Z_V.** This is represented. For a polygraph W let Φ(W) be the diagram with V-part W and X-part two copies of W glued along the 1-skeleton. The first copy is i, and r is the fold. Then ⟦Θ⟧ = 𝓛Φ(Θ) if the cells of Θ are directed (cells of type ≡ are contracted first), and ⟦D⁰⟧, ⟦D¹⟧ are ⊤ and I. A 2-cell between maps f, g : A ⊗ I → Z is a pair t = (t°, t_x): a 2-cell t° of 𝒱₁, and a second 2-cell t_x : f_X → g_X with the same image in Z_V.
 
 > **Theorem.** 𝒱₁ satisfies the rules of the sheet except (tensor) and (effective) at ≡. Both fail.
 
 **(tensor) fails.** ⟦D¹⟧ ⊗ ⟦D¹⟧ is the constant I ⊗ I, and ⟦D¹ ⊗ D¹⟧ is Φ of the square, whose X-part has two 2-cells. A map from the second to Z is a square with a pair (t°, t_x), and one that comes from I ⊗ I has t_x = i-part of t°. Take for Z the diagram ⟦D¹ ⊗ D¹⟧ itself. ∎
 
-**(coh′), (coh-β).** The cells of a kernel context are those of Φ. The diagonal gives maps Φ(W ⊗ W′) → Φ(W) ⊗ Φ(W′): the first copy goes to the first ⊗ the first, and the second to the second ⊗ the second. They agree on the 1-skeleton, whose cells are products of cells of dimension ≤ 1. They are coassociative, with Φ(⊤) = ⊤. So a cell of Θ₁ ⊗ … ⊗ Θₙ gives a cell of ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧. That is the total cell in the operation case, and two cells with the same value are joined as in Cat_ω.
+**(coh′), (coh-β).** The cells of a kernel context are those of Φ. The diagonal gives maps Φ(W ⊗ W′) → Φ(W) ⊗ Φ(W′): the first copy goes to the first ⊗ the first, and the second to the second ⊗ the second. They agree on the 1-skeleton, whose cells are products of cells of dimension ≤ 1. They are coassociative, with Φ(⊤) = ⊤. Φ preserves the pushouts that build a pasting context from its disks. *So the claim is:* 𝒱₁ is enriched in ω-categories over ⊗, with Hom(A, B) given by the maps A ⊗ Φ(Θ) → B. The Segal condition is that Φ preserves these pushouts, completeness is (eqv) below, and composition is given by the diagonal. So a cell of Θ₁ ⊗ … ⊗ Θₙ gives a cell of ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧. That is the total cell in the operation case, and two cells with the same value are joined as in Cat_ω.
 
 **(eqv).** For arrows and maps it holds at each place. Let t = (t°, t_x) be an invertible 2-cell f → g. Then t° gives a path from f to g in the space of maps. Compare t_x with the i-part of t°. They differ by a loop at f_X in a space of maps to Z_X, which is trivial in Z_V. By (D) it is trivial, in exactly one way. So t ≡ |c| for the path c. The same argument works for k ≥ 3. *This is the only place where (D) is used.*
 
@@ -44,7 +44,7 @@ Maps are maps of such diagrams. Without (D) this is 𝒯 := Fun(Ret, Cat_ω), wh
 - *S = A ⊗ I.* Its homs within an end are those of A. Its crossing hom from (x, 0) to (y, 1) is the fibre over y of T(x ↓ A), the free fibration on x ↓ A. Indeed maps of fibrations from (x, 0) ↓ S to a family with ends E₀, E₁ and transport h are the points of E₀ over x. So the end 1 of (x, 0) ↓ S is free on the end 0, which is x ↓ A. This is a finite limit of copies of A and [I, A]. So A_X ⊗ I → A_V ⊗ I is 0-truncated if A_X → A_V is.
 - *G_→(h).* Its homs over S are homs in the fibres of E₀ and E₁, after transport. The maps E_{k,X} → E_{k,V} ×_{A_V} A_X are 0-truncated. So G_X → G_V is 0-truncated. ∎
 
-**(effective) at ≡ fails.** Let A := (⊤, {i, x}) and B := C := ⊤. The pushout has the V-part ⊤ and the X-part S¹, so in 𝒱₁ it is ⊤. Let F := ({∗}, {i, u, v}), and glue F over B to F over C by the identity at i and by the swap of u and v at x. The glued total, reflected, has the X-part {i, w}, and it does not restrict to F. ∎ This is the failure of gaunt ω-categories (model M3) in another place: gluing along ≡ makes loops, and (D) kills them.
+**(effective) at ≡ fails.** Let A := (⊤, {i, x}) and B := C := ⊤. The pushout has the V-part ⊤ and the X-part S¹, so in 𝒱₁ it is ⊤. Let F := ({∗}, {i, u, v}), as a family over B and over C. Glue the two by the map h over A that is the identity at i and the swap of u and v at x. The glued total, reflected, has the X-part {i, w}, and it does not restrict to F. ∎ This is the failure of gaunt ω-categories (model M3) in another place: gluing along ≡ makes loops, and (D) kills them.
 
 ### What is left of the question
 
@@ -58,7 +58,15 @@ Put n for 1 in the definition of the cells: cells of dimension ≤ n are those o
 
 *Proof.* The diagonal is well defined, since a cell of dimension ≤ n of W ⊗ W′ is a product of cells of dimension ≤ n. (eqv) is checked in the same way for dimension > n, and holds at each place below. The other arguments do not mention ⟦Dᵏ⟧ for k ≥ 2. If k + j ≤ n, both sides of (k, j) are the constant Dᵏ ⊗ Dʲ. If k + j > n, the left side has two top cells in its X-part. If k, j ≤ n, the right side is constant and has one. In general its X-part is Φₙ(Dᵏ)_X ⊗ Φₙ(Dʲ)_X. For k ≤ n < j that has two top cells, but the cells a ⊗ b with a and b of dimension ≥ 1, b of dimension ≤ n and dim a + dim b > n occur once there and twice on the left. If k, j > n, the cell of dimension n + 1 that is a product of cells of dimensions 1 and n occurs once on the right and twice on the left. ∎
 
-This settles the conjecture of `tensor-pairs-from-the-square.md` §3 for all rules but descent at ≡, by another model than ⊠ₙ. (At n = 1 the tensor ⊠₁ makes every square of A ⊗ I commute, and then (effective) at → fails by the example of `descent-comparison-form.md` §4a. In 𝒱ₙ the tensor stays the Gray tensor, and only the reading of the disks changes. That is why descent at → survives.) The cases (1, j) for all j are what is assumed, and none can be dropped.
+This settles the conjecture of `tensor-pairs-from-the-square.md` §3 for all rules but descent at ≡, by another model than ⊠ₙ. (At n = 1 the tensor ⊠₁ makes every square of A ⊗ I commute, and then (effective) at → fails by the example of `descent-comparison-form.md` §4a. In 𝒱ₙ the tensor stays the Gray tensor, and only the reading of the disks changes. That is why descent at → survives.) So the family (1, j), for all j, is what is assumed.
+
+*It is a chain, and not a list of independent cases.* 𝒱ₙ refutes all (1, j) with j ≥ n at once, and it cannot be otherwise:
+
+> **Proposition.** (1, j + 1) gives (1, j).
+
+*Proof.* Let s : ⟦Dʲ⟧ → ⟦Dʲ⁺¹⟧ be the source, and d : ⟦Dʲ⁺¹⟧ → ⟦Dʲ⟧ the map that sends both j-cells to the top cell and the top cell to its identity. So s ; d ≡ 1. This gives I ⊗ s and I ⊗ d with composite 1. There are maps s′ : ⟦Q_{1,j}⟧ → ⟦Q_{1,j+1}⟧ and d′ back in the same way: s′ sends the generator (a, b) to (a, s b). d′ sends (a, b) to (a, d b) for b of dimension ≤ j, and (a, b) for the top cell b to the identity of (a, d b), moved by a coherence to the type that is needed. s′ ; d′ ≡ 1, by uniqueness of maps out of ⟦Q_{1,j}⟧. Both squares with c_{1,j} and c_{1,j+1} commute up to ≡, as one sees on generators by the coherence rule. So c_{1,j} is a retract of c_{1,j+1}, and a retract of an invertible map is invertible: if g inverts c_{1,j+1}, then (I ⊗ s) ; g ; d′ inverts c_{1,j}. ∎
+
+So any infinite set of j is enough, and no finite one is.
 
 ## 3. The two rules in the earlier models
 
@@ -124,5 +132,6 @@ From `wanted-results.md` §3.2, checked for the two new rules. Each entry is a r
 
 | Item | Owner |
 |---|---|
-| A reading of §§1, 2. To press: that 𝓛 is not needed in (effective) at → (the crossing homs of A ⊗ I), and the diagonal in (coh′) | requested from the coordinator |
+| A reading of §§1, 2 | done, `reviews/tensor-rule-independence-check-2026-12-23.md` |
+| A reading of the Proposition of §2 (short) and of §§3 to 5 | requested from the coordinator |
 | (tensor) from all rules, descent at ≡ included. *Low priority, no rule waits on it* | S113′ |

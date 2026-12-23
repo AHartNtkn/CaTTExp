@@ -30,7 +30,7 @@ Example corec_tail : checks Es (usual false 1 3 (sig Es))
   (eqv (arr star (var 1) StrE) (comp (var 1) (var 1) (var 3) StrE corec) (comp (var 1) StrE corec StrE tailE)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit): the corecursor at the universal coalgebra is the identity *)
-Example str_unit : checks Ax (hd s_unit false 1 1 Es (ids 1))
+Example str_unit : checks Ax (uunit false 1 1 (sig Es))
   (eqv (arr star Str Str) (hd s_lift false 1 1 Es (subs [var 0; Str; head; tail])) (one Str)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* refused: an entry whose source is not the carrier, (A; X; c : A → X), has no last structure here *)

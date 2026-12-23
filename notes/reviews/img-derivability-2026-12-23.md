@@ -66,3 +66,17 @@ So the model is **not known** to satisfy the kernel. This leaves open both a der
 | A model of the whole kernel with (gen) and descent and without (img), or a derivation of (img) | this thread. Next step: a model whose initial models of non-linear signatures are not computed stagewise |
 | Is the slice over ⟦D¹⟧ a model of the closed structure? If not, is some modification of it one? | this thread |
 | (gen) from (DESC-lax) (`wanted-results.md` §2: "(gen) may be a lemma") | "Make the kernel uniform in CaTT style", with the descent work |
+
+## 6. (full): (img) and (gen) as one rule
+
+*Checked for "Find what was smuggled into the kernel" (`rules-from-wanted-results.md` §7.2).* Let p : X → L be fully faithful, g : G → L a monic family, and k : G → Core(X) a map over Core(L), with h : Img(g) → X its map by initiality.
+
+    (full)    Inv(k)  ⟺  Inv(h)
+
+- **(⇐) gives (img).** Take X := Img(g), p the structure map, k := ⟨j⟩ and h := 1. ✓
+- **(⇒) gives (gen).** Take L := X := B, p := 1, G := Core(B) and k := 1. Then h is Img(ι_B) → B. ✓
+- **(img) and (gen) give (full).** (⇐): k = Core(h) ∘ ⟨j⟩, so both factors are invertible. (⇒): an invertible k identifies g with Core(X) → L over L, so h is, up to k, the map Img(Core X → L) → X. Because p is fully faithful, that image over L is the image over X, so (gen) at X applies. ✓
+- **Nothing false.** In Cat_ω, h is a map between fully faithful objects over L. So it is fully faithful, and it is an equivalence iff it is essentially surjective. Core(Img g) is G, so h is essentially surjective iff k is. The same argument holds stagewise in presheaf and sheaf models, in internal models, and in the model of `without-fibration-types.md` §3. ✓
+- **Hypotheses.** k is automatically monic, as a map between monics over Core(L). (⇐) needs g monic: without it Core(Img g) is the image of G and not G, and (⇐) is false (G = ⊤ ⊔ ⊤ → ⊤ with h = 1). (⇒) does not need g monic, but it is stated with the same arity so that (full) is one statement.
+
+So (full) is exactly (img) ∧ (gen), stated once. As operations it is still two symbols, one per direction. It replaces the two operations in the spec (ch. 6 §6.8, sheet §6), with (img) and (gen) kept as names for its two instances. *Correction to `rules-from-wanted-results.md` §7.2:* its last sentence, that the two are independent by the model over D¹, is withdrawn by §4 above.

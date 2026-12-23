@@ -296,10 +296,48 @@ Each row that the binder needs, and its status in the new kernel:
 The nearest case is the one already settled. Without (coh-β), the general coherence rule leaves closed loops undetermined (O Prop. 1), and canonicity fails for the circle. With (coh-β) in the rule (PR 2845), that case closes. If (coh-β) were ever dropped again, that row would be false, with or without the binder.
 
 **Open, in order:**
-1. The span translation, and the Gl^J row, of limits whose entries have source |W| (or, generally, S(W) preserving colimits). Owner: CCB.
+1. ~~The span translation, and the Gl^J row, of limits whose entries have source |W| (or, generally, S(W) preserving colimits).~~ Written in §8.
 2. K1 and D1 (`canonicity-descent-and-image.md`), pointwise in J. Owner: a reader.
 3. A check of §7 as a whole once 1 is written.
 
+## 8. The row left in §7: limits whose entries have source |W|, or any linear S(W) (2026-12-23, CCB) [argued, unchecked]
+
+*This is the one row of §7 still to write. The object is the core as a limit, Core(Y) := ∀().(e : |W| → Y) (`core-and-points-operations.md` §2C). The same treatment covers the general linear entries S(W) of that section's proposal.*
+
+**What a limit former needs for route (B)** (`kernel-soundness.md` §32, (B1), (B2)):
+- a vertex clause, the former at each vertex;
+- a transition cell at each transition of a J-point, which is the comparison cell of the universal property;
+- a row in Gl^J.
+
+For an entry whose source is the apex W, the comparison is built from Λ at the apex W := ∀Φ_r and uniqueness. For an entry with source S(W), one more thing is needed: **S acts on maps of apexes**, so that a cone at W′ restricts along f : W → W′.
+
+**S's action, for each linear S.**
+- *|W|.* For f : W → W′, put |f| := rec of the model (|W′|, η′ ∘ f, the datum of |W′|), out of |W| = μ(X; η : W → X; the `grpd_1` datum). This is a closed-data rec with premises over Γ. Its functoriality cells, |g f| ≡ |g| |f| and |1| ≡ 1, come from initial-model uniqueness.
+- *A ⊗ W and W ⊗ A:* f ↦ 1 ⊗ f, the tensor's row.
+- *A × W:* the same, through (C1′) or its replacement.
+- *W ×_G A over a groupoid G:* pullback functoriality.
+
+All of these are terms, and their cells are uniqueness cells.
+
+**The translation of Core** at a J-point Y^J:
+- *Vertex:* Core(Y_r), with ε_r : |Core(Y_r)| → Y_r and ι_r := ε_r ∘ η.
+- *Transition r → r′:* Core(τ) := Λ(τ_Y ∘ ε_r) : Core(Y_r) → Core(Y_{r′}). This is the cone at apex Core(Y_r) with entry τ_Y ∘ ε_r : |Core(Y_r)| → Y_{r′}.
+- *Its transition cell* is the β-cell π ∘ Λ(…) ≡ τ_Y ∘ ε_r, a ≡-cell. So it lies in D, as (B2) requires.
+- *The transition of Λc* (for c : |W| → Y, the former "factor") is u(θ). Here θ : ε_{r′} ∘ |Core(τ) ∘ Λc_r| ≡ c_{r′} is composed from:
+  - the β-cells at r and r′;
+  - |–|'s functoriality cell;
+  - the transition of c.
+
+  All of these are ≡-cells. So the transition is u(θ), a ≡-cell between maps, whose β is π ∘ u(θ) ≡ θ.
+- *(B2) for Core's mark results* (the groupoid datum and mono of §2C items 4–5). These are derived terms, so they translate by their derivations.
+
+**The row in Gl^J.** Fun(J, Gl) computes Core pointwise if Gl does (K1 at each vertex). A transition of glued objects is a glued map, and Core is functorial in it by Core(τ) above. Initial models |W| in Gl^J are the INIT row, pointwise. So Core's universal property holds in Gl^J, which is what Theorem R needs at a body containing Core or factor.
+
+**BREP with a nonempty Δ and an entry |W|** (the binder form). β at open terms with such an entry is Theorem R's statement for this former. Theorem R needs only the row in Gl^J and the span translation, both above. So no new input appears.
+
+**Is any case false?** The one place where something could fail is K1, at the syntactic component: closed cells of S with invertible boundaries must come from closed maps into Core S. If K1 failed, the glued core would not be componentwise. Then (gen), and also Core's row in Gl^J, would fail at closed objects. `canonicity-descent-and-image.md` §2.2 argues K1 through the walking invertible disks J_k, using signatures with ≡-entries (S105 (f)). **No counterexample is known, and K1 is the row to check first.**
+
+**Status.** §7's open row 1 is written. Canonicity in the new kernel with the binder holds at argument level, given K1 and D1, and no row has been found false. A check of §§7–8 is needed, by a thread other than CCB.
 ### 5.3 Reading of `canonicity-descent-and-image.md` (D1–D3, K1) and of R1 and R2 as written (2026-12-23, "Prove the whole kernel sound") [read, argument level]
 
 **R1 and R2** are written into `coh-beta-span-translation.md` §5 as intended (PR 2957). The R2 step, s : τ_y ≡ |c_r|⁻¹ ; τ_u ; |c_{r′}| with τ_y on the left, is a valid (E) step also when τ_y is directed.

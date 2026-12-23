@@ -2,6 +2,8 @@
 
 *2026-12-23, "Extend classifiers and fibration colimits". Argument level, unchecked. Fibrations are (E, p, α, a, Inv(α·ρ)). Maps "preserving transport" are those h with Inv(c_h), where c_h := α′ · Th · ρ (`reviews/cocart-as-comma-algebras-check-2026-12-23.md` §3). Descent is (DESC-po) and (DESC-lax). (U1) is §1 of `universality-new-kernel.md`.*
 
+> **§§2–3 checked** (`reviews/yoneda-kan-check-2026-12-23.md`): right for maps. For cells the homs must be the pseudo ones, since both statements are false for lax cells (Y1, K1). Two steps to write out (Y2, K2).
+
 ## 0. Answers
 
 | Row | Answer |
@@ -29,6 +31,8 @@ Applied with n = −1 to x ↦ R(x, –), it gives a family over Q. Encode–dec
 - *Finite arity:* C, a numeral n, F : Fib(C), and the evidence that its fibres are `trunc n`.
 - *Not derivable from (DESC-po) and (DESC-lax)* as far as I can see. ‖C‖_{n+1} is not a finite gluing of C, because its entry fills every loop, so the source depends on C. Its universal property gives maps out into truncated objects, and a fibration is not such a map (there is no universe). This is the same diagnosis as `homs-of-glued-objects.md` §4.
 - *Why the obvious route fails.* For propositional fibres, transport along every loop is the identity (a prop has one endomap), so the family "kills" exactly what truncation kills. Turning that into an extension needs a descent statement along the truncation map, like (DESC-loc) for localisations. Truncation collapses cells. It does not invert them, so (DESC-loc) does not apply as stated.
+
+**Update:** (DESC-trunc) is not needed for quotients. `homs-of-glued-objects.md` §3.10 proves effectiveness for every equivalence relation from (DESC-po), by stages over ℕ (checked, `reviews/homs-of-glued-objects-check-2026-12-23.md`). The paragraph below is superseded.
 
 **So:** decidable relations (which covers ℚ) need nothing. A general R needs (DESC-trunc) as a third descent operation. That is only worth adding if a wanted result needs a non-decidable R, the reals as Cauchy sequences being the example in `homs-of-glued-objects.md` §4. I propose no rule.
 

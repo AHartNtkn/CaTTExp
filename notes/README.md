@@ -19,6 +19,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [eq-pt-derivation.md](eq-pt-derivation.md): (EQ-pt) is derived from the other rules, for every W (checked twice); it is no longer a kernel rule.
 - [`connection-marks.md`](connection-marks.md): the marks mix(I \| I) of min and max derived, with (GLB-Σ) on both sides (S90(o); unchecked).
 - [`primitive-rules.md`](primitive-rules.md): every rule still primitive in the kernel, each with a derivation, a model, or "unknown"; (GLB) on the left and (A1) derived (E32; unchecked).
+- `g-abs-uses.md`: every use of (G-abs), and what can replace it: a lemma on monic maps to a groupoid, or one mark rule (unchecked).
 - [eq-pt-derivability.md](eq-pt-derivability.md): can (EQ-pt) be derived? Answered yes by `eq-pt-derivation.md`. Earlier: Checked: it is equivalent to the lifting condition (CF-1) for the map in question, and a counterexample reproduces itself on an explicit limit.
 - [collage-rule.md](collage-rule.md): objects over an arrow are their fibres and crossing arrows (COLL), and what (EQ-pt) gives; both are lemmas of the kernel. Also the groupoid core's rules without SUB (§8), and dependent products along fibrations (EXP, §6).
 - [inner-gap-without-globes.md](inner-gap-without-globes.md): cells in a `grpd_k` object are invertible at every slot, by induction through homs and without the family of all globes (unchecked).
@@ -49,7 +50,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [kernel-without-marks.md](kernel-without-marks.md): a type of invertible cells in place of every mark on cells, compared with evidence only and with a walking equivalence (S101; key lemmas in Rocq, the rest unchecked).
 - [canonicity-without-marks.md](canonicity-without-marks.md): the gluing rows for that kernel: t ≡ u as paths, one row for (path) at every witness, (ind), the fibration types, and canonicity at closed c : a ≡ b (S101; argued, unchecked).
 - [kernel-without-marks-rules.md](kernel-without-marks-rules.md): the draft that goes with it: what each current rule becomes, fibration structures, (SLOT-coh), conservativity in both directions, and the surface (S101; unchecked).
-- [marks-to-equiv.md](marks-to-equiv.md): the translation from the kernel with marks as it stands to the kernel with ≡: three theorems, and the open case of nested binders (S101; argued, unchecked).
+- [marks-to-equiv.md](marks-to-equiv.md): the translation from the kernel with marks as it stands to the kernel with ≡: three theorems, and the open case of nested binders (S101; argued, checked once).
+- [inverses-for-different-reasons.md](inverses-for-different-reasons.md): whether two inverses of one cell, found for different reasons, may be identified: a collapse if the reasons are, and a conservativity sketch if they are only hidden (S101, S66; unchecked).
 - [kernel-without-marks-soundness.md](kernel-without-marks-soundness.md): soundness in both models and the gluing rows for that kernel, witness by witness (S101; unchecked).
 - [kernel-without-marks-full-and-cores.md](kernel-without-marks-full-and-cores.md): FULL, Inv(Y), Map^cc and the cores in that kernel (S101, S93; unchecked).
 - [invertibility-markings.md](invertibility-markings.md): the mark rules, their soundness, and pseudo as L plus marks.
@@ -122,6 +124,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [coinductive.md](coinductive.md): which coinductive objects are derivable.
 - [marked-init.md](marked-init.md): INIT with lax model morphisms.
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
+- [u-coprod-and-set-grpd-terms.md](u-coprod-and-set-grpd-terms.md): universality of coproducts, and `grpd_1` for ℕ and ⊤ ⊔ ⊤, as terms (E32).
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
@@ -145,6 +148,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [kernel-shortcuts.md](kernel-shortcuts.md): the rules, judgments and evidence forms that the rest of the kernel already gives: which were removed, and what removes the others (E32).
 - [kernel-coverage.md](kernel-coverage.md): for every kernel rule, where its soundness, Theorem R case and canonicity row are proved, who has read them, and the gaps (E11, E31).
 - [rule-conditions.toml](rule-conditions.toml): for every kernel rule, the conditions of its soundness proof, each with the words of the rule that state it. Checked by `tools/check_rule_conditions.py`.
+- [derived-rules.toml](derived-rules.toml): for every derived rule, the rules and derived rules that its proof uses, each with the words of the proof, and the same for proposed removals (E32). `tools/check_derived_rules.py` finds circles and uses of removed rules.
 - [rule-conditions-without-marks.toml](rule-conditions-without-marks.toml): the same for the rules proposed in `kernel-without-marks.md` (S101).
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).

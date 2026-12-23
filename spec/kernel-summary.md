@@ -335,7 +335,7 @@ No rule concludes `trunc n`: to show it is to give the telescope. The usual case
 
 **The trusted base** is a checker for the rules of §§1–9, together with two programs that those rules call:
 - the algorithm that computes a cone, transfor shape or descent datum from a context and a filler table;
-- the duality D (§7), which takes a rule at v = − to v = +. That it preserves typing is not proved for the rules of §4 and §7.
+- the duality D (§7), which takes a rule at v = − to v = +. That it preserves typing is not proved for the rules of §4 and §7. For the earlier kernel, with marks and (DES), Rocq proves it over the table of formers (`Kernel/DualTable.v`).
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
 
@@ -348,7 +348,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §4: object data | no | no |
 | §5: opaque definitions | yes | yes |
 | §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |
-| §6: filler tables, (FIL) | yes for cones, without the condition of exact keys | no: diagrams of dimension ≤ 2, with its own fillers |
+| §6: filler tables, (FIL) | yes for cones | no: diagrams of dimension ≤ 2, with its own fillers |
 | §6: FULL | in a separate file | yes |
 | §6: (G-abs) | in a separate file | no |
 | §7: fibration types, descent, (FIB-tr) | no | (DESC₀) over discrete colimits of groupoids |

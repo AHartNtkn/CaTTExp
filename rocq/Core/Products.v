@@ -1,4 +1,4 @@
-(* (prod) of spec/kernel-summary.md §8, "Products": for A₁, …, Aₙ : ⋆, an
+(* (prod) of spec/kernel-summary.md §6, "Products": for A₁, …, Aₙ : ⋆, an
    element of Inv of the canonical map P(A₁, …, Aₙ) → A₁ × … × Aₙ, where
      P(A⃗) := μ(X, m : (A₁, …, Aₙ ▸ X), m has mix(P|Q) at every cut),
    A₁ × … × Aₙ is the last structure of (A⃗; X; pᵢ : X → Aᵢ), and the map is

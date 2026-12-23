@@ -11,6 +11,7 @@ If a note disagrees with this file, this file wins and the note is a bug.
 - `f ; g` and `f · g` mean **diagrammatic order**: first f, then g. CaTT terms, Mikhail's rules and the L-core notes use this.
 - `g ∘ f` means **classical order**: also first f, then g.
 - "Execution order" for a list of factors means first-executed factor first, i.e. diagrammatic order.
+- **Whiskering** is written in diagrammatic order: `t ◃ α` is the cell α with the map t before it, and `α ▹ p` is α with the map p after it, so the triangle points at the map. `◁` and `▷` are the same signs. The kernel sheet and the chapters follow this. Notes from before 2026-12-23 may write `p ▹ α` for `α ▹ p`; the types say which is meant.
 
 ## 2. The Gray tensor
 

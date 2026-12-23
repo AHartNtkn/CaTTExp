@@ -2,6 +2,8 @@
 
 The notes in this folder are **live**: the spec, a proof we rely on, the checker, the Rocq port or an open ledger row still needs them. Everything else is in [`archive/`](archive/README.md), with one line saying what replaced it or why we don't use it. The current rules themselves are in [`../spec/`](../spec/README.md).
 
+Section numbers of the kernel sheet are the present ones in the chapters and in the notes. In `reviews/`, `archive/`, `conjectures/` and `closed-issues.md` they are those of the day the text was written. Since 2026-12-23, multimaps are §5 (they were §8), Core, (img) and (cells) are §8 (they were in §6), the data `grpd_k`, `ps` and `mix` and (prod) are in §6 (they were in §4 and §8), and opaque definitions are in §10 (they were §5).
+
 ## Start here
 
 - [open-issues.md](open-issues.md): the ledger of open items, each with its owner. Closed rows move to [closed-issues.md](closed-issues.md).
@@ -18,7 +20,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 Read in this order. The first five are the present rules and what follows from them. The rest are earlier forms and steps, kept because `spec/`, `kernel-soundness.md` or a proof cites them.
 
-1. [fibrations-by-lifts.md](fibrations-by-lifts.md): **Fib(X)** as on the sheet: α, o, a lift ℓ : pr → α with c, and Inv(P) of the whole map of objects; maps of fibrations ("ℓ ▹ h is a lift"); the three tests, base change, composites (S113; read).
+1. [fibrations-by-lifts.md](fibrations-by-lifts.md): **Fib(X)** in the form before "ℓ is cocartesian" (now `fib-by-a-cocartesian-arrow.md`, equivalent): α, o, a lift ℓ : pr → α with c, and Inv(P) of the whole map of objects; maps of fibrations ("ℓ ▹ h is a lift"); the three tests, base change, composites (S113; read).
 2. [fibrations-from-cells.md](fibrations-from-cells.md): with (lift) at cells of cones, which has the corrected definition at sources N ×_P X: 1_X, commas, free fibrations, base changes and cocone families are fibrations; **Yoneda** (S113, S114; read).
 3. [fib-two-forms-agree.md](fib-two-forms-agree.md): Fib(X) by lifts agrees with the older form by an algebra, so the proofs written for that form carry over (S113; read).
 4. [descent-is-effectivity.md](descent-is-effectivity.md): **the reference for descent.** One rule, (effective) for cocartesian families at ≡ and at →. (universal) follows from last structures (§§1–2), (DESC-maps) follows (§4), and the cartesian sign follows (§5) (S115, S109; read).
@@ -27,6 +29,8 @@ Read in this order. The first five are the present rules and what follows from t
 7. [yoneda-kan-and-quotients.md](yoneda-kan-and-quotients.md): Yoneda in its first form, left Kan extension along any f, and quotients (§§2–3 checked).
 8. [directed-classifier.md](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies, against the present rules (E28; checked).
 9. [equivalences-without-directed-descent.md](equivalences-without-directed-descent.md): full faithfulness and maps of fibrations tested on objects, and which wanted rows still need directed descent (S115, S109; read).
+
+- [objects-from-homs.md](objects-from-homs.md): a sub-object with chosen arrows (Theorem A, and A_k for chosen k-cells) is derived from (img) and descent by the staged construction of the directed classifier; relations, bimodules and 1-categorical spans follow; the realisation of a Segal family is reduced to two lemmas (S125 D; unread).
 
 - [truncated-families-glue.md](truncated-families-glue.md): (DESC-tr) is derived (Theorem 4), and gluing preserves truncation, over every base at ≡ and over the cylinder (S108; unread).
 
@@ -38,7 +42,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [second-variance-from-the-first.md](second-variance-from-the-first.md): the cartesian sign through a classifier for contravariant families. Replaced by `descent-is-effectivity.md` §5 (read).
 - [descent-comparison-form.md](descent-comparison-form.md): descent as (universal) and (effective) at →, with (DESC-maps) proved in §3. Its §1a terms are cited by the sheet (S109; checked).
 - [descent-forms-translation.md](descent-forms-translation.md): the forms with (DESC), (DESC-maps) and with (universal), (effective) translate into each other, so soundness, Theorem R and canonicity carry over (S109; §§1, 3 read).
-- [fib-by-a-cocartesian-arrow.md](fib-by-a-cocartesian-arrow.md): the definition of a family in `outbox/descent.md` compared with Fib(X): the same notion, and a shorter form of both, in which the last entry says that ℓ is cocartesian and maps of fibrations need no base data (unread; contexts checked in Rocq).
+- [fib-by-a-cocartesian-arrow.md](fib-by-a-cocartesian-arrow.md): the definition of a family in `conjectures/answered/descent-by-lifting-2026-12-23.md` compared with Fib(X): the same notion, and a shorter form of both, in which the last entry says that ℓ is cocartesian and maps of fibrations need no base data (read; **on the sheet**, §7; contexts checked in Rocq).
 - [fibrations-by-lifts-sheet-text.md](fibrations-by-lifts-sheet-text.md): every place that used ρ, min, i, a or u of a fibration, with the replacement text; Lemma N.
 - [fib-as-adjunction.md](fib-as-adjunction.md): the counterexamples to the earlier forms of Fib(X), and u from ℓ and c.
 - [descent-from-algebras.md](descent-from-algebras.md): transport and descent from algebras on the lax comma, the older Fib(X) with Inv(α·ρ); (tr-lift), (tr-comp), DJ-* (S108).
@@ -88,17 +92,23 @@ Read in this order. The first five are the present rules and what follows from t
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked, with Lemma N).
 - [sheet-as-one-design.md](sheet-as-one-design.md): the sheet read as one design: three kinds of rule, what is a case of what, and the excuse for each exception
 - [morphisms-by-contraction.md](morphisms-by-contraction.md): (nat) in the form of the coherence rule, so that the type of a morphism needs no program (argued, read)
+- [naturality-independence.md](naturality-independence.md): does (nat) follow from the other rules? Not for unknown terms (a model), yes instance by instance (sketch), and one line of it is enough. §§1, 2 read
 - [one-contraction-rule.md](one-contraction-rule.md): can (coh′) at cells of type ≡, (nat) and (unit) be one rule? Possible, not adopted, because it is path induction and not a coherence rule; with two false closures and examples (§§3 and 4 read)
-- [signature-places.md](signature-places.md): one condition for signatures and (nat): first entries end in a carrier, last entries start from one; no displayed base; the groupoid core without an exception, from descent. Read: [§§2, 3](reviews/signature-places-check-2026-12-23.md); [§1 against every signature in use](reviews/signature-places-uses-check-2026-12-23.md)
+- [signature-places.md](signature-places.md): one condition for signatures and (nat): first entries end in a carrier, last entries start from one; no displayed base; the groupoid core without an exception, from descent. Read: [§§2, 3](reviews/signature-places-check-2026-12-23.md); [§1 against every signature in use](reviews/signature-places-uses-check-2026-12-23.md); [sources that are tensors, and the displayed type in (arrow)](reviews/tensor-sources-and-arrow-display-check-2026-12-23.md)
+- [extension-by-comma.md](extension-by-comma.md): the extended carrier X.N as a lax pullback N ↓ X along any map, with no condition that N → P is a fibration; function objects along exponentiable functors as full images (S126; §§1, 2 read and on the sheet; §3 read, given Theorem 7 of literature-rows-written-out.md)
+- [groupoids-without-directed-descent.md](groupoids-without-directed-descent.md): pushouts of groupoids, ℕ, effective quotients and BAut(F) are groupoids by descent at ≡, without the core; the recount of the wanted results that need descent at →. Read
 - [k-core-by-classifier.md](k-core-by-classifier.md): the (∞,k)-core for k ≥ 2 from Core, (cells), (img) and the classifier of a family, so that no last signature needs the `grpd_k` clause for k ≥ 2 (read); and why the form over a base cannot stand in a last signature (§4.1)
 - [tensor-as-lift.md](tensor-as-lift.md): (tensor) is the disk case of (lift) for several disks, so it need not be a rule of its own (§2 read)
-- [three-researcher-notes-judged.md](three-researcher-notes-judged.md): three researcher notes against the present rules: the table of places for signatures, the free arrow in place of (shape) and (tensor), families as sections with a cocartesian arrow (the descent note is read, the others are being read)
+- [three-researcher-notes-judged.md](three-researcher-notes-judged.md): three researcher notes against the present rules: the table of places for signatures, the free arrow in place of (shape) and (tensor), and a family as a chosen cocartesian arrow over every arrow (all read, all on the sheet)
 - [smaller-premises.md](smaller-premises.md): a researcher's note derives several rules from fewer instances; which of that belongs on the sheet, and which is a tool for proofs (judgment, correctness being checked)
 - [cells-and-ghost-disks.md](cells-and-ghost-disks.md): (cells) does not follow from the other rules, by a model with marked cells (§2.7, read); weaker models; the last clause of (effective) and (universal) follow from each other (S109)
 - [cells-of-structures.md](cells-of-structures.md): the lax square (S113): a model without it, and (lift) and (unit) at arrows into a limit as the repair, now in the spec. Design review: [reviews/cells-of-structures-design-check-2026-12-23.md](reviews/cells-of-structures-design-check-2026-12-23.md)
 - [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
 - [pointwise-kan-extension.md](pointwise-kan-extension.md): the pointwise formula for Kan extensions into an object, for every target: a marked colimit, which is a last structure; and that a family representable at each object is representable (S114, read once, waits on S113).
 - [wanted-results.md](wanted-results.md): **the results we want to prove, each with the rules its proof uses, the proof and its reader; and the same table by rule** (S106).
+- [wanted-results-literature.md](wanted-results-literature.md): **a second list of wanted results, from textbooks, papers and libraries**, written before reading the kernel: 183 rows with sources, and the closest universe-free forms (S125).
+- [wanted-results-literature-compared.md](wanted-results-literature-compared.md): each of those rows against the kernel, and the rows that use something that was given up (S125, unread).
+- [literature-rows-written-out.md](literature-rows-written-out.md): the free ω-equivalence as a first structure with finitely many entries, lax functors out of any category, a category from its sets of arrows, Quillen's Theorems A and B (S125, unread).
 - [rules-from-wanted-results.md](rules-from-wanted-results.md): **the smallest rule set chosen from the wanted results, and every item of the sheet that it does not have**: derivable, unneeded, or needed for a named result (S109; unchecked).
 - [what-could-still-go.md](what-could-still-go.md): an audit of the sheet after the changes of 2026-12-23: (A1) is a case of (shape), the core needs no nested sources, one groupoid datum, and descent as two comparisons (S109; unchecked).
 - [img-is-independent.md](img-is-independent.md): (img) does not follow from the other rules: in the ω-categories where idempotents split all of them hold, and a full image gains the retracts of its objects (S109; unread).
@@ -106,6 +116,8 @@ Read in this order. The first five are the present rules and what follows from t
 - [groupoid-on-the-right.md](groupoid-on-the-right.md): **a groupoid on the right commutes with everything**: D¹ ⊗ U ≃ D¹ × U, and cells into a groupoid are constant in every slot, derived from gluing, (gen), (img) and (C1′), with no test at points (S106; checked).
 - [product-comparison.md](product-comparison.md): **(C1′), that a product is a tensor with its mixed cells inverted, is independent of the other rules**, but the case A × D¹, which natural transformations use, is a theorem; what is lost without the rule (S106, S109; checked).
 - [wanted-rows-second-batch.md](wanted-rows-second-batch.md): **one-object categories BM, coverings, the connected–truncated factorisation, opposite categories as objects**, Freudenthal and πₙ(Sⁿ) ≃ ℤ, derived (S106; checked).
+- [blakers-massey-and-pi4.md](blakers-massey-and-pi4.md): **Blakers–Massey for any stable factorisation, π₄(S³) ≃ ℤ/2, and stabilisation for groupoids,** from descent at ≡ and first structures, without a universe; the rows of S125 that stay unknown (unread).
+- [whitehead-and-cells.md](whitehead-and-cells.md): Whitehead's theorem without truncation is not derivable (ω-categories in the topos of parametrised spectra), and it and (cells) are independent of each other (unread).
 - [ad-hoc-primitives.md](ad-hoc-primitives.md): what is in the kernel because "no finite list can say it", because a list grew, or because another rule had to mention it, with what happens to each (S105).
 - [full-by-image.md](full-by-image.md): full sub-objects as full images of a family of objects, an initial model with one operation of fixed arity, in place of FULL (S105; proposal, unchecked).
 - [ind-without-marks.md](ind-without-marks.md): the induction rule for the cell type t ≡ u, for every form of its type, and which basic rules it needs (S101; argued, checked once).
@@ -251,6 +263,8 @@ Read in this order. The first five are the present rules and what follows from t
 - [tensor-pairs-from-the-square.md](tensor-pairs-from-the-square.md): the lax square gives the homs of a lax arrow object, but not (D¹, D²); every gluing route at j = 2 is circular, and a model ⊠ₙ is conjectured to separate each (D¹, Dⁿ) from the lower cases.
 - [contraction-nat-metatheory.md](contraction-nat-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (nat) in the contraction form, applying once the sheet adopts it.
 - [contraction-unit-metatheory.md](contraction-unit-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (unit), (unit-β) in the contraction form: the space of morphisms is contractible, so no condition on C (S117; argued).
+- [s122-s123-metatheory.md](s122-s123-metatheory.md): soundness, Theorem R and canonicity rows for the changed §6: (arrow) reduced to the closed list (Dʲ, D¹), the one condition on signatures, carriers over an object, Core (argued).
+- [proposition-d-by-induction.md](proposition-d-by-induction.md): Proposition D (use_k in every gap) reduced, by induction on k with Lemmas F and G, to the datum on the left and then to a relative Corollary B, which is open (argued).
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).

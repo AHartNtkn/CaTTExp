@@ -147,7 +147,7 @@ For n = −2 a family with contractible fibres is the base, and there is nothing
 
 ### 5.1a The same over a connected groupoid, without the directed classifier
 
-*2026-12-23, by the author. Argument level. **Checked** (`reviews/freudenthal-without-lax-square-check-2026-12-23.md`: holds; its three points are in the text). Theorem 4 uses `directed-classifier.md`, whose proof needs (tensor) (sheet §8) and descent at →. The uses in §§2, 5.2–5.4 need only the following case, which uses descent at ≡ and no lax square.*
+*2026-12-23, by the author. Argument level. **Checked** (`reviews/freudenthal-without-lax-square-check-2026-12-23.md`: holds; its three points are in the text). Theorem 4 uses `directed-classifier.md`, whose proof needs (tensor) (sheet §11) and descent at →. The uses in §§2, 5.2–5.4 need only the following case, which uses descent at ≡ and no lax square.*
 
 > **Theorem 4a.** Let X be a pointed connected groupoid, n ≥ −1, T := ‖X‖ₙ₊₁ and η : X → T. Pullback along η is an equivalence from families of n-types over T to families of n-types over X, with maps over the base and their cells of type ≡.
 

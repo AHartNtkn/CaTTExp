@@ -261,7 +261,7 @@ Let S := B ⊔_A C be the pseudo pushout of j and k. Let E : Fib(S), with E_B :=
 *Proof.* Fix Z.
 1. *Maps out of E are maps over S.* Maps E → Z are maps E → S × Z over S. S × Z → S is a fibration, as a base change of Z → ⊤. A map E → S × Z over S is in general **not** a map of fibrations.
 2. *(DESC) at → over S.* Fibrations over S ⊗ ⟦D¹⟧ with ends E and S × Z are the arbitrary maps E → S × Z over S, at level 0 and, with the ends fixed, at level 1.
-3. *The cylinder of a pushout is a pushout.* – ⊗ ⟦D¹⟧ has a right adjoint (the closures of `kernel-summary.md` §8), so S ⊗ ⟦D¹⟧ ≅ (B ⊗ ⟦D¹⟧) ⊔_{A ⊗ ⟦D¹⟧} (C ⊗ ⟦D¹⟧).
+3. *The cylinder of a pushout is a pushout.* – ⊗ ⟦D¹⟧ has a right adjoint (the closures of `kernel-summary.md` §6), so S ⊗ ⟦D¹⟧ ≅ (B ⊗ ⟦D¹⟧) ⊔_{A ⊗ ⟦D¹⟧} (C ⊗ ⟦D¹⟧).
 4. *(DESC) at ≡ on the cylinder,* with the ends fixed, then *(DESC) at → on each piece:* maps g_B : E_B → Z and g_C : E_C → Z, and over A, by level 1 at →, a cell σ : g_B|_{E_A} ≅ g_C ∘ e.
 5. So Map(E, Z) ≃ {g_B, g_C, σ} = Map(E_B ⊔_{E_A} E_C, Z), and the equivalence is precomposition with c.
 6. *In the kernel's terms.* At Z := E_B ⊔_{E_A} E_C, step 4 read backwards and step 2 give r : E → Z with r c ≅ 1. Then c r and 1_E have the same data in step 4 at Z := E, so c r ≅ 1 by the uniqueness in step 2. ∎

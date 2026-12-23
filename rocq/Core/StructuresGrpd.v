@@ -1,4 +1,4 @@
-(* Graded carriers of a first or last signature (spec/kernel-summary.md §§4, 9; port
+(* Graded carriers of a first or last signature (spec/kernel-summary.md §§6, 9; port
    items N11, N18 and N19 of notes/port-scope.md).
 
    A first or last signature E may end with data at its carriers: after the entries

@@ -23,7 +23,7 @@ A\ᵐC   :=  ∀(W;  e : A × W → C)
 ```
 So no rule is added for ⊗ or for function objects.
 
-**The assumption about products.** (prod) of sheet §8 says how ⊗ and × are related: *a product is the tensor with its mixed cells inverted*. Let P(A₁, …, Aₙ) be the first object X with a multimap m : (A₁, …, Aₙ ▸ X) that inverts all mixed cells (§8.1, "Pseudo gaps"). Then the canonical map P(A₁, …, Aₙ) → A₁ × … × Aₙ is invertible. It is stated for all n, and two cases carry the content:
+**The assumption about products.** (prod) of sheet §6 says how ⊗ and × are related: *a product is the tensor with its mixed cells inverted*. Let P(A₁, …, Aₙ) be the first object X with a multimap m : (A₁, …, Aₙ ▸ X) that inverts all mixed cells (§8.1, "Pseudo gaps"). Then the canonical map P(A₁, …, Aₙ) → A₁ × … × Aₙ is invertible. It is stated for all n, and two cases carry the content:
 - **(A1)**, n = 0: the unit of the tensor, the first object with a multimap ( ▸ X), is ⊤. *Why it is needed:* an input can then be discarded, and there are projections (A, B ▸ A) and A ⊗ B → A.
 - **(C1′)**, n = 2: a map out of A × B is the same as a multimap (A, B ▸ Z) that inverts the mixed cells. *Why it is needed:* it gives that the arrows of A\ᵐB are natural transformations with invertible naturality squares, given by components, and that functors into a groupoid form a groupoid.
 

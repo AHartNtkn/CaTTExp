@@ -1,6 +1,6 @@
 # Fib(X) with "ℓ is cocartesian": the outbox note on descent compared with the sheet
 
-*2026-12-23, "Decide whether the kernel needs marks". Argument level, by one author. A first reader of §3 found the outline right ("Build one integrated Agda kernel", reviewing PR 3624). The points left implicit are now written out, and have not been read again. The contexts of §3 are checked in Rocq (`rocq/Core/CocartesianForm.v`). It compares `outbox/descent.md` and `outbox/descent-notes.md` (commit e1dbd7a5) with Fib(X) of `spec/kernel-summary.md` §7 and `fibrations-by-lifts.md`. f ; g is f first.*
+*2026-12-23, "Decide whether the kernel needs marks". Argument level, by one author. A first reader of §3 found the outline right ("Build one integrated Agda kernel", reviewing PR 3624). The points left implicit are now written out, and were read again in `reviews/pr-3639-rows-check-2026-12-23.md` §2 (holds). The contexts of §3 are checked in Rocq (`rocq/Core/CocartesianForm.v`). It compares `conjectures/answered/descent-by-lifting-2026-12-23.md` and `conjectures/answered/descent-by-lifting-notes-2026-12-23.md` (commit e1dbd7a5) with Fib(X) of `spec/kernel-summary.md` §7 and `fibrations-by-lifts.md`. f ; g is f first.*
 
 ## 1. Answer
 

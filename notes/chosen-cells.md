@@ -56,17 +56,18 @@ The last two are the ones that are easy to write by accident, since they read as
 
 | Rule | Cells it introduces | A second cell with the same boundary | Verdict |
 |---|---|---|---|
-| (SORT), (OP), (CELL) | variables, with companions d°, r° | | inputs, not choices. A model morphism has a component at each companion |
-| (BREP-form), (BREP-leg), (BREP-intro) | object, legs, maps | | the comparison cells are below |
-| (BREP-β) | β_σ for each σ | β_X substituted at σ | the same term, since the variable model substitutes |
-| (uniq) | u(θ), with π ∘ u(θ) ≡ θ | another cell with the same image | (F). It is (higher) for cells of type ≡, at k = 1 |
-| (higher) | Λ on cells, with its comparison | η; naturality of Λ | (F). η and (C1) are derived, not given |
-| (BREP-cone) at Φ = X_i | cone_h, with one cell for each entry of Δ (C2) | β at the operations of Δ | (D), by initiality: §3.1 |
-| (BREP-cone) at other Φ (derived since 2026-12-23, `signatures-reduced.md` §1) | u and w only | β at G; two choices of w | (D), for the pair: §3.2. The earlier (C2) had a gap here |
-| old (C3), (C4) | composition and unit cells for cones, and the same in every dimension | the cells derived from initiality | **given and derived.** Repaired: §3.1, §3.2 |
+| entries of a signature | variables, with the comparisons d°, r° with the base | | inputs, not choices. A morphism has a component at each |
+| (form), (lift) | the object and its structure; the morphism [σ], with a cell for each entry | another morphism υ → σ (first), σ → υ (last) | (F): Lemma U of `ad-hoc-primitives.md` §2.3 joins any two, at every level |
+| (unit) | [υ] ≡ 1 | the cell that Lemma U gives | (F), by Lemma U one level up |
+| (nat) | nat_c(h) | h_d at an entry d; the pasting at a composite; nat_c(f) and nat_c(h) at f ; h; any other cell natural in h | (F): (nat-β) determines nat_c(h), so each of these is joined to it (the Lemma and "Composites", §2.3 there) |
+| (nat-β) | nat_c(1_σ) ≡ the coherence cell | a loop on nat_c(1_σ) that is given for every c, for example by (nat-β) for a composite | (F) for the cells that are natural in c and σ, by the same lemma one dimension up |
+| (uniq) (derived) | u(θ), with π ∘ u(θ) ≡ θ | another cell with the same image | (F), by the theorem of `brep-without-higher-cells.md` §2 |
+| (shape) | rec ϑ with its cell, and rec(f\|_Θ) ≡ f | another map with the same restriction | (F): the two lines are inverse operations over Γ |
+| (higher) (derived) | Λ on cells, with its comparison | η; naturality of Λ | (F). η and (C1) are derived, not given |
+| the binder ∀Δ.Φ of older notes (derived) | β_σ, cone_h, u and w | | terms now. §§3.1, 3.2 are about the kernel that had them as rules |
 | Legs at labelled entries | an element of Inv(r) for the leg r | another element of Inv(r) | (P) |
-| Ch. 6 (J1), (J2) | uni^w with the comparison transfor E | | (F): BREP at empty Δ |
-| INIT, colimits, free objects, attaching | instances | | as BREP; J1, J2 and LIFT are derived |
+| Ch. 6 (J1), (J2) | uni^w with the comparison transfor E | | (F): uniqueness for limits |
+| INIT, colimits, free objects, attaching | instances | | as (form), (lift); J1, J2 and LIFT are derived |
 
 ### Chapter 6: sub-objects
 
@@ -75,7 +76,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (FULL-form), (FULL-pr) | ι; pr(q) : Π(q ; ι) | another element of Π(q ; ι), for example π at q = w ; ⟨h; π⟩ | (P): each entry of Π is a property |
 | (FULL-uni) | ⟨h; π⟩, ε_h | η, derived | (F) with the next row |
 | (FULL-lift) | ᾱ, E_α | η_f ▹ ι against ε_{ι∘f} | (F): this is E |
-| Core(Y) and its derived rules (CORE-uni), (CORE-cons), (CORE-η), (CORE-tail), (CORE-grpd) | ⟨h⟩, ε_h, ē, η, all derived terms of a limit | another tupling into the limit | (F): the limit's uniqueness (BREP row) joins them |
+| Core(Y) and its derived rules (CORE-uni), (CORE-cons), (CORE-η), (CORE-tail), (CORE-grpd) | ⟨h⟩, ε_h, ē, η, all derived terms of a limit | another tupling into the limit | (F): the limit's uniqueness joins them |
 | T_k(Y), k ≥ 2, and its lifting rule | the factorisation of h through t, a derived term | another factorisation | (F): t is monic (`notes/k-core-theorem.md`), so they are joined |
 
 ### Chapter 9 §9.2: descent
@@ -91,7 +92,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (DESC₀) | glue, gp with its Fib data, R_μ(gp e) ≅ e | two gluings of one e | (F) with the next row. The Fib data are determined by gp, by (H) |
 | (DESC_{k+1}) | v, R_μ v ≅ θ | | (F). An `inv` θ meets the cocartesian condition, so the join of two lifts exists at a partial μ too |
 | (DESC-univ), and the element of CC on the filler of (DESC_{k+1}) | an element of Inv, and of a fibration type | | (P) |
-| (DESC-tr) | glued families and maps, with comparisons | the gluing by (DESC₀) when Y is a colimit | (F), **once stated as a lifting rule.** Wording repaired: §3.4. A lemma since 2026-12-22 (`truncation-descent-derivation.md`) |
+| (DESC-tr) | glued families and maps, with comparisons | the gluing by (DESC₀) when Y is a colimit | (F), **once stated as a lifting rule.** Wording repaired: §3.4. A lemma since 2026-12-22 (`archive/truncation-descent-derivation.md`) |
 | (LOC-fib), derived since 2026-12-23 | Fib data on q_L; marks; that G → L and Loc(f) are maps of Fib | the pushout's universal property | (H) for the data. The rest are properties of maps that the pushout already gives: (P) |
 | (DJ-cocart_L) | the lift structure of π_a : a ↓ C → C | another lift structure on π_a, for example one built from limits | (F): the data of a cocartesian fibration are unique up to contractible choice, as half-adjoint data at every level |
 | (FIB-tr), (tr-mark), (tr-lift) | tr_c with one lax lift λ_c over c; for each distinguished χ and each candidate, a filler T ⇒ T′ with its comparison | a second filler over the same candidate; the cell from ℓ^♮ at a pseudo c; composites of base changes and of transports | (F): (tr-lift) is LIFT, so two fillers over one candidate are joined by LIFT₁. The comparisons (tr-ps), (tr-nat), (tr-comp) and (tr-map) are derived fillers. Fillers through different distinguished χ are compared by the derived (tr-cc). (tr-mark) is a mark: (P). Soundness of (tr-lift) for families is ledger E25 |

@@ -86,7 +86,7 @@ A source may lie in the class `acc`: besides the `lim` objects it allows colimit
 
 A term in a boundary may still mention the colimit or the ⊗ as an intermediate object. That is allowed, since a boundary is any term over the earlier entries. Base parts are treated in the same way: d♭ and β♭ are composed with the legs over the base model.
 
-The two signatures have equivalent models because (higher) and β say that a map out of S is the same as its restriction to the legs. The same holds for model morphisms. ∎
+The two signatures have equivalent models because β and the statement for cells ((higher), or the theorem of `brep-without-higher-cells.md` §2 at μ when (higher) is dropped) say that a map out of S is the same as its restriction to the legs. The same holds for model morphisms. ∎
 
 *Example.* An operation d : X + (X ⊗ X) → X is the pair of entries X → X and (X, X ▸ X). A 1-cell d ; e ⇒ d′ is a pair of cells.
 

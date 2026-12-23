@@ -22,15 +22,16 @@ How to read the second column of §§1–3:
 | inverse data give ≡ (witness `data`, or group (B)) | every equivalence shown by two maps that are inverse, such as encode–decode for Hom_{⟦Γ⟧}(a, b) |
 | limits | homs, commas, pullbacks, h-levels |
 | initial models | ℕ, ℤ, lists, truncations, colimits, free objects |
-| BREP with Δ and Φ both present | none, and none is needed: it is one rule in place of the last two |
-| (uniq) for maps | induction on ℕ and shapes (chapter 9 §9.4) |
-| (higher) for directed cells | that a lax limit classifies lax cones with their directed cells, an aim of chapters 0 and 6. Derivable, unchecked (`brep-without-higher-cells.md`) |
+| last structures with the carrier in a target | streams and other coinductive objects, by the default to the most general version. No result on the list of `wanted-results.md` needs them. They cost no rule: excluding them would be an extra condition |
+| (nat), (nat-β) | uniqueness of maps out of an initial model and into a limit, in every dimension; naturality of opaque definitions (`ad-hoc-primitives.md` §2.3) |
+| (uniq) for maps, derived from (nat) and (unit) | induction on ℕ and shapes (chapter 9 §9.4) |
+| (shape) | that a k-cell between multimaps is a multimap with an input ⟦Dᵏ⟧. With it a lax limit classifies lax cones with their directed cells, an aim of chapters 0 and 6 (`brep-without-higher-cells.md` §2) |
 | sorts over a base | families over a set and their total objects (§9.4), R-U, images. The base model is needed for soundness (`brep-without-higher-cells.md` §5) |
 | nested signatures | rose trees and R-U. Derivable for these (§4 there) |
 | `grpd_k`, `⋆^{≤n}` on a sort | truncations, quotient sets |
 | entries of type ≡ in signatures and cones | ℤ, localisations, pseudo colimits, pullbacks |
 | inversions as sources of a cone entry | the core: ℕ is a groupoid, the objects of Y as a groupoid. Linear entries alone do not give it (`core-and-points-operations.md` §2C) |
-| the linear sources A × W and A ×_K W | function sets; functions between the members of a family |
+| the linear sources A × W and N ×_P W, for a fibration N → P | function sets; functions between the members of a family; equivalences of fibrations and full faithfulness tested on objects; adjoints from universal arrows (`wanted-rows-derivations.md` §§2, 3) |
 | (img) | an object of a full sub-object has the property that defines it (chapter 6 §6.8) |
 | (gen) | (E′), and so (FULL-uni), and (CORE-uni) for a general W (chapter 6 §6.8) |
 | multimaps, planar composites, (SLOT-coh) at invertible cells | ⊗, the closed structure, function sets |
@@ -58,12 +59,16 @@ How to read the second column of §§1–3:
 
 | Rule or clause | Status | Reason |
 |---|---|---|
-| BREP with Δ empty: limits | model | CaTT alone has models without limits |
-| BREP with Φ a sort: initial models | model | the same |
-| BREP at other Φ | **derivable**, checked | `signatures-reduced.md` §1. Its cone cells have left the kernel. The rule itself is kept, since the restriction to pure cases would be an extra condition |
-| (BREP-cone), first line | model | terms of System F (`binder-representability.md` Proposition B.2), for the fragment there |
-| (higher) | **derivable, new**, from (uniq) for maps and one statement about shapes | `brep-without-higher-cells.md` §2. §3.2 is a model of a schema without (uniq), at one limit only |
-| (SORT), bases and base parts | not an assumption | conditions on a signature |
+| (form), (lift) for limits | model | CaTT alone has models without limits |
+| (form), (lift) for initial models | model | the same |
+| (form), (lift) for other last structures | untried | streams are derivable from ℕ and chapter 8 (chapter 9 §9.3, "Semantics") |
+| (unit) | model | an object with a non-trivial idempotent, as in a weakly first structure, has the other clauses (`reviews/sheet-section-6-draft-check-2026-12-23.md` §3) |
+| (nat) | model for uniqueness: a weakly first structure | without it morphisms out of the first structure are not joined |
+| (nat-β) | model | the circle with its rotation has a second reading of (nat) (`ad-hoc-primitives.md` §2.3) |
+| the binder ∀Δ.Φ of older notes | **derived**, checked; no longer a rule | `reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6 |
+| (higher) | **derived**, checked; no longer a rule | from (uniq) for maps and (shape), `brep-without-higher-cells.md` §2. §3.2 is a model of a schema without (uniq), at one limit only |
+| (shape) | not known. Without side inputs and for maps it is the initial model ⟦Θ⟧. For directed cells and side inputs no derivation is known | whether it follows when arrows between multimaps are defined as multimaps with an input ⟦D¹⟧: `brep-without-higher-cells.md` §7, item 4 |
+| the forms of an entry, and the base | not an assumption | conditions on a signature |
 | (PAR), nested signatures | **derivable, new**, for boundaries that use the nested object through its recursor | `signatures-reduced.md` §3.2. Other boundaries: open attempt, this thread |
 | `acc`: colimits and ⊗ | **derivable, new** | they unfold into entries out of `lim` objects (`signatures-reduced.md` §3.1) |
 | `acc`: × | **derivable, new**, but for P × (U ⊗ V) | the same. No use of that case was found (§0) |
@@ -112,5 +117,5 @@ In the order in which I take them, narrowest first.
 
 | Item | First step |
 |---|---|
-| `coh`, given the rest | ask whether the rows of BREP at free objects ⟦Δ⟧ already join two coherences |
+| `coh`, given the rest | ask whether the rules of §9.3 at free objects ⟦Δ⟧ already join two coherences |
 | `data`, given DESC and chapter 8 | a model in ω-categories that are not complete |

@@ -6,6 +6,8 @@ The text of an archived note is not maintained: it describes the design at the t
 
 ## Notes
 
+- [sheet-section-6-first-or-last.md](sheet-section-6-first-or-last.md): Draft of the kernel sheet's section 6 with one rule for the first or the last structure of a signature. The text is in `spec/kernel-summary.md` §6 and chapter 9 §9.3 since 2026-12-23, with the corrections of `reviews/sheet-section-6-draft-check-2026-12-23.md`.
+- [sheet-section-6-draft.md](sheet-section-6-draft.md): The earlier draft of the same section, with the binder ∀Δ.Φ. That form left the kernel on 2026-12-23.
 - [spec-chapter-3-marks-2026-12-23.md](spec-chapter-3-marks-2026-12-23.md): Spec chapter 3 as it stood with the mark judgment. The kernel has the type t ≡ u in its place since 2026-12-23 (S101).
 - [dcoh-non-ord.md](dcoh-non-ord.md): Lax functors into non-`ord` targets of uniform L. In the two-tier kernel every object is `ord`, and spec §9.8's support criterion is exact.
 - [design-ambiguity-map.md](design-ambiguity-map.md): Snapshot of open design questions on 2026-12-14. Replaced by `open-issues.md`.
@@ -242,6 +244,7 @@ What each question asked and what the answer showed is in `conjectures/README.md
 - `conjectures/retired/directed-interchange-every-level-r9.md`: Never sent. Uniform L; replaced by `lax-interchange-construction-or-impossibility`.
 - `conjectures/retired/fibration-presentations-characterization-r5.md`: Never sent. Optimizations no rule needs; Proposition W (`design-decisions.md` §2.5) is enough.
 - `conjectures/retired/full-subobjects-as-lax-limits.md`: Never sent. Proved in house (`full-subobjects.md` §1).
+- `conjectures/retired/full-subobjects-on-points.md`: Never sent. Superseded by the full image Img and the rule (full) (spec ch. 6 §6.8).
 - `conjectures/retired/generic-cell-characterization-of-truncation.md`: Never sent. Q1 and Q2 proved in house (`grpd-locality.md` §9.3′); Q3 changes no rule.
 - `conjectures/retired/gray-catt-relative-coherence.md`: Never sent. Answered by relative-coherence r9 Response 1 (`lax-sc-completeness.md` §3.3).
 - `conjectures/retired/gray-closed-scheduling-r8.md`: Never sent. Replaced by the general prompt answered as `gray-biclosed-coherence`.
@@ -372,3 +375,4 @@ What each question asked and what the answer showed is in `conjectures/README.md
   - `reviews/universe-classifiers-transfer-second-reading-2026-12-22.md`
   - `reviews/universe-free-deloopings-2026-12-22.md`
   - `reviews/whisker-distribution-check-2026-12-22.md`
+- [truncation-descent-derivation.md](truncation-descent-derivation.md): (DESC-tr) in the old kernel, by an explicit tower; replaced by `../wanted-rows-second-batch.md` §5.1.

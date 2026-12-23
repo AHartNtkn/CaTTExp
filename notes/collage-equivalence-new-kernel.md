@@ -65,11 +65,13 @@ E1–E3 and E5 are applied above. **E4, the H ⊗ I step of conservativity over 
 - (ii) Universality over a coproduct of groupoids (`universality-new-kernel.md` §1 at index dimension 0). A map into a groupoid G is a fibration with α = 1, because [I, G] ≃ G, so it applies to every map into G.
 - (iii) (img): for a monic g : G → Core(L), Inv(G → Core(Img(g))).
 - (iv) The universal property of I: a map I → X over a given pair of ends is an arrow of X between them, uniquely up to ≡.
+- (vi) Lemma E⁺ (`invertible-cells-by-coherence.md` §4), through (eqv): a cell of type ≡ is determined by its arrow, so ≡-cells form a sub-object of arrows. Step 1 uses it for "K_{jj} is a sub-object of Hom_I(j, j)".
+- (vii) ∅ is strict, from (C1′): X → ∅ makes X a retract of X × ∅ ≃ ∅. Step 1 uses it for K_{01} ≃ ∅.
 - (v) A fully faithful map is monic: an ≡ between images lifts to an arrow between the sources, which is invertible because fully faithful maps reflect invertibility; in the kernel an invertible cell is an ≡.
 
 Let g = [d₀, d₁] : ⊤ ⊔ ⊤ → I be the two ends.
 
-**Step 1: g is monic.** Its kernel pair is K := (⊤ ⊔ ⊤) ×_I (⊤ ⊔ ⊤), the pseudo pullback. Its points over (i, j) are the invertible arrows i → j of I.
+**Step 1: g is monic.** (This is also Lemma 4 of `groupoid-on-the-right.md` §6, checked in `reviews/ends-of-i-monic-check-2026-12-23.md`.) Its kernel pair is K := (⊤ ⊔ ⊤) ×_I (⊤ ⊔ ⊤), the pseudo pullback. Its points over (i, j) are the invertible arrows i → j of I.
 - K → (⊤ ⊔ ⊤)² lands in a groupoid, so by (ii) K ≃ ⊔_{i,j} K_{ij}, with K_{ij} := ⊤ ×_{d_i, I, d_j} ⊤ = (Hom_I(i, j))_inv.
 - K_{jj} is a sub-object of Hom_I(j, j) ≃ ⊤ that contains the identity, so K_{jj} ≃ ⊤.
 - K_{01} has a map to Hom_I(1, 0) ≃ ∅, sending an invertible arrow to its inverse, so K_{01} ≃ ∅. Likewise K_{10} ⊂ Hom_I(1, 0) ≃ ∅.
@@ -81,4 +83,4 @@ Let g = [d₀, d₁] : ⊤ ⊔ ⊤ → I be the two ends.
 
 **Step 3.** By (iii), ⊤ ⊔ ⊤ ≃ Core(Img(g)) ≃ Core(I). ∎
 
-**What it rests on.** Theorem 2 (encode–decode for the glued object I), universality over ⊤ ⊔ ⊤ and over (⊤ ⊔ ⊤)², (img), and the universal property of I. No meet argument, no test at points, no (gen).
+**What it rests on.** Theorem 2 (encode–decode for the glued object I), universality over ⊤ ⊔ ⊤ and over (⊤ ⊔ ⊤)², (img), the universal property of I, Lemma E⁺ through (eqv), and (C1′) for the strictness of ∅. **Checked:** `reviews/ends-of-i-monic-check-2026-12-23.md` (E1, E2 are (vi), (vii)). No meet argument, no test at points, no (gen).

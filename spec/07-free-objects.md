@@ -1,6 +1,6 @@
 # Chapter 7. Free objects
 
-A free object makes a context into an object: ⟦Γ⟧ is the free ω-category on the computad Γ, and maps ⟦Γ⟧ → C are the same as Γ-shaped diagrams in C. The universal property is an equivalence stated as filler rules, one per dimension, with no definitional β or η. ⟦Γ⟧ is not a primitive: it is the initial model μ(Δ_Γ), BREP at Φ = X (chapter 9, §9.3), and the rules of §7.2 are its derived forms.
+A free object makes a context into an object: ⟦Γ⟧ is the free ω-category on the computad Γ, and maps ⟦Γ⟧ → C are the same as Γ-shaped diagrams in C. The universal property is an equivalence stated as filler rules, one per dimension, with no definitional β or η. ⟦Γ⟧ is not a primitive: it is the initial model μ(Δ_Γ) (chapter 9, §9.3), and the rules of §7.2 are its derived forms.
 
 **Notation.** Free objects are ordinary objects. Chapter 8's shapes ⟦Θ⟧ are these same free objects (one sort, §7.5).
 
@@ -24,7 +24,7 @@ The invertible cells have type ≡. The third form says that R reflects invertib
 
 This is the coinductive definition of equivalence written as filler rules, the same pattern as `uni` (chapter 6). No side conditions beyond well-typedness, and no equations. A former may state the schema for the θ it admits, instead of for all θ.
 
-**Rows.** BREP is the instance of this schema; FULL and (G-abs), the former other rows, were removed (ledger E32). For BREP, R sends f to π ∘ f, every θ is admitted, and the lifts are Λ, u and Λ on cells with their comparisons (chapter 9, §9.3). The lift of an invertible θ is invertible, by (LIFT≡) (chapter 3, §3.3). (`notes/one-lifting-rule.md`.)
+**Rows.** Limits are the instance of this schema; FULL and (G-abs), the former other rows, were removed (ledger E32). For a limit, R sends f to π ∘ f, every θ is admitted, and the lifts are Λ, u and Λ on cells with their comparisons (chapter 9, §9.3). The lift of an invertible θ is invertible, by (LIFT≡) (chapter 3, §3.3). (`notes/one-lifting-rule.md`.)
 
 **Source.** `notes/free-objects.md` §1.3.
 
@@ -49,7 +49,7 @@ At dimension 0:
 ```
 At dimension 1: given F, G : ⟦Γ⟧ → C and a lax transformation of diagrams θ between their restrictions, a transformation ⟨θ⟩ : F → G with an invertible cell relating its restriction to θ. Higher dimensions follow the pattern, with Diag(Γ, C)'s higher cells shaped by the cylinders Γ ⊗ Dᵏ of chapter 5.
 
-**Reading (`notes/design-decisions.md` §7; ledger S23).** ⟦Γ⟧ is the initial model μ(Δ_Γ) = ∀Δ_Γ.X of chapter 9, §9.3, where Δ_Γ is X with Γ placed in 𝒦(⊤, X): an object variable of Γ becomes an element ⊤ → X, a cell variable a cell between composites with target X. Δ_Γ is positive. (FREE) is INIT-form, (GEN) is the generic model, LIFT₀ is INIT-J1 with J2, and LIFT_n is INIT's level n through the cotensor [⟦Dⁿ⟧, C]: a Δ_Γ-model in that cotensor is an n-cell of Diag(Γ, C), shaped by the cylinder Γ ⊗ Dⁿ (`notes/unified-engine.md` Corollary U4.2 and Lemma U4.5, argument level). The rules of this section are the derived forms a user writes. This chapter comes before chapter 9 for exposition only. Agda: `Binder/FreeAsInit` (free objects as INIT terms), and INIT's formers as BREP terms, `Binder/BrepInit`.
+**Reading (`notes/design-decisions.md` §7; ledger S23).** ⟦Γ⟧ is the initial model μ(Δ_Γ) of chapter 9, §9.3, where Δ_Γ is X with Γ placed in 𝒦(⊤, X): an object variable of Γ becomes an element ⊤ → X, a cell variable a cell between composites with target X. Δ_Γ is a first signature. (FREE) is INIT-form, (GEN) is the generic model, LIFT₀ is INIT-J1 with J2, and LIFT_n is INIT's level n through the cotensor [⟦Dⁿ⟧, C]: a Δ_Γ-model in that cotensor is an n-cell of Diag(Γ, C), shaped by the cylinder Γ ⊗ Dⁿ (`notes/unified-engine.md` Corollary U4.2 and Lemma U4.5, argument level). The rules of this section are the derived forms a user writes. This chapter comes before chapter 9 for exposition only. Agda: `Binder/FreeAsInit` (free objects as INIT terms), and INIT's formers as terms of the earlier binder, `Binder/BrepInit`.
 
 **Side condition and decision procedure.** Γ ⊢ (decidable, chapter 1). No free-variable condition: the rule asserts nothing about Γ, it names its free object.
 

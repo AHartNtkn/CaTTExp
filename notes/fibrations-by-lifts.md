@@ -62,6 +62,24 @@ This is the Yoneda argument at the one instance W := T E, t := 1, where j says t
 ```
 A cell into f*E is a cell into E, a cell into Y, and a cell of type ≡ between their images in X. For ℓ_f the last one is c. For j: a point of Q_f over (t, (e″, y″)) is a, a_Y : y → y″, k_Y : y′ → y″ and a_Y ≡ g ; k_Y. Contract a_Y. What is left is k_Y, a, and a ▹ p ≡ |i| ; (g ▹ f) ; (k_Y ▹ f) up to the given cells. This is a point of Q with k := k_Y ▹ f. In the same way a point of L_f is a point v of L with v ▹ p ≡ k_Y ▹ f. So P_f is P pulled back along k_Y ↦ k_Y ▹ f, and it is invertible. f*E → E is a map of fibrations.
 
+**An invertible cell has the lift 1, and the library fibrations.** Let φ : g ; p → f with g : T → E, and let (φ̄, h) be in Inv(φ), that is φ̄ : g ; p ≡ f and h : |φ̄| ≡ φ. Then φ has the lift
+```
+triv(φ̄, h) :=   α := g,   o := φ̄,   ℓ := |refl_g|,
+                c := the coherence  (|refl_g| ▹ p) ; |φ̄| ≡ |φ̄|,  then h,
+                j := (eqv) at P with the inverse R on both sides
+R : Q → L       R := [π_t, π_e, π_a]        (π_a : π_t ; g → π_e is literally an entry of L at α := g)
+```
+*The two cells of j.* Contract h, and then f along φ̄, so that φ is |refl_{g ; p}|.
+- P ; R ≡ 1 on L. Its component at v is (t ◃ |refl_g|) ; v ≡ v, a coherence. The other components are lift cells.
+- R ; P ≡ 1 on Q. Its component at a is (t ◃ |refl_g|) ; a ≡ a. Its component at k is e₁ ; (a ▹ p) ≡ k, where e₁ := |t ◃ o|⁻¹ is now a composite of identities: this is the coherence e₁ ; (a ▹ p) ≡ a ▹ p, then r, then the coherence (t ◃ φ) ; k ≡ k. The component at r is an equation between two ≡-cells that both come from r. It is an instance of a statement about a generic r̂ : x ≡ y between cells x, y : u → v of a hom: moving r̂ along the unit coherences at x and at y and back gives r̂. Contract r̂. What is left is a coherence at x.
+
+So j is a fixed term, and every type in it is displayed. The two composites are compared with 1 by (unit) and the naturality of the last structures L and Q. *Two instances, at φ := uni:*
+- **Every map p : E → G to a groupoid is a fibration.** The `grpd_1` datum of G says that the universal arrow of G is |ev̄| up to a cell, so its restriction along T E → [⟦D¹⟧, G] gives (φ̄, h) for uni. The transport is α = pr, the lift is an identity, and o is ev̄. D → ℕ, with ℕ a groupoid, is of this kind.
+- **Every A → ⊤ is a fibration.** Any two maps into ⊤ are joined by a cell of type ≡, and any two parallel cells between them are joined as well, by (unit) and (nat) for the empty signature. This gives (φ̄, h).
+
+These two are the data that the sources A × X and N ×_P X of the sheet need (`decidability-new-kernel.md`, P11). For N ×_P X with N → P any map to a groupoid, it is the first one. In the cartesian variance the same data work, with ℓ : α → pr the identity.
+*Converse.* If ℓ is invertible, then so is φ, since c says that φ is (ℓ ▹ p) ; |o|. So the lift of φ is an identity exactly when φ is invertible.
+
 **Composites: no square.** For p : E → Y and q : Y → X, put ℓ^q := ℓ^q at (e ; p, f), and α_{pq}(e, f) := α_p(e, ℓ^q), ℓ_{pq} := ℓ^p at (e, ℓ^q). An arrow out of α_p(e, ℓ^q) is an a out of e with a factorisation a ▹ p ≡ ℓ^q ; m. By j for q, m is a pair (a ▹ p, k) with a ▹ p ▹ q ≡ f ; k. The first component is contracted. So j_{pq} is j_p followed by j_q.
 
 **The free fibration T Y, for q : Y → X: one square.** p := cod : T Y → X. A point of T(T Y) is ((y, f : y ; q → x), g : x → x′). α is (y, f ; g), a point of T Y given by the lift with r := (pr ◃ uni) ; uni. ℓ is a cell into T Y, whose components are 1 : y → y and g : x → x′. The clause of T Y at its directed entry asks for one more part:
@@ -99,7 +117,8 @@ So (u, v, j₀) and (ℓ, c) are the same data, once a square is the same as its
 |---|---|
 | A reading of §§1–5 | done, `reviews/fibrations-by-lifts-check-2026-12-23.md` |
 | The sheet §7, after the reading | "Make the kernel uniform in CaTT style" |
-| Rocq: the tests are done for bicategories. Next, Fib(X) as a context | this thread |
+| Rocq: the tests in bicategories and the contexts of Fib(X) and of a map of fibrations are done (`rocq/Design/FibrationTests.v`, `rocq/Core/FibData.v`). Next, the lift of an invertible cell, once `Structures.v` has the entry r of Q | this thread |
+| A reading of "An invertible cell has the lift 1" (§4) | requested from the coordinator |
 | Descent proofs read with ℓ and j | "Settle the kernel mark judgment" |
 | S₁: the case k = 1 of (lift) and (unit) at cells, for the cone T Y | done, `fibrations-from-cells.md` Proposition 1 |
 | Soundness in Cat_ω | "Prove the whole kernel sound" |

@@ -80,7 +80,9 @@ In the same way F : Fam(A) is a term that ranges over functors A → Cat_ω. Our
 | Reversal as an operation on objects | yes | yes | yes | larger: six clauses in place of a sign |
 | Truncations and k-cores as rows | yes | no | yes | larger: ours are instances |
 
-### 3.1 Full faithfulness tested on objects, without directed gluing [new, unread]
+### 3.1 Full faithfulness tested on objects, without directed gluing [read]
+
+*Read (`reviews/full-faithfulness-on-objects-check-2026-12-23.md`): it holds. The argument for step 2 is written out there.*
 
 The answer derives W5 by applying detection to homs over pairs of *objects*. The same argument works for us.
 

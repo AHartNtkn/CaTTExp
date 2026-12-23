@@ -37,6 +37,8 @@ SC_𝕋(Γ, t →_A u)   :⟺   (coherence)  ⟦t⟧_𝕋 = ⟦u⟧_𝕋  and  V
                                        in the Steiner basis of F_𝕋(Γ)        (𝕋 = 𝔉 for L, ν for P)
 ```
 
+**Over a planar tree** (chapter 8, §8.1) the same two clauses are read through the tree's input word: the operation clause asks for the total cell τ_T of the Gray tensor Θ₁ ⊗ … ⊗ Θ_m of the vertices' shapes, in the order of the word, and the coherence clause for equal values with every variable used. When every vertex has one input the tree is ΣΘ₁ ∨ … ∨ ΣΘₙ and this is the clause above, literally.
+
 Var is Finster–Mimram's syntactic set of variables used by a term and its type (chapter 1, §1.4). On derivable terms over a pasting context it is the set of variables in the closed support of ⟦t⟧, and it is a pasting sub-context (`notes/lax-sc-completeness.md` Lemma 4.2). The coherence is in the **coherence case** if the coherence clause holds, and in the **operation case** otherwise. By Lemma 2.2.1 the operation case is c = τ_Γ, the total cell.
 
 For 𝕋 = ν the image equality is automatic: two parallel terms that use every variable both have full support in ν(λΓ), so they are equal by support-determines-cells. So the ν row is exactly plain CaTT's variable check. For 𝔉 the image equality is a real condition, and it is what keeps interchange across objects directed: "β first" and "α first" use the same variables but have different images (example (a)).

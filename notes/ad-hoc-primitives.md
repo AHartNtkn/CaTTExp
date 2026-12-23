@@ -20,10 +20,10 @@
 | the list Q(b) and the fibration motive in (ind) | S | "This clause is primitive. It says that the five fibration types are properties" (spec §3.2) | removed | none once a fibration is a context |
 | the five witnesses `coh`, `data`, `lift`, `cmp`, `const` | L | one for each old source of marks | removed: cells have type ≡ from the start | `invertible-cells-by-coherence.md` §5. This thread |
 | refl, (ind), comp, path, path° | – | an eliminator from type theory, not a CaTT rule | removed: derived from the coherence rule | the same, §4 |
-| label `inv` on a (CELL) of a signature | N | "It cannot go: … no finite list of plain entries says that a cell is invertible" (`signatures-reduced.md` §2) | an entry r : u ≡ v | `uniform-kernel-from-literature.md` §2.1, with the condition of `invertible-cells-by-coherence.md` §4. "Rewrite the kernel summary sheet" |
-| labels `ps`, `mix`, and `inv` on operations; their table of conditions | L | each came with a use | derived from the row above | the same |
+| label `inv` on a (CELL) of a signature (**out of the spec** 2026-12-23) | N | "It cannot go: … no finite list of plain entries says that a cell is invertible" (`signatures-reduced.md` §2) | an entry r : u ≡ v | `uniform-kernel-from-literature.md` §2.1, with the condition of `invertible-cells-by-coherence.md` §4. "Rewrite the kernel summary sheet" |
+| labels `ps`, `mix`, and `inv` on operations; their table of conditions (**out of the spec** 2026-12-23) | L | each came with a use | derived from the row above | the same |
 | label `inv` in planar contexts | L | "an exception for \|c\|" | an entry c : x ≡ y | this thread |
-| labels μ on an index | S | they say which entries of a cone are invertible | the cone is given as a context, with entries of type ≡ | "Rewrite the kernel summary sheet" |
+| labels μ on an index (**out of the spec** 2026-12-23) | S | they say which entries of a cone are invertible | the cone is given as a context, with entries of type ≡ | "Rewrite the kernel summary sheet" |
 | label `mix(A\|Φ)` in A\ᵐC | S | the square has the apex inside a cotensor, so it is not a cone entry | removed with (C1′), see §2 | this thread |
 | `linv_p` on a sort, p ≥ 2 (**out of the spec** 2026-12-23) | – | none given | **no wanted result found** (`why-primitive.md` §0). Removed with V_d(F) | none |
 | V_d(F) among the `lim` objects, label `linv_p` on a sort (**out of the spec** 2026-12-23) | S | V_d is allowed only for `linv_p` on sorts (`why-primitive.md` §2) | removed from signatures | which uses of `linv_p` on a carrier remain (T-init, F_k)? This thread |
@@ -32,7 +32,7 @@
 | (DESC_{k+1}), k ≥ 1, at directed θ | – | completes the equivalence | **no wanted result found**. At θ of type ≡ it stays | none. Its owner confirms that no use is known, and that it follows from k = 0 [argued]: a k-cell E → E′ over S is a map from E into the fibrewise lax cotensor of E′ by ⟦Dᵏ⟧, which is a fibration (Gepner–Heine 2608.02592, Cor. 2.3.24) and is stable under restriction |
 | (higher) for BREP | S | states the universal property at each dimension | derived from uniqueness for maps and one statement about shapes, unchecked | `brep-without-higher-cells.md` §7. "Rewrite the kernel summary sheet" |
 | base parts of entries (d♭, d°, β♭, r°) | – | they give the value of an entry in a fixed model | **stay**, in a shorter form. Without them a target over Γ is unsound: (X, a : ⊤ → X, p : X → Z) has no initial model | `brep-without-higher-cells.md` §5 |
-| filler tables of limits | S | the leg over a composite needs a filler, because the cone is computed from Θ | not needed if the cone is given as a context | tables for descent data stay open. The same thread |
+| filler tables of limits (**out of the spec** 2026-12-23) | S | the leg over a composite needs a filler, because the cone is computed from Θ | not needed if the cone is given as a context | tables for descent data stay open. The same thread |
 | (G-abs) | S | its only use left is (T-hom-pt) | one operation of fixed arity, or nothing | is (wh) derivable? "Check the strict inner interchange proof". *Answer: nothing. Statements are made over the core, with (gen)* |
 | (CONN) | L | two particular maps added to `const` on 2026-12-22 | removed. No proof that survives uses it (`core-and-points-operations.md` §3), and no wanted result was found (`wanted-results.md`) | none |
 | the closed list of operation symbols in §5 | L | it lists what §7 needs | after the removals only the operations of descent are left | – |
@@ -76,11 +76,9 @@ If a use turns up, the statement to derive is the case p = q = 1: into an (∞,1
 
 *2026-12-23, argument level, unchecked.*
 
-**1. The binder of BREP goes (its §4.1). Agreed.** The rules are: limits, with Λ, β and uniqueness, and initial models, with η, rec and uniqueness. No premise is over a variable model.
-- *The step in doubt: does a derived rule need β at an open term?* I searched the spec and the notes that prove derived rules for (BREP-β) and Λ over a signature. Every use found builds an operation or a datum of μΔ (`binder-representability.md` Prop. B.1, `generic-model-labels.md`, `grpd-datum.md` §§(iii), (v)), or is about the binder itself (`chosen-cells.md`, `signatures-reduced.md` §1). η gives the first kind directly, and the second kind goes with the rule. This was a search for the names of the rules, so a use under another name could be missed. "Rewrite the kernel summary sheet" found one: the type of a model morphism needs the terms s inside a signature to be natural in the model (`sheet-section-6-two-forms.md`).
-- *That use does not need the binder.* It is enough that s passes only through `lim` expressions, objects over Γ included. Then its naturality is built by recursion on s, from the cells of the model morphism and the uniqueness of limits and of initial models. Sources and targets already have this condition, so it is one condition for everything that a signature contains. All signatures in use meet it, Img(g) included. A term that passes through X\X is excluded. There a model morphism does not act, and the binder's rule rests on parametricity.
-- *Uniqueness in every dimension* needs no rule for cells. It follows from rec and uniqueness at all models, applied to the models of loops (Prop. B.1, step 5). For limits it is `brep-without-higher-cells.md` §2.
-- *It also removes a cost.* That (BREP-β) holds for every open term is Theorem R, the hardest part of the soundness proof. Without the binder the soundness of the rules does not need it.
+**1. The binder of BREP (its §4.1).** *Revised 2026-12-23.* I had agreed to drop it, with two reasons that do not count: that its β is hard to prove sound, and that no listed result uses it at an open term. The first is a reason for having a rule. The question is taken up again in §2.3. What the search found stays useful:
+- In the present spec, β at an open term is used to build the operations and data of μΔ, and to type a model morphism: the terms s inside a signature have to be natural in the model (`sheet-section-6-first-or-last.md`). With (nat) of §2.3 that cell is given for every s, and a signature needs no condition on the terms inside it.
+- Uniqueness in every dimension needs no rule for cells (Prop. B.1, step 5 of `binder-representability.md`; `brep-without-higher-cells.md` §2 for limits).
 
 **2. One coherence rule (its §4.2). Agreed that it is one rule. The pattern may not be restricted to a plain pasting context.**
 - (coh) is the case Δ = Θ of (coh′), with nothing contracted, so one rule should be displayed.
@@ -93,9 +91,98 @@ If a use turns up, the statement to derive is the case p = q = 1: into an (∞,1
 
 > A **pasting context** is a linear tree of multimaps, with a pasting diagram of cells at each vertex that has no input to its right. SC is decided in the free structure on it.
 
-When every multimap has one input this is a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, which is a pasting context of CaTT. So the condition "nothing to the right" is part of one definition, and the argument of §4.3 there is a proof that the general case is sound. To check: that the two devices, 𝔉 and the free planar multicategory with cells, are one definition.
+When every multimap has one input this is a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, which is a pasting context of CaTT. So the condition "nothing to the right" is part of one definition, and the argument of §4.3 there is a proof that the general case is sound. *Checked* (`reviews/one-pasting-context-check-2026-12-23.md`): items 3 and 4 hold. The two devices are one if the planar one is stated hom by hom, as a Gray tensor of the diagrams at the vertices, grafted along the tree. The list former ⟪–⟫ stays a head.
 
-*The exception for inner gaps* may go too. The identity of a in an inner gap is a, with ⟦D¹⟧ → ⊤ put in at that gap and the unit removed there by (A1). |c| in that gap is then induction. To check, with 4: "Settle chapter 8's multimap judgment".
+*The exception for inner gaps.* One more shape is accepted: the cells of a single multimap, all in one gap g. I had proposed to derive it. The check finds that this costs something: 1_a holds only up to ≡, and |c| in an inner gap is no longer a coherence, so it cannot stand inside a pattern. So the shape stays.
+
+*One definition for all cases:* `one-pasting-rule.md` §1. A context is a planar tree, a vertex may have its cells in any one gap, and the word of inputs decides whether the whole is a cell and in which gap. "Nothing to the right" and the inner-gap shape are both cases, and (eqv) can be stated in every gap. This is the form to use.
+
+*The unit.* That note offers to replace (A1) by a unit case of the coherence rule: an input ⊤ counts as no input, and the empty context pastes to a point of ⊤. I would keep (A1) as an operation. Both are sound and assume the same thing. But the unit case puts a limit into the condition of the coherence rule, and needs an exception, that ⊤ is not the target of an entry. As an operation, (A1) is length 0 of "a product is the tensor with its mixed cells inverted", next to (C1′) at length 2 (§2.3, end). What the unit case would add is that the laws of weakening are coherences and may stand inside a pattern. If a derivation needs that, the choice should be made again.
+
+### 2.3 Are initial objects not limits?
+
+*2026-12-23. Anthony's question, about dropping the binder ∀Δ.X. Second version. The first counted "parametricity is hard to prove" against the binder. Anthony: "hard to prove is why it's worth building it in in the first place." Only something false counts against a rule. Argument level, unchecked, except where a source is named.*
+
+**They are.** The initial object of a category is the limit of its identity functor, so an initial model is the limit over all models. A cone over all models is a leg for each model, a cell for each morphism, and so on in every dimension. The binder asks for the legs, as one term c over a variable model, and gives the rest: every open term is natural in the model.
+
+**Is anything false with it?** Nothing is known to be. In Cat_ω it is Theorem R (`theorem-r-proof.md`, argued). For the operations of the new kernel it follows from the same argument, taken pointwise in diagrams (`canonicity-new-kernel-assembled.md`, row "BREP-β at open terms"). I looked for a counterexample among the new formers. Terms that branch on a variable object would give one, and without universes there are none.
+
+#### The rule: the first or last structure, and naturality
+
+From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signature with carrier X. A structure is an instance of Σ, and a morphism h : σ → τ has a cell σ_d ; T(h) ≡ S(h) ; τ_d for each entry.
+```
+(form)     U : ⋆,   υ : Σ[U]
+(lift)     σ : Σ[A]                       ⟹   [σ] : υ → σ  (first)    [σ] : σ → υ  (last)
+(unit)     [υ] ≡ 1
+(nat)      Γ, Σ ⊢ c : S ▸ T,  h : σ → τ   ⟹   nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ],    and one level up for cells
+(nat-β)    nat_c(1_σ)  ≡  the coherence cell  c[σ] ; T(1) ≡ S(1) ; c[σ],                 σ any structure, and one level up for cells
+```
+- *Linear* sources in X are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint.
+- *First:* targets are `lim`. This is the initial model. *Last:* sources are linear. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
+- Uniqueness follows from (nat) at c := [X] and (unit).
+- The premise of (nat) is over exactly Γ, Σ. A further variable whose type mentions X, such as p : ⊤ → X or f : X → A, is not allowed: the statement could not be formed, or would be false.
+- (nat) does not depend on the direction. It speaks about any signature whose entries are covariant in X.
+
+**Why (nat-β) is needed, at every structure.** Without it canonicity fails, and not only its proof. An earlier version of this section asked for it only at h = [υ]. That is too weak ("Find what was smuggled into the kernel", `rules-from-wanted-results.md` §6.2):
+- Take Σ := (X, E : 1_X ≡ 1_X). Its first structure is ∅, so a clause at [υ] says nothing about terms with a source S(X).
+- There is a second reading of (nat): nat_c(h) moved along S(E_τ) ; c[τ]. All other clauses hold.
+- For the circle with its rotation, the cell for c = 1_X and h = 1 is then the loop of the circle at the base point, where the first reading gives the trivial one. No rule says which it is.
+- The clause at every 1_σ excludes the second reading. The version at [υ] follows from it, by moving along [υ] ≡ 1.
+
+This is the same defect that (coh-β) repairs for the coherence rule, and the repair is the same: say what the new cell is at an identity. The binder needs such a clause too. It is (C3) of `binder-representability.md` §2, that the cone cell along an identity is the identity.
+
+> **Lemma [argued, unchecked].** (nat-β) determines nat_c(h) for every signature Σ, every S and T, and every h.
+
+*Proof.* Two candidates for nat_c(h) differ by a loop δ(h) at S(h) ; c[τ], a map S(A) → T(B), for h : (A, σ) → (B, τ).
+1. Put A and σ into the context. Over it, let Σ_σ be the signature with carrier B and entries τ : Σ[B], h : A → B, and the cells h_d. Then δ is a cell over Σ_σ. Its source S(A) is over the context, and its target is T(B).
+2. (A, σ, 1_σ) is a structure of Σ_σ, and h is a morphism from it to (B, τ, h). At the entry h this is 1 ; h ≡ h. At an entry h_d it is that 1_σ composed with h is h, which is a coherence.
+3. (nat) one level up, for δ along this morphism, says that δ(h) is δ(1_σ) ; T(h), up to the squares of its ends. By (nat-β) δ(1_σ) is trivial. A trivial loop moved along cells is trivial. ∎
+
+- This is the Yoneda argument: a morphism out of σ is reached from 1_σ. No first or last structure is used, so there is no condition on S and T beyond that maps act on them. It includes the source |X| and the target ⊤ ⊔ X, which the proof in `rules-from-wanted-results.md` leaves out.
+- It uses (nat) for Σ_σ, which has the entry h : A → X and cells between maps S(A) → T(X). So (nat) must be stated for every covariant signature, and not only for those that have a first or last structure.
+- For a cell c the argument is the same one level up, with (nat-β) for cells.
+- In particular nat at an entry d of Σ is h_d.
+
+#### What naturality gives a user
+
+1. *Two programs that agree in every model.* Σ := (X, z : ⊤ → X, s : A × X → X), with U = List A and [σ] the fold from the right. Let c : List A → X be the fold from the left, written with an accumulator. It is a recursion into X\X, applied to z. At υ it is a map List A → List A, namely reverse. (nat) at [σ] says c[σ] ≡ reverse ; [σ]: *in every model, folding from the left is reversing and then folding from the right.* It was enough to compute c once, on lists. c passes through X\X, where a morphism of models does not act, so the cell is not built by recursion on c.
+2. *Opaque definitions.* A library exports o, a map W → X for every model X of Σ, and hides its body. A user can still conclude o[σ] ; h ≡ o[τ]. Without (nat) this cannot be proved at all from the arity and type of o, so the library would have to export the cell, for each o, in every dimension.
+3. *Maps given on generalised elements.* Σ := (W, a : W → A), last structure W = A. Let c : W → B be a term over a variable W and a. (nat) at [σ] = a says c ≡ a ; c[υ]. So an operation that turns each generalised element of A into one of B **is** a map A → B, and the user need not check naturality. This is the Yoneda lemma as one uses it on paper. The binder does not visibly give it: W stands on the wrong side there.
+
+#### Coinductive objects
+
+Wanted, by the default to the most general version. The same rule gives them, as last structures with X in a target.
+- *Streams:* hd : X → A, tl : X → X. A structure (C, h, t) gives [σ] : C → Str A with [σ] ; hd ≡ h and [σ] ; tl ≡ t ; [σ]. For C = ℕ, h = 1 and t = suc this is n ↦ (n, n + 1, …). Uniqueness is coinduction: interleaving the even and the odd part of a stream gives the stream back, because both maps are morphisms from one structure.
+- *Trees whose branching depends on the label:* a : X → A and b : X ×_A E → X, for E → A over a groupoid A. For A = {leaf, node} with fibres ∅ and 2 these are the finite and infinite binary trees. They are not derivable now without a rule for coproducts (`coinductive.md` §4).
+
+*Soundness.* I tried to break the argument of §6.3 there at entries that are cells, and did not. A cell r between terms S(X) → T(X) is a map S(X) ⊗ ⟦Dᵏ⟧ → T(X) with given ends. Its source is linear, so on a colimit of structures it is given by its values on the pieces, and the ends agree since the terms are natural. No limit of the targets is used. Conditions of this kind on accessible functors give accessible categories. So structures form a presentable category, and it has a last object.
+
+*No conflict with "no infinite towers".* An object of cells that are invertible by an infinite tower of data can now be formed. But no rule gives a cell of type ≡ from an element of it, since (eqv) asks for l and r of type ≡.
+
+#### Comparison
+
+| | (a) binder | (b) two rules | (c) first or last, no naturality | (c) with (nat) |
+|---|---|---|---|---|
+| Known to be false | nothing | nothing | nothing | nothing, with (nat-β) |
+| Limits and initial models in one rule | yes | no | yes | yes |
+| Every open term natural in models | yes | no | no | yes |
+| Operations on generalised elements are maps | not visibly | no | no | yes |
+| Coinductive objects | no | no | yes | yes |
+| Condition on terms inside a signature | none | yes | yes | none on terms, only on the types of entries |
+| Clauses | form, leg, cone, intro, β, uniqueness | universal structure, existence, uniqueness, each twice | form, lift, uniqueness | form, lift, unit, nat, nat-β |
+
+**Recommendation: (c) with (nat).** It contains the binder: ∀Δ.Φ is the limit Φ[U], and Λ c is c[υ]. It gives more, and it says separately two things that BREP says together: that universal objects exist, and that what is defined for a variable structure is natural. The second is what one expects of an internal language of ω-categories.
+
+**Is the direction a second rule in disguise?** It is one idea with two instances, and neither gives the other. Signature, structure, morphism and every clause are shared. Only the condition differs, and the two conditions are mirror images: targets preserve limits, or sources preserve colimits. The ambient has no duality that exchanges them, so the direction has to be chosen. (X, s : X → X) meets both conditions, and has the first structure ∅ and the last structure ⊤.
+
+**To be checked before anything changes in the spec**
+1. (nat) at the last structure. **Read: it holds** (`reviews/first-or-last-structure-check-2026-12-23.md` §§1, 2), with last structures computed pointwise as the limit of a tower. Left there: packages for (full), the one coherence rule and the new descent operations, with "Prove the whole kernel sound".
+2. (nat-β): the lemma above, in particular step 2 at entries that are cells, and (nat) for the signature Σ_σ. The review determines nat_c(h) at last structures by another argument, for `lim` targets. The lemma needs no condition on T.
+3. The comparison with BREP. **Read: the rule contains BREP, and BREP with (C3) gives it back** (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6.1). The same review found a second loss without (nat): the type of a morphism has no clause for an opaque definition inside a signature.
+4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
+5. Canonicity with (nat), (nat-β) and last structures. Owner: "Build comparison cells for closed binders".
+
+**The four comparisons** (§7 there). I take both reductions. A product is the tensor with its mixed cells inverted, for lists of any length, and (A1) and (C1′) are lengths 0 and 2. Img and Core are inverse to each other, which is (img) and (gen).
 
 ## 3. Not of this kind
 

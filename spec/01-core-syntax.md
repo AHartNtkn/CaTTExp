@@ -21,22 +21,22 @@ Substitutions  σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 - The **dimension** of a type is dim ⋆ = −1 and dim (t →_A u) = dim A + 1. The dimension of a term is the dimension of its type plus one, so objects have dimension 0.
 - Substitution `t[σ]`, `A[σ]`, `σ ∘ τ` acts on raw syntax by replacing variables; on an operation symbol it acts on the arguments, `h[σ][τ] = h[σ ∘ τ]`, as on a coherence. It is the only operation on terms, and it is syntactic: there is no other definitional equality (chapter 0, §0.3).
 
-**Binders (BREP).** The kernel's main binding former, BREP (chapter 9, §9.3), adds a binder, cone targets and the term formers of representability:
+**Binders (BREP).** The kernel's main binding former, BREP (chapter 9, §9.3), adds a binder, cones and the term formers of representability:
 ```
 Binders        β ::= X₁ … X_m. Δ        Δ a context whose first entries are the sorts X_i : ⋆ (m ≥ 0; Δ may be empty)
-Cone targets   Φ ::= (Θ, θ)             Θ a finite diagram context, θ a substitution into Θ over the surrounding context and Δ
-Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | cone_h
+Cones          Φ ::= W. ε | Φ, x : A   a context with a variable apex W, over the surrounding context and Δ
+Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | cone_h | u(θ)
 ```
 - In `X₁ … X_m. Δ`, the sorts and every variable declared in Δ are **bound**. The free variables of β and Φ are the variables of the surrounding context that they mention (the parameters).
-- `∀(β; Φ)` is the representing object ∀Δ.Φ. Write Φ(W) for the cone context Cone(Θ; W)[θ] of chapter 5, §5.4.
+- `∀(β; Φ)` is the representing object ∀Δ.Φ. Φ is a cone, a context with a variable apex, and Φ(W) is Φ at the apex W (chapter 9, §9.3). For a diagram θ : Θ it is Cone(Θ; W)[θ] of chapter 5, §5.4.
 - For a carrier A and a model σ : Δ[A/X], `π_g(β; Φ; A, σ)` is the cell g of the leg π_σ : Φ(∀Δ.Φ)[A/X, σ].
-- For an object W over the surrounding context alone (no variable of Δ) and a cone c : Φ(W) over the surrounding context and Δ, `Λ(β; Φ; W, c)` is the factorization W → ∀Δ.Φ. On cells, a k-cell body between bodies gives a k-cell between the Λs.
-- β_σ and cone_h are the invertible comparison cells of BREP-β and BREP-cone (cone_h along a strong model morphism h). They have type ≡ (chapter 3, §3.2), which gives their inverses, and η_f is derived from Λ on cells (§9.3). Higher levels are the same formers at cell bodies (§9.3), so they need no further syntax.
-- **Derived notation.** With Δ empty, ∀((); (Θ, θ)) is the limit lim_Θ[θ] of chapter 6, and its legs are the universal cone. With Φ = X_k, ∀Δ.X_k is the initial model μΔ, and INIT's formers are notation for BREP terms (chapter 9, §9.3, Proposition B.1): μ ↦ ∀Δ.X_k, the generic model (the structure that the initial model carries) η_y ↦ Λ of y's component at the variable model, rec_σ ↦ π_σ, rec_y ↦ β_σ at y's body, uni ↦ the composite of η, Λ on cells and the cone cells.
+- For an object W over the surrounding context alone (no variable of Δ) and a structure c : Φ(W) over the surrounding context and Δ, `Λ(β; Φ; W, c)` is the factorization W → ∀Δ.Φ. On cells, a k-cell body between bodies gives a k-cell between the Λs.
+- u(θ) : f ≡ g comes from a cell θ : π ∘ f ≡ π ∘ g between cones. β_σ and cone_h are the invertible comparison cells of BREP-β and BREP-cone (cone_h along a strong model morphism h). They have type ≡ (chapter 3, §3.2), which gives their inverses, and η_f is derived (§9.3). Higher levels are the same formers at cell bodies (§9.3), so they need no further syntax.
+- **Derived notation.** With Δ empty, ∀((); Φ) is a limit, lim_Θ[θ] of chapter 6 for the cone of a diagram θ : Θ, and its legs are the universal cone. With Φ = X_k, ∀Δ.X_k is the initial model μΔ, and INIT's formers are notation for BREP terms (chapter 9, §9.3, Proposition B.1): μ ↦ ∀Δ.X_k, the generic model (the structure that the initial model carries) η_y ↦ Λ of y's component at the variable model, rec_σ ↦ π_σ, rec_y ↦ β_σ at y's body, uni ↦ the composite of η, Λ on cells and the cone cells.
 - Bound variables are **locally nameless**: inside a binder, the sorts and Δ's variables form a separate syntactic class (`bvar d j`: entry j of the binder d levels out), while free variables stay de Bruijn levels. Substitution acts on the parameters only, `∀(β; Φ)[τ] = ∀(β[τ]; Φ[τ])`, with no shift and no possible capture, and likewise for the other formers. Λ's body lives over the surrounding context and Δ; in Agda it is passed as tag entries of the binder's telescope, so the kernel's telescope premise types it. Checking a binder opens Δ with fresh free variables. Extending a context still never renames.
 - Equality of terms stays syntactic identity. Positivity of Δ in its sorts and the target condition on Φ (§9.3) are typing side conditions, not part of the grammar.
 
-**The full image** is not a binder. Img(g) is an initial model (chapter 6, §6.8), and (img) and (gen) are operation symbols h[σ] with finite arities. The binding formers FULL and (G-abs) were removed on 2026-12-23 (ledger E32).
+**The full image** is not a binder. Img(g) is an initial model (chapter 6, §6.8), and the rule (full), whose two directions are (img) and (gen), is two operation symbols h[σ] with a finite arity. The binding formers FULL and (G-abs) were removed on 2026-12-23 (ledger E32).
 
 **The groupoid core** is not a binder. Core(Y) is a limit term, an opaque definition (chapter 6, §6.9), and its ⟨h⟩, ε_h and ē are derived terms.
 
@@ -123,6 +123,8 @@ A pasting context is a context that presents a globular pasting diagram, listed 
 
 **Semantics.** A pasting context Γ presents a pasting diagram, i.e. an object of Joyal's Θ. In a strict ω-category, Γ presents the free strict ω-category ν(λΓ) (Steiner), whose cells are determined by their supports (chapter 2, §2.2).
 
+**Planar pasting contexts.** Chapter 8, §8.1 adds a second kind: a planar tree of multimaps, each vertex a globular pasting context of multimaps with its cells in one gap. A pasting context of this section is the tree in which every vertex has one input: a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, each Θᵢ a vertex. So there is one notion of pasting context, and Γ ⊢ps covers both (`notes/one-pasting-rule.md`).
+
 **Status.** Agda-checked: the judgments `CaTTExp.Pasting`; tree construction `CaTTExp.PastingTrees` (`psOf`); deterministic decision `CaTTExp.PastingCheck`. **Source:** `notes/agda-sketch-findings.md`; Finster–Mimram, *A type-theoretical definition of weak ω-categories* (LICS 2017).
 
 ## 1.4 The coherence rule
@@ -135,7 +137,7 @@ A pasting context is a context that presents a globular pasting diagram, listed 
 
 **Side condition.** `SC(Δ, t →_A u)` is a decidable predicate that sees **only** the coherence's own pasting context Δ and its type. It never looks at Γ or σ. This is what makes substitution admissible for every choice of SC (§1.5).
 
-The kernel's side condition is the lax one of chapter 2. For reference, plain CaTT's is:
+The kernel's side condition is the lax one of chapter 2, read over a planar tree as in chapter 8, §8.1, when Δ is one. The rule is the general form of chapter 3, §3.2, of which the rule above is the case with nothing contracted. For reference, plain CaTT's is:
 
 ```
 (full coherence)   Var(t : A) = Var(Δ) = Var(u : A)
@@ -177,7 +179,7 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 
 A signature 𝕊 is a set of operation symbols with decidable equality, an arity context Γ_h and a type A_h over it for each, and a decidable validity predicate `Valid(h)`. Constants are the operation symbols with empty arity. Pure CaTT is the empty signature.
 
-Later chapters extend the kernel by adding operation symbols, families of them indexed by syntax, inductive judgments in the style of `⊢ps`, one kind of type (t ≡ u, §3.2), and one binding former, BREP (§9.3). They add no new definitional equalities. The only primitive operation symbols are (img) and (gen) of the full image (§6.8), which replaced the binding formers FULL and (G-abs) (ledger E32). The symbols of descent and transport (`glue`, `gp`, `tr_c` and their fillers) were removed with the fibration types (ledger S108).
+Later chapters extend the kernel by adding operation symbols, families of them indexed by syntax, inductive judgments in the style of `⊢ps`, one kind of type (t ≡ u, §3.2), and one binding former, BREP (§9.3). They add no new definitional equalities. The only primitive operation symbols are the two directions of (full) for the full image (§6.8), and the two descent operations (DESC-po) and (DESC-lax) with their levels (§9.2).
 
 **Limits, initial models and free objects are BREP terms, not operation symbols.** Chapter 6's `lim_Γ`, the universal cone `λ_{Γ,g}` and the fillers `uni^w_{Γ,n}`, `uni^y_{Γ,n}` (over the generic horn H_n(Γ): Γ, an apex c : ⋆, and the horn variables of Horn_n(Γ, id; c)) are BREP with an empty bound part: ∀, its legs, and Λ, β, η in horn form (chapter 6, §6.1; `Binder/BrepLim`). Chapter 9's μΔ and its formers are BREP at Φ = X (§1.1, derived notation). Chapter 7's ⟦Γ⟧, η_{Γ,x} and ⟨–⟩_Γ with its LIFT fillers are the instance ⟦Γ⟧ := μ(Δ_Γ): η_{Γ,x} is the generic model at x, and ⟨σ⟩ with its LIFT_n cells is rec with level n (chapter 7, §7.2; ledger S23, S49(c)). All of these are notation for BREP terms, not kernel formers. The Agda binder kernel also has them as operation symbols (`Binder/LimHeads`, `UniHeads`, `Init`, `FreeObj`), which translate into BREP terms (`Binder/BrepLim`, `BrepInit`). The colimits of chapter 6 are the instance colim_Γ[γ] := μ(Cocone(Γ; X)[γ]): the cocone components are the generic model, and couni at level n is INIT's level n (chapter 6, §6.3).
 

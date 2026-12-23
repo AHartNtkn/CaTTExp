@@ -124,7 +124,7 @@ They are read in stages: `inv` and `ps`; `cocart` and `cart` without (CF-wh); `d
 ```
 At `cocart` and `cart`, (S-intro) counts (CF-wh) as a parameter-free mark clause, with evidence for `dist-pres`.
 - *Certificates.* A certificate is a finite set of templates. A template has a generic context Θ with its marks, a conclusion "s carries Q" for a term s over Θ, and a recipe. The recipe gives a term over Θ for each cell that Q asks for, complete evidence for each `inv` or `ps`, a member for each fibration mark, and for each clause "∀ δ : Π, …" the same over Θ extended by δ, with δ's marks as hypotheses. No clause is left unfilled.
-- *Members.* A member is `plain e`, with e complete evidence; or `inst j σ`, an instance of template j with complete evidence in σ; or a member moved along a displayed limit comparison that has complete evidence.
+- *Members.* A member has as its conclusion the mark that the clause asks for, at the cell that the clause names, as written. A member is `plain e`, with e complete evidence; or `inst j σ`, an instance of template j with complete evidence in σ; or a member moved along a displayed limit comparison that has complete evidence.
 - *Complete* evidence, and every term, contains no instance of a template of the same certificate, so no projection, (S-∀) or former is applied to one. Instances of templates of an earlier stage count as finished in later stages. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
 - *Projections.* πᵢ(t; e) is a new term only at *neutral* evidence, such as that of a marked variable. At (S-intro) and at an instance of a certificate it is defined as the cell that e supplies. At ind evidence it is ind at the clause, with base πᵢ(d) (below), and likewise for inst. At a rule that concludes `cocart` or `cart` it is the output of that rule.
 
@@ -194,9 +194,9 @@ In Hom_F, the cotensors and V_d(F), F is `lim`, except that `acc` allows F `acc`
 (CELL)   S acc,  T lim,  u, v parallel (k−1)-cells S → T over Δ,
          β♭ : u[t] ⇒ v[t] over Γ                                           ⟹  r : u ⇒ v,  r° : r ▹ T(!) ≅ β         t := β♭
 ```
-Here s : S → T[t] is a term over the earlier entries with an `inv` cell s[t] ≅ d♭, for example s := S(!) ; d♭, and β is the same one level up. A sort over B = ⊤ is unbased. When T[t] is ⊤, the base part (d♭, d° or β♭, r°) is omitted. An (OP) may be a multimap, with S the tensor of its inputs.
+Here s : S → T[t] is a term over the earlier entries with an `inv` cell s[t] ≅ d♭, for example s := S(!) ; d♭, and β is the same one level up. A sort over B = ⊤ is unbased. When T[t] is ⊤, the base part (d♭, d° or β♭, r°) is omitted, since it is the map S[t] → ⊤ or a cell between such maps. An (OP) may be a multimap, with S the tensor of its inputs.
 
-An entry may carry a mark only if its base part does, and only in these cases:
+An entry may carry a mark only if its base part does, an omitted base part included, and only in these cases. So d : S → T may be `inv` over T[t] = ⊤ only if S[t] → ⊤ is `inv`.
 
 | Mark | Extra condition |
 |---|---|
@@ -219,7 +219,8 @@ A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morph
 
 The cones, transfor shapes and descent data that the rules below mention are computed from a finite context Θ (ch. 5 §5.4, ch. 9 §9.2; ch. 5 writes Φ for the table Ξ). The leg over a variable has a fixed type. The leg over a coherence term needs a cell that fills its shape, and the kernel does not choose that cell. It is supplied in a **filler table** Ξ, which is part of the index of every former and rule that mentions such a shape: a finite list of entries (Q, B) ↦ Ξ(Q, B). The leg over coh_{Q,B}[γ] is Ξ(Q, B) with the legs over γ substituted. At a transfor shape, an entry is also indexed by a cell l of Dⁿ. Every rule that takes a table has the premise
 ```
-(FIL)   each entry Ξ(Q, B) is a term over the shape of Q, of the type that the shape computed with Ξ gives to the leg over coh_{Q,B};
+(FIL)   Θ consists of objects and of cells whose boundaries are built from its variables by coherences and, among multimaps, planar substitution;
+        each entry Ξ(Q, B) is a term over the shape of Q, of the type that the shape computed with Ξ gives to the leg over coh_{Q,B};
         each entry is built from variables and coherences only;
         the keys are exactly the coherence heads that occur in Θ's boundaries and in the entries' types, each once;
         a composite face of descent data is read through the entries for its heads, never through an entry for the face;
@@ -244,7 +245,7 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 ```
 Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W is derived in the same way, and so are the laws of the cone cells for composites and identities. In (BREP-cone), G is the generic model on the carriers ∀Δ.X_i, rec_X : G → X is the leg over Γ, Δ, and κ : rec_G ≅ 1 is derived from the case X_i. For Φ not an X_i, cone_h : Φ(h)·π_σ ≅ π_τ is notation for the composite of Φ(h)·u_σ⁻ˡ, Φ at the cell cone_h of the case X_i, and u_τ.
 
-The apex may be a list of objects, and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
+The apex may be a list of objects, possibly empty (a gap mark that has the apex as a block needs it nonempty, or the unit as its one input), and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
 
 **Instances.** With Δ empty, ∀().Φ is the limit lim_Θ[θ] (ch. 6). With Φ = X, μΔ := ∀Δ.X is the initial model, with its generic model η, its recursor rec_σ := π_σ and its uniqueness (INIT). The other universal objects are instances of these two:
 ```
@@ -362,8 +363,9 @@ tgt(d_Z; d_P; d_Q)   evidence: linv_p data of every input of P, linv_q of every 
 (cells)       for a cell at a shape input, the mark is read on the cell itself
 (MIX-intro)   inverse data for the square t ∘ (a, b), for generic a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W)   ⟹  t mix(A|W)
 (GLB)         in (MIX-intro), each of the generic X, Y : ⋆ may be replaced by
-              U ⊗ 𝔻_n with U and its grpd_1 datum, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)
+              U ⊗ 𝔻_n with U : ⋆ generic with its grpd_1 datum, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)
 ```
+In (MIX-intro), X, Y, a and b are fresh variables, so t, A, W and Z do not mention them. In (GLB), U, its datum and n are fresh variables too, not chosen by the user: at U := ∅ the premise would be empty.
 Evidence for a gap mark is `!` or one of `tgt`, `intro` (which is (MIX-intro)), `conj` and `cut` (which is (closure)) (§4). At p = q = 1, `tgt` is derivable from (MIX-intro).
 
 ## 9. h-levels (ch. 9 §9.1)

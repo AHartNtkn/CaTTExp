@@ -24,6 +24,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [property-certificates.md](property-certificates.md): how a scheme is certified as a property, with the certificate for `cocart`.
 - [parametricity-axiom.md](parametricity-axiom.md): Lord's parametricity axiom compared with the kernel, and a candidate induction rule for scheme instances.
 - [s-forall-nat-draft.md](s-forall-nat-draft.md): draft of the naturality rule for scheme instances, and the decision to state it as (CYL-ind).
+- [surface-faithfulness.md](surface-faithfulness.md): **what the surface may identify, and why it adds nothing to the kernel**: the one statement, its proof outline, all inputs with reader and status, and what is open (S66).
 - [cylinder-contraction.md](cylinder-contraction.md): the cylinder over any finite index is contracted inside the kernel, for (G) at Desc^μ (S66; argued, checked except §3.1).
 - [coh1-and-clock.md](coh1-and-clock.md): (S-coh₁) and `clock` derived from certificates and (CYL-ind) (E32; argued, unchecked).
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; argued, unchecked).

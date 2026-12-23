@@ -2,6 +2,8 @@
 
 *2026-12-23, thread "Verify coherence for homwise Steiner diagrams", ledger S90(o) and (S1). [argued, unread]. It answers the item stated in `object-marks-as-data.md` §2.4′, third pass. Consequence, if a reader confirms it: the mix target clause `tgt` is derived at every (p, q), so no primitive about object data is left.*
 
+> **Checked 2026-12-23 (`reviews/components-test-check-2026-12-23.md`).** Theorem C is correct, and so is the corollary for an absolute target. The mirror form C° does not follow "by the dual", since no duality of the kernel reverses ⊗. §2 of the check proves it another way, for B = ⊤. §4 below misses one use: (EQ-pt) uses the mark of the connections (I, I ▸ I), so `tgt` at (1, 1) has to stay primitive there, or (GLB) has to keep its globes on the right.
+
 ## 0. Result
 
 > **Theorem C (components).** Let N ≥ r ≥ 1 be numerals. Let π : Z → B be such that every cell (P′, ⟦Dʲ⟧, Y′ ▸ Z) with j ≥ N, for all P′ and Y′, is `inv` as soon as its image in B is. Let c : (P, ⟦Dʳ⟧, Y ▸ Z) be a cell whose image in B is `inv`. Suppose that for each s with r + s < N, the component of c at a generic s-globe of P is `inv`, as a cell (⟦Dʳ⁺ˢ⟧, Y ▸ Z). Then c is `inv`.

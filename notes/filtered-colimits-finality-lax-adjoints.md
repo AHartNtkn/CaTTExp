@@ -11,7 +11,7 @@
 | D8, adjoints of lax transformations | **derived** for targets that are 2-categories, §3. For a pseudo transformation into any object the adjoint exists |
 | D9, right adjoints against left adjoints | **derived** for a 2-category as target, §3.1 (read) |
 | E15, recognition | **derived for the definition by deloopings**, §4. This is weaker than the theorem about algebras over an operad, which is unknown with E14 |
-| E11, lax twisted field theories | **derived**, §5, for a free F as in E10 and any C: they are the n-dualisable objects of the object of lax arrows. That these are the arrows that are n times adjunctible is derived for n = 1 |
+| E11, lax twisted field theories | **derived**, §5, for a free F as in E10 and C an N-category, N ≥ n + 1: they are the n-dualisable objects of the object of lax arrows. That these are the arrows that are n times adjunctible is derived for n = 1 |
 | B33, D34, E14, E22, H3 | unknown, §6. Corrected there: B33 does not wait for "an object from its homs" |
 
 No rule is added.
@@ -179,11 +179,11 @@ Conversely a pointed (n−1)-connected groupoid is such a Z, and its n-cells are
 
 In E10 the field theories with values in C are maps out of the free symmetric monoidal n-category with duals F on a given list of generators. This presupposes a definition of symmetric monoidal n-categories, n fixed, by finitely many operations Cᵐ → C and cells of type ≡.
 
-> **Proposition 11.** Let F be the free symmetric monoidal object on given n-dualisable generators, and let C be any symmetric monoidal object, *of any dimension*. Then C/⟦D¹⟧ and ⟦D¹⟧\C have the structure pointwise, and lax natural transformations between maps F → C that respect the structure are the maps F → C/⟦D¹⟧ (respectively F → ⟦D¹⟧\C) that respect it. So they are classified by the n-dualisable objects of the object of lax arrows.
+> **Proposition 11.** Fix N ≥ n + 1, and a definition of symmetric monoidal N-categories by finitely many operations. Let F be the free one on given n-dualisable generators, and let C be any symmetric monoidal N-category. Then C/⟦D¹⟧ and ⟦D¹⟧\C have the structure pointwise, and lax natural transformations between maps F → C that respect the structure are the maps F → C/⟦D¹⟧ (respectively F → ⟦D¹⟧\C) that respect it. So they are classified by the n-dualisable objects of the object of lax arrows.
 
 *Proof.* –/⟦D¹⟧ is a last structure in its target. So it preserves products, maps, and cells of type ≡ between maps, and carries operations and laws over. A transformation is an arrow of F\C, a multimap (F, ⟦D¹⟧ ▸ C), a map F → C/⟦D¹⟧. The rest is the universal property of F, which as a first structure it has for every C. ∎
 
-- *Corrected (T-1 of the reading).* The first version took C an n-category. Then every such transformation is invertible, so C should have dimension n + 1 at least. With C arbitrary, Proposition D of `groupoid-on-the-right.md` is not used either.
+- *Corrected (T-1 of the reading).* The first version took C an n-category. Then every such transformation is invertible, so C should have dimension n + 1 at least. That C/⟦D¹⟧ is an N-category again is Lemma D1 of `groupoid-on-the-right.md` §9, for one factor ⟦D¹⟧. Proposition D there is not used. *N is fixed* since the definition of the structure is a finite list for each N (T-3 of the second reading).
 
 > **Theorem 12 (n = 1).** An object of ⟦D¹⟧\C, that is, an arrow f : x → y of C, is dualisable iff x and y are dualisable and f has a right adjoint. In C/⟦D¹⟧ it is the same with a left adjoint.
 

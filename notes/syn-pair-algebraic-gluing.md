@@ -608,3 +608,44 @@ Run of 2026-12-23: 56 rules, 170 critical pairs. Of these, 154 join, 12 are inte
 - The output is in `scripts/lemma-p/critical_pairs.out`.
 
 **Status.** Every part of §10 has been read by someone other than its author. Q1–Q4 are written in here. The second reader says that a re-reading of clause 1 and the measure is enough. **Lemma P_𝒞 holds at argument level, pending that re-reading** by "Find unbiased rules for the kernel". This is for the kernel without marks, with the present rules for ≡ (§10.9, Q2 and M1 are the parts that change if ≡ is rebuilt as a coherence rule).
+
+### 10.13 The order of recursion: Lemma OTS as the definition of c (2026-12-23) [argued]
+
+*This section answers §8 of `reviews/lemma-p-normalization-check-2026-12-23.md` (PR 2826). The repair is that reader's own, and it is adopted as given. It replaces the measure of §§10.8 and 10.12, which fails in two cases:*
+- *ev(a, g), with g a face and a into a residual: "arguments first" calls N on a, which has larger uncurried dimension;*
+- *ind(d; e), with e of higher dimension than the term.*
+
+*The clauses, the critical pairs and their fillers (§§10.8–10.12) stay as they are. Only the order of recursion changes.*
+
+**Normalized cylinders, by recursion on the object.**
+- At a tensor of shapes, a normalized cylinder is an `inv` 𝒞-cylinder from a term to a normal cell, as in §10.2.
+- At a residual W/⟦θ⟧ or ⟦θ⟧\W, or at a lim, it is the family of normalized cylinders of its tests: at every generic cell, at every face, and at every leg. Each of these is at an object of smaller residual or lim depth.
+
+**Definition (the square of an open term).** For an open 𝒞-term u and an environment ρ that gives each free variable a normalized cylinder, define ⟦u⟧ρ, a normalized cylinder at u's output object, by recursion on the syntax of u. The indices of coherences are part of that syntax.
+- *Variable:* ⟦x⟧ρ := ρ(x).
+- *Λt:* the family, over the generic cells and faces θ of the residual's shape, of ⟦t⟧(ρ, x ↦ the identity cylinder at θ).
+- *ev(S, a):* application, meaning the test of ⟦S⟧ρ at ⟦a⟧ρ. For a at a face or a generic cell, this is a member of the family. Otherwise it is the family composed with ⟦a⟧ρ by clause 5. So ev(a, g) at a face is a lookup, not a call on a, and the first failing case disappears.
+- *coh_{Δ,A}[σ]:* `coh`'s action (clause 2) on the cylinders ⟦σ_v⟧ρ. The boundary of the result is A's terms evaluated in the environment given by σ. These terms are parts of the index, so the recursion decreases, and the boundary agrees literally with the square of the substituted boundary, because evaluation is compositional.
+- *A composite argument coh[g⃗] of a body:* the body is evaluated once at each g_i, each time on the same smaller body.
+- *A row step, a head, or (DES):* the clauses of §§10.2 and 10.12, applied to the cylinders of the arguments. They fire the step at the normalized arguments, with the critical-pair fillers of §10.8's list, and Lemma OTS's own head case (§10.12).
+- *ind(d; e):* §10.9 with M2. Its argument e is a proper subterm whatever its dimension, so the second failing case disappears.
+- *Other heads under clause 1 (§8 of the check).* At a non-tensor output, clause 1 now also pushes the test into:
+  - ev(S, g), into the head of S;
+  - a slot action, as the uncurried action at (·, η);
+  - ind(d; e), which goes to ind(test of d; e), joined by (ind);
+  - a lim-tuple, by its component;
+  - a (DES) inverse, as the inverse of the test.
+
+  Under the present definition these are the cases Λ and ev above, read at each head.
+
+Put **c(T) := ⟦T⟧∅** and N(T) := its bottom. Then T is closed, and normal cells are fixed by the definition. This is the usual proof by computability (reducibility): the square is defined for every open term in every environment of normalized cylinders, by structural recursion, and no measure is needed.
+
+**What the earlier sections now mean.**
+- Lemma OTS (§10.12) is no longer a lemma proved after c. It is this definition.
+- Clause 1 is the Λ and ev cases, at the object recursion.
+- The measure of §§10.8 and 10.12 is withdrawn.
+- §10.4's proof of homotopy discreteness and components is unchanged: it only uses that c(T) is an `inv` 𝒞-cylinder to a normal cell with literal boundaries.
+
+**Status.** Lemma P_𝒞 is argued at argument level, and the normalization check (§8 there) knows of no remaining gap. The order of recursion is that reader's own argument, so **one more reading of §10.13 by someone else is needed** before Lemma P_𝒞 is recorded as checked.
+
+If the coherence rule for ≡ of "Rebuild invertible cells in CaTT style" is adopted, `canonicity-one-coherence-rule.md` §4 lists what changes here: §10.11 and most of §10.9 go, and this definition stays.

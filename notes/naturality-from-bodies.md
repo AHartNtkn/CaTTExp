@@ -4,7 +4,7 @@
 
 ## 0. Answer
 
-> **Theorem.** Let 𝒦⁰ be the sheet without (nat) and (nat-β), with the type of a morphism given by the recursion of §4. For every term, object and type of 𝒦⁰ over Γ and a signature Δ, in which no symbol without a visible body is applied to anything that varies, each instance of (nat) and (nat-β) is derivable in 𝒦⁰.
+> **Theorem.** Let 𝒦⁰ be the sheet without (nat) and (nat-β), with the type of a morphism given by the recursion of §4, and with a name for one derived lemma on descent (§6, B-8), which this recursion does not unfold. For every term, object and type of 𝒦⁰ over Γ and a signature Δ, in which no symbol without a visible body is applied to anything that varies, each instance of (nat) and (nat-β) is derivable in 𝒦⁰.
 
 So for visible terms (nat) is a theorem scheme, and it adds no strength. The proof is a recursion on terms, by relations. Coherences are natural by a direct argument, since the cells k are of type ≡ (B-1).
 
@@ -162,16 +162,15 @@ For other o, take the export o_R. It is enough to write the type of h_r. It is n
 
 ### 5.3 Judgment
 
-By the project's standard 14 an addition has to give a wanted result, and (nat) gives none that the scheme does not. But the scheme is not free of additions: it moves the same content into a program that the checker has to trust, and earlier the sheet was changed to get rid of such a program (`morphisms-by-contraction.md`). The rule is the shorter of the two, and it is the one that treats opaque terms. **Recommendation: keep (nat).** One sentence for the sheet: *(nat) adds nothing for terms whose bodies are visible, where it can be proved; it is a rule so that signatures and morphisms can be stated without looking into terms.*
+By the project's standard 14 an addition has to give a wanted result, and (nat) gives none that the scheme does not. But the scheme is not free of additions: it moves the same content into a program that the checker has to trust, and earlier the sheet was changed to get rid of such a program (`morphisms-by-contraction.md`). The rule is the shorter of the two, and it is the one that treats opaque terms. **Recommendation: keep (nat).** The sheet says why, in §6: for visible terms it can be proved, and it is a rule so that the types of (lift) and (unit) can be written without a program that reads the bodies of terms.
 
 ## 6. Left
 
 The four points named here before are settled in `reviews/naturality-from-bodies-check-2026-12-23.md`. One is new.
 
-**B-7, settled** (`reviews/naturality-from-bodies-descent-circle-2026-12-23.md`, unread). The clause for (effective) uses one derived lemma, that a map of gluing data gives a map of the glued families which preserves lifts. In its proof (effective) stands only at data over the context, so there is no circle. The lemma enters the translation as a symbol with its own clause, because its proof may be deeper than the term that is translated (B-8).
+**B-7, settled** (`reviews/naturality-from-bodies-descent-circle-2026-12-23.md`, read). The clause for (effective) uses one derived lemma, that a map of gluing data gives a map of the glued families which preserves lifts. In its proof (effective) stands only at data over the context, so there is no circle. The lemma enters the translation as a symbol with its own clause, because its proof may be deeper than the term that is translated (B-8). It keeps its name in the ends of signatures (C-1 there). It is not an assumption, since its proof comes first and has no (nat) in it.
 
 | Item | Owner |
 |---|---|
-| A reading of `reviews/naturality-from-bodies-descent-circle-2026-12-23.md` | the coordinator is asked to name a reader |
 | Finitely many exports for operations whose source and target both vary, or a proof that there are none. Low priority | "Ask researchers for the smallest kernel" |
-| The sentence of §5.3 on the sheet | "Make the kernel uniform in CaTT style" |
+| The sentence of §5.3 on the sheet | done, sheet §6 |

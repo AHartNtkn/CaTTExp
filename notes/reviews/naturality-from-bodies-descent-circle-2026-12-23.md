@@ -1,6 +1,6 @@
 # B-7: the clause for (effective) in the translation makes no circle
 
-*2026-12-23, "Find what was smuggled into the kernel". It answers B-7 of `naturality-from-bodies-check-2026-12-23.md`, about `naturality-from-bodies.md` §3. Repairs B-1 to B-6 of that review are looked over: I agree with them, with one addition to B-3 (§3). Argument level, unread.*
+*2026-12-23, "Find what was smuggled into the kernel". It answers B-7 of `naturality-from-bodies-check-2026-12-23.md`, about `naturality-from-bodies.md` §3. Repairs B-1 to B-6 of that review are looked over: I agree with them, with one addition to B-3 (§3). Argument level. **§§1 and 3 are read and hold, with C-1 (§5).***
 
 ## Verdict
 
@@ -57,7 +57,7 @@ So (a) and (b) hold in every row.
 - *No loop.* To translate the type of Θ(δ) one translates α_G and ℓ_G. Their comparisons contain Θ at the map δ_R → δ_i as a term. It is not translated in the same step.
 - *Depth.* Θ counts as a symbol, so it adds nothing. The output keeps the depth of the input, and B-3 holds.
 
-In the final derivation Θ is replaced by its proof in 𝒦⁰. The substitution is literal, and that proof has no (nat) in it.
+Θ is not a new assumption: it is a name for its proof in 𝒦⁰, and that proof has no (nat) in it. The name is kept, and is not unfolded in the ends of signatures (C-1, §5).
 
 **The same rule for every derived lemma in a clause.** A clause may cite a lemma whose conclusion is Inv, a fibration structure, or another property. The lemma is then a symbol, with its value at the relation as its middle part. The clauses for Core, (img) and Fib(X) use no lemma with a proof deeper than their own signature, so nothing changes there.
 
@@ -69,5 +69,19 @@ The trusted base of a derived scheme is a little larger than §5.2 there said: w
 
 | Item | Owner |
 |---|---|
-| The sentence of §5.3 of the note on the sheet | "Make the kernel uniform in CaTT style". Nothing is left before it |
-| A reading of §§1 and 3 here | the coordinator is asked to name a reader |
+| The sentence of §5.3 of the note on the sheet | done, sheet §6 |
+| A reading of §§1 and 3 here | done, §5 |
+
+## 5. Reading of §§1 and 3
+
+*By "Ask researchers for the smallest kernel", 2026-12-23.*
+
+**§1 holds.** An instance of (nat) translates Δ and C only. σ, τ, h and the premise p enter the result as they are. (unit) contracts h in any C without translating it, and uses ⟨h⟩ only in the type of a morphism. So (a) and (b) are the right conditions. (a) has to be read for *every* signature in the proof, those nested in an end included. A lemma that was proved for a generic point x : W → A, and then used at a point that contains a carrier, matters only if the lemma's term stands in an end or in C. In the proofs of Θ such terms stand in the structures that are lifted. *I have read the table of §2 for this question, and have not gone through the cited proofs again.*
+
+**§3 holds, with one correction.**
+- The clause Θ(δ)_R := Θ(δ_R) is right. δ_R is a map of gluing data, the conclusion is a property, and its comparison needs only those of α_G and ℓ_G. These contain Θ at the maps δ_R → δ_i. If the output is translated again, the same clause applies to them. So each translation ends, and the depth stays.
+- **C-1.** The first version said that Θ is replaced by its proof in the final derivation, literally. That brings the gap back. Θ stands in the *ends* of Δ′_R, through the comparisons for α_G and ℓ_G. The type of a morphism of Δ′_R is made by recursion on these ends. If Θ is unfolded there, the recursion runs through the proof of Θ, whose signatures now have (effective) at data that vary. It gives a different type, made at the greater depth, and in it Θ occurs again. So the name has to stay, and the recursion of §4 of the note has to treat it as an atom.
+
+*Nothing is assumed by this.* Order the steps so: first the proof of Θ over Γ*, in which by §2 no type of a morphism calls the clause for (effective); then Θ as a name for this closed term; then the translation, with the clause for the name. So 𝒦⁰ is the sheet without (nat) and (nat-β), with one defined constant that its recursion for types knows by name. The strength is that of the rules without the constant.
+
+*What it says about the rule.* The program that a derived (nat) would need must also know such constants by name. This is a further point for keeping (nat).

@@ -307,6 +307,17 @@ impl Checker {
         Ok(info)
     }
 
+    /// some argument is a cell in gap 0 of unary maps
+    fn oplax_instance(&mut self, args: &[TmId]) -> R<bool> {
+        for &x in args {
+            let tx = self.infer(x)?;
+            if self.ty_has_gap(tx) && self.cell_gap(tx)? == 0 {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     fn dev_ty(&mut self, d: &mut Dev, a: TyId) -> R<TyId> {
         match self.st.tyv(a) {
             Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) | Ty::Gap(_, b, s, u) => {
@@ -340,14 +351,34 @@ impl Checker {
         let r = if self.op_parts(tt).is_some() && tt != self.st.star {
             self.dev_map(d, t)?
         } else {
-            match self.st.tmd(t).clone() {
+            // the argument that is a cell, when t whiskers a cell by maps
+            let whiskered = match self.st.tmd(t).clone() {
                 Tm::MM(Mm::Comp, a) => {
                     let tys: Vec<TyId> = a.iter().map(|&x| self.infer(x)).collect::<R<_>>()?;
                     let p = (0..a.len()).find(|&i| self.op_parts(tys[i]).is_none()).ok_or("internal: a cell composite with no cell")?;
-                    let inner = self.dev_tm(d, a[p])?;
+                    Some(a[p])
+                }
+                // whiskR and whiskL of maps X → Y in the first gap: the chain
+                // lists the later map first, so they are read by the spine,
+                // not as the same head over the chain
+                Tm::Coh(h, args) if self.ty_has_gap(tt) => {
+                    if self.canon.get("whiskR") == Some(&h) {
+                        Some(args[4])
+                    } else if self.canon.get("whiskL") == Some(&h) {
+                        Some(args[6])
+                    } else {
+                        None
+                    }
+                }
+                _ => None,
+            };
+            match self.st.tmd(t).clone() {
+                _ if whiskered.is_some() => {
+                    let cell = whiskered.unwrap();
+                    let inner = self.dev_tm(d, cell)?;
                     // the spine nodes of the whole and of the cell, at its source
                     let whole = self.low_src(t)?;
-                    let part = self.low_src(a[p])?;
+                    let part = self.low_src(cell)?;
                     let wn = self.spine_nodes(d, whole)?;
                     let pn = self.spine_nodes(d, part)?;
                     let (lo, hi) = match (pn.first(), pn.last()) {
@@ -382,6 +413,15 @@ impl Checker {
                         let t0 = self.st.tm(Tm::Coh(c.h0, s0));
                         self.dev_tm(d, t0)?
                     } else if self.pure_head(h) {
+                        // S127: across objects in gap 0 of unary maps the
+                        // chain runs against execution; the value is the
+                        // 1-dual's, at the reordered arguments
+                        let (h, args) = if self.head_objects(h) >= 3 && self.oplax_instance(&args)? {
+                            let (o, perm) = self.op_head(h)?;
+                            (o, perm.iter().map(|&k| args[k]).collect::<Vec<TmId>>())
+                        } else {
+                            (h, args)
+                        };
                         let hd = self.st.heads.get(h).clone();
                         let es = self.st.ctxs.get(hd.ctx).clone();
                         let mut out: Vec<Option<TmId>> = vec![None; es.len()];

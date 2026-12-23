@@ -31,7 +31,7 @@ A **structure** σ of Σ on A is a substitution σ : Σ[A/X]. A **morphism** h :
 ```
 σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d
 ```
-for each operation, and for each cell r a cell of type ≡ between σ_r and τ_r, moved along the earlier ones. T(h) and S(h) are the actions of the expressions on h. A cell of type ≡ between morphisms is a cell for each carrier, and one level up for each entry.
+for each operation, and for each cell r a cell of type ≡ between σ_r and τ_r, moved along the earlier ones. T(h) and S(h) are the actions of the expressions on h. At a limit in T, and at the ends of r, the terms u over Σ are moved along h by the cell of (nat) for u. So opaque definitions may occur in them. The program that computes this type recurses on the length of Σ and then on the size of T, and u is over the entries before the one in question, so it stops. A cell of type ≡ between morphisms is a cell for each carrier, and one level up for each entry.
 
 *Examples.* For z : ⊤ → X, s : X → X this says that h preserves z and s. For a : X → A, b : X → B it says σ_a ≡ h ; τ_a and σ_b ≡ h ; τ_b, a map of cones.
 
@@ -48,7 +48,7 @@ for each operation, and for each cell r a cell of type ≡ between σ_r and τ_r
 (nat) is stated for every signature whose sources and targets are covariant, whether or not it has a first or a last structure. The context of c is exactly Γ, Σ, S and T are expressions on which a morphism acts, and c is any term. It may contain opaque definitions, or pass through objects on which h does not act. (nat-β) fixes which cell (nat) gives, as (coh-β) does for the coherence rule. In particular (nat) at an entry d of Σ gives the cell h_d.
 
 *Derived.*
-- **Uniqueness.** Any two morphisms h, h′ : υ → σ (first), or σ → υ (last), are ≡. *Proof:* [–] is a term over the variable structure. For the direction *first*, (nat) gives [υ] ; h ≡ [σ], and [υ] ≡ 1. For *last*, h ; [υ] ≡ [σ].
+- **Uniqueness.** Any two morphisms h, h′ : υ → σ (first), or σ → υ (last), are ≡. The object of these morphisms is contractible, at every level (`ad-hoc-primitives.md` §2.3, Lemma U). *Proof of the first level:* [–] is a term over the variable structure. For the direction *first*, (nat) gives [υ] ; h ≡ [σ], and [υ] ≡ 1. For *last*, h ; [υ] ≡ [σ].
 - **Change of structure.** [σ] ; h ≡ [τ] for h : σ → τ (first), and h ; [τ] ≡ [σ] (last).
 - **Composites.** The cell of (nat) at f ; h is the composite of those at f and at h, and T(f) ; T(h) ≡ T(f ; h).
 - **Terms over a variable structure.** For c : W → T over Γ, Σ with W over Γ and the direction *first*, Λc := c[υ] : W → T(U) satisfies Λc ; T([σ]) ≡ c[σ], and it is the only one. So U_Σ is the limit of the carriers of all structures.
@@ -67,6 +67,8 @@ Core(Y)    ∀(e : |W| → Y)                                 |W|        μ(X, �
 streams    ∀(hd : X → A, tl : X → X)                      lists      μ(X, nil : ⊤ → X, cons : A × X → X)
 ```
 For streams, a structure (C, h, t) gives [h, t] : C → ∀(hd, tl) with [h, t] ; hd ≡ h and [h, t] ; tl ≡ t ; [h, t]. Uniqueness is coinduction.
+
+An object of cells with inverses at every level, all the way up, can be formed as a last structure. A point of it does not give a cell of type ≡, and no rule may say so: it is false in the model.
 
 ### Cells
 
@@ -106,8 +108,14 @@ The same argument shows that (nat-β) determines the cell of (nat) (`ad-hoc-prim
 
 ## To be checked
 
-What `ad-hoc-primitives.md` §2.3 lists as open: that (nat-β) determines (nat), with step 2 at entries that are cells; that the space of morphisms υ → σ, or σ → υ, is contractible; canonicity; and coinductive objects together with finite depth. For this text:
+What `ad-hoc-primitives.md` §2.3 lists as open: that (nat-β) determines (nat), with step 2 at entries that are cells; Lemma U (read by this thread; it holds, and step 2 also needs that the contracted h′ is only ≡ to h, see below); canonicity; and coinductive objects together with finite depth. For this text:
 
 1. "Composites" above.
-2. The type of a morphism uses (nat) at the boundary of a cell r and at a limit in T, for terms over the entries before r. So the recursion is on the length of the signature. This is the reading of `reviews/binder-and-one-rule-check-2026-12-23.md` §3.4.
+2. That the program for the type of a morphism is total (`ad-hoc-primitives.md` §2.3).
 3. Natural maps S(W) → S′(W) on the side of the apex, in the formula for morphisms of cones.
+
+**Lemma U, step 2, at an operation or cell entry d.** The step contracts (h′, ℓ) to (h, 1).
+- After h′_X is contracted to h_X, the type of ℓ_d is w(h_d) ≡ h′_d. Here w(h_d) is h_d composed with coherences, those of moving along refl. So h′_d contracts to w(h_d), and not to h_d itself.
+- The cell k at this contracted morphism is k with w(h_d) put for h_d. That is not a coherence of k(h) as a variable, so step 2 as written does not apply.
+- *Repair.* There is a coherence c_d : w(h_d) ≡ h_d, and the pair (h_d, c_d) lies in the family (y, w(h_d) ≡ y). Prove the statement at (h_d, c_d), which is (h, 1) and where the step is right. Then move it to the centre (w(h_d), refl), by (ind) along c_d with the statement as a later variable (chapter 3, "Induction into a telescope, and with later variables"). From the centre (ind) gives it at every (h′_d, ℓ_d).
+- For a cell entry r the same holds one level up, since the component of a morphism at r is a cell of type ≡. The entries are treated in the order of Σ.

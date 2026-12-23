@@ -48,6 +48,8 @@ Indeed naturality in c is the hom in the diagram category, and naturality in d i
 
 ## E. What can be kept lax
 
+For the single coherent structure extending the formulas below see [oriented categories as structures](directed-universe-oriented.md). It gives a finite definition relative to monoidal coefficients, the self-enrichment construction, and the remaining problem of deriving the coherent coefficients internally.
+
 Over K = Core(U) take the relative right residual L(a,b), characterized for every Z by
 
     maps Z → L(a,b)  ≃  maps E_a ⊗ Z → E_b.

@@ -12,7 +12,7 @@ Use as coefficient data a monoidal (∞,1)-category in the following form.
 
 * A cocartesian fibration d : M → Δᵒᵖ of (∞,1)-categories, and an equivalence M₁ ≃ V. The ordinal [n] has n edges and n+1 vertices.
 * Inverse data for M_n → Vⁿ induced by the n single-edge inclusions, uniformly over ℕ. In particular M₀ ≃ 1. The power is indexed by the finite set of edges, and the comparison is evaluation on the universal edge of the universal finite ordinal.
-* Identify the nullary and binary transports with the unit and the Gray tensor in input order, naturally on V. Use the empty map of edges and the endpoint map [1] → [2] respectively. In the nullary case the ordinal map is the unique [1] → [0]. Use the canonical unit and associativity comparisons when identifying the structure with the intended Gray presentation. Merely identifying a binary functor need not identify an entire monoidal structure.
+* Identify the nullary and binary transports with the unit and the Gray tensor in input order, naturally on V. Use the unique ordinal map [1] → [0] and the endpoint map [1] → [2] respectively, read in the opposite category. Use the canonical unit and associativity comparisons when identifying the structure with the intended Gray presentation. Merely identifying a binary functor need not identify an entire monoidal structure.
 
 Equivalently the last item specifies the intended example of a general monoidal coefficient. The construction below works for any such d with the required right residuals. In the Gray case the residual is characterized by
 
@@ -74,9 +74,15 @@ with the following restrictions.
 1. At (w,i) identify the head (the first factor) with A_i. This identification is natural on the arrows cartesian in J, where the first edge is carried to the first edge without change of block. More explicitly, on J's cartesian subcategory the inclusion selecting the first edge commutes with ρ's ordinal maps. Cocartesian transport for this natural family of inclusions gives a head functor to V. Identify it on the indicated pullback with vertex evaluation followed by a.
 2. Along each vertical i → i+1, require the comparison on the **remaining tail** after the new head to be an equivalence. The first output uses the former head and the next edge. The rest use single edges. Test their comparisons by the inert projections. There is no condition of invertibility on the action itself.
 
-This is a relative functor object. The domain extension of W by J is allowed since J → Δᵒᵖ is cartesian. Its cartesian subcategory is the cartesian family of vertex sets. The head identification uses that second extension and a pullback of functor objects. The vertical tests can be imposed on objects by a full locus. All bases and values in this diagram calculation have groupoid homs. See [extension by comma](../../extension-by-comma.md) §§1–2 for the allowed extension. In particular the display is an internal prescription with variable n.
+This is a relative functor object. Concretely first form the last structure over S_X for the displayed map into M over ρ. Restrict its evaluation to the cartesian subcategory of J and apply the head functor. Pull back along the required vertex diagram in the relative functor object on that subcategory. This attaches the natural identification, including its higher paths. The domain extension of W by J is allowed since J → Δᵒᵖ is cartesian. Its cartesian subcategory is the cartesian family of vertex sets. The head identification uses that second extension and a pullback of functor objects. The vertical tests can be imposed on objects by a full locus. All bases and values in this diagram calculation have groupoid homs. See [extension by comma](../../extension-by-comma.md) §§1–2 for the allowed extension. In particular the display is an internal prescription with variable n.
 
 There is a functor T → M over Δᵒᵖ given by taking i = 0 and dropping the head. Indeed 0 ≤ α(0) gives a section of J, and restricting ρ to the tail at zero gives exactly α on every arrow. The inclusion of the tail selects vertices 1 through n+1. For any α its composite with the ordinal map of ρ has values α(k)+1, as required.
+
+For example, the string (A,B,C) gives a diagram in M
+
+    (A,P,Q) → (B,Q) → (C).
+
+The first map acts by A ⊗ P → B and carries Q through unchanged. The second acts by B ⊗ Q → C. Restricting to the endpoints gives (A,P ⊗ Q) → (C). This is where the order of tensor factors matters. The [ordinal check](directed-universe-oriented-check.py) exhausts the indexing formulas through [4], including the head and tail restrictions, identities, repetitions and composition. It checks 4,950 marked arrows and 1,991,640 composable pairs. It does not test any claim about higher categories.
 
 ### Fibres and arrows
 
@@ -107,3 +113,48 @@ On (A,B,C) the resulting multiplication is the transpose of
 On a repeated vertex it is the transpose of the unit action. The same calculation on an arbitrary block gives iterated evaluation. The space of these constructions **with the representing action chains** is contractible by the equivalence Tᵗ → S_X. No claim of uniqueness of all algebra structures on the same bare hom objects is involved.
 
 For X = Core(V) and a the identity, an underlying arrow is a point of L(A,B), equivalently a map A → B in V. Composition is the ordinary one by the evaluation formula. Invertible arrows are exactly equivalences in V, hence paths of X. This proves completeness. For a general labelling a the construction gives a precategory, complete precisely when the corresponding comparison on paths is an equivalence.
+
+## 4. How much of the coefficient object has to be given?
+
+Here is a reduction to a property of ordinary functor objects. It avoids having to **postulate a whole simplicial diagram** to get M. It also singles out the part of the argument for which I only have the model proof.
+
+For an ordinal map α : [m] → [n] let
+
+    B_α : Vⁿ → Vᵐ
+
+be the block functor, using a fixed bracketing. Denote the single-output tensor on r variables by T_r. Use the point for zero inputs and the identity for one. These are functors on the (∞,1)-category V. To form the binary one, apply [Theorem T](../../fibrewise-tensor.md) to the two tautological families over V and classify the result on V². Its fibres are small by tensor closure on the core and its diagram factors through V because the base has groupoid homs. The same construction gives a functor with any fixed number of inputs.
+
+Here are the precise two checks for the reduction.
+
+* **Block comparison.** There are equivalences of functors B_id ≃ id and B_β B_α ≃ B_{αβ} for successive ordinal maps, merely, uniformly over the discrete parameters. These are the unit and reassociation comparisons. No coherence among choices is required. One needs comparisons natural for all functors of the inputs, beyond comparisons on their cores.
+* **Rigidity.** The groupoid of natural self-equivalences of T_r as a functor Vʳ → V is contractible, uniformly in r. One map to test is the identity section into this groupoid over ℕ. Equivalently use loops at T_r in Core(Fun(Vʳ,V)).
+
+The arities can be assembled by recursion over ℕ on the family of functor objects Fun(Vʳ,V). Append the last argument by the binary tensor. This step is a map between successive fibres by the ordinary cartesian functor operations, and a section is obtained by indexed recursion. The powers use the family of edge sets. Applying the resulting T to each indicated block gives B. A block comparison follows from natural binary unitors and a natural ternary associator by induction on the length of the appended list, then on the list of blocks. Keep the comparisons as paths until the induction is finished, or eliminate mere existence into mere existence at each step. This explains the uniformity required of the input. Both checks are ordinary statements in the proposed hierarchy.
+
+**Proposition.** These checks give M inside the theory with the size classifier.
+
+First, every B_α has contractible space of self-equivalences. For each output component restrict to its block of arguments. Extension back along the projection does not add automorphisms. Indeed insert the terminal category in each unused slot to give a section of the projection. The natural map from any tuple to this replacement is the identity on the block. Naturality along this map identifies a transformation with the extension of its restriction, also in families. Apply rigidity to the remaining inputs and take the product over outputs. This includes the constant unit blocks and the empty output. The component of B_α in the core of the functor object is therefore contractible.
+
+Now use [Theorem A of objects from homs](../../objects-from-homs.md) in
+
+    Δᵒᵖ × Cat,
+
+with Cat the underlying (∞,1)-category of categories of sufficient size. One may take a larger 2-core and restrict to the needed categories, or just use the 2-core of the classifier of the given family Vⁿ. The object labels are n ↦ ([n],Vⁿ). Keep over α the maps merely equivalent to B_α. This is a monic family of allowed maps and the block comparison gives its closure under identity and composition. Theorem A supplies a category with these homs and a functor to the product. Its projection to Δᵒᵖ is fully faithful by the contractibility just proved, and hits all objects. Invert that projection and take the second coordinate. Pull the decoding back along the result. This is M → Δᵒᵖ, with all reindexings coherent. The single-edge block projections give its Segal comparison. In particular the associativity paths supplied by composition agree with the intended ones whenever specified, by the same rigidity. ∎
+
+**Model verification.** In the inductive model the block comparison follows from the monoidal Gray product. For rigidity use [Campion's density of Gray cubes](https://arxiv.org/abs/2209.09376) and the [Gray tensor construction](https://arxiv.org/abs/2311.00205). Here are the details of the reduction to cubes.
+
+1. Each T_r preserves colimits separately by biclosedness. By density its extension from tuples of cubes is a left Kan extension along a full inclusion. Indeed substitute the canonical colimit of cubes in each argument successively. Restriction is therefore fully faithful on these functors, including on the spaces of transformations.
+2. On a tuple of cubes of dimensions d₁,…,d_r the value is the Gray cube of dimension d₁+…+d_r. These cubes are gaunt strict categories, with the free cubical cells of their Steiner presentations. Mapping **spaces** between them are discrete: the gaunt nerves are set-valued on pasting shapes, and maps between the strict nerves are strict functors. Thus there is no residual higher choice of naturality data on the restricted diagram.
+3. Induct on the sum of the dimensions. At zero the value is the point. Each codimension-one face of the result is insertion of an endpoint in one of the inputs. Naturality and induction make an automorphism fix every such face. In the free cubical presentation these faces contain all the proper generators. The unique top generator must be fixed as well: a strict automorphism preserves indecomposable generators. Equivalently count occurrences of the top generator under a map and its inverse, then use the free presentation to exclude any nonunit whiskering, since composing with the inverse could not remove that context. Thus all components are identities. The arity-zero functor is separately constant at the point.
+
+The model proof uses **density**, which is stronger than the kernel test detecting equivalences on cubes. The latter alone does not make restriction of natural-transformation spaces fully faithful. I do not have an internal proof of rigidity from the sheet or an internal verification of all the natural block comparisons for the particular fibrewise construction. Hence §4 is a conditional construction inside the kernel and a verification in the model. In §§1–3 the whole coherent coefficient is a parameter in an old context. No step there needs the rigidity proposition.
+
+## 5. Size and the interchange obstruction
+
+For a fixed index i, V_i and M_i concern i-small categories. The hom L(A,B) is i-small, while the object groupoid Core(V_i) generally lives at i+1. Thus the oriented universe is a **large structure with small homs**. To include it among structures with small object groupoids as well, go up a level and use the monoidal inclusion of the smaller coefficients. In the model it preserves tensor and unit. For the block construction, compatibility follows by applying the same chosen-arrow argument to the inclusion diagrams: see the qualification below. A fixed coefficient and a fixed groupoid of labels already suffice to state and use a single instance. The old universe-free kernel has no closed object of all small categories supplied by this argument.
+
+For precision, changing levels as a **monoidal** map requires coherent compatibility. Given the two presentations, the comparison of their block functors on small inputs must exist naturally. In the construction of §4 use the category of arrows of Cat in place of Cat, with labels V_iⁿ → V_{i+1}ⁿ. Over α use the two prescribed block components and a commuting equivalence. The two components are contractible by rigidity. The space of commuting equivalences is contractible when inhabited, by full faithfulness of the inclusion and rigidity on the smaller input. Closure follows by pasting. This gives the required coherent map. Without the comparison input, keep the original coefficient and allow larger object groupoids.
+
+Finally, morphisms of M and S_X are composed with ordinary invertible interchange. The two-variable action in the structure instead has domain L(A,B) ⊗ L(B,C). The mixed generator in this domain is still directed. For the walking square its evaluation is the noninvertible generating interchange. There is no induced requirement that action descend through the cartesian product. Thus an ordinary object of **descriptions** of oriented categories can have the oriented universe as a point. It does not follow that its own hom at two such points is the oriented category of all functors and lax cells. In particular the earlier obstruction from evaluating such a putative hom at the point still applies.
+
+The [earlier account of the lax side](directed-universe-extensions.md#e-what-can-be-kept-lax) gives the hom formula and the external substitution operations. The new content here is the one functor of strings and the construction of that functor by a terminal choice in an ordinary internal category.

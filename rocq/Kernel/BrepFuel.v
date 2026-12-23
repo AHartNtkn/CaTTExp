@@ -247,6 +247,11 @@ Proof.
   destruct s as [|D A [|r t]| |]; try lia. destruct (sort_base q E j); [|lia].
   simpl tm_bound. lia.
 Qed.
+Lemma base_cell_le q E (Sx t : Tm K) : tb (base_cell q E Sx t) <= tb t.
+Proof.
+  unfold base_cell. destruct Sx as [j| | |]; try lia. destruct (sort_base q E j); [|lia].
+  unfold last_arg. destruct t as [|D A [|r tz]| |]; try lia. simpl tm_bound. lia.
+Qed.
 Lemma base_premises_bound q E ms ix h : In h (base_premises q E ms) -> premise_bound sig rank ix h <= cb E.
 Proof.
   unfold base_premises. intros [here|here]%in_app_or.
@@ -258,14 +263,14 @@ Proof.
        destruct (lookup E i) as [[|[|[|] ? ?] [| | |] [| | |]]|]; try discriminate.
        destruct (lookup E (S i)) as [C|] eqn:fc; [|discriminate].
        pose proof (lookup_ctx_bound E (S i) C fc) as cbd. destruct C as [|? ? sc]; [discriminate|].
-       destruct (uses_from q _); [discriminate|].
+       destruct (negb (source_ok q E _) || unbased q E _); [discriminate|].
        destruct (at_base q E _) as [[|]|]; try discriminate.
        destruct (op_base q E _) as [[[[? ?] ?] ?]|]; [|discriminate].
        destruct (op_base q E _) as [[[[? ?] ?] ?]|]; [|discriminate].
        intros [= _ _ _ _ _ _ _ <-]. rewrite !yb_arr in cbd.
        assert (tb (last_arg sc) <= tb sc).
        { unfold last_arg. destruct sc as [|D A [|r tz]| |]; try lia. simpl tm_bound. lia. }
-       lia. }
+       pose proof (base_cell_le q E t (last_arg sc)). lia. }
   revert here. intros [[i m] [_ inside]]%in_flat_map. cbv beta iota in inside.
   destruct m; try contradiction. destruct (op_base q E i) as [[[[Sx T] B] d]|] eqn:ob; [|contradiction].
   destruct (at_base q E Sx) as [[BS|]|]; try contradiction. destruct inside as [<-|[]].

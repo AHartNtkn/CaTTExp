@@ -46,6 +46,14 @@ Proof. vm_compute. reflexivity. Qed.
 (* α ∗ h with only h selected goes the other way: with no marks there is none. *)
 Example right_leg_needs_mark : composite_ok 2 1 0 [6] = false.
 Proof. vm_compute. reflexivity. Qed.
+(* The boundary selected from a lower dimension up: vertical composites, and a
+   (j+1)-cell followed by a (j+2)-cell along j. No opposites are used. *)
+Definition plain_ok p q k m : bool :=
+  let Kf := top_filler kernel_name_eqb (fun _ => junk) 6 in
+  let Q := glue p q k in let B := glue_ty p q k in let Y := sel_of (len Q) (seq (2 * m) (len Q - 2 * m)) in
+  accepts [] (cyl_ctx Kf Q Y) (Kf Q B Y, cyl_ty Kf (gen Y) (coh_id Q B) B).
+Example deep_ok : plain_ok 2 2 1 0 && plain_ok 3 3 2 1 && plain_ok 1 2 0 0 && plain_ok 2 3 1 1 = true.
+Proof. vm_compute. reflexivity. Qed.
 (* A selection that is not covered *)
 Example not_covered : composite_ok 1 1 0 [2;3;4] = false.
 Proof. vm_compute. reflexivity. Qed.

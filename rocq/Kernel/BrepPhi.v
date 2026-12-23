@@ -32,9 +32,9 @@ Import ListNotations.
 
    β (BREP-β) is here for every Θ of dimension at most 1, and for higher Θ
    that is a pasting context whose cylinder needs no filler that
-   TopFillerCore.v builds from an opposite (checked: the 2-cell, and two
-   2-cells composable either way; not D³, whose top cylinder entry is junk,
-   so β is refused there, BrepPhiHigher.v); its index is d_sub qs (Λ's index), where qs are
+   TopFillerCore.v does not have or builds from an opposite (checked,
+   BrepPhiHigher.v: the 2-cell, two 2-cells composable along an arrow, and
+   the cylinder at D³; no β is built at D³ yet); its index is d_sub qs (Λ's index), where qs are
    the boundary corrections of the precomposite at the entries of dimension
    ≥ 2 (empty for dimension ≤ 1). Λ on cells is here for Θ of dimension at
    most 1, with index d_sub qs (its index) and qs empty; above that the rule

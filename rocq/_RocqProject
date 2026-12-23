@@ -214,3 +214,5 @@ Core/Registry.v
 Core/CellsTable.v
 Core/RegistryExamples.v
 Core/DualCoh.v
+Core/Multimap.v
+Core/MultimapExamples.v

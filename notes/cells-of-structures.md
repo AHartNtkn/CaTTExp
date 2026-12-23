@@ -74,8 +74,8 @@ In ω-categories the interchange 3-cell Γ of φ with a 1-cell commutes with α 
 Let Δ = (Δ₀, r) be a cone whose last entry r : u → v (or u ≡ v) is a cell of dimension j ≥ 1 between multimaps **with source X**. Put U := ∀Δ, U₀ := ∀Δ₀, and let p : U → U₀ forget r. In diagrammatic order:
 ```
 (lift)    f, f′ : W → U,    κ : f ; p → f′ ; p,    m : ∂(κ, r)     ⟹    [κ, m] : f → f′,
-                                                                        [κ, m] ; p ≡ κ,    [κ, m] ; υ_r ≡ m
-(unit)    λ : f → f′                                              ⟹    [λ ; p, λ ; υ_r] ≡ λ
+                                                                        [κ, m] ; p ≡ κ,    mv([κ, m] ; υ_r) ≡ m
+(unit)    λ : f → f′                                              ⟹    [λ ; p, mv(λ ; υ_r)] ≡ λ
 ```
 In words: **an arrow between two maps into U is an arrow κ between their images in U₀, and a cell that fills the square of κ and r.** κ stands in the gap after W and r in the gap after X, or both before, so that their shapes stand together. In other gaps there is no total cell (`reviews/cells-of-structures-second-reading-2026-12-23.md` §5).
 
@@ -85,21 +85,23 @@ In words: **an arrow between two maps into U is an arrow κ between their images
 | dimension j | the type of the total cell of ⟦D¹⟧ ⊗ ⟦Dʲ⟧: from the faces f ; υ_r and f′ ; υ_r and the interchange cells of κ with u and with v |
 | r : u ≡ v | the same, of type ≡ |
 
-*The type is computed.* κ is a cell (W, ⟦D¹⟧ ▸ U₀), and r is a cell in the gap after it. So they are two vertices of a chain, and the operation case of the coherence rule gives the type A_T of the total cell (§2 of the sheet). The checker computes A_T[ρ], with ρ given by κ, f ; υ_r, f′ ; υ_r and by the terms u and v at the structure of U₀. It moves the two faces at f and f′ along υ|Δ₀ ≡ p ; υ₀, and compares with the type of m syntactically (point C3 of the check). u and v may be any terms. No algorithm for transfor shapes is needed.
+*The type is computed.* κ is a cell (W, ⟦D¹⟧ ▸ U₀), and r is a cell in the gap after it. So they are two vertices of a chain, and the operation case of the coherence rule gives the type A_T of the total cell (§2 of the sheet). The checker computes A_T[ρ], with ρ given by κ, f ; υ_r, f′ ; υ_r and by the terms u and v at the structure of U₀. It moves the two faces at f and f′ along the cells h_u and h_v, which the program for the type of a morphism computes from υ|Δ₀ ≡ p ; υ₀, and compares with the type of m syntactically (point C3 of the check; `decidability-new-kernel.md` P9). In the conclusions, mv is the same move. u and v may be any terms. No algorithm for transfor shapes is needed.
 
-*W may be a list*, as in the rule for maps. The conclusion "[κ, m] ; υ_r ≡ m" is moved along the first one.
+*W may be a list*, as in the rule for maps. The second conclusion is moved along the first one as well.
 
 ### 5.2 Why operations need nothing
 A cone can be ordered with its operations first, since they do not mention cells. Let U₀ have operations only. Then a k-cell between maps W → U₀ is a map out of (W, ⟦Dᵏ⟧), by (shape), and (lift) for maps says that it is a value of each operation at the source S(W, ⟦Dᵏ⟧). For S = A × X that is a map out of A × (W ⊗ ⟦Dᵏ⟧), and for S = N ×_P X a map out of N ×_P (W ⊗ ⟦Dᵏ⟧), over the arrow in P. This is the old (higher), and it is right for operations. *Our error was to give an operation a second description.* The new clause has to be restricted: **This is for entries whose source is X.** At A\ᵐC a lax transformation would lift. So the counterexample does not arise in the present version, and the sources A × X and N ×_P X stay.
 
 *The coordinator's reading,* "a cell over S(W ⊗ ⟦Dᵏ⟧)", is this one, and it is derived. Its type need not be displayed as a pasting, because it is only the type of a map with source S(W ⊗ ⟦Dᵏ⟧).
 
-*Cell entries with another source, or in another gap,* lose nothing. An entry r : u → v between multimaps (X, E ▸ T) or A × X → T is a cell with source X into the function object. So the cone is equivalent to one with source X at its cells, by (lift) and (unit) for maps. Map_Y(E, E′) is an example.
+*A carrier with the `grpd_k` datum is excluded.* The definition of a cone excludes it already, since the datum has the target X, and the rule now says so. With it the clause is false. Take Δ = (a, b, r : a → b) with `grpd_1`, so U = Core([I, A]) and U₀ = Core(A × A). A lax square whose sides are invertible and whose 2-cell is not would give an arrow of U, and U is a groupoid. The apex argument above fails too, since W ⊗ ⟦Dᵏ⟧ is no groupoid. Nothing is missing: a cell of level ≥ k into U is |c| for a c of type ≡, by the datum, and cells of type ≡ into U are given by their components, by uniqueness of morphisms, with the 2-cell of the square of type ≡. In general ∀(Δ, datum) and the k-core of ∀Δ have the same universal property, so the clause at Δ and the core give everything. `cells-and-fib-soundness.md` §1.3 repairs the second version by asking for Inv of the carrier component. In the present version no such clause is needed.
+
+*Cell entries with another source, or in another gap,* lose nothing. An entry r : u → v of dimension j with source S(X) is an operation S(X) → [⟦Dʲ⟧, T], or into the residual for the gap in which r stands, and its ends are given by entries of type ≡. So the rule for maps is enough. *Currying r itself would be wrong for a directed r* (found by "Find unbiased rules for the kernel"): a cell between maps A × X → T is lax along A, and a cell between the curried maps X → A\ᵐT is pseudo along A. The cocone entry m of S114 is an example. Entries of type ≡ may be curried, as in Map_Y(E, E′).
 
 ### 5.3 What is gone from the second version
 - *The recursion on k-cells of cones,* and with it the question which name the side faces have. κ is a cell between maps, so its interchange with u is a coherence.
 - *The move along e ⊗ λ* in c ∘ f (`theorem-r-proof.md` §4.13). For g : V → W, g ; [κ, m] is compared with [g ; κ, g ; m], and no lift stands inside a type. What stays is a move along associators, between g ; (f ; p) and (g ; f) ; p (`theorem-r-proof.md` §4.13).
-- *k ≥ 2.* It follows from k = 1 with entries of every dimension (design review §1.2, unread). If that proof fails, the rule is stated for a k-cell κ, with the faces at its ends s, t given by the interchange cells of s and t with υ_r. That form is sound by the check.
+- *k ≥ 2.* It follows from k = 1 with entries of every dimension (design review §1.2; read, `reviews/cells-of-structures-check-2026-12-23.md` §6). Two facts carry the last step. The attached cell is the unique top generator of the Steiner tensor, so the two ends have the same value in 𝔉. And both ends are coherence terms over the chain, so (coh′) joins them by a cell of type ≡, along a whole sphere of such cells, one dimension at a time.
 - *First signatures* and *last structures with a carrier in a target.* The first follow by maps into cotensors. For the second nothing is claimed.
 
 ### 5.4 What it gives
@@ -118,7 +120,7 @@ A cone can be ordered with its operations first, since they do not mention cells
 ### 5.6 Proofs
 - *Soundness* [checked for the second version, and this is a case of it]. U is the pullback of U₀ and [⟦Dʲ⟧, T] over [⟦∂Dʲ⟧, T]. An arrow into U over κ is an extension of a multimap from (W, ∂(⟦D¹⟧ ⊗ ⟦Dʲ⟧)) to (W, ⟦D¹⟧ ⊗ ⟦Dʲ⟧), and the Gray tensor of two disks has one top cell.
 - *Theorem R.* The package of `theorem-r-proof.md` §4.13 at a cell entry with source X. Its data no longer contain an earlier solution, since κ is an argument.
-- *Canonicity.* One row in the gluing: the comparison ⟦D¹ ⊗ Dʲ⟧ → ⟦D¹⟧ ⊗ ⟦Dʲ⟧ is invertible if it is in C and in the syntax [sketch].
+- *Canonicity.* One row in the gluing: the comparison ⟦D¹ ⊗ Dʲ⟧ → ⟦D¹⟧ ⊗ ⟦Dʲ⟧ is invertible if it is in C and in the syntax [argued twice: `canonicity-new-kernel-assembled.md` §17, and independently §18; §17 is read, `reviews/canonicity-cells-of-cones-check-2026-12-23.md`. Clash list 0 open with `--cells` and `--arrow-lift` together].
 - *Decidability.* One computation of a type by SC and one syntactic comparison [checked].
 
 ## 6. To do
@@ -126,8 +128,8 @@ A cone can be ordered with its operations first, since they do not mention cells
 | | Item | Owner |
 |---|---|---|
 | 1 | A reading of §§2, 3 and of the second version of §5 | done, `reviews/cells-of-structures-check-2026-12-23.md` |
-| 2 | A reading of §5 as it is now, and of "k = 1 is enough" (design review §1.2) | "Check kernel derivations and decidability" |
+| 2 | A reading of §5 as it is now, and of "k = 1 is enough" (design review §1.2) | done, §§5, 6 of the same check. Its one correction, on cell entries with another source, is applied in §5.2 |
 | 3 | Is the lax square derivable with descent at →? | "Settle chapter 8's multimap judgment" |
 | 4 | Theorem R §4.13 for this version | done (PR 3276): the package is P3 at the apex W ⊗ ⟦Dᵏ⟧ |
-| 5 | The row for canonicity | "Build comparison cells for closed binders" |
+| 5 | The row for canonicity | argued, `canonicity-new-kernel-assembled.md` §17 ("Settle what the surface may identify"), and independently §18 (CCB), which agrees; §17 read, `reviews/canonicity-cells-of-cones-check-2026-12-23.md` |
 | 6 | Sheet §6 and chapter 9 | this thread |

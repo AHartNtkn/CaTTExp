@@ -44,10 +44,11 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
 | §6 | \|W\|, Core | P4, P8′: pointwise | the check §2 |
 | §6 | Img, (full) both directions | P4 and P8′: Img pointwise by Ran_j; (full) a proposition, pointwise | the check §2 |
 | §6, set B | D, Cell, (img), (cells) | P8′: Cell pointwise because its sources use only the constant ℕ and D | PR 3115, **unread** |
-| §7 | Fib(X), maps of fibrations, map objects | limits, P2; the map objects are last structures with the parameter on the left | — |
-| §7 | (DESC) at → and ≡, level 0 | P9: sections over J, R_{S,J} an equivalence of categories, the comma in the solution | the check §1, written in (PR 3089) |
-| §7 | (DESC-maps) at → and ≡ | P9, finite form: Inv of the comparison, inhabited through W-points with V_W | PR 3146; its C and D rows read in `reviews/kernel-soundness-61-check-2026-12-23.md` (with Q0′ repaired there through ∞-surjective units) |
-| §7 | (DESC), (DESC-maps) at the sign v = − | §4.12 (c): P9 conjugated by the total dual, applied pointwise | argued here, **unread** |
+| §7 | Fib(X) in the ℓ-form (α, o, ℓ, c, Inv(P)), maps of fibrations, map objects | §4.9′ (a): T E, α ↓ E and M are limits by the constant ⟦D¹⟧, so they are pointwise. P is pointwise and Inv(P) is pointwise, so Fib_J(S) is the sections of §4.9 (b). That Fib is a property is a derivation in the kernel (`fibrations-by-lifts.md` §2), so it needs no package | argued here, **unread** |
+| §7 | **(universal)** at → and ≡ | §4.9′ (b): L(t) is a first structure with the constant I in its source, so it is pointwise (the nested first case of H4′(b), with the Inv entry read uncurried as in §4.12 (b)). The map L(t) → E is pointwise, and Inv is a proposition, inhabited at each j by soundness in 𝒱 | argued here, **unread** |
+| §7 | **(effective)** at → and ≡ | §4.9′ (c): each output is a property given the earlier ones, and is checked pointwise. The fibration structure needs the transitions L(h_j) → u*L(h_{j′}) to be maps of fibrations, which follows from `descent-comparison-form.md` §3 in 𝒱 | argued here, **unread** |
+| §7 | (universal), (effective) at v = − | §4.12 (c): conjugated by the total dual | argued here, **unread** |
+| §5 | (DESC), (DESC-maps), now opaque definitions | their bodies, from `descent-forms-translation.md` §1 (read: `reviews/descent-forms-translation-argued-lines-check-2026-12-23.md`), by Theorem′. The old P9 (§4.9) is kept as a consistency check. It computes the same values | translation read |
 | §8 | planar trees in (coh′); composition of multimaps | P11 for composites, P2 for ⊗ and the residuals, the complex of Δ for coherences | §4.11 agreed with `kernel-soundness.md` §52 and read there (R1–R3) |
 | §8 | (prod) at every n, with (A1) at n = 0 and (C1′) at n = 2 | §4.12 (b): P(A⃗) pointwise by Ran_j; Inv of the canonical map is a proposition, pointwise | n = 0, 2: `kernel-soundness.md` §52. General n: argued here, **unread** |
 | §9 | `trunc n`, `grpd_k` | entries of signatures; nothing to interpret | — |
@@ -391,6 +392,30 @@ By (c) and (d), the R_{S_j} are equivalences of categories that commute with u*.
 
 **What is not covered.** Gl (T5), as for every package. And (c) is at citation level in Cat_ω. For C and the coinductively complete model it is H3's obligation, and it is owned by "Prove the whole kernel sound".
 
+### 4.9′ The rules now on the sheet: (universal), (effective), and Fib(X) in the ℓ-form [added 2026-12-23; argued, unread]
+
+*Sheet §7 has (universal) and (effective) as the rules, and (DESC) and (DESC-maps) are derived (§11). So the packages above, for (DESC) and (DESC-maps), are kept only as a check: those two are now opaque definitions, and their values in 𝒱^J are the values of their bodies (`descent-forms-translation.md` §§1–2, read). Fib(X) is now the ℓ-form, which replaces the algebra form α ∘ η ≡ 1, Inv(α · ρ) assumed in (b) above.*
+
+**(a) Fib(X) in 𝒱^J.** The entries are α : T E → E, o : p ∘ α ≡ cod, ℓ : pr → α, c, and Inv(P), with P : L → Q a map of last structures over T E × E.
+- T E = E ×_X [⟦D¹⟧, X] is a limit by a constant shape, so it is pointwise.
+- L represents (t, e, v : α t → e), so it is the comma α ↓ E. Q is the object M of (t, e, a, k, r). Both are limits by ⟦D¹⟧ and ⟦D²⟧, so both are pointwise. P is a map between them, so P is pointwise, and Inv(P) holds in 𝒱^J iff it holds at every j.
+- So ℓ-data on p in 𝒱^J are ℓ-data on each p_j, natural in j. Naturality of α says that the transitions preserve transport. Conversely, the pointwise transports of a section are natural because the transitions are maps of fibrations. This is (b) above with the ℓ-form in place of the algebra form, and the conclusion is the same: Fib_J(S) is the category of sections of the Fib(S_j).
+- That any two elements are joined is a derivation in the kernel (`fibrations-by-lifts.md` §2), so it needs no package.
+
+**(b) (universal).** Data: F ∈ Fib_J(S), with its ends E₀, E₁ and transport t = tr_c.
+- Each of these is a term built from limits, so each is pointwise. Hence (F_j, t_j) is the datum at j.
+- L(t) = μ(X; i₁, m : (E₀, I ▸ X), m|₁ ≡ t ; i₁, Inv of the square) is a first structure. Its parameters stand in sources, and I is constant. So it is the nested first case of H4′(b), with the Inv entry read on the uncurried multimap, as for P(A⃗) in §4.12 (b). Hence L(t)_j ≃ L(t_j).
+- The map L(t) → E is the lift of (the lifts, the end 1), so it is pointwise.
+- Solution: an element of Inv of that map. This is a proposition, contractible once inhabited, and it is inhabited at each j by (universal) in 𝒱.
+
+**(c) (effective).** Data: E₀, E₁ ∈ Fib_J(A), and any h : E₀ → E₁ over A. L(h)_j ≃ L(h_j) as in (b). The outputs, in order:
+- *A fibration structure on L(h) → S.* By (a) it is a property, and it exists iff each L(h_j) is a fibration, which is (effective) in 𝒱, and each transition L(h_j) → u*L(h_{j′}) is a map of fibrations. The transition is L of the transitions of E₀ and E₁, which are maps of fibrations, with σ the naturality square of h, of type ≡. A map of the form (h₀, h₁, σ) with σ of type ≡ is a map of fibrations by the Theorem of `descent-comparison-form.md` §3, sound in 𝒱. At ≡ the same holds by the case ≡.
+- *Inv of the ends E_k → ι_k*L(h), and Inv of the comparison tr_c ⇒ h.* These are propositions. Both maps are pointwise, so they are invertible because they are invertible at each j by (effective) in 𝒱.
+
+So each solution space is a proposition and is inhabited, which gives (S-contr). (S-face) and (S-deg) hold because faces and projections are values.
+
+**(d) What changes above.** At level 0, P9 is now the value of the body of glue, which is the pushout of total objects at ≡ and L(e) at →. The two computations agree, since both are fibres of R_{S,J}. The finite form for maps is the theorem of `descent-comparison-form.md` §3 read in 𝒱^J. Its input, maps out of L(h), is P4. So the check through W-points above is no longer needed, but it remains correct.
+
 ### 4.10 P10 and the remaining heads (repair T4) [P10 repaired after the second reading, §1.3; checked and applied]
 
 **P10: (CYL-ind)** (repair of the second reading §1.3, checked here).
@@ -484,7 +509,7 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - *N ×_P X.* Here W ⊗ ⟦Dᵏ⟧ needs a map to P. It is the component of k₀ at the earlier entry x : X → P, a k-cell between x_c and x_{c′}, curried to W ⊗ ⟦Dᵏ⟧ → P. Then N ×_P (W ⊗ ⟦Dᵏ⟧) is the pullback along it. Its ends restrict to N ×_P W along x_c and x_{c′}, so the faces are c_e and c′_e. ✓
 - *Soundness.* At an operation, the repaired datum is a cone on the cylinder W ⊗ ⟦Dᵏ⟧, with the given ends. By (shape), a k-cell W → U is a map W ⊗ ⟦Dᵏ⟧ → U, and U represents cones naturally in the apex. So the k-cells of cones are the k-cells into U, for every linear source. In Theorem R this is **P3 at apex W ⊗ Dᵏ** (§4.3) unchanged, and N ×_P – is a pullback, so it is pointwise.
 - *Cell entries with such sources* need the same reading: r : u → v of dimension j between maps S(X) → T gives a cell over S(W ⊗ ⟦Dᵏ⟧) ⊗ ⟦Dʲ⟧ with the interchange boundary. For S = X this is the note's componentwise type, by ⟦Dᵏ ⊗ Dʲ⟧ ≃ ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧.
-- *Coinductive objects.* Read the same way, a k-cell of structures is a structure on the cylinder, with S(W ⊗ ⟦Dᵏ⟧) → T(W ⊗ ⟦Dᵏ⟧) and the given ends. Then k-cells into U are maps W ⊗ ⟦Dᵏ⟧ → U, which correspond to structures on the cylinder by (∞,1)-terminality alone. So **no (∞,ω)-terminality and no tensoring of structures is needed**, and the open point for last structures closes. The same holds in Gl: §62's (P, U_syn, x) at the cylinder.
+- *Coinductive objects. [Corrected 2026-12-23, `reviews/cells-and-fib-soundness-check-2026-12-23.md`: the claim that follows is sound only as a one-way lift, which is (lift) at k = 0 on the cylinder. It is not an equivalence, because maps into a coinductive object are not structures on their source (streams: a point of A^ℕ is not a structure on ⊤). The clause is for cones only.]* *Coinductive objects.* Read the same way, a k-cell of structures is a structure on the cylinder, with S(W ⊗ ⟦Dᵏ⟧) → T(W ⊗ ⟦Dᵏ⟧) and the given ends. Then k-cells into U are maps W ⊗ ⟦Dᵏ⟧ → U, which correspond to structures on the cylinder by (∞,1)-terminality alone. So **no (∞,ω)-terminality and no tensoring of structures is needed**, and the open point for last structures closes. The same holds in Gl: §62's (P, U_syn, x) at the cylinder.
 - *What stays.* The move along e ⊗ λ under precomposition (below), now read as a move along S applied to λ's cylinder. And T5's row "(lift) at k-cells", now just "the rule at apex W ⊗ ⟦Dᵏ⟧ in Gl", which §62's rows give once (shape) holds in Gl.
 
 **Where the definition needs a sentence: transport of a k-cell of cones along a map or a morphism.** This is the place the coordinator asked about, where a map meets a term built by the rule.

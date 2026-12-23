@@ -1,0 +1,82 @@
+# Coherences over Δ and A only: the contraction is a judgment, found without search
+
+*Status, 2026-12-23. By "Move the formalization to Rocq". §2 is proved in Rocq (`contraction_unique`, `rocq/Core/ContractOrder.v`). §3–§5 are proofs on paper, not checked by anyone else yet. The Rocq version is the next step (`port-scope.md`, N15).*
+
+## 1. The rule
+
+The coherence rule over contexts with cells t ≡ u ([invertible-cells-by-coherence.md](invertible-cells-by-coherence.md)) has terms that display the cells to contract, the result Γ₀, A[κ], and the order in which Γ₀ is listed. The display is determined by Δ and A. So it goes. The text for the spec, with the judgment Δ ⊢ct Γ₀ ("Δ contracts to the pasting context Γ₀"), is in [coherence-without-display.md](coherence-without-display.md). This note has the proofs it asks for.
+
+    Δ ⊢ A      Δ ⊢ct Γ₀, by κ      CaTT's condition on (Γ₀, A[κ])      Θ ⊢ σ : Δ
+    ──────────────────────────────────────────────────────────────────────────────
+                                Θ ⊢ coh_{Δ,A}[σ] : A[σ]
+
+As with ⊢ps, Δ ⊢ct Γ₀ is a decidable judgment on the context. It has at most one derivable result (§2), and a fixed order finds it (§3). There is no premise that κ is a substitution (§5). Two terms that differed only in the display are now the same term. If Δ has no cell of type ≡, then κ is the identity and this is CaTT's rule.
+
+*This is the first form, where all cells of type ≡ are contracted and Γ₀ is a pasting context.* In the general form (coh′), Δ is contracted along some of its cells to any context. Which cells is a real choice there, and Δ keeps its list. Nothing below covers that case.
+
+**Elimination.** A state is a substitution s from the variables of Δ to terms over them. At the start it is the identity. A step takes a cell c : a ≡_B b of Δ with s(c) = c, such that one of a[s], b[s] is a variable y and the other is a term u that does not contain y. It replaces s by s followed by y := u, c := refl_u. A step is written y ← c. The context is contracted when no variable x with s(x) = x has a type t ≡ u. Then Γ₀ has the variables x with s(x) = x, and κ is s.
+
+"c is *solved* by τ" means a[τ] = b[τ] and τ(c) = refl_{B[τ]}(a[τ]). Every step solves its cell, and later steps keep it solved. If τ solves the cells of all steps of s, then τ = τ after s (**factoring**).
+
+## 2. The result is unique
+
+`contraction_unique`. The one point that needs care is that two eliminations can contract different cells, because a cell can also be removed as the end y of a cell one dimension higher.
+
+**Joining.** Write x ~ e if x and e are linked by the cells a ≡ b that s contracts, one dimension above x. For each variable x, one of these holds: x ~ e with e a contracted cell; x ~ e with e not a variable; or x ~ e with s(x) = s(e) = e a variable that is left (`run_joined`). All terms of one such class have literally the same type over Δ, since a and b do.
+
+## 3. From the highest dimension down, no step is ever wrong
+
+*A guess that is wrong:* contract any cell that can be contracted, until none is left. That can get stuck where another order succeeds (the example below the theorem).
+
+> **Theorem.** Let some elimination κ contract Δ. Then an elimination that always takes a cell of the highest dimension among the cells of type ≡ that are left, with any choice of the end y where both ends allow it, never gets stuck, and contracts Δ.
+
+Without "the highest dimension" this is false. In x, y, p : x ≡ y, q : x ≡ y, d : (p⁻¹)⁻¹ ≡ q, f : p ≡ q, e : W(f) ≡ d one can contract p first, then d, and f : refl ≡ (refl⁻¹)⁻¹ is stuck. From the top, e removes d, then f removes p or q, and then the last one of p, q removes x or y. (Run with the kernel's checker, see [the decidability review](reviews/decidability-new-kernel-check-2026-12-23.md) after C1.)
+
+**Lemma 1 (independence).** Let κ be an elimination and m : a ≡ b one of the cells it contracts. There is a substitution τ that solves every other cell that κ contracts, and for which one of a[τ], b[τ] is a variable z that does not occur in the other one, w.
+
+*Proof.* By induction on the steps, with the invariant that the state is τ followed by z := w, m := refl. At the step y ← m, let τ be the state before it, z = y, w = u. Now let a later step y₂ ← m₂ have the ends y₂ and u₂ in the state, and the ends P and Q in τ. So P[z := w] = y₂ and Q[z := w] = u₂, and y₂ does not occur in u₂.
+
+- If P = y₂, then y₂ does not occur in Q, since y₂ ≠ z would survive in u₂. Take τ' = τ followed by y₂ := Q, m₂ := refl. The new w is w[y₂ := Q]. If it contained z, then y₂ would be in w and z in Q, so y₂ would be in Q[z := w] = u₂. The two orders of replacing give the same state.
+- Otherwise P = z and w = y₂. Then neither z nor y₂ occurs in Q, since either would put y₂ in u₂. So Q = u₂. Take τ' = τ followed by z := Q, m₂ := refl. The ends of m are now y₂ and Q, so the new z is y₂ and the new w is Q. ∎
+
+**Lemma 2 (twins).** Let s be an elimination from the highest dimension down, and c a cell of dimension n with s(c) = c, where no cell of type ≡ and of dimension above n is left in s. Suppose that κ solves the cells contracted by s, and s solves the cells of dimension above n contracted by κ. Then c ~ m in κ for a cell m that κ contracts. So m has the same type a ≡ b as c, and κ solves c.
+
+*Proof.* By joining in κ, c ~ e. The linking cells have dimension n + 1, so s solves them, and s(e) = s(c) = c. So e is a variable. It is not one that is left in κ, since its type is a ≡ b and κ contracts Δ. So e is a contracted cell. ∎
+
+*Proof of the theorem.* The invariant is that κ solves all cells that s has contracted, and that s solves all cells contracted by κ of dimension above n, the dimension at which s works.
+
+*A step exists.* Let c : a ≡ b be the cell that s takes, m its twin, and τ from Lemma 1 for κ and m. First, τ solves every cell c′ that s has contracted. Let m′ be the twin of c′ from the time when s took it. If m′ = m, then c ~ c′ in κ, through cells that s solves. So s(c′) = s(c) = c, but s(c′) is a refl. So m′ ≠ m, τ solves m′ and the links, and with them c′, which has the same type as m′. Now factoring gives a[s][τ] = a[τ] and b[s][τ] = b[τ]. One of these is a variable and they are different. A term that is not a variable stays one that is not a variable, so one of a[s], b[s] is a variable y, and the other, u, is not y. Since κ solves c, factoring gives κ(y) = κ(u). If y occurred in u ≠ y, then κ(y) would be a proper part of itself. For the same reason c does not occur in u or B[s], because κ(c) = refl(κ(u)). So the step can be made, and κ solves c.
+
+*Going down.* When no cell of dimension n is left in s, let m be a cell of dimension n that κ contracts. By joining in s, m ~ e through cells that s contracted, which κ solves. A variable that is left is excluded, since it would be a cell of dimension n. If e is a cell that s contracted, it has the type of m, so s solves m too. If e is not a variable, then κ(e) = κ(m) is a refl, so e itself has the head refl. A typed term of type a ≡ b with this head is refl_a, with a and b literally equal. So s(m) = s(e) = refl, and s solves m. ∎
+
+So a checker needs no search and no labels. The number of steps is at most the number of cells of type ≡ in Δ.
+
+## 4. The order of Γ₀
+
+The variables that are left have at most one listing that is a pasting context (`pasting_rigid`, `rocq/PasteRigid.v`). The proof of `pasting_rigid` gives the algorithm. Call an arrow f of the second kind if no arrow has f as its target. The parser of pasting contexts keeps a list of possible sources, one in each dimension. The next pair to list is the pair (y, f : x → y) with f of the second kind and x the highest source in the list that has such an f. In a pasting context there is at most one such f for each x, and once a pair is attached at x no higher source is used again.
+
+## 5. κ is typed
+
+> **Proposition.** Let Δ be a context, κ an elimination that contracts it, and let the entries x : D(x)[κ], for the variables x that are left, form a pasting context Γ₀. Then κ is a substitution from Γ₀ to Δ.
+
+*Proof.* See [the check](reviews/contraction-without-display-check-2026-12-23.md) §1: by induction on the steps, every state s is a substitution Γ_s ⊢ s : Δ for some listing Γ_s of the variables that are left. A step y ← c with other end u first moves the variables of u, with those of their types, in front of y. The proof below was the first attempt, and its measure is not complete.
+
+*Proof.* Order the variables of Δ by elimination. The value of an end y ← c is κ(t), for t the other end of c or, along ~, a term that y is joined to, and a variable in the value of an end is left or removed at a later step. So the relation "y is removed by a cell whose other end contains x" has no cycle. By induction along it, κ(x) has the type D(x)[κ].
+
+- If x is left, this is the definition of Γ₀.
+- If x is contracted, x : a ≡_B b, then κ(x) = refl(κ(a)). It has the type a[κ] ≡ a[κ] if a[κ] has the type B[κ].
+- If x is joined to a term e that is not a variable, then e has the type D(x) over Δ, literally, and κ(x) = e[κ]. A term keeps its type under a substitution that is typed on the variables that occur in the term.
+
+∎ *(In the second case, a may have variables that are declared before x and removed later. The order to use is the one in which κ is computed, not the order of Δ. The Rocq proof has to give one measure for all three cases. This is the least finished step of this note.)*
+
+## 6. What follows
+
+- The rule has no part that CaTT's rule does not have, apart from the judgment ⊢ct in place of ⊢ps.
+- The duality D sends coh_{Δ,A} to coh over the dual Δ and A, with nothing else to turn.
+- The planar rule for multimaps ([chapter 8](../spec/)) can use the same judgment. Whether Lemma 2 and §4 hold for trees with several inputs is for "Settle chapter 8's multimap judgment".
+
+| Open | Owner |
+|---|---|
+| §3, §4, §5 in Rocq, then the row with the index (Δ, A), and D and the examples on it | "Move the formalization to Rocq" |
+| An independent reading of §3 and §5 | **done**: §3 correct, §5 true with a shorter proof by induction on the steps, also for planar contexts ([check](reviews/contraction-without-display-check-2026-12-23.md)) |
+| The planar version | "Settle chapter 8's multimap judgment" |

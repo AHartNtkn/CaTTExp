@@ -1,64 +1,32 @@
-# Fib(X) without ρ and without the connection: α as a left adjoint of η
+# Fib(X) as an adjunction: superseded, with the counterexamples
 
-*2026-12-23, "Settle the kernel mark judgment", answering the Rocq port of D1 ("Move the formalization to Rocq"): ρ : 1 ⇒ η ∘ α in the sheet §7 uses the connection min : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧), and no term for min is known from the present rules once the shape-pair row is not derived. Argument level. **Corrected twice on 2026-12-23.** The first telescope (a, t, τ₁, τ₂) was not a property (reading by "Move the formalization to Rocq"). The second (u, i₁, i₂) was not one either, and its §3 failed (`reviews/fib-as-adjunction-check-2026-12-23.md`, F1–F3). **Third correction (03:05Z):** the repair "u pseudo" of PR 3224 was wrong. It excludes 1_X, whose unit has the directed filler φ as its naturality cell (the coordinator's counterexample). The review's form is right once j is read as what it says: Inv of a map of *objects*, so a bijection on W-points for every W, lax W-families included. My counterexample over ⊤ checked j only at W = ⊤. §0 gives the form, §1 the three tests, §2 the property, §3 redundancy. Older versions are in git history (PRs 3204, 3224).*
+*2026-12-23, "Settle the kernel mark judgment". **The form to use is `fibrations-by-lifts.md`** (α, o, ℓ : pr → α, c : (ℓ ▹ p) ; |o| ≡ uni, j : Inv(P)). It has no connection and no square term. What it means for the sheet and the descent notes, place by place, is in `fibrations-by-lifts-sheet-text.md`. The versions of this note are in git (PRs 3189 to 3240). What stays here is what each earlier form got wrong, so that none of them comes back.*
 
-## 0. The form
+## 1. Why the sheet's form had to go
 
-```
-Fib(X) :=  E : ⋆,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,
-           u : 1_{TE} ⇒ η ∘ α                  (a lax cell, a map T E ⊗ ⟦D¹⟧ → T E),
-           v : u lies over X,
-           j₀ : Inv(the comma component of u),
-           j  : Inv(P_u)                       (Inv of a map of objects over T E × E)
-```
-- **The hom objects.** H := (α ∘ pr₁) ↓ pr₂, the lax comma over T E × E, whose W-points are (t : W → T E, e″ : W → E, a cell α t ⇒ e″ between maps W → E). H′ := (pr_E ∘ pr₁) ↓ pr₂ ×^≡_{(p pr_E pr₁) ↓ (p pr₂)} (cod pr₁) ↓ (p pr₂), with the pseudo pullback. Both are limits, like Fib(F, F′) of the sheet §7.
-- **P_u : H → H′** over T E × E is v ↦ (v ∘ ℓ, p v, c), where ℓ := pr_E ▹ u is the E-component of u, a cell pr_E ⇒ α between maps T E → E, and c is built from the comma component of u. This is a term of (coh) and the comma structure. j₀ makes the comma component invertible, which P_u needs in order to land in the *pseudo* pullback.
-- **j is one statement for every level.** At a W-point t : W → T E, P_u composes with the whiskered cell ℓ ▹ t. For W = ⟦D¹⟧ and t an arrow w of T E, that cell contains the naturality cell σ_w of u at w. So Inv(P_u) at W-points says that ℓ is cocartesian in W-families. That is what pins σ_w, and in every dimension, as the coordinator asked. No condition per level is added.
-- **Derived** (review, "Repair"): the counit a, t, (tr-lift) (which is j), (tr-comp); for maps, Inv(c_h) with c_h := α′ · Th · u.
-- **Open under every form:** a square term from its boundary (min, the fold), to exhibit u for T Y and the comma projections (review F3). For 1_X it is not needed: see §1.
+The sheet's form (a, t, i : Inv(α · ρ)) needs ρ : 1 ⇒ η ∘ α, the image under Tα of the connection square. The connection min : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧) is a square term built from its boundary, which is the shape-pair row. That row is open. So the definition of a fibration rested on an open row. That was enough reason to look for a form without it.
 
-## 1. The three tests
+## 2. The counterexamples
 
-**(a) p = 1_X, with directed 2-cells in X.** T E = [⟦D¹⟧, X], α = cod, u at f : x₀ → x has E-component f, and at w = (a, b, φ) : f → f′ its naturality cell is φ.
-- At W = ⊤, P_u(v) = (v ∘ f, v, c). The pullback over Hom_X(x₀, e″) identifies the first component with the composite of the second with f. So P_u is invertible.
-- At W = ⟦D¹⟧, over w and an arrow g of X, a point of H is a square v from b to g. P_u(v) = (v ∘ (ℓ ▹ w), v, c), with ℓ ▹ w the square (f, f′, φ). The pullback again makes the first component the composite of the second with that square, so P_u is a bijection there too.
-- Higher W go the same way. So 1_X satisfies the entries with u lax and its directed φ.
-- This is the case that "u pseudo" wrongly excluded.
+**C1. (a, t, τ₁, τ₂), the triangle cells as entries: not a property.** Over ⊤, take E := B²ℤ. τ₂ is a 2-cell of E between identities, so its values form ℤ, and different values are not joined. Found by the reading of "Move the formalization to Rocq".
 
-**(b) The γ over ⊤** (E := ΣM, p : E → ⊤, α := 1, u with component 1 and naturality cells γ_m).
-- At W = ⊤, P_u is the identity. That was my mistake: I stopped there.
-- At W = ⟦D¹⟧, over w = x and an arrow g, a point of H is a square (a, b, ψ : g ⊗ a ⇒ b ⊗ x), and P_u sends ψ to ψ ∘ (b ⊗ γ_x) = ψ ∘ z.
-- At g = x and a = b = 1, both ψ = id and ψ = z are sent to z. So P_u is not injective on ⟦D¹⟧-points, and j fails.
-- **Excluded**, as it must be. The canonical u (γ = id) gives P_u = 1.
+**C2. (u, i₁ : Inv(u ▹ η), i₂ : Inv(α ▹ u)): not a property.** The example is from `fibrations-by-lifts.md` §5, checked in Rocq (`rocq/Design/FibrationTests.v`).
+- Let X have objects 0 and 1, with Hom(0, 1) := Set, trivial endo-homs, and no map 1 → 0.
+- Let G A := A × {0, 1}, with γ a := (a, 0) and the projection s. Then γ ; s = 1 and γ is not invertible.
+- On 1_X, u with filler γ_f satisfies u, i₁ and i₂, and so does the canonical u. The two are joined only if γ is invertible.
+- The earlier example (F1 of `reviews/fib-as-adjunction-check-2026-12-23.md`, an idempotent z over ΣM) is withdrawn there, because its u is not a lax transformation.
+- The review also found F2: the two triangles give only a lax adjunction, a reflection of hom-categories (§2.2 of `cocart-as-comma-algebras.md`).
 
-**(c) F1's z over ΣM** (p = 1_X, u^γ with filler γ_f). Its comma component at x is γ_x = z, which is not invertible. So j₀ fails at W = ⊤. **Excluded.**
+**C3. "u pseudo" (PR 3224): excludes 1_X.** If X has directed 2-cells, the unit of 1_X has as its naturality cell, at a square w = (a, b, φ), the filler φ. That cell is directed. So requiring u to be pseudo refuses the identity, which has to be a fibration. Found by the coordinator and another thread.
 
-## 2. A property in every dimension
+**C4. The pointwise reading of j: too weak.** Take E := ΣM over ⊤ with α := 1, and ℓ with naturality cells γ_w for a non-invertible monoidal endo-transformation γ of the identity, for example M = {1, x}, x ⊗ x = x, γ_x = z idempotent. At single points P is the identity. At ⟦D¹⟧-points it sends both id_x and z to z. So j must be Inv of a map of whole objects with the parameter W on the left, not one map of homs per point (`fibrations-by-lifts.md` §3 (b)).
 
-Fix (E, p). By j at W-points for each W, the pair (α ▹ t, ℓ ▹ t) represents, in W-families, the functor e″ ↦ H′ at (t, e″). So it is unique up to a contractible choice, for each W, naturally in W, because the hom objects are limits and their W-points are maps out of W. W ranges over the cells of T E: points (W = ⊤), arrows (W = ⟦D¹⟧) and their naturality cells σ, and so on (W = ⟦Dᵏ⟧). So (α, u) is determined on every cell of T E up to a contractible choice, and then on T E itself, which is the colimit of its cells. o and v are ≡-entries, and j₀ and j are Inv, so they are properties. ∎ (argument level, unread)
+## 3. u from ℓ and c
 
-*Why a section L : T E → [⟦D¹⟧, E] with a left adjoint property does not do it.* In the lax cotensor the arrows between two arrows of E are lax squares. Over ⊤, the identity arrow 1_t does not represent Hom(t, ev₀ –): the fibre over a is a coslice of Hom(t, g₁), not ⊤. The lari form is an (∞,1) statement, and at ω its homs must be read through P_u's pseudo pullback, which is j.
+If (lift) holds for cells between structures (`cells-of-structures.md` §5), then the unit u : 1_{TE} ⇒ η ∘ α of the forms above is a term built from ℓ and c. Only the case of that rule whose entries are operations and 1-cells is used.
+- u is a cell between maps into T E = E ×_X [⟦D¹⟧, X], so it is a cell of structures.
+- Its E-component is ℓ.
+- Its [⟦D¹⟧, X]-component has three parts: k_a := ℓ ▹ p moved by |o|; k_b := 1_cod; and k_r, given by c. k_r has type ≡, which was j₀.
+- The pullback condition is c again.
 
-## 3. Is anything redundant?
-
-- **u**: P_u is built from ℓ = pr_E ▹ u and from u's comma component, so j cannot be stated without u. u is determined once it exists (§2), not given by the other entries.
-- **j₀**: needed to type P_u into the pseudo pullback. Without it, F1's u^γ satisfies the rest.
-- **v**: pins the X-component of u to ≡ 1.
-- **u is lax, not pseudo**, by test (a).
-- **a, t, i, i₁, i₂** are not entries: they are derived, or implied by j.
-- **ℓ and c suffice; u is derived** (revised 03:08Z). The candidate of "Decide whether the kernel needs marks" is ℓ : pr → α lax, c : (ℓ ▹ p);|o| ≡ uni, and Inv(P) with W on the left. It passes the three tests of §1, and it is the form to keep. With the repaired (lift) for cells between structures (`cells-of-structures.md` §5, unread), u comes back in one step.
-  - u is a cell 1 ⇒ η ∘ α between maps into the limit T E = E ×_X [⟦D¹⟧, X]. By (lift) at cells, it is given by a cell of structures, which has three parts.
-  - *E-component:* ℓ : pr_E ⇒ α.
-  - *[⟦D¹⟧, X]-component:* a cell from t ↦ f_t to t ↦ 1_{cod t}. For Φ = (a, b, r : a → b) a cell of structures is k_a, k_b and k_r : c_r · k_b → k_a · c′_r. Here k_a := ℓ ▹ p, moved by |o|; k_b := 1_cod, which is v; and k_r : f ; 1 → p ℓ ; 1 is the cell given by c, of type ≡, so invertible, which is j₀.
-  - *The pullback condition:* the E-component over p agrees with the dom-component, by c again.
-  
-  This uses only the case of `cells-of-structures.md` §5 whose entries are operations and 1-cells, which needs no choice of boundaries. So nothing is lost by leaving u out once that repair is in. Putting u in the definition would make (DESC) return a connection only because the definition asks for one, which the coordinator rightly calls smuggling: 1_X could not be shown to be a fibration without a connection. If the repair is not adopted, u is not derivable from ℓ and c (a square cannot be built from its boundary), and the question reopens.
-
-## 4. Open
-
-| Item | Owner |
-|---|---|
-| A reading of §§1–2 | requested from the coordinator |
-| The sheet §7 | "Make the kernel uniform in CaTT style", after that reading, with j stated explicitly as Inv of the map of objects H → H′ |
-| Square terms from boundaries, for T Y and the comma projections | the owner of the shape-pair row |
-| Soundness in Cat_ω | "Prove the whole kernel sound" |
+So nothing is lost by leaving u out. Without that rule u is not derivable, because a square cannot be built from its boundary. The free fibration and the comma projections need the same square, S₁ (`fibrations-by-lifts.md` §4).

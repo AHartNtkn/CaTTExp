@@ -6,7 +6,8 @@
    without a frame at the signature with the same carriers over G (`nat_row`; `natb_row` for
    (nat-β), where only the head of the (nat) term in the result differs). So every typed term of
    the rule with a frame is one of the rule without, with the same arguments and the same type
-   (`nat_frame_typed`): the frame adds no new cell here.
+   (`nat_frame_typed`). This is about one term at a time: that the two heads can be exchanged in a
+   whole derivation is not shown.
 
    Not here: signatures with operations or cells. Their morphisms' types name (nat) at the
    signature itself, so the two rows are equal only up to ≡ (notes/frames-are-derived.md §1). *)

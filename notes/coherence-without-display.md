@@ -1,6 +1,6 @@
 # Coherences written as in CaTT: the replacement text
 
-*2026-12-23, ledger S105. By "Rewrite the kernel summary sheet", at the coordinator's request. A prepared text. It goes into the spec when the two statements of §3 are proved.*
+*2026-12-23, ledger S105. By "Rewrite the kernel summary sheet", at the coordinator's request. **In the spec since 2026-12-23** (sheet §§1, 4; chapter 1 §1.1; chapter 3 §3.2), with one change to the text of §2: in the general case Δ displays only the **set** C of contracted cells, without ends or order (`reviews/contraction-and-descent-terms-check-2026-12-23.md` §A3). So ℓ below is replaced by C.*
 
 ## 1. What can go
 

@@ -198,7 +198,7 @@ A former's universal property says that a restriction R : X → Y is an equivale
 | BREP | 𝒦(W, ∀Δ.Φ) → Φ(W) over Γ, Δ, by the legs | all | Λ_Δ c, β | Λ on cells, β |
 | FULL | ι ∘ – : 𝒦(W, Full) → 𝒦(W, L) | k = 0: (FULL-uni)'s premise; k ≥ 1: all | ⟨h⟩, ε_h | ᾱ, E_α |
 | G-abs | Sect(P → Y) → Sect_g(P_g → Y_g) | all | abs(t), β_t | the lifts of (G-abs) |
-| tr | R_{s,T} of (tr-lift) (§7) | all | the fillers of (tr-lift) | the same |
+| tr | R_{χ,T′} of (tr-lift) (§7), for each distinguished χ | all | the fillers of (tr-lift) | the same |
 | DESC | R_μ (§7) | all; k ≥ 1 with μ partial: θ cocartesian | glue(e) with gp(e), and its comparison | v, and its comparison |
 
 At every row, for k ≥ 1, the lift of an `inv` θ is `inv`, by (LIFT-inv) (§4). A lift has the direction of θ, so no reverse of a lax cell arises. Uniqueness and η are derived: two objects of X with the same image are joined by the lift, at k = 1, of the `inv` cell between their images. The formers below give the objects, their legs and the marks, and the exact form of each row.
@@ -315,11 +315,12 @@ The data of the fibration at every level (ℓ^♮, the unit, ε^♮, τ_ℓ and 
            ⟹  tr_c : c₀*E → c₁*E,  a map over B,  and
                λ_c : pr₀ ⇒ pr₁ ∘ tr_c,  a 2-cell between maps c₀*E → E over c ▹ π
 (tr-mark)  λ_c is distinguished
-(tr-lift)  for all s : W → c₀*E and T : W → c₁*E over B:  (LIFT) for
-               R_{s,T} := (pr₁ ▹ –) ∘ (λ_c ▹ s) :  cells tr_c ∘ s ⇒ T over B  →  2-cells pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s)
-(tr-cc)    the filler of (tr-lift) at k = 0 at a distinguished 2-cell is inv
+(tr-lift)  for all s : W → c₀*E, T, T′ : W → c₁*E over B, and χ : pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s), χ distinguished:  (LIFT) for
+               R_{χ,T′} := (pr₁ ▹ –) ∘ χ :  cells T ⇒ T′ over B  →  2-cells pr₀ ∘ s ⇒ pr₁ ∘ T′ over c ▹ (π ∘ s)
 ```
-No comparison cell is chosen separately: (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are fillers of (tr-lift) at k = 0, at candidate lifts, inv by (tr-cc), and joined by its fillers at k = 1 (spec §9.2).
+(tr-lift) says that a distinguished family is cocartesian as a family. χ := λ_c ▹ s is an instance, by (tr-mark), and gives the universal property of tr_c. The rule contains an assumption that the other rules for fibrations do not give over the base ⊤: there it says that a cell between maps is `inv` if it is `inv` at points and has `inv` naturality.
+
+Two distinguished cells χ, χ′ out of one s are compared by an `inv` cell, the derived (tr-cc) (§11). No comparison cell is chosen separately: (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are fillers of (tr-lift) at k = 0, joined by its fillers at k = 1. Those between distinguished cells are `inv` by (tr-cc) (spec §9.2).
 
 A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs: E_x := ι_x*E, E_v := tr_{ι_v}(E) along the cocone cell ι_v : ι_x ∘ π_v ⇒ ι_y ∘ γ(v) between maps B_v → S, the boundary cell by the derived (tr-nat) and (tr-comp), and κ_v `inv` by the derived (tr-ps). On cells it uses the derived (tr-map).
 ```
@@ -423,7 +424,7 @@ Nothing in this section is a rule that the checker implements. Each rule stands 
           the comparison [⟦D¹⟧, J] → (J × J) ×_{W × W} [⟦D¹⟧, W]  inv,
           Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w,   e inv                   ⟹  v inv, by evidence
 ```
-The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) the statement would be false, as ∂D² → D² shows. The derivation glues J and W over an arrow by descent and transports along the lax cell W ⊗ ⟦D¹⟧ → ΣW. It uses FULL at points, (GLB) in (MIX-intro), (FIB-tr) and (tr-cc). No corecursive instance of a cyclic certificate may occur in the evidence for the two premises.
+The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) the statement would be false, as ∂D² → D² shows. The derivation glues J and W over an arrow by descent and transports along the lax cell W ⊗ ⟦D¹⟧ → ΣW. It uses FULL at points, (GLB) in (MIX-intro), (FIB-tr) and (tr-lift). No corecursive instance of a cyclic certificate may occur in the evidence for the two premises.
 
 **Invertibility tested at a point.** From (EQ-pt):
 ```
@@ -447,6 +448,14 @@ So invertibility along a map into a full sub-object follows, by evidence: if c =
 - **(S-conj)** If t P by e and c : t ⇝ t′ is a cylinder, then t′ P by conj(c; e), which is ind at A := "the target carries P" with base e. The top cell of c must be `inv` too. This covers `ps`, with no comp, but not the gap marks.
 - Every coherence κ : p ⇒ q of the coherence case carries P if P passes the generic check, by conj along the cylinder from 1_p to κ.
 - Instances of a ∀-clause are natural along cylinders of its parameters, at every level.
+
+### Transport
+
+```
+(tr-cc)   χ : pr₀ ∘ s ⇒ pr₁ ∘ T and χ′ : pr₀ ∘ s ⇒ pr₁ ∘ T′ over c ▹ (π ∘ s), both distinguished
+          ⟹  the filler v : T ⇒ T′ of (tr-lift) at χ, k = 0, θ := χ′, is inv, by evidence
+```
+The inverse is the filler v′ : T′ ⇒ T at χ′ with θ := χ. Both v′ ∘ v and 1 are lifts of χ through χ, so (tr-lift) at k = 1 joins them by a cell, `inv` by (LIFT-inv), and likewise v ∘ v′ and 1 at χ′.
 
 ### The groupoid core and the k-cores (ch. 6 §6.9)
 

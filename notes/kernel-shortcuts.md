@@ -54,7 +54,8 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 - **10: merge** into one rule, once the side conditions at J = pt have been compared.
 
 **Not known to be derivable, and worth settling.** Each may turn out to be a shortcut.
-- **(tr-cc)** and **(DESC-cc)**: §4 below. No derivation is known, but each can be absorbed into the rule beside it. (EQ-pt) cannot be used, because its own derivation uses (tr-cc).
+- **(DESC-cc)**: §4 below. No derivation is known, but it can be absorbed into (DESC_{k+1}).
+- **The principle in (tr-lift)**, that a family is recognised as cocartesian from its points and naturality cells: §4 below. (EQ-pt) cannot be used, because its own derivation uses it.
 - **`clock`**: **removed 2026-12-23** (S95). No derivation uses it (`inv-certificates-uses.md`).
 - **(S-coh₁)**: **argued derivable 2026-12-22**, from (CYL-ind) and two templates per scheme. The derivation is in `coh1-and-clock.md` §1.1 (not in `cylinder-induction.md`, which derives other things from (S-coh₁)). It gives only the rule restricted to schemes without ∀-clauses with parameters. Until it is checked, the rule stays in the kernel.
 
@@ -82,7 +83,7 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 
 **No derivation through (EQ-pt).** (EQ-pt) is a derived rule, and its derivation uses (tr-cc), (FIB-tr) and (GLB). So no argument for (tr-cc) or (DESC-cc) may use (EQ-pt) or anything derived from it, such as (INV-pt). This rules out testing the filler v at points and at arrows of W and then concluding that v is `inv`. What (CF-1) gives at a generic point w is only that v_w is `inv`. Passing from there to the family is what (EQ-pt) does, and it is part of the content of (tr-cc).
 
-**(tr-cc) can be absorbed into (tr-lift).** (tr-lift) states the lifting property of the one distinguished cell λ_c. State it for all of them:
+**(tr-cc) is absorbed into (tr-lift)** (adopted 2026-12-23, spec §9.2; checked in `reviews/small-certificates-collage-tr-lift-check-2026-12-23.md` §3). In this section (tr-lift) is the earlier rule, the lifting property of the one distinguished cell λ_c. The adopted rule states it for all of them:
 ```
 (tr-lift′)  θ : pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s), distinguished,   T′ : W → c₁*E over B:   (LIFT) for
                 R_{θ,T′} := (pr₁ ▹ –) ∘ θ :  cells T ⇒ T′ over B  →  2-cells pr₀ ∘ s ⇒ pr₁ ∘ T′ over c ▹ (π ∘ s)
@@ -95,7 +96,7 @@ In words: a distinguished family is cocartesian, as a family.
 - *(⇒)* (tr-lift) is the case θ = λ. For (tr-cc), let θ be distinguished and let v : tr_c ∘ s ⇒ T be its filler, so v ∘ λ ≅ θ. The lift of λ through θ is a cell v′ : T ⇒ tr_c ∘ s over B with v′ ∘ θ ≅ λ. Then (v ∘ v′) ∘ θ ≅ v ∘ λ ≅ θ, so the lift at k = 1 for θ gives a cell v ∘ v′ ⇒ 1, `inv` by (LIFT-inv). In the same way (v′ ∘ v) ∘ λ ≅ λ gives an `inv` cell v′ ∘ v ⇒ 1. So v is `inv`, by evidence.
 - *(⇐)* Let v be the filler of θ, which is `inv` by (tr-cc). Then R_{θ,T′} is, up to `inv` cells, precomposition with v followed by R_{λ,T′}. The first is an equivalence, because v is `inv`, and the second has the lifting property. So R_{θ,T′} has it. ∎
 
-This removes a clause and no strength: that a family is recognised as cocartesian from its points and naturality cells is now said openly, in one place. The premise of the row in the table of (LIFT) changes from "λ_c" to "a distinguished θ". Whether this principle follows from (CF-1), (CF-hom), (CF-wh) and transport is open. *New, unread.*
+This removes a clause and no strength: that a family is recognised as cocartesian from its points and naturality cells is now said openly, in one place. The premise of the row in the table of (LIFT) changes from "λ_c" to "a distinguished θ". The principle does not follow from (CF-1), (CF-hom), (CF-wh) and transport over the base ⊤ (same review §3, modules over (ℤ, ≤)). Whether transport over other bases gives it is open.
 
 **(DESC-cc) can be absorbed into (DESC_{k+1}).** The rule now has two regimes: at a partial μ it admits only cocartesian θ, and at μ = all it admits every θ, with (DESC-cc) added for the cocartesian ones. A uniform statement is
 ```
@@ -149,7 +150,7 @@ This also answers the objection in spec §3.3 that a proof of (DES-inv) by inv-i
 |---|---|
 | the terms of (T-init) and (T-hom-pt) in the elaborator | "Build a runnable kernel checker and dogfood proofs", requested |
 | 2 | "Derive groupoid marks from the core" |
-| 3, 4, (tr-cc), (DESC-cc) | "Rewrite the kernel summary sheet" (this note). Second reading of §3: "Extend classifiers and fibration colimits" |
+| 3, 4, (DESC-cc) | "Rewrite the kernel summary sheet" (this note). Second reading of §3: "Extend classifiers and fibration colimits" |
 | 5, 7 | "Settle the kernel mark judgment" |
 | (S-coh₁) | "Find unbiased rules for the kernel" |
 | 6, 10 | "Settle chapter 8's multimap judgment" |

@@ -48,7 +48,7 @@ Let C be an object and a : ⊤ → C. Put T := the lax comma monad over C, so a 
 
 *Proof.*
 - *The hom (Y1).* Map^pres_{/C}(a ↓ C, E) is the object whose W-points are preserving maps W × (a ↓ C) → E over C, with the **cartesian** product W × (a ↓ C) = T(W × ⊤ → C). It is a sub-object of the pseudo hom. With lax cells (W ⊗ (a ↓ C)) the statement is false: over ⟦D¹⟧ with fibre ⊤ over 0, a lax cell can carry a 2-cell that restriction to E_a forgets (check Y1). So the lemma is stated for every parameter: for every X → C, composition with η gives an equivalence between preserving maps T(X) → E over C and all maps X → E over C.
-- (T(A), μ) is an algebra in the repaired sense: μ η ≅ 1, and μ·ρ is invertible. Both are composites of arrows and connection squares in the lax comma, so the coherence rule gives them.
+- (T(A), μ) is an algebra in the repaired sense: μ η ≅ 1, and μ·ρ is invertible. Both are cells between squares in the lax comma that have the same components, so (lift) and (unit) at an arrow into a limit give them (sheet §6; `reviews/wanted-rows-against-present-rules-2026-12-23.md` §4).
 - α T g η = α η g ≅ g, by naturality of η and the unit a_E.
 - *α ∘ Tg preserves transport (Y2).* T²g commutes with ρ, so c_{α∘Tg} is c_α := αTα · ρ_{TE} at T²g, the comparison of α ∘ Tα with α ∘ μ. It is invertible by the lemma αTα ≡ αμ (`reviews/descent-from-algebras-check-2026-12-23.md` §2: it is inverse to α applied to (ℓ_f, 1, 1), from Inv(α·ρ) alone).
 - Conversely, for φ preserving transport, Inv(c_φ) gives α ∘ Tφ ≅ φ ∘ μ. So α T(φ η) = α Tφ Tη ≅ φ μ Tη ≅ φ, since μ Tη ≅ 1 is again a coherence of the comma.

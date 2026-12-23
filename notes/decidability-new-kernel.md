@@ -132,6 +132,44 @@ These are not rules, but they are read by the checker when it checks a signature
 - **P5. Inverse entries of form (iii).** "One inverse s with one cell, when t is already known to be monic". "Known" has to mean that an element of Inv(t's diagonal) is displayed, or that t is syntactically one of the maps with a fixed proof of monicity (d_C, per the cited Proposition 3). *Repair:* say which. The `grpd_k` datum's d_C is the only current use, and its monicity is a fixed derived term, so the second reading suffices today. **Resolved 2026-12-23:** the form is no longer a rule. d_C and δ_n have retractions, so one section with one cell is a property, and nothing has to be displayed (chapter 3, "How to say in a signature that a cell or map t is invertible").
 - *"X and μΔ carry an object datum m only when X is unbased or its base carries m".* This is a check against the displayed data of the base, so it is decidable once P4 is repaired.
 
+### 4.5 Today's changes to the spec (2026-12-23, evening)
+
+*At the coordinator's request. Read against `spec/kernel-summary.md` on main after PR 3285, `cells-of-structures.md` §5 (third version), `fibrations-by-lifts.md` and `descent-comparison-form.md`. **Verdict: every change stays decidable with unique types.** Four places ask the checker to compare a type that is not literally the one it can compute. Each is repaired by writing a fixed formula into the rule (P9–P12). None needs a search.*
+
+| Change | Checkable by comparing displayed types? | Flag |
+|---|---|---|
+| (lift), (unit) for arrows into a limit | yes for the premise m, once the move is said to be h_u. **No, as written, for the conclusion [κ, m] ; υ_r ≡ m and for (unit)** | **P9** |
+| Cell entries at another source or in another gap, read as operations S(X) → [⟦Dʲ⟧, T] | yes, if the signature is written in that form. The test "source X, gap after X" is a scan | **P10** (wording) |
+| `grpd_k` datum on carriers; linear sources X and N ×_P X only | yes. The datum's entries are compared literally with Inv(ev_k) at the displayed k, or with its vertical form over B. N ×_P X displays the fibration data (P7). A × X uses a fixed datum of A → ⊤ | — |
+| (prod) | yes. One symbol for each n, with n displayed. Its map is the lift of the projections, which use the inverse from (prod) at n = 0, so the type of the symbol at n names that earlier term. That is allowed, as for opaque definitions | — |
+| New Fib(X) with ℓ, c, Inv(P) | yes for Fib(X) itself, given that "the cell from c" in P is a fixed formula. **No, as written, for a map of fibrations stated by c_h** | **P11** |
+| Descent as (universal) and (effective) | yes, once the three "canonical" maps are written as terms in the symbols' types | **P12** |
+
+**P9. Arrows into a limit.** The premise m : ∂(κ, r) is A_T[ρ] with the faces at f and f′ "moved along υ|Δ₀ ≡ p ; υ₀".
+- *What the move is.* f ; υ_r has the type f ; u[υ|Δ₀] → f ; v[υ|Δ₀]. The interchange cell κ ; u has the ends f ; p ; u[υ₀]. So the move is not along υ|Δ₀ ≡ p ; υ₀ itself, but along the cell it induces at the term u, namely h_u : u[υ|Δ₀] ≡ p ; u[υ₀] for the morphism with h_X := 1_U and the components of υ|Δ₀ ≡ p ; υ₀, with a unit coherence. That is the type program of sheet §6 ("h_u ... in every other case nat_u(h)"). It terminates, so the type of m is a function of the displayed data. **Repair:** say this in the rule.
+- *The conclusions.* [κ, m] ; υ_r is a whiskering, so its type is the operation-case type with the faces [κ, m] ; p ; … and u[υ|Δ₀], and not ∂(κ, r). So "[κ, m] ; υ_r ≡ m" is ill-typed as an expression. In the same way λ ; υ_r in (unit) is not of type ∂(λ ; p, r). **Repair:** write mv([κ, m] ; υ_r; …) ≡ m and [λ ; p, mv(λ ; υ_r; …)] ≡ λ. The move goes along the cell [κ, m] ; p ≡ κ (resp. none) and the same h_u cells, and is a fixed term. `cells-of-structures.md` §5.1 already says "moved along the first one" for the conclusion, but the sheet does not.
+- The side conditions are scans: r is the last entry, its source is X, the shapes of κ and r stand together (the gap of a shape input is part of the type), there is no `grpd_k` datum on the carrier, and W is a list only for a cone whose linear sources are X.
+
+**P10. Other sources.** The sheet says that a cell entry r with another source "is an operation S(X) → [⟦Dʲ⟧, T] with its ends given by entries of type ≡". The two signatures have different limits, and the checker does not convert one into the other. **Repair (wording):** such an entry is written in the operation form, or the clause for arrows does not apply to it. Arrows into its limit are then given by (lift) for maps at (W, ⟦D¹⟧). Both readings are decidable. The first one is what the text means.
+
+**P11. Maps of fibrations in the new form.**
+- *Fib(X) itself.* L and Q are last structures whose linear sources are W, and P is the lift of σ with σ_a := (π_t ◃ ℓ) ; π_v. This has the type π_t ; pr → π_e literally. σ_k := |π_t ◃ o|⁻¹ ; (π_v ▹ p) has its type literally too. σ_r, "the cell from c", is a coherence, then π_t ◃ c, then a coherence. **It has to be written as that formula,** so that j : Inv(P) has one type. With it, Fib(X) is a context of typing judgments.
+- *c_h, as stated, is not literal.* "The cell that j′ gives from the point (ℓ ▹ h, k, r) of Q′" has two problems.
+  - It applies the inverse of P′ that the Inv datum provides, and then projects. The components t and e of that point of L′ are only ≡ to T h and α ; h, through the cell |c_{j′}⁻¹| ; P′ ≡ 1 and the lift cells of P′. So c_h has the type T h ; α′ → α ; h only after a move along three cells.
+  - The point itself needs a move, since T h ; pr′ ≡ pr ; h holds only by a lift cell.
+
+  **Repair: use the lift form,** which `fibrations-by-lifts.md` §1 already calls "the one to encode": ℓ ▹ h is a lift of φ := |pr ◃ s| ; (uni ▹ b), with its own displayed Inv(P_h). Every type in it is literal (ℓ ▹ h : pr ; h → α ; h, g := pr ; h, f := cod ; b), and no inverse is applied.
+- *Sources N ×_P X* display a Fib datum, which now includes j. The data of A → ⊤ and of D → ℕ ("every map to a groupoid is a fibration") are fixed library terms in the new form. **They have to be written once in that form;** the old (α, o, a, t, i) terms no longer typecheck. The checker searches for nothing.
+
+**P12. Descent.** The arities are fixed. Fib^v(S) is a displayed telescope, and L_≡(h), L_→(h) and the map to S are fixed μ-terms. The vertical arrows of E₀ are [⟦D¹⟧, E₀] ×_{[⟦D¹⟧, A]} A, and "Inv of the square of m" is the `mix` label. But the types of the two symbols mention three maps that the sheet calls canonical:
+1. L_T(t) → E in (universal);
+2. E_B → ι_B*L_T(h) and the other ends in (effective);
+3. the vertical comparison tr_c ⇒ h in (effective) at →.
+
+For a symbol, A_h must be a definite expression, and the checker substitutes into it. **Repair:** write each one as a term. One part of map 1 is not a coherence. The structure on E for rec needs, at the Inv entry of L_→, that the naturality squares of λ := ⟨s, ĉ⟩ ◃ ℓ at vertical arrows are invertible. Their inverses come from j, by applying the inverse of P at a point. So they are a fixed but long formula, with the moves of P11. This is construction, not search. It should be written once in the spec or in a library file that the spec names.
+
+*What does not change.* (DESC) and (DESC-maps) are now defined terms (sheet §11), and the checker never sees them as rules. "Fib(X) is a property" is a theorem, so the checker never compares two fibration data. v and T are displayed indices of the symbols.
+
 ## 5. (full)
 
 ```
@@ -199,6 +237,11 @@ Nothing to flag. The only thing the checker could be asked to find, that an arbi
 | P6 | (full) | write the `grpd_1` datum of G into the arity |
 | P7 | linear sources N ×_P S of the first-or-last rule | display the fibration datum of N → P, or restrict to terms whose datum is a fixed term (as P3) |
 | P8 | (lift) when Σ is both first and last | write the direction, μΣ or ∀Σ |
+| P9 | (lift), (unit) for arrows into a limit | the move in ∂(κ, r) is h_u for the morphism (1_U, υ\|Δ₀ ≡ p ; υ₀); the conclusion and (unit) carry mv(– ; υ_r) |
+| P10 | cell entries at another source | written as operations S(X) → [⟦Dʲ⟧, T]; the checker does not convert |
+| P11 | maps of fibrations, new Fib(X) | the lift form (ℓ ▹ h a lift of \|pr ◃ s\| ; (uni ▹ b)) in place of c_h; "the cell from c" in P written out; library fibration data in the new form |
+| P12 | (universal), (effective) | the three canonical maps written as terms in the symbols' types. **Done** in `descent-comparison-form.md` §1a, with three wordings (`reviews/contraction-and-descent-terms-check-2026-12-23.md` §B) |
+| P13 | (coh′) | display the **set** of contracted cells only; order, ends and the listing of Γ₀ are computed. No canonical set works (same review, §A) |
 
 With these, the Agda proof of decidability for CaTT with operation symbols and a binder (`CaTTExp.Binder.CheckWith`, `Completeness`) has the same structure for the new set. What it lacks is:
 - the planar SC, which reduces to chapter 2's Agda-checked test by currying, with nested coherences keeping their vertices without cells (C3);
@@ -216,3 +259,4 @@ With these, the Agda proof of decidability for CaTT with operation symbols and a
 | C3 in `one-pasting-rule.md` §1, and the order of the list in chapter 8 | "Settle chapter 8's multimap judgment" |
 | Machine checks of P1, C1 and Proposition 1 | "Verify coherence for homwise Steiner diagrams" |
 | Machine checks of the planar row, the type program | "Move the formalization to Rocq" |
+| P9, P10 in sheet §6; P11 in sheet §7 and `fibrations-by-lifts.md`; P12 in sheet §7 | "Make the kernel uniform in CaTT style" (sheet §§6–7, `cells-of-structures.md`); "Decide whether the kernel needs marks" (P11, the library fibration data); "Find what was smuggled into the kernel" (P12, the canonical maps of `descent-comparison-form.md`) |

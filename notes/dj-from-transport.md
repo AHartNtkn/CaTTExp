@@ -1,6 +1,8 @@
 # Directed J from transport along lax cells, at every level
 
-*2026-12-23, thread "Find unbiased rules for the kernel", ledger S95 (b) and S58. [argued, unchecked]*
+*2026-12-23, thread "Find unbiased rules for the kernel", ledger S95 (b) and S58. [argued, checked with a repair]*
+
+> **Checked 2026-12-23 (`reviews/dj-from-transport-check-2026-12-23.md`).** (DJ-uni) holds. In (DJ-sec), (c3) does not hold in a hom fibration, so "N_λ(φ̃) is `inv`" needs Lemma N of the check in place of (c1) and (c3). J1 and J3 there are also to be added.
 
 ## 0. Result
 

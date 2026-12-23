@@ -188,6 +188,46 @@ The symbol (effective) has the displayed index T ∈ {≡, →} and no sign. Its
 
 *What this changes in the tables.* §0 and §8: P12 is superseded by this section, with map 1 gone, map 3 gone with the clause, and map 2 as the sheet writes it. P13 is unchanged.
 
+## 4.7 Moving an end by nat over the prefix (proposal (a) of "Prove SUB's binder laws")
+
+*2026-12-23, at the coordinator's request. The proposal: at a coherence end u of dimension ≥ 2 (perhaps in every dimension), h_u := nat_u(h) taken over the prefix of the signature, in place of the sheet's clause "the composite of the cells of the arguments, … each by one coherence that contracts along it" (sheet §6, *Structures and morphisms*). Read against the sheet on main after PR 3420 and that thread's account of the failure in dimension 2. Argument level.*
+
+**Verdict: decidable, no search, and types stay unique, with one condition.** The prefix must be fixed by the rule text. The natural choice is the smallest prefix that u lives over. With "the prefix before the entry being typed", types are still unique, but the same end gets different terms at different uses, and a restriction lemma is owed.
+
+**The program.** Write Δ_{≤i} for the first i entries of Δ, and i(u) for the position of the last entry that occurs in u, found by a scan of u's free variables. Then:
+```
+h_u  :=  h_d                         if u is an entry d
+         1                           if u is a term over Γ
+         nat_u(h|Δ_{≤i(u)})          otherwise (dimension ≥ 2, or every dimension if the pasting clause goes)
+```
+h|Δ_{≤i} is the list of h's components at the carriers and the first i entries. It is a morphism of the structures σ|Δ_{≤i} → τ|Δ_{≤i}, since a prefix of a signature is a signature (based if Δ is, with the restriction of t). (nat) is stated for any signature, and u's context is exactly Γ, Δ_{≤i(u)}, as (nat) requires.
+
+**1. The recursion terminates.** Computing a type calls the program at strictly smaller arguments, ordered lexicographically by (i, dimension, size of the expression):
+- *The type of h_r at an entry r* has the shape mv(σ_r ▹ T(h); h_u, h_v) ≡ S(h) ◃ τ_r. Its ends u, v occur before r, so i(u), i(v) < r.
+- *The type of nat_u(h|Δ_{≤i})* is (nat)'s conclusion. For a map u it is u[σ] ; T(h) ≡ S(h) ; u[τ], with no move in it: this is the base. For a cell u : a → b it is mv(u[σ] ▹ T(h); h_a, h_b) ≡ S(h) ◃ u[τ]. Here a, b have dimension one lower and i(a), i(b) ≤ i(u). mv contracts along the cells at all lower ends, so it needs h at every lower end of u, each with smaller dimension.
+- *Checking that h|Δ_{≤i} is a morphism* means checking the types of its components at entries before i. Each of those already has a type, by the first item at a smaller position.
+- *T(h) and S(h)* recurse on the expression. At μΔ′ and ∀Δ′ they move a structure of the nested Δ′, which is a smaller signature.
+The order is well-founded, and every step is a syntactic case split.
+
+**2. No search.** The case split is on the syntax of u: an entry, a term over Γ, or other. The dimension of u is read off its type. The prefix index i(u) is a scan. Every term produced is one symbol applied to listed arguments. No pasting is chosen, so the contraction choices that the pasting clause needed are gone. This is what failed in dimension 2: there the composite ends of the lower moves k_f called for interchange and congruence steps that depend on the shape.
+
+**3. The ends of (nat).** (nat)'s second line at a cell c over Δ uses h_a, h_b for the ends of c, now given by the same program. If c's ends are coherences, they are nat terms at smaller dimension. So (nat) and the program are defined together by the order of item 1, with no circle: (nat) at c refers only to strictly lower ends. (nat-β) at h = 1 needs the unit cell at each end. At an end given by nat, that unit cell is (nat-β) itself, one dimension down. So the unit cell is also computed by recursion, as the sheet already says for "the cells T(1) ≡ 1 and S(1) ≡ 1".
+
+**4. Fib(X)'s Q.** Q := ∀(W; t, e, a : pr ∘ t → e, k : cod ∘ t → p ∘ e, r : p ▹ a ≡ k · (t ◃ uni)). The ends of r are coherences of dimension 2, which is exactly the failing case.
+- With (a), h_{p▹a} := nat_{p▹a}(h|(t, e, a)) and h_{k·(t◃uni)} := nat_{k·(t◃uni)}(h|(t, e, a, k)).
+- Their types need h at p ∘ pr ∘ t, p ∘ e, cod ∘ t, which have dimension 1 and are given by the pasting clause or by nat, depending on the outcome in dimension 1. They also need h_a and h_k, which are entries.
+- Q is a cone, so T(h) is absent at its targets, which are over Γ, and nothing is composed there.
+- Everything is literal. P : L → Q is a lift [σ], which needs a structure and not a morphism. So morphism types of Q arise only where Q occurs inside an expression, through T(h) at ∀. They are computed there by the same program.
+
+**5. Uniqueness of types.** Each case gives one term, and the type of a term is that of its head. (nat)'s type is a function of (u, prefix, h). So h_u, and with it every morphism type, is a function of the signature and h, provided the prefix is fixed by the text.
+- *With i(u), the smallest prefix,* h_u depends only on u. The same end met in the types of two entries, or as an end of c in (nat)'s second line, gets the same term. This is also stable under extending the signature at the end and under substitution in Γ.
+- *With "the prefix before the entry r being typed",* each type is still unique. But one end u used by two entries r < r′ gets nat_u(h|Δ_{<r}) and nat_u(h|Δ_{<r′}). Cells built from h_r and h_{r′} then need a lemma nat_u(h|Δ′) ≡ nat_u(h|Δ″) for prefixes Δ′ ⊆ Δ″ before they compose. That lemma holds by the determination lemma, but it is an extra step for the checker's users and for Rocq.
+- **So the rule text should say "over the smallest prefix that u lives over".**
+
+**6. What the checker compares.** As before: the computed type A_h, syntactically. nat_u(h) ≡ the pasting is not needed by the checker. It is only needed to compare the new reading with the old one, and that is the determination lemma, not a judgment of the checker.
+
+**Dimension 1.** All of the above holds when the pasting clause also goes in dimension 1, and then it is simpler: the split has three cases and no dimension test. Nothing in items 1–5 uses the pasting clause. If it stays in dimension 1, the split adds the test "dimension ≥ 2", which is read off the type, and item 1's base case is the pasting clause, which stage 2b already computes.
+
 ## 5. (full)
 
 ```

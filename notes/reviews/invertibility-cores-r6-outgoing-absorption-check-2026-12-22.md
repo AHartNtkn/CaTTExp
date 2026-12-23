@@ -4,7 +4,7 @@ Thread "Extend classifiers and fibration colimits", 2026-12-22. Independent read
 - `conjectures/answered/invertibility-cores-exactness-r6-revised-outgoing-2026-12-22.md` ("Outgoing lax commas with a variable source");
 - `conjectures/answered/invertibility-cores-exactness-r6-revised-absorption-2026-12-22.md` ("One-step absorption at cut one").
 
-The question is `conjectures/outbox/invertibility-cores-exactness-r6.md`. The other notes of the answer (`-revised`, `-remaining`, `-localisation`) are read by another thread.
+The question is `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`. The other notes of the answer (`-revised`, `-remaining`, `-localisation`) are read by another thread.
 
 **Verdict: HOLDS at argument level, with three wording points (W1–W3).** At cut one, the notes prove the following from items 1–7, using L₁(t) from the question:
 - H_X : D(q, 1_T) → D^e(a, t) is an equivalence over X × T;

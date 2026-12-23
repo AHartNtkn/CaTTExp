@@ -81,7 +81,7 @@ The G ↓ b template is dual: its hom maps are b′ ↓ H′ projections (cocart
 - **One format.** Property certificates (S91, `property-certificates.md`) are closure certificates with one template, so the two kinds share one format (check §6). The format and its encoding are in Rocq (`Kernel/Certificates.v`), owner "Settle the kernel mark judgment".
 - **Open:** F6, the mate citation, is separate.
 
-## 7. Three more certificates: groupoidal bases, equivalences, `inv` families [2026-12-22, argument level, unchecked]
+## 7. Three more certificates: groupoidal bases, equivalences, `inv` families [2026-12-22, argument level; checked 2026-12-23, `reviews/small-certificates-collage-tr-lift-check-2026-12-23.md`, with C1 and C2 applied]
 
 *By "Verify the repaired inner interchange proof". They are E1–E3 of `reviews/eq-pt-derivation-check-a-2026-12-22.md`: the derivation of (EQ-pt) uses them, and spec §9.2 does not list them.*
 
@@ -90,7 +90,7 @@ The G ↓ b template is dual: its hom maps are b′ ↓ H′ projections (cocart
 **7.1 Groupoidal bases.** 𝒮_rg: the template p : E → X over T, with X relatively `grpd_1` over T and E arbitrary, concluding `cocart`; and the same concluding `cart`. It contains Y → ⊤ for every Y. It does not contain §4, since E need not be `grpd_1`, but §4 is the case where E is.
 
 *Recipe for `cocart`.*
-- *The comma.* (p ↓ X)^♮ = E ×_X [⟦D¹⟧, X]_T^♮, and its projection π to E is `inv`, as a pullback of the source map of X. Up to π, r^♮ is the source map s : [⟦D¹⟧, E]_T^♮ → E.
+- *The comma.* (p ↓ X)^♮ = E ×_X [⟦D¹⟧, X]_T^♮, and its projection π to E is `inv`, as a pullback of the source map of X. π is the source map of the marked cotensor, while the datum is about the lax one. They agree: X → [⟦D¹⟧, X]_T^♮ → [⟦D¹⟧, X]_T is `inv` by the datum, the second map is monic by (×-out), and a monic map with a section is `inv`. Up to π, r^♮ is the source map s : [⟦D¹⟧, E]_T^♮ → E.
 - *ℓ^♮* := d ∘ π, with d the identity arrows, and the unit is the comparison of r^♮ d π with 1. It is `inv`, because π r^♮ d ≅ s d ≅ 1 and π is `inv`.
 - *ε^♮* at an arrow f is the square (a, t) ↦ f(min(a, t)), from 1_{s f} to f. It is a map out of [⟦D¹⟧, E]_T^♮ × ⟦D¹⟧ × ⟦D¹⟧, a product, so its naturality cells are `inv`. It is vertical over T.
 - *τ_ℓ.* At f = 1_e the square is constant, so τ_ℓ is a coherence.
@@ -108,10 +108,52 @@ The `cart` recipe is dual: identity arrows at the target, and max for min. So �
 
 **7.3 `inv` families are distinguished.** Let p be an instance of 𝒮_rg, and let θ be an `inv` cell between maps W → E, vertical over T. Then θ carries `dist`. This is an entailment certificate with one template, over the generic such p, W and θ.
 - *Components.* At a generic point of W the component of θ is `inv`, so it is distinguished by 7.1.
-- *Naturality cells.* Let β be a generic cell of W. The naturality cell of θ at β is `inv`, because it is made from θ by whiskering and restriction ((INV-fac), (COH-inv)). It is a family in the hom fibration, which is an instance of 𝒮_rg over T′. So it is an instance of the template.
+- *Naturality cells.* Let β be a generic cell of W. The naturality cell of θ at β is `inv`, as a family. It is the interchange cell of θ with the universal arrow of W, over the parameter [⟦D¹⟧, W]. θ is `inv` as a cell between maps, so its restriction along the source of that parameter is `inv` as a family, and an interchange cell with an `inv` factor is `inv` by (INV-fac). No point of W is used. It is a family in the hom fibration, which is an instance of 𝒮_rg over T′. So it is an instance of the template.
 
 *Where a product arrow comes in.* Let a : B × ⟦D¹⟧ → Y have `inv` components at points. Its naturality cells are `inv` families, since a factors through the product. So they are `dist` by 7.3, and the components are distinguished by 7.1. So a is `dist` over ⊤, and (tr-cc) applies. This does not assume that a is `inv` as a family, which is what is being proved.
 
 **Tower scope.** 7.1 uses `inv` cells from limit comparisons, the relative datum and coherences only. 7.2 and 7.3 pass on the source of the `inv` in their premise. If that is a tower, the conclusion has the scope of `kernel-soundness.md` §46.
 
 **What to check hardest.** In 7.1, that the hom level is read over T′ with vertical arrows, so that the base stays relatively `grpd_1`. In 7.3, that the naturality cell of an `inv` family is `inv` as a family over the hom object of W, and not only at its points.
+
+## 8. Closure of `dist` and `cc` [2026-12-23, argument level, **unchecked**]
+
+*By "Check the strict inner interchange proof" (W2 of `reviews/fixed-marks-kernel-check-2026-12-23.md`). Chapter 9 uses these facts in (tr-ps), (tr-nat), (tr-comp), (tr-lift) and (DESC_{k+1}) without stating them. They are certificates for the repaired (FIB-coind) of that review, §3.*
+
+**Setting.** p : E → X is `cocart` over T, with evidence from the generic context. A family θ : f ⇒ g is a cell between maps W → E over T. It is `dist` when
+- (component) for a point w, ε^♮ at the arrow θ_w is `inv`;
+- (naturality) N_θ, its interchange cell with the universal arrow of W, is `dist` as a family over W₁ := [⟦D¹⟧, W]_T in the hom fibration.
+
+Each template below has a dual for `cart`, with ε^♮ replaced by the unit of ρ^♮. The member for the naturality clause is an instance of the dual, so only the components and the shape of N need an argument.
+
+**8.1 `inv` families are `dist`, for every fibration.** This removes the restriction to groupoidal bases in 7.3.
+- *Components.* First the arrow 1_e. Let l : e → e₁ be ℓ^♮(e, 1), and let k : e₁ → e be the target part of ε^♮ at 1_e. The source part is `inv`, by τ_r. The square of ε^♮ gives k l ≅ 1. The endomap (1, l k) of the arrow l lies over the identity, since p k is `inv` by τ_r again. By the adjunction, endomaps of ℓ^♮(e, 1) are determined by their image under r^♮. So l k ≅ 1, and ε^♮ at 1_e is `inv`. Now let c : e → e′ be `inv`. "ε^♮ at c is `inv`" follows from the case c = 1 by (CYL-ind).
+- *Naturality.* N_θ is an interchange cell with an `inv` factor, so it is an `inv` family, by (INV-fac). It is an instance of the dual.
+
+In particular identity cells are `dist`.
+
+**8.2 Restriction and base change.**
+- *Along h : W′ → W.* If θ is `dist`, so is θ ▹ h. The component at w′ is the one of θ at h w′. N_{θ ▹ h} is N_θ restricted along [⟦D¹⟧, h], an instance of the dual.
+- *Along φ : X′ → X.* Let q : φ*E → E be the projection. A family θ in φ*E is `dist` iff q θ is. By §3 the comparison ε^♮ of φ*E is the pullback of that of p, and its X′-leg is an identity, so it is `inv` iff its image is. The hom fibration of φ*E is a base change of that of p, so N_θ is an instance of the dual, in each direction.
+
+**8.3 Composites.** If θ : f ⇒ g and θ′ : g ⇒ h are `dist`, so is θ′ ∘ θ.
+- *Components.* Let a : e → e′ and a′ : e′ → e″ be the two arrows over v and v′, and let l : e → e₁ be ℓ^♮(e, v′ v). Since ε^♮ is `inv` at a and at a′, both have the universal property of a lift. So l factors through a by a map k : e′ → e₁ over v′ with k a ≅ l, and k through a′ by m : e″ → e₁ over the identity with m a′ ≅ k. The target part of ε^♮ at a′ a is n : e₁ → e″ with n l ≅ a′ a. Then
+  - m n l ≅ m a′ a ≅ l, so m n ≅ 1 by the universal property of l;
+  - n m a′ a ≅ n l ≅ a′ a, so n m ≅ 1 by that of a and then of a′.
+
+  So ε^♮ at a′ a is `inv`.
+- *Naturality.* N_{θ′ ∘ θ} is the vertical composite of N_θ whiskered with θ′ at its target, and N_{θ′} whiskered with θ at its source. The pair of N_θ with the constant family at θ′ is `dist` in the product of the hom fibrations, by 8.1 and Lemma 3 of `k-core-inputs.md`. (CF-wh) for p then gives that the whiskered family is `dist`. The same holds for the other. So N is a composite of two `dist` families in the hom fibration, an instance of the dual.
+
+**8.4 Cells of Fib(X).** Let α be a cell over X between maps of fibrations u, u′ : E → E′, with `cc`: its mixed cell with every `dist` family is `inv`, and the same for its action on homs.
+- *`inv` cells and identities* carry `cc`: a mixed cell with an `inv` factor is `inv`.
+- *Composites:* the mixed cell of α′ ∘ α with δ is pasted from those of α and α′ with δ, each whiskered.
+- *Whiskering:* v ▹-after sends the mixed cell to its image under v. For v before α, the mixed cell of α ▹ v with δ is that of α with v δ, and v δ is `dist` because v is `dist-pres`.
+- *Homs.* The action on homs of a composite or a whisker is again a composite of whiskers of the actions. So each is an instance of the same templates.
+
+So the cells of Fib(X) are closed under the operations, and (DESC_{k+1}) may be applied to composites.
+
+**Where they are used.** (tr-ps): 8.1 for the naturality cells. (tr-nat): 8.2. (tr-comp): 8.1 and 8.3. (tr-lift) at λ_c ▹ s: 8.2. (tr-cc) is not used in any of them, so there is no circle.
+
+**Tower scope.** All `inv` evidence is finite, given that of the premises.
+
+**What to check hardest.** In 8.1, that p k is `inv` and that the endomap (1, l k) goes to an identity under r^♮. In 8.3, the use of (CF-wh) for the pair of N_θ with a constant family.

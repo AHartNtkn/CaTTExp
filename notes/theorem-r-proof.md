@@ -54,7 +54,7 @@ For values in C itself, (I) is strict as written.
 - **H6a** (interval). There is a contractible oriented category 𝔼 with two objects, and evaluation 𝒱^{(𝔼)} → 𝒱 at either object is an equivalence. This **holds in every model, C included**, because 𝔼 ≃ pt.
 - **H6b** (cells as paths). Every `inv` cell of the interpretation, with its inverse data, extends to 𝔼, and the space of extensions is contractible.
   - This holds in the coinductively complete model and in Gl (§46.3 step 1), and in C for cells whose evidence uses no tower.
-  - It is used **only** in P10 (ind) and in conj (§4.10). That is (S-conj)'s scope (check T6).
+  - It is used **only** in P10 (ind), in conj (§4.10), and at the `inv` entries of (SLOT-coh)'s contexts (§4.11). That is (S-conj)'s scope (check T6).
 - **H7** (size). A Grothendieck universe in the metatheory, so that data presheaves are sets. The kernel gets no universe.
 
 ## 1. The cube category
@@ -243,7 +243,7 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
   - *(S-contr):* E_δ(J) is a based path space, contractible by H6b for c and for the q's. The solution space is a path space in it.
   - *Supplied q* (spec §3.9, X4 of PR 2356). At an entry with a property certificate, q is not a coordinate of E_δ: it is the certificate's instance at (conj(c; e), e′). E_δ(J) stays contractible, because the certificate makes the evidence for one cell contractible at every shape (it is a term, so it is natural in J), so forgetting the supplied q is an equivalence onto the based path space of the remaining coordinates. Free q's (at `trunc n`, `linv_p`, gap marks, uncertified schemes) are as before. *(Added by "Prove the whole kernel sound", G1 of `kernel-coverage.md`.)*
   - *Prescribed:* on the data with e = o, which are closed under faces and projections, ê is the constant point. Extend by the relative Lemma S.
-  - **This is the only use of H6b.**
+  - **H6b is used here, in conj, and at the `inv` entries of (SLOT-coh)'s contexts (§4.11).**
 - **P10b.**
   - *Data:* ê, the family of values of A over all shapes, and d.
   - *Solutions:* a section a of ⟦A⟧(ê) over J × 𝔼 with a = d at the first end.
@@ -278,12 +278,17 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - *⊗ and I* are P2 instances (universal objects) at every shape, computed vertexwise. *\ and /* are P2 instances whose solution at shape j is the finite end over j/J (Lemma 1.2), not a vertexwise residual. By Lemmas 1.2 and 1.3, restriction and the constant-diagram functor preserve all four.
 - *Shape inputs and the multimap judgment's universal multimaps (the rows of §8.1):* also P2. Each row is the representing object of a contractible space of universal multimaps.
 
-**(SLOT-coh), (SLOT-coh⊗): P1 at the free planar multicategory.**
-- The heads of (SLOT-coh) are interpreted like coh heads (`slot-coherence.md` §4). Data: a planar pasting context Π, and a map from its free planar multicategory into the interpretation. Solutions: a filler of the given type.
-- *Not contractible in 𝒱.* 𝒱's own path spaces are not contractible, so the fillers in 𝒱 do not form a contractible space (`slot-coherence.md` §2.6; review A5, `kernel-soundness.md` §19). *Corrected (R2 of `reviews/kernel-soundness-51-52-check-2026-12-22.md`).* What the side condition gives is that the ∞-operad O⟨Π⟩ presented by Π, with its cells inverted, has discrete operation spaces, and that the lowest maps lie in one component (spec §8.1). So the filler is unique in O⟨Π⟩, and only its image in 𝒱 is determined.
-- *Solutions:* a map φ : O⟨Π⟩ → 𝒱^{(J)} extending the data; identifications of the chosen values of the subterms of the type with their φ-images; and a filler identified with the φ-image of the unique path.
-- *(S-contr):* the extensions φ form a contractible space, by the universal property of O⟨Π⟩. The identifications do too, relative to φ, by induction on subterms: a subterm that is itself a (SLOT-coh) instance over Π′ comes with its own φ′, and φ′ ≃ φ ∘ σ by the same uniqueness. Given these, the filler with its identification is a point of a based path space. Data are values, so (S) is strict. This is the role R_L's generators play in P1. Lemma S then makes the "one coherent choice" left open as (S2′) in `slot-coherence.md` §4 and `kernel-soundness.md` §34.9.
-- *(SLOT-coh⊗)* is the same over Π ⊗ J, J ∈ 𝒮. Its shapes are posets (Lemma S of spec §8.1), and the closed formula P ⊗ J ≃ P × |J|^⊔ (`kernel-soundness.md` §41.3) makes the solution space, read as above through O⟨Π ⊗ J⟩, contractible in the same way.
+**(SLOT-coh), (SLOT-coh⊗): a P1 filler over the complex of subterms.**
+*This version is from `reviews/slot-coh-package-second-reading-2026-12-23.md` §§2–4, with Z1 and Z2 of `reviews/slot-coh-package-third-reading-2026-12-23.md`. It replaces two earlier ones.*
+- *Not contractible in 𝒱.* 𝒱's own path spaces are not contractible, so the bare fillers in 𝒱 do not form a contractible space (`slot-coherence.md` §2.6; review A5, `kernel-soundness.md` §19). What is unique is a cell of the pair P_Π = (𝓜, 𝓔) that Π presents (`kernel-soundness.md` §41.1).
+- *Target.* Pair is the ∞-category of a monoidal ∞-category 𝓜 with a left 𝓜-module 𝓔 in oriented categories whose underlying module is 𝓜. It is presentable, so it has a combinatorial simplicial model category (HTT A.3.7.6). 𝒱^{(J)} is the cotensor of the pair 𝒱 by J, so it is functorial in J with all coherence. M_• is a Reedy fibrant diagram for it. It is linked to Y_• by a Reedy fibrant span of trivial fibrations B_•, so values stay in Y_•.
+- *The complex E_A.* T(A) is the finite set of terms needed for A: its subterms, those of the boundaries of Π's cells, and, for each head k[τ] in it, the subterms of τ and the terms of k's own type at τ. E_A attaches the generating cell of each entry of Π, and for each term the generic solution of its package: P2 for a list object, P11 for a slot action or composite, P1 for a coh and for inverse data, R_{A_k} for a head k[τ], and the extension to 𝔼 for a term put in for an `inv` entry. All but the entries are trivial cofibrations, so E_A ≃ P_Π.
+- *R_A.* The side condition gives a cell p of P_Π from s to u, unique with its boundary. Fix p_A over it in a fibrant replacement of E_A, once for each (Π, A). R_A adds a cell h with an identification of h with p_A. So E_A → R_A is a trivial cofibration.
+- *Data:* the map E_A → M_J given by the values of Π's entries and the recorded solutions of the terms of T(A). They are functions of the values, so (S) is strict.
+- *Solutions:* extensions to R_A, with h in Y_J.
+- *(S-contr):* a fibre of the trivial fibration Map(R_A, M_J) → Map(E_A, M_J). Lemma S then makes the "one coherent choice" left open as (S2′) in `slot-coherence.md` §4 and `kernel-soundness.md` §34.9.
+- *`inv` entries of Π* use H6b: before the data map, the value of the entry is extended to 𝔼.
+- *(SLOT-coh⊗)* over Π ⊗ K, K ∈ 𝒮, is the same with P_{Π⊗K} ≃ P_Π × |K|^⊔ (`kernel-soundness.md` §41.3), where |K| is a poset. K is the rule's shape, not the diagram shape J. Nothing else in this file uses this rule: naturality along J is (E). If the rule is dropped (S96), only this bullet goes.
 
 **(A1), (C1′), (a′) and the gap marks (declared, target, source, closure, cells).**
 - *Marks are properties.* Each is a mark on a value. It is equivalence-invariant and tested pointwise, so faces and projections preserve it, and so does the 𝔼 direction.
@@ -370,7 +375,7 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - *β and the moved Δ.* β moves with the rest, since it is a value at J × 𝔼 × Λ. μΔ moves because P4 is chosen at J × 𝔼.
 - *Hypotheses.* Only H6a is used, and it holds in every model. ∎
 
-**Where H6b enters.** Not in (Core_J). It enters where an `inv` cylinder is *read as* a path: in P10 (ind) and in conj. So in C, (CYL-ind) and (S-conj) hold for tower-free cylinders, which is their stated scope. (Core_J) itself has no restriction.
+**Where H6b enters.** Not in (Core_J). It enters where an `inv` cylinder is *read as* a path: in P10 (ind), in conj, and at the `inv` entries of a (SLOT-coh) or (SLOT-coh⊗) context. So in C these rules hold for `inv` evidence without a tower. By `kernel-soundness.md` §53.2 (unchecked) no other `inv` evidence is left in the kernel. (Core_J) itself has no restriction.
 
 ## 8. Where the proof needs more than the earlier sketches stated
 
@@ -393,7 +398,7 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 | (Core_J) | argued in every model where Theorem R holds, C included (T6) |
 | FULL/SUB bodies | relative to row 10's (E_FULL)/(E_SUB) |
 | Gl | relative to H3 and H5 for Gl^J (T5) |
-| Kernel-coverage cases of §4.11 (P11, P12, (SLOT-coh), FULL at a certified scheme) | argued; R1–R3 of `reviews/kernel-soundness-51-52-check-2026-12-22.md` applied (FULL tested over j/J; (SLOT-coh) contractible through O⟨Π⟩; conj at □_t) |
+| Kernel-coverage cases of §4.11 (P11, P12, (SLOT-coh), FULL at a certified scheme) | argued; R1–R3 of `reviews/kernel-soundness-51-52-check-2026-12-22.md` applied (FULL tested over j/J; conj at □_t); the (SLOT-coh) package replaced, `reviews/slot-coh-package-second-reading-2026-12-23.md` with `reviews/slot-coh-package-third-reading-2026-12-23.md` |
 | H2(b) | sketched (the ⊠J right adjoint, from the check §1) |
 
 **Owners.**

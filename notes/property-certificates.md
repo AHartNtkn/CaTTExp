@@ -41,14 +41,14 @@ The certificate does not need ζ to be coherent with itself, for example ζ(e, e
 - **cocart and cart.** Two choices of ℓ^♮ are joined by the comparison of left adjoints, which is invertible because both units are invertible. Then η, ε^♮ and τ_ℓ are transported. The hom clauses cite the cart certificate, and the cart certificate cites cocart's, mutually. This is the finite form of "half-adjoint data are contractible" (spec §9.2).
 - **A proof-relevant scheme**, such as "∃ Z : ⋆" (the (S-∀-nat) defect (A)), has no certificate. ζ would be a uniform Z ⇒ Z′ between two generic objects, and no such term exists. So FULL and the property branch of (CYL-ind) reject it.
 
-### 4.1 The certificate for `cocart`, written out [2026-12-23, argument level, unchecked]
+### 4.1 The certificate for `cocart`, written out [2026-12-23, argument level; checked, `reviews/cocart-certificate-check-2026-12-23.md`, with P1–P3 applied]
 
 *By "Verify the repaired inner interchange proof". It settles whether FULL accepts `cocart`: it does, by this certificate. The spec said both.*
 
-Fix p, and put r := r^♮. Let (ℓ, η, ε, τ) and (ℓ′, η′, ε′, τ′) be the ∃-data of two pieces of evidence: η : 1 ⇒ rℓ `inv`, ε : ℓr ⇒ 1 with `inv` naturality cells, τ : εℓ ∘ ℓη ≅ 1 `inv`. The other triangle rε ∘ ηr ≅ 1 is derived from these (spec §9.2, (CF-1)). All interchange cells below are `inv`: they are naturality cells of ε or ε′, which are marked, or of η or η′, which are `inv`.
+Fix p, and put r := r^♮. Let (ℓ, η, ε, τ) and (ℓ′, η′, ε′, τ′) be the ∃-data of two pieces of evidence: η : 1 ⇒ rℓ `inv`, ε : ℓr ⇒ 1 with `inv` naturality cells, τ : εℓ ∘ ℓη ≅ 1 `inv`. The other triangle rε ∘ ηr ≅ 1 is derived from these (spec §9.2, (CF-1)). All interchange cells below are `inv`: they are naturality cells of ε or ε′, which are marked, or they have η or η′ as a factor of dimension ≥ 1, and then they are `inv` by (INV-fac). ζ_ε is built before ζ_η. The order of the ∃-clauses constrains only the types, and the type of ε mentions ℓ alone.
 - **ζ_ℓ** := εℓ′ ∘ ℓη′ : ℓ ⇒ ℓ′. Its inverse is ε′ℓ ∘ ℓ′η. In the composite ℓ ⇒ ℓ′ ⇒ ℓ, move ε to the end by its naturality, and then η′ past η. This leaves εℓ ∘ ℓ(rε′ℓ ∘ η′rℓ ∘ η). The derived triangle of the second piece, whiskered with ℓ, reduces the bracket to η, and τ reduces the rest to 1. The other composite is the same with the pieces exchanged.
 - **ζ_ε** : ε ≅ ε′ ∘ ζ_ℓ r. By naturality of ε at ε′, the right side is ε ∘ ℓ(rε′ ∘ η′r), which is ε by the derived triangle.
-- **ζ_η, ζ_τ.** Let Φ send x : 1 ⇒ rℓ′ to ε′ℓ′ ∘ ℓ′x : ℓ′ ⇒ ℓ′. Its inverse sends y to ry ∘ η′, by the two triangles. So Φ is an `inv` map of hom objects. The transported pair (rζ_ℓ ∘ η, and τ conjugated by ζ_ℓ and ζ_ε) and the pair (η′, τ′) are both points of the fibre of Φ over the identity. The fibre of an `inv` map over a point is contractible, by its half-adjoint inverse. That gives ζ_η and ζ_τ together, `inv`. Taking the pair at once is what makes this work: τ alone is not determined by ζ_η.
+- **ζ_η, ζ_τ.** Let Φ send x : 1 ⇒ rℓ′ to ε′ℓ′ ∘ ℓ′x : ℓ′ ⇒ ℓ′. Its inverse sends y to ry ∘ η′, by the two triangles. So Φ is an `inv` map of hom objects. The transported pair (rζ_ℓ ∘ η, and τ conjugated by ζ_ℓ and ζ_ε) and the pair (η′, τ′) are both points of the fibre of Φ over the identity. The fibre is the pseudo pullback of Φ along the point 1_{ℓ′}. Its map to ⊤ is `inv`, as a pullback of an `inv` map, so any two of its points are joined by an `inv` cell. That gives ζ_η and ζ_τ together, `inv`. Taking the pair at once is what makes this work: τ alone is not determined by ζ_η.
 - **(PC-mark).** The marks η `inv`, τ `inv` and the naturality cells of ε are `inv` marks. The hom clause has the mark `cart`, whose certificate is the dual, and cites this one.
 - **(CF-wh).** dist-pres is a ∀-clause that concludes `dist`, and `dist` is a ∀-family of `inv` marks on comparisons with the lifts. Both are properties. `dist` read from the two pieces agrees, because ε ≅ ε′ ∘ ζ_ℓ r. So the clause compares as (PC-∀) asks. This follows the two-stage reading of `kernel-soundness.md` §45: first the towers without (CF-wh), then the condition.
 
@@ -56,7 +56,24 @@ So `cocart` and `cart` are certified together. Calling them "proof-relevant" was
 
 **What FULL at `cocart` means.** Full(L; x. c(x) cocart) is the part of L on the points at which the map c(x) is a cocartesian fibration. *Example:* for p : E → B × T and Full(T; t. p_t cocart), it is the part of T over which p_t : E_t → B is a fibration. Its cells are all cells of T. They need not preserve lifts, and nothing in FULL says that they do. In a diagram over J the test is `cocart` evidence over the whole of j/J, which includes preservation of lifts by the transitions (`theorem-r-proof.md` §4.8; `reviews/kernel-soundness-51-52-check-2026-12-22.md` R1). With the test taken at each vertex the rule would not be modelled.
 
-*What to check hardest:* that the reduction of the composite for ζ_ℓ uses interchange only at the marked cells, and that Φ's inverse is a term over the generic pair.
+### 4.2 The certificate for `cart` [2026-12-23, argument level, unchecked; the mirror of §4.1]
+
+Fix p, and put r := r′ : [⟦D¹⟧, E]^♮ → (X ↓ p)^♮. A piece of evidence has the ∃-data (ρ, c, u, τ) of a right adjoint (spec §9.2, (CF-1)^−):
+- c : rρ ⇒ 1 `inv`;
+- u : 1 ⇒ ρr with `inv` naturality cells;
+- τ : ρc ∘ uρ ≅ 1_ρ `inv`.
+
+The other triangle cr ∘ ru ≅ 1_r is derived, as the dual of τ_r. Let (ρ′, c′, u′, τ′) be a second piece. Interchange cells are used only at u or u′, or with c or c′ as a factor, so they are `inv`.
+- **ζ_ρ** := ρ′c ∘ u′ρ : ρ ⇒ ρ′, with inverse ρc′ ∘ uρ′. In the composite ρ ⇒ ρ′ ⇒ ρ, naturality of u at ρ′c ∘ u′ρ moves u to the front. This leaves ρ(c′ ∘ rρ′c ∘ ru′ρ) ∘ uρ. Naturality of c′ at c turns the bracket into c ∘ (c′r ∘ ru′)ρ, which is c by the derived triangle. Then τ gives 1. The other composite is the same with the pieces exchanged.
+- **ζ_u** : u′ ≅ ζ_ρ r ∘ u. The right side is ρ′cr ∘ u′ρr ∘ u. Naturality of u′ at u turns it into ρ′(cr ∘ ru) ∘ u′, which is u′ by the derived triangle.
+- **ζ_c, ζ_τ.** Let Φ send x : rρ′ ⇒ 1 to ρ′x ∘ u′ρ′ : ρ′ ⇒ ρ′. Its inverse sends y to c′ ∘ ry:
+  - ΦΦ⁻¹y = ρ′c′ ∘ ρ′ry ∘ u′ρ′ ≅ ρ′c′ ∘ u′ρ′ ∘ y ≅ y, by naturality of u′ at y and τ′;
+  - Φ⁻¹Φx = c′ ∘ rρ′x ∘ ru′ρ′ ≅ x ∘ c′rρ′ ∘ ru′ρ′ ≅ x, by naturality of c′ at x and the derived triangle.
+
+  So Φ is `inv`. The pair (c ∘ rζ_ρ⁻¹, τ conjugated by ζ_ρ and ζ_u) and the pair (c′, τ′) are points of the fibre of Φ over 1_{ρ′}, so they are joined by an `inv` cell. That is ζ_c with ζ_τ.
+- **(PC-mark) and (CF-wh)** are as in §4.1. The hom clause has the mark `cocart` and cites §4.1.
+
+The two certificates cite each other only at the hom clauses, so they are one certificate with two templates, guarded as §2 asks.
 
 ## 5. Open
 

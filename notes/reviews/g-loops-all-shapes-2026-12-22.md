@@ -118,12 +118,14 @@ Step 3 is the argued step. It is PR 2343's step 2 for every shape at once. It is
 - **B-3 is not met as worded.** B-3 asks that every factor of Π(h) other than p_X carry its partner's leg among its arguments. ι_S and ι_T can fail this.
   - *Example.* Index dimension ≥ 3, with an index variable a whose boundary contains two index cells β and δ, side by side inside one hom, written right-first by the user.
   - Then ι_S interchanges β and δ. It has no leg among its arguments.
-  - At γ with β ↦ 1, ι_S becomes ≈ 1 while a's node survives.
+  - At γ with β ↦ 1, ι_S's interchange becomes trivial while a's node survives. *Correction ("Build comparison cells for closed binders", PR 2473):* ι_S is **not** ≈ 1 there. Clause (ii) never applies to an interchanger, so ι_S stays in the list and is removed only by the scheme's coherence u. It still has no partner leg, which is what B-3 as worded asks for, so the point stands.
 - **Why this does not break Lemma B: (B-3′) [argued here].** Restate B-3 as: *each factor of Π(h) other than p_X is either h-local (a coherence head over the scheme of h, determined by the instance of h alone) or carries its partner's leg among its arguments.*
   - An h-local factor collapses under γ exactly when the same factor collapses at every other occurrence of the same instance of h. So the reduced lists of P(w) and P(w′) drop the same h-local factors at nodes with the same occurrence.
   - The node keeps its anchor p_X, which never collapses. So the place-based matching of B-2 is unaffected.
   - The reviewer's failure case, a face-matching coherence whose arguments all become units, is partner-dependent. That case is the one B-3′ still covers by its second clause.
-- **So (LF) with (N′) and B-3′ holds.** *To check by the B-3 reviewer:* that B-3′ suffices for Lemma B.
+- **So (LF) with (N′) and B-3′ holds.** *Confirmed by the B-3 reviewer* (`g-loops-structure-check-2026-12-22.md` §9, PR 2473), with two points made explicit:
+  - **(a) The two kinds stay apart after γ.** Partner factors carry legs, which never collapse; h-local factors do not. Lemma B's count uses only partner factors.
+  - **(b) Regrouped instances.** When w and w′ have different instances at a matched node, for example after (A) or (D₀) regroups it, their h-local factors are **not** matched one by one. They go to the comparison for that node over S_h, which is (Red) step 3.
 
 ### 5.3 Tr_n and coTr_n: actual chosen cells against (N_S)
 
@@ -159,3 +161,76 @@ In both cases the value at a coherence head h is a chosen cell over the shape at
 | (N′_S) for Tr_n, coTr_n | argued via one-whiskered-layer fillers in free Steiner contexts. The decomposition is to check in dimension ≥ 3 |
 | §3 search | tests the (LF-P)-type instance only |
 | Step 3 of (Red_S), dimension ≥ 3 | "Verify coherence for homwise Steiner diagrams" |
+
+## 6. Tr_n at the kernel's actual choices: search in dimension 2, general argument
+
+*2026-12-22/23, at the coordinator's request.*
+
+**Which choices.**
+- The kernel's chosen cell at a head h is an N filler (Tr_n) or a FULL decoration (coTr_n), put in left-first form by §11's conjugation Π(h) := ι_S ; F_LF ; ι_T, with the fix of §5.1.
+- Under (N′_S) and B-3′, the most that can be said about the cell's factor list is this. The cell has one whiskered layer per top argument. Around the layers are tagged separators (I, D) and h-local atoms, at positions the algorithm picks.
+- The search below therefore covers *every* placement of h-local atoms, not one admissible choice.
+
+**Search** (`tools/transfor_actual_choice_factor_lists.py`, index dimension 2).
+- This is the script of §3, with h-local atoms allowed at any subset of the positions prefix, middle and suffix of each composite head, and prefix and suffix of each left-whisker head.
+- An atom is joined to 1 either when *any* of its argument cells dies (`any`, the most collapsing case) or when *all* of them do (`all`).
+
+| Depth | Positions | Collapse rule | Values | Coincidences | Reduced mismatches |
+|---|---|---|---|---|---|
+| 4 | each single position, both rules | | 408–434 | 26,142–27,630 | 0 |
+| 5 | cp, cm, cs | any | 2,746 | 229,772 | 0 |
+| 5 | cp, cm, cs | all | 2,746 | 229,772 | 0 |
+| 5 | wp, ws (3 separators at identities) | any | 2,238 | 189,134 | 0 |
+| 5 | all five | all | 2,746 | 227,338 | 0 |
+
+- **Controls do not fail.** I tried two: atoms that depend on only one argument's support, and atoms whose image carries no instance at all. Both still give 0 reduced mismatches.
+- This is structural. The comparison is anchored by the legs and by the tags, which are never substituted. So, in index dimension 2, nothing can fail except a **label** collision of the Example X kind, and the model has none.
+- So the search is **weak evidence**. It confirms that the bookkeeping is consistent, and nothing more.
+- The two choices differ in substance only from index dimension 3. There ι_S and ι_T can be index-only atoms, and labels can be intra-hom pastings. A search in dimension 3 needs a model of 3-cell words with intra-hom labels, which I have not built. **What carries the claim is the argument below.**
+
+**The general argument for (Red_S) step 2, at every (N′_S) + B-3′ + (LF) choice [argued; for a reader].** Fix w ≈ w′ and γ with P_top(w)[γ] ≈ P_top(w′)[γ]. Read both sides as (NF′) trees (Lemma T′). A node is an occurrence of a head instance h. Its leaves are of three kinds:
+- *top leaves*, z_{top,a}, with whisker labels;
+- *tagged separators*, carrying a tag z that is a lower shape generator, plus the supports of the partner blocks;
+- *h-local atoms*, which are coherence heads over the scheme of h, determined by the instance h[γ].
+
+The argument has four steps.
+1. **Survival depends only on (h, γ).**
+   - A top leaf dies exactly when its index cell goes to a unit.
+   - A tagged separator dies exactly when a partner block dies. This is B-3′'s second clause: the partner's leg is among its arguments.
+   - An h-local atom's fate is a function of h[γ]. It is not ≈ 1 by clause (ii), which never applies to an interchanger; it is removed by u, and the removal depends only on h[γ].
+   - By Lemma T′, which nodes survive depends only on π_γ.
+2. **Anchors.**
+   - Every surviving leaf determines its node's instance h[γ] up to ≈: a top leaf by its generator and labels, a separator by its tag and supports, an h-local atom by its head.
+   - Nodes stand in index order (Lemma T′, with step 1 of §1). So equal reduced lists give the same sequence of surviving node instances.
+3. **Within a node.** The surviving leaves are a function of (h[γ], γ), by step 1.
+   - When w and w′ have the *same* instance at a matched node, they have the same surviving leaves, in the same places.
+   - When the instances *differ*, for example after (A) or (D₀) regroups the node, only the top leaves and the partner factors are matched. This is (a) of PR 2473: Lemma B's count uses only partner factors. The h-local factors go to the comparison over S_h, which is (Red) step 3, as in (b).
+   - This is where B-3′ replaces B-3.
+4. **Labels.**
+   - Aligned top leaves carry whisker labels. By (LF) and Proposition C, each label is the left-first linearization of an ≈-related index subterm, so aligned labels are ≈-equal.
+   - This holds **inside one hom**. Across objects, see §7.
+
+∎ modulo §7, and modulo the Steiner one-layer decomposition of §5.3 in dimension ≥ 3.
+
+*Covers:* every chosen cell meeting (N′_S), B-3′ and (LF), so in particular the conjugated RC, N and FULL fillers that the kernel takes. It does not cover a choice that breaks B-3′, such as a partner-dependent untagged factor.
+
+## 7. The across-object step of (LF): the argument as given fails; a repair
+
+PR 2404 claims that **across an object** Example X cannot occur. The reason given is that interchange there is directed: h := (α ▹ g) ∗₁ (f′ ◃ β) and h′ := (f ◃ β) ∗₁ (α ▹ g′) are different cells of 𝔉, related by χ, so the form is "forced by the type".
+
+**Why the type does not force it [argued].**
+- A chosen cell S → T whose type contains a crossing in h′-form at S and in h-form at T must contain the factor χ : h′ → h somewhere.
+- Under (N′) it also contains the whiskered layer of p_X, and its labels may cross the same y.
+- Then there are two choices:
+  - P₁ = (… χ …) ; layer_h ; suffix: χ placed before the layer, which is whiskered by h;
+  - P₂ = prefix ; layer_{h′} ; (… χ …): χ placed after the layer, which is whiskered by h′.
+- In a Gray-enriched 𝔉, χ is natural in its arguments **as an equation**. Sliding χ past a cell in a hom is the naturality of the interchanger, so P₁ = P₂ in 𝔉.
+- **Both choices meet (N′) and B-3′**, and the layers they align are whiskered by h and by h′ respectively.
+- So "aligned whiskers with equal images in 𝔉 are equal" is **false**, because Gray normal forms are not unique as lists of factors. If two heads in w and w′ place χ on different sides, that is Example X across an object.
+
+**Repair: extend (LF) across objects with a position rule for χ.**
+- Every chosen cell places each across-object interchanger **as late as possible**: after every whiskered layer it can pass by naturality. Equivalently, layers are whiskered by the source form of the crossing.
+- This is a deterministic rule on the chosen cell's tree, so Proposition C applies again. Since chosen cells are the kernel's own, it costs the user nothing.
+- It is met by conjugating, as in §5.1, with naturality coherences of χ. These are h-local, so B-3′ still holds.
+
+**Owner:** "Settle what the surface may identify", who wrote PR 2404, to check §7 and fold the rule into spec §5.4.2. This thread has not changed the spec here, so that they can read it first.

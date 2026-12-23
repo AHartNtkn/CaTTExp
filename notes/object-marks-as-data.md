@@ -1,6 +1,6 @@
 # Object marks out of the kernel: data only, no judgment
 
-*2026-12-22, thread "Derive groupoid marks from the core", ledger S90 (new item S90(o)). Asked by the coordinator, after Anthony's question whether a kernel should contain shortcuts. Argument level, **unchecked**. It builds on `grpd-k-cotensor.md` (checked), `reviews/globe-test-gt-check-2026-12-22.md` §§2–3 and its second reading.*
+*2026-12-22, thread "Derive groupoid marks from the core", ledger S90 (new item S90(o)). Asked by the coordinator, after Anthony's question whether a kernel should contain shortcuts. Argument level. **Checked 2026-12-22 (`reviews/object-marks-as-data-check-2026-12-22.md`, PR 2451): holds with conditions D1–D5, applied below (§2.6).** It builds on `grpd-k-cotensor.md` (checked), `reviews/globe-test-gt-check-2026-12-22.md` §§2–3 and its second reading.*
 
 ## 0. Result
 
@@ -147,6 +147,15 @@ The coordinator asked whether the certificate of `object-mark-certificates.md` �
 - T1's proof does not carry over. (Det) needs the predicate to be stable under cocartesian transport over A × A. The mix condition at a composite x ; f also involves the square at f, so it is not stable. The test therefore has to go through points, as GT′ steps 3–5 do, with (EQ-pt) and FULL in place of (Det).
 - The same issue is behind (S1). Point-level facts (`linv` is read on 𝒦(⊤, A) only) have to become facts about lax families of cells. (INV-pt) does that only for cells already known to be `ps`.
 
+**A second route, through (GLB), meets the same step** [third pass, 2026-12-23]. (MIX-intro) may take its generic parameters at globes, X := U ⊗ 𝔻_i and Y := U′ ⊗ 𝔻_j with i, j : ⊤ → ℕ generic. Since p and q are closed numerals, ℕ-induction can split i into the cases 0, …, p − 2 and p − 1 + m, and split j the same way. The family of inverse data is a finite limit over ℕ, as in GT′.
+- The components of sq(t; a, b) at a generator x_k ⊗ e ⊗ y_l are mixed cells of t at a (k+1)-cell of A and an (l+1)-cell of W.
+- Such a cell is `inv` if k + 1 < p (by A's `linv_p` datum and (INV-fac)), or if l + 1 < q (the same with W), or else because k + l + 2 ≥ p + q (use_{p+q} on Z).
+- So every component is `inv`. The semantic fact holds at each globe.
+
+What is missing is to go from the components to the square. That is a generator-wise test of invertibility for a lax family of cells over a globe parameter, at a square that is not known to be `ps`. (INV-pt) gives this only for `ps` cells. **This is the same step as (S1)**, the relative globe test at k = 1. The hom-wise test above needs it too, at points. So both routes to removing `tgt`, and (S1), reduce to one statement: *a cell over a generic globe (or point) parameter is `inv` when each of its components is.* By standard 11 they are one research item. It is held by "Verify coherence for homwise Steiner diagrams", who owns (S1), and `tgt` is listed there as a consumer.
+
+> **Answered 2026-12-23 [argued, unread]: `components-test.md`.** The combined item is proved when the target is bounded, which is the case here. The parameter is kept arbitrary, and the induction is on N − r, with N = p + q and r the level of the cell. The interchangers have level r + 1, and at level N the target's datum decides. This derives `tgt` at every (p, q), without a hom-wise test for mix. The text below is the state before that.
+
 **Status.** The derivation is not complete. `tgt` stays as the only primitive about object data until the hom-wise test for mix is proved. It is a research item of this thread: a GT′-style proof, by points, of the hom-wise test. If that stalls, it goes to the outbox as one general question (standard 12).
 
 *What `tgt` costs meanwhile.* It is a rule about data, of the same kind as the evidence for (FULL-uni). It decides nothing, so it is not a shortcut. It is still one primitive. Its uses beyond (p, q) = (1, 1) are the graded (×-out) and L-× (spec §9.6) for inputs with invertible low cells and a target in Cat_{p+q−1}, which most-general reasoning keeps (standard 4).
@@ -158,6 +167,25 @@ The coordinator asked whether the certificate of `object-mark-certificates.md` �
 - The INIT conditions are conditions on entries, so they are restated syntactically:
   - "a free sort carries `grpd_k`" becomes "a free sort has its entries s_X, ε_X";
   - "an operation marked `grpd_k`" becomes "an operation with its relative entries".
+
+### 2.6 The check's conditions D1–D5, applied
+
+- **D1 (the term g[γ]).** For a top generator g = x₁ ⊗ … ⊗ xₙ of 𝔉(Δ), g[γ] is one fixed term: the coherence coh_{Δ_g, A_g}[γ|_{Δ_g}], where Δ_g ⊆ Δ is the sub-pasting context of g's factors and A_g is g's type in it. The checker computes it from Δ, A and γ. In `can(coh[γ]; {eᵢ}; {g ↦ e_g})` each key g must be a top generator of Δ, and e_g is checked as evidence for that computed term, never for a term the user supplies.
+- **D2 (what reads the generator).** The extension also **adjoins an inverse in F(Δ, μ_γ) for each keyed generator**, as μ_γ does for each variable sent to an `inv` cell. So F(Δ, μ_{γ,e}) is 𝔉(Δ) with inverses for the `inv` variables and for the keyed generators. Every decision (COH) made in the old F(Δ, μ_γ) is then made in this one, given the evidence. It is sound for the same reason: the factorisation argument needs only that each inverted generator has an invertible image, and e_g gives that.
+- **D3 (use_k in a gap with a general right input).** GT′ is a derivation that builds the term, not only an admissibility argument. Each step yields evidence:
+  - Lemma 1 and Lemma 2 are ℕ-recursion through FULL, giving FULL lifts, which are terms by (FULL-uni);
+  - step 4 is `eqpt(v; e₁; w. (j, e, e₂))`;
+  - step 5 is a (FULL-uni) factorisation;
+  - steps 2–3 of GT are (INV-fac) and (S-conj).
+
+  So use_k at such a gap is the evidence term those steps write, instantiated by substitution.
+- **D4 (the (GLB) form of (GRPD-intro-rel)).** Its other use, `low-cores-higher-cuts.md` §5.1 ("t grpd_1 relatively" at every cut), is off the K_A path. That note's header says SUB is no longer a rule and its SUB uses are "a record of the kernel of its time". In K_A, `linv_p` goes through V_d and FULL (`groupoid-core.md` §1.30 item 4, Lemma V), not through the low cores. The spec mentions the low cores only in (GLB)'s motivation ("cut one of the cores line"), which goes with the rule. `truncation-descent-derivation.md` §7 belongs to the SUB plan, as the check says.
+- **D5 (coverage).** Added to the table of §1:
+  - (T-fill), (T-inv), (T-ctr): `trunc n` is its telescope. fill_C and ctr_C are entries, (T-inv) is use_{n+1}, and the higher fillers come from the Corollary of `object-mark-certificates.md` §4.
+  - (CORE-tail) at an inner gap: the target clause at p = q = 1 becomes intro evidence, and (OBJ-1) becomes use_1.
+  - (CORE-grpd): "cells into Core(Y) are read by (OBJ-1)" becomes use_1 with Core's exported datum.
+- **§2.2, the step "a vertical θ transposes to W → V".** V := C_kX ×_{C_kB} C_{k−1}B is the homotopy pullback, so a map into it needs a comparison p θ ≅ d_B(b) as a term. Given evidence e for p θ `inv`, build it from the inverse data of e (via linv(e), λ(e), ρ(e) of the destructors at evidence): the cylinder from p θ to the degenerate cell on its source face. This is step 1 of `collage-rule.md` Prop. 3. The lemma used is "a k-cell is `inv` iff it is equivalent in C_k to a degenerate cell": (⇒) by this cylinder, (⇐) by (S-conj). Without it V would be too small. The check's example is [1] → J, which has no strictly vertical non-identity arrows but is not conservative.
+- **The relative use rule above level k,** the reason spec §9.3 gives for not adopting the relative datum ("its use rule above level k is not derived"), is T0 with verticality kept (§2.2, and P1 of `reviews/gt-prime-second-reading-2026-12-22.md`). That reason no longer applies.
 
 ## 3. Cost and decidability
 

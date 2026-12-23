@@ -158,6 +158,12 @@ Example scheme_entry_refused :
     (ind_at false Pf [(2, scheme BinNums.xH)] hom [(3, scheme BinNums.xH)] (var 2) hom (var 2) [var 0; var 1; var 2] (var 3) (var 4)) = true.
 Proof. split; vm_compute; reflexivity. Qed.
 
+(* Nor a gap mark (chapter 8's mix), for the same reason. *)
+Example mix_entry_refused :
+  no_type [(2, mix 0 1 2); (3, mix 0 1 2); (4, inv)] Eg
+    (ind_at false Pf [(2, mix 0 1 2)] hom [(3, mix 0 1 2)] (var 2) hom (var 2) [var 0; var 1; var 2] (var 3) (var 4)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
 Print Assumptions lam_typed.
 Print Assumptions ind_natural.
 Print Assumptions ind_results_typed.

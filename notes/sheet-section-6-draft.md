@@ -21,7 +21,7 @@ A **model** of Δ on carriers A is a substitution σ : Δ[A/X]. A **model morphi
 *Abbreviations.*
 - d invertible, for one input: the further entries s, s′ : T → S, l : s ; d ≡ 1, r : d ; s′ ≡ 1.
 - A sort over B, with a base model t on B: p : X → B, and for each operation d a cell d ; T(p) ≡ S(p) ; t_d.
-- X with a `grpd_k` or `trunc n` datum: the entries of §9.
+- Every k-cell of X is invertible: for the universal k-cell f : x → y over [⟦Dᵏ⟧, X], the entries c : x ≡ y and r : |c| ≡ f. For `trunc n` add the filler of §9.
 
 ### Cones
 

@@ -53,7 +53,7 @@ The map λ : (A ⊗ I) ×_A E₀ → E carries (a, i, e) to the transport of e a
 
 For E cartesian, Π(E, Z) is cocartesian. Use arrows c_! g₀ = t ; g₀ → g₁ over the identity of ι₁. ∎
 
-*A check against a model.* In Cat_ω with × in place of ⊗, everything on the sheet holds but descent at →. There the first clause of (effective) fails, and (universal) holds (`descent-comparison-form.md` §4a). The Proposition says that it has to.
+*A check against a model.* In (∞,1)-categories with × in place of ⊗, everything on the sheet holds but descent at →. There the first clause of (effective) fails, and (universal) holds (`descent-comparison-form.md` §4a). The Proposition says that it has to.
 
 *A check of the content.* For A = ⊤ and t = 1 it says that E over I with transport 1 is I × E₀. It does not say that this is E₀ ⊗ I with squares inverted. That is (prod), and over a base it is (C2).
 
@@ -197,7 +197,9 @@ There is no Inv clause for squares, no "vertical arrow of E₀" and no multimap 
 
 ## 8. Neither case contains the other
 
-**→ does not follow from ≡.** In Cat_ω with × in place of ⊗, (effective) holds at ≡ and fails at → (`descent-comparison-form.md` §4a).
+*§§7, 8 are read and hold (`reviews/effective-with-pullback-check-2026-12-23.md`). In the gaunt model no reflection is needed at →, for A of any dimension: §2 there.*
+
+**→ does not follow from ≡.** In (∞,1)-categories with × in place of ⊗, (effective) holds at ≡ and fails at →, by the example of `descent-comparison-form.md` §4a. (An earlier version named Cat_ω with ×. There (cells) fails.) ∞-groupoids are a simpler model: I is ⊤ there, and (effective) at → would make every h an equivalence.
 
 **≡ does not follow from →.** *The model:* gaunt ω-categories, those in which every invertible cell is an identity, inside Cat_ω. Objects are gaunt, first structures are the gaunt reflections, last structures are those of Cat_ω, and ⊗ is reflected.
 - *The other rules hold.* A last structure with gaunt targets is gaunt. (eqv) holds since cells of type ≡ are identities. (prod): A ⊗ B with its mixed cells inverted is A × B in Cat_ω, which is gaunt already. (img), (cells) and lift→ speak about cells of gaunt objects.

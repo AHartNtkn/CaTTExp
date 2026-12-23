@@ -116,7 +116,7 @@ So the datum holds iff every cell of hom-dimension ≥ k into C is invertible, i
 Reading: §1.2. Gap marks sit in chapter 8's multimap judgment. Proposition C′ does not yet interpret that judgment (S40, multimap judgment; `residuals-unary.md` §9, R5). So this section proves the clauses sound for the semantic reading of multimaps as maps out of Gray tensors, and it becomes part of C′(b) when S40 does. Each clause of spec §8.1:
 - *declared*: definition of a point. **[proved here.]**
 - *target (graded)*: Theorem 1.3 of `conjectures/answered/gray-cartesian-locality-classes-2026-12-15.md` (verified 2026-12-15) with C1′, and the exponential-ideal step (Campion Thm 3.14). **[cited, verified.]**
-- *source*: `vestigial-review.md` Prop. 9.3 (κ_{A,W} an equivalence when an input is an ∞-groupoid), stated for the coinductively complete model. **[cited, proved there.]**
+- *source*: `vestigial-review.md` Prop. 9.3 (κ_{A,W} an equivalence when A or W is an ∞-groupoid), stated for the coinductively complete model. A and W are the whole blocks ⊗P and ⊗Q, so the clause asks for `grpd_1` at every input of one block; a tensor of ∞-groupoids is one. (Spec §8.1 asked for one input until 2026-12-23, which is unsound: `reviews/proof-versus-spec-conditions-2026-12-23.md` F1.) **[cited, proved there.]**
 - *closure*: precomposition with any map preserves "inverts every mixed cell", since mixed cells go to mixed cells or to their whiskerings, which F2 keeps invertible. A multi-input cut into a block enlarges the block, and the mixed cells of the larger block include the old ones. The clause's last part, that every cut along κ produces the mark, is C1′: κ inverts the mixed cells. **[proved here, with C1′ cited.]**
 - *cells*: a reading convention, not a rule that concludes a mark from endpoints. **[nothing to prove.]**
 - *(MIX-intro)*: two-sided Lemma L with the collapses q_{k,1}, q_{1,k} (`no-go-reexamined.md` §1.6, independent check §4.5). The citation owed there is completeness of the two Campion models. For the coinductive model it is F1 (and F4 for the two-sided form), and for the inductive one F1⁻. **[cited, checked; both halves of the citation supplied.]**
@@ -308,7 +308,7 @@ Some primitive formers state their universal property as lifts against a compari
 | SUB (higher) and (SUB-cons) (§6.9) | ι ∘ − onto Adm_J(W), mono | ⟨β⟩, ē |
 | DESC_{k+1} (§9.2), every marking μ | R_μ, mono (§11.2) | v |
 | (G-abs) at k ≥ 1 (§6.10) | restriction Sect(P → Y) → Sect_g(P_g → Y_g) | the lifts of G-abs |
-| (tr-lift) at k ≥ 1 (§9.2) | R_{s,T} | its fillers |
+| (tr-lift) at k ≥ 1 (§9.2) | R_{χ,T′}, χ distinguished | its fillers |
 
 Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits (initial models, §6.3), and the localisation of §9.7, which is a pushout. Their lifting cells are Λ-terms, so (LAM-inv) covers them, with body-cell premises. They need no clause of their own. The clause is:
 
@@ -343,7 +343,7 @@ Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits
 
 **The rows G-abs and tr** *[added 2026-12-22, ledger S88(d); argued, checked by "Settle the kernel mark judgment"].* Both rows admit every θ, so LIFT holds at every level and case (a) applies.
 - *G-abs.* Y is a limit over the space G of the section spaces of the fibres. A cell of a limit is invertible iff its components are. So "θ inv" judged in Γ, g, at the generic point, says that θ is invertible in Y. This uses that G is `grpd_1`: every arrow of G is invertible, so the lax naturality cells of a cell of Y are too. Over a base like D¹, a cell that is `inv` at each point need not be invertible, which is the (INV-pt) collapse of E26. The conclusion is a mark in Γ and not a new term, so the standing constraint of spec §6.10 is not touched.
-- *tr.* X and Y are categories of 2-cells between fixed maps, so for k ≥ 1 θ is a cell of dimension k + 2 of the kernel, and its mark is the judgment. At k = 0, θ is an object of Y, a 2-cell over c. R_{s,T} is an equivalence between categories whose objects are lax 2-cells, and this says nothing about whether the 2-cell R⁻¹θ is invertible as a 2-cell. That mark is (tr-cc), and (LIFT-inv) must not be read at k = 0.
+- *tr.* X and Y are categories of 2-cells between fixed maps, so for k ≥ 1 θ is a cell of dimension k + 2 of the kernel, and its mark is the judgment. At k = 0, θ is an object of Y, a 2-cell over c. R_{χ,T′} is an equivalence between categories whose objects are lax 2-cells, and this says nothing about whether the 2-cell R⁻¹θ is invertible as a 2-cell. That mark is the derived (tr-cc), at a distinguished θ, and (LIFT-inv) must not be read at k = 0.
 - *Why the clause is needed.* The cell that joins two lifts of one θ, and η for G-abs, are lifts at k = 1 of `inv` cells. Without the clause, LIFT gives inverses for them up to further lifts at every level, but no finite derivation of the mark.
 
 *Check (2026-12-22, independent reviewer agent): CORRECT WITH FIXES, applied.*

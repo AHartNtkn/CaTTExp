@@ -15,12 +15,12 @@ The intervals are disjoint in order. Edges before or after the retained part occ
 
 Use two families over D. Their variances matter.
 
-* **Subsets.** Let R_n be the poset of decidable subsets of E_n in reverse inclusion. Use bit lists. The functors f* make R → D cartesian. An arrow from J to K over f means f* K ⊆ J. It is cartesian at equality. There is a direct construction by the posets with these arrows since their composition is the displayed union formula. Equivalently classify these ordinary diagrams of finite sets and subobjects. Reverse inclusion gives maps from a product to its factors.
+* **Subsets.** Let R_n be the poset of decidable subsets of E_n in reverse inclusion. Use bit lists. The functors f* make R → D cartesian. An arrow from J to K over f means f* K ⊆ J. It is cartesian at equality. For an explicit construction use [Theorem A](../../objects-from-homs.md) with labels (n,J) mapping to n in D. Keep the base arrows satisfying this containment. This is monic on each hom and closed under composition by the union formula. Over a base identity, invertibility requires both inclusions, hence equality of the subsets. The indicated cartesian lifts have the required factorization property by the same union formula. Reverse inclusion gives maps from a product to its factors.
 * **Tests.** For now let G be a small ordinary monoidal category of tests, with tensor words written in the given order. Use the covariant family B → D with fibres (Gᵒᵖ)ⁿ and transport b_f given by taking the ordered product in G on every I_j(f), viewed in the opposite category. Here and below this product means the test tensor. The opposite only reverses maps within a fibre. It does not reverse the word or D. Section 4 constructs B for the particular tests needed.
 
 ## 2. Two relative function objects
 
-For a cartesian or cocartesian family J → D and Y → D, write Π_J Y for the object over D representing
+For a cartesian or cocartesian family J → D and a map Y → D, write Π_J Y for the object over D representing
 
     W ↦ Fun_over_D(W ×_D J, Y).
 
@@ -73,9 +73,9 @@ The binary tensor restricts by the word comparison Q_a ⊗ Q_b ≃ Q_{a+b}, by r
 
 ## 5. The exact reconstruction condition
 
-Write i : G → V for the test inclusion and
+Write ι : G → V for the test inclusion and
 
-    N X(T) = Map_V(i T,X),          C X = colim_{(T,u : i T → X)} i T.
+    N X(T) = Map_V(ι T,X),          C X = colim_{(T,u : ι T → X)} ι T.
 
 The index is the category of elements of N X. Take the colimit in V and let ε_X : C X → X be the canonical cocone map. This is a natural transformation by the functoriality of the comma and the colimit. All categories of elements here are small since G is small and the values are small spaces. For the colimits one can use [the small Kan construction](directed-universe-extensions.md#first-obtain-the-left-adjoint).
 
@@ -85,12 +85,12 @@ The unary test is exact. A transformation N X → N Y is equivalently a compatib
 
 and N on maps is precomposition with ε_X. Thus recovering all unary maps with their paths by this construction **is equivalent to density** of the test inclusion. It would be incorrect to justify this step by the detection test (cells) alone.
 
-Here is a short way to get the needed ε comparison in the inductive theory. It uses the two reconstruction calculations of [the tower note](directed-universe-density.md), not the endomorphism calculation for the tensor. The issue is that the bounded string presentations are indexed by tuples of ordinals, whereas N tests against all maps of cubes. One has to pass between these diagrams including their paths.
+Here is a short way to get the needed ε comparison in the inductive theory. It uses the two reconstruction calculations of [the tower note](directed-universe-density.md). The issue is that the bounded string presentations are indexed by tuples of ordinals, whereas N tests against all maps of cubes. One has to pass between these diagrams including their paths.
 
-1. On a test i T, the identity is terminal in the category of elements by full faithfulness of i. Thus ε is invertible there and on every retract of a test by naturality. In particular it is invertible at the iterated string shapes by [the pointed retractions](directed-universe-rigidity.md#4-retracts-for-strings-of-suspensions). That argument uses the two contractions of a cube and suspension. It does not use the result about tensor endomorphisms.
+1. On a test ι T, the identity is terminal in the category of elements by full faithfulness of ι. Thus ε is invertible there and on every retract of a test by naturality. In particular it is invertible at the iterated string shapes by [the pointed retractions](directed-universe-rigidity.md#4-retracts-for-strings-of-suspensions). That argument uses the two contractions of a cube and suspension. It does not use the result about tensor endomorphisms.
 2. On the bounded input category V_d, write j_d for inclusion. For any H : V → V, maps of functors j_d → H j_d are calculated on the string diagram of depth d. Indeed [§4 of the tower note](directed-universe-density.md#4-bounded-stages-have-dense-string-shapes) gives the pointwise left Kan expression for j_d. Apply the mapping property with H = C and H = id. By step 1 postcomposition with ε is invertible between these two spaces. In particular the space of natural sections on this stage is contractible, including the section equation.
 3. These section spaces restrict from higher stages to lower ones. Take their limit, which is contractible. For X compose K_d X → C(K_d X) with C of the counit at X, then pass out of the sequential colimit of the K_d X. This colimit is X by [§§1–3 of the tower note](directed-universe-density.md#1-the-tower), using (fill). The result is a natural s : id → C with ε s ≃ id. In particular no choice of retractions natural in the string shapes was made.
-4. Now s_X ε_X ≃ id as well. On the universal element u : i T → X its composite with the colimit leg λ_u is s_X u ≃ C(u) s_{i T}. By step 1, s_{i T} is the leg at the identity, with contractible choice over ε. Its image under C(u) is λ_u. These comparisons are a comparison of **cocones**. For detail, on the test category the inverse of ε i is a natural transformation with its inverse law. The legs at identities give that inverse by the terminal-object calculation, since for a test map v the two legs are compared by the arrow from v to the terminal identity. Pull the inverse along the projection of the element category to G and paste with naturality of s on the universal cone u. This proves the comparison on the colimit.
+4. Now s_X ε_X ≃ id as well. On the universal element u : ι T → X its composite with the colimit leg λ_u is s_X u ≃ C(u) s_{ι T}. By step 1, s_{ι T} is the leg at the identity, with contractible choice over ε. Its image under C(u) is λ_u. These comparisons are a comparison of **cocones**. For detail, on the test category the inverse of ε ι is a natural transformation with its inverse law. The legs at identities give that inverse by the terminal-object calculation, since for a test map v the two legs are compared by the arrow from v to the terminal identity. Pull the inverse along the projection of the element category to G and paste with naturality of s on the universal cone u. This proves the comparison on the colimit.
 
 This proves the reconstruction condition without inferring that every category containing a collection of detecting shapes is dense. It also avoids any assertion that an individual cube is compact.
 
@@ -100,15 +100,15 @@ Take O to be the full locus in P where each F_i is in the essential image of N. 
 
 **Single output.** For A₁,…,A_r and Y in V, formula (1) is a space of natural maps
 
-    ∏_i Map_V(i T_i,A_i) → Map_V(T_r(i T₁,…,i T_r),Y).
+    ∏_i Map_V(ι T_i,A_i) → Map_V(T_r(ι T₁,…,ι T_r),Y).
 
-In this display the letter i in i T denotes inclusion. A less ambiguous description is a cocone to Y on the product of the element categories G/A_j, with value the fold of their test objects. Indeed the right fibration of the product presheaf is precisely that product. Maps into the displayed target presheaf are sections of its pullback there. Consequently the space is
+Equivalently this is a cocone to Y on the product of the element categories G/A_j, with value the fold of their test objects. Indeed the right fibration of the product presheaf is precisely that product. Maps into the displayed target presheaf are sections of its pullback there. Consequently the space is
 
     Map_V(T_r(C A₁,…,C A_r),Y) ≃ Map_V(T_r(A₁,…,A_r),Y).
 
 The colimit moves through the fold by separate preservation. For a fixed right input B the map of presheaves on V represented by evaluation at Y/B has component h ↦ ev ∘ (h ⊗ id_B) by [Theorem T](../../fibrewise-tensor.md#2-proof-of-theorem-t), also with groupoid parameters. This is the multimap adjunction. Use the other residual for the other input and iterate. The product-index calculation follows by induction using iterated colimits, starting with the terminal index and the unit for zero letters. For any fixed external list the last mapping space is the space of the original multimap judgment by repeated use of the pair and unit rows.
 
-The forward realization of an operation f : T_r(A) → Y is particularly useful. On test maps u_j : i T_j → A_j it is the point
+The forward realization of an operation f : T_r(A) → Y is particularly useful. On test maps u_j : ι T_j → A_j it is the point
 
     f ∘ T_r(u₁,…,u_r).
 
@@ -129,3 +129,42 @@ In particular substitution of p in one slot is precomposition with the fold comp
 This construction obtains the category of operators using the existing operations on the assumed size data. It works before any proof of tensor rigidity and without a rule assigning terms to variable planar contexts. In fact, for this proof any small ordinary monoidal test category with terminal unit, the indicated fold comparisons and the reconstruction property of §5 would do.
 
 There is a limit to the conclusion. The operators on presheaves exist without §5. For the intended colours the equivalence of unary maps requires exactly §5. Thus the result is an operator construction **with a density input**, derived here in the inductive theory. It does not give a derivation purely from the fixed-word rows with no reconstruction principle. The size assumption is also separate. There is no new closed classifier of all small objects in the universe-free sheet.
+
+## 8. A relative theorem on the universe-free sheet
+
+The notation S in §2 might suggest that forming the operators requires a universe of spaces. One can remove it. Here is a version with a finite list of inputs, and the particular check on those inputs that suffices.
+
+Take a groupoid K and a family A → K. Let V_A be the 2-core of its given-family classifier. Suppose the following hold.
+
+* The point and binary tensors of the fibres are represented in the family. Here one can use the point and the binary family on the completed codes, with their decoding equivalences. Merely covering the requested fibres suffices by the given-family classifier and the relative image comparison.
+* For the family over K, the map from the colimit of the cube probes of A_x to A_x is invertible, over K. This is one Inv test on a map constructed from the given A. It is automatic for a family whose members are retracts of cubes by §5 step 1.
+
+Then the construction gives the multimap operators on V_A and their cocartesian transports using only the old operations in this context. In fact the presheaf operators restricted to these colours can be formed before either test. Here are the size and dependence details.
+
+**The two bases.** G is a given-family classifier on the cubes of the first structure over ℕ. Its opposite is obtained from the given family of representables. The ordinal category and R only use finite lists and their subobjects. In constructing B by §4 the family of powers of Gᵒᵖ is the family of maps out of the finite edge sets. To apply the incoming-arrow lemma take the classifier of just these powers over ℕ, then its 2-core. The normalizations recurse in the family of functor objects between these powers. They do not require an object containing all functor objects. The same observation applies to folds on V_A, whose binary functor is supplied by Theorem T and the first test on A.
+
+**Replacement for S.** Over the groupoid of pairs (T,x) in Core(G) × K take the family
+
+    Z(T,x) = Core Fun(ι T,A_x).
+
+It is formed by relative function objects over the pair of groupoids and Core in the fibres. Take **all finite products of this one family**. For a list of pairs the fibre is the object of sections of the family of Z values over its finite set of positions. This is a last structure with extension by that fixed finite-position family over the groupoid of lists. Concatenating lists gives products, and flattening a list of lists is the same calculation on the disjoint union of the position sets. Include the empty list. Use the 2-core S₀ of the classifier of these products. Its homs are all maps of the corresponding groupoids. It has the required finite products, since the comparison against any represented test is the mapping property of the displayed products. For tuples of completed codes these witnesses extend by the full image and uniqueness of products. More explicitly a finite tuple of covered points is covered by tuples of representatives by induction on the length and pullback stability of covers. The property of existence of a terminal product cone descends along that cover. The space of terminal cones is contractible once inhabited.
+
+Use S₀ for the space values in the two relative function objects. All singleton extensions and all subset products in §2 still exist. The family of presheaves N A_x is a genuine diagram on Gᵒᵖ, also for unary maps of colours. One construction is to classify the **single** family of test objects and colour objects over Core(G) ⊔ K, then use its hom bifunctor on the 2-core, restricted to those sources and targets. The hom bifunctor uses the given-family Yoneda construction of [the opposite](../../wanted-rows-second-batch.md#4-the-opposite-category). Its values on those pairs belong to S₀ by construction. Factorization through this full locus is tested on objects. Thus we have the map into the presheaf category whose full image is used to define O. The auxiliary category S₀ need not contain arbitrary colimits of spaces.
+
+**Colimits and tests.** Compute the colimit in the second hypothesis in the ambient theory. Its index over x is the right fibration of elements of N A_x. The diagram of cubes on it is the pulled-back decoding. Use the family Kan pushout to the point, relatively over K. Equivalently localize the total at its cocartesian arrows. The mapping test into an arbitrary Y is the space of transport-preserving maps into the constant family Y. This gives precisely the cocones on the probes. The definition of the colimit can also be used for the diagram on ι at each fixed X, prior to taking any class of all X. It uses no colimit in S₀ or in V_A.
+
+For §6 use the same calculation on products of those element categories. At a binary step, Theorem T gives the diagram on pairs of test objects. Taking the colimit over one index commutes with tensoring by the fixed object in the other slot. Indeed a map from the proposed result to any Y transposes against the appropriate residual of Y to a cocone on the first diagram. Transpose the legs back using the transport formula of Theorem T. This proves the colimit claim for the indicated cocone, and the result is natural in the other index by uniqueness with that cocone. Iterate by the product-index formula. For variable length the statement for a word is Inv of the map from the colimit of its folded test diagram to the fold of its colours, formed over the groupoid of lists in K. The product of element categories uses the finite-position family, and the folded diagrams and their cones use the fold on the classifier of the tests and colours. If that classifier is used for folds, first include all tensor words on those labels. They are constructed as follows.
+
+**An explicit family of tensor words.** Write L for the groupoid of labels Core(G) ⊔ K and F for its given total. Over the groupoid of lists in L use the first structure
+
+    W over List(L),
+    1 → W over the empty word,
+    (W,F ▸ W) over append.
+
+For the last base term project to the two labels by the product comparison and append. The fibre at the empty word is 1, and that at w followed by l is W_w ⊗ F_l. Indeed this is the initial algebra on objects over the list groupoid for the coproduct of the empty-word point and the step. Its structure map is invertible by the initial-algebra argument. The two parts split by the list decomposition. On the successor part the fibre of the tensor of totals over the pair of groupoids is the tensor of fibres, by [Lemma 1 of the fibrewise tensor calculation](../../fibrewise-tensor.md#1-pulling-a-tensor-back-along-one-factor) applied to the two point pullbacks. The projection of a point to a groupoid has groupoid fibres and either variance. The concatenation comparison follows by induction on the second word, using the fixed associator and unit. The classifier on W is therefore closed under the binary construction, and the folds and diagrams just used are available there. This auxiliary enlargement does not assert the second test for extra colours.
+
+All the comparisons of mapping spaces in §6 can now be read as comparisons of cocones with a groupoid parameter, since the inclusion of the decoded S₀ is fully faithful. This proves the relative theorem. In particular a tensor-closed family of retracts of cubes gives an instance with neither a hierarchy nor a tower argument. For the general completed small family the proof of its second test remains §5.
+
+## 9. Checks on the indexing
+
+The [finite check](directed-universe-operators-check.py) enumerates 456 arrows and 73,085 pairs through [4]. It checks the retained interval, identity and inert restrictions, the order of block substitution and the subset pullbacks for 780,825 choices of output subset. In the nested list an empty first block is an input to the next operation even though it contributes no position to the flattened list. The check concerns finite indexing only.

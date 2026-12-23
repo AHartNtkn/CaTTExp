@@ -52,8 +52,8 @@
    Not yet here: cells of dimension 4 and more, multimap entries (several
    sources, exactly one linear for last), sources and targets other than X and
    K (μΔ′, ∀Δ′, so limits and cotensors; the linear N ×_P X), the grpd_k datum
-   on a carrier of a last signature, opaque definitions and other formers inside
-   a signature, (unit) with f ≠ 1 and at the lift cells, structures in
+   on a carrier of a last signature, opaque definitions as carriers or sources,
+   (unit) by contraction (notes/morphisms-by-contraction.md §8), structures in
    multimaps and (shape), operations with no source, stability under
    substitution in Γ, and the derived results (the old nat_c(h) at a map, as in
    the note §3.1, nat_d(h) ≡ h_d, uniqueness). *)
@@ -408,7 +408,9 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
       else None
   | _, _ => None
   end.
-(* The cell of (lift) at an operation in its usual form: υ_e ; T([σ]) ≡ S([σ]) ; σ_e (first)
+(* At an entry that is not an operation it is the cell of (lift) itself, and var 0 when the
+   index is not a signature (no row answers there).
+   The cell of (lift) at an operation in its usual form: υ_e ; T([σ]) ≡ S([σ]) ; σ_e (first)
    or σ_e ; T([σ]) ≡ S([σ]) ; υ_e (last), over the signature that the rows read *)
 Definition usual_lift_cell first q i (ix : Data K) : Tm K :=
   match structure_sig first q ix with

@@ -34,6 +34,8 @@
 
      (β₁)     at an operation e : W → T, k_e moved along the cells of the two lifts
               at e is ≡ [k] ▹ π_e   (υ ∘ [k] ≡ k, at e)
+              Withdrawn: with morphisms by contraction the lift cells have another
+              type (see cc_rows), and the sheet has dropped this clause.
 
    Not yet here: υ ∘ [k] ≡ k at cell entries and at k = 2, and (unit) at cells; cells of type ≡
    as entries; ends that are terms over Γ; entries of dimension 3 (the pair

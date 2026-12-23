@@ -232,7 +232,7 @@ Example globe_formed : at_row (n_st (mk_st s_form true 1 1)) (d_ctx E3 [] d_nil)
 Proof. vm_compute. reflexivity. Qed.
 Example globe_gen_G : at_row (n_st (mk_st s_gen true 1 6)) (d_ctx E3 [] d_nil) P1 (ids 1) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* The lift cell at G: mv(υ_G ▹ [σ]; [σ]_a, [σ]_b, [σ]_r, [σ]_r') ≡ G *)
+(* The lift cell at G: (1 ◃ υ_G)⟨[σ]⟩ ≡ [σ] ◃ G *)
 Example globe_lift_G : at_row (n_st (mk_st s_lift_cell true 1 6)) (d_ctx E3 [] d_nil) E3 (ids 7) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example globe_context : ctx_ok (ncx 1 E3 7) = true.

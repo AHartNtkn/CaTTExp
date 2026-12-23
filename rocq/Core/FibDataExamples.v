@@ -1,11 +1,9 @@
 (* The contexts of Core/FibData.v checked, in a table with the coherence rule for ≡
    and the rows of Core/Structures.v. Three last structures occur: the lax comma, and the L
    and Q of a lift. The rows of Structures.v cover the comma and L ([comma_covered],
-   [out_covered]). They do not cover Q ([below_not_covered]), because its entry r is a cell of
-   type ≡ between cells between maps, and Structures.v has entries only up to cells between
-   maps. So Q has stand-in rows, written by the same functions as st_rows ([gen_sub],
-   [at_head]). The premise of each is that the signature is a context; the condition of the
-   rule on variance is not checked for Q. They go once Structures.v accepts such entries. *)
+   [out_covered]). Since Structures.v takes ends that are any terms they cover Q too
+   ([below_not_covered], to be renamed), so st_rows answers first and the stand-in rows for Q
+   in st_or_below are no longer reached; they are to be removed. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData.
 Import ListNotations.

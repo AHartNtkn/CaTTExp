@@ -8,8 +8,8 @@
    restrictions to the points are F.
 
    Not here: the instance with fibre ℤ and the successor, which gives ΩS¹ ≃ ℤ. It needs ℤ,
-   whose signature has entries l ; s ≡ 1 and s ; r ≡ 1, and Core/Structures.v does not accept
-   an identity as an end ([Z_refused]); the data of a fibration for ℤ → ⊤; and the map h from
+   whose signature has entries l ; s ≡ 1 and s ; r ≡ 1 (Core/Structures.v accepts it since
+   ends are any terms; [Z_refused] is to be renamed); the data of a fibration for ℤ → ⊤; and the map h from
    the two equivalences, by cases on ⊤ ⊔ ⊤ under a base change. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData Core.Desc Core.DescExamples.

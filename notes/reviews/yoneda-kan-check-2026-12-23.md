@@ -50,7 +50,7 @@ Cite that lemma. It is not one of the data, so "from the data alone" is still ri
 **K2. The pushout in step 3.** L is the pushout of V ← V ⊗ I → T_B(E). By (U1)⁻, L ×_B [I, B] is the pushout of
 P ← (V ⊗ I) ×_V P → T_B²(E), with P := V ×_B [I, B].
 The middle term is **not** P ⊗ I: over a point of V it is I × P_v and not a Gray product. So "the corresponding pushout" is not the localisation of T²E at the family P ⊗ I, and one has to say why μ descends.
-- (V ⊗ I) ×_V P → P is the localisation at the arrows in the I-direction. This is (U1)⁻ again, for the localisation V ⊗ I → V.
+- (V ⊗ I) ×_V P → P is the localisation at the cells in the I-direction **with P as a parameter**: the cells y ⊗ c for y a cell of P of any dimension, so the squares at every arrow of P and not only the arrows (p, 0) → (p, 1). This is (U1)⁻ again, for the localisation V ⊗ I → V. *(Corrected 2026-12-23 after `reviews/localisation-of-families-check-2026-12-23.md` L-2: inverting only the arrows across the cylinder is not enough once V has non-invertible arrows.)*
 - μ sends the arrow (w_{u,v}, v′) to w_{u, v′v}, which L inverts. So the composite (V ⊗ I) ×_V P → T_B(E) → L factors through P, uniquely.
 - That gives α_L. The factorisation is where "associativity in the comma" is used.
 

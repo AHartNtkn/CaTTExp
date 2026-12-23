@@ -136,11 +136,10 @@ proof = "notes/object-mark-certificates.md"
 
 [[rule]]
 name = "cut"
-proof = "notes/object-mark-certificates.md"
+proof = "notes/derived-rules-without-marks.md"
 [rule.uses]
-"×-out" = "By (×-out), t ≅ z ∘ κ_{A,W} for some z"
-"path" = "A cell into a product with `inv` projections is `inv` ((LAM-inv), (S-conj))."
-"S-conj (cylinders)" = "A cell into a product with `inv` projections is `inv` ((LAM-inv), (S-conj))."
+"BREP-β" = "a is ev_A cut along its transpose, up to ≡"
+"S-conj (cylinders)" = "so sq(t; a, b) is ≡ to a cut of □_t"
 
 [[rule]]
 name = "CYL-ind"
@@ -251,6 +250,7 @@ proof = "notes/former-certificates.md"
 [rule.uses]
 "fib" = "So 𝒮_bc is postfixed, and base change of cocart (cart) along any map is cocart (cart)."
 "path" = "a cell of a pullback is `inv` iff both of its legs are"
+"ind" = { in = "notes/derived-rules-without-marks.md", quote = "Then use (ind) once more for the map: b := r_D, Q(b) := Cocart¹(b)" }
 
 [[rule]]
 name = "k-core-inputs Lemma 1 (commas of two maps)"
@@ -259,6 +259,7 @@ proof = "notes/k-core-inputs.md"
 "fib" = "The certificate has the two templates of the statement, over a generic T."
 "base-change certificate" = "implicit: the hom maps are read at a pair object"
 "×-out" = "That cell is `inv`, since composition is a map out of a cartesian product."
+"ind" = { in = "notes/derived-rules-without-marks.md", quote = "Then use (ind) once more for the map: b := r_D, Q(b) := Cocart¹(b)" }
 
 [[rule]]
 name = "DJ-cocart_L"
@@ -267,6 +268,7 @@ proof = "notes/former-certificates.md"
 "fib" = "So 𝒮_comma is postfixed."
 "base-change certificate" = "Base change along T′ → T, where it is needed, is §3."
 "INV-fac" = "Uses: the limit rules' uniqueness, limit formers' action on `inv` cells (Lemma Tr), Lemma U, (INV-fac)"
+"ind" = { in = "notes/derived-rules-without-marks.md", quote = "Then use (ind) once more for the map: b := r_D, Q(b) := Cocart¹(b)" }
 
 [[rule]]
 name = "k-core-inputs Lemmas 3-5 (limits, composites, full sub-objects)"
@@ -277,6 +279,7 @@ proof = "notes/k-core-inputs.md"
 "FULL-uni" = "By (FULL-uni) and the hypothesis, ℓ^♮ on (E′ ↓ S)^♮ lands in [I, E′]^♮"
 "FULL-lift" = "By (FULL-lift), η, ε^♮ and τ_ℓ restrict."
 "base-change certificate" = "come from p by base change"
+"ind" = { in = "notes/derived-rules-without-marks.md", quote = "Then use (ind) once more for the map: b := r_D, Q(b) := Cocart¹(b)" }
 
 [[rule]]
 name = "closure of dist and cc"
@@ -286,14 +289,13 @@ proof = "notes/former-certificates.md"
 "INV-fac" = "N_θ is an interchange cell with an `inv` factor, so it is an `inv` family, by (INV-fac)."
 "k-core-inputs Lemmas 3-5 (limits, composites, full sub-objects)" = "is `dist` in the product of the hom fibrations, by 8.1 and Lemma 3 of `k-core-inputs.md`"
 "base-change certificate" = "By §3 the comparison ε^♮ of φ*E is the pullback of that of p"
+"ind" = { in = "notes/derived-rules-without-marks.md", quote = "Then use (ind) once more for the map: b := r_D, Q(b) := Cocart¹(b)" }
 
 [[rule]]
 name = "independence of evidence (EI)"
-proof = "notes/former-certificates.md"
+proof = "notes/derived-rules-without-marks.md"
 [rule.uses]
-"fib" = "implicit: §9.2 is a certificate with one template and its dual"
-"OP-inv" = "by (OP-inv) and cancellation of the `inv` factor (with its inverse from (DES-inv))"
-"DES-inv" = "by (OP-inv) and cancellation of the `inv` factor (with its inverse from (DES-inv))"
+"ind" = "Dist_{p,e}(θ) gives Dist_{p,e′}(θ) by one use of (ind)"
 
 [[rule]]
 name = "certificate for groupoidal bases, Y → ⊤ included"
@@ -466,9 +468,8 @@ name = "INV-pt"
 proof = "notes/collage-rule.md"
 [rule.uses]
 "EQ-pt" = "(EQ-pt) makes v `inv`. So 1_W lifts to J, and α is `inv` by step 1."
-"pseudo cells" = "the interchanger a ⊗ α, which is `inv` by (PS-fac)"
 "path" = "So ã ; α is `inv` by (LIFT-inv), and ã lifts to J by step 1."
-"S-conj (cylinders)" = "so it is `inv` by (S-conj)."
+"S-conj (cylinders)" = { in = "notes/derived-rules-without-marks.md", quote = "That is □_α cut along the transpose Q → [⟦D¹⟧, W] of a, up to ≡, so N 3.8 gives its element." }
 
 [[rule]]
 name = "Det, Det° (with Lemmas D⁺, D⁻)"

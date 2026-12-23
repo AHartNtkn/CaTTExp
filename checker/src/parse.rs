@@ -109,6 +109,9 @@ pub enum Type {
     Eqv(Expr, Expr),
     /// s ->[g] t: an arrow between multimaps in gap g (sheet §8)
     ArrG(Expr, Expr, u32),
+    /// `(h₁ … hₙ : Mor{ Δ | σ⃗ | τ⃗ })`: a morphism h : σ → τ of sheet §6,
+    /// one binder per entry; component i, with the names of the earlier ones
+    MorAt(Box<Expr>, Vec<Expr>, Vec<Expr>, usize, Vec<String>),
 }
 
 #[derive(Clone, Debug)]
@@ -123,6 +126,10 @@ pub enum Expr {
     /// `First{ Δ }` / `Last{ Δ }`: a signature of sheet §6 and its first
     /// (μΔ) or last (∀Δ) structure
     Sig(bool, Vec<Binder>),
+    /// `Nat{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | τ⃗ | h⃗ | p }` and the like (sheet §6
+    /// (nat), (nat-β), (unit), (unit-β)): the keyword, Δ, the segments that
+    /// are lists of terms, and the displayed type C with the names it binds
+    SgF(String, Box<Expr>, Vec<Vec<Expr>>, Vec<Vec<String>>, Box<Type>),
     /// `?`: a hole, filled by the untrusted filler (fill.rs) at its type
     Hole(usize),
     /// `match B { e => t | … }`: a map out of the initial model B given by
@@ -334,6 +341,33 @@ impl Parser {
                 names.push(self.ident()?);
             }
             self.expect(":")?;
+            if self.is_id("Mor") {
+                self.pos += 1;
+                self.expect("{")?;
+                let d = self.expr()?;
+                let mut parts = vec![];
+                for _ in 0..2 {
+                    self.expect("|")?;
+                    let mut xs = vec![];
+                    loop {
+                        xs.push(self.expr()?);
+                        if self.is_sym(",") {
+                            self.pos += 1;
+                        } else {
+                            break;
+                        }
+                    }
+                    parts.push(xs);
+                }
+                self.expect("}")?;
+                self.expect(if implicit { "}" } else { ")" })?;
+                let marks = self.marks()?;
+                for (i, n) in names.iter().enumerate() {
+                    let ty = Type::MorAt(Box::new(d.clone()), parts[0].clone(), parts[1].clone(), i, names[..i].to_vec());
+                    out.push(Binder { names: vec![n.clone()], ty, marks: marks.clone(), implicit });
+                }
+                continue;
+            }
             let ty = self.ty()?;
             self.expect(if implicit { "}" } else { ")" })?;
             let marks = self.marks()?;
@@ -560,6 +594,51 @@ impl Parser {
             g.push(if tail { vec![Expr::Id("tail".into(), line)] } else { vec![] });
             return Ok(Expr::App("Sub#".into(), g, line));
         }
+        if self.is_id("Nat") || self.is_id("NatB") || self.is_id("Unit") || self.is_id("UnitB") {
+            let kw = self.ident()?;
+            self.expect("{")?;
+            let d = self.expr()?;
+            let mut lists = vec![];
+            let mut binders = vec![];
+            let mut cty = None;
+            while self.is_sym("|") {
+                self.pos += 1;
+                if self.is_sym("[") {
+                    self.pos += 1;
+                    let mut cur = vec![];
+                    loop {
+                        if self.is_sym(";") {
+                            self.pos += 1;
+                            binders.push(std::mem::take(&mut cur));
+                        } else if self.is_sym("=>") {
+                            self.pos += 1;
+                            binders.push(std::mem::take(&mut cur));
+                            break;
+                        } else {
+                            cur.push(self.ident()?);
+                        }
+                    }
+                    cty = Some(self.ty()?);
+                    self.expect("]")?;
+                    continue;
+                }
+                let mut xs = vec![];
+                if !self.is_sym("|") && !self.is_sym("}") {
+                    loop {
+                        xs.push(self.expr()?);
+                        if self.is_sym(",") {
+                            self.pos += 1;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                lists.push(xs);
+            }
+            self.expect("}")?;
+            let cty = cty.ok_or(format!("line {}: {}{{…}} displays its type as [names => C]", line, kw))?;
+            return Ok(Expr::SgF(kw, Box::new(d), lists, binders, Box::new(cty)));
+        }
         if self.is_id("First") || self.is_id("Last") {
             let last = self.is_id("Last");
             self.pos += 1;
@@ -619,7 +698,7 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
                 idents_expr(x, out);
             }
         }
-        Expr::Mu(_) | Expr::Sig(..) | Expr::Hole(_) => {}
+        Expr::Mu(_) | Expr::Sig(..) | Expr::SgF(..) | Expr::Hole(_) => {}
         Expr::Match(b, cl, _) | Expr::Fam(b, cl, _) => {
             idents_expr(b, out);
             for (_, x) in cl {
@@ -631,6 +710,13 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
 
 pub fn idents_ty(t: &Type, out: &mut Vec<String>) {
     match t {
+        Type::MorAt(d, s, t, _, prev) => {
+            idents_expr(d, out);
+            for x in s.iter().chain(t.iter()) {
+                idents_expr(x, out);
+            }
+            out.extend(prev.iter().cloned());
+        }
         Type::Arr(a, b) | Type::Eqv(a, b) | Type::ArrG(a, b, _) => {
             idents_expr(a, out);
             idents_expr(b, out);

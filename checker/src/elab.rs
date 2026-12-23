@@ -477,6 +477,19 @@ impl Elab {
                 let ts = self.ck.infer(s)?;
                 Ok(self.ck.st.arr(ts, s, u))
             }
+            Type::MorAt(d, s, t, i, prev) => {
+                let b = self.brep_of(d)?;
+                let sg = self.exprs(s)?;
+                let tau = self.exprs(t)?;
+                let h: Vec<TmId> = prev.iter().map(|n| self.expr(&Expr::Id(n.clone(), 0))).collect::<R<_>>()?;
+                let (_, es) = self.ck.sig_entries(b)?;
+                if *i >= es.len() || sg.len() != es.len() || tau.len() != es.len() {
+                    return Err(format!("Mor{{…}}: one name, and one term of σ and of τ, for each of the {} entries", es.len()));
+                }
+                self.ck.sig_structure(b, &sg, "Mor{…}, σ")?;
+                self.ck.sig_structure(b, &tau, "Mor{…}, τ")?;
+                self.ck.sig_mor_ty(b, &sg, &tau, &h, *i)
+            }
             // the gap of an arrow between multimaps: the last gap is `Arr`
             Type::ArrG(a, b, g) => {
                 let s = self.expr(a)?;
@@ -510,6 +523,95 @@ impl Elab {
 
     // ---------------------------------------------------------------
     // Expressions.
+
+    /// Nat{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | τ⃗ | h⃗ | p }, NatB{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | p },
+    /// Unit{ Δ | τ⃗ | [k⃗ => C] | h⃗ | p }, UnitB{ Δ | τ⃗ | [k⃗ => C] | p }:
+    /// the names bind the generic τ and h of the displayed type C
+    fn sg_form(&mut self, kw: &str, d: &Expr, lists: &[Vec<Expr>], binders: &[Vec<String>], cty: &Type) -> R<TmId> {
+        let b = self.brep_of(d)?;
+        let (last, es) = self.ck.sig_entries(b)?;
+        let n = es.len();
+        let star = self.ck.st.star;
+        let nat = kw == "Nat" || kw == "NatB";
+        let (want_lists, want_binders) = match kw {
+            "Nat" => (4, 2),
+            "NatB" => (2, 2),
+            "Unit" => (3, 1),
+            _ => (2, 1),
+        };
+        if lists.len() != want_lists || binders.len() != want_binders {
+            return Err(format!("{}{{…}}: {} lists of terms and {} lists of names", kw, want_lists, want_binders));
+        }
+        for bn in binders {
+            if bn.len() != n {
+                return Err(format!("{}{{…}}: name each of the {} entries of the signature", kw, n));
+            }
+        }
+        let fixed = self.exprs(&lists[0])?;
+        if fixed.len() != n {
+            return Err(format!("{}{{…}}: a structure has one term for each of the {} entries", kw, n));
+        }
+        self.scopes.push(HashMap::new());
+        let res = (|| -> R<(TyId, Vec<VarId>)> {
+            let mut blk: Vec<VarId> = vec![];
+            let (tt, sg) = if nat {
+                let mut tt: Vec<TmId> = vec![];
+                for k in 0..n {
+                    let ty = if es[k].ty == star { star } else { self.ck.st.open_ty(es[k].ty, &tt) };
+                    let v = self.ck.st.fresh_var(&binders[0][k], ty, Marks::default());
+                    let t = self.ck.st.var(v);
+                    self.bind(&binders[0][k], t)?;
+                    blk.push(v);
+                    tt.push(t);
+                }
+                (tt, fixed.clone())
+            } else {
+                let up = self.ck.sig_upsilon(b)?;
+                if last { (up, fixed.clone()) } else { (fixed.clone(), up) }
+            };
+            // the h names: h : σ → τ for (nat); υ → τ (first) or τ → υ (last) for (unit)
+            let (src, tgt) = if nat { (sg.clone(), tt.clone()) } else if last { (fixed.clone(), tt.clone()) } else { (sg.clone(), fixed.clone()) };
+            let hn = &binders[binders.len() - 1];
+            let mut ht: Vec<TmId> = vec![];
+            for k in 0..n {
+                let ty = self.ck.sig_mor_ty(b, &src, &tgt, &ht, k)?;
+                let v = self.ck.st.fresh_var(&hn[k], ty, Marks::default());
+                let t = self.ck.st.var(v);
+                self.bind(&hn[k], t)?;
+                blk.push(v);
+                ht.push(t);
+            }
+            let c = self.ty(cty)?;
+            Ok((self.ck.st.close_ty(c, &blk), blk))
+        })();
+        self.scopes.pop();
+        let (c, _) = res?;
+        let mut args = fixed;
+        let k = match kw {
+            "Nat" => {
+                args.extend(self.exprs(&lists[1])?);
+                args.extend(self.exprs(&lists[2])?);
+                args.extend(self.exprs(&lists[3])?);
+                SgK::Nat(c)
+            }
+            "NatB" => {
+                args.extend(self.exprs(&lists[1])?);
+                SgK::NatB(c)
+            }
+            "Unit" => {
+                args.extend(self.exprs(&lists[1])?);
+                args.extend(self.exprs(&lists[2])?);
+                SgK::Unit(c)
+            }
+            _ => {
+                args.extend(self.exprs(&lists[1])?);
+                SgK::UnitB(c)
+            }
+        };
+        let t = self.ck.st.tm(Tm::Sg(k, b, args));
+        self.ck.infer(t)?;
+        Ok(t)
+    }
 
     fn brep_of(&mut self, e: &Expr) -> R<BrepId> {
         let t = self.expr(e)?;
@@ -741,8 +843,10 @@ impl Elab {
                 let b = self.ck.st.breps.intern(Brep::Sig(*last, es));
                 self.ck.st.brep_names.entry(b).or_insert(names);
                 self.ck.check_brep(b)?;
+                self.ck.sig_table(b)?;
                 Ok(self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![])))
             }
+            Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
             Expr::Mu(ctx) => {
                 self.scopes.push(HashMap::new());
                 let res = (|| -> R<(Vec<Entry>, Vec<String>)> {
@@ -1029,6 +1133,23 @@ impl Elab {
                 let j = names.iter().position(|x| *x == nm).ok_or(format!("no entry '{}' in the signature", nm))? as u32;
                 let k = if n == "car" { SgK::Car(j) } else { SgK::Up(j) };
                 let t = self.ck.st.tm(Tm::Sg(k, b, vec![]));
+                self.ck.infer(t)?;
+                return Ok(t);
+            }
+            // sheet §6 (lift): liftS(Δ; σ⃗; e) is [σ] at entry e (lift is FULL-lift until item 5)
+            "liftS" => {
+                let b = self.brep_of(&g[0][0])?;
+                if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
+                    return Err("liftS(Δ; σ⃗; e) is for signatures First{…} and Last{…}".into());
+                }
+                let sg = self.exprs(&g[1])?;
+                let nm = match g[2].first() {
+                    Some(Expr::Id(s, _)) => s.clone(),
+                    _ => return Err("liftS(Δ; σ⃗; e) takes the name of an entry of Δ".into()),
+                };
+                let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+                let j = names.iter().position(|x| *x == nm).ok_or(format!("no entry '{}' in the signature", nm))? as u32;
+                let t = self.ck.st.tm(Tm::Sg(SgK::Lift(j), b, sg));
                 self.ck.infer(t)?;
                 return Ok(t);
             }
@@ -2165,6 +2286,18 @@ impl Elab {
                 self.match_tm(ps, as_, metas, sol)?;
                 self.match_tm(pt, at, metas, sol)?;
                 self.match_ty(pa, aa, metas, sol)
+            }
+            (Ty::Gap(pg, pa, ps, pt), Ty::Gap(ag, aa, as_, at)) if pg == ag => {
+                self.match_tm(ps, as_, metas, sol)?;
+                self.match_tm(pt, at, metas, sol)?;
+                self.match_ty(pa, aa, metas, sol)
+            }
+            // multimap types (a parameter of type (X⃗ ▸ Z))
+            (Ty::Multi(pi, po), Ty::Multi(ai, ao)) if pi.len() == ai.len() => {
+                for (x, y) in pi.into_iter().zip(ai) {
+                    self.match_tm(x, y, metas, sol)?;
+                }
+                self.match_tm(po, ao, metas, sol)
             }
             _ => Err(format!("type mismatch: {} against {}", self.ck.pp_ty(p), self.ck.pp_ty(a))),
         }

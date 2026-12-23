@@ -289,6 +289,16 @@ pub enum SgK {
     Car(u32),
     /// (form): υ at entry j (not a carrier)
     Up(u32),
+    /// (lift): [σ] at entry j; arguments σ
+    Lift(u32),
+    /// (nat): p⟨h⟩ with C displayed, closed over (τ⃗, h⃗); arguments σ⃗, τ⃗, h⃗, p
+    Nat(TyId),
+    /// (nat-β): p⟨1_σ⟩ ≡ p; arguments σ⃗, p
+    NatB(TyId),
+    /// (unit): p⦃h⦄ with C displayed, closed over h⃗; arguments τ⃗, h⃗, p
+    Unit(TyId),
+    /// (unit-β): p⦃[τ]⦄ ≡ p; arguments τ⃗, p
+    UnitB(TyId),
 }
 
 /// A opaque definition: an operation head whose context, type and marks
@@ -596,7 +606,15 @@ impl Store {
             Tm::Sg(k, b, a) => {
                 let b2 = self.map_brep(*b, depth, f, memo);
                 let a2 = self.map_vec(a, depth, f, memo);
-                self.tm(Tm::Sg(*k, b2, a2))
+                // a displayed type C sits under its own binder (τ⃗, h⃗)
+                let k2 = match *k {
+                    SgK::Nat(c) => SgK::Nat(self.map_ty(c, depth + 1, f, memo)),
+                    SgK::NatB(c) => SgK::NatB(self.map_ty(c, depth + 1, f, memo)),
+                    SgK::Unit(c) => SgK::Unit(self.map_ty(c, depth + 1, f, memo)),
+                    SgK::UnitB(c) => SgK::UnitB(self.map_ty(c, depth + 1, f, memo)),
+                    k => k,
+                };
+                self.tm(Tm::Sg(k2, b2, a2))
             }
             Tm::Lam(b, w, c) => {
                 let bd = self.body_depth(*b, depth);

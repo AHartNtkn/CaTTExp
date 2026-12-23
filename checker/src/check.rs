@@ -83,6 +83,9 @@ pub struct Checker {
     pub eqv_budget: usize,
     pub obj_memo: HashMap<TmId, Marks>,
     pub brep_gens: HashMap<BrepId, Vec<VarId>>,
+    /// sheet §6: the displayed C of each morphism cell, and the signatures whose table holds
+    pub sig_cty_memo: HashMap<(BrepId, u32, Vec<TmId>), TyId>,
+    pub sig_table_ok: std::collections::HashSet<BrepId>,
     /// the proposed clause (LAM-inv), ledger S67(a)
     pub lam_inv: bool,
     pub brep_ok: HashMap<BrepId, ()>,
@@ -162,6 +165,8 @@ impl Checker {
             eqv_budget: usize::MAX,
             obj_memo: HashMap::new(),
             brep_gens: HashMap::new(),
+            sig_cty_memo: HashMap::new(),
+            sig_table_ok: std::collections::HashSet::new(),
             lam_inv: true,
             brep_ok: HashMap::new(),
             canon: HashMap::new(),
@@ -603,6 +608,11 @@ impl Checker {
                 let nm = match k {
                     SgK::Car(j) => format!("U{}", j),
                     SgK::Up(j) => format!("υ{}", j),
+                    SgK::Lift(j) => format!("lift{}", j),
+                    SgK::Nat(_) => "nat".into(),
+                    SgK::NatB(_) => "natβ".into(),
+                    SgK::Unit(_) => "unit".into(),
+                    SgK::UnitB(_) => "unitβ".into(),
                 };
                 out.push_str(&format!("{}(B{}", nm, b));
                 for x in a {
@@ -694,7 +704,7 @@ impl Checker {
         self.st.tm(Tm::Obj(b))
     }
 
-    fn mm(&mut self, k: Mm, a: Vec<TmId>) -> TmId {
+    pub(crate) fn mm(&mut self, k: Mm, a: Vec<TmId>) -> TmId {
         self.st.tm(Tm::MM(k, a))
     }
 

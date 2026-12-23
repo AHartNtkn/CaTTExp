@@ -31,11 +31,26 @@ enum Place {
 }
 
 impl Checker {
-    pub(crate) fn check_sig(&mut self, b: BrepId, last: bool, es: &[Entry]) -> R<()> {
+    /// the table of places, for (form), (lift) and (unit)
+    pub(crate) fn sig_table(&mut self, b: BrepId) -> R<()> {
+        if self.sig_table_ok.contains(&b) {
+            return Ok(());
+        }
+        let (last, es) = self.sig_entries(b)?;
+        self.check_sig_at(b, last, &es, true)?;
+        self.sig_table_ok.insert(b);
+        Ok(())
+    }
+
+    pub(crate) fn check_sig(&mut self, b: BrepId, _last: bool, es: &[Entry]) -> R<()> {
+        self.check_sig_at(b, _last, es, false)
+    }
+
+    fn check_sig_at(&mut self, b: BrepId, last: bool, es: &[Entry], table: bool) -> R<()> {
         let star = self.st.star;
         let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
         let nm = |j: usize| names.get(j).cloned().unwrap_or(format!("#{}", j + 1));
-        if !es.iter().any(|e| e.ty == star) {
+        if table && !es.iter().any(|e| e.ty == star) {
             return Err("a signature needs a carrier X : *".into());
         }
         let mut gens: Vec<VarId> = vec![];
@@ -49,6 +64,12 @@ impl Checker {
             if ty != star {
                 self.check_ty(ty)?;
                 let (ins, out) = self.sig_entry_parts(ty).map_err(|m| format!("signature entry {}: {}", nm(j), m))?;
+                if !table {
+                    let v = self.st.fresh_var(&nm(j), ty, Marks::default());
+                    gens.push(v);
+                    gtm.push(self.st.var(v));
+                    continue;
+                }
                 let mut pl = vec![];
                 for &x in ins.iter().chain(std::iter::once(&out)) {
                     pl.push(self.sig_place(x, &carriers).map_err(|m| format!("signature entry {}: {}", nm(j), m))?);
@@ -74,7 +95,9 @@ impl Checker {
                 carriers.push(v);
             }
         }
-        self.brep_gens.insert(b, gens);
+        if !table {
+            self.brep_gens.insert(b, gens);
+        }
         Ok(())
     }
 
@@ -123,28 +146,313 @@ impl Checker {
         self.st.tm(Tm::Sg(k, b, vec![]))
     }
 
-    pub(crate) fn infer_sg(&mut self, k: SgK, b: BrepId, a: &[TmId]) -> R<TyId> {
+    pub(crate) fn sig_entries(&mut self, b: BrepId) -> R<(bool, Vec<Entry>)> {
         self.check_brep(b)?;
-        let es = match self.st.breps.get(b).clone() {
-            Brep::Sig(_, es) => es,
-            _ => return Err("a former of sheet §6 on something that is not a signature".into()),
-        };
+        match self.st.breps.get(b).clone() {
+            Brep::Sig(last, es) => Ok((last, es)),
+            _ => Err("a former of sheet §6 on something that is not a signature".into()),
+        }
+    }
+
+    /// Δ restricted to its first k entries (any signature: (nat) needs no
+    /// first or last condition)
+    pub(crate) fn sig_prefix(&mut self, b: BrepId, k: usize) -> R<BrepId> {
+        let (last, es) = self.sig_entries(b)?;
+        if k == es.len() {
+            return Ok(b);
+        }
+        let p = self.st.breps.intern(Brep::Sig(last, es[..k].to_vec()));
+        if let Some(ns) = self.st.brep_names.get(&b).cloned() {
+            self.st.brep_names.entry(p).or_insert(ns[..k.min(ns.len())].to_vec());
+        }
+        Ok(p)
+    }
+
+    /// σ : Δ[A]: one term per entry, each of its entry's type over the earlier ones
+    pub(crate) fn sig_structure(&mut self, b: BrepId, sg: &[TmId], what: &str) -> R<()> {
+        let (_, es) = self.sig_entries(b)?;
+        if sg.len() != es.len() {
+            return Err(format!("{}: a structure has {} terms, the signature {} entries", what, sg.len(), es.len()));
+        }
+        for j in 0..es.len() {
+            let exp = self.st.open_ty(es[j].ty, &sg[..j]);
+            let got = self.infer(sg[j])?;
+            if got != exp {
+                return Err(format!("{}: at entry {}, {} has type {}, expected {}", what, j + 1, self.pp(sg[j]), self.pp_ty(got), self.pp_ty(exp)));
+            }
+        }
+        Ok(())
+    }
+
+    /// S⃗(f) ; t for entry j: t a term of entry j's type over the structure
+    /// `vals`, the maps `cm[k]` at the carrier inputs. A fixed input is left
+    /// out (an identity in a slot of a multimap with other inputs).
+    fn sig_whisk(&mut self, es: &[Entry], j: usize, t: TmId, cm: &[Option<TmId>], vals: &[TmId]) -> R<TmId> {
+        let (ins, _) = self.sig_entry_parts(es[j].ty)?;
+        let mut args = vec![];
+        let mut any = false;
+        for &x in &ins {
+            match self.st.tmd(x).clone() {
+                Tm::BVar(0, k) if es[k as usize].ty == self.st.star => {
+                    args.push(cm[k as usize].ok_or("internal: no map at a carrier")?);
+                    any = true;
+                }
+                _ => {
+                    let o = self.st.open_tm(x, &vals[..j]);
+                    args.push(self.id(o)?);
+                }
+            }
+        }
+        if !any {
+            return Ok(t);
+        }
+        if args.len() == 1 {
+            let tt = self.infer(t)?;
+            if self.op_parts(tt).is_some() {
+                return self.comp(args[0], t);
+            }
+            return self.whisk_low(self.st.star, args[0], t, true);
+        }
+        let mut a = vec![t];
+        a.extend(args);
+        let r = self.mm(Mm::Comp, a);
+        self.infer(r)?;
+        Ok(r)
+    }
+
+    /// C at entry j for σ: the type of S⃗(h) ; τ_j, closed over (τ⃗, h⃗) of
+    /// the first j entries; at an operation (S⃗(A) ▸ T(B)), at a cell
+    /// S⃗(h) ; u[τ] → S⃗(h) ; v[τ]
+    fn sig_cty(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TyId> {
+        let key = (b, j as u32, sg[..j].to_vec());
+        if let Some(&c) = self.sig_cty_memo.get(&key) {
+            return Ok(c);
+        }
+        let (_, es) = self.sig_entries(b)?;
+        let star = self.st.star;
+        let mut tv: Vec<VarId> = vec![];
+        let mut tt: Vec<TmId> = vec![];
+        for k in 0..j {
+            let ty = if es[k].ty == star { star } else { self.st.open_ty(es[k].ty, &tt) };
+            let v = self.st.fresh_var(&format!("τ{}", k), ty, Marks::default());
+            tv.push(v);
+            tt.push(self.st.var(v));
+        }
+        let mut hv: Vec<VarId> = vec![];
+        let mut ht: Vec<TmId> = vec![];
+        for k in 0..j {
+            let ty = self.sig_mor_ty(b, sg, &tt, &ht, k)?;
+            let v = self.st.fresh_var(&format!("h{}", k), ty, Marks::default());
+            hv.push(v);
+            ht.push(self.st.var(v));
+        }
+        let tyj = self.st.open_ty(es[j].ty, &tt);
+        let x = self.st.fresh_var("τj", tyj, Marks::default());
+        let xt = self.st.var(x);
+        let cm: Vec<Option<TmId>> = (0..j).map(|k| if es[k].ty == star { Some(ht[k]) } else { None }).collect();
+        let r = self.sig_whisk(&es, j, xt, &cm, &tt)?;
+        let c = self.infer(r)?;
+        let mut blk = tv.clone();
+        blk.extend(hv);
+        let cc = self.st.close_ty(c, &blk);
+        self.sig_cty_memo.insert(key, cc);
+        Ok(cc)
+    }
+
+    /// the type of h_j for h : σ → τ (h given at the entries before j):
+    /// h_X : A → B at a carrier, and h_e : (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e
+    pub(crate) fn sig_mor_ty(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], j: usize) -> R<TyId> {
+        let (_, es) = self.sig_entries(b)?;
+        let star = self.st.star;
+        if es[j].ty == star {
+            return Ok(self.st.arr(star, sg[j], tau[j]));
+        }
+        let c = self.sig_cty(b, sg, j)?;
+        let bj = self.sig_prefix(b, j)?;
+        let ones: Vec<Option<TmId>> = (0..j).map(|k| if es[k].ty == star { self.id(sg[k]).ok() } else { None }).collect();
+        let pj = self.sig_whisk(&es, j, sg[j], &ones, sg)?;
+        let mut a = sg[..j].to_vec();
+        a.extend_from_slice(&tau[..j]);
+        a.extend_from_slice(&h[..j]);
+        a.push(pj);
+        let lhs = self.st.tm(Tm::Sg(SgK::Nat(c), bj, a));
+        let cm: Vec<Option<TmId>> = (0..j).map(|k| if es[k].ty == star { Some(h[k]) } else { None }).collect();
+        let rhs = self.sig_whisk(&es, j, tau[j], &cm, tau)?;
+        let tr = self.infer(rhs)?;
+        Ok(self.st.ty(Ty::Eqv(tr, lhs, rhs)))
+    }
+
+    pub(crate) fn sig_morphism(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], what: &str) -> R<()> {
+        let (_, es) = self.sig_entries(b)?;
+        if h.len() != es.len() {
+            return Err(format!("{}: a morphism has {} terms, the signature {} entries", what, h.len(), es.len()));
+        }
+        for j in 0..es.len() {
+            let exp = self.sig_mor_ty(b, sg, tau, h, j)?;
+            let got = self.infer(h[j])?;
+            if got != exp {
+                return Err(format!("{}: at entry {}, {} has type {}, expected {}", what, j + 1, self.pp(h[j]), self.pp_ty(got), self.pp_ty(exp)));
+            }
+        }
+        Ok(())
+    }
+
+    /// 1_σ: 1_A at the carriers, the cell of (nat-β) at the other entries
+    pub(crate) fn sig_id(&mut self, b: BrepId, sg: &[TmId]) -> R<Vec<TmId>> {
+        let (_, es) = self.sig_entries(b)?;
+        let star = self.st.star;
+        let mut out = vec![];
+        for j in 0..es.len() {
+            if es[j].ty == star {
+                out.push(self.id(sg[j])?);
+                continue;
+            }
+            let c = self.sig_cty(b, sg, j)?;
+            let bj = self.sig_prefix(b, j)?;
+            let ones: Vec<Option<TmId>> = (0..j).map(|k| if es[k].ty == star { self.id(sg[k]).ok() } else { None }).collect();
+            let pj = self.sig_whisk(&es, j, sg[j], &ones, sg)?;
+            let mut a = sg[..j].to_vec();
+            a.push(pj);
+            out.push(self.st.tm(Tm::Sg(SgK::NatB(c), bj, a)));
+        }
+        Ok(out)
+    }
+
+    /// υ as a structure
+    pub(crate) fn sig_upsilon(&mut self, b: BrepId) -> R<Vec<TmId>> {
+        let (_, es) = self.sig_entries(b)?;
+        Ok((0..es.len()).map(|j| self.sig_univ(b, &es, j)).collect())
+    }
+
+    /// (nat)'s condition on C: its sources are over Γ and its target is a
+    /// carrier of B or an object over Γ (block positions: τ⃗ then h⃗)
+    fn nat_condition(&mut self, c: TyId, es: &[Entry]) -> R<()> {
+        let n = es.len();
+        let star = self.st.star;
+        let dv: Vec<VarId> = (0..2 * n).map(|i| self.st.fresh_var(&format!("δ{}", i), star, Marks::default())).collect();
+        let dt: Vec<TmId> = dv.iter().map(|&v| self.st.var(v)).collect();
+        let co = self.st.open_ty(c, &dt);
+        let (ins, out) = self.sig_entry_parts(co).map_err(|_| "(nat): C is a type of multimaps or of cells between multimaps".to_string())?;
+        for x in ins {
+            if self.st.mentions_var(x, &dv) {
+                return Err(format!("(nat): the source {} of C is not over Γ", self.pp(x)));
+            }
+        }
+        let ok = match self.st.tmd(out) {
+            Tm::Var(v) => dv[..n].iter().position(|w| w == v).map_or(false, |i| es[i].ty == star),
+            _ => false,
+        } || !self.st.mentions_var(out, &dv);
+        if !ok {
+            return Err(format!("(nat): the target {} of C is not covariant in the carriers B", self.pp(out)));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn infer_sg(&mut self, k: SgK, b: BrepId, a: &[TmId]) -> R<TyId> {
+        let (last, es) = self.sig_entries(b)?;
+        let n = es.len();
         let star = self.st.star;
         match k {
             SgK::Car(j) => {
                 let j = j as usize;
-                if j >= es.len() || es[j].ty != star || !a.is_empty() {
+                if j >= n || es[j].ty != star || !a.is_empty() {
                     return Err("car(Δ; X) takes a carrier of Δ".into());
                 }
+                self.sig_table(b)?;
                 Ok(star)
             }
             SgK::Up(j) => {
                 let j = j as usize;
-                if j >= es.len() || es[j].ty == star || !a.is_empty() {
+                if j >= n || es[j].ty == star || !a.is_empty() {
                     return Err("ups(Δ; e) takes an entry of Δ that is not a carrier".into());
                 }
+                self.sig_table(b)?;
                 let vals: Vec<TmId> = (0..j).map(|i| self.sig_univ(b, &es, i)).collect();
                 Ok(self.st.open_ty(es[j].ty, &vals))
+            }
+            SgK::Lift(j) => {
+                let j = j as usize;
+                if j >= n {
+                    return Err("lift: no such entry".into());
+                }
+                self.sig_table(b)?;
+                self.sig_structure(b, a, "(lift)")?;
+                let up = self.sig_upsilon(b)?;
+                let lc: Vec<TmId> = (0..n).map(|i| self.st.tm(Tm::Sg(SgK::Lift(i as u32), b, a.to_vec()))).collect();
+                if last {
+                    self.sig_mor_ty(b, a, &up, &lc, j)
+                } else {
+                    self.sig_mor_ty(b, &up, a, &lc, j)
+                }
+            }
+            SgK::Nat(c) | SgK::NatB(c) => {
+                let nat = matches!(k, SgK::Nat(_));
+                let want = if nat { 3 * n + 1 } else { n + 1 };
+                if a.len() != want {
+                    return Err(format!("(nat): {} arguments, expected {}", a.len(), want));
+                }
+                self.nat_condition(c, &es)?;
+                let sg = &a[..n];
+                self.sig_structure(b, sg, "(nat), σ")?;
+                let one = self.sig_id(b, sg)?;
+                let mut blk1 = sg.to_vec();
+                blk1.extend(one.iter().copied());
+                let exp = self.st.open_ty(c, &blk1);
+                let p = a[a.len() - 1];
+                let tp = self.infer(p)?;
+                if tp != exp {
+                    return Err(format!("(nat): p = {} has type {}, expected C[σ, 1_σ] = {}", self.pp(p), self.pp_ty(tp), self.pp_ty(exp)));
+                }
+                if nat {
+                    let tau = &a[n..2 * n];
+                    let h = &a[2 * n..3 * n];
+                    self.sig_structure(b, tau, "(nat), τ")?;
+                    self.sig_morphism(b, sg, tau, h, "(nat), h")?;
+                    let mut blk = tau.to_vec();
+                    blk.extend_from_slice(h);
+                    Ok(self.st.open_ty(c, &blk))
+                } else {
+                    let mut na = sg.to_vec();
+                    na.extend_from_slice(sg);
+                    na.extend(one);
+                    na.push(p);
+                    let lhs = self.st.tm(Tm::Sg(SgK::Nat(c), b, na));
+                    Ok(self.st.ty(Ty::Eqv(exp, lhs, p)))
+                }
+            }
+            SgK::Unit(c) | SgK::UnitB(c) => {
+                let unit = matches!(k, SgK::Unit(_));
+                let want = if unit { 2 * n + 1 } else { n + 1 };
+                if a.len() != want {
+                    return Err(format!("(unit): {} arguments, expected {}", a.len(), want));
+                }
+                self.sig_table(b)?;
+                let tau = &a[..n];
+                self.sig_structure(b, tau, "(unit), τ")?;
+                let lc: Vec<TmId> = (0..n).map(|i| self.st.tm(Tm::Sg(SgK::Lift(i as u32), b, tau.to_vec()))).collect();
+                let exp = self.st.open_ty(c, &lc);
+                self.check_ty(exp)?;
+                let p = a[a.len() - 1];
+                let tp = self.infer(p)?;
+                if tp != exp {
+                    return Err(format!("(unit): p = {} has type {}, expected C[[τ]] = {}", self.pp(p), self.pp_ty(tp), self.pp_ty(exp)));
+                }
+                if unit {
+                    let h = &a[n..2 * n];
+                    let up = self.sig_upsilon(b)?;
+                    if last {
+                        self.sig_morphism(b, tau, &up, h, "(unit), h")?;
+                    } else {
+                        self.sig_morphism(b, &up, tau, h, "(unit), h")?;
+                    }
+                    Ok(self.st.open_ty(c, h))
+                } else {
+                    let mut na = tau.to_vec();
+                    na.extend(lc);
+                    na.push(p);
+                    let lhs = self.st.tm(Tm::Sg(SgK::Unit(c), b, na));
+                    Ok(self.st.ty(Ty::Eqv(exp, lhs, p)))
+                }
             }
         }
     }

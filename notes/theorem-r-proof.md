@@ -39,6 +39,7 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
 | §6 | (form), (lift), (unit): **first** | P4, with H5 in 𝒱^J by the relative Ran of Lemma 1.2 (T7) | rev. 3 check |
 | §6 | (form), (lift), (unit): **last** | P4 with the lemma on last structures (P1 notes); (lift) at cells is P3 | lemma: the check's §4, written in (PR 3089), **unread** as written |
 | §6 | (nat), (nat-β), terms of every dimension along morphisms | §5.0: H4′, Lemma 4.6′, Corollary 5.0, the (nat) package with Gr(1_σ) prescribed | §5.0 read by the check (§5 gave the package, written in, PR 3089). Nested first/last expressions in H4′(b) (PR 3146): **unread** |
+| §6 | (lift), (unit) at k-cells of cones (`cells-of-structures.md` §5) | §4.13: recursion along Φ, κ in the datum; needs the move of k_e along maps and morphisms (write-in); for coinductive objects open | argued here, **unread** |
 | §6 | (shape); structures in multimaps, (lift) and (unit) with inputs beside the carrier | §4.12 (a): currying into the residual, then P4/P3; (nat) through Lemma 4.6′ | argued here (2026-12-23), **unread** |
 | §6 | \|W\|, Core | P4, P8′: pointwise | the check §2 |
 | §6 | Img, (full) both directions | P4 and P8′: Img pointwise by Ran_j; (full) a proposition, pointwise | the check §2 |
@@ -429,19 +430,44 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 
 *Removed 2026-12-23 (S.5): the (SLOT-coh) and (SLOT-coh⊗) package (its complex survives as the complex of Δ, P1 notes), the marks and evidence, (a′), P12 for (EQ-pt) and (MIX-intro), and P8 at a certified scheme. The texts are in the history of this file.*
 
-### 4.12 Structures in multimaps, (prod) at every n, and descent with the sign v [added 2026-12-23; argued, unread]
+### 4.12 Structures in multimaps, (prod) at every n, and descent with the sign v [added 2026-12-23; read, `reviews/theorem-r-4-12-check-2026-12-23.md`, W-1 and W-2 applied]
 
 *For the sheet after PRs 3201, 3203 and 3204. These were the three gaps that `kernel-soundness.md` S.4 listed for Theorem R's packages.*
 
-**(a) Structures in multimaps.** The sheet's (lift) and (unit) allow inputs A, B beside the carrier, and (shape) is the case of a free shape ⟦Θ⟧. A structure in the multimaps (A, –, B ▸ T) is, by currying, a structure in maps into A\T/B. In 𝒱^J the residuals are P2 values: at a vertex j, an end over j/J (§4.11, P11). Currying is the adjunction ⊗ ⊣ \, /, which holds in 𝒱^J by P2's definition, naturally in J. So the solution space of (lift) for the multimap structure is equivalent to that of the curried structure, which is P4 for first and P3 with the last-structure lemma for last. The equivalence is natural in faces and projections, by Lemmas 1.2 and 1.3. So (S-face), (S-deg) and (S-contr) transfer. (unit) likewise.
+**(a) Structures in multimaps.** The sheet's (lift) and (unit) allow inputs A, B beside the carrier, and (shape) is the case of a free shape ⟦Θ⟧. A structure in the multimaps (A, –, B ▸ T) is, by currying, a structure in maps into A\T/B. In 𝒱^J the residuals are P2 values: at a vertex j, an end over j/J (§4.11, P11). Currying is the adjunction ⊗ ⊣ \, /, which holds in 𝒱^J by P2's definition, naturally in J. So the solution space of (lift) for the multimap structure is equivalent to that of the curried structure, which is P4 for first and P3 with the last-structure lemma for last. The equivalence is natural in faces and projections, by Lemmas 1.2 and 1.3. So (S-face), (S-deg) and (S-contr) transfer. (unit) likewise. *The cone on a list* W₁, …, Wₙ (W-1 of `reviews/theorem-r-4-12-check-2026-12-23.md`) is a structure on W₁ ⊗ … ⊗ Wₙ, and ⊗ is vertexwise by P2, so the same argument applies.
 - *(nat) at such structures.* The residual is not vertexwise in 𝒱^J, so H4′(b) does not hold literally. What Lemma 4.6′ uses along a factor Λ, at points constant along Λ, is commutation with p* and with the end faces, and residuals have it by Lemmas 1.2 and 1.3. So the graph lemma, and with it Corollary 5.0, holds for these sources and targets. H4′(b) should be read in that form: "commutes with restriction to end faces and with projections".
 
 **(b) (prod) at every n.** The type is Inv(P(A₁, …, Aₙ) → A₁ × … × Aₙ).
-- *P is pointwise.* P(A⃗) = μ(X, m : (A₁, …, Aₙ ▸ X), mix at every cut) is a first structure whose parameters, the Aᵢ, stand only in sources. Its mix entries are Inv-data, a property. So it is the nested first case of H4′(b): evaluation at j has the right adjoint Ran_j, and the Gray tensor of the inputs is vertexwise (P2). So P(A⃗)_j ≃ P(A⃗_j). × is a limit, so it is pointwise, and the canonical map is the lift of the projections, so it is pointwise too.
+- *P is pointwise.* P(A⃗) = μ(X, m : (A₁, …, Aₙ ▸ X), mix at every cut) is a first structure whose parameters, the Aᵢ, stand only in sources. Its mix entries are Inv-data, a property. They go through residuals, which are not vertexwise in 𝒱^J. So read them on the uncurried multimap (X, ⟦D¹⟧, ⟦D¹⟧, Y ▸ Z), and use that a cell of Fun^str(J, 𝒱) is invertible iff it is invertible at every vertex (W-2 of the check). So it is the nested first case of H4′(b): evaluation at j has the right adjoint Ran_j, and the Gray tensor of the inputs is vertexwise (P2). So P(A⃗)_j ≃ P(A⃗_j). × is a limit, so it is pointwise, and the canonical map is the lift of the projections, so it is pointwise too.
 - *The package.* Data: the Aᵢ. Solution: an element of Inv of the canonical map, a proposition, so contractible once inhabited. It is inhabited because the map is invertible at each j by (prod) in 𝒱 (`kernel-soundness.md` S.2, row (prod); read in `reviews/kernel-soundness-prod-and-pullback-check-2026-12-23.md`), and maps of 𝒱^J are strongly natural.
 - (nat) and (nat-β) are trivial here, since the type is a proposition.
 
 **(c) Descent with the sign v.** At v = +, P9. At v = −, the sheet defines the rule as the image of v = + under the total dual D (S.3 of `kernel-soundness.md`). D is an automorphism of 𝒱, covariant on maps. It acts on 𝒱^J by postcomposition, so it commutes with faces and projections, and it keeps strong naturality squares. The package at v = − is P9 conjugated by D: data D(datum), solutions D(solutions). D is an equivalence of the solution spaces, so (S-contr) transfers, and so does the finite form for maps. The parameter W stays on the left, because D keeps the order of ⊗.
+
+### 4.13 (lift) and (unit) at k-cells of cones (`cells-of-structures.md` §5) [added 2026-12-23; argued, unread]
+
+*This tests the corrected definition, as the coordinator asked. The definition: a k-cell of cones of Φ = (Φ₀, e) is a k-cell k₀ of Φ₀ together with k_e, of the type of the interchange cell e ⊗ κ, where κ := [k₀].*
+
+**The package, by recursion along Φ.**
+- *Data:* a k-cell of cones (k₀, k_e) at J. That includes the values of κ = [k₀] and of its identification υ₀ ∘ κ ≡ k₀, because the type of k_e contains them. So the datum of the package at Φ contains the **solution** of the package at Φ₀. Lemma S chooses the sections along the telescope, so this is an earlier choice, as for any head whose arguments contain a term built by another head.
+- *Solutions:* a k-cell [c] : W → U with an identification υ ∘ [c] ≡ c, componentwise: its Φ₀-part is identified with κ, and its e-part with k_e.
+- *(S-contr):* U is the pullback of U₀ and [⟦Dʲ⟧, A] over [⟦∂Dʲ⟧, A], and these are pointwise in 𝒱^J. A k-cell W → U over κ is an extension of a multimap along (W, ⟦Dᵏ⟧ ⊗ ⟦∂Dʲ⟧ ∪ ⟦∂Dᵏ⟧ ⊗ ⟦Dʲ⟧) → (W, ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧). That is one cell of dimension j + k attached along its boundary (§5.6 there), and the shapes are constant, so this is pointwise too. So, given κ with its identification, the solutions are the fibre of an equivalence over k_e, which is contractible. By induction along Φ, the whole space is contractible. ✓
+- *(S):* the type of k_e uses [k₀], and [k₀][σ] is literally [k₀[σ]], because data are values. So substitution in Γ needs no move. ✓
+- *(nat), (nat-β)* for terms built with these lifts: Corollary 5.0 applies unchanged, since H4′ is about sources and targets, and (nat) speaks of any term.
+
+**Where the definition needs a sentence: transport of a k-cell of cones along a map or a morphism.** This is the place the coordinator asked about, where a map meets a term built by the rule.
+- *Precomposition.* For f : V → W, c ∘ f has Φ₀-part k₀ ∘ f, so the type of its e-component contains [k₀ ∘ f], while k_e ∘ f has the type with [k₀] ∘ f. These are different terms, joined by a cell λ : [k₀ ∘ f] ≡ [k₀] ∘ f. That cell comes from (unit) and (lift) at Φ₀: [k₀ ∘ f] ≡ [υ₀ ∘ [k₀] ∘ f] ≡ [k₀] ∘ f. So **c ∘ f is defined only after moving k_e ∘ f along e ⊗ λ**, which is a coherence move (mv, §6 of the sheet). Without the move, c ∘ f is not a k-cell of cones as typed. At k = 0 the issue does not arise, because there is no κ in the type.
+- *Morphisms.* T(h) at ∀Φ moves a structure along h. At k-cells it has to move k_e along the same kind of cell, between [T₀(h) ∘ k₀] and T₀(h) ∘ [k₀].
+- *Semantically* the move is forced: in 𝒱^J the two lifts are different chosen values, joined by a P3 path. So the definition should state the move, and it is well founded, since λ lives at Φ₀.
+- **Write-in for `cells-of-structures.md` §5.1:** "c ∘ f and T(h) on k-cells of cones move the last component along e ⊗ λ, with λ : [k₀ ∘ f] ≡ [k₀] ∘ f from (unit) and (lift) at Φ₀."
+
+**Last structures other than cones.** §5.1 defines k-cells for cones, where every target is over Γ. If the rule is meant for coinductive objects as well, two things are missing.
+- *The definition.* k_e then has the type of e ⊗ κ with T(κ) in it, so it needs the action of a covariant T on k-cells. That is (lift) at k-cells for the nested structures, which is well founded by nesting. It should be stated.
+- *Soundness in C.* Presentability gives a terminal object of the (∞,1)-category of structures. (lift) at k-cells needs terminality in the (∞,ω)-category of structures. The standard route is to tensor structures by ⟦Dᵏ⟧, which needs S(K ⊗ W) ≃ K ⊗ S(W) for linear sources S. This holds for S = X. For S = N ×_P X it says that pullback along a fibration commutes with K ⊗ –, which I have not checked. It is **open**, owned by this thread.
+
+**What T5 (`kernel-soundness.md` §62) needs for this.**
+- *Cones and first structures:* the rule at k-cells in Gl. That is the comparison ⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ in Gl, whose syntactic part is the rule itself and whose C-part is Campion's polygraph. It also needs cotensors by disks in Gl, which are glued limits. §62 has the cotensors. It does not have the comparison, so it needs **one row, "(lift) at k-cells"**, which is the row for Λ on cells that `cells-of-structures.md` §5.6 asks to restore.
+- *Last structures in Gl:* §62's (P, U_syn, x) is terminal in an (∞,1)-category. At k-cells it needs the same upgrade as in C, with the same open point for N ×_P X.
 
 ## 5. Theorem R
 

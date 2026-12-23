@@ -389,7 +389,7 @@ A canonical cell value of ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ is a word in the letters m(a,
 
 ### 7.7 (nat) by contraction: evaluating p⟨h⟩ at a closed morphism
 
-*Added after the sheet adopted (nat) as a contraction rule (`spec/kernel-summary.md` §6, `notes/morphisms-by-contraction.md`). It writes in K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`. Argued, unchecked.*
+*Added after the sheet adopted (nat) as a contraction rule (`spec/kernel-summary.md` §6, `notes/morphisms-by-contraction.md`). It writes in K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`. Argued; **read: right with precisions T1–T6, of which T2 (tmap built from nat-terms, not words) and T5 (the measure is the size of the term with its displayed type, not the depth of T) change the text** (`reviews/canonicity-tmap-check-2026-12-23.md`).*
 
 **The point of K-3.** `contraction-nat-metatheory.md` §4 says that the evaluator computes p⟨h⟩ through its old body p ▹ T(h). On the sheet T(h) is 1_{T(σ)}⟨h⟩, the rule itself at C := (T(σ) ▸ T(τ)) with p := 1. So "compute p⟨h⟩ through p ▹ T(h)" is circular unless T(h) has a computation of its own. It does: the old morphism program, by recursion on T. That program has left the checker's trusted text, but the evaluator still runs it. It is untrusted there, because every value it gives comes with a witness that the checker checks. The witness uses ⟨h⟩ only as a kernel term, which is type-checked and never evaluated. So nothing is circular.
 

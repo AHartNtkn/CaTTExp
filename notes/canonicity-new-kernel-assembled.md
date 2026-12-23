@@ -191,6 +191,8 @@ Choose the leg relative to the legs of A's ends, as a general coh whose type nam
 
 ## 6. Canonicity without the binder ∀Δ.Φ (2026-12-23, CCB) [argued, unchecked]
 
+> **Correction (2026-12-23).** The binder is not on its way out, and the choice is open (Anthony, 2026-12-23: "hard to prove" is no reason against a rule). This section is kept as the comparison for the version without the binder. The main line is §7, with the binder.
+
 *Asked by the coordinator. The form is `rules-from-wanted-results.md` §4.1 with `ad-hoc-primitives.md` §2.2. Limits and initial models remain, each with a universal structure, existence and uniqueness, and with no term over a variable model. β for an open term, rec_σ ∘ c[μΔ, η] ≡ c[σ], is no longer a rule. The form is being checked by "Prove SUB's binder laws".*
 
 ### 6.1 The direct argument
@@ -266,3 +268,34 @@ The reduction of P_𝒞(Π) to P_𝒞 is then rec at the initial model of the po
 1. **Step 1′**, especially the cut and residual cases, where naturality under rec_f is the row's uniqueness. It must be applied to a non-closed W (here P_θ⃗), which the new rule allows because every premise is over Γ.
 2. **The μ row for signatures with multimap entries.** It uses Lemma L in Gl. Lemma L uses P_𝒞(Π), which uses μ of positive contexts in the *syntax* only. So there is no circle, but the order should be stated.
 3. **That no derived rule uses β at an open term.** This is `ad-hoc-primitives.md` §2.2's search by rule names, with its stated risk.
+
+## 7. With the binder: does canonicity hold? (2026-12-23, CCB) [argued]
+
+*The question is factual: in the new kernel with ∀Δ.Φ kept, does canonicity hold or fail?*
+
+**Answer: it holds at argument level, and no row has been found false.** The proof is the one of §§1–5, with the binder's rows from today's kernel. These are:
+- Theorem R in its relative form in Gl^J;
+- the span translation;
+- (HR);
+- the closed-binder comparison cells.
+
+Each row that the binder needs, and its status in the new kernel:
+
+| Row | Status with the new rules | False anywhere? |
+|---|---|---|
+| Theorem R, relative form in Gl^J (F4) | stays as checked for today's kernel. Its new formers enter only through the span translation | no |
+| Span translation of the general coherence rule and of (coh-β) (T1) | read (§5.2), with R1 and R2 written in. Directed J is covered by solving for τ_y | no. O Prop. 1 shows what goes wrong *without* (coh-β): closed loops are undetermined. With (coh-β) the circle loop ℓ ≡ ω |
+| (HR) cells at directed J (T2) | checked; plain coherences, unchanged | no |
+| Operations with fixed arities: descent, (img), (gen), (eqv) | the transition cell is one coherence instance at invertible transitions (`canonicity-descent-and-image.md` §1.2) | no |
+| BREP-β at open terms whose body contains the new formers | follows from Theorem R once each former has its span translation and its row in Gl^J. For the fixed-arity operations, the Gl^J rows are those of `canonicity-descent-and-image.md`, taken pointwise in J | no, given D1 and K1 pointwise. Fun(J, Gl) computes limits, colimits and Core pointwise |
+| **The core as a limit with an entry \|W\| → Y** (`core-and-points-operations.md` §2C) | **not yet translated.** It is a limit whose entry has a source S(W) that is not an apex or a tensor. Its span translation and its row in Gl^J need the same treatment as the other entry shapes: the comparison cell of the universal property at each transition. No obstruction is visible, since S(W) = \|W\| preserves colimits and is an initial model with a row. **This is the one row to write** | not known to be false |
+| Lemma P_𝒞(Π) | checked at argument level. With the binder, Step 1 uses Λ as before, and Step 1′ of §6 is not needed | no |
+
+**Rows that would be false, flagged.** None found.
+
+The nearest case is the one already settled. Without (coh-β), the general coherence rule leaves closed loops undetermined (O Prop. 1), and canonicity fails for the circle. With (coh-β) in the rule (PR 2845), that case closes. If (coh-β) were ever dropped again, that row would be false, with or without the binder.
+
+**Open, in order:**
+1. The span translation, and the Gl^J row, of limits whose entries have source |W| (or, generally, S(W) preserving colimits). Owner: CCB.
+2. K1 and D1 (`canonicity-descent-and-image.md`), pointwise in J. Owner: a reader.
+3. A check of §7 as a whole once 1 is written.

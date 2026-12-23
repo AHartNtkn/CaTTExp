@@ -1,6 +1,6 @@
 # First and last structures by one comparison
 
-Proposal for [sheet §6](../spec/kernel-summary.md#6-objects-with-a-universal-property-ch-9-93-ch-6). Paper argument. [Proofs and tests](first-and-last-proofs.md) include a [comparison with S122](first-and-last-proofs.md#relation-to-s122).
+Proposal for [sheet §6](../../../spec/kernel-summary.md#6-objects-with-a-universal-property-ch-9-93-ch-6). Paper argument. [Proofs and tests](first-and-last-proofs-2026-12-23.md) include a [comparison with S122](first-and-last-proofs-2026-12-23.md#relation-to-s122).
 
 **Ask whether a cone of carriers lifts to a cone of structures in a contractible space of ways.** There are two ways we use this question. Sometimes we assemble many structures. Sometimes we carry one piece of data along one map. In both cases there is one comparison to check.
 
@@ -58,7 +58,7 @@ Take q to collapse the walking arrow to the point. Then q* includes the identity
 ```
 The only entry to check in the first line has input X. In the second it has output X. Collapse Dᵏ onto Dᵏ⁻¹ for the k-core.
 
-**Smallest implementation.** A globular pasting diagram is a string of suspended smaller diagrams. Compare the vertex lists by the map q. If the map of lists is bijective, descend into the corresponding intervals. At the first depth d with a non-bijection, starting at zero, write the two existing entries `Inv(ev_{d+1})`. If there is no such depth, write nothing. For a list of maps use the shallowest failure. This is a presentation of the carrier condition. It needs no new term former. The [pasting lemma](first-and-last-proofs.md#the-pasting-lemma) proves the interpretation and explains the distinction between this presentation and exporting literal inverse terms for arbitrary q.
+**Smallest implementation.** A globular pasting diagram is a string of suspended smaller diagrams. Compare the vertex lists by the map q. If the map of lists is bijective, descend into the corresponding intervals. At the first depth d with a non-bijection, starting at zero, write the two existing entries `Inv(ev_{d+1})`. If there is no such depth, write nothing. For a list of maps use the shallowest failure. This is a presentation of the carrier condition. It needs no new term former. The [pasting lemma](first-and-last-proofs-2026-12-23.md#the-pasting-lemma) proves the interpretation and explains the distinction between this presentation and exporting literal inverse terms for arbitrary q.
 
 **Why this stops at pasting diagrams.** If we allowed the collapse of the free loop to a point, we would require every endomorphism to be an identity up to equivalence, in families. Each walking arrow passes. Glue two of them end to end and identify the last point with the first by a pseudo pushout. The two arrows now make a nonidentity loop. Thus even invertibility of a restriction map can fail to survive gluing.
 

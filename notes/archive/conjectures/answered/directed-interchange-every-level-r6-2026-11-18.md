@@ -176,7 +176,7 @@ Any of the following:
 
 There is also a **typed lift of the triple tensor’s top hom-6 cell without changing the K14 hom-3 skeleton**. It uses 15 additional hom-4 generators, six hom-5 generators, and one hom-6 generator. This establishes a globular extension with a map to the Gray tensor. It does **not** yet establish the exact Gray quotient or the complete interchange axioms.
 
-The complete certificates and standalone checkers are in directed_interchange_round6_checks.zip[directed_interchange_round6_checks.zip](sandbox:/workspace/scratch/81530e09e7cd/directed_interchange_round6_checks.zip). After extraction, run:
+The complete certificates and standalone checkers are in directed_interchange_round6_checks.zip. After extraction, run:
 
 ```bash
 python3 r6_polygon_support_check.py

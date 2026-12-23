@@ -211,12 +211,12 @@ For a change of bound context write \(s:\Delta_2\to\Delta_1\) for the substituti
                       c_{s,T}=\Lambda_{\Delta_2}(T\pi_s).
 \]
 For its inverse one can use the opposite supplied change. Equivalently take a section up to strong isomorphism by lifting each variable back over the preceding boundary and its cylinder. The successive-variable construction is detailed in [the bound-context check, §§2–3](https://github.com/AHartNtkn/CaTTExp/blob/0c9945a1e8e785b388f074667458f7aa6428cd5c/notes/reviews/brep-bound-context-2026-12-22.md). It uses both directions of transport at a fixed invertible whisker. For consecutive changes, evaluating the composite at the last variable leg gives successively
-\[
+```math
  P(c_{s',T'}c_{s,T})\ \simeq\
  T'(\pi_{s'})c_{s,T}\ \simeq\
  T'(\pi_{s'}c_{s,T})\ \simeq\
  T'T[s'](\pi_{ss'}).
-\]
+```
 Here juxtaposition denotes function order. The steps are β, apex transport, and substituted β. Compare with the direct β and lift. For the two inverse composites the strong comparison to the identity model substitution acts on the leg by the cone rule, giving the required unit at the base of the lift. For modifications insert the supplied strong change of \(s\) and the modification of \(T\). The higher base compatibilities come from transport and the leg comparisons. Lift them with the preceding prescription for pairs. In particular the action on a leg is β with the model change, the action on an introduction with its β is a lift of the body change, and the action on a higher introduction is the same relative construction. The derived η and apex naturality are obtained by this construction, so there is no second choice to reconcile.
 
 For the initial-model leg the comparison must be a comparison of **model morphisms**. Use the initial-model uniqueness in [chosen cells §3.1](https://github.com/AHartNtkn/CaTTExp/blob/0c9945a1e8e785b388f074667458f7aa6428cd5c/notes/chosen-cells.md). At level zero apply the cone rule at a strong morphism from the generic model and use the generic-leg comparison to the identity. At the next level compare a loop and the constant loop as maps to the pointwise pseudo pullback \(\tau\times_{\tau\times\tau}\tau\). The first square identifies the two vertical components, and the second then contracts the loop. Repeat on free sphere objects. Each is a finite pseudo limit of the previous objects, with operations given by the comparison from the source applied to the limit to the limit of the sources and preservation of this limit by the pure targets. This is the reason to retain the model components of the cone cell.

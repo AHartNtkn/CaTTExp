@@ -24,11 +24,11 @@ Our version changes three things:
 - **Marks.** A variable can be declared invertible, and a judgment works out which terms inherit that.
 - **Formers.** Limits, initial models, sub-objects, descent and a tensor product are added on top.
 
-The formalization proves facts about these rules, and it contains a checker that is proved correct. The [specification](../spec) says what the rules are, starting with the [one-page kernel summary](../../spec/kernel-summary.md). Port from the specification, and use the Agda to see how each proof goes.
+The formalization proves facts about these rules, and it contains a checker that is proved correct. The [specification](../../spec) says what the rules are, starting with the [one-page kernel summary](../../spec/kernel-summary.md). Port from the specification, and use the Agda to see how each proof goes.
 
 ## Port now
 
-The parts are in dependency order. The trial has plain-CaTT versions of most of parts 1, 3 and 4 in [tools/port-trial](../tools/port-trial), to use or rewrite. Parts 1 to 4 give a usable verified checker for terms without formers. Parts 5 and 6 can proceed alongside part 4. Module names are relative to [archive/agda/src/CaTTExp](../archive/agda/src/CaTTExp), and each line count excludes modules already counted above it.
+The parts are in dependency order. The trial has plain-CaTT versions of most of parts 1, 3 and 4 in [tools/port-trial](../../tools/port-trial), to use or rewrite. Parts 1 to 4 give a usable verified checker for terms without formers. Parts 5 and 6 can proceed alongside part 4. Module names are relative to [archive/agda/src/CaTTExp](../../archive/agda/src/CaTTExp), and each line count excludes modules already counted above it.
 
 | Part | What must be defined and proved | Start from | Lines |
 | --- | --- | --- | --- |

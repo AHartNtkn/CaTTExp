@@ -1,6 +1,6 @@
 # The (∞,k)-core without a clause for it
 
-*2026-12-23, ledger S122. By "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unread**. It replaces the proof of `k-core-theorem.md` for the present rules. f ; g is f first, I = ⟦D¹⟧.*
+*2026-12-23, ledger S122. By "Check the strict inner interchange proof", at the coordinator's request. Argument level. Read (`reviews/k-core-by-classifier-check-2026-12-23.md`): holds. Its write-ins C-1 to C-5 are in. G-1 (a carrier over a base) is answered in §4.1, and G-2 (k = 1) by `signature-places.md` §3, read. It replaces the proof of `k-core-theorem.md` for the present rules. f ; g is f first, I = ⟦D¹⟧.*
 
 ## 0. Result
 
@@ -26,18 +26,18 @@ Here [K, Z] is the cotensor with (W, K ▸ Z). C, [K, –] and R preserve limits
 
 > **Lemma F.** Let f : Z → Z′. If C(f) and R(Z) → C(Z)² ×_{C(Z′)²} R(Z′) are invertible, then f is invertible.
 
-*Proof.* The disks of (cells) are D₀ = ⊤ and D_{n+1} = the cylinder D_n ⊗ I with each end collapsed. Let V be a groupoid. A map V × D_{n+1} → Z is two points of Z over V, so a map V → C(Z)², and a map V × D_n → [I, Z] with these constant ends. That is a map V × D_n → R(Z), because a map from V × D_n to a groupoid factors through V. So Cell(Z) over 0 is C(Z), and over suc n it is Core([D_n, R(Z)]). By hypothesis Cell(f) is invertible over 0 and over the successors, so over ℕ. (cells) gives the claim. ∎
+*Proof.* The disks of (cells) are D₀ = ⊤ and D_{n+1} = the cylinder D_n ⊗ I with each end collapsed. Let V be a groupoid. A map V × D_{n+1} → Z is two points of Z over V, so a map V → C(Z)², and a map V × D_n → [I, Z] with these constant ends. That is a map V × D_n → R(Z), because a map from V × D_n to a groupoid G factors through V. *(C-3: V × D_n is V ⊗ D_n, since V ⊗ I → V × I is invertible for a groupoid V, `signature-places.md` Theorem 1. And G → [D_n, G] is invertible, since every cell of G of dimension ≥ 1 is some |c|.)* So Cell(Z) over 0 is C(Z), and over suc n it is Core([D_n, R(Z)]). By hypothesis Cell(f) is invertible over 0 and over the successors, so over ℕ. (cells) gives the claim. ∎
 
 > **Lemma G.** Let k ≥ 2, m := k − 1. T has the `grpd_k` datum iff R(T) has the `grpd_m` datum.
 
 *Proof.* T has the datum iff σ : [Dᵐ, T] → [Dᵏ, T], a cell ↦ its identity, is invertible (`grpd-k-cotensor.md` §2).
 - *Over C(T)².* By (tensor), Dᵏ is Dᵐ ⊗ I with its ends collapsed. So [Dᵏ, T] restricted along C(T)² → T² is [Dᵐ, R(T)], and [Dᵐ, T] restricted is [Dᵐ⁻¹, R(T)]. σ restricts to the σ of R(T).
 - *⇒* is this restriction.
-- *⇐.* Use Lemma F for σ. On cores: a point of [Dʲ, T] has its two ends in C(T), so C(σ) is the core of the restricted σ, which is invertible. On arrows: an arrow between two k-cells t, t′ : x → y, x′ → y′ over a groupoid is a map out of W ⊗ I ⊗ Dᵏ. By (tensor) and the presentation of I ⊗ Dᵏ it consists of arrows u : x → x′ and v : y → y′ and a map W ⊗ (I ⊗ Dᵐ) → R(T), with the two factors in some order, over (x, y′), whose ends are t ; v and u ; t′. So
+- *⇐.* Use Lemma F for σ. On cores: a point of [Dʲ, T] has its two ends in C(T), so C(σ) is the core of the restricted σ, which is invertible. On arrows: an arrow between two k-cells t, t′ : x → y, x′ → y′ over a groupoid is a map out of W ⊗ I ⊗ Dᵏ. By (tensor) and the presentation of I ⊗ Dᵏ it consists of arrows u : x → x′ and v : y → y′ and a map W ⊗ (I ⊗ Dᵐ) → R(T), over (x, y′), whose ends are t ; v and u ; t′. *(C-1: the order is I ⊗ Dᵐ. As Dᵏ is Dᵐ ⊗ J with the ends of J = ⟦D¹⟧ collapsed, I ⊗ Dᵏ comes from I ⊗ Dᵐ ⊗ J, and J is the direction of the arrows of R(T).)* So
   ```
   R([Dᵏ, T])  is the pullback of   R(T)²  and  [I ⊗ Dᵐ, R(T)]   over   [Dᵐ, R(T)]²,
   ```
-  and the same with m − 1 for m. σ is given by the σ's of R(T) and of [I, R(T)]. Both are invertible, since the datum passes to cotensors by I ((T-hom), `spec-status.md`, chapter 3). So R(σ) is invertible. ∎
+  and the same with m − 1 for m. A map W → [I ⊗ Dᵐ, R] is a multimap (W, I, Dᵐ ▸ R), so [I ⊗ Dᵐ, R] = [I, [Dᵐ, R]]. So σ is given by the σ of R(T) and by [I, –] of it, and both are invertible. *(C-2: so no closure of the datum under cotensors is needed here. The review writes [Dᵐ, [I, R]], which is Dᵐ ⊗ I in the convention of this note.)* So R(σ) is invertible. ∎
 
 Only the external number k is used in the presentation of I ⊗ Dᵏ. The recursion over all dimensions is inside (cells).
 
@@ -73,12 +73,12 @@ T := Img(γ),      t : T → P → Y
 
 > **Lemma P.** For a groupoid V and arrows g : x → y, g′ : x′ → y′ of B over V, the hom of [[I, B]] from g to g′ is Hom_B(x, x′) ×_{Hom_B(x, y′)} Hom_B(y, y′), the pairs (φ, f) with φ ; g′ ≡ g ; f.
 
-*Proof.* A map from W over V into the hom is a map ΣW × I → B with given ends, with ΣW the cylinder W ⊗ I with its ends collapsed to V, since I × – preserves colimits. The formula says that ΣW × I is the pushout Q of ΣW ∨ I and I ∨ ΣW along the diagonal ΣW of each. There is a map Q → ΣW × I, and we use Lemma F. Both sides have the four corners as their points: the full image of the corners in Q contains both pieces, so all of Q, and (img) gives its core. For the homs out of a corner q, let N be the representable of ΣW × I at q. Its homs are the products of the homs of ΣW and I. The homs of ΣW are ⊤, W, ∅ (descent at →, read). Restricted to each of the two pieces, and to ΣW, N is again the representable at q, or it starts at a later corner. Its fibres are products of those homs, so this is seen on fibres. By descent at ≡, maps of fibrations from N|_Q to a fibration F over Q are F_q ×_{F_q} F_q = F_q. So N|_Q is the representable of Q at q, by encode–decode, and the homs of Q and of ΣW × I agree. If q lies in one piece only, N|_Q is empty or a point on the other piece and the same count applies. ∎
+*Proof.* A map from W over V into the hom is a map ΣW × I → B with given ends, with ΣW the cylinder W ⊗ I with its ends collapsed to V, since I × – preserves colimits. The formula says that ΣW × I is the pushout Q of ΣW ∨ I and I ∨ ΣW along the diagonal ΣW of each. There is a map Q → ΣW × I, and we use Lemma F. Both sides have the four corners as their points: the full image of the corners in Q contains both pieces, so all of Q, and (img) gives its core. For the homs out of a corner q, let N be the representable of ΣW × I at q. Its homs are the products of the homs of ΣW and I. The homs of ΣW are ⊤, W, ∅ (descent at →, read). Restricted to each of the two pieces, and to ΣW, N is again the representable at q, or it starts at a later corner. Its fibres are products of those homs, so this is seen on fibres. By descent at ≡, maps of fibrations from N|_Q to a fibration F over Q are F_q ×_{F_q} F_q = F_q. So N|_Q is the representable of Q at q, by encode–decode, and the homs of Q and of ΣW × I agree. If q lies in one piece only, N|_Q is empty or a point on the other piece and the same count applies. ∎ *(C-5: in short, the statement is ΣW × I ≃ Q. The homs of the left side are products of the homs of ΣW and of I, and descent is used only to compute those of Q.)*
 
 > **Proposition 2.** C(T) → C(Y) is invertible, and R(T) → H is K → H.
 
 *Proof.*
-1. *γ : C → Core(P) is monic.* It is a section of Core(P) → C(Y) = C. So the question is about loops of γ(c) over c. Such a loop is an equivalence φ : K_c ≅ K_c with φ ; i_c ≡ i_c. As i_c is monic, these form a contractible object. ✓
+1. *γ : C → Core(P) is monic.* It is a section of Core(P) → C(Y) = C. A section is monic iff the loops at its points, in the fibre, are contractible (C-4). So the question is about loops of γ(c) over c. Such a loop is an equivalence φ : K_c ≅ K_c with φ ; i_c ≡ i_c. As i_c is monic, these form a contractible object. ✓
 2. *The core.* By (img), C → Core(T) is invertible. Its composite with Core(T) → C(Y) is the identity. ✓
 3. *The homs.* T → P is fully faithful. By Lemma P the hom of T from c to c′ is
    ```
@@ -104,7 +104,28 @@ With Proposition 1 this proves the Theorem at k. ∎
 
 **Cost.** The row "the (∞,k)-core for k ≥ 2" now rests on (img), (cells), (prod), (tensor) and both descents, and not only on last structures and (eqv). The same holds for what uses it: "colimits and localisations of (∞,k)-categories are (∞,k)-categories", where the legs factor through the core of the colimit. No result is lost.
 
-**Not covered.** A last signature in which the carrier has the datum and occurs in a target, such as X → A\X with X `grpd_k`, or with several carriers. The reduction in §0 does not apply there. I know of no use.
+**Not covered.** A last signature in which the carrier has the datum and occurs in a target, such as X → A\X with X `grpd_k`, or with several carriers. The reduction in §0 does not apply there. No signature in use has this form (`reviews/signature-places-uses-check-2026-12-23.md`).
+
+### 4.1 A carrier over a base
+
+There is a second form of the datum, for a sort X over B: *a cell of X of level ≥ k is invertible as soon as its image in B is an identity.* The question (G-1 of the review) is whether last signatures need it.
+
+**None in use has it.** The list of `reviews/signature-places-uses-check-2026-12-23.md` §1 has one last signature with a `grpd_k` datum for k ≥ 2, the (∞,k)-core, and it is absolute. The sheet has the relative form in first signatures only. There its entries end in the carrier, and nothing changes.
+
+**If B has the `grpd_k` datum, the two forms agree.** The image of a cell of level ≥ k is then always invertible, so the relative datum says that every such cell of X is. So the last X over B with a map to Y over B is T_k(Y), with T_k(Y) → Y → B. This covers every groupoid B.
+
+> **Over a general B the last structure does not exist.** For every k ≥ 1 there are B and p : Y → B such that no X over B with the relative `grpd_k` datum is last with a map to Y over B.
+
+*Proof for k = 1.* Let B be the walking retract: points 0, 1, arrows b : 0 → 1 and b′ : 1 → 0, and b ; b′ ≡ 1. Let Y be two composable arrows f : x → y and g : y → z, with p f = b and p g = b′. Let X → Y be last.
+1. (I, b) and (I, b′) have the relative datum, since b and b′ are not invertible, so an arrow of I over an identity is an identity. So f and g, as maps I → Y over B, factor through X, as f̃ and g̃.
+2. ⊤ over B has the datum. So the point y : ⊤ → Y has one lift to X, up to ≡. The end of f̃ and the start of g̃ are two lifts, so they are joined, and f̃ ; g̃ exists in X.
+3. f̃ ; g̃ lies over b ; b′ ≡ 1, so it is invertible by the datum of X. Then its image f ; g in Y is invertible. It is not. ∎
+
+*For k ≥ 2* suspend this k − 1 times: b and b′ are k-cells with b ; b′ ≡ 1 along dimension k − 1, and Y is two k-disks glued along a (k−1)-disk. In step 2 take the (k−1)-disk for ⊤. ∎
+
+In words: cells with the property over B can compose to a cell that has to satisfy it and does not. So the relative property is not closed under colimits, and closure under colimits was the reason for the clause. **There is no relative theorem to prove, and the relative datum on a carrier of a last signature would be unsound.** *(My first plan, to run §§2 and 3 over B, stops at the "if" of Proposition 2: a composite in H can lie over an identity when its two factors do not.)*
+
+**Consequence.** With the new Core (`signature-places.md` §3) and the Theorem here, the clause on last carriers is not needed for any k, and nothing in use is lost. The definition of `grpd_k`, absolute and relative, stays for maps and for first signatures.
 
 ## 5. Tests
 
@@ -115,6 +136,4 @@ With Proposition 1 this proves the Theorem at k. ∎
 
 ## 6. To be read
 
-1. Lemma P, the use of descent for representables on the pieces.
-2. Lemma G, the presentation of I ⊗ Dᵏ and that σ is computed on it as claimed.
-3. Prop. 2, step 3, "only if", over the groupoid of the a.
+Done for §§0 to 3. New and unread: §4.1, the counterexample over a base.

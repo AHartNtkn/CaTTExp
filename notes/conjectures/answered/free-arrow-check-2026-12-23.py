@@ -1,13 +1,13 @@
-"""Check the strict part of the globe retraction in free-arrow-proof.md §2.
+"""Check the strict part of the globe retraction in free-arrow-proof-2026-12-23.md §2.
 
-Run with python3 outbox/check_free_arrow.py. This checks all atom tableaux,
+Run with python3 notes/conjectures/answered/free-arrow-check-2026-12-23.py. This checks all atom tableaux,
 including the lower whiskers. It does not check weak terms or the lift rule.
 """
 
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "gray"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "gray"))
 from gray_globe_comparison import atom, globe
 
 

@@ -33,7 +33,7 @@ So these are missing clauses, not obstructions. §3's row should say "the Inv ce
 ## K3. Last structures and residuals
 
 - *Residuals.* As the review's §4 says: closures, and Tait's argument. ✓
-- *Last structures.* A closed point of υ = ∀Σ has as value a closure [σ′](a′), for the structure σ′ it was lifted from. An observation υ_d at an input in S_d(υ) uses the morphism cell of [σ′]. Each linear source works:
+- *Last structures.* A closed point of υ = ∀Σ has as value a closure \[σ′](a′), for the structure σ′ it was lifted from. An observation υ_d at an input in S_d(υ) uses the morphism cell of [σ′]. Each linear source works:
   - X, S ⊗ K, K ⊗ S, K × S and N ×_P S give inputs whose υ-component is a closure;
   - |S| gives points η(y), or s(r) from the groupoid datum. The value of s(r) is the value of the source of r, read off r's displayed type, since ε says r is degenerate at s(r).
 

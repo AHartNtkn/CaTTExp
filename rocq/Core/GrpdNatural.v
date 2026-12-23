@@ -13,6 +13,49 @@ From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Kernel.
 Import ListNotations.
 
+(* Over E = E₀ ++ D, where no entry of D is a carrier, the constructions of
+   Core/Structures.v at an entry of E₀ are those over E₀ *)
+Section Prefix.
+Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (E0 D : Ctx K).
+Hypothesis no_carrier : forall j A, len E0 <= j -> lookup (app_ctx E0 D) j = Some A -> A <> star.
+Local Notation E := (app_ctx E0 D).
+Lemma lookup_none_above (G : Ctx K) j : len G <= j -> lookup G j = None.
+Proof. induction G as [|G IH A]; cbn; [reflexivity|]. intros l. destruct (Nat.eqb_spec j (len G)); [lia|]. apply IH. lia. Qed.
+Lemma sort_at_app q j : sort_at q E j = sort_at q E0 j.
+Proof.
+  unfold sort_at. destruct (Nat.ltb_spec j (len E0)) as [lt|ge]; [now rewrite lookup_app|].
+  rewrite (lookup_none_above E0 j ge). destruct (lookup E j) as [A|] eqn:lk; [|reflexivity].
+  destruct A; [now destruct (no_carrier j star ge lk)|reflexivity..].
+Qed.
+Lemma classify_app q t : classify q E t = classify q E0 t.
+Proof. destruct t; cbn [classify]; [now rewrite sort_at_app|reflexivity..]. Qed.
+Lemma hat_app q hm t : hat q E hm t = hat q E0 hm t.
+Proof. unfold hat. now rewrite classify_app. Qed.
+Lemma whisk_app q src tgt hm A c : whisk cell q E src tgt hm A c = whisk cell q E0 src tgt hm A c.
+Proof. unfold whisk. destruct (cshape_of A) as [[]|]; now rewrite ?hat_app. Qed.
+Lemma ctype_app q src tgt hm A : ctype cell q E src tgt hm A = ctype cell q E0 src tgt hm A.
+Proof. unfold ctype. destruct (cshape_of A) as [[]|]; now rewrite ?hat_app. Qed.
+Lemma take_app e : e <= len E0 -> Brep.take e E = Brep.take e E0.
+Proof.
+  intros le. induction D as [|D' IH A]; [reflexivity|]. cbn [app_ctx Brep.take len]. rewrite len_app.
+  destruct (Nat.leb_spec (S (len E0 + len D')) e); [lia|]. apply IH.
+  intros j B lj lk. apply (no_carrier j B lj). cbn [app_ctx lookup]. rewrite len_app.
+  destruct (Nat.eqb_spec j (len E0 + len D')); [|exact lk]. exfalso. subst j. rewrite (lookup_none_above (app_ctx E0 D') (len E0 + len D') ltac:(rewrite len_app; lia)) in lk. discriminate.
+Qed.
+Lemma fold_eq (f g : nat -> Tm K) l s0 : (forall j, In j l -> f j = g j) ->
+  fold_left (fun s j => sub_extend s (f j)) l s0 = fold_left (fun s j => sub_extend s (g j)) l s0.
+Proof. revert s0. induction l as [|j l IH]; intros s0 h; [reflexivity|]. cbn [fold_left]. rewrite (h j (or_introl eq_refl)). apply IH. intros; apply h; now right. Qed.
+Lemma prefix_args_app q e src tgt hm hc p : e <= len E0 -> prefix_args q E e src tgt hm hc p = prefix_args q E0 e src tgt hm hc p.
+Proof.
+  intros le. unfold prefix_args. f_equal. apply fold_eq. intros k ink. apply in_seq in ink. now rewrite lookup_app by lia.
+Qed.
+Lemma comp_ty_app q e A src tgt hm hc : e <= len E0 ->
+  comp_ty st cell q E e A src tgt hm hc = comp_ty st cell q E0 e A src tgt hm hc.
+Proof.
+  intros le. unfold comp_ty, nat_head. now rewrite ctype_app, !whisk_app, take_app, prefix_args_app.
+Qed.
+End Prefix.
+
 Section Natural.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Abbreviation H := (head N).

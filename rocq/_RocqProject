@@ -156,6 +156,7 @@ DagGray.v
 Design/HeadKernel.v
 Design/HeadExamples.v
 Design/HeadReview.v
+Design/InvertibleCells.v
 Descent/DescLaxIndexCell.v
 Descent/DescBoundaryFaces.v
 Descent/HalfAdjointGeneral.v
@@ -178,3 +179,4 @@ Kernel/GlobeTensorExamples.v
 Kernel/IndExamples.v
 Kernel/GlobeTensorGeneral.v
 UnifierCollapse.v
+CylinderMoves.v

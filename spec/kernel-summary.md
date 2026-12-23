@@ -307,10 +307,12 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
              ⟹  coh_{Π,A}[σ; i] : A[σ]
 ```
 A planar pasting context has objects, single-output multimaps, and cells of two kinds.
-- *Cells labelled `inv`*, at any gap, with every cell between multimaps in their boundary labelled too. The labelled cells over the multimaps of one hom form a pasting context, which is collapsed to one node. The condition then asks for equal forests after collapsing, with every class and every object on both sides. A coherence over such a context may itself stand at any gap.
+- *Cells labelled `inv`*, with every cell between multimaps in their boundary labelled too. The labelled cells over the multimaps of one hom form a pasting context, which is collapsed to one node. The condition then asks for equal forests after collapsing, with every class and every object on both sides.
 - *Directed cells*, in last slots of the last tree, in a linear context, that is, one where each vertex and each wire is used once, a vertex being a hom's multimaps with all the cells between them.
 
-The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh). Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances. That a labelled cell may stand at any gap is what makes invertible cells central. It gives the inverse of κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C), and from it the row for pairs of shapes (§11).
+The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh). Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
+
+**Gaps.** An arrow a → b between multimaps is a cell at a shape input ⟦D¹⟧, which stands in a gap between the inputs. All arrows in Π and in the type of (SLOT-coh) are in the last gap, and so is its result. In addition, the identity 1_a of a multimap a is a term in every gap. The type a ≡ b has no gap, so |c| exists in every gap, and invertible cells are central (§11).
 
 **Invertible canonical maps** (witness `const`).
 ```
@@ -474,7 +476,7 @@ Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking 
 
 ### Multimaps
 
-From labelled cells at every gap (§8) and the rows of BREP: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes follows from it, and its derivation may not use that row.
+An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rows of BREP: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes follows from it, and its derivation may not use that row.
 
 From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must have the gap condition, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
 

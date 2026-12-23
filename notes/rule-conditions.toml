@@ -447,7 +447,7 @@ conditions = [
 
 [[rule]]
 name = "SLOT-coh"
-read = "6b21881aef8b"
+read = "26f5d5e0adb3"
 proof = "notes/slot-coherence.md"
 proves = "**Status of §2.3.** It is stated here, with the corrected condition"
 conditions = [
@@ -476,17 +476,12 @@ proves = "**C1′** (the gap-marked tensor → A × W inv)."
 none = "It holds for all A and W."
 
 [[rule]]
-name = "CEN"
-read = "5997d3844dd8"
-proof = "notes/residual-beta-gap.md"
-proves = "soundness is Theorem A plus (Q)"
-where = ["- *Cells labelled `inv`*, at any gap"]
-conditions = [
-  { proof = "fully invertible, at any gap, counts as the cell entry", rule = "at any gap, with every cell between multimaps in their boundary labelled too" },
-  { proof = "runs on the node part **together with these entries**", rule = "The labelled cells over the multimaps of one hom form a pasting context" },
-  { proof = "A head may be placed at any gap g′", rule = "A coherence over such a context may itself stand at any gap." },
-  { proof = "A directed cell, or a cell whose boundary has a directed cell", rule = "*Directed cells*, in last slots of the last tree" },
-]
+name = "identities at every gap"
+read = "e494977fa4f7"
+proof = "notes/reviews/derived-rules-without-marks-check-2026-12-23.md"
+proves = "**D2. The identity at a gap.**"
+where = ["the identity 1_a of a multimap a is a term in every gap"]
+none = "It is about any multimap, and it is derivable from the unit row and (ind)."
 
 [[rule]]
 name = "CONN"

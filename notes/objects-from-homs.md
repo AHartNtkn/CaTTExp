@@ -202,15 +202,42 @@ No break found. Lemma F and Lemma G (§§1.2, 1.4) were read in the same way: F 
 
 *Rules used by Theorem B:* Δ and total objects, first structures for R, (effective) at ≡ in its cartesian form with (DESC-maps), free fibrations, and (img) for the objects. No new rule is needed.
 
-## 4. Open: homs that are ω-categories
+## 4. Homs that are ω-categories
 
-This is the case of C20 (framed bicategories), D32 (iterated spans) and D33 (higher Morita categories), and of H2 beyond groupoid homs. It is the next work of this thread. Three facts frame it.
+This is the case of C20 (framed bicategories), D32 (iterated spans) and D33 (higher Morita categories), and of H2 beyond groupoid homs. First findings, 2026-12-23; the proof is not done.
 
-1. *Theorem A′ already holds for ω-category homs:* H may be any monic family of objects over K × K. What is missing is a target L for homs that are given abstractly.
-2. *The composition of the kernel is Gray.* Interchange across an object is a directed cell (sheet §2). So the homs of an object compose by H(y, z) ⊗ H(x, y) → H(x, z), and the abstract data should be an algebra for the associative operad on K in the multimaps of the kernel, with ⊗, not a Segal object with ×. A Segal family with ω-category fibres and cartesian Segal maps describes the pseudo case: its realisation would have invertible interchangers.
-3. *The realisation has to keep the cells of the X_n.* So it is a weighted colimit, ∫^n X_n ⊗ [n], and not a localisation of the total object.
+### 4.1 Which form of composition data is "the homs of an object"
 
-The question to settle, in general: for which form of the composition data (Segal with ×, Gray with ⊗, lax) is there an object with those homs, and is it derived?
+- **Cartesian (pseudo).** Inside an object, interchange is an equation (sheet §2: "a directed cell across objects and an equation inside a hom"). So the homs of an object compose by Hom(y, z) × Hom(x, y) → Hom(x, z). The data are a **Segal family of ω-categories**: a cartesian fibration ∫X → Δ with fibres X_n that are objects, X₀ a groupoid, and invertible Segal maps for ×. This is the form to realise.
+- **Gray (⊗).** Composition by H(y, z) ⊗ H(x, y) → H(x, z) with directed interchangers is the shape of the ambient 𝒦 of objects and lax cells, not of an object. No object has it unless its interchangers are invertible. Then it is the cartesian form, reached by inverting the mixed cells, which (prod) does for products. So the Gray form needs no statement of its own: its realisation as an object is the realisation of its cartesian quotient.
+- **Lax.** Lax functors are the row of §2.6 of the comparison, a different question.
+
+So the statement wanted is: *a Segal family of ω-categories, with X₀ a groupoid, has an object R with Hom_R(j x, j y) ≃ X₁(x, y), and Core(R) the completion of X₀.*
+
+### 4.2 Why the R of §3 loses the cells
+
+R of §3 is the colimit of σ ↦ [n] over ∫X, that is, the coend ∫^n X_n × [n] with the **cartesian** weight.
+
+Let β : f ⇒ f′ be a cell of X₁ between edges x → y. In X₁ × [1] the two composites around the square of β and 0 → 1 are both the cell (β, 0 → 1), so the square commutes. In the coend, (β, 0) and (β, 1) are identified with cells of X₀, which are invertible. So f ≅ f′. This is the inversion that the review saw in §3.1.
+
+The weight has to be the Gray tensor. The kernel's cotensor [A, C] is the residual of ⊗: its arrows are lax squares, sheet §6. So the nerve n ↦ [[n], C] ×_{C^{n+1}} Core(C)^{n+1} is right adjoint to the coend **R := ∫^n X_n ⊗ [n]**. There, β ⊗ (0 → 1) is a square with a directed filler. Its sides at the ends are cells of X₀, so by (tensor) it is a 2-cell f ⇒ f′. R is a first structure: its entry is a map out of the total object of n ↦ X_n ⊗ [n], with cells of type ≡ for the identifications of the coend.
+
+*The nerve is Segal for ×.* A cell of N(C)_2 is three lax naturality cells α, β, γ on the edges of [2] with a cell γ ≅ β ∗ α, which is invertible: it is the functoriality of a transformation on a composite. So N(C)_2 ≃ N(C)_1 ×_{Core C} N(C)_1, and the adjunction is between Segal families.
+
+### 4.3 A route that fails: Theorem A′ in a category of presheaves
+
+Let R₀ be the realisation of the fibrewise core X^≃, by Theorem B. Let Q_x be the family of §3.2 with ω-category fibres X₁(z, x), over R₀. Postcomposition gives Φ : X₁(x, y) → Fib_{R₀}(Q_x, Q_y), and evaluation at 1_x is a retraction of it. So:
+- the fibrewise core of Q_x is R₀ ↓ x, by Theorem B;
+- Φ is a split monomorphism.
+
+But Theorem A′ needs Φ **monic**, and a split monomorphism of objects need not be one (⊤ → S¹). The automorphisms of Φ(h) over R₀ have components fixed by their value at 1_x. Their naturality cells along the *non-invertible* cells of X₁(z, x) are further data, which R₀ does not see. So Theorem A′ does not apply with this L. A target that sees those cells would be a category of fibrations over R itself, which is what is being built.
+
+### 4.4 The route to try: Theorem B with the Gray weight
+
+- **C1.** Write R := ∫^n X_n ⊗ [n] as a localisation of a total object E^⊗, as §3 writes the cartesian one as E[W⁻¹]. Show that the family Q^ω with fibres Q^ω(σ, i) = X_{i+1}(σ|_[0,i], –, y), the ω-category version of Q, descends to it. Its transport along the 2-cells β ⊗ (0 → 1) is whiskering by β, read through (tensor).
+- **C2.** Show that Q^ω is free on 1_y, as in Theorem B. The decode map a → b of §3.2 is unchanged. Cells of the fibres are carried along it by the cotensor.
+
+Both use only first structures, (effective), (tensor) and free fibrations. If C1 cannot be done with a localisation, the statement needed is descent over the coend, which is (effective) over a colimit that the kernel already forms. So I expect no new rule. Standard 14 is met in either case: the realisation gives the rows C20, D32 and D33.
 
 ## 5. Standard 14
 
@@ -224,5 +251,5 @@ The question to settle, in general: for which form of the composition data (Sega
 |---|---|
 | Theorems A, A′, A_k, Lemmas F, G and the examples of §2 | **read**: `reviews/objects-from-homs-check-2026-12-23.md`, with its corrections written in |
 | Theorem B | read twice: the review, and §3.3 here |
-| Homs that are ω-categories, in the pseudo, Gray and lax forms (§4) | this thread, next |
+| Homs that are ω-categories: C1 and C2 of §4.4 (§4.1 settles which form) | this thread, next |
 | n-fold module categories for D33, and iterated spans for D32 | this thread, with §4 |

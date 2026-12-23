@@ -155,6 +155,8 @@ Let 𝒞 be ω-categories with the lax (Gray) tensor. Let M := (ℤ, ≤) with a
 > 3. For X = M acting on itself, Core(M) = ∅. So ∅ → M is fully faithful, for every parameter, and lifts all points, but it is not an equivalence. (EQ-pt) fails at M.
 > 4. ΣM satisfies (EQ-pt), and its crossing hom M does not. So 𝒫 is not closed under homs.
 
+*Warning, added 2026-12-23 (`eq-pt-independence.md` §7.1, checked in `detection-rules.md` §4).* Item 1 is about the lax cotensor. The pseudo cotensor [I, X]^♮ exists in 𝒞_M but is not computed on underlying objects. Its fibre for X = ΣM over (s, t) is ∅, while the underlying one is ℤ. Items 2–4 do not use it.
+
 *Proof.*
 1. M ⊗ – preserves colimits, so 𝒞_M is monadic over 𝒞 and both limits and colimits are underlying. M acts on the left and K is tensored on the right, so M ⊗ (X ⊗ K) → X ⊗ K is defined, and dually for [K, X]. For products use M ⊗ (X × Y) → (M ⊗ X) × (M ⊗ Y). ΣX is a colimit of ⊤, ⊤ and X ⊗ I, and its hom is a finite limit.
 2. [I, G] ≃ G is a condition on the underlying object. These modules are closed under colimits, so the coreflection exists.

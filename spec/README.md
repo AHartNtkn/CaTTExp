@@ -6,7 +6,7 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 
 ## Chapters
 
-[`kernel-summary.md`](kernel-summary.md) states the whole kernel on one page: syntax, judgments and rules, citing the chapters below. It changes in the same PR as the rule it states, and it carries no history or status. The same PR adds the rule's row to the table in `notes/chosen-cells.md`, which says for every cell a rule introduces how it is related to any other cell with the same boundary (`python3 tools/check_chosen_cells.py` lists the rules without a row).
+[`kernel-summary.md`](kernel-summary.md) states the whole kernel on one page: syntax, judgments and rules, citing the chapters below. It changes in the same PR as the rule it states, and it carries no history or status. The same PR adds the rule's row to the table in `notes/chosen-cells.md`, which says for every cell a rule introduces how it is related to any other cell with the same boundary (`python3 tools/check_chosen_cells.py` lists the rules without a row). It also lists the conditions of the rule's proof, one by one, in `notes/rule-conditions.toml`, each with the words of the rule that state it. `python3 tools/check_rule_conditions.py` must pass before the PR is merged.
 
 | # | File | Contents | Layer |
 |---|---|---|---|

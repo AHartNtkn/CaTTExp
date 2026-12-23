@@ -48,7 +48,7 @@ T(Π) is the free model on Π of a generalised algebraic theory that is presente
 - coherences go to the cells determined below.
 
 *Side condition* for coh_{Π′; s, t}, computed in 𝔉(Π′) on the **full** images, at every dimension:
-- **(coherence case)** ⟦s⟧ = ⟦t⟧, and s and t each use every variable of Π′. The coherence is then invertible, and its image is the identity. Terms of the form h ∘_y α with α invertible, in any slot, may occur in s and t.
+- **(coherence case)** ⟦s⟧ = ⟦t⟧, and s and t each use every object of Π′ and every node of Π′^c. A node of Π′^c is used if one of its members is: the node itself, or a cell of its collapsed diagram. For example, over α : f ⇒ f′ invertible, the terms f′ and f satisfy this, which gives the inverse of α. The coherence is then invertible, and its image is the identity. Terms of the form h ∘_y α with α invertible, in any slot, may occur in s and t.
 - **(operation case)** ⟦s⟧ = ∂⁻τ_{Π′} and ⟦t⟧ = ∂⁺τ_{Π′}, where τ_{Π′} is the total cell of 𝔉(Π′): the top cell of the hom at the composite of the whole forest. The image of the coherence is τ_{Π′}.
 
 *Example of the operation case.* Let Π′ be the chain f : (x ▸ y), h : (y ▸ z), with directed cells α : f ⇒ f′ and β : h ⇒ h′. Both are spine nodes. The hom at h ∘ f is the Gray square of α and β, and its total 2-cell is

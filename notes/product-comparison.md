@@ -29,7 +29,7 @@ So this is an argument at the level of the earlier Theorem 6.4, with descent, (g
 
 *What the model does not refute.* Groupoids as targets behave well: I\C is computed in each degree, so C ≃ I\C holds, as Theorem A of `groupoid-on-the-right.md` says it must.
 
-**So (C1′) and (A1) are both assumptions.** (A1) fails in the model 𝒢 of the same theorem. (Since then: (A1) is the case of (shape) with one point, and 𝒢 refutes (shape) too. See `what-could-still-go.md` §1.1.) That (prod) is one statement for all n does not make it derivable at any n other than 1.
+**So (C1′) and (A1) are both assumptions.** (A1) fails in the model 𝒢 of the same theorem. (For a while (A1) was the case of (shape) with one point, `what-could-still-go.md` §1.1. With points placed as ( ▸ X), as on the sheet now, it is not, and 𝒢 refutes (A1) only.) That (prod) is one statement for all n does not make it derivable at any n other than 1.
 
 ## 2. The case W = I
 

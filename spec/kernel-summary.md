@@ -330,7 +330,7 @@ For n ≥ −1 one equation is enough, since δ_n has a retraction, and a map wi
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
 
-**What is implemented.** No program checks the whole kernel yet. *Rocq* is `rocq/Core/`. Its table `kernel_table` has the coherence rules, (eqv) and opaque definitions. Each other former has a table of its own, and no table joins them. The status of every rule is in `notes/rocq-kernel-against-sheet.md`. *Native* is `checker/`, which is not proved, and which has a judgment that a cell is invertible in place of the types of §4.
+**What is implemented.** No program checks the whole kernel yet. *Rocq* is `rocq/Core/`. Its file `Core/Kernel.v` is one table that joins the coherence rules, (eqv), first and last structures, and opaque definitions. Substitution and uniqueness of types are proved for it. The other formers have tables of their own, which are not joined to it yet. The status of every rule is in `notes/rocq-kernel-against-sheet.md`. *Native* is `checker/`, which is not proved, and which has a judgment that a cell is invertible in place of the types of §4.
 
 | Rules | Rocq | Native |
 |---|---|---|
@@ -338,15 +338,16 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §4: (coh′), (coh-β), (eqv) | yes, with the contracted entries and what is left displayed; (eqv) between objects and between cells, not in a gap | no |
 | §4: object data | the `grpd_1` datum, as a context | no |
 | §5: opaque definitions | yes | yes |
-| §6: signatures, (form), (lift), (unit), (unit-β), (nat), (nat-β) | own table, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; in place of (unit) and (unit-β) only [υ] ≡ 1_υ at the carriers | no: a rule with a limit over a variable model, for initial models, and for limits of diagrams of dimension ≤ 2 |
-| §6: (lift), (unit) with inputs beside the carrier, coinductive objects, Core | no | no |
-| §6: Img, (img), (cells) | no | no: it has a rule for full subobjects in their place |
+| §6: signatures, (form), (lift), (unit), (unit-β), (nat), (nat-β) | yes, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; in place of (unit) and (unit-β) only [υ] ≡ 1_υ at the carriers, and in place of (nat) and (nat-β) only the case (nat-c) of §11 | no: a rule with a limit over a variable model, for initial models, and for limits of diagrams of dimension ≤ 2 |
+| §6: coinductive objects | one example, streams | no |
+| §6: (lift), (unit) with inputs beside the carrier, Core | no | no |
+| §6: Img, (img), (cells) | the two symbols in an own table, over stand-ins for Core, Img and Cell | no: it has a rule for full subobjects in their place |
 | §7: Fib(X), maps of fibrations | as contexts (`FibData.v`) | no |
-| §7: (effective) | no | no |
+| §7: (effective) | own table | no |
 | §8: multimaps, composition over two-vertex trees | own table, with a list of objects as an object | yes |
 | §8: coherences over planar trees | own tables, at dimension 2, without gaps or the input word | no |
 | §8: (prod) | no | no |
-| §8: (tensor) | no. An own table has the rule that it replaced, (lift) at arrows into a limit for k = 1, 2 | no |
+| §8: (tensor) | the context Ξ only, at the cases (D¹, Dʲ), j ≤ 3. An own table has the rule that (tensor) replaced, (lift) at arrows into a limit for k = 1, 2 | no |
 | §9: `trunc n` | no | no: a mark with a filler, in a few cases |
 
 What the native checker accepts beyond the kernel is listed in `checker/README.md`.

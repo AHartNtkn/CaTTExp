@@ -81,7 +81,7 @@ None now. The rules that had no owner at the first reading are on `port-scope.md
 - the joined table: N20 (`Kernel.v`), "Move the formalization to Rocq";
 - which form of limits stays: N21, last signatures, with `BrepPhi.v` marked superseded.
 
-The sheet's "What is implemented" (§10) still says that no table joins the formers. Since PR 3441 that is stale ("Rewrite the kernel summary sheet").
+The sheet's "What is implemented" (§10) follows this note.
 
 ## Older forms the kernel still depends on
 

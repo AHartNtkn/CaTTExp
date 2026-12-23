@@ -128,5 +128,5 @@ An earlier version of this section had, for higher entries, only the case in whi
 | 1 | A reading of §§2, 3 and 5 | **done**: `reviews/cells-of-structures-check-2026-12-23.md`. §§2, 5 hold; C1 swap the names e ⊗ κ / κ ⊗ e; C3 compute the type A_T[ρ] and compare syntactically; §3 satisfies (cells) and (img); descent at → fails there only by truncation |
 | 2 | Is the lax square derivable with descent at →? If yes, §5 is a theorem about the present rules, and the text of the rule should still say it, as (higher) | "Settle chapter 8's multimap judgment" |
 | 3 | One statement for all dimensions without an algorithm | done, §5.1 |
-| 4 | Naturality and canonicity of §5 (§5.6) | after 1: "Review the conservativity reduction proof", "Build comparison cells for closed binders" |
+| 4 | Naturality and canonicity of §5 (§5.6) | canonicity: argued, `canonicity-new-kernel-assembled.md` §17 ("Settle what the surface may identify"), unread. Naturality (Theorem R): "Review the conservativity reduction proof" |
 | 5 | Sheet §6 and chapter 9 | this thread, after 1 |

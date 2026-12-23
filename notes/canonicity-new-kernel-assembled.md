@@ -1046,7 +1046,7 @@ Now take Q := D¹ ⊗ Dʲ.
    ```
    I_C ⊗ Dʲ_C  →  G I ⊗ G ⟦Dʲ⟧  →  G(I ⊗ ⟦Dʲ⟧).
    ```
-   - **The input.** In C, I_C ⊗ Dʲ_C ≅ Q_C. The Gray tensor of two globes is the ω-category of a loop-free Steiner basis, so it is free on that basis, with one top cell. C's tensor is Campion's, which is the strict one on Steiner shapes (F1, and `kernel-soundness.md` §1). This is the soundness input of `cells-of-structures.md` §5.6.
+   - **The input.** In C, I_C ⊗ Dʲ_C ≅ Q_C. The Gray tensor of two globes is ν of the tensor of their chain complexes, whose basis is loop-free, and ν of a loop-free basis is free on its atoms (Steiner, *Omega-categories and chain complexes*, Homology Homotopy Appl. 6 (2004)). The tensor of the two disks has one top atom. C's tensor is Campion's, which is the strict one on Steiner shapes (F1, and `kernel-soundness.md` §1). This is the soundness input of `cells-of-structures.md` §5.6.
    - The composite above agrees with G(c_syn) ∘ e_Q under this isomorphism. Maps out of Q_C into G(–) are labellings of Q (A §2, the free comparison), so it is enough to compare them on generators. At a generator (a, b) the first gives m(gen a, gen b) = c_syn(g_{a,b}), by the formula for m. The second gives G(c_syn)(g_{a,b}). They are the same cell.
    - G(c_syn) is invertible and e_Q is right, so the composite is right. Its right factor is Q_C, and the semantic part of c_j is the isomorphism Q_C ≅ I_C ⊗ Dʲ_C.
 3. Equivalences in Gl are detected jointly on the two parts (A §1). So c_j is invertible in Gl. ∎
@@ -1093,4 +1093,3 @@ The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.cells.ou
 |---|---|
 | A reading of §17 | a thread other than this one |
 | Theorem R for the rule, in Gl^J | "Review the conservativity reduction proof" |
-| The input of §17.3: the citation for freeness of the Gray tensor of globes on its Steiner basis, in the form used by C | this thread, with "Build comparison cells for closed binders" |

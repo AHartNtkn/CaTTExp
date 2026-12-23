@@ -2,7 +2,7 @@
 
 *2026-12-23, thread "Check kernel derivations and decidability", at the coordinator's request. Argument level, unchecked. Read against `spec/kernel-summary.md` as of main after PR 2993, `one-pasting-rule.md` §§1, 4, `rules-from-wanted-results.md` §§4.2, 6–6.3, and `descent-and-what-it-gives.md` §1. The old argument (spec ch. 1 §1.5, the certified checker `CaTTExp.CheckWith` with `Completeness`, and the binder kernel `CaTTExp.Binder.CheckWith`) covers CaTT with operation symbols and INIT's binder. It does not cover the rules changed on 2026-12-23. Ledger S110.*
 
-## 0. Verdict, for the sheet as merged (after PR 3515, with (unit) by contraction from S117)
+## 0. Verdict, for the sheet as merged (after PRs 3626, 3632 and 3634)
 
 *Updated 2026-12-23 late. The sections on forms that have left the sheet are removed: §4.1 (BREP), §4.2 (first draft), §4.7 (nat_u(h)) and §6 (DESC-po, DESC-lax). They are in the history of this file.*
 
@@ -12,12 +12,12 @@
 |---|---|---|---|
 | Coherence over globular and planar pasting contexts, contraction, (coh′), (coh-β) | yes | yes, with the set of contracted cells displayed | §2, P1, P13 |
 | (eqv), in every gap | yes | yes | §3 |
-| Signatures: linear sources X and N ×_P X with the fibration datum displayed; `grpd_k` on a carrier | yes | yes | §4.3, §4.5, P7 |
+| Signatures: one table of places (first ends in a carrier, last starts from Y or Y.N with fixed objects beside it), carriers over an object | yes | yes, from the types of the written entries alone, with a source that is a tensor read after the universal multimap (A-1) | §4.10, P7 |
 | (form), (lift), (unit) by contraction, (unit-β) | yes | yes: C is displayed, and [τ] is substituted for the generic h. No condition on C | §4.9 |
 | (nat), (nat-β) by contraction | yes | yes: C is displayed, its sources are scanned for B, τ and h, and its target is checked against the grammar F (polarity) | §4.8 |
-| The two multimap lines (Dᵏ with sides; A\C and C/A on a list, before S121 all cones of operations) | yes | yes: fixed formulas in k and in the list | `reviews/multimap-structures-contraction-check-2026-12-23.md` §4 |
-| (tensor), (prod), (img), (cells) | yes | yes: fixed arities, every premise term by a fixed formula | §5.1, §4.5 |
-| Fib(X) by lifts, maps of fibrations as lifts | yes | yes | §4.5, P11 |
+| (arrow), and A\C and C/A on a list | yes, with ∂ᵢ written in [p, q, r] and c[i] (A-2) | yes: s, t, the gap and A are read from the types of p and r, and SC checks ∂ᵢ once | §4.10 |
+| (prod), (img), (cells); (tensor) and (shape) are derived | yes | yes: fixed arities, every premise term by a fixed formula | §5.1, §4.5 |
+| Fib(X) with ℓ cocartesian, maps of fibrations | yes | yes: Inv(χ(ℓ)) is a fixed formula, L and R pass the table, `move` is a fixed term | §4.10, P11 |
 | (effective) at ≡ and →, with P(h) | yes | yes: the glued object is a fixed term, and only the maps of the ends are in the type | §4.6 |
 | Opaque definitions | yes | yes | §4.4 |
 
@@ -223,6 +223,74 @@ So every call is at a strictly shorter signature. There is no recursion on u, v,
 *No variance condition.* τ is fixed, and there is no generic object, only the generic morphism h. So C is a family over the space of morphisms, which is contractible. p⟦h⟧ is transport along a cell of type ≡, as in (coh′), and every type former respects that. This is why "any C" is harmless here and not in (nat), where B is generic.
 
 *Unique types.* C is displayed, and the type is C[h] at the given h. (unit-β) is p⟦[τ]⟧ ≡ p with the same data.
+
+## 4.10 The sheet after PRs 3626, 3632 and 3634 (one table of places, (arrow), Fib(X) by a cocartesian arrow)
+
+*2026-12-23 night, at the coordinator's request. Argument level.*
+
+**Verdict.** Checking stays decidable and types stay unique under all three changes, with two displays added, A-1 and A-2. Both are now on the sheet. A-3 is wording only.
+
+### The table of places (S122)
+
+The table is decided by looking at the types of the entries, and only at them. For each entry the checker does the following:
+1. It reads the shape (S₁, …, Sₙ ▸ T) from the entry's type. For a cell r : u → v or u ≡ v, it reads the shape from the type of u, which is unique.
+2. **First entry:** T is literally a carrier of Δ.
+3. **Last entry:** exactly one Sᵢ is a carrier Y of Δ, or the extension Y.N.
+   - Y.N is written N ×_P Y, with the entry q : Y → P named and the fibration data of N → P given as a tuple. That tuple is checked against Fib^±(P) by ordinary typing, and trying both variances is a finite test.
+   - Every other Sⱼ is fixed. "Fixed" means that no carrier of Δ occurs free in it, and no carrier of a signature that encloses Δ.
+4. **Open places:** each holds an F of the grammar. For μΔ′ and ∀Δ′ the same test runs again on Δ′, with the outer carriers allowed only in Δ′'s open places. This is recursion on the size of the expression.
+5. **Generated entries:** the entries p and o_d of a carrier "over B" are not written by the user. They come from the notation `d : S⃗ → X over w`. The checker generates them, with o_r as a fixed formula ("moved along the cells o" is a recursion on u). The table applies to what is written. So "p and o are the only parts that end in an object over Γ" is a fact about this generation, not a test.
+6. **Targets that are limits:** these are expanded by recursion on T, and the expansion terminates. "d invertible" adds four entries, which the same table then tests.
+
+**A-1. A source that is a tensor.** Two last signatures on the sheet have an entry whose literal source is a tensor:
+- the cell `can ; k′ ≡ 1` of Core(Y), between maps X ⊗ I → X ⊗ I;
+- the cell c′ of Fib(G, G′), between maps W ⊗ T E → E′.
+
+Read literally, the table refuses both, because X ⊗ I is neither a carrier nor Y.N. `signature-places.md` §3.1 reads the first as having the sources (X, I). That reading is right, but the sheet had no sentence that lets the checker make it.
+
+*Repair (now on the sheet, §6):* this is the dual of "Targets that are limits". In a last signature, a map or cell out of K⃗ ⊗ Y ⊗ K⃗′ is notation for the same map or cell after the universal multimap m, so it is an entry from the list (K⃗, Y, K⃗′). The two forms are the same data. For maps this is (lift) and (unit) of the tensor. For cells it is the same with (arrow), through (shape).
+
+Because the expansion is syntactic, the table is still decided by the entries alone.
+
+### (arrow) (S123)
+
+**What is read from the display.** In `[p, q, r]` the checker reads:
+- j, from the dimension of p;
+- A, X⃗ and Y⃗, from the type of p;
+- the gap, from the type of r or of s. Cell types carry their gap, `→_g` (sheet §8).
+
+At j ≥ 1 it reads s and t from p : s[0] → t[0]. `–[0]` is a term former, so s is a subterm of the type, and the reading is unique.
+
+The coherence cell c[i] is a coherence of the operation case. Like every coherence it displays its type, and SC checks it at the generic c (`free-arrow-check` F-3, already on the sheet). So the answer to "is the type of the coherence cell displayed?" is yes.
+
+**A-2. ∂ᵢ as a family, in the terms.** The last cell of (lift), and κᵢ in (unit), are moved along the cells at their arguments p and q. So the checker needs ∂ᵢ(s, t; –, –) as a family in p and q, not only its instance in the type of r.
+
+Can it be recovered from r's type, by abstracting p and q? That is a finite search, so it is decidable. Is it unique? I can't show that it is: p may also occur as part of an expression in s and t, for example p = 1_{s[0]} when s = t.
+
+Two different families give two different terms for the cell [p, q, r][i] ≡ r, of different types. That would break uniqueness of types.
+
+*Repair (now on the sheet):* ∂ᵢ is written in the terms [p, q, r] and c[i], as a coherence carries its type. In CaTT style this is the display of a coherence's type, not a new rule. With it, every premise of (arrow) is checked by typing and by one SC test.
+
+**Contraction in (unit) at (arrow).** The set C = {κ₀, κ₁, κᵢ} is displayed. Its graph has three trees, {c[0], p}, {c[1], q} and {mv(c[i]; κ₀, κ₁), r}, each with one non-variable vertex. So by `reviews/contraction-order-independence-2026-12-23.md` every order succeeds, with the same κ.
+
+The move is one coherence that lists κ₀ and κ₁ as arguments, so hypothesis (H) holds.
+
+**A-3 (wording).** At κ := refl, contraction puts r := mv(c[i]; refl, refl), not c[i]. The two are joined by the coherence mv(m; refl, refl) ≡ m. So the sheet's "[c[0], c[1], c[i]] ≡ c" is that coherence followed by the cell that contraction gives. Nothing in checking depends on this.
+
+**The derived (tensor) and (shape)** are no longer rules, so they put no burden on the checker. The two multimap lines of §0 become (arrow) and the residuals. U2 of `reviews/multimap-structures-contraction-check-2026-12-23.md`, the fixed move in the Dᵏ line, now applies only to the derived (shape).
+
+### Fib(X) by a cocartesian arrow (S124)
+
+Fib(X) is still notation for a context. Its entries are as follows:
+- **E, p, α, o, ℓ and c** are as before.
+- **j : Inv(χ(ℓ)).**
+  - L(v) and R(a) are last signatures. Each entry starts from the apex W, with T and E fixed. They pass the table.
+  - χ(a) is Λ of a fixed triple. Its third component is one coherence of type p ▹ (w · (t ◃ a)) ≡ (p ▹ w) · (t ◃ (p ▹ a)), of the ≡ case, written once.
+  - So the type of j is a fixed formula in (E, p, α, o, ℓ, c), with no search.
+- **`move`**, between the two forms of a factorisation, is a fixed term built from o and c. It is used inside (tr-lift), c_h and Fib(G, G′), and it is displayed there.
+- **Fib(G, G′)** has the cell c′ out of W ⊗ T E. It needs A-1.
+
+So types are unique and every premise is decidable. The (effective) row of §0 does not change: P(h) and the glued object do not mention j.
 
 ## 5. (full)
 

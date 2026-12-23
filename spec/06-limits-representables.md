@@ -28,7 +28,7 @@ The first two parts are instances of rules of sheet §6. The third is derived fr
 
 **Existence, (lift).** A cone c with apex W gives a map Λc : W → lim_Γ[γ], with a cell Λc ; π_x ≡ c_x for each object x, and cells that relate Λc ; π_t to c_t for each cell t of Γ.
 
-**Uniqueness, (unit).** Every map f : W → lim_Γ[γ] is joined to the lift of its own cone: Λ(f ; π) ≡ f. Together with the fact that lifts respect ≡, this says that two maps with joined cones are joined.
+**Uniqueness, (unit).** Let c be a cone with apex W. Whatever holds for the map Λc with its cells holds for every map f : W → lim_Γ[γ] with cells that relate f ; π to c. In particular Λc ≡ f. With c := f ; π this says that every map is the lift of its own cone, Λ(f ; π) ≡ f, and two maps with joined cones are joined.
 
 **Arrows.** The first two parts speak of maps up to ≡. They also say what an arrow f → f′ between two maps W → lim_Γ[γ] is, because such an arrow is a map with one more input, (W, ⟦D¹⟧ ▸ lim_Γ[γ]). So it is a cone on (W, ⟦D¹⟧). At a leg this cone has an arrow between maps W → γ(x). At a cell p_t of the cone it has a cell with two shapes as inputs, ⟦D¹⟧ and the disk of t. By (tensor), the tensor of two disks has one top cell, so this is one cell that fills a square. An arrow between maps into a limit is therefore the same as a lax map of cones: an arrow for each leg, and for each p_t a cell that fills the square. For the last cell r of the cone the arrow is written [φ, m]. Here φ is the arrow into the limit of the shorter cone without r, and m is the cell that fills the square of φ and r (sheet §11, (lift→) and (unit→)).
 
@@ -128,7 +128,7 @@ The cells of X of all dimensions form one groupoid, Cell(X), and the premise is 
 
 *Why it is needed.* It is the statement that a functor of ω-categories that is bijective on cells is an equivalence. From it follows the most used criterion: a fully faithful map that is surjective on objects is an equivalence.
 
-No derivation of it from the other rules is known.
+It does not follow from the other rules (below, *Independence*).
 
 *Infinite towers.* (cells) does not make a cell invertible that has only an infinite tower of inverses. Cell(X) is a core, so its points are compared by cells of type ≡.
 
@@ -156,6 +156,8 @@ No derivation of it from the other rules is known.
 **Tests at points.** (FULL-uni) and (INV-pt) test a map or a cell on Core(W). They cannot be tested at a generic point ⊤ → W (chapter 3, §3.8).
 
 **Meaning.** In 𝒦, Img(g) for a monic family g is the full sub-ω-category on the objects of G. (img) holds because a monic map into a groupoid is a union of components. (cells) holds because ω-categories are determined by their cells.
+
+**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`). (cells) fails in the ω-categories with a set of marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, read in `notes/reviews/marked-cells-model-check-2026-12-23.md`). In each of these models the other rules hold, at argument level.
 
 ## 6.9 The groupoid core
 

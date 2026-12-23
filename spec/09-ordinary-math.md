@@ -144,7 +144,7 @@ streams      (X;  hd : X → A;  tl : X → X)                     last
 
 There is one exception for last signatures: a carrier may have the `grpd_k` datum. Its source is not linear. It is allowed because the datum is a property, and because colimits of groupoids are groupoids. It is needed for the core.
 
-The conditions are checked by reading the syntax. *Why there is no exact condition:* whether an arbitrary context has a first structure is undecidable. For example, for a finitely presented group G with classifying object BG, the context with one entry ⊤ → BG has a first structure iff G is trivial.
+The conditions are checked by reading the syntax. *Why there is no exact condition:* whether an arbitrary context has a first structure is undecidable. For example, for a finitely presented group G with classifying object BG, the context with one entry ⊤ → BG has a first structure iff G is trivial, and that is undecidable (Adian–Rabin).
 
 **The base of a first signature.** Consider (X; z : ⊤ → X; p : X → A), with A of two elements. A map of structures preserves p(z), so there is no first structure. The remedy is to say in advance what p(z) is. So a first signature with constants in its targets comes with a **base** t, a structure of Δ on objects over Γ. The first structure is the first among the structures *over t*. In the example t is X := A, p := 1, and z := a chosen element a. For a carrier X with value B := t_X in the base one says "X over B". Without constants in the targets the base is ⊤, and it is left out.
 
@@ -162,25 +162,28 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 
 *The type of h_e.* For an entry e, an operation or a cell, h_e is one cell of type ≡ between two descriptions of the entry τ_e, seen from σ. One is τ_e itself, after the action of h on the sources of e. The other is σ_e, carried along h by the rule (nat) below, which at this point is needed only for the entries before e. So a morphism preserves e if the two agree. This works in the same way for operations and for cells of any dimension.
 
-*Why preservation up to ≡, and not up to a directed cell.* With directed cells the first structure would have too many maps out of it. In good cases a lax statement is derived: for a structure N and a lax map h : μΔ → N there is a cell from the map that the rule gives to h, and it is unique.
+*Why preservation up to ≡, and not up to a directed cell.* With directed cells the first structure would have too many maps out of it. In good cases a lax statement is derived: for a structure N and a lax map h : μΔ → N there is a cell from the map that the rule gives to h, and it is unique (sheet §11, "The directed universal property of μΔ"; `notes/marked-init.md`, Theorem L). Strict initiality among lax morphisms would be the wrong statement: it fails for every nonempty μΔ.
 
 ### The rule
 
 - **(form)** gives the object and its structure υ. For a first signature it is written μΔ, with structure η, and it is called the **initial model**. For a last one it is ∀Δ, with structure π.
 - **(lift)** gives, for a structure σ on A, a morphism [σ]: from υ to σ, or from σ to υ. It is written rec_σ and Λσ in the two cases.
-- **(unit)** says that the lift of the structure υ itself is the identity.
+- **(unit)** says: *to give a cell for every morphism between a structure τ and υ, give it for the lift.* So let C be a type that depends on a morphism h, from υ to τ or from τ to υ. From p : C[[τ]] one gets p⦃h⦄ : C, for all h.
+- **(unit-β)** says that p⦃[τ]⦄ ≡ p.
 - **(nat)** says: *to give a cell for every morphism h out of σ, give it for the identity of σ.* So let C be a type that depends on a structure τ and a morphism h : σ → τ. From p : C[σ, 1_σ] one gets p⟨h⟩ : C, for all τ and h.
 - **(nat-β)** says that p⟨1_σ⟩ ≡ p.
 
 *The idea of (nat)* is that of contraction in chapter 3. There a pair (y, c : u ≡ y) is contracted to (u, refl). Here a pair (τ, h : σ → τ) is contracted to (σ, 1_σ). The reason is the same: σ with its identity is the first among the structures with a morphism from σ.
 
-*The condition on C.* An invertible cell can be contracted in any type. A morphism has a direction, so C has to be covariant in τ: the sources of C are objects over Γ, and its target is a covariant expression in the carriers of τ, in the sense of "Sources and targets" above. *What goes wrong otherwise:* for the type of maps B → A, where h : A → B, the identity of A would give a map back for every h. The condition is checked on the syntax of C, which is written in the term.
+*(unit)* is contraction as well: h is contracted to [τ], with τ fixed. *Why it is not stated as* [υ] ≡ 1_υ: this would be a cell between two morphisms. At a carrier it is a cell between two maps. At another entry e, the cells [υ]_e and (1_υ)_e have different ends, so one would first have to say how to move one of them. With (unit) in the form above nothing has to be defined. It gives [υ]_e⦃1_υ⦄ ≡ (1_υ)_e, and this is the wanted statement.
 
-*What (nat) is for.*
+*The condition on C in (nat).* An invertible cell can be contracted in any type. A morphism has a direction, so C has to be covariant in τ: the sources of C are objects over Γ, and its target is a covariant expression in the carriers of τ, in the sense of "Sources and targets" above. *What goes wrong otherwise:* for the type of maps B → A, where h : A → B, the identity of A would give a map back for every h. The condition is checked on the syntax of C, which is written in the term.
+
+*What the two rules are for.*
 - *Every term is natural.* Let c : S → T be a term over the entries of Δ. Then c[σ] ; T(h) ≡ S(h) ; c[τ] for every morphism h, since this holds at the identity. Here c may contain opaque definitions (chapter 1, §1.6). So a library can hide the body of a definition, and its users can still use that it is natural.
-- *Lifts are unique.* Let h : υ → τ be a morphism out of a first structure. The type h ≡ [τ] is covariant in τ, and at h = 1_υ it is (unit). So h ≡ [τ] always. For last structures one gets in the same way h ; [τ] ≡ [σ] for h : σ → τ, and at τ = υ this is h ≡ [σ].
+- *Lifts are unique.* This is (unit): at the type [τ] ≡ h it is enough to give refl at h = [τ]. (nat) adds that lifts change with the structure in the expected way. For h : σ → τ one gets [σ] ; h ≡ [τ] for first structures, and h ; [τ] ≡ [σ] for last ones.
 
-*Why (nat-β) is needed.* Without it nothing says which cell p⟨h⟩ is. It plays the role of (coh-β).
+*Why (nat-β) and (unit-β) are needed.* Without them nothing says which cells p⟨h⟩ and p⦃h⦄ are. For example, refl⦃h⦄ could be a loop that no rule decides. They play the role of (coh-β).
 
 **Inputs beside the carrier.** A multimap has several inputs, and the rule has to say what it means that a first or last structure is one of them. It says so in two cases.
 - *Disks,* (shape): a k-cell between multimaps (X, Y ▸ A) is the same as a multimap with one more input, (X, ⟦Dᵏ⟧, Y ▸ A). So everything that the rule says about maps holds for cells of every dimension.
@@ -195,7 +198,7 @@ The other cases follow, by passing the other inputs into the target (sheet §11,
 - **Lists and trees.** A tree type with finitely many constructors c_i and finite arities n_i is μ(X; c_i : B_i × X^{n_i} → X).
 - **Truncation.** ‖A‖_n := μ(X; g : A → X; X n-truncated). A map out of it into an n-truncated object is a map out of A.
 - **Free object on a graph** with vertices V and an object B_e of edges for each e : v → w: μ(X; x_v : ⊤ → X; e : B_e → Hom_X(x_v, x_w)).
-- **Cells.** (X; b : ⊤ → X; l : b → b) is the directed circle, whose arrows from b to b are the natural numbers. With l : b ≡ b it is the circle. (X; n, s : ⊤ → X; m : A → Hom_X(n, s)) is the suspension of A.
+- **Cells.** (X; b : ⊤ → X; l : b → b) is the directed circle, whose arrows from b to b are the natural numbers. With l : b ≡ b it is the circle. (X; n, s : ⊤ → X; m : A → Hom_X(n, s)) is the suspension of A. In general a signature whose sources do not mention X is a cell complex: μΔ attaches one cell for each entry, and it has a dependent eliminator (`notes/higher-inductive.md`, Theorems A and D).
 - **Image.** For v : A → B, the image is the first X over B with a map A → X over v, in which any two points over the same point of B are joined.
 
 *Signatures without a first structure, refused by the conditions:* (X; t : ⊤ → X ⊔ X), and (X; ((X → 2) → 2) → X), by Cantor's argument.
@@ -213,10 +216,10 @@ The other cases follow, by passing the other inputs into the target (sheet §11,
 
 - **Uniqueness** of lifts, in every dimension.
 - **Change of structure.** rec_σ ; h ≡ rec_τ for a morphism h : σ → τ.
-- **Terms over a variable structure.** Maps W → μΔ are the same as families of maps W → A, one for each structure on A, that are natural for morphisms. This is the encoding ∀X. (ΦX → X) → X of System F, with the naturality that it needs.
+- **Terms over a variable structure.** Maps W → μΔ are the same as families of maps W → A, one for each structure on A, that are natural for morphisms. This is the encoding ∀X. (ΦX → X) → X of System F, with the naturality that it needs: without it the encoding lacks η (Awodey–Frey–Speight, arXiv:1802.02820).
 - **Higher cells.** Cells between maps into a last structure, and between maps out of a first one, are given by structures again. For directed cells between maps out of a first structure this needs a condition, (PW): for each operation, a cell's worth of structures in A has to form a structure in the cotensor A/⟦Dᵏ⟧. It holds when the operations of Δ have sources X, X × X and the like, and for truncations. It fails for sources such as X ⊗ X (`notes/spec-chapter-9-details.md`, "Initial models").
 
-**Meaning.** In 𝒦, the structures of a first signature over its base have all limits, those of a last signature have all colimits, and both categories are accessible. So there is a first, or a last, structure. (nat) holds because σ with its identity is the first structure under σ, and a covariant type is a functor on the structures under σ.
+**Meaning.** In 𝒦, the structures of a first signature over its base have all limits, those of a last signature have all colimits, and both categories are accessible. So there is a first, or a last, structure (Adámek–Rosický; Kerodon 9.4.9, 9.5.1–9.5.2). The condition on targets is the widest uniform one: if initial models exist for every constant source, the target is a right adjoint and preserves limits. *Why the rule is assumed.* It does not follow from finite limits, finite colimits and descent: there is a model with all of these in which (X; a : A → X; l : X ×_{X×X} X → X) has no initial model (`notes/conjectures/answered/universe-free-initial-models-r2-2026-11-22.md`). (nat) holds because σ with its identity is the first structure under σ, and a covariant type is a functor on the structures under σ.
 
 ## 9.4 Families and induction
 
@@ -271,7 +274,7 @@ A lax functor A ⇝ B preserves composition only up to a directed cell. It is no
 - an arrow for each arrow f of A that is not an identity;
 - a 2-cell between f ; g and the arrow for the composite fg, for each composable pair, and so on, with the boundaries of Street's orientals.
 
-A normalised oplax functor A ⇝ B is a substitution of A^lax in B, or equivalently a map ⟦A^lax⟧ → B.
+A normalised oplax functor A ⇝ B is a substitution of A^lax in B, or equivalently a map ⟦A^lax⟧ → B. "Oplax" is the name in Gagna's convention, in which maps out of the oriental realisation of the nerve are the normalised oplax functors. For strict B this agrees with the classical notion through dimension 3 (Gagna).
 
 **Which cells exist over A^lax.** Two parallel terms u and v can be joined in several different ways. *Example.* For three composable arrows there are two 2-cells from f ; g ; h to fgh, one through fg and one through gh, and a 3-cell between them. So a cell u → v is given with the set S of simplices that it uses. The condition on S is a finite linear equation, that the sum of the boundaries of the simplices in S is v − u. For each S that satisfies it there is a term **dcoh_S(u, v)**, made with relative coherence (chapter 5, §5.1).
 

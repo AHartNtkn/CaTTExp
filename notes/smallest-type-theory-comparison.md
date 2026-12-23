@@ -41,7 +41,7 @@
 - (lift) and (unit) have two extra cases for multimaps: a disk ⟦Dᵏ⟧ beside other inputs, and a cone of operations on a list. The first gives the inputs ⟦Dᵏ⟧ their meaning, and one could count it as an assumption of its own. Then we have 13.
 - (prod) assumes the cases n = 0 and n = 2, and (tensor) the cases (D¹, Dʲ).
 - Every use of a directed family rests on the telescope Fib(X), seven entries with a law. The answer has no such telescope. Its families are a judgment, and it never needs a comma to be a fibration.
-- (unit) promises a cell at every entry of a signature, and the type of that cell is not written yet (S117).
+- (unit) contracts a generic morphism between a structure and the universal one to the lift (`morphisms-by-contraction.md` §9). Before, it promised a cell between two morphisms, whose type was not written (S117).
 
 **What changed on our side since the first count** (13, the same day).
 - (universal) left: it is a theorem at both types. Descent at the second variance left too, so the eight statements of descent are now two.

@@ -331,7 +331,7 @@ The reduction of P_𝒞(Π) to P_𝒞 is then rec at the initial model of the po
 
 | Part of the current proof | Without the binder |
 |---|---|
-| Theorem R, relative form in Gl^J (F4) | **goes.** It existed for β at open terms |
+| Theorem R, relative form in Gl^J (F4) | **goes** *for the kernel of this section only*. It existed for β at open terms. *[2026-12-23: today's sheet has (nat) by contraction, whose p⟨h⟩ is a term over the generic morphism, so Theorem R in Gl^J is an input there, as §0.3 says (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`).]* |
 | Gl^J, cubes □_Λ, cube diagrams in (G-pres′) (F3) | **goes.** F3 reduces to Gl being presented, with evaluation a fibration |
 | The span translation t^J (T1), with `coh-beta-span-translation.md` | **goes as an input.** It stays as a method of proof (`rules-from-wanted-results.md` §4.1, last line) |
 | (HR) cells (T2), and (SLOT-coh⊗) admissibility through Claim H | **goes as an input.** It served only the span translation |

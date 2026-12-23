@@ -9,11 +9,11 @@ The whole kernel on one page: its syntax, its judgments and its rules, with the 
 A, B ::= ⋆ | t →_A u | t ≡_B u
 t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), operation (§5)
        | coh_{Δ,A;C;Θ,A₀,ρ}[σ] | cohβ_{Δ,A;C;Θ,A₀,ρ}[γ] | eqv(t; s, s′; l, r) | eqv°(t; s, s′; l, r)     invertible cells (§4)
-       | U_X(Φ) | υ_e(Φ) | [σ]_e(Φ) | unit_e(Φ; f) | p⟨h⟩_{Δ,C} | natβ_{Δ,C}(p)             first and last structures (§6)
+       | U_X(Φ) | υ_e(Φ) | [σ]_e(Φ) | p⦃h⦄_{Φ,τ,C} | unitβ_{Φ,τ,C}(p) | p⟨h⟩_{Δ,C} | natβ_{Δ,C}(p)             first and last structures (§6)
 σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 Φ    ::= μ(Δ; t) | ∀(Δ)                      a signature Δ with its direction, first with a base t, or last (§6)
 ```
-X is a carrier of Δ, and e a carrier or another entry of Δ. The formers of §6 bind the entries of Δ. f in unit_e is a map out of a first structure or into a last one, by default the identity. A constant is an operation symbol of empty arity.
+X is a carrier of Δ, and e a carrier or another entry of Δ. The formers of §6 bind the entries of Δ. A constant is an operation symbol of empty arity.
 
 **Displayed boundaries.** In raw syntax an expression names the rule that builds it and records every premise as a complete judgment. A part is left out only if it can be computed from the rest without typing. So every term argument of a former is written with its type, unless the arguments beside it fix that type. In coh_{Δ,A}[σ] and h[σ], σ passes every face as an entry. C is the set of entries of Δ that are contracted (§4). [σ]_e(Φ) carries the carriers and every entry of σ, [φ, m] carries its two ends, eqv carries its arrow with the inverse data, and a projection names its clause. This sheet omits the types that the context gives. The choice concerns the syntax only: types are unique, so terms with and without displayed types correspond one to one (ch. 1, §1.1).
 
@@ -145,13 +145,22 @@ For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms ar
 ```
 (form)     Δ first or last                     ⟹  U : ⋆ for each carrier,   υ : Δ[U]
 (lift)     σ : Δ[A]                            ⟹  [σ] : υ → σ  if Δ is first,      [σ] : σ → υ  if Δ is last
-(unit)     Δ first or last                     ⟹  [υ] ≡ 1_υ
+(unit)     Δ first or last,  τ : Δ[B],
+           C a type over Γ and h : υ → τ  if Δ is first,  h : τ → υ  if Δ is last
+           p : C[[τ]]                          ⟹  p⦃h⦄ : C            for every such h
+(unit-β)   the same C and p                    ⟹  p⦃[τ]⦄ ≡ p
 (nat)      Δ any signature,  σ : Δ[A],
            C a type over Γ, B, τ : Δ[B], h : σ → τ
            p : C[σ, 1_σ]                       ⟹  p⟨h⟩ : C            for every τ and h : σ → τ
 (nat-β)    the same C and p                    ⟹  p⟨1_σ⟩ ≡ p
 ```
-C is a type of multimaps, or of cells → or ≡ of any dimension between multimaps. **All its sources are over Γ, and its target is a covariant expression in the carriers B**, that is, an F of the grammar above. So at every depth a carrier may stand in a source of an entry only if the entry belongs to a first Δ′, and in a target only if it belongs to a last Δ′. It may not stand in a base. Everything else is refused, B\A for example: with it, every h : A → B would have a retraction. The terms in the target may mention τ and h, and the ends of C are any terms. C is displayed in the term, like the type of a coherence. In words: *to give a cell for every morphism out of σ, give it for the identity.* This is (coh′) and (coh-β), with (τ, h) contracted to (σ, 1_σ) in place of (y, c) to (u, refl_u). Two consequences are used at once. If the target of C is over Γ, then p⟨h⟩ ≡ p. If p is a multimap with target T(A), then p⟨h⟩ ≡ p ; T(h). Both are (nat) at the type of the cell to be found, which at h = 1_σ is given by (nat-β). So for the product the cell of (lift) at a reads f ≡ ⟨f, g⟩ ; a. A cell of type ≡ can be contracted in any C. A map can be contracted only if C is covariant, and only because the cells h_e are of type ≡. That every term c over Γ, Δ is natural, c[σ] ; T(h) ≡ S⃗(h) ; c[τ], is the case where C is this type (§11).
+In (unit) and in (nat), C is a type of multimaps, or of cells → or ≡ of any dimension between multimaps. It is displayed in the term, like the type of a coherence.
+
+(unit) says: *to give a cell for every morphism between τ and υ, give it for the lift.* There is no condition on C. At C := ([τ]_X ≡ h_X) and p := refl it gives [τ]_X ≡ h_X for every h, and at an entry e it gives [τ]_e⦃h⦄ ≡ h_e. So any two morphisms are joined at every entry (§11, *Uniqueness*), and no definition of a cell between morphisms is needed. In particular [υ] and 1_υ are joined.
+
+In (nat), C has a condition. **All its sources are over Γ, and its target is a covariant expression in the carriers B**, that is, an F of the grammar above. So at every depth a carrier may stand in a source of an entry only if the entry belongs to a first Δ′, and in a target only if it belongs to a last Δ′. It may not stand in a base. Everything else is refused, B\A for example: with it, every h : A → B would have a retraction. The terms in the target may mention τ and h, and the ends of C are any terms. In words: *to give a cell for every morphism out of σ, give it for the identity.*
+
+Both rules have the form of (coh′) and (coh-β). There (y, c) is contracted to (u, refl_u). In (nat), (τ, h) is contracted to (σ, 1_σ), and in (unit), h is contracted to [τ] with τ fixed. A cell of type ≡ can be contracted in any C. A map can be contracted only if C is covariant, and only because the cells h_e are of type ≡. That every term c over Γ, Δ is natural, c[σ] ; T(h) ≡ S⃗(h) ; c[τ], is the case where C is this type (§11). Two consequences are used at once. If the target of C is over Γ, then p⟨h⟩ ≡ p. If p is a multimap with target T(A), then p⟨h⟩ ≡ p ; T(h). Both are (nat) at the type of the cell to be found, which at h = 1_σ is given by (nat-β). So for the product the cell of (lift) at a reads f ≡ ⟨f, g⟩ ; a.
 
 A conclusion that is a structure or a morphism stands for one term for each carrier and each entry. Everything is stable under substitution in Γ.
 
@@ -163,9 +172,11 @@ A conclusion that is a structure or a morphism stands for one term for each carr
                                                ⟹  [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A),    [α]|_{Dᵏ} ≡ α
            Δ a cone of operations with source X itself,  σ a structure on W₁, …, Wₙ
                                                ⟹  [σ] : (W₁, …, Wₙ ▸ ∀Δ),    [σ] ; υ_d ≡ σ_d
-(unit)     f : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A)                ⟹  [f|_{Dᵏ}] ≡ f
-           f : (W₁, …, Wₙ ▸ ∀Δ),  the same Δ   ⟹  [f ; υ] ≡ f
+(unit), (unit-β)   the same, where h is
+           a multimap f : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A)  with cells  κ : f|_{Dᵏ} ≡ α,        contracted to [α]
+           a multimap f : (W₁, …, Wₙ ▸ ∀Δ)  with cells  κ_d : f ; υ_d ≡ σ_d,    contracted to [σ]
 ```
+At κ := refl this gives [f|_{Dᵏ}] ≡ f and [f ; υ] ≡ f. The cells κ, and those of (lift), are one for each cell of Dᵏ and one for each operation d.
 f|_{Dᵏ} is the restriction of f to the cells of Dᵏ. Its components at a cell are moved by one coherence along the components at its two ends. A cone of operations is one without cells, and an operation d : (L⃗, X, R⃗ ▸ T) has the value σ_d : (L⃗, W₁, …, Wₙ, R⃗ ▸ T) on a list. A\C and C/A are such cones. The first case says that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧. It is called (shape), and by it what the rule says about maps holds for cells of every dimension. For all other signatures the same is derived, by currying the other inputs away (§11).
 
 **Diagrams as inputs.** Let Θ be a finite list of points and cells, of type → or ≡, whose boundaries are parallel terms over the earlier ones. The free object ⟦Θ⟧ is the first structure of Θ, with the points placed as x : ( ▸ X). A Θ-diagram in the multimaps (L, –, R ▸ A) is the same as a multimap (L, ⟦Θ⟧, R ▸ A) (§11).
@@ -327,7 +338,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §4: (coh′), (coh-β), (eqv) | yes, with the contracted entries and what is left displayed; (eqv) between objects and between cells, not in a gap | no |
 | §4: object data | the `grpd_1` datum, as a context | no |
 | §5: opaque definitions | yes | yes |
-| §6: signatures, (form), (lift), (unit), (nat), (nat-β) | own table, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; (unit) at f = 1 | no: a rule with a limit over a variable model, for initial models, and for limits of diagrams of dimension ≤ 2 |
+| §6: signatures, (form), (lift), (unit), (unit-β), (nat), (nat-β) | own table, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; in place of (unit) and (unit-β) only [υ] ≡ 1_υ at the carriers | no: a rule with a limit over a variable model, for initial models, and for limits of diagrams of dimension ≤ 2 |
 | §6: (lift), (unit) with inputs beside the carrier, coinductive objects, Core | no | no |
 | §6: Img, (img), (cells) | no | no: it has a rule for full subobjects in their place |
 | §7: Fib(X), maps of fibrations | as contexts (`FibData.v`) | no |
@@ -469,7 +480,7 @@ No rule or derivation may use these.
 
 ### First and last structures (ch. 9 §9.3, `notes/ad-hoc-primitives.md` §2.3)
 
-- **Uniqueness.** Any two morphisms υ → σ (first) or σ → υ (last) are joined by a cell of type ≡, and so on at every level. For the first level: every morphism h : υ → τ has h ≡ [τ], by (nat) at the type h ≡ [τ], which at h = 1_υ is (unit). For Δ last and h : σ → τ, h ; [τ] ≡ [σ] by (nat), and τ := υ gives h ≡ [σ]. So [υ ; f] ≡ f for a map f out of a first structure, and [f ; υ] ≡ f for a map f into a last one, where υ ; f and f ; υ are the structures that make f a morphism.
+- **Uniqueness.** Any two morphisms υ → σ (first) or σ → υ (last) are joined by a cell of type ≡, and so on at every level. Both are joined to the lift by (unit), at the carriers by k_X(h) := refl⦃h⦄ : [τ]_X ≡ h_X. At another entry e, [τ]_e⦃h⦄ ≡ h_e, and [τ]_e⦃h⦄ is [τ]_e moved along the k(h) of the earlier entries, since this holds at h = [τ] by (unit-β). Two terms of any type C that are ≡ at h = [τ] are ≡ at every h, by (unit) at the type t ≡ t′. This gives the higher levels (`notes/morphisms-by-contraction.md` §9). So [υ ; f] ≡ f for a map f out of a first structure, and [f ; υ] ≡ f for a map f into a last one, where υ ; f and f ; υ are the structures that make f a morphism.
 - **Structures in multimaps** (`notes/morphisms-by-contraction.md` §7). Let Δ be first, unbased, with one carrier, every target X and every source over Γ. A structure σ of Δ in the multimaps (L, –, R ▸ A) gives [σ] : (L, U, R ▸ A), unique up to ≡: curry σ to a structure on L\A/R, lift and evaluate. This covers diagrams as inputs. Let Δ be a cone in which every linear source is X. A structure on a list W₁, …, Wₙ gives [σ] : (W₁, …, Wₙ ▸ U), unique up to ≡: it is a structure on the tensor of the list.
 - **Naturality of terms.** T(h) is defined as S(h) was in §6. Let c be a term over Γ, Δ and h : σ → τ.
 ```

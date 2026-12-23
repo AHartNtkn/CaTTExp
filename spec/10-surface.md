@@ -11,7 +11,7 @@ The surface is what a person writes. The elaborator turns it into kernel terms, 
 | **Q1.1** variables | names, all distinct within a context |
 | **Q1.2** coherences | the user writes the values of a substitution on the variables that no later variable has in its boundary. The rest is filled in. `f ; g` and the like are abbreviations that a user or a library defines |
 | **Q1.3** pasting contexts | an ordinary context, in any order that respects dependency. The elaborator puts it in the canonical order |
-| **Q2.2** two cells across an object | `f ⋆ α` means the layering ∂⁻, later factor first (chapter 2, §2.1). Every other layering is reached from it by a derivable cell |
+| **Q2.2** two cells across an object | `f ⋆ α` means the layering ∂⁻, later factor first ("β first" in the example at the start of chapter 2). Every other layering is reached from it by a derivable cell |
 | **Q2.3** a failed side condition | the report prints both ends by their maximal cells, says which case failed, and says whether the reversed type is accepted |
 | **Q3.1** invertibility | `inv`, `ps`, `grpd_k` and `trunc n` are written on declarations only. The elaborator turns each into the entries of chapter 3, §3.2, and writes an element of Inv at each use. An unmarked cell is lax |
 | **Q3.2** `pseudo` | no abbreviation: `ps` is written on the cell itself |

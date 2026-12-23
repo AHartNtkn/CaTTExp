@@ -56,5 +56,5 @@ Definition args (l : list nat) : Sub K := arguments (map v l).
 Definition comp_at (a b c f g : nat) : Tm K := match comp with former k ix _ => former k ix (args [a; b; f; c; g]) | t => t end.
 Definition tails := cx [star; star; star; ar 0 1; ar 0 1; arr (ar 0 1) (v 3) (v 4); ar 1 2; ar 1 2].
 Definition tails_ty := arr (ar 0 2) (comp_at 0 1 2 3 6) (comp_at 0 1 2 4 7).
-Example parallel_tails_typed : checks K T 10 tails (c_ tails tails_ty) tails_ty = false. Proof. vm_compute. reflexivity. Qed.
-Example parallel_tails_planar_only : verdict tails tails_ty = (false, false, true). Proof. vm_compute. reflexivity. Qed.
+Example parallel_tails_refused : checks K T 10 tails (c_ tails tails_ty) tails_ty = false. Proof. vm_compute. reflexivity. Qed.
+Example parallel_tails_verdict : verdict tails tails_ty = (false, false, true). Proof. vm_compute. reflexivity. Qed.

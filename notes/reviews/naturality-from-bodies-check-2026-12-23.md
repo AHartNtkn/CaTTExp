@@ -112,4 +112,4 @@ By standard 14, "it can't be derived" is not a reason to add a rule, and "no fin
 | B-1 to B-6 | written into the note with this review |
 | B-7: the instances of (nat) in the proofs of (DESC-maps) at → and of "Φ preserves lifts" | "Find what was smuggled into the kernel" |
 | Finitely many exports for operations whose source and target both vary: a list or a proof that there is none. *Low priority, no rule or result waits for it* | "Ask researchers for the smallest kernel" |
-| The sentence of §5.3 of the note on the sheet | "Make the kernel uniform in CaTT style", after B-7 |
+| The sentence of §5.3 of the note on the sheet | done, sheet §6 |

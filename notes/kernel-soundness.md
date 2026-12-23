@@ -3030,6 +3030,14 @@ D ⊂ C is the full subcategory of coinductively complete objects, with reflecti
 2. *Q is invisible to functors into Cat_D.* Cat_D is complete, so Fun(S, Cat_D) ≃ Fun(QS, Cat_D) for every S in C (§22.2).
 3. *T = ≡.* S_D = Q(B ⊔_A C). By 1 and 2, CoCart_D(S_D) ≃ Fun(B ⊔_A C, Cat_D), and §61.2 applies with Cat_D for Cat. Cat_D is closed under the limits used there. The fibres F_B and F_C are complete, so the descent data are those of D. ✓
 4. *T = →.* S_D = Q(B ⊔ (A ⊗ ⟦D¹⟧) ⊔ C), computed in C and reflected. By 2 only the C-colimit matters, and §61.2 applies. **One point needs confirming (Q0′):** the D-Gray tensor A ⊗_D ⟦D¹⟧ must be Q(A ⊗ ⟦D¹⟧). This holds if ∞-surjections are stable under – ⊗ ⟦D¹⟧. It is the Gray analogue of Lemma Q0 (products). It follows if ∞-surjections are the left class of a factorisation system that is stable under tensoring with an object. That is the form in which arXiv:2603.11005 characterises them, but the exact statement for the Gray tensor is **to confirm**.
+
+   **Q0′ proved [argument, 2026-12-23].** It reduces to a closure property of D.
+   - *Reduction.* For complete Z, Map(QA ⊗ ⟦D¹⟧, Z) ≃ Map(QA, [⟦D¹⟧, Z]) and Map(A ⊗ ⟦D¹⟧, Z) ≃ Map(A, [⟦D¹⟧, Z]), with [⟦D¹⟧, –] the residual for this side of ⊗. If [⟦D¹⟧, Z] is complete, the two agree by the universal property of A → QA. Then A ⊗ ⟦D¹⟧ → QA ⊗ ⟦D¹⟧ is inverted by Q, which is Q0′.
+   - *[⟦D¹⟧, Z] is complete when Z is,* by coinduction on the definition of completeness: complete on objects, and every hom complete.
+     - *Homs.* The hom from f : a → b to f′ : a′ → b′ consists of u : a → a′, v : b → b′ and a cell between f′u and vf, a lax comma of hom-objects of Z. Those hom-objects are complete. Completeness is closed under pullbacks, because D is reflective. A comma is a pullback of a lax cotensor by ⟦D¹⟧ one level down. So the coinductive hypothesis applies.
+     - *Objects.* A coinductive equivalence in [⟦D¹⟧, Z] projects to coinductive equivalences u and v in Z, which are invertible since Z is complete. Its cell is a coinductive equivalence in a hom of Z, so it is invertible as well. So the square is invertible.
+   - The same argument covers the other residual and lax cotensors by any K over Γ.
+   - So D is closed under the lax cotensors, Q is compatible with – ⊗ K, and the D-Gray tensor is Q(– ⊗ –). **(DESC) at T = → holds in D at argument level.**
 5. *Levels.* As in C, by 1 and 2 at the cotensors F′^{Dᵏ}. Cotensors of complete objects are complete. ✓
 
 ### 61.4 Status, and what it closes
@@ -3038,8 +3046,8 @@ D ⊂ C is the full subcategory of coinductively complete objects, with reflecti
 |---|---|---|
 | Fib(X) = cocartesian fibrations | argument, from checked notes | the same, with complete fibres (Q1) |
 | (DESC) at T = ≡, every level | citation | argument, from Q1 and completeness of Cat_D |
-| (DESC) at T = →, general A, every level | citation, with the orientation checked | argument, **relative to Q0′** (the Gray tensor and Q) |
+| (DESC) at T = →, general A, every level | citation, with the orientation checked | argument (Q0′ proved in item 4) |
 | levels for any two fibrations | citation | argument |
 | (DESC-loc) | standard | argument (localisations in D are Q of those in C) |
 
-So H3 row 12 of `theorem-r-proof.md` §4.9 holds in C. It holds in D relative to Q0′. Not covered: the gluing Gl (T5); the general row over a finite labelled index, which reduces to iterated use of (DESC) and still has to be written out (`descent-from-algebras.md` §3.2); and (DESC-tr). **Next:** confirm Q0′ in arXiv:2603.11005, or prove it from the characterisation of ∞-surjections.
+So H3 row 12 of `theorem-r-proof.md` §4.9 holds in C. It holds in D at argument level (Q0′ in item 4). Not covered: the gluing Gl (T5); the general row over a finite labelled index, which reduces to iterated use of (DESC) and still has to be written out (`descent-from-algebras.md` §3.2); and (DESC-tr). **Next:** an independent reading of §61, Q0′ included.

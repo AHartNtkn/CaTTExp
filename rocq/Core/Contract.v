@@ -1,4 +1,4 @@
-(* A trial of the coherence rule over contexts with invertible cells
+(* The coherence rule over contexts with invertible cells
    (notes/invertible-cells-by-coherence.md §2): contraction, step (E) only.
    For c : u ≡_B y, or c : y ≡_B u, with y a variable of the context on which
    u does not depend, put y := u and c := refl_u. What is left is Γ₀, with
@@ -6,7 +6,12 @@
    Contraction is a function, so it is decidable. Each step is checked: the
    remaining entries must stay in order (Γ₀ is scoped), and every term of κ
    must mention only variables of Γ₀. When a check fails the context does not
-   contract (None), and the rule refuses it. *)
+   contract (None), and the rule refuses it.
+   The note lets entries be permuted when no dependency is broken. Here the
+   order of Δ is kept, so x, z, h, y, f, g, c : f ; g ≡ h is refused, and the
+   same context with h after g is accepted. Nothing is lost, since Δ can be
+   written in that order. No theorem here says that Γ₀ and κ are typed: the
+   rows of Core/Coherence.v ask Γ₀ ⊢ κ : Δ as a premise. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells.
 Import ListNotations.

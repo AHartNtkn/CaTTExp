@@ -111,7 +111,64 @@ Example via_beta_typed : accepts pt (via_beta (fun c : C => c) one (eqv o (v 1) 
   (eqv (eqv o (v 0) (v 0)) (via (fun c : C => c) one (eqv o (v 1) (v 0)) one (eqv o (v 1) (v 0)) rho kap)
      (mcoh one (eqv o (v 1) (v 0)) rho)) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* Refused: a pattern whose instance is not literally the contracted type *)
-Example via_wrong_instance : accepts one (via (fun c : C => c) one (eqv o (v 1) (v 0)) one (eqv o (v 0) (v 1))
-  (sub_extend (sub_extend (sub_extend sub_empty (v 0)) (v 1)) (v 2)) (ids 3)) (eqv o (v 1) (v 0)) = false.
+(* Refused: a pattern whose instance is not literally the contracted type,
+   with ρ a substitution into Γ₀ *)
+Example via_wrong_instance : accepts one (via (fun c : C => c) one (eqv o (v 1) (v 0)) one (arr o (v 0) (v 1)) rho (ids 3))
+  (eqv o (v 1) (v 0)) = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(* Patterns are built from variables and coherences only, also in an argument
+   that contraction drops (review of PR 2856). q : x ≡ x is (eqv) on 1_x with
+   inverse data; q ≡ refl and q⁻¹ ≡ refl are refused. *)
+Definition x0 := v 0. Definition u1 := unit_ o x0.
+Definition lt := eqv (arr o x0 x0) (then_ o x0 x0 x0 u1 u1) u1.
+Definition l0 := mcoh pt lt (sub_extend sub_empty x0).
+Definition q := former (eqv_name false) (d_ty o d_nil)
+  (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty x0) x0) u1) u1) u1) l0) l0).
+Definition rf := refl_m (fun c : C => c) o x0.
+Example q_typed : accepts pt q (eqv o x0 x0) = true. Proof. vm_compute. reflexivity. Qed.
+Example q_not_refl : ok pt (eqv (eqv o x0 x0) q rf) = false. Proof. vm_compute. reflexivity. Qed.
+Example q_inverse_not_refl : ok pt (eqv (eqv o x0 x0) (inv_ x0 x0 q) rf) = false. Proof. vm_compute. reflexivity. Qed.
+(* a context with an entry e : q ≡ w is not a pattern *)
+Example q_in_context : ok (ext (ext one (eqv o x0 x0)) (eqv (eqv o x0 x0) q (v 3))) (eqv o (v 1) (v 0)) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* The examples of §3 as typed terms: the coherence over Δ at the identity *)
+Definition typed D A := accepts D (mcoh D A (ids (len D))) A.
+Example inverse_of_composite_typed :
+  typed two (eqv (eqv o (v 3) (v 0)) (inv_ (v 0) (v 3) (cat_ (v 0) (v 1) (v 2) (v 3) (v 4)))
+                                     (cat_ (v 3) (v 1) (inv_ (v 1) (v 3) (v 4)) (v 0) (inv_ (v 0) (v 1) (v 2)))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example whiskering_typed : typed wh (eqv (arr o (v 0) (v 5)) (then_ o (v 0) (v 1) (v 5) (v 2) (v 6)) (then_ o (v 0) (v 1) (v 5) (v 3) (v 6))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example moving_typed : typed mv (arr o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+Example associator_typed : typed path3 (eqv (arr o (v 0) (v 5))
+  (then_ o (v 0) (v 3) (v 5) (then_ o (v 0) (v 1) (v 3) (v 2) (v 4)) (v 6))
+  (then_ o (v 0) (v 1) (v 5) (v 2) (then_ o (v 1) (v 3) (v 5) (v 4) (v 6)))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example disk3_eqv_typed : typed (ext (ext d2 o2) (eqv o2 (v 4) (v 5))) (eqv o2 (v 4) (v 5)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example disk3_arr_typed : typed d3 (arr o2 (v 4) (v 5)) = true. Proof. vm_compute. reflexivity. Qed.
+
+(* Interchange with one invertible factor is accepted; the reverse
+   interchanger of two directed cells is refused, its type being well formed *)
+Fixpoint sb (l : list (Tm C)) (s : Sub C) := match l with [] => s | t :: l => sb l (sub_extend s t) end.
+Definition S_ l := sb l sub_empty.
+Definition ho a b := arr o a b.
+Definition I2 := ext(ext(ext(ext(ext(ext(ext(ext(ext emp o) o) (ho (v 0)(v 1))) (ho (v 0)(v 1))) (eqv (ho (v 0)(v 1)) (v 2)(v 3))) o) (ho (v 1)(v 5))) (ho (v 1)(v 5))) (arr (ho (v 1)(v 5)) (v 6)(v 7)).
+Definition J2 := ext(ext(ext(ext(ext(ext(ext(ext(ext emp o) o) (ho (v 0)(v 1))) (ho (v 0)(v 1))) (arr (ho (v 0)(v 1)) (v 2)(v 3))) o) (ho (v 1)(v 5))) (ho (v 1)(v 5))) (arr (ho (v 1)(v 5)) (v 6)(v 7)).
+Definition Wl := ext(ext(ext(ext(ext(ext(ext emp o) o) (ho (v 0)(v 1))) (ho (v 0)(v 1))) (arr (ho (v 0)(v 1)) (v 2)(v 3))) o) (ho (v 1)(v 5)).
+Definition Wr := ext(ext(ext(ext(ext(ext(ext emp o) o) (ho (v 0)(v 1))) o) (ho (v 1)(v 3))) (ho (v 1)(v 3))) (arr (ho (v 1)(v 3)) (v 4)(v 5)).
+Definition cmp a b c f g := then_ o a b c f g.
+Definition wl f f' al g : Tm C := coh Wl (arr (ho (v 0)(v 5)) (cmp (v 0)(v 1)(v 5)(v 2)(v 6)) (cmp (v 0)(v 1)(v 5)(v 3)(v 6))) (S_ [v 0;v 1;f;f';al;v 5;g]).
+Definition wr f g g' be : Tm C := coh Wr (arr (ho (v 0)(v 3)) (cmp (v 0)(v 1)(v 3)(v 2)(v 4)) (cmp (v 0)(v 1)(v 3)(v 2)(v 5))) (S_ [v 0;v 1;f;v 5;g;g';be]).
+Definition fg f g := cmp (v 0)(v 1)(v 5) f g.
+Definition B2 := ho (v 0)(v 5).
+Definition lhs al := then_ B2 (fg (v 2)(v 6)) (fg (v 3)(v 6)) (fg (v 3)(v 7)) (wl (v 2)(v 3) al (v 6)) (wr (v 3)(v 6)(v 7)(v 8)).
+Definition rhs al := then_ B2 (fg (v 2)(v 6)) (fg (v 2)(v 7)) (fg (v 3)(v 7)) (wr (v 2)(v 6)(v 7)(v 8)) (wl (v 2)(v 3) al (v 7)).
+Definition ity (al : Tm C) (r l : Tm C -> Tm C) := eqv (arr B2 (fg (v 2)(v 6)) (fg (v 3)(v 7))) (l al) (r al).
+Definition al1 := bar_m (fun c : C => c) (ho (v 0)(v 1)) (v 2)(v 3)(v 4).
+Example interchange_invertible : typed I2 (ity al1 rhs lhs) = true. Proof. vm_compute. reflexivity. Qed.
+Example reverse_interchanger_type : check_ty _ (coh_table fuel) (check_premises _ (coh_table fuel) 60) J2 (ity (v 4) rhs lhs) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example reverse_interchanger_refused : ok J2 (ity (v 4) rhs lhs) = false. Proof. vm_compute. reflexivity. Qed.

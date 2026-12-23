@@ -1,7 +1,7 @@
 (* What a judgment about terms with names means after the names are written out. This is
    a statement about expansion. It is not how the kernel treats definitions.
 
-   In the kernel a definition is opaque (Core/Definitions.v, spec/kernel-summary.md §5):
+   In the kernel a definition is opaque (Core/Definitions.v, spec/kernel-summary.md §10):
    its type is checked once, no rule sees its body, and a new body of the same type leaves
    every use valid. That is what lets a large definition be checked once and then used by
    name. Here every judgment is about the expanded terms, so its cost grows with the

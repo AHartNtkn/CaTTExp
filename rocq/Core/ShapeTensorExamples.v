@@ -1,4 +1,4 @@
-(* The context Ξ of (tensor) (spec/kernel-summary.md §8, "Tensors of shapes")
+(* The context Ξ of (tensor) (spec/kernel-summary.md §11, "Cells and shapes as inputs")
    at the assumed cases (D¹, Dʲ): one entry e_(a,b) for each entry a of D¹
    and b of Dʲ. It is the cylinder on Dʲ (Core/Cylinders.v, Naturality/ on the
    earlier syntax): the two copies of Dʲ are the entries (x, b) and (y, b), and

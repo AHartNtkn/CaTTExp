@@ -18,6 +18,8 @@
 
 The proof is the same gluing along G = E_D(⊤, –).
 
+**The gluing is over the inductive C, where invertibility has finite depth** (§5.3). K1 needs this. A closed ≡-datum is built from the top of the tower down, using (eqv) with two inverses, and in the coinductive model there is no reason for K1 to hold. K1 also needs **signatures with ≡-entries** (S105 (f)), for the walking invertible disks J_k. "Rewrite the kernel summary sheet" is putting these into the spec.
+
 ## 2. The table
 
 Each row is one input of `canonicity-without-marks-assembled.md` §2, with the same number, or a new input, marked **new**. Its verdict is one of:
@@ -323,6 +325,7 @@ All of these are terms, and their cells are uniqueness cells.
 - *Vertex:* Core(Y_r), with ε_r : |Core(Y_r)| → Y_r and ι_r := ε_r ∘ η.
 - *Transition r → r′:* Core(τ) := Λ(τ_Y ∘ ε_r) : Core(Y_r) → Core(Y_{r′}). This is the cone at apex Core(Y_r) with entry τ_Y ∘ ε_r : |Core(Y_r)| → Y_{r′}.
 - *Its transition cell* is the β-cell π ∘ Λ(…) ≡ τ_Y ∘ ε_r, a ≡-cell. So it lies in D, as (B2) requires.
+- *This relies on (B2):* the transition of c is a ≡-cell, because (B2) makes the transitions of a map-typed J-point invertible (§5.4). Without (B2) the row would be false: for c₀ = 0 and c₁ = 1 into ⟦D¹⟧, factor(c) would need a cell 0 ⇒ 1 in Core(⟦D¹⟧), which is discrete.
 - *The transition of Λc* (for c : |W| → Y, the former "factor") is u(θ). Here θ : ε_{r′} ∘ |Core(τ) ∘ Λc_r| ≡ c_{r′} is composed from:
   - the β-cells at r and r′;
   - |–|'s functoriality cell;
@@ -338,6 +341,7 @@ All of these are terms, and their cells are uniqueness cells.
 **Is any case false?** The one place where something could fail is K1, at the syntactic component: closed cells of S with invertible boundaries must come from closed maps into Core S. If K1 failed, the glued core would not be componentwise. Then (gen), and also Core's row in Gl^J, would fail at closed objects. `canonicity-descent-and-image.md` §2.2 argues K1 through the walking invertible disks J_k, using signatures with ≡-entries (S105 (f)). **No counterexample is known, and K1 is the row to check first.**
 
 **Status.** §7's open row 1 is written. Canonicity in the new kernel with the binder holds at argument level, given K1 and D1, and no row has been found false. A check of §§7–8 is needed, by a thread other than CCB.
+
 ### 5.3 Reading of `canonicity-descent-and-image.md` (D1–D3, K1) and of R1 and R2 as written (2026-12-23, "Prove the whole kernel sound") [read, argument level]
 
 **R1 and R2** are written into `coh-beta-span-translation.md` §5 as intended (PR 2957). The R2 step, s : τ_y ≡ |c_r|⁻¹ ; τ_u ; |c_{r′}| with τ_y on the left, is a valid (E) step also when τ_y is directed.
@@ -386,3 +390,77 @@ No lax map is ever glued, and the generality "any two fibrations" is what lets F
 2. The gluing over the inductive C, not D, for K1. This is a choice, not a gap. State it in §1.
 3. The descent form of `kernel-summary.md` §7 with level 1 for pseudo maps, as written.
 4. The remaining open items of the table: (DESC-tr), the cone shape (F), and the general descent row.
+
+## 9. Canonicity for two proposed rules (2026-12-23, CCB) [argued, unchecked]
+
+*Asked by the coordinator, so that both proposals are tested early. Neither fails. Each needs one stated condition, given below.*
+
+### 9.1 First-or-last structures with (nat) (`rules-from-wanted-results.md` §§6–6.4)
+
+**Sign + (first structure).** By §6.2's Proposition, the rule and BREP give the same, so §§7–8 apply unchanged. (nat) is Theorem R's statement for this former.
+
+**Sign − (last structure), the row in Gl.**
+- Let Σ have linear sources S and covariant `lim` targets T. A glued structure on (X_C, X_syn, x) is made of:
+  - a syntactic structure on X_syn;
+  - a C-structure on X_C;
+  - compatibility through the comparisons S_C(G Y) → G(S Y).
+
+  These comparisons exist for every linear S:
+  - for ⊗ they are Lemma L's lax comparison;
+  - for ×, ×_G and the limit parts they are G preserving limits;
+  - for |W| they are rec out of |G W|, since G(|W|) carries the groupoid datum.
+- **The last glued structure** is (P, U_syn, x), where:
+  - U_syn is the syntactic last structure;
+  - P is the last C-structure in the slice C / G(U_syn), over the glued parameters.
+
+  P exists by the argument of §6.3 run in that slice. The slice is presentable, colimits in it are computed in C, and S_C is linear. A map from any glued structure is the pair of the two lifts, and uniqueness is componentwise. So (form), (lift) and (unit) are interpreted.
+
+**Is any closed term stuck? Closed elements of a stream object.** Let Str be the last structure (X, hd : X → A, tl : X → X), and s : ⊤ → Str any closed term, whatever rules built it.
+- Its glued value is a point of P. Here P is the C-object of syntactic streams that come with a compatible semantic stream of observations.
+- So hd ∘ tlⁿ ∘ s has a glued value whose C-part is a semantic point of A_C, over the syntactic term.
+- At a free shape A = ⟦Θ⟧, fullness at probe objects then makes it a CaTT term (K §7). The same holds for its cells.
+
+**So each finite observation of a closed stream is canonical,** and so is each finite observation of any closed element of a last structure. The gluing never evaluates a term, so no term can be left stuck. A rule could only break this by having no interpretation in Gl, and (nat) has one (next paragraph). Canonicity does not claim that every closed stream is ≡ to a corecursion [σ] ∘ w, and it does not need to.
+
+**(nat) at sign − in Gl.** (nat) is interpreted in Gl if Theorem R holds in Gl^J for this former. Theorem R needs the span translation and the row in Gl^J.
+- *The graph of a structure morphism h : σ → τ* is the span σ ←1– σ –h→ τ. It is a structure at J, since any functor S or T sends a graph to the graph of S(h) or T(h). This is (B5) as at sign +.
+- *Vertex and transition clause, when the parameters of the source stand still.* The vertex clause is U_r. The transition clause is [τ_* υ_r] : U_r → U_{r′}, as for Core in §8, with the morphism cell as its transition cell.
+- *The apex clause, which is new.* A parameter E in a source, such as step : E × X → X for automata, makes U_Σ contravariant in E. A transition of E then gives no map of the last structures. At an apex a of J, the last structure in Fun(J, Gl) is the limit, over a's outgoing transitions, of the last structures of the targets, each restricted along the transition of E. For a span this is the product of the two restrictions. This is the Reynolds-arrow clause, as for residuals (§32's (B2), restated), and it holds syntactically, since it uses only limits and the two lifts.
+- With these three clauses, Theorem R's induction goes through for this former as it does for residuals.
+
+**Conditions, and what is false if they fail.**
+1. *(nat) at sign − is true in C.* This is the reading that §6.2 asks for (owner: "Prove the whole kernel sound"). If (nat) is false semantically, it is false in Gl too, and canonicity is moot for that rule.
+2. *Last structures exist in C* (§6.3's argument). Gl needs them in the slices C / G(U).
+3. *The apex clause above* is part of the span translation. Owner: CCB, written here.
+
+**No row is false.**
+
+### 9.2 One pasting rule (`one-pasting-rule.md`)
+
+**Composition of multimaps as a coherence.** f ∘ ⟪L, g, R⟫ becomes the operation case of the rule at dimension 1. Its span translation is that of the coherence rule:
+- the vertex clause;
+- the transition clause by the general rule over the cylinder context (`coh-beta-span-translation.md` §2);
+- at invertible transitions, plain instances (§2.2).
+
+So the (HR) squares of the slot former stop being an input. They are instances. The clash script already models composition as (coh-β) (`--coh-beta`), so §10's normalization is unchanged.
+
+**What is new and needs a translation.** Only one thing, and it is not a new clause.
+
+- **The cylinder of a planar tree context.** The transition clause contracts the cylinder T_r, T_{r′}, (e_x : x_r ≡ x_{r′}) to T. Its edges include **equivalences between objects that are inputs of multimaps**. The present chapter refuses these, and §5 of the note drops the ban.
+
+  The span translation of tree coherences needs the drop. It also needs **contractibility, in the rule's sense of "Δ contracts to Γ₀", to cover planar contexts with such edges.** Then transport of a multimap along c : x ≡ y in an input is an instance of the general rule (A = (y ▸ z) over Γ₀ = (x, f : (x ▸ z)), with ρ(y) := x).
+
+  If the ban stayed, transport in an input would need the old (CYL-ind) at slot heads (S102) or (HR) again, so the rule text should state this condition. It is not a failure: §5 already gives the reason it holds.
+- **Total cells in inner gaps, and (eqv) in every gap.** A cell in gap g is a multimap with the input ⟦Θ⟧ at position g, by (shape). In Gl this is a glued multimap with that input, which Lemma L provides. Its span translation is the coherence clause again. The normal forms of §10 (N3 over Steiner(θ₁ ⊗ θ₂)) read the shape as an input in the word, so inner gaps add no clash beyond shifting the gap index under substitution in an earlier input.
+- **The unit case (⊤ counts as no input).** G preserves ⊤, and C's unit is the point. So the unit of Gl is ⊤_Gl = (⊤, ⊤, iso), and (Φ, ⊤, Φ′ ▸ C) ≃ (Φ, Φ′ ▸ C) holds in Gl componentwise. A closed term of type (⊤ ▸ ⟦Θ⟧) is a point, and it is canonical.
+- **Closed vertices, and c : X ≡ Y as an edge.** Gl interprets them componentwise. No new row.
+
+**Answer.** Beyond the present planar rows, nothing needs a new translation clause. One condition is needed: "contracts" must be defined for planar contexts with equivalences between objects as edges. **No row is false.**
+
+### 9.3 Open
+
+| Item | Owner |
+|---|---|
+| (nat) at sign − true in C (`rules-from-wanted-results.md` §6.2) | "Prove the whole kernel sound" |
+| Apex clause for last structures with source parameters, read | a reader, with §§7–8 |
+| "Contracts" for planar contexts with object equivalences, in the rule text | "Make the kernel uniform in CaTT style", "Settle chapter 8's multimap judgment" |

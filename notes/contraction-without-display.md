@@ -61,7 +61,7 @@ The variables that are left have at most one listing that is a pasting context (
 
 *Proof.* See [the check](reviews/contraction-without-display-check-2026-12-23.md) §1: by induction on the steps, every state s is a substitution Γ_s ⊢ s : Δ for some listing Γ_s of the variables that are left. A step y ← c with other end u first moves the variables of u, with those of their types, in front of y. ∎
 
-**In Rocq** the rule still has the premise that κ is a substitution, so it does not rest on this proposition. Its index also stores Γ₀, A[κ] and the order of Γ₀, because a term is read by recursion on its index. All three are computed from Δ and A and compared, and an accepted index is determined by Δ and A (`contraction_unique`). What an order of steps leaves is a set of variables that depends on the order, but only by the names of the variables in Δ: Γ₀ and κ are the same (`same_left`).
+**In Rocq** this is `kappa_typed` (`Core/ContractTyped.v`), with no condition on Γ₀. The row still has the premise that κ is a substitution. For an index that the row accepts, the premise holds exactly when Γ₀ lists the variables that are left with their types carried along κ (`premise_iff`, `Core/ContractPremise.v`), so the text of the rule does not need it. It stays in the table because the proof that the rule does not see definitions uses the derivation of κ. This is proved for the globular condition; the planar one is with N20. Its index also stores Γ₀, A[κ] and the order of Γ₀, because a term is read by recursion on its index. All three are computed from Δ and A and compared, and an accepted index is determined by Δ and A (`contraction_unique`). What an order of steps leaves is a set of variables that depends on the order, but only by the names of the variables in Δ: Γ₀ and κ are the same (`same_left`).
 
 ## 6. What follows
 
@@ -72,6 +72,6 @@ The variables that are left have at most one listing that is a pasting context (
 | Open | Owner |
 |---|---|
 | ~~For a displayed set C of cells, as in (coh′): does the fixed order contract C whenever some order does, and with the same result?~~ Yes, in Rocq (`Core/ContractChosen.v`): `chosen_contracts_iff` and `runs_agree`. If one run takes every cell of C itself, no run is ever stuck (`never_blocked`, `every_order`). Without that condition an order can be stuck where another succeeds, as for C = all cells (`order_matters`) | closed 2026-12-23 |
-| ~~§5 in Rocq~~ (`Core/ContractTyped.v`: `kappa_typed`, `elim_typed`), and then the row without its premise on κ | "Move the formalization to Rocq" |
+| ~~§5 in Rocq~~ (`Core/ContractTyped.v`: `kappa_typed`, `elim_typed`); ~~the rule read without its premise on κ~~ (`Core/ContractPremise.v`: `premise_iff`) | "Move the formalization to Rocq" |
 | An independent reading of §3 and §5 | **done**: §3 correct, §5 true with a shorter proof by induction on the steps, also for planar contexts ([check](reviews/contraction-without-display-check-2026-12-23.md)) |
 | The planar version | "Settle chapter 8's multimap judgment" |
